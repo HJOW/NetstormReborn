@@ -36,7 +36,7 @@ export function setCampaignAiParameter(session, packed) {
 // 현재 소유자의 실제 AI가 있으면 준비 행동을 한 번 호출한다.
 export function prepareCampaignAi(session, owner) {
     requireOwner(session, owner); const token = session.participation.brain(owner);
-    if (!token) return false; session.aiPreparation.update(token); return true;
+    if (!token) return false; session.aiPreparation.update(token); session.aiImproved?.update(token); return true; // 자동 프레임의 준비 단계와 같다. (2026-12-29 E3064)
 }
 
 // 초기 전략이 없을 때만 갱신하고 효과 뒤 현재 본체 플래그를 재조회한다.

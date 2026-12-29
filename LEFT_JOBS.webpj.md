@@ -1,13 +1,13 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**현재 상태(2026-12-29, E3063까지).** MCP에 메시지 창 조회·클릭과 플레이 조회를 더하고, 웹 한국어 번역표에 빠져 있던 184개 항목을 채웠다([E3063](docs/webpj-elecpj-mcp-dialog-view-3063-20261229.md)). 건설 메뉴·전투 안내·채팅 도우미에 남아 있던 영어를 다섯 언어 표에 보충했다([E3062](docs/build-menu-translation-3062-20261229.md), cpppj·DN과 같은 표). 21차 새 캠페인을 webpj·elecpj에 구현했다([E3055](docs/webpj-keep-your-island-3055-20261229.md), [E3058](docs/elecpj-keep-your-island-3058-20261229.md)). 간헐천 아랫부분이 잘려 보이던 제보는 E3061에서 고쳤다([근거](docs/webpj-keep-island-geyser-3061-20261229.md)). webpj는 브라우저에서 플레이할 수 있고 고정 cpppj 기준선의 이식 잔여가 0이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 싱글플레이·편집·LAN 전투·단독 서버가 동작하고, 첫 실행 인트로 영상도 여섯 언어에서 나온다([E3035](docs/elecpj-intro-movie-3035-20261226.md), 네 언어의 영어 영상은 [E3036](docs/originals-free-build-20261227.md)). 2026-12-26 사용자 결정인 [다른 네트워크 참가자 받기](#el-remote-players)는 구현했고(E3028) 실제 다른 네트워크의 확인이 남았다. cpppj 1580까지의 변경은 [모두 반영했다](#cpp-1577-1580)(E3027·E3029). 영어 대체 재생용 네 언어 [자막과 실제 창 검증](docs/elecpj-intro-subtitles-20261228.md)은 E3047에서 마쳤다. 사용자·다른 장치 확인이 남았다. 이번 정리 전 전문은 [E3034 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261226-through-e3034)에 있다.
+**현재 상태(2026-12-29, E3064까지).** 개선 AI의 사제가 위험한 채집·건설을 피하고 신전 곁에 머문다([E3064](docs/webpj-elecpj-ai-priest-safety-3064-20261229.md)). MCP에 메시지 창 조회·클릭과 플레이 조회를 더하고, 웹 한국어 번역표에 빠져 있던 184개 항목을 채웠다([E3063](docs/webpj-elecpj-mcp-dialog-view-3063-20261229.md)). 건설 메뉴·전투 안내·채팅 도우미에 남아 있던 영어를 다섯 언어 표에 보충했다([E3062](docs/build-menu-translation-3062-20261229.md), cpppj·DN과 같은 표). 21차 새 캠페인을 webpj·elecpj에 구현했다([E3055](docs/webpj-keep-your-island-3055-20261229.md), [E3058](docs/elecpj-keep-your-island-3058-20261229.md)). 간헐천 아랫부분이 잘려 보이던 제보는 E3061에서 고쳤다([근거](docs/webpj-keep-island-geyser-3061-20261229.md)). webpj는 브라우저에서 플레이할 수 있고 고정 cpppj 기준선의 이식 잔여가 0이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 싱글플레이·편집·LAN 전투·단독 서버가 동작하고, 첫 실행 인트로 영상도 여섯 언어에서 나온다([E3035](docs/elecpj-intro-movie-3035-20261226.md), 네 언어의 영어 영상은 [E3036](docs/originals-free-build-20261227.md)). 2026-12-26 사용자 결정인 [다른 네트워크 참가자 받기](#el-remote-players)는 구현했고(E3028) 실제 다른 네트워크의 확인이 남았다. cpppj 1580까지의 변경은 [모두 반영했다](#cpp-1577-1580)(E3027·E3029). 영어 대체 재생용 네 언어 [자막과 실제 창 검증](docs/elecpj-intro-subtitles-20261228.md)은 E3047에서 마쳤다. 사용자·다른 장치 확인이 남았다. 이번 정리 전 전문은 [E3034 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261226-through-e3034)에 있다.
 
 **목적 변경(2026-12-27 사용자).** 프로젝트의 주 목적이 원본 복각에서 버그 수정·경험 개선·새 콘텐츠 추가로 바뀌었다([공통 기준](LEFT_JOBS.md#project-purpose)). webpj의 복각은 사실상 끝났고 캠페인 스테이지 플레이도 마쳤다는 사용자 판단에 따라, 원본과의 동일성만을 위한 새 작업은 만들지 않는다. 지금 등록된 버그·개선 작업은 아래 표가 전부이고, 새 콘텐츠는 정해진 항목이 아직 없다. elecpj는 웹 소스를 공유하므로 같은 기준을 쓰며, 멀티플레이의 두 PC 확인은 그대로 남는다. dotnetpj에서 드러난 [체감 차이](LEFT_JOBS.dotnetpj.md#dn-experience)가 웹에도 있는지는 확인하지 않았다. FSR 3.1은 dotnetpj 전용이다. E3037은 프랑스어·스페인어·일본어에서 유닛 정보 창이 비던 번역표 결함을 고쳤다([근거](docs/dotnet-canon-2486-20261227.md)).
 
 | 구분 | 할 일 | 자세히 |
 | --- | --- | --- |
-| **다음 작업(2026-12-29 등록)** | **① MCP 메시지 창 도구와 AI 플레이용 조회, ② 개선 AI의 사제 안전.** 네 판본 공통이며 cpppj 구현 뒤에 옮긴다 | [0.23](#mcp-dialog-play)·[0.24](#ai-priest-safety) |
-| 지금 이 PC에서 할 수 있는 일 | **위 두 작업 말고 자동으로 할 수 있는 새 작업은 없다.** 21차 새 캠페인 [WB-KYIS·EL-KYIS](#keep-your-island)는 E3058에서 마쳤다. [EL-SUB](#el-sub)는 E3047에서 완료했다. 실제 창 종료 지연은 재발할 때 원인을 판별한다(EL-5-01). Linux x64는 [E3041](docs/elecpj-linux-3041-20261228.md)에서 끝나 사람 확인만 남았다. 정기 회귀는 0.1절을 따른다 | [진행 순서](#next) |
+| **다음 작업(2026-12-29 등록)** | **21차 캠페인 조정**(시작 자금 1000, 먼 간헐천, 경로 2배). MCP 도구(E3063)와 사제 안전(E3064)은 끝났다 | [WB-KYIS-08](#keep-your-island) |
+| 지금 이 PC에서 할 수 있는 일 | **위 작업 말고 자동으로 할 수 있는 새 작업은 없다.** 21차 새 캠페인 [WB-KYIS·EL-KYIS](#keep-your-island)는 E3058에서 마쳤다. [EL-SUB](#el-sub)는 E3047에서 완료했다. 실제 창 종료 지연은 재발할 때 원인을 판별한다(EL-5-01). Linux x64는 [E3041](docs/elecpj-linux-3041-20261228.md)에서 끝나 사람 확인만 남았다. 정기 회귀는 0.1절을 따른다 | [진행 순서](#next) |
 | 사용자가 할 일 | 21차 캠페인 체감과 완주([WB-KYIS-07](#keep-your-island)), 웹 직접 플레이(UV-1), Electron 편집·LAN·미션 확인(UV-2), 문장 검수(UV-3), 최종 엔딩(UV-6), 어려움 이상 개선 AI 상대(WB-AI20-02·EL-AI20-02) | [사용자 개입](#user-needed) |
 | 장치가 필요한 일 | 물리 모니터·소리·터치(UV-4), PC 두 대·다른 네트워크·다른 GPU·ARM64·macOS·Linux 실행(UV-5) | [0.13](#verification-bundles) |
 | 보류(지시가 있을 때까지 착수하지 않음) | EL-9-89 채팅 줄 18픽셀, WB-AI20-03(= cpppj CP-AIDEF-1), 16차 | [보류 목록](#on-hold) |
@@ -380,8 +380,8 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
 
 [공통 계약](docs/ai-priest-safety-contract-20261229.md)과 [cpppj 항목](LEFT_JOBS.md#ai-priest-safety)을 따른다. 보류 중인 WB-AI20-03(= CP-AIDEF-1)과는 별개다.
 
-- [ ] **WB-AISAFE-1 cpppj 변경 이식.** 대상은 `ai-improved-strategy.js`·`ai-improved-director.js`·`raw-campaign-session-ai-improved.js`와 사제 이동 연결이다. 완료 기준: cpppj 헤더와 수치를 대조하는 시험을 포함해 계약의 단위 시험이 통과하고, 보통 난이도와 데모의 결과가 변경 전과 같다. 선행: CP-AISAFE-1~3.
-- [ ] **EL-AISAFE-1 elecpj 확인.** 완료 기준: 공유 소스로 싱글플레이에 적용되고, 편집 전투와 LAN은 기존 AI를 그대로 쓴다. 선행: WB-AISAFE-1.
+- [x] **WB-AISAFE-1 cpppj 변경 이식.** [E3064](docs/webpj-elecpj-ai-priest-safety-3064-20261229.md) 완료. 대상은 `ai-improved-strategy.js`·`ai-improved-director.js`·`raw-campaign-session-ai-improved.js`와 사제 이동 연결이다. 완료 기준: cpppj 헤더와 수치를 대조하는 시험을 포함해 계약의 단위 시험이 통과하고, 보통 난이도와 데모의 결과가 변경 전과 같다. 선행: CP-AISAFE-1~3.
+- [x] **EL-AISAFE-1 elecpj 확인.** E3064 완료. 완료 기준: 공유 소스로 싱글플레이에 적용되고, 편집 전투와 LAN은 기존 AI를 그대로 쓴다. 선행: WB-AISAFE-1.
 
 ## 1. 범위와 유지되는 결정
 
@@ -738,7 +738,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] **EL-9-41 두 elecpj 실행본 LAN 전투 확인** (EL-9g1b) [사용자] — 완료 기준: 사용자 확인 결과와 지적 반영 단위 기록. UV-2. [절차](docs/elecpj-lan-user-check-20261222.md)
 - [x] **EL-10 10차 멀티·Edit 관련 버그.** webpj 제외 13건의 elecpj 판정. 13건 모두 판정·기록해 닫았다(2026-12-22 정리에서 상위 완료 표시).
 - [ ] <a id="cpp-ai20-1571"></a>**20차 개선 AI(cpppj 1571·1572, 이식 완료 E3011·E3012·E3025).** 어려움 이상의 적 AI와 시험용 아군 AI만 개선 전략을 쓰고 편집·LAN은 기존 전략이다. 공유 웹 소스라 elecpj 전용 코드는 없다(WB-AI20-01·05·EL-AI20-01). cpppj 헤더의 가중치를 읽어 대조하는 시험이 있어 값이 바뀌면 먼저 실패한다. `installAllyAi`를 쓰는 도구의 아군 전개는 E3011 전과 다르며, 옛 오라클과 견주는 두 도구만 `allyPolicy: 'legacy'`로 고정했다. [cpppj 1571](docs/exe/cpp-ai-improved-1571-20261224.md) · [E3011·E3012](docs/webpj-elecpj-ai-improved-20261224.md)
-  - [ ] **사제 안전 개선(2026-12-29 등록)** → [WB-AISAFE-1·EL-AISAFE-1](#ai-priest-safety).
+  - [x] **사제 안전 개선(2026-12-29 등록)** E3064 → [WB-AISAFE-1·EL-AISAFE-1](#ai-priest-safety).
   - [ ] **WB-AI20-02 실제 브라우저에서 상대하기** [사용자] — 어려움과 아주 어려움에서 Chromium 1-1·스커미시의 양쪽 전략과 적 행동 주기를 확인했다([E3050 실제 전투](docs/webpj-elecpj-ai-test-battle-3050-20261228.md)). 완료 기준: 어려움/아주 어려움으로 직접 겨룬 결과.
   - [ ] **EL-AI20-02 Electron에서 상대하기** [사용자] — 아군 AI로 어려움·아주 어려움의 싱글 1-1과 스커미시를 진행했다. 편집 전투 확인은 EL-AI20-03에서 마쳤다. 남은 기준은 사용자가 두 모드에서 어려움 이상 적과 직접 겨룬 결과다.
   - [x] **EL-AI20-03 편집기 Test Battle의 기존 전략 유지.** 실제 TEST01에서 아주 어려움일 때 두 AI가 개선 전략을 쓰던 문제를 고쳤다. 모드 1·편집 플래그 0에서도 두 AI의 기존 전략을 확인했다. [E3050 실제 전투](docs/webpj-elecpj-ai-test-battle-3050-20261228.md)

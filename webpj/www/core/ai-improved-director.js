@@ -10,6 +10,8 @@
 // 이 모듈은 DOM을 쓰지 않는다. (2026-12-24 E3011: cpppj CP-AI20 이식으로 추가)
 import { AiPolicy, AiImprovedReason, createAiImprovedPlan, defaultAiImprovedWeights, describeAiImprovedPlan, evaluateAiImprovedPlan, noteAiBridgeProgress, adjustAiDropScore, allowAiRepeat, noteAiDeployment } from './ai-improved-strategy.js';
 
+import { createAiPriestPlan, updateAiPriestPlan } from './ai-priest-safety.js';
+
 // 개선 전략이 실제로 도달한 경계의 누락을 빈 성공으로 바꾸지 않는다. (2026-12-24 E3011)
 function need(hook) {
     if (typeof hook !== 'function') throw new Error('개선 AI 실제 하위 미연결');
@@ -37,7 +39,7 @@ export class AiImprovedDirector {
     register(token, owner, policy) {
         if (token === 0) return;
         const plan = createAiImprovedPlan(); plan.policy = policy; plan.owner = owner; plan.nextEvaluation = this.#now(); // 첫 update에서 바로 평가한다.
-        this.#entries.set(token, { plan, bridgePeriod: 0, bridgeStock: 0, logged: AiImprovedReason.None, loggedGeneration: 0 });
+        this.#entries.set(token, { plan, priest: createAiPriestPlan(), bridgePeriod: 0, bridgeStock: 0, logged: AiImprovedReason.None, loggedGeneration: 0 });
     }
 
     // AI 본체가 사라질 때 계획·예약·제외 목록을 모두 버린다(다음 AI에 붙지 않게). 없는 token은 무시한다. (2026-12-24 E3011)
@@ -68,6 +70,7 @@ export class AiImprovedDirector {
         if (!entry || !(this.#now() >= entry.plan.nextEvaluation)) return;
         const world = need(this.#hooks.world)(token);
         entry.bridgePeriod = world.bridgePeriod; entry.bridgeStock = world.bridgeStock;
+        updateAiPriestPlan(entry.priest, world); // 사제가 피할 적 시설과 피난처다. (2026-12-29 E3064)
         evaluateAiImprovedPlan(entry.plan, world, this.#weights);
         entry.plan.nextEvaluation = this.#now() + this.#weights.evaluationSeconds;
         this.#log(token, entry);
@@ -102,6 +105,16 @@ export class AiImprovedDirector {
 
     // 관측용 조회다. 등록되지 않았으면 null이다. 기존 전략 항목도 돌려준다(관측에서 정책 이름을 적기 위해서다). (2026-12-24 E3011)
     plan(token) { const found = this.#entries.get(token); return found === undefined ? null : found.plan; }
+
+    // token의 사제 안전 상태다. 기존 전략이거나 등록되지 않았으면 null이다. (2026-12-29 E3064)
+    priest(token) { const entry = this.#find(token); return entry ? entry.priest : null; }
+
+    // 소유자 번호로 찾는 사제 안전 관측이다. 기존 전략이거나 없으면 null이다. (2026-12-29 E3064)
+    priestOfOwner(owner) {
+        // token 오름차순으로 찾는다. 한 소유자에는 AI 본체가 하나뿐이다.
+        for (const token of [...this.#entries.keys()].sort((left, right) => left - right)) if (this.#entries.get(token).plan.owner === owner) return this.priest(token);
+        return null;
+    }
 
     // 소유자 번호로 찾는 관측용 조회다. 없으면 null이다. (2026-12-24 E3011)
     planOfOwner(owner) {

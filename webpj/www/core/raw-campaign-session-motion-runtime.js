@@ -32,6 +32,7 @@ import { RawAiBridgePlanning } from './raw-ai-bridge-planning.js';
 import { RawAiBridgeStrategies, AI_BRIDGE_STRATEGY_LOG } from './raw-ai-bridge-strategies.js';
 import { RawAiRuntime } from './raw-ai-runtime.js';
 import { aiImprovedAfterDrops } from './raw-campaign-session-ai-improved.js';
+import { aiPriestGuard, aiSafetyMayPlace, allowAiPriestCollect, collectWithAiPriest, scanAiPriestSites, sendAiPriestToSite } from './raw-campaign-session-ai-priest-safety.js'; // 20차 개선 AI의 사제 안전이다. (2026-12-29 E3064)
 import { createPathDataHeader } from './raw-path-data.js';
 import { RawBridgeCarriers } from './raw-bridge-carriers.js';
 import { captureCampaignFlag } from './raw-campaign-session-state.js';
@@ -217,8 +218,9 @@ export class RawCampaignSessionMotionRuntime {
             center: (sid) => { this.#live(); const point = c.neighbors.center(sid); return { x: point[0], y: point[1] }; },
             graph: (sid) => { this.#live(); return o.anchor.graphFor(sid); },
             crystals: (sid) => { this.#live(); return countContained(c.pool, o.priestState.contained, sid, 0x20, nuggetTypeNow(s.motionState.carrier)); },
-            target: (token, actor, target) => { this.#live(); o.aiMovement.toTarget(token, actor, target, 0); },
+            target: (token, actor, target) => { this.#live(); collectWithAiPriest(o, token, actor, target); }, // 개선 AI의 사제만 안전을 확인하고 골렘 등은 그대로 움직인다. (2026-12-29 E3064)
             home: (token, actor) => { this.#live(); o.aiMovement.home(token, actor); },
+            allow: (token, actor, target) => { this.#live(); return allowAiPriestCollect(o, token, actor, target); },
             captureLog: (token, actor) => log(token, 29, `PriestGetter==${actor}`),
             disconnectedLog: (token, geyser) => log(token, o.gameplayGlobals.aiDebug().read(0x52f3e4), `Put disconnectd geyser ${geyser} back into yetToConnect list.`),
             assertion: (text) => { this.#live(); if (!o.services.ai.assertion) throw new Error('AI 간헐천 원본 진단 미연결'); o.services.ai.assertion(text); },
@@ -269,7 +271,7 @@ export class RawCampaignSessionMotionRuntime {
         if (!this.aiCarrierHooks || this.aiSearchHooks || o.aiBuildSearch) throw new Error('Session AI 배치 탐색 설치 순서 오류');
         const hooks = {
             wall: o.services.construction.wallSeconds,
-            mayPlace: (query) => { this.#live(); o.assetModules.prepareConstruction(); return o.constructionModules.mayPlace(query); },
+            mayPlace: (query) => { this.#live(); return aiSafetyMayPlace(o, query, () => { o.assetModules.prepareConstruction(); return o.constructionModules.mayPlace(query); }); }, // 개선 AI의 건설 탐색이면 후보마다 안전을 먼저 본다. (2026-12-29 E3064)
         };
         o.aiBuildSearch = new RawAiBuildSearch(o.aiMemory, c.types, c.spots, AI_SEARCH_TYPE_BASE, hooks);
         this.aiSearchHooks = hooks;
@@ -458,7 +460,7 @@ export class RawCampaignSessionMotionRuntime {
         if (!this.aiDropActionHooks || this.aiPriestActionHooks || o.aiPriestActions) throw new Error('Session AI 사제 행동 설치 순서 오류');
         const globals = { now: () => c.processState.now, mapLimit: () => o.cursorManaGlobals.mapLimit, daisType: () => s.runeState.readDaisType() };
         const hooks = {
-            scan: (token, budget) => { this.#live(); o.aiBuildSearch.scan(token, budget); },
+            scan: (token, budget) => { this.#live(); scanAiPriestSites(o, token, budget); },
             vulnerable: (sid) => { this.#live(); return o.aiCollectors.vulnerable(sid); },
             busy: (sid) => { this.#live(); return Boolean(c.processes.findEvent(sid, 0x493)); },
             path: (sid) => { this.#live(); return o.aiMovement.movementForm(sid); },
@@ -471,8 +473,8 @@ export class RawCampaignSessionMotionRuntime {
             home: (token, sid) => { this.#live(); o.aiMovement.home(token, sid); },
             collect: (token, sid) => { this.#live(); o.aiResourceChoice.collectOrHome(token, sid); },
             deploy: (token, type, point) => { this.#live(); o.aiCollectors.deployWithNotice(token, type, point.x, point.y, 0, 0); },
-            begin: (token, request) => { this.#live(); o.aiBuildSearch.initialize(token, request.type, request.bounds, request.avoid, request.owner); },
-            point: (token, sid, point) => { this.#live(); o.aiMovement.toPoint(token, sid, point, 0); },
+            begin: (token, request) => { this.#live(); aiPriestGuard(o).beginSearch(token); o.aiBuildSearch.initialize(token, request.type, request.bounds, request.avoid, request.owner); },
+            point: (token, sid, point) => { this.#live(); sendAiPriestToSite(o, token, sid, point); },
             enemyLowFunds: (token) => { this.#live(); return o.aiBuildChoice.enemyLowFunds(token); },
             salvage: (sid) => { this.#live(); o.salvageCommand.request(sid); },
         };
@@ -558,7 +560,7 @@ export class RawCampaignSessionMotionRuntime {
             factories: (token) => { this.#live(); o.aiFactoryProduction.manage(token); },
             dryScan: (token) => { this.#live(); return o.aiDrySpots.scan(token); },
             dryNotice: (token, kind, fake) => log(token, kind, fake ? 'Killed Fake Dry Spot\n' : 'Killed Dry Spot\n'),
-            priest: (token, sid) => { this.#live(); if (sid > 65535 || sid >= c.pool.capacity) throw new RangeError('AI 전체프레임 현재 사제 SID 범위'); o.aiPriestActions.act(token, sid); },
+            priest: (token, sid) => { this.#live(); if (sid > 65535 || sid >= c.pool.capacity) throw new RangeError('AI 전체프레임 현재 사제 SID 범위'); if (!aiPriestGuard(o).watch(token, sid)) o.aiPriestActions.act(token, sid); }, // 20차: 개선 AI의 사제는 안전 확인이 먼저다. (2026-12-29 E3064)
             drops: (token) => { this.#live(); o.aiDropActions.run(token); aiImprovedAfterDrops(o, token); }, // 20차: 방금 배치한 시설의 예정 화력을 표적에 예약한다. (2026-12-24 E3011)
             bridges: (token) => { this.#live(); if (!o.aiImproved.bridges(token)) o.aiBridgeStrategies.update(token); }, // 20차: 개선 전략의 거점이 있으면 기존 다리 진행을 거점으로 보낸다. (2026-12-24 E3011)
             carriers: (token) => { this.#live(); o.aiCarrierActions.act(token); },

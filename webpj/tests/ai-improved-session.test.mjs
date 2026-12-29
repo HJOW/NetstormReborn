@@ -148,3 +148,48 @@ test('개선 AI Session: 기존 전략 AI는 프레임을 돌려도 계획이 �
         assert.equal(dump({ includeAi: true, includeAiPlans: true }), withPlans); // 다시 수집해도 같다.
     } finally { session.dispose(); }
 });
+
+// 20차 사제 안전의 실제 결선이다(cpppj CampaignTestPlay_ActualPriestAvoidsEnemyFire와 같은 네 조합). 신전과 워크샾이 있는 실제 장면에서 원본 탐색이 고른 자리 옆에 적 시설을 세운다.
+// 기존 전략은 시설이 있어도 가고, 개선 전략은 시설이 있을 때만 가지 않고 신전 곁에 머문다. (2026-12-29 E3064)
+test('개선 AI Session: 개선 전략의 사제만 적 시설의 사거리에 건설하러 가지 않고 신전 곁에 머문다', () => {
+    for (const improved of [false, true]) for (const armed of [false, true]) {
+        const scene = quietScene(() => aiProductionScene({ aiServices: { difficulty: () => (improved ? 3 : 0) } })), { session, core } = scene, name = `improved=${improved} armed=${armed}`;
+        try {
+            const bytes = session.aiMemory().bytes(session.participation().brain(2)), body = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+            session.initializeAi(2); session.prepareAi(2); const priest = body.getUint32(0x29c, true); assert.ok(priest, name);
+            body.setUint32(0x394, 85, true); body.setUint32(0x3b0, 4, true); for (let index = 0; index < 4; index += 1) body.setUint32(0x398 + index * 4, index, true); // 네 종류의 워크샾을 하나씩 원하는 전략 입력이다.
+            const type = session.selectAiBuildType(2); assert.ok(type, name); session.startAiBuildSearch(2, type); session.advanceAiBuildSearch(2, 0); // 원본 탐색이 고른 실제 자리다.
+            const x = body.getFloat32(0x57c, true), y = body.getFloat32(0x580, true); assert.ok(x > 0 && y > 0, name);
+            const slot = core.pool.slot(priest), away = [x - new DataView(slot.buffer, slot.byteOffset).getFloat32(14, true), y - new DataView(slot.buffer, slot.byteOffset).getFloat32(18, true)], length = Math.hypot(...away), gunX = Math.round(x + away[0] / length * 7), gunY = Math.round(y + away[1] / length * 7); // 시설은 신전 반대쪽에 두어 신전에는 닿지 않게 한다.
+            const gunType = core.types.findIndex((row) => row.name === 'sunArcher');
+            if (armed) { const gun = session.world().create(gunType, 0); core.owner.set(gun, 1); session.world().pop(gun, gunX, gunY, 0); core.pool.allocated(gun)[11] &= 0xfb; assert.equal(core.pool.slot(gun)[34], 1); } // 상태 비트 4는 원본 활성화가 지운다.
+            const ready = () => { for (const field of [0x5a8, 0x5ac, 0x5c0, 0x5c4, 0x5c8, 0x5cc]) body.setUint32(field, 0, true); }; // 다음 행동 기한을 모두 지난 것으로 둔다.
+            ready(); assert.equal(session.refreshAiSafety(2), improved, name); session.manageAiPriest(2, priest);
+            const end = session.aiPriestDestination(priest); assert.equal(Boolean(end) && Math.hypot(end.x - x, end.y - y) <= 4, !improved || !armed, name); assert.equal(session.aiPriestObservation(2), improved ? `priest spots=0 moves=${armed ? 1 : 0} retreats=0 last=0` : '', name);
+            if (improved && !armed) {
+                // 실제 경로로 끝까지 걸어가 짓고, 건설을 시작하면 곧 신전으로 돌아온다. 가는 동안 읽은 도착지는 바뀌지 않는다.
+                const spot = (sid) => { const raw = core.pool.slot(sid), view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); return [view.getFloat32(14, true), view.getFloat32(18, true)]; }, near = (sid, at) => { const p = spot(sid); return Math.hypot(p[0] - at[0], p[1] - at[1]); };
+                const temple = core.neighbors.center(body.getUint32(0x294, true)), site = [end.x, end.y]; let arrived = -1, home = -1;
+                for (let frame = 0; frame < 4000 && home < 0; frame += 1) { // 100초 한도다.
+                    const going = session.aiPriestDestination(priest);
+                    if (arrived < 0 && near(priest, site) > 1) assert.ok(going && Math.hypot(going.x - site[0], going.y - site[1]) <= 1, `${frame} ${JSON.stringify(going)}`);
+                    else if (arrived < 0) arrived = frame;
+                    else if (going && Math.hypot(going.x - temple[0], going.y - temple[1]) <= 8) home = frame;
+                    scene.step();
+                }
+                assert.ok(arrived > 0 && home - arrived <= 200, `도착 ${arrived} 복귀 ${home}`); // 5초 안에 신전으로 향한다. 원래 AI는 20초 이상 그 자리에 있는다.
+            }
+            if (!improved || !armed) continue;
+            // 목표를 비우고 신전으로 돌아간다. 실제 프레임을 100초 돌리는 동안 사제는 시설의 사거리에 들어가지 않는다.
+            assert.deepEqual([body.getUint32(0xad0, true), body.getUint32(0xad4, true)], [0xc61c4000, 0xc61c4000]);
+            const range = core.types[gunType].range, place = (sid) => { const raw = core.pool.slot(sid), view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); return Math.hypot(view.getFloat32(14, true) - gunX, view.getFloat32(18, true) - gunY); };
+            const factories = () => session.world().objects().filter((row) => row.object.owner === 2 && row.object.type >= 85 && row.object.type <= 88).map((row) => row.sid), first = factories(), start = place(priest); let nearest = start;
+            for (let frame = 0; frame < 4000 && factories().length === first.length; frame += 1) { if (frame % 40 === 0) ready(); scene.step(); nearest = Math.min(nearest, place(priest)); } // 100초 한도 안에서 다음 건설을 기다린다. 행동 기한은 1초마다 연다.
+            // 이 섬에서는 다른 자리로 가는 길도 모두 사거리를 지난다. 새로 지었다면 사거리 밖이어야 하고, 아니면 신전 곁에 머물러야 한다.
+            const built = factories().filter((sid) => !first.includes(sid)); assert.ok(nearest >= Math.min(start, range), `${nearest} ${start}`); assert.ok(built.every((sid) => place(sid) > range));
+            if (built.length === 0) { const temple = core.neighbors.center(body.getUint32(0x294, true)), at = core.pool.slot(priest), view = new DataView(at.buffer, at.byteOffset); assert.ok(Math.hypot(view.getFloat32(14, true) - temple[0], view.getFloat32(18, true) - temple[1]) <= 8, session.aiPriestObservation(2)); }
+        } finally { session.dispose(); }
+    }
+});
+// 장면을 만드는 동안의 콘솔 알림을 삼킨다. (2026-12-29 E3064)
+function quietScene(make) { let made = null; quietly(() => { made = make(); }); return made; }

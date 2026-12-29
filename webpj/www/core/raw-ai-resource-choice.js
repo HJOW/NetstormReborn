@@ -137,7 +137,8 @@ export class RawAiResourceChoice {
     }
 
     // 00410a30: 거리값이 같으면 먼저 방문한 대상을 유지하며 그래프는 거리 탈락 후보에서도 조회한다. (2026-11-09 WB04-E175)
-    select(token, list, point, excludedGraph, requiredGraph) {
+    // actor를 주면 선택적 hooks.allow(token, actor, sid)가 거부한 대상을 건너뛴다(20차 개선 AI의 사제 안전). 새 최소값을 받아들이기 직전에만 묻는다. (2026-12-29 E3064)
+    select(token, list, point, excludedGraph, requiredGraph, actor = 0) {
         let best = INITIAL_DISTANCE;
         let selected = 0;
         // 그래프 getter 의 효과 뒤 다음 원소/현재 count 와 포인터를 다시 읽는다.
@@ -150,7 +151,8 @@ export class RawAiResourceChoice {
             const graph = need(this.#hooks.graph)(this.#object(value));
             if (!(distance < best)) continue;
             const invalid = need(this.#invalidGraph)() >>> 0;
-            if (((excludedGraph >>> 0) === invalid || (graph >>> 0) !== (excludedGraph >>> 0)) && ((requiredGraph >>> 0) === invalid || (requiredGraph >>> 0) === (graph >>> 0))) {
+            if (((excludedGraph >>> 0) === invalid || (graph >>> 0) !== (excludedGraph >>> 0)) && ((requiredGraph >>> 0) === invalid || (requiredGraph >>> 0) === (graph >>> 0))
+                && (!actor || !this.#hooks.allow || this.#hooks.allow(token, actor, this.#object(value)))) {
                 best = Math.fround(distance);
                 selected = value;
             }
@@ -166,7 +168,7 @@ export class RawAiResourceChoice {
             const center = this.homeCenter(token);
             const graph = need(hooks.graph)(actor);
             const excluded = need(this.#invalidGraph)();
-            const target = this.select(token, GEYSERS, center, excluded, graph);
+            const target = this.select(token, GEYSERS, center, excluded, graph, actor);
             if (target) {
                 need(hooks.target)(token, actor, target);
                 return;

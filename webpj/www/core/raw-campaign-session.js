@@ -13,6 +13,7 @@ import { learnCampaignNewTechnology, runCampaignBattleResources, notifyCampaignP
 import { refreshLocalRitualData } from './raw-ritual-refresh.js';
 import { createCampaignAi, crankCampaignAiMoney, setCampaignAiParameter, prepareCampaignAi, initializeCampaignAi, makeCampaignAi } from './raw-campaign-session-ai-public.js';
 import { aiImprovedObservation } from './raw-campaign-session-ai-improved.js';
+import { aiPriestObservation, aiPriestRoute, refreshAiPriestSafety } from './raw-campaign-session-ai-priest-safety.js';
 import { RawCampaignSessionAiActions } from './raw-campaign-session-ai-actions.js';
 import { RawCampaignSessionLoginFront } from './raw-campaign-session-login-front.js';
 import { receiveFixedAlliancePacket } from './raw-fixed-alliance-receive.js'; // Editor의 Login 없는 실제 동맹 수신도 같은 본문을 사용한다.
@@ -1591,6 +1592,12 @@ export class RawCampaignSession {
     // 20차 개선 AI: owner AI의 전략 판본·결론·거점·횟수를 탭으로 구분한 한 줄로 돌려준다(describeAiImprovedPlan 형식). 계획이 없으면 빈 문자열이다.
     // 사용: 상태 덤프의 `aiplan` 행과 시험이 쓴다. 읽기 전용이며 AI를 실행하지 않는다. (2026-12-24 E3011)
     aiImprovedObservation(owner) { return aiImprovedObservation(this.#live(), owner); }
+    // owner AI의 사제 안전 횟수 한 줄이다. 기존 전략이거나 없으면 빈 문자열이다. (2026-12-29 E3064)
+    aiPriestObservation(owner) { return aiPriestObservation(this.#live(), owner); }
+    // 평가 주기를 기다리지 않고 사제가 피할 시설을 다시 읽는다(시험용, cpppj RefreshAiSafety). AI가 없거나 기존 전략이면 거짓이다. (2026-12-29 E3064)
+    refreshAiSafety(owner) { return refreshAiPriestSafety(this.#live(), owner); }
+    // 사제가 지금 가고 있는 곳 `{ x, y }`다. 멈춰 있으면 null이다(시험용, cpppj AiPriestDestination). (2026-12-29 E3064)
+    aiPriestDestination(sid) { const route = aiPriestRoute(this.#live(), sid); return route.length === 0 ? null : { x: route.at(-1).x, y: route.at(-1).y }; }
     // 미션 시작의 자원 가산용 적 판정이다. 동맹·데모·편집·알 수 없는 로컬 소유자는 제외한다.
     enemyMissionAiDifficulty(owner, settings) {
         const o = this.#live(), local = o.playerState.battleOwner; // 같은 현재 Player와 생성 전 동맹 설정을 사용한다.

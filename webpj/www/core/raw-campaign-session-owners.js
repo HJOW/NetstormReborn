@@ -243,6 +243,7 @@ export class RawCampaignSessionOwners {
     aiRuntime = null;
     // 20차 개선 AI: token별 전략 판본과 계획(AiImprovedDirector)이다. 원본 0xb08 본체와 별도로 Session이 소유하며 저장하지 않는다. (2026-12-24 E3011)
     aiImproved = null;
+    aiPriestGuard = null; aiSafetySearch = 0; // 20차 개선 AI의 사제 안전 판단기와 지금 건설 탐색 중인 본체 번호(없으면 0)다. (2026-12-29 E3064)
     // 원본 실행 시간 측정 전역의 Session 초기값이다.
     aiTiming = 1;
     // 다리 위 이동체의 대피 처리기와 원본 수명 경계다.

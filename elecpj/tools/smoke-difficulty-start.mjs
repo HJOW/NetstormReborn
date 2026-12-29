@@ -70,7 +70,7 @@ async function start(page, kind, picture) {
         for (let owner = 1; owner < 9; owner += 1) {
             const token = session.participation().brain(owner); if (!token) continue;
             const raw = session.aiMemory().bytes(token), view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
-            ai[owner] = { start: view.getInt32(0x22c, true), collectors: view.getInt32(0x234, true), policy: session.aiImprovedObservation(owner).split('\t')[0] };
+            ai[owner] = { start: view.getInt32(0x22c, true), collectors: view.getInt32(0x234, true), policy: session.aiImprovedObservation(owner).split('\t')[0], priest: session.aiPriestObservation(owner) !== '' }; // priest: 사제 안전 판단이 붙었는지다(E3064).
         }
         return { mission: app._clientGuide.current().script.name, sp: session.sp(1), ai };
     });
@@ -87,6 +87,7 @@ async function run(level, tutorialBase) {
         for (const [name, kind] of [['campaign', 'TheWarBegins'], ['skirmish', 'skirmish'], ...[1, 2, 3, 4, 5, 6].map((number) => ['tutorial' + number, 'Tutorial' + number])]) row[name] = await start(page, kind, `${name}-${level}`);
         report.rows.push(row); console.log(JSON.stringify(row));
         const [sp, collectors, skirmish, policy] = expected[level], enemy = Object.values(row.campaign.ai)[0];
+        for (const mission of Object.values(row).filter((value) => value.ai)) for (const ai of Object.values(mission.ai)) assert.equal(ai.priest, ai.policy === 'improved'); // 개선 AI에만 사제 안전 판단이 붙는다(E3064).
         assert.equal(row.campaign.sp, sp); assert.equal(enemy.collectors, collectors); assert.equal(row.skirmish.sp, skirmish);
         assert.equal(row.skirmish.ai[2].start, skirmish); assert.equal(row.skirmish.ai[2].policy, policy); assert.equal(row.skirmish.ai[3].start, 5000); assert.equal(row.skirmish.ai[3].policy, 'legacy');
         // 튜토리얼은 어느 난이도에서도 모든 소유자의 시작 자금이 보통과 같다.

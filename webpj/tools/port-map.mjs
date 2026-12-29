@@ -159,6 +159,9 @@ export const WEB_ONLY = Object.freeze({
     'www/modding/mod-math.js': '기준선에 없는 모드 전용 고정 JS 수학/엔진별 libm 차이 제거(E1480)',
     'www/ui/mod-panel.js': '기준선에 없는 모드 파일 가져오기/명시교체·활성/삭제·오류 관리 DOM(E1483)',
     'www/ui/settings-transfer-panel.js': '사용자 추가 요구의 설정 JSON 입력/클립보드 복사 DOM 창(E1487, 웹 전용)',
+    'www/core/ai-priest-safety.js': '20차 개선 AI의 사제 안전 판단. 기준선 뒤에 생긴 cpppj o/AiPriestSafety(CP1592)를 옮긴 것이며 다음 기준선 갱신 때 행으로 바꾼다(E3064)',
+    'www/core/raw-campaign-session-ai-priest-safety.js': '위 판단을 Session의 사제·이동·경로에 연결. cpppj RawCampaignSession.cpp의 CP1592 변경분이다(E3064)',
+    'www/platform/agent-view.js': 'WebMCP의 메시지 창·플레이 상태 조회(E3063)',
     'www/platform/game-agent-host.js': 'WebMCP에서 현재 게임의 값 조회·실제 DOM 입력·PNG와 녹화 장치를 연결하는 웹 전용 경계(WB04-E1372)',
     // 21차 캠페인 "Keep Your Island Pure" 는 원본과 cpppj 에 없는 새 기능이다. (2026-12-29 E3055~E3057)
     'www/core/keep-island-setup.js': '21차 캠페인의 스테이지 자료 해석·머리말·월드 fort·파일 읽기(원본 없음, E3055)',

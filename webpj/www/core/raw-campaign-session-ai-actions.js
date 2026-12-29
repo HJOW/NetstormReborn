@@ -1,4 +1,5 @@
 // Session AI 공개 행동의 현재 Player·본체·World 전달이다(225553df, WB04-E674).
+import { aiPriestGuard } from './raw-campaign-session-ai-priest-safety.js';
 import { RawSquidName } from './raw-squid-name.js';
 
 // 외곽이 매 호출마다 같은 살아 있는 owner를 제공한다.
@@ -67,7 +68,7 @@ export class RawCampaignSessionAiActions {
     // 현재 적의 낮은 자금 조건을 조회한다.
     enemyLowFunds(owner) { const token = this.#brain(owner); return token ? this.#owner.aiBuildChoice.enemyLowFunds(token) : false; }
     // 실제 사제 행동을 한 번 실행하며 사제 0도 그대로 전달한다.
-    managePriest(owner, priest) { const token = this.#brain(owner); if (!token) return false; this.#owner.aiPriestActions.act(token, priest); return true; }
+    managePriest(owner, priest) { const token = this.#brain(owner); if (!token) return false; if (!aiPriestGuard(this.#owner).watch(token, priest)) this.#owner.aiPriestActions.act(token, priest); return true; } // 자동 프레임과 같이 개선 AI의 안전 확인이 먼저다. (2026-12-29 E3064)
     // 현재 실제 표적의 AI 점수를 조회한다.
     scoreTarget(owner, target) { const token = this.#brain(owner); return token ? this.#owner.aiDropTargets.score(token, target) : 0; }
     // 실제 총기 탐색의 점수와 호출자의 대상 출력을 갱신한다.

@@ -8,6 +8,7 @@
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-12-24 E3011: cpppj CP-AI20 이식으로 추가)
 import { AiPolicy, AiCell, AiTargetKind, aiPolicyName, aiUnitDps, classifyAiTarget, createAiImprovedUnit, createAiImprovedWorld, createAiPolicyQuery, describeAiImprovedPlan, selectAiPolicy } from './ai-improved-strategy.js';
 import { AiImprovedDirector } from './ai-improved-director.js';
+import { AiGunArc } from './ai-priest-safety.js';
 import { aiDifficultyFromValue } from './ai-difficulty.js';
 import { isAiEnemyOfLocal } from './ai-alliance-side.js';
 import { countContained } from './raw-contained-finder.js';
@@ -17,6 +18,8 @@ import { findContainedGenus } from './raw-ai-carrier-actions.js';
 const UNSET_BITS = 0xc61c4000;
 // Player 기록 한 개의 크기와 그 안의 동맹 마스크(+54)·첫 지역(+78) 위치다. (2026-12-24 E3011)
 const PLAYER_BYTES = 180, PLAYER_ALLIES = 0x54, PLAYER_REGION = 0x78;
+// 공중만 공격하는 밴더 타워(thunderArcher)의 TYPE 번호다. (2026-12-29 E3064)
+const AIR_ONLY_ARCHER = 148;
 // 점유 지도 한 변의 칸 수다(spot/표면 지도의 행 stride). (2026-12-24 E3011)
 const MAP_SIDE = 256;
 
@@ -130,10 +133,17 @@ export function aiImprovedSnapshot(o, token) {
         const kind = classifyAiTarget(type.flags2, type.group);
         if (kind === AiTargetKind.Ignored || owner < 1 || owner >= 9) continue;
         const own = owner === result.owner;
+        if (own && kind === AiTargetKind.Workshop) result.ownWorkshops += 1;
         if (!(own && kind === AiTargetKind.Gun) && !result.hostile[owner]) continue; // 자기 사격 시설과 적 표적만 전략 계산에 쓴다.
         const unit = createAiImprovedUnit();
         unit.sid = number; unit.owner = owner; unit.x = x; unit.y = y; unit.hp = viewOf(slot).getInt32(26, true); unit.maxHp = type.maxHitPoints | 0;
         unit.dps = Math.fround(aiUnitDps(type.group, type.damagePerSecond)); unit.range = Math.fround(type.range); unit.kind = kind;
+        if (!own && kind === AiTargetKind.Gun) {
+            // 사제 안전 판단이 쓰는 사격 방향이다. 레인·썬더 캐논은 놓인 방향, 윈드 아처는 보는 방향으로만 쏜다. (2026-12-29 E3064)
+            unit.arc = type.group === 1 ? (type.theme === 1 || type.theme === 2 ? AiGunArc.Line : AiGunArc.Cross) : slot[10] === o.state.gunState.readWindArcherType() ? AiGunArc.Cone : AiGunArc.Any;
+            unit.hitsGround = type.group !== 6 && slot[10] !== AIR_ONLY_ARCHER; // 밴더 타워는 공중만 쏘고, 펜스(그룹 6)는 짝을 이룬 시설 사이에만 작용한다.
+            if (unit.arc === AiGunArc.Line || unit.arc === AiGunArc.Cone) unit.facing = o.gunMode.get(number) & 7;
+        }
         if (!own && result.priestCaptured) {
             // 자기 사제의 실제 내용물/원래 소유자(WORD 하위 7비트)로 포획 운반체와 억류 제단을 식별한다. 다른 사제를 실은 운반체와 빈 제단은 해당하지 않는다.
             if (kind === AiTargetKind.Carrier) { const captive = findContainedGenus(pool, o.priestState.contained, types, number, 0x20, 0x200000, 0); unit.holdsOwnPriest = Boolean(captive) && (pool.physical(captive)[12] & 0x7f) === result.owner; }

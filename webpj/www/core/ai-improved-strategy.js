@@ -44,8 +44,9 @@ export const AiCell = Object.freeze({
 // 스냅샷의 객체 하나의 기본값이다(cpppj AiImprovedUnit). Session이 현재 풀에서 읽어 채우며 전략 계산은 이 값만 본다.
 //  sid: 객체 번호(스냅샷은 번호 오름차순), owner: 소유자 1..8(0은 중립), x/y: 칸 단위 위치(float), hp/maxHp: 현재/최대 체력(int32),
 //  dps: TYPE의 초당 피해(float, 사격 시설이 아니면 0), range: TYPE의 사거리(float), kind: AiTargetKind, holdsOwnPriest: 이 AI의 사제를 싣거나 억류 중. (2026-12-24 E3011)
+//  hitsGround: 땅 위의 사제를 공격할 수 있는가(밴더 타워·펜스는 거짓), arc: 쏘는 방향의 모양(ai-priest-safety.js의 AiGunArc), facing: 놓인 방향 0..7 — 이 셋은 사제 안전 판단만 읽는다. (2026-12-29 E3064)
 export function createAiImprovedUnit() {
-    return { sid: 0, owner: 0, x: 0, y: 0, hp: 0, maxHp: 0, dps: 0, range: 0, kind: AiTargetKind.Ignored, holdsOwnPriest: false };
+    return { sid: 0, owner: 0, x: 0, y: 0, hp: 0, maxHp: 0, dps: 0, range: 0, kind: AiTargetKind.Ignored, holdsOwnPriest: false, hitsGround: true, arc: 0, facing: 0 };
 }
 
 // 전략 계산 한 번의 입력 기본값이다(cpppj AiImprovedWorld). AI 하나의 시점에서 본 현재 월드다.
@@ -60,7 +61,7 @@ export function createAiImprovedUnit() {
 export function createAiImprovedWorld() {
     return {
         owner: 0, enemy: 0, hostile: Array(9).fill(false), units: [], anchors: [], homeX: 0, homeY: 0, reach: 0, bridgePeriod: 0, bridgeStock: 0, mapLimit: 256, now: 0,
-        mayAdvance: false, resourcesReady: false, wallet: 0, baseCost: 0, geyserIdle: false, templeAlive: Array(9).fill(false), priestCaptured: false,
+        mayAdvance: false, resourcesReady: false, wallet: 0, baseCost: 0, geyserIdle: false, templeAlive: Array(9).fill(false), priestCaptured: false, ownWorkshops: 0, // ownWorkshops: 살아 있는 자기 워크샾 수다. 신전이나 워크샾이 없으면 사제가 더 큰 위험을 감수한다. (2026-12-29 E3064)
         linkTarget: 0, linkX: 0, linkY: 0, linked: false, cell: null,
     };
 }
