@@ -55,7 +55,7 @@ cpppj, dotnetpj and elecpj offer TCP/IP multiplayer. One player opens a local se
 This defense campaign is new in 11.01. Find it at the bottom of the campaign list. It is available in dotnetpj, webpj and elecpj, but not in cpppj. There are six stages, and winning one opens the next.
 
 - **Goal:** Stop every creature that comes down the white bridge toward your temple. You lose if the temple falls and win if it outlasts the final wave. You have no priest.
-- **Time to prepare:** You start with 2000 storm power. The first wave comes after three minutes. After that, you get 30 seconds once every enemy is gone. The top center of the screen shows the wave number, the time left and the enemies left.
+- **Time to prepare:** You start with 1000 storm power. The geysers are far from your temple, so build bridges out to them or use flying transports. The first wave comes after three minutes. After that, you get 30 seconds once every enemy is gone. The top center of the screen shows the wave number, the time left and the enemies left.
 - **Starting early:** When you are ready, press ESC and choose Game → Start Next Wave Now.
 - **Income:** Besides what you collect from geysers, each enemy you destroy pays 25% of its value. An enemy that reaches the temple damages it, disappears and pays nothing.
 - **Where to build:** If you build only beside the temple, enemies pass before your guns are ready. Extend your own bridges and set up near the white bridge first. Later waves include flying enemies, so keep some units that can shoot upward.

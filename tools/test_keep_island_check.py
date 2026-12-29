@@ -54,6 +54,12 @@ class KeepIslandCheckTest(unittest.TestCase):
         """3스테이지 경로를 1스테이지 길이로 줄이면 비율 문제로 알린다."""
         self.assertIn("길이 비율은 3.0", self.edited(lambda data: data["stages"][2]["paths"].__setitem__(0, [[135, 98], [135, 162]])))
 
+    def test_adjusted_values(self):
+        """사용자가 조정한 시작 자금·경로 기준 길이·간헐천 거리에서 벗어나면 알린다. (2026-12-29 CM-KYIS-04)"""
+        self.assertIn("startMoney 는 1000", self.edited(lambda data: data["rules"].__setitem__("startMoney", 2000)))
+        self.assertIn("1스테이지 경로는 128칸", self.edited(lambda data: data["stages"][0]["paths"][0].__setitem__(0, [132, 73])))
+        self.assertIn("48칸 이상 떨어져야", self.edited(lambda data: data["stages"][0]["geysers"].__setitem__(0, [118, 181, 3000])))
+
     def test_unit_name(self):
         """없는 유닛 이름과 쓸 수 없는 유닛을 알린다."""
         self.assertIn("없는 유닛 이름입니다", self.edited(lambda data: data["stages"][0]["waves"][0][0].__setitem__("unit", "sunWalkr")))

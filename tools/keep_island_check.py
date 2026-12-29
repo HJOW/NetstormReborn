@@ -11,6 +11,7 @@
 """
 import argparse
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -32,6 +33,8 @@ CONTRACT = {
     "KeepIsland5": (20, 1, 0.9),
     "KeepIsland6": (40, 4, 2.0),
 }
+# 1스테이지 경로의 칸 길이와, 신전 가운데에서 간헐천 가운데까지의 최소 거리이다. 사용자 조정 요청으로 정했다. (2026-12-29 CM-KYIS-04)
+BASE_LENGTH, GEYSER_DISTANCE = 128, 48
 # 길이 비율의 허용 오차이다. (2026-12-29 CM-KYIS-01)
 RATIO_TOLERANCE = 0.05
 # 계약 2.2절에서 적으로 쓸 수 있는 유닛과 이동 종류이다. HP가 없는 더스트 데빌과 사제는 넣지 않는다. (2026-12-29 CM-KYIS-01)
@@ -88,7 +91,7 @@ class Checker:
         """공통 규칙 값을 계약 1·3·4절과 대조한다. (2026-12-29 CM-KYIS-01)"""
         rules = self.data.get("rules", {})
         # 사용자가 정한 고정 값이다. 바꾸려면 계약부터 고쳐야 한다.
-        for key, value in (("startMoney", 2000), ("killRewardPercent", 25), ("firstCountdown", 180), ("nextCountdown", 30), ("allowSpells", False)):
+        for key, value in (("startMoney", 1000), ("killRewardPercent", 25), ("firstCountdown", 180), ("nextCountdown", 30), ("allowSpells", False)):
             if rules.get(key) != value:
                 self.problem("rules", f"{key} 는 {value} 이어야 합니다: {rules.get(key)!r}")
         scale = rules.get("difficultyHp", [])
@@ -133,6 +136,8 @@ class Checker:
             self.problem("stages", f"스테이지는 {', '.join(CONTRACT)} 순서여야 합니다.")
             return
         base = path_length(stages[0]["paths"][0])
+        if base != BASE_LENGTH:
+            self.problem(stages[0]["id"], f"1스테이지 경로는 {BASE_LENGTH}칸이어야 합니다: {base}칸")
         # 스테이지마다 계약 5절의 값과 대조한다.
         for stage in stages:
             where = stage["id"]
@@ -171,6 +176,9 @@ class Checker:
         for index, geyser in enumerate(stage["geysers"]):
             self.number(f"{where}.geysers[{index}].power", geyser[2], 1, 100000)
             boxes.append((f"geysers[{index}]", geyser[:2], 3, 3))
+            away = math.hypot(geyser[0] - 1 - stage["temple"][0] + 3.5, geyser[1] - 1 - stage["temple"][1] + 3.5)
+            if away < GEYSER_DISTANCE:
+                self.problem(where, f"geysers[{index}] 은(는) 신전에서 {GEYSER_DISTANCE}칸 이상 떨어져야 합니다: {away:.0f}칸")
         if not stage["geysers"]:
             self.problem(where, "간헐천이 없습니다.")
         cells = {}

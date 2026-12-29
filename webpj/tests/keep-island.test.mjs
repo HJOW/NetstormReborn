@@ -31,7 +31,7 @@ test('웨이브: 신전이 먼저 무너지면 남은 적과 관계없이 진다
 test('시작 자료: 이름 판정·난이도 자리·머리말·BOM 뒤 결합·섬 하나짜리 월드', () => {
     assert.equal(isKeepIslandMissionName('keepisland6'), true); assert.equal(isKeepIslandMissionName('KeepIsland7'), false);
     assert.deepEqual([4, 1, 2, 3, 5].map(keepIslandDifficultyIndex), [0, 1, 2, 3, 4]);
-    const header = buildKeepIslandHeader(stages.rules, 'windBattery;bulf'); assert.match(header, /myTech="windBattery;bulf"/u); assert.match(header, /myStartMoney=2000/u); assert.match(header, /techAllowed="deny;.*rainFence.*rainWalker/u);
+    const header = buildKeepIslandHeader(stages.rules, 'windBattery;bulf'); assert.match(header, /myTech="windBattery;bulf"/u); assert.match(header, /myStartMoney=1000/u); assert.match(header, /techAllowed="deny;.*rainFence.*rainWalker/u);
     const joined = joinKeepIslandScript('H', Uint8Array.of(0xef, 0xbb, 0xbf, 65)); assert.deepEqual([...joined], [0xef, 0xbb, 0xbf, 72, 65]);
     const stage = stages.stages[0], world = makeKeepIslandWorldFort(baseFort, stage);
     const source = createKeepIslandFileSource({ data: stages, stage, technology: 'bulf', emptyWorld: world, pathSpec: (_key, name) => `d\\${name}.fort`, read: () => readRepo('assets/keep-your-island/korean/KeepIsland1.korean') });

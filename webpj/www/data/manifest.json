@@ -444,8 +444,8 @@
       "path": "d/keepIslandStages.json",
       "source": "assets/keep-your-island/stages.json",
       "bundle": "menu",
-      "size": 51648,
-      "sha256": "0f13b5c87d48b35ef546f55aa03b69ad021bdf6df40f332044e76515707b74b9",
+      "size": 51594,
+      "sha256": "5c2149f2ca929e378e1f4cef46a7bb4de6b5ada29b5528fd1bd8a7dd3e53adc8",
       "use": "21차 캠페인 Keep Your Island Pure 스테이지 배치·경로·웨이브 공통 자료"
     },
     {
