@@ -95,7 +95,7 @@ def run(which, out, lang):
         agent.check('6 간헐천 채집', paid and chosen == unit['sid'] and left['resource'] < near['resource'], (before, agent.view(type='none')['stormPower'], near['resource'], left['resource']))
         count = lambda: len(agent.view(relation='self', terrain=True, type='bridge', limit=1000)['objects'])
         before = count(); game.click(deck['bridge']['x'], deck['bridge']['y'], 15); spot = agent.put(temple['x'] + 150, temple['y'] + 10); game.wait(300); agent.check('7 다리 놓기', count() > before, (before, count(), spot))
-        unit = agent.mine('sunWalker')[0]; before = agent.view(type='none')['stormPower']; agent.menu(unit, 0); game.wait(200)
+        unit = agent.mine('sunWalker')[0]; before = agent.view(type='none')['stormPower']; agent.menu(unit, -3); game.wait(200)  # 크리스탈을 들고 있으면 맨 앞에 「내려놓기」가 더 있으므로 뒤에서 센다(회수, 정보, 플레이어).
         agent.check('8 골렘 회수', not agent.mine('sunWalker') and agent.view(type='none')['stormPower'] > before, (before, agent.view(type='none')['stormPower']))
     return agent.failed, game.exit
 

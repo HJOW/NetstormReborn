@@ -74,6 +74,7 @@
 #include <sstream>
 #include <limits>
 #include <stdexcept>
+#include <tuple>
 
 namespace netstorm::client {
 namespace {
@@ -1427,7 +1428,7 @@ platform::Json RawMenuControls::DescribeWindows(const std::function<std::string(
     // 창마다 자식을 차례로 읽는다.
     for (std::size_t order=0;order<roots.size();++order) {
         const auto root=roots[order];const bool active=modal ? order==0 : true; // 맨 위의 입력 창만 누를 수 있다.
-        auto window=platform::Json::MakeObject();auto buttons=platform::Json::MakeArray(),inputs=platform::Json::MakeArray();std::string text;
+        auto window=platform::Json::MakeObject();auto buttons=platform::Json::MakeArray(),inputs=platform::Json::MakeArray();std::string text;std::vector<std::tuple<int,int,std::string>> captions;
         const auto* html=Find(s.htmlRoots,root);const auto* help=Find(s.helpWindows,root);std::vector<std::uint32_t> pending{root};std::size_t visited{};
         const auto append=[&s,&text](const auto& hardLines) { // 줄마다 글자 조각을 이어 붙이고 줄바꿈을 넣는다.
             for (const auto head:hardLines) { std::string line;for (auto part=head;part;part=s.fragments.fragments.at(part).next) { const auto& bytes=s.fragments.fragments.at(part).text;line.append(bytes.begin(),std::find(bytes.begin(),bytes.end(),'\0')); }line=MenuReportText(line);if (!text.empty()) text+='\n';text+=line; }
@@ -1447,10 +1448,15 @@ platform::Json RawMenuControls::DescribeWindows(const std::function<std::string(
             }
             if (s.menus.contains(token)) DescribeMenuItems(token,buttons,argument);
             if (const auto* body=Find(s.titles,token);body && body->buffer && !s.menus.contains(node->parent)) append(s.buffers->Binding(body->buffer).state->hardLines);
+            if (const auto* caption=Find(s.plainTexts,token);caption && caption->head && !s.menus.contains(node->parent)) { // 이름 입력 창과 접속 창의 한 줄 글자다. 2026-12-29 CP1592에서 추가했다.
+                const auto at=s.common.collection.Position(token);std::string line;for (auto part=caption->head;part;part=s.fragments.fragments.at(part).next) { const auto& bytes=s.fragments.fragments.at(part).text;line.append(bytes.begin(),std::find(bytes.begin(),bytes.end(),'\0')); } // 글자 조각을 잇는다.
+                captions.emplace_back(at.y,at.x,MenuReportText(line));
+            }
             if (s.textEntries && s.textEntries->Node(token)) { auto entry=platform::Json::MakeObject();AgentPoint(entry,s.common.collection.Bounds(token));inputs.Push(std::move(entry)); }
             std::vector<std::uint32_t> children;for (auto child=node->child;child;child=s.common.node(child)->next) children.push_back(child);
             pending.insert(pending.end(),children.rbegin(),children.rend()); // 원래 형제 순서로 읽는다.
         }
+        std::sort(captions.begin(),captions.end());std::string head;for (const auto& caption:captions) { if (!head.empty()) head+='\n';head+=std::get<2>(caption); }if (!head.empty()) text=text.empty() ? head : head+'\n'+text; // 만든 순서가 거꾸로라서 화면 위에서 아래로 놓는다.
         if (!active) { auto closed=platform::Json::MakeArray();for (auto entry:buttons.Items()) closed.Push(entry.Set("enabled",false));buttons=std::move(closed); } // 위 창에 가려 누를 수 없다.
         // 그림 자리를 채우던 빈 줄이 이어지면 한 줄만 남기고 줄 끝 빈칸을 뺀다.
         std::string body;std::size_t blank{};for (std::size_t begin=0;begin<=text.size();) { const auto end=std::min(text.find('\n',begin),text.size());auto line=text.substr(begin,end-begin);line.erase(line.find_last_not_of(" \t\r")+1);if (line.empty()) ++blank;else { if (!body.empty()) body+=blank ? "\n\n" : "\n";body+=line;blank=0; }begin=end+1; }

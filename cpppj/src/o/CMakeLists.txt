@@ -474,6 +474,8 @@ target_sources(netstorm PRIVATE RawAiPriestActions.cpp RawAiPriestActions.h)
 target_sources(netstorm PRIVATE RawAiDropTargets.cpp RawAiDropTargets.h)
 # 20차 개선 AI: 순수 전략 계산과 Session 연결 계층이다(2026-12-24 추가).
 target_sources(netstorm PRIVATE AiImprovedStrategy.cpp AiImprovedStrategy.h AiImprovedDirector.cpp AiImprovedDirector.h)
+# 20차 개선 AI: 자기 사제를 위험한 자리에 보내지 않는 판단이다(2026-12-29 CP1592 추가).
+target_sources(netstorm PRIVATE AiPriestSafety.cpp AiPriestSafety.h)
 # AI 별도지상검색/Depend필터와실제에너지·배치후보평가를연결한다.
 target_sources(netstorm PRIVATE RawGunGroundTarget.cpp RawGunGroundTarget.h RawAiDropEvaluation.cpp RawAiDropEvaluation.h)
 # 실제다리주변후보/원본예산스캔과같은본체30후보목록을연결한다.

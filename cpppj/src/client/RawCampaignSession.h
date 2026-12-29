@@ -504,6 +504,9 @@ public:
     bool AdvanceAiBuildSearch(std::uint32_t owner,std::uint32_t budgeted); //0040f700의같은574상태/벽시각/실제배치검사를진행한다.0은전체행,비영은행시작예산이다.
     std::uint32_t SelectAiBuildType(std::uint32_t owner) const; //00411b40의실제다음건설TYPE다.본체없음/선택없음은0이다.
     bool AiEnemyLowFunds(std::uint32_t owner) const; //00411ad0의현재적자금1000미만조건이다.본체없음은false다.
+    std::string AiPriestObservation(std::uint32_t owner) const; // 20차: 개선 AI의 사제 안전 횟수 한 줄이다. 기존 전략이거나 AI가 없으면 빈 문자열이다. (2026-12-29 CP1592 추가)
+    bool RefreshAiSafety(std::uint32_t owner); // 20차: 개선 AI의 위협 자료를 평가 주기를 기다리지 않고 지금 월드에서 다시 읽는다. 검사용이며 기존 전략이면 false다. (2026-12-29 CP1592 추가)
+    std::array<float,2> AiPriestDestination(o::Sid priest) const; // 사제가 지금 가고 있는 곳이다(시험용). 멈춰 있으면 {0,0}이다. (2026-12-29 CP1592 추가)
     bool ManageAiPriest(std::uint32_t owner,o::Sid priest); //00411cd0전체사제행동을같은실제하위로호출한다.true는본체존재/호출이며건설성공이아니다.
     std::int32_t ScoreAiTarget(std::uint32_t owner,o::Sid target) const; //00412770의 실제 현재 표적 점수다.본체가 없으면0이다.
     std::int32_t ScoreAiGun(std::uint32_t owner,std::uint32_t type,float x,float y,std::int32_t direction,o::Sid& result) const; //004128f0:같은 Gun 검색/출력과 점수다.본체 부재는 출력을 보존한다.

@@ -861,6 +861,7 @@ std::string GameWorld::Report(bool mask) const {
         out<<"raw_input\t"<<selected_<<'\t'<<highlightMode_<<'\t'<<campaign_->LocalConnectionPhase()<<'\t'<<campaign_->LocalConnectionPackets().size()<<"\nraw_packets";
         // 실제 소비된 종류만 진단하며 별도 명령 성공 플래그를 만들지 않는다.
         for (const auto kind:campaign_->LocalConnectionPackets()) out<<'\t'<<std::uint32_t(kind);out<<'\n';
+        for (std::uint32_t owner=1;owner<9;++owner) if (const auto line=campaign_->AiPriestObservation(owner);!line.empty()) out<<"ai_priest\t"<<owner<<'\t'<<line<<'\n'; // 20차 개선 AI의 사제 안전 횟수다(2026-12-29 CP1592 추가).
         out<<"raw_session\t"<<campaign_->LocalOwner()<<'\t'<<campaign_->PlayerKnown(); //기존 두 열은LocalOwner/PlayerKnown이며 Editor가 아니다.
         const auto records=campaign_->PlayerRecords();constexpr std::string_view digits="0123456789abcdef"; // 실제 Player9 원문의 읽기 전용 16진 표이며 화면용 MissionPlayers와 구별한다.
         for (std::size_t owner=0;owner<9;++owner) { // 이름/ID/flags/Core를 같은 실제180BYTE에서 기록하며 시나리오 값을 따로 계산하지 않는다.

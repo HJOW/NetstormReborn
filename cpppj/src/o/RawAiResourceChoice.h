@@ -13,6 +13,7 @@ struct AiResourceChoiceHooks {
     std::function<void(std::uint32_t,Sid)> captureLog; //004105b0(token,29,PriestGetter)의 현재 장치 로그다.
     std::function<void(std::uint32_t,Sid)> disconnectedLog; //현재532f3e4 종류로 끊긴 간헐천을 기록한다.
     std::function<void(std::string_view)> assertion; //원본의 유효 간헐천 진단이다. 반환하면 남은 흐름을 계속한다.
+    std::function<bool(std::uint32_t,Sid,Sid)> allow; //개선 AI의 사제 안전 판단(token,actor,간헐천)이다. 채집 선택만 묻고, 비어 있거나 참이면 원본과 같다. (2026-12-29 CP1592에서 추가)
 };
 // 별도 공략/대상 복사본 없이 현재330/348/384 목록과 실제 월드를 사용한다.
 class RawAiResourceChoice {
@@ -27,6 +28,7 @@ public:
     void ReclassifyDisconnected(std::uint32_t token) const; //00411350:현재330의 다른 그래프 간헐천을 모두 제거하고348에 순서대로 옮긴다.
     const SidPool& Pool() const; //같은 실제 월드 연결을 확인한다.
 private:
+    Sid SelectAllowed(std::uint32_t token,std::size_t list,RawPathPoint point,std::uint32_t excludedGraph,std::uint32_t requiredGraph,Sid actor) const; //Select 본체다. actor가 있으면 allow가 거부한 대상을 건너뛴다. (2026-12-29 CP1592)
     std::span<std::uint8_t> Body(std::uint32_t token) const; //현재 살아 있는 실제0xb08 본체만 허용한다.
     std::uint32_t Field(std::uint32_t token,std::size_t at) const; //지정 DWORD의 현재값을 읽는다.
     std::int32_t Count(std::uint32_t token,std::size_t list) const; //목록+8의 signed count다.

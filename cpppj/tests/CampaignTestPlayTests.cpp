@@ -113,7 +113,7 @@ struct StartedMission {
     std::array<std::string, 9> plans; // owner별 20차 전략 관측 한 줄이다. AI가 없으면 빈 문자열이다(2026-12-24 추가).
 };
 // 지정 미션을 일반 캠페인(비데모)으로 시작한다. test가 있으면 UberGump와 같은 방식으로 난이도 조회와 Start 효과에 연결한다.
-StartedMission StartMission(std::string_view name, const std::optional<CampaignTestPlayOptions>& test, const std::vector<std::string>& probeTechnology, std::uint32_t optionDifficulty = 0, bool repeatStart = false, std::uint32_t excludedMode = 0) {
+StartedMission StartMission(std::string_view name, const std::optional<CampaignTestPlayOptions>& test, const std::vector<std::string>& probeTechnology, std::uint32_t optionDifficulty = 0, bool repeatStart = false, std::uint32_t excludedMode = 0, const std::function<void(RawCampaignSession&)>& inspect = {}) {
     const auto& assets = netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);
     ConfigInterface config([&](std::string_view path) { return assets.files.TryRead(path); }); ConfigureStart(config); MissionScript script(config, name); CHECK(script.Loaded());
     auto fort = FortTemplate::Parse(assets.files.Read(script.FortPath()), assets.game.TypeTable()); TestPlayExternal external; external.optionDifficulty = optionDifficulty;
@@ -131,6 +131,7 @@ StartedMission StartMission(std::string_view name, const std::optional<CampaignT
     RawCampaignMissionStartBindings start(session, script, gate, state, globals, ai, std::move(effects));
     start.Start(); CHECK(gate.started == 1);
     if (repeatStart) start.Start(); // 새 시작 대본을 다시 적용해도 현재 지갑에 보너스가 누적되지 않아야 한다.
+    if (inspect) inspect(session); // 살아 있는 실제 월드에서 이어서 확인할 때 쓴다(2026-12-29 추가).
     StartedMission result; result.local = session.LocalOwner(); result.localSp = session.Sp(result.local); result.classified = external.classified;
     const auto records = session.PlayerRecords(); result.localName = Text(records, result.local * 0xb4 + 12, 32);
     // owner1..8의 AI 토큰·본체·동맹을 Start 직후 그대로 기록한다.
@@ -486,5 +487,27 @@ TEST_CASE(CampaignTestPlay_ActualBreakingThroughKeepsNoSacrificeUnderImproved) {
             CHECK((Dword(mission.bodies[owner], 0x248) & 0x400U) == 0 && (Dword(mission.bodies[owner], 0x248) & 0x100U) != 0); // 희생은 꺼지고 포획은 켜져 있다.
         }
         CHECK(enemies >= 1);
+    }
+}
+// 20차(CP-AISAFE-2): 실제 1-1 월드에서 적 사격 시설의 사거리 안에 있는 건설 자리를 주면 기존 AI는 사제를 보내고 개선 AI는 보내지 않는다.
+// 시설이 없으면 두 AI가 모두 보내며, 개선 AI가 다시 탐색하면 사거리 밖의 다른 자리를 고른다. (2026-12-29 추가)
+TEST_CASE(CampaignTestPlay_ActualPriestAvoidsEnemyFire) {
+    const auto& assets = netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078); const auto gunType = static_cast<std::uint32_t>(assets.game.TypeTable().Find("sunArcher"));
+    // 전략 판본과 시설 유무의 네 조합이다.
+    for (const bool improved : {false, true}) for (const bool armed : {false, true}) {
+        CampaignTestPlayOptions test; test.allyAi = AiDifficulty::Hard; test.allyPolicy = improved ? AiPolicy::Improved20 : AiPolicy::Legacy1078; bool inspected{};
+        StartMission("TheWarBegins", test, {}, 0, false, 0, [&](RawCampaignSession& session) {
+            inspected = true; const auto owner = session.LocalOwner(), token = session.Participation().Brain(owner); const auto core = session.Core(); session.InitializeAi(owner); session.PrepareAi(owner);
+            const auto body = [&] { return session.AiMemory().Bytes(token); }; const Sid priest{static_cast<std::uint16_t>(Dword(body(), 0x29c))}; CHECK(priest.value);
+            const auto put = [&](std::size_t at, std::uint32_t value) { auto raw = const_cast<RawAiBrainMemory&>(session.AiMemory()).Bytes(token); for (std::size_t index = 0; index < 4; ++index) raw[at + index] = static_cast<std::uint8_t>(value >> (index * 8)); }; // 본체의 DWORD 하나를 쓴다.
+            const auto type = session.SelectAiBuildType(owner); CHECK(type != 0); session.StartAiBuildSearch(owner, type); session.AdvanceAiBuildSearch(owner, 0); // 원본 탐색이 고른 실제 자리다.
+            const float x = Float(body(), 0x57c), y = Float(body(), 0x580); CHECK(x > 0 && y > 0);
+            if (armed) { const auto gun = session.World().Create(gunType, 0); core.owner.Set(gun, 2); session.World().Pop(gun, x + 2, y - 6, 0); core.pool.AllocatedBytes(gun)[11] &= 0xfb; /* 원본 활성화가 지우는 비트다. */ const auto slot = core.pool.Slot(gun); CHECK(slot[34] == 2 && Dword(slot, 26) > 0); }
+            put(0x5a8, 0); put(0x5ac, 0); put(0x5c0, 0); put(0x5c4, 0); put(0x5c8, 0); put(0x5cc, 0); // 다음 행동 기한을 모두 지난 것으로 둔다.
+            session.RefreshAiSafety(owner); session.ManageAiPriest(owner, priest); const auto end = session.AiPriestDestination(priest); const bool toSite = end[0] > 0 && std::hypot(end[0] - x, end[1] - y) <= 4; const auto refused = session.AiPriestObservation(owner);
+            CHECK(toSite == (!improved || !armed)); if (improved) CHECK((refused.find("moves=1") != std::string::npos) == armed);
+            if (improved && armed) CHECK(Dword(body(), 0xad0) == 0xc61c4000U && Dword(body(), 0xad4) == 0xc61c4000U); // 목표를 비워 다음 탐색이 다른 자리를 찾고, 사제는 신전 쪽으로만 간다.
+        });
+        CHECK(inspected);
     }
 }

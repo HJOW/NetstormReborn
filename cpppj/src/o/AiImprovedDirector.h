@@ -4,7 +4,7 @@
 //         Bridges가 참이면 기존 다리 전략(RawAiBridgeStrategies::Update)을 건너뛴다. 기존 전략으로 등록된 AI에는 모든 호출이 아무 일도 하지 않는다.
 // (2026-12-24 신규: CP-AI20)
 #pragma once
-#include "o/AiImprovedStrategy.h"
+#include "o/AiPriestSafety.h"
 #include <functional>
 #include <map>
 #include <string_view>
@@ -43,14 +43,19 @@ public:
     void NoteDeployment(std::uint32_t token, std::uint32_t target, float dps);
     // 관측용 조회다. 등록되지 않았으면 nullptr이다.
     const AiImprovedPlan* Plan(std::uint32_t token) const;
+    // token의 사제 안전 상태다. 기존 전략이거나 등록되지 않았으면 nullptr이다. (2026-12-29 CP1592에서 추가)
+    AiPriestPlan* Priest(std::uint32_t token);
     // 소유자 번호로 찾는 관측용 조회다. 없으면 nullptr이다.
     const AiImprovedPlan* PlanOfOwner(std::uint32_t owner) const;
+    // 소유자 번호로 찾는 사제 안전 관측이다. 기존 전략이거나 없으면 nullptr이다. (2026-12-29 CP1592에서 추가)
+    const AiPriestPlan* PriestOfOwner(std::uint32_t owner) const;
     // 등록된 AI 수다(검사용).
     std::size_t Size() const;
 private:
     // AI 하나의 계획과 마지막 스냅샷에서 얻은 다리 보충 정보다.
     struct Entry {
         AiImprovedPlan plan;        // 전략 상태다.
+        AiPriestPlan priest;        // 자기 사제의 안전 판단 상태다.
         double bridgePeriod{};      // 마지막 평가 때의 다리 보충 주기(초)다.
         std::int32_t bridgeStock{}; // 마지막 평가 때의 다리 재고 목표다.
         AiImprovedReason logged{AiImprovedReason::None}; // 마지막으로 로그에 남긴 결론이다(같은 결론을 되풀이해 적지 않는다).

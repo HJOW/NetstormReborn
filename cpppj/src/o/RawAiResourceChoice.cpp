@@ -41,16 +41,18 @@ std::uint32_t RawAiResourceChoice::Genus(std::uint32_t value) const { const auto
 // 신전이 없으면 center 하위를 요구하지 않고 두 raw float를 그대로 반환한다.
 RawPathPoint RawAiResourceChoice::HomeCenter(std::uint32_t token) const { const auto temple=Field(token,0x294);if (temple) return Need(hooks_.center)(Object(temple));return {std::bit_cast<float>(Field(token,0x268)),std::bit_cast<float>(Field(token,0x26c))}; }
 // 거리값이 같으면 먼저 방문한 대상을 유지한다.그래프는 거리 탈락 후보에서도 조회한다.
-Sid RawAiResourceChoice::Select(std::uint32_t token,std::size_t list,RawPathPoint point,std::uint32_t excludedGraph,std::uint32_t requiredGraph) const {
+Sid RawAiResourceChoice::Select(std::uint32_t token,std::size_t list,RawPathPoint point,std::uint32_t excludedGraph,std::uint32_t requiredGraph) const { return SelectAllowed(token,list,point,excludedGraph,requiredGraph,Sid{}); }
+// 원본 선택 순서 그대로이며 새 최소값을 받아들이기 직전에만 allow를 묻는다.
+Sid RawAiResourceChoice::SelectAllowed(std::uint32_t token,std::size_t list,RawPathPoint point,std::uint32_t excludedGraph,std::uint32_t requiredGraph,Sid actor) const {
     float best=kInitialDistance;std::uint32_t selected{};
     // 그래프 getter의 효과 뒤 다음 원소/현재 count와 포인터를 다시 읽는다.
-    for (std::int32_t index=0;index<Count(token,list);++index) { const auto value=Item(token,list,index);const auto raw=pool_.Slot(Object(value));const double x=static_cast<double>(point.x)-std::bit_cast<float>(Read(raw,14)),y=static_cast<double>(point.y)-std::bit_cast<float>(Read(raw,18));const auto distance=Ftol(x*x+y*y);const auto graph=Need(hooks_.graph)(Object(value));if (!(static_cast<double>(distance)<best)) continue;const auto invalid=Need(invalidGraph_)();if ((excludedGraph==invalid || graph!=excludedGraph) && (requiredGraph==invalid || requiredGraph==graph)) { best=static_cast<float>(distance);selected=value; } }
+    for (std::int32_t index=0;index<Count(token,list);++index) { const auto value=Item(token,list,index);const auto raw=pool_.Slot(Object(value));const double x=static_cast<double>(point.x)-std::bit_cast<float>(Read(raw,14)),y=static_cast<double>(point.y)-std::bit_cast<float>(Read(raw,18));const auto distance=Ftol(x*x+y*y);const auto graph=Need(hooks_.graph)(Object(value));if (!(static_cast<double>(distance)<best)) continue;const auto invalid=Need(invalidGraph_)();if ((excludedGraph==invalid || graph!=excludedGraph) && (requiredGraph==invalid || requiredGraph==graph) && (!actor.value || !hooks_.allow || hooks_.allow(token,actor,Object(value)))) { best=static_cast<float>(distance);selected=value; } }
     return Object(selected);
 }
 // 첫 관문 뒤에는 초기 신전/그래프 상태를 다시 검사하지 않고 원래 순서의 실제 하위를 호출한다.
 void RawAiResourceChoice::CollectOrHome(std::uint32_t token,Sid actor) const {
     if (!Field(token,0x294) || Field(token,0x298)==Need(invalidGraph_)()) return;
-    if (!Need(hooks_.crystals)(actor) && (Field(token,0x248)&0x10U)) { const auto center=HomeCenter(token);const auto graph=Need(hooks_.graph)(actor);const auto excluded=Need(invalidGraph_)();const auto target=Select(token,0x330,center,excluded,graph);if (target.value) { Need(hooks_.target)(token,actor,target);return; } }
+    if (!Need(hooks_.crystals)(actor) && (Field(token,0x248)&0x10U)) { const auto center=HomeCenter(token);const auto graph=Need(hooks_.graph)(actor);const auto excluded=Need(invalidGraph_)();const auto target=SelectAllowed(token,0x330,center,excluded,graph,actor);if (target.value) { Need(hooks_.target)(token,actor,target);return; } }
     Need(hooks_.home)(token,actor);
 }
 // 물리 슬롯0이나 free 항목도 원본처럼 현재 TYPE로만 분류한다.

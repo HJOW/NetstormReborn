@@ -43,6 +43,7 @@ void AiImprovedDirector::Update(std::uint32_t token) {
     if (!entry || !(now_ >= entry->plan.nextEvaluation)) return;
     const auto world = Need(hooks_.world)(token);
     entry->bridgePeriod = static_cast<double>(world.bridgePeriod); entry->bridgeStock = world.bridgeStock;
+    UpdateAiPriestPlan(entry->priest, world);
     EvaluateAiImprovedPlan(entry->plan, world, weights_);
     entry->plan.nextEvaluation = now_ + weights_.evaluationSeconds;
     Log(token, *entry);
@@ -71,6 +72,14 @@ bool AiImprovedDirector::AllowRepeat(std::uint32_t token, std::uint32_t target) 
 void AiImprovedDirector::NoteDeployment(std::uint32_t token, std::uint32_t target, float dps) { if (auto* entry = Find(token)) NoteAiDeployment(entry->plan, target, dps, now_, weights_); }
 // 기존 전략 항목도 돌려준다(관측에서 정책 이름을 적기 위해서다).
 const AiImprovedPlan* AiImprovedDirector::Plan(std::uint32_t token) const { const auto found = entries_.find(token); return found == entries_.end() ? nullptr : &found->second.plan; }
+// 개선 전략 항목의 사제 상태만 돌려준다.
+AiPriestPlan* AiImprovedDirector::Priest(std::uint32_t token) { auto* entry = Find(token); return entry ? &entry->priest : nullptr; }
+// 한 소유자에는 AI 본체가 하나뿐이다.
+const AiPriestPlan* AiImprovedDirector::PriestOfOwner(std::uint32_t owner) const {
+    // token 오름차순으로 찾는다.
+    for (const auto& [token, entry] : entries_) if (entry.plan.owner == owner && entry.plan.policy == AiPolicy::Improved20) return &entry.priest;
+    return nullptr;
+}
 // 소유자 번호가 같은 첫 항목을 돌려준다.
 const AiImprovedPlan* AiImprovedDirector::PlanOfOwner(std::uint32_t owner) const {
     // token 오름차순으로 찾는다. 한 소유자에는 AI 본체가 하나뿐이다.

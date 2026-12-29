@@ -61,6 +61,13 @@ enum class AiCell : std::uint8_t {
 // 워크샾·신전·사제인지 돌려준다(일반 유닛보다 높은 전략 가치를 주는 세 종류).
 bool IsAiCoreTarget(AiTargetKind kind);
 
+// 사격 시설이 쏠 수 있는 방향의 모양이다. 사제 안전 판단(AiPriestSafety)만 읽으며 거점 계산은 거리만 본다. (2026-12-29 CP1592에서 추가)
+enum class AiGunArc : std::uint8_t {
+    Any,   // 사거리 안이면 어느 쪽이든 쏜다(윈드 아처가 아닌 아처, 새집).
+    Cross, // 동서남북 네 직선으로만 쏜다(방향을 바꾸는 캐논).
+    Line,  // 놓인 방향의 한 직선으로만 쏜다(레인·썬더 캐논).
+    Cone   // 보는 방향 둘레의 부채꼴로 쏜다(윈드 아처).
+};
 // 스냅샷의 객체 하나다. Session이 현재 풀에서 읽어 채우며 전략 계산은 이 값만 본다.
 struct AiImprovedUnit {
     std::uint32_t sid{};    // 객체 번호다. 스냅샷은 번호 오름차순으로 채운다.
@@ -72,6 +79,9 @@ struct AiImprovedUnit {
     float range{};          // TYPE의 사거리(칸)다.
     AiTargetKind kind{AiTargetKind::Ignored}; // 전략적 종류다.
     bool holdsOwnPriest{};  // 이 AI의 사제를 싣고 있거나(운반체) 억류하고 있으면(제단) 참이다. 원래 소유자로 확인한 값이다.
+    bool hitsGround{true};  // 땅 위의 사제를 공격할 수 있으면 참이다. 공중만 쏘는 밴더 타워와 두 시설 사이에만 작용하는 펜스는 거짓이다.
+    AiGunArc arc{AiGunArc::Any}; // 쏠 수 있는 방향의 모양이다.
+    std::int32_t facing{};  // 놓인 방향 0..7이다(0은 위, 시계 방향으로 45도씩). Line과 Cone에서만 쓴다.
 };
 // 전략 계산 한 번의 입력이다. AI 하나의 시점에서 본 현재 월드다.
 struct AiImprovedWorld {
@@ -95,6 +105,7 @@ struct AiImprovedWorld {
     bool priestCaptured{};            // 자기 사제가 포획/억류 상태면 참이다.
     std::uint32_t linkTarget{};       // 적 섬에 다리를 직접 이을 때 향할 객체 번호다(주 적의 신전, 신전이 없고 사제 포획 기능이 있으면 주 적의 사제). 0이면 없다.
     float linkX{}, linkY{};           // 그 객체의 발자국 중심이다.
+    std::uint32_t ownWorkshops{};     // 살아 있는 자기 워크샾 수다. 신전과 워크샾이 하나도 없으면 사제가 더 위험한 자리도 감수한다. (2026-12-29 CP1592에서 추가)
     bool linked{};                    // 자기 신전의 지면 그래프가 이미 그 객체가 선 지면과 이어져 있으면 참이다(걷는 운반체가 건너갈 수 있다).
     std::function<AiCell(std::int32_t, std::int32_t)> cell; // 칸 (x,y)의 점유 상태다. 비어 있으면 모든 칸이 열린 하늘이다.
 };
