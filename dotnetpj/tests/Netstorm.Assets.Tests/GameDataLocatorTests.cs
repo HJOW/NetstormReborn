@@ -92,4 +92,19 @@ public sealed class GameDataLocatorTests
         /// <summary>검사에서 만든 임시 폴더만 제거한다.</summary>
         public void Dispose() => Directory.Delete(Root, recursive: true);
     }
+
+    /// <summary>설정이 만드는 전체 경로('/'와 '\'가 섞임)의 파일을 어느 운영체제에서나 찾고, 없는 파일은 찾지 못한다.</summary>
+    /// <remarks>Linux에서 앞의 '/'를 떼어 자료 폴더 아래만 뒤지던 결함의 시험이다. 2026-12-29 DN 2.506(R10-08)에서 추가했다.</remarks>
+    [Fact]
+    public void AbsolutePathsAreFoundAsTheyAre()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), "Netstorm-absolute-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(Path.Combine(folder, "MOVIE"));
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "MOVIE", "englishintro2x.smk"), "영상"); GameFileSystem files = GameFileSystem.Open(folder);
+            Assert.True(files.Exists(folder + "\\MOVIE\\englishintro2x.smk")); Assert.False(files.Exists(folder + "\\MOVIE\\koreanintro2x.smk"));
+            Assert.True(files.Exists("\\movie\\EnglishIntro2x.smk")); // 자료 폴더를 가리키는 이름은 그대로 자료 폴더에서 찾는다.
+        }
+        finally { Directory.Delete(folder, true); }
+    }
 }

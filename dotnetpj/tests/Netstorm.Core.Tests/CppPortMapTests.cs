@@ -71,6 +71,7 @@ public sealed class CppPortMapTests
     [Fact]
     public async Task PortMapBasesResolveToCommitObjects()
     {
+        string history = Path.Combine(FindRoot(), ".git"); Assert.SkipUnless(Directory.Exists(history) || File.Exists(history), "Git 이력이 없는 소스 사본이다"); // 2026-12-29 DN 2.506
         string[] hashes = Rows().Select(cell => cell[2]).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
         var start = new ProcessStartInfo("git")
         {

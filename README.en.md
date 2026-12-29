@@ -276,7 +276,7 @@ Run in Windows PowerShell:
 .\dist\win-x64\Netstorm.exe --window --set "currentLanguage=english"
 ```
 
-Run on Linux (menus, missions and battles were checked in WSL; the intro movie and mods need a build on Linux with `cmake`, `gcc` and `g++`):
+Run on Linux (menus, missions and battles, the intro movie and mods were checked in WSL; the last two need a build on Linux with `cmake`, `gcc` and `g++`):
 
 ```sh
 chmod +x dist/linux-x64/Netstorm

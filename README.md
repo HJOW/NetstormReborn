@@ -276,7 +276,7 @@ Windows PowerShell에서 실행:
 .\dist\win-x64\Netstorm.exe --window --set "currentLanguage=english"
 ```
 
-Linux에서 실행(WSL에서 메뉴·미션·전투를 확인했습니다. 인트로 영상과 모드는 `cmake`·`gcc`·`g++`가 있는 Linux에서 빌드해야 들어갑니다):
+Linux에서 실행(WSL에서 메뉴·미션·전투·인트로 영상·모드를 확인했습니다. 인트로 영상과 모드는 `cmake`·`gcc`·`g++`가 있는 Linux에서 빌드해야 들어갑니다):
 
 ```sh
 chmod +x dist/linux-x64/Netstorm

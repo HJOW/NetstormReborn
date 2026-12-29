@@ -90,8 +90,13 @@ public sealed class ClientNativeMetaTransportGameTests
                 _ = startup.Configuration.Set("rootServerExe", "missing-" + Guid.NewGuid().ToString("N") + ".exe");
                 Assert.True(udp.Open(0)); uint searchToken = connections.Registry.Cleanup().Transceivers[12];
                 BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 37); frame.Invoke(game, null);
-                Assert.Equal(37u, BinaryPrimitives.ReadUInt32LittleEndian(state.Phase.Span));
-                Assert.Equal(34u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span)); Assert.False(udp.IsOpen(12));
+                // Windows가 아니면 R.exe 대신 Node.js 서버를 찾고, 없으면 이유를 예약한 뒤 접속 실패 20으로 돌아간다(2.492). 2026-12-29 DN 2.506
+                if (OperatingSystem.IsWindows())
+                {
+                    Assert.Equal(37u, BinaryPrimitives.ReadUInt32LittleEndian(state.Phase.Span)); Assert.Equal(34u, BinaryPrimitives.ReadUInt32LittleEndian(state.Next.Span));
+                }
+                else { Assert.Equal(20u, BinaryPrimitives.ReadUInt32LittleEndian(state.Phase.Span)); Assert.NotNull(ReadField<string>("_nodeServerNotice")); }
+                Assert.False(udp.IsOpen(12));
                 Assert.False(connections.Registry.Owns(searchToken));
                 // 같은 실제 장치의 로컬 주소가 즉시26 또는 주소 부재20을 선택한다.
                 connections.Registry.Disconnect(11); byte[] localAddress = udp.LocalAddress();

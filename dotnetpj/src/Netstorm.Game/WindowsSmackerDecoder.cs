@@ -34,7 +34,8 @@ public sealed record SmackerVideoInfo
     /// <summary>실제 일곱 트랙 규격이다.</summary>
     public required IReadOnlyList<SmackerAudioInfo> Audio { get; init; }
 }
-/// <summary>SmackerDecoder.cpp의 Windows LLP64 ABI·입력/스트림/DLL 수명·현재 프레임 대여를 보존한다.</summary>
+/// <summary>SmackerDecoder.cpp의 C ABI·입력/스트림/DLL 수명·현재 프레임 대여를 보존한다.</summary>
+/// <remarks>C의 unsigned long은 Windows에서 4바이트, Linux에서 8바이트라 <see cref="CULong"/>으로 주고받는다. 4바이트로 고정하면 Linux에서 헤더 조회가 스택을 넘겨 써 게임이 종료됐다. 2026-12-29 DN 2.506(R10-08)에서 고쳤다.</remarks>
 public sealed unsafe class WindowsSmackerDecoder : IDisposable
 {
     /// <summary>스트림이 닫힐 때까지 보유하는 DLL과 직접 함수표다.</summary>
@@ -63,15 +64,16 @@ public sealed unsafe class WindowsSmackerDecoder : IDisposable
         try
         {
             decoder = new(api, encoded.ToArray()); decoder._input = GCHandle.Alloc(decoder._encoded, GCHandleType.Pinned);
-            decoder._stream = api.Open(decoder._input.AddrOfPinnedObject(), (uint)decoder._encoded.Length);
+            decoder._stream = api.Open(decoder._input.AddrOfPinnedObject(), new CULong((uint)decoder._encoded.Length));
             if (decoder._stream == 0) return null;
-            uint width = 0, height = 0, count = 0; double period = 0; byte scale = 0, mask = 0;
-            byte* channels = stackalloc byte[7], depths = stackalloc byte[7]; uint* rates = stackalloc uint[7];
-            if (api.Info(decoder._stream, null, &count, &period) < 0 || api.VideoInfo(decoder._stream, &width, &height, &scale) < 0 || api.AudioInfo(decoder._stream, &mask, channels, depths, rates) < 0) return null;
+            CULong nativeWidth = default, nativeHeight = default, nativeCount = default; double period = 0; byte scale = 0, mask = 0;
+            byte* channels = stackalloc byte[7], depths = stackalloc byte[7]; CULong* rates = stackalloc CULong[7];
+            if (api.Info(decoder._stream, null, &nativeCount, &period) < 0 || api.VideoInfo(decoder._stream, &nativeWidth, &nativeHeight, &scale) < 0 || api.AudioInfo(decoder._stream, &mask, channels, depths, rates) < 0) return null;
+            uint width = checked((uint)nativeWidth.Value), height = checked((uint)nativeHeight.Value), count = checked((uint)nativeCount.Value);
             if (width == 0 || height == 0 || count == 0 || !double.IsFinite(period) || period <= 0 || (ulong)width * height > int.MaxValue) return null;
             var audio = new SmackerAudioInfo[7];
             // 존재 여부와 무관하게 원래 일곱 트랙의 규격 BYTE/DWORD를 유지한다.
-            for (int track = 0; track < 7; track++) audio[track] = new((mask & (1 << track)) != 0, channels[track], depths[track], rates[track]);
+            for (int track = 0; track < 7; track++) audio[track] = new((mask & (1 << track)) != 0, channels[track], depths[track], checked((uint)rates[track].Value));
             decoder._info = new() { Width = width, Height = height, FrameCount = count, MicrosecondsPerFrame = period, YScaleMode = scale, Audio = Array.AsReadOnly(audio) };
             if (api.Enable(decoder._stream, 0xff) < 0) return null;
             published = true; return decoder;
@@ -103,7 +105,7 @@ public sealed unsafe class WindowsSmackerDecoder : IDisposable
         _valid = false; return SmackerFrameStatus.Error;
     }
     /// <summary>현재 실제0기반 프레임 번호다. 읽기로 해제/시각을 진행하지 않는다.</summary>
-    public uint FrameIndex { get { RequireOpen(); uint frame = 0; if (_api.Info(_stream, &frame, null, null) < 0) throw new InvalidOperationException("Smacker 프레임 번호 조회 실패"); return frame; } }
+    public uint FrameIndex { get { RequireOpen(); CULong frame = default; if (_api.Info(_stream, &frame, null, null) < 0) throw new InvalidOperationException("Smacker 프레임 번호 조회 실패"); return checked((uint)frame.Value); } }
     /// <summary>다음 Next/Dispose까지 유효한 실제 원래 팔레트 인덱스다.</summary>
     public ReadOnlySpan<byte> Pixels { get { RequireFrame(); return Borrow(_api.Video(_stream), checked((int)((ulong)Info.Width * Info.Height))); } }
     /// <summary>같은 프레임의 원래 RGB768BYTE다.</summary>
@@ -113,7 +115,7 @@ public sealed unsafe class WindowsSmackerDecoder : IDisposable
     {
         RequireFrame(); if (track >= 7) throw new ArgumentOutOfRangeException(nameof(track));
         if (!Info.Audio[(int)track].Exists) return [];
-        return Borrow(_api.Audio(_stream, (byte)track), checked((int)_api.AudioSize(_stream, (byte)track)));
+        return Borrow(_api.Audio(_stream, (byte)track), checked((int)_api.AudioSize(_stream, (byte)track).Value));
     }
     /// <summary>상류 DLL의 현재 주소를 복사 없이 빌리되 비영 길이의NULL은 거부한다.</summary>
     private static ReadOnlySpan<byte> Borrow(nint pointer, int length) => pointer == 0 && length != 0 ? throw new InvalidOperationException("Smacker의 실제 출력 포인터 누락") : new((void*)pointer, length);
@@ -128,21 +130,21 @@ public sealed unsafe class WindowsSmackerDecoder : IDisposable
         if (_stream != 0) { _api.Close(_stream); _stream = 0; }
         if (_input.IsAllocated) _input.Free(); _api.Dispose();
     }
-    /// <summary>Windows C의 unsigned long32/char8/cdecl 포인터 폭을 그대로 선언한다.</summary>
+    /// <summary>실행 중인 OS의 C unsigned long 폭(CULong)과 char8/cdecl 포인터 폭을 그대로 선언한다.</summary>
     private sealed class NativeApi : IDisposable
     {
         /// <summary>이 함수표만 소유하는 명시 DLL 참조다.</summary>
         private nint _module;
         /// <summary>메모리 입력의 C 생성자다.</summary>
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] public delegate nint OpenCall(nint input, uint length);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] public delegate nint OpenCall(nint input, CULong length);
         /// <summary>현재 C 스트림 반납이다.</summary>
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] public delegate void CloseCall(nint stream);
         /// <summary>NULL도 가능한 프레임/수/간격의 실제 출력 포인터다.</summary>
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] public delegate sbyte InfoCall(nint stream, uint* frame, uint* count, double* period);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] public delegate sbyte InfoCall(nint stream, CULong* frame, CULong* count, double* period);
         /// <summary>실제 폭/높이/세로 모드 출력이다.</summary>
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] public delegate sbyte VideoInfoCall(nint stream, uint* width, uint* height, byte* scale);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] public delegate sbyte VideoInfoCall(nint stream, CULong* width, CULong* height, byte* scale);
         /// <summary>실제 일곱 PCM 규격 출력이다.</summary>
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] public delegate sbyte AudioInfoCall(nint stream, byte* mask, byte* channels, byte* depths, uint* rates);
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] public delegate sbyte AudioInfoCall(nint stream, byte* mask, byte* channels, byte* depths, CULong* rates);
         /// <summary>현재 영상/트랙의 활성화 마스크다.</summary>
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] public delegate sbyte EnableCall(nint stream, byte mask);
         /// <summary>실제 최초/다음 해제의 char 상태다.</summary>
@@ -151,8 +153,8 @@ public sealed unsafe class WindowsSmackerDecoder : IDisposable
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] public delegate nint BufferCall(nint stream);
         /// <summary>현재 트랙 PCM 포인터다.</summary>
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)] public delegate nint AudioCall(nint stream, byte track);
-        /// <summary>현재 트랙 PCM의 DWORD 길이다.</summary>
-        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] public delegate uint AudioSizeCall(nint stream, byte track);
+        /// <summary>현재 트랙 PCM의 바이트 길이다.</summary>
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)] public delegate CULong AudioSizeCall(nint stream, byte track);
         /// <summary>입력 생성/반납 함수다.</summary>
         public readonly OpenCall Open; public readonly CloseCall Close;
         /// <summary>전체/영상/오디오의 실제 메타데이터 함수다.</summary>

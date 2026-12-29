@@ -85,7 +85,6 @@ public sealed class IntroSubtitlesTests
     [Fact]
     public void EveryLineFitsSmallestScreenWithRealFonts()
     {
-        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows 글꼴 생성기가 필요하다");
         // 언어마다 실제 자막 글꼴의 폭을 잰다.
         foreach (string language in Languages)
         {
@@ -110,7 +109,6 @@ public sealed class IntroSubtitlesTests
     [Fact]
     public void MovieDrawsAndClearsSubtitleBelowPicture()
     {
-        Assert.SkipUnless(OperatingSystem.IsWindows(), "Windows 영상 디코더와 글꼴 생성기가 필요하다");
         uint milliseconds = 0; byte[] pixels = new byte[640 * 480];
         var tree = new GumpButtonTree(640, 480, GumpBackgroundTestAssets.Assets(), 82, 0, new(9, 243, 57), Fonts("korean"), new() { Now = () => milliseconds / 1000.0, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
         using var movies = new HostMovieControls(tree, new()

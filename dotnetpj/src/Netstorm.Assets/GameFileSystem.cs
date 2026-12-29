@@ -313,6 +313,8 @@ public sealed partial class GameFileSystem
     private GameFileSource Resolve(string path, out string? diskPath, out (TaffArchive Archive, TaffEntry Entry) archiveHit)
     {
         archiveHit = default;
+        // 설정이 만든 전체 경로는 그대로 찾는다. 앞의 '/'를 떼면 Linux에서 자료 폴더 아래만 뒤져 영어 인트로로 바꾸는 판정이 실패했다. 2026-12-29 DN 2.506(R10-08)
+        if (PortablePath.IsNativeAbsolute(System.Text.Encoding.UTF8.GetBytes(path)) && PortablePath.Resolve(path) is var native && File.Exists(native)) { diskPath = native; return GameFileSource.Disk; }
         string normalized = NormalizePath(path);
         diskPath = GameDataLocator.FindFile(BaseDirectory, normalized);
         if (diskPath != null)
