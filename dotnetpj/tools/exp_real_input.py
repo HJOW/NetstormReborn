@@ -11,6 +11,8 @@ from ctypes import wintypes as w
 from exp_mcp import Game
 U = ctypes.windll.user32
 U.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
+U.GetAncestor.restype = U.GetForegroundWindow.restype = U.WindowFromPoint.restype = w.HWND
+U.WindowFromPoint.argtypes = [w.POINT]; U.GetAncestor.argtypes = [w.HWND, w.UINT]
 
 
 class MI(ctypes.Structure): _fields_ = [('dx', w.LONG), ('dy', w.LONG), ('data', w.DWORD), ('flags', w.DWORD), ('time', w.DWORD), ('extra', ctypes.c_size_t)]
@@ -52,15 +54,27 @@ class Window:
         self.handle, self.width, self.height = found[0]
 
     def front(self):
-        tap(0x12)  # 앞 창을 바꿀 권한을 얻는 Alt 한 번이다.
-        U.SetForegroundWindow(self.handle); time.sleep(.5)
-        return U.GetForegroundWindow() == self.handle
+        for _ in range(4):  # 다른 창이 앞을 놓지 않을 때가 있어 네 번까지 다시 한다(2026-12-29 DN 2.501).
+            tap(0x12)  # 앞 창을 바꿀 권한을 얻는 Alt 한 번이다.
+            U.SetForegroundWindow(self.handle); time.sleep(.5)
+            if U.GetForegroundWindow() == self.handle: return True
+        return False
+
+    def guard(self):
+        """게임 창이 앞에 있고 커서 아래에 있을 때만 통과시킨다. 다른 프로그램 창을 누르지 않도록 2026-12-29 DN 2.501에서 추가했다."""
+        point = w.POINT(); U.GetCursorPos(ctypes.byref(point))
+        if U.GetForegroundWindow() != self.handle or U.GetAncestor(U.WindowFromPoint(point), 2) != self.handle:
+            raise RuntimeError('게임 창이 앞에 없어 입력을 멈춤')
 
     def move(self, x, y):
         point = w.POINT(x, y); U.ClientToScreen(self.handle, ctypes.byref(point)); U.SetCursorPos(point.x, point.y)
 
     def click(self, x, y, hold=.03):
-        self.move(x, y); time.sleep(.06); button(2); time.sleep(hold); button(4)
+        self.move(x, y); time.sleep(.06); self.guard(); button(2); time.sleep(hold); button(4)
+
+    def context(self, x, y):
+        """오른쪽 클릭으로 객체 메뉴를 연다. 2026-12-29 DN 2.501에서 추가했다."""
+        self.move(x, y); time.sleep(.1); self.guard(); button(8); time.sleep(.05); button(16)
 
 
 def pids(game):
