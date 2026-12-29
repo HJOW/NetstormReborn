@@ -67,6 +67,9 @@ for (const stage of stages.stages) test(`배치: ${stage.id} 의 신전·워크�
         }
         for (const name of ['sunFactory', 'windFactory', 'rainFactory', 'thunderFactory']) assert.equal(found.get(type(name)), 1, name);
         assert.equal(found.get(type('geyser')), stage.geysers.length); assert.equal(power, stage.geysers.reduce((sum, [, , value]) => sum + value, 0));
+        // 섬 밖의 간헐천마다 일반 미션처럼 3×3칸의 받침(TYPE 157)이 있다. (E3061)
+        const ground = run.owner.world.storage.spots; assert.equal(found.get(157), stage.geysers.length * 9);
+        for (const [x, y] of stage.geysers) for (let cell = 0; cell < 9; cell += 1) assert.ok(ground[(y - Math.trunc(cell / 3)) * 256 + x - cell % 3] & 2, `간헐천 ${x},${y} 의 받침`);
         const spots = run.owner.world.storage.spots, road = [...keepIslandCells(stage.paths)].map((cell) => cell.split(',').map(Number));
         assert.ok(bridges > 0); assert.ok(road.every(([x, y]) => spots[y * 256 + x] & 6), '모든 경로 칸은 섬이거나 다리이다');
         assert.equal(run.island.hidesPlacement({ type: type('sunArcher'), x: 100, y: stage.hiddenRows }), true); assert.equal(run.island.hidesPlacement({ type: type('sunArcher'), x: 100, y: stage.hiddenRows + 4 }), false);

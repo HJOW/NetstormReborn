@@ -2,7 +2,7 @@
 // 사용: o.keepIsland = new KeepIslandWorld(o, plan); o.keepIsland.build(); 프레임마다 o.keepIsland.frame(게임 초) 를 부른다. o 는 RawCampaignSession 의 장기 소유자이고,
 //       plan 은 { data, stage, difficulty(0~4), status(status) } 이다. status 는 화면 표시 값이 바뀔 때 부른다. 승패가 나면 대본의 Succeeded/Failed 안내를 한 번 연다.
 // 월드의 다른 부분은 isEnemy(적인가)·protects(피해를 막는가)·hidesPlacement(놓을 수 없는가)만 물어 본다. 다른 미션에는 이 객체가 없다. 이 모듈은 DOM 을 쓰지 않는다.
-// (2026-12-29 E3056: AGENTS.md 21차 캠페인 추가)
+// (2026-12-29 E3056: AGENTS.md 21차 캠페인 추가, E3061: 간헐천 받침 바위 추가)
 import { KeepIslandWaves } from './keep-island-waves.js';
 import { RawSquidNeighbors } from './raw-squid-neighbors.js';
 import { setRawSquidHitPoints } from './raw-squid-word.js';
@@ -91,7 +91,7 @@ export class KeepIslandWorld {
     build() {
         const o = this.#owner, { stage, data } = this.#plan, rules = data.rules;
         // 간헐천마다 매장량을 자료의 값으로 바꾼다.
-        for (const [x, y, power] of stage.geysers) { const sid = this.#place(GEYSER, x, y, 0); this.#write(sid).setUint16(QUANTITY_AT, power, true); }
+        for (const [x, y, power] of stage.geysers) { this.#support(x, y); const sid = this.#place(GEYSER, x, y, 0); this.#write(sid).setUint16(QUANTITY_AT, power, true); }
         this.#temple = this.#place(TEMPLE, stage.temple[0], stage.temple[1], PLAYER);
         for (const [name, [x, y]] of Object.entries(stage.workshops)) this.#place(this.#type(name), x, y, PLAYER);
         const cells = keepIslandCells(stage.paths), spots = o.world.storage.spots;
@@ -139,6 +139,12 @@ export class KeepIslandWorld {
     // 유닛 이름의 TYPE 번호와 발자국 높이이다.
     #type(name) { const type = this.#owner.assets.game.typeTable.find(name); if (!(type > 0)) throw new Error(`Keep Your Island Sacred 의 모르는 유닛: ${name}`); return type; }
     #height(type) { return this.#owner.core.types[type]?.footY ?? 1; }
+    // 섬이 아닌 자리의 간헐천 밑에 받침 바위(3×3 받침과 그 아래로 늘어진 바위)를 놓는다. 일반 미션의 RawLocalGeyser.populate 와 같은 순서와 요청이다.
+    // 이것이 없으면 간헐천의 아랫부분이 평평하게 잘려 보인다. (2026-12-29 E3061 사용자 제보로 추가)
+    #support(x, y) {
+        const o = this.#owner; if (o.world.storage.spots[y * 256 + x] & 2) return;
+        o.construction.confirmSupport({ type: o.core.bridgeState.noIslandType, x: x - 2, y: y - 2, player: 0, argument: 0, direction: 0, flags: 0, timeLow: 0, timeHigh: 0, quality: 0 });
+    }
     // 객체를 만들어 소유자와 프레임을 정하고 월드에 놓는다.
     #place(type, x, y, owner, frame = null) {
         const o = this.#owner, sid = o.world.create(type, 0);
