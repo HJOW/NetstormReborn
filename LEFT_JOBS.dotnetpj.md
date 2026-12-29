@@ -8,7 +8,8 @@
 
 | 구분 | 지금 있는 일 | 자세한 곳 |
 | --- | --- | --- |
-| 이 PC에서 바로 할 수 있는 일 | 사용자 확인·장치·허락 없이 할 수 있는 새 구현은 없다. 21차 캠페인([DN-KYIS](#keep-your-island))은 2.496에서 끝났다. 정기 전체 회귀([5절](#regression-next))는 시작 시점을 사용자에게 묻는다. 컴파일러(cmake·gcc·g++)를 WSL에 설치하면 Linux 영상·모드 라이브러리 R10-08·09 | [DN-KYIS](#keep-your-island)·[재대조](#dn-experience)·[FSR 3.1](#dotnet-dlss)·[R10](#r10-detail) |
+| **다음 작업(2026-12-29 등록)** | **① MCP 메시지 창 도구와 AI 플레이용 조회, ② 개선 AI의 사제 안전.** 네 판본 공통이며 cpppj 구현 뒤에 옮긴다 | [DN-MCP-05~07](#mcp-dialog-play)·[DN-AISAFE-1](#ai-priest-safety) |
+| 이 PC에서 바로 할 수 있는 일 | 위 두 작업 말고 사용자 확인·장치·허락 없이 할 수 있는 새 구현은 없다. 21차 캠페인([DN-KYIS](#keep-your-island))은 2.496에서 끝났다. 정기 전체 회귀([5절](#regression-next))는 시작 시점을 사용자에게 묻는다. 컴파일러(cmake·gcc·g++)를 WSL에 설치하면 Linux 영상·모드 라이브러리 R10-08·09 | [DN-KYIS](#keep-your-island)·[재대조](#dn-experience)·[FSR 3.1](#dotnet-dlss)·[R10](#r10-detail) |
 | 다른 PC·장치가 필요한 일 | 실제 GPU가 있는 Linux, PC 두 대의 LAN, Apple Silicon Mac, Windows 11/ARM·4K·다른 GPU | [DN-V6](#verify-bundles)·[R10](#r10-detail) |
 | 사용자가 할 일 | 직접 플레이·완주, 전체화면·소리·터치, 번역 문장 검수 | [사용자 개입 목록](#user-needed) |
 | 보류(지시 전에는 하지 않음) | 16차 중 DLSS 4.5, 조각 회전 대체(D11), 한국어 글자 선명도(D8), 알려진 버그의 재현 조건(D4), 개선 AI의 후속 조정, 제작자용 명령, `TEST02.fort` | [보류 목록](#on-hold) |
@@ -54,7 +55,18 @@
 
 <a id="autonomous-order"></a>**재개 순서(2026-12-29, 제품 2.500 기준).** 새 사용자 목표와 마지막 단위의 남은 일을 먼저 확인한다. 창 실행은 AGENTS.md의 확인·예외 호스트 규칙을 따른다.
 
-**[DN-KYIS 21차 새 캠페인](#keep-your-island)은 2.495~2.496에서 끝났다.** 남은 것은 사용자의 플레이다. 다음 작업은 아래 목록에서 사용자가 고르거나 허락한 항목이다.
+**[DN-KYIS 21차 새 캠페인](#keep-your-island)은 2.495~2.496에서 끝났다.** 남은 것은 사용자의 플레이다. **다음 작업은 아래 두 가지다(2026-12-29 사용자 지시).** 그다음은 번호 목록에서 사용자가 고르거나 허락한 항목이다.
+
+<a id="mcp-dialog-play"></a>**MCP 메시지 창 도구와 AI 플레이용 조회.** [공통 계약](docs/mcp-dialog-play-contract-20261229.md)과 [cpppj 항목](LEFT_JOBS.md#mcp-dialog-play)을 따른다. 이름과 응답 형식은 cpppj와 같게 한다.
+
+- [ ] **DN-MCP-05 메시지 창 조회 `netstorm_dialog`.** 완료 기준: 창 유무, 그 창이 게임을 멈췄는지, 제목·본문, 누를 수 있는 버튼이 화면과 같다. 1-5의 브리핑과 편지 창을 포함한다.
+- [ ] **DN-MCP-06 버튼 누르기 `netstorm_dialog_click`.** 완료 기준: 한국어·영어에서 버튼을 눌러 창이 닫히고 게임이 이어진다. 잘못된 요청은 아무것도 누르지 않는다. `tools/dn_ally_ai_run.py`의 창 처리를 이 도구로 바꾼다.
+- [ ] **DN-MCP-07 플레이용 상태 조회 `netstorm_view`.** 완료 기준: `tools/exp_first_mission.py`의 1-1 여섯 단계를 원시 바이트 해석과 미리 적은 좌표 없이 마친다. 사용법 문서와 새 ZIP에 반영한다.
+
+<a id="ai-priest-safety"></a>**개선 AI의 사제 안전.** [공통 계약](docs/ai-priest-safety-contract-20261229.md)과 [cpppj 항목](LEFT_JOBS.md#ai-priest-safety)을 따른다.
+
+- [ ] **DN-AISAFE-1 cpppj 변경 이식.** 대상은 `AiImprovedStrategy.cs`·`AiImprovedDirector.cs`·`HostSession.AiImproved.cs`·`HostSession.AiPriests.cs`와 시험이다. 완료 기준: cpppj와 수치·판단 순서가 같고 계약의 단위 시험이 통과하며, 보통 난이도와 데모의 결과가 변경 전과 같다. 선행: CP-AISAFE-1~3.
+
 
 1. **DN-EXP 플레이 경험 재대조(재대조 항목 중 최우선).** [0.17](#dn-experience)의 진행 순서를 따른다. F-01·I-01·S-01~S-05·F-09는 2.482에서 끝났다. I-02~I-06·I-09~I-12는 2.483, F-02·I-07·I-08은 2.484에서 끝났다. S-06~S-08·F-03~F-06·H-03~H-06·H-14·I-14는 2.485에서 끝났다. [대조] 항목 대부분은 2.486에서 끝났다. 남은 것은 사람이 봐야 하는 T-01·T-07(대피)·S-11·H-15다. 재대조에서 이 PC로 할 구현은 마쳤다.
 2. **DN-FSR31 FSR 3.1.** 연결과 옵션은 [2.491](docs/dotnet-fsr31-2491-20261228.md), 배포 ZIP 확인은 [2.492](docs/dotnet-linux-server-2492-20261228.md)에서 끝났다. 남은 것은 [사용자] 별도 그래픽 카드와 실제 4K 화면이다([3.5](#dotnet-dlss)).
@@ -130,6 +142,7 @@ DN-V2 상태·화면 재수집은 2.476, DN-V3 메뉴 경로는 2.465·2.472, DN
 <a id="dn-ai20"></a>**20차 개선 AI(2.447·2.448).** cpppj의 개선 AI(전략 판본 `Improved20`)를 옮겼다. 기존 AI는 그대로이고 어려움/아주 어려움의 적 AI와 `--test-ally-ai`의 로컬·동맹 AI만 개선 전략을 쓴다(데모·편집·LAN/메타는 기존). 코드는 `AiImprovedStrategy.cs`·`AiImprovedDirector.cs`·`HostSession.AiImproved.cs`다. [2.447](docs/dotnet-canon-2447-20261224.md) · [2.448](docs/dotnet-canon-2448-20261224.md) · [CPP 1571](docs/exe/cpp-ai-improved-1571-20261224.md)
 
 - [x] **DN-AI20-01·05 이식과 CPP1572 후속(2.447·2.448).**
+- [ ] **사제 안전 개선(2026-12-29 등록)** → [DN-AISAFE-1](#ai-priest-safety).
 - [ ] **DN-AI20-02 [사용자] 어려움·아주 어려움 직접 플레이.** 완료 기준: 일반 실행이나 배포 ZIP에서 개선 AI를 적으로 두고 싸워 본 기록. 자동으로 볼 수 있는 것은 [2.473](docs/dotnet-canon-2473-20261225.md)에서 끝냈다.
 - [ ] **DN-AI20-03 [보류] cpppj 후속 조정 반영.** 선행인 cpppj `CP-AIDEF-1`(방어·초반 경제)을 사용자가 2026-12-24에 "나중에 결정"으로 답해 보류했다. 자율로 할 일은 없다. 완료 기준: cpppj 전략이 바뀌면 같은 diff를 `AiImprovedStrategy.cs`·`HostSession.AiImproved.cs`·`AiImprovedStrategyTests.cs`에 반영한다.
 - [x] **DN-AI20-04 대응표 잔여.** 완료 기준: `RawCampaignSession.cpp`를 옮긴 `HostSession.AiBrains`·`AiDrops`·`AiDropEvaluation`·`ClientHostGame` 행을 현재 cpp와 대조해 base를 올린다. [DN-PMAP-6-02](#dn-pmap-6)와 같은 파일이라 함께 한다. **완료([2.475](docs/dotnet-canon-2475-20261226.md)):** 네 행의 변경이 모두 DN에 있어 base를 올렸다.
@@ -467,12 +480,12 @@ CI의 Linux 시험에 `Netstorm.Client.Tests`를 다시 넣었다(2.489). Ubuntu
 
 ## 3. AGENTS 3~20차 — R8 반영 범위
 
-AGENTS.md의 현행 문구(`2645d9333`, 2026-12-26)와 계속 유효한 사용자 결정을 따른다. 2026-12-22~24의 변경(17·18차, MCP 둘째 이유, 소스 배포, NetstormHQ 삭제, 3차 적용, 20차 추가)은 모두 등록해 구현했다. "확인한 형태"의 뜻은 [확인 범위 표](#verify-scope)를 따른다.
+AGENTS.md의 현행 문구(`c3d0ed6a9`, 2026-12-29)와 계속 유효한 사용자 결정을 따른다. 2026-12-22~24의 변경(17·18차, MCP 둘째 이유, 소스 배포, NetstormHQ 삭제, 3차 적용, 20차 추가)은 모두 등록해 구현했다. "확인한 형태"의 뜻은 [확인 범위 표](#verify-scope)를 따른다.
 
 | 차수 | 구현과 확인한 형태 | 남은 일 |
 | --- | --- | --- |
 | 3 멀티플레이(IP·포트 입력) | LAN 대기실·메타·인수/재접속·교차 접속, 원격 서버 직접 접속(2.439) | 실제 인터넷 접속·PC 두 대(환경) |
-| 4 로컬 MCP·와이드 | 와이드(2.321), MCP 서버·배치 가능 좌표·소리 녹화(DN-MCP-01~04, 2.424~2.426). [사용법](docs/exe/dn-mcp-server-2424-20261224.md) | — |
+| 4 로컬 MCP·와이드 | 와이드(2.321), MCP 서버·배치 가능 좌표·소리 녹화(DN-MCP-01~04, 2.424~2.426). [사용법](docs/exe/dn-mcp-server-2424-20261224.md) | 2026-12-29 추가 요구 [DN-MCP-05~07](#mcp-dialog-play) |
 | 5 사용자 데이터 | `%USERPROFILE%\Saved Games\Netstorm\` 아래에만 쓴다. 배포 ZIP에서 확인(2.438). [사용자 루트](docs/exe/cpp-user-data-root-20261105.md) | — |
 | 6 한국어 | 구현(2.154~2.190·2.316). 메뉴는 배포 ZIP(2.387), 브리핑·Credits 등은 개발 빌드(2.446)에서 확인 | 문장 검수(사용자), D8 보류 |
 | 7 오류·로그 | `logs/yyyyMMddHHmmss.log`, 처리기 밖 종료와 창 생성 전 실패 안내([2.463](docs/dotnet-canon-2463-20261225.md)). [cpppj 로그](docs/exe/cpp-error-log-20261111.md) | — |

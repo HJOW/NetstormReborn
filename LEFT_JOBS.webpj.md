@@ -6,14 +6,15 @@
 
 | 구분 | 할 일 | 자세히 |
 | --- | --- | --- |
-| 지금 이 PC에서 할 수 있는 일 | **자동으로 할 수 있는 새 작업은 없다.** 21차 새 캠페인 [WB-KYIS·EL-KYIS](#keep-your-island)는 E3058에서 마쳤다. [EL-SUB](#el-sub)는 E3047에서 완료했다. 실제 창 종료 지연은 재발할 때 원인을 판별한다(EL-5-01). Linux x64는 [E3041](docs/elecpj-linux-3041-20261228.md)에서 끝나 사람 확인만 남았다. 정기 회귀는 0.1절을 따른다 | [진행 순서](#next) |
+| **다음 작업(2026-12-29 등록)** | **① MCP 메시지 창 도구와 AI 플레이용 조회, ② 개선 AI의 사제 안전.** 네 판본 공통이며 cpppj 구현 뒤에 옮긴다 | [0.23](#mcp-dialog-play)·[0.24](#ai-priest-safety) |
+| 지금 이 PC에서 할 수 있는 일 | **위 두 작업 말고 자동으로 할 수 있는 새 작업은 없다.** 21차 새 캠페인 [WB-KYIS·EL-KYIS](#keep-your-island)는 E3058에서 마쳤다. [EL-SUB](#el-sub)는 E3047에서 완료했다. 실제 창 종료 지연은 재발할 때 원인을 판별한다(EL-5-01). Linux x64는 [E3041](docs/elecpj-linux-3041-20261228.md)에서 끝나 사람 확인만 남았다. 정기 회귀는 0.1절을 따른다 | [진행 순서](#next) |
 | 사용자가 할 일 | 21차 캠페인 체감과 완주([WB-KYIS-07](#keep-your-island)), 웹 직접 플레이(UV-1), Electron 편집·LAN·미션 확인(UV-2), 문장 검수(UV-3), 최종 엔딩(UV-6), 어려움 이상 개선 AI 상대(WB-AI20-02·EL-AI20-02) | [사용자 개입](#user-needed) |
 | 장치가 필요한 일 | 물리 모니터·소리·터치(UV-4), PC 두 대·다른 네트워크·다른 GPU·ARM64·macOS·Linux 실행(UV-5) | [0.13](#verification-bundles) |
 | 보류(지시가 있을 때까지 착수하지 않음) | EL-9-89 채팅 줄 18픽셀, WB-AI20-03(= cpppj CP-AIDEF-1), 16차 | [보류 목록](#on-hold) |
 
 <a id="user-decisions-20261226"></a>
 
-**계속 유효한 2026-12-26 사용자 결정 네 가지**([공통 기록](LEFT_JOBS.md#user-decisions-20261226)). 현행 AGENTS.md는 `2645d9333`이며 이번 변경은 네트워크 조항을 바꾸지 않았다. 원격 접속은 일반 LAN 범위에 대한 구체적 승인 예외로 보존하고, 대기실까지 임의로 확대하지 않는다.
+**계속 유효한 2026-12-26 사용자 결정 네 가지**([공통 기록](LEFT_JOBS.md#user-decisions-20261226)). 현행 AGENTS.md는 `c3d0ed6a9`(2026-12-29, 4차 MCP 요구 확장 → [0.23](#mcp-dialog-play))이다. `2645d9333`의 변경은 네트워크 조항을 바꾸지 않았다. 원격 접속은 일반 LAN 범위에 대한 구체적 승인 예외로 보존하고, 대기실까지 임의로 확대하지 않는다.
 
 1. "elecpj LAN 서버가 다른 네트워크 참가자도 받음." → D-EL-11을 닫고 [EL-RMT-01~08](#el-remote-players)을 등록했다. 구현은 [E3028](docs/elecpj-remote-participants-3028-20261226.md)에서 마쳤고, 대기실은 같은 네트워크만 받기로 확정했다(EL-RMT-08). 실제 다른 네트워크 확인(EL-RMT-07)이 남았다.
 2. "18픽셀 차이 맞추는 건 보류." → [EL-9-89](#el-9d)를 [보류](#on-hold)로 옮겼다.
@@ -77,7 +78,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 - **정기 전체 회귀:** 0.1절 표가 도래하면 아래 단계 사이에 끼운다. 회귀만 한 단위와 주기 정정은 세지 않는다(0.5절).
 - 막히면 사유를 해당 체크에 기록하고 다음 번호로 넘어간다.
 
-**[21차 캠페인 "Keep Your Island Sacred"](#keep-your-island)의 구현과 자동 확인은 끝났다(2026-12-29, E3055~E3058).** 남은 것은 사용자의 플레이다. 새 자동 작업은 사용자 지적이나 새 요구가 있을 때 생긴다.
+**[21차 캠페인 "Keep Your Island Sacred"](#keep-your-island)의 구현과 자동 확인은 끝났다(2026-12-29, E3055~E3058).** 남은 것은 사용자의 플레이다. **다음은 2026-12-29에 등록한 두 공통 작업이다:** [MCP 메시지 창 도구와 AI 플레이용 조회](#mcp-dialog-play), [개선 AI의 사제 안전](#ai-priest-safety).
 
 <a id="next-elecpj"></a>
 
@@ -361,6 +362,26 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
   - [x] **EL-KYIS-01 저장과 배포.** 완료 값을 `options.cfg`에 저장하고 자료를 배포판과 `source-package.list`에 넣는다. 완료 기준: cpppj가 같은 `options.cfg`를 저장한 뒤에도 완료 값이 남는지 확인한다.
   - [x] **EL-KYIS-02 실제 창 확인.** 와이드 해상도의 카운트다운 위치와 가려진 구역, 향상된 에셋을 켠 상태의 적 표시, MCP 조작을 확인한다. Windows x64와 Linux x64(E3060) 배포본에서도 통과했다.
 
+<a id="mcp-dialog-play"></a>
+
+### 0.23 MCP 메시지 창 도구와 AI 플레이용 조회(webpj·elecpj, 2026-12-29 AGENTS 4차 변경) — 미착수
+
+[공통 계약](docs/mcp-dialog-play-contract-20261229.md)과 [cpppj 항목](LEFT_JOBS.md#mcp-dialog-play)을 따른다. 도구 이름과 응답 형식은 cpppj에서 확정한 것을 쓴다. 공유 구현은 `webpj/www/platform/webmcp-tools.js`에 둔다.
+
+- [ ] **WB-MCP-2 webpj.**
+  - [ ] **WB-MCP-2-01 메시지 창 조회와 버튼 누르기.** `netstorm_dialog`와 `netstorm_dialog_click`을 더한다. 완료 기준: 게임을 멈추는 창과 멈추지 않는 창에서 값이 화면과 같고, 한국어·영어에서 버튼을 눌러 창이 닫힌다. 잘못된 요청은 아무것도 누르지 않는다.
+  - [ ] **WB-MCP-2-02 플레이용 상태 조회.** `netstorm_view`를 더한다. 기존 `netstorm_get_state`의 응답은 바꾸지 않는다. 완료 기준: 1-1에서 도구만으로 창 닫기·워크샾 건설·골렘 생산·채집·다리 놓기를 마친다. 번들은 9.9MB 이하다.
+- [ ] **EL-MCP-2 elecpj.** 완료 기준: 같은 이름의 메서드가 실제 창에서 동작하고, Edit 창과 LAN 창도 조회된다. LAN 전투에서 상대에게만 보이는 정보가 나오지 않는다. 선행: WB-MCP-2.
+
+<a id="ai-priest-safety"></a>
+
+### 0.24 개선 AI의 사제 안전(webpj·elecpj, 2026-12-29 사용자 요청) — 미착수
+
+[공통 계약](docs/ai-priest-safety-contract-20261229.md)과 [cpppj 항목](LEFT_JOBS.md#ai-priest-safety)을 따른다. 보류 중인 WB-AI20-03(= CP-AIDEF-1)과는 별개다.
+
+- [ ] **WB-AISAFE-1 cpppj 변경 이식.** 대상은 `ai-improved-strategy.js`·`ai-improved-director.js`·`raw-campaign-session-ai-improved.js`와 사제 이동 연결이다. 완료 기준: cpppj 헤더와 수치를 대조하는 시험을 포함해 계약의 단위 시험이 통과하고, 보통 난이도와 데모의 결과가 변경 전과 같다. 선행: CP-AISAFE-1~3.
+- [ ] **EL-AISAFE-1 elecpj 확인.** 완료 기준: 공유 소스로 싱글플레이에 적용되고, 편집 전투와 LAN은 기존 AI를 그대로 쓴다. 선행: WB-AISAFE-1.
+
 ## 1. 범위와 유지되는 결정
 
 - **범위.** webpj는 일반 31경로와 데모 3경로를 대상으로 한다. 단독 미션의 같은 프로세스 안 내부 전송·패킷·Login·Zone·서버/클라이언트는 포함한다. LAN TCP·멀티플레이 UI·재접속/메타, 공식 검증 서버, Edit·커스텀 맵·User Made Campaigns, 설치/CD·Quit, 옵션 해상도/전체화면은 웹 범위에서 제외하며, 그중 AGENTS가 정한 것은 elecpj가 맡는다(7절). 스커미시의 MP 시작 규칙과 Outpost는 12차에 포함한다.
@@ -508,7 +529,7 @@ elecpj의 차수별 적용(AGENTS elecpj 항목)은 [7.1절](#elecpj)에 있다.
 
 | 차수 | webpj 상태와 남은 일 |
 | --- | --- |
-| 4 | 논리 화면은 화면비별 최대 1280×720·800·960·1024이고 더 큰 창은 CSS/DPR 확대(E1488, FSR 웹 제외). 카메라·HUD 13/13(E1366)과 WebMCP(E1372) 완료, AGENTS 4차 2차 이유(AI 작업)의 배치 가능 좌표 조회 도구는 E2949([WB/EL-MCP-1](#mcp-placement)). 와이드 전투 종합 확인은 M5-03·04. [해상도](docs/resolution-policy-1280-20261128.md) |
+| 4 | 논리 화면은 화면비별 최대 1280×720·800·960·1024이고 더 큰 창은 CSS/DPR 확대(E1488, FSR 웹 제외). 카메라·HUD 13/13(E1366)과 WebMCP(E1372) 완료, AGENTS 4차 2차 이유(AI 작업)의 배치 가능 좌표 조회 도구는 E2949([WB/EL-MCP-1](#mcp-placement)). **2026-12-29 추가 MCP 요구는 미구현([WB-MCP-2](#mcp-dialog-play)).** 와이드 전투 종합 확인은 M5-03·04. [해상도](docs/resolution-policy-1280-20261128.md) |
 | 5 | localStorage 설정·진행 저장·오류 대응·Reset All 완료. 실제 승리의 완료값 저장·새로고침·다음 미션 해제(E1394·E1369·E1371)와 사제 훈련 완료 키 보완(E1505) 확인. |
 | 6 | 메뉴·Tell·도움말·대본·게임 안 문구·글자 품질·M2 오라클·첫 안내 줄폭·고DPI·전역 누락 점검(E1485)까지 구현. 중간 안내 실제 화면과 사람 검수가 남았다(M4). Electron 멀티플레이 화면 문구는 E2806, Edit 메뉴 문구 누락은 E2841/EL-8-08에서 보완했다. |
 | 7 | 초기화·적재·프레임·이벤트·화면 관찰·오디오 오류를 console에 보고하고 프레임 예외 뒤 계속 진행(E862·E944·E1338). 남은 일 없음. |
@@ -716,6 +737,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
   - [ ] **EL-9-41 두 elecpj 실행본 LAN 전투 확인** (EL-9g1b) [사용자] — 완료 기준: 사용자 확인 결과와 지적 반영 단위 기록. UV-2. [절차](docs/elecpj-lan-user-check-20261222.md)
 - [x] **EL-10 10차 멀티·Edit 관련 버그.** webpj 제외 13건의 elecpj 판정. 13건 모두 판정·기록해 닫았다(2026-12-22 정리에서 상위 완료 표시).
 - [ ] <a id="cpp-ai20-1571"></a>**20차 개선 AI(cpppj 1571·1572, 이식 완료 E3011·E3012·E3025).** 어려움 이상의 적 AI와 시험용 아군 AI만 개선 전략을 쓰고 편집·LAN은 기존 전략이다. 공유 웹 소스라 elecpj 전용 코드는 없다(WB-AI20-01·05·EL-AI20-01). cpppj 헤더의 가중치를 읽어 대조하는 시험이 있어 값이 바뀌면 먼저 실패한다. `installAllyAi`를 쓰는 도구의 아군 전개는 E3011 전과 다르며, 옛 오라클과 견주는 두 도구만 `allyPolicy: 'legacy'`로 고정했다. [cpppj 1571](docs/exe/cpp-ai-improved-1571-20261224.md) · [E3011·E3012](docs/webpj-elecpj-ai-improved-20261224.md)
+  - [ ] **사제 안전 개선(2026-12-29 등록)** → [WB-AISAFE-1·EL-AISAFE-1](#ai-priest-safety).
   - [ ] **WB-AI20-02 실제 브라우저에서 상대하기** [사용자] — 어려움과 아주 어려움에서 Chromium 1-1·스커미시의 양쪽 전략과 적 행동 주기를 확인했다([E3050 실제 전투](docs/webpj-elecpj-ai-test-battle-3050-20261228.md)). 완료 기준: 어려움/아주 어려움으로 직접 겨룬 결과.
   - [ ] **EL-AI20-02 Electron에서 상대하기** [사용자] — 아군 AI로 어려움·아주 어려움의 싱글 1-1과 스커미시를 진행했다. 편집 전투 확인은 EL-AI20-03에서 마쳤다. 남은 기준은 사용자가 두 모드에서 어려움 이상 적과 직접 겨룬 결과다.
   - [x] **EL-AI20-03 편집기 Test Battle의 기존 전략 유지.** 실제 TEST01에서 아주 어려움일 때 두 AI가 개선 전략을 쓰던 문제를 고쳤다. 모드 1·편집 플래그 0에서도 두 AI의 기존 전략을 확인했다. [E3050 실제 전투](docs/webpj-elecpj-ai-test-battle-3050-20261228.md)
