@@ -50,23 +50,24 @@ def run(number, out, limit, extra):
     """미션 하나를 승리하거나 limit 프레임이 될 때까지 돌리고 (승리 프레임 또는 None, 종료 코드 둘)을 돌려준다."""
     out = Path(out) / f'1-{number}'; begin = time.time(); won = None; name = MISSIONS[number]
     with Game('dn', out, mission=name, extra=('--test-ally-ai', '--fixed-frame-ms', '25', *extra)) as game:
-        game.wait(200); game.shot('00000'); answer(game, 60); game.shot('00260'); before = saved(out)
+        game.wait(200); game.shot('00000'); answer(game, 60); game.shot('00260'); before = saved(out); most = 0
         # 500프레임마다 저장 표시를 보고 5,000프레임마다 화면과 상태를 남긴다.
         for frame in range(500, limit + 1, 500):
             game.wait(500); shown = answer(game)  # 적의 편지 창은 단추를 기다린다.
             if shown == 'Succeeded' or saved(out) != before: won = frame; break
             if shown: game.shot('stopped'); print(f'  1-{number} {frame}프레임에 창 {shown}', flush=True); break
-            if frame % 5000 == 0: _, sp, count = look(game); print(f'  1-{number} {frame} SP {sp} 객체 {sum(count.values())} ({time.time() - begin:.0f}초)', flush=True); game.shot(f'{frame:05}')
+            # 전투 중 가장 많았던 내 객체의 수다. 편지 창을 닫는 동작이 승리 창까지 넘겨 이미 다음 미션일 수 있어 끝난 뒤에 세지 않는다(2026-12-29 2.508에서 고침).
+            if frame % 1000 == 0: _, sp, count = look(game); most = max(most, sum(count.values()))
+            if frame % 5000 == 0: print(f'  1-{number} {frame} SP {sp} 객체 {sum(count.values())} ({time.time() - begin:.0f}초)', flush=True); game.shot(f'{frame:05}')
         game.wait(200); game.shot('result')
         if won:
             # 승리 창은 두 장이다(보고 → 편지). 마지막 장의 「다음 미션」까지 누른다. 지었던 객체가 사라지면 다음 미션으로 넘어간 것이다.
-            count = sum(look(game)[2].values())
             for _ in range(4):
                 dialog = json.loads(game.call('netstorm_dialog'))
                 if not dialog['open'] or dialog['section'] in ('A.', 'A1.'): break
                 buttons = [button for button in dialog['dialogs'][0]['buttons'] if not any(word in button['key'] for word in GIVE_UP) and button['kind'] == 'button']; game.call('netstorm_dialog_click', index=buttons[-1]['index'], wait_frames=200)
             game.wait(200); game.shot('next')
-            if sum(look(game)[2].values()) >= count / 2: won = None
+            if sum(look(game)[2].values()) >= most / 2: won = None
     with Game('dn', out, extra=('--fixed-frame-ms', '25')) as again:
         again.wait(500); again.click(380, 319, 60); again.click(500, 387, 60); again.shot('menu')  # 주 메뉴의 「캠페인」과 「자유를 위한 투쟁」이다.
     return won, game.exit, again.exit
