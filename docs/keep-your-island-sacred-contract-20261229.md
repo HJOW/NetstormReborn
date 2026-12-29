@@ -1,4 +1,6 @@
-# 21차 캠페인 "Keep Your Island Sacred" 공통 계약
+# 21차 캠페인 "Keep Your Island Pure" 공통 계약
+
+> 2026-12-29에 사용자가 이름을 "Keep Your Island Sacred"에서 "Keep Your Island Pure"로 바꿨다(AGENTS.md `7f8d6d6da`). 규칙과 수치는 그대로다. 링크를 지키려고 이 파일 이름과 앞선 날짜의 단위 문서는 옛 이름을 둔다. 언어별 이름: 섬을 순수하게 지켜라 / 清らかな島を守れ / Halte deine Insel rein / Gardez votre île pure / Mantén pura tu isla.
 
 AGENTS.md 21차(2026-12-29 추가)와 같은 날 사용자 결정을 합친 구현 기준이다. dotnetpj·webpj·elecpj가 같은 규칙과 같은 자료를 쓴다. 요구 원문은 AGENTS.md를 따르고, 이 문서는 원문에 없는 값과 해석을 정한다.
 

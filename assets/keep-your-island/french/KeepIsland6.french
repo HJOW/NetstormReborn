@@ -16,7 +16,7 @@ $Button=Commencer la mission,DoNothing,0
 <h2>Victoire !</h2>
 <p>
 Les quatre ponts s'effondrent dans les nuages.
-Votre île est de nouveau sacrée, et tout Nimbus le sait.
+Votre île est de nouveau pure, et tout Nimbus le sait.
 <p>
 Temps de jeu : %KEEP_TIME%<br>
 Ennemis détruits : %KEEP_KILLS%

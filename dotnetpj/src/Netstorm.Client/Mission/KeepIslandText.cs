@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 
-// 21차 캠페인 "Keep Your Island Sacred"의 화면 문구를 언어별 대본의 틀로 만든다.
+// 21차 캠페인 "Keep Your Island Pure"의 화면 문구를 언어별 대본의 틀로 만든다.
 namespace Netstorm.Client.Mission;
 
 /// <summary>화면 표시에 쓰는 진행 상태다. 값이 같으면 다시 그리지 않는다.</summary>

@@ -16,7 +16,7 @@ $Button=Mission starten,DoNothing,0
 <h2>Sieg!</h2>
 <p>
 Die vier Brücken zerfallen in den Wolken.
-Deine Insel ist wieder heilig, und ganz Nimbus weiß es.
+Deine Insel ist wieder rein, und ganz Nimbus weiß es.
 <p>
 Spielzeit: %KEEP_TIME%<br>
 Zerstörte Feinde: %KEEP_KILLS%

@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.Json;
 using Netstorm.Core.Original;
 
-// 21차 캠페인 "Keep Your Island Sacred"의 스테이지 자료를 읽고 시작에 쓸 대본·월드 fort를 만든다.
+// 21차 캠페인 "Keep Your Island Pure"의 스테이지 자료를 읽고 시작에 쓸 대본·월드 fort를 만든다.
 namespace Netstorm.Client.Mission;
 
 /// <summary>칸 좌표 하나다.</summary>
@@ -122,7 +122,7 @@ public sealed class KeepIslandStages
     {
         using var document = JsonDocument.Parse(json);
         JsonElement root = document.RootElement;
-        if (root.GetProperty("format").GetInt32() != Format || root.GetProperty("stages").GetArrayLength() == 0) throw new InvalidDataException("Keep Your Island Sacred 스테이지 자료 형식 오류");
+        if (root.GetProperty("format").GetInt32() != Format || root.GetProperty("stages").GetArrayLength() == 0) throw new InvalidDataException("Keep Your Island Pure 스테이지 자료 형식 오류");
         JsonElement rules = root.GetProperty("rules");
         return new()
         {
@@ -198,7 +198,7 @@ public sealed class KeepIslandStages
     {
         ArgumentNullException.ThrowIfNull(stage);
         byte[] fort = SkirmishSetup.MakeEmptyWorldFort(baseFort);
-        if (fort.Length == 0) throw new InvalidDataException("Keep Your Island Sacred 바탕 요새를 읽을 수 없습니다");
+        if (fort.Length == 0) throw new InvalidDataException("Keep Your Island Pure 바탕 요새를 읽을 수 없습니다");
         KeepIslandTerrain island = stage.Island;
         int position = 2;
         // Territory 앞의 섹션을 적힌 길이만큼 건너뛴다.

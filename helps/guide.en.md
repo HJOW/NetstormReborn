@@ -50,7 +50,7 @@ Campaigns follow mission briefings and unlock order. Choose Skirmish from Campai
 
 cpppj, dotnetpj and elecpj offer TCP/IP multiplayer. One player opens a local server; others discover it or enter its IPv4 address and optional port. The server must be running. Connections across different networks require the server's remote acceptance setting and suitable network configuration. Use matching game and active mod content. webpj has neither LAN nor Edit. The official online servers no longer operate.
 
-## Keep Your Island Sacred
+## Keep Your Island Pure
 
 This defense campaign is new in 11.01. Find it at the bottom of the campaign list. It is available in dotnetpj, webpj and elecpj, but not in cpppj. There are six stages, and winning one opens the next.
 

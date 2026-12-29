@@ -16,7 +16,7 @@ $Button=Comenzar misión,DoNothing,0
 <h2>¡Victoria!</h2>
 <p>
 Los cuatro puentes se deshacen entre las nubes.
-Tu isla vuelve a ser sagrada, y todo Nimbus lo sabe.
+Tu isla vuelve a ser pura, y todo Nimbus lo sabe.
 <p>
 Tiempo de juego: %KEEP_TIME%<br>
 Enemigos destruidos: %KEEP_KILLS%

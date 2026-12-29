@@ -5,7 +5,7 @@ using Netstorm.Client.Input;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
-// 21차 캠페인 "Keep Your Island Sacred"의 시작·배치 호출·화면 표시·메뉴 연결이다.
+// 21차 캠페인 "Keep Your Island Pure"의 시작·배치 호출·화면 표시·메뉴 연결이다.
 namespace Netstorm.Client.Host;
 
 /// <summary>캠페인 목록에서 고른 스테이지를 시작하고 웨이브 표시와 Game 메뉴 행을 그 판에 잇는 실제 Game 부분이다.</summary>
@@ -42,17 +42,17 @@ public sealed partial class ClientHostGame
     /// <remarks>자료나 바탕 요새를 읽지 못하면 기록만 남기고 화면을 그대로 둔다.</remarks>
     private void StartKeepIsland(string name)
     {
-        var startup = _startup ?? throw new InvalidOperationException("Keep Your Island Sacred의 실제 설정 없음");
-        var owner = _nativeGuideOwner ?? throw new InvalidOperationException("Keep Your Island Sacred의 실제 Guide owner 없음");
+        var startup = _startup ?? throw new InvalidOperationException("Keep Your Island Pure의 실제 설정 없음");
+        var owner = _nativeGuideOwner ?? throw new InvalidOperationException("Keep Your Island Pure의 실제 Guide owner 없음");
         var config = startup.Configuration;
         if (_keepIslandStages is null)
         {
-            if (startup.Files.TryReadAllBytes(KeepIslandStages.DataPath) is not { } json) { ErrorLog.Note("Keep Your Island Sacred: 스테이지 자료 없음 " + KeepIslandStages.DataPath); return; }
+            if (startup.Files.TryReadAllBytes(KeepIslandStages.DataPath) is not { } json) { ErrorLog.Note("Keep Your Island Pure: 스테이지 자료 없음 " + KeepIslandStages.DataPath); return; }
             _keepIslandStages = KeepIslandStages.Parse(json);
         }
         KeepIslandStages data = _keepIslandStages;
-        if (data.Find(name) is not { } stage) { ErrorLog.Note("Keep Your Island Sacred: 자료에 없는 스테이지 " + name); return; }
-        if (startup.Files.TryReadAllBytes(config.PathSpec("fortSpec", KeepIslandStages.BaseFort)) is not { } fort) { ErrorLog.Note("Keep Your Island Sacred: 바탕 요새 없음 " + KeepIslandStages.BaseFort); return; }
+        if (data.Find(name) is not { } stage) { ErrorLog.Note("Keep Your Island Pure: 자료에 없는 스테이지 " + name); return; }
+        if (startup.Files.TryReadAllBytes(config.PathSpec("fortSpec", KeepIslandStages.BaseFort)) is not { } fort) { ErrorLog.Note("Keep Your Island Pure: 바탕 요새 없음 " + KeepIslandStages.BaseFort); return; }
         // 난이도는 적의 체력에만 쓰며 시작할 때 정한다.
         _keepIslandPlan = new(data, stage, data.DifficultyHp(DifficultyRules.CurrentDifficulty(config)));
         var source = data.FileSource(stage, AssetTables.TypeTable, KeepIslandStages.WorldFort(fort, stage), config.PathSpec("fortSpec", stage.Id), path => startup.Files.TryReadAllBytes(path));
@@ -72,16 +72,16 @@ public sealed partial class ClientHostGame
         if (KeepIslandPlanFor(script) is not { } plan) return;
         _minimapGlobals.Colors.HiddenRows = plan.Stage.HiddenRows;
         session.BuildKeepIslandWorld(plan);
-        KeepIslandWorld island = session.KeepIsland ?? throw new InvalidOperationException("Keep Your Island Sacred 배치 실패");
+        KeepIslandWorld island = session.KeepIsland ?? throw new InvalidOperationException("Keep Your Island Pure 배치 실패");
         RawSurfaceStorage storage = _surfaceGlobals.Storage;
         // 사제가 없어 원본 규칙은 지도 한가운데를 고르므로 지킬 신전에서 시작한다.
         ReadOnlySpan<byte> temple = storage.Pool.Slot(island.Temple);
         session.CameraWorldRedraw.Value = unchecked(session.CameraWorldRedraw.Value + 1);
         session.Gameplay.Camera.RequestCenter(BinaryPrimitives.ReadSingleLittleEndian(temple[14..]), BinaryPrimitives.ReadSingleLittleEndian(temple[18..]),
             _driver.Screen.Width, _driver.Screen.Height, session.LocalState.MetaRebuild);
-        var distortion = new KeepIslandDistortion(storage.Pool, storage.Types, storage.Shapes, _worldShapesDb ?? throw new InvalidOperationException("Keep Your Island Sacred의 실제 그림 없음"),
+        var distortion = new KeepIslandDistortion(storage.Pool, storage.Types, storage.Shapes, _worldShapesDb ?? throw new InvalidOperationException("Keep Your Island Pure의 실제 그림 없음"),
             island.Look, () => session.PlayerProcessClock.Now);
-        (_worldSprites ?? throw new InvalidOperationException("Keep Your Island Sacred의 실제 출력기 없음")).Distortion = distortion;
+        (_worldSprites ?? throw new InvalidOperationException("Keep Your Island Pure의 실제 출력기 없음")).Distortion = distortion;
         session.WorldObjectMargin = distortion.Margin;
     }
 
@@ -99,7 +99,7 @@ public sealed partial class ClientHostGame
     /// <param name="key">문구의 키다.</param>
     private string KeepIslandTemplate(string key)
     {
-        var startup = _startup ?? throw new InvalidOperationException("Keep Your Island Sacred 문구의 실제 설정 없음");
+        var startup = _startup ?? throw new InvalidOperationException("Keep Your Island Pure 문구의 실제 설정 없음");
         string path = startup.Configuration.PathSpec("missionSpec", KeepIslandStages.ListName);
         if (_keepIslandTexts?.Path != path) _keepIslandTexts = (path, KeepIslandText.Read(startup.Files.TryReadAllBytes(path)));
         return _keepIslandTexts!.Value.Texts.GetValueOrDefault(key, "");

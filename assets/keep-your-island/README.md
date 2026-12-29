@@ -1,4 +1,4 @@
-# 21차 캠페인 "Keep Your Island Sacred" 공통 자료
+# 21차 캠페인 "Keep Your Island Pure" 공통 자료
 
 dotnetpj, webpj, elecpj가 함께 쓰는 자료다. cpppj는 쓰지 않는다. 규칙은 [공통 계약](../../docs/keep-your-island-sacred-contract-20261229.md)을 따른다. 고친 뒤에는 저장소 루트에서 검사기를 실행한다.
 

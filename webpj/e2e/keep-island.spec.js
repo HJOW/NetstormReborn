@@ -1,4 +1,4 @@
-// 21차 캠페인 "Keep Your Island Sacred" 를 실제 Chromium 에서 처음부터 끝까지 확인한다: 캠페인 창 → 스테이지 목록(순서 잠금) → 시작 배치·카운트다운 → Game 메뉴의 다음 웨이브 → 승리 창·진행 저장 → 다음 스테이지.
+// 21차 캠페인 "Keep Your Island Pure" 를 실제 Chromium 에서 처음부터 끝까지 확인한다: 캠페인 창 → 스테이지 목록(순서 잠금) → 시작 배치·카운트다운 → Game 메뉴의 다음 웨이브 → 승리 창·진행 저장 → 다음 스테이지.
 // 웨이브 수만 자료 응답에서 하나로 줄인다. 그 밖의 규칙과 화면은 배포 자료 그대로다. (2026-12-29 E3057)
 const { test, expect } = require('@playwright/test');
 
@@ -32,14 +32,14 @@ async function waitStage(page, name) {
   await page.waitForFunction((stage) => { const app = window.netstorm, current = app?._clientGuide?.current(); return current?.script.name === stage && app._campaignDisplayActive() && current.runtime.gate.started === 1; }, name, { timeout: 60000 });
 }
 
-test('Keep Your Island Sacred: 목록에서 시작해 이기고 다음 스테이지가 열린다', async ({ page }) => {
+test('Keep Your Island Pure: 목록에서 시작해 이기고 다음 스테이지가 열린다', async ({ page }) => {
   test.setTimeout(180000);
   const errors = await openGame(page);
   await clickLabel(page, 'Campaign');
   // 캠페인 창의 맨 아래 항목이며 바로 위는 구분선이다.
   const body = await page.evaluate(() => { const app = window.netstorm; return app._gameData.presentTellBody('UCampaign', app._gameData.findTellSection('UCampaign')).split('\n').filter((line) => line.startsWith('$Menu=')); });
   expect(body.at(-1)).toContain('KeepIsland'); expect(body.at(-2)).toContain('offical5sep');
-  await clickLabel(page, 'Keep Your Island Sacred');
+  await clickLabel(page, 'Keep Your Island Pure');
   // 아직 아무것도 깨지 않았으므로 둘째 스테이지부터는 고를 수 있는 항목이 아니다.
   await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.controlPoint('1 First Footsteps')), null, { timeout: 30000 });
   expect(await page.evaluate(() => window.netstorm._mainMenu.controlPoint('2 The Winding Road') ?? null)).toBeNull();
@@ -63,11 +63,11 @@ test('Keep Your Island Sacred: 목록에서 시작해 이기고 다음 스테이
   expect(errors).toEqual([]);
 });
 
-test('Keep Your Island Sacred: 지식 목록에 금지 유닛이 없고, 패배 뒤 다시 시작하며, 초기화하면 진행이 지워진다', async ({ page }) => {
+test('Keep Your Island Pure: 지식 목록에 금지 유닛이 없고, 패배 뒤 다시 시작하며, 초기화하면 진행이 지워진다', async ({ page }) => {
   test.setTimeout(240000);
   const errors = await openGame(page);
   await page.evaluate(() => { window.netstorm._gameData.set('DoneKeepIsland1', 1); window.netstorm._gameData.set('DoneKeepIsland2', 1); });
-  await clickLabel(page, 'Campaign'); await clickLabel(page, 'Keep Your Island Sacred'); await clickLabel(page, '3 The Long March'); await waitStage(page, 'KeepIsland3');
+  await clickLabel(page, 'Campaign'); await clickLabel(page, 'Keep Your Island Pure'); await clickLabel(page, '3 The Long March'); await waitStage(page, 'KeepIsland3');
   await clickLabel(page, 'Start Mission'); await page.waitForTimeout(1000);
   // 워크샾과 신전 메뉴가 읽는 플레이어의 실제 지식 목록이다.
   const labels = await page.evaluate(() => {

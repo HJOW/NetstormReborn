@@ -4,7 +4,7 @@ using Netstorm.Core.Original;
 // 21차 캠페인의 월드 처리를 같은 실제 세션의 장치에 연결한다.
 namespace Netstorm.Client.Host;
 
-/// <summary>"Keep Your Island Sacred" 스테이지의 세션 연결이다. 다른 미션에서는 아무 일도 하지 않는다.</summary>
+/// <summary>"Keep Your Island Pure" 스테이지의 세션 연결이다. 다른 미션에서는 아무 일도 하지 않는다.</summary>
 public sealed partial class HostSession
 {
     /// <summary>적이 얼어 있는 동안 붙어 있는 정기 사건의 번호다.</summary>
@@ -24,11 +24,11 @@ public sealed partial class HostSession
     public void BuildKeepIslandWorld(KeepIslandPlan plan)
     {
         ArgumentNullException.ThrowIfNull(plan); RequireWorldEffectLifetime();
-        if (_keepIsland is not null) throw new InvalidOperationException("Keep Your Island Sacred 배치 중복");
-        RawSurfaceStorage storage = _surfaceStorage ?? throw new InvalidOperationException("Keep Your Island Sacred의 실제 표면 저장소 미연결");
-        IReadOnlyList<OriginalTypeRecord> types = _terrainPopTypes ?? throw new InvalidOperationException("Keep Your Island Sacred의 실제 TYPE 미연결");
-        RawSquidFactory factory = _fortFactory ?? throw new InvalidOperationException("Keep Your Island Sacred의 실제 공장 미연결");
-        byte[] spots = _terrainSpots ?? throw new InvalidOperationException("Keep Your Island Sacred의 실제 지면 표 미연결");
+        if (_keepIsland is not null) throw new InvalidOperationException("Keep Your Island Pure 배치 중복");
+        RawSurfaceStorage storage = _surfaceStorage ?? throw new InvalidOperationException("Keep Your Island Pure의 실제 표면 저장소 미연결");
+        IReadOnlyList<OriginalTypeRecord> types = _terrainPopTypes ?? throw new InvalidOperationException("Keep Your Island Pure의 실제 TYPE 미연결");
+        RawSquidFactory factory = _fortFactory ?? throw new InvalidOperationException("Keep Your Island Pure의 실제 공장 미연결");
+        byte[] spots = _terrainSpots ?? throw new InvalidOperationException("Keep Your Island Pure의 실제 지면 표 미연결");
         RawSquidReward reward = storage.Reward(); GunTargetState guns = WorldGunTargetState;
         _keepIsland = new(plan, new()
         {
@@ -41,7 +41,7 @@ public sealed partial class HostSession
             Walk = (sid, kind, points, directions, speed, arrive) => StartFixedPath(sid, kind, points, directions, speed, arrive)?.Runtime,
             Burn = sid => _ = WorldBurning.Add(sid, 1), Damage = (sid, amount) => _ = DamageWorldResult(sid, amount, 0),
             Reward = amount => reward.AddSp(KeepIslandWorld.Player, amount),
-            Outcome = name => (_missionOutcome ?? throw new InvalidOperationException("Keep Your Island Sacred의 승패 안내 미연결")).Event(new(), true, name),
+            Outcome = name => (_missionOutcome ?? throw new InvalidOperationException("Keep Your Island Pure의 승패 안내 미연결")).Event(new(), true, name),
         });
         ApplyKeepIslandPrices(plan, types, storage);
         RewardState.Excluded = storage.RewardState().Excluded = sid => _keepIsland?.WithoutRefund(sid) == true;

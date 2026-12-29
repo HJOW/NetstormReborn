@@ -1,4 +1,4 @@
-// 21차 캠페인 "Keep Your Island Sacred" 의 자료·웨이브·월드 처리를 실제 게임 자료와 실제 세션으로 확인한다. (2026-12-29 E3055~E3056)
+// 21차 캠페인 "Keep Your Island Pure" 의 자료·웨이브·월드 처리를 실제 게임 자료와 실제 세션으로 확인한다. (2026-12-29 E3055~E3056)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openKeepIsland, stages, baseFort, readRepo } from './keep-island-support.mjs';

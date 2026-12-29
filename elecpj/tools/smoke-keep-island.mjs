@@ -1,4 +1,4 @@
-// 21차 캠페인 "Keep Your Island Sacred" 를 실제 Electron 창에서 확인한다: 와이드 배치·가려진 구역·MCP 조작·향상된 에셋의 적 표시·승리·options.cfg 저장·재시작 뒤 잠금 해제·cpppj 재저장·종료 시간.
+// 21차 캠페인 "Keep Your Island Pure" 를 실제 Electron 창에서 확인한다: 와이드 배치·가려진 구역·MCP 조작·향상된 에셋의 적 표시·승리·options.cfg 저장·재시작 뒤 잠금 해제·cpppj 재저장·종료 시간.
 // 사용: node elecpj/tools/smoke-keep-island.mjs <새 결과 폴더> [너비x높이, 기본 1920x1080]. 실제 창 실행 전 AGENTS.md 확인/예외를 적용한다. 사용자 폴더 대신 결과 폴더의 user 하위만 쓴다.
 // NETSTORM_TEST_PACKAGE=<elecpj 압축 해제 폴더>를 주면 배포 실행 파일로, NETSTORM_OPTIONS_ORACLE=<options-oracle.exe>를 주면 cpppj 저장 코드로 다시 저장한 뒤의 값까지 본다.
 // (2026-12-29 E3058 에서 추가)
@@ -53,7 +53,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(output, name + '.
 
 try {
     let page = await open(); for (let attempt = 0; attempt < 100 && !await page.evaluate(() => window.netstorm._presenter.output.enhanced.active); attempt += 1) await page.waitForTimeout(100);
-    await click(page, '캠페인'); await shot(page, 'campaign'); await click(page, '섬을 신성하게 지켜라'); await shot(page, 'stages');
+    await click(page, '캠페인'); await shot(page, 'campaign'); await click(page, '섬을 순수하게 지켜라'); await shot(page, 'stages');
     await click(page, '1 첫 발소리'); await waitStage(page, 'KeepIsland1'); await click(page, '미션 시작'); await step(page, 40);
     // 와이드 화면에서 표시 줄은 지도 가운데 위에 있고, 카메라는 가려진 구역에 닿지 않는다.
     report.start = await page.evaluate(() => { const app = window.netstorm, view = app._campaignWorld.mapView(), camera = app._clientGameplay.camera(); app._campaignWorld.centerCamera(136, 0); app.stepFixedFrames(40);
@@ -91,7 +91,7 @@ try {
     assert.deepEqual(done(), ['1']);
     if (oracle) { const resaved = path.join(output, 'cpp-resaved.cfg'); execFileSync(oracle, ['resave', cfg, resaved], { windowsHide: true, timeout: 60000 }); fs.copyFileSync(resaved, cfg); assert.deepEqual(done(), ['1']); report.cppResaved = true; }
     // 다시 시작하면 클리어 표시가 있고 둘째 스테이지가 열려 있다.
-    page = await open(); await click(page, '캠페인'); await click(page, '섬을 신성하게 지켜라'); await shot(page, 'stages-after');
+    page = await open(); await click(page, '캠페인'); await click(page, '섬을 순수하게 지켜라'); await shot(page, 'stages-after');
     report.unlocked = await page.evaluate(() => [2, 3].map((number) => Boolean(window.netstorm._mainMenu.controlPoint({ 2: '2 굽이진 길', 3: '3 긴 행군' }[number])))); assert.deepEqual(report.unlocked, [true, false]);
     await click(page, '2 굽이진 길'); await waitStage(page, 'KeepIsland2'); await close();
     assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []); report.ok = true;

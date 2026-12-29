@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
-// 21차 캠페인 "Keep Your Island Sacred"의 스테이지를 실제 월드에 놓고 적·피해·수입·승패를 처리한다.
+// 21차 캠페인 "Keep Your Island Pure"의 스테이지를 실제 월드에 놓고 적·피해·수입·승패를 처리한다.
 namespace Netstorm.Client.Mission;
 
 /// <summary>정해진 경로를 따라가는 적의 이동 종류다.</summary>
@@ -209,7 +209,7 @@ public sealed class KeepIslandWorld
             for (int index = 1; index < path.Count; index++)
             {
                 KeepIslandCell cell = path[index - 1], to = path[index]; int stepX = Math.Sign(to.X - cell.X), stepY = Math.Sign(to.Y - cell.Y);
-                if (stepX != 0 && stepY != 0) throw new InvalidDataException("Keep Your Island Sacred 경로가 가로나 세로가 아닙니다");
+                if (stepX != 0 && stepY != 0) throw new InvalidDataException("Keep Your Island Pure 경로가 가로나 세로가 아닙니다");
                 // 끝 칸을 넣으면 다음 구간으로 넘어간다.
                 while (true) { if (seen.Add(cell)) cells.Add(cell); if (cell == to) break; cell = new(cell.X + stepX, cell.Y + stepY); }
             }
@@ -219,7 +219,7 @@ public sealed class KeepIslandWorld
     /// <summary>시작 배치를 간헐천, 신전, 워크샾, 강화 다리 순서로 놓는다.</summary>
     public void Build()
     {
-        if (_last is not null || _closed) throw new InvalidOperationException("Keep Your Island Sacred 배치 중복");
+        if (_last is not null || _closed) throw new InvalidOperationException("Keep Your Island Pure 배치 중복");
         KeepIslandStage stage = _plan.Stage;
         // 간헐천마다 매장량을 자료의 값으로 바꾼다.
         foreach (KeepIslandGeyser geyser in stage.Geysers)

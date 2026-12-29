@@ -16,7 +16,7 @@ $Button=Start Mission,DoNothing,0
 <h2>Victory!</h2>
 <p>
 The four bridges crumble into the clouds.
-Your island is sacred once more, and all of Nimbus knows it.
+Your island is pure once more, and all of Nimbus knows it.
 <p>
 Play time: %KEEP_TIME%<br>
 Enemies destroyed: %KEEP_KILLS%

@@ -1,4 +1,4 @@
-// 21차 캠페인 "Keep Your Island Sacred" 의 스테이지 자료를 읽고 시작 자료(대본 머리말·빈 월드 fort·파일 읽기)를 만드는 모듈이다.
+// 21차 캠페인 "Keep Your Island Pure" 의 스테이지 자료를 읽고 시작 자료(대본 머리말·빈 월드 fort·파일 읽기)를 만드는 모듈이다.
 // 사용: const data = parseKeepIslandStages(bytes); const stage = findKeepIslandStage(data, 'KeepIsland1');
 //       const source = createKeepIslandFileSource({ data, stage, technology: keepIslandTechnology(records, data.rules), emptyWorld: makeKeepIslandWorldFort(baseFort, stage), pathSpec, read });
 //       guide.begin(stage.id, 0, 0, source) 로 시작한다. 자료 형식은 assets/keep-your-island/README.md 를 따른다. 이 모듈은 DOM 을 쓰지 않는다.
@@ -25,9 +25,9 @@ function freezeDeep(value) {
 
 // 스테이지 자료 바이트(UTF-8 JSON)를 읽어 얼린 객체로 돌려준다. 형식 번호가 다르거나 스테이지가 없으면 오류이다.
 export function parseKeepIslandStages(bytes) {
-    if (!bytes?.length) throw new Error('Keep Your Island Sacred 스테이지 자료가 없습니다');
+    if (!bytes?.length) throw new Error('Keep Your Island Pure 스테이지 자료가 없습니다');
     const data = JSON.parse(new TextDecoder().decode(bytes));
-    if (data.format !== DATA_FORMAT || !Array.isArray(data.stages) || !data.stages.length) throw new Error('Keep Your Island Sacred 스테이지 자료 형식 오류');
+    if (data.format !== DATA_FORMAT || !Array.isArray(data.stages) || !data.stages.length) throw new Error('Keep Your Island Pure 스테이지 자료 형식 오류');
     return freezeDeep(data);
 }
 
@@ -57,7 +57,7 @@ export function buildKeepIslandHeader(rules, technology) {
 // 기준 fort 에서 섬 하나만 있는 월드 fort 를 만든다. 섬 기록은 [패턴|회전, 소유자 1, 행/열, 씨앗, 0, 0] 이다. 기준 fort 가 잘못되었으면 오류이다.
 export function makeKeepIslandWorldFort(baseFort, stage) {
     const fort = makeSkirmishEmptyWorldFort(baseFort), island = stage.island;
-    if (!fort.length) throw new Error('Keep Your Island Sacred 기준 fort 를 읽을 수 없습니다');
+    if (!fort.length) throw new Error('Keep Your Island Pure 기준 fort 를 읽을 수 없습니다');
     let position = 2;
     // Territory 앞의 섹션을 길이만큼 건너뛴다.
     for (let section = 0; section < TERRITORY_SECTION; section += 1) position += fort[position] | (fort[position + 1] << 8);

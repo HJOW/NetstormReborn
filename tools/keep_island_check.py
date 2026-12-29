@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""21차 캠페인 "Keep Your Island Sacred" 공통 자료 검사기이다. 게임 화면 없이 몇 초 안에 끝난다.
+"""21차 캠페인 "Keep Your Island Pure" 공통 자료 검사기이다. 게임 화면 없이 몇 초 안에 끝난다.
 
 사용법(저장소 루트 기준):
   python tools/keep_island_check.py              자료를 검사하고 문제가 있으면 종료 코드 1로 끝낸다.
@@ -338,7 +338,7 @@ def tables(data):
 
 def main():
     """명령행 진입점이다. 문제가 없으면 0, 있으면 1을 돌려준다. (2026-12-29 CM-KYIS-01)"""
-    parser = argparse.ArgumentParser(description="Keep Your Island Sacred 자료 검사")
+    parser = argparse.ArgumentParser(description="Keep Your Island Pure 자료 검사")
     parser.add_argument("--root", default=DEFAULT_ROOT)
     parser.add_argument("--table", action="store_true")
     options = parser.parse_args()

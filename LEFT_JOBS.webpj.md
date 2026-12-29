@@ -78,7 +78,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 - **정기 전체 회귀:** 0.1절 표가 도래하면 아래 단계 사이에 끼운다. 회귀만 한 단위와 주기 정정은 세지 않는다(0.5절).
 - 막히면 사유를 해당 체크에 기록하고 다음 번호로 넘어간다.
 
-**[21차 캠페인 "Keep Your Island Sacred"](#keep-your-island)의 구현과 자동 확인은 끝났다(2026-12-29, E3055~E3058).** 남은 것은 사용자의 플레이다. **다음은 2026-12-29에 등록한 두 공통 작업이다:** [MCP 메시지 창 도구와 AI 플레이용 조회](#mcp-dialog-play), [개선 AI의 사제 안전](#ai-priest-safety).
+**[21차 캠페인 "Keep Your Island Pure"](#keep-your-island)의 구현과 자동 확인은 끝났다(2026-12-29, E3055~E3058).** 남은 것은 사용자의 플레이다. **다음은 2026-12-29에 등록한 두 공통 작업이다:** [MCP 메시지 창 도구와 AI 플레이용 조회](#mcp-dialog-play), [개선 AI의 사제 안전](#ai-priest-safety).
 
 <a id="next-elecpj"></a>
 
@@ -346,7 +346,7 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
 **`elecpj/tools/smoke-lan-cross.mjs`의 DN 선택지**(결과는 DN 단위 2.416~2.435): `CROSS_DN_BUILD`·`CROSS_DN_UPGRADE`·`CROSS_DN_SALVAGE`·`CROSS_DN_START_SHOTS`, `CROSS_PRESTART_LOSS`+`CROSS_SEED_FORT`, `CROSS_DN_CARRIER`(벌프 Drop/Pickup), `CROSS_DN_SPELL`(주문 Cast), `CROSS_DN_RECHARGE`, `CROSS_DN_OBJECTS`·`CROSS_DN_MOVE_TYPE`·`CROSS_DN_GOLEM`·`CROSS_DN_GEYSER_SP`(DN 서버 검사 전용), `CROSS_ACID_HOST`(`NETSTORM_LAN_TEST_ACID=1`과 함께), `CROSS_DN_TYPE_AT_START`, `CROSS_DN_TRACE`. 메타 DN 교차 `smoke-meta-dn-cross.mjs`는 `DN_PICKS`(오른쪽 클릭·ESC)·`DN_CASE=sail-error`(추방 → 재착석 25h)를 받는다.
 <a id="keep-your-island"></a>
 
-### 0.22 21차 캠페인 "Keep Your Island Sacred"(webpj·elecpj, 2026-12-29 사용자 요청) — 구현 완료, 사용자 플레이 남음
+### 0.22 21차 캠페인 "Keep Your Island Pure"(webpj·elecpj, 2026-12-29 사용자 요청) — 구현 완료, 사용자 플레이 남음
 
 규칙과 수치는 [공통 계약](docs/keep-your-island-sacred-contract-20261229.md), 공통 자료는 [CM-KYIS](LEFT_JOBS.md#keep-your-island)를 따른다. webpj는 번들 결과물이 늘지 않아 포함하고(사용자 확인), elecpj는 조건 없이 포함한다. 공유 소스는 `webpj/www`에 둔다.
 
@@ -541,7 +541,7 @@ elecpj의 차수별 적용(AGENTS elecpj 항목)은 [7.1절](#elecpj)에 있다.
 | 14 | QuickJS 불필요. webpj가 공통 모드 API 기준 구현이다(아래). |
 | 15 | Reset All 확인 창·확정 가드와 모드 저장 키 삭제(E863·E1251·E1480·E1483), JSON 두 행(E1487) 완료. |
 | DN 16~18 | dotnetpj 전용 차수(16 DLSS/FSR 3.1·17 업스케일링 도구)는 웹 대상이 아니다. **18차 향상된 에셋은 AGENTS `d8598ed8a`에 따라 webpj 제외, elecpj 포함([EL-14](#el-14)).** 웹 배포물·번들·`webpj/www/data`·`prepare-assets` 결과에 향상 자산·옵션 행·저장 키·코드가 들어가지 않음을 EL-14-01 분리 검사로 지킨다. 기존 공통 메뉴 타이틀 RGB(CP1442·E1603 `titleMenu2x.bmp`)는 18차 이전 개선이라 웹에서 현행을 유지한다. |
-| 21 | 새 캠페인 "Keep Your Island Sacred". 웹·Electron 모두 포함(2026-12-29 사용자 확인), 착수 전 → [0.22](#keep-your-island) |
+| 21 | 새 캠페인 "Keep Your Island Pure". 웹·Electron 모두 포함(2026-12-29 사용자 확인), 착수 전 → [0.22](#keep-your-island) |
 | EL 19 | elecpj 전용 차수(AGENTS `4d40ffaef`): cpppj `R.exe` 대용 단독 Node.js 서버는 웹 대상이 아니다 → [EL-15](#el-15). 스크립트·서버 번들이 webpj 배포물에 들어가지 않음을 EL-15-07로 확인한다. |
 
 <a id="mcp-placement"></a>

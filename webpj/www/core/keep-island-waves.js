@@ -1,4 +1,4 @@
-// 21차 캠페인 "Keep Your Island Sacred" 의 웨이브 진행(카운트다운·출현 순서·승패·집계)만 계산하는 모듈이다. 월드와 화면은 모른다.
+// 21차 캠페인 "Keep Your Island Pure" 의 웨이브 진행(카운트다운·출현 순서·승패·집계)만 계산하는 모듈이다. 월드와 화면은 모른다.
 // 사용: const waves = new KeepIslandWaves(stage, rules, { spawn: (enemy) => {...} }); 프레임마다 waves.advance(게임 시간 차이);
 //       적이 전투로 사라지면 waves.enemyKilled(), 신전에 닿아 사라지면 waves.enemyArrived(), 신전이 파괴되면 waves.templeLost() 를 부른다.
 // phase 는 'countdown'(다음 웨이브 대기) → 'wave'(출현·전투) → … → 'won' 또는 'lost' 이다. 게임 시간만 받으므로 일시 정지하면 같이 멈춘다.

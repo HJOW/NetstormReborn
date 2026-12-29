@@ -8,7 +8,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
-// 21차 캠페인 "Keep Your Island Sacred"의 자료·웨이브·월드 처리·표시를 검사한다. 2026-12-29 DN 2.495(DN-KYIS)에서 추가했다.
+// 21차 캠페인 "Keep Your Island Pure"의 자료·웨이브·월드 처리·표시를 검사한다. 2026-12-29 DN 2.495(DN-KYIS)에서 추가했다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>공통 자료와 기록용 장치로 캠페인의 규칙을 확인한다. 실제 세션 결선은 dn_keep_island_run.py가 본다.</summary>
