@@ -12,7 +12,8 @@ namespace Netstorm.Client.Display;
 /// <param name="HotspotY">TYPE의 세로 기준점(발밑)이다.</param>
 /// <param name="Sway">기준점에서 센 가로 띠의 줄 번호를 받아 좌우로 밀 화소 수를 돌려준다.</param>
 /// <param name="Colors">원래 색표(없으면 null)를 받아 섞은 색을 얹은 표를 돌려준다.</param>
-public sealed record KeepIslandShape(int ScaleX, int ScaleY, int HotspotX, int HotspotY, Func<int, int> Sway, Func<byte[]?, byte[]> Colors);
+/// <param name="Flat">크기와 흔들림 없이 색만 바꾸는지다.</param>
+public sealed record KeepIslandShape(int ScaleX, int ScaleY, int HotspotX, int HotspotY, Func<int, int> Sway, Func<byte[]?, byte[]> Colors, bool Flat = false);
 
 /// <summary>색 섞기, 크기, 세로 늘임, 물결치는 좌우 흔들림을 적마다 계산한다.</summary>
 /// <remarks>사용법은 월드 그리기 장치에 연결하고, 팔레트가 바뀌면 <see cref="SetPalette"/>를, 매 프레임 그리기 직전에 <see cref="Invalidate"/>를 부르는 것이다.
@@ -103,14 +104,14 @@ public sealed class KeepIslandDistortion
         if (_logical is null || _look(sid) is not { } look) return null;
         OriginalTypeRecord record = _types[_pool.Slot(sid)[10]]; double phase = _now() * WaveSpeed + sid;
         return new(Round(look.Scale * Unit), Round(look.Scale * look.Stretch * Unit), record.HotspotX, record.HotspotY,
-            row => Round(look.Wobble * Math.Sin(phase + row * WaveRow)), colors => Colors(look, colors));
+            row => Round(look.Wobble * Math.Sin(phase + row * WaveRow)), colors => Colors(look, colors), look.Flat);
     }
 
     /// <summary>원래 상자보다 넘칠 수 있는 화소 수다. 적이 아니면 0이다. 수집기가 일부만 겹친 다시 그리기에서도 적을 빠뜨리지 않게 한다.</summary>
     /// <param name="sid">객체 번호다.</param>
     public int Margin(int sid)
     {
-        if (_look(sid) is not { } look) return 0;
+        if (_look(sid) is not { Flat: false } look) return 0;
         ScreenRect rect = Bounds(sid, look, 0, 0); return Math.Max(rect.Right - rect.Left, rect.Bottom - rect.Top);
     }
 

@@ -67,6 +67,13 @@ class KeepIslandCheckTest(unittest.TestCase):
         path.write_bytes(path.read_bytes().replace(b"textNextWave", b"textNextWavf"))
         self.assertIn("french/KeepIsland.french", "\n".join(Checker(self.root).run().problems))
 
+    def test_enemy_count_and_workshop_level(self):
+        """적의 전체 수나 처음 워크샾 레벨이 사용자가 정한 값과 다르면 알린다. (2026-12-29 CM-KYIS-08)"""
+        self.assertIn("적은 모두 285마리", self.edited(lambda data: data["stages"][0]["waves"][0][0].__setitem__("count", 5)))
+        self.assertIn("hpPerWave 는 6", self.edited(lambda data: data["rules"].__setitem__("hpPerWave", 0)))
+        self.assertIn("bridgeLook 은", self.edited(lambda data: data["rules"]["bridgeLook"].__setitem__("wobble", 1)))
+        self.assertIn("썬 워크샾 3레벨", self.edited(lambda data: data["rules"].pop("workshopLevels")))
+
     def test_unit_name(self):
         """없는 유닛 이름과 쓸 수 없는 유닛을 알린다."""
         self.assertIn("없는 유닛 이름입니다", self.edited(lambda data: data["stages"][0]["waves"][0][0].__setitem__("unit", "sunWalkr")))

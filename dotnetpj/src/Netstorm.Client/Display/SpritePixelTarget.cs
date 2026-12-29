@@ -67,6 +67,7 @@ public sealed class SpritePixelTarget
         ArgumentNullException.ThrowIfNull(shape);
         if (Resolve(request, out IndexedImage image, out ShapeFrame frame, out byte[]? colors) is false) return;
         bool tinted = request.Mode is SpriteShapeMode.Plain or SpriteShapeMode.Owner; if (tinted) colors = shape.Colors(colors);
+        if (shape.Flat) { Shape(request, image, frame, colors); return; } // 최상위 다리는 색만 바꾼 원래 그리기다. 2026-12-29 DN 2.507(DN-KYIS-09)
         static int Round(double value) => (int)Math.Floor(value + 0.5);
         double tall = shape.ScaleY / 65536.0;
         var position = new ScreenPoint(Round(request.Position.X + shape.HotspotX * (1 - shape.ScaleX / 65536.0)), Round(request.Position.Y + shape.HotspotY * (1 - tall)));
@@ -86,7 +87,13 @@ public sealed class SpritePixelTarget
     /// <summary>원색·소유자색은 그림을 합성하고 명시 표는 마스크 아래 현재 화면색에 적용한다.</summary>
     private void Shape(SpriteShapeRequest request)
     {
-        if (!Resolve(request, out IndexedImage image, out ShapeFrame frame, out byte[]? colors)) return;
+        if (Resolve(request, out IndexedImage image, out ShapeFrame frame, out byte[]? colors)) Shape(request, image, frame, colors);
+    }
+
+    /// <summary>찾은 그림을 요청의 방식대로 그린다.</summary>
+    /// <remarks>색만 바꾼 그리기가 함께 쓰도록 2026-12-29 DN 2.507(DN-KYIS-09)에서 나눴다.</remarks>
+    private void Shape(SpriteShapeRequest request, IndexedImage image, ShapeFrame frame, byte[]? colors)
+    {
         if ((request.Mode is SpriteShapeMode.Plain or SpriteShapeMode.Owner) && request.Scaled)
             VfxTransform.DrawScaledVfxImage(_pixels, _pitch, _height, image, frame, request.Position, request.ScaleX, request.ScaleY, _clip, colors);
         else if (request.Mode is SpriteShapeMode.Plain or SpriteShapeMode.Owner)

@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.Json;
 using Netstorm.Core.Original;
 
-// 21차 캠페인 "Keep Your Island Pure"의 스테이지 자료를 읽고 시작에 쓸 대본·월드 fort를 만든다.
+// 21차 캠페인 "Twisted Tide"의 스테이지 자료를 읽고 시작에 쓸 대본·월드 fort를 만든다.
 namespace Netstorm.Client.Mission;
 
 /// <summary>칸 좌표 하나다.</summary>
@@ -26,8 +26,17 @@ public sealed record KeepIslandUpgradeRules(int MaxLevel, int Percent, double Se
 /// <param name="Prices">이 캠페인에서만 다른 가격을 쓰는 유닛이다.</param>
 /// <param name="Forbidden">만들 수 없는 유닛의 이름이다.</param>
 /// <param name="Upgrade">유닛 업그레이드의 규칙이다.</param>
+/// <param name="HpPerWave">웨이브가 하나 지날 때마다 적의 HP에 더하는 비율(%)이다. 첫 웨이브의 값이 기준이다.</param>
+/// <param name="BridgeLook">적이 지나는 최상위 다리의 색이다. 크기와 흔들림은 쓰지 않는다.</param>
+/// <param name="WorkshopLevels">처음부터 올려 두는 워크샾의 이름과 화면에 나오는 레벨이다. 없는 워크샾은 1이다.</param>
 public sealed record KeepIslandRules(int StartMoney, int KillRewardPercent, double FirstCountdown, double NextCountdown,
-    IReadOnlyList<double> DifficultyHp, IReadOnlyDictionary<string, int> Prices, IReadOnlyList<string> Forbidden, KeepIslandUpgradeRules Upgrade);
+    IReadOnlyList<double> DifficultyHp, IReadOnlyDictionary<string, int> Prices, IReadOnlyList<string> Forbidden, KeepIslandUpgradeRules Upgrade,
+    double HpPerWave, KeepIslandLook BridgeLook, IReadOnlyDictionary<string, int> WorkshopLevels)
+{
+    /// <summary>이 웨이브에 나오는 적의 HP에 곱할 배율이다. 뒤로 갈수록 자금이 쌓여 쉬워지던 것을 막는다. 2026-12-29 DN 2.507(DN-KYIS-09)에서 추가했다.</summary>
+    /// <param name="wave">0부터 센 웨이브 번호다.</param>
+    public double WaveHp(int wave) => (100 + wave * HpPerWave) / 100;
+}
 
 /// <summary>적 유닛 한 종류의 기본값이다.</summary>
 /// <param name="Air">하늘을 나는 적이면 참이다.</param>
@@ -45,7 +54,11 @@ public sealed record KeepIslandUnit(bool Air, double Hp, double Speed, double Da
 /// <param name="Scale">크기 배율이다.</param>
 /// <param name="Stretch">세로 늘임 배율이다.</param>
 /// <param name="Wobble">좌우로 흔들리는 최대 화소다.</param>
-public sealed record KeepIslandLook(int Red, int Green, int Blue, double Mix, double Scale, double Stretch, double Wobble);
+public sealed record KeepIslandLook(int Red, int Green, int Blue, double Mix, double Scale, double Stretch, double Wobble)
+{
+    /// <summary>크기와 흔들림 없이 색만 바꾸는지다. 최상위 다리가 그렇다. 2026-12-29 DN 2.507(DN-KYIS-09)에서 추가했다.</summary>
+    public bool Flat => Scale == 1 && Stretch == 1 && Wobble == 0;
+}
 
 /// <summary>적의 강화 단계다. 앞의 네 값은 유닛 기본값에 곱한다.</summary>
 /// <param name="Hp">체력 배율이다.</param>
@@ -130,7 +143,7 @@ public sealed class KeepIslandStages
     {
         using var document = JsonDocument.Parse(json);
         JsonElement root = document.RootElement;
-        if (root.GetProperty("format").GetInt32() != Format || root.GetProperty("stages").GetArrayLength() == 0) throw new InvalidDataException("Keep Your Island Pure 스테이지 자료 형식 오류");
+        if (root.GetProperty("format").GetInt32() != Format || root.GetProperty("stages").GetArrayLength() == 0) throw new InvalidDataException("Twisted Tide 스테이지 자료 형식 오류");
         JsonElement rules = root.GetProperty("rules"), upgrade = rules.GetProperty("upgrade");
         return new()
         {
@@ -140,7 +153,8 @@ public sealed class KeepIslandStages
                 rules.GetProperty("prices").EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetInt32(), StringComparer.OrdinalIgnoreCase),
                 [.. rules.GetProperty("forbidden").EnumerateArray().Select(item => item.GetString()!)],
                 new(upgrade.GetProperty("maxLevel").GetInt32(), upgrade.GetProperty("percent").GetInt32(), upgrade.GetProperty("seconds").GetDouble(),
-                    [.. upgrade.GetProperty("excluded").EnumerateArray().Select(item => item.GetString()!)])),
+                    [.. upgrade.GetProperty("excluded").EnumerateArray().Select(item => item.GetString()!)]),
+                rules.GetProperty("hpPerWave").GetDouble(), Look(rules.GetProperty("bridgeLook")), rules.GetProperty("workshopLevels").EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetInt32(), StringComparer.OrdinalIgnoreCase)),
             Units = root.GetProperty("units").EnumerateObject().ToDictionary(item => item.Name, item => Unit(item.Value), StringComparer.OrdinalIgnoreCase),
             Tiers = [.. root.GetProperty("tiers").EnumerateArray().Select(Tier)],
             Stages = [.. root.GetProperty("stages").EnumerateArray().Select(Stage)],
@@ -154,10 +168,15 @@ public sealed class KeepIslandStages
     /// <summary>강화 단계 하나를 읽는다.</summary>
     private static KeepIslandTier Tier(JsonElement item)
     {
-        JsonElement look = item.GetProperty("look"), tint = look.GetProperty("tint");
-        return new(item.GetProperty("hp").GetDouble(), item.GetProperty("speed").GetDouble(), item.GetProperty("damage").GetDouble(), item.GetProperty("value").GetDouble(),
-            new(tint[0].GetInt32(), tint[1].GetInt32(), tint[2].GetInt32(), look.GetProperty("mix").GetDouble(), look.GetProperty("scale").GetDouble(),
-                look.GetProperty("stretch").GetDouble(), look.GetProperty("wobble").GetDouble()));
+        return new(item.GetProperty("hp").GetDouble(), item.GetProperty("speed").GetDouble(), item.GetProperty("damage").GetDouble(), item.GetProperty("value").GetDouble(), Look(item.GetProperty("look")));
+    }
+
+    /// <summary>겉모습 하나를 읽는다.</summary>
+    private static KeepIslandLook Look(JsonElement look)
+    {
+        JsonElement tint = look.GetProperty("tint");
+        return new(tint[0].GetInt32(), tint[1].GetInt32(), tint[2].GetInt32(), look.GetProperty("mix").GetDouble(), look.GetProperty("scale").GetDouble(),
+            look.GetProperty("stretch").GetDouble(), look.GetProperty("wobble").GetDouble());
     }
 
     /// <summary>[가로, 세로] 배열을 칸으로 읽는다.</summary>
@@ -208,7 +227,7 @@ public sealed class KeepIslandStages
     {
         ArgumentNullException.ThrowIfNull(stage);
         byte[] fort = SkirmishSetup.MakeEmptyWorldFort(baseFort);
-        if (fort.Length == 0) throw new InvalidDataException("Keep Your Island Pure 바탕 요새를 읽을 수 없습니다");
+        if (fort.Length == 0) throw new InvalidDataException("Twisted Tide 바탕 요새를 읽을 수 없습니다");
         KeepIslandTerrain island = stage.Island;
         int position = 2;
         // Territory 앞의 섹션을 적힌 길이만큼 건너뛴다.

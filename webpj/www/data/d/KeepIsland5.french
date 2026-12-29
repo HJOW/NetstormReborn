@@ -29,7 +29,7 @@ $Button=Mission suivante,MissionBegin,KeepIsland6
 <h2>Défaite !</h2>
 <p>
 Le temple est tombé et les créatures couvrent l'île.
-Le pont blanc a fini son œuvre et disparaît dans la tempête.
+Le pont rouge sombre a fini son œuvre et disparaît dans la tempête.
 $Button=Continuer,Tell,TryAgain
 
 

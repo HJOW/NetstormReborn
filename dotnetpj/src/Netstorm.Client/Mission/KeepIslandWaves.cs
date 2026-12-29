@@ -1,4 +1,4 @@
-// 21차 캠페인 "Keep Your Island Pure"의 웨이브 진행만 계산한다. 월드와 화면은 모른다.
+// 21차 캠페인 "Twisted Tide"의 웨이브 진행만 계산한다. 월드와 화면은 모른다.
 namespace Netstorm.Client.Mission;
 
 /// <summary>웨이브 진행 단계다.</summary>

@@ -28,7 +28,7 @@ $Button=Leave Mission,MissionAbort,1
 <h2>Defeat!</h2>
 <p>
 The temple has fallen, and the creatures cover the island.
-The white bridge fades back into the storm, its work complete.
+The dark red bridge fades back into the storm, its work complete.
 $Button=Continue,Tell,TryAgain
 
 

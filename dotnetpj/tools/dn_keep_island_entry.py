@@ -22,6 +22,9 @@ def run(stage, out, language):
         near = min(math.hypot(item['cellX'] - 1 - right + 3.5, item['cellY'] - 1 - bottom + 3.5) for item in geysers)
         if view['stormPower'] != STAGES['rules']['startMoney']: problems.append(f"시작 자금 {view['stormPower']}")
         if len(geysers) != len(stage['geysers']) or near < 48: problems.append(f'간헐천 {len(geysers)}개, 가장 가까운 거리 {near:.0f}')
+        # 처음부터 올려 두는 워크샾의 저장 레벨이다. 0이 화면의 레벨 I이다. 2026-12-29 DN 2.507(DN-KYIS-09)에서 추가했다.
+        shops = {item['type']: game.state()[1][item['sid']][11] >> 5 for item in view['objects'] if item['type'] in stage['workshops'] and item['relation'] == 'self'}
+        if shops != {name: STAGES['rules']['workshopLevels'].get(name, 1) - 1 for name in stage['workshops']}: problems.append(f'워크샾 레벨 {shops}')
         # 첫 카운트다운 180초(7,200프레임)를 기다린 뒤 첫 적이 가려진 구역을 벗어날 때까지 본다.
         game.wait(7300); seen = []
         for _ in range(20):

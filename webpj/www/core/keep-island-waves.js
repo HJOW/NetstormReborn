@@ -1,4 +1,4 @@
-// 21차 캠페인 "Keep Your Island Pure" 의 웨이브 진행(카운트다운·출현 순서·승패·집계)만 계산하는 모듈이다. 월드와 화면은 모른다.
+// 21차 캠페인 "Twisted Tide" 의 웨이브 진행(카운트다운·출현 순서·승패·집계)만 계산하는 모듈이다. 월드와 화면은 모른다.
 // 사용: const waves = new KeepIslandWaves(stage, rules, { spawn: (enemy) => {...} }); 프레임마다 waves.advance(게임 시간 차이);
 //       적이 전투로 사라지면 waves.enemyKilled(), 신전에 닿아 사라지면 waves.enemyArrived(), 신전이 파괴되면 waves.templeLost() 를 부른다.
 // phase 는 'countdown'(다음 웨이브 대기) → 'wave'(출현·전투) → … → 'won' 또는 'lost' 이다. 게임 시간만 받으므로 일시 정지하면 같이 멈춘다.
@@ -11,6 +11,9 @@ export function keepIslandSpawnList(groups) {
     for (const group of groups) for (let index = 0; index < group.count; index += 1) list.push({ at: group.delay + index * group.gap, unit: group.unit, tier: group.tier, path: group.path });
     return list.sort((first, second) => first.at - second.at);
 }
+
+// 0 부터 센 웨이브에 나오는 적의 HP 배율이다. 첫 웨이브가 1 이고 웨이브마다 percent % 를 더한다. 뒤로 갈수록 자금이 쌓여 쉬워지던 것을 막는다. (2026-12-29 E3068)
+export function keepIslandWaveHp(wave, percent) { return (100 + wave * percent) / 100; }
 
 // 남은 초를 'M:SS' 로 바꾼다. 0 초가 되기 전에는 1 초로 올려 보인다.
 export function keepIslandClock(seconds) {

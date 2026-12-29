@@ -8,7 +8,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
-// 21차 캠페인 "Keep Your Island Pure"의 자료·웨이브·월드 처리·표시를 검사한다. 2026-12-29 DN 2.495(DN-KYIS)에서 추가했다.
+// 21차 캠페인 "Twisted Tide"의 자료·웨이브·월드 처리·표시를 검사한다. 2026-12-29 DN 2.495(DN-KYIS)에서 추가했다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>공통 자료와 기록용 장치로 캠페인의 규칙을 확인한다. 실제 세션 결선은 dn_keep_island_run.py가 본다.</summary>
@@ -31,7 +31,7 @@ public sealed class KeepIslandTests
     {
         Assert.Equal([10, 20, 40, 30, 20, 40], Data.Stages.Select(stage => stage.Waves.Count));
         Assert.Equal([1, 1, 1, 2, 1, 4], Data.Stages.Select(stage => stage.Paths.Count));
-        Assert.Equal([95, 249, 576, 430, 167, 774], Data.Stages.Select(stage => stage.Waves.Sum(wave => wave.Sum(group => group.Count))));
+        Assert.Equal([285, 747, 1728, 1290, 501, 2322], Data.Stages.Select(stage => stage.Waves.Sum(wave => wave.Sum(group => group.Count))));
         Assert.Equal([88, 47, 26, 33, 70, 26], Data.Stages.Select(stage => stage.HiddenRows));
         Assert.Equal((1000, 180.0, 30.0, 25), (Data.Rules.StartMoney, Data.Rules.FirstCountdown, Data.Rules.NextCountdown, Data.Rules.KillRewardPercent));
         Assert.Equal(["rainFence", "rainWalker", "sunAviary", "sunBlocker", "windBlocker", "thunderBlocker", "rainBlocker", "sunFence"], Data.Rules.Forbidden); // 앞의 둘이 AGENTS.md의 금지 유닛이고 나머지는 계약 문서가 더한 것이다.
@@ -40,6 +40,8 @@ public sealed class KeepIslandTests
         {
             Assert.True(Data.Units.ContainsKey(group.Unit)); Assert.InRange(group.Tier, 0, Data.Tiers.Count - 1); Assert.InRange(group.Path, 0, stage.Paths.Count - 1);
         }));
+        Assert.Equal([KeyValuePair.Create("sunFactory", 3)], Data.Rules.WorkshopLevels); // 썬 워크샾만 레벨 III으로 시작한다(CM-KYIS-08).
+        Assert.Equal([1, 1.06, 1.54, 2.14, 3.34], new[] { 0, 1, 9, 19, 39 }.Select(Data.Rules.WaveHp)); // 웨이브마다 HP를 6%씩 더한다(CM-KYIS-10).
         Assert.True(KeepIslandStages.IsMission("keepisland6")); Assert.False(KeepIslandStages.IsMission("KeepIsland7")); Assert.False(KeepIslandStages.IsMission(null));
         Assert.Same(Data.Stages[2], Data.Find("KEEPISLAND3"));
     }
@@ -142,7 +144,7 @@ public sealed class KeepIslandTests
                 Pool = Pool, Now = () => Now, Type = name => { if (!_names.Contains(name)) _names.Add(name); return 200u + (uint)_names.IndexOf(name); }, Record = _ => record,
                 Frames = _ => throw new InvalidOperationException("직접 나는 비행체를 쓰지 않는 검사"),
                 Create = type => { int sid = Pool.Allocate(SidAllocation.Server); Pool.AllocatedBytes(sid)[10] = (byte)type; return sid; },
-                Owner = (_, _) => { }, Pop = (sid, x, y, _) => { BinaryPrimitives.WriteSingleLittleEndian(Pool.AllocatedBytes(sid)[14..], x); BinaryPrimitives.WriteSingleLittleEndian(Pool.AllocatedBytes(sid)[18..], y); },
+                Owner = (_, _) => { }, Level = (sid, level) => Log.Add($"level {_names[Pool.Slot(sid)[10] - 200]} {level}"), Pop = (sid, x, y, _) => { BinaryPrimitives.WriteSingleLittleEndian(Pool.AllocatedBytes(sid)[14..], x); BinaryPrimitives.WriteSingleLittleEndian(Pool.AllocatedBytes(sid)[18..], y); },
                 Unpop = (_, _) => { }, Destroy = sid => { World!.Destroying(sid); Log.Add("destroy"); }, HitPoints = (sid, value) => HitPoints[sid] = value,
                 Ground = (_, _) => false, RebuildGraph = () => Log.Add("graph"), Support = (x, y) => Log.Add($"support {x},{y}"), Frozen = _ => false,
                 Walk = (sid, kind, _, _, _, arrive) => { Arrive[sid] = arrive; Log.Add("walk " + kind); return null; },
@@ -161,9 +163,11 @@ public sealed class KeepIslandTests
     {
         KeepIslandStage stage = WithWaves([Group("sunWalker", 2, 0)]); var stand = new Stand(stage, 1.3); KeepIslandWorld world = stand.World;
         Assert.Equal(KeepIslandWorld.Cells(stage.Paths).Count, world.Bridges.Count); Assert.Contains("graph", stand.Log);
+        Assert.Equal(["level sunFactory 2"], stand.Log.Where(line => line.StartsWith("level", StringComparison.Ordinal))); // 저장값 2가 화면의 레벨 III이다.
         // 섬 밖의 간헐천마다 3×3칸의 왼쪽 위에서 시작하는 받침을 하나씩 청한다(2.499).
         Assert.Equal(stage.Geysers.Select(geyser => $"support {geyser.Cell.X - 2},{geyser.Cell.Y - 2}"), stand.Log.Where(line => line.StartsWith("support", StringComparison.Ordinal)));
         int bridge = world.Bridges.First(); Assert.True(world.Destroying(bridge)); Assert.True(world.Protects(bridge)); Assert.True(world.WithoutRefund(bridge));
+        Assert.Same(Data.Rules.BridgeLook, world.Look(bridge)); Assert.True(Data.Rules.BridgeLook.Flat); Assert.Null(world.Look(world.Temple)); // 경로의 다리만 검붉다(CM-KYIS-11).
         world.Waves.StartNow(); stand.Step(0.1); int[] enemies = [.. world.Enemies]; Assert.Equal(2, enemies.Length);
         KeepIslandUnit unit = Data.Units["sunWalker"]; Assert.Equal((int)Math.Floor(unit.Hp * Data.Tiers[0].Hp * 1.3 + 0.5), stand.HitPoints[enemies[0]]);
         Assert.True(world.Protects(enemies[0])); // 가려진 구역에서 나온다.

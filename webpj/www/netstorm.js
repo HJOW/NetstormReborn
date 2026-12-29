@@ -4004,7 +4004,7 @@ export class Netstorm {
 
     // 21차 캠페인의 스테이지를 시작한다. 기준 fort 가 스커미시 묶음에 있어 비동기로 받으며, 받는 동안 진행 창을 유지한다. 시작을 예약했으면 true 이다. (2026-12-29 E3056)
     _startKeepIsland(name) {
-        if (!this._assetLoader || !this._gameData) throw new Error('Keep Your Island Pure 시작에 필요한 자료 누락');
+        if (!this._assetLoader || !this._gameData) throw new Error('Twisted Tide 시작에 필요한 자료 누락');
         if (!this._clientGuide || this._state !== AppState.MAIN_MENU) throw new Error('미션 시작의 현재 Guide·메뉴 수명 누락');
         const loading = this._missionLoadingWindow, close = () => { if (loading && this._missionLoadingWindow === loading) this._closeMissionLoading(); };
         this._beginKeepIsland(name, loading).then((started) => { if (!started) close(); })

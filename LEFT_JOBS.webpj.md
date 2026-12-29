@@ -1,12 +1,12 @@
 # LEFT_JOBS.webpj — webpj·elecpj 현행 상태와 남은 작업
 
-**현재 상태(2026-12-29, E3067까지).** 업그레이드한 유닛이 늘어난 사거리를 끝까지 쓰게 고치고, 메뉴 행을 워크샾과 같은 모양으로, 캠페인의 한국어 이름을 「섬의 순수함을 지켜라」로 바꿨다([E3067](docs/dotnet-canon-2505-20261229.md)). 21차 캠페인에서 공격 시설과 제네레이터를 레벨 3까지 업그레이드할 수 있다([E3066](docs/webpj-elecpj-keep-island-upgrade-3066-20261229.md)). 21차 캠페인의 시작 자금을 1000으로, 간헐천을 멀리, 경로를 2배로 바꿨다([E3065](docs/webpj-elecpj-keep-island-tuning-3065-20261229.md)). 개선 AI의 사제가 위험한 채집·건설을 피하고 신전 곁에 머문다([E3064](docs/webpj-elecpj-ai-priest-safety-3064-20261229.md)). MCP에 메시지 창 조회·클릭과 플레이 조회를 더하고, 웹 한국어 번역표에 빠져 있던 184개 항목을 채웠다([E3063](docs/webpj-elecpj-mcp-dialog-view-3063-20261229.md)). 건설 메뉴·전투 안내·채팅 도우미에 남아 있던 영어를 다섯 언어 표에 보충했다([E3062](docs/build-menu-translation-3062-20261229.md), cpppj·DN과 같은 표). 21차 새 캠페인을 webpj·elecpj에 구현했다([E3055](docs/webpj-keep-your-island-3055-20261229.md), [E3058](docs/elecpj-keep-your-island-3058-20261229.md)). 간헐천 아랫부분이 잘려 보이던 제보는 E3061에서 고쳤다([근거](docs/webpj-keep-island-geyser-3061-20261229.md)). webpj는 브라우저에서 플레이할 수 있고 고정 cpppj 기준선의 이식 잔여가 0이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 싱글플레이·편집·LAN 전투·단독 서버가 동작하고, 첫 실행 인트로 영상도 여섯 언어에서 나온다([E3035](docs/elecpj-intro-movie-3035-20261226.md), 네 언어의 영어 영상은 [E3036](docs/originals-free-build-20261227.md)). 2026-12-26 사용자 결정인 [다른 네트워크 참가자 받기](#el-remote-players)는 구현했고(E3028) 실제 다른 네트워크의 확인이 남았다. cpppj 1580까지의 변경은 [모두 반영했다](#cpp-1577-1580)(E3027·E3029). 영어 대체 재생용 네 언어 [자막과 실제 창 검증](docs/elecpj-intro-subtitles-20261228.md)은 E3047에서 마쳤다. 사용자·다른 장치 확인이 남았다. 이번 정리 전 전문은 [E3034 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261226-through-e3034)에 있다.
+**현재 상태(2026-12-29, E3068까지).** 21차 캠페인의 적을 3배로 늘리고 많은 웨이브는 세 조로 나눴으며, 웨이브마다 적 HP를 6%씩 더하고, 적의 경로를 약해지지 않는 검붉은 다리로 바꾸고, 썬 워크샾을 레벨 III으로 시작하게 하고, 이름을 "Twisted Tide"로 바꿨다([E3068](docs/keep-island-tide-e3068-dn2507-20261229.md)). 업그레이드한 유닛이 늘어난 사거리를 끝까지 쓰게 고치고, 메뉴 행을 워크샾과 같은 모양으로, 캠페인의 한국어 이름을 「뒤틀린 물결」로 바꿨다([E3067](docs/dotnet-canon-2505-20261229.md)). 21차 캠페인에서 공격 시설과 제네레이터를 레벨 3까지 업그레이드할 수 있다([E3066](docs/webpj-elecpj-keep-island-upgrade-3066-20261229.md)). 21차 캠페인의 시작 자금을 1000으로, 간헐천을 멀리, 경로를 2배로 바꿨다([E3065](docs/webpj-elecpj-keep-island-tuning-3065-20261229.md)). 개선 AI의 사제가 위험한 채집·건설을 피하고 신전 곁에 머문다([E3064](docs/webpj-elecpj-ai-priest-safety-3064-20261229.md)). MCP에 메시지 창 조회·클릭과 플레이 조회를 더하고, 웹 한국어 번역표에 빠져 있던 184개 항목을 채웠다([E3063](docs/webpj-elecpj-mcp-dialog-view-3063-20261229.md)). 건설 메뉴·전투 안내·채팅 도우미에 남아 있던 영어를 다섯 언어 표에 보충했다([E3062](docs/build-menu-translation-3062-20261229.md), cpppj·DN과 같은 표). 21차 새 캠페인을 webpj·elecpj에 구현했다([E3055](docs/webpj-keep-your-island-3055-20261229.md), [E3058](docs/elecpj-keep-your-island-3058-20261229.md)). 간헐천 아랫부분이 잘려 보이던 제보는 E3061에서 고쳤다([근거](docs/webpj-keep-island-geyser-3061-20261229.md)). webpj는 브라우저에서 플레이할 수 있고 고정 cpppj 기준선의 이식 잔여가 0이다. elecpj는 개발 실행과 Windows x64·Linux x64 ZIP에서 싱글플레이·편집·LAN 전투·단독 서버가 동작하고, 첫 실행 인트로 영상도 여섯 언어에서 나온다([E3035](docs/elecpj-intro-movie-3035-20261226.md), 네 언어의 영어 영상은 [E3036](docs/originals-free-build-20261227.md)). 2026-12-26 사용자 결정인 [다른 네트워크 참가자 받기](#el-remote-players)는 구현했고(E3028) 실제 다른 네트워크의 확인이 남았다. cpppj 1580까지의 변경은 [모두 반영했다](#cpp-1577-1580)(E3027·E3029). 영어 대체 재생용 네 언어 [자막과 실제 창 검증](docs/elecpj-intro-subtitles-20261228.md)은 E3047에서 마쳤다. 사용자·다른 장치 확인이 남았다. 이번 정리 전 전문은 [E3034 보관본](LEFT_JOBS.webpj.old.md#archive-webpj-20261226-through-e3034)에 있다.
 
 **목적 변경(2026-12-27 사용자).** 프로젝트의 주 목적이 원본 복각에서 버그 수정·경험 개선·새 콘텐츠 추가로 바뀌었다([공통 기준](LEFT_JOBS.md#project-purpose)). webpj의 복각은 사실상 끝났고 캠페인 스테이지 플레이도 마쳤다는 사용자 판단에 따라, 원본과의 동일성만을 위한 새 작업은 만들지 않는다. 지금 등록된 버그·개선 작업은 아래 표가 전부이고, 새 콘텐츠는 정해진 항목이 아직 없다. elecpj는 웹 소스를 공유하므로 같은 기준을 쓰며, 멀티플레이의 두 PC 확인은 그대로 남는다. dotnetpj에서 드러난 [체감 차이](LEFT_JOBS.dotnetpj.md#dn-experience)가 웹에도 있는지는 확인하지 않았다. FSR 3.1은 dotnetpj 전용이다. E3037은 프랑스어·스페인어·일본어에서 유닛 정보 창이 비던 번역표 결함을 고쳤다([근거](docs/dotnet-canon-2486-20261227.md)).
 
 | 구분 | 할 일 | 자세히 |
 | --- | --- | --- |
-| **다음 작업(2026-12-29 등록)** | 등록된 새 작업은 모두 끝났다(E3063~E3067). 남은 것은 사용자·장치 확인이다 | [사용자 개입](#user-needed) |
+| **다음 작업(2026-12-29 등록)** | 등록된 새 작업은 모두 끝났다(E3063~E3068). 남은 것은 사용자·장치 확인이다 | [사용자 개입](#user-needed) |
 | 지금 이 PC에서 할 수 있는 일 | **위 작업 말고 자동으로 할 수 있는 새 작업은 없다.** 21차 새 캠페인 [WB-KYIS·EL-KYIS](#keep-your-island)는 E3058에서 마쳤다. [EL-SUB](#el-sub)는 E3047에서 완료했다. 실제 창 종료 지연은 재발할 때 원인을 판별한다(EL-5-01). Linux x64는 [E3041](docs/elecpj-linux-3041-20261228.md)에서 끝나 사람 확인만 남았다. 정기 회귀는 0.1절을 따른다 | [진행 순서](#next) |
 | 사용자가 할 일 | 21차 캠페인 체감과 완주([WB-KYIS-07](#keep-your-island)), 웹 직접 플레이(UV-1), Electron 편집·LAN·미션 확인(UV-2), 문장 검수(UV-3), 최종 엔딩(UV-6), 어려움 이상 개선 AI 상대(WB-AI20-02·EL-AI20-02) | [사용자 개입](#user-needed) |
 | 장치가 필요한 일 | 물리 모니터·소리·터치(UV-4), PC 두 대·다른 네트워크·다른 GPU·ARM64·macOS·Linux 실행(UV-5) | [0.13](#verification-bundles) |
@@ -14,7 +14,7 @@
 
 <a id="user-decisions-20261226"></a>
 
-**계속 유효한 2026-12-26 사용자 결정 네 가지**([공통 기록](LEFT_JOBS.md#user-decisions-20261226)). 현행 AGENTS.md는 `a9fee3170`(2026-12-29, 21차 유닛 업그레이드 → [WB-KYIS-09](#keep-your-island))이다. `2645d9333`의 변경은 네트워크 조항을 바꾸지 않았다. 원격 접속은 일반 LAN 범위에 대한 구체적 승인 예외로 보존하고, 대기실까지 임의로 확대하지 않는다.
+**계속 유효한 2026-12-26 사용자 결정 네 가지**([공통 기록](LEFT_JOBS.md#user-decisions-20261226)). 현행 AGENTS.md는 `32d55af05`(2026-12-29, 21차 이름 변경)이고 그 앞이 `a9fee3170`(21차 유닛 업그레이드 → [WB-KYIS-09](#keep-your-island))이다. `2645d9333`의 변경은 네트워크 조항을 바꾸지 않았다. 원격 접속은 일반 LAN 범위에 대한 구체적 승인 예외로 보존하고, 대기실까지 임의로 확대하지 않는다.
 
 1. "elecpj LAN 서버가 다른 네트워크 참가자도 받음." → D-EL-11을 닫고 [EL-RMT-01~08](#el-remote-players)을 등록했다. 구현은 [E3028](docs/elecpj-remote-participants-3028-20261226.md)에서 마쳤고, 대기실은 같은 네트워크만 받기로 확정했다(EL-RMT-08). 실제 다른 네트워크 확인(EL-RMT-07)이 남았다.
 2. "18픽셀 차이 맞추는 건 보류." → [EL-9-89](#el-9d)를 [보류](#on-hold)로 옮겼다.
@@ -78,7 +78,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 - **정기 전체 회귀:** 0.1절 표가 도래하면 아래 단계 사이에 끼운다. 회귀만 한 단위와 주기 정정은 세지 않는다(0.5절).
 - 막히면 사유를 해당 체크에 기록하고 다음 번호로 넘어간다.
 
-**[21차 캠페인 "Keep Your Island Pure"](#keep-your-island)의 구현과 자동 확인은 끝났다(2026-12-29, E3055~E3058).** 남은 것은 사용자의 플레이다. **다음은 2026-12-29에 등록한 두 공통 작업이다:** [MCP 메시지 창 도구와 AI 플레이용 조회](#mcp-dialog-play), [개선 AI의 사제 안전](#ai-priest-safety).
+**[21차 캠페인 "Twisted Tide"](#keep-your-island)의 구현과 자동 확인은 끝났다(2026-12-29, E3055~E3058).** 남은 것은 사용자의 플레이다. **다음은 2026-12-29에 등록한 두 공통 작업이다:** [MCP 메시지 창 도구와 AI 플레이용 조회](#mcp-dialog-play), [개선 AI의 사제 안전](#ai-priest-safety).
 
 <a id="next-elecpj"></a>
 
@@ -346,7 +346,7 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
 **`elecpj/tools/smoke-lan-cross.mjs`의 DN 선택지**(결과는 DN 단위 2.416~2.435): `CROSS_DN_BUILD`·`CROSS_DN_UPGRADE`·`CROSS_DN_SALVAGE`·`CROSS_DN_START_SHOTS`, `CROSS_PRESTART_LOSS`+`CROSS_SEED_FORT`, `CROSS_DN_CARRIER`(벌프 Drop/Pickup), `CROSS_DN_SPELL`(주문 Cast), `CROSS_DN_RECHARGE`, `CROSS_DN_OBJECTS`·`CROSS_DN_MOVE_TYPE`·`CROSS_DN_GOLEM`·`CROSS_DN_GEYSER_SP`(DN 서버 검사 전용), `CROSS_ACID_HOST`(`NETSTORM_LAN_TEST_ACID=1`과 함께), `CROSS_DN_TYPE_AT_START`, `CROSS_DN_TRACE`. 메타 DN 교차 `smoke-meta-dn-cross.mjs`는 `DN_PICKS`(오른쪽 클릭·ESC)·`DN_CASE=sail-error`(추방 → 재착석 25h)를 받는다.
 <a id="keep-your-island"></a>
 
-### 0.22 21차 캠페인 "Keep Your Island Pure"(webpj·elecpj, 2026-12-29 사용자 요청) — 구현 완료, 사용자 플레이 남음
+### 0.22 21차 캠페인 "Twisted Tide"(webpj·elecpj, 2026-12-29 사용자 요청) — 구현 완료, 사용자 플레이 남음
 
 규칙과 수치는 [공통 계약](docs/keep-your-island-sacred-contract-20261229.md), 공통 자료는 [CM-KYIS](LEFT_JOBS.md#keep-your-island)를 따른다. webpj는 번들 결과물이 늘지 않아 포함하고(사용자 확인), elecpj는 조건 없이 포함한다. 공유 소스는 `webpj/www`에 둔다.
 
@@ -357,6 +357,7 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
   - [x] **WB-KYIS-04 적.** 지상은 정해진 경로, 공중은 직선으로 움직인다. 개체별 HP 배율, 신전 피해와 연소 효과, 처치 수입 25%, 왜곡 표시를 만든다. 완료 기준: 플레이어가 다리를 이어도 적의 경로가 같고, 플레이어의 같은 유닛 HP는 변하지 않는다.
   - [x] **WB-KYIS-05 사용 제한과 가격.** 주문·애시드 바리케이드·효과 없는 유닛을 막고 아크 스파이어를 800 SP로 한다. 완료 기준: 다른 캠페인과 스커미시의 가격·목록은 그대로다.
   - [x] **WB-KYIS-06 검증.** 여섯 스테이지를 시험용 시간 단축으로 끝까지 돌린다. 번들 결과물이 하나이고 9.9MB 이하인지, 기존 캠페인 검사가 그대로 통과하는지 확인한다. 결과: 여섯 스테이지 완주·누수 없음, 웹 Node 26 전체 7,615/7,615, 번들 6,252,548바이트.
+  - [x] **WB-KYIS-10 적 3배·웨이브별 HP 보너스·검붉은 최상위 다리·썬 워크샾 레벨 III·이름 "Twisted Tide"(2026-12-29 사용자 요청, webpj·elecpj).** [E3068](docs/keep-island-tide-e3068-dn2507-20261229.md) 완료.
   - [x] **WB-KYIS-09 유닛 업그레이드(2026-12-29 AGENTS 추가).** [E3066](docs/webpj-elecpj-keep-island-upgrade-3066-20261229.md) 완료, 사거리 끝과 메뉴 모양은 [E3067](docs/dotnet-canon-2505-20261229.md)에서 고쳤다. 규칙은 [공통 계약 3.1절](docs/keep-your-island-sacred-contract-20261229.md). 선행: CM-KYIS-07.
     - [x] **09-01 규칙과 수치.** 유닛별 레벨, 가격, HP·공격력·사정거리·에너지 범위, 4초 동안 동작 정지. 완료 기준: 단위 시험에서 2·3레벨의 값이 120%·140%이고 끝나면 HP가 가득 차며, 같은 종류의 다른 유닛·적·다른 캠페인의 값이 그대로다. 진행 중 파괴·회수·미션 종료에도 남는 것이 없다.
     - [x] **09-02 메뉴와 표시.** 오른쪽 클릭과 길게 누르기로 고르고, 워크샾과 같은 어두워짐 효과를 쓴다. 완료 기준: 브라우저에서 공격 시설과 제네레이터를 3레벨까지 올리고, 돈이 모자라거나 진행 중이거나 3레벨이거나 Arc Spire면 고를 수 없다. 전후 그림이 같고 사정거리 표시가 새 값과 맞는다.
@@ -546,7 +547,7 @@ elecpj의 차수별 적용(AGENTS elecpj 항목)은 [7.1절](#elecpj)에 있다.
 | 14 | QuickJS 불필요. webpj가 공통 모드 API 기준 구현이다(아래). |
 | 15 | Reset All 확인 창·확정 가드와 모드 저장 키 삭제(E863·E1251·E1480·E1483), JSON 두 행(E1487) 완료. |
 | DN 16~18 | dotnetpj 전용 차수(16 DLSS/FSR 3.1·17 업스케일링 도구)는 웹 대상이 아니다. **18차 향상된 에셋은 AGENTS `d8598ed8a`에 따라 webpj 제외, elecpj 포함([EL-14](#el-14)).** 웹 배포물·번들·`webpj/www/data`·`prepare-assets` 결과에 향상 자산·옵션 행·저장 키·코드가 들어가지 않음을 EL-14-01 분리 검사로 지킨다. 기존 공통 메뉴 타이틀 RGB(CP1442·E1603 `titleMenu2x.bmp`)는 18차 이전 개선이라 웹에서 현행을 유지한다. |
-| 21 | 새 캠페인 "Keep Your Island Pure". 웹·Electron 모두 포함(2026-12-29 사용자 확인), 착수 전 → [0.22](#keep-your-island) |
+| 21 | 새 캠페인 "Twisted Tide". 웹·Electron 모두 포함(2026-12-29 사용자 확인), 착수 전 → [0.22](#keep-your-island) |
 | EL 19 | elecpj 전용 차수(AGENTS `4d40ffaef`): cpppj `R.exe` 대용 단독 Node.js 서버는 웹 대상이 아니다 → [EL-15](#el-15). 스크립트·서버 번들이 webpj 배포물에 들어가지 않음을 EL-15-07로 확인한다. |
 
 <a id="mcp-placement"></a>

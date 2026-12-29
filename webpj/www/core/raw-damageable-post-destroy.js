@@ -244,8 +244,12 @@ export class RawDamageablePostDestroy {
         return codes[frame].flags & 0xff;
     }
 
+    // 약해지지 않는 다리의 판정 함수이다. null 이면 모든 다리가 원래대로 약해진다. 21차 캠페인의 최상위 다리만 연결한다. (2026-12-29 E3068 사용자 제보: 더스트 데빌이 하얀 다리의 등급을 낮춤)
+    hardened = null;
+
     // 00421db0: 원본 WORD 쓰기 → 공간 통지 → 그 뒤 현재 TYPE·프레임 재조회 순서를 유지한다. (2026-11-10 WB04-E253)
     weaken(sid) {
+        if (this.hardened?.(sid)) return;
         const word = read(this.#slot(sid), WORD_OFFSET, 2);
         const next = (word & ~LIFE_MASK) | ((((this.#state.bridgeCrackLife >>> 0) - 1) * 8) & LIFE_MASK);
         write(this.#pool.allocated(sid), WORD_OFFSET, next, 2);

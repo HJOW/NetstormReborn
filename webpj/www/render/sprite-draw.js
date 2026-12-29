@@ -406,6 +406,7 @@ export class SpritePixelTarget {
     drawDistorted(request, shape) {
         const found = this.#resolve(request); if (!found) return;
         const { image, frame } = found, tinted = request.mode === SpriteShapeMode.plain || request.mode === SpriteShapeMode.owner, colors = tinted ? shape.colors(found.colors) : found.colors, clip = this.#clip;
+        if (shape.flat) { this.#drawFound(request, { image, frame, colors }); return; } // 색만 바꾼 원래 그리기이다. (2026-12-29 E3068)
         const position = { x: Math.round(request.position.x + shape.hotspotX * (1 - shape.scaleX / 65536)), y: Math.round(request.position.y + shape.hotspotY * (1 - shape.scaleY / 65536)) };
         const top = Math.max(clip.top, Math.floor(position.y + frame.rect.top * shape.scaleY / 65536) - 1), bottom = Math.min(clip.bottom, Math.ceil(position.y + (frame.rect.bottom + 1) * shape.scaleY / 65536) + 1);
         const draw = tinted ? drawScaledVfxImage : drawTranslatedVfxImage, origin = request.position.y + shape.hotspotY;
@@ -418,8 +419,11 @@ export class SpritePixelTarget {
 
     // 004dab90 의 고정 표는 소스 마스크 아래의 대상 색을 바꾼다. 소유자 RLE 의 소스 색 치환과 구별한다. (2026-11-13 WB04-E388)
     #drawShape(request) {
-        const found = this.#resolve(request); if (!found) return;
-        const { image, frame, colors } = found;
+        const found = this.#resolve(request); if (found) this.#drawFound(request, found);
+    }
+
+    // 찾은 그림을 요청의 방식대로 그린다. (2026-12-29 E3068: 색만 바꾼 그리기가 함께 쓰도록 분리)
+    #drawFound(request, { image, frame, colors }) {
         const scaleX = request.scaled ? request.scaleX : 65536;
         const scaleY = request.scaled ? request.scaleY : 65536;
         if (request.mode !== SpriteShapeMode.plain && request.mode !== SpriteShapeMode.owner) {

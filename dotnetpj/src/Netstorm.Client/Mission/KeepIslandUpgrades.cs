@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
-// 21차 캠페인 "Keep Your Island Pure"의 유닛 업그레이드 규칙이다.
+// 21차 캠페인 "Twisted Tide"의 유닛 업그레이드 규칙이다.
 namespace Netstorm.Client.Mission;
 
 /// <summary>메뉴가 보여 줄 업그레이드 상태의 종류다.</summary>

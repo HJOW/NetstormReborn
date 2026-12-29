@@ -348,10 +348,14 @@ public sealed class RawDamageablePostDestroy
         return (byte)codes[(int)frame].Flags;
     }
 
+    /// <summary>약해지지 않는 다리의 판정이다. 평소 null이며 그때는 모든 다리가 원래대로 약해진다. 21차 캠페인의 최상위 다리만 연결한다. 2026-12-29 DN 2.507(DN-KYIS-09)에서 추가했다.</summary>
+    public Func<int, bool>? Hardened { get; set; }
+
     /// <summary>약화 WORD 쓰기·현재 전역·공간 콜백 이후의 타입·프레임 재조회 순서를 유지한다.</summary>
     /// <param name="sid">대상 슬롯 번호.</param>
     public void Weaken(int sid)
     {
+        if (Hardened?.Invoke(sid) == true) return;
         uint word = Read(Slot(sid), WordOffset, 2);
         uint next = (word & ~0x78u) | ((_state.BridgeCrackLife - 1u) * 8u & 0x78u);
         Write(_pool.AllocatedBytes(sid), WordOffset, next, 2);

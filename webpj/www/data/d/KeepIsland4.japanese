@@ -29,7 +29,7 @@ $Button=次のミッション,MissionBegin,KeepIsland5
 <h2>敗北！</h2>
 <p>
 神殿は倒れ、怪物が島を覆いました。
-役目を終えた白い橋は嵐の中へ消えていきます。
+役目を終えた赤黒い橋は嵐の中へ消えていきます。
 $Button=続ける,Tell,TryAgain
 
 

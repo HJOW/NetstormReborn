@@ -1,4 +1,4 @@
-title = "Keep Your Island Pure"
+title = "Twisted Tide"
 textWave = "Wave %1 of %2"
 textCountdown = "Next wave in %1"
 textEnemies = "Enemies left: %1"
@@ -8,7 +8,7 @@ textNextWave = "Start Next Wave Now"
 <background="nsstart">
 <h2>{KeepIsland.title}</h2>
 <p>
-A white bridge reaches down from the storm.
+A dark red bridge reaches down from the storm.
 Twisted creatures walk it, and your temple is all they want.
 Hold the island until the last wave has passed.
 

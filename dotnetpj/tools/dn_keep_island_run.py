@@ -11,7 +11,7 @@ from pathlib import Path
 from exp_mcp import Game
 
 # 스테이지마다 기대하는 처치 수(적 전체 수)다. webpj 검사와 같은 값이다.
-KILLS = {1: 95, 2: 249, 3: 576, 4: 430, 5: 167, 6: 774}
+KILLS = {1: 285, 2: 747, 3: 1728, 4: 1290, 5: 501, 6: 2322}
 
 
 def status(out):

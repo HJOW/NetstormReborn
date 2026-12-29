@@ -2,7 +2,7 @@
 const { test, expect } = require('@playwright/test');
 const { passTitleScreens } = require('./start-screens');
 
-test('Keep Your Island Pure: 아처와 제네레이터를 메뉴에서 레벨 3까지 업그레이드한다', async ({ page }) => {
+test('Twisted Tide: 아처와 제네레이터를 메뉴에서 레벨 3까지 업그레이드한다', async ({ page }) => {
   test.setTimeout(300000);
   const errors = []; page.on('pageerror', (error) => errors.push(error.message)); page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));

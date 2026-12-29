@@ -1,4 +1,4 @@
-﻿title = "Halte deine Insel rein"
+﻿title = "Verdrehte Flut"
 textWave = "Welle %1 von %2"
 textCountdown = "Nächste Welle in %1"
 textEnemies = "Verbleibende Feinde: %1"
@@ -8,7 +8,7 @@ textNextWave = "Nächste Welle sofort starten"
 <background="nsstart">
 <h2>{KeepIsland.title}</h2>
 <p>
-Aus dem Sturm senkt sich eine weiße Brücke herab.
+Aus dem Sturm senkt sich eine dunkelrote Brücke herab.
 Verzerrte Kreaturen überqueren sie und wollen nur deinen Tempel.
 Halte die Insel, bis die letzte Welle vorüber ist.
 

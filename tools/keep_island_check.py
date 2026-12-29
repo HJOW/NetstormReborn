@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""21차 캠페인 "Keep Your Island Pure" 공통 자료 검사기이다. 게임 화면 없이 몇 초 안에 끝난다.
+"""21차 캠페인 "Twisted Tide" 공통 자료 검사기이다. 게임 화면 없이 몇 초 안에 끝난다.
 
 사용법(저장소 루트 기준):
   python tools/keep_island_check.py              자료를 검사하고 문제가 있으면 종료 코드 1로 끝낸다.
@@ -33,6 +33,8 @@ CONTRACT = {
     "KeepIsland5": (20, 1, 0.9),
     "KeepIsland6": (40, 4, 2.0),
 }
+# 스테이지마다 나오는 적의 전체 수이다. 사용자 요청으로 처음 값의 3배로 늘렸다. (2026-12-29 CM-KYIS-08)
+ENEMIES = dict(zip(CONTRACT, [285, 747, 1728, 1290, 501, 2322]))
 # 1스테이지 경로의 칸 길이와, 신전 가운데에서 간헐천 가운데까지의 최소 거리이다. 사용자 조정 요청으로 정했다. (2026-12-29 CM-KYIS-04)
 BASE_LENGTH, GEYSER_DISTANCE = 128, 48
 # 길이 비율의 허용 오차이다. (2026-12-29 CM-KYIS-01)
@@ -91,7 +93,7 @@ class Checker:
         """공통 규칙 값을 계약 1·3·4절과 대조한다. (2026-12-29 CM-KYIS-01)"""
         rules = self.data.get("rules", {})
         # 사용자가 정한 고정 값이다. 바꾸려면 계약부터 고쳐야 한다.
-        for key, value in (("startMoney", 1000), ("killRewardPercent", 25), ("firstCountdown", 180), ("nextCountdown", 30), ("allowSpells", False)):
+        for key, value in (("startMoney", 1000), ("killRewardPercent", 25), ("hpPerWave", 6), ("firstCountdown", 180), ("nextCountdown", 30), ("allowSpells", False)):
             if rules.get(key) != value:
                 self.problem("rules", f"{key} 는 {value} 이어야 합니다: {rules.get(key)!r}")
         scale = rules.get("difficultyHp", [])
@@ -102,6 +104,13 @@ class Checker:
         # 유닛 업그레이드의 최대 레벨, 증가율, 시간, 제외 유닛이다. (2026-12-29 CM-KYIS-07)
         if rules.get("upgrade") != {"maxLevel": 3, "percent": 20, "seconds": 4, "excluded": ["thunderFence"]}:
             self.problem("rules", f"upgrade 는 최대 레벨 3, 20%, 4초, thunderFence 제외여야 합니다: {rules.get('upgrade')!r}")
+        # 처음부터 레벨이 오른 채 놓이는 워크샾이다. (2026-12-29 CM-KYIS-08)
+        if rules.get("workshopLevels") != {"sunFactory": 3}:
+            self.problem("rules", f"workshopLevels 는 썬 워크샾 3레벨이어야 합니다: {rules.get('workshopLevels')!r}")
+        # 적이 지나는 최상위 다리의 색이다. 크기와 흔들림을 바꾸면 다리가 어긋나 보인다. (2026-12-29 CM-KYIS-11)
+        look = rules.get("bridgeLook", {})
+        if not self.number("rules.bridgeLook.mix", look.get("mix"), 0.1, 1) or len(look.get("tint", [])) != 3 or (look.get("scale"), look.get("stretch"), look.get("wobble")) != (1, 1, 0):
+            self.problem("rules", f"bridgeLook 은 색 세 값과 mix 를 갖고 scale 1, stretch 1, wobble 0 이어야 합니다: {look!r}")
         # 금지 목록에서 빠진 유닛을 찾는다.
         for name in FORBIDDEN:
             if name not in rules.get("forbidden", []):
@@ -160,6 +169,9 @@ class Checker:
                     self.problem(f"{where}.paths[{index}]", f"길이 비율은 {ratio} 이어야 합니다: {actual:.3f}")
             self.junction(where, stage["paths"])
             # 웨이브마다 묶음을 확인한다.
+            total = sum(group.get("count", 0) for groups in stage["waves"] for group in groups if isinstance(group.get("count"), int))
+            if total != ENEMIES[where]:
+                self.problem(where, f"적은 모두 {ENEMIES[where]}마리여야 합니다: {total}마리")
             for index, groups in enumerate(stage["waves"]):
                 self.wave(f"{where}.waves[{index + 1}]", groups, paths)
 
@@ -337,7 +349,7 @@ def tables(data):
             merged = {}
             for group in groups:
                 merged[(group["unit"], group["tier"])] = merged.get((group["unit"], group["tier"]), 0) + group["count"]
-            hp = sum(units[unit]["hp"] * tiers[tier]["hp"] * count for (unit, tier), count in merged.items())
+            hp = sum(round(units[unit]["hp"] * tiers[tier]["hp"] * (1 + data["rules"]["hpPerWave"] * (index - 1) / 100)) * count for (unit, tier), count in merged.items())
             damage = sum(units[unit]["damage"] * tiers[tier]["damage"] * count for (unit, tier), count in merged.items())
             income = sum(int(units[unit]["value"] * tiers[tier]["value"] * percent / 100) * count for (unit, tier), count in merged.items())
             total += income
@@ -349,7 +361,7 @@ def tables(data):
 
 def main():
     """명령행 진입점이다. 문제가 없으면 0, 있으면 1을 돌려준다. (2026-12-29 CM-KYIS-01)"""
-    parser = argparse.ArgumentParser(description="Keep Your Island Pure 자료 검사")
+    parser = argparse.ArgumentParser(description="Twisted Tide 자료 검사")
     parser.add_argument("--root", default=DEFAULT_ROOT)
     parser.add_argument("--table", action="store_true")
     options = parser.parse_args()

@@ -3,7 +3,7 @@ title = "First Footsteps"
 [A.]
 <h2>First Footsteps</h2>
 <p>
-The clouds have parted, and a white bridge now touches your shore.
+The clouds have parted, and a dark red bridge now touches your shore.
 No hammer can break it. The first footsteps are already on it.
 <p>
 Build your defenses along the road before the creatures arrive.
@@ -16,7 +16,7 @@ $Button=Start Mission,DoNothing,0
 <h2>Victory!</h2>
 <p>
 The first creatures are gone, and the temple still stands.
-But the white bridge has not vanished. It is only growing.
+But the dark red bridge has not vanished. It is only growing.
 <p>
 Play time: %KEEP_TIME%<br>
 Enemies destroyed: %KEEP_KILLS%
@@ -29,7 +29,7 @@ $Button=Next Mission,MissionBegin,KeepIsland2
 <h2>Defeat!</h2>
 <p>
 The temple has fallen, and the creatures cover the island.
-The white bridge fades back into the storm, its work complete.
+The dark red bridge fades back into the storm, its work complete.
 $Button=Continue,Tell,TryAgain
 
 

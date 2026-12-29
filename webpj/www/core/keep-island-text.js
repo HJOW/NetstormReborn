@@ -1,4 +1,4 @@
-// 21차 캠페인 "Keep Your Island Pure" 의 화면 문구를 만드는 모듈이다. 문구 틀은 언어별 목록 대본(KeepIsland.<언어>)에서 읽어 자리표시 %1·%2 를 채운다. DOM 을 쓰지 않는다.
+// 21차 캠페인 "Twisted Tide" 의 화면 문구를 만드는 모듈이다. 문구 틀은 언어별 목록 대본(KeepIsland.<언어>)에서 읽어 자리표시 %1·%2 를 채운다. DOM 을 쓰지 않는다.
 // 사용: keepIslandStatusText(status, (key) => data.get(`KeepIsland.${key}`)) → 위쪽 표시 줄(두 줄), fillKeepIslandResult(본문, waves) → 플레이 시간·파괴한 적 수를 채운 승리 창 본문.
 // (2026-12-29 E3056: AGENTS.md 21차 캠페인 추가)
 import { Config } from '../assets/config.js';

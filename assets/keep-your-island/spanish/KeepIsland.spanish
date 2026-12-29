@@ -1,4 +1,4 @@
-﻿title = "Mantén pura tu isla"
+﻿title = "Marea retorcida"
 textWave = "Oleada %1 de %2"
 textCountdown = "Próxima oleada en %1"
 textEnemies = "Enemigos restantes: %1"
@@ -8,7 +8,7 @@ textNextWave = "Iniciar la próxima oleada"
 <background="nsstart">
 <h2>{KeepIsland.title}</h2>
 <p>
-Un puente blanco desciende de la tormenta.
+Un puente rojo oscuro desciende de la tormenta.
 Criaturas deformes lo cruzan, y solo quieren tu templo.
 Defiende la isla hasta que pase la última oleada.
 

@@ -9,195 +9,196 @@ python tools/keep_island_check.py --table
 - 유닛 이름 뒤의 `+숫자`는 강화 단계다. 표시가 없으면 0단계다.
 - 난이도별 적 HP는 이 표의 HP 합계에 0.6 / 0.8 / 1.0 / 1.25 / 1.5를 곱한 값이다.
 - 신전 HP는 5000이다. "신전 피해 합계"는 그 웨이브의 적이 모두 신전에 닿았을 때의 피해다.
-- 경로 길이, 간헐천 위치, 시작 자금은 2026-12-29 사용자 요청으로 바꿨다(CM-KYIS-04). 웨이브 구성은 그대로다.
+- 경로 길이, 간헐천 위치, 시작 자금은 2026-12-29 사용자 요청으로 바꿨다(CM-KYIS-04). 적의 수는 같은 날 3배로 늘렸고 30마리가 넘는 웨이브는 세 조로 나뉜다(CM-KYIS-08). 표는 조를 합친 값이다. HP 합계에는 웨이브마다 6%씩 느는 보너스가 들어 있다(CM-KYIS-10).
 - 균형은 계산으로 잡은 초안이다. 체감 난이도는 사용자가 직접 플레이해 확인한다.
 
 ### KeepIsland1 (경로 128칸 × 1, 간헐천 4개·12000 SP, 지상 속도 2.0~3.4)
 
 | 웨이브 | 적 구성 | 수 | HP 합계 | 신전 피해 합계 | 처치 수입 | 누적 수입 |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | sunWalker×5 | 5 | 250 | 500 | 250 | 250 |
-| 2 | sunWalker×6 | 6 | 300 | 600 | 300 | 550 |
-| 3 | rainWalker×2 | 2 | 400 | 400 | 250 | 800 |
-| 4 | windWalker×3, sunWalker×4 | 7 | 500 | 850 | 650 | 1450 |
-| 5 | sunWalker×9, windWalker×2 | 11 | 650 | 1200 | 750 | 2200 |
-| 6 | rainWalker×3, sunFlyer×7 | 10 | 950 | 1300 | 725 | 2925 |
-| 7 | rainWalker×4, sunWalker×8 | 12 | 1200 | 1600 | 900 | 3825 |
-| 8 | windWalker×9, rainWalker×3 | 12 | 1500 | 1950 | 1725 | 5550 |
-| 9 | sunWalker+2×7, sunBalloon×7 | 14 | 1820 | 2100 | 1575 | 7125 |
-| 10 | sunWalker+1×12, bulf×1, sunBalloon+1×3 | 16 | 2420 | 2562 | 1385 | 8510 |
+| 1 | sunWalker×15 | 15 | 750 | 1500 | 750 | 750 |
+| 2 | sunWalker×18 | 18 | 954 | 1800 | 900 | 1650 |
+| 3 | rainWalker×6 | 6 | 1344 | 1200 | 750 | 2400 |
+| 4 | windWalker×9, sunWalker×12 | 21 | 1770 | 2550 | 1950 | 4350 |
+| 5 | sunWalker×27, windWalker×6 | 33 | 2418 | 3600 | 2250 | 6600 |
+| 6 | rainWalker×9, sunFlyer×21 | 30 | 3705 | 3900 | 2175 | 8775 |
+| 7 | rainWalker×12, sunWalker×24 | 36 | 4896 | 4800 | 2700 | 11475 |
+| 8 | windWalker×27, rainWalker×9 | 36 | 6390 | 5850 | 5175 | 16650 |
+| 9 | sunWalker+2×21, sunBalloon×21 | 42 | 8085 | 6300 | 4725 | 21375 |
+| 10 | sunWalker+1×36, bulf×3, sunBalloon+1×9 | 48 | 11193 | 7688 | 4155 | 25530 |
 
 ### KeepIsland2 (경로 256칸 × 1, 간헐천 5개·15000 SP, 지상 속도 2.0~3.9)
 
 | 웨이브 | 적 구성 | 수 | HP 합계 | 신전 피해 합계 | 처치 수입 | 누적 수입 |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | sunWalker×5 | 5 | 250 | 500 | 250 | 250 |
-| 2 | sunWalker×6 | 6 | 300 | 600 | 300 | 550 |
-| 3 | rainWalker×2 | 2 | 400 | 400 | 250 | 800 |
-| 4 | windWalker×3, sunWalker×4 | 7 | 500 | 850 | 650 | 1450 |
-| 5 | sunWalker×8, windWalker×2 | 10 | 600 | 1100 | 700 | 2150 |
-| 6 | rainWalker×2, sunFlyer×7 | 9 | 750 | 1100 | 600 | 2750 |
-| 7 | rainWalker×3, sunWalker×7 | 10 | 950 | 1300 | 725 | 3475 |
-| 8 | windWalker×9, rainWalker×2 | 11 | 1300 | 1750 | 1600 | 5075 |
-| 9 | sunWalker+1×11, sunFlyer+1×8 | 19 | 1710 | 2375 | 1140 | 6215 |
-| 10 | sunWalker+1×12, bulf×1, sunBalloon+1×3 | 16 | 2420 | 2562 | 1385 | 7600 |
-| 11 | rainWalker×9, windWalker×9 | 18 | 2700 | 3150 | 2475 | 10075 |
-| 12 | windWalker+1×10, sunBalloon+1×7 | 17 | 3060 | 3188 | 3060 | 13135 |
-| 13 | sunWalker+3×8, windWalker+1×7 | 15 | 3660 | 2912 | 2060 | 15195 |
-| 14 | rainWalker+1×7, sunWalker+2×9 | 16 | 3960 | 3100 | 1725 | 16920 |
-| 15 | bulf×3, rainFlyer+1×7 | 10 | 4290 | 3250 | 1215 | 18135 |
-| 16 | windWalker+2×11, rainWalker×9 | 20 | 5320 | 4275 | 3600 | 21735 |
-| 17 | sunWalker+4×7, windWalker+2×7 | 14 | 6090 | 3325 | 2450 | 24185 |
-| 18 | sunWalker+4×7, rainFlyer+2×6 | 13 | 6730 | 3550 | 1775 | 25960 |
-| 19 | rainWalker+2×8, windWalker+2×9 | 17 | 8000 | 4425 | 3521 | 29481 |
-| 20 | windWalker+3×7, bulf×4, windBalloon×3 | 14 | 9365 | 5900 | 3500 | 32981 |
+| 1 | sunWalker×15 | 15 | 750 | 1500 | 750 | 750 |
+| 2 | sunWalker×18 | 18 | 954 | 1800 | 900 | 1650 |
+| 3 | rainWalker×6 | 6 | 1344 | 1200 | 750 | 2400 |
+| 4 | windWalker×9, sunWalker×12 | 21 | 1770 | 2550 | 1950 | 4350 |
+| 5 | sunWalker×24, windWalker×6 | 30 | 2232 | 3300 | 2100 | 6450 |
+| 6 | rainWalker×6, sunFlyer×21 | 27 | 2925 | 3300 | 1800 | 8250 |
+| 7 | rainWalker×9, sunWalker×21 | 30 | 3876 | 3900 | 2175 | 10425 |
+| 8 | windWalker×27, rainWalker×6 | 33 | 5538 | 5250 | 4800 | 15225 |
+| 9 | sunWalker+1×33, sunFlyer+1×24 | 57 | 7581 | 7125 | 3420 | 18645 |
+| 10 | sunWalker+1×36, bulf×3, sunBalloon+1×9 | 48 | 11193 | 7688 | 4155 | 22800 |
+| 11 | rainWalker×27, windWalker×27 | 54 | 12960 | 9450 | 7425 | 30225 |
+| 12 | windWalker+1×30, sunBalloon+1×21 | 51 | 15249 | 9562 | 9180 | 39405 |
+| 13 | sunWalker+3×24, windWalker+1×21 | 45 | 18894 | 8738 | 6180 | 45585 |
+| 14 | rainWalker+1×21, sunWalker+2×27 | 48 | 21156 | 9300 | 5175 | 50760 |
+| 15 | bulf×9, rainFlyer+1×21 | 30 | 23685 | 9750 | 3645 | 54405 |
+| 16 | windWalker+2×33, rainWalker×27 | 60 | 30324 | 12825 | 10800 | 65205 |
+| 17 | sunWalker+4×21, windWalker+2×21 | 42 | 35805 | 9975 | 7350 | 72555 |
+| 18 | sunWalker+4×21, rainFlyer+2×18 | 39 | 40791 | 10650 | 5325 | 77880 |
+| 19 | rainWalker+2×24, windWalker+2×27 | 51 | 49926 | 13275 | 10563 | 88443 |
+| 20 | windWalker+3×21, bulf×12, windBalloon×9 | 42 | 60126 | 17700 | 10500 | 98943 |
 
 ### KeepIsland3 (경로 384칸 × 1, 간헐천 7개·21000 SP, 지상 속도 2.0~4.1)
 
 | 웨이브 | 적 구성 | 수 | HP 합계 | 신전 피해 합계 | 처치 수입 | 누적 수입 |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | sunWalker×5 | 5 | 250 | 500 | 250 | 250 |
-| 2 | sunWalker×6 | 6 | 300 | 600 | 300 | 550 |
-| 3 | rainWalker×2 | 2 | 400 | 400 | 250 | 800 |
-| 4 | windWalker×3, sunWalker×3 | 6 | 450 | 750 | 600 | 1400 |
-| 5 | sunWalker×7, windWalker×2 | 9 | 550 | 1000 | 650 | 2050 |
-| 6 | rainWalker×2, sunFlyer×5 | 7 | 650 | 900 | 500 | 2550 |
-| 7 | rainWalker×3, sunWalker×6 | 9 | 900 | 1200 | 675 | 3225 |
-| 8 | windWalker×7, rainWalker×2 | 9 | 1100 | 1450 | 1300 | 4525 |
-| 9 | sunWalker+1×8, sunFlyer+1×5 | 13 | 1170 | 1625 | 780 | 5305 |
-| 10 | sunWalker+1×8, bulf×1, sunBalloon×3 | 12 | 1820 | 1950 | 1055 | 6360 |
-| 11 | rainWalker×5, windWalker×6 | 11 | 1600 | 1900 | 1525 | 7885 |
-| 12 | windWalker×11, sunBalloon×8 | 19 | 1900 | 2850 | 2850 | 10735 |
-| 13 | sunWalker+2×9, windWalker×7 | 16 | 2140 | 2400 | 1725 | 12460 |
-| 14 | rainWalker×8, sunWalker+1×9 | 17 | 2410 | 2725 | 1540 | 14000 |
-| 15 | bulf×2, sunBalloon+1×6 | 8 | 2680 | 2125 | 1330 | 15330 |
-| 16 | windWalker+1×11, rainWalker×5 | 16 | 2980 | 3062 | 2605 | 17935 |
-| 17 | sunWalker+3×7, windWalker+1×7 | 14 | 3360 | 2712 | 1960 | 19895 |
-| 18 | sunWalker+3×8, rainFlyer+1×6 | 14 | 4020 | 3100 | 1520 | 21415 |
-| 19 | rainWalker+1×8, windWalker+1×8 | 16 | 4320 | 3500 | 2640 | 24055 |
-| 20 | windWalker+1×12, bulf×2, windBalloon×1 | 15 | 4415 | 3850 | 2710 | 26765 |
-| 21 | sunWalker+3×10, rainBalloon+1×6 | 16 | 5160 | 4250 | 2800 | 29565 |
-| 22 | rainWalker+1×10, sunWalker+3×7 | 17 | 5700 | 3900 | 2200 | 31765 |
-| 23 | bulf×5, sunWalker+3×7 | 12 | 6100 | 3900 | 1325 | 33090 |
-| 24 | windWalker+3×7, rainBalloon+1×7 | 14 | 6720 | 4725 | 4200 | 37290 |
-| 25 | sunWalker+4×8, windWalker+2×8 | 16 | 6960 | 3800 | 2800 | 40090 |
-| 26 | sunWalker+4×9, rainWalker+1×8 | 17 | 7830 | 4250 | 2325 | 42415 |
-| 27 | rainWalker+2×8, windBalloon×5 | 13 | 8395 | 5400 | 2996 | 45411 |
-| 28 | windWalker+3×10, bulf×4 | 14 | 9200 | 5000 | 3500 | 48911 |
-| 29 | sunWalker+4×12, windWalker+3×6 | 18 | 10200 | 4800 | 3300 | 52211 |
-| 30 | rainWalker+2×8, windBalloon×10, bulf+1×3 | 21 | 15990 | 10275 | 4946 | 57157 |
-| 31 | bulf×9, sunWalker+4×7 | 16 | 11050 | 6250 | 2000 | 59157 |
-| 32 | windWalker+4×7, rainWalker+2×7 | 14 | 12180 | 4725 | 3934 | 63091 |
-| 33 | sunWalker+4×15, sunFlyer+4×10 | 25 | 13750 | 6250 | 3125 | 66216 |
-| 34 | sunWalker+4×18, rainWalker+2×8 | 26 | 15020 | 6900 | 3746 | 69962 |
-| 35 | rainWalker+3×9, windWalker+3×9 | 18 | 16200 | 6300 | 4950 | 74912 |
-| 36 | windWalker+4×9, sunBalloon+4×6 | 15 | 16500 | 5625 | 5625 | 80537 |
-| 37 | sunWalker+4×18, windWalker+4×6 | 24 | 16500 | 6750 | 4500 | 85037 |
-| 38 | rainWalker+3×11, sunWalker+4×13 | 24 | 20350 | 7650 | 4375 | 89412 |
-| 39 | bulf+1×9, sunBalloon+4×8 | 17 | 21760 | 8625 | 4350 | 93762 |
-| 40 | windWalker+4×10, bulf+2×3, windBalloon+2×2 | 15 | 22872 | 7800 | 5211 | 98973 |
+| 1 | sunWalker×15 | 15 | 750 | 1500 | 750 | 750 |
+| 2 | sunWalker×18 | 18 | 954 | 1800 | 900 | 1650 |
+| 3 | rainWalker×6 | 6 | 1344 | 1200 | 750 | 2400 |
+| 4 | windWalker×9, sunWalker×9 | 18 | 1593 | 2250 | 1800 | 4200 |
+| 5 | sunWalker×21, windWalker×6 | 27 | 2046 | 3000 | 1950 | 6150 |
+| 6 | rainWalker×6, sunFlyer×15 | 21 | 2535 | 2700 | 1500 | 7650 |
+| 7 | rainWalker×9, sunWalker×18 | 27 | 3672 | 3600 | 2025 | 9675 |
+| 8 | windWalker×21, rainWalker×6 | 27 | 4686 | 4350 | 3900 | 13575 |
+| 9 | sunWalker+1×24, sunFlyer+1×15 | 39 | 5187 | 4875 | 2340 | 15915 |
+| 10 | sunWalker+1×24, bulf×3, sunBalloon×9 | 36 | 8418 | 5850 | 3165 | 19080 |
+| 11 | rainWalker×15, windWalker×18 | 33 | 7680 | 5700 | 4575 | 23655 |
+| 12 | windWalker×33, sunBalloon×24 | 57 | 9462 | 8550 | 8550 | 32205 |
+| 13 | sunWalker+2×27, windWalker×21 | 48 | 11037 | 7200 | 5175 | 37380 |
+| 14 | rainWalker×24, sunWalker+1×27 | 51 | 12864 | 8175 | 4620 | 42000 |
+| 15 | bulf×6, sunBalloon+1×18 | 24 | 14790 | 6375 | 3990 | 45990 |
+| 16 | windWalker+1×33, rainWalker×15 | 48 | 16986 | 9188 | 7815 | 53805 |
+| 17 | sunWalker+3×21, windWalker+1×21 | 42 | 19761 | 8138 | 5880 | 59685 |
+| 18 | sunWalker+3×24, rainFlyer+1×18 | 42 | 24354 | 9300 | 4560 | 64245 |
+| 19 | rainWalker+1×24, windWalker+1×24 | 48 | 26952 | 10500 | 7920 | 72165 |
+| 20 | windWalker+1×36, bulf×6, windBalloon×3 | 45 | 28338 | 11550 | 8130 | 80295 |
+| 21 | sunWalker+3×30, rainBalloon+1×18 | 48 | 34056 | 12750 | 8400 | 88695 |
+| 22 | rainWalker+1×30, sunWalker+3×21 | 51 | 38658 | 11700 | 6600 | 95295 |
+| 23 | bulf×15, sunWalker+3×21 | 36 | 42456 | 11700 | 3975 | 99270 |
+| 24 | windWalker+3×21, rainBalloon+1×21 | 42 | 47985 | 14175 | 12600 | 111870 |
+| 25 | sunWalker+4×24, windWalker+2×24 | 48 | 50952 | 11400 | 8400 | 120270 |
+| 26 | sunWalker+4×27, rainWalker+1×24 | 51 | 58725 | 12750 | 6975 | 127245 |
+| 27 | rainWalker+2×24, windBalloon×15 | 39 | 64467 | 16200 | 8988 | 136233 |
+| 28 | windWalker+3×30, bulf×12 | 42 | 72312 | 15000 | 10500 | 146733 |
+| 29 | sunWalker+4×36, windWalker+3×18 | 54 | 82008 | 14400 | 9900 | 156633 |
+| 30 | rainWalker+2×24, windBalloon×30, bulf+1×9 | 63 | 131460 | 30825 | 14838 | 171471 |
+| 31 | bulf×27, sunWalker+4×21 | 48 | 92820 | 18750 | 6000 | 177471 |
+| 32 | windWalker+4×21, rainWalker+2×21 | 42 | 104496 | 14175 | 11802 | 189273 |
+| 33 | sunWalker+4×45, sunFlyer+4×30 | 75 | 120450 | 18750 | 9375 | 198648 |
+| 34 | sunWalker+4×54, rainWalker+2×24 | 78 | 134274 | 20700 | 11238 | 209886 |
+| 35 | rainWalker+3×27, windWalker+3×27 | 54 | 147744 | 18900 | 14850 | 224736 |
+| 36 | windWalker+4×27, sunBalloon+4×18 | 45 | 153450 | 16875 | 16875 | 241611 |
+| 37 | sunWalker+4×54, windWalker+4×18 | 72 | 156420 | 20250 | 13500 | 255111 |
+| 38 | rainWalker+3×33, sunWalker+4×39 | 72 | 196581 | 22950 | 13125 | 268236 |
+| 39 | bulf+1×27, sunBalloon+4×24 | 51 | 214113 | 25875 | 13050 | 281286 |
+| 40 | windWalker+4×30, bulf+2×9, windBalloon+2×6 | 45 | 229176 | 23400 | 15633 | 296919 |
 
 ### KeepIsland4 (경로 256칸 × 2, 간헐천 6개·18000 SP, 지상 속도 2.0~3.7)
 
 | 웨이브 | 적 구성 | 수 | HP 합계 | 신전 피해 합계 | 처치 수입 | 누적 수입 |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | sunWalker×6 | 6 | 300 | 600 | 300 | 300 |
-| 2 | sunWalker×6 | 6 | 300 | 600 | 300 | 600 |
-| 3 | rainWalker×2 | 2 | 400 | 400 | 250 | 850 |
-| 4 | windWalker×2, sunWalker×2 | 4 | 300 | 500 | 400 | 1250 |
-| 5 | sunWalker×6, windWalker×2 | 8 | 500 | 900 | 600 | 1850 |
-| 6 | rainWalker×2, sunWalker×4 | 6 | 600 | 800 | 450 | 2300 |
-| 7 | rainWalker×2, sunWalker×4 | 6 | 600 | 800 | 450 | 2750 |
-| 8 | windWalker×4, rainWalker×2 | 6 | 800 | 1000 | 850 | 3600 |
-| 9 | sunWalker×10, sunFlyer×6 | 16 | 800 | 1600 | 800 | 4400 |
-| 10 | sunWalker×8, bulf×2, sunBalloon×2 | 12 | 2200 | 2100 | 950 | 5350 |
-| 11 | rainWalker×4, windWalker×4 | 8 | 1200 | 1400 | 1100 | 6450 |
-| 12 | windWalker×8, sunBalloon×6 | 14 | 1400 | 2100 | 2100 | 8550 |
-| 13 | sunWalker+1×10, windWalker×6 | 16 | 1500 | 2150 | 1500 | 10050 |
-| 14 | rainWalker×6, sunWalker×12 | 18 | 1800 | 2400 | 1350 | 11400 |
-| 15 | bulf×2, sunBalloon×8 | 10 | 2400 | 2200 | 1450 | 12850 |
-| 16 | windWalker×14, rainWalker×4 | 18 | 2200 | 2900 | 2600 | 15450 |
-| 17 | sunWalker+2×10, windWalker×8 | 18 | 2400 | 2700 | 1950 | 17400 |
-| 18 | sunWalker+2×10, rainFlyer×8 | 18 | 2800 | 3100 | 1550 | 18950 |
-| 19 | rainWalker×10, windWalker×10 | 20 | 3000 | 3500 | 2750 | 21700 |
-| 20 | windWalker×14, bulf×2, windBalloon×2 | 18 | 4310 | 4300 | 2950 | 24650 |
-| 21 | sunWalker+2×14, rainFlyer×10 | 24 | 3740 | 4100 | 2050 | 26700 |
-| 22 | rainWalker×12, sunWalker+2×8 | 20 | 3680 | 3600 | 2100 | 28800 |
-| 23 | bulf×4, sunWalker+2×10 | 14 | 4800 | 3500 | 1250 | 30050 |
-| 24 | windWalker+1×16, rainBalloon×10 | 26 | 4880 | 6000 | 5380 | 35430 |
-| 25 | sunWalker+3×12, windWalker+1×10 | 22 | 5400 | 4275 | 3000 | 38430 |
-| 26 | sunWalker+3×12, rainWalker×10 | 22 | 5600 | 4400 | 2450 | 40880 |
-| 27 | rainWalker+1×10, windBalloon×4 | 14 | 6220 | 4900 | 2700 | 43580 |
-| 28 | windWalker+2×14, bulf×4 | 18 | 7680 | 5150 | 3650 | 47230 |
-| 29 | sunWalker+4×10, windWalker+2×8 | 18 | 8060 | 4300 | 3050 | 50280 |
-| 30 | rainWalker+1×10, windBalloon×8, bulf×4 | 22 | 12040 | 9300 | 4400 | 54680 |
+| 1 | sunWalker×18 | 18 | 900 | 1800 | 900 | 900 |
+| 2 | sunWalker×18 | 18 | 954 | 1800 | 900 | 1800 |
+| 3 | rainWalker×6 | 6 | 1344 | 1200 | 750 | 2550 |
+| 4 | windWalker×6, sunWalker×6 | 12 | 1062 | 1500 | 1200 | 3750 |
+| 5 | sunWalker×18, windWalker×6 | 24 | 1860 | 2700 | 1800 | 5550 |
+| 6 | rainWalker×6, sunWalker×12 | 18 | 2340 | 2400 | 1350 | 6900 |
+| 7 | rainWalker×6, sunWalker×12 | 18 | 2448 | 2400 | 1350 | 8250 |
+| 8 | windWalker×12, rainWalker×6 | 18 | 3408 | 3000 | 2550 | 10800 |
+| 9 | sunWalker×30, sunFlyer×18 | 48 | 3552 | 4800 | 2400 | 13200 |
+| 10 | sunWalker×24, bulf×6, sunBalloon×6 | 36 | 10164 | 6300 | 2850 | 16050 |
+| 11 | rainWalker×12, windWalker×12 | 24 | 5760 | 4200 | 3300 | 19350 |
+| 12 | windWalker×24, sunBalloon×18 | 42 | 6972 | 6300 | 6300 | 25650 |
+| 13 | sunWalker+1×30, windWalker×18 | 48 | 7746 | 6450 | 4500 | 30150 |
+| 14 | rainWalker×18, sunWalker×36 | 54 | 9612 | 7200 | 4050 | 34200 |
+| 15 | bulf×6, sunBalloon×24 | 30 | 13248 | 6600 | 4350 | 38550 |
+| 16 | windWalker×42, rainWalker×12 | 54 | 12540 | 8700 | 7800 | 46350 |
+| 17 | sunWalker+2×30, windWalker×24 | 54 | 14124 | 8100 | 5850 | 52200 |
+| 18 | sunWalker+2×30, rainFlyer×24 | 54 | 16962 | 9300 | 4650 | 56850 |
+| 19 | rainWalker×30, windWalker×30 | 60 | 18720 | 10500 | 8250 | 65100 |
+| 20 | windWalker×42, bulf×6, windBalloon×6 | 54 | 27672 | 12900 | 8850 | 73950 |
+| 21 | sunWalker+2×42, rainFlyer×30 | 72 | 24684 | 12300 | 6150 | 80100 |
+| 22 | rainWalker×36, sunWalker+2×24 | 60 | 24960 | 10800 | 6300 | 86400 |
+| 23 | bulf×12, sunWalker+2×30 | 42 | 33402 | 10500 | 3750 | 90150 |
+| 24 | windWalker+1×48, rainBalloon×30 | 78 | 34824 | 18000 | 16140 | 106290 |
+| 25 | sunWalker+3×36, windWalker+1×30 | 66 | 39522 | 12825 | 9000 | 115290 |
+| 26 | sunWalker+3×36, rainWalker×30 | 66 | 42000 | 13200 | 7350 | 122640 |
+| 27 | rainWalker+1×30, windBalloon×12 | 42 | 47784 | 14700 | 8100 | 130740 |
+| 28 | windWalker+2×42, bulf×12 | 54 | 60348 | 15450 | 10950 | 141690 |
+| 29 | sunWalker+4×30, windWalker+2×24 | 54 | 64812 | 12900 | 9150 | 150840 |
+| 30 | rainWalker+1×30, windBalloon×24, bulf×12 | 66 | 98964 | 27900 | 13200 | 164040 |
 
 ### KeepIsland5 (경로 114칸 × 1, 간헐천 5개·15000 SP, 지상 속도 2.0~3.4)
 
 | 웨이브 | 적 구성 | 수 | HP 합계 | 신전 피해 합계 | 처치 수입 | 누적 수입 |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | sunWalker×4 | 4 | 200 | 400 | 200 | 200 |
-| 2 | sunWalker×5 | 5 | 250 | 500 | 250 | 450 |
-| 3 | rainWalker×1 | 1 | 200 | 200 | 125 | 575 |
-| 4 | windWalker×2, sunWalker×2 | 4 | 300 | 500 | 400 | 975 |
-| 5 | sunWalker×4, windWalker×1 | 5 | 300 | 550 | 350 | 1325 |
-| 6 | rainWalker×1, sunFlyer×3 | 4 | 350 | 500 | 275 | 1600 |
-| 7 | rainWalker×1, sunWalker×3 | 4 | 350 | 500 | 275 | 1875 |
-| 8 | windWalker×3, rainWalker×1 | 4 | 500 | 650 | 575 | 2450 |
-| 9 | sunWalker×7, sunFlyer×5 | 12 | 600 | 1200 | 600 | 3050 |
-| 10 | sunWalker×6, bulf×1, sunBalloon×1 | 8 | 1200 | 1250 | 575 | 3625 |
-| 11 | rainWalker×3, windWalker×3 | 6 | 900 | 1050 | 825 | 4450 |
-| 12 | windWalker×5, sunBalloon×4 | 9 | 900 | 1350 | 1350 | 5800 |
-| 13 | sunWalker+1×7, windWalker×4 | 11 | 1030 | 1475 | 1020 | 6820 |
-| 14 | rainWalker×4, sunWalker×8 | 12 | 1200 | 1600 | 900 | 7720 |
-| 15 | rainWalker×4, sunBalloon×5 | 9 | 1300 | 1550 | 1250 | 8970 |
-| 16 | windWalker×10, rainWalker×3 | 13 | 1600 | 2100 | 1875 | 10845 |
-| 17 | sunWalker+2×7, windWalker×6 | 13 | 1720 | 1950 | 1425 | 12270 |
-| 18 | sunWalker+2×7, rainFlyer×5 | 12 | 1870 | 2050 | 1025 | 13295 |
-| 19 | rainWalker×7, windWalker×8 | 15 | 2200 | 2600 | 2075 | 15370 |
-| 20 | windWalker×12, bulf×1, sunBalloon+1×3 | 16 | 2540 | 2862 | 2465 | 17835 |
+| 1 | sunWalker×12 | 12 | 600 | 1200 | 600 | 600 |
+| 2 | sunWalker×15 | 15 | 795 | 1500 | 750 | 1350 |
+| 3 | rainWalker×3 | 3 | 672 | 600 | 375 | 1725 |
+| 4 | windWalker×6, sunWalker×6 | 12 | 1062 | 1500 | 1200 | 2925 |
+| 5 | sunWalker×12, windWalker×3 | 15 | 1116 | 1650 | 1050 | 3975 |
+| 6 | rainWalker×3, sunFlyer×9 | 12 | 1365 | 1500 | 825 | 4800 |
+| 7 | rainWalker×3, sunWalker×9 | 12 | 1428 | 1500 | 825 | 5625 |
+| 8 | windWalker×9, rainWalker×3 | 12 | 2130 | 1950 | 1725 | 7350 |
+| 9 | sunWalker×21, sunFlyer×15 | 36 | 2664 | 3600 | 1800 | 9150 |
+| 10 | sunWalker×18, bulf×3, sunBalloon×3 | 24 | 5544 | 3750 | 1725 | 10875 |
+| 11 | rainWalker×9, windWalker×9 | 18 | 4320 | 3150 | 2475 | 13350 |
+| 12 | windWalker×15, sunBalloon×12 | 27 | 4482 | 4050 | 4050 | 17400 |
+| 13 | sunWalker+1×21, windWalker×12 | 33 | 5319 | 4425 | 3060 | 20460 |
+| 14 | rainWalker×12, sunWalker×24 | 36 | 6408 | 4800 | 2700 | 23160 |
+| 15 | rainWalker×12, sunBalloon×15 | 27 | 7176 | 4650 | 3750 | 26910 |
+| 16 | windWalker×30, rainWalker×9 | 39 | 9120 | 6300 | 5625 | 32535 |
+| 17 | sunWalker+2×21, windWalker×18 | 39 | 10122 | 5850 | 4275 | 36810 |
+| 18 | sunWalker+2×21, rainFlyer×15 | 36 | 11328 | 6150 | 3075 | 39885 |
+| 19 | rainWalker×21, windWalker×24 | 45 | 13728 | 7800 | 6225 | 46110 |
+| 20 | windWalker×36, bulf×3, sunBalloon+1×9 | 48 | 16305 | 8588 | 7395 | 53505 |
 
 ### KeepIsland6 (경로 256칸 × 4, 간헐천 8개·24000 SP, 지상 속도 2.0~4.1)
 
 | 웨이브 | 적 구성 | 수 | HP 합계 | 신전 피해 합계 | 처치 수입 | 누적 수입 |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | sunWalker×6 | 6 | 300 | 600 | 300 | 300 |
-| 2 | sunWalker×8 | 8 | 400 | 800 | 400 | 700 |
-| 3 | rainWalker×4 | 4 | 800 | 800 | 500 | 1200 |
-| 4 | windWalker×4, sunWalker×4 | 8 | 600 | 1000 | 800 | 2000 |
-| 5 | sunWalker×8, windWalker×2 | 10 | 600 | 1100 | 700 | 2700 |
-| 6 | rainWalker×2, sunFlyer×6 | 8 | 700 | 1000 | 550 | 3250 |
-| 7 | rainWalker×4, sunWalker×8 | 12 | 1200 | 1600 | 900 | 4150 |
-| 8 | windWalker×8, rainWalker×4 | 12 | 1600 | 2000 | 1700 | 5850 |
-| 9 | sunWalker+1×10, sunFlyer×12 | 22 | 1500 | 2450 | 1200 | 7050 |
-| 10 | sunWalker×16, bulf×2, sunBalloon×4 | 22 | 2800 | 3200 | 1650 | 8700 |
-| 11 | rainWalker×8, windWalker×8 | 16 | 2400 | 2800 | 2200 | 10900 |
-| 12 | windWalker×12, sunBalloon×8 | 20 | 2000 | 3000 | 3000 | 13900 |
-| 13 | sunWalker+2×10, windWalker×8 | 18 | 2400 | 2700 | 1950 | 15850 |
-| 14 | rainWalker×8, sunWalker+1×10 | 18 | 2500 | 2850 | 1600 | 17450 |
-| 15 | bulf×4, sunBalloon×12 | 16 | 4400 | 3800 | 2300 | 19750 |
-| 16 | windWalker+1×12, rainWalker×4 | 16 | 2960 | 3050 | 2660 | 22410 |
-| 17 | sunWalker+2×14, windWalker×12 | 26 | 3440 | 3900 | 2850 | 25260 |
-| 18 | sunWalker+2×16, rainFlyer×10 | 26 | 4060 | 4400 | 2200 | 27460 |
-| 19 | rainWalker×16, windWalker×16 | 32 | 4800 | 5600 | 4400 | 31860 |
-| 20 | windWalker+1×12, bulf×4, windBalloon×4 | 20 | 7980 | 6650 | 3860 | 35720 |
-| 21 | sunWalker+3×10, rainBalloon×10 | 20 | 5000 | 5000 | 3500 | 39220 |
-| 22 | rainWalker+1×10, sunWalker+2×12 | 22 | 5520 | 4300 | 2400 | 41620 |
-| 23 | bulf×4, sunWalker+2×12 | 16 | 5120 | 3800 | 1400 | 43020 |
-| 24 | windWalker+2×12, rainBalloon×12 | 24 | 6240 | 6300 | 5700 | 48720 |
-| 25 | sunWalker+3×16, windWalker+2×8 | 24 | 7360 | 5000 | 3400 | 52120 |
-| 26 | sunWalker+4×10, rainWalker×14 | 24 | 8300 | 5300 | 3000 | 55120 |
-| 27 | rainWalker+1×12, windBalloon×4 | 16 | 6940 | 5400 | 3000 | 58120 |
-| 28 | windWalker+3×8, bulf×4 | 12 | 8000 | 4400 | 2900 | 61020 |
-| 29 | sunWalker+4×12, windWalker+2×10 | 22 | 9800 | 5250 | 3750 | 64770 |
-| 30 | rainWalker+1×14, windBalloon×10, bulf×4 | 28 | 14790 | 11500 | 5600 | 70370 |
-| 31 | bulf×8, sunWalker+3×12 | 20 | 10000 | 6400 | 2200 | 72570 |
-| 32 | windWalker+3×12, rainWalker+1×12 | 24 | 11520 | 6600 | 5400 | 77970 |
-| 33 | sunWalker+4×14, sunFlyer+4×10 | 24 | 13200 | 6000 | 3000 | 80970 |
-| 34 | sunWalker+4×16, rainWalker+1×14 | 30 | 13840 | 7500 | 4100 | 85070 |
-| 35 | rainWalker+2×16, windWalker+3×8 | 24 | 15040 | 7200 | 5392 | 90462 |
-| 36 | windWalker+4×8, sunBalloon+3×12 | 20 | 16000 | 6600 | 6600 | 97062 |
-| 37 | sunWalker+4×20, windWalker+3×10 | 30 | 17000 | 8000 | 5500 | 102562 |
-| 38 | rainWalker+3×10, sunWalker+4×12 | 22 | 18600 | 7000 | 4000 | 106562 |
-| 39 | bulf×16, sunBalloon+3×12 | 28 | 20000 | 11600 | 5600 | 112162 |
-| 40 | windWalker+4×8, bulf×8, windBalloon×8 | 24 | 20440 | 11800 | 6400 | 118562 |
+| 1 | sunWalker×18 | 18 | 900 | 1800 | 900 | 900 |
+| 2 | sunWalker×24 | 24 | 1272 | 2400 | 1200 | 2100 |
+| 3 | rainWalker×12 | 12 | 2688 | 2400 | 1500 | 3600 |
+| 4 | windWalker×12, sunWalker×12 | 24 | 2124 | 3000 | 2400 | 6000 |
+| 5 | sunWalker×24, windWalker×6 | 30 | 2232 | 3300 | 2100 | 8100 |
+| 6 | rainWalker×6, sunFlyer×18 | 24 | 2730 | 3000 | 1650 | 9750 |
+| 7 | rainWalker×12, sunWalker×24 | 36 | 4896 | 4800 | 2700 | 12450 |
+| 8 | windWalker×24, rainWalker×12 | 36 | 6816 | 6000 | 5100 | 17550 |
+| 9 | sunWalker+1×30, sunFlyer×36 | 66 | 6654 | 7350 | 3600 | 21150 |
+| 10 | sunWalker×48, bulf×6, sunBalloon×12 | 66 | 12936 | 9600 | 4950 | 26100 |
+| 11 | rainWalker×24, windWalker×24 | 48 | 11520 | 8400 | 6600 | 32700 |
+| 12 | windWalker×36, sunBalloon×24 | 60 | 9960 | 9000 | 9000 | 41700 |
+| 13 | sunWalker+2×30, windWalker×24 | 54 | 12378 | 8100 | 5850 | 47550 |
+| 14 | rainWalker×24, sunWalker+1×30 | 54 | 13344 | 8550 | 4800 | 52350 |
+| 15 | bulf×12, sunBalloon×36 | 48 | 24288 | 11400 | 6900 | 59250 |
+| 16 | windWalker+1×36, rainWalker×12 | 48 | 16872 | 9150 | 7980 | 67230 |
+| 17 | sunWalker+2×42, windWalker×36 | 78 | 20244 | 11700 | 8550 | 75780 |
+| 18 | sunWalker+2×48, rainFlyer×30 | 78 | 24594 | 13200 | 6600 | 82380 |
+| 19 | rainWalker×48, windWalker×48 | 96 | 29952 | 16800 | 13200 | 95580 |
+| 20 | windWalker+1×36, bulf×12, windBalloon×12 | 60 | 51228 | 19950 | 11580 | 107160 |
+| 21 | sunWalker+3×30, rainBalloon×30 | 60 | 33000 | 15000 | 10500 | 117660 |
+| 22 | rainWalker+1×30, sunWalker+2×36 | 66 | 37452 | 12900 | 7200 | 124860 |
+| 23 | bulf×12, sunWalker+2×36 | 48 | 35628 | 11400 | 4200 | 129060 |
+| 24 | windWalker+2×36, rainBalloon×36 | 72 | 44568 | 18900 | 17100 | 146160 |
+| 25 | sunWalker+3×48, windWalker+2×24 | 72 | 53880 | 15000 | 10200 | 156360 |
+| 26 | sunWalker+4×30, rainWalker×42 | 72 | 62250 | 15900 | 9000 | 165360 |
+| 27 | rainWalker+1×36, windBalloon×12 | 48 | 53316 | 16200 | 9000 | 174360 |
+| 28 | windWalker+3×24, bulf×12 | 36 | 62880 | 13200 | 8700 | 183060 |
+| 29 | sunWalker+4×36, windWalker+2×30 | 66 | 78804 | 15750 | 11250 | 194310 |
+| 30 | rainWalker+1×42, windBalloon×30, bulf×12 | 84 | 121566 | 34500 | 16800 | 211110 |
+| 31 | bulf×24, sunWalker+3×36 | 60 | 84000 | 19200 | 6600 | 217710 |
+| 32 | windWalker+3×36, rainWalker+1×36 | 72 | 98856 | 19800 | 16200 | 233910 |
+| 33 | sunWalker+4×42, sunFlyer+4×30 | 72 | 115632 | 18000 | 9000 | 242910 |
+| 34 | sunWalker+4×48, rainWalker+1×42 | 90 | 123738 | 22500 | 12300 | 255210 |
+| 35 | rainWalker+2×48, windWalker+3×24 | 72 | 137184 | 21600 | 16176 | 271386 |
+| 36 | windWalker+4×24, sunBalloon+3×36 | 60 | 148800 | 19800 | 19800 | 291186 |
+| 37 | sunWalker+4×60, windWalker+3×30 | 90 | 161160 | 24000 | 16500 | 307686 |
+| 38 | rainWalker+3×30, sunWalker+4×36 | 66 | 179676 | 21000 | 12000 | 319686 |
+| 39 | bulf×48, sunBalloon+3×36 | 84 | 196800 | 34800 | 16800 | 336486 |
+| 40 | windWalker+4×24, bulf×24, windBalloon×24 | 72 | 204816 | 35400 | 19200 | 355686 |
+

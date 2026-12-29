@@ -1,4 +1,4 @@
-// 21차 캠페인 "Keep Your Island Pure" 의 자료·웨이브·월드 처리를 실제 게임 자료와 실제 세션으로 확인한다. (2026-12-29 E3055~E3056)
+// 21차 캠페인 "Twisted Tide" 의 자료·웨이브·월드 처리를 실제 게임 자료와 실제 세션으로 확인한다. (2026-12-29 E3055~E3056)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openKeepIsland, stages, baseFort, readRepo } from './keep-island-support.mjs';
@@ -66,6 +66,8 @@ for (const stage of stages.stages) test(`배치: ${stage.id} 의 신전·워크�
             if (item.type === type('geyser')) power += item.quantity;
         }
         for (const name of ['sunFactory', 'windFactory', 'rainFactory', 'thunderFactory']) assert.equal(found.get(type(name)), 1, name);
+        // 썬 워크샾만 레벨 III(저장값 2)으로 시작해 생산 칸이 넷이다. (2026-12-29 E3068)
+        for (let sid = 2; sid < run.pool.capacity; sid += 1) { const raw = run.pool.slot(sid); if (!(raw[11] & 1) && ['sunFactory', 'windFactory', 'rainFactory', 'thunderFactory'].some((name) => type(name) === raw[10])) assert.equal(raw[11] >> 5, raw[10] === type('sunFactory') ? 2 : 0); }
         assert.equal(found.get(type('geyser')), stage.geysers.length); assert.equal(power, stage.geysers.reduce((sum, [, , value]) => sum + value, 0));
         // 섬 밖의 간헐천마다 일반 미션처럼 3×3칸의 받침(TYPE 157)이 있다. (E3061)
         const ground = run.owner.world.storage.spots; assert.equal(found.get(157), stage.geysers.length * 9);
@@ -86,6 +88,30 @@ for (const unit of Object.keys(stages.units)) test(`적: ${unit} 이 신전에 �
         assert.equal(moved, true); assert.deepEqual(run.sections, ['Succeeded']); assert.equal(run.island.waves.kills, 0); assert.equal(run.session.sp(1), 0);
         assert.equal(run.at(run.island.temple).hp, 5000 - 2 * stages.units[unit].damage); assert.deepEqual(run.told, []); assert.deepEqual(run.diagnostics, []);
     } finally { run.close(); }
+});
+
+test('웨이브: 뒤로 갈수록 적 HP 가 첫 웨이브의 6%씩 늘고 수입은 그대로다', () => {
+    const [wave] = single('bulf').waves, run = openKeepIsland('KeepIsland1', { stage: { waves: [wave, wave, wave] } }), base = stages.units.bulf.hp * stages.tiers[wave[0].tier].hp, seen = [];
+    try {
+        for (let index = 0; index < 3; index += 1) {
+            run.island.startNow(); run.step(0.2); const [sid] = run.island.enemies; seen.push(run.at(sid).hp); run.owner.world.destroy(sid, 0); run.step(0.4);
+        }
+        assert.deepEqual(seen, [1, 1.06, 1.12].map((scale) => Math.round(base * scale)));
+    } finally { run.close(); }
+});
+
+test('최상위 다리: 더스트 데빌이 지나가도 등급이 낮아지지 않고 검붉게 그린다', () => {
+    // 막는 장치를 떼면 원래 규칙대로 하얀 다리가 약해지는 것을 함께 확인해, 시험이 실제로 다리 위를 지나는지 본다.
+    const changed = (guarded) => {
+        const run = openKeepIsland('KeepIsland1', { stage: single('bulf') }), o = run.owner; run.step(0.4); if (!guarded) o.damageablePost.hardened = null;
+        try {
+            const bridges = []; for (let sid = 2; sid < run.pool.capacity; sid += 1) { const raw = run.pool.slot(sid); if (!(raw[11] & 1) && raw[10] === type('bridge')) bridges.push([sid, raw[36]]); }
+            const nest = o.world.create(type('windAviary'), 0); o.ownership.setOwner(nest, 1); o.world.pop(nest, 136, 150, 0); run.island.startNow(); run.step(60);
+            assert.ok(bridges.every(([sid]) => run.island.look(sid) === stages.rules.bridgeLook)); assert.equal(run.island.look(run.island.temple), null);
+            return bridges.filter(([sid, frame]) => run.pool.slot(sid)[36] !== frame).length;
+        } finally { run.close(); assert.equal(o.damageablePost?.hardened ?? null, null); }
+    };
+    assert.ok(changed(false) > 0); assert.equal(changed(true), 0);
 });
 
 test('난이도: 적 HP 만 배율을 따른다', () => {

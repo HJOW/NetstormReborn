@@ -1,4 +1,4 @@
-﻿title = "清らかな島を守れ"
+﻿title = "歪んだ潮流"
 textWave = "ウェーブ %1/%2"
 textCountdown = "次のウェーブまで %1"
 textEnemies = "残りの敵: %1"
@@ -8,7 +8,7 @@ textNextWave = "次のウェーブをすぐに開始"
 <background="nsstart">
 <h2>{KeepIsland.title}</h2>
 <p>
-嵐の中から白い橋が降りてきました。
+嵐の中から赤黒い橋が降りてきました。
 ゆがんだ怪物たちが橋を渡り、神殿だけを狙っています。
 最後のウェーブが過ぎるまで島を守り抜いてください。
 

@@ -29,7 +29,7 @@ $Button=Nächste Mission,MissionBegin,KeepIsland3
 <h2>Niederlage!</h2>
 <p>
 Der Tempel ist gefallen, und die Kreaturen bedecken die Insel.
-Die weiße Brücke hat ihr Werk getan und verschwindet im Sturm.
+Die dunkelrote Brücke hat ihr Werk getan und verschwindet im Sturm.
 $Button=Weiter,Tell,TryAgain
 
 

@@ -1738,7 +1738,7 @@ export class RawCampaignSession {
     // 21차 캠페인: 미션 Start 직전에 스테이지 배치를 놓는다. 계획(services.ai.keepIsland)이 없는 다른 미션은 아무 일도 하지 않는다. (2026-12-29 E3056)
     buildKeepIslandWorld() {
         const o = this.#live(), plan = o.services.ai.keepIsland?.() ?? null; if (!plan) return;
-        if (!o.loaded || o.keepIsland) throw new Error('실제 Session 설치 전 또는 중복 Keep Your Island Pure 배치');
+        if (!o.loaded || o.keepIsland) throw new Error('실제 Session 설치 전 또는 중복 Twisted Tide 배치');
         o.assetModules.prepareConstruction(); o.keepIsland = new KeepIslandWorld(o, plan); o.keepIsland.build(); o.gameplayGlobals.camera().setHiddenRows(plan.stage.hiddenRows);
     }
     // 현재 스테이지 처리이다. 21차 캠페인이 아니면 null 이다. (2026-12-29 E3056)

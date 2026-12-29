@@ -1,4 +1,4 @@
-// 21차 캠페인 "Keep Your Island Pure" 의 유닛 업그레이드 규칙이다. 플레이어가 지은 공격 시설과 제네레이터를 레벨 3까지 올린다.
+// 21차 캠페인 "Twisted Tide" 의 유닛 업그레이드 규칙이다. 플레이어가 지은 공격 시설과 제네레이터를 레벨 3까지 올린다.
 // 사용: const upgrades = new KeepIslandUpgrades(o, data.rules.upgrade, { eligible(sid) }); upgrades.bind(); 프레임마다 upgrades.frame(게임 초); 삭제 전에 upgrades.removed(sid); 떠날 때 upgrades.dispose().
 //       메뉴는 state(sid) 로 문구와 선택 가능 여부를 정하고 request(sid) 로 시작한다. o 는 RawCampaignSession 의 장기 소유자이다.
 // 공격력·사정거리·에너지 범위는 원래 유닛 종류마다 한 값이다. 여기서는 읽는 본문의 선택 장치(scale)에 그 유닛의 배율만 알려 준다. 다른 미션에는 장치가 없어 원래 계산 그대로다.

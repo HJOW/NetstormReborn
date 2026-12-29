@@ -29,7 +29,7 @@ $Button=Siguiente misión,MissionBegin,KeepIsland5
 <h2>¡Derrota!</h2>
 <p>
 El templo ha caído y las criaturas cubren la isla.
-El puente blanco ha cumplido su tarea y se pierde en la tormenta.
+El puente rojo oscuro ha cumplido su tarea y se pierde en la tormenta.
 $Button=Continuar,Tell,TryAgain
 
 

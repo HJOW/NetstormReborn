@@ -29,7 +29,7 @@ $Button=다음 미션,MissionBegin,KeepIsland3
 <h2>패배!</h2>
 <p>
 신전이 무너졌고 괴물들이 섬을 뒤덮었습니다.
-할 일을 마친 하얀 다리는 폭풍 속으로 사라집니다.
+할 일을 마친 검붉은 다리는 폭풍 속으로 사라집니다.
 $Button=계속,Tell,TryAgain
 
 

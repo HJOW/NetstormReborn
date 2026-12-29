@@ -23,6 +23,9 @@ export function buildTintMap(logical, tint, mix) {
     });
 }
 
+// 크기와 흔들림이 없는 겉모습인지이다. (2026-12-29 E3068)
+function isFlat(look) { return look.scale === 1 && look.stretch === 1 && look.wobble === 0; }
+
 // 스테이지 하나의 적 모양을 계산한다. 월드보다 오래 쓰지 않는다.
 export class KeepIslandDistortion {
     // 현재 월드 코어, 그림 저장소, 겉모습 조회, 논리 팔레트, 겉모습별 색표, 소유자 색표와 합친 표, 지난 프레임에 그린 사각형이다.
@@ -36,13 +39,14 @@ export class KeepIslandDistortion {
     of(sid) {
         const look = this.#look(sid); if (!look || !this.#logical) return null;
         const record = this.#core.types[this.#core.pool.slot(sid)[10]];
-        return { scaleX: Math.round(look.scale * UNIT), scaleY: Math.round(look.scale * look.stretch * UNIT), hotspotX: record.hotspotX, hotspotY: record.hotspotY,
+        // flat 이면 크기와 흔들림이 없어 원래 그리기에 색만 바꾼다(최상위 다리). (2026-12-29 E3068)
+        return { flat: isFlat(look), scaleX: Math.round(look.scale * UNIT), scaleY: Math.round(look.scale * look.stretch * UNIT), hotspotX: record.hotspotX, hotspotY: record.hotspotY,
             sway: (row) => Math.round(look.wobble * Math.sin(this.#core.processState.now * WAVE_SPEED + sid + row * WAVE_ROW)), colors: (base) => this.#colors(look, base) };
     }
 
     // 원래 자리보다 넘칠 수 있는 화소 수이다. 수집기가 일부만 겹친 다시 그리기에서도 적을 빠뜨리지 않게 한다. 적이 아니면 0 이다.
     margin(sid) {
-        const look = this.#look(sid); if (!look) return 0;
+        const look = this.#look(sid); if (!look || isFlat(look)) return 0;
         const rect = this.#rect(sid, look, { x: 0, y: 0 }); return Math.max(rect.right - rect.left, rect.bottom - rect.top);
     }
 

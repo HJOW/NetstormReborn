@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
-// 21차 캠페인 "Keep Your Island Pure"의 스테이지를 실제 월드에 놓고 적·피해·수입·승패를 처리한다.
+// 21차 캠페인 "Twisted Tide"의 스테이지를 실제 월드에 놓고 적·피해·수입·승패를 처리한다.
 namespace Netstorm.Client.Mission;
 
 /// <summary>정해진 경로를 따라가는 적의 이동 종류다.</summary>
@@ -41,6 +41,8 @@ public sealed class KeepIslandWorldHooks
     public required Func<uint, int> Create { get; init; }
     /// <summary>소유자를 정한다.</summary>
     public required Action<int, uint> Owner { get; init; }
+    /// <summary>워크샾의 저장 레벨을 정한다. 0이 화면의 레벨 I이다. 2026-12-29 DN 2.507(DN-KYIS-09)에서 추가했다.</summary>
+    public required Action<int, uint> Level { get; init; }
     /// <summary>월드에 놓는다(SID, 가로 칸, 세로 칸, 플래그).</summary>
     public required Action<int, float, float, uint> Pop { get; init; }
     /// <summary>월드에서 잠시 뺀다(SID, 플래그).</summary>
@@ -166,8 +168,8 @@ public sealed class KeepIslandWorld
     /// <summary>화면에 보일 현재 상태다.</summary>
     public KeepIslandStatus Status => new(Waves.Phase, Waves.Wave + 1, Waves.WaveCount, (int)Math.Ceiling(Waves.Countdown), Waves.Remaining);
 
-    /// <summary>적의 겉모습이다. 적이 아니면 null이다.</summary>
-    public KeepIslandLook? Look(int sid) => _enemies.GetValueOrDefault(sid)?.Look;
+    /// <summary>적의 겉모습이다. 적이 지나는 최상위 다리는 검붉은 색만 갖고, 그 밖의 객체는 null이다.</summary>
+    public KeepIslandLook? Look(int sid) => _enemies.GetValueOrDefault(sid)?.Look ?? (_bridges.Contains(sid) ? _plan.Data.Rules.BridgeLook : null);
     /// <summary>이 객체가 이 캠페인의 적인지다.</summary>
     public bool IsEnemy(int sid) => sid != 0 && (sid == _leaving || _enemies.ContainsKey(sid));
     /// <summary>삭제해도 보상을 주지 않을 객체인지다. 적의 수입은 자료의 가치로 따로 주고 강화 다리는 지워지지 않는다.</summary>
@@ -209,7 +211,7 @@ public sealed class KeepIslandWorld
             for (int index = 1; index < path.Count; index++)
             {
                 KeepIslandCell cell = path[index - 1], to = path[index]; int stepX = Math.Sign(to.X - cell.X), stepY = Math.Sign(to.Y - cell.Y);
-                if (stepX != 0 && stepY != 0) throw new InvalidDataException("Keep Your Island Pure 경로가 가로나 세로가 아닙니다");
+                if (stepX != 0 && stepY != 0) throw new InvalidDataException("Twisted Tide 경로가 가로나 세로가 아닙니다");
                 // 끝 칸을 넣으면 다음 구간으로 넘어간다.
                 while (true) { if (seen.Add(cell)) cells.Add(cell); if (cell == to) break; cell = new(cell.X + stepX, cell.Y + stepY); }
             }
@@ -219,7 +221,7 @@ public sealed class KeepIslandWorld
     /// <summary>시작 배치를 간헐천, 신전, 워크샾, 강화 다리 순서로 놓는다.</summary>
     public void Build()
     {
-        if (_last is not null || _closed) throw new InvalidOperationException("Keep Your Island Pure 배치 중복");
+        if (_last is not null || _closed) throw new InvalidOperationException("Twisted Tide 배치 중복");
         KeepIslandStage stage = _plan.Stage;
         // 간헐천마다 매장량을 자료의 값으로 바꾼다.
         foreach (KeepIslandGeyser geyser in stage.Geysers)
@@ -231,7 +233,7 @@ public sealed class KeepIslandWorld
         }
         Temple = Place(TempleType, stage.Temple, Player);
         // 속성마다 하나씩 놓는다.
-        foreach ((string name, KeepIslandCell cell) in stage.Workshops) Place(_hooks.Type(name), cell, Player);
+        foreach ((string name, KeepIslandCell cell) in stage.Workshops) Place(_hooks.Type(name), cell, Player, null, (uint)(_plan.Data.Rules.WorkshopLevels.GetValueOrDefault(name, 1) - 1));
         IReadOnlyList<KeepIslandCell> cells = Cells(stage.Paths); var white = new HashSet<KeepIslandCell>(cells);
         // 이웃 칸이 하얀 다리나 섬이면 잇는다.
         int Linked(int x, int y, int bit) => white.Contains(new(x, y)) || _hooks.Ground(x, y) ? bit : 0;
@@ -274,10 +276,11 @@ public sealed class KeepIslandWorld
     }
 
     /// <summary>객체를 만들어 소유자와 프레임을 정하고 월드에 놓는다.</summary>
-    private int Place(uint type, KeepIslandCell cell, uint owner, byte? frame = null)
+    private int Place(uint type, KeepIslandCell cell, uint owner, byte? frame = null, uint level = 0)
     {
         int sid = _hooks.Create(type);
         if (frame is { } number) BinaryPrimitives.WriteUInt32LittleEndian(_hooks.Pool.RawSlot(sid)[FrameAt..], number);
+        if (level > 0) _hooks.Level(sid, level); // 저장한 요새를 읽을 때처럼 놓기 전에 정해, 놓을 때 그 레벨의 그림이 된다.
         _hooks.Owner(sid, owner); _hooks.Pop(sid, cell.X, cell.Y, 0); return sid;
     }
 
@@ -297,7 +300,7 @@ public sealed class KeepIslandWorld
         KeepIslandMovement? movement = Movement(spawn.Unit);
         if (movement == KeepIslandMovement.Balloon) _hooks.Pool.RawSlot(sid)[HeightAt] = CruiseHeight;
         _hooks.Pop(sid, start.X, start.Y, 0);
-        _hooks.HitPoints(sid, Math.Max(1, Round(unit.Hp * tier.Hp * _plan.HitPoints)));
+        _hooks.HitPoints(sid, Math.Max(1, Round(unit.Hp * tier.Hp * _plan.HitPoints * _plan.Data.Rules.WaveHp(Waves.Wave))));
         if (movement is { } kind) enemy.Path = _hooks.Walk(sid, kind, unit.Air ? [start, end] : points, directions, (float)speed, () => Arrive(sid, enemy));
     }
 

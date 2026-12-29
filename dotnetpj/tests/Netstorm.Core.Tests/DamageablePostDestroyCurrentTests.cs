@@ -107,6 +107,16 @@ public sealed partial class X86RawDamageablePostDestroyTests
         Assert.Contains("X:63:0", s.Events); Assert.Contains("X:64:0", s.Events);
     }
 
+    /// <summary>약해지지 않는 다리는 슬롯이 그대로이고, 판정이 없거나 다른 다리면 원래대로 약해진다.</summary>
+    /// <remarks>21차 캠페인의 최상위 다리다. 2026-12-29 DN 2.507(DN-KYIS-09)에서 추가했다.</remarks>
+    [Fact]
+    public void HardenedBridgeIsNeverWeakened()
+    {
+        var s = CurrentScene(); var post = CurrentBody(s, s.Hooks(), CurrentCodes(s)); byte[] before = s.Pool.Slot(63).ToArray();
+        post.Hardened = sid => sid == 63; post.Weaken(63); Assert.Equal(before, s.Pool.Slot(63).ToArray()); Assert.Empty(s.Events);
+        post.Hardened = sid => sid == 64; post.Weaken(63); Assert.NotEqual(before, s.Pool.Slot(63).ToArray());
+    }
+
     /// <summary>실제 Notify 뒤 같은 현재 프레임 배열을 다시 읽고 원문 금간 검색을 수행한다.</summary>
     [Fact]
     public void CurrentRiftFramesRemainBorrowedAcrossNotify()

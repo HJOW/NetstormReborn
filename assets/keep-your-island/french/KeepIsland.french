@@ -1,4 +1,4 @@
-﻿title = "Gardez votre île pure"
+﻿title = "Marée tordue"
 textWave = "Vague %1 sur %2"
 textCountdown = "Prochaine vague dans %1"
 textEnemies = "Ennemis restants : %1"
@@ -8,7 +8,7 @@ textNextWave = "Lancer la prochaine vague"
 <background="nsstart">
 <h2>{KeepIsland.title}</h2>
 <p>
-Un pont blanc descend de la tempête.
+Un pont rouge sombre descend de la tempête.
 Des créatures difformes le traversent et ne veulent que votre temple.
 Tenez l'île jusqu'à la dernière vague.
 
