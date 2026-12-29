@@ -171,10 +171,14 @@ public sealed partial class RawSurfaceStorage
     }
     /// <summary>현재 토큰 변경도 같은 Wind 본체가 즉시 읽는 장기188DWORD다.</summary>
     public uint[] ActiveSounds() => _attackSoundNames is not null && _activeSounds is { Length: 188 } sounds ? sounds : throw new InvalidOperationException("장기 공격 소리의 실제 TYPE 토큰 미연결");
+    /// <summary>공격하는 유닛의 피해 배율이다. 평소 null이며 21차 캠페인의 업그레이드만 연결한다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    public Func<int, double>? UnitScale { get; set; }
     /// <summary>현재 source TYPE의 실제48/1b0/1b4를 선택 지점에서 다시 읽는다.</summary>
     public float AttackDamageRate(int source, int target)
     {
-        if (Types[Pool.Slot(source)[10]].UseAirDamage != 0 && (Types[Pool.Slot(target)[10]].Flags2 & 0x120000) != 0) return Types[Pool.Slot(source)[10]].AirDamagePerSecond; return Types[Pool.Slot(source)[10]].DamagePerSecond;
+        double scale = UnitScale?.Invoke(source) ?? 1; OriginalTypeRecord type = Types[Pool.Slot(source)[10]];
+        float rate = type.UseAirDamage != 0 && (Types[Pool.Slot(target)[10]].Flags2 & 0x120000) != 0 ? type.AirDamagePerSecond : type.DamagePerSecond;
+        return scale == 1 ? rate : (float)(rate * scale);
     }
     /// <summary>정기/초기화/그림이 같은 장기 풀·시각·권한·음향 장부를 사용한다.</summary>
     public RawWindFlyer WindFlyer()

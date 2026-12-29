@@ -17,6 +17,15 @@ public sealed partial class HostSession
     /// <summary>현재 스테이지의 처리다. 이 캠페인이 아니거나 이미 떠났으면 null이다.</summary>
     public KeepIslandWorld? KeepIsland => _keepIsland;
 
+    /// <summary>현재 스테이지의 유닛 업그레이드다. 이 캠페인이 아니면 null이다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    private KeepIslandUpgrades? _keepIslandUpgrades;
+    /// <summary>업그레이드한 사거리에 맞춰 넓히기 전의 두 검색 반경(아처, 캐논)이다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    private (float Archer, float Cannon) _keepIslandRanges;
+    /// <summary>현재 스테이지의 유닛 업그레이드다. 메뉴와 화면이 읽는다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    public KeepIslandUpgrades? KeepIslandUpgrades => _keepIslandUpgrades;
+    /// <summary>유닛 한 기의 최대 HP·피해·사거리 배율이다. 이 캠페인이 아니면 항상 1이다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    private double UnitScale(int sid) => _keepIslandUpgrades?.Scale(sid) ?? 1;
+
     /// <summary>미션 월드를 적재하고 장치를 모두 설치한 뒤 스테이지의 시작 배치를 놓는다.</summary>
     /// <param name="plan">시작 계획이다.</param>
     /// <exception cref="InvalidOperationException">이미 배치했거나 필요한 장치가 없다.</exception>
@@ -48,7 +57,52 @@ public sealed partial class HostSession
         guns.Excluded = sid => _keepIsland?.Protects(sid) == true;
         Gameplay.Camera.SetHiddenRows(plan.Stage.HiddenRows);
         _keepIsland.Build();
+        BindKeepIslandUpgrades(plan, types, reward, guns);
     }
+
+    /// <summary>유닛 업그레이드를 만들고 값을 읽는 본문들에 배율 장치를 연결한다.</summary>
+    /// <param name="plan">시작 계획이다.</param>
+    /// <param name="types">세션이 읽는 현재 TYPE이다.</param>
+    /// <param name="reward">가격·SP·최대 HP의 본체다.</param>
+    /// <param name="guns">사거리 배율을 읽는 표적 상태다.</param>
+    /// <remarks>본보기는 webpj의 keep-island-upgrades.js bind다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</remarks>
+    private void BindKeepIslandUpgrades(KeepIslandPlan plan, IReadOnlyList<OriginalTypeRecord> types, RawSquidReward reward, GunTargetState guns)
+    {
+        _keepIslandUpgrades = new(plan.Data.Rules.Upgrade, name => checked((uint)FindTypeByName(types, name)), new()
+        {
+            Pool = Pool, Now = () => PlayerProcessClock.Now, Record = type => types[(int)type], Fixed = sid => _keepIsland is not { } island || sid == island.Temple || island.Bridges.Contains(sid),
+            Cost = reward.TypeCostUnits, Money = () => BitConverter.UInt32BitsToSingle(Sp.Get(KeepIslandWorld.Player)), Pay = amount => reward.AddSp(KeepIslandWorld.Player, -amount),
+            MaxHitPoints = reward.MaxHitPoints, Home = sid => FlyerBody.Home(checked((ushort)sid)),
+            Picture = type => FixedPacketNeed(BindLivePlayerWorld().Create)(type, 2), Owner = SetWorldObjectOwner, Pop = (sid, x, y) => PopWorldObject(sid, x, y, 0),
+            Construct = (sid, seconds) => WorldConstructionProgress.Start(sid, seconds), Destroy = sid => DestroyWorldObject(sid, 0),
+            Display = sid => _terrainDisplay!.Update(Pool.Slot(sid)), Completed = () => _keepIslandCompleted?.Invoke("upgradeComplete.wav"),
+        });
+        RawSurfaceStorage storage = _surfaceStorage!;
+        RewardState.HitPointScale = storage.RewardState().HitPointScale = UnitScale; guns.Scale = UnitScale; _worldMissileState.Scale = UnitScale; storage.UnitScale = UnitScale;
+        if (_worldGunHit is { } hit) hit.Scale = UnitScale;
+        if (_worldProjectileGeometry is { } geometry) geometry.Scale = UnitScale;
+        EnergyState.Reach = sid => _keepIslandUpgrades?.Reach(sid) ?? 1; // 진행 중인 제네레이터는 공급하지 않는다.
+        // 아처와 캐논을 찾는 검색 반경은 종류별 최대 사거리로 미리 정해져 있어, 가장 높은 레벨까지 닿게 넓힌다.
+        _ = AiGunBlocker; GunBlockerState ranges = _aiGunBlockerRanges!; float top = (float)_keepIslandUpgrades.TopScale;
+        _keepIslandRanges = (ranges.ArcherRange, ranges.CannonRange); ranges.ArcherRange *= top; ranges.CannonRange *= top;
+    }
+
+    /// <summary>검사 전용: 플레이어의 유닛을 놓고 SP 5,000을 준다. 건설 과정과 가격은 거치지 않는다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    /// <param name="name">유닛 이름이다.</param>
+    /// <param name="x">오른쪽 아래의 가로 칸이다.</param>
+    /// <param name="y">오른쪽 아래의 세로 칸이다.</param>
+    /// <returns>놓은 유닛의 SID다.</returns>
+    public int TestPlaceKeepIsland(string name, float x, float y)
+    {
+        int sid = FixedPacketNeed(_fortFactory).Create(checked((uint)FindTypeByName(FixedPacketNeed(_terrainPopTypes), name)), 0);
+        SetWorldObjectOwner(sid, KeepIslandWorld.Player); PopWorldObject(sid, x, y, 0); FixedPacketNeed(_surfaceStorage).Reward().AddSp(KeepIslandWorld.Player, 5000); return sid;
+    }
+
+    /// <summary>업그레이드가 끝났을 때 파일 이름으로 소리를 내는 장치다. 창이 있는 제품만 연결하고, 없으면 소리만 나지 않는다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    private Action<string>? _keepIslandCompleted;
+    /// <summary>업그레이드 완료 소리의 출력 장치를 연결한다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    /// <param name="play">소리 파일 이름을 받아 재생하는 함수다.</param>
+    public void BindKeepIslandSound(Action<string> play) => _keepIslandCompleted = play;
 
     /// <summary>이 캠페인의 가격을 현재 TYPE과 최초 로딩 비용표에 함께 쓴다. 청구와 표시가 서로 다른 표를 읽기 때문이다.</summary>
     /// <param name="plan">시작 계획이다.</param>
@@ -76,9 +130,14 @@ public sealed partial class HostSession
         foreach ((OriginalTypeRecord type, float cost) in _keepIslandCosts) type.Cost = cost;
         _keepIslandCosts.Clear();
         if (_keepIsland is null) return;
-        _keepIsland.Close(); _keepIsland = null;
-        RewardState.Excluded = null; if (_surfaceStorage is { } storage) storage.RewardState().Excluded = null;
-        if (_worldGunTargetState is { } guns) guns.Excluded = null;
+        _keepIsland.Close(); _keepIsland = null; _keepIslandUpgrades?.Close(); _keepIslandUpgrades = null; _keepIslandCompleted = null;
+        // 배율 장치를 모두 떼어 다음 미션이 원래 값을 읽게 한다.
+        RewardState.HitPointScale = null; EnergyState.Reach = null; _worldMissileState.Scale = null;
+        if (_worldGunHit is { } hit) hit.Scale = null;
+        if (_worldProjectileGeometry is { } geometry) geometry.Scale = null;
+        if (_aiGunBlockerRanges is { } ranges) (ranges.ArcherRange, ranges.CannonRange) = _keepIslandRanges;
+        RewardState.Excluded = null; if (_surfaceStorage is { } storage) { storage.RewardState().Excluded = null; storage.RewardState().HitPointScale = null; storage.UnitScale = null; }
+        if (_worldGunTargetState is { } guns) { guns.Excluded = null; guns.Scale = null; }
         Gameplay.Camera.SetHiddenRows(0);
     }
 }

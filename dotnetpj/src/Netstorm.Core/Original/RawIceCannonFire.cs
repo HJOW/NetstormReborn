@@ -70,7 +70,7 @@ public sealed partial class RawIceCannonFire
             if(Read(fields.Extra,0)!=0){Put(fields.Extra,0,0);Need(_hooks.Cooling)(fields.Common.Parent());Deadline(fields,_state.Now+6);return unchecked((uint)frame);}Put(fields.Extra,0,1);Deadline(fields,_state.Now+4);
         }
         ushort parent=fields.Common.Parent();if(parent==0||parent>=Pool.Capacity)throw new ArgumentOutOfRangeException(nameof(fields));ReadOnlySpan<byte> raw=Pool.Slot(parent);if(raw[10]!=Type())throw new InvalidOperationException("아이스 캐논 현재부모TYPE 오류");uint current=Read(raw,36);RiftTypeFrames table=_frames[raw[10]].Frames;if(current>=table.Codes.Count)throw new ArgumentOutOfRangeException(nameof(fields));RiftTypeFrames.LetterRun run=table.Run(table.Codes[(int)current].Side);int last=unchecked(run.First+run.Count-1),next=unchecked(frame+1);if(next>last)return unchecked((uint)run.First);
-        uint[] context=Need(_hooks.Context)(fields.Common.Parent()).ToArray();if(context.Length!=8)throw new ArgumentException("아이스 캐논 실제8DWORD 문맥 필요");if(!Need(_hooks.MayTarget)(context,fields.Common.Target()))return unchecked((uint)next)|0x8000;return unchecked((uint)next)|((next==last&&Read(fields.Extra,0)!=0)?0x4000u:0);
+        uint[] context=Need(_hooks.Context)(fields.Common.Parent()).ToArray();if(context.Length is not (8 or 9))throw new ArgumentException("아이스 캐논 실제8DWORD 문맥 필요");if(!Need(_hooks.MayTarget)(context,fields.Common.Target()))return unchecked((uint)next)|0x8000;return unchecked((uint)next)|((next==last&&Read(fields.Extra,0)!=0)?0x4000u:0);
     }
     /// <summary>같은공통추적/공간/발사/완료본문의가상Step만아이스로분배한다.</summary>
     public void Frame(IceCannonFireFields fields)=>_common.FrameWithStep(fields.Common,current=>Step(fields,current));

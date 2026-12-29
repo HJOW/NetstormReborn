@@ -29,6 +29,8 @@ public sealed class ObjectMenuInfoHooks
 {
     /// <summary>현재 객체의 가상 수량이다.</summary>
     public Func<int, uint>? Count { get; set; }
+    /// <summary>21차 캠페인에서 업그레이드 중인 유닛인지다. 마비 비트로 멈추지만 마비라고 적지 않는다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    public Func<int, bool>? Upgrading { get; set; }
     /// <summary>현재 TYPE 설명이다.</summary>
     public Func<uint, string>? Description { get; set; }
     /// <summary>현재 소유자 이름이다.</summary>
@@ -138,7 +140,7 @@ public sealed class RawObjectMenuInfo
         ReadOnlySpan<byte> raw = Raw(sid); uint owner = raw[34], type = raw[10]; uint count = Need(_hooks.Count)(sid);
         Describe(type, count, owner, (uint)sid);
         if ((Raw(sid)[40] & 0x10) != 0) { string pattern = Need(_hooks.Translate)("~y~[I%d.*]Invisible!~.\n"); Need(_hooks.Header)(Print(pattern, unchecked((int)_state.Invisible))); }
-        if ((Raw(sid)[40] & 0x20) != 0) { string pattern = Need(_hooks.Translate)("~y~[I%d.*]Paralyzed!~.\n"); Need(_hooks.Header)(Print(pattern, unchecked((int)_state.Paralyzed))); }
+        if ((Raw(sid)[40] & 0x20) != 0 && _hooks.Upgrading?.Invoke(sid) != true) { string pattern = Need(_hooks.Translate)("~y~[I%d.*]Paralyzed!~.\n"); Need(_hooks.Header)(Print(pattern, unchecked((int)_state.Paralyzed))); }
         CaptureStatus(sid);
     }
 

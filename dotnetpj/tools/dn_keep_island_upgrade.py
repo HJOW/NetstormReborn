@@ -1,0 +1,83 @@
+# -*- coding: utf-8 -*-
+"""21차 캠페인의 유닛 업그레이드를 실제 창에서 확인한다. 승리나 패배까지 가지 않는다.
+
+사용: python -X utf8 dotnetpj/tools/dn_keep_island_upgrade.py <새 결과 폴더> [korean|english]. 실행 파일은 EXP_DN_EXE로 고른다.
+  1번 스테이지에 아처·캐논·새집·제네레이터·Arc Spire를 검사 명령으로 놓고, 오른쪽 클릭 메뉴에서 레벨 3까지 올리며 값·시간·HP·사거리·공급 반경과
+  메뉴 행을 본다. 첫 적이 보이는 곳까지 나온 뒤 사거리를 잰다. 화면은 before/menu/run/after 이름으로 남는다. 사용자 폴더는 결과 폴더로 격리한다.
+  2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.
+"""
+import json, re, sys
+from pathlib import Path
+from exp_mcp import Game
+from dn_ally_ai_run import answer
+
+FRAME = 25  # 고정 시각 한 프레임의 밀리초다. 4초는 160프레임이다.
+WORDS = {'korean': '업그레이드 비용', 'english': 'Upgrade costs'}  # 워크샾과 같은 업그레이드 행의 앞부분이다.
+UNITS = [('sunArcher', 131, 172), ('sunCannon', 124, 200), ('windAviary', 132, 200), ('windBattery', 140, 200), ('thunderFence', 146, 200)]  # 이름과 놓을 칸이다.
+
+
+def lines(game, name):
+    """표준 오류에 적힌 검사 줄을 칸으로 나눠 돌려준다."""
+    text = (game.out / 'stderr.txt').read_text(encoding='utf-8', errors='replace')
+    return [line.strip().split('\t')[1:] for line in text.split('\n') if line.startswith(name + '\t')]
+
+
+def test(game, words): game.act(('script-command', 'test-keep-island,' + words), wait=2)
+
+
+def probe(game, sid):
+    """유닛의 현재 값을 이름으로 찾는 표로 돌려준다."""
+    test(game, f'probe {sid}'); return dict(cell.split('=', 1) for cell in lines(game, 'keep-probe')[-1][1:])
+
+
+def menu(game, sid, words):
+    """유닛을 오른쪽 클릭해 업그레이드 행을 찾는다. 없으면 null이다."""
+    unit = next(item for item in json.loads(game.call('netstorm_view', relation='self', limit=1000))['objects'] if item['sid'] == sid)
+    game.act(('pointer', f"0,{unit['x']},{unit['y']}"), ('right', f"screen:{unit['x']},{unit['y']}"), wait=8); menus = json.loads(game.call('netstorm_view', type='none'))['menus']
+    return next((row for row in (menus[-1]['items'] if menus else []) if words in row['label']), None)
+
+
+def close(game): game.act(('key', 'escape'), wait=4); game.click(500, 90, wait=4)
+
+
+def main(out, language):
+    problems = []; check = lambda good, text: good or problems.append(text); words = WORDS[language]
+    with Game('dn', out, mission='KeepIsland1', lang=language, extra=('--fixed-frame-ms', str(FRAME))) as game:
+        game.wait(200); answer(game, 60); units = {}
+        for name, x, y in UNITS: test(game, f'place {name} {x} {y}'); units[name] = int(lines(game, 'keep-place')[-1][1])
+        game.wait(40); game.shot('placed')
+        check(menu(game, units['thunderFence'], words) is None, 'Arc Spire에 업그레이드 행이 있음'); game.shot('menu-thunderFence'); close(game)
+        for name in list(units)[:4]:
+            sid = units[name]; start = probe(game, sid); game.shot(f'before-{name}')
+            for level in (2, 3):
+                test(game, f'hurt {sid} 10'); row = menu(game, sid, words); check(row and row['enabled'], f'{name} 행 {row}')
+                if level == 2: game.shot(f'menu-{name}')
+                if not row: close(game); continue
+                money = float(probe(game, sid)['sp']); price = int(re.search(r'(\d+)', row['label']).group(1)); game.click(row['x'], row['y'], wait=2); now = probe(game, sid)
+                check(money - float(now['sp']) == price == int(start['cost']), f"{name} 값 {money}→{now['sp']} {price}"); check(now['reason'] == 'Busy' and int(now['extra'], 16) & 0x20 and float(now['supply']) == 0, f'{name} 진행 중 {now}')
+                game.pointer(500, 90, wait=30); game.shot(f'run{level}a-{name}'); check(menu(game, sid, words) is None, f'{name} 진행 중에 행이 있음'); close(game)
+                game.wait(50); game.shot(f'run{level}b-{name}'); game.wait(110); now = probe(game, sid); scale = 1 + 0.2 * (level - 1)
+                check(int(now['level']) == level and now['hp'] == now['max'] and int(now['max']) == int(int(start['max']) * scale + .5) and int(now['extra'], 16) & 0x20 == 0, f'{name} 완료 {now}')
+                if name.endswith('Battery'): check(abs(float(now['supply']) / float(start['supply']) - scale) < .02, f"{name} 공급 {start['supply']}→{now['supply']}"); check(now['frame'] == start['frame'], f'{name} 그림')
+            row = menu(game, sid, words); game.shot(f'max-{name}'); check(row is None, f'{name} 최대 레벨에 행이 있음 {row}'); close(game); game.shot(f'after-{name}'); print(name, start, probe(game, sid), flush=True)
+        # 첫 적이 가려진 구역을 벗어나면 같은 종류의 업그레이드하지 않은 유닛과 사거리를 견준다.
+        plain = {}
+        for name, x, y in (('sunArcher', 160, 200), ('sunCannon', 168, 200)): test(game, f'place {name} {x} {y}'); plain[name] = int(lines(game, 'keep-place')[-1][1])
+        game.act(('script-command', 'Tell,Patch1101.KeepIslandNextWave'), wait=5)
+        for _ in range(60):
+            game.wait(20)
+            if float(probe(game, plain['sunArcher'])['range']) > 0: break
+        for name, sid in plain.items():
+            same, now = probe(game, sid), probe(game, units[name]); print(name, '사거리', now['plain'], '→', now['range'], '기본', now['base'], flush=True); grown = float(now['range']) - float(now['plain'])
+            check(same['range'] == same['plain'] != '0.0' and abs(grown - float(now['base']) * .4) < .25, f'{name} 사거리 {same} {now}')  # 표적의 크기만큼은 늘지 않으므로 늘어난 칸 수로 본다.
+        # 진행 중인 유닛을 잃어도 이어서 돌아간다.
+        # 돈을 가격보다 적게 남겨 빨간 숫자를 보고, 골라도 시작하지 않는지 본다.
+        sid = plain['sunCannon']; test(game, f'money {sid} 100'); row = menu(game, sid, words); game.shot('poor'); check(row is not None, '돈이 모자랄 때 행 없음'); game.click(row['x'], row['y'], wait=4) if row else None
+        now = probe(game, sid); check(now['reason'] == 'Money' and float(now['sp']) < 400, f'돈 부족 {now}'); close(game); test(game, f'money {sid} 5000')
+        sid = plain['sunArcher']; row = menu(game, sid, words); game.click(row['x'], row['y'], wait=20) if row else check(False, '마지막 행 없음'); test(game, f'hurt {sid} 1'); close(game); game.wait(300); game.shot('end')
+    text = (Path(out) / 'stderr.txt').read_text(encoding='utf-8', errors='replace'); problems += [line for line in text.split('\n') if 'xception' in line or '실행 오류' in line][:3]
+    return problems + ([f'종료 코드 {game.exit}'] if game.exit else [])
+
+
+if __name__ == '__main__':
+    found = main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else 'korean'); print('문제', found); sys.exit(bool(found))

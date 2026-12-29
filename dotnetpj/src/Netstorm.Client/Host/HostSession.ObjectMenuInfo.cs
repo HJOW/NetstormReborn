@@ -34,7 +34,9 @@ public sealed partial class HostSession
         };
         var hooks = new ObjectMenuInfoHooks
         {
-            Count = ui.Count, Description = ui.Description, OwnerName = ui.OwnerName, Translate = ui.Translate,
+            Upgrading = sid => _keepIslandUpgrades?.Busy(sid) == true, // 2026-12-29 DN 2.505(DN-KYIS-08)
+            // 21차 캠페인에서 업그레이드할 수 있는 유닛은 제목에 그 레벨을 적는다. 제목의 번호는 0이 I이다. 2026-12-29 DN 2.505(DN-KYIS-08)
+            Count = sid => _keepIslandUpgrades?.State(sid) is { } upgrade ? (uint)upgrade.Level - 1 : FixedPacketNeed(ui.Count)(sid), Description = ui.Description, OwnerName = ui.OwnerName, Translate = ui.Translate,
             Substitute = ui.Substitute, Print = ui.Print, Title = ui.Title, Header = ui.Header,
             Alliance = (owner, local) => owner < 9 && local < 9 ? Alliances[owner * 9 + local] : throw new ArgumentOutOfRangeException(nameof(owner), "객체 정보 동맹 범위 오류"),
             GroundImmobile = sid => PriestWorld.PriestState.GroundImmobile(sid),

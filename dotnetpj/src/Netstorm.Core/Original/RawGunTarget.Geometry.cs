@@ -111,7 +111,7 @@ public sealed partial class RawGunTarget
         var header = shape.Frames[frame];
         float x = (float)((double)header.MuzzleX / _state.ScaleX + query.X), y = (float)((double)header.MuzzleY / _state.ScaleY + query.Y);
         x = (float)((double)-type.HotspotX / _state.ScaleX + x); y = (float)((double)-type.HotspotY / _state.ScaleY + y);
-        float endX = (float)((double)Dx[direction] * _targetTypes[(int)query.Type].Range + x), endY = (float)((double)Dy[direction] * _targetTypes[(int)query.Type].Range + y);
+        float reach = Reach(query), endX = (float)((double)Dx[direction] * reach + x), endY = (float)((double)Dy[direction] * reach + y);
         float left = x, top = y, right = x, bottom = y; Clamp(ref endX, ref endY);
         if (ValidPoint(left, top)) { left = Math.Min(left, endX); top = Math.Min(top, endY); } else { left = endX; top = endY; }
         if (ValidPoint(right, bottom)) { right = Math.Max(right, endX); bottom = Math.Max(bottom, endY); } else { right = endX; bottom = endY; }

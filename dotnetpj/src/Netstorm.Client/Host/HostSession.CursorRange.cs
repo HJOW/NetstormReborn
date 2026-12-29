@@ -43,6 +43,7 @@ public sealed partial class HostSession
                 Destroy = (sid, flags) => { RequireCursorRangeWorld(); DestroyWorldObject(sid, flags); },
                 Center = sid => { RequireCursorRangeWorld(); return WorldGunTarget.Center(sid); },
             },
+            Scale = UnitScale,
             Range = type =>
             {
                 RequireCursorRangeWorld();

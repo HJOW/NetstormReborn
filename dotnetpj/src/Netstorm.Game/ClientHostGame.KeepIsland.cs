@@ -83,6 +83,9 @@ public sealed partial class ClientHostGame
             island.Look, () => session.PlayerProcessClock.Now);
         (_worldSprites ?? throw new InvalidOperationException("Keep Your Island Pure의 실제 출력기 없음")).Distortion = distortion;
         session.WorldObjectMargin = distortion.Margin;
+        // 업그레이드 중인 유닛은 마비 비트로 멈추지만 마비 표시는 그리지 않는다. 2026-12-29 DN 2.505(DN-KYIS-08)
+        _worldSprites.StatusHidden = sid => session.KeepIslandUpgrades?.Busy(sid) == true;
+        session.BindKeepIslandSound(name => _missionAudio?.PlayGlobal(name));
     }
 
     /// <summary>일그러진 적의 색표를 현재 팔레트에 맞추고 지난 자리와 새 자리를 다시 그리게 한다.</summary>
@@ -126,12 +129,13 @@ public sealed partial class ClientHostGame
     }
 
     /// <summary>검사 전용: 방어 시설을 짓지 않고 여섯 스테이지의 웨이브 진행과 승패를 확인한다. ui-script의 <c>script-command test-keep-island,인자</c>로만 온다.</summary>
-    /// <param name="argument">kill이면 가려진 구역을 벗어난 적을 모두 전투 피해로 없앤다. 그 밖에는 상태만 적는다.</param>
+    /// <param name="argument">kill이면 가려진 구역을 벗어난 적을 모두 전투 피해로 없앤다. place·probe·hurt·money로 시작하면 <see cref="TestKeepIslandUpgrade"/>가 처리한다. 그 밖에는 상태만 적는다.</param>
     /// <remarks>피해는 포격과 같은 경로로 주므로 처치 수입과 집계도 함께 확인된다.</remarks>
     private void TestKeepIsland(string argument)
     {
         HostSession session = _missionSession ?? throw new InvalidOperationException("test-keep-island: 현재 미션 없음");
         KeepIslandWorld island = session.KeepIsland ?? throw new InvalidOperationException("test-keep-island: 21차 캠페인이 아님");
+        if (argument.Split(' ') is { Length: > 1 } words) { TestKeepIslandUpgrade(session, words); return; }
         if (argument == "kill")
         {
             // 피해를 받는 동안 목록이 바뀌므로 사본을 돈다.
@@ -142,15 +146,51 @@ public sealed partial class ClientHostGame
             $"keep-island\t{status.Phase}\t{status.Wave}/{status.Waves}\tleft={status.Remaining}\tkills={island.Waves.Kills}\ttime={island.Waves.Elapsed:0.0}\ttemple={temple}\tbridges={island.Bridges.Count}\tsp={BitConverter.UInt32BitsToSingle(session.Sp.Get(KeepIslandWorld.Player))}"));
     }
 
+    /// <summary>검사 전용: 건설 과정 없이 유닛을 놓고 업그레이드한 값을 읽는다. 업그레이드 자체는 제품의 메뉴나 Tell로만 시작한다.</summary>
+    /// <param name="session">현재 21차 캠페인의 세션이다.</param>
+    /// <param name="words">"place 이름 x y"는 플레이어의 유닛을 놓고 SP 5,000을 준다. "hurt SID HP"는 현재 HP를, "money SID SP"는 플레이어의 SP를 바꾼다. "probe SID"는 레벨·HP·피해·사거리·공급 반경을 표준 오류에 적는다.</param>
+    /// <remarks>사거리와 공급 반경은 제품이 쓰는 같은 본문에 0.1칸씩 멀어지는 자리를 물어 잰다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</remarks>
+    private void TestKeepIslandUpgrade(HostSession session, string[] words)
+    {
+        RawSidPool pool = session.Pool; var culture = System.Globalization.CultureInfo.InvariantCulture; int sid;
+        if (words[0] == "place")
+        {
+            sid = session.TestPlaceKeepIsland(words[1], float.Parse(words[2], culture), float.Parse(words[3], culture));
+            Console.Error.WriteLine($"keep-place\t{words[1]}\t{sid}"); return;
+        }
+        sid = int.Parse(words[1], culture);
+        if (words[0] == "hurt") { RawSquidHitPoints.Set(pool, sid, int.Parse(words[2], culture)); return; }
+        if (words[0] == "money") { session.Reward.AddSp(1, int.Parse(words[2], culture) - BitConverter.UInt32BitsToSingle(session.Sp.Get(1))); return; }
+        KeepIslandUpgrades upgrades = session.KeepIslandUpgrades!; byte[] raw = pool.Slot(sid).ToArray(); KeepIslandUpgradeState? state = upgrades.State(sid);
+        (float x, float y) = session.WorldGunTarget.Center(sid); double supply = 0, range = 0, plain = 0; bool gun = session.WorldGunTargetTypes[raw[10]].Range > 0;
+        // 공급 반경은 가운데에서 오른쪽으로 가며 마지막으로 닿는 거리다.
+        for (int step = 1; step <= 600 && !gun; step++) if (session.EnergySupply.Covers(sid, x + step * 0.1f, y, 0)) supply = step * 0.1;
+        // 사거리는 첫 적을 왼쪽에 둔 자리에서 물어 마지막으로 찾은 거리다. 시설의 번호를 넘긴 값과 넘기지 않은(종류별) 값을 같은 순간에 잰다.
+        int enemy = session.KeepIsland!.Enemies.FirstOrDefault(item => !session.KeepIsland.Protects(item));
+        if (gun && enemy != 0)
+        {
+            float left = BinaryPrimitives.ReadSingleLittleEndian(pool.Slot(enemy)[14..]), top = BinaryPrimitives.ReadSingleLittleEndian(pool.Slot(enemy)[18..]) + (_surfaceGlobals.Storage.Types[raw[10]].FootY - 1) / 2f;
+            // 캐논은 포구 높이가 표적의 가운데와 맞아야 하므로 세로도 0.5칸씩 옮겨 본다.
+            for (int step = 10 * 13; step < 400 * 13; step++)
+            {
+                float x2 = left + step / 13 * 0.1f, y2 = top + (step % 13 - 6) * 0.5f;
+                if (session.WorldGunTarget.FindTarget(x2, y2, raw[10], 6, 1, sid) != 0) range = step / 13 * 0.1;
+                if (session.WorldGunTarget.FindTarget(x2, y2, raw[10], 6, 1) != 0) plain = step / 13 * 0.1;
+            }
+        }
+        Console.Error.WriteLine(string.Create(culture, $"keep-probe\t{sid}\tlevel={upgrades.Level(sid)}\treason={state?.Reason}\tcost={state?.Cost}\thp={BinaryPrimitives.ReadInt32LittleEndian(raw.AsSpan(26))}\tmax={session.Reward.MaxHitPoints(sid)}\textra={raw[40]:x2}\tframe={raw[36]}\tscale={upgrades.Scale(sid):0.0}\trange={range:0.0}\tplain={plain:0.0}\tbase={session.WorldGunTargetTypes[raw[10]].Range}\tsupply={supply:0.0}\tsp={BitConverter.UInt32BitsToSingle(session.Sp.Get(1))}\tenemy={enemy}:{(enemy == 0 ? 0 : BinaryPrimitives.ReadInt32LittleEndian(pool.Slot(enemy)[26..]))}"));
+    }
+
     /// <summary>Game 메뉴의 "다음 웨이브 바로 시작" 행이다. 이 캠페인이 아니면 null이다. 카운트다운 때만 고를 수 있다.</summary>
     private (string Label, string Target, bool Enabled)? KeepIslandMenuRow() => _missionSession?.KeepIsland is { } island
         ? (GameMenuCompatibility.FontBytes(KeepIslandTemplate(KeepIslandText.NextWaveKey)), KeepIslandText.NextWaveTarget, island.Waves.Phase == KeepIslandPhase.Countdown) : null;
 
-    /// <summary>"다음 웨이브 바로 시작" Tell을 처리한다. 창을 열지 않으며 카운트다운이 아니면 아무것도 바꾸지 않는다.</summary>
+    /// <summary>"다음 웨이브 바로 시작"과 유닛 업그레이드 Tell을 처리한다. 창을 열지 않으며 카운트다운이 아니면 아무것도 바꾸지 않는다.</summary>
     /// <param name="target">Tell 대상이다.</param>
     /// <returns>이 대상이면 참이다.</returns>
     private bool DispatchKeepIslandTell(string target)
     {
+        if (KeepIslandText.UpgradeSid(target) is { } sid) { _ = _missionSession?.KeepIslandUpgrades?.Request(sid); _menuDirty = true; return true; }
         if (!string.Equals(target, KeepIslandText.NextWaveTarget, StringComparison.OrdinalIgnoreCase)) return false;
         _missionSession?.KeepIsland?.Waves.StartNow(); _menuDirty = true; return true;
     }

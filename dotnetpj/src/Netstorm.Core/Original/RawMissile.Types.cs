@@ -44,6 +44,8 @@ public sealed class MissileState
 {
     /// <summary>PATCH Handle두관문이같이빌리는현재checking DWORD다.</summary>
     public RawCheckingFlag Checking{get;set;}=new();
+    /// <summary>발사한 유닛의 사거리·피해 배율이다. 평소 null이며 21차 캠페인의 업그레이드만 연결한다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    public Func<int,double>? Scale{get;set;}
     /// <summary>정지시유지되는현재게임시각이다.</summary>
     public double Now{get;set;}
     /// <summary>독립입력의썬캐논128역할이다.</summary>

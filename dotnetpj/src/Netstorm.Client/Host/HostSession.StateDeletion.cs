@@ -62,6 +62,7 @@ public sealed partial class HostSession
     private bool AssetDestroyFull(int sid, uint flags, SquidDestroyHooks hooks)
     {
         if (_keepIsland?.Destroying(sid) == true) return false; // 21차 캠페인의 부서지지 않는 다리다. 2026-12-29 DN 2.495
+        _keepIslandUpgrades?.Removed(sid); // 사라지는 유닛의 레벨과 진행 중인 업그레이드 그림을 지운다. 2026-12-29 DN 2.505(DN-KYIS-08)
         uint table = BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid));
         if (!RawSquidFactory.SupportsConstructedVtable(Pool.Edition, table))
             throw new InvalidOperationException($"전체 Native 자산 가상 삭제의 미복원 가상표: 0x{table:X8}");

@@ -10,6 +10,13 @@ namespace Netstorm.Client.Mission;
 /// <param name="Y">세로 칸이다.</param>
 public readonly record struct KeepIslandCell(int X, int Y);
 
+/// <summary>유닛 업그레이드의 공통 규칙이다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+/// <param name="MaxLevel">가장 높은 레벨이다. 건설 직후는 1이다.</param>
+/// <param name="Percent">레벨마다 원래 값에 더하는 비율(%)이다.</param>
+/// <param name="Seconds">한 번에 걸리는 게임 초다.</param>
+/// <param name="Excluded">업그레이드할 수 없는 유닛의 이름이다.</param>
+public sealed record KeepIslandUpgradeRules(int MaxLevel, int Percent, double Seconds, IReadOnlyList<string> Excluded);
+
 /// <summary>모든 스테이지가 함께 쓰는 규칙이다.</summary>
 /// <param name="StartMoney">시작 스톰파워다. 난이도와 관계없다.</param>
 /// <param name="KillRewardPercent">적의 가치 가운데 처치 수입으로 주는 비율(%)이다.</param>
@@ -18,8 +25,9 @@ public readonly record struct KeepIslandCell(int X, int Y);
 /// <param name="DifficultyHp">아주 쉬움부터 아주 어려움까지의 적 HP 배율이다.</param>
 /// <param name="Prices">이 캠페인에서만 다른 가격을 쓰는 유닛이다.</param>
 /// <param name="Forbidden">만들 수 없는 유닛의 이름이다.</param>
+/// <param name="Upgrade">유닛 업그레이드의 규칙이다.</param>
 public sealed record KeepIslandRules(int StartMoney, int KillRewardPercent, double FirstCountdown, double NextCountdown,
-    IReadOnlyList<double> DifficultyHp, IReadOnlyDictionary<string, int> Prices, IReadOnlyList<string> Forbidden);
+    IReadOnlyList<double> DifficultyHp, IReadOnlyDictionary<string, int> Prices, IReadOnlyList<string> Forbidden, KeepIslandUpgradeRules Upgrade);
 
 /// <summary>적 유닛 한 종류의 기본값이다.</summary>
 /// <param name="Air">하늘을 나는 적이면 참이다.</param>
@@ -123,14 +131,16 @@ public sealed class KeepIslandStages
         using var document = JsonDocument.Parse(json);
         JsonElement root = document.RootElement;
         if (root.GetProperty("format").GetInt32() != Format || root.GetProperty("stages").GetArrayLength() == 0) throw new InvalidDataException("Keep Your Island Pure 스테이지 자료 형식 오류");
-        JsonElement rules = root.GetProperty("rules");
+        JsonElement rules = root.GetProperty("rules"), upgrade = rules.GetProperty("upgrade");
         return new()
         {
             Rules = new(rules.GetProperty("startMoney").GetInt32(), rules.GetProperty("killRewardPercent").GetInt32(),
                 rules.GetProperty("firstCountdown").GetDouble(), rules.GetProperty("nextCountdown").GetDouble(),
                 [.. rules.GetProperty("difficultyHp").EnumerateArray().Select(item => item.GetDouble())],
                 rules.GetProperty("prices").EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetInt32(), StringComparer.OrdinalIgnoreCase),
-                [.. rules.GetProperty("forbidden").EnumerateArray().Select(item => item.GetString()!)]),
+                [.. rules.GetProperty("forbidden").EnumerateArray().Select(item => item.GetString()!)],
+                new(upgrade.GetProperty("maxLevel").GetInt32(), upgrade.GetProperty("percent").GetInt32(), upgrade.GetProperty("seconds").GetDouble(),
+                    [.. upgrade.GetProperty("excluded").EnumerateArray().Select(item => item.GetString()!)])),
             Units = root.GetProperty("units").EnumerateObject().ToDictionary(item => item.Name, item => Unit(item.Value), StringComparer.OrdinalIgnoreCase),
             Tiers = [.. root.GetProperty("tiers").EnumerateArray().Select(Tier)],
             Stages = [.. root.GetProperty("stages").EnumerateArray().Select(Stage)],

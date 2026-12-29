@@ -77,6 +77,8 @@ public sealed class GunProcessHooks
     public Func<ushort, byte, uint>? TargetingMode { get; set; }
     /// <summary>현재 x/y/TYPE/모드/소유자로 실제 표적을 검색한다.</summary>
     public Func<float, float, uint, uint, byte, ushort>? FindTarget { get; set; }
+    /// <summary>시설 SID까지 받는 표적 검색이다. 있으면 <see cref="FindTarget"/> 대신 부른다. 유닛별 사거리 배율에 쓴다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    public Func<ushort, float, float, uint, uint, byte, ushort>? FindTargetFrom { get; set; }
     /// <summary>현재 게임 난수의 x87 구간 반환값이다.</summary>
     public Func<float, float, double>? RandomBetween { get; set; }
     /// <summary>단계·gun Form·표적의 실제 애니메이션 전체 생성이다.</summary>

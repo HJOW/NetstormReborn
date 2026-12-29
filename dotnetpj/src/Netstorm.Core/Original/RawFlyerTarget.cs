@@ -45,6 +45,8 @@ public sealed class FlyerTargetHooks
     /// <summary>훨리기그의 최초 표적 결정 명령2다.</summary>
     public Action<ushort, uint>? Command { get; set; }
     /// <summary>함수 값만 복사하고 효과를 실행하지 않는다.</summary>
+    /// <summary>비행 유닛의 사거리 배율이다. null이면 종류별 값 그대로다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    public Func<int, double>? Scale { get; set; }
     internal FlyerTargetHooks Copy() => (FlyerTargetHooks)MemberwiseClone();
 }
 /// <summary>현재 raw 필드·의존 체인과 원문 엄격한 거리/첫 동률 선택 본체다.</summary>
@@ -164,7 +166,7 @@ public sealed class RawFlyerTarget
     public void Find(FlyerProcessFields fields)
     {
         if (!_globals.Server()) Need(_hooks.Assertion)(0x3af); ushort parent = Parent(fields); if (!Need(_hooks.CheckForms)(parent)) Need(_hooks.Assertion)(0x3b7);
-        ushort home = fields.Home(); ReadOnlySpan<byte> raw = Pool.Slot(parent); float range = _ranges[raw[10]]; var origin = Center(parent); var offset = Need(_hooks.Offset)(parent); origin = ((float)((double)origin.X - offset.X), (float)((double)origin.Y - offset.Y));
+        ushort home = fields.Home(); ReadOnlySpan<byte> raw = Pool.Slot(parent); float range = _ranges[raw[10]]; double scale = _hooks.Scale?.Invoke(parent) ?? 1; if (scale != 1) range = (float)(range * scale); var origin = Center(parent); var offset = Need(_hooks.Offset)(parent); origin = ((float)((double)origin.X - offset.X), (float)((double)origin.Y - offset.Y));
         if (Read(raw, 42) == 0 && Read(raw, 46) == 0) { Put(Pool.AllocatedBytes(parent), 42, unchecked((uint)Truncate(origin.X))); Put(Pool.AllocatedBytes(parent), 46, unchecked((uint)Truncate(origin.Y))); } else origin = (unchecked((int)Read(raw, 42)), unchecked((int)Read(raw, 46)));
         if (Read(fields.Bytes, 12, 2) != 0) Need(_hooks.Assertion)(0x3d5); fields.Bytes[8] |= 4; Put(fields.Bytes, 12, 0, 2);
         float[] rect = [origin.X, origin.Y, origin.X, origin.Y]; Include(rect, ((float)((double)origin.X + range), (float)((double)origin.Y + range))); Include(rect, ((float)((double)origin.X - range), (float)((double)origin.Y - range))); float best = (float)((double)range + range);

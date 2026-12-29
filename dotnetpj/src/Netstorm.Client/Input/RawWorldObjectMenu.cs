@@ -21,6 +21,8 @@ public sealed class WorldObjectMenuHooks
     public Func<int, bool>? HasHitPoints { get; init; }
     /// <summary>실제 객체의 가상 개수다.</summary>
     public Func<int, uint>? Count { get; init; }
+    /// <summary>회수 행 뒤에 추가 행을 작성한다. 평소에는 아무것도 하지 않으며 21차 캠페인의 업그레이드 행에만 쓴다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    public Action<int>? ExtraItem { get; init; }
     /// <summary>현재 타입/개수 인자의 실제 환불이다.</summary>
     public Func<int, uint, uint, int>? SalvageRefund { get; init; }
     /// <summary>원문 번역·고정 서식이다.</summary>
@@ -173,7 +175,7 @@ public sealed class RawWorldObjectMenu
     {
         if (Owner(sid) == LocalOwner())
         {
-            uint type = Raw(sid)[10]; uint count = Need(_hooks.Count)(sid); AddSalvage(sid, type, count);
+            uint type = Raw(sid)[10]; uint count = Need(_hooks.Count)(sid); AddSalvage(sid, type, count); _hooks.ExtraItem?.Invoke(sid);
         }
         Open(sid);
     }

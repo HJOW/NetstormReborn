@@ -184,7 +184,7 @@ public sealed class RawFlyerFrame
         if (Target(fields) != 0)
         {
             ushort current = fields.Parent(); if (!Need(_hooks.CheckForms)(current)) Need(_hooks.Assertion)(0x4f3);
-            float range = _details[Pool.Slot(current)[10]].Range; ushort target = Target(fields); bool keep = Need(_hooks.MayTarget)(fields.Parent(), Target(fields));
+            float range = _details[Pool.Slot(current)[10]].Range; double scale = _hooks.Scale?.Invoke(current) ?? 1; if (scale != 1) range = (float)(range * scale); ushort target = Target(fields); bool keep = Need(_hooks.MayTarget)(fields.Parent(), Target(fields));
             if (keep) { int count = Need(_hooks.CloserCount)(Target(fields), fields.Parent()); keep = count < Need(_hooks.Capacity)(Target(fields)); }
             if (keep || Target(fields) == fields.Home())
             {

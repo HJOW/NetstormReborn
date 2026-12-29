@@ -26,8 +26,9 @@ public static class RawCampaignGunQueries
         ArgumentNullException.ThrowIfNull(pool); ArgumentNullException.ThrowIfNull(mode); ArgumentNullException.ThrowIfNull(target);
         ReadOnlySpan<byte> raw = pool.Slot(sid); var center = target.Center(sid);
         int owner = raw[pool.Edition == OriginalEdition.Patch1078 ? 34 : 32];
-        return [Position(raw, 14), Position(raw, 18), BitConverter.SingleToUInt32Bits(center.X), BitConverter.SingleToUInt32Bits(center.Y),
+        uint[] words = [Position(raw, 14), Position(raw, 18), BitConverter.SingleToUInt32Bits(center.X), BitConverter.SingleToUInt32Bits(center.Y),
             raw[10], mode.Get(sid), unchecked((uint)owner), Frame(pool, raw)];
+        return target.NeedsSource ? [.. words, sid] : words; // 유닛별 배율 장치가 있을 때만 시설 SID를 덧붙인다. 2026-12-29 DN 2.505(DN-KYIS-08)
     }
 
     /// <summary>현재 발사 TYPE의 float 간격을 double로 읽는다.</summary>
@@ -73,6 +74,7 @@ public static class RawCampaignGunQueries
         // 원문 targetingMode/findTarget은 현재 mode와 target을 그대로 호출한다.
         result.TargetingMode = (sid, _) => mode.Get(sid);
         result.FindTarget = (x, y, type, direction, owner) => target.FindTarget(x, y, type, unchecked((int)direction), owner);
+        result.FindTargetFrom = (sid, x, y, type, direction, owner) => target.FindTarget(x, y, type, unchecked((int)direction), owner, sid);
         // 원문 refreshRange는 현재 GunProcess 시각으로 피해 표시 시각을 갱신한다.
         result.RefreshRange = sid => hit.SetTime(sid, state.Now);
         // 원문 shotContext는 현재 raw 좌표/중심/TYPE/방향/소유자/프레임 8DWORD를 호출 시점에 조립한다.

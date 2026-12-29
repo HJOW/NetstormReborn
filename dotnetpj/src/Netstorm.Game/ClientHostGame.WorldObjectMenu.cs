@@ -108,6 +108,12 @@ public sealed partial class ClientHostGame
                 HasHitPoints = target => session.Reward.HasHitPoints(target),
                 Count = target => virtuals.Level(unchecked((uint)target)),
                 SalvageRefund = (target, type, count) => session.Reward.SalvageRefund(target, type, unchecked((int)count)),
+                // 21차 캠페인의 유닛 업그레이드 행이다. 워크샾의 업그레이드 행과 같은 문구이며 돈이 모자라면 값만 빨갛다. 다른 미션에서는 아무것도 넣지 않는다. 2026-12-29 DN 2.505(DN-KYIS-08)
+                ExtraItem = target =>
+                {
+                    if (KeepIslandText.UpgradeItem(target, session.KeepIslandUpgrades?.State(target)) is not { } row) return;
+                    menus.Controls.AddText(Encoding.Latin1.GetBytes(FormatMenu("Upgrade costs %s%d~[IfortGump.3]", [row.Affordable ? "" : "~r", row.Cost])), objectState.TellCommand, _scriptStrings.Store(row.Target), true, true, false);
+                },
                 Format = FormatMenu,
                 ItemCount = () => menus.Menu.ItemCount(),
                 Separator = () => menus.Controls.AddSeparator(),

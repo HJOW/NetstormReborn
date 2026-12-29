@@ -78,6 +78,8 @@ public sealed class FlyerFrameHooks
     public Func<ushort, int>? Capacity { get; set; }
     /// <summary>실제 outer10의 표적 검색이다.</summary>
     public Action<FlyerProcessFields>? FindTarget { get; set; }
+    /// <summary>비행 유닛의 사거리 배율이다. null이면 종류별 값 그대로다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    public Func<int, double>? Scale { get; set; }
     /// <summary>현재 표적에 같은 Form 의존을 추가한다.</summary>
     public Action<ushort, ushort>? AddDepend { get; set; }
     /// <summary>현재 Form에서 표적 의존을 제거한다.</summary>

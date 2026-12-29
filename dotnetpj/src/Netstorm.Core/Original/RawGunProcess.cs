@@ -148,7 +148,8 @@ public sealed partial class RawGunProcess
                 {
                     if (_hooks.TargetingMode is null || _hooks.FindTarget is null || _hooks.RandomBetween is null) throw new InvalidOperationException("GunProcess 검색 경계 누락");
                     uint mode = _hooks.TargetingMode(fields.Parent(), parent[owner]);
-                    ushort found = _hooks.FindTarget(BitConverter.UInt32BitsToSingle(Read(parent, 14)), BitConverter.UInt32BitsToSingle(Read(parent, 18)), type, mode, parent[owner]);
+                    float x = BitConverter.UInt32BitsToSingle(Read(parent, 14)), y = BitConverter.UInt32BitsToSingle(Read(parent, 18));
+                    ushort found = _hooks.FindTargetFrom is { } from ? from(fields.Parent(), x, y, type, mode, parent[owner]) : _hooks.FindTarget(x, y, type, mode, parent[owner]);
                     if (found != 0) SetTarget(fields, found);
                     else { SetTime(fields, _state.Now); double random = _hooks.RandomBetween(0, PollRandom); PutTime(fields, (random + (double)PollBias) + _state.Now); }
                 }

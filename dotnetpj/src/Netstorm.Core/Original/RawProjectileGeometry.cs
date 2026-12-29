@@ -49,6 +49,8 @@ public sealed class RawProjectileGeometry
     {
         ReadOnlySpan<byte> raw = Slot(firing); if (raw[10] == 71) return ArcherMuzzle(firing); if (Pool.Edition == OriginalEdition.Patch1078 && raw[10] is 128 or 129 or 131 or 140) return [BitConverter.UInt32BitsToSingle(Read(raw, 14)), BitConverter.UInt32BitsToSingle(Read(raw, 18))]; throw new InvalidOperationException("투사체 실제 가상 포구 미복원 TYPE" + raw[10]);
     }
+    /// <summary>쏘는 유닛의 사거리 배율이다. 평소 null이며 21차 캠페인의 업그레이드만 연결한다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    public Func<int, double>? Scale { get; set; }
     /// <summary>현재 포대 방향과 목표 축이 다르면 절삭 사정거리로 보정한 뒤 실제 축을 고정한다.</summary>
     public float[] CannonRayEnd(float[] from, float[] to, ushort firing)
     {
@@ -58,7 +60,7 @@ public sealed class RawProjectileGeometry
         if (frameDirection is not (0 or 2 or 4 or 6)) throw new InvalidOperationException("캐논 사정선 cardinal 원문 진단");
         if (frameDirection != direction)
         {
-            float range = _geometry[raw[10]].Range; if (!float.IsFinite(range) || (double)range < -2147483648.0 || (double)range >= 2147483648.0) throw new ArgumentOutOfRangeException(nameof(firing)); int distance = (int)range, backwards = unchecked(-distance), offsetX = frameDirection == 2 ? distance : frameDirection == 6 ? backwards : 0, offsetY = frameDirection == 4 ? distance : frameDirection == 0 ? backwards : 0; to = Clamp([(float)((double)offsetX + from[0]), (float)((double)offsetY + from[1])]);
+            float range = _geometry[raw[10]].Range; double scale = Scale?.Invoke(firing) ?? 1; if (scale != 1) range = (float)(range * scale); if (!float.IsFinite(range) || (double)range < -2147483648.0 || (double)range >= 2147483648.0) throw new ArgumentOutOfRangeException(nameof(firing)); int distance = (int)range, backwards = unchecked(-distance), offsetX = frameDirection == 2 ? distance : frameDirection == 6 ? backwards : 0, offsetY = frameDirection == 4 ? distance : frameDirection == 0 ? backwards : 0; to = Clamp([(float)((double)offsetX + from[0]), (float)((double)offsetY + from[1])]);
         }
         return frameDirection is 0 or 4 ? [from[0], to[1]] : [to[0], from[1]];
     }

@@ -34,6 +34,14 @@ public sealed partial class RawGunTarget
     }
     /// <summary>같은 실제 GunProcess 풀인지 검사하는 비소유 접근자다.</summary>
     public RawSidPool Pool => _pool;
+    /// <summary>질의에 시설 SID를 함께 넘겨야 하는지다. 유닛별 배율 장치가 있을 때만 참이다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    public bool NeedsSource => _state.Scale is not null;
+    /// <summary>질의한 시설의 사거리다. 배율 장치와 시설 SID가 있으면 그 유닛의 배율을 곱하고, 아니면 종류별 값 그대로다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    private float Reach(GunTargetQuery query)
+    {
+        float range = _targetTypes[(int)query.Type].Range; double scale = query.Source != 0 && _state.Scale is { } read ? read(query.Source) : 1;
+        return scale == 1 ? range : (float)(range * scale);
+    }
     /// <summary>정상 타입/소유자/유한 문맥의 원문 호출 계약만 확인한다.</summary>
     private void Validate(GunTargetQuery query)
     {
@@ -49,7 +57,7 @@ public sealed partial class RawGunTarget
         if (_pool.Edition == OriginalEdition.Cd1072) { dx = (float)dx; dy = (float)dy; }
         double distance = Math.Sqrt(dx * dx + dy * dy);
         if (_pool.Edition == OriginalEdition.Patch1078) distance = (float)distance;
-        if (!(distance < _targetTypes[(int)query.Type].Range)) return false;
+        if (!(distance < Reach(query))) return false;
         if (query.Type != _state.WindArcherType) return true;
         var center = Center(target); float angle = 0;
         if (query.CenterX != center.X || query.CenterY != center.Y)
@@ -118,7 +126,8 @@ public sealed partial class RawGunTarget
     /// <summary>flags5/현재범위의 실제 Finder와 지상 가산 점수로 첫 최소 후보를 보존한다.</summary>
     private ushort FindArcher(GunTargetQuery query)
     {
-        int range = Truncate(_targetTypes[(int)query.Type].Range), x = Ceiling(query.CenterX), y = Ceiling(query.CenterY);
+        // 원래 사거리는 버림한다. 배율을 곱한 값은 버리면 늘어난 끝부분을 찾지 못하므로 올림한다. 실제 거리는 뒤에서 정확히 비교한다. 2026-12-29 DN 2.505
+        float reach = Reach(query); int range = reach == _targetTypes[(int)query.Type].Range ? Truncate(reach) : Ceiling(reach), x = Ceiling(query.CenterX), y = Ceiling(query.CenterY);
         var finder = new RawSquidFinder(_pool, _hash, _types, Heights()); float best = 1.0e13f; ushort result = 0;
         int first = finder.Begin(new(x - range, y - range, x + range, y + range), 5);
         if (!_state.FriendlyFire && (_state.AllyMask(query.Owner) & (1u << (int)query.Owner)) == 0) throw new InvalidOperationException("Gun 자기 동맹 원본 assert");
@@ -135,7 +144,7 @@ public sealed partial class RawGunTarget
     /// <summary>0/2/4/6 사정선마다 실제 Finder를 다시 시작해 첫 최소 점수를 선택한다.</summary>
     private ushort FindCannon(GunTargetQuery query)
     {
-        float range = _targetTypes[(int)query.Type].Range, best = (float)((double)range * range * 2.0); ushort result = 0; int[] heights = Heights();
+        float range = Reach(query), best = (float)((double)range * range * 2.0); ushort result = 0; int[] heights = Heights();
         // 원문의 네 짝수 방향 순서를 유지한다.
         for (int direction = 0; direction <= 6; direction += 2)
         {
@@ -152,10 +161,16 @@ public sealed partial class RawGunTarget
         return result;
     }
     /// <summary>현재 발자국 중심/공격 모드 프레임을 조립해 실제 아처 또는 캐논 Finder로 검색한다.</summary>
-    public ushort FindTarget(float x, float y, uint type, int direction, uint owner)
+    /// <param name="x">발사자의 Pop X다.</param>
+    /// <param name="y">발사자의 Pop Y다.</param>
+    /// <param name="type">발사자의 TYPE이다.</param>
+    /// <param name="direction">공격 방향이다.</param>
+    /// <param name="owner">소유자다.</param>
+    /// <param name="source">이미 놓인 시설의 SID다. 유닛별 배율 장치만 읽으며 후보를 볼 때는 0이다.</param>
+    public ushort FindTarget(float x, float y, uint type, int direction, uint owner, int source = 0)
     {
         if (type >= _types.Count) throw new ArgumentOutOfRangeException(nameof(type));
-        var query = new GunTargetQuery { X = x, Y = y, CenterX = (float)((double)x - _types[(int)type].FootX * .5), CenterY = (float)((double)y - _types[(int)type].FootY * .5), Type = type, Direction = direction, Owner = owner, Frame = DirectionFrame(type, direction) };
+        var query = new GunTargetQuery { X = x, Y = y, CenterX = (float)((double)x - _types[(int)type].FootX * .5), CenterY = (float)((double)y - _types[(int)type].FootY * .5), Type = type, Direction = direction, Owner = owner, Frame = DirectionFrame(type, direction), Source = source };
         Validate(query); int group = _types[(int)type].Group;
         if (group != 0 && group != 1) throw new InvalidOperationException("Gun FindTarget group 원본 assert");
         ushort result = group == 0 ? FindArcher(query) : FindCannon(query);

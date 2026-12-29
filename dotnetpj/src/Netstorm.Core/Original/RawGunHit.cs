@@ -68,11 +68,14 @@ public sealed class RawGunHit
     {
         if (_hooks.ApplyOverride is not null && _hooks.ApplyOverride(firing, target, damage)) return; if (target == 0) return; if (target >= Pool.Capacity) throw new ArgumentOutOfRangeException(nameof(target)); if ((Pool.Slot(target)[11] & 3) != 0) return; ReadOnlySpan<byte> source = Firing(firing); Need(_hooks.Damage)(target, damage, source[Pool.Edition == OriginalEdition.Patch1078 ? 34 : 32], firing);
     }
+    /// <summary>발사한 유닛의 피해 배율이다. 평소 null이며 21차 캠페인의 업그레이드만 연결한다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    public Func<int, double>? Scale { get; set; }
     /// <summary>양자화 시각차×DPS를 계산하고30초 초과는3초분으로 제한한 뒤 시간을 갱신한다.</summary>
     public void Hit(ushort firing, ushort target, double now)
     {
         ReadOnlySpan<byte> source = Firing(firing); bool patch = Pool.Edition == OriginalEdition.Patch1078; float dps = _hitTypes[source[10]].DamagePerSecond; if (!float.IsFinite(dps)) throw new ArgumentException("총 피해 비유한 DPS");
         if (patch && _hitTypes[source[10]].SpecialFlyerDamage && target != 0) { if (target >= Pool.Capacity) throw new ArgumentOutOfRangeException(nameof(target)); ReadOnlySpan<byte> victim = Pool.Slot(target); if (victim[10] >= _types.Count) throw new ArgumentOutOfRangeException(nameof(target)); if ((_types[victim[10]].Flags2 & FlyerOrBalloon) != 0) dps = _hitTypes[source[10]].FlyerDamagePerSecond; }
+        double scale = Scale?.Invoke(firing) ?? 1; if (scale != 1) dps = (float)(dps * scale);
         uint packed = Packed(now) & TimeMask; double elapsed = (packed >> 3) + (packed & 7) * .125 - Time(firing); float storedElapsed = (float)elapsed; double damage = elapsed * dps; if (damage >= 1) { double selected = storedElapsed < 0 || storedElapsed > 30 ? (double)dps * 3 : damage; Apply(firing, target, Truncate(patch ? selected : (float)selected)); } SetTime(firing, now);
     }
     /// <summary>미사일의 직접 피해/사거리 시각 갱신을 같은 현재 시계에 연결한다.</summary>

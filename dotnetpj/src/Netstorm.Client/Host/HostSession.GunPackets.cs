@@ -108,6 +108,9 @@ public sealed partial class HostSession
             RandomBetween = (low, high) => (double)Game.Next(65536) * (1.0 / 65536.0) * Math.Abs((double)high - low) + low,
             RefreshRange = input.RefreshRange ?? Refresh, TargetingMode = input.TargetingMode ?? Mode,
             FindTarget = input.FindTarget ?? Find,
+            // 시설 SID는 유닛별 배율에만 쓰므로 실제 표적 본체가 있을 때만 넘긴다. 2026-12-29 DN 2.505(DN-KYIS-08)
+            FindTargetFrom = input.FindTarget is not null ? null : (sid, x, y, type, direction, owner) => _worldGunTarget is null
+                ? Find(x, y, type, direction, owner) : _worldGunTarget.FindTarget(x, y, type, unchecked((int)direction), owner, sid),
             // 실제 ArcherBindings가 준비되면 지연 조회로 같은 GunHooks 애니메이션 부모를 사용한다.
             StartAnimation = (stage, form, target) =>
             {

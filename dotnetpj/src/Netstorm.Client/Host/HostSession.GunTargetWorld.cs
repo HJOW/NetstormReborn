@@ -19,6 +19,8 @@ public sealed partial class HostSession
     private RawGunGroundTarget? _aiGroundTarget;
     /// <summary>같은 실제 총 표적 월드를 빌리는 별도 장애물 수집 본체다. 총 표적 월드 없이 호출하면 명시 오류다.</summary>
     private RawGunBlocker? _aiGunBlocker;
+    /// <summary>위 본체가 읽는 두 검색 반경이다. 21차 캠페인만 업그레이드한 사거리에 맞춰 넓힌다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    private GunBlockerState? _aiGunBlockerRanges;
     /// <summary>현재 표적 본체만 반환하고 조회로 새 모듈을 만들지 않는다.</summary>
     public RawGunTarget WorldGunTarget { get { RequireGunTargetWorld(); return _worldGunTarget!; } }
     /// <summary>같은 실제 보충표를 빌리며 TYPE번호/프레임을 재해석하지 않는다.</summary>
@@ -69,10 +71,10 @@ public sealed partial class HostSession
     public bool MayTargetWorldGun(int source, int target)
     {
         RequireGunTargetWorld(); ReadOnlySpan<byte> raw = Pool.Slot(source); var center = _worldGunTarget!.Center(source);
-        return _worldGunTarget.MayTarget(new() { X = BinaryPrimitives.ReadSingleLittleEndian(raw[14..]), Y = BinaryPrimitives.ReadSingleLittleEndian(raw[18..]), CenterX = center.X, CenterY = center.Y, Type = raw[10], Direction = unchecked((int)_worldGunMode!.Get(checked((ushort)source))), Owner = raw[34], Frame = BinaryPrimitives.ReadInt32LittleEndian(raw[36..]) }, target);
+        return _worldGunTarget.MayTarget(new() { X = BinaryPrimitives.ReadSingleLittleEndian(raw[14..]), Y = BinaryPrimitives.ReadSingleLittleEndian(raw[18..]), CenterX = center.X, CenterY = center.Y, Type = raw[10], Direction = unchecked((int)_worldGunMode!.Get(checked((ushort)source))), Owner = raw[34], Frame = BinaryPrimitives.ReadInt32LittleEndian(raw[36..]), Source = source }, target);
     }
     /// <summary>실제Kernel 자식정리뒤 이Session의 비소유 참조만 반납한다.</summary>
-    private void ReleaseGunTargetWorld() { _worldGunTarget = null; _worldGunMode = null; _worldGunTargetTypes = null; _worldGunHitTypes = null; _worldGunFiringIntervals = null; _aiGroundTarget = null; _aiGunBlocker = null; }
+    private void ReleaseGunTargetWorld() { _worldGunTarget = null; _worldGunMode = null; _worldGunTargetTypes = null; _worldGunHitTypes = null; _worldGunFiringIntervals = null; _aiGroundTarget = null; _aiGunBlocker = null; _aiGunBlockerRanges = null; }
     /// <summary>같은 실제 총 표적 월드에 AI 배치 별도 지상 검색 본체를 연결한다.</summary>
     /// <returns>조립한 지상 검색 본체다.</returns>
     /// <remarks>2026-12-10 1.989에서 R6-live4c22 지상 검색 세션 결선용으로 추가했다.
@@ -111,6 +113,7 @@ public sealed partial class HostSession
             if (types[type].Group == 1) ranges.CannonRange = Math.Max(ranges.CannonRange, details[type].Range + 10f);
             else if (types[type].Group == 0) ranges.ArcherRange = Math.Max(ranges.ArcherRange, details[type].Range + 3f);
         }
+        _aiGunBlockerRanges = ranges;
 
         var process = new GunProcessState
         {

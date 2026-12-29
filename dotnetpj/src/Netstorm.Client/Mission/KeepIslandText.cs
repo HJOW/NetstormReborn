@@ -21,6 +21,22 @@ public static class KeepIslandText
     /// <summary>Game 메뉴 문구의 키다.</summary>
     public const string NextWaveKey = "textNextWave";
 
+    /// <summary>유닛 메뉴의 업그레이드 행이 보내는 Tell 대상의 이름이다. 뒤에 괄호로 SID를 붙인다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    private const string UpgradeTarget = "Patch1101.KeepIslandUpgrade";
+
+    /// <summary>유닛 메뉴의 업그레이드 행을 만든다. 글은 워크샾의 업그레이드 행과 같은 원본 문구를 메뉴를 여는 쪽이 만든다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    /// <param name="sid">메뉴를 연 유닛이다.</param>
+    /// <param name="state">현재 상태다. 대상이 아니면 null이다.</param>
+    /// <returns>가격, 돈이 충분한지, Tell 대상이다. 지금 올릴 수 없으면(최대 레벨·진행 중·대상 아님) null이라 행이 없다.</returns>
+    public static (int Cost, bool Affordable, string Target)? UpgradeItem(int sid, KeepIslandUpgradeState? state) =>
+        state is { Reason: KeepIslandUpgradeReason.Ready or KeepIslandUpgradeReason.Money } current
+            ? (current.Cost, current.Reason == KeepIslandUpgradeReason.Ready, UpgradeTarget + "(" + Number(sid) + ")") : null;
+
+    /// <summary>Tell 대상에서 업그레이드할 유닛의 SID를 읽는다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    /// <returns>다른 대상이면 null이다.</returns>
+    public static int? UpgradeSid(string target) => target.StartsWith(UpgradeTarget + "(", StringComparison.OrdinalIgnoreCase) && target.EndsWith(')')
+        && ushort.TryParse(target.AsSpan(UpgradeTarget.Length + 1, target.Length - UpgradeTarget.Length - 2), NumberStyles.None, CultureInfo.InvariantCulture, out ushort sid) ? sid : null;
+
     /// <summary>목록 대본의 머리에서 문구 틀을 읽는다.</summary>
     /// <param name="script">UTF-8 대본이다. null이면 빈 표를 돌려준다.</param>
     /// <returns>키와 따옴표 안의 글이다. 첫 섹션 뒤는 읽지 않는다.</returns>

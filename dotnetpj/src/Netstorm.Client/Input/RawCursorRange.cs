@@ -35,6 +35,8 @@ public sealed class CursorRangeHooks
 
     /// <summary>현재 TYPE+44의 현재 사거리다. 2026-12-02 H-1f1b21c2b에서 추가됐다.</summary>
     public Func<uint, float>? Range { get; set; }
+    /// <summary>선택한 유닛의 사거리 배율이다. null이면 종류별 값 그대로다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    public Func<int, double>? Scale { get; set; }
 
     /// <summary>원문 FindContained(parent,1,0,0)이다. 2026-12-02 H-1f1b21c2b에서 추가됐다.</summary>
     public Func<int, int>? FirstContent { get; set; }
@@ -314,7 +316,8 @@ public sealed class RawCursorRange
             ReadOnlySpan<byte> content = Raw(Need(_hooks.FirstContent)(parent));
             rangeType = content[18] | ((uint)content[19] << 8);
         }
-        PutF(fields, 0x1b0, Need(_hooks.Range)(rangeType));
+        float range = Need(_hooks.Range)(rangeType); double scale = rangeType == currentType ? _hooks.Scale?.Invoke(parent) ?? 1 : 1;
+        PutF(fields, 0x1b0, scale == 1 ? range : (float)(range * scale));
         PutF(fields, 0x1bc, 5);
         Put(fields, 0x1a8, unchecked((uint)TimeInteger((double)F(fields, 0x1b0) * (double)0.20000000298023224f)));
         // 목록100칸만0으로 초기화하고 원본의 다른 padding을 유지한다.

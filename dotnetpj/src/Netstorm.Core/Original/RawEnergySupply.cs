@@ -19,6 +19,8 @@ public sealed class EnergySupplyState
 {
     /// <summary>공급 가상+a0가 매 호출 읽는 현재 제곱 반경이다.</summary>
     public float RadiusSquared { get; set; } = 484f;
+    /// <summary>공급원마다 반경에 곱하는 배율이다. 0이면 지금 공급하지 않는다. 평소 null이며 21차 캠페인의 업그레이드만 연결한다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    public Func<int, double>? Reach { get; set; }
     /// <summary>실제 편집 저장소의 현재 DWORD다.</summary>
     public uint Editor { get; set; }
     /// <summary>실제 특수 저장소의 현재 DWORD다.</summary>
@@ -229,7 +231,8 @@ public sealed class RawEnergySupply
         float dx = (float)((double)Coordinate(raw, 14) - type.FootX * 0.5) - centerX;
         double dy = (double)Coordinate(raw, 18) - type.FootY * 0.5 - centerY;
         double distance = dy * dy + (double)dx * dx;
-        return distance < (double)_state.RadiusSquared + sizeSquared;
+        double reach = _state.Reach?.Invoke(provider) ?? 1; if (!(reach > 0)) return false;
+        return distance < (double)(reach == 1 ? _state.RadiusSquared : (float)(_state.RadiusSquared * reach * reach)) + sizeSquared;
     }
 
     /// <summary>공급량은 선택 목록의 용량과 무관하게 집계하며 문자열은0..5 원소만254개까지 출력한다.</summary>

@@ -95,7 +95,7 @@ public sealed partial class HostSession
             RemoveSound = (sid, type) => { int form = new RawContainedLookup(Pool, DestroyWorldObject).Find(sid, type); if (form != 0 && (Gameplay.Authority.Server || form > 4 && form < Pool.ServerFirstValue)) DestroyWorldObject(form, 0); },
             Unpop = (sid, flags) => UnpopWorldObject(sid, flags), Pop = (sid, x, y, flags) => PopWorldObject(sid, x, y, flags), Repop = (sid, flags) => RepopWorldObject(sid, flags),
             MovedCell = sid => { uint table = BinaryPrimitives.ReadUInt32LittleEndian(Pool.Slot(sid)); if (table is not (0x50a388 or 0x50a1e8 or 0x50a050)) throw new InvalidOperationException("다른 비행체 d4 미복원"); },
-            CheckForms = sid => WorldFlyerFrame.CheckForms(sid), MayTarget = (sid, target) => MayTargetWorldGun(sid, target), CloserCount = (target, flyer) => WorldFlyerTarget.CloserCount(target, flyer), Capacity = target => WorldFlyerTarget.Capacity(target), FindTarget = fields => WorldFlyerTarget.Find(fields),
+            CheckForms = sid => WorldFlyerFrame.CheckForms(sid), Scale = UnitScale, MayTarget = (sid, target) => MayTargetWorldGun(sid, target), CloserCount = (target, flyer) => WorldFlyerTarget.CloserCount(target, flyer), Capacity = target => WorldFlyerTarget.Capacity(target), FindTarget = fields => WorldFlyerTarget.Find(fields),
             AddDepend = (target, form) => { _ = WorldDependencies.Create(target, form); }, RemoveDepend = (form, target) => WorldDependencies.Remove(form, target, 0), RefreshForm = fields => PlayerProcesses.RefreshForm(CurrentWorldFlyer(fields)),
             ReturnDelay = RawFlyerProcess.ReturnDelay, Command = BroadcastWorldFlyerCommand,
             SunProcess = (sid, type) => { int form = new RawContainedLookup(Pool, DestroyWorldObject).Find(sid, type); return (PlayerProcesses.FromForm(form) as SunAviaryProcess ?? throw new InvalidOperationException("착륙 실제 훨리베이스 프로세스 미연결")).Fields; },
@@ -115,7 +115,7 @@ public sealed partial class HostSession
         _worldFlyerTarget = new(Pool, types, ranges, new() { Server = () => Gameplay.Authority.Server, Checking = new(() => AiChecking.Read()), Now = () => PlayerProcessClock.Now, SunType = GameAux.SunFlyerTypeBox, ProcessEnd = GameAux.ProcessTypeEndBox, DependType = _worldFlyerDependType }, new()
         {
             Assertion = hooks.Assertion, CheckForms = hooks.CheckForms, Offset = sid => WorldFlyerOffset(sid, false), Begin = (area, flags) => { _worldFlyerFinder = new(Pool, FixedPacketNeed(_terrainHash), types); return (ushort)_worldFlyerFinder.Begin(area, flags); }, Next = () => (ushort)FixedPacketNeed(_worldFlyerFinder).Next(),
-            MayTarget = hooks.MayTarget, Watcher = form => checked((ushort)WorldDependencies.Watcher(form)), ProcessParent = form => checked((ushort)(PlayerProcesses.FromForm(form) ?? throw new InvalidOperationException("비행 경쟁 현재 Host 미연결")).Parent()), ReturnDelay = hooks.ReturnDelay, Command = hooks.Command,
+            Scale = UnitScale, MayTarget = hooks.MayTarget, Watcher = form => checked((ushort)WorldDependencies.Watcher(form)), ProcessParent = form => checked((ushort)(PlayerProcesses.FromForm(form) ?? throw new InvalidOperationException("비행 경쟁 현재 Host 미연결")).Parent()), ReturnDelay = hooks.ReturnDelay, Command = hooks.Command,
         });
         // 기존 수신/전송과 같은 공통 본체·Host만 사용하며 아직 Pop/생성은 실행하지 않는다.
         BindFlyerProcessDevices();

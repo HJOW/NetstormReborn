@@ -75,7 +75,7 @@ public sealed partial class HostSession
     /// <remarks>cpppj `PrepareFrame`처럼 게임 시계가 정지한 동안(브리핑 창 등)에는 AI만 건너뛰고 Kernel은 돈다.
     /// 정지를 넘기지 않아 데모 브리핑 중 AI가 지갑을 바꾸던 결함을 고치며 2026-12-20 2.336에서 인자를 추가했다.</remarks>
     /// <param name="paused">게임 시계가 정지했는지다.</param>
-    public void RunMissionFrame(bool paused = false) { if (_gunProcess is not null) PrepareGunFrame(); if (_aiRuntime is not null) RunAiFrame(paused || !_aiStarted()); if (!paused) _keepIsland?.Frame(PlayerProcessClock.Now); Kernel.RunFrame(); }
+    public void RunMissionFrame(bool paused = false) { if (_gunProcess is not null) PrepareGunFrame(); if (_aiRuntime is not null) RunAiFrame(paused || !_aiStarted()); if (!paused) { _keepIsland?.Frame(PlayerProcessClock.Now); _keepIslandUpgrades?.Frame(PlayerProcessClock.Now); } Kernel.RunFrame(); }
 
     /// <summary>화신의 실제 부모 체인·커널 등록을 처리하는 호스트다.</summary>
     public SquidProcessHost PlayerProcesses { get; private set; } = null!;

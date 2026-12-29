@@ -45,6 +45,9 @@ public sealed class SquidRewardState
     /// <summary>삭제 보상과 간헐천 누적을 만들지 않을 객체를 고른다. 평소 null이다. 21차 캠페인의 적은 자료의 가치로 따로 지급하므로 쓴다. 2026-12-29 DN 2.495(DN-KYIS-04)에서 추가했다.</summary>
     public Func<int, bool>? Excluded { get; set; }
 
+    /// <summary>유닛별 최대 HP 배율이다. 평소 null이며 그때는 종류별 값 그대로다. 21차 캠페인의 업그레이드만 연결한다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    public Func<int, double>? HitPointScale { get; set; }
+
     /// <summary>SP 를 고정값으로 만드는 첫 전역(원본 DAT_00594fb8).</summary>
     public bool FixedSpA { get; set; }
 
@@ -462,7 +465,8 @@ public sealed class RawSquidReward
         OriginalTypeRecord type = CurrentTypes[raw[TypeOffset]];
         if ((type.Flags2 & DaisKind) == 0)
         {
-            return TypeHitPoints(raw[TypeOffset]);
+            double scale = _state.HitPointScale?.Invoke(sid) ?? 1; int points = TypeHitPoints(raw[TypeOffset]);
+            return scale == 1 ? points : (int)Math.Floor(points * scale + 0.5);
         }
         int extra = _pool.Edition == OriginalEdition.Patch1078 ? ExtraOffset : 35;
         return (raw[extra] & 1) != 0 ? TypeHitPoints(_state.ReadAltarType()) : 0;

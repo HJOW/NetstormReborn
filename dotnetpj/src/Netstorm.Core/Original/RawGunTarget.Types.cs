@@ -20,12 +20,14 @@ public readonly record struct GunTargetQuery
     public uint Owner { get; init; }
     /// <summary>현재 썬 캐논의 발사 가능 그림 프레임이다.</summary>
     public int Frame { get; init; }
-    /// <summary>같은 여덟 DWORD를 산술 변환 없이 값형으로 해석한다.</summary>
+    /// <summary>질의한 시설의 SID다. 원문 문맥에는 없고 유닛별 배율 장치만 읽는다. 놓기 전의 후보를 볼 때는 0이다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    public int Source { get; init; }
+    /// <summary>같은 여덟 DWORD를 산술 변환 없이 값형으로 해석한다. 배율 장치가 있을 때만 붙는 아홉째 값은 시설 SID다.</summary>
     public static GunTargetQuery FromWords(uint[] words)
     {
         ArgumentNullException.ThrowIfNull(words);
-        if (words.Length != 8) throw new ArgumentException("Gun 발사 문맥의 실제8DWORD", nameof(words));
-        return new() { X = BitConverter.UInt32BitsToSingle(words[0]), Y = BitConverter.UInt32BitsToSingle(words[1]), CenterX = BitConverter.UInt32BitsToSingle(words[2]), CenterY = BitConverter.UInt32BitsToSingle(words[3]), Type = words[4], Direction = unchecked((int)words[5]), Owner = words[6], Frame = unchecked((int)words[7]) };
+        if (words.Length is not (8 or 9)) throw new ArgumentException("Gun 발사 문맥의 실제8DWORD", nameof(words));
+        return new() { X = BitConverter.UInt32BitsToSingle(words[0]), Y = BitConverter.UInt32BitsToSingle(words[1]), CenterX = BitConverter.UInt32BitsToSingle(words[2]), CenterY = BitConverter.UInt32BitsToSingle(words[3]), Type = words[4], Direction = unchecked((int)words[5]), Owner = words[6], Frame = unchecked((int)words[7]), Source = words.Length > 8 ? unchecked((int)words[8]) : 0 };
     }
 }
 
@@ -82,6 +84,8 @@ public sealed class GunTargetState
     public Func<uint, uint>? PlayerFlagsRead { get; set; }
     /// <summary>표적에서 뺄 객체를 고른다. 평소 null이다. 21차 캠페인의 가려진 구역 안의 적에만 쓴다. 2026-12-29 DN 2.495(DN-KYIS-02)에서 추가했다.</summary>
     public Func<int, bool>? Excluded { get; set; }
+    /// <summary>유닛별 사거리 배율이다. 평소 null이며 그때는 종류별 값 그대로다. 21차 캠페인의 업그레이드만 연결한다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    public Func<int, double>? Scale { get; set; }
     /// <summary>같은 현재 Client의 보드 각도 진단이다.</summary>
     public BoardAngleDiagnostics Angles { get; set; } = new();
     /// <summary>현재 소유자의 동맹 비트 마스크를 읽는다.</summary>

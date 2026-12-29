@@ -89,6 +89,8 @@ public sealed class SpriteDrawState
     public uint MarkerType { get; set; }
     /// <summary>상태 그림·지속 시간을 읽을 타입.</summary>
     public uint StatusType { get; set; }
+    /// <summary>참이면 마비 표시와 그 시간 막대를 그리지 않는다. 21차 캠페인의 업그레이드가 마비 비트로 유닛을 멈출 때 쓴다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    public bool StatusHidden { get; set; }
     /// <summary>추상 상태 지속 시간을 읽을 타입.</summary>
     public uint AbstractStatusType { get; set; }
     /// <summary>타이머 조회 프로세스 타입.</summary>
@@ -324,7 +326,7 @@ public sealed class SpriteDraw
                     Required(_hooks.Shape)(new(s.MarkerType, unchecked((uint)(s.OwnerPalettes[owner] - 1)), point, SpriteShapeMode.Plain));
                 }
             }
-            if ((raw[extraOffset] & 0x20) != 0)
+            if ((raw[extraOffset] & 0x20) != 0 && !s.StatusHidden)
             {
                 if (s.StatusType >= _views.Count) throw new ArgumentOutOfRangeException(nameof(type), "Sprite Draw 상태 타입 오류");
                 Required(_hooks.Shape)(new(s.StatusType, _views[(int)s.StatusType].GumpFrame,
@@ -438,7 +440,7 @@ public sealed class SpriteDraw
                 if (s.AbstractStatusType >= _views.Count) throw new ArgumentOutOfRangeException(nameof(type), "Sprite Draw 추상 상태 타입 오류");
                 Bar(0xc3, abstractTime, _views[(int)s.AbstractStatusType].Duration);
             }
-            if ((raw[40] & 0x20) != 0)
+            if ((raw[40] & 0x20) != 0 && !s.StatusHidden)
             {
                 if (s.StatusType >= _views.Count) throw new ArgumentOutOfRangeException(nameof(type), "Sprite Draw 상태 시간 타입 오류");
                 Bar(0xfe, statusTime, _views[(int)s.StatusType].Duration);

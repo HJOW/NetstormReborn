@@ -37,7 +37,7 @@ public sealed partial class RawMissile
         float[] currentCenter=reflected?origin:Need(_hooks.Center)(fields.Firing()).ToArray();float currentDistance=(float)Distance(current,currentCenter);bool exhausted;
         if(reflected)exhausted=_missileTypes[asset[10]].Range+margin<currentDistance;
         else if(corner){float[] endCenter=Need(_hooks.Center)(fields.Firing()).ToArray();exhausted=patch&&!groupZero?Distance(endpoint,endCenter)<currentDistance:(float)Distance(endpoint,currentCenter)+margin<Distance(current,endCenter);}
-        else{float range=_missileTypes[firing[10]].Range;exhausted=patch?range+margin<currentDistance:range+margin<Distance(current,currentCenter);}
+        else{float range=_missileTypes[firing[10]].Range;double scale=_state.Scale?.Invoke(fields.Firing())??1;if(scale!=1)range=(float)(range*scale);exhausted=patch?range+margin<currentDistance:range+margin<Distance(current,currentCenter);}
         float[] last=current;
         if(hit&&patch&&target[10]==_state.FloaterType){double roll=Need(_hooks.RandomFloat)(0,1000);if(roll<_state.AvoidanceCutoff){hit=false;Put(fields.Bytes,16,1);}}
         if(hit)
@@ -56,7 +56,7 @@ public sealed partial class RawMissile
         if(liveFiring&&(firingGroup==0||firingGroup==1)){if(hit&&!corner)Need(_hooks.Hit)(fields.Firing(),fields.Target());else Need(_hooks.Refresh)(fields.Firing());}
         else if(patch&&(liveFiring||(hit&&!corner)))
         {
-            MissileTypeData damageType=_missileTypes[liveFiring?finishingFiring[10]:(int)_state.ReadRainCannonType()];float damage=(float)((double)damageType.DamagePerSecond*(double).6f);if(_missileTypes[finishingFiring[10]].SpecialFlyerDamage&&(_types[target[10]].Flags2&0x120000)!=0)damage=_missileTypes[finishingFiring[10]].FlyerDamagePerSecond;bool eligible=fields.Target()!=0&&(liveFiring?(target[11]&2)!=0&&(target[11]&1)==0:(target[11]&3)==0);if(eligible)Need(_hooks.Damage)(fields.Target(),DamageInteger(damage),asset[34],0);
+            MissileTypeData damageType=_missileTypes[liveFiring?finishingFiring[10]:(int)_state.ReadRainCannonType()];float damage=(float)((double)damageType.DamagePerSecond*(double).6f);if(_missileTypes[finishingFiring[10]].SpecialFlyerDamage&&(_types[target[10]].Flags2&0x120000)!=0)damage=_missileTypes[finishingFiring[10]].FlyerDamagePerSecond;double scale=liveFiring?_state.Scale?.Invoke(fields.Firing())??1:1;if(scale!=1)damage=(float)(damage*scale);bool eligible=fields.Target()!=0&&(liveFiring?(target[11]&2)!=0&&(target[11]&1)==0:(target[11]&3)==0);if(eligible)Need(_hooks.Damage)(fields.Target(),DamageInteger(damage),asset[34],0);
         }
         if(patch&&!hit&&asset[10]==_state.IceMissileType)Need(_hooks.Impact)(last[0],last[1],2,.02f);if(patch&&Read(fields.Bytes,44)!=0)Need(_hooks.ImpactSound)(last[0],last[1],_missileTypes[(int)_state.CornerImpactType].ImpactSound);destroy(assetSid,0);
     }
