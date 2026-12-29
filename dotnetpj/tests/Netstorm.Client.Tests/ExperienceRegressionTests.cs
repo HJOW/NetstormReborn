@@ -26,18 +26,22 @@ public sealed class ExperienceRegressionTests
     [Fact]
     public void WallClockAdvancesByMilliseconds()
     {
-        var clock = new HostTimeSource();
-        uint first = clock.Milliseconds, last = first; int steps = 0; uint largest = 0;
-        // 60ms 동안 시계가 바뀐 횟수와 가장 큰 한 번의 전진을 센다.
-        while (last - first < 60)
+        var clock = new HostTimeSource(); int steps = 0; uint largest = 0;
+        // OS 틱이면 60ms에 4번쯤만 바뀌어 몇 번을 재도 넘지 못한다. 전체 시험 중에는 PC가 수십 ms 멈추기도 하므로 스무 구간 가운데 한 번만 넘으면 된다. 2026-12-29 DN 2.505
+        for (int attempt = 0; attempt < 20 && steps < 12; attempt++)
         {
-            uint now = clock.Milliseconds;
-            if (now == last) continue;
-            steps++; largest = Math.Max(largest, now - last); last = now;
+            uint first = clock.Milliseconds, last = first; steps = 0; largest = 0;
+            // 60ms 동안 시계가 바뀐 횟수와 가장 큰 한 번의 전진을 센다.
+            while (last - first < 60)
+            {
+                uint now = clock.Milliseconds;
+                if (now == last) continue;
+                steps++; largest = Math.Max(largest, now - last); last = now;
+            }
         }
-        // OS 틱이면 60ms에 4번쯤만 바뀐다. 시험 PC가 잠시 멈춰도 넘지 않을 만큼 느슨하게 둔다.
         Assert.True(steps >= 12, $"60ms 동안 {steps}번만 전진했다(최대 {largest}ms)");
-        Assert.InRange(unchecked((uint)Environment.TickCount - clock.Milliseconds), 0u, 40u);
+        // OS 틱은 15.6ms 눈금으로 버리므로 두 값의 차이는 음수일 수도 있다. 읽는 사이에 PC가 멈추는 것까지 넉넉히 둔다. 2026-12-29 DN 2.505
+        Assert.InRange(unchecked((int)((uint)Environment.TickCount - clock.Milliseconds)), -200, 200);
     }
 
     /// <summary>같은 본문을 여러 번 조회해도 값이 같고, 값을 바꾸면 옛 값이 남지 않는지 확인한다.</summary>

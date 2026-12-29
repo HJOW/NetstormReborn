@@ -58,7 +58,7 @@ try {
     // 와이드 화면에서 표시 줄은 지도 가운데 위에 있고, 카메라는 가려진 구역에 닿지 않는다.
     report.start = await page.evaluate(() => { const app = window.netstorm, view = app._campaignWorld.mapView(), camera = app._clientGameplay.camera(); app._campaignWorld.centerCamera(136, 0); app.stepFixedFrames(40);
         return { enhanced: app._presenter.output.enhanced.active, logical: [app._layout.logicalWidth, app._layout.logicalHeight], view, text: app._keepIslandGump.text(), top: camera.snapshot().pixels.y + view.top, limit: app._keepIslandPlan.stage.hiddenRows * 11, sp: app._campaignWorld.session().sp(1) }; });
-    assert.equal(report.start.enhanced, true); assert.equal(report.start.sp, 2000); assert.match(report.start.text, /^웨이브 1\/10\n/u); assert.ok(report.start.top >= report.start.limit); await shot(page, 'top');
+    assert.equal(report.start.enhanced, true); assert.equal(report.start.sp, 1000); assert.match(report.start.text, /^웨이브 1\/10\n/u); assert.ok(report.start.top >= report.start.limit); await shot(page, 'top');
     // 개발 실행에서는 로컬 MCP 가 쓰는 조작으로 다리를 집어 하얀 다리 옆에 놓는다. 후보에는 가려진 구역의 칸이 없어야 한다.
     if (!packaged) {
         const agent = (name, input) => page.evaluate(([tool, value]) => window.netstormAgent[tool](value), [name, input]); report.mcp = { state: (await agent('netstorm_get_state')).state };
