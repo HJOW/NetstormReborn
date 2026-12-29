@@ -448,9 +448,9 @@ Hinweis: Sie können verwenden <c>.zurück</c> statt <c>.format</c> da es das Gl
 <h3>Was ist der Chat-Helfer?</h3>
 Der Chat-Helfer ist die kleine Schaltfläche links daneben <a href="#chatViewHelp">Chat-Fenster</a>. Wenn Sie darauf klicken, wird ein Menü mit Funktionen und Optionen angezeigt, mit denen Sie entscheiden können, was Sie im Chat-Fenster sehen können, und die Ihnen dabei helfen, Effekte für Ihren eigenen Text zu erstellen.
 <p>
-<h3>Formatieren</h3>
-Das Menü „Format“ bietet Ihnen zwei Optionen: <c>Bearbeiten Sie das Rückformat</c>, und <c>Frontformat bearbeiten</c>. <c>Bearbeiten Sie das Rückformat</c>
-Öffnet ein Textfeld, in das Sie den Text und die Codes eingeben können, die vor Ihrem Namen im Chatfenster angezeigt werden sollen. <c>Frontformat bearbeiten</c> Öffnet ebenfalls ein Textfeld, ermöglicht Ihnen aber stattdessen die Eingabe des Textes und der Codes, die vor Ihrem Namen im angezeigt werden sollen <a href="#chatViewHelp">Chat-Fenster</a>.<br>
+<h3>Format</h3>
+Das Menü „Format“ bietet Ihnen zwei Optionen: <c>Back-Format bearbeiten</c>, und <c>Front-Format bearbeiten</c>. <c>Back-Format bearbeiten</c>
+Öffnet ein Textfeld, in das Sie den Text und die Codes eingeben können, die vor Ihrem Namen im Chatfenster angezeigt werden sollen. <c>Front-Format bearbeiten</c> Öffnet ebenfalls ein Textfeld, ermöglicht Ihnen aber stattdessen die Eingabe des Textes und der Codes, die vor Ihrem Namen im angezeigt werden sollen <a href="#chatViewHelp">Chat-Fenster</a>.<br>
 <br>
 Dies ist eine alternative Möglichkeit zur Verwendung der Befehle .back, .format und .front.
 <p>
@@ -465,10 +465,10 @@ Im Menü „Chat-Effekte“ können Sie entscheiden, welche Effekte angezeigt we
 <p>
 <c>Geprägten Versatz zulassen:</c> Wenn Sie diese Option deaktivieren, werden keine angepassten Prägeeffekte angezeigt (diejenigen, die das verwenden). ~~[E.X#xY#] Befehl)
 <p>
-<h3>Chat-Steuerelemente</h3>
+<h3>Chat-Einstellungen</h3>
 Diese Optionen sind nur innerhalb eines Spiels verfügbar und ermöglichen es Ihnen zu entscheiden, von welchen Kanälen Sie Text empfangen können und welche Aktionen ausgeführt werden sollen, wenn eine neue Nachricht empfangen wird.
 <p>
-<h3>Kanalsteuerung</h3>
+<h3>Kanaleinstellungen</h3>
 <c>Allgemeiner Kanal anzeigen:</c> Wenn Sie dies deaktivieren, erhalten Sie keine SMS, die an alle gesendet wird.
 <p>
 <c>Allies-Kanal anzeigen:</c> Wenn Sie dies deaktivieren, erhalten Sie keinen Text, der über gesendet wird <c>VERBÜNDETE:</c> Kanal.
@@ -477,7 +477,7 @@ Diese Optionen sind nur innerhalb eines Spiels verfügbar und ermöglichen es Ih
 <p>
 <c>Flüsterkanal anzeigen:</c> Wenn Sie dies deaktivieren, erhalten Sie keine SMS von jemandem, der Ihnen etwas zuflüstert.
 <p>
-<h3>Spielersteuerung</h3>
+<h3>Spielereinstellungen</h3>
 <c>Verbündeten-Chat anzeigen:</c> Wenn Sie dies deaktivieren, erhalten Sie innerhalb eines Spiels keine Textnachrichten von Ihren Verbündeten.
 <p>
 <c>Gegner-Chat anzeigen:</c> Wenn Sie dies deaktivieren, erhalten Sie innerhalb eines Spiels keine Textnachrichten von Ihren Feinden.
@@ -489,7 +489,7 @@ Diese Optionen sind nur innerhalb eines Spiels verfügbar und ermöglichen es Ih
 <p>
 <c>Ton bei Nachricht abspielen:</c> Wenn Sie dies deaktivieren, werden keine Töne abgespielt, wenn eine Nachricht empfangen wird.
 <p>
-<h3>Einfügen</h3>
+<h3>Einsetzen</h3>
 Mit diesem Menü können Sie bestimmte Codes in das Chat-Fenster einfügen, die die Farben Ihres Textes ändern oder ihm bestimmte Effekte verleihen. Wie Sie diese verwenden, erfahren Sie im <a href="#formatCommandHelp">.format-Abschnitt</a>. Dies sind die Menüs:
 <p>
 <c>Textfarben:</c> In diesem Menü können Sie Farben aus den 255 verfügbaren Farben einfügen.

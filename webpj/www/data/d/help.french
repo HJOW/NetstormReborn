@@ -449,9 +449,9 @@ Remarque : vous pouvez utiliser <c>.retour</c> au lieu de <c>.format</c> car cel
 <h3>Qu'est-ce que l'assistant de chat ?</h3>
 Le Chat Helper est le petit bouton à gauche du <a href="#chatViewHelp">Fenêtre de discussion</a>. En cliquant dessus, un menu de fonctions et d'options apparaît pour vous permettre de décider de ce que vous pouvez voir dans la fenêtre de discussion et pour vous aider à créer des effets pour votre propre texte.
 <p>
-<h3>Formater</h3>
-Le menu Format vous propose deux options : <c>Modifier le format arrière</c>, et <c>Modifier le format du recto</c>. <c>Modifier le format arrière</c>
-fait apparaître une zone de texte dans laquelle vous pouvez mettre le texte et les codes que vous souhaitez voir apparaître avant votre nom dans la fenêtre de discussion. <c>Modifier le format du recto</c> fait également apparaître une zone de texte, mais vous permet à la place de saisir le texte et les codes que vous souhaitez voir apparaître devant votre nom dans le <a href="#chatViewHelp">Fenêtre de discussion</a>.<br>
+<h3>Format</h3>
+Le menu Format vous propose deux options : <c>Modifier le format Back</c>, et <c>Modifier le format Front</c>. <c>Modifier le format Back</c>
+fait apparaître une zone de texte dans laquelle vous pouvez mettre le texte et les codes que vous souhaitez voir apparaître avant votre nom dans la fenêtre de discussion. <c>Modifier le format Front</c> fait également apparaître une zone de texte, mais vous permet à la place de saisir le texte et les codes que vous souhaitez voir apparaître devant votre nom dans le <a href="#chatViewHelp">Fenêtre de discussion</a>.<br>
 <br>
 Il s'agit d'une manière alternative d'utiliser les commandes .back, .format et .front.
 <p>
@@ -466,10 +466,10 @@ Le menu Effets du chat vous permet de décider quels effets seront affichés ou 
 <p>
 <c>Autoriser le décalage en relief :</c> La désactivation de cette option empêchera l'affichage des effets de relief ajustés (ceux qui utilisent le ~~Commande [E.X#xY#])
 <p>
-<h3>Contrôles de discussion</h3>
+<h3>Réglages de discussion</h3>
 Ces options ne sont disponibles que dans un jeu et vous permettent de décider de quels canaux vous pouvez recevoir du texte et quelles actions doivent être effectuées lorsqu'un nouveau message est reçu.
 <p>
-<h3>Contrôles des chaînes</h3>
+<h3>Réglages des canaux</h3>
 <c>Afficher la chaîne générale :</c> Désactiver cela signifie que vous ne recevez pas de texte envoyé à tout le monde.
 <p>
 <c>Afficher la chaîne des alliés :</c> Désactiver cela signifie que vous ne recevez pas de texte envoyé via le <c>ALLIÉS :</c> Canal.
@@ -478,7 +478,7 @@ Ces options ne sont disponibles que dans un jeu et vous permettent de décider d
 <p>
 <c>Afficher la chaîne Whisper :</c> Désactiver cela signifie que vous ne recevrez aucun message de quiconque vous chuchotant.
 <p>
-<h3>Contrôles du joueur</h3>
+<h3>Réglages des joueurs</h3>
 <c>Afficher le chat des alliés :</c> Désactiver cela signifie que vous ne recevez pas de SMS de vos alliés dans une partie.
 <p>
 <c>Afficher le chat des ennemis :</c> Désactiver cela signifie que vous ne recevez pas de texte de vos ennemis dans une partie.

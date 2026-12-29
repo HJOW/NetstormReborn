@@ -2692,8 +2692,8 @@
       "path": "d/xlat.korean",
       "source": "webpj/translations/xlat.korean",
       "bundle": "korean",
-      "size": 48130,
-      "sha256": "81b1284b96365dfb5a01a2a8591f127c9769e7345f02e562701873ca6e9104ab",
+      "size": 48799,
+      "sha256": "d1de9fd5c833919db03189fdcdff4d8f1813455658497937b72bfb8a48a57c0a",
       "use": "한국어 UI 문자열 번역표(원본 xlat 형식, UTF-8): 메뉴·도움말 라벨과 미션 설치의 플레이어 이름"
     },
     {
@@ -3044,8 +3044,8 @@
       "path": "d/xlat.japanese",
       "source": "assets/lang/japanese/xlat.japanese",
       "bundle": "japanese",
-      "size": 43958,
-      "sha256": "141d9f5088c0500b023ba23bdb9c1ecfe73575391e3cad064856caab7bc3ba03",
+      "size": 63360,
+      "sha256": "ad4217f88a4a3b10c894cbee9644486b2a57a6622e3b10fdc56b43e60677b948",
       "use": "공용 일본어 UI/튜토리얼 안내39키 번역표(UTF-8)"
     },
     {
@@ -3396,8 +3396,8 @@
       "path": "d/xlat.german",
       "source": "assets/lang/german/xlat.german",
       "bundle": "german",
-      "size": 40958,
-      "sha256": "3d5d3a038b52d9bcaacd56c1c23aa4d34b20bcb202f10438915ed7ee421e38fe",
+      "size": 59712,
+      "sha256": "1108f06a1f7e398f55038e7a064a306117745add1b70ebf8590e5dd103d330df",
       "use": "공통 UI/튜토리얼 조건 안내39키 번역표"
     },
     {
@@ -3540,8 +3540,8 @@
       "path": "d/help.german",
       "source": "assets/lang/german/d/help.german",
       "bundle": "german",
-      "size": 142575,
-      "sha256": "0e60a59cd4ccf9e499530ab436dbc67623bd44ed9fb7fc39652ed07ca652bb4b",
+      "size": 142563,
+      "sha256": "3d3d05a23eaceca2064717f67f128bc65ee904d1d4ed20c2d0c097c0c18ddfe4",
       "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
     },
     {
@@ -3653,7 +3653,7 @@
       "source": "assets/lang/german/d/tell.german",
       "bundle": "german",
       "size": 74201,
-      "sha256": "23fdb6c72ec553d1ee3e24edf7bc0e9393f589ecc2e8cf4b74ef5bbaaf326b1f",
+      "sha256": "4f92d6838486e46b9cc8364aef6c0c29ae3dd773c110711328eff30195c3dced",
       "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
     },
     {
@@ -3748,8 +3748,8 @@
       "path": "d/xlat.french",
       "source": "assets/lang/french/xlat.french",
       "bundle": "french",
-      "size": 41218,
-      "sha256": "9baa3865e8077238e0a60212d91873a94733333a19b06278396074ef8911b350",
+      "size": 59417,
+      "sha256": "e26bd32351e90e5c52a9e2bc16c03139b750bffaabb8daffaedbcb2b5e915a95",
       "use": "공통 UI/튜토리얼 조건 안내39키 번역표"
     },
     {
@@ -3892,8 +3892,8 @@
       "path": "d/help.french",
       "source": "assets/lang/french/d/help.french",
       "bundle": "french",
-      "size": 138777,
-      "sha256": "98b6c92291605b5d0416b509b8c3cb287b2e5b21e46078079171db75f82b61e3",
+      "size": 138758,
+      "sha256": "b53bd85b014c46b5112972efdc76e5f91e62673043636db0cfafd500b344a49c",
       "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
     },
     {
@@ -4100,8 +4100,8 @@
       "path": "d/xlat.spanish",
       "source": "assets/lang/spanish/xlat.spanish",
       "bundle": "spanish",
-      "size": 40720,
-      "sha256": "260e92b76632e86ddf3ddb0cd34b9a9c3f81cba539ea22af296c509ffe07fbd3",
+      "size": 58019,
+      "sha256": "92423f58deb401a9eb588d3f2839b9f7e48b88e30f21e473bca90221c68b4e04",
       "use": "공통 UI/튜토리얼 조건 안내39키 번역표"
     },
     {
@@ -4244,8 +4244,8 @@
       "path": "d/help.spanish",
       "source": "assets/lang/spanish/d/help.spanish",
       "bundle": "spanish",
-      "size": 131686,
-      "sha256": "e642a8474ba1b75c8845adc02aeb9086c1d69c37f33f3ebeebcf1bec85706694",
+      "size": 131676,
+      "sha256": "993f6ead865d6dfc801853c9a2b24d55337edfd8104e7cd66b7e33f8325df424",
       "use": "공통 공식43본문. 명령/초기값 보존·출처는 공통 provenance.json 참조"
     },
     {

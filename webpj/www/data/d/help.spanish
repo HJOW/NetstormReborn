@@ -450,8 +450,8 @@ Nota: Puedes usar <c>.volver</c> en lugar de <c>.formato</c> ya que hará lo mis
 El Chat Helper es el pequeño botón a la izquierda del <a href="#chatViewHelp">Ventana de conversación</a>. Al hacer clic en él, aparece un menú de funciones y opciones que le permitirán decidir qué puede ver en la ventana de chat y le ayudarán a crear efectos para su propio texto.
 <p>
 <h3>Formato</h3>
-El menú Formato le ofrece dos opciones: <c>Editar formato atrás</c>, y <c>Editar formato frontal</c>. <c>Editar formato atrás</c>
-Aparece un cuadro de texto en el que puede colocar el texto y los códigos que desea que aparezcan antes de su nombre en la ventana de chat. <c>Editar formato frontal</c> también muestra un cuadro de texto, pero en su lugar le permite ingresar el texto y los códigos que desea que aparezcan delante de su nombre en el <a href="#chatViewHelp">Ventana de conversación</a>.<br>
+El menú Formato le ofrece dos opciones: <c>Editar formato Back</c>, y <c>Editar formato Front</c>. <c>Editar formato Back</c>
+Aparece un cuadro de texto en el que puede colocar el texto y los códigos que desea que aparezcan antes de su nombre en la ventana de chat. <c>Editar formato Front</c> también muestra un cuadro de texto, pero en su lugar le permite ingresar el texto y los códigos que desea que aparezcan delante de su nombre en el <a href="#chatViewHelp">Ventana de conversación</a>.<br>
 <br>
 Esta es una forma alternativa de utilizar los comandos .back, .format y .front.
 <p>
@@ -466,10 +466,10 @@ El menú Efectos de chat le permite decidir qué efectos se mostrarán o no y si
 <p>
 <c>Permitir desplazamiento en relieve:</c> Desactivar esto evitará que se muestren los efectos de relieve ajustados (aquellos que usan el ~~comando [E.X#xY#])
 <p>
-<h3>Controles de chat</h3>
+<h3>Ajustes del chat</h3>
 Estas opciones solo están disponibles dentro de un juego y te permiten decidir de qué canales puedes recibir mensajes de texto y qué acciones se deben realizar cuando se recibe un nuevo mensaje.
 <p>
-<h3>Controles de canal</h3>
+<h3>Ajustes de canales</h3>
 <c>Mostrar canal general:</c> Deshabilitar esto significa que no recibirás mensajes de texto que se envíen a todos.
 <p>
 <c>Mostrar canal aliados:</c> Deshabilitar esto significa que no recibirá el texto que se envía a través del <c>ALIADOS:</c> Canal.
@@ -478,7 +478,7 @@ Estas opciones solo están disponibles dentro de un juego y te permiten decidir 
 <p>
 <c>Mostrar canal de susurros:</c> Deshabilitar esto significa que no recibirás mensajes de texto de nadie que te susurre.
 <p>
-<h3>Controles del jugador</h3>
+<h3>Ajustes de jugadores</h3>
 <c>Mostrar chat de aliados:</c> Deshabilitar esto significa que no recibirás mensajes de texto de tus aliados dentro de un juego.
 <p>
 <c>Mostrar chat de enemigos:</c> Deshabilitar esto significa que no recibirás mensajes de texto de tus enemigos dentro de un juego.

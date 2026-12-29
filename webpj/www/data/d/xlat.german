@@ -3916,3 +3916,1451 @@ Use Enhanced Assets
 ---
 Verbesserte Grafiken verwenden
 ===
+
+***
+~[Imana.%d] Build %s%s
+---
+~[Imana.%d] Errichtung von %s%s
+===
+
+***
+~E~wGame Paused!
+---
+~E~wPause!
+===
+
+***
+~E~wGame started!
+---
+~E~wSpiel gestartet!
+===
+
+***
+~E~wGame completed!
+---
+~E~wSpiel abgeschlossen!
+===
+
+***
+~E~rYour island is under attack!
+---
+~E~rIhre Insel wird angegriffen!
+===
+
+***
+~E~rYour units are under attack!
+---
+~E~rIhre Einheiten werden angegriffen!
+===
+
+***
+~E~rA Spell was collected 
+---
+~E~rEin Zauberspruch wurde eingesammelt 
+===
+
+***
+~E~wResource Injection of %d sp was received
+---
+~E~wRessourcenzufuhr von %d sp erhalten
+===
+
+***
+~E~yGame Time~r:~w %d:%02d:%02d
+---
+~E~ySpielzeit~r:~w %d:%02d:%02d
+===
+
+***
+~E~w%s is present
+---
+~E~w%s ist anwesend
+===
+
+***
+ADVANCE TO RANK %d!!
+---
+AUF RANG %d VORRÜCKEN!!
+===
+
+***
+Altar at Max %sLevel
+---
+Altar auf max. %sLevel
+===
+
+***
+Version: ~i%d.%d~.
+
+---
+Version: ~i%d.%d~.
+
+===
+
+***
+~E~b%s~w has disconnected
+---
+~E~b%s~w ist offline
+===
+
+***
+~E~b%s~w is present
+---
+~E~b%s~w ist anwesend
+===
+
+***
+~E~b%s~w sent you %d Storm Power
+---
+~E~b%s~w hat Ihnen %d Sturmkraft übersandt
+===
+
+***
+~E~b%s~w wishes to declare a Draw
+---
+~E~b%s~w möchte Pattsituation erklären
+===
+
+***
+~E~r%s~w has disconnected
+---
+~E~r%s~w ist offline
+===
+
+***
+~E~r%s~w is present
+---
+~E~r%s~w ist anwesend
+===
+
+***
+~E~r%s~w sent you %d Storm Power
+---
+~E~r%s~w hat Ihnen %d Sturmkraft übersandt
+===
+
+***
+~E~r%s~w wishes to declare a Draw
+---
+~E~r%s~w möchte Pattsituation erklären
+===
+
+***
+~E~w%s~w has disconnected
+---
+~E~w%s~w ist offline
+===
+
+***
+~E~w%s~w is present
+---
+~E~w%s~w ist anwesend
+===
+
+***
+~E~w%s~w sent you %d Storm Power
+---
+~E~w%s~w hat Ihnen %d Sturmkraft übersandt
+===
+
+***
+~E~w%s~w wishes to declare a Draw
+---
+~E~w%s~w möchte Pattsituation erklären
+===
+
+***
+~E~g%s~w has disconnected
+---
+~E~g%s~w ist offline
+===
+
+***
+~E~g%s~w is present
+---
+~E~g%s~w ist anwesend
+===
+
+***
+~E~g%s~w sent you %d Storm Power
+---
+~E~g%s~w hat Ihnen %d Sturmkraft übersandt
+===
+
+***
+~E~g%s~w wishes to declare a Draw
+---
+~E~g%s~w möchte Pattsituation erklären
+===
+
+***
+~E~m%s~w has disconnected
+---
+~E~m%s~w ist offline
+===
+
+***
+~E~m%s~w is present
+---
+~E~m%s~w ist anwesend
+===
+
+***
+~E~m%s~w sent you %d Storm Power
+---
+~E~m%s~w hat Ihnen %d Sturmkraft übersandt
+===
+
+***
+~E~m%s~w wishes to declare a Draw
+---
+~E~m%s~w möchte Pattsituation erklären
+===
+
+***
+~E~y%s~w has disconnected
+---
+~E~y%s~w ist offline
+===
+
+***
+~E~y%s~w is present
+---
+~E~y%s~w ist anwesend
+===
+
+***
+~E~y%s~w sent you %d Storm Power
+---
+~E~y%s~w hat Ihnen %d Sturmkraft übersandt
+===
+
+***
+~E~y%s~w wishes to declare a Draw
+---
+~E~y%s~w möchte Pattsituation erklären
+===
+
+***
+~E~l%s~w has disconnected
+---
+~E~l%s~w ist offline
+===
+
+***
+~E~l%s~w is present
+---
+~E~l%s~w ist anwesend
+===
+
+***
+~E~l%s~w sent you %d Storm Power
+---
+~E~l%s~w hat Ihnen %d Sturmkraft übersandt
+===
+
+***
+~E~l%s~w wishes to declare a Draw
+---
+~E~l%s~w möchte Pattsituation erklären
+===
+
+***
+~E~o%s~w has disconnected
+---
+~E~o%s~w ist offline
+===
+
+***
+~E~o%s~w is present
+---
+~E~o%s~w ist anwesend
+===
+
+***
+~E~o%s~w sent you %d Storm Power
+---
+~E~o%s~w hat Ihnen %d Sturmkraft übersandt
+===
+
+***
+~E~o%s~w wishes to declare a Draw
+---
+~E~o%s~w möchte Pattsituation erklären
+===
+
+***
+~E~b%s~w not responding
+---
+~E~b%s~w antwortet nicht
+===
+
+***
+~E~b%s~w Cheated
+---
+~E~b%s~w hat gemogelt
+===
+
+***
+~E~r%s~w not responding
+---
+~E~r%s~w antwortet nicht
+===
+
+***
+~E~r%s~w Cheated
+---
+~E~r%s~w hat gemogelt
+===
+
+***
+~E~w%s~w not responding
+---
+~E~w%s~w antwortet nicht
+===
+
+***
+~E~w%s~w Cheated
+---
+~E~w%s~w hat gemogelt
+===
+
+***
+~E~u%s~w not responding
+---
+~E~u%s~w antwortet nicht
+===
+
+***
+~E~u%s~w Cheated
+---
+~E~u%s~w hat gemogelt
+===
+
+***
+~E~m%s~w not responding
+---
+~E~m%s~w antwortet nicht
+===
+
+***
+~E~m%s~w Cheated
+---
+~E~m%s~w hat gemogelt
+===
+
+***
+~E~y%s~w not responding
+---
+~E~y%s~w antwortet nicht
+===
+
+***
+~E~y%s~w Cheated
+---
+~E~y%s~w hat gemogelt
+===
+
+***
+~E~l%s~w not responding
+---
+~E~l%s~w antwortet nicht
+===
+
+***
+~E~l%s~w Cheated
+---
+~E~l%s~w hat gemogelt
+===
+
+***
+~E~o%s~w not responding
+---
+~E~o%s~w antwortet nicht
+===
+
+***
+~E~o%s~w Cheated
+---
+~E~o%s~w hat gemogelt
+===
+
+***
+~E~b%s~w and ~r%s~w are now Allies
+---
+~E~b%s~w und ~r%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~b%s~w and ~r%s~w have broken their Alliance
+---
+~E~b%s~w und ~r%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~b%s~w and ~w%s~w are now Allies
+---
+~E~b%s~w und ~w%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~b%s~w and ~w%s~w have broken their Alliance
+---
+~E~b%s~w und ~w%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~b%s~w and ~g%s~w are now Allies
+---
+~E~b%s~w und ~g%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~b%s~w and ~g%s~w have broken their Alliance
+---
+~E~b%s~w und ~g%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~b%s~w and ~m%s~w are now Allies
+---
+~E~b%s~w und ~m%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~b%s~w and ~m%s~w have broken their Alliance
+---
+~E~b%s~w und ~m%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~b%s~w and ~y%s~w are now Allies
+---
+~E~b%s~w und ~y%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~b%s~w and ~y%s~w have broken their Alliance
+---
+~E~b%s~w und ~y%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~b%s~w and ~l%s~w are now Allies
+---
+~E~b%s~w und ~l%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~b%s~w and ~l%s~w have broken their Alliance
+---
+~E~b%s~w und ~l%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~b%s~w and ~o%s~w are now Allies
+---
+~E~b%s~w und ~o%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~b%s~w and ~o%s~w have broken their Alliance
+---
+~E~b%s~w und ~o%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~r%s~w and ~b%s~w are now Allies
+---
+~E~r%s~w und ~b%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~r%s~w and ~b%s~w have broken their Alliance
+---
+~E~r%s~w und ~b%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~r%s~w and ~w%s~w are now Allies
+---
+~E~r%s~w und ~w%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~r%s~w and ~w%s~w have broken their Alliance
+---
+~E~r%s~w und ~w%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~r%s~w and ~g%s~w are now Allies
+---
+~E~r%s~w und ~g%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~r%s~w and ~g%s~w have broken their Alliance
+---
+~E~r%s~w und ~g%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~r%s~w and ~m%s~w are now Allies
+---
+~E~r%s~w und ~m%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~r%s~w and ~m%s~w have broken their Alliance
+---
+~E~r%s~w und ~m%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~r%s~w and ~y%s~w are now Allies
+---
+~E~r%s~w und ~y%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~r%s~w and ~y%s~w have broken their Alliance
+---
+~E~r%s~w und ~y%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~r%s~w and ~l%s~w are now Allies
+---
+~E~r%s~w und ~l%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~r%s~w and ~l%s~w have broken their Alliance
+---
+~E~r%s~w und ~l%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~r%s~w and ~o%s~w are now Allies
+---
+~E~r%s~w und ~o%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~r%s~w and ~o%s~w have broken their Alliance
+---
+~E~r%s~w und ~o%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~w%s~w and ~b%s~w are now Allies
+---
+~E~w%s~w und ~b%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~w%s~w and ~b%s~w have broken their Alliance
+---
+~E~w%s~w und ~b%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~w%s~w and ~r%s~w are now Allies
+---
+~E~w%s~w und ~r%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~w%s~w and ~r%s~w have broken their Alliance
+---
+~E~w%s~w und ~r%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~w%s~w and ~g%s~w are now Allies
+---
+~E~w%s~w und ~g%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~w%s~w and ~g%s~w have broken their Alliance
+---
+~E~w%s~w und ~g%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~w%s~w and ~m%s~w are now Allies
+---
+~E~w%s~w und ~m%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~w%s~w and ~m%s~w have broken their Alliance
+---
+~E~w%s~w und ~m%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~w%s~w and ~y%s~w are now Allies
+---
+~E~w%s~w und ~y%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~w%s~w and ~y%s~w have broken their Alliance
+---
+~E~w%s~w und ~y%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~w%s~w and ~l%s~w are now Allies
+---
+~E~w%s~w und ~l%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~w%s~w and ~l%s~w have broken their Alliance
+---
+~E~w%s~w und ~l%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~w%s~w and ~o%s~w are now Allies
+---
+~E~w%s~w und ~o%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~w%s~w and ~o%s~w have broken their Alliance
+---
+~E~w%s~w und ~o%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~g%s~w and ~b%s~w are now Allies
+---
+~E~g%s~w und ~b%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~g%s~w and ~b%s~w have broken their Alliance
+---
+~E~g%s~w und ~b%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~g%s~w and ~r%s~w are now Allies
+---
+~E~g%s~w und ~r%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~g%s~w and ~r%s~w have broken their Alliance
+---
+~E~g%s~w und ~r%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~g%s~w and ~w%s~w are now Allies
+---
+~E~g%s~w und ~w%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~g%s~w and ~w%s~w have broken their Alliance
+---
+~E~g%s~w und ~w%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~g%s~w and ~m%s~w are now Allies
+---
+~E~g%s~w und ~m%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~g%s~w and ~m%s~w have broken their Alliance
+---
+~E~g%s~w und ~m%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~g%s~w and ~y%s~w are now Allies
+---
+~E~g%s~w und ~y%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~g%s~w and ~y%s~w have broken their Alliance
+---
+~E~g%s~w und ~y%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~g%s~w and ~l%s~w are now Allies
+---
+~E~g%s~w und ~l%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~g%s~w and ~l%s~w have broken their Alliance
+---
+~E~g%s~w und ~l%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~g%s~w and ~o%s~w are now Allies
+---
+~E~g%s~w und ~o%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~g%s~w and ~o%s~w have broken their Alliance
+---
+~E~g%s~w und ~o%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~m%s~w and ~b%s~w are now Allies
+---
+~E~m%s~w und ~b%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~m%s~w and ~b%s~w have broken their Alliance
+---
+~E~m%s~w und ~b%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~m%s~w and ~r%s~w are now Allies
+---
+~E~m%s~w und ~r%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~m%s~w and ~r%s~w have broken their Alliance
+---
+~E~m%s~w und ~r%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~m%s~w and ~w%s~w are now Allies
+---
+~E~m%s~w und ~w%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~m%s~w and ~w%s~w have broken their Alliance
+---
+~E~m%s~w und ~w%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~m%s~w and ~g%s~w are now Allies
+---
+~E~m%s~w und ~g%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~m%s~w and ~g%s~w have broken their Alliance
+---
+~E~m%s~w und ~g%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~m%s~w and ~y%s~w are now Allies
+---
+~E~m%s~w und ~y%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~m%s~w and ~y%s~w have broken their Alliance
+---
+~E~m%s~w und ~y%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~m%s~w and ~l%s~w are now Allies
+---
+~E~m%s~w und ~l%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~m%s~w and ~l%s~w have broken their Alliance
+---
+~E~m%s~w und ~l%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~m%s~w and ~o%s~w are now Allies
+---
+~E~m%s~w und ~o%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~m%s~w and ~o%s~w have broken their Alliance
+---
+~E~m%s~w und ~o%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~y%s~w and ~b%s~w are now Allies
+---
+~E~y%s~w und ~b%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~y%s~w and ~b%s~w have broken their Alliance
+---
+~E~y%s~w und ~b%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~y%s~w and ~r%s~w are now Allies
+---
+~E~y%s~w und ~r%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~y%s~w and ~r%s~w have broken their Alliance
+---
+~E~y%s~w und ~r%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~y%s~w and ~w%s~w are now Allies
+---
+~E~y%s~w und ~w%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~y%s~w and ~w%s~w have broken their Alliance
+---
+~E~y%s~w und ~w%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~y%s~w and ~g%s~w are now Allies
+---
+~E~y%s~w und ~g%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~y%s~w and ~g%s~w have broken their Alliance
+---
+~E~y%s~w und ~g%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~y%s~w and ~m%s~w are now Allies
+---
+~E~y%s~w und ~m%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~y%s~w and ~m%s~w have broken their Alliance
+---
+~E~y%s~w und ~m%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~y%s~w and ~l%s~w are now Allies
+---
+~E~y%s~w und ~l%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~y%s~w and ~l%s~w have broken their Alliance
+---
+~E~y%s~w und ~l%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~y%s~w and ~o%s~w are now Allies
+---
+~E~y%s~w und ~o%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~y%s~w and ~o%s~w have broken their Alliance
+---
+~E~y%s~w und ~o%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~l%s~w and ~b%s~w are now Allies
+---
+~E~l%s~w und ~b%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~l%s~w and ~b%s~w have broken their Alliance
+---
+~E~l%s~w und ~b%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~l%s~w and ~r%s~w are now Allies
+---
+~E~l%s~w und ~r%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~l%s~w and ~r%s~w have broken their Alliance
+---
+~E~l%s~w und ~r%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~l%s~w and ~w%s~w are now Allies
+---
+~E~l%s~w und ~w%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~l%s~w and ~w%s~w have broken their Alliance
+---
+~E~l%s~w und ~w%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~l%s~w and ~g%s~w are now Allies
+---
+~E~l%s~w und ~g%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~l%s~w and ~g%s~w have broken their Alliance
+---
+~E~l%s~w und ~g%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~l%s~w and ~m%s~w are now Allies
+---
+~E~l%s~w und ~m%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~l%s~w and ~m%s~w have broken their Alliance
+---
+~E~l%s~w und ~m%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~l%s~w and ~y%s~w are now Allies
+---
+~E~l%s~w und ~y%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~l%s~w and ~y%s~w have broken their Alliance
+---
+~E~l%s~w und ~y%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~l%s~w and ~o%s~w are now Allies
+---
+~E~l%s~w und ~o%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~l%s~w and ~o%s~w have broken their Alliance
+---
+~E~l%s~w und ~o%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~o%s~w and ~b%s~w are now Allies
+---
+~E~o%s~w und ~b%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~o%s~w and ~b%s~w have broken their Alliance
+---
+~E~o%s~w und ~b%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~o%s~w and ~r%s~w are now Allies
+---
+~E~o%s~w und ~r%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~o%s~w and ~r%s~w have broken their Alliance
+---
+~E~o%s~w und ~r%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~o%s~w and ~w%s~w are now Allies
+---
+~E~o%s~w und ~w%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~o%s~w and ~w%s~w have broken their Alliance
+---
+~E~o%s~w und ~w%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~o%s~w and ~g%s~w are now Allies
+---
+~E~o%s~w und ~g%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~o%s~w and ~g%s~w have broken their Alliance
+---
+~E~o%s~w und ~g%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~o%s~w and ~m%s~w are now Allies
+---
+~E~o%s~w und ~m%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~o%s~w and ~m%s~w have broken their Alliance
+---
+~E~o%s~w und ~m%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~o%s~w and ~y%s~w are now Allies
+---
+~E~o%s~w und ~y%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~o%s~w and ~y%s~w have broken their Alliance
+---
+~E~o%s~w und ~y%s~w haben ihre Allianz aufgelöst
+===
+
+***
+~E~o%s~w and ~l%s~w are now Allies
+---
+~E~o%s~w und ~l%s~w haben eine Allianz geschlossen
+===
+
+***
+~E~o%s~w and ~l%s~w have broken their Alliance
+---
+~E~o%s~w und ~l%s~w haben ihre Allianz aufgelöst
+===
+
+***
+Chat Helper
+---
+Chat-Helfer
+===
+
+***
+Chat Helper:
+---
+Chat-Helfer:
+===
+
+***
+Send X Storm Power
+---
+Sturmkraft senden
+===
+
+***
+Please type your back format.
+---
+Bitte das Back-Format eingeben.
+===
+
+***
+Please type your front format.
+---
+Bitte das Front-Format eingeben.
+===
+
+***
+Edit Back Format
+---
+Back-Format bearbeiten
+===
+
+***
+Edit Front Format
+---
+Front-Format bearbeiten
+===
+
+***
+Format
+---
+Format
+===
+
+***
+Allow Chat Sound
+---
+Chat-Sounds zulassen
+===
+
+***
+Allow Background Colors
+---
+Hintergrundfarben zulassen
+===
+
+***
+Allow Foreground Colors
+---
+Textfarben zulassen
+===
+
+***
+Allow Embossed Offset
+---
+Relief-Versatz zulassen
+===
+
+***
+Chat Effects 
+---
+Chat-Effekte 
+===
+
+***
+Show General Channel
+---
+Allgemeinen Kanal anzeigen
+===
+
+***
+Show Allies Channel
+---
+Verbündetenkanal anzeigen
+===
+
+***
+Show Observer Channel
+---
+Beobachterkanal anzeigen
+===
+
+***
+Show Whisper Channel
+---
+Flüsterkanal anzeigen
+===
+
+***
+Channel Controls
+---
+Kanaleinstellungen
+===
+
+***
+Show Allies Chat
+---
+Chat der Verbündeten anzeigen
+===
+
+***
+Show Enemies Chat
+---
+Chat der Feinde anzeigen
+===
+
+***
+Show Observers Chat
+---
+Chat der Beobachter anzeigen
+===
+
+***
+Player Controls
+---
+Spielereinstellungen
+===
+
+***
+Open Window on Message
+---
+Fenster bei Nachricht öffnen
+===
+
+***
+Play sound on Message
+---
+Ton bei Nachricht abspielen
+===
+
+***
+Chat Controls
+---
+Chat-Einstellungen
+===
+
+***
+Text Colors
+---
+Textfarben
+===
+
+***
+Background Colors
+---
+Hintergrundfarben
+===
+
+***
+Icons
+---
+Symbole
+===
+
+***
+KeyWords
+---
+Schlüsselwörter
+===
+
+***
+~BBold
+---
+~BFett
+===
+
+***
+~EEmboss
+---
+~ERelief
+===
+
+***
+~IItalic
+---
+~IKursiv
+===
+
+***
+~SStrikeout
+---
+~SDurchgestrichen
+===
+
+***
+~UUnderline
+---
+~UUnterstrichen
+===
+
+***
+~.Reset Style
+---
+~.Stil zurücksetzen
+===
+
+***
+~NReset Color & Emboss
+---
+~NFarbe & Relief zurücksetzen
+===
+
+***
+~*Reset to Default
+---
+~*Auf Standard zurücksetzen
+===
+
+***
+Styles
+---
+Stile
+===
+
+***
+~kBlack
+---
+~kSchwarz
+===
+
+***
+~xBrown
+---
+~xBraun
+===
+
+***
+~qDark Tan
+---
+~qDunkles Hellbraun
+===
+
+***
+~jLight Tan
+---
+~jHelles Hellbraun
+===
+
+***
+~rRed
+---
+~rRot
+===
+
+***
+~gGreen
+---
+~gGrün
+===
+
+***
+~uLight Green
+---
+~uHellgrün
+===
+
+***
+~dTeal
+---
+~dBlaugrün
+===
+
+***
+~bBlue
+---
+~bBlau
+===
+
+***
+~lLight Blue
+---
+~lHellblau
+===
+
+***
+~mMagenta
+---
+~mMagenta
+===
+
+***
+~sDark Magenta
+---
+~sDunkelmagenta
+===
+
+***
+~pPink
+---
+~pRosa
+===
+
+***
+~yYellow
+---
+~yGelb
+===
+
+***
+~iLight Yellow
+---
+~iHellgelb
+===
+
+***
+~oOrange
+---
+~oOrange
+===
+
+***
+~aLight Orange
+---
+~aHellorange
+===
+
+***
+~wWhite
+---
+~wWeiß
+===
+
+***
+~tSilver
+---
+~tSilber
+===
+
+***
+~nReset Color
+---
+~nFarbe zurücksetzen
+===
+
+***
+Prefabricated Colors
+---
+Vorgegebene Farben
+===
+
+***
+Commands
+---
+Befehle
+===
+
+***
+Insert
+---
+Einsetzen
+===
+
+***
+Copy
+---
+Kopieren
+===
+
+***
+Paste
+---
+Einfügen
+===
+
+***
+Mimic
+---
+Nachahmen
+===
+
+***
+Sound
+---
+Sound
+===
+
+***
+Icon
+---
+Symbol
+===
+
+***
+Emboss Offset
+---
+Relief-Versatz
+===
+
+***
+Set All Bridge
+---
+Alle Brücken festlegen
+===

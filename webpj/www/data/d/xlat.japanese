@@ -2352,7 +2352,7 @@ NW
 ***
  for %s%d~[IfortGump.3]
 ---
- %s%d~[IfortGump.3]で
+ (%s%d~[IfortGump.3])
 ===
 
 ***
@@ -3919,4 +3919,1452 @@ Contacting multiplayer server.
 Use Enhanced Assets
 ---
 高画質アセットを使用
+===
+
+***
+~[Imana.%d] Build %s%s
+---
+~[Imana.%d] %s%sを建設
+===
+
+***
+~E~wGame Paused!
+---
+~E~wゲーム一時停止!
+===
+
+***
+~E~wGame started!
+---
+~E~wゲーム開始!
+===
+
+***
+~E~wGame completed!
+---
+~E~wゲーム終了!
+===
+
+***
+~E~rYour island is under attack!
+---
+~E~r島が攻撃されています!
+===
+
+***
+~E~rYour units are under attack!
+---
+~E~rユニットが攻撃されています!
+===
+
+***
+~E~rA Spell was collected 
+---
+~E~r呪文を回収しました 
+===
+
+***
+~E~wResource Injection of %d sp was received
+---
+~E~w資源供給で %d sp を受け取りました
+===
+
+***
+~E~yGame Time~r:~w %d:%02d:%02d
+---
+~E~yゲーム時間~r:~w %d:%02d:%02d
+===
+
+***
+~E~w%s is present
+---
+~E~w%s が参加しています
+===
+
+***
+ADVANCE TO RANK %d!!
+---
+ランク %dに昇格!!
+===
+
+***
+Altar at Max %sLevel
+---
+祭壇は最大%sレベルです
+===
+
+***
+Version: ~i%d.%d~.
+
+---
+バージョン: ~i%d.%d~.
+
+===
+
+***
+~E~b%s~w has disconnected
+---
+~E~b%s~w が切断しました
+===
+
+***
+~E~b%s~w is present
+---
+~E~b%s~w が参加しています
+===
+
+***
+~E~b%s~w sent you %d Storm Power
+---
+~E~b%s~w がストームパワー %d を送りました
+===
+
+***
+~E~b%s~w wishes to declare a Draw
+---
+~E~b%s~w が引き分けを申し出ています
+===
+
+***
+~E~r%s~w has disconnected
+---
+~E~r%s~w が切断しました
+===
+
+***
+~E~r%s~w is present
+---
+~E~r%s~w が参加しています
+===
+
+***
+~E~r%s~w sent you %d Storm Power
+---
+~E~r%s~w がストームパワー %d を送りました
+===
+
+***
+~E~r%s~w wishes to declare a Draw
+---
+~E~r%s~w が引き分けを申し出ています
+===
+
+***
+~E~w%s~w has disconnected
+---
+~E~w%s~w が切断しました
+===
+
+***
+~E~w%s~w is present
+---
+~E~w%s~w が参加しています
+===
+
+***
+~E~w%s~w sent you %d Storm Power
+---
+~E~w%s~w がストームパワー %d を送りました
+===
+
+***
+~E~w%s~w wishes to declare a Draw
+---
+~E~w%s~w が引き分けを申し出ています
+===
+
+***
+~E~g%s~w has disconnected
+---
+~E~g%s~w が切断しました
+===
+
+***
+~E~g%s~w is present
+---
+~E~g%s~w が参加しています
+===
+
+***
+~E~g%s~w sent you %d Storm Power
+---
+~E~g%s~w がストームパワー %d を送りました
+===
+
+***
+~E~g%s~w wishes to declare a Draw
+---
+~E~g%s~w が引き分けを申し出ています
+===
+
+***
+~E~m%s~w has disconnected
+---
+~E~m%s~w が切断しました
+===
+
+***
+~E~m%s~w is present
+---
+~E~m%s~w が参加しています
+===
+
+***
+~E~m%s~w sent you %d Storm Power
+---
+~E~m%s~w がストームパワー %d を送りました
+===
+
+***
+~E~m%s~w wishes to declare a Draw
+---
+~E~m%s~w が引き分けを申し出ています
+===
+
+***
+~E~y%s~w has disconnected
+---
+~E~y%s~w が切断しました
+===
+
+***
+~E~y%s~w is present
+---
+~E~y%s~w が参加しています
+===
+
+***
+~E~y%s~w sent you %d Storm Power
+---
+~E~y%s~w がストームパワー %d を送りました
+===
+
+***
+~E~y%s~w wishes to declare a Draw
+---
+~E~y%s~w が引き分けを申し出ています
+===
+
+***
+~E~l%s~w has disconnected
+---
+~E~l%s~w が切断しました
+===
+
+***
+~E~l%s~w is present
+---
+~E~l%s~w が参加しています
+===
+
+***
+~E~l%s~w sent you %d Storm Power
+---
+~E~l%s~w がストームパワー %d を送りました
+===
+
+***
+~E~l%s~w wishes to declare a Draw
+---
+~E~l%s~w が引き分けを申し出ています
+===
+
+***
+~E~o%s~w has disconnected
+---
+~E~o%s~w が切断しました
+===
+
+***
+~E~o%s~w is present
+---
+~E~o%s~w が参加しています
+===
+
+***
+~E~o%s~w sent you %d Storm Power
+---
+~E~o%s~w がストームパワー %d を送りました
+===
+
+***
+~E~o%s~w wishes to declare a Draw
+---
+~E~o%s~w が引き分けを申し出ています
+===
+
+***
+~E~b%s~w not responding
+---
+~E~b%s~w が応答しません
+===
+
+***
+~E~b%s~w Cheated
+---
+~E~b%s~w がチートを使用しました
+===
+
+***
+~E~r%s~w not responding
+---
+~E~r%s~w が応答しません
+===
+
+***
+~E~r%s~w Cheated
+---
+~E~r%s~w がチートを使用しました
+===
+
+***
+~E~w%s~w not responding
+---
+~E~w%s~w が応答しません
+===
+
+***
+~E~w%s~w Cheated
+---
+~E~w%s~w がチートを使用しました
+===
+
+***
+~E~u%s~w not responding
+---
+~E~u%s~w が応答しません
+===
+
+***
+~E~u%s~w Cheated
+---
+~E~u%s~w がチートを使用しました
+===
+
+***
+~E~m%s~w not responding
+---
+~E~m%s~w が応答しません
+===
+
+***
+~E~m%s~w Cheated
+---
+~E~m%s~w がチートを使用しました
+===
+
+***
+~E~y%s~w not responding
+---
+~E~y%s~w が応答しません
+===
+
+***
+~E~y%s~w Cheated
+---
+~E~y%s~w がチートを使用しました
+===
+
+***
+~E~l%s~w not responding
+---
+~E~l%s~w が応答しません
+===
+
+***
+~E~l%s~w Cheated
+---
+~E~l%s~w がチートを使用しました
+===
+
+***
+~E~o%s~w not responding
+---
+~E~o%s~w が応答しません
+===
+
+***
+~E~o%s~w Cheated
+---
+~E~o%s~w がチートを使用しました
+===
+
+***
+~E~b%s~w and ~r%s~w are now Allies
+---
+~E~b%s~w と ~r%s~w が同盟を結びました
+===
+
+***
+~E~b%s~w and ~r%s~w have broken their Alliance
+---
+~E~b%s~w と ~r%s~w が同盟を解消しました
+===
+
+***
+~E~b%s~w and ~w%s~w are now Allies
+---
+~E~b%s~w と ~w%s~w が同盟を結びました
+===
+
+***
+~E~b%s~w and ~w%s~w have broken their Alliance
+---
+~E~b%s~w と ~w%s~w が同盟を解消しました
+===
+
+***
+~E~b%s~w and ~g%s~w are now Allies
+---
+~E~b%s~w と ~g%s~w が同盟を結びました
+===
+
+***
+~E~b%s~w and ~g%s~w have broken their Alliance
+---
+~E~b%s~w と ~g%s~w が同盟を解消しました
+===
+
+***
+~E~b%s~w and ~m%s~w are now Allies
+---
+~E~b%s~w と ~m%s~w が同盟を結びました
+===
+
+***
+~E~b%s~w and ~m%s~w have broken their Alliance
+---
+~E~b%s~w と ~m%s~w が同盟を解消しました
+===
+
+***
+~E~b%s~w and ~y%s~w are now Allies
+---
+~E~b%s~w と ~y%s~w が同盟を結びました
+===
+
+***
+~E~b%s~w and ~y%s~w have broken their Alliance
+---
+~E~b%s~w と ~y%s~w が同盟を解消しました
+===
+
+***
+~E~b%s~w and ~l%s~w are now Allies
+---
+~E~b%s~w と ~l%s~w が同盟を結びました
+===
+
+***
+~E~b%s~w and ~l%s~w have broken their Alliance
+---
+~E~b%s~w と ~l%s~w が同盟を解消しました
+===
+
+***
+~E~b%s~w and ~o%s~w are now Allies
+---
+~E~b%s~w と ~o%s~w が同盟を結びました
+===
+
+***
+~E~b%s~w and ~o%s~w have broken their Alliance
+---
+~E~b%s~w と ~o%s~w が同盟を解消しました
+===
+
+***
+~E~r%s~w and ~b%s~w are now Allies
+---
+~E~r%s~w と ~b%s~w が同盟を結びました
+===
+
+***
+~E~r%s~w and ~b%s~w have broken their Alliance
+---
+~E~r%s~w と ~b%s~w が同盟を解消しました
+===
+
+***
+~E~r%s~w and ~w%s~w are now Allies
+---
+~E~r%s~w と ~w%s~w が同盟を結びました
+===
+
+***
+~E~r%s~w and ~w%s~w have broken their Alliance
+---
+~E~r%s~w と ~w%s~w が同盟を解消しました
+===
+
+***
+~E~r%s~w and ~g%s~w are now Allies
+---
+~E~r%s~w と ~g%s~w が同盟を結びました
+===
+
+***
+~E~r%s~w and ~g%s~w have broken their Alliance
+---
+~E~r%s~w と ~g%s~w が同盟を解消しました
+===
+
+***
+~E~r%s~w and ~m%s~w are now Allies
+---
+~E~r%s~w と ~m%s~w が同盟を結びました
+===
+
+***
+~E~r%s~w and ~m%s~w have broken their Alliance
+---
+~E~r%s~w と ~m%s~w が同盟を解消しました
+===
+
+***
+~E~r%s~w and ~y%s~w are now Allies
+---
+~E~r%s~w と ~y%s~w が同盟を結びました
+===
+
+***
+~E~r%s~w and ~y%s~w have broken their Alliance
+---
+~E~r%s~w と ~y%s~w が同盟を解消しました
+===
+
+***
+~E~r%s~w and ~l%s~w are now Allies
+---
+~E~r%s~w と ~l%s~w が同盟を結びました
+===
+
+***
+~E~r%s~w and ~l%s~w have broken their Alliance
+---
+~E~r%s~w と ~l%s~w が同盟を解消しました
+===
+
+***
+~E~r%s~w and ~o%s~w are now Allies
+---
+~E~r%s~w と ~o%s~w が同盟を結びました
+===
+
+***
+~E~r%s~w and ~o%s~w have broken their Alliance
+---
+~E~r%s~w と ~o%s~w が同盟を解消しました
+===
+
+***
+~E~w%s~w and ~b%s~w are now Allies
+---
+~E~w%s~w と ~b%s~w が同盟を結びました
+===
+
+***
+~E~w%s~w and ~b%s~w have broken their Alliance
+---
+~E~w%s~w と ~b%s~w が同盟を解消しました
+===
+
+***
+~E~w%s~w and ~r%s~w are now Allies
+---
+~E~w%s~w と ~r%s~w が同盟を結びました
+===
+
+***
+~E~w%s~w and ~r%s~w have broken their Alliance
+---
+~E~w%s~w と ~r%s~w が同盟を解消しました
+===
+
+***
+~E~w%s~w and ~g%s~w are now Allies
+---
+~E~w%s~w と ~g%s~w が同盟を結びました
+===
+
+***
+~E~w%s~w and ~g%s~w have broken their Alliance
+---
+~E~w%s~w と ~g%s~w が同盟を解消しました
+===
+
+***
+~E~w%s~w and ~m%s~w are now Allies
+---
+~E~w%s~w と ~m%s~w が同盟を結びました
+===
+
+***
+~E~w%s~w and ~m%s~w have broken their Alliance
+---
+~E~w%s~w と ~m%s~w が同盟を解消しました
+===
+
+***
+~E~w%s~w and ~y%s~w are now Allies
+---
+~E~w%s~w と ~y%s~w が同盟を結びました
+===
+
+***
+~E~w%s~w and ~y%s~w have broken their Alliance
+---
+~E~w%s~w と ~y%s~w が同盟を解消しました
+===
+
+***
+~E~w%s~w and ~l%s~w are now Allies
+---
+~E~w%s~w と ~l%s~w が同盟を結びました
+===
+
+***
+~E~w%s~w and ~l%s~w have broken their Alliance
+---
+~E~w%s~w と ~l%s~w が同盟を解消しました
+===
+
+***
+~E~w%s~w and ~o%s~w are now Allies
+---
+~E~w%s~w と ~o%s~w が同盟を結びました
+===
+
+***
+~E~w%s~w and ~o%s~w have broken their Alliance
+---
+~E~w%s~w と ~o%s~w が同盟を解消しました
+===
+
+***
+~E~g%s~w and ~b%s~w are now Allies
+---
+~E~g%s~w と ~b%s~w が同盟を結びました
+===
+
+***
+~E~g%s~w and ~b%s~w have broken their Alliance
+---
+~E~g%s~w と ~b%s~w が同盟を解消しました
+===
+
+***
+~E~g%s~w and ~r%s~w are now Allies
+---
+~E~g%s~w と ~r%s~w が同盟を結びました
+===
+
+***
+~E~g%s~w and ~r%s~w have broken their Alliance
+---
+~E~g%s~w と ~r%s~w が同盟を解消しました
+===
+
+***
+~E~g%s~w and ~w%s~w are now Allies
+---
+~E~g%s~w と ~w%s~w が同盟を結びました
+===
+
+***
+~E~g%s~w and ~w%s~w have broken their Alliance
+---
+~E~g%s~w と ~w%s~w が同盟を解消しました
+===
+
+***
+~E~g%s~w and ~m%s~w are now Allies
+---
+~E~g%s~w と ~m%s~w が同盟を結びました
+===
+
+***
+~E~g%s~w and ~m%s~w have broken their Alliance
+---
+~E~g%s~w と ~m%s~w が同盟を解消しました
+===
+
+***
+~E~g%s~w and ~y%s~w are now Allies
+---
+~E~g%s~w と ~y%s~w が同盟を結びました
+===
+
+***
+~E~g%s~w and ~y%s~w have broken their Alliance
+---
+~E~g%s~w と ~y%s~w が同盟を解消しました
+===
+
+***
+~E~g%s~w and ~l%s~w are now Allies
+---
+~E~g%s~w と ~l%s~w が同盟を結びました
+===
+
+***
+~E~g%s~w and ~l%s~w have broken their Alliance
+---
+~E~g%s~w と ~l%s~w が同盟を解消しました
+===
+
+***
+~E~g%s~w and ~o%s~w are now Allies
+---
+~E~g%s~w と ~o%s~w が同盟を結びました
+===
+
+***
+~E~g%s~w and ~o%s~w have broken their Alliance
+---
+~E~g%s~w と ~o%s~w が同盟を解消しました
+===
+
+***
+~E~m%s~w and ~b%s~w are now Allies
+---
+~E~m%s~w と ~b%s~w が同盟を結びました
+===
+
+***
+~E~m%s~w and ~b%s~w have broken their Alliance
+---
+~E~m%s~w と ~b%s~w が同盟を解消しました
+===
+
+***
+~E~m%s~w and ~r%s~w are now Allies
+---
+~E~m%s~w と ~r%s~w が同盟を結びました
+===
+
+***
+~E~m%s~w and ~r%s~w have broken their Alliance
+---
+~E~m%s~w と ~r%s~w が同盟を解消しました
+===
+
+***
+~E~m%s~w and ~w%s~w are now Allies
+---
+~E~m%s~w と ~w%s~w が同盟を結びました
+===
+
+***
+~E~m%s~w and ~w%s~w have broken their Alliance
+---
+~E~m%s~w と ~w%s~w が同盟を解消しました
+===
+
+***
+~E~m%s~w and ~g%s~w are now Allies
+---
+~E~m%s~w と ~g%s~w が同盟を結びました
+===
+
+***
+~E~m%s~w and ~g%s~w have broken their Alliance
+---
+~E~m%s~w と ~g%s~w が同盟を解消しました
+===
+
+***
+~E~m%s~w and ~y%s~w are now Allies
+---
+~E~m%s~w と ~y%s~w が同盟を結びました
+===
+
+***
+~E~m%s~w and ~y%s~w have broken their Alliance
+---
+~E~m%s~w と ~y%s~w が同盟を解消しました
+===
+
+***
+~E~m%s~w and ~l%s~w are now Allies
+---
+~E~m%s~w と ~l%s~w が同盟を結びました
+===
+
+***
+~E~m%s~w and ~l%s~w have broken their Alliance
+---
+~E~m%s~w と ~l%s~w が同盟を解消しました
+===
+
+***
+~E~m%s~w and ~o%s~w are now Allies
+---
+~E~m%s~w と ~o%s~w が同盟を結びました
+===
+
+***
+~E~m%s~w and ~o%s~w have broken their Alliance
+---
+~E~m%s~w と ~o%s~w が同盟を解消しました
+===
+
+***
+~E~y%s~w and ~b%s~w are now Allies
+---
+~E~y%s~w と ~b%s~w が同盟を結びました
+===
+
+***
+~E~y%s~w and ~b%s~w have broken their Alliance
+---
+~E~y%s~w と ~b%s~w が同盟を解消しました
+===
+
+***
+~E~y%s~w and ~r%s~w are now Allies
+---
+~E~y%s~w と ~r%s~w が同盟を結びました
+===
+
+***
+~E~y%s~w and ~r%s~w have broken their Alliance
+---
+~E~y%s~w と ~r%s~w が同盟を解消しました
+===
+
+***
+~E~y%s~w and ~w%s~w are now Allies
+---
+~E~y%s~w と ~w%s~w が同盟を結びました
+===
+
+***
+~E~y%s~w and ~w%s~w have broken their Alliance
+---
+~E~y%s~w と ~w%s~w が同盟を解消しました
+===
+
+***
+~E~y%s~w and ~g%s~w are now Allies
+---
+~E~y%s~w と ~g%s~w が同盟を結びました
+===
+
+***
+~E~y%s~w and ~g%s~w have broken their Alliance
+---
+~E~y%s~w と ~g%s~w が同盟を解消しました
+===
+
+***
+~E~y%s~w and ~m%s~w are now Allies
+---
+~E~y%s~w と ~m%s~w が同盟を結びました
+===
+
+***
+~E~y%s~w and ~m%s~w have broken their Alliance
+---
+~E~y%s~w と ~m%s~w が同盟を解消しました
+===
+
+***
+~E~y%s~w and ~l%s~w are now Allies
+---
+~E~y%s~w と ~l%s~w が同盟を結びました
+===
+
+***
+~E~y%s~w and ~l%s~w have broken their Alliance
+---
+~E~y%s~w と ~l%s~w が同盟を解消しました
+===
+
+***
+~E~y%s~w and ~o%s~w are now Allies
+---
+~E~y%s~w と ~o%s~w が同盟を結びました
+===
+
+***
+~E~y%s~w and ~o%s~w have broken their Alliance
+---
+~E~y%s~w と ~o%s~w が同盟を解消しました
+===
+
+***
+~E~l%s~w and ~b%s~w are now Allies
+---
+~E~l%s~w と ~b%s~w が同盟を結びました
+===
+
+***
+~E~l%s~w and ~b%s~w have broken their Alliance
+---
+~E~l%s~w と ~b%s~w が同盟を解消しました
+===
+
+***
+~E~l%s~w and ~r%s~w are now Allies
+---
+~E~l%s~w と ~r%s~w が同盟を結びました
+===
+
+***
+~E~l%s~w and ~r%s~w have broken their Alliance
+---
+~E~l%s~w と ~r%s~w が同盟を解消しました
+===
+
+***
+~E~l%s~w and ~w%s~w are now Allies
+---
+~E~l%s~w と ~w%s~w が同盟を結びました
+===
+
+***
+~E~l%s~w and ~w%s~w have broken their Alliance
+---
+~E~l%s~w と ~w%s~w が同盟を解消しました
+===
+
+***
+~E~l%s~w and ~g%s~w are now Allies
+---
+~E~l%s~w と ~g%s~w が同盟を結びました
+===
+
+***
+~E~l%s~w and ~g%s~w have broken their Alliance
+---
+~E~l%s~w と ~g%s~w が同盟を解消しました
+===
+
+***
+~E~l%s~w and ~m%s~w are now Allies
+---
+~E~l%s~w と ~m%s~w が同盟を結びました
+===
+
+***
+~E~l%s~w and ~m%s~w have broken their Alliance
+---
+~E~l%s~w と ~m%s~w が同盟を解消しました
+===
+
+***
+~E~l%s~w and ~y%s~w are now Allies
+---
+~E~l%s~w と ~y%s~w が同盟を結びました
+===
+
+***
+~E~l%s~w and ~y%s~w have broken their Alliance
+---
+~E~l%s~w と ~y%s~w が同盟を解消しました
+===
+
+***
+~E~l%s~w and ~o%s~w are now Allies
+---
+~E~l%s~w と ~o%s~w が同盟を結びました
+===
+
+***
+~E~l%s~w and ~o%s~w have broken their Alliance
+---
+~E~l%s~w と ~o%s~w が同盟を解消しました
+===
+
+***
+~E~o%s~w and ~b%s~w are now Allies
+---
+~E~o%s~w と ~b%s~w が同盟を結びました
+===
+
+***
+~E~o%s~w and ~b%s~w have broken their Alliance
+---
+~E~o%s~w と ~b%s~w が同盟を解消しました
+===
+
+***
+~E~o%s~w and ~r%s~w are now Allies
+---
+~E~o%s~w と ~r%s~w が同盟を結びました
+===
+
+***
+~E~o%s~w and ~r%s~w have broken their Alliance
+---
+~E~o%s~w と ~r%s~w が同盟を解消しました
+===
+
+***
+~E~o%s~w and ~w%s~w are now Allies
+---
+~E~o%s~w と ~w%s~w が同盟を結びました
+===
+
+***
+~E~o%s~w and ~w%s~w have broken their Alliance
+---
+~E~o%s~w と ~w%s~w が同盟を解消しました
+===
+
+***
+~E~o%s~w and ~g%s~w are now Allies
+---
+~E~o%s~w と ~g%s~w が同盟を結びました
+===
+
+***
+~E~o%s~w and ~g%s~w have broken their Alliance
+---
+~E~o%s~w と ~g%s~w が同盟を解消しました
+===
+
+***
+~E~o%s~w and ~m%s~w are now Allies
+---
+~E~o%s~w と ~m%s~w が同盟を結びました
+===
+
+***
+~E~o%s~w and ~m%s~w have broken their Alliance
+---
+~E~o%s~w と ~m%s~w が同盟を解消しました
+===
+
+***
+~E~o%s~w and ~y%s~w are now Allies
+---
+~E~o%s~w と ~y%s~w が同盟を結びました
+===
+
+***
+~E~o%s~w and ~y%s~w have broken their Alliance
+---
+~E~o%s~w と ~y%s~w が同盟を解消しました
+===
+
+***
+~E~o%s~w and ~l%s~w are now Allies
+---
+~E~o%s~w と ~l%s~w が同盟を結びました
+===
+
+***
+~E~o%s~w and ~l%s~w have broken their Alliance
+---
+~E~o%s~w と ~l%s~w が同盟を解消しました
+===
+
+***
+Chat Helper
+---
+チャットヘルパー
+===
+
+***
+Chat Helper:
+---
+チャットヘルパー:
+===
+
+***
+Send X Storm Power
+---
+ストームパワーを送る
+===
+
+***
+Please type your back format.
+---
+Back書式を入力してください。
+===
+
+***
+Please type your front format.
+---
+Front書式を入力してください。
+===
+
+***
+Edit Back Format
+---
+Back書式を編集
+===
+
+***
+Edit Front Format
+---
+Front書式を編集
+===
+
+***
+Format
+---
+書式
+===
+
+***
+Allow Chat Sound
+---
+チャットの音を許可
+===
+
+***
+Allow Background Colors
+---
+背景色を許可
+===
+
+***
+Allow Foreground Colors
+---
+文字色を許可
+===
+
+***
+Allow Embossed Offset
+---
+エンボスのずらしを許可
+===
+
+***
+Chat Effects 
+---
+チャット効果 
+===
+
+***
+Show General Channel
+---
+全体チャンネルを表示
+===
+
+***
+Show Allies Channel
+---
+同盟チャンネルを表示
+===
+
+***
+Show Observer Channel
+---
+観戦チャンネルを表示
+===
+
+***
+Show Whisper Channel
+---
+ささやきチャンネルを表示
+===
+
+***
+Channel Controls
+---
+チャンネル設定
+===
+
+***
+Show Allies Chat
+---
+同盟のチャットを表示
+===
+
+***
+Show Enemies Chat
+---
+敵のチャットを表示
+===
+
+***
+Show Observers Chat
+---
+観戦者のチャットを表示
+===
+
+***
+Player Controls
+---
+プレイヤー設定
+===
+
+***
+Open Window on Message
+---
+メッセージ受信時に窓を開く
+===
+
+***
+Play sound on Message
+---
+メッセージ受信時に音を鳴らす
+===
+
+***
+Chat Controls
+---
+チャット設定
+===
+
+***
+Text Colors
+---
+文字色
+===
+
+***
+Background Colors
+---
+背景色
+===
+
+***
+Icons
+---
+アイコン
+===
+
+***
+KeyWords
+---
+キーワード
+===
+
+***
+~BBold
+---
+~B太字
+===
+
+***
+~EEmboss
+---
+~Eエンボス
+===
+
+***
+~IItalic
+---
+~I斜体
+===
+
+***
+~SStrikeout
+---
+~S取り消し線
+===
+
+***
+~UUnderline
+---
+~U下線
+===
+
+***
+~.Reset Style
+---
+~.書式をリセット
+===
+
+***
+~NReset Color & Emboss
+---
+~N色とエンボスをリセット
+===
+
+***
+~*Reset to Default
+---
+~*既定値に戻す
+===
+
+***
+Styles
+---
+スタイル
+===
+
+***
+~kBlack
+---
+~k黒
+===
+
+***
+~xBrown
+---
+~x茶
+===
+
+***
+~qDark Tan
+---
+~q濃い黄褐色
+===
+
+***
+~jLight Tan
+---
+~j薄い黄褐色
+===
+
+***
+~rRed
+---
+~r赤
+===
+
+***
+~gGreen
+---
+~g緑
+===
+
+***
+~uLight Green
+---
+~u黄緑
+===
+
+***
+~dTeal
+---
+~d青緑
+===
+
+***
+~bBlue
+---
+~b青
+===
+
+***
+~lLight Blue
+---
+~l水色
+===
+
+***
+~mMagenta
+---
+~mマゼンタ
+===
+
+***
+~sDark Magenta
+---
+~s濃いマゼンタ
+===
+
+***
+~pPink
+---
+~pピンク
+===
+
+***
+~yYellow
+---
+~y黄
+===
+
+***
+~iLight Yellow
+---
+~i薄い黄
+===
+
+***
+~oOrange
+---
+~oオレンジ
+===
+
+***
+~aLight Orange
+---
+~a薄いオレンジ
+===
+
+***
+~wWhite
+---
+~w白
+===
+
+***
+~tSilver
+---
+~t銀
+===
+
+***
+~nReset Color
+---
+~n色をリセット
+===
+
+***
+Prefabricated Colors
+---
+既定の色
+===
+
+***
+Commands
+---
+コマンド
+===
+
+***
+Insert
+---
+挿入
+===
+
+***
+Copy
+---
+コピー
+===
+
+***
+Paste
+---
+貼り付け
+===
+
+***
+Mimic
+---
+まね
+===
+
+***
+Sound
+---
+サウンド
+===
+
+***
+Icon
+---
+アイコン
+===
+
+***
+Emboss Offset
+---
+エンボスのずらし
+===
+
+***
+Set All Bridge
+---
+すべての橋を設定
 ===

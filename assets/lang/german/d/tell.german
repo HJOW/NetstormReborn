@@ -1883,7 +1883,7 @@ $Button=Abbrechen,LaunchRootServer,2
 [***********************************************************]
 [InsertCD]
 [no cd requred]
-<h2>{H2}Einfügen NetStorm CD</h2>
+<h2>{H2}Einsetzen NetStorm CD</h2>
 {Text}
 NetStorm Benötigt jetzt die CD. Bitte legen Sie es in ein beliebiges CD-ROM-Laufwerk Ihres Computers ein.
 <p>

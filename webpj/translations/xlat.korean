@@ -4415,3 +4415,69 @@ Contacting multiplayer server.
 ---
 멀티플레이 서버에 접속 중입니다.
 ===
+
+***
+~E~rYour island is under attack!
+---
+~E~r섬이 공격받고 있습니다!
+===
+
+***
+~E~rYour units are under attack!
+---
+~E~r유닛이 공격받고 있습니다!
+===
+
+***
+~E~rA Spell was collected 
+---
+~E~r주문을 획득했습니다 
+===
+
+***
+~E~b%s~w Cheated
+---
+~E~b%s~w 치트 사용
+===
+
+***
+~E~r%s~w Cheated
+---
+~E~r%s~w 치트 사용
+===
+
+***
+~E~w%s~w Cheated
+---
+~E~w%s~w 치트 사용
+===
+
+***
+~E~u%s~w Cheated
+---
+~E~u%s~w 치트 사용
+===
+
+***
+~E~m%s~w Cheated
+---
+~E~m%s~w 치트 사용
+===
+
+***
+~E~y%s~w Cheated
+---
+~E~y%s~w 치트 사용
+===
+
+***
+~E~l%s~w Cheated
+---
+~E~l%s~w 치트 사용
+===
+
+***
+~E~o%s~w Cheated
+---
+~E~o%s~w 치트 사용
+===

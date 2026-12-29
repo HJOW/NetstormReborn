@@ -105,3 +105,25 @@ test('다섯 번역은 도움말 주제를 만드는 Type을 바꾸지 않는다
         assert.ok(fs.readFileSync(path.join(DATA_ROOT, 'd', `help.${name}`), 'utf8').includes(`<a name="priest${word}">`), name);
     }
 });
+
+// 건설 메뉴와 전투 안내의 형식 문구는 정확히 같은 원문으로만 찾으므로 색·그림 서식이 붙은 키가 따로 있어야 한다. 없으면 그 줄만 영어로 나온다(2026-12-29 E3062).
+test('다섯 번역은 건설 메뉴·전투 안내·채팅 도우미의 형식 문구를 서식 순서대로 갖는다', () => {
+    const allied = 'brwgmylo', inactive = 'brwumylo'; // MessageGump가 1..8번 사람에게 쓰는 두 색 순서다.
+    const keys = ['~[Imana.%d] Build %s%s', '~E~wGame Paused!', '~E~wGame started!', '~E~wGame completed!', '~E~rYour island is under attack!', '~E~rYour units are under attack!',
+        '~E~rA Spell was collected ', '~E~wResource Injection of %d sp was received', '~E~yGame Time~r:~w %d:%02d:%02d', '~E~w%s is present', 'ADVANCE TO RANK %d!!', 'Altar at Max %sLevel',
+        'Version: ~i%d.%d~.\n', 'Chat Helper:', 'Edit Back Format', 'Chat Effects ', 'Channel Controls', '~.Reset Style', '~kBlack', '~nReset Color', 'Prefabricated Colors', 'Commands', 'Paste',
+        // 사람 색마다 원문이 따로 만들어지는 안내다.
+        ...[...allied].flatMap((color) => ['has disconnected', 'is present', 'sent you %d Storm Power', 'wishes to declare a Draw'].map((text) => `~E~${color}%s~w ${text}`)),
+        ...[...inactive].flatMap((color) => ['not responding', 'Cheated'].map((text) => `~E~${color}%s~w ${text}`)),
+        // 동맹 안내는 두 사람 색의 짝마다 만들어진다.
+        ...[...allied].flatMap((first) => [...allied].filter((second) => second !== first).flatMap((second) => ['are now Allies', 'have broken their Alliance'].map((text) => `~E~${first}%s~w and ~${second}%s~w ${text}`)))];
+    const tokens = (text) => text.match(/%[\d.]*[ds]|~\[[^\]]*\]|~[^[]/gu) ?? [];
+    // 배포본 셋(cpppj·dotnetpj·웹)이 읽는 두 표를 모두 본다. 한국어만 웹 사본이 따로 있다.
+    for (const name of ['korean', 'japanese', 'german', 'french', 'spanish']) for (const file of [path.join(REPO_ROOT, 'assets/lang', name, `xlat.${name}`), path.join(DATA_ROOT, 'd', `xlat.${name}`)]) {
+        const table = new XlatTable(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/u, ''));
+        for (const key of keys) {
+            assert.ok(table.has(key), `${name}: ${key}`);
+            assert.deepEqual(tokens(table.translate(key)), tokens(key), `${name}: ${key}`);
+        }
+    }
+});

@@ -216,7 +216,12 @@ def main():
             plans[stem] = plan
         for key in english_xlat:
             # 원문 독일어 UI도 기존 영어 키와 정확히 일치할 때만 재사용한다.
-            if language != 'german' or key not in german_xlat:
+            if key in overrides[language]:
+                # 문장 전체를 재정의한 키는 조각 번역이 쓰이지 않으므로, 이미 공개한 조각만 모으고 없는 조각은 요구하지 않는다. (2026-12-29 E3062)
+                pieces = set()
+                translated_parts(text_parts(key), table, pieces)
+                missing |= pieces & table.keys()
+            elif language != 'german' or key not in german_xlat:
                 translated_parts(text_parts(key), table, missing)
         ui_translate(ui_source, table, missing)
         pending = sorted(missing - table.keys())
