@@ -32,6 +32,7 @@ public sealed partial class HostSession
         var lookup = new RawContainedLookup(Pool, destroy);
         var effects = new RawConstructionEffects(Pool, _terrainHash!, _terrainPopTypes!, _terrainSpots!, new()
         {
+            Excluded = KeepsFixedPath,
             CurrentAlliances = () => Alliances,
             SharedIslandType = () => BridgeState.IslandType, SharedNoIslandType = () => BridgeState.NoIslandType,
             SharedStalagType = () => BridgeState.StalagType, SharedServer = () => Gameplay.Authority.Server,

@@ -125,6 +125,22 @@ public sealed class X86RawConstructionEffectsTests
         });
     }
 
+    /// <summary>제외한 유닛은 원본에서 옮기던 모든 행에서 경로를 지우지도 옮기지도 않고, 건설도 거부하지 않는다.</summary>
+    /// <remarks>21차 캠페인의 적이 길 옆 건물 때문에 멈추던 결함이다. 2026-12-30 DN 2.509(DN-KYIS-11)에서 추가했다.</remarks>
+    [Fact]
+    public void ExcludedUnitsAreNeverMoved()
+    {
+        string[][] rows = [.. X86Fixture.Section(X86Fixture.Read("constructioneffects"), "originals").Where(row => row[1] == "Displace" && row[5].Contains("C:", StringComparison.Ordinal))];
+        Assert.NotEmpty(rows); var scene = new Scene(OriginalEdition.Patch1078);
+        // 원본이 유닛을 옮긴 행마다 같은 입력으로 다시 부른다.
+        foreach (string[] row in rows)
+        {
+            scene.Prepare(row[2]); foreach (string node in row[3].Split(';')) scene.Node(node);
+            uint[] input = scene.Input; scene.State.Excluded = _ => true;
+            Assert.True(scene.Make().Displace(Float(input[1]), Float(input[2]), input[0], input[5])); Assert.All(scene.Events, item => Assert.StartsWith("A:", item, StringComparison.Ordinal));
+        }
+    }
+
     /// <summary>원본Dude의foot0을허용하고음수발자국은첫효과전에거부한다.</summary>
     [Fact]
     public void ZeroFootprintAndInvalidInput()

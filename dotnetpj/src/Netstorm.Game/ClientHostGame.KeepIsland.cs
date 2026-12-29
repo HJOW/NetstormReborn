@@ -85,7 +85,7 @@ public sealed partial class ClientHostGame
         session.WorldObjectMargin = distortion.Margin;
         // 업그레이드 중인 유닛은 마비 비트로 멈추지만 마비 표시는 그리지 않는다. 2026-12-29 DN 2.505(DN-KYIS-08)
         _worldSprites.StatusHidden = sid => session.KeepIslandUpgrades?.Busy(sid) == true;
-        session.BindKeepIslandSound(name => _missionAudio?.PlayGlobal(name));
+        session.BindKeepIslandSound(name => _missionAudio?.PlayGlobal(name), (x, y, name) => _missionAudio?.PlayEffectAt(x, y, name, 0));
     }
 
     /// <summary>일그러진 적의 색표를 현재 팔레트에 맞추고 지난 자리와 새 자리를 다시 그리게 한다.</summary>

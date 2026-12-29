@@ -88,7 +88,7 @@ test('Twisted Tide: 지식 목록에 금지 유닛이 없고, 패배 뒤 다시 
   await clickLabel(page, retry[0]);
   await page.waitForFunction(() => { const app = window.netstorm; return app._campaignDisplayActive() && app._keepIslandStatus?.phase === 'countdown' && app._campaignWorld.session().keepIsland().temple > 0 && app._mainMenu.dialog; }, null, { timeout: 60000 });
   await clickLabel(page, 'Start Mission'); await page.waitForTimeout(1000);
-  expect(await page.evaluate(() => { const app = window.netstorm; return [app._keepIslandStatus.wave, app._campaignWorld.session().sp(1), app._keepIslandGump.text().split('\n').length]; })).toEqual([1, 2000, 2]);
+  expect(await page.evaluate(() => { const app = window.netstorm; return [app._keepIslandStatus.wave, app._campaignWorld.session().sp(1), app._keepIslandGump.text().split('\n').length]; })).toEqual([1, 1000, 2]);
   // 미션을 떠나면 표시 줄이 사라지고 다른 미션에는 이 캠페인의 규칙이 남지 않는다.
   await page.evaluate(() => window.netstorm._onDialogCommand({ name: 'MissionBegin', argument: 'Tutorial1' })); await waitStage(page, 'Tutorial1');
   expect(await page.evaluate(() => { const app = window.netstorm, session = app._campaignWorld.session(); return [app._keepIslandPlan, app._keepIslandGump, session.keepIsland(), app._clientGameplay.camera().target().minimumY]; })).toEqual([null, null, null, 0]);

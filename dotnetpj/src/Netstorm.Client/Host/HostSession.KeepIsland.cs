@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
@@ -26,6 +27,16 @@ public sealed partial class HostSession
     /// <summary>유닛 한 기의 최대 HP·피해·사거리 배율이다. 이 캠페인이 아니면 항상 1이다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
     private double UnitScale(int sid) => _keepIslandUpgrades?.Scale(sid) ?? 1;
 
+    /// <summary>정해진 길만 따라가는 적인지다. 건설이나 건물에서 나온 사람이 자리를 비울 때 이 적의 경로를 지우면 그 자리에 멈춘다(사용자 제보). 2026-12-30 DN 2.509(DN-KYIS-11)에서 추가했다.</summary>
+    private bool KeepsFixedPath(int sid) => _keepIsland?.IsEnemy(sid) == true;
+
+    /// <summary>신전에 닿은 적의 폭발·파편·소리다. 건물이 터질 때와 같은 효과를 쓴다. 2026-12-30 DN 2.509(DN-KYIS-11)에서 추가했다.</summary>
+    private void ExplodeKeepIslandEnemy(int sid)
+    {
+        EmitDamageableExplosion(sid); ReadOnlySpan<byte> raw = Pool.Slot(sid);
+        _keepIslandSoundAt?.Invoke(BinaryPrimitives.ReadSingleLittleEndian(raw[14..]), BinaryPrimitives.ReadSingleLittleEndian(raw[18..]), "explosion.wav");
+    }
+
     /// <summary>미션 월드를 적재하고 장치를 모두 설치한 뒤 스테이지의 시작 배치를 놓는다.</summary>
     /// <param name="plan">시작 계획이다.</param>
     /// <exception cref="InvalidOperationException">이미 배치했거나 필요한 장치가 없다.</exception>
@@ -50,7 +61,13 @@ public sealed partial class HostSession
             Walk = (sid, kind, points, directions, speed, arrive) => StartFixedPath(sid, kind, points, directions, speed, arrive)?.Runtime,
             Burn = sid => _ = WorldBurning.Add(sid, 1), Damage = (sid, amount) => _ = DamageWorldResult(sid, amount, 0),
             Reward = amount => reward.AddSp(KeepIslandWorld.Player, amount),
-            Outcome = name => (_missionOutcome ?? throw new InvalidOperationException("Twisted Tide의 승패 안내 미연결")).Event(new(), true, name),
+            Explode = ExplodeKeepIslandEnemy,
+            Outcome = name =>
+            {
+                _outcomeRunsOn = name == "Succeeded"; // 이겼을 때는 안내가 떠 있어도 게임이 계속 흐른다.
+                try { return (_missionOutcome ?? throw new InvalidOperationException("Twisted Tide의 승패 안내 미연결")).Event(new(), true, name); }
+                finally { _outcomeRunsOn = false; }
+            },
         });
         ApplyKeepIslandPrices(plan, types, storage);
         RewardState.Excluded = storage.RewardState().Excluded = sid => _keepIsland?.WithoutRefund(sid) == true;
@@ -104,7 +121,10 @@ public sealed partial class HostSession
     private Action<string>? _keepIslandCompleted;
     /// <summary>업그레이드 완료 소리의 출력 장치를 연결한다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
     /// <param name="play">소리 파일 이름을 받아 재생하는 함수다.</param>
-    public void BindKeepIslandSound(Action<string> play) => _keepIslandCompleted = play;
+    /// <param name="playAt">월드 칸의 위치와 소리 파일 이름을 받아 재생하는 함수다. 2026-12-30 DN 2.509(DN-KYIS-11)에서 추가했다.</param>
+    public void BindKeepIslandSound(Action<string> play, Action<float, float, string> playAt) => (_keepIslandCompleted, _keepIslandSoundAt) = (play, playAt);
+    /// <summary>신전에 닿은 적의 폭발 소리를 위치에 맞게 내는 장치다. 없으면 소리만 나지 않는다. 2026-12-30 DN 2.509(DN-KYIS-11)에서 추가했다.</summary>
+    private Action<float, float, string>? _keepIslandSoundAt;
 
     /// <summary>이 캠페인의 가격을 현재 TYPE과 최초 로딩 비용표에 함께 쓴다. 청구와 표시가 서로 다른 표를 읽기 때문이다.</summary>
     /// <param name="plan">시작 계획이다.</param>
@@ -132,7 +152,7 @@ public sealed partial class HostSession
         foreach ((OriginalTypeRecord type, float cost) in _keepIslandCosts) type.Cost = cost;
         _keepIslandCosts.Clear();
         if (_keepIsland is null) return;
-        _keepIsland.Close(); _keepIsland = null; _keepIslandUpgrades?.Close(); _keepIslandUpgrades = null; _keepIslandCompleted = null;
+        _keepIsland.Close(); _keepIsland = null; _keepIslandUpgrades?.Close(); _keepIslandUpgrades = null; _keepIslandCompleted = null; _keepIslandSoundAt = null;
         // 배율 장치를 모두 떼어 다음 미션이 원래 값을 읽게 한다.
         RewardState.HitPointScale = null; EnergyState.Reach = null; _worldMissileState.Scale = null;
         if (_worldGunHit is { } hit) hit.Scale = null;

@@ -65,6 +65,23 @@ public sealed class KeepIslandTests
         Assert.Equal(["0:00", "0:01", "3:00", "12:35"], new[] { 0, 0.2, 180, 754.9 }.Select(KeepIslandWaves.Clock));
     }
 
+    /// <summary>자료보다 1.5배 천천히, 같은 길은 0.6초 이상 띄우고, 10마리마다 1초를 더 쉰다. 실제 웨이브에서도 수는 그대로다.</summary>
+    /// <remarks>2026-12-30 DN 2.509(DN-KYIS-11)에서 추가했다. webpj의 같은 시험과 값이 같다.</remarks>
+    [Fact]
+    public void EnemiesComeSlowlyWithARestEveryTen()
+    {
+        double[] Times(params KeepIslandGroup[] groups) => [.. KeepIslandWaves.SpawnList(groups, Data.Rules.Spawn).Select(item => Math.Round(item.At, 3))];
+        double[] long21 = Times(Group("bulf", 21)); Assert.Equal([0, 1.5, 13.5, 16, 29.5, 32], new[] { 0, 1, 9, 10, 19, 20 }.Select(index => long21[index]));
+        Assert.Equal([0, 0.6], Times(Group("bulf", 1), Group("sunWalker", 1))); Assert.Equal([0, 0], Times(Group("bulf", 1), Group("sunWalker", 1) with { Path = 1 }));
+        // 실제 웨이브마다 수, 같은 길의 간격, 10마리마다의 쉼을 본다.
+        foreach (IReadOnlyList<KeepIslandGroup> wave in Data.Stages.SelectMany(stage => stage.Waves))
+        {
+            IReadOnlyList<KeepIslandSpawn> list = KeepIslandWaves.SpawnList(wave, Data.Rules.Spawn); Assert.Equal(wave.Sum(group => group.Count), list.Count);
+            Assert.All(list.GroupBy(item => item.Path), path => Assert.All(path.Zip(path.Skip(1)), pair => Assert.True(pair.Second.At - pair.First.At > 0.599)));
+            Assert.All(Enumerable.Range(1, list.Count - 1), index => Assert.True(list[index].At - list[index - 1].At >= (index % 10 == 0 ? 0.999 : 0)));
+        }
+    }
+
     /// <summary>표시 줄의 두 줄과 승리 창의 값이 여섯 언어의 틀에서 채워진다.</summary>
     [Fact]
     public void EveryLanguageHasStatusAndResultTexts()
@@ -148,7 +165,7 @@ public sealed class KeepIslandTests
                 Unpop = (_, _) => { }, Destroy = sid => { World!.Destroying(sid); Log.Add("destroy"); }, HitPoints = (sid, value) => HitPoints[sid] = value,
                 Ground = (_, _) => false, RebuildGraph = () => Log.Add("graph"), Support = (x, y) => Log.Add($"support {x},{y}"), Frozen = _ => false,
                 Walk = (sid, kind, _, _, _, arrive) => { Arrive[sid] = arrive; Log.Add("walk " + kind); return null; },
-                Burn = _ => Log.Add("burn"), Damage = (_, amount) => Log.Add("damage " + amount), Reward = amount => Log.Add("reward " + amount),
+                Burn = _ => Log.Add("burn"), Explode = _ => Log.Add("explode"), Damage = (_, amount) => Log.Add("damage " + amount), Reward = amount => Log.Add("reward " + amount),
                 Outcome = name => { if (Open) Log.Add(name); return Open; },
             });
             World.Build();
@@ -168,13 +185,13 @@ public sealed class KeepIslandTests
         Assert.Equal(stage.Geysers.Select(geyser => $"support {geyser.Cell.X - 2},{geyser.Cell.Y - 2}"), stand.Log.Where(line => line.StartsWith("support", StringComparison.Ordinal)));
         int bridge = world.Bridges.First(); Assert.True(world.Destroying(bridge)); Assert.True(world.Protects(bridge)); Assert.True(world.WithoutRefund(bridge));
         Assert.Same(Data.Rules.BridgeLook, world.Look(bridge)); Assert.True(Data.Rules.BridgeLook.Flat); Assert.Null(world.Look(world.Temple)); // 경로의 다리만 검붉다(CM-KYIS-11).
-        world.Waves.StartNow(); stand.Step(0.1); int[] enemies = [.. world.Enemies]; Assert.Equal(2, enemies.Length);
+        world.Waves.StartNow(); stand.Step(0.7); int[] enemies = [.. world.Enemies]; Assert.Equal(2, enemies.Length); // 같은 길의 적은 0.6초씩 벌어져 나온다(CM-KYIS-13).
         KeepIslandUnit unit = Data.Units["sunWalker"]; Assert.Equal((int)Math.Floor(unit.Hp * Data.Tiers[0].Hp * 1.3 + 0.5), stand.HitPoints[enemies[0]]);
         Assert.True(world.Protects(enemies[0])); // 가려진 구역에서 나온다.
         BinaryPrimitives.WriteSingleLittleEndian(stand.Pool.AllocatedBytes(enemies[0])[18..], stage.HiddenRows); Assert.False(world.Protects(enemies[0]));
         Assert.False(world.Destroying(enemies[0])); Assert.Contains("reward " + (int)Math.Floor(unit.Value * Data.Tiers[0].Value) * 25 / 100, stand.Log); Assert.Equal(1, world.Waves.Kills);
         Assert.True(world.WithoutRefund(enemies[0])); // 이어지는 삭제 보상 판정에서도 적으로 남는다.
-        stand.Arrive[enemies[1]](); stand.Arrive[enemies[1]](); Assert.Equal(1, stand.Log.Count(line => line.StartsWith("damage", StringComparison.Ordinal))); Assert.Contains("burn", stand.Log);
+        stand.Arrive[enemies[1]](); stand.Arrive[enemies[1]](); Assert.Equal(1, stand.Log.Count(line => line.StartsWith("damage", StringComparison.Ordinal))); Assert.Contains("burn", stand.Log); Assert.Single(stand.Log, "explode");
         Assert.True(world.Protects(enemies[1])); stand.Open = false; stand.Step(1); Assert.Contains("destroy", stand.Log);
         Assert.Equal((KeepIslandPhase.Won, 1), (world.Waves.Phase, world.Waves.Kills)); Assert.DoesNotContain("Succeeded", stand.Log);
         stand.Open = true; stand.Step(0.1); stand.Step(0.1); Assert.Equal(1, stand.Log.Count(line => line == "Succeeded")); // 창이 비면 한 번만 연다.

@@ -18,6 +18,8 @@ public sealed class ConstructionEffectsState
     public uint StalagType { get; set; } = 95;
     /// <summary>현재 그루터기TYPE의 독립값이다.</summary>
     public uint StumpType { get; set; } = 96;
+    /// <summary>밀어내지 않는 유닛인지 묻는다. 21차 캠페인의 적처럼 경로를 다시 받지 못하는 유닛에 쓴다. 없으면 원본과 같다. 2026-12-30 DN 2.509(DN-KYIS-11)에서 추가했다.</summary>
+    public Func<int, bool>? Excluded { get; set; }
     /// <summary>진입 때 섬 정리를 생략하는 독립 억제값이다.</summary>
     public bool Blocked { get; set; }
     /// <summary>로딩 깊이와 별개인 실제 억제DWORD다.</summary>
@@ -127,7 +129,7 @@ public sealed class RawConstructionEffects
         // 실제 탐색기 자체의 저장next를 사용해 앞선 이동·삭제의 순서를 유지한다.
         for (int current = finder.Begin(area); current != 0; current = finder.Next())
         {
-            if ((Genus(current) & (Patch ? 0x218000u : 0x210000u)) == 0) continue;
+            if ((Genus(current) & (Patch ? 0x218000u : 0x210000u)) == 0 || _state.Excluded?.Invoke(current) == true) continue;
             bool found = false; int targetX = 0, targetY = 0;
             if ((Genus(current) & 0x200000) != 0)
             {

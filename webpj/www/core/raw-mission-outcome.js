@@ -142,12 +142,13 @@ export class RawMissionOutcome {
 
     // 004c3940: 조건 참/잠금 0/gate 열림일 때만 section → 임시 UI 정리 → 가상 통지 → 잠금 1 순서이다. 성공 여부는 section 발견 여부와 별개이다.
     // 원본의 DWORD 잠금 참조는 (target, key) 쌍이며 콜백이 끝난 뒤 같은 참조에 쓴다. target 은 함수일 수 있어(잠금 객체가 바뀌어도 현재 것을 쓰도록) 매번 호출해 얻는다. (2026-11-10 WB04-E233)
-    event(target, key, condition, name) {
+    // pause 가 거짓이면 안내를 열어도 게임을 멈추지 않는다(21차 캠페인의 승리, 2026-12-30 E3070).
+    event(target, key, condition, name, pause = true) {
         const holder = typeof target === 'function' ? target : () => target;
         if (!condition || holder()[key]) return false;
         const section = (this.#demo() ? 'Demo' : '') + name;
         if (this.#tellBlocked()) return false;
-        if (this.#hooks.section(section)) { this.#hooks.closeTransientGumps(); this.#hooks.onSection(); }
+        if (this.#hooks.section(section)) { this.#hooks.closeTransientGumps(); if (pause) this.#hooks.onSection(); }
         holder()[key] = 1;
         return true;
     }

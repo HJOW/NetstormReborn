@@ -17,6 +17,13 @@ public readonly record struct KeepIslandCell(int X, int Y);
 /// <param name="Excluded">업그레이드할 수 없는 유닛의 이름이다.</param>
 public sealed record KeepIslandUpgradeRules(int MaxLevel, int Percent, double Seconds, IReadOnlyList<string> Excluded);
 
+/// <summary>웨이브의 적이 나오는 속도다. 2026-12-30 DN 2.509(DN-KYIS-11)에서 추가했다.</summary>
+/// <param name="Pace">자료의 출현 시각에 곱하는 배율이다.</param>
+/// <param name="MinGap">같은 갈래의 앞뒤 적을 띄우는 최소 초다.</param>
+/// <param name="RestEvery">이만큼 나올 때마다 쉰다.</param>
+/// <param name="RestSeconds">한 번에 더 쉬는 초다.</param>
+public sealed record KeepIslandSpawnRules(double Pace, double MinGap, int RestEvery, double RestSeconds);
+
 /// <summary>모든 스테이지가 함께 쓰는 규칙이다.</summary>
 /// <param name="StartMoney">시작 스톰파워다. 난이도와 관계없다.</param>
 /// <param name="KillRewardPercent">적의 가치 가운데 처치 수입으로 주는 비율(%)이다.</param>
@@ -29,9 +36,10 @@ public sealed record KeepIslandUpgradeRules(int MaxLevel, int Percent, double Se
 /// <param name="HpPerWave">웨이브가 하나 지날 때마다 적의 HP에 더하는 비율(%)이다. 첫 웨이브의 값이 기준이다.</param>
 /// <param name="BridgeLook">적이 지나는 최상위 다리의 색이다. 크기와 흔들림은 쓰지 않는다.</param>
 /// <param name="WorkshopLevels">처음부터 올려 두는 워크샾의 이름과 화면에 나오는 레벨이다. 없는 워크샾은 1이다.</param>
+/// <param name="Spawn">적이 나오는 속도다.</param>
 public sealed record KeepIslandRules(int StartMoney, int KillRewardPercent, double FirstCountdown, double NextCountdown,
     IReadOnlyList<double> DifficultyHp, IReadOnlyDictionary<string, int> Prices, IReadOnlyList<string> Forbidden, KeepIslandUpgradeRules Upgrade,
-    double HpPerWave, KeepIslandLook BridgeLook, IReadOnlyDictionary<string, int> WorkshopLevels)
+    double HpPerWave, KeepIslandLook BridgeLook, IReadOnlyDictionary<string, int> WorkshopLevels, KeepIslandSpawnRules Spawn)
 {
     /// <summary>이 웨이브에 나오는 적의 HP에 곱할 배율이다. 뒤로 갈수록 자금이 쌓여 쉬워지던 것을 막는다. 2026-12-29 DN 2.507(DN-KYIS-09)에서 추가했다.</summary>
     /// <param name="wave">0부터 센 웨이브 번호다.</param>
@@ -145,7 +153,7 @@ public sealed class KeepIslandStages
         using var document = JsonDocument.Parse(json);
         JsonElement root = document.RootElement;
         if (root.GetProperty("format").GetInt32() != Format || root.GetProperty("stages").GetArrayLength() == 0) throw new InvalidDataException("Twisted Tide 스테이지 자료 형식 오류");
-        JsonElement rules = root.GetProperty("rules"), upgrade = rules.GetProperty("upgrade");
+        JsonElement rules = root.GetProperty("rules"), upgrade = rules.GetProperty("upgrade"), spawn = rules.GetProperty("spawn");
         return new()
         {
             Rules = new(rules.GetProperty("startMoney").GetInt32(), rules.GetProperty("killRewardPercent").GetInt32(),
@@ -155,7 +163,8 @@ public sealed class KeepIslandStages
                 [.. rules.GetProperty("forbidden").EnumerateArray().Select(item => item.GetString()!)],
                 new(upgrade.GetProperty("maxLevel").GetInt32(), upgrade.GetProperty("percent").GetInt32(), upgrade.GetProperty("seconds").GetDouble(),
                     [.. upgrade.GetProperty("excluded").EnumerateArray().Select(item => item.GetString()!)]),
-                rules.GetProperty("hpPerWave").GetDouble(), Look(rules.GetProperty("bridgeLook")), rules.GetProperty("workshopLevels").EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetInt32(), StringComparer.OrdinalIgnoreCase)),
+                rules.GetProperty("hpPerWave").GetDouble(), Look(rules.GetProperty("bridgeLook")), rules.GetProperty("workshopLevels").EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetInt32(), StringComparer.OrdinalIgnoreCase),
+                new(spawn.GetProperty("pace").GetDouble(), spawn.GetProperty("minGap").GetDouble(), spawn.GetProperty("restEvery").GetInt32(), spawn.GetProperty("restSeconds").GetDouble())),
             Units = root.GetProperty("units").EnumerateObject().ToDictionary(item => item.Name, item => Unit(item.Value), StringComparer.OrdinalIgnoreCase),
             Tiers = [.. root.GetProperty("tiers").EnumerateArray().Select(Tier)],
             Stages = [.. root.GetProperty("stages").EnumerateArray().Select(Stage)],

@@ -63,6 +63,8 @@ public sealed class KeepIslandWorldHooks
     public required Func<int, KeepIslandMovement, RawPathPoint[], int[], float, Action, RawPathRuntime?> Walk { get; init; }
     /// <summary>불을 붙인다.</summary>
     public required Action<int> Burn { get; init; }
+    /// <summary>폭발·파편·소리를 낸다. 2026-12-30 DN 2.509(DN-KYIS-11)에서 추가했다.</summary>
+    public required Action<int> Explode { get; init; }
     /// <summary>객체에 피해를 준다.</summary>
     public required Action<int, int> Damage { get; init; }
     /// <summary>플레이어의 스톰파워를 늘린다.</summary>
@@ -334,11 +336,11 @@ public sealed class KeepIslandWorld
         _hooks.Pop(sid, (float)(enemy.Start.X + wide * ratio), (float)(enemy.Start.Y + tall * ratio), MovePopFlags);
     }
 
-    /// <summary>신전에 닿은 적이다. 불이 붙은 채 잠시 뒤 사라지고 신전에 종류별 피해를 준다. 파괴 수에는 세지 않는다.</summary>
+    /// <summary>신전에 닿은 적이다. 폭발하고 불이 붙은 채 잠시 뒤 사라지고 신전에 종류별 피해를 준다. 파괴 수에는 세지 않는다.</summary>
     private void Arrive(int sid, EnemyRecord enemy)
     {
         if (enemy.BurnUntil is not null || _closed) return;
-        enemy.BurnUntil = _hooks.Now() + BurnSeconds; _hooks.Burn(sid);
+        enemy.BurnUntil = _hooks.Now() + BurnSeconds; _hooks.Burn(sid); _hooks.Explode(sid);
         if (Temple != 0 && (_hooks.Pool.Slot(Temple)[StateAt] & Gone) == 0) _hooks.Damage(Temple, enemy.Damage);
     }
 

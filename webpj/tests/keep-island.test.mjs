@@ -8,6 +8,7 @@ import { buildKeepIslandHeader, createKeepIslandFileSource, isKeepIslandMissionN
 import { fillKeepIslandResult, keepIslandStatusText } from '../www/core/keep-island-text.js';
 import { keepIslandCells, keepIslandRoute } from '../www/core/keep-island-world.js';
 import { createFortTypes } from '../www/assets/type-flags.js';
+import { setRawSquidHitPoints } from '../www/core/raw-squid-word.js';
 
 const type = (name) => game.typeTable.find(name);
 // 한 종류만 나오는 한 웨이브짜리 배치이다.
@@ -25,7 +26,22 @@ test('웨이브: 첫 180초, 다음부터 30초, 전멸 뒤에만 넘어가고 �
 test('웨이브: 신전이 먼저 무너지면 남은 적과 관계없이 진다', () => {
     const waves = new KeepIslandWaves(stages.stages[0], stages.rules, { spawn: () => {} });
     waves.startNow(); waves.advance(1); waves.templeLost(); assert.equal(waves.phase, 'lost'); waves.enemyKilled(); assert.equal(waves.phase, 'lost');
-    assert.deepEqual(keepIslandSpawnList([{ unit: 'a', tier: 0, count: 2, gap: 3, delay: 1, path: 0 }]).map((entry) => entry.at), [1, 4]);
+    assert.deepEqual(keepIslandSpawnList([{ unit: 'a', tier: 0, count: 2, gap: 3, delay: 1, path: 0 }], { pace: 1, minGap: 0, restEvery: 10, restSeconds: 0 }).map((entry) => entry.at), [1, 4]);
+});
+
+test('웨이브: 자료보다 1.5배 천천히, 같은 길은 0.6초 이상 띄우고, 10마리마다 1초를 더 쉰다', () => {
+    const times = (groups) => keepIslandSpawnList(groups, stages.rules.spawn).map(({ at }) => Math.round(at * 1000) / 1000), group = (extra) => ({ unit: 'a', tier: 0, count: 1, gap: 1, delay: 0, path: 0, ...extra });
+    assert.deepEqual(times([group({ count: 21 })]).filter((_, index) => [0, 1, 9, 10, 19, 20].includes(index)), [0, 1.5, 13.5, 16, 29.5, 32]);
+    // 같은 때의 두 종류는 같은 길이면 벌리고 다른 길이면 함께 나온다.
+    assert.deepEqual(times([group(), group({ unit: 'b' })]), [0, 0.6]); assert.deepEqual(times([group(), group({ unit: 'b', path: 1 })]), [0, 0]);
+    // 실제 웨이브 160개 모두에서 수가 그대로이고, 같은 길의 간격과 10마리마다의 쉼이 지켜진다.
+    for (const stage of stages.stages) for (const wave of stage.waves) {
+        const list = keepIslandSpawnList(wave, stages.rules.spawn), last = new Map(); assert.equal(list.length, wave.reduce((sum, { count }) => sum + count, 0));
+        list.forEach(({ at, path }, index) => {
+            assert.ok(at - (last.get(path) ?? -9) > 0.599); last.set(path, at);
+            if (index) assert.ok(at - list[index - 1].at >= (index % 10 ? 0 : 0.999), `${stage.id} ${index}`);
+        });
+    }
 });
 
 test('시작 자료: 이름 판정·난이도 자리·머리말·BOM 뒤 결합·섬 하나짜리 월드', () => {
@@ -112,6 +128,41 @@ test('최상위 다리: 더스트 데빌이 지나가도 등급이 낮아지지 
         } finally { run.close(); assert.equal(o.damageablePost?.hardened ?? null, null); }
     };
     assert.ok(changed(false) > 0); assert.equal(changed(true), 0);
+});
+
+test('건물에서 나온 사람이 자리를 비워도 길 위의 적은 멈추지 않는다', () => {
+    // 길 양옆에 발사기를 붙여 짓고 싸우게 한다. 예전에는 밀려난 윈드 골렘과 벌프의 경로가 지워져 그 자리에 남았다(E3070 사용자 제보). 막는 판정을 떼면 다시 멈추는 것도 확인한다.
+    const stage = stages.stages[0], cells = [...keepIslandCells(stage.paths)].map((cell) => cell.split(',').map(Number)), solid = new Set([...cells, ...stage.stubs].map((cell) => cell.join()));
+    const stuck = (unit, guarded) => {
+        const run = openKeepIsland(stage.id, { stage: single(unit, 12, { gap: 0.8 }) }), o = run.owner, guns = [], still = new Map(); let most = 0; run.step(0.4);
+        const free = (x, y) => [...Array(9).keys()].every((index) => !solid.has(`${x - index % 3},${y - Math.trunc(index / 3)}`)) && !guns.some(([a, b]) => Math.abs(x - a) < 4 && Math.abs(y - b) < 4);
+        for (const [x, y] of cells) for (const spot of [[x + 3, y + 1], [x - 1, y + 1]]) if (y >= stage.hiddenRows + 14 && guns.length < 16 && free(...spot)) {
+            guns.push(spot); const sid = o.world.create(type(guns.length % 3 ? 'sunArcher' : 'windBattery'), 0); o.ownership.setOwner(sid, 1); o.world.pop(sid, ...spot, 0);
+        }
+        if (!guarded) o.state.buildingEffectsState.excluded = null; run.island.startNow();
+        try {
+            run.step(90, () => { for (const sid of run.island.enemies) { const { x, y } = run.at(sid), last = still.get(sid), count = last && last.x === x && last.y === y ? last.count + 1 : 0; still.set(sid, { x, y, count }); most = Math.max(most, count); } return run.island.waves.finished; });
+            return most * 0.04;
+        } finally { run.close(); }
+    };
+    for (const unit of ['windWalker', 'bulf']) { assert.ok(stuck(unit, true) < 1.5, unit); assert.ok(stuck(unit, false) > 2, `${unit} 재현`); }
+});
+
+test('가격: Arc Spire 는 덱과 배치가 읽는 기록까지 800이고, 떠나면 원래 가격이다', () => {
+    const run = openKeepIsland('KeepIsland1'), records = [run.owner.core.types[type('thunderFence')], run.owner.world.storage.types[type('thunderFence')]];
+    assert.deepEqual([...records.map(({ cost }) => cost), run.owner.hp.typeCostUnits(type('thunderFence'))], [800, 800, 800]); run.close(); assert.deepEqual(records.map(({ cost }) => cost), [400, 400]);
+});
+
+test('도착과 승리: 신전에 닿은 적은 한 번 폭발하고, 승리 창은 게임을 멈추지 않으며 패배 창은 멈춘다', () => {
+    for (const lost of [false, true]) {
+        const run = openKeepIsland('KeepIsland1', { stage: single('bulf') }), o = run.owner, sounds = []; let blasts = 0; run.step(0.4);
+        const blast = o.ritualExplosion; o.ritualExplosion = (sid) => { blasts += 1; blast(sid); }; o.services.sound.playOnceAt = (_x, _y, sound) => { sounds.push(sound); return 0; };
+        try {
+            if (lost) setRawSquidHitPoints(run.pool, run.island.temple, 1); run.island.startNow(); run.step(90, () => run.sections.length > 0);
+            assert.equal(blasts, 1); assert.ok(sounds.includes(o.soundNames.lookup('explosion.wav')));
+            assert.deepEqual([run.sections, run.pauses], lost ? [['Failed'], ['Failed']] : [['Succeeded'], []]); assert.deepEqual(run.diagnostics, []);
+        } finally { run.close(); }
+    }
 });
 
 test('난이도: 적 HP 만 배율을 따른다', () => {

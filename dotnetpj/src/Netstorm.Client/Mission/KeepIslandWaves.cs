@@ -69,15 +69,28 @@ public sealed class KeepIslandWaves
     public int Remaining => _queue.Count + Alive;
 
     /// <summary>한 웨이브의 묶음을 출현 시각 순서로 편다. 같은 시각이면 자료의 순서를 지킨다.</summary>
+    /// <remarks>자료의 시각을 배율만큼 늘리고, 같은 갈래의 적은 최소 간격 이상 띄우고, 정한 마릿수마다 더 쉰다. 뒤로 민 시간은 그 뒤의 적 모두에 더하므로
+    /// 순서와 쉬는 시간이 유지된다. 간격 규칙은 2026-12-30 DN 2.509(DN-KYIS-11)에서 추가했다.</remarks>
     /// <param name="groups">웨이브의 묶음이다.</param>
-    public static IReadOnlyList<KeepIslandSpawn> SpawnList(IReadOnlyList<KeepIslandGroup> groups)
+    /// <param name="pace">적이 나오는 속도다.</param>
+    public static IReadOnlyList<KeepIslandSpawn> SpawnList(IReadOnlyList<KeepIslandGroup> groups, KeepIslandSpawnRules pace)
     {
-        ArgumentNullException.ThrowIfNull(groups);
+        ArgumentNullException.ThrowIfNull(groups); ArgumentNullException.ThrowIfNull(pace);
         var list = new List<KeepIslandSpawn>();
         // 묶음마다 첫 적은 delay초에, 다음 적은 gap초 간격으로 나온다.
         foreach (KeepIslandGroup group in groups)
             for (int index = 0; index < group.Count; index++) list.Add(new(group.Delay + index * group.Gap, group.Unit, group.Tier, group.Path));
-        return [.. list.OrderBy(item => item.At)];
+        KeepIslandSpawn[] order = [.. list.OrderBy(item => item.At)];
+        double shift = 0; // 지금까지 뒤로 민 시간이다.
+        var last = new Dictionary<int, double>(); // 갈래마다 마지막 적이 나온 시각이다.
+        // 나오는 순서대로 실제 시각을 정한다.
+        for (int index = 0; index < order.Length; index++)
+        {
+            if (index != 0 && index % pace.RestEvery == 0) shift += pace.RestSeconds;
+            double wanted = order[index].At * pace.Pace + shift, at = Math.Max(wanted, last.TryGetValue(order[index].Path, out double before) ? before + pace.MinGap : 0);
+            shift += at - wanted; last[order[index].Path] = at; order[index] = order[index] with { At = at };
+        }
+        return order;
     }
 
     /// <summary>남은 초를 분:초로 적는다. 0초가 되기 전에는 1초로 올려 보인다.</summary>
@@ -122,7 +135,7 @@ public sealed class KeepIslandWaves
     public void TempleLost() { if (Finished) return; Phase = KeepIslandPhase.Lost; _queue.Clear(); }
 
     /// <summary>현재 번호의 웨이브를 시작한다.</summary>
-    private void Begin() { Phase = KeepIslandPhase.Wave; WaveTime = 0; _queue = new(SpawnList(_stage.Waves[Wave])); }
+    private void Begin() { Phase = KeepIslandPhase.Wave; WaveTime = 0; _queue = new(SpawnList(_stage.Waves[Wave], _rules.Spawn)); }
 
     /// <summary>나올 적과 살아 있는 적이 모두 없으면 다음 카운트다운이나 승리로 넘어간다.</summary>
     private void Settle()

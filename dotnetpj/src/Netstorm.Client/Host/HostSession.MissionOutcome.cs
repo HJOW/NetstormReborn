@@ -25,6 +25,8 @@ public sealed partial class HostSession
 {
     /// <summary>세션 수명의 실제 승패 판정기다.</summary>
     private MissionOutcomeEvaluation? _missionOutcome;
+    /// <summary>지금 여는 안내가 게임을 멈추지 않아야 하는지다. 21차 캠페인의 승리에서만 참이다. 2026-12-30 DN 2.509(DN-KYIS-11)에서 추가했다.</summary>
+    private bool _outcomeRunsOn;
     /// <summary>세션 수명의 같은 미션 사건 잠금이다.</summary>
     private MissionOutcomeState? _missionOutcomeState;
 
@@ -43,7 +45,7 @@ public sealed partial class HostSession
         var outcome = new MissionOutcomeEvaluation(Pool, PriestState.Priests, state, new()
         {
             MaximumHitPoints = sid => reward.MaxHitPoints(checked((int)sid)), RegionOwner = region.At,
-            Section = hooks.Section, CloseTransient = hooks.CloseTransient, OnSection = hooks.OnSection,
+            Section = hooks.Section, CloseTransient = hooks.CloseTransient, OnSection = () => { if (!_outcomeRunsOn) hooks.OnSection(); },
             InvalidPlayerAssert = hooks.InvalidPlayerAssert
         });
         outcome.BindCurrentInputs(new()

@@ -71,6 +71,8 @@ class KeepIslandCheckTest(unittest.TestCase):
         """적의 전체 수나 처음 워크샾 레벨이 사용자가 정한 값과 다르면 알린다. (2026-12-29 CM-KYIS-08)"""
         self.assertIn("적은 모두 285마리", self.edited(lambda data: data["stages"][0]["waves"][0][0].__setitem__("count", 5)))
         self.assertIn("hpPerWave 는 6", self.edited(lambda data: data["rules"].__setitem__("hpPerWave", 0)))
+        self.assertIn("간헐천은 8개", self.edited(lambda data: data["stages"][0]["geysers"].pop()))
+        self.assertIn("spawn 은 1.5배", self.edited(lambda data: data["rules"]["spawn"].__setitem__("restEvery", 5)))
         self.assertIn("bridgeLook 은", self.edited(lambda data: data["rules"]["bridgeLook"].__setitem__("wobble", 1)))
         self.assertIn("썬 워크샾 3레벨", self.edited(lambda data: data["rules"].pop("workshopLevels")))
 

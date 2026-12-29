@@ -5,11 +5,22 @@
 // (2026-12-29 E3055: AGENTS.md 21차 캠페인 추가)
 
 // 한 웨이브의 묶음 목록을 출현 시각 순서의 적 목록으로 편다. 같은 시각이면 자료의 순서를 지킨다.
-export function keepIslandSpawnList(groups) {
+// pace 는 공통 규칙의 spawn 이다. 자료의 시각을 pace 배로 늘리고, 같은 갈래의 적은 minGap 초 이상 띄우고, restEvery 마리가 나올 때마다 restSeconds 초를 더 쉰다.
+// 뒤로 민 시간은 그 뒤의 적 모두에 더하므로 순서와 쉬는 시간이 유지된다. (간격 규칙은 2026-12-30 E3070)
+export function keepIslandSpawnList(groups, pace) {
     const list = [];
     // 묶음마다 첫 적은 delay 초에, 다음 적은 gap 초 간격으로 나온다.
     for (const group of groups) for (let index = 0; index < group.count; index += 1) list.push({ at: group.delay + index * group.gap, unit: group.unit, tier: group.tier, path: group.path });
-    return list.sort((first, second) => first.at - second.at);
+    list.sort((first, second) => first.at - second.at);
+    // 지금까지 뒤로 민 시간과, 갈래마다 마지막 적이 나온 시각이다.
+    let shift = 0; const last = new Map();
+    // 나오는 순서대로 실제 시각을 정한다.
+    list.forEach((entry, index) => {
+        if (index && index % pace.restEvery === 0) shift += pace.restSeconds;
+        const wanted = entry.at * pace.pace + shift, at = Math.max(wanted, last.has(entry.path) ? last.get(entry.path) + pace.minGap : 0);
+        shift += at - wanted; entry.at = at; last.set(entry.path, at);
+    });
+    return list;
 }
 
 // 0 부터 센 웨이브에 나오는 적의 HP 배율이다. 첫 웨이브가 1 이고 웨이브마다 percent % 를 더한다. 뒤로 갈수록 자금이 쌓여 쉬워지던 것을 막는다. (2026-12-29 E3068)
@@ -72,7 +83,7 @@ export class KeepIslandWaves {
     templeLost() { if (!this.finished) { this.phase = 'lost'; this.#queue = []; } }
 
     // 현재 번호의 웨이브를 시작한다.
-    #begin() { this.phase = 'wave'; this.waveTime = 0; this.#queue = keepIslandSpawnList(this.#stage.waves[this.wave]); }
+    #begin() { this.phase = 'wave'; this.waveTime = 0; this.#queue = keepIslandSpawnList(this.#stage.waves[this.wave], this.#rules.spawn); }
     // 나올 적과 살아 있는 적이 모두 없으면 다음 카운트다운 또는 승리로 넘어간다.
     #settle() {
         if (this.phase !== 'wave' || this.remaining) return;

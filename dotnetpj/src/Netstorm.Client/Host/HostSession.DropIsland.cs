@@ -23,6 +23,7 @@ public sealed partial class HostSession
         var lookup = new RawContainedLookup(Pool, DestroyWorldObject);
         var state = new ConstructionEffectsState
         {
+            Excluded = KeepsFixedPath,
             SharedBlocked = () => GameAux.IslandDropBlockedBox.Value, SharedStumpType = () => GameAux.IslandStumpTypeBox.Value,
             SharedIslandType = () => BridgeState.IslandType, SharedNoIslandType = () => BridgeState.NoIslandType,
             SharedStalagType = () => BridgeState.StalagType, SharedServer = () => Gameplay.Authority.Server,

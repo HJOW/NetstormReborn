@@ -37,6 +37,8 @@ CONTRACT = {
 ENEMIES = dict(zip(CONTRACT, [285, 747, 1728, 1290, 501, 2322]))
 # 1스테이지 경로의 칸 길이와, 신전 가운데에서 간헐천 가운데까지의 최소 거리이다. 사용자 조정 요청으로 정했다. (2026-12-29 CM-KYIS-04)
 BASE_LENGTH, GEYSER_DISTANCE = 128, 48
+# 스테이지마다 놓는 간헐천의 수이다. (2026-12-30 CM-KYIS-14)
+GEYSER_COUNTS = {"KeepIsland1": 8, "KeepIsland2": 10, "KeepIsland3": 14, "KeepIsland4": 12, "KeepIsland5": 10, "KeepIsland6": 16}
 # 다리 조각을 이은 것처럼 보이는 곧은 구간의 최대 칸 수이다. (2026-12-29 CM-KYIS-12)
 STRAIGHT = 16
 # 길이 비율의 허용 오차이다. (2026-12-29 CM-KYIS-01)
@@ -109,6 +111,9 @@ class Checker:
         # 처음부터 레벨이 오른 채 놓이는 워크샾이다. (2026-12-29 CM-KYIS-08)
         if rules.get("workshopLevels") != {"sunFactory": 3}:
             self.problem("rules", f"workshopLevels 는 썬 워크샾 3레벨이어야 합니다: {rules.get('workshopLevels')!r}")
+        # 적이 나오는 속도: 1.5배로 늦추고, 같은 갈래는 0.6초 이상 띄우고, 10마리마다 1초를 쉰다. (2026-12-30 CM-KYIS-13)
+        if rules.get("spawn") != {"pace": 1.5, "minGap": 0.6, "restEvery": 10, "restSeconds": 1}:
+            self.problem("rules", f"spawn 은 1.5배, 0.6초, 10마리마다 1초여야 합니다: {rules.get('spawn')!r}")
         # 적이 지나는 최상위 다리의 색이다. 크기와 흔들림을 바꾸면 다리가 어긋나 보인다. (2026-12-29 CM-KYIS-11)
         look = rules.get("bridgeLook", {})
         if not self.number("rules.bridgeLook.mix", look.get("mix"), 0.1, 1) or len(look.get("tint", [])) != 3 or (look.get("scale"), look.get("stretch"), look.get("wobble")) != (1, 1, 0):
@@ -197,8 +202,9 @@ class Checker:
             away = math.hypot(geyser[0] - 1 - stage["temple"][0] + 3.5, geyser[1] - 1 - stage["temple"][1] + 3.5)
             if away < GEYSER_DISTANCE:
                 self.problem(where, f"geysers[{index}] 은(는) 신전에서 {GEYSER_DISTANCE}칸 이상 떨어져야 합니다: {away:.0f}칸")
-        if not stage["geysers"]:
-            self.problem(where, "간헐천이 없습니다.")
+        # 처음 수의 두 배이다. 뒤 절반은 더 먼 자리에 있다. (2026-12-30 CM-KYIS-14)
+        if len(stage["geysers"]) != GEYSER_COUNTS.get(stage["id"]):
+            self.problem(where, f"간헐천은 {GEYSER_COUNTS.get(stage['id'])}개여야 합니다: {len(stage['geysers'])}개")
         cells = {}
         # 사각형의 모든 칸을 표시하며 겹침을 찾는다.
         for name, (x, y), width, height in boxes:

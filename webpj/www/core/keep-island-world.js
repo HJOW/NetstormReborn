@@ -29,7 +29,7 @@ const MOVE_POP_FLAGS = 0x40;
 // 가려진 구역의 몇 칸 위에서 공중 적이 나오는지이다.
 const AIR_SPAWN_ROWS = 8;
 // 슬롯의 TYPE·상태·수량·좌표·고도·프레임 위치와 사라진 상태 비트이다.
-const TYPE_AT = 10, STATE_AT = 11, QUANTITY_AT = 12, Y_AT = 18, HEIGHT_AT = 30, FRAME_AT = 36;
+const TYPE_AT = 10, STATE_AT = 11, QUANTITY_AT = 12, X_AT = 14, Y_AT = 18, HEIGHT_AT = 30, FRAME_AT = 36;
 const GONE = 3;
 
 // 자료의 경로점을 이동용 점과 방향으로 편다. 꺾이는 곳은 같은 점을 새 방향으로 한 번 더 넣어 제자리에서 돈다. (방향 0 북·2 동·4 남·6 서)
@@ -60,6 +60,8 @@ export class KeepIslandWorld {
     #owner; #plan; #waves; #enemies = new Map(); #bridges = new Set(); #temple = 0; #last = null;
     // 아직 월드에 나오기 전(생성 중)인 비행 적, 결과 통지 여부, 월드를 정리하는 중인지, 마지막 표시 값이다.
     #creating = 0; #reported = false; #shown = { result: 0 }; #closed = false; #status = ''; #upgrades = null; // 마지막은 유닛 업그레이드(E3066)다.
+    // 이 판에서만 바꾼 TYPE 기록과 원래 가격이다. 떠날 때 되돌린다. (2026-12-30 E3070)
+    #costs = [];
 
     constructor(owner, plan) {
         this.#owner = owner; this.#plan = plan;
@@ -109,8 +111,12 @@ export class KeepIslandWorld {
         }
         o.core.graph.rebuild(true);
         o.hp.bindPrices(new Map(Object.entries(rules.prices).map(([name, price]) => [this.#type(name), price])));
+        // 덱에서 집을 때와 놓을 때는 TYPE 기록의 가격을 직접 읽으므로 기록도 바꾼다. 메뉴에만 새 가격이 보이고 원래 가격으로 지어지던 것을 고쳤다. (2026-12-30 E3070 사용자 제보)
+        for (const [name, price] of Object.entries(rules.prices)) for (const record of new Set([o.core.types[this.#type(name)], o.world.storage.types[this.#type(name)]])) { this.#costs.push([record, record.cost]); record.cost = price; }
         o.hp.bindExclusion((sid) => this.isEnemy(sid) || this.#bridges.has(sid)); // 강화 다리를 회수해도 돈을 주지 않는다(삭제도 거부된다).
         o.state.gunTargetState.excluded = (sid) => this.protects(sid);
+        // 건설이나 건물에서 나온 사람이 자리를 비울 때 적의 경로가 지워지지 않게 한다. 적은 경로를 한 번만 받아 그 자리에 멈췄다. (2026-12-30 E3070 사용자 제보)
+        o.state.buildingEffectsState.excluded = (sid) => this.isEnemy(sid);
         o.world.bindDestroyGuard((sid) => this.#destroying(sid)); this.#harden((sid) => this.#bridges.has(sid));
         this.#upgrades = new KeepIslandUpgrades(o, rules.upgrade, { eligible: (sid) => !this.#bridges.has(sid) && sid !== this.#temple }); this.#upgrades.bind();
         this.#last = o.core.processState.now; this.#publish();
@@ -125,7 +131,7 @@ export class KeepIslandWorld {
         for (const [sid, enemy] of [...this.#enemies]) this.#step(sid, enemy, now, seconds);
         this.#upgrades.frame(now); this.#waves.advance(seconds); this.#publish();
         // 승패 안내는 다른 대화창이 열려 있으면 거부되므로 열릴 때까지 매 프레임 다시 요청한다.
-        if (this.#waves.finished && !this.#reported) this.#reported = this.#owner.outcome.event(this.#shown, 'result', true, this.#waves.phase === 'won' ? 'Succeeded' : 'Failed');
+        if (this.#waves.finished && !this.#reported) this.#reported = this.#owner.outcome.event(this.#shown, 'result', true, this.#waves.phase === 'won' ? 'Succeeded' : 'Failed', this.#waves.phase !== 'won'); // 이겼을 때는 게임이 계속 흐른다(2026-12-30 E3070).
     }
 
     // 카운트다운을 건너뛰고 다음 웨이브를 시작한다. 카운트다운이 아니면 false 이다.
@@ -136,6 +142,9 @@ export class KeepIslandWorld {
         if (this.#closed) return; this.#closed = true; this.#upgrades?.dispose();
         const o = this.#owner; this.#harden(null); o.world?.bindDestroyGuard(null); o.hp?.bindExclusion(null); o.hp?.bindPrices(null);
         if (o.state?.gunTargetState) o.state.gunTargetState.excluded = null;
+        if (o.state?.buildingEffectsState) o.state.buildingEffectsState.excluded = null;
+        for (const [record, cost] of this.#costs) record.cost = cost; // 다음 미션은 원래 가격이다.
+        this.#costs = [];
         this.#enemies.clear(); this.#bridges.clear();
     }
 
@@ -198,11 +207,13 @@ export class KeepIslandWorld {
         o.world.pop(sid, enemy.start.x + (enemy.end.x - enemy.start.x) * ratio, enemy.start.y + (enemy.end.y - enemy.start.y) * ratio, MOVE_POP_FLAGS);
     }
 
-    // 신전에 닿은 적이다. 불이 붙은 채 잠시 뒤 사라지고 신전에 종류별 피해를 준다. 파괴 수에는 세지 않는다.
+    // 신전에 닿은 적이다. 폭발하고 불이 붙은 채 잠시 뒤 사라지고 신전에 종류별 피해를 준다. 파괴 수에는 세지 않는다.
     #arrive(sid, enemy) {
         if (enemy.burnUntil !== null || this.#closed) return;
         const o = this.#owner; enemy.burnUntil = o.core.processState.now + BURN_SECONDS;
         o.particles?.addBurning(sid, 1);
+        // 건물이 터질 때와 같은 폭발·파편·소리를 낸다. (2026-12-30 E3070 사용자 요청)
+        o.ritualExplosion?.(sid); const at = this.#view(sid); o.services.sound.playOnceAt?.(at.getFloat32(X_AT, true), at.getFloat32(Y_AT, true), o.soundNames.lookup('explosion.wav'), 0, 0);
         if (this.#temple && !(this.#view(this.#temple).getUint8(STATE_AT) & GONE)) o.developerDamage(this.#temple, enemy.damage, 0, 0);
     }
 

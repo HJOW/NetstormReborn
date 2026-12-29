@@ -54,6 +54,8 @@ export class ConstructionEffectsState {
     sharedStalagType = null;
     sharedStumpType = null;
     sharedServer = null;
+    // 밀어내지 않는 유닛인지 묻는 함수이다. 21차 캠페인의 적처럼 경로를 다시 받지 못하는 유닛에 쓴다. 없으면 원본과 같다. (2026-12-30 E3070)
+    excluded = null;
 
     // 진입 시 현재 억제 DWORD 를 한 번 읽는다. (2026-11-08 WB04-E135)
     blockedNow() { return this.sharedBlocked ? this.sharedBlocked() !== 0 : this.blocked; }
@@ -194,7 +196,7 @@ export class RawConstructionEffects {
         const finder = new RawSquidFinder(this.#pool, this.#hash, this.#types);
         // 현재 finder 순서대로 옮긴다. 뒤의 적대 후보에서 false 여도 앞선 이동은 유지한다.
         for (let current = finder.begin(search); current !== 0; current = finder.next()) {
-            if ((this.#genus(current) & DISPLACE_GENUS) === 0) continue;
+            if ((this.#genus(current) & DISPLACE_GENUS) === 0 || this.#state.excluded?.(current)) continue;
             const spot = this.#findSpot(current, x, y, record);
             if (!spot) continue;
             const owner = this.#pool.slot(current)[OWNER];
