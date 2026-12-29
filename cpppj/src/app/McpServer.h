@@ -37,6 +37,9 @@ public:
     std::optional<platform::Json> Handle(const platform::Json& message, const Enqueue& enqueue) const;
     // 도구 목록(이름/설명/입력 스키마)이다.
     static platform::Json ToolsList();
+    // 창 조회 결과에서 누를 단추 하나를 고른다. arguments는 id(생략하면 맨 위 창)와 index/label/key 중 하나다.
+    // 찾으면 found에 창 번호와 단추를 넣고 빈 문자열을 돌려준다. 못 찾거나 누를 수 없으면 이유를 돌려준다. 2026-12-29 CP-MCP-2에서 추가했다.
+    static std::string FindDialogButton(const platform::Json& dialog, const platform::Json& arguments, platform::Json& found);
     // 성공/오류 도구 결과(텍스트)를 JSON-RPC 응답으로 만든다.
     static platform::Json TextResult(const platform::Json& id, std::string text, bool isError = false);
     // 텍스트와 PNG 이미지를 함께 담은 도구 결과다.
@@ -55,6 +58,7 @@ struct McpPending {
     std::uint64_t extraFrames{};               // 마지막 동작 뒤 더 기다릴 프레임 수다.
     bool screenshot{};                         // 응답에 화면 PNG를 포함할지다.
     std::uint64_t actedFrame{~0ULL};           // 마지막으로 입력 동작을 내보낸 프레임이다(입력 오류를 그 호출에 귀속시키기 위함).
+    platform::Json clicked;                    // netstorm_dialog_click이 고른 창과 단추다. 다른 도구는 비어 있다. 2026-12-29 CP-MCP-2에서 추가했다.
     std::string error;                         // 입력 실행 중 오류 메시지다. 비어 있지 않으면 오류로 응답한다.
 };
 

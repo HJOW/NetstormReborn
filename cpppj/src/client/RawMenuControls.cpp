@@ -1388,4 +1388,96 @@ std::string RawMenuControls::Report() const {
     }
     return out.str();
 }
+// ---- 4차 MCP 조회(2026-12-29 CP-MCP-1·4 추가). 아래 함수는 화면에 있는 값만 읽는다. ----
+namespace {
+// 명령 번호와 인자 글자로 언어와 무관한 단추 이름을 만든다. 예: 0x020000be, 0x02000025:NextTip.
+std::string AgentKey(std::uint32_t command,const std::string& argument) {
+    std::array<char,16> text{};std::snprintf(text.data(),text.size(),"0x%08x",command);
+    return argument.empty() ? std::string(text.data()) : std::string(text.data())+":"+argument;
+}
+// 화면 사각형의 가운데를 누를 좌표로 넣는다.
+void AgentPoint(platform::Json& item,const ScreenRect& rect) { item.Set("x",(rect.left+rect.right)/2).Set("y",(rect.top+rect.bottom)/2); }
+}
+// 메뉴 하나의 항목을 순서대로 넣는다. 제목과 구분선처럼 고를 수 없는 줄은 enabled가 거짓이다.
+void RawMenuControls::DescribeMenuItems(std::uint32_t token,platform::Json& output,const std::function<std::string(std::uint32_t,std::uint32_t)>& argument) const {
+    auto& s=*impl_;const auto& node=*s.menus.at(token);const auto position=s.common.collection.Position(token);
+    // 화면에 그린 항목을 위에서 아래로 읽는다.
+    for (std::uint32_t index=0;index<node.itemCount;++index) {
+        const auto& item=node.items[index];std::string label;
+        // 서식 있는 항목은 글자 조각만 이어 붙인다.
+        if (item.styled) for (auto part=item.styled;part;part=s.fragments.fragments.at(part).next) { const auto& bytes=s.fragments.fragments.at(part).text;label.append(bytes.begin(),std::find(bytes.begin(),bytes.end(),'\0')); }
+        else label.assign(item.label.begin(),std::find(item.label.begin(),item.label.end(),'\0'));
+        label=MenuReportText(label);if (label.empty()) continue;
+        ScreenRect rect{};
+        if (node.menuFlags&0x40000U) rect={position.x+static_cast<int>(index*node.itemWidth),position.y,position.x+static_cast<int>((index+1)*node.itemWidth),position.y+static_cast<int>(node.height)}; // 가로 메뉴다.
+        else { const auto top=position.y+static_cast<int>(s.menu->ItemPosition(token,static_cast<std::int32_t>(index))[1]);rect={position.x,top,position.x+static_cast<int>(node.width),top+static_cast<int>(node.heights[index])}; }
+        auto entry=platform::Json::MakeObject();entry.Set("index",static_cast<std::uint32_t>(output.Items().size())).Set("kind","menuItem").Set("label",label)
+            .Set("key",item.command ? AgentKey(item.command,argument(item.command,item.parameter)) : std::string{}).Set("enabled",(item.command!=0 || item.childId!=0) && (item.flags&0x200U)==0);if (item.childId) entry.Set("submenu",true); // 하위 메뉴를 여는 줄도 누를 수 있다.
+        AgentPoint(entry,rect);output.Push(std::move(entry));
+    }
+}
+platform::Json RawMenuControls::DescribeWindows(const std::function<std::string(std::uint32_t,std::uint32_t)>& argument) const {
+    auto& s=*impl_;auto output=platform::Json::MakeArray();std::vector<std::uint32_t> roots;
+    const auto shown=[&s](std::uint32_t token) { const auto* node=token ? s.common.node(token) : nullptr;return node && node->parent && (node->flags&1U) && !(node->flags&0x10000U); }; // 붙어 있고 보이며 닫히는 중이 아닌 노드다.
+    // 입력을 막는 창을 위에서부터 모은다.
+    for (std::uint32_t index=s.common.life.dialogCount;index--;) if (const auto token=s.common.life.dialogs[index];shown(token) && std::find(roots.begin(),roots.end(),token)==roots.end()) roots.push_back(token);
+    const auto modal=roots.size();
+    // 입력을 막지 않는 HTML 창을 뒤에 더한다.
+    for (const auto& [token,node]:s.htmlRoots) if (s.htmlConstructed.contains(token) && shown(token) && std::find(roots.begin(),roots.end(),token)==roots.end()) roots.push_back(token);
+    // 창마다 자식을 차례로 읽는다.
+    for (std::size_t order=0;order<roots.size();++order) {
+        const auto root=roots[order];const bool active=modal ? order==0 : true; // 맨 위의 입력 창만 누를 수 있다.
+        auto window=platform::Json::MakeObject();auto buttons=platform::Json::MakeArray(),inputs=platform::Json::MakeArray();std::string text;
+        const auto* html=Find(s.htmlRoots,root);const auto* help=Find(s.helpWindows,root);std::vector<std::uint32_t> pending{root};std::size_t visited{};
+        const auto append=[&s,&text](const auto& hardLines) { // 줄마다 글자 조각을 이어 붙이고 줄바꿈을 넣는다.
+            for (const auto head:hardLines) { std::string line;for (auto part=head;part;part=s.fragments.fragments.at(part).next) { const auto& bytes=s.fragments.fragments.at(part).text;line.append(bytes.begin(),std::find(bytes.begin(),bytes.end(),'\0')); }line=MenuReportText(line);if (!text.empty()) text+='\n';text+=line; }
+        };
+        // 부모에서 자식으로 내려가며 단추·메뉴·본문·입력 칸을 찾는다.
+        while (!pending.empty()) {
+            const auto token=pending.back();pending.pop_back();if (++visited>4096) throw std::logic_error("창 조회의 자식 연결 순환");
+            const auto* node=s.common.node(token);if (!node || (token!=root && !shown(token))) continue;
+            if (const auto* button=Find(s.helpButtons,token);button && token!=root) {
+                std::uint32_t command=button->command,parameter{};
+                if (html) for (std::uint32_t row=0;row<html->controlCount && row<html->controls.size();++row) if (html->controls[row].child==token) { command=html->controls[row].command;parameter=html->controls[row].parameter; } // 부모가 가진 실제 명령이다.
+                std::string key=html ? AgentKey(command,argument(command,parameter)) : help ? (token==help->backButton ? "back" : token==help->learnButton ? (help->learnType ? "sacrifice" : "ok") : token==help->cancelButton ? "cancel" : "") : std::string{};
+                if (const auto* save=Find(s.saveFortRoots,root)) key=token==save->ok ? "ok" : token==save->cancel ? "cancel" : key;
+                auto entry=platform::Json::MakeObject();entry.Set("index",static_cast<std::uint32_t>(buttons.Items().size())).Set("kind","button")
+                    .Set("label",MenuReportText(std::string_view(button->label.data(),std::find(button->label.begin(),button->label.end(),'\0')-button->label.begin()))).Set("key",key).Set("enabled",active);
+                AgentPoint(entry,s.common.collection.Bounds(token));buttons.Push(std::move(entry));continue;
+            }
+            if (s.menus.contains(token)) DescribeMenuItems(token,buttons,argument);
+            if (const auto* body=Find(s.titles,token);body && body->buffer && !s.menus.contains(node->parent)) append(s.buffers->Binding(body->buffer).state->hardLines);
+            if (s.textEntries && s.textEntries->Node(token)) { auto entry=platform::Json::MakeObject();AgentPoint(entry,s.common.collection.Bounds(token));inputs.Push(std::move(entry)); }
+            std::vector<std::uint32_t> children;for (auto child=node->child;child;child=s.common.node(child)->next) children.push_back(child);
+            pending.insert(pending.end(),children.rbegin(),children.rend()); // 원래 형제 순서로 읽는다.
+        }
+        if (!active) { auto closed=platform::Json::MakeArray();for (auto entry:buttons.Items()) closed.Push(entry.Set("enabled",false));buttons=std::move(closed); } // 위 창에 가려 누를 수 없다.
+        // 그림 자리를 채우던 빈 줄이 이어지면 한 줄만 남기고 줄 끝 빈칸을 뺀다.
+        std::string body;std::size_t blank{};for (std::size_t begin=0;begin<=text.size();) { const auto end=std::min(text.find('\n',begin),text.size());auto line=text.substr(begin,end-begin);line.erase(line.find_last_not_of(" \t\r")+1);if (line.empty()) ++blank;else { if (!body.empty()) body+=blank ? "\n\n" : "\n";body+=line;blank=0; }begin=end+1; }
+        text=std::move(body);const auto* node=s.common.node(root);const auto split=text.find('\n');
+        window.Set("id",static_cast<std::uint32_t>(node->serial)).Set("kind",html ? (s.LoadingRoot()==root ? "loading" : "message") : help ? "help" : s.saveFortRoots.contains(root) ? "saveName" : "window").Set("modal",order<modal)
+            .Set("title",text.substr(0,split)).Set("text",text).Set("buttons",std::move(buttons)).Set("inputs",std::move(inputs));
+        output.Push(std::move(window));
+    }
+    // 지식 화면은 카드 여러 장이라 창이 아니지만 게임을 가리므로 닫는 단추 하나만 가진 창으로 알린다. 카드 내용은 menus에 있다.
+    if (!modal && KnowledgeOpen()) {
+        ScreenPoint outside{static_cast<int>(s.common.create.screenWidth)-120,static_cast<int>(s.common.create.screenHeight)-120}; // 카드 밖을 누르면 닫힌다. 화면 끝은 틀이라 안쪽을 쓴다. Esc는 위쪽 메뉴를 함께 열어 정지가 남으므로 쓰지 않는다.
+        for (int y=outside.y;y>48;y-=16) { bool covered{};for (const auto token:s.knowledge) if (Find(s.menus,token)) { const auto r=s.common.collection.Bounds(token);covered|=outside.x>=r.left && outside.x<r.right && y>=r.top && y<r.bottom; }if (!covered) { outside.y=y;break; } } // 오른쪽 끝에서 카드와 겹치지 않는 첫 높이다.
+        auto buttons=platform::Json::MakeArray();buttons.Push(platform::Json::MakeObject().Set("index",0).Set("kind","outside").Set("label","").Set("key","close").Set("enabled",true).Set("x",outside.x).Set("y",outside.y));
+        output.Push(platform::Json::MakeObject().Set("id",static_cast<std::uint32_t>(s.common.node(s.knowledge.front())->serial)).Set("kind","knowledge").Set("modal",false).Set("title","").Set("text","").Set("buttons",std::move(buttons)).Set("inputs",platform::Json::MakeArray()));
+    }
+    return output;
+}
+platform::Json RawMenuControls::DescribeMenus(const std::function<std::string(std::uint32_t,std::uint32_t)>& argument) const {
+    auto& s=*impl_;auto output=platform::Json::MakeArray();
+    // 보이는 메뉴만 토큰 순서로 넣는다. 토큰은 만든 순서라서 하위 메뉴가 뒤에 온다.
+    for (const auto& [token,node]:s.menus) {
+        bool visible=node->parent!=0; // 닫혔거나 숨긴 조상이 있으면 거짓이다.
+        for (auto current=token;visible && current;current=s.common.node(current)->parent) { const auto flags=s.common.node(current)->flags;if (!(flags&1U) || (flags&0x10000U)) visible=false; }
+        if (!visible) continue;
+        auto items=platform::Json::MakeArray();DescribeMenuItems(token,items,argument);
+        output.Push(platform::Json::MakeObject().Set("object",node->object).Set("items",std::move(items)));
+    }
+    return output;
+}
 }

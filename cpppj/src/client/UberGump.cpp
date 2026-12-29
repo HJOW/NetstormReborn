@@ -474,7 +474,7 @@ UberGump::UberGump(Client& client) : client_(client),missionOptions_(client.Game
             // 실제 메뉴 항목이 선택한 미연결 명령은 여기서 거부한다. 돌 버튼의 별도 기본 클릭 통지와 구별한다.
             const auto& nsInfo=*client_.NsInfoGlobals(); // NSInfo 메뉴 작성기와 입력 소비자가 공유하는 현재 명령 owner를 선택 시점에 읽는다.
             const bool nsInfoCommand=command==nsInfo.kickoffCommand || command==nsInfo.sortOptionsCommand || command==nsInfo.setOptionCommand || command==nsInfo.excludeTypeCommand || command==nsInfo.restoreTypeCommand; // 추방과 정렬/설정/제외 메뉴의 실제 다섯 명령도 같은 공통 큐로 전달한다.
-            if (command!=0x02000060U && command!=0x03000080U && command!=0x03000032U && command!=0x03000063U && command!=0x0200005dU && command!=0x02000017U && command!=0x020000f3U && command!=0x020000e8U && !nsInfoCommand && !IsNativeMetaSailCommand(command) && !IsScenarioObjectCommand(command) && !IsScenarioEffectCommand(command) && command!=0x0300011aU && command!=0x03000076U && !IsGameMenuCommand(command) && !IsEditorScenarioCommand(command) && !IsTellMenuCommand(command) && !IsObjectMenuVariantCommand(command) && !IsSendMoneyCommand(command)) throw std::logic_error("현재 Client 원본 메뉴 항목 명령 미연결: "+std::to_string(command)); //실제 메타 설명/항해/영역 확인 소비자까지 연결된 명령만 같은 메뉴→큐 경계에서 허용한다.
+            if (command!=0x02000060U && command!=0x03000080U && command!=0x03000032U && command!=0x03000063U && command!=0x0200005dU && command!=0x02000017U && command!=0x020000f3U && command!=0x020000e8U && !nsInfoCommand && !IsNativeMetaSailCommand(command) && !IsScenarioObjectCommand(command) && !IsScenarioEffectCommand(command) && command!=0x0300011aU && command!=0x03000076U && command!=0x030000deU && !IsGameMenuCommand(command) && !IsEditorScenarioCommand(command) && !IsTellMenuCommand(command) && !IsObjectMenuVariantCommand(command) && !IsSendMoneyCommand(command)) throw std::logic_error("현재 Client 원본 메뉴 항목 명령 미연결: "+std::to_string(command)); //실제 메타 설명/항해/영역 확인 소비자까지 연결된 명령만 같은 메뉴→큐 경계에서 허용한다.
             client_.Input().PushCommand(command,std::bit_cast<std::int32_t>(id),std::bit_cast<std::int32_t>(parameter));
         }
     };
@@ -2596,4 +2596,53 @@ void UberGump::RemoveNativePacketMessage(std::int32_t kind,std::int32_t player,s
 void UberGump::ShowGameTimeMessage() { warnings_->GameTimeStatus(); }
 // CD의 SID 회수 완료 알림도 현재 미션/일반 Tell 검색과 같은 모달 수명을 사용한다.
 void UberGump::ShowSidRecoveryNotice() { Tell("BridgesKilled"); }
+// ---- 4차 MCP 조회(2026-12-29 CP-MCP-1~4 추가) ----
+// 문자열 고리에 있는 토큰만 글자로 바꾼다. 숫자 인자와 이미 덮어쓴 토큰은 빈 값이다.
+std::string UberGump::McpArgument(std::uint32_t,std::uint32_t parameter) const {
+    if (parameter<=100U) return {};
+    try { const auto text=scriptStrings_.Resolve(parameter);return o::DecodeDisplayText({reinterpret_cast<const std::uint8_t*>(text.data()),text.size()}); }catch (const std::out_of_range&) { return {}; }
+}
+platform::Json UberGump::McpWindows() const {
+    auto output=platform::Json::MakeArray();const auto windows=rawButtons_->Menus()->DescribeWindows([this](auto command,auto parameter) { return McpArgument(command,parameter); });
+    // 메인 메뉴의 바탕도 공통 창 목록에 있으므로 글자·단추·입력 칸이 모두 없으면 뺀다.
+    for (const auto& window:windows.Items()) if (state_.phase!=ClientPhase::MainMenu || !window["text"].AsString().empty() || !window["buttons"].Items().empty() || !window["inputs"].Items().empty()) output.Push(window);
+    return output;
+}
+platform::Json UberGump::McpDialog() const {
+    auto dialogs=McpWindows();const bool open=!dialogs.Items().empty();
+    const bool held=missionRuntime_ && missionRuntime_->gate.scriptPaused; // 미션 안내 창이 스스로 건 정지다. 창이 닫히면 풀린다.
+    const auto& tell=client_.HtmlWindowGlobals()->tell.current;const auto end=std::find(tell.begin(),tell.end(),'\0');
+    return platform::Json::MakeObject().Set("open",open).Set("pausesGame",open && client_.Paused() && (held || client_.UiPaused())).Set("gamePaused",client_.Paused())
+        .Set("section",open && dialogs.Items().front()["kind"].AsString()=="message" ? o::DecodeDisplayText({reinterpret_cast<const std::uint8_t*>(tell.data()),static_cast<std::size_t>(end-tell.begin())}) : std::string{}).Set("dialogs",std::move(dialogs));
+}
+platform::Json UberGump::McpView(const platform::Json& arguments) const {
+    using platform::Json;auto view=Json::MakeObject();const auto translate=[this](std::string_view text) { return client_.Translate(text); };
+    static constexpr std::array<const char*,5> phases{"menu","dialog","loading","briefing","mission"}; // ClientPhase 순서다.
+    view.Set("phase",phases.at(static_cast<std::size_t>(state_.phase))).Set("frame",client_.Time().number).Set("gameSeconds",client_.Time().game).Set("paused",client_.Paused()).Set("mission",mission_ ? Json(mission_->Name()) : Json{})
+        .Set("dialogOpen",!McpWindows().Items().empty());
+    auto menus=rawButtons_->Menus()->DescribeMenus([this](auto command,auto parameter) { return McpArgument(command,parameter); });
+    // 메인 메뉴의 단추도 메뉴 하나로 넣는다. key는 언어와 무관한 영어 이름이다.
+    if (state_.phase==ClientPhase::MainMenu && !input_.Controls().empty()) {
+        auto items=Json::MakeArray();
+        for (const auto& control:input_.Controls()) { const auto& name=labels_.at(static_cast<std::size_t>(control.id));items.Push(Json::MakeObject().Set("index",static_cast<std::uint32_t>(items.Items().size())).Set("kind","button").Set("label",client_.Translate(name)).Set("key",name).Set("enabled",popup_.empty()).Set("x",(control.rect.left+control.rect.right)/2).Set("y",(control.rect.top+control.rect.bottom)/2)); }
+        menus.Push(Json::MakeObject().Set("object",0).Set("items",std::move(items)));
+    }
+    view.Set("menus",std::move(menus));
+    const auto screen=Json::MakeObject().Set("width",client_.GetScreen().Width()).Set("height",client_.GetScreen().Height());view.Set("screen",screen);
+    if (!world_ || world_->Connecting() || world_->PreparingFort()) return view.Set("objects",Json::MakeArray()).Set("deck",Json::MakeArray()).Set("truncated",false);
+    auto& session=world_->Session();const auto owner=session.LocalOwner();const auto rect=world_->MapView();const auto pointer=client_.Poll(0);
+    const auto& snapshot=client_.GameplayGlobals()->Camera().Snapshot();const auto cell=RawCursorPosition::ScreenToWorld(pointer.x,pointer.y,snapshot.worldBits); // 커서 아래의 지도 칸이다.
+    view.Set("localOwner",owner).Set("stormPower",owner>=1 && owner<=8 ? Json(static_cast<double>(session.Sp(owner))) : Json{}).Set("camera",Json::MakeObject().Set("x",snapshot.pixels[0]).Set("y",snapshot.pixels[1]))
+        .Set("mapRect",Json::MakeObject().Set("left",rect.left).Set("top",rect.top).Set("right",rect.right).Set("bottom",rect.bottom))
+        .Set("pointer",Json::MakeObject().Set("x",pointer.x).Set("y",pointer.y).Set("cellX",static_cast<double>(cell[0])).Set("cellY",static_cast<double>(cell[1]))).Set("selected",static_cast<std::uint32_t>(world_->Selected()));
+    const auto& drop=session.CursorDropSettings();const auto core=session.Core();
+    if (!drop.lockDepth && drop.preview && drop.type<core.types.size()) { const auto& type=core.types[drop.type];view.Set("holding",Json::MakeObject().Set("typeId",drop.type).Set("type",type.assetName.empty() ? type.name : type.assetName).Set("name",translate(type.description)).Set("legal",drop.legal!=0)); }
+    else view.Set("holding",Json{});
+    bool truncated{};auto objects=world_->DescribeObjects(arguments,translate,truncated);
+    return view.Set("objects",std::move(objects)).Set("truncated",truncated).Set("deck",rawButtons_->Production() ? rawButtons_->Production()->Describe(translate) : Json::MakeArray());
+}
+platform::Json UberGump::McpPlacementCandidates(int radius,int limit) {
+    if (!world_) return platform::Json::MakeObject().Set("holding",false).Set("reason","noWorld").Set("candidates",platform::Json::MakeArray());
+    return world_->PlacementCandidates(radius,limit);
+}
 }

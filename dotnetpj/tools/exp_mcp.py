@@ -56,6 +56,19 @@ class Game:
         self.image = next((c['data'] for c in content if c.get('type') == 'image'), None)
         return next((c['text'] for c in content if c.get('type') == 'text'), json.dumps(answer, ensure_ascii=False))
 
+    def batch(self, calls):
+        """(도구, 인자) 목록을 한 묶음으로 보내고 글 본문을 차례로 돌려준다. 같은 프레임에 처리시키려는 비교용이다. 2026-12-29 CP1591에서 추가했다."""
+        numbers = []; items = []
+        for name, args in calls: self._id += 1; numbers.append(self._id); items.append({'jsonrpc': '2.0', 'id': self._id, 'method': 'tools/call', 'params': {'name': name, 'arguments': args}})
+        self.process.stdin.write((json.dumps(items) + '\n').encode()); self.process.stdin.flush(); texts = []
+        with self._ready:
+            for number in numbers:
+                while number not in self._answers:
+                    if None in self._answers: raise RuntimeError(f'{self.which} 게임이 먼저 닫혔다: {self.out}')
+                    self._ready.wait(300)
+                texts.append(next(c['text'] for c in self._answers.pop(number)['result']['content'] if c['type'] == 'text'))
+        return texts
+
     def wait(self, frames): return self.call('netstorm_wait_frames', frames=frames)
 
     def act(self, *actions, wait=5):

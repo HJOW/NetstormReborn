@@ -360,3 +360,21 @@ std::optional<netstorm::client::ScreenPoint> netstorm::client::RawProductionCont
     }
     return {};
 }
+// 화면에 보이는 항목마다 종류·가격·누를 좌표를 넣는다. enabled는 지금 가진 스톰파워로 살 수 있는지다.
+netstorm::platform::Json netstorm::client::RawProductionControls::Describe(const std::function<std::string(std::string_view)>& translate) const {
+    auto& s=*impl_;auto output=platform::Json::MakeArray();const auto owner=s.context.gameplay->player.battleOwner;
+    // 같은 그림의 항목도 내용물마다 하나씩 넣는다.
+    for (const auto& [token,n]:s.items) {
+        if (!(n->flags&1) || (n->flags&0x10000)) continue;
+        const auto raw=s.context.storage->pool.Slot({static_cast<std::uint16_t>(n->content)});const auto type=Word(raw,18);if (type>=s.context.storage->types.size()) continue;
+        const auto r=s.common.collection.Bounds(token);const int width=r.right-r.left,height=r.bottom-r.top;std::optional<ScreenPoint> point;
+        const auto hit=[&](int x,int y) { for (auto child=n->child;child;child=s.common.node(child)->next) if (s.images.contains(child) && s.image->Hit(child,static_cast<float>(x),static_cast<float>(y))) return true;return false; }; // 그림이 있는 점만 눌린다.
+        if (hit(width/2,height/2)) point=ScreenPoint{r.left+width/2,r.top+height/2};
+        for (int y=1;y<height && !point;++y) for (int x=1;x<width && !point;++x) if (hit(x,y)) point=ScreenPoint{r.left+x,r.top+y}; // 가운데가 비면 첫 점을 쓴다.
+        if (!point) continue;
+        const auto cost=s.Session().HitPoints().TypeCostUnits(type);const auto& record=s.context.storage->types[type];
+        output.Push(platform::Json::MakeObject().Set("typeId",static_cast<std::uint32_t>(type)).Set("type",record.assetName.empty() ? record.name : record.assetName).Set("name",translate(record.description)).Set("cost",cost)
+            .Set("enabled",static_cast<double>(s.Money(owner))>=cost).Set("shape",static_cast<std::uint32_t>(Word(raw,12))).Set("x",point->x).Set("y",point->y));
+    }
+    return output;
+}

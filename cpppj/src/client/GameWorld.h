@@ -2,6 +2,7 @@
 // 현재 복원한 저장 미션·지면·Squid 필드를 클라이언트에 연결하는 새 월드 어댑터.
 // 원본 Mission/CoreData/타입별 생성자 전체의 복원과는 구분한다.
 #pragma once
+#include "platform/Json.h" // MCP 객체 조회 결과다.
 #include "client/GameAssets.h"
 #include "client/Renderer.h"
 #include "client/RawSurfaceWorld.h"
@@ -117,6 +118,10 @@ public:
     // 모드 변경·선택·이동·카메라 변경이 표시를 요구했는지 읽고 지운다.
     bool TakeChanged();
     // 원본 파일 없이도 스모크가 초기 상태/이동 결과를 관찰하도록 TSV를 만든다.
+    // 조건에 맞는 객체를 값으로 돌려준다. 읽기만 한다. 인자는 UberGump::McpView가 설명한다. 2026-12-29 CP-MCP-4에서 추가했다.
+    platform::Json DescribeObjects(const platform::Json& arguments,const std::function<std::string(std::string_view)>& translate,bool& truncated) const;
+    // 든 다리·유닛을 놓을 수 있는 칸과 클릭 좌표를 커서에서 가까운 순서로 돌려준다. 게임 상태를 바꾸지 않는다. 2026-12-29 CP-MCP-3에서 추가했다.
+    platform::Json PlacementCandidates(int radius,int limit);
     std::string Report(bool mask=false) const;
     // 현재 미션의 시작 자원·기술·동맹 상태를 읽기 전용으로 조회한다.
     const o::MissionPlayers& Players() const;

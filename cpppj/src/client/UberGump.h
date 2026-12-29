@@ -1,5 +1,6 @@
 // 원본 Ubergump.cpp의 메인 메뉴·Tell·미션 진입을 현재 표시 기반과 연결한다.
 #pragma once
+#include "platform/Json.h" // MCP 조회 결과다.
 #include "client/DialogExitCommand.h"
 #include "client/FinalCampaignEnding.h" // 최종 성공 안내 뒤의 전용 표시 수명이다.
 #include "client/SkirmishSetup.h" // 12차: 스커미시 설정 구조체(StartSkirmish 등의 인자)다.
@@ -131,6 +132,13 @@ public:
     // 검사 전용: 현재 Session/World 상태를 판번호 TSV로 읽는다(client/SessionStateDump). 미션 월드가 없으면 world 0 덤프다. 게임 상태를 바꾸지 않는다.
     // 2026-11-09: webpj/dotnetpj L2·L3 대조용 ui-script session-dump 단계에서 쓰려고 추가했다. Session 선택은 InputSession()과 같다.
     std::string SessionStateDump() const;
+    // 4차 MCP 조회다. 모두 읽기만 하며 게임 시계·난수·상태를 바꾸지 않는다. 2026-12-29 CP-MCP-1~4에서 추가했다.
+    // McpDialog: 떠 있는 메시지 창과 단추, 그 창이 게임을 멈췄는지다. 사용: netstorm_dialog, netstorm_dialog_click.
+    platform::Json McpDialog() const;
+    // McpView: 플레이에 필요한 상태다. arguments는 owner·relation·type·area·on_screen·terrain·limit로 객체를 거른다. 사용: netstorm_view.
+    platform::Json McpView(const platform::Json& arguments) const;
+    // McpPlacementCandidates: 든 다리·유닛을 놓을 수 있는 좌표다. 사용: netstorm_placement_candidates.
+    platform::Json McpPlacementCandidates(int radius,int limit);
     // 버튼/목록의 실제 위치를 라벨로 찾는다. 없으면 빈 값.
     std::optional<ScreenPoint> ControlPoint(std::string_view label) const;
     bool QuitRequested() const { return quit_; } // 실제 QuitApp/사용자 종료 요청만 읽으며 검사 프레임 제한 종료와 구별한다.
@@ -153,6 +161,8 @@ public:
     std::uint32_t CurrentDialog() const; //565dd4의 현재 실제 모달 토큰이며 serial/인스턴스 수와 구별한다.
     std::uint32_t CurrentDialogSerial() const; // 테스트 전용 읽기다. 현재 모달 Gump의 실제 serial이며 없으면 0이다. RecheckCD 검사가 005c85ec에 넣을 값을 읽을 때만 쓴다(단위696).
 private:
+    platform::Json McpWindows() const; // 떠 있는 창이다. 내용이 없는 메인 메뉴 바탕은 뺀다.
+    std::string McpArgument(std::uint32_t command,std::uint32_t parameter) const; // 명령의 문자열 인자를 읽는다. 문자열이 아니면 빈 값이다.
     RawCampaignSession* InputSession() const; //현재 실제 GameWorld/준비된 MetaMap의 Session을 빌리며 미설치일 때만 nullptr다.
     // 원본 Tell의 파일.섹션/현재 tell 섹션을 읽어 대화상자를 연다.
     void Tell(std::string target, bool briefing = false);

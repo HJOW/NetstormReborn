@@ -27,6 +27,11 @@ struct CampaignCursorGame {
     std::function<std::uint32_t()> productTimers; // 실제 Client의 useProductTimers이며 반환 몸체가 생성 전후에 다시 읽는다.
     std::function<std::uint8_t()> unitRate; // 같은 Session의 현재 전투 옵션 BYTE2다.
 };
+// 화면점 하나에 지금 든 조각을 놓을 수 있는지의 판정 결과다. MCP 배치 후보 조회가 쓴다. 2026-12-29 CP-MCP-3에서 추가했다.
+struct CursorProbeResult {
+    bool legal{};      // 놓을 수 있으면 참이다.
+    int cellX{},cellY{}; // 반올림한 지도 칸이다.
+};
 // 모든 참조는 이 커서보다 오래 살아야 한다. 월드나 카메라의 사본을 소유하지 않는다.
 struct CampaignCursorData {
     RawSurfaceWorld& world; // 같은 Factory/공간/가상 삭제/연결 생성기를 빌린다.
@@ -66,6 +71,9 @@ public:
     void CancelForState(); //00446e70만실행하며외곽game.prepare를Native효과로추가하지않는다.
     void Cancel(); // 잠긴 상태에서도 실제 꼬리 정리/프로세스 반납을 실행한다.
     void Update(std::int32_t x,std::int32_t y); // 현재 마우스/카메라와 정지 포인터의 건설 조건을 반영한다.
+    // 논리 마우스 좌표에 놓을 수 있는지만 계산하고 바꾼 상태를 되돌린다. 든 것이 없으면 빈 값이다.
+    // 사용: MCP 배치 후보 조회가 칸마다 부른다. DN ProbeCursorPlacement·웹 probePlacement와 같은 계산이다. 2026-12-29 CP-MCP-3에서 추가했다.
+    std::optional<CursorProbeResult> Probe(std::int32_t mouseX,std::int32_t mouseY);
     void GumpsChanged(); // 정지한 마우스의 에너지·공간·Gump/표시 경계를 다시 조회한다.
     void Lock(std::uint32_t skipCursor); // 실제446a10의 현재 중첩 깊이를 증가시킨다.
     void Unlock(); // 실제446a40의 목록 재생성/커서 선택을 실행한다.

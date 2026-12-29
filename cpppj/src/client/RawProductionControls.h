@@ -1,5 +1,6 @@
 // 실제 Client 생산 패널을 같은 원본 Gump 트리/내용물/커서에 연결한다.
 #pragma once
+#include "platform/Json.h" // MCP 목록 조회 결과다.
 #include "client/RawMenuControls.h"
 #include "client/RawCampaignSession.h"
 #include "client/RawProductionMaintenance.h"
@@ -38,6 +39,8 @@ public:
     void Release(std::uint32_t token); // 공통 scalar가 반납한 동적 저장소와 inline 루트/예산의 토큰을 무효화한다.
     void SetPalette(std::span<const ScreenColor> palette,std::span<const std::uint32_t> colorSortLogical={},const std::array<ColorMap,9>* colorMaps=nullptr); //실제Client는같은고정초기RGB를별도전달하며기존독립검사는명시fallback이다. // 실제 파일 팔레트에서 원본 표를 생성한다.
     std::optional<ScreenPoint> Point(std::uint32_t type) const; // 같은 실제 이미지의 불투명 클릭점이다.
+    // 왼쪽 목록의 항목을 값으로 돌려준다. translate는 유닛 이름 번역이다. 읽기만 한다. 사용: MCP netstorm_view의 deck. 2026-12-29 CP-MCP-4에서 추가했다.
+    platform::Json Describe(const std::function<std::string(std::string_view)>& translate) const;
     std::string Report() const; // 실제 SID/경계/그림을 자동 입력에 공급한다.
 private:
     struct Impl;std::unique_ptr<Impl> impl_; // 안정된 현재 파생/처리기 주소다.

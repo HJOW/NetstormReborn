@@ -230,11 +230,25 @@ TEST_CASE(McpProtocol_InitializeListPingAndErrors) {
     CHECK(reply);
     std::vector<std::string> names;
     for (const auto& tool : (*reply)["result"]["tools"].Items()) { names.push_back(tool["name"].AsString()); CHECK(tool["inputSchema"]["type"].AsString() == "object" && !tool["description"].AsString().empty()); }
-    CHECK(names == (std::vector<std::string>{"netstorm_status", "netstorm_report", "netstorm_watch_bridge", "netstorm_screenshot", "netstorm_input", "netstorm_wait_frames", "netstorm_record_start", "netstorm_record_stop", "netstorm_quit"}));
+    CHECK(names == (std::vector<std::string>{"netstorm_status", "netstorm_report", "netstorm_watch_bridge", "netstorm_screenshot", "netstorm_input", "netstorm_wait_frames", "netstorm_record_start", "netstorm_record_stop", "netstorm_dialog", "netstorm_dialog_click", "netstorm_view", "netstorm_placement_candidates", "netstorm_quit"}));
     reply = protocol.Handle(*Json::Parse(R"({"jsonrpc":"2.0","id":5,"method":"no/such"})"), none);
     CHECK(reply && (*reply)["error"]["code"].AsInt() == -32601 && !(*reply).Has("result"));
     reply = protocol.Handle(Json(5), none);
     CHECK(reply && (*reply)["error"]["code"].AsInt() == -32600); // 객체가 아닌 메시지는 잘못된 요청이다.
+}
+
+// 창 단추 고르기는 번호·글자·이름 중 하나로만 찾고, 애매하거나 누를 수 없으면 거부한다. 2026-12-29 CP-MCP-2에서 추가했다.
+TEST_CASE(McpProtocol_DialogButtonSelection) {
+    using netstorm::app::McpProtocol;
+    const auto dialog = *Json::Parse(R"({"open":true,"dialogs":[{"id":21,"buttons":[{"index":0,"label":"OK","key":"0x020000be","enabled":true,"x":10,"y":20},{"index":1,"label":"More","key":"0x02000025:A","enabled":true},{"index":2,"label":"More","key":"0x02000025:B","enabled":true},{"index":3,"label":"Title","key":"","enabled":false}]},{"id":7,"buttons":[{"index":0,"label":"Under","key":"u","enabled":false}]}]})");
+    const auto find = [&](const char* arguments, Json& found) { return McpProtocol::FindDialogButton(dialog, *Json::Parse(arguments), found); };
+    Json found;
+    CHECK(find(R"({"key":"0x020000be"})", found).empty() && found["dialogId"].AsInt() == 21 && found["button"]["x"].AsInt() == 10);
+    CHECK(find(R"({"label":"OK","id":21})", found).empty() && find(R"({"index":2})", found).empty() && found["button"]["key"].AsString() == "0x02000025:B");
+    CHECK(!find(R"({"label":"More"})", found).empty() && found.IsNull()); // 같은 글자가 둘이다.
+    CHECK(!find(R"({"index":3})", found).empty() && !find(R"({"key":""})", found).empty() && !find(R"({"index":0,"id":7})", found).empty()); // 제목, 빈 이름, 가려진 창이다.
+    CHECK(!find(R"({})", found).empty() && !find(R"({"index":0,"label":"OK"})", found).empty() && !find(R"({"index":9})", found).empty() && !find(R"({"index":0,"id":99})", found).empty());
+    CHECK(!McpProtocol::FindDialogButton(*Json::Parse(R"({"open":false,"dialogs":[]})"), *Json::Parse(R"({"index":0})"), found).empty());
 }
 
 // tools/call은 유효한 도구만 대기열에 넣고(id/인자 보존) 모르는 도구는 즉시 오류로 답한다.

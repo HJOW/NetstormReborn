@@ -142,6 +142,7 @@ public:
     bool MovieAudioEnabled() const;bool MovieAudioMuted() const; // 실제 영상 PCM에도 동일한 두 검사 옵션을 적용한다.
     // 원본 게임 시계의 실제 정지 여부를 관찰한다.
     bool Paused() const;
+    bool UiPaused() const { return uiPaused_; } // 메뉴·브리핑이 건 정지인지 읽는다. 사용: MCP 창 조회(2026-12-29 CP-MCP-1).
     // 00460e70의 같은 시계 누적 정지 시간만0으로 쓴다. Native cleanup 호출 연결은 별도이며 현재 프레임/원점/정지 소유권은 보존한다.
     void ResetGameClock();
     void InterpretStateOptions(); //004b2df0 후반의 실제435220을 같은 현재 설정/장치에 재실행한다. State/미션 확정은 하지 않는다.

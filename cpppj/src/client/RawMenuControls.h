@@ -11,6 +11,7 @@
 #include "client/QuickHelpHtml.h"
 #include "client/QuickHelpList.h" //같은 전용 Help의 실제 HTML 스트림/지역 BaseFile 출력 부모다.
 #include "o/GumpFormHost.h"
+#include "platform/Json.h" // MCP 창·메뉴 조회 결과다.
 #include <memory>
 #include <filesystem>
 
@@ -182,6 +183,10 @@ public:
     void ActivateHtmlWindowLink(std::uint32_t token); // 실제 부모 링크를 같은 Help/cmd/외부 요청 분배기에 전달한다. 선택 외부 경계의 실패를 보존한다.
     void ActivateHelpLinkText(std::string_view text); // URL 일반 입력의 현재 고리 문자열도 같은4a00c0 분배기를 사용하며 부모 링크 토큰으로 가장하지 않는다.
     void CloseHtmlWindows(); // 미부착/부분 생성도 같은 공통 수명으로 반납한다.
+    // 떠 있는 메시지 창(맨 위가 첫째)과 펼친 메뉴를 값으로 돌려준다. 읽기만 하며 상태를 바꾸지 않는다.
+    // argument는 명령의 둘째 인자를 언어와 무관한 글자로 바꾼다(글자가 아니면 빈 값). 사용: UberGump의 MCP 조회. 2026-12-29 CP-MCP-1·4에서 추가했다.
+    platform::Json DescribeWindows(const std::function<std::string(std::uint32_t,std::uint32_t)>& argument) const;
+    platform::Json DescribeMenus(const std::function<std::string(std::uint32_t,std::uint32_t)>& argument) const;
     bool HtmlWindowsOpen() const; // 실제 부착된 전체 HTML 부모의 visible/dead를 현재 저장소에서 읽는다. Kill 뒤 인스턴스 수와 구별한다.
     std::uint32_t HtmlMenuColumns() const; // 검사 보고에서 현재 최상위 모달 HTML에 실제 부착된 직계 메뉴 열을 센다. Fit이 소비한 메타 카운터와 구별한다.
     void RequestCloseHtmlWindows(); // 실제 전체 부모를 Kill만 하며 OnExit와 반납은 같은 후반 Cleanup까지 남긴다.
@@ -248,6 +253,7 @@ public:
     void AppendThemeTechnology(RawCampaignSession& session,std::uint32_t target,std::int32_t theme,std::function<std::string(std::string_view)> translate); //기존 HTML의 현재 열에 원문 원소별 기술 행을 추가한다. 별도 지식 창/루트를 열지 않는다.
     // 저장한 카드 토큰의 현재 등록/visible/dead를 직접 읽는다. 별도 열림 bool을 두지 않는다.
     bool KnowledgeOpen() const;
+    void DescribeMenuItems(std::uint32_t token,platform::Json& output,const std::function<std::string(std::uint32_t,std::uint32_t)>& argument) const; // 메뉴 하나의 항목을 조회 결과 배열에 더한다(2026-12-29 CP-MCP-4).
     // 실제 비용 표시를 같은 루트/StyleText/idle/수명에 생성한다. 원본 커서의 reference는0이다.
     std::uint32_t ShowSp(std::int32_t cost,std::int32_t x,std::int32_t y,std::uint32_t reference=0);
     // 메뉴 또는 비용 표시 중 현재 실제 표시 노드가 있는지 원본 visible/dead로 읽는다.

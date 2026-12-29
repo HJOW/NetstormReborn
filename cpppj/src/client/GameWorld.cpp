@@ -948,3 +948,65 @@ void GameWorld::CommitCampaignCamera() {
     if (camera.RendererView().pixels!=pixels || camera.RendererView().zoom!=zoom) CameraApplied();
 }
 }
+
+// ---- 4차 MCP 조회(2026-12-29 CP-MCP-3·4 추가) ----
+namespace netstorm::client {
+platform::Json GameWorld::DescribeObjects(const platform::Json& arguments,const std::function<std::string(std::string_view)>& translate,bool& truncated) const {
+    auto output=platform::Json::MakeArray();truncated=false;if (!campaign_ || Connecting() || PreparingFort()) return output;
+    const auto core=campaign_->Core();const auto local=campaign_->LocalOwner();const auto alliances=campaign_->Alliances();const auto view=MapView();
+    const auto wantedOwner=arguments["owner"].AsInt(-1);const auto wantedType=o::AsciiLower(arguments["type"].AsString()),wantedRelation=arguments["relation"].AsString();
+    const bool terrain=arguments["terrain"].AsBool(false),visibleOnly=arguments["on_screen"].AsBool(false);
+    const auto& area=arguments["area"];const auto limit=static_cast<std::size_t>(std::clamp<std::int64_t>(arguments["limit"].AsInt(200),1,1000));
+    const auto word=[](std::span<const std::uint8_t> raw,std::size_t at) { return std::uint32_t(raw[at])|(std::uint32_t(raw[at+1])<<8); }; // 작은 끝 두 바이트다.
+    // 번호 순서대로 거르고 넣는다.
+    for (const auto& object:objects_) {
+        const o::Sid sid{static_cast<std::uint16_t>(object.id)};const auto raw=core.pool.Slot(sid);if (raw[11]&3U) continue; // 지워지는 중인 객체는 뺀다.
+        const auto& record=core.types[raw[10]];const auto name=record.assetName.empty() ? record.name : record.assetName;const auto owner=static_cast<std::uint32_t>(object.owner);
+        const bool ground=!object.selectable || raw[10]==core.bridgeState.bridgeType || (record.flags2&4U) || record.name=="edgeFarm" || record.name=="bridgeConnector"; // 섬 바닥, 섬 가장자리 장식, 다리와 그 이음이다.
+        if (!object.visible || (ground && !terrain)) continue;
+        const std::string relation=owner==0 ? "neutral" : owner==local ? "self" : (owner<9 && local<9 && alliances[local*9+owner]) ? "ally" : "enemy";
+        if ((wantedOwner>=0 && wantedOwner!=object.owner) || (!wantedType.empty() && wantedType!=o::AsciiLower(name)) || (!wantedRelation.empty() && wantedRelation!=relation)) continue;
+        if (area.IsObject() && (object.x<area["left"].AsDouble(0) || object.x>area["right"].AsDouble(256) || object.y<area["top"].AsDouble(0) || object.y>area["bottom"].AsDouble(256))) continue;
+        const auto rect=Bounds(object);const bool onScreen=rect.right>view.left && rect.left<view.right && rect.bottom>view.top && rect.top<view.bottom;
+        if (visibleOnly && !onScreen) continue;
+        if (output.Items().size()>=limit) { truncated=true;break; }
+        auto item=platform::Json::MakeObject();item.Set("sid",static_cast<std::uint32_t>(object.id)).Set("typeId",std::uint32_t(raw[10])).Set("type",name).Set("name",translate(record.description)).Set("owner",owner).Set("relation",relation)
+            .Set("cellX",object.x).Set("cellY",object.y).Set("mobile",object.mobile).Set("onScreen",onScreen);
+        if (campaign_->HitPoints().HasHitPoints(sid)) item.Set("hp",object.hitPoints).Set("maxHp",object.maxHitPoints);
+        if (record.flags2&0x10000000U) item.Set("resource",word(raw,12)); // 간헐천에 남은 양이다.
+        if (record.flags2&0x230000U) { const auto content=campaign_->Priests().Carrier().FindContained(sid,0x20,0,0);if (content.value) { const auto kind=word(core.pool.Slot(content),18);item.Set("carrying",kind<core.types.size() ? core.types[kind].name : std::string{}); } }
+        // 누르면 이 객체가 골라지는 점을 가운데부터 찾는다. 다른 객체에 가려 있으면 넣지 않는다.
+        if (onScreen) {
+            std::optional<ScreenPoint> point;const ScreenPoint center{(rect.left+rect.right)/2,(rect.top+rect.bottom)/2};if ((paused && paused()) || Pick(center)==object.id) point=center; // 정지 중에는 아무것도 고를 수 없으므로 가운데를 알려 주기만 한다.
+            const int stepX=std::max(2,(rect.right-rect.left)/8),stepY=std::max(2,(rect.bottom-rect.top)/8);
+            for (int y=rect.top+1;y<rect.bottom && !point;y+=stepY) for (int x=rect.left+1;x<rect.right && !point;x+=stepX) if (Pick({x,y})==object.id) point=ScreenPoint{x,y}; // 8칸 격자로 훑는다.
+            if (point) item.Set("x",point->x).Set("y",point->y);
+        }
+        output.Push(std::move(item));
+    }
+    return output;
+}
+platform::Json GameWorld::PlacementCandidates(int radius,int limit) {
+    using platform::Json;
+    if (radius<1 || radius>24) throw std::out_of_range("반경은 1~24 칸이다");
+    if (limit<1 || limit>200) throw std::out_of_range("후보 수는 1~200이다");
+    const auto empty=[](const char* reason) { return Json::MakeObject().Set("holding",false).Set("reason",reason).Set("candidates",Json::MakeArray()); };
+    if (!campaign_ || Connecting() || PreparingFort()) return empty("noWorld");
+    const auto& drop=campaign_->CursorDropSettings();const auto& placement=campaign_->Cursor().Placement();if (drop.lockDepth || !drop.preview) return empty("notHolding");
+    const int centerX=static_cast<int>(std::floor(static_cast<double>(drop.x)+0.5)),centerY=static_cast<int>(std::floor(static_cast<double>(drop.y)+0.5));const auto type=drop.type;
+    struct Cell { int x,y,distance; };std::vector<Cell> cells; // 중심 둘레의 정사각 범위다.
+    for (int dy=-radius;dy<=radius;++dy) for (int dx=-radius;dx<=radius;++dx) { const int x=centerX+dx,y=centerY+dy;if (x>=1 && x<=255 && y>=1 && y<=255) cells.push_back({x,y,dx*dx+dy*dy}); }
+    std::sort(cells.begin(),cells.end(),[](const Cell& a,const Cell& b) { return a.distance!=b.distance ? a.distance<b.distance : a.y!=b.y ? a.y<b.y : a.x<b.x; });
+    auto candidates=Json::MakeArray();std::set<std::pair<int,int>> seen;
+    // 칸 가운데에 기준점이 오는 마우스 좌표를 구해 판정한다. DN·웹과 같은 식이다.
+    for (const auto& cell:cells) {
+        if (candidates.Items().size()>=static_cast<std::size_t>(limit)) break;
+        const int x=cell.x*16-CameraX()-placement.hotspotX+placement.imageWidth/2,y=cell.y*11-CameraY()-placement.hotspotY+placement.imageHeight/2;
+        if (x<0 || y<0 || x>=width_ || y>=height_) continue;
+        const auto probe=campaign_->Cursor().Probe(x,y);if (!probe || !probe->legal || !seen.insert({probe->cellX,probe->cellY}).second) continue;
+        candidates.Push(Json::MakeObject().Set("cellX",probe->cellX).Set("cellY",probe->cellY).Set("x",x).Set("y",y).Set("distance",std::sqrt(static_cast<double>(cell.distance))));
+    }
+    const auto core=campaign_->Core();
+    return Json::MakeObject().Set("holding",true).Set("type",type).Set("typeName",type<core.types.size() ? Json(core.types[type].name) : Json{}).Set("center",Json::MakeObject().Set("cellX",centerX).Set("cellY",centerY)).Set("radius",radius).Set("candidates",std::move(candidates));
+}
+}

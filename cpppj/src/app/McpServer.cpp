@@ -30,7 +30,7 @@ constexpr std::size_t kMaxActions = 200;                                        
 // 입력 도구가 허용하는 UI 스크립트 동작이다. 검사 전용(test-*)/상태 합성 동작은 노출하지 않는다.
 const std::set<std::string> kAllowedOperations{"click", "click-if", "down", "up", "up-if", "right", "outside", "pointer", "esc", "key", "keyup", "text", "script-command", "command"};
 // 도구 이름 목록이다(tools/list와 tools/call 검증이 같은 표를 쓴다).
-const std::set<std::string> kToolNames{"netstorm_status", "netstorm_report", "netstorm_screenshot", "netstorm_input", "netstorm_wait_frames", "netstorm_record_start", "netstorm_record_stop", "netstorm_quit", "netstorm_watch_bridge"};
+const std::set<std::string> kToolNames{"netstorm_status", "netstorm_report", "netstorm_screenshot", "netstorm_input", "netstorm_wait_frames", "netstorm_record_start", "netstorm_record_stop", "netstorm_quit", "netstorm_watch_bridge", "netstorm_dialog", "netstorm_dialog_click", "netstorm_view", "netstorm_placement_candidates"};
 
 // 속성 하나의 JSON 스키마 조각을 만든다.
 Json Property(const char* type, const char* description) { Json property; property.Set("type", type).Set("description", description); return property; }
@@ -80,8 +80,42 @@ Json McpProtocol::ToolsList() {
     tools.Push(Tool("netstorm_record_start", "화면 프레임(인덱스 PNG 순번 파일)과 게임 소리(WAV, 프로세스 루프백)를 사용자 Captures 폴더에 녹화하기 시작한다.", std::move(recordProperties)));
     Json stopProperties; stopProperties.Set("mux", Property("boolean", "true이고 ffmpeg가 있으면 영상과 소리를 recording.mp4로 합친다."));
     tools.Push(Tool("netstorm_record_stop", "녹화를 끝내고 폴더/프레임 수/소리 통계를 돌려준다. manifest.json과 frames.ffconcat도 만든다.", std::move(stopProperties)));
+    // 2026-12-29 CP-MCP-1~4: AI가 화면 그림 없이 창을 닫고 플레이하기 위한 조회·클릭 도구다. 네 판본의 이름과 응답이 같다.
+    tools.Push(Tool("netstorm_dialog", "떠 있는 메시지 창을 위에서부터 돌려준다. open(창이 있는지), pausesGame(그 창 때문에 게임이 멈췄는지), gamePaused, dialogs[]의 id·title·text·buttons[](index, label, key, enabled)를 담는다. key는 언어와 무관하다. 게임 상태를 바꾸지 않는다.", Json::MakeObject()));
+    Json clickProperties;
+    clickProperties.Set("id", Property("integer", "창 번호(netstorm_dialog의 id). 생략하면 맨 위의 창이다.")).Set("index", Property("integer", "단추 번호(0부터). index, label, key 중 하나만 넣는다.")).Set("label", Property("string", "단추에 보이는 글자.")).Set("key", Property("string", "언어와 무관한 단추 이름.")).Set("wait_frames", Property("integer", "누른 뒤 기다릴 프레임 수(기본 3)."));
+    tools.Push(Tool("netstorm_dialog_click", "메시지 창의 단추 하나를 사람과 같은 마우스 입력으로 누른다. 맞는 단추가 없으면 누르지 않고 오류와 현재 창을 돌려준다.", std::move(clickProperties)));
+    Json areaProperty = Property("object", "지도 칸 범위 {left, top, right, bottom}. 이 안의 객체만 넣는다.");
+    Json viewProperties;
+    viewProperties.Set("owner", Property("integer", "이 소유자(0 중립, 1~8)의 객체만 넣는다.")).Set("relation", Property("string", "self, ally, enemy, neutral 중 하나인 객체만 넣는다.")).Set("type", Property("string", "이 종류(예: priest, geyser)의 객체만 넣는다. 대소문자는 구별하지 않는다."))
+        .Set("area", std::move(areaProperty)).Set("on_screen", Property("boolean", "true이면 지금 화면에 걸친 객체만 넣는다.")).Set("terrain", Property("boolean", "true이면 섬 바닥과 다리도 넣는다(기본 false).")).Set("limit", Property("integer", "객체 수 한도(1..1000, 기본 200). 넘치면 truncated가 true다."));
+    tools.Push(Tool("netstorm_view", "플레이에 필요한 상태를 돌려준다: 단계, 시각, 미션, 내 소유자 번호와 스톰파워, 카메라, 커서, 선택, 들고 있는 것, 객체(종류, 소유자, 관계, 칸, 체력, 화면 좌표), 왼쪽 목록(deck), 열린 메뉴(menus). 게임 상태를 바꾸지 않는다.", std::move(viewProperties)));
+    Json placementProperties; placementProperties.Set("radius", Property("integer", "커서가 가리키는 칸을 중심으로 찾을 칸 수(1..24, 기본 8).")).Set("limit", Property("integer", "후보 수 한도(1..200, 기본 40)."));
+    tools.Push(Tool("netstorm_placement_candidates", "들고 있는 다리나 유닛을 놓을 수 있는 칸을 커서에서 가까운 순서로 돌려준다. 각 후보의 x, y를 그대로 click하면 그 칸에 놓인다. 게임 상태를 바꾸지 않는다.", std::move(placementProperties)));
     tools.Push(Tool("netstorm_quit", "게임 창을 닫고 서버를 끝낸다.", Json::MakeObject()));
     return tools;
+}
+std::string McpProtocol::FindDialogButton(const Json& dialog, const Json& arguments, Json& found) {
+    found = Json{};
+    const int selectors = int(arguments.Has("index")) + int(arguments.Has("label")) + int(arguments.Has("key"));
+    if (selectors != 1) return "index, label, key 중 하나만 넣어야 합니다";
+    const auto& windows = dialog["dialogs"].Items();
+    if (windows.empty()) return "떠 있는 창이 없습니다";
+    const Json* window = arguments.Has("id") ? nullptr : &windows.front();
+    if (!window) for (const auto& candidate : windows) if (candidate["id"].AsInt(-1) == arguments["id"].AsInt(-2)) { window = &candidate; break; } // 번호가 같은 창이다.
+    if (!window) return "그 번호의 창이 없습니다";
+    const Json* chosen{};
+    // 조건에 맞는 단추를 찾는다. 같은 이름이 둘이면 어느 것인지 알 수 없으므로 누르지 않는다.
+    for (const auto& button : (*window)["buttons"].Items()) {
+        const bool match = arguments.Has("index") ? button["index"].AsInt(-1) == arguments["index"].AsInt(-2) : arguments.Has("label") ? button["label"].AsString() == arguments["label"].AsString() : !button["key"].AsString().empty() && button["key"].AsString() == arguments["key"].AsString();
+        if (!match) continue;
+        if (chosen) return "같은 단추가 둘 이상입니다. index로 고르세요";
+        chosen = &button;
+    }
+    if (!chosen) return "그 단추가 창에 없습니다";
+    if (!(*chosen)["enabled"].AsBool(false)) return "지금 누를 수 없는 단추입니다";
+    found = Json::MakeObject().Set("dialogId", (*window)["id"]).Set("button", *chosen);
+    return {};
 }
 Json McpProtocol::TextResult(const Json& id, std::string text, bool isError) {
     Json item; item.Set("type", "text").Set("text", std::move(text));
@@ -305,6 +339,7 @@ void McpServer::ReportInputError(client::Client& client, const std::string& mess
 }
 void McpServer::Finish(const McpPending& pending, client::Client& client) {
     if (!pending.error.empty()) { Send(McpProtocol::TextResult(pending.call.id, "입력 실행 오류: " + pending.error + "\n" + StatusJson(client).Dump(), true)); return; }
+    if (!pending.clicked.IsNull()) { Send(McpProtocol::TextResult(pending.call.id, Json::MakeObject().Set("clicked", pending.clicked).Set("dialog", client.Menu() ? client.Menu()->McpDialog() : Json{}).Dump())); return; } // 누른 단추와 그 뒤의 창이다.
     const auto status = StatusJson(client).Dump();
     if (pending.screenshot) Send(McpProtocol::ImageResult(pending.call.id, status, pending.call.arguments["presented"].AsBool(false) ? PresentedPng(client) : ScreenPng(client)));
     else Send(McpProtocol::TextResult(pending.call.id, status));
@@ -323,6 +358,20 @@ std::vector<std::pair<std::string, std::string>> McpServer::BeforeInput(client::
             else if (call.name == "netstorm_report") Send(McpProtocol::TextResult(call.id, client.Menu() ? client.Menu()->Report(call.arguments["camera_only"].AsBool()) : std::string("메뉴 없음")));
             else if (call.name == "netstorm_watch_bridge") { if(!netstorm::client::SetBridgeRecoveryWatch(call.arguments["sid"]))Send(McpProtocol::TextResult(call.id,"sid는 정수0..65535여야 합니다",true));else Send(McpProtocol::TextResult(call.id,netstorm::client::BridgeRecoveryDiagnostics().Dump())); } // 게임 객체를 바꾸지 않는 관측 설정만 수행한다.
             else if (call.name == "netstorm_screenshot") { McpPending pending; pending.call = std::move(call); pending.screenshot = true; pending.completeFrame = frame; pending_.push_back(std::move(pending)); }
+            else if (call.name == "netstorm_dialog" || call.name == "netstorm_dialog_click" || call.name == "netstorm_view" || call.name == "netstorm_placement_candidates") { // 2026-12-29 CP-MCP-1~4의 조회와 창 클릭이다.
+                auto* menu = client.Menu(); const auto& arguments = call.arguments;
+                if (!menu) { Send(McpProtocol::TextResult(call.id, "아직 메뉴가 없습니다", true)); continue; }
+                if (call.name == "netstorm_dialog") Send(McpProtocol::TextResult(call.id, menu->McpDialog().Dump()));
+                else if (call.name == "netstorm_view") Send(McpProtocol::TextResult(call.id, menu->McpView(arguments).Dump()));
+                else if (call.name == "netstorm_placement_candidates") Send(McpProtocol::TextResult(call.id, menu->McpPlacementCandidates(static_cast<int>(arguments["radius"].AsInt(8)), static_cast<int>(arguments["limit"].AsInt(40))).Dump()));
+                else {
+                    const auto dialog = menu->McpDialog(); Json found; const auto problem = McpProtocol::FindDialogButton(dialog, arguments, found);
+                    if (!problem.empty()) { Send(McpProtocol::TextResult(call.id, Json::MakeObject().Set("error", problem).Set("dialog", dialog).Dump(), true)); continue; }
+                    McpPending pending; pending.actions.emplace_back("click", "screen:" + std::to_string(found["button"]["x"].AsInt()) + "," + std::to_string(found["button"]["y"].AsInt()));
+                    pending.nextActionFrame = frame; pending.extraFrames = static_cast<std::uint64_t>(std::clamp<std::int64_t>(arguments["wait_frames"].AsInt(3), 0, static_cast<std::int64_t>(kMaxWaitFrames)));
+                    pending.clicked = std::move(found); pending.call = std::move(call); pending_.push_back(std::move(pending));
+                }
+            }
             else if (call.name == "netstorm_wait_frames") {
                 const auto frames = call.arguments["frames"].AsInt(0);
                 if (frames < 1 || static_cast<std::uint64_t>(frames) > kMaxWaitFrames) { Send(McpProtocol::TextResult(call.id, "frames는 1..36000이어야 합니다", true)); continue; }

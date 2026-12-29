@@ -163,6 +163,23 @@ void RawCampaignCursor::Update(std::int32_t x,std::int32_t y) {
     impl_->Prepare();impl_->position->Update(x,y);
     if (impl_->data.drop.x==oldX && impl_->data.drop.y==oldY) GumpsChanged();
 }
+// 위치 갱신과 같은 화면→월드 변환을 쓰고, 판정이 쓰는 세 상태를 부르기 전 값으로 되돌린다.
+std::optional<CursorProbeResult> RawCampaignCursor::Probe(std::int32_t mouseX,std::int32_t mouseY) {
+    auto& drop=impl_->data.drop;auto& state=impl_->placementState;auto& life=impl_->lifecycleState;
+    if (drop.lockDepth || !drop.preview) return {};
+    impl_->Prepare();
+    const auto screenX=mouseX+state.hotspotX-state.imageWidth/2-16,screenY=mouseY+state.hotspotY-state.imageHeight/2-11;
+    auto point=RawCursorPosition::ScreenToWorld(screenX,screenY,impl_->data.camera);if (impl_->snapToGrid) point=RawCursorPosition::TruncatePoint(point);
+    CursorProbeResult result{false,static_cast<int>(std::floor(static_cast<double>(point[0])+0.5)),static_cast<int>(std::floor(static_cast<double>(point[1])+0.5))};
+    if (Current(impl_->effects.placement.gumpAt,"Gump 위치 조회")(screenX,screenY)) return result; // HUD나 창 위에는 놓지 않는다.
+    const auto savedDrop=drop;const auto savedState=state;const auto savedLife=life;
+    // 정상 반환과 예외 모두에서 원래 값을 되돌린다.
+    struct Restore { CursorDropState& drop;const CursorDropState& oldDrop;CursorPlacementState& state;const CursorPlacementState& oldState;CursorLifecycleState& life;const CursorLifecycleState& oldLife;
+        ~Restore() { drop=oldDrop;state=oldState;life=oldLife; } } restore{drop,savedDrop,state,savedState,life,savedLife};
+    life.currentGump=0; // 앞뒤가 모두 0이면 Query가 Gump 통지를 보내지 않는다.
+    drop.screenX=screenX;drop.screenY=screenY;drop.x=point[0];drop.y=point[1];
+    impl_->placement->Query();result.legal=drop.legal!=0;return result;
+}
 // 현재 에너지·공간·호스트 UI를 조회하고 이전/현재 경고 범위를 함께 갱신한다.
 void RawCampaignCursor::GumpsChanged() {
     if (impl_->data.drop.lockDepth || !impl_->data.drop.preview) return;
