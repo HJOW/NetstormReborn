@@ -38,4 +38,20 @@ std::string PrepareLanRankSacrifice(client::Client& client) {
     auto& transmission=game->GameAux()->SquidTransmission();auto synchronization=transmission;synchronization.clientSidAllowed=1;const auto size=core.processes.WriteFormPacket(process->Form(),1,transmission.buffer,synchronization);if (size!=28) throw std::logic_error("희생 준비의 실제 SharedRegular28BYTE 작성 실패");world.Storage()->BroadcastProcessForm(size); // 준비한 현존 예약을 원래 재동기화 문맥의 사본과7eh writer/Native 방송으로 전달한다. 전역 허용 모드는 변경하지 않는다.
     return "test_dais_prepared\t"+std::to_string(local)+'\t'+std::to_string(victim)+'\t'+std::to_string(dais.value)+'\t'+std::to_string(altar.value)+'\t'+std::to_string(captured.value)+'\t'+std::to_string(reward.value)+'\t'+std::to_string(word)+'\t'+std::to_string(Read(core.pool.Slot(altar),12,2))+'\t'+std::to_string(players[local*180+0x70])+"\n";
 }
+// 전투 중인 내 사제 둘레 3칸 안에 빈 자리를 찾아 제단을 놓고, active면 의식 2단계 프레임, 아니면 첫 프레임으로 바꾼다. 두 번째 호출부터는 같은 제단을 쓴다.
+std::string SetLanRitualMusicScene(client::Client& client,bool active) {
+    RequireEvidenceProfile();const auto game=client.GameplayGlobals();auto& session=game->RequireSession();const auto pin=game->PinCurrentRuntime(session);auto core=session.Core();
+    if (!game->Boss() || !core.ownerMode.battle || core.ownerMode.challenge) throw std::logic_error("의식 음악 준비는 실제 LAN 주최 전투에서만 허용합니다");
+    const auto local=session.LocalOwner(),own=session.FindPriestParticipation(local);if (!own || own>=core.pool.Capacity()) throw std::logic_error("의식 음악 준비의 실제 내 사제가 없습니다");
+    const auto raw=core.pool.Slot(o::Sid{static_cast<std::uint16_t>(own)});const auto cx=static_cast<std::int32_t>(std::bit_cast<float>(Read(raw,14))),cy=static_cast<std::int32_t>(std::bit_cast<float>(Read(raw,18)));
+    o::RawSquidFinder finder(core.pool,core.hash,core.types);o::Sid dais{};
+    for (auto sid=finder.Begin({cx-3,cy-3,cx+3,cy+3},1);sid.value && !dais.value;sid=finder.Next()) if (core.pool.Slot(sid)[10]==165) dais=sid; // 앞서 놓은 제단이다.
+    if (!dais.value) {
+        std::int32_t px{},py{}; // 사제에서 가까운 칸부터 다른 건물·유닛과 겹치지 않는 자리다.
+        for (std::int32_t step=0;step<49 && !px;++step) { const auto x=cx+step%7-3,y=cy+step/7-3;auto found=finder.Begin({x-1,y-1,x+1,y+1},1);while (found.value==own) found=finder.Next();if (!found.value) { px=x;py=y; } } // 사제 자신은 겹쳐도 된다.
+        if (!px) throw std::logic_error("의식 음악 준비의 빈 자리를 찾지 못했습니다");auto& world=session.World();dais=world.Create(165,0);core.owner.Set(dais,local);world.Pop(dais,static_cast<float>(px),static_cast<float>(py),0);
+    }
+    core.frame.Set(dais,active ? 25 : 3,0); // 바칠 사제 하나짜리 제단은 3번 프레임에서 시작해 11프레임마다 한 단계씩 나아간다.
+    return "test_ritual_music\t"+std::to_string(active)+'\t'+std::to_string(own)+'\t'+std::to_string(dais.value)+"\n";
+}
 }

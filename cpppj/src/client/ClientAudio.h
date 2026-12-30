@@ -108,12 +108,17 @@ public:
     // 실제 Client의 현재 battle owner 조회를 연결한다. 빈 함수는 독립/10.72의 StartScene 명시값으로 되돌린다.
     // 현재 owner가 준비된 뒤 연결하며 장치 초기화/옵션 변경/Shutdown은 이 조회를 지우지 않는다.
     void BindCurrentBattle(std::function<std::uint32_t()> reader);
+    // 곡을 고를 때 묻는 현재 월드 조회 넷을 함께 연결한다: 플레이어를 아는지, 로컬 플레이어 번호, 희생 의식 중인지, 메타 대기실인지.
+    // 사용: 월드 저장소가 준비된 뒤 한 번 부른다. 조회는 이 객체보다 오래 사는 저장소를 읽어야 한다. (2026-12-30 CP1600: CM-AUD-1)
+    void BindCurrentWorld(std::function<std::uint32_t()> playersReady,std::function<std::uint32_t()> localPlayer,std::function<bool(std::uint32_t)> sacrificing,std::function<bool()> waitingRoom);
     // 음악 감독과 진단이 같은 현재 battle을 값으로 읽는다. 조회로 owner나 fallback을 초기화하지 않는다.
     std::uint32_t CurrentBattle() const;
     // 곡을 직접 요청한다(원본 00469db0). 결과 화면·희생 의식·대기실에서 쓴다. 현재 곡과 같으면 아무 일도 하지 않는다.
     void RequestMusic(std::string_view name);
     // 원본 다음 곡 요청(00469f00)이다. 곡 순환과 날씨를 함께 적용한다. 명시 검사 및 후속 장면 전환 호출자에서 쓴다.
     void NextSceneMusic();
+    // 지금 선택된 곡의 파일 이름이다. 음악을 꺼 두어도 선택은 남는다. 검사와 진단이 읽는다. (2026-12-30 CP1600)
+    std::string_view MusicName() const { return selected_.Current(); }
     // 팔레트 로더가 채운 원소별 색 번호를 복사한다. 현재 tint는 바꾸지 않아 ApplyWeather의 팔레트 로드 전 대입 순서를 보존한다.
     void SetSceneTints(std::array<std::uint32_t,4> tints);
     // 효과음과 음악을 함께 음소거한다(원본 004aa900/004aa970 — 영상·안내 창이 열릴 때 쓰는 공유 음소거). 깊이가 0이 아닌 동안은 음량 옵션이 바뀌어도 예약만 된다.

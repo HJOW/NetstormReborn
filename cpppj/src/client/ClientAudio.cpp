@@ -26,9 +26,9 @@ SceneMusicHooks CompleteSceneBoundaries(std::function<double()> wallSeconds,Scen
     if (static_cast<bool>(hooks.ascendancyPalette)!=static_cast<bool>(hooks.loadPalette))
         throw std::invalid_argument("Both palette option and loader must be connected");
     hooks.wallSeconds=std::move(wallSeconds);
-    // 희생 판정은 월드가 필요하다: 아직 항상 "진행 중 아님"이다.
+    // 희생 판정은 월드가 필요하다. 실제 Client는 BindCurrentWorld로 현재 조회를 연결하고, 월드 없는 독립 검사만 "진행 중 아님"을 쓴다.
     if (!hooks.sacrificing) hooks.sacrificing=[](std::uint32_t) { return false; };
-    // 대기실 판정은 멀티플레이 전용이며 공급되지 않으면 항상 "대기실 아님"을 돌려준다.
+    // 대기실 판정도 같다. 연결하지 않은 독립 검사는 "대기실 아님"이다.
     if (!hooks.waitingRoom) hooks.waitingRoom=[] { return false; };
     // 공급되지 않은 화면 기능만 비운다. 음악/효과음의 내부 경계는 MakeSceneMusicHooks가 맡는다.
     if (!hooks.refresh) hooks.refresh=[] {};
@@ -160,6 +160,11 @@ void ClientAudio::StartScene(bool battle) {
 
 // 실제 owner가 준비된 Client만 현재 조회를 설치한다. 장치 수명과 구별하며 빈 함수는 명시 fallback을 복구한다.
 void ClientAudio::BindCurrentBattle(std::function<std::uint32_t()> reader) { scene_.currentBattle=std::move(reader); }
+
+// 네 조회는 곡 기한이 지났을 때만 불린다. 연결만으로 곡·시각·난수를 바꾸지 않는다.
+void ClientAudio::BindCurrentWorld(std::function<std::uint32_t()> playersReady,std::function<std::uint32_t()> localPlayer,std::function<bool(std::uint32_t)> sacrificing,std::function<bool()> waitingRoom) {
+    scene_.currentPlayersReady=std::move(playersReady);scene_.currentLocalPlayer=std::move(localPlayer);scene_.currentSacrificing=std::move(sacrificing);scene_.currentWaitingRoom=std::move(waitingRoom);
+}
 
 // 음악 판단과 같은 현재 원문 소비자를 진단에서도 읽고 과거 StartScene 인자를 현재값으로 보고하지 않는다.
 std::uint32_t ClientAudio::CurrentBattle() const { return sceneMusic_.CurrentBattle(); }

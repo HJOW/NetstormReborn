@@ -239,6 +239,7 @@ target_sources(netstorm PRIVATE
     SoundMusicSelection.cpp SoundMusicSelection.h
     SoundMusicRuntime.cpp SoundMusicRuntime.h
     SoundSceneMusic.cpp SoundSceneMusic.h
+    SceneMusicWorld.cpp SceneMusicWorld.h # 장면 음악이 곡을 고를 때 묻는 희생 의식·대기실 조회다.
     SoundProcess.cpp SoundProcess.h
     RawCursorDrop.cpp RawCursorDrop.h
     RawCursorReturnPiece.cpp RawCursorReturnPiece.h

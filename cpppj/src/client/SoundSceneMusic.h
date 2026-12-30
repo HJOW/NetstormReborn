@@ -64,6 +64,11 @@ struct SceneMusicState {
     std::uint32_t battle{},playersReady{},localPlayer{};
     // 원문00594fbc를 소비 위치마다 읽는 선택적 현재 조회다. 없으면 독립/10.72의 battle 명시값을 사용한다.
     std::function<std::uint32_t()> currentBattle;
+    // 곡을 고를 때마다 현재 월드에서 읽는 선택적 조회다: 플레이어를 아는지, 로컬 플레이어 번호, 그 플레이어의 희생 의식 중인지, 메타 대기실인지.
+    // 비어 있으면 위의 명시값과 SceneMusicHooks의 판정을 쓴다. 연결되지 않아 희생 곡과 대기실 곡이 한 번 끝나면 다른 곡으로 넘어가던 것을 고쳤다. (2026-12-30 CP1600: CM-AUD-1)
+    std::function<std::uint32_t()> currentPlayersReady,currentLocalPlayer;
+    std::function<bool(std::uint32_t player)> currentSacrificing;
+    std::function<bool()> currentWaitingRoom;
     // 지금 적용 중인 날씨 색(DAT_00540cdc / CD 005203a0, 처음 167)과 원소 곡별 색 표(DAT_005b5da8 / CD 00549b40)다.
     // 색 표는 팔레트에서 가장 가까운 색 번호로 초기화 때 채워진다.
     std::uint32_t tint=167;

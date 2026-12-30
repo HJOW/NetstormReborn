@@ -2721,6 +2721,13 @@ target_link_libraries(netstorm_scene_current_battle_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_scene_current_battle_tests)
 target_compile_definitions(netstorm_scene_current_battle_tests PRIVATE ${_netstorm_menu_session_definitions})
 
+# 장면 음악이 묻는 희생 의식·대기실 조회를 원본 관측과 실제 자산으로 확인한다.
+set_source_files_properties(SceneMusicWorldTests.cpp PROPERTIES COMPILE_DEFINITIONS "NETSTORM_SCENE_WORLD_FIXTURE=\"${CMAKE_CURRENT_SOURCE_DIR}/fixtures/scene-world-queries-x86.tsv\"")
+target_sources(netstorm_tests PRIVATE SceneMusicWorldTests.cpp)
+add_executable(netstorm_scene_music_world_tests EXCLUDE_FROM_ALL FocusedTestMain.cpp SceneMusicWorldTests.cpp SceneMusicCurrentBattleTests.cpp SoundSceneMusicTests.cpp)
+target_link_libraries(netstorm_scene_music_world_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_scene_music_world_tests)
+
 # 실제 매핑 오류1224의 설정 저장과 기존 인코딩/changed 수명을 게임 실행 없이 검사한다.
 target_sources(netstorm_tests PRIVATE ClientOptionsDiskTests.cpp)
 add_executable(netstorm_options_disk_tests FocusedTestMain.cpp ClientOptionsDiskTests.cpp ClientOptionsFileTests.cpp)

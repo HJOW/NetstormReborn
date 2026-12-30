@@ -737,6 +737,9 @@ int RunClient(std::vector<std::string> arguments,std::shared_ptr<netstorm::o::Ra
                     state.next[0]=19;state.next[0x40/4]=0;state.next[0x44/4]=0xffffffffU;continue; // 원본의 로컬 서버 선택 요청만 예약하며 프레임이 실제 전환을 소비한다.
                 }
                 if (step.operation=="test-bridge-patterns") { c.Menu()->InspectBridgePatterns(step.argument);continue; }
+                if (step.operation=="test-lan-ritual-music") { // 검사 전용: 전투 중 의식 음악 판정이 켜지고 꺼지는지 확인한다(2026-12-30 CP1600).
+                    if (mcp || (step.argument!="on" && step.argument!="off")) throw std::invalid_argument("의식 음악 준비는 CLI UI script의 on·off 인자만 허용합니다");report+=netstorm::app::SetLanRitualMusicScene(c,step.argument=="on");continue;
+                }
                 if (step.operation=="test-prepare-lan-sacrifice") {
                     if (mcp || step.argument!="rank") throw std::invalid_argument("LAN 희생 준비는 CLI UI script의 rank 인자만 허용합니다");const auto prepared=netstorm::app::PrepareLanRankSacrifice(c);std::fwrite(prepared.data(),1,prepared.size(),stdout);std::fflush(stdout);continue; // 실제 시작 완료 뒤 기존 생성/부착/삭제·공유24만 사용한다.
                 }
@@ -760,7 +763,7 @@ int RunClient(std::vector<std::string> arguments,std::shared_ptr<netstorm::o::Ra
                 // 날씨 순환의 실제 다음 곡 경로를 검사용으로만 호출한다. 몇 분짜리 곡 끝을 기다리지 않고 네 팔레트를 검사한다.
                 if (step.operation=="music-next") {
                     if (!c.Audio()) throw std::runtime_error("music-next requires client audio");
-                    c.Audio()->NextSceneMusic();continue;
+                    c.Audio()->NextSceneMusic();report+="music\t"+std::to_string(step.frame)+"\t"+std::string(c.Audio()->MusicName())+"\n";continue; // 고른 곡 이름을 남겨 희생 의식·전투의 선택을 확인한다(2026-12-30 CP1600).
                 }
                 // 검사 명령은 실제 raw 삭제를 사용한다. 건설/전투 UI 구현으로 취급하지 않는다.
                 if (step.operation=="surface-delete") {

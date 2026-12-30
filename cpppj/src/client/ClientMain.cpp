@@ -5,6 +5,7 @@
 // 범위: 창 만들기, 설정 읽기, 화면 장치, 메시지·입력 큐, 프레임 제한과 내보내기까지.
 //       Renderer·원본 글꼴/커서·메뉴와 저장 미션의 기본 지형/객체·선택/이동을 연결했다. 건설/전투는 후속이다.
 #include "client/ClientMain.h"
+#include "client/SceneMusicWorld.h" // 장면 음악이 묻는 희생 의식·대기실 조회다.
 #include "client/EnhancedLayer.h" // 18차 「향상된 에셋 사용」의 묶음과 두 배 표시층이다.
 #include "client/MenuTitleColor.h" // 실제 Draw에만 RGB 타이틀 계층을 대여한다.
 #include "client/FrameRateOption.h" // 원본 논리 주기와 기본/향상 출력 모드를 구별한다.
@@ -622,6 +623,9 @@ int Client::Run() {
     // 원문469fc0/469f60은 소비 시점의00594fbc를 읽는다. 실제 물리 설치 뒤·최초 음악 Start 앞에서 같은 owner를 고정 수명으로 빌린다.
     // 근거: docs/exe/cpp-scene-current-battle-20261101.md. cleanup의 음악 Start 뒤 battle0 쓰기 순서는 그대로 유지한다.
     if (options_.edition==o::OriginalEdition::Patch1078) WorldAudio().BindCurrentBattle([storage=surfaceStorage_] { return storage->ownerMode.battle ? 1U : 0U; });
+    // 희생 의식과 메타 대기실의 음악은 그 상황이 끝날 때까지 이어진다. 곡 기한이 지날 때 같은 현재 월드에 묻는다. (2026-12-30 CP1600: CM-AUD-1)
+    if (options_.edition==o::OriginalEdition::Patch1078) WorldAudio().BindCurrentWorld([game=gameplayGlobals_] { return game->player.playerKnown; },[game=gameplayGlobals_] { return game->player.battleOwner; },
+        [storage=surfaceStorage_](std::uint32_t player) { return SceneSacrificing(*storage,player); },[storage=surfaceStorage_,game=gameplayGlobals_,challenge=challengeGlobals_] { return SceneWaitingRoom(storage->ownerMode.challenge,game->player,*challenge); });
     LoadClientRootServerList(*this); // 원문 설치 자료 순서를 유지하되 자동 저장된 사용자 홈 파일을 먼저 읽는다.
     if (!PumpMessages()) return 0;
     // [원본] 송수신기, squid 목록(120000), 좌표 해시, spot 배열, 영상, Guide, 그래프,

@@ -81,5 +81,5 @@ AGENTS.md의 규칙은 네임스페이스·상수·함수·구조체·클래스�
 
 주석·악성 코드가 아니어서 고치지 않았다.
 
-- **제단 희생 의식과 대기실의 전용 음악.** cpppj·webpj·elecpj에서 나오지 않는다. 음악을 고르는 규칙은 있지만 "희생 의식 중인가"와 "대기실인가"를 묻는 장치가 연결되지 않아 항상 거짓이다(`cpppj/src/client/ClientAudio.cpp`, `webpj/www/audio/scene-music-driver.js`). dotnetpj에는 연결돼 있다. 공통 작업 [CM-AUD-1](../LEFT_JOBS.md#cm-aud-1)로 등록했다.
+- **제단 희생 의식과 대기실의 전용 음악.** 같은 날 고쳤다([1600·E3079](scene-music-1600-e3079-20261230.md), CM-AUD-1). 처음 이 자리에 "나오지 않는다"고 적은 것은 틀렸다. 의식을 시작하거나 자리를 잡는 순간에는 재생됐고, 곡이 끝난 뒤 상황이 이어지는지 묻는 장치가 없어 다른 곡으로 넘어가는 것이 문제였다. elecpj의 대기실만 들어가는 경로에 따라 아예 나오지 않았다.
 - **dotnetpj의 쓰지 않는 코드.** `HostSession`의 일부 조립 함수(`BuildMissionFortDevastation…Devices` 등)와 `Mission/RawCampaignSession`은 시험에서만 부른다. 게임은 다른 경로를 쓴다.

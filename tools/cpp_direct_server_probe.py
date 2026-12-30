@@ -48,6 +48,7 @@ def main():
     parser.add_argument("--exe", type=Path, default=ROOT / "cpppj/build/bin/Release/Netstorm.exe")  # 압축 해제본도 같은 실제 접속/희생 경계로 검증한다.
     parser.add_argument("--game", type=Path, default=ROOT / "assets/game-data")  # 원본을 바꾸지 않고 별도 작업 사본으로만 서버 설정을 준비한다.
     parser.add_argument("--mode", choices=("root", "node", "udp", "invalid", "refused", "timeout"), default="root")
+    parser.add_argument("--music", action="store_true")  # 전투 중 내 사제 곁의 제단을 의식 중/의식 전으로 바꾸며 음악 감독이 고르는 곡을 확인한다(2026-12-30 CP1600).
     parser.add_argument("--sacrifice", action="store_true")  # 두 참가자의 실제 시작 뒤 준비한 희생 마지막 구간을 실행한다.
     parser.add_argument("--native-ring-input", action="store_true")  # 첫 링7의 좌석0/1에 원래 클릭이 게시하는 일반 ChalSailJoinBattle 명령을 넣는다. 화면 카메라/고정 픽셀에 의존하지 않는다.
     parser.add_argument("--remote-server", action="store_true")  # R의 명시 원격 허용 설정을 실제 읽기/로그인 경로에서 확인한다.
@@ -110,6 +111,10 @@ def main():
                 if role == "host":
                     steps += [(1190, "report", "before-start"), (1200, "click", "screen:80,63")]  # 실제 시작 단추의 현재 준비/권한을 클릭 직전에 기록한다.
                 steps += [(1350, "report", "battle"), (1351, "snapshot", str(folder / "battle.bmp")), (2000, "report", "started"), (3000, "report", "progress"), (4070, "report", "end"), (4071, "snapshot", str(folder / "end.bmp"))]
+                if args.music:
+                    steps += [(frame, "music-next", "") for frame in (2050, 2110, 2200, 2300, 2410)]  # 의식 전, 의식 중 세 번, 의식이 끝난 뒤다.
+                    if role == "host":
+                        steps += [(2100, "test-lan-ritual-music", "on"), (2400, "test-lan-ritual-music", "off")]
                 if args.sacrifice:
                     if role == "host":
                         steps.append((2100, "test-prepare-lan-sacrifice", "rank"))  # 실제 시작 완료 뒤 격리 포획/선택 보상 상태만 준비한다.
@@ -131,9 +136,9 @@ def main():
             if args.mode == "udp":
                 settings += f";rootServerBasePort={port}"
             logs.append((folder / "client.log").open("wb"))
-            processes[role] = subprocess.Popen([str(executable), "--run", str(data), "--window", "--no-audio", "--set", settings,
+            processes[role] = subprocess.Popen([str(executable), "--run", str(data), "--window", "--mute-audio" if args.music else "--no-audio", "--set", settings,
                 "--frames", str(limit), "--ui-script", str(script), "--ui-report", str(folder / "report.tsv")], cwd=data,
-                env=dict(os.environ, NETSTORM_USER_DATA=str(folder / "user")), stdout=logs[-1], stderr=logs[-1], creationflags=subprocess.CREATE_NO_WINDOW)
+                env=dict(os.environ, NETSTORM_USER_DATA=str(folder / "user"), **({"NETSTORM_CPP_NO_AUDIO": "0"} if args.music else {})), stdout=logs[-1], stderr=logs[-1], creationflags=subprocess.CREATE_NO_WINDOW)
             if role == "host" and len(roles) == 2:
                 ready = folder / ("choice.bmp" if args.mode == "udp" else "address.bmp")  # 먼저 시작한 Client가 실제 자료 적재/입력창까지 도달한 뒤 상대를 연다.
                 ready_deadline = time.monotonic() + 40  # 단순 프로세스 생성 시각으로 로그인/초기 카메라 순서를 추정하지 않는다.
@@ -165,6 +170,10 @@ def main():
                 heartbeats = [row for row in fields(target, "raw_packets") if "100" in row]
                 result["startCompleted"][role] = bool(completed and heartbeats and fields(target, "page") == [["battle"]])
             result["passed"] &= all(result["startCompleted"].values())
+            if args.music:
+                # 의식을 치르는 쪽만 의식 중에 희생 곡을 고르고, 앞뒤와 상대는 날씨 곡을 골라야 한다.
+                result["music"] = {role: [row[1] for row in fields((output / role / "report.tsv").read_text(encoding="utf8"), "music")] for role in roles}
+                result["passed"] &= [name == "sacrifice.mus" for name in result["music"]["host"]] == [False, True, True, True, False] and len(result["music"]["bot"]) == 5 and "sacrifice.mus" not in result["music"]["bot"]
             if args.sacrifice:
                 setup = fields((output / "host/client.log").read_text(encoding="utf8", errors="replace"), "test_dais_prepared")  # 실제 제품 준비 함수가 완료한 SID/현재 입력만 읽는다.
                 result["sacrificeSetup"] = setup

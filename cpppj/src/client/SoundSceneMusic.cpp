@@ -89,7 +89,10 @@ void SceneMusic::Next() {
     // 32비트로 하나 올린 뒤 C의 % 4를 한다(음수는 0 이하, 오버플로는 감김).
     const auto next=static_cast<std::int32_t>(static_cast<std::uint32_t>(state_.index)+1U);
     state_.index=next%4;
-    if (state_.playersReady!=0 && hooks_.sacrificing(state_.localPlayer)) { Request(kSacrificeMusic);return; }
+    if ((state_.currentPlayersReady ? state_.currentPlayersReady() : state_.playersReady)!=0) {
+        const auto player=state_.currentLocalPlayer ? state_.currentLocalPlayer() : state_.localPlayer;
+        if (state_.currentSacrificing ? state_.currentSacrificing(player) : hooks_.sacrificing(player)) { Request(kSacrificeMusic);return; }
+    }
     Request(At(kElementMusic,state_.index));
     ApplyWeather();
 }
@@ -98,7 +101,7 @@ void SceneMusic::Next() {
 void SceneMusic::Frame() {
     if (BelowOrUnordered(hooks_.wallSeconds(),state_.songEnd)) return;
     if (CurrentBattle()!=0) { Next();return; } //469f60은 만료 관문을 통과한 뒤 현재00594fbc를 읽는다.
-    if (hooks_.waitingRoom()) { Request(kAnticipationMusic);return; }
+    if (state_.currentWaitingRoom ? state_.currentWaitingRoom() : hooks_.waitingRoom()) { Request(kAnticipationMusic);return; }
     Request(kMenuMusic);
 }
 
