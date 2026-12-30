@@ -9,11 +9,13 @@ namespace netstorm::root { // 현재 표/뉴스를 Config와 CCh가 같은 참�
 using namespace shared_files_detail; // 실제 스트림/숫자 표와 첫NUL 경계를 공유한다.
 namespace { // 원문 주소/전체 파일 장치를 같은 현재 입력에 적용한다.
 std::string Address(std::string_view address) { address=CString(address);if (address.size()>15) throw std::out_of_range("R IP 문자열의 실제16BYTE 지역 범위");return std::string(address); } //004576c0/57800/57a50의 strcpy 물리다.
+// 두 IP 문자열을 '*'를 임의 한 문자로 보며 비교해 일치 여부를 돌려준다.
 bool AddressMatches(std::string_view first,std::string_view second) {
     if (first.size()!=second.size()) return false;
     for (std::size_t index=0;index<first.size()-index;++index) if (first[index]!=second[index] && first[index]!='*' && second[index]!='*') return false; //00457800은 포인터를 전진시키며 매회 줄어든 strlen과 index를 비교한다. 길이15면 앞8BYTE만 비교하는 실제 특이동작이다.
     return true;
 } //00457970은 양쪽 어느 쪽의 '*'도 한 문자 일치로 처리한다.
+// 점으로 나눈 IP 각 구간을 3자리로 0 채운 문자열로 만든다.
 std::string NormalizeAddress(std::string_view source) {
     const auto input=Address(source);std::string output;std::size_t first{};
     for (;;) { //00457a50처럼 빈 구간도000이며 각 '.' 구간을3문자로 왼쪽0 보충한다.
@@ -21,9 +23,11 @@ std::string NormalizeAddress(std::string_view source) {
     }
     return Address(output);
 } // 출력은 원문 현재16BYTE에 저장 가능한 실제 NUL 문자열이어야 한다.
+// 파일의 수정 시각을 초 단위로 돌려준다. 조회에 실패하면 값이 없다.
 std::optional<std::int32_t> ModificationTime(const std::filesystem::path& path) {
     struct __stat64 status{};if (::_wstat64(path.c_str(),&status)!=0) return std::nullopt;return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(status.st_mtime));
 } // 실제 CRT stat 초 단위 mtime을 원문32비트 저장 폭으로 전달한다.
+// 파일 전체를 문자열로 읽는다. 열 수 없으면 값이 없다.
 std::optional<std::string> ReadWhole(const std::filesystem::path& path) {
     std::ifstream input(path,std::ios::binary|std::ios::ate);if (!input) return std::nullopt;const auto length=input.tellg();if (length<0 || length>std::numeric_limits<std::int32_t>::max()) throw std::out_of_range("R 전체 파일 길이의 signed DWORD 범위");std::string bytes(static_cast<std::size_t>(length),'\0');input.seekg(0);if (!bytes.empty() && !input.read(bytes.data(),static_cast<std::streamsize>(bytes.size()))) return std::nullopt;return bytes;
 } //00448860의 실제 파일 바이트/추가NUL은 호스트 string 소유권으로 보관한다.

@@ -26,6 +26,7 @@ function need(hook) {
 // 원문의 strcpy 처럼 NUL 까지만 쓰며 뒤의 기존 BYTE 를 지우지 않는다. (2026-11-15 WB04-E534)
 function background(target, name) {
     if (name.length >= target.length) throw new RangeError('Native State3 배경 이름 물리 부족');
+    // 배경 이름의 각 글자를 하위 1바이트로 대상 버퍼에 복사한다.
     for (let index = 0; index < name.length; index += 1) target[index] = name.charCodeAt(index) & 0xff;
     target[name.length] = 0;
 }

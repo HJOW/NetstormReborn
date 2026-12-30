@@ -5,6 +5,7 @@ using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 GuideMissionOwnerTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>Guide 소유자가 실제 Config·입력 큐·문자열 고리와 Player 수명을 공유하는지 검사한다.</summary>
@@ -19,6 +20,7 @@ public sealed class GuideMissionOwnerTests
             ["d\\setup.cfg"] = Encoding.Latin1.GetBytes("DataDir=\"\\D\"\r\ncurrentLanguage=\"english\"\r\nmissionSpec=\"{DataDir}\\{local.1}.{currentLanguage}\"\r\n"),
             ["\\D\\one.english"] = Encoding.Latin1.GetBytes("missionType=\"Tutorial\"\r\ntutorialNumber=\"2\"\r\nmissionNumber=\"7\"\r\ndemo=\"3\"\r\nloadFort=\"fortOne\"\r\n"),
         };
+        // 가상 파일 표에서 경로의 내용을 돌려주고 없으면 null을 돌려준다.
         byte[]? Read(string path) => files.GetValueOrDefault(path);
         var config = new ConfigInterface(Read); config.Startup(new ConfigInterface.StartupOptions());
         var players = new PlayerParticipation(new byte[9 * PlayerParticipation.PlayerStride], new uint[81], new byte[9], new(), new());
@@ -48,6 +50,7 @@ public sealed class GuideMissionOwnerTests
             ["\\D\\one.english"] = Encoding.Latin1.GetBytes("missionType=\"Tutorial\"\r\nfork1=\"two\"\r\n"),
             ["\\D\\two.english"] = Encoding.Latin1.GetBytes("missionType=\"Tutorial\"\r\n"),
         };
+        // 설정 객체가 읽을 가상 파일의 내용을 돌려준다.
         byte[]? Read(string path) => files.GetValueOrDefault(path);
         var config = new ConfigInterface(Read);
         config.Startup(new ConfigInterface.StartupOptions());

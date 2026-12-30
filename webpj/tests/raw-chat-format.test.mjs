@@ -4,7 +4,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { applyChatFormat, stripChatFormatSlots, CHAT_FORMAT_CAPTURE_BYTES } from '../www/ui/raw-chat-format.js';
 
+// 문자열을 지정 크기의 바이트 배열로 바꿔 돌려준다.
 const bytes = (text, size = text.length) => { const result = new Uint8Array(size); for (let index = 0; index < text.length; index += 1) result[index] = text.charCodeAt(index) & 0xff; return result; };
+// NUL 앞까지의 바이트를 문자열로 읽는다.
 const cstr = (data) => { let result = ''; for (const byte of data) { if (!byte) break; result += String.fromCharCode(byte); } return result; };
 // 장치 기록 틀이다. memory 는 manager 토큰마다 600바이트 물리를 준다.
 function rig({ current = 7, subscriber = 12, captureSize = 100, fill = 0x55, mutateStrip = null } = {}) {
@@ -59,6 +61,7 @@ test('applyChatFormat 오류: 캡처가 81바이트 미만이면 RangeError(쓰�
     const small = rig({ captureSize: 80 }); assert.throws(() => applyChatFormat(false, small.globals, '~a', small.capture, small.hooks), { name: 'RangeError', message: /81BYTE/ }); assert.equal(small.capture[0], 0x55); assert.deepEqual(small.log, []);
     const shortMemory = rig(); shortMemory.hooks.memory = () => new Uint8Array(0x4f); assert.throws(() => applyChatFormat(false, shortMemory.globals, '~a', shortMemory.capture, shortMemory.hooks), { name: 'RangeError', message: /manager 범위/ }); assert.equal(shortMemory.log.length, 1);
     const exact = rig(); exact.hooks.memory = () => new Uint8Array(0x50); assert.equal(applyChatFormat(false, exact.globals, '~a', exact.capture, exact.hooks), 0); const frontShort = rig(); frontShort.hooks.memory = () => new Uint8Array(0x243); assert.throws(() => applyChatFormat(true, frontShort.globals, '~a', frontShort.capture, frontShort.hooks), RangeError);
+    // Chat 필수 장치 세 가지를 하나씩 빼고 서식 적용이 미연결 오류를 던지는지 확인한다.
     for (const name of ['copyFormat', 'memory', 'writeConfig']) { const r = rig(); assert.throws(() => applyChatFormat(false, r.globals, '~a', r.capture, { ...r.hooks, [name]: undefined }), { name: 'Error', message: /실제 장치 미연결/ }, name); }
     const noIllegal = rig(); assert.throws(() => applyChatFormat(false, noIllegal.globals, 'zz', noIllegal.capture, { ...noIllegal.hooks, illegalFormat: undefined }), /실제 장치 미연결/);
     const noAssertion = rig({ current: 0 }); assert.throws(() => applyChatFormat(false, noAssertion.globals, '~a', noAssertion.capture, { ...noAssertion.hooks, assertion: undefined }), /실제 장치 미연결/);

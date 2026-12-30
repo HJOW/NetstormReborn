@@ -5,6 +5,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: EnergyObservation.
 namespace {
 // 관찰 문자열의 원본 바이트를 UTF-8 재해석 없이 복원한다.
 std::string EnergyBytes(std::string_view hex) {

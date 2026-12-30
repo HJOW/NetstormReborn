@@ -59,6 +59,7 @@ function text(value, capacity) {
 
 // 객체 메뉴의 제목/정보 4인자와 현재 상태 경고를 복원하는 처리기이다. 판본(10.78)·TYPE/클래스 표 크기(188)를 생성 때 확인하며 생성 중 메뉴/게임 효과는 실행하지 않는다. (2026-11-15 WB04-E546)
 export class RawObjectMenuInfo {
+    // 객체 풀과 TYPE·클래스 표가 10.78 규격인지 확인하고 보관한다.
     constructor(pool, types, classes, state, hooks) {
         if (pool.edition !== 'patch1078' || types.length !== 188 || classes.length !== 188) throw new TypeError('객체메뉴정보 10.78 풀/TYPE/클래스표 오류');
         this.pool = pool;

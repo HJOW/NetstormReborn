@@ -20,6 +20,7 @@ function throws(action) {
     return false;
 }
 
+// 실수를 float32 비트 패턴 DWORD 로 바꾼다.
 const bits = (value) => floatToBits(value);
 
 test('BoardApproach: 원본 10.78 696입력의 Graph 조회 순서·점·사각형 복구/확장 비트가 같다', { skip: !rows && '원본 fixture 없음' }, () => {

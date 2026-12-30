@@ -2,6 +2,7 @@ using Netstorm.Assets;
 using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 BattleSession, Fnv1a 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>
@@ -185,6 +186,7 @@ public sealed partial class BattleSession
         _types = types;
         // 타입 번호(0~187)별 플래그2: 내장 타입(0~69)은 알 수 없어 0, 읽어 들인 타입은 자기 런타임 번호 칸에 둔다.
         var typeFlags2 = new uint[TotalMade.NativeTypeCount];
+        // 읽어 들인 타입의 플래그2를 런타임 번호 칸에 채운다.
         foreach (TypeInfo type in types.Types)
             if (type.RuntimeIndex < typeFlags2.Length) typeFlags2[type.RuntimeIndex] = type.Flags2;
         Ledger = new TotalMade(typeFlags2, _ => { });
@@ -338,7 +340,7 @@ public sealed partial class BattleSession
     /// <summary>
     /// 화면 프레임의 시각을 고정하고 명령·다리 붕괴를 한 번 처리한 뒤, 남은 로직의 고정 틱을 진행한다.
     /// 다리 스캔은 원본 00422bc0처럼 실제 프레임 간격을 사용하며 틱이 없는 프레임에도 실행한다.
-    /// 이동·전투·건설 타이머의 24Hz 및 따라잡기 상한은 원본 시간 모델로 옮길 후속 작업이다.
+    /// 이동·전투·건설 타이머는 원본의 24Hz·따라잡기 상한 모델이 아니라 고정 틱을 쓴다.
     /// </summary>
     /// <param name="elapsedSeconds">지난 화면 갱신 이후 시간(초)</param>
     /// <returns>이번에 진행한 틱 수</returns>
@@ -627,6 +629,7 @@ public sealed partial class BattleSession
             }
             // 기술 허용 표도 명령의 결과를 바꾸므로 기본값과 개별 값을 이름 순서로 섞는다
             hash.Add(player.Tech.DefaultAllowed ? 1 : 0);
+            // 플레이어의 기술별 허용 값을 체크섬에 섞는다.
             foreach ((string name, bool allowed) in player.Tech.Snapshot())
             {
                 hash.Add(name);

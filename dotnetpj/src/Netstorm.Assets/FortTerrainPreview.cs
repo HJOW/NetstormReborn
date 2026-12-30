@@ -1,3 +1,4 @@
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 FortTerrainTile, FortTerrainCell, FortTerrainPreview 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>원본 지면 타일로 구성한 미리보기 셀. 테마와 변형 선택은 시각 검증 전의 근사다.</summary>

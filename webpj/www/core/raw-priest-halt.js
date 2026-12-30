@@ -21,7 +21,9 @@ const Y_OFFSET = 18;
 
 // 실제 전역을 각 하위 효과 뒤 다시 읽을 수 있도록 값을 직접 보관한다: battle(00594fbc), boss(공간 권한 00540bc4), 두 특정 운반체 TYPE 번호(변경 가능)이다. (2026-11-08 WB04-E66)
 export class PriestHaltState {
+    // 현재 전투 모드인지 나타내는 값이다.
     battle = false;
+    // boss 전역 상태 값이다.
     boss = true;
     // 현재 Client 권한 getter이며 독립 입력의 기존 bool과 구별한다.
     sharedBoss = null;

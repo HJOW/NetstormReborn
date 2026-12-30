@@ -18,7 +18,9 @@
 #include <cmath>
 #include <sstream>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawProductionControls 형식이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: BudgetNode, ProductionRootNode.
 namespace {
 // 안정된 파생 저장소의 주소만 반환한다.
 template<class T> T* Find(const std::map<std::uint32_t,std::unique_ptr<T>>& nodes,std::uint32_t token) {
@@ -257,6 +259,7 @@ struct RawProductionControls::Impl {
         if (token==0x556038) return colors.disabled;if (token==0x556338) return colors.underlay;if (token==0x556438) return shades.dark;
         // 등록한 TYPE/owner의 실제 표만 허용한다.
         if (context.ownerColorTables) return context.ownerColorTables->ColorToken(token); // ImageGump도 F7 직후의 같은 현재 표를 읽는다.
+        // 등록한 TYPE별 색표를 돌며 색 토큰에 해당하는 소유자 색표를 찾는다.
         for (const auto& [type,maps]:ownerColors) if (token>=ownerMaps[type] && token<ownerMaps[type]+2304U && (token-ownerMaps[type])%256==0) return maps[(token-ownerMaps[type])/256];
         throw std::logic_error("생산 아이콘 원본 색표 토큰 없음");
     }

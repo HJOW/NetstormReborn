@@ -20,6 +20,7 @@ public sealed class RawRemoteTellPacketTests
     public void WriterSeparatesReturningLengthDiagnosticFromPhysicalLimit()
     {
         int assertions = 0;
+        // 길이 진단의 조건 문구, 파일, 줄 번호를 확인하고 횟수를 센다.
         void Diagnose(string text, string file, uint line) { Assert.Equal("z->tellLength < 256", text); Assert.Equal(@".\Ui.cpp", file); Assert.Equal(0x4fbu, line); assertions++; }
         byte[] packet = RawRemoteTellPacket.Write(Enumerable.Repeat((byte)'x', 255).ToArray(), Diagnose, 0x4fb); Assert.Equal(256u, BinaryPrimitives.ReadUInt32LittleEndian(packet.AsSpan(4, 4))); Assert.Equal(0, packet[263]);
         Assert.Throws<ArgumentOutOfRangeException>(() => RawRemoteTellPacket.Write(Enumerable.Repeat((byte)'x', 256).ToArray(), Diagnose, 0x4fb)); Assert.Equal(2, assertions);

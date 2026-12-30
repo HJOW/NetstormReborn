@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiBrainMemory, RawAiBrainConstructor 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Need 등.
 namespace {
 constexpr std::uint32_t kUnset=0xc61c4000; //원본-10000.0f의비트다.
 constexpr std::array<std::pair<std::size_t,std::uint32_t>,16> kLists{{{0x284,10},{0x2dc,500},{0x2e8,500},{0x2f4,500},{0x300,4},{0x30c,5},{0x318,5},{0x324,40},{0x330,500},{0x33c,500},{0x348,500},{0x354,500},{0x360,500},{0x36c,500},{0x378,40},{0x384,2}}}; //실제16개pointer/capacity/count필드순서다.
@@ -95,6 +97,7 @@ void RawAiBrainConstructor::Initialize(std::uint32_t token,std::uint32_t owner,s
         if (!(raw[0x248]&1)) { Put(raw,0x370,0);Put(raw,0x37c,0); }
         participation_.SetAlliance(Read(raw,0x260),Read(raw,0x23c));const auto current=Read(raw,0x260);if (current>=9 || globals_.localOwner>=9) throw std::out_of_range("AI현재방향별동맹범위오류");
         if (allies_[current*9+globals_.localOwner]) participation_.AddAlly(globals_.localOwner,Read(raw,0x260));live_.insert(token);
+    // 생성 도중 예외가 나면 그때까지 확보한 메모리 블록을 역순으로 해제하고 예외를 다시 던진다.
     } catch (...) { for (auto item=made.rbegin();item!=made.rend();++item) memory_.Free(*item);throw; }
 }
 // 소멸자는본체의현재pointerfield를읽는다. 후속전략의실제재할당도같은등록부를사용해야한다.

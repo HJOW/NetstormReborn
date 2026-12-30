@@ -7,6 +7,7 @@
 #include "o/SidPool.h"
 #include <set>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 KeepIslandSlot, KeepIslandRoute, KeepIslandWorldHooks 등 형식이 있다.
 namespace netstorm::client {
 // 10.78 슬롯 50바이트에서 이 캠페인이 읽고 쓰는 자리다. 비정렬 필드는 이 도우미로만 다룬다.
 struct KeepIslandSlot {

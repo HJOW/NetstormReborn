@@ -28,6 +28,7 @@ const STRIDE = 50;
 
 // 10.78(originals) 행만 쓴다. 파일이 없으면 검사를 건너뛴다. (2026-11-10 WB04-E247)
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'bridgeeffects-x86.tsv'))?.filter((row) => row[1] === 'originals') ?? null;
+// 원본 관측 행에서 첫 열이 지정한 종류인 행만 고른다.
 const kind = (name) => rows.filter((row) => row[0] === name);
 
 // 10진 문자열 DWORD 를 부호 없는 수로 읽는다. (2026-11-10 WB04-E247)
@@ -35,6 +36,7 @@ const number = (text) => Number(BigInt(text) & 0xffffffffn);
 
 // cpppj `Scene`: 같은 풀의 할당 슬롯을 보존하고 고정 탐색 목록과 사건 기록 효과 장치로 입력을 재현한다. 풀 번호 5~64 를 확보한다. (2026-11-10 WB04-E247)
 class Scene {
+    // 다리 수명 훅 시험용 풀을 만들고 합성 SID 가 쓸 슬롯을 확보한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.slots = new Array(65);
@@ -163,6 +165,7 @@ function replay(name, expectedCount, native = false) {
     const scene = new Scene();
     const lifecycle = new RawBridgeLifecycle(scene.pool, scene.types);
     let count = 0;
+    // 지정한 종류의 관측 행마다 입력을 재현해 삭제 전후 훅을 실행하고 대조한다.
     for (const row of kind(name)) {
         scene.prepare(number(row[3]), number(row[5]), number(row[6]), number(row[7]), name === 'Post');
         const before = scene.pool.bytes();

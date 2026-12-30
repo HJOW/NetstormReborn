@@ -264,6 +264,7 @@ function contractWorld(overrides = {}) {
     const frames = types.map(() => new FrameCodeTable([]));
     const shapes = types.map(() => ({ loaded: false, frameCount: 0, frames: [] }));
     templeAssets(types, frames, shapes, overrides.side ?? 'A');
+    // SID 5..8 을 확보해 슬롯을 비운다.
     for (let sid = 5; sid <= 8; sid += 1) { assert.equal(pool.allocate(2), sid); pool.allocated(sid).fill(0); }
     const world = { pool, hash, spots, types, frames, shapes, effects: [], state: new TempleRitualState(overrides.state ?? {}) };
     // 슬롯 하나를 float 좌표로 채우고 해시 첫 단계 버킷에 건다.
@@ -315,6 +316,7 @@ test('TempleRitual 생성자: PATCH 풀·같은 풀/해시의 하위 연결·188
     const otherReward = new SquidReward(otherPool, w.types, new SquidPostPopState(), new SquidRewardState(), new ScrambledSpStore(new GameRandom(0), () => 1));
     const otherActions = new RawPriestRitualActions(otherPool, w.frames, { setFrame: () => {}, reserveShared: () => true, addShared: () => {} });
     const mismatch = (error) => error instanceof TypeError && /풀\/해시 불일치/.test(error.message);
+    // 풀이나 해시가 다른 협력 객체 조합은 생성자가 거부하는지 확인한다.
     for (const [footprint, reward, actions] of [[otherFootprint, w.reward, w.actions], [otherHash, w.reward, w.actions], [w.footprint, otherReward, w.actions], [w.footprint, w.reward, otherActions]]) {
         assert.throws(() => new RawTempleRitual(w.pool, w.hash, w.types, w.frames, w.shapes, w.spots, footprint, reward, actions, w.state, {}), mismatch);
     }
@@ -326,8 +328,10 @@ test('TempleRitual 생성자: PATCH 풀·같은 풀/해시의 하위 연결·188
 });
 
 test('TempleRitual stageFromCount: count 별 첫 프레임 [1, 3, 64, 120] 을 빼 11/22/33/44/54 경계로 0..5 를 고르고 감김·범위 밖 count 를 처리한다', () => {
+    // count 별 첫 프레임 번호에 대해 단계 계산을 검사한다.
     for (const [count, first] of [[0, 1], [1, 3], [2, 64], [3, 120]]) {
         const expected = [[10, 0], [11, 1], [21, 1], [22, 2], [32, 2], [33, 3], [43, 3], [44, 4], [54, 4], [55, 5], [-5, 0], [300, 5]];
+        // 상대 프레임마다 0..5 단계 결과를 확인한다.
         for (const [relative, stage] of expected) assert.equal(RawTempleRitual.stageFromCount(first + relative, count), stage, `count ${count} 상대 ${relative}`);
     }
     // DWORD 감김: 상대값이 int32 로 감겨 양수가 되는 입력은 5, 음수가 되는 입력은 0 이다.
@@ -406,6 +410,7 @@ test('TempleRitual 목표점: stageAnchor/stagePoint 는 SHP 포구 쌍과 현�
     // 단계 4 의 지면 보정: 절삭 칸의 지도 값이 (6 비트가 있고 8 비트가 없을 때)만 (−9, −6) 픽셀을 더한다.
     const base = ritual.stagePoint(5, 4);
     const cellOf = (point) => Math.trunc(point.y) * 256 + Math.trunc(point.x);
+    // spot 값마다 단계 지점 좌표가 보정되는지 확인한다.
     for (const [spot, corrected] of [[0, false], [1, false], [2, true], [4, true], [6, true], [8, false], [10, false], [14, false], [16, false], [18, true]]) {
         w.spots[cellOf(base)] = spot;
         const point = ritual.stagePoint(5, 4);
@@ -549,6 +554,7 @@ test('TempleRitual spawnRune/ritual: 룬 생성 순서와 단계 재조회, void
 test('TempleRitual makeTempleRitualHooks: 실제 Factory/HP setter/Owner/Host 를 연결한 새 묶음을 돌려주고 나머지 훅과 원래 묶음은 보존하며 풀 불일치를 거부한다', () => {
     const pool = new SidPool(CAPACITY, { server: true });
     const types = formTypeInputs();
+    // 타입 165·166 에 생성자 주소를 채운다.
     for (const type of [165, 166]) types[type].constructorAddress = typeConstructorAddress(type);
     const book = new SquidPostPopState();
     const owner = new SquidOwner(pool, types, book, new SquidOwnerMode());
@@ -637,7 +643,9 @@ test('TempleRitual 좌표 절삭: 무한·NaN·±2^31 이상·−2^31 미만은 
     const w = contractWorld();
     const ritual = w.make({ ...w.hooks, count: (sid) => w.make({}).count(sid) });
     const range = (error) => error instanceof RangeError && /좌표 절삭 범위/.test(error.message);
+    // int32 범위를 벗어난 x 좌표는 RangeError 를 내는지 확인한다.
     for (const x of [2147483648, 4294967296, Infinity, -Infinity, NaN, -2147483904]) assert.throws(() => ritual.runeAt(5, { x, y: 1 }), range, `x ${x}`);
+    // 범위를 벗어난 y 좌표도 거부하는지 확인한다.
     for (const y of [2147483648, -2147483904, Infinity, NaN]) assert.throws(() => ritual.runeAt(5, { x: 1, y }), range, `y ${y}`);
     assert.equal(ritual.runeAt(5, { x: -2147483648, y: 1 }), 0);
     assert.equal(ritual.runeAt(5, { x: 1, y: -2147483648 }), 0);
@@ -781,6 +789,7 @@ test('TempleRitual 사제 조회 경계: 발자국을 위·아래·왼쪽·오�
         [[42.5, 40.5], 6], [[43.5, 40.5], 0],
         [[40.5, 43.5], 6], [[40.5, 44.5], 0],
     ];
+    // 사제 위치 사례마다 찾는 사제 번호를 확인한다.
     for (const [priestAt, expected] of cases) {
         const w = mutableWorld({ priestAt });
         assert.equal(w.make().findStrongOwnedPriest(5), expected, `사제 ${priestAt}`);
@@ -790,6 +799,7 @@ test('TempleRitual 사제 조회 경계: 발자국을 위·아래·왼쪽·오�
     w.types[158].maxHitPoints = 202;
     w.reward = new SquidReward(w.pool, w.types, new SquidPostPopState(), new SquidRewardState(), new ScrambledSpStore(new GameRandom(0), () => 1));
     const ritual = w.make();
+    // HP 가 임계값 101 이상인 사제만 찾는지 확인한다.
     for (const [hp, expected] of [[100, 0], [101, 6], [102, 6], [98, 0]]) {
         setRawSquidHitPoints(w.pool, 6, hp);
         assert.equal(ritual.findStrongOwnedPriest(5), expected, `HP ${hp}`);
@@ -821,6 +831,7 @@ test('TempleRitual 추상 룬 조회: 발자국 우하단은 거의 올림(0.999
         w.add(9, 166, runeX, 40.5, 1, 0);
         assert.equal(w.make().hasAbstractRune(5), expected, `x ${templeX}/${runeX}`);
     }
+    // 신전·룬의 y 위치 조합마다 추상 룬 판정을 확인한다.
     for (const [templeY, runeY, expected] of [[41, 42.5, false], [41, 41.5, true], [41.001, 42.5, true], [41.001, 43.5, false]]) {
         const w = contractWorld();
         put(w.pool.allocated(5), 18, floatToBits(templeY));
@@ -833,6 +844,7 @@ test('TempleRitual 추상 룬 조회: 발자국 우하단은 거의 올림(0.999
 test('TempleRitual ritual: 목표점은 두 축이 모두 같아야 하며(한 축만 같으면 다음 단계 점을 본다) 단계별 음향 이름·지연 float·가상 count 조회 횟수를 지킨다', () => {
     const sounds = ['forWind2.wav', 'forSun2.wav', 'forRain2.wav', 'forThunder2.wav', 'forStorm2.wav'];
     const delays = [1.9600000381469727, 2.25, 1.8799999952316284, 2.2200000286102295, 2.4100000858306885];
+    // 의식 단계 0..4 마다 소리와 지연 동작을 검사한다.
     for (let stage = 0; stage <= 4; stage += 1) {
         const w = mutableWorld();
         put(w.pool.allocated(5), 36, 3 + 11 * stage, 4);

@@ -71,7 +71,7 @@ public sealed partial class HostSession
     {
         ArgumentNullException.ThrowIfNull(ignored); ArgumentNullException.ThrowIfNull(tell); ArgumentNullException.ThrowIfNull(broadcast); ArgumentNullException.ThrowIfNull(status);
         if (_playerRecordsReleased) throw new ObjectDisposedException(nameof(HostSession), "동맹 장치 설치의 Player 뷰가 반납됨");
-        // 단일·편집은 서버 9번이 없으므로 동맹 마스크 송신은 빈 몸체로 둔다. 로컬 네트워크 전송은 R11에서 잇는다.
+        // 단일·편집은 서버 9번이 없으므로 동맹 마스크 송신은 빈 몸체로 둔다.
         var participation = new RawPlayerParticipation(OriginalEdition.Patch1078, PlayerRecords, Alliances, HiddenPlayers, new PlayerParticipationState(), new PlayerParticipationHooks { SendAlliance = (_, _, _) => { } });
         participation.BindCurrentInputs(new PlayerParticipationReads
         {

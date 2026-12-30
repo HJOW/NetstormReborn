@@ -42,6 +42,7 @@ function throwsOf(action) {
 
 // 같은 실제 raw 풀/공통 삭제/Kernel/Host 를 쓰며 장치 요청만 관찰하는 장면이다(cpppj VisualScene). (2026-11-09 WB04-E195)
 class VisualScene {
+    // 실제 SID 풀, 해시, 타입을 갖춘 EvilRay 표시 검사 장면을 만든다.
     constructor() {
         this.pool = new SidPool(32768, { server: true });
         this.hash = new SquidHash();
@@ -137,7 +138,7 @@ class VisualScene {
         };
     }
 
-    // 공통 수집 → 원본 정렬 → 토큰 출력으로 client DrawVisibleScene 의 표시 부분을 조립한다(시험 쪽 조립, DrawSubmission 미이식). (2026-11-09 WB04-E195)
+    // 공통 수집 → 원본 정렬 → 토큰 출력으로 client DrawVisibleScene 의 표시 부분을 조립한다(시험 쪽 조립). (2026-11-09 WB04-E195)
     drawVisible(view, capacity) {
         const work = new Uint8Array(RENDER_ENTRY_BYTES * capacity);
         const count = this.rendering.collect(view, work, capacity);
@@ -147,6 +148,7 @@ class VisualScene {
             return { x: data.getFloat32(base, true), y: data.getFloat32(base + 4, true), token: data.getUint32(base + 8, true), depth: data.getInt16(base + 12, true), kind: data.getUint8(base + 14) };
         });
         sortDrawEntries(entries);
+        // 정렬된 표시 항목을 순서대로 그린다.
         for (const entry of entries) this.rendering.drawToken(entry.token);
         return entries;
     }

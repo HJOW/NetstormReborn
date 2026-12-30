@@ -4,6 +4,7 @@ using Netstorm.Core.Original;
 // cpppj ClientMain의 PollBattleCompletion 호출(원문 439b3e) 자리의 결선이다. 2026-12-23 DN 2.394
 namespace Netstorm.Client.Host;
 
+/// <summary>게임 창을 담당하는 부분 클래스다.</summary>
 public sealed partial class ClientHostGame
 {
     // 종료 판정 전에 기다리는 프레임 수(원문 0055a44c)다. 판정이 끝날 때만 판정기가 지운다.

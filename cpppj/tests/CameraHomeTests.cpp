@@ -7,6 +7,7 @@
 #include <sstream>
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CheckCameraHome.
 namespace {
 // 원본 실행기에 넣은 동일 TYPE 번호/genus/footX/footY의 물리 입력이다.
 constexpr std::array<std::array<std::uint32_t,4>,5> kCameraTypes{{{70,0x200,3,6},{71,0x210000,1,1},{72,0x200000,3,2},{73,0x10000,6,4},{74,0,1,1}}};

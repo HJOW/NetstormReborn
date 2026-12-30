@@ -5,6 +5,7 @@
 #include "o/RawBridgeConnect.h"
 #include <algorithm>
 
+// 시험들이 함께 쓰는 도우미의 네임스페이스다. 이 파일에는 Scene 형식이 있다.
 namespace netstorm::test::previewbinding {
 // 실제 배치 검사 격자와 커서 상태를 테스트 수명 동안 소유한다.
 struct Scene {

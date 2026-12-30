@@ -6,6 +6,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: InitialStateBytes, InitialStateSection.
 namespace {
 // 독립 원문의16진 바이트를 읽고 기대 결과를 계산하지 않는다.
 std::vector<std::uint8_t> InitialStateBytes(std::string_view text) {

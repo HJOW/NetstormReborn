@@ -52,7 +52,9 @@ void SaveSkirmishSettings(const SkirmishConfigSet& set, const SkirmishSettings& 
 enum class SkirmishScreen { None, Main, Count, Ai, Bans, Set, Start };
 // 해석한 Tell 대상이다. args는 괄호 안 인자(쉼표 구분)다.
 struct SkirmishTarget {
+    // 대상이 가리키는 스커미시 화면 종류이다.
     SkirmishScreen kind{SkirmishScreen::None};
+    // Tell 대상의 괄호 안에서 쉼표로 나눈 인자 목록이다.
     std::vector<std::string> args;
 };
 // "Patch1101.SkirmishX(a,b)" 형식을 해석한다. 스커미시 대상이 아니면 kind가 None이다.
@@ -78,6 +80,7 @@ struct SkirmishLaunch {
 SkirmishLaunch BuildSkirmishLaunch(const SkirmishSettings& settings, std::uint32_t randomValue, std::uint32_t language = 0); // 언어는 표시 제목/시작 문구에만 적용하며 내부 미션 이름과 난수 배치는 유지한다.
 // 월드 생성 단계가 쓰는 시작 계획이다: 시작 섬마다 원본 fort 바이트를 함께 들고 있어 세션이 파일 시스템 없이 지역 Template로 읽을 수 있다.
 struct SkirmishWorldPlan {
+    // 시작 섬 하나의 원본 fort 이름과 바이트를 담는 구조체이다.
     struct Island {
         std::string fort;                 // 원본 fort 이름이다(제목/서명 확인용).
         int territory{};                  // 그 fort의 전투 영역 번호다.

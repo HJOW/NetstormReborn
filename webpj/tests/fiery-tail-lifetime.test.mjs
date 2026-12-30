@@ -18,6 +18,7 @@ import { FieryTailRelease, FieryTailVariant, RawFieryTailLifetime } from '../www
 
 // 실제 PE 관측 fixture 이다(헤더 `#` 행 제외). (2026-11-09 WB04-E187)
 const FIXTURES = path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures');
+// fixture 파일에서 빈 줄과 '#' 줄을 뺀 행을 탭으로 나눠 돌려준다.
 function rowsOf(name) {
     return fs.readFileSync(path.join(FIXTURES, name), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && line[0] !== '#').map((line) => line.split('\t'));
 }
@@ -37,6 +38,7 @@ const floatBits = (value) => {
     view.setFloat32(0, value, true);
     return view.getUint32(0, true);
 };
+// double 값의 64비트 패턴을 BigInt로 돌려준다.
 const doubleBits = (value) => {
     const view = new DataView(new ArrayBuffer(8));
     view.setFloat64(0, value, true);
@@ -46,6 +48,7 @@ const doubleBits = (value) => {
 // 지정 DWORD/QWORD 를 원문 little endian 으로 끝에 붙인다(지정 폭만 저장해 signed 상위 확장을 막는다). (2026-11-09 WB04-E187)
 function append(bytes, value, width = 4) {
     let remaining = BigInt.asUintN(64, BigInt(value));
+    // 값의 하위 바이트부터 width 바이트를 배열에 붙인다.
     for (let index = 0; index < width; index += 1) {
         bytes.push(Number(remaining & 0xffn));
         remaining >>= 8n;
@@ -58,6 +61,7 @@ function fieldBytes(fields, allocated) {
     const reg = fields.registration;
     append(bytes, reg.form >>> 0);
     append(bytes, reg.parent >>> 0);
+    // 등록 영역의 네 좌표를 float 비트로 바꿔 차례로 붙인다.
     for (const value of [reg.left, reg.top, reg.right, reg.bottom]) append(bytes, floatBits(value));
     append(bytes, reg.slot >>> 0);
     append(bytes, reg.zOrder >>> 0);
@@ -79,6 +83,7 @@ function fieldBytes(fields, allocated) {
 // 용량 전체 입자를 실제 24바이트 순서로 직렬화한다. (2026-11-09 WB04-E187)
 function particleBytes(fields) {
     const bytes = [];
+    // 입자마다 필드를 원본 배치 순서의 바이트로 직렬화한다.
     for (const p of fields.particles) {
         append(bytes, floatBits(p.x));
         append(bytes, floatBits(p.y));
@@ -96,6 +101,7 @@ const slotsOf = (registry) => (registry.slots.length ? registry.slots.join(',') 
 // 두 바이트 배열의 첫 불일치 위치를 입력 번호와 함께 보고한다. (2026-11-09 WB04-E187)
 function compare(actual, expected, row, field) {
     assert.equal(actual.length, expected.length, `불꽃 꼬리 수명 행 ${row} ${field} 폭`);
+    // 바이트를 하나씩 비교해 수명 관측과 다른 위치를 알린다.
     for (let index = 0; index < actual.length; index += 1) assert.equal(actual[index], expected[index], `불꽃 꼬리 수명 행 ${row} ${field} 바이트 ${index}`);
 }
 

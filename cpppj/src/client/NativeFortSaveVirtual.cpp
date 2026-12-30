@@ -21,9 +21,11 @@ std::uint32_t ReadSaveField(std::span<const std::uint8_t> bytes,std::size_t at,s
     if (at>bytes.size() || width>4 || width>bytes.size()-at) throw std::out_of_range("Fort가상조회의선택필드물리범위부족");
     std::uint32_t result{};for (std::size_t byte=0;byte<width;++byte) result|=std::uint32_t(bytes[at+byte])<<(byte*8);return result; //선택한폭만비정렬little endian으로읽는다.
 }
+// 좌표를 0 방향으로 잘라 int로 바꾸며 유한하지 않거나 범위 밖이면 예외이다.
 int CountCell(float value) {
     if (!std::isfinite(value) || static_cast<double>(value)<-2147483648.0 || static_cast<double>(value)>=2147483648.0) throw std::out_of_range("Fort제단Count좌표의실제signedDWORD범위부족");return static_cast<int>(value);
 } //기존제단Cell과같이0방향절삭하며잘못된좌표를별도유효칸으로정상화하지않는다.
+// 현재 저장소와 타입표를 참조하는 객체 level 조회기를 만든다.
 o::RawSquidLevel CurrentLevelBody(RawSurfaceStorage& storage) {
     return o::RawSquidLevel(storage.pool,storage.types,o::MakeSquidLevelAssertion(storage.pool.Edition(),[&storage](auto expression,auto file,auto line) { storage.AssertDisplay(expression,file,line); }));
 } //실제참조만보유하는기존순수level몸체이며ctor/소멸은Pool/Player/Host를변경하지않는다.

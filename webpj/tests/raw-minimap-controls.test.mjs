@@ -7,7 +7,7 @@ import { createMetadisplayDirtyState } from '../www/core/metadisplay-dirty.js';
 import { GumpDrawState, GumpPixelTarget } from '../www/render/gump-draw.js';
 import { createRawMinimapGlobals, RawMinimapControls } from '../www/ui/raw-minimap-controls.js';
 
-// 공통 Gump 허브가 아직 이식되지 않아 실제 처리기에 필요한 호출 경계만 기록한다.
+// 공통 Gump 허브 없이 실제 처리기에 필요한 호출 경계만 기록한다.
 function scene() {
     const state = createMetadisplayDirtyState(); const globals = createRawMinimapGlobals(); const trace = [];
     const storage = { pool: new SidPool(24000, { server: false }), hash: new SquidHash(), types: Array.from({ length: 188 }, () => ({ flags2: 0 })), ownerMode: { challenge: 0 }, spots: new Uint8Array(65536) };

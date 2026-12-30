@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import {createRequire} from 'node:module';
+// 시험 대상인 건설 기록 파일 클래스와 IPC 처리기이다.
 const {BuildReplayFile,makeBuildReplayHandler}=createRequire(import.meta.url)('../main/build-replay-file.js');
 
 // 가짜 IPC의 직렬화 경계와 원래 main 핸들러·실제 임시 파일을 사용한다.

@@ -9,15 +9,19 @@ export class MetaProjectionCamera {
     constructor() { this.#floats[0]=Math.sin(ANGLE);this.#floats[1]=Math.cos(ANGLE); }
     // 원문 기울기 sine의 실제 float32 필드다.
     get sine() { return this.#floats[0]; }
+    // 카메라 기울기의 sine 값을 저장한다.
     set sine(value) { this.#floats[0]=value; }
     // 같은 카메라의 cosine이며 현재 setter가 다른 필드를 바꾸지 않는다.
     get cosine() { return this.#floats[1]; }
+    // 카메라 기울기의 cosine 값을 저장한다.
     set cosine(value) { this.#floats[1]=value; }
     // 높이 저장은 float32로 축소하며 애니메이션 DWORD를 보존한다.
     get height() { return this.#floats[2]; }
+    // 카메라 높이를 float32로 저장한다.
     set height(value) { this.#floats[2]=value; }
     // 같은32비트 CameraRig 개수다.
     get animating() { return this.#words[3]; }
+    // 카메라 애니메이션 상태 DWORD를 저장한다.
     set animating(value) { this.#words[3]=value>>>0; }
 }
 
@@ -30,12 +34,15 @@ export class MetaProjectionState {
     get camera() { return this.#camera; }
     // 최초 보정이 끝난 뒤에만 바뀌는 현재DWORD다.
     get calibrated() { return this.#words[0]; }
+    // 투영 기준 보정 완료 여부를 저장한다.
     set calibrated(value) { this.#words[0]=value>>>0; }
     // 원문 기준 높이의 같은float32다.
     get referenceHeight() { return this.#floats[1]; }
+    // 보정 기준 높이를 float32로 저장한다.
     set referenceHeight(value) { this.#floats[1]=value; }
     // 기준 배율도 float32로 저장하고 다른 필드와 별도로 보존한다.
     get referenceScale() { return this.#floats[2]; }
+    // 보정 기준 배율을 float32로 저장한다.
     set referenceScale(value) { this.#floats[2]=value; }
 }
 

@@ -241,6 +241,7 @@ test('handleHealBurstRegular: 진행/종료 경계(길이−1)와 signed count·
     scene.frames[94] = new FrameCodeTable(Array.from({ length: 5 }, () => ({ side: 65, variant: 65, number: 0, flags: 0 })));
     const hooks = { frameSize: forbidden, unpop: forbidden, pop: forbidden, update: () => {} };
     const setter = new SquidFrame(scene.pool, scene.types, hooks);
+    // 지정 count로 힐 버스트 정기 처리를 실행해 종료 여부를 돌려주는 함수이다.
     const run = (count) => {
         const sid = asset(scene, 94, 0);
         let ended = false;

@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientChatManagerGlobals 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // 같은 current DWORD를 초기화 없이 직접 전달한다.
 std::uint32_t& ClientChatManagerGlobals::Current() { return current_; }

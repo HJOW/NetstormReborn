@@ -54,6 +54,7 @@ public sealed class ClientNativeMetaCursorGameTests
             var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!);
             var screen = new Screen(1024, 768);
             Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
+            // 메뉴 검색 시험에 쓰는 요새 이름이다.
             const string fortName = "BC1Menu";
             byte[] fort = startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!; Temp.Seed("d/" + fortName + ".fort", fort);
             startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
@@ -65,7 +66,9 @@ public sealed class ClientNativeMetaCursorGameTests
             Game.NativeOptions.Window.PresentWidth = 1024; Game.NativeOptions.Window.PresentHeight = 768;
             // 제품의 실제 초기화 위치를 호출한다.
             void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(Game, null);
+            // 게임의 비공개 필드를 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!;
+            // 게임의 비공개 필드에 값을 넣는다.
             void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Game, value);
             Init("PrepareNativeAssetTables");
             var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 }, _ => { });
@@ -165,6 +168,7 @@ public sealed class ClientNativeMetaCursorGameTests
         // 각 갈고리는 세션 커서 본체에 닿으며 R6 명시 실패가 아니다.
         // 빈 커서 내려놓기는 조용히 넘어가고, 회전·취소는 세션 장치 요구를 그대로 전달한다.
         scene.Session().Gameplay.Cursor.LockDepth = 1;
+        // 내려놓기·회전·취소 갈고리를 차례로 불러 확인한다.
         foreach (Action call in new Action[] { hooks.Drop, () => hooks.RotateCursor(2), hooks.Cancel })
         {
             try

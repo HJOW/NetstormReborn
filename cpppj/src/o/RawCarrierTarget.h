@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawBoardTarget.h"
 #include "o/RawPathStart.h"
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CarrierTargetHooks, RawCarrierTarget 형식이 있다.
 namespace netstorm::o {
 // 원본 EAX의 Path 주소를 보관한다. 호스트에서는 실제 Path 포인터 폭을 보존하며 직렬화하지 않는다.
 using CarrierPathResult=std::uintptr_t;

@@ -28,27 +28,38 @@ import {
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E27)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 설정 명령의 원본 관측 행이며 fixture 가 없으면 null 이다.
 const configRows = fixture('configuration-commands-x86.tsv');
+// 설정 명령 이름표의 원본 관측 행이다.
 const configNameRows = fixture('configuration-command-names-x86.tsv');
+// 송금 입력의 원본 관측 행이다.
 const moneyRows = fixture('send-money-input-x86.tsv');
+// AI 진단 입력의 원본 관측 행이다.
 const aiRows = fixture('ai-debug-input-x86.tsv');
+// 시나리오 객체 입력의 원본 관측 행이다.
 const objectRows = fixture('scenario-object-input-x86.tsv');
+// 저장 카메라 숫자 키의 원본 관측 행이다.
 const cameraRows = fixture('saved-camera-key-x86.tsv');
 
 // 원문 DWORD 를 읽고(감김) 부호 있는 값/비트 열로 되돌린다. (2026-11-08 WB04-E27)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 값을 부호 있는 32비트 정수로 바꾼다.
 const signed = (value) => value | 0;
+// 값을 부호 없는 32비트 정수로 바꾼다.
 const bits = (value) => value >>> 0;
 // 원본 바이트 16진과 문자열(글자 하나당 바이트 하나) 사이 변환이다. '-' 는 빈 문자열이다. (2026-11-08 WB04-E27)
 const hexToText = (hex) => (hex === '-' ? '' : Buffer.from(hex, 'hex').toString('latin1'));
+// 바이트 문자열을 16진 문자열로 바꾸는 함수다.
 const textToHex = (text) => Buffer.from(text, 'latin1').toString('hex');
 // 명시한 하위 중단만 잡기 위한 오류이다. 모듈 자체의 미연결 오류와 구별한다. (2026-11-08 WB04-E27)
 class Stop extends Error {}
+// 동작이 예외를 던지면 참을 돌려준다.
 const failed = (action) => { try { action(); } catch { return true; } return false; };
 
 // 독립 PE 가 결정한 공통 관문 뒤 순서와 현재 전역 재조회이다. MP challenge 경로는 관측에 없다.
 test('설정 명령: 원본10.78 238행(Console/정지 독립·현재 전역 재조회·부분 효과)', { skip: !configRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // event 머리 행을 빼고 설정 명령 관측 행마다 결과를 대조한다.
     for (const row of configRows) {
         if (row[0] === 'event') continue;
         assert.equal(row.length, 21);
@@ -67,6 +78,7 @@ test('설정 명령: 원본10.78 238행(Console/정지 독립·현재 전역 재
             const trigger = `${name}${(calls.get(name) ?? 0) + 1}`;
             calls.set(name, (calls.get(name) ?? 0) + 1);
             if (row[14] === '-') return;
+            // 현재 호출 지점에 지정된 전역 쓰기 효과를 차례로 적용한다.
             for (const effect of row[14].split(';')) {
                 const fields = effect.split('/');
                 assert.equal(fields.length, 3);
@@ -106,6 +118,7 @@ test('설정 명령: 원본10.78 238행(Console/정지 독립·현재 전역 재
 // 이름→번호 대응만 읽는다(인자·문자열 고리·큐 예약은 대본 큐 단위에서).
 test('설정 명령: 이름표 30행의 이름→번호와 번호 판별', { skip: !configNameRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 이름표 행마다 이름이 원본과 같은 명령 번호로 바뀌는지 확인한다.
     for (const row of configNameRows) {
         assert.equal(row.length, 9);
         count += 1;
@@ -167,6 +180,7 @@ test('설정 명령: 스레드 우선순위 계획과 SetFortType State 경계',
 test('송금: 원본10.78 888행(고정 세 금액·AI/연결 Player 분기·차감·지갑·패킷)', { skip: !moneyRows && '원본 fixture 없음' }, () => {
     const hex = (bytes) => Buffer.from(bytes).toString('hex');
     let count = 0;
+    // name 머리 행을 뺀 송금 관측 행을 차례로 대조한다.
     for (const row of moneyRows) {
         if (row[0] === 'name') continue;
         assert.equal(row.length, 16);
@@ -195,6 +209,7 @@ test('송금: 원본10.78 888행(고정 세 금액·AI/연결 Player 분기·차
 // AI(flags 0x20/0x22) 312행만 위치별 진단 줄을 받고 패킷 장치는 선택하면 실패한다.
 test('송금: AI 312행의 위치별 진단 줄(inSingle, Userinput.cpp)', { skip: !moneyRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 플래그가 0x20·0x22인 행만 골라 진단 줄 번호를 확인한다.
     for (const row of moneyRows) {
         if (row[0] === 'name') continue;
         const flags = number(row[4]);
@@ -262,6 +277,7 @@ test('송금: All 은 현재 금액을 읽고 X 입력·확인 창은 대상만 
 test('송금: 여섯 이름표·뗌·다른 입력은 장치 불필요', () => {
     const names = [['Send300Bucks', SEND_300_COMMAND], ['Send700Bucks', SEND_700_COMMAND], ['SendBucks', SEND_1000_COMMAND], ['sEnDxBuCkS', SEND_X_COMMAND], ['SendAllBucks2', SEND_ALL_ASK_COMMAND], ['SendAllBucks', SEND_ALL_COMMAND]];
     const seen = new Set();
+    // 송금 이름마다 번호 변환과 송금 명령 판별, 번호 중복을 확인한다.
     for (const [name, code] of names) {
         assert.equal(sendMoneyScriptCode(name), code);
         assert.ok(isSendMoneyCommand(code));
@@ -278,7 +294,9 @@ test('송금: 여섯 이름표·뗌·다른 입력은 장치 불필요', () => {
 // 신규 MP 양성은 고정 관측에 포함하지 않는다. 입력 열은 장치 물리로만 쓴다.
 test('AI 진단 입력: 원본10.78 200행(reporting 토글·debug 29/99)과 공통 뗌 관문', { skip: !aiRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 지정 위치에 DWORD 를 little endian 으로 쓴다.
     const put = (bytes, offset, value) => { for (let index = 0; index < 4; index += 1) bytes[offset + index] = (value >>> (8 * index)) & 0xff; };
+    // AI 진단 입력 관측 행마다 Player 와 본체를 준비해 결과를 대조한다.
     for (const row of aiRows) {
         assert.equal(row.length, 6);
         count += 1;
@@ -329,6 +347,7 @@ test('AI 진단 입력: 이름표·Player 범위·brain 토큰 없음·메타맵
 // 가상 몸체의 효과를 실행하지 않고 원문 일반 입력의 전체 호출 기록을 재생한다.
 test('시나리오 객체 입력: 원본10.78 480행(메뉴 수명 없이 대상·뗌·반환 무시)', { skip: !objectRows && '원본 fixture 없음' }, () => {
     let rows = 0;
+    // 시나리오 객체 입력 관측 행마다 대상과 코드를 재현한다.
     for (const fields of objectRows) {
         assert.equal(fields.length, 9);
         const code = number(fields[1]);
@@ -352,6 +371,7 @@ test('시나리오 객체 입력: 원본10.78 480행(메뉴 수명 없이 대상
 
 // 다섯 이름은 대소문자 무시이며 없는 별칭은 만들지 않는다. 낮은 SID 0 은 장치를 요구하지 않는다.
 test('시나리오 객체 입력: 이름표와 대상 SID 0·장치 요구', () => {
+    // 대소문자가 섞인 다섯 이름이 시나리오 객체 명령으로 인식되는지 확인한다.
     for (const name of ['MakeMine', 'InflictDamage', 'DestroyPiece', 'TurnToObelisk', 'mElTdOwN']) {
         const code = scenarioObjectScriptCode(name);
         assert.ok(code !== 0xffffffff && isScenarioObjectCommand(code), name);
@@ -371,6 +391,7 @@ test('저장 카메라 키: 원본10.78 1750행(언어·수정키·유효성·�
     // 지정한 폭의 16진을 바이트열로 읽는다.
     const image = (text, size) => { assert.equal(text.length, size * 2); return Uint8Array.from(Buffer.from(text, 'hex')); };
     let count = 0;
+    // 저장 카메라 숫자 키 관측 행마다 80바이트 위치 이미지를 복원해 결과를 대조한다.
     for (const row of cameraRows) {
         assert.equal(row.length, 16);
         const saved = new SavedCameraPositions();

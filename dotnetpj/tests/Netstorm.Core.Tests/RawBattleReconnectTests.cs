@@ -2,6 +2,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using System.Buffers.Binary;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawBattleReconnectTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>서버 재접속(cpp RawBattleReconnect)의 후보 선택을 고정한다. 2026-12-20 2.352에서 추가했다.</summary>

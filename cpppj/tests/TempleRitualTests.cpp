@@ -11,6 +11,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: TempleAssets, TempleEffects, PointBits.
 namespace {
 // 합성SHP와code/first-table 입력을 판본 공통 타입 인덱스로 준비한다. 출력 선택은 계산하지 않는다.
 void TempleAssets(std::vector<RiftTypeRecord>& types,std::vector<RiftTypeFrames>& frames,std::vector<SquidDisplayShape>& shapes,char side) {

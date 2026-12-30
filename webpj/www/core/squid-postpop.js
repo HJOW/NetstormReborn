@@ -2,11 +2,11 @@
 // 역할:
 //  - 분배(dispatchPostPop): 공간 Pop 이 성공한 뒤 Activate 부모(raw-squid-activate.js)가 깊이를 올리고 현재 가상 +20 으로 부르는 `postPopVirtual(sid, flags)` 가 실제 가상 표(vtable)로 파생 몸체를 고른다.
 //    파생 몸체(벌룬·비행·Player·buried·Dude·다이스·Rune·사제·크랩·Carrier/Damageable·자산·Factory)는 자기 몸체 안에서 공통 장부를 한 번 부르고, 접두만 가진 종류(주문 효과·다리·섬·표면·보호막·Teleport)는
-//    접두를 실행한 뒤 이 처리기의 공통 몸체로 내려간다. 파생 몸체가 아직 연결되지 않은 종류는 지원한다고 가장하지 않고 거부한다.
+//    접두를 실행한 뒤 이 처리기의 공통 몸체로 내려간다. 파생 몸체가 연결되지 않은 종류는 지원한다고 가장하지 않고 거부한다.
 //  - 공통 몸체(postPop/postPopBase): `runSquidPostPopParent`(004b0d30)에 현재 TYPE·Graph 영역/Add·진단·비용·공급원·공장·AI 통지·통계·선택 재검사 장치를 연결한다. 효과 사이에서 모든 값을 다시 읽는다.
 //  - 사전 검사(validate/validateBase): 독립 명시 호출과 파생 몸체의 직접 호출용 무효과 검사이다. 실제 10.78 가상 부모는 가상 몸체 앞에 전체 사전 검사를 끼우지 않는다.
 //  - 비용(totalCost): 10.78 은 로딩 때의 정수 비용표 `trunc(cost + type*23) - type*23` 에 현재 전역 비용을 더해 32비트로 감는다.
-// 파생 몸체 인터페이스(아직 옮기지 않은 종류가 후속 단위에서 연결한다): { pool, handles(sid) → boolean, validate(sid, flags, pop), postPop(sid, flags) } 이고
+// 파생 몸체 인터페이스: { pool, handles(sid) → boolean, validate(sid, flags, pop), postPop(sid, flags) } 이고
 //  접두형은 prefix(sid, flags), Carrier 는 damageablePostPop(sid, flags) 도 가진다. 접두 함수: setIslandPrefix/setSurfacePrefix/setTeleportPrefix((sid, flags) => void), 다리 연결 장치 bridgeConnector((sid) => void).
 // 이 모듈은 DOM 을 쓰지 않는다. CD 10.72 판본 분기(검증 호출 순서·28/32/35 오프셋)는 옮기지 않았다. (2026-11-08 WB04-E41: SquidPostPop 처리기 본체 이식으로 추가)
 import { RawAssetPostPop } from './raw-asset-post-pop.js';
@@ -86,19 +86,33 @@ export function bridgePrefix(pool, sid, flags, connector) {
 //   const pop = new SquidPop(pool, hash, spots, { postPop: post });   // Pop 이 postPopVirtual/activationDepth/validateSpace 를 쓴다
 // types 는 타입 188개 { flags1, flags2, footX, footY, cost } 이며 값으로 복사한다. 상태/Graph/풀의 수명은 이 객체보다 길어야 한다. (2026-11-08 WB04-E41)
 export class SquidPostPop {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // Graph 소속을 갱신하는 협력자이다.
     #graph;
+    // 다리 연결 객체를 만드는 협력자이다.
     #bridgeConnector;
+    // 현재 TYPE 표를 따로 연결할 때 쓰는 값이며 없으면 null 이다.
     #currentTypes = null;
+    // 로딩 비용 계산용 TYPE 표이며 없으면 null 이다.
     #loadedCostTypes = null;
+    // TYPE 별 파생 후처리 몸체 등록표이다.
     #bodies = {};
+    // 섬 계열의 후처리 접두 처리기이다.
     #islandPrefix = null;
+    // 표면 계열의 후처리 접두 처리기이다.
     #surfacePrefix = null;
+    // teleport 내용물의 후처리 접두 처리기이다.
     #teleportPrefix = null;
+    // 객체 생성을 AI 에 알리는 처리기이다.
     #aiNotice = null;
+    // 선택 상태를 다시 확인하는 처리기이다.
     #selectionRecheck = null;
+    // 로컬 소유자 번호를 읽는 조회기이다.
     #localOwner = null;
     // 현재 파생/공통 후처리가 호출 범위 동안 보유할 실제 전체 Runtime 장치다.
     #runtimePin = null;

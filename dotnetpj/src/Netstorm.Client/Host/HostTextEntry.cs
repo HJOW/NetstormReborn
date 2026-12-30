@@ -2,11 +2,13 @@ using System.Text;
 using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostTextEntry 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>실제 공통 Gump 트리에 문자 편집기·버퍼·두 Slider를 조립한다.</summary>
 public sealed class HostTextEntry : IDisposable
 {
+    /// <summary>단추와 글자 창을 만들고 찾는 Gump 트리다.</summary>
     private readonly GumpButtonTree _tree;
     /// <summary>실제 편집기와 같은 팔레트 문맥이며 재바인딩 때 객체/버퍼를 만들지 않는다.</summary>
     private readonly TextEntryGumpState _paletteState;
@@ -44,6 +46,7 @@ public sealed class HostTextEntry : IDisposable
             DestructBase = _tree.Lifetime.DestructBase, Assertion = line => throw new InvalidOperationException("TextEntry 원본 진단: " + line)
         };
         _hooks = hooks;
+        // 토큰의 문자 입력창 노드를 돌려주며 없으면 예외를 던진다.
         TextEntryGumpNode Node(uint token) => _tree.Node(token) as TextEntryGumpNode ?? throw new InvalidOperationException("문자 입력창 노드 없음");
         hooks.Measure = (uint token, ReadOnlySpan<byte> bytes, int length) => { int width = 0, height = 0; metrics.Measure(bytes, GumpText.DecodeGumpTextContext(Node(token).TextContext), ref width, ref height, length); return (width, height); };
         hooks.DrawBackground = token => (_drawBackground ?? throw new InvalidOperationException("문자 배경 출력 문맥 없음")).Draw(token);
@@ -66,6 +69,7 @@ public sealed class HostTextEntry : IDisposable
         ArgumentNullException.ThrowIfNull(recipient); ArgumentNullException.ThrowIfNull(complete); _hooks.Recipient = recipient; _hooks.Complete = complete;
     }
 
+    /// <summary>크기에 따라 문자 버퍼나 스크롤 노드를 만들고 토큰을 돌려준다.</summary>
     private uint Allocate(int size)
     {
         if (size == 0x28) { if (_nextBuffer == uint.MaxValue) throw new OverflowException("문자 버퍼 토큰 소진"); uint buffer = _nextBuffer++; _storage.Create(buffer); _buffers.Add(buffer); return buffer; }
@@ -143,6 +147,7 @@ public sealed class HostTextEntry : IDisposable
     /// <summary>생성 도중 연결되지 않은 잔여 문자 버퍼를 반납한다.</summary>
     public void Dispose()
     {
+        // 남은 문자 버퍼를 모두 파괴하고 반납한다.
         foreach (uint token in _buffers.ToArray()) { var buffer = _storage.Find(token) ?? throw new InvalidOperationException("문자 버퍼 소유권 불일치"); buffer.Destroy(); _storage.ReleaseBuffer(token); _buffers.Remove(token); }
     }
     /// <summary>같은 실제 TextEntry본체의 현재 선택/화살표/배경 색만 교체한다. 편집 버퍼와 선택구간은 유지한다.</summary>

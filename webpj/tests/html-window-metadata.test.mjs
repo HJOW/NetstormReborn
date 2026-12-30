@@ -9,12 +9,15 @@ import { ScriptStringRing } from '../www/ui/script-command.js';
 
 // 원문문자열/BYTE·DWORD 관측을 같은형식으로 직렬화한다.
 const hex = (value) => Buffer.from(value, 'latin1').toString('hex');
+// 16진 문자열을 latin1 문자열로 되돌린다.
 const unpack = (value) => Buffer.from(value, 'hex').toString('latin1');
+// 값 배열을 콜론으로 이어 쓴다.
 const pack = (values) => values.join(':');
 // 실제첫NUL앞 문자열이며 원문물리밖은 거부한다.
 function text(buffer) { const end = buffer.indexOf(0); assert.ok(end >= 0); return Buffer.from(buffer.subarray(0, end)).toString('latin1'); }
 // 실제전체8192BYTE와double의 독립비트관측이다.
 function fnv(buffer) { let value = 14695981039346656037n; for (const byte of buffer) value = BigInt.asUintN(64, (value ^ BigInt(byte)) * 1099511628211n); return value.toString(); }
+// double 값의 64비트 패턴을 BigInt로 돌려준다.
 function timeBits(value) { const view = new DataView(new ArrayBuffer(8)); view.setFloat64(0, value, true); return view.getBigUint64(0, true); }
 // 원문입력만 물리버퍼에 설치하며 NUL뒤fill을 보존한다.
 function bufferOf(value, capacity = 8192, fill = 0xa5) { const result = new Uint8Array(capacity).fill(fill); result.set(Buffer.from(value, 'latin1')); result[value.length] = 0; return result; }

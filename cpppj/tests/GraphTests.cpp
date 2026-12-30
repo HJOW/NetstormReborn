@@ -9,6 +9,7 @@
 #include <sstream>
 
 using namespace netstorm;
+// 이 파일 안에서만 쓰는 도우미다: Fields, Rows, Put 등.
 namespace {
 // 원본 fixture의 열을 그대로 나눈다.
 std::vector<std::string> Fields(const std::string& text) {

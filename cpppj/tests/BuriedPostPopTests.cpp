@@ -3,6 +3,7 @@
 #include "o/RawBuriedPostPop.h"
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: BuriedScene.
 namespace {
 // 원본과 같은 입력만 소유하고 출력은 실제 제품 몸체가 기록한다.
 struct BuriedScene {

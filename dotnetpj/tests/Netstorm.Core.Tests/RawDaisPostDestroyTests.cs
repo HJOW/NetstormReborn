@@ -20,6 +20,7 @@ public sealed class RawDaisPostDestroyTests
             string[] row = line.Split('\t');
             using JsonDocument json = JsonDocument.Parse(row[1]); JsonElement input = json.RootElement;
             if (row[0] != "originals" || input.GetProperty("mode").GetString() != "dpost") continue;
+            // JSON 입력에서 지정 키의 부호 없는 정수를 읽는다.
             uint Number(string key) => input.GetProperty(key).GetUInt32();
             var pool = new RawSidPool(24000, false); pool.RawSlot(5)[34] = (byte)Number("owner");
             byte[] records = Enumerable.Repeat((byte)0xa5, 9 * 0xb4).ToArray();
@@ -44,6 +45,7 @@ public sealed class RawDaisPostDestroyTests
             for (int owner = 0; owner < 9; owner++)
             {
                 int at = owner * 0xb4;
+                // 플레이어 기록의 지정 오프셋 DWORD를 읽는다.
                 uint Field(int offset) => BinaryPrimitives.ReadUInt32LittleEndian(records.AsSpan(at + offset));
                 actual.Add($"{records[at + 0x71]},{Field(0x8c)},{Field(0x90)},{Field(0x94)},{Field(0x98)}");
             }

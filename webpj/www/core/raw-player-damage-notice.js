@@ -5,8 +5,11 @@
 
 // 같은 월드의 9×0xb4 Player 바이트와 현재 모드를 빌려 통지를 전달하는 처리기이다. 사용: new RawPlayerDamageNotice(players, mode, (token, victim, attacker) => ...). (2026-11-08 WB04-E8)
 export class RawPlayerDamageNotice {
+    // AI 를 붙일 대상 플레이어 기록 저장소이다.
     #players;
+    // 다리 붕괴 동작을 가르는 현재 게임 모드 조회값이다.
     #mode;
+    // 피해 통지를 받을 Player AI 를 조회하는 협력자이다.
     #ai;
 
     // 실제 9기록의 폭을 확인하며 합성 AI 목록을 만들지 않는다. ai 는 비영 AI 토큰이 있을 때만 필수이다.

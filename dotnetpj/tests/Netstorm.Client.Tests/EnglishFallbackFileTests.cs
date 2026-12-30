@@ -2,6 +2,7 @@ using System.Text;
 using Netstorm.Assets;
 using Netstorm.Client.Host;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 EnglishFallbackFileTests 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>번역 파일이 없을 때만 영어 파일로 대신하는 읽기·열거 규칙과 창 글자 변환을 검사한다.</summary>

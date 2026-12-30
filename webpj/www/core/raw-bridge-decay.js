@@ -34,16 +34,19 @@ const SURFACE_SIDE = 256;
 
 // 정렬되지 않은 리틀엔디언 정수 읽기와 쓰기, float 비트 읽기이다. (2026-11-08 WB04-E45)
 const floatView = new DataView(new ArrayBuffer(4));
+// raw 의 offset 부터 width 바이트를 리틀 엔디언 부호 없는 정수로 읽는다.
 function read(raw, offset, width = 4) {
     let value = 0;
     // 낮은 바이트부터 합친다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value >>> 0;
 }
+// value 를 width 바이트만큼 낮은 자리부터 raw 에 저장한다.
 function write(raw, offset, value, width = 4) {
     // 원문 지정 폭의 낮은 바이트부터 쓴다.
     for (let index = 0; index < width; index += 1) raw[offset + index] = Math.floor(value / 2 ** (8 * index)) & 0xff;
 }
+// 객체의 offset 위치에 저장된 float 좌표를 비트 그대로 읽는다.
 function coordinate(raw, offset) {
     floatView.setUint32(0, read(raw, offset, 4), true);
     return floatView.getFloat32(0, true);
@@ -57,16 +60,27 @@ function need(device) {
 
 // 다리 한 칸 붕괴 실행기이다.
 export class RawBridgeDecay {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // AI 등록 때 표면과 간헐천 연결을 판정하는 표면 지도 협력자이다.
     #surface;
+    // 애시드 울타리가 지도 칸의 점유 상태를 조회하는 저장소이다.
     #spots;
+    // 다리가 속한 Graph 를 갱신하고 조회하는 저장소이다.
     #graphs;
+    // 다리 붕괴 동작을 가르는 현재 게임 모드 조회값이다.
     #mode;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
+    // 이 쪽에서 붕괴를 직접 결정할 권한이 있는지 알려 주는 값이다.
     #authority;
+    // 다리 위 이동체 처리에서 진단 검사를 켤지 알려 주는 값이다.
     #checking;
+    // 양축으로 이웃한 애시드 울타리를 담아 두는 보관소이다.
     #neighbors;
 
     // 초기화/구성은 저장된 수명·스캔·Graph 를 수정하지 않는다.
@@ -101,6 +115,7 @@ export class RawBridgeDecay {
     #neighborList(sid) {
         const result = [];
         const walk = new RawSquidNeighborWalk(this.#neighbors, sid, NEIGHBOR_FLAG.surfaceMap);
+        // 표면 지도상의 이웃 SID 를 끝까지 따라가며 목록에 모은다.
         for (let neighbor = walk.current; neighbor !== 0; neighbor = walk.next()) result.push(neighbor);
         return result;
     }
@@ -219,11 +234,17 @@ function budget(value) {
 
 // 프레임 스캔 실행기이다. 모든 참조(state/period/mode)와 칸 처리기는 이 실행기보다 오래 살아야 한다.
 export class RawBridgeDecayScan {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 다리 붕괴 프레임 스캔의 주기 값이다.
     #period;
+    // 다리 붕괴 동작을 가르는 현재 게임 모드 조회값이다.
     #mode;
+    // 주기마다 이어서 검사할 스캔 칸 위치이다.
     #cell;
 
     // 구성은 현재 스캔을 쓰지 않으며 원본의 최초 BSS/이전 World 반납 상태도 보존한다.

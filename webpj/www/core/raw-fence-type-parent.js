@@ -11,6 +11,7 @@ const FENCE_EXPRESSION = 'fence.getType() == sunFenceType';
 const FENCE_FILE = '\\Ns\\O\\Fence.cpp';
 const FENCE_LINES = Object.freeze({ Rebuild: 0x60f, Refresh: 0x602 });
 
+// 검사 모드에서 객체 TYPE 이 기대와 다르면 작업별 줄 번호로 진단을 보고한다.
 // hooks = { body(sid), assertion(식, 파일, 줄) }. (2026-11-08 WB04-E14)
 export function runFenceTypeParent(raw, sid, currentType, checking, operation, hooks = {}) {
     if (raw.length !== 50 || (operation !== FENCE_TYPE_OPERATION.rebuild && operation !== FENCE_TYPE_OPERATION.refresh)) throw new TypeError('펜스 타입 부모의 물리 슬롯/작업 오류');

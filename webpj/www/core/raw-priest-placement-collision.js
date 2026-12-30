@@ -20,10 +20,15 @@ function priestQuery(query) {
 
 // 사제 배치 충돌 계층이다. 실제 탐색기는 같은 풀/해시/현재 타입 표로 이 객체 안에서 구성한다. (2026-11-09 WB04-E157)
 export class RawPriestPlacementCollision {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 주변 대상을 검색할 때 쓰는 해시 지도이다.
     #hash;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
+    // 공통 배치 충돌 검사를 실제로 수행하는 객체이다.
     #collision;
 
     // 기존 필수 경계를 진단한 뒤 일반 충돌 계산기에 사제 콜백을 공급한다. 미리보기 상태는 직접 공유해 후보 검사 이전의 표시를 유지한다. (2026-11-09 WB04-E157)
@@ -61,6 +66,7 @@ export class RawPriestPlacementCollision {
     inspectArea(query, localOwner, area) {
         this.#placing(query);
         const finder = new RawSquidFinder(this.#pool, this.#hash, this.#types);
+        // 영역 안 객체를 모두 검사해 충돌 후보가 있으면 false 를 돌려준다.
         for (let sid = finder.begin(area); sid !== 0; sid = finder.next()) {
             if (!this.inspectCandidate(query, localOwner, sid)) return false;
             this.#hooks.inspectCandidateTerrain({ ...query }, sid);

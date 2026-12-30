@@ -4,6 +4,7 @@
 #include "o/RawCanonPlacementPipeline.h"
 #include "o/SquidFactory.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortRandomPlacementState, FortRandomPlacementHooks, RawFortRandomPlacement 형식이 있다.
 namespace netstorm::o {
 // 매 실제 분기에서 읽는 원본 타입/편집 소유자 전역이다.
 struct FortRandomPlacementState {
@@ -52,6 +53,7 @@ private:
     const RiftTypeRecord& Type(std::uint32_t number) const;
     // 직접 초기 프레임/HP 쓰기의 판본 폭과 실제 타입 HP 조회 순서다.
     void Frame(Sid sid,std::uint32_t value) const;
+    // 객체의 초기 HP를 타입의 HP로 직접 써넣는다.
     void HitPoints(Sid sid) const;
     // pool_: 객체 슬롯의 생성·조회·반납에 사용하는 SID 풀.
     SidPool& pool_;/* hash_: 좌표별 객체 후보를 찾는 공간 해시. */ const SquidHash& hash_;std::span<const std::uint8_t> spots_; // 현재 공간 배열을 사본 없이 읽는다.

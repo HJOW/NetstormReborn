@@ -51,6 +51,7 @@ public sealed class HostTextPictureTests
         {
             // 로딩 순서/논리 프레임 순서의 첫 실제 작은 그림을 사용한다.
             for (int index = 0; index < Assets.Definitions.Count; index++)
+                // 타입의 프레임을 훑어 높이 8~16의 보이는 작은 그림을 처음 만나는 대로 고른다.
                 for (int frame = 0; frame < Assets.Definitions[index].Clusters.Count; frame++)
                 {
                     var metric = Shapes.SquidMetrics(index, frame); if (metric.Height is < 8 or > 16 || metric.Width <= 0 || Shapes.Blocks()[index].Frames[frame].IsSpecial()) continue;
@@ -78,6 +79,7 @@ public sealed class HostTextPictureTests
             if (string.Equals(type.RuntimeName, "mana", StringComparison.OrdinalIgnoreCase))
             {
                 Assert.Equal(8, type.Definition.Frames.Codes.Count); Assert.Equal(25, view.FrameCount);
+                // 기본 프레임 8개의 표시 높이가 모양 파일의 값과 같은지 확인한다.
                 for (int frame = 0; frame < 8; frame++) Assert.Equal(shapes.SquidMetrics(type.LoadIndex, frame).DisplayHeight, scene.Pictures.FrameHeight(number, frame));
                 // 보충 프레임은 모두 안내 글의 제한 높이(16) 안이며 그림이 있다.
                 for (int frame = 8; frame < view.FrameCount; frame++) Assert.InRange(scene.Pictures.FrameHeight(number, frame)!.Value, (short)1, (short)32);

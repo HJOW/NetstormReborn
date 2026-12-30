@@ -11,6 +11,7 @@
 #include <vector>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: BadgeGlobalsFields, BadgeGlobalsInitial, BadgeGlobalsUnhex 등.
 namespace {
 // 독립TSV의입력과전체원문관측열을분리한다.
 std::vector<std::string> BadgeGlobalsFields(std::string_view text,char separator) {

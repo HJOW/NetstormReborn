@@ -12,6 +12,7 @@ const sids = [1, 5, 6, 7, 8, 9, 10, 15000], initialFrames = [0, 0, 1, 2, 4, 7, 0
 const codes = [['A', 1, 0], ['A', 11, 32], ['A', 20, 64], ['A', 21, 96], ['B', 1, 0], ['B', 11, 32], ['B', 20, 64], ['C', 1, 0], ['C', 20, 64], ['D', 20, 64]].map(([side, number, flags]) => ({ side: side.charCodeAt(0), variant: 80, number, flags }));
 // 시험 입력의 비정렬 little endian DWORD를 작성/조회한다.
 const put = (raw, at, value) => new DataView(raw.buffer, raw.byteOffset + at, 4).setUint32(0, value, true);
+// 바이트 배열에서 2바이트 또는 4바이트 little endian 값을 읽는다.
 const get = (raw, at, width = 4) => width === 2 ? new DataView(raw.buffer, raw.byteOffset + at, 2).getUint16(0, true) : new DataView(raw.buffer, raw.byteOffset + at, 4).getUint32(0, true);
 
 // 원문 자료의 LF 해시·행 수를 고정한다. 헤더 외 관측을 제외하지 않는다.

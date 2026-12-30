@@ -3,6 +3,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawSpStoreTests, SpInitStopException 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -28,6 +29,7 @@ public sealed class X86RawSpStoreTests
         // 각 DWORD 를 낮은 바이트부터 쓴다
         foreach (uint word in pools)
         {
+            // DWORD의 4바이트를 낮은 바이트부터 16진 문자열로 덧붙인다.
             for (int i = 0; i < 4; i++)
             {
                 text.Append(((byte)(word >> (8 * i))).ToString("x2"));
@@ -56,6 +58,7 @@ public sealed class X86RawSpStoreTests
             string[] actions = row[2].Split(';');
             string[] snapshots = row[3].Split('|');
             Assert.Equal(actions.Length, snapshots.Length);
+            // 동작을 차례로 실행하며 각 단계의 상태를 원문 스냅샷과 대조한다.
             for (int index = 0; index < actions.Length; index++)
             {
                 string[] action = actions[index].Split(':');
@@ -130,10 +133,12 @@ public sealed class X86RawSpStoreTests
     {
         var rng = new GameRandom(123);
         var store = new RawSpStore(rng, () => 0x12345678u, 0);
+        // 모든 소유자에게 서로 다른 SP 값을 저장한다.
         for (uint owner = 0; owner < RawSpStore.Owners; owner++)
         {
             store.Set(owner, 0x80000001u + owner * 0x01010101u);
         }
+        // 소유자별 SP 값이 저장한 그대로 읽히는지 확인한다.
         for (uint owner = 0; owner < RawSpStore.Owners; owner++)
         {
             Assert.Equal(0x80000001u + owner * 0x01010101u, store.Get(owner));
@@ -146,6 +151,7 @@ public sealed class X86RawSpStoreTests
         {
             store.Rotate();
         }
+        // 회전 뒤에도 4번 소유자의 새 값과 나머지 소유자의 값이 유지되는지 확인한다.
         for (uint owner = 0; owner < RawSpStore.Owners; owner++)
         {
             uint expected = owner == 4 ? 0xffffffffu : 0x80000001u + owner * 0x01010101u;
@@ -186,6 +192,7 @@ public sealed class X86RawSpStoreTests
             {
                 Assert.Equal(36, bytes.Length);
                 allocations++;
+                // 새로 할당한 36바이트를 할당 순번에 따라 다른 무늬로 채운다.
                 for (int i = 0; i < bytes.Length; i++)
                 {
                     bytes[i] = (byte)(allocations * 13 + i * 7);
@@ -199,6 +206,7 @@ public sealed class X86RawSpStoreTests
             // 부분 실패를 늦은 재실행이나 되돌리기로 숨기지 않고 그대로 둔다
             try
             {
+                // 지정한 횟수만큼 저장소 초기화를 반복해 할당 중단 지점까지 진행한다.
                 for (uint pass = 0; pass <= before; pass++)
                 {
                     store.Initialize();

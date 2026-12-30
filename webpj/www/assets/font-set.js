@@ -35,6 +35,7 @@ export const ALL_FONT_PATHS = Object.freeze(
         const paths = [];
         // 슬롯마다 스타일을 훑어 존재하는 조합의 경로만 모은다.
         for (let slot = 0; slot < 7; slot += 1) {
+            // 슬롯 하나의 모든 글꼴 스타일을 돈다.
             for (let style = 0; style < FONT_STYLE_NAMES.length; style += 1) {
                 const path = fontCachePath(slot, style);
                 if (path) paths.push(path);

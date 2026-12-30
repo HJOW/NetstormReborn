@@ -9,6 +9,7 @@ function need(device) {
     return device;
 }
 
+// 의식 뒤 로컬 Core 확인·CoreData 조회·snapshot 을 원본 순서로 호출한다.
 // hooks = { core(), templateOwner() → 현재 owner, coreData(owner), snapshot() }. (2026-11-08 WB04-E11)
 export function refreshLocalRitualData(hooks) {
     need(hooks.core)();

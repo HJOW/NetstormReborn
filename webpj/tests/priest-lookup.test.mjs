@@ -71,6 +71,7 @@ test('PriestLookup: 원본 10.78 1617행의 반환 SID·128슬롯 raw·목록 ch
     // 매 행에서 동일한 raw·목록 입력을 만들고 조회의 순수성을 함께 확인한다.
     for (const row of rows) {
         assert.equal(row.length, 8);
+        // 행마다 앞 입력이 남지 않도록 모든 풀 슬롯을 0 으로 지운다.
         for (let sid = 0; sid < SLOTS; sid += 1) pool.physical(sid).fill(0);
         state.priests.entries = inputs(row[3]);
         state.priests.count = Number(row[2]);

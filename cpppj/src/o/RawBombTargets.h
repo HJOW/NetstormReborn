@@ -3,6 +3,7 @@
 #include "o/RawSquidFinder.h"
 #include <array>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BombTargetList, BombTargetGeometry, BombTargetState 등 형식이 있다.
 namespace netstorm::o {
 // 원본 동적 배열의 현재 헤더와 실제 호스트 버퍼를 구별한다.
 struct BombTargetList {

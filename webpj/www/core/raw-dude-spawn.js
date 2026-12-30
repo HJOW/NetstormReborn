@@ -55,6 +55,7 @@ export function createDudeSpawnState(population, { blocked = false, dudeType = 7
     return { population, blocked, dudeType };
 }
 
+// Dude 생성과 population 등록, 최초 프레임 지정을 처리하는 클래스이다.
 // 00450a20 의 Dude 생성이다. 사용: new RawDudeSpawn(pool, factory, owner, state, { pop }).spawn(x, y, owner). (2026-11-09 WB04-E206)
 export class RawDudeSpawn {
     // 새 Dude 와 population SID 가 공유하는 풀, 실제 생성/소유자 몸체, 현재 상태와 Pop 연결이다.

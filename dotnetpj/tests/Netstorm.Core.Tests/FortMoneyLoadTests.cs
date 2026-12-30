@@ -3,6 +3,7 @@ using System.Globalization;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortMoneyLoadTests, MoneyScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -162,6 +163,7 @@ public sealed class FortMoneyLoadTests
                 values = string.Join(",", got);
                 // 원본 288 DWORD 순서대로 현재 전체 물리 배열을 읽는다
                 byte[] raw = new byte[32 * 9 * 4];
+                // 자금 저장소의 288개 값을 리틀 엔디언 바이트로 옮긴다.
                 for (int index = 0; index < scene.Store.Pools.Length; index++)
                 {
                     BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(index * 4), scene.Store.Pools[index]);

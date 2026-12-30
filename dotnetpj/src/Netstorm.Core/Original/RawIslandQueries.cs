@@ -1,6 +1,7 @@
 // 실제 mutable 섬 목록에서 현재 owner·원래 owner·territory를 읽는 세 검색 몸체다 (cpppj o/RawIslandQueries.h/.cpp, 2026-11-07 F2c-12 이식).
 using System;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawIslandQueries 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>

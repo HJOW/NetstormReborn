@@ -59,6 +59,7 @@ function Fail {
 
 # originals/ 의 모든 파일 SHA-256 목록을 한 문자열로 만든다. 실행 전후 비교로 원본 불변을 확인한다.
 function Get-OriginalsHash {
+    # 원본 폴더의 파일마다 해시와 상대 경로를 한 줄로 만든다. 실행 앞뒤에 원본이 그대로인지 견주는 데 쓴다.
     $lines = Get-ChildItem -Path (Join-Path $root 'originals') -Recurse -File | ForEach-Object {
         '{0}  {1}' -f (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash, $_.FullName.Substring($root.Length + 1)
     } | Sort-Object

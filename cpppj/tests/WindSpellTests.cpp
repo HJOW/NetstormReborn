@@ -6,6 +6,7 @@
 #include <iostream>
 using namespace netstorm::test::rawscene;
 
+// 원주 위 지점 계산의 232개 관측과 float 비트를 대조한다.
 TEST_CASE(WindCircle_PointNative232) {
     const auto path=(std::filesystem::path(__FILE__).parent_path()/"fixtures/wind-circle-point-x86.tsv").string();std::size_t count{};
     for (const auto& row:LoadFixture(path.c_str()).rows) { // 원본CRT 기본53비트의 두 float 저장을 비교한다.
@@ -16,6 +17,7 @@ TEST_CASE(WindCircle_PointNative232) {
     CHECK(count==232);CHECK(Throws([] { WindCirclePoint(0,0,0,0); }));
 }
 
+// 바람 주문의 세 소환 함수를 원문 300행과 대조한다.
 TEST_CASE(WindSpell_SummonNative300) {
     const auto path=(std::filesystem::path(__FILE__).parent_path()/"fixtures/wind-spell-x86.tsv").string();std::size_t count{};
     for (const auto& row:LoadFixture(path.c_str()).rows) { // 결과를 계산하지 않고 조회/힙/부착의 명시 변화만 공급한다.

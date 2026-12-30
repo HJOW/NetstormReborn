@@ -5,6 +5,7 @@
 #include <optional>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortMissionSaveAssertion, FortMissionSaveHooks 형식이 있다.
 namespace netstorm::o {
 // 004bcbf0의 null 원문 진단이다. 일반 쓰기 용량 진단은 연결한 MemStream writer가 소유한다.
 enum class FortMissionSaveAssertion { NullName };

@@ -1,5 +1,6 @@
 using Netstorm.Core.Simulation;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IRawUnpop, SquidFactoryDiagnostics, RawSquidFactory 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
@@ -636,6 +637,7 @@ public sealed partial class RawSquidFactory
         IReadOnlyList<ConstructorRecipe> recipes = edition == OriginalEdition.Cd1072
             ? OriginalConstructors.CdRecipes
             : OriginalConstructors.Recipes;
+        // 판본의 생성 표에서 같은 VT를 가진 항목이 있는지 찾는다.
         foreach (ConstructorRecipe recipe in recipes)
         {
             if (recipe.Vtable == table)

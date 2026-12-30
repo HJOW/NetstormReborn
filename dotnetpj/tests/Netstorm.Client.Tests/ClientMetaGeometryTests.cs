@@ -4,6 +4,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientMetaGeometryTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 0x26 메타 geometry의 실제 좌표·모드·한계 호출을 기록한다.

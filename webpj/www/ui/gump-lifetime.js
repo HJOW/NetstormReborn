@@ -101,7 +101,9 @@ export class GumpLifetime {
         if (node.textPointer) { need(this.#hooks.release)(node.textPointer); node.textPointer = 0; } if (node.alternateTextPointer) { need(this.#hooks.release)(node.alternateTextPointer); node.alternateTextPointer = 0; }
         // 각 표의 모든 중복을 지우되 flags/개수/dialog에는 쓰지 않는다.
         for (let i = 0; i < this.#life.overlay.length; i += 1) if (this.#life.overlay[i] === token) this.#life.overlay[i] = 0;
+        // idle 표의 500칸을 훑어 삭제하는 토큰을 모두 0으로 지운다.
         for (let i = 0; i < 500; i += 1) if (this.#life.idle[i] === token) this.#life.idle[i] = 0;
+        // 지연 삭제 표를 훑어 삭제하는 토큰을 모두 0으로 지운다.
         for (let i = 0; i < this.#life.kill.length; i += 1) if (this.#life.kill[i] === token) this.#life.kill[i] = 0;
     }
     // flags의 하위BYTE bit0일 때 객체 자체를 해제하고 객체를 다시 읽지 않은 채 원래 토큰을 반환한다.

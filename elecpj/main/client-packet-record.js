@@ -1,5 +1,6 @@
 // Client 기록은 사용자 Diagnostics 아래에만 열고 Node/경로/descriptor를 renderer에 노출하지 않는다.
 'use strict';
+// 패킷 기록 파일에 쓰는 파일 시스템과 경로 모듈이다.
 const fs=require('node:fs'),path=require('node:path');
 const MAX_PACKET_BYTES=100000,MAX_OWNERS=32,OWNER_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu; // 같은 LAN 송신 scratch 상한과 한 문서의 실제 FILE owner 상한이다.
 // 원문 첫NUL과 filename을 보존하되 양 OS 구분자·Windows ADS/장치명 탈출을 막는다.
@@ -9,6 +10,7 @@ function validateWrite(input) { if(!input||![Object.prototype,null].includes(Obj
 // 실제 파일 하나의 w+b/여섯 fwrite/fflush·close 효과를 보유한다. 생성은 IO를 실행하지 않는다.
 class ClientPacketRecordFile {
     #root;#directory;#io;#file=null; // 고정 사용자 경로와 현재 실제 descriptor만 보관한다.
+    // 사용자 루트와 Diagnostics 폴더 경로를 확정하고 파일 장치를 보관한다.
     constructor(root,{io=fs}={}) { this.#root=path.resolve(root);this.#directory=path.join(this.#root,'Diagnostics');this.#io=io; }
     // 사용자 루트/Diagnostics의 실제 종류를 확인해 junction을 따라 설치/다른 폴더에 쓰지 않는다.
     #directories() { for(const directory of [this.#root,this.#directory]){let status;try{status=this.#io.lstatSync(directory);}catch(error){if(error.code==='ENOENT')continue;throw error;}if(!status.isDirectory()||status.isSymbolicLink())throw new Error('Client 기록 디렉터리 종류 오류');} } // 두 고정 부모만 검사한다.
@@ -27,6 +29,7 @@ class ClientPacketRecordFile {
 // 한 문서의 세대별 FILE만 보유해 늦은 이전 Client close가 새 Client 기록을 닫지 않는다.
 class ClientPacketRecordFiles {
     #root;#options;#files=new Map(); // 생성은 실제 FILE/폴더를 만들지 않는다.
+    // 사용자 루트와 파일 장치 옵션을 저장하며 파일은 아직 만들지 않는다.
     constructor(root,options={}) { this.#root=root;this.#options=options; }
     // 원문 open만 새 파일 owner를 만들며 같은 ID 재개방은 기존 FILE을 먼저 닫는다.
     open(id,name) { let file=this.#files.get(id);if(!file){if(this.#files.size>=MAX_OWNERS)throw new RangeError('Client 기록 owner 상한');file=new ClientPacketRecordFile(this.#root,this.#options);this.#files.set(id,file);}return file.open(name); }

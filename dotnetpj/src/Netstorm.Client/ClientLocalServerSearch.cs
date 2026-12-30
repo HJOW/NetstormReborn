@@ -4,6 +4,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 ClientLocalServerSearchHooks, ClientLocalServerSearch 형식이 있다.
 namespace Netstorm.Client;
 
 // 004b3fc0/004b4050/State34·35 검색이 선택한 효과의 실제 외부 장치다.
@@ -99,6 +100,7 @@ public static class ClientLocalServerSearch
     {
         ArgumentNullException.ThrowIfNull(broadcast);
         byte[] packet = MakePacket(1, basePort);
+        // 서버 검색 패킷을 세 번 연속 방송한다.
         for (int attempt = 0; attempt < 3; attempt++)
         {
             Need(broadcast)(packet);
@@ -122,6 +124,7 @@ public static class ClientLocalServerSearch
         Need(hooks.Open)();
         random.SetState(Seed(Need(hooks.Wall)() * 1000.0));
         uint current = 0;
+        // 난수 4바이트를 차례로 이어 붙여 32비트 값을 만든다.
         for (int index = 0; index < 4; index++)
         {
             current = (current << 8) | (random.Next() & 0xffu);

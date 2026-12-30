@@ -1,11 +1,11 @@
 using Netstorm.Client.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawImageTests 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>
 /// 원본 동적 이미지(<see cref="RawImage"/>) 계약을 고정한다.
-/// 근거: cpppj/src/client/RawImage.cpp (원본 0046d790·0046d900·0046d8a0). 대조 fixture가 없어 L1이 아니며 R4에서 끝까지 대조한다. (R2d-1, 2026-10-28)
-/// </summary>
+/// 근거: cpppj/src/client/RawImage.cpp (원본 0046d790·0046d900·0046d8a0). 대조 fixture가 없어 L1이 아니다. (R2d-1, 2026-10-28)</summary>
 public sealed class RawImageTests
 {
     /// <summary>빈 그림은 원문 sentinel 그대로 40바이트 shape를 남긴다.</summary>

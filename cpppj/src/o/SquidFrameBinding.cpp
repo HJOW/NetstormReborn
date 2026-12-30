@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MakeSquidFrameHooks 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: CurrentFrame.
 namespace {
 // 패치 DWORD/CD BYTE의 현재 프레임을 읽는다. CD extra 바이트를 섞지 않는다.
 std::int32_t CurrentFrame(const SidPool& pool,Sid sid) {

@@ -22,8 +22,10 @@ function z(text) {
 }
 // 이름 40바이트 복사 뒤 NUL 은 인접 주소 필드의 첫 BYTE 일 수도 있다. 원문 지역 전체 범위(+8..+60)에서만 찾는다.
 function nameOf(record) {
+    // 이름 시작 위치부터 NUL 종료 바이트를 찾는다.
     let end = NAME_OFFSET; while (end < RECORD_BYTES && record[end] !== 0) end += 1;
     if (end === RECORD_BYTES) throw new RangeError('채팅 대상 지역 이름의 NUL 물리 끝');
+    // 이름 영역의 바이트를 문자로 이어 붙여 문자열로 만든다.
     let name = ''; for (let index = NAME_OFFSET; index < end; index += 1) name += String.fromCharCode(record[index]); return name;
 }
 // 004841b0 은 같은 지역의 선택 필드만 지우며 앞선 Resolve 가 바꾼 mode/미작성 이름 꼬리를 보존한다(앞 8바이트, 이름 첫 바이트, +48..+52).
@@ -42,14 +44,18 @@ function equal(first, second) {
 export function checkChatRecipients(manager, text, scratch, hooks) {
     if (!manager || text === null || text === undefined) return false;
     RawPlayerIdentity.initialize(scratch, 0); let remaining = z(text);
+    // 수신자 문자열에 남은 이름을 하나씩 떼어 끝까지 검사한다.
     for (;;) {
+        // 이름 앞의 구분 문자를 모두 건너뛴다.
         let begin = 0; while (begin < remaining.length && SEPARATORS.includes(remaining[begin])) begin += 1;
         if (begin === remaining.length) return true;
         remaining = remaining.slice(begin);
+        // 다음 구분 문자 앞까지 진행해 이름의 길이를 잰다.
         let end = 0; while (end < remaining.length && !SEPARATORS.includes(remaining[end])) end += 1;
         const length = end;
         reset(scratch);
         const copied = Math.min(length, NAME_BYTES);
+        // 복사 한도까지의 이름 바이트를 임시 기록의 이름 자리에 쓴다.
         for (let index = 0; index < copied; index += 1) scratch[NAME_OFFSET + index] = remaining.charCodeAt(index) & 255;
         scratch[NAME_OFFSET + copied] = 0;
         if (!need(hooks.resolve)(scratch)) {

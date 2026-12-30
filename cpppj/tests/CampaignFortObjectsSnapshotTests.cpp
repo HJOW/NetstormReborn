@@ -12,6 +12,7 @@
 #include <set>
 #include <stdexcept>
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: ObjectsSnapshotServices, ObjectsSnapshotFortMode, ObjectsSnapshotTarget 등.
 namespace {
 // ThemeSessionServices와같은외부장치만제공하고실제Factory/섬/저장/로더는Session에맡긴다.
 struct ObjectsSnapshotServices {

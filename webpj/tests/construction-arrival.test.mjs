@@ -34,6 +34,7 @@ function throws(action) {
 
 // 합성 장면이다: 같은 풀의 슬롯·해시·타입 표·전역 위에서 하위 효과를 문자열 사건으로 기록한다. (2026-11-08 WB04-E133)
 class Scene {
+    // 건설 도착 시험용 풀·해시·타입 표·전역 상태를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: true });
         this.hash = new SquidHash();
@@ -58,6 +59,7 @@ class Scene {
         this.state.streakProcessType = parameters[3];
         this.state.duration = bitsToFloat(parameters[4]);
         this.mutation = parameters[5];
+        // 모든 TYPE 의 플래그와 발자국을 0 으로 초기화한다.
         for (const type of this.types) Object.assign(type, { flags1: 0, flags2: 0, footX: 0, footY: 0 });
         // 남은 옛 체인/raw 필드가 다음 합성 장면에 영향을 주지 않게 쓰는 모든 슬롯을 지운다.
         for (const sid of USED) this.pool.physical(sid).fill(0);
@@ -126,6 +128,7 @@ test('도착: 원본 10.78 관측 153행의 반환 코드와 하위 효과 순�
 test('도착: 누락된 하위 효과·잘못된 타입 표·다른 판본을 첫 효과 전에 거부한다', () => {
     const scene = new Scene();
     const hooks = scene.hooks();
+    // 필수 훅 start·removeContained·destroy 가 없으면 생성이 거부되는지 확인한다.
     for (const name of ['start', 'removeContained', 'destroy']) {
         assert.ok(throws(() => new RawConstructionArrival(scene.pool, scene.hash, scene.types, scene.state, { ...hooks, [name]: undefined })), name);
     }

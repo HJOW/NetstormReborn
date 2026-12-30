@@ -65,6 +65,7 @@ class NoticeInput {
     list(at, values) {
         if (values === undefined) {
             const result = [];
+            // 게임 안 배열의 현재 개수만큼 DWORD 항목을 읽어 JS 배열에 담는다.
             for (let index = 0; index < this.field(at + 8); index += 1) result.push(get(this.memory.bytes(this.field(at)), index * 4));
             return result;
         }

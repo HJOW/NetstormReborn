@@ -42,7 +42,7 @@ public sealed partial class HostSession
 
     /// <summary>R4-2 공장 프레임 집계용으로 실제 공유 시각을 전진시키고 커널을 한 번 실행한다.</summary>
     /// <param name="seconds">전진할 초다. 고정 프레임 모드에서는 프레임 밀리초를 초로 나눈 값이다.</param>
-    /// <remarks>2026-11-19 0.629에서 R4-4 공장 프레임·정기 집계용으로 추가했다. 메뉴에는 미션 세션이 없어 닿지 않으며 전체 R6 틱 결선은 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.629에서 R4-4 공장 프레임·정기 집계용으로 추가했다. 메뉴에는 미션 세션이 없어 닿지 않는다.</remarks>
     public void AdvanceMissionFrame(double seconds)
     {
         if (!double.IsFinite(seconds) || seconds < 0)
@@ -57,7 +57,7 @@ public sealed partial class HostSession
 
     /// <summary>일시정지가 아닐 때만 실제 AI 전체 프레임을 실행한다. 원본 PrepareFrame의 aiRuntime->Frame()과 같다.</summary>
     /// <param name="paused">정지 중이면 참이다. 참이면 AI를 실행하지 않고 설치 여부도 검사하지 않는다.</param>
-    /// <remarks>2026-11-25 1.031에서 R4-5e1 세션 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 4569행의 if (!paused) aiRuntime->Frame()이다. Drops·Bridges 미연결은 R6에서 잇는다. 실제 틱 결선(매 프레임 호출)은 live 루프가 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-25 1.031에서 R4-5e1 세션 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 4569행의 if (!paused) aiRuntime->Frame()이다. 매 프레임 호출은 RunMissionFrame이 한다.</remarks>
     public void RunAiFrame(bool paused)
     {
         if (paused)
@@ -68,9 +68,6 @@ public sealed partial class HostSession
         (_aiRuntime ?? throw new InvalidOperationException("AI 전체 프레임 미연결")).Frame();
     }
 
-    /// <summary>같은 현재 시각/Player 모드를 Gun에 준비하고 실제 AI 전체 프레임 뒤 Kernel을 한 번 실행한다. 시계를 전진하지 않는다.</summary>
-    /// <remarks>2026-11-19 0.629에서 추가했다. 2026-12-13 R6-G4에서 AI live tick을 원문 PrepareFrame(4569행 if (!paused) aiRuntime->Frame()) 순서로 이었다.
-    /// AI 런타임이 설치된 세션에서만 실행하며(메뉴·검사 조합의 미설치 세션은 종전대로 Kernel만 실행), 일시정지(paused) threading은 메뉴 정지가 생기면 잇는다.</remarks>
     /// <summary>한 미션 프레임의 총·AI 준비와 Kernel 실행이다.</summary>
     /// <remarks>cpppj `PrepareFrame`처럼 게임 시계가 정지한 동안(브리핑 창 등)에는 AI만 건너뛰고 Kernel은 돈다.
     /// 정지를 넘기지 않아 데모 브리핑 중 AI가 지갑을 바꾸던 결함을 고치며 2026-12-20 2.336에서 인자를 추가했다.</remarks>

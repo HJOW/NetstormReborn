@@ -10,7 +10,7 @@
 //    비유한·signed64 범위 밖 값은 CRT 불확정 정수 0 이다.
 // state = { mapLimit(signed32, 현재 지도 한계), invalidPoint([x, y], 발자국/주변 탐색 실패 때 그대로 복사하는 현재 전역) }, types[type] = { flags2, footX(signed32), footY(signed32) } 이며 모두 호출마다 현재 값을 읽는다.
 // hooks = { mayPlace({ type, argument, x, y, flags, owner, mode })→bool, center(sid)→[x, y] } 이며 도달한 경로에서 없으면 오류이다. 판본은 PATCH(10.78)만 받는다. 이 모듈은 DOM 을 쓰지 않는다.
-// (2026-11-08 WB04-E95: 운반물 내려놓기 위치 이식으로 추가. 실제 운반물 메뉴(RawCarrierMenu)는 아직 이식 전이라 메뉴 연결(BindCarrierMenuDropPoint)과 전체 배치 파이프라인 훅 조립(MakeCarrierDropPointHooks)은 해당 단위에서 한다)
+// (2026-11-08 WB04-E95: 운반물 내려놓기 위치 이식으로 추가)
 
 // 단정도 snap bias(0.99999f)와 8방향 오프셋 표(북부터 시계 방향), 슬롯의 TYPE 비교용 flags2 중심 비트와 좌표·소유자 위치이다. (2026-11-08 WB04-E95)
 const SNAP_BIAS = Math.fround(0.99999);

@@ -6,7 +6,9 @@
 #include <algorithm>
 #include <bit>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 BindTutorialUnitCosts, InitializeTutorialMission 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Effect, CString.
 namespace {
 // 도달한 실제 효과를 빈 성공으로 대체하지 않는다.
 template<class F> const F& Effect(const F& effect) { if (!effect) throw std::logic_error("Tutorial Init 실제 효과 누락");return effect; }

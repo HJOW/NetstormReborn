@@ -105,6 +105,7 @@ public static class RawBattleReconnect
         g.ScriptBreak.Value = 1;
         h.CloseAll();
         h.ReadSaved();
+        // 플레이어 기록의 지정 위치에서 32비트 값을 읽는다.
         uint Field(uint owner, int offset) => BinaryPrimitives.ReadUInt32LittleEndian(g.Players().Span[((int)owner * 180 + offset)..]);
         uint serverCount = 0, serverOwner = 0;
         // 서버 표시(비트 8)는 접속 여부와 무관하게 센다.
@@ -121,6 +122,7 @@ public static class RawBattleReconnect
         // 접속 비트가 남은 참가자를 센다.
         for (uint owner = 1; owner < 9; owner++)
             if ((Field(owner, 0x50) & 1) != 0) { ++activeCount; activeOwner = owner; }
+        // 상태를 15로 바꾸고 서버 역할을 넘겨받는다.
         void TakeOver()
         {
             BinaryPrimitives.WriteUInt32LittleEndian(g.State.Current.Span, 15);

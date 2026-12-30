@@ -30,6 +30,7 @@ export const forbidden = (name) => () => { throw new Error(`초기 캠페인 검
 
 // 실제 자료에서 만든 월드 입력(TYPE·프레임 코드·실제 SHP 물리 프레임 표)이다. 한 번만 읽는다. 셰이프는 그림자/abstract 층까지 포함한 물리 프레임 순서(squidRendererShapes)이다. (2026-11-15 WB04-E561)
 let inputCache = null;
+// 실제 자료에서 TYPE 표·프레임 코드·SHP 프레임 표를 만들어 한 번만 계산해 돌려준다.
 function worldInputs() {
     if (inputCache) return inputCache;
     const real = realPlayerAssets();
@@ -45,6 +46,7 @@ function worldInputs() {
 
 // 같은 풀의 실제 월드·섬·Player·Carrier·자산 상태와 자산 연결을 한 번 구성한다. options.effects 로 개별 효과 묶음을 덮어쓰고 options.bind=false 면 연결을 만들지 않는다. (2026-11-15 WB04-E561)
 export class AssetScene {
+    // 자산 연결 시험에 필요한 풀·월드·Player 저장소를 하나로 조립한다.
     constructor(options = {}) {
         const { real, codes, shapes, table } = worldInputs();
         this.table = table;
@@ -60,6 +62,7 @@ export class AssetScene {
         this.assets = new AssetPostPopState();
         this.assets.inBattle = true;
         this.assets.localOwner = 1;
+        // 거주 구역·신전·전초기지·간헐천 목록의 칸 수를 100으로 늘린다.
         for (const list of [this.assets.residences, this.assets.temples, this.assets.outposts, this.assets.geysers]) list.entries.length = 100;
         this.finishState = createFortFinishOwnerState();
         this.finishState.chaffMode = true;
@@ -144,6 +147,7 @@ export class AssetScene {
         const seeds = [];
         // 행 우선으로 지면 한 칸씩 등록한다.
         for (let y = top; y <= bottom; y += 1) {
+            // 직사각형 범위의 각 칸에 놓을 지형 씨앗을 모은다.
             for (let x = left; x <= right; x += 1) seeds.push({ type: TERRAIN_TYPE, owner, frame: 0, x, y });
         }
         this.world.load(seeds);
@@ -156,7 +160,9 @@ export class AssetScene {
         const seen = new Set();
         // 점마다 주변 칸을 중복 없이 모은다.
         for (const [centerX, centerY] of points) {
+            // 중심점에서 반지름 안의 지도 행을 돈다.
             for (let y = centerY - radius; y <= centerY + radius; y += 1) {
+                // 현재 행에서 아직 담지 않은 칸을 지형 씨앗으로 추가한다.
                 for (let x = centerX - radius; x <= centerX + radius; x += 1) {
                     const key = y * 256 + x;
                     if (seen.has(key)) continue;

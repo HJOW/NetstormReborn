@@ -14,10 +14,14 @@ import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
 // 아군 AI 설정은 smoke-ally-campaign.mjs와 같은 제품 초기화기로 만든다.
 const settings = new Uint8Array(MISSION_AI_SETTINGS_SIZE);
 new RawMissionAiSettings({ stuffRefreshRate: 3, startingSp: 2500 }, { get: () => '' }).initialize(settings);
+// 이 도구의 상위 폴더(elecpj)와 그 패키지 기준의 require 함수를 준비한다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(path.join(root, 'package.json'));
+// webpj의 Playwright에서 Electron 실행기를, elecpj에서 옵션 파일 저장소를 불러온다.
 const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
+// 측정 결과 폴더와 그 안의 격리된 사용자 데이터 폴더 경로다.
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'fsr-scenes-' + Date.now())), user = path.join(output, 'UserData');
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// 오류, 외부 접속, 장면, 성능 측정값을 모으는 보고서와 실행한 Electron 앱 참조다.
 const report = { errors: [], external: [], scenes: [], performance: [] }; let application;
 
 // 현재 대화상자의 실제 버튼 위치를 마우스로 누르고 고정 프레임을 조금 진행한다.
@@ -53,6 +57,7 @@ async function captureScene(page, name) {
 async function measure(page, label) {
     const row = await page.evaluate(async () => {
         const app = window.netstorm, context = app.canvas.getContext('2d'), frames = [], work = []; let previous = 0;
+        // 연속 300프레임을 한 프레임씩 그리며 작업 시간과 표시 간격을 모은다.
         for (let index = 0; index < 300; index++) {
             await new Promise(resolve => requestAnimationFrame(async now => {
                 const start = performance.now(); await app.stepFixedFrames(1); context.getImageData(0, 0, 1, 1);
@@ -67,8 +72,10 @@ async function measure(page, label) {
 }
 
 try {
+    // 첫 안내와 팁, 자동 데모, 소리를 끈 설정을 미리 써서 측정 조건을 고정한다.
     const store = new OptionsFileStore(user); store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { language: 1, welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
     application = await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
+    // 첫 창을 받아 긴 측정을 견디도록 기본 제한 시간을 늘린다.
     const page = await application.firstWindow(); page.setDefaultTimeout(180000);
     page.on('pageerror', error => report.errors.push(error.stack ?? error.message)); page.on('console', message => { if (message.type() === 'error') report.errors.push(message.text()); });
     page.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
@@ -97,6 +104,7 @@ try {
     await page.evaluate(() => window.netstorm._beginCampaignFromDialog('TheWarBegins'));
     // 브리핑이 뜰 때까지 원래 고정 프레임으로 진행한다.
     let briefing = false;
+    // Play Mission 단추가 있는 브리핑 창이 뜰 때까지 고정 프레임을 최대 1200번 진행한다.
     for (let frame = 0; frame < 1200 && !briefing; frame++) briefing = await page.evaluate(async () => { await window.netstorm.stepFixedFrames(1); return window.netstorm._mainMenu.dialog?.buttons?.some(button => button.label === 'Play Mission') ?? false; });
     assert.equal(briefing, true, '1-1 브리핑 준비'); await clickLabel(page, 'Play Mission');
     assert.equal(await page.evaluate(() => window.allyActivated), true);
@@ -109,8 +117,11 @@ try {
     // 게임 Options → Resolution에서 3840×2160(FSR)을 고른 뒤 전투 장면의 연속 프레임을 잰다.
     await measure(page, 'base-1280x720');
     await page.locator('[data-netstorm="game-menu-button"]').click(); await page.evaluate(() => window.netstorm.stepFixedFrames(2));
+    // 게임 메뉴 막대를 식별하는 토큰을 얻고 Options에 해당하는 줄을 눌러 하위 메뉴를 연다.
     const bar = await page.evaluate(() => window.netstorm._campaignProduction.ui.gameMenu().token()), options = await clickRow(page, bar, 2);
+    // 옵션 메뉴에서 번역된 Resolution 항목의 줄 번호를 찾는다.
     const resolution = await page.evaluate(token => window.netstorm._campaignProduction.ui.gameMenu().labels(token).indexOf(window.netstorm._resources.translate('Resolution')), options);
+    // 해상도 목록을 열고 3840 by 2160 항목의 줄 번호를 찾는다.
     const list = await clickRow(page, options, resolution), row = await page.evaluate(token => window.netstorm._campaignProduction.ui.gameMenu().labels(token).indexOf(window.netstorm._resources.translate('3840 by 2160')), list);
     await clickRow(page, list, row);
     await page.waitForFunction(() => window.netstormHost.display.read().width === 3840 && window.netstorm._presenter.output.selected);

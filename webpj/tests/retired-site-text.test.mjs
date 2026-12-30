@@ -7,8 +7,11 @@ import { applyRetiredSiteText, SUPPORT_URL, supportSentence } from '../www/asset
 import { GameFiles } from '../www/assets/game-files.js';
 import { TaffArchive } from '../www/assets/taff.js';
 
+// 웹에 복사된 게임 자료 디렉토리 위치이다.
 const DATA = new URL('../www/data/d/', import.meta.url);
+// 원본 도움말이 담긴 tarc 파일 위치이다.
 const ARCHIVE = new URL('../../assets/game-data/netstorm.tarc', import.meta.url);
+// 도움말 규칙을 검사할 영어 외 언어 목록이다.
 const LANGUAGES = ['korean', 'japanese', 'german', 'french', 'spanish'];
 // Latin-1로 펼친 글(규칙과 같은 1:1 대응)이다.
 const text = (bytes) => Buffer.from(bytes).toString('latin1');

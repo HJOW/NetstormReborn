@@ -96,6 +96,7 @@ public sealed class NativeIslandRigTests
     public void SpringBorrowsCurrentGlobalsOncePerCall()
     {
         var scene = new Scene(); int reads = 0;
+        // 현재 전역 상태를 빌려주면서 조회 횟수를 센다.
         NativeIslandRigGlobals Current() { reads++; return scene.Globals; }
         var rig = Assert.IsType<NativeIslandRig>(NativeIslandRigFactory.FindOrCreate(scene.Host, scene.Kernel, 50, 12, 0, Current, scene.Hooks));
         reads = 0; rig.Target(0, 0, 0, 8); Assert.Equal(1, reads); scene.Host.Kill(rig, 0x10);

@@ -82,12 +82,14 @@ public sealed class AiDebugCommandInputTests
     public void ReportingGuardsSkipWrite()
     {
         var body = RowWith(0, 9);
+        // 호출되면 안 되는 읽기를 시험 실패로 만든다.
         byte[] FailRead(uint _)
         {
             Assert.Fail("읽기 금지");
             return null!;
         }
 
+        // 호출되면 안 되는 쓰기를 시험 실패로 만든다.
         void FailWrite(uint _, uint __) => Assert.Fail("쓰기 금지");
         var state = new AiDebugInputState { Metamap = () => 1, Player = FailRead, Body = _ => body, ReadDebug = _ => throw new InvalidOperationException("읽기 금지"), WriteDebug = FailWrite };
         Assert.True(AiDebugCommandInput.DispatchAiDebugCommandInput(new InputEvent(0x020000d0u, 0, 3), state));

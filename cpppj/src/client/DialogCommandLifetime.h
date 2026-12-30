@@ -3,6 +3,7 @@
 #include "client/DialogExitCommand.h"
 #include <functional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 FireDialogCommand 함수가 있다.
 namespace netstorm::client {
 // c79b0의 발화 경계다. command/parameter는 c83b0 메타 처리 때 이미 해석한 값이다.
 // Instant 여부와 입력 종류 판정은 호출자가 맡으며, 모든 발화는 같은 예약/부모 반납 순서를 사용한다.

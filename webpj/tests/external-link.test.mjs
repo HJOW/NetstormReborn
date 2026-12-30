@@ -22,12 +22,14 @@ const data = GameData.build({ files, language: 'english', options: { soundVolume
 
 // 판정 경계: 열 수 있는 주소는 종류와 정규화된 주소를 돌려주고, 열 수 없는 주소는 이유를 돌려준다.
 test('바깥 링크 판정: http/https/mailto 만 열고 나머지는 이유와 함께 거른다', () => {
+    // 주소가 열 수 있다고 판정되는지 확인하고 링크 종류와 정규화된 주소를 돌려준다.
     const open = (input) => {
         const link = resolveExternalLink(input);
         assert.equal(link.open, true, `${input}: ${link.reason}`);
         assert.equal(link.reason, null, input);
         return [link.kind, link.url];
     };
+    // 주소가 거부되고 종류와 주소가 비어 있는지 확인하는 검사 도우미이다.
     const closed = (input) => {
         const link = resolveExternalLink(input);
         assert.equal(link.open, false, input);
@@ -50,12 +52,15 @@ test('바깥 링크 판정: http/https/mailto 만 열고 나머지는 이유와 
     assert.match(closed('   '), /빈 주소/);
     assert.match(closed('\0abc'), /빈 주소/);
     assert.match(closed('www.netstormhq.com'), /접두가 없는/);
+    // file, javascript, ftp 등 웹에서 허용하지 않는 주소 형식이 거부되는지 확인한다.
     for (const scheme of ['file:NetStormPieceList.html', 'telnet:host', 'javascript:alert(1)', 'data:text/html,x', 'ftp://host/a', 'FILE:///c:/a', 'blob:http://a/b', 'vbscript:x']) {
         assert.match(closed(scheme), /웹에서 열지 않습니다/, scheme);
     }
+    // 치환되지 않은 자리표시자가 남은 주소가 거부되는지 확인한다.
     for (const placeholder of ['http://{UPDATEURL}', 'mailto:{EMAIL1}', 'http://{{param.1}.WebSite}', 'https://a.b/{x}']) {
         assert.match(closed(placeholder), /치환되지 않은/, placeholder);
     }
+    // 호스트가 없거나 잘못된 http 주소가 거부되는지 확인한다.
     for (const noHost of ['http://', 'http:///x', 'http:/x', 'https:www.x.com', 'http://?a', 'http://#a']) {
         assert.match(closed(noHost), /호스트가 없는|해석할 수 없는/, noHost);
     }
@@ -128,6 +133,7 @@ test('바깥 링크 판정: 실제 자료의 바깥 링크를 치환 뒤 판정�
         // 로컬 파일은 열지 않는다.
         ['file:NetStormPieceList.html', false, null],
     ];
+    // 문서화된 주소마다 외부 링크 분류와 열기 여부, 치환 뒤 최종 주소를 확인한다.
     for (const [raw, opens, url] of documented) {
         assert.equal(classifyHelpLink(raw), 'external', raw);
         const link = resolveExternalLink(data.substitute(raw));
@@ -138,7 +144,9 @@ test('바깥 링크 판정: 실제 자료의 바깥 링크를 치환 뒤 판정�
     const helpText = data.readText(data.get('Quick Help Spec'));
     const topics = [...new Set([...helpText.matchAll(/<a\s+name\s*=\s*"([^"]+)"/gi)].map((match) => match[1].toLowerCase()))];
     const helpExternal = new Set();
+    // 도움말의 모든 주제를 렌더링해 안에 있는 외부 링크를 검사한다.
     for (const topic of topics) {
+        // 주제의 링크 목적지 중 외부 링크만 골라 열 수 있는지 확인하고 주소를 모은다.
         for (const destination of renderHelpTopic({ helpText, topic, substitute: (text) => data.substitute(text) }).links.destinations) {
             if (classifyHelpLink(destination) !== 'external') continue;
             const link = resolveExternalLink(destination);

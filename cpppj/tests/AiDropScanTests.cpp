@@ -3,6 +3,7 @@
 #include "RawSceneSupport.h"
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DropScanScene.
 namespace {
 // 실제 본체/슬롯·전체 지도와 원본 공용 난수에 명시 하위 효과를 연결한다.
 struct DropScanScene {

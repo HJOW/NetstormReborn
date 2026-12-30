@@ -36,6 +36,7 @@ def verify_original():
     for row in rows:
         before, after, node, buffer = (bytes.fromhex(row[index]) for index in range(1, 5))
         assert len(before) == len(after) == 28 and len(node) == 16 and len(buffer) == 64
+        # 초기화가 건드리지 않아야 할 상태 바이트가 그대로인지 확인한다.
         for index in (1, 2, 3, 10, 11, 18, 19, 20, 21, 26, 27):
             assert before[index] == after[index]
         assert row[5] in ('SCE', 'SE')

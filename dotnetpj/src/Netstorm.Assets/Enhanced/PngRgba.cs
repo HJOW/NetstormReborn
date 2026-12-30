@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.IO.Compression;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 PngRgba 형식이 있다.
 namespace Netstorm.Assets.Enhanced;
 
 /// <summary>
@@ -102,6 +103,7 @@ public static class PngRgba
         uint crc = 0xFFFFFFFF;
         // 종류와 내용을 차례로 누적한다.
         foreach (byte b in type) crc = Accumulate(crc, b);
+        // 청크 자료의 바이트를 차례로 CRC에 누적한다.
         foreach (byte b in data) crc = Accumulate(crc, b);
         return ~crc;
     }

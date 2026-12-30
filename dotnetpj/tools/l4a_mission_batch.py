@@ -97,15 +97,18 @@ def main():
     frames = sorted(int(f) for f in args.frames.split(",") if f)
     out = ROOT / args.out
     summary = {}
+    # 미션마다 두 판본의 화면 캡처를 만들어 비교한다.
     for mission in missions:
         entry = {}
         demo = mission in demos
+        # 두 엔진으로 같은 미션을 실행해 결과를 기록한다.
         for engine in ("cpp", "dn"):
             result = run_mission(engine, mission, frames, out, args.seed, demo=demo)
             entry[engine] = result
             if result.get("exit_code", 1) != 0:
                 entry["failed"] = engine
         entry["frames"] = {}
+        # 프레임마다 두 판본의 BMP를 견줘 차이를 센다.
         for frame in frames:
             a = out / mission / "cpp" / f"f{frame}.bmp"
             b = out / mission / "dn" / f"f{frame}.bmp"
@@ -115,6 +118,7 @@ def main():
             ia = Image.open(a).convert("RGB")
             ib = Image.open(b).convert("RGB")
             row = {"full": diff_count(ia, ib)}
+            # 화면의 패널 영역별로 다른 화소 수를 센다.
             for name, box in PANELS.items():
                 row[name] = diff_count(ia, ib, box)
             row["aligned"] = row["minimap"] <= 1

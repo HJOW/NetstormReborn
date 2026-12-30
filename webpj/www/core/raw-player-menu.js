@@ -73,6 +73,7 @@ function read(bytes, offset, width = 4) {
 function text(bytes, offset, capacity) {
     if (offset + capacity > bytes.length) throw new RangeError('Player 메뉴 문자열 범위 오류');
     let end = offset;
+    // 용량 안에서 NUL 종료 위치를 찾는다.
     while (end < offset + capacity && bytes[end] !== 0) end += 1;
     if (end === offset + capacity) throw new RangeError('Player 메뉴 NUL 없는 문자열');
     let result = '';
@@ -104,10 +105,15 @@ export class RawPlayerMenu {
 
     // 현재 battle/metamap/editor/subscriber/localOwner 는 Identity 와 같은 전역 getter 로 읽고 mission 은 별도 00594fa4 이다. (2026-11-15 WB04-E544)
     battle() { return Boolean(need(this.identity.currentInputs.battle)()); }
+    // 현재 미션 중인지 조회한다.
     mission() { return Boolean(need(this.hooks.mission)()); }
+    // 현재 메타맵 상태인지 조회한다.
     meta() { return Boolean(need(this.identity.currentInputs.metamap)()); }
+    // 현재 편집기 모드인지 조회한다.
     editor() { return Boolean(need(this.identity.currentInputs.editor)()); }
+    // 현재 자기 subscriber 번호를 조회한다.
     mySubscriber() { return need(this.identity.currentInputs.subscriber)() >>> 0; }
+    // 현재 로컬 소유자 번호를 조회한다.
     localOwner() { return need(this.identity.currentInputs.localOwner)() >>> 0; }
     // 실제 getter 를 반복 호출하는 원본 위치를 합치지 않는다.
     owner(subscriber) { return this.identity.ownerForSubscriber(subscriber); }

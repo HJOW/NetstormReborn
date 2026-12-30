@@ -3,6 +3,7 @@
 #include "client/RawCursorLifecycle.h"
 #include "o/SquidProcess.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CursorManaFields, CursorManaGlobals, CursorManaHooks 등 형식이 있다.
 namespace netstorm::client {
 class RawSurfaceWorld; // 같은 실제 자산 생성/표시/가상 삭제를 소유하는 월드다.
 // 원본 new(0xe0)의 필드이며 미사용 padding도 독립 관측에서 보존한다.
@@ -48,11 +49,14 @@ public:
     void Destroy(CursorManaFields& fields,std::uint32_t token) const;
     // 실제 풀/프로세스 종류를 Host 연결 시 확인한다.
     const o::SidPool& Pool() const;
+    // 마나 표시 프로세스의 종류 번호를 돌려준다.
     std::uint32_t ProcessType() const;
 private:
     // 도달한 SID와 미리보기 배열 인덱스만 호스트 범위 안에서 읽는다.
     std::span<const std::uint8_t> Raw(o::Sid sid) const;
+    // 마나 표시 배열의 index번째 표시 객체 SID를 돌려준다.
     o::Sid Marker(const CursorManaFields& fields,std::int32_t index) const;
+    // 마나 표시가 따라다니는 부모 객체의 SID를 돌려준다.
     o::Sid Parent(const CursorManaFields& fields) const;
     // 0041d150/0040e800의 엄격한 좌표 경계와 현재 범위 밖 대체점을 적용한다.
     std::array<float,2> Clamp(std::array<float,2> point) const;

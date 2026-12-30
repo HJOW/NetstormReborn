@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: DeckStop, DeckDevices.
 namespace {
 // 빈필드도보존하는fixture의정확한구분자분리다.
 std::vector<std::string> DeckFields(std::string_view text,char delimiter) {

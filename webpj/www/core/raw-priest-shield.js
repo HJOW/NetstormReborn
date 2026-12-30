@@ -15,8 +15,11 @@ const INVALID_STATE = 9;
 
 // 사제 보호막 처리 중 조회하는 상태이다: 로컬 플레이어 DWORD, 요새 로딩 중첩 전역, 안내 시각(double; 원본은 +0/−0 일 때만 로컬 알림을 요청하며 NaN 은 제외)이다. (2026-11-08 WB04-E63)
 export class PriestShieldState {
+    // 로컬 건설을 수행하는 플레이어 번호이다.
     localPlayer = 0;
+    // 객체 로딩이 중첩된 현재 깊이이다.
     loadingDepth = 0;
+    // 로컬 안내 요청을 조절하는 데 쓰는 알림 시각이다.
     noticeClock = 0;
 
     // 초기값 객체로 만든다(생략한 칸은 0). (2026-11-08 WB04-E63)
@@ -35,6 +38,7 @@ export function priestShieldNotice() {
 // 비트 패턴을 단정도 float 로 해석한다(NaN 페이로드를 그대로 전달). (2026-11-08 WB04-E63)
 function coordinate(raw, offset) {
     const view = new DataView(new ArrayBuffer(4));
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }

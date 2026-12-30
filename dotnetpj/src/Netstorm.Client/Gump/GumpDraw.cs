@@ -45,7 +45,7 @@ public sealed class GumpClipScope : IDisposable
 }
 
 /// <summary>같은 수집기의 현재 flags/경계로 기본 Gump 가상 Draw를 임시 클립에 연결한다.
-/// 근거: cpppj/src/client/GumpDraw.h·GumpDraw.cpp, 10.78 00466310. 공통 kind2 분배 바인딩은 R5에서 연결한다.</summary>
+/// 근거: cpppj/src/client/GumpDraw.h·GumpDraw.cpp, 10.78 00466310.</summary>
 public sealed class GumpDraw
 {
     /// <summary>임시 ClipGump를 만드는 원본 flags+4 비트.</summary>

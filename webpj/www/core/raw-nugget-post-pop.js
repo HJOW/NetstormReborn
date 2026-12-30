@@ -16,7 +16,9 @@ function need(device) {
 
 // pool 은 너겟과 Regular Form 의 공유 풀(10.78), hooks = { hasRegular(sid, 1), allocate(), random(low, high) → float, construct(sid, event, payload), damageable(sid, flags) }. (2026-11-08 WB04-E16)
 export class RawNuggetPostPop {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 다른 판본의 풀은 거부한다. 풀/효과의 수명은 이 객체보다 길어야 한다.

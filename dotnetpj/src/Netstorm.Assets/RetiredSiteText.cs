@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 RetiredSiteText 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>
@@ -111,6 +112,7 @@ public static partial class RetiredSiteText
             if (site && !command) { removed++; return ""; }
             if (!site && removed == 0) return match.Value; // 바뀌지 않는 줄은 원래 글자를 지킨다.
             if (site) body = LastTipText(body);
+            // 팁 번호 value와 본문, 줄 끝을 합쳐 팁 한 줄을 다시 만든다.
             string Write(int value) => match.Groups[1].Value + value.ToString(System.Globalization.CultureInfo.InvariantCulture) + "=\"" + body + "\"" + ending;
             return Write(number - removed) + (removed != 0 && command ? (ending.Length == 0 ? "\n" : "") + Write(number) : "");
         });

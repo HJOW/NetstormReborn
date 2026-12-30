@@ -1,7 +1,9 @@
 // 원본의 효과 뒤 head 재조회와 소멸/free 사이의 현재 바이트를 보존한다.
 #include "o/RawDataManagerLifetime.h"
 #include <stdexcept>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DestroyMemStream, DestroyDataManager 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put.
 namespace {
 constexpr std::uint32_t kBaseVtable=0x00507dd8; // 0044da60이 처음 쓰는 10.78 DataManager base 가상 표 식별자다.
 // 비정렬된 원본DWORD만 읽고 호스트 포인터로 해석하지 않는다.

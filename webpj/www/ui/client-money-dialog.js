@@ -159,6 +159,7 @@ export class ClientMoneyDialog {
     openFormat(front, initialText) {
         if (!(this.#dialog instanceof ChatFormatDialog)) throw new Error('채팅 서식 창이 아닌 대화창에서 서식 열기 요청');
         const existing = this.current(); if (existing) return existing;
+        // 이미 사라진 노드의 토큰을 소유 목록에서 지운다.
         for (const token of [...this.#owned]) if (!this.#root.node(token)) this.#owned.delete(token);
         try { this.#current = this.#dialog.show(front, initialText); this.#devices.changed(); return this.#current; }
         catch (error) { this.#current = 0; this.close(); throw error; }

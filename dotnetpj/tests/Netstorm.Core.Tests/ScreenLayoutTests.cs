@@ -1,5 +1,6 @@
 using Netstorm.Core.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ScreenLayoutTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>화면비·전체화면 배치 계산 테스트 (AGENTS.md: 16:9, 16:10, 4:3 지원)</summary>

@@ -24,7 +24,9 @@ function readRows(file) {
     return fs.readFileSync(file, 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && line[0] !== '#').map((line) => line.split('\t'));
 }
 
+// 공간 해시 fixture 중 Genus 행만 모은다.
 const genusRows = readRows(HASH_FIXTURE)?.filter((row) => row[0] === 'Genus') ?? null;
+// Unpop 의 원본 관측 행이다.
 const unpopRows = readRows(UNPOP_FIXTURE);
 
 // 단정도 비트를 수로 되돌린다. (2026-11-05 WB04-D1)
@@ -161,6 +163,7 @@ class UnpopScene {
 
     // 해제 대상의 현재 x/y 이다.
     x() { return float(get(this.raw(this.source), 14)); }
+    // 해제 대상의 현재 y 좌표를 읽는다.
     y() { return float(get(this.raw(this.source), 18)); }
 
     // 원본과 같은 진단 정상 복귀 입력이다.

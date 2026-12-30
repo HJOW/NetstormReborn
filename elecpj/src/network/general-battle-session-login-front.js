@@ -10,7 +10,7 @@ import {initializeGeneralBattle} from './general-battle-completion.js';
 import {writeGeneralBattleReconnect} from './general-battle-reconnect-write.js';
 import {cleanupGeneralBattleReconnectClients} from './general-battle-reconnect-cleanup.js';
 
-// Native Fort/완료의 추가 수신 정책과 제품 caller는 각 후속 부모에서 연결한다. 미션 Begin/86BYTE fallback은 선택하지 않는다.
+// 미션 Begin/86BYTE fallback은 선택하지 않는다.
 export class GeneralBattleSessionLoginFront extends RawCampaignSessionLoginFront{
     #owner;#session;#request; // 같은 실제 World/Session과 정리 전 캡처를 보유한다.
     #reconnectEffects; // CPP 값형 File 장치 사본이며 실제 선택 전에는 파일을 열지 않는다.

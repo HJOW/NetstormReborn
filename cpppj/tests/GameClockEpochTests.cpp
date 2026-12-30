@@ -6,7 +6,7 @@
 
 // 00460cd0/00460d70의 초 변환 이전 DWORD 감김을 고정 계산값과 대조한다.
 TEST_CASE(GameClockEpoch_UsesNativeDwordWrapBeforeSecondsAndSynchronization) {
-    netstorm::o::GameClock clock(1000,943722600U);std::uint32_t adjustment=1500; // 2026-11-27 time32에서 원본 epoch를 뺀 명시 입력과 실제 보정 주소다.
+    netstorm::o::GameClock clock(1000,943722600U);std::uint32_t adjustment=1500; // time32에서 원본 epoch를 뺀 명시 입력과 실제 보정 주소다. (2026-11-27)
     clock.BindSynchronizationTicks(adjustment);
     CHECK(std::abs(clock.WallSeconds(3500)-3124764.676)<1e-9);
     CHECK(std::abs(clock.GameSeconds(3500)-3124763.176)<1e-9);

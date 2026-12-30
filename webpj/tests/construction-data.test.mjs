@@ -39,6 +39,7 @@ function throws(action) {
 
 // 두 DWORD 를 산술 변환 없이 double 로 묶는다. (2026-11-09 WB04-E141)
 const view = new DataView(new ArrayBuffer(8));
+// 하위·상위 DWORD 를 합쳐 배정도 시각 값을 만든다.
 function time(low, high) {
     view.setUint32(0, low, true);
     view.setUint32(4, high, true);
@@ -64,6 +65,7 @@ const formTypeInputs = () => Array.from({ length: 188 }, (_, number) => ({ cost:
 
 // 실제 form/Kernel 을 소유한 검사 월드이다. hooks 수신과 새 객체 직접 부착을 함께 검사한다. (2026-11-09 WB04-E141)
 class DataScene {
+    // 지정한 서버/클라이언트 풀로 건설 상태 메시지 시험 월드를 만든다.
     constructor(server = false) {
         this.pool = new SidPool(CAPACITY, { server });
         this.types = formTypeInputs();

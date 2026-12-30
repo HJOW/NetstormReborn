@@ -36,7 +36,7 @@ public sealed class HostMenuInput
     private readonly ScriptStringRing _strings;
     /// <summary>변경을 실제 화면 재합성에 알린다.</summary>
     private readonly Action _changed;
-    /// <summary>아직 이식하지 않은 상위 메뉴 명령의 명시 경계.</summary>
+    /// <summary>여기서 처리하지 않는 상위 메뉴 명령의 명시 경계.</summary>
     private readonly Action<MainMenuAction> _unhandled;
     /// <summary>원본 State::Post처럼 비었을 때만 채우는 단일 다음 Tick 행동.</summary>
     private MainMenuAction? _pending;
@@ -317,6 +317,7 @@ public sealed class HostMenuInput
     /// <remarks>2026-12-23 DN 2.397에서 추가했다. 게임이 같은 serial만 닫고 다시 만든다.</remarks>
     public uint ShowLanLobbyWindow(string body)
     {
+        // LAN 로비 창을 식별하는 창 이름이다.
         const string name = "Patch1101.LanLobby";
         // cpppj UberLan.inc처럼 폭 440으로 연다. 폭 0(자동)이면 독일어에서 머리글·서버 줄이 몇 글자 폭으로 잘렸다(2026-12-24 DN 2.441 DN-ZIP-01-DE).
         (_, uint serial) = _factory.ShowTell(name, 0, section => section == name ? body : MissionSection?.Invoke(section), 440);
@@ -478,7 +479,7 @@ public sealed class HostMenuInput
         if (GameSelectionKey?.Invoke(input) == true) { _changed(); return false; }
         // 월드 취득은 공통 GUI·활성 커서와 정지 관문 뒤의 좌클릭 누름만 받는다.
         if (!cursorPaused && !released && code == InputCode.LeftButton && WorldObjectPickup?.Invoke(input) == true) { _changed(); return false; }
-        // 월드 우클릭은 같은 관문 뒤의 오른쪽 누름만 받는다. 객체 메뉴 공통 열기는 2.161 R6-G5c2a에서 잇는다(파생 항목은 c2b).
+        // 월드 우클릭은 같은 관문 뒤의 오른쪽 누름만 받는다. 객체 메뉴는 공통 열기 장치가 처리한다. (2.161 R6-G5c2a)
         if (!cursorPaused && !released && code == InputCode.RightButton && WorldObjectMenu?.Invoke(input) == true) { _changed(); return false; }
         // 메뉴 사제 건설은 일반 명령 꼬리에서 원문 순서대로 처리한다.
         if (!released && PriestBuildCommand?.Invoke(input) == true) { _changed(); return false; }
@@ -549,7 +550,7 @@ public sealed class HostMenuInput
             return false;
         }
         // Options 언어 하위 행의 실제 명령이다. 원문 전역 0x542988의 실제 명령 0x020000a5와 같은 번호를 전달한다.
-        // 근거: cpppj LanguageRequest.cpp의 DispatchSetLanguage와 같다. 전체 용어표 적재·알림은 R8 13차에서 잇는다.
+        // 근거: cpppj LanguageRequest.cpp의 DispatchSetLanguage와 같다.
         if (code == 0x020000a5)
         {
             if (!released)

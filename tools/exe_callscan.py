@@ -44,6 +44,7 @@ def load_sections(data):
 
 def offset_to_va(sections, offset):
     """파일 오프셋을 (섹션 이름, 가상 주소)로 바꾼다. 섹션 밖이면 (None, None)."""
+    # 파일 오프셋이 속한 섹션을 찾는다.
     for name, va, raw_size, raw_offset, _ in sections:
         if raw_offset <= offset < raw_offset + raw_size:
             return name, va + offset - raw_offset
@@ -52,6 +53,7 @@ def offset_to_va(sections, offset):
 
 def va_to_offset(sections, va):
     """가상 주소를 파일 오프셋으로 바꾼다. 섹션 밖이면 None."""
+    # 가상 주소를 담은 섹션을 찾는다.
     for _, sva, raw_size, raw_offset, _ in sections:
         if sva <= va < sva + raw_size:
             return raw_offset + va - sva
@@ -61,6 +63,7 @@ def va_to_offset(sections, va):
 def scan_calls(data, sections, target):
     """목적지가 target인 E8 rel32 호출 명령의 가상 주소 목록(코드 섹션만 검사)."""
     found = []
+    # 코드 섹션만 골라 E8 호출 후보를 검사한다.
     for _, va, raw_size, raw_offset, characteristics in sections:
         if not characteristics & SCN_CODE:
             continue
@@ -80,6 +83,7 @@ def scan_refs(data, sections, value):
     """value가 4바이트 리틀엔디언 값으로 들어 있는 모든 위치: (섹션, 가상 주소, 앞뒤 바이트)."""
     needle = struct.pack("<I", value)
     found = []
+    # 값의 바이트가 나타나는 위치마다 섹션, 주소, 앞뒤 바이트를 모은다.
     for match in re.finditer(re.escape(needle), data):
         name, va = offset_to_va(sections, match.start())
         context = data[max(match.start() - 4, 0):match.start() + 8].hex(" ")
@@ -138,10 +142,12 @@ def main():
     data = args.exe.read_bytes()
     sections = load_sections(data)
     if args.table:
+        # 가상 함수표의 슬롯을 차례로 출력한다.
         for slot, address, value in dump_table(data, sections, int(args.table[0], 16), int(args.table[1])):
             print(f"슬롯 {slot:2d} (+0x{4 * slot:02x}) @0x{address:x} -> 0x{value:08x}")
         return 0
     if args.dis:
+        # 구간의 명령을 주소, 기계어 바이트, 어셈블리 순으로 한 줄씩 출력한다.
         for address, raw, text in disassemble(data, sections, int(args.dis[0], 16), int(args.dis[1], 16)):
             print(f"{address:08x}  {raw:<22} {text}")
         return 0
@@ -158,6 +164,7 @@ def main():
     for text in args.addresses:
         target = int(text, 16)
         if args.refs:
+            # 대상 값이 저장된 위치를 하나씩 출력한다.
             for name, va, context in scan_refs(data, sections, target):
                 print(f"0x{target:x} 값 위치 {name} 0x{va:x}  [{context}]")
         else:

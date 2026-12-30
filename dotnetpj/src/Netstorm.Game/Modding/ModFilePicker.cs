@@ -2,6 +2,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ModFilePicker, OpenFileName 형식이 있다.
 namespace Netstorm.Client.Host.Modding;
 
 /// <summary>모드 파일을 고르는 운영체제 창이다. 창이 닫힐 때까지 돌아오지 않으므로 부르는 쪽이 게임 시계를 멈춘다.</summary>

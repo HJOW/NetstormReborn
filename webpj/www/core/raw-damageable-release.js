@@ -39,6 +39,7 @@ const SPOT_BIAS = Math.fround(0.9999);
 // signed64 CRT 절삭의 표현 범위(±2^63)이다. (2026-11-10 WB04-E252)
 const CRT_LIMIT = 9223372036854775808;
 
+// 해방 구간에 반드시 연결해야 하는 훅 이름 목록이다.
 const REQUIRED_HOOKS = Object.freeze(['spawnPriest', 'create', 'setOwner', 'pop', 'notifySurface']);
 
 // 정렬되지 않은 raw 리틀엔디언 값을 읽는다(부호 없음). (2026-11-10 WB04-E252)
@@ -51,6 +52,7 @@ function read(raw, offset, width) {
 
 // raw 좌표 float 를 비트 그대로 읽는다. (2026-11-10 WB04-E252)
 const floatView = new DataView(new ArrayBuffer(4));
+// 객체의 offset 위치에 저장된 float 좌표를 비트 그대로 읽는다.
 function coordinate(raw, offset) {
     floatView.setUint32(0, read(raw, offset, 4), true);
     return floatView.getFloat32(0, true);
@@ -73,9 +75,13 @@ function nativeCell(value, bias) {
 // 해방 처리 중 조회하는 전역이다: 전투(00594fbc; 켜지면 허용 genus 검사를 건너뜀), 허용 genus 마스크(00542640 초기 0x40480002), 다리 TYPE(005411a0; WORD 쓰기 뒤 표면 알림 대상).
 // 독립 입력은 필드를 직접 쓰고, 실제 Client 는 bindAllowedGenus 로 현재 DWORD 의 { value } 소유자를 빌린다. (2026-11-10 WB04-E252)
 export class DamageableReleaseState {
+    // 현재 전투 모드인지 나타내는 값이다.
     battle = false;
+    // 삭제 때 해방 대상으로 허용하는 genus 비트 마스크이다.
     allowedGenus = 0x40480002;
+    // 다리의 TYPE 번호이다.
     bridgeType = 82;
+    // 외부에서 빌린 공유 값 상자를 담으며 없으면 null 이다.
     #shared = null;
 
     // 실제 Client 의 00542640 을 빌린다(null 이면 해제). (2026-11-10 WB04-E252)
@@ -88,6 +94,7 @@ export class DamageableReleaseState {
     get currentAllowedGenus() { return (this.#shared ? this.#shared.value : this.allowedGenus) >>> 0; }
 }
 
+// 삭제 준비에서 권한 확인 뒤 종속 객체를 해방하는 클래스이다.
 export class RawDamageableRelease {
     // 객체 슬롯 풀, TYPE 표, spot 지도, 내용물 순회 전역, 해방 전역, 하위 효과이다.
     #pool;

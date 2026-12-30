@@ -68,6 +68,7 @@ async function quit(app){
 }
 
 try{
+    // 빈 포트를 고른 뒤 그 포트를 쓰는 Host 창과 Peer 창을 차례로 띄운다.
     const port=await choosePort();report.port=port;const host=await launch('Host',port),peer=await launch('Peer',port);
     await option(host.page,'cancel');await host.page.waitForFunction(()=>{const root=window.netstorm._clientGump;return ![...root.createState().entries].some((token)=>token&&root.node(token)?.constructor.name==='MultiplayerOptionsWindowNode'&&!(root.node(token).flags&0x10004));});await observe(host,'options-cancel');
     await connect(host,true);await address(host,'127.0.0.2');assert.equal(await host.page.evaluate(()=>window.netstorm._gameData.get('lanServerAddress')),'127.0.0.2');

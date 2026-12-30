@@ -3,6 +3,7 @@
 #include "RawSceneSupport.h"
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: RequestBytes, RequestText.
 namespace {
 // 독립 원문의 소문자16진 바이트를 입력/기대 영역으로 읽는다.
 std::vector<std::uint8_t> RequestBytes(std::string_view text) {

@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 SpotRules 형식이 있다.
 namespace Netstorm.Core.Rules;
 
 /// <summary>
@@ -7,7 +8,7 @@ namespace Netstorm.Core.Rules;
 /// (docs/exe/cpp-hash-reconstruction.md. 기준 구현은 cpppj/src/o/Squid.cpp 의 EffectiveGenus, SquidHash.cpp 의 ObjectLevel).
 /// 원본은 256×256 바이트 지도에 타입 플래그 2 의 하위 바이트를 OR 해 칸의 점유를 적는다:
 /// 0x2 섬, 0x4 다리, 0x8 발자국 안쪽, 0x10 놓기 막음, 0x20 사격 막음.
-/// 이 클래스는 한 칸에 적힐 값만 계산한다. 지도에 쓰는 등록·해제와 배치 판정(원본 0049b510)은 아직 옮기지 않았다.
+/// 이 클래스는 한 칸에 적힐 값만 계산한다. 지도에 쓰는 등록·해제와 배치 판정(원본 0049b510)은 이 클래스가 맡지 않는다.
 /// 검증은 원본 기계어 기대값 hash-x86.tsv 의 Genus·Level 행으로 한다.
 /// </summary>
 public static class SpotRules

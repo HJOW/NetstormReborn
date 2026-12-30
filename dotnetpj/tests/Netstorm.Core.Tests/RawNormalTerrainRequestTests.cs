@@ -1,6 +1,7 @@
 // 일반 지형 분기·요청·농지 후처리 진단의 기본값·보관·호출을 검증한다.
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawNormalTerrainRequestTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 일반 지형 요청형을 검증하는 테스트 클래스다. 2026-11-07 F2c 일반지형 바인딩 요청형 이식에서 추가됐다.

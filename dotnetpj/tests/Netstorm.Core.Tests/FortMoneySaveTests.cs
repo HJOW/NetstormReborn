@@ -4,6 +4,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortMoneySaveTests, MoneyStop, MoneyDevices 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -69,6 +70,7 @@ public sealed class FortMoneySaveTests
     /// <param name="bytes">표시할 바이트다.</param>
     private static string MoneyHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder result = new();
         // 출력 형식만 정하며 기대값을 만들지 않는다
@@ -173,6 +175,7 @@ public sealed class FortMoneySaveTests
                 MoneyPut(Fields[index], 4, uint.Parse(row[7], CultureInfo.InvariantCulture));
                 MoneyPut(Fields[index], 8, uint.Parse(row[8], CultureInfo.InvariantCulture));
                 MoneyPut(Fields[index], 12, uint.Parse(row[9], CultureInfo.InvariantCulture));
+                // 버퍼를 위치 값의 낮은 바이트로 채운다.
                 for (int address = 0; address < Buffers[index].Length; address++)
                 {
                     Buffers[index][address] = (byte)address;
@@ -180,6 +183,7 @@ public sealed class FortMoneySaveTests
             }
             if (row[10] != "-")
             {
+                // 도중에 적용할 효과 기록을 읽어 둔다.
                 foreach (string effect in MoneyFields(row[10], ';'))
                 {
                     Effects.Add(MoneyFields(effect, '/'));

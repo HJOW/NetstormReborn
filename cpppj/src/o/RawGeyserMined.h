@@ -7,6 +7,7 @@
 #include <functional>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GeyserMinedState, GeyserMinedHooks, RawGeyserMined 형식이 있다.
 namespace netstorm::o {
 class RawPacketDispatch; // 원본 단일 패킷 분배기는 등록 helper에 참조로만 전달한다.
 // handler가 효과 callback 뒤에도 다시 읽는 실제 전역이다.
@@ -40,6 +41,7 @@ public:
 private:
     // 원본 좌표와 저장된 수량을 실제 raw 슬롯에서 읽는다.
     static float Coordinate(std::span<const std::uint8_t> bytes,std::size_t offset);
+    // raw 객체 슬롯에 저장된 간헐천 수량을 읽는다.
     static std::uint16_t Quantity(std::span<const std::uint8_t> bytes);
     // ftol의 유효 signed64 절삭/불확정값 하위0과 WORD 저장을 보존한다.
     static std::uint16_t ReducedQuantity(std::uint16_t quantity,float cost);

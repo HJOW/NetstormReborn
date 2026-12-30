@@ -4,6 +4,7 @@
 #include "o/SidPool.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BridgeLifecycleSearch, BridgeLifecycleEffect, BridgeLifecycleEvent 등 형식이 있다.
 namespace netstorm::o {
 class RawSquidFinder;
 // 00421530 ↔ CD 004490b0가 등록하는 낙하 처리 이벤트 번호다.

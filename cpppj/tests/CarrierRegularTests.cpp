@@ -6,6 +6,7 @@
 #include <stdexcept>
 using namespace netstorm::test::rawscene;
 
+// 이 파일 안에서만 쓰는 도우미다: CarrierRegularScene.
 namespace {
 constexpr std::uint32_t kParentVt=0x20000800U,kGhostVt=0x20000900U,kOtherVt=0x20000a00U; // 원본 관찰의 명시 가상 효과 경계 표다.
 constexpr std::array<std::uint16_t,6> kWatch{0,50,80,81,90,91}; // 원문 관측과 같은 물리50바이트 슬롯이다.

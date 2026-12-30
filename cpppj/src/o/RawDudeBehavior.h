@@ -4,6 +4,7 @@
 #include "o/SquidPostPop.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DudeBehaviorState, DudeBehaviorHooks, RawDudeBehavior 형식이 있다.
 namespace netstorm::o {
 // 원본의 현재 진단 모드와 생성/최초 Pop이 공유하는 population이다.
 struct DudeBehaviorState {

@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawAiDropScan.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiDropSelectionLog, AiDropSelectionHooks, RawAiDropSelection 형식이 있다.
 namespace netstorm::o {
 // 원본 세 로그의 의미이며 출력 여부/현재 로그 종류는 원래 위치에서 판단한다.
 enum class AiDropSelectionLog { Hated,Retried,Scanning }; //직전표적선호/후보재사용/현재TYPE·회전알림이다.

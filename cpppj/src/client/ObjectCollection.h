@@ -5,6 +5,7 @@
 #include "o/SquidHash.h"
 #include "o/SquidDisplay.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ObjectCollection 형식이 있다.
 namespace netstorm::client {
 // 모든 입력은 이 객체보다 오래 살아야 한다. 같은 수집기 안에서는 원본 단계/y/x/next 순서를 유지한다.
 class ObjectCollection {

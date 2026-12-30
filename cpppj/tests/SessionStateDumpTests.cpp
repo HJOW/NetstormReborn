@@ -13,6 +13,7 @@
 
 using namespace netstorm;
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: DumpScene.
 namespace {
 // 실제 월드와 같은 SID 풀 크기다. (2026-11-09 추가)
 constexpr std::uint32_t kDumpPoolCapacity=32768;
@@ -44,6 +45,7 @@ struct DumpScene {
     std::vector<o::GraphRecord> graph=std::vector<o::GraphRecord>(251); // Graph 표다.
     std::array<std::uint32_t,256> local{},built{},global{}; // TotalMade 세 표다.
     SessionStateDumpInput input; // 서식 함수에 넘기는 입력이다.
+    // 판본별 풀에 알려진 객체와 표 값을 넣어 상태 덤프 입력을 만든다.
     explicit DumpScene(o::OriginalEdition edition):pool(edition,kDumpPoolCapacity) {
         const bool patch=edition==o::OriginalEdition::Patch1078;asset=pool.Allocate(2);auto raw=pool.AllocatedBytes(asset);
         raw[10]=90;raw[11]=0;raw[patch ? 34 : 32]=2;PutLittle(raw,patch ? 36 : 34,5,patch ? 4 : 1);

@@ -30,21 +30,30 @@ for (const [index, operation] of operations.entries()) samples.push({ id: 'opera
 
 // 큰 정적 라이브러리도 스트리밍으로 fingerprint하여 읽기 메모리를 제한한다.
 async function digestFile(file) { const hash = crypto.createHash('sha256'); for await (const bytes of fs.createReadStream(file)) hash.update(bytes); return hash.digest('hex'); }
+// 원본 자료를 읽는 함수와 사례 기록 목록을 준비하고 출력 폴더를 만든다.
 const original = makeScenarioOriginalReader(), records = []; fs.mkdirSync(output, { recursive: true });
 for (const sample of samples) { // CPP 결과를 먼저 기록하고 JS 값과 같은 모든 행/바이트를 비교한다.
+    // 사례의 입력 바이트와 실행 전 해시, 작업 폴더를 마련한다.
     const bytes = scenarioSampleBytes(sample, original), before = scenarioDigest(bytes), directory = path.join(output, sample.id); fs.mkdirSync(directory, { recursive: true });
+    // 입력과 C++ 결과 파일 경로, 기본값에 사례 값을 덮은 실행 조건을 정한다.
     const input = path.join(directory, 'input.english'), native = path.join(directory, 'native.tsv'), context = { localOwner: 1, startingSp: 2500, stuffRefreshRate: 3, ...sample.context }; fs.writeFileSync(input, bytes);
+    // C++ 관측 실행에 넘길 인자 목록이다.
     const args = [input, native, String(context.localOwner), String(context.startingSp), String(context.stuffRefreshRate)];
     if (sample.operation || sample.staged) args.push(sample.operation ? Buffer.from(sample.operation[0]).toString('hex') : '-', sample.operation ? Buffer.from(sample.operation[1]).toString('hex') : '-');
     if (sample.staged) args.push('staged');
     execFileSync(executable, args, { timeout: 30000, windowsHide: true });
+    // C++ 결과와 JS 모델 결과를 같은 형식의 행으로 만든다.
     const nativeRaw = fs.readFileSync(native, 'utf8'), expected = normalizeScenarioNativeRows(nativeRaw), actual = scenarioModelRows(sample, bytes); fs.writeFileSync(path.join(directory, 'javascript.tsv'), actual);
+    // CPP와 JS 결과가 처음 달라지는 행 번호를 찾아 오류로 알린다.
     if (expected !== actual) { const first = expected.split('\n').findIndex((line, index) => line !== actual.split('\n')[index]); throw new Error(sample.id + ' CPP/JS 불일치 행' + (first + 1) + '\nCPP: ' + expected.split('\n')[first] + '\nJS: ' + actual.split('\n')[first]); }
     if (scenarioDigest(bytes) !== before || scenarioDigest(fs.readFileSync(input)) !== before || (sample.original && scenarioDigest(original(sample.original)) !== before)) throw new Error('검사 입력 변경: ' + sample.id);
+    // C++ 결과에서 operation 행을 찾아 탭으로 나눈다.
     const operation = nativeRaw.replace(/\r\n/gu, '\n').split('\n').find((line) => line.startsWith('operation\t'))?.split('\t');
     records.push({ ...sample, inputSha256: before, nativeSha256: scenarioDigest(expected), rows: expected.trimEnd().split('\n').length, operationErrorHex: operation?.[2] !== '-' ? operation?.[2] : undefined });
 }
+// 대조에 쓴 C++ 원천 파일 이름 목록과 해시 저장 객체다.
 const sources = ['cpppj/src/client/EditorScenarioModel.cpp', 'cpppj/src/client/EditorScenarioModel.h', 'cpppj/src/client/ScenarioDocument.cpp', 'cpppj/src/o/RawMissionAiSettings.cpp'], sourceSha256 = {};
 for (const source of sources) sourceSha256[source] = await digestFile(path.join(repo, source)); // 대조한 실제 CPP 원문의 해시를 출처로 남긴다.
+// 실행 파일, 라이브러리, 원천의 해시와 사례를 담는 fixture다.
 const fixture = { schema: 1, cppBase: execFileSync('git', ['log', '-1', '--format=%H', '--', sources[0]], { cwd: repo, encoding: 'utf8', windowsHide: true }).trim(), oracleSha256: await digestFile(executable), librarySha256: await digestFile(path.join(repo, 'cpppj/build/lib/Release/netstorm.lib')), sourceSha256, cases: records };
 fs.mkdirSync(path.dirname(fixturePath), { recursive: true }); fs.writeFileSync(fixturePath, JSON.stringify(fixture, null, 2) + '\n', 'utf8'); console.log(JSON.stringify({ cases: records.length, originals: names.length, rows: records.reduce((sum, item) => sum + item.rows, 0), fixtureSha256: scenarioDigest(fs.readFileSync(fixturePath)) }));

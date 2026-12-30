@@ -21,6 +21,7 @@ SKIRMISH = 'skirmishAiCount=2;skirmishAi2Diff=2;skirmishAi2Ally=1;skirmishAi3Dif
 def values(game):
     """보고에서 플레이어 자금과 AI별 (보유 자금, 채취 목표)를 읽는다. AI가 아직 없으면 빈 표다."""
     sp, ai = None, {}
+    # 보고의 행을 읽어 플레이어 자금과 AI별 지갑·채취 목표를 모은다.
     for line in game.call('netstorm_report').split('\n'):
         cell = line.split('\t')
         if cell[0] == 'sp' and cell[1] == '1': sp = round(struct.unpack('<f', struct.pack('<I', int(cell[4])))[0])  # 실수의 비트를 정수로 적은 칸이다.
@@ -59,6 +60,7 @@ def main():
     # 보통을 먼저 돌려 튜토리얼 자금의 기준으로 쓴다.
     for level in (2, 1, 4, 3, 5):
         settings, row = f'difficulty={level};{UNLOCK};{SKIRMISH}', {}
+        # 튜토리얼·캠페인·스커미시를 난이도 설정으로 실행해 값을 모은다.
         for name in ('TheWarBegins', 'Skirmish', *TUTORIALS):
             row[name] = mission(root / f'{level}-{name}', name, settings)
             # AI의 자금·채취 행은 시험 옵션이 있어야 보고에 나온다. 전략을 바꾸는 옵션이라 전략은 위의 일반 실행에서 읽은 값을 쓴다.

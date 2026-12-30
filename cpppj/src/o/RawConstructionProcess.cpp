@@ -8,7 +8,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawConstructionProcess, ConstructionProcess 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Ftol.
 namespace {
 // raw 타입·상태·좌표·HP 위치와 판본별 소유자/extra(abstract 비트) 위치다.
 constexpr std::size_t kType=10,kState=11,kX=14,kY=18,kHp=26,kPatchOwner=34,kCdOwner=32,kPatchExtra=40,kCdExtra=35;

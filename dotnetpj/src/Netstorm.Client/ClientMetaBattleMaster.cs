@@ -3,6 +3,7 @@
 // 0.945에서 R4-6 전송·수신 묶음용으로 추가됐다.
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 ClientMetaBattleMaster 형식이 있다.
 namespace Netstorm.Client;
 
 // 004b2c60 master 조회의 실제 CS 읽기 본체다. 메뉴·세션을 요구하지 않는다.
@@ -18,6 +19,7 @@ public static class ClientMetaBattleMaster
         }
 
         uint value = 0;
+        // width바이트를 리틀 엔디언으로 합쳐 정수값을 만든다.
         for (int index = 0; index < width; index++)
         {
             value |= (uint)bytes[offset + index] << (8 * index);

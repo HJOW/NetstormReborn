@@ -47,6 +47,7 @@ public static class CampaignGuideRelease
     {
         ArgumentNullException.ThrowIfNull(surface); ArgumentNullException.ThrowIfNull(owner);
         MissionFortRequest.ReleaseLoad(pending, ref owner.Request);
+        // 안내 실행 객체와 월드 미션 토큰을 비우고 스크립트를 반납한다.
         void ReleaseBase()
         {
             owner.Runtime = null; owner.WorldMissionToken.Value = 0;

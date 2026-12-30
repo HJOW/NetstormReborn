@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestArrival 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Coordinate.
 namespace {
 constexpr std::uint32_t kReplaced=1001,kCaptureMask=32,kPriestNoIsland=127; // 사제 자기삭제/회피 상태와 원본 contained/지역 값이다.
 constexpr double kNearLimit=1.0; // 양 PE의005012d0/CD00500398 실제 float1.0 경계다.

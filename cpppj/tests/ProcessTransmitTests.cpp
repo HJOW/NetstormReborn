@@ -4,6 +4,7 @@
 #include "o/SquidProcess.h"
 #include "o/SquidUnpop.h"
 
+// 이 파일 안에서만 쓰는 도우미다: TransmittedProcess, TransmitScene.
 namespace {
 using namespace netstorm::test::construction;
 // 두 판본에서 실제 Kernel/슬롯을 만드는 검사 풀 크기다.

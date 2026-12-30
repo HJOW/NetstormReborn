@@ -14,6 +14,7 @@ const push = async (page, code, x, y) => { await page.evaluate(({ code, x, y }) 
 const queueHead = (page) => page.evaluate(() => window.netstorm._clientInputQueue.peek()?.code ?? null);
 // 현재 로컬 SP(float)와 AI 지갑 잔액이다.
 const money = (page) => page.evaluate(() => window.netstorm._campaignWorld.session().moneyInputHooks().money());
+// 지정 소유자 AI의 지갑 잔액을 읽어 온다.
 const wallet = (page, owner) => page.evaluate((who) => window.netstorm._campaignWorld.session().aiMoney?.(who) ?? null, owner);
 // 열린 송금 창의 상태다: 토큰(없으면 0), 대상·명령·입력 문자열·글자 수 한도, 두 단추와 입력창의 화면 좌표(브라우저 픽셀)다.
 const dialogState = (page) => page.evaluate(() => {
@@ -49,6 +50,7 @@ test('Send X 숫자 창: 숫자만 받고 OK/Enter 로 송금하며 Cancel 은 �
   await page.keyboard.press('Backspace'); await page.keyboard.type('01234567890123'); expect((await dialogState(page)).text).toBe('500123456');
   // Backspace 를 모두 눌러 비우면 확정해도 송금되지 않는다(양수만 송금). 창은 닫힌다(원문은 잘못된 금액도 1로 닫는다).
   const before = await money(page), walletBefore = await wallet(page, 2);
+  // Backspace를 열두 번 눌러 금액 입력란을 비운다.
   for (let index = 0; index < 12; index += 1) await page.keyboard.press('Backspace');
   expect((await dialogState(page)).text).toBe(''); await page.keyboard.press('Enter'); await closed(page);
   expect(await money(page)).toBe(before); expect(await queueHead(page)).toBeNull();
@@ -92,6 +94,7 @@ test('Send X 숫자 창: 한국어 모드의 두 단추 라벨이 확인·취소
   const items = await page.evaluate(() => window.netstorm._mainMenu.dialog.menu.items.map((item) => item.label)); await clickLabel(page, items.find((label) => /스커미시/u.test(label)));
   const buttons = await page.evaluate(() => window.netstorm._mainMenu.dialog.buttons.map((button) => button.label)); await clickLabel(page, buttons.find((label) => /시작/u.test(label)));
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
+  // 안내 창이 연속 여섯 번 확인에서 없을 때까지 닫는다.
   for (let quiet = 0; quiet < 6;) { const label = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons?.at(-1)?.label ?? null); if (label === null) { quiet += 1; await page.waitForTimeout(500); continue; } quiet = 0; await clickLabel(page, label); await page.waitForTimeout(400); }
   await page.waitForTimeout(1500); await push(page, 0x02000100, 0, 2);
   const labels = await page.evaluate(async () => {

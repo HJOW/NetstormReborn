@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCarrierArrival 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read.
 namespace {
 constexpr std::uint32_t kCarrier=0x30000,kPriest=0x200000,kPickup=0x20a000,kNuggetMask=32; // 실제 carrier/priest/포획 후보/mask 부류다.
 constexpr std::uint32_t kDone=1000,kReplaced=1001,kObstacleEvent=0x1da1a; // 실제 부모 도착 상태와 회피 후속 사건이다.
@@ -133,6 +135,7 @@ std::uint32_t RawCarrierArrival::Arrival(Sid sid,std::uint32_t targetA,std::uint
                 // 마지막 두 점은 현재 위치/y+2이며 각 점의 plain 절삭 비표면 finder다.
                 for (std::size_t index=0;index<positions.size();++index) {
                     const auto px=Cell(positions[index][0]),py=Cell(positions[index][1]);RawSquidFinder obstacles(pool_,hash_,types_);
+                    // 이동 위치마다 주변 객체를 찾아 장애물 genus가 있으면 회피 사건을 예약하고 끝낸다.
                     for (auto candidate=obstacles.Begin({px,py,px,py},1);candidate.value;candidate=obstacles.Next()) if (Genus(candidate)&genus[index]) return hooks_.escape(sid,delays[index],kObstacleEvent);
                 }
             }

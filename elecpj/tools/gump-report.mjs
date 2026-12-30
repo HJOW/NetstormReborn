@@ -9,6 +9,7 @@ export function parseCppGumpReport(text){
  for(const line of text.split(/\r?\n/u)){ // 필요한 실제 행을 한 번씩만 받으며 다른 원문은 해석하지 않는다.
   const values=line.split('\t'),name=values[0];if(!wanted.has(name))continue;if(rows.has(name))throw new Error('Gump 보고 중복 행: '+name);rows.set(name,values);
  }
+ // 필요한 보고 행이 모두 있는지 확인한다.
  for(const name of wanted)if(!rows.has(name))throw new Error('Gump 보고 행 누락: '+name);
  const renderer=rows.get('raw_renderer_frame'),buttons=rows.get('RawButtons'),uber=rows.get('raw_uber_children'),info=rows.get('raw_nsinfo'),owned=rows.get('raw_nsinfo_owned');
  if(renderer.length<2||buttons.length!==7||uber.length!==9||info.length!==8||owned.length!==2)throw new Error('Gump 보고 행 열 수 오류');
@@ -24,5 +25,6 @@ export function observeJsGumpCounters(app){
 
 // 숫자 차이를 모두 반환하며 관측 시점이 같다고 가정하거나 값을 보정하지 않는다.
 export function compareGumpCounters(expected,actual){
+ // count와 serial의 형식을 확인하고 서로 다른 값만 모아 돌려준다.
  const differences=[];for(const field of ['count','serial']){if(![expected?.[field],actual?.[field]].every(value=>Number.isInteger(value)&&value>=0&&value<=0xffffffff))throw new TypeError('Gump 비교의 실제 수치 필요');if(expected[field]!==actual[field])differences.push({field,expected:expected[field],actual:actual[field]});}return differences;
 }

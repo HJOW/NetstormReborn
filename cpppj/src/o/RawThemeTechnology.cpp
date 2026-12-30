@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawThemeTechnology 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 누락된 실제 경계를 빈 성공으로 대체하지 않는다.
 RawThemeTechnology::RawThemeTechnology(ThemeTechnologyHooks hooks):hooks_(std::move(hooks)) {

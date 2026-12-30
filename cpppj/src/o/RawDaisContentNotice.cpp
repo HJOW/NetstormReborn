@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawDaisContentNotice 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: NoticeNeed, Read.
 namespace {
 template<class F> F NoticeNeed(const F& function) { if (!function) throw std::logic_error("내용물 부모 알림의 선택된 실제 장치 미연결");return function; } // 실제 선택한 callable만 복사해 자기 연결 변경 중의 호출 수명을 유지한다.
 // 정렬되지 않은 원본 BYTE/WORD/DWORD를 지정한 폭만 읽는다.

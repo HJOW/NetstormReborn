@@ -142,6 +142,7 @@ test('SquidPop: 원본10.78 Create→Pop/재등록→Unpop→반납 raw 재생',
 // 가상 표 지원 여부: PE 주소 표의 firstPop/postPop 과 두 표시 경로로 제한한다(마나·볼트·134 는 별도 확인 표시라 지원).
 test('SquidPop.supports: 원본10.78 가상 표 지원 여부 83행', { skip: !vtableRows && '원본 fixture 없음' }, () => {
     let rows = 0;
+    // 가상 표 관측 행마다 지원 여부 판정을 확인한다.
     for (const fields of vtableRows) {
         assert.equal(fields.length, 5);
         const vtable = Number(fields[1]);
@@ -184,6 +185,7 @@ test('SquidPop: 선택된 가드는 원문의 부분 쓰기를 보존한다', ()
 // Point.isValid 전체와 Pop 입구의 현재 signed 크기/float 저장/NaN 단락: 원문이 같은 260입력의 비트와 메모리(getter) 읽기 횟수.
 test('isCurrentPopPointValid: 원본 Pop 월드 경계 260행(비트와 getter 읽기 횟수)', { skip: !boundsRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 월드 경계 관측 260행의 판정과 getter 읽기 수를 대조한다.
     for (const row of boundsRows) {
         assert.equal(row.length, 8);
         const limit = Number(BigInt.asIntN(32, BigInt(row[0])));
@@ -228,6 +230,7 @@ test('isCurrentPopPointValid: 선택한 getter 는 자기 연결 해제에도 �
 
 // 현재 슬롯과 진단이 바꿀 원문 저장소를 한 수명 안에 유지하는 장면이다(cpppj PopParentScene). 명시 입력과 장치 관측만 공급하고 기대 분기/반환을 제품 대신 계산하지 않는다.
 class PopParentScene {
+    // SID 풀, 해시, 섬 저장소와 모드 상태를 갖춘 섬 검색 장면을 만든다.
     constructor() {
         this.pool = new SidPool(24000, { server: false });
         this.hash = new SquidHash();
@@ -488,6 +491,7 @@ test('runSquidPopParent: 자기 머리 진단은 선택 버킷과 next 를 보�
 
 // 표시 뒤 현재 extra 를 읽어 firstPop 생략/실행을 판단한다.
 test('runSquidPopParent: 표시 갱신 뒤의 현재 extra 가 firstPop 과 flags 를 정한다', () => {
+    // firstPop 생략 여부 두 경우를 검사한다.
     for (const skip of [false, true]) {
         const scene = new PopParentScene();
         scene.raw(scene.source)[40] = skip ? 0 : 0x80;
@@ -503,6 +507,7 @@ test('runSquidPopParent: 표시 갱신 뒤의 현재 extra 가 firstPop 과 flag
 
 // Activate 뒤 71a 는 checking 0 에서도 진단하며 정상 복귀/중단 모두 앞선 변경을 유지한다.
 test('runSquidPopParent: 마지막 contained 진단은 완료된 효과를 유지한다', () => {
+    // 정상 복귀와 중단 두 경우에 앞선 효과가 남는지 확인한다.
     for (const abort of [false, true]) {
         const scene = new PopParentScene();
         scene.checking = 0;
@@ -543,6 +548,7 @@ test('SquidPop.popCurrent: 전송 직후 비트 진단은 void 해제 뒤에 실
 
 // 공통 Activate: 서버 권한·client 번호·전송 비트·깊이 진단의 순서를 명시 장치로 확인한다. 이벤트: T=송신(flags:전송중 비트), P=가상 후처리(flags), D=진단(행 번호 16진).
 test('runSquidActivate: 서버/client 번호/전송/깊이 진단의 순서', () => {
+    // SID·상태·서버 여부를 정해 공통 Activate 를 실행하는 함수이다.
     const run = ({ sid = 50, state = 4, flags = 0, server = false, decrement = 1 }) => {
         const pool = new SidPool(24000, { server });
         pool.physical(sid)[11] = state;

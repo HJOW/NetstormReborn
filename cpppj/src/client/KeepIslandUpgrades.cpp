@@ -7,13 +7,16 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 KeepIslandUpgrades 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: kAbstract, kFlyer, kPictureOffset.
 namespace {
 constexpr std::uint8_t kAbstract=1,kPicture=8,kParalyzed=0x20,kOffMap=7,kGone=3; // 추가 상태의 추상(짓는 중)·예측 그림·마비 비트와 상태의 지도 밖(반납·죽음 포함)·사라짐 비트다.
 constexpr std::uint32_t kFlyer=0x100000; // 비행 유닛의 TYPE 부류다.
 constexpr float kPictureOffset=0.0010000000474974513F; // 같은 자리의 그림이 본체 앞에 그려지게 하는 원본의 세로 오프셋이다.
 }
 double KeepIslandPowerScale(int level,double percent) { double scale=1;for (int step=1;step<level;++step) scale*=(100+percent)/100;return scale; } // 레벨을 하나 올릴 때마다 한 번 곱한다.
+// 레벨에 따른 사거리 배율을 돌려주며 maxLevel 이후로는 늘지 않는다.
 double KeepIslandRangeScale(int level,double percent,int maxLevel) { return (100+(std::min(level,maxLevel)-1)*percent)/100; }
 KeepIslandUpgrades::KeepIslandUpgrades(const KeepIslandUpgradeRules& rules,KeepIslandUpgradeHooks hooks):rules_(rules),hooks_(std::move(hooks)) {
     if (!hooks_.pool || !hooks_.now || !hooks_.type || !hooks_.record || !hooks_.fixed || !hooks_.cost || !hooks_.money || !hooks_.pay || !hooks_.maxHitPoints || !hooks_.hitPoints || !hooks_.home || !hooks_.picture || !hooks_.owner || !hooks_.pop || !hooks_.construct || !hooks_.destroy || !hooks_.display || !hooks_.completed) throw std::invalid_argument("유닛 업그레이드의 장치 누락");
@@ -28,6 +31,7 @@ int KeepIslandUpgrades::EffectiveLevel(o::Sid sid) const {
 // 올린 유닛은 많아야 수십 기라 차례로 찾는다.
 double KeepIslandUpgrades::RangeAt(std::uint32_t type,std::uint32_t owner,float x,float y) const {
     if (owner!=KeepIslandWorld::kPlayer) return 1;
+    // 업그레이드한 유닛을 돌며 같은 타입과 좌표의 것이 있으면 그 사거리 배율을 찾는다.
     for (const auto& [number,level]:levels_) {
         const auto raw=hooks_.pool->Slot({number});if (raw[KeepIslandSlot::kType]==type && !(raw[KeepIslandSlot::kState]&kGone) && KeepIslandSlot::Real(raw,KeepIslandSlot::kX)==x && KeepIslandSlot::Real(raw,KeepIslandSlot::kY)==y) return RangeAt(level);
     }

@@ -5,6 +5,7 @@ using System.Buffers.Binary;
 // 2026-12-24 DN 2.439 DN-MPIP-1에서 추가했다.
 namespace Netstorm.Client.Host;
 
+/// <summary>게임 창을 담당하는 부분 클래스다.</summary>
 public sealed partial class ClientHostGame
 {
     /// <summary>직접 서버 접속의 선택 주소·로그인 기한·실패 안내 상태다. State19 정리 뒤에도 유지한다.</summary>

@@ -7,6 +7,7 @@
 #include <string>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ChatManagerPrefixGlobals, ChatManagerPrefixHooks 형식이 있다.
 namespace netstorm::o {
 inline constexpr std::uint32_t kChatManagerBytes=0xa98; //0042e050의 실제 manager 할당 폭이다.
 inline constexpr std::uint32_t kChatManagerBufferBytes=0x80; //0042e000의 별도 내부 할당 폭이며 초기화하지 않는다.

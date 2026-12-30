@@ -4,7 +4,7 @@ using Netstorm.Core.Original;
 
 namespace Netstorm.Tests; // 원본 측정 폭/높이의 alias와 판본별 문맥 선택을 검사한다.
 
-/// <summary>cpppj/tests/GumpTextTests.cpp의 기본 측정/메트릭 계약이다. 돌 버튼 조립 검사는 버튼 이식 단위에서 잇는다.</summary>
+/// <summary>cpppj/tests/GumpTextTests.cpp의 기본 측정/메트릭 계약이다. 돌 버튼 조립은 여기서 검사하지 않는다.</summary>
 public sealed class GumpTextTests
 {
     /// <summary>판본별305행의 정수 감김·명시NUL·불법 스타일·출력 alias를 전수 대조한다.</summary>

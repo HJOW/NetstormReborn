@@ -41,6 +41,7 @@ public sealed class FortCoreWriteTests
     /// <param name="bytes">표시할 바이트다.</param>
     private static string CoreWriteHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder result = new();
         // 바이트당 두 글자의 고정표로 이어 붙인다

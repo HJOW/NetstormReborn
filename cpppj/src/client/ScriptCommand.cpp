@@ -4,6 +4,7 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ScriptStringRing 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // NUL 뒤 원문은 원본 strlen/strcpy에서 보이지 않는다.
 std::uint32_t ScriptStringRing::Store(std::string_view text) {

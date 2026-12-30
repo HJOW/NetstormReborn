@@ -3,6 +3,7 @@
 #include "o/RawConstructionFrame.h"
 #include <cstdio>
 
+// 이 파일 안에서만 쓰는 도우미다: Input, FrameScene.
 namespace {
 using namespace netstorm::test::construction;
 // 실행기의 합성 부모/팔레트와 판본별 독립 행 수다.

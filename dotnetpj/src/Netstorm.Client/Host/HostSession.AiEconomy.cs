@@ -9,7 +9,7 @@ public sealed partial class HostSession
     /// <summary>세션이 소유한 AI 경제 본체다. 런타임 조립 전에는 null이다.</summary>
     private RawAiEconomy? _aiEconomy;
 
-    /// <summary>현재 미션의 데모 값을 읽는 장치다. 일반 미션은 0이며 데모 진입은 R4-7에서 연결한다.</summary>
+    /// <summary>현재 미션의 데모 값을 읽는 장치다. 일반 미션은 0이며 데모 값은 BindAiDemo로 받는다.</summary>
     private Func<uint> _aiDemo = static () => 0u;
 
     /// <summary>현재 미션 Start가 완료되어 AI 프레임을 실행해도 되는지 읽는 장치다. 기본은 허용이며 제품 Game은 Guide 시작 표식을 공급한다. (2026-12-18 2.276)</summary>

@@ -2,6 +2,7 @@ using System.Globalization;
 using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostOptions 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>
@@ -95,7 +96,7 @@ public sealed class HostOptions
 
     /// <summary>음향 장치를 만들지 않는지. --mute-audio 이면 참이다.</summary>
     /// <remarks>2026-11-12 0.384에서 cpppj `--mute-audio`와의 L4a 비교를 맞추려고 추가했다.
-    /// 음소거이면 음향 장치 준비 판정(옵션 메뉴의 소리 행 사용 여부)이 거짓이다. 실제 무음향화는 R6에서 잇는다.</remarks>
+    /// 음소거이면 음향 장치 준비 판정(옵션 메뉴의 소리 행 사용 여부)이 거짓이다.</remarks>
     public bool MuteAudio { get; private set; }
 
     /// <summary>--set 으로 받은 현재 설정. 같은 이름은 마지막 값이다.</summary>
@@ -150,6 +151,7 @@ public sealed class HostOptions
     {
         ArgumentNullException.ThrowIfNull(args);
         var options = new HostOptions();
+        // 명령줄 인수를 차례로 해석해 실행 옵션을 채운다.
         for (int i = 0; i < args.Length; i++)
         {
             switch (args[i])
@@ -331,6 +333,7 @@ public sealed class HostOptions
     /// <param name="settings"><c>;</c> 로 이은 설정 뭉치.</param>
     private void ApplySettings(string settings)
     {
+        // 세미콜론으로 나뉜 설정 조각을 하나씩 적용한다.
         foreach (string piece in settings.Split(';'))
         {
             if (string.IsNullOrWhiteSpace(piece))

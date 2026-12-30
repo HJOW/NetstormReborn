@@ -56,6 +56,7 @@ def collect():
     for text in ('jl 0x4bce47', 'cmp cl, 0xfe', '[edi + 0x10c]', '[edi + 0x110]', '0x46'):
         if text not in signature:
             raise ValueError('서명 원본 명령 누락: ' + text)
+    # 파일 읽기 부모에 필요한 호출 명령이 원본 역어셈블에 있는지 확인한다.
     for text in ('call 0x41baa0', 'call dword ptr [edx + 0xc]', 'call 0x44d380', 'call 0x4e4354'):
         if text not in parent:
             raise ValueError('파일 읽기 부모 원본 명령 누락: ' + text)

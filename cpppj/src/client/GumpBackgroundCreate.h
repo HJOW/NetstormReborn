@@ -2,6 +2,7 @@
 #pragma once
 #include "client/GumpCreate.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpBackgroundNode, GumpBackgroundType, GumpBackgroundFrame 등 형식이 있다.
 namespace netstorm::client {
 // +a0/+a4/+a8/+ac/+b0/+b4의 SHP·타일 크기·타입·프레임·배경 플래그다.
 struct GumpBackgroundNode : GumpCreateNode {

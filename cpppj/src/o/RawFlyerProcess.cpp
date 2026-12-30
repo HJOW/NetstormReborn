@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FlyerProcessFields, RawFlyerProcess, FlyerProcess 등 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Time 등.
 namespace {
 constexpr std::size_t kDirty=8,kHome=10,kInner=48,kForm=52,kParent=56; // 원본 outer/inner의 실제 바이트 위치다.
 constexpr std::array<std::size_t,7> kDataOffsets{10,12,16,20,24,32,40}; // dirty2..80의 실제 전송 필드 순서다.

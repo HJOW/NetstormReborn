@@ -18,17 +18,29 @@ public sealed class HostLongPressOptionsTests
     // 실제 메뉴 트리·HTML 장치로 팝업을 조립한다.
     private sealed class Scene : IDisposable
     {
+        /// <summary>시험 장면이 사용하는 게임 데이터와 설정 적재 객체다.</summary>
         public readonly HostStartupScene Startup;
+        /// <summary>메뉴를 그리는 1024x768 화면이다.</summary>
         public readonly Screen Screen;
+        /// <summary>메뉴에 마우스와 키 입력을 전달하는 큐다.</summary>
         public readonly InputQueue Queue = new();
+        /// <summary>Options 메뉴를 여는 메인 메뉴다.</summary>
         public readonly HostMainMenu Menu;
+        /// <summary>메뉴가 띄우는 HTML 창의 생성과 닫기를 관리한다.</summary>
         public readonly HostHtmlWindows Windows;
+        /// <summary>메뉴 항목의 글 조각을 보관하는 글 처리기다.</summary>
         public readonly HostHtmlText Text;
+        /// <summary>하위 메뉴를 열고 관리하는 메뉴 관리자다.</summary>
         public readonly HostHtmlMenus Menus;
+        /// <summary>메뉴 명령 문자열을 보관하는 링 버퍼다.</summary>
         public readonly ScriptStringRing Strings;
+        /// <summary>입력 이벤트를 메뉴와 창에 나눠 주는 라우터다.</summary>
         public readonly HostMenuInput Router;
+        /// <summary>마우스 위치에 여는 팝업 메뉴 장치다.</summary>
         public readonly HostPopupMenu Popup;
+        /// <summary>입력 처리를 프레임 단위로 구동한다.</summary>
         public readonly HostFrameDriver Driver;
+        /// <summary>게임 데이터를 읽어 화면, 메뉴, 입력 경로를 갖춘 시험 장면을 만든다.</summary>
         public Scene()
         {
             string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
@@ -50,6 +62,7 @@ public sealed class HostLongPressOptionsTests
             Driver = new HostFrameDriver(Screen, Queue);
             Driver.BindInputHandler(Router.Dispatch);
         }
+        /// <summary>열려 있는 창을 모두 닫아 장면을 정리한다.</summary>
         public void Dispose() { Windows.CloseAll(); }
         // Options 부모 열을 열고 같은 트리에서 찾는다.
         public MenuGumpNode OpenColumn()
@@ -312,6 +325,7 @@ public sealed class HostLongPressOptionsTests
         static string RepositoryRoot()
         {
             DirectoryInfo? dir = new(AppContext.BaseDirectory);
+            // 실행 폴더에서 위로 최대 8단계 올라가며 assets/lang이 있는 저장소 루트를 찾는다.
             for (int level = 0; level < 8 && dir != null; level++, dir = dir.Parent)
             {
                 string candidate = Path.Combine(dir.FullName, "assets", "lang");
@@ -341,7 +355,9 @@ public sealed class HostLongPressOptionsTests
             scene.Router.NotifyPointer(new(0, x, y)); scene.Queue.Push(InputCode.LeftButton, x, y);
             Assert.False(scene.Driver.ProcessInput()); scene.Router.Tick(); scene.Router.FinishFrame();
         }
+        // Options 메뉴의 18번째 항목에 체크 표시가 있는지 돌려준다.
         bool Checked() => (Open().Items[17].Flags & 4u) != 0;
+        // 저장된 향상 에셋 설정 값을 읽어 돌려준다.
         string? Saved() => scene.Startup.Configuration.Configuration.Get(EnhancedAssets.ConfigKey);
         Assert.False(Checked());
         Click(); Assert.Equal("1", Saved()); Assert.True(Checked());

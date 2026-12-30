@@ -30,6 +30,7 @@ public sealed class ClientNativeMetaWorldGameTests
         var input = new InputQueue(); var game = new ClientHostGame(new HostFrameDriver(screen, input), HostOptions.Parse([]), startup);
         // 같은 Game의 실제 장기 소유자와 초기화 위치만 선택한다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        // 게임의 비공개 초기화 메서드를 이름으로 부른다.
         void Initialize(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
         try
         {
@@ -41,6 +42,7 @@ public sealed class ClientNativeMetaWorldGameTests
             var text = new HostHtmlText(menu, windows, screen, _ => default, (_, _) => { }, _ => { }, _ => { }); text.Bind(windows);
             var menus = new HostHtmlMenus(menu, windows, text, startup, screen, (_, _) => { }); menus.BindInput(input, _ => { }, (_, _) => { });
             var factory = new HostHtmlFactory(menu, windows, menus, startup, screen, input, strings, () => 1, _ => 0, _ => { });
+            // 게임의 비공개 필드에 값을 넣는다.
             void SetField(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
             SetField("_htmlWindows", windows); SetField("_htmlText", text); SetField("_htmlMenus", menus); SetField("_htmlFactory", factory);
             game.BindNativeMapView(() => menu.CurrentMapView); Initialize("PrepareNativeRenderer");

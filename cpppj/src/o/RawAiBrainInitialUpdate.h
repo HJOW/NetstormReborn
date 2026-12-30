@@ -3,6 +3,7 @@
 #include "o/RawAiBrain.h"
 #include "o/RawPlayerTechnology.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiBrainInitialUpdateGlobals, AiBrainInitialUpdateHooks, RawAiBrainInitialUpdate 형식이 있다.
 namespace netstorm::o {
 // 원본의현재mission표식/분류제외타입/워크샾DWORD를참조한다.
 struct AiBrainInitialUpdateGlobals {

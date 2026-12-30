@@ -3,6 +3,7 @@
 #include "client/InputEvent.h"
 #include <functional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpPointerBoundaryState, GumpPointerBoundaryHooks 형식이 있다.
 namespace netstorm::client {
 // Client 수명으로 유지하는 원본 정적 기록이다. 페이지·월드 교체 때 임의 초기화하지 않는다.
 struct GumpPointerBoundaryState {

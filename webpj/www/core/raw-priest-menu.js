@@ -198,6 +198,7 @@ export class RawPriestMenu {
         need(h.submenu)(templeLabel, templeMenu, !templePresent);
         // 원본의 || 단락 평가 순서와 workshop 모드의 뒤늦은 조회를 유지한다.
         let workshopAllowed = false;
+        // 워크샾 종류를 차례로 검사해 하나라도 건설 가능한지 확인한다.
         for (let index = 0; index < state.workshops.length; index += 1) {
             if (need(h.allowed)(state.workshops[index])) { workshopAllowed = true; break; }
         }

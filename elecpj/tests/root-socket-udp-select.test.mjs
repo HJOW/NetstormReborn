@@ -18,6 +18,7 @@ async function until(read) {
 }
 // 반환한 자식/이전 owner도 모두 먼저 닫고 실제 반납을 함께 기다린다.
 function owner(t) {
+    // 종료 때 모든 소켓을 닫고 반납 완료를 기다리도록 예약한다.
     const all=[];t.after(async()=>{for(const device of all)device.close();await Promise.all(all.map((device)=>device.waitClosed()));});
     return(device=new RootSocketDevice())=>{all.push(device);return device;};
 }

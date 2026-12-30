@@ -6,6 +6,7 @@
 #include <cstring>
 using namespace netstorm::test::rawscene;
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: ManaScene.
 namespace {
 // DWORD 입력을 원문 순서대로 읽으며 기대값은 계산하지 않는다.
 std::vector<std::uint32_t> Numbers(std::string_view value) { std::vector<std::uint32_t> result;for (const auto& item:Split(value,',')) result.push_back(Number(item));return result; }
@@ -117,6 +118,7 @@ TEST_CASE(CursorMana_ContractsAndCurrentFieldBounds) {
     CHECK(Throws([&] { logic.Destroy(scene.fields,1); }));
 }
 
+// 이 파일 안에서만 쓰는 도우미다: ManaDisplaySink.
 namespace {
 // 실제 Renderer의 변경표와 외부 전체 억제를 구별한다.
 struct ManaDisplaySink final:SquidDisplaySink {

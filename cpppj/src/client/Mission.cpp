@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MissionScript 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: ReadFortPath, ReadFortSource, PriestTrainingProgressBody.
 namespace {
 // 원본이 조회하는 키의 접두어. 설정 객체 이름 "mission"에 구분자 '.'을 붙인 것이다.
 constexpr std::string_view kMissionPrefix = "mission.";

@@ -3,6 +3,7 @@
 // 0.917에서 RU-3 NSInfo HUD 묶음용으로 추가됐다.
 using Netstorm.Core.Original;
 
+// 창과 단추 같은 화면 요소의 네임스페이스다. 이 파일에는 KnowledgeRecord, KnowledgeSort, Range 형식이 있다.
 namespace Netstorm.Client.Gump;
 
 // 원본 행의 번호/사용 가능/생산 중/마나/번역 설명이며 포인터나 원문 메모리 배치는 호스트에 노출하지 않는다.

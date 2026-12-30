@@ -5,7 +5,7 @@
 //  - grantForeignRitualType(records, owner, type, technologyBit, assertion): TYPE 의 기술 비트(technologyBit(type), signed)가 -1 이면 아무 것도 쓰지 않는다. 그 밖에는 범위(0..31) 밖일 때 진단(0x15a)을 부른 뒤 **정상 복귀하면** 계속하고,
 //    별도 Core 장부의 owner 기록(+10 위치의 비정렬 DWORD)을 진단 뒤 현재 값으로 읽어 `1 << (bit & 31)` 비트만 켜서 쓴다(이웃 ID/랭크/padding 은 읽지도 쓰지도 않음, owner 는 32비트로 감기며 논리 owner 상한을 새로 추가하지 않는다).
 //    물리 장부 끝을 넘으면 부분 BYTE 쓰기 없이 거부한다. records = { bytes, origin }(Core 기록의 시작 위치와 16바이트 간격).
-// 실제 분산 SP 저장소/정책(ReadPlayerSpAmount·SetPlayerSpAmount)은 아직 이식 전이라 SP 의 180행 실제 저장 대조는 해당 단위에서 한다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-08 WB04-E106: 비로컬 의식 보상 이식으로 추가)
+// 실제 분산 SP 저장소/정책(ReadPlayerSpAmount·SetPlayerSpAmount)은 호출자의 balance/set 이 맡는다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-08 WB04-E106: 비로컬 의식 보상 이식으로 추가)
 
 // 의식 SP 보상 상수, ftol 의 signed64 불확정값 경계, Core 기록 간격과 기술 DWORD 위치, 범위 진단 번호이다. (2026-11-08 WB04-E106)
 const SP_REWARD = 5000;

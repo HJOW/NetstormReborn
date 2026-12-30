@@ -1,3 +1,4 @@
+// 멀티플레이 연결과 패킷의 네임스페이스다. 이 파일에는 LocalMissionTransport, LocalMissionPacket, LocalMissionLoginView 등 형식이 있다.
 namespace Netstorm.Net;
 
 /// <summary>

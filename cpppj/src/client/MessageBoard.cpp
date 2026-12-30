@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MessageBoard 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // 선택된 분기의 모든 실제 하위를 생성 전에 확인한다.
 MessageBoard::MessageBoard(MessageBoardState& state,MessageBoardHooks hooks):state_(state),hooks_(std::move(hooks)) {

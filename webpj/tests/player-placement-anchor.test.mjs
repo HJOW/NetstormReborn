@@ -81,6 +81,7 @@ test('PlayerPlacementAnchor: 원본 10.78 collector·그래프·거리 1598행�
         surfaces.fill(surface);
         // native 지도와 같은 little endian 바이트를 checksum 대조용으로 준비한다(값이 바뀔 때만 다시 쓴다).
         if (surface !== mapSurface) {
+            // 표면 값이 바뀐 경우 지도 바이트 전체를 다시 쓴다.
             for (let index = 0; index < surfaces.length; index += 1) put(mapBytes, 2 * index, surface, 2);
             mapSurface = surface;
         }

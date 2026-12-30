@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawAiRuntimeTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // AI 전체 프레임을 검사하는 클래스다. 2026-11-19 0.647에서 R4-5 AI 런타임 결선용으로 추가했다.

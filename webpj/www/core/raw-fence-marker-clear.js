@@ -18,6 +18,7 @@ const DELETE_FLAGS = 0x40;
 // 지정한 폭만 little endian 으로 읽는다(이웃 필드에 걸치지 않음). (2026-11-08 WB04-E83)
 function read(raw, offset, width) {
     let value = 0;
+    // 지정한 폭의 바이트를 낮은 자리부터 합쳐 정수 값을 만든다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value >>> 0;
 }
@@ -28,8 +29,10 @@ function toInt(value) {
     return Math.trunc(value);
 }
 
+// 좌표를 보드 안쪽 범위 1~255 로 자른다.
 const clamp = (value) => (value < 1 ? 1 : 255 < value ? 255 : value);
 
+// 바리케이드 사이의 기존 연결 표식을 삭제하는 클래스이다.
 export class RawFenceMarkerClear {
     // 같은 현재 풀·삭제 도중 next 가 현재 체인을 읽는 해시·finder 의 발자국 표·같은 풀의 중심 계산기·현재 fencemark 타입 getter·선택 위치의 가상 삭제 소비자이다.
     #pool;

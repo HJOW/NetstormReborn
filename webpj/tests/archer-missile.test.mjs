@@ -15,6 +15,7 @@ import { MissileState, RawMissile } from '../www/core/raw-missile.js';
 // 원본 관측 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-08 WB04-E125)
 const allRows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'archermissile-x86.tsv')) ?? [];
 const rows = allRows.filter((row) => row[0] === 'originals');
+// 원시 객체 바이트를 16진 문자열로 바꿔 원본 관측 값과 비교할 수 있게 한다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 숫자 입력·raw 필드·관찰 사건을 같은 풀에 준비하는 장면이다. (2026-11-08 WB04-E125)

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DrawMappedShape 함수가 있다.
 namespace netstorm::client {
 // 평면8비트 장치에 원본 pane 원점/clip/투명 마스크를 적용한다.
 int DrawMappedShape(std::span<std::uint8_t> destination,int width,int height,const ShapeDatabase& database,

@@ -23,13 +23,16 @@ const PLAYER_SLOTS = 9;
 
 // 비정렬 float 좌표를 읽는다(NaN payload 보존). (2026-11-08 WB04-E88)
 const view = new DataView(new ArrayBuffer(4));
+// 정렬되지 않은 4바이트를 float 좌표로 읽으며 NaN 비트를 보존한다.
 function coordinate(raw, offset) {
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }
 
 // 원본 BoardCoord 의 정상 보드 내부 조건이다. (2026-11-08 WB04-E88)
 const valid = (point) => point[0] > 0 && point[0] < 256 && point[1] > 0 && point[1] < 256;
+// 좌표를 보드 안쪽 범위 1~255 로 자른다.
 const clamp = (value) => (value < 1 ? 1 : 255 < value ? 255 : value);
 
 // 현재 Rect 의 양 끝을 별도로 검사하고 새 점만 1..255 에 제한한다. rect = [left, top, right, bottom]. (2026-11-08 WB04-E88)
@@ -45,6 +48,7 @@ function truncate(value) {
     return Number(BigInt.asIntN(32, BigInt(Math.trunc(value))));
 }
 
+// 방향별 가장 가까운 바리케이드 이웃과 연결 개수를 구하는 클래스이다.
 export class RawFenceNeighbors {
     // 동적 후보의 같은 50바이트 풀, 후보 순서를 정하는 해시, 발자국 TYPE 표, TYPE+44 사거리 표, 현재 81 DWORD 동맹 행렬이다.
     #pool;

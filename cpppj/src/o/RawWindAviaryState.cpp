@@ -4,7 +4,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawWindAviaryState 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, PayloadSize.
 namespace {
 constexpr std::size_t kDirty=8,kTime=0x10,kStage=0x18,kForm=0x3c,kParent=0x40; // 실제80BYTE 본체의 독립 필드 위치다.
 constexpr std::array<std::size_t,5> kOffsets{0x10,0x18,0x20,0x28,0x30}; // dirty2/4/8/10/20에 대응하는 원본 필드 순서다.

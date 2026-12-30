@@ -61,6 +61,7 @@ const VTABLE = 0x11010000;
 
 // 원본 bridge.type 에서 추출해 저장한 실제 프레임 코드 표(Frames 0 행)이다. 파일이 없으면 null 이고 검사를 건너뛴다. (2026-11-10 WB04-E248)
 const bridgeRows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'bridgedecay-x86.tsv'));
+// 관측 행의 값으로 다리 프레임 코드 표를 만든다.
 function bridgeFrames() {
     const row = bridgeRows.find((item) => item[0] === 'Frames' && item[1] === '0');
     assert.ok(row, 'Frames 0 행');
@@ -123,6 +124,7 @@ function run(scenario, { removeSurfaceBefore = false, graphActive = false, nativ
     postPop.setSurfacePrefix((sid, flags) => surfaceLinker.prefix(sid, flags));
     // 단위 검사는 별도 셀 크기를 공급한다. 크기가 있는 타입만 표시 대상이다.
     const shapes = types.map(() => ({ frameCount: 0, loaded: false, frames: [] }));
+    // 크기가 필요한 타입에 합성 SHP 모양을 설정한다.
     for (const type of [BRIDGE, ISLAND, STALAG, CONNECTOR, SURFACE]) {
         shapes[type] = { loaded: true, frameCount: frames[type].length, frames: frames[type].map(() => ({ width: 20, height: 16, hotspotX: 8, hotspotY: 12, cellWidth: types[type].footX, cellHeight: types[type].footY })) };
     }
@@ -174,6 +176,7 @@ function run(scenario, { removeSurfaceBefore = false, graphActive = false, nativ
     surfaceLinker = surface;
     // 요새 로드와 같은 9칸 등록이 받침과 종유석을 실제 생성한다. 첫 칸의 소유자로 마지막 H 에서 묶음 소유자가 전파된다.
     for (let y = 28; y <= 30; y += 1) {
+        // 3×3 표면 칸을 생성해 지도에 Pop 한다.
         for (let x = 28; x <= 30; x += 1) {
             const cell = factory.create(SURFACE);
             owner.set(cell, x === 28 && y === 28 ? 3 : 0);
@@ -387,6 +390,7 @@ function run(scenario, { removeSurfaceBefore = false, graphActive = false, nativ
 }
 
 
+// 다리 프레임 fixture 가 있어 검사를 실행할 수 있는지 여부이다.
 const ready = bridgeRows !== null;
 
 // 섬 삭제 뒤 O 끝 칸을 생성하고 old bridge/ProcessForm/연결을 정리한다.
@@ -401,10 +405,12 @@ test('RawSurfaceLifecycle: 삭제 flags 0x1000 은 낙하 예약을 생략한다
 test('RawSurfaceLifecycle: 표면 삭제가 walker 낙하를 분배한 뒤 섬/다리 삭제도 정상 종료한다', { skip: !ready && '원본 fixture 없음' }, () => run('Replace', { removeSurfaceBefore: true }));
 // Graph 활성 생성·분할·끝 칸 재등록을 표시와 공통 장부까지 함께 검사한다.
 test('RawSurfaceLifecycle: Graph 활성에서 교체·고립·hard 거부 뒤 편집기 정리·flags 보존이 장부까지 일치한다', { skip: !ready && '원본 fixture 없음' }, () => {
+    // 그래프를 켠 상태로 네 시나리오를 실행한다.
     for (const scenario of ['Replace', 'Isolated', 'Hard', 'Keep']) run(scenario, { graphActive: true });
 });
 // 같은 현재 연결 TYPE 을 빌린 표면 분배에서 실제 Graph/Host/예약/끝 칸/연결 정리가 모두 이어진다.
 test('RawSurfaceLifecycle: Native 연결 TYPE 대여가 네 시나리오를 같은 결과로 재생한다', { skip: !ready && '원본 fixture 없음' }, () => {
+    // Native 연결 타입을 빌려 네 시나리오를 실행한다.
     for (const scenario of ['Replace', 'Isolated', 'Hard', 'Keep']) run(scenario, { graphActive: true, nativeConnector: true });
 });
 

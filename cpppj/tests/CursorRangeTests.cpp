@@ -4,6 +4,7 @@
 #include <cstring>
 using namespace netstorm::test::rawscene;
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: RangeScene.
 namespace {
 // 원문 DWORD를 입력 순서대로 읽는다. 기대값은 재계산하지 않는다.
 std::vector<std::uint32_t> Numbers(std::string_view text) { std::vector<std::uint32_t> values;for (const auto& item:Split(text,',')) values.push_back(Number(item));return values; }

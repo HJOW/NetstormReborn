@@ -3,7 +3,9 @@
 #include <array>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IsPlainUnitCapture 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다.
 namespace {
 constexpr std::array<std::pair<std::uint32_t,std::uint32_t>,13> kUnits{{
     {70,0x508cc8},{73,0x50a1e8},{111,0x5040c0},{133,0x50e568},{135,0x503e50},

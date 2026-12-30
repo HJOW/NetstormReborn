@@ -1,4 +1,4 @@
-// E2396 원본 MCP 보고 응답 12개를 고정 압축·원문 해시로 별도 디렉터리에 보존한다.
+// 원본 MCP 보고 응답 12개를 고정 압축·원문 해시로 별도 디렉터리에 보존한다. (E2396)
 // 사용: node pack-gump-reports.mjs <수집 디렉터리> <새 출력 디렉터리>
 import fs from 'node:fs';
 import path from 'node:path';
@@ -35,5 +35,6 @@ export function packGumpReports(source,output){
 // 직접 실행할 때만 명시된 두 경로의 새 출력을 만든다.
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  if(process.argv.length!==4)throw new Error('사용법: node pack-gump-reports.mjs <수집 경로> <새 출력 경로>');
+ // 인자의 수집 경로를 새 출력 경로에 압축 보존하고 파일 수를 알린다.
  const result=packGumpReports(process.argv[2],process.argv[3]);console.log('MCP 보고 보존:',Object.keys(result.files).length);
 }

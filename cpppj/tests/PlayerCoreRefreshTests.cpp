@@ -16,6 +16,7 @@
 #include <utility>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: RefreshStop, RefreshDevice.
 namespace {
 using namespace netstorm::o;
 // 최초입력의순서와빈마지막trace를보존한다.
@@ -64,10 +65,12 @@ struct RefreshDevice {
         owner=static_cast<std::uint32_t>(std::stoul(values[7]));playerType=static_cast<std::uint32_t>(std::stoul(values[8]));capacity=static_cast<std::uint32_t>(std::stoul(values[9]));levelMode=std::stoi(values[10]);const auto kind=std::stoul(values[11]);coreLength=std::stoul(values[12]);mutation=values[13];
         for (std::size_t block=0;block<3;++block) { // Native주소차이에서나온패턴도입력그대로재현한다.
             const auto bias=block==0?0LL:block==1?29LL:-33786073LL; // floor((005953f0-12204000)/256)*29인명시입력패턴이다.
+            // 블록마다 다른 bias를 더한 원문 패턴으로 Core 16바이트를 채운다.
             for (std::size_t byte=0;byte<16;++byte) cores[block][byte]=static_cast<std::uint8_t>(41+bias+static_cast<long long>(byte)*11);
             cores[block][5]=static_cast<std::uint8_t>(block==0?floor:floor+17);
         }
         for (std::size_t block=0;block<2;++block) { // 두Pool의같은필드를원문입력과같이쓴다.
+            // 두 Pool에 같은 객체 슬롯 8개를 원문 입력대로 채운다.
             for (std::size_t index=0;index<8;++index) {
                 const auto offset=index*50;RefreshPut(pools[block],offset,0x12080000);pools[block][offset+10]=static_cast<std::uint8_t>((index==2||index==6||index==7)?152:6);pools[block][offset+11]=static_cast<std::uint8_t>(((free>>index)&1)|(((dead>>index)&1)<<1));pools[block][offset+34]=1;
             }
@@ -122,6 +125,7 @@ struct RefreshDevice {
         struct Cursor { std::uint32_t current{},next{}; }; // 원문finder의현재/이미캡처한next두DWORD다.
         const auto cursor=std::make_shared<Cursor>();cursor->next=RefreshRead(pools[poolIndex],parent*50+6,2);
         auto advance=[this,cursor] { // 실제현재Pool과containedType을후보마다읽는하위fixture장치다.
+            // 종속 체인을 따라가며 contained 타입과 맞는 다음 객체를 찾는다.
             for (;;) {
                 cursor->current=cursor->next;if (!cursor->current) { cursor->next=0;return; }
                 const auto offset=cursor->current*50;cursor->next=RefreshRead(pools[poolIndex],offset+4,2);
@@ -209,6 +213,7 @@ TEST_CASE(PlayerCoreRefresh_ReplaysGuard16AndSeparatesPartialStore4) {
         if (length==9) { ++excluded;continue; } // 실제guard에서Unicorn이앞3BYTE를쓴4행은host단일store거부와같다고하지않는다.
         std::array<std::array<std::uint8_t,16>,2> tails{};std::array<std::uint8_t,400> pool{};std::vector<std::string> trace;
         for (std::size_t block=0;block<2;++block) { // 원문page마지막16BYTE의동일입력이다.
+            // 각 블록 끝의 지정 길이 구간에 Core 입력 패턴을 써 넣는다.
             tails[block].fill(static_cast<std::uint8_t>(0x5a+block));for (std::size_t byte=0;byte<length;++byte) tails[block][16-length+byte]=static_cast<std::uint8_t>(0x31+block*29+byte*11);
         }
         PlayerCoreRefreshHooks hooks;hooks.core=[&] { trace.push_back(kind?"G:B":"G:A");return std::span(tails[kind]).subspan(16-length,length); };hooks.technologyParent=[&] { trace.push_back("P");return 0U; };hooks.begin=[&](auto parent) { trace.push_back("B:"+std::to_string(parent));return PlayerCoreRefreshCursor{[] { return 0U; },{}}; };hooks.pool=[&] { return PlayerCoreRefreshPool{pool,0x12000000,0}; };

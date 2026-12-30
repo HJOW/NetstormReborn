@@ -1,6 +1,7 @@
 // 배치의 모든 복원 모듈을 같은 현재 표면/공통 전역 상태에 연결한다.
 using Netstorm.Core.Simulation;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CanonPlacementPipelineState, CanonPlacementPipelineData, RawCanonPlacementPipeline 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>

@@ -4,6 +4,7 @@
 using System.Buffers.Binary;
 using System.Text;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HudNsInfoMetaRosterTests, Scene 형식이 있다.
 namespace Netstorm.Client.Gump;
 
 /// <summary>같은 실제 CS/정렬 표를 빌리는 등록 명부의 계약이다.</summary>
@@ -100,6 +101,7 @@ public sealed class HudNsInfoMetaRosterTests
         var scene = new Scene();
         HudNsInfoMetaRoster.Refresh(9, scene.Globals(), scene.Hooks());
         Assert.Equal(0u, scene.Info.RosterOrder[0]);
+        // 나머지 명부 칸 1~39번에 처음 순번이 그대로 적혔는지 확인한다.
         for (uint index = 1; index < 40; index++)
         {
             Assert.Equal(index, scene.Info.RosterOrder[index]);

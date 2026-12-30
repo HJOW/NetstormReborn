@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawFieryTailFrame.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FieryTailVariant, FieryTailLifetimeState, FieryTailLifetimeHooks 등 형식이 있다.
 namespace netstorm::o {
 // 같은 프레임/Draw를 공유하는 원본11 불꽃과12 건설 마나의 생성자 차이다.
 enum class FieryTailVariant { Fiery,Streak }; // Fiery는 수명4/깊이-25, Streak는 수명2/좌표-8/깊이-20이다.

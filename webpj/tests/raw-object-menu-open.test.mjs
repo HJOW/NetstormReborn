@@ -17,6 +17,7 @@ const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'object
 const numbers = (text) => text.split(',').map((value) => Number(value) >>> 0);
 // 비정렬 값을 낮은 바이트부터 쓴다. (2026-11-15 WB04-E543)
 function put(raw, offset, value, width = 4) {
+    // raw 의 offset 위치에 값의 낮은 바이트부터 width 개를 쓴다.
     for (let index = 0; index < width; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -30,6 +31,7 @@ class OpenScene {
         this.row = [];
         this.screen = 0;
         this.events = '';
+        // 검사에서 쓸 SID 5..77 을 차례로 할당한다.
         for (let sid = 5; sid <= 77; sid += 1) assert.equal(this.pool.allocate(2), sid);
     }
 

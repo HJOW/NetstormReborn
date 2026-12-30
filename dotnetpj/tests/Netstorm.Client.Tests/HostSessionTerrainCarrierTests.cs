@@ -56,6 +56,7 @@ public sealed class HostSessionTerrainCarrierTests
         Assert.Equal(madeBefore.Local.Length, localAfter.Length);
         Assert.Equal(madeBefore.Built.Length, builtAfter.Length);
         Assert.Equal(madeBefore.Global.Length, globalAfter.Length);
+        // 타입마다 생산 수량이 121번 타입만 1 늘었는지 확인한다.
         for (int type = 0; type < localAfter.Length; ++type)
         {
             uint expectedLocal = madeBefore.Local[type] + (type == 121 ? 1u : 0u);

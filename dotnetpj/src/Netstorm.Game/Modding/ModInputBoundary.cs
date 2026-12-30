@@ -2,6 +2,7 @@
 using System.Text;
 using Netstorm.Client.Input;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ModBoundaryException, ModPointer, ModInputResult 등 형식이 있다.
 namespace Netstorm.Client.Host.Modding;
 
 /// <summary>모드와 주고받는 값이 계약과 다르다는 오류다. 받은 쪽은 그 모드만 끈다. 공통 코드는 <c>invalidArgument</c>다.</summary>

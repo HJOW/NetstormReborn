@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawPathRuntime.h"
 #include "o/RawSquidNeighbors.h"
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BoardTargetState, RawBoardTarget 형식이 있다.
 namespace netstorm::o {
 // 월드 초기화4af170이 기록한 실패점이며 진단 뒤 현재 값을 다시 읽는다.
 struct BoardTargetState {

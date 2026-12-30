@@ -4,6 +4,7 @@
 #include "o/RawPathProcess.h"
 #include "o/SquidFrame.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPathStartType, RawPathStartState, RawPathStartRequest 등 형식이 있다.
 namespace netstorm::o {
 // 실제 타입 +e0/+e4/+118을 매 조회에서 읽는 메타다. 현재 부모 타입 변경 뒤에도 다시 조회한다.
 struct RawPathStartType {
@@ -49,7 +50,9 @@ public:
 private:
     // 원본의 거의올림 좌표·현재 float32 raw 위치·무효 경로의 발자국을 조회한다.
     RawPathPoint Position(Sid sid) const;
+    // 좌표를 원본의 올림 방식으로 정수 칸 위치에 맞춰 돌려준다.
     static RawPathPoint CeilPoint(RawPathPoint point);
+    // 객체가 차지하는 발자국 검색 영역을 돌려준다.
     SquidSearchArea Footprint(Sid sid) const;
     // 사제의 목적지 간헐천 조회와 사건604/605 전체 삭제·기본 프레임 지정이다. teleport 통지는 실제 빈 ret다.
     void NotifyStarted(Sid parent,RawPathPoint destination,RawPathProcess& process);

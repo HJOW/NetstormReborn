@@ -9,6 +9,7 @@ std::uint16_t AttachWord(std::span<const std::uint8_t> raw,std::size_t offset) {
 std::uint32_t AttachTable(std::span<const std::uint8_t> raw) { return AttachWord(raw,0)|(std::uint32_t(AttachWord(raw,2))<<16); } // 각 가상 호출 직전 현재 DWORD다.
 void AttachPut(std::span<std::uint8_t> raw,std::size_t offset,std::uint16_t value) { raw[offset]=static_cast<std::uint8_t>(value);raw[offset+1]=static_cast<std::uint8_t>(value>>8); } // 주변 payload를 보존하는 WORD 저장이다.
 }
+// Form을 부모의 내용물 체인에 부착하고 원문 순서의 진단과 통지를 수행한다.
 void AttachCommonForm(SidPool& pool,Sid form,Sid parent,std::uint32_t flags,const FormAttachHooks& hooks) {
     const bool patch=pool.Edition()==OriginalEdition::Patch1078;
     const auto assertion=[&](std::string_view expression,std::uint32_t patchLine,std::uint32_t cdLine) { NeedAttach(hooks.assertion)(expression,patch ? "\\Ns\\O\\Squid.cpp" : "\\ns\\o\\Squid.cpp",patch ? patchLine : cdLine); }; // 진단 정상 복귀 뒤 다음 원문 명령을 계속한다.

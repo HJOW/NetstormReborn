@@ -4,6 +4,7 @@
 #include "o/RawCheckingFlag.h"
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpTreeState, GumpTreeHooks, GumpTree 형식이 있다.
 namespace netstorm::client {
 // 원본 지도 화면 영역과 패치판의 밀어내기 링크 진단 전역이다.
 struct GumpTreeState {
@@ -46,6 +47,7 @@ public:
     std::array<float,2> Align(std::uint32_t token) const;
     // 모든 자식을 먼저 처리한 뒤 자신의 DWORD 깊이를 더하거나 지정한다. visible/dead 필터는 없다.
     void AddDepth(std::uint32_t token,std::uint32_t delta) const;
+    // token 노드와 모든 자식의 깊이를 지정한 값으로 설정한다.
     void SetDepth(std::uint32_t token,std::uint32_t depth) const;
     // 드래그 기준점 보정→현재 void 판정의 가상 Push→가상 Attach(x,y,parent,0) 순서다.
     void Move(std::uint32_t token,float x,float y,std::uint32_t parent) const;

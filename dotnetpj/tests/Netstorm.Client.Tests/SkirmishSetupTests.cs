@@ -1,6 +1,7 @@
 using Netstorm.Client;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 SkirmishSetupTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>스커미시 설정·Tell 대상·화면 본문·시작 대본을 게임 실행 없이 검사한다.</summary>
@@ -147,6 +148,7 @@ public sealed class SkirmishSetupTests
     {
         var settings = new SkirmishSettings { AiCount = 2 };
         settings.Ai[0] = new(AiDifficultyLevel.Hard, true); settings.Bans.Add("windBattery");
+        // 대상 문자열로 스커미시 설정 화면 본문을 만든다.
         string Screen(string target, uint language = 0, Func<string, string>? translate = null) =>
             SkirmishSetup.Build(SkirmishSetup.Parse(target), settings, language, translate);
         string main = Screen("Patch1101.Skirmish");

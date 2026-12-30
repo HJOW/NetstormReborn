@@ -17,6 +17,7 @@ export class ClientInventoryItem {
         const hooks = {
             node: (token) => { const value = node(token); if (!(value instanceof InventoryItemNode)) throw new TypeError('Client 생산 항목 노드 오류'); return value; }, base: node,
             baseAttach: (token, x, y, parent, mode) => root.attachBase(token, x, y, parent, mode),
+            // 항목 노드의 자식이 없어질 때까지 첫 자식을 삭제한다.
             clearChildren: (token) => { while (node(token).child) root.lifetime().kill(node(token).child); }, cleanup: () => root.lifetime().cleanup(),
             robust: (sid) => sid < pool.capacity && sid <= 0xffff && pool.slot(sid)[10] === finder.containedType,
             assertion: (text) => { throw new Error(`생산 항목 원본 진단: ${text}`); },

@@ -1,4 +1,4 @@
-// 실제 CCh store/등록표의 공유 scratch·현재 token/물리 전투·수신 대여·종료 순서를 검사한다. 미이식 하위 본문은 명시 계약이다.
+// 실제 CCh store/등록표의 공유 scratch·현재 token/물리 전투·수신 대여·종료 순서를 검사한다. 실제로 연결하지 않는 하위 본문은 명시 계약이다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {RootChallengeRuntime} from '../src/root/challenge-runtime.js';

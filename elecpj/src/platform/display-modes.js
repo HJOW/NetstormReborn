@@ -12,6 +12,7 @@ export function createDisplayExtensions(host, { getOutput = () => null, getPixel
     // 두 고정 IPC가 있는 경우에만 후보를 GPU 한도로 확인하고 메인에 등록한다.
     const capable = () => typeof host.display.setUpscaleModes === 'function' && typeof host.display.applyUpscale === 'function';
     const supportsUpscale = (width, height) => capable() && canUseUpscaleResolution(getOutput(), width, height, getPixelRatio(), getMaxCanvasPixels());
+    // 화면에서 쓸 수 있는 업스케일 해상도 목록을 구해 호스트에 알리는 함수이다.
     const candidates = () => {
         if (!capable()) return [];
         try { const sizes = availableUpscaleResolutions(getOutput(), getPixelRatio(), getMaxCanvasPixels()); host.display.setUpscaleModes(sizes); return sizes; }

@@ -44,6 +44,7 @@ function replayNameRow(row, lookup, commands) {
 test('AiUtilityCommandInput 원본 10.78 이름표 30행: 원래/대소문자·숫자/문자열 인자와 미등록의 큐 사건·고리 위치·진단이 일치한다', () => {
     const table = rows('ai-utility-names-x86.tsv'); const failures = [];
     assert.equal(table.length, 30);
+    // AI 일반 명령 이름표 관측 30행을 이름 조회 함수와 대조한다.
     for (const [index, row] of table.entries()) { const problems = replayNameRow(row, aiUtilityCommandScriptCode, [CREATE_INITIAL_GEYSERS_COMMAND, BRAIN_CRANK_MONEY_COMMAND, AI_PARAM_SET_COMMAND]); if (problems.length) failures.push(`${index}: ${problems.join(',')}`); }
     assert.deepEqual(failures.slice(0, 20), []);
     // 원문 보호 PE 초기값과 이름표(cpppj 의 GameMenuCommandValue 확인에 해당).
@@ -55,6 +56,7 @@ test('AiUtilityCommandInput 원본 10.78 이름표 30행: 원래/대소문자·�
 test('MakeAiCommandInput 원본 10.78 이름표 12행: 큐 사건·고리 위치·진단이 일치하고 첫 NUL 까지만 비교한다', () => {
     const table = rows('make-ai-names-x86.tsv'); const failures = [];
     assert.equal(table.length, 12);
+    // MakeAi 이름표 관측 12행을 대조한다.
     for (const [index, row] of table.entries()) { const problems = replayNameRow(row, makeAiCommandScriptCode, [MAKE_AI_COMMAND]); if (problems.length) failures.push(`${index}: ${problems.join(',')}`); }
     assert.deepEqual(failures.slice(0, 20), []);
     // 원문 stricmp 의 첫 NUL 종료 계약을 이름 조회에서도 고정한다(cpppj 직접 확인에 해당).
@@ -68,6 +70,7 @@ test('AiDebugCommandInput 원본 10.78 이름표 84행(옛 별칭 21행+실제 T
     // 옛 별칭 21행은 전부 미등록이어야 하고, 실제 이름 63행에는 등록 32행과 철자/공백이 어긋난 미등록 31행이 섞여 있다.
     for (const row of aliases) assert.equal(row[6], '-');
     assert.equal(current.filter((row) => row[6] !== '-').length, 32);
+    // AI 진단 이름표의 옛 별칭과 실제 Toggle 이름 관측을 대조한다.
     for (const [index, row] of [...aliases, ...current].entries()) { const problems = replayNameRow(row, aiDebugCommandScriptCode, [AI_REPORTING_COMMAND, DEBUG_SWITCH_COMMAND]); if (problems.length) failures.push(`${index}: ${problems.join(',')}`); }
     assert.deepEqual(failures.slice(0, 20), []);
     // 원문 stricmp 의 첫 NUL 종료를 공개 조회에서 고정한다(cpppj 직접 확인에 해당).
@@ -78,6 +81,7 @@ test('AiDebugCommandInput 원본 10.78 이름표 84행(옛 별칭 21행+실제 T
 test('이름표 독립 확인: 등록 이름과 한 글자라도 다른 근접 이름은 어떤 모듈의 조회에도 걸리지 않고 첫 NUL 앞만 비교한다', () => {
     // 실제 이름표에 없는 접두/접미/별칭/공백 변형이다(관측 fixture 가 담지 않은 근접 입력).
     const near = ['', ' ', 'Debug', 'Reporting', 'Crank', 'CrankMoney', 'AiParam', 'AiParamSets', 'CreateInitialGeyser', 'CreateInitialGeysersX', 'MakeAiX', 'XMakeAi', 'ToggleDebugX', ' ToggleDebug', 'ToggleReport'];
+    // 이름표에 없는 접두·접미·공백 변형이 모두 0xffffffff인지 확인한다.
     for (const name of near) {
         assert.equal(aiUtilityCommandScriptCode(name), 0xffffffff, name);
         assert.equal(makeAiCommandScriptCode(name), 0xffffffff, name);
@@ -94,6 +98,7 @@ test('이름표 독립 확인: 등록 이름과 한 글자라도 다른 근접 �
 test('ConfigurationCommandInput 원본 10.78 WinMain 우선순위 루프 96행: 요청 원값·OS 등급 정규화·설정 여부·선택 우선순위가 일치한다', () => {
     const table = rows('priority-loop-x86.tsv', 'name\t'); const failures = [];
     assert.equal(table.length, 96);
+    // 스레드 우선순위 관측 96행을 하나씩 재생해 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 17, `행 ${index}`);
         const problems = [];

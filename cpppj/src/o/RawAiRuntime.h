@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawAiBrain.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiRuntimeGlobals, AiRuntimeHooks, RawAiRuntime 형식이 있다.
 namespace netstorm::o {
 // 각 원본 조회 위치에서 현재 전역을 읽는다.
 struct AiRuntimeGlobals {

@@ -25,6 +25,7 @@ export function minimapGeometryView(fields = {}) {
 
 // signed 32비트 덧셈/뺄셈(원본 DWORD 감김)이다.
 const add = (a, b) => (a + b) | 0;
+// 원본처럼 32비트 부호 있는 정수로 감기는 뺄셈이다.
 const subtract = (a, b) => (a - b) | 0;
 // 정수 나눗셈은 0 방향 절삭이다.
 const divide = (a, b) => Math.trunc(a / b) | 0;
@@ -32,6 +33,7 @@ const divide = (a, b) => Math.trunc(a / b) | 0;
 function floatOfBits(bits) { const view = new DataView(new ArrayBuffer(4)); view.setUint32(0, bits >>> 0, true); return view.getFloat32(0, true); }
 // C++ std::min/std::max 의 NaN 처리(비교가 거짓이면 첫 인자)를 그대로 쓴다.
 const stdMin = (a, b) => (b < a ? b : a);
+// C++ std::max처럼 비교가 거짓이면 첫 인자를 돌려주는 최댓값 함수다.
 const stdMax = (a, b) => (a < b ? b : a);
 
 // 카메라의 현재 float 절삭과 viewport 원점의 정수 나눗셈을 먼저 더한 뒤 2 로 나눈다. 칸 배율이 0 이하이면 TypeError(C++ invalid_argument)다.

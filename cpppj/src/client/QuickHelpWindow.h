@@ -3,6 +3,7 @@
 #include "client/QuickHelpControl.h"
 #include "client/HtmlBodyGump.h"
 #include <optional>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 QuickHelpContentNode, QuickHelpWindowState, QuickHelpWindowHooks 등 형식이 있다.
 namespace netstorm::client {
 // 0xd0 창의 남은 필드다. 기존 제어/이력 입력도 같은 QuickHelpWindowNode 기본 주소를 빌린다.
 struct QuickHelpContentNode: QuickHelpWindowNode {

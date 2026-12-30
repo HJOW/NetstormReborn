@@ -18,12 +18,15 @@ LABELS = {'english': ('Knowledge', 'Back'), 'korean': ('지식', '뒤로'), 'jap
 class Probe:
     """판본 하나를 단계별로 몰며 본 것을 모은다."""
 
+    # 판본·언어·화면 크기를 기억하고 해당 게임 창을 띄운다.
     def __init__(self, which, out, language, size):
         self.which, self.language, self.size, self.seen, self.problems = which, language, size, {}, []
         self.game = Game(which, Path(out) / f'{language}-{which}', lang=language, size=size, extra=() if which == 'dn' else ('--no-audio',), mute=which == 'dn')
 
+    # 화면의 메뉴 정보를 MCP로 읽어 돌려준다.
     def view(self): return json.loads(self.game.call('netstorm_view', limit=1))
 
+    # 열려 있는 대화 창의 종류 목록을 돌려준다.
     def dialogs(self): return [item['kind'] for item in json.loads(self.game.call('netstorm_dialog'))['dialogs']]
 
     def items(self):
@@ -40,6 +43,7 @@ class Probe:
         """거짓이면 문제로 남긴다."""
         if not value: self.problems.append(name)
 
+    # 마우스를 구석으로 치운 뒤 화면을 저장한다.
     def shot(self, name): self.game.pointer(3, self.size[1] - 3, 6); self.game.shot(name)
 
     def cards(self):
@@ -108,6 +112,7 @@ def visit(probe, game):
 def compare(probes, out, names):
     """두 판본의 같은 장면에서 값이 다른 화소 수를 센다. 구름이 움직이는 장면도 있으므로 판정에는 쓰지 않고 적어만 둔다."""
     result = {}
+    # 장면 이름마다 두 판본의 그림을 열어 다른 화소 수를 센다.
     for name in names:
         first, second = (Path(probe.game.out) / f'{name}.png' for probe in probes)
         if not first.exists() or not second.exists(): continue
@@ -122,9 +127,12 @@ def main():
     """언어마다 두 판본을 동시에 돌리고 결과를 result.json에 남긴다. 문제가 있으면 1이다."""
     values = [value for value in sys.argv[1:] if value != '--mission']; out = Path(values[0]).resolve(); out.mkdir(parents=True, exist_ok=False)
     languages = values[1].split(',') if len(values) > 1 else ['korean']; size = tuple(map(int, values[2].split('x'))) if len(values) > 2 else (1024, 768); report, failed = {}, False
+    # 언어마다 두 판본을 몰아 문제와 관찰값의 일치 여부를 기록한다.
     for language in languages:
         probes = [Probe(which, out, language, size) for which in ('dn', 'cp')]; threads = [threading.Thread(target=drive, args=(probe, '--mission' in sys.argv)) for probe in probes]
+        # 두 판본의 조작 스레드를 동시에 시작한다.
         for thread in threads: thread.start()
+        # 두 조작 스레드가 끝날 때까지 기다린다.
         for thread in threads: thread.join()
         dn, cp = probes; same = {key: dn.seen.get(key) == cp.seen.get(key) for key in dn.seen | cp.seen}
         report[language] = {'problems': {probe.which: probe.problems for probe in probes}, 'same': same, 'differentPixels': compare(probes, out, ['main', 'help', 'opened', 'unit', 'closed', 'tip']), 'seen': dn.seen}

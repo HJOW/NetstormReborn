@@ -5,6 +5,7 @@
 #include <stdexcept>
 
 namespace netstorm::client { // 현재 bitmap은 원본 팔레트 인덱스 그대로 반환한다.
+// 섬 TYPE의 SHP 첫 프레임을 그려 원본 팔레트 번호의 지형 비트맵을 만든다.
 o::TerrainBitmapTexture ReadEditorIslandTexture(const GameAssets& assets,std::uint32_t type) {
     if (type<70 || type-70>=assets.Types().size()) throw std::out_of_range("섬 bitmap 현재 texture TYPE 범위");
     const auto& asset=assets.Types()[type-70];const auto& shape=assets.Shapes();const auto header=shape.SquidMetrics(asset.block,0);

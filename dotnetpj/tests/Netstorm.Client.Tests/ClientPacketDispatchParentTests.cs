@@ -3,6 +3,7 @@ using Netstorm.Core.Display;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientPacketDispatchParentTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 공통 패킷 분배 부모의 41h·로그인·Native gameplay·Carrier/Construction·장기 CS 설치를 검사하는 클래스다. 2026-11-23 0.897에서 R4-6 전송·수신 묶음용으로 추가하고 0.899에서 Native gameplay 묶음을, 0.964에서 Carrier/Construction 묶음을, 0.966에서 장기 CS 묶음(0x7b·0x7c)을 이었다.
@@ -139,6 +140,7 @@ public sealed class ClientPacketDispatchParentTests
         var dispatch = Build(scene, _ => { });
         uint[] c3 = [0x0c, 0x42, 0x4d, 0x55, 0x56, 0x57, 0x5a];
         uint[] mutable = [0x0c, 0x55, 0x56, 0x57, 0x16, 0x1c, 0x85];
+        // 지정한 패킷 종류의 수신 함수가 원본 주소인지 확인한다.
         foreach (uint type in c3)
         {
             Assert.Equal(0x004437f0u, dispatch.SnapshotReceiver(type)!.NativeEntry);
@@ -178,6 +180,7 @@ public sealed class ClientPacketDispatchParentTests
     {
         var scene = new Scene();
         var dispatch = Build(scene, _ => { });
+        // 송신 종류에 패킷 관찰자만 설치되었는지 확인한다.
         foreach (uint type in new uint[] { 0x2a, 0x2b, 0x67, 0x81 })
         {
             Assert.NotNull(dispatch.Registration(type).PacketObserver);
@@ -196,6 +199,7 @@ public sealed class ClientPacketDispatchParentTests
         Assert.Equal(1, dispatch.Registration(0x0b).Version);
         Assert.Equal(ushort.MaxValue, dispatch.Registration(0x0b).Length);
         Assert.Equal(0x004b3af0u, dispatch.SnapshotReceiver(0x0b)!.NativeEntry);
+        // 가변 길이 종류의 관찰자와 버전 등록을 확인한다.
         foreach (uint type in new uint[] { 0x3f, 0x30, 0x7a, 0x5f, 0x7d })
         {
             Assert.NotNull(dispatch.Registration(type).PacketObserver);

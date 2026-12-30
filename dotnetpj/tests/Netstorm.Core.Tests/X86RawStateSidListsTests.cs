@@ -1,6 +1,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawStateSidListsTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -47,6 +48,7 @@ public sealed class X86RawStateSidListsTests
     /// <param name="bytes">바꿀 물리 전체.</param>
     private static string SidListHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         var text = new System.Text.StringBuilder(bytes.Length * 2);
         // canary도 제외하지 않는다
@@ -209,6 +211,7 @@ public sealed class X86RawStateSidListsTests
         lists.Providers.Entries[255] = 0xfedcba98u;
         lists.Providers.Count = 3;
         lists.PrepareGeneralWorld();
+        // 일반 월드 준비 뒤 모든 객체 목록이 개수 0이고 항목이 비었는지 확인한다.
         foreach (RawPostPopList list in new[] { lists.Factories, lists.Dudes, lists.Outposts, lists.Providers, lists.Geysers, lists.Priests, lists.Residences, lists.Temples })
         {
             Assert.Equal(0u, list.Count);

@@ -1,6 +1,7 @@
 // 현재 원문 조회 순서와 번역/가상 효과 뒤 재조회를 보존한다.
 using Netstorm.Core.Original;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 WorldObjectMenuVariantHooks, WorldObjectMenuVariantCommands, RawWorldObjectMenuVariants 형식이 있다.
 namespace Netstorm.Client.Input;
 
 /// <summary>파생 메뉴의 실제 전역·조회·작성 장치다.</summary>
@@ -54,6 +55,7 @@ public static class WorldObjectMenuVariantCommands
     /// <summary>확인한 원문 주소만 동일 초기 ID로 돌려준다.</summary>
     public static uint? CommandValue(uint address)
     {
+        // 원본 주소에 해당하는 명령 코드를 찾아 돌려준다.
         foreach (var (source, code) in Commands) if (source == address) return code;
         return null;
     }
@@ -61,6 +63,7 @@ public static class WorldObjectMenuVariantCommands
     /// <summary>새 파생 명령이 같은 표를 공유하는지 판정한다.</summary>
     public static bool IsCommand(uint code)
     {
+        // 코드가 이 명령 표에 있는지 확인한다.
         foreach (var (_, value) in Commands) if (value == code) return true;
         return false;
     }
@@ -91,6 +94,7 @@ public sealed class RawWorldObjectMenuVariants
     private uint Read(int sid, int offset, int width)
     {
         ReadOnlySpan<byte> raw = Raw(sid); uint value = 0;
+        // width바이트를 리틀 엔디언으로 합쳐 값을 만든다.
         for (int index = 0; index < width; index++) value |= (uint)raw[offset + index] << (index * 8);
         return value;
     }
@@ -119,6 +123,7 @@ public sealed class RawWorldObjectMenuVariants
                 if (Global(0x5c85a4u) != 0)
                 {
                     (string Text, uint Address)[] rows = [("Set as Cracked", 0x542b5cu), ("Set as Normal", 0x542b60u), ("Set as Hard", 0x542b64u)];
+                    // 금 감·보통·강화 세 가지 다리 상태 메뉴 항목을 만든다.
                     foreach (var (text, address) in rows)
                     {
                         string label = Need(_hooks.Translate)(text);

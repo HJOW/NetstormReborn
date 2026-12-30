@@ -9,6 +9,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionAiImprovedTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>개선 AI 전략 판본의 세션 분배와 시험 전용 인자·덤프 행을 검사한다.</summary>
@@ -98,6 +99,7 @@ public sealed class HostSessionAiImprovedTests
             scene.Session.AllyDifficulty = () => level;
             change?.Invoke(scene.Session);
             Create(scene, level);
+            // 지정 플레이어 AI 두뇌의 자금 값을 읽는다.
             int Money(uint owner) => BinaryPrimitives.ReadInt32LittleEndian(scene.Session.AiBrainMemory.Bytes(scene.Session.AiBrains[owner]).AsSpan(0x22c));
             return (Money(2), Policy(scene.Session, 2), Money(4), Policy(scene.Session, 4));
         }

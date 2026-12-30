@@ -14,6 +14,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CleanupScene.
 namespace {
 // 원본 격리 입력 좌표이며 범위/분기를 여기서 예측하지 않는다.
 constexpr std::array<RawPathPoint,3> kCleanupCoordinates{{{40.75F,41.25F},{40.00004959106445F,41.00004959106445F},{40.000003814697266F,41.000003814697266F}}};
@@ -22,6 +23,7 @@ constexpr std::array<RawPathPoint,3> kCleanupCoordinates{{{40.75F,41.25F},{40.00
 template<class State> void BindCleanupBoss(State& state,const bool& current) { if constexpr (requires { state.sharedBoss=&current; }) state.sharedBoss=&current; }
 // 이전 State는 값형 읽기로 남겨 수정 전 실제 실패를 드러낸다.
 template<class State> bool CleanupBoss(const State& state) { if constexpr (requires { state.Boss(); }) return state.Boss();else return state.boss; }
+// 경로 cleanup 몸체와 공간·Kernel 소비자를 연결해 재생하는 장면이다.
 struct CleanupScene {
     OriginalEdition edition; // 원본 raw 슬롯/타입 폭을 선택한다.
     SidPool pool; // 부모/보조/nugget/신전/표면의 유일한 슬롯 저장소다.

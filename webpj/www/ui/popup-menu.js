@@ -83,6 +83,7 @@ export class PopupMenu {
 
     // (x, y) 를 포함하는 가장 위(나중에 연) 단계 번호를 돌려준다. 없으면 -1. 포함은 정수 경계의 [왼쪽, 오른쪽) × [위, 아래) 이다. (2026-10-29 WB03-F)
     _levelAt(x, y) {
+        // 나중에 연 단계부터 거꾸로 훑어 점을 포함하는 단계를 찾는다.
         for (let index = this.levels.length - 1; index >= 0; index -= 1) {
             const bounds = this.levels[index].list.bounds();
             if (x >= bounds.left && x < bounds.right && y >= bounds.top && y < bounds.bottom) return index;
@@ -117,8 +118,10 @@ export class PopupMenu {
         return null;
     }
 
+    // 포인터가 벗어났을 때 모든 단계의 목록에 알리고 바뀐 것이 있는지 돌려준다.
     pointerLeave() {
         let changed = false;
+        // 열린 단계마다 포인터 이탈을 전달하고 모양이 바뀌었는지 모은다.
         for (const level of this.levels) if (level.list.pointerLeave()) changed = true;
         return changed;
     }
@@ -170,6 +173,7 @@ export class PopupMenu {
 
     // 열려 있는 모든 단계를 아래(부모)에서 위(자식) 순서로 그린다. (2026-10-29 WB03-F)
     draw(surface) {
+        // 열린 단계의 목록을 부모부터 차례로 표면에 그린다.
         for (const level of this.levels) level.list.draw(surface, this.resources);
     }
 }

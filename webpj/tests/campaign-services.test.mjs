@@ -231,6 +231,7 @@ test('로그인 서비스: 주어진 칸만 담고 빈 칸은 비워 둔다', ()
 // 형식 검증: 알 수 없는 칸·함수 칸에 비함수·boolean 아님·상자 아님·객체 아님을 거부한다.
 test('로그인 서비스: 알 수 없는 칸과 잘못된 형식은 거부한다', () => {
     assert.throws(() => createCampaignLoginServices({ confgInt: () => 0 }), /알 수 없는 로그인 서비스 칸: confgInt/);
+    // 로그인 서비스의 함수 칸마다 함수가 아닌 값을 넣으면 거부되는지 확인한다.
     for (const name of CAMPAIGN_LOGIN_SERVICE_FUNCTIONS) assert.throws(() => createCampaignLoginServices({ [name]: 5 }), new RegExp(`${name} 은\\(는\\) 함수여야`));
     assert.throws(() => createCampaignLoginServices({ frameLoginTimer: 1 }), /boolean/);
     assert.throws(() => createCampaignLoginServices({ requestPhase: 5 }), /requestPhase 는 \{ value \} 상자/);

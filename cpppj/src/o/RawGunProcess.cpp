@@ -6,12 +6,14 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GunProcessState, GunProcessFields, RawGunProcess 등 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 같은 방향별 DWORD의 nonzero를 읽으며 기존 bool 표는 독립 입력 대조에만 남긴다.
 bool GunProcessState::IsAlly(std::uint32_t owner,std::uint32_t target) const {
     if (owner>=allies.size() || target>=allies.size()) throw std::out_of_range("Gun 현재 방향별 동맹 범위 오류");
     return allianceRead ? allianceRead(owner,target)!=0 : allies[owner][target];
 }
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, GetTime 등.
 namespace {
 // outer GunProcess 및 inner Baseprocess의 원본 필드 위치다.
 constexpr std::size_t kDirty=8,kTime=16,kTarget=24,kStage=28,kGroup=32,kInner=40,kForm=44,kParent=48;
@@ -35,12 +37,15 @@ double GetTime(std::span<const std::uint8_t> bytes) {
     const auto bits=static_cast<std::uint64_t>(Read(bytes,kTime))|(static_cast<std::uint64_t>(Read(bytes,kTime+4))<<32);
     return std::bit_cast<double>(bits);
 }
+// 프로세스 필드의 다음 시각 double을 두 DWORD로 나눠 써넣는다.
 void PutTime(GunProcessFields& fields,double value) {
     const auto bits=std::bit_cast<std::uint64_t>(value);Put(fields.bytes,kTime,static_cast<std::uint32_t>(bits));Put(fields.bytes,kTime+4,static_cast<std::uint32_t>(bits>>32));
 }
 // 다음 시각/상태/표적 변경은 해당 원본 dirty 비트만 OR한다.
 void Time(GunProcessFields& fields,double value) { fields.bytes[kDirty]|=2;PutTime(fields,value); }
+// 단계 값을 쓰고 해당 dirty 비트(8)를 켠다.
 void Stage(GunProcessFields& fields,std::uint32_t value) { fields.bytes[kDirty]|=8;Put(fields.bytes,kStage,value); }
+// 표적 SID를 쓰고 해당 dirty 비트(4)를 켠다.
 void Target(GunProcessFields& fields,Sid value) { fields.bytes[kDirty]|=4;Put(fields.bytes,kTarget,value.value,2); }
 // 현재 raw IEEE float 좌표를 읽는다.
 float Coordinate(std::span<const std::uint8_t> raw,std::size_t offset) { return std::bit_cast<float>(Read(raw,offset)); }

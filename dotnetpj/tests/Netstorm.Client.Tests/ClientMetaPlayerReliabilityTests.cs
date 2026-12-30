@@ -17,6 +17,7 @@ public sealed class ClientMetaPlayerReliabilityTests
     [Fact]
     public void MetaUsesCurrentWordsAndBounds()
     {
+        // 2번 참가자 기록의 메모리 구간을 돌려준다.
         byte[] storage = new byte[12 + 460]; ReadOnlyMemory<byte> Record(uint index) { Assert.Equal(2u, index); return storage.AsMemory(12, 460); }
         Assert.Equal(100u, ClientMetaPlayerReliability.Calculate(true, 2, Record));
         BinaryPrimitives.WriteUInt16LittleEndian(storage.AsSpan(12 + 0x54, 2), 3);

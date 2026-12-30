@@ -2,6 +2,7 @@
 #include "o/RawBattleBroadcast.h"
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBattleBroadcast 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 원본 packet86의 실제20BYTE 계약이며 미정 payload를 새 의미로 해석하지 않는다.
 void WriteFlyerCommandPacket(std::span<std::uint8_t> packet,Sid parent,std::uint32_t command) {

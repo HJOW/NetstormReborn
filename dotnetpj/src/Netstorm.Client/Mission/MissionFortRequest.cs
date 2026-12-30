@@ -3,6 +3,7 @@ using System.Text;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 캠페인 미션을 준비하고 진행하는 네임스페이스다. 이 파일에는 MissionFortRequestGlobals, MissionFortLoadRequest, MissionFortRequestHooks 등 형식이 있다.
 namespace Netstorm.Client.Mission;
 
 /// <summary>Client가 미션 요청과 이후 State 실행에 공유하는 현재 저장소다.</summary>
@@ -79,7 +80,9 @@ public sealed class MissionFortLoadRequest
 /// <summary>실제 요새 선택과 패킷 복제 효과다.</summary>
 public sealed class MissionFortRequestHooks
 {
+    /// <summary>요새 파일 선택을 요청하는 장치다.</summary>
     public Action<string>? SelectFort { get; init; }
+    /// <summary>바이트 문자열을 복제하고 그 토큰을 돌려주는 장치다.</summary>
     public Func<byte[], uint>? Duplicate { get; init; }
 }
 
@@ -102,7 +105,9 @@ public static class MissionFortRequest
     {
         ArgumentNullException.ThrowIfNull(pending); pending.Cancel("LoadMissionFort"); pending.Cancel("LoadMissionWorld"); request = null;
     }
+    /// <summary>장치 대리자가 없으면 예외를 던지고, 있으면 그대로 돌려준다.</summary>
     private static T Need<T>(T? value) where T : Delegate => value ?? throw new InvalidOperationException("Fort 요청 실제 효과 누락");
+    /// <summary>버퍼의 지정 위치에 32비트 값을 리틀 엔디언으로 쓴다.</summary>
     private static void Put(byte[] buffer, int offset, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(buffer.AsSpan(offset, 4), value);
 
     /// <summary>512바이트 물리 저장소에 원본의 네 클라이언트 슬롯을 만든다.</summary>
@@ -113,6 +118,7 @@ public static class MissionFortRequest
         BinaryPrimitives.WriteUInt16LittleEndian(packet.AsSpan(2), 86);
         Put(packet, 4, 0x82000004); packet[8] = packet[9] = 0; Put(packet, 10, 0); packet[14] = 1;
         string[] names = ["zsimpson", "jgreer", "kdemarest", "tbratton"];
+        // 네 클라이언트 슬롯의 번호와 이름을 패킷에 써 넣는다.
         for (int i = 0; i < names.Length; i++)
         {
             int offset = 15 + i * 71; packet[offset] = (byte)i; Put(packet, offset + 1, (uint)i + 1); Put(packet, offset + 5, 0);

@@ -19,7 +19,9 @@ import { InputCode, InputQueue } from '../../webpj/www/core/input-queue.js';
 import { Netstorm } from '../../webpj/www/netstorm.js';
 import { dispatchElectronBuildReplayKey, createBuildReplayExtensions } from '../src/platform/build-replay-runtime.js';
 import { createElectronPlatform } from '../src/platform/game-platform.js';
+// CommonJS 모듈을 불러오기 위한 require 함수이다.
 const require = createRequire(import.meta.url);
+// 시험에서 쓰는 건설 기록 파일 장치와 IPC 처리기이다.
 const { BuildReplayFile, makeBuildReplayHandler } = require('../main/build-replay-file.js');
 
 // 별도 풀·ProcessForm·Client 전역과 관찰 가능한 실제 Session 경계를 준비한다.

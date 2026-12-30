@@ -44,7 +44,9 @@ function truncate(value) {
 
 // 00432430: 같은 지도의 y 바깥/x 안쪽 순서 조회이며 축약 IslandList 나 Fort 파일의 과거 record 를 쓰지 않는다. 같은 섬의 첫 record 6 BYTE 사본을 돌려주고 없으면 0 이다. (2026-11-10 WB04-E223)
 export function fortTerritoryIslandRecord(chunks, island) {
+    // chunk 지도를 y 바깥쪽 순서로 훑어 해당 섬의 첫 record 를 찾는다.
     for (let y = 0; y < chunks.yLength; y += 1) {
+        // 한 줄의 x 칸을 훑어 섬 번호가 같은 record 의 사본을 돌려준다.
         for (let x = 0; x < chunks.xLength; x += 1) {
             const entry = chunks.at(x, y);
             if (((entry.island << 24) >> 24) === island) return Uint8Array.from(entry.record);
@@ -137,6 +139,7 @@ export class RawIslandPopulation {
         let result = 0;
         // 타입은 각 시도에 현재 값을 재조회하고, 기본 10회가 모두 0 일 때만 대체 TYPE 을 읽는다.
         for (let attempt = 0; attempt < ATTEMPTS && !result; attempt += 1) result = this.#placement.placeRandom(random, rectangle, region, 1, globals.primary() >>> 0, 0);
+        // 기본 TYPE 배치가 모두 실패하면 대체 TYPE 으로 다시 여러 번 시도한다.
         if (!result) for (let attempt = 0; attempt < ATTEMPTS && !result; attempt += 1) result = this.#placement.placeRandom(random, rectangle, region, 1, globals.fallback() >>> 0, 0);
         if (!result) need(hooks.assertion)(ISLAND_POPULATION_ASSERTION.missingPlacement);
         const position = need(hooks.position)(this.#candidate(result));
@@ -146,6 +149,7 @@ export class RawIslandPopulation {
         const type = raw[10];
         // 같은 새 객체의 현재 TYPE+118 을 직접 frame DWORD 에 쓴다(setter/표시 효과 없음).
         const frame = need(hooks.defaultFrame)(type) >>> 0;
+        // 새 객체의 기본 프레임을 프레임 DWORD 4바이트에 직접 쓴다.
         for (let index = 0; index < 4; index += 1) raw[FRAME_OFFSET + index] = (frame >>> (index * 8)) & 0xff;
         // 판정 뒤 현재 타입 getter 를 다시 읽고 비가상 HP setter 를 쓴다.
         if (need(hooks.hasHitPoints)(created)) setRawSquidHitPoints(this.#pool, created, need(hooks.typeHitPoints)(this.#pool.slot(created)[10]) | 0);
@@ -156,7 +160,9 @@ export class RawIslandPopulation {
     // 004324e0: 현재 실제 폭/높이를 y/x 순서로 읽고 일치한 6 BYTE 만 쓴다. 마지막 생산 통지는 실제 일치 청크가 없어도 실행한다. (2026-11-10 WB04-E223)
     #writeRecord(region, record) {
         if (!this.#islands.exists(region)) need(this.#hooks.assertion)(ISLAND_POPULATION_ASSERTION.recordMissing);
+        // 지도의 모든 chunk 를 훑어 해당 지역의 record 를 갱신한다.
         for (let y = 0; y < this.#target.yLength; y += 1) {
+            // 한 줄의 chunk 중 지역 번호가 같은 곳에 record 를 복사한다.
             for (let x = 0; x < this.#target.xLength; x += 1) {
                 const entry = this.#target.at(x, y);
                 if (((entry.island << 24) >> 24) === region) entry.record.set(record.subarray(0, RECORD_BYTES));

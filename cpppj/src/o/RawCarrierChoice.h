@@ -5,6 +5,7 @@
 #include "o/RawCarrierCandidateSort.h"
 #include "o/SquidPostPop.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CarrierChoiceState, CarrierChoiceHooks, RawCarrierChoice 형식이 있다.
 namespace netstorm::o {
 // 후보 평가가 읽는 현재 전역과 원본 임시 metric DWORD다.
 struct CarrierChoiceState {

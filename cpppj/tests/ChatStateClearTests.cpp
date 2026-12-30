@@ -15,6 +15,7 @@
 #include <string_view>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: ChatClearFields, ChatClearPut, ChatClearInput 등.
 namespace {
 using namespace netstorm::client;
 // 원시 마지막 칸도 유지하며 TSV와 입력의 구분자를 같은 방식으로 분리한다.

@@ -20,6 +20,7 @@ export class FloatingSpGump {
     #create; #hooks;
     // 필수 연결(reference 만 선택)이 하나라도 없으면 거부한다. 생성 상태와 안정된 노드/훅 저장소는 처리기보다 오래 살아야 한다.
     constructor(create, hooks = {}) {
+        // 비용 표시 Gump에 필요한 훅 함수가 모두 있는지 확인한다.
         for (const name of ['node', 'now', 'allocate', 'constructText', 'clearText', 'fitText', 'styledText', 'idle', 'redraw', 'kill', 'attach', 'deleteText']) if (typeof hooks[name] !== 'function') throw new TypeError('비용 표시의 실제 Gump/시계 연결 필요');
         this.#create = create; this.#hooks = hooks;
     }

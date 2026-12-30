@@ -1,3 +1,4 @@
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortRegionSaveHooks, RawFortRegionSave 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
@@ -77,6 +78,7 @@ public static class RawFortRegionSave
             int x = 0;
             if (width > 0)
             {
+                // 영역 청크의 칸을 훑어 저장 대상인 지역 값을 쓴다.
                 do
                 {
                     byte cell = NeedRegion(hooks.ChunkRegion)(x, y);

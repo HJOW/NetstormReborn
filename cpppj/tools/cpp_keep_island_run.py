@@ -49,13 +49,17 @@ def upgrade(args):
 
 
 if __name__ == '__main__':
+    # 출력 폴더, 확인 방식(승리·패배·업그레이드), 대상 스테이지 등 실행 인수를 정의하는 해석기다.
     parser = argparse.ArgumentParser(); parser.add_argument('out'); parser.add_argument('--mode', default='win', choices=('win', 'lose', 'upgrade')); parser.add_argument('--stages', default='1,2,3,4,5,6')
     parser.add_argument('--lang', default='korean'); parser.add_argument('--jobs', type=int, default=2); parser.add_argument('--frame-ms', type=int, default=100)
+    # 명령줄에서 해석한 실행 인수다.
     options = parser.parse_args(); sys.stdout.reconfigure(encoding='utf-8')
     if options.mode == 'upgrade': raise SystemExit(not upgrade(options))
+    # 확인할 스테이지 번호 목록과 실패한 스테이지 수다.
     numbers = [int(item) for item in options.stages.split(',')]; failed = 0
     # 게임을 셋 이상 한꺼번에 열면 색 캐시 파일을 두고 부딪칠 수 있어 기본은 두 개씩이다.
     with ThreadPoolExecutor(options.jobs) as pool:
+        # 스테이지들을 병렬로 실행하며 결과를 한 줄씩 출력하고 실패 수를 센다.
         for number, (good, state, seconds, free, errors) in zip(numbers, pool.map(lambda item: run(item, options), numbers)):
             failed += not good; print(f'{"통과" if good else "실패"} KeepIsland{number} {" ".join(state)} ({seconds}초) {free} {errors or ""}', flush=True)
     raise SystemExit(failed != 0)

@@ -3,6 +3,7 @@ using System.Text;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CanonTypeDecoderTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -244,6 +245,7 @@ public sealed class CanonTypeDecoderTests
                 }
             };
 
+            // 디코더의 프레임, 유효 여부, 좌표 비트를 문자열로 만든다.
             static string Snapshot(CanonDecoder decoder) => string.Create(
                 CultureInfo.InvariantCulture,
                 $"{decoder.Frame()},{(decoder.Valid() ? 1 : 0)},{BitConverter.SingleToUInt32Bits(decoder.X())},{BitConverter.SingleToUInt32Bits(decoder.Y())}");

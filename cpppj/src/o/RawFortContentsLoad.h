@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawMemStream.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortContentsLoadGlobals, FortContentsLoadType, FortContentsLoadAssertion 등 형식이 있다.
 namespace netstorm::o {
 // 같은Client현재변환표와checking조건만빌리며별도parsed타입표를만들지않는다.
 struct FortContentsLoadGlobals {

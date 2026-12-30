@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFlyerFrame 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Time 등.
 namespace {
 constexpr std::size_t kDirty=8,kHome=10,kTarget=12,kSpeed=16,kRadius=20,kLast=32,kReturn=40,kSearch=64,kInitialDelay=72,kAttack=80,kInitialized=84,kLanding=88,kAnimation=96,kLifetime=104; // outer 기준 BYTE 오프셋이며 표적 검색64와 최초20초 타이머72를 구별한다.
 constexpr double kRainDelay=0.10000000149011612; // 실제00509c58의 double이며0.1로 축약하지 않는다.

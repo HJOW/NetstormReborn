@@ -123,6 +123,7 @@ public sealed class HostHtmlWindows
         if (_fit is not null) throw new InvalidOperationException("HTML 전체 배치가 이미 연결되었다");
         if (!text.BelongsTo(this)) throw new ArgumentException("다른 HTML 소유자의 본문", nameof(text));
         _fitMapView = mapView;
+        // 설치된 지도 영역을 바탕으로 화면 맞춤에 쓰는 원본 전역 값을 돌려준다.
         uint Read(uint address)
         {
             ScreenRect view = (_fitMapView ?? throw new InvalidOperationException("HTML 현재 지도 영역 미설치"))();

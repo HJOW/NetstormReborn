@@ -1,5 +1,6 @@
 // 현재 표시 크기와 확대 선택의 제한된 조회·변경만 허용하는 동기 IPC 경계다.
 const { setExactContentSize } = require('./content-size.js');
+// 화면 크기·확대 설정을 다루는 동기 IPC 처리기를 만든다.
 function makeDisplayHandler({ store, current, getWindow, isTrustedSender, canUpscale = () => false, onError = null }) {
     const approved = new Set(); // 현재 최상위 문서가 확인한 큰 출력만 창 변경에 사용할 수 있다.
     // 임의 파일·부분 축·호출자·추가 인수를 파일 접근 전에 거부한다.

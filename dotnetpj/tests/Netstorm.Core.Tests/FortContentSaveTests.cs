@@ -4,6 +4,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortContentSaveTests, ContentStop, ContentCursor 등 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -65,6 +66,7 @@ public sealed class FortContentSaveTests
     /// <param name="bytes">표시할 바이트다.</param>
     private static string ContentHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder text = new();
         // 바이트마다 두 글자로 기록한다
@@ -289,6 +291,7 @@ public sealed class FortContentSaveTests
             ContentPut(Stream, 4, uint.Parse(row[3], CultureInfo.InvariantCulture));
             ContentPut(Stream, 8, uint.Parse(row[4], CultureInfo.InvariantCulture));
             ContentPut(Stream, 12, uint.Parse(row[5], CultureInfo.InvariantCulture));
+            // 모든 버퍼를 0xCC로 채워 초기화한다.
             foreach (byte[] buffer in Buffers)
             {
                 Array.Fill(buffer, (byte)0xcc);
@@ -296,6 +299,7 @@ public sealed class FortContentSaveTests
             // 원본 관측과 같은 초기 물리 자료다
             if (row[6] != "-")
             {
+                // 관측 행의 SID별 폼 기록을 차례로 읽는다.
                 foreach (string record in row[6].Split(';'))
                 {
                     string[] fields = record.Split(':');
@@ -309,6 +313,7 @@ public sealed class FortContentSaveTests
             }
             if (row[7] != "-")
             {
+                // 관측 행의 종류별 타입 기록을 차례로 읽는다.
                 foreach (string record in row[7].Split(';'))
                 {
                     string[] fields = record.Split(':');
@@ -319,12 +324,14 @@ public sealed class FortContentSaveTests
             }
             if (row[8] != "-")
             {
+                // 부모별 자식 목록 기록을 읽는다.
                 foreach (string record in row[8].Split(';'))
                 {
                     string[] fields = record.Split(':');
                     List<uint> sequence = Children[uint.Parse(fields[0], CultureInfo.InvariantCulture)] = [];
                     if (fields[1] != "-")
                     {
+                        // 쉼표로 구분된 자식 번호를 목록에 담는다.
                         foreach (string child in fields[1].Split(','))
                         {
                             sequence.Add(uint.Parse(child, CultureInfo.InvariantCulture));
@@ -334,6 +341,7 @@ public sealed class FortContentSaveTests
             }
             if (row[9] != "-")
             {
+                // 도중에 적용할 변경 기록을 읽어 둔다.
                 foreach (string record in row[9].Split(';'))
                 {
                     Mutations.Add(record.Split('/'));

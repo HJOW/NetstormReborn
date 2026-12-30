@@ -37,6 +37,7 @@ const textBytes = (text) => Buffer.from(text, 'utf8').toString('hex');
 
 // 원본 실행기에 공급한 동일 풀/TYPE/Deck/조회 입력이다(cpppj SyncScene). 실제 새 계산은 하지 않고 원본과 같은 경계 입력만 만든다. (2026-11-10 WB04-E216)
 class SyncScene {
+    // 관측 행의 입력으로 풀, 타입, finder, Deck 저장소를 준비한다.
     constructor(row) {
         this.pool = new SidPool(24000, { server: true });
         this.types = Array.from({ length: 188 }, () => ({ flags2: 0 }));
@@ -108,6 +109,7 @@ class SyncScene {
 test('생산 동기화: 원본 10.78 98입력의 호출 순서·인자와 풀 불변이 같다(BYTE seen 255/256/257 중복 포함)', { skip: !rows && '원본 fixture 없음' }, () => {
     assert.equal(rows.length, 98);
     let count = 0;
+    // 동기화 관측 행 98개를 실행해 풀 변화를 원본과 비교한다.
     for (const row of rows) {
         assert.equal(row.length, 8);
         const scene = new SyncScene(row);

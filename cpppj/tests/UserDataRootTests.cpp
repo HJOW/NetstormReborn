@@ -320,6 +320,7 @@ struct MenuProbe {
     int columns{};                                     // 만들어진 세로 열 수다.
     int invalidated{};                                 // invalidate 호출 횟수다.
     int reused{};                                      // 캐시 재사용(reuseCache) 호출 횟수다.
+    // 열 시작·무효화·캐시 재사용 횟수를 세는 메뉴 훅을 돌려준다.
     netstorm::client::TellMapMenuHooks Hooks() {
         netstorm::client::TellMapMenuHooks hooks;
         hooks.beginVertical = [this](auto) { ++columns; };

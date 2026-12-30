@@ -17,18 +17,25 @@ using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientNativeMetaObjectMenuGameTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>메타 객체 메뉴 열기가 실제 세션 이름·메뉴 장치를 구동하는지 검증한다.</summary>
 [Collection("ErrorLogSerial")]
 public sealed class ClientNativeMetaObjectMenuGameTests
 {
+    /// <summary>메타 객체 메뉴 시험에 쓰는 게임 장면이다.</summary>
     private sealed class Scene : IDisposable
     {
+        /// <summary>시험 대상 게임이다.</summary>
         public ClientHostGame Game { get; }
+        /// <summary>게임에 붙인 메인 메뉴다.</summary>
         public HostMainMenu Menu { get; }
+        /// <summary>게임의 객체 저장소와 표면 전역이다.</summary>
         public ClientSurfaceGlobals Surface { get; }
+        /// <summary>게임의 현재 미션 세션을 돌려주며 없으면 예외다.</summary>
         public HostSession Session() => typeof(ClientHostGame).GetField("_missionSession", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game) as HostSession ?? throw new InvalidOperationException("메타 Session 미설치");
+        /// <summary>객체 메뉴를 위한 선택 장치를 준비하고 제품의 메타 사건 갈고리를 만든다.</summary>
         public MetaEventHooks Hooks()
         {
             HostSession session = Session();
@@ -37,17 +44,21 @@ public sealed class ClientNativeMetaObjectMenuGameTests
             ((HostHtmlMenus)typeof(ClientHostGame).GetField("_htmlMenus", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!).BindObjectForms(Surface.Storage.GumpForms());
             return Game.BuildMetaEventHooks();
         }
+        /// <summary>게임의 입력 큐다.</summary>
         public InputQueue Queue { get; }
+        /// <summary>게임의 로컬 상태 전역을 돌려준다.</summary>
         public ClientLocalStateGlobals Local => typeof(ClientHostGame).GetField("_localState", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game) as ClientLocalStateGlobals ?? throw new InvalidOperationException("로컬 상태 미설치");
         /// <summary>같은 게임의 실제 메뉴 장치다. 2026-12-24 DN 2.416 시험에서 추가했다.</summary>
         public HostHtmlMenus Menus => typeof(ClientHostGame).GetField("_htmlMenus", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game) as HostHtmlMenus ?? throw new InvalidOperationException("메뉴 장치 없음");
         public bool MenuDirty => (bool)typeof(ClientHostGame).GetField("_menuDirty", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!;
+        /// <summary>임시 폴더와 화면, 게임을 갖춘 시험 장면을 만든다.</summary>
         public Scene()
         {
             Temp = new EditorTempRoot();
             var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!);
             var screen = new Screen(1024, 768);
             Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
+            // 메뉴 검색 시험에 쓰는 요새 이름이다.
             const string fortName = "BC1Menu";
             byte[] fort = startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!; Temp.Seed("d/" + fortName + ".fort", fort);
             startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
@@ -56,8 +67,11 @@ public sealed class ClientNativeMetaObjectMenuGameTests
             startup.Configuration.SetInt("SCREENW", 1024); startup.Configuration.SetInt("SCREENH", 768);
             Game.NativeOptions.Window.LogicalWidth = 1024; Game.NativeOptions.Window.LogicalHeight = 768;
             Game.NativeOptions.Window.PresentWidth = 1024; Game.NativeOptions.Window.PresentHeight = 768;
+            // 게임의 비공개 초기화 메서드를 이름으로 부른다.
             void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(Game, null);
+            // 게임의 비공개 필드를 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!;
+            // 게임의 비공개 필드에 값을 넣는다.
             void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Game, value);
             Init("PrepareNativeAssetTables");
             var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 }, _ => { });
@@ -120,14 +134,18 @@ public sealed class ClientNativeMetaObjectMenuGameTests
             Init("PrepareNativeFrameInput");
             Assert.True(Field<ClientSurfaceGlobals>("_surfaceGlobals").Storage.OwnerMode.Challenge);
         }
+        /// <summary>시험이 접속을 받는 데 쓰는 소켓이다.</summary>
         private Socket Listener { get; }
+        /// <summary>시험용 임시 편집 폴더다.</summary>
         private EditorTempRoot Temp { get; }
+        /// <summary>소켓, 게임, 임시 폴더를 차례로 해제한다.</summary>
         public void Dispose()
         {
             Listener.Dispose(); Game.Dispose(); Temp.Dispose();
         }
     }
 
+    /// <summary>지정한 타입과 번호의 전투 객체를 풀에 만들고 SID를 돌려준다.</summary>
     private static int BattleSid(HostSession session, uint battleType, ushort index)
     {
         int sid = session.Pool.Allocate(SidAllocation.Client);

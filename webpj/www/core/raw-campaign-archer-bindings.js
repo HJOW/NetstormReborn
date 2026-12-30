@@ -151,7 +151,9 @@ export class RawCampaignArcherBindings {
     handler(fallback = null) { return this.#disc.handler(fallback); }
     // 후속 연결이 같은 처리기와 Pool을 빌린다. (2026-11-16 WB04-E567)
     get animation() { return this.#animation; }
+    // 미사일 처리기를 후속 연결이 함께 쓸 수 있게 돌려준다.
     get missile() { return this.#missile; }
+    // core 가 가진 객체 풀을 돌려준다.
     get pool() { return this.#core.pool; }
 
     // 3b/3c 기본 생성 공장과 현재 PID decoder를 같은 World의 명시 Form에 연결한다. (2026-11-16 WB04-E567)

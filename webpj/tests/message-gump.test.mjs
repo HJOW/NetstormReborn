@@ -15,6 +15,7 @@ import { readGameTimeSeconds } from '../www/core/game-time-display.js';
 const TOKEN = 0x12401000; const CANARY = 0xa5a5a5a5;
 // 원문 바이트 문자열과 double의 hex 표시다.
 const hex = (text) => Buffer.from(text, 'latin1').toString('hex');
+// double 값을 little endian 8바이트의 16진 문자열로 바꿔 돌려준다.
 const doubleHex = (value) => { const data = Buffer.alloc(8); data.writeDoubleLE(value); return data.toString('hex'); };
 // 독립 fixture 행만 읽는다. 제품 출력으로 기대값을 만들지 않는다.
 const rows = (file) => fs.readFileSync(path.join(REPO_ROOT, 'cpppj/tests/fixtures', file), 'utf8').trimEnd().split(/\r?\n/).filter((line) => line && !line.startsWith('#')).map((line) => line.split('\t'));
@@ -127,6 +128,7 @@ test('일반 안내의 Idle 미연결은 wall 조회 전이며 기존 Warning/�
 // 피격·Spell 획득(12~14)은 원문 문구·10초·Idle, Cheated(15)는 경고음 뒤 현재 Player 색·이름·기한 없음, 19는 거부한다(cpppj 1566, 2026-12-24 WB E3008).
 test('MessageGump_AttackSpellCheated: 12~15는 원문 문구와 기한을 따른다', () => {
     const cases = [[12, 1, '~E~rYour island is under attack!', 0, 12.5], [13, 1, '~E~rYour units are under attack!', 0, 12.5], [14, 1, '~E~rA Spell was collected ', 0, 12.5], [15, 3, '~E~wcurrent~w Cheated', 1, 0]];
+    // 종류 12~15 경우마다 상태 메시지를 만들어 문구, 경고음, 기한을 확인한다.
     for (const [kind, player, expected, sounds, deadline] of cases) {
         const node = new MessageGumpNode(), name = new Uint8Array(40); name.set(Buffer.from('before\0', 'latin1')); let shown = null, sound = 0, idle = 0;
         const hooks = { node: () => node, constructText: () => {}, challenge: () => 0, playerName: () => {}, playerText: () => name,

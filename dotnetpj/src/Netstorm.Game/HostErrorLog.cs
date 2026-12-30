@@ -2,6 +2,7 @@
 // 2026-11-11 0.361에서 cpppj app/main.cpp의 SetupErrorLog·RecordTopLevelFailure를 이식했다.
 using Netstorm.Client;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostErrorLog 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>
@@ -79,6 +80,7 @@ public static class HostErrorLog
     /// <returns>보여줄 메시지다.</returns>
     public static string RecordUnknownFailure()
     {
+        // 형식을 알 수 없는 예외로 종료할 때 남기는 안내 문구다.
         const string what = "알 수 없는 형식의 예외로 종료합니다";
         ErrorLog.RecordException("main 최상위", new InvalidOperationException(what), LogLevel.Fatal);
         string file = ErrorLog.CurrentFile();

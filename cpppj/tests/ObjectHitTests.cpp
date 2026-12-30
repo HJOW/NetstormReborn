@@ -23,8 +23,8 @@ TEST_CASE(ObjectHit_ReplaysNative608PixelBranchesAndCallOrder) { // 원문좌표
     CHECK(count==608 && accepted>0 && accepted<count);
 }
 
-TEST_CASE(ObjectHit_RequiresOnlyReachedDrawingAndRejectsInvalidHeader) { // opaqueは描画不要であり負点/200外の呼出差を検査する。
-    SidPool pool(OriginalEdition::Patch1078,24000,true);std::vector<RiftTypeRecord> types(188);std::vector<SquidDisplayShape> shapes(188);const Sid sid{50}; // 選択対象の実体は合成TYPE80だ。
+TEST_CASE(ObjectHit_RequiresOnlyReachedDrawingAndRejectsInvalidHeader) { // 불투명 판정은 그리기가 필요 없으며 음수 점/200 밖의 호출 차이를 검사한다.
+    SidPool pool(OriginalEdition::Patch1078,24000,true);std::vector<RiftTypeRecord> types(188);std::vector<SquidDisplayShape> shapes(188);const Sid sid{50}; // 선택 대상의 실체는 합성 TYPE80이다.
     auto bytes=pool.Slot(sid);std::span<std::uint8_t> raw{const_cast<std::uint8_t*>(bytes.data()),bytes.size()};std::fill(raw.begin(),raw.end(),std::uint8_t{});raw[10]=80;shapes[80]={1,true,{{20,20,0,0}}};types[80].flags1=0x800000;
     ObjectHitHooks hooks;hooks.frame=[](Sid) { return 0; };CHECK(RawObjectHit(pool,types,shapes,hooks).Hit(sid,1,1,{0,0}));
     types[80].flags1=0;CHECK(!RawObjectHit(pool,types,shapes,hooks).Hit(sid,-1,-1,{0,0}));CHECK(Throws([&] { static_cast<void>(RawObjectHit(pool,types,shapes,hooks).Hit(sid,200,200,{0,0})); }));

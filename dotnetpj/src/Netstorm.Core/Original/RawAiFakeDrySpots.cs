@@ -2,6 +2,7 @@
 using System.Buffers.Binary;
 using System.Text;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiFakeDryLog, AiFakeDryGlobals, AiFakeDryScore 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 가짜 부족 좌표 모듈을 담는 네임스페이스다. 2026-11-25 R4-5b 가짜 부족 좌표 이식에서 추가됐다.

@@ -50,6 +50,7 @@ function loadFixture() {
         if (row[0] === 'Codes') {
             assert.equal(row[2].length % 8, 0);
             const list = [];
+            // 8자씩 끊은 16진 문자열에서 side, variant, flags를 읽어 프레임 코드 목록을 만든다.
             for (let index = 0; index < row[2].length; index += 8) {
                 const byte = (n) => Number.parseInt(row[2].slice(index + n * 2, index + n * 2 + 2), 16);
                 list.push({ side: byte(0), variant: byte(1), flags: byte(3) });
@@ -59,6 +60,7 @@ function loadFixture() {
     }
     return { codes, rows };
 }
+// 프레임 코드 표와 관측 행을 담은 fixture를 한 번 읽어 둔다.
 const fixture = loadFixture();
 
 // 실행기의 객체 번호 50 까지 client 슬롯을 확보한 장면이다. (2026-11-08 WB04-E62)
@@ -129,6 +131,7 @@ test('PathAnimation: 배열 밖 입력은 가상 효과/슬롯 변경 전에 거
     assert.ok(throws(() => new RawPathAnimation(scene.pool, scene.frames, { ...scene.hooks(), repop: undefined })));
     scene.prepare(codes, 0, 0, 3);
     const animation = new RawPathAnimation(scene.pool, scene.frames, scene.hooks());
+    // stop이 거부되고 슬롯과 기록이 그대로인지 확인하는 함수이다.
     const reject = (sid) => {
         const before = hex(scene.pool.slot(SOURCE));
         assert.ok(throws(() => animation.stop(sid)));

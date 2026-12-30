@@ -22,8 +22,11 @@ import {
 
 // 원본 관측 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-13 WB04-E380)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 원본 DrawWater의 그리기 관측 행이다. 파일이 없으면 해당 검사를 건너뛴다.
 const drawRows = fixture('draw-water-x86.tsv');
+// DrawWater의 입력 처리 관측 행이며 원본 결과 대조에 쓴다.
 const inputRows = fixture('draw-water-input-x86.tsv');
+// DrawWater의 이름 관련 관측 행이며 원본 결과 대조에 쓴다.
 const nameRows = fixture('draw-water-names-x86.tsv');
 
 // Native 표면과 같은 폭/행 padding 이다. (2026-11-13 WB04-E380)
@@ -33,6 +36,7 @@ const PITCH = 100;
 
 // 16진 문자열을 바이트 배열로(한 글자 한 바이트 문자열이 필요하면 text) 바꾼다. (2026-11-13 WB04-E380)
 const unhex = (text) => Uint8Array.from(Buffer.from(text, 'hex'));
+// 16진 문자열을 바이트 하나가 한 글자인 문자열로 바꾼다.
 const hexText = (text) => Array.from(Buffer.from(text, 'hex'), (byte) => String.fromCharCode(byte)).join('');
 // 사각형 직렬화이다. (2026-11-13 WB04-E380)
 const rectText = (rect) => `${rect.left}:${rect.top}:${rect.right}:${rect.bottom}`;
@@ -46,6 +50,7 @@ function createDrawing(input) {
     };
     const cellX = Number(input[1]);
     const cellY = Number(input[2]);
+    // 렌더러와 스냅숏 양쪽의 8, 12바이트 위치에 같은 칸 좌표를 써 넣는다.
     for (const view of [drawing.renderer, drawing.snapshot]) {
         view.data.setInt32(8, cellX, true);
         view.data.setInt32(12, cellY, true);

@@ -49,12 +49,14 @@ public static class UtilityCommandInput
     {
         ArgumentNullException.ThrowIfNull(name);
         char[] lowered = new char[name.Length];
+        // 명령 이름을 ASCII 소문자로 바꿔 조회용으로 만든다.
         for (int index = 0; index < name.Length; index++)
         {
             lowered[index] = AsciiLower(name[index]);
         }
 
         string key = new(lowered);
+        // 명령 이름 표에서 일치하는 이름의 코드를 찾는다.
         foreach ((string text, uint code) in Table)
         {
             if (key == text)
@@ -73,6 +75,7 @@ public static class UtilityCommandInput
     public static bool IsUtilityCommand(uint code)
     {
         code &= 0x03ffffffu;
+        // 코드가 설정 명령 표에 있는지 확인한다.
         foreach ((string _, uint value) in Table)
         {
             if (code == value)

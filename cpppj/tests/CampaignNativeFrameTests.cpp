@@ -8,6 +8,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CampaignNativeCodes, CampaignNativeEvents, CheckCampaignNativeFrame.
 namespace {
 // 실제 원본 입력과 같은 A..F의8프레임 코드 구간을 공급한다.
 RiftTypeFrames CampaignNativeCodes() {

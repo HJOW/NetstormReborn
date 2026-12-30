@@ -5,6 +5,7 @@
 #include "o/RawCanonPixelShape.h"
 #include "o/CanonTypeDecoder.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 InventoryItemType, InventoryItemCell, InventoryItemState 등 형식이 있다.
 namespace netstorm::client {
 // TYPE+11c는 gumpFrame이다. +118 defaultFrame/+128 baseFrame과 구별한다.
 struct InventoryItemType {

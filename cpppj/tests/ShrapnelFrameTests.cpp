@@ -3,6 +3,7 @@
 #include "o/RawShrapnelFrame.h"
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Decode, Append, Float 등.
 namespace {
 // 원본 장치 입력의 폭/높이/padding 포함 행 폭이다.
 constexpr std::int32_t kWidth=64,kHeight=48,kPitch=68;

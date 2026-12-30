@@ -2,6 +2,7 @@
 #include "RawSceneSupport.h"
 #include "o/RawFenceTarget.h"
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FenceFixture.
 namespace {
 // 원본 관찰과 같은 실제 server SID의 역할 순서다.
 constexpr std::array<std::uint16_t,8> kIds{15000,15001,15002,15003,15004,15005,15006,15007};

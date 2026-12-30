@@ -1,6 +1,7 @@
 // 원본43c010의 커서 파괴/불법/글자 그림자 세 색 변환표다.
 #pragma once
 #include "client/Renderer.h"
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 PreviewColorMaps 형식이 있다.
 namespace netstorm::client {
 // 각 표는 현재 파일 논리 팔레트의256개 소스 번호를 출력 번호로 바꾼다.
 struct PreviewColorMaps {

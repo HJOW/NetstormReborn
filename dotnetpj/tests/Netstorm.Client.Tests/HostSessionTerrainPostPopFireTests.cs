@@ -90,8 +90,10 @@ public sealed class HostSessionTerrainPostPopFireTests
         Place(session.Pool, 50, 157, 8.0f, 8.0f, 5, 0x00506f08u);
         ChainHead(hash, session.Pool, 50, 8.0f, 8.0f);
         int next = 60;
+        // 3x3 지지 영역의 X 칸을 돈다.
         for (int cx = 8; cx <= 10; cx++)
         {
+            // 3x3 영역에서 모서리인 (10,10)과 (8,8) 칸을 빼고 지지 객체를 놓는다.
             for (int cy = 8; cy <= 10; cy++)
             {
                 if ((cx == 10 && cy == 10) || (cx == 8 && cy == 8))

@@ -5,6 +5,7 @@
 #include "o/RawCanonPixelShape.h"
 #include "o/RawPlayerPlacementAnchor.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CanonPlacementPipelineState, CanonPlacementPipelineData, RawCanonPlacementPipeline 형식이 있다.
 namespace netstorm::o {
 // 일반 타입·패턴 배치 처리 흐름 처리 중 조회·갱신하는 상태 묶음이다.
 struct CanonPlacementPipelineState {
@@ -54,8 +55,11 @@ public:
         CanonPlacementPipelineState& state);
     // 내부 훅이 모듈 주소를 참조하므로 복사/이동으로 참조를 무효화하지 않는다.
     RawCanonPlacementPipeline(const RawCanonPlacementPipeline&)=delete;
+    // 내부 훅이 모듈 주소를 참조하므로 복사 대입을 금지한다.
     RawCanonPlacementPipeline& operator=(const RawCanonPlacementPipeline&)=delete;
+    // 내부 훅의 주소 참조가 무효가 되지 않도록 이동 생성을 금지한다.
     RawCanonPlacementPipeline(RawCanonPlacementPipeline&&)=delete;
+    // 내부 훅의 주소 참조가 무효가 되지 않도록 이동 대입을 금지한다.
     RawCanonPlacementPipeline& operator=(RawCanonPlacementPipeline&&)=delete;
     // 공통 전역의 중복 표현을 현재 값으로 맞춘 뒤 실제 접두부터 최종 반환까지 실행한다.
     bool MayPlace(CanonPlacementQuery query);

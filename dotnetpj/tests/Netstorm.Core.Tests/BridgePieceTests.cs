@@ -3,6 +3,7 @@ using Netstorm.Assets;
 using Netstorm.Core.Bridges;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 BridgePieceTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>다리 조각 모양·추첨·회전·생산 칸 규칙 테스트 (docs/exe/bridge-pieces.md)</summary>
@@ -60,6 +61,7 @@ public sealed class BridgePieceTests
         // 모든 회전 번호와 글자 조합을 비트 회전과 비교한다
         for (int rotation = 0; rotation < BridgeDirections.RotationCount; rotation++)
         {
+            // 모든 다리 글자를 회전시켜 비트 회전 결과와 같은지 확인한다.
             for (char letter = BridgeDirections.FirstLetter; letter <= BridgeDirections.LastLetter; letter++)
             {
                 BridgeLinks rotated = BridgeDirections.RotateLinks(BridgeDirections.ToLinks(letter), rotation);
@@ -78,6 +80,7 @@ public sealed class BridgePieceTests
         // 모양 26개 × 회전 4개를 모두 검사한다
         foreach (BridgePattern pattern in BridgePatternCatalog.Patterns)
         {
+            // 모든 조각 무늬의 모든 회전을 검사한다.
             for (int rotation = 0; rotation < BridgeDirections.RotationCount; rotation++)
             {
                 var piece = new BridgePiece(pattern.Index, rotation);
@@ -88,6 +91,7 @@ public sealed class BridgePieceTests
                 {
                     Assert.InRange(x, 0, piece.Width - 1);
                     Assert.InRange(y, 0, piece.Height - 1);
+                    // 칸의 네 방향을 돌며 이웃 칸과 연결이 서로 맞는지 확인한다.
                     foreach (BridgeLinks direction in directions)
                     {
                         (int dx, int dy) = BridgeDirections.Offset(direction);
@@ -124,8 +128,10 @@ public sealed class BridgePieceTests
         // 모양·회전마다 칸의 세 상태 프레임을 찾는다
         foreach (BridgePattern pattern in BridgePatternCatalog.Patterns)
         {
+            // 모든 조각 무늬의 모든 회전을 검사한다.
             for (int rotation = 0; rotation < BridgeDirections.RotationCount; rotation++)
             {
+                // 조각의 각 칸에 보통, 금 간, 강화 프레임이 모두 있는지 확인한다.
                 foreach (PlacedBridgeCell placed in new BridgePiece(pattern.Index, rotation).Cells())
                 {
                     Assert.True(BridgeFrames.Find(frames, placed.Cell) >= 0, $"{placed.Cell}");

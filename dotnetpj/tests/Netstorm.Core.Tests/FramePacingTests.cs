@@ -1,5 +1,6 @@
 using Netstorm.Core.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FramePacingTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>화면 루프 속도 규칙 테스트 (원본 메인 루프의 프레임 제한 방식, docs/exe/main-loop.md 4절)</summary>

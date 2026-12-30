@@ -5,6 +5,7 @@
 // 2026-11-11 사전 구현을 바탕으로 0.687에서 공유 값 snapshot과 결정적 콜백 반납을 검증한다.
 using Netstorm.Core.Original;
 
+// 멀티플레이 연결과 패킷의 네임스페이스다. 이 파일에는 PacketLengths, PacketConnection, PacketDelayEnqueue 등 형식이 있다.
 namespace Netstorm.Net;
 
 // 패킷 등록 범주를 담는 네임스페이스다. 2026-11-11 멀티플레이 사전 구현에서 추가됐다.

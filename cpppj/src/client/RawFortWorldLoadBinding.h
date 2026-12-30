@@ -3,6 +3,7 @@
 #include "client/RawNormalTerrainWorldBinding.h"
 #include "o/RawFortWorldLoad.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MakeFortWorldLoadBinding 함수가 있다.
 namespace netstorm::client {
 // moneyStream/selectMeta/metaStream은매호출의현재Template와같은전역을기존소비자에선택해야한다.
 // 군도/Island0 Populate/TypeNames 전신/부모getter/UI는미복원범위를명시한기존필수hooks로남는다.

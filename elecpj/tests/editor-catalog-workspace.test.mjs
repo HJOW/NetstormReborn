@@ -177,6 +177,7 @@ test('이관 복사 실패: 양보 뒤 원래 오류·부분 장부 보존', (t)
     const env = environment(t), io = Object.create(fs); let count = 0;
     // 다섯 번째 실제 파일 복사만 실패시켜 첫4개의 진행 화면은 정상 입력으로 남긴다.
     io.copyFileSync = (...args) => { if (++count === 5) throw new Error('다섯 번째 복사 거부'); return fs.copyFileSync(...args); };
+    // 복사 실패 시험용 맵 파일 아홉 개를 준비한다.
     for (let index = 0; index < 9; index++) env.seed('d/Map' + index + '.fort');
     const owner = env.open({ io }), iterator = owner.importSteps('d/*.fort'); assert.equal(iterator.next().value.completed, 4);
     assert.throws(() => iterator.next(), /다섯 번째 복사 거부/u);
@@ -186,6 +187,7 @@ test('이관 복사 실패: 양보 뒤 원래 오류·부분 장부 보존', (t)
 // 마지막100% 뒤 장부 오류도 성공으로 반환하지 않는다. 기존 owner 재사용 금지와 반납을 유지한다.
 test('이관 장부 실패: 마지막 진행 뒤 오류·owner 재사용 거부', (t) => {
     const env = environment(t), io = Object.create(fs); io.renameSync = () => { throw new Error('최종 장부 거부'); };
+    // 장부 저장 실패 시험에 쓸 맵 파일 다섯 개를 준비한다.
     for (let index = 0; index < 5; index++) env.seed('d/Map' + index + '.fort');
     const owner = env.open({ io }), iterator = owner.importSteps('d/*.fort'); assert.equal(iterator.next().value.completed, 4); assert.deepEqual(iterator.next().value, { completed: 5, total: 5 });
     assert.throws(() => iterator.next(), /최종 장부 거부/u); assert.throws(() => owner.needsImport('d/*.fort'), /재사용 금지/u);

@@ -17,6 +17,7 @@ std::uint32_t SpInitNumber(const std::string& field) { return static_cast<std::u
 struct SpInitStop:std::exception {}; // operator_new 정상 반환 전 중단하는 명시 검사 입력이다.
 }
 
+// 원본 SP 초기화의 48개 할당 관측을 재생해 대조한다.
 TEST_CASE(ClientSpGlobals_ReplaysNativeInitializationAllocations48) {
     std::ifstream input(NETSTORM_SP_INITIALIZATION_FIXTURE);if (!input) throw std::runtime_error("SP 초기화 fixture 없음");std::string line;std::getline(input,line);std::size_t rows{};
     while (std::getline(input,line)) { // 두 x87 모드와 첫/재초기화의 정상/중단을 빠짐없이 실행한다.
@@ -34,6 +35,7 @@ TEST_CASE(ClientSpGlobals_ReplaysNativeInitializationAllocations48) {
     CHECK(rows==48);
 }
 
+// 명시적으로 시작한 SP 저장소가 같은 난수와 장기 추적값 참조를 쓰는지 검사한다.
 TEST_CASE(ClientSpGlobals_ExplicitStartupUsesSameRandomAndLongLivedTracking) {
     auto random=std::make_shared<netstorm::client::ClientRandomGlobals>();std::uint32_t timeCalls{},allocations{};random->GameMode()=7;
     auto owner=std::make_shared<netstorm::client::ClientSpGlobals>(random,[&] { ++timeCalls;return 946684800; },[&](auto bytes) { CHECK(bytes.size()==36);std::fill(bytes.begin(),bytes.end(),static_cast<std::uint8_t>(++allocations)); });
@@ -43,6 +45,7 @@ TEST_CASE(ClientSpGlobals_ExplicitStartupUsesSameRandomAndLongLivedTracking) {
     auto retained=owner;owner.reset();CHECK(&retained->Store()==&store && &store.TrackingOffsetCurrent()==tracking && store.Get(1)==0x44960000U && timeCalls==1 && allocations==32); // 소비자 교체나 읽기 조회는 재시드를 추가하지 않는다.
 }
 
+// Client 생성과 getter 호출만으로는 SP가 초기화되지 않는지 검사한다.
 TEST_CASE(ClientSpGlobals_ActualClientCreationAndGetterDoNotInitialize) {
     netstorm::client::ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();std::shared_ptr<netstorm::client::ClientSpGlobals> retained;
     { netstorm::client::Client client(options);retained=client.SpGlobals();CHECK(retained->RandomGlobals()==client.RandomGlobals() && !retained->Store().Initialized() && client.RandomGlobals()->Game().State()==55 && client.RandomGlobals()->CrtState()==1);retained->Store().Initialize();retained->Store().Set(1,0x447a0000U); }

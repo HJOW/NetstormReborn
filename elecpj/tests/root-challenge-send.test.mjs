@@ -41,5 +41,6 @@ test('명령 페이지 객체/길드98BYTE의 실제 미작성 입력을 보존�
 });
 
 test('실제 CCh token TCP에서13BYTE 로그인 응답과41h observer 최종 길이/메시지 전체 wire를 전송한다',async(t)=>{
+    // 시험용 소켓 장치를 만들고 종료 때 저장소, 전송, 소켓을 모두 반납하도록 예약한다.
     const devices=[],make=()=>{const socket=new RootSocketDevice();devices.push(socket);return socket;},s=scene(t,{createSocket:make}),server=make(),peer=make();t.after(async()=>{s.store.dispose();s.transport.dispose();for(const socket of devices)socket.close();await Promise.all(devices.map((socket)=>socket.waitClosed()));});assert.equal(await server.listen(0),true);const local=server.localAddress();assert.equal(await peer.connectStream(new RootAddressCodec().parse('tcp,127.0.0.1:'+((local[2]<<8)|local[3])+',c')),true);const accepted=await until(()=>{const value=server.accept();return value.result===1&&value.device;});devices.push(accepted);const token=s.transport.adoptTransferredStream(accepted);put(s.store.bytes(s.challenge),0x2adc,token);put(s.runtime.player(s.challenge,1),4,42);put(s.runtime.player(s.challenge,1),0x64,1);s.runtime.installPacketObservers();await s.runtime.invoke('loginReply',token,1,42);assert.deepEqual([...await receive(peer,13)],[1,0x1d,13,0,10,0,71,0,42,0,0,0,1]);await s.runtime.invoke('message',s.challenge,1,'x',Uint8Array.of(0),false);assert.deepEqual([...await receive(peer,22)],[3,0x41,22,0,255,1,0,0,0,0,1,0,2,0,1,0,120,0,42,0,0,0]);
 });

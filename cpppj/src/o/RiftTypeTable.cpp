@@ -13,7 +13,9 @@
 #include <regex>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RiftTypeTable 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: BuiltinName, FlagWord, ZOrderName.
 namespace {
 // 패치판 타입 수(DAT_00541348의 초기값 188)와 CD판 타입 수(DAT_0051cbf0 = 171).
 constexpr std::size_t kPatchTypeCount = 188;
@@ -80,7 +82,7 @@ constexpr std::array<FlagWord, 48> kFlagWords{{
     {"focus", 0, 0, true}, {"guy", 0, 0x400, true}, {"geyser", 0, 0x10000000, true},
     {"flyer", 0, 0x100000, false}, {"residence", 0, 0x40000000, true}, {"fringe", 0, 0x1000, false},
     {"priest", 0, 0x200000, false}, {"dais", 0, 0x400000, false}, {"altar", 0, 0x80000000, false},
-    // `predictable`은 +0x1e8에 99를 OR 한다. 그 필드는 아직 옮기지 않아 비트 없이 둔다.
+    // `predictable`은 +0x1e8에 99를 OR 한다. 여기서는 그 필드를 채우지 않아 비트 없이 둔다.
     {"predictable", 0, 0, false},
 }};
 

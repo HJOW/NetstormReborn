@@ -16,10 +16,14 @@ values = [0.0, -0.0, 0.001, 0.005, 0.05, 0.15, 0.25, 1.25, 1.75, 2.25, 2.35, 3.0
 patterns = ['%2.1f %s', '%08.1f %s', '%+8.1f %s', '%#3.0f %s', '%-8.2f %s', '%.6f %s']
 rows = ['# Windows msvcrt _snprintf 참조; 원본 게임/PE 오라클이 아님', '# float32bits\tpattern\tUTF-8 output hex']
 for value in values:  # 동일한 float32 비트를 저장하고 double로 승격해 varargs에 전달한다.
+    # float 값을 리틀 엔디언 32비트 바이트로 만든다.
     packed = struct.pack('<f', value)
+    # 32비트로 반올림한 값을 다시 읽어 C 함수에 넘길 double 값으로 쓴다.
     promoted = struct.unpack('<f', packed)[0]
     for pattern in patterns:  # 허용된 f/s 두 인자 종류만 C 함수에 전달한다.
+        # _snprintf 결과를 받을 512바이트 버퍼다.
         output = ctypes.create_string_buffer(512)
+        # CRT의 _snprintf를 호출해 쓴 글자 수를 받는다.
         count = snprintf(output, ctypes.c_size_t(len(output)), pattern.encode('ascii'), ctypes.c_double(promoted), ctypes.c_char_p(b'Buttons'))
         if count < 0 or count >= len(output):
             raise RuntimeError('CRT 참조 출력 길이 오류')
@@ -33,7 +37,9 @@ get_module = ctypes.windll.kernel32.GetModuleFileNameW
 get_module.argtypes = [ctypes.c_void_p, ctypes.c_wchar_p, ctypes.c_uint]
 module_path = ctypes.create_unicode_buffer(32768)
 get_module(crt._handle, module_path, len(module_path))
+# 로드된 CRT DLL의 파일 경로다.
 runtime = pathlib.Path(module_path.value)
+# 참조 자료의 수집 환경, CRT 해시, 행 수를 담는 메타데이터다.
 metadata = {'kind': 'Windows CRT reference, not original game oracle', 'host': platform.node(), 'platform': platform.platform(), 'runtime': str(runtime), 'runtimeSha256': hashlib.sha256(runtime.read_bytes()).hexdigest(), 'function': '_snprintf', 'input': 'float32 little-endian promoted to double; fixed f/s patterns', 'rows': len(rows) - 2, 'newline': 'LF', 'sha256': hashlib.sha256(destination.read_bytes()).hexdigest(), 'collector': 'elecpj/tools/oracle-startup-text.py'}
 destination.with_suffix(destination.suffix + '.json').write_text(json.dumps(metadata, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
 print(str(destination), len(rows) - 2)

@@ -20,6 +20,7 @@ export class UberRootNode extends GumpCreateNode {
 // 같은 실제 파생/기본 주소를 매 조회마다 확인하고 현재 필드를 직접 빌린다.
 export function uberRootDockView(token, hooks) {
     token >>>= 0;
+    // 토큰의 파생 노드와 기본 노드가 같은지 확인해 돌려주는 함수다.
     const current = () => {
         if (!token || typeof hooks?.node !== 'function' || typeof hooks?.base !== 'function') throw new Error('Uber 루트 실제 저장소 누락');
         const derived = hooks.node(token), base = hooks.base(token);

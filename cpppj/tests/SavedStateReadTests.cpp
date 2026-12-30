@@ -14,6 +14,7 @@
 #include <tuple>
 #include <vector>
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: SavedStop, SavedDevices.
 namespace {
 // 원시입력/관측열의빈문자열까지그대로유지한다.
 std::vector<std::string> SavedFields(std::string_view text,char separator) {

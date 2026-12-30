@@ -8,6 +8,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: BuilderConsumerGolden, ChunkBytesHex, PuzzleCodeBytesHex 등.
 namespace {
 // 기존 실제 PlaceAll의 별도 골든에서 같은 판본의 전체 입력/출력 한 행을 읽는다.
 std::vector<std::string> BuilderConsumerGolden(OriginalEdition edition) {

@@ -5,7 +5,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RebuildMinimap, MinimapTarget, DragMinimap 등 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Truncate, Add, Subtract 등.
 namespace {
 // 원본 bitmap의 한 변이다. 화면의 crop 크기와 구별한다.
 constexpr double kBitmapSide=128.0;

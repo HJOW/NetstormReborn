@@ -14,15 +14,19 @@ function rows(name, skipPrefix = null) {
     const lines = fs.readFileSync(new URL(`../../cpppj/tests/fixtures/${name}`, import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0);
     return lines.slice(1).filter((line) => !(skipPrefix && line.startsWith(skipPrefix))).map((line) => line.split('\t'));
 }
+// 바이트 배열을 16진 문자열로 바꾼다.
 const hexBytes = (bytes) => Buffer.from(bytes).toString('hex');
+// 1문자를 1바이트로 본 문자열을 16진 문자열로 바꾼다.
 const hexText = (text) => Buffer.from(text, 'latin1').toString('hex');
 // 레코드의 +8 이름을 첫 NUL 앞까지 바이트 문자열로 읽는다.
 function recordName(record) { let end = 8; while (end < record.length && record[end] !== 0) end += 1; return Buffer.from(record.subarray(8, end)).toString('latin1'); }
+// 선택한 지점에서 검사를 중단시키며 어느 지점인지 담는 오류이다.
 class RecipientStop extends Error { constructor(where) { super(where); this.where = where; } }
 
 test('ChatRecipients 원본 10.78 350행: 대상 이름 검사의 반환·지역 60바이트·외부 순서(조회/번역)와 현재 번역·선택 중단이 모두 일치한다', () => {
     const table = rows('chat-recipients-x86.tsv'); const failures = []; let stops = 0;
     assert.equal(table.length, 350);
+    // 대상 이름 검사 관측 350행을 차례로 재현해 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 8, `행 ${index}`);
         const manager = Number(row[0]); const mode = Number(row[2]); const missing = row[1] === '~'; const text = missing ? null : Buffer.from(row[1] === '-' ? '' : row[1], 'hex').toString('latin1');
@@ -30,6 +34,7 @@ test('ChatRecipients 원본 10.78 350행: 대상 이름 검사의 반환·지역
         const hooks = {
             resolve: (record) => {
                 const name = recordName(record); trace.push(`R:${hexText(name)}`); resolutions += 1; if (mode === 5 && resolutions === 2) throw new RecipientStop('resolve');
+                // 모드 4에서 Unknown 이름을 EVERYONE 으로 덮어쓰는 조회 장치 동작이다.
                 if (mode === 4 && name === 'Unknown') { const replacement = 'EVERYONE'; for (let i = 0; i < replacement.length; i += 1) record[8 + i] = replacement.charCodeAt(i); record[8 + replacement.length] = 0; }
                 return mode === 2 || (mode !== 1 && (name === 'Alice' || name === 'ALICE'));
             },
@@ -47,12 +52,14 @@ test('ChatRecipients 원본 10.78 350행: 대상 이름 검사의 반환·지역
 test('ChatRecipients 실제 Identity 원본 48행: 이름 길이와 모드가 다른 입력이 실제 RawPlayerIdentity 조회와 접합해 같은 반환·지역·호출 순서를 낸다', () => {
     const table = rows('chat-recipient-identity-x86.tsv'); const failures = [];
     assert.equal(table.length, 48);
+    // Identity 접합 관측 48행을 차례로 재현해 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 6, `행 ${index}`);
         const scene = Number(row[0]); const text = Buffer.from(row[1] === '-' ? '' : row[1], 'hex').toString('latin1');
         const players = new Uint8Array(1620); const chat = new Uint8Array(4800);
         // 원문 DWORD 와 NUL 포함 이름만 쓰고 인접 필드는 보존한다.
         const put = (bytes, at, value) => { for (let i = 0; i < 4; i += 1) bytes[at + i] = (value >>> (i * 8)) & 0xff; };
+        // 바이트 배열의 지정 위치에 NUL 로 끝나는 이름을 쓴다.
         const name = (bytes, at, value) => { for (let i = 0; i < value.length; i += 1) bytes[at + i] = value.charCodeAt(i); bytes[at + value.length] = 0; };
         name(players, 180 + 12, 'LocalUser'); put(players, 180 + 44, 100); name(players, 360 + 12, 'Alice'); put(players, 360 + 44, 200); name(chat, 0, 'Bob'); put(chat, 44, 300); name(chat, 48, 'B'.repeat(40)); put(chat, 48 + 44, 400);
         const reads = { localOwner: () => 1, subscriber: () => 100, address: () => 0, name: () => 'LocalUser', battle: () => scene === 1, editor: () => scene === 2, metamap: () => false };
@@ -68,10 +75,13 @@ test('ChatRecipients 실제 Identity 원본 48행: 이름 길이와 모드가 �
 
 // Native 도구와 같은 비영 초기 패턴/명시 점유 입력이다(기대 정리는 별도 after 칼럼에서만 읽는다).
 function chatClearInput(seed, occupied) {
+    // 시드에 따른 무늬로 채팅 기록 4800바이트를 채운다.
     const bytes = new Uint8Array(4800); for (let i = 0; i < bytes.length; i += 1) bytes[i] = (seed + i * 37) & 255;
+    // 지정 위치에 DWORD 를 little endian 으로 쓴다.
     const put = (at, value) => { for (let i = 0; i < 4; i += 1) bytes[at + i] = (value >>> (i * 8)) & 0xff; };
     // 점유 입력을 쓰기 전 각 Subscriber 만 0 으로 둔다.
     for (let i = 0; i < 100; i += 1) put(i * 48 + 44, 0);
+    // 점유 목록의 번호:값 항목마다 해당 기록의 Subscriber 를 써 넣는다.
     if (occupied !== '-') for (const item of occupied.split(',')) { const colon = item.indexOf(':'); assert.ok(colon >= 0); const index = Number(item.slice(0, colon)); assert.ok(index < 100); put(index * 48 + 44, Number.parseInt(item.slice(colon + 1), 16) >>> 0); }
     return bytes;
 }
@@ -79,6 +89,7 @@ function chatClearInput(seed, occupied) {
 test('채팅 기록 전체 정리 원본 10.78 216행: 108입력의 두 정밀도 관측이 resetOccupied 의 전체 4800바이트와 모두 일치하고 mask 정리·가드 바이트는 보존된다', () => {
     const lines = fs.readFileSync(new URL('../../cpppj/tests/fixtures/chat-state-clear-x86.tsv', import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('id\t'));
     const failures = []; let defaultPrecision = 0; let extendedPrecision = 0; const names = new Set();
+    // 전체 정리 관측 행마다 기록을 재현해 resetOccupied 결과를 대조한다.
     for (const [index, line] of lines.entries()) {
         const f = line.split('\t'); assert.equal(f.length, 7, `행 ${index}`);
         const records = chatClearInput(Number(f[2]), f[3]); const expected = Buffer.from(f[4], 'hex'); assert.equal(expected.length, 4800);
@@ -104,6 +115,7 @@ function floatBitsOf(value) { const view = new DataView(new ArrayBuffer(4)); vie
 test('ChatInput 원본 10.78 216행: 입력줄 표시 조회·전환·프레임말 요청 소비의 플래그·현재 Chat·요청·반환·호출 순서가 모두 일치한다', () => {
     const table = rows('chat-input-toggle-x86.tsv'); const failures = [];
     assert.equal(table.length, 216);
+    // 입력줄 전환 관측 216행을 차례로 재현해 대조한다.
     for (const [index, f] of table.entries()) {
         assert.equal(f.length, 16, `행 ${index}`);
         const first = new HudChatNode(); const second = new HudChatNode(); const consoles = [new GumpCreateNode(), new GumpCreateNode()]; let current = Number(f[2]) ? 1 : 0; const swap = Number(f[5]); const trace = [];
@@ -130,6 +142,7 @@ test('ChatInput 원본 10.78 216행: 입력줄 표시 조회·전환·프레임�
 test('ChatInput 원본 10.78 162행: Guide/Gump/모달 관문 뒤 Enter 의 표시·열기 호출 순서가 원문 부모 관측과 일치한다', () => {
     const table = rows('chat-input-key-x86.tsv'); const failures = [];
     assert.equal(table.length, 162);
+    // 입력줄 Enter 관측 162행을 차례로 재현해 대조한다.
     for (const [index, f] of table.entries()) {
         assert.equal(f.length, 18, `행 ${index}`);
         // 명시 장치 세 개의 실제 호출만 추출한다.

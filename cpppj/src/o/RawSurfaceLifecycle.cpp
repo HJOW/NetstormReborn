@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawSurfaceLifecycle 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Vtable.
 namespace {
 // 슬롯 첫 DWORD의 원본 가상 표 기록값을 읽는다. 원본 주소를 호스트 포인터로 실행하지 않는다.
 std::uint32_t Vtable(std::span<const std::uint8_t> raw) {

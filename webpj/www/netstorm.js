@@ -4,7 +4,7 @@ import { readClientCrtClock } from './core/client-crt-clock.js'; // 별도 CRT �
 // Canvas 의 크기와 위치를 계산·적용하며, 포인터·키보드 입력을 게임 논리 좌표로 바꾸고,
 // "로딩(자산 적재) → 시작 title 그림 → 클릭하여 시작 → 메인 메뉴(원본 복원)" 장면 전환과 프레임 루프를 제공한다.
 // 메인 메뉴는 원본 자산(www/data)을 8비트 색 번호로 합성해 표시하고, 돌 버튼 입력·button.wav·메뉴 음악을 원본 규칙대로 처리한다.
-// 메인 메뉴 버튼이 여는 다음 화면(캠페인·데모·도움말·옵션 등)과 게임 규칙은 아직 없다(후속 단계). 그 화면들의 본문(Tell 섹션)은 GameData 로 조회할 수 있다.
+// 메인 메뉴 버튼이 여는 화면(캠페인·데모·도움말·옵션 등)의 본문(Tell 섹션)은 GameData 로 조회하며, 게임 규칙과 화면 부품은 core/·ui/ 모듈이 맡는다.
 // 이 모듈은 import 시점에 DOM 을 건드리지 않으므로 Node 에서도 불러와 계산 함수를 검사할 수 있다.
 // (2026-10-23 WB01: 실행 골격 최초 작성)
 // (2026-10-23 WB03-M1: 원본 자산 적재·메인 메뉴·소리·원본 커서 연결)
@@ -374,6 +374,7 @@ const PAUSE_COMMAND = 0x020000cf;
 const FINAL_ENDING_KEY_CODES = Object.freeze({ Escape: 'escape', Enter: 'enter', NumpadEnter: 'enter', Space: 'space' });
 // 마우스 버튼 번호(왼쪽 0·오른쪽 2)를 모듈 입력 이름으로 바꾼다. 다른 버튼은 null 이다. (2026-12-18 WB04-E2797)
 const finalEndingButton = (button) => (button === 0 ? 'left' : button === 2 ? 'right' : null);
+// 게임이 가로채어 브라우저 기본 동작을 막을 키 코드의 집합이다.
 const PREVENTED_KEYS = new Set([
     'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'PageUp', 'PageDown', 'Home', 'End',
 ]);
@@ -533,6 +534,7 @@ export function detectBrowserLanguage(navigatorLike = globalThis.navigator) {
     return first || navigatorLike?.language || navigatorLike?.userLanguage || undefined;
 }
 
+// 언어 이름이나 로케일 코드를 게임이 쓰는 언어 이름으로 정규화해 돌려준다.
 export function normalizeLanguage(value) {
     const text = String(value ?? '').toLowerCase();
     if (text === 'german' || /^de(?:-|$)/u.test(text)) return 'german';
@@ -1232,6 +1234,7 @@ export class Netstorm {
             layout.logicalWidth !== view.width || layout.logicalHeight !== view.height || !view.pixels || view.pitch < view.width) throw new Error('Client Screen의 현재 DIB 출력 수명 누락');
         // DIB 패딩을 제외하고 지정된 영역의 각 행만 같은 색 번호로 복사한다.
         menuTitleLayer(surface.pixels)?.clear(rect);
+        // 지정 사각형의 각 행을 화면 버퍼에서 출력 표면의 같은 위치로 복사한다.
         for (let row = rect.top; row < rect.bottom; row += 1) {
             const source = row * view.pitch + rect.left, target = row * surface.width + rect.left;
             surface.pixels.set(view.pixels.subarray(source, source + rect.right - rect.left), target);
@@ -1574,6 +1577,7 @@ export class Netstorm {
         services.priestTakenName = (owner, currentName) => {
             if (!this._clientPlayers || !this._clientChatRecords || !this._clientGameplay || !this._clientSubscriber || !this._surfaceStorage) throw new Error('포획 안내 Player 이름의 실제 Client 수명 누락');
             const record = new Uint8Array(PLAYER_IDENTITY_RECORD_SIZE); RawPlayerIdentity.initialize(record, 0);
+            // 소유자 번호 4바이트를 little endian 순서로 Player 식별 기록 앞에 쓴다.
             for (let byte = 0; byte < 4; byte += 1) record[byte] = (owner >>> (8 * byte)) & 0xff;
             const identity = new RawPlayerIdentity(this._clientPlayers.records(), new Uint8Array(0), this._clientChatRecords, {
                 localOwner: () => this._clientGameplay.player.battleOwner, subscriber: () => this._clientSubscriber.mySubscriber().value,
@@ -1582,6 +1586,7 @@ export class Netstorm {
                 metamap: () => this._surfaceStorage.ownerMode.challenge, unknownName: () => 'SOMEONE',
             });
             if (!identity.resolve(record)) return 'SOMEONE';
+            // 식별 기록의 8바이트 위치부터 48 앞까지에서 이름의 NUL 종료 위치를 찾는다.
             let end = 8; while (end < 48 && record[end] !== 0) end += 1;
             if (end === 48) throw new RangeError('포획 안내 Player 이름 NUL 누락');
             return String.fromCharCode(...record.subarray(8, end));
@@ -2120,6 +2125,7 @@ export class Netstorm {
     _dispatchCampaignPause(event) {
         const game = this._clientGameplay, clock = this._gameClock, warnings = this._campaignProduction?.ui?.warnings(), world = this._campaignWorld;
         if (!game || !clock || !warnings || !world || !this._clientKencloud) throw new Error('일시정지의 현재 장치 수명 누락');
+        // 일시정지 처리가 읽는 원본 전역 주소를 현재 월드 값으로 바꿔 주는 조회 함수다.
         const read = (address) => {
             if (address === 0x00594fa4) return game.world.missionPost ? 1 : 0;
             if (address === 0x005c85a4) return game.world.editor ? 1 : 0;
@@ -2147,7 +2153,9 @@ export class Netstorm {
 
     // 게임 메뉴가 올려 둔 일시정지·음소거를 모두 되돌린다. 미션을 떠나도 다음 미션의 시계·소리가 멈춘 채 남지 않게 한다. (2026-11-20 WB04-E1089)
     _releaseCampaignPause() {
+        // 게임 메뉴가 쌓은 일시정지 깊이만큼 게임 시계의 일시정지를 해제한다.
         while (this._menuPauseDepth > 0) { this._gameClock?.popGamePause(); this._menuPauseDepth -= 1; }
+        // 게임 메뉴가 쌓은 음소거 깊이가 없어질 때까지 음소거를 해제한다.
         while (this._menuMuteDepth > 0) this._setCampaignMute(false);
     }
 
@@ -2184,6 +2192,7 @@ export class Netstorm {
     async stepFixedFrames(count = 1) {
         if (!(this.options.fixedFrameMs > 0)) throw new Error('고정 시각 모드(?fixed=밀리초)에서만 프레임을 직접 진행합니다.');
         const view = this._view();
+        // 요청한 횟수만큼 고정 시간을 더해 프레임을 하나씩 직접 실행한다.
         for (let index = 0; index < count; index += 1) {
             this._fixedStamp = (this._fixedStamp ?? 0) + this.options.fixedFrameMs; this._frameHandle = 0;
             // 비동기 호스트가 선택된 프레임만 실제 완료를 기다린다. 기본 웹의 동기 프레임 사이에는 새 기다림을 넣지 않는다.
@@ -2226,7 +2235,7 @@ export class Netstorm {
         case 0x594fb8: return Number(modes.fort); case 0x594fbc: return Number(modes.battle); case 0x594fc8: return Number(modes.challenge);
         case 0x548740: return window.current >>> 0; case 0x548710: return this._clientChatWindows.receivedMask >>> 0; case 0x548748: return this._clientChatWindows.newsTime >>> 0;
         case 0x548714: return this._clientChatManager.current().value >>> 0;
-        case 0x5ca92c: return 0; // 알림 Gump serial(PulseRegisteredIfIdle)은 아직 연결하지 않았다.
+        case 0x5ca92c: return 0; // 알림 Gump serial(PulseRegisteredIfIdle) 조회에는 0을 돌려준다.
         case 0x5b5dd8: return this._screenColors().named[33].index >>> 0;
         case 0x52edf6: return 0x41; case 0x544c5c: return 0;
         default: throw new RangeError(`실제 Chat 전역 조회 미연결: ${address.toString(16)}`);
@@ -2474,6 +2483,7 @@ export class Netstorm {
     _dispatchCampaignViewAction(event) {
         const game = this._clientGameplay, storage = this._surfaceStorage, world = this._campaignWorld, players = this._clientPlayers;
         if (!game || !storage || !world || !players || !this._clientKencloud) throw new Error('미션 ViewHome의 현재 장치 수명 누락');
+        // ViewHome 처리가 읽는 원본 전역 주소를 현재 Player·소유자 값으로 바꿔 주는 조회 함수다.
         const read = (address) => {
             if (address === 0x00595344) return game.player.playerKnown;
             if (address === 0x00594fc8) return Number(storage.ownerMode.challenge);
@@ -3749,7 +3759,7 @@ export class Netstorm {
     }
 
     // 스크립트 명령(본문의 `<$이름,인자>` 와 버튼 명령 공통) 하나를 실행한다. Config 는 `키=값` 을 게임 데이터 설정에 쓰고(설정·진행 저장소로 이어짐), Warning 은 콘솔에 남긴다.
-    // 아직 연결하지 않은 명령은 안내만 한다. 실행했으면 true 이다. (2026-10-30 WB03-J)
+    // 연결하지 않은 명령은 안내만 한다. 실행했으면 true 이다. (2026-10-30 WB03-J)
     _runScriptCommand(command) {
         const name = String(command.name).toLowerCase();
         // 호스트 편집 명령은 동일한 본문/단추 경계에서 실행한다.
@@ -3929,9 +3939,11 @@ export class Netstorm {
     _resolveHelpType(topic) {
         const source = this._helpTypeSource(); if (!source || !this._resources || !this._gameData || !this._gameAssets) return null;
         let stem = String(topic ?? '').split('\0', 1)[0]; if (!stem || stem.length >= 80) return null;
+        // 주제 이름 끝의 type·help 접미사를 대소문자 구분 없이 떼어 낸다.
         for (const suffix of ['type', 'help']) if (stem.length >= suffix.length && stem.slice(-suffix.length).toLowerCase() === suffix) stem = stem.slice(0, -suffix.length);
         const types = source.types, nameOf = (record) => String(record.name ?? '').split('\0', 1)[0].toLowerCase();
         let found = -1;
+        // 원래 이름과 sun·wind를 붙인 이름을 차례로 시도해 유닛 타입 번호를 찾는다.
         for (const pattern of [stem, `sun${stem}`, `wind${stem}`]) { found = types.findIndex((record) => nameOf(record) === pattern.toLowerCase()); if (found >= 0) break; }
         if (found < 1 || found >= 256 || found >= types.length) return null;
         return this._helpTypeDisplay(found);
@@ -4219,7 +4231,7 @@ export class Netstorm {
         const gate = this._clientGuide?.current()?.runtime.gate;
         if (gate?.scriptPaused) { this._gameClock?.popGamePause(); gate.scriptPaused = 0; }
         this._closeCampaignPopups(); this._clientGuide?.close(); this._releaseCampaignWorld();
-        // 単独ミッションを直接返却した後は、既に存在しない World のゲーム中状態を残さない。
+        // 단독 미션을 직접 반납한 뒤에는 이미 없는 World의 게임 중 상태를 남기지 않는다.
         const phase = this._clientLocal?.state().phase;
         if (phase?.[0] === 14) phase[0] = 0;
         this._mainMenu?.setDialog(null); this._ensureSurface(); if (this._mainMenu) this._mainMenu.dirty = true; this._displayDirty = true; this._applyCursor(); return true;

@@ -11,6 +11,7 @@ import {launchPackagedTest} from './packaged-test-session.mjs';
 // 실제 제품 Electron과 검사 전용 저장 경로를 선택한다.
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),require=createRequire(path.join(root,'../webpj/package.json')),{_electron:electron}=require('playwright');
 const output=path.resolve(process.argv[2]),user=path.join(output,'UserData'),packageDirectory=process.argv[3];
+// 단계와 오류를 모으는 보고서와 앱·화면 변수다.
 const report={stages:[],errors:[],consoleErrors:[],output};let app,page;
 // 한글·와이드도 같은 실제 제품 UI에서 검사할 수 있다.
 const query=process.env.NETSTORM_ISLAND_QUERY==='korean-wide'?'lang=korean&aspect=16:9':'lang=english&aspect=4:3';
@@ -51,14 +52,20 @@ try{
  await clickLabel('Edit');await page.waitForFunction(()=>window.netstorm?._mainMenu.dialog?.menu?.items?.some(item=>item.command?.name?.toLowerCase()==='readfort'));await clickLabel(query.startsWith('lang=korean')?'새 지도 만들기':'Create New Map');await page.waitForFunction(()=>window.netstorm._campaignInputDialogOpen()!==0);
  await page.keyboard.press('Home');await page.keyboard.down('Shift');await page.keyboard.press('End');await page.keyboard.up('Shift');await page.keyboard.type('IslandDialogCheck',{delay:35});await page.keyboard.press('Enter');
  await page.waitForFunction(()=>window.netstorm._campaignWorld?.session().loaded&&window.netstorm._clientLocal.state().phase[0]===4);
+ // 새 맵에서 자동으로 뜬 섬 창을 관찰하고 닫는다.
  const initial=await observe('new-auto');await closeDialog(initial);
+ // 메뉴에서 섬 창을 다시 열어 관찰하고 닫는다.
  await openIslandFromMenu();const reopened=await observe('new-menu');await closeDialog(reopened);
  // 신규 편집을 저장하지 않고 종료한 뒤 실제 목록에서 기존 TEST01을 고른다.
  await page.locator('[data-netstorm="game-menu-button"]').click();await page.waitForFunction(()=>window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+ // 게임 메뉴에서 현지화된 Game 라벨을 찾아 하위 메뉴를 연다.
  const bar=await page.evaluate(()=>{const menu=window.netstorm._campaignProduction.ui.gameMenu();return {token:menu.token(),labels:menu.labels(menu.token())};});const gameLabel=await page.evaluate(()=>window.netstorm._menuLabel('Game'));const game=await clickMenuRow(bar.token,bar.labels.indexOf(gameLabel));
+ // Main Menu를 고르고 저장 안 함(No)을 눌러 World가 없어질 때까지 기다린다.
  const rows=await page.evaluate(token=>window.netstorm._campaignProduction.ui.gameMenu().labels(token),game);await clickMenuRow(game,rows.indexOf('Main Menu'));await clickLabel('No');await page.waitForFunction(()=>!window.netstorm._campaignWorld);
+ // Edit 목록이 열리기를 기다리고 찾을 행의 화면 좌표 변수를 준비한다.
  await clickLabel('Edit');await page.waitForFunction(()=>window.netstorm?._mainMenu.dialog?.menu?.items?.some(item=>item.command?.name?.toLowerCase()==='readfort'));let point=null;
  for(let pageIndex=0;pageIndex<30;pageIndex+=1){ // 실제 페이지를 넘기며 고정 기존 맵의 표시 좌표를 조회한다.
+  // 목록 페이지에서 TEST01 행과 화면 좌표를 찾고, 없으면 다음 페이지로 넘길 정보를 읽는다.
   const current=await page.evaluate(()=>{const app=window.netstorm,menu=app._mainMenu.dialog.menu,items=menu.items,text=item=>item?.fragments.map(fragment=>String.fromCharCode(...fragment.bytes)).join('');
    const target=items.find(item=>item.command?.name?.toLowerCase()==='readfort'&&item.command.argument.toLowerCase()==='test01');let point=null;
    if(target){menu.controlPoint(text(target));const column=menu.columns.find(value=>value.items.includes(target)),index=column.items.indexOf(target),bounds=column.bounds(),rect=app.canvas.getBoundingClientRect();point={x:rect.left+(bounds.left+bounds.right)*0.5*rect.width/app._layout.logicalWidth,y:rect.top+(column.y+(column.offsets[index]+column.heights[index]*0.5)*column.scale)*rect.height/app._layout.logicalHeight};}
@@ -66,6 +73,7 @@ try{
   if(current.point){point=current.point;break;}if(!current.next)break;await clickLabel(current.next);
  }
  assert.ok(point,'기존 TEST01 목록 행');await page.mouse.click(point.x,point.y,{delay:60});await page.waitForFunction(()=>window.netstorm._campaignWorld?.session().loaded&&window.netstorm._clientLocal.state().phase[0]===4&&window.netstorm._clientFort.current().toLowerCase()==='test01');
+ // 기존 맵에서도 섬 창을 열어 닫고 오류 로그가 없는지 확인한다.
  await openIslandFromMenu();const existing=await observe('existing-menu');await closeDialog(existing);assert.deepEqual(report.errors,[]);assert.deepEqual(report.consoleErrors,[]);
 }catch(error){report.failure=error.stack??String(error);process.exitCode=1;if(page&&!page.isClosed())await page.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});console.error(report.failure);}
 finally{fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2),'utf8');if(app)await app.close().catch(error=>{console.error(error);process.exitCode=1;});}

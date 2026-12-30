@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CrtRandom 형식이 있다.
 namespace netstorm::o {
 // 실제004e64ab의32비트 상태와15비트 반환이다.0은 재시드하지 않는다.
 class CrtRandom {

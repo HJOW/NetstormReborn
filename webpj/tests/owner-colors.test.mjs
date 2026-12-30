@@ -43,7 +43,9 @@ function flatten(maps) {
     return out;
 }
 
+// HSL 변환 관측 fixture 행을 읽어 둔다.
 const hslRows = readRows(HSL_FIXTURE);
+// 캡처 관측에서 M 종류 행만 골라 둔다.
 const captureRows = readRows(CAPTURE_FIXTURE).filter((row) => row[0] === 'M');
 
 test('원본 실행 fixture: 명도 전용 표 5종 × 팔레트 3벌(15줄)의 9 × 256바이트가 53비트 기본 출력과 같다', { skip: hslRows.length === 0 }, () => {
@@ -130,6 +132,7 @@ test('명도 전용 표: 소스 색만 바꾸고 0행은 항등이며 지면 표
     // 소스 색은 소유자의 후보 8개 안의 색으로 바뀐다.
     for (let owner = 1; owner <= 8; owner += 1) {
         const candidates = new Set(Array.from(OWNER_COLOR_CANDIDATES.slice(owner * 8, owner * 8 + 8)));
+        // 각 원본 색 번호의 소유자 변환 결과가 후보 8색 안에 있는지 확인한다.
         for (const source of sources) {
             assert.ok(candidates.has(isle[owner][source]), `isle 소유자 ${owner} 소스 ${source}`);
             assert.ok(candidates.has(island[owner][source]), `island 소유자 ${owner} 소스 ${source}`);
@@ -145,6 +148,7 @@ test('명도 전용 표: 같은 거리는 앞 후보, 첫 후보 거리는 99 �
     // 후보 8개의 명도가 모두 같은 팔레트에서는 항상 첫 후보(밝기 0 번호)가 선택된다.
     const flat = new Uint32Array(256).fill(0x808080);
     const maps = buildSpecialOwnerColorMaps(flat, ISLAND_TYPE);
+    // 특수 타입은 소유자마다 모든 원본 색이 그 소유자의 첫 후보 색으로 바뀌는지 확인한다.
     for (let owner = 1; owner <= 8; owner += 1) for (const source of specialOwnerColorSources(ISLAND_TYPE)) assert.equal(maps[owner][source], OWNER_COLOR_CANDIDATES[owner * 8]);
     assert.throws(() => buildSpecialOwnerColorMaps(new Uint32Array(255), ISLE_TYPE), RangeError);
 });

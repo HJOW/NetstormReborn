@@ -1,3 +1,4 @@
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 GumpShadeMaps, PaletteShade 형식이 있다.
 namespace Netstorm.Client.Display;
 
 /// <summary>
@@ -59,6 +60,7 @@ public static class PaletteShade
         var red = new double[256];
         var green = new double[256];
         var blue = new double[256];
+        // 논리 팔레트의 색마다 빨강·초록·파랑 성분을 0~1 값으로 나눠 둔다.
         for (int i = 0; i < 256; i++)
         {
             red[i] = (logical[i] & 255) * Normalize;
@@ -77,6 +79,7 @@ public static class PaletteShade
             double darkB = blue[i] * DarkFactor;
             float brightMinimum = 1e6f;
             float darkMinimum = 1e6f;
+            // 후보 색을 모두 비교해 밝은 목표색과 어두운 목표색에 가장 가까운 색 번호를 찾는다.
             for (int candidate = 0; candidate < 256; candidate++)
             {
                 double brightDistance = Math.Abs(brightR - red[candidate]) + Math.Abs(brightG - green[candidate]) + Math.Abs(brightB - blue[candidate]);

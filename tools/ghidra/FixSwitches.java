@@ -37,6 +37,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+// Ghidra가 놓친 switch 점프 테이블을 찾아 분기 참조를 붙이는 스크립트다.
 public class FixSwitches extends GhidraScript {
 
     // 점프 테이블 항목 수의 상한 (경계 판별이 실패했을 때 무한히 읽지 않게 한다)
@@ -117,6 +118,7 @@ public class FixSwitches extends GhidraScript {
         Map<Long, Address> tables = new TreeMap<>();
         List<Instruction> jumps = new ArrayList<>();
         InstructionIterator it = listing.getInstructions(true);
+        // 모든 명령에서 점프 테이블을 쓰는 간접 JMP를 찾는다.
         while (it.hasNext()) {
             if (monitor.isCancelled()) return;
             Instruction ins = it.next();
@@ -142,6 +144,7 @@ public class FixSwitches extends GhidraScript {
                 // 표 항목 읽기: 코드 구간 밖의 값이 나오거나 다른 표의 시작에 닿으면 멈춘다
                 int guard = entriesFromGuard(mem, ins);
                 List<Address> entries = new ArrayList<>();
+                // 점프 테이블의 항목을 경계나 다음 테이블을 만날 때까지 읽는다.
                 for (int i = 0; i < MAX_ENTRIES; i++) {
                     Address slot = table.add(4L * i);
                     if (i > 0 && tables.containsKey(slot.getOffset())) break;
@@ -169,6 +172,7 @@ public class FixSwitches extends GhidraScript {
                 } else {
                     // 이미 붙어 있는 점프 참조와 몸체 포함 여부를 확인한다
                     LinkedHashSet<Address> existing = new LinkedHashSet<>();
+                    // 이미 붙어 있는 분기 대상을 모아 같은 참조를 다시 넣지 않게 한다.
                     for (Reference ref : ins.getReferencesFrom()) {
                         if (ref.getReferenceType().isJump()) existing.add(ref.getToAddress());
                     }
@@ -186,6 +190,7 @@ public class FixSwitches extends GhidraScript {
                             if (other != null && !other.equals(fn)) {
                                 boolean called = false;
                                 ReferenceIterator refs = currentProgram.getReferenceManager().getReferencesTo(t);
+                                // 이 주소를 호출하는 참조가 있는지 찾는다. 있으면 독립된 함수로 본다.
                                 while (refs.hasNext()) {
                                     if (refs.next().getReferenceType().isCall()) { called = true; break; }
                                 }

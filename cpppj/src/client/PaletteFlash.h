@@ -3,6 +3,7 @@
 #include "client/Screen.h"
 #include <functional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 PaletteFlashState, PaletteFlashHooks, PaletteFlash 형식이 있다.
 namespace netstorm::client {
 // 원본 번개가 바꾸는 색 번호 범위다. 기본 팔레트의 구름 색 228~245번을 사용한다.
 inline constexpr unsigned kThunderFirstColor=228;

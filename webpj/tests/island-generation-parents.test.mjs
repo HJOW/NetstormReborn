@@ -14,8 +14,10 @@ import { TERRITORY_PATTERNS } from '../www/assets/territory-patterns.js';
 
 // 실제 puzzlePiece 타입 번호와 합성 프레임이다(16방향 × 번호 0..10, island-builder 시험의 기본 profile 과 같다). (2026-11-20 WB04-E1104)
 const PIECE = 107;
+// 16방향마다 번호 0~10의 합성 프레임 코드를 만든다.
 function syntheticFrames() {
     const codes = [];
+    // 방향 글자 A~P 와 번호 0~10 의 모든 조합으로 프레임 코드를 만든다.
     for (let side = 65; side <= 80; side += 1) for (let number = 0; number < 11; number += 1) codes.push({ side, variant: 80, number, flags: 0 });
     codes.push({ ...codes[0] });
     return codes;
@@ -29,6 +31,7 @@ function makeScene() {
 }
 
 test('전투섬: 0x04 플래그 첫 영역(없으면 0번)을 골라 배치하고 섬 번호·지형·객체·Graph 를 원문 순서로 부른다', () => {
+    // 플래그 영역 유무에 따른 사례마다 전투섬 생성의 선택 영역과 호출 순서를 확인한다.
     for (const [flagged, expected, boss] of [[[2, 5], 2, true], [[], 0, false], [[7], 7, true], [[19], 19, false]]) {
         const scene = makeScene();
         const hooks = {
@@ -56,6 +59,7 @@ test('전투섬: 0x04 플래그 첫 영역(없으면 0번)을 골라 배치하�
         assert.deepEqual(scene.log.at(-1), ['graph', false]);
         // 실제 월드 지도에 3x3 패턴 0 이 지역 0 으로 놓였다: 패턴의 빈 칸('.')을 뺀 칸 수만큼 섬 번호 0 이고 그 칸의 레코드 4번째 바이트가 선택 영역 번호이다.
         const cells = [];
+        // 섬 번호 0이 붙은 청크 칸의 좌표를 모은다.
         for (let x = 0; x < 16; x += 1) for (let y = 0; y < 16; y += 1) if (scene.world.at(x, y).island === 0) cells.push([x, y]);
         assert.equal(cells.length, [...TERRITORY_PATTERNS[0].sides].filter((side) => side !== '.').length, `선택 ${expected} 의 칸 수`);
         assert.ok(cells.every(([x, y]) => x >= 4 && x < 7 && y >= 6 && y < 9)); assert.ok(cells.every(([x, y]) => scene.world.at(x, y).record[3] === expected));
@@ -67,6 +71,7 @@ test('전투섬: owner 0 은 진단 뒤 계속하고 필수 장치가 없으면 
     const hooks = { assertion: (line) => calls.push(line), territory: () => {}, placement: () => ({ left: 1, top: 1, right: 2, bottom: 2 }), region: () => {}, generate: () => {}, boss: () => false, objects: () => {}, graph: () => {}, builderAssertion: () => {} };
     new RawBattleIsland(scene.pool, scene.world, scene.islands, scene.frames, () => PIECE, hooks).build(0);
     assert.deepEqual(calls, [0x10f]); assert.equal(scene.islands.count, 1);
+    // 필수 훅을 하나씩 빼면 전투섬 생성이 '미연결'로 실패하는지 확인한다.
     for (const missing of ['territory', 'placement', 'region', 'generate', 'boss', 'graph', 'builderAssertion']) {
         const broken = makeScene();
         assert.throws(() => new RawBattleIsland(broken.pool, broken.world, broken.islands, broken.frames, () => PIECE, { ...hooks, [missing]: undefined }).build(2), /미연결/u, missing);
@@ -111,6 +116,7 @@ test('중앙섬: 위치 0 이 아닌 기록과 이미 섬이 있는 목록은 �
     new RawCentralIsland(scene.pool, scene.world, scene.islands, scene.frames, () => PIECE, globals, hooks).build(Uint8Array.of(3, 9, 0x21, 1, 0, 0));
     assert.deepEqual(calls, [['terr.xChunkCoord == 0 && terr.yChunkCoord == 0', 0xeb], ['islandList.getTotal() == 0', 0xec]]);
     assert.equal(scene.islands.count, 2);
+    // 중앙섬 생성에서도 필수 훅 누락이 거부되는지 확인한다.
     for (const missing of ['placement', 'generate', 'graph', 'builderAssertion']) {
         const broken = makeScene();
         assert.throws(() => new RawCentralIsland(broken.pool, broken.world, broken.islands, broken.frames, () => PIECE, globals, { ...hooks, [missing]: undefined }).build(Uint8Array.of(3, 9, 0, 1, 0, 0)), /미연결/u, missing);

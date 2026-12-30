@@ -19,6 +19,7 @@ test('SID PATCH: 원본47행의 진단 복귀/최대50회수/부분 상태와 �
   const client=Boolean(flags&2),head=pool.firstFree(client),tail=pool.tail(client);
   if(mode===1)disallow=1;if(mode===3)pool.physical(head)[11]=0;
   if(mode===4||mode>=5&&mode<=9||mode===17)put(pool.physical(0),client?4:18,tail,2);
+  // 모드에 따라 할당 회복 후보 객체를 배치한다.
   if(mode===6){for(let sid=10;sid<70;sid++)candidate(sid,82);}else if(mode>=5&&mode<=9){candidate(10,82);candidate(11,mode===7?70:82);candidate(13,82);}
   if(mode===17)bridge=0x10052;if(mode===11)pool.physical(23001)[11]=0;if(mode===12)pool.physical(23002)[11]=0;
   if(mode===13||mode===14)put(pool.physical(23002),4,mode===13?23004:23001,2);

@@ -1,6 +1,7 @@
 using Netstorm.Client;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 DifficultyRulesTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>다섯 단계 난이도의 설정·표시·해금·스커미시 규칙을 검사한다.</summary>
@@ -16,6 +17,7 @@ public sealed class DifficultyRulesTests
         Assert.Equal(AiDifficultyLevel.Hard, DifficultyRules.ParseDifficultyTarget("PATCH1101.SETDIFFICULTY(3)"));
         Assert.Equal(AiDifficultyLevel.VeryEasy, DifficultyRules.ParseDifficultyTarget("Patch1101.SetDifficulty(4)"));
         Assert.Equal(AiDifficultyLevel.VeryHard, DifficultyRules.ParseDifficultyTarget("Patch1101.SetDifficulty(5)"));
+        // 형식이 어긋난 명령은 난이도로 해석되지 않는지 확인한다.
         foreach (string bad in new[] { "Patch1101.SetDifficulty(0)", "Patch1101.SetDifficulty(6)", "Patch1101.SetDifficulty(01)",
             "Patch1101.SetDifficulty( 1)", "Patch1101.SetDifficulty(1", "Patch1101.SetDifficulty(1)x", "SetDifficulty(1)" })
             Assert.Null(DifficultyRules.ParseDifficultyTarget(bad));

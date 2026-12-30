@@ -11,6 +11,7 @@
 namespace netstorm::o { // 주소 산술의 호스트 물리 범위만 명시적으로 보호한다.
 namespace { // 현재 비정렬 필드와 원문 _ftol의 낮은 DWORD를 읽는다.
 std::uint32_t PartitionRead(std::span<const std::uint8_t> bytes,std::size_t at,std::size_t width=4) { std::uint32_t value{};for (std::size_t index=0;index<width;++index) value|=std::uint32_t(bytes[at+index])<<(index*8);return value; } // 각 필드의 낮은 바이트부터 지정 폭만 결합한다.
+// float 좌표를 x86 _ftol 방식으로 절삭해 정수로 바꾼다. 유효하지 않으면 0이다.
 std::int32_t PartitionCoordinate(float value) {
     constexpr double bound=9223372036854775808.0; // x86 _ftol의 signed64 유효 경계다. 무효 정수의 낮은 DWORD는0이다.
     if (!std::isfinite(value) || value < -bound || value>=bound) return 0;

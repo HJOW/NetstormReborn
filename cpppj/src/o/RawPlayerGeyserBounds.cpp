@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPlayerGeyserBounds 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Signed, Word, Cell.
 namespace {
 constexpr std::size_t kPlayerBytes=0xb4,kFlags=0x50,kRegion=0x78; // PATCH Player 원문 폭과 현재 입력 필드다.
 constexpr float kExpansion=4.0F; // ROM00502314의 실제 칸 단위 양끝 확장값이다.

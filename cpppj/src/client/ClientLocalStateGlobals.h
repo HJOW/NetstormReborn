@@ -10,6 +10,7 @@
 #include "o/RawPacketCopy.h" //가변 Zone 포인터 대용 token의 실제 할당도 State/Session 전환보다 오래 보유한다.
 #include <array>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientLocalStateGlobals 형식이 있다.
 namespace netstorm::client {
 // Session 교체에서도 같은 State 블록과 로그인/메뉴의 현재 전역 주소를 유지한다.
 class ClientLocalStateGlobals {

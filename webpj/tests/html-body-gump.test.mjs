@@ -8,7 +8,9 @@ import { showEmbeddedTell } from '../www/ui/embedded-tell.js';
 
 // 원문 좁은 바이트와 hex, 단정도 비트, FNV-1a 32 지문이다(NUL 뒤 8192BYTE 도 포함).
 const unhex = (value) => Buffer.from(value, 'hex').toString('latin1'); const hex = (value) => Buffer.from(value, 'latin1').toString('hex');
+// float 값의 32비트 패턴을 정수로 돌려준다.
 const bits = (value) => { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); };
+// 바이트 배열의 FNV-1a 32비트 지문을 계산한다.
 const fingerprint = (bytes) => { let value = 2166136261; for (const byte of bytes) value = Math.imul(value ^ byte, 16777619) >>> 0; return value; };
 
 // 한 장면을 만든다: 부모(1)·자식(2)·이전 자식(3)과 호출 기록, 명시 Native 파서 장치와 같은 물리 출력만 공급한다.
@@ -28,6 +30,7 @@ function makeScene(mask) {
     // 명시 Native 파서 장치와 같은 물리 출력만 공급한다.
     const parse = (input, output, links) => {
         const nul = input.indexOf('\0'); input = nul < 0 ? input : input.slice(0, nul); assert.ok(output[0] === 0 && links[0] === 0); trace.push(`parse:${hex(input)}`);
+        // 파서 결과를 대신해 입력을 대괄호로 감싼 문자열을 출력 버퍼에 쓴다.
         const value = `[${input}]`; for (let index = 0; index < value.length; index += 1) output[index] = value.charCodeAt(index); output[value.length] = 0; links.set([108, 105, 110, 107, 0]); if (mask & 32) node.serial = 9001;
     };
     return { node, child, trace, body, parse };
@@ -35,6 +38,7 @@ function makeScene(mask) {
 
 test('EmbeddedTell 원본 82행: 조회 순서·본문 설치·본문/링크 8192BYTE 지문·부모 필드·serial·호출 순서가 모두 일치한다', () => {
     const table = fs.readFileSync(new URL('../../cpppj/tests/fixtures/embedded-tell-x86.tsv', import.meta.url), 'utf8').split(/\r?\n/).filter(Boolean).map((line) => line.split('\t')); let checked = 0;
+    // 관측 행마다 장면을 만들어 조회와 본문 설치 결과를 대조한다.
     for (const row of table) {
         if (row[0] === 'op') continue; assert.equal(row.length, 14, `행 ${checked}`);
         const mask = Number(row[1]); const key = unhex(row[2]); const source = unhex(row[3]); const { node, trace, body, parse } = makeScene(mask); let returned = 0;

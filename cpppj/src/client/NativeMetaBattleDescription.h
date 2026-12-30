@@ -5,6 +5,7 @@
 #include <string>
 
 namespace netstorm::client { // 실제 CS와 도달한 표시 장치를 동기 호출 동안만 빌린다.
+// 71h 전투 설명 수신이 쓰는 로그와 화면 갱신 콜백 묶음이다.
 struct NativeMetaBattleDescriptionHooks {
     std::function<void(std::string_view)> log; //수준9의 무효 전투/설명 길이 진단이다.
     std::function<void(std::uint32_t)> refreshObject; //현재 전투 기록+20 SID의 실제 가상88이며 복사/정제 뒤에 호출한다.

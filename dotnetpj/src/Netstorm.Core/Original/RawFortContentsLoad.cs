@@ -1,3 +1,4 @@
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortContentsLoadGlobals, FortContentsLoadType, FortContentsLoadAssertion 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
@@ -127,6 +128,7 @@ public static class RawFortContentsLoad
         {
             throw new ArgumentOutOfRangeException(nameof(fields), fields.Length, "Fort Contents 현재 pos 물리 범위");
         }
+        // 현재 읽기 위치를 4바이트로 필드에 써 둔다.
         for (int index = 0; index < 4; index++)
         {
             fields[4 + index] = (byte)(position >> (index * 8)); // 상위 BYTE도 원문 DWORD 폭으로 대입한다

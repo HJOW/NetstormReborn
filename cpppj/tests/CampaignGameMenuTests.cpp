@@ -8,6 +8,7 @@
 #include "o/RawMissionStart.h"
 #include <stdexcept>
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: GameMenuSessionServices.
 namespace {
 // 보호게임설치에필요한장치/번역만명시하며실제SP/사제/Player계산은대체하지않는다.
 struct GameMenuSessionServices {

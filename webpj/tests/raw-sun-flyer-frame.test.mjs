@@ -42,6 +42,7 @@ function doubleOf(bitsValue) {
 
 // 선언한 입력과 기존 공통 몸체를 같은 원문 136바이트/풀에 연결하는 장면이다(cpppj SunFrameScene). (2026-11-13 WB04-E357)
 class SunFrameScene {
+    // SID 풀·해시·타입·SHP 표를 만들고 입력을 설치한다.
     constructor(kind, input) {
         this.pool = new SidPool(24000, { server: false });
         this.hash = new SquidHash();
@@ -93,6 +94,7 @@ class SunFrameScene {
         // getter 의 물리 헤더 폭은 TYPE 발자국 2 와 다른 2.25 부터 시작한다.
         this.shapes[73].loaded = true;
         this.shapes[73].frameCount = 20;
+        // 타입 73 의 프레임 20개에 점점 커지는 칸 폭을 넣는다.
         for (let index = 0; index < 20; index += 1) this.shapes[73].frames.push({ cellWidth: Math.fround(2.25 + index * 0.125) });
         // 현재 원본 타입의 불변 폭탄 필드이다.
         for (let type = 0; type < 188; type += 1) {
@@ -374,6 +376,7 @@ test('SunFlyerFrame: 생성자는 PATCH 풀·188칸 SHP/폭탄 표·현재 전�
     assert.throws(build(scene.pool, scene.shapes.slice(1), scene.data, globals()), /PATCH/);
     assert.throws(build(scene.pool, scene.shapes, scene.data.slice(1), globals()), /PATCH/);
     assert.throws(build(scene.pool, scene.shapes, scene.data, null), TypeError);
+    // 필수 전역 getter 를 하나씩 지우면 이름이 담긴 TypeError 가 나는지 확인한다.
     for (const name of ['boss', 'paused', 'now', 'bombType']) {
         const given = globals();
         delete given[name];
@@ -396,6 +399,7 @@ test('SunFlyerFrame: 생성자는 PATCH 풀·188칸 SHP/폭탄 표·현재 전�
 });
 
 test('SunFlyerFrame 낙하: Pop 은 float 로 줄인 값을 받고 경과 시간의 float 저장이 위치를 가른다', () => {
+    // 위치·시각·경과 시간을 정해 낙하 처리를 실행하는 함수이다.
     const run = (x, y, now, elapsed) => {
         const scene = dropScene();
         scene.now = now;
@@ -413,6 +417,7 @@ test('SunFlyerFrame 낙하: Pop 은 float 로 줄인 값을 받고 경과 시간
     ]);
     // 모든 Pop 좌표는 float 값이다(천장 = 위치 + 4 도 float 로 줄인다: 0.1 + 4 는 float 가 아니다).
     for (const [x, y, now, elapsed] of [[20.5, 0.1, 100, 5], [20.5, 0.1, 100, 0.01], [0.1, 30.5, 100, 0.01]]) {
+        // Pop 좌표가 모두 float 로 표현되는 값인지 확인한다.
         for (const [, px, py] of run(x, y, now, elapsed)) assert.ok(Object.is(Math.fround(px), px) && Object.is(Math.fround(py), py), `${px},${py}`);
     }
     // 천장에 닿으면(큰 경과) 폭탄은 천장 높이에 놓이고 폭발 첫 프레임으로 간다.
@@ -427,6 +432,7 @@ test('SunFlyerFrame 낙하: Pop 은 float 로 줄인 값을 받고 경과 시간
 });
 
 test('SunFlyerFrame 장식 프레임: 주기 상수·개수/값의 float 저장은 큰 개수에서 갈리고 NaN 은 거부하며 음수 값은 0 방향으로 정수화한다', () => {
+    // 장식 종류·시각·개수를 정해 장식 프레임을 실행하는 함수이다.
     const run = (form, now, count) => {
         const scene = new SunFrameScene('X', []);
         put(scene.fields.bytes, 52, form);
@@ -447,6 +453,7 @@ test('SunFlyerFrame 장식 프레임: 주기 상수·개수/값의 float 저장�
 });
 
 test('SunFlyerFrame 폭발·투하 경계: 폭발 프레임 기한은 같을 때도 진행하고, 정수 감김·음수 프레임·낙하 프레임 0 은 원문처럼 처리한다', () => {
+    // 폭발 프레임과 다음 기한을 정해 프레임을 한 번 실행한다.
     const explode = (frame, next) => {
         const scene = dropScene();
         put(scene.pool.allocated(80), 36, frame);
@@ -478,6 +485,7 @@ test('SunFlyerFrame 폭발·투하 경계: 폭발 프레임 기한은 같을 때
 });
 
 test('SunFlyerFrame 부모 복원: 저장 위치보다 아래(y 가 클 때)일 때만 Unpop → Pop 하고 같은 값이면 하지 않으며 x 가 아니라 y 를 비교한다', () => {
+    // 위치와 저장 y 를 정해 부모 복원 여부를 실행하는 함수이다.
     const run = (x, y, savedY) => {
         const scene = dropScene();
         scene.write(132, floatToBits(savedY));
@@ -493,6 +501,7 @@ test('SunFlyerFrame 부모 복원: 저장 위치보다 아래(y 가 클 때)일 
 });
 
 test('SunFlyerFrame 새 폭탄 투하: 발사 가능에 현재 WORD 표적, 생성 폭탄의 flags·프레임 초기화, 투하 시각·소리, 전역 폭탄 TYPE 을 쓴다', () => {
+    // 투하 조건을 설치한 장면을 만드는 함수이다.
     const make = (overrides = () => {}) => {
         const scene = new SunFrameScene('X', []);
         scene.may = 1;

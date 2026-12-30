@@ -3,6 +3,7 @@ using Netstorm.Assets;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostIslandFirstRegionTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 섬 런타임의 Player 기록 바인딩 검사를 담는 클래스다. 2026-11-12 0.477에서 단일 미션 +0x78 정정(전투섬 배정 갈고리 호출 제거·섬 런타임 바인딩)용으로 추가했다.

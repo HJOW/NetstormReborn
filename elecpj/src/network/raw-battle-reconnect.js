@@ -27,6 +27,7 @@ function text(bytes) {
 }
 // NUL 포함 복사이며 뒤 바이트 보존/실패 전 부분 쓰기다.
 function copy(target, source) {
+    // NUL까지 바이트를 복사하며 범위를 벗어나면 예외를 낸다.
     for (let index = 0; ; index += 1) {
         if (index >= source.length || index >= target.length) throw new RangeError('재접속 이름 복사 물리 범위');
         target[index] = source[index];
@@ -53,11 +54,13 @@ function box(owner, name) {
 // 같은 현재 Player/상태 블록과 선택된 실제 효과를 빌리며 생성은 게임/전송/UI 효과를 실행하지 않는다.
 function checkGlobals(globals) {
     if (globals === null || typeof globals !== 'object') throw new TypeError('재접속의 실제 전역 누락');
+    // 현재와 다음 상태 블록이 36 DWORD 배열인지 검사한다.
     for (const name of ['current', 'next']) {
         const block = globals.state?.[name];
         if (!(block instanceof Uint32Array) || block.length !== BLOCK_DWORDS) throw new TypeError('재접속의 실제 상태 블록 36DWORD 필요');
     }
     if (!Number.isInteger(globals.abortPending) || globals.abortPending < 0 || globals.abortPending > 0xffffffff) throw new RangeError('재접속 중단 DWORD 범위');
+    // 상자 형태여야 하는 전역 값들을 하나씩 검사한다.
     for (const name of ['scriptBreak', 'sourceType', 'mySubscriber', 'noRestartSerial']) box(globals, name);
     if (!Number.isInteger(globals.restoreOwner) || globals.restoreOwner < 0 || globals.restoreOwner > 0xffffffff) throw new RangeError('재접속 복구 owner 범위');
     if (!Number.isInteger(globals.restoreSubscriber) || globals.restoreSubscriber < 0 || globals.restoreSubscriber > 0xffffffff) throw new RangeError('재접속 복구 subscriber 범위');

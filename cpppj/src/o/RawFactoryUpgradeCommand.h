@@ -3,6 +3,7 @@
 #include "o/RawCheckingFlag.h" // 같은 현재 진단 DWORD의 비영 뷰를 저장한다.
 #include "o/RawFactoryResearch.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FactoryUpgradeCommandState, FactoryUpgradeCommandHooks, RawFactoryUpgradeCommand 형식이 있다.
 namespace netstorm::o {
 // 같은 원본 권한/검사/현재 시각을 복사하지 않고 빌린다.
 struct FactoryUpgradeCommandState {

@@ -19,10 +19,12 @@ const Input = Object.freeze({ Target: 0, Modes: 1, Flags: 2, Priest: 3, Allied: 
 const textHex = (value) => Buffer.from(value, 'latin1').toString('hex');
 // 낮은 바이트부터 정해진 폭만 쓴다. (2026-11-15 WB04-E544)
 function put(bytes, offset, value, width = 4) {
+    // 값의 하위 바이트부터 width 개를 offset 위치에 little endian 으로 쓴다.
     for (let index = 0; index < width; index += 1) bytes[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 // 원문 문자열/NUL 만 쓰며 뒤의 표식을 지우지 않는다. (2026-11-15 WB04-E544)
 function put0(bytes, offset, value) {
+    // 문자열의 문자 코드를 offset 부터 쓰고 끝에 NUL 을 둔다.
     for (let index = 0; index < value.length; index += 1) bytes[offset + index] = value.charCodeAt(index);
     bytes[offset + value.length] = 0;
 }
@@ -225,8 +227,10 @@ test('Player 메뉴 이름 해독: 미션의 제목과 동맹 줄이 decodeName 
     // 전투+미션(모드 3)에서 대상 owner 2 가 후보 3 과 한쪽 동맹(입력 열 Allied 1)이다.
     const row = ['1', '3', '35', '0', '1', '0', '7', '1148846080', '0', '0', '5', '0', '0', '', '', ''];
     const names = { 2: '알파', 3: '간수' };
+    // 이름 해독 장치 사용 여부를 정해 Player 메뉴를 열고 제목과 머리글을 모은다.
     const collect = (decode) => {
         const scene = new PlayerScene(row), titles = [], headers = [];
+        // Player 이름을 표시 인코딩으로 각 owner 레코드에 NUL 종료로 써넣는다.
         for (const [owner, name] of Object.entries(names)) { const bytes = displayTextCodec.encode(name); scene.players.set(bytes, Number(owner) * 180 + 12); scene.players[Number(owner) * 180 + 12 + bytes.length] = 0; }
         scene.hooks.title = (value) => titles.push(value); scene.hooks.header = (value) => headers.push(value);
         if (decode) scene.hooks.decodeName = (value) => displayTextCodec.decode(Uint8Array.from(value, (letter) => letter.charCodeAt(0)));

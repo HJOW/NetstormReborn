@@ -220,6 +220,7 @@ export function runVortexRegular(pool, frames, state, hooks, devices, damageable
 // pool 은 10.78 SidPool, types 는 TYPE 별 { cost } 표, display(sid, flags) 는 가상 +88 표시 갱신, damageable(sid, event, count, payload) 는 후행 공통 처리기이다.
 // 비용과 프레임은 원문의 반복 조회 위치마다 현재 슬롯에서 다시 읽는다. (2026-11-10 WB04-E255)
 export function runNativeGeyserRegular(pool, types, sid, event, count, payload, display, damageable) {
+    // 간헐천의 현재 표시 함수를 확인한 뒤 sid 객체의 화면 표시를 갱신한다.
     const update = () => {
         const current = display;
         needEffect(current, 'Native간헐천현재표시미연결');

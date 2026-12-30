@@ -30,6 +30,7 @@ export class RawConnectionActivity {
     constructor(tables, hooks) {
         const frames = tables?.frames;
         const wallSeconds = tables?.wallSeconds;
+        // 프레임 표와 벽시계 초 표가 22칸 Uint32Array 인지 확인한다.
         for (const table of [frames, wallSeconds]) {
             if (!(table instanceof Uint32Array) || table.length !== CONNECTION_ACTIVITY_ENTRIES) throw new TypeError('연결 활동의 표는 22칸 Uint32Array 여야 합니다.');
         }

@@ -3,6 +3,7 @@
 #include "o/RawConstructionVisual.h"
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructionFrameFields, ConstructionFrameState, ConstructionFramePalette 등 형식이 있다.
 namespace netstorm::o {
 // 생성한 표시 상태와 RunFrame의 시각 helper가 쓰는 두 float다.
 struct ConstructionFrameFields {
@@ -68,6 +69,6 @@ private:
     ConstructionFrameState& state_; // 현재 게임 시각/카메라다.
     const ConstructionFramePalette& palette_; // 현재 공유 색 표의 읽을 수 있는 자료다.
     GameRandom& random_; // 앞 건설 초기화와 공유하는 게임 난수다.
-    ConstructionFrameHooks hooks_; // 아직 연결하지 않은 월드/클라이언트 경계다.
+    ConstructionFrameHooks hooks_; // 호출자가 공급하는 월드/클라이언트 경계다.
 };
 }

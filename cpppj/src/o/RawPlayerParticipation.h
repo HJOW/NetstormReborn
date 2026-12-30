@@ -9,6 +9,7 @@
 #include <utility>
 #include <string_view> // 실제 Tell 문자열/현재 Player 이름을 같은 BYTE로 빌린다.
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PlayerParticipationAssertion, PlayerParticipationState, PlayerParticipationReads 등 형식이 있다.
 namespace netstorm::o {
 // 원본의 진단 후 계속 진행하는 두 assertion 경계다.
 enum class PlayerParticipationAssertion {
@@ -101,21 +102,28 @@ public:
     void ReturnBrainForState(BrainResetPass&& pass); // 같은 실제 모듈/현재brain0/호출복귀 증빙만 소비하며 후속 설치를 닫는다.
     bool BrainReturnedForState(std::uint32_t owner) const; // 보관한 실제 증빙만 조회하며 현재brain이 바뀌었으면 명시 수명 오류다.
 
+    // 모든 플레이어의 AI brain을 제거한다.
     void RemoveAllBrains() const;
     // 다른 실제 AI 소비자가 같은 현재 토큰을 조회한다. 이 클래스는 brain 메모리를 소유하지 않는다.
     std::uint32_t Brain(std::uint32_t owner) const;
 private:
     // 실제 0..8 Player와 little endian DWORD를 조회/기록한다.
     std::span<std::uint8_t> Player(std::uint32_t owner) const;
+    // 지정한 플레이어 기록의 DWORD를 읽는다.
     std::uint32_t Read(std::uint32_t owner,std::size_t offset) const;
+    // 지정한 플레이어 기록의 offset에 값을 써넣는다.
     void Put(std::uint32_t owner,std::size_t offset,std::uint32_t value) const;
     // 원본 Player+0xc NUL 문자열을 현재 채널 등록 직전에 읽는다.
     std::string_view Name(std::uint32_t owner) const;
     // 효과 callback 뒤에도 같은 원본 전역의 현재 값을 다시 읽는다.
     std::uint32_t LocalOwner() const;
+    // 로컬 플레이어가 확정됐는지를 나타내는 현재 전역 값을 읽는다.
     std::uint32_t PlayerKnown() const;
+    // 전투 중인지 현재 전역에서 확인한다.
     bool Battle() const;
+    // 메타맵 상태인지 현재 전역에서 확인한다.
     bool Metamap() const;
+    // 로컬 전송(같은 컴퓨터의 연결)을 쓰는지 확인한다.
     bool LocalTransport() const;
     std::shared_ptr<const RetirementLifetime> retirementLifetime_{std::make_shared<RetirementLifetime>()}; // 증빙보다 실제 모듈이 먼저 소멸한 경우를 식별한다.
     std::array<std::optional<BrainResetPass>,9> returnedBrains_; // owner0은 사용하지 않으며 실제 소비한 정상 복귀 증빙만 보관한다.

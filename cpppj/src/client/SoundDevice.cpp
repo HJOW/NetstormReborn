@@ -15,7 +15,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 SoundDevice 형식이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: WaveFile.
 namespace {
 // 원본 효과음 버퍼 플래그다: 정적 버퍼(0x2)와 주파수·좌우·음량 제어(0xe0), 합계 0xe2다.
 constexpr DWORD kEffectFlags=0xe2;

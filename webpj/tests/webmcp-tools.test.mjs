@@ -21,6 +21,7 @@ test('WebMCP: 미지원 문서는 호스트 없이도 일반 게임을 유지한
 test('WebMCP:9도구 등록·실행 취소·앱 수명 종료는 자기 등록만 반납한다',async()=>{
  const document=documentFixture(),lifetime=new AbortController(),host=hostFixture(),bridge=await installWebMcp(document,host,{signal:lifetime.signal});
  assert.equal(bridge.supported,true);assert.equal(document.calls.length,9);
+ // 각 MCP 도구의 읽기 전용 표기가 기대값과 같은지 확인한다.
  for(const [name,readOnly] of [['netstorm_dialog',true],['netstorm_view',true],['netstorm_dialog_click',false]])assert.equal(document.tools.get(name).annotations.readOnlyHint,readOnly);
  assert.equal(document.tools.get('netstorm_capture').annotations.readOnlyHint,true);assert.equal(document.tools.get('netstorm_input').annotations.readOnlyHint,false);
  assert.equal(document.tools.get('netstorm_placement_candidates').annotations.readOnlyHint,true);assert.deepEqual(await document.tools.get('netstorm_placement_candidates').execute({radius:4}),{name:'placementCandidates',input:{radius:4}}); // 배치 좌표 조회(WB/EL-MCP-1)

@@ -4,6 +4,7 @@
 #include "client/ProductionHintGump.h"
 using namespace netstorm::client;
 using namespace netstorm::test::gumpraw;
+// 이 파일 안에서만 쓰는 도우미다: HintScene.
 namespace {
 constexpr std::uint32_t kNode=0x12401000,kOwned=0x12403000,kReference=0x12405000; // 원본 격리 실행과 같은 명시 경계 토큰이다.
 constexpr std::uint32_t kCanary=0xa5a5a5a5; // 생성자가 쓰지 않은 필드를 구별하는 입력이다.

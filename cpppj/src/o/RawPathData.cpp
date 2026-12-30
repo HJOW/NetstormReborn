@@ -8,7 +8,9 @@
 #include <limits>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPathData 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: ReadBits, Truncate, NativePathFtol 등.
 namespace {
 constexpr std::size_t kPayload=24; // 방향/거리 또는 직접 좌표 배열이 시작하는 원본 패킷 오프셋이다.
 constexpr double kTimeScale=8; // 첫 double 도착 시각에 곱한 뒤 _ftol하는 실제 ROM 상수다.

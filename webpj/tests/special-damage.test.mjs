@@ -22,7 +22,9 @@ function throws(action) {
     return false;
 }
 
+// 쉼표로 구분된 수들을 부호 없는 32비트 수 배열로 바꾼다.
 const numbers = (text) => text.split(',').map((value) => Number(BigInt.asUintN(32, BigInt(value))));
+// 값이 모두 0 인 188칸 타입 표를 만든다.
 const freshTypes = () => Array.from({ length: 188 }, () => ({ flags1: 0, flags2: 0, footX: 0, footY: 0 }));
 
 test('SpecialDamage: 원본 10.78 432입력의 신전 분배/윈드 타워 방어 반환과 외부 효과 순서가 같다', { skip: !damageRows && '원본 fixture 없음' }, () => {

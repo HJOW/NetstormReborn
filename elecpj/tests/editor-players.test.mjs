@@ -8,8 +8,11 @@ import { ClientSubscriberGlobals } from '../../webpj/www/core/client-subscriber-
 
 // 원시 CP1252/ASCII와 물리 DWORD의 독립 관측 장치다.
 const text = (value) => Buffer.from(value + '\0', 'latin1');
+// 바이트를 16진 문자열로 바꾸는 관측 도구이다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 지정 위치에 DWORD를 리틀 엔디언으로 쓰는 검사 도구이다.
 const put = (bytes, at, value) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(at, value, true);
+// 지정 위치의 DWORD를 읽는 함수이다.
 const get = (bytes, at) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(at, true);
 
 // 기대 열을 사용하지 않고 초기 입력·명시 하위 효과만 구성한다.

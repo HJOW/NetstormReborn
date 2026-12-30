@@ -3,6 +3,7 @@
 #include "o/RawShrapnelLifetime.h"
 #include "o/RenderProcessSystem.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ShrapnelVisualProcess, ShrapnelSystemHooks, ShrapnelVisualSystem 형식이 있다.
 namespace netstorm::o {
 class ShrapnelVisualSystem;
 // 파편 소유권은 생성 중 pending에서 실제 Kernel로 한 번만 이동한다.

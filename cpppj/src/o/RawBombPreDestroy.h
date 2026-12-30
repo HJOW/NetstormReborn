@@ -2,6 +2,7 @@
 #pragma once
 #include "o/SidPool.h"
 #include <functional>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BombPreDestroyHooks, RawBombPreDestroy 형식이 있다.
 namespace netstorm::o {
 // 폭발·현재좌표 소리·공통 전처리의 실제 하위 경계다.
 struct BombPreDestroyHooks {

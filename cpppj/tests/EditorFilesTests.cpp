@@ -6,6 +6,7 @@
 #include <chrono>
 using namespace netstorm::client;
 
+// 이 파일 안에서만 쓰는 도우미다: WorkRoot, Protected, Rejects 등.
 namespace {
 // 기존 사용자 작업본을 정리하거나 덮어쓰지 않고 이번 검사만의 새 작업 디렉터리를 사용한다.
 std::filesystem::path WorkRoot(std::string_view label) {

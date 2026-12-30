@@ -241,7 +241,6 @@ public sealed class RawSquidReward
     /// <summary>보상 전역과 AI 지갑.</summary>
     private readonly SquidRewardState _state;
 
-    /// <summary>패치판 SP 저장소. 10.78 만 옮겼으므로 반드시 있어야 한다.</summary>
     /// <summary>패치판 SP 저장소. CD판 장면에서는 null이며 지갑 가산 경로에서만 읽는다.</summary>
     private readonly RawSpStore? _store;
 

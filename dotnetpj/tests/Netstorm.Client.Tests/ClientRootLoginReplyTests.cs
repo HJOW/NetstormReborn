@@ -6,6 +6,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientRootLoginReplyTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 0x0f Root 로그인의 실제 상태·기록·버전·정리·값·목록·저장 호출을 기록한다.

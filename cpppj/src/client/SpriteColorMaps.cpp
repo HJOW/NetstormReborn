@@ -1,7 +1,9 @@
 // 일반 자산의 명암은 L1, 그림자는 제곱 거리로 대상 화면의 팔레트 번호를 변환한다.
 #include "client/SpriteColorMaps.h"
 #include "client/PaletteShade.h"
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 BuildSpriteColorMaps 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: kNormalize.
 namespace {
 constexpr double kNormalize=1.0/255.0,kShadow=0.6000000238418579; // 원본 정규화 double과 승격한float0.6이다.
 }

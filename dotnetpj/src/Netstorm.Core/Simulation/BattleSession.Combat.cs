@@ -1,6 +1,7 @@
 using Netstorm.Assets;
 using Netstorm.Core.Rules;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 CombatShot, BattleSession 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>발사 시 정한 탄 경로와 피해. 캐논은 착탄점에서 충돌을 검사하며 방어선에 흡수된 탄은 목표 번호가 0이다.</summary>
@@ -338,6 +339,7 @@ public sealed partial class BattleSession
             .Where(e => e.MaxHitPoints > 0 && e.HitPoints > 0 && e.OccupiesGround && e.Captivity == PriestCaptivity.Free
                 && e.Footprint.Overlaps(area))
             .Select(e => e.Id)];
+        // 폭발 범위의 객체가 아직 유효하면 피해를 준다.
         foreach (int id in victims)
         {
             if (Entity(id) is not { IsStunned: false } victim) continue;

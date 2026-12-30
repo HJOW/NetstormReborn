@@ -4,6 +4,7 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 EditorCatalogWorkspaceTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>
@@ -128,6 +129,7 @@ public sealed class EditorCatalogWorkspaceTests
             string saved = workspace.Files.Prepare("SavedAgain", original); workspace.Files.Write(saved, original);
             Assert.Equal(1, catalog.List.Refresh(2)); catalog.Invalidate(); Assert.Equal(2, catalog.List.Refresh(2));
             var actual = workspace.Files.MatchDisk("d/*.fort");
+            // 실제 파일 열거 순서와 목록의 이름이 같은지 확인한다.
             for (int index = 0; index < actual.Count; index++) Assert.Equal(Name(actual[index]), catalog.State.Names[index]);
         }
         using var reopened = Open(temp);
@@ -147,6 +149,7 @@ public sealed class EditorCatalogWorkspaceTests
         Assert.Equal(3, listed.Count); Assert.Equal(Slash(actual), Slash(listed));
         var catalog = Catalog(temp, workspace); Assert.Equal(3, catalog.List.Refresh(2));
         int duplicates = 0;
+        // 목록 이름을 비교하면서 같은 이름의 행 수를 센다.
         for (int index = 0; index < actual.Count; index++) { Assert.Equal(Name(actual[index]), catalog.State.Names[index]); if (Name(actual[index]).Equals("same", StringComparison.OrdinalIgnoreCase)) duplicates++; }
         Assert.Equal(2, duplicates); Assert.True(workspace.Files.PathExists("d/Same.extra.fort"));
     }
@@ -156,11 +159,13 @@ public sealed class EditorCatalogWorkspaceTests
     public void NativeFiftyMatchesActualWorkOsSnapshot()
     {
         using var temp = new EditorTempRoot(); byte[] bytes = Image(2);
+        // 원본 요새 파일 53개를 시험 폴더에 만든다.
         for (int index = 0; index < 53; index++) temp.Seed($"d/Original{index}.fort", bytes);
         using var workspace = Open(temp); workspace.ImportDisk("d/*.fort"); workspace.Files.Prepare("NewOnly", bytes);
         var actual = workspace.Files.MatchDisk("d/*.fort"); Assert.Equal(54, actual.Count); Assert.Equal(Slash(actual), Slash(workspace.Enumerate("d/*.fort")));
         var catalog = Catalog(temp, workspace); Assert.Equal(50, catalog.List.Refresh(2));
         bool expectedNew = false, listedNew = false;
+        // 처음 50개 이름을 비교하고 새 파일이 포함되는지 확인한다.
         for (int index = 0; index < 50; index++)
         {
             Assert.Equal(Name(actual[index]), catalog.State.Names[index]);
@@ -219,6 +224,7 @@ public sealed class EditorCatalogWorkspaceTests
         // 첫 명시 부재를 완료로 기록하면 나중에 생긴 실제 원본이 이관되지 못한다.
         byte[] image = Image(2); temp.Seed("d/Missing.fort", image); Assert.Equal(image, workspace.Read("d/Missing.fort"));
         var all = workspace.Enumerate("*"); bool dot = false, parent = false;
+        // 열거 결과에서 점 항목과 내부 관리 파일을 확인한다.
         foreach (string value in all)
         {
             string leaf = Path.GetFileName(value); dot |= leaf == "."; parent |= leaf == "..";

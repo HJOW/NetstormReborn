@@ -35,8 +35,11 @@ const crossCase = process.env.CROSS_CASE || 'cpp-server-first', basePort = Numbe
 const CASES = new Set(['cpp-server-first', 'elec-search-first', 'elec-server-first', 'cpp-search-first', 'search-frames', 'search-quit', 'search-cancel', 'ring-seat']);
 if (!CASES.has(crossCase)) throw new Error('알 수 없는 CROSS_CASE: ' + crossCase);
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// 교차 사례, 포트, 단계와 프로세스 기록을 담는 보고서다.
 const report = { case: crossCase, packaged, basePort, broadcastPort, stages: [], apps: [], processes: [] };
+// cpppj 게임과 R.exe 서버 실행 파일의 경로이다.
 const cppExe = path.join(project, 'cpppj/build/bin/Release/Netstorm.exe'), cppRoot = path.join(project, 'cpppj/build/bin/Release/R.exe');
+// 지정한 밀리초만큼 기다리는 Promise를 돌려준다.
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 // 창을 닫는 정리 중 Playwright가 늦게 내는 거부가 보고서를 쓴 뒤 도구를 비정상 종료시키지 않게 기록만 한다.
 process.on('unhandledRejection', error => { console.warn('정리 중 처리되지 않은 거부:', error?.message ?? error); });
@@ -272,6 +275,7 @@ async function ringSeat(app) {
         // CPP 프레임 끝의 정상 종료(=링 이탈)를 기다리고, 그 뒤 15초 동안 elecpj의 오류·State·좌석 화면을 관찰한다.
         await until(() => cpp.entry.exit !== null, 180000, 200, 'CPP 링 이탈(정상 종료)'); const leftAt = Date.now();
         const samples = [];
+        // cpppj 이탈 뒤 15초 동안 elecpj의 State를 1초마다 표본한다.
         for (let second = 0; second < 15; second += 1) { await app.page.waitForTimeout(1000); samples.push(await app.page.evaluate(() => window.netstorm._clientLocal.state().phase[0])); }
         await app.page.screenshot({ path: path.join(output, 'elec-after-cpp-leave.png') });
         report.ringCppLeave = { cppExit: cpp.entry.exit, afterMilliseconds: Date.now() - leftAt, phases: [...new Set(samples)], errors: app.errors.slice() };
@@ -284,10 +288,12 @@ async function ringSeat(app) {
     const logs = path.join(output, 'cpp-user', 'logs'), fatal = fs.existsSync(logs) ? fs.readdirSync(logs).flatMap(name => fs.readFileSync(path.join(logs, name), 'utf8').split(/\r?\n/u).filter(line => line.includes('[FATAL]'))) : [];
     report.ringClose = { cppExit: cpp.entry.exit, afterMilliseconds: Date.now() - closedAt, fatal };
 }
+// elecpj 앱, 루트 서버, cpppj 프로세스 핸들이다.
 let elec = null, rootServer = null, cpp = null;
 try {
+    // 게임 자료를 준비한 뒤 elecpj를 메타 화면까지 연다.
     const game = prepareGame();
-    if (crossCase === 'cpp-server-first' || crossCase === 'elec-search-first') { // EL-9-38: CPP 서버 ↔ elecpj Client.
+    if (crossCase === 'cpp-server-first' || crossCase === 'elec-search-first') { // CPP 서버 ↔ elecpj Client. (EL-9-38)
         elec = await openElec('Elec');
         if (crossCase === 'cpp-server-first') { rootServer = await startRoot(game); report.stages.push({ name: 'root-ready', time: Date.now() }); await startElecSearch(elec); }
         else { await startElecSearch(elec); await elec.page.waitForFunction(() => [34, 35].includes(window.netstorm._clientLocal.state().phase[0]), null, { timeout: 20000 }); report.stages.push({ name: 'elec-searching', time: Date.now(), elecUdp: sockets().filter(row => row.proto === 'UDP' && portOf(row.local) === broadcastPort) }); rootServer = await startRoot(game); report.stages.push({ name: 'root-ready', time: Date.now() }); }
@@ -296,27 +302,31 @@ try {
         report.tcpPaired = tcpPaired(processTree(elec.pid), [rootServer.child.pid]);
         await elec.page.screenshot({ path: path.join(output, 'elec-meta.png') });
         assert.ok(report.elecStates.includes(36), 'elecpj가 UDP로 서버를 발견(36)'); assert.ok(!report.elecStates.includes(37), 'elecpj가 내장 서버로 넘어가지 않음(37 없음)');
+        // elecpj가 메타 진입의 각 State를 모두 거쳤는지 확인한다.
         for (const state of [34, 35, 26, 28, 29, 33]) assert.ok(report.elecStates.includes(state), 'elecpj State ' + state);
         assert.ok(report.elecNames.includes('ElecMeta'), '메타 참가자에 자기 이름'); assert.ok(report.tcpPaired, 'elecpj ↔ R.exe TCP 양끝 일치');
-    } else if (crossCase === 'search-frames') { // EL-9-36: 실제 앱 검색의 프레임별 State 블록과 R.exe의 세 번 응답(중복 수신) 처리.
+    } else if (crossCase === 'search-frames') { // 실제 앱 검색의 프레임별 State 블록과 R.exe의 세 번 응답(중복 수신) 처리. (EL-9-36)
         elec = await openElec('Elec'); rootServer = await startRoot(game); await startElecSearch(elec); await elecEnterMeta(elec);
         report.blocks = await elec.page.evaluate(() => window.__metaBlocks.slice()); report.elecStates = elecStates(elec); report.elecNames = await metaNames(elec);
         report.tcpPaired = tcpPaired(processTree(elec.pid), [rootServer.child.pid]);
         // 36은 같은 프레임 안에서 처리되므로 phase 열에는 남지 않는다. current=36 프레임 수와 제품 로그의 'State 36' 실행 줄 수로 센다.
         report.state36 = { frames: report.blocks.filter(row => row[3] === 36).length, logRuns: elecStateRuns(elec, 36) };
         assert.deepEqual(report.state36, { frames: 1, logRuns: 1 }, 'R.exe의 세 번 응답에도 36은 한 번'); assert.ok(report.tcpPaired, 'TCP 양끝 일치');
+        // elecpj가 검색·로그인 State를 모두 거쳤는지 확인한다.
         for (const state of [34, 35, 36, 26, 28, 29, 33]) assert.ok(report.elecStates.includes(state), 'elecpj State ' + state);
-    } else if (crossCase === 'search-quit') { // EL-9-36·EL-5-01: 검색 중 정상 종료.
+    } else if (crossCase === 'search-quit') { // 검색 중 정상 종료. (EL-9-36·EL-5-01)
         elec = await openElec('Elec'); await startElecSearch(elec);
         await elec.page.waitForFunction(() => window.netstorm._clientLocal.state().phase[0] === 35, null, { timeout: 20000 });
         report.udpBefore = sockets().filter(row => row.proto === 'UDP' && portOf(row.local) === broadcastPort && processTree(elec.pid).includes(row.pid));
+        // 종료에 걸린 시간을 재기 위한 시작 시각과 종료 약속이다.
         const started = Date.now(), exited = elec.handle.exited;
         await elec.page.evaluate(() => window.netstorm.quit()).catch(() => {}); // 제품의 정상 종료 요청이다(창 닫기와 같은 경로).
+        // 정상 종료를 최대 30초 기다리고 넘으면 시간 초과로 둔다.
         const result = await Promise.race([exited, sleep(30000).then(() => ({ timeout: true }))]);
         report.quit = { ...result, milliseconds: Date.now() - started }; elec.handle = null;
         report.elecStates = elecStates(elec); report.udpAfter = sockets().filter(row => row.proto === 'UDP' && portOf(row.local) === broadcastPort);
         assert.ok(report.udpBefore.length > 0, '검색 중 elecpj UDP bind'); assert.equal(report.quit.code, 0, '정상 종료 코드0'); assert.ok(!report.quit.timeout, '30초 안 종료'); assert.deepEqual(report.udpAfter, [], '종료 뒤 검색 UDP 반납');
-    } else if (crossCase === 'search-cancel') { // EL-9-36: 검색 진행 창 Cancel 뒤 메인 메뉴 복귀와 재시도. 기준은 cpppj의 같은 단추(State3→4)다.
+    } else if (crossCase === 'search-cancel') { // 검색 진행 창 Cancel 뒤 메인 메뉴 복귀와 재시도. 기준은 cpppj의 같은 단추(State3→4)다. (EL-9-36)
         elec = await openElec('Elec'); await startElecSearch(elec);
         await elec.page.waitForFunction(() => window.netstorm._clientLocal.state().phase[0] === 35 && window.netstorm._mainMenu.dialog?.buttons?.length > 0, null, { timeout: 20000 });
         report.searchDialog = await elec.page.evaluate(() => window.netstorm._mainMenu.dialog.buttons.map(button => button.label ?? button.text ?? String(button)));
@@ -335,7 +345,7 @@ try {
         report.elecStates = elecStates(elec); report.elecNames = await metaNames(elec); report.tcpPaired = tcpPaired(processTree(elec.pid), [rootServer.child.pid]);
         await elec.page.screenshot({ path: path.join(output, 'elec-retry-meta.png') });
         assert.ok(report.elecStates.lastIndexOf(36) > report.elecStates.lastIndexOf(4), '재시도에서 R.exe 발견'); assert.ok(report.tcpPaired, '재시도 뒤 TCP 양끝 일치'); assert.ok(report.elecNames.includes('ElecMeta'), '재시도 뒤 메타 참가자');
-    } else { // EL-9-39: elecpj 내장 서버 ↔ CPP Client.
+    } else { // elecpj 내장 서버 ↔ CPP Client. (EL-9-39)
         elec = await openElec('Elec');
         if (crossCase === 'elec-server-first' || crossCase === 'ring-seat') {
             if (ringCppServer) { rootServer = await startRoot(game); report.stages.push({ name: 'root-ready', time: Date.now() }); }
@@ -352,6 +362,7 @@ try {
             await until(() => cppStates().includes(34), 30000, 20, 'CPP 검색 시작'); report.stages.push({ name: 'cpp-searching', time: Date.now(), udp: sockets().filter(row => row.proto === 'UDP' && portOf(row.local) === broadcastPort) });
             await elecEnterMeta(elec, 120000); report.stages.push({ name: 'elec-server-meta', time: Date.now() });
         }
+        // elecpj의 프로세스 트리와 cpppj의 자식 프로세스(자신 제외)를 구한다.
         const elecTree = processTree(elec.pid), cppTree = () => processTree(cpp.child.pid).filter(pid => pid !== cpp.child.pid);
         report.elecStates = elecStates(elec); report.elecSearch = await elec.page.evaluate(() => window.__metaSearch.slice());
         if (crossCase === 'cpp-search-first' && !report.elecStates.includes(37)) {
@@ -371,10 +382,11 @@ try {
             await elec.page.waitForTimeout(4000); report.elecSampled = await elecSampled(elec); report.elecStates = elecStates(elec); report.elecNames = await metaNames(elec);
             await elec.page.screenshot({ path: path.join(output, 'elec-meta.png') });
             if (!ringCppServer) assert.ok(report.elecStates.includes(37) && report.elecStates.includes(38), 'elecpj가 내장 서버를 실행(37·38)');
+            // cpppj가 검색·로그인 State를 모두 거쳤는지 확인한다.
             for (const state of [34, 35, 36, 26, 28, 29, 33]) assert.ok(report.cppStates.includes(state), 'CPP State ' + state);
             assert.ok(!report.cppStates.includes(37), 'CPP가 자기 R.exe를 띄우지 않음(37 없음)'); if (!ringCppServer) assert.ok(report.tcpPaired, 'CPP ↔ elecpj 내장 서버 TCP 양끝 일치');
             assert.ok(report.elecNames.includes('CppMeta'), 'elecpj 메타 참가자에 CPP 이름');
-            // EL-9-46 화면 대조: CPP가 메타 진입 뒤 화면을 남길 때까지 기다렸다가 같은 시점의 elecpj 화면도 남긴다.
+            // 화면 대조: CPP가 메타 진입 뒤 화면을 남길 때까지 기다렸다가 같은 시점의 elecpj 화면도 남긴다. (EL-9-46)
             const shot = path.join(output, 'cpp-meta-550.bmp');
             if (crossCase === 'elec-server-first') { await until(() => fs.existsSync(shot) && fs.statSync(shot).size > 0, 90000, 200, 'CPP 메타 화면'); await elec.page.screenshot({ path: path.join(output, 'elec-meta-sync.png') }); }
             if (crossCase === 'ring-seat') await ringSeat(elec);

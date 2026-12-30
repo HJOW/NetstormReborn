@@ -5,6 +5,7 @@
 #include "o/RawFortMoneyLoad.h"
 #include "o/RawFortMetaLoad.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortTerritoryStream, FortWorldLoadAssertion, FortWorldLoadHooks 등 형식이 있다.
 namespace netstorm::o {
 // Territory getter가 현재 pos에서 직접 읽는 원본 MemStream이다. missing 데이터의 가짜0을 제공하지 않는다.
 struct FortTerritoryStream {

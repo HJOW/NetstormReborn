@@ -61,6 +61,7 @@ export class RawFortMetaLoad {
 
     // 원본 count 필드의 네 BYTE 만 대입한다. type/padding/이웃 기록은 쓰지 않는다. (2026-11-10 WB04-E226)
     #writeBadge(offset, value) {
+        // Badge 기록의 count 4바이트만 낮은 자리부터 쓴다.
         for (let byte = 0; byte < 4; byte += 1) this.#badges[offset + byte] = (value >>> (byte * 8)) & 0xff;
     }
 

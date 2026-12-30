@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ResolveDialogExitCommand, DisposeDialogExitCommand, MakeDialogExitResolveHooks 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Captured.
 namespace {
 constexpr std::size_t kCommandBuffer=80,kArgumentBuffer=256; // 원문regex캡처의지역명령/인자물리버퍼다.
 // 원문C문자열의첫NUL뒤는버리고한바이트넘치는원본NUL쓰기는호스트에서명시거부한다.

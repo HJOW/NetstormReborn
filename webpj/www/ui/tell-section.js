@@ -38,6 +38,7 @@ export function findTellSection(state, name, hooks) {
     if (end < 0) throw new RangeError('Tell 현재 이름의 원본 NUL 범위 초과');
     // 현재 이름 저장소의 첫 NUL 앞 BYTE 를 이전 이름으로 읽는다.
     let previous = '';
+    // 현재 이름 버퍼의 NUL 앞 바이트를 문자열로 읽는다.
     for (let index = 0; index < end; index += 1) previous += String.fromCharCode(state.current[index]);
     if (asciiLower(previous) !== asciiLower(local)) need(hooks.prior)(previous);
     // 새 이름을 NUL 까지 기록한다. NUL 뒤의 기존 바이트는 지우지 않는다.

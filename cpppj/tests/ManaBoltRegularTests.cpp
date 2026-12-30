@@ -5,6 +5,7 @@
 #include "client/Sound.h"
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: BoltRegularScene.
 namespace {
 // 현재 fixture의 소수 입력은 원본과 같은 float 비트로 공급한다.
 std::uint32_t Bits(float v) { return std::bit_cast<std::uint32_t>(v); }

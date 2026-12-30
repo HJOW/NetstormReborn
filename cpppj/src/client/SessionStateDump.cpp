@@ -18,7 +18,9 @@
 #include <sstream>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DecodeScrambledSp, SessionDumpHash, FormatSessionStateDump 등 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: WriteHex, ReadLittle, EditionName.
 namespace {
 // 원본 Player 한 기록의 크기다(9기록 1620BYTE). (2026-11-09 추가)
 constexpr std::size_t kPlayerBytes=180;
@@ -41,6 +43,7 @@ std::uint32_t ReadLittle(std::span<const std::uint8_t> raw,std::size_t offset,st
 const char* EditionName(o::OriginalEdition edition) { return edition==o::OriginalEdition::Patch1078 ? "originals" : "originalCD"; }
 }
 
+// 32개 배열에 흩어 저장한 소유자의 SP 비트를 모아 원래 값으로 되돌린다.
 std::uint32_t DecodeScrambledSp(std::span<const std::uint32_t> pools,std::span<const std::int16_t> permutation,std::uint32_t offset,std::uint32_t owner) {
     constexpr auto bits=o::ScrambledSpStore::kBits,owners=o::ScrambledSpStore::kOwners; // 32개 배열과 9소유자다.
     if (owner>=owners || pools.size()!=bits*owners || permutation.size()!=bits) throw std::invalid_argument("Session 덤프 분산 SP 입력 크기");
@@ -53,6 +56,7 @@ std::uint32_t DecodeScrambledSp(std::span<const std::uint32_t> pools,std::span<c
     return value;
 }
 
+// 바이트 열의 FNV-1a 64비트 해시를 계산한다.
 std::uint64_t SessionDumpHash(std::span<const std::uint8_t> bytes) {
     std::uint64_t value=0xcbf29ce484222325ULL; // FNV-1a 64 시작값이다.
     // 바이트마다 XOR 뒤 FNV 소수를 곱한다.
@@ -60,6 +64,7 @@ std::uint64_t SessionDumpHash(std::span<const std::uint8_t> bytes) {
     return value;
 }
 
+// 세션 상태 덤프 입력을 검사용 탭 구분 텍스트로 만든다.
 std::string FormatSessionStateDump(const SessionStateDumpInput& input) {
     const bool patch=input.edition==o::OriginalEdition::Patch1078; // 슬롯 필드 폭을 고른다.
     std::ostringstream out;
@@ -131,6 +136,7 @@ std::string FormatSessionStateDump(const SessionStateDumpInput& input) {
     return out.str();
 }
 
+// Client와 캠페인 세션에서 현재 상태를 모아 덤프 문자열을 만든다.
 std::string DumpSessionState(Client& client,RawCampaignSession* session) {
     SessionStateDumpInput input;
     input.edition=client.Edition();input.frame=client.Time().number;input.gameTime=client.Time().game;

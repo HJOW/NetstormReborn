@@ -10,6 +10,7 @@
 #include <stdexcept>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Fields, Adler, PutVtable 등.
 namespace {
 // 저장된 TSV의 입력/기대값 열을 읽는다.
 std::vector<std::string> Fields(const std::string& line) {
@@ -61,6 +62,7 @@ TEST_CASE(TypeConstructors_X86Table_MatchesBothEditions) {
     CHECK(Throws([] { TypeConstructorAddress(OriginalEdition::Cd1072,171); }));
 }
 
+// 이 파일 안에서만 쓰는 도우미다: Replay.
 namespace {
 // 대상 raw 슬롯은 hex의 모든 바이트, 풀은 카운터/목록/Adler를 기계어 기대값과 대조한다.
 void Replay(const char* path,int expectedBegins,int expectedRows) {

@@ -2,6 +2,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 NativeMetaZoneDescendHooks, NativeMetaZoneDescend 형식이 있다.
 namespace Netstorm.Client;
 
 /// <summary>구역 하강이 빌리는 실제 송신·안내·정리·상태 장치다.</summary>

@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 화면 확대 필터의 네임스페이스다. 이 파일에는 PackSummary, PackOptions, EnhancedPack 형식이 있다.
 namespace Netstorm.Upscale;
 
 /// <summary>묶음 생성 결과의 개수와 크기 요약이다.</summary>
@@ -88,6 +89,7 @@ public static class EnhancedPack
         Directory.CreateDirectory(Path.Combine(outputDirectory, "gif"));
         var outputs = new List<PackFile>();
         long total = 0;
+        // 결과 파일을 쓰고 해시·크기를 목록에 더하며 총 크기를 누적하는 지역 함수이다.
         void Emit(string relative, byte[] bytes)
         {
             File.WriteAllBytes(Path.Combine(outputDirectory, relative), bytes);
@@ -136,6 +138,7 @@ public static class EnhancedPack
         }
         Dictionary<string, IndexedImage> enhanced = Enhance(unique, method == ShapeMethods.Adopted ? "mmpx" : method, options, palette);
         if (smart.Count != 0)
+            // AI 대상 그림을 따로 업스케일해 결과 표에 합친다.
             foreach (var (key, image) in Enhance(smart, PackOptions.AiMethod, options, palette)) enhanced.Add(key, image);
         // 좌표와 크기에 배율을 곱한다.
         return pictures.Select((p, i) =>
@@ -203,6 +206,7 @@ public static class EnhancedPack
         var opaque = new bool[indices.Length];
         // 칸마다 원본의 반복 위치를 복사한다.
         for (int y = 0; y < height; y++)
+            // 원본 그림을 반복해 타일 크기만큼 채운다.
             for (int x = 0; x < width; x++)
             {
                 int source = y % image.Height * image.Width + x % image.Width;
@@ -313,6 +317,7 @@ public static class EnhancedPack
     private static bool SamePicture(IndexedImage a, IndexedImage b)
     {
         if (!a.Opaque.AsSpan().SequenceEqual(b.Opaque)) return false;
+        // 불투명 화소의 색 번호가 하나라도 다르면 다른 그림으로 본다.
         for (int i = 0; i < a.Indices.Length; i++)
             if (a.Opaque[i] && a.Indices[i] != b.Indices[i]) return false;
         return true;
@@ -324,8 +329,10 @@ public static class EnhancedPack
     /// </summary>
     private static bool FromNeighbors(IndexedImage big, IndexedImage source)
     {
+        // 확대 그림의 모든 화소가 원본 이웃에서 왔는지 검사한다.
         for (int y = 0; y < big.Height; y++)
         {
+            // 각 화소마다 같은 값의 원본 이웃이 있는지 찾는다.
             for (int x = 0; x < big.Width; x++)
             {
                 int target = y * big.Width + x;
@@ -333,6 +340,7 @@ public static class EnhancedPack
                 // 원본 칸 둘레를 살핀다.
                 for (int dy = -1; dy <= 1 && !found; dy++)
                 {
+                    // 대응 원본 칸의 좌우 이웃을 찾을 때까지 비교한다.
                     for (int dx = -1; dx <= 1 && !found; dx++)
                     {
                         int offset = Math.Clamp(y / 2 + dy, 0, source.Height - 1) * source.Width + Math.Clamp(x / 2 + dx, 0, source.Width - 1);

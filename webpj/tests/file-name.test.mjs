@@ -13,15 +13,22 @@ import { RawFileName } from '../www/core/raw-file-name.js';
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E28)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 원본의 경로 이름 Format 관측 행이다. 파일이 없으면 검사를 건너뛴다.
 const formatterRows = fixture('file-name-formatter-x86.tsv');
+// 원본의 Name(파일 이름 부분) 관측 행이다.
 const leafRows = fixture('file-name-leaf-x86.tsv');
+// 원본의 Device(드라이브·UNC 부분) 관측 행이다.
 const deviceRows = fixture('file-name-device-x86.tsv');
+// 원본의 Directory(폴더 부분) 관측 행이다.
 const directoryRows = fixture('file-directory-x86.tsv');
+// 원본의 Full(전체 경로) 관측 행이다.
 const fullRows = fixture('file-full-x86.tsv');
 
 // 원문 DWORD 를 읽는다. 원본 바이트 16진을 글자 하나당 바이트 하나의 문자열로 되돌리고 칸 바이트를 16진으로 쓴다. '-' 는 빈 문자열이다. (2026-11-08 WB04-E28)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 16진 문자열을 원문 바이트 문자열로 바꾸며 '-'는 빈 문자열이다.
 const hexToText = (hex) => (hex === '-' ? '' : Buffer.from(hex, 'hex').toString('latin1'));
+// 현재 출력 칸의 전체 바이트를 16진 문자열로 돌려준다.
 const slotHex = (names) => Buffer.from(names.currentBytes()).toString('hex');
 // 첫 NUL 앞까지이다. (2026-11-08 WB04-E28)
 const untilNul = (text) => { const end = text.indexOf('\0'); return end < 0 ? text : text.slice(0, end); };
@@ -29,6 +36,7 @@ const untilNul = (text) => { const end = text.indexOf('\0'); return end < 0 ? te
 // 기대 결과는 제품 작성 전에 원본 전체 함수로 고정한 출력만 쓴다.
 test('FileName.format: 원본10.78 352행(부품 순서·구분자·접두/연결·부분 출력·칸 전체)', { skip: !formatterRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // Format 관측 행마다 같은 칸 번호까지 전진한 뒤 결과와 칸 내용을 대조한다.
     for (const row of formatterRows) {
         assert.equal(row.length, 6);
         const names = new RawFileName();
@@ -58,6 +66,7 @@ test('FileName.format: 원본10.78 352행(부품 순서·구분자·접두/연�
 // 반환 오프셋과 NUL 뒤 원래 전체 문자열은 독립 CPU 기대값이다.
 test('FileName.name: 원본10.78 64행(extension 0/1·두 구분자·bare/빈/콜론/UNC/선두 dot/255바이트)', { skip: !leafRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // Name 관측 행마다 구분자와 확장자 옵션을 넣어 원본 결과와 대조한다.
     for (const row of leafRows) {
         assert.equal(row.length, 6);
         const names = new RawFileName();
@@ -76,6 +85,7 @@ test('FileName.name: 원본10.78 64행(extension 0/1·두 구분자·bare/빈/�
 // 출력이 비어도 NUL 뒤에 남는 원래 FileSpec 과 같은 고리 번호를 원문 그대로 대조한다.
 test('FileName.device: 원본10.78 32행(두 구분자·UNC/드라이브/빈/255바이트·칸 전체)', { skip: !deviceRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // Device 관측 행마다 장치 이름 부분의 결과가 원본과 같은지 대조한다.
     for (const row of deviceRows) {
         assert.equal(row.length, 3);
         const names = new RawFileName();
@@ -107,6 +117,7 @@ test('FileName: 열 칸 고리 순환과 입력 별칭의 선행 clear', () => {
     const leaf = new RawFileName();
     const alias = leaf.name('.\\first.ext');
     assert.equal(alias.text, 'first.ext');
+    // 빈 호출 9번으로 10칸 고리를 돌려 앞서 받은 칸이 다시 쓰일 차례가 되게 한다.
     for (let call = 0; call < 9; call += 1) leaf.format([]);
     assert.deepEqual([alias.text, leaf.index], ['first.ext', 0]);
     const cleared = leaf.name(alias);
@@ -140,6 +151,7 @@ test('FileName: 256바이트 물리 범위 초과는 거부하고 앞선 칸을 
 test('FileName.directory: 원본10.78 192행(separator·level·255바이트 경계·NULL 읽기 30행)', { skip: !directoryRows && '원본 fixture 없음' }, () => {
     let count = 0;
     let faults = 0;
+    // Directory 관측 행마다 결과와 예외 발생 여부를 원본과 대조한다.
     for (const row of directoryRows) {
         assert.equal(row.length, 5);
         const names = new RawFileName();
@@ -163,6 +175,7 @@ test('FileName.directory: 원본10.78 192행(separator·level·255바이트 경�
 // flag 0 은 .\ 제거가 아니며 첫 NUL 뒤 +2 물리 주소도 따로 읽는다.
 test('FileName.full: 원본10.78 16행(255바이트 입력·상위 바이트·장치/UNC·flag 0/1)', { skip: !fullRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // Full 관측 행마다 전체 경로 결과가 원본과 같은지 대조한다.
     for (const row of fullRows) {
         assert.equal(row.length, 3);
         const names = new RawFileName();
@@ -180,6 +193,7 @@ test('FileName.directory/full: 별칭 clear·NULL 읽기·범위 초과·접두 
     const names = new RawFileName();
     const first = names.directory('.\\d\\file');
     assert.equal(first.text, '.\\d\\');
+    // 고리를 9칸 돌려 이전 결과를 입력으로 넘기는 경우의 겹침 상황을 만든다.
     for (let call = 0; call < 9; call += 1) names.format([]);
     assert.throws(() => names.directory(first), TypeError);
     assert.equal(names.index, 1);
@@ -190,6 +204,7 @@ test('FileName.directory/full: 별칭 clear·NULL 읽기·범위 초과·접두 
     // 전체: 같은 방식의 별칭은 빈 값, 256바이트 초과/두 바이트 미만(+2)은 거부하고 번호는 예약된 채이다.
     const full = new RawFileName();
     const kept = full.full('.\\kept');
+    // 고리를 9칸 돌린 뒤 보관한 결과를 다시 Full에 넘기는 경우를 확인한다.
     for (let call = 0; call < 9; call += 1) full.format([]);
     assert.deepEqual([full.full(kept).text, full.index], ['', 1]);
     assert.throws(() => full.full('x'.repeat(256)), RangeError);

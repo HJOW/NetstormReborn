@@ -33,10 +33,12 @@ const CLOCKS = [0n, 0x8000000000000000n, 0x3ff0000000000000n, 0x7ff8000000001234
 
 // double 비트와 수의 상호 변환이다(NaN 페이로드 보존을 위해 같은 DataView 로 옮긴다). (2026-11-08 WB04-E63)
 const clockView = new DataView(new ArrayBuffer(8));
+// 64비트 패턴을 double 게임 시각으로 바꾼다.
 function clockOf(bits) {
     clockView.setBigUint64(0, bits, true);
     return clockView.getFloat64(0, true);
 }
+// double 값의 64비트 패턴을 BigInt로 돌려준다.
 function clockBits(value) {
     clockView.setFloat64(0, value, true);
     return clockView.getBigUint64(0, true);
@@ -86,6 +88,7 @@ function shieldScene() {
         scene.node(SOURCE, PRIEST_TYPE, status[index % 4], extra[index % 4], x, y, owner, 0, false);
         // 입력 후보는 다른 소유자/타입·매장·다른 위치·해시 순서를 가진다.
         if (index) {
+            // 경우에 따라 해시 등록 순서를 바꿔 보호막 후보 두 개를 배치한다.
             for (const i of index === 7 ? [1, 0] : [0, 1]) {
                 scene.node(60 + i, index === 3 ? 166 : 167, status[(index + i) % 4], index === 4 ? 8 : 0, index === 6 ? x - 1 : x, y, index === 2 ? (owner + 1) % 9 : owner, (index + i) % 4, true);
             }

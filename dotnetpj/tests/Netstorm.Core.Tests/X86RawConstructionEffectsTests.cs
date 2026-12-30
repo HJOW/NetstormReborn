@@ -135,6 +135,7 @@ public sealed class X86RawConstructionEffectsTests
         // 원본이 유닛을 옮긴 행마다 같은 입력으로 다시 부른다.
         foreach (string[] row in rows)
         {
+            // 행의 노드들을 장면에 차례로 배치한다.
             scene.Prepare(row[2]); foreach (string node in row[3].Split(';')) scene.Node(node);
             uint[] input = scene.Input; scene.State.Excluded = _ => true;
             Assert.True(scene.Make().Displace(Float(input[1]), Float(input[2]), input[0], input[5])); Assert.All(scene.Events, item => Assert.StartsWith("A:", item, StringComparison.Ordinal));

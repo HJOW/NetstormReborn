@@ -10,6 +10,7 @@
 #include <vector>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: CursorBoundaryRejects, CursorFrameMenuHooks, CursorFrameOverlayTitle.
 namespace {
 // 실제 돌 버튼/배경 생성자가 함께 읽는 원본 헤더와 팔레트 입력이다.
 constexpr RawButtonAssets kCursorAssets{90,0,20,16,{7,255,13}};

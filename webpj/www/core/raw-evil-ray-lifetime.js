@@ -56,8 +56,11 @@ function need(fn, message) {
 
 // EvilRay 생성/중단/소멸 몸체이다. 실제 Kernel 부착/프레임/출력 연결과 구별한다. (2026-11-09 WB04-E190)
 export class RawEvilRayLifetime {
+    // 연소 표시를 등록하는 표시 목록 저장소이다.
     #registry;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 같은 PATCH 풀/등록 owner 를 요구하고 다른 판본/월드는 생성 전에 거부한다(장치는 도달 시 확인). (2026-11-09 WB04-E190)

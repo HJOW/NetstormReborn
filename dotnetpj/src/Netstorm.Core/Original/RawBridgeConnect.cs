@@ -1,6 +1,7 @@
 // 다리·섬 연결과 연결 객체 생성·소유자 전파를 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBridgeConnect 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 다리·섬 연결 모듈을 담는 네임스페이스다. 2026-11-07 F2c 나머지 이식에서 추가됐다.

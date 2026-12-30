@@ -10,6 +10,7 @@ namespace { // 도달한 선택 효과의 누락과 배경 물리 범위를 원�
 template<class F> F ReturnNeed(const F& hook) { if (!hook) throw std::logic_error("일반 전투 복귀의 실제 장치 미연결");return hook; } // 재등록 중에도 이미 선택된 callable을 보유한다.
 void ReturnBackground(std::span<char> bytes,std::string_view text) { if (text.size()>=bytes.size()) throw std::out_of_range("일반 복귀 배경 이름의 실제 물리 범위");std::copy(text.begin(),text.end(),bytes.begin());bytes[text.size()]=0; } // 원문 strcpy처럼 NUL 뒤 기존 바이트는 보존한다.
 }
+// 전투 결과에 맞는 배경과 음악을 설정하고 Fort 부모로 이어 간다.
 o::LocalMissionParentResult InstallNativeBattleReturnState(NativeBattleReturnGlobals g,const NativeBattleReturnHooks& h) {
     if (g.state.current[0]!=6) throw std::logic_error("일반 복귀의 현재 State6 계약");NativeBattleReturnSnapshot saved;saved.outcome=g.outcome;saved.source=ReadNativeFortEntrySource(g.state.phase[0],g.sourceType);
     if (g.background.empty()) throw std::out_of_range("일반 복귀 배경 첫BYTE 범위");g.background[0]=0;
@@ -20,6 +21,7 @@ o::LocalMissionParentResult InstallNativeBattleReturnState(NativeBattleReturnGlo
     if (saved.source) { ReturnNeed(h.deleteSavedState)();ReturnNeed(h.requestMusic)("fanfare.mus");if (const auto name=ReturnNeed(h.sourceBackground)(g.sourceType)) ReturnBackground(g.background,*name);else saved.source=0; }
     NotifyNativeFortEntryLeave(g.state,g.battle,h.leaveBattle);ReturnNeed(h.prefix)();return ReturnNeed(h.installFort)(saved);
 }
+// Fort 복귀 뒤 옵션 창이나 전투 결과 안내를 띄운다.
 void CompleteNativeBattleReturn(const NativeBattleReturnSnapshot& saved,std::uint32_t& outcome,const NativeBattleReturnTailHooks& h) {
     if (!saved.outcome) { ReturnNeed(h.multiplayerOptions)();return; }
     if (!saved.source) ReturnNeed(h.tell)("BattleOver"+std::to_string(std::bit_cast<std::int32_t>(saved.outcome)));outcome=0; // Tell이 바꾼 현재 결과도 정상 복귀 뒤 원문처럼0으로 덮어쓴다.

@@ -24,6 +24,7 @@ const LOCAL_KILL = 0x10;
 
 // 실제 client Form 에 부착되는 원본 Burning 프로세스이다. bridge 는 시스템이 만든 내부 연결이다. (2026-11-09 WB04-E201)
 export class BurningVisualProcess extends SquidProcess {
+    // 프로세스의 실행·그리기·반납을 시스템에 전달하는 연결이다.
     #bridge;
 
     // 파생 초기화는 add 가 실제 부착 뒤 완료한다. (2026-11-09 WB04-E201)
@@ -57,15 +58,25 @@ export class BurningVisualProcess extends SquidProcess {
 
 // 같은 공통 목록·Host·난수와 Burning 생성/프레임/출력/소멸을 묶는 시스템이다. 참조한 상태/장치는 이 객체보다 오래 살아야 한다. (2026-11-09 WB04-E201)
 export class BurningVisualSystem {
+    // 다른 효과와 함께 쓰는 공통 표시 목록이다.
     #rendering;
+    // 불길 생성과 갱신에 쓰는 난수기이다.
     #random;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 카메라와 배율 등 프레임 계산에 쓰는 현재 상태이다.
     #frameState;
+    // 불길 입자를 그릴 때 쓰는 색표이다.
     #palette;
+    // 현재 프레임 번호를 돌려주는 함수이다.
     #frameNumber;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
+    // 다시 그릴 영역을 받아 화면 무효화로 넘기는 객체이다.
     #sink;
+    // Burning의 초기화를 담당하는 RawBurningVisual 객체이다.
     #visual;
+    // 불길이 솟는 연소점을 만드는 RawBurningSources 객체이다.
     #sources;
     // 토큰 → 프로세스(소유권은 pending 또는 Kernel)이다.
     #processes = new Map();
@@ -188,6 +199,7 @@ export class BurningVisualSystem {
 
     // 각 삭제가 현재 조회를 바꾸므로 첫 항목을 매번 다시 읽는다(같은 실제 client Form 의 즉시 해제, C++ 소멸자). (2026-11-09 WB04-E201)
     dispose() {
+        // 남은 프로세스가 없을 때까지 첫 항목을 Host에서 삭제한다.
         while (this.#processes.size) this.#rendering.host.kill(this.#processes.values().next().value, LOCAL_KILL);
     }
 }

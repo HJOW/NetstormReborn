@@ -46,6 +46,7 @@ export function formatRootRemotePrintf(pattern,...values) {
     pattern=raw(pattern);let output='',argument=0;
     // 인자를 한 번씩 소비하고 삽입한 문자열의 %를 다시 서식으로 해석하지 않는다.
     const next=()=>{if(argument>=values.length)throw new TypeError('R 원격 printf 실제 인자 부족');return values[argument++];};
+    // 서식 문자열을 훑어 인자를 끼워 넣은 결과를 만든다.
     for(let at=0;at<pattern.length;){if(pattern[at]!=='%'){output=bounded(output+pattern[at++]);continue;}if(pattern[at+1]==='%'){output=bounded(output+'%');at+=2;continue;}const token=/^%([-+ #0]*)(\*|\d*)(?:\.(\*|\d*))?(hh|ll|I64|I32|h|l|j|z|t|L)?([diuoxXscSCfFeEgGaAp])/u.exec(pattern.slice(at));if(!token)throw new TypeError('R 원격 printf의 실제 지원 서식 필요');let[,flags,rawWidth,rawPrecision,size,type]=token,width=rawWidth==='*'?Number(BigInt.asIntN(32,integer(next()))):Number(rawWidth||0),precision=rawPrecision==='*'?Number(BigInt.asIntN(32,integer(next()))):rawPrecision===undefined?undefined:Number(rawPrecision||0);if(width<0){flags+='-';width=-width;}if(precision<0)precision=undefined;if(width>=1024||!Number.isSafeInteger(width)||(precision!==undefined&&!Number.isSafeInteger(precision)))throw new RangeError('R 원격 명령 printf의 실제1024BYTE 지역 범위');output=bounded(output+field(type,size,next(),flags,width,precision));at+=token[0].length;}
     return Uint8Array.from(output,(character)=>character.charCodeAt(0));
 }

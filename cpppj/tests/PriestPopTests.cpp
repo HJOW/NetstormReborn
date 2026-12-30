@@ -10,6 +10,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: PriestPopScene, Sink.
 namespace {
 // 원본 관찰의 실제 SID와 판본마다 중복 없는 입력 행 수다.
 constexpr Sid kObject{50};

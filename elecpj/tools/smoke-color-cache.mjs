@@ -20,6 +20,7 @@ const dataRoot = path.join(output, 'UserData'), cacheFile = path.join(dataRoot, 
 const report = { output, cases: [], ok: false };
 const store = new OptionsFileStore(dataRoot);
 store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, language: 1 } }));
+// 검사 중 실행한 Electron 앱과 페이지의 참조다.
 let application, page;
 
 // 바이트 동일성은 그림 압축이나 스크린샷 메타데이터에 의존하지 않는다.
@@ -41,6 +42,7 @@ async function capture(frame, label) {
 try {
     // 최초 생성과 기존 파일의 정상 읽기를 동일한 25ms 입력/시계 순서로 비교한다.
     for (const label of ['miss', 'hit']) {
+        // 이번 실행의 라벨과 오류를 담는 결과 항목이다.
         const result = { label, errors: [] }; report.cases.push(result);
         application = await electron.launch({ executablePath, args: [root], env: { ...process.env, NETSTORM_USER_DATA: dataRoot }, timeout: 60000 });
         page = await application.firstWindow(); page.setDefaultTimeout(120000);
@@ -50,6 +52,7 @@ try {
         await page.goto('netstorm-app://game/index.html?fixed=25&originalTutorialPresentation=1&aspect=4:3&title=1&lang=english');
         await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.locator('canvas').click();
         await page.evaluate(() => window.netstorm._prepareCampaignAudio());
+        // 메인 메뉴에 도달할 때까지 진행한 프레임 수다.
         let frames = 0;
         while (await page.evaluate(() => window.netstorm.state) !== 'mainMenu' && frames < 1000) { await page.evaluate(() => window.netstorm.stepFixedFrames(1)); frames += 1; } // 비동기 준비를 진행시키면서 정확히 시작 그림 프레임만 센다.
         assert.equal(frames, 360); result.titleFrames = frames;

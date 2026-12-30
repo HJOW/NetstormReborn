@@ -8,6 +8,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: MusicMock, Callback.
 namespace {
 // 독립 실행기의 버퍼/파일 토큰과 출력 관찰 크기다.
 constexpr SoundBuffer kBufferBase=0x16001000;
@@ -43,6 +44,7 @@ struct MusicMock {
     }
     // 기록 문장의 줄바꿈만 떼어 같은 사건 형식으로 만든다.
     void Log(std::uint32_t channel,std::string_view text) {
+        // 로그 문장 끝의 개행을 모두 떼어 낸다.
         while (!text.empty() && text.back()=='\n') text.remove_suffix(1);
         events.push_back("G:"+std::to_string(channel)+':'+std::string(text));
     }

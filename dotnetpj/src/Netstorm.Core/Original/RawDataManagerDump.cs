@@ -1,6 +1,7 @@
 using System.Globalization;
 using static Netstorm.Core.Original.RawStorageBytes;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DataManagerNamesReader, DataManagerTrace, DataManagerDumpHooks 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>현재 manager 가상 +4가 돌려주는 SNART 이름표를 빌린다(첫 trace 뒤 한 번 호출해 같은 변경 가능 표 포인터를 고정한다).</summary>

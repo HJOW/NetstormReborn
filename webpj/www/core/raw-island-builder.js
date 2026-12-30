@@ -113,6 +113,7 @@ export class RawIslandBuilder {
     placeAll(records, start = 0, end = TERRITORY_COUNT) {
         if (records.length < TERRITORY_BYTES || start < 0 || end < 0 || start > TERRITORY_COUNT || end > TERRITORY_COUNT) throw new RangeError('실제 IslandBuilder Territory 물리 20레코드 범위 오류');
         if (start === end) this.#diagnostic(ISLAND_BUILDER_ASSERTION.equalRange);
+        // start 부터 end 전까지 사용 중이고 2번 비트가 없는 Territory 를 배치한다.
         for (let territory = start; territory < end; territory += 1) {
             const record = records.subarray(territory * RECORD_BYTES, (territory + 1) * RECORD_BYTES);
             if ((record[1] & 1) && !(record[1] & 2)) this.place(record, territory, false);

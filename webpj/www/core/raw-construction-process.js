@@ -63,17 +63,29 @@ export function createConstructionProcessFields() {
 // quickBuild/quickVortex/checking(현재 DWORD 비영 뷰: 숫자·bool 또는 현재 값을 돌려주는 함수)·sharedBoss(실제 Client boss 를 빌리는 함수)·currentProcessType(실제 현재 타입을 빌리는 함수)이다.
 // 사용: 월드마다 하나를 두고 RawConstructionProcess 에 넘긴다. 프로세스가 살아 있는 동안 유지해야 한다. (2026-11-08 WB04-E132)
 export class ConstructionProcessState {
+    // 현재 게임 시각(double)이다.
     now = 0;
+    // 건설 프로세스의 Kernel 프로세스 타입 번호이다.
     processType = 30;
+    // 건설 소리를 담당하는 프로세스 타입 번호이다.
     soundProcessType = 47;
+    // 이 컴퓨터 플레이어의 번호이다.
     localPlayer = 1;
+    // boss 전역 상태 값이다.
     boss = true;
+    // 건설 자리에서 밀어낼 대상 genus 비트 마스크이다.
     pushGenus = 0x10444200;
+    // 제단(dais) TYPE 번호이다.
     daisType = 165;
+    // 빠른 건설 설정 값이며 0 이면 꺼짐이다.
     quickBuild = 0;
+    // 빠른 소용돌이(vortex) 설정 값이며 0 이면 꺼짐이다.
     quickVortex = 0;
+    // 도착 판정에서 진단 검사를 켤지 정하는 값이다.
     checking = 0;
+    // 공유 boss 값을 빌려 읽는 조회값이며 없으면 null 이다.
     sharedBoss = null;
+    // 현재 프로세스 타입을 조회하는 선택적 장치이다.
     currentProcessType = null;
 
     // 이름의 진단 뷰를 현재 DWORD 로 읽는다(함수면 호출, bool 은 0/1). 소비 위치마다 부른다. (2026-11-08 WB04-E132)
@@ -117,16 +129,22 @@ function readFloat(raw, offset) {
 // 사용: const process = new RawConstructionProcess(pool, types, state, hooks, host); process.start(parentSid, 8). host 를 주면 start 가 실제 ConstructionProcess 를 Kernel 에 붙이고,
 // host 없이 attach 경계만 주면 호출자가 필드를 보관한다. 풀·타입·상태·host 는 이 객체보다 오래 살아야 한다(types 는 사본이 아니라 현재 표를 읽는다). (2026-11-08 WB04-E132)
 export class RawConstructionProcess {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
+    // 프로세스를 부착하고 삭제하는 Host이다.
     #host;
 
     // 미연결 효과는 첫 확보/쓰기 전에 거부한다. host 가 있으면 attach 경계는 쓰지 않으므로 비어 있어도 된다. (2026-11-08 WB04-E132)
     constructor(pool, types, state, hooks, host = null) {
         if (pool?.edition !== 'patch1078') throw new TypeError('건설 프로세스는 10.78 SidPool 만 받습니다.');
         if (!Array.isArray(types) || types.length !== TYPE_COUNT || (host && host.pool !== pool)) throw new TypeError('건설 프로세스 자료/효과 연결 오류');
+        // 건설 프로세스에 필요한 훅이 모두 함수인지 확인한다.
         for (const name of HOOK_NAMES) {
             if (typeof hooks?.[name] !== 'function') throw new TypeError('건설 프로세스 자료/효과 연결 오류');
         }
@@ -279,7 +297,9 @@ export class RawConstructionProcess {
 // Kernel 이 소유하는 실제 건설 프로세스이다(원본 객체 0x38바이트의 BaseProcess 부분). 매 프레임 진행을 실행하고 form 삭제 통지에서 건설을 끝낸다.
 // 사용: 직접 만들지 않는다. host 를 준 RawConstructionProcess.start 가 만들어 부모에 붙인다. logic 은 이 프로세스보다 오래 살아야 한다. (2026-11-08 WB04-E132)
 export class ConstructionProcess extends SquidProcess {
+    // 만료 처리와 대상 목록을 실행하는 주문 효과 로직이다.
     #logic;
+    // 이 프로세스의 Kernel 57 현재 필드 저장소이다.
     #fields;
 
     // 생성자가 계산한 필드를 복사해 보관한다. (2026-11-08 WB04-E132)

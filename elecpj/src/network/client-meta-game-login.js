@@ -5,6 +5,7 @@ import {CHALLENGE_PARTICIPANT_OFFSET,CHALLENGE_PARTICIPANT_BYTES,CHALLENGE_PARTI
 function participant(cs,id){if(id>=CHALLENGE_PARTICIPANTS)throw new RangeError('메타 로그인 실제 참가자 범위');const at=CHALLENGE_PARTICIPANT_OFFSET+id*CHALLENGE_PARTICIPANT_BYTES;if(at>cs.length||CHALLENGE_PARTICIPANT_BYTES>cs.length-at)throw new RangeError('메타 로그인 실제 참가자 물리 부족');return cs.subarray(at,at+CHALLENGE_PARTICIPANT_BYTES);}
 // 비정렬 원문 DWORD만 읽고 쓴다.
 function read(bytes,at){if(!(bytes instanceof Uint8Array)||at<0||at>bytes.length||4>bytes.length-at)throw new RangeError('메타 로그인 실제 DWORD 읽기 범위');return new DataView(bytes.buffer,bytes.byteOffset+at,4).getUint32(0,true);}
+// 검사한 범위에 DWORD를 리틀 엔디언으로 쓴다.
 function put(bytes,at,value){if(!(bytes instanceof Uint8Array)||at<0||at>bytes.length||4>bytes.length-at)throw new RangeError('메타 로그인 실제 DWORD 쓰기 범위');new DataView(bytes.buffer,bytes.byteOffset+at,4).setUint32(0,value>>>0,true);}
 // master 진단 뒤 현재 CS를 다시 캡처하고 원문 순서로 각 필드를 읽는다.
 export function sendClientMetaGameLogin(client,send){

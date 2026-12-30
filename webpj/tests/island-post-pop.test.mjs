@@ -13,6 +13,7 @@ import { get, readRows } from './raw-support.mjs';
 // noIsland 의 실제 3×3 글자 순서이다. 각 방향의 첫 프레임만 합성 입력으로 사용한다(번호 93 = noIsland). (2026-11-08 WB04-E47)
 const LETTERS = 'FCGBADIEH';
 const NO_ISLAND = 93;
+// 받침 글자 순서대로 지면 프레임 코드 9개를 만든다.
 const surfaceFrames = () => Array.from(LETTERS, (letter) => ({ side: letter.charCodeAt(0), variant: 80, number: 1, flags: 0 }));
 
 // 저장된 입력/관찰은 한 번만 읽는다. (2026-11-08 WB04-E47)
@@ -21,6 +22,7 @@ const scenes = new Map(rows.filter((row) => row[0] === 'Scene').map((row) => [ro
 
 // float 비트를 수로 읽는다. (2026-11-08 WB04-E47)
 const floatView = new DataView(new ArrayBuffer(4));
+// raw 슬롯의 지정 위치 4바이트를 float 값으로 읽는다.
 function floatOf(raw, offset) {
     floatView.setUint32(0, get(raw, offset, 4), true);
     return floatView.getFloat32(0, true);

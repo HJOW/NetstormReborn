@@ -2,10 +2,11 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSharedDevicesRootTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // Native WorldRuntime 장치 일원화: 제품 순서의 공유 소유자 행렬을 고정한다.
-// 2026-11-26 1.059에서 SL-6용으로 추가했다. 주소 세대는 R4-8·M1에서 잇는다.
+// 2026-11-26 1.059에서 SL-6용으로 추가했다.
 public sealed class HostSharedDevicesRootTests
 {
     /// <summary>제품 StartMission과 같은 공유 장기 소유자를 묶는다.</summary>

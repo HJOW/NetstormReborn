@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawCanonPlacementPreview.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestPlacementPreviewHooks, RawPriestPlacementPreview 형식이 있다.
 namespace netstorm::o {
 // 두 경로는 원본의 같은 배열/관계 전역을 공유한다.
 using PriestPlacementPreviewState=CanonPlacementPreviewState;

@@ -13,6 +13,7 @@
 
 using namespace netstorm::client;
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: ThemeSessionServices.
 namespace {
 // 기존 Theme 기술 검사의 장치 경계를 원문 그대로 재사용하며 게임 계산은 실제 Session에 맡긴다.
 struct ThemeSessionServices {

@@ -36,6 +36,7 @@ export class ParticlePaletteMemory {
     // 색 1~256개를 새로 확보한다(이전 배열은 반납). 색수 뒤 DWORD 는 인접 입력이며 색으로 취급하지 않는다. (2026-11-13 WB04-E390)
     assign(colors) {
         if (!colors || !(colors.length >= 1) || colors.length > MAX_COLORS) throw new RangeError('입자 색 배열 요청 수 오류');
+        // 받은 색 값이 모두 DWORD 범위인지 확인한다.
         for (let index = 0; index < colors.length; index += 1) checkDword(colors[index], '입자 색 DWORD 범위 오류');
         const next = new Uint32Array(colors.length + 1);
         next.set(colors, 0);

@@ -1,6 +1,6 @@
 // 다이스·제단·Player·비행장 홈의 상위 분배와 호스트 장치 결선을 검사한다.
 // cpppj/src/client/AssetDeletionVtables.inc·RawSurfaceAssetDeletion.cpp·RawSurfaceAssetNotice.cpp 의 분배를 대조한다.
-// 0.593에서 추가됐다. (R4-1 잔여 중 피해/해방 상위 결선 장치 경계)
+// 0.593에서 추가됐다. (R4-1: 피해/해방 상위 결선 장치 경계)
 namespace Netstorm.Core.Tests;
 
 /// <summary>미연결 VT 분배의 장치 경계와 Emit 라우팅을 확인한다.</summary>

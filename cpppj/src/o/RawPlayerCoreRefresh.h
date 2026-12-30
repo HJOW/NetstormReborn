@@ -4,6 +4,7 @@
 #include <functional>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PlayerCoreRefreshPool, PlayerCoreRefreshForm, PlayerCoreRefreshCursor 등 형식이 있다.
 namespace netstorm::o {
 // 현재rawPool뷰와원문32비트주소역할을묶으며별도객체목록을만들지않는다.
 struct PlayerCoreRefreshPool {

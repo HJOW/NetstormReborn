@@ -6,7 +6,9 @@
 #include <charconv>
 #include <cmath>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ProductionMaintenanceGlobals, RawProductionMaintenance 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Read, Truncate.
 namespace {
 // 비정렬 원본 WORD와 DWORD를 낮은 바이트부터 읽는다.
 std::uint32_t Read(std::span<const std::uint8_t> raw,std::size_t offset,std::size_t width=2) {
@@ -31,6 +33,7 @@ void ProductionMaintenanceGlobals::ConfigureTestBridgePatterns(std::string_view 
             const auto end=text.find(',',start);auto field=text.substr(start,end==text.npos ? end : end-start);
             // 번호 양쪽의 공백만 제거하며 빈 항목은 허용하지 않는다.
             while (!field.empty() && field.front()==' ') field.remove_prefix(1);
+            // 번호 항목 뒤쪽의 공백을 모두 잘라 낸다.
             while (!field.empty() && field.back()==' ') field.remove_suffix(1);
             std::uint32_t value{};const auto result=std::from_chars(field.data(),field.data()+field.size(),value);
             if (field.empty() || result.ec!=std::errc{} || result.ptr!=field.data()+field.size() || value>=o::BridgePatterns().size()) throw std::invalid_argument("테스트 다리 조각은0~25의 쉼표 목록 또는 off여야 합니다");

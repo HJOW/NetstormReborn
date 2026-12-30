@@ -402,6 +402,7 @@ public sealed class GroundGrid
         {
             return [];
         }
+        // a에서 b로 한 칸 이동할 수 있는지 판정한다.
         bool Step(CellPoint a, CellPoint b)
         {
             if (!Walkable(b, mover, allies))
@@ -421,6 +422,7 @@ public sealed class GroundGrid
                 && At(c.X, c.Y)!.Land
                 && At(d.X, d.Y)!.Land;
         }
+        // 칸 좌표를 1차원 배열 번호로 바꾼다.
         static int Index(CellPoint p) => p.Y * TerrainBuilder.WorldCells + p.X;
         int[] distance = new int[TerrainBuilder.WorldCells * TerrainBuilder.WorldCells];
         Array.Fill(distance, int.MaxValue);

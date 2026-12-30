@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86Fixture 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>C++와 C#이 같은 원본 기계어 기대값을 읽도록 하는 TSV 판독기.</summary>

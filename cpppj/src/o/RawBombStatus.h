@@ -4,6 +4,7 @@
 #include "o/SidPool.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BombStatusState, BombStatusHooks, RawBombStatus 형식이 있다.
 namespace netstorm::o {
 // 현재 TYPE 전역과 동맹을 외부 효과 뒤 다시 읽기 위한 장기 상태다.
 struct BombStatusState {

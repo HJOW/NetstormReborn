@@ -76,6 +76,7 @@ class PacketExecutionEvidenceTests(unittest.TestCase):
 
     def test_loss_and_wrong_scalar_types_are_refused(self):
         """관측 손실이나 정수인 척한 bool/문자열도 성공0으로 바꾸지 않는다."""
+        # 손실 계수나 자료형이 틀린 값을 하나씩 넣어 증거가 거부되는지 확인한다.
         for key, value in (("invalid", 1), ("dropped", 1), ("overflow", True), ("overflow", 0), ("version", True), ("count", "1"), ("guestCreateEntered", 0.0)):
             with self.subTest(key=key):  # 한 장부 필드만 바꾸고 나머지 증거는 보존한다.
                 altered = copy.deepcopy(self.bad)
@@ -85,6 +86,7 @@ class PacketExecutionEvidenceTests(unittest.TestCase):
 
     def test_wrong_admission_identity_and_missing_new_generation_are_refused(self):
         """닫히지 않은/수락된/다른 원인/다른 방향의 접속을 원하는 거부로 분류하지 않는다."""
+        # 접속 상태나 정체성 필드를 하나씩 바꿔 원하는 거부로 분류되지 않는지 본다.
         for key, value in (("closed", False), ("rejected", False), ("admissionReady", True), ("admissionRequired", False), ("incoming", False), ("channel", "game"), ("rejectionCode", "modRuntimeMismatch"), ("rejectionId", "other.mod"), ("token", 0), ("generation", 2), ("incoming", 1)):
             with self.subTest(key=key):  # 각 상태/정체성의 반례를 별도로 검사한다.
                 altered = copy.deepcopy(self.bad)
@@ -125,6 +127,7 @@ class PacketExecutionEvidenceTests(unittest.TestCase):
         args = ("modContentMismatch", "lan.tcp-probe", "game", True)
         proof = prove_rejected_attempt(report(before, 1, 9, "session-1"), report(after, 1, 9, "session-1"), *args, guest="unchanged")
         self.assertEqual(proof["generations"], [3])
+        # VM 재시작, 비활성, seed나 세션 변경 사례를 각각 거부하는지 확인한다.
         for altered, active, seed, session in ((dict(after, guestCreateEntered=2), 1, 9, "session-1"), (after, 0, 9, "session-1"), (after, 1, 10, "session-1"), (after, 1, 9, "session-2")):
             with self.subTest(active=active, seed=seed, session=session):  # VM 재시작/오류/seed 변경을 각각 거부한다.
                 with self.assertRaises(PacketEvidenceError):
@@ -132,6 +135,7 @@ class PacketExecutionEvidenceTests(unittest.TestCase):
 
     def test_type_array_sum_order_and_utf8_rejection_fields_are_strict(self):
         """전체 계수/타입 목록 모순이나 잘못된 고정 문자열을 허용하지 않는다."""
+        # 계수와 목록의 모순, 잘못된 문자열 값이 거부되는지 하나씩 확인한다.
         for key, value in (("queuedByType", [dict(type=1, count=1)]), ("lastQueuedEntry", 1), ("rejectionId", "x" * 65), ("rejectionCode", "\ud800"), ("rejectionId", "a\0b")):
             with self.subTest(key=key):  # 문자열 인코딩 오류도 공개 증거 오류로 반환한다.
                 altered = copy.deepcopy(self.bad)
@@ -142,6 +146,7 @@ class PacketExecutionEvidenceTests(unittest.TestCase):
     def test_duplicate_or_missing_report_and_json_keys_are_refused(self):
         """뒤의0 값으로 앞의 양수 키를 덮거나 필수 행을 보충할 수 없다."""
         text = report(self.bad)
+        # 보고 누락·중복과 중복 JSON 키 등 깨진 텍스트가 거부되는지 확인한다.
         for altered in ("", text + text, text.replace('"guestCreateEntered": 0', '"guestCreateEntered": 1, "guestCreateEntered": 0', 1), text.replace('"forcedOff": false', '"forcedOff": true', 1)):
             with self.subTest(altered=altered[:60]):  # 깨진 보고는 게임 성공 표식으로 대체하지 않는다.
                 with self.assertRaises(PacketEvidenceError):
@@ -189,6 +194,7 @@ class RecoveryClosedFollowupTests(unittest.TestCase):
     def test_followup_positive_native_or_admission_can_never_be_hidden(self):
         """후속 세대의 한 진입·합의·열린 상태도 부재로 판정하지 않는다."""
         original = read_execution(self.rows["foreignRejected"])
+        # 후속 세대에 진입이나 열린 상태 흔적이 하나라도 있으면 거부되는지 확인한다.
         for key, value in (("nativeConnect", 1), ("connectPacketStored", 1), ("queued", 1), ("dispatched", 1), ("admissionReady", True), ("admissionRequired", False), ("closed", False)):
             with self.subTest(key=key):  # 전체 새 세대를 검증하는지 양수 반례로 확인한다.
                 altered = copy.deepcopy(original)
@@ -202,6 +208,7 @@ class RecoveryClosedFollowupTests(unittest.TestCase):
     def test_followup_without_exact_earlier_primary_is_refused(self):
         """거부 코드/ID 불일치·최초 EOF·다른 오류를 후속 닫힘으로 숨길 수 없다."""
         original = read_execution(self.rows["foreignRejected"])
+        # 앞선 최초 거부가 정확하지 않은 변형들이 후속 닫힘으로 인정되지 않는지 본다.
         for index, changes in ((0, dict(rejectionId="wrong")), (0, dict(rejected=False, rejectionCode="", rejectionId="")), (0, dict(rejectionCode="modAdmissionClosed", rejectionId="")), (1, dict(rejected=True, rejectionCode="modVersionMismatch", rejectionId="lan.tcp-other"))):
             with self.subTest(index=index, changes=changes):  # 정확한 최초 거부가 있어야 제한된 두 후속 상태를 허용한다.
                 altered = copy.deepcopy(original)
@@ -211,6 +218,7 @@ class RecoveryClosedFollowupTests(unittest.TestCase):
 
     def test_followup_mode_never_applies_to_lobby_or_a_single_direction(self):
         """복구 전용 분류로 기존 로비의 엄격한 거부 계약을 넓히지 않는다."""
+        # 복구 전용 후속 닫힘 분류가 로비나 한 방향에는 적용되지 않는지 확인한다.
         for channel, incoming in (("lobby", None), ("game", True), ("game", False)):
             with self.subTest(channel=channel, incoming=incoming):  # 명시 실제 복구 양방향 범위만 허용한다.
                 with self.assertRaises(PacketEvidenceError):
@@ -234,6 +242,7 @@ class RecoveryClosedFollowupTests(unittest.TestCase):
             self.assertNotIn(code, "\n".join(line for line in rows["foreignDismissed"].splitlines() if line.startswith("raw_html_body\t")))
             self.assertTrue(prove_retained_attempt(host, rows["hostPositive"])["retained"])
             fixed = []  # 두 실제 참가자의 고정 전투 사본과 현재 VM을 순서대로 읽는다.
+            # 두 참가자의 복구 보고를 읽어 게스트 진입과 VM 진단 값을 확인한다.
             for owner, name in enumerate(("hostPositive", "recoveredPositive"), 1):
                 data = read_execution(rows[name])
                 self.assertEqual([data[key] for key in ("guestCreateEntered", "guestRegisterEntered", "guestStartEntered")], [1, 1, 1])

@@ -11,18 +11,22 @@ std::int32_t Signed(std::uint32_t value) { return std::bit_cast<std::int32_t>(va
 std::uint32_t Remainder(std::uint32_t value) { return std::bit_cast<std::uint32_t>(Signed(value)%512); } // 음수도 원문처럼 음의 나머지다.
 template<class Callback> const Callback& Need(const Callback& callback) { if (!callback) throw std::logic_error("구름 표시 선택된 실제 장치 누락");return callback; } // 자연 생략 경로에는 장치를 요구하지 않는다.
 }
+// 캐시가 없으면 만들고, 현재 속도만큼 구름 단계를 진행한다.
 void UpdateKencloud(const KencloudRenderGlobals& globals,const KencloudRenderHooks& hooks) {
     auto count=globals.speed;if (!At(globals.state,kCache)) { Need(hooks.build)();count=globals.speed; } // 기존 캐시는 최초 속도만 캡처한다.
     for (;count;--count) Need(hooks.step)(); // 하위가 현재 speed를 바꿔도 이미 캡처한 반복 수는 유지한다.
 }
 void MarkKencloudDirty(std::span<std::uint32_t> state) { At(state,kAll)=1;At(state,kPart)=0; } // 첫 store 뒤 중단은 그대로 남는다.
+// 이전에 그린 행의 dirty 표시를 지우고 전체와 부분 플래그를 정리한다.
 void CleanKencloudDirty(std::span<std::uint32_t> state) {
     for (std::size_t index=0;index<512;++index) if (At(state,index)) { At(state,kRows+index)=0;At(state,index)=0;At(state,kAll)=0; } // 실제 이전 표시 행만 지운다.
     if (At(state,kPart)) { At(state,kAll)=0;At(state,kPart)=0; } // 전체 표시가 남긴 부분 플래그도 마지막에 정리한다.
 }
+// 두 값의 합으로 구한 행이 다시 그려야 하는 상태면 1, 아니면 0을 돌려준다.
 std::uint32_t KencloudRowDirty(std::span<std::uint32_t> state,std::uint32_t first,std::uint32_t second) {
     const auto row=Signed(Remainder(first+second));return At(state,static_cast<std::size_t>(static_cast<std::int32_t>(kRows)+row)) || At(state,kAll) ? 1U : 0U; // 음수 행은 앞선 같은 물리 DWORD를 읽는다.
 }
+// 지정한 영역과 시작 위치에 캐시 구름을 반복해 그린다. 영역 곱이 0이면 아무것도 하지 않는다.
 void DrawKencloud(const KencloudRenderGlobals& globals,const std::array<std::uint32_t,6>& area,const KencloudRenderHooks& hooks,bool alternate) {
     const auto [left,top,right,bottom,x,y]=area;if ((right-left)*(bottom-top)==0) return; // 원문 곱의 하위32비트가0이면 장치도 조회하지 않는다.
     if (!At(globals.state,kCache)) Need(hooks.build)();const auto previous=Need(hooks.clip)();Need(hooks.setClip)({left,top,right,bottom});

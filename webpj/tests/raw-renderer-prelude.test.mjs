@@ -73,6 +73,7 @@ function replay(row) {
 
 test('Renderer 앞단: 원본 10.78 관측 720행의 scan·현재 전역·카운터·구름 요청과 호출 순서가 모두 일치한다', { skip: rows === null }, () => {
     assert.equal(rows.length, 720);
+    // 관측 720행을 재생해 결과와 호출 순서를 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 55);
         const { actual, expected, events, expectedEvents } = replay(row);
@@ -144,6 +145,7 @@ test('Renderer 앞단 계약: override 반환 1 도 모달 위 모드이고 행 
     assert.deepEqual(calls, []);
     // 반환 0 이면 구름 갱신 → 행 조회 → dirty 행의 30행 사각형(지도 clip 으로 자름) → 구름 dirty 표시 순이다.
     hooks.overrideActive = () => 0;
+    // 왼쪽 clip 값마다 사각형이 지도 clip 으로 잘리는지 확인한다.
     for (const [clipLeft, expectedLeft] of [[0, 0], [84, 84], [5, 5]]) {
         calls.length = 0;
         const { state, globals } = bare({ mode: { value: 0x28 }, left: { value: clipLeft } });

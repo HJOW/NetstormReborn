@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawShrapnelFrame.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ShrapnelRelease, ShrapnelLifetimeHooks, RawShrapnelLifetime 형식이 있다.
 namespace netstorm::o {
 // 실제 소멸자가 구별하는 원본 bitmap/입자/객체다.
 enum class ShrapnelRelease { Source,Particles,Object };

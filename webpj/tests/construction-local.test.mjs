@@ -38,6 +38,7 @@ function inputFrames(profile) {
     const base = profile === 2 ? 0x80 : 0;
     // 방향 글자 A~P마다 번호 0~10과 품질 플래그 프레임 둘을 둔다.
     for (let side = 65; side <= 80; side += 1) {
+        // 방향 글자마다 번호 0~10의 프레임 코드를 기본 플래그로 추가한다.
         for (let number = 0; number <= 10; number += 1) codes.push({ side, variant: 80, number, flags: base });
         if (profile !== 3) {
             codes.push({ side, variant: 80, number: 11, flags: base | 0x20 });
@@ -51,6 +52,7 @@ function inputFrames(profile) {
 
 // 비교에 필요한 입력과 명시 경계만 갖는 장면이다. (2026-11-09 WB04-E140)
 class Scene {
+    // 로컬 건설 배치 시험용 풀·타입·프레임·지면 표를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.types = Array.from({ length: 188 }, () => ({ flags1: 0, flags2: 0, footX: 0, footY: 0, group: 0 }));
@@ -65,7 +67,9 @@ class Scene {
     // 원본 실행기와 같은 합성 타입/프레임/Form/spot 을 공급한다. (2026-11-09 WB04-E140)
     prepare(v) {
         this.input = v;
+        // 모든 TYPE 레코드의 플래그·발자국·그룹을 0 으로 초기화한다.
         for (const record of this.types) Object.assign(record, { flags1: 0, flags2: 0, footX: 0, footY: 0, group: 0 });
+        // 모든 TYPE 의 프레임 표를 비운다.
         for (const meta of this.frames) Object.assign(meta, { frames: [], defaultFrame: 0 });
         this.events = [];
         this.born = 0;
@@ -156,6 +160,7 @@ test('로컬 건설: 잘못된 자료/좌표는 첫 Form 효과 전에 거부하
     const v = rows[0][1].split(',').map(Number);
     scene.prepare(v);
     const hooks = scene.hooks();
+    // 필수 훅을 하나씩 없애면 로컬 건설 배치 생성이 거부되는지 확인한다.
     for (const name of ['previewSource', 'destroyPreview', 'returnPiece', 'create', 'place', 'moveBuilder', 'send']) {
         assert.ok(throws(() => scene.local({ ...hooks, [name]: undefined })), name);
     }

@@ -7,7 +7,9 @@
 #include <string>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 SoundList, SoundPlayer 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Fold, SameName.
 namespace {
 // CD판이 순회 중 항목 이름의 끝 글자를 검사할 때 보고하는 조건식과 줄 번호다.
 // 사용: 이름의 마지막 글자가 소문자 'v'가 아니면 SoundList::Lookup이 이 값으로 보고한다(패치판에는 없다).
@@ -147,6 +149,7 @@ SoundHandle SoundList::AppendDuplicate(SoundHandle named,SoundHandle previous,So
 // 생성할 때 받은 판본이다.
 o::OriginalEdition SoundList::Edition() const { return edition_; }
 
+// 이 파일 안에서만 쓰는 도우미다: Half, Divide, Limit.
 namespace {
 // 원본 기록 채널 번호다: 9는 오류, 0x1d는 소리 관련 알림이다(이름은 추정, 번호는 원본 그대로).
 // 원본: 004c2630 / CD 0048ca70의 첫 인자.

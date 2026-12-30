@@ -4,6 +4,7 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostEditorInstallUiAutoTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // H-1f1b21b3 UI 준비 자동 호출을 검사한다. 2026-12-02 H-1f1b21b3에서 추가됐다.
@@ -11,6 +12,7 @@ namespace Netstorm.Client.Tests;
 [Collection("ErrorLogSerial")]
 public sealed class HostEditorInstallUiAutoTests
 {
+    /// <summary>4x2 화면으로 입력과 프레임 구동기만 갖춘 최소 게임 객체를 만든다.</summary>
     private static ClientHostGame MinimalGame()
     {
         var screen = new Screen(4, 2);
@@ -20,6 +22,7 @@ public sealed class HostEditorInstallUiAutoTests
         return game;
     }
 
+    /// <summary>CarrierDrop 이외의 UI 준비 단계가 호출되면 이름만 기록하는 훅을 만든다.</summary>
     private static HostEditorUiPreparationHooks Others(List<string> trace) => new()
     {
         Devastation = () => trace.Add("devastation"), CarrierDrop = () => trace.Add("carrier-stub"),

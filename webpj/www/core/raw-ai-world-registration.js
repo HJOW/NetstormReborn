@@ -24,6 +24,7 @@ function read(bytes, at) {
 // 현재 DWORD 의 네 바이트만 바꾸며 inactive/padding 을 유지한다. (2026-11-09 WB04-E180)
 function write(bytes, at, value) {
     if (at < 0 || at > bytes.length || bytes.length - at < 4) throw new RangeError('AI 월드 등록 쓰기 범위');
+    // value 의 4바이트를 낮은 자리부터 bytes 의 at 위치에 저장한다.
     for (let index = 0; index < 4; index += 1) bytes[at + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -55,13 +56,21 @@ function need(effect) {
 
 // 월드 등록 처리기이다. 별도 관찰용 목록을 만들지 않는다. (2026-11-09 WB04-E180)
 export class RawAiWorldRegistration {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // AI 를 붙일 대상 플레이어 기록 저장소이다.
     #players;
+    // AI 가 동맹 관계를 조회하는 저장소이다.
     #allies;
+    // AI 등록 때 표면과 간헐천 연결을 판정하는 표면 지도 협력자이다.
     #surface;
+    // 월드의 객체를 조회해 AI 목록에 등록할 때 쓰는 저장소이다.
     #objects;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 같은 Pool/본체/현재 65536 WORD 를 빌린다. (2026-11-09 WB04-E180)
@@ -117,6 +126,7 @@ export class RawAiWorldRegistration {
     // count 밖의 꼬리나 여유 메모리를 0 으로 정리하지 않으며 현재 count 와 포인터를 원본처럼 재조회한다. (2026-11-09 WB04-E180)
     #remove(token, at, sid) {
         let removed = 0;
+        // 목록에서 sid 와 같은 항목을 모두 빼고 남은 항목을 앞으로 당긴다.
         for (let index = 0; index < this.#count(token, at); index += 1) {
             const list = this.#memory.bytes(read(this.#body(token), at));
             const value = read(list, index * 4);
@@ -188,6 +198,7 @@ export class RawAiWorldRegistration {
         // 원본의 free bit 만 건너뛴다(dead 는 제외하지 않음).
         const next = () => {
             cursor += 1;
+            // 플래그의 1비트가 켜진 객체는 건너뛰어 다음 처리 대상 위치로 옮긴다.
             while (cursor < end && (this.#pool.slot(this.#object(cursor))[11] & 1)) cursor += 1;
         };
         try {

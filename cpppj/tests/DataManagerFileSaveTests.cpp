@@ -5,6 +5,7 @@
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
 
+// 이 파일 안에서만 쓰는 도우미다: Name, Rejects.
 namespace {
 constexpr std::uint32_t kSaveVtable=0x1100100,kImage=0x1101000,kAlternate=0x1102000; //독립 관측에만 사용한 불투명 주소 토큰이다.
 // 실제 가상 getter가 반환하는 manager+12의 현재 원문이다.

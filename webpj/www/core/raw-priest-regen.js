@@ -27,14 +27,23 @@ const add = (first, second) => (first + second) | 0;
 // 패치 사제 회복이 조회/갱신하는 추적 상태이다: sample(00540cb8; Next(9) 결과), tracking({value}; 0054d4e0 sequence 를 소유하는 holder 이며 SP 저장소와 같은 객체여야 함), observedSequence(독립 입력의 00568af8),
 //   changedSample(005318ec), remaining(005c89c4), gate(독립 입력의 00594fd0), sentinel(독립 입력의 00531890 signed WORD)이다. 실제 Client 의 장기 표본/진단 DWORD 는 {value} holder 로 빌린다(sharedSample, sharedChangedSample). (2026-11-08 WB04-E69)
 export class PriestRegenPatchState {
+    // SP 추적에서 마지막으로 잡은 표본 값이다.
     sample = 0;
+    // 추적 순번을 담는 { value } 상자이다.
     tracking = { value: 0 };
+    // 마지막으로 관찰한 추적 순번이다.
     observedSequence = 0;
+    // 값이 바뀐 시점에 저장한 표본이다.
     changedSample = 0;
+    // 추적에서 남은 횟수를 세는 값이다.
     remaining = 0;
+    // 추적 진단을 수행할지 가르는 관문 값이다.
     gate = 0;
+    // 진단 조건에 쓰는 부호 있는 16비트 감시 값이다.
     sentinel = 0;
+    // 장기 저장소의 표본을 빌리는 상자이며 없으면 null 이다.
     sharedSample = null;
+    // 장기 저장소의 변경 표본을 빌리는 상자이며 없으면 null 이다.
     sharedChangedSample = null;
 
     // 추적 sequence(signed DWORD)를 holder 에서 읽고 쓴다. (2026-11-08 WB04-E69)
@@ -42,6 +51,7 @@ export class PriestRegenPatchState {
         return this.tracking.value | 0;
     }
 
+    // 추적 순번을 부호 있는 32비트 값으로 저장한다.
     set sequence(value) {
         this.tracking.value = value | 0;
     }
@@ -71,9 +81,13 @@ export class PriestRegenPatchState {
 
 // 사제 회복 처리 중 조회하는 상태이다: neutralBlocked(005c89b8 / 중립 후처리 차단), modeBlocked(00594fa4 / 두 번째 차단), patch(PriestRegenPatchState), 현재 사제 타입을 읽는 getter(sharedPriestType; 없으면 158)이다. (2026-11-08 WB04-E69)
 export class PriestRegenState {
+    // 중립 사제의 회복 후처리를 막는 상태이다.
     neutralBlocked = false;
+    // 중립 후처리를 막는 두 번째 상태이다.
     modeBlocked = false;
+    // SP 추적 순서에 쓰는 패치 전용 상태이다.
     patch = new PriestRegenPatchState();
+    // 현재 사제 TYPE 을 읽는 함수이며 없으면 null 이다.
     sharedPriestType = null;
 
     // 증분마다 현재 TYPE 번호를 읽는다(실제 Actor 의 raw TYPE 와 구별). (2026-11-08 WB04-E69)

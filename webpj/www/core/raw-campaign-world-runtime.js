@@ -36,20 +36,35 @@ function genericFortParent() {
 
 // 같은 Core 의 모든 하위 모듈과 상위 저장소의 참조를 보관하는 고정 구현이다. 값/배열 사본은 만들지 않는다. (2026-11-15 WB04-E519)
 class WorldRuntimeBody {
+    // 이 런타임이 설치되는 raw 월드 참조이다.
     world;
+    // 하위 모듈이 함께 쓰는 Core 참조이다.
     core;
+    // 지도 청크 관리 모듈 참조이다.
     chunks;
+    // 섬 저장소 참조이다.
     islands;
+    // 플레이어 처리 모듈 참조이다.
     player;
+    // 일반 객체의 처리 모듈 참조이다.
     normal;
+    // 객체 소유 관계를 관리하는 모듈 참조이다.
     ownership;
+    // 객체 공통 상태 저장소 참조이다.
     objectState;
+    // 월드 자료 저장소 참조이다.
     data;
+    // 지형·객체의 효과 처리 모듈 참조이다.
     effects;
+    // 저장 객체를 다루는 모듈 참조이다.
     objects;
+    // Territory(영역) 자료 모듈 참조이다.
     territory;
+    // 캠페인 부모 처리 모듈 참조이다.
     campaign;
+    // 이미 설치되어 있던 구성을 담으며 아직 없으면 null 이다.
     existing = null;
+    // 런타임이 시작되었는지를 나타내는 표시이다.
     started = false;
     // 같은 Runtime의 실제 World/Graph 정상 복귀 증빙이며 시작/실패·반납 전제와 구별한다.
     finished = false;

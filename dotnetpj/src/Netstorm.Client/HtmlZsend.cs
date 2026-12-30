@@ -1,5 +1,6 @@
 using System.Text;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 HtmlZsend 형식이 있다.
 namespace Netstorm.Client;
 
 /// <summary>서버 메뉴의 <c>$Zsend</c>와 RequestMenu가 보내는 0x87 패킷을 만든다.</summary>

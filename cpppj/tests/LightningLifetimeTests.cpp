@@ -4,6 +4,7 @@
 #include "o/ParticleGradient.h"
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Decode, Append, Fields 등.
 namespace {
 // fixture의 실제 입력/출력 비트만 읽는다.
 std::vector<std::uint8_t> Decode(std::string_view text) {

@@ -8,6 +8,7 @@
 #include "o/SquidProcess.h"
 #include <array>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 SoundProcessState, SoundProcessHooks, SoundProcess 등 형식이 있다.
 namespace netstorm::client {
 // 소리 프로세스의 타입 번호 초기값이다. 부착할 때는 SoundProcessState::processType의 현재 값을 읽는다.
 // 원본: 전역 soundProcessType(DAT_0054112c / CD 0051ca1c)의 초기값 0x2f.

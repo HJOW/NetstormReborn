@@ -19,8 +19,10 @@ END_CLEAR = 12  # 경로 끝에서 이만큼은 곁가지를 두지 않는다. �
 def cells_of(points):
     """꼭짓점 사이의 모든 칸을 차례로 편다."""
     cells = [tuple(points[0])]
+    # 이웃한 꼭짓점 쌍을 차례로 잇는다.
     for (x, y), (to_x, to_y) in zip(points, points[1:]):
         step = ((to_x > x) - (to_x < x), (to_y > y) - (to_y < y))
+        # 목표 꼭짓점에 닿을 때까지 한 칸씩 움직여 칸을 더한다.
         while (x, y) != (to_x, to_y):
             x, y = x + step[0], y + step[1]
             cells.append((x, y))
@@ -61,6 +63,7 @@ def wiggle(start, end, rng, amplitude, runs, pad):
 def simplify(points):
     """같은 점과 한 줄에 놓인 가운데 점을 뺀다."""
     result = []
+    # 점을 순서대로 보며 중복 점과 직선 중간 점을 없앤다.
     for spot in points:
         if result and result[-1] == spot:
             continue
@@ -76,6 +79,7 @@ def clear(cells, taken):
     order = {cell: index for index, cell in enumerate(cells)}
     if len(order) != len(cells):
         return False
+    # 경로 칸이 막힌 칸이거나 자기 경로의 떨어진 부분에 닿는지 검사한다.
     for cell, index in order.items():
         if cell in taken:
             return False
@@ -87,6 +91,7 @@ def clear(cells, taken):
 def leg_path(guide, rng, style, pad):
     """큰 줄기의 구간을 모두 어긋나게 바꿔 이어 붙인다."""
     points = []
+    # 안내선의 구간마다 충분히 길면 구불구불하게 바꿔 잇는다.
     for index, (start, end) in enumerate(zip(guide, guide[1:])):
         long = abs(start[0] - end[0]) + abs(start[1] - end[1])
         points += wiggle(start, end, rng, *style, pad) if long > 2 * pad + style[1][1] else [list(start), list(end)]
@@ -96,6 +101,7 @@ def leg_path(guide, rng, style, pad):
 def search(make, target, taken, rng, style, pad=3):
     """길이가 target(칸 수 하나 또는 허용하는 범위)에 들고 아무것에도 닿지 않는 길이 나올 때까지 다시 만든다."""
     allowed = range(target, target + 1) if isinstance(target, int) else target
+    # 조건에 맞는 경로가 나올 때까지 최대 40만 번 새로 만든다.
     for _ in range(400000):
         points = leg_path(make(rng), rng, style, pad)
         cells = cells_of(points)
@@ -117,6 +123,7 @@ def stubs(paths, solid, rng, spacing):
     # 꼭짓점마다 들어오던 방향으로 계속 뻗는 팔(T 조각)과, 곧은 곳의 옆으로 뻗는 팔(십자 조각의 한쪽)을 후보로 모은다.
     for path in paths:
         cells = cells_of(path)
+        # 경로가 꺾이는 곳을 곁가지 후보 자리로 모은다.
         for index in range(4, len(cells) - END_CLEAR):
             back, here, ahead = cells[index - 1], cells[index], cells[index + 1]
             came, goes = (here[0] - back[0], here[1] - back[1]), (ahead[0] - here[0], ahead[1] - here[1])
@@ -126,6 +133,7 @@ def stubs(paths, solid, rng, spacing):
                 spots += [(here, (goes[1], goes[0]), 1), (here, (-goes[1], -goes[0]), 1)]
     rng.shuffle(spots)
     spots.sort(key=lambda item: -item[2] + rng.random() * 2.5)
+    # 후보 자리를 순서대로 보며 다른 곁가지와 떨어진 곳에 가지를 뻗는다.
     for here, (step_x, step_y), _ in spots:
         if any(abs(here[0] - x) + abs(here[1] - y) < spacing for x, y in bases):
             continue
@@ -152,16 +160,19 @@ def build(stage, seed):
     near_temple = halo([(column, row) for column in range(stage["temple"][0] - 8, stage["temple"][0] + 2) for row in range(stage["temple"][1] - 8, stage["temple"][1] + 2)])
     walls = solid - near_temple  # 길의 끝은 신전에 닿아야 하므로 신전 둘레는 막지 않는다.
     if name == "KeepIsland1":  # 어느 정도 구불구불하고 짧다.
+        # KeepIsland1의 무작위 폭으로 짧게 굽는 안내선 꼭짓점을 만든다.
         def make(r):
             a, b = r.randint(4, 9), r.randint(3, 7)
             return [(132, 72), (132, 88), (132 + a, 88), (132 + a, 110), (132 - b, 110), (132 - b, 132), (132, 132), (132, 160)]
         paths = [search(make, 128, walls, rng, (4, (2, 4)))]
     elif name == "KeepIsland2":  # 구불구불하다.
+        # KeepIsland2의 좌우로 여러 번 굽는 안내선 꼭짓점을 만든다.
         def make(r):
             a, b, c = r.randint(10, 17), r.randint(9, 15), r.randint(10, 17)
             return [(137, 31), (137, 49), (137 + a, 49), (137 + a, 71), (137 - b, 71), (137 - b, 93), (137 + c, 93), (137 + c, 115), (137, 115), (137, 159)]
         paths = [search(make, 256, walls, rng, (4, (2, 4)))]
     elif name == "KeepIsland3":  # 적당히 굽는다.
+        # KeepIsland3의 크게 적당히 굽는 안내선 꼭짓점을 만든다.
         def make(r):
             a, b = r.randint(34, 46), r.randint(38, 52)
             return [(135, 10), (135, 36), (135 + a, 36), (135 + a, 76), (135 - b, 76), (135 - b, 116), (135, 116), (135, 162)]
@@ -170,7 +181,9 @@ def build(stage, seed):
         trunk = search(lambda r: [(135, 133), (135, 161)], range(32, 41), walls, rng, (2, (2, 4)), 4)
         joint = 256 - (len(cells_of(trunk)) - 1)
         paths, taken = [], walls | halo(cells_of(trunk)[2:])
+        # 왼쪽과 오른쪽 갈래를 차례로 만든다.
         for side in (-1, 1):
+            # KeepIsland4의 한쪽 갈래 안내선을 만든다. side는 좌우 방향이다.
             def make(r, side=side):
                 d, e = r.randint(2, 9), r.randint(38, 46)
                 return [(135 + side * 50, 17), (135 + side * 50, 41), (135 + side * (50 + d), 41), (135 + side * (50 + d), 82), (135 + side * e, 82), (135 + side * e, 133), (135, 133)]
@@ -178,6 +191,7 @@ def build(stage, seed):
             taken = taken | halo(cells_of(branch)[:-3])
             paths.append(simplify(branch + trunk))
     elif name == "KeepIsland5":  # 거의 일직선이다. 조각을 이은 만큼만 어긋난다.
+        # KeepIsland5의 거의 곧게 내려오는 안내선 꼭짓점을 만든다.
         def make(r):
             x, y = r.randint(126, 130), r.randint(86, 104)
             return [(x, 62), (x, y), (135, y), (135, 160)]
@@ -187,13 +201,16 @@ def build(stage, seed):
         upper = search(lambda r: [(135, 114), (135, 138)], range(26, 33), walls, rng, (1, (2, 4)), 5)
         trunk = simplify(upper + lower)
         taken, routes = walls | halo(cells_of(upper)[2:-3]) | halo(cells_of(lower)[2:]), {}
+        # 안쪽과 바깥쪽 네 갈래를 순서대로 만든다.
         for index, side in ((1, -1), (2, 1), (0, -1), (3, 1)):
             if index in (1, 2):
+                # 안쪽 갈래의 안내선 꼭짓점을 만든다.
                 def make(r, side=side):
                     d, e = r.randint(38, 44), r.randint(24, 32)
                     return [(135 + side * 18, 16), (135 + side * 18, 42), (135 + side * d, 42), (135 + side * d, 82), (135 + side * e, 82), (135 + side * e, 114), (135, 114)]
                 tail, joint = trunk, 256 - (len(cells_of(trunk)) - 1)
             else:
+                # 바깥쪽 갈래의 안내선 꼭짓점을 만든다.
                 def make(r, side=side):
                     d = r.randint(2, 6)
                     return [(135 + side * 56, 18), (135 + side * 56, 52), (135 + side * (56 + d), 52), (135 + side * (56 + d), 138), (135, 138)]
@@ -218,6 +235,7 @@ def main():
     text = DATA.read_bytes().decode("utf-8")
     data = json.loads(text)
     line = lambda cells: "[" + ", ".join(f"[{x}, {y}]" for x, y in cells) + "]"
+    # 스테이지마다 고정 시드로 경로를 만들어 길이와 꺾임 수를 출력한다.
     for number, stage in enumerate(data["stages"], 1):
         paths, arms = build(stage, 2029 + number)
         print(stage["id"], "길이", [len(cells_of(path)) - 1 for path in paths], "꺾임", [len(path) - 2 for path in paths], "곁가지 칸", len(arms))

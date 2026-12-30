@@ -3,6 +3,7 @@
 #include "client/MissionTechnology.h"
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: TechnologyScene.
 namespace {
 // TSV의 NUL 포함 바이트를 대체 문자 없이 복원한다.
 std::string TechnologyBytes(std::string_view encoded) {

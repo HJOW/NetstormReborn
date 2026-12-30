@@ -34,23 +34,27 @@ function decode(value) {
     if (value === '-') return '';
     assert.equal(value.length % 2, 0);
     let result = '';
+    // 16진 두 자리씩을 문자로 바꿔 문자열을 만든다.
     for (let index = 0; index < value.length; index += 2) result += String.fromCharCode(parseInt(value.slice(index, index + 2), 16));
     return result;
 }
 
 // 문자열을 원문 효과와 같은 소문자 hex 로 기록한다. (2026-11-08 WB04-E4)
 const textHex = (value) => Array.from(value, (char) => char.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+// 바이트 배열을 16진 문자열로 바꿔 돌려준다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // NUL 까지만 쓰고 이름 뒤의 원문 표식을 지우지 않는다. (2026-11-08 WB04-E4)
 function writeText(bytes, offset, value) {
     assert.ok(offset + value.length < bytes.length);
+    // 문자열을 1바이트씩 쓰고 NUL로 끝낸다.
     for (let index = 0; index < value.length; index += 1) bytes[offset + index] = value.charCodeAt(index) & 0xff;
     bytes[offset + value.length] = 0;
 }
 
 // 같은 현재 전역/Player/meta/chat 과 getter 를 조립한다. 반환값은 실제 몸체가 계산한다. (2026-11-08 WB04-E4)
 class IdentityScene {
+    // Player, meta, chat 저장소를 만들고 입력 행을 반영하는 장면이다.
     constructor(row) {
         this.players = new Uint8Array(9 * 180);
         this.meta = new Uint8Array(40 * 460);
@@ -116,6 +120,7 @@ class IdentityScene {
 // 생성/resolve 의 전체 60 BYTE 와 정상 반환 입력을 원문과 비교한다.
 test('RawPlayerIdentity: 원본10.78 생성/resolve 전체 60 BYTE 레코드', { skip: !rows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // ctor와 resolve 행만 골라 생성·해석한 레코드를 비교한다.
     for (const row of rows) {
         if (row[1] !== 'ctor' && row[1] !== 'resolve') continue;
         assert.equal(row.length, 18);
@@ -135,6 +140,7 @@ test('RawPlayerIdentity: 원본10.78 생성/resolve 전체 60 BYTE 레코드', {
 // 네 getter 는 숫자 세 종류/실제 이름과 실패 대체 이름을 별도로 대조한다(resolve 성공을 추가 관문으로 쓰지 않음).
 test('RawPlayerIdentity: 원본10.78 네 getter 644행', { skip: !rows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 네 getter 종류의 행만 골라 반환값을 비교한다.
     for (const row of rows) {
         const kind = row[1];
         if (!['subscriber', 'owner', 'address', 'name'].includes(kind)) continue;

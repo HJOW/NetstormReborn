@@ -2,6 +2,7 @@
 using Netstorm.Core.Display;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 SquidDisplayTests, TestSink 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 표시 수집 모듈을 검증하는 테스트 클래스다. 2026-11-07 F2d 표시 수집 이식에서 추가됐다.
@@ -10,14 +11,20 @@ public sealed class SquidDisplayTests
     /// <summary>기록용 출력 장치다. 2026-11-07 F2d 표시 수집 이식에서 추가됐다.</summary>
     private sealed class TestSink : SquidDisplaySink
     {
+        /// <summary>표시 갱신을 억제할지 정하는 값이다.</summary>
         public bool Suppress;
+        /// <summary>무효화 요청의 영역과 플래그를 기록한다.</summary>
         public List<(DisplayRect Rect, uint Flags)> Invalidated = [];
+        /// <summary>메타 갱신에 전달된 원시 바이트를 기록한다.</summary>
         public List<byte[]> MetaRefreshed = [];
 
+        /// <summary>설정한 억제 여부를 돌려준다.</summary>
         public override bool Suppressed() => Suppress;
 
+        /// <summary>무효화 영역과 플래그를 목록에 기록한다.</summary>
         public override void Invalidate(DisplayRect rect, uint flags) => Invalidated.Add((rect, flags));
 
+        /// <summary>메타 갱신 바이트를 복사해 기록한다.</summary>
         public override void MetaRefresh(ReadOnlySpan<byte> raw) => MetaRefreshed.Add(raw.ToArray());
     }
 
@@ -217,6 +224,7 @@ public sealed class SquidDisplayTests
     /// <summary>슬롯 바이트를 리틀 엔디언으로 쓰는 검사 보조다. 2026-11-07 F2d 표시 수집 이식에서 추가됐다.</summary>
     private static void Write(Span<byte> raw, int offset, uint value, int width)
     {
+        // 값의 낮은 바이트부터 width바이트를 쓴다.
         for (int i = 0; i < width; i++)
         {
             raw[offset + i] = (byte)(value >> (8 * i));

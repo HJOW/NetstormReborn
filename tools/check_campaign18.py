@@ -75,11 +75,13 @@ def finalize():
                 'cpppj/build/lib/Release/netstorm.lib'))  # 직접 결과 파일이다.
     # 빌드에 사용한 전체 현재 프로젝트 소스의 SHA만 기록한다. 디렉터리를 복사하지 않는다.
     for folder in ('cpppj/src', 'cpppj/tests'):
+        # 소스와 검사 폴더의 C++ 소스·CMakeLists 경로를 모은다.
         for path in (ROOT / folder).rglob('*'):
             if path.is_file() and (path.suffix in ('.cpp', '.h') or path.name == 'CMakeLists.txt'):
                 paths.add(path.relative_to(ROOT).as_posix())
     # 이번 명시 보존본과 모든 실패 로그의 원문 SHA를 남긴다. 기존 hist는 재귀 보존하지 않는다.
     for folder in ('run18-base', 'run18-fail', 'run18-fail5', 'run18-run1', 'run18-run2', 'run18-run3', 'run18-run4'):
+        # 명시한 보존 폴더의 모든 파일 경로를 모은다.
         for path in (ROOT / 'cpppj/hist' / folder).rglob('*'):
             if path.is_file():
                 paths.add(path.relative_to(ROOT).as_posix())

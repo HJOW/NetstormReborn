@@ -4,6 +4,7 @@ using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 TellFileMenusNativeTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>실제 Config 등록·파일 목록·cur 수명과 문자열 고리를 원본 관측과 대조한다.</summary>
@@ -104,6 +105,7 @@ public sealed class TellFileMenusNativeTests
     [Fact]
     public void LanguageSwitchReloadsOnlyOwnedListContents()
     {
+        // 제목 한 줄을 BOM 있는 UTF-8 파일 내용으로 만든다.
         static byte[] KoreanFile(string title) => [.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes("title=\"" + title + "\"\n")];
         // 항목 라벨은 원본 바이트 표현(표시 바이트)이다
         static string DisplayLabel(string title) => Encoding.Latin1.GetString(ExtendedText.EncodeDisplayText(title));

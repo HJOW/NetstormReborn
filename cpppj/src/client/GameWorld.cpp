@@ -37,7 +37,9 @@
 #include "client/ClientCoreDataGlobals.h"
 #include "client/RawPriestWorldBindings.h" // 운반물 보고는 같은 실제 Carrier의 읽기 전용 내용물 검색기를 사용한다.
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GameWorld 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Has, Theme, Field 등.
 namespace {
 // 원본 월드 칸의 화면 픽셀 크기와 현재 메뉴 막대가 차지하는 높이.
 constexpr int kCellPixelsX=16,kCellPixelsY=11,kMenuHeight=28;
@@ -944,6 +946,7 @@ std::string GameWorld::Report(bool mask) const {
         constexpr char digits[]="0123456789abcdef";
         // 각 바이트를 두 자리 16진수로 기록한다.
         if (campaign_) { for (const auto value:campaign_->Core().spots) out<<digits[value>>4]<<digits[value&15]; }
+        // 캠페인이 아니면 지형 마스크의 각 바이트를 16진수 두 자리로 보고서에 적는다.
         else { for (const auto value:terrain_->Mask()) out<<digits[value>>4]<<digits[value&15]; }
         out<<"\n";
     }
@@ -966,6 +969,7 @@ void GameWorld::CommitCampaignCamera() {
 }
 
 // ---- 4차 MCP 조회(2026-12-29 CP-MCP-3·4 추가) ----
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GameWorld 형식의 함수 본문이 있다.
 namespace netstorm::client {
 platform::Json GameWorld::DescribeObjects(const platform::Json& arguments,const std::function<std::string(std::string_view)>& translate,bool& truncated) const {
     auto output=platform::Json::MakeArray();truncated=false;if (!campaign_ || Connecting() || PreparingFort()) return output;
@@ -1011,6 +1015,7 @@ platform::Json GameWorld::PlacementCandidates(int radius,int limit) {
     const auto& drop=campaign_->CursorDropSettings();const auto& placement=campaign_->Cursor().Placement();if (drop.lockDepth || !drop.preview) return empty("notHolding");
     const int centerX=static_cast<int>(std::floor(static_cast<double>(drop.x)+0.5)),centerY=static_cast<int>(std::floor(static_cast<double>(drop.y)+0.5));const auto type=drop.type;
     struct Cell { int x,y,distance; };std::vector<Cell> cells; // 중심 둘레의 정사각 범위다.
+    // 커서 중심의 정사각 범위를 돌며 지도 안의 칸을 거리와 함께 후보로 모은다.
     for (int dy=-radius;dy<=radius;++dy) for (int dx=-radius;dx<=radius;++dx) { const int x=centerX+dx,y=centerY+dy;if (x>=1 && x<=255 && y>=1 && y<=255) cells.push_back({x,y,dx*dx+dy*dy}); }
     std::sort(cells.begin(),cells.end(),[](const Cell& a,const Cell& b) { return a.distance!=b.distance ? a.distance<b.distance : a.y!=b.y ? a.y<b.y : a.x<b.x; });
     auto candidates=Json::MakeArray();std::set<std::pair<int,int>> seen;

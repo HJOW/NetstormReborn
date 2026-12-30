@@ -18,6 +18,7 @@ function throws(action) {
     return false;
 }
 
+// 값을 float32 정밀도로 바꾸는 Math.fround의 짧은 이름이다.
 const F = Math.fround;
 
 // 같은 실제 풀/본체/등록 목록과 명시 하위 효과를 준비한다. (2026-11-09 WB04-E175)

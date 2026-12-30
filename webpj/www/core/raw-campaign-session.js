@@ -132,7 +132,7 @@ export class RawCampaignSession {
             o.writeCurrentFortCore = (slot) => this.#live().writeFortCoreDataBody(slot);
             o.createWorldGeysers = () => this.generateWorldGeysers();
             o.placeBattleNuggets = (rectangle, quantity) => this.placeBattleNuggets(rectangle, quantity);
-            // 31h는 같은 장기 설정을 사용하며 아직 이식하지 않은 명령은 명시적으로 중단한다. (2026-11-18 WB04-E740)
+            // 31h는 같은 장기 설정을 사용하며 지원하지 않는 명령은 명시적으로 중단한다. (2026-11-18 WB04-E740)
             o.executeDeveloperCommand = (text) => {
                 const current = this.#live();
                 const trace = (level, message) => current.world.storage.traceGraph(level, message);
@@ -600,6 +600,7 @@ export class RawCampaignSession {
         const o = this.#live();
         // 모든 콜백은 Session 반납 뒤의 저장소 접근을 거부한다.
         const live = () => this.#live();
+        // 플레이어 기록의 offset 위치 DWORD 를 범위 확인 뒤 읽는다.
         const readPlayer = (owner, offset) => {
             const current = live(); if (!Number.isInteger(owner) || owner < 0 || owner >= 9) throw new RangeError('생산 유지 현재 Player 범위');
             return new DataView(current.players.buffer, current.players.byteOffset + owner * 0xb4 + offset, 4).getUint32(0, true);
@@ -661,6 +662,7 @@ export class RawCampaignSession {
     #receiveConstructionMoney(packet) {
         const o = this.#live(); if (!(packet instanceof Uint8Array) || packet.length < 11) throw new RangeError('SP 통지의 실제 11BYTE 부족');
         const amount = () => new DataView(packet.buffer, packet.byteOffset, packet.byteLength).getInt32(7, true);
+        // SP 통지를 MessageBoard 상태 표시 장치에 kind·플레이어·값으로 전달한다.
         const notice = (kind, player, value) => {
             const status = o.services.localLogin?.status; if (typeof status !== 'function') throw new Error('SP 통지의 실제 MessageBoard 장치 미연결');
             status(kind, player, value >>> 0);
@@ -1271,6 +1273,7 @@ export class RawCampaignSession {
             core: () => o.coreDataGlobals.read(o.playerState, Number(Boolean(c.ownerMode.challenge)), { assertion: (line) => o.world.storage.assertDisplay('_myCoreData == &lastKnownCoreData', '\\Ns\\O\\Player.cpp', line) }),
             maximumRank: () => { const type = o.daisState?.noIslandType; if (!Number.isInteger(type) || type >= c.frames.length) throw new RangeError('랭크 상승 icon TYPE 물리 범위'); return (Math.imul(c.frames[type].run('B').count, c.frames[type].run('C').count) - 1) | 0; },
             refreshRank: () => { if (typeof o.services.fortTechnologyUi !== 'function') throw new Error('랭크 접두 갱신의 실제 UI 미연결'); o.services.fortTechnologyUi(); },
+            // 현재 기술 객체의 내용물 중 플래그 0x14 가 있는 것을 모두 삭제한다.
             clearTechnology: () => { const finder = new RawContainedFinder(c.pool, o.contentFinder); for (let current = finder.begin(sid(o.player.currentTechnology())); current; current = finder.next()) if (c.pool.slot(current)[20] & 0x14) o.world.destroy(current, 0); },
             ensureBaseTechnology: (index) => ensure(index === 0 ? o.templeProduct : index === 1 ? o.tutorialArcherType : role(0x541258)),
             subscriber: () => o.globals.mySubscriber, ensureThemeTechnology: (theme) => ensure(role(0x541184 + theme * 4)),

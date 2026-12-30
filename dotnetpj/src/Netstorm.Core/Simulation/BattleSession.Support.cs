@@ -1,6 +1,7 @@
 using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 BattleSession, FallenObject 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>다리·받침 소멸 후 지상 이동체의 낙하와 허공 사제의 기절·복귀를 처리한다.</summary>

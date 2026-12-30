@@ -9,6 +9,7 @@
 
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CameraViewScene.
 namespace {
 // 같은 실제 SID 슬롯에 최소 자산/좌표만 설치한다. 기대 좌표는 아래 원문 계약의 고정 관측이다.
 struct CameraViewScene {

@@ -1,6 +1,6 @@
 // 캠페인 피격·충돌·주변 Dude 반응을 같은 실제 World/사제/HP/Host에 조립한다(cpppj client/RawCampaignHitBindings, 225553df).
 // 사용: 생성 뒤 damageHooks/missileHooks/handler/destroyHooks/destroy를 상위 월드에 연결한다. Kernel을 비운 뒤 이 몸체를 반납한다.
-// Native 장기 Storage의 Dude 경로 TYPE 대여는 해당 Storage 설치 단계(4-D E)에서 연결한다. 현재는 독립 typed 경로다. (2026-11-16 WB04-E564)
+// Dude 경로는 Native 장기 Storage의 TYPE 대여가 아닌 독립 typed 경로를 쓴다. (2026-11-16 WB04-E564)
 import { RawContainedLookup } from './raw-contained-lookup.js';
 import { RawDamageableBurning } from './raw-damageable-burning.js';
 import { RawPriestDamage, makePriestGunHitHooks } from './raw-priest-damage.js';
@@ -60,6 +60,7 @@ export class RawCampaignHitBindings {
             cancelEvent: (victim, event) => {
                 // 현재 첫 일치 프로세스를 다시 찾아 실제 Host에서 모두 삭제한다.
                 let process;
+                // victim 에 걸린 event 프로세스가 더 없을 때까지 하나씩 찾아 삭제한다.
                 while ((process = core.processes.findEvent(victim, event)) !== null) core.processes.kill(process, 0);
             },
             setFrame: (victim, frame, flags) => { core.frame.set(victim, frame, flags); },
@@ -112,6 +113,7 @@ export class RawCampaignHitBindings {
     // 일반 → 특수 파생 → 사제의 원문 훅 합성 순서를 보존한다. (2026-11-16 WB04-E564)
     damageHooks(hooks = {}) {
         const general = makeDamageableGunHitHooks(this.#generalDamage, CAMPAIGN_DAMAGE_HIT_ENTRIES, hooks);
+        // 피격 객체의 가상 표 진입점을 보고 특수 피해 또는 일반 피해 함수로 나눠 처리한다.
         const fallback = (victim, amount, owner, attacker) => {
             const address = this.#entry(dword(this.pool.slot(victim)));
             if ([VORTEX_HIT, BULWARK_HIT, ALTAR_HIT].includes(address)) { this.#special(address, victim, amount, owner, attacker); return; }
@@ -166,9 +168,14 @@ export class RawCampaignHitBindings {
     }
     // 후속 소비자가 같은 모듈·풀을 다시 쓰는 접근자다. (2026-11-16 WB04-E564)
     get priestDamage() { return this.#priestDamage; }
+    // 충돌(impact) 처리 모듈을 후속 소비자가 다시 쓰도록 돌려준다.
     get impact() { return this.#impact; }
+    // 주변 Dude 반응 모듈을 돌려주는 접근자이다.
     get dudes() { return this.#dudes; }
+    // 연소(burning) 처리 모듈을 돌려주는 접근자이다.
     get burning() { return this.#burning; }
+    // 일반 Damageable 피해 모듈을 돌려주는 접근자이다.
     get generalDamage() { return this.#generalDamage; }
+    // core 가 가진 객체 풀을 빌려 주는 접근자이다.
     get pool() { return this.#core.pool; }
 }

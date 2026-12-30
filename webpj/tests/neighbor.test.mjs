@@ -40,6 +40,7 @@ const sameBytes = (bytes, hex) => bytes.length * 2 === hex.length && bytes.every
 
 // cpppj `Scene`: 같은 풀·해시·spot·타입·프레임·이웃 탐색기를 조립해 입력과 결과를 대조하는 장면이다. 풀 번호 5~74 를 확보한다. (2026-11-10 WB04-E243)
 class Scene {
+    // 자산 정기 처리 시험에 쓰는 풀·해시·타입·프레임 표를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.hash = new SquidHash();
@@ -126,6 +127,7 @@ class Scene {
 test('neighbor: 원본10.78 flag 0 첫 이웃 288장면', { skip: !rows && '원본 fixture 없음' }, () => {
     const scene = new Scene();
     let count = 0;
+    // 첫 이웃 조회 행만 골라 장면을 만들고 반환 SID를 원본과 비교한다.
     for (const row of rows) {
         if (row[0] !== 'First') continue;
         assert.equal(row.length, 6);
@@ -139,6 +141,7 @@ test('neighbor: 원본10.78 flag 0 첫 이웃 288장면', { skip: !rows && '원�
 test('neighbor: 원본10.78 다리 끝 칸 변환(실제 첫 이웃)의 반환·효과 순서·슬롯 전체 288장면', { skip: !rows && '원본 fixture 없음' }, () => {
     const scene = new Scene();
     let count = 0;
+    // First가 아닌 행(다리 끝 칸 변환)을 장면에 준비해 대조한다.
     for (const row of rows) {
         if (row[0] === 'First') continue;
         assert.equal(row.length, 25);
@@ -177,6 +180,7 @@ test('neighbor: 후보 spot 칸의 0.9999 보정과 프레임 번호 범위 계�
         [20.00005, 20, false],
         [20.00005, 21, true],
     ];
+    // 경계에 가까운 후보 x 좌표들이 이웃으로 인정되는지 확인한다.
     for (const [candidateX, interiorX, accepted] of cases) {
         scene.prepare(`50,82,0,0,${floatToBits(40)},${floatToBits(40)},1,1,2048,4,0,0;70,83,0,0,${floatToBits(candidateX)},${floatToBits(30)},1,1,2048,4,0,0`, '-', 0);
         scene.spots[30 * 256 + interiorX] = 8;

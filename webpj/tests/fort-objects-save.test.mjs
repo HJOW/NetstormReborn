@@ -13,6 +13,7 @@ import { fortSection, SECTION_NAMES } from '../www/assets/fort.js';
 class FixtureStop extends Error {}
 // 독립 영역 관측의 현재 크기/scope와 고정 인자·명시 외부 응답이다.
 class RegionDevices {
+    // 영역 저장 관측의 크기, 소유자, 판정·효과 입력과 호출 기록을 담는 필드이다.
     width; height; scope; owner; region; regions; decisions; effects; calls = new Map(); trace = [];
     // 앞10열 입력만 해석한다.
     constructor(row) { this.width = Number(row[2]); this.height = Number(row[3]); this.scope = Number(row[4]); this.owner = Number(row[5]); this.region = Number(row[6]); this.regions = Buffer.from(row[7], 'hex'); this.decisions = row[8].split(',').map(Number); this.effects = row[9] === '-' ? [] : row[9].split(';').map((text) => text.split('/')); }
@@ -39,7 +40,9 @@ class RegionDevices {
 const BUFFER_BASE = 0x12008000; const LINES = { MissingTemplate: 957, NotMine: 958, WriteCapacity: 36 };
 // 부모의 동작을 계산하지 않는 현재 manager/21개 원시 stream·하위 응답이다.
 class ObjectsDevices {
+    // 현재 slot, manager와 stream 위치·용량 등 부모 입력을 담는 필드이다.
     slot; manager; mine; fort; pattern; position; end; capacity; mutation; region = -1; version = 0xaabbccdd; active = 0; temps = 0;
+    // 21개 원시 stream 노드와 출력 버퍼, 현재값 표, 호출 기록을 담는다.
     nodes = Array.from({ length: 21 }, () => new Uint8Array(16)); output = Array.from({ length: 21 }, () => new Uint8Array(64).fill(0xcc)); currents = new Map([[0, 90], [11, 91], [22, 92]]); calls = new Map(); trace = [];
     // 미사용 노드/주변 CC 바이트도 최초 입력처럼 준비한다.
     constructor(input) {

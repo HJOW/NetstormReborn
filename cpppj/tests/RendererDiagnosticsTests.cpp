@@ -14,6 +14,7 @@ using namespace netstorm::test::gumpraw; // 동결fixture의해독만공유한�
 namespace { // 실제기계어기대와분리한명시입력/메모리화면이다.
 constexpr int Width=96,Height=80,Pitch=100; // 화면폭과행padding을구분한다.
 std::string RectText(ScreenRect rect) { return std::to_string(rect.left)+':'+std::to_string(rect.top)+':'+std::to_string(rect.right)+':'+std::to_string(rect.bottom); } // 원문동일형식의사각형직렬화다.
+// 199로 채운 화면에 fixture의 변경 구간을 덮어 기대 픽셀을 만든다.
 std::vector<std::uint8_t> ExpectedPixels(std::string_view changed) {
     std::vector<std::uint8_t> result(Pitch*Height,199);if (changed=="-") return result;
     for (const auto& run:Split(changed,';')) { const auto fields=Split(run,':');CHECK(fields.size()==2);if (fields.size()!=2) continue;const auto offset=Number(fields[0]);const auto bytes=Bytes(fields[1]);CHECK(offset+bytes.size()<=result.size());if (offset+bytes.size()<=result.size()) std::copy(bytes.begin(),bytes.end(),result.begin()+offset); } // 원문이관측한변경BYTE만원위치에놓는다.

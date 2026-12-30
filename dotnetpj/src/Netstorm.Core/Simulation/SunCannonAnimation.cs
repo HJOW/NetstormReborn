@@ -1,3 +1,4 @@
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 SunCannonAnimation 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>원본 0x540550 전이표로 썬 캐논의 접기·회전·펼치기를 진행한다. 팬게임의 표와 원본 바이너리를 대조했다.</summary>

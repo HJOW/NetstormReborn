@@ -72,7 +72,9 @@ public static class RawAiDebugMenu
         ReadOnlyMemory<byte> player = Need(reads.Player)(owner); // 원문은 처음 계산한 Player 행 주소를 콜백 동안 보관한다.
         uint Brain() => Word(player, 0xb0); // 같은 행의 현재 +b0만 효과 콜백 뒤 다시 읽는다.
         if (Brain() == 0) return;
+        // brain 본문의 offset 위치 값을 읽으며 토큰이 0이면 예외를 던진다.
         uint Field(uint token, int offset) => token == 0 ? throw new ArgumentOutOfRangeException(nameof(token), "AI 메뉴 재조회 NULL brain") : Word(Need(reads.Body)(token), offset);
+        // 서식 문자열에 값 하나를 넣어 메뉴 글자를 만든다.
         string Print(string pattern, PriestMenuArgument value) => Need(hooks.Format)(80, pattern, [value]);
         if (Field(Brain(), 0x258) == 0) Need(hooks.Header)("NOT INITIALIZED\n"); // decimal 600은 초기화 표식 0x258이다.
         Need(hooks.Header)(Print("~kMoney=%d~.\n", unchecked((int)Field(Brain(), 0x2d8))));
@@ -90,12 +92,14 @@ public static class RawAiDebugMenu
         Need(hooks.Submenu)("AI Debug", Need(hooks.Take)(), true, false);
         uint captured = Brain(); // 원문은 AI Debug 작성 뒤 한 번 읽은 본문을 모든 파라미터 행에서 보관한다.
         Need(hooks.Begin)(0); Need(hooks.Begin)(0);
+        // 현재 값과 같으면 체크 표시를 한 AI 디버그 설정 항목을 추가한다.
         void Parameter(string label, int offset, uint expected, uint packed, bool zeroFloat = false)
         {
             uint value = Field(captured, offset);
             bool check = zeroFloat ? BitConverter.UInt32BitsToSingle(value) == 0.0f : value == expected;
             Need(hooks.Checked)(check, label, Need(reads.Command)(0x5428d8), owner | packed, true, true);
         }
+        // 지금까지 만든 항목을 묶어 지정한 이름의 하위 메뉴로 붙인다.
         void Finish(string label) => Need(hooks.Submenu)(label, Need(hooks.Take)(), true, false);
         Parameter("0", 0x220, 0, 0, true); Parameter("1", 0x220, 0x3f800000, 0x10000); Parameter("2", 0x220, 0x40000000, 0x20000); Parameter("6", 0x220, 0x40c00000, 0x60000); Finish("aiBridgeDrawRate");
         Need(hooks.Begin)(0); Parameter("2", 0x228, 0x40000000, 0x20010); Parameter("3", 0x228, 0x40400000, 0x30010); Parameter("4", 0x228, 0x40800000, 0x40010); Finish("aiTimeBetweenMoves");

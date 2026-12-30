@@ -65,7 +65,9 @@ export class RawWindSpell {
             if (!fields) throw new Error('Wind 주문 생산기 확보 실패');
             RawWindAviaryState.initialize(fields, env.server, env.now);
             const count = state.counts[kind] >>> 0;
+            // 주문 종류의 count 값을 필드에 4바이트로 쓴다.
             for (let at = 0; at < 4; at += 1) fields.bytes[COUNT_AT + at] = (count >>> (8 * at)) & 0xff;
+            // 주문의 index 값을 필드에 4바이트로 쓴다.
             for (let at = 0; at < 4; at += 1) fields.bytes[INDEX_AT + at] = (index >>> (8 * at)) & 0xff;
             RawWindSpell.#need(hooks.attach)(fields, this.#read(spell, 12, 2), state.processType, 8);
         }

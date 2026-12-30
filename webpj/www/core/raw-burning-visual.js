@@ -39,9 +39,13 @@ export function createBurningVisualFields() {
 
 // Burning 표시 생성/입자 추가 몸체이다. registry/pool 은 같은 월드여야 하며 현재 state/hooks 는 이 처리기보다 오래 살아야 한다. (2026-11-09 WB04-E183)
 export class RawBurningVisual {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 연소 표시를 등록하는 표시 목록 저장소이다.
     #registry;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 공통 표시 등록은 현재 같은 풀을 사용하며 정상 메모리 경계가 반드시 필요하다. (2026-11-09 WB04-E183)

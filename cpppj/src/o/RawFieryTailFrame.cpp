@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFieryTailFrame 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Ftol, Dword, Add 등.
 namespace {
 // 실제 timer의 최대 간격0.5×0.1과 delta 배수, 입자 영역 여백, float 난수 단위다.
 constexpr double kMaximumStep=.5*.1,kDeltaScale=10,kMargin=10,kRandomUnit=1.0/65536.0;

@@ -25,6 +25,7 @@ const [TYPE, FLAGS, QUALITY, KEEP, FORT, INDEX, SEED, ARGUMENT, ATTACH_FLAGS, RA
     NOTIFY_CHANGE, ATTACH_CHANGE, ALLOCATE_CHANGE] = Array.from({ length: 15 }, (_, index) => index);
 // 원본의 부모·생성 번호와 raw 16진 직렬화다.
 const PARENT = 77; const BORN = 100;
+// 원시 바이트를 16진 문자열로 직렬화한다.
 const hex = (raw) => Buffer.from(raw).toString('hex');
 
 // cpppj MakeFormTypeInputs와 같은 네 내장 Form 생성자 주소만 공급한다. 자산의 근사 메타데이터를 만들지 않는다.

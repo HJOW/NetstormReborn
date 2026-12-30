@@ -12,6 +12,7 @@ import { RawWindAviaryState, WindAviaryProcessFields } from '../www/core/raw-win
 
 // 원본 관측 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-08 WB04-E121)
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'wind-aviary-state-x86.tsv')) ?? [];
+// 바이트 배열을 16진 문자열로 바꾼다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 예외가 나는지 본다. (2026-11-08 WB04-E121)

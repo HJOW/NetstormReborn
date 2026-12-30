@@ -4,6 +4,7 @@
 #include <iostream>
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Hex, Numbers, Replay.
 namespace {
 // 원본의 raw/패킷을 기대값 재계산 없이 읽는다.
 std::string Hex(std::span<const std::uint8_t> bytes) {

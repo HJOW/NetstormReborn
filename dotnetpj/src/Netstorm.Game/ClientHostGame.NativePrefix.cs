@@ -76,12 +76,14 @@ public sealed partial class ClientHostGame
     /// </remarks>
     private void InitializeNativeFullTime()
     {
+        // 원본 time32 기준 초를 계산할 때 빼는 UTC 초 원점이다.
         const uint ClockEpoch = 0x32c85780U;
         uint origin = _clock.Milliseconds, baseSeconds = 0;
         if (!_clock.FixedEnabled)
         {
             // 원본은 UTC 초가 바뀐 뒤 밀리초 원점과 time32 기준 초를 함께 잡는다. 바쁜 대기 대신 OS에 양보한다.
             int previousSecond = _clock.UnixSeconds;
+            // UTC 초가 바뀌는 순간까지 1ms씩 쉬며 기다린다.
             while (_clock.UnixSeconds == previousSecond) Thread.Sleep(1);
             origin = _clock.Milliseconds; baseSeconds = unchecked((uint)_clock.UnixSeconds - ClockEpoch);
         }

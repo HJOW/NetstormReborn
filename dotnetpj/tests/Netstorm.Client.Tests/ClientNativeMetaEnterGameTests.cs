@@ -646,6 +646,7 @@ public sealed class ClientNativeMetaEnterGameTests
             {
                 // 실제 원격 준비는 작업 파일만 지우고 +16 저장 억제를 켜며 원본·현재 이름·State7을 보존한다.
                 startup.Configuration.Set("BattleFortSpec", "d/{local.1}.{local.2}.battle.fort");
+                // 원격 준비 시험에 쓰는 전투 요새 파일 경로다.
                 const string remote = "d/KQ98.2.battle.fort";
                 temp.Seed(remote, [0x62]); string path = workspace.Files.PreparePath(remote, [0x73]);
                 byte[] namesBefore = resources.FortNames.CurrentBytes().ToArray();
@@ -760,6 +761,7 @@ public sealed class ClientNativeMetaEnterGameTests
             battle.BattleOptions[9] = 0; battle.BattleOptions[17] = 1; battle.BattleOptions[6] = 1; battle.BattleOptions.AsSpan(63, 8).Clear();
             // 로컬 수량0은 앞 단위의 실제 생성과 분리해 이번 세계 배치의 추가 등록을 관측하기 위한 입력이다.
             for (int owner = 1; owner <= 8; owner++) BinaryPrimitives.WriteUInt32LittleEndian(players.Span.Slice(owner * 180 + 0x2c, 4), owner <= 2 ? 1u : 0u);
+            // 옵션 모드 2와 1에서 초기 간헐천 생성을 차례로 확인한다.
             foreach (byte mode in new byte[] { 2, 1 })
             {
                 int countBefore = battle.SidLists.Geysers.Items().Length; battle.BattleOptions[18] = mode; gameplay.GameAux.ResourcePool = 100000;

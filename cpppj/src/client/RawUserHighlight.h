@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <functional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 UserHighlightState, UserHighlightHooks, RawUserHighlight 형식이 있다.
 namespace netstorm::client {
 // 실제 선택과 강조는 다른 전역이다. 모든 참조 대상은 이 처리기보다 오래 살아야 한다.
 struct UserHighlightState {

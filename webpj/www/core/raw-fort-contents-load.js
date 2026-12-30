@@ -29,6 +29,7 @@ function dword(bytes, at) {
 // pos DWORD 만 쓰고 data/end/capacity 는 보존한다. (2026-11-10 WB04-E275)
 function setPosition(fields, position) {
     if (fields.length < 8) throw new RangeError('Fort Contents 현재pos 물리범위');
+    // position 을 필드의 4~7번 바이트에 리틀 엔디언으로 쓴다.
     for (let byte = 0; byte < 4; byte += 1) fields[4 + byte] = (position >>> (byte * 8)) & 255;
 }
 

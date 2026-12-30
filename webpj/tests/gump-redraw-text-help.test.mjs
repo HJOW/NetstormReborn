@@ -21,6 +21,7 @@ import { InputCode } from '../www/core/input-queue.js';
 const redrawRows = readRows(path.join(REPO_ROOT, 'cpppj/tests/fixtures/gump-redraw-x86.tsv')); const textRows = readRows(path.join(REPO_ROOT, 'cpppj/tests/fixtures/gumptext-x86.tsv'));
 // raw DWORD 사각형/정수열의 직렬화다.
 const rect = (text) => { const [left, top, right, bottom] = text.split(',').map((v) => Number(v) | 0); return { left, top, right, bottom }; };
+// 값들을 부호 없는 정수로 바꿔 쉼표로 이어 쓴다.
 const numbers = (...values) => values.map((v) => v >>> 0).join(',');
 // 입력 폭 표와 메트릭으로 실제 .chfnt 메모리 파일을 만든다. 측정 결과는 계산하지 않는다.
 function fixtureFonts() {

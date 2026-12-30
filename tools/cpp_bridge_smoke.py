@@ -71,6 +71,7 @@ def main():
     protected = {}
     # 두 원본 폴더의 기존 파일을 모두 해시한다. 게임은 구동하지 않는다.
     for edition in TABLES:
+        # 두 원본 폴더의 모든 파일 해시를 실행 전에 기록한다.
         for path in (ROOT/edition).rglob('*'):
             if path.is_file(): protected[path] = digest(path)
     report = {}
@@ -88,6 +89,7 @@ def main():
         after = {}
         # 추가·삭제·바이트 변화 모두 검사한다.
         for edition in TABLES:
+            # 실행 뒤 원본 폴더의 파일 해시를 다시 모은다.
             for path in (ROOT/edition).rglob('*'):
                 if path.is_file(): after[path] = digest(path)
         assert protected == after, '원본 파일 존재 상태/해시 변화'

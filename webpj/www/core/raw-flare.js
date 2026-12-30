@@ -93,6 +93,7 @@ export class RawFlare {
     // 원본의 직접 frame 쓰기는 SquidFrame 통지를 호출하지 않으며 네 바이트만 덮어쓴다(깊이/owner/extra 유지). (2026-11-08 WB04-E110)
     #put(sid, offset, value) {
         const raw = this.#pool.allocated(sid);
+        // value 의 4바이트를 낮은 자리부터 raw 의 offset 위치에 차례로 쓴다.
         for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
     }
 

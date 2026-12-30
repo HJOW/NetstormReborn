@@ -1,5 +1,6 @@
 using Netstorm.Client.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ScreenTests, RecordingOutput 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>
@@ -45,6 +46,7 @@ public sealed class ScreenTests
     public void InitialWindowPositionFollowsSetting()
     {
         var current = new ScreenPoint(33, 44);
+        // 설정 값에 따른 초기 창 위치를 계산해 돌려준다.
         ScreenPoint At(int setting) => ScreenGeometry.InitialWindowPosition(setting, 1920, 1080, 1040, 807, current);
         Assert.Equal(new ScreenPoint(0, 0), At(1));
         Assert.Equal(new ScreenPoint(880, 0), At(2));
@@ -134,10 +136,12 @@ public sealed class ScreenTests
     {
         const int pitch = 16, width = 13, height = 9, x = 2, y = 1, w = 9, h = 7; // 홀수 논리 폭과 실제 padding을 포함한 입력이다.
         var original = new byte[pitch * height];
+        // 원본 버퍼를 바이트마다 다른 값으로 채운다.
         for (int i = 0; i < original.Length; i++) original[i] = (byte)i;
         // 위/아래·범위 밖 이동과 0, 좌/우·범위 밖과 대각선의 겹침을 교차한다.
         for (int dy = -8; dy <= 8; dy++)
         {
+            // 가로 이동량 -10~10을 모두 시험한다.
             for (int dx = -10; dx <= 10; dx++)
             {
                 byte[] actual = (byte[])original.Clone();
@@ -145,6 +149,7 @@ public sealed class ScreenTests
                 // 이동 범위 밖과 padding도 변경되지 않아야 한다. 각 기대 픽셀은 변경 전 원본에서만 읽는다.
                 for (int row = 0; row < height; row++)
                 {
+                    // 각 픽셀이 복사 대상이면 원본의 이동 위치 값, 아니면 그대로인지 확인한다.
                     for (int column = 0; column < pitch; column++)
                     {
                         bool copied = Math.Abs(dx) < w && Math.Abs(dy) < h && column >= x && column < x + w && row >= y && row < y + h
@@ -343,6 +348,7 @@ public sealed class ScreenTests
         var screen = new Screen(8, 4);
         screen.SetMode(ScreenMode.BackBufferDib);
         byte[] source = new byte[8 * 4];
+        // 원본 8x4 버퍼를 0이 아닌 서로 다른 값으로 채운다.
         for (int i = 0; i < source.Length; i++) source[i] = (byte)(i + 1);
         Assert.Throws<InvalidOperationException>(() => screen.BlitBuffer(0, 0, source, 8, new ScreenRect(0, 0, 4, 2)));
         screen.SetClip(0, 0, 8, 4);

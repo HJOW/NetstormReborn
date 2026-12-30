@@ -46,16 +46,16 @@ public sealed partial class HostSession
         priest.RitualTick = sid => { RequireWorldEffectLifetime(); return body.Tick(sid); };
     }
 
-    /// <summary>아직 이식하지 않은 선택 효과를 성공으로 대신하지 않고 호출 위치에서 드러낸다.</summary>
+    /// <summary>실제 몸체가 연결되지 않은 선택 효과를 성공으로 대신하지 않고 호출 위치에서 드러낸다.</summary>
     private static InvalidOperationException PriestMissing(string effect) => new($"호스트 사제 {effect} 실제 몸체 미연결(R6)");
 
-    /// <summary>같은 세션의 사제 Carrier 종속 통지 장치다. 바인딩 전에는 null이며 실제 너겟 보충 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션의 사제 Carrier 종속 통지 장치다. 바인딩 전에는 null이며 실제 너겟 보충은 Game 계층이 묶는다.</summary>
     /// <remarks>2026-12-13 2.006에서 R6-live4c39 통지 나머지 결선용으로 추가했다. 근거: 원본 00485e40의 인자 없는 전역 보충 부모다.</remarks>
     private Action? _priestDependentNotice;
 
     /// <summary>같은 세션의 사제 Carrier 종속 통지 장치를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="notice">종속을 찾은 뒤에 실행하는 실제 전역 후처리 장치다.</param>
-    /// <remarks>2026-12-13 2.006에서 R6-live4c39 통지 나머지 결선용으로 추가했다. 근거: 원본 00485e40의 인자 없는 전역 보충 부모다. 실제 너겟 보충 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.006에서 R6-live4c39 통지 나머지 결선용으로 추가했다. 근거: 원본 00485e40의 인자 없는 전역 보충 부모다. 실제 너겟 보충은 Game 계층이 묶는다.</remarks>
     public void BindPriestDependentNotice(Action notice)
     {
         ArgumentNullException.ThrowIfNull(notice);
@@ -68,7 +68,7 @@ public sealed partial class HostSession
     }
 
     /// <summary>같은 세션의 사제 Carrier 종속 통지를 실행한다. 바인딩 전에는 명시 오류다.</summary>
-    /// <remarks>2026-12-13 2.006에서 R6-live4c39 통지 나머지 결선용으로 추가했다. 근거: 원본 00485e40의 인자 없는 전역 보충 부모다. 사제 월드 갈고리와 검사가 같은 진입점을 공유하며 실제 너겟 보충 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.006에서 R6-live4c39 통지 나머지 결선용으로 추가했다. 근거: 원본 00485e40의 인자 없는 전역 보충 부모다. 사제 월드 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
     public void NotifyPriestDependent()
     {
         (_priestDependentNotice ?? throw PriestMissing("너겟 보충"))();

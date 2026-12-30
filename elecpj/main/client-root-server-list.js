@@ -1,5 +1,6 @@
 // Client의 단일 !rootservers.dat를 사용자 Saves에만 쓴다. renderer는 파일명/경로를 지정하지 않는다.
 'use strict';
+// 패킷 기록 파일에 쓰는 파일 시스템과 경로 모듈이다.
 const fs=require('node:fs'),path=require('node:path');
 const MAX_ROOT_SERVER_BYTES=16*1024*1024; // IPC/파일 읽기의 고정 상한이며 원문 행 개수 제한은 추가하지 않는다.
 // 실제 BYTE 문자열/행 수신만 허용하고 Node의 latin1 자동 절삭으로 잘못된 Unicode 입력을 숨기지 않는다.

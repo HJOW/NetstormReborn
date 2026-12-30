@@ -53,6 +53,7 @@ function productionMissing() { throw new Error('생산 검사에서 선택하지
 // 원본 count/미초기화 바이트/모든 물리 항목을 입력으로만 준비한다(기대 출력이 아님). 활성 개수 밖 꼬리도 보존한다. (2026-11-10 WB04-E215)
 function deckInput(values) {
     const raw = new Uint8Array(PRODUCTION_DECK_BYTES).fill(Number(values[5]) & 0xff);
+    // Deck 항목마다 타입·수량 등 바이트를 주기 패턴으로 채운다.
     for (let index = 0; index < PRODUCTION_ENTRY_CAPACITY; index += 1) {
         raw[index * 5] = [0, 71, 158, 255][index % 4];
         raw[index * 5 + 1] = index % 7 + 1;
@@ -165,6 +166,7 @@ class ProductionScene {
 test('생산 Deck: 원본 10.78 248입력의 Deck 전체·현재 Player 기록·요청 순서가 같다', { skip: !rows && '원본 fixture 없음' }, () => {
     assert.equal(rows.length, 248);
     let checked = 0;
+    // 생산 Deck 관측 행 248개를 하나씩 장면으로 재생한다.
     for (const row of rows) {
         assert.equal(row.length, 5);
         const values = row[0].split(',');
@@ -272,6 +274,7 @@ test('생산 Deck 계약: 선택된 잘못된 Deck free 의 앞선 필드 쓰기
     put(scene.records, 3 * 180 + 0x68, 0xdeadcaf0);
     assert.ok(throws(() => scene.deck.cleanupPlayerLinksForState(() => scene.records)));
     assert.ok(!scene.deck.playerLinksReturnedForState());
+    // 플레이어 9명의 레코드 중 owner 3 이하의 정리 대상 필드가 0인지 확인한다.
     for (let owner = 0; owner < 9; owner += 1) {
         assert.equal(get(scene.records, owner * 180 + 0x9c), owner <= 3 ? 0 : owner + 31);
         assert.equal(get(scene.records, owner * 180 + 8), owner <= 3 ? 0 : owner + 1);

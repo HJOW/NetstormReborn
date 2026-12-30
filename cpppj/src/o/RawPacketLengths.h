@@ -2,6 +2,7 @@
 #pragma once
 #include <array>
 #include <cstdint>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 kPatchPacketLengths, kCdPacketLengths 값이 있다.
 namespace netstorm::o {
 // originals 0052ec40의 타입 0~137 선언 길이다. 파생 처리기를 등록하기 전에 사용한다.
 inline constexpr std::array<std::uint16_t,138> kPatchPacketLengths{

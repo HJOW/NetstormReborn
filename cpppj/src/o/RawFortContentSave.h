@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawMemStream.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortContentSaveAssertion, FortContentSaveCursor, FortContentSaveType 등 형식이 있다.
 namespace netstorm::o {
 // 본체가 선택하는 원본 용량/목록 플래그 진단이다. 반환 뒤 이미 쓴 자료를 되돌리지 않는다.
 enum class FortContentSaveAssertion { WriteCapacity,ListFlags };

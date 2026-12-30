@@ -12,6 +12,7 @@
 #endif
 
 namespace netstorm::platform { // 게임 규칙과 구별되는 새 OS 실행 어댑터다.
+// 현재 실행 파일의 전체 경로를 돌려준다.
 std::filesystem::path CurrentExecutableFile() {
 #if defined(_WIN32)
     std::vector<wchar_t> buffer(512); // 긴 한글 배포 경로도 잘리지 않게 필요할 때 확장한다.
@@ -32,6 +33,7 @@ std::string ModuleDirectory(std::string_view executable,o::RawFileName& names) {
     const std::array<o::FileNamePart,2> parts{{{-1,device},{-2,directory}}};return std::string(names.Format(parts));
 }
 
+// 실행 파일 위치를 기준으로 게임 자료 폴더를 정해 돌려준다.
 std::filesystem::path PortableGameDirectory(const std::filesystem::path& executable,o::RawFileName* names) {
     const auto absolute=std::filesystem::absolute(executable);const auto text=PathToUtf8(absolute);o::RawFileName localNames;
     auto directory=absolute.parent_path(); // 호출자의 cwd 대신 실제 EXE가 소유한 자료만 선택한다.
@@ -46,6 +48,7 @@ std::filesystem::path PortableGameDirectory(const std::filesystem::path& executa
     throw std::runtime_error("Game data missing. Extract the whole archive beside Netstorm.exe (game/netstorm.tarc), or use --run <game-dir>.");
 }
 
+// 이 프로세스만 쓰는 콘솔이면 분리한다.
 void DetachOwnGuiConsole() {
 #if defined(_WIN32)
     DWORD processes[2]{}; // 두 개 이상이면 사용자가 이미 연 터미널이므로 분리하지 않는다.
@@ -53,6 +56,7 @@ void DetachOwnGuiConsole() {
 #endif
 }
 
+// UTF-8 오류 메시지를 GUI 창으로 보여 준다.
 void ShowGuiStartupError(std::string_view message) {
 #if defined(_WIN32)
     const auto length=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,message.data(),static_cast<int>(message.size()),nullptr,0); // UTF-8 오류를 OS 언어와 무관하게 표시한다.

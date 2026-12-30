@@ -12,6 +12,7 @@
 #include <string_view>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: Stop, Device.
 namespace {
 using namespace netstorm::o;
 constexpr std::array<std::uint32_t,3> kBlocks{0x12001000,0x12006000,0x1200c000}; // 원문 명시 하위 세 할당 토큰이다.

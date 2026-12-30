@@ -49,6 +49,7 @@ async function run(name, action) {
     } finally { await application.close(); }
 }
 
+// homepage.js 구성별 관찰 결과를 담는 보고서다.
 const report = {};
 // 1. 기본 템플릿: 아무것도 추가하지 않는다.
 report.template = await run('template', async ({ state }) => state());
@@ -69,5 +70,6 @@ assert.deepEqual(report.template.consoleErrors, []); assert.ok(!report.template.
 assert.deepEqual(report.changed.labels, [...report.template.labels, 'news', 'more']); assert.deepEqual(report.changed.log, ['korean', 'undefined', 'undefined', 'news', 'credits', 'help', 'repo', 'notice']);
 assert.equal(report.changed.creditsDialog, false); assert.equal(report.changed.popup, true); assert.deepEqual(report.changed.consoleErrors, []);
 assert.deepEqual(report.missing.labels, report.template.labels); assert.equal(report.missing.dialog, true); assert.equal(report.missing.consoleErrors.length, 1); assert.match(report.missing.consoleErrors[0], /404/u);
+// 모든 구성의 페이지 오류가 비어 있는지 확인한다.
 for (const [name, value] of Object.entries(report)) assert.deepEqual(value.errors, [], name);
 console.log(JSON.stringify({ ok: true, output, labels: report.template.labels }));

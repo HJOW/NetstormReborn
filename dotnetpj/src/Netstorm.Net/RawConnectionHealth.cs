@@ -87,6 +87,7 @@ public static class RawConnectionHealth
 
         uint owner = globals.LocalOwner();
         double wall = hooks.FrameWallSeconds();
+        // 해당 참가자가 마지막으로 활동한 뒤 지난 초를 돌려준다.
         double Elapsed(int id) => wall - unchecked((int)globals.Activity.WallSeconds[id]);
         if (globals.Server())
         {

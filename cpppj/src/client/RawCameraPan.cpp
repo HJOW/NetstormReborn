@@ -11,12 +11,14 @@ template<class F> const F& Need(const F& callback) { if (!callback) throw std::l
 std::int32_t Add(std::int32_t a,std::int32_t b) { return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(a)+static_cast<std::uint32_t>(b)); } //ADD의 감긴 결과다.
 std::int32_t Sub(std::int32_t a,std::int32_t b) { return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(a)-static_cast<std::uint32_t>(b)); } //SUB의 감긴 결과다.
 std::int32_t Abs(std::int32_t value) { return value<0 ? Sub(0,value) : value; } //INT_MIN의 원문 ABS는 여전히 signed 음수다.
+// 포인터의 중심 거리를 화면 크기 비율로 늘려 한 축의 카메라 이동량을 구한다.
 std::int32_t Axis(std::int32_t pointer,std::int32_t origin,std::int32_t extent,std::int32_t client) {
     const auto center=Add(origin,extent/2);const auto bounded=std::min(std::max(origin,pointer),Add(origin,extent)); //뒤집힌 폭도 원문 CMP 순서의 상한 선택을 유지한다.
     const double ratio=static_cast<double>(client)/static_cast<double>(extent); //FILD/FDIV를 먼저53bit로 저장하며 뒤 곱과 합치지 않는다.
     return CameraFtolLow(ratio*static_cast<double>(Sub(bounded,center))); //FIMUL 뒤 실제 FTOL 하위 DWORD다.
 } //축의 원문 signed 크기/비정상 FTOL 결과를 보존한다.
 }
+// 가운데 단추나 화면 밖 이동 입력을 받아 카메라를 끌어 옮기고 소비 여부를 돌려준다.
 bool ProcessCameraPan(InputEvent pointer,const CameraPanHooks& hooks) {
     const auto middle=Need(hooks.poll)(InputCode::kMiddleButton);const auto gate=Need(hooks.globals)();
     if ((!gate.scrollWhileMouseOut && (pointer.code&InputCode::kOutside)) ||

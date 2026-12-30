@@ -59,6 +59,7 @@ function snapshot(state) {
 
 // 원본 실행기의 명시 외부 입력/효과만 공급한다. gate 분기 자체의 복제는 하지 않는다. (2026-11-10 WB04-E231)
 class MissionFrameEnvironment {
+    // gate에 줄 저장소와 게임 시각 등 외부 입력을 담는 장치를 만든다.
     constructor(state) {
         this.state = state; // 처리기와 실제로 같은 단계/타이머/잠금 저장소이다.
         this.now = 0; // 독립 입력 게임 시각이다. 벽시각이나 합성 틱으로 변환하지 않는다.
@@ -110,6 +111,7 @@ class MissionFrameEnvironment {
 test('미션 공통 프레임 문: 원본 10.78 328행(Frame·Advance·Pause·Postpone)의 전체 상태·정지 깊이·외부 조회/효과 순서·반환값이 모두 같다', { skip: !rows && '원본 fixture 없음' }, () => {
     let count = 0;
     const unique = new Set();
+    // 프레임 문 관측 행마다 중복 없이 상태를 구성해 실행 결과를 대조한다.
     for (const fields of rows) {
         assert.equal(fields.length, 14);
         assert.ok(!unique.has(fields.slice(0, 13).join('\t')), '고유 입력');
@@ -145,6 +147,7 @@ test('미션 공통 프레임 문: 원본 10.78 328행(Frame·Advance·Pause·Po
 test('미션 공통 프레임 문 계약: 모든 큰 하위 경계를 명시해야 하며 누락을 정상 미션으로 숨기지 않는다', () => {
     const state = createMissionFrameGateState();
     const environment = new MissionFrameEnvironment(state);
+    // 훅을 하나씩 없앤 객체로 RawMissionFrameGate 생성이 거부되는지 확인한다.
     for (const name of Object.keys(environment.hooks())) {
         const hooks = { ...environment.hooks(), [name]: undefined };
         assert.throws(() => new RawMissionFrameGate(state, hooks), TypeError, name);

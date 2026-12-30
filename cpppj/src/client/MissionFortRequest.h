@@ -7,6 +7,7 @@
 #include <optional>
 #include <string>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MissionFortRequestGlobals, MissionFortRequestHooks, GuideFortRequestHooks 등 형식이 있다.
 namespace netstorm::client {
 class LanBattleRoutes; // 원본 Player/저장 형식 밖의 불변 광고 포트 목록이다.
 namespace modding { struct ModLanSnapshot;class ModLanBattle; } // 원본 Zone 형식 밖에서 선택 MOD 원문/합의 수명을 보유한다.
@@ -44,6 +45,7 @@ struct MissionFortLoadRequest {
 };
 // 일반 LAN State7은 미션용86BYTE 생성기를 사용하지 않고 실제 호스트 명단 또는 client의 Zone 부재를 인계한다.
 struct LanRecoveryCapsule; // 검증한 파일/전투 복구 값을 요청이 World 정리보다 오래 보관한다.
+// 일반 전투를 시작할 때 복구 자료와 참가 정보를 담는 요청 구조체이다.
 struct GeneralBattleStartRequest {
     std::shared_ptr<LanRecoveryCapsule> recovery; // Native 저장에서 검증한 원문/seed/로컬 오류/경로다.
     std::shared_ptr<modding::ModLanBattle> recoverySource; // 이전 종료 사건의 같은 전투 오류만 정리 뒤 합친다.

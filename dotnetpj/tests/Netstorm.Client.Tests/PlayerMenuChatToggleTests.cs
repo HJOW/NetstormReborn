@@ -73,6 +73,7 @@ public sealed class PlayerMenuChatToggleTests
     {
         // 같은 실제 전달 기록 장치를 둔다.
         var seen = new List<(uint Code, uint Subscriber)>();
+        // 받은 명령 코드와 구독자 번호를 기록하고 처리했다고 답한다.
         bool bubble(uint code, uint subscriber) { seen.Add((code, subscriber)); return true; }
         // 0x27·0x101 누름은 같은 인자로 한 번 전달된다.
         Assert.True(PlayerWhisperInput.Dispatch(new(PlayerWhisperInput.WhisperCommand, 0, 5), bubble));

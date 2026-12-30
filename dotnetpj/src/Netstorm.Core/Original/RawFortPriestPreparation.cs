@@ -1,6 +1,7 @@
 // PATCH 004923e0의 기본 기술/지역 사제 준비와 00492120/004921a0의 현재 목록 순서를 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortPriestPreparationGlobals, FortPriestPreparationHooks, RawFortPriestPreparation 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 일반 Fort 설치의 현재 전역과 실제 사제 목록만 빌리는 네임스페이스다. 2026-11-07 R4 지형·섬 생성 2차 이식에서 추가됐다.

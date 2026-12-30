@@ -7,6 +7,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: SpawnScene.
 namespace {
 // 세 PE의 독립 입력 수와 대체 생성 SID/가상 표 기록값이다.
 constexpr std::size_t kPatchRows=408,kCdRows=414,kTotalRows=kPatchRows+2*kCdRows;

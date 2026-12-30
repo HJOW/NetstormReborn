@@ -6,6 +6,7 @@
 #include <string>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestShieldState, PriestShieldNotice, PriestShieldHooks 등 형식이 있다.
 namespace netstorm::o {
 // 사제 보호막 처리 중 조회·갱신하는 상태 묶음이다.
 struct PriestShieldState {

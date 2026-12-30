@@ -1,10 +1,11 @@
 // 원본 사제 희생 요청 wrapper의 자격 전달·너겟 제거·의식 명령·음악 순서를 검사한다.
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawPriestSacrificeRequestTests, SacrificeScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 사제 희생 요청 본체를 검사하는 클래스다. 2026-12-10 R6-live4c18 희생 요청 본체 이식에서 추가됐다.
-// 근거: cpppj o/RawPriestSacrificeRequest.h/.cpp의 RawPriestSacrificeRequest다. 세션 결선은 R6 후속에서 잇는다.
+// 근거: cpppj o/RawPriestSacrificeRequest.h/.cpp의 RawPriestSacrificeRequest다.
 public sealed class RawPriestSacrificeRequestTests
 {
     /// <summary>같은 실제 풀에 사제·다이스 슬롯을 준비한다. 원본과 같이 빈 슬롯을 0으로 둔다.</summary>

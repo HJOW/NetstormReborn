@@ -2,7 +2,9 @@
 #include "o/RawPathRetarget.h"
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPathRetarget 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Parent.
 namespace {
 constexpr std::uint32_t kNuggetMask=0x20; // 원본의 내용물 mask이며 타입 번호와 혼동하지 않는다.
 // 선택된 큰 하위가 없으면 성공이나 빈 동작으로 대체하지 않는다.

@@ -10,6 +10,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: SoundScene, SoundSink.
 namespace {
 // 원본 실행기와 같은 부모 SID·합성 타입 번호와 판본별 입력 수(실행 5,808 + 통지 144 + 생성 168 + 이름 표 7)다.
 constexpr Sid kParent{50};

@@ -6,6 +6,7 @@
 #include "o/SidPool.h"
 #include "o/SpStore.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 PreviewCollectionState, PreviewCollectionHooks, PreviewCollection 형식이 있다.
 namespace netstorm::client {
 // 원본 전역의 현재 목록/선택 타입/부모와 배치 칸, 패치 전용 표시 상태다.
 struct PreviewCollectionState {

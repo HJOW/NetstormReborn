@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 HtmlTextParser 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Byte, Required.
 namespace {
 constexpr std::int32_t kOutputReserve=256; // 원본 평문 순회가 태그/마지막 LF를 위해 남기는 논리 여유 바이트다.
 // NUL 문자열 끝의 가상0을 제공하며 호스트 string_view 밖은 읽지 않는다.

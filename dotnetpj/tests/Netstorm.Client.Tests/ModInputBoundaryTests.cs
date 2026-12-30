@@ -3,6 +3,7 @@ using Netstorm.Client.Host.Modding;
 using Netstorm.Client.Input;
 using static Netstorm.Client.Tests.ModTestSupport;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ModInputBoundaryTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>cpppj <c>ModInputBoundaryTests.cpp</c>와 같은 자료로 큐의 사건까지 대조한다.</summary>
@@ -60,6 +61,7 @@ public sealed class ModInputBoundaryTests
         foreach (ModJson row in cases.Items) // 같은 묶음의 수용과 다음 묶음의 차단이다.
         {
             var queue = new InputQueue();
+            // 자료의 사람 입력을 먼저 큐에 넣어 모드 입력과의 순서를 확인한다.
             foreach (ModJson human in row["human"].Items) queue.Push((uint)human["code"].AsInt(), (int)human["x"].AsInt(), (int)human["y"].AsInt());
             ModInputResult result = ModInputBoundary.Queue(row["output"], row["output"]["eventSequence"].AsInt(), row["snapshot"]["state"]["sessionId"].AsString(), row["snapshot"], queue, row["blocked"].AsBool(), new(100, 100));
             Assert.Equal(row["result"]["results"].Dump(), result.Results.Dump());
@@ -120,6 +122,7 @@ public sealed class ModInputBoundaryTests
     [Fact]
     public void SchemaLimitsMatchJavaScript()
     {
+        // 지정한 길이의 이모지 글을 담은 로그 하나짜리 모드 출력을 만든다.
         ModJson Log(int count) => ModJson.Object().Set("eventSequence", 0).Set("commands", ModJson.Array()).Set("logs", ModJson.Array().Push(ModJson.Object().Set("level", "info").Set("text", string.Concat(Enumerable.Repeat("🌩", count)))));
         ModInputBoundary.ValidateOutput(Log(512), 0, "");
         Invalid(() => ModInputBoundary.ValidateOutput(Log(513), 0, ""));
@@ -142,7 +145,9 @@ public sealed class ModInputBoundaryTests
     public void StormPowerCopyIsAWholeNumber()
     {
         (double Raw, uint Public)[] values = [(-1.5, 0), (-0.0, 0), (0.999, 0), (1.9, 1), (3000, 3000), (16777217, 16777217), (4294967294.5, 4294967294), (4294967295, uint.MaxValue), (1e30, uint.MaxValue)];
+        // 실수 SP 값이 기대한 부호 없는 정수로 잘려 공개되는지 확인한다.
         foreach ((double raw, uint expected) in values) Assert.Equal(expected, ModInputBoundary.PublicStormPower(raw));
+        // NaN과 무한대 SP 값은 거절되는지 확인한다.
         foreach (double raw in new[] { double.NaN, double.PositiveInfinity, double.NegativeInfinity }) Invalid(() => ModInputBoundary.PublicStormPower(raw));
     }
 }

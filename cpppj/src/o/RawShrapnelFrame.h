@@ -3,6 +3,7 @@
 #include "o/RawFieryTailFrame.h"
 #include "o/CrtRandom.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ShrapnelKind, ShrapnelParticle, ShrapnelFrameFields 등 형식이 있다.
 namespace netstorm::o {
 // 원본 세 가상 픽셀 생성기다. 셋째의 의미 이름은 추측하지 않는다.
 enum class ShrapnelKind { Explosion,Collapse,Variant2 };

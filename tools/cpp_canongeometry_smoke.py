@@ -21,6 +21,7 @@ def check(executable,edition):
     for index,name in enumerate(order):
         number=70+index;source=read_data(root,archive,f'd/{name}.type');definition=parse_type(source.decode('cp1252'))
         codes=b''.join(expected_code(label,flags) for label,flags,_ in definition.clusters);default=0
+        # 클러스터 중 default 표시가 있는 프레임 번호를 기본 프레임으로 고른다.
         for frame,(_,flags,_) in enumerate(definition.clusters):
             if 'default' in flags.lower().split():default=frame
         props={key.lower():value for key,value in definition.props.items()};wx,wy=(int(props.get(key,1)) for key in ('foot_x','foot_y'))
@@ -28,7 +29,9 @@ def check(executable,edition):
         sources[number]=(codes,default,wx,wy);type_sha[name]=hashlib.sha256(source).hexdigest()
         if number in patterns:
             kind=patterns.index(number)
+            # 패턴 타입이면 인수 번호마다 네 방향의 기대 조합을 만든다.
             for argument in range(COUNTS[kind]):
+                # 방향 0, 2, 4, 6마다 기대 키를 더한다.
                 for direction in (0,2,4,6):expected.add((number,argument,direction))
         else:expected.add((number,number,0))
     seen=set();cells=0

@@ -36,8 +36,11 @@ function truncate(value) {
 
 // 원본 BoardCoord 의 유효 범위이다. (2026-11-08 WB04-E87)
 const valid = (point) => point[0] > 0 && point[0] < 256 && point[1] > 0 && point[1] < 256;
+// 좌표를 보드 안쪽 범위 1~255 로 자른다.
 const clamp = (value) => (value < 1 ? 1 : 255 < value ? 255 : value);
+// std::min 과 같은 비교 순서로 작은 값을 고른다.
 const fmin = (a, b) => (b < a ? b : a);
+// std::max 와 같은 비교 순서로 큰 값을 돌려준다.
 const fmax = (a, b) => (a < b ? b : a);
 
 // min/max helper 는 새 점을 먼저 보드에 clamp 하고 무효인 기존 점을 교체한다. (2026-11-08 WB04-E87)
@@ -70,11 +73,14 @@ function crosses(rect, from, to) {
 
 // 비정렬 float 좌표를 읽는다(NaN payload 보존). (2026-11-08 WB04-E87)
 const view = new DataView(new ArrayBuffer(4));
+// 정렬되지 않은 4바이트를 float 좌표로 읽으며 NaN 비트를 보존한다.
 function coordinate(raw, offset) {
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }
 
+// 스톤 타워 배치 때 영향받는 Gun 을 모아 표적 교체를 통지하는 클래스이다.
 export class RawGunBlocker {
     // 현재 Gun/표적/타워가 공유하는 풀, 일반 finder 의 해시, group·발자국·플래그 표, 같은 번호의 확장 높이, 중심 getter, 현재 boss/friendlyFire/방향별 동맹, TYPE 초기화의 최대 사거리, 기존 Gun 경계이다.
     #pool;

@@ -5,6 +5,7 @@
 #include "o/SquidFactory.h"
 #include <limits>
 
+// 이 파일 안에서만 쓰는 도우미다: Fixture, Area, Replay 등.
 namespace {
 using namespace netstorm::test::rawscene;
 // 새 독립 관찰의 전체 행 수와 실제 사제 타입 번호다.

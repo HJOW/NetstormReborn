@@ -7,7 +7,9 @@
 #include <limits>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 Markup, MarkupAssets, MarkupPixelTarget 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Add, SubtractWord, HeaderWord 등.
 namespace {
 // 10.78에서 누락된 UI 마나 그림을 원본 CD의 같은 팔레트/앞8개와 이어 붙인다.
 constexpr std::uint8_t kManaPictureData[]={

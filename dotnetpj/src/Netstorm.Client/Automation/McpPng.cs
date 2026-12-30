@@ -17,6 +17,7 @@ public static class McpPng
     {
         var table = new uint[256];
         // 바이트 값마다 8비트를 차례로 나눈다.
+        // CRC32 조회표의 256개 값을 바이트마다 8비트씩 계산해 채운다.
         for (uint n = 0; n < 256; n++) { uint c = n; for (int k = 0; k < 8; k++) c = (c & 1) != 0 ? 0xEDB88320u ^ (c >> 1) : c >> 1; table[n] = c; }
         return table;
     }

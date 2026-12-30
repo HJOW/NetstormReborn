@@ -39,6 +39,7 @@ def compare(directory):
             shape = block.frames[index]
             # 기준점 상대 압축 영역의 픽셀만 화면에 덮는다.
             for dy, row in enumerate(decode_frame(data, shape)):
+                # 복호화한 프레임의 픽셀을 기준점에 맞춰 순서대로 처리한다.
                 for dx, color in enumerate(row):
                     point = (x + shape.rect[0] + dx, y + shape.rect[1] + dy)
                     if color is not None and 0 <= point[0] < 1024 and 28 <= point[1] < 768:

@@ -22,6 +22,7 @@ export function changePlayerColor(pool, state, owner, color, setFrame) {
     state.ownerColors[owner] = color | 0;
     // iterator 의 초기 1 뒤 0040eb40 이 먼저 증가하므로 0/1 번은 방문하지 않는다.
     let index = 2;
+    // 처음 검사할 슬롯부터 해제된 슬롯을 건너뛴다.
     while (index < limit && (pool.slot(index)[11] & 1)) index += 1;
     // 원본 본문은 현재 풀의 상한을 다시 읽는다.
     while (index >= 1 && index < pool.capacity) {

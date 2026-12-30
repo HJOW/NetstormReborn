@@ -2,6 +2,7 @@
 #pragma once
 #include "client/MissionGuideInput.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 TutorialMissionStageHooks 형식이 있다.
 namespace netstorm::client {
 // 큰 초기화/Start/프레임과 원본 Tell/UI의 현재 실제 소비자다. 원본 순번을 별도로 복제하지 않는다.
 struct TutorialMissionStageHooks {

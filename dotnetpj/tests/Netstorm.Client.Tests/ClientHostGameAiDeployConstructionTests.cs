@@ -14,6 +14,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientHostGameAiDeployConstructionTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>R6-G3 배치 건설 본체의 제품 결선을 검사한다. 배치 송신 직전 PrepareConstruction 대응과 권한 갈래 판정을 고정한다.
@@ -29,6 +30,7 @@ public sealed class ClientHostGameAiDeployConstructionTests
         var temp = new EditorTempRoot(isolateUserData: true);
         var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!); var screen = new Screen(1024, 768);
         Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
+        // 일반 전투 시험에 쓰는 요새 이름이다.
         const string fortName = "KQ98";
         byte[] fort = startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!; temp.Seed("d/" + fortName + ".fort", fort);
         startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
@@ -41,8 +43,11 @@ public sealed class ClientHostGameAiDeployConstructionTests
         startup.Configuration.SetInt("SCREENW", 1024); startup.Configuration.SetInt("SCREENH", 768);
         game.NativeOptions.Window.LogicalWidth = 1024; game.NativeOptions.Window.LogicalHeight = 768;
         game.NativeOptions.Window.PresentWidth = 1024; game.NativeOptions.Window.PresentHeight = 768;
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        // 게임의 비공개 필드에 값을 넣는다.
         void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+        // 게임의 비공개 초기화 메서드를 이름으로 부른다.
         void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
         Init("PrepareNativeAssetTables");
         var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });

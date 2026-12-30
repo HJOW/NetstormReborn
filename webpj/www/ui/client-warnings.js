@@ -56,6 +56,7 @@ export class ClientWarnings {
     report() { return this.#messages.report(); }
     // 미션을 반납할 때 아직 남은 안내 노드를 모두 실제 수명으로 닫는다.
     close() {
+        // 소유한 안내 노드를 모두 닫고, 이미 없는 토큰은 목록에서 뺀다.
         for (const token of [...this.#owned]) { if (this.#root.node(token)) this.#root.remove(token); else this.#owned.delete(token); }
         this.#messages.destroy(); this.#owned.clear();
     }

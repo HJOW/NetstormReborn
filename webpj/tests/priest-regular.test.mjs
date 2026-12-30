@@ -16,8 +16,11 @@ const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'priest
 
 // 단정도 float 와 비트 변환, 리틀엔디언 DWORD 16진 출력이다. (2026-11-15 WB04-E528)
 const view = new DataView(new ArrayBuffer(4));
+// float32 비트 패턴을 실수로 되돌린다.
 const bitsToFloat = (bits) => { view.setUint32(0, bits >>> 0, true); return view.getFloat32(0, true); };
+// 실수를 float32 비트 패턴으로 바꾼다.
 const floatToBits = (value) => { view.setFloat32(0, value, true); return view.getUint32(0, true); };
+// DWORD 값들을 little endian 16진 문자열로 이어 붙인다.
 const dwordHex = (...values) => values.map((value) => { const bytes = new Uint8Array(4); new DataView(bytes.buffer).setUint32(0, value >>> 0, true); return Buffer.from(bytes).toString('hex'); }).join('');
 
 test('사제 정기: 원본 10.78 384입력의 반환 비트와 가상 삭제/고유/직접 부모 호출 인수가 같다', { skip: !rows && '원본 fixture 없음' }, () => {
@@ -58,6 +61,7 @@ test('사제 정기 계약: 601 은 count 0 이면 후단 없이 3 을 반환하
     // 경계 사건: 601 아래/위, 602..605, 606.
     const seen = [];
     const hooks = { destroy: () => { seen.push('d'); }, unique: () => { seen.push('u'); return 1; }, carrier: () => { seen.push('c'); return 2; } };
+    // 사건 코드별로 정기 처리를 실행해 호출 순서를 모은다.
     for (const event of [600, 601, 602, 605, 606]) runPriestRegular(5, event, 1, 0, hooks);
     assert.deepEqual(seen, ['c', 'd', 'u', 'u', 'c']);
 });

@@ -1,4 +1,5 @@
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 IndexRle 형식이 있다.
 namespace Netstorm.Assets.Enhanced;
 
 /// <summary>
@@ -33,6 +34,7 @@ public static class IndexRle
         int rowBase = y * image.Width;
         // 마지막 불투명 칸의 다음 위치까지만 적는다.
         int end = image.Width;
+        // 행 끝의 투명 칸을 건너뛰어 마지막 불투명 칸 다음 위치를 찾는다.
         while (end > 0 && !image.Opaque[rowBase + end - 1]) end--;
         int x = 0;
         // 투명 구간·반복 구간·그대로 구간을 차례로 적는다.
@@ -41,6 +43,7 @@ public static class IndexRle
             if (!image.Opaque[rowBase + x])
             {
                 int skip = 1;
+                // 이어지는 투명 칸의 길이를 MaxSkip을 넘지 않게 센다.
                 while (x + skip < end && !image.Opaque[rowBase + x + skip] && skip < MaxSkip) skip++;
                 output.Add(1);
                 output.Add((byte)skip);
@@ -61,6 +64,7 @@ public static class IndexRle
             while (x < end && image.Opaque[rowBase + x] && x - start < MaxRun && RepeatLength(image, rowBase, x, end) < 3) x++;
             int count = x - start;
             output.Add((byte)((count << 1) | 1));
+            // 그대로 구간의 색 번호를 count개 차례로 출력에 옮긴다.
             for (int k = 0; k < count; k++) output.Add(image.Indices[rowBase + start + k]);
         }
     }
@@ -70,6 +74,7 @@ public static class IndexRle
     {
         byte value = image.Indices[rowBase + x];
         int length = 1;
+        // 같은 색의 불투명 칸이 이어지는 동안 길이를 늘리되 MaxRun과 행 끝에서 멈춘다.
         while (x + length < end && length < MaxRun && image.Opaque[rowBase + x + length] && image.Indices[rowBase + x + length] == value) length++;
         return length;
     }

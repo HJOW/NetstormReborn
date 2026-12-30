@@ -8,6 +8,7 @@
 #include <stdexcept>
 using namespace netstorm::o;
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: AssertionStop, Devices.
 namespace {
 // 동적 노드 ID와 파일 섹션 번호를 혼동하지 않고 이름으로 조회한 논리 BYTE를 비교한다.
 std::vector<std::uint8_t> SectionBytes(std::span<const std::uint8_t> bytes) { return {bytes.begin(),bytes.end()}; }

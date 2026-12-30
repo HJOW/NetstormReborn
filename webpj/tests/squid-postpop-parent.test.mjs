@@ -11,6 +11,7 @@ const failed = (action) => { try { action(); } catch { return true; } return fal
 
 // 같은 슬롯과 현재 188 TYPE 를 callback 사이에도 유지하는 장면이다(cpppj PostParentScene). (2026-11-08 WB04-E24)
 class PostParentScene {
+    // SID 하나와 188 타입 표를 갖춘 postPop 장면을 만든다.
     constructor() {
         this.pool = new SidPool(24000, { server: false });
         this.sid = this.pool.allocate(2);
@@ -137,6 +138,7 @@ test('공통 postPop: 현재 TYPE 과 저장 genus 의 독립 역할', () => {
 
 // 현재 extra 1/8/9 는 그래프 실행 뒤 장부만 생략한다.
 test('공통 postPop: 추상 extra 1/8/9 는 그래프만 마치고 장부를 생략한다', () => {
+    // extra 1·8·9 에서는 장부가 생략되는지 확인한다.
     for (const extra of [1, 8, 9]) {
         const scene = new PostParentScene();
         scene.graphs = true;

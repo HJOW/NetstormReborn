@@ -9,6 +9,7 @@
 #include <limits>
 #include <type_traits>
 
+// 이 파일 안에서만 쓰는 도우미다: InputRaw, Affected, Fixture 등.
 namespace {
 using namespace netstorm::test::rawscene;
 // 각 PE의 독립 관찰 수와 wrapper 초기 DWORD 값이다.
@@ -21,8 +22,11 @@ const std::array<std::pair<std::vector<std::uint32_t>,std::vector<std::uint32_t>
     {{},{60,60,63,61}},{{52,55},{62,65}},{{50,51},{60,61,63,64,65}},{{55,50,53,50},{65,60,60,63}}}};
 constexpr std::array<std::pair<float,float>,6> kCoords{{{10.2F,20.3F},{30.000001F,21.00002F},{40.5F,22.5F},
     {10.00002F,20.000001F},{30.5F,21.3F},{40.000001F,22.000001F}}};
+// 투표 사례마다 여섯 객체의 소유자 번호를 정한 입력이다.
 constexpr std::array<std::array<std::uint8_t,6>,3> kOwners{{{1,2,0,1,2,8},{3,3,3,3,3,3},{0,0,8,2,2,8}}};
+// 투표 사례마다 여섯 Workshop의 소유자 번호를 정한 입력이다.
 constexpr std::array<std::array<std::uint8_t,6>,3> kWorkshopOwners{{{1,2,8,1,2,8},{3,4,3,3,3,3},{2,0,8,2,0,8}}};
+// 지점마다 지정하는 테마 번호이며 0xffffffff은 없음 입력이다.
 constexpr std::array<std::uint32_t,6> kThemes{0,1,2,3,0xffffffff,0};
 // fixture의 독립 raw 입력을 쓰며 할당/일반 Pop이 완료됐다는 뜻은 아니다.
 std::span<std::uint8_t> InputRaw(SidPool& pool,Sid sid) {

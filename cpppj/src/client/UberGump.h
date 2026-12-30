@@ -26,6 +26,7 @@
 #include <map>
 #include <memory>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 UberGump 형식이 있다.
 namespace netstorm::client {
 namespace modding { class ClientMods;class ClientModManager;class ModLanBattle; } // 실제 Client의 미션 실행기와 다음 설정/실제 LAN 전투 수명이다.
 struct KeepIslandPlan;struct KeepIslandData;struct KeepIslandTexts; // 21차 캠페인의 시작 계획·자료·화면 문구다(정의는 KeepIslandStages.h와 KeepIslandText.h).
@@ -261,7 +262,7 @@ private:
     void ActivatePageAction(DialogAction action); // 메인/호스트 팝업 선택만 기존 전환 큐로 보낸다. 실제 HTML은 공통 부모가 원시 큐를 사용한다.
     void SyncTellPresentation(); // 현재 실제 전체 부모의 Kill을 읽어 표시 phase/호스트 정지만 반납하며 소멸을 앞당기지 않는다.
 
-    // 원본 우클릭 메뉴의 연결점. 건설/수확 명령은 다음 단계에서 활성화한다.
+    // 원본 우클릭 메뉴의 연결점.
     void OpenObjectMenu(o::SquidId id,const InputEvent& event);
     // 메뉴가 소유한 월드와 입력 참조를 안전한 순서로 제거한다.
     void ClearWorld();

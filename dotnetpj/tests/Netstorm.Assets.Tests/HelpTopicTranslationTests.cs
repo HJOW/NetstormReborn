@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HelpTopicTranslationTests 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>번역표가 도움말 주제 이름을 바꾸지 않는지 배포 번역본으로 검사한다.</summary>

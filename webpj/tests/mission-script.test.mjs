@@ -147,6 +147,7 @@ test('cpppj MissionFortSelection: 부재·빈 파일·읽기 예외는 read 를 
 test('cpppj MissionFileSource: 명시 source 는 추가 설정 파일과 스크립트와 Fort 에 같은 장치로 전달되고 실패를 성공으로 바꾸지 않는다', () => {
     const data = makeData('missionSpec="d/{local.1}.english"\nfortSpec="d/{local.1}.fort"\n[END]\n', () => { throw new Error('전역 reader 우회 호출'); });
     const reads = [];
+    // 읽은 경로를 기록하고 시험용 파일 내용을 돌려주는 자료 공급 함수이다.
     const source = (path) => {
         reads.push(path);
         if (path === '@d/extra.english') return bytesOf('[Header]\nextraOnly=17\n[END]\n');

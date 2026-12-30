@@ -34,6 +34,7 @@
 #include <cmath>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: MenuServices, ActualMenuUi.
 namespace {
 // 보호 자산의 실제 세션을 설치하기 위한 장치/번역만 명시한다. 게임 계산/생성 결과를 공급하지 않는다.
 struct MenuServices {

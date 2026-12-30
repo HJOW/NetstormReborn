@@ -27,6 +27,7 @@ public static class AiUtilityCommandInput
         ArgumentNullException.ThrowIfNull(name);
         // 원문 이름 lookup과 같이 ASCII 대소문자만 무시하는 반복문이다.
         char[] lowered = new char[name.Length];
+        // 명령 이름을 ASCII 소문자로 바꿔 조회용으로 만든다.
         for (int index = 0; index < name.Length; index++)
         {
             lowered[index] = AsciiLower(name[index]);

@@ -14,6 +14,7 @@ async function clickLabel(page, label) {
 // 현재 펼침 메뉴 맨 위 목록에서 체크된 항목 라벨들이다.
 const checkedLabels = (page) => page.evaluate(() => window.netstorm._mainMenu.popup.levels.at(-1).list.items.filter((item) => item.checked).map((item) => item.label));
 
+// 지정 주소를 열어 시작 화면을 누르고 메인 메뉴까지 진행한다.
 async function openMain(page, url) {
   await page.setViewportSize({ width: 1024, height: 768 }); await page.goto(url);
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 }); await page.locator('canvas').click();

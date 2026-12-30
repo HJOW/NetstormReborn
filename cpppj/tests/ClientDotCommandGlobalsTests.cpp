@@ -12,6 +12,7 @@
 #include <vector>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: ReadDword, Name, StaticImage.
 namespace {
 // 같은 물리 표의 DWORD를 읽으며 별도 현재 count를 만들지 않는다.
 std::uint32_t ReadDword(std::span<const std::uint8_t> bytes,std::size_t offset) {

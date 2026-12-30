@@ -20,12 +20,15 @@ const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'native
 
 // 중단(선택 도달점/중간 실패)과 정상 ret 를 구별하는 검사 전용 신호이다. (2026-11-15 WB04-E534)
 class Stop extends Error {
+    // 중단 원인을 담은 검사 전용 예외를 만든다.
     constructor(cause) { super(cause); this.cause = cause; }
 }
+// 버퍼 뷰의 바이트 범위를 16진 문자열로 바꿔 돌려준다.
 const bytesHex = (bytes) => Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('hex');
 
 // 큰 외부 장치의 명시 입력만 제공하고 State 3 분기/직접 쓰기/공통 ret 는 실제 부모에 맡긴다(cpppj Native3FixtureScene). (2026-11-15 WB04-E534)
 class Scene {
+    // 쉼표로 구분한 입력 12필드에서 State 3 실행 값과 변형 종류를 읽어 장면을 만든다.
     constructor(description) {
         const fields = description.split(',');
         assert.equal(fields.length, 12);
@@ -47,9 +50,11 @@ class Scene {
         this.pending = new Uint8Array(256).fill(0xa5);
         this.events = [];
         const blocks = this.local.blocks();
+        // 지역 블록의 모든 워드를 블록·위치별 고유 값으로 채워 쓰기 위치를 식별할 수 있게 한다.
         for (let block = 0; block < blocks.length; block += 1) for (let word = 0; word < blocks[block].length; word += 1) blocks[block][word] = block * 1000 + word;
         blocks[1][0] = this.values[6];
         blocks[3][0] = 3;
+        // 문자열을 NUL로 끝나는 바이트로 대상 버퍼에 쓴다.
         const put = (target, text) => { for (let index = 0; index < text.length; index += 1) target[index] = text.charCodeAt(index); target[text.length] = 0; };
         put(this.current, 'Old');
         put(this.pending, 'Next');
@@ -63,6 +68,7 @@ class Scene {
         if (this.mutation === `stop:${selected}`) throw new Stop(`stop:${selected}`);
     }
 
+    // State 3 처리기에 연결할 전역 저장소 접근 객체를 만든다.
     globals() {
         const scene = this;
         return {
@@ -98,6 +104,7 @@ class Scene {
         throw new Error('State3에서 선택되면 안 되는 섬 조회');
     }
 
+    // 설정 조회 등 외부 호출을 기록하고 입력값을 돌려주는 훅 묶음을 만든다.
     hooks() {
         const scene = this;
         const values = this.values;
@@ -185,12 +192,16 @@ class Scene {
         }
     }
 
+    // 지역 블록들의 144바이트를 16진으로 이어 붙여 돌려준다.
     blocks() { return this.local.blocks().map((block) => bytesHex(new Uint8Array(block.buffer, block.byteOffset, 144))).join(':'); }
 
+    // 원본 출력 순서대로 상태 값들을 쉼표로 이은 문자열을 돌려준다.
     words() { return [this.source.value, this.outcome.value, this.first.value, this.updated, this.tips, this.editor.value].join(','); }
 
+    // 현재·대기·배경 이름 버퍼를 16진으로 이어 돌려준다.
     names() { return `${bytesHex(this.current)}:${bytesHex(this.pending)}:${bytesHex(this.background)}`; }
 
+    // 기록된 외부 호출 순서를 `;`로 이어 돌려준다.
     trace() { return this.events.join(';'); }
 }
 
@@ -199,6 +210,7 @@ test('메인 메뉴 State 3: 원본 10.78 82관측의 상태·블록·이름·�
     assert.equal(data.length, 82);
     const inputs = new Set();
     let observations = 0;
+    // 상태 3 관측 행마다 장면을 실행해 원본의 결과와 비교한다.
     for (const row of data) {
         assert.ok(row[1] === '639' || row[1] === '895');
         const scene = new Scene(row[2]);

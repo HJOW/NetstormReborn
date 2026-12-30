@@ -76,6 +76,7 @@ function replay() {
         if (row[0] === 'R') period = bitsToFloat(a[4]);
         // 실제 4adc60 의 기본 damageable 메타이다.
         for (const type of types) type.flags1 = 0x10;
+        // 지정한 슬롯을 지우고 아크 스파이어 시험용 원시 객체로 초기화한다.
         const setup = (sid) => {
             const raw = writable(sid);
             raw.fill(0);
@@ -242,6 +243,7 @@ function contract(overrides = {}) {
         },
         ...overrides.hooks,
     };
+    // SID 50과 60의 슬롯에 시험용 TYPE 145 객체를 만든다.
     for (const sid of [50, 60]) {
         const raw = pool.physical(sid);
         raw.fill(0);

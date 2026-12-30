@@ -23,14 +23,18 @@ function word(raw, offset, width) {
 //  - hooks: { money(owner) → float, gump(id) → 토큰/0, handle(token, event, form, reason) }
 // (2026-11-08 WB04-E9)
 export class RawPlayerContentNotice {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 현재 전역/실제 UI 소비자가 하나라도 없으면 통지를 성공으로 대신하지 않고 첫 쓰기 전에 거부한다.
     constructor(pool, state, hooks) {
         if (pool?.edition !== 'patch1078') throw new TypeError('Player 내용물은 10.78 SID 풀만 받습니다.');
         const getters = ['cursorA', 'cursorB', 'fallbackCode', 'battleShown', 'localPlayer', 'firstSpPool', 'firstPermutation', 'gumpFormType', 'contentEvent'];
+        // Player 내용물 통지에 필요한 전역 조회 함수가 모두 있는지 확인한다.
         for (const name of getters) if (typeof state?.[name] !== 'function') throw new TypeError(`Player 내용물의 현재 전역 조회기 누락: ${name}`);
         if (typeof hooks?.money !== 'function' || typeof hooks.gump !== 'function' || typeof hooks.handle !== 'function') {
             throw new TypeError('Player 내용물의 현재 실제 SP/등록표/UI 경계 누락');

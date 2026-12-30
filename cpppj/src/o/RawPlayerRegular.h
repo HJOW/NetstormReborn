@@ -4,6 +4,7 @@
 #include "o/SquidOwner.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PlayerRegularAssertion, PlayerRegularHooks, RawPlayerRegular 형식이 있다.
 namespace netstorm::o {
 // 알 수 없는 사건에서 진단 후 payload를 반환하는 원본 분류다.
 enum class PlayerRegularAssertion {

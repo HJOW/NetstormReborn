@@ -5,6 +5,7 @@
 #include <limits>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: AiResourceScene.
 namespace {
 // 같은 실제 풀/본체/등록 목록과 명시 하위 효과를 준비한다.
 struct AiResourceScene {

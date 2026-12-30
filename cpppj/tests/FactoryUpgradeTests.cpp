@@ -5,6 +5,7 @@
 #include <map>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: UpgradeScene.
 namespace {
 // 같은 원문/Host와 명시 가상·장치 효과를 준비한다.
 struct UpgradeScene {

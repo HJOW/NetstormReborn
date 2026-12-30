@@ -1,11 +1,11 @@
 using Netstorm.Client.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RendererDrawTests 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>
 /// 원본 Renderer의 8비트 합성(<see cref="RendererDraw.DrawIndexedImage"/>) 계약을 고정한다.
-/// 근거: cpppj/src/client/Renderer.cpp 의 DrawIndexedImage. 대조 fixture가 없어 L1이 아니며 R5에서 끝까지 대조한다. (R2d-1, 2026-10-28)
-/// </summary>
+/// 근거: cpppj/src/client/Renderer.cpp 의 DrawIndexedImage. 대조 fixture가 없어 L1이 아니다. (R2d-1, 2026-10-28)</summary>
 public sealed class RendererDrawTests
 {
     /// <summary>투명 마스크가 0인 픽셀은 기존 화면 값을 유지한다.</summary>

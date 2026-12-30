@@ -2,7 +2,7 @@
 // (cpppj `client/ClientCampaignTransport.cpp/.h`, 10.78 전용. 기준선 1f00a25a 은 60줄이었고 기준선 뒤 +324줄 중 단독 미션에 닿는 순수 부분만 옮겼다).
 // 사용: const transport = makeClientCampaignTransport(client, CompositeTransportRole.InternalMission, world); const services = bindCompositeCampaignTransport(transport, sessionOwner);
 //   World 생성 뒤 로그인 시작 전에 호출한다. 같은 전역/등록소를 빌리고 생성 자체는 연결을 열지 않는다. 기본 등록은 호출자의 `bindSession` 보다 먼저 채워 대여 반납 때 원문 기본 등록이 복구되게 한다.
-// client 계약(실제 Client 는 4-D 에서 옮기므로 그 전까지는 이 최소 형태를 시험 장치가 만족한다):
+// client 계약(시험 장치도 이 최소 형태를 만족하면 된다):
 //   edition('patch1078')·playerRecords(){ initialized(), records() Uint8Array(1620) }·gameplayGlobals(){ server() → boolean/{ value }/함수, gameAux(){ missionSettings() 7칸 } }·
 //   gameClockOwner(){ wallSeconds(밀리초) }·clientMilliseconds()·connectionGlobals() ClientConnectionGlobals·packetRecordOwner(){ write(송신 여부, connection, packet, length) }·surfaceStorage(){ assertDisplay(식, 파일, 줄), gameAux(){ packet0cHeader() 2칸, packet0cInitialLength() } }·log?(문장).
 // world 계약: session(){ playerRecords() → 같은 Player9 배열, recordConnectionPacket(connection, packet) }. World 는 약하게(WeakRef)만 참조해 지난 World 를 붙잡지 않는다.
@@ -11,8 +11,8 @@
 //   (0x0b·0x0c·0x55·0x56·0x57·0x16·0x1c·0x85·0x7b)·0x0b 버전 조회 수신기(4b3af0)·0x32 현재 설정 수신기(44dc20)·미션 송신 관찰기 4종(2a/2b/67/81)·0x3f/0x5f/0x7d 길이 관찰기(`1916bd66`·`ede61f05`·`5318a9b2`·`a76499e3` 등).
 //   ① — `shared_ptr` 수명 보유(TransportGlobals 의 세 소유권)와 `PacketSources().Publish`(Source 경로 공개)는 GC 가 대신함.
 //   웹 제외 — 훅 `delay`(`PacketDelays`, 실소켓 지연 FIFO)·`MissionNetwork`/Meta 인자(`network`·`meta`)·`RebindWorld` 재진입·Meta 계열 수신기(0x0f 루트 응답·0x1d 도전 로그인·0x26 지오메트리·0x66 서버 탐색·0x71 전투 설명·0x7c 게임 로그인·0x7b 주소 수신기·0x1a/0x1b 전투 시작).
-//   ③ 4-D / 후속 — 고정 Native 수신기를 장기 기본 표에 설치하는 묶음(`InstallNative{Login,Gameplay,Carrier,Construction}PacketReceivers` 14·26·15·8F)은
-//   대응표 밖 신규 파일이거나 아직 옮기지 않은 모듈이 필요해 이 단위에서 설치하지 않는다(PORT_MAP 메모의 "남음"). 이미 이식한 장기 공통 본문/빈 C3 수신기는 원본 주소를 갖는 canonical 값으로 등록한다(E1575).
+//   ③ 고정 Native 수신기를 장기 기본 표에 설치하는 묶음(`InstallNative{Login,Gameplay,Carrier,Construction}PacketReceivers` 14·26·15·8F)은
+//   이 단위에서 설치하지 않는다. 이미 이식한 장기 공통 본문/빈 C3 수신기는 원본 주소를 갖는 canonical 값으로 등록한다(E1575).
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-11-12 WB04-E328: 4-C ClientCampaignTransport 1단계 이식)
 import { CompositeMissionTransport } from './composite-mission-transport.js';
 import { observeMissionClientPacket } from './raw-mission-client-packets.js';
@@ -158,7 +158,7 @@ function versionQueryReceiver(client) {
 
 // Client 기본 패킷 등록 표를 장기 분배기에 채운다(단독 미션에 닿는 순수 부분). 호출자의 `bindSession` 보다 먼저 호출해 대여 반납 때 원문 기본 등록이 복구되게 한다.
 // 순서: 미션 송신 관찰기 4종 → 0x32 현재 설정 → 0x7b 관찰기 → 0x3f/0x5f/0x7d 길이 관찰기 → 열여덟 행 표(관찰기·version 1/policy 0·길이·빈 C3 수신기) → 0x0b 관찰기·버전 조회 수신기.
-// 아직 옮기지 않은 묶음은 모듈 머리글의 ③ 목록과 같다. (2026-11-12 WB04-E328)
+// 이 함수가 설치하지 않는 묶음은 모듈 머리글의 ③ 목록과 같다. (2026-11-12 WB04-E328)
 export function installClientPacketDefaults(client, dispatch) {
     installClientChatPacketReceiver(client, dispatch);
     installClientConnectionEndedReceiver(client, dispatch);

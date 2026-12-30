@@ -23,6 +23,7 @@ const { _electron: electron } = createRequire(path.join(root, '../webpj/package.
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'direct-server-' + Date.now())), mode = process.argv[3] || 'node';
 const port = Number(process.env.DIRECT_PORT || 27580), host = mode === 'remote' ? process.env.DIRECT_HOST : '127.0.0.1'; // 접속할 포트와 주소다.
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// 진행 단계, 오류, 외부 접속을 모으는 보고서와 대기 함수다.
 const report = { mode, port, stages: [], errors: [], external: [] }, sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 // 조건이 참이 될 때까지 step 간격으로 다시 읽고, ms를 넘기면 실패한다.
@@ -72,14 +73,17 @@ async function typeAddress(page, text) {
     await page.keyboard.type(text); await page.keyboard.press('Enter');
 }
 
+// 별도로 띄운 서버 프로세스, 무응답 서버, 게임 앱의 참조다.
 let server = null, silent = null, app = null;
 try {
     if (mode === 'node' || mode === 'udp') {
+        // node 서버의 출력을 받을 로그 파일을 연다.
         const out = fs.openSync(path.join(output, 'server.log'), 'w');
         server = spawn(process.execPath, [path.join(root, 'server', 'netstorm-server.cjs'), '--port', String(port), '--broadcast-port', String(port + 1), '--user-data', path.join(output, 'server-user')], { stdio: ['pipe', out, out], windowsHide: true });
         await sleep(1500);
     }
     if (mode === 'timeout') { silent = net.createServer(() => {}); await new Promise(resolve => silent.listen(port, '127.0.0.1', resolve)); } // 연결은 받지만 응답하지 않는다.
+    // elecpj 창을 열고 접속 방법 선택 화면까지 간다.
     app = await openApp('elec', true); const page = app.page;
     await openChoice(page);
     if (mode === 'udp') {
@@ -88,9 +92,11 @@ try {
         await sleep(2000); report.meta = await observe(page, 'meta'); await app.handle.close(); app = null; report.passed = true; throw Object.assign(new Error('done'), { done: true });
     }
     if (mode === 'root') {
+        // 게임 자료를 결과 폴더로 복사해 R.exe 서버를 돌릴 작업 폴더를 만든다.
         const data = path.join(output, 'rdata'); fs.cpSync(path.join(root, '..', 'assets', 'game-data'), data, { recursive: true });
         fs.copyFileSync(process.env.R_EXE || path.join(root, '..', 'extracted', 'dn2437-zip', 'x', 'NetstormReborn-dotnetpj', 'R.exe'), path.join(data, 'R.exe'));
         fs.writeFileSync(path.join(data, 'd', 'user.cfg'), `rootMode=1\nuseIPAsLanProtocol=1\nrootServerBasePort=${port}\nrootServerBroadcastPort=${port + 1}\n`);
+        // node 서버의 출력을 받을 로그 파일을 연다.
         const out = fs.openSync(path.join(output, 'server.log'), 'w');
         server = spawn(path.join(data, 'R.exe'), ['lan'], { cwd: data, env: { ...process.env, NETSTORM_USER_DATA: path.join(output, 'server-user') }, stdio: ['pipe', out, out], windowsHide: true }); await sleep(2000);
     }

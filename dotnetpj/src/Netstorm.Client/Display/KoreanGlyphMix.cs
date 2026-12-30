@@ -1,3 +1,4 @@
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 GlyphSource, KoreanTextMetrics, KoreanGlyphMix 형식이 있다.
 namespace Netstorm.Client.Display;
 
 /// <summary>한 문자를 그릴 때 원본 8비트 글꼴과 외부 갈무리11 중 어느 쪽을 쓰는지 구분한다.</summary>

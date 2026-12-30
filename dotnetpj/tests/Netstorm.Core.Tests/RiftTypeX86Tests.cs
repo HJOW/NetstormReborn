@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RiftTypeX86Tests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -25,6 +26,7 @@ public sealed class RiftTypeX86Tests
     [Fact]
     public void ConstructorAddressTablesMatchOriginalX86ForBothEditions()
     {
+        // 두 판본의 생성자 주소 표를 원본 관측과 비교한다.
         foreach ((string name, int count) in new[] { ("originals", 188), ("originalCD", 171) })
         {
             string[][] rows = X86Fixture.Read("constructors", name);
@@ -79,6 +81,7 @@ public sealed class RiftTypeX86Tests
     [Fact]
     public void HotFootLoaderOrderFloat32AndInvalidProperties()
     {
+        // 모든 타입에 같은 정의를 쓰는 타입 표를 만든다.
         RiftTypeTable Table(OriginalEdition edition, RiftTypeDefinition definition) =>
             new(edition, RiftTypeLoadOrder.Get(edition).Select(name => new RiftTypeSource(name, definition)).ToArray());
         // 두 판본의 전체 타입 표가 같은 속성 규칙을 쓴다
@@ -123,6 +126,7 @@ public sealed class RiftTypeX86Tests
     {
         string[][] all = X86Fixture.Read("type-default-cost");
         Assert.Equal(3000, all.Length);
+        // 두 판본의 기본 비용 계산 결과를 원본 관측과 비교한다.
         foreach (string name in new[] { "originals", "originalCD" })
         {
             string[][] rows = X86Fixture.Section(all, name);

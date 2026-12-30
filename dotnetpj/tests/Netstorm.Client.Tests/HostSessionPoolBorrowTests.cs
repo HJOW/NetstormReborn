@@ -1,6 +1,6 @@
 // 개발 호스트의 외부 풀 빌림(별도 풀 전환 첫 단계)을 검사한다.
 // RawCampaignSession의 저장소 빌림과 같은 빌림 관례를 HostSession에 둔다.
-// 0.594에서 추가됐다. (R4-1 잔여 중 HostSession 별도 풀 전환)
+// 0.594에서 추가됐다. (R4-1: HostSession 별도 풀 전환)
 namespace Netstorm.Client.Tests;
 
 /// <summary>외부 풀 빌림의 정체성·덤프 중립·계약 거부를 확인한다.</summary>

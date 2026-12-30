@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawArcherAnimation.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CrossbowAnimationState, RawCrossbowAnimation, CrossbowAnimation 형식이 있다.
 namespace netstorm::o {
 // 10.78 크로스보우 가상 getter의 현재 게임 시각과 원본 전역이다.
 struct CrossbowAnimationState {
@@ -25,6 +26,7 @@ public:
     bool Launch(GunAnimationFields& fields) const;
     // 같은 풀과 복원 TYPE만 factory의 계약 검사에 제공한다.
     const SidPool& Pool() const;
+    // 이 크로스보우 몸체가 처리하는 객체 타입 번호를 돌려준다.
     std::uint32_t Type() const;
 private:
     // 현재 부모의 실제 TYPE와 번호가 이 몸체의 입력인지 확인한다.
@@ -46,6 +48,7 @@ public:
     CrossbowAnimation(const RawCrossbowAnimation& logic,GunAnimationFields fields);
     // 실제 Kernel 틱과 Form/Parent 부착을 원본 필드에 연결한다.
     void RunFrame() override;
+    // Kernel이 프로세스를 부착했을 때 Form과 부모 부착을 원본 필드에 반영한다.
     void OnAttached() override;
     // 검사·후속 전송기가 같은 raw 객체를 조회한다.
     GunAnimationFields& Fields();

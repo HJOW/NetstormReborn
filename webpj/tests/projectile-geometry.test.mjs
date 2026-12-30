@@ -28,6 +28,7 @@ function throws(action) {
 
 // 새 TYPE 표/기하 입력(188칸)이다. (2026-11-08 WB04-E85)
 const freshTypes = () => Array.from({ length: 188 }, () => ({ footX: 0, footY: 0 }));
+// 방향과 발사점이 비어 있는 188칸 기하 표를 만든다.
 const freshGeometry = () => Array.from({ length: 188 }, () => ({ defaultFrame: 0, frameCount: 0, directions: 0, shotOffsets: [], heightExtension: 0, range: 0 }));
 
 test('ProjectileGeometry: 원본 10.78 120입력의 썬 디스크 포구/치수/충돌 상자가 float 전체 비트까지 같다', { skip: !rows && '원본 fixture 없음' }, () => {
@@ -74,7 +75,9 @@ test('ProjectileGeometry: 썬 캐논 가상 포구가 비정렬 raw x/y 를 변�
     assert.ok(floatToBits(point[0]) === 0x422a0000 && floatToBits(point[1]) === 0x41a40000);
     // 프레임 0..3 과 24..27 은 같은 네 cardinal 방향이다.
     const cases = [[0, [11, 30], [10, 30]], [1, [11, 10], [10, 10]], [2, [1, 19], [1, 20]], [3, [30, 21], [30, 20]]];
+    // 방향별 프레임마다 대포 광선 끝점이 기대와 같은지 확인한다.
     for (const [frame, to, expected] of cases) {
+        // 프레임 묶음 시작 0과 24 둘 다에서 같은 방향인지 확인한다.
         for (const base of [0, 24]) {
             put(raw, 36, frame + base);
             assert.deepEqual(logic.cannonRayEnd([10, 20], to, object), expected, `프레임 ${frame + base}`);

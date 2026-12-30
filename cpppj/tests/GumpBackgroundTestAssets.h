@@ -2,6 +2,7 @@
 #pragma once
 #include "GumpRawSupport.h"
 
+// 시험들이 함께 쓰는 도우미의 네임스페이스다. 이 파일에는 Shapes, Maps 함수가 있다.
 namespace netstorm::test::gumpbackground {
 using namespace netstorm::test::gumpraw;
 // 3×3 주기 질감과 두 번째 레이어의 투명 중앙을 가진 독립 데이터베이스다. 원본 파일에 쓰지 않는다.

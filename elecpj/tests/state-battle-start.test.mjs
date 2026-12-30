@@ -15,6 +15,7 @@ test('CPP56사례와 관측·재생 출처 해시가 보존된다',()=>{
     for(const [name,hash] of Object.entries(metadata.sources)){assert.match(hash,/^[a-f0-9]{64}$/u);if(name.startsWith('elecpj/'))assert.equal(sha(fs.readFileSync(new URL('../../'+name,import.meta.url))),hash,name);} // 원시 CPP/라이브러리 해시는 컴파일 출처다. OS 체크아웃의 CRLF/LF는 이식 차이로 세지 않고 고정 LF 관측/재생 입력만 직접 검사한다.
 });
 
+// CPP 관측 행마다 시험을 만들어 상태 시작의 결과, 오류, 호출 순서를 대조한다.
 for(const row of rows)test('CPP 상태 시작 '+row.id+': '+names[row.id],()=>{
     assert.deepEqual(replayStateBattleStart(row),{result:row.result,error:row.error,events:row.events});
 }); // 전체720BYTE 상태/600BYTE 패킷·실제 소유 할당과 현재 스칼라·호출/부분 실패를 마스킹 없이 비교한다.

@@ -4,6 +4,7 @@
 #include "o/RawFormPacket.h"
 #include <functional>
 #include <string_view>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CarrierStealHooks, RawCarrierSteal 형식이 있다.
 namespace netstorm::o {
 // 포획은 로컬 수신/음향 뒤 송신하고 현재 기증자 이동을 제거한다.
 struct CarrierStealHooks {
@@ -31,6 +32,7 @@ public:
         const std::uint32_t& priestType,const FormPacketHeader& header,std::uint32_t& haltCounter,CarrierStealHooks hooks); // PATCH10.78의 실제 전역을 공유한다.
     //현재로컬DWORD의임시값/다른폭변환은장기참조로보관하지않는다.
     RawCarrierSteal(const SidPool&,const SquidHash&,std::span<const RiftTypeRecord>,const bool&,const std::uint32_t&,std::uint32_t&&,std::span<const std::uint32_t>,const std::uint32_t&,const std::uint32_t&,const FormPacketHeader&,std::uint32_t&,CarrierStealHooks)=delete;
+    // 임시 값을 장기 참조로 묶지 못하도록 const 임시 인자 생성자를 삭제한다.
     RawCarrierSteal(const SidPool&,const SquidHash&,std::span<const RiftTypeRecord>,const bool&,const std::uint32_t&,const std::uint32_t&&,std::span<const std::uint32_t>,const std::uint32_t&,const std::uint32_t&,const FormPacketHeader&,std::uint32_t&,CarrierStealHooks)=delete;
     bool Handles(Sid parent) const; // 같은42abb0을쓰는크랩503f20/예약187의503ff0을받는다.
     void PostPop(Sid parent,std::uint32_t flags) const; //42abb0의492 예약/현재check/Damageable 사슬이다.

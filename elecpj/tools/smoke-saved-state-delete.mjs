@@ -23,6 +23,7 @@ try {
     page.on('console', (message) => { if (message.type() === 'error') report.consoleErrors.push(message.text()); });
     page.on('request', (request) => report.requests.push(request.url()));
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart');
+    // preload가 노출한 저장 상태 API의 경로, 동결 여부, Node 객체 노출 여부를 읽는다.
     const api = await page.evaluate(() => ({ path: window.netstormHost.savedState.path(), frozen: Object.isFrozen(window.netstormHost.savedState), process: typeof window.process, require: typeof window.require }));
     assert.equal(api.path, file); assert.equal(api.frozen, true); assert.equal(api.process, 'undefined'); assert.equal(api.require, 'undefined'); report.api = api;
     report.results.push(await page.evaluate(() => window.netstormHost.savedState.remove())); assert.equal(report.results.at(-1), 0); assert.equal(fs.existsSync(file), false);
@@ -33,12 +34,14 @@ try {
     // 실제 메뉴의 대화 명령 진입점은 다음 자연 입력 프레임까지 삭제를 지연한다. 새 World/상태 요청을 만들지 않는다.
     await page.locator('canvas').click(); await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
     fs.writeFileSync(file, '제품 명령 삭제');
+    // 상태 파일 삭제 명령을 게임의 명령 큐에 넣고 넣기 직전의 상태를 받는다.
     const queued = await page.evaluate(() => {
         const app = window.netstorm, state = app._clientLocal.state(), before = Object.fromEntries(Object.entries(state).map(([key, value]) => [key, Array.from(value)]));
         app._runDialogCommand({ name: 'DelStateFile', argument: '0' }); return { before, code: app._clientInputQueue.peek()?.code, exists: window.netstormHost.savedState.exists() };
     });
     assert.equal(queued.code, 0x020000ac); assert.equal(queued.exists, 1);
     await page.waitForFunction(() => window.netstormHost.savedState.exists() === 0);
+    // 삭제 처리 뒤의 로컬 상태와 월드, 안내 창 존재 여부를 읽는다.
     const after = await page.evaluate(() => { const app = window.netstorm; return { state: Object.fromEntries(Object.entries(app._clientLocal.state()).map(([key, value]) => [key, Array.from(value)])), world: Boolean(app._campaignWorld), guide: Boolean(app._clientGuide.current()) }; });
     assert.deepEqual(after.state, queued.before); assert.equal(after.world, false); assert.equal(after.guide, false); report.product = { queuedCode: queued.code, existedWhenQueued: queued.exists, world: after.world, guide: after.guide, phase: after.state.phase[0], next: after.state.next[0] };
     assert.equal(fs.readFileSync(neighbor, 'utf8'), '주변 파일 보존'); assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []); assert.deepEqual(report.requests.filter((url) => /^https?:/iu.test(url)), []);

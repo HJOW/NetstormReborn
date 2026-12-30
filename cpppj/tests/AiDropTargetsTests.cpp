@@ -4,6 +4,7 @@
 #include <limits>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: AiDropScene.
 namespace {
 // 실제 본체/목록/슬롯에 명시 입력을 넣고 실제 하위의 호출 경계를 관찰한다.
 struct AiDropScene {

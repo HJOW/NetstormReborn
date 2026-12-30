@@ -13,6 +13,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: BufferAssets.
 namespace {
 // native 기대 픽셀은 fixture에서만 읽으며 현재 입력/버퍼 준비에 사용하지 않는다.
 const std::vector<std::vector<std::string>>& BufferRows() { static const auto rows=LoadFixture(NETSTORM_SHAPETOBUFFER_FIXTURE).rows;return rows; }
@@ -185,6 +186,7 @@ TEST_CASE(SunAviaryCapture_ExactVtableAndSuppressedDraw) {
 TEST_CASE(ShapeToBuffer_GeyserNative459Pixels) {
     const auto& assets=Assets(OriginalEdition::Patch1078);auto types=assets.types;types[122].hotspotX=-2;types[122].hotspotY=3;
     SidPool pool(OriginalEdition::Patch1078,32768,true); // 원본 격리 장면의 client50 슬롯을 한 번 확보해 현재 입력만 매 행 다시 쓴다.
+    // client 슬롯 50까지 미리 할당해 행마다 같은 슬롯을 다시 쓴다.
     for (std::uint16_t sid=5;sid<=50;++sid) CHECK(pool.Allocate(2)==Sid{sid});
     std::array<std::uint32_t,188> maps{};netstorm::client::ShapeToBufferState state;state.addTypeHotspot=true;state.ownerTypeMaps=maps;std::size_t count{}; // 간헐천에는 원본 일반 소유자 치환표가 없다.
     state.mainFrame=[&](Sid sid) { CHECK(IsGeyserCapture(pool.Slot(sid)));return assets.game.Types()[122-70].definition.specialFrames.baseFrame; }; // 실제4acfe0의 TYPE+128 고정 본체를 공급한다.

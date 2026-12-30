@@ -7,6 +7,7 @@ import { decodeEditorManagerName } from './new-fort-manager-devices.js';
 const IMAGE_TOKEN = 1;
 // 물리 header/MarkStream의 정확한 DWORD만 읽고 쓴다.
 const read = (bytes, at) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(at, true);
+// 지정 위치의 DWORD를 리틀 엔디언으로 쓰는 함수이다.
 const put = (bytes, at, value) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(at, value, true);
 // 선택된 파일 장치만 실제 저장 관문 뒤 요구한다.
 function need(file, name, ...args) { if (typeof file?.[name] !== 'function') throw new Error('Template 실제 파일 장치 미연결: ' + name); return file[name](...args); }

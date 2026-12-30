@@ -5,6 +5,7 @@ namespace netstorm::o { // 실제 부착 자식의 진단/전송을 이 부모�
 namespace { // 선택한 장치만 해당 원문 위치에서 요구한다.
 template<class Function> const Function& NeedDepend(const Function& function) { if (!function) throw std::logic_error("Depend 생성의 선택된 실제 장치 미연결");return function; } // 앞선 할당/링크 쓰기는 그대로 둔다.
 }
+// watched와 watcher에 대한 감시 Form 두 개를 만들어 연결하고 결과를 돌려준다.
 DependCreateObjects CreateDependForms(OriginalEdition edition,std::uint32_t watched,std::uint32_t watcher,const DependCreateHooks& hooks) {
     const bool patch=edition==OriginalEdition::Patch1078;const std::uint32_t firstServer=patch ? 15000U : 6000U; // 원문 client 범위는 예약0~4를 제외한다.
     const auto client=[firstServer](std::uint32_t parent) { return parent>=5 && parent<firstServer; }; // signed 원문 비교의 유효 client 집합과 같다.

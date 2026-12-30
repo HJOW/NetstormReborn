@@ -8,6 +8,7 @@ const output = path.resolve(process.env.NETSTORM_AI_FUNDS_OUTPUT || '../extracte
 test.beforeAll(() => { if (fs.existsSync(output)) throw new Error('AI 실제 게임 검사는 새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true }); });
 // 각 경계는 독립 브라우저 컨텍스트/설정으로 실행한다.
 for (const [type, cost] of [[71, 200], [78, 300]]) {
+    // 가격보다 1 적음, 같음, 1 많음의 자금으로 검사를 하나씩 만든다.
     for (const amount of [cost - 1, cost, cost + 1]) {
         test(`적 AI TYPE${type} ${amount}SP`, async ({ page }) => {
             test.setTimeout(600000); const { runAiProductionUi } = await import('../../tools/testing/ai-production-ui.mjs');

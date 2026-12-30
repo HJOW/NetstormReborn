@@ -4,9 +4,11 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DamageableScene.
 namespace {
 // 각 PE에서 두 x87 정밀도로 검증한 관찰 행 수와 전체 raw 비교 슬롯이다.
 constexpr std::size_t kRowsPerEdition=1632;
+// 검사에서 관찰할 raw 슬롯 다섯 개의 SID 목록이다.
 constexpr std::array<Sid,5> kIds{{{50},{60},{61},{62},{63}}};
 // 원본/Python 없이 독립 관찰을 읽는다.
 const auto& Fixture() { static const auto data=LoadFixture(NETSTORM_DAMAGEABLEPREDESTROY_FIXTURE);return data.rows; }

@@ -21,6 +21,7 @@ const GRAPH_ROWS = 251;
 
 // 188개 기본 TYPE 표(발자국 1×1, 비용 0)와 빈 프레임 표이다. (2026-11-10 WB04-E257)
 const makeTypes = () => Array.from({ length: 188 }, () => ({ flags1: 0, flags2: 0, footX: 1, footY: 1, cost: 0, maxHitPoints: 0 }));
+// 188개 타입의 빈 프레임 목록을 만든다.
 const makeFrames = () => Array.from({ length: 188 }, () => []);
 
 // 255행 그래프 표 입력이다(앞 251행만 같은 값, 나머지 4행은 0). (2026-11-10 WB04-E257)
@@ -141,6 +142,7 @@ test('RawGraph: 영역 통지 뒤 Add 가 실패해도 앞선 Pop 의 공간 점
     assert.ok(hash.bucket(1, 20, 20) === root && state.depth === 1 && state.totalCost === 0);
     // 원문 최초 발자국의 실제 점유 쓰기만 독립 기대값에 반영한다.
     const expectedSpots = beforeSpots.slice();
+    // 3×3 발자국 칸의 spot 점유 비트 8 을 기대값에 반영한다.
     for (let y = 18; y <= 20; y += 1) for (let x = 18; x <= 20; x += 1) expectedSpots[y * WORLD + x] |= 8;
     assert.deepEqual(spots, expectedSpots);
     // 영역이 먼저 후보를 제거하고 같은 버킷의 root/next 체인은 보존한다.

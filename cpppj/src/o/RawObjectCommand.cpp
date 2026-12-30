@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawObjectCommand 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 // 선택된 실제 하위만 요구하며 미처리 명령을 예외나 성공으로 바꾸지 않는다.
 template<class Function> const Function& Need(const Function& function) {

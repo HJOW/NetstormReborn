@@ -9,6 +9,7 @@ export class ClientObjectMenu {
     #variants = null;
     // 운반체(Bulf·Walker 등, 작성 004288f0) 메뉴 본체이다. 세션이 운반 메뉴를 만들 수 없으면 null 이다. (2026-11-21 WB04-E1138)
     #carrier = null;
+    // Session의 공통 객체 메뉴 작성기를 Client 작성 장치에 연결해 만든다.
     constructor(session, identity, players, writer, data, devices) {
         if (!session?.makeObjectMenu || !writer || !data?.set || !devices ||
             ['itemCount', 'separator', 'entry', 'submenu'].some((name) => typeof writer[name] !== 'function') ||

@@ -4,6 +4,7 @@
 #include "o/RawPlayerPlacementAnchor.h"
 #include <cmath>
 
+// 이 파일 안에서만 쓰는 도우미다: Numbers, Fixture, Snapshot 등.
 namespace {
 using namespace netstorm::test::rawscene;
 // 각 PE의 현재 독립 입력 수와 native 실행기가 checksum을 기록한 슬롯 수다.

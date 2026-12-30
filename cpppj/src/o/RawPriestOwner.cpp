@@ -3,7 +3,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestOwner 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Vtable.
 namespace {
 // 판본 공통 타입/단어 위치와 low 7비트·로컬 표식 마스크다.
 constexpr std::size_t kWord=12;

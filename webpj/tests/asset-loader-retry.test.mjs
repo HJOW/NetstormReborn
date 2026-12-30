@@ -26,7 +26,9 @@ function makeLoader(fetchFunction, options = {}) {
     return { loader, slept };
 }
 
+// 내려받기 시험에서 쓰는 0부터 99까지의 100바이트 본문이다.
 const payload = Uint8Array.from({ length: 100 }, (_, index) => index);
+// 시험용 본문과 크기가 일치하는 menu 묶음의 자산 manifest 항목이다.
 const entry = { path: 'd/a.bin', size: 100, bundle: 'menu' };
 
 test('기본 재시도 간격은 세 번이며 동시 내려받기 한도는 12 이다', () => {
@@ -51,6 +53,7 @@ test('서버 오류(503)·요청 과다(429)·네트워크 오류는 간격을 �
 });
 
 test('없는 파일(404)·권한(403)은 다시 시도하지 않는다', async () => {
+    // 404와 403 응답은 재시도 없이 한 번만 요청하고 실패하는지 확인한다.
     for (const status of [404, 403]) {
         let calls = 0;
         const { loader, slept } = makeLoader(async () => { calls += 1; return respond(status); });

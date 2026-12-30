@@ -4,6 +4,7 @@
 #include "o/RawConstructionSelection.h"
 #include "o/SquidProcess.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructionBuilderType, ConstructionBuilderPath, ConstructionBuilderState 등 형식이 있다.
 namespace netstorm::o {
 class RawEnergySupply; // 실제 Session의 단일 에너지 판정/정렬/선택 소비를 참조한다.
 // 원본 타입 +0xe0/+0x98/+0x130의 이 흐름 전용 메타 자료다. 기본 타입 표를 확장하지 않는다.
@@ -93,5 +94,6 @@ ConstructionBuilderHooks MakeConstructionBuilderHooks(const SidPool& pool,const 
     SquidFactory& factory,SquidOwner& owner,ConstructionBuilderHooks hooks,SquidProcessHost* process=nullptr);
 // double 반환값을 사용하지 않는 로컬 배치/통지 경계를 원본 전체 Move에 연결한다.
 ConstructionLocalHooks MakeConstructionBuilderLocalHooks(const SidPool& pool,const RawConstructionBuilder& builder,ConstructionLocalHooks hooks);
+// 건설 통지 훅에 사제와 운반 객체를 만드는 건설 builder를 연결해 돌려준다.
 ConstructionNoticeHooks MakeConstructionBuilderNoticeHooks(const SidPool& pool,const RawConstructionBuilder& builder,ConstructionNoticeHooks hooks);
 }

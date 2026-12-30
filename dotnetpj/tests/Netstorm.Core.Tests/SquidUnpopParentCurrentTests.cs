@@ -81,6 +81,7 @@ public sealed partial class SquidUnpopParentCurrentTests
             _building = new(_pool, _hash, _types, new() { IslandType = 83, BridgeType = 82 }); Array.Fill(_spots, (byte)input[15]);
             // CD 비균일 입력 프로필도 원본과 같은 셀값으로 공급한다.
             if (!patch && (input[15] & 0x100) != 0)
+                // 지형 spot 표를 칸마다 다른 값으로 채운다.
                 for (int cell = 0; cell < _spots.Length; cell++) _spots[cell] = unchecked((byte)(cell * 37 + input[15]));
             // 관측 구간129개 raw와 CD 관리 패딩은 원문 입력0으로 만든다.
             for (int sid = 0; sid <= 128; sid++) Raw(sid).Clear();
@@ -90,6 +91,7 @@ public sealed partial class SquidUnpopParentCurrentTests
             if (patch) Raw(70)[12] = 0xff; else BinaryPrimitives.WriteUInt16LittleEndian(Raw(70)[12..], 0xa5ff);
             // 주변 표면만 명시 입력으로 배치한다.
             if (input[16] != 0)
+                // 원본 주변 6x6 칸에 표면 객체를 배치한다.
                 for (int y = 17; y <= 22; y++)
                     // 원본 x 순서의 실제 표면 WORD다.
                     for (int x = 13; x <= 18; x++) _hash.Cell(0, x, y) = 70;

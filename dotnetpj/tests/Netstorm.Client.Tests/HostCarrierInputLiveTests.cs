@@ -4,6 +4,7 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostPriestWorldLiveTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 같은 실제 장치의 준비·상태·수명을 창 없이 검증한다.

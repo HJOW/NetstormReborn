@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 화면 확대 필터의 네임스페이스다. 이 파일에는 IndexMethod, Upscalers, Source 형식이 있다.
 namespace Netstorm.Upscale;
 
 /// <summary>색 번호를 새로 만들지 않는 결정적 2배 확대 방식이다. (2.386, DN-UPTOOL-3)</summary>
@@ -35,6 +36,7 @@ public static class Upscalers
         // 원본 칸마다 2×2 출력을 정한다.
         for (int y = 0; y < image.Height; y++)
         {
+            // 원본 화소마다 선택한 방식으로 2×2 화소를 만든다.
             for (int x = 0; x < image.Width; x++)
             {
                 switch (method)

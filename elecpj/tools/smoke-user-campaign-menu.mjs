@@ -15,10 +15,13 @@ const { _electron: electron } = createRequire(path.join(root, '../webpj/package.
 const { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'campaign-menu-' + Date.now())), language = process.argv[3] || 'english';
 if (!['english', 'korean'].includes(language) || fs.existsSync(output)) throw new Error('새 결과 폴더와 english 또는 korean이 필요합니다.');
+// 격리 사용자 폴더 안에 사용자 캠페인을 둘 폴더를 만든다.
 const user = path.join(output, 'UserData'), custom = path.join(user, 'CustomMaps', 'd'); fs.mkdirSync(custom, { recursive: true });
+// 시험 캠페인 제목이며, 환경 변수를 주면 언어에 맞는 아주 긴 제목을 쓴다.
 const title = process.env.NETSTORM_LONG_CAMPAIGN_TITLE === '1' ? (language === 'korean' ? '긴제목'.repeat(100) : 'LongCampaign'.repeat(25)) : 'Smoke Campaign';
 fs.writeFileSync(path.join(custom, 'Guide000Smoke.english'), `title="${title}"\n[Overview]\nSmoke campaign body.\n$Button=Back,Tell,offical6.overview\n`, { flag: 'wx' });
 new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
+// 언어별 오류와 결과를 담는 보고서와 앱, 페이지 핸들이다.
 const report = { language, errors: [], consoleErrors: [], external: [], result: null }; let application, page;
 
 // 표시된 실제 단추 또는 목록 행을 현재 논리 좌표에서 마우스로 누른다.
@@ -35,7 +38,9 @@ try {
     page.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.goto(`netstorm-app://game/index.html?lang=${language}`);
     await enterMainMenu(page); assert.equal(await page.evaluate(() => window.netstorm._gameData.language), language);
+    // Campaign 단추 문구를 현재 언어로 얻어 눌러 캠페인 창을 연다.
     const campaign = await page.evaluate(() => window.netstorm._resources.translate('Campaign')); await clickLabel(campaign);
+    // 캠페인 창에서 offical6.overview로 가는 항목의 표시 문구를 찾는다.
     const label = await page.evaluate(() => window.netstorm._mainMenu.dialog?.menu?.items.find(item => item.command?.argument?.toLowerCase() === 'offical6.overview')?.label);
     assert.ok(label, '사용자 캠페인 행이 없습니다.'); await clickLabel(label);
     await page.waitForFunction(() => window.netstorm._mainMenu.dialog?.links?.destinations?.some(value => value.toLowerCase() === 'cmd:tell,guide000smoke.overview'));

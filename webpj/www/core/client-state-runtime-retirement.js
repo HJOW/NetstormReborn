@@ -6,6 +6,7 @@ import { cleanupPlayerLinks } from './raw-player-links-cleanup.js';
 export class ClientStateRuntimeRetirement {
     // 장기 소유자와 최초 Session·표면 세대, 단일 Kernel 정리 증빙이다.
     #context; #session; #generation; #processPass = null;
+    // 반납 문맥의 소유 관계를 검사하고 현재 Session과 표면 세대를 기억한다.
     constructor(context) {
         const { gameplay, storage, kernel, currentStorage } = context;
         if (!storage || storage.pool.edition !== 'patch1078' || storage.authority !== gameplay.authority() || storage.gameAux !== gameplay.gameAux() ||

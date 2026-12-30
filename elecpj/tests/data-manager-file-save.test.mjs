@@ -6,8 +6,11 @@ import { saveDataManagerFile } from '../src/editor/raw-data-manager-file-save.js
 
 // 전체 물리와 지정 DWORD의 관측 장치다. 기대 결과를 제품 로직으로 만들지 않는다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 지정 위치에 DWORD를 리틀 엔디언으로 쓰는 검사 도구이다.
 const put = (bytes, at, value) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(at, value, true);
+// 12바이트 위치부터 NUL 앞까지의 이름을 읽는 함수이다.
 const nameOf = (bytes) => Buffer.from(bytes.subarray(12, bytes.indexOf(0, 12))).toString('latin1');
+// 12바이트 위치에 NUL로 끝나는 이름을 쓰는 함수이다.
 const setName = (bytes, name) => bytes.set(Buffer.from(name + '\0'), 12);
 
 test('원본144행의 현재 저장/숨김 관문·두 이름·포인터/길이 캡처·전체 물리·효과 순서가 같다', () => {

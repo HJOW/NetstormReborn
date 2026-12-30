@@ -12,6 +12,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignParticles 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // raw 풀/시계는 복사하지 않으며 같은 공통 Host를 실제 표시 시스템에 공급한다.
 RawCampaignParticles::RawCampaignParticles(RawWorldCore core,o::GameRandom& random,const GamePalette& palette,

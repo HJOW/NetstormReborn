@@ -71,6 +71,7 @@ public sealed class MusicSelectionTests
             raw[previous.Length] = 0;
             raw[255] = 0x7d;
             var events = new List<string>();
+            // 입력 조건에 따라 파일이 있는 것처럼 답하는 가짜 조회 장치다.
             string? Find(string query)
             {
                 string lower = query.ToLowerInvariant();
@@ -114,6 +115,7 @@ public sealed class MusicSelectionTests
     public void FileLookupPreservesNullAndEmptyDirectoryMeaning(string? secondary, string expectedSecond)
     {
         var queries = new List<string>();
+        // 조회 경로를 기록하고 항상 찾지 못했다고 답한다.
         string? Find(string query) { queries.Add(query); return null; }
         Assert.Null(MusicFileLookup.FindMusicFile("track.mus", new("music", secondary), Find));
         Assert.Equal(new[] { "music\\track.mus", expectedSecond }, queries);

@@ -77,6 +77,7 @@ test('공유 진단값은 매 호출 다시 읽고(6/5/1/0/0xffffffff) 정책 �
     }
     // 상자가 없으면 signed 32비트로 줄인 독립 입력만 비교한다(-1 과 0xffffffff 는 5 가 아님, 5 와 2^32+5 는 5).
     scene.state.sharedPolicySelector = null;
+    // 정책 선택 값을 32비트로 줄였을 때 5만 특별 처리되는지 확인한다.
     for (const [value, expected] of [[5, 5], [-1, 20], [6, 20], [0xffffffff, 20], [0x100000005, 5]]) {
         scene.state.policySelector = value;
         scene.state.directionPrerequisite[3] = 20;
@@ -137,6 +138,7 @@ test('큐 넘침: head 는 감기지 않고 tail 만 0x3fff 로 감겨 첫 항�
 });
 
 test('경로 길이 5000 경계: 4999 개가 되면 통과, 5000 개가 되면 진단이다(기존 꼭짓점 뒤에 이어 붙임)', () => {
+    // 지정한 꼭짓점 수를 미리 채운 경로를 가진 탐색 장면을 만든다.
     const preload = (count) => {
         const scene = new SearchScene();
         scene.setup(0, 2, true, 6, false, 0);
@@ -281,6 +283,7 @@ test('여덟 방향 모두: 중앙에서 두 칸 떨어진 목적까지 첫 방�
     const delta = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]];
     // 방향 번호마다 새 장면에서 열린 5×5 섬의 중앙(12,12)에서 출발한다.
     for (let direction = 0; direction < 8; direction += 1) {
+        // 직선 방향은 flag 0과 1, 대각선 방향은 flag 0으로 탐색한다.
         for (const flags of direction % 2 === 0 ? [0, 1] : [0]) {
             const scene = new SearchScene();
             scene.setup(0, 2, true, 6, false, 0);
@@ -313,6 +316,7 @@ test('같은 방향 직진 선호: 남은 후보가 있어도 이전 방향을 �
 });
 
 test('회피 flag: raw+12 의 &6 이 정확히 2 인 후보에만 30 비용을 더하고 avoid 전역이 꺼지면 더하지 않는다', () => {
+    // 후보 칸의 flag와 avoid 설정에 따른 경로 비용을 확인하는 실행 함수이다.
     const run = (flag, avoid) => {
         const scene = new SearchScene();
         scene.setup(0, 2, avoid, 6, false, 0);
@@ -331,16 +335,20 @@ test('회피 flag: raw+12 의 &6 이 정확히 2 인 후보에만 30 비용을 �
 });
 
 test('spot 비트: &6 이 걸을 수 있음이고 &8 은 섬 안쪽 표시로 막는다', () => {
+    // 가운데 칸의 spot 값을 바꿔 통로를 지나갈 수 있는지 돌려준다.
     const run = (spot) => {
         const scene = new SearchScene();
         scene.setup(0, 2, true, 6, false, 0);
         // 가운데 한 줄만 열고 나머지는 막는다. 가운데 칸의 spot 만 바꿔 본다.
         scene.spots.fill(0);
+        // 가운데 한 줄의 세 칸만 걸을 수 있게 spot을 연다.
         for (const x of [10, 11, 12]) scene.spots[10 * 256 + x] = 6;
         scene.spots[10 * 256 + 11] = spot;
         return scene.searcher().search(scene.path, 5, { x: 10, y: 10 }, { x: 12, y: 10 }, 1);
     };
+    // 걸을 수 있는 spot 값들은 탐색이 성공하는지 확인한다.
     for (const spot of [2, 4, 6, 7, 22]) assert.equal(run(spot), true, `spot ${spot}`);
+    // 막는 spot 값들은 탐색이 실패하는지 확인한다.
     for (const spot of [0, 1, 8, 9, 14, 15]) assert.equal(run(spot), false, `spot ${spot}`);
 });
 
@@ -350,7 +358,9 @@ test('선행 허용 비트: 직선 방향의 선행 비트도 적용하고(BFS),
         const scene = new SearchScene();
         scene.setup(0, 2, true, 6, false, 0);
         scene.spots.fill(0);
+        // 가운데 한 줄의 세 칸만 걸을 수 있게 spot을 연다.
         for (const x of [10, 11, 12]) scene.spots[10 * 256 + x] = 6;
+        // 방향별 선행 허용 비트를 지정한 값으로 설정한다.
         for (const [index, value] of prerequisite) scene.state.directionPrerequisite[index] = value;
         return scene.searcher().search(scene.path, 5, { x: 12, y: 10 }, { x: 10, y: 10 }, 1);
     };
@@ -414,6 +424,7 @@ test('search 거절: 시작 칸이 걸을 수 없으면 BFS 에 이르지 않고
 test('Graph 번호 254 는 없음이며 양쪽 모두 254 여도 검색하지 않는다', () => {
     const scene = new SearchScene();
     scene.setup(0, 2, true, 6, false, 0);
+    // 객체 6~30의 30번 바이트를 254로 두어 그래프를 찾을 수 없게 한다.
     for (let sid = 6; sid < 31; sid += 1) scene.pool.allocated(sid)[30] = 254;
     const search = scene.searcher();
     assert.equal(search.graphAt(scene.start), null);

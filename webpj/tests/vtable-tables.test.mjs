@@ -48,13 +48,16 @@ test('vtable-tables: 세 표가 같은 PE 가상 표 83개를 같은 순서로 �
     assert.ok(CAMPAIGN_DAMAGE_DEFENSE_ENTRIES.every((entry) => DEFENSE_ENTRIES.includes(entry.address)));
     // 공급형은 다섯 개뿐이고 모든 진입 종류가 실제로 쓰인다.
     assert.equal(ENERGY_PROVIDER_ENTRIES.filter((pair) => pair[1] === 0x0041c170).length, 5);
+    // 명중 진입 주소가 모두 표에 있는지 확인한다.
     for (const address of HIT_ENTRIES) assert.ok(CAMPAIGN_DAMAGE_HIT_ENTRIES.some((entry) => entry.address === address), address.toString(16));
+    // 방어 진입 주소가 모두 표에 있는지 확인한다.
     for (const address of DEFENSE_ENTRIES) assert.ok(CAMPAIGN_DAMAGE_DEFENSE_ENTRIES.some((entry) => entry.address === address), address.toString(16));
     // 표는 얼려 있어 소비자가 바꿀 수 없다.
     assert.ok(Object.isFrozen(ENERGY_PROVIDER_ENTRIES) && Object.isFrozen(ENERGY_PROVIDER_ENTRIES[0]) && Object.isFrozen(CAMPAIGN_DAMAGE_HIT_ENTRIES[0]));
 });
 
 test('vtable-tables: energyProviderEntry 가 모든 쌍을 그대로 돌려주고 표 밖 가상 표는 거부한다', () => {
+    // 공급형 가상 표 쌍마다 조회 결과가 같은 진입 주소인지 확인한다.
     for (const [vtable, entry] of ENERGY_PROVIDER_ENTRIES) assert.equal(energyProviderEntry(vtable), entry);
     assert.throws(() => energyProviderEntry(0), /미복원/);
     assert.throws(() => energyProviderEntry(0x00501dd1), /미복원/);
@@ -71,6 +74,7 @@ test('vtable-tables: 피격 진입 표가 makeDamageableGunHitHooks 의 Base/Dam
         baseHit: (...args) => calls.push(['baseHit', ...args]),
     };
     const hooks = makeDamageableGunHitHooks(damage, CAMPAIGN_DAMAGE_HIT_ENTRIES, { damage: (...args) => calls.push(['other', ...args]) });
+    // 대상의 가상 표를 바꿔 피해를 주고 호출된 처리 이름을 돌려준다.
     const hitAt = (vtable) => {
         put(pool.allocated(victim), 0, vtable);
         calls.length = 0;

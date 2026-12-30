@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiMovement 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Need, Ftol.
 namespace {
 constexpr float kHomeDistance=2.0F; //PE00501444의원본복귀거리경계다.
 // 비정렬DWORD를범위검사뒤낮은BYTE부터읽는다.

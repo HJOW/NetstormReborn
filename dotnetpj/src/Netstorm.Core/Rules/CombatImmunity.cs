@@ -1,6 +1,7 @@
 using Netstorm.Assets;
 using Netstorm.Core.Simulation;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 CombatImmunity 형식이 있다.
 namespace Netstorm.Core.Rules;
 
 /// <summary>원본 방어 건물의 공격자 종류·입사 방위에 따른 피해 면역.</summary>

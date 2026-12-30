@@ -14,8 +14,11 @@ const NODE_ADDRESS = 0x01000100; const NODE_STRIDE = 0x200; const RAW_BYTES = 0x
 class ExplicitStop extends Error {}
 // 음수도 하위 DWORD 비트로 읽는 입력 숫자와 float32 비트 변환이다.
 const number = (text) => Number(BigInt.asUintN(32, BigInt(text)));
+// 값을 부호 있는 32비트 정수로 바꾼다.
 const signed = (value) => value | 0;
+// float 값의 32비트 패턴을 돌려준다.
 function floatBits(value) { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); }
+// 32비트 패턴을 float 값으로 해석한다.
 function floatValue(bits) { const view = new DataView(new ArrayBuffer(4)); view.setUint32(0, bits >>> 0, true); return view.getFloat32(0, true); }
 // 원시 주소 0 또는 고정 노드 주소를 1기반 검사 토큰으로 바꾸고 되돌린다.
 function tokenOf(address) {
@@ -23,9 +26,11 @@ function tokenOf(address) {
     if (address < NODE_ADDRESS || (address - NODE_ADDRESS) % NODE_STRIDE || (address - NODE_ADDRESS) / NODE_STRIDE >= NODE_COUNT) throw new Error('HUD raw 포인터 범위');
     return (address - NODE_ADDRESS) / NODE_STRIDE + 1;
 }
+// 1기반 검사 토큰을 원본 노드 주소로 되돌린다.
 const addressOf = (token) => (token ? NODE_ADDRESS + (token - 1) * NODE_STRIDE : 0);
 // 바이트 배열의 DWORD 읽기/쓰기(little endian)이다.
 const get = (raw, offset) => new DataView(raw.buffer, raw.byteOffset + offset, 4).getUint32(0, true);
+// 바이트 배열의 지정 위치에 리틀엔디언 DWORD를 쓴다.
 const put = (raw, offset, value) => new DataView(raw.buffer, raw.byteOffset + offset, 4).setUint32(0, value >>> 0, true);
 // effect 가 가리키는 노드 필드의 원본 offset 표이다.
 const FIELDS = { flags: 4, parent: 0x14, type: 0x20, serial: 0x2c, scale: 0x38, baseWidth: 0x3c, baseHeight: 0x40, width: 0x44, height: 0x48, x: 0x4c, y: 0x50, axis: 0xb8, minX: 0xbc, maxX: 0xc0, minY: 0xc4, maxY: 0xc8,
@@ -50,6 +55,7 @@ class DockScene {
         for (let index = 0; index < NODE_COUNT; index += 1) this.decodeNode(index, raw.subarray(index * RAW_BYTES, (index + 1) * RAW_BYTES));
         const globals = row[3].split(':'); if (globals.length !== 22) throw new Error('HUD 전역 입력 폭');
         this.setGlobals(globals.map(number));
+        // 행에 적힌 외부 효과를 순서대로 목록에 담는다.
         if (row[5] !== '-') for (const effect of row[5].split(';')) this.effects.push(effect.split('/'));
         this.tree = new GumpTree(this.create, this.treeState, this.treeHooks());
         this.dock = new HudDock((part) => this.children[Object.keys(this.children)[part]], this.globals, () => this.color, this.hooks());
@@ -96,6 +102,7 @@ class DockScene {
     setGlobals(values) {
         const g = this.globals;
         g.screenWidth = signed(values[0]); g.screenHeight = signed(values[1]); g.showHud = values[2]; g.mapLeft = signed(values[3]); g.mapTop = signed(values[4]); g.mapWidth = signed(values[5]); g.mapHeight = signed(values[6]);
+        // 지도 float 사각형의 네 값을 비트에서 복원한다.
         for (let i = 0; i < 4; i += 1) g.mapFloatRect[i] = floatValue(values[7 + i]);
         Object.assign(g.mapRect, { left: signed(values[11]), top: signed(values[12]), right: signed(values[13]), bottom: signed(values[14]) });
         Object.assign(g.leftBottomRect, { left: signed(values[15]), top: signed(values[16]), right: signed(values[17]), bottom: signed(values[18]) });
@@ -159,6 +166,7 @@ class DockScene {
             // 첫 현재 일치만 선택한다.
             resolveSerial: (serial) => {
                 let token = 0;
+                // 존재하는 노드 중 serial이 같은 것을 찾아 토큰을 정한다.
                 for (let i = 0; i < this.storage.length; i += 1) if ((this.presentMask & (1 << i)) && this.storage[i].serial === serial) { token = i + 1; break; }
                 this.event('resolve', [serial, token]); return token;
             },
@@ -182,6 +190,7 @@ function rows(name) { return fs.readFileSync(new URL(`../../cpppj/tests/fixtures
 test('HudDock 원본 10.78 2,150행: 생성/등록/모든 관계 BYTE/중첩 모드·채팅·viewport 와 callback 부분 쓰기가 전체 노드·전역·호출 순서·반환까지 일치한다', () => {
     const table = rows('hud-dock-geometry-x86.tsv'); let stopped = 0; const failures = [];
     assert.equal(table.length, EXPECTED_ROWS);
+    // 관측 행마다 장면에서 HudDock 연산을 실행해 노드와 호출 순서를 대조한다.
     for (const row of table) {
         assert.equal(row.length, COLUMNS, row[0]);
         const scene = new DockScene(row); const args = row[4].split(':').map(number); let result = 0; let completed = true;
@@ -228,9 +237,11 @@ test('HudDividerNode 기본값과 HudDockPart: 확장 필드는 0 이고 슬레�
 
 test('HudDock 생성 검사: 노드/트리 처리기 아홉 개 중 하나라도 없으면 TypeError 이고 직계 토큰은 객체와 함수 두 형태가 같다', () => {
     const scene = plainScene(); const base = scene.hooks();
+    // 필수 처리기를 하나씩 비우면 HudDock 생성이 TypeError인지 확인한다.
     for (const name of ['node', 'divider', 'baseAttach', 'push', 'attach', 'move', 'resolveSerial', 'bubble', 'closePopups']) assert.throws(() => new HudDock(scene.children, scene.globals, () => 55, { ...base, [name]: undefined }), TypeError, name);
     // 객체 형태와 함수 형태는 같은 현재 토큰을 읽고 값을 캐시하지 않는다.
     const viaObject = new HudDock(scene.children, scene.globals, () => 55, base); const viaFunction = new HudDock((part) => scene.children[Object.keys(scene.children)[part]], scene.globals, () => 55, base);
+    // 객체와 함수 두 형태의 HudDock이 같은 자식을 등록하는지 확인한다.
     for (const dock of [viaObject, viaFunction]) { clearSlaves(scene); dock.registerNormalLayout(); assert.deepEqual(scene.storage[1].slaves[0], [103, 1]); }
     scene.children.minimapDivider = 5; clearSlaves(scene); viaObject.registerNormalLayout(); assert.deepEqual(scene.storage[1].slaves[0], [105, 1]);
 });
@@ -270,6 +281,7 @@ test('HudDividerGump 슬레이브 등록: 첫 빈 칸·중복 허용·가득 차
     gump.registerSlave(1, 2, 4); gump.registerSlave(1, 2, 5); assert.deepEqual(master.slaves.slice(0, 3), [[102, 4], [102, 5], [0, 0]]); assert.equal(scene.storage[1].flags, 0x40000);
     // 앞쪽에 구멍이 생기면 첫 구멍에 쓴다.
     master.slaves[0] = [0, 0]; gump.registerSlave(1, 3, 6); assert.deepEqual(master.slaves[0], [103, 6]);
+    // 종속 칸 10개를 모두 채워 빈 자리가 없는 상황을 만든다.
     for (let i = 0; i < 10; i += 1) master.slaves[i] = [200 + i, 0];
     gump.registerSlave(1, 4, 7); assert.equal(scene.trace, 'assert:83'); assert.ok(master.slaves.every((slave, i) => slave[0] === 200 + i && slave[1] === 0)); assert.equal(scene.storage[3].flags, 0x40000);
     // 진단 경계가 없으면 자식 비트를 쓰기 전에 거부한다.
@@ -281,6 +293,7 @@ test('HudDividerGump 슬레이브 등록: 첫 빈 칸·중복 허용·가득 차
 });
 
 test('HudDividerGump 재배치: 폭 연동 비트(0x10)가 없으면 폭을 건드리지 않고 있으면 화면 폭에서 x 를 뺀다', () => {
+    // 폭 연동 비트의 유무에 따라 재배치 폭이 달라지는지 확인한다.
     for (const [axis, expected] of [[0x01, 50], [0x10, 1024 - 40]]) {
         const scene = plainScene('reflow'); const master = scene.storage[0]; master.axis = axis; master.flags = 1; master.scale = 1; master.baseWidth = 50; master.width = 50;
         scene.dock.attach(1, 40, 7, 0, 0); assert.equal(master.baseWidth, expected, String(axis)); if (axis === 1) assert.equal(master.width, 50);
@@ -288,9 +301,11 @@ test('HudDividerGump 재배치: 폭 연동 비트(0x10)가 없으면 폭을 건�
 });
 
 test('HudDock HUD 명령: 표시 모드는 지정 비트만 켜고 끄며 다른 플래그 비트를 보존하고, 지도 구분선이 없으면 좌하단 영역을 0 으로 지운다', () => {
+    // 관련 노드의 플래그를 0x1a로 설정해 표시 모드 검사의 시작 상태를 만든다.
     const scene = plainScene(); scene.storage[1].baseWidth = 130; for (const index of [1, 2, 4, 5, 7]) scene.storage[index].flags = 0x1a;
     // 세로/지도 divider 는 이어서 Move 의 기본 Attach 로 이동 비트(8)가 지워지므로 0x13, 지도/생산은 0x1b 이다.
     scene.dock.handle(0x0200003d, 1, 0); assert.deepEqual([1, 2, 4, 5].map((index) => scene.storage[index].flags), [0x13, 0x13, 0x1b, 0x1b]); assert.equal(scene.storage[7].flags, 0x1a);
+    // 관련 노드의 플래그를 0x1b로 다시 설정한다.
     for (const index of [1, 2, 4, 5, 7]) scene.storage[index].flags = 0x1b;
     scene.dock.handle(0x0200003d, 3, 0); assert.equal(scene.storage[7].flags, 0x1a);
     scene.dock.handle(0x0200003d, 4, 0); assert.equal(scene.storage[5].flags, 0x1a); assert.equal(scene.storage[7].flags, 0x1b); assert.equal(scene.storage[4].flags, 0x1a);

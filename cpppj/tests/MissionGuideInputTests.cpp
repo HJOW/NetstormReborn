@@ -6,6 +6,7 @@
 using namespace netstorm::client;
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FirstScene.
 namespace {
 constexpr std::uint32_t kNativeMissionTable=0x12002000U; // 격리 PE 입력의 가상표 식별값이며 호스트 포인터가 아니다.
 // 독립 입력의 관련 필드만 실제 상태로 공급하며 무관한 stale 바이트를 최종 비교까지 보존한다.

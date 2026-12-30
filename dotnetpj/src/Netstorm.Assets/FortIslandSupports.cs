@@ -1,3 +1,4 @@
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 FortIslandSupport, FortIslandSupports 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>저장된 noIsland 3×3 묶음으로 확인한 작은 받침. 기준점은 오른쪽 아래 칸이다.</summary>

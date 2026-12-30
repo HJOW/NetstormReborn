@@ -5,6 +5,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: IslandQueryScene.
 namespace {
 // 저장된원본검색결과만읽는다. C++로원본기대검색값을재계산하지않는다.
 const std::vector<std::vector<std::string>>& IslandQueryRows() {

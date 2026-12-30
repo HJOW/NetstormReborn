@@ -2,6 +2,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawFortSpWriteTests, SpStopException, SpDevice 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -82,12 +83,14 @@ public sealed class X86RawFortSpWriteTests
             // 원시 물리 전체를 먼저 명시 초기화한다
             for (int index = 0; index < _buffers.Length; index++)
             {
+                // 각 SP 버퍼의 256바이트를 버퍼와 위치에 따라 다른 무늬로 채운다.
                 for (int b = 0; b < 256; b++)
                 {
                     _buffers[index][b] = (byte)(pattern + (uint)index * 37 + (uint)b * 11);
                 }
             }
             SpPut(Stream(), 0, SpBuffers[int.Parse(input[6])]);
+            // 입력의 나머지 SP 값 세 칸을 스트림에 4바이트 간격으로 기록한다.
             for (int field = 1; field < 4; field++)
             {
                 SpPut(Stream(), field * 4, X86Fixture.UInt(input[field + 1]));
@@ -176,6 +179,7 @@ public sealed class X86RawFortSpWriteTests
             };
             hooks.Stream.Buffer = token =>
             {
+                // 토큰과 같은 SP 버퍼를 찾아 해당 바이트 배열을 돌려준다.
                 for (int index = 0; index < SpBuffers.Length; index++)
                 {
                     if (token == SpBuffers[index])
@@ -232,6 +236,7 @@ public sealed class X86RawFortSpWriteTests
     /// <param name="bytes">바꿀 물리 전체.</param>
     private static string SpHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         var text = new System.Text.StringBuilder(bytes.Length * 2);
         // NUL이나 미사용 구간을 버리지 않는다
@@ -285,6 +290,7 @@ public sealed class X86RawFortSpWriteTests
                 uint decoded = 0;
                 // 보호 비트를 실제 88바이트 출력에서만 모아 원문 EAX와 대조한다
                 int offset = int.Parse(fields[2]);
+                // 32개 비트를 1·2·4바이트 폭의 칸에서 하나씩 모아 보호 비트 값을 복원한다.
                 for (uint bit = 0; bit < 32; bit++)
                 {
                     int width = bit < 8 ? 1 : bit < 16 ? 2 : 4;
@@ -384,6 +390,7 @@ public sealed class X86RawFortSpWriteTests
             }
             Assert.True(rejected);
             Assert.Equal(16u, device.RandomCalls);
+            // 거부된 저장이 어느 버퍼도 바꾸지 않았는지 확인한다.
             for (int index = 0; index < before.Length; index++)
             {
                 Assert.Equal(before[index], device.Buffers[index]);
@@ -404,6 +411,7 @@ public sealed class X86RawFortSpWriteTests
         }
         Assert.True(seededRejected);
         Assert.Equal(0u, seeded.RandomCalls);
+        // 시드 지정 경로에서도 버퍼가 거부 전 그대로인지 확인한다.
         for (int index = 0; index < seededBefore.Length; index++)
         {
             Assert.Equal(seededBefore[index], seeded.Buffers[index]);

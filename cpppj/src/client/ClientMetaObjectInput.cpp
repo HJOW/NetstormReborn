@@ -16,6 +16,7 @@
 #include <stdexcept>
 
 namespace netstorm::client { //장치는 호출 뒤 보관하지 않고 실제 입력 큐만 예약을 소유한다.
+// 메타 객체에 온 입력을 처리하며 메뉴, 도움말 낱말, 객체 이름 장치를 연결한다.
 bool InputClientMetaObject(Client& client,RawMenuControls& menus,std::uint32_t sid,InputEvent event,const std::function<void(std::string_view)>& query) {
     auto& storage=*client.SurfaceStorage();if (sid>65535U || sid>=storage.pool.Capacity()) throw std::out_of_range("메타 객체 입력의 현재 SID 물리 범위");const o::Sid object{static_cast<std::uint16_t>(sid)};
     NativeMetaObjectInputHooks hooks;menus.BindMetaObjectInput(hooks);

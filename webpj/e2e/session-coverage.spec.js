@@ -16,6 +16,7 @@ test('Tutorial1 130프레임 동안 실행된 웹 모듈 목록을 수집한다(
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 });
   await page.locator('canvas').click();
   await page.evaluate(() => window.netstorm._prepareCampaignAudio());
+  // 시작 화면을 누른 뒤 메인 메뉴가 될 때까지 프레임을 하나씩 진행한다.
   while ((await page.evaluate(() => window.netstorm.state)) !== 'mainMenu') await page.evaluate(() => window.netstorm.stepFixedFrames(1));
   await page.evaluate(() => window.netstorm.stepFixedFrames(1));
   await page.evaluate(() => window.netstorm._beginCampaignFromDialog('Tutorial1'));
@@ -29,6 +30,7 @@ test('Tutorial1 130프레임 동안 실행된 웹 모듈 목록을 수집한다(
     if (!match) continue;
     const length = entry.source?.length ?? 0;
     let executed = 0, total = 0;
+    // 모듈의 함수 중 전체 모듈 범위를 뺀 함수의 총수와 실행 수를 센다.
     for (const fn of entry.functions) {
       const range = fn.ranges[0];
       if (range.startOffset === 0 && range.endOffset >= length - 1) continue;

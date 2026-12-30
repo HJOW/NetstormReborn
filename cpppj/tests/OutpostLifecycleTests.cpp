@@ -5,6 +5,7 @@
 #include "o/RawDamageablePreDestroy.h"
 #include "o/SquidFactory.h"
 
+// 이 파일 안에서만 쓰는 도우미다: InputRaw, Numbers, Input 등.
 namespace {
 using namespace netstorm::test::rawscene;
 // 원본 행 수/목록 용량과 outpost의 실제 타입 번호다.
@@ -57,10 +58,14 @@ void Replay(std::string_view edition) {
 }
 }
 
+// 10.78 원본의 Outpost 목록 관찰을 재생한다.
 TEST_CASE(OutpostLifecycle_ReplaysOriginals) { Replay("originals"); }
+// CD 판의 Outpost 목록 관찰을 재생한다.
 TEST_CASE(OutpostLifecycle_ReplaysCd) { Replay("originalCD"); }
+// 10.37 판의 Outpost 목록 관찰을 재생한다.
 TEST_CASE(OutpostLifecycle_ReplaysExtra1037) { Replay("original1037"); }
 
+// Outpost의 등록과 제거가 Player 기준점 조회에 바로 반영되는지 검사한다.
 TEST_CASE(OutpostLifecycle_RegistrationAndRemovalImmediatelyChangePlayerAnchor) {
     // 두 판본에서 같은 실제 종속/그래프/추가 목록을 순차 수명 경로에 연결한다.
     for (const auto edition:{OriginalEdition::Patch1078,OriginalEdition::Cd1072}) {
@@ -95,6 +100,7 @@ TEST_CASE(OutpostLifecycle_RegistrationAndRemovalImmediatelyChangePlayerAnchor) 
     }
 }
 
+// 끊어진 연결은 목록을 바꾸기 전에 거부되는지 검사한다.
 TEST_CASE(OutpostLifecycle_RejectsBrokenConnectionsBeforeChangingLists) {
     SidPool pool(OriginalEdition::Patch1078,kCapacity,false);auto raw=InputRaw(pool,kSource);std::fill(raw.begin(),raw.end(),std::uint8_t{});raw[10]=kOutpost;
     SquidPostPopList additional{{60,kFill},1},nearest{{61,kFill},3};std::uint32_t regions=0,bases=0;

@@ -3,6 +3,7 @@ using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 KoreanTextEntryTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>
@@ -33,6 +34,7 @@ public sealed class KoreanTextEntryTests
     /// <param name="scene">입력 장면이다.</param><param name="value">UTF-16 본문이다.</param>
     private static void Type(TextEntryWidgetScene scene, string value)
     {
+        // 확정 입력 문자열을 사건으로 바꿔 글 입력 창에 차례로 전달한다.
         foreach (InputEvent item in DisplayTextInput.MakeCommittedTextEvents(value))
         {
             scene.Handle(item.Code);

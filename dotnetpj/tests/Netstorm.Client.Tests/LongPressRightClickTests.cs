@@ -167,10 +167,13 @@ public sealed class LongPressRightClickTests
     {
         Assert.Equal(0, LongPress.ParseEnabledTarget("Patch1101.SetLongPress(0)"));
         Assert.Equal(1, LongPress.ParseEnabledTarget("patch1101.SETLONGPRESS(1)"));
+        // 형식이 조금이라도 다른 길게 누르기 켬/끔 대상 문자열은 거절되는지 확인한다.
         foreach (string bad in new[] { "Patch1101.SetLongPress(2)", "Patch1101.SetLongPress(01)", "Patch1101.SetLongPress( 1)", "Patch1101.SetLongPress(-1)", "Patch1101.SetLongPress()", "Patch1101.SetLongPress(1", "Patch1101.SetLongPressMs(1000)", "Patch1101.SetDifficulty(1)", "SetLongPress(1)" })
             Assert.Null(LongPress.ParseEnabledTarget(bad));
+        // 선택 가능한 누름 시간 값은 모두 그대로 해석되는지 확인한다.
         foreach (int ms in LongPress.MsChoices)
             Assert.Equal(ms, LongPress.ParseMsTarget("Patch1101.SetLongPressMs(" + ms.ToString() + ")"));
+        // 허용 목록에 없거나 형식이 틀린 누름 시간 대상 문자열은 거절되는지 확인한다.
         foreach (string bad in new[] { "Patch1101.SetLongPressMs(1250)", "Patch1101.SetLongPressMs(500)", "Patch1101.SetLongPressMs(3500)", "Patch1101.SetLongPressMs(01500)", "Patch1101.SetLongPressMs(+1500)", "Patch1101.SetLongPressMs(1500 )", "Patch1101.SetLongPressMs(1500.0)", "Patch1101.SetLongPressMs()", "Patch1101.SetLongPress(1500)", "Patch1101.SetLongPressMs(99999999999)" })
             Assert.Null(LongPress.ParseMsTarget(bad));
     }
@@ -258,6 +261,7 @@ public sealed class LongPressRightClickTests
         // 가로/세로와 양방향 모두 같은 경계를 따른다.
         foreach (int delta in new[] { -9, 9 })
         {
+            // 가로 이동과 세로 이동 각각에서 누름이 취소되는지 확인한다.
             foreach (bool vertical in new[] { false, true })
             {
                 var tracker = new LongPressTracker();

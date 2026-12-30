@@ -243,6 +243,7 @@ test('단계 6 은 무동작이고 범위 밖 단계는 거부한다', () => {
 
 test('선택된 단계가 요구하는 효과의 누락만 도달한 위치에서 거부한다', () => {
     const base = () => stageScene(0, 2);
+    // 단계별 필수 훅을 지우고 해당 단계 실행이 오류를 내는지 확인한다.
     for (const [stage, name] of [[1, 'initialize'], [2, 'tellGlobal'], [3, 'start'], [4, 'frame'], [5, 'tellMission']]) {
         const scene = base();
         delete scene.hooks[name];

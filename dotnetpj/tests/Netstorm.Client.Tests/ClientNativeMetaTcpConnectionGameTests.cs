@@ -40,6 +40,7 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
         bool disposed = false;
         try
         {
+            // 게임의 비공개 필드를 읽는다.
             T ReadField<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
             var local = ReadField<ClientLocalStateGlobals>("_localState"); var info = ReadField<ClientNsInfoGlobals>("_nsInfoGlobals");
             var gameplay = ReadField<ClientGameplayGlobals>("_gameplay"); var surface = ReadField<ClientSurfaceGlobals>("_surfaceGlobals");
@@ -56,6 +57,7 @@ public sealed class ClientNativeMetaTcpConnectionGameTests
                 uint port = (uint)((IPEndPoint)listener.LocalEndpoint).Port; var source = game.EnsureNativeMetaTransport(); var tcp = source.Tcp;
                 info.Servers.Add($"127.0.0.1:{port};Local;37");
                 var frame = typeof(ClientHostGame).GetMethod("PrepareNativeFrameInput", BindingFlags.Instance | BindingFlags.NonPublic)!;
+                // 게임의 프레임 입력 처리를 한 번 부른다.
                 void Frame() => frame.Invoke(game, null);
                 var connections = ReadField<ClientConnectionGlobals>("_connections");
                 // 실제 연결이 없는 실패 경로도 같은 10번의 초기 패킷을 반납해야 한다.

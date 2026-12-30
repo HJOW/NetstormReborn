@@ -12,6 +12,7 @@
 #include <stdexcept>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Fields, Adler, Put 등.
 namespace {
 // TSV 열을 원문 순서로 읽는다.
 std::vector<std::string> Fields(const std::string& line) {

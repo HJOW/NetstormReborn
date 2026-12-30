@@ -28,6 +28,7 @@ struct File { // 현재FILE/키는 기존 공통 BaseFile 본체로 정상/예�
     ~File() { o::DestructBaseFile(state,hooks); } // 본체가 이미 반납했으면FILE0이므로 이중 fclose를 하지 않는다.
 };
 }
+// 8비트 화소와 팔레트를 BMP 파일로 저장한다.
 void WriteIndexedBitmapFile(const std::filesystem::path& path,std::span<const std::uint8_t> pixels,IndexedBitmapArea area,
     std::span<const std::uint8_t> logicalRgbPalette,IndexedBitmapScratch& scratch) {
     File file;IndexedBitmapHooks hooks;

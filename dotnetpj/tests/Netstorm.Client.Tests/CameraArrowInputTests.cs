@@ -25,7 +25,9 @@ public sealed class CameraArrowInputTests
     public void PauseReleaseAndRotationTakePriority()
     {
         int rotates = 0, moves = 0;
+        // 회전 호출 횟수를 센다.
         bool Rotate(InputEvent _) { rotates++; return true; }
+        // 이동 호출 횟수를 센다.
         void Move(int _, int __) => moves++;
         Assert.True(CameraArrowInput.Dispatch(new InputEvent(0x250000u | InputCode.Release, 0, 0), () => false, Rotate, Move));
         Assert.True(CameraArrowInput.Dispatch(new InputEvent(0x250000u, 0, 0), () => true, Rotate, Move));
@@ -42,6 +44,7 @@ public sealed class CameraArrowInputTests
         session.Gameplay.Camera.RendererView.Pixels[0] = 10; session.Gameplay.Camera.RendererView.Pixels[1] = 20;
         session.Gameplay.Camera.Target.Pixels[0] = 100; session.Gameplay.Camera.Target.Pixels[1] = 200;
         uint revision = session.LocalState.MetaRebuild.Value;
+        // 방향키 이동량을 세션 카메라에 요청한다.
         void Move(int dx, int dy) => session.RequestCameraKeyDelta(dx, dy, 768);
         Assert.True(CameraArrowInput.Dispatch(new InputEvent(0x270000u, 0, 0), () => false, _ => false, Move));
         Assert.True(CameraArrowInput.Dispatch(new InputEvent(0x270000u, 0, 0), () => false, _ => false, Move));

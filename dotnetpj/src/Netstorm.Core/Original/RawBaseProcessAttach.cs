@@ -106,6 +106,7 @@ public static class RawBaseProcessAttach
         ArgumentNullException.ThrowIfNull(fields);
         ArgumentNullException.ThrowIfNull(hooks);
         bool patch = pool.Edition == OriginalEdition.Patch1078;
+        // 판본에 맞는 원문 파일명과 줄 번호로 BaseProcess 진단을 알린다.
         void Diagnose(string expression, uint patchLine, uint cdLine) =>
             Need(hooks.Assertion)(expression, patch ? "\\Ns\\O\\Baseprocess.cpp" : "\\ns\\o\\BaseProcess.cpp", patch ? patchLine : cdLine);
         int signedType = unchecked((int)processType);
@@ -143,6 +144,7 @@ public static class RawBaseProcessAttach
             int created = Need(hooks.Create)((flags & 0x10u) != 0u ? 2u : 0u);
             fields.Form = created;
             Span<byte> raw = pool.RawSlot(created);
+            // 판본에 맞는 원문 파일명과 줄 번호로 객체 타입 진단을 알린다.
             void TypeDiagnose(string expression, uint patchLine, uint cdLine) =>
                 Need(hooks.Assertion)(expression, patch ? "\\Ns\\O\\Squid.cpp" : "\\ns\\o\\Squid.cpp", patch ? patchLine : cdLine);
             if (signedType < 0 || signedType > 0xfe)

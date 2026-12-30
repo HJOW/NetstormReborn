@@ -2,7 +2,9 @@
 #include "o/RawTemplateLifetime.h"
 #include <algorithm>
 #include <stdexcept>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 InitializeTemplateHeader, ReleaseTemplateHeader, ClearTemplateHeaders 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read.
 namespace {
 constexpr std::size_t kHeaderBytes=20,kTemplateCount=9; // 원본 Template 한 기록과 전역 배열의 실제 폭이다.
 // 비정렬 포인터/빌림DWORD를 같은 바이트에서 읽는다.

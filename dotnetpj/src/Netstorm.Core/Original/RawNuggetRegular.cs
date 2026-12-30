@@ -45,9 +45,13 @@ public sealed class RawNuggetRegular
     /// <summary>너겟 객체의 가상 표다.</summary>
     public const uint NuggetVtable = 0x50dc30;
 
+    /// <summary>객체 슬롯을 담은 SID 풀이다.</summary>
     private readonly RawSidPool _pool;
+    /// <summary>지도 칸마다의 표면 플래그 배열이다.</summary>
     private readonly byte[] _spots;
+    /// <summary>보스 상태인지 알려 주는 함수다.</summary>
     private readonly Func<bool> _boss;
+    /// <summary>너겟의 정기 처리에서 외부 효과를 맡는 장치다.</summary>
     private readonly NuggetRegularHooks _hooks;
 
     /// <summary>현재 풀·점유 지도·권한과 효과를 빌린다.</summary>

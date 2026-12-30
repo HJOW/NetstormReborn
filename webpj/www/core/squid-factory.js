@@ -254,8 +254,11 @@ export class SquidFactory {
 
     // 장기 전역 현재값이다(빌리지 않은 독립 입력은 원문 초기값).
     #quarter() { return this.#aux ? this.#aux.priestQuarterHp : this.#weakenedMana; }
+    // 현재 사제 TYPE 번호를 장기 전역 또는 기본값으로 읽는다.
     #priestType() { return this.#aux ? this.#aux.priestType : DEFAULT_PRIEST_TYPE; }
+    // 현재 다이스 TYPE 번호를 장기 전역 또는 기본값으로 읽는다.
     #daisType() { return this.#aux ? this.#aux.daisType : DEFAULT_DAIS_TYPE; }
+    // 현재 가짜 지면 TYPE 번호를 장기 전역 또는 기본값으로 읽는다.
     #fakeSurfaceType() { return this.#aux ? this.#aux.fakeSurfaceType : DEFAULT_FAKE_SURFACE_TYPE; }
 
     // 선택한 TYPE 의 현재 HP 를 현재 전역·같은 레코드로 읽는다.
@@ -401,6 +404,7 @@ export class SquidFactory {
             vtable: (number) => vtableOf(raw(number)),
             // 진단보다 먼저 현재 두 TYPE 이름(첫 NUL 까지)을 복사해 상세 writer 에 넘긴다.
             detail: (serverType, clientType) => {
+                // TYPE 레코드의 이름을 첫 NUL 앞까지 잘라 돌려준다.
                 const name = (record) => {
                     const text = String(record.name ?? '');
                     const end = text.indexOf('\0');

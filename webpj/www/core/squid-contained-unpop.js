@@ -96,6 +96,7 @@ export class RawSquidContainedUnpop {
     // 생성 때는 장치를 요구하거나 풀을 바꾸지 않는다.
     constructor(pool, state, hooks = {}) {
         if (pool?.edition !== 'patch1078') throw new TypeError('공통 contained 해제는 10.78 SID 풀만 받습니다.');
+        // contained 해제에 필요한 전역 조회 값이 모두 함수인지 확인한다.
         for (const name of ['contentFormType', 'gumpFormType', 'uiEvent']) {
             if (typeof state?.[name] !== 'function') throw new TypeError(`공통 contained 해제 전역 ${name} 은 함수여야 합니다.`);
         }

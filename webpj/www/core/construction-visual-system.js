@@ -33,6 +33,7 @@ function synchronizeRegistration(registration, visual) {
 
 // Kernel 이 소유하는 건설 표시 프로세스이다. 생성 중에는 실행/출력을 건너뛴다. bridge 는 시스템이 만든 내부 연결이다. (2026-11-09 WB04-E194)
 export class ConstructionVisualProcess extends SquidProcess {
+    // 프로세스의 실행·그리기·반납을 시스템에 전달하는 연결이다.
     #bridge;
 
     // 부착 전 필드는 기본값이며 생성 완료 표시는 시스템 add 가 설정한다. (2026-11-09 WB04-E194)
@@ -60,15 +61,25 @@ export class ConstructionVisualProcess extends SquidProcess {
 
 // 원본 복원 몸체를 묶는 Host 어댑터이다. (2026-11-09 WB04-E194)
 export class ConstructionVisualSystem {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 프로세스를 부착하고 삭제하는 Host이다.
     #host;
+    // 렌더링 시스템이 가진 현재 화면 표시 상태이다.
     #visualState;
+    // 카메라와 배율 등 프레임 계산에 쓰는 현재 상태이다.
     #frameState;
+    // 불길 입자를 그릴 때 쓰는 색표이다.
     #palette;
+    // 불길 생성과 갱신에 쓰는 난수기이다.
     #random;
+    // 건설 표시 몸체가 쓰는 외부 장치 함수 사본이다.
     #visualHooks;
+    // 건설 프레임 진행이 쓰는 외부 장치 함수 사본이다.
     #frameHooks;
+    // 건설 표시를 반납할 때 부르는 함수이다.
     #release;
+    // 다른 효과와 함께 쓰는 공통 표시 목록이다.
     #rendering;
     // 토큰 → 프로세스(소유권은 pending 또는 Kernel)이다.
     #processes = new Map();
@@ -215,8 +226,11 @@ export class ConstructionVisualSystem {
 
     // 목록의 구멍(사본)과 현재 소유 프로세스 수·같은 월드 확인 참조이다. (2026-11-09 WB04-E194)
     get slots() { return this.#rendering.slots; }
+    // 소유 중인 건설 표시 프로세스 수를 돌려준다.
     get size() { return this.#processes.size; }
+    // 이 시스템이 쓰는 객체 풀을 돌려준다.
     get pool() { return this.#pool; }
+    // 공통 표시 목록(렌더링 시스템)을 돌려준다.
     get rendering() { return this.#rendering; }
 
     // Host 가 system 보다 오래 살아 있으므로 남은 Kernel/Form 을 공통 삭제로 반납한다(C++ 소멸자). (2026-11-09 WB04-E194)

@@ -33,6 +33,7 @@ test('실제 세 LAN 앱은 E2229 초기 설정/기록 IO로 Start와 세 State7
     try {
         await withCppRuntimeClockSources(async scope => {
             const clients = [], replays = new Map(); // 실제 세 앱과 각자의 공급원/Native 부모를 함께 살려 역할이 바뀌어도 시계를 재결속하지 않는다.
+            // Client마다 LAN 장면을 만들어 시작하고 첫 경계를 대조한다.
             for (const client of input.clients) {
                 let phase = 0; const scene = cppRuntimeLanScene(lifetime, client, { ports: input.result.ports, startupStateCheck: client.startup.startupStateCheck, socketReplay(channel, { app, tape }) { const source = new CppSocketTapeSource(client.socketTable, () => ({ frame: app._gameClock.time().number, phase, offset: tape.position().consumed })), replay = new CppSocketReplayDevices(source); replay.bind(channel); replays.set(client.role,{source,replay}); return replay; } });
                 const result = await scope.start(client, {
@@ -43,6 +44,7 @@ test('실제 세 LAN 앱은 E2229 초기 설정/기록 IO로 Start와 세 State7
             }
             // 생성 순서 host/peer/remote와 다른 순서로 제목과 프레임을 진행해 마지막 생성자의 테이프가 섞이지 않게 검사한다.
             const order = [clients[2], clients[0], clients[1]];
+            // 생성 순서와 다른 순서로 각 앱의 제목 화면을 재생한다.
             for (const current of order) {
                 const { app, tape, state, client } = current;
                 assert.equal(state.poll(), true); assert.equal(netstormNativeTitle(app).waiting(), true);
@@ -53,6 +55,7 @@ test('실제 세 LAN 앱은 E2229 초기 설정/기록 IO로 Start와 세 State7
                 assert.ok(title.presentations[3].every(value => value === 0)); assert.equal(state.poll(), true);
             }
             for (let at = 0; at <= 6; at += 3) { // 세 앱 각각 첫 메뉴2·다음 State4·유지 프레임4를 같은 실제 Native 부모로 실행한다.
+                // 세 앱의 메뉴 프레임을 섞은 순서로 진행하며 경계를 대조한다.
                 for (const current of order) {
                     const { app, tape, state, client } = current, rows = client.frameTable.rows;
                     if (at) state.poll(); // 다음4는 원래 공통 확정이며 이후 next0의 Poll은 실제 아무 작업 없이 반환한다.
@@ -120,6 +123,7 @@ test('실제 세 LAN 앱은 E2229 초기 설정/기록 IO로 Start와 세 State7
                 app._gameClock.captureFrame(); tape.frameBoundary(0); assertBoundary(app, tape, rows[at + 3]);
             }
             for (let frame = 6; frame <= 69; frame++) { // TCP 개시 전에는 세 역할의 이름/Connect 입력을 같은 독립 접두로 대조한다.
+                // TCP 개시 전 프레임 6~69를 세 역할에서 차례로 재생한다.
                 for (const current of order) await fortFrame(current, frame);
             }
             const plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: 'host', stopFrame: 1675 }); // 새 실행의 실제 Start1671 뒤 세 역할의 State7/8 준비 완료까지며 이후 Ready는 후속 범위다.

@@ -37,6 +37,7 @@ export function lifecycleScene(input, bound, options = {}) {
     const effects = [];
     const boundaryImages = [];
     let world;
+    // 네 슬롯의 현재 바이트를 경계 시점 기록에 담는다.
     const snapshot = () => { for (const sid of [5, 7, 8, 9]) boundaryImages.push(hex(world.pool.slot(sid))); };
     let updates = 0;
     const frameHooks = {

@@ -3,6 +3,7 @@
 // 0.917에서 RU-3 NSInfo HUD 묶음용으로 추가됐다.
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 KnowledgeSortTests 형식이 있다.
 namespace Netstorm.Client.Gump;
 
 /// <summary>같은 실제 TYPE 표와 지식 행 비교·정렬의 계약이다.</summary>
@@ -12,6 +13,7 @@ public sealed class KnowledgeSortTests
     private static List<OriginalTypeRecord> Types(params (int Theme, uint Flags2)[] rows)
     {
         List<OriginalTypeRecord> types = [];
+        // 주어진 테마와 Flags2 값으로 타입 레코드 목록을 만든다.
         foreach ((int theme, uint flags2) in rows)
         {
             types.Add(new OriginalTypeRecord { Theme = theme, Flags2 = flags2 });
@@ -79,6 +81,7 @@ public sealed class KnowledgeSortTests
             Row(0, "cherry"), Row(2, "mango"),
         ];
         KnowledgeSort.SortKnowledgeRecords(rows, types);
+        // 정렬 결과에서 이웃한 행의 순서가 비교 함수와 어긋나지 않는지 확인한다.
         for (int i = 1; i < rows.Count; i++)
         {
             Assert.True(KnowledgeSort.CompareKnowledgeRecords(rows[i - 1], rows[i], types) <= 0);

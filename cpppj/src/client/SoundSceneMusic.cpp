@@ -5,7 +5,9 @@
 #include <string>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 SceneMusic 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: SameName, BelowOrUnordered, At.
 namespace {
 // 원본 _stricmp(C 로캘)처럼 ASCII A~Z만 접어 두 이름이 같은지 본다. 길이가 다르면 다르다.
 // 사용: 곡 이름 비교에만 쓴다. 파일 시스템 비교가 아니다.

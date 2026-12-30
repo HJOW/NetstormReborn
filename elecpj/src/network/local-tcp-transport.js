@@ -195,6 +195,7 @@ export class LocalTcpTransport {
     #receiveBarrier=null;#receiveBarrierLimit=5000;
     // 사용: 메타에서 먼저 도착한 배정 상대27h를 State7 설치까지 기다릴 때 장기 Client가 한 번 설치한다. 다른 연결은 계속 진행하고 성공/응답을 합성하지 않는다.
     setReceiveBarrier(barrier,limit=5000) { if(typeof barrier!=='function'||!Number.isInteger(limit)||limit<=0||limit>5000)throw new RangeError('TCP 수신 장벽은 1..5000ms 범위여야 합니다');this.#receiveBarrier=barrier;this.#receiveBarrierLimit=limit; }
+    // 수신 장벽을 통과한 선두 frame을 검증해 분배한다.
     #dispatchReceived(node,frame) {
         if(!frame)return transportPollResult();
         // 장벽이 고른 선두 frame은 바이트·observer·기록·consumed 없이 같은 입력으로 되돌리고 최초 대기 때 정한 기한까지 기다린다.
@@ -324,6 +325,7 @@ export class LocalTcpTransport {
     dispose() {
         if(this.#disposal)return this.#disposal;if(this.#polling||this.#active)throw new Error('TCP callback/Poll 동안 최종 owner 반납 금지');this.#disposed=true;
         for(const node of this.#nodes){this.#discardAdmissionPacket(node);this.#registry.forget(node.token);this.#closeSocket(node);node.connection.execution?.record('closed');node.connection.delayQueue?.dispose();node.connection.delayQueue=null;node.connection.delayed=false;node.retired=true;}this.#nodes=[];this.stopListening(); // 실제 자기 할당만 반납한다.
+        // 진행 중인 닫기 작업이 모두 끝날 때까지 기다린 뒤 실패가 있으면 첫 실패를 던진다.
         this.#disposal=(async()=>{while(this.#closing.size)await Promise.allSettled([...this.#closing]);if(this.#failures.length)throw this.#failures[0];})();return this.#disposal;
     }
 }

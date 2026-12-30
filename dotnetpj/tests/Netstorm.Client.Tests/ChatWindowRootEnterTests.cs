@@ -8,6 +8,7 @@ using Netstorm.Client.Input;
 using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ChatWindowRootEnterTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // RU-3c NativeRoot 창의 실제 Root 생성과 Enter 입력 호출자 계약이다. 0.989에서 추가됐다.

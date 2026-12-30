@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using Netstorm.Client.Display;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 FreeTypeFont, Glyph 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>GDI가 없는 운영체제에서 배포 fonts 폴더의 윤곽선 글꼴을 시스템 FreeType으로 그린다.</summary>
@@ -87,6 +88,7 @@ public static class FreeTypeFont
         nint buffer = Marshal.ReadIntPtr(slot, BitmapOffset + 16); byte[] coverage = new byte[rows * width];
         // 1비트 행은 높은 비트부터 왼쪽 픽셀이다.
         for (int y = 0; y < rows; y++)
+            // 글리프 비트맵을 1바이트 덮임 값 배열로 옮긴다.
             for (int x = 0; x < width; x++)
                 coverage[y * width + x] = mono ? (byte)((Marshal.ReadByte(buffer, y * pitch + x / 8) & 0x80 >> x % 8) != 0 ? 255 : 0) : Marshal.ReadByte(buffer, y * pitch + x);
         return new(coverage, width, rows, Marshal.ReadInt32(slot, LeftOffset), Marshal.ReadInt32(slot, TopOffset), (int)(Marshal.ReadInt64(slot, AdvanceOffset) + 32 >> 6));
@@ -105,9 +107,11 @@ public static class FreeTypeFont
     /// <param name="strikeout">취소선 여부다.</param>
     private static void Place(Glyph glyph, byte[] pixels, int pitch, int x, int ascent, int width, int rows, byte ink, bool underline, bool strikeout)
     {
+        // 그림 범위 안의 점에만 글자 색을 찍는다.
         void Put(int column, int row) { if (column >= 0 && column < width && row >= 0 && row < rows) pixels[row * pitch + column] = ink; }
         // 덮인 픽셀만 옮긴다.
         for (int row = 0; row < glyph.Rows; row++)
+            // 글리프의 덮인 열만 화면 위치에 찍는다.
             for (int column = 0; column < glyph.Width; column++) if (glyph.Coverage[row * glyph.Width + column] != 0) Put(x + glyph.Left + column, ascent - glyph.Top + row);
         // 줄은 전진 폭 전체에 한 픽셀로 긋는다.
         for (int column = 0; column < glyph.Advance; column++) { if (underline) Put(x + column, ascent + 1); if (strikeout) Put(x + column, ascent - ascent / 3); }
@@ -145,7 +149,9 @@ public static class FreeTypeFont
             // 글자를 전진 폭만큼 옮기며 더 진한 덮임을 남긴다.
             foreach (Glyph glyph in glyphs)
             {
+                // 글자마다 덮임 값을 줄 버퍼에 큰 값으로 합친다.
                 for (int row = 0; row < glyph.Rows; row++)
+                    // 글리프 한 행의 열을 돌며 범위 안의 덮임 값을 합친다.
                     for (int column = 0; column < glyph.Width; column++)
                     {
                         int left = x + glyph.Left + column, top = ascent - glyph.Top + row;

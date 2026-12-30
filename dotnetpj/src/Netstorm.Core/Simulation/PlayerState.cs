@@ -1,6 +1,7 @@
 using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 PlayerState 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>한 플레이어의 게임 상태: Storm Power, 생산 창(덱), 다리 조각 칸, 미션이 정한 기술 허용.</summary>

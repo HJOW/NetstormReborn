@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FenceRegularScene.
 namespace {
 // 독립 원본 입력과 같은 A~F의8개씩인48프레임 코드 표다.
 RiftTypeFrames FenceRegularCodes() {

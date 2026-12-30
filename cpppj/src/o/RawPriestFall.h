@@ -5,6 +5,7 @@
 #include "o/RawPathAnimation.h"
 #include "o/SquidProcess.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestFallFrames, PriestFallState, PriestFallHooks 등 형식이 있다.
 namespace netstorm::o {
 class RawFrameAdvance;
 class SquidFrame;

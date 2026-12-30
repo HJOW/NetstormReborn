@@ -4,6 +4,7 @@
 #include <functional>
 #include <string_view>
 namespace netstorm::o { // 객체 토큰과 원문 SID 변환을 구분해 실제 풀과 독립 관측을 함께 연결한다.
+// 감시 Form 생성에 필요한 서버 권한 확인, 진단 등의 외부 함수 묶음이다.
 struct DependCreateHooks {
     std::function<bool()> server; // 두 부모 모두 client 번호가 아닐 때만 현재 서버 권한을 읽는다.
     std::function<std::uint32_t()> formType; // 각 Create 직전의 전체 현재 DWORD를 따로 읽는다.

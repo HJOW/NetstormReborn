@@ -4,6 +4,7 @@
 #include "o/RawArcSpire.h"
 #include "o/RawAcidZap.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AcidFenceTypes, AcidFenceHooks, RawAcidFence 형식이 있다.
 namespace netstorm::o {
 // 원본48c7a0의 첫0.3F 예약 뒤 같은 Damageable 후처리다.
 void PostPopAcidFence(const SidPool& pool,Sid parent,std::uint32_t flags,const std::function<bool()>& reserve,

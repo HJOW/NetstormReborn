@@ -55,6 +55,7 @@ public static class RawSquidDisplayParent
     {
         // 비정렬 호스트 포인터를 역참조하지 않는다.
         uint result = 0u;
+        // 4바이트를 하나씩 합쳐 32비트 값을 만든다.
         for (int i = 0; i < 4; i++)
         {
             result |= (uint)raw[offset + i] << (8 * i);

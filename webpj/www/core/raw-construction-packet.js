@@ -17,11 +17,13 @@ const FILL = 0xff;
 
 // 지정 폭만 리틀엔디언으로 쓴다. 주변 바이트는 바꾸지 않는다. (2026-11-08 WB04-E134)
 function put(bytes, offset, value, width) {
+    // value 를 width 바이트까지만 써 뒤쪽 패킷과 표식을 보존한다.
     for (let index = 0; index < width; index += 1) bytes[offset + index] = Math.floor(value / 2 ** (8 * index)) & 0xff;
 }
 
 // 단정도 float 의 비트(uint32)이다. (2026-11-08 WB04-E134)
 const view = new DataView(new ArrayBuffer(4));
+// float 값을 단정도 비트 패턴(uint32)으로 바꾼다.
 function bitsOf(value) {
     view.setFloat32(0, value, true);
     return view.getUint32(0, true);
@@ -34,6 +36,7 @@ export function createConstructionPacketHeader() {
 
 // 통지 처리기가 물려받는 원문 바이트 버퍼의 읽기 전용 뷰이다. packet 은 방송/직접 수신이 끝날 때까지 호출자가 소유한 같은 현재 버퍼여야 한다. (2026-11-08 WB04-E134)
 export class ConstructionPacketView {
+    // AI 이동 명령을 패킷으로 보내는 협력자이다.
     #packet;
 
     // 미사용 필드나 전체 SID 목록은 생성 때 검사하지 않는다. (2026-11-08 WB04-E134)
@@ -45,6 +48,7 @@ export class ConstructionPacketView {
     #read(offset, width) {
         if (offset > this.#packet.length || width > this.#packet.length - offset) throw new RangeError('건설 통지의 현재 wire 필드 물리 부족');
         let value = 0;
+        // 패킷의 offset 부터 width 바이트를 리틀 엔디언 정수로 읽는다.
         for (let byte = 0; byte < width; byte += 1) value += this.#packet[offset + byte] * 2 ** (8 * byte);
         return value;
     }

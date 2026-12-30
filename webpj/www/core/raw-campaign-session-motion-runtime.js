@@ -583,6 +583,7 @@ export class RawCampaignSessionMotionRuntime {
         const native = o.world.storage.usesNativeTransmissionDevices?.() ?? false;
         const header = native ? o.world.storage.gameAux.pathPacketHeader : this.pathHeader; // Native는 같은 Client의 장기 Path 헤더를 빌린다.
         const buffer = native ? o.world.storage.gameAux.squidTransmission.buffer : this.pathBuffer; // Native writer와 방송은 같은 2048바이트를 사용한다.
+        // length 바이트의 경로 패킷을 Native 방송 또는 세션 송신 장치로 보낸다.
         const send = (length) => {
             this.#live();
             if (!Number.isInteger(length) || length <= 0 || length > buffer.length) throw new RangeError('세션 Path 송신 길이 오류');

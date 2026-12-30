@@ -5,6 +5,7 @@
 #include "o/RawContainedCreate.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ContentFormState, ContentFormHost 형식이 있다.
 namespace netstorm::o {
 // 부모 가상 +0x24(form,reason)의 추가1/제거2 알림이다. 부모의 실제 생산/UI 효과를 연결한다.
 using ContentFormNotice=std::function<void(Sid parent,Sid form,std::uint32_t reason)>;
@@ -26,6 +27,7 @@ public:
         FormPopTransmit transmit={},const ContentFormState* state=nullptr,ContentPriestNotice captured={});
     // 내부 제거 callback이 자신의 주소를 사용하므로 처리기는 복사/이동하지 않고 같은 수명으로 연결한다.
     ContentFormHost(const ContentFormHost&)=delete;
+    // 내부 제거 callback이 자신의 주소를 사용하므로 대입을 금지한다.
     ContentFormHost& operator=(const ContentFormHost&)=delete;
     // 004aec10/CD 004afff0: flags의 0x300을 제외한 그룹 안에서 기존 순서 번호보다 앞에 삽입한다.
     // 패치는 dead/free 진단 복귀 뒤 현재 상태로 재판정하며 CD의 같은 상태 입력은 무동작이다.
@@ -51,10 +53,13 @@ public:
 private:
     void AttachCurrent(Sid form,Sid parent,std::uint32_t flags) const; //004afa70 생성 말미와 Regular 재부착에서 그때의 실제 VT+50 장치를 선택한다.
     void Assert(std::string_view expression,std::uint32_t line) const; // 선택한10.78 진단만 요구하고 돌아오면 원문 본문을 계속한다.
+    // 객체 슬롯의 offset 위치에서 16비트 값을 읽는다.
     std::uint16_t Word(Sid sid,std::size_t offset) const;
+    // 객체 슬롯의 offset 위치에 16비트 값을 써넣는다.
     void Put(Sid sid,std::size_t offset,std::uint16_t value) const;
     // Form/contained 자산이 섞인 체인의 가상 previous getter/setter 위치를 구분한다.
     std::uint16_t Previous(Sid sid) const;
+    // 체인에서 객체의 이전 항목 번호를 Form과 내용물 자산의 위치 차이에 맞춰 써넣는다.
     void SetPrevious(Sid sid,std::uint16_t previous) const;
     std::uint32_t TypeGenus(std::uint32_t type) const; // 통지 뒤 현재 TYPE를 실제 소비 위치에서 읽는다.
     // pool_: 객체 슬롯의 생성·조회·반납에 사용하는 SID 풀.

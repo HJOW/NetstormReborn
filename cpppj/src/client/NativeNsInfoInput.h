@@ -5,6 +5,7 @@
 #include <span>
 
 namespace netstorm::client { // 원문 DWORD 입력은 실제 효과를 선택할 때만 좁힌다.
+// NSInfo 루트 입력 처리기가 쓰는 조회와 효과 콜백 묶음이다.
 struct NativeNsInfoInputHooks {
     std::function<std::uint32_t(std::uint32_t)> command,roster; // 현재 명령 DWORD와 5930b0의 같은 정렬표를 읽는다.
     std::function<std::span<const std::uint8_t>(std::uint32_t)> participant; // 현재 실제 CS의 참가자 물리를 빌린다.

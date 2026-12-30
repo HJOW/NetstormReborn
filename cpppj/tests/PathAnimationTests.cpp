@@ -8,6 +8,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FixtureData, AnimationScene.
 namespace {
 // 원본 실행기에 입력한 위치와 판본마다 저장된 관찰 행 수다.
 constexpr float kX=20.75f,kY=21.9f;
@@ -62,6 +63,7 @@ struct AnimationScene {
     }
     // 판본의 프레임 폭과 위치를 구한다.
     std::size_t Offset() const { return patch ? 36 : 34; }
+    // 판본에 따른 프레임 필드의 바이트 폭을 돌려준다.
     std::size_t Width() const { return patch ? 4 : 1; }
     // 입력 프레임·extra·소유자와 전체 슬롯을 원본 실행기와 같게 만든다.
     void Prepare(const RiftTypeFrames& codes,std::uint32_t frame,std::uint8_t extra,std::uint8_t owner) {

@@ -15,6 +15,7 @@ import { TYPE_LOAD_ORDER, FIRST_ASSET_TYPE_NUMBER } from '../../webpj/www/assets
 // 호출자가 명시한 배포판과 아직 없는 결과 폴더만 사용한다.
 const [directoryArgument, outputArgument] = process.argv.slice(2);
 if (!directoryArgument || !outputArgument) throw new Error('압축 해제 폴더와 새 결과 폴더를 지정하세요.');
+// 배포판 폴더와 새 결과 폴더의 절대 경로다.
 const directory = path.resolve(directoryArgument), output = path.resolve(outputArgument);
 fs.mkdirSync(output);
 // 게임 저장 폴더는 사례마다 새로 만들고 안내·소리만 미리 끈다.
@@ -138,6 +139,7 @@ async function takeThunderCannon(page, caseDirectory) {
     });
     assert.ok(factory, '시작 화면에 보이는 Thunder Workshop');
     await page.mouse.click(factory.x, factory.y, { button: 'right' }); await tick(page, 15);
+    // 화면에 열린 gump 목록에서 해당 워크샾의 우클릭 메뉴 토큰을 찾는다.
     const menu = await page.evaluate(sid => { const root = window.netstorm._clientGump; for (let token = root.root().child; token; token = root.node(token).next) if (root.node(token).command === 26 && root.node(token).object === sid) return token; return 0; }, factory.sid);
     assert.ok(menu, '실제 워크샾 우클릭 메뉴');
     const cannonType = TYPE_LOAD_ORDER.indexOf('thunderCannon') + FIRST_ASSET_TYPE_NUMBER;
@@ -169,6 +171,7 @@ async function takeThunderCannon(page, caseDirectory) {
     await page.screenshot({ path: path.join(caseDirectory, 'held-0.png') });
     // 버튼을 네 번 누르면 방향이 2씩 늘어 처음으로 돌아온다.
     result.directions = [(await cursor(page)).direction];
+    // 회전 버튼을 네 번 누르며 매번 방향을 기록하고 화면을 저장한다.
     for (let press = 1; press <= 4; press += 1) {
         await page.mouse.click(result.button.x, result.button.y); await tick(page, 3);
         result.directions.push((await cursor(page)).direction);
@@ -181,6 +184,7 @@ async function takeThunderCannon(page, caseDirectory) {
     return result;
 }
 
+// 지금 실행 중인 배포 게임 핸들이며 검사 뒤 닫는 데 쓴다.
 let application = null;
 try {
     // 1) 다리: 한국어 Tutorial1 의 실제 창.
@@ -194,11 +198,13 @@ try {
     await wait(page, () => Boolean(window.netstorm._mainMenu.dialog));
     // 순서대로 나타나는 안내를 마지막 단추로 닫는다.
     for (let index = 0; index < 12; index += 1) {
+        // 현재 대화창의 마지막 단추 이름이며, 창이 없으면 null이다.
         const label = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons.at(-1)?.label ?? null);
         if (label === null) break;
         await pressLabel(page, label);
     }
     await wait(page, () => !window.netstorm._gameClock.paused() && window.netstorm._campaignProduction?.ui?.knowledge());
+    // 다리 조각 회전 검사의 기록을 만들며 게임 언어를 담는다.
     const bridge = { language: await page.evaluate(() => window.netstorm._gameData.language) };
     assert.equal(bridge.language, 'korean');
     assert.equal((await button(page)).visible, false, '집기 전에는 숨김');
@@ -208,7 +214,9 @@ try {
     await page.screenshot({ path: path.join(session.caseDirectory, 'held.png') });
     // 버튼을 두 번 누를 때마다 방향이 한 단계(2)씩 늘어난다.
     bridge.directions = [(await cursor(page)).direction];
+    // 회전 버튼을 두 번 누르며 매번 방향이 2씩 바뀌기를 기다려 기록한다.
     for (let press = 0; press < 2; press += 1) {
+        // 누르기 전 회전 버튼의 위치와 직전 방향 값이다.
         const state = await button(page), before = bridge.directions.at(-1);
         await page.mouse.click(state.x, state.y);
         await wait(page, expected => window.netstorm._campaignWorld.session().cursorDropSettings().direction === expected, (before + 2) % 8);
@@ -245,6 +253,7 @@ try {
     // 다시 집어 배치하면 숨는다.
     // 다리 조각 모양은 매번 다르므로 놓을 곳이 없으면 취소하고 다음 생산 칸의 조각으로 다시 시도한다.
     let placed = false;
+    // 다리 생산 칸을 차례로 집어 놓을 수 있는 조각이 나올 때까지 시도한다.
     for (let slot = 0; slot < 6 && !placed; slot += 1) {
         await takeBridge(page, slot);
         await wait(page, () => document.querySelector('[data-netstorm="rotate-button"]')?.style.display === 'block');
@@ -261,6 +270,7 @@ try {
     // 2) 생산 유닛: Tutorial5 에서 재고를 집은 순간의 버튼과 회전 가능 판정을 본다.
     for (const [type, cost] of [[71, 200], [78, 300]]) {
         session = await launch(`unit-${type}`, 1); application = session.application; page = session.page;
+        // 게임에 전달해 생산할 유닛의 타입 번호를 담는다.
         const unit = { type };
         await runUnitCostUi(page, { url: 'netstorm-app://game/index.html?fixed=25&aspect=4:3&lang=english', type, amount: cost,
             // 배치하기 전, 커서에 재고를 쥔 상태에서 관측한다.

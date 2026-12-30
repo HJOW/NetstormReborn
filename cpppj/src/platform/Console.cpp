@@ -6,6 +6,7 @@
 #include <fcntl.h>
 #include <io.h>
 #endif
+// Windows와 파일·로그·모드처럼 게임 밖 장치를 다루는 네임스페이스다. 이 파일에는 UseBinaryStdout 함수가 있다.
 namespace netstorm::platform {
 // 원본 바이트를 검증기로 보낼 때 CRLF 변환이 끼어들지 않게 한다.
 void UseBinaryStdout() {

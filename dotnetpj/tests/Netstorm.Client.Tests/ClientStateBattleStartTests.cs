@@ -6,6 +6,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientStateBattleStartTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 1a/1b 전투 시작의 실제 상태·예약·포트·구독자·요청·검사·복제·기록·연결·실행 호출을 기록한다.
@@ -279,6 +280,7 @@ public sealed class ClientStateBattleStartTests
         Assert.Equal(0, scene.Runs);
         Assert.Single(sources);
         Assert.True(sources[0].Peer);
+        // 시험에서 만든 패킷 원본을 모두 해제한다.
         foreach (var entry in sources)
         {
             entry.Source.Dispose();

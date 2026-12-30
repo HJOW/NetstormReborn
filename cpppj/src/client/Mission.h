@@ -8,6 +8,7 @@
 #include <string>
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MissionScript 형식이 있다.
 namespace netstorm::client {
 // 미션 이름에 맞는 스크립트를 읽고 섹션을 선택하는 처리기이다.
 class MissionScript {

@@ -3,10 +3,12 @@
 #include "o/RawSquidTransmission.h"
 
 namespace netstorm::o { // 네트워크 장치는 기존 전송기가 소유하고 이 부모는 현재 월드 순회만 수행한다.
+// 월드 동기화 순회에서 타입 조회와 Unpop, Repop 등에 쓰는 외부 함수 묶음이다.
 struct PeerWorldSyncHooks {
     std::function<std::uint32_t()> sharedRegularType; //00541164의 현재 전체 DWORD를 매 클라이언트 Form 후보에서 읽는다.
     std::function<void(Sid,std::uint32_t)> unpop,repop; // walker의 현재 가상+48/+4c에 원문 인자0을 전달한다.
 };
+// 참가자별 월드를 동기화하는 순회를 수행하는 클래스이다.
 class RawPeerWorldSync {
 public:
     RawPeerWorldSync(const SidPool& pool,std::span<const RiftTypeRecord> types,RawSquidTransmissionState& state,RawSquidTransmission& transmission,PeerWorldSyncHooks hooks); // 다섯 소유자는 동기 순회가 끝날 때까지 살아 있어야 한다.

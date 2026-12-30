@@ -9,6 +9,7 @@
 #include <string>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Scene.
 namespace {
 // 독립 기록과 같은 입력 수다. 잘린 fixture나 빠진 판본/정밀도는 실패한다.
 constexpr std::size_t kLinkRows=882,kPreRows=2520,kPostRows=1800,kDelayRows=726,kPackRows=242;
@@ -159,6 +160,7 @@ struct Scene {
 OriginalEdition Edition(const std::string& name) { return name=="originals" ? OriginalEdition::Patch1078 : OriginalEdition::Cd1072; }
 }
 
+// 패치의 모든 경계, state, extra 조합에서 링크 참조 갱신을 원본 관측과 대조한다.
 TEST_CASE(BridgeLifecycle_X86_LinkReferencesAndAsymmetricExtra) {
     Scene scene(OriginalEdition::Patch1078);
     RawBridgeLifecycle lifecycle(scene.pool,scene.types);
@@ -203,9 +205,12 @@ void ReplayLifecycle(std::string_view kind,std::size_t expectedCount,bool native
     CHECK(count==expectedCount);
 }
 
+// 다리 preDestroy의 호출 순서와 동적 참조를 원본 관측과 대조한다.
 TEST_CASE(BridgeLifecycle_X86_PreDestroyOrderAndDynamicReferences) { ReplayLifecycle("Pre",kPreRows); }
+// 다리 postDestroy의 walker와 base 호출 순서를 원본 관측과 대조한다.
 TEST_CASE(BridgeLifecycle_X86_PostDestroyWalkerAndBaseOrder) { ReplayLifecycle("Post",kPostRows); }
 
+// 지연 낙하 payload의 float 인코딩을 원본 _ftol 결과와 대조한다.
 TEST_CASE(BridgeLifecycle_X86_DelayedFallPayloadIsNumericFloat) {
     std::size_t delay=0,pack=0;
     // 비유한 값·음수·바이트 경계·float 정밀도 경계도 실제 _ftol 결과와 비교한다.
@@ -219,6 +224,7 @@ TEST_CASE(BridgeLifecycle_X86_DelayedFallPayloadIsNumericFloat) {
     CHECK(kBridgeFallEvent==0x2692);
 }
 
+// 잘못된 훅이나 SID를 주면 효과를 시작하지 않고 거부하는지 검사한다.
 TEST_CASE(BridgeLifecycle_InvalidHooksAndSIDDoNotStartEffects) {
     Scene scene(OriginalEdition::Patch1078);
     scene.Prepare(0,0,0,0,false);

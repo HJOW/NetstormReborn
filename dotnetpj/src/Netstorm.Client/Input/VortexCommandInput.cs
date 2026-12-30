@@ -19,12 +19,13 @@ public static class VortexCommandInput
     /// <summary>이름표의 첫 NUL 앞부분만 ASCII 소문자로 바꾼다.</summary>
     /// <param name="name">조회할 이름이다.</param>
     /// <returns>소문자로 바꾼 앞부분이다.</returns>
-    /// <remarks>사용법은 이름 조회 때 호출한다. 분배 본체는 후속 단위에서 잇는다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    /// <remarks>사용법은 이름 조회 때 호출한다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
     private static string LowerHead(string name)
     {
         int end = name.IndexOf('\0');
         string head = end < 0 ? name : name.Substring(0, end);
         char[] lowered = new char[head.Length];
+        // 명령 이름의 첫 부분을 ASCII 소문자로 바꾼다.
         for (int index = 0; index < head.Length; index++)
         {
             char value = head[index];
@@ -42,6 +43,7 @@ public static class VortexCommandInput
     {
         ArgumentNullException.ThrowIfNull(name);
         string key = LowerHead(name);
+        // 명령 이름 표에서 같은 이름의 명령 코드를 찾는다.
         foreach ((string text, uint code) in Table)
         {
             if (text == key)

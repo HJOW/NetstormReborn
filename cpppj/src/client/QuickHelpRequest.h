@@ -4,6 +4,7 @@
 #include <functional>
 #include <string>
 #include <string_view>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 QuickHelpRequestHooks, QuickHelpRequest 형식이 있다.
 namespace netstorm::client {
 // 명시 조회/서식·실제 이력/전용 창 및 같은 Gump의 가상 동작을 공급한다.
 struct QuickHelpRequestHooks {

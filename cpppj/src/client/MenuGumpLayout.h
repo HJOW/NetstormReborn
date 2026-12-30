@@ -4,6 +4,7 @@
 #include "client/GumpText.h"
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MenuGumpLayoutHooks, MenuGumpLayout 형식이 있다.
 namespace netstorm::client {
 // 측정 출력은 원본 signed DWORD 두 개다. 각 경계는 실제 도달한 현재 항목/문맥을 읽는다.
 // StyleText 소유/파싱/측정과 제목 크기 갱신은 명시 경계이며 콜백은 같은 노드/항목 수를 바꿀 수 있다.
@@ -52,7 +53,9 @@ public:
 private:
     // 실제 도달한 파생/기본 노드와 항목 offset만 검사한다.
     MenuGumpNode& Node(std::uint32_t token) const;
+    // token에 해당하는 기본 Gump 생성 노드를 돌려준다.
     GumpCreateNode& BaseNode(std::uint32_t token) const;
+    // token 메뉴의 index번째 항목 저장 위치를 돌려준다.
     MenuGumpItem& Item(std::uint32_t token,std::size_t index) const;
     // create_: 등록 표 +0이 실제 루트다. 외부에서 표를 바꿀 때 collection.root도 같은 토큰으로 맞춰야 한다 (GumpCreateState).
     GumpCreateState& create_;

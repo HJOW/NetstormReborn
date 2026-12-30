@@ -25,6 +25,7 @@ test('Fort 전역: 초기값과 안정된 참조', () => {
     assert.notEqual(fort.currentBytes(), fort.pendingBytes());
     assert.notEqual(fort.currentBytes().buffer, fort.pendingBytes().buffer);
     assert.deepEqual([fort.fileSpec().current(), fort.selectedFileSpec()], ['fortSpec', 'fortSpec']);
+    // 같은 접근자를 두 번 부르면 같은 객체가 나오는지 확인한다.
     for (const name of ['currentBytes', 'pendingBytes', 'fileSpec', 'catalogDirty', 'selectionMode']) assert.equal(fort[name](), fort[name](), name);
     // 두 소유자는 서로 독립이다.
     const other = new ClientFortGlobals();

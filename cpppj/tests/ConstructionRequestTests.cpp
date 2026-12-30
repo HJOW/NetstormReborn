@@ -7,6 +7,7 @@
 #include "client/RawCursorReturnPiece.h"
 #include <cmath>
 
+// 이 파일 안에서만 쓰는 도우미다: RequestScene.
 namespace {
 using namespace netstorm::test::construction;
 // 판본별 독립 관찰 행 수와 분석 입력의 다른 타입/표면 객체 번호다.

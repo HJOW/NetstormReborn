@@ -2,6 +2,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using static Netstorm.Client.Tests.TemplateStorageTestSupport;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CampaignTemplateStorageTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>
@@ -395,6 +396,7 @@ public sealed class CampaignTemplateStorageTests
     public void SectionOrderFollowsSeedOrderAndCurrentSectionStartsEmpty()
     {
         FortTemplate fort = new();
+        // 파싱된 구역 3개를 빈 버퍼로 만든다.
         for (int index = 0; index < 3; index++)
         {
             fort.Sections.Add(new RawSectionBuffer());
@@ -467,6 +469,7 @@ public sealed class CampaignTemplateStorageTests
     public void EmptyReadsAreRejectedButWritableSelectionsAreAccepted()
     {
         FortTemplate fort = new();
+        // 표준 구역 수만큼 빈 구역을 만든다.
         for (int index = 0; index < FortTemplate.SectionCount; index++)
         {
             fort.Sections.Add(new RawSectionBuffer());
@@ -492,6 +495,7 @@ public sealed class CampaignTemplateStorageTests
     public void CursorEndFollowsSizeAndPresenceFollowsCapacity()
     {
         FortTemplate fort = new();
+        // 표준 구역 수만큼 빈 구역을 만든다.
         for (int index = 0; index < FortTemplate.SectionCount; index++)
         {
             fort.Sections.Add(new RawSectionBuffer());

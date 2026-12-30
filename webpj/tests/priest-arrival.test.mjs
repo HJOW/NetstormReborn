@@ -1,5 +1,5 @@
 // 사제 도착 raw-priest-arrival.js(RawPriestArrival)의 중립 회복/내용물 부착·삭제 순서와 Carrier 도착 위임을 cpppj 계약으로 검사한다.
-//  - 이 몸체에는 독립 원본 관측 fixture 가 없다(cpppj 시험은 실제 경로 프로세스/Host 전체 통합이며 그 사슬은 경로 프로세스 단위에서 다룬다). 그래서 같은 풀의 하위 조회(현재 HP·최대 HP·지역·섬 Temple·발자국)와
+//  - 이 몸체에는 독립 원본 관측 fixture 가 없다(cpppj 시험은 실제 경로 프로세스/Host 전체 통합이며 그 사슬은 이 파일에서 다루지 않는다). 그래서 같은 풀의 하위 조회(현재 HP·최대 HP·지역·섬 Temple·발자국)와
 //    큰 효과(내용물 생성·자기 삭제·귀환·Carrier 도착)를 기록 경계로 두고 원본 분기 순서와 값을 직접 검증한다: 저 HP 중립의 섬 복귀(내용물 생성 → 자기 삭제 → 1001), 절반 이상 중립 귀환(1001), 그 밖의 Carrier 위임(인자 전달).
 //    거리 helper 는 축별 signed 거리의 큰 쪽과 1.0 의 포함 비교이며 발자국 안의 음수 거리도 그대로 유지한다.
 // 실제 게임·브라우저 실행이 아니다. (2026-11-09 WB04-E162: 사제 도착 이식과 함께 추가)
@@ -97,6 +97,7 @@ test('사제 도착: 권한·로딩·억제·소유자가 중립 처리를 막�
         (scene) => { scene.state.suppressNeutralReturn = true; },
         (scene) => { scene.pool.physical(PRIEST)[34] = 1; }
     ];
+    // 각 조건 변경마다 도착 처리가 정해진 값을 돌려주는지 확인한다.
     for (const change of cases) {
         const scene = makeScene();
         change(scene);
@@ -114,6 +115,7 @@ test('사제 도착: 권한·로딩·억제·소유자가 중립 처리를 막�
 });
 
 test('사제 도착: 거리 helper 는 축별 signed 거리의 큰 쪽과 1.0 의 포함 비교이며 발자국 안의 음수 거리도 유지한다', () => {
+    // 좌표를 지정해 사제가 신전 근처로 판정되는지 확인하는 함수이다.
     const near = (x, y) => {
         const scene = makeScene();
         scene.hp = 50;

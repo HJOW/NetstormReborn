@@ -16,15 +16,20 @@ const { _electron: electron } = createRequire(path.join(root, '../webpj/package.
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'retired-site-' + Date.now()));
 const languages = (process.argv.length > 3 ? process.argv.slice(3) : ['1', '2', '3', '4', '5', '6']).map(Number);
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// 언어별 확인 결과를 담는 보고서 객체이다.
 const report = { languages: [] };
 
 // 언어 하나를 실제 창으로 확인한다.
 for (const language of languages) {
+    // 이번 언어의 사용자 폴더 경로와 오류 기록을 준비한다.
     const name = 'lang-' + language, user = path.join(output, name, 'UserData'), row = { language, errors: [] };
     new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0, language } }));
+    // 격리 사용자 폴더와 루트 점유 폴더를 지정하고 NODE_OPTIONS를 뺀 환경이다.
     const env = { ...process.env, NETSTORM_USER_DATA: user, NETSTORM_ROOT_PRESENCE_DATA: path.join(output, name, 'RootPresence') }; delete env.NODE_OPTIONS;
+    // 별도 Chromium 프로필 폴더를 써서 앱을 띄운다.
     const app = await electron.launch({ executablePath: require('electron'), args: [root, '--user-data-dir=' + path.join(output, name, 'Profile')], env, timeout: 60000 });
     try {
+        // 앱의 첫 게임 창이며 대기 시간을 120초로 늘린다.
         const page = await app.firstWindow(); page.setDefaultTimeout(120000);
         page.on('pageerror', (error) => row.errors.push(error.message));
         await enterMainMenu(page);

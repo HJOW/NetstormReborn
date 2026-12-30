@@ -21,6 +21,7 @@ function rig(columns = 0, baseWidth = 200, baseHeight = 100) {
 }
 // n 개의 Image(구별용 객체)를 id 10*번호 로 등록한다.
 function filled(count, columns = 0, baseWidth = 200, baseHeight = 100) { const r = rig(columns, baseWidth, baseHeight); for (let index = 0; index < count; index += 1) r.gump.add(1, { index }, 10 * (index + 1)); r.log.length = 0; return r; }
+// 로그 항목에서 호출 이름만 뽑아 돌려준다.
 const names = (log) => log.map((entry) => entry[0]);
 
 test('MetaImageListNode: 새 노드는 개수 0·배열 21칸 0·선택 -1·열 0·셀 크기 0 이다', () => {
@@ -37,6 +38,7 @@ test('construct: 공통 기본 생성 뒤 가상 표/종류 22/count 0/이미지
 test('add: ID 저장 → 자식 생성 → 배열/개수 → 자식 부착 → 목록 Push → 현재 x/y 로 재부착 순서이고 21칸이 차면 false 다', () => {
     const r = rig(); r.list.x = 3; r.list.y = 4; const image = { name: 'a' }; assert.equal(r.gump.add(1, image, 77), true);
     assert.deepEqual(r.log, [['createImage', 100], ['attach', 100, 0, 0, 1, 0], ['push', 1], ['attach', 1, 3, 4, 0, 0]]); assert.deepEqual([r.list.count, r.list.ids[0], r.list.images[0]], [1, 77, 100]);
+    // 나머지 칸을 채워 21개가 되게 하며 추가가 모두 성공하는지 확인한다.
     for (let index = 1; index < 21; index += 1) assert.equal(r.gump.add(1, { index }, index), true); assert.equal(r.list.count, 21); r.log.length = 0; assert.equal(r.gump.add(1, {}, 0), false); assert.deepEqual(r.log, []);
     // 생성 중 count 가 바뀌어도 ID 는 호출 전 count 칸에, 자식은 생성 뒤 count 칸에 쓴다.
     const w = rig(); w.hooks.createImage = (() => { const original = w.hooks.createImage; return (value) => { w.list.count += 1; return original(value); }; })(); const gump = new MetaImageList(w.factory, w.hooks);
@@ -101,6 +103,7 @@ test('draw: 선택이 없으면 무효과이고 가로는 선택×기본 너비/
 
 test('id/image/remove: 인덱스는 0..20 만 허용(RangeError)하고 유효 접두부 밖은 0/null/false 이며 삭제는 Kill 예약·접두부 압축·count 만 줄인다', () => {
     const r = filled(4);
+    // 4개가 등록된 상태에서 잘못된 index의 id·remove가 RangeError를 내는지 확인한다.
     assert.deepEqual([r.gump.id(1, 0), r.gump.id(1, 3), r.gump.id(1, 4), r.gump.id(1, 20)], [10, 40, 0, 0]); for (const index of [-1, 21]) { assert.throws(() => r.gump.id(1, index), { name: 'RangeError', message: /ID 원문 index/ }); assert.throws(() => r.gump.remove(1, index), { name: 'RangeError', message: /삭제 원문 index/ }); }
     assert.deepEqual([r.gump.image(1, 0), r.gump.image(1, 3).index, r.gump.image(1, 4), r.gump.image(1, -1)], [r.images[0], 3, null, null]); assert.equal(r.gump.image(1, 1), r.images[1]);
     r.list.selection = 2; assert.equal(r.gump.remove(1, 1), true); assert.deepEqual(r.log, [['kill', 101]]); assert.deepEqual([r.list.count, r.list.selection], [3, 2]);

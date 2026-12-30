@@ -1,6 +1,8 @@
 // 모드 실행기를 별도 JS 요청 없이 본 번들에 데이터로 넣는다. 메인 페이지에서는 SES 코드를 실행하지 않는다.
 'use strict';
+// 번들 진입 경로를 만드는 경로 모듈이다.
 const path = require('node:path');
+// 자식 컴파일에 쓰는 webpack 모듈이다.
 const webpack = require('webpack');
 
 // Native debug도 번들을 평가하지 않고 같은 봉투만 추출한다. 브라우저 해독기의 상수와 검사로 대조한다.
@@ -29,7 +31,9 @@ class ModWorkerBundlePlugin {
                 const source = String(asset.source.source()), payload = PAYLOAD_PREFIX + Buffer.from(source, 'utf8').toString('base64') + PAYLOAD_SUFFIX;
                 // watch에서도 실행기의 변경과 누락 의존성을 다시 확인한다.
                 for (const file of result.fileDependencies) compilation.fileDependencies.add(file);
+                // 자식 빌드의 디렉터리 의존성을 부모 감시 대상에 더한다.
                 for (const directory of result.contextDependencies) compilation.contextDependencies.add(directory);
+                // 아직 없는 의존성도 부모 감시 대상에 등록한다.
                 for (const file of result.missingDependencies) compilation.missingDependencies.add(file);
                 // 자식 라이선스/임시 스크립트도 별도 배포하지 않는다. 라이선스 본문은 www/licenses에 제공한다.
                 for (const { name } of result.getAssets()) compilation.deleteAsset(name);

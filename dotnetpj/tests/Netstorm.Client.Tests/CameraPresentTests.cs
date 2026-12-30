@@ -1,5 +1,6 @@
 using Netstorm.Client.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CameraPresentTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 49a081 카메라 Present 본체의 진단 관문·두 목표 제한 순서를 대조한다.

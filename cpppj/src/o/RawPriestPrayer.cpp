@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestPrayer 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 constexpr std::uint32_t kPrayer=605,kDevastation=168,kPrayCommand=0x030000de,kPanicCommand=0x03000103; // 실제605/5412f8/542a6c/542b00 초기값이다.
 // 선택되지 않은 경계는 요구하지 않으며 선택한 누락만 오류로 남긴다.

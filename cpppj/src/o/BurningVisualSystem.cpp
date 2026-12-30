@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BurningVisualProcess, BurningVisualSystem 형식의 함수 본문이 있다.
 namespace netstorm::o {
 BurningVisualProcess::BurningVisualProcess(BurningVisualSystem& system):system_(system) {} // 실제 초기화는 부착 후 수행한다.
 BurningVisualProcess::~BurningVisualProcess() { system_.Destroy(*this); } // Kernel이 소유한 객체의 실제 반납이다.

@@ -1,5 +1,6 @@
 using Netstorm.Core.Rules;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 BattleSession 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>유닛 생산 예약 → 자원 운송 → 실체화 → 활성화를 고정 틱에서 처리한다.</summary>

@@ -4,11 +4,13 @@
 #include <functional>
 
 namespace netstorm::client { // 현재 UI/창 입력을 소비하며 카메라 현재값은 직접 쓰지 않는다.
+// 카메라 이동의 허용 여부를 판정하는 현재 전역값 묶음이다.
 struct CameraPanGlobals {
     std::int32_t scrollWhileMouseOut{},dialog{},active{}; //5318d0/565dd4/54dc50의 현재 비영 관문이다.
     std::int32_t clientWidth{},clientHeight{}; //5c78fc/7900의 현재 Win32 client 크기다.
     std::int32_t viewX{},viewY{},viewWidth{},viewHeight{}; //5ca99c/a0/b4/b8의 현재 지도 원점/크기다.
 };
+// 카메라 이동 처리기가 쓰는 입력 조회와 외부 효과 콜백 묶음이다.
 struct CameraPanHooks {
     std::function<InputEvent(std::uint32_t)> poll; //가운데/Shift를 각각 실제 도달 위치에서 조회한다.
     std::function<CameraPanGlobals()> globals; //폴링/팝업 callback 뒤 현재 전역을 다시 읽는다.

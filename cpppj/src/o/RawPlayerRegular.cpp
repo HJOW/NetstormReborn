@@ -3,7 +3,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPlayerRegular 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kLogGroup, kSecondPayload.
 namespace {
 constexpr std::uint32_t kLogGroup=29,kFirstEvent=1,kSecondEvent=2; // 원본 로그그룹/소어루저 확인의두사건번호다.
 constexpr float kSecondPayload=60.0F; // 원본42700000 비트의 새Regular2 payload이며 최초time 지연이 아니다.

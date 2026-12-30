@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 GuidedInputJournal 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>두 사용자 녹화 모드에서 조작·구간 경계·동기화 시각을 별도 UTF-8 JSONL 파일에 저장한다.</summary>

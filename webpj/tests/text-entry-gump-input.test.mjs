@@ -5,10 +5,13 @@ import assert from 'node:assert/strict';
 import { TextEntryGump } from '../www/ui/text-entry-gump.js';
 import { rig, built, cstr } from './text-entry-gump-support.mjs';
 
+// 입력 사건의 Shift, Control, 키 뗌, 명령 비트 값이다.
 const SHIFT = 0x20000000; const CONTROL = 0x10000000; const RELEASE = 0x80000000; const COMMAND = 0x02000000;
+// 장치 호출 기록에서 호출 이름만 뽑는다.
 const names = (log) => log.map((entry) => entry[0]);
 // 빈 본문에 text 를 넣고 캐럿을 at(기본 끝)에 두는 틀이다. 구성 뒤 shift 기준은 0 이다.
 function typed(text, at = text.length, options = {}, width = 200, height = 60) { const r = built(options, '', width, height); r.buffer().insert(text); r.buffer().select(at, at); r.log.length = 0; return r; }
+// 현재 편집 버퍼의 선택 시작·끝을 배열로 돌려준다.
 const selection = (r) => [r.buffer().state().selectionBegin, r.buffer().state().selectionEnd];
 
 test('handle 문자: 일반 문자는 선택을 교체해 넣고 변경 통지→Redraw→입력 전달 순으로 알리며 반환 1 이다', () => {
@@ -20,8 +23,10 @@ test('handle 문자: 일반 문자는 선택을 교체해 넣고 변경 통지�
 });
 
 test('handle 문자: 뗌/명령/코드 0x10000·0x20000/읽기 전용은 입력 블록을 건너뛰어 반환 0 이고, 제어 문자·0x100 이상은 반환 0 이며 통지 없이 Redraw 만 한다', () => {
+    // 키 뗌·명령·특수 코드 사건은 0을 돌려주고 아무 장치도 부르지 않는지 확인한다.
     const r = typed('ab'); for (const event of [0x43 | RELEASE, 0x43 | COMMAND, 0x10000, 0x20000]) { assert.equal(r.gump.handle(1, event >>> 0, 0, 0), 0, event.toString(16)); assert.deepEqual(r.log, []); }
     r.root.readOnly = 1; assert.equal(r.gump.handle(1, 0x43, 0, 0), 0); assert.equal(r.buffer().text(), 'ab'); assert.deepEqual(r.log, []); r.root.readOnly = 0;
+    // 제어 문자와 0x100 이상 코드는 삽입 없이 다시 그리기와 상위 전달만 하는지 확인한다.
     r.root.changeNotice = 1; r.root.forwardInput = 1; for (const code of [0x01, 0x1f, 0x100, 0x120]) { r.log.length = 0; assert.equal(r.gump.handle(1, code, 5, 6), 0, String(code)); assert.deepEqual(r.log, [['redraw', 1, false], ['bubble', 1, code, 5, 6]]); }
     assert.equal(r.buffer().text(), 'ab');
     // 0x20 과 0xff 는 문자다.
@@ -79,6 +84,7 @@ test('handle Enter: multiline 이면 LF 를 넣고(전달 값은 10) 아니어�
     const r = typed('ab'); r.root.forwardInput = 1; r.root.changeNotice = 1; assert.equal(r.gump.handle(1, 13, 3, 4), 1); assert.equal(r.buffer().text(), 'ab\n');
     assert.deepEqual(r.log, [['bubble', 1, 0x02000038, 77, 0], ['bubble', 1, 0x020000bf, 0, 0], ['redraw', 1, false], ['bubble', 1, 10, 3, 4]]);
     const single = typed('ab'); single.root.multiline = 0; single.root.forwardInput = 1; single.gump.handle(1, 13, 3, 4); assert.equal(single.buffer().text(), 'ab'); assert.deepEqual(single.log, [['bubble', 1, 0x02000038, 77, 0], ['redraw', 1, false], ['bubble', 1, 13, 3, 4]]);
+    // Tab·Esc·위/아래 방향 코드는 다시 그리기만 하고 0을 돌려주는지 확인한다.
     const keys = typed('ab'); keys.root.changeNotice = 1; for (const code of [9, 27, 0x260000, 0x280000]) { keys.log.length = 0; assert.equal(keys.gump.handle(1, code, 0, 0), 0, String(code)); assert.deepEqual(keys.log, [['redraw', 1, false]]); }
 });
 
@@ -110,6 +116,7 @@ test('handleConsole Tab: 새 단어는 문자열을 보내고 반복 Tab 은 nul
 });
 
 test('handleConsole Tab: 단어 시작은 공백/탭/콜론 바로 뒤까지 거슬러 찾고 구분자가 없으면 0 이다', () => {
+    // 본문별로 Tab 자동완성에 넘기는 마지막 단어가 기대와 같은지 확인한다.
     for (const [text, word] of [['to:Ann', 'Ann'], ['say\thi', 'hi'], ['one two', 'two'], ['plain', 'plain'], ['a  b', 'b'], ['x:', '']]) {
         const r = typed(text, text.length, { console: true, complete: () => null }); r.root.autocomplete = 9; r.root.resetWord = 1; r.gump.handleConsole(1, 9, 0, 0);
         assert.deepEqual(r.log.find((entry) => entry[0] === 'complete'), ['complete', 9, word, word.length, false], text);
@@ -170,6 +177,7 @@ test('draw 수신 대상: Console 강조가 켜져 있고 콜론이 있으면 �
 test('draw 오류: 줄 높이 0 은 Error, 출력 장치 누락은 TypeError, 줄 복사가 거부되면 assertion(0x2ae) 뒤 Error 다', () => {
     const r = typed('abc', 0); r.hooks.measure = () => [8, 0]; assert.throws(() => new TextEntryGump(r.state, r.hooks).draw(1), { name: 'Error', message: /줄높이 나눗셈/ });
     const min = typed('abc', 0); min.hooks.measure = () => [8, -1]; min.root.baseHeight = -2147483648; assert.throws(() => new TextEntryGump(min.state, min.hooks).draw(1), /줄높이 나눗셈/);
+    // 그리기 출력 장치를 하나씩 빼면 TypeError 가 나는지 확인한다.
     for (const name of ['drawBackground', 'drawText', 'position', 'fill']) assert.throws(() => new TextEntryGump(r.state, { ...r.hooks, [name]: undefined }).draw(1), { name: 'TypeError', message: /픽셀\/글자 출력/ }, name);
     const long = typed('x'.repeat(1100), 0); assert.throws(() => long.gump.draw(1), { name: 'Error', message: /줄 복사 범위 거부/ }); assert.deepEqual(long.log.filter((entry) => entry[0] === 'assertion'), [['assertion', 0x2ae]]);
 });

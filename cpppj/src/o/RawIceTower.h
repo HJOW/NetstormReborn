@@ -4,6 +4,7 @@
 #include "o/RiftType.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IceTowerTypes, IceTowerHooks, RawIceTower 형식이 있다.
 namespace netstorm::o {
 // 원본48ead0은 할당 성공 뒤 현재TYPE의 numFrames를 읽고 공통4b0d30만 호출한다.
 void PostPopGrowingIce(const SidPool& pool,std::span<const RiftTypeFrames> frames,Sid parent,std::uint32_t flags,

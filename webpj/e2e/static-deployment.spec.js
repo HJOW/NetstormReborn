@@ -7,7 +7,9 @@ const { installSilentAudioSink } = require('./silent-audio-sink');
 
 // 개발 서버와 동일한 정적 장치를 하위 경로와 임시 포트에서 제공한다.
 const mount = '/preview/netstorm/';
+// 하위 경로 검사에서 쓸 정적 서버 인스턴스이다.
 let server;
+// 띄운 정적 서버의 접속 기준 URL이다.
 let baseUrl;
 
 test.beforeAll(async () => {

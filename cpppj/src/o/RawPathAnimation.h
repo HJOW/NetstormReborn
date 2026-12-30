@@ -3,6 +3,7 @@
 #include "o/SidPool.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PathAnimationHooks, RawPathAnimation 형식이 있다.
 namespace netstorm::o {
 // 경로 애니메이션 외부 동작과 저장소 조회를 연결하는 콜백 묶음이다.
 struct PathAnimationHooks {

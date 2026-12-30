@@ -15,6 +15,7 @@ const {OptionsFileStore}=createRequire(import.meta.url)('../main/options-file-st
 const [packageInput,outputInput,sourceInput,scenario='normal']=process.argv.slice(2);
 if(!packageInput||!outputInput||!sourceInput)throw new Error('배포/새 결과/host·bot 입력 프로필 경로가 필요합니다.');
 if(!['normal','early-present','early-absent'].includes(scenario))throw new Error('정상 또는 기존/부재 체크포인트의 조기 상실 검사를 선택하세요.');
+// 배포, 결과, 입력 프로필의 절대 경로와 검사 보고서, 띄운 앱 목록을 준비한다.
 const directory=path.resolve(packageInput),output=path.resolve(outputInput),source=path.resolve(sourceInput),report={directory,source,scenario,cases:[],normalExits:0,passed:false},live=[];
 if(fs.existsSync(output)||output===source||output.startsWith(source+path.sep))throw new Error('입력 밖의 새 결과 폴더가 필요합니다.');
 // 모든 상위와 선택 경로에서 junction/링크를 거부한다.
@@ -73,10 +74,12 @@ async function earlyLoss(host,peer,hold){
 }
 // 두 입력 프로필과 출력의 모든 상위를 먼저 확인한다.
 for(const target of [directory,source,output])noLinks(target);
+// 결과 폴더를 만들고 루트 점유 표시가 그 안에 남게 환경 변수를 잠시 바꾼다.
 fs.mkdirSync(output);const previousPresence=process.env.NETSTORM_ROOT_PRESENCE_DATA;process.env.NETSTORM_ROOT_PRESENCE_DATA=path.join(output,'RootPresence');
 try{
     const ports=new Set();while(ports.size<3)ports.add(await port());report.ports=[...ports]; // 서로 다른 대기실/두 게임 listener 입력이다.
     for(const [index,role,profile,fort] of [[0,'Host','host','Nativehost'],[1,'Peer','bot','Nativebot']]){ // 원본 두 프로필을 각각 새 사용자 자료로만 복사한다.
+        // 원본 프로필을 역할별 새 사용자 폴더에 복사하고 비교용 지문과 Core를 기록한다.
         const input=path.join(source,profile,'user'),folder=path.join(output,role),user=path.join(folder,'UserData');noLinks(input);const record={role,input,user,fort,gamePort:report.ports[index+1],sourceBefore:fingerprint(input),sourceCore:diskCore(path.join(input,'CustomMaps','D',fort+'.fort')),runs:[]};fs.mkdirSync(folder);fs.cpSync(input,user,{recursive:true,errorOnExist:true});const file=path.join(user,'Saves','!state.dat');if(scenario==='early-absent'){const device=new SavedStateFile(user);try{deleteLanRecoveryCheckpoint(file,()=>device.remove());}finally{device.dispose();}}record.beforeFiles=checkpointFiles(record);record.beforeCheckpoint=fs.existsSync(file)?digest(fs.readFileSync(file)):null;new OptionsFileStore(user).setItem('netstorm.settings',JSON.stringify({version:1,values:{welcomeGiven:1,tellTips:0,autoDemo:0,sound:0,music:0,language:1}}));report.cases.push(record);
     }
     const host=await launch(report.cases[0]),peer=await launch(report.cases[1]),apps=[host,peer]; // 실제 두 창의 수명이다.
@@ -85,16 +88,20 @@ try{
     const hold=scenario==='normal'?null:await armEarlyPeer(peer); // 실제 두 참가자의 대기실 ACK 뒤 준비 호출을 기다린다.
     await click(host.page,'Start Battle');
     if(hold)await earlyLoss(host,peer,hold);else{
+    // 두 창이 모두 전투 시작을 마치고 단계 14에 이를 때까지 기다려 상태를 받는다.
     const completed=await until(async()=>{const values=await Promise.all(apps.map(state));return values.every(value=>value.phase===14&&value.next===0&&value.loaded&&value.ready&&!value.connecting&&value.owner>0&&value.end===0&&value.begin===0)?values:null;},'양쪽 실제 시작 타이머 완료');assert.notEqual(completed[0].owner,completed[1].owner);
     await until(async()=>{const values=await Promise.all(apps.map(state));return values.every(value=>value.heartbeats>0);},'양쪽 실제64h 수신');
     for(const app of apps){ // 시작 완료 뒤 주기 저장까지 기다리고 현재·체크포인트를 비교한다.
+        // 전투 상태와 정상 체크포인트를 읽어 Core 첫 16비트 값이 1 늘었는지 확인한다.
         app.record.battle=await state(app);app.record.checkpoint=await until(async()=>checkpoint(app,await state(app)),'확정 정상 체크포인트');const before=app.record.sourceCore,after=app.record.battle.core;assert.equal(after[0]+256*after[1],before[0]+256*before[1]+1);await app.page.screenshot({path:path.join(output,app.record.role,'battle.png')});
     }
     await close(peer);await close(host);for(const record of report.cases)record.expectedCore=record.battle.core; // 정상 시작만 첫 통계 증가를 기대한다.
     }
     for(const record of report.cases){ // 같은 프로필의 실제 시작 Inspect가 디스크 Core를 바꾸지 않는지 확인한다.
+        // 같은 프로필을 다시 열어 디스크 Core가 그대로이고 원본 입력이 안 바뀌었는지 본다.
         assert.deepEqual(record.runs[0].diskCore,record.expectedCore);const replay=await launch(record,true);assert.deepEqual(replay.observation.initial.core,record.expectedCore);await replay.page.screenshot({path:path.join(output,record.role,'reopened.png')});await close(replay);assert.deepEqual(replay.observation.diskCore,record.expectedCore);record.sourceAfter=fingerprint(record.input);assert.deepEqual(record.sourceAfter,record.sourceBefore);
     }
     assert.equal(report.normalExits,scenario==='normal'?4:3);report.passed=true;
 }catch(error){report.error=error.stack??String(error);process.exitCode=1;for(const app of live){if(!app.closed&&!app.page.isClosed()){if(app.observation)app.observation.failureState=await state(app).catch(error=>({error:error.message}));await app.page.screenshot({path:path.join(output,app.record.role,'failure.png')}).catch(()=>{});}}} // 같은 실제 실패 화면을 보존한다.
+// 성패와 관계없이 남은 앱을 닫고 환경 변수를 되돌린 뒤 보고서를 저장한다.
 finally{for(const app of live){if(!app.closed)await app.application.close().catch(error=>{(report.cleanupErrors??=[]).push(error.message);});}if(previousPresence===undefined)delete process.env.NETSTORM_ROOT_PRESENCE_DATA;else process.env.NETSTORM_ROOT_PRESENCE_DATA=previousPresence;fs.writeFileSync(path.join(output,'report.json'),JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify({passed:report.passed,normalExits:report.normalExits,error:report.error}));}

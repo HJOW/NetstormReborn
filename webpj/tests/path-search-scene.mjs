@@ -8,6 +8,7 @@ import { SquidHash } from '../www/core/squid-hash.js';
 import { RawPathRuntime } from '../www/core/raw-path-runtime.js';
 import { RawPathSearch, RawPathSearchState } from '../www/core/raw-path-search.js';
 
+// float32 반올림에 쓰는 Math.fround의 짧은 이름이다.
 const fround = Math.fround;
 
 // 동일 입력 프레임 목록이며 연결 결과는 실제 접합 판정에 맡긴다(side, variant 글자 번호). (2026-11-12 WB04-E334)

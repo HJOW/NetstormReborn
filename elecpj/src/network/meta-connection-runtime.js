@@ -46,6 +46,7 @@ export function reachableMasterAddress(address,server) {
     if(new TextDecoder().decode(address.subarray(0,10))!=='127.0.0.1\0')return address;
     return server[0]===2&&server[4]&&server[4]!==127?new TextEncoder().encode(Array.from(server.subarray(4,8)).join('.')+'\0'):address;
 }
+// World 없이 메타 서버 접속과 로그인을 관리하는 런타임 클래스이다.
 export class MetaConnectionRuntime {
     #client;#ui;#tcp;#udp;#host;#launching=false;#connectingState=false;#searching=false; // 현재 Client·UI/보호 서버 장치와 중복 상태 실행 guard다.
     #pumping=false;#active=0;#disposed=false;#pending=new Set();#disposal=null; // 수신 대여·동기 송신·비동기 OS 완료/최종 Client 반납을 구별한다.
@@ -124,7 +125,7 @@ export class MetaConnectionRuntime {
             const core=this.#currentCore();if(core.length<10)throw new RangeError('1Ch 현재 Core10BYTE 부족');packet.set(core.subarray(0,10),26);
             const storage=client.surfaceStorage(),weight=coreTechnologyWeight(this.#currentCore(),{count:()=>storage.types.length,type:(index)=>({bit:storage.types[index].techBitIndex,level:storage.types[index].level})});
             put(packet,36,weight,1);put(packet,37,0,4);put(packet,15,0,4);put(packet,8,78,2);put(packet,10,client.currentLanguage(),1);
-            put(packet,37,0x200,4); // E1510의 느슨한 배포/CD 검사 제외 정책: 실제 비CD 플래그를 쓰며 CD 존재를 합성하지 않는다.
+            put(packet,37,0x200,4); // 느슨한 배포/CD 검사 제외 정책: 실제 비CD 플래그를 쓰며 CD 존재를 합성하지 않는다. (E1510)
             if(!client.nsInfoGlobals().passedDiags)put(packet,37,(packet[37]|packet[38]<<8)|0x800,4);
             const handle=client.gameplayGlobals().subscribers().handle(),end=handle.indexOf(0);if(end<0)throw new RangeError('1Ch 현재 handle의 실제 NUL 없음');const length=end+1;
             put(packet,45,length,1);packet.set(handle.subarray(0,length),46);return this.#tcp.sendMutable(11,packet); // +29h의 미작성DWORD는 현재 할당 입력 그대로다.

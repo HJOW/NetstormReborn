@@ -6,6 +6,7 @@
 #include <deque>
 #include <functional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 KeepIslandSpawn, KeepIslandPhase, KeepIslandWaves 형식이 있다.
 namespace netstorm::client {
 struct KeepIslandSpawn { double at{};std::string unit;int tier{},path{}; }; // 나올 적 하나다: 웨이브 시작 뒤의 초, 종류, 단계, 갈래.
 enum class KeepIslandPhase { Countdown,Wave,Won,Lost }; // 다음 웨이브 대기, 출현·전투, 승리, 패배다.

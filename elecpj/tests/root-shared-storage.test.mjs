@@ -26,6 +26,7 @@ test('CPP36관측의 사용자/설치 선택·leaf 관문·실제 저장/텍스�
     assert.equal(crypto.createHash('sha256').update(fixture).digest('hex'),metadata.fixtureSha256);assert.equal(rows.length,36);const s=scene(t),observed=[['constructor',Number(fs.existsSync(s.user))]];write(path.join(s.working,'list.txt'),'working');write(path.join(s.data,'news.txt'),'data');observed.push(['select','working',relative(s,s.storage.workingFile('list.txt'))],['select','data',relative(s,s.storage.dataFile('news.txt'))]);write(path.join(s.user,'Saves/news.txt'),'user');observed.push(['select','user',relative(s,s.storage.dataFile('news.txt'))]);s.storage.dataDirectory(path.join(s.root,'other'));observed.push(['select','changed',relative(s,s.storage.dataFile('new.txt'))],['select','nested',relative(s,s.storage.workingFile('sub/list.txt'))]);write(path.join(s.user,'Saves/list.txt'),'override');observed.push(['select','leaf',relative(s,s.storage.workingFile('sub/list.txt'))]);
     // Windows C++의 실제 경로 문법은 같은 Windows 장치에서 대조한다.
     const invalid=['','../x','sub/x','./x','C:\\x','.','..','x/','ok.txt'];for(let index=0;index<invalid.length;index++){let select='ok',output='ok';try{s.storage.dataFile(invalid[index]);}catch{select='invalid';}try{s.storage.writableFile(invalid[index]);}catch{output='invalid';}observed.push(['name',index,select,output]);}
+    // 블랙리스트, 채팅 차단 목록, 주소 표를 저장하고 생성된 파일 바이트를 관측에 기록한다.
     const subscribers=[0xffffffff,0,0x80000000,0x7fffffff,55,55];s.storage.saveBlacklist(subscribers);s.storage.saveSubscribers('chatlist.txt',subscribers);for(const name of ['blacklist.txt','chatlist.txt'])observed.push(['saved',name,hex(fs.readFileSync(path.join(s.user,'Saves',name)))]);const addresses=['127.000.000.001','***.001.002.003'].map((text)=>{const bytes=new Uint8Array(16);bytes.set(Buffer.from(text));return bytes;});s.storage.saveAddresses(addresses);observed.push(['saved','ipbanlist.txt',hex(fs.readFileSync(path.join(s.user,'Saves/ipbanlist.txt')))]);addresses[1].fill(88);assert.throws(()=>s.storage.saveAddresses(addresses),/16BYTE/u);observed.push(['invalid-address','range',hex(fs.readFileSync(path.join(s.user,'Saves/ipbanlist.txt')))]);
     const samples=[Buffer.from('abc'),Buffer.from('abc\0tail'),Buffer.from('x\r\ny\rZ\r'),Buffer.from([26,116,97,105,108]),Buffer.from('A'.repeat(29)),Buffer.from('B'.repeat(30)),Buffer.from('C'.repeat(58)),Buffer.alloc(0),Buffer.from([255,128,13,10])];
     // 원문과 같은 최대29BYTE get/NUL 미소비·실제 eof/fail 관문이다.
@@ -39,6 +40,7 @@ test('현재 사용자 파일/조회 실패는 번들로 되돌리지 않고 설
 });
 
 test('실제 UTF-8 경로와 raw 주소 BYTE·OS별 개행을 보존하고 경로 탈출 생성을 거부한다',(t)=>{
+    // UTF-8 경로와 원시 주소 바이트를 보존하며 리눅스 개행으로 저장하는지 확인한다.
     const s=scene(t,{platform:'linux'}),user=path.join(s.root,'사용자 폴더'),storage=new RootSharedFileStorage(s.working,s.data,user,{moduleDirectory:s.moduleDirectory,platform:'linux'});storage.saveSubscribers('한글 목록.txt',[0xffffffff,0x80000000]);assert.equal(fs.readFileSync(path.join(user,'Saves/한글 목록.txt'),'utf8'),'-1\n-2147483648\n');const address=new Uint8Array(16);address.set([255,128,13,10,0,77]);storage.saveAddresses([address]);assert.deepEqual([...fs.readFileSync(path.join(user,'Saves/ipbanlist.txt'))],[255,128,13,10,10]);for(const invalid of ['../escape','sub/file','.','..'])assert.throws(()=>storage.writableFile(invalid),/단일 파일/u);assert.equal(fs.existsSync(path.join(s.root,'escape')),false);assert.equal(fs.existsSync(path.join(s.working,'한글 목록.txt')),false);
 });
 
@@ -47,6 +49,7 @@ test('stream read/close 실패는 완료 접두와 fail 상태를 보존하고 �
 });
 
 test('쓰기 실패/짧은 반환은 stream 실패로 남고 현재 목록 조회·후속 물리 검사와 close를 유지한다',(t)=>{
+    // 두 번째 쓰기부터 실패하는 파일 장치를 주입해 stream 실패 뒤의 동작을 확인한다.
     const s=scene(t);let writes=0,closed=0,visited=0;const storage=new RootSharedFileStorage(s.working,s.data,s.user,{platform:'win32',fs:{...fs,writeSync:(fd,bytes,at,length)=>{writes++;if(writes===1)return fs.writeSync(fd,bytes,at,length);throw new Error('write IO');},closeSync:(fd)=>{closed++;fs.closeSync(fd);}}}),values={*[Symbol.iterator](){for(const value of [1,2,3]){visited++;yield value;}}};storage.saveSubscribers('prefix.txt',values);assert.equal(visited,3);assert.equal(writes,2);assert.equal(closed,1);assert.equal(fs.readFileSync(path.join(s.user,'Saves/prefix.txt'),'utf8'),'1\r\n');
     const failed=new RootSharedFileStorage(s.working,s.data,s.user,{fs:{...fs,openSync:()=>{throw new Error('open IO');}}});assert.doesNotThrow(()=>failed.saveBlacklist([1,2]));assert.throws(()=>failed.saveAddresses([new Uint8Array(16).fill(65)]),/16BYTE/u);const short=new RootSharedFileStorage(s.working,s.data,s.user,{fs:{...fs,writeSync:()=>1}});assert.doesNotThrow(()=>short.saveBlacklist([1,2]));
 });

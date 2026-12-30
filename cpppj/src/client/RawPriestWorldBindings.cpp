@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawPriestWorldBindings 형식이 있다.
 namespace netstorm::client {
 // 참조를 공개하기 전에 같은 owner 또는 독립 지역 주소를 고르고 TYPE 값은 쓰지 않는다.
 RawMovementProcessTypes::RawMovementProcessTypes(std::uint32_t* sharedPriest,o::RawGameAuxState* sharedRoles)
@@ -28,6 +29,7 @@ std::uint32_t SelectMovementProcessType(o::OriginalEdition edition,std::span<con
     if (patch) return selection.wormProcess;
     throw std::invalid_argument("CD 이동 프로세스 미지원 타입(원본 assert)");
 }
+// 이 파일 안에서만 쓰는 도우미다: Vtable.
 namespace {
 // 판본 공통 vtable 기록값을 호스트 주소로 실행하지 않고 little endian으로 읽는다.
 std::uint32_t Vtable(std::span<const std::uint8_t> raw) {

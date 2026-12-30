@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: LoginTimerScene.
 namespace {
 constexpr std::array<std::uint32_t,16> kLoginFlags{0,1,2,3,0x40,0x41,0x42,0x43,0x100,0x101,0x102,0x103,0x140,0x142,0x143,0xffffffff}; // native의 명시 flags입력이다.
 constexpr std::array<std::string_view,6> kLoginModes{"saved","server","mission","post","geysers","asserts"}; // 현재 모드 실제 읽기 trace 순서의 이름이다.

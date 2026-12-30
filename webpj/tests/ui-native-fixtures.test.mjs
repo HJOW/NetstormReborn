@@ -13,26 +13,35 @@ import { TextClipboard } from '../www/ui/text-clipboard.js';
 
 // 탭 구분 fixture 의 머리글/주석을 건너뛴 행 목록이다(빈 열 보존).
 function rows(name) { return fs.readFileSync(new URL(`../../cpppj/tests/fixtures/${name}`, import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('#') && !line.startsWith('op\t')).map((line) => line.split('\t')); }
+// 값을 float32 로 저장한 비트 패턴 DWORD 를 돌려준다.
 const floatBits = (value) => { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); };
+// DWORD 비트 패턴을 float32 실수로 되돌린다.
 const floatValue = (bits) => { const view = new DataView(new ArrayBuffer(4)); view.setUint32(0, bits >>> 0, true); return view.getFloat32(0, true); };
+// 바이트 배열의 at 위치에서 little-endian 32비트 값을 읽는다.
 const readWord = (bytes, at) => (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)) >>> 0;
+// 지정 위치에 DWORD 를 little endian 4바이트로 쓴다.
 const putWord = (bytes, at, value) => { for (let i = 0; i < 4; i += 1) bytes[at + i] = (value >>> (i * 8)) & 0xff; };
+// 바이트 배열을 16진 문자열로 바꾼다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 예산(SP) 표시 재부착: 없는 대상/루트/첫째·마지막 슬롯/죽음/중복/두 정밀도와 중단을 모두 재생한다.
 class BudgetStop extends Error {}
+// 예산 표시 관측에서 첫 노드의 토큰 주소이다.
 const BUDGET_NODES = 0x12000100;
 test('StormPowerRefresh 원본 10.78 120행: 현재 serial 조회와 Push/Attach 순서·좌표·깊이 복원과 중단 prefix 가 전체 노드/등록표/호출 순서까지 일치한다', () => {
     const table = rows('budget-refresh-x86.tsv'); const failures = []; let stopped = 0;
     assert.equal(table.length, 120);
+    // 예산 재부착 관측 120행을 하나씩 재생해 원본과 비교한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 12, `행 ${index}`);
         const bytes = Uint8Array.from(Buffer.from(row[5], 'hex')); const registry = Uint8Array.from(Buffer.from(row[6], 'hex')); const entries = new Uint32Array(1000); const nodes = [new GumpCreateNode(), new GumpCreateNode(), new GumpCreateNode()];
+        // 등록표 바이트를 4바이트씩 읽어 entries 에 넣는다.
         for (let i = 0; i < entries.length; i += 1) entries[i] = readWord(registry, i * 4);
         // Native 에 해당하는 필드만 같은 host 노드에 입력한다.
         for (let i = 0; i < nodes.length; i += 1) { const at = i * 192; const node = nodes[i]; node.flags = readWord(bytes, at + 4); node.serial = readWord(bytes, at + 0x2c); node.depth = readWord(bytes, at + 0x30); node.x = floatValue(readWord(bytes, at + 0x4c)); node.y = floatValue(readWord(bytes, at + 0x50)); }
         let serial = Number(row[4]); const calls = []; let interrupted = false;
         const nodeOf = (token) => { if (token < BUDGET_NODES || (token - BUDGET_NODES) % 192 || (token - BUDGET_NODES) / 192 >= nodes.length) throw new RangeError('최초 예산 노드 토큰 범위'); return nodes[(token - BUDGET_NODES) / 192]; };
+        // Push/Attach 호출을 기록하고 입력에 따라 노드를 바꾸거나 중단시키는 가짜 효과이다.
         const effect = (attach, token, x = 0, y = 0, parent = 0, mode = 0) => {
             calls.push(`${attach ? 'A:' : 'P:'}${token}${attach ? `:${x}:${y}:${parent}:${mode}` : ''}`); const node = nodeOf(token);
             if (Number(row[1])) { node.depth = attach ? 0xfedcba98 : 0x89abcdef; if (!attach) { node.x = floatValue(0xc2300000); node.y = floatValue(0x42b00000); serial = 0xfedcba98; } }
@@ -43,6 +52,7 @@ test('StormPowerRefresh 원본 10.78 120행: 현재 serial 조회와 Push/Attach
         // 원문 store 가 접근한 실제 표현만 전체 입력 버퍼에 되돌린다.
         for (let i = 0; i < nodes.length; i += 1) { const at = i * 192; putWord(bytes, at + 0x30, nodes[i].depth); putWord(bytes, at + 0x4c, floatBits(nodes[i].x)); putWord(bytes, at + 0x50, floatBits(nodes[i].y)); }
         const problems = []; if (hex(bytes) !== row[7]) problems.push('nodes'); if (serial !== Number(row[8])) problems.push('serial'); if ((calls.join(';') || '-') !== row[9]) problems.push('calls'); if (interrupted !== (row[10] === '1')) problems.push('stopped');
+        // 실행 뒤 등록표가 원본 결과와 한 칸이라도 다르면 문제로 기록한다.
         for (let i = 0; i < entries.length; i += 1) if (entries[i] !== readWord(registry, i * 4)) { problems.push('registry'); break; }
         if (problems.length) failures.push(`${index}: ${problems.join(',')}`);
     }
@@ -52,6 +62,7 @@ test('StormPowerRefresh 원본 10.78 120행: 현재 serial 조회와 Push/Attach
 test('MetaImageGump 원본 10.78 326행: 기본 생성·크기·부착 축소·가상 출력의 기하 비트와 호출 인자/순서가 두 정밀도 모두 일치한다', () => {
     const table = rows('meta-image-x86.tsv'); const failures = [];
     assert.equal(table.length, 326);
+    // MetaImage 노드 관측 326행을 재생해 원본과 비교한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 24, `행 ${index}`);
         const image = new RawImage(); const width = Number(row[1]) | 0; const height = Number(row[2]) | 0;
@@ -80,6 +91,7 @@ test('MetaImageGump 원본 10.78 326행: 기본 생성·크기·부착 축소·�
 test('MetaImageList 원본 10.78 514행: 목록 전체 tail/자식 기하/호출 순서와 실제 MetaImage 자식이 생성·부착·히트·입력·그리기·ID·이미지·삭제·추가·소멸에서 일치한다', () => {
     const table = rows('meta-image-list-x86.tsv'); const failures = [];
     assert.equal(table.length, 514);
+    // MetaImage 목록 관측 514행을 재생해 원본과 비교한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 26, `행 ${index}`);
         const node = new MetaImageListNode(); node.count = 0x5a5a5a5a; node.ids.fill(0x5a5a5a5a); node.cellHeight = node.cellWidth = floatValue(0x5a5a5a5a);
@@ -87,6 +99,7 @@ test('MetaImageList 원본 10.78 514행: 목록 전체 tail/자식 기하/호출
         const base = (token) => { if (token === 1) return node; return token >= 100 && token < 122 ? children[token - 100] : null; };
         const factory = new GumpCreate(state, { node: base }); const life = new GumpLifetime(state, new GumpLifetimeState(), { node: base });
         const prepare = (i) => { const w = [224, 6, 112][i % 3]; const h = [112, 4, 224][i % 3]; if (images[i].width() === 0) images[i].convert({ width: w, height: h, pixels: new Uint8Array(w * h).fill(7) }, false); };
+        // 부착 호출을 기록하고 자식 좌표와 부모를 설정하는 가짜 부착 장치이다.
         const attachBase = (token, x, y, parent) => {
             trace.push(`attach:${token === 1 ? 'list' : token - 100}:${floatBits(x)}:${floatBits(y)}`); const current = base(token); current.x = x; current.y = y; current.parent = parent;
             if (token === 1 && Number(row[13]) === 1) { node.baseWidth = 131.75; node.baseHeight = 99.5; }
@@ -120,6 +133,7 @@ test('MetaImageList 원본 10.78 514행: 목록 전체 tail/자식 기하/호출
         putWord(tail, 0, node.count); putWord(tail, 0xac, node.selection >>> 0); putWord(tail, 0xb0, node.columns >>> 0); putWord(tail, 0xb4, floatBits(node.cellHeight)); putWord(tail, 0xb8, floatBits(node.cellWidth));
         // 실제 포인터만 Native 와 같은 논리 자식 순번으로 정규화한다.
         for (let i = 0; i < 21; i += 1) { putWord(tail, 4 + i * 4, node.images[i] ? node.images[i] - 99 : 0); putWord(tail, 0x58 + i * 4, node.ids[i]); }
+        // 자식 노드 22개의 배율·크기·좌표 7개 값을 비트 그대로 직렬화한다.
         for (let i = 0; i < 22; i += 1) { const child = children[i]; [child.scale, child.baseWidth, child.baseHeight, child.width, child.height, child.x, child.y].forEach((value, field) => putWord(geometry, i * 28 + field * 4, floatBits(value))); }
         const problems = []; if (returned !== Number(row[15])) problems.push('returned'); if (hex(tail) !== row[22]) problems.push('tail'); if (hex(geometry) !== row[23]) problems.push('geometry'); if ((trace.join(';') || '-') !== row[24]) problems.push('trace');
         if (floatBits(node.baseWidth) !== Number(row[16]) || floatBits(node.baseHeight) !== Number(row[17]) || node.flags !== Number(row[18]) || node.vtable !== Number(row[19])) problems.push('node');
@@ -133,6 +147,7 @@ test('MetaImageList 원본 10.78 514행: 목록 전체 tail/자식 기하/호출
 test('RawImage 원본 10.78 1,570행: 변환·crop·shape 인코딩·복사본·소멸의 전체 shape 바이트와 크기가 두 정밀도 모두 일치한다', () => {
     const lines = fs.readFileSync(new URL('../../cpppj/tests/fixtures/editor-image-x86.tsv', import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('name\t')).map((line) => line.split('\t')); const failures = [];
     assert.equal(lines.length, 1570);
+    // 편집기 Image 관측 1,570행을 재생해 원본과 비교한다.
     for (const [index, row] of lines.entries()) {
         assert.equal(row.length, 14, `행 ${index}`);
         const pixels = Uint8Array.from(Buffer.from(row[4], 'hex')); const width = Number(row[1]) | 0; const height = Number(row[2]) | 0; const image = new RawImage(); image.convert({ width, height, pixels }, Number(row[3]) !== 0);
@@ -152,8 +167,10 @@ test('RawImage 원본 10.78 1,570행: 변환·crop·shape 인코딩·복사본·
 test('TextClipboard 원본 10.78 880행: 읽기/쓰기의 용량·NUL 패딩·실패 장치별 호출 순서와 접근 실패(80행)가 일치한다', () => {
     const lines = fs.readFileSync(new URL('../../cpppj/tests/fixtures/text-clipboard-x86.tsv', import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('#')).map((line) => line.split('\t')); const failures = []; let faults = 0;
     assert.equal(lines.length, 880);
+    // 클립보드 관측 880행을 재생해 원본과 비교한다.
     for (const [index, row] of lines.entries()) {
         assert.equal(row.length, 8, `행 ${index}`);
+        // 행의 '이름=값' 목록을 장치 반환값 지정용 Map 으로 만든다.
         const flags = new Map(); for (const assignment of row[3].split(',')) { const at = assignment.indexOf('='); flags.set(assignment.slice(0, at), Number(assignment.slice(at + 1))); }
         const memory = new Uint8Array(1024).fill(0xa5); const trace = []; const flag = (name) => (flags.has(name) ? flags.get(name) : 1); const HANDLE = 0x12345678;
         const devices = {

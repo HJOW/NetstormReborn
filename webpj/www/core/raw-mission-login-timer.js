@@ -105,11 +105,13 @@ function formatPrintf(pattern, values) {
             continue;
         }
         let flags = '';
+        // 서식 문자열의 % 뒤 플래그 문자를 모두 모은다.
         while ('-+ #0'.includes(pattern[at]) && at < pattern.length) {
             flags += pattern[at];
             at += 1;
         }
         let width = '';
+        // 서식 지정의 폭 자릿수를 읽는다.
         while (at < pattern.length && pattern[at] >= '0' && pattern[at] <= '9') {
             width += pattern[at];
             at += 1;
@@ -118,6 +120,7 @@ function formatPrintf(pattern, values) {
         if (pattern[at] === '.') {
             at += 1;
             precision = '';
+            // 서식 지정의 폭 자릿수를 읽는다.
             while (at < pattern.length && pattern[at] >= '0' && pattern[at] <= '9') {
                 precision += pattern[at];
                 at += 1;
@@ -149,6 +152,7 @@ export class RawMissionLoginTimer {
     // 사용: 모든 참조/현재 조회 대상은 타이머보다 오래 살아야 한다. 필수 모드 조회 여섯 개는 생성 때 확인한다. (2026-11-11 WB04-E318)
     constructor(state, players, reads, hooks = {}) {
         if (!(players instanceof MissionLoginPlayerCounts) || !state) throw new TypeError('로그인 타이머의 상태/집계 누락');
+        // 타이머에 필요한 모드 조회 함수가 모두 있는지 확인한다.
         for (const name of ['savedGame', 'server', 'mission', 'missionPost', 'initialGeysers', 'checkingAssertions']) {
             if (typeof reads?.[name] !== 'function') throw new TypeError('로그인 타이머의 PATCH 현재 모드 조회 누락');
         }
@@ -302,6 +306,7 @@ export class RawMissionLoginTimer {
             if (pattern[at] !== '%') continue;
             at += 1;
             if (at < pattern.length && pattern[at] === '%') continue;
+            // 번역 서식의 플래그·폭·정밀도 문자를 건너뛴다.
             while (at < pattern.length && '-+ #0.0123456789'.includes(pattern[at])) at += 1;
             if (argument >= 4 || at === pattern.length || pattern[at] !== (argument === 2 ? 'd' : 's')) throw new TypeError('로그인 진행 번역의 네 인자 서식 오류');
             argument += 1;

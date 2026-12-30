@@ -3,6 +3,7 @@
 #include "client/GumpTextDraw.h"
 #include <chrono>
 
+// 이 파일 안에서만 쓰는 도우미다: GlyphFixture.
 namespace {
 using namespace netstorm::test::gumpraw;
 // 실제 FontStore가 조회하는 원본 캐시 파일 이름 구성이다. 검사 소유 임시 경로만 쓴다.

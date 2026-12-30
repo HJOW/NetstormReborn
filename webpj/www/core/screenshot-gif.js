@@ -34,6 +34,7 @@ export function screenshotPrimaryPalette(primary) {
     const rgb = new Uint8Array(768), view = new DataView(primary.buffer, primary.byteOffset, primary.byteLength);
     // 원래 색 번호 순서의 256개 기록을 방문한다.
     for (let color = 0; color < 256; color += 1) {
+        // 색 하나의 RGB 세 채널을 읽어 0~255 정수로 바꾼다.
         for (let channel = 0; channel < 3; channel += 1) {
             const scaled = view.getFloat64(color * 56 + 24 + channel * 8, true) * 255;
             if (!(scaled >= 0 && scaled <= 255)) throw new RangeError('스크린샷 primary RGB 범위');
@@ -48,6 +49,7 @@ export function encodeScreenshotGif(width, height, pitch, pixels, rgb) {
     if (!(width > 0) || !(height > 0) || width > 65535 || height > 65535 || pitch < width || pitch * (height - 1) + width > pixels.length || rgb.length !== 768) throw new RangeError('스크린샷 GIF 폭/높이/행 간격 범위');
     const output = [0x47, 0x49, 0x46, 0x38, 0x37, 0x61]; // 'GIF87a' — 투명·애니메이션 확장이 없는 단일 이미지 형식이다.
     const word = (value) => { output.push(value & 0xff, (value >>> 8) & 0xff); };
+    // GIF 화면 크기와 256색 팔레트를 출력에 쓴다.
     word(width); word(height); output.push(0xf7, 0, 0); for (const byte of rgb) output.push(byte);
     output.push(0x2c); word(0); word(0); word(width); word(height); output.push(0, 8);
     const compressed = [], dictionary = new Map();
@@ -55,6 +57,7 @@ export function encodeScreenshotGif(width, height, pitch, pixels, rgb) {
     // 현재 폭으로 코드를 LSB 부터 쓰고 디코더의 한 항목 늦은 폭 증가에 맞춘다.
     const emit = (code) => {
         bits = (bits | (code << bitCount)) >>> 0; bitCount += codeWidth;
+        // 8비트가 모일 때마다 한 바이트씩 압축 출력에 내보낸다.
         while (bitCount >= 8) { compressed.push(bits & 0xff); bits >>>= 8; bitCount -= 8; }
         if (next === (1 << codeWidth) && codeWidth < 12) codeWidth += 1;
     };
@@ -62,6 +65,7 @@ export function encodeScreenshotGif(width, height, pitch, pixels, rgb) {
     let prefix = pixels[0], first = true;
     // 행 패딩을 건너뛰고 논리 화면의 위에서 아래로 방문한다.
     for (let y = 0; y < height; y += 1) {
+        // 한 행의 픽셀을 차례로 읽어 LZW 사전으로 압축한다.
         for (let x = 0; x < width; x += 1) {
             if (first) { first = false; continue; }
             const byte = pixels[y * pitch + x], key = prefix * 256 + byte, found = dictionary.get(key);
@@ -75,6 +79,7 @@ export function encodeScreenshotGif(width, height, pitch, pixels, rgb) {
     // GIF 최대 255바이트 서브 블록으로 나눈다.
     for (let offset = 0; offset < compressed.length; offset += 255) {
         const count = Math.min(255, compressed.length - offset); output.push(count);
+        // GIF 하위 블록에 압축 데이터를 최대 255바이트씩 옮긴다.
         for (let index = 0; index < count; index += 1) output.push(compressed[offset + index]);
     }
     output.push(0, 0x3b);

@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FinishEditorWorld 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Signed, Read 등.
 namespace {
 constexpr std::uint32_t kStride=50,kType=10,kState=11,kX=14,kY=18; // 10.78raw슬롯의실제폭/필드위치다.
 constexpr double kInt64Boundary=9223372036854775808.0; // 실제__ftol의signed64불확정값경계다.

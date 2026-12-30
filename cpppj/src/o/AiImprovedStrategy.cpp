@@ -6,6 +6,7 @@
 #include <limits>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SelectAiPolicy, AiPolicyName, ClassifyAiTarget 등 함수가 있다.
 namespace netstorm::o {
 namespace { // 이 파일에서만 쓰는 상수와 도우미다.
 // 공격 계획의 표적이 아닌 TYPE flags2 비트다(섬 2, 다리 4, 폭탄 0x100, guy 0x400, fringe 0x1000, 매장물 0x2000, 수정 0x8000, edgefarm 0x80000,
@@ -13,6 +14,7 @@ namespace { // 이 파일에서만 쓰는 상수와 도우미다.
 constexpr std::uint32_t kIgnoredFlags = 0x2U | 0x4U | 0x100U | 0x400U | 0x1000U | 0x2000U | 0x8000U | 0x80000U | 0x100000U | 0x400000U | 0x1000000U | 0x2000000U | 0x10000000U | 0x40000000U;
 // 거점 후보의 여덟 방위 단위 벡터다(동부터 45도 간격). 대각선 성분은 1/sqrt(2)의 고정 근삿값이다.
 constexpr double kDiagonal = 0.7071067811865476;
+// 거점 후보 위치를 만들 때 쓰는 여덟 방위의 단위 벡터 표이다.
 constexpr std::array<std::array<double, 2>, 8> kDirections{{{1.0, 0.0}, {kDiagonal, kDiagonal}, {0.0, 1.0}, {-kDiagonal, kDiagonal}, {-1.0, 0.0}, {-kDiagonal, -kDiagonal}, {0.0, -1.0}, {kDiagonal, -kDiagonal}}};
 // hpPerSec이 없는 새집(group 3)의 화력 대용값이다. 비행체 한 무리의 지속 피해를 낮게 잡은 값이다.
 constexpr float kAviaryDps = 8.0F;
@@ -281,6 +283,7 @@ std::optional<double> ScoreAiFootholdPoint(const AiImprovedWorld& world, const A
     static_cast<void>(target); RouteCache route; bool detour{};
     return ScorePoint(world, note, x, y, weights, reason, route, detour);
 }
+// 이 파일 안에서만 쓰는 도우미다: ScorePoint.
 namespace {
 // 지도 가장자리·이미 확보한 위치·손실 상한·경로를 차례로 걸러 낸 뒤 점수를 계산한다.
 std::optional<double> ScorePoint(const AiImprovedWorld& world, const AiImprovedTargetNote& note, double x, double y, const AiImprovedWeights& weights, AiImprovedReason& reason, RouteCache& route, bool& detour) {

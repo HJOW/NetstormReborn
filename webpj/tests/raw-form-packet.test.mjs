@@ -23,6 +23,7 @@ function makeScene() {
     const pool = new SidPool(24000, { server: true });
     const forms = new SquidForms(pool);
     const sids = { form: 20000, other: 20001, other2: 20002 };
+    // 검사에 쓸 Form SID 세 개를 Form 목록에서 확보한다.
     for (const sid of Object.values(sids)) forms.take(1, sid);
     // 상대 Form 의 getter 는 실제 생성자 가상 표와 현재 부모 WORD(+16)를 읽는다.
     for (const sid of [sids.other, sids.other2]) {
@@ -115,6 +116,7 @@ test('Form 패킷: 삭제의 헤더 선기록과 client SID 진단 복귀', () =
     seen.length = 0;
     stamp.sid = 20000;
     stamp.token = 0x7777;
+    // 여러 SID 의 삭제 패킷에 SID 가 그대로 쓰이고 콜백이 없는지 확인한다.
     for (const sid of [0, 4, 15000, 20000]) {
         const out = new Uint8Array(8);
         writer.writeDeletion(sid, 0, out, (...args) => { seen.push(args); });
@@ -134,7 +136,9 @@ test('Form 패킷: 미복원 가상 표와 client 부모·server assert 거부',
     const packet = new Uint8Array(32);
     // 다른 Form 가상+54 writer 는 미복원이다(Gump/Process 와 알 수 없는 표).
     const raw = pool.allocated(sids.form);
+    // Form 슬롯의 첫 4바이트에 주어진 가상 표 주소를 little endian 으로 쓴다.
     const setTable = (table) => { for (let index = 0; index < 4; index += 1) raw[index] = (table >>> (8 * index)) & 0xff; };
+    // 복원되지 않은 가상 표마다 writeData 가 거부하는지 확인한다.
     for (const table of [SQUID_FORM_VTABLES.gump, SQUID_FORM_VTABLES.process, 0x12345678]) {
         setTable(table);
         assert.throws(() => writer.writeData(sids.form, packet), /미복원/);

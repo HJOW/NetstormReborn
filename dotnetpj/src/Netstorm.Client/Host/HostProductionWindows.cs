@@ -178,6 +178,7 @@ public sealed partial class HostProductionWindows : IDisposable
     /// <summary>같은 실제 owner로만 파생을 할당한다.</summary>
     private uint Allocate(GumpCreateNode node) => _tree.WithNodeOwner(this, () => _tree.AllocateNode(node));
     /// <summary>현재 같은 자식 우선 Kill을 실행한다.</summary>
+    // 자식 노드가 없어질 때까지 첫 자식을 제거한다.
     private void ClearChildren(uint token) { while (_tree.Node(token)!.Child != 0) _tree.Lifetime.Kill(_tree.Node(token)!.Child); }
     /// <summary>현재 원문 전역을 읽고 생성 범위 밖에서만 설정을 다시 읽는다.</summary>
     private void Prepare() { _imageState.LocalOwner = _context.Gameplay.Player.BattleOwner; _globals.BridgeType = _context.Storage.Links.BridgeType; if (!_constructing) _globals.StockEnabled = unchecked((uint)_devices.ConfigInt("useProductTimers", 1)); }

@@ -3,6 +3,7 @@
 #include "client/GumpEvents.h"
 #include "client/GumpTree.h"
 
+// 이 파일 안에서만 쓰는 도우미다: Response, EventScene.
 namespace {
 using namespace netstorm::test::gumpraw;
 // 선택/전달 기대값은 실제 세 PE의 전체 몸체 관찰만 읽는다.
@@ -137,7 +138,9 @@ void Create(EventScene& scene) {
 
 // 기본 필터/경계/전체 트리/콜백 당시 상태와 반환을 판본별로 독립 대조한다.
 TEST_CASE(GumpEvents_Native1078) { Replay("originals"); }
+// CD 판 원본의 커서 선택 결과를 재생해 대조한다.
 TEST_CASE(GumpEvents_NativeCd) { Replay("originalCD"); }
+// 10.37 판 원본의 커서 선택 결과를 재생해 대조한다.
 TEST_CASE(GumpEvents_Native1037) { Replay("original1037"); }
 
 // 동일 노드의 위치/깊이와 실제 지연 삭제가 후속 커서 선택에도 즉시 반영된다.

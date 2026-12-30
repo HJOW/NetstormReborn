@@ -3,6 +3,7 @@
 #include "client/GumpCreate.h"
 #include "client/InputEvent.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 HudChatNode, HudChatGeometryHooks, HudChatGeometry 형식이 있다.
 namespace netstorm::client {
 // 원본0x13cBYTE ChatWindow의 기본 Gump와 +a0..138 상태다.
 struct HudChatNode : GumpCreateNode {

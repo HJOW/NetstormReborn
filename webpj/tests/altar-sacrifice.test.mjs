@@ -21,7 +21,9 @@ import { VTABLE, hex, joinEffects, forbid, progressScene } from './dais-support.
 
 // 원본 관측 10.78(originals) 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-13 WB04-E368)
 const readOriginals = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name))?.filter((row) => row[0] === 'originals') ?? null;
+// 제단 희생 처리의 원본 10.78 관측 행이며 fixture 가 없으면 null 이다.
 const altarRows = readOriginals('altarsacrifice-x86.tsv');
+// 다이스 진행 처리의 원본 10.78 관측 행이며 fixture 가 없으면 null 이다.
 const progressRows = readOriginals('daisprogress-x86.tsv');
 
 // 마지막 Damageable 진입 경계에서 검사만 중단시키는 표식이다. 그 전체 삭제를 완료로 표시하지 않는다. (2026-11-13 WB04-E368)
@@ -44,6 +46,7 @@ function altarScene(input, kind) {
         validateBase: isAltar
             ? (sid, flags) => {
                 effects.push(`B:${sid},${flags}`);
+                // 가상 피해 전처리가 불린 순간의 관련 풀 슬롯 다섯 칸을 hex 로 남긴다.
                 for (const slot of [5, 6, 7, 8, 10]) boundaryImages.push(hex(pool.slot(slot)));
                 throw new AltarBodyEnd('경계');
             }
@@ -107,6 +110,7 @@ test('AltarSacrifice: 원본 10.78 altarsacrifice 1,435행의 반환 비트·효
         // 관측의 Q 항목은 제단 24 Form 조회이며 실제 Host 조회와 완료 횟수로 확인하고 효과열에서는 분리한다.
         const expected = [];
         let formQueries = 0;
+        // 원본이 기록한 효과 목록을 차례로 읽어 웹의 기대 효과 목록을 만든다.
         for (const effect of row[3].split(';')) {
             if (effect.startsWith('Q:')) {
                 formQueries += 1;
@@ -224,6 +228,7 @@ function pureAltar(slots, ctl = {}) {
 test('runAltarRegular: 20·22 는 방향 14 에서만 ±1 진행하고 22 의 구간 끝은 +1 로 되돌리며 23 은 payload, 그 밖은 Damageable 이다', () => {
     // 방향이 14(프레임 0x102 'O')가 아니면 진행하지 않고 0 이다.
     for (const event of [20, 22]) {
+        // 방향 14가 아닌 프레임들을 넣어 제단이 진행하지 않고 0을 돌려주는지 확인한다.
         for (const frame of [0, 1, 2, 3, 0x100, 0x101]) {
             const w = pureAltar({ 10: { type: 1, frame } });
             assert.equal(w.run(10, event, 0, 1.5), 0, `이벤트 ${event} 프레임 ${frame}`);
@@ -246,6 +251,7 @@ test('runAltarRegular: 20·22 는 방향 14 에서만 ±1 진행하고 22 의 �
     const same = pureAltar({ 10: { type: 1, frame } });
     assert.equal(same.run(10, 23, 3, 0.75), 0.75);
     assert.deepEqual(same.log, ['dais']);
+    // 제단이 직접 처리하지 않는 사건 번호들이 다이스와 피해 처리로 위임되는지 확인한다.
     for (const event of [19, 25, 0x400]) {
         const w = pureAltar({ 10: { type: 1, frame } });
         assert.equal(w.run(10, event, 5, 0.5), 7);
@@ -262,6 +268,7 @@ test('runAltarRegular: 프레임 DWORD 는 부호 있는 네 바이트 전체로
         const w = pureAltar({ 10: { type: 1, frame } });
         assert.throws(() => w.run(10, 20, 0, 1), RangeError, `프레임 ${frame}`);
     }
+    // 방향 TYPE 물리 범위를 벗어난 타입 번호는 RangeError 로 거부되는지 확인한다.
     for (const type of [188, 255]) {
         const w = pureAltar({ 10: { type, frame: 0 } });
         assert.throws(() => w.run(10, 20, 0, 1), (error) => error instanceof RangeError && /방향 TYPE 물리 범위/.test(error.message), `TYPE ${type}`);
@@ -300,6 +307,7 @@ test('runAltarRegular: 21 은 자동 해방(권한·포획 사제·동맹)을 �
 
 test('runAltarRegular: 21 의 탈출 확률·20/22 선택·소리 선택표·다음 지연을 난수 인자와 함께 확인한다', () => {
     const base = (dais) => ({ 10: { type: 1, frame: 3 }, 20: { type: 2, frame: 0, x: 45.5, y: 46.25, owner: 2 }, ...(dais ? {} : {}) });
+    // 지정한 난수·다이스 조건으로 제단 정기 사건 21을 실행하고 장면과 결과를 돌려준다.
     const run = (ctl, slots = base(true)) => {
         const w = pureAltar(slots, { dais: 20, boss: false, ...ctl });
         const result = w.run(10, 21, 0, 9);
@@ -320,7 +328,9 @@ test('runAltarRegular: 21 의 탈출 확률·20/22 선택·소리 선택표·다
     const centerY = Math.fround(46.25 - 3);
     const chains = ['chainRattle23.wav', 'chainRattle24.wav', 'chainRattle25.wav', 'chainRattle26.wav', 'chainRattle27.wav'];
     const struggles = ['priestStruggleFade01.wav', 'priestStruggleFade02.wav', 'priestStruggleFade03.wav'];
+    // 사슬 소리 다섯 종류를 차례로 고르게 하여 각 경우의 소리 선택을 확인한다.
     for (let chain = 0; chain < 5; chain += 1) {
+        // 난수 경계값마다 사제 몸부림 소리 셋 중 어느 것이 선택되는지 확인한다.
         for (const [roll, struggle] of [[0, 0], [999, 0], [1000, 1], [1999, 1], [2000, 2], [2999, 2]]) {
             const w = run({ riQ: [99999, chain, roll], rfQ: [0] });
             const sounds = w.log.filter((entry) => entry.startsWith('snd:'));
@@ -354,6 +364,7 @@ test('runAltarRegular: 21 의 탈출 확률·20/22 선택·소리 선택표·다
 
 test('runAltarRegular: 24 는 빈 프레임 다이스를 삭제하거나 진행/이탈/붕괴 소리를 내고 구간 끝에서 포획 삭제·폭발·프레임을 정한다', () => {
     const slots = { 10: { type: 1, frame: 0, x: 12.5, y: 13.75 }, 20: { type: 2, frame: 0, x: 45.5, y: 46.25 }, 30: {} };
+    // 지정한 조건과 count·payload 로 제단 정기 사건 24를 실행하고 장면과 결과를 돌려준다.
     const run = (ctl, extra = {}) => {
         const w = pureAltar({ ...slots, ...extra }, { dais: 20, boss: true, ...ctl });
         const result = w.run(10, 24, ctl.count ?? 0, ctl.payload ?? 0.5);
@@ -382,6 +393,7 @@ test('runAltarRegular: 24 는 빈 프레임 다이스를 삭제하거나 진행/
         if (count >= 3) assert.equal(w.log.find((entry) => entry.startsWith('ri:')), 'ri:0,100000');
         assert.equal(w.result, 0.5);
     }
+    // 실수 난수 값에 따라 붕괴 소리가 나거나 나지 않는지를 확인한다.
     for (const [roll, sounds] of [[0.25, 1], [0.5, 0], [0.75, 0]]) {
         const w = run({ advanceQ: [false], rfQ: [roll], payload: 0.5, count: 0 });
         assert.equal(w.log.filter((entry) => entry.startsWith('snd:')).length, sounds, `실수 ${roll}`);
@@ -428,11 +440,13 @@ const rebuild = (scene, hooks) => new RawAltarSacrifice(scene.world.pool, scene.
 
 // 제단(7)과 다이스(5)를 해시 사슬에서 빼 조회 결과가 비게 만든다(사슬 7 → 6 → 5 에서 5 를 뗀다). (2026-11-13 WB04-E368)
 const detachDais = (scene) => { put(scene.world.slots[6], 4, 0, 2); };
+// 제단의 다음 사슬 연결을 끊어 해시 조회에서 다이스가 잡히지 않게 만든다.
 const detachAltar = (scene) => { scene.world.hash.setBucket(1, 40.75, 41.25, 6); put(scene.world.slots[7], 4, 0, 2); };
 
 test('RawAltarSacrifice: 생성자는 10.78 풀과 여덟 협력 부품의 같은 풀·188칸 표를 확인한다', () => {
     const a = altarScene(plain(), 'altar');
     const b = altarScene(plain(), 'altar');
+    // 일부 협력 부품만 바꿔 끼워 RawAltarSacrifice 를 새로 만드는 도우미이다.
     const parts = (swap = {}) => {
         const w = a.world;
         const p = { pool: w.pool, hash: w.hash, types: w.types, frames: w.frames, footprint: w.footprint, rune: w.rune, ritual: w.ritual, carrier: w.carrier, dais: w.dais, advance: a.advance, host: w.host, damageable: a.damageable, ...swap };
@@ -440,6 +454,7 @@ test('RawAltarSacrifice: 생성자는 10.78 풀과 여덟 협력 부품의 같�
     };
     assert.ok(parts().pool === a.world.pool);
     const alien = { footprint: b.world.footprint, rune: b.world.rune, ritual: b.world.ritual, carrier: b.world.carrier, dais: b.world.dais, advance: b.advance, host: b.world.host, damageable: b.damageable };
+    // 다른 장면의 협력 부품을 하나씩 섞으면 생성자가 TypeError 를 내는지 확인한다.
     for (const name of Object.keys(alien)) assert.throws(() => parts({ [name]: alien[name] }), TypeError, name);
     assert.throws(() => parts({ pool: { ...a.world.pool, edition: 'cd1072' } }), TypeError);
     assert.throws(() => parts({ types: a.world.types.slice(0, 187) }), TypeError);
@@ -452,6 +467,7 @@ test('RawAltarSacrifice: 생성자는 10.78 풀과 여덟 협력 부품의 같�
 test('RawAltarSacrifice.handles/handle: 실제 제단 가상표만 받고 사건은 제단 정기 분기로 분배한다', () => {
     const s = altarScene(plain({ event: 23 }), 'altar');
     assert.equal(s.altar.handles(7), true);
+    // 제단이 아닌 슬롯 번호들은 handles 가 거짓을 돌려주는지 확인한다.
     for (const sid of [5, 6, 9]) assert.equal(s.altar.handles(sid), false);
     put(s.world.slots[9], 0, PATCH_ALTAR_VTABLE + 1);
     assert.equal(s.altar.handles(9), false);
@@ -540,6 +556,7 @@ test('RawAltarSacrifice.escapeFrame: count 0~2 는 방향 글자 첫 번호 + co
     };
     // count 1·2: 현재 프레임의 방향 글자 구간 첫 번호 + count 이다(가상 count 는 읽지 않는다).
     for (const [frame, first] of [[0, 0], [9, 8], [20, 16], [30, 24], [33, 32], [45, 40], [100, 48]]) {
+        // count 1과 2에서 지정되는 프레임이 방향 구간 첫 번호에 count 를 더한 값인지 확인한다.
         for (const count of [1, 2]) {
             const w = sceneWith(frame, 99);
             w.custom.escapeFrame(5, count);
@@ -561,6 +578,7 @@ test('RawAltarSacrifice.escapeFrame: count 0~2 는 방향 글자 첫 번호 + co
     }
     // count 3 이상: 프레임을 지정하지 않고 현재 방향 글자 구간 길이 × 1000 을 상한으로 난수를 소비한다.
     for (const [frame, length] of [[0, 8], [9, 8], [20, 8], [100, 132]]) {
+        // count 가 3 이상이면 프레임은 지정하지 않고 난수만 소비하는지 확인한다.
         for (const count of [3, 4, 50]) {
             const w = sceneWith(frame, 0);
             w.custom.escapeFrame(5, count);
@@ -609,6 +627,7 @@ test('RawAltarSacrifice.releasePriest: 진단 세 곳(제단·투명 프레임·
     assert.throws(() => bare.altar.releasePriest(5), /해방 원문 진단 장치 미연결/);
     // 투명/희생 프레임(방향 12·11) 진단은 checking 이 켜졌을 때만 낸다. 제단 프레임: A(0..2) O(3..6) M(7..9) L(10..12) P(13..15).
     for (const [frame, diagnosed] of [[0, false], [3, false], [7, true], [9, true], [10, true], [12, true], [13, false]]) {
+        // debug 를 끄고 켠 두 경우로 사제 해방 때 진단 문구가 나오는 조건을 확인한다.
         for (const debug of [0, 1]) {
             const w = altarScene(plain({ altarFrame: frame }), 'altar');
             w.world.state.debug = debug;
@@ -642,6 +661,7 @@ test('RawAltarSacrifice.releasePriest: 진단 세 곳(제단·투명 프레임·
     assert.throws(() => lazy.altar.releasePriest(5), /표면 통지 미연결/);
     // 선택하지 않은 장치는 도달한 위치에서만 요구한다.
     const missing = altarScene(plain({ captured: 158 }), 'altar');
+    // 선택된 장치를 하나씩 없애고 사제 해방이 미연결 오류를 내는지 확인한다.
     for (const name of ['create', 'setOwner', 'pop', 'escapeEffect', 'destroy', 'playGlobal']) {
         assert.throws(() => rebuild(missing, { ...missing.hooks, [name]: undefined }).releasePriest(5), /제단의 선택된 실제 장치 미연결/, name);
     }
@@ -674,6 +694,7 @@ test('RawAltarSacrifice.releaseFromAltar: 다이스가 있으면 해방 → 제�
 });
 
 test('RawAltarSacrifice.daisPreDestroy: 실제 다이스 가상표만 받고 제단 24 완료는 삭제 flags 0x400000 일 때만, extra 9 관문 안에서는 아무 것도 하지 않는다', () => {
+    // 지정한 입력으로 daisPreDestroy 를 실행해 제단 몸체 경계에 닿는 장면을 돌려준다.
     const run = (input, flags) => {
         const s = altarScene(plain(input), 'altar');
         assert.throws(() => s.altar.daisPreDestroy(5, flags), AltarBodyEnd);
@@ -732,6 +753,7 @@ test('makeAltarSacrificeHooks: 실제 Frame/Host/Factory/Damageable/난수를 �
     assert.equal(limits.at(-1), 65536);
     // 다른 풀의 연결이 하나라도 있으면 거부한다.
     const alien = { pool: altarScene(plain(), 'altar').world.pool };
+    // 네 협력 부품 중 하나를 다른 풀의 것으로 바꾸면 훅 공장이 거부하는지 확인한다.
     for (const [index, parts] of [[0, [alien, host, factory, assets]], [1, [frame, alien, factory, assets]], [2, [frame, host, alien, assets]], [3, [frame, host, factory, alien]]]) {
         assert.throws(() => makeAltarSacrificeHooks(pool, ...parts, random, {}), TypeError, `연결 ${index}`);
     }

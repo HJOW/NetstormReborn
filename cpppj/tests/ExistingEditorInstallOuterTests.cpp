@@ -11,6 +11,7 @@
 #include <vector>
 using namespace netstorm::o;
 
+// 이 파일 안에서만 쓰는 도우미다: OuterStop, OuterDevices.
 namespace {
 // 마지막빈칸을보존해독립입력/관측을분리한다.
 std::vector<std::string> OuterFields(std::string_view text,char separator) {

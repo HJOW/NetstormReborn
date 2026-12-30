@@ -210,6 +210,7 @@ TEST_CASE(CampaignTestPlay_DifficultyMenuTargets) {
     CHECK(ExtremeDifficultyLabel(AiDifficulty::VeryEasy,7)=="아주 쉬움" && ExtremeDifficultyLabel(AiDifficulty::VeryHard,7)=="아주 어려움");
 }
 
+// 테스트 플레이 명령줄 옵션의 해석 결과와 지정하지 않았을 때의 비활성 상태를 검사한다.
 TEST_CASE(CampaignTestPlay_ParseOptions) {
     CampaignTestPlayOptions empty; CHECK(!empty.Active() && !ConfiguredCampaignTestPlay().Active()); // 지정 전 프로세스 설정은 비활성이다(일반 실행과 같다).
     CHECK(!ConfiguredCampaignTestPlay().followBattle && CurrentTestSpectator(&empty) == nullptr); // 일반 실행에서는 관전 카메라 판단기도 없다.
@@ -444,6 +445,7 @@ TEST_CASE(CampaignTestPlay_ActualAiPolicyDistribution) {
     CHECK(veryEasy.brains[1] == 0 && policy(veryEasy, 2) == "improved" && policy(veryEasy, 3) == "legacy");
     // 어려움/아주 어려움: 적 AI3만 개선이고 동맹 AI2는 기존이다. 11차 수치(시작 자금 가산)는 그대로 적용된다.
     const auto baseline = StartMission("GuardMyBack", std::nullopt, {});
+    // 어려움과 아주 어려움 난이도에서 적 AI만 개선 정책을 쓰고 시작 자금이 가산되는지 확인한다.
     for (const auto level : {3U, 5U}) {
         const auto mission = StartMission("GuardMyBack", std::nullopt, {}, level);
         CHECK(policy(mission, 2) == "legacy" && policy(mission, 3) == "improved" && mission.brains[1] == 0);

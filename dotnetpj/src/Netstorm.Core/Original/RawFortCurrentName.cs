@@ -1,3 +1,4 @@
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortNameBufferLookup, FortPathSpec, FortSamePath 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>0055b490가 현재 가리키는 NUL 쓰기 버퍼를 빌린다. 이름 값을 복제하지 않는다.</summary>

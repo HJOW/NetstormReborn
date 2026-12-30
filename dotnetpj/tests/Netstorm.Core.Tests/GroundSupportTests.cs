@@ -3,6 +3,7 @@ using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 GroundSupportTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>발밑 다리 붕괴·허공 사제 복귀·공중 구조와 지상 점유의 경계를 실제 타입으로 검증한다.</summary>

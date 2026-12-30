@@ -24,15 +24,22 @@ const file = new URL('./fixtures/asset-deletion-cpp-20261207.tsv', import.meta.u
 const bytes = fs.readFileSync(file);
 const metadata = JSON.parse(fs.readFileSync(new URL(file.href + '.json'), 'utf8'));
 const rows = bytes.toString('utf8').trimEnd().split('\n').map(line => line.split('\t'));
+// '-'는 빈 문자열, 그 밖에는 16진수를 UTF-8로 푸는 함수이다.
 const decode = value => value === '-' ? '' : Buffer.from(value, 'hex').toString('utf8');
+// 시험에 쓰는 실제 게임 자산 표와 데이터베이스이다.
 const real = realCaptureAssets();
+// 자산 삭제를 시험할 GameAssets 객체이다.
 const assets = new GameAssets(real.table, real.database);
 
 // 비정렬 WORD/DWORD와 float 비트를 원문 폭으로 읽고 쓴다.
 const put = (raw, at, value) => new DataView(raw.buffer, raw.byteOffset + at, 4).setUint32(0, value >>> 0, true);
+// 지정 위치에 WORD를 리틀 엔디언으로 쓰는 함수이다.
 const put16 = (raw, at, value) => new DataView(raw.buffer, raw.byteOffset + at, 2).setUint16(0, value, true);
+// 지정 위치의 DWORD를 읽는 함수이다.
 const read = (raw, at) => new DataView(raw.buffer, raw.byteOffset + at, 4).getUint32(0, true);
+// 지정 위치의 WORD를 읽는 함수이다.
 const word = (raw, at) => raw[at] | (raw[at + 1] << 8);
+// float 값을 저장 비트 DWORD로 바꾸는 함수이다.
 const bits = value => {
     const view = new DataView(new ArrayBuffer(4));
     view.setFloat32(0, value, true);
@@ -93,7 +100,7 @@ function scene(setup = 'full') {
         startConstruction: sid => { s.trace += `sc:${sid};`; },
         destroy: (sid, flags) => { s.trace += `legacyDestroy:${sid}:${flags};`; return false; },
     });
-    // E1835부터 공개 장기 Host 기본 writer는 저장소가 소유한다(WriteDefaultForm).
+    // 공개 장기 Host 기본 writer는 저장소가 소유한다(WriteDefaultForm). (E1835부터)
     Object.assign(storage.links, { bridgeType: 82, islandType: 94, stalagType: 95, connectorType: 155, noIslandType: 157 });
     s.damage = {
         finder, allowedGenus: s.allowed,
@@ -144,6 +151,7 @@ function asset(storage, table, owner = 1, x = 100, y = 100, extra = 0) {
 }
 // Player 기록의 지정 소유자 DWORD를 읽고 쓰는 원문 위치다.
 const playerPut = (s, at, value) => put(s.records, 0xb4 + at, value);
+// Player 기록의 지정 위치 DWORD를 읽는 함수이다.
 const playerRead = (s, at) => read(s.records, 0xb4 + at);
 // 예외 문구의 플랫폼 차이는 따로 두고 반환·예외 유무·효과 전체·부분 상태를 대조한다.
 function compare(row, result, error, trace, state, extra = '') {
@@ -348,6 +356,7 @@ test('CPP 미연결 장치와 중복 등록은 실제 선택 경계에서 거부
         };
         // CPP probe는 모든 호출 뒤 오류를 출력하므로 같은 실제 호출 순서를 보존한다.
         const errors = Object.fromEntries(Object.entries(checks).map(([name, work]) => [name, capture(work)]));
+        // unb_ 오류 사례마다 예외 여부와 부분 효과 기록을 대조한다.
         for (const row of rows.filter(row => row[0] === 'err' && row[1].startsWith('unb_'))) {
             assert.equal(Boolean(errors[row[1]]), row[3] === 'ERR', row[1]);
             assert.equal(s.trace, decode(row[4]), row[1] + ' partial');

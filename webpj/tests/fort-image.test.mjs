@@ -40,11 +40,13 @@ function fortInput(profile, seed, count, flag) {
     if (profile >= 100) {
         fort = parseFort(archive.read(`\\d\\${FORT_NAMES[profile - 100]}.fort`), types);
         if (seed & 1) {
+            // seed가 홀수면 섹션을 13개까지 채우고 13번째 섹션에 표식 바이트를 넣는다.
             while (fort.sections.length < 13) fort.sections.push(new Uint8Array(0));
             fort.sections[12] = Uint8Array.of(0xa0, profile & 255, seed & 255, 0, 0xfe);
         }
     } else {
         fort = { sections: [], flag: 0 };
+        // 프로필에 따른 크기와 바이트 패턴으로 시험용 섹션을 만들어 쌓는다.
         for (let index = 0; index < count; index += 1) {
             const size = profile === 0 ? 0 : profile === 1 ? (index * 7 + seed) % 17 : profile === 2 && index === 34 ? 32696 : profile === 3 && index === 34 ? 32695 : 0;
             // BYTE 패턴은 각 현재 stream 의 독립 입력이다.
@@ -65,6 +67,7 @@ function checkAllocation(image) {
 test('Fort 이미지: 원본 이미지 행 116개의 전체 바이트와 타입 개수 읽기·진단 순서가 같다', () => {
     const rows = readFileSync(FIXTURE, 'utf8').split(/\r?\n/).filter((line) => line !== '' && !line.startsWith('kind\t')).map((line) => line.split('\t'));
     let compared = 0;
+    // fixture에서 종류가 'I'인 행을 골라 직렬화 결과를 대조한다.
     for (const row of rows) {
         if (row[0] !== 'I') continue;
         assert.equal(row.length, 7);
@@ -85,6 +88,7 @@ test('Fort 이미지: 원본 이미지 행 116개의 전체 바이트와 타입 
 });
 
 test('Fort 이미지: 현재 raw 섹션 변경이 반영되고 해석 필드로 되돌리지 않으며 다시 읽으면 같은 섹션이다', () => {
+    // 여러 프로필에서 raw 섹션을 고친 뒤 저장 이미지가 그 변경을 반영하는지 확인한다.
     for (let profile = 100; profile < 108; profile += 1) {
         const fort = fortInput(profile, 0, 35, 0);
         const hooks = { typeCount: () => 188 };

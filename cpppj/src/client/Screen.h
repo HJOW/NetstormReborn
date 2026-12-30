@@ -15,6 +15,7 @@
 #include <vector>
 
 namespace netstorm::o { class BaseFileSystem; } // 파일 전용 팔레트 입구가 현재 VFS를 빌린다.
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 PaletteColor, GamePalette, ScreenColor 등 형식이 있다.
 namespace netstorm::client {
 // 팔레트 색 하나의 RGB 성분이다.
 struct PaletteColor { /* red: RGB 색의 빨강 성분(0~255). */ /* green: RGB 색의 초록 성분(0~255). */ /* blue: RGB 색의 파랑 성분(0~255). */ std::uint8_t red{}, green{}, blue{}; };
@@ -73,6 +74,7 @@ ScreenRect FitScreenPresentation(int width,int height,int clientWidth,int client
 ScreenPoint MapScreenPresentationPoint(ScreenPoint point,ScreenRect output,int width,int height);
 // 같은 전체 표면의 배율/위상으로 dirty 출력 클립만 확장한다.
 ScreenRect MapScreenPresentationRect(ScreenRect rect,ScreenRect output,int width,int height);
+// 초기 창 위치 설정과 화면·창 크기로 창의 시작 좌표를 정한다.
 ScreenPoint InitialWindowPosition(int initWindowPos, int desktopWidth, int desktopHeight,
     int windowWidth, int windowHeight, ScreenPoint current);
 
@@ -87,23 +89,29 @@ struct IndexedImage; // 표시 전용 커서 그림은 원본 논리 화면과 �
 // 종류 3·4·5(DirectDraw 주·보조·오프스크린 표면)는 옮기지 않았다.
 class ScreenSurface {
 public:
+    // 화면 표면의 종류로 DIB 섹션과 창 장치 문맥을 구별한다.
     enum class Kind { Dib = 1, DeviceContext = 2 };
     // 원본 FUN_004a05a0. DIB는 referenceDc의 팔레트를 가리키는 8비트 위→아래 DIB 섹션을 만들어 dc에 선택한다.
     ScreenSurface(Kind kind, int width, int height, NativeHandle dc, NativeHandle referenceDc);
     // 원본 FUN_004a0850: 비트맵과 머리 정보를 지운다.
     ~ScreenSurface();
+    // 표면의 GDI 자원을 소유하므로 복사 생성을 금지한다.
     ScreenSurface(const ScreenSurface&) = delete;
+    // 표면의 GDI 자원을 소유하므로 복사 대입을 금지한다.
     ScreenSurface& operator=(const ScreenSurface&) = delete;
     // 원본 FUN_004a0320: 장치 문맥.
     NativeHandle Dc() const;
     // 원본 FUN_004a08b0 / 004a0950: 픽셀 버퍼(DIB만). 창 표면은 널이다.
     std::uint8_t* Lock();
+    // Lock으로 얻은 표면 잠금을 반납한다.
     void Unlock();
     // 원본 FUN_004a0a60의 GDI 경로: source의 [left,right)×[top,bottom)을 (x,y)에 BitBlt 한다.
     void BlitFrom(int x, int y, const ScreenSurface& source, int left, int top, int right, int bottom);
     // 원본 +0x14 폭, +0x10 높이, +0x18 줄 간격(원본은 폭과 같게 둔다).
     int Width() const;
+    // 표면의 세로 픽셀 수를 돌려준다.
     int Height() const;
+    // 표면 한 줄의 바이트 간격을 돌려준다.
     int Pitch() const;
     const std::uint8_t* Pixels() const; // 호환 전체화면이 잠금 수를 바꾸지 않고 실제 DIB를 출력할 때만 읽는다.
 private:
@@ -129,8 +137,11 @@ class Screen {
 public:
     // 창(DAT_0054dbf4), 창의 장치 문맥(DAT_0054d960), 화면 크기(DAT_00531860·DAT_00531864).
     Screen(NativeHandle window, NativeHandle windowDc, int width, int height,std::uint32_t* paletteLoaded=nullptr); //Client실제DWORD는Screen재생성을넘어유지하며독립화면만local을쓴다.
+    // 화면이 만든 창 표면, 장치 문맥, 팔레트를 정리한다.
     ~Screen();
+    // 화면 장치를 소유하므로 복사 생성을 금지한다.
     Screen(const Screen&) = delete;
+    // 화면 장치를 소유하므로 복사 대입을 금지한다.
     Screen& operator=(const Screen&) = delete;
 
     // 원본 FUN_004a1270("init screen"): 창 표면, 메모리 장치 문맥, 빈 논리 팔레트를 만든다.
@@ -181,6 +192,7 @@ public:
     std::array<std::uint32_t,4> WeatherTints() const;
     // 원본 FUN_004a14e0 / 004a1550: 그리기 표면 잠금(중첩 횟수를 센다). 처음 잠글 때만 버퍼를 얻는다.
     std::uint8_t* Lock();
+    // 그리기 표면의 중첩 잠금을 한 단계 푼다.
     void Unlock();
     // 원본 FUN_004a1580: 그리기 자르기 영역. right·bottom은 포함하지 않는다.
     void SetClip(int left, int top, int right, int bottom);
@@ -198,6 +210,7 @@ public:
     void SetFrameQuality(bool enhanced);
     // 한 논리 프레임 동안의 부분·팔레트 출력을 모아 완성 화면 한 장으로 준비한다.
     void BeginFrameOutput();
+    // 모은 출력으로 표시할 완성 화면을 준비하고 성공 여부를 돌려준다.
     bool PrepareFrameOutput();
     // 준비한 중간/현재 BGRA만 표시한다. 게임 갱신·원본 그리기를 다시 실행하지 않는다.
     void PresentFrameOutput(bool midpoint);
@@ -214,7 +227,9 @@ public:
 
     // 현재 화면 모드 플래그.
     std::uint32_t Flags() const;
+    // 화면의 가로 픽셀 수를 돌려준다.
     int Width() const;
+    // 화면의 세로 픽셀 수를 돌려준다.
     int Height() const;
     // 그리기 표면의 줄 간격(DAT_005c78f0).
     int Pitch() const;

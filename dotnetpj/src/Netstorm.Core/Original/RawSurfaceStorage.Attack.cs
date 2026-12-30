@@ -116,6 +116,7 @@ public sealed partial class RawSurfaceStorage
                 Iterate = (area, consume) =>
                 {
                     var finder = new RawSquidFinder(Pool, Hash, Types);
+                    // 영역 안 객체의 SID를 차례로 소비 함수에 넘긴다.
                     for (int current = finder.Begin(area, 1); current != 0; current = finder.Next()) consume(new Sid(unchecked((ushort)current)));
                 },
                 ReserveRegular = () => AllocateResourceRegular(),

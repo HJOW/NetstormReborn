@@ -24,17 +24,20 @@ void ConnectMaster(NativeMetaConnectedGlobals g,const NativeMetaConnectedHooks& 
     Need(h.connect)(9,{reinterpret_cast<const char*>(address.data()),address.size()},port); //같은44BYTE 경계만 넘긴다. 기존9 준비 비영의 조기 재사용 뒤에만 실제 TCP가 NUL/주소를 읽는다.
 }
 }
+// owner가 속한 전투의 8자리에서 주최자 표시 비트가 켜진 참가자를 찾고 없으면 -1이다.
 std::int32_t FindMetaBattleMaster(ClientChallengeGlobals& challenge,std::uint32_t owner) {
     const auto battle=Read(challenge.Participant(owner),0xa4);if (!battle) return -1;const auto current=challenge.Battle(battle);
     for (std::uint32_t slot=0;slot<8;++slot) { //참가자0을 건너뛴 뒤 현재 flags의bit4만 확인하며 별도 active 조건을 더하지 않는다.
         const auto candidate=Read(current,0x38+slot*4U);if (!candidate) continue;if (Read(challenge.Participant(candidate),0x64,1)&4U) return std::bit_cast<std::int32_t>(candidate);
     }return -1;
 }
+// 메타 로그인 결과 코드를 번역한 사유 문구로 바꾼다.
 std::string MetaLoginReason(std::int32_t code,const std::function<std::string(std::string_view)>& translate) {
     auto reason=Need(translate)("Unknown error");
     constexpr std::array<std::string_view,6> reasons{{"Unspecified reason","Login successful","Initial info sent","Player already logged in","Name length is bad","The server is full"}}; //PE005316b0의 여섯 포인터 뒤NULL로 끝나는 원문 표다.
     if (code>=0 && static_cast<std::size_t>(code)<reasons.size()) reason=reasons[static_cast<std::size_t>(code)];return Need(translate)(reason); //범위 밖도 선번역된 Unknown을 다시 번역하는 원문 순서다.
 }
+// 메타 서버 연결 State 28~33의 현재 단계를 처리한다.
 o::LocalMissionParentResult InstallNativeMetaConnectedState(std::uint32_t selected,NativeMetaConnectedGlobals g,const NativeMetaConnectedHooks& h) {
     if (selected<28 || selected>33 || g.state.current[0]!=selected) throw std::logic_error("메타 State28~33의 실제 current 계약");
     switch (selected) {

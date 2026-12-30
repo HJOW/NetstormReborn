@@ -10,6 +10,7 @@ namespace Netstorm.Client.Tests;
 [Collection("ErrorLogSerial")]
 public sealed class HostFortPreparedContractTests
 {
+    /// <summary>4x2 화면으로 입력과 프레임 구동기만 갖춘 최소 게임 객체를 만든다.</summary>
     private static ClientHostGame MinimalGame()
     {
         var screen = new Screen(4, 2);

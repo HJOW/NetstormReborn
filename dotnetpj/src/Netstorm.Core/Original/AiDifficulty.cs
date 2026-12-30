@@ -3,6 +3,7 @@
 // 2026-11-11 0.347에서 cpppj o/AiDifficulty.h/.cpp를 이식했고, 2026-12-22 CPP1493의 5단계·간헐천·해금 계약을 반영했다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiDifficultyLevel, DifficultyMissionResult, DifficultyUnlocks 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>

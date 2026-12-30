@@ -5,12 +5,14 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostPriestWorldLiveTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 같은 세션 저장소·화면 크기로 타일·객체 수집기를 묶는다.
 // 2026-11-26 1.068에서 R5-2d3용으로 추가했다.
 public sealed partial class HostPriestWorldLiveTests
 {
+    /// <summary>월드 그리기 시험용 해시, 객체 풀, 타입, 모양 저장소를 만든다.</summary>
     private static (RawSquidHash Hash, RawSidPool Pool, List<OriginalTypeRecord> Types, List<SquidDisplayShape> Shapes) DrawingStorage()
     {
         var hash = new RawSquidHash();
@@ -103,6 +105,7 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.Equal(1, session.CollectWorldDrawing(new(0, 0, 1024, 768)).Count);
     }
 
+    /// <summary>실제 게임 자산에서 지형 모양 DB와 타입, 그릴 타일 하나를 고른다.</summary>
     private static (Netstorm.Client.Display.ShapeDatabase Database, List<SquidDisplayShape> Shapes, IReadOnlyList<OriginalTypeRecord> Types, (uint Type, int Frame) Tile) RealTileAssets()
     {
         string? data = GameDataLocator.FindDataDirectory();
@@ -112,6 +115,7 @@ public sealed partial class HostPriestWorldLiveTests
         var database = new Netstorm.Client.Display.ShapeDatabase(shp);
         IReadOnlyList<OriginalTypeRecord> types = MissionFortLoad.LoadTypeTable(startup.Files).Types;
         var shapes = TerrainDisplayShapes.Build(MissionFortLoad.LoadTypeDefinitions(startup.Files), new Netstorm.Assets.ShapeDatabase(shp));
+        // 자산 타입 번호 70부터 훑어 그릴 수 있는 지형 타일을 찾는다.
         for (uint type = 70; type < (uint)types.Count; type++)
         {
             int block = (int)type - 70;
@@ -127,6 +131,7 @@ public sealed partial class HostPriestWorldLiveTests
                 continue;
             }
             var frames = database.Blocks()[block].Frames;
+            // 타입의 프레임을 훑어 특수 프레임이 아닌 것을 찾는다.
             for (int frame = 0; frame < frames.Count && frame < record.FrameCount; frame++)
             {
                 if (frames[frame].IsSpecial())
@@ -193,8 +198,10 @@ public sealed partial class HostPriestWorldLiveTests
         var record = types[(int)tile.Type];
         int left = 56 - record.HotspotX + shape.Rect.Left;
         int top = 50 - record.HotspotY + shape.Rect.Top;
+        // 디코드한 타일의 행을 돌며 화면 픽셀과 비교한다.
         for (int row = 0; row < decoded.Height; row++)
         {
+            // 타일 한 행의 픽셀이 불투명하면 색이, 투명하면 0이 그려졌는지 확인한다.
             for (int column = 0; column < decoded.Width; column++)
             {
                 int at = row * decoded.Width + column;

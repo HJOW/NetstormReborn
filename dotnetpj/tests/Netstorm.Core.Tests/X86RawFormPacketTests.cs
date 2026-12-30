@@ -1,6 +1,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawFormPacketTests, Column 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -105,6 +106,7 @@ public sealed class X86RawFormPacketTests
         forms.Take(1, Form);
         forms.Take(1, Other);
         forms.Take(1, Other2);
+        // 다른 두 객체의 부모 번호 바이트를 OtherParent 값으로 맞춘다.
         foreach (int sid in new[] { Other, Other2 })
         {
             Span<byte> other = pool.AllocatedBytes(sid);

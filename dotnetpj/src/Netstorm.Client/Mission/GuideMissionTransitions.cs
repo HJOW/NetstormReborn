@@ -1,5 +1,6 @@
 using Netstorm.Client.Input;
 
+// 캠페인 미션을 준비하고 진행하는 네임스페이스다. 이 파일에는 MissionReloadRequest, GuideMissionTransitionHooks, GuideMissionCommandHooks 등 형식이 있다.
 namespace Netstorm.Client.Mission;
 
 /// <summary>재시작 전에 소유 복사한 이름과 0 또는 1로 정규화된 모드·데모 값이다.</summary>

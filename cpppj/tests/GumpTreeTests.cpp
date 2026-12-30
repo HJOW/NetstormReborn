@@ -4,6 +4,7 @@
 #include "client/GumpDraw.h"
 #include "client/DrawSort.h"
 
+// 이 파일 안에서만 쓰는 도우미다: TreeScene.
 namespace {
 using namespace netstorm::test::gumpraw;
 // 기대 상태/호출은 실제 PE 관찰만 읽는다.

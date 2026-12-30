@@ -2,6 +2,7 @@
 #pragma once
 #include "o/SquidPostPop.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TutorialOneState, TutorialOneHooks, RawTutorialOne 형식이 있다.
 namespace netstorm::o {
 // 원본 mutable 전역을 참조하여 callback 뒤에도 같은 현재 상태를 읽는다.
 struct TutorialOneState {

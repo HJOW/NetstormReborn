@@ -6,6 +6,7 @@
 #include <stdexcept>
 using namespace netstorm::client;
 using namespace netstorm::test::gumpraw;
+// 이 파일 안에서만 쓰는 도우미다: MessageScene.
 namespace {
 constexpr std::uint32_t kNode=0x12401000U,kCanary=0xa5a5a5a5U; // 원문 실행기의 격리 노드와 미작성 필드 입력이다.
 // 실제 경계 입력/순서만 재생하고 생성의 기대값은 fixture에서 읽는다.

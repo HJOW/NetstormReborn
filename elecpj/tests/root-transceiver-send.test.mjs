@@ -29,6 +29,7 @@ async function until(read) { const deadline=performance.now()+10000;while(perfor
 // 실제 owner/외부 socket을 전부 먼저 닫고 OS 반납을 함께 기다린다.
 function actual(t) {
     const devices=[],events=[],make=()=>{const socket=new RootSocketDevice();devices.push(socket);return socket;},connections=createRootConnectionState(),owner=new RootTransceiverTransport(connections,createRootNetworkState(),{now:()=>1,captureNow:()=>2,record:(direction,connection,bytes,length)=>events.push(['record',direction,bytes.slice(),length]),assertion:()=>{throw new Error('unexpected assert');},log:(...args)=>events.push(['log',...args])},{createSocket:make});
+    // 종료 때 owner와 모든 소켓을 반납하도록 예약하고 시험 도구를 돌려준다.
     t.after(async()=>{owner.dispose();for(const socket of devices)socket.close();await Promise.all(devices.map((socket)=>socket.waitClosed()));});return{owner,connections,events,devices,make};
 }
 // TCP에는 패킷 경계가 없으므로 실제 수신 BYTE를 필요한 길이까지만 모은다.

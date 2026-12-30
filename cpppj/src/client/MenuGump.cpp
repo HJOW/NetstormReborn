@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MenuGump 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Ftol.
 namespace {
 // 원본 가로/장식/가로 확장 방향 비트와 장식 여백 상수다.
 constexpr std::uint32_t kHorizontal=0x40000,kFancy=0x800000,kExpandWidth=0x80000;

@@ -3,6 +3,7 @@
 #include "o/RawContainedFinder.h"
 #include "o/RawFormPacket.h"
 #include <functional>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CarrierPickupState, CarrierPickupHooks, RawCarrierPickup 형식이 있다.
 namespace netstorm::o {
 // 헤더/명령/특정타입은효과뒤현재값을다시읽는다.
 struct CarrierPickupState {

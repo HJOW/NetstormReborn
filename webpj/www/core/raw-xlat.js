@@ -56,7 +56,9 @@ function textOf(bytes, start) {
 
 // 번역 장부와 일곱 파일 버퍼이다. 보호 파일에는 쓰지 않고 클라이언트 소유의 읽은 버퍼만 수정한다. (2026-11-10 WB04-E242)
 export class RawXlat {
+    // 언어 슬롯별로 읽은 번역 파일의 버퍼이다.
     #buffers = new Array(LANGUAGE_SLOTS).fill(null);
+    // 원문 키별로 언어별 번역 값을 보관하는 장부이다.
     #records = new Map();
 
     // 004de710 의 파일 읽기 뒤 몸체이다: 버퍼를 설치하고 정규화한 뒤 병합한다. 설치 뒤의 실패는 설치를 되돌리지 않는다.

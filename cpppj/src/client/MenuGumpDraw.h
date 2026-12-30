@@ -5,6 +5,7 @@
 #include "client/GumpDecoration.h"
 #include "client/StyleText.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MenuGumpDrawState, MenuGumpDrawHooks, MenuGumpDraw 형식이 있다.
 namespace netstorm::client {
 // 원본 현재 흰색/비활성 회색·구분선 배경 타입/프레임·체크 그림 타입 전역이다. 미초기화 PE 값을 기본값으로 쓰지 않는다.
 struct MenuGumpDrawState { /* foreground: 본문 출력의 팔레트 색 인덱스. */ /* disabled: 비활성 출력 색 또는 동작 차단 상태. */ /* backgroundType: 배경을 출력할 타입 번호. */ /* backgroundFrame: 배경을 출력할 프레임 번호. */ /* markerType: 선택·체크 표식을 그릴 타입 번호. */ std::uint32_t foreground{},disabled{},backgroundType{},backgroundFrame{},markerType{}; };
@@ -29,6 +30,7 @@ public:
 private:
     // 같은 실제 노드만 허용한다. 항목은 itemCount와 별개로 도달한 40칸 범위를 확인한다.
     MenuGumpNode& Node(std::uint32_t token) const;
+    // token 메뉴의 index번째 항목을 돌려주며 범위를 벗어나면 예외이다.
     MenuGumpItem& Item(std::uint32_t token,std::int32_t index) const;
     // 00464930/CD 004936c0: 명시 float32 로컬 rect를 현재 화면 Position에 더해 signed 절삭한다.
     // 패치의 bottom Y float32 중간 저장과 CD의 정수 유지 차이를 보존한다.

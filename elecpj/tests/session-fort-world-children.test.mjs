@@ -9,6 +9,7 @@ import { readPlayerSpAmount } from '../../webpj/www/core/raw-fort-money-load.js'
 
 // 실제 물리 DWORD만 관측하고 설정한다. 계산/읽기 알고리즘의 기대값은 만들지 않는다.
 const get = (bytes, at, width = 4) => width === 2 ? new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint16(at, true) : new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(at, true);
+// 지정 위치에 DWORD를 리틀 엔디언으로 쓰는 검사 도구이다.
 const put = (bytes, at, value) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(at, value, true);
 // 실제 Template/Runtime.Objects·Client 장부/변환표를 구성하며 미션 Load는 호출하지 않는다.
 function scene(effects = {}) {

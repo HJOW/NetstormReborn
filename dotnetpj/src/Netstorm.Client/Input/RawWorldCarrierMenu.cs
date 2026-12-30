@@ -2,6 +2,7 @@
 using Netstorm.Client.Gump;
 using Netstorm.Core.Original;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 WorldCarrierMenuState, WorldCarrierMenuHooks, RawWorldCarrierMenu 형식이 있다.
 namespace Netstorm.Client.Input;
 
 /// <summary>원문의 값형 모드와 전역을 보관한다.</summary>
@@ -120,6 +121,7 @@ public sealed class RawWorldCarrierMenu
             bool immobile = (Raw(carrier)[40] & 0x20) != 0 || Need(_hooks.GroundImmobile)(carrier);
             var finder = new RawContainedFinder(_pool, _contained);
             int content = finder.Begin(carrier); _ = Format("~wNothing");
+            // 운반체에 담긴 내용물을 돌며 메뉴 항목을 만든다.
             for (; content != 0; content = finder.Next())
             {
                 uint type = Word(Raw(content), 18); string description = Need(_hooks.Description)(type); bool flying = false;

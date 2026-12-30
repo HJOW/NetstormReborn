@@ -6,7 +6,7 @@ using Netstorm.Core.Simulation;
 namespace Netstorm.Tests; // 원본 fixture와 장치 독립 표시 계약을 대조하는 검사 영역이다.
 
 /// <summary>SpriteDraw의 원본 명령열·현재 전역 부작용·실제 8비트 픽셀 경계를 검증한다.
-/// 근거: cpppj/tests/SpriteDrawTests.cpp. 월드 수집/정렬/실자산 어댑터의 통합 검사는 R4·R5에서 잇는다.</summary>
+/// 근거: cpppj/tests/SpriteDrawTests.cpp. 월드 수집/정렬/실자산 어댑터의 통합 검사는 포함하지 않는다.</summary>
 public sealed class SpriteDrawTests
 {
     /// <summary>원본 fixture에서 SID 5를 가리키는 raw 주소 토큰.</summary>

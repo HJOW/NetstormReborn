@@ -7,8 +7,7 @@ namespace Netstorm.Client.Host;
 /// <summary>미션 로그인 체인 뒤 `Load`의 Building 본체가 쓰는 실제 장치 묶음이다.</summary>
 /// <remarks>2026-12-08 1.935에서 R6 SL-9 (d) 적재 Building 본체용으로 추가했다.
 /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3675~3776행의 <c>ConnectBuilding</c>이다.
-/// 호출자가 실제 화면·음향 장치를 공급하며, 세션은 원문 순서로 실제 본체를 연결한다.
-/// 캡처 전용 색표·원격 전송·낙하 표시는 다음 묶음에서 잇는다.</remarks>
+/// 호출자가 실제 화면·음향 장치를 공급하며, 세션은 원문 순서로 실제 본체를 연결한다.</remarks>
 public sealed class MissionFortBuildingHooks
 {
     /// <summary>실제 연소 프레임 상태다.</summary>

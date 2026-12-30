@@ -22,13 +22,16 @@ function tempNative(t) {
     t.after(() => { fs.rmSync(root, { recursive: true, force: true }); });
     return { root, native };
 }
+// 지정 소유자와 이름을 가진 976바이트 Native 저장 이미지를 만드는 함수이다.
 function nativeImage(owner = 1, name = ' fort') {
     const bytes = new Uint8Array(976), view = new DataView(bytes.buffer);
     view.setUint32(0, 0x0a004e, true); view.setUint32(260, owner, true);
     bytes.set(new TextEncoder().encode(name).subarray(0, 200), 4);
+    // 8명의 플레이어 번호를 86바이트 간격의 기록에 쓴다.
     for (let player = 1; player <= 8; player += 1) view.setUint32(272 + (player - 1) * 86, player, true);
     return bytes;
 }
+// 모드 id 목록으로 manifest 패키지를 갖춘 고정 구성을 만든다.
 function frozen(names = []) {
     const packages = names.map((id, index) => {
         const manifest = { id, version: `1.0.${index}`, apiVersion: MOD_API_VERSION };
@@ -37,6 +40,7 @@ function frozen(names = []) {
     });
     return freezeModLanSnapshot(packages, { api: 'trusted-api', math: 'trusted-math' });
 }
+// 지정 종류의 복구 기록을 조립해 파일에 쓰는 함수이다.
 function writeRecord(native, kind, capsule, image) {
     const record = { kind, nonce: new Uint8Array(16).map((_, index) => index + 1), nativeBytes: kind === 0 ? 0 : 976, nativeHash: kind === 0 ? new Uint8Array(32) : lanRecoveryDigest(image ?? nativeImage()), capsule };
     writeLanRecoveryRecord(native, record);
@@ -53,9 +57,11 @@ function questionHooks(tells, wallSeconds = 1000000) {
         tell: (body, width, height) => tells.push([body, width, height]),
     };
 }
+// network.client 확장만 network를 돌려주는 시험용 app을 만든다.
 function fakeApp(network) {
     return { platform: { extensions: { invoke: (name, fallback) => (name === 'network.client' ? network : fallback()) } } };
 }
+// client 유무에 따라 LAN 복구 조회에 응답하는 네트워크 대역을 만든다.
 function fakeNetwork(client) {
     return {
         hasRealLanRecovery: () => client !== null,
@@ -63,6 +69,7 @@ function fakeNetwork(client) {
         existingLanRecovery: () => client,
     };
 }
+// 읽은 장치 호출을 calls에 기록하고 stamp를 돌려주는 LAN 복구 Client를 만든다.
 function recoveryClient(native, calls, stamp) {
     return new ClientLanRecovery({
         nativeFile: native,
@@ -76,6 +83,7 @@ function recoveryClient(native, calls, stamp) {
 
 test('분리한 본문은 기존 모듈의 재내보내기와 여섯 언어가 같다', (t) => {
     void t;
+    // 언어 번호마다 분리한 실패 본문이 재내보낸 함수의 결과와 같은지 확인한다.
     for (const language of [0, 2, 3, 4, 5, 7, 99]) assert.equal(lanRecoveryFailureBody(language), reexportedBody(language));
     assert.deepEqual(LAN_RECOVERY_READ_KINDS, { Absent: 0, Legacy: 1, Ordinary: 2, LanEmpty: 3, LanMods: 4, Blocked: 5 });
 });

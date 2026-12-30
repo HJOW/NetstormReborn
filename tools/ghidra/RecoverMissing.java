@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+// Ghidra가 함수로 만들지 못한 코드 영역을 찾아 함수로 등록하는 스크립트다.
 public class RecoverMissing extends GhidraScript {
 
     // 함수 하나당 디컴파일 제한 시간 (초)
@@ -130,6 +131,7 @@ public class RecoverMissing extends GhidraScript {
 
     // 주소가 코드 블록 안에 있는지 확인한다
     private boolean inCodeBlocks(List<MemoryBlock> codeBlocks, Address a) {
+        // 주소가 실행 코드 블록 가운데 하나에 들어 있는지 찾는다.
         for (MemoryBlock cb : codeBlocks) {
             if (cb.contains(a)) return true;
         }
@@ -195,14 +197,17 @@ public class RecoverMissing extends GhidraScript {
     private void collectCandidates(Memory mem, FunctionManager fm, List<MemoryBlock> codeBlocks) throws Exception {
         // 0) 직접 call 의 대상인데 함수가 없는 주소: 새로 역어셈블된 코드가 부르는 함수가 여기서 드러난다
         AddressSet codeSet = new AddressSet();
+        // 실행 코드 블록의 주소 범위를 하나로 합친다.
         for (MemoryBlock blk : codeBlocks) codeSet.add(blk.getStart(), blk.getEnd());
         AddressIterator dests = currentProgram.getReferenceManager().getReferenceDestinationIterator(codeSet, true);
+        // 코드 영역을 가리키는 참조 대상 가운데 함수에 속하지 않는 주소를 살펴본다.
         while (dests.hasNext()) {
             if (monitor.isCancelled()) return;
             Address d = dests.next();
             if (fm.getFunctionContaining(d) != null) continue;
             // 이 주소로 들어오는 참조 가운데 call 이 하나라도 있으면 후보다
             ReferenceIterator refs = currentProgram.getReferenceManager().getReferencesTo(d);
+            // 대상 주소를 호출하는 참조가 하나라도 있으면 함수 후보로 올린다.
             while (refs.hasNext()) {
                 if (refs.next().getReferenceType().isCall()) {
                     addCandidate(d, SRC_CALL);
@@ -216,6 +221,7 @@ public class RecoverMissing extends GhidraScript {
         for (MemoryBlock blk : codeBlocks) {
             Address a = blk.getStart().add(5);
             Address end = blk.getEnd().subtract(2);
+            // 코드 블록을 한 바이트씩 훑으며 패딩 뒤에서 시작하는 함수 후보를 찾는다.
             while (a.compareTo(end) < 0) {
                 if (monitor.isCancelled()) return;
                 int cur = mem.getByte(a) & 0xff;
@@ -248,10 +254,12 @@ public class RecoverMissing extends GhidraScript {
 
         // 2) 데이터 구간의 코드 포인터: 4바이트 정렬 값이 코드 구간 안이고 함수에 속하지 않으면 후보
         pointerCounts.clear();
+        // 초기화된 자료 블록마다 코드를 가리키는 포인터를 찾는다.
         for (MemoryBlock blk : mem.getBlocks()) {
             if (blk.isExecute() || !blk.isInitialized()) continue;
             Address a = blk.getStart();
             Address end = blk.getEnd().subtract(3);
+            // 자료를 4바이트씩 읽어 함수에 속하지 않는 코드 주소를 후보로 올린다.
             while (a.compareTo(end) < 0) {
                 if (monitor.isCancelled()) return;
                 Address target = toAddr(mem.getInt(a) & 0xffffffffL);
@@ -293,6 +301,7 @@ public class RecoverMissing extends GhidraScript {
 
         // 코드 구간(실행 가능 블록)의 주소 범위를 모은다
         List<MemoryBlock> codeBlocks = new ArrayList<>();
+        // 메모리 블록 가운데 실행할 수 있는 코드 블록만 모은다.
         for (MemoryBlock blk : mem.getBlocks()) {
             if (blk.isExecute() && blk.isInitialized()) {
                 codeBlocks.add(blk);
@@ -314,6 +323,7 @@ public class RecoverMissing extends GhidraScript {
                 if (monitor.isCancelled()) break;
                 println("라운드 " + round + ": 후보 " + candidates.size() + "개 수집");
                 if (candidates.isEmpty()) break;
+                // 이번 단계의 후보를 전체 후보에 합친다. 찾은 방법은 비트로 겹쳐 기록한다.
                 for (Map.Entry<Long, Integer> e : candidates.entrySet()) {
                     allCandidates.merge(e.getKey(), e.getValue(), (x, y) -> x | y);
                 }
@@ -336,6 +346,7 @@ public class RecoverMissing extends GhidraScript {
                         // 기존 데이터·명령어 정의와 겹쳐 실패했을 수 있으므로 그 자리를 지우고 다시 시도한다
                         // (다음 함수의 시작을 넘어 지우지 않도록 범위를 제한한다)
                         Address limit = entry.add(0xff);
+                        // 다음 함수의 시작 직전까지로 새 함수의 끝을 줄인다.
                         for (Function nextFn : fm.getFunctions(entry.next(), true)) {
                             if (nextFn.getEntryPoint().compareTo(limit) <= 0) {
                                 limit = nextFn.getEntryPoint().previous();
@@ -379,6 +390,7 @@ public class RecoverMissing extends GhidraScript {
         try (PrintWriter tsv = new PrintWriter(new OutputStreamWriter(
                 new FileOutputStream(args[1]), StandardCharsets.UTF_8))) {
             tsv.println("address\tsource\tpointer_refs");
+            // 후보마다 주소, 찾은 방법, 포인터 개수를 한 줄로 적는다.
             for (Map.Entry<Long, Integer> e : allCandidates.entrySet()) {
                 tsv.println(Long.toHexString(e.getKey()) + "\t" + sourceName(e.getValue()) + "\t"
                         + allPointerCounts.getOrDefault(e.getKey(), 0));
@@ -392,24 +404,29 @@ public class RecoverMissing extends GhidraScript {
             try (PrintWriter gaps = new PrintWriter(new OutputStreamWriter(
                     new FileOutputStream(args[2]), StandardCharsets.UTF_8))) {
                 gaps.println("start\tlength\tfirst_bytes");
+                // 코드 블록마다 함수에 속하지 않고 남은 구간을 찾는다.
                 for (MemoryBlock blk : codeBlocks) {
                     Address a = blk.getStart();
                     Address blockEnd = blk.getEnd();
+                    // 코드 블록의 주소를 차례로 보며 빈 구간의 시작을 찾는다.
                     while (a != null && a.compareTo(blockEnd) <= 0) {
                         if (monitor.isCancelled()) break;
                         // 함수에 속하지 않고 패딩(CC)도 아닌 바이트가 시작되면 함수가 다시 나올 때까지 길이를 잰다
                         if (fm.getFunctionContaining(a) == null && (mem.getByte(a) & 0xff) != 0xcc) {
                             Address s = a;
                             Address e2 = a;
+                            // 빈 구간이 다음 함수나 블록 끝에서 끝나는 자리까지 나아간다.
                             while (e2 != null && e2.compareTo(blockEnd) <= 0 && fm.getFunctionContaining(e2) == null) {
                                 e2 = e2.next();
                             }
                             // 끝쪽 CC 패딩을 제외한 실제 길이
                             Address last = (e2 == null) ? blockEnd : e2.previous();
+                            // 구간 끝의 CC 패딩을 빼서 실제 코드의 마지막 바이트를 찾는다.
                             while (last.compareTo(s) > 0 && (mem.getByte(last) & 0xff) == 0xcc) last = last.previous();
                             long len = last.getOffset() - s.getOffset() + 1;
                             if (len >= 16) {
                                 StringBuilder hex = new StringBuilder();
+                                // 구간 앞 8바이트를 16진수로 적어 어떤 코드인지 알아볼 수 있게 한다.
                                 for (int i = 0; i < 8 && i < len; i++) {
                                     hex.append(String.format("%02x", mem.getByte(s.add(i)) & 0xff));
                                 }

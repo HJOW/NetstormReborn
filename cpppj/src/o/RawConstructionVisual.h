@@ -6,6 +6,7 @@
 #include <functional>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructionVisualImage, ConstructionVisualParticle, ConstructionVisualFields 등 형식이 있다.
 namespace netstorm::o {
 struct ConstructionProcessHooks;
 // 현재 SHP 프레임을 캡처한 팔레트 픽셀이다. 0xff는 투명이며 hotspot은 화면 픽셀 기준이다.
@@ -42,7 +43,7 @@ struct ConstructionVisualState {
     std::uint32_t palette{}; // 패치 005453cc / CD 00541848: 한 번 만든 공유 색 표다.
     float scaleX{16.0F},scaleY{11.0F}; // 패치 0059a924/28 / CD 00565c3c/40: 월드→화면 좌표 배율이다.
 };
-// 아직 연결하지 않은 RenderProcess·SHP 캡처·팔레트 생성과 확보 경계다. 모두 필수다.
+// 호출자가 공급하는 RenderProcess·SHP 캡처·팔레트 생성과 확보 경계다. 모두 필수다.
 struct ConstructionVisualHooks {
     std::function<bool(std::uint32_t)> reserve; // 원본 new의 성공 여부다. 크기 0x88·8·픽셀 수·입자 수*12를 받는다.
     std::function<void(ConstructionVisualFields&,std::uint32_t)> attach; // RenderProcess 생성/등록/부모 부착 경계다.

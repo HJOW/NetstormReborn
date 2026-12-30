@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignMotionBindings 형식이 있다.
 namespace netstorm::client {
 // 현재 세계의 실제 module 주소만 보관하며 gameplay 자료를 복사하지 않는다.
 struct RawCampaignMotionBindings::Impl {

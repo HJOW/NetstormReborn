@@ -12,4 +12,5 @@ test('preload는 네 고정 서버 요청/두 포트만 전달하고 Node/채널
 
 test('preload 실패/없는 응답을 준비 성공으로 바꾸지 않고 원래 오류를 전달한다',async()=>{const s=scene();s.setResponse({ok:false,error:'실제 포트 실패'});await assert.rejects(()=>s.host.localRoot.start(1,2),/실제 포트 실패/u);s.setResponse(null);await assert.rejects(()=>s.host.localRoot.status(),/응답 실패/u);s.setResponse({ok:true,value:{phase:'running',port:6778}});assert.deepEqual(copy(await s.host.localRoot.status()),{phase:'running',port:6778});});
 
+// 상태 구독이 Electron 사건 객체를 빼고 상태만 넘기며 자기 listener만 해제하는지 확인한다.
 test('상태 구독은 Electron 사건을 버리고 자기 listener만 반납한다',()=>{const s=scene(),received=[];assert.throws(()=>s.host.localRoot.onChanged(1),/콜백/u);const first=s.host.localRoot.onChanged(function(state){received.push([arguments.length,state]);}),second=s.host.localRoot.onChanged(()=>received.push('other'));for(const callback of s.listeners)callback({secret:true},{phase:'running'});assert.deepEqual(received,[[1,{phase:'running'}],'other']);first();first();assert.equal(s.listeners.size,1);second();assert.equal(s.listeners.size,0);});

@@ -5,7 +5,9 @@
 #include <unordered_set>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 UberRootGump 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, Signed, Subtract.
 namespace {
 constexpr std::uint32_t kVtable=0x0051503cU,kBackgroundType=0x005ca920U,kBackgroundFrame=0x005ca924U,kPanelFrame=0x005ca928U; // 실제 Uber 가상표/세 배경 전역이다.
 constexpr std::uint32_t kWidth=0x005c78f0U,kHeight=0x005c78f4U,kFortGump=0x005411c8U,kTitle=0x00565e70U; // 실제 화면/TYPE/현재 메시지 저장소다.

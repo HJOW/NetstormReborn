@@ -4,6 +4,7 @@
 #include "client/GameAssets.h"
 #include "client/Renderer.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 SquidRenderer 형식이 있다.
 namespace netstorm::client {
 // Squid 표시 요청을 클라이언트의 렌더러에 전달하는 출력 대상이다.
 class SquidRenderer final : public o::SquidDisplaySink {

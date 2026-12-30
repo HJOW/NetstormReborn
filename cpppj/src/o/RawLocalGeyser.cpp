@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawLocalGeyser 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: PlayerWord.
 namespace {
 constexpr std::size_t kPlayerStride=0xb4,kPlayerFlags=0x50,kPlayerRegion=0x78; // 실제 PATCH Player 필드 위치다.
 constexpr std::uint32_t kPredictableSeed=0xfed,kAttemptLimit=100,kRecentLimit=5; // 원본 local시드/생성별 최대시도/최근목록 상한이다.
@@ -191,5 +193,6 @@ void RawLocalGeyser::BindResourcePool(std::int32_t& resourcePool) {
 std::int32_t& RawLocalGeyser::ResourcePool() const { return resourcePool_ ? *resourcePool_ : state_.resourcePool; }
 // 실제같은raw풀/최근목록을상위바인딩에노출한다.
 const SidPool& RawLocalGeyser::Pool() const { return pool_; }
+// 최근 생성한 간헐천의 목록을 돌려줘 상위 바인딩이 같은 목록을 쓰게 한다.
 SquidPostPopList& RawLocalGeyser::Recent() const { return recent_; }
 }

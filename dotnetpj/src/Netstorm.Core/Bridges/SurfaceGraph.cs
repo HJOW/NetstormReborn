@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 GraphRecovery, GraphRecord, GraphMembership 등 형식이 있다.
 namespace Netstorm.Core.Bridges;
 
 /// <summary>번호 소진 때 전체 재구성을 허용할지. 전체 표면을 모두 담은 입력에서만 <see cref="FullPool"/> 을 고른다.</summary>
@@ -36,7 +37,7 @@ public readonly record struct GraphMembership(int Id, byte Graph = SurfaceGraph.
 /// (docs/exe/cpp-graph-reconstruction.md 외 graph* 문서. 기준 구현은 cpppj/src/o/Graph.cpp).
 /// 다리 붕괴 스캔은 이 표의 표면 수가 5 미만인 다리를 곧바로 없앤다.
 /// 원본의 메모리 배치는 복제하지 않지만, 기대값이 표와 flood 스택 전체의 체크섬을 비교하므로 쓰지 않는 칸의 흔적까지 같게 둔다.
-/// 월드에는 아직 연결하지 않았다. 검증은 원본 기계어 기대값 graph-x86.tsv(등록·flood·할당·반납·감소)로 한다.
+/// 월드의 그래프(RawGraph)가 이 표를 쓴다. 검증은 원본 기계어 기대값 graph-x86.tsv(등록·flood·할당·반납·감소)로 한다.
 /// 삭제 준비와 전체 재구성은 기대값이 원본 슬롯 바이트를 입력으로 삼아 직접 대조하지 못했고 cpppj 의 단위 검사를 옮겨 확인한다.
 /// </summary>
 public sealed class SurfaceGraph

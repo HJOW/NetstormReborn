@@ -45,6 +45,7 @@ public sealed class OpenGlFsrPresenterTests
         var pixels = new byte[SourceWidth * SourceHeight * 4];
         // 행과 열을 나눠 방향을 구분할 수 있는 세 색을 채운다.
         for (int y = 0; y < SourceHeight; y++)
+            // 원본 그림의 각 픽셀에 방향을 구별할 수 있는 세 색을 채운다.
             for (int x = 0; x < SourceWidth; x++)
             {
                 Color color = x < 8 ? new Color(0, 255, 0) : y < SourceHeight / 2 ? new Color(255, 0, 0) : new Color(0, 0, 255);
@@ -58,6 +59,7 @@ public sealed class OpenGlFsrPresenterTests
             using OpenGlFsrPresenter presenter = OpenGlFsrPresenter.TryCreate(out string reason) ?? throw new InvalidOperationException(reason);
             var whole = new ScreenRect(0, 0, WindowWidth, WindowHeight);
             var read = new Color[WindowWidth * WindowHeight];
+            // 읽어 온 창 화면에서 좌표의 색을 돌려준다.
             Color At(int x, int y) => read[y * WindowWidth + x];
             // 두 번 그려 텍스처 재사용 경로도 지난다.
             for (int pass = 0; pass < 2; pass++)

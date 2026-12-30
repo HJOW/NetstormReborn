@@ -85,6 +85,7 @@ def main():
     results = [run(exe, output, example, index) for index, example in enumerate(sorted((exe.parent / "moddev/examples").glob("*.nsmod.json")))]
     passed = len(results) == 3 and all(row["passed"] for row in results)
     (output / "result.json").write_text(json.dumps(dict(passed=passed, results=results), ensure_ascii=False, indent=2), encoding="utf8")
+    # 예제마다 통과 여부, 종료 코드, 앞 8개 사건을 출력한다.
     for row in results:
         print(row["example"], row["passed"], row.get("exitCode"), [event["event"] for event in row["events"]][:8])
     return 0 if passed else 1

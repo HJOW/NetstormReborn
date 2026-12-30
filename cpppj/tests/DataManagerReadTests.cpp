@@ -6,6 +6,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ReadBytes.
 namespace {
 constexpr std::uint32_t kNodes=0x12100100,kBuffers=0x12200100,kInputs=0x12201000; // 최초 원문에 사용한 불투명 관측 주소다.
 constexpr std::size_t kNodeStart=64,kBufferStart=520,kInputStart=1080,kNamesStart=1336; // 전체1400BYTE 안의 실제 자료 위치다.

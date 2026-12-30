@@ -4,6 +4,7 @@
 #include "client/QuickHelpRequest.h"
 using namespace netstorm::client;
 using namespace netstorm::test::gumpraw;
+// 이 파일 안에서만 쓰는 도우미다: EventScene.
 namespace {
 constexpr std::uint32_t kTopic=306208768,kOther=306212864; // 독립 원문이 문자열 입력으로 사용한 격리 주소다.
 // 문자열의 실제 바이트만 직렬화한다. 입력/기대값 계산에는 관여하지 않는다.

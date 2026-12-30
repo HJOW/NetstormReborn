@@ -16,9 +16,13 @@ namespace { // 이 파일에서만 쓰는 상수와 작은 도우미다.
 constexpr std::size_t kNameOffset = 0x00; // ai%sName(NUL 포함 30BYTE)
 constexpr std::size_t kNameBytes = 0x1e; // 이름 칸 크기이며 바로 뒤가 기술 목록이다.
 constexpr std::size_t kTechOffset = 0x1e; // ai%sTech 첫 BYTE이며 0이면 초기 갱신이 기술을 추가하지 않는다.
+// ai 설정 블록에서 시작 자금(signed DWORD)이 놓인 바이트 위치이다.
 constexpr std::size_t kStartMoneyOffset = 0x22c; // ai%sStartMoney(signed DWORD)
+// ai 설정 블록에서 강제 적 지정(ai%sEnemy)이 놓인 바이트 위치이다.
 constexpr std::size_t kForcedEnemyOffset = 0x240; // ai%sEnemy
+// ai 설정 블록에서 신전 없음 표시(ai%sNoTemple)가 놓인 바이트 위치이다.
 constexpr std::size_t kNoTempleOffset = 0x244; // ai%sNoTemple
+// ai 설정 블록에서 색(ai%sColor)이 놓인 바이트 위치이다.
 constexpr std::size_t kColorOffset = 0x250; // ai%sColor
 constexpr std::size_t kOffOffset = 0x254; // ai%sOff(비영이면 AI가 첫 Tick에 스스로 종료)
 

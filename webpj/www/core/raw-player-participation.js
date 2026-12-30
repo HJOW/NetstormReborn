@@ -63,9 +63,13 @@ let consumePass;
 
 // 정상 복귀한 State AI 반납의 이동 전용 증빙이다. 외부에서 만들 수 없고(발급은 RawPlayerParticipation 만) 한 번만 소비된다.
 export class BrainResetPass {
+    // 이 증빙을 발급한 RawPlayerParticipation 객체이다.
     #source;
+    // EvilRay 의 생성과 소멸 수명을 처리하는 몸체 객체이다.
     #lifetime;
+    // 이 연결이 쓰는 RawCampaignSession 소유자이다.
     #owner;
+    // 증빙이 이미 한 번 소비되었는지 나타낸다.
     #spent = false;
 
     static {
@@ -74,6 +78,7 @@ export class BrainResetPass {
         consumePass = (pass) => { pass.#spent = true; };
     }
 
+    // 발급자·수명·소유자를 담아 AI 반납 증빙을 만든다.
     constructor(source, lifetime, owner) {
         this.#source = source;
         this.#lifetime = lifetime;
@@ -93,10 +98,15 @@ function require(device, name) {
 // Player 참여 처리기이다. hooks: { assertion(kind), assignConnection(pending, owner), rejectLogin(pending), disconnect(pending), clearChat(channel), addChat(subscriber, name, channel),
 // sendAlliance(server, player, mask), destructBrain(token), freeBrain(token) }. 사용: new RawPlayerParticipation(players, allies, hidden, state, hooks). (2026-11-08 WB04-E5)
 export class RawPlayerParticipation {
+    // AI 를 붙일 대상 플레이어 기록 저장소이다.
     #players;
+    // AI 가 동맹 관계를 조회하는 저장소이다.
     #allies;
+    // 플레이어의 숨김 표시 상태를 담는 저장소이다.
     #hidden;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
     // 실제 세션이 바인딩한 현재 전역 getter(값형 fixture 와 구분)이다.
     #reads = null;
@@ -117,6 +127,7 @@ export class RawPlayerParticipation {
 
     // 다섯 현재 조회를 모두 공급한다({ localOwner, playerKnown, battle, metamap, localTransport } 함수). 부분 바인딩은 첫 변경 전에 거부한다.
     bindCurrentInputs(reads) {
+        // 다섯 가지 현재 전역 조회 함수가 모두 있는지 확인한다.
         for (const name of ['localOwner', 'playerKnown', 'battle', 'metamap', 'localTransport']) {
             if (typeof reads?.[name] !== 'function') throw new TypeError('Player 참여 현재 전역 조회 다섯 개 누락');
         }
@@ -126,12 +137,16 @@ export class RawPlayerParticipation {
     // 값형 원본 fixture 를 보존하며 실제 세션에서는 현재 값을 직접 읽는다.
     #localOwner() { return (this.#reads ? this.#reads.localOwner() : this.#state.localOwner) >>> 0; }
 
+    // 플레이어가 알려진 상태인지 나타내는 현재 전역 값을 읽는다.
     #playerKnown() { return (this.#reads ? this.#reads.playerKnown() : this.#state.playerKnown) >>> 0; }
 
+    // 현재 전투 모드인지 조회 함수 또는 상태에서 읽는다.
     #battle() { return Boolean(this.#reads ? this.#reads.battle() : this.#state.battle); }
 
+    // 현재 메타맵 모드인지 조회 함수 또는 상태에서 읽는다.
     #metamap() { return Boolean(this.#reads ? this.#reads.metamap() : this.#state.metamap); }
 
+    // 로컬 전송 모드인지 조회 함수 또는 상태에서 읽는다.
     #localTransport() { return Boolean(this.#reads ? this.#reads.localTransport() : this.#state.localTransport); }
 
     // 0번 중립 기록도 동맹/초기화의 실제 입력이므로 허용한다. 범위 밖은 RangeError.
@@ -146,8 +161,10 @@ export class RawPlayerParticipation {
         return (raw[offset] | (raw[offset + 1] << 8) | (raw[offset + 2] << 16) | (raw[offset + 3] << 24)) >>> 0;
     }
 
+    // 플레이어 기록의 offset 위치에 value 를 4바이트로 쓴다.
     #put(owner, offset, value) {
         const raw = this.#player(owner);
+        // value 의 4바이트만 써 이웃 필드와 padding 을 보존한다.
         for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (8 * index)) & 0xff;
     }
 
@@ -155,6 +172,7 @@ export class RawPlayerParticipation {
     #name(owner) {
         const raw = this.#player(owner);
         let length = 0;
+        // 이름 영역의 NUL 위치를 찾아 길이를 센다.
         while (length < 32 && raw[12 + length]) length += 1;
         if (length === 32) throw new RangeError('Player 참여 이름의 NUL 종료 없음');
         return String.fromCharCode(...raw.subarray(12, 12 + length));
@@ -377,8 +395,10 @@ export function handleAllianceRequestInput(eventCode, target, state, players, ho
         if ((count | 0) > limit) {
             const offset = target * STRIDE + 12;
             if (offset + 32 > players.length) throw new RangeError('동맹 요청 안내의 현재 Player 이름 물리 범위');
+            // 동맹 요청 대상의 이름 길이를 NUL 까지 센다.
             let length = 0; while (length < 32 && players[offset + length]) length += 1;
             if (length === 32) throw new RangeError('동맹 요청 안내의 현재 이름 NUL 부족');
+            // 이름 바이트를 한 글자씩 이어 문자열로 만든다.
             let name = ''; for (let index = 0; index < length; index += 1) name += String.fromCharCode(players[offset + index]);
             need(hooks.tell)(`AllianceSpam(${limit},${allianceTellColor(target)},${name})`); return true;
         }

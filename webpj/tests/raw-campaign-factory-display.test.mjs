@@ -30,6 +30,7 @@ import { drawIndexedImage } from '../www/render/indexed-surface.js';
 const W = 640; const H = 480; const CLIP = Object.freeze({ left: 0, top: 0, right: W, bottom: H }); const CAMERA = [32, 11];
 // 같은 파일 팔레트와 실제 고정9표를 한 번 만들고 표시기에는 복사하여 준다.
 let cachedPalette;
+// GIFCLOUD 팔레트를 화면 BGRX 바이트로 한 번 변환해 캐시한 뒤 돌려준다.
 function paletteData() {
     if (cachedPalette) return cachedPalette;
     const p = buildScreenPalette(GamePalette.parse(readData('d/GIFCLOUD.COL'))); const bytes = new Uint8Array(1024);

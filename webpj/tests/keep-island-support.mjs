@@ -38,6 +38,7 @@ export function openKeepIsland(name, { difficulty = 2, stage: override = {}, bui
         at: (sid) => { const raw = pool.slot(sid), view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); return { type: raw[10], state: raw[11], x: view.getFloat32(14, true), y: view.getFloat32(18, true), hp: view.getInt32(26, true), owner: raw[34], frame: view.getUint32(36, true), quantity: view.getUint16(12, true) }; },
         // 초만큼 프레임을 돌린다. each(현재 초) 가 있으면 프레임마다 부르고 참을 돌려주면 멈춘다.
         step: (seconds, each = null, delta = 0.04) => {
+            // 게임 시간을 delta씩 올려 지정 초만큼 프레임을 돌리고 each가 참이면 멈춘다.
             for (let left = Math.round(seconds / delta); left > 0; left -= 1) { now += delta; number += 1; session.runFrame({ game: now, wall: now, number, delta }, false); if (each?.(now)) return; }
         },
         now: () => now, close: () => { session.dispose(); },

@@ -3,6 +3,7 @@ using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 SidSessionTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>공유 SID의 생성·반납·소진과 고정 틱별 다리 스캔을 세션 경계에서 검증한다.</summary>

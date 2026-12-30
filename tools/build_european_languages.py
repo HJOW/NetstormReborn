@@ -198,11 +198,13 @@ def main():
         plans = {}
         reused_sections = {}
         missing = set()
+        # 영어 원문 파일마다 재사용할 번역과 새로 번역할 계획을 세운다.
         for stem in stems:
             source = originals[stem + '.english']
             german = dict(blocks(originals.get(stem + '.german', ''))) if language == 'german' else {}
             plan = []
             reused_sections[stem] = []
+            # 섹션별로 기존 독일어를 구조가 같으면 재사용하고 아니면 번역 대상으로 둔다.
             for name, block in blocks(source):
                 reused = german.get(name)
                 if reused and signatures(block, stem) == signatures(reused, stem):
@@ -263,6 +265,7 @@ def main():
                 if signatures(output, stem) != expected:
                     actual = signatures(output, stem)
                     (CACHE / (language + '-' + stem + '-failed.txt')).write_text(output, encoding='utf-8')
+                    # 명령·치환 구조가 달라진 항목의 기대값과 실제값을 출력한다.
                     for key in expected:
                         if expected[key] != actual[key]:
                             print(key, 'expected', str(expected[key])[:2000], 'actual', str(actual[key])[:2000])
@@ -273,6 +276,7 @@ def main():
                                     originalReusedBlocks=len(reused_sections[stem]), reusedSections=reused_sections[stem],
                                     source='originals/netstorm.tarc:d/' + stem + '.english'))
             xlat = '// 공통 번역표. 원문 독일어 우선 재사용, 누락 문구는 영어 기준 기계 번역 후 구조 검증.\n'
+            # 영어 번역표의 키마다 우선순위에 따라 번역문을 골라 xlat을 만든다.
             for key in english_xlat:
                 value = overrides[language].get(key, german_xlat[key] if language == 'german' and key in german_xlat else translated_parts(text_parts(key), table))
                 xlat += '\n***\n' + key + '\n---\n' + value + '\n===\n'
@@ -305,6 +309,7 @@ def main():
             native += f'constexpr std::string_view k{language.title()}SkirmishLabel=' + json.dumps(ui['skirmish']['title'], ensure_ascii=False) + '; // 스커미시 메뉴 이름이다.\n'
         write_generated_source(ROOT / 'cpppj/src/client/EuropeanProductCatalog.inc', native)
         words = '// 공통 ui.json의 스커미시 문구이며 Words 필드 순서를 보존한다.\n'
+        # 언어별 스커미시 화면 문구를 C++ 상수 선언 줄로 만든다.
         for language, ui in ui_results.items():
             words += f'constexpr Words k{language.title()}' + '{' + ','.join(json.dumps(value, ensure_ascii=False) for value in ui['skirmish'].values()) + '}; // ' + language + ' 표시 문구다.\n'
         write_generated_source(ROOT / 'cpppj/src/client/EuropeanSkirmishCatalog.inc', words)

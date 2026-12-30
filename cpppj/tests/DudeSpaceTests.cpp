@@ -5,6 +5,7 @@
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
 using namespace netstorm::test::dudespace;
+// 이 파일 안에서만 쓰는 도우미다: SpaceRows, BirthInput, RunSpace 등.
 namespace {
 // 실제 PE의 독립 기대 출력은 fixture에만 저장한다.
 const std::vector<std::vector<std::string>>& SpaceRows() { static const auto rows=LoadFixture(NETSTORM_DUDESPACE_FIXTURE).rows;return rows; }

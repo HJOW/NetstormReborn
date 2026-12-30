@@ -1,5 +1,6 @@
 // 실제 일반 입력/Poll 경계에서만 저장 reader와 서버 선택을 실행한다.
 namespace { struct RecoveryReadRejected {}; } // 검증 거절만 Native 복구 본문 밖으로 전달하고 소켓/인수를 시작하지 않는다.
+// 저장 파일을 쓸지에 따라 전투 재접속을 요청해 저장 상태를 읽고 서버를 고른다. 연결 callback 밖에서만 부른다.
 void UberGump::RequestBattleReconnect(bool reloadFile) {
     if (world_ && world_->Session().ConnectionCallbackActive()) throw std::logic_error("재접속 부모는 연결 callback 밖에서 실행해야 함");auto& local=*client_.LocalStateGlobals();auto& subscribers=*client_.SubscriberGlobals();o::BattleReconnectHooks hooks;
     std::uint32_t remoteSubscriber{}; // 원문이 정상으로 선택한 후보 ID만 저장하며 주소/Player를 재검색하지 않는다.

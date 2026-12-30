@@ -4,6 +4,7 @@
 #include "o/SquidProcess.h"
 #include "o/SquidReward.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestPostPopState, PriestPostPopHooks, RawPriestPostPop 형식이 있다.
 namespace netstorm::o {
 // 회복 Regular의 실제 이벤트 번호다(004950f0 / CD 0040c110).
 inline constexpr std::uint32_t kPriestRegenEvent=0x25a;

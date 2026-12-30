@@ -20,6 +20,7 @@ const PIXELS = 0x12005000;
 
 // 콜백 중단을 부모의 정상 checkpoint 와 구별한다. (2026-11-13 WB04-E376)
 class Stop extends Error {
+    // 중단 원인을 담아 오류를 만든다.
     constructor(cause) {
         super(cause);
         this.cause_ = cause;
@@ -28,6 +29,7 @@ class Stop extends Error {
 
 // 원문에서 명시 장치였던 Lock/Fill/Surface.Unlock/Update 만 모델링한다. 순서는 제품 함수가 소유한다. (2026-11-13 WB04-E376)
 class Device {
+    // 관측 입력 5개를 장치 상태로 읽어 들인다.
     constructor(fields) {
         assert.equal(fields.length, 5);
         this.clear = Number(fields[0]);

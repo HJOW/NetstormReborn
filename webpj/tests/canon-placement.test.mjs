@@ -30,6 +30,7 @@ function throws(action) {
 
 // 새 타입 표와 프레임 표이다. (2026-11-09 WB04-E152)
 const makeTypes = () => Array.from({ length: TYPE_COUNT }, () => ({ flags1: 0, flags2: 0, footX: 0, footY: 0, group: 0, maxHitPoints: 0 }));
+// TYPE 마다 빈 프레임 목록과 기본 프레임 0을 가진 프레임 표를 만든다.
 const makeFrames = () => Array.from({ length: TYPE_COUNT }, () => ({ frames: [], defaultFrame: 0 }));
 
 test('일반 배치 접두: 원본 10.78 관측 1120행의 허용·전역·사건 기록이 같다', { skip: rows.length === 0 }, () => {

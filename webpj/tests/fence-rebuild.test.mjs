@@ -1,6 +1,6 @@
 // 썬 바리케이드 재생성 raw-fence-rebuild.js(RawFenceRebuild)를 원본 10.78 관측과 cpppj 계약으로 대조한다.
 //  - 원본 관측: fence-create-x86.tsv 의 재생성(R) 166행 — 입력 5열(부모 extra·이웃 존재 비트·사거리 비트·이웃 extra 네 BYTE·외부 효과 변이) → 부모+네 이웃(SID 50..54) 전체 50바이트 raw, 호출 순서
-//    (Neighbor/Range/Markers/Shields: 좌표 float 비트·소유자·SID). 같은 fixture 의 표식(M)/포스필드(S) 행은 RawFenceCreate 단위(미이식)에서 대조한다.
+//    (Neighbor/Range/Markers/Shields: 좌표 float 비트·소유자·SID). 같은 fixture 의 표식(M)/포스필드(S) 행은 RawFenceCreate 단위에서 대조한다.
 //  - 계약: FenceCreate_RequiredBoundariesAndPartialWrites 의 재생성 부분(진입 extra 차단은 하위 효과를 요구하지 않고, 선택한 경계의 누락은 거부).
 // 실제 게임·브라우저 실행이 아니다. (2026-11-08 WB04-E81: 썬 바리케이드 재생성 이식과 함께 추가)
 import test from 'node:test';
@@ -34,6 +34,7 @@ const pointsTrace = (prefix, points) => points.reduce((text, value) => `${text},
 
 // 같은 풀과 명시 하위 효과 입력만 조립하는 재생성 장면이다. (2026-11-08 WB04-E81)
 class RebuildScene {
+    // 쉼표로 나열된 입력값에서 변형 지시와 추적 상태를 갖춘 재생성 장면을 만든다.
     constructor(values) {
         this.input = values.split(',').map(Number);
         this.mutation = this.input[4];

@@ -12,6 +12,7 @@
 #include <vector>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: NativeAttempts, ShortcutScene.
 namespace {
 constexpr std::size_t kColumns=17,kNativeRows=8040,kComparableRows=4280; // 전체 원문 관측과 실제 키 구간 도달 행을 구별한다.
 constexpr std::size_t kRingSlots=40; // 독립 원문의 명시 입력 고리 크기다.

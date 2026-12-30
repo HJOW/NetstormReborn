@@ -23,6 +23,7 @@ test('모든 캠페인 미션을 연달아 시작해 오류 없이 진행한다'
   const errors = []; page.on('pageerror', (error) => errors.push(error.message)); page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.addInitScript((names) => {
     localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0, autoDemo: 0 } }));
+    // 모든 미션 이름을 완료 상태로 기록해 잠금을 푼다.
     const done = {}; for (const name of names) done[`Done${name}`] = '1'; localStorage.setItem('netstorm.progress', JSON.stringify({ version: 1, values: done }));
   }, MISSIONS);
   await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/?aspect=4:3');

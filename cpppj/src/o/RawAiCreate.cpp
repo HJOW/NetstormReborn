@@ -3,7 +3,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiCreate 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Field, Need.
 namespace {
 // 실제600바이트 설정의 little endian 필드를 읽는다.
 std::uint32_t Field(std::span<const std::uint8_t> raw,std::size_t offset) {

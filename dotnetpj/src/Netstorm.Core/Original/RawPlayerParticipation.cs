@@ -1,6 +1,7 @@
 // PATCH의 실제 로그인·방향별 동맹·AI 부착/해제에서 Player 기록의 쓰기와 효과를 복원한다.
 using System.Text;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PlayerParticipationAssertion, PlayerParticipationState, PlayerParticipationReads 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // Player 참여 모듈을 담는 네임스페이스다. 2026-11-07 F2d Player 이식에서 추가됐다.
@@ -119,7 +120,7 @@ public sealed class AllianceRequestInputHooks
     public Action<string>? Tell { get; set; }
 }
 
-// 동맹 협상 수신(요청·파기)의 외부 효과 묶음이다. 무승부 마감 시각은 후속 단위에서 잇는다. 2026-11-11 F3 동맹 협상 수신 본체에서 추가됐다.
+// 동맹 협상 수신(요청·파기)의 외부 효과 묶음이다. 무승부 마감 시각은 이 묶음의 GameSeconds로 읽는다. 2026-11-11 F3 동맹 협상 수신 본체에서 추가됐다.
 public sealed class AllianceNegotiationHooks
 {
     /// <summary>방장 여부다. 방장이면 수신 packet을 방송한다. 2026-11-11 F3 동맹 협상 수신 본체에서 추가됐다.</summary>
@@ -137,7 +138,7 @@ public sealed class AllianceNegotiationHooks
     /// <summary>방장의 relay 방송이다. 원본 packet을 그대로 넘긴다. 2026-11-11 F3 동맹 협상 수신 본체에서 추가됐다.</summary>
     public Action<ReadOnlySpan<byte>>? Broadcast { get; set; }
 
-    /// <summary>무승부 마감 게임 시각이다. 무승부 수신 단위에서 잇는다. 2026-11-11 F3 동맹 협상 수신 본체에서 추가됐다.</summary>
+    /// <summary>무승부 마감 게임 시각이다. ReceiveDraw가 마감 시각을 정할 때 읽는다. 2026-11-11 F3 동맹 협상 수신 본체에서 추가됐다.</summary>
     public Func<double>? GameSeconds { get; set; }
 }
 
@@ -611,6 +612,7 @@ public sealed class RawPlayerParticipation
 
                 // 원본처럼 32바이트에서 첫 NUL까지 읽는다. 2026-11-11 F3 동맹 요청 입력 처리 본체에서 추가됐다.
                 int length = 0;
+                // 32바이트 이름 칸에서 NUL 전까지의 길이를 센다.
                 while (length < NameWidth && players[offset + length] != 0)
                 {
                     ++length;
@@ -883,6 +885,7 @@ public sealed class RawPlayerParticipation
     {
         ReadOnlySpan<byte> raw = Player(owner);
         int length = 0;
+        // 플레이어 이름의 NUL 전까지 길이를 센다.
         while (length < NameWidth && raw[NameOffset + length] != 0)
         {
             ++length;

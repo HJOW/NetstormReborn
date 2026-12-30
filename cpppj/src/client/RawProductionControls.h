@@ -5,8 +5,10 @@
 #include "client/RawCampaignSession.h"
 #include "client/RawProductionMaintenance.h"
 #include "client/ProductionControlContext.h"
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawProductionHooks, RawProductionControls 형식이 있다.
 namespace netstorm::client {
 struct InventoryItemNode; // 우클릭 시 같은 실제 파생 저장소를 정보 메뉴에 빌린다.
+// 생산 패널이 시각 조회와 외부 효과에 쓰는 콜백 묶음이다.
 struct RawProductionHooks {
     std::function<double()> now; // 원본 벽 시계다.
     std::function<void(std::string_view)> sound,tell; // 실제 음향과 미션 알림이다.
@@ -16,6 +18,7 @@ struct RawProductionHooks {
     std::function<InputEvent(std::uint32_t)> poll;std::function<void(std::uint32_t)> cursor; // 구분선의 실제 현재 입력과 커서이며 선택된 경우만 요구한다.
     std::function<double()> gameSeconds; // 초기 HUD 관측도 실제 게임 시각을 읽으며 벽 시계와 구별한다.
 };
+// 생산 패널의 항목을 원본 Gump 트리에 만들고 갱신하는 클래스이다.
 class RawProductionControls {
 public:
     RawProductionControls(RawMenuTree tree,RawMenuControls& menus,RawCampaignSession& session,const GameAssets& assets,ProductionMaintenanceGlobals& globals,RawProductionHooks hooks); // 현재 실제 Context를 같은 생성 경계에 빌린다.

@@ -8,6 +8,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DaisAssets, DaisEffects.
 namespace {
 // 첫 Native fixture와 같은 코드/첫번호/길이/핫스폿의 합성 입력이다.
 void DaisAssets(std::vector<RiftTypeRecord>& types,std::vector<RiftTypeFrames>& frames,std::vector<SquidDisplayShape>& shapes,char side) {

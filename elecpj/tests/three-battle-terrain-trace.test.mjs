@@ -25,6 +25,7 @@ test('같은 캐시의 전투 생성 중 한 영역은 첫 게임 난수 상태�
         // 각 Client의 실제 생성기 호출은 독립 인스턴스와 고유 지역으로 보존된다.
         for (const client of sample.clients) {
             assert.equal(client.terrainGenerations.length, 5);
+            // Client의 지형 생성마다 난수 호출과 프레임 관측이 온전한지 확인한다.
             for (const generation of client.terrainGenerations) {
                 assert.ok(generation.randomCalls > 0 && generation.frames.length > 0); assert.equal(generation.frames[0].beforeGame, null);
                 assert.ok(generation.frames.slice(1).every(row => Number.isInteger(row.beforeGame) && Number.isInteger(row.afterGame)));

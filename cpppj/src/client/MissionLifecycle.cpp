@@ -2,6 +2,7 @@
 #include "client/MissionLifecycle.h"
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RunTutorialMissionStage, PauseMissionWorldEntry 함수가 있다.
 namespace netstorm::client {
 // 도달한 큰 효과만 필수로 요구한다. 빈 단계6은 원본004437f0의 실제 무동작이다.
 void RunTutorialMissionStage(o::MissionStartState& state,std::uint32_t sequence,const TutorialMissionStageHooks& hooks) {

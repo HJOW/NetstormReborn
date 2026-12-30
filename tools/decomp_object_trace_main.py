@@ -29,11 +29,13 @@ COORDINATE_FIXTURE = ROOT/'cpppj/tests/fixtures/object-trace-coordinate-x86.tsv'
 
 class MainOracle(FieldsOracle):
     """현재 가상 링크/graph/island/필드 계산은 실제 코드로, CRT와 로그만 외부 경계로 실행한다."""
+    # 요약 오라클을 바탕으로 trace 함수의 진입점과 허용 범위를 준비한다.
     def __init__(self):
         super().__init__()
         with (ROOT/'extracted/refined/originals/functions.tsv').open(encoding='utf-8') as stream:
             rows = {int(row['entry'], 16): row for row in csv.DictReader(stream, delimiter='\t')}
         for entry in ENTRIES.values():  # 지정된 네 원문 몸체만 허용 범위에 더한다.
+            # 네 원문 몸체의 본문 범위를 실행 허용 구간에 더한다.
             for part in rows[entry]['ranges'].split(';'):
                 low, high = (int(value, 16) for value in part.split('-'))
                 self.add_body(low, high+1-low)
@@ -128,12 +130,17 @@ def cases():
         result.append((kind, 123, suppress, flags1, flags2, mutation, bytes(raw)))
     for special in range(256):  # Main의상태8비트전체를각각독립관측한다.
         add('Main', special)
+    # 타입 flags1의 네 가지 비트 조합으로 Main 입력을 만든다.
     for f1 in (0, 0x10, 0x800, 0x810):
+        # flags2 비트 조합을 바꿔 가며 입력을 만든다.
         for f2 in (0, 2, 4, 6, 0x400000, 0x400002, 0x400006, 0xffffffff):
+            # 억제 값 0~2를 적용한 상태 8의 Main 입력을 추가한다.
             for suppress in (0, 1, 2):
                 add('Main', 129, f1, f2, suppress, state=8)
+    # Task 번호 경계값마다 Task 입력을 추가한다.
     for task in (0, 1, 0x5100, 0x5101, 0x5102, 0x5103, 0x5104, 0x5105, 0x5106, 0x5107, 0x5108, 65535):
         add('Task', 128, 0x810, 2, task=task)
+    # 부호 있는 0·작은 분수·큰 값의 좌표 쌍으로 Main 입력을 추가한다.
     for x, y in ((0.0, -0.0), (0.0078125, -0.0078125), (0.015625, -0.015625), (255.99996948242188, 0.00001), (1234567.5, -1234567.5), (-0.000001, 1.0/3.0)):
         add('Main', 0, x=x, y=y)
     add('Main', 0, 0x810, 2, task=0x5101, mutation=1)
@@ -153,9 +160,12 @@ def coordinates(crt):
     """정상/특수/동률/극단 float32와 고정seed 입력을 원본 CRT에서 두 번 관측한다."""
     inputs = {0, 0x80000000, 0x7f800000, 0xff800000, 0x7fc00000, 0xffc00000, 0x7f800001, 0xff800001}
     for exponent in (0, 1, 10, 50, 100, 120, 127, 130, 150, 180, 200, 230, 254, 255):  # 지수 경계와가수의양끝을포함한다.
+        # 지수마다 가수의 양 끝과 중간값을 조합한다.
         for mantissa in (0, 1, 0x400000, 0x7fffff):
+            # 양수와 음수 부호를 붙여 float32 비트 입력을 더한다.
             for sign in (0, 0x80000000):
                 inputs.add(sign | exponent << 23 | mantissa)
+    # 서식 반올림 경계가 되는 십진 값들을 float32 비트로 바꿔 더한다.
     for value in (0.015625, -0.015625, 0.046875, -0.046875, 0.0078125, -0.0078125, 255.99996948242188, 0.000005, -0.000005):
         inputs.add(struct.unpack('<I', struct.pack('<f', value))[0])
     rng = random.Random(0x4e58e9)  # 기대결과가아닌입력만고정한다.

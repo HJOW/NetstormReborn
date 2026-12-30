@@ -31,6 +31,7 @@ const RUNTIME_BOUNDS = [
     [0x41200000, 0x41a00000, 0x42700000, 0x7fc00001], [0x41200000, 0x41a00000, 0x7fc00001, 0x428c0000],
     [0x41200000, 0x41a00000, 0x43800000, 0x428c0000]
 ];
+// 섬 런타임 검사에서 쓰는 float32 좌표 점 목록이다.
 const RUNTIME_POINTS = [[10, 20], [50.75, 52.5], [60, 70], [61, 71]].map(([x, y]) => [Math.fround(x), Math.fround(y)]);
 
 // 예외가 나는지 본다. (2026-11-09 WB04-E161)
@@ -44,6 +45,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 단일 raw pool/hash/record 와 기존 모드/Player/등록 목록의 입력 장면이다. (2026-11-09 WB04-E161)
 class IslandRuntimeScene {
+    // 자산 정기 처리 시험에 쓰는 풀·해시·타입·프레임 표를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.hash = new SquidHash();
@@ -183,6 +185,7 @@ function replay(sharedPlayers) {
         // 첫 4개 현재 등록 SID 와 실제 owner BYTE 를 비교한다.
         const entries = [];
         const owners = [];
+        // 거주 목록의 앞 4개 항목과 각 객체의 소유자를 모은다.
         for (let index = 0; index < 4; index += 1) {
             entries.push(scene.residences.entries[index]);
             owners.push(scene.pool.slot(60 + index)[34]);

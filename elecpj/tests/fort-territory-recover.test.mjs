@@ -11,7 +11,9 @@ import { campaignOwners } from '../../webpj/tests/campaign-session-support.mjs';
 const MANAGERS = [0, 0x12001000, 0x12002000], STREAMS = [0x12003000, 0x12003020, 0x12003040], BUFFERS = [0x12004000, 0x12004200, 0x12004400];
 // 전체원시와 현재DWORD만 관측하는 검사장치다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 지정 위치의 DWORD를 읽는 함수이다.
 const get = (bytes, at) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(at, true);
+// 지정 위치에 DWORD를 리틀 엔디언으로 쓰는 검사 도구이다.
 const put = (bytes, at, value) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(at, value, true);
 // 명시callback 중단과0주소 접근을 원본관측 원인으로 구별한다.
 class RecoveryStop extends Error {

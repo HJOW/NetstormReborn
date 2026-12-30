@@ -5,6 +5,7 @@
 #include "o/SquidHash.h"
 #include <memory>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPathSearchState, RawPathSearchWork, RawPathSearchStorage 등 형식이 있다.
 namespace netstorm::o {
 // 기존 Path의 가상 효과 묶음을 검색 어댑터 선언에서 참조한다. 본체는 RawPathProcess.h에 있다.
 struct RawPathProcessHooks;

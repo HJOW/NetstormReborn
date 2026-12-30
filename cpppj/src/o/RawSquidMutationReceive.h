@@ -6,6 +6,7 @@
 #include <string_view>
 
 namespace netstorm::o { // 원문 receiver가 선택한 현재 자식만 요구한다.
+// 내용물과 삭제 수신에서 생성, 부착, 삭제 등에 쓰는 외부 함수 묶음이다.
 struct SquidMutationHooks {
     std::function<std::uint32_t()> contentType,dependType; // 각각 현재00541088/00541074다.
     std::function<bool()> boss; // 삭제 입구의 현재00540bc4다.

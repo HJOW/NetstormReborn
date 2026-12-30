@@ -8,7 +8,9 @@
 #include <algorithm>
 #include <span>
 
+// 실행 파일의 명령줄과 도구 실행을 맡는 네임스페이스다. 이 파일에는 InspectView 형식의 함수 본문이 있다.
 namespace netstorm::app {
+// 이 파일 안에서만 쓰는 도우미다: kCellPixelsX, kCellPixelsY, kTypeCellWidth 등.
 namespace {
 // 월드 칸 하나의 화면 크기(원본 화면 대조로 확인된 값: 가로 16, 세로 11 — docs/formats/fort.md 4절).
 constexpr int kCellPixelsX = 16;

@@ -208,6 +208,7 @@ public sealed class RawFenceLifetime
     private static uint ReadUint(ReadOnlySpan<byte> raw, int offset)
     {
         uint value = 0;
+        // 4바이트를 리틀 엔디언으로 합쳐 32비트 값을 만든다.
         for (int index = 0; index < 4; index++)
         {
             value |= (uint)raw[offset + index] << (8 * index);

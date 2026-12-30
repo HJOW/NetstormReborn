@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawNormalTerrainWorldBinding 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // 기존 모듈이 검사하는 같은 Pool뿐 아니라 HP 장부도 같은 실제 월드인지 확인한다.
 o::FortRandomPlacementHooks MakeNormalTerrainFarmWorldHooks(RawSurfaceWorld& world,const o::ChunkMap& chunks,

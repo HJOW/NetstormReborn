@@ -5,6 +5,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: BindHaltBoss, BindHaltModes, HaltEffects.
 namespace {
 // 이전 본문에서도 컴파일해 낡은 사본의 실제 분기 실패를 확인하는 선택 결선이다.
 template<class State> void BindHaltBoss(State& state,const bool& current) { if constexpr (requires { state.sharedBoss=&current; }) state.sharedBoss=&current; }

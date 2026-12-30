@@ -6,6 +6,7 @@
 
 namespace netstorm::client { // 동일 Client의 시간 입력/게임·CRT 난수와 실제 SP를 조립한다.
 std::int32_t ClientCurrentUnixSeconds(); // 실제 time32 지원 범위를 검사하고 현재 시스템 초를 한 번 읽는다.
+// SP와 추적용 DWORD를 메뉴와 세션이 바뀌어도 같은 주소에 소유하는 클래스이다.
 class ClientSpGlobals {
 public:
     ClientSpGlobals(std::shared_ptr<ClientRandomGlobals> random,std::function<std::int32_t()> unixSeconds,std::function<void(std::span<std::uint8_t>)> allocation={}); // 생성자는 주소만 연결한다. 원문004391ed에서 명시 Initialize해야 한다.

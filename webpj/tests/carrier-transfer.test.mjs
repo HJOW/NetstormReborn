@@ -30,6 +30,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 실제 일반 finder 를 사용하며 큰 외부 효과만 원문과 같은 입력으로 공급하는 장면이다. (2026-11-08 WB04-E74)
 class CarrierTransferScene {
+    // 너겟 전달 시험에 쓰는 서버 풀·해시·타입 표·전달 상태를 준비한다.
     constructor() {
         this.pool = new SidPool(24000, { server: true });
         this.hash = new SquidHash();

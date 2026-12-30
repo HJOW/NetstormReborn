@@ -15,6 +15,7 @@ import { CampaignTemplateStorage } from '../www/core/campaign-template-storage.j
 
 // 한 번만 읽는 실제 보호 요새 원문이다. (2026-11-13 WB04-E347)
 let cachedFort = null;
+// 보호 아카이브에서 The War Begins 요새 원문을 한 번만 읽어 복사본을 돌려준다.
 function warBegins() {
     cachedFort ??= new TaffArchive(readData('netstorm.tarc')).read('\\d\\thewarbegins.fort');
     return Uint8Array.from(cachedFort);

@@ -5,6 +5,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientLocalServerDiscoveryTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 004b8a10 로컬 서버 발견의 실제 상태·토큰·기한·벽시각·주소·부모 호출을 기록한다.

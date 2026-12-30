@@ -3,6 +3,7 @@
 #include "o/RawMemStream.h"
 #include <array>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortObjectSaveGlobal, FortObjectSaveAssertion, FortObjectSaveHooks 등 형식이 있다.
 namespace netstorm::o {
 // 객체 writer가 각 분기에서 다시 읽는 실제 전역 DWORD다.
 enum class FortObjectSaveGlobal {

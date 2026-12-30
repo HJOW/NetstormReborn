@@ -14,6 +14,7 @@ test('메인 메뉴 배경은 Kencloud 구름 캐시이며 구름 GIF 타일과 
     const app = window.netstorm, surface = app._surface, cache = app._clientKencloud.cacheImage(), gif = app._resources.clouds;
     // 화면 높이로 확대한 제목 그림(가운데 959×720)과 버튼이 닿지 않는 16:9 왼쪽 띠(x 0~149)만 비교한다.
     let cacheMismatch = 0, gifMismatch = 0;
+    // 왼쪽 150픽셀 띠를 훑어 구름 캐시 및 GIF 타일과 다른 픽셀 수를 센다.
     for (let y = 0; y < surface.height; y += 1) for (let x = 0; x < 150; x += 1) {
       const shown = surface.pixels[y * surface.width + x];
       if (shown !== cache.indices[(y % 512) * 512 + (x % 512)]) cacheMismatch += 1;

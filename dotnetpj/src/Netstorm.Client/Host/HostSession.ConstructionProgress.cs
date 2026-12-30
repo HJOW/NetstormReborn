@@ -43,7 +43,7 @@ public sealed partial class HostSession
             Unpop = UnpopWorldObject, Pop = PopWorldObject, Destroy = destroy,
             Sound = (x, y) => actual.PlayAt!(x, y, "islandFall.wav", 0),
             Notify = sid => PriestWorld.FallWalker(sid),
-            // 이 private 본체는Displace만 소비한다. DropIsland의 실제낙하/전송은 별도요청 연결에서 잇는다.
+            // 이 private 본체는Displace만 소비한다. DropIsland의 실제 낙하/전송은 여기서 처리하지 않는다.
             Fall = _ => throw new InvalidOperationException("건설 섬 정리의 실제 낙하 표시 미연결(R6)"),
             Broadcast = (_, _, _, _) => throw new InvalidOperationException("건설 섬 정리의 실제 원격 전송 미연결(R6)"),
         });
@@ -77,6 +77,7 @@ public sealed partial class HostSession
     {
         if (_constructionProgress is null) return;
         bool found;
+        // 건설 진행 프로세스를 하나 지울 때마다 배열이 바뀌므로 남은 것이 없을 때까지 다시 훑는다.
         do
         {
             found = false;

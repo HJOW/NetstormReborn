@@ -2,6 +2,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawAiPriestActionsTests, AiPriestScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // AI 사제 행동을 검사하는 클래스다. 2026-11-25 R4-5b 사제 행동 이식에서 추가됐다.
@@ -732,6 +733,7 @@ public sealed class RawAiPriestActionsTests
         var scene = new AiPriestScene();
         BinaryPrimitives.WriteUInt16LittleEndian(scene.Pool.RawSlot(scene.Altar.Value).Slice(12, 2), 2);
         scene.Pool.RawSlot(scene.Altar.Value)[34] = 3;
+        // 제단 검색 인자를 확인하고 결과 객체를 돌려준다.
         Sid Find(float x, float y, uint type)
         {
             Assert.Equal(40f, x);

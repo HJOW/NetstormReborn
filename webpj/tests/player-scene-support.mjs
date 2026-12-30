@@ -55,6 +55,7 @@ export function wordAdler(words, width) {
     // 각 원소의 낮은 바이트부터 기록한다(큰 해시 배열도 배열 복사 없이 한 번 훑는다).
     for (let index = 0; index < words.length; index += 1) {
         const word = words[index];
+        // DWORD에서 width 바이트만큼 낮은 바이트부터 버퍼에 담는다.
         for (let byte = 0; byte < width; byte += 1) bytes[at++] = (word >>> (byte * 8)) & 0xff;
     }
     return adler32(bytes);
@@ -79,6 +80,7 @@ export function doubleBits(value) {
     view.setFloat64(0, value, true);
     return view.getBigUint64(0, true).toString();
 }
+// 십진 문자열 64비트 패턴을 double로 바꿔 돌려준다.
 export function bitsDouble(text) {
     const view = new DataView(new ArrayBuffer(8));
     view.setBigUint64(0, BigInt(text), true);

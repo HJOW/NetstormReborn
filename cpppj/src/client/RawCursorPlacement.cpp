@@ -7,12 +7,15 @@
 #include <limits>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCursorPlacement 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, Add, Sub 등.
 namespace {
 // 도달한 외부 동작의 누락을 명시한다. 허용/빈 그림 기본값을 만들지 않는다.
 template<class T> const T& Need(const T& callback) { if (!callback) throw std::logic_error("커서 위치 의존 동작 누락");return callback; }
 // x86 DWORD의 덧셈/뺄셈 감김을 signed UB 없이 유지한다.
 std::int32_t Add(std::int32_t left,std::int32_t right) { return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(left)+static_cast<std::uint32_t>(right)); }
+// x86처럼 32비트에서 감기는 정수 뺄셈 결과를 돌려준다.
 std::int32_t Sub(std::int32_t left,std::int32_t right) { return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(left)-static_cast<std::uint32_t>(right)); }
 // 실제 _ftol의 signed64 절삭 결과 하위 DWORD다. 비유한/범위 밖이면 indefinite의 하위0이다.
 std::int32_t Truncate(double value) {

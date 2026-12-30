@@ -19,6 +19,7 @@ const result=runCppScenario({exe,gameDir:path.resolve('assets/game-data'),shared
 fs.mkdirSync(directory,{recursive:true});fs.writeFileSync(path.join(directory,'steps.json'),JSON.stringify(plan,null,2)+'\n');fs.writeFileSync(path.join(directory,'report.tsv'),result.report);
 // 독립 Native가 만든 원문을 웹 계산과 섞지 않는다.
 for(const [label,{bmp}] of Object.entries(result.snapshots))fs.writeFileSync(path.join(directory,label+'.png'),encodeIndexedPng(readBmp(bmp)));
+// 관측된 Session 덤프를 이름별 TSV 파일로 쓴다.
 for(const [label,{tsv}] of Object.entries(result.dumps))fs.writeFileSync(path.join(directory,label+'.tsv'),tsv);
 fs.writeFileSync(path.join(directory,'oracle.json'),JSON.stringify({format:basisMeta.format,version:1,productUnit:1370,host:os.hostname(),completedAt:new Date().toISOString(),exe,exeBytes:bytes.length,sha256,windowsHide:true,args:[...result.args,'--test-ally-ai','hard','--test-enemy-ai','easy']},null,2)+'\n');
 console.log('독립 Native AI 수집 완료: '+path.resolve(directory));

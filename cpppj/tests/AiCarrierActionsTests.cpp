@@ -4,6 +4,7 @@
 #include <limits>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: AiCarrierScene.
 namespace {
 // 원본 raw 입력과 선택된 하위 효과/호출 순서를 준비한다.
 struct AiCarrierScene {

@@ -28,10 +28,15 @@ HEADER_SIZE = 122
 class Frame:
     """읽은 캡처 하나. 크기와 BGRA 화소 바이트(위→아래 행)를 담는다."""
 
+    # 캡처를 읽어 온 파일 경로이다.
     path: Path
+    # 화면 너비(픽셀)이다.
     width: int
+    # 화면 높이(픽셀)이다.
     height: int
+    # 위에서 아래 행 순서의 BGRA 화소 바이트이다.
     pixels: bytes
+    # 머리까지 포함한 파일 원본 바이트이다.
     raw: bytes
 
 
@@ -71,6 +76,7 @@ def compare_frames(a: Frame, b: Frame, list_limit: int) -> tuple[bool, list[str]
         x, y = index % a.width, index // a.width
         diffs.append((x, y))
         left, top, right, bottom = min(left, x), min(top, y), max(right, x), max(bottom, y)
+        # B·G·R·A 채널마다 최대 차이 값을 갱신한다.
         for c in range(4):
             channel_max[c] = max(channel_max[c], abs(pa[c] - pb[c]))
     if not diffs:
@@ -94,6 +100,7 @@ def write_diff_png(path: Path, a: Frame, diffs: list[tuple[int, int]]) -> None:
     # 행마다 필터 바이트 0 과 RGB 화소를 쓴다.
     for y in range(a.height):
         rows.append(0)
+        # 행의 화소마다 차이 위치는 빨간색으로 칠해 PNG 행 데이터를 만든다.
         for x in range(a.width):
             if (x, y) in marked:
                 rows += b"\xff\x00\x00"

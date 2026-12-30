@@ -1,5 +1,6 @@
 using static Netstorm.Core.Original.RawStorageBytes;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DataManagerSelectionAssertion, DataManagerSelectionHooks, RawDataManagerSelection 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>원본 진단 두 종류다. 진단 뒤 현재 포인터를 다시 읽는 지점도 구분한다.</summary>

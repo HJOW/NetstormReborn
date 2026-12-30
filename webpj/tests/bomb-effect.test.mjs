@@ -24,13 +24,21 @@ const EFFECT_SLOTS = [0, 50, 51, 52, 60, 61, 62, 63, 64, 65];
 
 // 원본의 명시 외부 입력만 공급하며 수신 판단과 누적은 제품이 실행하는 장면이다. (2026-11-08 WB04-E54)
 class EffectScene {
+    // 폭발 시험 장면이 쓰는 클라이언트 SidPool 이다.
     pool = new SidPool(24000, { server: false });
+    // 188개 TYPE 의 비용·소리·지연 값을 담는 표이다.
     types = Array.from({ length: 188 }, () => ({ cost: 0, sound: 0, delay: 0 }));
+    // 주문 효과 수신이 읽는 전역 상태이며 입력마다 새로 정한다.
     state = null;
+    // 현재 관측 행에서 읽은 입력 DWORD 목록이다.
     input = [];
+    // 주문 효과 수신에 넣는 22바이트 패킷 버퍼이다.
     packet = new Uint8Array(22);
+    // 호출된 외부 효과를 순서대로 이어 적는 기록 문자열이다.
     trace = '';
+    // 효과 처리에서 일어난 할당 요청 횟수를 센다.
     allocations = 0;
+    // 효과가 적용된 횟수를 센다.
     applied = 0;
 
     // 슬롯의 쓰기 가능한 50바이트이다.

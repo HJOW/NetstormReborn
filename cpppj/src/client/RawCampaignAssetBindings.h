@@ -10,6 +10,7 @@
 #include "o/RawPlayerWorld.h"
 #include <memory>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignAssetGlobals, RawCampaignAssetEffects, RawCampaignAssetBindings 형식이 있다.
 namespace netstorm::client {
 // 실제 장기 전역/TYPE 표는 상위 캠페인이 소유하며 연결 객체는 참조만 유지한다.
 struct RawCampaignAssetGlobals {
@@ -58,7 +59,9 @@ public:
     o::ProcessFormTransmission Transmission(o::ProcessFormTransmission fallback={});
     // 같은 원본 모듈을 상위 설치/검사에서 조회하며 수명은 이 연결 객체에 있다.
     const o::RawAssetPostPop& PostPop() const;
+    // 연결된 자산 Regular 처리 모듈을 돌려준다.
     const o::RawAssetRegular& Regular() const;
+    // 연결된 Gun 프로세스 모듈을 돌려준다.
     const o::RawGunProcess& Gun() const;
 private:
     struct Impl; // 현재 Core 참조와 실제 모듈의 고정 주소를 소유하는 내부 자료다.

@@ -78,6 +78,7 @@ function putCell(land, x, y, territory) {
 // 채울 조건은 북에서 시작해 여덟 이웃을 13번(북서·북이 한 번 더) 돌며 같은 영역이 5칸 넘게 이어지고 그 순간의 방향 번호가 홀수인 것이다. 채운 칸은 곧바로 이어지는 검사에 반영된다.
 // land(마스크)를 그 자리에서 고친다. 사용: fillMaskGaps(mask). (2026-11-01 WB03-W)
 export function fillMaskGaps(land, passes = 2) {
+    // 지정한 횟수만큼 빈틈 메우기를 반복한다.
     for (let pass = 0; pass < passes; pass += 1) {
         for (let y = 1; y < WORLD_CELLS - 1; y += 1) {
             // 직선 이웃에 지면이 있는 빈 칸만 조사한다.
@@ -127,6 +128,7 @@ export function buildIslandMask(map, islands, trace = null) {
         let count = 0;
         // 열을 먼저 순회한다.
         for (let x = left; x < right; x += 1) {
+            // 열 안의 각 칸에 영역 번호를 칠하고 새로 칠한 수를 센다.
             for (let y = top; y < bottom; y += 1) count += put(x, y, territory);
         }
         return count;
@@ -137,6 +139,7 @@ export function buildIslandMask(map, islands, trace = null) {
     const indices = new Array(128).fill(0);
     // 통로와 성장에 쓸 영역별 청크 수를 먼저 센다.
     for (let y = 0; y < map.yLength; y += 1) {
+        // 청크를 행 단위로 돌며 섬별 청크 수를 센다.
         for (let x = 0; x < map.xLength; x += 1) {
             if (islands.exists(map.at(x, y).island)) counts[map.at(x, y).island] += 1;
         }
@@ -146,6 +149,7 @@ export function buildIslandMask(map, islands, trace = null) {
     const work = [];
     // 통로 생성 순서는 월드 y·x 이다(영역 번호 순서가 아니다).
     for (let y = 0; y < map.yLength; y += 1) {
+        // 청크를 y·x 순서로 훑어 존재하는 섬의 통로를 만든다.
         for (let x = 0; x < map.xLength; x += 1) {
             const chunk = map.at(x, y);
             if (!islands.exists(chunk.island)) continue;

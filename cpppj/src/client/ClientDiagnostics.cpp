@@ -97,12 +97,15 @@ void WriteDeveloperBuildRecord(Client& client,std::string_view name,float x,floa
     if (name.size()>=20 || name.find('\0')!=std::string_view::npos) throw std::length_error("건설 기록의 원문20BYTE 이름 범위");auto& state=client.DiagnosticGlobals();if (!state.buildRecord) throw std::logic_error("활성 건설 기록의 실제 FILE 없음");
     static_cast<void>(std::fprintf(state.buildRecord.get(),"%s (%f, %f) canon=%d rotation=%d delta=%f\n",std::string(name).c_str(),static_cast<double>(x),static_cast<double>(y),std::bit_cast<std::int32_t>(argument),std::bit_cast<std::int32_t>(rotation),static_cast<double>(delta))); // 원문 fprintf 실패 반환은 소비하지 않고 다음 시각 갱신을 계속한다.
 }
+// 개발자 건설 기록 파일에 배치한 유닛의 이름, 좌표, 회전과 경과 시간을 한 행 쓴다.
 void RecordDeveloperBuildPlacement(Client& client,std::uint32_t token,std::string_view type,float x,float y,std::uint32_t argument,std::uint32_t rotation) {
     if (!token || token!=client.GameplayGlobals()->cursor.recorder) throw std::logic_error("건설 기록의 현재 recorder 식별자 불일치");auto& state=client.DiagnosticGlobals();const auto now=static_cast<float>(client.Time().game);const auto delta=static_cast<float>(now-state.lastBuildRecordTime);WriteDeveloperBuildRecord(client,type,x,y,argument,rotation,delta);state.lastBuildRecordTime=static_cast<float>(client.Time().game); // 출력 뒤 현재 시각을 다시 읽어 단정도로 저장한다.
 }
+// 건설 기록 파일에 RL 라벨 행을 쓴다. 좌표는 마지막 배치 실패 지점이다.
 void RecordDeveloperBuildLabel(Client& client,std::string_view label) {
     const auto point=client.SurfaceStorage()->boardTargetState.invalid;WriteDeveloperBuildRecord(client,"RL"+std::string(label),point.x,point.y,0xffffffffU,0xffffffffU,0.0F); // 실제 RL 접두와 현재 실패점/두-1/기한0이며 마지막 배치 시각은 바꾸지 않는다.
 }
+// Ctrl 조합 키 입력을 받아 개발자 건설 기록을 시작하거나 닫는 처리기이다.
 bool DispatchBuildRecordKey(Client& client,InputEvent event) {
     if ((event.code&0x03ffffffU)!=0x750000U || (event.code&InputCode::kRelease) || client.Paused() || !client.GameplayGlobals()->player.special || !(event.code&InputCode::kControl)) return false;auto& cursor=client.GameplayGlobals()->cursor;auto& state=client.DiagnosticGlobals();
     if (cursor.recording) { client.WriteDiagnosticLog(29,"closing record file\n");state.buildRecord.reset();cursor.recording=0;return true; } // 원문 로그→닫기→플래그0 순서다.

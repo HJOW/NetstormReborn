@@ -41,6 +41,7 @@ function buriedCodes(count) {
 
 // 원본 입력과 동일한 단일 풀/프레임 지정기/난수의 검사용 조립체이다. (2026-11-08 WB04-E75)
 class BuriedScene {
+    // 오벨리스크 정기 처리 시험용 풀·타입·프레임·난수를 준비한다.
     constructor(values) {
         this.pool = new SidPool(24000, { server: false });
         this.types = Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0 }));

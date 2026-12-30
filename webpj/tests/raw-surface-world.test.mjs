@@ -66,6 +66,7 @@ class Inputs {
     // 188칸 TYPE 표(여섯 표면 타입과 walker 를 합성 정의)·프레임 코드 표·셰이프 표·표면 종류 전역을 만든다. (2026-11-11 WB04-E299)
     constructor() {
         this.types = realPlayerAssets().types.map((record) => ({ ...record }));
+        // 타입의 생성자 주소·플래그·발자국을 설정하는 보조 함수이다.
         const define = (type, flags1, flags2, foot) => {
             Object.assign(this.types[type], { constructorAddress: typeConstructorAddress(type), flags1, flags2, footX: foot, footY: foot });
         };
@@ -785,6 +786,7 @@ test('월드: 저장 게임 관문은 마지막 칸의 소유자 전파를 막�
         // 한 행의 세 칸이다.
         for (let x = 28; x <= 30; x += 1) cells.push({ type: SURFACE, owner: x === 28 && y === 28 ? 3 : 0, frame: 0, x, y });
     }
+    // 저장 게임 여부를 정해 지도를 싣고 표면 객체의 소유자를 모은다.
     const owners = (saved) => {
         const box = { value: saved };
         const world = new Inputs().make({ sharedSavedGame: box });
@@ -1049,6 +1051,7 @@ test('월드: 변경 동작은 변경 표시를 올림', () => {
     const world = input.make();
     world.load(seeds());
     const core = world.core();
+    // 동작 하나를 실행한 동안 바뀐 객체 목록을 돌려준다.
     const changedBy = (action) => {
         world.takeChanged();
         action();
@@ -1116,7 +1119,7 @@ test('월드: 로딩 시작/종료 계약과 적재 순서', () => {
     assert.throws(() => fresh.beginLoad(), /중복 로드 시작/);
     fresh.dispose();
     // 순서: terrain(83) → noIsland(157) → 다리(82). 입력 순서와 좌표 순서가 달라도 SID 가 이 순서를 따른다.
-    // 지면 타입의 실제 후처리 몸체는 아직 이식 전이므로 순서 검사에는 원본 base 생성자의 합성 지면을 쓴다.
+    // 지면 타입의 실제 후처리 몸체 대신 순서 검사에는 원본 base 생성자의 합성 지면을 쓴다.
     Object.assign(input.types[TERRAIN], { constructorAddress: 0, flags1: 0x10, flags2: 0, footX: 1, footY: 1 });
     const world = input.make();
     const list = seeds();
@@ -1256,6 +1259,7 @@ test('월드: 다리 붕괴 장치 미연결 분기와 갱신', () => {
 
 // 스캔 주기와 정지 관문: 장기 주기 값을 읽고, 정지 중이면 시간이 흘러도 진행하지 않는다. (2026-11-11 WB04-E299)
 test('월드: 다리 붕괴 스캔의 주기와 정지', () => {
+    // 붕괴 주기와 정지 여부를 정한 월드를 만드는 함수이다.
     const run = (period, paused) => {
         const world = new Inputs().make();
         world.load(seeds());
@@ -1315,6 +1319,7 @@ test('월드: 감시 Form 쌍의 생성·통지·삭제', () => {
     const notices = [];
     world.bindRuntime(runtimeHooks(world, log, { dependencyNotice: (watcher, watched, form) => { notices.push([watcher, watched, form]); } }));
     const core = world.core();
+    // 합성 타입 객체를 만들어 소유자를 주고 지정 좌표에 Pop 한다.
     const make = (x, y) => {
         const sid = world.create(synthetic);
         core.owner.set(sid, 1);

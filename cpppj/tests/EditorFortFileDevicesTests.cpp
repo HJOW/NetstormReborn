@@ -13,6 +13,7 @@
 #endif
 using namespace netstorm::client;
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: FreshRoot, Protected, SourceFile 등.
 namespace {
 // 실행마다새격리경로를만들며기존사용자작업본이나실패자료를지우지않는다.
 std::filesystem::path FreshRoot(std::string_view label) { return std::filesystem::path(NETSTORM_EDITOR_FILE_DEVICE_TEST_ROOT)/(std::string(label)+'-'+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())); }

@@ -91,7 +91,7 @@ export class ClientRandomGlobals {
     gameMode = 0;
     // 원본 005c89b4 Fort 핵심 시드 DWORD 이다. State 정리는 같은 칸의 하위 WORD 만 지운다.
     fortCoreSeed = 0;
-    // 원본 005c89a4 Subscriber ID 최초 시드 여부 DWORD 이다(소비자 연결은 후속 단위).
+    // 원본 005c89a4 Subscriber ID 최초 시드 여부 DWORD 이다.
     subscriberIdInitialized = 0;
 }
 

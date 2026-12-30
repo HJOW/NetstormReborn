@@ -87,7 +87,7 @@ test('전체 DWORD 대상·currentTechnology 선행 조회·알려진 기술 비
     assert.ok(rows.some((row, index) => rows.findIndex((other) => other.type === row.type) < index));
 });
 
-// E450에서 HTML 부모/메타 이식 뒤로 미뤘던 cpppj의 같은 실제 두 통합 경로다.
+// cpppj의 실제 두 통합 경로를 그대로 검사한다. (E450에서 HTML 부모/메타 이식 뒤로 미뤘던 경로)
 test('TechnologyListMenu_HtmlMetadataThemeDispatch: 실제metadata가packed원소/대상을같은기술목록으로분배한다', () => {
     const r = scene([2, 1, 2, 80, 1, 40, 0]); const node = new HtmlWindowGumpNode(); const metadata = new HtmlWindowMetadata({
         node: () => node, clearButtons: () => {}, commands: { lookup: (name) => { assert.equal(name, 'DoNothing'); return 0x02000089; } }, beginMenu: (flags) => assert.equal(flags, 0x40000),

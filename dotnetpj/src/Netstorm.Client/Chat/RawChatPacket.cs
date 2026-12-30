@@ -4,6 +4,7 @@
 using System.Text;
 using System.Globalization;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 RawChatPacket, ChatPacketHooks, ChatPacketBody 형식이 있다.
 namespace Netstorm.Client.Chat;
 
 // 채팅 패킷 범주를 담는 네임스페이스다. 2026-11-11 F3 채팅 패킷 본체 이식에서 추가됐다.
@@ -133,10 +134,14 @@ public static class ChatPacketBody
     public static uint SendChatPacket(uint manager, uint recipients, ReadOnlySpan<byte> body, ChatPacketHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(hooks);
+        // 현재 플레이어 이름의 바이트를 장치에서 가져온다.
         byte[] Name() => Need(hooks.CurrentName)();
+        // 토큰이 가리키는 메모리 바이트를 장치에서 가져온다.
         byte[] Memory(uint token) => Need(hooks.Memory)(token);
+        // 원본 전역 주소의 32비트 값을 읽어 돌려준다.
         uint Global(uint address) => Need(hooks.Read)(address);
         byte[] name = Name();
+        // 이름이 없는 플레이어를 가리키는 원문 대체 이름이다.
         const string nameless = "++Nameless++";
         bool empty = Text(name).Length == 0;
         bool found = false;
@@ -167,6 +172,7 @@ public static class ChatPacketBody
             }
 
             battleText = unchecked((int)flags).ToString(CultureInfo.InvariantCulture);
+            // 전투 번호 글자가 세 자리가 되도록 앞에 0을 채운다.
             while (battleText.Length < 3)
             {
                 battleText = "0" + battleText;

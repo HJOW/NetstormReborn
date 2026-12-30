@@ -5,6 +5,7 @@
 
 using namespace netstorm::test::rawscene;
 namespace { // 명시 입력과 큰 외부 효과만 공급한다.
+// 명시 입력과 외부 효과만 공급해 멜트다운 몸체를 재생하는 장면이다.
 struct MeltdownScene {
     SidPool pool{OriginalEdition::Patch1078,24000,true};SquidHash hash; // 현재 raw와 실제 검색 공간이다.
     std::vector<RiftTypeRecord> types=std::vector<RiftTypeRecord>(188); // 원문188TYPE 입력이다.

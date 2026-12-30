@@ -21,6 +21,7 @@ export function createClientProductionAssembly(root, context, game, fonts, scree
     if (!root || !context?.storage || !context.gameplay || !context.players || !context.options || !game || !fonts || !screen || !colors || !globals || !panel || !devices || ['now', 'translate', 'sound', 'tell', 'about', 'changed', 'closePopups', 'poll', 'cursor', 'baseHandle', 'menuInstances'].some((name) => typeof devices[name] !== 'function')) throw new TypeError('미션 생산 UI의 실제 장치 누락');
     const storage = context.storage, cursor = context.gameplay.cursor, ownerTables = colors.ownerTables;
     globals.backgroundType = game.find('fortGump').block + 70; globals.bridgeType = storage.links.bridgeType;
+    // 원본 색표 주소 토큰에 해당하는 색 대응표를 골라 돌려주는 함수다.
     const color = (token) => {
         if (token === 0x556038) return colors.maps[2]; if (token === 0x556338) return colors.maps[5]; if (token === 0x556438) return colors.maps[6];
         return ownerTables.colorToken(token);

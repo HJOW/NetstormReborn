@@ -47,6 +47,7 @@ export class ButtonScene {
     tables() { return [this.create.entries, this.life.idle, this.life.overlay, this.life.kill, this.life.dialogs]; }
     // 현재 전역/다섯 표와 모든 raw 노드를 원문 순서로 직렬화한다.
     snapshot() { return Array.from({ length: 7 }, (_, i) => this.scalar(i)).join(',') + '#' + this.tables().map(tableText).join('#'); }
+    // 모든 버튼 노드를 토큰 순서대로 토큰=원시 바이트 hex 형식의 문자열로 만든다.
     nodesSnapshot() { return [...this.records].sort(([a], [b]) => a - b).map(([token, record]) => `${token}=${Buffer.from(record.raw()).toString('hex')}`).join(';'); }
     // 콜백 당시 전체 상태를 먼저 기록한 뒤 입력이 지정한 쓰기만 같은 저장소에 적용한다.
     respond(kind, token, args = []) { const key = `${kind},${token}`; this.calls.push(`${[kind, token, ...args].join(',')}@${this.snapshot()}@${this.nodesSnapshot()}`);
@@ -69,6 +70,7 @@ export class ButtonScene {
         const parts = row[4].split('#'); parts[0].split(',').map(Number).forEach((value, i) => this.scalar(i, value)); this.tables().forEach((table, i) => readTable(table, parts[i + 1])); this.create.collection.root = this.create.entries[0]; const extras = row[5].split('#'); extras[0].split(',').map(Number).forEach((kind, i) => { this.records.get(BUTTON_TOKENS[i]).node.kind = kind ? ButtonGumpKind.STONE : ButtonGumpKind.BASE; }); this.times = extras[1].split(',').map(BigInt); const [code, x, y] = extras[2].split(',').map(Number); this.poll = { code, x: x | 0, y: y | 0 }; this.parentReturns = extras[3].split(',').map(Number); this.baseReturn = Number(extras[4]); this.state.baseColor = Number(extras[5]) << 24 >> 24;
         // 명시 투영점/응답만 같은 현재 장치에 공급한다.
         for (const item of extras[6].split(';')) { const [sid, x, y] = item.split(',').map(Number); this.anchors.set(sid, { x, y }); }
+        // fixture 행에 지정된 콜백 응답을 키별 쓰기 목록으로 읽어 등록한다.
         if (row[6] !== '-') for (const item of row[6].split(';')) { const [key, text] = item.split(':'); this.responses.set(key, text.split('/').map((v) => v.split(',').map(Number))); }
     }
     // 직접 연결 검사용 여섯 실제 노드/트리이며 결과 상태를 미리 작성하지 않는다.

@@ -24,11 +24,13 @@ const decode = (text) => (text === '-' ? new Uint8Array(0) : Uint8Array.from(tex
 
 // 비정렬 리틀엔디언 DWORD 와 float/double 입력 비트를 계산 없이 읽는다. (2026-11-09 WB04-E189)
 const get = (bytes, offset) => (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
+// 지정 위치의 DWORD 비트를 float32 실수로 읽는다.
 function float(bytes, offset) {
     const view = new DataView(new ArrayBuffer(4));
     view.setUint32(0, get(bytes, offset), true);
     return view.getFloat32(0, true);
 }
+// 지정 위치의 8바이트를 배정도 실수로 읽는다.
 function double(bytes, offset) {
     const view = new DataView(new ArrayBuffer(8));
     view.setUint32(0, get(bytes, offset), true);
@@ -42,9 +44,12 @@ const floatBits = (value) => {
     view.setFloat32(0, value, true);
     return view.getUint32(0, true);
 };
+// 값을 little endian 4바이트로 배열 끝에 덧붙인다.
 function append(bytes, value) {
+    // 낮은 바이트부터 4바이트를 차례로 덧붙인다.
     for (let index = 0; index < 4; index += 1) bytes.push((value >>> (index * 8)) & 0xff);
 }
+// 배정도 실수를 8바이트로 배열 끝에 덧붙인다.
 function appendDouble(bytes, value) {
     const view = new DataView(new ArrayBuffer(8));
     view.setFloat64(0, value, true);
@@ -80,6 +85,7 @@ function particleBytes(particles) {
     const bytes = [];
     // 수명이 끝난 입자와 미사용 꼬리도 보존한다.
     for (const particle of particles) {
+        // 입자의 위치·속도·수명 다섯 실수를 비트로 덧붙인다.
         for (const part of [particle.x, particle.y, particle.velocityX, particle.velocityY, particle.life]) append(bytes, floatBits(part));
         append(bytes, particle.pixel >>> 0);
     }
@@ -89,6 +95,7 @@ function particleBytes(particles) {
 // 처음 다른 바이트를 원본 행 번호와 함께 표시한다. (2026-11-09 WB04-E189)
 function compare(actual, expected, row, field) {
     assert.equal(actual.length, expected.length, `분해 행 ${row} ${field} 폭`);
+    // 바이트를 차례로 비교해 처음 다른 위치를 알리고 실패한다.
     for (let index = 0; index < actual.length; index += 1) {
         if (actual[index] !== expected[index]) assert.fail(`분해 행 ${row} ${field} 바이트 ${index} 실제 ${actual[index]} 원본 ${expected[index]}`);
     }
@@ -193,6 +200,7 @@ test('분해 프레임/출력: 최초 delta 0·퇴행 시계·소진·dirty·실
 
 test('분해 프레임 생성자/입력: 경계 미연결·다른 판본·캡처/꼬리·색 토큰 오류를 거부하고 범위 밖 dirty 정수화는 0 으로 낸다', () => {
     const pool = new SidPool(24000, { server: false });
+    // 시험에 쓸 슬롯을 확보하도록 SID 5~62 를 할당한다.
     for (let sid = 5; sid <= 62; sid += 1) pool.allocate(2);
     const game = new GameRandom(7);
     const state = { now: 1, pixelScaleX: 16, pixelScaleY: 11, rate: 1, cameraX: 0, cameraY: 0, diagnostic: 0 };

@@ -1,6 +1,7 @@
 // Native 장기 자산 삭제 VT 라우팅과 영역 장치 결선의 선택 계약을 검사한다.
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawSurfaceAssetDeletionTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>83개 VT 표 조회·영역 장치 설치·통지 분배·효과 분기의 선택 계약을 확인한다.</summary>

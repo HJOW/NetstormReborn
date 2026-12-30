@@ -7,7 +7,9 @@
 #define NOMINMAX
 #include <windows.h>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 Cursor 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: CursorGdi.
 namespace {
 // 원본은 소프트웨어 커서를 32×32 DIB에서 배경 103 위에 그린다.
 constexpr int kCursorSide = 32;

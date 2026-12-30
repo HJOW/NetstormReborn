@@ -1,5 +1,6 @@
 using static Netstorm.Core.Original.RawStorageBytes;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DataManagerImageAssertion, SnartNamesLookup, DataManagerImageHooks 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>진단 뒤 계속하는 원본 위치를 구별한다. 물리 범위 초과는 이 진단과 별도로 거부한다.</summary>

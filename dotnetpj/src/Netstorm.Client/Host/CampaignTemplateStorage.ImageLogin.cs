@@ -1,10 +1,13 @@
 using Netstorm.Core.Original;
 using static Netstorm.Core.Original.RawStorageBytes;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 CampaignTemplateStorage, Image 형식이 있다.
 namespace Netstorm.Client.Host;
 
+/// <summary>캠페인 템플릿 저장소 가운데 메모리 이미지를 다루는 부분 클래스다.</summary>
 public sealed partial class CampaignTemplateStorage
 {
+    /// <summary>템플릿 저장소의 원본 메모리 이미지를 표현하는 내부 클래스다.</summary>
     private sealed partial class Image
     {
         /// <summary>

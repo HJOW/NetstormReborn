@@ -8,6 +8,7 @@
 #include <iostream>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: WindScene.
 namespace {
 constexpr std::array<std::uint16_t,3> kWindIds{50,60,70}; // 부모/임시 플라이어/Form의 원본 순서다.
 // 원문과 같은 입력/명시 효과만 준비하며 결과 계산은 실제 제품 Frame에 맡긴다.
@@ -27,6 +28,7 @@ struct WindScene {
     }
     void D(std::size_t at,double value) { const auto bits=std::bit_cast<std::uint64_t>(value);Put(fields.bytes,at,static_cast<std::uint32_t>(bits));Put(fields.bytes,at+4,static_cast<std::uint32_t>(bits>>32)); } // 원문 double의 비트 입력이다.
     void Event(std::string value) { if (!trace.empty()) trace+=';';trace+=value; } // 원본 호출 순서를 보존한다.
+    // 종속 조회·할당·부착·HP 처리 호출을 기록하는 바람 Aviary 훅을 돌려준다.
     WindAviaryHooks Hooks() {
         WindAviaryHooks h;h.findProcess=[this](Sid sid,std::uint32_t type) { return FindAttachedProcess(pool,sid,type); }; // 실제 원문 첫 종속 조회다.
         h.allocate=[this]()->std::optional<WindAviaryProcessFields> { Event("Allocate,80");WindAviaryProcessFields f;f.bytes.fill(0xa5);return f; };

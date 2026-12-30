@@ -1,6 +1,6 @@
 // 펜스 표식·포스 필드 생성 본체와 재생성 실제 생성 결선을 검사한다.
 // cpppj/src/o/RawFenceCreate.h·cpp 와 client/RawSurfaceFence.cpp 의 FenceMarkers/FenceShields 장기 본체를 대조한다.
-// 0.591에서 추가됐다. (R4-1 잔여 중 개별 삭제 몸체 Fence 생성)
+// 0.591에서 추가됐다. (R4-1: 개별 삭제 몸체 Fence 생성)
 namespace Netstorm.Core.Tests;
 
 /// <summary>표식 태그·포스 필드 프레임과 저장소 실제 생성 결선의 계약을 확인한다.</summary>
@@ -56,6 +56,7 @@ public sealed class RawSurfaceFenceCreateTests
     {
         // 188개 타입 번호 각각에 빈 타입 레코드를 채운다.
         var types = new Netstorm.Core.Original.OriginalTypeRecord[188];
+        // 타입 188개를 점유 크기 1x1 레코드로 채운다.
         for (int index = 0; index < types.Length; index++)
         {
             types[index] = new Netstorm.Core.Original.OriginalTypeRecord { FootX = 1, FootY = 1 };
@@ -63,6 +64,7 @@ public sealed class RawSurfaceFenceCreateTests
 
         // 188개 타입 번호 각각에 빈 프레임 표를 채운다.
         var frames = new Netstorm.Core.Original.RiftTypeFrames[188];
+        // 타입 188개의 프레임 표를 빈 표로 채운다.
         for (int index = 0; index < frames.Length; index++)
         {
             frames[index] = new Netstorm.Core.Original.RiftTypeFrames([]);

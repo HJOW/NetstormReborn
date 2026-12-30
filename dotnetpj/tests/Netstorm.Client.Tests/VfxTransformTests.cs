@@ -1,11 +1,11 @@
 using Netstorm.Client.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 VfxTransformTests 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>
 /// 원본 VFX 변환(<see cref="VfxTransform.DrawScaledVfxImage"/>) 계약을 고정한다.
-/// 근거: cpppj/src/client/VFXTransform.cpp (원본 004028cb의 angle=0 분기). 대조 fixture가 없어 L1이 아니며 R5에서 끝까지 대조한다. (R2d-1, 2026-10-28)
-/// </summary>
+/// 근거: cpppj/src/client/VFXTransform.cpp (원본 004028cb의 angle=0 분기). 대조 fixture가 없어 L1이 아니다. (R2d-1, 2026-10-28)</summary>
 public sealed class VfxTransformTests
 {
     /// <summary>배율 1 그림을 1픽셀로 만든다. 프레임 영역과 기준점은 원본 호출 그대로 둔다.</summary>

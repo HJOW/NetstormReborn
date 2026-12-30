@@ -64,6 +64,7 @@ public sealed partial class HostPriestWorldLiveTests
         using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage);
         session.Gameplay.Authority.Boss = true;
         int parent = PlacePriest(session, scene.Types, 2, 0);
+        // 기도 수신 시험에서 부모 객체가 가져야 하는 타입 번호다.
         const uint type = 158;
         Assert.Equal(type, session.Pool.Slot(parent)[10]);
         Assert.Equal(0, session.Pool.Slot(parent)[11] & 3);

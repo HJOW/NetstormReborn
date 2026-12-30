@@ -38,6 +38,7 @@ function inputFrames(profile) {
     const base = profile === 2 ? 0x80 : 0;
     // 방향 글자 A~P마다 번호 0~10과 품질 플래그 프레임 둘을 둔다.
     for (let side = 65; side <= 80; side += 1) {
+        // 방향 글자마다 번호 0~10의 프레임 코드를 기본 플래그로 추가한다.
         for (let number = 0; number <= 10; number += 1) codes.push({ side, variant: 80, number, flags: base });
         if (profile !== 3) {
             codes.push({ side, variant: 80, number: 11, flags: base | 0x20 });
@@ -51,6 +52,7 @@ function inputFrames(profile) {
 
 // 같은 저장소를 유지하며 각 행의 타입·프레임·후보·spot 과 기록 경계를 다시 공급하는 장면이다. (2026-11-09 WB04-E140)
 class Scene {
+    // 자산 정기 처리 시험에 쓰는 풀·해시·타입·프레임 표를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.hash = new SquidHash();
@@ -66,7 +68,9 @@ class Scene {
     // 원본 실행기와 같은 타입/전역/spot 입력을 만든다. (2026-11-09 WB04-E140)
     prepare(v) {
         this.input = v;
+        // 모든 TYPE 레코드의 플래그·발자국·그룹을 0 으로 초기화한다.
         for (const record of this.types) Object.assign(record, { flags1: 0, flags2: 0, footX: 0, footY: 0, group: 0 });
+        // 모든 TYPE 의 프레임 표를 비운다.
         for (const meta of this.frames) Object.assign(meta, { frames: [], defaultFrame: 0 });
         this.hash.reset();
         this.events = [];
@@ -176,6 +180,7 @@ test('요청: 누락 경계·짧은 지도·표 밖 타입·비유한 좌표를 
     const scene = new Scene();
     let effects = 0;
     const hooks = { mayPlace: () => { effects += 1; return true; }, confirm: () => true, displace: () => true, cancel: () => {} };
+    // 필수 훅 mayPlace·confirm·cancel·displace 가 없으면 거부되는지 확인한다.
     for (const name of ['mayPlace', 'confirm', 'cancel', 'displace']) {
         assert.ok(throws(() => scene.requester({ ...hooks, [name]: undefined })), name);
     }

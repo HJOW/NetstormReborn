@@ -7,6 +7,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: TailScene.
 namespace {
 // 두 정밀도의 관찰이 같은 판본별 독립 입력 수다.
 constexpr std::size_t kRows=2048;

@@ -7,6 +7,7 @@
 #include <limits>
 using namespace netstorm::test::rawscene;
 
+// 이 파일 안에서만 쓰는 도우미다: WalkerEvent, WalkerFrames, WalkerTime.
 namespace {
 // 원본 외부 효과의 DWORD 순서와 동일한 표기를 만든다.
 void WalkerEvent(std::string& output,std::string_view name,std::initializer_list<std::uint32_t> values={}) {

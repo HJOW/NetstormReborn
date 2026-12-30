@@ -38,6 +38,7 @@ function inputFrames(profile) {
     const base = profile === 2 ? 0x80 : 0;
     // 방향 글자 A~P마다 번호 0~10과 품질 플래그 프레임 둘을 둔다.
     for (let side = 65; side <= 80; side += 1) {
+        // 방향 글자마다 번호 0~10의 프레임 코드를 기본 플래그로 추가한다.
         for (let number = 0; number <= 10; number += 1) codes.push({ side, variant: 80, number, flags: base });
         if (profile !== 3) {
             codes.push({ side, variant: 80, number: 11, flags: base | 0x20 });
@@ -51,6 +52,7 @@ function inputFrames(profile) {
 
 // 풀·해시·타입·프레임과 후보 등록을 행마다 다시 준비하는 장면이다. (2026-11-09 WB04-E137)
 class Scene {
+    // 자산 정기 처리 시험에 쓰는 풀·해시·타입·프레임 표를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.hash = new SquidHash();
@@ -62,7 +64,9 @@ class Scene {
 
     // 놓을 타입과 다른 타입의 발자국, 프레임 표, 권한 전역을 준비하고 해시를 비운다. (2026-11-09 WB04-E137)
     prepare(type, footX, footY, otherFootX, otherFootY, frameProfile, defaultFrame, authority) {
+        // 모든 TYPE 레코드의 플래그·발자국·그룹을 0 으로 초기화한다.
         for (const record of this.types) Object.assign(record, { flags1: 0, flags2: 0, footX: 0, footY: 0, group: 0 });
+        // 모든 TYPE 의 프레임 표를 비운다.
         for (const meta of this.frames) Object.assign(meta, { frames: [], defaultFrame: 0 });
         this.hash.reset();
         this.events = [];

@@ -14,9 +14,11 @@ const require = createRequire(import.meta.url), { OptionsFileStore } = require('
 
 test('확대 설정은 기본 꺼짐과 CPP 정수 문법을 읽고 불리언만 쓴다', () => {
     assert.equal(codec.readUpscaleOption(null), false);
+    // cfg의 fsr1 원문 값마다 확대 설정 해석 결과가 CPP 정수 문법과 같은지 확인한다.
     for (const [raw, expected] of [['0', false], ['1', true], ['-2', true], ['junk', false], ['4294967296', false]]) {
         const encoded = codec.encodeOptionsText(`mQdsT\r\nfsr1="${raw}"\r\n`); assert.equal(codec.readUpscaleOption(encoded), expected);
     }
+    // 불리언이 아닌 값을 쓰면 TypeError가 나는지 확인한다.
     for (const invalid of [0, 1, '1', null, undefined, {}, []]) assert.throws(() => codec.writeUpscaleOption(null, invalid), TypeError);
     assert.equal(codec.readUpscaleOption(codec.writeUpscaleOption(null, true)), true);
     assert.equal(codec.readUpscaleOption(codec.writeUpscaleOption(null, false)), false);

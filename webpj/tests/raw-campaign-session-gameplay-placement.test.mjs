@@ -39,6 +39,7 @@ test('Session 게임 배치: 실제 파이프라인과 현재 상태를 매 호�
 // 이전에는 설치가 없어 "사제 월드 배치 검사 몸체 미연결" 오류였다. snap(100.25)=101 이라 (101,101) 칸을 점유시켜 첫 후보가 판정을 거치게 한다. (2026-11-23 WB04-E1269)
 test('Session 게임 배치: 사제 생성의 배치 검사가 같은 설치에서 연결돼 점유된 후보 칸에서도 자리를 찾는다', () => {
     const quiet = () => {}, sound = { play: quiet, playOnceAt: quiet, playLoopAt: quiet, stop: quiet, isPlaying: () => false };
+    // Session 소유자를 만들고 미션 설치 결선을 연결하는 함수이다.
     const make = () => {
         const o = campaignOwners({ carrierRequest: () => {}, deletion: { selected: () => 0 }, sound, priest: { shield: { noticeSound: quiet, translate: (text) => text, tell: quiet } } });
         try {

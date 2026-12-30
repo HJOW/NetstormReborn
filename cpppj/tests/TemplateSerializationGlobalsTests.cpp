@@ -12,6 +12,7 @@
 
 using namespace netstorm::client;
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: SerializationCatalogImage, SerializationCatalogFile, SerializationEffects 등.
 namespace {
 // 원본파일을사용하지않고목록이실제읽을최소35개섹션이미지만만든다.
 std::vector<std::uint8_t> SerializationCatalogImage() {

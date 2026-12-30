@@ -14,11 +14,15 @@ import { fortSection } from '../../webpj/www/assets/fort.js';
 
 // 관측파일과입력의원문SHA-256이며체크아웃줄바꿈만정규화한다.
 const hash = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
+// 줄바꿈을 LF로 맞춘 관측 기대값 글이다.
 const fixtureText = fs.readFileSync(new URL('./fixtures/core-data-load-cpp-20261202.tsv', import.meta.url), 'utf8').replace(/\r\n/gu, '\n');
+// 관측 파일의 출처 메타데이터이다.
 const metadata = JSON.parse(fs.readFileSync(new URL('./fixtures/core-data-load-cpp-20261202.tsv.json', import.meta.url), 'utf8'));
+// 주석과 빈 줄을 뺀 기대값을 탭 칸으로 나눈 행 목록이다.
 const rows = fixtureText.split('\n').filter((line) => line && !line.startsWith('#')).map((line) => line.split('\t'));
 // 전체물리관측과현재MemStream DWORD만읽는다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 지정 위치의 DWORD를 읽는 함수이다.
 const get = (bytes, at) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(at, true);
 // 같은35섹션의논리Fort이며필요한stream만실제Template에쓴다.
 const fort = () => ({ sections: Array.from({ length: 35 }, () => new Uint8Array(0)) });

@@ -12,8 +12,7 @@ namespace Netstorm.Client.Host;
 /// <remarks>2026-12-08 1.918에서 R6 SL-9 (b) LoadLocalConnection 14단계 골격용으로 추가했다.
 /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 4186~4196행의 <c>BeginLocalConnection</c>과
 /// <c>src/client/RawCampaignSessionLogin.inc</c> 322행의 <c>Login::Begin</c>이다.
-/// 단계 값은 cpp <c>blocks[1][0]</c> 상당이며 14가 완료다. 1.919에서 Zone 설치 완료를 8로 둔다.
-/// 상태 8 이후의 실제 진행은 (d)에서 잇는다.</remarks>
+/// 단계 값은 cpp <c>blocks[1][0]</c> 상당이며 14가 완료다. 1.919에서 Zone 설치 완료를 8로 둔다.</remarks>
 public sealed class HostSessionMissionFortLogin
 {
     /// <summary>현재 로그인 단계다. 시작하면 0이며 Zone 설치 뒤 8에 머문다.</summary>
@@ -26,7 +25,7 @@ public sealed class HostSessionMissionFortLogin
 /// 근거: cpppj <c>src/o/RawLocalMissionState.cpp</c> 70~81행의 <c>Connected</c>와
 /// <c>dotnetpj/src/Netstorm.Core/Original/RawLocalMissionState.cs</c> 89~101행의 같은 몸체다.
 /// 호출자가 실제 Game 장치를 공급하며, 세션은 바이트 패치 순서만 실제 로직으로 실행한다.
-/// 재접속 Fort·메뉴 창·출처(next 3) 갈래는 간소 추적기에 없어 다음 묶음(R11)에서 잇는다.</remarks>
+/// 재접속 Fort·메뉴 창·출처(next 3) 갈래는 간소 추적기에 없다.</remarks>
 public sealed class HostSessionMissionFortConnectedHooks
 {
     /// <summary>현재 진행창 전체를 해제한다.</summary>
@@ -105,10 +104,10 @@ public sealed partial class HostSession
     }
 
     /// <summary>미션 Fort 로컬 로그인을 시작한다. Zone 설치 뒤 단계는 8에 머문다.</summary>
-    /// <param name="parentRunning">외부 부모가 실행 중이면 참이다. 참이면 후반 몸체만 반환하며 상태8 확정은 부모가 잇는다.</param>
+    /// <param name="parentRunning">외부 부모가 실행 중인지 나타낸다. 현재 구현은 이 값을 쓰지 않는다.</param>
     /// <remarks>2026-12-08 1.918에서 추가했다. 근거: cpppj <c>RawCampaignSession.cpp</c> 4186~4196행의 <c>BeginLocalConnection</c>이다.
     /// 적재·로그인·장치 계약이 어긋나면 시작하지 않으며 일반 전투는 새 <c>NativeBattleWorld</c> 경로를 쓰고 이 레거시 입구를 쓰지 않는다.
-    /// 요청·Zone 소비는 (c)에서 이었고 부모 실행 갈래의 후반 몸체는 전송 본체와 함께 (d)에서 잇는다.</remarks>
+    /// 요청·Zone 소비는 (c)에서 이었다.</remarks>
     public void BeginMissionFortLogin(bool parentRunning)
     {
         // 적재·로그인·장치 계약이 어긋난 시작을 거부한다
@@ -117,7 +116,7 @@ public sealed partial class HostSession
             throw new InvalidOperationException("실제로컬로그인 새수명/장치 계약 오류");
         }
 
-        // 부모 실행 갈래의 후반 몸체는 전송 본체와 함께 (d)에서 잇는다
+        // 부모 실행 여부는 여기서 구분하지 않는다
         _ = parentRunning;
         // 시작하면 현재 알려진 owner를 지운다
         MissionPlayer.PlayerKnown = 0u;
@@ -129,8 +128,7 @@ public sealed partial class HostSession
     /// <param name="port">접속할 실제 포트다.</param>
     /// <remarks>2026-12-08 1.919에서 R6 SL-9 (d) 접속 배선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSessionLogin.inc</c> 383~391행의 <c>Login::Connect</c>다.
-    /// Zone 설치(단계 8)가 끝나야 접속하며 수송 대여는 호출자가 <c>BindCampaignTransport</c>로 묶는다.
-    /// 상태 8의 실제 처리는 (d) 다음 묶음에서 잇는다.</remarks>
+    /// Zone 설치(단계 8)가 끝나야 접속하며 수송 대여는 호출자가 <c>BindCampaignTransport</c>로 묶는다.</remarks>
     public void ConnectMissionFortLogin(ReadOnlyMemory<byte> address, uint port)
     {
         // 로그인·수송·Zone 설치·주소 계약이 어긋난 접속을 거부한다
@@ -177,7 +175,7 @@ public sealed partial class HostSession
     /// <summary>부모·독립 상태의 다음 단계가 진행 가능할 때만 참을 돌려준다.</summary>
     /// <returns>로그인이 없거나 다음 단계가 대기 중이면 거짓이다. 묶은 수송이 있으면 실제 수신을 진행하고 받은 패킷이 있으면 참을 돌려준다.</returns>
     /// <remarks>2026-12-08 1.918에서 추가했다. 근거: cpppj <c>RawCampaignSession.cpp</c> 4198~4201행의 <c>PollLocalConnectionState</c>다.
-    /// 1.921에서 묶은 수송의 실제 수신을 잇는다. 다음 단계 8·9·10·13·14의 실제 진행은 전송 본체와 함께 (d)에서 잇는다.</remarks>
+    /// 1.921에서 묶은 수송의 실제 수신을 이었다.</remarks>
     public bool PollMissionFortLoginState()
     {
         // 로그인이 없으면 진행할 단계가 없다
@@ -224,7 +222,7 @@ public sealed partial class HostSession
     /// <returns>단계가 전진했으면 참, 대기 중이면 거짓이다.</returns>
     /// <remarks>2026-12-08 1.926에서 R6 SL-9 (d) 상태 처리용으로 추가했다. 1.928에서 단계 14 대기를 확정했다.
     /// 근거: cpppj <c>src/o/RawLocalMissionState.cpp</c> 83~108행의 <c>Step</c>이다(8 접속 확인→9, 9 로그인 송신→10, 14 빈 분기 대기).
-    /// 단계 8·9는 묶은 실제 수송으로 진행하고, 0·10·14는 대기로 두며, 13은 묶음 있는 과부하에서 잇는다.</remarks>
+    /// 단계 8·9는 묶은 실제 수송으로 진행하고, 0·10·14는 대기로 두며, 13은 장치 묶음을 받는 오버로드가 처리한다.</remarks>
     public bool ProcessMissionFortLoginState()
     {
         // 로그인이 없으면 진행할 단계가 없다
@@ -354,7 +352,7 @@ public sealed partial class HostSession
     /// <remarks>2026-12-08 1.922에서 R6 SL-9 (d) `Load` 하위 본체 진입용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 4352~4358행의 <c>RawCampaignSession::Load</c>다.
     /// 일반 전투의 <c>PrepareGeneralBattleModules</c>·Editor의 <c>WithEditorInstallUi</c>와 같은 호출자 공급 본문이며,
-    /// 미션 로그인 체인(선택→시작→Zone 설치) 뒤에만 실행한다. 단계는 8에 두며 상태 처리는 다음 묶음에서 잇는다.
+    /// 미션 로그인 체인(선택→시작→Zone 설치) 뒤에만 실행한다.
     /// 2026-12-10 1.959에서 R6 SL-9d3a용으로 바깥 적재 깊이를 둔다. 안쪽 요새 객체 로더가 성공·실패에 관계없이
     /// 자신의 깊이를 되돌리므로, 바깥은 성공 때만 내리고 실패 때는 1로 두어 부분 적재를 표시한다
     /// (cpppj `FortCoreDataLoad`의 바깥 깊이 잔류와 같은 관측이다). `FortObjectSettings.LoadingDepth`로 읽는다.</remarks>
@@ -417,8 +415,7 @@ public sealed partial class HostSession
     /// <summary>첫 읽기에서 보관한 실제 Fort 이미지를 파싱해 같은 세션에 설치한다. 한 번만 설치한다.</summary>
     /// <param name="types">같은 실제 TYPE 표다. 패치판 10.78이어야 한다.</param>
     /// <remarks>2026-12-08 1.924에서 R6 SL-9 (d) 새 Fort 설치 본체용으로 추가했다.
-    /// 근거: cpppj 로그인 본체의 `loadFortImage`·`readFortImage` 뒤 실제 월드 설치다.
-    /// Template 저장소 이미지 등록은 파일 경계와 함께 다음 묶음에서 잇는다.</remarks>
+    /// 근거: cpppj 로그인 본체의 `loadFortImage`·`readFortImage` 뒤 실제 월드 설치다.</remarks>
     public void InstallMissionFortObjects(RiftTypeTable types)
     {
         // 묶음·로그인·Zone 설치·한 번 설치 계약이 어긋난 Fort 설치를 거부한다
@@ -495,7 +492,7 @@ public sealed partial class HostSession
     /// <returns>세션 실제 4종(Fort 존재·Core·주소·열림)과 호출자 공급 9종의 묶음이다.</returns>
     /// <remarks>2026-12-08 1.930에서 R6 SL-9 (d) 상태 13용으로 추가했다.
     /// <c>BuildMissionFortLoadHooks</c>(1.923)와 같은 모양이며, 세션·수송 실제 장치는 closures로 빌리고
-    /// 게임 UI·타이머·Commander·미설치 Fort 파일 읽기·미션 갱신은 명시 실패로 둔다(R6 제품 결선·R11에서 잇는다).
+    /// 게임 UI·타이머·Commander·미설치 Fort 파일 읽기·미션 갱신은 명시 실패로 둔다.
     /// 진행창·UI 모드·Fort 갱신 3종은 <c>ClientHostGame.FillNativeMissionFortConnectedUiHooks</c>(1.949)에서 제품 장치로 채운다.
     /// 서버 연결 1종은 <c>ClientHostGame.FillNativeMissionFortConnectedServerHooks</c>(1.950)에서 같은 세션 수송으로 채운다.
     /// Commander 1종은 <c>ClientHostGame.FillNativeMissionFortConnectedCommanderHooks</c>(1.951)에서 같은 Zone 꼬리 시계 보정으로 채운다.
@@ -645,7 +642,7 @@ public sealed partial class HostSession
     /// 근거: cpppj <c>src/o/RawLocalMissionState.cpp</c> 70~81행의 <c>Connected</c>와
     /// <c>dotnetpj/src/Netstorm.Core/Original/RawLocalMissionState.cs</c> 89~101행의 같은 몸체다.
     /// 진행창 해제·서버 Commander·Fort 존재·Core 바이트 패치·주소/포트/시각/전투 바이트·갱신·UI 모드·타이머·입력 순서를 원문과 같이 실행한다.
-    /// 간소 추적기에는 메뉴 창·다음 3·재접속 SP 갈래가 없으므로 14로만 전진하고, 닫힌 연결은 거짓으로 대기한다(R11에서 잇는다).</remarks>
+    /// 간소 추적기에는 메뉴 창·다음 3·재접속 SP 갈래가 없으므로 14로만 전진하고, 닫힌 연결은 거짓으로 대기한다.</remarks>
     public bool RunMissionFortConnectedState(HostSessionMissionFortConnectedHooks hooks)
     {
         // 묶음 장치가 없으면 상태 13을 실행하지 않는다

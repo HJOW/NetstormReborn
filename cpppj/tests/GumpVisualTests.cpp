@@ -12,6 +12,7 @@
 #include <string>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: ReferenceDc.
 namespace {
 // 원본이 남긴 96바이트 문맥을 채널/필드 재배치 없이 읽는다.
 std::vector<std::uint8_t> ReadHex(const std::string& hex) {

@@ -4,6 +4,7 @@
 using System.Text;
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 RawChatMessage, ChatMessageGlobals, ChatNameFormat 등 형식이 있다.
 namespace Netstorm.Client.Chat;
 
 // 채팅 본문 조합 범주를 담는 네임스페이스다. 2026-11-11 F3 채팅 본문 조합 이식에서 추가됐다.

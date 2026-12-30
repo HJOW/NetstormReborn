@@ -12,6 +12,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ArcherTypeDisplay.
 namespace {
 // 기대값은 원본 callback/후처리와 parser 접두의 저장된 관찰만 읽는다.
 const std::vector<std::vector<std::string>>& ArcherTypeRows() { static const auto rows=LoadFixture(NETSTORM_ARCHERTYPE_FIXTURE).rows;return rows; }

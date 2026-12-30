@@ -3,6 +3,7 @@
 #include "o/RawGemReward.h"
 #include <iostream>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: GemScene.
 namespace {
 // 원본 입력DWORD의 전체 비트를 읽는다.
 std::vector<std::uint32_t> GemNumbers(std::string_view text) {
@@ -34,6 +35,7 @@ struct GemScene {
         row=std::move(input);trace.clear();types.assign(188,{});state.typeCount=row[1]==5 ? 73 : 188;state.buriedType=112;random.SetState(row[3]);excluded.entries.clear();excluded.count=0;deck.fill(0xa5);currentDeck=deck;
         // 현재6타입의 수준과genus를 명시 입력으로 둔다.
         const std::array<std::int32_t,6> levels{0,1,2,3,98,99};
+        // 6개 타입의 플래그와 수준을 넣고 비트에 따라 제외 목록에 올린다.
         for (std::size_t i=0;i<levels.size();++i) { types[70+i].flags2=row[1]==1 ? 0U : 0x100U;types[70+i].level=levels[i];if (row[2]&(1U<<i)) excluded.entries.push_back(static_cast<std::uint32_t>(70+i)); }
         if (row[2]&64U) excluded.entries.push_back(0);excluded.count=static_cast<std::uint32_t>(excluded.entries.size());
         if (row[1]==2) types[70].level=-1;if (row[1]==3) { types[0].flags2=0x100;types[0].level=3; }if (row[1]==4) types[70].flags2=0x2100;

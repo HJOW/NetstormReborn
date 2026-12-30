@@ -5,7 +5,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpTextDraw 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Add.
 namespace {
 // x86의 signed 좌표 덧셈을 하위 DWORD로 보존하며 C++ signed overflow를 피한다.
 std::int32_t Add(std::int32_t a,std::int32_t b) { return std::bit_cast<std::int32_t>(std::uint32_t(a)+std::uint32_t(b)); }

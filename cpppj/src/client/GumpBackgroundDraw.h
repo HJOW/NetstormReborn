@@ -7,6 +7,7 @@
 #include <map>
 #include <tuple>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpBackgroundDrawState, GumpBackgroundShapeRequest, GumpBackgroundDrawHooks 등 형식이 있다.
 namespace netstorm::client {
 // debug는 패치 00565de0/CD 00535ea0, debugColor는 패치 00565e40/CD 00535ea4다.
 // nearColor/farColor는 단색/체크/무배경의 1픽셀 왼쪽·위/오른쪽·아래 선 전역이다.

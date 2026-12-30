@@ -4,6 +4,7 @@
 #include "o/RawLightningLifetime.h"
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: VanderScene.
 namespace {
 // 원문 경계가 반환한 객체 주소는 이 검사에서만 역참조하지 않는 토큰으로 표현한다.
 constexpr std::uintptr_t kBoundaryObject=0x12300000;

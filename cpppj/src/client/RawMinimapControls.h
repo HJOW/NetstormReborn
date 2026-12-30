@@ -5,6 +5,7 @@
 #include "o/RawMetadisplayDirty.h"
 #include "o/RawMinimapRaster.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawMinimapHooks, RawMinimapGlobals, RawMinimapControls 형식이 있다.
 namespace netstorm::client {
 class RawSurfaceStorage;struct RawWorldCore; // 장기 물리와 짧은 실제 Pop/Unpop 바인딩을 구별한다.
 // 입력과 카메라는 현재 GameWorld가 소유하며 검사 전용 상태를 공급하지 않는다.

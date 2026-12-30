@@ -32,6 +32,7 @@ test('사제 안전: 사거리 여유와 죽은 시설, 방향이 제한된 시�
     assert.deepEqual([aiPriestThreatAt(guns, 110, 100), aiPriestThreatAt(guns, 113.5, 100), aiPriestThreatAt(guns, 113.6, 100)], [10, 10, 0]);
     guns.push(gun(120, 100, 6, 12)); assert.equal(aiPriestThreatAt(guns, 110, 100), 16); guns[1].hp = 0; assert.equal(aiPriestThreatAt(guns, 110, 100), 10);
     const cross = gun(100, 100, 8, 12, AiGunArc.Cross);
+    // 십자 사격 포의 주변 점마다 사격 범위 안인지 판정 결과가 기대와 같은지 확인한다.
     for (const [x, y, hit] of [[110, 101, true], [100, 90, true], [90, 98, true], [101, 112, true], [107, 107, false], [114, 100, false]]) assert.equal(aiPriestInFire(cross, x, y), hit, `${x},${y}`);
     const front = [[100, 90], [110, 100], [100, 110], [90, 100]];
     // 놓인 방향마다 앞만 위험하고 뒤와 옆은 안전하다.
@@ -55,6 +56,7 @@ test('사제 안전: 건설 후보에서 안전한 다른 자리가 남고, 위�
 });
 
 test('사제 안전: 다시 세울 때는 가장 덜 위험한 자리로 가되 쓰러질 만큼 위험하면 가지 않는다', () => {
+    // 위험 dps 36과 37 두 경우로 쓰러지지 않을 때만 다시 건설 자리에 가는지 검사한다.
     for (const [dps, goes] of [[36, true], [37, false]]) {
         const s = scene(); s.plan.rebuilding = true; s.plan.guns = [gun(60, 40, dps, 40)];
         s.guard.beginSearch(TOKEN); assert.ok(!s.guard.candidate(TOKEN, PRIEST, 41, 40, () => true)); const spot = s.guard.settle(TOKEN, false); assert.ok(spot && s.plan.lastResort);
@@ -96,6 +98,7 @@ test('사제 안전: 신전 곁의 사제는 신전이 공격받아도 떠나지
 });
 
 test('사제 안전: 기존 전략 AI와 사제가 아닌 운반체는 원래 이동만 하고 아무것도 묻지 않는다', () => {
+    // 기존 전략 AI와 사제가 아닌 운반체 두 경우 모두 안전 판단이 끼어들지 않는지 확인한다.
     for (const [improved, actor] of [[true, 77], [false, PRIEST]]) {
         const s = scene({ improved }); s.plan.guns = [gun(40, 40, 90, 90)]; let legal = 0;
         assert.ok(s.guard.build(TOKEN, actor, 60, 40, s.to(60, 40))); assert.ok(s.guard.collect(TOKEN, actor, 60, 40, s.to(60, 40))); assert.deepEqual(s.trace, ['move', 'move']);

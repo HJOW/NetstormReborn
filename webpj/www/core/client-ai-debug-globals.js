@@ -16,13 +16,16 @@ export class Int32Box {
         this.#value = initial | 0;
     }
 
+    // 상자에 담긴 현재 DWORD 값을 돌려준다.
     get value() { return this.#value; }
 
+    // 값을 부호 있는 32비트로 잘라 저장한다.
     set value(next) { this.#value = next | 0; }
 }
 
 // 임의 값을 담는 상자(문자열 또는 null)이다. 사용: box.value = '상세'; 마지막 오류 상세를 새 월드 대여/반납으로 지우지 않는다. (2026-11-12 WB04-E333)
 class ValueBox {
+    // 상자가 담는 값이며 처음에는 null이다.
     value = null;
 }
 

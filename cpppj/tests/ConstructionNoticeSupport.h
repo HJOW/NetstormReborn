@@ -3,6 +3,7 @@
 #include "ConstructionSupport.h"
 #include "o/RawConstructionNotice.h"
 
+// 시험들이 함께 쓰는 도우미의 네임스페이스다. 이 파일에는 SilentNoticeHooks, NoticeHistory 함수가 있다.
 namespace netstorm::test::construction {
 // 관찰하지 않는 경계만 비워 둔다. 사제 이동 분기는 각 검사가 필요한 실제/관찰 효과로 바꾼다.
 inline ConstructionNoticeHooks SilentNoticeHooks() {

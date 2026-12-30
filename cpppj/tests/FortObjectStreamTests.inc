@@ -36,6 +36,7 @@ TEST_CASE(FortObjectStream_ReplaysIndependentPatch609ObjectsAndParent) { //573�
         for (std::size_t index=0;index<table.size();++index) table[index]=static_cast<std::uint8_t>(index); // PE 실행기에 제공한 identity 변환표 입력이다.
         if (row[1]=="O") { memory.push_back(std::make_unique<ObjectStreamMemory>(ObjectStreamHex(row[3])));if (scene.v[Stored]<246 && scene.v[Stored]!=scene.v[FortTypeInput]) { conversion=1;table[scene.v[Stored]]=static_cast<std::uint8_t>(scene.v[FortTypeInput]); } }
         else for (std::size_t index=0;index<21;++index) { // 원문 실행기의20 Terr와Chaff 저장 입력이며 정책에 따른 소비량은 로더가 정한다.
+            // 원문 입력 21개를 저장 바이트열로 만들며 0·1·20번에는 객체가 담긴 청크를 넣는다.
             std::vector<std::uint8_t> bytes{0};if (index==0 || index==1 || index==20) { bytes={2};for (int chunk=0;chunk<4;++chunk) { bytes.insert(bytes.end(),{99,1,0,0x21,static_cast<std::uint8_t>(scene.v[Stored]),static_cast<std::uint8_t>(scene.v[OwnerInput])}); } }memory.push_back(std::make_unique<ObjectStreamMemory>(std::move(bytes)));
         }
         const auto hooks=ObjectStreamDevices(scene,memory,conversion,table,effects);

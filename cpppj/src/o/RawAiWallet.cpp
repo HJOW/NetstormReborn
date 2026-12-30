@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiWallet 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put.
 namespace {
 constexpr std::size_t kPlayerBytes=180,kPlayerSlots=9,kBrainOffset=0xb0,kWalletOffset=0x2d8; // 실제 Player 표와 brain의 지정 DWORD 위치다. 전체 플레이어 수 상수와 슬롯 수를 구별한다.
 constexpr std::int32_t kDemoFloor=1190; // 원본0x4a6의 signed 하한이며 일반 미션에서는 적용하지 않는다.

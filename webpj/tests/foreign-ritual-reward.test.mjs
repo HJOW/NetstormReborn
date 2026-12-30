@@ -24,6 +24,7 @@ function throws(action) {
     return false;
 }
 
+// 바이트 배열을 16진 문자열로 바꿔 메모리 창을 비교한다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 test('ForeignRitualReward: 원본 10.78 기술 모드 144입력의 256바이트 Core 창 전체와 T/A 효과 순서가 같다', { skip: !rows && '원본 fixture 없음' }, () => {
@@ -120,6 +121,7 @@ test('ForeignRitualReward: 원본 10.78 SP 모드 기본 53비트 180입력이 �
         // 같은 게임 SP 저장소와 난수를 쓰고 Native 경계가 돌려주는 원시 float 입력을 모든 owner 에 준비한다.
         const store = new ScrambledSpStore(new GameRandom(), () => 7);
         store.initialize();
+        // 9명 모두의 SP를 같은 초기값으로 설정한다.
         for (let player = 0; player < 9; player += 1) store.set(player, initial);
         const reads = { clientActive: () => known, localOwner: () => local, editor: () => editor };
         let gets = 0;

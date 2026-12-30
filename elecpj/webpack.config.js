@@ -5,6 +5,7 @@
 // (2026-12-01 WB04-E1506: elecpj 구조 신설 때 추가)
 'use strict';
 
+// 경로 처리를 위한 Node 모듈이다.
 const path = require('node:path');
 const fs = require('node:fs'); // LAN 구성의 신뢰 실행 원문을 빌드 시 읽고 임의 런타임 파일 접근은 제공하지 않는다.
 const { createRequire } = require('node:module');

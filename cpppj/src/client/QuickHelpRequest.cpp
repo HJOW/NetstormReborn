@@ -3,7 +3,9 @@
 #include "o/OriginalText.h"
 #include <stdexcept>
 #include <utility>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 QuickHelpRequest 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, RemoveSuffix.
 namespace {
 constexpr std::size_t kTopicBytes=80; // 원본 지역 주제 버퍼80바이트이며 마지막 NUL도 이 안에 들어가야 한다.
 // 실행한 분기의 외부 몸체가 없으면 성공으로 가장하지 않는다.

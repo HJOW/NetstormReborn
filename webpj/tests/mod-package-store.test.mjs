@@ -45,6 +45,7 @@ test('코멘트/문자열 안의 import/eval 문구는 코드로 오인하지 �
 test('루트 밖·URL·드라이브·인코딩·예약 이름과 빈 구간을 거절한다', () => {
     // 경로 문자열을 실행하거나 원래 파일 시스템에 접근하지 않는다.
     for (const path of ['../main.js', '/main.js', 'H:/main.js', 'a\\main.js', 'https://invalid.example/a.js', 'a//b.js', 'a/%2e.js', 'a.js\n', 'CON.js', 'foo/NUL/main.js', 'COM1.js', '__proto__.txt']) assert.throws(() => validateModPath(path), code('permissionDenied'));
+    // 경로 탈출이나 외부 URL 같은 모듈 지정자는 권한 오류가 나는지 확인한다.
     for (const specifier of ['../main.js', 'https://invalid.example/a.js', 'std', '/main.js', './a//main.js', './main.js?x', './main.js#x']) assert.throws(() => resolveModSpecifier(specifier, 'main.js'), code('permissionDenied'));
 });
 
@@ -72,6 +73,7 @@ test('누락 모듈·누락 default·구문 오류와 잘못된 UTF-8을 구분�
 });
 
 test('모듈 수·원문 바이트·전체 파일 바이트를 분석 전에 제한한다', () => {
+    // 빈 모듈 32개를 더해 모듈 수 제한을 넘긴 패키지를 만든다.
     const pkg = packageObject(); for (let index = 0; index < 32; index += 1) pkg.modules[`other${index}.js`] = '';
     assert.throws(() => validate(JSON.stringify(pkg)), code('invalidPackage')); pkg.modules = { 'main.js': '가'.repeat(90000) }; assert.throws(() => validate(JSON.stringify(pkg)), code('invalidPackage')); assert.throws(() => validate(' '.repeat(1048577)), code('invalidPackage'));
 });
@@ -122,6 +124,7 @@ test('런타임 오류 기록은 해당 모드만 끄고 다른 활성 모드는
 });
 
 test('설치 수 한도에서 교체/삭제·초기화는 여전히 가능하다', async () => {
+    // 설치 한도인 8개까지 모드를 설치한다.
     const { backing, mods } = await store(); for (let index = 0; index < 8; index += 1) await mods.install(source(`test.mod${index}`));
     await assert.rejects(mods.install(source('test.ninth')), code('quotaExceeded')); await mods.install(source('test.mod0'), { replace: true }); await mods.remove('test.mod0'); assert.equal(mods.list().length, 7); await mods.clear(); assert.deepEqual(mods.list(), []); assert.equal(backing.getItem(MOD_STORAGE_KEY), null);
 });

@@ -33,13 +33,16 @@ def main():
     report, result = protected_run(run, 1024, 768, steps, 72)
     observed = states(report)
     capture = {}  # 읽기 전용 보고서의 실제 Gump capture와 미니맵 scrolling을 함께 기록한다.
+    # 각 시점의 잡힌 버튼 토큰과 미니맵 스크롤 상태를 모은다.
     for label in ('held', 'outsidePressed', 'releasedOutside', 'reenteredReleased',
                   'heldAgain', 'reenteredPressed', 'normalRelease'):
         row = observed[label]
         capture[label] = dict(token=int(row['RawButtons'][3]), scrolling=int(row['minimap'][7]))
+    # 누르고 있는 시점에는 capture와 스크롤이 유지되는지 확인한다.
     for label in ('held', 'outsidePressed', 'releasedOutside', 'heldAgain', 'reenteredPressed'):
         assert capture[label]['token'] != 0 and capture[label]['scrolling'] == 1, (label, capture[label])
     assert capture['held']['token'] == capture['outsidePressed']['token'] == capture['releasedOutside']['token'], capture
+    # 버튼을 뗀 뒤에는 capture와 스크롤이 풀렸는지 확인한다.
     for label in ('reenteredReleased', 'normalRelease'):
         assert capture[label] == dict(token=0, scrolling=0), (label, capture[label])
     assert capture['heldAgain']['token'] == capture['reenteredPressed']['token'], capture

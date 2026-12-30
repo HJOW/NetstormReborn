@@ -2,6 +2,7 @@
 #pragma once
 #include "client/Screen.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MinimapGeometryState, MinimapGeometryView, MinimapDrawPlan 형식이 있다.
 namespace netstorm::client {
 // 실제 minmapGump의 크기 및+a0/+a4/+a8 확장 필드다.
 struct MinimapGeometryState {

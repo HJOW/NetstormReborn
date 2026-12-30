@@ -1,5 +1,6 @@
 // 같은실제Session의생존brain/반납·재생성에일반reportingwriter가연결되는지검사한다.
 #include "client/AiDebugCommandInput.h"
+// 같은 세션의 살아 있거나 재생성한 AI brain에 디버그 writer가 연결되는지 검사한다.
 TEST_CASE(CampaignSession_AiDebugUsesCurrentBodyAndStableClientWords) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);SessionServicesFixture external;auto services=external.Services();auto globals=std::make_shared<ClientGameplayGlobals>();services.gameplayGlobals=globals;
     services.ai.allocationBytes=[](auto bytes) { std::fill(bytes.begin(),bytes.end(),std::uint8_t{0x71}); };services.ai.participation.clearChat=[](auto) {};services.ai.participation.addChat=[](auto,auto,auto) {};services.missionOutcome.demo=[] { return 0U; };services.ai.assertion=[](std::string_view text) { throw std::logic_error(std::string(text)); }; //커널/전략프레임·공중3종·공격·포획희생·MP를실행하지않는다.

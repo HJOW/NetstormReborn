@@ -27,6 +27,7 @@ public static class RawFrameChoose
         ArgumentNullException.ThrowIfNull(random);
         List<int> candidates = [];
 
+        // 방향과 변형이 맞는 프레임 번호를 후보 목록에 모은다.
         void Collect(byte side, byte? variant)
         {
             candidates.Clear();

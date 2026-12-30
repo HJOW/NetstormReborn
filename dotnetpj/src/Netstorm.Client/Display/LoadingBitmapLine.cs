@@ -1,3 +1,4 @@
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 LoadingBitmapLine 형식이 있다.
 namespace Netstorm.Client.Display;
 
 /// <summary>로딩 화면 한 줄을 외부 비트맵 글꼴로 만든 결과다. 글자 픽셀만 네모로 가진다.</summary>

@@ -22,8 +22,11 @@ const { _electron: electron } = createRequire(path.join(root, '../webpj/package.
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'meta-ring-' + Date.now()));
 const basePort = Number(process.env.CROSS_BASE_PORT || 18760), broadcastPort = basePort + 1;
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// cpppj 게임과 R.exe 서버 실행 파일의 경로이다.
 const cppExe = path.join(project, 'cpppj/build/bin/Release/Netstorm.exe'), cppRoot = path.join(project, 'cpppj/build/bin/Release/R.exe');
+// 지정한 밀리초만큼 기다리는 Promise를 돌려준다.
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+// 명령 결과를 한 줄씩 덧붙이는 기록 파일 경로다.
 const logFile = path.join(output, 'log.jsonl');
 // 두 앱 상태와 콘솔 오류 기록 수(넘치면 앞 20개만 남긴다)다.
 let elec = null, cpp = null, consoleErrors = 0;
@@ -88,6 +91,7 @@ async function openElecMeta() {
 
 
 try {
+    // 게임 자료를 준비한 뒤 elecpj를 메타 화면까지 연다.
     const game = prepareGame();
     await openElecMeta(); log({ stage: 'elec-meta' });
     // HARNESS_NO_CPP=1이면 CPP 없이 elecpj만 메타에 두고 명령을 받는다(elecpj 화면 탐침용, 2026-12-24 EL-9-89).
@@ -95,19 +99,24 @@ try {
     else cpp = startCppMcp(game);
     log({ stage: 'cpp-init', result: await cpp.call('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'meta-ring-harness', version: '1' } }) });
     cpp.child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
+    // 대화식 명령을 받는 cmd.jsonl 파일을 빈 상태로 만든다.
     const commands = path.join(output, 'cmd.jsonl'); fs.writeFileSync(commands, '');
+    // 처리한 명령 줄 수와 명령 순번을 센다.
     let consumed = 0, index = 0;
     // 명령 파일에 새 줄이 생길 때마다 차례로 실행한다. quit 또는 CPP 종료로 끝난다.
     for (let done = false; !done;) {
         if (cpp.child.exitCode !== null) { log({ stage: 'cpp-exited', code: cpp.child.exitCode }); break; }
+        // 명령 파일을 다시 읽어 새 줄이 없으면 200ms 기다린다.
         const lines = fs.readFileSync(commands, 'utf8').split('\n'); if (lines.length - 1 <= consumed) { await sleep(200); continue; }
         // 아직 실행하지 않은 완성 줄만 처리한다.
         for (; consumed < lines.length - 1; consumed += 1) {
+            // 아직 처리하지 않은 명령 줄을 다듬어 순번을 매기고 JSON 명령으로 해석할 준비를 한다.
             const line = lines[consumed].trim(); if (!line) continue; index += 1; let command;
             try { command = JSON.parse(line); } catch (error) { log({ index, error: 'JSON: ' + error.message }); continue; }
             try {
                 if (command.quit) { done = true; break; }
                 if (command.cpp) {
+                    // cpppj MCP 도구를 호출하고 응답 내용을 꺼내 글 결과를 모을 배열을 마련한다.
                     const response = await cpp.call('tools/call', { name: command.cpp.tool, arguments: command.cpp.args ?? {} }), content = response.result?.content ?? [], texts = [];
                     // 그림 결과는 파일로, 글 결과는 기록으로 남긴다.
                     for (const [part, item] of content.entries()) { if (item.type === 'image') fs.writeFileSync(path.join(output, `shot-${index}-${part}.png`), Buffer.from(item.data, 'base64')); else if (item.type === 'text') texts.push(item.text); }
@@ -115,6 +124,7 @@ try {
                 } else if (command.elec !== undefined) log({ index, elec: await elec.page.evaluate(`(async()=>{ return (${command.elec}); })()`) });
                 else if (command.elecShot) { await elec.page.screenshot({ path: path.join(output, command.elecShot + '.png') }); log({ index, elecShot: command.elecShot }); }
                 else if (command.elecMouse) {
+                    // 게임 논리 좌표를 캔버스의 화면 좌표로 바꿔 마우스를 누를 위치를 구한다.
                     const m = command.elecMouse, point = await elec.page.evaluate(({ x, y }) => { const game = window.netstorm, rect = game.canvas.getBoundingClientRect(); return { x: rect.left + x * rect.width / game._layout.logicalWidth, y: rect.top + y * rect.height / game._layout.logicalHeight }; }, m);
                     await elec.page.mouse.click(point.x, point.y, { button: m.button ?? 'left', delay: 80 }); log({ index, elecMouse: m });
                 }
@@ -124,6 +134,7 @@ try {
 } catch (error) { log({ fatal: error.stack ?? String(error) }); process.exitCode = 1; }
 finally {
     if (cpp && cpp.child.exitCode === null) { cpp.child.stdin.end(); await sleep(3000); if (cpp.child.exitCode === null) cpp.child.kill(); }
+    // 남아 있는 Electron 프로세스 ID를 종료 전에 기록한다.
     for (const pid of [elec?.app?.process()?.pid].filter(Boolean)) log({ elecPid: pid });
     if (elec) await elec.app.close().catch(error => log({ closeError: String(error) }));
     log({ stage: 'end' });

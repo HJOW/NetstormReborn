@@ -76,6 +76,7 @@ function rejectMissing(hooks, name, message) {
 
 // 같은 BridgeState 에는 항상 같은 현재 TYPE getter 를 돌려준다(C++ 의 주소 동일성 비교를 함수 동일성으로 옮긴 것). (2026-11-15 WB04-E561)
 const BRIDGE_TYPE_GETTERS = new WeakMap();
+// BridgeState 의 다리 TYPE 을 읽는 getter 를 상태마다 하나만 만들어 돌려준다.
 function bridgeTypeGetter(state) {
     let getter = BRIDGE_TYPE_GETTERS.get(state);
     if (!getter) {

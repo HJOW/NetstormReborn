@@ -25,6 +25,7 @@ function need(effect) {
 // 정렬되지 않은 원본 BYTE/WORD/DWORD 를 지정한 폭만 읽는다. (2026-11-10 WB04-E219)
 function read(raw, offset, width) {
     let value = 0;
+    // 지정한 폭의 바이트를 낮은 자리부터 합쳐 정수 값을 만든다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value;
 }
@@ -57,6 +58,7 @@ export class RawDaisContentNotice {
     #writeFrame(altar, frame) {
         const raw = this.#pool.physical(altar);
         const value = frame >>> 0;
+        // 제단의 프레임 DWORD 를 4바이트로 나눠 raw 에 직접 쓴다.
         for (let index = 0; index < 4; index += 1) raw[FRAME_OFFSET + index] = (value >>> (8 * index)) & 0xff;
     }
 

@@ -197,6 +197,7 @@ public sealed class RawAssetRegular
             int candidate = finder.Begin(new SquidSearchArea(searchX - 1, searchY - 3, searchX + 1, bottom));
             bool changed = false;
             uint scanned = 0;
+            // 연결된 후보 객체를 따라가며 상태가 바뀔 때까지 검사한다.
             while (candidate != 0 && !changed)
             {
                 ++scanned;
@@ -222,6 +223,7 @@ public sealed class RawAssetRegular
             int support = AssetNeed(_hooks.Surface)(BitConverter.UInt32BitsToSingle(Read(raw, 14)), BitConverter.UInt32BitsToSingle(Read(raw, 18)));
             if (support != 0) AssetNeed(_hooks.SetOwner)(sid, _pool.Slot(support)[34]);
             int theme = 0;
+            // 소유자가 같은 신전을 찾아 그 테마를 정한다.
             foreach (uint value in _assets.Temples.Items())
             {
                 int temple = unchecked((int)value);
@@ -295,6 +297,7 @@ public sealed class RawAssetRegular
     {
         ArgumentNullException.ThrowIfNull(pool); ArgumentNullException.ThrowIfNull(frames); ArgumentNullException.ThrowIfNull(state);
         ArgumentNullException.ThrowIfNull(hooks); ArgumentNullException.ThrowIfNull(devices); ArgumentNullException.ThrowIfNull(damageable);
+        // 판본에 맞는 위치에서 객체의 현재 프레임 번호를 읽는다.
         int CurrentFrame() => pool.Edition == OriginalEdition.Patch1078 ? unchecked((int)Read(pool.Slot(sid), 36)) : pool.Slot(sid)[34];
         bool patch = pool.Edition == OriginalEdition.Patch1078;
         int ownerOffset = patch ? 34 : 32;

@@ -33,12 +33,16 @@ const VTABLE = 0x13000000;
 // 비정렬 DWORD 읽기/쓰기와 16진 표기이다. (2026-11-11 WB04-E285)
 const get = (bytes, at, width = 4) => {
     let value = 0;
+    // 지정 위치에서 width 바이트를 리틀엔디언 부호 없는 정수로 읽는다.
     for (let byte = 0; byte < width; byte += 1) value += bytes[at + byte] * 2 ** (8 * byte);
     return value;
 };
+// 값을 지정 위치에 width 바이트 리틀엔디언으로 쓴다.
 function put(bytes, at, value, width = 4) {
+    // 하위 바이트부터 한 바이트씩 잘라 차례로 기록한다.
     for (let byte = 0; byte < width; byte += 1) bytes[at + byte] = Math.floor(value / 2 ** (8 * byte)) & 255;
 }
+// 바이트 배열을 두 자리씩의 16진 문자열로 바꾼다.
 const hex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 
 // 예외가 나는지 본다. (2026-11-11 WB04-E285)
@@ -56,6 +60,7 @@ const blankType = () => ({ name: '', constructorAddress: 0, flags1: 0, flags2: 0
 
 // 실제 단일 풀/hash/spot/type/지역/두 난수에서 군집과 단일 배치를 조립하는 장면이다. (2026-11-11 WB04-E285)
 class FarmScene {
+    // 삭제 후처리 재생에 쓰는 풀·해시·타입·프레임 표를 준비한다.
     constructor() {
         this.pool = new SidPool(32768, { server: false });
         this.hash = new SquidHash();
@@ -227,6 +232,7 @@ class FarmScene {
         this.frames[121] = { codes: [{ side: 80, variant: 80, number: 0, flags: 0 }, { side: 80, variant: 80, number: 1, flags: 255 }, { side: 65, variant: 65, number: 0, flags: 0 }] };
         // 같은 정수 좌표 ground 를 실제 raw/header/hash0 에 배치한다.
         for (let x = FIRST; x <= LAST; x += 1) {
+            // 열 안의 칸마다 지면 객체의 raw 슬롯을 초기화해 같은 정수 좌표에 배치한다.
             for (let y = FIRST; y <= LAST; y += 1) {
                 const sid = GROUND + (x - FIRST) * SIDE + y - FIRST;
                 const raw = this.pool.physical(sid);
@@ -431,6 +437,7 @@ test('Fort 단일 배치 계약 2: 반올림 spot·spot 마스크·청크 좌표
 // 계약 3: 모서리 규칙의 네 방향·보드 끝 경계·Retype 의 void/foot assert·finder 의 지면 건너뛰기 플래그·CRT 좌표 범위. (2026-11-11 WB04-E285)
 test('Fort 단일 배치 계약 3: 모서리 네 방향·보드 끝·Retype assert·표면 건너뛰기·좌표 범위', () => {
     const rowInput = ROWS ? ROWS[0] : ['originals', '1,0,0,0,1,0,1,2,305419896,1,1,0'];
+    // 첫 관측 행으로 준비한 뒤 해시를 비운 배치 검사 장면을 새로 만든다.
     const build = () => {
         const scene = new FarmScene();
         scene.prepare(rowInput);
@@ -460,14 +467,17 @@ test('Fort 단일 배치 계약 3: 모서리 네 방향·보드 끝·Retype asse
         { name: 'SE', cells: [[0, 1], [1, 0]] },
         { name: 'SW', cells: [[0, 1], [-1, 0]] },
     ];
+    // 네 모서리 방향의 지면 구성마다 그 자리를 교체할 수 없다고 판정하는지 확인한다.
     for (const { name, cells } of cases) {
         const { placement, ground } = build();
+        // 사례에 적힌 상대 좌표마다 지면을 놓아 모서리 구성을 만든다.
         for (const [dx, dy] of cells) ground(100 + dx, 100 + dy);
         assert.equal(placement.mayReplace(100, 100), false, name);
     }
     // 대각 칸까지 모두 있으면 교체할 수 있다.
     {
         const { placement, ground } = build();
+        // 중심과 둘레 8칸을 모두 지면으로 채운다.
         for (let dx = -1; dx <= 1; dx += 1) for (let dy = -1; dy <= 1; dy += 1) ground(100 + dx, 100 + dy);
         assert.equal(placement.mayReplace(100, 100), true);
     }
@@ -497,6 +507,7 @@ test('Fort 단일 배치 계약 3: 모서리 네 방향·보드 끝·Retype asse
     {
         const { scene, placement, ground } = build();
         scene.spots.fill(1);
+        // 배치 시험에 앞서 90,90 주위 3x3 칸에 지면을 놓는다.
         for (let dx = -1; dx <= 1; dx += 1) for (let dy = -1; dy <= 1; dy += 1) ground(90 + dx, 90 + dy);
         const first = placement.place(scene.random, { type: 121, x: 90, y: 90, region: 0, mode: 1, force: 1 });
         assert.ok(first >= GROUND && first < GROUND + 9);
@@ -507,6 +518,7 @@ test('Fort 단일 배치 계약 3: 모서리 네 방향·보드 끝·Retype asse
         const { scene, placement } = build();
         scene.spots.fill(1);
         scene.types[121].flags1 = 0x10; // 지면 프레임이 아닌 타입이라 범위 검사가 없으면 배치가 끝까지 진행된다.
+        // x가 무한대, NaN, 지나치게 큰 값이면 CRT 좌표 범위 오류가 나는지 확인한다.
         for (const x of [Infinity, -Infinity, NaN, 1e19]) assert.throws(() => placement.place(scene.random, { type: 121, x, y: 90, region: 0, mode: 0, force: 1 }), /CRT 좌표 범위/, String(x));
     }
 });

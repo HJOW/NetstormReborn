@@ -229,6 +229,7 @@ test('데빌메이커 Form 삭제: 정상 슬롯/주소 끝/bit31 별칭/진단 
         put(fields.bytes, 48, a[1]);
         // 예약 1 과 free 입력을 원문대로 보존하는 네 슬롯(첫/정상/중간/마지막 주소 순서)의 명시 50바이트이다.
         const ids = [1, 60, 127, 23999];
+        // 첫·중간·마지막 슬롯 네 곳의 원시 50바이트에 같은 입력을 써 넣는다.
         for (const id of ids) {
             const raw = pool.physical(id);
             raw.fill(0);
@@ -286,6 +287,7 @@ test('데빌메이커/원주/프로세스 탐색: PATCH 전용·현재 전역 �
     const pool = new SidPool(24000, { server: false });
     const globals = { fort: () => false, friendlyFire: () => 0, server: () => true, boss: () => true, editor: () => 0, checking: () => 0, now: () => 0, processType: () => 59, flyerType: () => 138, aviaryType: () => 139 };
     assert.ok(throws(() => new RawWindAviaryProcess({}, globals, {})));
+    // 필수 전역 장치를 하나씩 빼면 생성이 거부되는지 확인한다.
     for (const name of Object.keys(globals)) assert.ok(throws(() => new RawWindAviaryProcess(pool, { ...globals, [name]: undefined }, {})));
     const fields = new WindAviaryProcessFields();
     assert.ok(throws(() => windCirclePosition(pool, [], 50, 60, fields, () => ({}))));

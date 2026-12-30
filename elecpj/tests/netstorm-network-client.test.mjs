@@ -152,7 +152,7 @@ test('실제 Root21→22→23/0Fh→24→25→26/1Ch→27은 같은 Client의 �
         app._clientSubscriber.handle().fill(0);app._clientSubscriber.handle().set(new TextEncoder().encode('E1734Root'));
         app._clientNsInfo.loadServerNames(new TextEncoder().encode('127.0.0.1:'+root.port+';E1734Root;0\n'));
         state.next[0]=21;state.next[0x44/4]=0;
-        await assert.rejects(until(async()=>{app._gameClock.captureFrame();await driver.poll();phases.push(state.phase[0]);await runtime.pumpAsync();return false;}),/현재 CS의 실제 할당 물리 미등록/u); // EL-9-56: 28은 실제 연결 본문이며 State19가 준비하는 CS가 없는 이 장면은 그 첫 CS 조회에서 멈춘다.
+        await assert.rejects(until(async()=>{app._gameClock.captureFrame();await driver.poll();phases.push(state.phase[0]);await runtime.pumpAsync();return false;}),/현재 CS의 실제 할당 물리 미등록/u); // 28은 실제 연결 본문이며 State19가 준비하는 CS가 없는 이 장면은 그 첫 CS 조회에서 멈춘다. (EL-9-56)
         assert.ok(phases.includes(21));assert.ok(phases.includes(23));assert.ok(phases.includes(25));assert.ok(phases.includes(27));
         assert.equal(state.phase[0],27);assert.equal(state.old[0],26);assert.equal(state.current[0],28);assert.equal(state.current[0x38/4],1);
         const tcp=runtime.sharedNetwork().tcp,challenge=tcp.connection(11),current=state.current.slice();assert.equal(tcp.isOpen(11),true);

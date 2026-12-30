@@ -18,7 +18,7 @@ public sealed partial class ClientHostGame
     /// <summary>원문의실제GumpInput 현재HUD명령/모드/0/includeHidden1을같은루트트리로전달한다.</summary>
     private void ApplyNativeHudMode(uint mode) => (_mainMenu ?? throw new InvalidOperationException("Native HUD의 실제 트리 없음")).Tree.Input.Route(_localState.HudModeCommand.Value, mode, 0, true);
 
-    /// <summary>State3 후반 꼬리가 쓰는 여섯 실제 장치를 묶는다. 섬 수는 실제 미션 Session의 지형에서 읽고 전투 종료 안내는 R6에서 잇는다.</summary>
+    /// <summary>State3 후반 꼬리가 쓰는 여섯 실제 장치를 묶는다. 섬 수는 실제 미션 Session의 지형에서 읽고 전투 종료 안내는 연결하지 않아 부르면 명시 오류다.</summary>
     /// <param name="startup">fortPal 경로를 읽는 실제 설정이다.</param>
     public ExistingEditorAfterCheckpointEffects NativeAfterCheckpointTailEffects(HostStartupScene startup)
     {
@@ -79,7 +79,7 @@ public sealed partial class ClientHostGame
     /// <summary>State1/2의 실제 외곽·준비 설치를 같은 순서로 잇는다. Session 조립 뒤 HUD 분배로 이어간다.</summary>
     /// <param name="selected">요청된 State 번호다. 1/2만 받는다.</param>
     /// <returns>정상 복귀하면 Commit이다.</returns>
-    /// <remarks>원문 `InstallExistingEditorState`의 `PrepareNativeFortState(true)` 뒤 `InstallPreparedFortState(true)` 순서와 같다. 파일·월드·꼬리 본체는 H-1f2e에서 잇는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    /// <remarks>원문 `InstallExistingEditorState`의 `PrepareNativeFortState(true)` 뒤 `InstallPreparedFortState(true)` 순서와 같다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
     private LocalMissionParentResult InstallNativeEditorParentState(uint selected)
     {
         _ = InstallNativeExistingEditorState(selected);
@@ -139,7 +139,7 @@ public sealed partial class ClientHostGame
     /// <summary>Fort 진입 next1/2/6이면 같은 분배기 Poll로 실제 부모를 부른다. 메뉴·인트로·메뉴4 관문은 건드리지 않는다.</summary>
     /// <param name="next">실제 다음 State 첫DWORD다.</param>
     /// <returns>Fort 진입이면 참이다.</returns>
-    /// <remarks>원문 `PollEditorState`의 `fort=next==1||next==2||next==6` 순서와 같다. LAN(19·20~38)은 R11에서 별도로 잇는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    /// <remarks>원문 `PollEditorState`의 `fort=next==1||next==2||next==6` 순서와 같다. LAN(19·20~38)은 여기서 다루지 않는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
     public static bool ShouldPollNativeFortParent(uint next) => next is 1 or 2 or 6;
 
     /// <summary>메타 모드에서 원본 Poll이 선택하는 재배치 또는 전체 갱신 요청이다.</summary>

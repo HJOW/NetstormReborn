@@ -47,6 +47,7 @@ def compare_pixels(directory, observed):
                 left, top, _, _ = glyph['frame'].rect
                 # 투명 픽셀은 비교 마스크에 넣지 않는다.
                 for row, values in enumerate(glyph['rows']):
+                    # 글자 행의 픽셀을 돌며 화면 안의 불투명 점을 예상 색으로 기록한다.
                     for column, value in enumerate(values):
                         point = (at + left + column, y + offset_y + top + row)
                         if value is not None and x <= point[0] < x + width and y <= point[1] < y + height:

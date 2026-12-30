@@ -18,13 +18,20 @@ const TERRITORY_COUNT = 20;
 
 // 전투섬 부모이다. 생성자는 풀 동일성과 10.78 판본을 확인한다(CD 10.72 분기는 웹 범위 밖). (2026-11-20 WB04-E1104)
 export class RawBattleIsland {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 섬을 실제로 배치할 대상 월드이다.
     #world;
+    // AI 가 자기 영역을 조회하는 섬 정보 저장소이다.
     #islands;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // 섬 조각 객체를 만들 때 쓰는 퍼즐 조각 TYPE 번호 조회값이다.
     #puzzlePieceType;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
+    // 객체 풀이 섬 저장소와 같은 10.78 풀인지 확인하고 협력자를 보관한다.
     constructor(pool, world, islands, frames, puzzlePieceType, hooks) {
         if (islands?.pool !== pool || pool?.edition !== 'patch1078') throw new TypeError('전투섬의 실제 10.78 Pool 불일치');
         this.#pool = pool;

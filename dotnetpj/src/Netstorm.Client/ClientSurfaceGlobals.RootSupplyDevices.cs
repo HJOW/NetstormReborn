@@ -6,6 +6,7 @@
 using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 RootLanguageNumbers, ClientSurfaceGlobals 형식이 있다.
 namespace Netstorm.Client;
 
 /// <summary>원문 일곱 이름 뒤 클론 한국어를 더한 여덟 언어 번호다.</summary>
@@ -40,6 +41,7 @@ public static class RootLanguageNumbers
 
         int end = name.IndexOf('\0'); if (end >= 0) name = name[..end]; // 원문 strcmp는 첫NUL 뒤 문자열을 비교하지 않는다.
 
+        // 이름 표를 돌며 일치하는 이름의 번호를 찾아 돌려준다.
         for (uint index = 0; index < Names.Length; index++)
         {
             if (name == Names[(int)index])

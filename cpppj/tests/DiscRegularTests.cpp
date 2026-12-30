@@ -2,6 +2,7 @@
 #include "RawSceneSupport.h"
 #include "o/RawDiscRegular.h"
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CheckDiscRegular.
 namespace {
 // 명시 SHP 크기/표시 관찰 경계에서 원본 Handle의 요청과 같은 raw frame/반환을 확인한다.
 void CheckDiscRegular(OriginalEdition edition) {

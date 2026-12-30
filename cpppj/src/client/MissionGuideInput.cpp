@@ -5,6 +5,7 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MissionControlScriptCode, QueueMissionControlAction, DispatchMissionAbort 등 함수가 있다.
 namespace netstorm::client {
 // 원본 이름 표에서 독립 관측한 실제 코드만 공급한다. 다른 명령을 임의 별칭으로 바꾸지 않는다.
 std::uint32_t MissionControlScriptCode(std::string_view name) {

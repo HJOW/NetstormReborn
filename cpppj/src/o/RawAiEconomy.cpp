@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiEconomy 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Signed 등.
 namespace {
 constexpr std::uint32_t kBudget=2200,kFloor=1190; //004138c0의0x898 예산과0x4a6 데모 하한이다.
 constexpr double kPeriod=1.0; //보호 PE00501580의 QWORD 지원 간격이다.

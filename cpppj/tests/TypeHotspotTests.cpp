@@ -2,6 +2,7 @@
 #include "RawSceneSupport.h"
 #include <limits>
 
+// 이 파일 안에서만 쓰는 도우미다: Replay, Table.
 namespace {
 using namespace netstorm::test::rawscene;
 // 실제 명령이 저장한 두 기준점을 비교하며 기대값은 C++에서 계산하지 않는다.

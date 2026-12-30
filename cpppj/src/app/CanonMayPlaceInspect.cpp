@@ -7,7 +7,9 @@
 #include <bit>
 #include <cstdio>
 
+// 실행 파일의 명령줄과 도구 실행을 맡는 네임스페이스다. 이 파일에는 InspectCanonMayPlace 함수가 있다.
 namespace netstorm::app {
+// 이 파일 안에서만 쓰는 도우미다: Put, Hex.
 namespace {
 // 전체 대조 대상으로 삼는 원본 자산 이름과 실제 패턴 개수다.
 constexpr std::array<const char*,7> kNames{"sunArcher","sunBlocker","sunFactory","priest","bridge","noIsland","island"};

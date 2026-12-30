@@ -16,12 +16,14 @@ async function measure(page, lang, names) {
     app._mainMenu.setDialog(null); return out; }, names);
 }
 
+// 본문 폭을 측정할 Tell 창 섹션 이름 목록이다.
 const NAMES = ['Credits', 'UCampaign', 'Welcome', 'Patch1101.ResetAll', 'Patch1101.Credits', 'ABORT'];
 
 test('Tell 창: 한국어 본문 폭이 가장 긴 줄·낱말보다 좁지 않아 낱말이 잘리지 않는다', async ({ page }) => {
   test.setTimeout(120000);
   const errors = []; page.on('pageerror', (error) => errors.push(error.message));
   const sizes = await measure(page, 'ko', NAMES);
+  // 모든 창의 크기가 측정됐는지 확인한다.
   for (const name of NAMES) expect(sizes[name], name).not.toBeNull();
   // 좁은 목록 창은 가장 넓은 줄이 본문 폭 안에 들어간다(다른 창의 긴 본문 줄은 줄 나눔 폭 계산이 달라 이 불변식을 쓰지 않는다).
   for (const name of ['Credits', 'UCampaign']) expect(sizes[name].widest, `${name} 가장 넓은 줄`).toBeLessThanOrEqual(sizes[name].body);

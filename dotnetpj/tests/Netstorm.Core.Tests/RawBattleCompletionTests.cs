@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawBattleCompletionTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>cpppj `RawBattleCompletion` 이식의 팀·플래그 종료 관문과 프레임 처리를 검증한다.</summary>

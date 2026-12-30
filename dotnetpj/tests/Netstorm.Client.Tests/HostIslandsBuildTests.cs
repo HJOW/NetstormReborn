@@ -1,10 +1,11 @@
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostIslandsBuildTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>호스트 세션이 섬 런타임 부모를 공유 저장소로 만드는지 검사한다.
-/// 근거: RawIslandRuntime의 동일 풀·기록·모드·목록·해시 공유 계약. 시작 흐름 연결은 다음 단위다. (2026-11-12 0.452에서 추가했다)</summary>
+/// 근거: RawIslandRuntime의 동일 풀·기록·모드·목록·해시 공유 계약. (2026-11-12 0.452에서 추가했다)</summary>
 public sealed class HostIslandsBuildTests
 {
     /// <summary>세션 저장소를 공유하는 섬 런타임을 만들고 빈 목록을 확인한다.</summary>

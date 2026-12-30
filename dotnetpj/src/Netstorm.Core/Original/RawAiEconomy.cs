@@ -1,6 +1,7 @@
 // 원본 AI 전략 말미의 같은 지갑·SP 정리004138c0을 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiEconomyHooks, RawAiEconomy 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 경제 모듈을 담는 네임스페이스다. 2026-11-19 0.658에서 R4-5 AI 경제용으로 추가했다.

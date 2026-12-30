@@ -2,7 +2,9 @@
 #include "client/MissionLoadingMessage.h"
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 BuildMissionLoadingMessageBody, ShowMissionLoadingMessage 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, CheckSize, Update.
 namespace {
 constexpr std::size_t kTemporaryBytes=1024; //cf570이b9320에 요청하는 논리 임시 버퍼 크기이며 끝NUL까지 포함한다.
 constexpr std::string_view kButtonPrefix="$ButtonInstant=",kButtonSuffix=",LeaveBattle,3"; //PE00515ee0/00515ed0의 실제 원문 바이트다.

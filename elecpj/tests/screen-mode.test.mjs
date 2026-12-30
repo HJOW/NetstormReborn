@@ -24,9 +24,11 @@ test('전체화면 cfg는 C++ 비트와 Config 인코딩을 유지하고 언어�
     assert.deepEqual(codec.readScreenModeOptions(original), { startInFullScreen: false, workingFullScreenFlags: modernScreenMode(111), windowScreenFlags: modernScreenMode(10) });
     const next = codec.writeScreenModeOptions(original, 171), config = new Config(new ConfigRegistry());
     config.loadBytes(next, decodeOriginalText); assert.equal(config.getRaw('startInFullScreen'), '1'); assert.equal(config.getRaw('workingFullScreenFlags'), '171');
+    // 기존 설정의 다른 키 값이 전체화면 설정 기록 뒤에도 보존되는지 확인한다.
     for (const [key, value] of [['DoneProbe','1'], ['currentLanguage','korean'], ['Unknown','keep']]) assert.equal(config.getRaw(key), value);
     assert.match(config.text, /\/\/ 유지/u); config.dispose();
     const windowed = codec.readScreenModeOptions(codec.writeScreenModeOptions(next, 10)); assert.equal(windowed.startInFullScreen, false); assert.equal(windowed.workingFullScreenFlags, 171);
+    // 범위를 벗어나거나 잘못된 형의 화면 플래그는 RangeError인지 확인한다.
     for (const flags of [-1, 256, 1.5, '235', 49]) assert.throws(() => codec.writeScreenModeOptions(original, flags), RangeError);
 });
 
@@ -51,6 +53,7 @@ test('장치·원자 저장 실패는 이전 창으로 복구하고 잘못된 �
         assert.equal(f.window.listenerCount('enter-full-screen'),0);
     }
     const f=fixture(); t.after(()=>f.controller.dispose());
+    // 형식이 잘못된 전체화면 요청은 모두 거부되는지 확인한다.
     for(const input of [null,[],{op:'read'},{op:'toggle',extra:1},{op:'apply',flags:'235'},{op:'preview',flags:256}]) await assert.rejects(f.controller.request(input));
     assert.deepEqual(f.writes,[]);assert.deepEqual(f.notifications,[]);
 });

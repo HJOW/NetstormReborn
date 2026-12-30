@@ -6,6 +6,7 @@
 #include <span>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortTypeNamesLoadGlobals, FortTypeNamesLoadHooks 형식이 있다.
 namespace netstorm::o {
 // Client/같은로더가직접공유하는두현재DWORD다.이전pointer를별도사본에보존하지않는다.
 struct FortTypeNamesLoadGlobals {

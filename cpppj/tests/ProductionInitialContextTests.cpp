@@ -29,6 +29,7 @@
 
 using namespace netstorm::client;
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: InitialProductionScene.
 namespace {
 // 창/장치를 열지 않고 실제 보호 파일을 사용하는 Client를 만든다.
 ClientOptions ProductionInitialOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();options.noAudio=true;return options; }
@@ -70,6 +71,7 @@ TEST_CASE(ProductionInitialContext_ConstructsAllNativeChildrenWithoutSession) {
     const auto root=scene.Token(0x5069c0),budget=scene.Token(0x506948),divider=scene.Token(0x514fd8);CHECK(root && budget && divider);auto* node=panel.Node(root);CHECK(node && !node->parent && node->baseWidth==40 && node->baseHeight==480 && node->width==40 && node->height==480);
     const auto* money=panel.Node(budget);CHECK(money && money->textPointer && money->alternateTextPointer && (money->alignFlags&4));const auto* line=static_cast<HudDividerNode*>(panel.Background(divider));CHECK(line && line->axis==0 && line->baseWidth==40 && line->baseHeight==5 && line->y==21);
     std::uint32_t grids{}; // 두 실제 격자의 Native 최소값/현재 크기를 검사한다.
+    // 공통 트리에서 재고 격자 노드를 찾아 최소 크기와 위치를 확인한다.
     for (std::uint32_t id=1;id<1000;++id) if (auto* item=panel.Node(scene.buttons.RegisteredGump(id));item && item->vtable==0x506800) {
         const auto* grid=static_cast<InventoryGridNode*>(item);++grids;CHECK(grid->object==0);
         if (grid->contentMask==0x40) CHECK(grid->minimumColumns==2 && grid->minimumRows==4 && grid->fixed==1 && grid->baseHeight==144 && grid->y==26 && grid->textPointer && grid->alternateTextPointer);
@@ -128,6 +130,7 @@ TEST_CASE(ProductionInitialContext_PreparedGameplayLeaseLeavesNativeValuesToCall
     CHECK(&globals->MapRevision()==mapAddress && globals->MapRevision()==0xfedcba98U);ordinary.reset();CHECK(current.MapRevision()==0xfedcba98U); // 기존 일반 대여의 다른 초기화와 별개로 Client의005949d4 수명은 유지한다.
 }
 
+// 이 파일 안에서만 쓰는 도우미다: InitialHudLogical, InitialHudPixels, InitialHudRegion 등.
 namespace {
 // 실제 파일의 RGB만 공통 Draw와 미니맵 색 해석에 공급한다.
 std::array<std::uint32_t,256> InitialHudLogical(InitialProductionScene& scene) {
@@ -201,6 +204,7 @@ TEST_CASE(ProductionInitialContext_LatestMinimapKilledDoesNotSelectOlder) {
 }
 
 namespace { // 실제 자산/장기 Client와 전체 공통 HUD의 결합 입력만 준비한다.
+// UI 도킹이 쓰는 지도와 화면 전역 값을 담는다.
 struct InitialUberGlobals {
     std::int32_t width{640},height{480},left{},top{},mapWidth{},mapHeight{}; // 같은 실제 도킹이 쓰는 지도/화면 전역이다.
     std::uint32_t shown{1},refresh{},resizes{};float chatY{}; // 명시 기본 표시와 실제 후처리 관측이다.
@@ -325,6 +329,7 @@ TEST_CASE(ProductionInitialContext_StateCleanupReleasesOnlyFreedControlAliases) 
 }
 
 namespace { // 전체 State의 UI 효과에도 기존 실제 공장만 전달하는 초기 Client 입력이다.
+// State 전체의 UI 효과를 같은 Client와 Renderer로 검사하는 장면이다.
 struct WholeStateScene {
     InitialProductionScene scene;InitialUberGlobals layout;CampaignTemplateStorage templates;Renderer renderer{640,480,OriginalEdition::Patch1078}; // 같은 Client/물리/공통 HUD/Renderer 수명을 전체 호출 동안 유지한다.
     std::uint32_t cancelled{},killed{},cleaned{},replaced{},refreshed{},retired{}; // 실제 외부 호출의 순서와 횟수만 관측한다.

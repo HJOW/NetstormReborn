@@ -4,6 +4,7 @@
 #include "o/SidPool.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ThemeTechnologyHooks, RawThemeTechnology 형식이 있다.
 namespace netstorm::o {
 // 본체의 네 원본 하위 호출과 현재 타입 개수 읽기를 실제 월드에 연결한다.
 struct ThemeTechnologyHooks {

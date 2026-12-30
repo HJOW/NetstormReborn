@@ -85,6 +85,7 @@ test('GumpFrame_OriginalPatch: 원본270행의 현재 등록/idle·전체 노드
         assert.equal(row.length, 11); assert.equal(Number(row[1]), index); const create = new GumpCreateState(); const life = new GumpLifetimeState(); const nodes = new Map(); loadNodes(nodes, row[3]); const parts = row[4].split('#'); create.count = Number(parts[0]); loadTable(create.entries, parts[1]); loadTable(life.idle, parts[2]); create.collection.root = create.entries[0]; const state = () => `${create.count}#${rle(create.entries)}#${rle(life.idle)}`; assert.equal(nodeSnapshot(nodes), row[3]); assert.equal(state(), row[4]); const responses = new Map(); const calls = [];
         // 응답은 명시된 개수/등록/idle/노드 위치만 가진다.
         if (row[5] !== '-') for (const item of row[5].split(';')) { const [key, values] = item.split(':'); responses.set(key, values ? values.split('/').map((p) => p.split(',').map(Number)) : []); }
+        // 노드 호출 시점의 상태를 기록하고 관측 입력의 응답을 지정 위치에 반영하는 콜백이다.
         const respond = (kind, token, args = []) => { const key = `${kind},${token}`; calls.push(`${[kind, token, ...args].join(',')}@${state()}@${nodeSnapshot(nodes)}`); for (const [target, at, value] of responses.get(key) ?? []) { if (!target) { assert.equal(at, 0); create.count = value; } else if (target === 1) { create.entries[at] = value; create.collection.root = create.entries[0]; } else if (target === 2) life.idle[at] = value; else patchNode(nodes, target, at, value); } };
         const frame = new GumpFrame(create, life, { node: (token) => nodes.get(token), idle: (token) => respond('Idle', token), redraw: (token, value) => respond('Redraw', token, [value ? 1 : 0]), broadcast: (token, e, x, y) => respond('Broadcast', token, [e, x, y]) });
         // 최상위 공개 연산만 실행한다. void 반환의 우연한 EAX는 대조하지 않는다.
@@ -107,7 +108,7 @@ function connected(flags = 1, frameOrder = false) {
 // 실제 위치/이벤트를 캡처·dialog/overlay 입력에 연결한다. 같은 +28 처리기를 양쪽에 공급한다.
 function inputPair(s, collection, eventHooks = s.eventHooks(true), directHooks = null) { const events = new GumpEvents(s.create, s.life, s.event, collection, eventHooks); const input = new GumpInput(s.create, s.life, s.input, collection, events, directHooks ?? { ...s.inputHooks(), handle: eventHooks.handle }); return { events, input }; }
 
-// CP1372의 표시 전용 목록은 후보만 제외한다. 플래그·자식 재귀·직접전달과 새serial은 기존대로 남는다.
+// 표시 전용 목록은 후보만 제외한다. 플래그·자식 재귀·직접전달과 새serial은 기존대로 남는다. (CP1372)
 test('GumpEvents 표시 전용: 토큰/serial 후보 제외와 자식·전달·재사용 보존', () => {
     const { s, collection } = connected(), hooks = s.eventHooks(true);
     hooks.filter = () => true; hooks.handle = (token) => token === 3 ? 1 : 0;

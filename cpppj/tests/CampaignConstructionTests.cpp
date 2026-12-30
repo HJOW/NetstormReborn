@@ -12,6 +12,7 @@
 using namespace netstorm::client;
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ProtectedConstructionScene.
 namespace {
 // 검사 공용 수정 TYPE74 대신 보호 GameAssets의 실제188프레임을 그대로 읽는다.
 std::vector<RiftTypeFrames> ProtectedConstructionFrames(const GameAssets& game) {
@@ -62,6 +63,7 @@ struct ProtectedConstructionScene {
     // 보호자료의실제TYPE188을그대로복사하며후처리를첫객체생성이전에설치한다.
     ProtectedConstructionScene():assets(netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078).game),metadata(assets),frames(ProtectedConstructionFrames(assets)),
         world(OriginalEdition::Patch1078,assets.TypeTable().Types(),frames,metadata.shapes,Links(),97),core(world.Core()),
+        // 보호 자산으로 World를 만들고 SP·삭제 장치를 실제 모듈에 직접 연결해 건설 검사 장면을 준비한다.
         sp(random,[] { return 1U; }),hp(core.pool,core.types,core.bookkeeping,reward,&sp),
         broadcast(OriginalEdition::Patch1078,players,peers,localOwner,server),formWriter(core.pool,formHeaders,stamp),ai(OriginalEdition::Patch1078,players) {
         sp.Initialize();recent.entries.resize(5);assetState.geysers.entries.resize(100);assetState.inBattle=true;

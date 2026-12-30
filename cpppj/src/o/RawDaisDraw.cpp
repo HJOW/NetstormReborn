@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IsPatchDais, DrawDaisAdditional 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read.
 namespace {
 // 정렬되지 않은 원본 DWORD를 필요한 위치에서만 읽는다.
 std::uint32_t Read(std::span<const std::uint8_t> raw,std::size_t offset) {

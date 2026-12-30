@@ -2,7 +2,7 @@
 namespace Netstorm.Core.Original;
 
 // 후보 정렬 모듈을 담는 네임스페이스다. 2026-12-10 R6-live4c26 귀환 선택 본체 이식에서 추가됐다.
-// 근거: cpppj o/RawCarrierCandidateSort.h/.cpp의 RawCarrierCandidateSort다. 세션 결선은 R6 후속에서 잇는다.
+// 근거: cpppj o/RawCarrierCandidateSort.h/.cpp의 RawCarrierCandidateSort다.
 
 // 428020은 요소의 SID 값이 아니라 qsort가 전달한 요소 주소를 SID처럼 계산한다.
 // 근거: cpppj o/RawCarrierCandidateSort.h/.cpp의 RawCarrierCandidateSort다. 2026-12-10 R6-live4c26 귀환 선택 본체 이식에서 추가됐다.
@@ -94,6 +94,7 @@ public sealed class RawCarrierCandidateSort
             throw new ArgumentOutOfRangeException(nameof(candidates), "운반 후보 정렬의 32비트 폭 초과");
         }
 
+        // 두 후보 위치를 비교기로 비교한 결과를 돌려준다.
         int CompareAt(int first, int second) => Compare(candidates[first], candidates[second]);
         // 폭4의 바이트 교환과 같은 DWORD 교환이며 비교기는 교환 뒤 현재 위치를 다시 받는다.
         void Swap(int first, int second)

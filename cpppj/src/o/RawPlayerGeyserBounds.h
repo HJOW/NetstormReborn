@@ -4,6 +4,7 @@
 #include "o/RawFortFinishOwner.h"
 #include "o/TerrainBuilder.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PlayerGeyserBoundsAssertion, PlayerGeyserBoundsState, RawPlayerGeyserBounds 형식이 있다.
 namespace netstorm::o {
 // 원본 assert 뒤에는 현재 공유 상태로 계속 진행한다. 손상된 host 물리 범위는 별도 오류다.
 enum class PlayerGeyserBoundsAssertion {
@@ -46,6 +47,7 @@ public:
     ChunkRect Placement(std::int32_t player,std::span<const std::uint8_t,6> record) const;
     // 상위 바인딩이 실제 월드와 같은 풀/청크 지도를 연결했는지 확인한다.
     const SidPool& Pool() const;
+    // 이 처리에 연결된 청크 지도를 돌려준다.
     const ChunkMap& Map() const;
 private:
     // 두 공개 생성자가 같은 실제 지도/판본/진단 계약을 검증하되 현재base를 미리 조회하지 않는다.

@@ -2,6 +2,7 @@
 using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 실제 지도 영역의 타일·객체 수집을 같은 세션 카메라·저장소에서 실행한다.
@@ -24,7 +25,7 @@ public sealed partial class HostSession
     /// <summary>같은 저장소의 일반 자산 수집기다.</summary>
     private RawObjectCollection? _worldObjects;
     /// <summary>월드 제출에 UI 항목을 수집하는 장치다. null이면 UI를 수집하지 않는다.</summary>
-    /// <remarks>2026-12-07 R5-4d3용으로 추가했다. 근거: cpppj ClientRendererFrame.cpp 200행의 Menus()->CollectDrawing 결선이다. 실제 게임의 UI는 전용 Gump 그리기로 그리므로 제품 진입 경로에서는 비워 두고, 제출 분배의 kind 2 출력과 함께 검사·L4a 경로에서 잇는다.</remarks>
+    /// <remarks>2026-12-07 R5-4d3용으로 추가했다. 근거: cpppj ClientRendererFrame.cpp 200행의 Menus()->CollectDrawing 결선이다. 실제 게임의 UI는 전용 Gump 그리기로 그리므로 제품 진입 경로에서는 비워 둔다.</remarks>
     public Func<ScreenRect, int, IReadOnlyList<RenderCollectionEntry>>? WorldUiCollector { get; set; }
 
     /// <summary>같은 저장소·화면 크기로 타일·객체 수집기를 조립한다. 저장소·높이가 바뀌면 다시 만든다.</summary>
@@ -35,7 +36,7 @@ public sealed partial class HostSession
     /// <param name="mapView">실제 지도 영역 getter다.</param>
     /// <param name="screenWidth">수집 행 제한의 실제 화면 가로다.</param>
     /// <param name="screenHeight">수집 행 제한의 실제 화면 세로다.</param>
-    /// <remarks>2026-11-26 1.068에서 R5-2d3 수집 결선용으로 추가했다. 근거: cpppj ClientRendererFrame.cpp의 Collect가 같은 Pool/해시/타입/셰이프로 수집기를 다시 만드는 결선이다. 배경·제출·매 프레임 구동은 R5-3에서 잇는다.</remarks>
+    /// <remarks>2026-11-26 1.068에서 R5-2d3 수집 결선용으로 추가했다. 근거: cpppj ClientRendererFrame.cpp의 Collect가 같은 Pool/해시/타입/셰이프로 수집기를 다시 만드는 결선이다.</remarks>
     public void BuildWorldDrawingDevices(RawSquidHash hash, RawSidPool pool, IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<SquidDisplayShape> shapes, Func<ScreenRect> mapView, int screenWidth, int screenHeight)
     {
         ArgumentNullException.ThrowIfNull(hash);
@@ -67,7 +68,7 @@ public sealed partial class HostSession
     /// <param name="sprites">같은 세션의 일반 객체 출력기다. 객체에 도달할 때 반드시 필요하다.</param>
     /// <param name="effects">같은 현재 표면과 클립을 사용하는 공통 효과 출력이다.</param>
     /// <param name="ui">수집한 UI 토큰 출력기다. kind 2에 도달할 때 반드시 필요하다.</param>
-    /// <remarks>2026-11-26 1.072에서 R5-3c2 Submit용으로 추가했다. 근거: cpppj ClientRendererFrame.cpp의 Submit이 같은 원문 5,000칸을 정렬하고 종류 0..4를 실제 현재 출력기에 분배한다. 배경·매 프레임 구동은 R5-3c3에서 잇는다. R5-4d3에서 UI 분배를 같은 선택 장치 형태로 이었다.</remarks>
+    /// <remarks>2026-11-26 1.072에서 R5-3c2 Submit용으로 추가했다. 근거: cpppj ClientRendererFrame.cpp의 Submit이 같은 원문 5,000칸을 정렬하고 종류 0..4를 실제 현재 출력기에 분배한다. R5-4d3에서 UI 분배를 같은 선택 장치 형태로 이었다.</remarks>
     public void SubmitWorldDrawing(byte[] pixels, int pitch, int height, ScreenRect clip, ShapeDatabase database, RawTileDrawModes modes, SpriteWorldRenderer? sprites = null, Action<uint, ScreenRect>? effects = null, Action<uint>? ui = null,
         Action<RenderCollectionEntry>? preview = null)
     {
@@ -83,6 +84,7 @@ public sealed partial class HostSession
         IReadOnlyList<RawTileGroupView> found = tiles.Collect(
             RawRendererViewport.CollectionViewport(clip, (_worldMapView ?? throw new InvalidOperationException("월드 수집 지도 영역 미설정")).Invoke(), Gameplay.Camera.Snapshot),
             RawRendererViewport.CollectionRowLimit(_worldScreenWidth, _worldScreenHeight), out _);
+        // 찾은 타일 묶음을 토큰으로 색인한다.
         foreach (RawTileGroupView group in found)
         {
             groups[group.Token] = group;

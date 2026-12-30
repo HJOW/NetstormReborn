@@ -22,7 +22,9 @@ class Oracle(MemoryOracle):
         super().__init__()
         self.imports={}
         pe=pefile.PE(str(ROOT/'originals/Netstorm.exe'))
+        # PE의 import 라이브러리를 돌며 드라이브 조회 함수를 찾는다.
         for library in pe.DIRECTORY_ENTRY_IMPORT:
+            # 대상 드라이브 함수의 import 항목을 stub 주소로 연결한다.
             for entry in library.imports:
                 name=entry.name.decode() if entry.name else ''
                 if name in ('GetLogicalDriveStringsA','GetDriveTypeA'):
@@ -117,12 +119,15 @@ def cases():
         raw=('\0'.join(root for root,kind in spec)+'\0\0').encode('ascii')
         return raw.hex(),','.join(str(kind) for root,kind in spec) or '-',len(raw)-1
     result=[]
+    # 드라이브 구성, 용량, 반환값, 변형 조합의 루트 탐색 사례를 만든다.
     for spec,capacity,ret,mutation in itertools.product(specs,(0,1,4,5,8,9,128),('normal',0,128,129),(0,1)):
         drives,types,length=fields(spec)
         result.append(['roots','Q:\\',drives,types,length if ret=='normal' else ret,capacity,0,mutation])  # 루트 결과의 엄격 용량 경계를 확인한다.
+    # 캐시 경로, 드라이브, 파일 존재 mask 조합의 확인 사례를 만든다.
     for cached,spec,mask,mutation in itertools.product(('','Q:\\','D:\\'),specs[1:],(0,1,2,4,8),(0,1)):
         drives,types,length=fields(spec)
         result.append(['check',cached,drives,types,length,128,mask,mutation])  # 캐시 성공/실패 뒤 실제 선택과 source 재조회를 관측한다.
+    # OS 반환값이 경계인 확인 사례를 만든다.
     for cached,ret in itertools.product(('','Q:\\'),(0,128,129)):
         drives,types,length=fields(specs[4])
         result.append(['check',cached,drives,types,ret,128,0,0])
@@ -140,10 +145,12 @@ def main():
     observed=[oracle.run(case) for case in inputs]
     assert observed==[oracle.run(case) for case in inputs]
     with (out/'cd-presence-x86.jsonl').open('x',encoding='utf-8',newline='\n') as stream:
+        # 입력과 결과를 JSON Lines로 한 줄씩 저장한다.
         for case,result in zip(inputs,observed):
             stream.write(json.dumps(dict(input=case,**result),separators=(',',':'))+'\n')  # 원문의 실제 세 물리/호출 전체다.
     with (out/'cd-presence-x86.tsv').open('x',encoding='utf-8',newline='\n') as stream:
         stream.write('# op/cache/drives/types/osResult/capacity/existsMask/mutation / result/cache128/output128/logical128/events\n')
+        # 입력을 16진수로 부호화해 결과와 함께 TSV 행으로 쓴다.
         for case,result in zip(inputs,observed):
             encoded=[case[0],case[1].encode('ascii').hex() or '-',*case[2:]]
             stream.write('\t'.join(map(str,(*encoded,result['result'],result['cache'],result['output'],result['logical'],result['events'])))+'\n')

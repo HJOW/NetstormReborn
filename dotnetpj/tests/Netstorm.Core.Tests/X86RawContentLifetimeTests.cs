@@ -1,6 +1,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawContentLifetimeTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -335,6 +336,7 @@ public sealed class X86RawContentLifetimeTests
                 scene.Destroy.PostDepth,
                 0,
             ];
+            // 결과 항목을 기대 값과 하나씩 비교한다.
             for (int index = 0; index < actual.Length; index++)
             {
                 Assert.Equal(expected[index], actual[index]);

@@ -2101,6 +2101,7 @@ test('CampaignGameWorld TheWarBegins: 지연 생성과 실제 로그인 준비',
         // 전투 자원 프레임(원문 PollBattleResources): 일반 간헐천 모드(기본 1)에서는 아무 일도 없고, 보충 모드(0)에서는 30초 주기로 부족할 때 간헐천 하나를 더한다. (2026-11-22 WB04-E1232)
         const aux = gameplay.gameAux(), geyserCount = () => session.world().objects().filter(({ object }) => object.type === aux.geyserType).length;
         const geyserSids = session.world().objects().filter(({ object }) => object.type === aux.geyserType).map(({ sid }) => sid); assert.ok(geyserSids.length > 10);
+        // 간헐천 10개를 삭제해 보충 조건을 만든다.
         for (const sid of geyserSids.slice(0, 10)) session.world().destroy(sid, 0);
         const reduced = geyserCount(); aux.ordinaryGeysers = 1; aux.secondaryGeyserDeadline = 0; world.runBattleResources(); assert.equal(geyserCount(), reduced);
         aux.ordinaryGeysers = 0; world.runBattleResources(); assert.equal(geyserCount(), reduced + 1); assert.ok(aux.secondaryGeyserDeadline >= core.processState.now + 30);

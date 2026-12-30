@@ -21,8 +21,11 @@ import {
 
 // 원본 관측 행이다. 파일이 없으면 재생 검사를 건너뛴다. (2026-11-12 WB04-E343)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// MissionFirst 명령의 원본 관측 행이다.
 const FIRST_ROWS = fixture('mission-first-x86.tsv');
+// 미션 공통 명령의 원본 관측 행이다.
 const COMMON_ROWS = fixture('mission-common-x86.tsv');
+// 미션 중단 명령의 원본 관측 행이다.
 const ABORT_ROWS = fixture('mission-abort-x86.tsv');
 // 격리 PE 입력의 가상 표 식별값이며 호스트 포인터가 아니다. (2026-11-12 WB04-E343)
 const NATIVE_MISSION_TABLE = 0x12002000;
@@ -223,6 +226,7 @@ test('제어 이름: 여섯 이름은 대소문자를 무시하고 그 밖은 0x
     assert.equal(missionControlScriptCode('MissionBegin'), MISSION_BEGIN_COMMAND);
     assert.equal(missionControlScriptCode('MissionFork'), MISSION_FORK_COMMAND);
     assert.equal(missionControlScriptCode('MissionEnd'), MISSION_END_COMMAND);
+    // 표에 없는 이름은 명령 코드 0xffffffff를 돌려주는지 확인한다.
     for (const unknown of ['', 'Unimplemented', 'MissionRestart2', ' MissionAbort']) assert.equal(missionControlScriptCode(unknown), 0xffffffff);
     // 코드 값은 원본 전역 명령 표의 값이다.
     assert.deepEqual([MISSION_FIRST_COMMAND, MISSION_RELOAD_COMMAND, MISSION_ABORT_COMMAND, LEAVE_BATTLE_COMMAND, MISSION_BEGIN_COMMAND, MISSION_FORK_COMMAND, MISSION_END_COMMAND],

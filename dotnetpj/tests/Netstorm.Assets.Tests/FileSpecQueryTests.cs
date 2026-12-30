@@ -52,6 +52,7 @@ public sealed class FileSpecQueryTests
         foreach (string pattern in new[] { "d\\*.cfg", "\\d\\*.cfg", Path.GetPathRoot(root)![..2] + "d\\*.cfg" })
         {
             using var query = new FileSpecQuery(B(pattern), hooks); Assert.True(query.Valid); var actual = new HashSet<string>(StringComparer.Ordinal);
+            // 검색 결과를 끝까지 읽어 파일 이름을 모은다.
             do { string name = T(query); actual.Add(name[(name.LastIndexOf('\\') + 1)..]); } while (query.Next()); Assert.Equal(2, actual.Count); Assert.Contains("하나😀.cfg", actual); Assert.Contains("둘.cfg", actual); string last = T(query); Assert.False(query.Next()); Assert.Equal(last, T(query));
         }
         using (var direct = new FileSpecQuery(B(Path.Combine(data, "*.cfg")))) Assert.True(direct.Valid);

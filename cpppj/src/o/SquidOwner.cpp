@@ -4,9 +4,11 @@
 #include <utility>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidOwner 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 보호막 등 생성 효과의 풀 연결을 읽기 전용으로 확인한다.
 const SidPool& SquidOwner::Pool() const { return pool_; }
+// 이 파일 안에서만 쓰는 도우미다: Append, Remove.
 namespace {
 // 00490050 ↔ CD 004071f0: 가득 찬 목록에는 넣지 않고 기존 항목과 남은 메모리를 그대로 둔다.
 void Append(SquidPostPopList& list, Sid sid) {

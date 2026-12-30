@@ -7,6 +7,7 @@
 
 namespace netstorm::client { // 원문임의32비트포인터를host주소로역참조하지않는다.
 inline constexpr std::uint32_t kAiReportingCommand=0x020000d0U,kDebugSwitchCommand=0x020000d1U; //00542a34/38의보호PE초기값이다.
+// AI 진단 명령이 읽고 바꾸는 현재 상태의 접근 장치를 모은 구조체이다.
 struct AiDebugInputState {
     std::function<std::uint32_t()> metamap; //AIReporting만현재MP관문을읽으며양성새검사는하지않는다.
     std::function<std::span<const std::uint8_t>(std::uint32_t)> player; //현재owner의Player1620BYTE중한행이다.

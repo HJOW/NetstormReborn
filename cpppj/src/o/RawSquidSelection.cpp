@@ -4,7 +4,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawSquidSelection 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: SelectionVtable.
 namespace {
 // 원본 생성자 VT와 선택/표시 슬롯의 주소 기록이다. 새 독립 PE 도구가 생성한다.
 struct SelectionVtable {

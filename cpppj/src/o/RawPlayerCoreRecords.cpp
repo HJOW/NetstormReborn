@@ -2,7 +2,9 @@
 #include "o/RawPlayerCoreRecords.h"
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 InitializePlayerCore, InitializePlayerCoreRecords, WritePlayerCoreMetadata 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Store, Value, At.
 namespace {
 // 단일원문store의전체물리폭을확인한뒤같은폭만쓴다.
 void Store(std::span<std::uint8_t> bytes,std::uint32_t offset,std::uint32_t width,std::uint32_t value) {

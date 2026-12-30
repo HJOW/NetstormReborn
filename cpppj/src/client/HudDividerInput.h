@@ -5,6 +5,7 @@
 #include "client/GumpTree.h"
 #include "client/InputEvent.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 HudDividerInputHooks, HudDividerInput 형식이 있다.
 namespace netstorm::client {
 // 입력 처리 중 현재 노드/메뉴 수와 외부 장치만 읽는다. 정지나 도움말 상태로 대체하지 않는다.
 struct HudDividerInputHooks {

@@ -7,6 +7,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ResizeBytes, ResizeName, ResizeStateSection.
 namespace {
 constexpr std::uint32_t kNodes=0x12100100,kBuffers=0x12200100; // 최초 원문에 사용한 불투명 노드/버퍼 주소다.
 constexpr std::size_t kNodeStride=76,kBufferStride=80,kBufferStart=332,kNamesStart=732; // 전체796BYTE 중 각 자료의 실제 위치다.

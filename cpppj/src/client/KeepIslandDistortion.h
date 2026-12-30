@@ -6,6 +6,7 @@
 #include "client/SpriteDraw.h"
 #include <map>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 KeepIslandDistortion 형식이 있다.
 namespace netstorm::client {
 ColorMap KeepIslandTintMap(std::span<const std::uint32_t,256> logical,const KeepIslandLook& look); // 모든 색 번호를 색조 쪽으로 섞은 뒤 가장 가까운 색 번호로 바꾸는 표다. 투명 번호가 되는 색은 원래 번호를 남긴다.
 // 스테이지 하나의 모양 계산기다. 월드보다 오래 쓰지 않는다.

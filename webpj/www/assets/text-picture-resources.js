@@ -26,6 +26,7 @@ export function repairManaPictureText(text) {
 
 // 보충 ShapeDatabase 이다. 처음 쓸 때 한 번만 base64 를 풀어 만든다(앱 수명 동안 공유).
 let supplement = null;
+// 보충 마나 아이콘 ShapeDatabase를 처음 한 번만 만들어 돌려준다.
 function supplementShapes() {
     if (supplement) return supplement;
     const text = atob(MANA_PICTURE_BASE64.replace(/\s+/g, ''));

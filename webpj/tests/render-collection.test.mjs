@@ -43,6 +43,7 @@ function rectBytes(rect) {
 
 // 실제 raw 풀/등록 목록에 완성된 객체 입력을 공급하는 장면이다. 기대 환산이나 가시 여부는 계산하지 않는다. (2026-11-08 WB04-E131)
 class CollectionScene {
+    // SID 풀·표시 상태·등록 목록 자리를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.state = { processType: 17, palette: 0, scaleX: 16, scaleY: 11 };

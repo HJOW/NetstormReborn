@@ -5,6 +5,7 @@
 #include "o/ContentFormLifetime.h"
 #include "o/RawPlayerContentNotice.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignLifetimeBindings 형식이 있다.
 namespace netstorm::client {
 // 현재 실제 등록표와 직접 가상+28소비자를 연결한다. 트리 재귀/생산Refresh 사건으로 대체하지 않는다.
 o::PlayerContentNoticeHooks BindPlayerContentNoticeGumps(GumpCreateState& registry,GumpEventHooks events,o::PlayerContentNoticeHooks hooks);
@@ -27,6 +28,7 @@ public:
     void ParentNotice(o::Sid parent,o::Sid form,std::uint32_t reason) const;
     // 현재같은내용물수명/풀의검증경계다. Session은해제전에World.ClearProcesses를실행한다.
     const o::ContentFormLifetime& Contents() const;
+    // 내용물 수명 검증에 쓰는 SID 객체 풀을 돌려준다.
     const o::SidPool& Pool() const;
 private:
     // 원본현재raw타입과VT둘다확인하며일반base자산전체로확장하지않는다.

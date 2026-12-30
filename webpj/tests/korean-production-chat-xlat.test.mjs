@@ -19,6 +19,7 @@ const source = (relative) => fs.readFileSync(path.join(REPO_ROOT, 'webpj', relat
 
 test('생산 창·스톰 파워 도움말과 채팅 채널 이름이 한국어로 번역된다', () => {
     const expected = new Map([['Storm Power Available', '사용 가능한 스톰 파워'], ['Production Window', '생산 창'], ['EVERYONE', '모두'], ['ALLIES', '동맹'], ['BATTLE', '전투']]);
+    // 생산 창 도움말과 채팅 채널 이름의 번역을 cpppj 번역표와 함께 확인한다.
     for (const [key, text] of expected) {
         assert.equal(korean.has(key), true, `${key} 항목`);
         assert.equal(korean.translate(key), text, key);
@@ -31,6 +32,7 @@ test('생산 패널이 도움말 문구로 쓰는 영어 원문은 모두 한국
     // 생산 패널 소스의 `parts.help(토큰, '원문', '주제')` 호출에서 원문 리터럴을 읽는다(원본 hooks.translate 대상). 새 도움말을 더하면 번역표 항목이 없을 때 이 시험이 실패한다.
     const text = source('www/ui/client-production-panel.js'), keys = [...text.matchAll(/parts\.help\(\s*[^,()]+,\s*'([^']+)'\s*,/gu)].map((match) => match[1]);
     assert.deepEqual([...new Set(keys)].sort(), ['Production Window', 'Storm Power Available']);
+    // 생산 패널이 도움말에 넘기는 원문이 번역표에 있는지 확인한다.
     for (const key of keys) assert.equal(korean.has(key), true, `${key} 번역 항목`);
     // 조립부는 이 원문을 번역 장치를 거쳐 노드에 넣는다(원문을 그대로 넣지 않는다).
     assert.match(source('www/ui/client-production-assembly.js'), /devices\.setNodeHelp\(token, devices\.translate\(text\), false\)/u);

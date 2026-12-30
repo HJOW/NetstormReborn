@@ -23,6 +23,7 @@ test('스커미시: 미션 모드의 전투 월드이며 비미션 너겟은 없
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
   const world = await page.evaluate(() => {
     const session = window.netstorm._campaignWorld.session(), types = session.core().types, counts = {};
+    // 월드 객체를 종류 이름별로 센다.
     for (const { object } of session.world().objects()) { const name = types[object.type]?.name ?? String(object.type); counts[name] = (counts[name] ?? 0) + 1; }
     return { missionPost: Boolean(window.netstorm._clientGameplay.world?.missionPost), battle: Boolean(window.netstorm._surfaceStorage.ownerMode.battle), counts };
   });

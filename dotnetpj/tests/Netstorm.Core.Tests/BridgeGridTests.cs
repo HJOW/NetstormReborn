@@ -1,5 +1,6 @@
 using Netstorm.Core.Bridges;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 BridgeGridTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>다리 배치 판정·연결망·붕괴 규칙 테스트 (docs/exe/bridge-pieces.md 8절)</summary>

@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFactoryPostPop 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: FactoryNeed, Read, Position 등.
 namespace {
 template<class F> F FactoryNeed(const F& function) { if (!function) throw std::logic_error("Factory 후처리의 선택된 장치 미연결");return function; } // 도달한 장치만 요구하며 콜백 중 원본 callable의 수명을 보존한다.
 // 정렬되지 않은 little endian DWORD를 현재 슬롯에서 읽는다.

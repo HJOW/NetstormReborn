@@ -119,6 +119,7 @@ function barScene() {
     } };
     return { root, menu, log, nodes };
 }
+// 메뉴막대 검사에 쓰는 기본 장치 묶음을 만들며 일부는 인수로 덮어쓴다.
 const devices = (extra = {}) => ({ global: (address) => ({ 0x594fbc: 1, 0x594fa4: 1, 0x5c85a4: 0 })[address] ?? 0, translate: (key) => key, config: () => 0, demo: () => false, player: () => new Uint8Array(180),
     refreshPriest: () => {}, playerMenu: () => 1, enabled: () => true, storeText: () => 1, about: () => 'About', technicalHelp: () => 0, width: () => 1024, ...extra });
 

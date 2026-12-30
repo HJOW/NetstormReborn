@@ -5,7 +5,9 @@
 #include <cstring>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawColorSortPrimary 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kRgbUnit.
 namespace {
 // 원문503608의 실제 binary64 정규화 값이다. 기존 ParticleGradient의 같은 상수를 재사용하는 근거다.
 constexpr double kRgbUnit=std::bit_cast<double>(std::uint64_t{0x3f70101010101010});

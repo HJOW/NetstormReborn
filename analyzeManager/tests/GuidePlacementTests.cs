@@ -1,5 +1,6 @@
 using System.Drawing;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 GuidePlacementTests 형식이 있다.
 namespace Netstorm.AnalyzeManager.Tests;
 
 /// <summary>게임 창 크기 변경 후 수동 분석 안내 창의 배치 좌표를 검사한다.</summary>

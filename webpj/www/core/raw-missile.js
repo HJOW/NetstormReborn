@@ -46,6 +46,7 @@ function read(bytes, offset, width = 4) {
     for (let index = 0; index < width; index += 1) value += bytes[offset + index] * 2 ** (8 * index);
     return value;
 }
+// value 를 width 바이트만 낮은 자리부터 써 필드를 갱신한다.
 function put(bytes, offset, value, width = 4) {
     const wrapped = value >>> 0;
     // 낮은 바이트부터 지정한 필드만 쓴다.
@@ -57,15 +58,18 @@ function readFloat(bytes, offset) {
     floatView.setUint32(0, read(bytes, offset), true);
     return floatView.getFloat32(0, true);
 }
+// float 값을 비트 그대로 bytes 에 쓴다.
 function putFloat(bytes, offset, value) {
     floatView.setFloat32(0, value, true);
     put(bytes, offset, floatView.getUint32(0, true));
 }
+// bytes 의 두 DWORD 를 합쳐 double 값으로 읽는다.
 function readDouble(bytes, offset) {
     doubleView.setUint32(0, read(bytes, offset), true);
     doubleView.setUint32(4, read(bytes, offset + 4), true);
     return doubleView.getFloat64(0, true);
 }
+// double 값을 두 DWORD 로 나눠 bytes 에 쓴다.
 function putDouble(bytes, offset, value) {
     doubleView.setFloat64(0, value, true);
     put(bytes, offset, doubleView.getUint32(0, true));
@@ -74,6 +78,7 @@ function putDouble(bytes, offset, value) {
 
 // 현재 raw 좌표 쌍을 조회/저장한다. (2026-11-08 WB04-E125)
 function point(bytes, offset) { return [readFloat(bytes, offset), readFloat(bytes, offset + 4)]; }
+// 좌표 쌍 [x, y]를 float 두 개로 저장한다.
 function putPoint(bytes, offset, at) {
     putFloat(bytes, offset, at[0]);
     putFloat(bytes, offset + 4, at[1]);
@@ -81,7 +86,9 @@ function putPoint(bytes, offset, at) {
 
 // 정상 BoardCoord 의 유효 범위(NaN 거부)와 clamp 를 원본 경계로 적용한다. (2026-11-08 WB04-E125)
 function valid(at) { return at[0] > 0 && at[1] > 0 && at[0] < 256 && at[1] < 256; }
+// 좌표 값을 1~255 범위로 자른다.
 function clampValue(value) { return value < 1 ? 1 : 255 < value ? 255 : value; }
+// 좌표의 x 와 y 를 각각 보드 범위로 자른다.
 function clamp(at) { return [clampValue(at[0]), clampValue(at[1])]; }
 
 // 원본 Distance 의 정상 유한 좌표 Euclidean 길이이다. (2026-11-08 WB04-E125)
@@ -173,6 +180,7 @@ export class RawMissile {
 
     // 동일한 월드인지 검증하는 adapter 자료이다. (2026-11-08 WB04-E125)
     get pool() { return this.#pool; }
+    // adapter 가 참조하는 투사체 프로세스 타입 번호를 돌려준다.
     get processType() { return this.#state.processType; }
 
     // 원본 SID/타입 범위를 검증하되 free/dead 는 각 실제 body 분기가 판단한다. 슬롯 주소를 잡아 두므로 훅 뒤 바뀐 바이트를 그대로 읽는 live 뷰를 돌려준다. (2026-11-08 WB04-E125)

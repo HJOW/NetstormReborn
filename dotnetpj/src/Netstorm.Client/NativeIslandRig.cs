@@ -74,6 +74,7 @@ public sealed class NativeIslandRig : SquidProcess
     {
         // 범위를 먼저 확인한 뒤 원문 쓰기 하나를 수행한다.
         Span<byte> target = data.Span.Slice(offset, width);
+        // 값을 width바이트의 리틀 엔디언으로 쓴다.
         for (int i = 0; i < width; i++) target[i] = (byte)(value >> (8 * i));
     }
     /// <summary>현재 단정도 비트를 읽는다.</summary>

@@ -6,6 +6,7 @@
 #include <functional>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ColorCacheUnableToOpen, ColorMapCacheGlobals, ColorMapCacheHooks 형식이 있다.
 namespace netstorm::o {
 // Native Handler0052221c의 EX_UNABLE_TO_OPEN_FILE만 나타낸다. 일반 VFS 오류 전체를 이 형으로 바꾸지 않는다.
 struct ColorCacheUnableToOpen final : std::exception {

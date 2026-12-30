@@ -43,15 +43,20 @@ function need(hook) {
 
 // 건설 선택 처리기이다. 독립 구매 추천/수량표 없이 원본 지갑/선호 목록/현재 TYPE 비용을 읽는다. (2026-11-09 WB04-E167)
 export class RawAiBuildChoice {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 같은 실제 188 TYPE/워크샾 4/본체를 빌린다. 생성은 비용/사제 상태/자금을 읽지 않는다. (2026-11-09 WB04-E167)
     constructor(memory, types, globals, hooks) {
         if (!memory || typeof memory.bytes !== 'function') throw new TypeError('AI 건설 선택 본체 소유자 누락');
         if (!Array.isArray(types) || types.length !== TYPE_COUNT || !globals || !globals.workshops || globals.workshops.length !== WORKSHOP_COUNT) throw new RangeError('AI 건설 선택 실제188TYPE/워크샾4 누락');
+        // 건설 선택에 필요한 소유자·플레이어·수집자·제단 TYPE 조회기가 있는지 확인한다.
         for (const name of ['localOwner', 'playerKnown', 'collectorType', 'daisType']) {
             if (typeof globals[name] !== 'function') throw new TypeError(`AI 건설 선택 현재 전역 조회기 누락: ${name}`);
         }

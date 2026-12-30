@@ -22,6 +22,7 @@ test('ParticlePaletteMemory: 확보 전 조회는 거부하고 색수 11 확보 
     assert.equal(memory.address, 2);
     const actual = memory.snapshot();
     assert.equal(actual.length, 12);
+    // 앞 11개 색 표 항목이 씨앗 값과 같은지 확인한다.
     for (let index = 0; index < 11; index += 1) assert.equal(actual[index], SEED[index]);
     // 인접 DWORD 는 마지막 색(196)이나 0xcafebabe 가 아니라 기본 관찰값 1 이다.
     assert.equal(actual[11], OBSERVED_ADJACENT_DWORD);
@@ -38,6 +39,7 @@ test('ParticlePaletteMemory: 확보 전 조회는 거부하고 색수 11 확보 
 test('ParticlePaletteMemory: 인접 DWORD 는 명시 입력이고 범위 밖 입력은 이전 배열을 보존한 채 거부한다', () => {
     // 인접 입력은 DWORD 정수만 받는다.
     for (const bad of [-1, 0x100000000, 1.5, NaN, '1', null]) assert.throws(() => new ParticlePaletteMemory(bad), RangeError, String(bad));
+    // DWORD 범위의 인접 값은 생성이 허용되고 개수가 0인지 확인한다.
     for (const good of [0, 0xffffffff, 0xabcdef01]) assert.equal(new ParticlePaletteMemory(good).count, 0);
     const memory = new ParticlePaletteMemory(0xabcdef01);
     memory.assign([5, 6]);

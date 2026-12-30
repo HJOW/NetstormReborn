@@ -3,12 +3,19 @@
 /* global window */
 'use strict';
 
+// 파일을 읽는 모듈이다.
 const fs = require('node:fs');
+// 번들 진입 경로를 만드는 경로 모듈이다.
 const path = require('node:path');
+// 엄격 비교 단언 모듈이다.
 const assert = require('node:assert/strict');
+// 자산 해시를 계산하는 모듈이다.
 const crypto = require('node:crypto');
+// 파일 경로를 file URL 로 바꾸는 함수이다.
 const { pathToFileURL } = require('node:url');
+// 배포본을 여는 Playwright 의 Chromium 이다.
 const { chromium } = require('@playwright/test');
+// 압축을 푼 배포본을 제공할 정적 서버 생성 함수이다.
 const { createStaticServer } = require('../server.js');
 
 // 검사 전용 로컬 포트다(개발 서버 9803 과 겹치지 않는다).

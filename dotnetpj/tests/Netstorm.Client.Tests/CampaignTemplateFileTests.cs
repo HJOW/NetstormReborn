@@ -3,6 +3,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using static Netstorm.Client.Tests.TemplateStorageTestSupport;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CampaignTemplateFileTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>
@@ -478,6 +479,7 @@ public sealed class CampaignTemplateFileTests
         CampaignTemplateStorage storage = new();
         storage.Install(1, EmptyFort(), "all-territories.fort");
         TemplateWriteStream[] references = new TemplateWriteStream[20];
+        // 지역 구역 20개를 임시 이름으로 만든 뒤 바꿔 저장한다.
         for (uint index = 0; index < 20; index++)
         {
             TemplateWriteStream temporary = storage.CreateSection(1, "Temp");

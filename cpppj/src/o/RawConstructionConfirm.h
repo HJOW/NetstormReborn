@@ -8,6 +8,7 @@
 #include <string_view> //실제 SID 개수 진단의 식/파일 문자열을 직접 선언한다.
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructionConfirmState, ConstructionConfirmRequest, ConstructionNotice 등 형식이 있다.
 namespace netstorm::o {
 struct ConstructionPacketHeader; // 실제 지역 패킷의 현재 헤더만 빌리며 typed 통지와 순환 include하지 않는다.
 // 확정이 읽는 전역이다. 주소는 패치 / CD 순서다.

@@ -81,16 +81,27 @@ function word(raw, offset) { return raw[offset] | (raw[offset + 1] << 8); }
 
 // 실제 Carrier 부모 도착 처리기이다. 큰 하위 효과 경계와 순수 조회를 분리하며 기존 완료 몸체를 다시 작성하지 않는다. (2026-11-09 WB04-E160)
 export class RawCarrierArrival {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 주변 대상을 검색할 때 쓰는 해시 지도이다.
     #hash;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 운반체 내용물의 이동과 분리를 처리하는 협력자이다.
     #carrier;
+    // 도착 뒤 경로와 상태를 정리하는 협력자이다.
     #cleanup;
+    // 사제 TYPE 을 가려 내기 위한 조회값이다.
     #priest;
+    // 도착 위치의 기준점을 계산하는 협력자이다.
     #anchor;
+    // 배치 때 실제 객체를 만드는 생성 협력자이다.
     #create;
+    // 객체가 차지하는 발자국 영역을 조회하는 협력자이다.
     #footprint;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 첫 원본 조회 전에 실제 같은 월드와 모든 선택 가능한 큰 하위 경계를 확인한다. (2026-11-09 WB04-E160)
@@ -118,12 +129,15 @@ export class RawCarrierArrival {
 
     // 현재 좌표는 같은 슬롯에서 float 비트를 그대로 읽는다. 현재 raw/type/owner/extra 는 하위 효과 뒤 같은 풀에서 다시 읽는다. (2026-11-09 WB04-E160)
     #position(sid) { const raw = this.#pool.slot(sid); return { x: floatAt(raw, X), y: floatAt(raw, Y) }; }
+    // sid 객체의 현재 TYPE 에 해당하는 genus 플래그(flags2)를 돌려준다.
     #genus(sid) {
         const type = this.#pool.slot(sid)[TYPE];
         if (type >= this.#types.length) throw new RangeError('Carrier 도착 현재 타입 범위');
         return this.#types[type].flags2;
     }
+    // sid 객체의 소유자 번호를 돌려준다.
     #owner(sid) { return this.#pool.slot(sid)[OWNER]; }
+    // sid 객체의 extra 바이트를 돌려준다.
     #extra(sid) { return this.#pool.slot(sid)[EXTRA]; }
 
     // 실제 owner0 은 Player AI 배열을 조회하지 않고 거짓이다. (2026-11-09 WB04-E160)
@@ -156,6 +170,7 @@ export class RawCarrierArrival {
         const cx = cell(x, true);
         const cy = cell(y, true);
         const finder = new RawSquidFinder(this.#pool, this.#hash, this.#types);
+        // 해당 칸의 객체 중 포획 가능한(PICKUP) 후보를 찾는다.
         for (let candidate = finder.begin({ left: cx, top: cy, right: cx, bottom: cy }); candidate !== 0; candidate = finder.next()) {
             const genus = this.#genus(candidate);
             if ((genus & PICKUP) === 0) continue;
@@ -276,6 +291,7 @@ export class RawCarrierArrival {
                         const px = cell(positions[index].x);
                         const py = cell(positions[index].y);
                         const obstacles = new RawSquidFinder(pool, this.#hash, this.#types);
+                        // 이동 후보 칸에 지정 genus 의 장애물이 있으면 회피 처리를 예약한다.
                         for (let candidate = obstacles.begin({ left: px, top: py, right: px, bottom: py }, 1); candidate !== 0; candidate = obstacles.next()) {
                             if ((this.#genus(candidate) & genus[index]) !== 0) return hooks.escape(sid, delays[index], OBSTACLE_EVENT);
                         }

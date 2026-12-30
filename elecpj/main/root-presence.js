@@ -41,6 +41,7 @@ function endpoint(root, name) {
 class RootPresence {
     #userRoot; #active; #onError; // 실제 서비스 수명과 오류 기록 장치를 빌린다.
     #server = null; #file = null; #identity = null; #clients = new Set(); #closing = null; #listening = null; #directory = null; // 자기 endpoint와 진행 연결만 반납한다.
+    // 사용자 루트, 서버 동작 여부 조회 함수, 오류 기록 함수를 보관한다.
     constructor(userRoot, active, onError = () => {}) { if (typeof active !== 'function') throw new TypeError('실제 Root worker 조회 장치가 필요합니다.'); this.#userRoot = userRoot; this.#active = active; this.#onError = onError; }
     // 실제 listen 완료 뒤 등록을 공개한다. 생성 실패도 정상 서버 존재로 처리하지 않는다.
     async open() {

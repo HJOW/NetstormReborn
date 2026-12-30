@@ -14,9 +14,11 @@ const POPPED_MASK = 9;
 
 // 정렬되지 않은 DWORD 한 칸과 그 float 해석이다(주변 필드는 읽지 않는다). (2026-11-08 WB04-E51)
 const floatView = new DataView(new ArrayBuffer(4));
+// raw 의 offset 위치 4바이트를 부호 없는 DWORD 로 읽는다.
 function read(raw, offset) {
     return (raw[offset] | (raw[offset + 1] << 8) | (raw[offset + 2] << 16) | (raw[offset + 3] << 24)) >>> 0;
 }
+// raw 의 4바이트 비트 패턴을 단정도 float 값으로 해석해 돌려준다.
 function floatOf(raw, offset) {
     floatView.setUint32(0, read(raw, offset), true);
     return floatView.getFloat32(0, true);
@@ -30,7 +32,9 @@ function need(hook) {
 
 // Bomb 가상 전처리 실행기이다. 사용: new RawBombPreDestroy(pool, { explosion, sound, base }). (2026-11-08 WB04-E51)
 export class RawBombPreDestroy {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // CD 의 다른 전처리와 같은 것으로 추정하지 않도록 PATCH 풀만 받는다. (2026-11-08 WB04-E51)

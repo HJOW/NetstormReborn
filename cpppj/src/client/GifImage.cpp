@@ -5,6 +5,7 @@
 #include <cstring>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 FitGifToHeight, DecodeBackgroundGif, DecodeGif 함수가 있다.
 namespace netstorm::client {
 // 결과에는 GIF 경로를 잇지 않는다. 타이틀의 두 배 그림은 별도의 고해상도 BMP가 맡는다.
 // 세로를 정확히 맞추고 가로는 같은 배율을 반올림한다. 픽셀 중심을 표본으로 삼아 세 판본의 표시를 맞춘다.
@@ -22,6 +23,7 @@ IndexedImage FitGifToHeight(const IndexedImage& image, int height) {
     }
     return result;
 }
+// 이 파일 안에서만 쓰는 도우미다: GifReader.
 namespace {
 // 원본 자료보다 큰 손상 파일의 무제한 할당을 막는 이미지 픽셀 한도.
 constexpr std::size_t kMaxGifPixels = 16 * 1024 * 1024;

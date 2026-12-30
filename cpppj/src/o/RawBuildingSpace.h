@@ -6,6 +6,7 @@
 #include <functional>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BuildingSpaceState, RawBuildingSpace 형식이 있다.
 namespace netstorm::o {
 // 원본 타입 전역과 현재 debug 전역이다. 섬 확인은 영역 번호나 소유자를 조회하지 않는다.
 struct BuildingSpaceState {

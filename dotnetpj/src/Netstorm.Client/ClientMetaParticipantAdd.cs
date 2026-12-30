@@ -6,7 +6,6 @@ using Netstorm.Net;
 // 0x20 메타 참가자 추가의 같은 원문 observer·버전·길이와 고정 F를 같은 분배기에 연결한다.
 // cpppj/src/client/NativeMetaParticipantCreate.cpp 의 ObserveNativeMetaParticipantAdd 와
 // cpppj/src/client/ClientCampaignTransport.cpp 의 ReceiveClientMetaParticipantAdd/InstallClientMetaPacketReceivers 중 0x20 등록을 이식한다.
-// 생성 본체(ConstructNativeMetaParticipant)·좌석·입장은 후속 결선에서 잇는다.
 // 0.960에서 R4-6 메타 참가자 묶음용으로 추가됐다.
 namespace Netstorm.Client;
 

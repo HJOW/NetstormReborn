@@ -16,7 +16,9 @@ const manifest = JSON.parse(fs.readFileSync(path.join(DATA_ROOT, 'manifest.json'
 const entries = manifest.files.filter((entry) => entry.bundle === JAPANESE_BUNDLE);
 // 21차 캠페인의 언어별 대본 일곱 개는 공용 번역 묶음과 다른 폴더에서 오므로 따로 센다. (2026-12-29 E3055)
 const isKeepIsland = (entry) => /^d\/KeepIsland[1-6]?\./u.test(entry.path ?? entry);
+// 일본어 배포 자료 전체를 읽은 파일 지도이다.
 const files = readDataMap(entries.map((entry) => entry.path));
+// 메뉴 묶음 파일만 읽은 지도이며 메뉴용 GameData를 만들 때 쓴다.
 const menuFiles = readDataMap(manifest.files.filter((entry) => entry.bundle === 'menu').map((entry) => entry.path));
 // 실제 글꼴 검증은 브라우저 단위가 맡고 여기서는 데이터·글리프 연결만 확인한다.
 const support = await buildJapaneseSupport(files, { createRasterizer: () => ({ glyph: () => ({ advance: 12, left: 0, top: 0, width: 1, height: 1, coverage: Uint8Array.of(255) }) }) });
@@ -45,6 +47,7 @@ test('일본어 번역: 메뉴와 튜토리얼 안내39키를 실제 자원으�
     // 중복 단계의 공유 문구는 한 번만 세며 대기 문구도 포함한다.
     const keys = new Set([...TUTORIAL_OBJECTIVES.map((row) => row.english), TUTORIAL_WAITING]);
     assert.equal(keys.size, 39);
+    // 튜토리얼 문구 39개가 번역표에 있고 실제로 번역되는지 확인한다.
     for (const key of keys) {
         assert.ok(support.translations.has(key), key);
         assert.notEqual(resources.translate(key), key);

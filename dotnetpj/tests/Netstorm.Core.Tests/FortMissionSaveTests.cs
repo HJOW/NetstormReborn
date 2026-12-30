@@ -3,6 +3,7 @@ using System.Text;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortMissionSaveTests, MissionStop, MissionDevices 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -68,6 +69,7 @@ public sealed class FortMissionSaveTests
     /// <param name="bytes">표시할 바이트다.</param>
     private static string MissionHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder result = new();
         // 물리 관측에서 바꾸거나 NUL에서 자르지 않는다
@@ -89,6 +91,7 @@ public sealed class FortMissionSaveTests
         {
             value = (value ^ b) * 0x100000001b3ul;
         }
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder result = new(16, 16);
         // 상위 nibble부터 고정 길이로 표시한다
@@ -188,6 +191,7 @@ public sealed class FortMissionSaveTests
             else
             {
                 Name = new byte[lengths[(int)NameCase] + 1];
+                // 이름 버퍼를 널 앞까지 반복되는 대문자로 채운다.
                 for (int index = 0; index + 1 < Name.Length; index++)
                 {
                     Name[index] = (byte)(65 + index % 23);
@@ -275,6 +279,7 @@ public sealed class FortMissionSaveTests
                 {
                     throw new MissionStop("buffer0");
                 }
+                // 포인터에 해당하는 버퍼를 찾는다.
                 for (int index = 0; index < MissionBuffers.Length; index++)
                 {
                     if (pointer == MissionBuffers[index])

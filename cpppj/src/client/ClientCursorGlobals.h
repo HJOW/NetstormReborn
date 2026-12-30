@@ -3,6 +3,7 @@
 #include "client/RawCursorPlacement.h"
 
 namespace netstorm::client { // Native전역주소의수명과짧은RawCampaignCursor실행기를분리한다.
+// 커서의 수명, 배치, 격자 데이터를 Client 수명 동안 소유하는 클래스이다.
 class ClientCursorGlobals {
 public:
     ClientCursorGlobals()=default; // 같은기존PE초기값/DMI를최초한번구성한다.

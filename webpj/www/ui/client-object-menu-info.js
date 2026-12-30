@@ -5,6 +5,7 @@ import { formatPlayerMenuText } from '../core/raw-player-menu.js';
 export class ClientObjectMenuInfo {
     // 원본 제목·상태 작성기다.
     #info;
+    // Session의 객체 메뉴 제목·상태 작성기를 현재 Client 표시 장치에 연결해 만든다.
     constructor(session, game, identity, writer, data, devices) {
         if (!session?.makeObjectMenuInfo || !writer?.title || !writer?.header || !data?.substitute || !devices ||
             ['translate', 'ownerName'].some((name) => typeof devices[name] !== 'function')) throw new TypeError('객체 정보의 실제 Session·표시 장치 누락');

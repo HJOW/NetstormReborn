@@ -228,6 +228,7 @@ public sealed class KeepIslandWorld
         var seen = new HashSet<KeepIslandCell>(); var cells = new List<KeepIslandCell>();
         // 갈래의 구간마다 시작 칸부터 끝 칸까지 한 칸씩 넣는다.
         foreach (IReadOnlyList<KeepIslandCell> path in paths)
+            // 갈래의 꺾임점 사이를 한 칸씩 이어 경로 칸을 만든다.
             for (int index = 1; index < path.Count; index++)
             {
                 KeepIslandCell cell = path[index - 1], to = path[index]; int stepX = Math.Sign(to.X - cell.X), stepY = Math.Sign(to.Y - cell.Y);

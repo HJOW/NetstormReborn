@@ -2,8 +2,11 @@
 // 사용: resolveUserDataRoot(). 알려진 폴더 조회와 환경은 검사에서 주입할 수 있으며 이 모듈은 디렉터리를 만들지 않는다.
 'use strict';
 
+// 경로 처리를 위한 Node 모듈이다.
 const path = require('node:path');
+// 홈 디렉터리 등 운영체제 정보를 읽는 모듈이다.
 const os = require('node:os');
+// 사용자 폴더 위치를 OS에 물을 때 쓰는 동기 프로세스 실행 함수이다.
 const { execFileSync } = require('node:child_process');
 
 // Windows 표준 Shell Known Folder를 조회하는 고정 프로그램이다. 사용자 문자열/경로를 코드에 삽입하지 않는다.

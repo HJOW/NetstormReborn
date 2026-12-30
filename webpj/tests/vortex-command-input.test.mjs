@@ -66,6 +66,7 @@ test('ViewMeta 일반 입력: 현재 명령만 소비하고 signed 서버 WORD �
         [y(-2, 1), ['invalid']],
         [y(-32768, 1), ['invalid']],
     ];
+    // y 값마다 ViewMeta 분배의 호출 기록이 기대와 같은지 확인한다.
     for (const [value, expected] of cases) {
         trace.length = 0;
         assert.equal(dispatchViewMetaInput({ code: command, x: 0, y: value }, command, hooks), true, String(value));

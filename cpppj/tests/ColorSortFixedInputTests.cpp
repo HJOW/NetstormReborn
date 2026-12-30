@@ -11,6 +11,7 @@
 #include <type_traits>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: Fields, Bytes, Logical.
 namespace {
 // 원문TSV의모든칸을순서대로분리한다.
 std::vector<std::string> Fields(std::string_view text,char delimiter) {

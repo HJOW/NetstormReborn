@@ -5,6 +5,7 @@
 #include "client/RawSurfaceWorld.h"
 #include "o/SpStore.h"
 #include <memory>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignCursorDisplay 형식이 있다.
 namespace netstorm::client {
 class OwnerColorTableState; // 현재557940은 커서 표시기보다 오래 살아야 한다.
 // 장기 게임 저장소는 참조만 빌리고 표시 옵션/피드백만 내부에서 소유한다.

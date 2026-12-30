@@ -7,6 +7,7 @@
 #include <span>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PlayerCoreDataGlobals, PlayerCoreDataHooks, PlayerCoreRestoreState 등 형식이 있다.
 namespace netstorm::o {
 enum class OriginalEdition; // 복원 본문이 선택할 패치/CD Player 폭이며 정의는 RiftType.h가 소유한다.
 // 원문 현재 전역을 직접 빌리며 Player/캐시의 별도10BYTE 사본을 만들지 않는다.

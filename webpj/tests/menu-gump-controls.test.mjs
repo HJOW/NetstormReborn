@@ -5,7 +5,9 @@ import assert from 'node:assert/strict';
 import { MenuGumpControls, bindMenuGumpControlConfig } from '../www/ui/menu-gump-controls.js';
 import { layoutScene, only } from './menu-gump-support.mjs';
 
+// 메뉴 항목·노드 플래그 비트(글자, 스타일, 인자, 체크, 비활성, 자식, 장식 메뉴) 값이다.
 const TEXT = 0x10000; const STYLED = 0x400; const PARAMETER = 0x80; const CHECKED = 4; const DISABLED = 0x200; const CHILD = 0x20; const FANCY_MENU = 0xa80000;
+// 일반 메뉴 항목이 기본으로 갖는 글자·스타일·인자 플래그의 조합이다.
 const NORMAL = TEXT | STYLED | PARAMETER;
 
 // 현재 controlled 메뉴(토큰 2)를 둔 장면이다. 설정은 값 표로 공급하고 조회 키를 기록하며 제목 파서는 호출을 기록한다.
@@ -13,6 +15,7 @@ function controlsScene(options = {}) {
     const s = layoutScene({ sizes: options.sizes ?? {}, omit: options.layoutOmit }); s.state.entries[1] = 2; s.state.index = 1;
     const config = options.config ?? { MenuColor: 11, MenuBGColor: 12, MenuCheckedColor: 21, MenuCheckedBGColor: 22, MenuTitleColor: 31, MenuTitleBGColor: 32, MenuHeaderColor: 41, MenuHeaderBGColor: 42, MenuSubColor: 51, MenuSubBGColor: 52 };
     const hooks = { node: s.hooks.node, base: s.hooks.baseNode, readInt: (key, holder) => { s.log.push(['read', key]); const result = s.on.read?.(key, holder); if (Object.hasOwn(config, key)) holder.value = config[key]; return result; } };
+    // 옵션에서 빼기로 한 훅을 삭제해 해당 경계가 없을 때의 동작을 시험할 수 있게 한다.
     for (const key of options.omit ?? []) delete hooks[key];
     const titleMarkup = { parse: (token, text) => { s.log.push(['titleParse', token, text]); return s.on.titleParse?.(token, text); } };
     const controls = new MenuGumpControls(s.create, s.state, s.menu, s.layout, titleMarkup, hooks);
@@ -23,6 +26,7 @@ const parsed = (log) => only(log, 'parse').map((entry) => entry[3]);
 
 test('생성자/현재 메뉴 검증: 두 조회 경계가 필수이고 현재 메뉴가 없으면 변경 없이 거부한다', () => {
     const s = controlsScene();
+    // node와 base 조회를 하나씩 뺀 훅으로 생성자가 거부하는지 확인한다.
     for (const missing of ['node', 'base']) { const hooks = { ...s.controlHooks }; delete hooks[missing]; assert.throws(() => new MenuGumpControls(s.create, s.state, s.menu, s.layout, s.titleMarkup, hooks), /controlled 메뉴 공유 저장소 필요/, missing); }
     const split = new MenuGumpControls(s.create, s.state, s.menu, s.layout, s.titleMarkup, { ...s.controlHooks, base: () => ({}) }); assert.throws(() => split.addText('x'), /controlled 메뉴 공유 노드 없음/);
     // 현재 칸이 비어 있으면 include 가 false 여도 거부한다(패치의 null 현재 메뉴 assert 가 include 검사보다 앞선다).

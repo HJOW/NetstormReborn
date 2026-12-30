@@ -4,6 +4,7 @@
 #include <functional>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IsSunAviaryCapture, SunAviaryCaptureMainFrame, DrawSunAviaryCapture 함수가 있다.
 namespace netstorm::o {
 // 보호10.78의 TYPE72/VT509930 쌍만 받고 다른 홈의 파생 그림을 추정하지 않는다.
 bool IsSunAviaryCapture(std::span<const std::uint8_t> raw);

@@ -40,6 +40,7 @@ public sealed partial class HostPriestWorldLiveTests
         if (!OperatingSystem.IsWindows()) return;
         using var scene = new BurningContext(); HostSession session = scene.Session;
         int parent = session.BuildPlayerWorldHooks().Create!(158, 2), target = session.BuildPlayerWorldHooks().Create!(70, 2);
+        // 번개 시험에서 대상 객체를 놓을 맵 좌표다.
         const float x = 169.4014892578125f, y = 115.5985107421875f;
         scene.Types[70].FootX = 0; scene.Types[70].FootY = 0;
         LightningPosition(session, parent, 20, 20); LightningPosition(session, target, x, y);

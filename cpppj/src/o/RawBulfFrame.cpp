@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <string>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BulfTurningFrame, RunBulfFrame 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, WriteFrame, Position.
 namespace {
 constexpr float kAngleScale=0.0027777778450399637F; // 원본0050b534의 float 1/360이다.
 constexpr double kFtolLimit=9223372036854775808.0; // 원본CRT signed64 불확정 반환의 경계다.

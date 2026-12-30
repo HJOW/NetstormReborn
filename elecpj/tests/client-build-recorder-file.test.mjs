@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {createRequire} from 'node:module';
 import {BuildRecorder} from '../src/editor/build-recorder.js';
+// 기록기와 함께 시험할 실제 파일 장치 클래스이다.
 const {BuildReplayFile}=createRequire(import.meta.url)('../main/build-replay-file.js');
 
 // 첫 로그 예외 뒤 새 파일이 먼저 열리고 이전 FILE이 반납된다.

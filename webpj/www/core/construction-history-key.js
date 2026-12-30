@@ -23,6 +23,7 @@ export function createConstructionHistory() {
 
 // 0043994c: 다섯 좌표 40 BYTE 만 -10000 두 좌표로 쓴다. (2026-11-08 WB04-E22)
 export function initializeConstructionHistory(history) {
+    // 최근 건설 위치 칸을 모두 무효 좌표로 채운다.
     for (const point of history.points) { point.x = INVALID_POINT; point.y = INVALID_POINT; }
 }
 

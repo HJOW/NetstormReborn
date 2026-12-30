@@ -143,7 +143,7 @@ public sealed class MusicChannelControlTests
         public readonly MusicChannel Channel;
         /// <summary>같은 효과음/채널 음량에 연결한 실제 공개 음악 제어다.</summary>
         public readonly SoundMusicControl Music;
-        /// <summary>같은 실제 활성/시작/정지 장치이며 Open/버퍼 확보는 미이식null이다.</summary>
+        /// <summary>같은 실제 활성/시작/정지 장치이며 Open/버퍼 확보는 연결하지 않아 null이다.</summary>
         public readonly MusicPlaybackDevices Playback;
         /// <summary>어느 단계에서도 하드웨어나 실제 파일을 열지 않는다.</summary>
         public Scene(OriginalEdition edition)
@@ -255,7 +255,7 @@ public sealed class MusicChannelControlTests
             scene.Sound.MusicVolume, scene.Sound.PendingMusicVolume }.Select(value => value.ToString(CultureInfo.InvariantCulture)).ToArray());
     }
 
-    /// <summary>실제96BYTE·읽기·반복 시작·짧은IO·정지가 같은 파일/상태를 사용하고 미이식 장치는null로 남는다.</summary>
+    /// <summary>실제96BYTE·읽기·반복 시작·짧은IO·정지가 같은 파일/상태를 사용하고 연결하지 않은 장치는 null로 남는다.</summary>
     [Fact]
     public void ActualChannelConnectsStartReadStopAndPreservesUnimplementedBoundaries()
     {

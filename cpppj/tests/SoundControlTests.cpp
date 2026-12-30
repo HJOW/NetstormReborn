@@ -6,6 +6,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DeviceMock.
 namespace {
 // 판본별 제어 입력 수와 독립 실행기의 가짜 버퍼 값(기준 + 16 × 순번)이다.
 constexpr std::size_t kCases=1063;

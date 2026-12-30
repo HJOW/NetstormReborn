@@ -7,7 +7,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawDaisLifecycle 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: LifecycleNeed, Read.
 namespace {
 template<class F> F LifecycleNeed(const F& function) { if (!function) throw std::logic_error("다이스 수명의 선택된 실제 장치 미연결");return function; } // 선택한 callable을 복사해 재진입으로 원래 연결이 바뀌어도 호출 수명을 지킨다.
 constexpr std::array<std::int32_t,4> kNextFirst{{3,64,120,0}},kStageFirst{{0,3,64,120}}; // 원본00532624/CD0052e2b8 및 count표00532620/CD0052e2b4다.

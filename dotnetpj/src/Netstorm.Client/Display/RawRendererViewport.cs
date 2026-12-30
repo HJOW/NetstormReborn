@@ -36,6 +36,7 @@ public static class RawRendererViewport
     /// <returns>경계 안에 제한한 월드 사각형이다.</returns>
     public static Netstorm.Core.Original.RenderWorldRect ClipWorld(Netstorm.Core.Original.RenderWorldRect rect, Netstorm.Core.Original.RenderWorldRect bounds)
     {
+        // 값을 low와 high 사이로 제한한다.
         static float Clamp(float value, float low, float high) => System.Math.Max(low, System.Math.Min(value, high));
         return new(Clamp(rect.Left, bounds.Left, bounds.Right), Clamp(rect.Top, bounds.Top, bounds.Bottom), Clamp(rect.Right, bounds.Left, bounds.Right), Clamp(rect.Bottom, bounds.Top, bounds.Bottom));
     }

@@ -13,6 +13,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Rules;
 using Netstorm.Net;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ClientHostGame 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>
@@ -125,7 +126,7 @@ public sealed partial class ClientHostGame : Game
     private HostMissionAudio? _missionAudio;
 
     /// <summary>같은 Client 수명의 주변음 기한·종류·강제값이다. 메뉴·미션 경로가 같은 난수를 프레임마다 소비한다.</summary>
-    /// <remarks>2026-11-19 0.633에서 R4-4 정기 처리용으로 추가했다. 근거: cpppj ClientMain 602행의 매 프레임 UpdateAmbientSound와 ClientLocalStateGlobals 146~147행의 최초 BSS 0이다. 실제 재생·모달·번쩍임은 R6 음향에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.633에서 R4-4 정기 처리용으로 추가했다. 근거: cpppj ClientMain 602행의 매 프레임 UpdateAmbientSound와 ClientLocalStateGlobals 146~147행의 최초 BSS 0이다.</remarks>
     private readonly AmbientSoundState _ambientSound = new();
 
     /// <summary>모든 미션의 실제 State/Zone/Clock과 기존 저장모드/주변음 기한을 공유한다.</summary>
@@ -732,18 +733,12 @@ public sealed partial class ClientHostGame : Game
         if (System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(_localState.State.Next.Span) != 42) RequestNativeMainMenu();
     }
 
-    /// <summary>미션 표를 장기 저장소에 독립 사본으로 넣어 공장 일원화의 바탕을 둔다. 풀 바이트는 바꾸지 않는다.</summary>
-    /// <param name="storage">미션 수명 동안 소유하는 장기 저장소다.</param>
-    /// <param name="types">미션 TYPE 표다. 저장소는 복제본을 소유한다.</param>
-    /// <param name="frames">미션 프레임 표다. 저장소는 복제본을 소유한다.</param>
-    /// <param name="shapes">미션 셰이프 표다. 저장소는 복제본을 소유한다.</param>
-    /// <remarks>0.596에서 NativeStorage 일원화용으로 추가했다. 세션 장치와 같은 입력을 같은 순서로 넣으며 공장 전환(다음 단위) 전까지 저장소 공장은 쓰지 않는다. 검사에서 같은 입력을 직접 넣을 수 있게 공개한다.</remarks>
     /// <summary>같은 실제 고리의 소유자를 조회한다. 조회 자체는 예약과 할당을 하지 않는다. 0.985에서 추가됐다.</summary>
     /// <remarks>cpppj ClientMain 1534행의 StaticStrings 조회를 이식했다. 메뉴와 세션보다 오래 산다.</remarks>
     public ClientStaticStrings StaticStrings() => _staticStrings;
 
     /// <summary>원문 004b5470의 저장 상태 이름을 같은 경로 고리로 계산한 실제 파일 위치다. 설치 폴더에는 쓰지 않는다. 0.985에서 추가됐다.</summary>
-    /// <remarks>cpppj SavedStateFiles의 게임 폴더와 사용자 Saves 분기를 이식했다. 세션 읽기와 쓰기 결선은 R6에서 잇는다.</remarks>
+    /// <remarks>cpppj SavedStateFiles의 게임 폴더와 사용자 Saves 분기를 이식했다.</remarks>
     public string SavedStatePath()
     {
         string gameDirectory = _startup?.Files.BaseDirectory ?? AppContext.BaseDirectory;
@@ -792,6 +787,7 @@ public sealed partial class ClientHostGame : Game
         };
     }
 
+    /// <summary>타입·프레임·표시 모양 표를 미션 객체 저장소에 연결한다.</summary>
     public static void InstallMissionStorageTables(RawSurfaceStorage storage, IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeFrames> frames, IReadOnlyList<SquidDisplayShape> shapes)
     {
         ArgumentNullException.ThrowIfNull(storage);
@@ -818,10 +814,9 @@ public sealed partial class ClientHostGame : Game
     /// <param name="handle">미션 1번의 핸들.</param>
     /// <param name="demo">데모 진입 강제값. null이면 미션 스크립트의 demo 값을 쓴다.</param>
     /// <remarks>2026-11-12 0.398에서 미션 시작 흐름으로 추가했다. 대본·타입 표는 목록용으로 한 번 더 연다.
-    /// 요새 적재 장치가 가진 것과 같은 입력이며 세션이 표를 소유하면 합친다. 0.401에서 동맹 마스크 기록을 연결했다.
+    /// 0.401에서 동맹 마스크 기록을 연결했다.
     /// 0.406에서 로컬 1번의 가입·준비·Ready packet 송신을 연결했다(구독자 1은 mySubscriber 기본값이며 전송 갈고리는 기록만 한다).
-    /// 0.407에서 단독 바인딩 Zone 설치를 연결했다(조합 검사와 같은 입력·순서이며 실제 서브 바인딩은 로컬 네트워크 단위에서 잇는다).
-    /// 월드 본체 조립·브리핑 화면은 다음 단위다.
+    /// 0.407에서 단독 바인딩 Zone 설치를 연결했다(조합 검사와 같은 입력·순서).
     /// 2026-11-25 0.998에서 R4-7a 데모 3경로 진입용으로 demo 강제값을 추가했다. 근거: cpppj UberGump.cpp 1716행의 StartDemo→BeginMission(이름, 1). 대본에 demo 키가 없는 guardmyback·dissolvedalliance 데모 진입에 쓴다.</remarks>
     private HostSession StartMission(string mission, string handle, uint? demo = null)
     {
@@ -917,7 +912,7 @@ public sealed partial class ClientHostGame : Game
             MissionFortSourceImage image = fort.SourceImage ?? throw new InvalidOperationException("현재미션의최초요새이미지미연결");
             session.Templates.InstallFile(1, fort.Fort, image.Image, image.FileName, types.Types.Count);
             // 단독 바인딩 Zone을 먼저 설치한다. 조합 검사와 같은 입력(구독자 1·핸들 이름)이며 구독자·flags 0x08·이름을 둔다.
-            // 이름·서브 갈고리는 실제 전송이 없어 기록만 하며 포트는 검사와 같은 값으로 둔다(실제 바인딩은 로컬 네트워크 단위에서 잇는다).
+            // 이름·서브 갈고리는 실제 전송이 없어 기록만 하며 포트는 검사와 같은 값으로 둔다.
             var zone = new byte[LocalMissionZone.ZoneHead + LocalMissionZone.ZoneClient];
             zone[14] = 1;
             int zoneSlot = LocalMissionZone.ZoneHead;
@@ -960,13 +955,13 @@ public sealed partial class ClientHostGame : Game
             session.PrepareAiSettings(players, key => script.Get(key));
             session.StartPlayers(players, handle);
             session.StartPlayerMasks(players);
-            // 첫 로그인의 요새 순서를 둔다. 0x5c 순서 수·0x60 풀 예측 커서 쓰기이며 요새 이미지 흐름은 다음 단위다.
+            // 첫 로그인의 요새 순서를 둔다. 0x5c 순서 수·0x60 풀 예측 커서 쓰기이며 요새 이미지 흐름은 여기서 하지 않는다.
             session.WriteFortOrder(1u);
-            // 로컬 1번을 로그인 순서와 같이 올린다. 구독자 1은 Zone 기본 mySubscriber이며 Zone 설치 연결은 다음 단위다.
+            // 로컬 1번을 로그인 순서와 같이 올린다. 구독자 1은 Zone 기본 mySubscriber이며 Zone은 위에서 설치한 것을 쓴다.
             // 전송 갈고리는 실제 전송이 없어 기록만 하며 덤프 행을 바꾸지 않는다.
             var sentPlayers = new List<(uint Owner, uint Target)>();
             session.JoinPlayer(1u, 1u, 1u, new PlayerJoinHooks { SendPlayer = (owner, target) => sentPlayers.Add((owner, target)) });
-            // 요새 수신 표시를 켠다. 실제 이미지·시각 packet 흐름은 다음 단위다.
+            // 요새 수신 표시를 켠다. 여기서는 실제 이미지·시각 packet을 주고받지 않는다.
             session.WriteFortReceived(1u);
             session.MarkReady(1u);
             var readyPackets = new List<byte[]>();
@@ -979,7 +974,7 @@ public sealed partial class ClientHostGame : Game
             var translated = new byte[encoded.Length + 1];
             Array.Copy(encoded, 0, translated, 0, encoded.Length);
             WriteMissionBattleName(session, script);
-            // 월드 적재를 세션 공유 저장소로 실행한다. 번역·설정·지형 생성·화신 생성은 실제로 연결하고 객체·장부·카메라 실제 효과는 월드 조립 단위에서 잇는다.
+            // 월드 적재를 세션 공유 저장소로 실행한다. 번역·설정·지형 생성·화신 생성은 실제로 연결하고
             IReadOnlyList<RiftTypeDefinition> worldDefinitions = assets.Definitions;
             // 지형 Pop 공간 등록 장치. SHP 실측 크기로 해시 단계를 정한다(cpppj SquidRenderer::Shapes, 0.466).
             byte[] shpRaw = assets.ShapeImage;
@@ -1040,7 +1035,7 @@ public sealed partial class ClientHostGame : Game
             // RU-2 나머지: 고정 26F가 Root 공급값으로 실제 수신을 마친다.
             // 근거: cpppj RawCampaignSession.cpp 5325~5562행의 ReceiveFixedGameplayPacket과 CampaignClientServices 112·114·190행의 names/screenSize 공급.
             // 언어/이름은 같은 실제 설정 owner, 화면은 같은 실제 Screen, Tell/Log/명령은 같은 실제 로그·입력 owner를 빌린다.
-            // FormPacket은 같은 세션 수명 동안 실제 바이트를 보관한다. Gun/Flyer/Aviary 등 큰 본체와 장면음악·색표7·zone·InBattle 완전 결선은 R5/R6에서 잇는다.
+            // FormPacket은 같은 세션 수명 동안 실제 바이트를 보관한다.
             {
                 string rootLanguage = _startup.Configuration.Configuration.Get("currentLanguage") ?? "english";
                 var rootNames = new RawSquidName(session.Pool, storage.Types, new SquidNameHooks
@@ -1069,7 +1064,7 @@ public sealed partial class ClientHostGame : Game
                     PlayAtFile = (x, y, name, flags) => stealAudio.PlayEffectAt(x, y, name, flags),
                 });
             }
-            // 지형 바인딩 조립. 세션 저장소를 묶고 생성 입력을 바인딩한다. 진단 저널 연결은 7차 로그 배선 단위에서 잇는다.
+            // 지형 바인딩 조립. 세션 저장소를 묶고 생성 입력을 바인딩한다. 지형 진단 저널은 빈 기록기로 둔다.
             session.TerrainDiagnostics.Context = _ => { };
             session.TerrainDiagnostics.Stamp = _ => { };
             var terrainBinding = session.BuildTerrainBinding(storage.Types, session.TerrainDiagnostics, new IslandRuntimeHooks
@@ -1155,7 +1150,7 @@ public sealed partial class ClientHostGame : Game
                     RebuildGraph = mode => session.RebuildWorldGraph(mode),
                 },
                 storage.Types,
-                // 화신 생성·소유자·찾기의 실제 장치 연결. 공간 Pop 기록과 예약 갈고리는 R6에서 잇는다(0.475).
+                // 화신 생성·소유자·찾기의 실제 장치 연결(0.475).
                 session.BuildPlayerWorldHooks(),
                 new CampaignWorldLoadHooks
                 {
@@ -1329,10 +1324,10 @@ public sealed partial class ClientHostGame : Game
                 Broadcast = packet => _surfaceGlobals.Storage.BroadcastAssetPacket(packet.ToArray()),
                 Log = (kind, text) => ErrorLog.Note($"미션 업그레이드 요청 종류{kind}: {text}"),
             });
-        // R5-1 미션 카메라 장치 조립. 실제 화면 이동·dirty·다시 그리기를 제품 장치에 잇는다. 배경 시차·투영은 R6·DI-4 범위에서 잇는다.
+        // R5-1 미션 카메라 장치 조립. 실제 화면 이동·dirty·다시 그리기를 제품 장치에 잇는다.
         // 근거: cpppj UberGumpCamera.cpp의 CommitCameraNow·ApplyCameraFrame 결선이다. 시작 덤프에는 닿지 않는다.
         BindMissionCameraDevices(session);
-        // R5-2d3 미션 월드 수집 장치 조립. 같은 저장소·화면 크기로 타일·객체 수집기를 묶는다. 수집은 참조만 빌려 적재 뒤에도 같은 장치를 쓰며 배경·제출·매 프레임 구동은 R5-3에서 잇는다.
+        // R5-2d3 미션 월드 수집 장치 조립. 같은 저장소·화면 크기로 타일·객체 수집기를 묶는다. 수집은 참조만 빌려 적재 뒤에도 같은 장치를 쓴다.
         // 근거: cpppj ClientRendererFrame.cpp의 Collect가 같은 Pool/해시/타입/셰이프로 수집기를 다시 만드는 결선이다. 시작 덤프에는 닿지 않는다.
         session.BuildWorldDrawingDevices(storage.Hash, storage.Pool, storage.Types, storage.Shapes, NativeMapView, _driver.Screen.Width, _driver.Screen.Height);
         // R5-3c3 미션 월드 프레임 구동 장치. 앞단·구름·SHP·타일 모드를 묶으며 수집기는 위 세션 조립을 쓴다.
@@ -1344,7 +1339,7 @@ public sealed partial class ClientHostGame : Game
         // R5-4c2 미션 생산 덱 틀 부착. 예산 HELP와 생산창 HELP로 DN-MP-01 우클릭 메뉴를 검증한다. 내용물·동기화 본체는 R6/R11이다.
         // 근거: cpppj RawProductionControls.cpp 184~186행과 UberRootGump.cpp 86행이다. 시작 덤프에는 닿지 않는다.
         EnsureMissionProductionDeck();
-        // R5-4c3 미션 미니맵 부착. 왼쪽 아래 80×75에 현재 지형을 갱신해 그린다. 중앙·선택 이동과 입력 모드·폴링은 R5/R6에서 잇는다.
+        // R5-4c3 미션 미니맵 부착. 왼쪽 아래 80×75에 현재 지형을 갱신해 그린다.
         // 근거: cpppj RawMinimapControls.cpp의 Open 뒤 80×75 부착과 HudDock.cpp의 왼쪽 아래 도킹이다. 시작 덤프에는 닿지 않는다.
         BuildNativeKeepIsland(session, script); // 21차 캠페인의 시작 배치다. 장치를 모두 설치한 뒤, 미니맵을 처음 그리기 전에 놓는다. 2026-12-29 DN-KYIS-02
         NativeMinimap.BindStorageExecutors();

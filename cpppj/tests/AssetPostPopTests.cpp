@@ -8,6 +8,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: AssetScene.
 namespace {
 // 실제 +0x20이 각 테스트 body로 연결되는 가상 표다. 명령 실행용 주소가 아니다.
 constexpr std::array<std::uint32_t,12> kPatchAssetTables{0x501ea0,0x50b6e8,0x50b7c0,0x50b9b8,0x50b888,0x50b570,0x50f540,0x50e940,0x50da88,0x5196f0,0x519860,0x519918};
@@ -41,7 +42,9 @@ struct AssetScene {
     }
     // 판본별 raw 필드 배치를 반환한다.
     std::size_t Owner() const { return patch ? 34U : 32U; }
+    // 판본에 따른 extra 필드의 raw 위치를 돌려준다.
     std::size_t Extra() const { return patch ? 40U : 35U; }
+    // 판본에 따른 Word 필드의 raw 위치를 돌려준다.
     std::size_t Word() const { return patch ? 36U : 34U; }
     // 새 입력만 준비하며 body 결과는 계산하지 않는다.
     void Prepare(const std::vector<std::string>& row) {
@@ -168,6 +171,7 @@ TEST_CASE(AssetPostPop_MissingEffectsBeforeMutation) {
     RawAssetPostPop assets(scene.pool,scene.types,base,damageable,scene.state,{});base.SetAssetPostPop(&assets);const auto before=scene.Output();
     CHECK(Throws([&] { base.Activate(kSource,1); }));CHECK(scene.Output()==before && scene.baseState.depth==0);
 }
+// 이 파일 안에서만 쓰는 도우미다: ReplayPlayerRecords.
 namespace {
 // 기존 독립 PE 기대값을 공유 Player BYTE에 그대로 재생하며 기존 state.players 사본과 구별한다.
 void ReplayPlayerRecords(const char* edition) {
@@ -219,6 +223,7 @@ TEST_CASE(AssetPostPop_PlayerRecordBindingRejectsWrongSize) {
     CHECK(Throws([&] { assets.BindPlayerRecords(std::span<std::uint8_t>(records).first(records.size()-1)); }));
     CHECK(records==before && Throws([&] { assets.BindPlayerRecords({}); }));
 }
+// 이 파일 안에서만 쓰는 도우미다: ReplayMutablePlayers.
 namespace {
 // 새 독립 PE 입력의 현재owner·음향callback 뒤 신전DWORD를 같은 공유기록에 재생한다.
 void ReplayMutablePlayers(const char* edition) {

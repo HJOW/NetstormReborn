@@ -22,6 +22,7 @@ const DEAD_PARENT_EXPRESSION = 'inMetamapMode || !cont.isDead() || boss || yesIK
 
 // 동일한 50 BYTE 물리 풀·현재 전역과 외부 변형 번호를 보유하는 독립 입력 장면이다. (2026-11-10 WB04-E236)
 class TraceScene {
+    // 풀, 가상 호출 횟수, 장치 기록을 갖춘 재귀 trace 입력 장면을 만든다.
     constructor(columns) {
         this.pool = new SidPool(24000, { server: true }); // free/dead/void 도 원문이 읽는 물리 슬롯이다.
         this.calls = 0; // 가상 호출 횟수이다.
@@ -87,6 +88,7 @@ class TraceScene {
 
 test('객체 trace 재귀: 원본 10.78 103행(TYPE 0..69·끝 번호·free/dead·다단 링크·현재 콜백 변경)의 호출 순서·인자·최종 전역이 모두 같다', { skip: !rows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // trace 재귀 관측 행마다 장면을 만들어 실행하고 센다.
     for (const columns of rows) {
         assert.equal(columns.length, 10);
         const scene = new TraceScene(columns);

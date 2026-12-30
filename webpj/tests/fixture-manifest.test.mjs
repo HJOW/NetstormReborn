@@ -36,13 +36,16 @@ test('이식 추적 목록: 형식과 참조 파일', () => {
         if (entry.edition !== '10.78') problems.push(`${where}: 판본 ${entry.edition}`);
         if (typeof entry.required !== 'boolean' || !entry.unit || !entry.scope || !entry.producer) problems.push(`${where}: 필수 칸 누락`);
         if (entry.consumers.length === 0) problems.push(`${where}: 소비 검사 없음`);
+        // 항목의 소비 검사, 모듈, 문서 파일이 실제로 있는지 확인한다.
         for (const file of [...entry.consumers, ...entry.modules, entry.doc]) if (!exists(file)) problems.push(`${where}: 없는 파일 ${file}`);
+        // cpppj 근거 소스가 cpppj 폴더 아래의 실제 파일인지 확인한다.
         for (const source of entry.cpppjSources) if (!source.startsWith('cpppj/') || !exists(source)) problems.push(`${where}: cpppj 근거 소스 ${source}`);
         // 계산 칸: 해시 기록 종류는 sha256 이 있어야 하고, 교차 확인 소스는 해시가 없어야 한다.
         if (UNHASHED_KINDS.includes(entry.kind) ? entry.sha256 !== null : !/^[0-9a-f]{64}$/.test(entry.sha256 ?? '')) problems.push(`${where}: sha256 칸`);
         if (!entry.webCommit || Object.keys(entry.cpppjBasis ?? {}).join() !== entry.cpppjSources.join()) problems.push(`${where}: 계산 칸(webCommit/cpppjBasis)을 도구로 채워야 함`);
         // 소비 검사가 그 자료 이름을 실제로 쓴다.
         const name = path.posix.basename(entry.path);
+        // 각 소비 검사가 그 자료 파일 이름을 실제로 사용하는지 확인한다.
         for (const consumer of entry.consumers) if (exists(consumer) && !fs.readFileSync(path.join(REPO_ROOT, consumer), 'utf8').includes(name)) problems.push(`${where}: ${consumer} 가 ${name} 을 쓰지 않음`);
     }
     assert.deepEqual(problems, []);
@@ -58,6 +61,7 @@ test('이식 추적 목록: 원본 대조 자료의 정규화 해시가 기록�
     assert.deepEqual(result.mismatches, [], '원본 대조 자료가 바뀌었다: 이식을 다시 검토한 뒤 node webpj/tools/fixture-manifest.mjs --write 로 갱신');
     const required = new Set(manifest.entries.filter((entry) => entry.required).map((entry) => entry.path));
     assert.deepEqual(result.missing.filter((file) => required.has(file)), [], '필수 자료 누락');
+    // 자료가 없어 해시 비교를 건너뛴 선택 파일을 진단 메시지로 남긴다.
     for (const file of result.missing) t.diagnostic(`선택 자료가 없는 환경이라 해시 비교를 건너뜀: ${file}`);
 });
 

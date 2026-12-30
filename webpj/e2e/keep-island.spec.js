@@ -18,6 +18,7 @@ async function openGame(page) {
   await page.addInitScript(() => { if (!localStorage.getItem('netstorm.settings')) localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0 } })); });
   await page.route('**/keepIslandStages.json', async (route) => {
     const response = await route.fetch(), data = await response.json(), length = (await response.body()).length;
+    // 각 스테이지를 적 한 마리짜리 한 웨이브로 줄인다.
     for (const stage of data.stages) stage.waves = [stage.waves[0].slice(0, 1)];
     await route.fulfill({ response, body: JSON.stringify(data).padEnd(length) });
   });
@@ -73,9 +74,11 @@ test('Twisted Tide: 지식 목록에 금지 유닛이 없고, 패배 뒤 다시 
   const labels = await page.evaluate(() => {
     const app = window.netstorm, session = app._campaignWorld.session(), types = app._gameAssets.typeTable;
     return session.runScriptBody((owner) => { const names = [];
+      // 보유한 기술의 TYPE 이름을 소문자로 모은다.
       for (const definition of types.definitions) if (definition && owner.core.types.length > types.find(definition.name) && types.find(definition.name) > 0 && owner.technology.find(1, types.find(definition.name))) names.push(definition.name.toLowerCase()); return names; });
   });
   expect(labels).toContain('windbattery'); expect(labels).toContain('thunderfence');
+  // 금지된 유닛 이름이 생산 목록에 없는지 확인한다.
   for (const name of ['rainfence', 'rainwalker', 'sunaviary', 'sunblocker', 'windblocker', 'thunderblocker', 'rainblocker', 'sunfence']) expect(labels).not.toContain(name);
   // 화면은 신전에서 시작하고, 고향 보기(H)와 사제 보기(P)는 사제가 없어도 오류 없이 신전 근처에 머문다.
   const centre = () => page.evaluate(() => { const app = window.netstorm, pixels = app._clientGameplay.camera().snapshot().pixels, view = app._campaignWorld.mapView(), temple = app._keepIslandPlan.stage.temple; return Math.abs(pixels.y + (view.top + view.bottom) / 2 - temple[1] * 11) < 120 && Math.abs(pixels.x + (view.left + view.right) / 2 - temple[0] * 16) < 120; });
@@ -102,6 +105,7 @@ test('Twisted Tide: 지식 목록에 금지 유닛이 없고, 패배 뒤 다시 
 test('Twisted Tide: 여섯 스테이지의 시작 자금·간헐천·경로와 첫 적의 이동', async ({ page }) => {
   test.setTimeout(600000);
   const errors = await openGame(page), stages = require('../../assets/keep-your-island/stages.json').stages;
+  // 스테이지마다 시작해 신전·간헐천 배치를 읽는다.
   for (const stage of stages) {
     await page.evaluate((name) => window.netstorm._beginCampaignFromDialog(name), stage.id); await waitStage(page, stage.id); await clickLabel(page, 'Start Mission'); await page.waitForTimeout(800);
     const found = await page.evaluate(() => {

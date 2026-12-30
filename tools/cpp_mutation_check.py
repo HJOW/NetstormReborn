@@ -751,7 +751,7 @@ MUTATIONS = [
          before="void RawIslandLifecycle::SurfacePostDestroy(Sid surface, std::uint32_t flags) const {\n    const std::size_t extraOffset = pool_.Edition() == OriginalEdition::Patch1078 ? 0x28 : 0x23;\n    if ((pool_.Slot(surface)[extraOffset] & kAbstractOrBuried) == 0) {",
          after="void RawIslandLifecycle::SurfacePostDestroy(Sid surface, std::uint32_t flags) const {\n    const std::size_t extraOffset = pool_.Edition() == OriginalEdition::Patch1078 ? 0x28 : 0x23;\n    if ((pool_.Slot(surface)[extraOffset] & 0) == 0) {",
          note='abstract/buried 표면 칸도 walker 낙하를 부름'),
-    # 2026-10-10 소리 프로세스/이름 표(client/SoundProcess.cpp, client/Sound.cpp). 대조 검사 이름은 SoundProcess_ 로 시작한다.
+    # 소리 프로세스/이름 표(client/SoundProcess.cpp, client/Sound.cpp). 대조 검사 이름은 SoundProcess_ 로 시작한다. (2026-10-10)
     dict(name='sound-nan-gate-patch', file='cpppj/src/client/SoundProcess.cpp', expect='SoundProcess_ReplaysOriginals',
          before='    if (patch ? !(now>=startTime_) : startTime_>now) return;\n',
          after='    if (startTime_>now) return;\n',
@@ -792,7 +792,7 @@ MUTATIONS = [
          before="        if (edition_==o::OriginalEdition::Cd1072 && existing.back()!='v') Report(kCdRobustExpression,kCdRobustLine);\n",
          after="        if (existing.back()!='v') Report(kCdRobustExpression,kCdRobustLine);\n",
          note='CD판 전용 항목 이름 검사 보고를 패치판에서도 함'),
-    # 2026-10-10 소리 재생 계층(client/Sound.cpp의 SoundPlayer와 화면 위치 계산). 대조 검사 이름은 SoundPlay_ 로 시작한다.
+    # 소리 재생 계층(client/Sound.cpp의 SoundPlayer와 화면 위치 계산). 대조 검사 이름은 SoundPlay_ 로 시작한다. (2026-10-10)
     dict(name='soundplay-max-ignores-priority', file='cpppj/src/client/Sound.cpp', expect='SoundPlay_',
          before='    if (priority==0 && state_.maxPlaying!=0 && state_.playing>=state_.maxPlaying) return 0;\n',
          after='    if (state_.maxPlaying!=0 && state_.playing>=state_.maxPlaying) return 0;\n',
@@ -853,7 +853,7 @@ MUTATIONS = [
          before='constexpr double kCellWidth=16.0,kCellHeight=11.0,kHalfPixel=0.5;\n',
          after='constexpr double kCellWidth=16.0,kCellHeight=11.0,kHalfPixel=0.0;\n',
          note='월드→화면 변환에서 0.5를 더하지 않음'),
-    # 2026-10-10 장면별 음악 감독(client/SoundSceneMusic.cpp). 대조 검사 이름은 SceneMusic_ 로 시작한다.
+    # 장면별 음악 감독(client/SoundSceneMusic.cpp). 대조 검사 이름은 SceneMusic_ 로 시작한다. (2026-10-10)
     dict(name='scene-lock-nan-is-false', file='cpppj/src/client/SoundSceneMusic.cpp', expect='SceneMusic_',
          before='bool BelowOrUnordered(double left,double right) { return !(left>=right); }\n',
          after='bool BelowOrUnordered(double left,double right) { return left<right; }\n',

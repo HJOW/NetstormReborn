@@ -5,6 +5,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: VortexScene.
 namespace {
 constexpr std::array<std::uint16_t,3> kVortexPreIds{50,60,61}; // 원본 관찰의 부모와 두 outpost SID 입력이다.
 // 실제 Pool과 서로 다른 등록 목록을 같은 신전 Pre 객체에 공급한다.

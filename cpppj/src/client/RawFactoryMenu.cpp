@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <bit>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawFactoryMenu 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, Read.
 namespace {
 // 선택된 실제 경계가 미연결이면 빈 성공 대신 즉시 알린다.
 template<class F> const F& Need(const F& function) { if (!function) throw std::logic_error("Factory 메뉴 실제 조회/작성 미연결");return function; }

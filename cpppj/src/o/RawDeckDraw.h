@@ -1,6 +1,7 @@
 // 원본 352바이트 Deck의 공유 초기화·추가와 독립 벽시각 난수 추첨을 복원한다.
 #pragma once
 #include "o/RawProductionDeck.h"
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DeckDrawHooks, RawDeckDraw 형식이 있다.
 namespace netstorm::o {
 // Draw가 선택한 장치·진단만 공급하며 순회·난수·현재 합계는 몸체가 계산한다.
 struct DeckDrawHooks {

@@ -54,6 +54,7 @@ export function makeObjectConversionHooks(pool, factory, hooks, assertion) {
         // 현재 프레임 DWORD 만 쓰며 인접 extra/level 은 보존한다.
         frame: (sid, frame) => {
             const raw = pool.allocated(sid);
+            // 프레임 값을 4바이트로 나눠 객체의 프레임 위치에 쓴다.
             for (let byte = 0; byte < 4; byte += 1) raw[FRAME_AT + byte] = (frame >>> (8 * byte)) & 0xff;
         },
         // QA 는 원문 4ac220 처럼 하위 WORD 만 기록한다.

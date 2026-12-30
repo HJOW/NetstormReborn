@@ -14,6 +14,7 @@ async function ready(page) {
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 });
   await page.evaluate(() => {
     window.__startEvents = []; // 시작 화면의 실제 포인터와 클릭 특성을 관측한다.
+    // 시작 화면의 포인터 사건과 클릭 사건을 기록하는 처리기를 붙인다.
     for (const type of ['pointerdown', 'pointerup', 'click']) window.netstorm.canvas.addEventListener(type, event => window.__startEvents.push({ type, primary: event.isPrimary, button: event.button, pointerType: event.pointerType, pointerId: event.pointerId }));
   });
   await page.locator('canvas').tap(); await page.evaluate(() => window.netstorm._prepareCampaignAudio());
@@ -59,6 +60,7 @@ async function productionMenu(page) {
       const node = root.node(token);
       if (node.command === 26 && !(node.flags & 0x10000)) return { title: Boolean(node.title), form: Boolean(node.form), items: node.items.slice(0, node.itemCount).map(item => {
         let styled = ''; // 표시 문자열 조각은 실제 순서를 보존한다.
+        // 스타일 조각 연결을 따라가며 표시 문자열을 순서대로 이어 붙인다.
         for (let head = item.styled; head;) { const fragment = fragments.get(head); styled += String.fromCharCode(...fragment.text).split('\0')[0]; head = fragment.next; }
         return { command: item.command, flags: item.flags, label: String.fromCharCode(...item.label).split('\0')[0], styled };
       }) };

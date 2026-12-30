@@ -10,6 +10,7 @@
 #include <string_view>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: RecordsSplit, RecordsHex, CheckRecords.
 namespace {
 using namespace netstorm::o;
 // 순서/빈칸을유지해원시입력과출력칼럼을읽는다.

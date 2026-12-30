@@ -22,7 +22,7 @@ function scene(extra = {}, source = game) { return new RawCampaignSessionOwners(
 function beforeViews(o) { o.initializePlayersAndSp(); o.connectPlayerTablesAndPackets(); o.connectIslandsAndPriests(); o.connectPlayersAndOwnership(); o.connectBodiesAndTypeTables(); }
 // 이번 생성 구간까지 한 번 연결한다.
 function connect(o) { beforeViews(o); o.connectGunAndCursorViews(); }
-// 실제 Rain 제네레이터를 생성하고 현재 공급 장부의 시험 입력으로 등록한다. 후속 자산 PostPop 연결을 완료했다고 세지 않는다.
+// 실제 Rain 제네레이터를 생성하고 현재 공급 장부의 시험 입력으로 등록한다. 자산 PostPop 연결은 검증하지 않는다.
 function provider(o, owner = 1) {
     const sid = o.world.create(76, 2); const raw = o.core.pool.allocated(sid); raw[34] = owner; put(raw, 14, floatToBits(20)); put(raw, 18, floatToBits(20)); o.core.bookkeeping.currentProviders().append(sid); return sid;
 }

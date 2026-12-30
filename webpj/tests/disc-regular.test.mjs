@@ -105,6 +105,7 @@ test('DiscRegular 생성자: PATCH 풀·같은 풀의 지정기·188칸 TYPE 표
 
 test('DiscRegular nextFrame: 현재 프레임 음수·INT_MAX, 방향 수 1 미만, 프레임 수가 방향 수보다 작으면 거부하고 경계값은 허용한다', () => {
     const range = (error) => error instanceof RangeError && /나눗셈 범위 오류/.test(error.message);
+    // 잘못된 현재 프레임·프레임 수·방향 수 조합이 거부되는지 확인한다.
     for (const [current, frames, directions] of [[-1, 4, 1], [INT_MAX, 4, 1], [0, 4, 0], [0, 4, -1], [0, 3, 4], [0, 0, 1], [INT_MIN, 4, 1]]) {
         assert.throws(() => RawDiscRegular.nextFrame(current, frames, directions), range, `${current},${frames},${directions}`);
     }
@@ -131,6 +132,7 @@ test('DiscRegular nextFrameNative: 음수 피연산자의 부호를 피제수에
     // DWORD 감김: 현재가 INT_MIN 이면 (−2147483647 % 4 = −3) − (INT_MIN % 4 = 0) + INT_MIN = −2147483651 이 int32 로 감겨 2147483645 이다.
     assert.equal(RawDiscRegular.nextFrameNative(INT_MIN, 4, 1), 2147483645);
     assert.equal(RawDiscRegular.nextFrameNative(INT_MIN, 8, 2), 2147483645);
+    // IDIV 오류가 나는 입력 조합은 RangeError 인지 확인한다.
     for (const [frames, directions] of [[4, 0], [INT_MIN, -1]]) {
         assert.throws(() => RawDiscRegular.nextFrameNative(1, frames, directions), (error) => error instanceof RangeError && /IDIV 오류/.test(error.message));
     }

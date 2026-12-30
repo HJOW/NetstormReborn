@@ -40,17 +40,20 @@ function scene() {
 
 // onFormDestroy 의 전달 flags 를 관측하는 프로세스이다. (2026-11-08 WB04-D5c)
 class Probe extends SquidProcess {
+    // onFormDestroy 에서 부를 효과 함수를 받아 저장한다.
     constructor(effect) {
         super();
         this.effect = effect;
     }
 
+    // Form 삭제 알림의 flags 를 효과 함수에 넘긴다.
     onFormDestroy(flags) { this.effect(flags); }
 }
 
 // 64행: 목록 순서/판본별 Form·자산 링크를 부착 순서와 무관하게 다시 연결한 뒤 삭제 관측(index:flags)을 이어 붙여 비교한다.
 test('removeAttachedProcesses: 원본10.78 혼합 Form 목록 필터 64행', { skip: !rows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 관측 64행을 장면에 다시 만들어 제거 순서를 원본과 비교한다.
     for (const row of rows) {
         assert.equal(row.length, 3);
         const parts = scene();

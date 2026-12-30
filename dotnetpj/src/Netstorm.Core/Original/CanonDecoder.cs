@@ -1,6 +1,7 @@
 // 원본 CanonDecoder.cpp: 패턴 표(여러 칸으로 이루어진 모양)를 회전을 반영해 한 칸씩 풀어 주는 반복자다 (cpppj o/CanonDecoder.h/.cpp, 2026-11-07 F2c-12 이식).
 using System;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CanonPatternCell, CanonPattern, CanonDecoderDiagnostics 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>

@@ -51,6 +51,7 @@ function throwsOf(action) {
 
 // 실제 풀/Host/Kernel 위에 부모와 표적을 두고 입자 본체를 만드는 장면이다. 합성 TYPE 188칸·빈 SHP 표·실제 이웃 탐색(합성 발자국 0)을 쓴다. (2026-11-13 WB04-E390)
 class Scene {
+    // 실제 풀·Host·Kernel 위에 부모와 표적, 입자 본체를 갖춘 장면을 만든다.
     constructor(options = {}) {
         // prepare 는 입자 본체를 만들기 전에 TYPE/SHP 표를 제자리에서 바꾸는 시험용 훅이다.
         const { prepare = null, ...particleOptions } = options;
@@ -70,6 +71,7 @@ class Scene {
     // 모든 직접 그리기 절차를 같은 clip 으로 불러 8비트 표면에 합성한다(웹 Renderer 본체 전의 시험용 대역). (2026-11-13 WB04-E390)
     render(sprites, fill = 0, clip = SCREEN) {
         const pixels = new Uint8Array(clip.right * clip.bottom).fill(fill);
+        // 입자 스프라이트들을 차례로 픽셀 버퍼에 그린다.
         for (const sprite of sprites) sprite.procedure.draw(pixels, clip.right, clip.bottom, sprite.clip);
         return pixels;
     }
@@ -122,6 +124,7 @@ test('CampaignParticles_ActualHostPaletteAndVfxPixels: 실제 팔레트의 불�
     assert.ok(countOf(pixels, 196) > 3);
     // 회귀 고정(원본 대조가 아닌 이 이식의 결과): 둘째 프레임에 정확히 이 16픽셀이다. 프레임 상태의 scaledDelta 배율(rate 1)도 이 위치에 반영된다.
     const drawn = [];
+    // 배경색이 아닌 픽셀의 위치를 모은다.
     for (let index = 0; index < pixels.length; index += 1) if (pixels[index] !== 199) drawn.push(index);
     assert.deepEqual(drawn, [236871, 236873, 237895, 237896, 237897, 238917, 238918, 238920, 239943, 239944, 239945, 240966, 240967, 240968, 241989, 241993]);
     // 수명 3.75 의 원본 색 index10=196 과 배경만 남아야 한다. 초기 인접 값은 이 검사 기대값으로 만들지 않는다.
@@ -168,9 +171,12 @@ test('CampaignParticles_BeamRendererSoundAndRemoval: 빔이 공유 팔레트·�
 test('projectCameraCoordinates: CameraView.project 와 같은 값이고 원점은 DWORD 감김으로 뺀다', () => {
     const view = new CameraView();
     view.initialize();
+    // 여러 카메라 원점마다 투영 결과를 비교한다.
     for (const [originX, originY] of [[0, 0], [17, 29], [-29, 13], [2147483647, -2147483648], [-2147483648, 2147483647]]) {
         view.setPixels(originX, originY);
+        // 화면 밖·비정상 값을 포함한 x 좌표들을 시험한다.
         for (const x of [0, 20.5, -3.75, 1e10, -1e10, 2 ** 40, NaN, Infinity, 0.03125]) {
+            // 각 x 좌표에 대해 y 좌표 경계 값들을 시험한다.
             for (const y of [0, 21.25, -7.5, 1e9, NaN, -Infinity]) {
                 const expected = view.project(x, y);
                 assert.deepEqual(projectCameraCoordinates(originX, originY, x, y), [expected.x, expected.y], `${originX},${originY} ${x},${y}`);
@@ -198,6 +204,7 @@ test('생성자·연결 계약: 옵션 검사, 미연결 효과 거부, 건설/�
     assert.throws(() => particles.addBurning(parent, 0), /Burning14 캡처\/수명 미연결/);
     // 음향 소비자가 없으면 파일명이 있는 빔과 화면 빔은 거부하지만 파일명 없는 빔은 만들 수 있다.
     const mute = new Scene({ sound: null });
+    // 두 타입의 발자국을 1×1로 설정한다.
     for (const type of [148, 128]) Object.assign(mute.world.types[type], { footX: 1, footY: 1 });
     const beamParent = mute.parent(148, 20.5, 21.25);
     const beamVictim = mute.parent(128, 40.125, 35.375);
@@ -413,6 +420,7 @@ test('줄기(12): 빔보다 먼저 만들어도 공유 빔 팔레트를 만들�
     const pixels = scene.render(particles.sprites(SCREEN));
     const allowed = new Set([0, 1, ...buildLightningPalette(Array.from(PALETTE.logical))]);
     let drawn = 0;
+    // 0이 아닌 픽셀이 번개 팔레트 색만 쓰는지 확인하며 센다.
     for (const pixel of pixels) {
         if (pixel !== 0) drawn += 1;
         assert.ok(allowed.has(pixel), `줄기 픽셀 ${pixel}`);
@@ -431,6 +439,7 @@ test('줄기(12): 빔보다 먼저 만들어도 공유 빔 팔레트를 만들�
 // 독립 Native 관측의 수명/색수 경계가 실제 건설17 출력에서 종류별 입력을 읽는지 확인한다.
 test('건설 인접 메모리: 실제17 출력은 명시 입력을 읽고 다른 종류와 공통 기본값은 보존한다', () => {
     const proof = JSON.parse(fs.readFileSync(new URL('../../docs/webpj-e1380-evidence/proof.json', import.meta.url), 'utf8')).construction;
+    // 옵션을 적용한 장면에서 건설 입자를 실행해 결과를 얻는 함수이다.
     const run = (options = {}) => {
         const scene = new Scene(options), image = { width: 5, height: 7, hotspotX: 2, hotspotY: 3, pixels: new Uint8Array(35).fill(23) };
         scene.particles.connectConstruction(() => image, () => 100); scene.particles.setView(VIEW, scene.display);
@@ -450,7 +459,9 @@ test('건설 인접 메모리: 실제17 출력은 명시 입력을 읽고 다른
 // 잘못된 부류나 DWORD는 실제 Process/Kernel을 만들기 전에 거부해야 한다.
 test('종류별 입자 메모리 입력: 오타·음수·DWORD 초과를 거부하고 기존 Kernel을 보존한다', () => {
     const scene = new Scene(), before = scene.world.kernel.size;
+    // 잘못된 모양의 adjacentByKind 입력은 TypeError가 나는지 확인한다.
     for (const adjacentByKind of [null, [], { typo: 0 }]) assert.throws(() => new RawCampaignParticles(scene.core, scene.random, PALETTE, { adjacentByKind }), TypeError);
+    // DWORD 범위를 벗어난 인접 값은 RangeError가 나는지 확인한다.
     for (const value of [-1, 0x100000000, 0.5]) assert.throws(() => new RawCampaignParticles(scene.core, scene.random, PALETTE, { adjacentByKind: { construction: value } }), RangeError);
     assert.equal(scene.world.kernel.size, before);
 });
@@ -471,7 +482,9 @@ test('건설 표시: 연결한 캡처/최대 HP 로 17 프로세스가 붙고 �
     const pixels = scene.render(particles.sprites(SCREEN), 199);
     // 부모 화면 위치 (328, 234) 에서 핫스팟을 뺀 5×7 구간만 바뀐다.
     let changed = 0;
+    // 화면의 행을 돌며 바뀐 픽셀 위치를 검사한다.
     for (let y = 0; y < 768; y += 1) {
+        // 행의 픽셀 중 배경이 아닌 것이 부모 위치 직사각형 안인지 확인한다.
         for (let x = 0; x < 1024; x += 1) {
             if (pixels[y * 1024 + x] === 199) continue;
             changed += 1;
@@ -482,6 +495,7 @@ test('건설 표시: 연결한 캡처/최대 HP 로 17 프로세스가 붙고 �
     assert.ok(scene.dirty.length > 0);
     // 그리기 clip 이 구간을 가리면 아무 것도 바뀌지 않는다.
     const clipped = new Uint8Array(1024 * 768).fill(199);
+    // clip으로 가린 영역에 스프라이트를 그린다.
     for (const sprite of particles.sprites(SCREEN)) sprite.procedure.draw(clipped, 1024, 768, { left: 0, top: 0, right: 326, bottom: 768 });
     assert.equal(countOf(clipped, 199), 1024 * 768);
 });
@@ -535,10 +549,12 @@ test('연소 표시: 실제 Dude 캡처와 정지 음향을 연결해 14 프로�
 });
 
 test('악마 광선: 현재 클라이언트 장치로 SHP 폭·음향·dirty 가 이어지고 TYPE/원천은 GameAuxState 에서 읽으며 타원은 0,0,639,479 pane 에 갇힌다', () => {
+    // 악마 타입의 속성과 SHP 프레임 크기를 장면에 설정하는 준비 함수이다.
     const prepare = (self) => {
         Object.assign(self.world.types[129], { flags1: 0x10, maxHitPoints: 600, footX: 1, footY: 1 });
         self.shapes[129] = { frameCount: 4, loaded: true, frames: Array.from({ length: 4 }, () => ({ width: 9, height: 3 })) };
     };
+    // 원천 x 위치를 지정해 악마 광선을 실행하는 함수이다.
     const run = (x) => {
         const scene = new Scene({ prepare });
         const { particles, world } = scene;
@@ -585,6 +601,7 @@ test('악마 광선: 현재 클라이언트 장치로 SHP 폭·음향·dirty 가
 });
 
 test('악마 광선: 필요한 장치가 없으면 도달한 위치에서 거부하고 범위 밖 프레임은 상세 장치를 거친 뒤 물리 범위 오류가 된다', () => {
+    // 악마 타입의 속성과 SHP 프레임 크기를 장면에 설정하는 준비 함수이다.
     const prepare = (self) => {
         Object.assign(self.world.types[129], { flags1: 0x10, maxHitPoints: 600, footX: 1, footY: 1 });
         self.shapes[129] = { frameCount: 4, loaded: true, frames: Array.from({ length: 4 }, () => ({ width: 9, height: 3 })) };
@@ -629,6 +646,7 @@ test('악마 광선: 필요한 장치가 없으면 도달한 위치에서 거부
 
 // 파편/분해는 실제 Form 분배와 의존 통지(더미 상호 감시)가 필요하므로 별도 장면으로 입자 본체를 조립한다(shrapnel-visual-system.test.mjs 의 조립과 같다). (2026-11-13 WB04-E390)
 class FormScene {
+    // 파편 시험용 풀, 타입, Factory, 해시를 갖춘 Form 분배 장면을 만든다.
     constructor() {
         this.pool = new SidPool(32768);
         this.types = Array.from({ length: 188 }, (_, number) => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0, group: 0, ...([1, 2, 3, 6].includes(number) ? { constructorAddress: typeConstructorAddress(number) } : {}) }));
@@ -706,6 +724,7 @@ class FormScene {
 }
 
 test('파편(16): 세 종류 모두 더미에 붙어 픽셀이 현재 clip 안에만 찍히고 표면보다 큰 clip 은 경계 불일치로 거부하며 캡처 실패는 잔재를 남기지 않는다', () => {
+    // 파편 종류 세 가지를 각각 새 장면에서 시험한다.
     for (const kind of [ShrapnelKind.Explosion, ShrapnelKind.Collapse, ShrapnelKind.Variant2]) {
         const scene = new FormScene();
         const { particles } = scene;
@@ -727,6 +746,7 @@ test('파편(16): 세 종류 모두 더미에 붙어 픽셀이 현재 clip 안�
         // 현재 clip 밖은 찍지 않는다: 왼쪽 위 10×10 구간만 허용하면 그 밖에는 하나도 없다.
         const narrow = new Uint8Array(1024 * 768);
         sprites[0].procedure.draw(narrow, 1024, 768, { left: 0, top: 0, right: 10, bottom: 10 });
+        // 좁은 clip 밖의 픽셀이 모두 0인지 확인한다.
         for (let y = 0; y < 768; y += 1) for (let x = 0; x < 1024; x += 1) if (x >= 10 || y >= 10) assert.equal(narrow[y * 1024 + x], 0);
         // clip 은 안인데 표면 폭 밖인 픽셀은 경계 불일치 오류이다(작은 8×8 표면).
         assert.throws(() => sprites[0].procedure.draw(new Uint8Array(64), 8, 8, SCREEN), RangeError);
@@ -758,6 +778,7 @@ test('분해(18): 원본 캡처 픽셀이 대상 삭제 뒤에도 유지되고 �
     particles.prepareFrame(1);
     scene.kernel.runFrame();
     const pixels = new Uint8Array(1024 * 768);
+    // 파편 스프라이트를 각자의 clip으로 그린다.
     for (const sprite of particles.sprites(SCREEN)) sprite.procedure.draw(pixels, 1024, 768, sprite.clip);
     assert.ok(countOf(pixels, 71) > 0 && pixels.every((pixel) => pixel === 0 || pixel === 71));
     // dispose 는 남은 효과를 Host 삭제로 모두 정리하고 한 번 더 불러도 안전하다.
@@ -769,6 +790,7 @@ test('분해(18): 원본 캡처 픽셀이 대상 삭제 뒤에도 유지되고 �
 test('dispose: 여러 종류 효과가 섞여 있어도 선언 역순으로 모두 정리하고 표시 목록과 Kernel 이 비며 예외가 없다', () => {
     const scene = new Scene();
     const { particles, world } = scene;
+    // 빔 시험에 쓰는 두 타입의 발자국을 1×1로 둔다.
     for (const type of [148, 128]) Object.assign(world.types[type], { footX: 1, footY: 1 });
     particles.connectConstruction(() => ({ width: 5, height: 7, hotspotX: 2, hotspotY: 3, pixels: new Uint8Array(35).fill(17) }), () => 100);
     particles.setView(VIEW, scene.display);
@@ -790,6 +812,7 @@ test('dispose: 여러 종류 효과가 섞여 있어도 선언 역순으로 모�
 test('particlePaletteInput: 팔레트 256색의 RGBX DWORD 를 번호 순서 그대로 정확히 256개 만든다', () => {
     const logical = particlePaletteInput(PALETTE);
     assert.equal(logical.length, 256);
+    // 256색 입력이 팔레트의 논리 색과 같은지 확인한다.
     for (let index = 0; index < 256; index += 1) assert.equal(logical[index], PALETTE.logical[index], `색 ${index}`);
     // 예약 바이트(상위 8비트)는 색 계산 입력에 들어가지 않는다.
     assert.ok(logical.every((value) => value === (value & 0xffffff)));
@@ -805,6 +828,7 @@ test('particlePaletteInput: 팔레트 256색의 RGBX DWORD 를 번호 순서 그
 test('불꽃: 부모 좌표 float 의 모든 바이트를 읽어 끝점이 정확히 투영되고, 빌린 CameraView 의 정수 원점만큼 화면이 평행 이동한다', () => {
     const x = Math.fround(20.123456);
     const y = Math.fround(21.654321);
+    // 지정 카메라로 입자를 그려 픽셀을 돌려주는 함수이다.
     const render = (camera) => {
         const scene = new Scene();
         const parent = scene.parent(80, x, y);
@@ -825,7 +849,9 @@ test('불꽃: 부모 좌표 float 의 모든 바이트를 읽어 끝점이 정�
     camera.initialize();
     camera.setPixels(40, 25);
     const shifted = render(camera);
+    // 카메라를 옮긴 그림의 행을 돌며 기준 그림의 이동과 같은지 확인한다.
     for (let row = 0; row < 768 - 25; row += 1) {
+        // 이동한 픽셀이 기준 그림의 (+40, +25) 위치와 같은지 비교한다.
         for (let column = 0; column < 1024 - 40; column += 1) assert.equal(shifted[row * 1024 + column], base[(row + 25) * 1024 + column + 40], `${column},${row}`);
     }
     assert.equal(shifted[(endY - 25) * 1024 + (endX - 40)], 196);
@@ -903,6 +929,7 @@ test('냉각 연기(21)·일반 연기: 12색 표(인접 DWORD 포함)에서 나
     const other = scene.parent(80, 40.5, 31.25);
     const smoke = particles.addSmoke({ ...createSmokeRequest(), parent: other });
     assert.ok(smoke && particles.rendering.size === 2);
+    // 연기 입자를 여섯 프레임 진행시킨다.
     for (let step = 0; step < 6; step += 1) scene.frame(2 + step * 0.05);
     const allowed = new Set([0, 1, ...buildSmokePalette()]);
     const pixels = scene.render(particles.sprites(SCREEN));
@@ -912,6 +939,7 @@ test('냉각 연기(21)·일반 연기: 12색 표(인접 DWORD 포함)에서 나
 });
 
 test('악마 광선: 주소 0x004536a0 생성자는 악마 광선을 붙이고, TYPE 전역을 묶지 않으면 독립 기본 TYPE 10 을 쓴다', () => {
+    // 악마 타입의 속성과 SHP 프레임 크기를 장면에 설정하는 준비 함수이다.
     const prepare = (self) => {
         Object.assign(self.world.types[129], { flags1: 0x10, maxHitPoints: 600, footX: 1, footY: 1 });
         self.shapes[129] = { frameCount: 4, loaded: true, frames: Array.from({ length: 4 }, () => ({ width: 9, height: 3 })) };
@@ -936,6 +964,7 @@ test('악마 광선: 주소 0x004536a0 생성자는 악마 광선을 붙이고, 
 });
 
 test('악마 광선: SHP 폭 조회의 TYPE/프레임 범위 경계와 저장 프레임의 모든 바이트가 장치와 오류에 그대로 전달된다', () => {
+    // 지정한 변형을 준비 단계에 적용한 악마 광선 장면을 만드는 함수이다.
     const make = (mutate) => {
         const scene = new Scene({
             prepare: (self) => {
@@ -1000,10 +1029,12 @@ test('악마 광선: SHP 폭 조회의 TYPE/프레임 범위 경계와 저장 �
 });
 
 test('악마 광선: 타원은 0,0,639,479 pane 안에서만 찍히고 오른쪽·아래 경계 한 칸 밖은 비어 있으며 안쪽은 찍힌다', () => {
+    // 악마 타입의 속성과 SHP 프레임 크기를 장면에 설정하는 준비 함수이다.
     const prepare = (self) => {
         Object.assign(self.world.types[129], { flags1: 0x10, maxHitPoints: 600, footX: 1, footY: 1 });
         self.shapes[129] = { frameCount: 4, loaded: true, frames: Array.from({ length: 4 }, () => ({ width: 9, height: 3 })) };
     };
+    // 원천 x, y 위치를 지정해 광선을 그린 결과를 돌려주는 함수이다.
     const run = (x, y) => {
         const scene = new Scene({ prepare });
         const { particles, world } = scene;
@@ -1028,11 +1059,13 @@ test('악마 광선: 타원은 0,0,639,479 pane 안에서만 찍히고 오른쪽
         scene.frame(2.1);
         return scene.render(particles.sprites(SCREEN));
     };
+    // 0이 아닌 픽셀의 최소·최대 좌표를 구하는 함수이다.
     const bounds = (pixels) => {
         let maxX = -1;
         let maxY = -1;
         let minX = 1 << 30;
         let minY = 1 << 30;
+        // 모든 픽셀을 돌며 찍힌 픽셀의 경계 상자를 넓힌다.
         for (let index = 0; index < pixels.length; index += 1) {
             if (pixels[index] === 0) continue;
             const px = index % 1024;
@@ -1046,6 +1079,7 @@ test('악마 광선: 타원은 0,0,639,479 pane 안에서만 찍히고 오른쪽
     };
     // 원천을 화면 x≈640 근처에서 1/16 월드 칸씩 옮겨 가며 확인한다: 열 640 이상은 한 번도 찍히지 않고 열 639(pane 의 마지막 열)는 찍힌다.
     let farthestX = -1;
+    // 원천을 x 640 근처에서 조금씩 옮기며 열 639까지만 찍히는지 확인한다.
     for (let step = -24; step <= 24; step += 1) {
         const found = bounds(run(40 + step / 16, 21.25));
         assert.ok(found.maxX < 640, `x 단계 ${step}: ${JSON.stringify(found)}`);
@@ -1054,6 +1088,7 @@ test('악마 광선: 타원은 0,0,639,479 pane 안에서만 찍히고 오른쪽
     assert.equal(farthestX, 639);
     // 원천을 화면 y≈480 근처에서 옮겨 가며: 행 480 이상은 찍히지 않고 행 479 는 찍힌다.
     let farthestY = -1;
+    // 원천을 y 480 근처에서 옮기며 행 479까지만 찍히는지 확인한다.
     for (let step = -24; step <= 24; step += 1) {
         const found = bounds(run(20.5, 480 / 11 + step / 11));
         assert.ok(found.maxY < 480, `y 단계 ${step}: ${JSON.stringify(found)}`);
@@ -1066,6 +1101,7 @@ test('악마 광선: 타원은 0,0,639,479 pane 안에서만 찍히고 오른쪽
 });
 
 test('건설 표시: 그리기 clip·표면 가장자리에서 복사 구간만 잘리고 부모가 화면 구석이어도 안전하다', () => {
+    // 지정 위치와 clip으로 건설 표시를 그려 픽셀을 돌려주는 함수이다.
     const run = (x, y, cut) => {
         const scene = new Scene();
         const { particles, world } = scene;
@@ -1087,6 +1123,7 @@ test('건설 표시: 그리기 clip·표면 가장자리에서 복사 구간만 
     let maxX = -1;
     let minY = 1 << 30;
     let maxY = -1;
+    // 그려진 픽셀의 경계 좌표를 구한다.
     for (let index = 0; index < full.length; index += 1) {
         if (full[index] === 199) continue;
         const px = index % 1024;
@@ -1106,9 +1143,12 @@ test('건설 표시: 그리기 clip·표면 가장자리에서 복사 구간만 
         { left: 0, top: midY, right: 1024, bottom: 768 },
         { left: 0, top: 0, right: 1024, bottom: midY },
     ];
+    // 여러 clip 창마다 그린 결과가 전체 그림의 해당 부분과 같은지 확인한다.
     for (const window of windows) {
         const cut = run(20.5, 21.25, window);
+        // 화면의 각 행을 돌며 clip 결과를 비교한다.
         for (let row = 0; row < 768; row += 1) {
+            // 각 픽셀이 창 안이면 전체 그림과, 밖이면 배경과 같은지 확인한다.
             for (let column = 0; column < 1024; column += 1) {
                 const inside = column >= window.left && column < window.right && row >= window.top && row < window.bottom;
                 assert.equal(cut[row * 1024 + column], inside ? full[row * 1024 + column] : 199, `${JSON.stringify(window)} ${column},${row}`);
@@ -1117,6 +1157,7 @@ test('건설 표시: 그리기 clip·표면 가장자리에서 복사 구간만 
     }
     // 표면이 clip 보다 작을 때(pitch·height 가 화면 안): 표면 밖 좌표는 다음 행으로 감기거나 표면 밖 메모리에 쓰이지 않고 건너뛴다.
     const changed = [];
+    // 전체 그림에서 바뀐 픽셀의 좌표와 색을 모은다.
     for (let index = 0; index < full.length; index += 1) if (full[index] !== 199) changed.push([index % 1024, Math.floor(index / 1024), full[index]]);
     // 표면 메모리는 pitch*height 보다 크게(1024×768) 잡아 표면 밖 쓰기를 드러낸다. 폭만 줄이는 경우와 높이만 줄이는 경우를 따로 확인한다.
     const renderSmall = (pitch, height) => {
@@ -1129,13 +1170,16 @@ test('건설 표시: 그리기 clip·표면 가장자리에서 복사 구간만 
         scene.frame(2);
         scene.frame(2.1);
         const pixels = new Uint8Array(1024 * 768).fill(199);
+        // 지정한 pitch와 높이의 표면에 스프라이트를 그린다.
         for (const sprite of particles.sprites(SCREEN)) sprite.procedure.draw(pixels, pitch, height, SCREEN);
         return pixels;
     };
     const minimumY = Math.min(...changed.map(([, py]) => py));
+    // 폭만 줄인 표면과 높이만 줄인 표면을 각각 확인한다.
     for (const [pitch, height] of [[329, 768], [1024, minimumY + 1]]) {
         const expected = new Uint8Array(1024 * 768).fill(199);
         let kept = 0;
+        // 표면 안에 드는 픽셀만 옮겨 기대 결과를 만든다.
         for (const [px, py, color] of changed) {
             if (px >= pitch || py >= height) continue;
             expected[py * pitch + px] = color;
@@ -1147,6 +1191,7 @@ test('건설 표시: 그리기 clip·표면 가장자리에서 복사 구간만 
     // 화면 왼쪽 위 구석의 부모: 이미지 사각형이 음수 좌표로 걸쳐도 안쪽 구간(열 0..3, 행 0..4)에만 찍히고 앞 행의 끝으로 감기지 않는다.
     const topLeft = run(0.05, 0.05, SCREEN);
     let drawn = 0;
+    // 좌상단 구석에서 찍힌 픽셀이 감기지 않고 구석 안에만 있는지 확인한다.
     for (let index = 0; index < topLeft.length; index += 1) {
         if (topLeft[index] === 199) continue;
         drawn += 1;
@@ -1180,6 +1225,7 @@ function edgeRules(label, makeDraw, expectation, strictWindows = true) {
     const full = new Uint8Array(1024 * 768);
     draw(full, 1024, 768, SCREEN);
     const changed = [];
+    // 기준 그림의 0이 아닌 픽셀 좌표와 색을 모은다.
     for (let index = 0; index < full.length; index += 1) if (full[index] !== 0) changed.push([index % 1024, Math.floor(index / 1024), full[index]]);
     assert.ok(changed.length >= 8, `${label}: 기준 픽셀 ${changed.length}`);
     const xs = changed.map(([px]) => px).sort((a, b) => a - b);
@@ -1194,9 +1240,11 @@ function edgeRules(label, makeDraw, expectation, strictWindows = true) {
         { left: 0, top: midY, right: 1024, bottom: 768 },
         { left: 0, top: 0, right: 1024, bottom: midY },
     ];
+    // clip 창마다 출력 결과를 기준 그림과 대조한다.
     for (const window of windows) {
         const cut = new Uint8Array(1024 * 768);
         makeDraw()(cut, 1024, 768, window);
+        // 각 픽셀이 창 밖으로 새지 않고 기준 결과와 맞는지 확인한다.
         for (let index = 0; index < cut.length; index += 1) {
             const column = index % 1024;
             const row = Math.floor(index / 1024);
@@ -1214,10 +1262,12 @@ function edgeRules(label, makeDraw, expectation, strictWindows = true) {
         assert.throws(() => makeDraw()(new Uint8Array(1024 * 768), maxX, 768, SCREEN), RangeError, `${label}: 폭 ${maxX}`);
         assert.throws(() => makeDraw()(new Uint8Array(1024 * 768), 1024, maxY, SCREEN), RangeError, `${label}: 높이 ${maxY}`);
     }
+    // 폭만, 높이만 줄인 표면에 대해 출력이 잘리는지 확인한다.
     for (const [pitch, height] of [[maxX + 1, 768], [1024, maxY + 1]]) {
         const surface = new Uint8Array(1024 * 768);
         makeDraw()(surface, pitch, height, SCREEN);
         const expected = new Uint8Array(1024 * 768);
+        // 바뀐 픽셀을 줄어든 pitch 배치에 옮겨 기대 버퍼를 만든다.
         for (const [px, py, color] of changed) expected[py * pitch + px] = color;
         assert.deepEqual(surface, expected, `${label}: ${pitch}×${height}`);
     }
@@ -1245,6 +1295,7 @@ function burningDrawer(victimX, victimY, frames = 11) {
         put(raw, 36, 0);
         particles.addBurning(victim, 1);
         assert.equal(world.pool.slot(get(world.pool.slot(victim), 6, 2))[10], 14);
+        // 연소 입자를 지정 프레임 수만큼 진행시킨다.
         for (let index = 0; index < frames; index += 1) scene.frame(2 + index * 0.1, index + 1);
         // 화면 가장자리에 걸친 피해자는 보이지 않는 상태로 남아 입자가 없을 수 있다(그림 없음).
         const [sprite] = particles.sprites(SCREEN);
@@ -1267,6 +1318,7 @@ test('연소 표시 출력: 팔레트 색의 5점 입자가 부모 위치에 찍
     const clipped = new Uint8Array(1024 * 768);
     // 화면으로 제한한 clip 에서는 음수 점이 든 입자는 통째로 건너뛰므로 오류 없이 음수 좌표 감김이 생기지 않는다(마지막 열에 찍힌 픽셀이 없음).
     corner(clipped, 1024, 768, SCREEN);
+    // 마지막 열에 찍힌 픽셀이 없는지 행마다 확인한다.
     for (let row = 0; row < 768; row += 1) assert.equal(clipped[row * 1024 + 1023], 0);
 });
 
@@ -1299,6 +1351,7 @@ test('파편 출력: 창·표면 가장자리 규칙을 한 축씩 따르고 cli
 test('불꽃: 화면 끝점이 모든 선의 공통 끝이라 그림이 끝점 둘레 몇 픽셀 안에 모이고, 설정 없는 기본 영역은 명시한 같은 영역과 같은 그림이다', () => {
     const x = Math.fround(20.123456);
     const y = Math.fround(21.654321);
+    // 화면 설정 여부를 바꿔 입자 장면을 만드는 함수이다.
     const make = (explicit) => {
         const scene = new Scene();
         const parent = scene.parent(80, x, y);
@@ -1311,6 +1364,7 @@ test('불꽃: 화면 끝점이 모든 선의 공통 끝이라 그림이 끝점 �
     const pixels = make(true);
     const [endX, endY] = projectCameraCoordinates(0, 0, x, y);
     let farthest = 0;
+    // 찍힌 픽셀이 끝점에서 가장 멀리 떨어진 거리를 구한다.
     for (let index = 0; index < pixels.length; index += 1) {
         if (pixels[index] === 199) continue;
         farthest = Math.max(farthest, Math.abs((index % 1024) - endX), Math.abs(Math.floor(index / 1024) - endY));
@@ -1321,6 +1375,7 @@ test('불꽃: 화면 끝점이 모든 선의 공통 끝이라 그림이 끝점 �
 });
 
 test('악마 광선: TYPE 번호가 TYPE 표 길이 이상이면(SHP 표가 더 길어도) 표를 읽기 전에 거부하고, SHP 폭 값이 광선 모양을 결정한다', () => {
+    // SHP 폭을 지정해 악마 광선 장면을 만드는 함수이다.
     const build = (mutate, width = 9) => {
         const scene = new Scene({
             prepare: (self) => {
@@ -1368,6 +1423,7 @@ test('악마 광선: TYPE 번호가 TYPE 표 길이 이상이면(SHP 표가 더 
 });
 
 test('건설 표시: 모든 열·행이 복사되고 투명 255 는 복사하지 않으며 clip 경계 한 칸 안팎과 화면 0 열/0 행 픽셀을 정확히 다룬다', () => {
+    // 지정 위치와 clip으로 건설 그림을 그려 픽셀을 돌려주는 함수이다.
     const run = (x, y, cut = SCREEN) => {
         const scene = new Scene();
         const { particles, world } = scene;
@@ -1380,11 +1436,14 @@ test('건설 표시: 모든 열·행이 복사되고 투명 255 는 복사하지
         scene.frame(2);
         scene.frame(2.1);
         const pixels = new Uint8Array(1024 * 768).fill(199);
+        // 건설 스프라이트를 지정 clip으로 그린다.
         for (const sprite of particles.sprites(SCREEN)) sprite.procedure.draw(pixels, 1024, 768, cut);
         return pixels;
     };
+    // 배경이 아닌 픽셀의 좌표 목록을 돌려주는 함수이다.
     const list = (pixels) => {
         const result = [];
+        // 픽셀을 돌며 바뀐 위치를 좌표로 기록한다.
         for (let index = 0; index < pixels.length; index += 1) if (pixels[index] !== 199) result.push([index % 1024, Math.floor(index / 1024)]);
         return result;
     };
@@ -1403,6 +1462,7 @@ test('건설 표시: 모든 열·행이 복사되고 투명 255 는 복사하지
         { left: minX, top: 0, right: 1024, bottom: 768 }, { left: 0, top: 0, right: maxX + 1, bottom: 768 },
         { left: 0, top: minY, right: 1024, bottom: 768 }, { left: 0, top: 0, right: 1024, bottom: maxY + 1 },
     ];
+    // 그림을 가리지 않는 clip 창들은 전체 그림과 같아야 함을 확인한다.
     for (const window of sameAsFull) assert.deepEqual(run(20.5, 21.25, window), full, JSON.stringify(window));
     const narrowed = [
         [{ left: minX + 1, top: 0, right: 1024, bottom: 768 }, ([px]) => px >= minX + 1],
@@ -1410,6 +1470,7 @@ test('건설 표시: 모든 열·행이 복사되고 투명 255 는 복사하지
         [{ left: 0, top: minY + 1, right: 1024, bottom: 768 }, ([, py]) => py >= minY + 1],
         [{ left: 0, top: 0, right: 1024, bottom: maxY }, ([, py]) => py < maxY],
     ];
+    // 한 칸씩 좁힌 창마다 남는 픽셀이 기대와 같은지 확인한다.
     for (const [window, keep] of narrowed) {
         const expected = found.filter(keep);
         assert.ok(expected.length > 0 && expected.length < found.length);
@@ -1417,6 +1478,7 @@ test('건설 표시: 모든 열·행이 복사되고 투명 255 는 복사하지
     }
     // 화면 0 열의 픽셀은 복사한다: 부모를 왼쪽 가장자리에서 1/16 칸씩 옮겨 가며 첫 열에 닿는 위치를 찾는다.
     let zeroColumn = null;
+    // 부모를 1/16 칸씩 옮기며 0열에 닿는 위치를 찾는다.
     for (let step = 0; step <= 8 && zeroColumn === null; step += 1) {
         const pixels = list(run(step / 16, 21.25));
         if (pixels.some(([px]) => px === 0)) zeroColumn = pixels;
@@ -1425,6 +1487,7 @@ test('건설 표시: 모든 열·행이 복사되고 투명 255 는 복사하지
     assert.ok(zeroColumn.every(([px, py]) => px < 6 && py >= 230));
     // 화면 0 행의 픽셀도 같다(부모 y 가 음수여도 보이는 부분만 찍는다).
     let zeroRow = null;
+    // 부모 y를 조금씩 옮기며 0행에 닿는 위치를 찾는다.
     for (let step = -4; step <= 4 && zeroRow === null; step += 1) {
         const pixels = list(run(20.5, step / 11));
         if (pixels.some(([, py]) => py === 0)) zeroRow = pixels;
@@ -1440,14 +1503,18 @@ test('연소 표시: 화면 0 열·0 행의 픽셀도 오류 없이 찍고, 프�
         burningDrawer(x, y)()(pixels, 1024, 768, SCREEN);
         return pixels;
     };
+    // 지정 축의 값에 찍힌 픽셀이 있는지 돌려주는 함수이다.
     const touches = (pixels, axis, value) => {
+        // 픽셀 중 0이 아니면서 지정 열이나 행에 있는 것이 있으면 참을 돌려준다.
         for (let index = 0; index < pixels.length; index += 1) if (pixels[index] !== 0 && (axis === 'x' ? index % 1024 : Math.floor(index / 1024)) === value) return true;
         return false;
     };
     let zeroColumn = false;
+    // 위치를 옮기며 0열에 닿는 경우를 찾는다.
     for (let step = 0; step <= 40 && !zeroColumn; step += 1) zeroColumn = touches(drawAt(step / 16, 5), 'x', 0);
     assert.ok(zeroColumn, '0 열에 닿는 위치');
     let zeroRow = false;
+    // 위치를 옮기며 0행에 닿는 경우를 찾는다.
     for (let step = 0; step <= 40 && !zeroRow; step += 1) zeroRow = touches(drawAt(5, step / 11), 'y', 0);
     assert.ok(zeroRow, '0 행에 닿는 위치');
     // 슬롯 0..6 은 항상 실행하고 슬롯 7 이상은 (슬롯 ^ 프레임 번호) & 3 == 0 일 때만 실행한다. 슬롯 8 에서 단계 진행으로 확인한다.
@@ -1457,6 +1524,7 @@ test('연소 표시: 화면 0 열·0 행의 픽셀도 오류 없이 찍고, 프�
     const capturer = new RawShapeToBuffer(world.pool, assets.types, assets.shapes, assets.database, createShapeToBufferState());
     particles.connectBurning((sid) => capturer.capture(sid), () => {});
     particles.setView(VIEW, scene.display);
+    // 연소 슬롯 순서를 확인하기 위해 입자 8개를 미리 추가한다.
     for (let index = 0; index < 8; index += 1) particles.add(11, scene.parent(80, 5 + index, 5));
     const victim = world.pool.allocate(0);
     const raw = world.pool.allocated(victim);
@@ -1532,6 +1600,7 @@ test('불꽃: 시간이 더 지나면 색 196 선은 모두 사라지고 남은 
 test('파편·냉각 연기: 프레임 상태의 scaledDelta 배율이 입자 위치에 반영된다(회귀 고정, 원본 대조가 아님)', () => {
     // 파편 세 종류: 두 번째 프레임 뒤 그려진 픽셀 수와 처음 몇 개의 위치.
     const expectedShrapnel = [[19, [22560, 22561, 22562, 22563, 23584, 23585]], [20, [33825, 33826, 33827, 33828, 34849, 34850]], [20, [33825, 33826, 33827, 33828, 34849, 34850]]];
+    // 파편 종류마다 기대 픽셀 수와 첫 위치를 새 장면에서 확인한다.
     for (const [kind, [count, first]] of [ShrapnelKind.Explosion, ShrapnelKind.Collapse, ShrapnelKind.Variant2].map((value, index) => [value, expectedShrapnel[index]])) {
         const scene = new FormScene();
         scene.particles.prepareFrame(1);
@@ -1540,8 +1609,10 @@ test('파편·냉각 연기: 프레임 상태의 scaledDelta 배율이 입자 �
         scene.particles.prepareFrame(1.05);
         scene.kernel.runFrame();
         const pixels = new Uint8Array(1024 * 768);
+        // 파편 스프라이트를 픽셀 버퍼에 그린다.
         for (const sprite of scene.particles.sprites(SCREEN)) sprite.procedure.draw(pixels, 1024, 768, sprite.clip);
         const drawn = [];
+        // 0이 아닌 픽셀의 인덱스를 모은다.
         for (let index = 0; index < pixels.length; index += 1) if (pixels[index]) drawn.push(index);
         assert.equal(drawn.length, count, `종류 ${kind}`);
         assert.deepEqual(drawn.slice(0, 6), first, `종류 ${kind}`);
@@ -1549,9 +1620,11 @@ test('파편·냉각 연기: 프레임 상태의 scaledDelta 배율이 입자 �
     const smoke = new Scene();
     smoke.particles.setView(VIEW, smoke.display);
     smoke.particles.addCooling(smoke.parent(80, 20.5, 21.25), [16, -11]);
+    // 냉각 연기를 여섯 프레임 진행시킨다.
     for (let step = 0; step < 6; step += 1) smoke.frame(2 + step * 0.05);
     const pixels = smoke.render(smoke.particles.sprites(SCREEN));
     const drawn = [];
+    // 0이 아닌 픽셀의 인덱스를 모은다.
     for (let index = 0; index < pixels.length; index += 1) if (pixels[index]) drawn.push(index);
     assert.equal(drawn.length, 10);
     assert.deepEqual(drawn.slice(0, 6), [222551, 222552, 225621, 225622, 225623, 225624]);

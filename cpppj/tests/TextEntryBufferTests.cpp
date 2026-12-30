@@ -13,6 +13,7 @@
 #include <vector>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: EditExplicitStop, EditBlock, EditScene.
 namespace {
 constexpr std::uint32_t kEditBlockBase=0x01010000,kEditBlockStride=0x10000; // 독립장치의고정가상할당주소다.
 constexpr std::size_t kEditRows=570,kEditColumns=22; // 실제285입력의두정밀도관측수다.

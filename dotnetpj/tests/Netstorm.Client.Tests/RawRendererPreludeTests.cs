@@ -1,13 +1,16 @@
 using Netstorm.Client.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawRendererPreludeTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 화면 flags/override/구름 행 스캔과 전체 dirty 준비 순서를 대조한다.
 // 2026-11-26 1.067에서 R5-2d2용으로 추가했다.
 public sealed class RawRendererPreludeTests
 {
+    /// <summary>HUD 배치 시험에 필요한 Gump 트리, 메뉴 상태, 도크 전역을 담는 장면이다.</summary>
     private sealed class Scene
     {
+        /// <summary>1024x768 화면과 카메라 값을 담은 렌더러 준비 장면을 만든다.</summary>
         public Scene()
         {
             WidthBox = [1024]; HeightBox = [768]; InitialBox = [768]; CameraYBox = [100];
@@ -20,14 +23,23 @@ public sealed class RawRendererPreludeTests
             };
         }
 
+        /// <summary>화면 너비를 담는 참조용 1칸 배열이다.</summary>
         public int[] WidthBox { get; }
+        /// <summary>화면 높이를 담는 참조용 1칸 배열이다.</summary>
         public int[] HeightBox { get; }
+        /// <summary>초기 높이를 담는 참조용 1칸 배열이다.</summary>
         public int[] InitialBox { get; }
+        /// <summary>카메라 Y 위치를 담는 참조용 1칸 배열이다.</summary>
         public int[] CameraYBox { get; }
+        /// <summary>보이는 영역의 왼쪽 경계를 담는 1칸 배열이다.</summary>
         public int[] LeftBox { get; }
+        /// <summary>보이는 영역의 위쪽 경계를 담는 1칸 배열이다.</summary>
         public int[] TopBox { get; }
+        /// <summary>보이는 영역의 오른쪽 경계를 담는 1칸 배열이다.</summary>
         public int[] RightBox { get; }
+        /// <summary>보이는 영역의 아래쪽 경계를 담는 1칸 배열이다.</summary>
         public int[] BottomBox { get; }
+        /// <summary>위 배열들을 묶어 렌더러에 넘기는 전역 상태다.</summary>
         public RendererPreludeGlobals Globals { get; }
     }
 

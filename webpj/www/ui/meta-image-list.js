@@ -31,6 +31,7 @@ export class MetaImageListNode extends GumpCreateNode {
 export class MetaImageList {
     // 실제 공통 기본 생성자와 훅 묶음이다.
     #factory; #hooks;
+    // 기본 생성자와 훅 묶음을 보관한다.
     constructor(factory, hooks) { this.#factory = factory; this.#hooks = hooks; }
 
     // 비정상 포인터/저장소 밖 count 를 성공으로 숨기지 않는다(RangeError).

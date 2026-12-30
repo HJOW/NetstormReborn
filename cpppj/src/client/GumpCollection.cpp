@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <unordered_set>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpCollection 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Ftol, Add, Intersects 등.
 namespace {
 // 원본 visible, 화면 밖 자식 통과, 월드 부착, 삭제 대기 비트와 MAX_GUMPS다.
 constexpr std::uint32_t kVisible=1,kPassChildren=0x20,kWorldAttached=0x2000,kDead=0x10000;
@@ -130,6 +132,7 @@ std::int32_t GumpCollection::Collect(ScreenRect view,std::span<o::RenderCollecti
     }
     return count;
 }
+// 그리기 수집 훅의 UI 항목에 Gump 트리 수집기를 연결한다.
 void BindGumpCollection(DrawCollectionHooks& hooks,const GumpCollection& collector) {
     // UI 전용 dirty와 일반 병합이 모두 같은 실제 트리 수집기를 사용한다.
     hooks.ui=[&collector](ScreenRect view,auto output,auto limit) { return collector.Collect(view,output,limit); };

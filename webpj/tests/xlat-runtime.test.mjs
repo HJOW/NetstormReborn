@@ -30,6 +30,7 @@ test('RawXlat: 원본10.78 적재 45회·조회 1935회·시작 8가지', { skip
     let loads = 0;
     let queries = 0;
     let startup = 0;
+    // 실행 시점 관측 행을 종류별로 재생해 번역 조회를 검사한다.
     for (const row of runtimeRows) {
         const kind = row[0];
         if (kind === 'C') {
@@ -81,6 +82,7 @@ test('RawXlat: 원본10.78 실제 TARC 세 파일 97526바이트와 조회 40회
     let loads = 0;
     let queries = 0;
     let total = 0;
+    // 자산 관측 행을 종류별로 재생해 번역 적재를 검사한다.
     for (const row of assetRows) {
         if (row[0] === 'C') {
             assert.equal(Number(row[1]), 0);
@@ -146,6 +148,7 @@ test('RawXlat: 설치·정규화·병합 단계와 거부 계약', () => {
     assert.throws(() => empty.parseFileBuffer(4), RangeError);
     assert.throws(() => empty.normalizeFileBuffer(5), RangeError); // 미설치.
     assert.throws(() => empty.parseFileBuffer(5), RangeError);
+    // 잘못된 버퍼 칸 번호는 모든 조작에서 RangeError 인지 확인한다.
     for (const which of [-1, 7, 1.5, NaN]) {
         assert.throws(() => empty.hasBuffer(which), RangeError, `칸 ${which}`);
         assert.throws(() => empty.buffer(which), RangeError);
@@ -226,6 +229,7 @@ test('RawXlat: 내장 NUL 과 입력 배열 복사', () => {
 
 // 구분자 상태: `*` 는 처음 한 번만 키를 정하고, `-`/`=` 는 직전 상태가 맞을 때만 받아들이며, 키/번역이 여러 줄이어도 마지막 구분자 앞 NUL 까지가 본문이다.
 test('RawXlat: 구분자 줄의 상태 순서와 여러 줄 키', () => {
+    // latin1 문자열을 번역 버퍼로 적재한 RawXlat 을 돌려준다.
     const load = (text) => {
         const table = new RawXlat();
         table.load(3, Uint8Array.from(Buffer.from(text, 'latin1')));

@@ -18,6 +18,7 @@ const rejects = (operation) => { try { operation(); } catch { return true; } ret
 
 // raw 헤더의 4BYTE 를 입력/결과 확인에 쓴다. (2026-11-12 WB04-E332)
 function ownerPut(bytes, offset, value) {
+    // 지정 위치에 DWORD 를 little endian 으로 쓴다.
     for (let byte = 0; byte < 4; byte += 1) bytes[offset + byte] = (value >>> (byte * 8)) & 0xff;
 }
 
@@ -64,6 +65,7 @@ test('Player 기록: 현재 공장 헤더와 단일 저장소', () => {
         for (let target = 0; target < 9; target += 1) assert.equal(records.alliances()[owner * 9 + target], owner === target ? 1 : 0);
     }
     const list = books.ownerFactories[1];
+    // 목록에 51을 두 번 포함한 네 값을 덧붙인다.
     for (const value of [51, 52, 51, 53]) list.append(value);
     list.removeAll(51);
     assert.equal(ownerRead(bytes, 180 + 8), 2);
@@ -277,6 +279,7 @@ test('Player 공통 시작: 실제 기록·Core 뷰·동맹 구성', () => {
     assert.ok(records.base() !== 0 && records.initialized());
     assert.deepEqual([core.players.buffer === records.records().buffer, core.players.byteOffset === records.records().byteOffset, core.players.length], [true, true, 1620]);
     assert.deepEqual([core.current, core.active, player.playerKnown], [null, 0, 0]);
+    // 아홉 소유자 기록의 초기 필드와 동맹 표를 확인한다.
     for (let owner = 0; owner < 9; owner += 1) {
         assert.deepEqual([ownerRead(records.records(), owner * 180 + 4), ownerRead(records.records(), owner * 180 + 8), ownerRead(records.records(), owner * 180 + 0x54)], [30, 0, 1 << owner]);
         // 대칭 표를 별도 계산해 주입하지 않는다: 자기 자신만 1 이다.

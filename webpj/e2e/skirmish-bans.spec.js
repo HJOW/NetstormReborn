@@ -14,6 +14,7 @@ async function clickLabel(page, label) {
 // 허용 표에서 금지(0 이 아닌 값)인 TYPE 의 자산 이름 목록이다.
 const forbidden = (page) => page.evaluate(() => {
   const app = window.netstorm, table = app._clientGuide.restrictions(), types = app._gameAssets.types(), names = [];
+  // 허용 표에서 0이 아닌 TYPE 번호와 이름을 모은다.
   for (let type = 0; type < table.length; type += 1) if (table[type] !== 0) names.push(`${type}:${types[type - 70]?.assetName ?? '?'}`);
   return names;
 });

@@ -6,12 +6,14 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CanonicalPacketReceiver, RawPacketDispatch, PacketRegistration 형식의 함수 본문이 있다.
 namespace netstorm::o {
 //원문함수주소표식과선택된실제본문을한번구성한뒤바꾸지않는다.
 CanonicalPacketReceiver::CanonicalPacketReceiver(std::uint32_t entry,Receive body):nativeEntry(entry),receive(std::move(body)) { if (!nativeEntry || !receive) throw std::invalid_argument("고정 Native receiver 정체성/본문 누락"); }
 //등록표가F에서G로바뀌어도이객체의저장된F만호출한다. 현재자료/Runtime선택은F본문의원래위치에남긴다.
 void CanonicalPacketReceiver::Invoke(std::uint32_t sender,PacketConnection* connection,std::span<const std::uint8_t> packet) const { receive(sender,connection,packet); }
 bool PacketPlayerActive(std::span<const std::uint8_t> fallback,const std::function<std::span<const std::uint8_t>()>& current,std::uint32_t owner) { const auto players=current ? current():fallback;if (players.size()!=9U*180U || owner>=9) throw std::out_of_range("송신의 실제 현재 Player9 물리 부족");return (players[owner*180U+0x50U]&1U)!=0; } //현재 base를 한 번 조회하고 active의 낮은BYTE만 읽으며 별도 known/phase 조건을 더하지 않는다.
+// 이 파일 안에서만 쓰는 도우미다: Length, RecordReceiverEntry.
 namespace {
 // 단일 패킷 헤더의 선언 길이 WORD다. caller가 최소 4바이트를 확인한 뒤 읽는다.
 std::uint16_t Length(std::span<const std::uint8_t> packet) { return static_cast<std::uint16_t>(packet[2]|(static_cast<std::uint16_t>(packet[3])<<8)); }
@@ -94,6 +96,7 @@ std::int32_t RawPacketDispatch::DeliverReceiver(std::uint32_t type,PacketConnect
     RecordReceiverEntry(hooks_,type,&connection,entry.canonicalReceive?entry.canonicalReceive->nativeEntry:0); // 이미 선택한 즉시F 진입만 세며 Canonical::Invoke에 중복 계수를 넣지 않는다.
     try { receive(connection.sender,connection,packet); }catch (...) { --connection.depth;throw; }--connection.depth;return 0;
 }
+// 건설 데이터 패킷(0x37)의 버전과 수신 처리기를 등록한다.
 void RegisterConstructionData(RawPacketDispatch& dispatch,RawConstructionData& data) {
     dispatch.Observe(0x37,{});dispatch.Version(0x37,1,0);
     // 원본 처리기의 sender/연결 인자는 건설 수신 몸체에서 사용하지 않는다.

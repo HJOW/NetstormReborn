@@ -16,6 +16,7 @@ function build(count, columns = 0, bounds = { left: 100, top: 50, right: 300, bo
         redraw: (...args) => log.push(['redraw', ...args]), notify: (...args) => log.push(['notify', ...args]), green: () => 0x1234, fill: (rect, color) => log.push(['fill', rect.left, rect.top, rect.right, rect.bottom, color]),
     };
     const gump = new MetaImageList(factory, hooks); gump.construct(1, columns); list.baseWidth = baseWidth; list.baseHeight = baseHeight;
+    // 지정한 개수만큼 객체를 10 단위 ID로 목록에 등록한다.
     for (let index = 0; index < count; index += 1) gump.add(1, { index }, 10 * (index + 1));
     log.length = 0; return { gump, list, log };
 }

@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawAiDryGeometry.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiFakeDryLog, AiFakeDryGlobals, AiFakeDryHooks 등 형식이 있다.
 namespace netstorm::o {
 //004105b0의 두 원래 알림을 구분한다.종류/owner는 실제 출력 시점의 값을 사용한다.
 enum class AiFakeDryLog { Discarded,Added };

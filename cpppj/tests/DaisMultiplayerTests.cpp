@@ -11,6 +11,7 @@ namespace { // 게임 계산을 기대값 생성기로 사용하지 않는 외�
 using namespace netstorm::o;
 struct RankProbe { // 한 현재 Core와 원문 최대랭크/장치 호출 순서를 보관한다.
     std::array<std::uint8_t,10> bytes{};std::int32_t maximum{9};std::vector<std::string> trace; // 실제 쓰기 대상과 독립 고정 입력이다.
+    // Core 조회·기술 갱신·안내 호출을 순서대로 기록하는 랭크 상승 훅을 돌려준다.
     LocalRankAdvanceHooks Hooks() {
         LocalRankAdvanceHooks h;h.core=[this] { trace.emplace_back("core");return std::span<std::uint8_t>(bytes); };h.maximumRank=[this] { trace.emplace_back("maximum");return maximum; };
         h.refreshRank=[this] { trace.emplace_back("prefix"); };h.clearTechnology=[this] { trace.emplace_back("clear"); };h.ensureBaseTechnology=[this](auto index) { trace.emplace_back("base"+std::to_string(index)); };

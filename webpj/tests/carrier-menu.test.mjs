@@ -25,7 +25,9 @@ function throws(action) {
 
 // 입력 열 위치이다(원문 22 DWORD). (2026-11-08 WB04-E96)
 const I = { Owner: 0, Local: 1, RawType: 2, Flags1: 3, Flags2: 4, Extra: 5, Ground: 6, Path: 7, Active: 8, Count: 9, ContentFlags: 10, ContentType: 11, X: 12, Y: 13, Limit: 14, Cost: 15, CdCost: 16, Sp: 17, Editor: 18, Blocked: 19, Building: 20, Mutation: 21 };
+// 문자열을 UTF-8 바이트의 16진 문자열로 바꾼다.
 const hex = (text) => Buffer.from(text, 'utf8').toString('hex');
+// 정수 표기를 부호 없는 32비트 수로 바꾼다.
 const numbers = (value) => Number(BigInt.asUintN(32, BigInt(value)));
 
 // 기대 메뉴를 계산하지 않고 실제 외부 효과와 콜백 변경만 제공하는 장면이다. (2026-11-08 WB04-E96)
@@ -39,6 +41,7 @@ function makeScene(row) {
         trace: [],
         points: 0
     };
+    // 관측 행의 1~22번 열을 입력 DWORD 목록에 담는다.
     for (let index = 1; index <= 22; index += 1) scene.input.push(numbers(row[index]));
     const input = scene.input;
     // 실제 클라이언트 번호 5..70 을 확보한다.

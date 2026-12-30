@@ -1,11 +1,13 @@
 using Netstorm.Client.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawRendererCloudsTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 구름 4칸 저장·시차 갱신·배경 선택을 대조한다.
 // 2026-11-26 1.066에서 R5-2d1용으로 추가했다.
 public sealed class RawRendererCloudsTests
 {
+    /// <summary>호출 순서를 기록하는 구름 대기열과 장치를 만든다.</summary>
     private static (RendererCloudQueue Queue, RendererCloudHooks Hooks, List<string> Calls) Scene()
     {
         var calls = new List<string>();

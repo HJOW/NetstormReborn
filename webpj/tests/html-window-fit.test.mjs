@@ -10,8 +10,11 @@ import { GumpTree, GumpTreeState } from '../www/ui/gump-tree.js';
 
 // 동일 비트의 float32와 원문DWORD 직렬화다.
 function fromBits(value) { const view = new DataView(new ArrayBuffer(4)); view.setUint32(0, value, true); return view.getFloat32(0, true); }
+// float 값의 32비트 패턴을 돌려준다.
 function bits(value) { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); }
+// 콜론으로 나열된 값을 숫자 배열로 바꾼다.
 const numbers = (value) => value === '' ? [] : value.split(':').map(Number);
+// 값 배열을 콜론으로 이어 쓴다.
 const pack = (values) => values.join(':');
 // 원문Gump의 같은9필드와 HTML부모의 같은6필드다.
 const KEYS = ['flags', 'depth', 'scale', 'baseWidth', 'baseHeight', 'width', 'height', 'x', 'y'];
@@ -24,6 +27,7 @@ function setFields(node, values) { KEYS.forEach((key, index) => { node[key] = in
 function fields(node) { return KEYS.map((key, index) => index < 2 ? node[key] >>> 0 : bits(node[key])); }
 // 현재 부모6필드를 같은 순서로 읽고 쓴다.
 function rootFields(node) { return ROOT_KEYS.map((key) => node[key] >>> 0); }
+// HTML 부모의 여섯 필드에 값을 순서대로 써 넣는다.
 function setRoot(node, values) { ROOT_KEYS.forEach((key, index) => { node[key] = values[index]; }); }
 
 // 각 입력행은 새 실제 노드와 독립 측정장치/현재메뉴를 사용한다. 기대배치는 오직 마지막 비교에서만 읽는다.

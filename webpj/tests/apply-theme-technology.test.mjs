@@ -43,6 +43,7 @@ test('theme 는 signed 32비트로 읽고 해당 원소가 없으면 아무것�
 
 test('실제 Session 경계가 하나라도 없으면 거부한다', () => {
     const base = session({ types: [] });
+    // 필수 Session 경계를 하나씩 빼고 기술 지급이 거부되는지 확인한다.
     for (const name of ['core', 'priests', 'createContained', 'currentTechnologyParent']) assert.throws(() => applyThemeTechnology({ ...base, [name]: undefined }, 0), /경계 필요/u, name);
     assert.throws(() => applyThemeTechnology(null, 0), /경계 필요/u);
 });

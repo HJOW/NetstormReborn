@@ -10,6 +10,7 @@ function put(bytes, at, value) { new DataView(bytes.buffer, bytes.byteOffset + a
 function fixture({ ownerIsMaster = true } = {}) {
     const records = Array.from({ length: 40 }, () => new Uint8Array(CHALLENGE_PARTICIPANT_BYTES)), battles = Array.from({ length: 10 }, () => new Uint8Array(0x158)), calls = [];
     const owner = ownerIsMaster ? 1 : 2;
+    // 방장과 참가자 두 기록에 구독자·좌석·방장 표시를 채운다.
     for (const [id, subscriber, seat, master] of [[1, 111, 2, true], [2, 222, 3, false]]) { const record = records[id]; put(record, 4, subscriber); put(record, 0xa4, 7); put(record, 0xa8, seat); record[0x64] = master ? 4 : 0; }
     put(battles[7], 0x38, 1); put(battles[7], 0x3c, 2);
     const server = { value: false }, cache = { value: 0 }, game = { player: { battleOwner: owner }, server: () => server };
@@ -29,6 +30,7 @@ test('방장은 구독자·전투·좌석이 맞는 참가자의 요청을 받�
 });
 
 test('좌석이 다르거나 방장이 아니면 거절(2)만 보내고 연결을 바꾸지 않는다', () => {
+    // 좌석 불일치와 방장 아님 두 경우를 차례로 확인한다.
     for (const [options, packet] of [[{}, request(0, { seat: 5 })], [{ ownerIsMaster: false }, request(0)]]) {
         const { client, calls } = fixture(options);
         receiveClientMetaGameLogin(client, 9, packet);

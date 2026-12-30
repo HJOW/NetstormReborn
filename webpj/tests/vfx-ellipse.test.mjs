@@ -73,10 +73,12 @@ test('VfxEllipse: 같은 인자는 같은 화면이고 네 대칭점이 같은 �
     }
     // 반경 한 쪽이 0 이면 (중심 − 반경)에서 (중심 + 반경)까지의 선이다: 가로 선(ry 0).
     const horizontal = draw({ rx: 6, ry: 0 });
+    // 가로 선의 모든 x 칸이 26~38에서만 칠해졌는지 확인한다.
     for (let x = 0; x < 64; x += 1) assert.equal(horizontal[24 * 64 + x], x >= 26 && x <= 38 ? 200 : 0, `가로 ${x}`);
     assert.equal(horizontal.reduce((sum, value) => sum + (value ? 1 : 0), 0), 13);
     const vertical = draw({ rx: 0, ry: 4 });
     assert.equal(vertical.reduce((sum, value) => sum + (value ? 1 : 0), 0), 9);
+    // 세로 선의 y 20~28 칸이 모두 칠해졌는지 확인한다.
     for (let y = 20; y <= 28; y += 1) assert.equal(vertical[y * 64 + 32], 200);
     // 두 반경이 모두 0 이면 한 점이다.
     const point = draw({ rx: 0, ry: 0 });
@@ -126,14 +128,19 @@ test('VfxEllipse: 큰 반경(1~24)과 여러 중심·클립에서 독립 BigInt 
     const clips = [{ left: 0, top: 0, right: 64, bottom: 48 }, { left: 10, top: 8, right: 50, bottom: 40 }];
     const centers = [{ x: 32, y: 24 }, { x: 5, y: 40 }, { x: 60, y: 3 }];
     let compared = 0;
+    // rx 1~24마다 참조 구현과 타원 그리기를 대조한다.
     for (let rx = 1; rx <= 24; rx += 1) {
+        // ry 1~24마다 참조 오프셋을 만들어 비교한다.
         for (let ry = 1; ry <= 24; ry += 1) {
             const offsets = referencePlot(rx, ry);
+            // 클립 사각형마다 같은 타원을 비교한다.
             for (const clip of clips) {
+                // 중심 위치마다 기대 화면을 만들어 비교한다.
                 for (const center of centers) {
                     const expected = new Uint8Array(64 * 48);
                     // 원문 네 대칭점의 순서(+x+y, +x−y, −x+y, −x−y)로 표면과 클립 안에만 찍는다.
                     for (const [ox, oy] of offsets) {
+                        // 네 대칭점 중 화면과 클립 안에 드는 곳만 기대 화면에 찍는다.
                         for (const [px, py] of [[center.x + ox, center.y + oy], [center.x + ox, center.y - oy], [center.x - ox, center.y + oy], [center.x - ox, center.y - oy]]) {
                             if (px >= Math.max(0, clip.left) && px < Math.min(64, clip.right) && py >= Math.max(0, clip.top) && py < Math.min(48, clip.bottom)) expected[py * 64 + px] = 77;
                         }
@@ -151,6 +158,7 @@ test('VfxEllipse: 큰 반경(1~24)과 여러 중심·클립에서 독립 BigInt 
     for (const [rx, ry] of [[-1, -2], [-3, -5], [-2, 4], [6, -1]]) {
         const offsets = referencePlot(rx, ry);
         const expected = new Uint8Array(64 * 48);
+        // 참조 오프셋의 네 대칭점을 화면 안에서 기대 버퍼에 찍는다.
         for (const [ox, oy] of offsets) for (const [px, py] of [[32 + ox, 24 + oy], [32 + ox, 24 - oy], [32 - ox, 24 + oy], [32 - ox, 24 - oy]]) if (px >= 0 && px < 64 && py >= 0 && py < 48) expected[py * 64 + px] = 77;
         const actual = new Uint8Array(64 * 48);
         drawVfxEllipse(actual, 64, 48, { left: 0, top: 0, right: 64, bottom: 48 }, { x: 32, y: 24 }, rx, ry, 77);
@@ -184,10 +192,13 @@ test('VfxEllipse: 빈 클립(너비 0 또는 높이 0)은 큰 반경이어도 �
 
 test('VfxEllipse: 반경 1~64 전 조합의 독립 참조 구현 대조(산술 시프트 부호 비트와 홀수 차분 포함)', () => {
     let compared = 0;
+    // rx 1~64 전체를 독립 참조 구현과 대조한다.
     for (let rx = 1; rx <= 64; rx += 1) {
+        // ry 1~64 마다 200×200 화면 결과를 비교한다.
         for (let ry = 1; ry <= 64; ry += 1) {
             const offsets = referencePlot(rx, ry);
             const expected = new Uint8Array(200 * 200);
+            // 타원 오프셋의 네 대칭점을 200×200 기대 버퍼에 찍는다.
             for (const [ox, oy] of offsets) for (const [px, py] of [[100 + ox, 100 + oy], [100 + ox, 100 - oy], [100 - ox, 100 + oy], [100 - ox, 100 - oy]]) if (px >= 0 && px < 200 && py >= 0 && py < 200) expected[py * 200 + px] = 5;
             const actual = new Uint8Array(200 * 200);
             drawVfxEllipse(actual, 200, 200, { left: 0, top: 0, right: 200, bottom: 200 }, { x: 100, y: 100 }, rx, ry, 5);

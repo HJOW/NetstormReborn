@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <iostream>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Event, Numbers.
 namespace {
 // 원본이 받은 인수의 전체DWORD와 순서를 남긴다.
 void Event(std::string& output,std::string_view name,std::initializer_list<std::uint32_t> values={}) {

@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Text;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 FortContent, FortObject, FortChunk 등 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>container 내용물 항목 하나</summary>
@@ -286,6 +287,7 @@ public sealed class FortFile
         int count = section[0];
         // 원본은 현재 타입마다 해시가 맞는 첫 파일 번호를 찾는다. 중복 파일 해시는 첫 번호에만 등록된다.
         var firstNumbers = new Dictionary<uint, int>();
+        // 구역의 4바이트 해시를 차례로 읽어 해시별 첫 파일 번호를 등록한다.
         for (int i = 0; i < count && 1 + i * 4 + 4 <= section.Length; i++)
         {
             firstNumbers.TryAdd(BinaryPrimitives.ReadUInt32LittleEndian(section[(1 + i * 4)..]), i);

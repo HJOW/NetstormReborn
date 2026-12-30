@@ -16,8 +16,11 @@ import { RawTerrainGrowth } from '../www/core/raw-terrain-growth.js';
 
 // 원본 관측 파일(originals 행만)을 읽는다. 파일이 없으면 null 이라 해당 검사를 건너뛴다. (2026-11-11 WB04-E292)
 const rowsOf = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name))?.filter((row) => row[0] === 'originals') ?? null;
+// 초기 지형 성장 관측 표의 originals 행이며, 파일이 없으면 null 이다.
 const GROWTH_ROWS = rowsOf('terraingrowth-x86.tsv');
+// 초기 지형 시드 관측 표의 originals 행이며, 파일이 없으면 null 이다.
 const SEED_ROWS = rowsOf('terrain-seed-x86.tsv');
+// 지형 아치 보조 함수 관측 표의 originals 행이며, 파일이 없으면 null 이다.
 const ARCH_ROWS = rowsOf('terrain-arch-helpers-x86.tsv');
 
 // 원본 RLE(`16진BYTE:길이` 쉼표 목록)를 전체 65,536BYTE 배열로 풀며 기대 지형을 새로 계산하지 않는다. (2026-11-11 WB04-E292)
@@ -125,6 +128,7 @@ function seedBounds(profile) {
 
 // Native 입력과 같은 청크 원시 바이트만 채우고 출력 지형은 생성하지 않는다(원본 +0 섬 BYTE 와 +5 record[3] 만 변경). (2026-11-11 WB04-E292)
 function seedChunks(chunks, profile, seed) {
+    // 지정한 칸의 청크에 섬 번호와 record[3] 바이트를 써 넣는 입력 도우미다.
     const add = (x, y, island, value) => {
         const chunk = chunks.at(x, y);
         chunk.island = island;
@@ -217,6 +221,7 @@ function archInput(context, profile) {
     context.regions.fill(9);
     // Native 와 같은 넓은 입력 칸 영역이다.
     for (let x = 48; x < 112; x += 1) {
+        // x 열마다 y 48~111 칸의 입력 지형 코드를 profile 패턴에 따라 정한다.
         for (let y = 48; y < 112; y += 1) {
             let code = 0x2e;
             if (profile === 0) code = (x === 70 && y === 70) ? 0x78 : 0x2e;
@@ -435,14 +440,17 @@ function deterministicGrow({ archipelago, regionByte, chunkIsland, bounds }) {
     const globals = new TerrainContextGlobals();
     const context = new RawTerrainContext('patch1078', 1, 127, { left: 4, top: 4, right: 6, bottom: 5 }, globals, noop);
     const chunks = new ChunkMap();
+    // 모든 청크의 섬 번호를 주어진 chunkIsland 값으로 맞춘다.
     for (const chunk of chunks.entries) chunk.island = chunkIsland;
     context.sharedArchipelagoMode().value = archipelago;
+    // 지도 bounds 의 네 값을 입력 bounds 로 덮어쓴다.
     for (let index = 0; index < 4; index += 1) context.map.bounds[index] = bounds[index];
     context.codes[80 * 256 + 80] = 0x78;
     context.regions[80 * 256 + 80] = regionByte;
     const growth = new RawTerrainGrowth(context, chunks, globals);
     growth.growRectangle((regionByte << 24) >> 24, { left: 5, top: 5, right: 5, bottom: 5 }, 8, { value: 1 });
     const filled = [];
+    // 중심 주변 5×5 칸에서 코드 0x78로 자란 칸의 좌표를 모은다.
     for (let x = 78; x <= 82; x += 1) for (let y = 78; y <= 82; y += 1) if (context.codes[x * 256 + y] === 0x78) filled.push(`${x},${y}`);
     return filled;
 }
@@ -476,6 +484,7 @@ test('초기 지형 성장의 연속 실패 한계는 성공마다 재설정된�
     const seed = { value: 20261111 };
     new RawTerrainGrowth(context, new ChunkMap(), globals).growRectangle(0, { left: 4, top: 4, right: 5, bottom: 5 }, 100000, seed);
     let count = 0;
+    // 256×256 지도 전체에서 코드 0x78인 칸 수를 센다.
     for (let x = 0; x < 256; x += 1) for (let y = 0; y < 256; y += 1) if (context.codes[x * 256 + y] === 0x78) count += 1;
     assert.equal(count, 289);
     // 포화한 창은 63..79 칸이다.
@@ -495,15 +504,18 @@ test('초기 지형 RemoveSparse 의 결과에는 임계 이하 칸이 남지 �
     for (const density of [45, 55, 62, 70]) {
         const globals = new TerrainContextGlobals();
         const context = new RawTerrainContext('patch1078', 1, 127, { left: 4, top: 4, right: 6, bottom: 5 }, globals, noop);
+        // 62~97 × 62~81 영역을 density 확률로 0x78, 나머지는 0x2e로 무작위 채운다.
         for (let x = 62; x <= 97; x += 1) for (let y = 62; y <= 81; y += 1) context.codes[x * 256 + y] = random(100) < density ? 0x78 : 0x2e;
         const before = countX(context.codes);
         new RawTerrainGrowth(context, new ChunkMap(), globals).removeSparse();
         removedTotal += before - countX(context.codes);
         // 내부(left+1..right-2, top+1..bottom-2)의 모든 x 칸이 임계를 넘는다.
         for (let x = 65; x <= 94; x += 1) {
+            // x 열마다 안쪽 y 칸을 돌며 남은 0x78 칸의 이웃 가중치가 임계를 넘는지 확인한다.
             for (let y = 65; y <= 78; y += 1) {
                 if (context.codes[x * 256 + y] !== 0x78) continue;
                 let weight = 0;
+                // 여덟 이웃 중 0x78인 칸의 가중치를 합산한다. 직선 이웃은 2, 대각선은 1이다.
                 for (const [dx, dy, w] of [[0, -1, 2], [1, -1, 1], [1, 0, 2], [1, 1, 1], [0, 1, 2], [-1, 1, 1], [-1, 0, 2], [-1, -1, 1]]) if (context.codes[(x + dx) * 256 + (y + dy)] === 0x78) weight += w;
                 assert.ok(weight > 4, `density ${density} ${x},${y} 가중치 ${weight}`);
             }
@@ -561,10 +573,12 @@ test('초기 지형 빈틈 보정은 현재 bounds 안쪽 칸만 대상으로 �
 
 // 일반 성장은 청크 섬 번호가 0..99 인 것만 받고(그 밖은 방문 배열 밖이라 거부), 현재 noRegion 은 signed 로 비교한다. (2026-11-11 WB04-E292)
 test('초기 지형 일반 성장은 섬 번호 범위를 검사하고 noRegion 을 signed 로 비교한다', () => {
+    // noRegion 과 섬 번호를 지정해 (3,3) 청크를 갖춘 성장 객체를 만든다.
     const make = (noRegion, island) => {
         const globals = new TerrainContextGlobals({ noRegion });
         const context = new RawTerrainContext('patch1078', 1, noRegion, { left: 3, top: 3, right: 4, bottom: 4 }, globals, noop);
         const chunks = new ChunkMap();
+        // 모든 청크의 섬 번호를 noRegion 의 하위 바이트로 초기화한다.
         for (const chunk of chunks.entries) chunk.island = noRegion & 0xff;
         const chunk = chunks.at(3, 3);
         chunk.island = island;

@@ -82,6 +82,7 @@ public sealed class KeepIslandDistortion
         for (int index = 0; index < map.Length; index++)
         {
             uint color = logical[index];
+            // 색의 한 채널을 지정 색과 Mix 비율로 섞은 값을 돌려준다.
             int Blend(int channel, int shift) => Round((color >> shift & 255) * (1 - look.Mix) + channel * look.Mix);
             uint found = PaletteSearch.FindPaletteColor(logical, Blend(look.Red, 0), Blend(look.Green, 8), Blend(look.Blue, 16));
             map[index] = index == Transparent || found == Transparent ? (byte)index : (byte)found;

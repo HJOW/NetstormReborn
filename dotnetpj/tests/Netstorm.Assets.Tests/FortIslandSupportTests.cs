@@ -1,3 +1,4 @@
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortIslandSupportTests 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>저장된 받침 논리 칸과 원본 소유자색 프레임 선택을 검증한다.</summary>

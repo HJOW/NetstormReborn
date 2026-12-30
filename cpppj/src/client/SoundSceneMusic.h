@@ -9,6 +9,7 @@
 #include <functional>
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 SceneMusicState, SceneMusicHooks, SceneMusic 형식이 있다.
 namespace netstorm::client {
 // 장면별로 요청하는 곡 이름이다. 이름 비교는 ASCII 대소문자를 구분하지 않으며 파일 이름은 원본 철자를 그대로 쓴다.
 //   kMenuMusic         전투 밖(메인 메뉴 등)과 전투 결과 뒤 복귀

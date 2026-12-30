@@ -6,6 +6,7 @@
 #include "o/SquidReward.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TempleRitualState, TempleRitualPoint, TempleRitualHooks 등 형식이 있다.
 namespace netstorm::o {
 class SquidFactory; // 같은 실제 풀에 Rune 생성자를 적용하는 기존Factory다.
 class SquidOwner; // Rune의 공통가상+0x74 몸체를 재사용한다.
@@ -38,7 +39,7 @@ struct TempleRitualHooks {
     std::function<void(std::string_view,std::string_view,std::uint32_t)> assertion; // PATCH isVoid 진단이 정상 복귀하면 plain extra 쓰기/소유자/Pop을 계속한다.
 };
 // 기존 실제 Footprint/방향 프레임/최대HP/사제 의식 동작을 같은 풀에서 재사용한다.
-// 사용: PathCleanup의 ritual 경계와 신전0x307 후속에서 Ritual을 호출한다. 하위 효과와 참조는 더 오래 살아야 한다.
+// 사용: PathCleanup의 ritual 경계와 신전0x307 뒤처리에서 Ritual을 호출한다. 하위 효과와 참조는 더 오래 살아야 한다.
 class RawTempleRitual {
 public:
     // 표/프레임/SHP/spot은 원본 타입 인덱스와 같은 목록이며 다른 풀/해시 연결은 거부한다.

@@ -78,6 +78,7 @@ public sealed class FrameInterpolation
         {
             // 색 번호 그림이 같으면 팔레트 효과만 보간하고 가짜 이동을 만들지 않는다.
             _kind = MidpointKind.Average;
+            // 모든 화소를 앞 그림과 현재 그림의 평균색으로 채운다.
             for (int index = 0; index < count; index++) _midpoint[index] = Average(_previous[index], _current[index]);
             return;
         }
@@ -95,11 +96,13 @@ public sealed class FrameInterpolation
     /// <remarks>2026-12-25 DN-ENH-2에서 「향상된 에셋」과 「출력 프레임 향상」을 함께 켤 때 선명도가 번갈아 바뀌지 않도록 추가했다.</remarks>
     public void ScaledMidpoint(uint[] previous, uint[] current, uint[] output)
     {
+        // 두 배 그림의 확대 배율이다.
         const int scale = EnhancedLayer.Scale;
         int width = Width * scale, height = Height * scale, count = width * height;
         if (count == 0 || current.Length != count || output.Length != count || _kind != MidpointKind.Copy && previous.Length != count)
             throw new ArgumentException("향상 중간 그림의 크기 오류");
         if (_kind == MidpointKind.Copy) { current.CopyTo(output, 0); return; }
+        // 두 배 그림에서 이동 흐름을 적용하는 격자 한 변의 화소 수다.
         const int block = Block * scale;
         int columns = (Width + Block - 1) / Block;
         // 격자 행마다 자기 출력 행만 쓴다.
@@ -291,6 +294,7 @@ public sealed class FrameInterpolation
     /// <summary>화면 전체가 함께 움직일 때의 이동을 드문 표본으로 예측한다.</summary>
     private static Flow GlobalFlow(uint[] source, uint[] target, int width, int height)
     {
+        // 32행 간격 등의 표본 화소로 이동 흐름 후보의 색 차이 합을 구한다.
         uint SampleCost(Flow flow, uint maximum)
         {
             uint sum = 0;
@@ -309,18 +313,22 @@ public sealed class FrameInterpolation
         Flow best = default;
         uint minimum = SampleCost(best, uint.MaxValue);
         if (minimum == 0) return best;
+        // 후보 흐름의 차이가 지금 최솟값보다 작으면 최적 흐름으로 바꾼다.
         void Try(Flow flow)
         {
             uint value = SampleCost(flow, minimum);
             if (value < minimum) { minimum = value; best = flow; }
         }
         // 작은 이동을 1픽셀 단위로 찾는다.
+        // 가로세로 ±4화소 범위의 작은 이동을 1화소 간격으로 시험한다.
         for (int y = -4; y <= 4; y++) for (int x = -4; x <= 4; x++) Try(new(x, y));
         if (minimum == 0) return best;
         // 방향키 32픽셀 이동을 포함한 큰 카메라 이동이다.
+        // ±32화소 범위를 4화소 간격으로 훑어 큰 카메라 이동을 찾는다.
         for (int y = -32; y <= 32; y += 4) for (int x = -32; x <= 32; x += 4) Try(new(x, y));
         Flow center = best;
         // 큰 이동 주변을 다듬는다.
+        // 찾은 큰 이동 주변 ±3화소를 1화소 간격으로 다듬는다.
         for (int y = -3; y <= 3; y++) for (int x = -3; x <= 3; x++) Try(new(center.X + x, center.Y + y));
         return best;
     }

@@ -3,6 +3,7 @@ using System.Text;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortTypeNamesLoadTests, TypesStop, TypesDevices 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -27,8 +28,11 @@ public sealed class FortTypeNamesLoadTests
     /// <param name="mode">입력 종류 번호다.</param>
     private static uint[] StoredHashes(uint mode)
     {
+        // 이름 "alpha"에 해당하는 저장 해시 값이다.
         const uint alpha = 0x68706ca2;
+        // 이름 "beta"에 해당하는 저장 해시 값이다.
         const uint beta = 0x61746542;
+        // 최상위 비트 처리를 확인하는 데 쓰는 해시 값이다.
         const uint signed = 0x7e8040ff;
         return mode switch
         {
@@ -84,6 +88,7 @@ public sealed class FortTypeNamesLoadTests
     /// <param name="value">쓸 값이다.</param>
     private static void TypesPut(Span<byte> bytes, int offset, uint value)
     {
+        // DWORD를 4바이트 리틀 엔디언으로 쓴다.
         for (int index = 0; index < 4; index++)
         {
             bytes[offset + index] = (byte)(value >> (index * 8));
@@ -96,6 +101,7 @@ public sealed class FortTypeNamesLoadTests
     /// <param name="bytes">관측할 바이트다.</param>
     private static string TypesHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder result = new();
         // 한 BYTE의 두 글자 표현이다
@@ -244,6 +250,7 @@ public sealed class FortTypeNamesLoadTests
                 TypesPut(Streams[index], 4, position);
                 TypesPut(Streams[index], 8, end);
                 TypesPut(Streams[index], 12, BufferBytes);
+                // 버퍼를 위치별 NUL이 아닌 값으로 채운다.
                 for (int address = 0; address < BufferBytes; address++)
                 {
                     Data[index][address] = (byte)(0xa0 + address + index * 7); // NUL이 아닌 주변 입력도 보존한다
@@ -251,6 +258,7 @@ public sealed class FortTypeNamesLoadTests
                 if (position < BufferBytes)
                 {
                     Data[index][(int)position] = (byte)stored;
+                    // 저장 개수만큼 항목을 버퍼 범위 안에 써 넣는다.
                     for (uint number = 0; number < stored; number++)
                     {
                         ulong target = (ulong)position + 1 + number * 4u;
@@ -264,6 +272,7 @@ public sealed class FortTypeNamesLoadTests
             // 새 할당도 원본이 0으로 만들기 전에는 독립 비영 입력을 가진다
             for (int index = 0; index < Blocks.Length; index++)
             {
+                // 블록마다 255바이트를 고유한 값으로 채운다.
                 for (int address = 0; address < 255; address++)
                 {
                     Blocks[index][address] = (byte)(0x60 + (index + 1) * 11 + address);

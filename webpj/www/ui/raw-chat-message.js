@@ -14,6 +14,7 @@ function need(hook) { if (typeof hook !== 'function') throw new Error('Chat 본�
 // 명시 물리 안의 첫 NUL 까지를 바이트 문자열로 읽는다(NUL 이 없으면 RangeError, C++ out_of_range).
 function text(bytes) {
     const end = bytes.indexOf(0); if (end < 0) throw new RangeError('Chat 본문의 실제 NUL 물리 없음');
+    // NUL 앞까지의 본문 바이트를 문자열로 옮긴다.
     let value = ''; for (let index = 0; index < end; index += 1) value += String.fromCharCode(bytes[index]);
     return value;
 }

@@ -11,6 +11,7 @@ namespace Netstorm.Client.Host;
 /// <param name="CellY">반올림한 지도 칸 세로다.</param>
 public readonly record struct CursorProbeResult(bool Legal, int CellX, int CellY);
 
+/// <summary>제품의 한 게임 세션을 담당하는 부분 클래스다.</summary>
 public sealed partial class HostSession
 {
     /// <summary>논리 마우스 좌표에 미리보기를 둘 때의 배치 허용을 게임 상태를 바꾸지 않고 계산한다. 집은 것이 없으면 null이다.</summary>

@@ -5,6 +5,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 ClientLocalServerDiscoveryHooks, ClientLocalServerDiscovery 형식이 있다.
 namespace Netstorm.Client;
 
 // 004b8a10 로컬 서버 발견이 선택한 효과의 실제 외부 장치다.

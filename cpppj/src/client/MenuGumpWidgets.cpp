@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MenuGumpWidgets 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Ftol, Subtract, Limit.
 namespace {
 // 원본 두 가상 표와 정상 생성/입력/방향/장식 비트다. 주소는 호스트에서 실행하지 않는다.
 constexpr std::uint32_t kVtable=0x0050c6f0,kCdVtable=0x00501fa0,kBackground=0x03e00000;

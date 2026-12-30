@@ -162,6 +162,7 @@ TEST_CASE(KnownBug_NB23_SparseTileCodeFallsBackToAllCandidates) {
     const RiftTypeFrames frames(codes);
     // 후보가 부족한 코드는 모든 theme에서 예외 없이 그 코드의 후보 안에서 고른다.
     for (int theme = 0; theme < 4; ++theme)
+        // 각 theme에서 난수 선택을 40번 반복해 후보 범위를 벗어나지 않는지 확인한다.
         for (int round = 0; round < 40; ++round) {
             const auto chosen = ChooseTerrainFrame(frames, {'B', 'A', 0, 0}, theme, random);
             CHECK(chosen >= 0 && chosen < 5);

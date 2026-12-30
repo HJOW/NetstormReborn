@@ -217,10 +217,13 @@ export class RawCampaignFactoryDisplay {
     }
     // 21차 캠페인의 적 겉모습(KeepIslandDistortion)을 연결한다. 연결하지 않은 다른 미션의 그리기는 그대로다. (2026-12-29 E3057)
     #distortion = null; #logical = null;
+    // 적 겉모습 왜곡 장치를 연결하고, 논리 팔레트가 이미 있으면 바로 전달한다.
     bindDistortion(distortion) { this.#distortion = distortion; if (this.#logical) distortion?.setPalette(this.#logical); }
+    // 현재 연결된 겉모습 왜곡 장치를 돌려준다.
     distortion() { return this.#distortion; }
     // 21차 캠페인에서 업그레이드 중인 유닛의 판정 함수를 연결한다. 다른 미션은 null 이다. (2026-12-29 E3066)
     #upgrading = null;
+    // 업그레이드 중인 유닛인지 판정하는 함수를 연결한다.
     bindUpgrading(upgrading) { this.#upgrading = upgrading; }
     // 현재 메타 장치만 설치하며 설치 자체는 그림/선택을 실행하지 않는다.
     bindMetaPixels(draw) { if (typeof draw !== 'function') throw new TypeError('현재 메타 선택 픽셀 장치 누락'); this.#metaPixels = draw; return () => { if (this.#metaPixels === draw) this.#metaPixels = null; }; }

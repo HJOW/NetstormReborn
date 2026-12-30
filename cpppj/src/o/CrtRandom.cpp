@@ -1,6 +1,7 @@
 // unsigned32 감김으로 원본 CRT의 idiv 이전15비트 값을 보존한다.
 #include "o/CrtRandom.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CrtRandom 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 원본 __getptd가 만드는 첫 holdrand 또는 명시 srand 상태를 받는다.
 CrtRandom::CrtRandom(std::uint32_t state):state_(state) {}

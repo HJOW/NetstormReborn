@@ -1,6 +1,7 @@
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // AI 이동(경로 조회·정지)을 같은 실제 본체·TYPE·이웃·내용물에 연결한다.
@@ -17,10 +18,10 @@ public sealed partial class HostSession
     private RawCarrierTarget? _aiCarrierTarget;
     /// <summary>같은 실제 Dais 의식에 희생 요청 본체를 연결한다. 이동 장치 조립 전에는 null이다.</summary>
     private RawPriestSacrificeRequest? _aiSacrificeRequest;
-    /// <summary>같은 실제 Dais 의식의 희생 음악 요청 장치다. 바인딩 전에는 null이며 장면 음악은 Game 계층에서 잇는다.</summary>
+    /// <summary>같은 실제 Dais 의식의 희생 음악 요청 장치다. 바인딩 전에는 null이며 장면 음악은 Game 계층이 묶는다.</summary>
     /// <remarks>2026-12-10 2.002에서 R6-live4c35 의식 음악 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 160행의 request music 조립이다.</remarks>
     private Action<string>? _aiSacrificeMusic;
-    /// <summary>같은 세션 수송 서비스의 이동 요청 송신 장치다. 바인딩 전에는 null이며 실제 R11 수송 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 수송 서비스의 이동 요청 송신 장치다. 바인딩 전에는 null이며 실제 송신은 Game 계층이 묶는다.</summary>
     /// <remarks>2026-12-13 2.007에서 R6-live4c40 이동 송신 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2963행의 hooks send 조립이다.</remarks>
     private Action<int, byte[]>? _aiMoveSendRequest;
     /// <summary>같은 실제 귀환·간헐천 목록과 경로 시각에 귀환 선택 본체를 연결한다. 이동 장치 조립 전에는 null이다.</summary>
@@ -59,7 +60,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 실제 Dais 의식의 희생 음악 요청기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="music">같은 장면 음악에 같은 이름으로 요청하는 실제 장치다.</param>
-    /// <remarks>2026-12-10 2.002에서 R6-live4c35 의식 음악 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 160행의 request music 조립이다. 장면 음악 본체 연결은 Game 계층 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-10 2.002에서 R6-live4c35 의식 음악 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 160행의 request music 조립이다. 장면 음악 본체는 Game 계층이 묶는다.</remarks>
     public void BindAiSacrificeMusicRequest(Action<string> music)
     {
         ArgumentNullException.ThrowIfNull(music);
@@ -73,7 +74,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 수송 서비스의 이동 요청 송신기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="send">같은 수송에 대상과 패킷을 보내는 실제 장치다.</param>
-    /// <remarks>2026-12-13 2.007에서 R6-live4c40 이동 송신 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2963행의 hooks send 조립이다. 실제 R11 수송 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.007에서 R6-live4c40 이동 송신 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2963행의 hooks send 조립이다. 실제 송신은 Game 계층이 묶는다.</remarks>
     public void BindAiMoveSendRequest(Action<int, byte[]> send)
     {
         ArgumentNullException.ThrowIfNull(send);
@@ -88,7 +89,7 @@ public sealed partial class HostSession
     /// <summary>같은 세션 수송 서비스로 이동 요청을 송신한다. 바인딩 전에는 명시 오류다.</summary>
     /// <param name="target">보낼 대상 값이다. 원본 이동 송신은 9를 쓴다.</param>
     /// <param name="packet">보낼 18바이트 이동 패킷이다.</param>
-    /// <remarks>2026-12-13 2.007에서 R6-live4c40 이동 송신 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2963행의 hooks send 조립이다. 이동 송신 갈고리와 검사가 같은 진입점을 공유하며 실제 R11 수송 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.007에서 R6-live4c40 이동 송신 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2963행의 hooks send 조립이다. 이동 송신 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
     public void SendAiMoveRequest(int target, byte[] packet)
     {
         ArgumentNullException.ThrowIfNull(packet);
@@ -101,7 +102,7 @@ public sealed partial class HostSession
     /// <remarks>2026-12-10 1.975에서 R6-live4c8 이동 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2960~2965행의 이동 조립이다.
     /// 이동 TYPE(실제 사제 월드 선택과 같은 GameAux 공유 상자)·종속 조회(실제 내용물 조회)·발자국(실제 이웃)·거리(실제 발자국 거리)·로그(실제 로그)는 실제 장치에 잇고,
-    /// 대상 접근·희생·경로 시작·이름은 같은 실제 운반 대상·희생 요청·경로 시작·객체 이름 장치에 잇는다. 송신은 2026-12-13 2.007에서 같은 세션 수송 바인딩에 이었고 실제 R11 수송 본체는 후속에서 잇는다.
+    /// 대상 접근·희생·경로 시작·이름은 같은 실제 운반 대상·희생 요청·경로 시작·객체 이름 장치에 잇는다. 송신은 2026-12-13 2.007에서 같은 세션 수송 바인딩에 이었다.
     /// 보드·헤더는 호출 경로(ToPoint/ToTarget/Home)에서만 쓰므로 최소값으로 둔다.</remarks>
     private void BuildAiMovementDevice(IReadOnlyList<OriginalTypeRecord> types, Action<int, uint> destroy)
     {

@@ -42,6 +42,7 @@ export class TextClipboard {
                 let index = 0;
                 // strncpy 와 같은 첫 NUL 뒤 0 padding 이며 capacity 이하 바이트만 복사한다(source 가 짧으면 NUL 로 본다).
                 for (; index < output.length && source[index]; index += 1) output[index] = source[index];
+                // 복사하고 남은 출력 버퍼를 0으로 채운다.
                 for (; index < output.length; index += 1) output[index] = 0;
                 need(this.#devices.unlock)(handle);
             }

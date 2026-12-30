@@ -26,6 +26,7 @@ async function until(readValue) { const deadline=performance.now()+10000;while(p
 // 실제 owner/외부 socket과 수락된 socket 모두를 먼저 닫고 OS 반납을 함께 기다린다.
 async function actual(t,callback) {
     const devices=[],state=createRootConnectionState(),make=()=>{const socket=new RootSocketDevice();devices.push(socket);return socket;},transport=new RootTransceiverTransport(state,createRootNetworkState(),{now:()=>1,captureNow:()=>1,record:()=>{},assertion:()=>{throw new Error('unexpected assert');},log:()=>{}},{createSocket:make}),bytes=new Uint8Array(8),login=new RootLoginRequest(state,transport,{bytes:()=>bytes},{localAddress:()=>address(),log:()=>{},login:callback});state.modeFlags=6;state.challengeStateCount=2;state.challenges[1]=11;put(bytes,4,1);login.install();
+    // 종료 때 로그인과 전송을 반납하고 모든 소켓의 닫힘을 기다리도록 예약한다.
     t.after(async()=>{login.dispose();transport.dispose();for(const socket of devices)socket.close();await Promise.all(devices.map((socket)=>socket.waitClosed()));});const id=await transport.listen(0),listener=state.transceivers[id],local=transport._get(listener).socket.localAddress(),peer=make();assert.equal(await peer.connectStream(address('127.0.0.1').map((value,at)=>at===2?local[2]:at===3?local[3]:value)),true);await until(async()=>{await transport.receiveOne(listener);return state.pending[1];});const pending=state.pending[1],node=transport._get(pending);devices.push(node.socket);return{state,transport,login,bytes,peer,pending,node,devices};
 }
 

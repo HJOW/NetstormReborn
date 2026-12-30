@@ -63,6 +63,7 @@ def render_markdown(source):
             flush()
             close_list()
             code_lines = []  # 코드 블록은 링크나 강조를 해석하지 않는다.
+            # 닫는 울타리를 만날 때까지 코드 블록의 줄을 그대로 모은다.
             while index < len(lines) and not lines[index].startswith("```"):
                 code_lines.append(lines[index])
                 index += 1
@@ -74,6 +75,7 @@ def render_markdown(source):
             flush()
             close_list()
             table = [line]
+            # 세로줄로 시작하는 연속된 줄을 표의 행으로 모은다.
             while index < len(lines) and lines[index].startswith("|"):
                 table.append(lines[index])
                 index += 1
@@ -148,6 +150,7 @@ def check_links(directory):
         pages[file.resolve()] = parser
     count = 0  # 실제 존재를 검사한 로컬 참조 수다.
     for file, parser in pages.items():  # 외부 링크는 내려받지 않으며 로컬 자산만 확인한다.
+        # 페이지의 링크 대상 중 로컬 참조의 실제 존재를 확인한다.
         for target in parser.targets:
             url = urlsplit(target)
             if url.scheme:

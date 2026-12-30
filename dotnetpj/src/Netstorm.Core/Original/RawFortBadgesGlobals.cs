@@ -1,3 +1,4 @@
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortBadgesGlobalsShape, RawFortBadgesGlobals, FortBadgesGlobalsOwner 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
@@ -115,6 +116,7 @@ public static class RawFortBadgesGlobals
             {
                 // NUL·뒤 일곱 행은 앞선 원본 0 구성으로 남긴다
                 string line = rows[row];
+                // 초기 문자 행의 글자를 배지 기록의 해당 행에 옮긴다.
                 for (int column = 0; column < line.Length; column++)
                 {
                     records[at + 4 + row * 15 + column] = (byte)line[column];

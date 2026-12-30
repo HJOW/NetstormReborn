@@ -16,6 +16,7 @@
 #include <utility>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: CleanupStop, CleanupDevice.
 namespace {
 using namespace netstorm::o;
 constexpr std::array<std::uint32_t,3> kCleanupPlayers{0x12200000,0x12202000,0x12204000}; //격리PE의세실제Player물리식별자다.
@@ -167,6 +168,7 @@ struct CleanupDevice {
     // 원문이기록한각범위의전체실제BYTE를littleendian으로출력한다.
     std::string RawGlobals() const {
         std::string text; //실제필드별폭을그대로연결한다.
+        // 주소·폭 목록에 따라 전역 값을 원문 폭 그대로 16진 문자열로 잇는다.
         for (const auto& [address,width]:fields) {
             if (width==10) { text+=CleanupHex(cached);continue; }
             for (std::size_t offset=0;offset<width;) { //연속22DWORD도같은개별현재필드를읽는다.

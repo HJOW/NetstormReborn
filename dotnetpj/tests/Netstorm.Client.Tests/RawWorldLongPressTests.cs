@@ -2,6 +2,7 @@
 using Netstorm.Client.Display;
 using Netstorm.Client.Input;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawWorldLongPressTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // cpppj UberGump::LongPressAt의 월드 갈래(2001~2003행)를 DN 순수 조회로 옮긴다.

@@ -10,6 +10,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DeviceMock, PlaySink.
 namespace {
 // 판본별 입력 수(연산 묶음 1,065 + 월드→화면 399 + 화면 점 3,360)와 원본 실행기의 가짜 버퍼 값(기준 + 16 × 순번)이다.
 constexpr std::size_t kCases=4824;

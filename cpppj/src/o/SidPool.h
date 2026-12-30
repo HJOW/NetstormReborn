@@ -8,6 +8,7 @@
 #include <string_view>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 Sid, SidLayout, SidDeletion 등 형식이 있다.
 namespace netstorm::o {
 class SquidFactory;
 class SquidUnpop;
@@ -58,7 +59,9 @@ public:
     std::span<std::uint8_t> AllocatedBytes(Sid sid);
     // 슬롯·풀·삭제 기록을 읽기 전용으로 제공한다. 32비트 원본 포인터를 호스트 포인터로 해석하지 않는다.
     std::span<const std::uint8_t> Slot(Sid sid) const;
+    // 풀 전체의 raw 바이트를 읽기 전용으로 돌려준다.
     std::span<const std::uint8_t> Bytes() const;
+    // 클라이언트 또는 서버 구역의 삭제 기록을 돌려준다.
     std::span<const SidDeletion> Deletions(bool client) const;
     // 검증과 후속 어댑터에 필요한 판본별 경계·카운터·머리/꼬리를 반환한다.
     SidLayout Layout() const;
@@ -66,12 +69,17 @@ public:
     bool IsServer() const;
     // 타입 표와 같은 판본의 생성자/가상 배치를 사용하도록 판본을 반환한다.
     OriginalEdition Edition() const;
+    // 풀의 SID 용량을 돌려준다.
     std::uint32_t Capacity() const;
     const std::uint32_t& CapacityValue() const; //005c847c의 같은 현재 DWORD를 빌린다. Reset 뒤에도 값 사본을 유지하지 않는 진단용이다.
+    // 풀의 남은 빈 슬롯 수를 돌려준다.
     std::uint32_t FreeCount() const;
+    // 예측 할당에 쓰는 커서 위치를 돌려준다.
     std::uint32_t PredictableCursor() const;
     std::uint32_t& PredictableCursorValue(); //005424b0의 같은 현재 카운터를 Login/metadata에 빌린다. 별도 동기화 사본을 만들지 않는다.
+    // 클라이언트 또는 서버 구역의 첫 빈 SID를 돌려준다.
     Sid FirstFree(bool client) const;
+    // 클라이언트 또는 서버 구역 빈 목록의 꼬리 SID를 돌려준다.
     Sid Tail(bool client) const;
 private:
     // Take는 free 슬롯도 받되 풀 목록/카운터를 고치지 않으므로 전용 어댑터만 raw 접근을 허용한다.
@@ -98,6 +106,7 @@ private:
     friend class RawSquidDestroy; // 실제 PATCH 공통 삭제는 free 진단보다 먼저 같은 물리 슬롯의 dead 비트를 쓴다.
     // 원본 short next 필드를 little endian으로 읽거나 쓴다. serverHead는 0번 슬롯+14의 겹친 객체다.
     std::uint16_t ReadNext(std::size_t offset) const;
+    // 원본 short next 필드를 offset에 little endian으로 써넣는다.
     void WriteNext(std::size_t offset,std::uint16_t next);
     // 슬롯 주소 산술을 수행하기 전에 번호 범위를 검사한다.
     std::size_t Offset(Sid sid) const;

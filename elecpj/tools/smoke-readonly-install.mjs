@@ -39,18 +39,22 @@ function snapshot(directory, base = directory) {
 
 assert.equal(process.platform, 'win32', 'NTFS 권한 검사는 Windows에서 실행한다.');
 assert.equal(path.dirname(output), path.join(root, 'out'));
+// 설치 복사본의 쓰기 차단 권한을 적용했는지 기억해 정리 때 쓴다.
 let prepared = false;
 try {
     // 실행에 필요한 파일만 별도 복사한다. node_modules와 사용자 자료는 설치 복사본에 넣지 않는다.
     for (const relative of ['elecpj/main', 'elecpj/preload', 'elecpj/app', 'elecpj/package.json', 'webpj/www/data', 'fonts']) {
+        // 복사할 항목이 설치 복사본에 놓일 대상 경로이다.
         const destination = path.join(install, relative);
         fs.mkdirSync(path.dirname(destination), { recursive: true });
         fs.cpSync(path.join(repo, relative), destination, { recursive: true, dereference: true });
     }
+    // 쓰기를 막기 전 설치 폴더의 상태이며 실행 뒤 변경 여부를 비교한다.
     const before = snapshot(install);
     setAcl('Prepare'); prepared = true;
     assert.throws(() => fs.writeFileSync(path.join(install, 'write-probe.txt'), '쓰기 차단 확인'), (error) => ['EACCES', 'EPERM'].includes(error.code));
     report.readonly = true;
+    // 읽기 전용 설치본을 대상으로 Electron 저장 검사를 별도 프로세스로 실행한다.
     const run = spawnSync(process.execPath, [path.join(root, 'tools', 'smoke-electron.mjs'), path.join(output, 'Run')], { env: { ...process.env, NETSTORM_SHELL_APP_ROOT: appRoot, NETSTORM_SHELL_STORAGE_ONLY: '1' }, encoding: 'utf8', windowsHide: true, timeout: 360000 });
     fs.writeFileSync(path.join(output, 'run.txt'), (run.stdout || '') + (run.stderr || ''));
     if (run.error) throw run.error;

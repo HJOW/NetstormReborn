@@ -23,7 +23,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidPostPopList, SquidPostPop 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Vtable, Append, Wrapped.
 namespace {
 // raw 상태/extra 필드와 후처리 분기의 원본 마스크다.
 constexpr std::uint8_t kFree=1,kContained=8,kAbstractBuried=9;

@@ -59,6 +59,7 @@ const baseInput = (overrides = {}) => {
 
 // cpppj `DamageablePostReplayScene`: 원본 fixture 의 효과/전체 raw 저장소를 계산 없이 문자열로 보존하는 장면이다. 풀 번호 5..127 을 확보한다. (2026-11-10 WB04-E253)
 class PostScene {
+    // 삭제 후처리 재생에 쓰는 풀·해시·타입·프레임 표를 준비한다.
     constructor() {
         this.pool = new SidPool(32768, { server: false });
         this.hash = new SquidHash();
@@ -159,6 +160,7 @@ class PostScene {
 
     // 관찰한 모든 경계와 현재 raw 후보를 원본 행 형식 그대로 직렬화한다.
     eventsText() { return this.events.length ? this.events.join(';') : '-'; }
+    // 대상 SID 들의 원시 바이트를 번호:hex 목록으로 직렬화한다.
     rawText() { return POST_IDS.map((sid) => `${sid}:${Buffer.from(this.pool.slot(sid)).toString('hex')}`).join(';'); }
 }
 
@@ -192,6 +194,7 @@ test('damageable-post-destroy: packed count 는 DWORD 덧셈이고 필수 생성
     scene.post.postDestroy(SOURCE, input[0]);
     // 원본 count 는 owner 1×65536 + 65537 = 131073 이며 payload 는 0 으로 유지된다.
     assert.ok(scene.events.includes('R:60:6699:0:131073'));
+    // 필수 훅을 하나씩 없애면 조립이 TypeError 로 거부되는지 확인한다.
     for (const name of ['dropDude', 'dropIsland', 'regular', 'hasBridgeFall', 'notifySurface', 'displayUpdate', 'destroy', 'base']) {
         assert.throws(() => scene.build({ ...scene.hooks(), [name]: undefined }), TypeError, name);
     }
@@ -229,6 +232,7 @@ test('damageable-post-destroy: 현재 Dude population(signed)이 드롭 수를 �
     const population = new SquidPostPopList();
     scene.state.bindDudePopulation(population);
     scene.state.dudeCount = 999;
+    // 인구 수에 따라 드롭 횟수가 달라지는지 확인한다.
     for (const [count, drops] of [[20, 5], [21, 2], [0xffffffff, 5]]) {
         population.count = count;
         scene.events = [];
@@ -409,6 +413,7 @@ test('damageable-post-destroy: 드롭 genus 비트·섬 정리 조건·다리 �
     const scene = new PostScene();
     // 드롭 genus 비트별 수량.
     scene.prepare(baseInput());
+    // genus 비트마다 드롭 수량이 기대와 같은지 확인한다.
     for (const [genus, count] of [[0x100000, 1], [0x40000, 1], [0x20000, 2], [0x10000, 1], [0x4000, 5], [0x200, 5], [0x24200, 2], [0x80000, 0], [0x8000, 0], [0x400, 0], [0x1000000, 0]]) {
         scene.events = [];
         scene.post.drops(SOURCE, genus, false);
@@ -455,6 +460,7 @@ test('damageable-post-destroy: 드롭 genus 비트·섬 정리 조건·다리 �
     scene.prepare(baseInput({ 0: 0x80000 }));
     scene.post.postDestroy(SOURCE, 0x80000);
     assert.ok(scene.events.includes(`R:60:6699:0:${8 * 65536 + 65537}`));
+    // 최대 HP 값마다 보상 수량이 기대와 같은지 확인한다.
     for (const [maximum, count] of [[-4, 65535], [-3, 65536], [-2, 65536], [7, 65536 + 4]]) {
         scene.prepare(baseInput({ 0: 0x10000, 8: maximum >>> 0 }));
         scene.post.postDestroy(SOURCE, 0x10000);
@@ -537,6 +543,7 @@ test('damageable-post-destroy: 드롭 genus 비트·섬 정리 조건·다리 �
     // 구성 검사: 다른 풀의 HP/중심 몸체, 다른 해시, 짧은 프레임/TYPE 표.
     scene.prepare(baseInput());
     const other = new SidPool(32768, { server: false });
+    // 일부 부품을 바꿔 삭제 후처리 객체를 만드는 도우미이다.
     const build = (overrides) => {
         const parts = { pool: scene.pool, hash: scene.hash, types: scene.types, frames: scene.frames, hp: scene.hp, footprint: scene.footprint, ...overrides };
         return new RawDamageablePostDestroy(parts.pool, parts.hash, parts.types, parts.frames, parts.hp, parts.footprint, scene.state, scene.hooks());

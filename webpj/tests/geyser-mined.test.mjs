@@ -23,7 +23,9 @@ import { RawSquidDestroy, SQUID_DESTROY_EFFECT } from '../www/core/squid-destroy
 
 // 원본 관측 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-08 WB04-E108)
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'geysermined-x86.tsv'));
+// 바이트 배열을 16진 문자열로 바꿔 원본 관측값과 비교할 수 있게 한다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 실수의 float32 비트 패턴을 구하는 함수의 짧은 이름이다.
 const bits = floatToBits;
 
 // 예외가 나는지 본다. (2026-11-08 WB04-E108)
@@ -32,6 +34,7 @@ function throws(action) {
     return false;
 }
 
+// 모든 필드가 0인 타입 188개 배열을 새로 만든다.
 const freshTypes = () => Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0 }));
 
 test('GeyserMined: 원본 10.78 1156입력의 소리/수량/난수/고갈 삭제/emptyGeyser 생성의 효과 순서·난수 상태·간헐천과 생성물 슬롯이 같다', { skip: !rows && '원본 fixture 없음' }, () => {

@@ -4,6 +4,7 @@
 #include <cstdio>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FlyerFrameScene.
 namespace {
 constexpr std::array<std::uint16_t,7> kFrameIds{50,51,60,61,62,63,70}; // 두 부모/적/홈/free/dead/Form 입력이다.
 constexpr std::array<std::uint32_t,5> kFrameTypes{72,73,80,138,144}; // 실제 조회/소리 stamp 번호다.

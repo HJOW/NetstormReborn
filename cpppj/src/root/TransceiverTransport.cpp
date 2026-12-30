@@ -11,7 +11,9 @@ TransceiverTransport::TransceiverTransport(ConnectionState& connections,NetworkS
 }
 TransceiverTransport::~TransceiverTransport() { // 최종 호스트 소유권 반납은 임의 사용자 callback/실제 게임 종료를 다시 실행하지 않는다.
     for (const auto& node:nodes_) { // 자기 토큰의 일반/대기 별칭만 반납한다. 원문 pendingCount를 임의 초기화하지 않는다.
+        // 노드 토큰과 같은 일반 연결 표의 칸을 0으로 비운다.
         for (auto& slot:connections_.transceivers) if (slot==node->token) slot=0;
+        // 노드 토큰과 같은 대기 연결 표의 칸을 0으로 비운다.
         for (auto& slot:connections_.pending) if (slot==node->token) slot=0;
     }
 }

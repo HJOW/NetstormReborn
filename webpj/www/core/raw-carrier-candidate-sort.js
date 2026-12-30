@@ -14,6 +14,7 @@ const STACK_SIZE = 30;
 const MAX_ELEMENTS = 0x3fffffff;
 const SMALL_RANGE = 8;
 
+// 골렘 후보를 원본 비교기와 CRT qsort 의 동률 순서로 정렬하는 클래스이다.
 export class RawCarrierCandidateSort {
     // 매 비교마다 현재 물리 raw/용량을 읽는 동일 월드와 원본 32비트 주소 입력(풀 시작·정렬 배열 시작)이다.
     #pool;

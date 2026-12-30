@@ -4,6 +4,7 @@
 #include "o/RawFlyerProcess.h"
 #include "o/RawSunAviaryProcess.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FlyerFrameGlobals, FlyerFrameType, FlyerFrameHooks 등 형식이 있다.
 namespace netstorm::o {
 // 실제 Frame이 매 위치에서 다시 읽는 장기 전역이다.
 struct FlyerFrameGlobals {

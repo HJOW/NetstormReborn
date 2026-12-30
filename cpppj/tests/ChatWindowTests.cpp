@@ -2,6 +2,7 @@
 #include "ChatWindowTestSupport.h"
 #include "client/ChatWindow.h"
 
+// 이 파일 안에서만 쓰는 도우미다: ChatScene.
 namespace {
 constexpr std::uint32_t kChatRoot=0x01003000,kChatHelper=0x01004000,kChatBackground=0x01005000,kChatScroll=0x01006000,kChatShared=0x01007000,kChatPayload=0x01008000,kChatVtable=0x0117f000; // 독립 원문 장치의 실제 주소다.
 // 앞부분 raw Console 입력으로 기존 실제 편집 본체 장치를 준비한다.

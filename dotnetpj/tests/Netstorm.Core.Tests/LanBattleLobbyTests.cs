@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using System.Text;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 LanBattleLobbyTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>루프백 TCP로 LAN 대기실의 명단·시작·거부·이탈을 검사한다. 2026-12-23 DN 2.396에서 추가했다.</summary>

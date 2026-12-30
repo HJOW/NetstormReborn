@@ -6,6 +6,7 @@
 #include <tuple>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: StrategyInput.
 namespace {
 // 내용물의 실제 생성/부착을 같은 풀에 적용하는 작은 검사 장면이다.
 struct StrategyInput {

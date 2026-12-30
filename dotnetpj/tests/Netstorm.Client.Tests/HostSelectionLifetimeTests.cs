@@ -111,6 +111,7 @@ public sealed class HostSelectionLifetimeTests
         var game = new ClientGameplayGlobals();
         var session = Session(game);
         CreateAndDrop(session, Types(), game);
+        // 해제한 선택이 수거되도록 최대 3번 강제 GC를 실행한다.
         for (int index = 0; index < 3 && session.HasActiveSelection; index++)
         {
             GC.Collect();

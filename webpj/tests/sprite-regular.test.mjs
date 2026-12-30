@@ -18,7 +18,9 @@ const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'sprite
 
 // 단정도 float 와 비트 변환이다. (2026-11-15 WB04-E529)
 const view = new DataView(new ArrayBuffer(4));
+// float32 비트 패턴을 실수로 되돌린다.
 const bitsToFloat = (bits) => { view.setUint32(0, bits >>> 0, true); return view.getFloat32(0, true); };
+// 실수를 float32 비트 패턴으로 바꾼다.
 const floatToBits = (value) => { view.setFloat32(0, value, true); return view.getUint32(0, true); };
 
 // 일반 Sprite 부모와 같은 풀의 Frame 지정기를 만들고 표시 두 번 중 두 번째의 프레임만 기록한다(원문 전체 Set 경계 한 번으로 정규화). (2026-11-15 WB04-E529)
@@ -51,6 +53,7 @@ function makeScene(current, divisor) {
 test('Sprite 정기: 원본 10.78 관측 147행의 IDIV 오류·BYTE35·프레임·반환 payload·지정 순서가 같다', { skip: !rows && '원본 fixture 없음' }, () => {
     assert.equal(rows.length, 225);
     let regular = 0;
+    // 관측 225행 중 정기 행을 재생해 대조한다.
     for (const row of rows) {
         if (row[0] === 'D') continue;
         const scene = makeScene(Number(row[11]), Number(row[12]));

@@ -11,6 +11,7 @@ import { RegularProcess } from './squid-process.js';
 
 // 실제 비정렬 DWORD와 단정도 SP 비트를 보존한다.
 function dword(bytes, offset) { return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(offset, true); }
+// 32비트 비트 패턴을 단정도 float 값으로 해석한다.
 function float(bits) { const view = new DataView(new ArrayBuffer(4)); view.setUint32(0, bits, true); return view.getFloat32(0, true); }
 // 선택한 실제 장치가 없으면 도달 위치에서만 오류를 낸다.
 function need(effect, name) { if (typeof effect !== 'function') throw new Error(`Session AI 생산 실제 ${name} 미연결`); return effect; }
@@ -45,6 +46,7 @@ export class RawCampaignSessionAiProduction {
         if (owner < 1 || owner > 8) throw new RangeError('AI 수집자 생산의 현재 소유자 범위');
         // 매 호출의 한 사본만 읽는다. free/dead/void/contained와 묻힌 후보는 실제 생산 유닛으로 세지 않는다.
         const bytes = c.pool.bytes(); let count = 0;
+        // 객체 풀 사본을 50바이트씩 훑어 해당 소유자의 생산 유닛이 한도에 닿으면 false 를 돌려준다.
         for (let offset = 0; offset < bytes.length; offset += 50) {
             if ((bytes[offset + 11] & 15) || (bytes[offset + 40] & 8) || bytes[offset + 34] !== owner) continue;
             const type = bytes[offset + 10]; if (type >= c.types.length) continue;

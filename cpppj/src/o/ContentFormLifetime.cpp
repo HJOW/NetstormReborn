@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ContentFormLifetime 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Float, Wallet.
 namespace {
 // 타입6과 공통 raw 위치다. 패치 선지급 억제 BYTE는 목록 순서 BYTE와 다른 +22다.
 constexpr std::size_t kType=10,kState=11,kParent=16,kKind=18,kPaid=22,kOwner=34,kX=14,kY=18;

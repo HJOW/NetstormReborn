@@ -5,6 +5,7 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Host.Modding;
 using static Netstorm.Client.Tests.ModTestSupport;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ModRuntimeTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>cpppj <c>ModRuntimeTests</c>·<c>ModMathTests</c>와 같은 입력과 기대를 dotnetpj 실행기에 적용한다.</summary>
@@ -47,13 +48,16 @@ public sealed class ModRuntimeTests
     [Fact]
     public void ContextsAndMissionRandomAreIndependent()
     {
+        // 카운터와 난수를 로그로 남기는 시험용 모드 소스다.
         const string source = "let counter = 1; export default ns => { ns.log('info', String(counter++) + ':' + ns.randomInt(1000000)); ns.on('sessionStart', () => ns.log('info', String(ns.randomInt(1000000)))); };";
         ModJson item = FirstCase();
         string? registered = null, started = null;
         // 두 실행기를 겹쳐 두고, 세 번째는 앞의 둘을 반납한 뒤 만든다.
         using (ModRuntime first = Runtime(source), second = Runtime(source))
         {
+            // 두 실행기를 각각 등록해 결과가 서로 같은지 확인한다.
             foreach (ModRuntime runtime in new[] { first, second }) registered = Same(registered, Succeeded(runtime.Register()));
+            // 두 실행기에 세션 시작을 전달해 결과가 서로 같은지 확인한다.
             foreach (ModRuntime runtime in new[] { first, second }) started = Same(started, Succeeded(runtime.Dispatch(item["event"], item["snapshot"])));
         }
         using ModRuntime next = Runtime(source);
@@ -61,6 +65,7 @@ public sealed class ModRuntimeTests
         started = Same(started, Succeeded(next.Dispatch(item["event"], item["snapshot"])));
         Assert.Contains("1:", registered);
 
+        // 실행 출력이 앞선 기대값과 같은지 확인하고 그 문자열을 돌려준다.
         static string Same(string? expected, ModExecution actual)
         {
             string text = actual.Output.Dump();

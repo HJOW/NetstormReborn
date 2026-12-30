@@ -46,7 +46,9 @@ function freshState() {
 
 // 새 타입 레코드/검색 자료/SHP 의 기본값이다. (2026-11-08 WB04-E82)
 const freshType = () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0, group: 0, hotspotX: 0, hotspotY: 0 });
+// 사거리, 테마, 방향 프레임이 비어 있는 새 대상 정보를 만든다.
 const freshTarget = () => ({ range: 0, theme: 0, directionFrames: [0, 0, 0, 0], heightExtension: 0 });
+// 아직 읽지 않은 상태의 빈 도형(shape) 정보를 만든다.
 const freshShape = () => ({ loaded: false, frameCount: 0, frames: [] });
 
 // 실제 공유 raw 풀·해시·타입/SHP 와 진단 효과 사건을 묶은 장면이다. (2026-11-08 WB04-E82)

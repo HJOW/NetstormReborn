@@ -3,6 +3,7 @@ using System.Text;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortSnapshotParentTests, SnapshotStop, SnapshotDevices 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -106,6 +107,7 @@ public sealed class FortSnapshotParentTests
     /// <param name="bytes">표시할 바이트다.</param>
     private static string SnapshotHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder result = new();
         // 최초 관측의 원문 바이트 현시다
@@ -187,6 +189,7 @@ public sealed class FortSnapshotParentTests
             {
                 // 모든 관련 Template을 원문 입력과 같은 패턴으로 초기화한다
                 int at = (selected + 2) * 20;
+                // 선택한 템플릿 헤더 20바이트를 고유한 값으로 채운다.
                 for (int offset = 0; offset < 20; offset++)
                 {
                     Headers[at + offset] = (byte)((selected + 2) * 13 + offset);
@@ -250,6 +253,7 @@ public sealed class FortSnapshotParentTests
             }
             else if (action == "current999")
             {
+                // 현재 값 표의 모든 항목을 999로 바꾼다.
                 foreach (uint key in new List<uint>(Currents.Keys))
                 {
                     Currents[key] = 999;

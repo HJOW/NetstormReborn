@@ -5,6 +5,7 @@ using System.Text;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortPaletteTransitionTests, PaletteStop, PaletteDevice 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -149,6 +150,7 @@ public sealed class FortPaletteTransitionTests
                     return (int)((PaletteNameAddress - 1) + (uint)offset);
                 }
             }
+            // 참조가 구름 배열의 몇 번째인지 찾아 가짜 주소를 돌려준다.
             for (int offset = 0; offset < Cloud.Length; offset++)
             {
                 if (Unsafe.AreSame(ref reference, ref Cloud[offset]))
@@ -156,6 +158,7 @@ public sealed class FortPaletteTransitionTests
                     return (int)((CloudNameAddress - 1) + (uint)offset);
                 }
             }
+            // 참조가 첫 입력 버퍼 안인지 찾아 주소로 바꾼다.
             for (int offset = 0; offset < Inputs[0].Length; offset++)
             {
                 if (Unsafe.AreSame(ref reference, ref Inputs[0][offset]))
@@ -163,6 +166,7 @@ public sealed class FortPaletteTransitionTests
                     return (int)(InputAddress + (uint)offset);
                 }
             }
+            // 참조가 둘째 입력 버퍼 안인지 찾아 주소로 바꾼다.
             for (int offset = 0; offset < Inputs[1].Length; offset++)
             {
                 if (Unsafe.AreSame(ref reference, ref Inputs[1][offset]))
@@ -170,6 +174,7 @@ public sealed class FortPaletteTransitionTests
                     return (int)(InputAddress + 0x400 + (uint)offset);
                 }
             }
+            // 참조가 첫 경로 버퍼 안인지 찾아 주소로 바꾼다.
             for (int offset = 0; offset < Paths[0].Length; offset++)
             {
                 if (Unsafe.AreSame(ref reference, ref Paths[0][offset]))
@@ -177,6 +182,7 @@ public sealed class FortPaletteTransitionTests
                     return (int)(PathAddress + (uint)offset);
                 }
             }
+            // 참조가 둘째 경로 버퍼 안인지 찾아 주소로 바꾼다.
             for (int offset = 0; offset < Paths[1].Length; offset++)
             {
                 if (Unsafe.AreSame(ref reference, ref Paths[1][offset]))
@@ -210,6 +216,7 @@ public sealed class FortPaletteTransitionTests
                     return true;
                 }
             }
+            // 참조가 구름 배열에 속하는지 찾아 배열과 위치를 알린다.
             for (int index = 0; index < Cloud.Length; index++)
             {
                 if (Unsafe.AreSame(ref reference, ref Cloud[index]))
@@ -219,6 +226,7 @@ public sealed class FortPaletteTransitionTests
                     return true;
                 }
             }
+            // 참조가 첫 입력 버퍼에 속하는지 찾는다.
             for (int index = 0; index < Inputs[0].Length; index++)
             {
                 if (Unsafe.AreSame(ref reference, ref Inputs[0][index]))
@@ -228,6 +236,7 @@ public sealed class FortPaletteTransitionTests
                     return true;
                 }
             }
+            // 참조가 둘째 입력 버퍼에 속하는지 찾는다.
             for (int index = 0; index < Inputs[1].Length; index++)
             {
                 if (Unsafe.AreSame(ref reference, ref Inputs[1][index]))
@@ -237,6 +246,7 @@ public sealed class FortPaletteTransitionTests
                     return true;
                 }
             }
+            // 참조가 첫 경로 버퍼에 속하는지 찾는다.
             for (int index = 0; index < Paths[0].Length; index++)
             {
                 if (Unsafe.AreSame(ref reference, ref Paths[0][index]))
@@ -246,6 +256,7 @@ public sealed class FortPaletteTransitionTests
                     return true;
                 }
             }
+            // 참조가 둘째 경로 버퍼에 속하는지 찾는다.
             for (int index = 0; index < Paths[1].Length; index++)
             {
                 if (Unsafe.AreSame(ref reference, ref Paths[1][index]))
@@ -406,6 +417,7 @@ public sealed class FortPaletteTransitionTests
             // 각 입력의 NUL 뒤 바이트까지 서로 다른 초기값을 보존한다
             for (int input = 0; input < Inputs.Length; input++)
             {
+                // 입력 버퍼를 버퍼와 위치마다 다른 값으로 채운다.
                 for (int address = 0; address < Inputs[input].Length; address++)
                 {
                     Inputs[input][address] = (byte)(0xc0 + input * 7 + address);
@@ -452,6 +464,7 @@ public sealed class FortPaletteTransitionTests
             // 실제 PathSpec 반환 둘의 주소와 내용을 서로 구별한다
             for (int path = 0; path < Paths.Length; path++)
             {
+                // 경로 버퍼를 위치별 값으로 채운 뒤 파일 경로를 쓴다.
                 for (int address = 0; address < Paths[path].Length; address++)
                 {
                     Paths[path][address] = (byte)(0xd0 + path * 5 + address);
@@ -519,6 +532,7 @@ public sealed class FortPaletteTransitionTests
                 // 입력 전체가 ASCII인 명시 CRT 장치다
                 if (equal)
                 {
+                    // 두 바이트열을 대문자를 소문자로 바꿔 한 바이트씩 비교한다.
                     for (int index = 0; index < left.Length; index++)
                     {
                         byte a = left[index] >= (byte)'A' && left[index] <= (byte)'Z' ? (byte)(left[index] + 32) : left[index];
@@ -661,6 +675,7 @@ public sealed class FortPaletteTransitionTests
     /// <param name="bytes">표시할 바이트다.</param>
     private static string PaletteHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder result = new();
         // NUL 뒤 바이트도 raw에서는 생략하지 않는다

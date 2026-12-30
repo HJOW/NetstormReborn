@@ -3,6 +3,7 @@ const { test, expect } = require('@playwright/test');
 
 // 번들 페이지가 기본이고 NETSTORM_A11Y_PAGE=debug.html 이면 번들 없이 확인한다.
 const PAGE = `/${process.env.NETSTORM_A11Y_PAGE ?? ''}`;
+// 기본 설정에 지정 값을 덮어써 저장용 JSON 문자열을 만든다.
 const settings = (values = {}) => JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0, ...values } });
 // 게임을 열고 시작 화면까지 기다린다. 돌려주는 배열에는 페이지 오류가 쌓인다.
 async function open(page, { lang = 'english', aspect = '4:3', size = { width: 1024, height: 768 }, values = {}, homepage = null } = {}) {
@@ -13,12 +14,15 @@ async function open(page, { lang = 'english', aspect = '4:3', size = { width: 10
 }
 // 지금 초점을 가진 요소의 역할·이름·상태다.
 const focus = (page) => page.evaluate(() => { const element = document.activeElement, tag = element.tagName.toLowerCase(); return `${element.getAttribute('role') ?? tag}:${(element.getAttribute('aria-label') ?? element.textContent).trim()}`; });
+// 받은 키를 차례로 누르고 매번 잠깐 기다리는 함수다.
 const press = async (page, ...keys) => { for (const key of keys) { await page.keyboard.press(key); await page.waitForTimeout(60); } };
+// Enter를 눌러 메인 메뉴가 열릴 때까지 기다리는 함수다.
 const enter = async (page) => { await press(page, 'Enter'); await page.waitForFunction(() => window.netstorm.state === 'mainMenu'); await page.waitForTimeout(100); };
 
 test('키보드만으로 시작해 버튼·펼침 메뉴를 쓰고 돌아온다', async ({ page }) => {
   const errors = await open(page); expect(await focus(page)).toBe('button:NetStorm. Press Enter to start.');
   await enter(page); expect(await focus(page)).toBe('button:Campaign');
+  // Tab을 다섯 번 눌러 초점이 옮겨 가는 순서를 모은다.
   const order = []; for (let index = 0; index < 5; index += 1) { order.push(await focus(page)); await press(page, 'Tab'); }
   expect(order).toEqual(['button:Campaign', 'button:Demo', 'button:Help', 'button:Credits', 'button:Options']); await press(page, 'Shift+Tab'); 
   await page.getByRole('button', { name: 'Options' }).focus(); await page.screenshot({ path: 'test-results/a11y-focus.png' });
@@ -62,11 +66,13 @@ test('범위 밖의 안내 창은 초점을 게임으로 돌리고 닫는 법을
   await press(page, 'F1'); expect(await focus(page)).toMatch(/^document:/u); await press(page, 'F1'); await expect(page.getByRole('dialog')).toHaveCount(1);
 });
 
+// 여섯 언어마다 문서 언어와 접근성 이름 검사를 만든다.
 for (const [lang, code, menu] of [['english', 'en', 'Main menu'], ['korean', 'ko', '메인 메뉴'], ['japanese', 'ja', 'メインメニュー'], ['german', 'de', 'Hauptmenü'], ['french', 'fr', 'Menu principal'], ['spanish', 'es', 'Menú principal']]) {
   test(`${lang}: 문서 언어와 접근성 트리의 이름·역할`, async ({ page }) => {
     const errors = await open(page, { lang }); await enter(page); expect(await page.evaluate(() => document.documentElement.lang)).toBe(code);
     const shown = await page.evaluate(() => window.netstorm._mainMenu.buttons.map((button) => button.text)); expect(await page.getByRole('navigation', { name: menu }).getByRole('button').allTextContents()).toEqual(expect.arrayContaining(shown));
     await expect(page.getByRole('heading', { level: 1, name: 'NetStorm' })).toHaveCount(1);
+    // Help와 Options 펼침 메뉴를 차례로 열어 행을 검사한다.
     for (const target of ['Help', 'Options']) {
       const label = await page.evaluate((key) => window.netstorm._mainMenu.buttons.find((button) => button.label === key).text, target); await page.getByRole('button', { name: label, exact: true }).focus(); await press(page, 'Enter');
       const rows = await page.locator('[role=menuitem], [role=menuitemcheckbox]').allTextContents(); expect(rows.length).toBeGreaterThan(2); expect(rows.every((row) => row.trim() && !/[~�]/u.test(row))).toBe(true); test.info().annotations.push({ type: lang, description: rows.join(' | ') });

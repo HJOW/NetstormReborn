@@ -29,6 +29,7 @@ export const KnowledgeMenuKind = Object.freeze({ Storm: 0, World: 1, Side: 2 });
 // 원본 strlen 이 읽는 바이트 수이다. 한글처럼 ASCII 가 아닌 글자는 원본 문자 집합(한국어 CP949)에서 2바이트로 센다. (2026-11-21 WB04-E1142)
 export function displayByteLength(text) {
     let length = 0;
+    // ASCII 는 1, 그 밖의 문자는 2 로 세어 글자열의 표시 길이를 구한다.
     for (const letter of String(text)) length += letter.codePointAt(0) < 0x80 ? 1 : 2;
     return length;
 }
@@ -38,6 +39,7 @@ export function displayByteLength(text) {
 // (2026-11-21 WB04-E1142)
 export function splitKnowledgeName(description) {
     let first = String(description), second = '', splitName = false;
+    // 뒤에서부터 공백이나 하이픈을 찾아 긴 카드 이름을 두 줄로 나눈다.
     for (let split = first.length; split > 0; split -= 1) {
         if (split < first.length && (first[split] === ' ' || first[split] === '-') && split > 1 && displayByteLength(first) > 8) {
             second = first.slice(split + 1);

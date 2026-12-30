@@ -1,6 +1,7 @@
 using Netstorm.Assets;
 using Netstorm.Core.Simulation;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 EmplacementDirection 형식이 있다.
 namespace Netstorm.Core.Rules;
 
 /// <summary>설치 전에 정하는 캐논·Crossbow·Wind Tower의 방위와 Crossbow의 사격 부채꼴.</summary>

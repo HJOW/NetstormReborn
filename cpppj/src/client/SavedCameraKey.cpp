@@ -14,14 +14,17 @@ bool Candidate(std::uint32_t character) { //언어를 미리 읽지 않고 세 �
     return kDigits.find(value)!=kDigits.npos || kDefaultSymbols.find(value)!=kDefaultSymbols.npos || kEnglishOneSymbols.find(value)!=kEnglishOneSymbols.npos || kGermanSymbols.find(value)!=kGermanSymbols.npos;
 }
 }
+// 저장 카메라 위치 열 칸을 모두 무효 좌표로 초기화한다.
 void InitializeSavedCameraPositions(SavedCameraPositions& saved) {
     for (auto& point:saved.points) point={-10000.0F,-10000.0F}; //최초 열 좌표를 모두 같은 원문 무효 Point로 쓴다.
 }
+// 현재 화면 영역의 중심을 월드 칸 좌표로 바꿔 돌려준다.
 o::ConstructionNoticePoint CaptureSavedCameraCenter(const RawCameraViewState& view,const std::array<std::int32_t,4>& viewport) {
     const auto x=Add(Add(viewport[0],viewport[2])/2,view.pixels[0]),y=Add(Add(viewport[1],viewport[3])/2,view.pixels[1]); //signed 절반은0 쪽 절삭이며 나머지 두 ADD는32비트로 감긴다.
     return {static_cast<float>(static_cast<double>(x)/std::bit_cast<float>(view.cellFloatBits[0])),static_cast<float>(static_cast<double>(y)/std::bit_cast<float>(view.cellFloatBits[1]))}; //FILD32→FDIV F32→FSTP F32이며 정수의 조기 float 변환을 하지 않는다.
 }
 bool IsSavedCameraPositionValid(o::ConstructionNoticePoint point) { return 0.0F<=point.x && 0.0F<=point.y && point.x<256.0F && point.y<256.0F; } //Tab의 strict 양수/현재 세계 크기 판정과 합치지 않는다.
+// 숫자 키 입력으로 카메라 위치를 저장하거나 저장한 위치로 옮긴다.
 bool DispatchSavedCameraKey(InputEvent event,SavedCameraPositions& saved,const SavedCameraKeyHooks& hooks) {
     if ((event.code&InputCode::kRelease) || !Candidate(event.code&0x03ffffffU)) return false;
     if (!hooks.paused) throw std::logic_error("숫자 저장 카메라의 실제 정지 판정 미연결");if (hooks.paused()) return true;

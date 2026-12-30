@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawAiMovement.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiResourceChoiceHooks, RawAiResourceChoice 형식이 있다.
 namespace netstorm::o {
 // 이미 복원된 실제 중심/그래프/내용물/이동과 원본 로그·진단을 빌린다.
 struct AiResourceChoiceHooks {

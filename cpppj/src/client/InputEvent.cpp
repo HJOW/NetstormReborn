@@ -2,7 +2,9 @@
 // 범위: 큐 자체. 현재 키·버튼 상태를 읽는 폴링(FUN_00452e00)은 창이 필요해 ClientMain 쪽에 둔다.
 #include "client/InputEvent.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 InputQueue 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: kDeleteCharacter, kCharacterMask, kCommandCodeMask.
 namespace {
 // 꺼낼 때 바꾸는 글자: 0x7f(DEL)는 Ctrl+Backspace(8)로 바뀐다.
 constexpr std::uint32_t kDeleteCharacter = 0x7f;

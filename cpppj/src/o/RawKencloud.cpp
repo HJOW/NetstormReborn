@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <string>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 LoadKencloudFile, StepKencloud, BuildKencloud 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Bytes, WarmCount, Next.
 namespace {
 constexpr std::uint32_t kBytes=0x40000,kRowBytes=512,kStride=0x3dd,kStrideBatch=0x3dd0; //원문의512×512할당과행별이동offset이다.
 // 외부소유자가빌리는주소의물리길이를확인하고원문의해당접근시점에만실패한다.
@@ -32,6 +34,7 @@ std::uint32_t Next(GameRandom& random,std::uint32_t limit,const KencloudHooks& h
     return result;
 }
 }
+// 지정된 파일 경로를 만들어 구름 이미지 자료를 읽고 결과 주소를 돌려준다.
 std::uint32_t LoadKencloudFile(KencloudFileScratch& scratch,const KencloudFileHooks& hooks) {
     const auto source=hooks.pathSpec("CloudFileSpec",0,0,0); //호출뒤반환된같은NUL물리를캡처한다.
     // 전체길이선계산/문자열사본없이원문처럼NUL포함한BYTE씩복사한다.
@@ -49,6 +52,7 @@ std::uint32_t LoadKencloudFile(KencloudFileScratch& scratch,const KencloudFileHo
     }
     return 0;
 }
+// 구름 표시의 위상을 한 단계 진행시키고 캐시의 행을 이동한다.
 void StepKencloud(const KencloudGlobals& globals,const KencloudHooks& hooks) {
     const auto previousPhase=globals.phase; //원문첫load이며물리read실패면phase는아직변하지않는다.
     const auto first=Bytes(hooks,globals.cache,1,"step-read")[0]; //cache첫BYTE가phase쓰기보다앞이다.
@@ -77,6 +81,7 @@ void StepKencloud(const KencloudGlobals& globals,const KencloudHooks& hooks) {
         row+=16U;offset+=kStrideBatch;
     } while (std::bit_cast<std::int32_t>(row)<512);
 }
+// 구름 캐시가 없으면 이미지를 읽거나 생성해 만들고, 있으면 갱신 표시만 바꾼다.
 void BuildKencloud(const KencloudGlobals& globals,GameRandom& random,const KencloudHooks& hooks) {
     if (globals.cache!=0) { globals.partialDirty=0;globals.allDirty=1;return; }
     const auto image=hooks.loadFile(); //파일부모의반환주소를캡처하고같은전역에쓴다.

@@ -6,13 +6,16 @@ import { MenuGumpLayout, menuGumpItemBytes, bindMenuLayoutText } from '../www/ui
 import { MenuGumpItem, MenuGumpNode } from '../www/ui/menu-gump.js';
 import { layoutScene, only, words } from './menu-gump-support.mjs';
 
+// 레이아웃 시험의 항목 플래그(글자, 명령, 구분선, 자식, 인자, 비활성, 스타일, 분리) 값이다.
 const TEXT = 0x10000; const COMMAND = 1; const SEPARATOR = 0x10; const CHILD = 0x20; const PARAMETER = 0x80; const DISABLED = 0x200; const STYLED = 0x400; const DETACHED = 0x800;
+// 메뉴 방향, COMPACT, 장식 메뉴를 나타내는 메뉴 플래그 값이다.
 const VERTICAL = 0x80000; const HORIZONTAL = 0x40000; const COMPACT = 0x1000000; const FANCY_MENU = 0xa80000;
 // 라벨 바이트를 문자열로 읽는다(첫 NUL 앞까지).
 const labelOf = (item) => Buffer.from(item.label.subarray(0, item.label.indexOf(0) < 0 ? 40 : item.label.indexOf(0))).toString('latin1');
 
 test('생성자/노드 검증: 두 조회 경계가 필수이고 기본/파생 주소가 같은 노드만 허용한다', () => {
     const s = layoutScene();
+    // node와 baseNode 조회를 하나씩 빼고 MenuGumpLayout 생성이 실패하는지 확인한다.
     for (const missing of ['node', 'baseNode']) { const hooks = { ...s.layoutHooks }; delete hooks[missing]; assert.throws(() => new MenuGumpLayout(s.create, s.menu, hooks), /레이아웃 공유 저장소 필요/, missing); }
     assert.throws(() => s.layout.reflow(99), /메뉴 레이아웃 저장소 없음/); assert.throws(() => s.layout.reflow(0), /메뉴 레이아웃 저장소 없음/);
     const split = new MenuGumpLayout(s.create, s.menu, { ...s.layoutHooks, baseNode: () => ({}) }); assert.throws(() => split.append(2, 'a', 0), /메뉴 레이아웃 저장소 없음/);
@@ -116,6 +119,7 @@ test('setText(스타일): 문맥 font=0 사본→Clear→(비활성이면 ~*~x �
     s.log.length = 0; item.flags = STYLED | DISABLED | TEXT; s.layout.setText(2, 1, 'a'.repeat(251), context); assert.equal(s.log.length, 2); s.log.length = 0; assert.throws(() => s.layout.setText(2, 1, 'a'.repeat(252), context), /한도/);
     // 첫 NUL 뒤는 처리하지 않는다.
     s.log.length = 0; item.flags = STYLED | TEXT; s.layout.setText(2, 1, 'ab\0cd', context); assert.equal(s.log[1][3], 'ab');
+    // clearStyle·parseStyle 훅이 없으면 스타일 항목 문자열 설정이 거부되는지 확인한다.
     for (const omit of ['clearStyle', 'parseStyle']) { const t = layoutScene({ omit: [omit] }); t.menuNode.items[0].flags = STYLED; assert.throws(() => t.layout.setText(2, 0, 'x', words()), /StyleText/, omit); }
 });
 
@@ -130,6 +134,7 @@ test('measureItem: 읽는 시점의 항목 플래그로 styled/plain 을 고르�
     // 돌려준 배열을 바꿔도 장치의 기본 결과는 바뀌지 않는다.
     s.on.plain = null; const first = s.layout.measureItem(2, 0, context); first[0] = 99; assert.deepEqual(s.layout.measureItem(2, 0, context), [7, 3]);
     assert.throws(() => s.layout.measureItem(2, 40, context), /메뉴 항목 범위 오류/);
+    // styled·plain 측정 훅을 각각 뺀 장면에서 해당 항목 측정이 오류를 내는지 확인한다.
     for (const [omit, flags] of [['styled', STYLED], ['plain', 0]]) { const t = layoutScene({ omit: [omit] }); t.menuNode.items[0].flags = flags; assert.throws(() => t.layout.measureItem(2, 0, words()), /측정 경계 필요/, omit); }
 });
 
@@ -223,6 +228,7 @@ test('reflow: 장식 경계·방향 비트 오류는 도달한 지점에서 거�
     const s = layoutScene({ sizes: { 0: [10, 4] } }); Object.assign(s.menuNode, { menuFlags: FANCY_MENU | HORIZONTAL, itemCount: 1, fancy: 3, title: 4 });
     assert.throws(() => s.layout.reflow(2), (error) => error instanceof TypeError && /장식 메뉴의 세로 방향 필요/.test(error.message)); assert.deepEqual(only(s.log, 'lpush'), []); assert.equal(s.menuNode.itemWidth, 0);
     const t = layoutScene({ sizes: { 0: [10, 4] } }); Object.assign(t.menuNode, { menuFlags: VERTICAL | HORIZONTAL, itemCount: 1 }); assert.throws(() => t.layout.reflow(2), /일반 세로 메뉴의 가로 비트 없음 필요/); assert.equal(t.menuNode.targetWidth, 0);
+    // 제목 처리에 필요한 훅을 하나씩 빼며 장식 메뉴 재배치가 알맞은 오류를 내는지 확인한다.
     for (const [omit, pattern] of [['push', /제목 Push/], ['titleFit', /제목 Fit/], ['titleLayout', /제목 Layout/], ['attach', /제목 Attach/]]) {
         const u = layoutScene({ sizes: { 0: [10, 4] }, omit: [omit] }); Object.assign(u.menuNode, { menuFlags: FANCY_MENU, itemCount: 1, fancy: 3, title: 4 }); assert.throws(() => u.layout.reflow(2), pattern, omit);
     }

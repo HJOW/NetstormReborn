@@ -8,6 +8,7 @@
 namespace { // 임시 배포본만 만들며 보호 원본 자료를 열거나 수정하지 않는다.
 class PortableFixture { // 테스트 하나가 소유하는 고유 임시 폴더와 원래 cwd의 수명을 묶는다.
 public:
+    // Unicode 이름의 고유 임시 폴더를 만들고 현재 작업 폴더를 기억한다.
     PortableFixture():root(std::filesystem::temp_directory_path()/std::filesystem::path(u8"netstorm-휴대-😀")/std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())),previous(std::filesystem::current_path()) { std::filesystem::create_directories(root); }
     ~PortableFixture() { std::filesystem::current_path(previous);std::filesystem::remove_all(root); } // 자신이 생성한 고유 하위 경로만 정리한다.
     void Archive(const std::filesystem::path& directory) { std::filesystem::create_directories(directory);std::ofstream(directory/"netstorm.tarc",std::ios::binary).put('x'); } // 선택 검사에 필요한 실제 일반 파일이다.

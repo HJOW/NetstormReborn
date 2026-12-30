@@ -22,6 +22,7 @@ TEST_CASE(PriestTrainingProgress_SuccessRecordsCanonicalMenuKeysWithoutChangingO
         MissionScript mission(config,name,{},[&](auto)->std::optional<std::vector<std::uint8_t>> { return std::vector<std::uint8_t>(source.begin(),source.end()); });
         CHECK(mission.Section("AI2PriestCaptured")=="<$Config,"+key+"=1>Next\n");
         if (menu) { // 첫 단계는 어느 기술의 사제를 포획해도 통과한다.
+            // AI3~AI7 사제 포획 구역도 모두 같은 통과 본문을 갖는지 확인한다.
             for (const auto section: {"ai3priestcaptured","AI4PriestCaptured","AI5PriestCaptured","AI6PriestCaptured","AI7PriestCaptured"}) CHECK(mission.Section(section)=="<$Config,"+key+"=1>Next\n");
         } else CHECK(mission.Section("Succeeded")=="<$Config,"+key+"=1>Success\n");
         CHECK(mission.Section("A.")=="Briefing\n" && mission.Section("@120")=="Too slow\n" && mission.Section("DemoAI2PriestCaptured")=="Demo\n" && !mission.Section("Missing"));

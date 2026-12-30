@@ -2,6 +2,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawAssetPostPopTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -299,7 +300,9 @@ public sealed partial class X86RawAssetPostPopTests
     [Fact]
     public void AssetBodiesMatchOriginalX86WithSharedPlayerRecords()
     {
+        // 플레이어 기록 하나의 바이트 크기다.
         const int Stride = 0xb4;
+        // 플레이어 기록에서 신전 값을 담는 오프셋이다.
         const int Temple = 0x7c;
         string[][] rows = X86Fixture.Read("assetpostpop");
         int count = 0;
@@ -387,7 +390,9 @@ public sealed partial class X86RawAssetPostPopTests
     [Fact]
     public void AssetBodiesMatchOriginalX86WithMutablePlayers()
     {
+        // 플레이어 기록 하나의 바이트 크기다.
         const int Stride = 0xb4;
+        // 플레이어 기록에서 신전 값을 담는 오프셋이다.
         const int Temple = 0x7c;
         string[][] fixture = X86Fixture.Read("asset-player");
         string[][] rows = X86Fixture.Read("assetpostpop");

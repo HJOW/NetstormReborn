@@ -138,6 +138,7 @@ def main():
                 if not run(args.exe, '--read-game', root, path).stdout:
                     raise AssertionError(f'경로의 파일이 비어 있음: {edition} {path}')
                 specs[f'{key}({mission})'] = path
+        # 언어와 팔레트 설정 키가 기대 경로를 돌려주고 읽히는지 확인한다.
         for key, argument, wanted in (('languageSpec', language, f'\\D\\config.{language}'),
                                       ('GamePalSpec', palette, f'\\D\\{palette}.COL')):
             path = run(args.exe, '--config-spec', root, key, argument, *flag).stdout.decode('utf-8')

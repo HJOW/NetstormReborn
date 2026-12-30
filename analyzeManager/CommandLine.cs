@@ -1,3 +1,4 @@
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 CommandLine 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>Windows 도구와 리눅스용 YouTube 전용 빌드가 함께 쓰는 명령줄 처리.</summary>

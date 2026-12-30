@@ -143,6 +143,7 @@ public sealed partial class EditorLocalTransport
             // 원문 pending 순서는 -1부터 -31까지며 각 끝은 한 프레임만 받는다.
             for (int id = -1; id > -32; id--) { TransportPollResult result = ReceiveOne(id); if (result.Consumed) count++; }
             // 정상 번호는 매 수신 뒤 현재 별칭을 다시 선택하여 끝 sentinel까지 반복한다.
+            // 연결 번호마다 더 받을 것이 없을 때까지 수신한다.
             for (int id = 0; id < 22; id++) while (true) { TransportPollResult result = ReceiveOne(id); if (result.Consumed) count++; if (!result.Again) break; }
             return count;
         }

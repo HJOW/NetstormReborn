@@ -27,6 +27,7 @@ public sealed class RawDudeRegularTests
         /// <summary>실제 정기 부모50의 번호를 그대로 확보한다.</summary>
         internal Scene()
         {
+            // SID 5~53을 차례로 할당한다.
             for (int sid = 5; sid <= 53; sid++) Assert.Equal(sid, Pool.Allocate(SidAllocation.Client));
             Frames[70] = new RiftTypeFrames([new((byte)'A', (byte)'P', 0, 0), new((byte)'A', (byte)'P', 1, 0), new((byte)'A', (byte)'P', 2, 0), new((byte)'B', (byte)'P', 0, 0), new((byte)'B', (byte)'P', 1, 0), new((byte)'I', (byte)'P', 0, 0)]);
         }
@@ -43,6 +44,7 @@ public sealed class RawDudeRegularTests
         {
             if (_text.Length != 0) _text += ';';
             _text += name;
+            // 사건 이름 뒤에 값들을 콜론으로 붙인다.
             foreach (uint value in values) _text += ':' + value.ToString(CultureInfo.InvariantCulture);
         }
         /// <summary>비어 있으면 원문 '-'를 사용한다.</summary>
@@ -51,15 +53,18 @@ public sealed class RawDudeRegularTests
     /// <summary>같은 실제 몸체와 원문 입력을 빌리는 한 행 실행이다.</summary>
     private static string Replay(Scene scene, uint[] input, Trace trace, GameRandom random, RawPostPopList providers, int providerIndex, bool checking, bool native)
     {
+        // 시험 대상인 50번 슬롯의 원시 바이트를 돌려준다.
         Span<byte> Raw50() => scene.Pool.RawSlot(50);
         Raw50().Fill(0xa5);
         BinaryPrimitives.WriteUInt32LittleEndian(Raw50(), 0x508cc8); Raw50()[10] = 70; Raw50()[11] = (byte)input[4];
         BinaryPrimitives.WriteUInt16LittleEndian(Raw50()[12..], 0x5102); BinaryPrimitives.WriteSingleLittleEndian(Raw50()[14..], 20.75F);
         BinaryPrimitives.WriteUInt32LittleEndian(Raw50()[18..], input[16]); Raw50()[34] = 2; BinaryPrimitives.WriteUInt32LittleEndian(Raw50()[36..], input[13]);
+        // 대상 객체 51~53의 슬롯을 만든다.
         for (ushort target = 51; target <= 53; target++)
         {
             Span<byte> slot = scene.Pool.RawSlot(target); slot.Clear(); slot[10] = 71; slot[11] = (byte)input[15];
         }
+        // 50번 객체의 지정 오프셋 값을 읽는다.
         uint At(int at, int width = 4) => at == 14 || at == 18 ? BinaryPrimitives.ReadUInt32LittleEndian(Raw50().Slice(at, width)) : Raw50()[at];
         DudeRegularHooks hooks = new()
         {
@@ -99,6 +104,7 @@ public sealed class RawDudeRegularTests
     public void MatchesAllNativeDudeRegularRowsAndInitializers(bool native)
     {
         using var scene = new Scene(); int rows = 0, initializers = 0;
+        // 관측 행마다 입력에 맞는 처리를 실행해 대조한다.
         foreach (string[] row in Rows("dude-regular-x86.tsv"))
         {
             Assert.Equal(3, row.Length); uint[] input = row[0].Split(',').Select(N).ToArray(); Assert.Equal(17, input.Length);
@@ -148,6 +154,7 @@ public sealed class RawDudeRegularTests
     {
         var pool = new RawSidPool(24000, false); RiftTypeFrames[] frames = Enumerable.Range(0, 188).Select(_ => new RiftTypeFrames([])).ToArray();
         frames[70] = new RiftTypeFrames([new((byte)'A', (byte)'P', 0, 0)]);
+        // SID 5~53을 차례로 할당한다.
         for (int sid = 5; sid <= 53; sid++) Assert.Equal(sid, pool.Allocate(SidAllocation.Client));
         Span<byte> raw = pool.RawSlot(50); raw.Clear(); BinaryPrimitives.WriteUInt32LittleEndian(raw, 0x508cc8); raw[10] = 70;
         var state = new DudeRegularState(new RawCheckingFlag(false), new() { Entries = [51] }, 0);

@@ -50,6 +50,7 @@ test('게임 자산: find 는 파일 이름을 먼저 typename 을 다음에 찾
 
 test('게임 자산: frameIndex 는 layer × 클러스터 수 + 클러스터 순번이고 SHP 블록의 프레임 수와 맞아떨어지며 범위 밖을 거부한다', () => {
     let checked = 0;
+    // 타입의 클러스터마다 frameIndex 값이 SHP 블록 프레임 수와 맞는지 검사한다.
     for (const type of assets.types()) {
         const clusters = type.definition.clusters;
         if (clusters.length === 0) continue;
@@ -71,6 +72,7 @@ test('게임 자산: frameIndex 는 layer × 클러스터 수 + 클러스터 순
     const bridge = assets.find('bridge');
     assert.equal(assets.frameIndex(bridge, 'A11', 0), 1);
     assert.throws(() => assets.frameIndex(bridge, 'noCluster', 0), /Unknown shape cluster: noCluster/);
+    // 음수, 소수, NaN, 매우 큰 layer 번호가 거부되는지 확인한다.
     for (const bad of [-1, 1.5, Number.NaN, 2 ** 60]) assert.throws(() => assets.frameIndex(bridge, 'A11', bad), /Shape layer index/, String(bad));
 });
 

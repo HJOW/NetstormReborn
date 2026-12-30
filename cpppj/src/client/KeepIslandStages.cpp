@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 KeepIslandData 형식의 함수 본문이 있다.
 namespace netstorm::client {
 namespace { // 이 파일의 JSON 읽기 도우미다.
 using platform::Json;
@@ -40,6 +41,7 @@ KeepIslandStage Stage(const Json& value,const KeepIslandData& data) {
     KeepIslandStage stage;stage.id=Member(value,"id").AsString();stage.hiddenRows=Integer(value,"hiddenRows");stage.temple=Cell(Member(value,"temple"));
     const auto& island=Member(value,"island");stage.pattern=Integer(island,"pattern");stage.rotation=Integer(island,"rotation");stage.column=Integer(island,"column");stage.row=Integer(island,"row");stage.seed=Integer(island,"seed");
     const auto& workshops=Member(value,"workshops"); // 객체는 이름순으로 저장되므로 자료의 순서(썬·윈드·레인·썬더)로 다시 늘어놓아 유닛 번호가 다른 판본과 같은 순서가 되게 한다.
+    // 정해진 순서(썬·윈드·레인·썬더)로 워크샾 배치 칸을 읽어 담는다.
     for (const auto* name:{"sunFactory","windFactory","rainFactory","thunderFactory"}) if (workshops.Has(name)) stage.workshops.emplace_back(name,Cell(workshops[name]));
     if (stage.workshops.size()!=workshops.Members().size()) throw std::runtime_error("Twisted Tide 모르는 워크샾");
     // 간헐천마다 칸과 매장량이다.
@@ -72,6 +74,7 @@ std::shared_ptr<const KeepIslandData> ParseKeepIslandStages(std::span<const std:
     for (const auto& item:Member(*root,"stages").Items()) data->stages.push_back(Stage(item,*data)); // 스테이지다.
     if (data->stages.empty()) throw std::runtime_error("Twisted Tide 스테이지가 없습니다");return data;
 }
+// 이름이 keepisland1~6 꼴의 Twisted Tide 미션 이름인지 돌려준다.
 bool IsKeepIslandMissionName(std::string_view name) { const auto text=o::AsciiLower(name);return text.size()==11 && text.starts_with("keepisland") && text.back()>='1' && text.back()<='6'; }
 // 0은 아주 쉬움, 4는 아주 어려움이다.
 int KeepIslandDifficultyIndex(std::uint32_t value) {
@@ -87,6 +90,7 @@ std::string KeepIslandTechnology(std::span<const o::RiftTypeRecord> types,const 
     }
     return result;
 }
+// 시작 자금, 기술, 금지 목록을 담은 미션 Header 섹션 문자열을 만든다.
 std::string BuildKeepIslandHeader(const KeepIslandRules& rules,std::string_view technology) {
     auto header="[Header]\nmissionType=\"Tutorial\"\nmissionNumber=1\nmyStartMoney="+std::to_string(rules.startMoney)+"\nmyTech=\""+std::string(technology)+"\"\n";
     if (rules.forbidden.empty()) return header;header+="techAllowed=\"deny";for (const auto& name:rules.forbidden) header+=';'+name;return header+"\"\n"; // 금지 목록이 없으면 줄을 만들지 않는다.
@@ -98,10 +102,12 @@ std::vector<std::uint8_t> MakeKeepIslandWorldFort(std::span<const std::uint8_t> 
     const std::array<std::uint8_t,6> record{static_cast<std::uint8_t>(stage.pattern|(stage.rotation<<6)),1,static_cast<std::uint8_t>(((stage.row-1)<<4)|(stage.column-1)),static_cast<std::uint8_t>(stage.seed),0,0};
     std::copy(record.begin(),record.end(),fort.begin()+static_cast<std::ptrdiff_t>(position+2));return fort;
 }
+// BOM을 앞에 유지한 채 머리말 문자열을 본문 앞에 끼워 넣는다.
 std::vector<std::uint8_t> JoinKeepIslandScript(std::string_view header,std::span<const std::uint8_t> body) {
     const std::ptrdiff_t mark=body.size()>=3 && body[0]==0xef && body[1]==0xbb && body[2]==0xbf ? 3 : 0;std::vector<std::uint8_t> joined(body.begin(),body.begin()+mark);
     joined.insert(joined.end(),header.begin(),header.end());joined.insert(joined.end(),body.begin()+mark,body.end());return joined;
 }
+// 빈 월드 fort와 머리말을 덧붙인 스크립트를 돌려주는 파일 읽기 함수를 만든다.
 o::ConfigInterface::FileReader MakeKeepIslandFileSource(const KeepIslandStage& stage,std::string header,std::vector<std::uint8_t> emptyWorld,std::string fortPath,o::ConfigInterface::FileReader read) {
     return [header=std::move(header),fort=std::move(emptyWorld),fortKey=PathKey(fortPath),stem="/"+o::AsciiLower(stage.id)+".",read=std::move(read)](std::string_view path)->std::optional<std::vector<std::uint8_t>> {
         const auto wanted=PathKey(path);if (wanted==fortKey) return fort;

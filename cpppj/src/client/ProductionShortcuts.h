@@ -3,6 +3,7 @@
 #include "client/InputEvent.h"
 #include <functional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ProductionShortcutHooks 형식이 있다.
 namespace netstorm::client {
 inline constexpr std::uint32_t kProductionBridgeCommand=0x020000f4U; //00542ac4: 현재 기술의 slot BYTE를 취득하는 원본 명령이다.
 inline constexpr std::uint32_t kProductionRepeatCommand=0x02000107U; //00542b10: 현재 lastType과 일치하는 실제 생산 항목을 다시 취득한다.

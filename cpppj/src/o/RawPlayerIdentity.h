@@ -5,6 +5,7 @@
 #include <functional>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PlayerIdentityReads, RawPlayerIdentity 형식이 있다.
 namespace netstorm::o {
 // 원본 PlayerFinder의 전체 물리 입력이다. 이름 뒤 미작성 바이트와 마지막DWORD도 보존한다.
 using PlayerIdentityRecord=std::array<std::uint8_t,60>;
@@ -39,14 +40,20 @@ public:
     std::string NameForOwner(std::uint32_t owner) const;
     // 실제 메뉴가 같은 판본/기록/전역을 사용하도록 원본 참조를 빌린다. 재복사하지 않는다.
     OriginalEdition Edition() const;
+    // 현재 플레이어 기록 바이트를 복사 없이 돌려준다.
     std::span<const std::uint8_t> PlayerRecords() const;
+    // 현재 메타 기록 바이트를 복사 없이 돌려준다.
     std::span<const std::uint8_t> MetaRecords() const;
+    // 신원 조회에 쓰는 현재 입력 참조를 돌려준다.
     const PlayerIdentityReads& CurrentInputs() const;
 private:
     // 정렬되지 않은DWORD와 NUL 바이트 문자열을 읽고 원문이 쓴 폭만 갱신한다.
     static std::uint32_t Read(std::span<const std::uint8_t> bytes,std::size_t offset);
+    // 바이트의 offset에 32비트 값을 써넣는다.
     static void Put(std::span<std::uint8_t> bytes,std::size_t offset,std::uint32_t value);
+    // 고정 용량 칸에서 NUL까지의 문자열 뷰를 돌려준다.
     static std::string_view Text(std::span<const std::uint8_t> bytes,std::size_t offset,std::size_t capacity);
+    // 신원 기록의 이름 필드에 이름을 저장한다.
     static void SetName(PlayerIdentityRecord& record,std::string_view name);
     // C locale의 ASCII 대소문자 비교이며 원본 바이트를 UTF-8 변환하지 않는다.
     static bool Equal(std::string_view first,std::string_view second);

@@ -8,6 +8,7 @@
 
 using namespace netstorm::test::rawscene;
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: Column, CursorScene.
 namespace {
 // 독립 관찰의 입력 열과 다섯 측정 경계 입력이다.
 enum Column : std::size_t { Operation,Flags,OldWord,Argument,TypeFlags,CostBits,Lock,Preview,Dead,ParentFlags,
@@ -91,9 +92,13 @@ struct CursorScene {
             static_cast<std::uint32_t>(state.costHotspotX),static_cast<std::uint32_t>(state.costHotspotY),static_cast<std::uint32_t>(drop.cursorWidth),static_cast<std::uint32_t>(state.imageHeight)};
         // 다섯 개별 치수·두 문맥·30SID의 사용하지 않은 칸까지 비교한다.
         for (const auto value:state.warningWidths) values.push_back(static_cast<std::uint32_t>(value));
+        // 경고 높이 값들을 비교 목록에 덧붙인다.
         for (const auto value:state.warningHeights) values.push_back(static_cast<std::uint32_t>(value));
+        // 경고 문맥 DWORD들을 비교 목록에 덧붙인다.
         for (const auto value:state.warningContext) values.push_back(value);
+        // 비용 문맥 DWORD들을 비교 목록에 덧붙인다.
         for (const auto value:state.costContext) values.push_back(value);
+        // 미리보기 SID 30칸을 사용 여부와 상관없이 모두 비교 목록에 덧붙인다.
         for (const auto sid:state.previews) values.push_back(sid);
         values.push_back(state.abstractType);values.push_back(state.costImage);std::string result;
         // 원문의 DWORD 순서를 유지한다.

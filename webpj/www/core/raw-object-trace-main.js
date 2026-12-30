@@ -29,6 +29,7 @@ function rawOf(pool, sid) {
 // 요청한 원문 폭의 little endian 정수만 읽는다. (2026-11-10 WB04-E235)
 function read(raw, offset, width) {
     let value = 0;
+    // raw 의 width 바이트를 낮은 자리부터 합쳐 정수 값을 만든다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (index * 8);
     return value;
 }
@@ -96,6 +97,7 @@ export function formatOriginalTraceCoordinateBits(bits) {
     if (keep >= 0 && keep < digits.length && digits[keep] >= '5') {
         let position = units.length; // 원문의 9 연속 올림을 오른쪽에서 왼쪽으로 전파한다.
         const characters = units.split('');
+        // 끝에 이어진 9 를 0 으로 바꾸며 올림을 왼쪽으로 전파한다.
         while (position && characters[position - 1] === '9') { position -= 1; characters[position] = '0'; }
         if (position) characters[position - 1] = String.fromCharCode(characters[position - 1].charCodeAt(0) + 1);
         else characters.unshift('1');

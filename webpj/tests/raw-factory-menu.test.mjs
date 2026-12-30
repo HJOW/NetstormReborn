@@ -27,6 +27,7 @@ const textBytes = (hex) => (hex === '-' ? '' : Buffer.from(hex, 'hex').toString(
 const list = (text) => (text === '-' ? [] : text.split(',').map((value) => Number(value) >>> 0));
 // 낮은 바이트부터 정해진 폭만 쓴다. (2026-11-15 WB04-E545)
 function put(raw, offset, value, width = 4) {
+    // raw 의 offset 위치에 값의 낮은 바이트부터 width 개를 쓴다.
     for (let index = 0; index < width; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 // 번역/printf 는 원본 관측과 같은 명시 외부 경계이다(고정 %s/%d 만). (2026-11-15 WB04-E545)
@@ -234,6 +235,7 @@ test('Factory 메뉴 계약: 마나 문자 범위·길이 진단·None 선조회
     };
     assert.doesNotThrow(() => candidates(200));
     assert.throws(() => candidates(201), RangeError);
+    // 주어진 설명 글로 Factory 메뉴를 열어 설명 표시 결과를 확인하는 함수이다.
     const describe = (text) => {
         const one = new FactoryMenuScene(open);
         one.hooks.technologyType = (parent, index) => (index < 1 ? 8 : 0);

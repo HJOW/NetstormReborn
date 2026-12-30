@@ -118,6 +118,7 @@ public sealed class McpFrameRecorder
         // cpppj StopRecording과 같은 합성 인자를 차례로 넣는다.
         foreach (string arg in new[] { "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", Path.Combine(_directory, "frames.ffconcat") }) start.ArgumentList.Add(arg);
         if (hadAudio) { start.ArgumentList.Add("-i"); start.ArgumentList.Add(Path.Combine(_directory, "audio.wav")); }
+        // ffmpeg에 넘길 영상 부호화 인수(15fps H.264, 짝수 크기)를 차례로 추가한다.
         foreach (string arg in new[] { "-r", "15", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2" }) start.ArgumentList.Add(arg);
         if (hadAudio) { start.ArgumentList.Add("-c:a"); start.ArgumentList.Add("aac"); }
         start.ArgumentList.Add(output);

@@ -33,6 +33,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 같은 입력 슬롯/장치와 현재 전역을 한 갱신 동안 유지하는 장면이다. (2026-11-08 WB04-E67)
 class BurningCheckingScene {
+    // burning 판정 관측 행 하나의 입력으로 풀·타입·장부를 준비한다.
     constructor(row) {
         assert.equal(row.length, 20);
         this.pool = new SidPool(24000, { server: true });

@@ -1,5 +1,6 @@
 using Netstorm.Client.Host;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 SessionJournalTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>처리기를 거치지 못한 종료의 기록이 다음 실행에서 로그로 옮겨지는지 검사한다.</summary>

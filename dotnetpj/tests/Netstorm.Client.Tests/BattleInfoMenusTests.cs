@@ -4,6 +4,7 @@
 // 제외·제거 메뉴 2종은 0.918에서 추가됐다.
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 BattleInfoMenusTests, Scene 형식이 있다.
 namespace Netstorm.Client.Gump;
 
 /// <summary>같은 실제 노드/옵션과 메뉴 작성 호출의 계약이다.</summary>
@@ -153,6 +154,7 @@ public sealed class BattleInfoMenusTests
     {
         var scene = new Scene();
         scene.TypeCount = 74;
+        // 내장 타입 자리 70개를 빈 타입으로 채운다.
         for (int i = 0; i < 70; i++)
         {
             scene.Types.Add(new OriginalTypeRecord { Theme = 4, Flags2 = 0 });

@@ -9,7 +9,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortObject, FortTemplate 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Stream.
 namespace {
 // 파일 첫 바이트('F'). 원본은 다르면 파일을 버린다.
 constexpr std::uint8_t kFortMagic = 0x46;

@@ -3,6 +3,7 @@
 #include "o/RawCarrierCandidateSort.h"
 #include <iostream>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: SortNumbers, SortPool, SortValues.
 namespace {
 // TSV의 명시 DWORD 입력/배열/비교 주소를 읽는다.
 std::vector<std::uint32_t> SortNumbers(std::string_view text) {

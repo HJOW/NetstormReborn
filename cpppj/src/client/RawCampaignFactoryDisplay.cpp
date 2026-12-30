@@ -28,6 +28,7 @@
 #include <bit>
 #include <stdexcept>
 #include <map>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignFactoryDisplay 형식이 있다.
 namespace netstorm::client {
 namespace { // 보호PE 슬롯은 실제 실행분배만 확인하며 새로운 상태를 소유하지 않는다.
 struct ObjectHitVtable { std::uint32_t table,frame,additional,hit; }; // 실제VT와+78/+a4/+b0 주소다.

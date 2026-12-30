@@ -34,11 +34,13 @@ struct SavedStateErrorScope {
     DWORD lastError = ::GetLastError(); // 진입 시점의 실제 Win32 오류다.
     unsigned long dosError = 0; // 진입 시점의 CRT DOS 오류다.
 #endif
+    // 현재 errno와 DOS 오류 값을 저장한다.
     SavedStateErrorScope() noexcept {
 #ifdef _WIN32
         static_cast<void>(::_get_doserrno(&dosError));
 #endif
     } // 조회한 오류 상태를 범위 끝까지 보존한다.
+    // 저장해 둔 errno와 DOS 오류 값을 되돌린다.
     ~SavedStateErrorScope() {
 #ifdef _WIN32
         static_cast<void>(::_set_doserrno(dosError));
@@ -65,6 +67,7 @@ struct SavedStateWriterFile {
     std::uint64_t nextAttempt = 0; // 같은 장치의 시도 진단 번호이며 전역 세대는 observer가 발급한다.
     std::size_t attemptDepth = 0; // observer 재진입도 원문 파일 효과는 허용하되 같은 관찰 결과를 초기화/성공 재사용하지 않는다.
     bool observing = false; // factory에 관찰자가 없으면 사본/추가 CRT 조회도 수행하지 않는다.
+    // 관찰자, 입출력 장치, 저장 경로, 감시 장치를 받아 저장 파일 작성기를 만든다.
     SavedStateWriterFile(SavedStateWriteObserver selected, SavedStateWriteIoHooks supplied, std::filesystem::path path,SavedStateWriteGuard gate)
         : observer(std::move(selected)), guard(std::move(gate)), devices(std::move(supplied)), userPath(std::move(path)) {
         // 빈 장치에만 실제 CRT를 채워 기존 호출자의 파일 동작을 보존한다.

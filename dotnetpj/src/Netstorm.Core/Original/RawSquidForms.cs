@@ -1,5 +1,6 @@
 using Netstorm.Core.Simulation;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FormUnpopHooks, RawSquidForms 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 공통 Form 해제의 실제 종속 분리만 연결한다. 2026-11-07 F2d Host 분리 종단 이식에서 추가됐다.

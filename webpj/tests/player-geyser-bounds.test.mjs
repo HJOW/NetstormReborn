@@ -50,6 +50,7 @@ function boundsMap(chunks, row) {
     const x = Math.min(2, chunks.xLength - 1);
     const y = Math.min(3, chunks.yLength - 1);
     const layout = Number(row[11]);
+    // 지정 청크에 섬 번호와 경계 record를 써 넣는 함수이다.
     const place = (px, py, region, alternate = false) => {
         const entry = chunks.at(px, py);
         entry.island = region;
@@ -68,6 +69,7 @@ function boundsMap(chunks, row) {
 
 // 188칸 TYPE(발자국 0)과 빈 프레임 표를 만든다. (2026-11-08 WB04-E57)
 const emptyTypes = () => Array.from({ length: 188 }, () => ({ footX: 0, footY: 0 }));
+// 188칸 타입마다 빈 프레임 목록을 담은 표를 만든다.
 const emptyFrames = () => Array.from({ length: 188 }, () => []);
 
 // 모든 방향 글자 A~P·변형 'P'·번호 0~10 의 프레임 코드(패턴 셀이 조회하는 번호를 모두 포함)이다. (2026-11-08 WB04-E57)
@@ -110,6 +112,7 @@ function replayBounds({ currentBase = false, deferred = false } = {}) {
         const mutation = Number(row[15]);
         const trace = [];
         let mutated = false;
+        // 진단 종류를 기록하고 첫 번째 진단에서만 입력을 변경하는 훅이다.
         const assertion = (kind) => {
             trace.push(kind);
             if (mutated || !mutation) return;

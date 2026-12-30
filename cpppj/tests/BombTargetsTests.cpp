@@ -5,6 +5,7 @@
 #include <iostream>
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: TargetScene.
 namespace {
 constexpr std::uint32_t kBombTable=0x502370,kAlternateTable=0x20000800; // 원본 실행기의 실제/교체 가상 표 토큰이다.
 constexpr std::array<std::uint16_t,12> kTargetIds{1,4,5,14999,15000,15001,15002,15003,15004,15005,15006,15007}; // 예약/클라이언트/서버 대역의 명시 입력이다.

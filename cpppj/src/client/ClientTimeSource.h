@@ -6,6 +6,7 @@
 #pragma once
 #include <cstdint>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 FixedClientTime 형식이 있다.
 namespace netstorm::client {
 // 고정 시각 모드의 설정이다. frameMilliseconds가 0이면 꺼진 상태다. (2026-11-09 추가)
 struct FixedClientTime {

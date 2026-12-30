@@ -1,9 +1,13 @@
 // native options.cfg에 설정/Done*를 저장하고 모드 패키지는 기존 제한된 JSON 저장소에 둔다.
 // 사용: new OptionsFileStore(확정한 사용자루트). 렌더러는 기존 세 문자열 키만 쓰며 파일 경로를 지정하지 않는다.
 'use strict';
+// 기록 파일을 읽고 쓰는 Node 파일 시스템 모듈이다.
 const fs = require('node:fs');
+// 경로 처리를 위한 Node 모듈이다.
 const path = require('node:path');
+// 겹치지 않는 임시 이름을 만들 때 쓰는 UUID 함수이다.
 const { randomUUID } = require('node:crypto');
+// 크기 상한이 있는 JSON 키-값 저장소와 그 키 제한이다.
 const { FileKeyValueStore, KEY_LIMITS } = require('./key-value-store.js');
 
 // 정상 cfg의 상한이다. 원래 설정/진행보다 넉넉하지만 무제한 파일 읽기를 허용하지 않는다.

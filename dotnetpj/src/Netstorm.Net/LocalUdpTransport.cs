@@ -1,12 +1,12 @@
 using System.Net;
 using System.Net.Sockets;
 
+// 멀티플레이 연결과 패킷의 네임스페이스다. 이 파일에는 LocalUdpTransport, Node 형식이 있다.
 namespace Netstorm.Net;
 
 // UDP 12번 단일 노드를 같은 실제 연결 표 없이 .NET 소켓으로 둔다.
-// 실제 분배·등록·송신 기록은 세션 연결 때 잇는다.
 // 근거: cpppj/src/client/LocalUdpTransport.h·LocalUdpTransport.cpp. (2026-11-10 멀티플레이 사전 구현에서 추가했다)
-/// <summary>로컬 LAN UDP 전송이다. 실제 분배·등록 연결은 세션에서 잇는다.
+/// <summary>로컬 LAN UDP 전송이다. 실제 분배·등록 연결은 세션 쪽에서 맡는다.
 /// 수신은 와일드카드에 묶고 검색은 로컬망 제한 브로드캐스트로 보낸다.</summary>
 public sealed class LocalUdpTransport : IDisposable
 {
@@ -558,6 +558,7 @@ public sealed class LocalUdpTransport : IDisposable
         int count = 0;
         try
         {
+            // UDP로 더 받을 것이 없을 때까지 반복해 수신한다.
             for (; ; )
             {
                 (int consumed, bool again) = ReceiveOne(UdpNodeId);
@@ -597,6 +598,7 @@ public sealed class LocalUdpTransport : IDisposable
         try
         {
             string name = Dns.GetHostName();
+            // 호스트 이름에 등록된 주소 중 IPv4 주소를 찾는다.
             foreach (IPAddress candidate in Dns.GetHostAddresses(name))
             {
                 if (candidate.AddressFamily != AddressFamily.InterNetwork)

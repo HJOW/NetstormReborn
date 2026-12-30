@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GeyserAiRegistrationBoundary, RawGeyserAiRegistration 형식이 있다.
 namespace netstorm::o {
 // nonnull AI를 빈 callback으로 처리하지 않도록 첫 실제 하위 요청의 인자를 보존하는 예외다.
 class GeyserAiRegistrationBoundary final : public std::runtime_error {

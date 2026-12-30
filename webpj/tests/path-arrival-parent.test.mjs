@@ -29,6 +29,7 @@ function throws(action) {
 
 // 물리 풀과 논리 상한을 구별해 원문의 범위 진단을 확인하는 장면이다. 결과는 fixture 에서 읽고 외부 장치의 응답만 구성한다. (2026-11-09 WB04-E145)
 class Scene {
+    // 관측 행으로 풀, 해시, 타입 등 경로 도착 장면을 구성한다.
     constructor(row) {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.hash = new SquidHash();
@@ -187,6 +188,7 @@ function arrivalTrace(trace) {
 
 test('경로 도착 부모: 실제 CPU 관측 860행의 현재 필드·진단·도착·제거와 실제 finder 판정이 같다', { skip: rows.length === 0 }, () => {
     assert.equal(rows.length, ROWS);
+    // 도착 부모 관측 행마다 실행 결과와 진단 기록을 원본과 비교한다.
     for (const row of rows) {
         assert.equal(row.length, 33);
         const actual = new Scene(row).run();

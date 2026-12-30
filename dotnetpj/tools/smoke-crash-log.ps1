@@ -9,6 +9,7 @@ $saved = $env:NETSTORM_USER_DATA; $failed = 0
 try {
     # 종류마다 로그에 있어야 할 글자다. native·stack·terminate는 .NET이 적는 원인과 호출 사슬까지 본다.
     $kinds = [ordered]@{ throw = 'CrashForTest'; access = 'CrashForTest'; divzero = 'CrashForTest'; abort = '[FATAL] [crash]'; native = 'NativeFill'; stack = 'CauseStackOverflow'; terminate = 'CrashForTest' }
+    # 비정상 종료의 종류마다 시험 실행을 띄워 로그가 남는지 확인한다.
     foreach ($kind in $kinds.Keys) {
         $env:NETSTORM_USER_DATA = Join-Path $Output $kind
         # 표준 오류가 없는 탐색기 실행과 같게 셸로 연다.

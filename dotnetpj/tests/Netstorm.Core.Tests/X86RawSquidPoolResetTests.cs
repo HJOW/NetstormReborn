@@ -2,6 +2,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawSquidPoolResetTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -22,6 +23,7 @@ public sealed class X86RawSquidPoolResetTests
         foreach (SidAllocation flags in new[] { SidAllocation.Client, SidAllocation.Server })
         {
             var allocated = new List<int>();
+            // 객체 20개를 할당해 생성 이력이 있는 풀 상태를 만든다.
             for (uint index = 0; index < 20; index++)
             {
                 int sid = pool.Allocate(flags);
@@ -95,6 +97,7 @@ public sealed class X86RawSquidPoolResetTests
     /// <param name="bytes">바꿀 물리 전체.</param>
     private static string SpHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         var text = new System.Text.StringBuilder(bytes.Length * 2);
         // 원문 순서와 0을 생략하지 않는다
@@ -133,6 +136,7 @@ public sealed class X86RawSquidPoolResetTests
             int argument = unchecked((int)X86Fixture.UInt(row[1]));
             RawSquidPoolReset.Reset(pool, ref invalid, argument);
             uint[] snapshot = PoolSnapshot(pool);
+            // 초기화 뒤의 풀 상태 열들을 원문 관측값과 비교한다.
             for (int column = 0; column < snapshot.Length; column++)
             {
                 Assert.Equal(X86Fixture.UInt(row[5 + column]), snapshot[column]);

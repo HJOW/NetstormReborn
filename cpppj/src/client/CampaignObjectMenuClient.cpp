@@ -24,6 +24,7 @@
 #include <utility>
 #include <vector>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CampaignObjectMenuClient 형식이 있다.
 namespace netstorm::client {
 // 클라이언트 수명의 정적 문자열/Chat 보조 상태와 현재 메뉴의 실제 Session 참조다.
 struct CampaignObjectMenuClient::Impl {

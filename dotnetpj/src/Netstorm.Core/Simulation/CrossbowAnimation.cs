@@ -1,3 +1,4 @@
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 CrossbowAnimation 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>원본 Gunanim.cpp의 크로스보우 조준 각도표와 회전·장전·발사 그림을 논리 틱으로 진행한다.</summary>

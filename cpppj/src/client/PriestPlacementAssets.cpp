@@ -2,6 +2,7 @@
 #include "client/PriestPlacementAssets.h"
 #include "client/SquidRenderer.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 PriestPlacementAssets 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // 내장 타입도 포함하여 모든 배치 조회가 원본 타입 번호를 그대로 사용하게 한다.
 PriestPlacementAssets::PriestPlacementAssets(const GameAssets& assets)

@@ -19,6 +19,7 @@ function throws(action) {
 // 배열 두 개의 원소가 모두 같은지 본다. (2026-11-09 WB04-E181)
 const same = (left, right) => left.length === right.length && left.every((value, index) => value === right[index]);
 
+// 값을 float32 정밀도로 바꾸는 Math.fround의 짧은 이름이다.
 const F = Math.fround;
 
 // 실제 등록된 메모리에 합성 입력을 넣으며 원본 실행 관측값이나 게임 대체 AI 로 쓰지 않는다. (2026-11-09 WB04-E181)

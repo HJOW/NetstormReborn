@@ -13,6 +13,7 @@ std::int32_t Add(std::int32_t value,std::int32_t delta) { return std::bit_cast<s
 std::int32_t Truncate(double value) { if (!std::isfinite(value) || value<-9223372036854775808.0 || value>=9223372036854775808.0) throw std::out_of_range("거주 구역 좌표 CRT 물리 범위");return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(value))); } // x87 ftol의64비트 절삭 뒤 low DWORD다.
 void SetEven(const SidPool& pool,Sid sid,const ResidenceRegularHooks& hooks) { const auto frame=Frame(pool,sid);Need(hooks.frame)(sid,Add((frame/2)*2,pool.Slot(sid)[12]&15U),0); } // 음수 frame도0쪽 나눗셈 후 현재 주민 nibble을 더한다.
 }
+// 거주 구역의 정기 사건을 처리하며 프레임, 난수 지연 등을 갱신하고 다음 지연 값을 돌려준다.
 float RunResidenceRegular(SidPool& pool,const SquidHash& hash,std::span<const RiftTypeRecord> types,std::span<const RiftTypeFrames> frames,const SquidPostPopList& temples,Sid sid,std::uint32_t event,std::uint32_t,float payload,const ResidenceRegularHooks& hooks) {
     if (pool.Edition()!=OriginalEdition::Patch1078) throw std::invalid_argument("거주 구역49a4e0은 PATCH 본문입니다");
     if (event==0) {
@@ -41,6 +42,7 @@ float RunResidenceRegular(SidPool& pool,const SquidHash& hash,std::span<const Ri
         }Need(hooks.frame)(sid,Add(std::bit_cast<std::int32_t>(Read(pool.Slot(sid),42)),theme*6),0);SetEven(pool,sid,hooks);return 0.1F;
     }return payload;
 }
+// 거주 구역에서 Dude를 만든다. Fort 모드이고 Dude 수가 공급원 수보다 적을 때만 생성한다.
 void RunResidenceDudeSpawn(const SidPool& pool,const bool& fort,const SquidPostPopList& population,const SquidPostPopList& providers,Sid source,const ResidenceDudeHooks& hooks) {
     if (pool.Edition()!=OriginalEdition::Patch1078) throw std::invalid_argument("거주 구역450a90은 PATCH 본문입니다");
     if (!fort) return;const auto dudeCount=std::bit_cast<std::int32_t>(population.Count());const auto providerCount=std::bit_cast<std::int32_t>(providers.Count());if (dudeCount>=providerCount) return; // 원문처럼 Dude count를 먼저 읽고 공급원 count를 다음에 읽는다.

@@ -6,6 +6,7 @@
 #include <cstdio>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: SunFrameScene.
 namespace {
 // 실제 원문 관측에서 따로 보존한9개 현재 객체다.
 constexpr std::array<std::uint16_t,9> kIds{50,51,60,61,62,63,70,80,81};

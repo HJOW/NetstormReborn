@@ -1,6 +1,10 @@
+// 파일 모듈과 Playwright 의 브라우저·단언 도구이다.
 const fs=require('node:fs'), {chromium,expect}=require('@playwright/test');
+// 테스트용 아군 AI 를 설치하는 함수이다.
 const {installAllyAi}=require('../e2e/ally-ai-test-control');
+// 아군 AI 대상 미션 확인과 조건 조회 함수이다.
 const {assertAllyAiMission,allyAiCondition}=require('../e2e/ally-ai-scope');
+// 시작 title 화면을 넘기는 도우미 함수이다.
 const { passTitleScreens } = require('../e2e/start-screens');
 // 실제 다음 미션 연결은 현재 자동 승리 검사 범위와 별도로 보존한다.
 const NEXT={thewarbegins:'masterofwhirligigs',masterofwhirligigs:'savetheisland',savetheisland:'fragilefortune',fragilefortune:'thunderingpower',thunderingpower:'dissolvedalliance'};
@@ -20,6 +24,7 @@ const OUTPUT_BASE='extracted/ally-flow-'+mission+(condition.menuFrames||conditio
 async function ready(page){
  await passTitleScreens(page);
  await page.waitForFunction(()=>window.netstorm?.state==='clickToStart',null,{timeout:120000});await page.locator('canvas').click();await page.evaluate(()=>window.netstorm._prepareCampaignAudio());
+ // 메인 메뉴가 될 때까지 고정 프레임을 하나씩 진행한다.
  while(await page.evaluate(()=>window.netstorm.state!=='mainMenu'))await page.evaluate(()=>window.netstorm.stepFixedFrames(1));
  await page.evaluate(()=>window.netstorm.stepFixedFrames(1));
 }
@@ -91,6 +96,7 @@ async function run(){
    expect(activation.moveInterval).toBeCloseTo(0.15,6);
    const ally=activation.cycles.find(cycle=>cycle.owner===1),enemy=activation.cycles.find(cycle=>cycle.owner===2);
    expect(ally.difficulty).toBe(3);expect(ally.factor).toBe(0.1);expect(enemy.difficulty).toBe(1);expect(enemy.factor).toBe(10);
+   // 아군과 적 AI 모두 속도 값이 배율만큼 바뀌고 자금은 그대로인지 확인한다.
    for(const cycle of [ally,enemy]){expect(cycle.after).toEqual(cycle.before.map(rate=>Math.fround(rate*cycle.factor)));expect(cycle.moneyAfter).toBe(cycle.money);expect(cycle.walletAfter).toBe(cycle.wallet);}
    if(mission==='savetheisland'||mission==='fragilefortune')expect(enemy.wallet,'적은 원래 시나리오 시작 자금').toBe(mission==='savetheisland'?2000:1000);
   }

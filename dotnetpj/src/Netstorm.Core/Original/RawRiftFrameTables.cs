@@ -1,6 +1,7 @@
 // 실제 프레임 표를 이웃 탐색기가 읽는 코드 표로 생중계한다.
 using Netstorm.Assets;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RiftFrameCodeTables, RowView 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 프레임 표 생중계 모듈을 담는 네임스페이스다. 2026-11-07 F2d 연결 조회 이식에서 추가됐다.
@@ -31,6 +32,7 @@ public sealed class RiftFrameCodeTables : IReadOnlyList<IReadOnlyList<FrameCode>
     /// <returns>코드 표 열거자다.</returns>
     public IEnumerator<IReadOnlyList<FrameCode>> GetEnumerator()
     {
+        // 프레임 코드 목록을 번호순으로 하나씩 돌려준다.
         for (int i = 0; i < Count; i++)
         {
             yield return this[i];
@@ -78,6 +80,7 @@ public sealed class RiftFrameCodeTables : IReadOnlyList<IReadOnlyList<FrameCode>
         /// <returns>코드 열거자다.</returns>
         public IEnumerator<FrameCode> GetEnumerator()
         {
+            // 프레임 코드 목록을 번호순으로 하나씩 돌려준다.
             for (int i = 0; i < Count; i++)
             {
                 yield return this[i];

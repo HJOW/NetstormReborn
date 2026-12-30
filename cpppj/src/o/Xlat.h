@@ -4,6 +4,7 @@
 #include <string_view>
 #include <unordered_map>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 XlatTable 형식이 있다.
 namespace netstorm::o {
 // 언어별 용어 키에 대응하는 번역 문자열을 조회하는 표이다.
 class XlatTable {

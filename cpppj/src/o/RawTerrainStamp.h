@@ -7,6 +7,7 @@
 #include <functional>
 #include <optional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TerrainStampMap, TerrainStampState, TerrainStampAssertion 등 형식이 있다.
 namespace netstorm::o {
 // 실제 TerrainBuilder code/지역 지도와 변경 가능한 문자 타입mapping 및 context다.
 struct TerrainStampMap {

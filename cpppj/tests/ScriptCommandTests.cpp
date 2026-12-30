@@ -11,6 +11,7 @@
 #include <stdexcept>
 #include <vector>
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: Bytes, Fields.
 namespace {
 // fixture의원본바이트를UTF-8치환없이복원한다. '-'는빈문자열이다.
 std::string Bytes(std::string_view encoded) {

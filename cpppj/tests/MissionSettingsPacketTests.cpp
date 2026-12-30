@@ -4,6 +4,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: SettingsValues, SettingsChange, SettingsHex 등.
 namespace {
 constexpr std::size_t kSettingsNativeCases=164; // 송신117/수신45/observer2의 독립 고유입력 개수다.
 // 원본에 공급한 명시 현재값만 만들며 packet 기대출력을 생성하지 않는다.

@@ -64,6 +64,7 @@ TEST_CASE(KoreanIntegration_All43BuiltinBodiesResolveWithOriginalBomBytes) { // 
     CHECK(count==43);
 }
 
+// EXE 옆 언어 번들과 정확한 원본 파일의 우선순위를 검사한다.
 TEST_CASE(KoreanIntegration_PortableNamespaceAndExactNativeFileTakePriority) { // EXE옆언어번들은읽기전용게임폴더에본문을복사하지않아도동작한다.
     using namespace netstorm::client;const auto work=KoreanWork("portable"),portable=work/"portable";netstorm::o::BaseFileSystem files(work); // 경로우선권만확인하는독립입력이다.
     KoreanWrite(work/"d/help.english","ENGLISH\xe9");KoreanWrite(portable/"lang/korean/d/help.korean","\xef\xbb\xbf한국어 도움말");std::filesystem::remove(work/"d/help.korean");
@@ -96,6 +97,7 @@ TEST_CASE(KoreanIntegration_GuideFinderUsesKoreanLogicalNamesAndKeepsEnglishOrde
     using namespace netstorm::client;const auto repo=KoreanRepo(),work=KoreanWork("finder");netstorm::o::BaseFileSystem files(work);KoreanWrite(work/"d/offical1.english","title=EN"); // 기존첫열거행이다.
     const auto english=files.MatchFinder("d\\offical*.english");CHECK(MatchLocalizedGameFiles(files,{repo},"d\\offical*.english")==english); // 영어목록순서/이름은동일하다.
     const auto korean=MatchLocalizedGameFiles(files,{repo},"d\\offical*.korean");CHECK(korean.size()==8 && netstorm::o::AsciiLower(korean.front()).ends_with("offical1.korean"));std::set<std::string> unique; // 중복stem은하나만남아야한다.
+    // 일치한 한국어 파일마다 확장자, 중복 여부, 번들 존재를 확인한다.
     for (const auto& name:korean) { CHECK(netstorm::o::AsciiLower(name).ends_with(".korean"));CHECK(unique.insert(netstorm::o::AsciiLower(name)).second);CHECK(FindBuiltinKoreanFile(files,{repo},name)); }
 }
 
@@ -134,6 +136,7 @@ TEST_CASE(KoreanIntegration_HtmlFactoryRecognizesPureKoreanOnlyThroughCloneHook)
 
 TEST_CASE(KoreanIntegration_RealHelpAll128TopicsAndLargestBodyKeepKoreanTail) { // 준비파일추산이아닌실제전체Help/링크/HTML출력을8192BYTE경계에서검사한다.
     using namespace netstorm::client;const auto bytes=netstorm::o::ReadFileBytes(KoreanRepo()/"assets/lang/korean/d/help.korean");const std::string raw(bytes.begin(),bytes.end()),display=DecodeQuickHelpDisplaySource(raw);const std::regex anchor("<a name=\"([^\"]*)\">");std::set<std::string> topics; // 실제본문의중복을보존하고주제별전체순회한다.
+    // 도움말 원문의 앵커 이름을 모두 모아 주제 목록을 만든다.
     for (std::sregex_iterator entry(raw.begin(),raw.end(),anchor),end;entry!=end;++entry) topics.insert(netstorm::o::AsciiLower((*entry)[1].str()));
     CHECK(topics.size()==128);
     for (const auto& topic:topics) { const auto body=KoreanHelpBody(display,topic);CHECK(body.size()<8192);for (std::size_t at=0;at<body.size();++at) { if (static_cast<std::uint8_t>(body[at])!=netstorm::o::kExtendedTextLead) continue;CHECK(netstorm::o::DecodeExtendedSequence({reinterpret_cast<const std::uint8_t*>(body.data()),body.size()},at));at+=netstorm::o::kExtendedTextLength-1; } } // 마지막한글도중간BYTE에서잘리지않아야한다.

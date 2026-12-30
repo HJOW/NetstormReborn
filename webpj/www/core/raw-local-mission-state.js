@@ -118,6 +118,7 @@ export class RawLocalMissionState {
         }
         // 모든 블록이 서로 다른(겹치지 않는) 현재 저장소인지 확인한다.
         for (let first = 0; first < blocks.length; first += 1) {
+            // 상태 블록을 모든 쌍으로 비교해 메모리 겹침이 없는지 확인한다.
             for (let second = first + 1; second < blocks.length; second += 1) {
                 const a = blocks[first];
                 const b = blocks[second];

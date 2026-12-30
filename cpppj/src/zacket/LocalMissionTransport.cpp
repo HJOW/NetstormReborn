@@ -8,7 +8,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 패킷 연결 객체의 네임스페이스다. 이 파일에는 LocalMissionPacket, LocalMissionTransport 형식의 함수 본문이 있다.
 namespace netstorm::zacket {
+// 이 파일 안에서만 쓰는 도우미다: IsRetiredCdValidationPacket, Read, Put 등.
 namespace {
 constexpr std::size_t kPlayerBytes=180,kPlayers=9,kHeader=4,kZoneReserve=512,kZoneClient=71,kZoneHead=15; //원본 Player/패킷/Zone 레코드의 실제 폭이다.
 constexpr std::uint8_t kZoneType=0x1a,kLoginType=0x27,kVersion=1; //PATCH의 실제 초기 패킷 종류와 버전이다.

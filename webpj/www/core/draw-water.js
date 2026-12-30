@@ -106,6 +106,7 @@ export class RawDrawWater {
     #hash;
     #types;
 
+    // 객체 풀·해시 지도·TYPE 표를 받아 보관해 진단 사각형 영역 계산과 객체 순회에 쓴다.
     // 사용: new RawDrawWater(pool, hash, types). (2026-11-13 WB04-E380)
     constructor(pool, hash, types) {
         this.#pool = pool;

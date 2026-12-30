@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <functional>
 #include <span>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TemplateLifetimeHooks 형식이 있다.
 namespace netstorm::o {
 // 현재 DataManager의 실제 소멸과 할당 반납을 별개 효과로 연결한다.
 struct TemplateLifetimeHooks {

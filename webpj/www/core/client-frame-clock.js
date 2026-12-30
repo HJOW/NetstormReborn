@@ -45,6 +45,7 @@ export class ClientFrameClock {
     unixSeconds() { return this.#source.unixSeconds(); }
     // 시간 동기화 응답과 벽시계는 프레임 사본이 아닌 현재 시각으로 계산한다.
     gameSeconds() { return this.#clock.gameSeconds(this.#source.milliseconds()); }
+    // 게임 정지와 무관한 현재 벽시계 초를 돌려준다.
     wallSeconds() { return this.#clock.wallSeconds(this.#source.milliseconds()); }
     // 중첩 게임 정지의 진입·복귀와 누적 정지 초기화를 같은 시계에 전달한다.
     pushGamePause() { this.#clock.pause(this.#source.milliseconds()); }

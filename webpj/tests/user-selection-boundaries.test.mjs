@@ -10,6 +10,7 @@ import { RawUserPick } from '../www/core/raw-user-pick.js';
 const CAPACITY = 24000; const TYPES = 188;
 // float32 비트 보기이다.
 const f32 = new Float32Array(1); const u32 = new Uint32Array(f32.buffer);
+// float 값의 32비트 패턴을 돌려준다.
 const floatBits = (value) => { f32[0] = value; return u32[0]; };
 // 비정렬 little endian 쓰기이다(낮은 바이트부터 폭만큼, 주변 바이트 보존).
 function put(raw, offset, value, width = 4) { for (let index = 0; index < width; index += 1) raw[offset + index] = Math.floor((value >>> 0) / 2 ** (8 * index)) & 0xff; }
@@ -84,6 +85,7 @@ test('RawUserSelection 경계: 다중 승격은 현재 첫 원소 하나만 있�
 test('RawUserSelection 경계: Shift 확장의 관문(정지·0 번·이동 불가)과 기본 선택 상태(죽음 비트 1 만 단일 선택으로, 비트 2 는 토글)', () => {
     // 후보 번호와 장면 설정자를 받아 확장을 한 번 실행하고 호출 기록을 돌려준다.
     const run = (setup, number = 56) => {
+        // 선택 장면을 만들고 SID 55·56 은 타입 100, SID 57 은 타입 101 객체로 배치한다.
         const scene = miniScene(); const calls = []; scene.types[100].flags2 = 0x10000; scene.types[101].flags2 = 0; for (const sid of [55, 56]) slot(scene, sid, 100); slot(scene, 57, 101);
         scene.state.selected = 55; const hooks = setup(scene); new RawUserSelection(scene.pool, scene.types, scene.state, quiet(calls, hooks)).extendSelection(number, 0); return calls;
     };
@@ -107,6 +109,7 @@ test('RawUserSelection 경계: 다중 이동은 현재 배열 길이를 넘는 �
 });
 
 test('RawUserSelection 경계: Carrier/Archer 메뉴 입구는 선택 허용 비트를 우회하지 않는다', () => {
+    // Carrier 와 Archer 메뉴 입구 각각이 선택 허용 비트를 지키는지 확인한다.
     for (const method of ['carrierMenu', 'archerMenu']) {
         const scene = miniScene(); const calls = []; scene.types[100].flags1 = 0x08000000; slot(scene, 55);
         const result = new RawUserSelection(scene.pool, scene.types, scene.state, quiet(calls))[method](55, { code: 1 }, () => 0x80000001);
@@ -118,6 +121,7 @@ test('RawUserSelection 경계: Carrier/Archer 메뉴 입구는 선택 허용 비
 // 객체 목록으로 후보 장면을 만들고 한 번 선택한다. object = { sid, type, owner, z, x, y, extra, hit, flags1, flags2 }, options = { owner, hide, meta, force, point, center }.
 function pickRun(objects, options = {}) {
     const pool = new SidPool(CAPACITY, { server: true }); const types = Array.from({ length: TYPES }, () => ({ flags1: 0, flags2: 0, footX: 0, footY: 0 })); const calls = [];
+    // 입력 오브젝트마다 TYPE 플래그와 풀 슬롯의 원시 필드를 설정한다.
     for (const object of objects) {
         const type = object.type ?? 80; if (types[type]) { types[type].flags1 = object.flags1 ?? 0; types[type].flags2 = object.flags2 ?? 0; }
         const raw = pool.physical(object.sid); raw.fill(0); raw[10] = type; raw[34] = object.owner ?? 0; raw[35] = (object.z ?? 0) & 0xff; raw[40] = object.extra ?? 0; put(raw, 14, floatBits(object.x ?? 0)); put(raw, 18, floatBits(object.y ?? 0));

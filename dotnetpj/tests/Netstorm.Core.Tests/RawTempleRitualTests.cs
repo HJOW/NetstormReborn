@@ -34,6 +34,7 @@ public sealed class RawTempleRitualTests
                 codes.Add(new RiftFrameCode((byte)(type == 165 ? side : 'A'), (byte)'P', (byte)(index + 1), 0));
             }
             // 사제first-table은A둘/K..P각하나다. 이후P는해당첫프레임을바꾸지않는다.
+            // 사제 타입의 2번 이후 프레임 면 글자를 K부터 차례로 바꾼다.
             if (type == 158) for (int index = 2; index < count; index++) codes[index] = codes[index] with { Side = (byte)(index < 8 ? 'K' + index - 2 : 'P') };
             frames[type] = new RiftTypeFrames(codes);
             shapes[type].Loaded = true; shapes[type].FrameCount = count;
@@ -45,6 +46,7 @@ public sealed class RawTempleRitualTests
     public void MatchesAllNativeTempleRitualRows()
     {
         int rows = 0;
+        // 관측 행마다 입력을 복원해 신전 의식 결과를 대조한다.
         foreach (string[] row in FixtureRows("templeritual-x86.tsv"))
         {
             Assert.Equal(7, row.Length); string[] cells = row[1].Split(','); Assert.Equal(9, cells.Length);
@@ -60,9 +62,12 @@ public sealed class RawTempleRitualTests
             TempleAssets(types, frames, shapes, side);
             var empty = Enumerable.Range(0, count).Select(_ => (IReadOnlyList<FrameCode>)new List<FrameCode>()).ToArray();
             byte[] spots = Enumerable.Repeat((byte)spot, 65536).ToArray();
+            // SID 5~8을 차례로 할당한다.
             for (uint number = 5; number <= 8; number++) Assert.Equal((int)number, pool.Allocate(SidAllocation.Client));
+            // 할당한 슬롯의 내용을 0으로 비운다.
             for (int clear = 5; clear <= 8; clear++) pool.RawSlot(clear).Clear();
             var hash = new RawSquidHash(); var effects = new List<string>();
+            // 타입, 좌표, 상태를 가진 객체를 슬롯에 만든다.
             void Place(int sid, uint type, float x, float y, uint currentExtra, uint rawState)
             {
                 Span<byte> raw = pool.RawSlot(sid); raw.Clear(); BinaryPrimitives.WriteUInt32LittleEndian(raw, 0x11010000);
@@ -133,6 +138,7 @@ public sealed class RawTempleRitualTests
             Assert.Equal(row[4], effects.Count == 0 ? "-" : string.Join(';', effects));
             Assert.Equal(row[6] != "0", state.Boss);
             string[] images = row[5].Split(';'); Assert.Equal(4, images.Length);
+            // 결과 슬롯 5~8의 바이트를 대조한다.
             foreach (int number in new int[] { 5, 6, 7, 8 })
             {
                 string image = Convert.ToHexString(pool.Slot(number)).ToLowerInvariant();

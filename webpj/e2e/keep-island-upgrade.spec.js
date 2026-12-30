@@ -9,6 +9,7 @@ test('Twisted Tide: 아처와 제네레이터를 메뉴에서 업그레이드하
   await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/debug.html?fixed=25&aspect=4:3&title=1&lang=english', { timeout: 120000 }); await passTitleScreens(page);
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 120000 }); await page.locator('canvas').click();
   const step = (frames) => page.evaluate((count) => window.netstorm.stepFixedFrames(count), frames);
+  // 메인 메뉴가 나올 때까지 고정 시각 프레임을 하나씩 진행한다.
   while (await page.evaluate(() => window.netstorm.state !== 'mainMenu')) await step(1); await step(1);
   await page.evaluate(() => window.netstorm._beginCampaignFromDialog('KeepIsland1'));
   for (let index = 0; index < 300 && !(await page.evaluate(() => Boolean(window.netstorm._mainMenu?.controlPoint('Start Mission')))); index += 1) { await step(5); await page.waitForTimeout(20); }
@@ -24,13 +25,16 @@ test('Twisted Tide: 아처와 제네레이터를 메뉴에서 업그레이드하
   await page.evaluate(async () => { const { GameAgentHost } = await import('./platform/game-agent-host.js'); window.agent = new GameAgentHost(window.netstorm); });
   // MCP 조회와 같은 도구로 유닛의 화면 위치와 열린 메뉴를 읽는다.
   const view = (type) => page.evaluate((name) => window.agent.view({ relation: 'self', type: name }), type), state = () => page.evaluate(() => window.agent.view({ type: 'none' }));
+  // 업그레이드 대상 유닛마다 효과와 메뉴를 확인한다.
   for (const { name, sid } of units) {
     const unit = (await view(name)).objects.find((item) => item.sid === sid), clip = { x: unit.x - 60, y: unit.y - 70, width: 120, height: 110 };
     await page.mouse.move(500, 90); await step(4); await page.screenshot({ path: test.info().outputPath(`${name}-before.png`), clip });
+    // 2레벨과 3레벨로 차례로 업그레이드한다.
     for (const level of [2, 3]) {
       await press([unit.x, unit.y], 'right'); const menu = (await state()).menus.at(-1), row = menu.items.find((item) => /^Upgrade costs/u.test(item.label)); expect(row, JSON.stringify(menu.items)).toBeTruthy(); expect(row.enabled).toBe(true);
       if (level === 2) await page.screenshot({ path: test.info().outputPath(`${name}-menu.png`) });
       const power = () => page.evaluate(() => window.netstorm._campaignWorld.session().sp(1)), money = await power(); await press([row.x, row.y]); expect(await power()).toBe(money - Number(/costs (\d+)/u.exec(row.label)[1])); // 메뉴에 적힌 가격만큼 줄어든다.
+      // 업그레이드가 진행되는 동안 네 번에 걸쳐 화면을 캡처한다.
       await page.mouse.move(500, 90); for (let shot = 0; shot < 4; shot += 1) { await step(36); if (level === 2) await page.screenshot({ path: test.info().outputPath(`${name}-run${shot}.png`), clip }); }
       await press([unit.x, unit.y], 'right'); expect((await state()).menus.at(-1).items.filter((item) => /^Upgrad/u.test(item.label))).toEqual([]); await page.keyboard.press('Escape'); await press([500, 90]); await step(60);
       expect(await page.evaluate((id) => window.netstorm._campaignWorld.session().keepIsland().upgrades.level(id), sid)).toBe(level);

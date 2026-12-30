@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { GumpControl, GumpControlInput } from '../www/ui/gump-control-input.js';
 import { InputCode } from '../www/core/input-queue.js';
 
+// 네 좌표로 사각형 객체를 만든다.
 const rect = (left, top, right, bottom) => ({ left, top, right, bottom });
 // 돌 버튼(번호 1: 0..10), 목록 행(2: 20..30), 즉시 버튼(3: 40..50), 비활성(4: 60..70), 앞쪽에 겹치는 비활성(5: 0..10 아래 겹침)을 가진 어댑터다.
 function made(extra = []) {
@@ -12,7 +13,9 @@ function made(extra = []) {
     input.setControls([{ id: 1, rect: rect(0, 0, 10, 10) }, { id: 2, rect: rect(20, 0, 30, 10), menu: true }, { id: 3, rect: rect(40, 0, 50, 10), instant: true }, { id: 4, rect: rect(60, 0, 70, 10), enabled: false }, ...extra]);
     return input;
 }
+// 왼쪽 버튼 누름 입력 사건을 만든다.
 const press = (x, y, extra = 0) => ({ code: (InputCode.leftButton | extra) >>> 0, x, y });
+// 왼쪽 버튼 뗌 입력 사건을 만든다.
 const release = (x, y) => ({ code: (InputCode.leftButton | InputCode.release) >>> 0, x, y });
 
 test('GumpControl: 기본값은 menu/instant false·enabled true 이고 일부 필드만 주어도 나머지는 기본값이다', () => {
@@ -68,6 +71,7 @@ test('사건 종류: 창 밖 비트는 취소하고 왼쪽 버튼 이외의 누�
     assert.equal(input.event({ code: (InputCode.leftButton | InputCode.outside) >>> 0, x: 5, y: 5 }), undefined); assert.equal(input.pressed(), undefined);
     // 오른쪽/가운데/키 사건은 무시한다(호버도 안 바뀐다).
     input.move({ x: 25, y: 5 }); assert.equal(input.hoveredMenu(), 2);
+    // 오른쪽·가운데 버튼과 키 사건은 무시되는지 확인한다.
     for (const code of [InputCode.rightButton, InputCode.middleButton, 0x41, 0, (InputCode.leftButton | 0x100000) >>> 0]) assert.equal(input.event({ code: code >>> 0, x: 5, y: 5 }), undefined, String(code));
     assert.equal(input.hoveredMenu(), 2);
     // 마스크 밖 비트(shift/control/pressedSince)는 왼쪽 버튼 판정에 영향이 없다.

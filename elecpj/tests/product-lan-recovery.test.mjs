@@ -85,6 +85,7 @@ test('공장 없는 Legacy 경로는 원래 파일 factory용 null 세션을 돌
 });
 
 test('제품 Client는 복구 owner 조회·반납·진단·실제 공장 여부·시각을 제공한다', () => {
+    // Client 프로토타입이 LAN 복구 owner의 조회, 반납, 진단 메서드를 모두 제공하는지 확인한다.
     for (const name of ['lanRecovery', 'existingLanRecovery', 'disposeLanRecovery', 'lanRecoveryDiagnostics', 'hasRealLanRecovery', 'time']) {
         assert.equal(typeof NetstormNetworkClient.prototype[name], 'function');
     }

@@ -39,6 +39,7 @@ class FenceNeighborScene {
     // 독립 관찰기에 보존한 전체 250 바이트와 현재 타입/동맹만 준비한다(free/dead 상태 입력은 물리 슬롯에 쓴다).
     setup(row, input) {
         assert.equal(row[1].length, 500);
+        // SID마다 원본 행의 50바이트를 raw 슬롯에 그대로 복원한다.
         for (let number = FIRST; number <= LAST; number += 1) {
             const raw = this.pool.physical(number);
             // 원문 보존 바이트만 읽는다.
@@ -90,6 +91,7 @@ test('FenceNeighbors: 원본 10.78 1904입력의 최근접 선택·동맹·float
         }
         // 조회가 입력 객체를 바꾸지 않았는지 전체 250 바이트를 대조한다.
         let current = '';
+        // 검사 범위 슬롯 전체를 16진으로 이어 붙여 조회가 입력을 바꾸지 않았는지 본다.
         for (let number = FIRST; number <= LAST; number += 1) current += hex(scene.pool.slot(number));
         assert.equal(current, row[1], label);
         count += 1;

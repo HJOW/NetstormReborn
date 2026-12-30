@@ -13,7 +13,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(path.join(root, 'package.json')), { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'mission-commands-' + Date.now())), mission = process.argv[3] || 'sw_m17', frames = Number(process.argv[4] || 6000), guide = process.argv[5] || '';
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.');
+// 격리 사용자 자료 폴더를 만든다.
 const user = path.join(output, 'UserData'); fs.mkdirSync(user, { recursive: true });
+// 미션 실행 중의 오류, 미구현, 대화창, 표본 등을 모으는 보고서이다.
 const report = { mission, frames, errors: [], unimplemented: [], failed: [], external: [], dialogs: [], samples: [], log: [], result: null }; let application, page;
 
 // 현재 열린 대화상자를 실제 좌표로 진행한다. 본문에 닫기 링크(cmd:DoNothing)가 있으면 그것을, 없으면 첫 단추를 누른다. 누를 것이 없으면 false다.
@@ -56,11 +58,13 @@ try {
     }); });
     // 창이 열리면 첫 단추를 누르고, 그 사이에는 100프레임씩 진행하며 타입별 객체 수를 기록한다.
     for (let done = 0; done < frames; done += 100) {
+        // 대화창이 남아 있으면 최대 세 번까지 눌러 닫는다.
         for (let tries = 0; tries < 3 && await pressDialog(); tries += 1);
         await page.evaluate(() => window.netstorm.stepFixedFrames(100));
         if (done % 500 === 0) {
             report.samples.push(await page.evaluate(() => {
                 const app = window.netstorm, world = app._campaignWorld; if (!world) return null; const session = world.session(), core = session.core(), counts = {};
+                // 객체 풀을 돌며 살아 있는 객체를 타입 이름별로 센다.
                 for (let sid = 5; sid < core.pool.capacity; sid += 1) { const raw = core.pool.slot(sid); if (!(raw[11] & 7) && core.types[raw[10]]?.name) { const name = core.types[raw[10]].name.split('\0', 1)[0]; counts[name] = (counts[name] ?? 0) + 1; } }
                 return { seconds: app._gameClock.gameSeconds(), tell: app._gameData.currentTell, sp: session.sp(session.localOwner()), counts };
             }));

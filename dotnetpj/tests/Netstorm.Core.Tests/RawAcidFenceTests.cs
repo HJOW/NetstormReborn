@@ -2,6 +2,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using System.Buffers.Binary;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawAcidFenceTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>애시드 장벽 정기(cpp RawAcidFence)의 이웃 연결·적 포획·애니메이션을 고정한다. 2026-12-20 2.338에서 추가했다.</summary>
@@ -20,10 +21,12 @@ public sealed class RawAcidFenceTests
             frames.Add(new RiftTypeFrames([new((byte)'A', (byte)'0', 0, 0), new((byte)'A', (byte)'0', 1, 0), new((byte)'A', (byte)'0', 2, 0)]));
         }
 
+        // 시험에 쓰는 펜스 타입과 적 타입 번호다.
         const byte FenceType = 145, EnemyType = 90;
         types[EnemyType].Flags2 = 0x100;
         var spots = new byte[65536];
 
+        // 지정 타입과 소유자의 객체를 좌표에 만든다.
         Sid Make(byte type, byte owner, float x, float y)
         {
             int sid = pool.Allocate(SidAllocation.Client);

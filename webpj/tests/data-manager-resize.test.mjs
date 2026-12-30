@@ -27,6 +27,7 @@ function readRows(name) {
 
 // 소문자 16진수 문자열 ↔ 바이트 배열. (2026-11-11 WB04-E283)
 const hexBytes = (hex) => Uint8Array.from(hex.match(/../g) ?? [], (pair) => Number.parseInt(pair, 16));
+// 바이트 배열의 각 값을 두 자리 16진수로 바꿔 이어 붙인 문자열을 돌려준다.
 const bytesHex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 
 // 같은 바이트의 반복 표기 `~값x개수~`(값은 16진 한 BYTE, 개수는 10진)도 빠짐없이 전체 메모리로 복원한다. (2026-11-11 WB04-E283)
@@ -45,6 +46,7 @@ function createBytes(text) {
         if (end < 0 || separator < 0 || separator >= end) throw new Error('생성 원문의 반복 표기 누락');
         const value = Number.parseInt(text.slice(position + 1, separator), 16);
         const count = Number.parseInt(text.slice(separator + 1, end), 10);
+        // 반복 표기의 값을 지정 횟수만큼 덧붙인다.
         for (let index = 0; index < count; index += 1) out.push(value);
         position = end + 1;
     }
@@ -53,7 +55,9 @@ function createBytes(text) {
 
 // 비정렬 DWORD 읽기/쓰기이다. (2026-11-11 WB04-E283)
 const get = (bytes, at) => (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)) >>> 0;
+// 지정 위치에 DWORD 를 little endian 으로 쓴다.
 function put(bytes, at, value) {
+    // 낮은 바이트부터 4바이트를 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) bytes[at + index] = (value >>> (index * 8)) & 255;
 }
 
@@ -352,6 +356,7 @@ test('DataManager 임시 stream·확장 계약: 이름 범위·null 이름·크�
     assert.deepEqual([...node.subarray(16, 18)], [0, 0x77]);
     // 크기 0 이하는 1 로 할당한다(음수 포함).
     a.record.allocated.length = 0;
+    // 크기 0, 음수, 양수로 stream 을 만들어 할당 크기를 확인한다.
     for (const size of [0, -5, 1, 28]) constructDataManagerStream(1, 'n', size, a.hooks);
     assert.deepEqual(a.record.allocated, [1, 1, 1, 28]);
     // 노드 조회 장치가 없거나 NULL 핸들이면 거부한다.
@@ -367,6 +372,7 @@ test('DataManager 임시 stream·확장 계약: 이름 범위·null 이름·크�
     b.nodes.set(5, section);
     const manager = new Uint8Array(12);
     put(manager, 4, 5);
+    // 현재 끝 이하의 최소 크기에서는 확장 없이 기존 값을 돌려주는지 확인한다.
     for (const minimum of [-1, 0, 28, 32]) {
         assert.equal(ensureDataManagerStreamSize(manager, 'State', minimum, b.hooks), 5, `최소 ${minimum}`);
         assert.equal(b.record.allocated.length, 0);

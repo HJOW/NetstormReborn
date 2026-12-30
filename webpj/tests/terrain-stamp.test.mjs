@@ -54,9 +54,11 @@ function terrainCodes(dataset, fringe) {
 
 // 원본의 현재 지도·두 난수·전역 cache 와 단일 raw 슬롯을 조립한 장면이다. (2026-11-11 WB04-E295)
 class TerrainStampScene {
+    // 원본의 지도·난수·전역 cache 와 raw SID 저장소를 갖춘 stamp 검사 장면을 만든다.
     constructor() {
         // 같은 factory/owner/Pop/region 의 raw 저장소이며 fixture 가 생성할 모든 SID 는 행별로 재사용한다.
         this.pool = new SidPool(32768);
+        // 5번부터 TERRAIN_END 까지 SID 를 미리 할당하며 번호가 순서대로 나오는지 확인한다.
         for (let sid = 5; sid <= TERRAIN_END; sid += 1) assert.equal(this.pool.allocate(2), sid);
         this.types = Array.from({ length: 188 }, () => ({ flags2: 0 }));
         this.frames = Array.from({ length: 188 }, () => new FrameCodeTable([]));
@@ -294,6 +296,7 @@ function sceneOf(kind, input) {
 
 // 안쪽 칸('x', 두 방향 글자 모두 'A')의 프레임은 첫 'J' 구간 뒤 3×3 묶음 계산이며, 좌표 x/y 의 역할이 바뀌지 않는다(독립 계산: 타입 모델 stampCoreFrame). (2026-11-11 WB04-E295)
 test('초기 terrain stamp 의 안쪽 칸 프레임은 3×3 묶음 계산을 따른다', () => {
+    // 안쪽 칸 좌표 여러 곳에서 stamp 프레임이 타입 모델의 3×3 묶음 계산과 같은지 확인한다.
     for (const [x, y] of [[50, 53], [51, 53], [52, 55], [53, 54], [100, 101], [17, 200], [3, 254], [200, 2], [66, 67]]) {
         const scene = sceneOf('Frame', [0x78, 15, 15, x, y, 12345, 7, 0, 0, 0]);
         const frame = scene.stamp.frameAt(x, y);
@@ -305,6 +308,7 @@ test('초기 terrain stamp 의 안쪽 칸 프레임은 3×3 묶음 계산을 따
 test('초기 terrain stamp 는 안쪽 판정을 x 로 한정하고 alias 를 signed 로 읽는다', () => {
     // '=' 칸(타입 98)과 여덟 이웃이 모두 '=': 방향 A/A 이지만 안쪽 묶음이 아니라 theme 0 후보 선택이다.
     const scene = sceneOf('Frame', [0x3d, 0, 0, 120, 130, 99, 1234, 0, 0, 0]);
+    // 대상 칸의 여덟 이웃을 모두 '=' 코드(0x3d)로 만든다.
     for (const [dx, dy] of [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]]) scene.cell(120 + dx, 130 + dy, 0x3d);
     const oracle = new GameRandom(1234);
     const expected = chooseTerrainFrame(scene.frames[TERRAIN_EDGE], 'A', 'A', 0, oracle);
@@ -313,6 +317,7 @@ test('초기 terrain stamp 는 안쪽 판정을 x 로 한정하고 alias 를 sig
     // alias DWORD 가 0xe9 이면 중심의 signed alias(-23)가 이웃의 alias(233)와 달라 이웃이 하나도 맞지 않는다: 방향 P/P 후보 선택이다.
     const quirk = sceneOf('Frame', [0x68, 0, 0, 120, 130, 99, 1234, 0, 0, 0]);
     quirk.aliases[0x68] = 0xe9;
+    // 대상 칸의 여덟 이웃을 모두 0x68 코드로 만든다.
     for (const [dx, dy] of [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]]) quirk.cell(120 + dx, 130 + dy, 0x68);
     const quirkOracle = new GameRandom(1234);
     const quirkExpected = chooseTerrainFrame(quirk.frames[TERRAIN_ISLE], 'P', 'P', 0, quirkOracle);
@@ -366,6 +371,7 @@ test('초기 terrain stamp 는 bounds 안쪽의 칸만 만들고 지역을 signe
     shifted.map.bounds[1] = 53;
     shifted.map.bounds[2] = 62;
     shifted.map.bounds[3] = 55;
+    // 이동한 bounds 안의 2×2 칸에 0x78 코드를 놓는다.
     for (const [x, y] of [[60, 53], [61, 53], [60, 54], [61, 54]]) shifted.cell(x, y, 0x78);
     shifted.stamp.stamp(0x78);
     assert.equal(shifted.events.filter((event) => event.startsWith('C:') && event.endsWith(`:${TERRAIN_ISLE}:1`)).length, 4);
@@ -379,6 +385,7 @@ test('초기 terrain stamp 는 지역 없음이면 진단 뒤 청크 지역을 �
     scene.map.bounds[2] = 52;
     scene.map.bounds[3] = 72;
     scene.codes.fill(0);
+    // 2×2 칸에 지역 127인 0x78 코드를 놓는다.
     for (const [x, y] of [[50, 70], [51, 70], [50, 71], [51, 71]]) scene.cell(x, y, 0x78, 127);
     scene.stamp.stamp(0x78);
     assert.equal(scene.events.filter((event) => event === 'H:3:4').length, 4);
@@ -433,6 +440,7 @@ test('초기 terrain stamp 는 프레임 번호를 DWORD 전체로 쓴다', () =
     // 앞쪽 65,600개 채움 코드, 그 뒤 'J' 구간과 3×3 묶음 자리.
     for (let index = 0; index < 65600; index += 1) codes.push({ side: 0x41, variant: 0x41, number: index & 0xff, flags: 0 });
     codes.push({ side: 0x4a, variant: 0x4a, number: 0, flags: 0 });
+    // 65,600개를 넘는 코드 표에서 뒤쪽 구간에 속할 144개 코드를 덧붙인다.
     for (let index = 0; index < 144; index += 1) codes.push({ side: 0x41, variant: 0x41, number: index, flags: 0 });
     scene.frames[TERRAIN_ISLE] = new FrameCodeTable(codes);
     scene.codes.fill(0);
@@ -440,6 +448,7 @@ test('초기 terrain stamp 는 프레임 번호를 DWORD 전체로 쓴다', () =
     scene.map.bounds[1] = 99;
     scene.map.bounds[2] = 102;
     scene.map.bounds[3] = 102;
+    // bounds 99~101의 3×3 칸을 모두 0x78 코드로 채운다.
     for (let x = 99; x <= 101; x += 1) for (let y = 99; y <= 101; y += 1) scene.cell(x, y, 0x78);
     scene.stamp.stamp(0x78);
     // 중심 (100,100)은 y 외부/x 내부의 다섯 번째 칸이다.

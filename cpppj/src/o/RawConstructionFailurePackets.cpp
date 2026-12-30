@@ -9,6 +9,7 @@ void Put(std::span<std::uint8_t> bytes,std::size_t offset,std::uint32_t value) {
 }
 std::array<std::uint8_t,11> WriteConstructionMoneyPacket(const ConstructionMoneyNotice& notice) { std::array<std::uint8_t,11> packet{1,0x6c,11,0,notice.player,notice.source,notice.kind};Put(packet,7,std::bit_cast<std::uint32_t>(notice.amount));return packet; } // 현재signed금액을그대로보존한다.
 std::array<std::uint8_t,15> WriteConstructionRejectPacket(const ConstructionRejectNotice& notice) { std::array<std::uint8_t,15> packet{1,0x2f,15,0};Put(packet,4,std::bit_cast<std::uint32_t>(notice.x));Put(packet,8,std::bit_cast<std::uint32_t>(notice.y));packet[12]=notice.type;packet[13]=notice.argument;packet[14]=notice.direction;return packet; } // 원문하위BYTE 세개를전달한다.
+// 배치 거절 패킷을 읽어 해당 모양의 칸을 돌며 미리 만든 예측 객체를 삭제한다.
 void ReceiveConstructionReject(std::span<const std::uint8_t> packet,ConstructionFailureWorld world,const std::function<void(Sid,std::uint32_t)>& destroy) {
     if (packet.size()<15 || world.pool.Edition()!=OriginalEdition::Patch1078) throw std::invalid_argument("배치 취소의 실제 PATCH15BYTE 계약");const auto type=std::uint32_t(packet[12]);if (type>=world.types.size() || type>=world.frames.size()) throw std::out_of_range("배치 취소 현재 TYPE 범위");const auto& meta=world.frames[type];
     auto decoder=DecodeCanonType(meta.frames,meta.defaultFrame,world.patternTypes,{type,packet[13],packet[14],std::bit_cast<float>(Read(packet,4)),std::bit_cast<float>(Read(packet,8)),false},world.pool.Edition(),world.diagnostics);

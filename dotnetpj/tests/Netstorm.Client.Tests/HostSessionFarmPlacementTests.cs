@@ -2,6 +2,7 @@ using Netstorm.Assets;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionFarmPlacementTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 농지 파이프라인·단일·군집 실결선을 검사하는 클래스다. 2026-11-18 0.614에서 R4-2 Generate 실결선용으로 추가했다.

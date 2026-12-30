@@ -3,6 +3,7 @@
 #include "o/RawAiBrain.h"
 #include <memory> // 선택된 실제 본체 owner를 지갑 호출이 끝날 때까지 보유한다.
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiWalletReads, AiWalletMemoryAccess, RawAiWallet 형식이 있다.
 namespace netstorm::o {
 // 원본이 각각의 읽기 위치에서 조회하는 두 전역/미션 조건이다.
 struct AiWalletReads {

@@ -23,6 +23,7 @@ void Report(std::span<const std::uint8_t> raw,RawSquidDisplayTypeView type,std::
     const auto abstract=raw[40]&1U;const auto number=Need(hooks.typeNumber)(type);Need(hooks.frameError)(number,frame,abstract); // 두 장치 사이에 checking을 임의로 다시 검사하지 않는다.
 }
 }
+// frame 범위를 검사하고 진단한 뒤 객체 표시 부모의 후속 처리를 실행한다.
 void RunRawSquidDisplayParent(std::span<const std::uint8_t> raw,RawCheckingFlag checking,const RawSquidDisplayParentHooks& hooks) {
     if (raw.size()!=50) throw std::invalid_argument("Squid 표시 부모의 물리50BYTE 슬롯 필요");
     const auto frame=std::bit_cast<std::int32_t>(Read(raw,36)); // 진단이 raw frame을 바꿔도 원문 지역값은 유지한다.

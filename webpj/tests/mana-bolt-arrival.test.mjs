@@ -36,6 +36,7 @@ function makeScene(candidate) {
     const pool = new SidPool(CAPACITY, { server: true });
     const hash = new SquidHash();
     const types = Array.from({ length: 188 }, () => ({ flags1: 0, flags2: 0, footX: 0, footY: 0 }));
+    // 볼트와 후보 객체의 슬롯 바이트를 0으로 비워 도착 판정 장면의 초기 상태를 맞춘다.
     for (const sid of [BOLT, CANDIDATE]) pool.physical(sid).fill(0);
     const bolt = pool.physical(BOLT);
     put(bolt, 14, BOLT_X);

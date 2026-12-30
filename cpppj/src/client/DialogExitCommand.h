@@ -4,6 +4,7 @@
 #include <functional>
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DialogExitCommandState, DialogExitResolveHooks 형식이 있다.
 namespace netstorm::client {
 // HTML부모+21e0/+21e4의해석된명령과인자다.문자열인자는기존80칸고리의토큰이다.
 struct DialogExitCommandState {

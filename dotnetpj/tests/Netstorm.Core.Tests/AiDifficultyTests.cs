@@ -4,6 +4,7 @@ using Netstorm.Core.Simulation;
 using PlayerParticipationHooks = Netstorm.Core.Simulation.PlayerParticipationHooks;
 using PlayerParticipationState = Netstorm.Core.Simulation.PlayerParticipationState;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 AiDifficultyTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -134,6 +135,7 @@ public sealed class AiDifficultyTests
     [Fact]
     public void AddsEnemyBonusesAtHighDifficulties()
     {
+        // 난이도별로 적의 시작 자금과 채취 유닛 수 가산을 확인한다.
         foreach (var (level, money, collectors) in new[] { (AiDifficultyLevel.Easy, 100, 5), (AiDifficultyLevel.Normal, 100, 5),
             (AiDifficultyLevel.Hard, 1100, 6), (AiDifficultyLevel.VeryHard, 2100, 7) })
         {
@@ -158,6 +160,7 @@ public sealed class AiDifficultyTests
     [Fact]
     public void AddsFriendlyMoneyAtLowDifficulties()
     {
+        // 난이도별로 아군의 시작 자금 가산을 확인한다.
         foreach (var (level, bonus) in new[] { (AiDifficultyLevel.VeryEasy, 2000), (AiDifficultyLevel.Easy, 1000),
             (AiDifficultyLevel.Normal, 0), (AiDifficultyLevel.Hard, 0), (AiDifficultyLevel.VeryHard, 0) })
         {
@@ -281,6 +284,7 @@ public sealed class AiDifficultyTests
     [Fact]
     public void CreateKeepsInputForNormalOrMissingDifficulty()
     {
+        // 난이도가 없거나 보통으로 처리되는 값(null, 0, 2)이면 입력이 그대로인지 확인한다.
         foreach (uint? value in new uint?[] { null, 0u, 2u })
         {
             byte[] settings = Settings();

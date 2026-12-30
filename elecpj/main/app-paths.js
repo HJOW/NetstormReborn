@@ -4,6 +4,7 @@
 // (2026-12-01 WB04-E1506: elecpj 구조 신설 때 추가. 주소 해석을 별도 모듈로 두어 경로 이탈 차단을 단위 검사로 고정한다)
 'use strict';
 
+// 경로 처리를 위한 Node 모듈이다.
 const path = require('node:path');
 const fs = require('node:fs'); // 원본 폴더가 없는 소스코드 배포본을 구별한다.
 // OS 알려진 폴더·환경 재정의를 같은 순서로 처리하는 저장 루트 제공자다.

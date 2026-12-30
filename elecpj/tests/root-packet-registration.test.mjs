@@ -24,6 +24,7 @@ test('현재 CPP104표의102등록·9NULL·93함수·버전/순서와 길이/ent
     assert.equal(nullCount,9);assert.equal(functionCount,93);assert.equal(dispatch.registration(0x83).receive,receivers.get(0x83));assert.equal(dispatch.registration(0x83).version,0);assert.equal(dispatch.registration(0x83).packetObserver,null);assert.equal(dispatch.registration(0x89).version,7);assert.equal(dispatch.registration(0x89).mismatch,1);
     // 초기화는 실제 entry 주소와 길이를 바꾸지 않으며 폐기 검증 수신/observer/버전은0이다.
     for(let type=0;type<138;type++){assert.equal(dispatch.registrations.entry(type),identities[type]);assert.equal(dispatch.registrations.entry(type).length,lengths[type]);}
+    // 종류 0x7f와 0x80의 등록은 수신 함수, 관찰기, 버전이 모두 비어 있는지 확인한다.
     for(const type of [0x7f,0x80]){const entry=dispatch.registration(type);assert.equal(entry.receive,null);assert.equal(entry.packetObserver,null);assert.equal(entry.version,0);assert.equal(entry.mismatch,0);}
     assert.equal(typeof dispatch.registration(2).receive,'function');assert.equal(transport.callbacksActive(),false);
 });

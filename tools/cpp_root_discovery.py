@@ -27,7 +27,7 @@ def listeners(process):
 
 def run(args):
     """사본·전용 포트·새 사용자로 서버 선실행 또는 State37 내부 실행을 검사한다."""
-    output = args.output.resolve()  # 기존 결과를 덮지 않는 이번 단위의 새 디렉토리다.
+    output = args.output.resolve()  # 기존 결과를 덮지 않는 새 결과 디렉토리다.
     output.mkdir(parents=True, exist_ok=False)
     game = output / "game"  # 원본 및 기존 배포 사본을 쓰기 대상에서 제외한다.
     shutil.copytree(args.game.resolve(), game)

@@ -11,6 +11,7 @@
 #include <sstream>
 #include <stdexcept>
 
+// 이 파일 안에서만 쓰는 도우미다: TemporaryFiles.
 namespace {
 using namespace netstorm::client;
 using netstorm::o::OriginalEdition;
@@ -158,6 +159,7 @@ TEST_CASE(SoundDevice_OfflineHooksAndShutdown) {
     SoundPlayer player(list,state,hooks);CHECK(player.Play(sound,0,0,0,0,0)==0);
 }
 
+// 시험들이 함께 쓰는 도우미의 네임스페이스다. 이 파일에는 InspectSoundFiles, InspectSoundDevice 함수가 있다.
 namespace netstorm::test {
 // 지정한 원본 디스크 폴더의 모든 WAV를 실제 Winmm으로 읽는다. 장치·창은 열지 않고 원본은 변경하지 않는다.
 void InspectSoundFiles(const std::filesystem::path& root) {

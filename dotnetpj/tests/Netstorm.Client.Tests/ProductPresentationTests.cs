@@ -1,5 +1,6 @@
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ProductPresentationTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>
@@ -19,6 +20,7 @@ public sealed class ProductPresentationTests
     [InlineData(7u, "NetStorm 11.01 패치: HJOW.")]
     public void AboutPreservesOriginalAndInsertsLocalizedCopyright(uint language, string patch)
     {
+        // 원문 저작권 줄과 OK 버튼이 있는 ABOUT 본문 예시다.
         const string original = "Original 1997<br>\nTiconderoga 10.78<br>\n$Button=OK,Tell,Blank\n";
         string actual = ProductPresentation.TellBody("ABOUT", original, language);
         Assert.Equal("Original 1997<br>\nTiconderoga 10.78<br>\n" + patch + "<br>\nCopyright 2026 HJOW<br>\n$Button=OK,Tell,Blank\n", actual);
@@ -107,6 +109,7 @@ public sealed class ProductPresentationTests
     [Fact]
     public void TellBodyInsertsSkirmishBeforeBackButton()
     {
+        // Back 버튼이 있는 캠페인 메뉴 본문 예시다.
         const string menu = "[UCampaign]\n$Menu=Campaign,Tell,First\n$Button=Back,Tell,Blank\n";
         string english = ProductPresentation.TellBody("ucampaign", menu);
         Assert.Contains("$Menu=Skirmish,Tell,Patch1101.Skirmish\n$Menu=@\\D\\offical5sep.english,", english);

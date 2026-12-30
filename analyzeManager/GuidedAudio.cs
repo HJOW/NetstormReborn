@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 GuidedAudio, WaveSegment, IMMDeviceEnumerator 등 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>Windows 기본 재생 장치의 소리를 루프백으로 받아 48 MB 이하 WAV 조각으로 저장한다.</summary>
@@ -201,10 +202,15 @@ public sealed class GuidedAudio : IDisposable
     /// <summary>분할 중에도 항상 읽을 수 있도록 데이터 길이를 갱신하는 WAV 작성기.</summary>
     private sealed class WaveSegment : IDisposable
     {
+        /// <summary>WAV 조각 파일을 여는 스트림이다.</summary>
         private readonly FileStream _stream;
+        /// <summary>WAV 헤더와 음성 데이터를 이진으로 쓰는 작성기이다.</summary>
         private readonly BinaryWriter _writer;
+        /// <summary>헤더에서 data 청크 크기를 나중에 고쳐 쓸 파일 위치이다.</summary>
         private readonly long _dataSizePosition;
+        /// <summary>헤더에서 fact 청크의 프레임 수를 나중에 고쳐 쓸 파일 위치이다.</summary>
         private readonly long _factFramesPosition;
+        /// <summary>오디오 프레임 하나가 차지하는 바이트 수이다.</summary>
         private readonly int _blockAlign;
 
         /// <summary>Windows 혼합 형식을 그대로 WAV fmt 청크에 기록한다.</summary>
@@ -273,10 +279,15 @@ public sealed class GuidedAudio : IDisposable
     [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IMMDeviceEnumerator
     {
+        /// <summary>COM vtable 순서를 맞추기 위한 자리이며 오디오 장치 열거는 호출하지 않는다.</summary>
         void EnumAudioEndpoints();
+        /// <summary>지정한 방향과 역할의 기본 오디오 장치를 돌려준다.</summary>
         void GetDefaultAudioEndpoint(int dataFlow, int role, out IMMDevice device);
+        /// <summary>COM vtable 순서를 맞추기 위한 자리이며 ID로 장치를 찾는 메서드는 호출하지 않는다.</summary>
         void GetDevice();
+        /// <summary>COM vtable 순서를 맞추기 위한 자리이며 장치 알림 등록은 호출하지 않는다.</summary>
         void RegisterEndpointNotificationCallback();
+        /// <summary>COM vtable 순서를 맞추기 위한 자리이며 장치 알림 해제는 호출하지 않는다.</summary>
         void UnregisterEndpointNotificationCallback();
     }
 
@@ -284,9 +295,13 @@ public sealed class GuidedAudio : IDisposable
     [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IMMDevice
     {
+        /// <summary>장치에서 지정한 IID의 인터페이스(오디오 클라이언트)를 만들어 돌려준다.</summary>
         void Activate(ref Guid iid, uint context, IntPtr activationParameters, out IntPtr instance);
+        /// <summary>COM vtable 순서를 맞추기 위한 자리이며 속성 저장소는 열지 않는다.</summary>
         void OpenPropertyStore();
+        /// <summary>COM vtable 순서를 맞추기 위한 자리이며 장치 ID 조회는 호출하지 않는다.</summary>
         void GetId();
+        /// <summary>COM vtable 순서를 맞추기 위한 자리이며 장치 상태 조회는 호출하지 않는다.</summary>
         void GetState();
     }
 
@@ -294,17 +309,29 @@ public sealed class GuidedAudio : IDisposable
     [ComImport, Guid("1CB9AD4C-DBFA-4c32-B178-C2F568A703B2"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IAudioClient
     {
+        /// <summary>공유 모드, 플래그, 버퍼 길이, 형식을 정해 오디오 스트림을 초기화한다.</summary>
         void Initialize(int shareMode, uint streamFlags, long bufferDuration, long periodicity, IntPtr format, ref Guid audioSession);
+        /// <summary>COM vtable 순서를 맞추기 위한 자리이며 버퍼 크기 조회는 호출하지 않는다.</summary>
         void GetBufferSize();
+        /// <summary>COM vtable 순서를 맞추기 위한 자리이며 스트림 지연 조회는 호출하지 않는다.</summary>
         void GetStreamLatency();
+        /// <summary>COM vtable 순서를 맞추기 위한 자리이며 현재 패딩 조회는 호출하지 않는다.</summary>
         void GetCurrentPadding();
+        /// <summary>COM vtable 순서를 맞추기 위한 자리이며 형식 지원 검사는 호출하지 않는다.</summary>
         void IsFormatSupported();
+        /// <summary>공유 모드에서 장치가 쓰는 혼합 형식의 포인터를 돌려준다.</summary>
         void GetMixFormat(out IntPtr format);
+        /// <summary>COM vtable 순서를 맞추기 위한 자리이며 장치 주기 조회는 호출하지 않는다.</summary>
         void GetDevicePeriod();
+        /// <summary>초기화한 오디오 스트림의 재생 또는 캡처를 시작한다.</summary>
         void Start();
+        /// <summary>동작 중인 오디오 스트림을 멈춘다.</summary>
         void Stop();
+        /// <summary>COM vtable 순서를 맞추기 위한 자리이며 스트림 초기화(Reset)는 호출하지 않는다.</summary>
         void Reset();
+        /// <summary>COM vtable 순서를 맞추기 위한 자리이며 이벤트 핸들 지정은 호출하지 않는다.</summary>
         void SetEventHandle();
+        /// <summary>지정한 IID의 하위 서비스(캡처 클라이언트) 포인터를 돌려준다.</summary>
         void GetService(ref Guid iid, out IntPtr service);
     }
 
@@ -312,8 +339,11 @@ public sealed class GuidedAudio : IDisposable
     [ComImport, Guid("C8ADBD64-E71E-48a0-A4DE-185C395CD317"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
     private interface IAudioCaptureClient
     {
+        /// <summary>다음 캡처 패킷의 데이터 주소, 프레임 수, 플래그, 장치 위치와 QPC 시각을 얻는다.</summary>
         void GetBuffer(out IntPtr data, out uint frames, out uint flags, out ulong devicePosition, out ulong qpcPosition);
+        /// <summary>GetBuffer로 빌린 버퍼에서 읽은 프레임 수만큼 반납한다.</summary>
         void ReleaseBuffer(uint frames);
+        /// <summary>다음 캡처 패킷에 담긴 프레임 수를 돌려주며 0이면 읽을 것이 없다.</summary>
         void GetNextPacketSize(out uint frames);
     }
 }

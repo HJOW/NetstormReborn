@@ -1,6 +1,7 @@
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostTerrainStoresTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>호스트 세션이 지형 생성 공유 상태 묶음을 원본 기본값으로 소유하는지 검사한다.

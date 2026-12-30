@@ -22,6 +22,7 @@ test('The War Begins!: 사제를 선택하고 땅을 누르면 사제가 그 쪽
   const errors = []; page.on('pageerror', (error) => errors.push(error.stack ?? error.message)); page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.addInitScript(() => {
     localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0 } }));
+    // Tutorial 여섯 개를 완료 상태로 저장해 캠페인 잠금을 푼다.
     const done = {}; for (const name of ['Tutorial1', 'Tutorial2', 'Tutorial3', 'Tutorial4', 'Tutorial5', 'Tutorial6']) done[`Done${name}`] = '1'; localStorage.setItem('netstorm.progress', JSON.stringify({ version: 1, values: done }));
   });
   await page.setViewportSize(VIEWPORTS[ASPECT]); await page.goto(`/?aspect=${ASPECT}`);
@@ -31,6 +32,7 @@ test('The War Begins!: 사제를 선택하고 땅을 누르면 사제가 그 쪽
   const label = await page.evaluate(() => window.netstorm._mainMenu.dialog.menu.items.find((item) => item.command?.name === 'MissionBegin' && item.command.argument === 'TheWarBegins')?.label);
   await clickLabel(page, label);
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
+  // 떠 있는 브리핑 창의 마지막 단추를 차례로 눌러 닫는다.
   for (let index = 0; index < 10; index += 1) {
     const button = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons?.at(-1)?.label ?? null);
     if (button === null) break; await clickLabel(page, button); await page.waitForTimeout(500);
@@ -41,6 +43,7 @@ test('The War Begins!: 사제를 선택하고 땅을 누르면 사제가 그 쪽
     return { sid, x: view.getFloat32(14, true), y: view.getFloat32(18, true), selected: app._clientGameplay.selection.selected }; });
   const before = await priest(); expect(before.selected, '시작 때는 아무것도 선택되지 않는다').toBe(0);
   const spot = await page.evaluate((sid) => { const app = window.netstorm, world = app._campaignWorld, hits = [];
+    // 화면을 훑어 사제가 적중하는 좌표를 모은다.
     for (let y = 10; y < 760; y += 2) for (let x = 90; x < 1020; x += 2) if (world.pick(x, y, 0) === sid) hits.push([x, y]);
     const rect = app.canvas.getBoundingClientRect(), hit = hits[Math.floor(hits.length / 2)]; return { x: rect.left + hit[0] * rect.width / app._layout.logicalWidth, y: rect.top + hit[1] * rect.height / app._layout.logicalHeight }; }, before.sid);
   // 좌클릭으로 선택한다.

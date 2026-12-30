@@ -105,7 +105,9 @@ def verify():
 
 # 기본호출은최종근거생성이고 --verify는기록한현재바이트감사다.
 if __name__=='__main__':
+    # --verify 옵션을 받는 명령줄 해석기를 만든다.
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--verify',action='store_true')
+    # 명령줄을 해석해 감사와 생성 중 하나를 고를 인수를 얻는다.
     arguments=parser.parse_args()
     verify() if arguments.verify else generate()

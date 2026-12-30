@@ -37,6 +37,7 @@ async function observeProduction(page) {
     await page.evaluate(() => {
         const app = window.netstorm, session = app._campaignWorld.session(), core = session.core(), host = core.processes, attach = host.attachRegular;
         const initial = {}; // 시작 fort의 유닛을 새 생산으로 합산하지 않는다.
+        // 시작할 때 있던 객체를 표시해 새로 생산된 유닛과 구별한다.
         for (const row of session.world().objects()) initial[`${row.sid}:${row.object.type}:${row.object.owner}`] = true;
         const observation = { frames: 0, minimum: {}, maximum: {}, reservations: [], completed: [], samples: [], seen: initial, terminal: null };
         window.netstormNaturalBudget = observation;

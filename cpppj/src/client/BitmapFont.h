@@ -12,6 +12,7 @@
 #include <unordered_map>
 #include <vector>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 FontStyle, FontGlyph, ExtendedFontSpec 등 형식이 있다.
 namespace netstorm::client {
 // 원본 문맥의 스타일 번호(004a3ed0). 글꼴 슬롯 2는 원본에서도 비어 있다.
 enum class FontStyle { Normal, Italic, Bold, Strikeout, Underline };

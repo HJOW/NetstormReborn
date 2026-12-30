@@ -6,6 +6,7 @@
 #include <array>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GunProcessFields, GunProcessState, GunProcessHooks 등 형식이 있다.
 namespace netstorm::o {
 // 원본 new(0x38)의 미초기화 padding도 독립 대조에서 보존하도록 raw 필드를 소유한다.
 struct GunProcessFields {
@@ -13,12 +14,17 @@ struct GunProcessFields {
     std::array<std::uint8_t,0x38> bytes{};
     // 실제 +8 dirty·+0x10 다음 시각·+0x18 WORD 표적·+0x1c 단계·+0x20 group을 읽는다.
     std::uint8_t Dirty() const;
+    // 다음 처리 예정 시각을 읽어 돌려준다.
     double Time() const;
+    // 현재 표적의 SID를 읽어 돌려준다.
     Sid Target() const;
+    // GunProcess 상태 기계의 현재 단계를 읽어 돌려준다.
     std::uint32_t Stage() const;
+    // GunProcess의 group 값을 읽어 돌려준다.
     std::int32_t Group() const;
     // +0x2c/+0x30은 내부 Baseprocess의 Form/Parent DWORD 기록이다.
     Sid Form() const;
+    // 내부 Baseprocess에 기록된 부모 SID를 돌려준다.
     Sid Parent() const;
 };
 // 원본 전역을 실행 월드가 같은 시점에 공급한다. 동맹 표는 0~8 두 소유자 번호로 접근한다.
@@ -134,6 +140,7 @@ public:
     void OnAttached() override;
     // 현재 상태 packet 및 외부 notify에 사용할 같은 raw 필드다.
     GunProcessFields& Fields();
+    // GunProcess의 현재 raw 필드를 읽기 전용으로 돌려준다.
     const GunProcessFields& Fields() const;
     // inner 가상 notify를 같은 raw 상태 기계에 전달한다.
     void Notify(std::uint32_t event,std::uint32_t info,std::uint32_t value) override;

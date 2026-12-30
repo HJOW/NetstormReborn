@@ -10,6 +10,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 SoloMapCatalog 형식이 있다.
 namespace netstorm::client {
 // 현재 키는 원본처럼 동일한 고정 버퍼를 가리키며 문자열 포인터를 교체하지 않는다.
 std::string_view SoloMapFileSpec::Current() const { return {key_.data(),key_.size()-1}; }
@@ -17,6 +18,7 @@ std::string_view SoloMapFileSpec::Current() const { return {key_.data(),key_.siz
 void SoloMapFileSpec::SelectFort() { std::copy_n("fortSpec",key_.size(),key_.begin()); }
 // 단독 시나리오 목록 키의 NUL까지 같은 버퍼에 복사한다.
 void SoloMapFileSpec::SelectSolo() { std::copy_n("SOLOSpec",key_.size(),key_.begin()); }
+// 이 파일 안에서만 쓰는 도우미다: MapProbe.
 namespace {
 // 실제로 선택한 외부 경계만 요구한다.
 template<class Function> const Function& Need(const Function& function) {
@@ -40,6 +42,7 @@ struct MapProbe {
         [](auto) { throw std::logic_error("10.78 단독 맵 조회의 예상하지 않은 CD 로딩 깊이 변경"); }) {
         state.BindInitialization({[&effects](auto,std::span<std::uint8_t,28> bytes) { Need(effects.allocationBytes)(bytes); },
             [this](auto slot,std::span<const std::uint8_t,28> bytes)->o::PlayerTemplateStateStream& { return storage.InitializeState(slot,bytes); }});
+        // 상태 자료의 최소 크기 요청을 저장소의 크기 확보에 연결한다.
         state.BindMinimumSize([this](auto slot,auto size)->o::PlayerTemplateStateStream& { return storage.EnsureStateSize(slot,size); });
     }
     // 파일이 없어지면 빈 Template을 유지한다. 서명/본문 오류를 성공으로 대신하지 않는다.

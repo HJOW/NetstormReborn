@@ -1,5 +1,6 @@
 using System.Text.Json;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 SessionStore 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>
@@ -8,7 +9,7 @@ namespace Netstorm.AnalyzeManager;
 /// </summary>
 public sealed partial class SessionStore
 {
-    /// <summary>TODO의 파일별 50 MB 미만 제한. MB는 1,000,000바이트 기준이다.</summary>
+    /// <summary>세션 파일 하나의 50 MB 미만 제한. MB는 1,000,000바이트 기준이다.</summary>
     public const int FileLimitBytes = 50_000_000;
     /// <summary>한글을 UTF-8로 저장하며 외부 프로토콜과 맞추는 JSON 설정.</summary>
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)

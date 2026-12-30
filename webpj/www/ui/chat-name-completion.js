@@ -27,14 +27,17 @@ function write(state, offset, value) { value >>>= 0; for (let index = 0; index <
 // 슬롯 128 을 넘어 이어진 원문 C 문자열도 같은 물리에서 읽는다(NUL 이 없으면 거부).
 function stringAt(bytes, offset) {
     if (offset >= bytes.length) throw new RangeError('자동완성 문자열 주소 범위');
+    // 지정 위치부터 NUL 종료 바이트의 위치를 찾는다.
     let end = offset; while (end < bytes.length && bytes[end] !== 0) end += 1;
     if (end === bytes.length) throw new RangeError('자동완성 문자열 NUL 범위');
+    // NUL 앞까지의 바이트를 문자로 이어 붙여 문자열을 만들어 돌려준다.
     let text = ''; for (let index = offset; index < end; index += 1) text += String.fromCharCode(bytes[index]); return text;
 }
 // strcpy 의 종료 BYTE 까지 복사하며 번역을 슬롯 폭으로 잘라내지 않는다(첫 NUL 앞까지만).
 function copy(state, offset, text) {
     const nul = text.indexOf('\0'); if (nul >= 0) text = text.slice(0, nul);
     if (offset >= state.bytes.length || text.length >= state.bytes.length - offset) throw new RangeError('자동완성 후보 복사 물리 범위');
+    // 후보 문자열을 상태 버퍼의 지정 위치에 바이트 단위로 복사한다.
     for (let index = 0; index < text.length; index += 1) state.bytes[offset + index] = text.charCodeAt(index) & 255;
     state.bytes[offset + text.length] = 0;
 }
@@ -42,6 +45,7 @@ function copy(state, offset, text) {
 const lower = (value) => (value >= 65 && value <= 90 ? value + 32 : value);
 // strnicmp 처럼 첫 NUL 또는 명시 길이에서 멈춘다. 원문 인접 상태를 읽으며 NUL 이후에는 접근하지 않는다.
 function same(state, candidate, length) {
+    // 명시한 길이만큼 후보와 입력 접두를 대소문자 무시로 한 글자씩 비교한다.
     for (let index = 0; index < length; index += 1) {
         if (candidate + index >= state.bytes.length || PREFIX + index >= state.bytes.length) throw new RangeError('자동완성 비교 물리 범위');
         const a = lower(state.bytes[candidate + index]); const b = lower(state.bytes[PREFIX + index]);

@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawMetadisplayDirty 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, SameCamera.
 namespace {
 // 원본 bitmap 행 폭과 전체 갱신 셀 행/열 수다. 월드 256칸을 4칸씩 묶는다.
 constexpr std::int32_t kBitmapWidth=128,kCellCount=64;

@@ -16,6 +16,7 @@ const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'colors
 
 // 부모의 장치 경계에서만 발생시키는 명시 중단과, 파일 열기 형과 다른 오류(fallback catch-all 검출용)이다. (2026-11-13 WB04-E375)
 class CacheStop extends Error {}
+// 파일 열기 오류와 다른 종류의 실패를 흉내 내는 시험용 오류이다.
 class CacheOther extends Error {}
 
 // 바이트 배열의 소문자 16진 문자열이다(NUL 절단 없이 전체). (2026-11-13 WB04-E375)
@@ -23,6 +24,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 최초 Native 와 같은 입력/장치 효과만 제공한다. 표 분기나 부모 출력 기대는 만들지 않는다. (2026-11-13 WB04-E375)
 class CacheDevice {
+    // 색표 캐시 시험의 입력과 변형 지시를 받아 장치 상태를 준비한다.
     constructor(fields) {
         assert.equal(fields.length, 6);
         this.entry = fields[0];
@@ -60,14 +62,17 @@ class CacheDevice {
         // 짧은 read 가 덮지 않는 BYTE 이다.
         for (let index = 0; index < 9; index += 1) for (let byte = 0; byte < 256; byte += 1) this.maps[index][byte] = (initial * 13 + index * 19 + byte * 5) & 0xff;
         this.input = new Uint8Array(Number(fields[3]));
+        // 입력 버퍼를 일정한 무늬로 채운다.
         for (let byte = 0; byte < this.input.length; byte += 1) this.input[byte] = (19 + byte * 7) & 0xff;
     }
 
     // 실제 double 비트와 나머지 56BYTE 를 명시하며 원문 생성자의 출력을 계산하지 않는다. (매 기록 +8 만 명도 입력으로 덮는다)
     static source(bytes, profile, alternate) {
+        // 색 기록 버퍼 전체를 alternate 값에 따른 무늬로 채운다.
         for (let byte = 0; byte < bytes.length; byte += 1) bytes[byte] = (0x37 + byte * 13 + alternate * 29) & 0xff;
         const values = [0.8, 0.800000011920929, 0.80000002, Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, -1.0, 1.0];
         const view = new DataView(bytes.buffer);
+        // 256개 기록의 +8 명도에 경계값 또는 선형 값을 쓴다.
         for (let index = 0; index < 256; index += 1) view.setFloat64(index * 56 + 8, profile ? values[(index + alternate) % values.length] : index / 255.0, true);
     }
 
@@ -145,6 +150,7 @@ class CacheDevice {
             buildMaps: () => {
                 // 제품 catch 에서 도달한 정확 marker 만 별도 분류한다.
                 if (this.pending === 'unable' && this.entry === 'parent') { this.dispatches += 1; this.pending = ''; }
+                // 색표 아홉 장을 다시 채워 장치가 표를 갱신한 것을 흉내 낸다.
                 for (let index = 0; index < 9; index += 1) for (let byte = 0; byte < 256; byte += 1) this.maps[index][byte] = (0x80 + index * 7 + byte * 3) & 0xff;
                 this.mutate(this.event('maps', 'M'));
             },
@@ -172,6 +178,7 @@ class CacheDevice {
                 if (this.pending !== '' || this.directCleanup) { this.cleanups += 1; this.directCleanup = false; }
                 const role = this.role(file);
                 const boundary = this.event(`close${role}`, `D:${role}:${hex(file)}`);
+                // 닫은 파일 객체 24바이트를 역할별 무늬로 덮어쓴다.
                 for (let byte = 0; byte < 24; byte += 1) file[byte] = 0xd0 + (role === 'W' ? 7 : 0) + byte;
                 this.mutate(boundary);
             },
@@ -254,6 +261,7 @@ test('ColorMapCache: 명도 임계는 엄격 초과이고 NaN/무한/음수는 �
     // 0.80000002 와 +Inf 와 1 만 교체한다.
     for (let row = 0; row < 8; row += 1) {
         const selected = device.owners[row] & 0xff;
+        // 행마다 256색의 단색·강조 색표 값이 기대와 같은지 확인한다.
         for (let color = 0; color < 256; color += 1) {
             const replaced = [false, false, true, false, true, false, false, true][color % 8];
             assert.equal(device.solid[row * 256 + color], selected, `solid ${row},${color}`);

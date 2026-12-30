@@ -7,6 +7,7 @@
 #include <sstream>
 #include <stdexcept>
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: Devices.
 namespace {
 // TSV의 마지막 빈 필드까지 원문 순서로 나눈다.
 std::vector<std::string> Fields(std::string_view source) {

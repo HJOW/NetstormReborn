@@ -17,16 +17,25 @@ import { decodeGumpNode, encodeGumpNode } from './gump-node-support.mjs';
 const NODE = 0x12401000; const FIRST_ITEM = 0x12403000; const ROOT = 0x15000000; const BLINK_ITEM = ROOT + 128;
 // 숫자/비트 변환과 바이트 읽기·쓰기 도우미이다.
 const number = (text) => Number(BigInt.asUintN(32, BigInt(text)));
+// 값을 float32 로 저장한 비트 패턴 DWORD 를 돌려준다.
 const floatBits = (value) => { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); };
+// DWORD 비트 패턴을 float32 실수로 되돌린다.
 const floatValue = (bits) => { const view = new DataView(new ArrayBuffer(4)); view.setUint32(0, bits >>> 0, true); return view.getFloat32(0, true); };
+// 지정 위치에서 size 바이트를 리틀엔디언 정수로 읽는다.
 const get = (raw, offset, size = 4) => { let value = 0; for (let i = size - 1; i >= 0; i -= 1) value = value * 256 + raw[offset + i]; return value; };
+// 값을 지정 위치에 size 바이트 리틀엔디언으로 쓴다.
 const put = (raw, offset, value, size = 4) => { for (let i = 0; i < size; i += 1) raw[offset + i] = Math.floor(value / 2 ** (8 * i)) & 0xff; };
+// 바이트 배열을 16진 문자열로 바꾼다.
 const hex = (raw) => Buffer.from(raw).toString('hex');
+// 16진 문자열을 바이트 배열로 바꾼다.
 const bytes = (text) => Uint8Array.from(Buffer.from(text, 'hex'));
+// 쉼표로 나열된 입력값을 숫자 배열로 바꾼다.
 const inputs = (text) => text.split(',').map(number);
 // 원본이 쓰지 않는 필드도 임의 바이트(0xa5)로 남기는 입력이다.
 const initialBase = () => decodeGumpNode('a5'.repeat(160));
+// 하위·상위 DWORD로 double 값을 조립한다.
 const double = (low, high) => { const view = new DataView(new ArrayBuffer(8)); view.setUint32(0, low, true); view.setUint32(4, high, true); return view.getFloat64(0, true); };
+// double 값을 하위·상위 DWORD 두 개로 나눈다.
 const doubleParts = (value) => { const view = new DataView(new ArrayBuffer(8)); view.setFloat64(0, value, true); return [view.getUint32(0, true), view.getUint32(4, true)]; };
 
 // 파생 격자의 전체 원문 입력을 준비한다(+a0 최소 열/행, +a8/+ac 칸 크기, +b0..c0 목록·커서·클릭·고정·항목 배율).
@@ -110,6 +119,7 @@ function rows(name) { return fs.readFileSync(new URL(`../../cpppj/tests/fixtures
 test('InventoryGump 원본 격자 170행과 생산 덱 196행의 노드·항목·호출·반환이 일치한다', () => {
     const original = rows('inventory-grid-x86.tsv'); const decks = rows('inventory-deck-columns-1464-x86.tsv'); const table = [...original, ...decks]; const failures = [];
     assert.equal(original.length, 170); assert.equal(decks.length, 196);
+    // 격자와 항목 관측 행마다 생산 격자를 재생해 노드, 호출, 반환을 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 6, `행 ${index}`);
         const s = new InventoryScene(); const inventory = new InventoryGump(s.create, s.factory, s.pool, s.finder, s.state(), s.hooks); let result = '-'; let node = '';
@@ -132,6 +142,7 @@ test('InventoryGump 원본 격자 170행과 생산 덱 196행의 노드·항목�
             } else { assert.equal(row[0], 'Gone'); inventory.parentGone(NODE, number(row[1])); }
         }
         if (!node) node = encodeGrid(s.grid);
+        // 항목 노드를 'token=바이트' 목록으로 직렬화한다.
         let children = ''; for (const [token, item] of s.items) children += `${children ? ';' : ''}${token}=${encodeItem(item)}`;
         // 순회 자체는 원본/기존 검색기 각각의 책임이므로 원본의 순회 경계 로그만 비교에서 제외한다.
         const nativeTrace = row[5].split(';').filter((event) => event !== 'Next' && event !== 'Begin,50').join(';'); const actualTrace = s.trace || '-'; const itemText = children || '-';
@@ -190,6 +201,7 @@ function runBlink(row) {
 test('InventoryGump 원본 10.78 점멸 110행: 점멸 단계·Idle 표·표시 비트 전환·시각 조회 횟수·내용물 비트·다시 그리기 사각형이 모두 일치한다', () => {
     const table = rows('inventory-blink-x86.tsv'); const failures = [];
     assert.equal(table.length, 110);
+    // 점멸 관측 110행을 재생해 항목 노드와 호출 순서가 원본과 같은지 확인한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 11, `행 ${index}`);
         const run = runBlink(row); const problems = [];
@@ -209,6 +221,7 @@ test('InventoryGump 공통 트리/수명 통합: 같은 등록표에 격자와 �
     tree = new GumpTree(s.create, treeState, treeHooks);
     life = new GumpLifetime(s.create, lifeState, { node: treeHooks.node, push: treeHooks.push, deletingDestructor: (token, flags) => life.deleteScalar(token, flags), release: (token) => { s.items.delete(token); } });
     s.create.screenWidth = 640; s.create.screenHeight = 480; const root = s.factory.initializeRoot();
+    // 자식 삭제를 실제 수명 장치로 처리하도록 clearChildren 등 훅을 연결한다.
     s.hooks.clearChildren = (token) => { while (s.node(token).child) life.kill(s.node(token).child); }; s.hooks.baseAttach = (token, x, y, parent, mode) => { tree.attach(token, x, y, parent, mode); };
     s.hooks.attach = s.hooks.baseAttach; s.hooks.idle = (token, enable) => { life.setIdle(token, enable); };
     const inventory = new InventoryGump(s.create, s.factory, s.pool, s.finder, s.state(), s.hooks);

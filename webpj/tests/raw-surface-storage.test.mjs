@@ -355,6 +355,7 @@ test('저장소: 장기 진단 장치와 주변 바람', () => {
     const random = new GameRandom(77);
     const oracle = new GameRandom(77);
     const expected = createAmbientWindState();
+    // 같은 시드의 비교 난수로 주변 바람을 30번 갱신해 기대값을 만든다.
     for (let step = 0; step < 30; step += 1) {
         storage.updateAmbientWind(random);
         stepAmbientWind(expected, oracle, { checking: () => 0, assertion: () => {} });

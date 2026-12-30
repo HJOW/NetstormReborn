@@ -1,6 +1,7 @@
 using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 CommandFailure, CommandResult, SessionPlacementCheck 등 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>명령·판정이 실패한 이유. None 이면 성공이다.</summary>

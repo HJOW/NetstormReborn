@@ -7,6 +7,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 개선 AI 전략 계층을 실제 세션 장치에 연결한다.
@@ -70,6 +71,7 @@ public sealed partial class HostSession
                 ReadOnlySpan<byte> raw = AiBrainMemory.Bytes(token);
                 x = BitConverter.UInt32BitsToSingle(AiImprovedRead(raw, 0x3d0));
                 y = BitConverter.UInt32BitsToSingle(AiImprovedRead(raw, 0x3d4));
+                // 유효한 지도 좌표로 보는 상한이다.
                 const float limit = 256f;
                 return x > 0 && x < limit && y > 0 && y < limit;
             },

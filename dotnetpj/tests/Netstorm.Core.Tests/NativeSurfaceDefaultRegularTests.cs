@@ -175,6 +175,7 @@ public sealed class NativeSurfaceDefaultRegularTests
     [Fact]
     public void NativeDiscReadsCurrentRecordAndUsesSameFrameExecutor()
     {
+        // 원판 시험에 쓰는 객체 타입 번호다.
         var storage = Storage(); int sid = Parent(storage, 0x50b570); const int type = 74;
         storage.Types[type].Directions = 1; storage.Types[type].FrameCount = 4; SquidDisplayShape shape = storage.Shapes[type]; shape.Loaded = true; shape.FrameCount = 6;
         // 현재 Native Frame의 실제 여섯 물리 헤더를 준비한다.

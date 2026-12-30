@@ -1,3 +1,4 @@
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBattleResourceOptions 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>전투 옵션 87바이트에서 주기 SP 수입과 간헐천 보충의 현재 선택값을 읽는다(원본 0041c800/1c840/1c870).</summary>

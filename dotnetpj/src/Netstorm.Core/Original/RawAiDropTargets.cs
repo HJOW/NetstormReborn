@@ -1,6 +1,7 @@
 // AI 건물 배치의 실제 표적 점수와 Gun/장애물 후보 평가를 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiDropTargetGlobals, AiDropTargetHooks, RawAiDropTargets 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 배치 표적 모듈을 담는 네임스페이스다. 2026-11-25 R4-5b 배치 표적 이식에서 추가됐다.

@@ -19,6 +19,7 @@ import { CannonFireKind, CannonFireProcess, CannonFireState, RawCannonFire } fro
 const cannonRows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'cannon-fire-x86.tsv')) ?? [];
 const vanderAll = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'vander-fire-x86.tsv')) ?? [];
 const vanderRows = vanderAll.filter((row) => Number(row[0]) < 4);
+// 바이트 배열을 16진 문자열로 바꿔 관측 값과 비교한다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 예외가 나는지 본다. (2026-11-08 WB04-E114)
@@ -79,6 +80,7 @@ function makeScene() {
         scene.types[158].flags1 = scene.n(5) ? 0x10 : 0;
         scene.frames[scene.state.type].frames = makeFrames(scene.n(6));
         const bytes = scene.fields.bytes;
+        // 필드 바이트를 일정한 무늬로 채워 덮어쓰지 않은 위치를 구별할 수 있게 한다.
         for (let index = 0; index < bytes.length; index += 1) bytes[index] = (index * 13 + 7) & 0xff;
         put(bytes, 0, sun ? 0x50b318 : 0x50b370);
         put(bytes, 4, 81);
@@ -309,6 +311,7 @@ test('CannonFire: 원본 10.78 반더 발사의 초기 source/target 분리·회
         assert.equal(scene.events.length === 0 ? '-' : scene.events.join(';'), row[11], `반더 행 ${count} 효과`);
         assert.equal(hex(scene.fields.bytes), row[12], `반더 행 ${count} 64바이트`);
         let slots = '';
+        // 관련 네 슬롯의 원시 바이트를 이어 붙여 관측 값과 비교한다.
         for (const sid of [50, 51, 60, 61]) slots += hex(scene.pool.slot(sid));
         assert.equal(slots, row[13], `반더 행 ${count} 네 슬롯`);
         assert.equal(scene.random.state, Number(row[14]), `반더 행 ${count} 난수`);

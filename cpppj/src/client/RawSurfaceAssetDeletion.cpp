@@ -7,6 +7,7 @@
 
 namespace netstorm::client { // 실제 Pool/전역만 사용하며 임시 World나 Session을 생성하지 않는다.
 namespace { // 주소는 가상 선택용 정수이며 호스트 함수 포인터로 실행하지 않는다.
+// 자산 가상 표 주소와 그 삭제 처리 선택값을 담는 표 항목이다.
 struct NativeAssetDeletionEntry {
     std::uint32_t table; // 현재 raw 슬롯의 VT DWORD다.
     std::uint32_t pre; // 원본 VT+14의 실제 전처리 진입점이다.

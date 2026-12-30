@@ -24,6 +24,7 @@ const observations = rows ? rows.filter((row) => row[0] !== 'kind') : null;
 const unhex = (text) => String.fromCharCode(...(text.match(/../g) ?? []).map((pair) => parseInt(pair, 16)));
 // 문자열/바이트를 소문자 hex 로 쓴다. (2026-11-10 WB04-E234)
 const hexOfText = (text) => Array.from(text, (char) => char.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+// 바이트 배열을 소문자 16진 문자열로 바꿔 돌려준다.
 const hexOfBytes = (bytes) => Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('');
 // 실제 double 필드를 메모리 순서(little endian)로 직렬화한다. (2026-11-10 WB04-E234)
 function doubleHex(value) {
@@ -40,6 +41,7 @@ function parseDouble(text) {
 
 // 모든 입력 저장소/효과는 원본과 동일하게 준비하고 기대 분기를 계산하지 않는다. (2026-11-10 WB04-E234)
 class StartScene {
+    // 관측 입력 문자열을 분해해 설정 값과 숫자 입력, 호출 기록을 준비한다.
     constructor(input) {
         const fields = input.split('|');
         this.numbers = fields[0].split(',').map(Number); // DWORD 와 음수 입력을 손실 없이 저장한다.
@@ -67,6 +69,7 @@ class StartScene {
     // 매 조회의 원본 키와 순서를 기록한다. (2026-11-10 WB04-E234)
     get(key) { this.add(`G,${key}`); return this.config.get(key) ?? ''; }
 
+    // 기록된 외부 효과를 `;`로 이어 돌려주고 없으면 `-`를 돌려준다.
     traceText() { return this.trace.length ? this.trace.join(';') : '-'; }
 
     // 기본 글로벌과 실제 설정 처리기를 조립한다. (2026-11-10 WB04-E234)
@@ -164,6 +167,7 @@ class StartScene {
 test('미션 시작: 원본 10.78 204개 고유 입력(start 48·init 20·apply 64·prepare 8·ability 32·create 32)의 전체 상태·설정 600 BYTE·Player 180 BYTE·효과 순서가 같다', { skip: !rows && '원본 fixture 없음' }, () => {
     let count = 0;
     const unique = new Set();
+    // 미션 시작 관측 행마다 중복 없이 장면을 만들어 결과와 호출 기록을 비교한다.
     for (const row of observations) {
         assert.equal(row.length, 5);
         assert.ok(!unique.has(`${row[0]}\t${row[1]}`), '고유 입력');
@@ -193,6 +197,7 @@ test('미션 시작: 원본 10.78 204개 고유 입력(start 48·init 20·apply 
 
 test('미션 시작: start 48행을 실제 현재 getter 로 반대 fallback 과 함께 재생해도 같다', { skip: !rows && '원본 fixture 없음' }, () => {
     let compared = 0;
+    // start 관측 행만 골라 현재 getter 방식으로 다시 실행해 결과를 비교한다.
     for (const row of observations) {
         if (row[0] !== 'start') continue;
         const scene = new StartScene(row[1]);
@@ -205,6 +210,7 @@ test('미션 시작: start 48행을 실제 현재 getter 로 반대 fallback 과
 
 test('미션 시작: 같은 start 48행의 allowAnyCapture·ordinaryGeysers 출력은 실제 장기 GameAuxState 에만 쓴다', { skip: !rows && '원본 fixture 없음' }, () => {
     let compared = 0;
+    // start 행마다 장기 GameAuxState에 두 출력 필드가 쓰이는지 확인한다.
     for (const row of observations) {
         if (row[0] !== 'start') continue;
         const aux = new GameAuxState();

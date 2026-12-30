@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MessageGump 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: CurrentMessageName, AlliedMessage, MoneyMessage.
 namespace {
 constexpr std::uint32_t kMessageVtable=0x00517b60U; // 보호10.78의 메시지 파생 가상 표다.
 constexpr std::uint32_t kCdMessageVtable=0x00506658U; // CD 004c8b40이 TextGump 생성 뒤 기록하는 메시지 파생 가상 표다.

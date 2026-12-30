@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: ContentsFault, ContentsStop, ContentsDevices.
 namespace {
 // 빈마지막필드도보존하는원시구분자분리다.
 std::vector<std::string> ContentsFields(std::string_view source,char delimiter) { std::vector<std::string> fields;std::size_t start{};for (;;) { const auto end=source.find(delimiter,start);fields.emplace_back(source.substr(start,end==source.npos ? source.npos : end-start));if (end==source.npos) return fields;start=end+1; } } //제품기대를생성하지않는다.

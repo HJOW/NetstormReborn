@@ -4,6 +4,7 @@
 #include <iostream>
 using namespace netstorm::test::rawscene;
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: CarrierInputScene.
 namespace {
 // 독립 입력과 현재 저장소만 구성하며 커서/분기 기대값은 fixture에서 읽는다.
 struct CarrierInputScene {
@@ -66,6 +67,7 @@ struct CarrierInputScene {
         std::array<std::uint8_t,8> p{};Put(p,0,B(point.x));Put(p,4,B(point.y));std::string globals,raws;
         // 원문의 별도 DWORD와 여섯 슬롯 전체를 비교한다.
         for (const auto value:{state.cursor,state.dais,B(state.insidePoint[0]),B(state.insidePoint[1]),std::bit_cast<std::uint32_t>(state.markerCounter),local}) { if (!globals.empty()) globals+=',';globals+=std::to_string(value); }
+        // 검사 대상 여섯 SID의 raw 슬롯을 세미콜론으로 구분한 16진 문자열로 모은다.
         for (const auto sid:{50,60,61,62,63,64}) { if (!raws.empty()) raws+=';';raws+=Hex(Raw(Sid{static_cast<std::uint16_t>(sid)})); }
         const auto& type=types[c[29]];return {result,trace.empty() ? "-" : trace,Hex(p),globals,std::to_string(type.flags1)+','+std::to_string(type.flags2)+','+std::to_string(stamps[c[29]]),raws};
     }
@@ -74,7 +76,9 @@ struct CarrierInputScene {
 // 원본의 모든 입력을 두 정밀도의 동일 출력과 대조한다.
 TEST_CASE(CarrierInput_Native454WholeParentsAndCurrentEffects) {
     std::size_t count{}; //실제로 대조한 독립 입력 수다.
+    // fixture 각 행을 실행해 여섯 출력 열이 기대값과 같은지 대조한다.
     for (const auto& row:LoadFixture(NETSTORM_CARRIER_INPUT_FIXTURE).rows) { CarrierInputScene scene(row);const auto actual=scene.Run();const std::vector<std::string> expected(row.begin()+1,row.begin()+7);CHECK(actual==expected);
+        // 출력이 다른 행은 어긋난 열의 기대값과 실제값을 출력하고 검사를 중단한다.
         if (actual!=expected) { for (std::size_t i=0;i<actual.size();++i) if (actual[i]!=expected[i]) std::cout<<"CarrierInput row"<<count<<" col"<<i<<" expected="<<expected[i]<<" actual="<<actual[i]<<'\n';return; }CHECK(expected==std::vector<std::string>(row.begin()+7,row.end()));++count;
     }CHECK(count==454);
 }

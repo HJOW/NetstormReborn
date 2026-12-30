@@ -23,25 +23,31 @@ const encode = (bytes) => Array.from(bytes, (value) => value.toString(16).padSta
 
 // 리틀엔디언 판독과 float/double 비트 변환이다. (2026-11-09 WB04-E190)
 const read = (bytes, offset) => (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
+// 지정 위치의 리틀엔디언 4바이트를 float 값으로 읽는다.
 function single(bytes, offset) {
     const view = new DataView(new ArrayBuffer(4));
     view.setUint32(0, read(bytes, offset), true);
     return view.getFloat32(0, true);
 }
+// 지정 위치의 리틀엔디언 8바이트를 double 값으로 읽는다.
 function double(bytes, offset) {
     const view = new DataView(new ArrayBuffer(8));
     view.setUint32(0, read(bytes, offset), true);
     view.setUint32(4, read(bytes, offset + 4), true);
     return view.getFloat64(0, true);
 }
+// float 값의 32비트 패턴을 부호 없는 정수로 돌려준다.
 const bits = (value) => {
     const view = new DataView(new ArrayBuffer(4));
     view.setFloat32(0, value, true);
     return view.getUint32(0, true);
 };
+// 값을 little endian 4바이트로 배열 끝에 덧붙인다.
 function append(bytes, value) {
+    // 낮은 바이트부터 4바이트를 차례로 덧붙인다.
     for (let index = 0; index < 4; index += 1) bytes.push((value >>> (index * 8)) & 0xff);
 }
+// 배정도 실수를 8바이트로 배열 끝에 덧붙인다.
 function appendDouble(bytes, value) {
     const view = new DataView(new ArrayBuffer(8));
     view.setFloat64(0, value, true);
@@ -51,6 +57,7 @@ function appendDouble(bytes, value) {
 // 외부 요청 DWORD 배열의 실제 바이트 hex 이다. (2026-11-09 WB04-E190)
 const blob = (values) => {
     const bytes = [];
+    // 각 값을 DWORD로 바이트 배열에 이어 붙인다.
     for (const value of values) append(bytes, value >>> 0);
     return encode(bytes);
 };
@@ -81,7 +88,9 @@ function fieldBytes(fields) {
 // 사용 범위 밖을 포함한 전체 24바이트 입자 배열이다(미작성 속도/마지막 DWORD 포함). (2026-11-09 WB04-E190)
 function particleBytes(particles) {
     const bytes = [];
+    // 입자마다 위치, 속도, 수명, 여분 값을 원본 배치 순서의 바이트로 직렬화한다.
     for (const particle of particles) {
+        // 입자의 float 필드 다섯 개를 비트 패턴으로 바꿔 차례로 이어 붙인다.
         for (const value of [particle.x, particle.y, particle.velocityX, particle.velocityY, particle.life]) append(bytes, bits(value));
         append(bytes, particle.spare >>> 0);
     }

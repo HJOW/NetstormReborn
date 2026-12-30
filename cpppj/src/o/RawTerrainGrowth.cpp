@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawTerrainGrowth 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kRawChunkSeedStep, kRawGrowthFailures.
 namespace {
 // 패치 로컬 난수의 청크 방문 번호 증가량과 성장 연속 실패 한계다.
 constexpr std::uint32_t kRawChunkSeedStep=0x10e3;
@@ -150,6 +152,7 @@ bool RawTerrainGrowth::RemoveSparseCell(std::int32_t x,std::int32_t y,std::int32
 // 제거된 앞 칸을 같은 pass의 뒤 칸이 즉시 읽는다. 원문에 없는 동시 갱신 버퍼를 만들지 않는다.
 void RawTerrainGrowth::RemoveSparse() {
     bool changed;
+    // 드문 연결 칸을 지우는 작업을 더 이상 바뀌는 것이 없을 때까지 반복한다.
     do {
         changed=false;
         // 원문 내부 Y행 끝은 bottom-1 직전이다.

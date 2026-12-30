@@ -9,6 +9,7 @@
 #include <stdexcept>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Scene.
 namespace {
 // 마지막 빈 필드도 보존하여 이웃이 없는 TSV 결과를 정확히 읽는다.
 std::vector<std::string> Split(std::string_view text,char separator) {

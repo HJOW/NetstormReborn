@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawWindFlyer 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Time 등.
 namespace {
 constexpr double kAnimationDelay=0.07999999821186066; // 원본509c60의double 상수다.
 // 비정렬 원문DWORD를 계산 없이 조합한다.

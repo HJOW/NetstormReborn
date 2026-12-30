@@ -179,6 +179,7 @@ export class CompositeMissionTransport {
                 }
                 // callback 의 재배치/반납을 매 회 현재 표에서 반영하며 ID 별 sentinel 까지 반복한다.
                 for (let id = 0; id < TRANSCEIVER_SLOTS; id += 1) {
+                    // 해당 ID에 처리할 것이 남아 있는 동안 계속 수신한다.
                     for (;;) {
                         const result = this.#receiveOne(id);
                         if (result.consumed) count += 1;

@@ -5,6 +5,7 @@ export function parseCppTitleCallers(text, symbolsText) {
     if (lines.shift() !== 'netstorm_title_callers\t1' || symbolLines.shift() !== 'netstorm_title_symbols\t1' || symbolLines.pop() !== 'end') throw new Error('제목 호출자/기호 머리·마감 오류');
     const end = /^end\t([0-9]+)$/u.exec(lines.pop() ?? ''); if (!end || Number(end[1]) !== lines.length || !lines.length || lines.length > 128) throw new Error('제목 호출자 정상 마감/수 오류');
     const symbols = []; // 원래 링크 MAP에서 실제 스택에 도달한 함수 시작 주소만 보존한 표다.
+    // 기호 행의 형식과 주소 오름차순을 확인하며 함수 시작 주소 표를 만든다.
     for (const line of symbolLines) {
         const match = /^([0-9a-f]{1,16})\t(\S+)$/u.exec(line); if (!match) throw new Error('제목 호출자 기호 행 오류');
         const address = BigInt('0x' + match[1]); if (symbols.length && address <= symbols.at(-1).address) throw new Error('제목 호출자 기호 주소 순서 오류');

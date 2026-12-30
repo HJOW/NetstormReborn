@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCarrierMenu 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Required.
 namespace {
 // 도달한 실제 하위를 빈 성공/금액/위치로 대체하지 않는다.
 template<class Function> const Function& Required(const Function& function) {

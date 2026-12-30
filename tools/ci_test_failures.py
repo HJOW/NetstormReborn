@@ -61,6 +61,7 @@ def report(folder):
 if __name__ == '__main__':
     # 출력 인코딩이 UTF-8이 아니어도 한글 결과를 쓴다.
     sys.stdout.reconfigure(encoding='utf-8', errors='backslashreplace')
+    # 인수로 받은 TRX에서 실패 시험 보고 문자열을 만든다.
     text = report(sys.argv[1])
     print(text)
     summary = os.environ.get('GITHUB_STEP_SUMMARY')  # Actions가 정해 주는 요약 파일 경로다. 다른 곳에서는 없다.

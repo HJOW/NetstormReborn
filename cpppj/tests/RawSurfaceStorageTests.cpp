@@ -11,6 +11,7 @@
 
 using namespace netstorm::client;
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: StorageLinks, StorageWorld, StorageRejected 등.
 namespace {
 // 기존 캠페인과 같은 실제 표면 타입 번호를 공급한다.
 BridgeConnectState StorageLinks() { BridgeConnectState links;links.bridgeType=82;links.islandType=94;links.stalagType=95;links.connectorType=155;links.noIslandType=157;links.battle=true;links.mission=true;return links; }

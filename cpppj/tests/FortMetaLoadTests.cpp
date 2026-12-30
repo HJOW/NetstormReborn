@@ -7,6 +7,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: MetaField, FortMetaReplayScene.
 namespace {
 // native 입력 열의 고정 순서이며 기대 값은 fixture에만 있다.
 enum MetaField : std::size_t { Kind,Type,Count,Profile,Template,Slot,Present,End,Depth,OldConversion,NewConversion,Mutation };

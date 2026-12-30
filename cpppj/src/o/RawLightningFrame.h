@@ -5,6 +5,7 @@
 #include <optional>
 #include <string>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 LightningFrameFields, LightningFrameHooks, RawLightningFrame 형식이 있다.
 namespace netstorm::o {
 // 공통 입자 타이머/화면 전역을 같은 저장 폭으로 사용한다.
 using LightningFrameState=FieryTailFrameState;

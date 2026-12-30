@@ -20,6 +20,7 @@ test('한국어 공통 안내 23개가 실제 글꼴로 번역되고 화면 안�
     await page.setViewportSize(size);
     // 4:3의 논리 화면은 1024×768이며 640×480에서는 같은 화면을 축소 표시한다.
     await page.waitForFunction((width) => window.netstorm.canvas.getBoundingClientRect().width === width, size.width);
+    // 공통 창을 하나씩 열어 글자 배치를 검사한다.
     for (const name of COMMON_DIALOGS) {
       const row = await page.evaluate((section) => {
         const app = window.netstorm;
@@ -32,8 +33,10 @@ test('한국어 공통 안내 23개가 실제 글꼴로 번역되고 화면 안�
         // 줄끝 공백을 빼고 마지막 실제 글자까지의 폭을 측정한다.
         const lines = dialog.body.softLines.map((line) => {
           let advance = 0, visible = 0;
+          // 줄의 조각 폭을 누적하며 끝 공백을 뺀 실제 폭을 구한다.
           for (const fragment of line.fragments) {
             const full = fragment.picture ? { width: fragment.picture.width ?? 0 } : dialog.body.fonts.measure(fragment.bytes, fragment.context);
+            // 조각 끝의 공백을 제외한 길이를 구한다.
             let end = fragment.bytes?.length ?? 0; while (end > 0 && fragment.bytes[end - 1] === 32) end -= 1;
             const content = fragment.picture ? full : dialog.body.fonts.measure(fragment.bytes.subarray(0, end), fragment.context);
             if (fragment.picture || end > 0) visible = Math.max(visible, advance + content.width); advance += full.width;
@@ -164,6 +167,7 @@ test('한국어 미션 화면: 스톰 파워·생산 창 우클릭 도움말 제
   // 노드의 도움말 제목(텍스트 포인터의 문자열)과 같은 노드를 우클릭했을 때 팝업이 열리는지 본다.
   const titles = await page.evaluate(() => {
     const app = window.netstorm, root = app._clientGump, production = app._campaignProduction, n = production.ui.node(), out = {};
+    // 생산 창의 각 영역에 도움말 입력을 보내 제목과 팝업을 모은다.
     for (const [name, token] of [['minimap', production.minimap.token], ['budget', n.budget], ['bridge', n.bridge], ['middle', n.middle], ['bottom', n.bottom]]) {
       const node = root.node(token), position = root.collection().position(token); root.closePopups();
       out[name] = { title: app._helpString(node.textPointer), word: app._helpString(node.alternateTextPointer), handled: root.handle(token, 0x00020000, position.x + 5, position.y + 5), popup: root.blockingPopups() };
@@ -229,6 +233,7 @@ test('한국어 채팅 도우미 메뉴: 고정 라벨이 한국어로 번역된
   const recorded = new Map(await page.evaluate(() => window.__tr));
   const expected = [['Chat Helper:', '채팅 도우미:'], ['Edit Back Format', 'Back 서식 편집'], ['Edit Front Format', 'Front 서식 편집'], ['Format', '서식'], ['Allow Chat Sound', '채팅 소리 허용'], ['Chat Effects ', '채팅 효과 '],
     ['Text Colors', '글자색'], ['Background Colors', '배경색'], ['Icons', '아이콘'], ['KeyWords', '키워드'], ['~BBold', '~B굵게'], ['~rRed', '~r빨강'], ['Styles', '스타일'], ['Prefabricated Colors', '미리 정한 색'], ['Commands', '명령'], ['Insert', '삽입'], ['Copy', '복사'], ['Paste', '붙여넣기'], ['Mimic', '흉내 내기'], ['Sound', '소리'], ['Icon', '아이콘'], ['Emboss Offset', '엠보스 위치'], ['Colors %d to %d', '색상 %d ~ %d'], ['BGColors %d to %d', '배경색 %d ~ %d'], ['Icons %d to %d', '아이콘 %d ~ %d']];
+  // 채팅 도우미 메뉴의 라벨이 기대한 한국어인지 하나씩 확인한다.
   for (const [key, text] of expected) expect(recorded.get(key), key).toBe(text);
   // 요청된 고정 라벨(범위 라벨 제외)에 영어로 남은 것이 없다.
   const english = [...recorded].filter(([key, text]) => key === text && /[A-Za-z]{3,}/u.test(key) && !/^(?:Colors|BGColors|Icons) \d+ to \d+$/u.test(key) && !key.startsWith('.'));

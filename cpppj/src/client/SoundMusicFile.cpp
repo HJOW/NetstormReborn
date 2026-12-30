@@ -12,6 +12,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MusicFileStore 형식이 있다.
 namespace netstorm::client {
 // 닫힌 토큰은 재사용하지 않아 원본 오류 경로의 남은 File 값이 다른 호스트 파일을 닫지 않게 한다.
 struct MusicFileStore::Impl {

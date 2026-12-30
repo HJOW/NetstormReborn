@@ -5,7 +5,9 @@
 #include <memory>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다.
 namespace netstorm::o { class BaseFileSystem;class ConfigInterface;struct FortSerializationGlobals; }
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 SoloMapFileSpec, SoloMapCatalogEffects, SoloMapCatalog 형식이 있다.
 namespace netstorm::client {
 class ClientTemplateSectionNames; // 모든Templatemanager가빌리는같은Client이름표owner다.
 // 원본005327ac의 같은9BYTE를 덮어쓰는 키 저장소다. Client가 소유하면 모든 목록 경계가 같은 수명을 빌린다.

@@ -220,6 +220,7 @@ def main():
         for route, mission, demo in routes:
             directory = args.out / route
             try:
+                # 두 판본의 덤프를 필요하면 새로 수집한다.
                 for engine in ("cpp", "dn"):
                     if args.capture and not (directory / engine / "f090.tsv").exists():
                         capture(engine, mission, demo, directory, args.seed, args.host_exe)

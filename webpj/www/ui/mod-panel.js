@@ -82,6 +82,7 @@ export class ModPanel {
         if (this.#closed) return;
         this.#rowAbort?.abort(); this.#rowAbort = new this.#document.defaultView.AbortController();
         const document = this.#document, texts = this.#texts, items = this.#store.list(), rows = [];
+        // 설치된 모드마다 활성 체크 상자와 정보를 담은 행을 만든다.
         for (const item of items) {
             const row = element(document, 'div', undefined, ROW), info = element(document, 'div'), label = element(document, 'label', undefined, { display: 'flex', gap: '8px', alignItems: 'start' }), enabled = element(document, 'input');
             enabled.type = 'checkbox'; enabled.checked = item.enabled; enabled.dataset.modAction = 'write'; enabled.setAttribute('aria-label', texts.enabled + ': ' + item.manifest.id);

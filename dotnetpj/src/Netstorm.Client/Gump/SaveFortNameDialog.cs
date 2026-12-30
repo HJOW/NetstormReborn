@@ -1,3 +1,4 @@
+// 창과 단추 같은 화면 요소의 네임스페이스다. 이 파일에는 SaveFortNameDialogNode, SaveFortNameDialogHooks, SaveFortNameDialog 형식이 있다.
 namespace Netstorm.Client.Gump;
 
 /// <summary>이름 입력 모달의 자식과 확인 모드를 공통 장식 노드에 보관한다.</summary>

@@ -73,6 +73,7 @@ export class RawCampaignSessionDeletion {
         hooks.assets = o.construction.destroyHooks(o.lifetime.destroyHooks(o.hits.destroyHooks(hooks.assets)));
         hooks.destroy = o.construction.destroy(o.lifetime.destroy(o.hits.destroy(o.services.destroy)));
         const previous = hooks.assets.emit;
+        // 객체 삭제 전후 사건을 TYPE 에 맞는 처리 모듈로 나눠 전달한다.
         const emit = (event) => {
             this.#live(); const sid = event.sid; const flags = event.flags; const pre = event.effect === SQUID_DESTROY_EFFECT.preDestroy; const post = event.effect === SQUID_DESTROY_EFFECT.postDestroy;
             if (o.dudeBehavior && o.dudeBehavior.handles(sid)) { if (pre) { o.world.commonDeletion.preDestroy(sid, flags); return; } if (post) { o.dudeBehavior.postDestroy(sid, flags); return; } }
@@ -109,6 +110,7 @@ export class RawCampaignSessionDeletion {
         hooks.assets.emit = emit; this.emit = emit;
         hooks.assets = o.priests.destroyHooks(hooks.assets);
         const previousDestroy = hooks.destroy;
+        // sid 의 종류를 판별해 가상 삭제를 처리하고 해당 없으면 기존 삭제로 넘긴다.
         const destroy = (sid, flags, effects) => {
             this.#live();
             if (k.outpost(sid) || k.bridge(sid) || k.connector(sid) || o.geyserLifetime.handles(sid) || k.vortex(sid) || k.fenceCommon(sid) || k.flyer(sid) || o.balloonBody.handles(sid) || k.visualDummy(sid) || k.plainDamageable(sid) || k.blocker(sid) || k.growingIce(sid) || k.sunFence(sid) || k.nugget(sid) || (o.daisLifecycle && o.daisLifecycle.handles(sid)) || (o.dudeBehavior && o.dudeBehavior.handles(sid)) || k.priestForcefield(sid) || k.plainCarrier(sid) || k.priest(sid) || k.buried(sid) || k.bomb(sid) || k.rune(sid) || k.commonOnly(sid) || k.residence(sid) || k.player(sid)) return c.virtualDestroy.destroy(sid, flags, effects);

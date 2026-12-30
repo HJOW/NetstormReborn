@@ -5,6 +5,7 @@
 #include "o/BaseFile.h"
 #include "o/ConfigInterface.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 EditorFortPathEffects, EditorFortFileDevices 형식이 있다.
 namespace netstorm::client {
 // 현재Fort/고정FileSpec전역은기존상위소유자의조회/선택만사용한다.
 struct EditorFortPathEffects {

@@ -5,6 +5,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: HitScene.
 namespace {
 // 원본 관찰만 읽고 기대값을 복원 코드에서 만들지 않는다.
 const std::vector<std::vector<std::string>>& Rows() { static const auto rows=LoadFixture(NETSTORM_GUNHIT_FIXTURE).rows;return rows; }

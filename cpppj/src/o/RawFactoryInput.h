@@ -4,6 +4,7 @@
 #include <functional>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FactoryInputState, FactoryInputHooks, RawFactoryInput 형식이 있다.
 namespace netstorm::o {
 // 현재 모드/로컬소유자는 참조하며 원본 명령 전역의 기본값을 유지한다.
 struct FactoryInputState {

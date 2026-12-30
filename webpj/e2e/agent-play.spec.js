@@ -20,7 +20,9 @@ for (const [language, start] of [['ko', '미션 시작'], ['en', 'Play Mission']
     const until = async (check, seconds) => { for (let step = 0; step < seconds * 2; step += 1) { if (await check()) return true; await page.waitForTimeout(500); } return false; };
     // 유닛의 메뉴가 열릴 때까지 자리를 다시 읽고 누른 뒤 줄 번호를 차례로 고른다.
     const menu = async (target, rows) => {
+      // 메뉴가 열릴 때까지 최대 8번 대상 객체를 다시 찾아 오른쪽 클릭한다.
       for (let attempt = 0; attempt < 8; attempt += 1) { const now = (await mine(target.type)).find((item) => item.sid === target.sid && item.x !== undefined); if (now) await click(now, 'right'); if ((await few()).menus.some((entry) => entry.object === target.sid)) break; }
+      // 고를 행마다 마지막 메뉴의 활성 항목 중 해당 번호를 누른다.
       for (const row of rows) { const items = (await few()).menus.at(-1).items.filter((item) => item.enabled); await click(items[row]); }
     };
     // 들고 있는 것을 (x, y) 에서 가장 가까운 놓을 수 있는 칸에 놓는다.

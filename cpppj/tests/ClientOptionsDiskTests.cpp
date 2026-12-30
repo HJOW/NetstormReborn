@@ -30,6 +30,7 @@ std::atomic<unsigned> nextOptionsDiskTest{};
 struct OptionsDiskDirectory {
     std::filesystem::path base; // 삭제 가능 범위를 제한하는 기존 절대 부모다.
     std::filesystem::path path; // 이번 사례에서만 쓰는 생성 성공한 새 폴더다.
+    // 주어진 부모 아래에 프로세스 번호와 일련번호로 겹치지 않는 새 검사 폴더를 만든다.
     explicit OptionsDiskDirectory(const std::filesystem::path& root):base(std::filesystem::absolute(root).lexically_normal()) {
         for (;;) { // 이전 검사 중단의 이름이 남아 있으면 덮지 않고 다음 새 번호를 선택한다.
             path=base/("netstorm-options-disk-"+std::to_string(::GetCurrentProcessId())+"-"+std::to_string(nextOptionsDiskTest.fetch_add(1)));
@@ -60,6 +61,7 @@ struct OptionsDiskMapping {
     HANDLE file{INVALID_HANDLE_VALUE}; // 원래 파일의 읽기 핸들이며 임의 전역 핸들을 빌리지 않는다.
     HANDLE section{}; // 실제 PAGE_READONLY 파일 매핑이다.
     const std::uint8_t* view{}; // 저장 뒤에도 원래 바이트를 확인하는 같은 view다.
+    // 설정 파일을 읽기 전용으로 매핑해 다른 쪽이 파일을 잡고 있는 상황을 만든다.
     OptionsDiskMapping(const std::filesystem::path& path,bool shareDelete) {
         file=::CreateFileW(path.c_str(),GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE|(shareDelete?FILE_SHARE_DELETE:0),nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
         if (file==INVALID_HANDLE_VALUE) throw std::runtime_error("검사 파일 매핑 열기 실패");

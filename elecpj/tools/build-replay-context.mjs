@@ -55,6 +55,7 @@ function playerContext(cppBefore, webBefore, cppAfter, webAfter) {
 // 실제 PID가 가진 Form 종류와 부모 객체의 의미를 읽는다. 서로 다른 주소 번호 자체는 결과에 보존한다.
 function processContext(cpp, web) {
     const result = [];
+    // PID 항목이 가리키는 처리의 타입과 부모 객체 정보를 모아 역할을 만든다.
     const role = (rows, item) => {
         const raw = Buffer.from(rows.get('slot:' + item[2])[2], 'hex'), parent = rows.get('object:' + item[3]);
         return { formType: raw[10], parent: parent ? [parent[2], parent[4], parent[6], parent[7]] : ['reserved', item[3]] };
@@ -121,8 +122,10 @@ export function buildReplayContext(cppRoot, webRoot) {
 
 // 새 파일에만 실제 차이 분류를 쓰며 형식 오류나 설명 조건 미충족은 실패로 알린다.
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    // 명령 인수로 받은 CPP 폴더, Electron 폴더, 출력 JSON 경로이다.
     const [cppRoot, webRoot, output] = process.argv.slice(2);
     if (!cppRoot || !webRoot || !output) throw new Error('사용법: build-replay-context.mjs CPP폴더 Electron폴더 새JSON');
+    // 두 폴더의 재생 기록을 비교해 만든 차이 분류 결과이다.
     const result = buildReplayContext(path.resolve(cppRoot), path.resolve(webRoot));
     fs.writeFileSync(output, JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
     console.log(JSON.stringify({ output, explained: result.contextMismatchExplained, verdict: result.verdict, clocks: result.clocks, beforeObjects: result.beforeObjects, afterObjects: result.afterObjects }));

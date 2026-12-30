@@ -68,16 +68,27 @@ public sealed class RawAcidFence
     // 높은 비행체 영역의 세로 보정이며 원본은 binary64다.
     private const double HighFlyerOffset = 5.3;
 
+    /// <summary>객체 슬롯을 담은 SID 풀이다.</summary>
     private readonly RawSidPool _pool;
+    /// <summary>타입 번호순 원본 타입 속성 목록이다.</summary>
     private readonly IReadOnlyList<OriginalTypeRecord> _types;
+    /// <summary>타입별 프레임 표다.</summary>
     private readonly IReadOnlyList<RiftTypeFrames> _frames;
+    /// <summary>지도 칸마다의 표면 플래그 배열이다.</summary>
     private readonly byte[] _spots;
+    /// <summary>소유자 쌍의 동맹 여부 표다.</summary>
     private readonly IReadOnlyList<uint> _alliances;
+    /// <summary>보스 상태인지 알려 주는 함수다.</summary>
     private readonly Func<bool> _boss;
+    /// <summary>편집 모드, 아군 피해, 로컬 소유자 값을 읽는 함수들이다.</summary>
     private readonly Func<uint> _editor, _friendlyFire, _localOwner;
+    /// <summary>장벽이 따로 다루는 타입 번호 모음이다.</summary>
     private readonly AcidFenceTypes _special;
+    /// <summary>애시드 방전 효과를 만드는 객체다.</summary>
     private readonly RawAcidZap _zap;
+    /// <summary>표적 순회와 효과 적용을 외부에 맡기는 장치다.</summary>
     private readonly AcidFenceHooks _hooks;
+    /// <summary>이웃 장벽을 찾는 데 쓰는 객체다.</summary>
     private readonly RawArcSpire _neighbors;
 
     /// <summary>현재 월드의 풀·타입·점유·동맹·권한과 효과를 빌린다. 모든 참조는 이 객체보다 오래 살아야 한다.</summary>
@@ -275,6 +286,7 @@ public sealed class RawAcidFence
         byte result = 0;
         // 원래 y→x 포함 범위다.
         for (int y = top; y <= bottom; ++y)
+            // 사각 영역의 칸 플래그를 모두 OR로 합친다.
             for (int x = left; x <= right; ++x) result |= _spots[y * 256 + x];
         return result;
     }
@@ -287,6 +299,7 @@ public sealed class RawAcidFence
         // Span은 람다에 넘길 수 없어 후보를 먼저 모은 뒤 원문 순서대로 거른다.
         var candidates = new List<Sid>();
         _hooks.Iterate(area, candidates.Add);
+        // 영역의 후보 중 죽은 것과 쏘면 안 되는 아군을 걸러 낸다.
         foreach (Sid candidate in candidates)
         {
             ReadOnlySpan<byte> raw = _pool.Slot(candidate.Value);

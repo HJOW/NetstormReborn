@@ -23,6 +23,7 @@ export class GeyserAiRegistrationBoundary extends Error {
     }
 }
 
+// 간헐천 등록·제거를 Player 1~8 의 AI 본체에 알리는 클래스이다.
 export class RawGeyserAiRegistration {
     // 공유 Player 9기록 저장소(복사하지 않음)와 PATCH 에서만 연결하는 실제 하위 갱신이다.
     #players;

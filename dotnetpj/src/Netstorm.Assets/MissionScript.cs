@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 MissionSection, MissionCommand, PreparedMissionSection 등 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>미션 스크립트의 섹션 하나</summary>
@@ -76,6 +77,7 @@ public sealed partial class MissionScript
             {
                 continue;
             }
+            // 줄 안의 '[' 위치를 차례로 찾아 구역 표식과 일치하는지 검사한다.
             for (int pos = first; pos >= 0; pos = line.IndexOf('[', pos + 1))
             {
                 if (pos + target.Length <= line.Length
@@ -120,6 +122,7 @@ public sealed partial class MissionScript
         {
             string line = lines[lineNo].TrimEnd('\r');
             MatchCollection matches = CommandRegex().Matches(line);
+            // 줄에서 찾은 명령을 돌며 다음 명령 앞까지를 그 명령의 인수로 잘라낸다.
             for (int k = 0; k < matches.Count; k++)
             {
                 Match m = matches[k];

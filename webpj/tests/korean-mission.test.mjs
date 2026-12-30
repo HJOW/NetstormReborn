@@ -134,11 +134,13 @@ test('한국어 미션: 번역하지 않은 개발용 미션 huge 는 영어 원
 test('한국어 미션 정보: 유닛 이름과 서식 토큰을 보존한다', () => {
     const table = new XlatTable(fs.readFileSync(path.join(REPO_ROOT, 'webpj/translations/xlat.korean'), 'utf8'));
     const names = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'assets/unit-names.korean.json'), 'utf8'));
+    // 유닛 이름 목록의 한국어 이름이 번역표와 같은지 확인한다.
     for (const [english, korean] of Object.entries(names)) assert.equal(table.translate(english), korean, english);
     assert.equal(table.translate('Production'), '생산'); assert.equal(table.translate('Owner'), '소유자'); assert.equal(table.translate('\nClass: ~i%s~.'), '\n분류: ~i%s~.');
     assert.equal(table.translate('Cost: ~i%d~[IfortGump.3]~.\n'), '비용: ~i%d~[IfortGump.3]~.\n');
     // 사제 건설 메뉴의 번역은 원본 포맷 인자와 그림 명령 순서를 보존한다.
     const priestPatterns = ['Construct Building\n', '%sConstruct~.', '%sTemple', 'Build %s%s', '~[Imana.%d] Build %s%s', ' for %s%d~[IfortGump.3]', 'Player %s\n'];
+    // 사제 건설 메뉴 문구의 번역이 %s, %d와 그림 명령을 그대로 보존하는지 확인한다.
     for (const pattern of priestPatterns) {
         const translated = table.translate(pattern); assert.notEqual(translated, pattern, pattern);
         assert.deepEqual(translated.match(/%[sd]/g) ?? [], pattern.match(/%[sd]/g) ?? [], pattern);
@@ -147,6 +149,7 @@ test('한국어 미션 정보: 유닛 이름과 서식 토큰을 보존한다', 
     // 워크샾 생산 메뉴는 서식 인자와 그림, 줄바꿈을 보존한다.
     const factoryPatterns = ['Current Production\n', 'No Production Yet.\n', 'View Current Production', 'Knowledge Available\n',
         'Production Slots Available: %s\n', 'All Knowledge is in Production', 'Put Knowledge into Production', 'Upgrade costs %s%d~[IfortGump.3]', 'Salvage gains %d~[IfortGump.3]', 'Salvage costs %d~[IfortGump.3]'];
+    // 워크샾 메뉴 문구의 번역이 서식 인자와 끝 줄바꿈을 보존하는지 확인한다.
     for (const pattern of factoryPatterns) {
         const translated = table.translate(pattern); assert.notEqual(translated, pattern, pattern);
         assert.deepEqual(translated.match(/%[sd]/g) ?? [], pattern.match(/%[sd]/g) ?? [], pattern);
@@ -169,6 +172,7 @@ test('한국어 캠페인 미션 대본: 실행 설정·섹션·명령은 원본
     const enemyNames = (text) => [...text.matchAll(/^ai\d*Name\s*=\s*"([^"\r\n]*)"?/gim)].map((match) => match[1]);
     const data = GameData.build({ files, language: 'korean' });
     assert.ok(KOREAN_CAMPAIGN_MISSIONS.length >= 4);
+    // 한국어 캠페인 미션마다 배포 파일과 머리글, 섹션 구성을 확인한다.
     for (const name of KOREAN_CAMPAIGN_MISSIONS) {
         const source = fs.readFileSync(path.join(REPO_ROOT, `webpj/translations/${name}.korean`), 'utf8');
         assert.equal(decodeOriginalText(files.get(`d/${name}.korean`)), source, name);
@@ -181,6 +185,7 @@ test('한국어 캠페인 미션 대본: 실행 설정·섹션·명령은 원본
             assert.match(mission.get('title'), /[가-힣]/u, `${name} 제목`);
             // 적 이름(aiName·aiNName)은 원문과 같은 개수이고 모두 한글이다.
             assert.equal(enemyNames(source).length, enemyNames(original).length, `${name} 적 이름 개수`);
+            // 번역본의 적 이름이 모두 한글인지 확인한다.
             for (const enemy of enemyNames(source)) assert.match(enemy, /[가-힣]/u, `${name} 적 이름 ${enemy}`);
             // 원문에 있는 안내 구간(대소문자 무시)마다 한글이 있고 태그·버튼·치환·화면에 영어로 나오는 메뉴 이름(Build Outpost·Shift·NetStorm) 밖에 영어 단어(4글자 이상)가 남지 않는다.
             const present = ['A.', 'Succeeded', 'Failed', 'Demo'].filter((wanted) => sections(original).some((have) => have.toLowerCase() === wanted.toLowerCase()));

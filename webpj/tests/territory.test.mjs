@@ -39,6 +39,7 @@ function chunkText(map, islands, owner, territory) {
 // 영역 레코드 20개(120바이트)를 만든다. records 는 [번호, 6바이트] 쌍이고 나머지는 0 이다. (2026-11-01 WB03-V)
 function territoryBytes(records) {
     const bytes = new Uint8Array(TERRITORY_COUNT * TERRITORY_RECORD_BYTES);
+    // (번호, 레코드 바이트) 목록을 각 영역 레코드 위치에 써 넣는다.
     for (const [index, value] of records) bytes.set(value, index * TERRITORY_RECORD_BYTES);
     return bytes;
 }
@@ -55,6 +56,7 @@ test('영역 패턴 표: 68개와 칸 구성', () => {
         assert.equal(pattern.sides.length, cells, `패턴 ${number} sides`);
         assert.equal(pattern.variations.length, cells, `패턴 ${number} variations`);
         assert.equal(pattern.labels.length, cells, `패턴 ${number} labels`);
+        // 패턴의 칸마다 방향·변형·번호 글자가 허용된 형식인지 확인한다.
         for (let i = 0; i < cells; i += 1) {
             const side = pattern.sides[i];
             assert.ok(side === '.' || (side >= 'A' && side <= 'P'), `패턴 ${number} 칸 ${i} 방향 글자`);
@@ -154,6 +156,7 @@ test('decodeTerritoryPattern: 회전 1~3 은 시계 방향 90도 단위의 기�
         (c, r, w, h) => [w - 1 - c, h - 1 - r],
         (c, r, w, h) => [r, w - 1 - c],
     ];
+    // 90도 단위 회전 1~3마다 모든 영역 패턴의 풀기 결과를 독립 계산과 대조한다.
     for (const rotation of [1, 2, 3]) {
         TERRITORY_PATTERNS.forEach((pattern, number) => {
             const expected = new Map();
@@ -165,6 +168,7 @@ test('decodeTerritoryPattern: 회전 1~3 은 시계 방향 90도 단위의 기�
             }
             const actual = decode(pattern, rotation * 2, 10, 2);
             assert.equal(actual.length, expected.size, `회전 ${rotation} 패턴 ${number} 칸 수`);
+            // 풀린 칸마다 회전된 기대 위치에 있고 방향 글자도 회전 표와 같은지 확인한다.
             for (const cell of actual) {
                 const original = expected.get(`${cell.x},${cell.y}`);
                 assert.ok(original, `회전 ${rotation} 패턴 ${number} 의 칸 ${cell.x},${cell.y} 는 회전된 위치여야 한다`);
@@ -210,8 +214,11 @@ test('decodeTerritoryPattern: 프레임 없는 칸 건너뜀과 원본 assert', 
     assert.throws(() => decode({ width: 1, height: 1, sides: 'F', variations: '1', labels: 'A' }, 0, 0, 0, lettersAsFrames()), /num==0/);
     // 경계: 번호 글자 'a'(0x61)·'z'(0x7a)는 허용, 0x60·0x7b 는 오류. 방향 글자 'A'·'P' 는 허용, '@'(0x40)·'Q'(0x51)·'Z' 는 오류. 변형 글자 '/'(-1)는 오류.
     for (const label of ['a', 'z']) assert.equal(decode({ width: 1, height: 1, sides: 'F', variations: '1', labels: label }, 0, 0, 0, lettersAsFrames()).length, 1, `번호 ${label}`);
+    // 번호 글자 '`' 와 '{' 는 범위 밖이라 num==0 오류가 나는지 확인한다.
     for (const label of ['`', '{']) assert.throws(() => decode({ width: 1, height: 1, sides: 'F', variations: '1', labels: label }, 0, 0, 0, lettersAsFrames()), /num==0/, `번호 ${label}`);
+    // 방향 글자 '@', 'Q', 'Z' 가 orientation 오류로 거부되는지 확인한다.
     for (const side of ['@', 'Q', 'Z']) assert.throws(() => decode({ width: 1, height: 1, sides: side, variations: '1', labels: '-' }, 0, 0, 0, lettersAsFrames()), /orientation/, `방향 ${side}`);
+    // 경계 방향 글자 'A' 와 'P' 가 한 칸으로 정상 해석되는지 확인한다.
     for (const side of ['A', 'P']) assert.equal(decode({ width: 1, height: 1, sides: side, variations: '1', labels: '-' }, 0, 0, 0, lettersAsFrames()).length, 1, `방향 ${side}`);
     assert.throws(() => decode({ width: 1, height: 1, sides: 'F', variations: '/', labels: '-' }, 0, 0, 0, lettersAsFrames()), /variation/);
     assert.equal(decode({ width: 1, height: 1, sides: 'F', variations: '0', labels: '-' }, 0, 0, 0, lettersAsFrames(0)).length, 1, '변형 0 은 허용 범위 처음');
@@ -225,6 +232,7 @@ test('decodeTerritoryPattern: 프레임 없는 칸 건너뜀과 원본 assert', 
 // (저장 방향 값 0~3 이 닿는 것은 회전 0·1 이지만 회전표 전체를 확인한다). (2026-11-01 WB03-V)
 test('decodeTerritoryPattern: 실제 puzzlePiece 프레임에서 모든 패턴·회전이 빠지는 칸 없이 풀린다', () => {
     assert.equal(frameCodes.length, 32);
+    // 회전 방향 0·2·4·6마다 모든 패턴을 풀어 프레임이 빠지는 칸이 없는지 확인한다.
     for (const direction of [0, 2, 4, 6]) {
         TERRITORY_PATTERNS.forEach((pattern, number) => {
             let missing = 0;
@@ -360,6 +368,7 @@ test('IslandBuilder: 놓기 옵션·겹침·오류', () => {
 
 // 놓는 조건: 플래그 bit 0 이 켜지고 bit 1 이 꺼져야 한다(값 0·2·3 은 놓지 않는다). 레코드가 120바이트보다 짧으면 있는 만큼만 본다. (2026-11-01 WB03-V)
 test('IslandBuilder.placeAll: 활성·건너뜀 플래그', () => {
+    // 플래그 값마다 영역 레코드 하나를 놓아 섬 생성 여부가 기대와 같은지 확인한다.
     for (const [flags, placed] of [[0, 0], [1, 1], [2, 0], [3, 0], [9, 1], [8, 0], [0xfd, 1]]) {
         const map = new ChunkMap();
         const islands = new IslandList();
@@ -439,18 +448,21 @@ function describeLayout(source, fort, layout) {
     const objects = [];
     // 월드 칸 좌표와 타입 이름으로 청크 안 오브젝트를 모은다(빈 레코드는 건너뛴다).
     const collect = (cx, cy, chunk) => {
+        // 청크의 빈 레코드를 뺀 오브젝트를 월드 좌표와 타입 이름 문자열로 모은다.
         for (const object of chunk.objects) {
             if (object.type === 0) continue;
             const cell = worldCell(cx, cy, object);
             objects.push(`${cell.x},${cell.y}|${typeLabel(object.type)}`);
         }
     };
+    // Chaff 청크의 오브젝트를 모두 수집한다.
     for (const entry of layout.chaff) collect(entry.x, entry.y, entry.chunk);
     // 영역마다 레코드 값, 저장 청크 수, 놓인 청크를 적는다.
     for (const region of layout.regions) {
         if (region.chunks.length === 0 && region.storedCount === 0) continue;
         const r = region.record ?? { shape: 0, direction: 0, flags: 0, positionX: 0, positionY: 0 };
         lines.push(`T ${region.territory} shape=${r.shape} dir=${r.direction} flags=${r.flags} pos=${r.positionX},${r.positionY} stored=${region.storedCount} chunks=${region.chunks.map((c) => `${c.x},${c.y}${c.side};`).join('')}`);
+        // 영역에 놓인 청크 중 저장 내용이 있는 것의 오브젝트를 수집한다.
         for (const placed of region.chunks) if (placed.stored) collect(placed.x, placed.y, placed.stored);
     }
     lines.push(`O ${objects.length} ${crypto.createHash('sha256').update(`${objects.join('\n')}\n`, 'ascii').digest('hex')}`);
@@ -470,6 +482,7 @@ test('원본 .fort 465개: 영역 배치와 저장 청크 짝짓기가 기대값
     const actual = [];
     let placedRegions = 0;
     let mismatched = 0;
+    // 원본 요새 파일마다 배치를 만들어 서술 문자열과 배치 통계를 모은다.
     for (const { source, bytes } of forts) {
         const fort = parseFort(bytes, types);
         const layout = layoutFort(fort, frameCodes);
@@ -477,6 +490,7 @@ test('원본 .fort 465개: 영역 배치와 저장 청크 짝짓기가 기대값
         assert.equal(layout.chaff.length, WORLD_CHUNKS_PER_SIDE * WORLD_CHUNKS_PER_SIDE, `${source}: Chaff 는 월드 청크 256개를 모두 담는다`);
         assert.equal(layout.builder.clampedCells, 0, `${source}: 지도 밖으로 나간 칸`);
         assert.equal(layout.builder.missingFrames, 0, `${source}: 프레임을 찾지 못한 칸`);
+        // 영역마다 청크가 놓인 수와 저장 내용과 어긋난 수를 센다.
         for (const region of layout.regions) {
             if (region.chunks.length > 0) placedRegions += 1;
             if (region.chunks.length > 0 && !region.matches) mismatched += 1;
@@ -503,8 +517,11 @@ test('Save the Island!: 알려진 월드 좌표와 플레이어 영역 청크', 
     assert.ok(player.matches);
     // 영역 오브젝트의 월드 좌표를 타입 이름으로 모은다.
     const territoryObjects = [];
+    // 영역마다 놓인 청크의 오브젝트를 타입 이름과 월드 좌표로 모은다.
     for (const region of layout.regions) {
+        // 영역에 놓인 청크를 하나씩 돌며 오브젝트를 모은다.
         for (const placed of region.chunks) {
+            // 청크의 빈 레코드가 아닌 오브젝트를 이름과 월드 좌표로 목록에 넣는다.
             for (const object of placed.stored?.objects ?? []) {
                 if (object.type !== 0) territoryObjects.push({ name: types.records[object.type].assetName, ...worldCell(placed.x, placed.y, object) });
             }

@@ -9,7 +9,7 @@ namespace Netstorm.Client.Tests;
 /// <summary>현재 Runtime의 삭제 결선 누락으로 실제 미션이 종료되던 경로를 창 없이 재현한다.</summary>
 public sealed class NativeProcessDeletionTests
 {
-    /// <summary>같은 현재 선택/전송·실제 Host에 정기를 붙이고 반환0 삭제와 미이식 자산 거부를 확인한다.</summary>
+    /// <summary>같은 현재 선택/전송·실제 Host에 정기를 붙이고 반환0 삭제와 지원하지 않는 자산 거부를 확인한다.</summary>
     [Fact]
     public void ActualNativeSessionDeletesCompletedRegularThroughCurrentFormHooks()
     {

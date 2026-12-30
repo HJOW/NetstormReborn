@@ -7,6 +7,7 @@
 #include <string_view> //연속 저장의 두 파일명을 같은 원시 문자열 폭으로 빌린다.
 
 namespace netstorm::client { // Native 알고리즘은 RawStaticStrings 본체만 실행한다.
+// 임시 문자열 고리와 이전 할당의 수명을 Client에서 공유하는 클래스이다.
 class ClientStaticStrings {
 public:
     explicit ClientStaticStrings(std::shared_ptr<o::RawFileName> fileNames={}); // 최초 네 BSS0만 만들며 실제 Client는 VFS의 기존 경로 고리를 빌린다.8192 할당은 첫 예약 위치다.

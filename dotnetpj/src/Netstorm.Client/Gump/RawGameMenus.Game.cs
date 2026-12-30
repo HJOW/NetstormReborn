@@ -105,10 +105,10 @@ public sealed class GameMenuGameHooks
     /// <summary>「향상된 에셋 사용」 토글 행을 표시할지다. 묶음을 쓸 수 있을 때만 참으로 채운다. 2026-12-25 DN-ENH-4</summary>
     public bool EnhancedAssetsOption { get; set; }
     /// <summary>FSR 1.0으로 만드는 표시 해상도다. 후처리 장치가 있을 때만 채우며 비면 원문 구성 그대로다.</summary>
-    /// <remarks>사용법은 Options 작성이 FSR 해상도 체크 행을 쓸 때 빌린다. 근거: cpppj RawGameMenus.h의 fsrResolutions다. DN 8차에서 잇는다.</remarks>
+    /// <remarks>사용법은 Options 작성이 FSR 해상도 체크 행을 쓸 때 빌린다. 근거: cpppj RawGameMenus.h의 fsrResolutions다.</remarks>
     public IReadOnlyList<(uint Width, uint Height)> FsrResolutions { get; set; } = [];
     /// <summary>현재 표시(목표) 크기다. 있으면 호환·FSR 해상도의 체크를 논리 화면 크기 대신 이 값으로 한다.</summary>
-    /// <remarks>사용법은 Options 작성이 체크 판정 때 빌린다. 근거: cpppj RawGameMenus.h의 presentSize다. DN 8차에서 잇는다.</remarks>
+    /// <remarks>사용법은 Options 작성이 체크 판정 때 빌린다. 근거: cpppj RawGameMenus.h의 presentSize다.</remarks>
     public Func<(uint Width, uint Height)>? PresentSize { get; set; }
     /// <summary>원본에 없는 Language 하위 메뉴 항목이다. 비어 있으면 하위 메뉴를 만들지 않아 원문 메뉴 구성·조회 순서를 그대로 둔다.</summary>
     /// <remarks>사용법은 Options 작성이 호환 언어 체크 행을 쓸 때 빌린다. 근거: cpppj RawGameMenus.h의 compatibilityLanguages다.</remarks>
@@ -388,6 +388,7 @@ public sealed class RawGameMenuOptions
         {
             // 6차 한국어: 원본에 없는 Language 하위 메뉴이며 항목마다 현재 언어에 체크하고 원문 SetLanguage 명령(0x542988)에 언어 번호를 보낸다.
             Need(_hooks.Vertical)();
+            // 언어마다 현재 선택 표시가 있는 Language 메뉴 항목을 추가한다.
             foreach (var language in languages)
                 Check(language.Checked ? 1u : 0u, language.Label, 0x542988, GameMenuParameter.Numeric(language.Number));
             label = Text("Language"); child = Need(_hooks.Take)(); Need(_hooks.Submenu)(label, child, 1, 0);
@@ -397,6 +398,7 @@ public sealed class RawGameMenuOptions
         {
             // 출력 프레임 모드는 Tell로 저장하며 다음 프레임부터 표시에 반영된다.
             Need(_hooks.Vertical)();
+            // 프레임 출력 품질마다 현재 선택 표시가 있는 메뉴 항목을 추가한다.
             foreach (var quality in qualities)
                 Check(quality.Checked ? 1u : 0u, Text(quality.Label), 0x542948, GameMenuParameter.String($"Patch1101.SetFrameQuality({quality.Quality})"));
             label = Text("Frame Output"); child = Need(_hooks.Take)(); Need(_hooks.Submenu)(label, child, 1, 0);

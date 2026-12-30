@@ -4,11 +4,13 @@
 #include <functional>
 #include <memory>
 namespace netstorm::o { class RawPlayerIdentity; } //메타공장이실제Client기록을빌리는조회몸체를반환한다.
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawNsInfoContext 형식이 있다.
 namespace netstorm::client {
 struct PlayerMenuHooks; //실제Client의주소/Chat/현재전역을기존전체Player메뉴에연결한다.
 struct BattleOptionMenuText; //실제선택문자열과현재Xlat저장소의포인터정체성이다.
 class ClientGameplayGlobals;class RawSurfaceStorage; // 초기 HUD와 Session의 실제 장기 저장소다.
 class ClientChallengeGlobals; //메타목록/패널이같은실제CS할당을빌리며별도참가자사본을만들지않는다.
+// NSInfo 창을 만들 때 빌리는 전역, 저장소, 문자열 고리를 묶은 구조체이다.
 struct RawNsInfoContext {
     std::shared_ptr<ClientNsInfoGlobals> globals; // 같은 current/zone/서버 목록과 이름80BYTE다.
     std::shared_ptr<ClientChallengeGlobals> challenge; //실제메타분기에서만필수인같은Client CS owner다.일반생성은없어도기존관문으로반환한다.

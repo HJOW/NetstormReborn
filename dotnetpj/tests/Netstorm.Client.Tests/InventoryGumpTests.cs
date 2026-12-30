@@ -133,6 +133,7 @@ public sealed class InventoryGumpTests
             [810, 48, 1, 2, 24], [626, 48, 1, 2, 24], [554, 48, 1, 2, 24], [266, 48, 1, 3, 16],
             [810, 24, 2, 1, 47], [810, 25, 2, 2, 25],
         ];
+        // 항목 수와 격자 높이를 바꾼 경우마다 촘촘한 유닛 덱의 배치 정책을 확인한다.
         foreach (var c in cases)
         {
             var s = new Scene(); s.Handler.ConstructGrid(Token, 1, 6, 8); s.Grid.Object = 50; s.Grid.MinimumTwoColumns = true;
@@ -148,6 +149,7 @@ public sealed class InventoryGumpTests
             float width = 80f / c[3], height = c[0] / (float)c[4];
             // 같은 새 격자의 칸 크기와 항목 수·부착 좌표를 확인한다.
             Assert.Equal(width, s.Grid.CellWidth); Assert.Equal(height, s.Grid.CellHeight); Assert.Equal(c[1], (uint)s.Items.Count); Assert.Equal((int)c[1], positions.Count);
+            // 배치된 각 항목의 번호가 범위 안이고 크기와 부착 좌표가 맞는지 검사한다.
             foreach (var pair in s.Items)
             {
                 uint index = pair.Value.Content - 100, slot = index * c[2];
@@ -198,6 +200,7 @@ public sealed class InventoryGumpTests
         foreach (uint count in new uint[] { 24, 25, 0, 48 })
         {
             contents = "";
+            // 항목 수만큼 내용물 문자열을 세미콜론으로 이어 만든다.
             for (uint i = 0; i < count; i++) { if (contents.Length != 0) contents += ';'; contents += "8:" + i; }
             s.Items.Clear(); s.Contents(contents.Length == 0 ? "-" : contents); s.Grid.BaseHeight = s.Grid.Height = 810; s.Handler.AttachGrid(Token, 0, 26, 0, 0);
             Assert.Equal((int)count, s.Items.Count);
@@ -213,6 +216,7 @@ public sealed class InventoryGumpTests
         // 같은 실제 기본 위치/가시성/수명 처리를 사용하고 원문 출력은 그대로 대조한다.
         foreach (var row in Rows("inventory-blink"))
         {
+            // 관측 행마다 원시 바이트를 복원해 인벤토리 깜빡임 상태를 대조한다.
             Assert.Equal(11, row.Length); byte[] rootRaw = Convert.FromHexString(row[1]); Array.Resize(ref rootRaw, 160); var root = GumpRawSupport.Decode(rootRaw); var item = Item(Convert.FromHexString(row[2])); const uint rootToken = 0x15000000, itemToken = rootToken + 128;
             // 원본이 기록한 두 안정된 주소만 기본/파생에서 공유한다.
             GumpCreateNode? Node(uint token) => token == rootToken ? root : token == itemToken ? item : null;

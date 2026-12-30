@@ -21,6 +21,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: InstallScene.
 namespace {
 // 원본 초기 다리/받침 전역과 실제 전투 모드를 입력한다.
 BridgeConnectState CampaignLinks() {
@@ -122,6 +123,7 @@ struct InstallScene {
     // 보호 자료를 읽기 전용으로 사용하며 모든 필수 후처리를 첫 생성 전에 등록한다.
     explicit InstallScene(std::string_view mission="thewarbegins"):assets(netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078)),metadata(assets.game),
         world(OriginalEdition::Patch1078,assets.types,assets.frames,metadata.shapes,CampaignLinks(),97),core(world.Core()),
+        // 지정한 미션의 설치 장면으로, 타입 수에 맞춘 표들과 World·SP·HP 모듈을 실제 자산으로 준비한다.
         sp(random,[] { return 1U; }),hp(core.pool,core.types,core.bookkeeping,rewardState,&sp),themes(core.types.size()),elements(core.types.size()),
         gunTypes(core.types.size()),hitTypes(core.types.size()),firingIntervals(core.types.size()),dudeSpeeds(core.types.size()),
         archerTypes(core.types.size()),missileTypes(core.types.size()),projectileTypes(core.types.size()) {

@@ -1,6 +1,7 @@
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 RawIntroMenu 형식이 있다.
 namespace Netstorm.Client;
 
 // 원본 Intro 존재 감지와 PlayIntro 일반 입력을 실제 Native 영상 상태에 연결한다.
@@ -53,7 +54,7 @@ public static class RawIntroMenu
     /// <param name="input">소비할 입력 사건이다.</param>
     /// <param name="state">같은 실제 로컬 상태 저장소다.</param>
     /// <returns>PlayIntro 명령이면 참이다.</returns>
-    /// <remarks>2026-11-26 1.053에서 SL-2b PlayIntro 분배용으로 추가했다. 근거: cpppj IntroMenu.cpp의 DispatchPlayIntroInput이다. 버튼 노출·State39·영상 재생은 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-26 1.053에서 SL-2b PlayIntro 분배용으로 추가했다. 근거: cpppj IntroMenu.cpp의 DispatchPlayIntroInput이다. 버튼 노출·State39·영상 재생은 여기서 처리하지 않는다.</remarks>
     public static bool DispatchPlayIntroInput(InputEvent input, LocalMissionStateStorage state)
     {
         ArgumentNullException.ThrowIfNull(state);

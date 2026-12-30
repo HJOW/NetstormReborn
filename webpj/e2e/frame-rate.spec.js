@@ -50,6 +50,7 @@ test('게임 중 ESC 메뉴 Options 에도 기본/향상 출력과 비활성 잠
   await clickLabel(page, first);
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 50000 });
   await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog), null, { timeout: 15000 });
+  // 시작 안내 창을 마지막 단추로 차례로 닫는다.
   for (let index = 0; index < 8; index += 1) { const label = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons.at(-1)?.label ?? null); if (label === null) break; await clickLabel(page, label); }
   await page.waitForFunction(() => !window.netstorm._gameClock.paused() && window.netstorm._campaignProduction?.ui?.gameMenu(), null, { timeout: 20000 });
   // 미션 Options에는 Language·Frame Output이 있으며 향상은 원본 메뉴의 비활성 플래그로 잠긴다.
@@ -60,6 +61,7 @@ test('게임 중 ESC 메뉴 Options 에도 기본/향상 출력과 비활성 잠
     const horizontal = (node.menuFlags & 0x40000) !== 0, localX = horizontal ? node.itemWidth * (index + 0.5) : 20, localY = horizontal ? (bounds.bottom - bounds.top) / 2 : node.offsets[index] + node.heights[index] / 2;
     return { child: node.items[index].childId ? root.createState().entries[node.items[index].childId] : 0, x: rect.left + (bounds.left + localX) * rect.width / app._layout.logicalWidth, y: rect.top + (bounds.top + localY) * rect.height / app._layout.logicalHeight };
   }, { current: token, index: row });
+  // 메뉴의 지정 행을 누르고 하위 메뉴가 다 펼쳐질 때까지 기다리는 함수다.
   const clickRow = async (token, row) => {
     const point = await rowPoint(token, row); await page.mouse.move(point.x, point.y); await page.mouse.click(point.x, point.y, { delay: 60 });
     if (point.child) await page.waitForFunction((child) => { const node = window.netstorm._clientGump.node(child); return node && (node.flags & 1) && !node.expanding; }, point.child, { timeout: 10000 });

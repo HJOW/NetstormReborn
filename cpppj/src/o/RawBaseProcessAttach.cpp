@@ -4,11 +4,13 @@
 #include <stdexcept>
 namespace netstorm::o { // C++ 소유권의 최종 반납은 Host/Kernel에 남긴다.
 namespace { // 원문 폭의 물리 슬롯 접근과 선택 장치 복사를 공유한다.
+// BaseProcess 부착에 필요한 장치가 연결됐는지 확인해 돌려주고, 없으면 예외를 던진다.
 template<class F> F NeedBaseAttach(const F& value) { if (!value) throw std::logic_error("BaseProcess 부착의 선택된 실제 장치 미연결");return value; }
 std::span<std::uint8_t> BaseAttachRaw(SidPool& pool,Sid sid) { const auto raw=pool.Slot(sid);return {const_cast<std::uint8_t*>(raw.data()),raw.size()}; } // free/예약도 실제 소비 시점에만 물리 범위를 확인한다.
 std::uint32_t BaseAttachPid(std::span<const std::uint8_t> raw) { return std::uint32_t(raw[18])|(std::uint32_t(raw[19])<<8)|(std::uint32_t(raw[20])<<16)|(std::uint32_t(raw[21])<<24); } // 비정렬 PID DWORD 전체다.
 void BaseAttachPutPid(std::span<std::uint8_t> raw,std::uint32_t pid) { for (std::size_t index=0;index<4;++index) raw[18+index]=static_cast<std::uint8_t>(pid>>(index*8)); } // PID 밖 payload는 보존한다.
 }
+// 프로세스 타입을 검사하고 필드, 부모, Kernel, Form 순서로 BaseProcess를 객체에 부착한다. 성공 여부를 돌려준다.
 bool AttachBaseProcess(SidPool& pool,BaseProcessAttachFields fields,std::uint32_t processType,Sid parent,Sid form,std::uint32_t flags,const BaseProcessAttachHooks& hooks) {
     const bool patch=pool.Edition()==OriginalEdition::Patch1078;
     const auto diagnose=[&](std::string_view expression,std::uint32_t patchLine,std::uint32_t cdLine) { NeedBaseAttach(hooks.assertion)(expression,patch ? "\\Ns\\O\\Baseprocess.cpp" : "\\ns\\o\\BaseProcess.cpp",patch ? patchLine : cdLine); }; // 필드 쓰기 전 진단과 이후 현재 상태를 구별한다.

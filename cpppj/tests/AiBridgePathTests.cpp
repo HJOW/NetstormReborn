@@ -5,6 +5,7 @@
 #include <limits>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: BridgePathScene.
 namespace {
 // 같은 실제 본체/풀과 하위 호출의 순서·현재 값 변경을 조립한다.
 struct BridgePathScene {

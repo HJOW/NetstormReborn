@@ -8,7 +8,7 @@
 //   node webpj/tools/headless.mjs --scenarios webpj/tests/fixtures/cpppj/candidate-225553df/m1-scenarios.json [--id campaign] --out <폴더>
 //     → <폴더>/<id>/<이름>.bmp(cpppj 캡처와 같은 32비트 BMP)와 <폴더>/<id>/report.txt 를 쓴다.
 //   검사·비교 도구는 runScenario() 를 불러 메모리에서 그림을 받는다.
-// 한계(2026-11-07): 영어만 지원한다(한국어는 Canvas 2D 글리프 래스터라이저가 필요). 메인 메뉴 장면(M1)만 다루며 미션 월드는 아직 없다.
+// 한계(2026-11-07): 영어만 지원한다(한국어는 Canvas 2D 글리프 래스터라이저가 필요). 메인 메뉴 장면(M1)만 다루며 미션 월드는 다루지 않는다.
 // (2026-11-07 WB02-H: LEFT_JOBS.webpj.md 3.2절 순서2 ①의 무브라우저 실행·논리 화면/보고서 요구로 추가)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -92,6 +92,7 @@ export async function createHeadless({ language = 'english', screen = { width: 1
     if (language !== 'english') throw new Error('무브라우저 실행은 아직 영어만 지원한다(한국어 글리프 래스터라이저는 Canvas 2D 가 필요).');
     // 바깥 링크는 실제 탭을 열지 않고 열려던 주소만 이 목록에 기록한다(반환 값의 openedLinks). (2026-11-07 WB03-AD)
     const openedLinks = [];
+    // 링크를 실제로 열지 않고 주소만 기록한 뒤 성공으로 돌려준다.
     const openExternal = (document, link) => {
         openedLinks.push(link.url);
         return true;
@@ -261,6 +262,7 @@ async function main(argv) {
         const result = await runScenario(scenario, data);
         const folder = path.join(path.resolve(out), scenario.id);
         fs.mkdirSync(folder, { recursive: true });
+        // 시나리오의 화면 그림을 이름별 BMP 파일로 쓴다.
         for (const [name, image] of Object.entries(result.snapshots)) fs.writeFileSync(path.join(folder, `${name}.bmp`), encodeCppBitmap(image));
         fs.writeFileSync(path.join(folder, 'report.txt'), Object.entries(result.reports).map(([label, text]) => `frame\t${label}\n${text}`).join(''), 'utf8');
         console.log(`${scenario.id}: 그림 ${Object.keys(result.snapshots).length}개 → ${folder}`);

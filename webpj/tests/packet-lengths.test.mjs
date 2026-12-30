@@ -24,6 +24,7 @@ function fileOffsetOf(bytes, address) {
     const optionalSize = bytes.readUInt16LE(header + 20);
     const imageBase = bytes.readUInt32LE(header + 24 + 28);
     const rva = address - imageBase;
+    // PE 구역 헤더를 차례로 보며 주소가 속한 구역의 파일 위치를 찾는다.
     for (let index = 0; index < sections; index += 1) {
         const at = header + 24 + optionalSize + index * 40;
         const virtualAddress = bytes.readUInt32LE(at + 12);
@@ -55,6 +56,7 @@ test('패킷 선언 길이 표 계약: 가변 길이 표식 0xffff·표 밖 타�
     assert.equal(VARIABLE_PACKET_LENGTH, 0xffff);
     // 알려진 값: 타입 0 은 가변, 16 은 8 BYTE, 27 은 0x26, 137 은 0x10b.
     assert.deepEqual([0, 16, 27, 137].map(patchPacketLength), [0xffff, 8, 0x26, 0x10b]);
+    // 표 범위 밖이거나 정수가 아닌 패킷 타입은 RangeError가 나는지 확인한다.
     for (const type of [-1, 138, 1.5, NaN, '16']) assert.throws(() => patchPacketLength(type), RangeError);
     assert.ok(Object.isFrozen(PATCH_PACKET_LENGTHS));
     assert.throws(() => { 'use strict'; PATCH_PACKET_LENGTHS[0] = 1; }, TypeError);

@@ -9,6 +9,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ForcefieldScene, ForcefieldSink.
 namespace {
 // 원본 실행기와 같은 목표 SID와 판본별 입력 수다.
 constexpr Sid kShield{50};

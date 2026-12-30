@@ -11,8 +11,11 @@ import { HelpWindow } from '../www/ui/help-window.js';
 import { MainMenuScreen } from '../www/ui/main-menu.js';
 import { PopupMenu } from '../www/ui/popup-menu.js';
 
+// webpj 자산의 목록과 묶음 정보를 담은 manifest이다.
 const manifest = JSON.parse(fs.readFileSync(path.join(DATA_ROOT, 'manifest.json'), 'utf8'));
+// manifest의 menu 묶음 파일로 만든 메뉴 자원이다.
 const resources = buildMenuResources(readDataMap(manifest.files.filter((entry) => entry.bundle === 'menu').map((entry) => entry.path)));
+// 본문 조각의 바이트나 16비트 코드 배열을 문자열로 바꾸는 함수다.
 const decode = (bytes) => (bytes instanceof Uint16Array ? String.fromCharCode(...bytes) : Buffer.from(bytes).toString('latin1'));
 
 // 메인 메뉴와, 실행한 명령·소리를 모으는 배열을 만든다.
@@ -28,6 +31,7 @@ function popup(menu, log) {
 
 test('키보드로 누른 버튼은 마우스와 같은 소리·명령·기준점을 낸다', () => {
     const mouse = screen(), keyboard = screen();
+    // 모든 메뉴 버튼을 한쪽은 마우스로, 다른 쪽은 키보드 경로로 누른다.
     for (const index of mouse.menu.buttons.keys()) {
         const rect = mouse.menu.buttons[index].bounds(), x = Math.trunc((rect.left + rect.right) / 2), y = Math.trunc((rect.top + rect.bottom) / 2);
         mouse.menu.pointerDown(x, y); mouse.menu.pointerUp(x, y); keyboard.menu.activate(keyboard.menu.buttons[index]);
@@ -50,6 +54,7 @@ test('도움말 본문의 글자와 링크 자리를 그림과 같게 준다', (
     const log = [];
     const help = new HelpWindow({ resources, helpText: fs.readFileSync(path.join(DATA_ROOT, manifest.files.find((entry) => /help/iu.test(entry.path)).path), 'latin1'), screen: { width: 1024, height: 768 }, onClose: () => log.push('close'), onSound: (kind) => log.push(kind) });
     help.open('F1Help'); const { body } = help, lines = textLines(body, decode), rects = body.tagBounds(); assert.ok(lines.length > 5); assert.ok(rects.size > 3);
+    // 링크마다 스크롤해 보이고 그 위치가 마우스 적중과 같은지 확인한다.
     for (const [tag, rect] of rects) {
         body.showRange(rect.top, rect.bottom); assert.ok(rect.top >= body.scroll && rect.bottom <= body.scroll + body.baseHeight, `${tag} 보임`); assert.equal(body.showRange(rect.top, rect.bottom), false, '이미 보이면 움직이지 않는다');
         const area = body.bounds(), hit = body.hitTest(area.left + Math.trunc(rect.left + 3), area.top + Math.trunc((rect.top + rect.bottom) / 2 - body.scroll)); assert.equal(hit?.tag, tag, '그 자리를 마우스로 눌러도 같은 링크다');
@@ -60,6 +65,7 @@ test('도움말 본문의 글자와 링크 자리를 그림과 같게 준다', (
 
 test('여섯 언어의 읽기 문구가 모두 있고 문서 언어 값이 맞다', () => {
     const keys = Object.keys(accessibleTexts('english')).sort(), codes = { english: 'en', korean: 'ko', japanese: 'ja', german: 'de', french: 'fr', spanish: 'es' };
+    // 여섯 언어의 문구 키와 언어 코드를 확인한다.
     for (const [language, code] of Object.entries(codes)) {
         const texts = accessibleTexts(language); assert.equal(languageCode(language), code); assert.deepEqual(Object.keys(texts).sort(), keys); assert.ok(Object.values(texts).every((text) => text.trim()));
         if (language !== 'english') assert.ok(keys.every((key) => texts[key] !== accessibleTexts('english')[key]), language);
@@ -71,5 +77,6 @@ test('장치가 빠지면 만들지 않고, 접근성 층은 웹 진입 모듈�
     assert.throws(() => new AccessibleMenu({ root: {}, canvas: {} }), /view/u);
     assert.match(fs.readFileSync(path.join(WEBPJ_ROOT, 'www', 'bootstrap.js'), 'utf8'), /accessibility: true/u);
     const files = fs.readdirSync(path.join(WEBPJ_ROOT, '..', 'elecpj', 'src'), { recursive: true }).filter((name) => /\.js$/u.test(name)); assert.ok(files.length > 10);
+    // elecpj 소스에 접근성 층을 켜는 설정이 없는지 확인한다.
     for (const name of files) assert.doesNotMatch(fs.readFileSync(path.join(WEBPJ_ROOT, '..', 'elecpj', 'src', name), 'utf8'), /accessibility: true/u, name);
 });

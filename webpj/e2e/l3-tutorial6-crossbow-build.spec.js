@@ -16,7 +16,7 @@ test('L3 Tutorial6: 실제 크로스보우 건설과 E 바리케이드 안내가
   // 파일 부재로 검증 구간이 줄지 않도록 먼저 확인한다.
   for (const file of FILES) expect(fs.existsSync(path.join(ORACLE, file)), file).toBe(true);
   const { results } = await runL3({ browser, plan, oracleDir: ORACLE,
-    // E1487이 실제 가격550을 치환해 D 안내의 줄/높이가 바뀐다. 영역 밖은0픽셀을 유지한다.
+    // 실제 가격550을 치환해 D 안내의 줄/높이가 바뀐다. 영역 밖은0픽셀을 유지한다. (E1487)
     screenRegions: { d5600: [{ rect: [301, 242, 810, 526], pixels: 34518, reason: 'E1487 실제 크로스보우 가격 변수 치환에 따른 D 안내 줄 배치' }] },
     inspect: async (page, frame) => {
       if (frame === 5600) {

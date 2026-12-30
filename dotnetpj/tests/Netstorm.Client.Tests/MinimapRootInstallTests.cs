@@ -6,6 +6,7 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 MinimapRootInstallTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // RU-4a 실제 Root 미니맵 설치 계약이다. 0.991에서 추가됐다.

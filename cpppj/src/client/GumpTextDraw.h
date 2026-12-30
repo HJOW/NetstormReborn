@@ -3,6 +3,7 @@
 #include "client/GumpText.h"
 #include "client/GumpDraw.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpGlyphHooks, GumpTextDraw, GumpGlyphColorState 형식이 있다.
 namespace netstorm::client {
 // color는 매 출력 패스의 VFX 색 표 설치, glyph는 실제 포인터가 있는 글리프의 출력 경계다.
 // 콜백 실행 중 문자열/문맥/글꼴 입력은 바꾸지 않는다. 특별 빈 프레임도 glyph 호출과 폭 전진을 수행한다.

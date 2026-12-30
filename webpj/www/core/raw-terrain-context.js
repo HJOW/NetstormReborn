@@ -44,11 +44,16 @@ function isUint32(value) {
 // constructor 가 읽는 원본 mutable 타입/모드 전역이다. 사용: new TerrainContextGlobals({ islandType: 97, edgeType: 98, noRegion: 127, battle: false }).
 // islandType/edgeType 는 `x`·`=`/`X` 문자의 초기 지면 타입 번호, noRegion 은 초기 지역 BYTE 배열을 채우는 현재 지역 없음 값(하위 BYTE 만 사용), battle 은 fringe 제외 flags 0x10 을 켜는 현재 전투 화면 상태이다. (2026-11-11 WB04-E290)
 export class TerrainContextGlobals {
+    // 문자 x 가 뜻하는 초기 지면의 TYPE 번호이다.
     islandType;
+    // 문자 = 와 X 가 뜻하는 가장자리 지면의 TYPE 번호이다.
     edgeType;
+    // 지역 배열을 채울 때 쓰는 '지역 없음' 값이다.
     noRegion;
+    // 현재 전투 화면인지 나타내며 참이면 fringe 제외 플래그를 켠다.
     battle;
 
+    // 타입 번호와 지역 없음 값, 전투 여부를 검증해 보관한다.
     constructor({ islandType = 97, edgeType = 98, noRegion = 127, battle = false } = {}) {
         if (!isUint32(islandType) || !isUint32(edgeType) || !isInt32(noRegion) || typeof battle !== 'boolean') {
             throw new TypeError('초기 지형 context 전역은 uint32 타입 두 개와 int32 noRegion 과 boolean battle 이어야 합니다.');
@@ -215,6 +220,7 @@ export class RawTerrainContext {
     // 성장/경계 처리가 같은 X 열 우선 배열에 쓰게 하는 문자/지역 배열이다. (2026-11-11 WB04-E290)
     get codes() { return this.#codes; }
 
+    // 칸별 지역 번호 배열을 돌려준다.
     get regions() { return this.#regions; }
 
     // 문자 대응표를 별도 사본으로 만들지 않는다(초기화/편집 helper 가 같은 DWORD 를 갱신). (2026-11-11 WB04-E290)
@@ -228,6 +234,7 @@ export class RawTerrainContext {
     // 원본 context 의 생성 요청 소유자/대상 지역이다. 후속 wrapper 는 현재 값을 읽어야 한다. (2026-11-11 WB04-E290)
     get owner() { return this.#owner; }
 
+    // 칸별 지역 정보를 담은 배열을 돌려준다.
     get region() { return this.#region; }
 
     // 청크 getter/첫 시드의 패치 진단을 고르는 판본이다(웹은 항상 patch1078). (2026-11-11 WB04-E290)

@@ -5,6 +5,7 @@
 #include <tuple>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: UpgradeInput.
 namespace {
 // 실제 Factory 원문과 명시 비용/예약/전송 장치를 조립한다.
 struct UpgradeInput {

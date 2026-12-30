@@ -11,6 +11,7 @@
 #include <stdexcept>
 #include <string>
 
+// 시험들이 함께 쓰는 도우미의 네임스페이스다. 이 파일에는 TypeInput, FixtureData, Scene 형식이 있다.
 namespace netstorm::test::rawscene {
 using namespace netstorm::o;
 // 기계어 실행기의 입력 번호·가상 표 기록값이다. 호스트 함수 주소로 해석하지 않는다.
@@ -131,8 +132,11 @@ struct Scene {
     }
     // 판본별 필드 위치.
     std::size_t OwnerOffset() const { return patch ? 34 : 32; }
+    // 판본에 따른 extra 필드의 위치를 돌려준다.
     std::size_t ExtraOffset() const { return patch ? 40 : 35; }
+    // 판본에 따른 프레임 필드의 위치를 돌려준다.
     std::size_t FrameOffset() const { return patch ? 36 : 34; }
+    // 판본에 따른 프레임 필드의 바이트 폭을 돌려준다.
     std::size_t FrameWidth() const { return patch ? 4 : 1; }
     // 장면 입력 칸(객체, spot, 프레임 변형, 소유자, 전역)으로 raw 슬롯·타입·실제 네 단계 체인·전역을 준비한다.
     void Prepare(const std::vector<std::string>& columns) {

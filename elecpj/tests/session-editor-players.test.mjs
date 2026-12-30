@@ -13,6 +13,7 @@ import { RawFortBadgesGlobals } from '../../webpj/www/core/raw-fort-badges-globa
 const original = fs.readFileSync(new URL('../../assets/original-maps/d/TEST01.fort', import.meta.url));
 // 실제 기록의 unsigned DWORD와 NUL 이름을 독립적으로 읽는다.
 const get = (bytes, at) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(at, true);
+// NUL 앞까지의 바이트를 문자열로 해석한다.
 const name = (bytes) => new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(0)));
 // 실제 생성자·편집 모드·일반 World를 준비하며 저장 객체는 빈 원시 목록을 쓴다.
 function scene() {

@@ -26,9 +26,13 @@ const SCENES = [
     [[50, 51, 52, 53, 54, 55], [60, 61, 62, 63, 64, 65]], [[50, 50, 50], [61, 64]], [[51, 54], [60, 63, 64]],
     [[], [60, 60, 63, 61]], [[52, 55], [62, 65]], [[50, 51], [60, 61, 63, 64, 65]], [[55, 50, 53, 50], [65, 60, 60, 63]],
 ];
+// 지역 투표 시험에 쓰는 객체 좌표 6개(float)이다.
 const COORDS = [[10.2, 20.3], [30.000001, 21.00002], [40.5, 22.5], [10.00002, 20.000001], [30.5, 21.3], [40.000001, 22.000001]].map(([x, y]) => [Math.fround(x), Math.fround(y)]);
+// 객체별 소유자 번호를 바꿔 쓰는 세 가지 조합이다.
 const OWNERS = [[1, 2, 0, 1, 2, 8], [3, 3, 3, 3, 3, 3], [0, 0, 8, 2, 2, 8]];
+// 워크샾 소유자 번호의 세 가지 조합이다.
 const WORKSHOP_OWNERS = [[1, 2, 8, 1, 2, 8], [3, 4, 3, 3, 3, 3], [2, 0, 8, 2, 0, 8]];
+// 투표 객체별 테마 값이며 0xffffffff 도 포함한다.
 const THEMES = [0, 1, 2, 3, 0xffffffff, 0];
 
 // 10.78(originals) 관측 행만 쓴다. 파일이 없으면 검사를 건너뛴다. (2026-11-10 WB04-E249)
@@ -49,6 +53,7 @@ function listOf(items, padded = true) {
     const list = new SquidPostPopList();
     list.entries = [...items];
     list.count = items.length;
+    // padded 면 목록 뒤를 쓰레기 값으로 8칸까지 채운다.
     if (padded) while (list.entries.length < 8) list.entries.push(0xabababab);
     return list;
 }
@@ -61,6 +66,7 @@ function terrainScene() {
     const islands = new Uint16Array(65536);
     // 원본 실행기와 같은 x 구간을 공급하며 결과는 계산하지 않는다.
     for (let y = 0; y < 256; y += 1) {
+        // x 구간에 따라 섬 SID 100·101·102 를 지도에 놓는다.
         for (let x = 0; x < 256; x += 1) islands[y * 256 + x] = x < 20 ? 100 : x < 40 ? 101 : x < 60 ? 102 : 0;
     }
     const state = createCanonPlacementTerrainState();
@@ -271,7 +277,9 @@ test('region-ownership: updateNative 의 signed count·현재 저장소 물리·
 test('region-ownership: snap 편향 칸 경계와 Native 신전 테마 순회의 signed count', () => {
     // 지도 x<1 은 섬 100(지역 7), 그 밖은 섬 101(지역 9)이다. 0x3727ffff 는 편향을 더해도 1 에 못 미쳐 0 칸, 0x37280000 은 정확히 1 이 되어 1 칸이다.
     const scene = terrainScene();
+    // 지도를 x<1 은 섬 100, 그 밖은 섬 101 로 채운다.
     for (let y = 0; y < 256; y += 1) for (let x = 0; x < 256; x += 1) scene.islands[y * 256 + x] = x < 1 ? 100 : 101;
+    // 섬 SID 100·101 슬롯에 지역 번호와 flags2 를 설치한다.
     for (const [sid, region, flags2] of [[100, 7, 2], [101, 9, 2]]) {
         const raw = scene.pool.physical(sid);
         raw.fill(0);

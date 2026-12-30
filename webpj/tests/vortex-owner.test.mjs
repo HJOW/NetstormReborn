@@ -34,6 +34,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 현재 풀/9 Player/소유자별 목록을 원본과 같은 초기 입력으로 준비하는 장면이다. (2026-11-08 WB04-E79)
 class VortexScene {
+    // 관측 행의 입력으로 풀·타입·장부를 갖춘 신전 가상 소유자 장면을 만든다.
     constructor(row) {
         this.pool = new SidPool(24000, { server: false });
         this.types = Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0 }));

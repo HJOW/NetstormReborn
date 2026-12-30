@@ -29,13 +29,16 @@ const PLAYER_SLOTS = 9;
 // 비정렬 little endian 정수를 지정 폭대로 조립한다. (2026-11-08 WB04-E86)
 function read(raw, offset, width = 4) {
     let value = 0;
+    // 지정한 폭의 바이트를 낮은 자리부터 합쳐 정수 값을 만든다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value >>> 0;
 }
 
 // 비정렬 float 를 읽는다(NaN payload 보존). (2026-11-08 WB04-E86)
 const view = new DataView(new ArrayBuffer(4));
+// 정렬되지 않은 4바이트를 float 좌표로 읽으며 NaN 비트를 보존한다.
 function coordinate(raw, offset) {
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }
@@ -45,7 +48,9 @@ const valid = (point) => point[0] > 0 && point[0] < 256 && point[1] > 0 && point
 
 // std::clamp(v, 1, 255) 와 std::min/std::max 의 비교 순서이다. (2026-11-08 WB04-E86)
 const clamp = (value) => (value < 1 ? 1 : 255 < value ? 255 : value);
+// std::min 과 같은 비교 순서로 작은 값을 고른다.
 const fmin = (a, b) => (b < a ? b : a);
+// std::max 와 같은 비교 순서로 큰 값을 고른다.
 const fmax = (a, b) => (a < b ? b : a);
 
 // 원본 Rect min/max 는 들어오는 점을 1..255 로 자르고 기존 각 corner 의 invalid 를 별도로 처리한다. (2026-11-08 WB04-E86)
@@ -79,6 +84,7 @@ function angle(from, to, diagnostics) {
     return Math.trunc(normalizeBoardAngle(degrees, diagnostics ?? {})) | 0;
 }
 
+// 바리케이드가 가로막은 투사체의 도착 좌표를 계산하는 클래스이다.
 export class RawFenceTarget {
     // 압축 배리어 끝점과 현재 발사자/표적의 풀, 후보 순서/경계 도장용 해시, 발자국·핫스폿·group 표, 포구 WORD 자료, 중심 조회, 픽셀 배율/각도 진단, 동맹 표, fencemark 타입이다.
     #pool;

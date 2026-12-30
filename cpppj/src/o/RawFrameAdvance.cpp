@@ -4,7 +4,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFrameAdvance 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: ReadFrame.
 namespace {
 // 프레임은 패치 +0x24 DWORD, CD +0x22 BYTE에 저장된다.
 constexpr std::size_t kPatchFrame=36,kCdFrame=34;
@@ -39,8 +41,8 @@ bool RawFrameAdvance::Advance(Sid sid,std::int32_t delta,std::uint32_t flags) co
     setter_.Set(sid,std::bit_cast<std::int32_t>(first+relative),flags);
     return wrapped;
 }
-// イベント構成時の raw プール一致検査に使用する。
+// 이벤트를 구성할 때 raw 풀이 같은지 검사하는 데 쓴다.
 const SidPool& RawFrameAdvance::Pool() const { return pool_; }
-// 同じプールでも異なる効果指定器への接続を防ぐ。
+// 풀이 같아도 다른 효과 지정기에 연결하지 않도록 한다.
 const SquidFrame& RawFrameAdvance::Setter() const { return setter_; }
 }

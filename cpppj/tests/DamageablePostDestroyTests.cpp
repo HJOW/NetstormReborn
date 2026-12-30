@@ -5,6 +5,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DamageablePostReplayScene.
 namespace {
 // 원본격자에서관찰한부모/주변후보와합성가상표시경계의기록값이다.
 constexpr std::array<std::uint16_t,7> kPostIds{50,60,61,62,63,64,65};
@@ -34,6 +35,7 @@ struct DamageablePostReplayScene {
     // 필요한원본자료와실제풀번호5..127을초기화한다.
     explicit DamageablePostReplayScene(OriginalEdition edition):pool(edition,32768,false),
         types(edition==OriginalEdition::Patch1078 ? 188U : 171U),frames(types.size(),RiftTypeFrames({})),
+        // 판본별 타입 표와 SP 저장소를 만들고 SID 5~127을 미리 할당한다.
         store(random,[] { return 12345U; }),patch(edition==OriginalEdition::Patch1078) {
         // 원본분석장면의대상을실제할당영역으로준비한다.
         for (std::uint16_t sid=5;sid<=127;++sid) CHECK(pool.Allocate(2)==Sid{sid});

@@ -22,6 +22,7 @@ const FREE_OR_DEAD = 3;
 
 // 더미에 부착되는 원본 분해 프로세스이다. bridge 는 시스템이 만든 내부 연결이다. (2026-11-09 WB04-E193)
 export class DissolveVisualProcess extends SquidProcess {
+    // 프로세스의 실행·그리기·반납을 시스템에 전달하는 연결이다.
     #bridge;
 
     // 파생 준비는 시스템 add 의 마지막에만 완료한다. (2026-11-09 WB04-E193)
@@ -53,9 +54,13 @@ export class DissolveVisualProcess extends SquidProcess {
 
 // 기존 모든 효과와 같은 표시 registry/Host/게임 난수를 쓰는 분해 시스템이다. (2026-11-09 WB04-E193)
 export class DissolveVisualSystem {
+    // 다른 효과와 함께 쓰는 공통 표시 목록이다.
     #rendering;
+    // 분해 효과가 참조하는 현재 게임 전역 상태이다.
     #game;
+    // 분해 프레임 계산에 쓰는 현재 화면·프레임 상태이다.
     #frame;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
     // 토큰 → 프로세스(실제 소유권은 pending 또는 Kernel)이다.
     #processes = new Map();
@@ -216,6 +221,7 @@ export class DissolveVisualSystem {
 
     // 삭제가 현재 조회를 지우므로 매번 첫 객체를 다시 찾는다. 같은 실제 Host 가 이 시스템보다 오래 살아야 한다(C++ 소멸자). (2026-11-09 WB04-E193)
     dispose() {
+        // 남은 프로세스가 없을 때까지 첫 객체를 Host에서 삭제한다.
         while (this.#processes.size) this.#rendering.host.kill(this.#processes.values().next().value, CLIENT_KILL);
     }
 }

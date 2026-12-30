@@ -22,12 +22,14 @@ function need(effect) {
 function read(raw, offset, width) {
     if (offset > raw.length || raw.length - offset < width) throw new RangeError('Factory 업그레이드 원문 범위');
     let value = 0;
+    // 지정한 폭의 바이트를 낮은 자리부터 합쳐 정수 값을 만든다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value;
 }
 
 // 원문 DWORD 를 단정도 float 로 해석하는 도구이다. (2026-11-10 WB04-E218)
 const floatView = new DataView(new ArrayBuffer(4));
+// 32비트 비트 패턴을 단정도 float 값으로 해석한다.
 function floatOf(bits) {
     floatView.setUint32(0, bits >>> 0, true);
     return floatView.getFloat32(0, true);
@@ -93,6 +95,7 @@ export class RawFactoryUpgrade {
     // 004b1b80/004b1bd0: 후보 반환 전에 next 를 저장하므로 현재 그림 삭제가 순회를 깨지 않는다. 원본처럼 asset 과 다른 Form 만 건너뛰며 free/dead 를 추가 제외하지 않는다. cursor = { next, steps }. (2026-11-10 WB04-E218)
     #next(cursor) {
         const pool = this.#pool;
+        // 종속 체인을 따라 다음 객체를 찾으며 범위 초과나 순환이면 오류를 낸다.
         while (cursor.next) {
             cursor.steps += 1;
             if (cursor.next >= pool.capacity || cursor.steps > pool.capacity) throw new Error('Factory 업그레이드 종속 체인 손상');
@@ -127,6 +130,7 @@ export class RawFactoryUpgrade {
         need(hooks.flare)(parent, 6, 2);
         // 현재 실행 중인 event 3 도 실제 Host 의 수명/등록 검사로 안전하게 제거된다.
         for (let process = this.#host.findEvent(parent, 4); process; process = this.#host.findEvent(parent, 4)) this.#host.kill(process, 0);
+        // 부모에 걸린 event 3 프로세스를 남김없이 종료한다.
         for (let process = this.#host.findEvent(parent, 3); process; process = this.#host.findEvent(parent, 3)) this.#host.kill(process, 0);
         const cursor = { next: this.#first(parent), steps: 0 };
         // 감시 Form 의 다음 링크는 그림/양쪽 Depend 삭제 전에 저장한다.

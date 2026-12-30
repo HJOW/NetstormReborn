@@ -4,11 +4,14 @@
 #include "o/RawConstructionFrame.h"
 #include <memory>
 
+// 이 파일 안에서만 쓰는 도우미다: Input, LifetimeScene.
 namespace {
 using namespace netstorm::test::construction;
 // 독립 관찰의 입력 열 순서와 호스트 정규화 객체/부모 토큰이다.
 enum Input:std::size_t { Capacity,Pattern,Parent,Z0,Z,Mutate,Buffers,Flags,Slot };
+// 객체와 부모를 정규화해 비교할 때 쓰는 호스트 토큰 값이다.
 constexpr std::uint32_t kToken=1;
+// 검사에서 부모 객체로 쓰는 고정 SID이다.
 constexpr Sid kParent{50};
 // 저장 fixture만 읽으며 원본 PE/Python/게임을 실행하지 않는다.
 const auto& Fixture() { static const auto rows=LoadFixture(NETSTORM_CONSTRUCTIONLIFETIME_FIXTURE).rows;return rows; }

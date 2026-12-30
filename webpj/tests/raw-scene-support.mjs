@@ -40,6 +40,7 @@ export function framesFor(variant) {
 
 // 장면: 실행기와 같은 풀 번호 5~127 을 확보하고 장면 입력으로 raw 슬롯·타입·해시·전역을 준비한다. (2026-11-08 WB04-E47)
 export class Scene {
+    // 풀·해시 등 다리와 섬 관측 장면이 함께 쓰는 상태를 만든다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         // 예측/서버 목록과 무관한 client 번호를 입력 슬롯으로 확보한다.

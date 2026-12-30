@@ -39,6 +39,7 @@ $ErrorActionPreference = 'Stop'
 # 생략된 모드를 사용자에게 입력받는다. 잘못된 입력은 다시 선택하도록 안내한다.
 if (-not $Mode) {
     Write-Host 'cpppj 빌드 선택: 1 게임 (권장) / 2 통합 테스트 / 3 전체'
+    # 올바른 빌드 종류를 고를 때까지 다시 묻는다. 빈 값이면 빌드를 취소한다.
     do {
         $answer = Read-Host '번호 또는 Game/Tests/All 입력 (빈 값: 취소)'
         if ([string]::IsNullOrWhiteSpace($answer)) { Write-Host '빌드를 취소했습니다.'; exit 0 }

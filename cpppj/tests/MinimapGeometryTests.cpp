@@ -11,6 +11,7 @@
 #include <vector>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: Split, Number, Signed 등.
 namespace {
 constexpr std::uint32_t kBitmapStride=128; // native blit의 source 주소를 같은 행 폭으로 비교한다.
 constexpr std::array<std::string_view,5> kOperations{"rebuild","move","idle","attach","draw"}; // 독립 실행한 다섯 순수 기하 진입점이다.

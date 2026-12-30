@@ -15,6 +15,7 @@ const TIME32_MAXIMUM = 0x7fffffff;
 
 // 호스트 시계의 기본 공급 함수이다(밀리초는 단조 시계, 유닉스 초는 벽시계). (2026-11-12 WB04-E336)
 const hostMilliseconds = () => Math.floor(performance.now());
+// 유닉스 시각을 초 단위로 돌려주는 기본 벽시계 함수이다.
 const hostUnixSeconds = () => Math.floor(Date.now() / 1000);
 
 // Client 시각 공급원이다. 사용: const time = new ClientTimeSource(); time.unixSeconds(); 검사에서는 time.enableFixed({ frameMilliseconds: 25 }) 뒤 프레임마다 time.advanceFixed(). (2026-11-12 WB04-E336)

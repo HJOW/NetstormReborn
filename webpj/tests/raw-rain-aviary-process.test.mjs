@@ -27,6 +27,7 @@ const rows = (() => {
     const all = readRows(path.join(fixtures, 'rain-aviary-x86.tsv'));
     return all ? all.slice(1) : null;
 })();
+// 레인 아비어리 홈 통지의 원본 관측 행이다.
 const noticeRows = readRows(path.join(fixtures, 'rain-home-notice-x86.tsv'));
 
 // 두 부모/플라이어/종속 Form 입력의 실제 SID 와 native 관찰의 외부 가상 표 기록값이다. (2026-11-13 WB04-E354)
@@ -44,6 +45,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 원문과 같은 현재 입력만 준비하고 결과는 제품 몸체가 기록하게 하는 장면이다(cpppj AviaryScene). (2026-11-13 WB04-E354)
 class AviaryScene {
+    // 비행 프로세스 검사용 SID 풀과 타입·상세 표를 만들고 입력을 설치한다.
     constructor(kind, input) {
         this.kind = kind;
         this.pool = new SidPool(24000, { server: false });
@@ -544,6 +546,7 @@ test('RainAviary 홈 통지: 난수는 한계 5000 미만 값에 10000 을 더�
     // 한계 5000 과 5001 이 서로 다른 정수 초를 만드는 첫 시드를 찾는다(next(65536) 은 상위 16비트 그대로이다).
     let seed = 1;
     let sample = 0;
+    // 나머지 연산 5000 과 5001 의 결과가 갈리는 난수 시드를 찾는다.
     for (; seed < 200000; seed += 1) {
         sample = new GameRandom(seed).next(65536);
         if (Math.floor((sample % 5000 + 10000) / 1000) !== Math.floor((sample % 5001 + 10000) / 1000)) break;

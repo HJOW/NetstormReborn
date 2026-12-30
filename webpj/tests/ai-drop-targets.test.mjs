@@ -16,6 +16,7 @@ function throws(action) {
     return false;
 }
 
+// 값을 float32 정밀도로 바꾸는 Math.fround의 짧은 이름이다.
 const F = Math.fround;
 
 // 실제 본체/목록/슬롯에 명시 입력을 넣고 실제 하위의 호출 경계를 관찰한다. (2026-11-09 WB04-E172)

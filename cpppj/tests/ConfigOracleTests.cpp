@@ -13,6 +13,7 @@
 #include <vector>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Stack.
 namespace {
 // 기대값 생성 도구의 getenv 대체와 같은 고정 환경 변수 표(이름은 ASCII 대소문자 무시).
 const std::map<std::string, std::string> kOracleEnvironment = {{"nsenv", "env{A}val"}, {"nsempty", ""}};

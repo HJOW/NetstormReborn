@@ -14,9 +14,13 @@ import { patchGunFrameIndex, patchGunGraphFromFrame } from '../www/core/raw-gun-
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E16)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 너겟 PostPop의 원본 관측 행이다.
 const nuggetRows = fixture('nugget-postpop-x86.tsv');
+// Gunanim 방향 각도 계산의 원본 관측 행이다.
 const angleRows = fixture('gun-angle-x86.tsv');
+// Gunanim 프레임 진단 검사의 원본 관측 행이다.
 const frameRows = fixture('gun-frame-checking-x86.tsv');
+// 10진 문자열을 부호 없는 32비트 수로 바꾼다.
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
 
 // 원문 경계의 unsigned DWORD 인자를 같은 순서로 기록한다. (2026-11-08 WB04-E16)
@@ -26,6 +30,7 @@ const nuggetEvent = (trace, name, values) => trace.push(`${name}${values.map((va
 test('너겟 PostPop: 원본10.78 288행(조회·할당·난수 소비·두 예약·기본 호출)', { skip: !nuggetRows && '원본 fixture 없음' }, () => {
     const pool = new SidPool(24000, { server: true });
     let count = 0;
+    // 너겟 PostPop 관측 행마다 입력 4값을 풀어 실행 결과를 비교한다.
     for (const fields of nuggetRows) {
         assert.equal(fields.length, 3);
         const row = fields[0].split(',').map(number);
@@ -65,6 +70,7 @@ test('너겟 PostPop: 미리보기는 예약 장치를 요구하지 않는다', 
 test('Gunanim 방향: 원본10.78 518행(음수 -4..-1·0..512·INT_MAX)', { skip: !angleRows && '원본 fixture 없음' }, () => {
     const rows = angleRows.filter((row) => row[0] !== 'frame');
     assert.equal(rows.length, 518);
+    // 각도 관측 행마다 프레임에서 구한 방향 값이 원본과 같은지 확인한다.
     for (const row of rows) {
         assert.equal(row.length, 2);
         assert.equal(patchGunGraphFromFrame(Number(row[0]) | 0), number(row[1]), `프레임 ${row[0]}`);
@@ -79,6 +85,7 @@ test('Gunanim 방향: 음수 인덱스는 거부한다', () => {
 // signed 인덱스와 현재 진단의 앞단을 384개 원문 입력/복귀/중단 경계와 대조한다.
 test('Gunanim 인덱스: 원본10.78 진단 앞단 384행(복귀·중단·원래 인자 변경)', { skip: !frameRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 프레임 진단 관측 행마다 인덱스와 중단 여부를 원본과 대조한다.
     for (const row of frameRows) {
         assert.equal(row.length, 6);
         const input = row[0].split(',');

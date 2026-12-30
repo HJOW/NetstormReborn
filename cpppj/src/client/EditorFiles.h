@@ -12,6 +12,7 @@
 #include "platform/UserDataRoot.h" // 5차: 사용자 홈 저장 정책의 작업/장부 루트를 계산한다.
 
 namespace netstorm::o { class RawFileName; } // 실제Client와작업파일장치가같이빌리는원문10칸소유자다.
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 EditorRoots, EditorFiles 형식이 있다.
 namespace netstorm::client {
 struct TemplateFileWriteHooks; //실제 Template 저장 부모가 사용하는 권한/쓰기 경계다.
 // 5차: Editor가 쓰는 작업 루트·장부(metadata) 루트·원본 보호 루트를 한 곳에서 계산한 값이다.

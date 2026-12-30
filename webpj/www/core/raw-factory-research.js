@@ -17,6 +17,7 @@ const TYPE_COUNT = 188;
 // 선언 길이/SID 와 double 시각을 호스트 정렬과 무관하게 기록한다. 지정한 바이트만 덮어써 뒤의 버퍼는 보존한다. (2026-11-10 WB04-E217)
 function putBytes(bytes, offset, value, width) {
     let rest = BigInt.asUintN(64, BigInt(value));
+    // value 를 낮은 바이트부터 width 개 bytes 에 쓴다.
     for (let index = 0; index < width; index += 1) {
         bytes[offset + index] = Number(rest & 0xffn);
         rest >>= 8n;
@@ -26,6 +27,7 @@ function putBytes(bytes, offset, value, width) {
 // 원본이 쓰는 필드 폭만 읽고 다음 필드는 섞지 않는다(낮은 BYTE 부터 조립). (2026-11-10 WB04-E217)
 function getBytes(bytes, offset, width) {
     let value = 0;
+    // bytes 의 width 바이트를 리틀 엔디언 정수로 합친다.
     for (let index = 0; index < width; index += 1) value += bytes[offset + index] * 2 ** (8 * index);
     return value;
 }

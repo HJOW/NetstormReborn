@@ -18,9 +18,12 @@ test('폭탄 비트는 원본 TypeFlag2.kBomb(0x100)이다', () => {
 test('도움말 그림 제외: 폭탄 종류·도움말 프레임 존재·같은 프레임의 세 조건이 모두 맞을 때만 숨긴다(조합표)', () => {
     // 비트 하나만 바뀌어도 결과가 갈리도록 폭탄 비트 외의 flags2 비트는 모두 켠 값과 모두 끈 값을 함께 쓴다.
     for (const others of [0, 0xfffffeff]) {
+        // 폭탄 비트를 끈 경우와 켠 경우를 모두 검사한다.
         for (const bomb of [false, true]) {
             const type = { flags2: (others | (bomb ? ORIGINAL_BOMB_BIT : 0)) >>> 0 };
+            // 도움말 프레임 번호 사례를 차례로 검사한다.
             for (const helpFrame of [-1, 0, 5, 1000]) {
+                // 지금 프레임 값마다 숨김 판정이 조건식과 같은지 확인한다.
                 for (const frame of [-1, 0, 4, 5, 6, 1000, 0xffffffff]) {
                     const expected = bomb && helpFrame >= 0 && frame === helpFrame;
                     assert.equal(suppressSpellHelpFrame(type, { helpFrame }, frame), expected, `others=${others} bomb=${bomb} help=${helpFrame} frame=${frame}`);
@@ -51,6 +54,7 @@ test('도움말 그림 제외: 실제 10.78 타입 정의의 폭탄 타입은 �
         const special = { helpFrame: definition.helpFrame };
         const bomb = (record.flags2 & ORIGINAL_BOMB_BIT) !== 0;
         let hidden = 0;
+        // 도움말 프레임 앞뒤 범위에서 숨겨지는 프레임 수를 센다.
         for (let frame = -1; frame <= Math.max(special.helpFrame, 0) + 1; frame += 1) if (suppressSpellHelpFrame(record, special, frame)) hidden += 1;
         if (bomb) {
             bombTypes += 1;

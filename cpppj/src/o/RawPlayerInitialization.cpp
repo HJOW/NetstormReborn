@@ -2,7 +2,9 @@
 #include "o/RawPlayerInitialization.h"
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 InitializePlayerRecords, InitializeCdPlayerRecords 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Read, Write.
 namespace {
 // 도달한 실제 장치만 필요로 하며 선택하지 않은 free/동맹 경계를 미리 실행하지 않는다.
 template<class Function> const Function& Need(const Function& function) {

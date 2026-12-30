@@ -16,6 +16,7 @@ test('CPP18사례의 실제 Session/모듈·전체 표와 관측 원문을 보�
     assert.equal(rows.length,18);assert.equal(meta.cases,18);assert.equal(sha(raw),meta.sha256);assert.equal(sha(archive),meta.archiveSha256);assert.deepEqual(rows.map(row=>row.id),Array.from({length:18},(_,index)=>index));
     for(const [name,hash] of Object.entries(meta.sources)){assert.match(hash,/^[a-f0-9]{64}$/u);if(name.startsWith('elecpj/'))assert.equal(sha(fs.readFileSync(new URL('../../'+name,import.meta.url))),hash,name);} // CPP는 기록된 빌드 출처이며 JS 관측/재생 원문은 현재 BYTE와 직접 대조한다.
 });
+// 관측 행마다 Session 전송 준비 비교 시험을 만든다.
 for(const row of rows)test('CPP 실제 Session 전송/준비 '+row.id,async()=>{
     assert.deepEqual(await replayGeneralSessionPrepare(row),{input:row.input,result:row.result,error:row.error,events:row.events});
 }); // 허용 범위137등록·State720·Player1620·동맹·Core·난수/SP·실제 모듈·준비/실패를 마스킹 없이 비교한다.

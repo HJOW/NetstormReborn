@@ -8,6 +8,7 @@
 #include <string_view>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 KernelDiagnostics, Kernel 형식이 있다.
 namespace netstorm::o {
 // 패치 FUN_00471950: 1..39999. CD FUN_004ed500은 1..3999이며 서로 다른 값이다.
 inline constexpr std::uint32_t kProcessCapacity = 39999;

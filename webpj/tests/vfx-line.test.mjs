@@ -22,6 +22,7 @@ const pixelRows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'f
 const unhex = (text) => Uint8Array.from(Buffer.from(text, 'hex'));
 // 비정렬 리틀엔디언 DWORD 와 float 를 읽는다. (2026-11-13 WB04-E379)
 const dword = (bytes, offset) => (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
+// 정렬되지 않은 위치의 little-endian float32 를 읽는다.
 function float(bytes, offset) {
     const view = new DataView(new ArrayBuffer(4));
     view.setUint32(0, dword(bytes, offset), true);
@@ -52,6 +53,7 @@ test('VfxLine: 불꽃 꼬리 원본 027f 30행의 64×48 전체 화면이 클립
             return { x: float(particles, offset), y: float(particles, offset + 4), velocityX: float(particles, offset + 8), velocityY: float(particles, offset + 12), life: float(particles, offset + 16), spare: dword(particles, offset + 20) };
         });
         const readable = [];
+        // 색 바이트를 DWORD 12개로 읽어 모은다.
         for (let index = 0; index < 12; index += 1) readable.push(dword(colors, index * 4));
         const state = { now: 0, pixelScaleX: 16, pixelScaleY: 11, rate: 1, cameraX: Math.fround(Number(values[6])), cameraY: Math.fround(Number(values[7])), diagnostic: 0 };
         const pixels = new Uint8Array(64 * 48).fill(199);
@@ -74,7 +76,9 @@ test('VfxLine: 불꽃 꼬리 원본 027f 30행의 64×48 전체 화면이 클립
 
 // 부호 없는/있는 32비트로 감싼다. (2026-11-13 WB04-E379)
 const wrapU32 = (value) => BigInt.asUintN(32, value);
+// BigInt 를 부호 있는 32비트 값으로 감싼다.
 const wrapI32 = (value) => BigInt.asIntN(32, value);
+// BigInt 의 절댓값을 돌려준다.
 const absBig = (value) => (value < 0n ? -value : value);
 
 // 참조 구현의 선 그리기이다. 오류 검사 없이 지원 범위 입력만 받고 pixels 를 직접 고친다. 던질 오류는 { thrown } 으로 알린다. (2026-11-13 WB04-E379)
@@ -99,6 +103,7 @@ function referenceLine(pixels, pitch, height, clip, first, last, color) {
         const top = area.top > (fy < ly ? fy : ly) ? area.top : (fy < ly ? fy : ly);
         const maxY = (fy > ly ? fy : ly) + 1n;
         const bottom = area.bottom < maxY ? area.bottom : maxY;
+        // 축에 나란한 선의 잘린 사각 범위를 색으로 채운다.
         for (let y = top; y < bottom; y += 1n) for (let x = left; x < right; x += 1n) pixels[Number(y) * pitch + Number(x)] = ink;
         return null;
     }
@@ -116,6 +121,7 @@ function referenceLine(pixels, pitch, height, clip, first, last, color) {
     const code = (point) => (point.x < bounds.left ? 8 : 0) | (point.x > bounds.right ? 4 : 0) | (point.y < bounds.top ? 2 : 0) | (point.y > bounds.bottom ? 1 : 0);
     // 32번 안에 수렴하지 않으면 { thrown: 'Error' }, DIV 몫이 32비트를 넘으면 { thrown: 'RangeError' }.
     let visible = null;
+    // 선의 끝점을 영역 코드로 잘라 내며 최대 32번 안에 보임 여부를 정한다.
     for (let count = 0; count < 32; count += 1) {
         const a = code(start);
         const b = code(end);
@@ -154,6 +160,7 @@ function referenceLine(pixels, pitch, height, clip, first, last, color) {
     const sx = dx < 0n ? -1n : 1n;
     const sy = dy < 0n ? -1n : 1n;
     const total = absBig(endMajor - startMajor) + 1n;
+    // 주축 방향으로 한 화소씩 나아가며 위상 올림으로 부축을 옮겨 선을 찍는다.
     for (let index = 0n; index < total; index += 1n) {
         if (code(point) === 0) pixels[Number(point.y) * pitch + Number(point.x)] = ink;
         const next = phase + slope;
@@ -269,6 +276,7 @@ test('VfxLine: 표면 용량 오류와 정확히 맞는 길이를 구분한다',
 });
 
 test('VfxLine: 수평·수직·한 점은 양 끝을 포함해 클립과 교차한 부분만 채우고 색은 하위 BYTE 다', () => {
+    // 8×6 화면에 선을 그리고 칠해진 칸 목록을 돌려준다.
     const run = (first, last, clip = fullClip(8, 6), color = 9) => {
         const pixels = new Uint8Array(48);
         drawVfxLinePixels(pixels, 8, 6, clip, first, last, color);
@@ -302,6 +310,7 @@ test('VfxLine: 빈 clip(표면 밖·뒤집힘·너비/높이 0)은 아무것도 
         { left: 4, top: 0, right: 4, bottom: 6 }, { left: 0, top: 3, right: 8, bottom: 3 }, { left: 5, top: 0, right: 2, bottom: 6 }, { left: 0, top: 5, right: 8, bottom: 1 },
         { left: 9, top: 0, right: 20, bottom: 6 }, { left: -20, top: 0, right: -3, bottom: 6 }, { left: 0, top: 7, right: 8, bottom: 20 }, { left: 0, top: -9, right: 8, bottom: -2 }
     ];
+    // 화면과 겹치지 않는 클립마다 아무것도 그려지지 않는지 확인한다.
     for (const clip of empties) {
         const pixels = new Uint8Array(48);
         drawVfxLinePixels(pixels, 8, 6, clip, { x: 0, y: 0 }, { x: 7, y: 5 }, 3);
@@ -315,6 +324,7 @@ test('VfxLine: 빈 clip(표면 밖·뒤집힘·너비/높이 0)은 아무것도 
 });
 
 test('VfxLine: 기울어진 선의 방향·분수 위상·표면 밖 끝점 자르기를 손으로 확인한 값과 대조한다', () => {
+    // 기울어진 선을 8×6 화면에 색 9로 그려 칠해진 칸을 돌려준다.
     const run = (first, last, clip = fullClip(8, 6)) => {
         const pixels = new Uint8Array(48);
         drawVfxLinePixels(pixels, 8, 6, clip, first, last, 9);
@@ -340,6 +350,7 @@ test('VfxLine: 기울어진 선의 방향·분수 위상·표면 밖 끝점 자�
 test('VfxLine: 선 길이 한도(signed 31비트)를 넘으면 거부하고 한도 안의 긴 선은 처리한다', () => {
     const pixels = new Uint8Array(40 * 30);
     const clip = fullClip(40, 30);
+    // 동작이 던진 오류의 클래스 이름과 메시지를 돌려주며, 던지지 않으면 null 이다.
     const message = (action) => {
         try { action(); } catch (error) { return `${error.constructor.name}: ${error.message}`; }
         return null;

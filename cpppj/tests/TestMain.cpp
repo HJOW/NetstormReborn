@@ -9,6 +9,7 @@
 #include "TestSupport.h"
 #include "SurfaceLifecycleInspect.h"
 
+// 시험들이 함께 쓰는 도우미의 네임스페이스다. 이 파일에는 InspectSoundFiles, InspectMusicFiles, InspectSoundDevice 등 함수가 있다.
 namespace netstorm::test {
 // 실제 원본 WAV 전수 읽기의 선택 검사다. 소리 장치와 창을 열지 않는다.
 void InspectSoundFiles(const std::filesystem::path& root);

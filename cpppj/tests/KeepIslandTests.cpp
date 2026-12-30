@@ -31,6 +31,7 @@ TEST_CASE(KeepIsland_StagesMatchContract) {
     const auto& data=Data();CHECK(data.stages.size()==6 && data.tiers.size()==5 && data.units.size()==9 && data.rules.startMoney==1000 && data.rules.killRewardPercent==25);
     constexpr std::array<int,6> kWaves{10,20,40,30,20,40},kEnemies{285,747,1728,1290,501,2322},kPaths{1,1,1,2,1,4};
     for (std::size_t index=0;index<6;++index) { // 스테이지마다 웨이브·적·갈래를 센다.
+        // 스테이지의 모든 웨이브에 든 적 수를 합한다.
         const auto& stage=data.stages[index];int enemies=0;for (const auto& wave:stage.waves) for (const auto& group:wave) enemies+=group.count;
         CHECK(stage.id=="KeepIsland"+std::to_string(index+1) && static_cast<int>(stage.waves.size())==kWaves[index] && enemies==kEnemies[index] && static_cast<int>(stage.paths.size())==kPaths[index]);
         CHECK(stage.workshops.size()==4 && stage.workshops.front().first=="sunFactory" && !KeepIslandCells(stage.paths).empty());
@@ -44,7 +45,9 @@ TEST_CASE(KeepIsland_SpawnPacing) {
     CHECK((Times({Group(),Group()},rules)==std::vector<double>{0,0.6}) && (Times({Group(),Group(1,1)},rules)==std::vector<double>{0,0}));
     // 실제 웨이브 160개에서 수가 그대로이고 같은 길의 간격과 쉬는 시간이 지켜진다.
     for (const auto& stage:Data().stages) for (const auto& wave:stage.waves) {
+        // 웨이브마다 생성 목록을 만들어 수와 시간 간격을 확인한다.
         const auto spawns=KeepIslandSpawnList(wave,rules);std::map<int,double> last;std::size_t count=0;for (const auto& group:wave) count+=static_cast<std::size_t>(group.count);CHECK(spawns.size()==count);
+        // 같은 길의 간격은 0.6초 이상이고 10마리 묶음 사이에는 1초를 쉬는지 확인한다.
         for (std::size_t index=0;index<spawns.size();++index) { const auto& item=spawns[index];if (last.contains(item.path)) CHECK(item.at-last[item.path]>0.599);last[item.path]=item.at;if (index) CHECK(item.at-spawns[index-1].at>=(index%10 ? 0 : 0.999)); }
     }
 }
@@ -82,6 +85,7 @@ TEST_CASE(KeepIsland_TextInSixLanguages) {
     netstorm::o::ConfigRegistry registry;const auto root=Repository()/"assets/keep-your-island";
     for (const std::string language:{"english","korean","japanese","german","french","spanish"}) { // 배포하는 여섯 언어다.
         const auto texts=ReadKeepIslandTexts(registry,netstorm::o::ReadFileBytes(root/language/("KeepIsland."+language)));CHECK(texts.wave.find("%1")!=texts.wave.npos && texts.wave.find("%2")!=texts.wave.npos && texts.countdown.find("%1")!=texts.countdown.npos && texts.enemies.find("%1")!=texts.enemies.npos && !texts.nextWave.empty());
+        // 스테이지 6개의 본문에 결과 자리표시자와 승패 구역이 있는지 확인한다.
         for (int number=1;number<=6;++number) { const auto bytes=netstorm::o::ReadFileBytes(root/language/("KeepIsland"+std::to_string(number)+"."+language));const std::string text(bytes.begin(),bytes.end());CHECK(text.find("%KEEP_TIME%")!=text.npos && text.find("%KEEP_KILLS%")!=text.npos && text.find("Done{mission.fileName}=1")!=text.npos && text.find("[Failed]")!=text.npos); }
     }
     const KeepIslandTexts texts{"W %1/%2","C %1","E %1","N"};KeepIslandStage stage;stage.waves={{Group(3)}};KeepIslandWaves waves(stage,Data().rules,[](const auto&) {});CHECK(KeepIslandStatusText(waves,texts)=="W 1/1\nC 3:00");

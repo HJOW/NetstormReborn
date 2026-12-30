@@ -1,6 +1,7 @@
 // 원문 005e4794의 전체 현재 DWORD를 소비 위치마다 읽는 비소유 진단 뷰다 (cpppj o/RawCheckingFlag.h, 2026-11-07 F2c-12 이식).
 using System;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCheckingFlag 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>

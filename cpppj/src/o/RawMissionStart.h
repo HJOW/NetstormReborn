@@ -5,6 +5,7 @@
 #include <string>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MissionStartState, MissionStartGlobals, MissionStartReads 등 형식이 있다.
 namespace netstorm::o {
 // 기존 frameGate와 중복되지 않는 원본 Tutorial/base Mission 필드다.
 struct MissionStartState {

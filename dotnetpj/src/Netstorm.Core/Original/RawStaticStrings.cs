@@ -38,6 +38,7 @@ public static class RawStaticStrings
         // 매장마다 같은 물리 폭을 다시 대여한다.
         Memory<byte> bytes = Need(hooks.Memory)(address, width);
         if (bytes.Length < width) throw new ArgumentOutOfRangeException(nameof(address), "임시 문자열 원문 저장 물리 범위");
+        // 지정한 폭만큼 같은 바이트 값을 채운다.
         for (int index = 0; index < width; index++) bytes.Span[index] = value;
     }
 

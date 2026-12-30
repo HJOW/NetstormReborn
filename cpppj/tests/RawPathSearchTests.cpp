@@ -8,6 +8,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: SearchScene.
 namespace {
 // 동일 입력 프레임 목록이며 연결 결과는 실제 Bridge::Connects에 맡긴다.
 const std::array<FrameCode,6> kSearchFrames{{{'A','A',1,0},{'A','P',1,0},{'M','A',1,0},{'P','P',1,0},{'K','A',1,0},{'N','A',1,0}}};

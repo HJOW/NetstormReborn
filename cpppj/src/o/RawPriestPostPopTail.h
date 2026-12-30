@@ -6,6 +6,7 @@
 #include "o/RawPriestShield.h"
 #include "o/RawPathAnimation.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestPostPopTailHooks, RawPriestPostPopTail 형식이 있다.
 namespace netstorm::o {
 // postPop 후반의 외부 효과다. 낙하는 자체 보호막 요청/공간 재등록을 포함하는 별도 몸체다.
 // PATCH는 실제 몸체가 도달한 효과만 그 시점에 요구하며, CD는 기존 구성 시 사전 계약을 유지한다(2026-11-04 단위862).

@@ -3,6 +3,7 @@ using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 PlayerRelationsSessionTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -44,6 +45,7 @@ public sealed class PlayerRelationsSessionTests
     [InlineData(true, true, false)]
     public void Cannon_SkipsOnlyTargetsOfOwnersItsOwnerDeclared(bool attackerDeclares, bool targetDeclares, bool fires)
     {
+        // 시험 조건에 따라 선언한 방향의 동맹 여부를 돌려준다.
         bool Allied(int from, int to) => from == to || attackerDeclares && from == 2 && to == 3 || targetDeclares && from == 3 && to == 2;
         BattleSession session = Create(Allied, Object("sunCannon", 2, 10, 10, 3, overrides: "hpPerSec = 400;"), Object("rainBlocker", 3, 18, 10));
         session.RunTicks(session.TicksPerSecond * 10);

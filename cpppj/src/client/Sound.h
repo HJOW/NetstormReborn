@@ -9,6 +9,7 @@
 #include <string_view>
 #include <vector>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 SoundField, SoundList, SoundView 등 형식이 있다.
 namespace netstorm::client {
 // 소리 이름 표의 한 항목을 가리키는 값이다. 0은 "없음"이고, 그 밖의 값은 kSoundListBase + 표 안의 바이트 오프셋이다.
 // 사용: SoundList::Lookup이 돌려준 값을 소리 프로세스와 재생 요청에 그대로 넘긴다. 호스트 메모리 주소가 아니다.

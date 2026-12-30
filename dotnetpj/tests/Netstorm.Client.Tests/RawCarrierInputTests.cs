@@ -86,14 +86,17 @@ public sealed class RawCarrierInputTests
         /// <summary>후보 위치다.</summary>
         public (float X, float Y) CandidatePoint = (100, 100);
 
+        /// <summary>타입 표와 객체 슬롯을 갖춘 운반물 입력 시험 장면을 만든다.</summary>
         public Scene()
         {
+            // 타입 188개의 타입 레코드와 음향 정보를 채운다.
             for (int index = 0; index < 188; index++)
             {
                 Types.Add(new OriginalTypeRecord());
                 Audio.Add(new CarrierInputType());
             }
 
+            // SID 5~30을 차례로 할당한다.
             for (int sid = 5; sid <= 30; sid++)
             {
                 Assert.Equal(sid, Pool.Allocate(SidAllocation.Client));

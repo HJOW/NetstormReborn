@@ -4,6 +4,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ReleaseScene.
 namespace {
 // 독립 입력 752개를 두 전체 호출 경로에서 관찰한 판본별 행 수다.
 constexpr std::size_t kRowsPerEdition=1504;
@@ -116,12 +117,14 @@ struct ReleaseScene {
     // 부모와 후보 전체 바이트를 관찰한다.
     std::string Slots() const {
         std::string result;
+        // 관찰 대상 SID들의 슬롯 바이트를 '|'로 구분한 16진 문자열로 모은다.
         for (auto sid:kIds) { if (!result.empty()) result+='|';result+=Hex(pool.Slot(sid)); }
         return result;
     }
     // 생성 전의 미지정 슬롯을 포함한 새 슬롯 전체 바이트를 관찰한다.
     std::string NewSlots() const {
         std::string result;
+        // 새로 만들어지는 SID들의 슬롯 바이트를 '|'로 구분해 모은다.
         for (auto sid:kNewIds) { if (!result.empty()) result+='|';result+=Hex(pool.Slot(sid)); }
         return result;
     }

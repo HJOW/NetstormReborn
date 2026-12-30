@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: TypeStop, ConversionOwner, StorageAccessDevices.
 namespace {
 using namespace netstorm::client;
 using namespace netstorm::o;

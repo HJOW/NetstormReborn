@@ -69,6 +69,7 @@ test('캠페인 목록에서 첫 Tutorial의 월드와 안내를 표시한다', 
     const { RawContainedFinder } = await import('./core/raw-contained-finder.js');
     const session = window.netstorm._campaignWorld.session(), pool = session.core().pool, finder = new RawContainedFinder(pool, session.productionFinder());
     let count = 0;
+    // 보유 기술 항목을 훑어 플래그 0x40을 가진 다리 수를 센다.
     for (let sid = finder.begin(session.currentTechnologyParent()); sid; sid = finder.next()) { const raw = pool.slot(sid); if ((raw[20] | (raw[21] << 8)) & 0x40) count += 1; }
     return count;
   });
@@ -132,6 +133,7 @@ test('캠페인 목록에서 첫 Tutorial의 월드와 안내를 표시한다', 
   await expect.poll(() => page.evaluate(() => window.netstorm._clientGameplay.camera().snapshot().pixels.x), { timeout: 15000 }).toBeLessThan(panned);
   // 다음 안내를 실제 버튼으로 닫고 생산 다리를 실제 화면에서 내려놓는다.
   await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog), null, { timeout: 15000 });
+  // 안내 창의 마지막 단추를 눌러 쪽을 차례로 닫는다.
   for (let pageIndex = 0; pageIndex < 8; pageIndex += 1) {
     const label = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons.at(-1)?.label ?? null);
     if (label === null) break;
@@ -146,6 +148,7 @@ test('캠페인 목록에서 첫 Tutorial의 월드와 안내를 표시한다', 
     const home = app._clientGameplay.camera().snapshot().project(raw.getFloat32(14, true), raw.getFloat32(18, true));
     // 실제 커서의 배치 판정으로 신전 주변 후보를 확인한다.
     for (let y = home.y - 150; y <= home.y + 150; y += 11) {
+      // 신전 주변 한 행을 16픽셀 간격으로 훑어 배치 위치를 찾는다.
       for (let x = home.x - 200; x <= home.x + 200; x += 16) {
         if (x < 0 || y < 28 || x >= app._layout.logicalWidth || y >= app._layout.logicalHeight) continue;
         cursor.update(x, y);

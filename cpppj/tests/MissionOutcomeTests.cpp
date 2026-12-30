@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: ValuesText, Latches, Snapshot 등.
 namespace {
 // 독립 관찰의 입력 수와 실제 SidPool이 요구하는 서버/예측 영역 용량이다. 관찰의 사용 SID는 128 미만이다.
 constexpr std::uint32_t kCases=364,kOutcomeCapacity=32768;

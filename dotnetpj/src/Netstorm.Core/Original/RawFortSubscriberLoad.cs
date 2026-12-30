@@ -1,3 +1,4 @@
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortSubscriberLoadGlobals, FortSubscriberLoadAssertion, FortSubscriberLoadHooks 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
@@ -98,6 +99,7 @@ public static class RawFortSubscriberLoad
             throw new ArgumentOutOfRangeException(nameof(offset), offset, "Fort Subscriber 직접 읽기 물리 범위");
         }
         uint value = 0; // 원문 이번 접근의 최대 DWORD값이다
+        // width바이트를 리틀 엔디언으로 읽어 합친다.
         for (uint index = 0; index < width; index++)
         {
             value |= (uint)bytes[(int)(offset + index)] << ((int)index * 8); // 서명·길이·각 복사 단위를 구별한다
@@ -119,6 +121,7 @@ public static class RawFortSubscriberLoad
         {
             throw new ArgumentOutOfRangeException(nameof(offset), offset, "Fort Subscriber 직접 쓰기 물리 범위");
         }
+        // 값의 width바이트를 리틀 엔디언으로 쓴다.
         for (uint index = 0; index < width; index++)
         {
             bytes[(int)(offset + index)] = (byte)(value >> ((int)index * 8)); // 원문 이번 단위의 이웃 BYTE를 보존한다

@@ -1,3 +1,4 @@
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortDeckLoadGlobals, FortDeckLoadHooks, FortDeckLoadAssertion 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
@@ -141,6 +142,7 @@ public static class RawFortDeckLoad
         {
             throw new ArgumentOutOfRangeException(nameof(bytes), bytes.Length, "Fort Deck 현재 pos 물리 범위");
         }
+        // 32비트 값을 리틀 엔디언으로 4번 위치부터 쓴다.
         for (int index = 0; index < 4; index++)
         {
             bytes[4 + index] = (byte)(value >> (index * 8));
@@ -233,6 +235,7 @@ public static class RawFortDeckLoad
                             ReadOnlySpan<byte> table = NeedDeckLoad(hooks.ConversionBuffer)(NeedDeckLoad(globals.GetConversion)());
                             entry[0] = DeckLoadByte(table, entry[0]); // 246 이상은 변환표를 읽지 않는다
                         }
+                        // 덱 항목의 나머지 바이트를 같은 자료 위치에서 이어 읽는다.
                         for (int field = 1; field < entry.Length; field++)
                         {
                             entry[field] = DeckLoadByte(bytes, position + (uint)field);

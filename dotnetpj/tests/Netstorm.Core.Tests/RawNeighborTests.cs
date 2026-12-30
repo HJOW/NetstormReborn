@@ -3,6 +3,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawNeighborTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -32,6 +33,7 @@ public sealed class RawNeighborTests
     /// <summary>분석 요구와 같은 생성 코드 목록을 만든다(변형 0).</summary>
     private static List<FrameCode> Frames()
     {
+        // 프레임 변형을 만들 때 쓰는 연결 글자 순서다.
         const string letters = "JKALMNOJKLBJPPCD";
         var codes = new List<FrameCode>();
         // 변형 0은 하드 비트가 없다
@@ -105,6 +107,7 @@ public sealed class RawNeighborTests
     {
         var (pool, hash, spots, types, frames) = Scene(
             "50,70,0,0,1101004803,1101529088,0,0,2048,4,2,0");
+        // 번개 시험에서 대상 객체를 놓을 맵 좌표다.
         const float x = 169.4014892578125f, y = 115.5985107421875f;
         Put(pool.RawSlot(Source), 14, BitConverter.SingleToUInt32Bits(x), 4);
         Put(pool.RawSlot(Source), 18, BitConverter.SingleToUInt32Bits(y), 4);

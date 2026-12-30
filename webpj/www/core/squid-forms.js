@@ -7,7 +7,7 @@
 // 진단은 정상 복귀할 수 있고, 돌아오면 그 시점의 현재 바이트를 다시 읽어 계속한다. 선택된 장치가 없으면 그 위치에서 오류이며 앞선 부분 쓰기는 되돌리지 않는다.
 // 근거: cpppj `o/SquidForms.cpp/.h`(09ad72b0), `o/RawFormAttach.cpp/.h`(d678fcad), `o/RawFormPop.cpp/.h`(09ad72b0), `o/RawSquidContainedUnpop.cpp`(공통 링크 getter/setter).
 // 원본 관측: cpppj/tests/fixtures 의 form-constructor·form-attach-current·form-pop-current·form-unpop-current·formtake 10.78 행(tests/squid-forms.test.mjs).
-// CD 10.72 경로는 범위 밖이다. Form 호스트(Depend/Gump/Content/Process)와 SquidFactory 의 Form 진입은 각 후속 단위에서 이 층을 빌린다. 이 모듈은 DOM 을 쓰지 않는다.
+// CD 10.72 경로는 범위 밖이다. Form 호스트(Depend/Gump/Content/Process)와 SquidFactory 의 Form 진입은 이 층을 빌린다. 이 모듈은 DOM 을 쓰지 않는다.
 // (2026-11-06 WB04-D3: 공통 Form 층 이식으로 추가)
 import { SQUID_FORM_VTABLES } from './squid-vtables.js';
 import {

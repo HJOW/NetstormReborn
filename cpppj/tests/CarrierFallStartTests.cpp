@@ -7,6 +7,7 @@
 #include <bit>
 #include <iostream>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CarrierStartScene.
 namespace {
 // 원문 입력 DWORD의 부호/NaN 비트를 보존한다.
 std::vector<std::uint32_t> StartNumbers(std::string_view text) { std::vector<std::uint32_t> result;

@@ -4,6 +4,7 @@
 #include <string_view>
 
 namespace netstorm::o { // 실제 장치 수명은 Client에 두고 선택/현재 쓰기 순서만 복원한다.
+// 전투 재접속이 읽고 쓰는 현재 상태 블록과 Player 조회의 묶음이다.
 struct BattleReconnectGlobals {
     LocalMissionStateStorage state; // current15의 동기 실행과 next7/3의 다음 Poll 요청을 구분한다.
     const std::uint32_t& abortPending;std::uint32_t& scriptBreak;std::uint32_t& sourceType; // 별도 중단/대본/출처 전역이다.
@@ -12,6 +13,7 @@ struct BattleReconnectGlobals {
     std::uint32_t& noRestartSerial; //005c893c의 안내 생존 조회/실제 생성 serial이다.
     std::function<std::span<const std::uint8_t>()> players; // reader 효과 뒤 재할당된 현재9행을 조회한다.
 };
+// 전투 재접속의 각 단계에서 호출하는 외부 함수 묶음이다.
 struct BattleReconnectHooks {
     std::function<bool()> battleFinished,checking; // 현재 전투 종료/진단 관문이며 성공 표식을 쓰지 않는다.
     std::function<void()> closeAll,readSaved,takeServer,deleteSaved; // 원문의22칸 종료/파일/동기 State15 부모다.

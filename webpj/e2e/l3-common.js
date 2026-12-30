@@ -48,6 +48,7 @@ async function runL3({ browser, plan, oracleDir, compare = true, inspect = null,
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 });
   await page.locator('canvas').click();
   await page.evaluate(() => window.netstorm._prepareCampaignAudio());
+  // 시작 화면을 누른 뒤 메인 메뉴가 될 때까지 프레임을 하나씩 진행한다.
   while ((await page.evaluate(() => window.netstorm.state)) !== 'mainMenu') await page.evaluate(() => window.netstorm.stepFixedFrames(1));
   await page.evaluate(() => window.netstorm.stepFixedFrames(1));
   if (prepareMission) await prepareMission(page);
@@ -60,6 +61,7 @@ async function runL3({ browser, plan, oracleDir, compare = true, inspect = null,
   const last = Math.max(...checkpoints.map(([frame]) => frame)), results = {};
   // 주 루프 프레임 번호 n(메뉴 1프레임 포함)을 1씩 올리며 입력과 체크포인트를 처리한다.
   for (let n = 1; n <= last; n += 1) {
+    // 이번 프레임에 예정된 입력을 모두 실행한다.
     for (const input of inputs.filter((item) => item.at === n)) {
       if (input.op === 'click-if') {
         const logical = await page.evaluate((label) => { const point = window.netstorm._mainMenu?.controlPoint(label); return point ? { x: point.x, y: point.y } : null; }, input.arg);
@@ -76,6 +78,7 @@ async function runL3({ browser, plan, oracleDir, compare = true, inspect = null,
       // C++ 입력 단계표의 esc도 같은 가상 키 누름으로 보낸다. (WB04-E1327)
       else if (input.op === 'esc') await page.keyboard.press('Escape');
     }
+    // 이번 프레임의 체크포인트마다 덤프나 화면을 수집한다.
     for (const [frame, op, name] of checkpoints.filter(([frame]) => frame === n)) {
       results[`${op}:${name}`] = op === 'session-dump'
         ? await page.evaluate((options) => window.netstorm.sessionDump(options), sessionDumpOptions)

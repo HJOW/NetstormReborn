@@ -76,6 +76,7 @@ test('Uber HUD 재배치: 화면 크기가 바뀌면 하단 간격과 지도 영
 
 test('Uber HUD 정리: 자식을 모두 지우고 새 루트로 다시 설치할 수 있다', () => {
     const { root, hud } = scene(); const first = hud.install(), uber = root.node(first), kids = [uber.vertical, uber.minimapDivider, uber.chatDivider, uber.minimap, uber.production];
+    // HUD 를 닫으면 자식 노드가 모두 사라지는지 확인한다.
     hud.close(); assert.equal(hud.token, 0); for (const token of kids) assert.equal(root.node(token), null);
     assert.ok(root.node(first) instanceof UberRootNode); hud.close();
     // 자식을 지운 빈 Uber 루트가 다음 설치 전까지 받는 HUD 모드 사건은 도킹하지 않고 기본 처리(0)로 돌아가며, 지도 영역은 다시 전체 화면이다.

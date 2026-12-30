@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: VortexAscendScene.
 namespace {
 // 저장된 독립 native 입력/결과를 기대값 재계산 없이 읽는다.
 const std::vector<std::vector<std::string>>& AscendRows() {

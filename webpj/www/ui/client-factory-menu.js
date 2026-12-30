@@ -5,6 +5,7 @@ import { formatPlayerMenuText } from '../core/raw-player-menu.js';
 export class ClientFactoryMenu {
     // 같은 Session의 원본 Factory 메뉴 작성기다.
     #menu;
+    // Session의 Factory 메뉴 작성기를 현재 Client의 메뉴 작성 장치에 연결해 만든다.
     constructor(session, writer, objects, devices) {
         if (!session?.makeFactoryMenu || !writer || !objects?.openDamageable || !devices ||
             ['beginFancy', 'title', 'header', 'takeCurrent', 'submenu', 'entry'].some((name) => typeof writer[name] !== 'function') ||

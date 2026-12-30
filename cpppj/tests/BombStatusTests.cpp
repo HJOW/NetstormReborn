@@ -6,6 +6,7 @@
 #include <iostream>
 using namespace netstorm::test::rawscene;
 
+// 원본 관측 fixture로 상태 폭탄의 슬롯, 대상 자격, 효과, 송신 관찰을 대조한다.
 TEST_CASE(BombStatus_IndependentNative) {
     const auto path=(std::filesystem::path(__FILE__).parent_path()/"fixtures/bomb-status-x86.tsv").string();std::size_t count{};
     for (const auto& row:LoadFixture(path.c_str()).rows) { // 같은 명시 슬롯/전역에서 실제 제품 몸체만 실행한다.

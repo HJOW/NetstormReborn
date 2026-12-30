@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
 import {createRequire} from 'node:module';
+// 이름 해석 모듈에서 가져온 조회 함수, 질의·응답 패킷 함수, 로컬 인터페이스 함수이다.
 const {resolveLanIpv4Name,question,answer,query,localInterfaces}=createRequire(import.meta.url)('../main/lan-name-resolver.js');
 // 로컬 인터페이스와 그 사설 서브넷이다.
 const inventory={fake:[{family:'IPv4',internal:false,address:'192.168.1.5',netmask:'255.255.255.0'}]},iface=localInterfaces(inventory)[0];
@@ -50,6 +51,7 @@ test('링크 조회의 시간 초과와 소켓 실패는 실패로 반환하고 
 // 실행 중 조회를 취소하면 실제 소켓 닫기 완료를 기다린다.
 test('조회 취소는 소켓 닫기 완료 뒤에만 결과를 반환한다',async()=>{
  const log=[],controller=new AbortController();let closeDone,settled=false;
+ // 소켓 닫기 완료를 시험이 늦출 수 있게 FakeSocket을 확장한 대역 소켓이다.
  class DelayedSocket extends FakeSocket{
   // 수신 없이 bind와 송신만 진행한다.
   send(_packet,port,target,callback){this.log.push(['send',port,target]);queueMicrotask(()=>callback(null));}
@@ -79,6 +81,7 @@ test('이미 취소된 이름 조회는 소켓을 열지 않는다',async()=>{
 // 취소 뒤 도착한 유효 응답도 이미 선택된 실패 결과를 바꾸지 않는다.
 test('반납 중 늦은 응답은 취소를 되돌리지 않는다',async()=>{
  const controller=new AbortController(),log=[];let socket,closeDone;
+ // 송신 결과만 알리고 응답은 시험이 나중에 넣도록 FakeSocket을 확장한 대역 소켓이다.
  class LateSocket extends FakeSocket{
   // 송신 결과만 알리고 응답은 시험에서 나중에 전달한다.
   send(_packet,_port,_target,callback){queueMicrotask(()=>callback(null));}

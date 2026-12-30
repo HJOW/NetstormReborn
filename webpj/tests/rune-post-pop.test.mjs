@@ -31,6 +31,7 @@ function throws(action) {
 // 바이트 배열을 소문자 hex 로 만든다. (2026-11-08 WB04-E61)
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
+// 값이 모두 0 인 188칸 타입 표를 만든다.
 // 188칸 TYPE 표이다. (2026-11-08 WB04-E61)
 const runeTypes = () => Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0, zOrder: 0 }));
 
@@ -55,6 +56,7 @@ test('RunePostPop: 원본 10.78 행의 건설 시간·Dais·효과 순서·후�
             slots[sid] = pool.allocated(sid);
             slots[sid].fill(0);
         }
+        // 타입·좌표·상태를 가진 슬롯을 만드는 함수이다.
         const add = (sid, type, x, y, currentExtra, rawState, foot) => {
             const raw = slots[sid];
             put(raw, 0, COMMON_VTABLE);

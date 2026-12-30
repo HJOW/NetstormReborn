@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawSpStore 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
@@ -184,6 +185,7 @@ public sealed class RawSpStore
         }
         // 각 행의 정상 복귀 뒤에만 같은 현재 행을 발행한다. 뒤의 실패가 앞선 행을 되돌리지 않는다
         Span<uint> input = stackalloc uint[Owners];
+        // 비트 행마다 소유자 값들을 만들어 풀에 채운다.
         for (int index = 0; index < Bits; index++)
         {
             if (_allocation is not null)
@@ -195,6 +197,7 @@ public sealed class RawSpStore
             {
                 input.Fill(_fill);
             }
+            // 한 행의 소유자별 값을 풀에 옮긴다.
             for (int owner = 0; owner < Owners; owner++)
             {
                 _pools[index * Owners + owner] = input[owner];
@@ -280,6 +283,7 @@ public sealed class RawSpStore
         // 실제 순열의 각 배열을 소유자 0..8 순으로 같은 물리 DWORD 에서 회전한다
         foreach (short index in _permutation)
         {
+            // 섞인 순서의 행마다 소유자 값을 3비트 왼쪽으로 회전한다.
             for (int owner = 0; owner < Owners; owner++)
             {
                 int slot = index * Owners + owner;

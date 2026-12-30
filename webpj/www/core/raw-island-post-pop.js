@@ -25,13 +25,16 @@ const SURFACE_BIAS = Math.fround(0.9999);
 
 // 정렬되지 않은 DWORD 읽기와 float 읽기, 프레임 DWORD 쓰기이다. (2026-11-08 WB04-E47)
 const floatView = new DataView(new ArrayBuffer(4));
+// raw 의 offset 위치 4바이트를 부호 없는 DWORD 로 읽는다.
 function read(raw, offset) {
     return (raw[offset] | (raw[offset + 1] << 8) | (raw[offset + 2] << 16) | (raw[offset + 3] << 24)) >>> 0;
 }
+// 객체의 offset 위치에서 좌표 float 를 읽는다.
 function coordinate(pool, sid, offset) {
     floatView.setUint32(0, read(pool.slot(sid), offset), true);
     return floatView.getFloat32(0, true);
 }
+// sid 객체의 프레임 DWORD 에 값을 4바이트로 쓴다.
 function writeFrame(pool, sid, frame) {
     const raw = pool.physical(sid);
     const bits = frame >>> 0;
@@ -49,6 +52,7 @@ function cell(value) {
 const F = 0x46;
 const B = 0x42;
 const I = 0x49;
+// 북쪽 칸의 글자에 따라 자신의 받침 글자를 정한다.
 const fromNorth = (north) => (north === F ? B : north === B ? I : F);
 
 // 원본 분기 순서대로 서쪽/북쪽 칸의 글자로 자신의 글자를 정한다. (2026-11-08 WB04-E47)
@@ -79,12 +83,19 @@ const footDelta = (footprint) => ((footprint >>> 0) - 1) | 0;
 //  state: { loadingDepth, savedGame() }(요새 읽기 깊이와 저장 게임 관문, 현재값을 매번 읽음), frames: 타입별 프레임 코드 배열.
 // (2026-11-08 WB04-E47)
 export class RawIslandPostPop {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 미리보기에서 표면 연결을 조회하는 지도이다.
     #surfaceMap;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // TYPE 별 현재 상태를 조회하는 저장소이다.
     #typeState;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 지도/타입 표의 물리 크기는 구성 때 확인한다. 현재 TYPE/장치는 실제로 도달한 호출 위치에서만 요구한다.
@@ -186,6 +197,7 @@ export class RawIslandPostPop {
         let detail = '';
         // 원본은 x 를 바깥 반복문, y 를 안쪽 반복문으로 순회한다. 타입을 제한하지 않고 각 칸의 현재 머리 객체에 소유자와 표시 갱신을 준다.
         for (let cx = right - SUPPORT_SIZE + 1; cx <= right; cx += 1) {
+            // 받침 3×3 영역의 각 칸 객체에 소유자와 표시 갱신을 적용한다.
             for (let cy = bottom - SUPPORT_SIZE + 1; cy <= bottom; cy += 1) {
                 const sid = this.#surfaceAt(cx, cy);
                 if (!sid) {

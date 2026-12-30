@@ -1,11 +1,12 @@
 // 객체 Form과 커널 프로세스의 부착·삭제·실행 기반(생성·조회·번호·해제·삭제·정기)을 공유한다.
 using Netstorm.Core.Simulation;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidProcessHost 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 프로세스 호스트 모듈을 담는 네임스페이스다. 2026-11-07 F2d 프로세스 호스트 이식에서 추가됐다.
 
-// 객체 Form과 커널 프로세스의 부착·통지·수명·삭제·정기 실행을 연결하는 호스트 본체다. 검색·전송 본체와 패킷 직렬화는 후속 단위에서 잇는다. 2026-11-07 F2d 프로세스 호스트 이식에서 추가됐고 0.204에서 삭제 본체를, 0.205에서 정기 실행을, 0.214에서 부착 본체를 이었다.
+// 객체 Form과 커널 프로세스의 부착·통지·수명·삭제·정기 실행을 연결하는 호스트 본체다. 2026-11-07 F2d 프로세스 호스트 이식에서 추가됐고 0.204에서 삭제 본체를, 0.205에서 정기 실행을, 0.214에서 부착 본체를 이었다.
 public sealed partial class SquidProcessHost
 {
     /// <summary>CD판의 절차 상한 비트다. 2026-11-07 F2d 프로세스 호스트 이식에서 추가됐다.</summary>
@@ -1012,6 +1013,7 @@ public sealed partial class SquidProcessHost
     {
         // 각 필드의 낮은 바이트부터 지정 폭만 읽는다
         ulong value = 0u;
+        // 패킷의 지정 폭 필드를 리틀 엔디언으로 읽는다.
         for (int i = 0; i < width; i++)
         {
             value |= (ulong)packet[offset + i] << (i * 8);
@@ -1127,6 +1129,7 @@ public sealed partial class SquidProcessHost
             }
 
             bool common = false;
+            // Form 종류 1·3·6의 VT 가운데 하나인지 확인한다.
             foreach (uint kind in new uint[] { 1u, 3u, 6u })
             {
                 if (table == RawSquidForms.VtableFor(kind))

@@ -6,6 +6,7 @@
 #include <string>
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ObjectMenuVariantHooks, RawObjectMenuVariants 형식이 있다.
 namespace netstorm::client {
 // 현재 세션과 실제 controlled 메뉴가 제공하는 조회/작성 경계다. 호출 시점의 값을 사용한다.
 struct ObjectMenuVariantHooks {

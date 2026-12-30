@@ -4,6 +4,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientLocalServerSearchTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 004b3fc0/004b4050/State34·35 검색의 실제 패킷·기한·장치 호출을 기록한다.
@@ -90,6 +91,7 @@ public sealed class ClientLocalServerSearchTests
         var scene = new Scene();
         ClientLocalServerSearch.Announce(6799, scene.Hooks().Broadcast!);
         Assert.Equal(3, scene.Sent.Count);
+        // 보낸 패킷마다 종류와 포트 값을 확인한다.
         foreach (byte[] packet in scene.Sent)
         {
             Assert.Equal(1u, BinaryPrimitives.ReadUInt32LittleEndian(packet.AsSpan(4, 4)));

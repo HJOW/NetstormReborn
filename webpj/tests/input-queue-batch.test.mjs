@@ -8,6 +8,7 @@ test('입력 큐 일괄 예약: 감김·남은 칸·공간 부족과 검증 원�
     const queue = new InputQueue(); assert.equal(queue.freeSlots, 39); assert.equal(queue.tryPushBatch([]), true);
     // 읽기와 쓰기를 움직여 다음 일괄 입력이 고리 끝에서 감기도록 한다.
     for (let i = 0; i < 35; i++) queue.push(i + 1, i, -i);
+    // 33개를 꺼내 읽기 위치를 옮겨 다음 일괄 입력이 고리 끝에서 감기게 한다.
     for (let i = 0; i < 33; i++) queue.pop(false);
     const batch = Array.from({ length: 37 }, (_, index) => ({ code: index + 1000, x: index, y: -index }));
     assert.equal(queue.freeSlots, 37); assert.equal(queue.tryPushBatch(batch), true); assert.equal(queue.size, 39); assert.equal(queue.freeSlots, 0);

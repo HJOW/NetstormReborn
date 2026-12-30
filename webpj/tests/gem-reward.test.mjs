@@ -23,7 +23,9 @@ function throws(action) {
     return false;
 }
 
+// 바이트 배열을 16진 문자열로 바꿔 돌려준다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// float 값의 비트 패턴을 정수로 돌려준다.
 const bits = (value) => floatToBits(value);
 
 // 큰 장치·진단·생성 효과 입력만 공급하는 장면이다. (2026-11-08 WB04-E105)
@@ -47,6 +49,7 @@ function makeScene() {
         scene.row = row;
         assert.equal(row.length, 14);
         scene.trace = [];
+        // 이전 행의 영향이 남지 않게 모든 타입의 플래그와 수준을 0으로 만든다.
         for (const type of scene.types) { type.flags2 = 0; type.level = 0; }
         scene.state.typeCount = row[1] === 5 ? 73 : 188;
         scene.state.buriedType = 112;
@@ -57,6 +60,7 @@ function makeScene() {
         scene.currentDeck = scene.deck;
         // 현재 6타입의 수준과 genus 를 명시 입력으로 둔다.
         const levels = [0, 1, 2, 3, 98, 99];
+        // 타입 70~75에 수준과 genus를 넣고 비트 마스크에 따라 제외 목록을 채운다.
         for (let index = 0; index < levels.length; index += 1) {
             scene.types[70 + index].flags2 = row[1] === 1 ? 0 : 0x100;
             scene.types[70 + index].level = levels[index];

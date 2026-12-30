@@ -16,12 +16,19 @@ import subprocess
 from datetime import date
 
 
+# 저장소 루트 디렉터리이다.
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# DN 제품 소스 디렉터리 경로이다.
 SRC = os.path.join(ROOT, "dotnetpj", "src")
+# DN 시험 소스 디렉터리 경로이다.
 TESTS = os.path.join(ROOT, "dotnetpj", "tests")
+# cpppj 제품 소스 디렉터리 경로이다.
 CPP_SRC = os.path.join(ROOT, "cpppj", "src")
+# cpppj 시험 소스 디렉터리 경로이다.
 CPP_TESTS = os.path.join(ROOT, "cpppj", "tests")
+# cpppj 소스와 C# 파일의 대응표 파일 경로이다.
 PORT_MAP = os.path.join(ROOT, "dotnetpj", "PORT_MAP.tsv")
+# 조사 결과를 저장할 JSON 파일 경로이다.
 OUTPUT = os.path.join(ROOT, "docs", "dotnet-audit-2358-inventory.json")
 
 
@@ -34,6 +41,7 @@ def list_source_files(base: str, suffixes: tuple[str, ...]) -> list[str]:
     # bin/obj/build/out 은 생성물이므로 소스 대응표에서 제외한다.
     for directory, children, files in os.walk(base):
         children[:] = [name for name in children if name not in ("bin", "obj", "build", "out")]
+        # 지정 확장자 파일의 저장소 기준 상대 경로를 목록에 모은다.
         for name in files:
             if not name.endswith(suffixes):
                 continue

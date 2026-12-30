@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFieryTailLifetime 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kProcessType, kDepth.
 namespace {
 // 보호10.78 PE의 process11·120입자·24바이트 stride·공유 객체8바이트다.
 constexpr std::uint32_t kProcessType=11,kParticleCount=120,kParticleBytes=24,kPaletteBytes=8;

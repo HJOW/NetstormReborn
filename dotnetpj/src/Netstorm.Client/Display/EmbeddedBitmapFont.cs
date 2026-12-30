@@ -113,6 +113,7 @@ public sealed class EmbeddedBitmapFont
         if (glyph == 0) return null;
         int array = (int)U32(_locations.Span, _strike);
         uint count = U32(_locations.Span, _strike + 8);
+        // 스트라이크의 색인 부분표를 돌며 글리프 번호가 속한 구간을 찾는다.
         for (int index = 0; index < count; index++)
         {
             int at = array + index * 8, first = U16(_locations.Span, at), last = U16(_locations.Span, at + 2);
@@ -153,6 +154,7 @@ public sealed class EmbeddedBitmapFont
     {
         if (U32(bytes, 0) != 0x00010000U) return default;
         int count = U16(bytes, 4); _ = Slice(bytes, 12, count * 16);
+        // TrueType 표 목록에서 태그가 같은 표를 찾아 그 구간을 돌려준다.
         for (int index = 0; index < count; index++)
         {
             int at = 12 + index * 16;

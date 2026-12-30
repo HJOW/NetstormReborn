@@ -2,7 +2,9 @@
 #include "o/RawExistingEditorInstallOuter.h"
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 InstallExistingEditorFile, InstallPresentEditorFile, InstallEditorFortFile 등 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Outside, State 등.
 namespace {
 // 실제선택한경계만필수로요구하며미복원본문의빈성공을추가하지않는다.
 template<class Function> const Function& Need(const Function& function) {

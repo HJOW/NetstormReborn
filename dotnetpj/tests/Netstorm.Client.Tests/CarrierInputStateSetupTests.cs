@@ -2,6 +2,7 @@
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CarrierInputStateSetupTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 같은 실제 TYPE 표를 빌리는 운반체 상태 집중 검사다.

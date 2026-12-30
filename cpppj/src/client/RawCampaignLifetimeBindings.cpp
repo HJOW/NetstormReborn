@@ -3,7 +3,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignLifetimeBindings 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: LifetimeVtable.
 namespace {
 constexpr std::uint32_t kBaseVtable=0x501dd0,kPlayerVtable=0x50ee08,kEmptyGeyser=84; // 실제PATCH생성자와PE의+10/+14/+18/+24를대조한경로다.
 // 원본포인터기록DWORD를호스트실행주소로변환하지않고읽는다.

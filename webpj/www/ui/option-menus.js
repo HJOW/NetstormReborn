@@ -18,8 +18,11 @@ import { SETTINGS_LOAD_TARGET, SETTINGS_COPY_TARGET, settingsTransferTexts } fro
 
 // 메뉴 항목 정의 도우미들이다. (2026-10-29 WB03-F)
 const command = (name, argument) => Object.freeze({ name, argument });
+// 메뉴의 구분선 항목 정의를 만든다.
 const separator = () => ({ kind: 'separator' });
+// 라벨과 명령, 활성 여부를 가진 글자 메뉴 항목을 만든다.
 const text = (label, name, argument, enabled = true) => ({ kind: 'text', label, command: command(name, argument), enabled });
+// 라벨·체크 상태·명령을 가진 체크 메뉴 항목을 만든다.
 const check = (label, checked, name, argument) => ({ kind: 'check', label, checked: Boolean(checked), command: command(name, argument) });
 
 // 토글 항목이다. 설정 값이 1 이면 켜짐 표시가 붙고, 누르면 설정 키를 뒤집는다. (2026-10-29 WB03-F)

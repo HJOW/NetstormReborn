@@ -2,7 +2,9 @@
 #include "o/RawThunderCannonCapture.h"
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IsThunderCannonCapture, ThunderCannonCaptureMainFrame, DrawThunderCannonCapture 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Validate.
 namespace {
 constexpr std::uint8_t kType=131; // 보호 TYPE 로딩 순서에서 썬더 캐논의 번호다.
 constexpr std::uint32_t kTable=0x50bad0U; // 실제 생성자46ae50이 슬롯에 쓰는 가상 표다.
@@ -18,6 +20,7 @@ void Validate(std::span<const std::uint8_t> raw) {
     if (!IsThunderCannonCapture(raw)) throw std::invalid_argument("썬더 캐논 캡처의 다른 TYPE/가상 표");
 }
 }
+// raw 객체가 썬더 캐논 캡처 대상인지 타입과 가상 표로 확인한다.
 bool IsThunderCannonCapture(std::span<const std::uint8_t> raw) { return raw.size()>=50 && raw[10]==kType && Read(raw,0)==kTable; }
 // 현재 프레임을 유효한 방향 코드로 조회하며 단일 TYPE 기본 프레임으로 바꾸지 않는다.
 std::int32_t ThunderCannonCaptureMainFrame(std::span<const std::uint8_t> raw,const RiftTypeFrames& frames) {

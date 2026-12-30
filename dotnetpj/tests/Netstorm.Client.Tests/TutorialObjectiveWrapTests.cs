@@ -21,6 +21,7 @@ public sealed class TutorialObjectiveWrapTests
     public void WrapKeepsExtendedCharactersWhole()
     {
         byte[] text = ExtendedText.EncodeDisplayText("가나다");
+        // 확장 문자는 2픽셀, 다른 바이트는 1픽셀로 글 폭을 잰다.
         int Measure(byte[] value)
         {
             int width = 0;

@@ -97,6 +97,7 @@ public sealed partial class ClientHostGame
         var menus = _htmlMenus ?? throw new InvalidOperationException("도움말의 실제 팝업 없음");
         var startup = _startup ?? throw new InvalidOperationException("도움말의 실제 파일 없음");
         var bodies = new HostQuickHelpBodies(menu, windows, text, _driver.Screen); var nodes = _quickHelpNodes = new(menu.Tree, bodies);
+        // 도움말에 쓸 현재 소유자 번호와 소유색 표를 돌려준다.
         (uint Owner, uint[] Maps) CurrentOwner()
         {
             var memory = ColorSortInput.OwnerTables.Tokens;
@@ -104,10 +105,14 @@ public sealed partial class ClientHostGame
                 throw new InvalidOperationException("도움말 현재 소유색의 실제 배열 없음");
             return (_gameplay.Player.BattleOwner, segment.Array);
         }
+        // 원본 색 표 주소에 해당하는 색 변환 바이트를 돌려준다.
         byte[] Color(uint token) => token switch { 0x556038 => ColorSortInput.Maps[2], 0x556338 => ColorSortInput.Maps[5], 0x556438 => ColorSortInput.Maps[6], _ => ColorSortInput.OwnerTables.ColorToken(token) };
         var pictures = _quickHelpPictures = new(nodes, NativeTextPictures, CurrentOwner, Color);
+        // 도움말 원문을 현재 언어로 번역한다.
         string Translate(string raw) => TranslateNativeChatText(QuickHelpText(raw));
+        // 설정의 경로 규칙을 치환해 돌려준다.
         string Config(string key) => QuickHelpBytes(startup.Configuration.PathSpec(QuickHelpText(key)));
+        // 문자열 안의 설정 변수를 현재 값으로 바꿔 돌려준다.
         string Substitute(string raw) => QuickHelpBytes(startup.Configuration.SubstituteLocal(QuickHelpText(raw)));
         var render = _quickHelpRender = new(bodies, text, startup, windows.Parser?.Globals ?? throw new InvalidOperationException("도움말 공통 HTML 전역 없음"),
             () => (_quickHelpWindow ?? throw new InvalidOperationException("도움말 실제 창 없음")).State, new()

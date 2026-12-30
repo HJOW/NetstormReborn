@@ -72,6 +72,7 @@ TEXT
 for name in Netstorm Netstorm.dll game-data/d fonts/NotoSansJP-License.txt; do
     if [ ! -e "$stage/$name" ]; then echo "게시 결과에 $name 이 없습니다" >&2; exit 1; fi
 done
+# 네이티브 라이브러리가 빠졌으면 어떤 기능이 꺼지는지 알린다.
 for name in libNetstormSmacker.so libNetstormScript.so; do
     if [ ! -e "$stage/$name" ]; then echo "주의: $name 이 없어 이 배포판에서는 해당 기능(인트로 영상 또는 모드)이 꺼집니다."; fi
 done

@@ -1,3 +1,4 @@
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 BridgeNetworkReach, BridgeReach 형식이 있다.
 namespace Netstorm.Core.Bridges;
 
 /// <summary>다리 연결망 하나가 닿는 섬 영역과 그 연결망에 칸을 가진 플레이어</summary>

@@ -1,5 +1,6 @@
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 ShapeToBufferState, RawShapeToBuffer 형식이 있다.
 namespace Netstorm.Client.Display;
 
 /// <summary>
@@ -32,7 +33,7 @@ public sealed class ShapeToBufferState
 /// <summary>
 /// 실제 ShapeToBuffer의 메모리 캡처를 기존 VFX RLE 몸체와 보호 자산에 연결한다.
 /// 근거: cpppj/src/client/RawShapeToBuffer.cpp (실제 plain/mapped·파생 가상 그림 캡처). (R2d-2, 2026-10-29)
-/// 파생 분배는 현재 소비자가 공급한다. 세션 자산(SHP·TYPE 실자료) L1 대조는 R4에서 잇는다.
+/// 파생 분배는 현재 소비자가 공급한다.
 /// </summary>
 public sealed class RawShapeToBuffer
 {

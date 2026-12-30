@@ -14,6 +14,7 @@ export class ClientInventoryGrid {
         const hooks = {
             grid: (token) => { const value = node(token); if (!(value instanceof InventoryGridNode)) throw new TypeError('Client 생산 격자 노드 오류'); return value; },
             item: (token) => { const value = node(token); if (!(value instanceof InventoryItemNode)) throw new TypeError('Client 생산 항목 노드 오류'); return value; },
+            // 격자 노드의 자식이 없어질 때까지 첫 자식을 삭제한다.
             clearChildren: (token) => { while (node(token).child) root.lifetime().kill(node(token).child); },
             baseAttach: (token, x, y, parent, mode) => root.attachBase(token, x, y, parent, mode),
             allocateItem: (size) => devices.allocateItem(size), attach: (...args) => root.attach(...args), push: (token) => root.tree().push(token),

@@ -26,10 +26,13 @@ const image = new Uint8Array(976), view = new DataView(image.buffer); view.setUi
 for (let owner = 1; owner <= 8; owner++) view.setUint32(272 + (owner - 1) * 86, owner, true); // 원문 Player8행 순서를 지킨다.
 
 try {
+    // 격리한 사용자 폴더를 가리키는 자식 앱 환경이며, 디버깅을 막는 NODE_OPTIONS는 지운다.
     const env = { ...process.env, NETSTORM_USER_DATA: user }; delete env.NODE_OPTIONS;
     let resolveEndpoint, rejectEndpoint; // 실제 자식의 CDP 준비와 조기 종료를 구별한다.
+    // 자식 앱의 DevTools 접속 주소가 나오면 완료되고 시간 초과나 조기 종료면 실패하는 약속이다.
     const endpoint = new Promise((resolve, reject) => { resolveEndpoint = resolve; rejectEndpoint = reject; });
     child = spawn(require('electron'), ['--remote-debugging-port=0', root], { env, windowsHide: false, stdio: ['ignore', 'pipe', 'pipe'] });
+    // 60초 안에 CDP 접속 주소가 나오지 않으면 시작 대기를 실패 처리하는 타이머이다.
     const readyTimer = setTimeout(() => rejectEndpoint(new Error('실제 복구 앱 CDP 준비 기한 초과')), 60000);
     report.stdout = ''; report.stderr = '';
     child.stdout.on('data', bytes => { report.stdout = (report.stdout + bytes).slice(-65536); });
@@ -37,6 +40,7 @@ try {
     child.once('error', error => { clearTimeout(readyTimer); rejectEndpoint(error); });
     child.once('exit', code => { clearTimeout(readyTimer); rejectEndpoint(new Error('복구 앱 조기 종료:' + code)); });
     browser = await chromium.connectOverCDP(await endpoint);
+    // CDP로 연결한 앱의 기본 컨텍스트이며, 여기서 게임 창 페이지를 얻는다.
     const context = browser.contexts()[0]; page = context.pages()[0] || await context.waitForEvent('page'); page.setDefaultTimeout(120000);
     page.on('pageerror', error => report.errors.push(error.stack ?? error.message));
     page.on('console', message => { if (message.type() === 'error') report.consoleErrors.push(message.text()); });
@@ -67,6 +71,7 @@ try {
     assert.equal(readLanRecoveryCheckpoint(native).kind, 'Absent'); assert.equal(fs.existsSync(native + '.lan.lock'), false);
     // 선택한 캡슐 fixture는 main/renderer의 정적 재검증 뒤 실제 새 lease에서 다시 저장·refresh한다. 관리 목록/World는 만들지 않는다.
     if (process.argv[3]) {
+        // 명령줄로 받은 LAN 복구 캡슐 fixture 파일의 바이트이다.
         const capsule = new Uint8Array(fs.readFileSync(path.resolve(process.argv[3])));
         fs.writeFileSync(native, image);
         writeLanRecoveryRecord(native, { kind: LAN_RECOVERY_KINDS.LanMods, nonce: new Uint8Array(16).fill(1), nativeBytes: image.length, nativeHash: lanRecoveryDigest(image), capsule });
@@ -84,15 +89,20 @@ try {
             const refreshed = lease.refresh(); lease.retire();
             return { kind: recovery.kind, battleId: prepared.battleId, seed: prepared.seed, packages: prepared.frozen.packages.length, faultedIds: faults, refreshed, world: Boolean(app._campaignWorld) };
         }, [...image]);
+        // 렌더러 거래 뒤의 체크포인트를 읽어 LAN MOD 형식인지 확인한다.
         const back = readLanRecoveryCheckpoint(native); assert.equal(back.kind, 'LanMods'); assert.equal(report.captured.refreshed, true); assert.equal(report.captured.world, false);
+        // 입력 캡슐과 갱신된 캡슐을 해독해 전투 번호와 설정이 보존됐는지 비교한다.
         const validation = require('../app/dist/recovery-host.cjs').builtLanRecoveryValidation(), before = decodeLanRecoveryCapsule(capsule, validation), after = decodeLanRecoveryCapsule(back.capsule, validation);
         assert.equal(after.battleId, before.battleId); assert.equal(after.seed, before.seed); assert.equal(after.frozen.config.sha256, before.frozen.config.sha256); assert.deepEqual(after.routes.entries(), before.routes.entries()); assert.deepEqual(after.faultedIds, report.captured.faultedIds);
         assert.deepEqual(fs.readFileSync(native), Buffer.from(image)); assert.equal(fs.existsSync(native + '.lan.lock'), false);
     }
     await page.screenshot({ path: path.join(output, 'MainMenu.png') });
+    // 앱의 종료 사건을 기다릴 약속과 종료에 걸린 시간을 잴 시작 시각이다.
     const exited = once(child, 'exit'), started = performance.now();
     await page.evaluate(() => { delete window.__recoveryTransactionProbe; return window.netstorm.quit(); }).catch(error => { if (!/closed|destroyed/iu.test(error.message)) throw error; });
+    // 30초 종료 제한 타이머의 핸들이며 검사 뒤 해제한다.
     let timer;
+    // 30초 안에 종료하는지 기다려 종료 코드, 신호, 걸린 시간을 기록한다.
     try { const [code, signal] = await Promise.race([exited, new Promise((resolve, reject) => { timer = setTimeout(() => reject(new Error('복구 시험 정상 종료30초 초과')), 30000); })]); report.exit = { code, signal, milliseconds: performance.now() - started }; assert.equal(code, 0); }
     finally { clearTimeout(timer); }
     assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []); assert.deepEqual(report.external, []); report.ok = true;
@@ -103,6 +113,7 @@ try {
 } finally {
     if (child && child.exitCode === null && child.signalCode === null) {
         report.cleanup = '실패 뒤 자기 창 정상 닫기';
+        // 실패 뒤 정리에 쓸 자식 앱의 실제 창 정보이며, 읽지 못하면 null이다.
         const identity = await readNativeTestWindow(child).catch(() => null);
         if (identity?.running && identity.handle !== '0') await closeNativeTestWindow(child, identity).catch(() => {});
         await new Promise(resolve => setTimeout(resolve, 2000));

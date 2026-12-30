@@ -13,11 +13,13 @@ test('언어 선택지: 각 언어 자신의 표기이며 현재 언어에 체�
     assert.deepEqual(languageChoices('english').slice(0, 3), [{ label: 'English', number: 1, checked: true }, { label: 'Korean', number: 2, checked: false }, { label: 'Japanese', number: 3, checked: false }]);
     assert.deepEqual(languageChoices('korean').slice(0, 3), [{ label: 'English', number: 1, checked: false }, { label: '한국어', number: 2, checked: true }, { label: 'Japanese', number: 3, checked: false }]);
     assert.equal(languageOfChoice(1), 'english'); assert.equal(languageOfChoice(2), 'korean'); assert.equal(languageOfChoice(3), 'japanese');
+    // 선택지 범위 밖 값과 문자열은 언어가 null인지 확인한다.
     for (const value of [0, 7, -1, null, undefined, '1']) assert.equal(languageOfChoice(value), null, String(value));
 });
 
 test('Tell 대상: 선택지 번호만 받고 대소문자는 무시하며 그 밖은 null 이다', () => {
     assert.equal(parseLanguageTarget('Patch1101.SetLanguage(1)'), 1); assert.equal(parseLanguageTarget('patch1101.setlanguage(2)'), 2);
+    // 형식이 틀리거나 범위 밖인 Tell 대상은 null인지 확인한다.
     for (const bad of ['Patch1101.SetLanguage(0)', 'Patch1101.SetLanguage(7)', 'Patch1101.SetLanguage(-1)', 'Patch1101.SetLanguage(1', 'Patch1101.SetLanguage( 1)', 'Patch1101.SetFrameRate(60)', '', null, undefined]) assert.equal(parseLanguageTarget(bad), null, String(bad));
 });
 
@@ -26,6 +28,7 @@ test('저장된 선택: 설정 JSON 의 language 1·2 만 언어가 되고 자�
     assert.equal(savedLanguage(storage(JSON.stringify({ version: 1, values: { language: 1 } }))), 'english');
     assert.equal(savedLanguage(storage(JSON.stringify({ version: 1, values: { language: 0 } }))), null);
     assert.equal(savedLanguage(storage(JSON.stringify({ version: 1, values: {} }))), null);
+    // 손상된 설정 문자열은 저장 언어가 null인지 확인한다.
     for (const value of ['{', 'null', '[]', '', null]) assert.equal(savedLanguage(storage(value)), null, String(value));
     assert.equal(savedLanguage(storage('{}', true)), null); assert.equal(savedLanguage(null), null); assert.equal(savedLanguage(undefined), null);
 });

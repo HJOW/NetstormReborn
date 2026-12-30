@@ -3,6 +3,7 @@ using Netstorm.Core.Original;
 using Netstorm.Tests;
 using static Netstorm.Core.Tests.RawStorageTestSupport;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawDataManagerResizeTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -224,6 +225,7 @@ public sealed class X86RawDataManagerResizeTests
 
             // 같은 manager/원문 manager 12바이트다
             Span<byte> Manager() => bytes.AsSpan(8, 12);
+            // 버퍼 안의 원본 manager 12바이트 영역을 돌려준다.
             Span<byte> SourceManager() => bytes.AsSpan(36, 12);
             // 같은 실제 노드 60바이트다
             Span<byte> Node(uint handle)

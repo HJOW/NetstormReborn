@@ -4,6 +4,7 @@ using System.Drawing.Text;
 using System.Text;
 using System.Text.Json;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 GuidedForm, GuideState 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>게임 옆에 조작 순서를 보여주고 사용자가 녹화를 시작·중단할 수 있는 창.</summary>
@@ -11,9 +12,13 @@ public sealed class GuidedForm : Form
 {
     /// <summary>안내 파일을 한 번에 지나치게 많이 읽지 않도록 제한한다.</summary>
     private const int StepsLimitBytes = 64_000;
+    /// <summary>단계 안내와 녹화 기록을 저장하는 세션 저장소이다.</summary>
     private readonly SessionStore _store;
+    /// <summary>안내 창이 다루는 분석 세션이다.</summary>
     private readonly AnalysisSession _session;
+    /// <summary>정해진 단계 없이 자유롭게 플레이하며 기록하는 모드인지 나타낸다.</summary>
     private readonly bool _freePlay;
+    /// <summary>일정표가 맞추려는 초당 프레임 수이다.</summary>
     private readonly int _fps;
     // DPI 배율을 적용한 뒤에도 같은 게임 창을 기준으로 안내 창을 배치하도록 프로세스 ID를 보관한다.
     private readonly int _gameProcessId;

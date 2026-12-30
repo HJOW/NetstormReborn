@@ -5,6 +5,7 @@
 #include <set>
 using namespace netstorm::o;
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: LaterEnvironment.
 namespace {
 constexpr std::size_t kLaterInputs=533; // 중복 제거한 독립 원본 입력 수다.
 const std::map<std::uint32_t,std::uint32_t> kTypeGlobals{{0x541174,71},{0x541178,72},{0x541184,75},{0x541188,76},{0x54118c,77},{0x541190,78},{0x541244,123},{0x541258,128},{0x541264,131},{0x541268,132},{0x54126c,133},{0x541288,140},{0x54128c,141},{0x5412ec,165}}; // 원본 PE에서 읽은 명시 타입 전역 입력이다.

@@ -27,12 +27,19 @@ const RANK_LEVELS = Object.freeze([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25,
 // 사제 피격이 읽는 전역이다: invulnerable(55a48c 의 전체 DWORD 와 실제 Client 의 같은 값을 빌리는 sharedInvulnerable getter), boss 권한(sharedBoss getter), 보정 차단(levelCorrectionDisabled 와 호출 시 읽는 Read getter),
 //   소유자 번호별 Challenge rank 를 공급하는 40칸 levels 이다. (2026-11-08 WB04-E67)
 export class PriestDamageState {
+    // 사제를 무적으로 둘지 나타내는 설정 값이다.
     invulnerable = 0;
+    // 공유 저장소의 무적 값을 빌리는 조회값이며 없으면 null 이다.
     sharedInvulnerable = null;
+    // boss 전역 상태 값이다.
     boss = true;
+    // 공유 boss 값을 빌려 읽는 조회값이며 없으면 null 이다.
     sharedBoss = null;
+    // 피해의 레벨 보정을 끌지 나타낸다.
     levelCorrectionDisabled = false;
+    // 보정 끄기 값의 현재 상태를 읽는 함수이며 없으면 null 이다.
     levelCorrectionDisabledRead = null;
+    // 소유자 번호별 Challenge 랭크를 담는 40칸 표이다.
     levels = new Array(40).fill(0);
 
     // 효과 뒤 현재 무적 비트를 다시 읽는다(비영만 켜짐). (2026-11-08 WB04-E67)
@@ -205,6 +212,7 @@ export function makePriestDamageWorldHooks(pool, host, hp, mode, space, burning,
         hasRegenEvent: (victim) => host.findEvent(victim, 0x25d) !== null,
         // 원본 cancel helper 처럼 첫 현재 일치 Regular 를 반복 조회하며 실제 Form/Kernel 을 삭제한다.
         cancelEvent: (victim, event) => {
+            // victim 의 해당 사건 프로세스가 없을 때까지 찾아 삭제한다.
             for (let process = host.findEvent(victim, event); process; process = host.findEvent(victim, event)) host.kill(process, 0);
         },
         setHitPoints: (victim, value) => { hp.setHitPoints(victim, value, mode, space); },

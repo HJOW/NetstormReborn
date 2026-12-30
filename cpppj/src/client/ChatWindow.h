@@ -6,6 +6,7 @@
 #include "o/RawPlayerIdentity.h"
 #include <vector>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ChatWindowState, ChatWindowHooks, ChatWindow 형식이 있다.
 namespace netstorm::client {
 //00548740/44와0054da91 및 세 자동완성 벡터는 Client보다 짧게 살면 안 된다.
 struct ChatWindowState {

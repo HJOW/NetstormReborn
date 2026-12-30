@@ -16,8 +16,10 @@
 #include <array>
 
 namespace netstorm::o { struct TerrainBitmapState;struct TerrainStampState; } // 미리보기 분류와 초기 지면의99개 변형 캐시는 서로 구별하여 Client 수명으로 유지한다.
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientGameplayGlobals, Use 형식이 있다.
 namespace netstorm::client {
 class ClientSubscriberGlobals;class RawCampaignSession; // 실제 전역 소유자와 현재 Runtime을 복제하지 않는다.
+// 플레이어, 커서, 검색, 미션 전역과 현재 Runtime 대여를 관리하는 클래스이다.
 class ClientGameplayGlobals {
 private:
     struct RuntimeCall; //배송 중 실제 전체 owner와 호출 수를 함께 보유하는 짧은 호스트 장치다.
@@ -27,6 +29,7 @@ private:
 public:
     explicit ClientGameplayGlobals(std::shared_ptr<ClientSubscriberGlobals> subscribers={},std::shared_ptr<o::RawAuthorityState> authority={},std::shared_ptr<o::RawGameAuxState> gameAux={}); // 최초 전역값을 한 번 만들며 독립 Session만 자체 subscriber 값을 소유한다.
     ClientGameplayGlobals(const ClientGameplayGlobals&)=delete;ClientGameplayGlobals& operator=(const ClientGameplayGlobals&)=delete; // 살아 있는 전역 주소를 복제하지 않는다.
+    // 전역을 사용하는 동안 현재 Runtime이 반납되지 않도록 붙드는 대여 객체이다.
     class Use {
     public:
         ~Use(); // 일반 대여는 기존 무효화를 유지하고 준비 상태 대여는 Runtime 연결만 반납한다.
@@ -147,7 +150,7 @@ public:
 private:
     float manaRadius_{22.0F};std::array<float,4> manaRanges_{14.0F,22.0F,30.0F,38.0F}; //보호 PE의 최초 공급 반경/선택표이며 prepared 대여에서는 보존한다.
     std::uint32_t diagnosticHash_{},diagnosticFire_{},diagnosticSpot_{},diagnosticBoard_{},diagnosticFireMode_{}; //원문네플래그/Fire모드는최초BSS0이며설치/반납에서지우지않는다.
-    std::uint32_t localAddress_{}; //보호PE005953fc의 최초BSS0이다. 이후 실제 네트워크 주소 writer는 후순위MP에서 연결한다.
+    std::uint32_t localAddress_{}; //보호PE005953fc의 최초BSS0이다.
     std::uint32_t fullDeck_{}; // 최초 PE BSS0이며 준비 대여/반납은 Native 부모가 쓴 현재 값을 보존한다.
     std::uint32_t fortKeepGenus_{0x40480002U},stateAuxFC4_{}; //보호 PE00542640의 초기 마스크와00594fc4의 별도 BSS0이다.
     std::uint32_t showGameTime_{},battleClockStamp_{},battleClockOrigin_{}; //원문세BSSDWORD는새Client에서한번만0으로만든다.

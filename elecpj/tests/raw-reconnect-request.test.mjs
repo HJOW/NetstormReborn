@@ -10,6 +10,7 @@ function handleBytes(text) {
     bytes.set(encoded.subarray(0, 63));
     return bytes;
 }
+// 재접속 요청 시험용 준비 캡슐을 만들며 overrides로 값을 바꾼다.
 function preparedFixture(overrides = {}) {
     return {
         battleId: 42, seed: 5,
@@ -24,6 +25,7 @@ function preparedFixture(overrides = {}) {
 test('경로 캡처와 요청 생성은 효과가 없고 순수 인계만 포트를 한 번 해석한다', () => {
     // 실제 경로 구현을 그대로 호출하면서 횟수만 기록한다.
     const calls = [];
+    // 원래 경로 조회를 그대로 쓰면서 호출을 기록하도록 LanBattleRoutes를 확장한 클래스이다.
     class ObservedRoutes extends LanBattleRoutes {
         // 선택된 실제 subscriber/포트를 원래 조회에 위임한다.
         resolve(subscriber, fallback) { calls.push([subscriber, fallback]); return super.resolve(subscriber, fallback); }

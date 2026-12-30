@@ -271,6 +271,7 @@ test('FortMoney 계약: 시작 SP 는 난이도별 값+4000 을 제외 비트 �
     const money = new RawFortMoneyLoad(scene.reward, scene.players, scene.records, scene.depth, scene.state, scene.store, hooks);
     scene.state.difficulty = 2;
     money.readMoney({ position: 0, end: 4 });
+    // 제외 대상인 owner 2를 뺀 플레이어의 SP가 7000인지 확인한다.
     for (let owner = 1; owner < PLAYERS; owner += 1) {
         if (owner === 2) continue;
         assert.equal(bits(scene.store.get(owner)), 7000, `owner ${owner}`);

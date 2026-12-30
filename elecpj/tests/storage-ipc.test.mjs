@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+// main 프로세스의 저장 IPC 요청 처리기를 만드는 함수이다.
 const { makeStorageRequestHandler } = createRequire(import.meta.url)('../main/storage-ipc.js');
 
 test('미신뢰 프레임과 불허 필드/연산은 파일 저장소를 호출하지 않는다', () => {

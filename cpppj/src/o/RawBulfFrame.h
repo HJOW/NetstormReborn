@@ -4,6 +4,7 @@
 #include "o/SquidDisplay.h"
 #include <memory>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BulfFrameHooks 형식이 있다.
 namespace netstorm::o {
 // 이동 계산은 기존 Step이 수행하며 이 처리기는 원본41 고유 프레임과 효과 순서만 담당한다.
 struct BulfFrameHooks {

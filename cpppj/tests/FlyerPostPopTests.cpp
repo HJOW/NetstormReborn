@@ -5,6 +5,7 @@
 #include <cstdio>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FlyerScene.
 namespace {
 constexpr std::array<std::uint16_t,5> kFlyerIds{50,60,61,70,71}; // 부모/기존그림자/새그림자/종속2개의 실제 입력이다.
 // 원문과 같은 현재 입력을 설치하고 효과의 인수/명시 변경 입력만 기록한다.

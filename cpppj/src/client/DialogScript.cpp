@@ -8,7 +8,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 FilterDialogConditions, ParseDialogPage 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Trim, Fields, Condition 등.
 namespace {
 // 원본 인자의 앞뒤 공백과 바깥 따옴표를 정리한다.
 std::string Trim(std::string_view text) {
@@ -106,6 +108,7 @@ std::string FilterDialogConditions(std::string_view source) {
     }
     return result;
 }
+// 이 파일 안에서만 쓰는 도우미다: ExtractDialogPage, CommandText, HasContent 등.
 namespace {
 // 기존메타추출과검사호환inline추출을분리한다. 실제경로의inline은이미1차HTML에서실행됐다.
 DialogPage ExtractDialogPage(std::string_view source,bool inlineCommands) {

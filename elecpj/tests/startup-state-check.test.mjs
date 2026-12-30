@@ -8,8 +8,11 @@ import { checkStartupState } from '../src/editor/startup-state-check.js';
 
 // 원문 BYTE와 double 메모리 관측이며 분 계산이나 분기를 복제하지 않는다.
 const hex = (text) => Buffer.from(text, 'latin1').toString('hex');
+// double 값의 메모리 8바이트를 16진 문자열로 바꾼다.
 const doubleHex = (value) => { const bytes = Buffer.alloc(8); bytes.writeDoubleLE(value); return bytes.toString('hex'); };
+// CPP 시험의 시작 상태 검사 관측 파일을 줄바꿈을 통일해 읽는다.
 const fixture = fs.readFileSync(new URL('../../cpppj/tests/fixtures/startup-state-check-x86.tsv', import.meta.url), 'utf8').replace(/\r\n/gu, '\n');
+// 관측 파일에서 주석과 빈 줄을 빼고 탭으로 나눈 행 목록이다.
 const rows = fixture.split('\n').filter((line) => line && !line.startsWith('#')).map((line) => line.split('\t'));
 
 test('원본390관측의 두 x87 정밀도/float32 경과분·선택중단·전체 trace/현재 pending이 일치한다', () => {

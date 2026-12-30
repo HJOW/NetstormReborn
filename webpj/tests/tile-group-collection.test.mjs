@@ -23,8 +23,11 @@ const MEMBERS = 0x15001000;
 const POOL = 0x15030000;
 const MEMBERS_SIZE = 96 * 16;
 const HEADERS_SIZE = 64 * 8;
+// 버퍼 뷰의 바이트 범위를 16진 문자열로 바꿔 돌려준다.
 const hex = (bytes) => Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('hex');
+// 16진 문자열을 바이트 배열로 되돌린다.
 const unhex = (text) => Uint8Array.from(Buffer.from(text, 'hex'));
+// 인자로 받은 동작을 실행해 예외가 나면 true, 아니면 false를 돌려준다.
 const throwsOf = (action) => { try { action(); } catch { return true; } return false; };
 
 // 호스트 연결 검사용 raw 위치/깊이 입력을 실제 슬롯에 공급한다. (2026-11-13 WB04-E394)
@@ -47,6 +50,7 @@ test('TileGroupCollection_PatchNative: 원본 10.78 관측 353행의 연속 항�
         hash.select(config[6]);
         // y/x 의 선형 인덱스는 해시 입력 위치이며 기대 방문 범위를 계산하지 않는다.
         if (row[3] !== '-') {
+            // 행에 적힌 (선형 인덱스, 값) 쌍을 해시 칸에 써 넣는다.
             for (const entry of row[3].split(';')) {
                 const [index, value] = entry.split(',').map(Number);
                 hash.setCell(0, index % 256, Math.floor(index / 256), value);
@@ -306,6 +310,7 @@ test('TileGroupCollection 용량과 헤더 상한: 맵 전체를 채워도 연�
     // 헤더 상한: 화면 높이 11 → 6+1=7 개 미만. 6개는 허용하고 7번째는 거부한다.
     hash.reset();
     const short = new TileGroupCollection(hash, pool, { screenHeight: 11 });
+    // x=1 열의 y 0~6 칸에 값 5를 넣는다.
     for (let y = 0; y < 7; y += 1) hash.setCell(0, 1, y, 5);
     assert.equal(short.collect({ left: 1, top: 0, right: 1, bottom: 4 }, 4, covered).length, 6);
     assert.ok(throwsOf(() => short.collect({ left: 1, top: 0, right: 1, bottom: 5 }, 4, covered)));

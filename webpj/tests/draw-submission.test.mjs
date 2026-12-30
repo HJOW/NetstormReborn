@@ -23,8 +23,11 @@ const unhex = (text) => (text === '-' ? new Uint8Array(0) : Uint8Array.from(Buff
 const packed = (bytes) => (bytes.length === 0 ? '-' : Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('hex'));
 // 사각형 float 네 개를 비트 직렬화한다(원본 관찰과 같은 순서). (2026-11-13 WB04-E382)
 const floatBits = (value) => { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); };
+// float32 비트 패턴을 실수로 되돌린다.
 const bitsFloat = (bits) => { const view = new DataView(new ArrayBuffer(4)); view.setUint32(0, bits >>> 0, true); return view.getFloat32(0, true); };
+// 월드 사각형의 네 float 를 비트 값 문자열로 만든다.
 const worldText = (rect) => `${floatBits(rect.left)},${floatBits(rect.top)},${floatBits(rect.right)},${floatBits(rect.bottom)}`;
+// 화면 사각형의 네 좌표를 쉼표 문자열로 만든다.
 const screenText = (rect) => `${rect.left},${rect.top},${rect.right},${rect.bottom}`;
 // 입력 칸 목록을 정수로 읽는다(16진 `0x…`·10진 모두). (2026-11-13 WB04-E382)
 const numbers = (text) => text.split(',').map((field) => Number(field));
@@ -116,6 +119,7 @@ test('공통 표시 제출: 원본 10.78 관측 322행의 병합·정렬·분배
     const originals = rows.filter((row) => row[0] === 'originals');
     assert.equal(originals.length, 322);
     let replayed = 0;
+    // 원본 관측 322행을 하나씩 재생해 불일치가 없는지 확인하고 재생한 행 수를 센다.
     for (const row of originals) {
         assert.equal(row.length, 13);
         const issues = replay(row);
@@ -137,7 +141,9 @@ const entry = (fields = {}) => {
     bytes[15] = fields.tail ?? 0;
     return bytes;
 };
+// 모든 사각형과 표시 값이 0인 새 수집 요청 객체를 만든다.
 const request = () => ({ screen: { left: 0, top: 0, right: 0, bottom: 0 }, visible: { left: 0, top: 0, right: 0, bottom: 0 }, unclipped: { left: 0, top: 0, right: 0, bottom: 0 }, dirtyFlags: 0, groupRowLimit: 0 });
+// 인자로 받은 동작을 실행해 예외가 나면 true, 아니면 false를 돌려준다.
 const throwsOf = (action) => { try { action(); } catch { return true; } return false; };
 
 test('공통 표시 제출: 손상된 수집 반환과 묶음 초과를 다음 단계로 넘기지 않는다(DrawSubmission_RejectsInvalidCountsAndGroupOverflow)', () => {
@@ -243,6 +249,7 @@ test('공통 표시 제출 계약: 묶음은 첫 항목의 x·y·depth 와 헤�
     // dirtyFlags 비트 2 는 UI 이후 수집을 모두 건너뛴다(비트 1·8 은 건너뛰지 않는다).
     const calls = [];
     const probe = { ui: () => { calls.push('ui'); return 0; }, construction: () => { calls.push('construction'); return 0; }, groups: () => { calls.push('groups'); return []; }, objects: () => { calls.push('objects'); return 0; }, preview: () => { calls.push('preview'); return 0; } };
+    // dirtyFlags 값별로 수집을 돌려 어떤 수집 콜백이 어떤 순서로 불리는지 확인한다.
     for (const [flags, expected] of [[4, ['ui']], [5, ['ui']], [1, ['ui', 'construction', 'groups', 'objects', 'preview']], [8, ['ui', 'construction', 'groups', 'objects', 'preview']], [0xfffffffb, ['ui', 'construction', 'groups', 'objects', 'preview']]]) {
         calls.length = 0;
         const r = request();
@@ -314,6 +321,7 @@ test('공통 표시 제출 계약: 묶음이 남은 용량을 정확히 채우�
     assert.throws(() => collectDrawEntries(request(), new Uint8Array(ENTRY * 2), { ui: () => -1 }), /반환 개수/);
     // 분배: 쓰는 종류마다 빠진 콜백을 같은 오류 문구로 거부한다.
     const state = { hideGroups: false, debugAfterEach: false };
+    // 항목 종류 0~4마다 필요한 콜백이 빠지면 같은 '콜백 누락' 오류로 거부되는지 확인한다.
     for (const kind of [0, 1, 2, 3, 4]) {
         const one = entry({ kind });
         assert.throws(() => dispatchDrawEntries(one, state, {}), /콜백 누락/, `kind ${kind}`);

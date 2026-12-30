@@ -2,6 +2,7 @@
 #pragma once
 #include "o/SidPool.h"
 #include <functional>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 NuggetPostPopHooks, RawNuggetPostPop 형식이 있다.
 namespace netstorm::o {
 // 할당 뒤에만 난수를 소비하며 각 실패가 뒤의 예약/기본 처리를 막지 않는다.
 struct NuggetPostPopHooks {

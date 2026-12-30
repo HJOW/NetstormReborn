@@ -155,6 +155,7 @@ public sealed class NativeMetaBattleDescriptionTests
     public void SendRequiresBattleMaster()
     {
         var scene = new Scene(); int denied = 0; var sent = new List<byte[]>();
+        // 지정 글로 전투 설명 전송을 시도하고 거절 횟수와 패킷을 기록한다.
         void Send(string text) => NativeMetaBattleDescription.Send(scene.Challenge, 2, text, () => denied++, sent.Add);
         Send("Xyz"); Assert.Equal(1, denied);
         Span<byte> own = scene.Challenge.Participant(2).Span; own[0xa4] = 3;

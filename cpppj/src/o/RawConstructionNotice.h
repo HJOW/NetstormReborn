@@ -6,6 +6,7 @@
 #include "o/RawPriestState.h"
 #include "o/RawConstructionHistory.h" //통지와 Client 카메라가 같은 최근5칸의 실제 수명을 공유한다.
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructionNoticeState, ConstructionNoticeHooks, RawConstructionNotice 형식이 있다.
 namespace netstorm::o {
 // 통지 처리기가 읽는 전역이다. 주소는 패치 / CD 순서다.
 struct ConstructionNoticeState {

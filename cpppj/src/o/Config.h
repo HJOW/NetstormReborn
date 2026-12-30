@@ -9,6 +9,7 @@
 #include <string_view>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConfigText, ConfigRegistry, Config 형식이 있다.
 namespace netstorm::o {
 // 원본 DAT_00532538~3e(CD 0051846c~)의 설정 문법 특수 문자. 두 판본이 같다.
 inline constexpr char kConfigEscape = '`';        // 이스케이프
@@ -82,7 +83,9 @@ public:
     explicit Config(ConfigRegistry& registry, std::optional<std::string_view> name = std::nullopt);
     // 원본 FUN_0043fcd0 ↔ CD 0042a1e0: 목록에서 뺀다.
     ~Config();
+    // 설정 객체는 객체 층 목록에 등록되므로 복사 생성을 금지한다.
     Config(const Config&) = delete;
+    // 설정 객체의 대입을 금지해 버퍼와 목록 등록의 중복 소유를 막는다.
     Config& operator=(const Config&) = delete;
 
     // 버퍼가 한 번이라도 만들어졌는가(원본 `*this != 0`, "theConfiguration.isValid()").

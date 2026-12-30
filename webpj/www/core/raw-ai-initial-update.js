@@ -30,6 +30,7 @@ function read(raw, offset) {
 // 원본 DWORD 의 바이트만 쓴다(주변 원문은 변경하지 않는다). (2026-11-09 WB04-E168)
 function put(raw, offset, value) {
     if (offset < 0 || offset + 4 > raw.length) throw new RangeError('AI초기갱신실제필드범위오류');
+    // value 의 4바이트를 낮은 자리부터 raw 의 offset 위치에 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -59,12 +60,19 @@ function length(value) {
 
 // 초기 갱신 처리기이다. 큰 초기 update 를 빈 성공으로 대체하지 않고 원본 원문/목록과 실제 기술 사슬을 재사용한다. (2026-11-09 WB04-E168)
 export class RawAiBrainInitialUpdate {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // AI 를 붙일 플레이어 기록 저장소이다.
     #player;
+    // 초기 갱신에서 AI 의 기술 객체를 확보하고 목록에 넣는 협력자이다.
     #technology;
+    // 다리 경로의 다음 칸과 배치 가능 여부를 찾는 내용물 탐색기이다.
     #finder;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 같은 메모리/Player9/실제 기술/contained 와 현재 TYPE 의 수명은 객체보다 길어야 한다. (2026-11-09 WB04-E168)

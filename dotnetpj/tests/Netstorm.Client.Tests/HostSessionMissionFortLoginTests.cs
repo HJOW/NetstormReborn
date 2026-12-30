@@ -2,6 +2,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionMissionFortLoginTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R6 SL-9 (b) 미션 Fort 로컬 로그인 시작·단계·완료 판정을 검사하는 클래스다.
@@ -80,7 +81,7 @@ public sealed class HostSessionMissionFortLoginTests
         Assert.False(session.LocalConnectionReady());
     }
 
-    /// <summary>전송 본체가 붙기 전까지 완료는 거짓이다. 14단계 도달은 (c)에서 잇는다.</summary>
+    /// <summary>전송 본체가 붙기 전까지 완료는 거짓이다.</summary>
     [Fact]
     public void ReadyStaysFalseBeforeFourteen()
     {

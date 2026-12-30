@@ -6,6 +6,7 @@
 #include <map>
 #include <memory>
 
+// 이 파일 안에서만 쓰는 도우미다: Response, MenuScene.
 namespace {
 using namespace netstorm::test::gumpraw;
 // 격리 x86의 세 안정된 토큰과 snapshot 필드 목록이다. 호스트 객체 배치는 이 주소와 무관하다.

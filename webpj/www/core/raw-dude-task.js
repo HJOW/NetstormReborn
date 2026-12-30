@@ -20,6 +20,7 @@ const TASK_FLAGS = 0x50;
 
 // 낙하 task 교체를 막는 원본 진단(패치는 assert 중단)을 가리키는 오류이다. 정상 반환과 구별한다. (2026-11-08 WB04-E76)
 export class DudeTaskFallAssertError extends Error {
+    // 낙하 task 교체 진단 오류의 메시지와 이름을 설정한다.
     constructor() {
         super('Dude task FALL 교체 원본 assert');
         this.name = 'DudeTaskFallAssertError';
@@ -32,6 +33,7 @@ function need(hook, message) {
     return hook;
 }
 
+// 일반 Dude 의 task 를 설정하는 클래스이다.
 export class RawDudeTask {
     // 같은 SID 풀, 시계/다리 타입 전역 묶음, 실제 Regular 조회/생성/표면 통지 훅이다.
     #pool;

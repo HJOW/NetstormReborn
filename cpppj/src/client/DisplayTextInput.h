@@ -26,9 +26,11 @@ std::u16string DisplayTextToUtf16(std::span<const char> text);
 bool HasExtendedDisplayText(std::string_view text);
 // BYTE 오프셋을 이전/다음 문자 경계로 보정한다. 잘못된 선두는 원래 한 BYTE로 취급한다.
 std::size_t DisplayTextFloor(std::string_view text,std::size_t position);
+// position 위치를 다음 문자 경계로 올려 돌려준다.
 std::size_t DisplayTextCeil(std::string_view text,std::size_t position);
 // 현재 위치의 이전/다음 문자 경계다. 한글 네 BYTE를 한 번에 건너뛴다.
 std::size_t PreviousDisplayText(std::string_view text,std::size_t position);
+// position 다음의 문자 경계를 돌려준다.
 std::size_t NextDisplayText(std::string_view text,std::size_t position);
 // LF 기준 실제 줄의 읽기 전용 뷰다. 원문 BYTE 줄번호를 바꾸지 않는다.
 std::string_view DisplayTextLine(std::string_view text,std::int32_t line);

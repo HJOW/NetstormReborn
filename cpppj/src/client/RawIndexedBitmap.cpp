@@ -28,6 +28,7 @@ void Body(const IndexedBitmapInput& input,IndexedBitmapScratch& scratch,const In
     }
 }
 }
+// 8비트 화면 영역을 원본 형식의 BMP 파일로 쓰며 실패해도 파일 장치를 해제한다.
 void WriteRawIndexedBitmap(std::string_view name,const IndexedBitmapInput& input,IndexedBitmapScratch& scratch,const IndexedBitmapHooks& hooks) {
     Need(hooks.construct)(name.substr(0,name.find('\0')),1,1);
     try { if (Need(hooks.isOpen)()) Body(input,scratch,hooks); }catch (...) { Need(hooks.destroy)();throw; } // 원문 지역 BaseFile의 예외 반납 개념을 유지한다.32비트SEH ABI 자체를 합성하지 않는다.

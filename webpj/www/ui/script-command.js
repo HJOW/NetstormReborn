@@ -87,6 +87,7 @@ export function queueScriptCommand(source, queue, strings, hooks) {
     const command = readRawTextToken(source, 0, COMMAND_DELIMITERS);
     const argument = readRawTextToken(source, command.next, ARGUMENT_DELIMITERS);
     const code = hooks.lookup(command.text) >>> 0;
+    // 등록되지 않은 스크립트 명령을 진단 훅에 알리는 함수다.
     const diagnose = () => {
         if (typeof hooks.unknown !== 'function') throw new Error('스크립트 미등록 명령 진단 미연결');
         hooks.unknown(command.text);

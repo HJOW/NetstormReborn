@@ -1,10 +1,11 @@
 // AI 운반 대상의 실제 접근/간헐천 이동/귀환 명령을 같은 경로 시작기에 연결한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CarrierTargetHooks, RawCarrierTarget 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 운반 대상 모듈을 담는 네임스페이스다. 2026-12-10 R6-live4c20 운반 대상 본체 이식에서 추가됐다.
-// 근거: cpppj o/RawCarrierTarget.h/.cpp의 RawCarrierTarget다. 세션 결선은 R6 후속에서 잇는다.
+// 근거: cpppj o/RawCarrierTarget.h/.cpp의 RawCarrierTarget다.
 
 // 순수 기하와 현재 raw 조회는 내부에서 수행하고 경로 시작/귀환 후보만 외부에 둔다.
 public sealed class CarrierTargetHooks

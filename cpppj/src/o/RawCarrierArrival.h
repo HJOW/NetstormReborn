@@ -9,6 +9,7 @@
 #include "o/RawSquidNeighbors.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CarrierArrivalState, CarrierArrivalHooks, RawCarrierArrival 형식이 있다.
 namespace netstorm::o {
 // 실제 조회/효과 뒤 다시 읽는 도착 권한·동맹·타입·Player AI 존재 전역이다.
 struct CarrierArrivalState {
@@ -56,14 +57,18 @@ public:
     std::pair<Sid,bool> PickupCandidate(Sid sid,float x,float y) const;
     //00427580/CD004e5a10 및004274b0/CD004e5980의 현재 대상 검증 몸체다.
     bool ValidGeyser(Sid sid,Sid target) const;
+    // 귀환 대상이 현재 객체에게 유효한지 검사한다.
     bool ValidReturn(Sid sid,Sid target) const;
     // 실제 사제+3c/걷기 어댑터가 다른 월드의 도착 처리기를 연결하는 일을 거부한다.
     const SidPool& Pool() const;
 private:
     // 현재 raw/type/owner/extra는 하위 효과 뒤 같은 풀에서 다시 읽는다.
     std::array<float,2> Position(Sid sid) const;
+    // 객체 타입의 genus 비트를 읽어 돌려준다.
     std::uint32_t Genus(Sid sid) const;
+    // 객체의 현재 소유 플레이어 번호를 돌려준다.
     std::uint32_t Owner(Sid sid) const;
+    // 객체의 현재 extra 바이트를 돌려준다.
     std::uint8_t Extra(Sid sid) const;
     bool Controlled(Sid sid) const; // 중립0은 AI 조회 없이 거짓이다.
     bool Allied(std::uint32_t first,std::uint32_t second) const; // 방향을 보존하는 원본9×9 현재표다.

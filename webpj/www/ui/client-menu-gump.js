@@ -70,7 +70,9 @@ export class ClientMenuGump {
     begin() { return this.beginFancy(); }
     // 원본 메뉴 인스턴스 수와 팝업 닫기를 같은 상태에서 조회한다.
     instances() { return this.#state.instances; }
+    // 열려 있는 모든 팝업 메뉴를 닫는다.
     closePopups() { this.#input.closePopups(); }
+    // 지정한 플래그로 세로 메뉴 작성을 시작한다.
     beginVertical(flags = 0) { return this.#widgets.beginVertical(flags); }
     // 게임 메뉴막대용 가로 controlled 메뉴를 시작한다(원본 00477a10). (2026-11-20 WB04-E1084)
     beginHorizontal() { return this.#widgets.beginHorizontal(); }
@@ -105,9 +107,11 @@ export class ClientMenuGump {
     submenu(value, child, enabled = true, checked = false) { this.#controls.addSubmenu(value, child, enabled, checked); }
     // 현재 메뉴의 구분선과 항목 수는 기존 원본 작성기에서 처리한다.
     separator() { this.#controls.addSeparator(); }
+    // 현재 작성 중인 메뉴의 항목 수를 돌려준다.
     itemCount() { return this.#menu.itemCount(); }
     // 현재 메뉴의 실제 토큰과 맞춤 전 폭을 객체 위치 계산에 제공한다.
     current() { return this.#menu.current(); }
+    // 현재 메뉴의 맞춤 전 기본 폭을 돌려주며 메뉴가 없으면 오류를 낸다.
     currentWidth() { const token = this.#menu.current(); if (!token) throw new Error('객체 메뉴의 현재 스택 누락'); return this.#root.node(token).baseWidth; }
     // 현재 메뉴를 원본 Form으로 객체에 묶고 화면 좌표에 부착한다.
     attachObject(object, x, y) { this.#menu.attachObjectCurrent(object, x, y); }
@@ -115,18 +119,26 @@ export class ClientMenuGump {
     attachObjectToken(token, object, x, y, parent, mode) { this.#widgets.attachObject(token, object, x, y, parent, mode); }
     // 현재 메뉴에 체크·포함·활성 상태를 가진 원본 항목을 쓴다.
     checked(checked, value, command, parameter, include = true, enabled = true) { this.#controls.addChecked(checked, value, command, parameter, include, enabled); }
+    // 현재 메뉴에 제목을 추가한다.
     title(value) { this.#controls.addTitle(value); }
+    // 현재 메뉴에 머리글 줄을 추가한다.
     header(value) { this.#controls.addHeader(value); }
+    // 현재 메뉴에 글자 항목을 추가한다.
     entry(...args) { this.#controls.addText(...args); }
+    // 지정 토큰 노드의 idle 갱신 여부를 설정한다.
     idle(token, enabled) { this.#widgets.setIdle(token, enabled); }
+    // 메뉴 토큰이 참조하는 게임 객체를 등록한다.
     reference(token, object) { this.#widgets.reference(token, object); }
+    // Gump 트리의 현재 루트 토큰을 돌려준다.
     root() { return this.#root.createState().collection.root; }
     // 토큰의 현재 메뉴 노드를 던지지 않고 조회한다(없으면 null). 지식 창이 열려 있는지 판단하는 데 쓴다. (2026-11-20 WB04-E1088)
     nodeOf(token) { return this.#root.node(token) ?? null; }
+    // 현재 메뉴를 지정한 부모의 화면 좌표에 부착한다.
     attach(point, parent) { this.#menu.attachCurrent(point.x, point.y, parent); }
     // 열린 메뉴와 생성 중 미등록 메뉴를 같은 공통 수명에서 반납한다.
     close() {
         this.#root.lifetime().cleanup();
+        // 이 메뉴 장치가 소유한 토큰을 모두 훑어 등록 여부에 맞게 반납한다.
         for (const token of [...this.#owned]) {
             const node = this.#root.node(token); if (!node) { this.#owned.delete(token); continue; }
             if (this.#root.createState().entries[node.id] === token) this.#root.remove(token);

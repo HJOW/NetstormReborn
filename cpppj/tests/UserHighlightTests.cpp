@@ -6,6 +6,7 @@
 using namespace netstorm::test::rawscene;
 using namespace netstorm::client;
 
+// 이 파일 안에서만 쓰는 도우미다: HighlightScene.
 namespace {
 // fixture의 전체 DWORD 목록을 원본 십진수 순서대로 읽는다. 기대 분기를 계산하지 않는다.
 std::vector<std::uint32_t> HighlightNumbers(std::string_view value) {

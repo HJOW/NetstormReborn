@@ -62,6 +62,7 @@ std::vector<std::uint8_t> Inflate(const std::vector<std::uint8_t>& zlib) {
             reader.Align();
             const auto length = static_cast<std::uint32_t>(zlib.at(reader.position) | (zlib.at(reader.position + 1) << 8));
             reader.position += 4;
+            // 비압축 블록의 바이트를 길이만큼 그대로 복사한다.
             for (std::uint32_t index = 0; index < length; ++index) out.push_back(zlib.at(reader.position++));
         } else if (type == 1) { // 고정 Huffman 블록이다.
             while (true) { // 블록 끝 심볼까지 리터럴과 (길이,거리)를 해독한다.
@@ -71,6 +72,7 @@ std::vector<std::uint8_t> Inflate(const std::vector<std::uint8_t>& zlib) {
                 const auto code = symbol - 257;
                 const auto length = lengthBase[code] + reader.Bits(lengthExtra[code]);
                 std::uint32_t distanceCode = 0; // 거리 부호 5비트는 MSB 우선이다.
+                // 거리 부호 5비트를 상위 비트부터 모은다.
                 for (int index = 0; index < 5; ++index) distanceCode = (distanceCode << 1) | reader.Bit();
                 const auto distance = distanceBase[distanceCode] + reader.Bits(distanceExtra[distanceCode]);
                 if (distance > out.size()) throw std::runtime_error("inflate 거리 범위");
@@ -80,6 +82,7 @@ std::vector<std::uint8_t> Inflate(const std::vector<std::uint8_t>& zlib) {
     }
     reader.Align();
     std::uint32_t adler = 0;
+    // zlib 끝의 Adler-32 값 4바이트를 big endian으로 읽는다.
     for (int index = 0; index < 4; ++index) adler = (adler << 8) | zlib.at(reader.position + index);
     if (adler != netstorm::platform::Adler32(out)) throw std::runtime_error("Adler-32 불일치");
     return out;
@@ -87,6 +90,7 @@ std::vector<std::uint8_t> Inflate(const std::vector<std::uint8_t>& zlib) {
 // 결정적 의사 난수 바이트를 만든다(압축 불가에 가까운 입력).
 std::vector<std::uint8_t> Noise(std::size_t size, std::uint32_t seed) {
     std::vector<std::uint8_t> bytes(size);
+    // 선형 합동식으로 벡터를 의사 난수 바이트로 채운다.
     for (auto& byte : bytes) { seed = seed * 1664525U + 1013904223U; byte = static_cast<std::uint8_t>(seed >> 24); }
     return bytes;
 }
@@ -111,6 +115,7 @@ TEST_CASE(McpParts_ZlibRoundTripsAndShrinksRepeatedData) {
     }
     CHECK(netstorm::platform::ZlibCompress(std::vector<std::uint8_t>(70000, 7)).size() < 1000); // 긴 같은 값 반복은 258바이트 일치로 거의 사라진다.
     std::vector<std::uint8_t> pattern; // 짧은 주기 패턴이 반복되는 입력이다.
+    // 주기 13과 3인 값이 섞인 반복 패턴 입력을 만든다.
     for (int index = 0; index < 5000; ++index) { pattern.push_back(static_cast<std::uint8_t>(index % 13)); pattern.push_back(static_cast<std::uint8_t>((index / 13) % 3)); }
     const auto packed = netstorm::platform::ZlibCompress(pattern);
     CHECK(Inflate(packed) == pattern && packed.size() < pattern.size() / 2);
@@ -120,8 +125,10 @@ TEST_CASE(McpParts_ZlibRoundTripsAndShrinksRepeatedData) {
 TEST_CASE(McpParts_IndexedPngHasValidStructureAndPixels) {
     constexpr std::uint32_t width = 37, height = 19, pitch = 40; // 행 간격이 폭보다 큰 화면을 흉내 낸다.
     std::vector<std::uint8_t> pixels(static_cast<std::size_t>(pitch) * height, 0xee);
+    // 행 끝 여백을 둔 화면을 좌표에 따른 색 번호로 채운다.
     for (std::uint32_t y = 0; y < height; ++y) for (std::uint32_t x = 0; x < width; ++x) pixels[y * pitch + x] = static_cast<std::uint8_t>((x * 7 + y * 3) & 0xff);
     std::array<std::uint8_t, 768> palette{};
+    // 구별되는 값으로 256색 RGB 팔레트를 채운다.
     for (std::size_t index = 0; index < 768; ++index) palette[index] = static_cast<std::uint8_t>(index * 5);
     const auto png = netstorm::platform::EncodePngIndexed(width, height, pitch, pixels, palette);
     const std::uint8_t signature[8] = {0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a};
@@ -162,6 +169,7 @@ TEST_CASE(McpParts_RgbaPngRoundTripsPixels) {
     const auto png = netstorm::platform::EncodePngRgba(5, 3, rgba);
     CHECK(png[25] == 6 && png[24] == 8); // IHDR의 비트 깊이와 색 종류 위치다.
     std::size_t at = 8; std::vector<std::uint8_t> idat;
+    // PNG 청크를 순회하며 IDAT 자료를 이어 모은다.
     while (at + 12 <= png.size()) {
         const std::uint32_t length = (png[at] << 24) | (png[at + 1] << 16) | (png[at + 2] << 8) | png[at + 3];
         if (std::string(reinterpret_cast<const char*>(&png[at + 4]), 4) == "IDAT") idat.insert(idat.end(), png.begin() + at + 8, png.begin() + at + 8 + length);
@@ -169,6 +177,7 @@ TEST_CASE(McpParts_RgbaPngRoundTripsPixels) {
     }
     const auto raw = Inflate(idat);
     CHECK(raw.size() == (5 * 4 + 1) * 3);
+    // 각 행이 필터 0과 원본 RGBA로 이루어지는지 확인한다.
     for (std::size_t y = 0; y < 3; ++y) CHECK(raw[y * 21] == 0 && std::equal(rgba.begin() + y * 20, rgba.begin() + (y + 1) * 20, raw.begin() + y * 21 + 1));
 }
 
@@ -229,6 +238,7 @@ TEST_CASE(McpProtocol_InitializeListPingAndErrors) {
     reply = protocol.Handle(*Json::Parse(R"({"jsonrpc":"2.0","id":4,"method":"tools/list"})"), none);
     CHECK(reply);
     std::vector<std::string> names;
+    // MCP 도구마다 이름을 모으고 객체 입력 스키마와 설명이 있는지 확인한다.
     for (const auto& tool : (*reply)["result"]["tools"].Items()) { names.push_back(tool["name"].AsString()); CHECK(tool["inputSchema"]["type"].AsString() == "object" && !tool["description"].AsString().empty()); }
     CHECK(names == (std::vector<std::string>{"netstorm_status", "netstorm_report", "netstorm_watch_bridge", "netstorm_screenshot", "netstorm_input", "netstorm_wait_frames", "netstorm_record_start", "netstorm_record_stop", "netstorm_dialog", "netstorm_dialog_click", "netstorm_view", "netstorm_placement_candidates", "netstorm_quit"}));
     reply = protocol.Handle(*Json::Parse(R"({"jsonrpc":"2.0","id":5,"method":"no/such"})"), none);
@@ -287,6 +297,7 @@ TEST_CASE(McpParts_FrameRecorderWritesPngSequenceManifestAndConcat) {
     constexpr std::uint32_t width = 8, height = 6, pitch = 10;
     std::vector<std::uint8_t> pixels(static_cast<std::size_t>(pitch) * height, 0);
     std::array<std::uint8_t, 768> palette{};
+    // 색 번호와 같은 값의 회색 팔레트를 만든다.
     for (std::size_t index = 0; index < 768; ++index) palette[index] = static_cast<std::uint8_t>(index);
     const auto offer = [&](double time, std::uint8_t fill) { std::fill(pixels.begin(), pixels.end(), fill); return recorder.Offer(width, height, pitch, pixels, palette, time); };
     CHECK(offer(0.00, 1));   // 첫 프레임은 항상 받는다.

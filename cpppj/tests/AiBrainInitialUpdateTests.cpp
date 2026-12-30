@@ -6,6 +6,7 @@
 #include <filesystem>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: InitialScene.
 namespace {
 // 선택되지않은삭제/가상후속은성공으로채우지않는다.
 [[noreturn]] void InitialMissing() { throw std::logic_error("AI초기갱신선택범위밖실제하위입니다"); }
@@ -56,8 +57,11 @@ struct InitialScene {
         PlayerWorldHooks playerHooks;playerHooks.assertion=[](PlayerWorldAssertion) { InitialMissing(); };playerHooks.find=[](float,float,std::uint32_t) { return Sid{}; };playerHooks.create=[this](std::uint32_t type,std::uint32_t flags) { const auto sid=factory.Create(type,flags);Put(pool.AllocatedBytes(sid),6,nodeKinds.empty() ? 0U : 60U,2);return sid; };playerHooks.setOwner=[this](Sid sid,std::uint32_t owner) { pool.AllocatedBytes(sid)[34]=static_cast<std::uint8_t>(owner); };playerHooks.pop=[this](Sid sid,float,float,std::uint32_t) { const auto owner=pool.Slot(sid)[34];Put(records,owner*180+0x9c,sid.value);Add("J,"+std::to_string(owner)); };playerHooks.reserveRegular=[]()->bool { InitialMissing(); };playerHooks.addRegular=[](Sid,std::uint32_t,float) { InitialMissing(); };player=std::make_unique<RawPlayerWorld>(pool,post,records,state,playerHooks);
         CarrierPreDestroyHooks carrierHooks;carrierHooks.validateDamageable=[](Sid,std::uint32_t) { InitialMissing(); };carrierHooks.damageablePre=[](Sid,std::uint32_t) { InitialMissing(); };carrierHooks.dependentFound=[] { InitialMissing(); };finder=std::make_unique<RawCarrierPreDestroy>(pool,finderState,carrierHooks);
         ContainedCreateHooks createHooks;createHooks.create=[this](std::uint32_t type,std::uint32_t flags) { Add("C,"+std::to_string(type)+','+std::to_string(flags));CHECK(type==6);const auto sid=factory.CreateContained(flags);born.push_back(sid);return sid; };createHooks.notifySurface=[](Sid) { InitialMissing(); };createHooks.attach=[this](Sid sid,Sid target,std::uint32_t flags) { Add("B,"+std::to_string(sid.value)+','+std::to_string(target.value)+','+std::to_string(flags));Put(pool.AllocatedBytes(sid),4,Get(pool.Slot(target),6,2),2);Put(InitialInput(pool,target),6,sid.value,2); };create=std::make_unique<RawContainedCreate>(pool,createState,createHooks);
+        // 기술 훅에 타입 이름 검색과 진단, 삭제 처리를 시험용으로 연결한다.
         PlayerTechnologyHooks techHooks;techHooks.findType=[this](std::string_view name) { Add("F,"+Hex(std::span<const std::uint8_t>(reinterpret_cast<const std::uint8_t*>(name.data()),name.size())));for (std::size_t index=0;index<48;++index) if (name==types[index].name) return static_cast<std::int32_t>(index);return -1; };techHooks.assertion=[](PlayerTechnologyAssertion) { InitialMissing(); };techHooks.destroy=[](Sid,std::uint32_t) { InitialMissing(); };technology=std::make_unique<RawPlayerTechnology>(*player,*finder,*create,types,techHooks);
+        // 첫 할당은 seed 패턴, 이후 할당은 0으로 채우는 시험용 AI 메모리를 만들고 brain 블록을 확보한다.
         std::size_t allocation=0;memory=std::make_unique<RawAiBrainMemory>(0x13000000,[seed=input[6],allocation](std::span<std::uint8_t> bytes) mutable { for (std::size_t index=0;index<bytes.size();++index) bytes[index]=allocation ? 0 : static_cast<std::uint8_t>(index*29+seed);++allocation; });token=memory->Allocate(RawAiBrainConstructor::kBytes);builders=memory->Allocate(40);auto raw=memory->Bytes(token);
+        // brain 메모리의 지정 offset들에 시험 입력 값을 써넣는다.
         for (const auto [offset,value]:std::array<std::pair<std::size_t,std::uint32_t>,10>{{{0x260,1},{0x284,builders},{0x288,10},{0x28c,static_cast<std::uint32_t>(input[5])},{0x3b0,static_cast<std::uint32_t>(input[5])},{0x394,input[5] ? 85U : 0U},{0x390,3},{0xad8,input[5] ? 7U : 2U},{0x2d8,999},{0x290,0}}}) Put(raw,offset,value);
         if (input[5]) { Put(memory->Bytes(builders),0,99);Put(memory->Bytes(builders),4,98);Put(raw,0x398,1);Put(raw,0x39c,3); }
         // 같은600byte미초기화입력에이름/기술/새StartMoney만쓴다.

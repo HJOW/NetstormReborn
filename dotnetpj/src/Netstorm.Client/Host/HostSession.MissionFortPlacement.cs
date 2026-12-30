@@ -10,8 +10,8 @@ namespace Netstorm.Client.Host;
 /// <summary>미션 로그인 체인 뒤 게임 배치 파이프라인의 실제 장치 묶음이다.</summary>
 /// <remarks>2026-12-08 1.932에서 R6 SL-9 (d) 적재 Placement 본체용으로 추가했다.
 /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3582~3600행의 <c>ConnectGameplayPlacement</c>·<c>MayPlaceGameplay</c> 가운데
-/// bare 장면의 지역 파이프라인 갈래다. Native 저장소의 건설 전역 갈래는 다음 묶음에서 잇는다.
-/// <c>BuildMissionFortLoadHooks</c>의 Placement 몸체는 이 파이프라인이 붙은 뒤에 잇는다.</remarks>
+/// bare 장면의 지역 파이프라인 갈래다.
+/// <c>BuildMissionFortLoadHooks</c>의 Placement 단계는 이 파이프라인 조립을 전제로 한다.</remarks>
 public sealed partial class HostSession
 {
     /// <summary>미션 게임 배치의 실제 판단 파이프라인이다. 조립하기 전에는 null이다.</summary>
@@ -53,7 +53,7 @@ public sealed partial class HostSession
     /// <param name="shapes">같은 순서의 표시 셰이프 목록이다. 지형 Pop 장치와 같은 인스턴스여야 한다.</param>
     /// <remarks>2026-12-08 1.932에서 추가했다. Native 저장소가 있으면 건설 전역의 파이프라인을 빌리고,
     /// bare 장면에서는 농지 파이프라인(0.614)과 같은 세션 장치로 지역 파이프라인을 조립한다.
-    /// 동맹·충돌 실제 값은 호출 때 읽고, 건설 확정 패턴·아웃포스트 목록 결선은 다음 묶음에서 잇는다.</remarks>
+    /// 동맹·충돌 실제 값은 호출 때 읽는다.</remarks>
     public void BuildMissionFortPlacementDevices(IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions, IReadOnlyList<SquidDisplayShape> shapes)
     {
         // 묶음 인자와 중복 조립 계약이 어긋난 배치 조립을 거부한다
@@ -177,7 +177,7 @@ public sealed partial class HostSession
     /// <remarks>2026-12-08 1.934에서 R6 SL-9 (d) 적재 Cursor 본체용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3643행의 <c>cursor</c> 조립 가운데 배치 판정 갈래다.
     /// 원문 <c>game.placement.mayPlace</c>는 <c>MayPlaceGameplay</c>를 부르므로 같은 세션 파이프라인으로 잇고,
-    /// 지역·입력·음향 갈래는 호출자·R6에서 잇는다.</remarks>
+    /// 지역·입력·음향 갈래는 호출자가 잇는다.</remarks>
     public void BuildMissionFortCursorDevices(CursorPlacementHooks? placement = null)
     {
         // 배치 파이프라인이 없으면 커서 배치 판정을 연결하지 않는다
@@ -192,7 +192,7 @@ public sealed partial class HostSession
     /// <param name="query">판정할 실제 배치 질의다.</param>
     /// <returns>배치 가능하면 참이다.</returns>
     /// <remarks>2026-12-08 1.932에서 추가했다. 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3590~3600행의 <c>MayPlaceGameplay</c>다.
-    /// 건설 확정 패턴 일치는 조립 값을 쓰고 실제 확정 장치 결선은 다음 묶음에서 잇는다.</remarks>
+    /// 건설 확정 패턴 일치는 조립 값을 쓴다.</remarks>
     public bool MayPlaceMissionFortGameplay(CanonPlacementQuery query)
     {
         if (_keepIsland?.HidesPlacement(query) == true) return false; // 21차 캠페인의 가려진 구역에는 놓지 못한다. 2026-12-29 DN 2.495

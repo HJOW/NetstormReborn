@@ -165,6 +165,7 @@ public sealed class X86CursorRangeTests
         /// <summary>계산 대신 실제 경계 인수/효과와 TYPE 자료만 공급한다.</summary>
         public CursorRangeHooks Hooks()
         {
+            // float 값의 비트를 DWORD로 바꾼다.
             static uint Bits(float value) => BitConverter.SingleToUInt32Bits(value);
             return new()
             {
@@ -240,6 +241,7 @@ public sealed class X86CursorRangeTests
         {
             // 50~149와 250~251만 포함한다.
             string result = string.Empty;
+            // SID 50~149와 250~251의 슬롯 바이트를 16진 문자열로 이어 붙인다.
             for (int sid = 50; sid <= 251; sid++) if (sid < 150 || sid >= 250) result += Convert.ToHexString(Pool.Slot(sid)).ToLowerInvariant();
             return result;
         }

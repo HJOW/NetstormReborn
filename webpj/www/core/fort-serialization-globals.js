@@ -22,18 +22,28 @@ export class FortSerializationGlobals {
     #ownerSavedMask = FORT_OWNER_SAVED_MASK_INITIAL;
     #battleSavedMask = FORT_BATTLE_SAVED_MASK_INITIAL;
 
+    // 직렬화 전역 묶음의 현재 저장 형식 버전 값을 돌려준다.
     get version() { return this.#version; }
+    // 직렬화 버전 값을 32비트 부호 없는 정수로 바꿔 저장한다.
     set version(value) { this.#version = value >>> 0; }
 
+    // 객체 로딩이 중첩된 현재 깊이를 돌려준다.
     get loadingDepth() { return this.#loadingDepth; }
+    // 객체 로딩 깊이를 32비트 부호 없는 정수로 바꿔 저장한다.
     set loadingDepth(value) { this.#loadingDepth = value >>> 0; }
 
+    // Template 생성과 저장·로더가 공유하는 현재 scope 값을 돌려준다.
     get scope() { return this.#scope; }
+    // scope 값을 32비트 부호 없는 정수로 바꿔 저장한다.
     set scope(value) { this.#scope = value >>> 0; }
 
+    // 소유자(owner) 항목의 저장 여부를 거르는 비트 마스크를 돌려준다.
     get ownerSavedMask() { return this.#ownerSavedMask; }
+    // 소유자 저장 마스크를 32비트 부호 없는 정수로 바꿔 저장한다.
     set ownerSavedMask(value) { this.#ownerSavedMask = value >>> 0; }
 
+    // 전투(battle) 항목의 저장 여부를 거르는 비트 마스크를 돌려준다.
     get battleSavedMask() { return this.#battleSavedMask; }
+    // 전투 저장 마스크를 32비트 부호 없는 정수로 바꿔 저장한다.
     set battleSavedMask(value) { this.#battleSavedMask = value >>> 0; }
 }

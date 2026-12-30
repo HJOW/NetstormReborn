@@ -100,6 +100,7 @@ public sealed class DaisRegularState
     public void SetPlayerResult(uint owner, uint value)
     {
         Span<byte> destination = PlayerResultSlot(owner);
+        // 32비트 결과 값을 리틀 엔디언으로 플레이어 결과 칸에 쓴다.
         for (int index = 0; index < 4; index++) destination[index] = (byte)(value >> (8 * index));
     }
 }
@@ -130,7 +131,7 @@ public sealed class DaisChat
     public uint Status { get; set; }
 }
 
-/// <summary>RawDaisRegular.h의 생략할 수 없는 하위 효과다. 실제 기본 몸체는 후속에서 연결하고 UI/장치 경계는 caller가 공급한다.</summary>
+/// <summary>RawDaisRegular.h의 생략할 수 없는 하위 효과다. 기본 몸체와 UI/장치 경계는 caller가 공급한다.</summary>
 public sealed class DaisRegularHooks
 {
     /// <summary>같은 SquidFrame.Set의 실제 프레임/공간/표시 갱신이다.</summary>

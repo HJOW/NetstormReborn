@@ -4,6 +4,7 @@
 #include "client/ScriptCommand.h"
 #include "o/RawMissionStart.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MissionReloadRequest, MissionStageEffects 형식이 있다.
 namespace netstorm::client {
 inline constexpr std::uint32_t kMissionFirstCommand=0x02000091U; // 원본00542938의 현재 미션 첫 단계/안내 재표시 명령이다.
 inline constexpr std::uint32_t kMissionReloadCommand=0x0200008dU; // 원본00542928의 현재 미션 재생성 명령이며 데모 타이머가 일반 큐에 넣는다.

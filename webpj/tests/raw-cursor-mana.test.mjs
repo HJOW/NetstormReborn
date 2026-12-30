@@ -25,8 +25,11 @@ import {
 
 // 원본 관측 fixture 이다. 없으면 해당 검사를 건너뛴다. (2026-11-15 WB04-E549)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 커서 마나 처리의 원본 관측 행이다.
 const manaRows = fixture('cursor-mana-x86.tsv');
+// 커서 마나 표시의 원본 관측 행이다.
 const manaDisplayRows = fixture('cursor-mana-display-x86.tsv');
+// 마나 볼트 표시의 원본 관측 행이다.
 const boltDisplayRows = fixture('mana-bolt-display-x86.tsv');
 // 원본 DWORD 목록만 읽으며 기대 출력을 호스트 수식으로 생성하지 않는다. (2026-11-15 WB04-E549)
 const numbers = (value) => value.split(',').map((field) => Number(field) >>> 0);
@@ -42,6 +45,7 @@ function inputTime(input, index) {
 
 // 외부 가상 경계만 독립 입력으로 공급하고 생성/이동/이벤트/삭제의 분기는 실제 모듈 몸체가 계산하는 장면이다(cpppj ManaScene). (2026-11-15 WB04-E549)
 class ManaScene {
+    // SID 풀·타입 표·프로세스 시계 등 커서 마나 검사 장면의 상태를 만든다.
     constructor() {
         this.pool = new SidPool(24000, { server: false });
         this.types = Array.from({ length: 188 }, () => ({ theme: 0, footX: 0, footY: 0 }));
@@ -167,6 +171,7 @@ class ManaScene {
     // 같은 실제 몸체에 저장 입력의 단일/연속 호출을 재생한다.
     run(logic) {
         const input = this.input;
+        // 마나 프로세스를 한 프레임 실행하고 결과 상태를 기록한다.
         const frame = () => {
             logic.frame(this.fields, () => { this.event('K', [0]); logic.destroy(this.fields, 1); });
             this.snapshot();
@@ -195,6 +200,7 @@ class ManaScene {
     // 전체 현재 raw 31슬롯을 원문과 같은 순서로 읽는다.
     rawSnapshot() {
         let result = '';
+        // SID 50..79 와 150 의 슬롯 바이트를 16진 문자열로 이어 붙인다.
         for (let sid = 50; sid <= 150; sid += 1) if (sid < 80 || sid === 150) result += hex(this.pool.slot(sid));
         return result;
     }
@@ -495,6 +501,7 @@ function frameInput(scene, { rect = 0, count = 0, side = 1, radius = 0, limit = 
     put(bytes, 0x8c, floatToBits(limit));
     view.setFloat64(0xc0, last, true);
     view.setFloat64(0xd0, 0, true);
+    // 커서 필드 12 위치부터 30개 DWORD 칸에 SID 50..79 를 채운다.
     for (let index = 0; index < 30; index += 1) put(bytes, 12 + 4 * index, 50 + index);
     scene.clock.now = now;
 }
@@ -579,7 +586,9 @@ test('RawCursorMana: 원형 프레임이 중심 조회마다 현재 부모를 �
 });
 
 test('RawCursorMana: 사각 프레임의 float 델타 저장·삭제 경계·위상 범위·음수 절반 개수', { skip: !manaRows && '원본 fixture 없음' }, () => {
+    // 지정한 SID 들과 부모 150 을 주어진 좌표에 배치한다.
     const setSlots = (scene, positions) => {
+        // 위치 목록의 각 SID 를 해당 x·y 좌표에 배치한다.
         for (const [sid, x, y] of positions) placeAt(scene, sid, x, y);
         placeAt(scene, 150, positions.parentX, positions.parentY);
     };
@@ -589,6 +598,7 @@ test('RawCursorMana: 사각 프레임의 float 델타 저장·삭제 경계·위
     put(scene.fields.bytes, 0xbc, floatToBits(0));
     put(scene.fields.bytes, 0xb8, floatToBits(0));
     placeAt(scene, 150, 16777216, 16777216);
+    // 표시 객체 SID 50..53 을 (0.5, 0.5) 에 놓는다.
     for (const sid of [50, 51, 52, 53]) placeAt(scene, sid, 0.5, 0.5);
     runFrameOnce(scene);
     const invalid = `${floatToBits(1)}:${floatToBits(1)}`;

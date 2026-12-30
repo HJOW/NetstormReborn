@@ -4,6 +4,7 @@
 #include "o/RawCanonPlacement.h"
 #include "o/SpStore.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiCollectorsGlobals, AiCollectorsHooks, RawAiCollectors 형식이 있다.
 namespace netstorm::o {
 // 같은 원본 현재 시각/로컬 소유자/무효 그래프를 읽는다.
 struct AiCollectorsGlobals {

@@ -80,12 +80,15 @@ function required(hook) {
 
 // 원본 DWORD 덧셈·뺄셈·곱셈의 하위 32비트(signed)이다. (2026-11-13 WB04-E387)
 const add = (a, b) => (a + b) | 0;
+// 원본처럼 32비트 부호 있는 정수로 감기는 뺄셈이다.
 const sub = (a, b) => (a - b) | 0;
+// 원본처럼 결과의 하위 32비트만 남기는 곱셈이다.
 const mul = (a, b) => Math.imul(a, b);
 
 // 슬롯의 비정렬 little endian 필드(1~4바이트)를 읽는다. (2026-11-13 WB04-E387)
 function readField(raw, offset, width) {
     let value = 0;
+    // 지정한 폭의 바이트를 낮은 자리부터 합쳐 정수 값을 만든다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value;
 }
@@ -186,6 +189,7 @@ export class PreviewDraw {
             const firstY = wy - truncate(wy) < 0.5 ? -1 : 0;
             // 원본은 행을 먼저 순회하고 표는 열*12+행으로 읽는다. 빈/퇴화 사각형도 출력 경계에 전달한다.
             for (let row = firstY; row <= record.footY; row += 1) {
+                // 현재 행에서 첫 열부터 발 위치 열까지 훑으며 표시된 격자 칸을 처리한다.
                 for (let column = firstX; column <= record.footX; column += 1) {
                     const cellIndex = (column + 1) * 12 + row + 1;
                     if (cellIndex < 0 || cellIndex >= s.grid.length) throw new RangeError('Preview Draw grid index');
@@ -322,12 +326,15 @@ export class PreviewPixelTarget {
                 if (y < clip.top || y >= clip.bottom) return;
                 const low = Math.max(Math.min(rect.left, right), clip.left);
                 const high = Math.min(Math.max(rect.left, right), clip.right - 1);
+                // clip 안에 드는 가로선 구간의 픽셀을 지정 색으로 채운다.
                 for (let x = low; x <= high; x += 1) pixels[y * pitch + x] = color;
             };
+            // 지정한 x 위치에 clip 범위 안의 세로선을 그리는 함수다.
             const vertical = (x) => {
                 if (x < clip.left || x >= clip.right) return;
                 const low = Math.max(Math.min(rect.top, bottom), clip.top);
                 const high = Math.min(Math.max(rect.top, bottom), clip.bottom - 1);
+                // clip 안에 드는 세로선 구간의 픽셀을 지정 색으로 채운다.
                 for (let y = low; y <= high; y += 1) pixels[y * pitch + x] = color;
             };
             horizontal(rect.top);
@@ -340,6 +347,7 @@ export class PreviewPixelTarget {
         if (visible.left >= visible.right || visible.top >= visible.bottom) return;
         // 장치 밖 좌표를 건드리지 않고 현재 dirty 의 실제 픽셀만 갱신한다.
         for (let y = visible.top; y < visible.bottom; y += 1) {
+            // 보이는 영역의 한 행에서 x와 y의 홀짝이 다른 픽셀만 칠해 체크무늬를 만든다.
             for (let x = visible.left; x < visible.right; x += 1) {
                 if ((x ^ y) & 1) pixels[y * pitch + x] = color;
             }

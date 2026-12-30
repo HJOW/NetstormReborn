@@ -17,6 +17,7 @@ public static class CreateAtInput
         int end = name.IndexOf('\0');
         string head = end < 0 ? name : name.Substring(0, end);
         char[] lowered = new char[head.Length];
+        // 명령 이름의 첫 부분을 ASCII 소문자로 바꾼다.
         for (int index = 0; index < head.Length; index++)
         {
             char value = head[index];

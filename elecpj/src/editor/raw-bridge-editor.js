@@ -57,6 +57,7 @@ export class RawBridgeEditor {
     // 각20/40 판정에서 flags2와 TYPE를 재조회하되 프레임은 frames getter 전에 보관한다.
     cycle(sid) {
         this.#pool.physical(sid); // sid0도 물리 범위 안이면 마지막 Hard 하위에 전달한다.
+        // 다리 객체의 현재 프레임에 지정 플래그가 있는지 판정하는 함수이다.
         const marked = (mask) => {
             if (!sid || !(need(this.#hooks.flags2)(sid) & 4)) return false;
             const raw = this.#pool.physical(sid), value = frame(raw) >>> 0, codes = need(this.#hooks.frames)(raw[10]);

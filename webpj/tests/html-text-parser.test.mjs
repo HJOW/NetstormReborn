@@ -41,6 +41,7 @@ test('HTML 기본 변환: 실제 10.78 본문 408행의 출력·커서·조건 �
 
 test('HTML 기본 변환: 원본 배경 80BYTE 648행의 출력·상태와 짧은 덮어쓰기의 뒤쪽 보존이 일치한다', () => {
     const table = rows('html-background-x86.tsv'); assert.equal(table.length, 648);
+    // 배경 관측 648행마다 초기 배경을 깔고 변환 출력과 상태를 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 14, `행 ${index}`);
         const seed = Buffer.from(row[0], 'hex'); assert.equal(seed.length, HTML_BACKGROUND_SIZE);

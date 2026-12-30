@@ -2,6 +2,7 @@
 #include "RawSceneSupport.h"
 #include "o/RawEnergySupply.h"
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: SortScene.
 namespace {
 // 독립 입력의 DWORD 비트를 원래 순서대로 읽는다.
 std::vector<std::uint32_t> SortNumbers(std::string_view text) { std::vector<std::uint32_t> result;for (const auto& value:Split(text,',')) result.push_back(Number(value));return result; }

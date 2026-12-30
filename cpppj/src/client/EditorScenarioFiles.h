@@ -27,6 +27,7 @@ struct EditorScenarioOpened {
     std::optional<std::vector<std::uint8_t>> baseline; // 동시 수정/삭제를 감지할 최초 바이트다.
     bool deleted{}; // 명시 삭제된 English를 사용자가 다시 작성하려는 임시 문서다.
 };
+// 편집기 작업 공간의 시나리오 선택, 생성, 충돌 검사, 저장을 담당하는 클래스이다.
 class EditorScenarioFiles {
 public:
     explicit EditorScenarioFiles(EditorScenarioFileHooks hooks); // 생성만으로 파일을 읽거나 쓰지 않는다.
@@ -41,5 +42,6 @@ private:
 };
 // 현재 Config를 별도 Registry에 복제하여 전역 변경 없이 경로와 staged mission 실효값을 계산한다.
 EditorScenarioPaths ResolveEditorScenarioPaths(o::ConfigInterface& config,std::string_view map);
+// 문서 값과 설정 상속을 반영한 시나리오 필드의 실효값을 돌려준다.
 std::string ResolveEditorScenarioField(o::ConfigInterface& config,const ScenarioDocument& document,std::string_view key);
 }

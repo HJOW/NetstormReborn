@@ -6,6 +6,7 @@
 #include <tuple>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CollectorsInput.
 namespace {
 // 실제 본체/목록/사제와 원본 난수에 명시 하위 효과를 연결한다.
 struct CollectorsInput {

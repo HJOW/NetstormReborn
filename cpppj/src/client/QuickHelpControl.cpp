@@ -7,7 +7,9 @@
 #include <new>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 QuickHelpPopupState, QuickHelpHistory 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, CText, Node 등.
 namespace {
 constexpr std::uint32_t kHelp=0x02000017,kRequest=0x02000057,kLink=0x02000025,kButton=0x0200002c; // 실제 PE의 Help/요청/링크/버튼 명령이다.
 constexpr std::uint32_t kCommandMask=0x03ffffff,kRelease=0x80000000,kLeft=0x10000,kRight=0x20000; // 원본 사건 종류와 키 해제 비트다.

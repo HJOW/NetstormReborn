@@ -16,6 +16,7 @@ void Require(bool value,const char* text) { if (!value) throw std::runtime_error
 void Fill(Screen& screen) { auto* pixels=screen.Lock();std::fill_n(pixels,std::size_t(screen.Pitch())*screen.Height(),kUntouched);screen.Unlock(); } // 같은 실제 DIB에만 초기 표면 입력을 쓴다.
 std::uint64_t Pixels(Screen& screen) { auto* pixels=screen.Lock();std::uint64_t hash=14695981039346656037ULL;for (std::size_t index=0;index<std::size_t(screen.Pitch())*screen.Height();++index) { hash^=pixels[index];hash*=1099511628211ULL; }screen.Unlock();return hash; } // 실제 잠근 표면 전체를 식별한다.
 bool Same(ScreenRect first,ScreenRect second) { return first.left==second.left && first.top==second.top && first.right==second.right && first.bottom==second.bottom; } // 네 exclusive clip 값을 비교한다.
+// 구름 캐시를 타일로 그린 화면을 픽셀별 원본 좌표와 비교한다.
 void Verify(Client& client,const std::array<std::uint32_t,6>& area,bool partial,const std::array<std::uint32_t,512>& rows) {
     auto& screen=client.GetScreen();auto cloud=client.KencloudGlobals();const auto source=cloud->Memory(cloud->Globals().cache);const auto* pixels=screen.Lock();std::size_t different{};
     for (int y=0;y<screen.Height();++y) for (int x=0;x<screen.Width();++x) { // 원시 타일 함수 대신 독립적인 각 대상 픽셀의 source 좌표로 비교한다.
@@ -23,6 +24,7 @@ void Verify(Client& client,const std::array<std::uint32_t,6>& area,bool partial,
     }
     screen.Unlock();Require(!different,"실제 구름 Screen 픽셀 불일치");
 }
+// 구름의 현재 캐시·위상·dirty 상태를 태그와 함께 출력한다.
 void Observe(std::ofstream& output,Client& client,const char* tag) {
     auto cloud=client.KencloudGlobals();const auto g=cloud->Globals();const auto state=cloud->State();output<<tag<<'\t'<<g.cache<<'\t'<<g.phase<<'\t'<<g.allDirty<<'\t'<<g.partialDirty<<'\t'<<std::count_if(g.dirtyRows.begin(),g.dirtyRows.end(),[](auto value) { return value!=0; })<<'\t'<<std::count_if(state.begin(),state.begin()+512,[](auto value) { return value!=0; })<<'\t'<<client.RandomGlobals()->Game().State()<<'\t'<<Pixels(client.GetScreen())<<'\t'<<client.GetScreen().Width()<<'\t'<<client.GetScreen().Height()<<'\n';output.flush(); // 중단 뒤에도 앞선 효과를 보존한다.
 }

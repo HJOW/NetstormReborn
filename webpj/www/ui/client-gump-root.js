@@ -137,6 +137,7 @@ export class ClientGumpRoot {
         const root = this.#life.currentDialog || this.#events.pickTopLevel(point); // 같은 현재 UI 선택 결과다.
         if (!root) return empty();
         let visits = 0; // 손상된 트리의 전체 방문 한도다.
+        // 노드와 자식을 훑어 누른 점의 길게 누르기 대상을 찾는 재귀 함수다.
         const visit = (token) => {
             if (++visits > GUMP_REGISTRY_CAPACITY) throw new Error('길게 누르기 UI 트리 순환/한도 초과');
             const node = this.node(token); // 조회 시점의 같은 노드다.
@@ -198,6 +199,7 @@ export class ClientGumpRoot {
     // World보다 먼저 살아 있는 Form 부착 노드를 지우고 실제 반납을 마친다.
     // 노드가 소유한 도움말 문자열 포인터를 반납하는 장치를 등록한다: (포인터) => 반납했으면 true. 노드 삭제 때 문구·주제 포인터가 이 장치로 간다. (2026-11-22 WB04-E1236)
     bindTextRelease(release) { this.#live(); if (typeof release !== 'function') throw new TypeError('Gump 문자열 반납 장치 필요'); this.#textRelease = release; }
+    // Form 장치가 연결돼 있으면 살아 있는 노드들의 Form 자원을 반납한다.
     releaseFormHost() {
         this.#live(); if (!this.#formHost) return;
         // Kill이 자식을 함께 예약하므로 매 방문 때 삭제 상태를 다시 확인한다.

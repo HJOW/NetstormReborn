@@ -1,6 +1,7 @@
 #include "client/WindowTitle.h"
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RefreshWindowTitle 함수가 있다.
 namespace netstorm::client {
 // 편집→일반 요새→demo/test/일반 미션 순서와 readonly의 별도 설정 조회를 보존한다.
 void RefreshWindowTitle(const WindowTitleState& state,const WindowTitleHooks& hooks) {

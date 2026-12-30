@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawBombEffectTimer.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BombTimerReceiveHooks 형식이 있다.
 namespace netstorm::o {
 // 41e280은 현재 선언 길이를 헤더에 쓰며 실제 반환 길이로 헤더를 덮어쓰지 않는다.
 std::uint32_t WriteBombTimerPacket(const BombEffectTimerFields& fields,Sid form,Sid parent,std::span<std::uint8_t> packet,std::uint32_t declaredLength,std::uint8_t protocol=1,std::uint8_t message=0x7d);

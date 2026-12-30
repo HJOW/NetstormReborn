@@ -5,6 +5,7 @@
 #include "o/RiftType.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestPrayerType, PriestPrayerHooks, RawPriestPrayer 형식이 있다.
 namespace netstorm::o {
 // 원본 TYPE+1bc와118의 현재 정수 속성이다.
 struct PriestPrayerType {

@@ -48,6 +48,7 @@ function hooksFor(scene) {
 test('섬 삭제 훅: 원본 10.78 IslandPre/SurfacePost 520행의 호출 순서·인자가 같고 풀은 변하지 않는다', { skip: !rows && '원본 fixture 없음' }, () => {
     const scene = new Scene();
     const counts = { IslandPre: 0, SurfacePost: 0 };
+    // 관측 행마다 장면을 준비해 섬 받침 삭제 훅을 실행하고 대조한다.
     for (const row of observations) {
         assert.equal(row.length, 6);
         const kind = row[0];
@@ -115,6 +116,7 @@ test('섬 삭제 훅 계약: 실제 프로세스 계층에서 받침이 사라�
     Object.assign(types[islandType], { flags1: 0x28000003, flags2: 0x01000000, footX: 3, footY: 3 });
     // 합성 프레임 표: 번호 1 이 K(동서), 2 가 A(네 방향)다.
     const frames = types.map(() => []);
+    // 다리, 섬 받침, 섬 타입에 합성 프레임 표를 넣는다.
     for (const number of [bridgeType, isleType, islandType]) frames[number] = framesFor(0);
     // 객체를 직접 배치한다: 가상 표 기록값, 타입, 위치, 프레임, 해시 체인. 할당 직후의 void 상태는 지운다.
     const place = (type, x, y, frame, level, state) => {

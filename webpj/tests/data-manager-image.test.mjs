@@ -25,12 +25,15 @@ const FIXTURE = resolve(dirname(fileURLToPath(import.meta.url)), '../../cpppj/te
 
 // 비정렬 DWORD 읽기/쓰기이다. (2026-11-11 WB04-E284)
 const get = (bytes, at) => (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)) >>> 0;
+// 지정 위치에 DWORD 를 little endian 으로 쓴다.
 function put(bytes, at, value) {
+    // 낮은 바이트부터 4바이트를 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) bytes[at + index] = (value >>> (index * 8)) & 255;
 }
 
 // 소문자 16진수 표기이다. (2026-11-11 WB04-E284)
 const bytesHex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+// 문자열의 각 글자를 1바이트로 본 16진 표기를 만든다.
 const textHex = (text) => bytesHex(Uint8Array.from(text, (char) => char.charCodeAt(0)));
 
 // 반복 표기 `~값x개수~` 까지 모든 바이트를 복원한다. (2026-11-11 WB04-E284)
@@ -49,6 +52,7 @@ function readBytes(text) {
         if (end < 0 || separator < 0 || separator >= end) throw new Error('파일 읽기 원문의 반복 표기 누락');
         const value = Number.parseInt(text.slice(at + 1, separator), 16);
         const count = Number.parseInt(text.slice(separator + 1, end), 10);
+        // 반복 표기의 값을 지정 횟수만큼 덧붙인다.
         for (let index = 0; index < count; index += 1) out.push(value);
         at = end + 1;
     }
@@ -210,6 +214,7 @@ test('DataManager 이미지: 이름 표 조회가 먼저이고 시작 pos 진단
 test('Template 파일 서명: 논리 end 1 에서도 두 BYTE 를 읽고 signed 타입 수·FE 정확 비교를 따르며 manager 의 두 DWORD 외 보호 영역을 건드리지 않는다', () => {
     // FE 이외의 값과 signed 음수는 원본의 서로 다른 비교를 통과한다.
     for (const flag of [0, 0xfe, 0xff]) {
+        // 개수 -1, 255, 256 을 차례로 넣어 음수와 경계 개수의 처리를 검사한다.
         for (const count of [-1, 255, 256]) {
             const bytes = new Uint8Array(292).fill(0xa7);
             const manager = bytes.subarray(8, 284);
@@ -370,6 +375,7 @@ test('DataManager mark 계약: end < pos 진단은 signed 이고 mark 길이는 
     // MarkPosition: signed end(−1) < pos(1) 이면 진단, pos 가 0x80000000(음수)이면 end 1 은 작지 않아 진단이 없다.
     const kinds = [];
     const hooks = { assertion: (kind) => kinds.push(kind) };
+    // 위치·끝·표시값을 가진 20바이트 stream 입력을 만드는 도우미이다.
     const make = (pos, end, mark = 0xffffffff) => {
         const source = new Uint8Array(20);
         put(source, 4, pos);
@@ -475,6 +481,7 @@ test('Template 파일 서명 계약: data 만 있고 end 가 0 이면 false 이�
     put(source, 0, 0);
     put(source, 8, 1);
     assert.equal(readTemplateFileSignature(manager, source, {}), false); // data 0
+    // 너무 작은 manager 크기는 RangeError 로 거부되는지 확인한다.
     for (const size of [0, 12, 275]) assert.ok(throws(() => readTemplateFileSignature(new Uint8Array(size), source, {}), RangeError), `크기 ${size}`);
     assert.ok(manager.every((byte) => byte === 0));
 });

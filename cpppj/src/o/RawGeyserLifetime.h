@@ -1,6 +1,7 @@
 // 간헐천의 실제485580 전처리와485540 후처리를 기존 Damageable 수명에 연결한다.
 #pragma once
 #include "o/SquidPostPop.h"
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GeyserLifetimeHooks, RawGeyserLifetime 형식이 있다.
 namespace netstorm::o {
 // 가상 기본 프레임/표시와 큰 AI·섬·공통 수명 효과의 실제 경계다.
 struct GeyserLifetimeHooks {

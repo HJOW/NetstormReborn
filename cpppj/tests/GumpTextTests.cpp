@@ -11,6 +11,7 @@
 #include <fstream>
 #include <memory>
 
+// 이 파일 안에서만 쓰는 도우미다: FontFixture, StoneScene.
 namespace {
 using namespace netstorm::test::gumpraw;
 // 검사 전용 파일 이름의 원본 슬롯 높이/굵기/스타일 문자열이다. 실제 원본 폴더에는 쓰지 않는다.

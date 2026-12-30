@@ -17,26 +17,38 @@ import { MAIN_MENU_ACTIVITY_EVENT, MAIN_MENU_DEMO_COMMAND, handleMainMenuActivit
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E33)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// CreateAt 입력의 원본 관측 행으로, fixture 파일이 없으면 비어 있다.
 const createRows = fixture('create-at-input-x86.tsv');
+// CreateAt 이름표(이름→번호)의 원본 관측 행이다.
 const nameRows = fixture('create-at-names-x86.tsv');
+// MoveDialog의 원본 관측 행이다.
 const moveRows = fixture('move-dialog-x86.tsv');
+// 영상 SDK 타이머의 원본 관측 행이다.
 const timerRows = fixture('movie-timer-x86.tsv');
+// 인트로 영상 감지(IntroMenu)의 원본 관측 행이다.
 const introRows = fixture('intro-menu-x86.tsv');
+// 메인 메뉴 무활동 감시의 원본 관측 행이다.
 const activityRows = fixture('main-menu-activity-x86.tsv');
 
 // 원문 DWORD 읽기(감김), signed 변환, 바이트 16진 복원, 8자리 16진이다. (2026-11-08 WB04-E33)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 32비트 값을 부호 있는 정수로 해석해 돌려준다.
 const signed = (value) => value | 0;
+// 32비트 값을 부호 없는 정수로 바꿔 돌려준다.
 const bits = (value) => value >>> 0;
+// 16진 문자열을 원문 바이트 문자열로 바꾸며 '-'는 빈 문자열이다.
 const hexToText = (hex) => (hex === '-' ? '' : Buffer.from(hex, 'hex').toString('latin1'));
+// 32비트 값을 8자리 16진 문자열로 만들어 돌려준다.
 const hex8 = (value) => (value >>> 0).toString(16).padStart(8, '0');
 // 64비트 패턴과 double 사이 변환이다. (2026-11-08 WB04-E33)
 const doubleOf = (text) => { const view = new DataView(new ArrayBuffer(8)); view.setBigUint64(0, BigInt(text), true); return view.getFloat64(0, true); };
+// double 값의 64비트 패턴을 십진 문자열로 돌려준다.
 const doubleBits = (value) => { const view = new DataView(new ArrayBuffer(8)); view.setFloat64(0, value, true); return view.getBigUint64(0, true).toString(); };
 
 // Guide/Gump 소비는 원문처럼 일반 명령 분배보다 먼저 적용한다.
 test('CreateAt 입력: 원본10.78 408행(두 인자·권한·정지/Console·상위 플래그)', { skip: !createRows && '원본 fixture 없음' }, () => {
     assert.equal(createRows.length, 408);
+    // CreateAt 입력 관측 행마다 조건에 맞춰 분배해 호출 기록을 원본과 비교한다.
     for (const row of createRows) {
         assert.equal(row.length, 13);
         let trace = '';
@@ -51,6 +63,7 @@ test('CreateAt 입력: 원본10.78 408행(두 인자·권한·정지/Console·�
 // 이름→번호 대응만 읽는다(문자열 고리와 큐 예약은 대본 큐 단위에서).
 test('CreateAt 입력: 이름표 15행의 이름→번호와 첫 NUL', { skip: !nameRows && '원본 fixture 없음' }, () => {
     assert.equal(nameRows.length, 15);
+    // 이름표 행마다 이름을 스크립트 코드로 바꾼 값이 원본 번호와 같은지 확인한다.
     for (const row of nameRows) {
         assert.equal(row.length, 9);
         const name = hexToText(row[1]).split(',')[0];
@@ -87,6 +100,7 @@ test('DetonateBomb 입력: 뗌·낮은 WORD 0·선택된 가상 6c', () => {
 // 문자열·화면·창 치수·현재 포인터 변경을 독립 원문과 대조한다.
 test('MoveDialog: 원본10.78 73행(b/t/r/l 순서·float 저장·Push 뒤 화면 크기·Attach 순서)', { skip: !moveRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // MoveDialog 관측 행마다 입력 8값으로 실행해 저장 바이트와 호출 순서를 비교한다.
     for (const row of moveRows) {
         assert.equal(row.length, 4);
         const values = row[1].split(',').map(number);
@@ -131,6 +145,7 @@ test('MoveDialog: 노드 없음은 장치 비요구, 장치 누락은 거부', (
 // 최초 기한·대기·late 재설정·ready/fast·간격 0·DWORD 감김을 실제 SDK 관측과 대조한다.
 test('MovieTimer: 원본10.78 SDK 14행(최초 기한·대기·late 재설정·ready/fast·간격 0·감김)', { skip: !timerRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 타이머 관측 행마다 상태를 구성해 갱신하고 결과 상태와 호출을 대조한다.
     for (const row of timerRows) {
         assert.equal(row.length, 9);
         const state = { fast: number(row[0]), ready: number(row[1]), due: number(row[2]), interval: number(row[3]) };
@@ -156,6 +171,7 @@ test('MovieTimer: 원본10.78 SDK 14행(최초 기한·대기·late 재설정·r
 // 원문 00435de0 의 독립 CPU 관측 84행을 같은 명시 파일 장치로 재생해 전역/반환/조회 횟수를 대조한다.
 test('IntroMenu: 원본10.78 감지 84행(선행 0·빈 경로·첫 NUL·출처 정규화)', { skip: !introRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 인트로 감지 관측 행마다 holder와 외부 응답을 주고 결과를 원본과 비교한다.
     for (const row of introRows) {
         assert.equal(row.length, 6);
         const holder = { value: number(row[2]) };
@@ -173,6 +189,7 @@ test('IntroMenu: 감지 계약과 PlayIntro 입력의 State 예약', () => {
     const holder = { value: 7 };
     assert.equal(detectIntroMovie(holder, () => '', undefined), 0);
     assert.equal(holder.value, 0);
+    // 탐지 함수가 돌려주는 여러 출처 값에 대해 0이 아니면 1로 정규화되는지 확인한다.
     for (const source of [0, 1, 2, 3, 4, 5, 0xffffffff]) {
         holder.value = 77;
         let calls = 0;
@@ -199,6 +216,7 @@ test('IntroMenu: 감지 계약과 PlayIntro 입력의 State 예약', () => {
 // 독립 CPU 기대값 1944행의 double 비트·포인터·helper 호출 순서 전체를 재생한다.
 test('MainMenuActivity: 원본10.78 1944행(double 비트·포인터·helper 호출 순서)', { skip: !activityRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 무활동 감시 관측 행마다 기한과 포인터 상태를 만들어 실행 결과를 대조한다.
     for (const row of activityRows) {
         assert.equal(row.length, 13);
         const state = { deadline: doubleOf(row[6]), pointer: { x: 0, y: 0 } };

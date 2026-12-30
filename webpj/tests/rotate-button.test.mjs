@@ -19,7 +19,9 @@ function fakeRoot() {
 }
 
 test('회전 버튼은 패턴을 가진 다리·방향 유닛 타입에서만 필요하다', () => {
+    // 패턴을 가진 타입은 회전 가능으로 판정하는지 확인한다.
     for (const type of PATTERN_TYPES) assert.equal(canonTypeRotates(type, PATTERN_TYPES), true);
+    // 패턴이 없는 타입은 회전 버튼이 필요 없는지 확인한다.
     for (const type of [70, 116, 154, 160]) assert.equal(canonTypeRotates(type, PATTERN_TYPES), false);
 });
 

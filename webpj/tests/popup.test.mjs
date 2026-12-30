@@ -48,9 +48,11 @@ function fakeStorage(initial = {}) {
 test('설정: 기본값·값 검증·토글·통지', () => {
     const changes = [];
     const settings = new Settings({ onChange: (key, value, previous) => changes.push([key, value, previous]) });
+    // 설정 전체 스냅샷의 기대 기본값이다. 시작 창·스커미시 설정 키까지 모두 비교한다.
     // (2026-10-30 WB03-J: 시작 창이 쓰는 welcomeGiven·tipNumber 를 기본값 0 으로 추가했다. 원본 setup.cfg 기본값과 같다.)
     // (2026-11-20 WB04-E1102: 스커미시 설정 키 16개와 text 종류를 더했다.)
     const skirmish = { skirmishAiCount: 1, skirmishBans: '' };
+    // 스커미시 AI 2~8번의 기본 난이도와 동맹 설정을 기대값에 채운다.
     for (let owner = 2; owner <= 8; owner += 1) { skirmish[`skirmishAi${owner}Diff`] = 2; skirmish[`skirmishAi${owner}Ally`] = 0; }
     assert.deepEqual(settings.snapshot(), { sound: 1, music: 1, playWind: 1, swapLeftRightSpeakers: 0, soundVolume: 5, musicVolume: 5, edgeScroll: 1, autoDemo: 1, tellTips: 1, longPressRightClick: 1, longPressRightClickMs: 1500, useBanners: 0, rotmode: 0, frameQuality: 0, language: 0, difficulty: 0, difficultyVeryEasyUnlocked: 0, difficultyVeryHardUnlocked: 0, welcomeGiven: 0, tipNumber: 0, ...skirmish });
     // text 종류는 영숫자·밑줄·쉼표만의 200자 이하 문자열을 받는다.
@@ -330,12 +332,14 @@ function renderPopup(popup, width = SCREEN.width, height = SCREEN.height) {
     surface.tile(resources.clouds);
     popup.draw(surface);
     const rgb = new Uint8Array(width * height * 3);
+    // 팔레트 번호 화면의 모든 픽셀을 RGB 로 바꾼다.
     for (let index = 0; index < width * height; index += 1) rgb.set(resources.palette.rgb.subarray(surface.pixels[index] * 3, surface.pixels[index] * 3 + 3), index * 3);
     return { rgb, width, height };
 }
 
 // 흰 글자·파란 켜짐 표시 판정이다. 흰색은 채널 최솟값 ≥ 215, 켜짐 표시는 파란색이 빨강보다 크게 우세한 픽셀이다. (2026-10-29 WB03-F)
 const isWhite = (buffer, offset) => Math.min(buffer[offset], buffer[offset + 1], buffer[offset + 2]) >= 215;
+// 픽셀이 파란색 켜짐 표시인지 판정한다.
 const isBlue = (buffer, offset) => buffer[offset + 2] > buffer[offset] + 35 && buffer[offset + 2] > buffer[offset + 1] + 10;
 
 // 스크린샷과의 대조: 크기·위치(원점 탐색의 유일성)·흰 글자 마스크·켜짐 표시 마스크이다. 팝업 영역만 비교하며 가장 좋은 클라이언트 원점을 찾는다. (2026-10-29 WB03-F)
@@ -346,11 +350,13 @@ function compareWithScreenshot(rendered, bounds, file, t) {
         return null;
     }
     const shot = decodePng(shotPath);
+    // 지정 원점에서 팝업 영역과 스크린샷의 평균 색 차이를 구하는 함수이다.
     const diff = (originX, originY) => {
         let sum = 0;
         let count = 0;
         // 팝업 영역의 모든 픽셀을 비교한다.
         for (let y = bounds.top; y < bounds.bottom; y += 1) {
+            // 행의 각 픽셀에 대해 RGB 절대 차를 누적한다.
             for (let x = bounds.left; x < bounds.right; x += 1) {
                 const s = ((y + originY) * shot.width + x + originX) * 3;
                 const d = (y * rendered.width + x) * 3;
@@ -375,7 +381,9 @@ function compareWithScreenshot(rendered, bounds, file, t) {
     const ratio = (isMask, area = bounds) => {
         let both = 0;
         let either = 0;
+        // 영역의 행을 돌며 스크린샷과 렌더 결과의 마스크 겹침을 센다.
         for (let y = area.top; y < area.bottom; y += 1) {
+            // 한 행의 픽셀마다 두 마스크의 교집합과 합집합을 센다.
             for (let x = area.left; x < area.right; x += 1) {
                 const inShot = isMask(shot.rgb, ((y + best.originY) * shot.width + x + best.originX) * 3);
                 const inRendered = isMask(rendered.rgb, (y * rendered.width + x) * 3);
@@ -463,6 +471,7 @@ test('메인 메뉴 연결: 위치 전달 · 모달 입력 · 대화상자·크�
     const popupBounds = popup.levels[0].list.bounds();
     // 팝업 영역 안에서 달라진 픽셀이 대부분이다(한 픽셀은 우연히 같을 수 있어 개수로 확인한다).
     let changed = 0;
+    // 팝업 영역에서 펼치기 전후에 달라진 픽셀 수를 센다.
     for (let y = popupBounds.top; y < popupBounds.bottom; y += 1) for (let x = popupBounds.left; x < popupBounds.right; x += 1) if (before.pixels[y * 1024 + x] !== after.pixels[y * 1024 + x]) changed += 1;
     assert.ok(changed > 1000, `펼침 메뉴가 그려지지 않았습니다(달라진 픽셀 ${changed})`);
     // 팝업 밖의 다른 버튼을 눌러도 버튼은 눌리지 않고 메뉴만 닫힌다.
@@ -545,6 +554,7 @@ function fakeAudioContext() {
 // 원본 승리·패배 음악은 한 번만 재생하고 이전 소스의 지연 종료는 새 곡을 보존한다.
 test('AudioSystem: 결과 음악 단회 재생과 이전 소스 종료', async () => {
     const context = fakeAudioContext(), audio = new AudioSystem(context);
+    // 메뉴·승리·패배 음악 세 개를 미리 불러온다.
     for (const name of ['ser22.mus', 'fanfare.mus', 'defeat.mus']) await audio.loadMusic(name, new Uint8Array(4));
     audio.playMusic('ser22.mus'); const menu = audio.musicSource; assert.equal(menu.loop, true);
     audio.playMusic('FANFARE.MUS'); const fanfare = audio.musicSource; assert.equal(fanfare.loop, false);

@@ -2,6 +2,7 @@
 #include "RawSceneSupport.h"
 #include "o/RawCanonPixelShape.h"
 
+// 이 파일 안에서만 쓰는 도우미다: InputFrames, Short, Header 등.
 namespace {
 using namespace netstorm::test::rawscene;
 // 실제 타입 전역의 패턴 번호와 마지막 비패턴 사제 번호다.

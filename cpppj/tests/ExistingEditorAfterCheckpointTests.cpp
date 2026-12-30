@@ -13,6 +13,7 @@
 #include <vector>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: TailStateScene.
 namespace {
 // 다섯 실제 블록의 stale140BYTE까지 구별하고 원문 State 몸체에 현재 외부 장치만 공급한다.
 struct TailStateScene {

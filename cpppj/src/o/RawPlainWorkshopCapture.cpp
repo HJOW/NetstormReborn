@@ -3,7 +3,9 @@
 #include <array>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IsPlainWorkshopCapture 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다.
 namespace {
 constexpr std::array<std::pair<std::uint32_t,std::uint32_t>,5> kPlainWorkshops{{
     {129,0x50b9b8},{136,0x509470},{140,0x50b6e8},{143,0x5099e8},{148,0x50b7c0}

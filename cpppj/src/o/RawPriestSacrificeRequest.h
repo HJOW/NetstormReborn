@@ -4,6 +4,7 @@
 #include <functional>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestSacrificeRequestHooks, RawPriestSacrificeRequest 형식이 있다.
 namespace netstorm::o {
 // 실제 하위 몸체이며 callback 뒤 raw owner/로컬 owner를 다시 읽는다.
 struct PriestSacrificeRequestHooks {

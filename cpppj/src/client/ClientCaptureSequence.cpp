@@ -12,6 +12,7 @@
 #include <limits>
 #include <stdexcept>
 namespace netstorm::client { //원문 포인터표와 호스트 주소 폭을 토큰으로 구별한다.
+// UTF-8 안내 문구를 원본 비트맵 글꼴의 바이트 문자열로 바꾸며 잘못된 UTF-8은 거부한다.
 std::string CaptureNoticeFontBytes(std::string_view text) {
     std::string result;
     for (std::size_t offset=0;offset<text.size();) { //유효한UTF-8문자하나씩만원문글꼴로변환한다.
@@ -24,6 +25,7 @@ std::string CaptureNoticeFontBytes(std::string_view text) {
     }
     return result;
 } //잘못된UTF-8자체는원문글꼴누락과구별해거부한다.
+// 게임 루트와 원본식 파일 이름을 합쳐 캡처 비트맵의 실제 경로를 만든다.
 std::filesystem::path ResolveCaptureBitmapPath(const std::filesystem::path& root,std::string_view name,o::RawFileName* names) {
     name=name.substr(0,name.find('\0'));std::string slashes(name);std::replace(slashes.begin(),slashes.end(),'/','\\');
     const bool device=names ? !o::ReadBaseFileDevice(name,*names).empty() : name.find(':')!=name.npos || (name.find('\\')!=name.npos && slashes.starts_with("\\\\")); // 실제459900은 빈 장치 반환도 같은 고리 한 칸을 사용한다.

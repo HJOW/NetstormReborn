@@ -16,6 +16,7 @@ test('실제 TCP 세 Client의 지형 사이 난수 구간을 빠짐없이 보�
         // 각 관측 구간의 실제 전체 개수와 기록 개수를 비교한다.
         for (const client of data.clients) {
             assert.equal(client.generations.length, 5); assert.equal(client.generations[0].interval, null);
+            // 첫 생성을 뺀 지형 생성의 난수 구간이 누락 없이 개수가 맞는지 확인한다.
             for (const generation of client.generations.slice(1)) { assert.ok(generation.interval); assert.equal(generation.interval.dropped, 0); assert.equal(generation.interval.events.length, generation.interval.count); }
         }
         const second = data.clients[1].generations, third = data.clients[2].generations;
@@ -38,8 +39,10 @@ test('같은 캐시의 긴 구간 전체는 같고 자기 덱 호출 위치에�
     assert.equal(early.before, b[3].initial); assert.equal(early.after, a[3].initial); assert.equal(late.after, b[4].initial); assert.equal(a[4].initial, b[4].initial);
     // 같은 좌표 순서에서 달라진 실제 프레임 수를 영역별로 센다.
     const differences = [];
+    // 영역 1~4를 돌며 두 Client의 프레임이 다른 칸 수를 센다.
     for (let index = 1; index < 5; index++) {
         assert.equal(a[index].frames.length, b[index].frames.length); let changed = 0;
+        // 같은 좌표 순서를 확인하며 프레임 번호가 다른 칸을 센다.
         for (const [position, frame] of a[index].frames.entries()) { const other = b[index].frames[position]; assert.equal(frame.x, other.x); assert.equal(frame.y, other.y); if (frame.frame !== other.frame) changed++; }
         differences.push(changed);
     }

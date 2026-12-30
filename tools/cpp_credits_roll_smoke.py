@@ -74,10 +74,12 @@ def run(branch,index,data,output,fps):
     directory=output/('patch' if index==0 else 'original');directory.mkdir(exist_ok=False)
     total=sum(page['seconds'] for page in branch['pages']);frames=(total+18)*fps
     steps=[(3,'click-if','OK'),(5,'click-if','OK'),(10,'report','main'),(12,'click','Credits'),(14,'report','choices'),(16,'click',branch['label'])]
+    # 매 프레임 보고를 넣고 조건이 맞으면 Quit를 누르는 단계를 만든다.
     for frame in range(20,frames-1):
         steps.append((frame,'report',str(frame)))  # 모든 실제 프레임을 관측하여 Idle의Kill→다음Input 사이 한 프레임도 구별한다.
         ready=r'page\tmain\n&&html_window_state\t0\t0\t0\n'  # 실제 최종 HTML 반납 뒤에만 메인 Quit을 누른다.
         steps.append((frame,'when',ready+';;click;;Quit'))  # Idle의dead 한프레임에는 종료하지 않는다.
+    # 각 크레딧 페이지의 예상 중간 지점에 화면 저장 단계를 넣는다.
     for page_index,page in enumerate(branch['pages']):
         frame=16+(sum(item['seconds'] for item in branch['pages'][:page_index])+5)*fps  # 각 페이지의 예상 중간 지점이며 판정은 실제 관측 페이지를 따른다.
         steps.append((frame,'snapshot',str(directory/f'sample-{page_index}-{frame}.bmp')))  # 파일명은 페이지를 단정하지 않으며 실제 관측 프레임과 함께 기록한다.

@@ -4,7 +4,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 OpenRestoredDeck, AppendRestoredDeckEntry, LoadFullDeck 등 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: CheckRestoreDeck, RestoreU, RestorePut 등.
 namespace {
 constexpr std::size_t kRestoreDeckBytes=352,kRestoreCount=332,kRestoreChance=336,kRestoreRemaining=340; //원본0x160블록과실제세집계DWORD위치다.
 // 실제할당범위만확인하고항목개수66진단을호스트사전검사로바꾸지않는다.

@@ -34,10 +34,12 @@ test('Tutorial6 크로스보우 안내는 실제 비용을 표시하고 전역 �
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'tutorial-init-x86.tsv'));
 // 현재 C 문자열의 바이트만 원문 trace 용 16진 문자열로 옮긴다. (2026-11-08 WB04-E38)
 const hexOf = (text) => Buffer.from(text, 'latin1').toString('hex');
+// 10진 문자열을 부호 없는 32비트 수로 바꾼다.
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
 
 // 명시 큰 경계의 같은 입력/변이와 원본이 남긴 현재 필드를 보유한다(cpppj InitScene). (2026-11-08 WB04-E38)
 class InitScene {
+    // JSON 입력 11개로 Init 검사의 상태와 외부 응답을 준비한다.
     constructor(text) {
         // 입력 JSON 배열: 숫자는 문자열로 읽는다(원문 평면 입력과 같음). \u00xx 는 한 원본 바이트이다.
         this.input = JSON.parse(text).map((value) => String(value));
@@ -98,6 +100,7 @@ test('Tutorial Init: 원본10.78 152행(전역·정규화 지역·원래 이름�
 
 // 범위 밖 오버런과 누락 효과를 선택 위치에서 거부하며 앞선 효과는 남긴다.
 test('Tutorial Init: 이름 80바이트·로드 256바이트 초과와 효과 누락 거부', () => {
+    // 설정 조회와 효과를 기록하는 훅을 갖춘 Tutorial Init 호출 틀을 만든다.
     const make = (name, load = name) => {
         const effects = [];
         const hooks = {

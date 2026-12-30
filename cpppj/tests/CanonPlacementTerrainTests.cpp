@@ -3,6 +3,7 @@
 #include "o/RawCanonPlacementTerrain.h"
 #include <limits>
 
+// 이 파일 안에서만 쓰는 도우미다: Fixture, Seed, Replay.
 namespace {
 using namespace netstorm::test::rawscene;
 // 세 PE별 원본 관찰 행 수와 합성 배치/후보 타입이다.

@@ -52,10 +52,12 @@ function addSubscriber(scene, owner, flags = 2) {
 }
 // 모든 구독자 Player 를 로그인한 상태로 만든다. (2026-11-15 WB04-E560)
 function loginAll(scene, owners = [1, 2, 3, 4]) {
+    // 지정한 owner들을 구독자로 등록해 로그인 상태로 만든다.
     for (const owner of owners) addSubscriber(scene, owner);
 }
 
 test('로그인 중이면 아무 효과 없이 반환하고 옵션 크기가 87바이트가 아니면 먼저 거부한다', () => {
+    // 로그인 중을 뜻하는 loginEnd 값들에서 아무 효과가 없는지 확인한다.
     for (const loginEnd of [5, -1, NaN, 1e-300]) {
         const scene = makeScene({ globals: { loginEnd: { value: loginEnd } } });
         scene.aux.spellCount = 2;
@@ -70,6 +72,7 @@ test('로그인 중이면 아무 효과 없이 반환하고 옵션 크기가 87�
     zero.aux.spellDeadline = 10;
     runBattleResourceFrame(zero.globals, zero.hooks);
     assert.equal(zero.aux.spellCount, 0);
+    // 87바이트가 아닌 옵션은 RangeError가 나는지 확인한다.
     for (const size of [0, 86, 88]) {
         const scene = makeScene({ globals: { options: new Uint8Array(size), loginEnd: { value: 9 } } });
         assert.throws(() => runBattleResourceFrame(scene.globals, scene.hooks), RangeError);
@@ -177,6 +180,7 @@ test('SP 지급: 이미 시작된 주기에서 숨김 아닌 구독자에게 지
 });
 
 test('SP 지급 조건: 보스·전투·주기·전원 로그인 중 하나라도 아니면 기한도 지급도 바꾸지 않는다', () => {
+    // SP 지급이 가능한 기본 장면에 변형을 적용해 실행하는 함수이다.
     const base = (mutate) => {
         const scene = makeScene();
         scene.aux.geyserDeadline = 90;
@@ -190,6 +194,7 @@ test('SP 지급 조건: 보스·전투·주기·전원 로그인 중 하나라�
     };
     const ok = base(() => {});
     assert.equal(ok.trace.filter((entry) => entry.startsWith('income')).length, 4);
+    // 지급 조건을 하나씩 깨는 경우들을 시험한다.
     for (const [label, mutate] of [
         ['보스 아님', (scene) => { scene.globals.boss = { value: false }; }],
         ['주기 0', (scene) => { scene.options[20] = 0; }],
@@ -234,6 +239,7 @@ test('일반 간헐천 조기 반환: 일반 모드·기한 전·보스 아님·
         ['주기 0', (scene) => { scene.options[19] = 0; }, 0],
         ['미로그인', (scene) => { scene.players[2 * 180 + 0x50] = 0; }, 60]
     ];
+    // 보조 간헐천 보충 조건 경우마다 장면을 만들어 실행한다.
     for (const [label, mutate, advance] of cases) {
         const scene = makeScene();
         scene.aux.secondaryGeyserDeadline = 90;
@@ -312,6 +318,7 @@ test('전체 한 개 보충: 예측 가능이면 0xbeef 난수, 아니면 벽시
 });
 
 test('보충 모드 선택: 단독·비전투는 옵션 18 과 무관하게 전체 한 개로 가고, 전투에서는 1 이 아니면 끝난다', () => {
+    // 보충 모드 장면에 변형을 적용해 실행하는 함수이다.
     const run = (mutate) => {
         const scene = makeScene();
         scene.aux.secondaryGeyserDeadline = 100;
@@ -342,6 +349,7 @@ function makeCellScene(counts, overrides = {}) {
     scene.hooks.count = (rectangle) => { scene.trace.push(`count,${rectangle.left}`); return counts[rectangle.left]; };
     return scene;
 }
+// 구역별 목표 간헐천 개수 표이다.
 const TARGETS = [0, 16, 8, 16, 8, 17, 8, 16, 8, 16];
 
 test('구역 보충: 목표보다 적은 구역이 하나면 난수를 쓰지 않고 부족분의 절반을 그 구역에 배치한다', () => {
@@ -361,6 +369,7 @@ test('구역 보충: 목표보다 적은 구역이 하나면 난수를 쓰지 �
 });
 
 test('구역 보충의 수량: 부족분 1 이하는 1 개, 그 이상은 절반이며 signed 음수 개수도 적은 구역이다', () => {
+    // 지정 구역의 현재 개수를 바꿔 보충 수량을 구하는 함수이다.
     const quantityFor = (cell, count) => {
         const counts = TARGETS.slice();
         counts[cell] = count;
@@ -388,6 +397,7 @@ test('구역 보충: 후보가 둘 이상이면 실제 난수 장치로 하나�
     counts[2] = 0;
     counts[7] = 0;
     counts[9] = 0;
+    // 선택 훅의 반환값을 정해 실행하고 기록을 돌려주는 함수이다.
     const picks = (choice) => {
         const scene = makeCellScene(counts);
         scene.hooks.choose = (count) => { scene.trace.push(`choose,${count}`); return choice; };
@@ -418,8 +428,10 @@ test('구역 목표 계산: 밀도·간격 보정과 두 번의 0 방향 정수�
     // 구역 하나만 목표 미만이 되는 최소 개수를 찾는다. 목표 = 처음으로 그 구역이 후보에서 빠지는 개수이다.
     const targetsFor = (budget, density, spacing) => {
         const found = [];
+        // 구역 1~9마다 목표 개수를 탐색한다.
         for (let cell = 1; cell <= 9; cell += 1) {
             let target = null;
+            // 개수를 -30부터 늘리며 보충이 멈추는 목표값을 찾는다.
             for (let probe = -30; probe <= 60 && target === null; probe += 1) {
                 const counts = new Array(10).fill(1000);
                 counts[cell] = probe;
@@ -475,6 +487,7 @@ test('읽기 전용 전역의 함수·단순 값 형태는 반환값을 읽는�
 });
 
 test('Player 크기·로그인 판정 순회: 1620바이트가 아니면 거부하고 첫 미로그인 행에서 멈추지 않고 8행을 모두 읽는다', () => {
+    // 1620바이트가 아닌 Player 저장소는 거부하는지 확인한다.
     for (const size of [0, 9 * 180 - 1, 9 * 180 + 1]) {
         const scene = makeScene();
         scene.aux.geyserDeadline = 90;
@@ -495,6 +508,7 @@ test('Player 크기·로그인 판정 순회: 1620바이트가 아니면 거부�
 });
 
 test('구독자 DWORD: 네 BYTE 중 어느 하나라도 0 이 아니면 구독자로 본다', () => {
+    // 구독자 DWORD의 네 바이트를 하나씩만 켜서 확인한다.
     for (const byte of [0x2c, 0x2d, 0x2e, 0x2f]) {
         const scene = makeScene();
         scene.aux.geyserDeadline = 90;
@@ -518,6 +532,7 @@ test('예측 가능 설정 장치는 일반 간헐천 보충에서 필수이고 
 });
 
 test('구역 목표의 32비트 경계: 큰 예산은 두 정수화에서 signed 로 감기고 개수·부족분도 signed 이다', () => {
+    // 예산·밀도·간격·구역·개수로 보충이 일어나는지 확인하는 함수이다.
     const populates = (budget, density, spacing, cell, count) => {
         const counts = new Array(10).fill(0x7fffffff);
         counts[cell] = count;

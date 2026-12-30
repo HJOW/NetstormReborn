@@ -10,6 +10,7 @@
 #include "o/SquidProcess.h"
 #include <variant>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 PriestMenuState, PriestMenuHooks, RawPriestMenu 형식이 있다.
 namespace netstorm::client {
 // 번역된 원본 printf 서식에 전달하는 문자열/32비트 정수 인자다. 포인터를 호스트 주소로 재해석하지 않는다.
 using PriestMenuArgument=std::variant<std::string,std::int32_t>;
@@ -70,7 +71,9 @@ private:
     bool ChargeBlocked() const; // 같은 미션 DWORD00594fa4를 현재 값으로 읽는다.
     // 도달한 SID/타입·Player필드를 little endian으로 안전하게 조회한다.
     std::span<const std::uint8_t> Raw(o::Sid sid) const;
+    // type 번호에 해당하는 현재 TYPE 속성을 돌려준다.
     const o::RiftTypeRecord& Type(std::uint32_t type) const;
+    // owner 플레이어 기록의 offset 위치 값을 읽어 돌려준다.
     std::uint32_t Player(std::uint32_t owner,std::size_t offset) const;
     // 원본 고정 번역서식에만 인자를 넘기며 256바이트 스택버퍼 한도를 보존한다.
     std::string Format(std::string_view key,std::initializer_list<PriestMenuArgument> arguments={}) const;

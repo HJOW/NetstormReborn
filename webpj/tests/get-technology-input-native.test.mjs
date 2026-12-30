@@ -15,6 +15,7 @@ const rows = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split(/\r?\n/u)
 test('GetTechnology 입력 분배: 원본 48행의 지급 호출 흔적·완료·스택 변화가 모두 일치한다', { skip: !rows && '원본 fixture 없음' }, () => {
     assert.equal(rows.length, 48);
     let called = 0;
+    // 관측 48행마다 입력 분배를 실행해 처리 여부와 호출 기록을 대조한다.
     for (const [name, event, first, second, , , trace, completed, stackDelta] of rows) {
         const calls = [];
         const handled = dispatchGetTechnologyInput({ code: Number(event) >>> 0, x: Number(first) >>> 0, y: Number(second) >>> 0 }, (technology) => { calls.push(`technology:${technology}`); });

@@ -23,12 +23,14 @@ FIXTURE = ROOT / 'cpppj/tests/fixtures/object-trace-x86.tsv'
 
 class TraceOracle(SummaryOracle):
     """Form 필터/순회는 실제 코드로 실행하고 가상 출력·로그·assert만 기록한다."""
+    # 요약 오라클을 바탕으로 trace 함수의 진입점과 허용 범위를 준비한다.
     def __init__(self):
         super().__init__()
         with (ROOT/'extracted/refined/originals/functions.tsv').open(encoding='utf-8') as stream:
             rows = {int(row['entry'], 16): row for row in csv.DictReader(stream, delimiter='\t')}
         self.entries = (*ENTRIES, self.number(0x5019e8))  # 실제 기본 finder 필터는 입력을 통과시키는 원문이다.
         for entry in self.entries:  # 필요한 몸체의 불연속 범위만 허용하며 PE 코드를 덮어쓰지 않는다.
+            # 진입점 본문 범위를 실행 허용으로 표시하고 원래 바이트를 보관한다.
             for part in rows[entry]['ranges'].split(';'):
                 low, high = (int(value, 16) for value in part.split('-'))
                 self.allowed[low-self.base:high+1-self.base] = b'\x01'*(high+1-low)
@@ -134,9 +136,11 @@ def cases():
     rng = random.Random(0x44dab0)  # 입력만 고정하며 기대 출력에는 C++ 계산을 사용하지 않는다.
     for _ in range(80):  # 부모번호가 항상 작아 순환 없는 다단 종속 입력을 만든다.
         children = {number: [] for number in range(2, 18)}
+        # 3~17번 객체를 자신보다 작은 번호의 부모에 무작위로 매단다.
         for number in range(3, 18):
             children[rng.randrange(2, number)].append(number)
         generated = []
+        # 2~17번 객체마다 부모와 형제 순서를 구해 노드 입력을 만든다.
         for number in range(2, 18):
             parent = next((owner for owner, values in children.items() if number in values), None)
             siblings = children[parent] if parent is not None else [number]

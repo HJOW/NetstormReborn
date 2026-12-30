@@ -3,7 +3,7 @@
 //    호출 순서(P·D·T·A·position·destroy·create·type·hasHp·maxHp·owner·setOwner·pop·refresh)와 새 객체의 프레임 DWORD·HP·전체 청크 지도(헤더 3 DWORD + 256청크 12 BYTE)·배치 호출 수를 대조한다.
 //    기존 `RawFortFinishOwner.placeRandom`(E221)/로컬 난수는 실제로 실행하고 개별 World 배치 경계만 관측한다.
 //  - 웹 지도는 항목 배열을 y 행 우선으로 두므로(원본 청크 항목은 x 열 우선 12 BYTE) 원본 물리 index i 는 (x = i/16, y = i%16) 로 옮겨 쓰고 읽는다.
-//  - 웹 범위 밖: 같은 fixture 의 두 번째 cpppj 시험(IslandAdd_ActualPreviewCollisionAndPlaceBeforeMissingGeneration)은 `RawIslandAdd`(미이식) 이식 때 대조한다. CD 10.72 는 범위 밖이다.
+//  - 웹 범위 밖: 같은 fixture 의 두 번째 cpppj 시험(IslandAdd_ActualPreviewCollisionAndPlaceBeforeMissingGeneration)(`RawIslandAdd`)은 이 파일에서 대조하지 않는다. CD 10.72 는 범위 밖이다.
 // 실제 게임·브라우저 실행이 아니다. (2026-11-10 WB04-E223: 섬 population 이식과 함께 추가)
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -43,6 +43,7 @@ function populationMap(map) {
     put(bytes, 0, 1);
     put(bytes, 4, map.xLength);
     put(bytes, 8, map.yLength);
+    // 지도 256칸의 섬 번호, 방향, 레코드를 12바이트씩 직렬화한다.
     for (let index = 0; index < 256; index += 1) {
         const entry = entryAt(map, index);
         const at = 12 + index * 12;
@@ -56,6 +57,7 @@ function populationMap(map) {
 
 // fixture 입력과 실제 하위 장치의 관측만 준비하는 장면이다(cpppj PopulationScene). 입력 전역은 참조이며 부모 호출 동안 같은 주소를 유지한다. (2026-11-10 WB04-E223)
 class PopulationScene {
+    // fixture 행으로 섬 population 검사 장면을 만든다.
     constructor(row) {
         const number = (at) => Number(row[at]) >>> 0;
         const at = number(9);
@@ -82,6 +84,7 @@ class PopulationScene {
         // 실제 서버 첫 15000 을 거쳐 Native 장치가 선택한 15001 을 확보한다. 다음 생성은 15002 이다.
         assert.equal(this.pool.allocate(), 15000);
         assert.equal(this.pool.allocate(), 15001);
+        // 지도 256칸을 섬 없는 초기 상태로 채운다.
         for (let index = 0; index < 256; index += 1) {
             const entry = entryAt(this.map, index);
             entry.island = 127;

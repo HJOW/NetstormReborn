@@ -6,6 +6,7 @@
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
 
+// 이 파일 안에서만 쓰는 도우미다: PlanningScene.
 namespace {
 // 현재 검사 파일 옆의 새 독립 원본 입력/출력만 읽는다.
 FixtureData PlanningFixture(const char* name) { const auto path=std::filesystem::path(__FILE__).parent_path()/"fixtures"/(std::string("ai-bridge-planning-")+name+"-x86.tsv");return LoadFixture(path.string().c_str()); }

@@ -35,6 +35,7 @@ export class ScrollingTextGumpMarkup {
     // 원본 끝 `~` 의 버퍼 밖 접근 대신 마지막 빈 입력을 수행하고, 닫히지 않은 대괄호는 `~[` 두 글자만 소비한다. text 는 바이트 문자열·Uint8Array 또는 명시 UTF-16 Uint16Array다.
     parse(token, text) {
         let kind = Uint8Array;
+        // 바이트·워드 배열 입력은 문자를 하나씩 이어 문자열로 바꾼다.
         if (text instanceof Uint8Array || text instanceof Uint16Array) { kind = text.constructor; let value = ''; for (let i = 0; i < text.length; i += 1) value += String.fromCharCode(text[i]); text = value; }
         if (text.length > INT32_MAXIMUM) throw new RangeError('다중 줄 스타일 원본 signed 구간 길이 한도 초과');
         const context = Uint32Array.from(this.#node(token).textContext);

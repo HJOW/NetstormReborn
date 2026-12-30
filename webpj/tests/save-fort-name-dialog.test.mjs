@@ -31,6 +31,7 @@ function scene({ titleWidth = 140, omit = [], screen = [640, 480], accepts = 1, 
         baseHandle: (token, event, first, second) => { calls.push(['baseHandle', token, event, first, second]); return 7; },
         translate: (text) => { calls.push(['translate', text]); return text; },
     };
+    // omit 에 적힌 장치를 지워 미연결 상황을 만든다.
     for (const name of omit) delete hooks[name];
     return { dialog: new SaveFortNameDialog(state, hooks), calls, nodes, hooks, state };
 }
@@ -50,6 +51,7 @@ test('송금 숫자 창: 원문 필드와 입력 한도·금지 문자', () => {
     assert.deepEqual(calls.find((call) => call[0] === 'textEntry'), ['textEntry', root.entry, 160, 18, SEND_MONEY_INITIAL_TEXT]); assert.equal(SEND_MONEY_INITIAL_TEXT, '0');
     const excluded = calls.find((call) => call[0] === 'excluded')[2]; assert.equal(excluded, sendMoneyExcludedCharacters());
     assert.equal(excluded.length, 245); assert.equal(excluded.charCodeAt(0), 1); assert.equal(excluded.charCodeAt(244), 255); assert.ok(!/[0-9]/u.test(excluded));
+    // 제외 문자 목록에 숫자 0..9 가 없는지 확인한다.
     for (const digit of '0123456789') assert.ok(!excluded.includes(digit)); assert.ok(excluded.includes('/') && excluded.includes(':') && excluded.includes('q'));
 });
 
@@ -104,9 +106,11 @@ test('송금 숫자 창: 취소 단추 serial 은 cancel 호출 뒤 비영일 �
 });
 
 test('송금 숫자 창: 필요한 실제 장치가 없으면 그 자리에서 거부하고 입력 창 모양이 아니면 거부', () => {
+    // 창 생성에 필요한 장치를 하나씩 지우면 거부하는지 확인한다.
     for (const name of ['allocate', 'decoration', 'textEntry', 'entry', 'excluded', 'background', 'title', 'stone', 'fitTitle', 'fitStone', 'push', 'attach', 'depth', 'modal', 'translate']) {
         const { dialog } = scene({ omit: [name] }); assert.throws(() => dialog.showMoney(1), (error) => error instanceof Error && /미연결|Cannot|not a function/u.test(error.message), name);
     }
+    // 입력 처리 장치를 하나씩 지우면 handle 이 미연결 오류를 내는지 확인한다.
     for (const name of ['accept', 'kill', 'baseHandle', 'cancel']) {
         const complete = scene(); const token = complete.dialog.showMoney(1), root = complete.nodes.get(token); const missing = scene({ omit: [name] }); const retoken = missing.dialog.showMoney(1), reroot = missing.nodes.get(retoken);
         const event = name === 'cancel' ? [0x0200002c, missing.nodes.get(reroot.cancel).serial] : name === 'baseHandle' ? [0x02000012, 0] : [0x02000038, 0];
@@ -122,6 +126,7 @@ test('송금 숫자 창: 창이 요청하는 모든 문구가 한국어 번역�
     const korean = new XlatTable(fs.readFileSync(path.join(REPO_ROOT, 'webpj', 'translations', 'xlat.korean'), 'utf8'));
     const { dialog, calls } = scene(); dialog.showMoney(2);
     const keys = calls.filter((call) => call[0] === 'translate').map((call) => call[1]); assert.deepEqual(keys, ['Send X Storm Power', 'OK', 'Cancel']);
+    // 번역 키마다 한국어 번역이 있는지 확인한다.
     for (const key of keys) assert.ok(korean.has(key), `한국어 번역 누락: ${key}`);
     assert.equal(korean.translate('Send X Storm Power'), '스톰 파워 보내기');
 });

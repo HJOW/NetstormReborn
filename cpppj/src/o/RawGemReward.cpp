@@ -4,7 +4,9 @@
 #include <bit>
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawGemReward 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Read.
 namespace {
 // 선택된 외부 효과가 없으면 아직 미복원된 호출로 보고한다.
 template<class F> const F& Need(const F& hook) { if (!hook) throw std::logic_error("오벨리스크 보상의 실제 경계 미연결");return hook; }

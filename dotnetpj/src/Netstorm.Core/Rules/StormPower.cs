@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 StormPowerColor, StormPower 형식이 있다.
 namespace Netstorm.Core.Rules;
 
 /// <summary>생산 창 맨 위 Storm Power 숫자의 표시 색 (원본 형식 문자 ~w·~y·~r)</summary>

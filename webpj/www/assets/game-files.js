@@ -12,6 +12,7 @@ import { applyRetiredSiteText } from './retired-site-text.js'; // 도움말·팁
 export function normalizeFilePath(path) {
     let key = String(path).replace(/\\/g, '/').toLowerCase();
     if (key.startsWith('./')) key = key.slice(2);
+    // 경로 앞의 '/'를 모두 없앤다.
     while (key.startsWith('/')) key = key.slice(1);
     return key;
 }
@@ -56,6 +57,7 @@ export class GameFiles {
     static toDisplayName(path) {
         let name = String(path).replace(/\//g, '\\');
         if (name.startsWith('.\\')) name = name.slice(2);
+        // 경로 앞의 역슬래시를 모두 없앤다.
         while (name.startsWith('\\')) name = name.slice(1);
         return `\\${name}`;
     }

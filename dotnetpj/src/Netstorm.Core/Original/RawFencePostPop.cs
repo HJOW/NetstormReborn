@@ -132,6 +132,7 @@ public sealed class RawFencePostPop
 
             // 원문 local_1c는 네 방향을 모두 조회한 뒤 두 쌍에서 재사용한다. 방향 순서를 0/2/4/6으로 고정한다.
             int[] neighbors = new int[4];
+            // 동서남북 네 방향의 이웃 객체를 차례로 조회한다.
             for (uint direction = 0; direction < 8; direction += 2)
             {
                 neighbors[direction / 2] = Need(_hooks.Neighbor)(sid, direction);

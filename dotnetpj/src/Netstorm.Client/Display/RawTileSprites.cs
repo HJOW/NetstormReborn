@@ -2,6 +2,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 RawTileDrawModes, RawTileSprites 형식이 있다.
 namespace Netstorm.Client.Display;
 
 /// <summary>타일 그리기 모드에 쓰는 소유자 표·색표와 특수 모드 값이다.</summary>
@@ -34,7 +35,7 @@ public sealed class RawTileDrawModes
 }
 
 /// <summary>타일 묶음 멤버의 타일 그림을 같은 풀·타입·SHP에서 직접 합성한다.</summary>
-/// <remarks>cpppj RawCampaignFactoryDisplay.cpp의 DrawEntry가 타일에 쓰는 SpriteDraw::Draw 분기(498220 제외) 대응이다. 가상 분기는 공장 MainFrame이 필요해 R5-3c2에서 잇는다. 2026-11-26 1.070에서 R5-3b용으로 추가하고 1.071에서 모드 분기를 이었다.</remarks>
+/// <remarks>cpppj RawCampaignFactoryDisplay.cpp의 DrawEntry가 타일에 쓰는 SpriteDraw::Draw 분기(498220 제외) 대응이다. 2026-11-26 1.070에서 R5-3b용으로 추가하고 1.071에서 모드 분기를 이었다.</remarks>
 public static class RawTileSprites
 {
     /// <summary>수집한 타일 항목 하나를 8비트 화면에 그린다.</summary>

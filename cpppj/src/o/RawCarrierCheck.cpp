@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCarrierCheck 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: ReadFloat, Cell.
 namespace {
 // 원본 raw 타입/좌표 필드와 타입 제외/지면 마스크다.
 constexpr std::size_t kType=10,kX=14,kY=18;

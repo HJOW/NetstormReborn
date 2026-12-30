@@ -24,6 +24,7 @@ test('renderer TCP IO는 실제 host 완료 다음 호출에서만 양수 송신
 
 test('진행 중 송신에 다른 BYTE를 성공으로 소비하지 않고 실제 wire에는 원래 소유 복사만 전달한다',async(t)=>{const s=await pair(t),original=Uint8Array.of(1,65,6,0,7,8),wrong=original.slice();assert.equal(s.client.send(original),0);wrong[5]=9;assert.throws(()=>s.client.send(wrong),/BYTE가 바뀌/u);const count=await until(()=>s.client.send(original));assert.equal(count,original.length);const output=new Uint8Array(6),chunks=[];let size=0;await until(()=>{const count=s.accepted.receive(output);if(count>0){chunks.push(output.slice(0,count));size+=count;}return size===original.length;});assert.deepEqual(Buffer.concat(chunks),Buffer.from(original));assert.equal(s.accepted.receive(output),0);});
 
+// listener를 닫아도 수락된 상대 연결은 유지되고 renderer 장치에 Node/OS 핸들이 노출되지 않는지 확인한다.
 test('listener 논리 반납은 실제 accepted peer를 보존하고 renderer 장치에는 Node/OS handle이 없다',async(t)=>{const s=await pair(t);await s.listener.close();assert.equal(s.listener.isOpen(),false);assert.deepEqual(Object.keys(s.client),[]);for(const name of ['handle','socket','native','process','require','postMessage'])assert.equal(name in s.client,false);
     const bytes=Uint8Array.of(1,6,4,0);assert.equal(await until(()=>s.accepted.send(bytes)),4);const output=new Uint8Array(4);assert.equal(await until(()=>s.client.receive(output)),4);assert.deepEqual(output,bytes);await s.client.close();assert.equal(s.client.isOpen(),false);assert.equal(s.client.send(bytes),-1);assert.equal(s.client.lastError(),10038);});
 

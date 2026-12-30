@@ -69,6 +69,7 @@ test('cpppj 오라클: 메타·기준선 커밋·파일 해시', () => {
         if (!result) { problems.push(`${scenario.id}: 수집 결과 없음`); continue; }
         const names = scenario.steps.filter(([, operation]) => operation === 'snapshot').map(([, , name]) => name);
         assert.deepEqual(Object.keys(result.snapshots).sort(), [...names].sort(), `${scenario.id}: 스냅샷 목록`);
+        // 스냅샷 그림마다 해시를 비교해 다르면 문제 목록에 담는다.
         for (const [name, entry] of Object.entries(result.snapshots)) if (fileSha256(path.join(ORACLE_DIR, entry.png)) !== entry.pngSha256) problems.push(`${scenario.id}/${name}: 그림 해시`);
         if (textSha256(path.join(ORACLE_DIR, result.report.file)) !== result.report.sha256) problems.push(`${scenario.id}: 보고서 해시`);
     }
@@ -84,8 +85,11 @@ test('cpppj 오라클: M1 역사적 원본 크기 메뉴 화면·보고서가 �
     assert.deepEqual(problems, [], '차이가 고쳐졌거나 새로 생겼다: node webpj/tools/screen-compare.mjs --historical-title-size --diff <폴더> 로 확인한 뒤 원인을 기록하거나 고친다');
     // 원인을 기록한 차이는 모두 사유 문장을 가진다.
     for (const scenario of data.scenarios) {
+        // 시나리오의 예상 차이 항목마다 영역과 보고서 기록을 검사한다.
         for (const entry of Object.values(scenario.expected ?? {})) {
+            // 차이 영역마다 사유, 사각형 4값, 정수 픽셀 수가 있는지 확인한다.
             for (const region of entry.regions ?? []) assert.ok(region.reason && region.rect.length === 4 && Number.isInteger(region.pixels), `${scenario.id}: 영역 기록`);
+            // 보고서 차이 항목마다 사유가 있는지 확인한다.
             for (const row of Object.values(entry.report ?? {})) assert.ok(row.reason, `${scenario.id}: 보고서 기록`);
         }
     }

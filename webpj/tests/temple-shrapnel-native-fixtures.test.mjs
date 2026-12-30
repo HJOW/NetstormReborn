@@ -28,6 +28,7 @@ function checkCaptureFixture(name, columns, cases, totalPixels) {
     assert.equal(lines.length, cases);
     const o = scene(); const failures = []; let pixels = 0;
     try {
+        // 관측 481행의 객체를 만들어 파편 캡처 그림을 비교한다.
         for (const [index, line] of lines.entries()) {
             const row = line.split('\t'); assert.equal(row.length, columns, `행 ${index}`); assert.equal(row[8], '1');
             const type = o.core.types.findIndex((record, number) => number >= 70 && record.name === row[0]); assert.ok(type >= 70, `TYPE ${row[0]}`);
@@ -56,6 +57,7 @@ function checkLayoutFixture(name, layout, cases, totalPixels) {
     assert.equal(lines.length, cases);
     const o = scene(); const failures = []; let pixels = 0;
     try {
+        // 배치 형식 fixture 의 행마다 객체를 만들어 캡처 결과를 비교한다.
         for (const [index, line] of lines.entries()) {
             const row = line.split('\t'); assert.equal(row.length, layout.columns, `행 ${index}`); assert.equal(row[layout.flag], '1');
             const type = layout.type(row, o.core.types); assert.ok(type >= 70, `TYPE 행 ${index}`);

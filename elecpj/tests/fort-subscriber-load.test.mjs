@@ -6,6 +6,7 @@ import { loadFortSubscriber, finishFortSubscriberRegistration } from '../src/edi
 
 // 독립 입력/기대 상태의 DWORD 읽기·쓰기이며 부모의 cursor/분기를 대신 계산하지 않는다.
 const word = (bytes, at) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(at, true);
+// 지정 위치에 DWORD를 리틀 엔디언으로 쓰는 검사 도구이다.
 const put = (bytes, at, value) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(at, value, true);
 // 장치가 명시한 중단은 원문 물리 실패와 구별한다.
 const STOP = Symbol('Subscriber 명시 장치 중단');
@@ -21,6 +22,7 @@ function devices(fields) {
         for (let byte = 0; byte < 512; byte++) buffers[index][byte] = byte * 17 + index * 91; // callback이 바꾼 위치의 stale 물리도 원본과 같다.
         buffers[index].set(raw, 0); buffers[index].set(raw, 64);
     }
+    // 지정 경계에서 선택한 변형을 상태에 가하는 지역 함수이다.
     const mutate = (boundary) => {
         const dash = mutation.indexOf('-'); if (dash < 0) return; const trigger = mutation.slice(0, dash), action = mutation.slice(dash + 1); if (trigger !== boundary && trigger !== boundary.replace(/\d+$/u, '')) return;
         const fields = streams[selected]; if (action === 'stop') throw STOP;

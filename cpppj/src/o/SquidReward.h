@@ -9,6 +9,7 @@
 #include <span>
 #include <string_view> // TYPE HP의 원문 식/파일을 실제 진단 장치에 빌린다.
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidRewardTypes, SquidRewardState, SquidRewardHooks 등 형식이 있다.
 namespace netstorm::o {
 // 원본 타입 번호 전역의 실제 초기값이다(두 PE 공통). 이름은 `--dump-types`의 타입 이름이다.
 struct SquidRewardTypes {
@@ -95,12 +96,14 @@ public:
     std::int32_t TypeCostUnits(std::uint32_t type) const;
     // 삭제 장부가 같은 풀/장부를 쓰는지 확인하기 위한 연결 대상이다.
     const SidPool& Pool() const;
+    // 연결 확인을 위해 이 보상 계산이 쓰는 삭제 장부를 돌려준다.
     const SquidPostPopState& Bookkeeping() const;
     // 원본 vtable +0x80을 물은 횟수다. 기계어 대조에서 호출 순서와 횟수를 확인하는 진단 값이다.
     std::uint32_t VirtualCountCalls() const;
     // 004adcb0/004aed30와 0049fce0/00444720: 회복 예약도 사용하는 객체/타입의 최대 HP다.
     // 현재 HP와 구별하며 사제 1/4 모드 및 dais 부류를 그대로 적용한다.
     std::int32_t MaxHitPoints(Sid sid) const;
+    // 타입 번호의 최대 HP 값을 돌려준다.
     std::int32_t TypeHitPoints(std::uint32_t type) const;
     // 004adc60/004aecf0: HP가 있는 객체인지 판단한다. dais 부류(flags2 0x400000)는 객체의 abstract 비트가, 그 밖에는 타입 flags1 0x10이 정한다.
     // 건설 배치도 HP를 쓰기 전에 이 판정을 부른다. (2026-10-10 건설 배치 연결을 위해 공개했다.)
@@ -125,6 +128,7 @@ private:
     float SalvageCost(std::uint32_t type,std::int32_t count) const;
     // AI가 부착된 소유자의 지갑(AI 객체 +0x2d8)에 정수 금액을 더한다. SP 가산이 함께 부른다.
     void AddWallet(std::uint32_t owner,std::int32_t amount);
+    // 객체 슬롯의 raw 바이트를 읽기 전용으로 돌려준다.
     std::span<const std::uint8_t> Raw(Sid sid) const;
     // pool_: 객체 슬롯의 생성·조회·반납에 사용하는 SID 풀.
     SidPool& pool_;

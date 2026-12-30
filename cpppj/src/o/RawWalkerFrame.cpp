@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RunWalkerFrame 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, TurningFrame.
 namespace {
 constexpr float kAngleScale=0.0027777778450399637F,kTurningFrames=19.0F; //0050b534/0050e1a0이다.
 constexpr double kFrameDelay=0.07999999821186066,kFtolLimit=9223372036854775808.0; //00509c60 및 CRT signed64 경계다.

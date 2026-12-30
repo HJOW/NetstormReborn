@@ -3,7 +3,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBombStatus 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Read.
 namespace {
 // 선택한 실제 효과의 누락을 빈 성공으로 숨기지 않는다.
 template<class F> const F& Need(const F& hook) { if (!hook) throw std::logic_error("상태 주문 실제 하위 미연결");return hook; }

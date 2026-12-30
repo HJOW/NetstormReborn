@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 EditorFortFileDevices 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 // 실제선택한현재경계만필요로한다.파일/장치유무를생성자에서선행거부하지않는다.
 template<class Function> const Function& Need(const Function& function) { if (!function) throw std::logic_error("Editor파일의현재장치미연결");return function; }

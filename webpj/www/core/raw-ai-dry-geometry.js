@@ -39,8 +39,11 @@ export function aiPointDistance(first, second) {
 
 // AI 가짜 부족 좌표 탐색기이다. 별도 지도나 후보 사본을 만들지 않고 같은 실제 풀/경계/현재 효과를 사용한다. (2026-11-09 WB04-E163)
 export class RawAiDryGeometry {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 생성할 때 지도를 복사하거나 표식을 만들지 않는다. PATCH WORD 풀(용량 65536 이하)만 받는다. (2026-11-09 WB04-E163)
@@ -73,8 +76,10 @@ export class RawAiDryGeometry {
         const pool = this.#pool;
         const end = pool.capacity;
         let cursor = 1;
+        // 객체 풀에서 다음 순회 대상 슬롯으로 cursor 를 옮긴다.
         const next = () => {
             cursor += 1;
+            // 플래그의 1비트가 켜진 슬롯은 건너뛰며 cursor 를 다음 대상으로 옮긴다.
             while (cursor < end && (pool.slot(cursor)[11] & 1) !== 0) cursor += 1;
         };
         next();

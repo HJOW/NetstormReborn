@@ -6,6 +6,7 @@
 #include <optional>
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MessageBoardRecord, MessageBoardState, MessageBoardHooks 등 형식이 있다.
 namespace netstorm::client {
 // 현재 직계 자식 Gump에서 읽은 메시지의 식별 필드다.
 struct MessageBoardRecord {

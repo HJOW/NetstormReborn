@@ -1,5 +1,6 @@
 using System;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 PlayerWhisperInput 형식이 있다.
 namespace Netstorm.Client.Input;
 
 // 실제 10.78 참가자 하위의 귓속말 토글을 현재 채팅 창에 연결한다.

@@ -12,6 +12,7 @@ int main(int argc, char** argv) {
     std::ifstream input(argv[1]); std::array<std::uint32_t, 15> values{}; std::size_t count = 0;
     // 첫 열이 없는 정상 EOF만 허용하고 부분 행은 거부한다.
     while (input >> values[0]) {
+        // 첫 열 뒤의 나머지 열을 모두 읽으며, 중간에 끊긴 행이면 3으로 끝낸다.
         for (std::size_t index = 1; index < values.size(); ++index) if (!(input >> values[index])) return 3;
         const auto bucket = [&](std::size_t offset) { return netstorm::o::SquidHash::BucketIndex(static_cast<int>(values[offset]), std::bit_cast<float>(values[offset + 1]), std::bit_cast<float>(values[offset + 2])); };
         const auto parent = bucket(6), first = bucket(9), second = bucket(12);

@@ -10,6 +10,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DudeAssets, DudeSink, SpawnScene.
 namespace {
 // 기대 출력은 독립 실제 PE가 저장한 fixture에만 있다.
 const std::vector<std::vector<std::string>>& SpawnRows() { static const auto rows=LoadFixture(NETSTORM_DUDESPAWN_FIXTURE).rows;return rows; }
@@ -123,6 +124,7 @@ TEST_CASE(DudeSpawn_PatchNativeCreationAndInitialPop) { ReplaySpawn("originals")
 TEST_CASE(DudeSpawn_CdNativeCreationAndInitialPop) { ReplaySpawn("originalCD"); }
 
 namespace { // 현재 목록/물리 슬롯/타입 Run과 실제 Factory/Owner/공통 부모를 조립한다.
+// 현재 목록과 타입 Run에 실제 Factory와 Owner를 조립한 Dude 생성 검사 장면이다.
 struct DudeCurrentScene {
     SidPool pool{OriginalEdition::Patch1078,24000,true};std::vector<RiftTypeRecord> types=std::vector<RiftTypeRecord>(188); // 같은 PATCH 풀과 현재 TYPE 표다.
     SquidPostPopList population;DudeSpawnState state{population}; // 최초 등록/생성이 공유하는 현재 목록과 전역이다.

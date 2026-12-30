@@ -3,6 +3,7 @@
 #include "o/RawFenceLifetime.h"
 #include <cstdio>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FenceScene.
 namespace {
 // 저장된 DWORD 입력을 순서대로 읽는다.
 std::vector<std::uint32_t> Numbers(std::string_view text) { std::vector<std::uint32_t> values;for (const auto& item:Split(text,',')) values.push_back(Number(item));return values; }

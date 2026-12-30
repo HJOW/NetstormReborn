@@ -5,6 +5,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawPacketDelayTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 지연 분포와 실제 FIFO 경계를 확인한다.
@@ -276,6 +277,7 @@ public sealed class RawPacketDelayTests
         globals.Wall = () => wall;
         var queue = new RawPacketDelayQueue(globals);
         var connection = Connection();
+        // 초기 용량을 넘는 101개의 패킷을 대기열에 넣는다.
         for (uint sender = 0; sender < 101; sender++)
         {
             connection.Sender = sender;
@@ -286,6 +288,7 @@ public sealed class RawPacketDelayTests
         wall = 9000.0;
         Assert.Equal(101, queue.Pump(connection));
         Assert.Equal(101, order.Count);
+        // 패킷이 넣은 순서대로 전달됐는지 확인한다.
         for (uint sender = 0; sender < 101; sender++)
         {
             Assert.Equal(sender, order[(int)sender]);

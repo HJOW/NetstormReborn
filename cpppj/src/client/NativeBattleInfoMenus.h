@@ -5,10 +5,12 @@
 #include <functional>
 
 namespace netstorm::client { // 문자열 주소의 비교 의미와 호스트 문자열 소유를 구별한다.
+// 전투 옵션 메뉴의 선택 문자열과 그 정체성 값을 담는다.
 struct BattleOptionMenuText {
     std::string text; // 현재 원본 글꼴 바이트의 선택 문자열이다.
     std::uint64_t identity{}; // 같은 실제 선택/번역 포인터의 논리 정체성이며 호스트 임시string 주소가 아니다.
 };
+// 전투 옵션 메뉴를 만들 때 쓰는 조회·작성 콜백 묶음이다.
 struct NativeBattleInfoMenuHooks {
     std::function<std::uint32_t(std::uint32_t)> read; // 같은 현재 명령 DWORD와 제외할 TYPE 별칭을 읽는다.
     std::function<std::string(std::string_view)> translate; // 현재 원문 언어의 실제 번역이다.

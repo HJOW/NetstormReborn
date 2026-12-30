@@ -34,6 +34,7 @@ function truncate(value) {
 // 현재 부모의 비정렬 float 좌표 두 개를 직접 읽는다(보관 사본이 아닌 현재 슬롯). (2026-11-09 WB04-E209)
 function position(pool, parent) {
     const raw = pool.slot(parent);
+    // parent 슬롯의 offset 위치 4바이트를 float 좌표로 읽는다.
     const read = (offset) => {
         FLOAT_VIEW.setUint32(0, (raw[offset] | (raw[offset + 1] << 8) | (raw[offset + 2] << 16) | (raw[offset + 3] << 24)) >>> 0, true);
         return FLOAT_VIEW.getFloat32(0, true);

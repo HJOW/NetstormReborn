@@ -48,6 +48,7 @@ function crc32(value) {
     let result = 0xffffffff; // PNG가 정한 초기 비트다.
     for (const byte of value) { // 각 바이트를 표준 반사 다항식으로 누적한다.
         result ^= byte;
+        // 바이트의 8비트를 다항식 0xedb88320으로 한 비트씩 처리한다.
         for (let bit = 0; bit < 8; bit += 1) result = (result >>> 1) ^ ((result & 1) ? 0xedb88320 : 0);
     }
     return (result ^ 0xffffffff) >>> 0;

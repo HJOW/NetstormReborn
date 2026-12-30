@@ -19,7 +19,9 @@ bool WriteBytes(const std::filesystem::path& path, std::span<const std::uint8_t>
 }
 }
 
+// 녹화기는 Start를 부르기 전까지 작업 스레드 없이 생성된다.
 FrameRecorder::FrameRecorder() = default;
+// 녹화 중이면 중지한 뒤 객체를 정리한다.
 FrameRecorder::~FrameRecorder() { if (running_) Stop(); }
 
 bool FrameRecorder::Start(const FrameRecorderOptions& options, std::string& error) {
@@ -101,6 +103,7 @@ FrameRecorderResult FrameRecorder::Stop() {
     std::string workerError;
     { const std::lock_guard lock(mutex_); times = times_; written = written_; workerError = workerError_; }
     std::vector<std::uint64_t> saved; // 실제로 저장된 프레임 번호다(오류로 빠진 번호는 제외한다).
+    // 실제 저장에 성공한 프레임 번호만 모은다.
     for (std::uint64_t index = 0; index < times.size(); ++index) if (times[index] >= 0) saved.push_back(index);
     result.frames = saved.size(); result.dropped = dropped_; result.width = width_; result.height = height_;
     result.manifest = options_.directory / "manifest.json"; result.concat = options_.directory / "frames.ffconcat";

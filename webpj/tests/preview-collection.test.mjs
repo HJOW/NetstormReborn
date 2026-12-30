@@ -20,7 +20,9 @@ const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'previe
 const PREVIEW_POOL = 0x15002000;
 const CAPACITY = 64;
 const ENTRY = 16;
+// 버퍼 뷰의 바이트 범위를 16진 문자열로 바꿔 돌려준다.
 const hex = (bytes) => Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('hex');
+// float32 비트 패턴을 실수로 되돌린다.
 const bitsFloat = (bits) => { const view = new DataView(new ArrayBuffer(4)); view.setUint32(0, bits >>> 0, true); return view.getFloat32(0, true); };
 
 // 한 관측 행을 재생하고 불일치 설명 목록을 돌려준다. (2026-11-13 WB04-E386)
@@ -34,8 +36,10 @@ function replay(pool, row, shared = false) {
     });
     if (row[3] !== '-') state.pieces = row[3].split(',').map(Number);
     const spots = new Uint8Array(65536);
+    // 행에 적힌 index와 값으로 점유 지도를 채운다.
     if (row[4] !== '-') for (const input of row[4].split(';')) { const [index, value] = input.split(',').map(Number); spots[index] = value; }
     if (row[5] !== '-') {
+        // `sid=16진` 항목마다 풀 슬롯 내용을 복원한다.
         for (const slot of row[5].split(';')) {
             const [sid, bytes] = slot.split('=');
             const data = Uint8Array.from(Buffer.from(bytes, 'hex'));
@@ -67,6 +71,7 @@ function replay(pool, row, shared = false) {
     check('guards', guards, row[10]);
     const sp = /"0040ec50":(\d+)/.exec(row[9]);
     check('spReads', owners.length, sp ? Number(sp[1]) : 0);
+    // 소유자 조회 호출마다 기대 소유자인지 확인한다.
     for (const owner of owners) check('owner', owner, v[17]);
     check('pool', Buffer.compare(before, whole), 0);
     check('spots', Buffer.compare(beforeSpots, spots), 0);
@@ -82,6 +87,7 @@ test('커서 미리보기 수집기: 원본 10.78 관측 520행의 부분 출력
     const originals = rows.filter((row) => row[0] === 'originals');
     assert.equal(originals.length, 520);
     const pool = new SidPool(24000, { server: false });
+    // originals 관측 행마다 미리보기 수집을 재생해 불일치가 없는지 확인한다.
     for (const row of originals) {
         assert.deepEqual(replay(pool, row), [], `PreviewCollection ${row[1]}`);
     }
@@ -93,6 +99,7 @@ function scene() {
     const types = [{ flags2: 0, zOrder: 0 }, { flags2: 0, zOrder: 7 }];
     const spots = new Uint8Array(65536);
     const state = new PreviewCollectionState({ type: 1, pieceCount: 1, pieces: [5], legal: 1, specialTypeA: 82, specialTypeB: 94, x: 20, y: 25, now: 99, highlight: 77 });
+    // 지정 SID에 타입과 좌표를 가진 객체 슬롯을 배치하는 함수이다.
     const place = (sid, type, x, y) => {
         const raw = pool.physical(sid);
         raw.fill(0);
@@ -104,7 +111,9 @@ function scene() {
     place(5, 1, 20, 25);
     return { pool, types, spots, state, place };
 }
+// 작업 버퍼에서 항목의 offset 위치를 1바이트 또는 4바이트로 읽는다.
 const entryField = (work, index, offset, width = 1) => (width === 1 ? work[index * ENTRY + offset] : new DataView(work.buffer, work.byteOffset).getUint32(index * ENTRY + offset, true));
+// 인자로 받은 동작을 실행해 예외가 나면 true, 아니면 false를 돌려준다.
 const throwsOf = (action) => { try { action(); } catch { return true; } return false; };
 
 test('커서 미리보기 수집기: soft 쌍 제한·실패 후보의 14바이트 부분 기록·실제 span 넘침 방지를 구분한다(PreviewCollection_PairLimitAndPartialWrites)', () => {
@@ -142,6 +151,7 @@ test('커서 미리보기 수집기 계약: 생성 검증과 object() 거부, �
     assert.throws(() => new PreviewCollection(s.pool, s.types, s.spots, s.state, {}, 0xffffffff), /token range/);
     const collector = new PreviewCollection(s.pool, s.types, s.spots, s.state, {}, 1000);
     assert.equal(collector.object(1000 + 5 * 50), 5);
+    // 잘못된 토큰 값들은 object 조회가 거부하는지 확인한다.
     for (const bad of [999, 1000, 1000 + 7, 1000 + 24000 * 50, 0xffffffff]) assert.throws(() => collector.object(bad), RangeError, String(bad));
     // 피드백: offset 가 다르면 현재 시각, 같으면 그대로(훅 값이 state 값보다 우선).
     const sp = [];
@@ -176,6 +186,7 @@ test('커서 미리보기 수집기 계약: 생성 검증과 object() 거부, �
 });
 
 test('커서 미리보기 수집기 계약: 깊이 우선순위(표면 0xffffffff < 섬 −20)와 부모 Gump 깊이−9, 받침 배치 칸 spot 의 float 상수·64비트 절삭을 따른다', () => {
+    // 주어진 flags2와 zOrder, 부모 Gump로 수집해 깊이 값을 돌려주는 함수이다.
     const depthOf = (flags2, zOrder, parentGump = 0, gumpDepth = 0) => {
         const s = scene();
         s.types[1] = { flags2, zOrder };
@@ -273,6 +284,7 @@ test('커서 미리보기 수집기 계약: 상태 기본값, 토큰 범위 경�
         new PreviewCollection(t.pool, t.types, t.spots, t.state).collect({}, work, 2);
         return new DataView(work.buffer).getInt16(12, true);
     };
+    // 특별 취급이 아닌 flags2 값들은 깊이가 7인지 확인한다.
     for (const flags2 of [1, 2, 3, 8, 0x200000, 0x800000, 0xfffffffb & 0x7fffffff & ~0x400000]) assert.equal(depthWith(flags2), 7, `flags2 ${flags2.toString(16)}`);
     // 첫 순열은 WORD 부호 확장이다: 0xffff·0x1ffff 는 −1 로 읽어 강조하고 0x7fff·0x8000 은 그렇지 않다(0x8000 은 −32768).
     for (const [index, highlighted] of [[0xffff, true], [0x1ffff, true], [-1, true], [0x7fff, false], [0x8000, false], [0xfffe, false], [0, false]]) {
@@ -285,6 +297,7 @@ test('커서 미리보기 수집기 계약: 상태 기본값, 토큰 범위 경�
 });
 
 test('커서 미리보기 수집기 계약: 쌍 제출 직전·직후 현재 값을 다시 읽는 경계(목록 축소·SID 교체·타입 범위·spot 주소 65536)와 오류 문구', () => {
+    // 장면에 변경을 적용한 뒤 돌려주는 실행 도우미이다.
     const run = (mutate) => {
         const s = scene();
         mutate(s);
@@ -311,6 +324,7 @@ test('커서 미리보기 수집기 계약: 쌍 제출 직전·직후 현재 값
     const view = new DataView(work.buffer);
     // 본체는 처음 SID(5)의 위치/토큰, 보조 레이어는 바뀐 현재 SID(6)의 토큰을 쓴다(위치는 처음 읽은 값).
     assert.deepEqual([view.getFloat32(0, true), view.getUint32(8, true), view.getFloat32(ENTRY, true), view.getUint32(ENTRY + 8, true)], [20, 250, 20, 300]);
+    // 현재 SID가 0이나 24000이면 쌍 제출 중 오류가 나는지 확인한다.
     for (const current of [0, 24000]) {
         const bad = run((s) => { s.state.countdown = 1; s.state.querySp = 1; });
         assert.throws(() => message(bad, new Uint8Array(ENTRY * 2), 2, { readSp: () => { bad.state.pieces = [current]; return 0; } }), /current SID/, `현재 SID ${current}`);

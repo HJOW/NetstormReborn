@@ -21,8 +21,11 @@ import { RegularProcess, SquidProcess, SquidProcessHost, SquidProcessState } fro
 
 // 원본 관측 파일 행 읽기이다(10.78 행만). 파일이 없으면 해당 검사를 건너뛴다. (2026-11-08 WB04-D5c)
 const FIXTURES = path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures');
+// 지정 fixture 에서 원본 10.78 행만 읽고 파일이 없으면 null 을 돌려준다.
 const patchRows = (name) => readRows(path.join(FIXTURES, name))?.filter((row) => row[0] === 'originals') ?? null;
+// ProcessForm Attach의 originals 관측 행이다.
 const formRows = patchRows('processform-x86.tsv')?.filter((row) => row[1] === 'Attach') ?? null;
+// ProcessForm 재수신(Take) 관측 행이다.
 const retakeRows = patchRows('processretake-x86.tsv');
 
 // 실행기가 쓰는 풀 크기이다. (2026-11-08 WB04-D5c)
@@ -51,11 +54,13 @@ function meta(pool) {
 
 // 빈 실행/부착 통지만 제공하는 프로세스이다. 실제 Kernel 등록과 form 연결은 host 가 수행한다. (2026-11-08 WB04-D5c)
 class TaggedProcess extends SquidProcess {
+    // 사건 기록 배열을 받는 빈 프로세스를 만든다.
     constructor(events) {
         super();
         this.events = events;
     }
 
+    // 프레임 실행은 비워 둔다.
     runFrame() {}
 
     // form/부모가 확정된 뒤의 원본 가상 통지이다.
@@ -64,6 +69,7 @@ class TaggedProcess extends SquidProcess {
 
 // 실제 Kernel/풀/삭제 모듈을 소유한 named form 장면이다. 부모(20000)는 TYPE 100 의 물리 입력이다. (2026-11-08 WB04-D5c)
 class FormScene {
+    // 풀, 삭제 처리, Kernel을 갖춘 named form 장면을 만든다.
     constructor() {
         const types = formTypeInputs();
         this.pool = new SidPool(CAPACITY, { server: false });
@@ -81,6 +87,7 @@ class FormScene {
 // 지정 free form 수신: 저장된 원본 관찰의 이벤트·세 슬롯 전체·필드·풀 메타를 비교한다.
 test('SquidProcessHost.attach: 원본10.78 지정 free ProcessForm 수신 288행', { skip: !formRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // ProcessForm 수신 관측 행마다 새 장면에서 재생한다.
     for (const row of formRows) {
         assert.equal(row.length, 9);
         const input = inputs(row[2]);
@@ -120,6 +127,7 @@ test('SquidProcessHost.attach: 원본10.78 지정 free ProcessForm 수신 288행
 // 기준선 소스(AttachBaseProcess)에는 사전 검증이 없어 **Kernel 등록과 타입 순환 전진은 이미 일어난 뒤** 거부된다(부분 실패를 되돌리지 않음).
 // cpppj 옛 검사 ProcessForm_RejectsInvalidNamedFormsBeforeRegistration 은 "등록 전 거부"를 기대하나 소스 읽기로는 그렇지 않아(20261105-42 이후) 웹은 소스를 따른다 — cpppj 를 실행해 확인하지는 않았다.
 test('SquidProcessHost.attach: 잘못된 지정 form 은 소비 위치에서 거부되고 부분 효과가 남는다', () => {
+    // 범위 밖 form 값마다 부착이 해당 오류로 거부되고 부분 효과가 남는지 확인한다.
     for (const [value, message] of [[5, /assertion/], [CAPACITY, /범위/]]) {
         const scene = new FormScene();
         const parent = hex(scene.pool.slot(20000));
@@ -131,6 +139,7 @@ test('SquidProcessHost.attach: 잘못된 지정 form 은 소비 위치에서 거
 
 // 프로세스 통지/소멸자만 기록하며 실제 풀·Kernel·삭제 동작은 복원 모듈을 쓰는 재수신 입력 프로세스이다. (2026-11-08 WB04-D5c)
 class RetakeProcess extends SquidProcess {
+    // 재수신 입력으로 쓰는 프로세스를 Kernel, 사건 기록, 번호와 함께 만든다.
     constructor(kernel, events, index) {
         super();
         this.kernel = kernel;
@@ -143,6 +152,7 @@ class RetakeProcess extends SquidProcess {
         this.duringDestructor = null;
     }
 
+    // 프레임 실행은 비워 둔다.
     runFrame() {}
 
     // 기존 Form/부모 필드를 원본 가상 +0x14 시점에 기록한다.
@@ -164,6 +174,7 @@ class RetakeProcess extends SquidProcess {
 
 // 실제 풀/Kernel/Form host 를 소유하며 fixture 입력으로 raw 슬롯만 공급하는 재수신 장면이다. (2026-11-08 WB04-D5c)
 class RetakeScene {
+    // 풀, 삭제 처리, Kernel을 갖춘 named form 장면을 만든다.
     constructor() {
         const types = formTypeInputs();
         this.pool = new SidPool(CAPACITY, { server: false });
@@ -221,6 +232,7 @@ function retakeRaw(scene, operation, input) {
 // 저장된 독립 실제 PE 입력을 복원 모듈에 적용한다.
 test('SquidProcessHost.reattach: 원본10.78 지정 ProcessForm 재수신·Kernel 중복 포인터·삭제 순서 194행', { skip: !retakeRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 재수신 관측 행마다 장면을 만들어 Kernel 중복과 삭제 순서를 재생한다.
     for (const row of retakeRows) {
         assert.equal(row.length, 13);
         const input = inputs(row[2]);
@@ -245,6 +257,7 @@ test('SquidProcessHost.reattach: 원본10.78 지정 ProcessForm 재수신·Kerne
             later.watched = input[0];
             // 원본 소멸자 경계 안에서도 등록/제거 자체는 실제 Kernel 메서드를 호출한다.
             if (input[7] === 1 || input[7] === 2) {
+                // 새 프로세스를 Kernel에 등록하고 번호를 사건에 기록하는 함수이다.
                 const registerNext = () => {
                     const process = new RetakeProcess(scene.kernel, scene.events, 2);
                     process.slot = scene.kernel.add(process);

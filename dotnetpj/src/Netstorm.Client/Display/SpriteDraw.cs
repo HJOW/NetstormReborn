@@ -54,7 +54,7 @@ public sealed class SpriteStatusProcess
 public readonly record struct SpriteResourceStatus(uint CapacityType, int Remaining);
 
 /// <summary>Draw가 읽는 현재 전역. 공유 DWORD는 대리자로 빌려 가상 호출의 부작용 뒤에도 다시 읽는다.
-/// 근거: cpppj/src/client/SpriteDraw.h. 세션의 전역 소유 연결은 R4·R5에서 수행한다.</summary>
+/// 근거: cpppj/src/client/SpriteDraw.h.</summary>
 public sealed class SpriteDrawState
 {
     /// <summary>카메라의 화면 가로 원점.</summary>

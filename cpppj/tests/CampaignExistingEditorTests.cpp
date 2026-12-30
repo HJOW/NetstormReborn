@@ -20,6 +20,7 @@
 #include <vector>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: EditorDevices.
 namespace {
 // 보호thewarbegins의독립Python 판독으로 고정한26기술이다. Session/Contents reader의 결과로 기대를 만들지 않는다.
 constexpr std::array<std::string_view,26> kEditorSourceTechnology{

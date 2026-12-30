@@ -6,6 +6,7 @@
 #include <map>
 #include <set>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiBrainAllocation, RawAiBrainMemory, AiBrainConstructorGlobals 등 형식이 있다.
 namespace netstorm::o {
 // 실제소유블록에대응하는opaque32핸들과요청크기다. 원본가상주소와같음을주장하지않는다.
 struct AiBrainAllocation { std::uint32_t token{};std::size_t size{}; }; // 본체/목록포인터가이등록부의같은저장소를조회한다.
@@ -22,10 +23,13 @@ public:
     void Free(std::uint32_t token);
     // 현재살아있는실제블록전체를빌린다. 크기없는가짜brain/해제토큰은거부한다.
     std::span<std::uint8_t> Bytes(std::uint32_t token);
+    // 토큰에 해당하는 살아 있는 AI 메모리 블록을 읽기 전용으로 빌려 준다.
     std::span<const std::uint8_t> Bytes(std::uint32_t token) const;
     // 실제소유블록의존재/할당요청/해제순서를검증한다. game판단을대신하는상태는아니다.
     bool Contains(std::uint32_t token) const;
+    // 지금까지의 AI 메모리 할당 요청 기록을 돌려준다.
     const std::vector<AiBrainAllocation>& Allocations() const;
+    // 지금까지 해제한 AI 메모리 토큰의 순서 기록을 돌려준다.
     const std::vector<std::uint32_t>& Frees() const;
 private:
     std::uint32_t next_; // 다음실제소유블록의opaque32핸들이다.
@@ -64,6 +68,7 @@ public:
     void FreeBody(std::uint32_t token);
     // 후속초기update/전략이동일실제원문과등록된목록을읽고쓰게한다.
     std::span<std::uint8_t> Bytes(std::uint32_t token);
+    // AI 생성에 사용하는 SID 풀을 돌려준다.
     const SidPool& Pool() const;
 private:
     RawAiBrainMemory& memory_; // 같은본체/각목록의실제소유자다.

@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 WindowsWindowIcon 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // DesktopGL 창의 타이틀 바·작업 표시줄에 실행 파일과 같은 Netstorm 아이콘을 붙이는 경계다.

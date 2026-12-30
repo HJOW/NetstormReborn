@@ -127,6 +127,7 @@ namespace { //World/Session/패킷을 만들지 않고 장기 본체의 실제 b
 ClientConstructionDevices OwnerClientDevices() {
     return {OwnerForbidden<std::int32_t,std::string_view,std::int32_t>(),OwnerForbidden<double>(),OwnerForbidden<void>(),OwnerForbidden<void>(),OwnerForbidden<void,PlayerGeyserBoundsAssertion>(),OwnerForbidden<std::string,std::string_view,std::string_view>(),OwnerForbidden<void,std::string_view>()};
 }
+// Client 상태 수명을 검사하려고 게임 전역과 장치를 장기 보유하는 장면이다.
 struct LongConstructionScene {
     std::shared_ptr<ClientGameplayGlobals> gameplay{std::make_shared<ClientGameplayGlobals>()}; //실제 현재 모드/TYPE/옵션 owner다.
     std::shared_ptr<RawSurfaceStorage> storage{OwnerStorage(gameplay)}; //같은 원본 자산/Pool/목록이며 Native 전송은 금지한다.

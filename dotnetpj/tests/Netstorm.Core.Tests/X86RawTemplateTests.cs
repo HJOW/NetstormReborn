@@ -7,6 +7,7 @@ using Netstorm.Core.Original;
 using Netstorm.Tests;
 using static Netstorm.Core.Tests.RawStorageTestSupport;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawTemplateTests, NameStop, NameDevices 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -438,6 +439,7 @@ public sealed class X86RawTemplateTests
             for (int slot = 0; slot < 9; slot++)
             {
                 Put(_headers, slot * 20, 0);
+                // 상태 버퍼 28바이트를 위치별 표식 값으로 채운다.
                 for (int index = 0; index < 28; index++)
                 {
                     _states[slot][index] = (byte)(0x80 + index);
@@ -454,6 +456,7 @@ public sealed class X86RawTemplateTests
             for (int index = 0; index < _managers.Length; index++)
             {
                 uint key = (uint)((index + 1) * 11);
+                // 관리자 버퍼 276바이트를 키에 따라 다른 무늬로 채운다.
                 for (int byteIndex = 0; byteIndex < 276; byteIndex++)
                 {
                     _managers[index][byteIndex] = (byte)(0x91 + byteIndex + key);
@@ -1165,6 +1168,7 @@ public sealed class X86RawTemplateTests
         hooks.TypeCount = null;
         Assert.True(Throws(() => new RawFortImage(OriginalEdition.Patch1078, fort, hooks)));
         hooks.TypeCount = () => 188;
+        // 필요한 수의 빈 구역 버퍼를 만들어 구역 수 조건을 충족시킨다.
         for (int index = 0; index < 36; index++)
         {
             fort.Sections.Add(new RawSectionBuffer());

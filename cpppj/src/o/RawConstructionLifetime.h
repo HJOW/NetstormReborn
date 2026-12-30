@@ -3,6 +3,7 @@
 #include "o/RawConstructionVisual.h"
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RenderProcessFields, RenderRegistryHooks, RawRenderRegistry 등 형식이 있다.
 namespace netstorm::o {
 // RenderProcess의 공통 필드다. token은 원본 포인터 대신 쓰는 0이 아닌 호스트 식별자다.
 struct RenderProcessFields {

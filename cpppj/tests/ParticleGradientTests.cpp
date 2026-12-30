@@ -8,6 +8,7 @@
 #include <string_view>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Split, Hex, Number 등.
 namespace {
 // 실제 원본 입력의 고유 팔레트/두 색 띠 조합 수다. 같은 입력의037f 관찰은 중복 가산하지 않는다.
 constexpr std::size_t kNativeGradientCases=24;

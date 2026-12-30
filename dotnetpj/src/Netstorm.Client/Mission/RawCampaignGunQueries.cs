@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 캠페인 미션을 준비하고 진행하는 네임스페이스다. 이 파일에는 RawCampaignGunQueries 형식이 있다.
 namespace Netstorm.Client.Mission;
 
 /// <summary>cpppj/src/client/RawCampaignGunQueries.cpp·h의 캠페인 GunProcess 조회·발사 간격 훅이다.</summary>

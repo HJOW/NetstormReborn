@@ -86,6 +86,7 @@ function matchCommand(text, command) {
         if (command === 'T') {
             // T 는 숫자 캡처만 허용한다. 부호/다른 글자는 뒤의 부분 검색 후보로 남긴다.
             let end = begin;
+            // 숫자가 이어지는 구간의 끝을 찾는다.
             while (end < text.length && text[end] >= '0' && text[end] <= '9') end += 1;
             if (end > begin) return { first: text.slice(begin, end), second: '' };
         } else if (command === 'I' || command === 'E') {

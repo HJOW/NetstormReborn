@@ -4,6 +4,7 @@
 #include "client/HtmlTextParser.h"
 #include <functional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DialogAction, DialogItem, DialogParagraph 등 형식이 있다.
 namespace netstorm::client {
 // 다이얼로그 항목이 실행할 명령과 인자이다.
 struct DialogAction {

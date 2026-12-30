@@ -24,7 +24,9 @@ constexpr std::uint64_t kMaxSilenceFrames = static_cast<std::uint64_t>(kSampleRa
 // 프로세스 루프백 활성화 완료를 기다리는 COM 처리기다. 어느 스레드에서 불려도 되는 agile 객체다.
 class ActivationHandler final : public IActivateAudioInterfaceCompletionHandler, public IAgileObject {
 public:
+    // WASAPI 활성화 완료를 알릴 이벤트를 만든다.
     ActivationHandler() : event_(CreateEventW(nullptr, TRUE, FALSE, nullptr)) {}
+    // 이벤트 핸들을 닫고 아직 넘기지 않은 오디오 클라이언트를 해제한다.
     ~ActivationHandler() { if (event_) CloseHandle(event_); if (client_) client_->Release(); }
     // 완료를 기다린다. 성공하면 IAudioClient(참조 한 개 이전)를 돌려준다.
     IAudioClient* Wait(HRESULT& result) {
@@ -34,6 +36,7 @@ public:
         client_ = nullptr; // 호출자가 해제한다.
         return client;
     }
+    // COM 인터페이스 조회로, 완료 처리기와 IAgileObject를 지원한다.
     STDMETHODIMP QueryInterface(REFIID id, void** object) override {
         if (id == __uuidof(IUnknown) || id == __uuidof(IActivateAudioInterfaceCompletionHandler)) *object = static_cast<IActivateAudioInterfaceCompletionHandler*>(this);
         else if (id == __uuidof(IAgileObject)) *object = static_cast<IAgileObject*>(this);
@@ -41,8 +44,11 @@ public:
         AddRef();
         return S_OK;
     }
+    // COM 참조 수를 원자적으로 늘려 돌려준다.
     STDMETHODIMP_(ULONG) AddRef() override { return static_cast<ULONG>(InterlockedIncrement(&references_)); }
+    // COM 참조 수를 줄이고 0이 되면 자신을 삭제한다.
     STDMETHODIMP_(ULONG) Release() override { const auto count = InterlockedDecrement(&references_); if (!count) delete this; return static_cast<ULONG>(count); }
+    // 오디오 인터페이스 활성화가 끝나면 결과를 저장하고 대기 중인 스레드에 알린다.
     STDMETHODIMP ActivateCompleted(IActivateAudioInterfaceAsyncOperation* operation) override {
         HRESULT activate = E_FAIL;
         IUnknown* unknown = nullptr;
@@ -77,6 +83,7 @@ std::uint64_t Qpc100ns() {
 }
 }
 
+// 캡처 스레드와 녹음 상태를 담는 ProcessAudioCapture의 내부 구현이다.
 struct ProcessAudioCapture::Impl {
     std::thread thread;                  // 캡처 스레드다.
     HANDLE stopEvent{};                  // 중지 신호다.
@@ -134,6 +141,7 @@ struct ProcessAudioCapture::Impl {
             const auto pad = [&](std::uint64_t frames) { // 무음 프레임을 채워 시간축을 맞춘다.
                 frames = std::min(frames, kMaxSilenceFrames);
                 std::vector<std::uint8_t> zeros(static_cast<std::size_t>(std::min<std::uint64_t>(frames, 4096)) * kBlockAlign, 0);
+                // 소리가 없는 구간을 최대 4096프레임 단위의 무음으로 파일에 채운다.
                 while (frames) { const auto step = std::min<std::uint64_t>(frames, 4096); std::fwrite(zeros.data(), kBlockAlign, static_cast<std::size_t>(step), file); frames -= step; written += step; silence += step; }
             };
             HANDLE waits[2] = {stopEvent, bufferEvent};
@@ -175,7 +183,9 @@ struct ProcessAudioCapture::Impl {
     }
 };
 
+// 녹음 객체는 녹음을 시작하기 전까지 아무 자원도 갖지 않는다.
 ProcessAudioCapture::ProcessAudioCapture() = default;
+// 녹음 중이면 중지한 뒤 객체를 정리한다.
 ProcessAudioCapture::~ProcessAudioCapture() { if (impl_) Stop(); }
 
 bool ProcessAudioCapture::Start(std::uint32_t processId, const std::filesystem::path& wavPath, std::string& error) {

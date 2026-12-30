@@ -28,6 +28,7 @@ test('실제 갈무리11 편집 입력과 Gump 픽셀 출력', async ({ page }) 
     const node = owner.node(token), buffer = controls.storage().find(node.buffer), queue = app._clientInputQueue;
     // 브라우저 확정 문자 사건을 원본 큐에서 꺼내 실제 공통 입력으로 전달한다.
     if (!queue.empty || !queueCommittedText(queue, 'A한글B', 0, 0)) throw new Error('편집 검사 입력 큐 준비 실패');
+    // 입력 큐의 사건을 모두 꺼내 공통 입력 분배로 전달한다.
     while (!queue.empty) { const event = queue.pop(false); owner.input().capture(token); owner.input().route(event.code, event.x, event.y); }
     const bytes = Uint8Array.from(buffer.text(), (character) => character.charCodeAt(0)), decoded = displayTextCodec.decode(bytes);
     new GumpDraw(owner.collection(), drawState, { draw: (current) => controls.backend().draw(current) }).draw(token);

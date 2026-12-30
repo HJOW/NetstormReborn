@@ -17,7 +17,9 @@ std::vector<std::uint8_t> SmokeBytes(const std::string& text) {
 }
 // 현재 DWORD/QWORD float 비트를 그대로 읽는다.
 float SmokeFloat(std::span<const std::uint8_t> raw,std::size_t at) { return std::bit_cast<float>(Get(raw,at)); }
+// 지정 오프셋의 4바이트를 부호 있는 정수로 읽는다.
 std::int32_t SmokeInt(std::span<const std::uint8_t> raw,std::size_t at) { return std::bit_cast<std::int32_t>(Get(raw,at)); }
+// 지정 오프셋의 8바이트를 double로 읽는다.
 double SmokeDouble(std::span<const std::uint8_t> raw,std::size_t at) { return std::bit_cast<double>(static_cast<std::uint64_t>(Get(raw,at))|(static_cast<std::uint64_t>(Get(raw,at+4))<<32)); }
 // 원문의 실제112BYTE 순서로 의미 필드만 직렬화한다.
 std::string SmokeFieldsHex(const SmokeFields& fields) {

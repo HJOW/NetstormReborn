@@ -28,6 +28,7 @@ test('일그러진 그리기: 겉모습이 있는 적만 바뀌고 계산한 사
         assert.ok(drawn.length > 100); assert.ok(drawn.every(([x, y]) => x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom));
         // 나눠 그려도 한 번에 그린 것과 같다(다시 그리는 영역이 달라도 줄이 어긋나지 않는다).
         const parts = new Uint8Array(300 * 300).fill(7);
+        // 화면을 세 띠로 나눠 왜곡 그리기를 해서 한 번에 그린 결과와 비교할 픽셀을 만든다.
         for (const [top, bottom] of [[0, 131], [131, 140], [140, 300]]) new SpritePixelTarget(parts, 300, 300, { left: 0, top, right: 300, bottom }, (type) => ({ database: game.shapes, block: type - 70 }), () => null)
             .drawDistorted({ type: enemy.type, frame: enemy.frame, position: { x: 150 - record.hotspotX, y: 150 - record.hotspotY }, mode: SpriteShapeMode.plain }, distortion.of(sid));
         assert.deepEqual(parts, pixels); assert.equal(stages.tiers.length, 5);

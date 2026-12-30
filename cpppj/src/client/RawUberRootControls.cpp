@@ -9,6 +9,7 @@
 #include <utility>
 
 namespace netstorm::client { // 모든 파생은 같은 공통 토큰/등록표를 사용한다.
+// 전체 UI 루트와 구분선 노드를 구성하는 내부 구현이다.
 struct RawUberRootControls::Impl {
     RawMenuTree common;RawMenuControls& menus;RawUberRootContext context; // 실제 장기 소유자를 빌린다.
     std::map<std::uint32_t,std::unique_ptr<UberRootNode>> roots; // 새/이전/부분 생성 루트의 실제 저장소다.

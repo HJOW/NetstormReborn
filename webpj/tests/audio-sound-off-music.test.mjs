@@ -22,6 +22,7 @@ function fakeContext() {
 // 음악 곡을 적재한 재생기를 만든다. (2026-11-23 WB04-E1239)
 async function makeAudio(names = ['ser22.mus', 'wind22.mus', 'fanfare.mus']) {
     const context = fakeContext(), audio = new AudioSystem(context);
+    // 지정한 음악 파일 이름마다 4바이트 가짜 데이터를 오디오 시스템에 적재한다.
     for (const name of names) await audio.loadMusic(name, new Uint8Array(4));
     return { context, audio };
 }

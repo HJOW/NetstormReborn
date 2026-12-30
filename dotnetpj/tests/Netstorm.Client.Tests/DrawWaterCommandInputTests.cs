@@ -146,8 +146,10 @@ public sealed class DrawWaterCommandInputTests
         /// <summary>현재 snapshot이다.</summary>
         public readonly RawCameraViewState Snapshot = new();
 
+        /// <summary>256개 타입 등 물 그리기 시험에 필요한 장면을 만든다.</summary>
         public DrawScene()
         {
+            // 타입 256개를 빈 레코드로 채운다.
             for (int index = 0; index < 256; index++)
             {
                 Types.Add(new OriginalTypeRecord());

@@ -1,3 +1,4 @@
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawSquidHitPoints 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
@@ -23,6 +24,7 @@ public static class RawSquidHitPoints
         // 현재 판본의 하위DWORD/WORD만 써 인접 stale BYTE를 보존한다
         uint bits = unchecked((uint)value);
         int width = pool.Edition == OriginalEdition.Patch1078 ? 4 : 2;
+        // 판본의 HP 폭만큼 낮은 바이트부터 쓴다.
         for (int i = 0; i < width; i++)
         {
             raw[HealthOffset + i] = (byte)(bits >> (i * 8));

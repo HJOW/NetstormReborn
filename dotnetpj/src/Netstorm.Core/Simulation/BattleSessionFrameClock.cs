@@ -1,5 +1,6 @@
 using Netstorm.Core.Display;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 SessionPauseReason, BattleSessionFrameClock 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>현재 세션이 소유한 정지 사유. 같은 사유를 여러 프레임 보고해도 한 번만 정지한다.</summary>

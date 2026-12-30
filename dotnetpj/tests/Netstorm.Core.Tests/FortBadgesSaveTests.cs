@@ -73,6 +73,7 @@ public sealed class FortBadgesSaveTests
     /// <param name="bytes">표시할 바이트다.</param>
     private static string BadgesHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder result = new();
         // 한 BYTE의 두 글자 표현에 쓰는 고정 표다

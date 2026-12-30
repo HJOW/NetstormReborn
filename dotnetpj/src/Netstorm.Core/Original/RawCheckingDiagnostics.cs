@@ -33,6 +33,7 @@ public static class RawCheckingDiagnostics
     /// <summary>원문 0041d770류가 float 경계에 0.999989986f를 더한 뒤 int→float→int로 저장하는 값을 계산한다.</summary>
     private static int StoredInteger(float value, bool upper)
     {
+        // 상한 좌표를 올림처럼 처리하려고 더하는 1보다 조금 작은 값이다.
         const float UpperBias = 0.9999899864196777F;
         int first = Integer((double)value + (upper ? (double)UpperBias : 0.0));
         return Integer((float)first);
@@ -57,6 +58,7 @@ public static class RawCheckingDiagnostics
         var area = new SquidSearchArea(StoredInteger(footprint.Left, false), StoredInteger(footprint.Top, false),
             StoredInteger(footprint.Right, true), StoredInteger(footprint.Bottom, true));
         int current = finder.Begin(area, 0);
+        // 영역 객체 중 소유자가 다른 noIsland 객체가 있으면 진단을 알린다.
         while (current != 0)
         {
             if (pool.Slot(current)[10] == noIslandType && checking && pool.Slot(current)[34] != pool.Slot(parent)[34])

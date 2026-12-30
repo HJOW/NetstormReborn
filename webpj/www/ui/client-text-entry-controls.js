@@ -109,6 +109,7 @@ export class ClientTextEntryControls {
     }
     // 같은 편집 처리기와 버퍼 소유자를 빌린다.
     backend() { return this.#entry; }
+    // 편집 처리기가 쓰는 버퍼 저장소를 돌려준다.
     storage() { return this.#storage; }
     // 부분 생성과 미등록 할당을 포함해 실제 소유 객체를 반납한다.
     close() {

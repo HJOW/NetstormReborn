@@ -4,6 +4,7 @@
 #include <sstream>
 #include <cstdio>
 
+// 이 파일 안에서만 쓰는 도우미다: BackgroundScene.
 namespace {
 using namespace netstorm::test::gumpbackground;
 // 원본/독립 검사 표면의 작은 실제 행 간격과 높이다.
@@ -191,6 +192,7 @@ TEST_CASE(GumpBackgroundDraw_ContractsAndVirtualDispatchPreserveFallback) {
     CHECK((fallback==std::vector<std::uint32_t>{1}));CHECK(Throws([&] { BindGumpBackgroundDraw(dispatch,draw,{}); }));
 }
 
+// 시험들이 함께 쓰는 도우미의 네임스페이스다. 이 파일에는 InspectGumpBackgroundAssets 함수가 있다.
 namespace netstorm::test {
 // 선택 검사에서 실제 두 판본의 모든 논리 프레임 헤더와 raw 배경 네 종류의 픽셀을 JSON으로 내보낸다.
 // 파일은 읽기 전용이며 기본 CTest에서 호출하지 않는다. Python은 원본 PE/SHP/팔레트로 독립 대조한다.

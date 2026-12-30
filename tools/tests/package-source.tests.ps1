@@ -89,6 +89,7 @@ try {
         'assets/game-data/cursors/cursor.bin', 'webpj/www/data/d/menu.bmp', 'elecpj/app/icon.png',
         'elecpj/tests/fixtures/record.bin', 'dotnetpj/tests/fixtures/state.dat', '.github/workflows/build.yml'
     ) # 경로/확장자를 과하게 제외하여 잃어서는 안 되는 파일들이다.
+    # 배포판에 들어가야 할 시험용 파일을 만든다.
     foreach ($path in $included) { Write-Fixture $path }
     $excluded = @(
         'originals/Netstorm.exe', 'originalCD/install.dat', 'originalPatches/patch.exe',
@@ -100,6 +101,7 @@ try {
         'tools/__pycache__/cache.pyc', 'cpppj/Release/probe.exe', 'tools/probe.so.1',
         'bundle.zip', 'debug.pdb', 'tools/trace.log', '.git/config'
     ) # 原本·캡처·생성물·의존성의 혼입을 검출할 금지 파일들이다.
+    # 배포판에서 빠져야 할 시험용 파일을 만든다.
     foreach ($path in $excluded) { Write-Fixture $path }
     Write-Fixture 'cpppj/custom-build/CMakeCache.txt'
     [IO.File]::WriteAllBytes((Join-Path $FixtureRoot 'tools/disguised.bin'), [byte[]]@(0x4d, 0x5a, 0, 0))
@@ -113,9 +115,12 @@ try {
     Assert-True (-not (Test-Path -LiteralPath $ExportRoot)) '미리 보기에서 대상이 생성됐습니다.'
     $result = Invoke-Distribution -Batch -InputText ('"' + $ExportRoot + '"') # 실제 배치의 무인자 경로 입력도 검사한다.
     Assert-True ($result.Code -eq 0) ('실제 bat 복사 실패: ' + $result.Output)
+    # 들어가야 할 파일이 배포판에 모두 있는지 확인한다.
     foreach ($path in $included) { Assert-True (Test-Path -LiteralPath (Join-Path $ExportRoot $path)) ('필수 포함 누락: ' + $path + [Environment]::NewLine + $result.Output) }
+    # 빠져야 할 파일이 배포판에 없는지 확인한다.
     foreach ($path in $excluded) { Assert-True (-not (Test-Path -LiteralPath (Join-Path $ExportRoot $path))) ('금지 파일 혼입: ' + $path) }
     $manifest = Get-Content -LiteralPath (Join-Path $ExportRoot 'SOURCE_DISTRIBUTION.json') -Raw -Encoding UTF8 | ConvertFrom-Json # 완료 장부의 모든 사본을 검증한다.
+    # 장부에 적힌 해시가 실제 사본과 같은지 확인한다.
     foreach ($entry in $manifest.files) {
         Assert-True ((Get-FileHash -LiteralPath (Join-Path $ExportRoot $entry.path) -Algorithm SHA256).Hash -eq $entry.sha256) ('장부 해시 불일치: ' + $entry.path)
     }

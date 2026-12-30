@@ -1,5 +1,6 @@
 using static Netstorm.Core.Original.RawStorageBytes;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DataManagerInitializeAssertion, SnartNameConsumer, DataManagerInitializeHooks 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>실제 Datamanager.cpp·Snart.cpp 진단이다(진단 번호가 곧 값이다).</summary>

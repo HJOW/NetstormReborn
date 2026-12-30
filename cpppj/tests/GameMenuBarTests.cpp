@@ -2,6 +2,7 @@
 #include "DudeSpawnSupport.h"
 #include "client/RawGameMenuBar.h"
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: GameMenuBarScene.
 namespace {
 // 하위 부모/번역/GUI 효과는 독립 원문 관측과 같은 명시 장치이며 제품 계산을 대신하지 않는다.
 struct GameMenuBarScene {

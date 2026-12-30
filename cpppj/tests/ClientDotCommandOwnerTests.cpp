@@ -7,6 +7,7 @@
 #include <memory>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: DotClientOptions, DotOwnerCount, FormatName.
 namespace {
 // 기존 headless 검사처럼 보호 archive를 읽기만 하고 창·설정 저장을 실행하지 않는다.
 ClientOptions DotClientOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();return options; }

@@ -1,13 +1,14 @@
 using Netstorm.Client.Input;
 using Netstorm.Client.Menu;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 AddRandomInputTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>
 /// 보호 원문의 signed 255 비교·현재 모드·뗌·조회 실패 결과 전달을 대조한다
 /// (cpppj <c>tests/AddRandomCommandTests.cpp</c>의 `AddRandom_Native288InputAndActualQueue`·`AddRandom_OnlyReachedDevicesAreRequired`를 직역했다).
 /// </summary>
-/// <remarks>2026-11-03 F2c-10에서 추가했다. 원본 x86 fixture로 진입점 전체를 관통하므로 PORT_MAP 상태는 L1이다. 대본 GameMenu 경로는 R6에서 잇는다.</remarks>
+/// <remarks>2026-11-03 F2c-10에서 추가했다. 원본 x86 fixture로 진입점 전체를 관통하므로 PORT_MAP 상태는 L1이다. 대본 GameMenu 경로는 여기서 검사하지 않는다.</remarks>
 public sealed class AddRandomInputTests
 {
     /// <summary>TSV의 입력·관측 순서를 보존한다.</summary>

@@ -38,6 +38,7 @@ std::filesystem::path FindJapaneseFontFile(const std::vector<std::filesystem::pa
         std::error_code error;const auto directory = root / "fonts";
         if (!std::filesystem::is_directory(directory, error)) continue;
         std::filesystem::path newest;
+        // 디렉터리의 NotoSansJP 글꼴 파일 중 이름이 가장 뒤인 것을 고른다.
         for (const auto& entry : std::filesystem::directory_iterator(directory, error)) {
             const auto name = entry.path().filename().string();
             if (name.starts_with("NotoSansJP") && entry.path().extension() == ".ttf" && entry.path() > newest) newest = entry.path();
@@ -50,6 +51,7 @@ std::filesystem::path FindJapaneseFontFile(const std::vector<std::filesystem::pa
 std::optional<std::string> ReadLanguageTranslationFile(const std::vector<std::filesystem::path>& roots, std::string_view languageName) {
     const std::string file = "xlat." + std::string(languageName), name(languageName);
     const std::filesystem::path relatives[] = {std::filesystem::path("lang") / name / file, std::filesystem::path("lang") / file, std::filesystem::path("assets") / "lang" / name / file};
+    // 루트와 상대 경로 후보를 차례로 돌며 언어 번역표 파일을 찾아 읽는다.
     for (const auto& root : roots) for (const auto& relative : relatives) {
         std::error_code error;const auto path = root / relative;
         if (!std::filesystem::is_regular_file(path, error)) continue;
@@ -143,6 +145,7 @@ std::optional<std::string> KoreanLeaf(std::string_view input,bool wildcard) {
 bool KoreanMatches(std::string_view name,std::string_view mask) {
     std::size_t n{},m{},star=std::string_view::npos,retry{}; // 마지막별표에서늘릴소비위치만기억한다.
     while (n<name.size()) { if (m<mask.size() && (mask[m]=='?' || mask[m]==name[n])) { ++m;++n; }else if (m<mask.size() && mask[m]=='*') { star=m++;retry=n; }else if (star!=std::string_view::npos) { m=star+1;n=++retry; }else return false; } // 원문목록순서를정렬하지않는다.
+    // 이름을 다 맞춘 뒤 남은 별표를 건너뛰어 패턴이 끝났는지 확인한다.
     while (m<mask.size() && mask[m]=='*') ++m;return m==mask.size();
 }
 // 열거된논리이름의확장자만제외한마지막요소로중복을판정한다.
@@ -150,6 +153,7 @@ std::string KoreanStem(std::string_view path) {
     const auto separator=path.find_last_of("\\/");auto name=o::AsciiLower(path.substr(separator==path.npos ? 0:separator+1));const auto dot=name.find_last_of('.');if (dot!=name.npos) name.resize(dot);return name;
 }
 }
+// Twisted Tide 자료 이름이면 공식 번들에서 실제 파일 경로를 찾아 돌려준다.
 std::optional<std::filesystem::path> FindKeepIslandFile(const o::BaseFileSystem& files,const std::vector<std::filesystem::path>& roots,std::string_view name) {
     auto text=o::AsciiLower(name.substr(0,name.find('\0')));std::replace(text.begin(),text.end(),'\\','/');if (text.starts_with('/')) text.erase(0,1);if (!text.starts_with("d/keepisland")) return {};text.erase(0,2);
     std::filesystem::path relative; // 저장소에서의 자리다.
@@ -164,6 +168,7 @@ std::optional<std::filesystem::path> FindKeepIslandFile(const o::BaseFileSystem&
     for (const auto& root:roots) { const auto candidate=root/"assets"/"keep-your-island"/relative;std::error_code error;if (std::filesystem::is_regular_file(candidate,error)) return std::filesystem::absolute(candidate).lexically_normal(); } // 가까운 폴더부터 찾는다.
     return {};
 }
+// 요청한 언어의 공식 번들 파일 경로를 돌려주며 해당이 없으면 비어 있다.
 std::optional<std::filesystem::path> FindBuiltinKoreanFile(const o::BaseFileSystem& files,const std::vector<std::filesystem::path>& roots,std::string_view name) {
     if (auto island=FindKeepIslandFile(files,roots,name)) return island; // 21차 캠페인의 자료는 언어별 본문 43개와 따로 찾는다.
     const auto leaf=KoreanLeaf(name,false);if (!leaf) return {};
@@ -175,9 +180,11 @@ std::optional<std::filesystem::path> FindBuiltinKoreanFile(const o::BaseFileSyst
     }
     return {};
 }
+// 공식 번역 파일이 있으면 그것을, 없으면 원본 파일 시스템에서 바이트를 읽는다.
 std::optional<std::vector<std::uint8_t>> ReadLocalizedGameFile(const o::BaseFileSystem& files,const std::vector<std::filesystem::path>& roots,std::string_view name) {
     if (const auto path=FindBuiltinKoreanFile(files,roots,name)) return o::ReadFileBytes(*path);return files.TryRead(name); // BOM/AI/SP설정은바꾸지않으며부재영어대체도기존VFS가소유한다.
 }
+// 패턴에 맞는 파일 목록에 해당 언어의 공식 번들 이름을 덧붙여 돌려준다.
 std::vector<std::string> MatchLocalizedGameFiles(const o::BaseFileSystem& files,const std::vector<std::filesystem::path>& roots,std::string_view pattern) {
     auto result=files.MatchFinder(pattern);const auto mask=KoreanLeaf(pattern,true);if (!mask) return result; // 영어/절대사용자패턴은기존벡터를그대로반환한다.
     const auto separator=pattern.find_last_of("\\/");const auto prefix=std::string(pattern.substr(0,separator==pattern.npos ? 0:separator+1));
@@ -189,6 +196,7 @@ std::vector<std::string> MatchLocalizedGameFiles(const o::BaseFileSystem& files,
     }
     return result;
 }
+// BOM이 있는 UTF-8 도움말 원문을 게임 표시 인코딩으로 바꾼다.
 std::string DecodeQuickHelpDisplaySource(std::string_view bytes) {
     if (!bytes.starts_with("\xEF\xBB\xBF")) return std::string(bytes); // 원문영어의NUL/1252/제어BYTE는새로해석하지않는다.
     const auto decoded=o::DecodeOriginalText({reinterpret_cast<const std::uint8_t*>(bytes.data()),bytes.size()});const auto display=o::EncodeDisplayText(decoded);return {display.begin(),display.end()};

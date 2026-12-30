@@ -81,7 +81,7 @@ TEST_CASE(CampaignSession_AiFundsDeploymentChecksCurrentBudgetBeforeConsumingPro
     }
 }
 
-TEST_CASE(CampaignSession_AiFundsLocalReconciliationDoesNotChargeWalletAgain) { // CP1573의 완료 순간 추가 차감 경로를 실제 로컬 준비 훅에서 검증한다.
+TEST_CASE(CampaignSession_AiFundsLocalReconciliationDoesNotChargeWalletAgain) { // 완료 순간의 추가 차감 경로를 실제 로컬 준비 훅에서 검증한다. (CP1573)
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);SessionServicesFixture external;std::vector<std::vector<std::uint8_t>> packets;std::size_t completions{};
     auto fort=FortTemplate::Parse(assets.files.Read("d/masterofwhirligigs.fort"),assets.game.TypeTable());RawCampaignSession session(assets.game,assets.files,std::move(fort),"masterofwhirligigs",AiFundsServices(external,packets,completions));session.Load();
     auto core=session.Core();const auto factory=InputFactory(session);CHECK(factory.value);if (!factory.value) return;const auto token=FundsAi(session,1,1700);CHECK(token && session.PrepareAi(1));

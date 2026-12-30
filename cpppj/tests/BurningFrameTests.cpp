@@ -10,6 +10,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: FrameAssets, FrameSink.
 namespace {
 // 실제 기대출력은 마지막16열에만 있으며 입력 객체 준비에는 사용하지 않는다.
 const std::vector<std::vector<std::string>>& FrameRows() { static const auto rows=LoadFixture(NETSTORM_BURNINGFRAME_FIXTURE).rows;return rows; }

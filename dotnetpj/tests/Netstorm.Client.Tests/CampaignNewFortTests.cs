@@ -17,7 +17,7 @@ namespace Netstorm.Client.Tests;
 /// cpp의 <c>InstallExistingEditorCheckpoint</c>+<c>SnapshotFort</c> 갈래는 DN 파일 부모의 같은 단계
 /// (신규 자료→대체 표시→구독자→설정→제목→저장·통지)에 대응시킨다.
 /// 원문 수치와 다른 DN 값(SP 0·Core 10바이트 지움·seed 상위 보존)은 DN 본체(<c>RawNewFort</c>·<c>CreateEditorFortData</c>)에서
-/// 직접 읽은 값으로 고정한다. 저장 스냅샷 거부 갈래는 DN 저장 부모에 월드 단계 관문이 없어 이번 단위에서 잇지 않는다(R11).</remarks>
+/// 직접 읽은 값으로 고정한다. 저장 스냅샷 거부 갈래는 DN 저장 부모에 월드 단계 관문이 없어 검사하지 않는다.</remarks>
 public sealed partial class HostSessionNewFortTests
 {
     /// <summary>저장 파일의 전체 섹션이 설치한 Template 섹션과 같은지 대조한다.</summary>
@@ -31,6 +31,7 @@ public sealed partial class HostSessionNewFortTests
         FortTemplate parsed = FortTemplate.Parse(saved, table);
         FortTemplate installed = scene.Session.Templates.Template(1);
         Assert.Equal(parsed.Sections.Count, installed.Sections.Count);
+        // 저장한 파일의 모든 구역이 설치된 템플릿과 같은지 확인한다.
         foreach (string name in FortTemplate.SectionNames)
         {
             Assert.True(parsed.Section(name).SequenceEqual(installed.Section(name)), name);
@@ -41,7 +42,7 @@ public sealed partial class HostSessionNewFortTests
     /// <remarks>cpppj <c>CampaignNewFort_ActualDataOwnersAndSavedFileBeforeWorld</c>의 DN 상당이다.
     /// DN은 파일 꼬리(세 번째 제목) 중단으로 신규 자료 완료분·대체 표시 1·구독자를 보존함을 고정한다.
     /// 원문의 고정 SP 194162는 DN 본체의 차감 결과 0으로, Core 전체 지움은 DN 본체의 앞 10바이트 지움으로,
-    /// 저장 스냅샷 거부 갈래는 DN 저장 부모에 월드 단계 관문이 없어 이번 단위에서 잇지 않는다(R11).</remarks>
+    /// 저장 스냅샷 거부 갈래는 DN 저장 부모에 월드 단계 관문이 없어 검사하지 않는다.</remarks>
     [Fact]
     public void NewFortFileTailStopPreservesCompletedDataAndFileMatchesTemplate()
     {

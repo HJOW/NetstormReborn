@@ -1,6 +1,7 @@
 // 일반 전투 !state.dat 쓰기의 관문·바이트 배치·진단·예외 닫기를 검증한다.
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 SavedStateWriteTests, WriteScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // RawSavedState 쓰기 본체를 검증하는 테스트 클래스다. 2026-11-07 F2d 저장 나머지 이식에서 추가됐다.

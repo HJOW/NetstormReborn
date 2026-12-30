@@ -6,6 +6,7 @@ using Netstorm.Client.Chat;
 using Netstorm.Client.Player;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 PlayerInitializationTests, InitStopException, InitNullException 등 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // RawPlayerInitialization의 장치 계약을 검증하는 테스트 클래스다. 2026-11-07 F2d Player 이식에서 추가됐다.
@@ -589,6 +590,7 @@ public sealed class PlayerInitializationTests
         if (actual != expected)
         {
             int at = 0;
+            // 두 결과가 처음으로 달라지는 위치를 찾는다.
             while (at < actual.Length && at < expected.Length && actual[at] == expected[at])
             {
                 ++at;
@@ -762,6 +764,7 @@ public sealed class PlayerInitializationRecordLayoutTests
         Assert.Empty(freedBases);
         // 9기록이 원본 순서대로 찬다.
         Assert.Equal(9, madeFactories.Count);
+        // 기록 9개의 공장 토큰과 초기값을 확인한다.
         for (uint owner = 0u; owner < 9u; owner++)
         {
             int record = (int)(owner * 180u);
@@ -777,6 +780,7 @@ public sealed class PlayerInitializationRecordLayoutTests
 
         // 동맹 효과도 번호 순서대로 남는다.
         Assert.Equal(9, alliances.Count);
+        // 동맹 마스크가 번호 순서대로 자기 비트만 설정됐는지 확인한다.
         for (uint owner = 0u; owner < 9u; owner++)
             Assert.Equal((owner, 1u << (int)owner), alliances[(int)owner]);
     }
@@ -809,6 +813,7 @@ public sealed class PlayerInitializationRecordLayoutTests
         RawPlayerInitialization.InitializePlayerRecords(globals, hooks);
         // 이전 9토큰을 번호 순서대로 해제하고 이전 base를 반납한다.
         Assert.Equal(9, freedFactories.Count);
+        // 이전 공장 토큰 9개가 순서대로 해제됐는지 확인한다.
         for (uint owner = 0u; owner < 9u; owner++)
             Assert.Equal(unchecked(0x11111111u + owner), freedFactories[(int)owner]);
         Assert.Equal([512u], freedBases);
@@ -816,6 +821,7 @@ public sealed class PlayerInitializationRecordLayoutTests
         Assert.Equal(0u, globals.FortCount);
         Assert.Equal(0u, globals.LastLoginPlayer);
         Assert.Equal(2048u, playerBase);
+        // 새 base의 기록 9개가 새로 채워졌는지 확인한다.
         for (uint owner = 0u; owner < 9u; owner++)
         {
             int record = 2048 + (int)(owner * 180u);

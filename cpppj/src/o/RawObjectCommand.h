@@ -3,6 +3,7 @@
 #include "o/SidPool.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ObjectCommandState, ObjectCommandHooks, RawObjectCommand 형식이 있다.
 namespace netstorm::o {
 // 각 분기가 소비하는 현재 전역을 조회한다. 메뉴를 연 시점의 사본으로 고정하지 않는다.
 struct ObjectCommandState {

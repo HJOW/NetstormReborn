@@ -85,6 +85,7 @@ test('CampaignHitBindings: 제단 방향 11/12의 무피해 반환과 다이스�
     // 각 실제 생성자의 L/M과 나머지 방향을 독립 고정 기대값으로 검사한다.
     for (const type of [164, 165]) {
         const victim = target(value, type);
+        // L과 M 프레임 구간 모두에서 피해 처리 결과를 확인한다.
         for (const letter of ['L', 'M']) {
             put(value.core.pool.physical(victim), 36, value.frames[type].run(letter).first);
             // 실제 448b70은 TYPE164의 VT에만 있다. TYPE165는 별도 일반 Damageable이며 완성 다이스에는 HP가 없다.

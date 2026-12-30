@@ -4,6 +4,7 @@
 #include <span>
 #include <vector>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ParticlePaletteMemory 형식이 있다.
 namespace netstorm::client {
 // 색수만큼만 할당한다. 추가 조회 DWORD는 생성한 색이 아니라 현재 할당 옆의 실제 메모리다.
 class ParticlePaletteMemory {

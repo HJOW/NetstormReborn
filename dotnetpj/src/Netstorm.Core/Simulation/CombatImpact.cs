@@ -1,3 +1,4 @@
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 CombatImpact, BattleSession 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>피해와 분리된 착탄·파괴 그림 기록. 이미 제거된 목표에도 위치와 시작 틱을 보존한다.</summary>

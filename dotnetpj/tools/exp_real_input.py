@@ -9,19 +9,28 @@
 import ctypes, sys, time
 from ctypes import wintypes as w
 from exp_mcp import Game
+# 실제 입력에 쓰는 Windows user32 라이브러리이다.
 U = ctypes.windll.user32
 U.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
+# 창 핸들을 돌려주는 함수들의 반환 형식을 HWND로 지정한다.
 U.GetAncestor.restype = U.GetForegroundWindow.restype = U.WindowFromPoint.restype = w.HWND
+# 창 찾기에 쓰는 WindowFromPoint와 GetAncestor의 인자 형식을 지정한다.
 U.WindowFromPoint.argtypes = [w.POINT]; U.GetAncestor.argtypes = [w.HWND, w.UINT]
 
 
+# SendInput에 넘기는 마우스 입력 구조체와 그 필드이다.
 class MI(ctypes.Structure): _fields_ = [('dx', w.LONG), ('dy', w.LONG), ('data', w.DWORD), ('flags', w.DWORD), ('time', w.DWORD), ('extra', ctypes.c_size_t)]
+# SendInput에 넘기는 키보드 입력 구조체와 그 필드이다.
 class KI(ctypes.Structure): _fields_ = [('vk', w.WORD), ('scan', w.WORD), ('flags', w.DWORD), ('time', w.DWORD), ('extra', ctypes.c_size_t)]
+# 마우스 입력과 키보드 입력이 자리를 함께 쓰는 공용체이다.
 class IU(ctypes.Union): _fields_ = [('mi', MI), ('ki', KI)]
+# 입력 종류와 본문을 담는 SendInput용 INPUT 구조체이다.
 class IN(ctypes.Structure): _fields_ = [('type', w.DWORD), ('u', IU)]
 
 
+# 준비한 입력 하나를 운영체제에 보낸다.
 def send(item): U.SendInput(1, ctypes.byref(item), ctypes.sizeof(IN))
+# 지정 플래그의 마우스 단추 입력을 만들어 보낸다.
 def button(flag): item = IN(type=0); item.u.mi = MI(0, 0, 0, flag, 0, 0); send(item)
 
 
@@ -31,6 +40,7 @@ def key(vk, down=True):
     item = IN(type=1); item.u.ki = KI(vk, U.MapVirtualKeyW(vk, 0), flags, 0, 0); send(item)
 
 
+# 키를 30ms 눌렀다가 떼는 함수이다.
 def tap(vk): key(vk); time.sleep(.03); key(vk, False)
 
 
@@ -42,8 +52,10 @@ def cursor():
 class Window:
     """게임 창의 핸들과 클라이언트 좌표다."""
 
+    # 프로세스 번호에 속한 보이는 게임 창을 찾아 핸들과 크기를 저장한다.
     def __init__(self, pid):
         found = []
+        # 창 목록을 돌며 해당 프로세스의 폭 640 이상인 보이는 창을 모은다.
         def visit(handle, _):
             owner = w.DWORD(); U.GetWindowThreadProcessId(handle, ctypes.byref(owner))
             if owner.value == pid and U.IsWindowVisible(handle):
@@ -53,6 +65,7 @@ class Window:
         U.EnumWindows(ctypes.WINFUNCTYPE(w.BOOL, w.HWND, w.LPARAM)(visit), 0)
         self.handle, self.width, self.height = found[0]
 
+    # 게임 창을 앞으로 가져오며 성공 여부를 돌려준다.
     def front(self):
         for _ in range(4):  # 다른 창이 앞을 놓지 않을 때가 있어 네 번까지 다시 한다(2026-12-29 DN 2.501).
             tap(0x12)  # 앞 창을 바꿀 권한을 얻는 Alt 한 번이다.
@@ -66,9 +79,11 @@ class Window:
         if U.GetForegroundWindow() != self.handle or U.GetAncestor(U.WindowFromPoint(point), 2) != self.handle:
             raise RuntimeError('게임 창이 앞에 없어 입력을 멈춤')
 
+    # 창 안 좌표를 화면 좌표로 바꿔 실제 커서를 옮긴다.
     def move(self, x, y):
         point = w.POINT(x, y); U.ClientToScreen(self.handle, ctypes.byref(point)); U.SetCursorPos(point.x, point.y)
 
+    # 커서를 옮기고 창이 앞에 있는지 확인한 뒤 왼쪽 단추를 눌렀다 뗀다.
     def click(self, x, y, hold=.03):
         self.move(x, y); time.sleep(.06); self.guard(); button(2); time.sleep(hold); button(4)
 
@@ -82,6 +97,7 @@ def pids(game):
     return game.process.pid
 
 
+# 게임 상태에서 카메라 위치만 돌려주는 함수이다.
 def camera(game): return game.state()[0]
 
 
@@ -91,30 +107,37 @@ def begin(which, out, name, extra=()):
     window = Window(pids(g)); print(which, name, '앞 창', window.front(), window.width, window.height)
     # MCP 클릭을 쓰면 뒤의 물리 폴링이 가려지므로 시작 대화도 실제 마우스로 닫는다. 좌표는 1024x768 화면에서 읽었다.
     window.click(615, 471); g.wait(80)
+    # 좌표 목록을 차례로 눌러 이어지는 안내 창을 닫는다.
     for y in (441, 441, 435, 435, 435, 431, 431, 431): window.click(553, y); g.wait(30)
     g.shot('start')
     return g, window
 
 
+# 고른 검사마다 게임을 새로 띄워 실제 입력의 반응을 재는 함수이다.
 def run(which, out, checks):
+    # 검사 이름마다 미션을 새로 열어 해당 입력을 시험한다.
     for name in checks:
         g, window = begin(which, out, name)
         with g:
             if name == 'click':
                 # 골렘을 10ms씩 100번 누른다. 누름마다 선택음이 난다.
                 window.move(679, 336); time.sleep(.3); _, n = g.note('')
+                # 짧은 실제 클릭을 100번 반복해 선택음이 빠지지 않는지 본다.
                 for _ in range(100): button(2); time.sleep(.010); button(4); time.sleep(.05)
                 g.wait(30); print(which, '짧은 클릭 100회의 선택음', sum(r[0] == 'SND' and r[2] == 'select.wav' for r in g.rows(n)))
             if name == 'arrows':
                 window.move(500, 400)
+                # 네 화살표 키를 한 번씩 눌러 카메라 이동량을 잰다.
                 for vk, label in ((0x27, '오른쪽'), (0x28, '아래'), (0x25, '왼쪽'), (0x26, '위')):
                     a = camera(g); tap(vk); g.wait(10); b = camera(g)
                     print(which, label, '한 번', (b[0] - a[0], b[1] - a[1]))
                 # 창 메시지의 자동 반복을 흉내 내 33ms마다 누름을 30번 넣는다.
                 a = camera(g)
+                # 33ms 간격의 누름을 30번 보내 키 자동 반복을 흉내 낸다.
                 for _ in range(30): key(0x25); time.sleep(.033)
                 key(0x25, False); g.wait(10); b = camera(g); print(which, '왼쪽 누름 30번', (b[0] - a[0], b[1] - a[1]))
             if name == 'pan':
+                # Alt, Alt+Shift, 가운데 단추로 화면을 끄는 동작을 각각 잰다.
                 for label, down, up in (('Alt', lambda: key(0x12), lambda: key(0x12, False)), ('Alt+Shift', lambda: (key(0x10), key(0x12)), lambda: (key(0x12, False), key(0x10, False))),
                                         ('가운데', lambda: button(0x20), lambda: button(0x40))):
                     window.move(350, 300); time.sleep(.2); g.wait(5); a = camera(g); down(); g.wait(20); b = camera(g); up(); g.wait(20); c = camera(g)
@@ -126,6 +149,7 @@ def run(which, out, checks):
                 key(0x12); tap(0x0d); key(0x12, False); time.sleep(2); g.wait(30); full = Window(pids(g)); print(which, '전체화면', full.width, full.height)
                 spots = {'오른쪽': (full.width - 1, full.height // 2), '위': (full.width // 2, 0), '모서리': (full.width - 1, full.height - 1)}
                 middle = (full.width // 2, full.height // 2)
+                # 화면 가장자리에 커서를 두었을 때의 스크롤 양을 위치별로 잰다.
                 for label, spot in spots.items():
                     full.move(*middle); g.wait(10); a = camera(g); full.move(*spot); g.wait(75); b = camera(g); full.move(*middle); g.wait(5); print(which, label, '75프레임', (b[0] - a[0], b[1] - a[1]))
                 key(0x10); a = camera(g); full.move(*spots['모서리']); g.wait(20); b = camera(g); key(0x10, False); full.move(*middle); print(which, 'Shift 모서리', (b[0] - a[0], b[1] - a[1]))
@@ -150,5 +174,7 @@ def run(which, out, checks):
 
 
 if __name__ == '__main__':
+    # 시험할 판본 목록으로, 기본값은 DN과 cpppj이다.
     sides = (sys.argv[2] if len(sys.argv) > 2 else 'dn,cp').split(',')
+    # 판본마다 지정한 검사들을 실행한다.
     for side in sides: run(side, sys.argv[1], (sys.argv[3] if len(sys.argv) > 3 else 'click,arrows,pan,tab,focus').split(','))

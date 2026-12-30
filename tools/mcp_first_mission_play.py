@@ -17,12 +17,14 @@ from exp_mcp import Game
 class Agent:
     """공통 도구만 부르는 조작기다. check()가 단계 결과를 적고 실패를 모은다."""
 
+    # 조작할 게임 연결과 실패 단계 목록을 준비한다.
     def __init__(self, game): self.game, self.failed = game, []
 
     def ask(self, name, **args):
         """도구를 부르고 JSON 응답을 값으로 돌려준다."""
         return json.loads(self.game.call(name, **args))
 
+    # netstorm_view 도구를 호출해 현재 화면 상태를 받는다.
     def view(self, **args): return self.ask('netstorm_view', **args)
 
     def check(self, name, good, detail=''):
@@ -42,6 +44,7 @@ class Agent:
             if now: self.game.act(('right', f"screen:{now['x']},{now['y']}"), wait=20)
             if any(menu['object'] == target['sid'] for menu in self.view(type='none')['menus']): break
             print('  메뉴가 열리지 않아 다시 누름', attempt + 1, now and (now['x'], now['y']), flush=True); self.game.wait(10)
+        # 지정한 순번의 활성 메뉴 항목을 차례로 클릭한다.
         for row in rows:
             items = [item for item in self.view(type='none')['menus'][-1]['items'] if item['enabled']]
             print('  메뉴', [item['label'] for item in items], '→', row, flush=True); self.game.click(items[row]['x'], items[row]['y'], 20)
@@ -65,6 +68,7 @@ class Agent:
 
     def until(self, test, frames=4000):
         """test()가 참이 될 때까지 200프레임씩 기다린다."""
+        # 전체 프레임을 200씩 나눠 조건이 참이 되는지 확인하며 기다린다.
         for _ in range(frames // 200):
             if test(): return True
             self.game.wait(200)
@@ -101,5 +105,6 @@ def run(which, out, lang):
 
 
 if __name__ == '__main__':
+    # 명령행 인자로 첫 미션을 실행해 실패 단계와 종료 코드를 받는다.
     failed, code = run(sys.argv[1], sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'korean')
     print('실패한 단계', failed, '종료 코드', code); sys.exit(1 if failed or code else 0)

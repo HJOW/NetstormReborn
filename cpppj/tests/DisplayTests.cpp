@@ -14,6 +14,7 @@
 #include <stdexcept>
 
 using namespace netstorm;
+// 이 파일 안에서만 쓰는 도우미다: Sink.
 namespace {
 // TSV 구분자 이외의 raw 문자열은 보존한다.
 std::vector<std::string> Fields(const std::string& line) {

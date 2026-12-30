@@ -7,6 +7,7 @@
 #include <string>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MissionAiSettingsState, MissionAiSettingsHooks, RawMissionAiSettings 형식이 있다.
 namespace netstorm::o {
 // 기본값 생성에서 읽는 실제 정수 전역과 능력 이름 진단 모드다.
 struct MissionAiSettingsState {

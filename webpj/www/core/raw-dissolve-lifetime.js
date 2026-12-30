@@ -25,8 +25,11 @@ function readFloat(raw, offset) {
 
 // Dissolve 생성·소멸 몸체이다. 세계 경계의 누락은 등록/더미 생성을 시작하기 전에 거부한다. (2026-11-09 WB04-E189)
 export class RawDissolveLifetime {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 연소 표시를 등록하는 표시 목록 저장소이다.
     #registry;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 같은 PATCH 풀/표시 목록과 필수 경계를 확인한다(모든 참조는 이 객체보다 오래 살아야 함). (2026-11-09 WB04-E189)

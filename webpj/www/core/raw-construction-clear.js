@@ -31,9 +31,13 @@ const ROUND_UP_BIAS = Math.fround(0.9999899864196777);
 // patternTypes(Canon 디코더가 패턴으로 분기하는 여덟 타입 전역의 현재 번호)·sharedAuthority(실제 Client boss 를 빌리는 함수)·decoderDiagnostics(디코더의 checking·진단 장치)이다.
 // 사용: 월드마다 하나를 두고 RawConstructionClear 에 넘긴다. 값은 후보 비교마다 다시 읽는다. (2026-11-09 WB04-E137)
 export class ConstructionClearState {
+    // 이 쪽이 조각 정리를 결정할 권한이 있는지 나타낸다.
     authority = true;
+    // 다리의 TYPE 번호이다.
     bridgeType = 82;
+    // 배치 디코더가 패턴으로 다루는 TYPE 번호 8개이다.
     patternTypes = [107, 82, 94, 157, 131, 129, 140, 142];
+    // 공유 저장소의 권한 값을 빌려 읽는 값이며 없으면 null 이다.
     sharedAuthority = null;
     // 장기 Client의 현재 다리와 decoder 패턴을 소비 위치에서 고른다.
     sharedBridgeType = null; patternTypesRead = null;
@@ -95,11 +99,17 @@ export function cellArea(x, y, footX, footY) {
 // 이 객체보다 오래 살아야 하며 복사하지 않는다. hooks.destroy(sid, flags) 는 필수, hooks.scan(area) 는 관찰용 선택이다.
 // 사용: new RawConstructionClear(pool, hash, types, frames, state, { destroy }).clear({ type, x, y, argument, direction, player }) — 배치 통지를 받으면 조각을 놓기 전에 한 번 부른다. (2026-11-09 WB04-E137)
 export class RawConstructionClear {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 주변 대상을 검색할 때 쓰는 해시 지도이다.
     #hash;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 필수 경계는 첫 효과 전에 검사한다. (2026-11-09 WB04-E137)

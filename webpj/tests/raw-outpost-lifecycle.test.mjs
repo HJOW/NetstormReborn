@@ -57,6 +57,7 @@ test('RawOutpostLifecycle: 원본 10.78 목록 접두 768행의 두 목록·개�
         const additional = input(Number(row[4]), false);
         const nearest = input(Number(row[4]), true);
         let events = '';
+        // 기본 처리 호출을 flags 와 두 목록 개수로 기록하는 콜백이다.
         const base = (sid, flags) => {
             assert.ok(sid === SOURCE && flags === Number(row[3]));
             if (events) events += ';';
@@ -165,6 +166,7 @@ test('RawOutpostLifecycle: 손상 연결·누락 효과를 목록 변경 전에 
     let bases = 0;
     const hooks = { regionChanged: () => { regions += 1; }, validatePostPop: () => {}, postPop: () => { bases += 1; }, validatePreDestroy: () => {}, preDestroy: () => { bases += 1; } };
     assert.throws(() => new RawOutpostLifecycle(pool, additional, additional, hooks), TypeError);
+    // 필수 훅이 하나라도 빠지면 생성자가 TypeError 를 내는지 확인한다.
     for (const name of ['regionChanged', 'validatePostPop', 'postPop', 'validatePreDestroy', 'preDestroy']) assert.throws(() => new RawOutpostLifecycle(pool, additional, nearest, { ...hooks, [name]: undefined }), TypeError);
     const lifecycle = new RawOutpostLifecycle(pool, additional, nearest, hooks);
     const before = [...additional.entries];

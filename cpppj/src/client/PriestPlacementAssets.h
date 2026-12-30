@@ -3,6 +3,7 @@
 #include "client/GameAssets.h"
 #include "o/RawPriestPlacementShape.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 PriestPlacementAssets 형식이 있다.
 namespace netstorm::client {
 // 사제 배치 검사에 사용하는 프레임·핫스폿·셰이프·기하 자료이다.
 struct PriestPlacementAssets {

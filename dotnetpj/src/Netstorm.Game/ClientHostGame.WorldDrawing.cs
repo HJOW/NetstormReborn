@@ -109,7 +109,7 @@ public sealed partial class ClientHostGame
     }
 
     /// <summary>미션 월드의 앞단·수집·제출을 실제 화면 버퍼에 합성한다. 메뉴 그리기는 뒤에 덮는다.</summary>
-    /// <remarks>2026-11-26 1.073에서 R5-3c3 프레임 구동용으로 추가했다. 근거: cpppj ClientRendererFrame의 Prepare→Drawing→Finish 순서다. 출력은 기존 전체 텍스처 경로에 맡기고 dirty만 여기서 비운다. override 게이트·묶음 숨김·소유자 색표는 R5-4·R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-26 1.073에서 R5-3c3 프레임 구동용으로 추가했다. 근거: cpppj ClientRendererFrame의 Prepare→Drawing→Finish 순서다. 출력은 기존 전체 텍스처 경로에 맡기고 dirty만 여기서 비운다.</remarks>
     private void RenderMissionWorldFrame()
     {
         if (_missionSession is not { } mission || _startup is null)

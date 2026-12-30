@@ -3,6 +3,7 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Host.Modding;
 using static Netstorm.Client.Tests.ModTestSupport;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ModManagerTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>cpppj <c>ClientModManagerTests.cpp</c>의 화면 경우를 옮겼다.</summary>
@@ -113,6 +114,7 @@ public sealed class ModManagerTests : IDisposable
         foreach (uint language in Languages) // 문구가 달라도 바꾸는 규칙은 같다.
         {
             string body = manager.Handle("Patch1101.Mods(detail,test.mod)", language);
+            // 명령으로 해석될 수 있는 문자열이 상세 화면에 남지 않는지 확인한다.
             foreach (string bad in new[] { "$Button=HACK", "$Menu=", "<$Quit", "{global.money}", "~[B]" }) Assert.DoesNotContain(bad, body);
             Assert.Contains("[U+0024]", body);
             Assert.StartsWith($"<h2>{ModManagementPage.Label(language)}</h2>\n", body);

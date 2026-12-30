@@ -125,10 +125,13 @@ test('VortexIslandBinding: 실제 목록 조회는 존재할 때만 owner 를 �
         depth += 1;
         try { return action(); } finally { depth -= 1; }
     };
+    // 섬 런타임의 조회 호출을 기록하는 감시용 하위 클래스이다.
     class Spy extends RawIslandRuntime {
         // 호출 기록을 남기고 원래 동작을 그대로 수행한다.
         get count() { return traced('count', () => super.count); }
+        // exists 호출을 기록하고 원래 결과를 돌려준다.
         exists(island) { return traced(`exists:${island}`, () => super.exists(island)); }
+        // owner 호출을 기록하고 원래 결과를 돌려준다.
         owner(island) { return traced(`owner:${island}`, () => super.owner(island)); }
     }
     const scene = makeScene(Spy);

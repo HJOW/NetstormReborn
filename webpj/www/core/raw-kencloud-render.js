@@ -22,6 +22,7 @@ function checked(state, index) {
 
 // 원문 signed 비교용 변환과 음수 나머지(512)의 uint32 표현이다. (2026-11-08 WB04-E119)
 const signed = (value) => value | 0;
+// 값을 512 로 나눈 나머지를 부호 없는 32비트로 돌려준다.
 const remainder = (value) => ((value | 0) % 512) >>> 0;
 
 // 자연 생략 경로에는 장치를 요구하지 않고, 선택된 장치가 없으면 거부한다. (2026-11-08 WB04-E119)
@@ -96,6 +97,7 @@ export function drawKencloud(globals, area, hooks, alternate = false) {
             // dirty 값은 각 실제 행 접근 때 조회한다.
             for (let row = 0; row < 512; row += 1) {
                 if (!state[checked(state, ROWS + row)]) continue;
+                // 구름 행을 512 폭 타일로 가로를 채울 때까지 반복해 그린다.
                 for (let tileX = firstX; signed(tileX) < signed(lastX); tileX = (tileX + 512) >>> 0) {
                     const blit = need(hooks.blit);
                     // 각 복사 전에 현재 cache 를 조회한다.
@@ -105,6 +107,7 @@ export function drawKencloud(globals, area, hooks, alternate = false) {
                 state[checked(state, row)] = 1;
             }
         } else {
+            // 구름 행을 512 폭 타일로 가로를 채울 때까지 반복해 그린다.
             for (let tileX = firstX; signed(tileX) < signed(lastX); tileX = (tileX + 512) >>> 0) {
                 const blit = need(hooks.blit);
                 // 전체 경로도 callback 뒤 현재 cache 를 읽는다.

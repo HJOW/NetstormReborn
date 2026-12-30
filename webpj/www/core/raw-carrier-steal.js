@@ -39,6 +39,7 @@ function need(hook) {
 // 비정렬 WORD/DWORD 를 원본 폭만큼 읽는다. (2026-11-08 WB04-E92)
 function read(raw, offset, width = 4) {
     let value = 0;
+    // 지정한 폭의 바이트를 낮은 자리부터 합쳐 정수 값을 만든다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value >>> 0;
 }
@@ -51,7 +52,9 @@ function putWord(raw, offset, value) {
 
 // 비정렬 float 좌표를 읽는다. (2026-11-08 WB04-E92)
 const view = new DataView(new ArrayBuffer(4));
+// 정렬되지 않은 4바이트를 float 좌표로 읽으며 NaN 비트를 보존한다.
 function coordinate(raw, offset) {
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }
@@ -62,6 +65,7 @@ function cell(value) {
     return Number(BigInt.asIntN(32, BigInt(Math.trunc(value))));
 }
 
+// 크리스탈 크랩이 다른 운반체의 내용물을 빼앗는 처리를 담당하는 클래스이다.
 export class RawCarrierSteal {
     // 부모/기증자/내용물의 같은 50바이트 풀, 실제 점 finder 의 해시, 현재 genus·내용물 TYPE 표, 현재 전역 getter 들, 방향별 동맹, 헤더와 공유 정지 카운터, 실제 도달한 하위이다.
     #pool;

@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 std, RawDudeRegular 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Read.
 namespace {
 // 누락된 원본 효과는 선택한 시점에만 진단한다.
 template<class F> F Need(const F& effect) { if (!effect) throw std::logic_error("Dude 정기 실제 효과 미연결");return effect; }

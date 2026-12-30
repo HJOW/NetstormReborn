@@ -3,6 +3,7 @@
 #include "client/FloatingSpGump.h"
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FloatingScene.
 namespace {
 constexpr std::uint32_t kNode=0x12201000,kRoot=0x12345678,kCanary=0xa7a7a7a7; // 원본 격리 관측과 같은 토큰/패딩 입력이다.
 // 외부 효과만 관측 경계로 재생한다. 위치/속도/분기/서식 계산은 제품에 맡긴다.

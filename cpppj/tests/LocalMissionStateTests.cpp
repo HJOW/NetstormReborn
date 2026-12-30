@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: StateScene.
 namespace {
 constexpr std::uint32_t kZone=0x12500000; // 관찰기의 Zone opaque 주소이며 호스트 포인터로 사용하지 않는다.
 // 원본 선택 입력만 준비하며 상태 전환/단계 완료를 기대값에서 역산하지 않는다.
@@ -88,6 +89,7 @@ struct StateScene {
     // 같은 현재 외부 전역을 native 기록 순서대로 읽는다.
     std::string GlobalBytes() const {
         const std::array<std::uint32_t,15> values{server ? 1U : 0U,boss ? 1U : 0U,battle ? 1U : 0U,post ? 1U : 0U,saved ? 1U : 0U,player.playerKnown,player.battleOwner,player.templateOwner,zonePending,ticks,source,seed,metaRefresh,metaRebuild,title}; // 원본14DWORD와 마지막 BYTE다.
+        // 상태 전역 15개를 콤마로 이은 문자열로 만든다.
         std::string result;for (const auto value:values) { if (!result.empty()) result+=',';result+=std::to_string(value); }return result;
     }
     // 독립 두 타이머의 double 비트 전체다.

@@ -4,6 +4,7 @@
 #include "o/SpStore.h"
 #include <cstdint>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientRandomGlobals 형식이 있다.
 namespace netstorm::client {
 // 원본 한스레드 CRT의 실제DWORD 하나를 장기Borrow wrapper와 기존DWORD 소비자가 함께 사용한다.
 class ClientRandomGlobals {

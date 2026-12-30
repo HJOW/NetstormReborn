@@ -4,6 +4,7 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 LogLevel, ErrorLog, TeeWriter 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>
@@ -386,7 +387,9 @@ public static class ErrorLog
         RecordLine(LogLevel.Warning, "assertion", text);
         if (Environment.GetEnvironmentVariable("NETSTORM_ASSERT_WINDOW") == "1" && RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
         {
+            // 단언 안내 창에 쓰는 Win32 메시지 상자 플래그다.
             const uint MB_ICONERROR = 0x10, MB_OKCANCEL = 0x1, MB_TOPMOST = 0x40000;
+            // 메시지 상자에서 취소 단추를 눌렀을 때의 반환값이다.
             const int IDCANCEL = 2;
             if (MessageBoxW(IntPtr.Zero, text, "NetStorm assertion", MB_ICONERROR | MB_OKCANCEL | MB_TOPMOST) == IDCANCEL)
             {

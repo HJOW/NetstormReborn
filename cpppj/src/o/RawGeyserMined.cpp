@@ -7,7 +7,9 @@
 #include <string>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawGeyserMined 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kSoundChoices, kInt64Boundary.
 namespace {
 constexpr std::uint32_t kSoundChoices=6000,kSoundMinimum=1000,kGeyserDestroyFlags=0x1000; // 원본 난수 구간[1000,7000)과 고갈 삭제 flags다.
 constexpr double kInt64Boundary=9223372036854775808.0; // __ftol이 불확정 signed64 값을 반환하는 범위 경계다.

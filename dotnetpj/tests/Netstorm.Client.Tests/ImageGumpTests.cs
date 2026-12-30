@@ -40,6 +40,7 @@ public sealed class ImageGumpTests
             }
             node.Scale = 1; node.Mode = 0; Array.Fill(pixels, (byte)255); image.Draw(2); byte[] plain = (byte[])pixels.Clone(); node.Mode = 1; Array.Fill(pixels, (byte)255); image.Draw(2); Assert.False(plain.SequenceEqual(pixels)); Assert.Equal(maps.Dark, current); GumpDraw.SetGumpDrawClip(clip, new(60, 60, 90, 90)); Array.Fill(pixels, (byte)255); image.Draw(2);
             // 공유 클립 밖과 표면 끝의padding은 그대로다.
+            // 200x200 표면에서 클립 영역 밖 픽셀이 배경값 255 그대로인지 확인한다.
             for (int y = 0; y < 200; y++) for (int x = 0; x < 200; x++) if (x < 60 || x >= 90 || y < 60 || y >= 90) Assert.Equal(255, pixels[y * 200 + x]); Assert.All(pixels.AsSpan(40000).ToArray(), color => Assert.Equal(255, color)); GumpDraw.SetGumpDrawClip(clip, new(0, 0, 200, 200));
         }
     }

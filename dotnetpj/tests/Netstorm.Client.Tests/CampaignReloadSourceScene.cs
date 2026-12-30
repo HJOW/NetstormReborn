@@ -4,6 +4,7 @@ using Netstorm.Assets;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ReloadSourceScene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R4-7c3b 미룬 세션 검사의 작업본 읽기 장면이다. cpppj tests/CampaignMissionReloadSourceTests.inc의
@@ -49,6 +50,7 @@ internal sealed class ReloadSourceScene : IDisposable
         Assert.True(reference.Loaded);
         Changed = assets.ReadAllBytes(reference.FortPath());
         Assert.False(Original.SequenceEqual(Changed));
+        // WorkingReload483 요새를 읽는 시험용 튜토리얼 대본이다.
         const string script = "[Header]\nmissionType=\"Tutorial\"\nloadFort=\"WorkingReload483\"\n[A.]\nReload scenario\n[END]\n";
         File.WriteAllBytes(Path.Combine(Root, "d", "WorkingReload483.english"), Encoding.Latin1.GetBytes(script));
         File.WriteAllBytes(Path.Combine(Root, "maps", "WorkingReload483.fort"), Original);

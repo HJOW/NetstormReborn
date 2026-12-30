@@ -9,6 +9,7 @@
 #include <type_traits>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Fields, Adler, LogAdler 등.
 namespace {
 // fixture의 빈 필드를 포함하여 TSV 행을 분리한다.
 std::vector<std::string> Fields(const std::string& line) {

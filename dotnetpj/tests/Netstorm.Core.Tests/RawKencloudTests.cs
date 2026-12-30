@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawKencloudTests, Stop, Device 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -156,6 +157,7 @@ public sealed class RawKencloudTests
             // 서로 다른 전체 할당 입력을 만든다.
             for (int b = 0; b < Memory.Length; b++)
             {
+                // 메모리 버퍼를 버퍼와 위치에 따른 값으로 채운다.
                 for (int i = 0; i < Memory[b].Length; i++) Memory[b][i] = unchecked((byte)(i * 13 + b * 31));
             }
             Array.Fill(PathSource, (byte)0xde);
@@ -345,6 +347,7 @@ public sealed class RawKencloudTests
         /// <summary>정상/부분 중단 뒤 현재 12개 필드를 fixture와 같은 순서로 기록한다.</summary>
         public string Values()
         {
+            // 지정 이름의 호출 횟수를 돌려주며 없으면 0이다.
             uint Count(string name) => Calls.TryGetValue(name, out uint v) ? v : 0;
             return Numbers([FileReturn, Random.State(), Options[6], Options[1], Options[2], Options[5], Options[3],
                 Count("file"), Count("alloc"), Count("free"), Count("random"), Count("move")]);
@@ -354,6 +357,7 @@ public sealed class RawKencloudTests
         public string Raw()
         {
             var result = new StringBuilder(Hash(MemoryAsBytes(State)));
+            // 메모리 버퍼마다 해시를 콜론으로 이어 붙인다.
             foreach (byte[] buffer in Memory) result.Append(':').Append(Hash(buffer));
             return result.Append(':').Append(FileSnapshot).ToString();
         }

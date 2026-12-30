@@ -4,6 +4,7 @@
 #include "o/RawMissionAiSettings.h"
 #include "o/RawPlayerParticipation.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiCreateHooks, RawAiCreate 형식이 있다.
 namespace netstorm::o {
 // 실제 색/섬/조각 소유자와 아직 큰 생성자·초기기술 갱신의 명시 경계다.
 struct AiCreateHooks {

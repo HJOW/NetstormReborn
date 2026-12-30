@@ -4,7 +4,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpLifetime 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 // 원본 Gump flags와 판본별 기본 가상 표의 raw 주소다.
 constexpr std::uint32_t kIdle=0x80,kOverlay=0x80000,kVoid=8,kDead=0x10000,kDestroying=4,kUnregistered=0x100000;

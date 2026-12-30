@@ -1,6 +1,6 @@
 // 펜스 재생성 본체와 수명 실제 본체 결선의 동맹·사거리·생성 순서를 검사한다.
 // cpppj/src/o/RawFenceRebuild.h·cpp 와 client/RawSurfaceFence.cpp 의 FenceRebuild 장기 본체를 대조한다.
-// 0.590에서 추가됐다. (R4-1 잔여 중 펜스 수명 실제 이웃 결선)
+// 0.590에서 추가됐다. (R4-1: 펜스 수명 실제 이웃 결선)
 namespace Netstorm.Core.Tests;
 
 /// <summary>재생성의 방향 순서·extra 검사·효과 순서와 저장소 실제 결선을 확인한다.</summary>

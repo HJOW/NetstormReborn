@@ -9,6 +9,7 @@
 #include <stdexcept>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: BodyAssets.
 namespace {
 // 원본의 실제 파일 팔레트 RGB를 Screen 초기화와 같은 논리 색 번호 표에 연결한다.
 PaletteColorTable BodyPalette(const netstorm::o::BaseFileSystem& files) {

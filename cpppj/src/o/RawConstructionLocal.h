@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawConstructionPlace.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructionLocalState, ConstructionLocalRequest, ConstructionLocalMessage 등 형식이 있다.
 namespace netstorm::o {
 // 로컬 배치가 읽는 플레이어와 CanonDecoder 타입 전역이다. 비용 차감은 상위 커서 내려놓기의 책임이다.
 struct ConstructionLocalState {

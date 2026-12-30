@@ -97,10 +97,12 @@ export function findKey(textInput, key) {
     let pos = 0;
     // 줄마다 키가 시작하는지 확인한다.
     while (pos < text.length) {
+        // 줄 앞의 공백을 건너뛴다.
         while (pos < text.length && isBlank(text[pos])) pos += 1;
         const start = pos;
         if (startsWithFolded(text, pos, key)) {
             pos += key.length;
+            // 키와 '=' 사이의 공백을 건너뛴다.
             while (pos < text.length && isBlank(text[pos])) pos += 1;
             if (pos < text.length && text[pos] === '=') return start;
         }
@@ -143,6 +145,7 @@ export function findSection(textInput, from, header, matchedName = null) {
     let pos = from;
     // 줄 단위로 훑는다.
     while (pos < text.length) {
+        // 섹션 줄 앞의 공백을 건너뛴다.
         while (pos < text.length && isBlank(text[pos])) pos += 1;
         const lineStart = pos;
         let matched = false;
@@ -272,6 +275,7 @@ export class Config {
     // 원본 0043ffa0: 줄 하나를 덧붙인다. 입력 끝의 CR/LF 를 모두 지운 뒤 CRLF 하나를 붙이며, 버퍼가 없으면 새로 만든다.
     append(text) {
         let value = untilNul(text);
+        // 덧붙일 문자열 끝의 CR·LF를 모두 떼어낸다.
         while (value.length > 0 && (value[value.length - 1] === '\r' || value[value.length - 1] === '\n')) value = value.slice(0, -1);
         this.text = `${this.text ?? ''}${value}\r\n`;
     }

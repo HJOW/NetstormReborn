@@ -164,10 +164,13 @@ function main(argv) {
     }
     const result = check(manifest);
     console.log(`항목 ${manifest.entries.length}개, 해시 불일치 ${result.mismatches.length}개, 없는 파일 ${result.missing.length}개`);
+    // 해시가 다른 항목을 기록 값과 현재 값과 함께 출력한다.
     for (const item of result.mismatches) console.log(`불일치\t${item.path}\t기록 ${item.recorded}\t현재 ${item.current}`);
+    // 없는 파일 목록을 출력한다.
     for (const item of result.missing) console.log(`없음\t${item}`);
     // 재검토 후보(같은 소스가 여러 항목에 있으면 한 번만)를 출력한다.
     const seen = new Set();
+    // 재검토 후보를 돌며 같은 소스·기준은 한 번만 처리한다.
     for (const item of result.drift) {
         const key = `${item.source}@${item.basis}`;
         if (seen.has(key)) continue;

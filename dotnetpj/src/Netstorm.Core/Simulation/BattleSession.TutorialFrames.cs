@@ -1,3 +1,4 @@
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 BattleSession 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>실제 화면 프레임의 튜토리얼 단계 판정과 안내 잠금을 세션 명령/규칙 틱에서 분리한다.</summary>

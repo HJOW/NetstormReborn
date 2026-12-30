@@ -1,6 +1,7 @@
 // 고정 0x54 회수 수신을 같은 실제 풀/TYPE/전역에 연결한다.
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 0x54 장치 수명이다. 2026-12-02 H-1f1b21b2에서 추가됐다.

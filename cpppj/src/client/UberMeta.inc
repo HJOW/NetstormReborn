@@ -107,6 +107,7 @@ NativeBattleSource UberGump::CurrentNativeBattleSource() const {
     if (editor_ && editor_->metaTransport) { const auto source=editor_->metaTransport;return {source->SharedNetwork(),source,source}; }
     if (editor_ && editor_->transport) return {MissionNetwork{{},{},{},{},editor_->transport},{},editor_->transport};return {}; //실제 물리가 없으면 정상 State8이 새로 생성한다.
 }
+// 전투 시작을 처리한다. direct면 바로 실행하고, 아니면 입력원과 현재 Zone 값을 예약해 다음 Poll에서 실행한다.
 void UberGump::DispatchNativeBattleStart(NativeBattleSource source,bool direct) {
     if (direct) RunNativeBattleState(std::move(source));else { pendingNativeBattleSource_.emplace(source);pendingNativeBattleZone_=client_.LocalStateGlobals()->State().next[32]; } //다음7의실제token과weak소유권만기억하며즉시Run이나성공flag를합성하지않는다.
 }
@@ -117,6 +118,7 @@ void UberGump::RunNativePacketState() { RunMetaRequestedState(); }
 void UberGump::RecreateNativePacketHud() { rawButtons_->RecreateUberRoot(); } //기존67h의 마지막 같은 가상 UI 효과이며 Meta transport를 요구하지 않는다.
 void UberGump::RefreshNativePacketInfo() { rawButtons_->Menus()->RefreshMetaNsInfo(*client_.NsInfoGlobals()); } //현재 UI의 같은 실제 NSInfo 자식이며 Meta transport/Session을 선행 요구하지 않는다.
 void UberGump::ShowNativePacketTell(std::string_view section) { static_cast<void>(ShowMetaTell(section)); } //실제 HTML 반환 serial을 가짜 성공 응답으로 바꾸지 않는다.
+// 현재 상태가 7이면 전투 시작을 바로 실행하고, 그 밖에는 Native 상태 분배기를 준비해 실행한다.
 void UberGump::RunMetaRequestedState() { if (client_.LocalStateGlobals()->State().current[0]==7) RunNativeBattleState(CurrentNativeBattleSource());else { EnsureNativeStateDispatcher();editor_->state->Run(); } }
 //수신을 보유한 실제 Source만 동기 Run 복귀까지 유지한다. 이전 World는 원래 cleanup에서 실제 반납해야 한다.
 void UberGump::RunNativeBattleState(NativeBattleSource source) { EnsureNativeStateDispatcher();editor_->state->RunStarting([this,source] { LoadNativeBattleWorldBody(source); }); }

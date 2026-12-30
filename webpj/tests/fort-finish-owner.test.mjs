@@ -47,6 +47,7 @@ function finishNodes(profile, owner) {
 
 // 현재 타입/목록·모드·호출별 시각·배치 정책 응답을 같은 actual pool 에 공급하는 장면이다(cpppj FortFinishScene). (2026-11-10 WB04-E221)
 class FinishScene {
+    // 입력값으로 서버 SID 풀, 타입, 거주 목록 등 후처리 검사 장면을 만든다.
     constructor(values) {
         this.values = values;
         this.pool = new SidPool(24000, { server: true });

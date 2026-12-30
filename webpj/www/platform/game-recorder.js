@@ -1,6 +1,7 @@
 // Canvas 영상과 게임 전용 출력 버스를 함께 녹화한다. 사용자 마이크·화면 공유 장치는 열지 않는다.
 // 생성: new GameRecorder({ canvas, audio: () => 현재 AudioSystem, view: window }). start/stop 뒤 dispose로 트랙·주소를 반납한다.
 import { downloadBytes } from './external-opener.js';
+// 녹화 영상이 차지할 수 있는 최대 크기(바이트, 256MiB)이다.
 const BYTE_LIMIT = 256 * 1024 * 1024;
 // Chromium·Firefox의 게임 영상에 사용할 WebM 형식 후보다.
 const MIME_TYPES = ['video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm'];
@@ -99,6 +100,7 @@ export class GameRecorder {
         try { if (this.#bus && this.#destination) this.#bus.disconnect(this.#destination); } catch { /* 이미 끊긴 녹화 분기는 반납을 계속한다. */ }
         // Canvas 영상과 녹화용 오디오 트랙만 종료한다.
         for (const track of this.#stream?.getTracks() ?? []) track.stop();
+        // 녹화용 오디오 목적지의 모든 트랙을 정지한다.
         for (const track of this.#destination?.stream.getTracks() ?? []) track.stop();
         this.#stream = null; this.#destination = null; this.#bus = null;
     }

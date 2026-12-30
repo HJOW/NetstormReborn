@@ -83,7 +83,9 @@ function required(hook) {
 
 // signed DWORD 의 넘침은 원본 하위 비트로 보존한다. (2026-11-13 WB04-E388)
 const add = (a, b) => (a + b) | 0;
+// 원본처럼 32비트 부호 있는 정수로 감기는 뺄셈이다.
 const sub = (a, b) => (a - b) | 0;
+// 원본처럼 결과의 하위 32비트만 남기는 곱셈이다.
 const mul = (a, b) => Math.imul(a, b);
 // 0 방향 정수 나눗셈이다. (2026-11-13 WB04-E388)
 const divide = (a, b) => Math.trunc(a / b) | 0;
@@ -91,6 +93,7 @@ const divide = (a, b) => Math.trunc(a / b) | 0;
 // raw 필드의 little endian 폭만 읽는다(주변 packed 필드를 읽지 않음). (2026-11-13 WB04-E388)
 function readField(raw, offset, width = 4) {
     let value = 0;
+    // 지정한 폭의 바이트를 낮은 자리부터 합쳐 정수 값을 만든다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value;
 }
@@ -457,11 +460,13 @@ export class SpritePixelTarget {
             if (first.y < clip.top || first.y >= clip.bottom) return;
             const low = Math.max(Math.min(first.x, last.x), clip.left);
             const high = Math.min(Math.max(first.x, last.x), clip.right - 1);
+            // clip 안에 드는 가로 선택선 픽셀을 지정 색으로 칠한다.
             for (let x = low; x <= high; x += 1) this.#pixels[first.y * this.#pitch + x] = color;
         } else {
             if (first.x < clip.left || first.x >= clip.right) return;
             const low = Math.max(Math.min(first.y, last.y), clip.top);
             const high = Math.min(Math.max(first.y, last.y), clip.bottom - 1);
+            // clip 안에 드는 세로 선택선 픽셀을 지정 색으로 칠한다.
             for (let y = low; y <= high; y += 1) this.#pixels[y * this.#pitch + first.x] = color;
         }
     }
@@ -469,7 +474,9 @@ export class SpritePixelTarget {
     // 원본 fill 의 끝 좌표를 제외해 배경/막대 픽셀을 쓴다. 빈/역전 폭·높이에는 쓰지 않는다. (2026-11-13 WB04-E388)
     #drawFill(rect, color) {
         const visible = clipRect(rect, this.#clip);
+        // clip으로 자른 사각형의 행을 위에서 아래로 훑는다.
         for (let y = visible.top; y < visible.bottom; y += 1) {
+            // 현재 행에서 오른쪽 끝을 뺀 범위의 픽셀을 지정 색으로 채운다.
             for (let x = visible.left; x < visible.right; x += 1) this.#pixels[y * this.#pitch + x] = color;
         }
     }

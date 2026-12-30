@@ -20,10 +20,15 @@ const ARRIVED_WITHOUT_TARGET = 1001;
 // 원본 마나 볼트가 도착 때 제거/예약하는 현재 전역이다: regularType(00541128, 46)·sharedRegularType(00541164, 61)·delay(00532750, 0.05f)와 실제 Session 이 같은 장기 전역을 빌려주는 함수
 // currentRegularType/currentSharedRegularType/currentDelay 이다. 사용: 월드마다 하나를 두고 RawManaBoltArrival 에 넘긴다. (2026-11-09 WB04-E143)
 export class ManaBoltArrivalState {
+    // 도착 처리를 예약할 때 쓰는 Regular 프로세스 타입 번호이다.
     regularType = 46;
+    // 공유 Regular 프로세스 타입 번호이다.
     sharedRegularType = 61;
+    // 도착 처리를 예약할 때의 지연 시간(0.05, 단정도)이다.
     delay = Math.fround(0.05);
+    // Regular 타입의 현재 값을 읽는 조회기이며 없으면 null 이다.
     currentRegularType = null;
+    // 공유 Regular 타입의 현재 값을 읽는 조회기이며 없으면 null 이다.
     currentSharedRegularType = null;
     currentDelay = null; // 예약 직전에 실제 장기 전역 float를 조회하는 선택 장치다.
 
@@ -37,7 +42,9 @@ export class ManaBoltArrivalState {
 
 // 비정렬 float DWORD 를 리틀엔디언으로 읽는다. (2026-11-09 WB04-E143)
 const view = new DataView(new ArrayBuffer(4));
+// 정렬되지 않은 4바이트를 float 좌표로 읽으며 NaN 비트를 보존한다.
 function coordinate(raw, offset) {
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }
@@ -59,10 +66,15 @@ function need(hook) {
 // 마나 볼트 도착 몸체이다. pool(10.78 SidPool)·hash(SquidHash)·types(188칸)·state·hooks 는 이 모듈보다 오래 살아야 한다.
 // hooks: sound(x, y, name)·removeProcesses(parent, type)·reserveRegular()→bool·addRegular(parent, event, delay)·destroy(parent, flags). 사용: new RawManaBoltArrival(pool, hash, types, state, hooks).arrive(boltSid). (2026-11-09 WB04-E143)
 export class RawManaBoltArrival {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 주변 대상을 검색할 때 쓰는 해시 지도이다.
     #hash;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 판본(10.78)과 타입 표 크기를 확인한다. 선택된 위치의 효과 경계는 도달할 때 확인한다. (2026-11-09 WB04-E143)
@@ -84,6 +96,7 @@ export class RawManaBoltArrival {
         const x = cell(coordinate(raw, X_AT));
         const y = cell(coordinate(raw, Y_AT));
         const finder = new RawSquidFinder(this.#pool, this.#hash, this.#types);
+        // 볼트 위치 칸에서 같은 소유자의 건설 대상 객체를 찾는다.
         for (let sid = finder.begin({ left: x, top: y, right: x, bottom: y }, SKIP_SURFACE); sid !== 0; sid = finder.next()) {
             const candidate = this.#pool.slot(sid);
             if ((candidate[EXTRA] & 1) !== 0 && (candidate[EXTRA] & 8) === 0 && candidate[OWNER] === this.#pool.slot(bolt)[OWNER]) return sid;

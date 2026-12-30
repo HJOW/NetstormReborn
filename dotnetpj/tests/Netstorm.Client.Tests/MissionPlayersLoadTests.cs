@@ -5,6 +5,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 MissionPlayersLoadTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>미션 플레이어 목록 적재가 실제 대본·요새·타입 표에서 원본과 같은 목록을 만드는지 검사한다.
@@ -157,6 +158,7 @@ public sealed class MissionPlayersLoadTests
         // 원본처럼 로그인 패킷의 1~8번과 MissionStart의 로컬 한 번, 모두 아홉 번의 Set 잡음(32비트×5회)만 소비하고 재시드·재초기화하지 않는다. 2026-12-25 2.468
         const int Writes = MissionPlayers.PlayerCount + 1;
         var probe = new GameRandom(before);
+        // SP 값 기록 9번이 소비하는 난수 1440회를 따라 소비해 상태를 맞춘다.
         for (int i = 0; i < Writes * 160; i++) probe.Next(2);
         Assert.Equal(probe.State(), game.State());
         // SP 값은 기존 경로와 같게 기록된다(1번 1161527296).
@@ -171,7 +173,7 @@ public sealed class MissionPlayersLoadTests
         Assert.NotNull(loaded);
         Assert.NotNull(types);
         var session = new HostSession(new Kernel(), new GameRandom(), new CrtRandom());
-        // 1번 핸들은 대본 이름이 아니라 실제 핸들이다. 값은 오라클 관측("Youpson")이며 출처는 Start 흐름 단위에서 잇는다.
+        // 1번 핸들은 대본 이름이 아니라 실제 핸들이다. 값은 오라클 관측("Youpson")이다.
         session.StartPlayers(players, "Youpson");
         string text = SessionStateDump.FormatWorld1(
             "originals", 90, 0, 0, 0, 0, 39999, null, session.DumpPool(),
@@ -180,6 +182,7 @@ public sealed class MissionPlayersLoadTests
         var alliances = new System.Text.StringBuilder("\nalliances");
         // 9×9 칸을 행 우선으로 쓴다.
         for (int first = 0; first < 9; first++)
+            // 9×9 동맹 표의 기대 문자열을 자기 자신만 1로 해서 만든다.
             for (int second = 0; second < 9; second++)
                 alliances.Append(first == second ? "\t1" : "\t0");
         alliances.Append('\n');
@@ -190,6 +193,7 @@ public sealed class MissionPlayersLoadTests
         // 1번 이름은 붙여 쓴다. 기준선은 바이트 15가 NUL("You\0pson")이라 로그인 쓰기 순서 잔여로 남긴다.
         Assert.Contains("596f7570736f6e00", text, StringComparison.Ordinal);
     }
+    /// <summary>AI 설정 원시 구조가 미션 스크립트의 값대로 채워지는지 검사한다.</summary>
     [Fact]
     public void PreparesAiSettingsLikeScript()
     {
@@ -206,13 +210,16 @@ public sealed class MissionPlayersLoadTests
             Assert.False(session.AiSettings.ContainsKey(1));
             byte[] raw = session.AiSettings[2];
             Assert.Equal(RawMissionAiSettings.Size, raw.Length);
+            // 지정 위치에서 널 문자까지의 바이트를 문자열로 읽는다.
             static string CString(byte[] bytes, int offset)
             {
                 int end = Array.IndexOf(bytes, (byte)0, offset);
                 return System.Text.Encoding.Latin1.GetString(bytes, offset, (end < 0 ? bytes.Length : end) - offset);
             }
+            // 지정 위치의 4바이트를 float 값으로 읽는다.
             static float FloatAt(byte[] bytes, int offset) =>
                 BitConverter.UInt32BitsToSingle(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(offset, 4)));
+            // 지정 위치의 4바이트를 부호 없는 DWORD로 읽는다.
             static uint DwordAt(byte[] bytes, int offset) =>
                 System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(offset, 4));
             Assert.Equal("The Jailer", CString(raw, 0));
@@ -356,6 +363,7 @@ public sealed class MissionPlayersLoadTests
         var session = new HostSession(new Kernel(), new GameRandom(), new CrtRandom());
         session.StartPlayers(players, "Youpson");
         session.StartPlayerMasks(players);
+        // 플레이어 기록에서 해당 소유자의 마스크(0x54) 값을 읽는다.
         static uint MaskAt(byte[] records, int owner) =>
             System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(records.AsSpan(owner * 180 + 0x54, 4));
         // 기준선 f090의 9기록 마스크(자기 비트+대칭 판정)다.
@@ -365,9 +373,11 @@ public sealed class MissionPlayersLoadTests
         string text = SessionStateDump.FormatWorld1(
             "originals", 90, 0, 0, 0, 0, 39999, null, session.DumpPool(),
             session.DumpPlayers(), session.DumpSp(), session.DumpGraph(), session.DumpTotals(), session.DumpTotalMade());
+        // 플레이어 1과 2의 덤프 행에 기대 마스크가 적혔는지 확인한다.
         foreach ((int owner, string hex) in new[] { (1, "02000000"), (2, "04000000") })
         {
             string? row = null;
+            // 덤프 텍스트에서 해당 플레이어 번호의 행을 찾는다.
             foreach (string line in text.Split('\n'))
                 if (line.StartsWith($"player\t{owner}\t", StringComparison.Ordinal)) row = line;
             Assert.NotNull(row);
@@ -388,6 +398,7 @@ public sealed class MissionPlayersLoadTests
         var sent = new List<(uint Owner, uint Target)>();
         var hooks = new PlayerJoinHooks { SendPlayer = (owner, target) => sent.Add((owner, target)) };
         session.JoinPlayer(1u, 1u, 1u, hooks);
+        // 소유자의 플레이어 기록에서 지정 오프셋 DWORD를 읽는다.
         static uint DwordAt(byte[] records, int owner, int offset) =>
             System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(records.AsSpan(owner * 180 + offset, 4));
         Assert.Equal(1u, DwordAt(session.PlayerRecords, 1, 0x2c));
@@ -399,6 +410,7 @@ public sealed class MissionPlayersLoadTests
             "originals", 90, 0, 0, 0, 0, 39999, null, session.DumpPool(),
             session.DumpPlayers(), session.DumpSp(), session.DumpGraph(), session.DumpTotals(), session.DumpTotalMade());
         string? row = null;
+        // 덤프 텍스트에서 플레이어 1의 행을 찾는다.
         foreach (string line in text.Split('\n'))
             if (line.StartsWith("player\t1\t", StringComparison.Ordinal)) row = line;
         Assert.NotNull(row);
@@ -418,6 +430,7 @@ public sealed class MissionPlayersLoadTests
             SendPlayer = (owner, target) => sent.Add((owner, target)),
         };
         session.JoinPlayer(2u, 77u, 1u, hooks);
+        // 소유자의 플레이어 기록에서 지정 오프셋 DWORD를 읽는다.
         static uint DwordAt(byte[] records, int owner, int offset) =>
             System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(records.AsSpan(owner * 180 + offset, 4));
         Assert.Equal(77u, DwordAt(session.PlayerRecords, 2, 0x2c));
@@ -433,6 +446,7 @@ public sealed class MissionPlayersLoadTests
     {
         var session = new HostSession(new Kernel(), new GameRandom(), new CrtRandom());
         Assert.Throws<InvalidOperationException>(() => session.JoinPlayer(2u, 77u, 1u, null));
+        // 소유자의 플레이어 기록에서 지정 오프셋 DWORD를 읽는다.
         static uint DwordAt(byte[] records, int owner, int offset) =>
             System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(records.AsSpan(owner * 180 + offset, 4));
         Assert.Equal(77u, DwordAt(session.PlayerRecords, 2, 0x2c));
@@ -452,9 +466,10 @@ public sealed class MissionPlayersLoadTests
         var sent = new List<(uint Owner, uint Target)>();
         session.JoinPlayer(1u, 1u, 1u, new PlayerJoinHooks { SendPlayer = (owner, target) => sent.Add((owner, target)) });
         session.MarkReady(1u);
+        // 소유자의 플레이어 기록에서 지정 오프셋 DWORD를 읽는다.
         static uint DwordAt(byte[] records, int owner, int offset) =>
             System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(records.AsSpan(owner * 180 + offset, 4));
-        // Zone 0x08 없이 가입 0x03+Ready 0x40이다. 전체 0x4b는 조합 검사에서 잇는다.
+        // Zone 0x08 없이 가입 0x03+Ready 0x40이다.
         Assert.Equal(0x43u, DwordAt(session.PlayerRecords, 1, 0x50));
         Assert.Equal(0x2u, session.ReadyMask());
         // 덤프 행의 같은 바이트도 확인한다.
@@ -462,6 +477,7 @@ public sealed class MissionPlayersLoadTests
             "originals", 90, 0, 0, 0, 0, 39999, null, session.DumpPool(),
             session.DumpPlayers(), session.DumpSp(), session.DumpGraph(), session.DumpTotals(), session.DumpTotalMade());
         string? row = null;
+        // 덤프 텍스트에서 플레이어 1의 행을 찾는다.
         foreach (string line in text.Split('\n'))
             if (line.StartsWith("player\t1\t", StringComparison.Ordinal)) row = line;
         Assert.NotNull(row);
@@ -519,6 +535,7 @@ public sealed class MissionPlayersLoadTests
         var sent = new List<(uint Owner, uint Target)>();
         session.JoinPlayer(1u, 1u, 1u, new PlayerJoinHooks { SendPlayer = (owner, target) => sent.Add((owner, target)) });
         session.MarkReady(1u);
+        // 소유자의 플레이어 기록에서 지정 오프셋 DWORD를 읽는다.
         static uint DwordAt(byte[] records, int owner, int offset) =>
             System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(records.AsSpan(owner * 180 + offset, 4));
         // 0x08(Zone)|0x03(가입)|0x40(Ready) 순서 그대로 기준선과 같다.
@@ -607,6 +624,7 @@ public sealed class MissionPlayersLoadTests
         Assert.Equal(0u, session.FortCount);
         Assert.Equal(0u, session.LastLoginPlayer);
         session.WriteFortOrder(1u);
+        // 소유자의 플레이어 기록에서 지정 오프셋 DWORD를 읽는다.
         static uint DwordAt(byte[] records, int owner, int offset) =>
             System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(records.AsSpan(owner * 180 + offset, 4));
         // 첫 순서 수는 0이며 예측 수는 풀 커서 초기값 1이다.
@@ -629,6 +647,7 @@ public sealed class MissionPlayersLoadTests
         Assert.NotNull(types);
         var session = new HostSession(new Kernel(), new GameRandom(), new CrtRandom());
         session.WriteFortReceived(1u);
+        // 소유자의 플레이어 기록에서 지정 오프셋 DWORD를 읽는다.
         static uint DwordAt(byte[] records, int owner, int offset) =>
             System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(records.AsSpan(owner * 180 + offset, 4));
         Assert.Equal(1u, DwordAt(session.PlayerRecords, 1, 0x64));

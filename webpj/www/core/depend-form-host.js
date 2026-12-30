@@ -21,7 +21,7 @@ const NEXT = 4, HEAD = 6, TYPE = 10, STATE = 11, WATCHER = 18, WATCHED = 20;
 const FREE = 1, DEAD = 2, FIRST_SERVER_SID = 15000, FIRST_ASSET_TYPE = 70;
 // 독립 입력의 원문 초기 Depend TYPE 이다(실제 세션은 GameAuxState.dependFormType 을 빌림). (2026-11-06 WB04-D5a)
 const DEFAULT_DEPEND_TYPE = 1;
-// +74 공통 부착 thunk 를 쓰는 Form VT(Depend·Gump·Content)이다. Process(2)는 별도 직렬화 접두라 아직 연결하지 않는다. (2026-11-06 WB04-D5a)
+// +74 공통 부착 thunk 를 쓰는 Form VT(Depend·Gump·Content)이다. Process(2)는 별도 직렬화 접두라 여기서 연결하지 않는다. (2026-11-06 WB04-D5a)
 const COMMON_ATTACH_VTABLES = new Set([SQUID_FORM_VTABLES.depend, SQUID_FORM_VTABLES.gump, SQUID_FORM_VTABLES.content]);
 
 // 선택된 장치를 꺼낸다. 없으면 그 위치에서 오류이다(앞선 할당/링크 쓰기는 남는다). (2026-11-06 WB04-D5a)
@@ -34,6 +34,7 @@ function need(device, name) {
 function word(raw, offset) {
     return raw[offset] | (raw[offset + 1] << 8);
 }
+// 원시 객체 앞 네 바이트의 가상 표 주소를 읽는다.
 function vtableOf(raw) {
     return (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
 }

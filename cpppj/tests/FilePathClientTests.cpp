@@ -11,14 +11,17 @@
 #include <fstream>
 
 namespace { // 원본/CD 밖의 새 검사 폴더와 바이트만 만드는 장치다.
+// 16진 문자열을 상위 바이트까지 그대로 보존한 바이트 문자열로 바꾼다.
 std::string DeviceFixtureBytes(std::string_view hex) {
     std::string result;if (hex=="-") return result;
     for (std::size_t offset=0;offset<hex.size();offset+=2) result+=static_cast<char>(std::stoul(std::string(hex.substr(offset,2)),nullptr,16)); // 상위BYTE/중간NUL을 변환하거나 생략하지 않는다.
     return result;
 }
+// 검사 이름과 시각을 붙인 extracted 아래의 작업 폴더 경로를 돌려준다.
 std::filesystem::path FilePathWork(std::string_view name) {
     const auto stamp=std::chrono::steady_clock::now().time_since_epoch().count();return std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"extracted/cpp-file-paths-728/tests"/(std::string(name)+'-'+std::to_string(stamp))/L"한글😀 설치";
 }
+// 상위 폴더를 만들고 내용을 이진 파일로 쓴다.
 void WritePathFile(const std::filesystem::path& path,std::string_view text) {
     std::filesystem::create_directories(path.parent_path());std::ofstream file(path,std::ios::binary);file.write(text.data(),static_cast<std::streamsize>(text.size()));CHECK(file.good());
 } // 지정한 새 작업 파일만 쓰며 경로 조회 함수의 성공을 합성하지 않는다.

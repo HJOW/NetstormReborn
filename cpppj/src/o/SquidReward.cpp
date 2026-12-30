@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidReward 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Ftol, SpMirrorFtol, Wrap 등.
 namespace {
 // 원본 raw 슬롯의 타입/상태 바이트와 HP 필드의 위치다(HP는 패치 DWORD, CD WORD).
 constexpr std::size_t kType=10,kState=11,kHp=26;
@@ -89,6 +91,7 @@ std::int32_t SquidReward::TypeCostUnits(std::uint32_t type) const {
 }
 // base vtable +0x80은 004ad0a0이 항상 참이므로 상태 바이트의 상위 3비트다.
 const SidPool& SquidReward::Pool() const { return pool_; }
+// 삭제 장부(SquidPostPopState)를 읽기 전용으로 돌려준다.
 const SquidPostPopState& SquidReward::Bookkeeping() const { return bookkeeping_; }
 std::uint32_t SquidReward::VirtualCountCalls() const { return virtualCalls_; }
 std::int32_t SquidReward::Count(Sid sid) const {

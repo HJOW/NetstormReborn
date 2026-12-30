@@ -61,6 +61,7 @@ public:
     bool InheritAi(std::uint32_t owner,std::string_view suffix);
     // UI 목록/검증에 사용하는 실제 AI 색/능력 이름표다.
     static std::span<const std::string_view> AiColors();
+    // AI 설정에서 고를 수 있는 능력 이름 목록을 돌려준다.
     static std::span<const std::string_view> AiAbilities();
     // 파일 쓰기 없이 현재 문서를 확인/직렬화한다. 저장 성공 후 재생성은 파일 owner가 담당한다.
     const ScenarioDocument& Document() const;

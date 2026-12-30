@@ -3,6 +3,7 @@
 #include "o/RawTerrainStamp.h"
 #include "o/ChunkMap.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TerrainContextGlobals, TerrainContextAssertion, RawTerrainContext 형식이 있다.
 namespace netstorm::o {
 // constructor가 읽는 원본 mutable 타입/모드 전역이다.
 struct TerrainContextGlobals {
@@ -26,10 +27,13 @@ public:
     // 패치004c0390/CD0049cdd0의 실제 기본 배열·특수 mapping/alias와 bounds를 만든다.
     RawTerrainContext(OriginalEdition edition,std::uint32_t owner,std::int32_t region,ChunkRect bounds,
         const TerrainContextGlobals& globals,std::function<void(TerrainContextAssertion)> diagnostic);
+    // 지도 배열을 참조하는 context이므로 복사 생성을 금지한다.
     RawTerrainContext(const RawTerrainContext&)=delete;
+    // context의 복사 대입을 금지한다.
     RawTerrainContext& operator=(const RawTerrainContext&)=delete;
     // 배열을 이동하면 빌린 Map span이 틀려지므로 이 초기 context는 이동하지 않는다.
     RawTerrainContext(RawTerrainContext&&)=delete;
+    // 빌린 Map span이 틀어지지 않도록 이동 대입을 금지한다.
     RawTerrainContext& operator=(RawTerrainContext&&)=delete;
     // 칸 bounds를 먼저16배 저장한 뒤 패치 진단/CD 조용한 청크 right/bottom 제한을 적용한다.
     void SetBounds(ChunkRect bounds);
@@ -41,6 +45,7 @@ public:
     TerrainStampMap& Map();
     // 원본 성장 몸체가 쓰는 X열 우선 문자/지역 배열이다. 렌더 행 자료는 별도로 전치한다.
     std::span<std::uint8_t> Codes();
+    // 지형의 지역 번호 배열을 돌려준다.
     std::span<std::uint8_t> Regions();
     // 원본 초기화/편집 helper가 같은 문자 대응DWORD를 갱신할 때 사용한다.
     std::span<std::int32_t> Aliases();
@@ -48,6 +53,7 @@ public:
     ChunkRect Chunks() const;
     // 원본 context의 생성 요청 소유자/대상 지역이다. 후속 wrapper는 현재 값을 읽어야 한다.
     std::uint32_t Owner() const;
+    // 생성 대상이 되는 지역 번호를 돌려준다.
     std::int32_t Region() const;
     // 청크 getter/첫 시드의 패치 진단과 CD의 무진단 경계를 선택한다.
     OriginalEdition Edition() const;

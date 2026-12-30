@@ -36,20 +36,26 @@ const Y_AT = 18;
 // 비정렬 필드를 실제 BYTE 폭으로 조립/기록한다. (2026-11-08 WB04-E94)
 function read(raw, offset, width = 4) {
     let value = 0;
+    // 지정한 폭의 바이트를 낮은 자리부터 합쳐 정수 값을 만든다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value >>> 0;
 }
+// raw 의 offset 위치에 value 를 width 바이트 리틀 엔디언으로 쓴다.
 function put(raw, offset, value, width = 4) {
+    // value 를 낮은 바이트부터 width 개 나눠 raw 에 저장한다.
     for (let index = 0; index < width; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
 // 비정렬 float 좌표를 읽는다(NaN payload 보존). (2026-11-08 WB04-E94)
 const view = new DataView(new ArrayBuffer(4));
+// 정렬되지 않은 4바이트를 float 좌표로 읽으며 NaN 비트를 보존한다.
 function coordinate(raw, offset) {
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }
 
+// 벌룬 계열의 그림자 후처리·삭제·정기 처리·저장 검사를 담당하는 클래스이다.
 export class RawBalloonBody {
     // 부모와 그림자의 단일 원시 저장소, 최초 TYPE 주소를 효과 뒤에도 보존하는 TYPE 표, 고도 0 의 깊이를 정하는 현재 칸 비트, 마지막 check 와 Carrier 전처리가 읽는 현재 권한, 같은 공통 깊이를 끝내는 후처리/전처리, 큰 가상 월드 경계이다.
     #pool;

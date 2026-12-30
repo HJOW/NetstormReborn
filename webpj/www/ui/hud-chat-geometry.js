@@ -29,6 +29,7 @@ function need(hook, message) { if (typeof hook !== 'function') throw new TypeErr
 export class HudChatGeometry {
     // 노드/장치 묶음이다(생성자는 두 노드 조회만 요구한다).
     #hooks;
+    // 채팅 창과 노드 조회 훅이 있는지 확인하고 보관한다.
     constructor(hooks) {
         if (typeof hooks?.chat !== 'function' || typeof hooks.node !== 'function') throw new TypeError('ChatWindow 같은 노드 저장소 필요');
         this.#hooks = hooks;

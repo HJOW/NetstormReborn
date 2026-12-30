@@ -13,10 +13,12 @@ async function clickLabel(page, label) {
 
 // 현재 대화상자의 목록 항목·버튼 라벨이다.
 const menuLabels = (page) => page.evaluate(() => window.netstorm._mainMenu.dialog?.menu?.items.map((item) => item.label) ?? []);
+// 현재 대화상자의 버튼 라벨 목록을 읽어 온다.
 const buttonLabels = (page) => page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons.map((button) => button.label) ?? []);
 // Options와 같은 메뉴 위젯이 표시할 실제 선택 상태를 읽는다.
 const checkedLabels = (page) => page.evaluate(() => window.netstorm._mainMenu.dialog?.menu?.items.filter((item) => item.kind === 'checked' && item.checked).map((item) => item.label) ?? []);
 
+// 지정 주소를 열어 시작 화면을 누르고 메인 메뉴까지 진행한다.
 async function openMain(page, url) {
   await page.setViewportSize({ width: 1024, height: 768 }); await page.goto(url);
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 }); await page.locator('canvas').click();

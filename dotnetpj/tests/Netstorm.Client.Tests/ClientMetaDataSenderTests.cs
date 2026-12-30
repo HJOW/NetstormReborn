@@ -21,6 +21,7 @@ public sealed class ClientMetaDataSenderTests
     public void SizeGuardAndTruncatedSourceDoNotSend()
     {
         // 실제 송신 선택 횟수를 기록한다.
+        // 송신 호출 횟수를 세고 성공을 돌려준다.
         int calls = 0; bool Send(Memory<byte> _) { calls++; return true; }
         ClientMetaDataSender.Send(0, ReadOnlyMemory<byte>.Empty, 160, Send);
         ClientMetaDataSender.Send(0, ReadOnlyMemory<byte>.Empty, 160, null!);

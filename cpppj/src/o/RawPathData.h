@@ -4,6 +4,7 @@
 #include "o/SquidProcess.h"
 #include <array>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPathDataHeader, RawPathDataReadHooks, RawPathDataWriteHooks 등 형식이 있다.
 namespace netstorm::o {
 // 현재 원본 패킷 전역이다. 길이는 Path 본체의 반환 길이와 별개이며 버퍼 재사용 시에도 다시 기록한다.
 struct RawPathDataHeader {
@@ -27,6 +28,7 @@ struct RawPathDataWriteHooks { //Native4895b0의실제선택위치에서만현�
     std::function<void(std::string_view)> trace; //각원문point/run로그의현재00540c68/Client로그장치를호출한다.
 };
 using RawPathDataNativeWriter=std::function<std::int32_t(SquidProcess&,std::span<std::uint8_t>,bool,std::uint32_t)>; //Native기존Session경로도같은정확본문/예약을선택하며typed값writer는유지한다.
+// Path 프로세스의 가상 WriteData와 공유 버퍼를 다루는 클래스이다.
 class RawPathData {
 public:
     // 판본은 Path 이미지의 실제 배열/끝 필드 위치를 선택하며 호출 사이에 바뀌지 않는다.

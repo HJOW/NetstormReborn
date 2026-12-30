@@ -42,6 +42,7 @@ test('포화에서 누름만 남기지 않고 수용된 앞 명령은 보존한�
 });
 
 test('원래 고리의 감김에서도 선행 입력을 추월하지 않는다', () => {
+    // 입력 고리에 38개를 넣고 37개를 꺼내 감김이 일어나는 위치를 만든다.
     const queue = new InputQueue(); fill(queue, 38); for (let index = 0; index < 37; index += 1) queue.pop(false);
     queueModOutput(output((commands) => commands.selectPriest()), devices(queue));
     assert.deepEqual(drain(queue), [{ code: 0x61, x: 37, y: 0 }, { code: 0x70, x: 8, y: 9 }, { code: 0x80000070, x: 8, y: 9 }]);

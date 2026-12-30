@@ -12,6 +12,7 @@ import { FrameCodeTable } from '../www/assets/terrain-tiles.js';
 import { isPatchTemple, patchTempleMainFrame, drawWindThunderTemple } from '../www/core/raw-temple-draw.js';
 import { drawRainVortex } from '../www/core/raw-rain-vortex-draw.js';
 
+// 신전 그리기의 원본 관측 행이다.
 // 원본 x86 fixture 이다. (2026-11-09 WB04-E203)
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'temple-draw-x86.tsv')) ?? [];
 

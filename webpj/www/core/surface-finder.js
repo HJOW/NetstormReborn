@@ -43,8 +43,11 @@ export function bridgeConnects(first, firstFlags2, second, secondFlags2, directi
 
 // 표면 지도와 점유 비트로 이웃 표면을 찾는 검색기이다. 사용: new SurfaceFinder(objects, map, spots). (2026-11-08 WB04-E12)
 export class SurfaceFinder {
+    // 검색 대상 객체를 번호로 찾는 등록부이다.
     #objects = new Map();
+    // 칸 위치로 표면을 찾는 지도이다.
     #map;
+    // 애시드 울타리가 지도 칸의 점유 상태를 조회하는 저장소이다.
     #spots;
 
     // 발자국이 지도 안에 놓인 정수 스냅샷만 지원한다. 번호·발자국·중복 오류는 어떤 입력도 보존하지 않고 거부한다.

@@ -15,6 +15,7 @@ test('CPP 관측25개와 관측·재생 입력 해시/CPP 출처 기록이 보�
     for(const [name,hash] of Object.entries(metadata.sources)){assert.match(hash,/^[a-f0-9]{64}$/u);if(name.startsWith('elecpj/'))assert.equal(sha(fs.readFileSync(new URL('../../'+name,import.meta.url))),hash,name);} // 원시 CPP 해시는 컴파일 출처이며 OS 체크아웃의 CRLF/LF 차이를 제품 차이로 세지 않는다. 관측/외부 효과 입력은 LF 고정 원문을 직접 검사한다.
 });
 
+// CPP가 출력한 행마다 시험을 만들어 일반 전투 시작의 결과, 오류, 호출 순서를 대조한다.
 for(const row of rows)test('CPP 일반 시작 '+row.id+': '+names[row.id],()=>{
     assert.deepEqual(replayOrdinaryBattleStart(row),{result:row.result,error:row.error,events:row.events});
 }); // 각 입력의 전체 Player1620/옵션87/Core64와 현재 전역·예외/호출을 비교한다.

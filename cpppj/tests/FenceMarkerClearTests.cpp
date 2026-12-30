@@ -5,6 +5,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: MarkerClearScene.
 namespace {
 constexpr std::array<std::uint16_t,6> kMarkerIds{50,51,60,61,62,63}; //두 끝점/세표식/다른타입의 원본 입력 SID다.
 // 단일 raw hash/finder/중심과 명시 삭제 변경 입력을 구성한다.

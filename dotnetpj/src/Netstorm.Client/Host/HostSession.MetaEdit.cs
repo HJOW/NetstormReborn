@@ -2,6 +2,7 @@
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 실제 메타 Session의 편집 owner·소유자·다리 본체다. 2026-12-08 H-1f3a3c1d2에서 추가했고 d3(다리 순환)을 이었다.
@@ -27,6 +28,7 @@ public sealed partial class HostSession
         if (Pool.Edition != OriginalEdition.Patch1078) throw new ArgumentException("편집 다리 순환은 10.78 원문 경로만 지원한다", nameof(sid));
         if (sid >= (uint)Pool.Capacity || sid > ushort.MaxValue) throw new ArgumentOutOfRangeException(nameof(sid), "편집 다리 순환의 원문 물리 SID 범위");
         IReadOnlyList<OriginalTypeRecord> types = _surfaceStorage?.Types ?? _terrainPopTypes ?? throw new InvalidOperationException("편집 다리 순환의 실제 TYPE 미연결");
+        // 현재 객체가 다리 TYPE이고 현재 프레임의 플래그에 mask 비트가 있는지 확인한다.
         bool Marked(uint mask)
         {
             if (sid == 0) return false;
@@ -52,9 +54,13 @@ public sealed partial class HostSession
     /// 2026-12-25 DN 2.462에서 순환 안의 지역 함수를 전체·개별 변경과 함께 쓰도록 꺼냈다.</remarks>
     private bool ChangeBridgeQuality(int target, uint quality)
     {
+        // 금이 간 다리에 남겨 두는 수명 값이다.
         const int crackLife = 5;
+        // 바뀐 다리의 표면 상태를 알린다.
         void NotifySurface(int target) => (_fortBuilding ?? throw new InvalidOperationException("편집 다리 순환의 실제 표면 통지 미연결")).NotifySurface(target);
+        // 바뀐 다리의 화면 표시를 갱신한다.
         void Refresh(int target) => (_terrainDisplay ?? throw new InvalidOperationException("편집 다리 순환의 실제 표시 갱신 미연결")).Update(Pool.Slot(target));
+        // frame과 방향이 같은 P 변형 프레임을 찾는다. 번호가 20 이상이면 1로, 10 이상이면 10을 빼서 찾는다.
         int NormalFrame(RiftTypeFrames frames, int frame)
         {
             if (frame < 0 || frame >= frames.Codes.Count) throw new ArgumentOutOfRangeException(nameof(frame), "편집 다리 순환의 현재 프레임 범위");

@@ -34,9 +34,11 @@ test('Tutorial 생산 항목에서 우클릭으로 정보와 도움말을 연다
       y: rect.top + (bounds.top + bounds.bottom) / 2 * rect.height / app._layout.logicalHeight };
   });
   await page.mouse.click(item.x, item.y, { button: 'right', delay: 60 });
+  // 명령 번호 26인 객체 메뉴가 열릴 때까지 기다린다.
   await page.waitForFunction(() => { const root = window.netstorm._clientGump; for (let t = root.root().child; t; t = root.node(t).next) if (root.node(t).command === 26) return true; return false; });
   const menu = await page.evaluate(() => {
     const app = window.netstorm, root = app._clientGump, rect = app.canvas.getBoundingClientRect(); let token = root.root().child;
+    // 루트의 형제 노드를 따라 객체 메뉴 노드를 찾는다.
     while (token && root.node(token).command !== 26) token = root.node(token).next;
     const node = root.node(token), bounds = root.collection().bounds(token);
     return { count: node.itemCount, title: Boolean(node.title), form: Boolean(node.form), x: rect.left + (bounds.left + 8) * rect.width / app._layout.logicalWidth,
@@ -55,6 +57,7 @@ test('Tutorial 생산 항목에서 우클릭으로 정보와 도움말을 연다
   const drawn = await page.evaluate(() => {
     const app = window.netstorm, dialog = app._mainMenu.dialog, picture = dialog.picture, image = picture.image;
     if (!image) return null; const left = Math.trunc(dialog.x + 17 + picture.hotspotX) + picture.frame.rect.left, top = Math.trunc(dialog.y + 19 + picture.hotspotY) + picture.frame.rect.top;
+    // 안내 창 그림의 픽셀을 훑어 화면과 대조할 불투명 지점 하나를 찾는다.
     for (let y = 0; y < image.height; y += 1) for (let x = 0; x < image.width; x += 1) {
       const px = left + x, py = top + y, at = y * image.width + x;
       if (image.opacity[at] && px >= dialog.x + 17 && px < dialog.x + 170 && py >= dialog.y + 19 && py < dialog.y + 141)

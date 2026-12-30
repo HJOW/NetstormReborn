@@ -18,14 +18,17 @@ function scene(options = {}) {
     const sliders = { setRange: (...args) => log.push(['range', ...args]), setPage: (...args) => log.push(['page', ...args]), setPosition: (...args) => log.push(['position', ...args]) };
     const lifetime = { deleteScalar: (token, flags) => { log.push(['life', token, flags]); return token; } };
     const hooks = { node: lookup, arrow: lookup, thumb: lookup, base: lookup, allocate: (bytes) => { log.push(['allocate', bytes]); return tokens.length ? tokens.shift() : 0; }, attach: (...args) => log.push(['attach', ...args]) };
+    // options.omit 에 적힌 장치를 지운다.
     for (const key of options.omit ?? []) delete hooks[key];
     const widgets = new ScrollGumpWidgets(create, state, factory, stones, backgrounds, options.sliders ?? sliders, lifetime, hooks);
     return { create, nodes, factory, log, state, stones, backgrounds, sliders, lifetime, hooks, widgets, slider: nodes.get(10), dec: nodes.get(11), inc: nodes.get(12), thumb: nodes.get(13) };
 }
+// 기록에서 지정한 이름의 호출만 고른다.
 const only = (log, name) => log.filter((entry) => entry[0] === name);
 
 test('생성자/노드 검증: 네 조회 경계가 필수이고 기본/파생 주소가 같은 노드만 허용한다', () => {
     const s = scene(); const build = (hooks) => new ScrollGumpWidgets(s.create, s.state, s.factory, s.stones, s.backgrounds, s.sliders, s.lifetime, hooks);
+    // 네 조회 장치 중 하나라도 없으면 생성자가 거부하는지 확인한다.
     for (const missing of ['node', 'arrow', 'thumb', 'base']) { const hooks = { ...s.hooks }; delete hooks[missing]; assert.throws(() => build(hooks), /공유 저장소/, missing); }
     assert.throws(() => s.widgets.construct(99, 9, 9, 0, 0), /Slider 생성 공유 노드 없음/); assert.throws(() => s.widgets.constructArrow(0, 1, 1, 0, 0, 0), /화살표 공유 노드 없음/); assert.throws(() => s.widgets.constructThumb(99, 1, 1, 0, 0), /손잡이 공유 노드 없음/);
     assert.throws(() => s.widgets.deleteScalar(0, 0), /기본 노드 없음/);

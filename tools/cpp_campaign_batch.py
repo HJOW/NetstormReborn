@@ -64,6 +64,7 @@ def run_one(mission, args, out_root):
         command += ['--enemy-policy', args.enemy_policy]
     if args.unix_seconds:
         command += ['--unix-seconds', str(args.unix_seconds)]
+    # 미션별 조건부 클릭 지정을 실행 명령에 더한다.
     for item in MISSION_WHEN_CLICKS.get(mission, []):
         command += ['--when-click', item]
     started = time.time()
@@ -127,6 +128,7 @@ def main():
     # 미션을 동시에 workers 개까지 실행하고 끝나는 대로 결과를 기록한다(중간에 끊겨도 batch-summary 가 남는다).
     with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
         futures = {pool.submit(run_one, mission, args, out_root): mission for mission in missions}
+        # 먼저 끝나는 미션부터 결과를 모은다.
         for future in as_completed(futures):
             mission = futures[future]
             try:

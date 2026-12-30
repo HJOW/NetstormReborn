@@ -6,6 +6,7 @@
 
 using namespace netstorm::test::rawscene;
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: Column, PointScene.
 namespace {
 // 고정 입력18열은 원문 DWORD이며 음수/float도 먼저 비트를 보존한다.
 enum Column : std::size_t { Operation,X,Y,Owner,TypeFlags,FootX,FootY,CenterX,CenterY,Limit,InvalidX,InvalidY,SuccessOrdinal,Result,Mutation,Argument,QueryFlags,QueryOwner };

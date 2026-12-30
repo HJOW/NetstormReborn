@@ -51,6 +51,7 @@
 #include <windows.h>
 #endif
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: CheckpointStop, CheckpointDevices.
 namespace {
 // 미복원실제장치의명시중단을일반실패나전체완료와구분한다.
 struct CheckpointStop : std::runtime_error { using std::runtime_error::runtime_error; }; //상위검사가선택한정확한경계문자열만기록한다.
@@ -81,6 +82,7 @@ struct CheckpointDevices {
     std::size_t fileSpecSelections{};std::vector<std::uint32_t> assertions; //진단/선택은부분실패의실제효과만기록한다.
     std::string lastConfigKey; //외곽이실제Config에전달한원래한정키이며저장객체의접두어해석과구별한다.
     std::unique_ptr<EditorFortFileDevices> fileDevices; //Client/Config/EditorFiles보다먼저반납할파일장치scratch다.
+    // 실제 소리 이름표를 초기화하고 기존 Editor 설치 모드의 Session 서비스를 검사용 시각·할당 입력으로 구성해 돌려준다.
     RawCampaignSessionServices Make(Client& client,const std::shared_ptr<CampaignTemplateStorage>& storage,const std::vector<std::uint8_t>& input,bool defer=true) {
         names.Initialize();RawCampaignSessionServices result;result.installMode=CampaignInstallMode::ExistingEditor;result.deferExistingEditorFile=defer;result.templateStorage=storage;result.missionFortImage=std::make_shared<const std::vector<std::uint8_t>>(input);
         result.randomGlobals=client.RandomGlobals();result.fortBadges=client.FortBadges();result.fortTypeConversion=client.FortTypeConversion();result.soundNames=&names;result.subscriber=MakeCampaignSubscriberClientServices(client);
@@ -95,6 +97,7 @@ struct CheckpointDevices {
         result.player.log=[](auto level,auto text) { if (level!=29 || text!="Territory recovered from Battle!\n") throw CheckpointStop("예상밖실제로그"); };
         FortMissionSaveHooks mission;mission.current=[] { return 0U; };result.fortMission=std::move(mission);return result;
     }
+    // 설정에 검사용 Fort 경로를 넣고 파일 장치를 연결해 기존 Editor checkpoint 서비스 묶음을 만든다.
     CampaignExistingEditorCheckpointServices Effects(Client& client,EditorFiles& work) {
         client.Configuration().Set("fortSpec","d/{local.1}.fort");client.Configuration().SetInt("startupStateCheck",0);client.Configuration().SetInt("readOnlyForts",0);
         EditorFortPathEffects paths;paths.currentName=[this]()->std::string_view { return current; };paths.selectFileSpec=[this] { ++fileSpecSelections; };paths.fileSpecKey=[this]()->std::string_view { return key; };paths.assertion=[this](auto line) { assertions.push_back(line); };
@@ -253,6 +256,7 @@ struct EditorInstallWireScene {
     std::shared_ptr<EditorLocalTransport> wire;std::vector<std::uint32_t> senders;std::vector<std::vector<std::uint8_t>> packets; // 실제 큐와 수신 원문/음수 sender의 관측이다.
     std::shared_ptr<ClientConnectionActivityGlobals> activity;std::uint32_t activityFrame{71};std::vector<std::array<std::uint32_t,2>> activityRemoved; // 같은 Client의 실제 표와64h 현재 프레임/UI 삭제만 관측한다.
     bool callbacksReleased{},sessionOwnsRegistration{true}; // 정상 설치의 수신 반납과 기존 다른 소유자 때문에 거부한 표의 보존을 구별한다.
+    // 받은 패킷의 보낸 이와 내용을 기록하고 종료·닫기·반납 횟수를 세는 패킷 분배 훅을 돌려준다.
     PacketDispatchHooks Hooks() {
         PacketDispatchHooks hooks;hooks.now=[this] { return ++now; };hooks.record=[this](auto& connection,auto packet,auto) { senders.push_back(connection.sender);packets.emplace_back(packet.begin(),packet.end()); };
         hooks.terminate=[](auto& connection) { connection.flags|=0x40; };hooks.close=[this](auto&) { ++closed; };hooks.release=[this](auto&) { ++released; };return hooks;
@@ -294,6 +298,7 @@ struct EditorInstallStateContext {
     bool server{},boss{true},battle{},post{true},saved{},mission{},simul{},meta{}; // 선택 Editor 이외의 State 분기는 실행하지 않는 명시 입력이다.
     std::uint32_t zone{},ticks{},source{},seed{},metaRefresh{},metaRebuild{}; // 원문 State의 별개 현재 DWORD다.
     std::uint8_t title{},battleByte{};double connectEnd{},seconds{},wall{100.0}; // 활동 기한과 구별한 실제 참조 입력이다.
+    // 선택 값을 받아 State의 모든 블록을 구별되는 값으로 채우고 블록 1~4의 첫 칸만 검사 입력으로 덮는다.
     explicit EditorInstallStateContext(Client& client,std::uint32_t selected=1):owner(*client.LocalStateGlobals()),player(client.GameplayGlobals()->player) {
         auto& blocks=owner.Blocks();
         for (std::size_t block=0;block<blocks.size();++block) for (std::size_t word=0;word<blocks[block].size();++word) blocks[block][word]=static_cast<std::uint32_t>(block*1000+word); // 전체 부가 인자와 stale 블록까지 독립 입력으로 구별한다.

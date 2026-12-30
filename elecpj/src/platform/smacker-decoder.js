@@ -48,6 +48,7 @@ class BitReader {
 
 // 8비트 값을 내는 작은 허프만 나무다. 노드는 왼쪽 가지가 바로 다음 칸, 오른쪽 가지 번호가 값인 배열이다.
 class SmallTree {
+    // 비트 흐름에서 8비트 허프만 나무를 읽어 만든다.
     constructor(reader) {
         this.nodes = [];
         if (reader.bit()) { this.#build(reader, 0); if (reader.bit()) throw new Error('Smacker 작은 나무의 끝 표시가 다릅니다.'); }
@@ -73,6 +74,7 @@ class SmallTree {
 
 // 16비트 값을 내는 큰 허프만 나무다. 최근 값 세 칸을 기억하는 특수 잎이 있으며 프레임마다 resetRecent()로 비운다.
 class BigTree {
+    // 하위 나무 둘과 탈출 값으로 16비트 허프만 나무를 만든다.
     constructor(reader) {
         this.recent = new Uint16Array(3); // 가장 최근에 나온 서로 다른 값 세 개다.
         if (!reader.bit()) { this.nodes = Int32Array.of(LEAF); return; }

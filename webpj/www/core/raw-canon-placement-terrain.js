@@ -2,7 +2,7 @@
 //  - createCanonPlacementTerrainState(): 지형 처리가 읽고 쓰는 상태 { regions(144바이트, 열 간격 12), emptyRegion(현재 sentinel DWORD, 기본 127), noIslandType(받침 타입 전역), bridgeOverlap,
 //    noIslandOnly, groundComplete, permission, canPlaceGround } 를 원본 초기값으로 만든다.
 //  - new RawCanonPlacementTerrain(pool, types, frames, islands, state, hooks): islands 는 지도 칸마다 지역 SID(uint16)를 담은 65536칸 표이다. hooks = { candidatePermission(query, sid),
-//    shapePermission(query, cell), finishRelations(query, state) } 셋 모두 필수이다(권한/최종 관계의 실제 정책은 후속 단위가 공급한다).
+//    shapePermission(query, cell), finishRelations(query, state) } 셋 모두 필수이다(권한/최종 관계의 실제 정책은 호출자가 공급한다).
 //  - begin(query): 그룹 10·소유 genus 비트에 따른 초기 권한을 만들고 누적 상태를 초기화한다. beginShape(query, cell): 절삭 좌표−발자국+1 을 원점으로 잡고 지면 종류 마스크를 고정하며 배열을 sentinel 하위 BYTE 로 채운다.
 //  - candidate(query, sid): 충돌에서 무시한 후보도 받는다. 다리 겹침과 섬 지역 쓰기(8×8 안, 열 바깥/행 안쪽 순서)와 조건부 후보 권한을 처리한다. endShape(query): 부호 있는 BYTE 와 sentinel 을 비교하고 현재 발자국을 검사한 뒤
 //    필요하면 주변 권한을 조회한다. finish(query): 지면 허용·권한 철회를 계산하고 최종 관계 경계의 판정을 돌려준다. regionAt(x, y): 지도 칸의 지역 번호(섬 SID 의 WORD)이다.
@@ -61,18 +61,31 @@ function signedByte(value) { return ((value << 24) >> 24) >>> 0; }
 
 // 일반 타입/패턴의 후보 지형·지역 배열·모양 종료와 최종 지면 누적 계층이다. 표들의 수명은 호출자가 보장하며 값은 호출 때마다 다시 읽는다. (2026-11-09 WB04-E148)
 export class RawCanonPlacementTerrain {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // AI 가 자기 영역을 조회하는 섬 정보 저장소이다.
     #islands;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
+    // 지형 검사에서 현재 살피는 칸 정보를 담는다.
     #cell = null;
+    // 배치 모양의 원점 x 칸 좌표이다.
     #originX = 0;
+    // 배치 모양의 원점 y 칸 좌표이다.
     #originY = 0;
+    // 검사하며 누적한 지면 종류 비트 마스크이다.
     #groundMask = 0;
+    // 현재 배치를 검사 중인 TYPE 번호이다.
     #activeType = 0;
+    // 지형 검사가 진행 중인지 나타내는 표시이다.
     #active = false;
+    // 배치 모양을 순회하는 중인지 나타내는 표시이다.
     #shape = false;
 
     // 타입 표와 독립 지역 SID 지도의 크기를 확인하고 세 훅을 필수로 요구한다. (2026-11-09 WB04-E148)

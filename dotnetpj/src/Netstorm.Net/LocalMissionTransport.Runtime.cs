@@ -250,6 +250,7 @@ public sealed partial class LocalMissionTransport
             // 현재pending을-1부터-31까지각한번방문한다.
             for (int id = -1; id > -32; id--) if (ReceiveOne(id).Consumed) count++;
             // 정상ID는callback재배치뒤에도같은현재칸을다시읽는다.
+            // 연결 번호마다 더 받을 것이 없을 때까지 수신한다.
             for (int id = 0; id < 22; id++) while (true) { TransportPollResult result = ReceiveOne(id); if (result.Consumed) count++; if (!result.Again) break; }
             return count;
         }

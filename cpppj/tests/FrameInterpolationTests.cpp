@@ -64,6 +64,7 @@ TEST_CASE(FrameInterpolation_MovingSpriteHasMiddlePosition) {
 TEST_CASE(FrameInterpolation_FullFrameTranslation) {
     FrameInterpolation frames;const auto palette=Palette();std::vector<std::uint8_t> first(32*16),second(32*16); // 가로 이동을 구별할 단조 회색 화면이다.
     for (int y=0;y<16;++y) { // 모든 행을 같은2픽셀 이동으로 구성한다.
+        // 첫 프레임은 회색 기울기로, 둘째 프레임은 그 기울기를 2픽셀 오른쪽으로 옮긴 값으로 채운다.
         for (int x=0;x<32;++x) { first[y*32+x]=static_cast<std::uint8_t>(20+x*5);second[y*32+x]=static_cast<std::uint8_t>(20+std::max(x-2,0)*5); }
     }
     frames.Push(first,32,32,16,palette);frames.Push(second,32,32,16,palette);
@@ -101,6 +102,7 @@ TEST_CASE(FrameInterpolation_OverlayAndClippingPreserveOriginal) {
 TEST_CASE(FrameInterpolation_OddMotionAndPartialBlocks) {
     FrameInterpolation frames;const auto palette=Palette();std::vector<std::uint8_t> first(35*19),second(35*19); //8의 배수가 아닌 가로/세로다.
     for (int y=0;y<19;++y) { // 모든 실제 행의 회색 기울기를 한 픽셀 움직인다.
+        // 한 행에 회색 기울기를 채우고 다음 장면은 1픽셀 옮긴 값을 채운다.
         for (int x=0;x<35;++x) { first[y*35+x]=static_cast<std::uint8_t>(20+x*4);second[y*35+x]=static_cast<std::uint8_t>(20+std::max(x-1,0)*4); }
     }
     frames.Push(first,35,35,19,palette);frames.Push(second,35,35,19,palette);

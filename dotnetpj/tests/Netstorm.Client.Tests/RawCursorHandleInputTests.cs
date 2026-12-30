@@ -1,6 +1,7 @@
 // 활성 커서 입력 분기가 잠금·뗌·버튼·키를 원문 순서로 소비하는지 창 없이 검증한다.
 using Netstorm.Client.Input;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawCursorHandleInputTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 같은 실제 내려놓기·회전·취소 갈고리를 빌리는 커서 입력 집중 검사다.

@@ -35,6 +35,7 @@ public sealed partial class ClientHostGame
             or CreateAtInput.CreateAtCommand or GameMenuCommands.DestroyAtCommand
             || ScenarioEffectInput.IsScenarioEffectCommand(code) || ScenarioObjectInput.IsScenarioObjectCommand(code))) return false;
         if ((input.Code & InputCode.Release) != 0) return true;
+        // 대본 인자 토큰을 문자열로 바꾼다.
         string Text() => (_menuInput ?? throw new InvalidOperationException("대본 인자의 실제 문자열 고리 미연결")).ScriptStrings.Resolve(unchecked((uint)input.Y));
         try
         {

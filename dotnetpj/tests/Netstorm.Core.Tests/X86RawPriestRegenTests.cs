@@ -3,6 +3,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawPriestRegenTests, RegenScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -124,6 +125,7 @@ public sealed class X86RawPriestRegenTests
         /// <summary>StateOracle과 같은 U/R 호출 기록이며 여기서 외부 raw 변화는 V에만 공급한다.</summary>
         public PriestHitPointHooks Space()
         {
+            // 공간 관련 호출의 표시·객체 번호·플래그·체력·좌표를 사건으로 남기는 지역 함수이다.
             void RecordSpace(char marker, int sid, uint flags)
             {
                 ReadOnlySpan<byte> raw = Pool.Slot(sid);
@@ -253,6 +255,7 @@ public sealed class X86RawPriestRegenTests
     /// <param name="bytes">바꿀 물리 전체.</param>
     private static string SpHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         var text = new System.Text.StringBuilder(bytes.Length * 2);
         // 원문 순서와 0을 생략하지 않는다

@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawConstructionData 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: ReadBits, WriteBits, FieldSize 등.
 namespace {
 // 헤더 길이와 부모/시작/끝/추가 바이트의 전송 비트다.
 constexpr std::size_t kHeaderSize=9;

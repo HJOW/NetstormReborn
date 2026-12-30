@@ -4,6 +4,7 @@
 #include <array>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiBuildChoiceGlobals, AiBuildChoiceHooks, RawAiBuildChoice 형식이 있다.
 namespace netstorm::o {
 // 원본 전역의 현재 저장소/조회기를 빌린다.
 struct AiBuildChoiceGlobals {

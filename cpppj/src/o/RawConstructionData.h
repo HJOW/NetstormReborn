@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawConstructionProcess.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructionDataHeader, ConstructionDataHooks, RawConstructionData 형식이 있다.
 namespace netstorm::o {
 // 실제 진단 창의 정상 복귀 뒤 원문 수신을 계속한다. 미연결 진단은 호스트 오류로 드러낸다.
 using ConstructionDataAssertion=std::function<void(std::string_view,std::string_view,std::uint32_t)>;

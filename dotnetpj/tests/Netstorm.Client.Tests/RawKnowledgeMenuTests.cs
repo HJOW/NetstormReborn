@@ -230,6 +230,7 @@ public sealed class RawKnowledgeMenuTests
         };
         Assert.Throws<InvalidOperationException>(() => RawKnowledgeMenu.ShowKnowledgeMenu(scene.Types, new KnowledgeMenuState(), longMana));
         var many = new ThemeScene();
+        // 테마 항목을 100개 넣어 용량을 넘는 상황을 만든다.
         for (int index = 0; index < 100; index++)
         {
             many.Put(0, 0);

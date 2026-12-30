@@ -46,6 +46,7 @@ export function utilityCommandScriptCode(name) {
 // 상위 입력 표시를 제외한 명령 번호 전체가 다섯 명령 중 하나인지이다. (2026-11-08 WB04-E25)
 export function isUtilityCommand(code) {
     const value = (code & KEY_MASK) >>> 0;
+    // 등록된 설정 명령 코드 중 일치하는 것이 있는지 찾는다.
     for (const command of COMMAND_NAMES.values()) if (value === command) return true;
     return false;
 }

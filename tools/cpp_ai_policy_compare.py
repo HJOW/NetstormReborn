@@ -198,6 +198,7 @@ def main():
     if args.collect:
         # 폴더 이름(<미션>-s<시드>-<판본>)에서 실행 목록을 되살린다.
         jobs = []
+        # 출력 폴더 이름에서 미션, 시드, 판본을 읽어 실행 목록을 만든다.
         for path in sorted(out_root.iterdir()):
             parts = path.name.rsplit('-', 2)
             if path.is_dir() and len(parts) == 3 and parts[1].startswith('s') and parts[2] in POLICIES:

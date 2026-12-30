@@ -11,9 +11,11 @@ import { Progress } from '../../webpj/www/platform/progress.js';
 import { resetGameStorage } from '../../webpj/www/platform/reset-storage.js';
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
+// 시험 대상인 파일 기반 키-값 저장소이다.
 const { FileKeyValueStore } = createRequire(import.meta.url)('../main/key-value-store.js');
 // 실제 공통 패키지 분석기는 webpj와 같은 Acorn을 주입한다. 모드 엔트리는 실행하지 않는다.
 const { parse } = createRequire(new URL('../../webpj/package.json', import.meta.url))('acorn');
+// acorn으로 모드 패키지 글을 분석해 검증하는 함수이다.
 const validate = (text) => readModPackage(text, { parse });
 
 test('설정·진행·모드의 실제 파일 왕복과 Reset All은 다른 키를 손실시키지 않는다', async (t) => {

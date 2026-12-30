@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using Netstorm.Client.Host.Modding;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 LanRecoveryTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>cpppj가 만든 적합성 자료와 실제 임시 폴더로 복구 기록을 검사한다.</summary>

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <limits>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 HtmlLinkText, ResolveHtmlLink, BindHtmlLinkText 함수가 있다.
 namespace netstorm::client {
 // 실제0046bfc0의 인용 검색/현재 포인터 서식/NUL 추가 순서다.
 std::string HtmlLinkText(HtmlLinkTextState& links,std::string_view raw,bool closing) {

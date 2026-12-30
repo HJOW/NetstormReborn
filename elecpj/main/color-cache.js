@@ -1,6 +1,8 @@
 // 색표의 단일 !color.dat만 사용자 Cache에 읽고 쓴다. 경로/파일명/임의 핸들은 renderer에 공개하지 않는다.
 'use strict';
+// 기록 파일을 읽고 쓰는 Node 파일 시스템 모듈이다.
 const fs = require('node:fs');
+// 경로 처리를 위한 Node 모듈이다.
 const path = require('node:path');
 
 // 원래9표2304바이트와 후행 자료에 여유를 두되 무제한 읽기/쓰기는 거부한다.

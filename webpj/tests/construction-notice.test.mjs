@@ -35,8 +35,10 @@ function historyHex(points) {
     let text = '';
     // 가장 최근부터 다섯 좌표를 x, y 순서로 쓴다.
     for (const point of points) {
+        // 좌표의 x, y 를 차례로 처리한다.
         for (const value of [point.x, point.y]) {
             const bits = floatToBits(value);
+            // float32 비트 4바이트를 낮은 바이트부터 hex 로 덧붙인다.
             for (let byte = 0; byte < 4; byte += 1) text += ((bits >>> (8 * byte)) & 0xff).toString(16).padStart(2, '0');
         }
     }
@@ -45,6 +47,7 @@ function historyHex(points) {
 
 // raw 풀·타입 표·전역과 효과 관찰을 행마다 새 입력으로 준비하는 장면이다. (2026-11-08 WB04-E134)
 class Scene {
+    // 건설 배치 통지 시험용 풀·타입 표·전역·사건 기록을 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.types = Array.from({ length: 188 }, () => ({ flags1: 0, flags2: 0, group: 0 }));
@@ -66,6 +69,7 @@ class Scene {
         const v = input.split(',').map(Number);
         assert.equal(v.length, 36);
         this.values = v;
+        // 모든 TYPE 의 플래그와 그룹을 0 으로 초기화한다.
         for (const type of this.types) Object.assign(type, { flags1: 0, flags2: 0, group: 0 });
         this.events = [];
         this.priestCalls = 0;
@@ -180,6 +184,7 @@ test('통지: 잘못된 통지는 예측 삭제나 이력 갱신 전에 거부�
         assert.equal(historyHex(scene.state.history), history);
         assert.equal(scene.state.historyCounter, scene.values[34]);
     }
+    // 필수 훅을 하나씩 없애면 통지 처리기 생성이 거부되는지 확인한다.
     for (const name of ['clear', 'place', 'moveBuilder', 'findPriest', 'immobile', 'approach', 'tryMove', 'refund', 'destroy', 'start', 'refresh', 'containedType', 'removeContained']) {
         assert.ok(throws(() => scene.handler({ ...scene.hooks(), [name]: undefined })), name);
     }

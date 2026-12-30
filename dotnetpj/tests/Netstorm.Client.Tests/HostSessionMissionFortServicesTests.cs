@@ -2,6 +2,7 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionMissionFortServicesTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R6 SL-9 (a) 미션 Fort 파일 선택·읽기 경계 바인딩을 검사하는 클래스다.

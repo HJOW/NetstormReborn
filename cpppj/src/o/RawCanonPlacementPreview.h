@@ -3,6 +3,7 @@
 #include "o/RawCanonPlacement.h"
 #include "o/RawSquidFinder.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CanonPlacementPreviewState, CanonPlacementPreviewHooks, RawCanonPlacementPreview 형식이 있다.
 namespace netstorm::o {
 class RawCanonPlacementGeometry;
 // 일반 타입·패턴 배치 미리보기 처리 중 조회·갱신하는 상태 묶음이다.

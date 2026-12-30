@@ -14,8 +14,11 @@ import { GameMenuActionCommand, GameMenuActions, GameMenuReloadList } from '../w
 
 // 원본 관측 fixture 경로이다. 없으면 해당 검사를 건너뛴다. (2026-11-15 WB04-E535)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 게임 메뉴 일반 명령의 원본 관측 행이다.
 const menuRows = fixture('game-menu-actions-x86.tsv');
+// 치트 자금 명령의 원본 관측 행이다.
 const moneyRows = fixture('cheat-money-x86.tsv');
+// 전체 덱 입력의 원본 관측 행이다.
 const deckRows = fixture('full-deck-input-x86.tsv');
 
 // 두 제어어에서 독립 관측한 고정 자료 수와 장치 주소이다(cpppj 시험과 같다). (2026-11-15 WB04-E535)
@@ -49,6 +52,7 @@ const store = (bytes, offset, value) => {
     // 낮은 바이트부터 4바이트를 쓴다.
     for (let index = 0; index < 4; index += 1) bytes[offset + index] = (value >>> (8 * index)) & 0xff;
 };
+// 범위를 검사한 뒤 지정 위치의 리틀엔디언 DWORD를 읽는다.
 const load = (bytes, offset) => {
     if (offset > bytes.length || bytes.length - offset < 4) throw new RangeError('메뉴 장치 읽기 범위');
     return (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;

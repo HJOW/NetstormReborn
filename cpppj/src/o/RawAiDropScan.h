@@ -4,6 +4,7 @@
 #include "o/RawPathAnimation.h"
 #include "o/SpStore.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiDropScanGlobals, AiDropScanHooks, RawAiDropScan 형식이 있다.
 namespace netstorm::o {
 // 원본 스캔 전역의 현재 저장소를 빌린다.
 struct AiDropScanGlobals {

@@ -1,6 +1,7 @@
 using Netstorm.Assets;
 using Netstorm.Core.Rules;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 EnergyRuleTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>건설 에너지 요구값과 공급 판정 테스트 (docs/gameplay/elements-energy.md, docs/exe/energy-requirements.md)</summary>

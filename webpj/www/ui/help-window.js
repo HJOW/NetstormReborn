@@ -70,6 +70,7 @@ function boundsOf(x, y, width, height) {
 // 입력은 pointerDown/pointerMove/pointerUp/cancel/keyDown/wheel, 시간은 update(초)로 넘긴다. 메인 메뉴의 dialog 자리에 그대로 넣을 수 있는 같은 모양(fit·place·draw·pointer*·cancel·update·close·screen)을 가진다.
 // onClose()는 창이 닫힐 때(OK·첫 주제의 Back·창 밖 누름), onCommand({ name, argument })는 `cmd:` 링크, onExternal(주소)은 바깥 주소 링크, onSound('button')은 돌 버튼·화살표를 누를 때 불린다. (2026-10-30 WB03-G)
 export class HelpWindow {
+    // 그리기 자원, 도움말 원문, 화면 크기, 각종 알림 함수를 받아 도움말 창을 만든다.
     constructor({ resources, helpText, fallbackHelpText = null, substitute = (text) => text, screen, now = () => 0, resolveType = null, onBackToPopup = null, onClose = null, onCommand = null, onExternal = null, onSound = null, onUnsupported = null }) {
         // 그리기 자원 묶음이다(fonts·colors·panel·texture·palette 등).
         this.resources = resources;
@@ -248,6 +249,7 @@ export class HelpWindow {
 
     // 키보드로 링크를 따라가거나('back'·'ok') 단추를 누른다(접근성 층). 마우스로 눌렀을 때와 같은 소리와 동작을 한다. (2026-12-30 WB04-E3074)
     followLink(tag) { if (!this.closed) this._followLink(tag); }
+    // 창이 열려 있으면 소리를 내고 Back 또는 OK 동작을 실행한다.
     press(name) {
         if (this.closed) return;
         this.onSound?.('button');
@@ -327,6 +329,7 @@ export class HelpWindow {
             return true;
         }
         if (this.body.slider.pointerDown(x, y)) return true;
+        // Back과 OK 버튼 중 누름을 받는 버튼을 찾아 소리를 낸다.
         for (const button of [this.backButton, this.okButton]) {
             if (button.pointerDown(x, y)) {
                 this.onSound?.('button');
@@ -345,6 +348,7 @@ export class HelpWindow {
     pointerMove(x, y) {
         if (this.closed) return false;
         let changed = this.body.slider.pointerMove(x, y);
+        // 두 버튼에 포인터 이동을 전달해 모양이 바뀌었는지 모은다.
         for (const button of [this.backButton, this.okButton]) if (button.broadcast(x, y)) changed = true;
         if (this.dragY !== null) {
             const delta = y - this.dragY;
@@ -365,6 +369,7 @@ export class HelpWindow {
             this.dragY = null;
             changed = true;
         }
+        // 두 버튼에 포인터 떼기를 전달하고 활성화된 버튼의 동작을 처리한다.
         for (const button of [this.backButton, this.okButton]) {
             const wasCaptured = button.captured;
             const activated = button.pointerUp(x, y);
@@ -384,6 +389,7 @@ export class HelpWindow {
             this.dragY = null;
             changed = true;
         }
+        // 두 버튼의 눌림 상태를 취소하고 바뀐 것이 있는지 모은다.
         for (const button of [this.backButton, this.okButton]) if (button.cancel()) changed = true;
         return changed;
     }

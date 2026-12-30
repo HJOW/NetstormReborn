@@ -75,6 +75,7 @@ test('hit/attach: 검사점과 기준점은 ftol 로, 배율은 ftol(배율×655
     r.log.length = 0; r.gump.attach(1, 5, 6, 7, 8); assert.deepEqual(r.log, [['attach', 1, 5, 6, 7, 8]]);
     // 도달한 장치만 요구한다: 장치 하나를 없애고 그 장치에 닿는 호출은 Error, 닿지 않는 호출은 통과한다.
     const calls = { type: (gump) => gump.setFrame(1, 72, 0, 0), header: (gump) => gump.setFrame(1, 72, 0, 0), position: (gump) => gump.draw(1), draw: (gump) => gump.draw(1), hit: (gump) => gump.hit(1, 0, 0), attach: (gump) => gump.attach(1, 0, 0, 0, 0) };
+    // 장치를 하나씩 없애면 그 장치에 닿는 호출만 '미연결' 오류를 내는지 확인한다.
     for (const [name, call] of Object.entries(calls)) { const missing = rig(); assert.throws(() => call(new ImageGump(missing.factory, missing.current, { ...missing.hooks, [name]: undefined })), { name: 'Error', message: /실제 하위 미연결/ }, name); }
     const colorless = rig(); colorless.node.mode = 1; assert.throws(() => new ImageGump(colorless.factory, colorless.current, { ...colorless.hooks, color: undefined }).draw(1), /실제 하위 미연결/);
     const plain = rig(); new ImageGump(plain.factory, plain.current, { ...plain.hooks, color: undefined, hit: undefined, attach: undefined }).draw(1);
@@ -120,7 +121,9 @@ test('ImageGumpPixelTarget 적중: 불투명 픽셀 위의 검사점은 1, 투�
     const probes = (type, frameIndex) => {
         const frame = database.blocks[type - 70].frames[frameIndex]; const decoded = database.decode(type - 70, frameIndex);
         const opaqueAt = (column, row) => column >= 0 && column < decoded.width && row >= 0 && row < decoded.height && decoded.opacity[row * decoded.width + column] === 255;
+        // 지정 방향의 이웃이 투명한 불투명 픽셀을 검사 좌표로 찾는 도우미이다.
         const find = (cx, cy, edge) => {
+            // 프레임의 픽셀을 훑어 화면 범위 안의 불투명 픽셀을 검사한다.
             for (let row = 0; row < decoded.height; row += 1) for (let column = 0; column < decoded.width; column += 1) {
                 const x = cx + frame.rect.left + column; const y = cy + frame.rect.top + row; if (!opaqueAt(column, row) || x < 0 || x > 198 || y < 0 || y > 198) continue;
                 const neighbour = { runStart: opaqueAt(column - 1, row), runEnd: opaqueAt(column + 1, row), columnStart: opaqueAt(column, row - 1), columnEnd: opaqueAt(column, row + 1) }[edge];
@@ -135,10 +138,12 @@ test('ImageGumpPixelTarget 적중: 불투명 픽셀 위의 검사점은 1, 투�
     const inside = man.any(100, 100); assert.ok(inside); assert.equal(hooks.hit(request(manType, 0, inside.x, inside.y, 100, 100)), 1); assert.equal(hooks.hit(request(manType, 0, 0, 0, 100, 100)), 0); assert.equal(hooks.hit(request(manType, 0, 199, 199, 100, 100)), 0);
     // 기준점이 199 를 넘으면 그림은 199 에 놓이고(clamp) 검사점은 (199-기준점)만큼 옮겨진다. 이동량은 이웃이 투명인 픽셀로 정확히 확인한다(경계 199/200 포함).
     for (const edge of ['runStart', 'runEnd', 'columnStart', 'columnEnd']) {
+        // 기준점이 199 이상이면 그림이 당겨지는 만큼 옮긴 좌표가 적중되는지 확인한다.
         for (const ox of [199, 200, 250]) { const p = man.find(199, 100, edge); assert.ok(p, `high x ${ox} ${edge}`); assert.equal(hooks.hit(request(manType, 0, p.x - shiftOf(ox), p.y, ox, 100)), 1, `high x ${ox} ${edge}`); }
         for (const oy of [199, 200, 250]) { const p = man.find(100, 199, edge); assert.ok(p, `high y ${oy} ${edge}`); assert.equal(hooks.hit(request(manType, 0, p.x, p.y - shiftOf(oy), 100, oy)), 1, `high y ${oy} ${edge}`); }
         // 기준점이 0 이하이면 그림은 0 에 놓이고 검사점은 +|기준점| 만큼 옮겨진다(짝수/홀수 음수, 0, -1 포함).
         for (const ox of [-6, -5, -4, -1, 0]) { const p = wide.find(0, 100, edge); assert.ok(p, `low x ${ox} ${edge}`); assert.equal(hooks.hit(request(92, 4, p.x - shiftOf(ox), p.y, ox, 100)), 1, `low x ${ox} ${edge}`); }
+        // 기준점 y가 0 이하인 여러 값에서 보정한 좌표가 적중되는지 확인한다.
         for (const oy of [-8, -7, -6, -1, 0]) { const p = wide.find(100, 0, edge); assert.ok(p, `low y ${oy} ${edge}`); assert.equal(hooks.hit(request(92, 4, p.x, p.y - shiftOf(oy), 100, oy)), 1, `low y ${oy} ${edge}`); }
     }
     // 보정한 검사점이 버퍼 밖이면 RangeError 다.

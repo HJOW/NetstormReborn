@@ -299,6 +299,7 @@ public sealed unsafe partial class VulkanScreenPresenter : IDisposable
         fixed (VkPhysicalDevice* pointer = devices)
             Check(_instanceApi.vkEnumeratePhysicalDevices(&count, pointer), "Vulkan 물리 장치 열거");
         string lastReason = "Vulkan 장치를 찾지 못했다";
+        // 물리 장치를 돌며 요구 조건을 만족하는 것을 고른다.
         for (int index = 0; index < (int)count; index++)
         {
             VkPhysicalDevice candidate = devices[index];
@@ -467,6 +468,7 @@ public sealed unsafe partial class VulkanScreenPresenter : IDisposable
         Check(_deviceApi.vkCreateDescriptorPool(&poolInfo, &pool), "Vulkan 디스크립터 풀 생성");
         _descriptorPool = pool;
         var layouts = stackalloc VkDescriptorSetLayout[5];
+        // 설명자 집합 5개에 같은 레이아웃을 지정한다.
         for (int index = 0; index < 5; index++) layouts[index] = _descriptorSetLayout;
         var allocateInfo = new VkDescriptorSetAllocateInfo
         {
@@ -732,6 +734,7 @@ public sealed unsafe partial class VulkanScreenPresenter : IDisposable
         _swapViews = new VkImageView[count];
         _swapFramebuffers = new VkFramebuffer[count];
         _swapLayouts = new VkImageLayout[count];
+        // 스왑체인 이미지마다 뷰와 프레임버퍼를 만든다.
         for (int index = 0; index < (int)count; index++)
         {
             _swapViews[index] = CreateImageView(_swapImages[index], _swapchainFormat);
@@ -750,8 +753,10 @@ public sealed unsafe partial class VulkanScreenPresenter : IDisposable
         var formats = new VkSurfaceFormatKHR[count];
         fixed (VkSurfaceFormatKHR* pointer = formats)
             Check(_instanceApi.vkGetPhysicalDeviceSurfaceFormatsKHR(_physicalDevice, _surface, &count, pointer), "Vulkan 표면 형식 열거");
+        // 원하는 색 형식과 sRGB 색 공간을 지원하는지 찾는다.
         for (int index = 0; index < (int)count; index++)
             if (formats[index].format == ColorFormat && formats[index].colorSpace == VkColorSpaceKHR.SrgbNonLinear) return ColorFormat;
+        // 차선으로 B8G8R8A8 형식을 찾는다.
         for (int index = 0; index < (int)count; index++)
             if (formats[index].format == VkFormat.B8G8R8A8Unorm && formats[index].colorSpace == VkColorSpaceKHR.SrgbNonLinear) return VkFormat.B8G8R8A8Unorm;
         return formats[0].format;
@@ -808,6 +813,7 @@ public sealed unsafe partial class VulkanScreenPresenter : IDisposable
         // 프레임버퍼와 뷰를 먼저 풀고 마지막에 스왑체인을 해제한다.
         for (int index = 0; index < _swapFramebuffers.Length; index++)
             if (!_swapFramebuffers[index].IsNull) _deviceApi.vkDestroyFramebuffer(_swapFramebuffers[index]);
+        // 스왑체인 이미지 뷰를 모두 파괴한다.
         for (int index = 0; index < _swapViews.Length; index++)
             if (!_swapViews[index].IsNull) _deviceApi.vkDestroyImageView(_swapViews[index]);
         if (!_swapChain.IsNull) _deviceApi.vkDestroySwapchainKHR(_swapChain);
@@ -927,6 +933,7 @@ public sealed unsafe partial class VulkanScreenPresenter : IDisposable
         var properties = new VkPhysicalDeviceMemoryProperties();
         _instanceApi.vkGetPhysicalDeviceMemoryProperties(_physicalDevice, &properties);
         VkMemoryType* types = (VkMemoryType*)&properties.memoryTypes;
+        // 요구 속성을 모두 가진 메모리 타입 번호를 찾는다.
         for (uint index = 0; index < properties.memoryTypeCount; index++)
             if ((typeBits & (1u << (int)index)) != 0 && (types[index].propertyFlags & required) == required) return index;
         throw new InvalidOperationException("Vulkan 요구 메모리 타입을 찾지 못했다: " + required);

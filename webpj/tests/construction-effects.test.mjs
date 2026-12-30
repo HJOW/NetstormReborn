@@ -35,6 +35,7 @@ function throws(action) {
 
 // 장면: 행마다 공유 타입/지도/풀과 효과 기록을 다시 준비한다. (2026-11-08 WB04-E135)
 class Scene {
+    // 건설 도착 시험용 풀·해시·타입 표·전역 상태를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: true });
         this.hash = new SquidHash();
@@ -48,6 +49,7 @@ class Scene {
     // 실행기의 합성 입력을 공급한다. 기대 효과를 계산하지 않는다. (2026-11-08 WB04-E135)
     prepare(v) {
         this.input = v;
+        // 모든 TYPE 의 플래그·발자국·그룹을 0 으로 초기화한다.
         for (const type of this.types) Object.assign(type, { flags1: 0, flags2: 0, footX: 0, footY: 0, group: 0 });
         this.hash.reset();
         this.events = [];
@@ -160,6 +162,7 @@ test('효과: 원본 10.78 관측 1178행(밀어내기·섬 정리)의 반환값
 test('효과: 누락된 경계·지도 크기·다른 풀·타입 표 밖·비유한 좌표를 첫 효과 전에 거부한다', () => {
     const scene = new Scene();
     scene.prepare([100, floatToBits(20), floatToBits(21), 3, 3, 3, 0x1000, 0, 1, 2, 0x10000, 3, 0, 0, 0]);
+    // 필수 훅을 하나씩 없애면 건설 효과 생성이 거부되는지 확인한다.
     for (const name of ['pathType', 'clearPath', 'unpop', 'pop', 'fall', 'sound', 'destroy', 'notify', 'broadcast']) {
         assert.ok(throws(() => scene.effects({ ...scene.hooks(), [name]: undefined })), name);
     }

@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Text;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ScriptSelfCheck 형식이 있다.
 namespace Netstorm.Client.Host.Modding;
 
 /// <summary>엔진 자체 검사의 실행과 표시를 맡는다. 엔진이 없거나 실패해도 게임은 모드 없이 계속 시작한다.</summary>

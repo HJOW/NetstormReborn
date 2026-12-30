@@ -5,6 +5,7 @@
 #include "o/RawConstructionPlace.h"
 #include "ConstructionNoticeSupport.h"
 
+// 이 파일 안에서만 쓰는 도우미다: ClearScene.
 namespace {
 using namespace netstorm::test::construction;
 // 판본별 독립 관찰 행 수와 실행기가 후보로 섞는 다른 타입 번호다.

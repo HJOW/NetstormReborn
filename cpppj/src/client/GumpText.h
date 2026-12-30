@@ -4,6 +4,7 @@
 #include "client/GumpVisual.h"
 #include "o/RiftType.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpText 형식이 있다.
 namespace netstorm::client {
 // 004a3df0/CD 00425f90의 폭 표 합산과 출력 쓰기 순서다. 음수 길이는 -1(NUL 탐색) 외에는 0글자다.
 // 명시 길이는 NUL도 한 바이트로 측정한다. -1에는 전달 범위 안의 NUL이 필요하다.
@@ -35,5 +36,6 @@ private:
 };
 // 실제 FontStore 측정기를 돌 버튼의 FitToText/SetLabel 경계에 연결한다. 측정기는 훅보다 오래 살아야 한다.
 struct StoneButtonGumpHooks;
+// 돌 버튼의 글자 맞춤과 라벨 설정 훅에 실제 글꼴 측정기를 연결한다.
 void BindStoneButtonText(StoneButtonGumpHooks& hooks,const GumpText& text);
 }

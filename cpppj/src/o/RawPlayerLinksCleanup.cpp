@@ -2,7 +2,9 @@
 #include "o/RawPlayerLinksCleanup.h"
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CleanupPlayerLinks 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Read, Zero.
 namespace {
 constexpr std::uint32_t kPlayerCount=9,kStride=180,kTechnology=0x9c,kCount=8,kDeck=0x68; // 실제PATCH9Player의선택된세DWORD위치다.
 // 실제도달한현재물리/반납장치만그위치에서요구한다.

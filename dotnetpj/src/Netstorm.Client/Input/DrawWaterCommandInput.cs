@@ -2,6 +2,7 @@
 using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 DrawWaterCommandInput, DrawWaterHooks, RawDrawWater 형식이 있다.
 namespace Netstorm.Client.Input;
 
 // 일반 물결 배경 선택과 구별되는 원문의 진단 사각형 표시 명령이다.
@@ -14,12 +15,13 @@ public static class DrawWaterCommandInput
     /// <summary>실제 원문 이름표의 첫 NUL 앞부분만 ASCII 소문자로 바꾼다.</summary>
     /// <param name="name">조회할 이름이다.</param>
     /// <returns>소문자로 바꾼 앞부분이다.</returns>
-    /// <remarks>사용법은 이름 조회 때 호출한다. 영역 finder·객체 표시 본체(RawDrawWater)는 후속 단위에서 잇는다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    /// <remarks>사용법은 이름 조회 때 호출한다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
     private static string LowerHead(string name)
     {
         int end = name.IndexOf('\0');
         string head = end < 0 ? name : name.Substring(0, end);
         char[] lowered = new char[head.Length];
+        // 명령 이름의 첫 부분을 ASCII 소문자로 바꾼다.
         for (int index = 0; index < head.Length; index++)
         {
             char value = head[index];
@@ -44,7 +46,7 @@ public static class DrawWaterCommandInput
     /// <param name="enabled">현재 진단 표시 DWORD이며 호출자가 보관한다.</param>
     /// <param name="worldRedraw">같은 월드 다시 그리기 DWORD이며 호출자가 보관한다.</param>
     /// <returns>DrawWater 명령이면 참이고 다른 명령이면 거짓이다.</returns>
-    /// <remarks>사용법은 일반 입력 분배에서 호출한다. 영역 finder·객체 표시 본체는 후속 단위에서 잇는다. cpppj DrawWater.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    /// <remarks>사용법은 일반 입력 분배에서 호출한다. cpppj DrawWater.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
     public static bool DispatchDrawWater(InputEvent input, ref uint enabled, ref uint worldRedraw)
     {
         if ((input.Code & 0x03ffffffu) != DrawWaterCommand)
@@ -132,10 +134,13 @@ public static class DrawWaterCommandInput
     /// <remarks>사용법은 이동 진단 표시 때 호출한다. 434970의 do-while 세 번 반복을 좌표 계산만으로 옮긴다. 감김은 부호 없는 DWORD 연산으로 정의된 동작으로 보존한다. cpppj DrawWater.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
     public static ScreenRect[] PathMarkerRectangles((int X, int Y) point, (int X, int Y) cellPixels)
     {
+        // 음수도 비트 그대로 부호 없는 값으로 바꾼다.
         static uint Bits(int value) => unchecked((uint)value);
+        // 부호 없는 값을 비트 그대로 부호 있는 정수로 바꾼다.
         static int Wrap(uint value) => unchecked((int)value);
         int right = point.X, bottom = point.Y, left = Wrap(Bits(point.X) - Bits(cellPixels.X)), top = Wrap(Bits(point.Y) - Bits(cellPixels.Y));
         var result = new ScreenRect[3];
+        // 한 픽셀씩 안쪽으로 좁힌 사각형 세 개를 만든다.
         for (int index = 0; index < result.Length; index++)
         {
             bottom = Wrap(Bits(bottom) - 1u);
@@ -173,6 +178,7 @@ public static class DrawWaterCommandInput
     internal static float Coordinate(ReadOnlySpan<byte> slot, int at)
     {
         uint value = 0;
+        // 슬롯의 4바이트를 리틀 엔디언으로 합친다.
         for (int i = 0; i < 4; i++)
         {
             value |= (uint)slot[at + i] << (8 * i);
@@ -254,6 +260,7 @@ public sealed class RawDrawWater
 
         var finder = new RawSquidFinder(_pool, _hash, _types);
         SquidSearchArea area = DrawWaterCommandInput.DrawWaterFinderArea(DrawWaterCommandInput.DrawWaterVisibleArea(renderer, width, height));
+        // 보이는 영역의 객체를 탐색해 화면 좌표로 옮겨 표시한다.
         for (int sid = finder.Begin(area, 0); sid != 0; sid = finder.Next())
         {
             ReadOnlySpan<byte> slot = _pool.Slot(sid);
@@ -261,6 +268,7 @@ public sealed class RawDrawWater
             int halfX = snapshot.CellPixels[0] / 2, halfY = snapshot.CellPixels[1] / 2;
             var rectangle = new ScreenRect(unchecked(point.X - halfX), unchecked(point.Y - halfY), unchecked(point.X - halfX), unchecked(point.X - halfX));
             Need(hooks.Clip)(rectangle);
+            // 사각형을 한 픽셀씩 넓혀 가며 세 겹의 테두리를 그린다.
             for (uint index = 0; index < 3; index++)
             {
                 Need(hooks.Rectangle)(rectangle, color);

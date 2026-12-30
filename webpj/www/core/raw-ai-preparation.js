@@ -27,6 +27,7 @@ function read(raw, offset) {
 // 지정한 네 BYTE 만 덮어쓰고 다른 미초기화 원문을 유지한다. (2026-11-09 WB04-E181)
 function write(raw, offset, value) {
     if (offset < 0 || offset > raw.length || raw.length - offset < 4) throw new RangeError('AI 준비 현재 DWORD 쓰기 범위');
+    // value 의 4바이트를 낮은 자리부터 raw 의 offset 위치에 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -45,6 +46,7 @@ function bitsFloat(bits) {
     view.setUint32(0, bits >>> 0, true);
     return view.getFloat32(0, true);
 }
+// float 값의 단정도 비트 패턴을 부호 없는 32비트 정수로 돌려준다.
 function floatBits(value) {
     const view = new DataView(new ArrayBuffer(4));
     view.setFloat32(0, value, true);
@@ -56,11 +58,17 @@ const point = (raw) => [bitsFloat(read(raw, 14)), bitsFloat(read(raw, 18))];
 
 // AI 준비 처리기이다. 별도 값형 AI 상태 없이 실제 0xb08 본체와 Player9·방향별 동맹을 공유한다. (2026-11-09 WB04-E181)
 export class RawAiPreparation {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // AI 를 붙일 대상 플레이어 기록 저장소이다.
     #players;
+    // AI 가 동맹 관계를 조회하는 저장소이다.
     #allies;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
     // 실제11.01세션은간헐천목록의개수를맞추고독립원문대조는기존불일치를유지한다.
     #correctGeyserCount;
@@ -72,6 +80,7 @@ export class RawAiPreparation {
         if (pool?.edition !== 'patch1078' || !(players instanceof Uint8Array) || players.length !== PLAYER_SLOTS * PLAYER_BYTES || allies?.length !== PLAYER_SLOTS * PLAYER_SLOTS) {
             throw new TypeError('AI 준비 같은 PATCH/Player9/동맹81 계약 누락');
         }
+        // AI 준비에 필요한 로컬 소유자·플레이어·지역·시각 조회기를 확인한다.
         for (const name of ['localOwner', 'playerKnown', 'noRegion', 'now']) {
             if (typeof globals?.[name] !== 'function') throw new TypeError(`AI 준비 현재 전역 조회기 누락: ${name}`);
         }
@@ -96,6 +105,7 @@ export class RawAiPreparation {
 
     // 콜백 뒤에도 같은 token 의 현재 DWORD 를 다시 읽고, 해당 DWORD 에만 쓴다. (2026-11-09 WB04-E181)
     #field(token, offset) { return read(this.#body(token), offset); }
+    // AI 본체의 offset 위치 DWORD 하나만 value 로 갱신한다.
     #setField(token, offset, value) { write(this.#body(token), offset, value >>> 0); }
 
     // 손상된 owner 만 물리 범위 밖에서 거부하고 0번 기록은 허용한다. (2026-11-09 WB04-E181)

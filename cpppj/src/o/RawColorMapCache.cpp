@@ -4,7 +4,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PrepareColorMapCache, CloseColorMapCacheFile, RegenerateColorMapCache 등 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, CurrentLight.
 namespace {
 constexpr double kHighlightThreshold=0.800000011920929; //00506710의 실제 double이며 같은 값/NaN은 교체하지 않는다.
 // 원문이 선택한 필수 하위만 그 호출 시점에 검사한다.

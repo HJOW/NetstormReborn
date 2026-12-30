@@ -32,6 +32,7 @@ function makeDispatch() {
 // 타입 type, 선언 길이 length 인 패킷 바이트를 만든다(BYTE 0 은 버전, 1 타입, 2~3 길이, 나머지는 채움). (2026-11-12 WB04-E335)
 function makePacket(type, length, fill = 0x10) {
     const bytes = new Uint8Array(length);
+    // 헤더 뒤의 패킷 본문을 시드에 따른 무늬로 채운다.
     for (let index = 4; index < length; index += 1) bytes[index] = (fill + index) & 0xff;
     bytes[1] = type;
     bytes[2] = length & 0xff;
@@ -126,6 +127,7 @@ test('PE 초기값과 최초 BSS 0: 모든 칸이 원문 초기값으로 시작�
         assert.equal(local[name]().value, initial, name);
         assert.equal(local[name](), local[name](), name);
     }
+    // 이름별 종료 시각 상자가 0 으로 시작하고 같은 객체를 돌려주는지 확인한다.
     for (const name of ['activityEnd', 'captureEnd', 'connectEnd', 'loginEnd', 'reconnectSaveEnd', 'localServerSearchEnd', 'localServerRetryEnd']) {
         assert.equal(local[name]().value, 0, name);
         assert.equal(local[name](), local[name](), name);
@@ -468,6 +470,7 @@ test('duplicateRawPacket: 길이 0 은 소유 할당이 있는 present, 4로 나
     const zeroCopy = duplicateRawPacket(zero, 0, null, dispatch);
     assert.equal(zeroCopy.present, true);
     assert.equal(zeroCopy.allocation.length, 0);
+    // 길이 5·6·7·9 패킷의 복제가 원본과 같은지 확인한다.
     for (const length of [5, 6, 7, 9]) {
         const packet = makePacket(5, length);
         const copy = duplicateRawPacket(packet, 0, null, dispatch);

@@ -12,16 +12,22 @@ import { DESTROY_AT_COMMAND, ADD_RANDOM_COMMAND, MAKE_AI_COMMAND, dispatchDestro
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E21)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// DestroyAt 입력의 원본 관측 행이다.
 const destroyAll = fixture('destroy-at-input-x86.tsv');
+// AddRandom 입력의 원본 관측 행이다.
 const addAll = fixture('add-random-input-x86.tsv');
+// MakeAi 입력의 원본 관측 행이다.
 const makeRows = fixture('make-ai-input-x86.tsv');
+// 10진 문자열을 부호 없는 32비트 수로 바꾼다.
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 값을 부호 있는 32비트 정수로 바꾼다.
 const signed = (value) => value | 0;
 
 // 입력의 모드/뗌·전체 y 전달을 원문 48입력에 대조한다.
 test('DestroyAt 입력: 원본10.78 48행(모드·뗌·전체 y 전달)', { skip: !destroyAll && '원본 fixture 없음' }, () => {
     const rows = destroyAll.filter((row) => /^\d+$/.test(row[0]));
     let count = 0;
+    // DestroyAt 관측 행의 모드·뗌·y 조건을 재생해 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 6);
         const mode = number(row[2]);
@@ -47,6 +53,7 @@ test('DestroyAt 입력: 정확한 코드와 도달한 장치만 요구', () => {
 test('AddRandom 입력: 원본10.78 288행(signed 255 비교·모드·뗌·조회 결과 전달)', { skip: !addAll && '원본 fixture 없음' }, () => {
     const rows = addAll.filter((row) => /^\d+$/.test(row[0]));
     let count = 0;
+    // AddRandom 관측 행을 하나씩 재생해 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 7);
         const mode = number(row[2]);
@@ -75,6 +82,7 @@ test('AddRandom 입력: 정확한 코드와 도달한 장치만 요구', () => {
 // 원문 Editor OR missionPost 만 관문으로 쓰며 정지/World 관문을 추가하지 않는다.
 test('MakeAi 입력: 원본10.78 64행(모드 마스크·뗌·전체 DWORD·지연 읽기)', { skip: !makeRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // MakeAi 관측 64행의 모드 마스크와 호출을 대조한다.
     for (const row of makeRows) {
         assert.equal(row.length, 6);
         let trace = '';

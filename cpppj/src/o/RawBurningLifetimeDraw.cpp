@@ -5,7 +5,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IsBurningArcherCapture, DrawBurningArcherCapture, RenderProcessFrameDue 등 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Truncate, Add, Color.
 namespace {
 // 실제 CRT의 정상 화면 좌표에서0 방향 절삭한다.
 std::int32_t Truncate(double value) { if (!std::isfinite(value) || value<-2147483648.0 || value>=2147483648.0) throw std::out_of_range("Burning Draw 원본 정수화 범위 오류");return static_cast<std::int32_t>(value); }

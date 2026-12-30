@@ -80,6 +80,7 @@ test('NSInfo는 전체 소유 노드를 먼저 예약하고 한 번에 정리한
 // 이미 삭제 예약된 항목은 다시 예약하지 않고 나머지 뒤에 함께 정리한다.
 test('이미 죽은 소유 노드를 중복 예약하지 않는다',(t)=>{
  const {root,allocator}=scene(t),first=allocator.createRoot(()=>allocator.allocate(0xd8)),second=allocator.allocate(0xbc),life=root.lifetime(),kill=life.kill.bind(life),cleanup=life.cleanup.bind(life),order=[];
+ // 두 소유 토큰에 실제 Gump 노드를 만든다.
  for(const token of [first,second])root.factory().construct(token,0,1,1,1);life.kill(first);
  life.kill=token=>{order.push(['kill',token]);return kill(token);};life.cleanup=()=>{order.push(['cleanup']);return cleanup();};
  try{allocator.dispose();assert.deepEqual(order,[['kill',second],['cleanup']]);assert.equal(root.node(first),null);assert.equal(root.node(second),null);}finally{life.kill=kill;life.cleanup=cleanup;}

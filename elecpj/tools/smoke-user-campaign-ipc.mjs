@@ -14,9 +14,11 @@ const { _electron: electron } = createRequire(path.join(root, '../webpj/package.
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'campaign-ipc-' + Date.now()));
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.');
 fs.mkdirSync(output, { recursive: true });
+// 오류와 외부 요청, IPC 검사 결과를 담는 보고서와 앱 핸들이다.
 const report = { errors: [], consoleErrors: [], external: [], result: null }; let application;
 try {
     application = await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: path.join(output, 'UserData') }, timeout: 60000 });
+    // 첫 창을 받아 기본 제한 시간을 90초로 늘린다.
     const page = await application.firstWindow(); page.setDefaultTimeout(90000);
     page.on('pageerror', error => report.errors.push(error.stack ?? error.message));
     page.on('console', message => { if (message.type() === 'error') report.consoleErrors.push(message.text()); });

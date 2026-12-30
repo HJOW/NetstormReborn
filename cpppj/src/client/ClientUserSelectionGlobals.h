@@ -10,6 +10,7 @@
 #include <vector>
 
 namespace netstorm::client { // raw 처리기는 이 owner의 같은 현재 값을 빌린다.
+// 선택·강조 DWORD와 다중 선택 배열을 Runtime보다 오래 보관하는 클래스이다.
 class ClientUserSelectionGlobals {
 public:
     // 실제 주소를 섞지 않고 원문 DWORD의 읽기/쓰기 대상을 명시한다.

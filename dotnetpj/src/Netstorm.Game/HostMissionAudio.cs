@@ -288,7 +288,7 @@ public sealed partial class HostMissionAudio : IDisposable
     /// <param name="priority">우선순위다.</param>
     /// <param name="limit">동시 한도다.</param>
     /// <returns>재생 항목이며 재생하지 않으면 0이다.</returns>
-    /// <remarks>2026-11-26 1.056에서 SL-3c 주변음용으로 추가했다. 근거: cpppj 주변음 004180f0의 Sound 호출이다. 메뉴에서는 미션 음향이 없어 조용하며 R6에서 메뉴 수명으로 잇는다.</remarks>
+    /// <remarks>2026-11-26 1.056에서 SL-3c 주변음용으로 추가했다. 근거: cpppj 주변음 004180f0의 Sound 호출이다. 메뉴에서는 미션 음향이 없어 조용하다.</remarks>
     public uint PlayAmbient(string name, uint loop, int volume, int pan, uint priority, int limit) => _player.Play(_list.Lookup(name), loop, volume, pan, priority, limit);
 
     /// <summary>같은 실제47번 프로세스·이름표·위치/전역 재생기를 건설 진행에 빌린다.</summary>

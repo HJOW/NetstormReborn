@@ -20,6 +20,7 @@ function read(bytes, offset) {
 
 // 앞선 안내/획득/갱신이 끝난 뒤 캡처한 같은 기록의 +0xa0 만 지운다(이웃 기록과 Core BYTE 는 보존). (2026-11-08 WB04-E8)
 function clearPending(record) {
+    // 기록의 0xa0 위치 대기 값 4바이트를 0 으로 지운다.
     for (let byte = 0; byte < 4; byte += 1) record[0xa0 + byte] = 0;
 }
 

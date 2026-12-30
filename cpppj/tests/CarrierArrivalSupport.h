@@ -4,6 +4,7 @@
 #include "o/RawCarrierArrival.h"
 #include "o/RawDamageablePostDestroy.h"
 
+// 시험들이 함께 쓰는 도우미의 네임스페이스다. 이 파일에는 ArrivalScene 형식이 있다.
 namespace netstorm::test::carrierarrival {
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;

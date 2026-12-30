@@ -11,7 +11,7 @@ template<class F> F SyncNeed(const F& hook) { if (!hook) throw std::logic_error(
 constexpr std::uint32_t firstServer=15000,lastServer=23000; //004a7350의 두 순회는 현재 전체 capacity 대신 이 고정 양끝을 포함한다.
 }
 RawPeerWorldSync::RawPeerWorldSync(const SidPool& pool,std::span<const RiftTypeRecord> types,RawSquidTransmissionState& state,RawSquidTransmission& transmission,PeerWorldSyncHooks hooks)
-    :pool_(pool),types_(types),state_(state),transmission_(transmission),hooks_(std::move(hooks)) { if (pool.Edition()!=OriginalEdition::Patch1078) throw std::invalid_argument("현재 월드 동기화는10.78 전용"); } // CD004c15e0의 별도 SID 경계는 추후 판본 작업으로 남긴다.
+    :pool_(pool),types_(types),state_(state),transmission_(transmission),hooks_(std::move(hooks)) { if (pool.Edition()!=OriginalEdition::Patch1078) throw std::invalid_argument("현재 월드 동기화는10.78 전용"); } // CD004c15e0의 별도 SID 경계는 여기서 다루지 않는다.
 // 자식 전송 뒤의 실제 sibling/child를 다시 읽는다. 잘못된 순환은 호스트 물리 안전 경계로 거부한다.
 void RawPeerWorldSync::Children(Sid parent,std::uint32_t depth) const {
     if (depth>pool_.Capacity()) throw std::out_of_range("동기화 종속 깊이의 실제 Pool 범위");auto child=SyncWord(pool_.Slot(parent),6);std::uint32_t visited{};

@@ -50,7 +50,9 @@ function cString(text) {
 
 // std::clamp / std::min / std::max 와 같은 비교 순서(NaN 포함)이다. (2026-11-08 WB04-E29)
 const clamp = (value, low, high) => (value < low ? low : high < value ? high : value);
+// std::min 과 같은 비교 순서로 둘 중 작은 값을 돌려준다.
 const minOf = (a, b) => (b < a ? b : a);
+// std::max 와 같은 비교 순서로 둘 중 큰 값을 돌려준다.
 const maxOf = (a, b) => (a < b ? b : a);
 
 // Client가 장기 소유하는 원문 Mana 상태다. 현재 반경의 float 저장과 여섯 DWORD를 구별한다. (2026-11-16 WB04-E570)
@@ -65,6 +67,7 @@ export class EnergySupplyState {
     set radiusSquared(value) { this.#radius[0] = value; }
     // 로그인 옵션과 공급 계산이 같은 단정도 비트 저장소를 빌린다.
     get radiusSquaredBits() { return new DataView(this.#radius.buffer).getUint32(0, true); }
+    // 제곱 반경의 단정도 비트 패턴을 저장소에 쓴다.
     set radiusSquaredBits(value) { new DataView(this.#radius.buffer).setUint32(0, value >>> 0, true); }
 }
 

@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawConstructionArrival 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Coordinate, Truncate.
 namespace {
 // abstract/needsBuilder 비트와 경로 반환 코드다. 반환 코드의 상위 경로 효과는 이 몸체 밖이다.
 constexpr std::uint32_t kNeedsBuilder=0x8000,kWaiting=1002,kFinished=1001;

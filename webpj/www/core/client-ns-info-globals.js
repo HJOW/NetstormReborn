@@ -10,6 +10,7 @@ const SERVER_NAME_BYTES = 80; const MAX_SERVER_LINE = 256;
 // 호출자가 준 문자열/바이트 배열을 바이트 문자열로 맞춘다(문자 코드는 0..255 로 본다).
 function byteString(value) {
     if (typeof value === 'string') return value;
+    // 바이트 배열을 글자 하나가 한 바이트인 문자열로 바꾼다.
     let text = ''; for (let index = 0; index < value.length; index += 1) text += String.fromCharCode(value[index]);
     return text;
 }

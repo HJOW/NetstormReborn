@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawConstructionEffects 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Ftol, Coordinate, Footprint 등.
 namespace {
 // 큰 모서리의 원본 거의 올림 상수와 float 발자국 축소 조건/거리다.
 constexpr double kRoundUpBias=0.9999899864196777;
@@ -147,6 +149,7 @@ void RawConstructionEffects::DropIsland(float x,float y,std::uint32_t flags,std:
     }
 }
 const SidPool& RawConstructionEffects::Pool() const { return pool_; }
+// 건설 효과 모듈의 풀을 확인하고, 건설 요청 훅의 객체 밀어내기를 효과 모듈에 연결한다.
 ConstructionRequestHooks MakeConstructionEffectsRequestHooks(const SidPool& pool,const RawConstructionEffects& effects,ConstructionRequestHooks hooks) {
     if (&pool!=&effects.Pool()) throw std::invalid_argument("건설 효과 모듈 풀 불일치");
     // 원본 판본별 인자 수/반환 사용을 유지한 채 요청에 실제 몸체를 연결한다.

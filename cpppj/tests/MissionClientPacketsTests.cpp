@@ -5,6 +5,7 @@
 #include <set>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ClientPacketFixture.
 namespace {
 // 독립fixture가보존한입력바이트를그대로복원한다.
 std::vector<std::uint8_t> ClientPacketBytes(std::string_view text) {

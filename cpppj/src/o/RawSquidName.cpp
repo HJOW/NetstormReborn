@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawSquidName 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Text.
 namespace {
 #include "o/SquidNameVtables.inc"
 constexpr std::size_t kNameBytes=80,kSuffixBytes=256; //0049af80의지역버퍼와00454d30의접미사버퍼크기다.

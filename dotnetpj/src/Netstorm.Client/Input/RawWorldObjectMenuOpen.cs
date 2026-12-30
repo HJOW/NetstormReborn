@@ -2,6 +2,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 WorldObjectMenuOpenHooks, RawWorldObjectMenuOpen 형식이 있다.
 namespace Netstorm.Client.Input;
 
 /// <summary>메뉴 생성·제목·실제 파생 분배·좌표 변환을 공급하는 장치다.</summary>
@@ -65,6 +66,7 @@ public sealed class RawWorldObjectMenuOpen
     private static uint Read(ReadOnlySpan<byte> raw, int offset, int width)
     {
         uint value = 0;
+        // width바이트를 리틀 엔디언으로 합쳐 값을 만든다.
         for (int index = 0; index < width; index++) value |= (uint)raw[offset + index] << (index * 8);
         return value;
     }

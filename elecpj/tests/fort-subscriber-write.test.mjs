@@ -10,7 +10,9 @@ import { CampaignTemplateStorage } from '../../webpj/www/core/campaign-template-
 function hash(bytes) { let value = 0xcbf29ce484222325n; for (const byte of bytes) value = BigInt.asUintN(64, (value ^ BigInt(byte)) * 0x100000001b3n); return value.toString(16).padStart(16, '0'); }
 // 실제 바이트를 잘라내지 않는 출력 표기와 원본 stream DWORD 장치다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 지정 위치의 DWORD를 읽는 함수이다.
 const get = (bytes, at) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(at, true);
+// 지정 위치에 DWORD를 리틀 엔디언으로 쓰는 검사 도구이다.
 const put = (bytes, at, value) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(at, value, true);
 
 test('독립 Subscriber 저장90행은 캡처ID·지연 이름 읽기·현재 manager/두 stream·전체 출력이 같다', () => {
@@ -22,6 +24,7 @@ test('독립 Subscriber 저장90행은 캡처ID·지연 이름 읽기·현재 ma
         names[1].set(Buffer.from('Other\0'));
         if (input[4] >= 4) { const length = input[4] === 4 ? 255 : input[4] === 5 ? 256 : 65536; for (let index = 0; index < length; index++) names[0][index] = 65 + index % 23; names[0][length] = 0; } // 길이WORD wrap도 전체 원문을 유지한다.
         else if (input[4] === 2) names[0][0] = 0; else if (input[4] === 3) names[0].set([65, 0, 66, 67, 0]); else names[0].set(Buffer.from('Alpha\0'));
+        // 호출 경계를 기록하고 해당 경계면 변형이나 중단을 가하는 함수이다.
         const event = (boundary, text) => {
             trace.push(text); const dash = mutation.indexOf('-'); if (dash < 0 || mutation.slice(0, dash) !== boundary) return; const action = mutation.slice(dash + 1);
             if (action === 'stop') throw { subscriberStop: 'stop:' + boundary };

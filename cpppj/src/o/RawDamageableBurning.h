@@ -3,6 +3,7 @@
 #include "o/RawCheckingFlag.h" // 원문 checking의 현재 DWORD 뷰와 독립 입력을 구별한다.
 #include "o/SquidReward.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DamageableBurningHooks, DamageableBurningState, RawDamageableBurning 형식이 있다.
 namespace netstorm::o {
 // 실제원본 burning process14 조회/생성/삭제와 bulf 피격음의 외부 경계다.
 struct DamageableBurningHooks {

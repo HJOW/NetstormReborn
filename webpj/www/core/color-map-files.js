@@ -41,6 +41,7 @@ export class MemoryColorMapFiles {
         const parent = parentOf(path);
         if (this.#directories && parent !== '' && !this.#directories.has(parent)) throw new ColorCacheUnableToOpen();
         const chunks = [];
+        // 모아 둔 조각을 하나로 합쳐 파일 내용으로 저장하는 함수이다.
         const publish = () => {
             const bytes = new Uint8Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0));
             let at = 0;

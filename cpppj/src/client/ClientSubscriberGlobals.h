@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <array>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientSubscriberGlobals 형식이 있다.
 namespace netstorm::client {
 // 같은 Client의 Init/Session/Chat/재접속이 동일 주소를 빌리며 새 Client에서만 초기값을 구성한다.
 class ClientSubscriberGlobals {

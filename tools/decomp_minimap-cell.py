@@ -126,6 +126,7 @@ class Oracle:
         for address,value in zip(COLORS, (int(value) for value in case['colors'].split(':'))):
             self.number(address,value)
         seen_types={}  # 같은 현재 TYPE에 서로 다른flags를 주는 모순 입력을 거부한다.
+        # 입력 형태의 객체를 풀에 만들고 같은 TYPE에 모순된 flags가 없는지 확인한다.
         for sid,kind,owner,flags,x,y,next_sid,state,extra in records(case['forms']):
             if not 0<sid<256 or not 0<=kind<188: raise RuntimeError('명시 Pool/TYPE 범위')
             if kind in seen_types and seen_types[kind]!=flags: raise RuntimeError('같은TYPE flags2 모순')
@@ -153,6 +154,7 @@ class Oracle:
         self.mu.emu_start(ENTRY,STOP+1,count=300000)
         if not self.completed: raise RuntimeError('정상RET 미도달')
         if self.mu.reg_read(UC_X86_REG_FPCW)!=control: raise RuntimeError('x87 제어어 복원 실패')
+        # 보존 레지스터가 호출 전 값 그대로인지 확인한다.
         for index,register in enumerate(preserved):
             if self.mu.reg_read(register)!=0x12345670+index: raise RuntimeError('cdecl 레지스터 보존 실패')
         raw=bytes(self.mu.mem_read(BITMAP,16384))  # 실제 전체 출력이며 Python 래스터를 실행하지 않는다.
@@ -217,6 +219,7 @@ def cases():
         add(f'edge-{cell}-{x}-{y}',cx=cell[0],cy=cell[1],forms=(form(1,82,1,4,x,y),),heads=((2,cell[0],cell[1],1),))
     # 모든 색DWORD는 실제 낮은BYTE만 사용하며 억제는 frameDWORD의 낮은BYTE를 선택한다.
     high_colors=':'.join(str(value|0xABCDEF00) for value in palette)
+    # 타입·소유자·모드·억제 조합으로 색 선택 사례를 만든다.
     for kind,owner,mode,suppress in itertools.product((97,157,82,108,109),(0,1,5,8,255),(0,1),(0,0xFFFFFFFF)):
         add(f'colors-{kind}-{owner}-{mode}-{suppress}',forms=(form(1,kind,owner,4),),heads=((0,32,48,1),),colors=high_colors,challenge=mode,suppress=suppress,frame=0x7FEDCBA5)
     return rows
@@ -228,6 +231,7 @@ def main():
     oracle,inputs,rows=Oracle(),cases(),[]  # 독립 실행기/입력/관측 행이다.
     for index,case in enumerate(inputs):  # 같은 입력을 두 정밀도에서 각각 온전하게 실행한다.
         previous=None
+        # 두 정밀도로 실행해 출력이 다르면 오류를 낸다.
         for control in CONTROLS:
             try: output=oracle.run(case,control)
             except Exception as error: raise RuntimeError(f'{case["name"]}: {error}') from error

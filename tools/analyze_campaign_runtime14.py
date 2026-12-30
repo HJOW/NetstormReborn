@@ -68,6 +68,7 @@ def generate():
         arguments = () if name in ('analyze_player_world_attach_lineage', 'analyze_geyser_ai_test_width_lineage') else ('--verify',)
         subprocess.run([sys.executable, str(tool), *arguments], cwd=ROOT, check=True)
         paths.append(tool)
+    # 연결 기록 JSON들의 경로를 근거 파일 목록에 넣는다.
     for name in LINEAGES:
         paths.append(ROOT / f'cpppj/{name}.json')
     # 각각 실행한 집중 로그의 실제 성공 수와 고유 검사명을 확인한다.
@@ -89,18 +90,24 @@ def generate():
     for name in ('SquidPostPop', 'RawDamageablePostDestroy', 'RawBurningSources',
                  'RawGeyserAiRegistration', 'RawPlayerWorld', 'RawPriestHalt',
                  'RawCarrierArrival', 'RawPriestArrival'):
+        # 각 복원 모듈의 헤더와 소스를 근거 파일 목록에 넣는다.
         for suffix in ('.h', '.cpp'):
             paths.append(ROOT / f'cpppj/src/o/{name}{suffix}')
+    # RawShapeToBuffer의 헤더와 소스를 근거 파일 목록에 넣는다.
     for suffix in ('.h', '.cpp'):
         paths.append(ROOT / f'cpppj/src/client/RawShapeToBuffer{suffix}')
+    # 이 단위의 검사 소스 파일들을 근거 파일 목록에 넣는다.
     for name in ('BurningSourcesTests', 'ShapeToBufferTests', 'DudeSpaceTests',
                  'GeyserAiRegistrationTests', 'PriestHaltTests', 'CarrierArrivalTests',
                  'PriestPathArrivalHostTests', 'PlayerWorldTests'):
         paths.append(ROOT / f'cpppj/tests/{name}.cpp')
+    # 검사 보조 헤더들을 근거 파일 목록에 넣는다.
     for name in ('DudeSpaceSupport', 'CarrierArrivalSupport', 'DudeSpawnSupport'):
         paths.append(ROOT / f'cpppj/tests/{name}.h')
+    # 소스와 검사 폴더의 CMakeLists.txt를 근거 파일 목록에 넣는다.
     for name in ('src/o', 'src/client', 'tests'):
         paths.append(ROOT / f'cpppj/{name}/CMakeLists.txt')
+    # 빌드된 검사 실행 파일과 게임 실행 파일을 근거 파일 목록에 넣는다.
     for name in ('netstorm_tests.exe', 'Netstorm.exe'):
         paths.append(ROOT / f'cpppj/build/bin/Release/{name}')
     data = dict(schema=1, host='HJOW-Athlon', last_decompile_host='HJOW-Athlon',
@@ -136,6 +143,7 @@ def verify():
 
 # 기본은 최종 성공 자료 생성이며 --verify는 이미 고정한 현재 바이트만 읽는다.
 if __name__ == '__main__':
+    # --verify 옵션을 받는 명령줄 해석기를 만든다.
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--verify', action='store_true')
     verify() if parser.parse_args().verify else generate()

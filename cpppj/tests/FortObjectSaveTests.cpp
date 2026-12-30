@@ -15,6 +15,7 @@
 #include <vector>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Stop, Devices.
 namespace {
 constexpr std::array<std::string_view,10> kGlobalNames{"battle","mission","editor","scope","version","localOwner","bridgeType","daisType","battleMask","ownerMask"}; // 입력 및 원시 출력의 전역 DWORD 순서다.
 constexpr std::array<std::string_view,6> kDeviceNames{"flags1","flags2","robust","island","hasLevel","level"}; // 명시 getter/가상 함수의 현재 반환 장치 순서다.

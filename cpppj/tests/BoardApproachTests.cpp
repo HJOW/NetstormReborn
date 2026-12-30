@@ -4,6 +4,7 @@
 #include <cmath>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Float, Event.
 namespace {
 // 현재 float 입력을 손실 없이 해석한다.
 float Float(const std::string& v) { return std::bit_cast<float>(Number(v)); }

@@ -1,6 +1,6 @@
 // 장기 펜스 연결선·표식 정리의 검색·방향·태그 선택 계약을 검사한다.
 // cpppj/src/o/RawFenceLine.h·cpp 와 o/RawFenceMarkerClear.h·cpp, client/RawSurfaceFence.cpp 의 FenceLine/FenceMarkerClear 장기 본체를 대조한다.
-// 0.589에서 추가됐다. (R4-1 잔여 중 개별 삭제 몸체 Fence 정리 효과)
+// 0.589에서 추가됐다. (R4-1: 개별 삭제 몸체 Fence 정리 효과)
 namespace Netstorm.Core.Tests;
 
 /// <summary>펜스 연결선 검색점·방향 삭제와 표식 영역·태그 삭제의 선택 계약을 확인한다.</summary>
@@ -25,6 +25,7 @@ public sealed class RawSurfaceFenceClearTests
     {
         // 188개 타입 번호 각각에 빈 타입 레코드를 채운다.
         var types = new Netstorm.Core.Original.OriginalTypeRecord[188];
+        // 타입 188개를 점유 크기 1x1 레코드로 채운다.
         for (int index = 0; index < types.Length; index++)
         {
             types[index] = new Netstorm.Core.Original.OriginalTypeRecord { FootX = 1, FootY = 1 };
@@ -32,6 +33,7 @@ public sealed class RawSurfaceFenceClearTests
 
         // 188개 타입 번호 각각에 빈 프레임 표를 채운다.
         var frames = new Netstorm.Core.Original.RiftTypeFrames[188];
+        // 타입 188개의 프레임 표를 빈 표로 채운다.
         for (int index = 0; index < frames.Length; index++)
         {
             frames[index] = new Netstorm.Core.Original.RiftTypeFrames([]);
@@ -224,6 +226,7 @@ public sealed class RawSurfaceFenceClearTests
     {
         // 전송 장치 없이 바인딩하면 이웃부터 거부한다.
         var bareTypes = new Netstorm.Core.Original.OriginalTypeRecord[188];
+        // 타입 188개를 빈 레코드로 채운다.
         for (int index = 0; index < bareTypes.Length; index++)
         {
             bareTypes[index] = new Netstorm.Core.Original.OriginalTypeRecord();

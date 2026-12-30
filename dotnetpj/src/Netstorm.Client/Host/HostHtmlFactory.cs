@@ -34,6 +34,7 @@ public sealed class HostHtmlFactory : IDisposable
         _fileMenus = new TellFileMenus(startup.Configuration, startup.Files.MatchFinder);
         var parser = windows.Parser ?? throw new InvalidOperationException("HTML 전체 생성 전 파서 연결 필요");
         var tree = menu.Tree;
+        // 원본 전역 주소에 해당하는 화면 크기와 객체 토큰 값을 돌려준다.
         uint Read(uint address) => address switch
         {
             0x531860 or 0x5c78f0 => unchecked((uint)screen.Width),
@@ -50,6 +51,7 @@ public sealed class HostHtmlFactory : IDisposable
         };
         HtmlWindowMetadata.BindHtmlWindowMetadataDevices(MetadataHooks, windows.Window, strings, tree.Lifetime);
         menus.BindMetadata(MetadataHooks);
+        // 패턴에 맞는 파일들을 HTML 메뉴의 항목으로 추가한다.
         void AppendFiles(string pattern, uint command, string argument, bool fallback) =>
             _fileMenus.Append(pattern, command, argument, fallback, strings, item =>
             {

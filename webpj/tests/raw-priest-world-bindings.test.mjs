@@ -136,7 +136,9 @@ test('RawPriestWorldBindings: 필수 효과·같은 풀·장기 몸체 검증과
     for (const name of ['pop', 'unpop', 'repop', 'destroy', 'claimGround', 'ownerNotice', 'notifySurface', 'dependentFound', 'reserveRegular', 'fallSound']) {
         assert.throws(() => new RawPriestWorldBindings(world.core, world.state, { ...world.effects, [name]: null }));
     }
+    // core 장치 하나가 다른 월드 것이면 생성자가 거부하는지 확인한다.
     for (const name of ['reward', 'factory', 'owner', 'postPop', 'frame']) assert.throws(() => new RawPriestWorldBindings({ ...world.core, [name]: other.core[name] }, world.state, world.effects));
+    // 효과 장치가 다른 풀을 쓰면 생성자가 거부하는지 확인한다.
     for (const name of ['sharedForcefield', 'sharedCarrier', 'sharedPriestPre', 'sharedForcefieldRegular']) assert.throws(() => new RawPriestWorldBindings(world.core, world.state, { ...world.effects, [name]: { pool: other.pool } }));
     const bare = new RawPriestWorldBindings(world.core, world.state, { ...world.effects, shield: {}, regen: {} });
     assert.throws(() => bare.validateReady(), /ProcessHost/);

@@ -497,6 +497,7 @@ export class RawCampaignSessionLoginFront {
         const startingTail = Boolean(o.services.adoptInitializedPlayers || effects.uiMode || effects.battlePalette || effects.startingProgress);
         if (parentRunning && (!startingTail || !request || !request.starting || blocks.current[0] !== 7)) throw new Error('외부 State7 부모의 준비된 실제 앞단 누락');
         if (startingTail && !request) blocks.current[0] = 7;
+        // 제목 화면 값을 정리하고 InstallZone 과 서버 시계 동기화로 로그인 시작 처리를 한다.
         const starting = () => {
             if (!request || !request.starting) this.#stateGlobals().titleInitial = 0;
             this.installZone(request ? request.zone : makeLocalMissionZone().bytes());
@@ -536,6 +537,7 @@ export class RawCampaignSessionLoginFront {
         try { pending = this.state.runAsync(assertCurrent); } catch (error) { this.#takeoverGuard = null; throw error; }
         return pending.finally(() => { this.#takeoverGuard = null; });
     }
+    // 수신 콜백 밖에서 서버 인수(Takeover) 절차를 실행한다.
     takeServer() {
         const o = this.#live(), local = o.localStateGlobals;
         if (this.transport.callbacksActive()) throw new Error('수신 callback 복귀 전 State15 실행 거부'); // 실제 전송 역할 교체는 외부 입력/Poll 위치에서만 실행한다.
@@ -563,6 +565,7 @@ export class RawCampaignSessionLoginFront {
                 this.send(9, packet);
                 // 각 실제 1..8 기록에서 로그인 기록이 있는 참여자의 미로그인 표식(0x2/0x1)을 0x100으로 바꾸고, 모든 flags는 0x702만 남긴다.
                 const view = new DataView(o.players.buffer, o.players.byteOffset, o.players.byteLength);
+                // 플레이어 1~8 의 로그인 플래그를 서버 인수에 맞게 고쳐 미로그인 표식을 바꾼다.
                 for (let owner = 1; owner < 9; owner += 1) {
                     const at = owner * 0xb4;
                     if (view.getUint32(at + 0x2c, true)) {

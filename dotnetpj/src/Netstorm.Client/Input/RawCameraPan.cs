@@ -1,6 +1,7 @@
 using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 CameraPanGlobals, CameraPanHooks, RawCameraPan 형식이 있다.
 namespace Netstorm.Client.Input;
 
 // Alt/가운데 이동과 두 입력 큐 경로 선택을 분리한다.

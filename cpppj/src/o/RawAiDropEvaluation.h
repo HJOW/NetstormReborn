@@ -3,6 +3,7 @@
 #include "o/RawAiDropTargets.h"
 #include <string>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiDropEvaluationGlobals, AiDropEvaluationHooks, RawAiDropEvaluation 형식이 있다.
 namespace netstorm::o {
 // 현재 원본 마나 전역을 빌려 매 평가 위치에서 다시 읽는다.
 struct AiDropEvaluationGlobals {

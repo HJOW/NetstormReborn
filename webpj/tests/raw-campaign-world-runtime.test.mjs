@@ -46,6 +46,7 @@ const WIND_TEMPLE = 123;
 
 // 보호 Tutorial 1 의 Territory 120BYTE 이다. 처음 필요할 때 한 번만 읽는다. (2026-11-15 WB04-E519)
 let territoryCache = null;
+// TheWarBegins Fort의 Territory 자료를 한 번만 읽어 돌려준다.
 function warBeginsTerritory() {
     if (territoryCache) return territoryCache;
     const archive = new TaffArchive(readData(ARCHIVE_PATH));
@@ -59,6 +60,7 @@ const forbidden = (name) => () => { throw new Error(`초기 캠페인 검사에�
 
 // 보호 TYPE 188칸 월드와 같은 풀의 섬·Player·HP·소유권·finish·내용물, 실제 Tutorial1 Territory 를 한 번 구성한다. (2026-11-15 WB04-E519)
 class InstallScene {
+    // 실제 타입, 풀, 섬, Player와 Tutorial1 Territory를 갖춘 월드 설치 장면을 만든다.
     constructor() {
         const real = realPlayerAssets();
         this.types = real.types.map((record) => ({ ...record }));
@@ -95,6 +97,7 @@ class InstallScene {
         this.finishState.chaffMode = true;
         this.islandBytes = createRawIslandStorage();
         this.players = new Uint8Array(9 * STRIDE);
+        // 플레이어 9명의 지역 값을 127로 초기화한다.
         for (let owner = 0; owner < 9; owner += 1) put(this.players, owner * STRIDE + REGION, 127);
         this.playerState = new PlayerWorldState();
         this.playerState.playerKnown = 1;
@@ -295,6 +298,7 @@ test('makeFortObjectLoadHooks: 다른 풀의 생성/HP/내용물은 어떤 훅�
     const hooks = makeFortObjectLoadHooks(scene.core.pool, scene.core.factory, scene.hp, scene.contained, base);
     // 입력 훅은 보존하고 네 개만 채운다.
     assert.equal(hooks.chunkRegion, base.chunkRegion);
+    // 채워진 네 훅이 함수인지 확인한다.
     for (const name of ['create', 'hasHitPoints', 'maxHitPoints', 'createContent']) assert.equal(typeof hooks[name], 'function', name);
 });
 

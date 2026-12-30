@@ -13,11 +13,17 @@ import { cleanupPlayerLinks } from './raw-player-links-cleanup.js';
 export const PRODUCTION_ENTRY_BYTES = 5;
 export const PRODUCTION_ENTRY_CAPACITY = 66;
 export { PRODUCTION_DECK_BYTES };
+// 생산 Deck 에서 항목 수 DWORD 가 있는 바이트 위치이다.
 const COUNT = 0x14c;
+// 생산 Deck 에서 확률 값이 있는 바이트 위치이다.
 const CHANCE = 0x150;
+// 생산 Deck 에서 잔량 값이 있는 바이트 위치이다.
 const REMAINING = 0x154;
+// 중립을 포함한 Player 기록의 개수이다.
 const PLAYER_COUNT = 9;
+// Player 기록 한 개의 바이트 크기이다.
 const PLAYER_STRIDE = 180;
+// Player 기록에서 생산 Deck 포인터가 있는 위치이다.
 const POINTER = 0x68;
 
 // 기존 목록 추가의 원본 진단 위치 이름이다(RawDeckDraw.append 의 DeckAssertion 과 같은 번호). (2026-11-10 WB04-E215)
@@ -26,12 +32,14 @@ export const PRODUCTION_DECK_ASSERTION = DeckAssertion;
 // 비정렬 little endian DWORD/WORD 를 필요한 폭만 읽는다. 인접 필드나 호스트 정렬을 섞지 않는다. (2026-11-10 WB04-E215)
 function read(raw, offset, width = 4) {
     let value = 0;
+    // 지정한 폭의 바이트를 낮은 자리부터 합쳐 정수 값을 만든다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value;
 }
 
 // 원본 DWORD 필드만 쓰고 항목/미초기화 꼬리는 보존한다. (2026-11-10 WB04-E215)
 function put(raw, offset, value) {
+    // value 의 4바이트를 낮은 자리부터 raw 의 offset 위치에 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -205,6 +213,7 @@ export class RawProductionDeck {
     contains(type) {
         const token = this.get(this.#player.state.templateOwner);
         const raw = this.bytes(token);
+        // Deck 항목의 첫 바이트를 비교해 TYPE 이 이미 있는지 확인한다.
         for (let index = 0; index < this.#count(raw); index += 1) if (raw[index * PRODUCTION_ENTRY_BYTES] === (type >>> 0)) return true;
         return false;
     }
@@ -217,6 +226,7 @@ export class RawProductionDeck {
     // 0044f3d0: 기존 항목의 signed power 가 음수이면 0 으로 바꾸고 increment 가 비영일 때만 1 을 더한다. 최초 BYTE 타입 일치만 변경하며 없으면 원본 chance 1/power 1 항목을 추가한다. (2026-11-10 WB04-E215)
     activate(token, type, increment) {
         const raw = this.bytes(token);
+        // Deck 에서 같은 TYPE 항목을 찾아 음수 값을 0 으로 고치고 증가 여부를 반영한다.
         for (let index = 0; index < this.#count(raw); index += 1) {
             const at = index * PRODUCTION_ENTRY_BYTES;
             if (raw[at] !== (type >>> 0)) continue;
@@ -232,6 +242,7 @@ export class RawProductionDeck {
         const raw = this.bytes(token);
         const count = this.#count(raw);
         let removed = 0;
+        // Deck 항목을 차례로 보며 제거할 것을 빼고 뒤 항목을 앞으로 당긴다.
         for (let index = 0; index < count; index += 1) {
             const from = index * PRODUCTION_ENTRY_BYTES;
             const to = (index - removed) * PRODUCTION_ENTRY_BYTES;

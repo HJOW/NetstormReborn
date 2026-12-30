@@ -22,17 +22,20 @@ import { RawBackgroundGifControls } from '../www/ui/raw-background-gif-controls.
 const CODE = { release: 0x80000000, shift: 0x20000000, control: 0x10000000, command: 0x02000000, left: 0x10000, right: 0x20000 };
 // 원본 FNV-1a 64비트 지문이다(독립 관측과 같은 계산).
 function fnv64(bytes) { let value = 14695981039346656037n; for (const byte of bytes) value = BigInt.asUintN(64, (value ^ BigInt(byte)) * 1099511628211n); return value.toString(16).padStart(16, '0'); }
+// 바이트의 SHA-256을 16진 문자열로 돌려준다.
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 // 탭 구분 fixture 를 머리글 한 줄 뒤부터 열 목록으로 읽는다.
 function rows(name) { return fs.readFileSync(new URL(`../../cpppj/tests/fixtures/${name}`, import.meta.url), 'utf8').split(/\r?\n/).filter(Boolean).slice(1).map((line) => line.split('\t')); }
 
 // 원본 d/*.gif 전체(34개)를 이름 그대로 읽는다. 공개 웹 자료에는 없는 파일이라 원본과 바이트가 같은 공통 자료 사본에서 읽는다(2026-12-27 D15).
 const ORIGINAL_D = path.join(REPO_ROOT, 'assets', 'game-data', 'd');
+// 원본 d 디렉토리의 GIF를 모두 읽어 `d/이름` 키의 Map으로 돌려준다.
 function originalGifs() { return new Map(fs.readdirSync(ORIGINAL_D).filter((name) => /\.gif$/i.test(name)).map((name) => [`d/${name}`, new Uint8Array(fs.readFileSync(path.join(ORIGINAL_D, name)))])); }
 
 // 실제 GameData 를 설정/파일 인터페이스로 열고 추가 파일을 느슨한 파일로 등록한다.
 function openData(extra = new Map()) {
     const files = readDataMap([ARCHIVE_PATH, SETUP_PATH, 'd/titleMenu.gif']);
+    // 추가 파일들을 읽은 자료 Map에 넣는다.
     for (const [name, bytes] of extra) files.set(name, bytes);
     return GameData.build({ files, language: 'english' });
 }
@@ -80,6 +83,7 @@ test('GIF 창 실제 기본 경로: 팩토리·고정 파생 저장소·동시 �
 test('GIF 창 보호 자산 34개: 해독 색 번호가 원본 LZW 독립 관측의 지문·해시·치수와 같다', () => {
     const table = rows('background-gif-assets-x86.tsv'); assert.equal(table.length, 34);
     const data = openData(originalGifs()); const scene = makeScene(data); const { gifs } = scene;
+    // 원본 GIF 34개를 창으로 만들어 크기와 픽셀 지문을 확인한다.
     for (const row of table) {
         const [name, width, height, fnv, pixelSha] = row; data.set('BackgroundGifSpec', name);
         const token = gifs.create('native-observation'); const node = gifs.node(token); const bitmap = gifs.bitmap(node.bitmap);
@@ -104,6 +108,7 @@ function gifVariant(original, name) {
 
 test('GIF 해독 변형 4개: 논리 화면/오프셋은 무시하고 첫 descriptor·지역 팔레트·인터레이스 네 패스를 쓴다', () => {
     const source = readDataMap(['d/titleMenu.gif']).get('d/titleMenu.gif'); const table = rows('background-gif-variants-x86.tsv'); assert.equal(table.length, 4);
+    // GIF 해독 변형 관측 행마다 해독 결과를 비교한다.
     for (const row of table) {
         const [name, width, height, fnv, pixelSha] = row; const data = gifVariant(source, name); const image = decodeBackgroundGif(data);
         assert.deepEqual([image.width, image.height, image.indices.length], [Number(width), Number(height), Number(width) * Number(height)], name); assert.equal(fnv64(image.indices), fnv, name); assert.equal(sha256(image.indices), pixelSha, name);
@@ -121,6 +126,7 @@ test('GIF 창 공통 픽셀: 부착 위치·원시 base 치수 복사·클립·�
     const data = openData(); const scene = makeScene(data); const { gifs } = scene; const token = gifs.create('titleMenu'); scene.tree.attach(token, 11, 13, 1, 1);
     const node = gifs.node(token); node.width = 320; node.height = 240; const bitmap = gifs.bitmap(node.bitmap); const pixels = paint(scene, token); const clip = { left: 29, top: 31, right: 603, bottom: 459 }; const clipped = paint(scene, token, clip);
     let changed = 0; let full = 0; let clipDifferences = 0;
+    // 647×480 화면의 각 픽셀이 clip 적용 전후의 기대와 같은지 센다.
     for (let y = 0; y < 480; y += 1) for (let x = 0; x < 647; x += 1) {
         const inside = x >= 11 && x < 640 && y >= 13; const expected = inside ? bitmap.indices[(y - 13) * bitmap.width + x - 11] : 0x5a; full += pixels[y * 647 + x] !== expected;
         const inClip = x >= clip.left && x < clip.right && y >= clip.top && y < clip.bottom; clipDifferences += clipped[y * 647 + x] !== (inClip ? expected : 0x5a); changed += clipped[y * 647 + x] !== 0x5a;
@@ -171,6 +177,7 @@ test('GIF 창 조립 경계: 생성 인자/Draw 재진입/원시 할당 밖 BYTE
 
 test('RawMenuTree: 필수 멤버 검증과 장치 없는 독립 표시의 변경 통지 대체', () => {
     const data = openData(); const { common } = makeScene(data); const parts = { ...common };
+    // 필수 멤버를 하나씩 뺀 묶음으로 createRawMenuTree가 거부하는지 확인한다.
     for (const name of ['create', 'life', 'factory', 'collection', 'tree', 'lifetime', 'events', 'input', 'stones', 'token', 'node', 'attach', 'changed']) { const broken = { ...parts }; delete broken[name]; assert.throws(() => createRawMenuTree(broken), new RegExp(`필수 멤버 없음: ${name}`)); }
     assert.throws(() => createRawMenuTree(null), /묶음 필요/); assert.throws(() => createRawMenuTree(5), /묶음 필요/); assert.throws(() => createRawMenuTree({ ...parts, create: 3 }), /필수 멤버 없음: create/); assert.throws(() => createRawMenuTree({ ...parts, node: {} }), /필수 멤버 없음: node/); assert.throws(() => createRawMenuTree({ ...parts, invalidate: 3 }), /선택 멤버는 함수여야 함: invalidate/);
     let changed = 0; const plain = createRawMenuTree({ ...parts, changed: () => { changed += 1; } }); plain.requestInvalidate({ left: 0, top: 0, right: 1, bottom: 1 }, 7); plain.requestRedrawBase(5, true); assert.equal(changed, 2);

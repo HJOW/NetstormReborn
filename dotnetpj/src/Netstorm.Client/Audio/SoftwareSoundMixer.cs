@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 SoftwareSoundMixer, Voice 형식이 있다.
 namespace Netstorm.Client.Audio;
 
 /// <summary>DirectSound 보조 버퍼의 재생·반복·음량·좌우·위치를 소프트웨어로 섞는 장치다.</summary>
@@ -141,6 +142,7 @@ public sealed class SoftwareSoundMixer
                 if (!voice.Playing) continue;
                 float volume = Gain(voice.Volume), left = volume * Gain(Math.Min(0, -voice.Pan)), right = volume * Gain(Math.Min(0, voice.Pan));
                 double step = (double)voice.Rate / OutputRate; int length = voice.Frames, last = voice.Channels - 1;
+                // 출력 프레임마다 음성의 현재 위치 표본을 섞고, 반복이 아니면 끝에서 재생을 멈춘다.
                 for (int index = 0; index < frames; index++)
                 {
                     if (voice.Position >= length)

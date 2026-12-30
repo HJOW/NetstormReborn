@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 HudDividerInput 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Limited.
 namespace {
 constexpr std::uint32_t kCodeMask=0x03ffffff,kLeft=0x10000,kRelease=0x80000000,kAnchor=0x10,kNotify=0x100; // 원문 사건/기준점/방송 비트다.
 constexpr double kPointerOffset=2.0; // 00501444는 드래그 마우스 좌표에서 빼는 float2다.

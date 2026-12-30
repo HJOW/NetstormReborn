@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiFakeDrySpots 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Signed, Ftol 등.
 namespace {
 constexpr float kRadiusFactor=0.7F; //00501784의 float 비트3f333333이다.문자열 조각이 아니다.
 constexpr std::uint32_t kUnset=0xc61c4000U,kDebug=29; //전략4의 미정좌표-10000과 원본 표식 활성 종류다.

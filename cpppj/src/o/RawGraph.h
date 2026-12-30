@@ -4,6 +4,7 @@
 #include "o/SidPool.h"
 #include "o/SquidHash.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawGraphPop, RawGraphStorage, RawGraph 등 형식이 있다.
 namespace netstorm::o {
 // 공간 쓰기 전 Pop이 검사할 최종 좌표·해시 단계·타입이다. 타입 포인터는 검사 동안만 사용한다.
 struct RawGraphPop { /* x: X 좌표. */ /* y: Y 좌표. */ float x{},y{}; /* level: 공간 해시에서 조회할 높이 단계. */ int level{}; /* type: 객체 종류를 구별하는 타입 자료. */ const RiftTypeRecord* type{}; };
@@ -47,6 +48,7 @@ public:
     void ValidateDetach(Sid sid,bool rebuild=false,std::uint8_t removedSurfaces=1,std::optional<std::uint8_t> sourceType={}) const;
     // 직접 Free는 좌표/이웃/raw 번호를 바꾸지 않고 지정 레코드의 앞 두 WORD만 지운다.
     void ValidateFree(std::uint8_t graph) const;
+    // 지정한 Graph 레코드의 앞 두 WORD를 지워 반납한다.
     void Free(std::uint8_t graph);
     // 특수 삭제 분기의 원본 프레임 방향 문자를 읽는다. raw 타입/프레임 표를 캐시하지 않는다.
     FrameCode Frame(Sid sid) const;

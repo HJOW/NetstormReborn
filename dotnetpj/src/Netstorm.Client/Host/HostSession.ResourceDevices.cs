@@ -4,6 +4,7 @@
 // 0.901에서 RU-1 실제 owner 조립용으로 추가됐다.
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>자원 후처리가 선택 위치에서 호출하는 실제 세션 본체다.</summary>

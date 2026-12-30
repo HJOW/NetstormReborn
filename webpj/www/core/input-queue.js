@@ -36,6 +36,7 @@ function emptyEvent() {
 // 사건 코드(DWORD)와 좌표(signed DWORD)를 검사한다. (2026-11-05 WB04-C3)
 function checkEvent(code, x, y) {
     if (!Number.isInteger(code) || code < 0 || code > 0xffffffff) throw new RangeError('입력 사건 코드는 32비트 부호 없는 정수여야 합니다.');
+    // 입력 사건의 x, y 좌표가 모두 32비트 부호 있는 정수 범위인지 검사한다.
     for (const value of [x, y]) if (!Number.isInteger(value) || value < -0x80000000 || value > 0x7fffffff) throw new RangeError('입력 사건 좌표는 signed 32비트 정수여야 합니다.');
 }
 

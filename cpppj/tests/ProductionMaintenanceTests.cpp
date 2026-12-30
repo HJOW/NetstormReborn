@@ -5,6 +5,7 @@
 #include "o/RawSquidNeighbors.h"
 using namespace netstorm::test::construction;
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: DoubleHex.
 namespace {
 // 실제 원문 double의8바이트를 기존16진수 직렬화기에 공급한다.
 std::string DoubleHex(double value) { return Hex(std::bit_cast<std::array<std::uint8_t,8>>(value)); }
@@ -56,6 +57,7 @@ TEST_CASE(ProductionMaintenance_NativeAllInputs) {
         std::string raw,times;
         // 현재 세 원본 슬롯의 전체150바이트와188개double을 생략 없이 비교한다.
         for (std::uint16_t id=6;id<=8;++id) raw+=Hex(pool.Slot({id}));
+        // 품목별 재고 만료 시각을 비트 그대로 문자열에 담는다.
         for (const auto value:globals.stockUntil) times+=DoubleHex(value);
         CHECK(DoubleHex(panel.bridgeUntil)+','+std::to_string(std::bit_cast<std::uint32_t>(panel.oldMoney))+','+std::to_string(panel.temple)==row[1]);CHECK(raw==row[2]);CHECK(times==row[3]);CHECK(std::to_string(globals.sequence)==row[4]);CHECK((events.empty() ? "-" : events)==row[5]);++count;
     }

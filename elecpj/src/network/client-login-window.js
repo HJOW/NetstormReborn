@@ -206,6 +206,7 @@ export class ClientLoginWindow {
     buttons() {
         this.#live(); const token = this.currentToken(), node = token ? this.#root.node(token) : null; if (!node) return [];
         const result = this.menuItems().map(({ label, command }) => ({ label, command })); // 메뉴 열이 있으면 먼저 싣는다. 조회 결과만 복사하며 실제 입력/그리기는 같은 Native 노드를 사용한다.
+        // 컨트롤을 돌며 살아 있는 단추의 글자와 명령 사본을 모은다.
         for (let index = 0; index < node.controlCount; index++) {
             const row = node.controls[index], button = this.#root.node(row.child); if (!button || button.flags & 0x10000) continue;
             const end = button.label.indexOf(0), label = displayTextCodec.decode(button.label.subarray(0, end < 0 ? button.label.length : end));

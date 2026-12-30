@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FortInput, FortHex, CheckFortAllocation.
 namespace {
 // Early Missions 여섯 개와 캠페인1-1/1-2의 실제 loadFort 파일명이다.
 constexpr std::array<const char*,8> kFortNames{{"BridgeTheGap","SecretWorkshop","CaptureThePriest","TacticalCombat","SubtleDefense","RawPower","TheWarBegins","MasterOfWhirligigs"}};

@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawMissionClientPackets 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Get, Write 등.
 namespace {
 constexpr std::size_t kStride=0xb4,kCount=9; // PATCH Player9의 실제 물리 폭/개수다.
 constexpr std::string_view kForbidden="\xa0%.?=()[]~\"`;: "; // 원본 이름 정제가 사용하는 실제 금지문자표다.

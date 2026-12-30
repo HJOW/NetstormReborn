@@ -6,6 +6,7 @@
 #include "client/SoundProcess.h"
 #include <cstdio>
 
+// 이 파일 안에서만 쓰는 도우미다: Input, Scene.
 namespace {
 using namespace netstorm::test::construction;
 using namespace netstorm::client;
@@ -28,6 +29,7 @@ struct Scene {
     Scene(OriginalEdition edition,bool server):pool(edition,32768,server),
         children{Sid{1},Sid{4},Sid{5},Sid{6},Sid{static_cast<std::uint16_t>(pool.Layout().serverFirst-1)},
             Sid{static_cast<std::uint16_t>(pool.Layout().serverFirst)},Sid{static_cast<std::uint16_t>(pool.Layout().predictableFirst+1)}},
+        // 서버 경계를 포함한 종속 SID들을 두고 조회 객체의 삭제 콜백을 기록에 연결한다.
         lookup(pool,[this](Sid sid,std::uint32_t flags) { Delete(sid,flags); }) {}
     // 입력 표식과 상태/타입만 설정하며 결과를 재계산하지 않는다.
     void Prepare(std::vector<std::uint32_t> values) {

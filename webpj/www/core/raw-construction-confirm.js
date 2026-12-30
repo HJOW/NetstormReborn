@@ -25,12 +25,19 @@ const PACKET_SIZE = 512;
 // (sharedFullDeck: 0054db14 의 현재 DWORD, sharedRecorderEnabled: 59a7e4 의 현재 DWORD, patternTypesRead: 실제 경로의 현재 패턴 타입, decoderDiagnostics: 디코더 진단)이다.
 // 사용: 월드마다 하나를 두고 RawConstructionConfirm 에 넘긴다. 값은 원문 분기마다 다시 읽는다. (2026-11-09 WB04-E139)
 export class ConstructionConfirmState {
+    // 서버 건설 확정에서 건설 사제 확인을 건너뛸지 나타낸다.
     skipBuilderCheck = false;
+    // 건설 내역을 기록(recorder)할지 나타낸다.
     recorderEnabled = false;
+    // 배치 디코더가 패턴으로 다루는 TYPE 번호 8개이다.
     patternTypes = [107, 82, 94, 157, 131, 129, 140, 142];
+    // 공유 전체 덱 조회값을 담으며 없으면 null 이다.
     sharedFullDeck = null;
+    // 공유 저장소의 기록 켜짐 값을 빌려 읽는 값이며 없으면 null 이다.
     sharedRecorderEnabled = null;
+    // 현재 패턴 TYPE 8개를 읽어 오는 선택적 조회기이다.
     patternTypesRead = null;
+    // 디코더의 검사와 진단에 쓰는 선택적 장치이다.
     decoderDiagnostics = null;
 
     // 각 확정의 원문 분기에서 현재 비영 여부를 다시 읽는다(최상위 비트도 참). (2026-11-09 WB04-E139)
@@ -48,6 +55,7 @@ function writeField(packet, offset, value, width) {
 
 // 단정도 float 의 비트(uint32)이다. (2026-11-09 WB04-E139)
 const view = new DataView(new ArrayBuffer(4));
+// float 값을 단정도 비트 패턴(uint32)으로 바꾼다.
 function bitsOf(value) {
     view.setFloat32(0, value, true);
     return view.getUint32(0, true);
@@ -57,10 +65,15 @@ function bitsOf(value) {
 // hooks: findBuilder(player, type, x, y)→SID, create(type, flags)→SID, recorderActive()→bool, record(sid) 와 [broadcast(notice), handle(notice)] 또는 transmitAndHandle(packet) 중 하나 이상,
 // actualConfirm 에는 transmitAndHandle 과 assertion(식, 파일, 줄)이 필요하다. 사용 순서: 배치 가능 판정을 통과한 요청마다 confirm 을 한 번 부른다. (2026-11-09 WB04-E139)
 export class RawConstructionConfirm {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 풀과 필수 경계는 첫 효과 전에 검사한다. (2026-11-09 WB04-E139)

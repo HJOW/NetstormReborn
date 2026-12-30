@@ -3,6 +3,7 @@
 #include "o/RawPriestPlacementShape.h"
 #include <limits>
 
+// 이 파일 안에서만 쓰는 도우미다: Fixture, Short, Bits 등.
 namespace {
 using namespace netstorm::test::rawscene;
 // 독립 입력의 총수와 실제 사제 타입 번호다.

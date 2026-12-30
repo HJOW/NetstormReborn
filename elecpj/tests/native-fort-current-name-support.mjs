@@ -16,7 +16,9 @@ import {makeNativeFortTemplateState} from '../src/network/native-fort-snapshot-s
 import {NativeFortCurrentNameDevices,selectConfiguredNewFort,selectRemoteFortPath} from '../src/network/native-fort-current-name.js';
 // 지정 DWORD/전체 BYTE만 읽고 쓰며 출력의 빈 값도 보존한다.
 const put=(bytes,at,value)=>new DataView(bytes.buffer,bytes.byteOffset+at,4).setUint32(0,value,true);
+// 지정 위치의 little endian DWORD 하나를 읽는다.
 const read=(bytes,at)=>new DataView(bytes.buffer,bytes.byteOffset+at,4).getUint32(0,true);
+// 바이트 배열을 16진 문자열로 바꾸며 비어 있으면 '-'를 돌려준다.
 const hex=(bytes)=>bytes.length?Buffer.from(bytes).toString('hex'):'-';
 // 같은 고정 버퍼의 앞부분에 NUL 포함 좁은 문자열만 입력한다.
 function nameBytes(destination,text) { destination.set(Buffer.from(text+'\0','latin1')); }

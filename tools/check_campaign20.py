@@ -75,6 +75,7 @@ def native(name, fixture, counts):
         chosen = [row for row in rows if row[0] == edition]
         assert len(chosen) == count and record['samples'] == record['returns'] == count and record['assertions'] == 0
         assert len({tuple(row[:4 if name == 'campaign-frame' else 3]) for row in chosen}) == count
+        # 관찰 기록의 내보내기 파일 SHA를 확인한다.
         for path, value in record['exports'].items():
             assert sha(ROOT / path) == value, path
     return data
@@ -103,20 +104,24 @@ def finalize():
         paths.add(path.relative_to(ROOT).as_posix())
     # 현재 모든 C++ 및 불변 원본 fixture를 복사하지 않고 전체 SHA로 고정한다.
     for folder in ('cpppj/src','cpppj/tests'):
+        # C++ 소스와 fixture, CMakeLists의 경로를 모두 모은다.
         for path in (ROOT / folder).rglob('*'):
             if path.is_file() and (path.suffix in ('.h','.cpp','.inc','.tsv') or path.name == 'CMakeLists.txt'):
                 paths.add(path.relative_to(ROOT).as_posix())
     # 직접 보존한 이번 이력과 새 export/로그만 묶는다. 기존 hist는 재귀 복사하지 않는다.
     for pattern in ('cpppj/hist/run20*/**/*','extracted/campaign-frame/**/*','extracted/vortex-update/**/*',
                     'extracted/run20-*.log','tools/ghidra/campaign-frame-functions.json','tools/ghidra/vortex-update-functions.json'):
+        # 새 export와 계획 파일을 보고서 대상에 넣는다.
         for path in ROOT.glob(pattern):
             if path.is_file():
                 paths.add(path.relative_to(ROOT).as_posix())
     # 실제 재사용 원본 실행 범위도 전수 포함한다.
     for report in (current,display):
+        # 원본 실행 기록의 내보내기 파일을 대상에 넣는다.
         for record in report['editions'].values():
             paths.update(record['exports'])
     changes = {}  # 직접 영향16개 파일의 전체 전후 차이다.
+    # 직접 영향 파일의 전후 원문을 읽어 SHA와 diff를 기록한다.
     for name, value in saved['files'].items():
         before = (HISTORY / name).read_bytes().decode('utf-8')
         after = (ROOT / name).read_bytes().decode('utf-8')

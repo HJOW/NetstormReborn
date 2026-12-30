@@ -56,6 +56,7 @@ const formTypeInputs = () => Array.from({ length: 188 }, (_, number) => ({ cost:
 test('RawContentPreviewProcess: 원본10.78 생성·프레임·통지·소멸 957행', { skip: !rows && '원본 fixture 없음' }, () => {
     const pool = new SidPool(24000, { server: true });
     let count = 0;
+    // 관측 행마다 필드를 채워 미리보기 프로세스 동작을 대조한다.
     for (const columns of rows) {
         assert.equal(columns.length, 5);
         const row = columns[0].split(',').map((value) => BigInt(value));
@@ -105,6 +106,7 @@ test('RawContentPreviewProcess: 원본10.78 생성·프레임·통지·소멸 95
 
 // 같은 풀의 삭제기·Kernel·호스트 묶음이다. 자산 그래픽은 void 입력으로 제한한다(cpppj PreviewHostScene). (2026-11-10 WB04-E241)
 class PreviewHostScene {
+    // 너겟 전달 시험에 쓰는 서버 풀·해시·타입 표·전달 상태를 준비한다.
     constructor() {
         this.pool = new SidPool(24000, { server: true });
         this.hash = new SquidHash();
@@ -160,6 +162,7 @@ class PreviewHostScene {
 
 // 부모 삭제가 실행 중인 자신과 다른 만료 타이머의 Form/Kernel 을 한 번씩 제거해야 한다(자연 만료와 외부 부모 삭제 모두).
 test('ContentPreviewProcess: 실제 Host 만료와 외부 부모 삭제의 수명', () => {
+    // 자연 만료와 외부 부모 삭제 두 경우의 수명 처리를 검사한다.
     for (const external of [false, true]) {
         const scene = new PreviewHostScene();
         scene.state.now = 16777217.25;
@@ -312,6 +315,7 @@ test('ContentPreviewFields: 부모 DWORD 의 SID 범위 경계', () => {
     assert.equal(fields.parent(), 0xffff);
     put(fields.bytes, 8, 0);
     assert.equal(fields.parent(), 0);
+    // SID 범위를 넘는 부모 값을 읽으면 거부되는지 확인한다.
     for (const value of [0x10000, 0x80000000, 0xffffffff]) {
         put(fields.bytes, 8, value);
         assert.throws(() => fields.parent(), /SID 범위/, `부모 ${value}`);
@@ -322,6 +326,7 @@ test('ContentPreviewFields: 부모 DWORD 의 SID 범위 경계', () => {
 // 선택된 효과가 함수가 아니면 undefined 뿐 아니라 null·숫자도 그 위치에서 "효과 미연결" 로 거부한다.
 test('RawContentPreviewProcess: 함수가 아닌 효과는 모두 미연결로 거부한다', () => {
     const pool = new SidPool(24000, { server: true });
+    // 함수가 아닌 효과를 넣으면 미연결로 거부되는지 확인한다.
     for (const bad of [undefined, null, 5, 'x', {}]) {
         const logic = new RawContentPreviewProcess(pool, { now: () => 9, processType: () => 47 }, { attach: bad, destroy: bad, assertion: bad, release: bad });
         const fields = new ContentPreviewFields();

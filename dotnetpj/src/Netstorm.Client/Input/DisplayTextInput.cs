@@ -2,6 +2,7 @@
 // 2026-11-11 0.351에서 cpppj client/DisplayTextInput.h/.cpp를 이식했다.
 using Netstorm.Core.Original;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 DisplayTextInput 형식이 있다.
 namespace Netstorm.Client.Input;
 
 /// <summary>

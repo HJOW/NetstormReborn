@@ -19,6 +19,7 @@
 #include <string>
 
 namespace netstorm::client { // Client보다 긴 외부 Kernel도 해제된 장치 포인터를 역참조하지 않는다.
+// 건설 기록 재생 하나가 쓰는 상태와 Client 장치 콜백을 담는 구조체이다.
 struct ClientBuildReplayContext {
     BuildReplayState state; //4955b0의200행과 현재 위치/시각이다. C++ 최초 tail0은 원문 미정 heap 기대값이 아니다.
     BuildReplayHooks hooks; // 현재 Client 조회/TYPE/파일/건설·선택 장치다. Process this를 붙잡지 않는다.
@@ -49,6 +50,7 @@ BuildReplayHooks MakeHooks(Client& client) {
 // 동일 Host가 ProcessForm/PID/부모 수명을 관리하며 Run은 복원한 한 이벤트 몸체만 호출한다.
 class ClientBuildReplayProcess final : public o::SquidProcess {
 public:
+    // Client 장치를 연결하고 기록 파일을 읽어 건설 재생 프로세스를 준비한다.
     ClientBuildReplayProcess(Client& client,std::shared_ptr<ClientBuildReplayGlobals> globals,FILE* file):globals_(std::move(globals)),context_(std::make_shared<ClientBuildReplayContext>()) {
         if (!globals_) throw std::invalid_argument("건설 재생 현재 전역 미설치");context_->hooks=MakeHooks(client);globals_->current=context_;globals_->playing=1;ReadBuildReplay(file,context_->state,context_->hooks); // 실제 publish/활성1은 scanf보다 앞이다.
     }
@@ -63,6 +65,7 @@ std::shared_ptr<ClientBuildReplayContext> Current(const std::shared_ptr<ClientBu
 }
 //4958d0의 마지막 직접 선택은 현재 World의 원문 처리기를 사용한다.
 void UberGump::SelectBuildReplayObject(std::uint32_t sid) { if (!world_) throw std::logic_error("재생 선택의 실제 현재 World 없음");world_->Select(sid); }
+// 번호가 가장 큰 건설 기록 파일을 열어 재생 프로세스를 만들어 붙인다.
 void StartLatestBuildReplay(Client& client) {
     const auto root=client.UserData() ? *client.UserData() : platform::UserDataRoot::Resolve();const auto directory=root.Captures()/L"BuildRecords"/L"d";std::uint32_t number{};std::filesystem::path path;
     for (;;) { path=directory/(std::to_string(std::bit_cast<std::int32_t>(number))+".rec");if (!std::filesystem::exists(path)) break;++number; } //495910은0부터 연속된 파일의 첫 빈 번호에서 멈춘다.
@@ -70,10 +73,13 @@ void StartLatestBuildReplay(Client& client) {
     const auto globals=client.DiagnosticGlobals().buildReplay;auto process=std::make_unique<ClientBuildReplayProcess>(client,globals,file);const auto game=client.GameplayGlobals();const auto records=client.PlayerRecords()->Records();const auto source=Read(records,std::size_t(game->player.battleOwner)*180+0x9c);if (source>65535U) throw std::out_of_range("기록 재생 현재 source SID의 WORD 범위");
     const auto type=game->GameAux()->BuildReplayProcessType();client.SurfaceStorage()->Processes().Host().Attach(std::move(process),type,o::Sid{static_cast<std::uint16_t>(source)},0x10); // 판독/시각 기록 뒤 현재 Player source→현재TYPE→실제1bd20이며 파일 닫기는 그 뒤다.
 }
+// Ctrl과 함께 누른 F7 키를 받아 최신 건설 기록 재생을 시작하는 입력 처리기이다.
 bool DispatchBuildReplayKey(Client& client,InputEvent event) {
     if ((event.code&0x03ffffffU)!=0x760000U || (event.code&InputCode::kRelease) || client.Paused() || !client.GameplayGlobals()->specialAuxiliary || !(event.code&InputCode::kControl) || client.SurfaceStorage()->ownerMode.challenge) return false;
     if (event.code&InputCode::kShift) { const auto command=GameMenuCommandValue(0x00542a40U);if (!command) throw std::logic_error("개발자 F7의 현재 NextStage 명령 미설치");client.Input().PushCommand(*command,0,0); }else StartLatestBuildReplay(client);return true; // NextStage는 재생 인덱스를 직접 바꾸지 않는다.
 }
+// 현재 재생 객체가 라벨 상태인지 전역에서 조회해 돌려준다.
 bool CurrentBuildReplayIsLabel(const std::shared_ptr<ClientBuildReplayGlobals>& globals) { const auto context=Current(globals);return IsBuildReplayLabel(context->state,context->hooks); }
+// 재생 중 라벨이 가리키는 객체 sid를 현재 재생 상태에 알린다.
 void NotifyCurrentBuildReplay(const std::shared_ptr<ClientBuildReplayGlobals>& globals,std::uint32_t sid) { const auto context=Current(globals);NotifyBuildReplayLabel(context->state,sid,context->hooks); }
 }

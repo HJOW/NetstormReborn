@@ -6,6 +6,7 @@
 #include <array>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AssetPostPopPlayer, AssetPostPopState, AssetPostPopHooks 등 형식이 있다.
 namespace netstorm::o {
 class SquidHash; // 간헐천의 현재 일반 finder 연결에서 실제 네 공간 해시를 빌린다.
 // 원본 Player의 신전 네 필드를 유지한다. 복사본을 읽지 않도록 실행 월드가 이 저장소를 공유한다.
@@ -113,6 +114,7 @@ public:
         const RawCarrierPostPop& damageable,AssetPostPopState& state,AssetPostPopHooks hooks);
     // 실제 복원한 가상 표인지 조회한다. 타입 번호로 다른 파생 재정의를 대체하지 않는다.
     static bool HasDedicatedVtable(OriginalEdition edition,std::uint32_t table); //원문전용+20이있는실제VT인지인스턴스없이읽는다.
+    // 객체의 가상 표가 여기서 처리하는 postPop 몸체 대상인지 확인한다.
     bool Handles(Sid sid) const;
     // 공간 쓰기 전에 현재 분기가 요구하는 외부 효과와 공통 장부를 확인한다.
     void Validate(Sid sid,std::uint32_t flags,const RawGraphPop* pop=nullptr) const;

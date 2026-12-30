@@ -4,6 +4,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortFinishOwnerTests, FinishField, FinishNode 등 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -198,6 +199,7 @@ public sealed class FortFinishOwnerTests
             {
                 State.PlayerRegions[index] = unchecked((int)Values[(int)FinishField.Region]);
             }
+            // 입력에 따른 마무리 대상 객체들을 풀에 만든다.
             foreach (FinishNode node in FinishNodes(Values[(int)FinishField.List], (byte)Values[(int)FinishField.Owner]))
             {
                 Span<byte> raw = Pool.AllocatedBytes(node.Sid);
@@ -342,6 +344,7 @@ public sealed class FortFinishOwnerTests
                     Put(records, (uint)owner * stride + field, scene.Values[(int)FinishField.Region]);
                 }
                 finish.BindPlayerRecords(records);
+                // 플레이어 지역 값을 999로 채워 변경 여부를 알 수 있게 한다.
                 for (int index = 0; index < scene.State.PlayerRegions.Length; index++)
                 {
                     scene.State.PlayerRegions[index] = 999;
@@ -378,6 +381,7 @@ public sealed class FortFinishOwnerTests
             if (sharedPlayers)
             {
                 Assert.True(records.AsSpan().SequenceEqual(before));
+                // 플레이어 지역 값이 하나도 바뀌지 않았는지 확인한다.
                 foreach (int value in scene.State.PlayerRegions)
                 {
                     Assert.Equal(999, value);

@@ -7,6 +7,7 @@
 #include <limits>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 TileGroupCollection 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // 실제 풀/해시 참조와 토큰 영역을 검증하고 모든 월드 칸을 담을 안정된 멤버 저장소를 확보한다.
 TileGroupCollection::TileGroupCollection(o::SquidHash& hash,const o::SidPool& pool,TileGroupCollectionState state)

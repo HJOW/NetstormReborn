@@ -11,12 +11,14 @@ from pathlib import Path
 from PIL import Image
 from exp_mcp import Game
 
+# 영상 자막이 있는 언어 집합이다.
 SUBTITLED = {'korean', 'japanese', 'french', 'spanish'}
 FRAME = 0.06666  # 영상 한 프레임의 길이(초)다.
 # (이름, 이 프레임부터, 이 프레임 앞까지, 기대 줄 수)다. 언어마다 줄 수가 다른 구간은 None으로 두고 1~2줄인지만 본다.
 POINTS = [('before', 0, 12, 0), ('one', 14, 47, 1), ('two', 95, 134, 2), ('gap', 137, 142, 0)]
 
 
+# 게임 상태에서 재생 중인 영상 정보를 돌려주는 함수이다.
 def movie(game): return json.loads(game.call('netstorm_status')).get('movie')
 
 
@@ -49,17 +51,21 @@ def main():
     """언어와 해상도 조합마다 새 사용자 폴더로 게임을 열어 두 번 재생한다."""
     out = Path(sys.argv[1]); languages = (sys.argv[2] if len(sys.argv) > 2 else 'korean,japanese,french,spanish,english,german').split(',')
     sizes = [tuple(map(int, item.split('x'))) for item in (sys.argv[3] if len(sys.argv) > 3 else '640x480,1280x720').split(',')]; full = 'full' in sys.argv; failures, drifts = [], []
+    # 화면 크기마다 인트로 자막을 시험한다.
     for size in sizes:
+        # 지정한 언어를 하나씩 실행해 영상 자막을 확인한다.
         for language in languages:
             name = f'{language}-{size[0]}'
             with Game('dn', out / name, lang=language, size=size, extra=('--set', 'intro=0')) as game:
                 # 시작 그림과 로딩이 끝나 첫 실행 영상이 열릴 때까지 기다린다.
                 deadline = time.time() + 60
+                # 첫 영상이 열리거나 60초가 지날 때까지 기다린다.
                 while not movie(game) and time.time() < deadline: game.wait(2)
                 drifts += play(game, 'first', language, failures)
                 if full:
                     # 남은 대사를 지나 스스로 끝나는지 본다.
                     lines = set()
+                    # 영상이 끝날 때까지 프레임과 자막 줄 수를 모은다.
                     while state := movie(game): lines.add((state['frame'], state['subtitle_lines'])); game.wait(3)
                     print(f'{name}: 자연 종료, 마지막 {max(lines)}, 자막 프레임 표본 {sum(1 for _, count in lines if count)}'); (game.out / 'lines.json').write_text(json.dumps(sorted(lines)))
                 else: game.act(('esc', ''), wait=20)

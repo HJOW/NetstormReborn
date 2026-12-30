@@ -5,8 +5,11 @@
 //   호출자는 원본 자산으로 돌아간다(형식 명세의 "하나라도 다르면 원본 자산으로 복구"). 렌더러에는 경로·Node 객체를 주지 않는다.
 // 원본에 없는 11.01 기능이며 webpj 배포물에는 들어가지 않는다(AGENTS 18차, EL-14). (2026-12-23 E2960 EL-14-01에서 추가)
 'use strict';
+// 기록 파일을 읽고 쓰는 Node 파일 시스템 모듈이다.
 const fs = require('node:fs');
+// 경로 처리를 위한 Node 모듈이다.
 const path = require('node:path');
+// 원본 파일과 묶음 파일의 해시를 계산하는 함수이다.
 const { createHash } = require('node:crypto');
 
 // 지원하는 manifest 형식 버전과 배율 범위다. (2026-12-23 E2960)
@@ -57,6 +60,7 @@ function verifyEnhancedPack(packDirectory, gameDataRoot) {
     // 셰이프 원천은 현재 게임 데이터와 같아야 한다(다른 판본 자료에 만든 묶음을 쓰지 않는다). 그 밖의 원천은 없거나 다르면 그 그림만 쓰지 않는다.
     // elecpj 자료에는 원본의 일부 안내 그림이 없으므로(웹에서 쓰지 않음) 모두를 요구할 수 없다. dotnetpj 와 같은 규칙이다. (2026-12-25 E3015에서 바꿈)
     const sources = {}, listings = new Map(); // 목록 표기 → 실제 파일 표기다. 렌더러가 같은 파일을 읽을 때 쓴다.
+    // manifest의 원본 목록마다 경로와 해시를 검증해 실제 파일 표기를 모은다.
     for (const source of manifest.sources) {
         if (!inside(gameDataRoot, source?.path) || typeof source.sha256 !== 'string') return fail('invalidSource');
         const relative = actualPath(gameDataRoot, source.path, listings), actual = relative === null ? null : digest(path.join(gameDataRoot, relative));

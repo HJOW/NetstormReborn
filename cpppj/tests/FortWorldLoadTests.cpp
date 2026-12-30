@@ -5,6 +5,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FortWorldField, FortWorldReplayScene.
 namespace {
 // 원본입력의고정열순서다. 기대후처리/섬수/owner는포함하지않는다.
 enum FortWorldField : std::size_t { Kind,Alternate,Owner,Count,Exists,Profile,Position,End,Depth,Mutation,TemplatePresent };

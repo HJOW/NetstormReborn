@@ -1,6 +1,7 @@
 // 운반체의 이동 요청 427340·서버 수신 428570을 같은 현재 월드에 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CarrierMoveHooks, RawCarrierMove 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 운반 이동 모듈을 담는 네임스페이스다. 2026-12-02 H-1f1b21b2에서 추가됐다.

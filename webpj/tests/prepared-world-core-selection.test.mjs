@@ -37,12 +37,14 @@ test('준비 Core: 메타 이탈의 NULL과 owner0/1을 관측만 하고 보존�
 });
 
 test('준비 Core: NULL 허용을 일반 Fort·메타 캐시·다른 phase로 확장하지 않는다', () => {
+ // 설치 종류나 직전 phase 중 하나만 달라도 준비 Core가 불일치인지 확인한다.
  for (const change of [o=>{o.localStateGlobals={state:()=>({phase:Uint32Array.of(6)})};},o=>{o.core.ownerMode.battle=false;},o=>{o.core.ownerMode.fort=true;},o=>{o.core.ownerMode.challenge=true;}]) {
   const owner = pendingOwner(); change(owner); assert.equal(preparedWorldCoreMatches(owner), false);
  } // 실제 설치 종류/직전 phase 가운데 하나만 달라도 기존10BYTE 포인터 검사를 요구한다.
 });
 
 test('준비 Core: 메타 이탈의 불완전 상태와 다른 Player 물리·빈 뷰를 거부한다', () => {
+ // 현재 상태가 하나라도 어긋난 owner는 Core 일치로 보지 않는지 확인한다.
  for (const change of [o=>{o.coreDataGlobals.active=1;},o=>{o.playerState.playerKnown=1;},o=>{o.playerState.battleOwner=1;},o=>{o.playerState.templateOwner=0;},o=>{o.coreDataGlobals.current=new Uint8Array(0);},o=>{o.coreDataGlobals.players=o.players.slice();}]) {
   const owner = pendingOwner(); change(owner); assert.equal(preparedWorldCoreMatches(owner), false);
  } // 포인터 정체성과 현재 장기 상태는 모두 맞아야 한다.

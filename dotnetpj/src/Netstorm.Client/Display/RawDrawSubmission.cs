@@ -1,6 +1,7 @@
 // 원본 Renderer의 한 유효 dirty 사각형 안에서 표시 목록 병합과 kind 0~4 분배를 복원한다.
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 DrawGroupsHook, RawDrawCollectionHooks, RawDrawCollectionRequest 등 형식이 있다.
 namespace Netstorm.Client.Display;
 
 /// <summary>요청 범위 안의 출력 그룹을 조회하는 콜백이다. 배경 덮음은 참조로 돌려준다.</summary>
@@ -91,6 +92,7 @@ public static class RawDrawSubmission
             }
             work.AddRange(items);
         }
+        // 표시 목록에 더 담을 수 있는 남은 항목 수를 돌려준다.
         int Remaining() => Capacity - work.Count;
         if (hooks.Ui is not null)
         {

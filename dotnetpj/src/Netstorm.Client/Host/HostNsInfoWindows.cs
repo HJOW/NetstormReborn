@@ -202,6 +202,7 @@ public sealed class HostNsInfoWindows : IDisposable
             _tree.SetHelpText(token, text);
         }
     }
+    /// <summary>전투 여부에 따라 접속 지역과 서버 이름을 담은 메타 창 머리글을 만든다.</summary>
     private string MetaHeader(bool battle)
     {
         string format = Need(_devices.Translate)(battle ? "~w~E%s\nPlayers in Battle (Zone %d)\n" : Text(_globals.ZoneFormat, true));
@@ -376,6 +377,7 @@ public sealed class HostNsInfoWindows : IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(challenge);
+        // 글자 플래그를 보관하는 상자에 각 스크롤 글자 노드의 현재 값을 담는다.
         foreach ((uint entry, UIntBox box) in _textFlagBoxes)
         {
             if (_tree.Node(entry) is ScrollingTextGumpNode node)
@@ -412,6 +414,7 @@ public sealed class HostNsInfoWindows : IDisposable
         }
         finally
         {
+            // 글자 플래그를 보관하는 상자에 각 스크롤 글자 노드의 현재 값을 담는다.
             foreach ((uint entry, UIntBox box) in _textFlagBoxes)
             {
                 if (_tree.Node(entry) is ScrollingTextGumpNode node)
@@ -428,6 +431,7 @@ public sealed class HostNsInfoWindows : IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(challenge);
+        // 글자 플래그를 보관하는 상자에 각 스크롤 글자 노드의 현재 값을 담는다.
         foreach ((uint entry, UIntBox box) in _textFlagBoxes)
         {
             if (_tree.Node(entry) is ScrollingTextGumpNode node)
@@ -461,6 +465,7 @@ public sealed class HostNsInfoWindows : IDisposable
         }
         finally
         {
+            // 글자 플래그를 보관하는 상자에 각 스크롤 글자 노드의 현재 값을 담는다.
             foreach ((uint entry, UIntBox box) in _textFlagBoxes)
             {
                 if (_tree.Node(entry) is ScrollingTextGumpNode node)

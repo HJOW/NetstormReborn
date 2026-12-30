@@ -6,12 +6,13 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionMissionFortConnectTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R6 SL-9 (d) 미션 Fort 로그인 접속을 검사하는 클래스다.
 // 2026-12-08 1.919에서 추가했다.
 // 근거: cpppj src/client/RawCampaignSessionLogin.inc의 Login::Connect다.
-// 실제 수송 대여·Zone 설치 뒤 실제 내부 연결을 열고 단계는 8에 둔다. 상태 8의 실제 처리는 다음 묶음에서 잇는다.
+// 실제 수송 대여·Zone 설치 뒤 실제 내부 연결을 열고 단계는 8에 둔다.
 public sealed class HostSessionMissionFortConnectTests
 {
     /// <summary>같은 장기 Client 장치·실제 수송·세션 결선을 묶는다.</summary>

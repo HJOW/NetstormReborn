@@ -21,6 +21,7 @@ function scene(override = {}) {
     const sp = () => { const view = new DataView(new ArrayBuffer(4)); view.setUint32(0, o.sp.get(1), true); return view.getFloat32(0, true); };
     const put = (name, x, y) => { const sid = o.world.create(type(name), 0); o.ownership.setOwner(sid, 1); o.world.pop(sid, x, y, 0); run.step(0.4); return sid; };
     const upgrade = (sid) => { assert.equal(run.island.upgrades.request(sid), true); run.step(4.2); };
+    // 장면 실행에 객체 배치, 업그레이드, SP 조회 등의 도우미를 붙여 돌려준다.
     return { ...run, o, type, sp, put, upgrade, upgrades: run.island.upgrades, extra: (sid) => pool.slot(sid)[40], live: () => { let count = 0; for (let sid = 2; sid < pool.capacity; sid += 1) if (!(pool.slot(sid)[11] & 1)) count += 1; return count; } };
 }
 
@@ -35,10 +36,12 @@ test('업그레이드: 공격 시설과 제네레이터만 4초 걸려 10레벨�
     const run = scene(); let x = 60;
     try {
         run.o.hp.addSp(1, 200000);
+        // 업그레이드 가능한 유닛마다 배치해 레벨별 가격, HP, 사거리를 확인한다.
         for (const name of ['sunArcher', 'windArcher', 'thunderArcher', 'sunCannon', 'rainCannon', 'thunderCannon', 'windAviary', 'rainAviary', 'windBattery', 'rainBattery', 'thunderBattery']) {
             const sid = run.put(name, x, 200), base = run.o.hp.maxHitPoints(sid), cost = run.o.hp.typeCostUnits(run.type(name)), frame = run.pool.slot(sid).slice(36, 40); x += 12;
             // 아처와 제네레이터 하나씩은 끝까지, 나머지는 3레벨까지 올린다. 모두 끝까지 올리면 시험이 네 배로 길어진다.
             const top = name === 'sunArcher' || name === 'windBattery' ? 10 : 3;
+            // 레벨을 하나씩 올리며 가격, 업그레이드 중 상태, 완료 후 HP를 확인한다.
             for (let level = 2; level <= top; level += 1) {
                 const ratio = 1.2 ** (level - 1), price = Math.round(cost * 1.2 ** (level - 2)), money = run.sp(); setRawSquidHitPoints(run.pool, sid, 10); assert.deepEqual(run.upgrades.state(sid), { level: level - 1, next: level, cost: price, reason: 'ready' }, name);
                 assert.equal(run.upgrades.request(sid), true); assert.equal(money - run.sp(), price, name);
@@ -48,6 +51,7 @@ test('업그레이드: 공격 시설과 제네레이터만 4초 걸려 10레벨�
             if (top === 10) { assert.equal(run.upgrades.state(sid).reason, 'max'); assert.equal(run.upgrades.request(sid), false); }
             if (name.endsWith('Battery')) assert.deepEqual(run.pool.slot(sid).slice(36, 40), frame, '전후 그림이 같다');
         }
+        // 펜스, Outpost, 워크샾은 업그레이드 대상이 아닌지 확인한다.
         for (const name of ['thunderFence', 'outpost', 'sunFactory']) { const sid = run.put(name, x, 200); x += 12; assert.equal(run.upgrades.state(sid), null, name); assert.equal(run.upgrades.request(sid), false); }
         assert.equal(run.upgrades.state(run.island.temple), null); assert.deepEqual(run.diagnostics, []);
     } finally { run.close(); }
@@ -69,6 +73,7 @@ test('업그레이드: 사거리와 피해가 그 유닛만 늘고, 진행 중�
     const measure = (level) => {
         const run = scene(ONE_ENEMY); run.o.hp.addSp(1, 20000);
         try {
+            // 선 아처 두 기를 놓고 하나를 지정 레벨까지 업그레이드해 사거리를 잰다.
             const sid = run.put('sunArcher', ROAD_X + 7, 150), other = run.put('sunArcher', 60, 200); for (let step = 1; step < level; step += 1) run.upgrade(sid);
             const find = (source, distance) => { const enemy = run.island.enemies[0], at = run.at(enemy); return run.o.gunTarget.findTarget(Math.fround(at.x + distance + 0.5), Math.fround(at.y + 0.5), run.type('sunArcher'), 0, 1, source); };
             run.island.startNow(); let first = 0, start = 0, last = 0, far = 0, reach = null;

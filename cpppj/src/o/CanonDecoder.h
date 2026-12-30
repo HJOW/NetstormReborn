@@ -9,6 +9,7 @@
 #include <functional>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CanonPattern, CanonDecoderDiagnostics, CanonDecoder 형식이 있다.
 namespace netstorm::o {
 // 패턴 레코드(원본 72바이트): 정수 셋과 4바이트 셀 15개. 셀은 줄 우선으로 폭 × 높이만큼 쓴다.
 struct CanonPattern {
@@ -54,6 +55,7 @@ public:
     int Frame() const;
     // 현재 칸의 좌표(+0x20, +0x24).
     float X() const;
+    // 현재 칸의 Y 좌표를 돌려준다.
     float Y() const;
     // 현재 칸의 번호 글자에서 'a'를 뺀 값(+0x18). 번호가 없으면 -0x61이다.
     int Label() const;

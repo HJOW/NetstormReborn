@@ -10,7 +10,9 @@ import { Markup, MarkupState, bindMarkup } from '../www/ui/markup-picture.js';
 
 // 문자열은 바이트 하나가 문자 하나이며 NUL 로 끝낸다. 8DWORD 문맥은 글꼴 번호만 context[1] 에 둔다.
 export const bytes = (text) => Uint8Array.from(Buffer.from(text + '\0', 'latin1'));
+// 글꼴 번호를 context[1] 에 둔 8DWORD 글자 문맥을 만든다.
 export const words = (font = 0, color = 0) => Uint32Array.from([0, font, color, 0, 0, 0, 0, 0]);
+// 노드 본문의 첫 NUL 앞 바이트를 latin1 문자열로 돌려준다.
 export const textOf = (node) => Buffer.from(node.text.subarray(0, node.text.indexOf(0))).toString('latin1');
 
 // 글자 폭 1·높이 10+글꼴·상승 8+글꼴 인 독립 글꼴 장치로 한 줄/다중 줄 처리기를 같은 안정 노드에 묶은 장면이다.
@@ -33,6 +35,7 @@ export function scene(options = {}) {
     const handler = { layout: (width) => { calls.push(['layout', width]); real.layout(width); }, totalHeight: () => real.totalHeight(), maximumWidth: () => real.maximumWidth(), appendText: (...args) => { calls.push(['append', args[2], args[3]]); real.appendText(...args); }, appendPicture: (...args) => { calls.push(['picture', args[3], args[4], args[5]]); real.appendPicture(...args); }, removeLine: (index) => { calls.push(['remove', index]); real.removeLine(index); } };
     const slider = []; const sliderState = { position: 0, override: null };
     const scrollHooks = { node: lookup, baseNode: lookup, buffer: (token) => { calls.push(['buffer', token]); return { state: bufferState, handler }; },
+        // Slider 의 범위·페이지·위치 호출을 기록하고 흉내 내는 훅이다.
         sliderRange: (token, minimum, maximum) => slider.push(['range', token, minimum, maximum]), sliderPage: (token, page) => slider.push(['page', token, page]), sliderSetPosition: (token, position) => { slider.push(['set', token, position]); sliderState.position = position; }, sliderPosition: (token) => { slider.push(['get', token]); return sliderState.override ?? sliderState.position; }, redraw: (token, erase) => slider.push(['redraw', token, erase]) }; for (const key of options.omit ?? []) delete scrollHooks[key]; const scrolling = new ScrollingTextGump(create, collection, clip, fragments, style, scrollHooks);
     bindTextGumpLifetime(lifeHooks, (token) => token === 2 ? single : null);
     // 노드 2(한 줄)·3(다중 줄)·4(slider)를 실제 기본 생성으로 등록하고 루트(1) 아래 둔다.

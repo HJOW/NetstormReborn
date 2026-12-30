@@ -11,11 +11,13 @@ import { MinimapGeometryState, clampMinimapAttachment, dragMinimap, minimapTarge
 const BITMAP_STRIDE = 128; const OPERATIONS = ['rebuild', 'move', 'idle', 'attach', 'draw']; const EXPECTED_PURE_ROWS = [254, 36, 216, 272, 250];
 // float32 와 비트 사이의 공용 보기이다.
 const f32 = new Float32Array(1); const u32 = new Uint32Array(f32.buffer);
+// float 비트 보기 도우미로, float 값과 32비트 패턴을 서로 바꾼다.
 const bitsOf = (value) => { f32[0] = value; return u32[0]; }; const floatOf = (bits) => { u32[0] = bits >>> 0; return f32[0]; };
 // 십진 입력의 하위 32비트와 부호 있는 해석이다.
 const number = (text) => Number(BigInt.asUintN(32, BigInt(text))); const signed = (value) => value | 0;
 // 실행 뒤 전체 기하 필드/입력 view 를 독립 stateout/globalsout 과 같은 순서의 문자열로 만든다.
 const stateOutput = (state) => `${bitsOf(state.width)}:${bitsOf(state.height)}:${state.cropX >>> 0}:${state.cropY >>> 0}:${state.scrolling >>> 0}`;
+// 카메라와 viewport, 칸 배율을 원본 출력 형식의 한 문자열로 직렬화한다.
 const viewOutput = (view) => `${view.camera[0] >>> 0}:${view.camera[1] >>> 0}:${view.viewport.left >>> 0}:${view.viewport.top >>> 0}:${view.viewport.right >>> 0}:${view.viewport.bottom >>> 0}:${view.pixelsX >>> 0}:${view.pixelsY >>> 0}`;
 // 원문 trace 에서 같은 이름의 실제 외부 호출 한 묶음의 인자(`name:a:b...`)를 찾는다(정확히 하나여야 한다).
 function nativeEvent(row, name) {
@@ -38,6 +40,7 @@ test('MinimapGeometry 원본 10.78 1,028행: 다섯 진입점의 state/view 원�
     const table = fs.readFileSync(new URL('../../cpppj/tests/fixtures/minimap-geometry-x86.tsv', import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('#')).map((line) => line.split('\t'));
     assert.equal(table.length, 1054);
     const failures = []; let compared = 0; let excluded = 0; const counts = [0, 0, 0, 0, 0];
+    // 기하 관측 행마다 상태를 구성해 실행하고, 콜백이 끼는 행은 제외하고 센다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 27, `행 ${index}`);
         // callback 재조회·부분 중단이 있는 행은 순수 API 가 소유하지 않는 외부 호출 순서이다.

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { createRequire } from 'node:module';
+// 시험 대상인 오류 로그 클래스와 파일 이름·값 변환 함수이다.
 const { ErrorLog, logFileName, logValue } = createRequire(import.meta.url)('../main/error-log.js');
 
 // 고유 검사 디렉터리만 반납한다. 재귀 삭제 전에 절대 부모/이름을 확인한다.
@@ -22,6 +23,7 @@ test('정상 기록은 파일을 만들지 않고 첫 오류에 활동/UTF-8/중
     assert.equal(log.record('error', 'frame', '프레임 실패', { error, context: { state: 'campaign', mission: 'Tutorial1' } }), true);
     assert.equal(path.basename(log.currentFile), '20261201123456.log');
     const text = fs.readFileSync(log.currentFile, 'utf8');
+    // 기대한 문구가 모두 로그에 남았는지 확인한다.
     for (const expected of ['시작', '한글 호스트', '실패😀', '원인', 'EUNIT', 'Tutorial1', 'error-log.test.mjs']) assert.ok(text.includes(expected), expected);
     assert.equal(text.charCodeAt(0), 0xfeff);
     log.note('shutdown', '종료'); assert.ok(fs.readFileSync(log.currentFile, 'utf8').includes('종료'));

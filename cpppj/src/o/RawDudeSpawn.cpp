@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawDudeSpawn, RawDudePostPop 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: DudeNeed, DudeSlot, DudeCapacity 등.
 namespace {
 // 실제 Dude 생성자가 기록하는 두 가상 표다. 패치508cd0은 표 시작에서8바이트 뒤다.
 constexpr std::uint32_t kPatchDudeVtable=0x00508cc8,kCdDudeVtable=0x005072f0;

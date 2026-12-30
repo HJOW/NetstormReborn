@@ -30,6 +30,7 @@ function scene(t,id=12345,name='Host'){
 }
 // 같은 플랫폼의 일반 입력 프레임과 HTML callback/Connect 큐를 사용한다.
 function frame(app){return app.platform.extensions.invoke('input.frame',()=>assert.fail('실제 입력 프레임 필요'),app);}
+// 주어진 값의 Connect 명령을 대기실 창에 보내고 입력 프레임을 한 번 처리한다.
 function choose(s,value){s.app._mainMenu.dialog.onCommand({name:'Connect',argument:String(value)});s.app._runCampaignInputFrame();}
 // 현재 실제 Native 단추의 좌표/원시 포인터 큐를 사용하고 기한 조회도 같은 입력 부모에 맡긴다.
 function pressNative(s,label,value){
@@ -106,6 +107,7 @@ test('대기실 취소/재호스트는 자기 창·소켓만 닫고 같은 Clien
 });
 
 test('실제 bind 실패는 Back을 표시하며 같은 선택/포트의 후속 재시도를 성공으로 꾸미지 않는다',async(t)=>{
+    // 두 장면에 같은 대기실 포트를 설정해 뒤에 여는 쪽의 bind가 실패하게 한다.
     const a=scene(t),b=scene(t,78901,'Second'),port=await chooseLobbyPort();for(const s of [a,b])s.app._gameData.setInt('lanLobbyPort',port);
     open(a);choose(a,2);await shown(a);open(b);choose(b,2);await shown(b);assert.equal(b.ui().current(),null);assert.deepEqual(b.app._mainMenu.dialog.buttons.map((button)=>button.command.argument),['1']);assert.match(b.app._mainMenu.dialog.content.styleText,/LAN/u);assert.equal(b.app._clientLocal.state().next[0],0);pressNative(b,'Back',1);assert.deepEqual(b.app._mainMenu.dialog.buttons.map((button)=>button.command.argument),['2','3','4','7','9','6']);await a.finish();choose(b,2);await shown(b);assert.ok(b.ui().current());
 });

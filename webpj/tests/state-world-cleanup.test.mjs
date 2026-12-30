@@ -33,6 +33,7 @@ class CleanupStop {}
 
 // 실제 현재 저장소와 명시 하위 장치만 구성하고 부모 분기/기대를 계산하지 않는다. (2026-11-10 WB04-E228)
 class CleanupDevice {
+    // 관측 입력과 필드 폭으로 State 정리용 저장소를 구성한다.
     constructor(input, fields) {
         assert.equal(input.length, 15);
         this.fields = fields; // TSV 메타데이터의 관측 물리 폭이며 기대 효과가 아니다.
@@ -52,11 +53,14 @@ class CleanupDevice {
         for (const [address, width] of fields) { // 기록의 폭만 참조해 같은 초기 물리를 구성한다.
             if (width === 4) this.words.set(address, Number(CleanupDevice.inputBits(address, 0, 4, seed)));
             else if (width === 8) this.wides.set(address, CleanupDevice.inputBits(address, 0, 8, seed));
+            // 10바이트 필드는 seed 와 위치로 정한 값으로 채운다.
             else if (width === 10) { assert.equal(address, 0x5953f0); for (let byte = 0; byte < 10; byte += 1) this.cached[byte] = (seed + address + byte * 13) & 0xff; }
+            // 88바이트 필드는 4바이트씩 입력 비트를 채운다.
             else if (width === 88) { for (let offset = 0; offset < 88; offset += 4) this.words.set(address + offset, Number(CleanupDevice.inputBits(address, offset, 4, seed))); }
             else throw new Error('State 원문 미지원 관측 폭');
         }
         for (let index = 0; index < 3; index += 1) for (let byte = 0; byte < 1620; byte += 1) this.playerBytes[index][byte] = (seed + index * 47 + byte * 17) & 0xff; // 모든 Player BYTE 를 정의한다.
+        // 외부 10바이트 영역을 seed 로 정한 값으로 채운다.
         for (let byte = 0; byte < 10; byte += 1) this.external[byte] = (seed + byte * 7 + 31) & 0xff;
         this.players = this.playerBytes[0];
         this.current = this.players.subarray(180 + 108, 180 + 118);
@@ -67,11 +71,13 @@ class CleanupDevice {
         this.write(0x594fc8, (modes >> 2) & 1);
         // 실제 DWORD 와 원시 입력 칸의 대응이다(음수 defaultSp 도 원문 DWORD 비트 그대로 쓴다).
         const numbers = [[0x5c85a4, 4], [0x594fa4, 5], [0x5c8758, 6], [0x595344, 7], [0x540c70, 8], [0x540cac, 9], [0x594fa0, 13], [0x540bdc, 12]];
+        // 관측 입력 열을 대응하는 전역 주소에 DWORD 로 써넣는다.
         for (const [address, index] of numbers) this.write(address, Number(BigInt.asUintN(32, BigInt(input[index]))));
         this.write(0x541240, 152);
         this.write(0x5949d4, seed ? 0xffffffff : 7);
         for (let byte = 0; byte < this.headers.length; byte += 1) this.headers[byte] = (seed + byte * 3) & 0xff; // 전체 header 인접 필드를 보존한다.
         const mask = Number(input[10]); // 현재 각 header 의 존재 입력이다.
+        // header 9칸 중 mask 비트가 켜진 소유자만 manager 값을 설정한다.
         for (let owner = 0; owner < 9; owner += 1) {
             const value = (mask & (1 << owner)) ? 0x11110000 + owner : 0;
             for (let byte = 0; byte < 4; byte += 1) this.headers[owner * 20 + byte] = (value >>> (byte * 8)) & 0xff; // 첫 DWORD 만 실제 manager 로 설정한다.
@@ -81,12 +87,14 @@ class CleanupDevice {
     // little endian 원시 입력의 DWORD/QWORD 를 구성한다(부모 출력 기대는 계산하지 않는다). (2026-11-10 WB04-E228)
     static inputBits(address, offset, width, seed) {
         let value = 0n;
+        // 주소·위치·seed 로 width 바이트의 입력 값을 조립한다.
         for (let byte = 0; byte < width; byte += 1) value |= BigInt((seed + address + (offset + byte) * 13) & 0xff) << BigInt(byte * 8);
         return value;
     }
 
     // 실제 Player 뷰의 주소를 격리 PE 의 opaque 주소 식별자로 정규화한다. (2026-11-10 WB04-E228)
     playerToken() {
+        // 현재 Player 뷰에 해당하는 주소 토큰을 찾아 돌려준다.
         for (let index = 0; index < 3; index += 1) if (same(this.players, this.playerBytes[index])) return PLAYER_TOKENS[index];
         throw new Error('State 검사 현재 Player 뷰 미등록');
     }
@@ -96,6 +104,7 @@ class CleanupDevice {
         if (this.current === null) return '0';
         if (same(this.current, this.cached)) return 'CACHED';
         if (same(this.current, this.external)) return 'EXTERNAL';
+        // current 뷰가 어느 Player 배열의 owner 위치인지 찾는다.
         for (let index = 0; index < 3; index += 1) for (let owner = 0; owner < 9; owner += 1) {
             if (this.current.buffer === this.playerBytes[index].buffer && this.current.byteOffset === owner * 180 + 108) return `P${index}:${owner}`; // 내용으로 현재 포인터를 추정하지 않는다.
         }
@@ -112,6 +121,7 @@ class CleanupDevice {
     // 같은 실제 필드/현재 Player 뷰 슬롯에만 쓰며 범위 밖 새 전역을 만들지 않는다. (2026-11-10 WB04-E228)
     write(address, value) {
         if (address === 0x59534c) {
+            // Player 토큰 값에 맞는 배열로 현재 Player 뷰를 바꾼다.
             for (let index = 0; index < 3; index += 1) if (value === PLAYER_TOKENS[index]) { this.players = this.playerBytes[index]; return; }
             throw new Error('State 검사 Player 토큰 미등록');
         }
@@ -215,12 +225,14 @@ class CleanupDevice {
     // 원문이 기록한 각 범위의 전체 실제 BYTE 를 little endian 으로 출력한다. (2026-11-10 WB04-E228)
     rawGlobals() {
         let text = '';
+        // 필드 목록의 현재 값을 16진 문자열로 모은다.
         for (const [address, width] of this.fields) {
             if (width === 10) { text += hex(this.cached); continue; }
             for (let offset = 0; offset < width;) { // 연속 22 DWORD 도 같은 개별 현재 필드를 읽는다.
                 const count = width === 8 ? 8 : 4;
                 const value = width === 8 ? this.wides.get(address) : BigInt(this.read(address + offset));
                 const bytes = [];
+                // 값을 count 바이트 little endian 으로 분해한다.
                 for (let byte = 0; byte < count; byte += 1) bytes.push(Number((value >> BigInt(byte * 8)) & 0xffn));
                 text += hex(bytes);
                 offset += count;
@@ -259,6 +271,7 @@ test('State 세계 정리: 원본 10.78 294행(정상 194·중단 100)의 직접
     const fields = cleanupFields(worldLines[0]);
     let rows = 0;
     const statuses = { normal: 0, stop: 0 };
+    // 정리 부모 관측 행을 하나씩 재생해 대조한다.
     for (const line of worldLines.slice(1)) {
         if (line.length === 0 || line[0] === '#') continue;
         const values = line.split('\t');
@@ -310,6 +323,7 @@ test('State 세계 정리 계약: Fort 저장 장치가 Template 번호를 바�
 
 test('State 평탄 정리: 원본 10.78 16행의 전체 Adler-32 와 앞뒤 인접 16 BYTE 로 경고 표(255 DWORD)·spot 지도(65536 BYTE)의 쓰기 범위가 정확하다', { skip: !flatLines && '원본 fixture 없음' }, () => {
     let rows = 0;
+    // 경고 표와 spot 지도의 쓰기 범위를 관측 16행과 대조한다.
     for (const line of flatLines) {
         if (line.length === 0 || line[0] === '#') continue;
         const row = line.split('\t');

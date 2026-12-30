@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 PlayerCoreRefreshTests, RefreshStopException, RefreshDevice 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // RawPlayerCoreRefresh의 갱신 순서를 검증하는 테스트 클래스다. 2026-11-07 F2d Player 이식에서 추가됐다.
@@ -310,8 +311,10 @@ public sealed class PlayerCoreRefreshTests
             Mutate(boundary);
             uint current = 0u;
             uint next = RefreshRead(Pools[PoolIndex], (int)(parent * 50u + 6u), 2);
+            // 목록의 다음 항목으로 넘어가며 처리할 객체를 고른다.
             void Advance()
             {
+                // 유효한 다음 항목을 찾거나 목록이 끝날 때까지 반복한다.
                 for (;;)
                 {
                     current = next;

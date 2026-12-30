@@ -4,6 +4,7 @@
 #include "o/TerrainBuilder.h"
 #include <unordered_map>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SurfaceObject, SurfaceFinder 형식이 있다.
 namespace netstorm::o {
 // 원본 Squid/Type에서 읽는 표면 필드만 이름 있는 정수 발자국 스냅샷으로 받는다.
 struct SurfaceObject {

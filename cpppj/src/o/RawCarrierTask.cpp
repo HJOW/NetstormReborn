@@ -4,7 +4,9 @@
 #include <new>
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCarrierTask 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, ScheduleTime.
 namespace {
 // 실제 선택된 하위만 요구해 조기 경로에 불필요한 효과를 강제하지 않는다.
 template<class Function> const Function& Need(const Function& function) { if (!function) throw std::logic_error("캐리어 task 실제 하위 미연결");return function; }

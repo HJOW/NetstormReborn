@@ -101,8 +101,10 @@ def verify():
 
 # 명시 CLI에서만 등록 전 보존·최종 근거 생성·읽기 감사를 수행한다.
 if __name__ == '__main__':
+    # --verify 옵션을 받는 명령줄 해석기를 만든다.
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--capture', action='store_true')
     parser.add_argument('--verify', action='store_true')
+    # 명령줄을 해석해 감사와 생성 중 하나를 고를 인수를 얻는다.
     arguments = parser.parse_args()
     capture() if arguments.capture else verify() if arguments.verify else generate()

@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <string>
 
+// 이 파일 안에서만 쓰는 도우미다: Unhex.
 namespace {
 // TSV의 16진수 바이트를 손실 없이 문자열로 바꾼다. '-'는 빈 버퍼다.
 std::string Unhex(const std::string& text) {

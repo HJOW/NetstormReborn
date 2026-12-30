@@ -23,6 +23,7 @@ function observe(mode,event,first,second){
 // C++ 결과는 예측값이 아닌 독립 컴파일 관측을 사용한다.
 test('PlayerInfo cpppj 독립 관측 스물세 입력의 순서와 쓰기가 같다',()=>{
  const lines=fs.readFileSync(new URL('./fixtures/player-input-cpp-20261216/observed.tsv',import.meta.url),'utf8').trim().split(/\r?\n/u);assert.equal(lines.length,23);
+ // CPP 관측 23행의 입력을 다시 실행해 열 개 열이 모두 같은지 확인한다.
  for(const line of lines){const columns=line.split('\t');assert.equal(columns.length,10);assert.deepEqual(observe(columns[0],Number(columns[1]),Number(columns[2]),Number(columns[3])),columns);}
 });
 

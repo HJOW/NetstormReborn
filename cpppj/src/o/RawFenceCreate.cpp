@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFenceMarkerCreate, RawFenceShieldCreate 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: NeedFenceCreate, FenceCreatePut, FenceCreateInt 등.
 namespace {
 constexpr float kMarkerRoundBias=0.5f; //0043fa50은 현재float에0.5f를 x87에서 더한 뒤 CRT 절삭한다.
 //선택한 실제 소비자만 요구하고 앞선 쓰기/생성을 되돌리지 않는다.

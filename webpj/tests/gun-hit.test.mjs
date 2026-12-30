@@ -14,6 +14,7 @@ import { RawGunHit, makeMissileGunHitHooks } from '../www/core/raw-gun-hit.js';
 // 원본 관측 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-08 WB04-E112)
 const allRows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'gunhit-x86.tsv'));
 const rows = allRows ? allRows.filter((row) => row[0] === 'originals') : [];
+// 바이트 배열을 16진 문자열로 바꿔 관측값과 비교할 수 있게 한다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 예외가 나는지 본다. (2026-11-08 WB04-E112)
@@ -51,6 +52,7 @@ function makeScene() {
         // 원본의 raw 발사/표적 padding 전체를 보존한다.
         for (const [sid, type] of [[50, 128], [60, 71]]) {
             const raw = scene.pool.physical(sid);
+            // raw 슬롯을 위치마다 다른 값으로 채워 변경 안 된 바이트를 구별한다.
             for (let index = 0; index < raw.length; index += 1) raw[index] = (index * 11 + 5) & 0xff;
             put(raw, 0, sid === 50 ? 0x11318000 : 0x11318100);
             raw[10] = type;

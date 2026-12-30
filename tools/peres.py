@@ -22,6 +22,7 @@ import pefile
 try:
     from PIL import Image
 except ImportError:  # Pillow 가 없으면 PNG 변환만 건너뛴다
+    # Pillow가 없음을 표시해 PNG 변환을 건너뛰게 한다.
     Image = None
 
 # BMP 파일 헤더 크기 (BITMAPFILEHEADER)

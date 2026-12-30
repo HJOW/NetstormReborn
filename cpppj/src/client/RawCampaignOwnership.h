@@ -8,6 +8,7 @@
 #include "o/RawVortexOwner.h"
 #include <memory>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CampaignOwnershipEffects, RawCampaignOwnership 형식이 있다.
 namespace netstorm::client {
 class ClientConstructionGlobals; //Native의같은장기섬/투표/신전본체를빌린다.
 // 다른 파생 Owner와 생산/UI 진단의 실제 소비자는 상위 캠페인이 공급한다.
@@ -35,6 +36,7 @@ public:
     void SetOwner(o::Sid sid,std::uint32_t owner) const;
     // 현재 plain float 지면 getter와 실제 지역 투표를 자산/초기 로더에 공급한다.
     std::int32_t IslandNumber(float x,float y) const;
+    // 지정한 좌표가 속한 섬 지역의 소유 투표와 도장을 갱신한다.
     void UpdateRegion(float x,float y) const;
     void UpdateRegionNative(float x,float y) const; //Outpost의Native삭제는같은실제투표/도장owner의signed현재목록진입을사용한다.
     // 동일 풀/실제9기록을 상위 설치에서 확인한다.

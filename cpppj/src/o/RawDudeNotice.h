@@ -6,6 +6,7 @@
 #include "o/RiftType.h"
 #include <optional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DudeNoticeTypeData, DudeNoticeState, DudeNoticeHooks 등 형식이 있다.
 namespace netstorm::o {
 // TYPE+e0의 현재속도는 경로요청동안2배가 되고 이후 원래값의 정수절삭으로 복원된다.
 struct DudeNoticeTypeData {
@@ -53,7 +54,9 @@ public:
 private:
     // 현재raw SID/타입/숫자입력과contained typed chain을매조회검사한다.
     std::span<const std::uint8_t> Slot(Sid sid) const;
+    // 객체에 붙은 지정 타입의 프로세스 SID를 찾아 돌려준다.
     Sid Process(Sid sid,std::uint32_t type) const;
+    // 좌표를 게임 격자에 맞춰 정렬한 값으로 돌려준다.
     static std::array<float,2> Snap(std::array<float,2> point);
     SidPool& pool_; // 현재객체/contained Form이공유하는원본SID 저장소다.
     const SquidHash& hash_; // Around의실제사각형 후보순회를수행하는네단계해시다.

@@ -32,20 +32,28 @@ const NO_ISLAND = 3;
 // 요청이 읽는 전역이다. 공통 배치 모듈의 editor/localPlayer/패턴 번호와 같은 값을 공급한다: editor(00594fb8)·localPlayer(00540c70)·displaceGenus(005325b4: 이 genus 에 해당하면 기존 유닛을 밀어냄)·
 // patternTypes(decoder 와 island/noIsland 번호 전역)·decoderDiagnostics(디코더의 checking·진단 장치)이다. 사용: 월드마다 하나를 두고 RawConstructionRequest 에 넘긴다. (2026-11-09 WB04-E140)
 export class ConstructionRequestState {
+    // 편집기 모드인지 나타낸다.
     editor = false;
+    // 로컬 건설을 수행하는 플레이어 번호이다.
     localPlayer = 0;
+    // 건설 자리에서 밀어낼 대상 genus 마스크이다.
     displaceGenus = 0;
+    // 배치 디코더가 패턴으로 다루는 TYPE 번호 8개이다.
     patternTypes = [107, 82, 94, 157, 131, 129, 140, 142];
+    // 디코더의 검사와 진단에 쓰는 선택적 장치이다.
     decoderDiagnostics = null;
     // 장기 Client의 현재 값을 소비 위치에서 선택하는 공유 조회기다.
     sharedEditor = null; sharedLocalPlayer = null; sharedDisplaceGenus = null; sharedIslandType = null; sharedNoIslandType = null; patternTypesRead = null;
 
     // 편집 관문과 통과 시 현재 로컬 Player를 읽는다.
     editorNow() { return this.sharedEditor ? Boolean(this.sharedEditor()) : this.editor; }
+    // 공유 조회기가 있으면 그 값을, 없으면 지역 값을 로컬 플레이어 번호로 돌려준다.
     localPlayerNow() { return this.sharedLocalPlayer ? this.sharedLocalPlayer() >>> 0 : this.localPlayer; }
     // 순회 효과 뒤 현재 충돌 마스크와 실제 받침 TYPE를 선택한다.
     displaceGenusNow() { return this.sharedDisplaceGenus ? this.sharedDisplaceGenus() >>> 0 : this.displaceGenus; }
+    // 현재 받침 섬의 TYPE 번호를 공유 조회기 또는 패턴 표에서 읽는다.
     islandTypeNow() { return this.sharedIslandType ? this.sharedIslandType() >>> 0 : this.patternTypes[ISLAND]; }
+    // 현재 noIsland TYPE 번호를 공유 조회기 또는 패턴 표에서 읽는다.
     noIslandTypeNow() { return this.sharedNoIslandType ? this.sharedNoIslandType() >>> 0 : this.patternTypes[NO_ISLAND]; }
     // decoder 생성 한 번에 선택할 현재 여덟 TYPE이다.
     currentPatternTypes() { return this.patternTypesRead ? this.patternTypesRead() : this.patternTypes; }
@@ -61,7 +69,9 @@ function ftol(value) {
 
 // 정렬되지 않은 raw 좌표 DWORD 를 리틀엔디언으로 읽어 단정도 float 로 복원한다. (2026-11-09 WB04-E140)
 const view = new DataView(new ArrayBuffer(4));
+// 정렬되지 않은 4바이트를 float 좌표로 읽으며 NaN 비트를 보존한다.
 function coordinate(raw, offset) {
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }
@@ -88,18 +98,26 @@ function footprint(x, y, width, height) {
 // hooks: mayPlace(query)→bool, displace(x, y, type, player)→bool, confirm(request)→bool, cancel(x, y, flags, player) 필수, scan(area) 선택. 로컬 예측/커서와 메시지 수신은 이 계층의 호출자가 담당한다.
 // 사용: new RawConstructionRequest(pool, hash, types, frames, spots, state, hooks).request({ type, x, y, player, argument, direction, flags, timeLow, timeHigh, quality }). (2026-11-09 WB04-E140)
 export class RawConstructionRequest {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 주변 대상을 검색할 때 쓰는 해시 지도이다.
     #hash;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // 애시드 울타리가 지도 칸의 점유 상태를 조회하는 저장소이다.
     #spots;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 경계와 지도 표 크기를 검증한다. (2026-11-09 WB04-E140)
     constructor(pool, hash, types, frames, spots, state, hooks) {
         if (pool?.edition !== 'patch1078') throw new TypeError('건설 요청은 10.78 SidPool 만 받습니다.');
         if (!Array.isArray(types) || types.length !== TYPE_COUNT || !Array.isArray(frames) || !(spots?.length >= SPOT_COUNT) || !state) throw new TypeError('건설 요청 자료/효과 연결 오류');
+        // 건설 요청에 필요한 네 가지 훅이 함수인지 확인한다.
         for (const name of ['mayPlace', 'confirm', 'cancel', 'displace']) {
             if (typeof hooks?.[name] !== 'function') throw new TypeError('건설 요청 자료/효과 연결 오류');
         }
@@ -120,6 +138,7 @@ export class RawConstructionRequest {
         const [left, top, right, bottom] = rectangle.map((value) => Math.trunc(value));
         // 모서리는 유한 요청 좌표와 1~255 로 자른 점에서 나오므로 항상 표 안이다.
         for (let x = left; x <= right; x += 1) {
+            // 사각 영역에 표면 비트가 있는 칸이 하나라도 있으면 false 를 돌려준다.
             for (let y = top; y <= bottom; y += 1) {
                 if ((this.#spots[y * MAP_SIDE + x] & 2) !== 0) return false;
             }

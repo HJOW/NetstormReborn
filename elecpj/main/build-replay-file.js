@@ -1,6 +1,8 @@
 // 사용자 Captures의 번호별 건설 기록을 읽고 쓰며 임의 경로를 렌더러에 노출하지 않는다.
 'use strict';
+// 기록 파일을 읽고 쓰는 Node 파일 시스템 모듈이다.
 const fs = require('node:fs');
+// 경로 처리를 위한 Node 모듈이다.
 const path = require('node:path');
 // 렌더러에는 OS descriptor 대신 이 장치가 발급한 불투명 대여 번호만 전달한다.
 const { randomUUID } = require('node:crypto');

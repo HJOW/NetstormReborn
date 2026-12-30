@@ -24,8 +24,11 @@ const SIGNED_LIMIT = 128;
 // 첫 요청에서 만들어 팔레트/세션 교체 뒤에도 같은 Client 수명으로 유지하는 분류 상태이다. initialized 는 005c8bb8(최초 BSS 0, 정상 초기화 1),
 // classified 는 005c8ab0 의 원문 255BYTE(code 'x' 만 최초 녹색 하위 BYTE), fringeType 은 005411f0 의 현재 TYPE(기본 102)이며 지면 TYPE 5411dc 와 별개이다. (2026-11-11 WB04-E293)
 export class TerrainBitmapState {
+    // 지형 문자 분류 캐시를 만들었는지 나타내는 값이다.
     initialized = 0;
+    // 문자 코드별 분류 결과를 담는 255바이트 캐시이다.
     classified = new Uint8Array(CLASSIFIED_BYTES);
+    // 가장자리(fringe) 지형의 TYPE 번호이다.
     fringeType = 102;
 }
 

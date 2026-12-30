@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <iostream>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DropInput, DropScene.
 namespace {
 // 검증 원문의 평탄한 정수 JSON 입력만 읽으며 출력이나 게임 분기를 계산하지 않는다.
 struct DropInput {

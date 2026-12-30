@@ -124,6 +124,7 @@ export class OwnerColorTableState {
         this.#bridgeType = bridgeType;
         this.#tokens.length = 0;
         this.#maps.length = 0;
+        // TYPE 수만큼 색 변환표 토큰과 매핑 칸을 빈 값으로 채워 초기 상태를 만든다.
         for (let type = 0; type < typeCount; type += 1) {
             this.#tokens.push(0);
             this.#maps.push(null);

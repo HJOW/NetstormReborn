@@ -138,7 +138,6 @@ public sealed partial class ClientHostGame
     /// <remarks>
     /// 사용법은 로그인 상태 분배기 State15가 이 Game 장치를 부를 때 한 번 실행한다.
     /// 2026-12-06 1.806에서 b3e host 승격과 State15를 연결했다. 근거: cpppj RawCampaignSessionLogin.inc의 TakeServer.
-    /// 실제 두 참가자 역할 교환은 R11에서 확인한다.
     /// </remarks>
     public void TakeNativeGeneralBattleServer(HostSession session)
     {
@@ -162,6 +161,7 @@ public sealed partial class ClientHostGame
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(packet.AsSpan(4, 4), _gameplay.Subscribers?.MySubscriber.Value ?? 0);
         _ = session.CampaignTransport.Send(9, packet);
         Memory<byte> records = session.PlayerRecords;
+        // 머리 정보가 있는 플레이어 기록마다 접속 플래그를 확인한다.
         for (uint owner = 1; owner < 9; owner++)
         {
             int at = unchecked((int)(owner * 180));

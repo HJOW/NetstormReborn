@@ -1,3 +1,4 @@
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 StructureFrames, StructureAnimation 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>건물·간헐천처럼 제자리에서 도는 그림의 지금 프레임: 본체 클러스터와, 본체 위에 겹쳐 그리는 클러스터(없으면 null).</summary>

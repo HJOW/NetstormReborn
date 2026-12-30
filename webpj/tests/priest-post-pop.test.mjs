@@ -2,7 +2,7 @@
 //  - 원본 관측: priestpostpop-x86.tsv 10.78(originals) Prefix 2392행(상태·extra·소유자·원래 단어·HP·1/4 모드·찾음/확보 결과·목록 용량/개수/항목 → 목록 결과·소유자 상태 9칸·검색/확보/생성 호출 기록·슬롯 50바이트).
 //    CD 10.72·10.37 행은 웹 범위(10.78) 밖이다. 최대 HP 는 실제 SquidReward 를 쓴다.
 //  - 계약: priest_postpop_allocation_failure_skips_hp_lookup_and_creation·PriestPostPopCurrent_*(물리 슬롯과 사전 검사 분리, signed 목록 관문과 현재 개수 재조회, 현재 사제 TYPE DWORD, 도달 장치만 요구)·
-//    PriestOwnerState_*(데이터 전용 정리의 진단 복귀 규칙, 예약 효과 뒤 현재 공유 표 선택). 사제 후반(Tail)과의 가상 분배·ProcessHost 통합은 다음 단위의 몫이다.
+//    PriestOwnerState_*(데이터 전용 정리의 진단 복귀 규칙, 예약 효과 뒤 현재 공유 표 선택). 사제 후반(Tail)과의 가상 분배·ProcessHost 통합은 이 파일에서 다루지 않는다.
 // 실제 게임·브라우저 실행이 아니다. (2026-11-08 WB04-E63: 사제 후처리 접두 이식과 함께 추가)
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -173,6 +173,7 @@ function currentScene() {
     const scene = prefixScene();
     scene.found = false;
     scene.allocated = true;
+    // 사제와 타입 82의 최대 HP와 flags를 설정한다.
     for (const [number, value] of [[PRIEST_TYPE, 200], [82, 600]]) {
         scene.types[number].maxHitPoints = value;
         scene.types[number].flags1 = 0x69012;
@@ -180,6 +181,7 @@ function currentScene() {
     }
     scene.makeHp();
     scene.state.priests.entries = [0, 0, 0, 0];
+    // 소유자 상태 배열을 위치별 표식 값으로 채운다.
     for (let index = 0; index < scene.state.ownerState.length; index += 1) scene.state.ownerState[index] = 0xabc000 + index;
     const raw = scene.pool.physical(SOURCE);
     raw.fill(0);
@@ -313,6 +315,7 @@ test('PriestOwnerState: 데이터 전용 정리는 지정한 1..8 DWORD 만 쓰�
     assert.ok(shared.every((value, index) => value === expected[index]) && state.ownerState.every((value, index) => value === fallback[index]));
     assert.ok(state.priests.entries.every((value, index) => value === entries[index]) && state.priests.count === 3 && shared[0] === 0x1000);
     const diagnosed = [];
+    // 무효 플레이어 번호는 진단만 하고 상태를 바꾸지 않는지 확인한다.
     for (const player of [0, 9, 0xffffffff]) {
         resetPriestOwnerState(state.currentOwnerState(), player, (invalid) => diagnosed.push(invalid));
         assert.ok(shared.every((value, index) => value === expected[index]), '원문은 진단이 복귀해도 무효 칸을 쓰지 않는다');

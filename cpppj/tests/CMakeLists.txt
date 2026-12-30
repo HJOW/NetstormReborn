@@ -3178,6 +3178,7 @@ set_property(SOURCE DataManagerLiveReadTests.cpp APPEND PROPERTY COMPILE_DEFINIT
 # 원문 CreateAt 입력/문자열과 실제 생성 후처리 부모를 기존 검사 타깃에서만 확인한다.
 target_sources(netstorm_tests PRIVATE CreateAtTests.cpp CreateAtInputTests.cpp)
 target_sources(netstorm_menu_session_tests PRIVATE CreateAtTests.cpp CreateAtInputTests.cpp)
+# 생성 위치 시험을 쓰는 두 실행 파일에 같은 관측 자료의 경로를 알려 준다.
 foreach(create_at_target IN ITEMS netstorm_tests netstorm_menu_session_tests)
     target_compile_definitions(${create_at_target} PRIVATE
         NETSTORM_CREATE_AT_PARENT_FIXTURE="${CMAKE_CURRENT_SOURCE_DIR}/fixtures/create-at-parent-x86.tsv"

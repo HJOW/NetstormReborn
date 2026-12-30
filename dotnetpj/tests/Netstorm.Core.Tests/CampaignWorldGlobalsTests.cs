@@ -1,6 +1,7 @@
 // 실제 캠페인 부모 전역의 빌림·복제·대입 수명 규칙을 검증한다.
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CampaignWorldGlobalsTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // CampaignWorldGlobals의 빌림·복제·대입을 검증하는 테스트 클래스다. 2026-11-07 F2d 캠페인 월드 적재 이식에서 추가됐다.

@@ -36,6 +36,7 @@ test('안내 창이 열린 채 미션을 떠나도 다음 미션의 게임 시�
   expect((await state()).paused).toBe(false);
   // C: 다시 시작해도 첫 안내 창에서는 멈추고, D: 창을 모두 닫고 몇 초 지나면 시계가 흐른다.
   await start(); expect((await state()).paused).toBe(true);
+  // 다시 시작한 뒤 떠 있는 안내 창을 차례로 닫는다.
   for (let index = 0; index < 4; index += 1) {
     const label = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons?.at(-1)?.label ?? null);
     if (label === null) break; await clickLabel(page, label); await page.waitForTimeout(700);

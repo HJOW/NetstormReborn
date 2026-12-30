@@ -9,6 +9,7 @@ namespace netstorm::client { // 네 판본이 같은 자산/픽셀 중심 규칙
 namespace { // 현재 UI 스레드에만 유효한 Draw 대여다.
 thread_local MenuTitleLayer* active{}; // 종료/예외에서 Scope가 복구하는 비소유 포인터다.
 }
+// 타이틀 BMP 바이트를 검사하고 해독해 표시용 이미지를 만든다.
 MenuTitleImage DecodeMenuTitle(std::span<const std::uint8_t> bytes) {
     if (bytes.size()<54 || bytes[0]!='B' || bytes[1]!='M') throw std::runtime_error("타이틀 BMP 머리 오류");
     const auto word=[&](std::size_t at) { return std::uint32_t(bytes[at])|(std::uint32_t(bytes[at+1])<<8); }; // 헤더의 리틀 엔디언 WORD다.
@@ -57,6 +58,8 @@ void MenuTitleLayer::Composite(std::span<std::uint32_t> colors,int width,int hei
 }
 MenuTitleScope::MenuTitleScope(MenuTitleLayer& layer):previous_(active) { active=&layer; }
 MenuTitleScope::~MenuTitleScope() { active=previous_; }
+// 현재 활성화된 타이틀 층을 돌려주며 없으면 nullptr이다.
 MenuTitleLayer* ActiveMenuTitle() { return active; }
+// 활성 타이틀 층이 있으면 해당 화소 영역의 가림 마스크를 돌려준다.
 std::span<std::uint8_t> MenuTitleMask(std::span<std::uint8_t> pixels) { return active ? active->Mask(pixels):std::span<std::uint8_t>{}; }
 }

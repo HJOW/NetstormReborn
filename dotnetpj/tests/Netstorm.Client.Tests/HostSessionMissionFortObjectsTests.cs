@@ -7,12 +7,13 @@ using Netstorm.Core.Simulation;
 using Netstorm.Net;
 using MissionScript = Netstorm.Client.Mission.MissionScript;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionMissionFortObjectsTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R6 SL-9 (d) 미션 Fort 새 설치 본체를 검사하는 클래스다.
 // 2026-12-08 1.924에서 추가했다.
 // 근거: cpppj 로그인 본체의 loadFortImage·readFortImage 뒤 실제 월드 설치다.
-// 첫 읽기 원문의 파싱·전투 owner 칸 설치와 한 번 설치 계약을 고정한다. Template 저장소 이미지 등록은 다음 묶음에서 잇는다.
+// 첫 읽기 원문의 파싱·전투 owner 칸 설치와 한 번 설치 계약을 고정한다.
 public sealed class HostSessionMissionFortObjectsTests
 {
     /// <summary>같은 장기 Client 장치와 Zone 설치 장치를 묶는다.</summary>
@@ -139,9 +140,11 @@ public sealed class HostSessionMissionFortObjectsTests
         Assert.NotNull(data);
         RiftTypeTable table = MissionFortLoad.LoadTypeTable(new HostStartupScene(data).Files);
         uint before = 0u;
+        // 설치 전 전체 생산 수량을 합산한다.
         foreach (uint count in session.TotalMade.GlobalCounts) before += count;
         session.InstallMissionFortObjects(table);
         uint after = 0u;
+        // 설치 후 전체 생산 수량을 합산한다.
         foreach (uint count in session.TotalMade.GlobalCounts) after += count;
         Assert.True(after > before);
         Assert.Equal(8u, session.LocalConnectionPhase);

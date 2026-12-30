@@ -32,8 +32,11 @@ function need(hook) {
 
 // 주문 효과 Pop 접두 실행기이다. 사용: new RawBombPostPop(pool, random, { hasRegular, reserveRegular, addRegular }). random 은 GameRandom 이다. (2026-11-08 WB04-E51)
 export class RawBombPostPop {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 불길 생성과 갱신에 쓰는 난수기이다.
     #random;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // PATCH 전용 장치의 판본을 확인한다. (2026-11-08 WB04-E51)

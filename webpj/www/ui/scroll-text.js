@@ -150,6 +150,7 @@ export class ScrollingText {
         // 표시 줄의 조각 폭을 누적하며 링크 조각의 자리를 모은다.
         for (const line of this.softLines) {
             let left = 0;
+            // 한 줄의 조각을 훑어 태그별 화면 영역을 넓혀 가며 모은다.
             for (const fragment of line.fragments) {
                 const right = add(left, measureFragment(this.fonts, fragment).width);
                 if (fragment.tag) {
@@ -185,6 +186,7 @@ export class ScrollingText {
         const localY = sub(y, bounds.top);
         // 위 끝이 스크롤 위치에 걸치는 첫 줄을 찾는다(줄 끝 y 가 스크롤과 같으면 그 줄을 유지한다).
         let index = 0;
+        // 스크롤 위치 위로 완전히 지나간 줄을 건너뛴다.
         while (index < this.softLines.length && add(this.softLines[index].y, this.softLines[index].height) < this.scroll) index += 1;
         if (index >= this.softLines.length) return null;
         let top = sub(this.softLines[index].y, this.scroll);

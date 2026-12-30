@@ -186,6 +186,7 @@ public sealed class CompositeMissionTransportTests
         client.Flush();
         host.Flush();
 
+        // 양쪽이 모두 메시지를 받을 때까지 최대 100번 폴링한다.
         for (int turn = 0; turn < 100 && (hostReceived.Count == 0 || clientReceived.Count == 0); turn++)
         {
             host.Poll();

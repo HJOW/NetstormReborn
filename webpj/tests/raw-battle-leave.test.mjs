@@ -20,9 +20,13 @@ import {
 
 // 원본 관측 fixture 이다. 없으면 해당 검사를 건너뛴다. (2026-11-15 WB04-E557)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 전투 이탈 통지의 원본 관측 행이다.
 const leaveRows = fixture('battle-leave-x86.tsv');
+// 전투 중단 상태의 원본 관측 행이다.
 const abortRows = fixture('battle-abort-state-x86.tsv');
+// 이탈 사유의 원본 관측 행이다.
 const reasonRows = fixture('battle-leave-reason-x86.tsv');
+// 후퇴 확인의 원본 관측 행이다.
 const retreatRows = fixture('retreat-confirmation-x86.tsv');
 // 바이트 배열을 소문자 16진 문자열로 만든다(원문 Hex). (2026-11-15 WB04-E557)
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
@@ -30,10 +34,12 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 const stateBytes = (local) => local.blocks().map((block) => hex(new Uint8Array(block.buffer, block.byteOffset, 144))).join(':');
 // 모든 블록을 한 바이트 값으로 채운다(원문과 같은 입력 흔적). (2026-11-15 WB04-E557)
 function fillBlocks(local, byte) {
+    // 로컬의 모든 144바이트 블록을 지정한 바이트 값으로 채운다.
     for (const block of local.blocks()) new Uint8Array(block.buffer, block.byteOffset, 144).fill(byte);
 }
 // 선택 경계 도달 때 원본과 같은 지점에서 관측을 끝내는 검사 전용 신호이다. (2026-11-15 WB04-E557)
 class Stop extends Error {
+    // 관측을 끝낼 지점의 원인을 담은 검사 전용 예외를 만든다.
     constructor(cause) { super(cause); this.cause = cause; }
 }
 
@@ -48,6 +54,7 @@ test('RawBattleLeave: 원본 10.78 통지 헤더·수신·메인 복귀 예약·
             assert.equal(hex(packet), row[2]);
         } else if (row[0] === 'receive') {
             const players = new Uint8Array(1620);
+            // Player 물리를 위치별 고유 패턴으로 채운다.
             for (let index = 0; index < players.length; index += 1) players[index] = (index * 19 + 7) & 0xff;
             new DataView(players.buffer).setUint32(180 + 80, Number(row[1]) >>> 0, true);
             receiveBattleLeave(1, players);
@@ -142,6 +149,7 @@ test('RawBattleLeave: 원본 10.78 양수 이유 22행의 선행/공통 삭제 �
         // 실제 외부 장치 진입 순간의 전역도 기록해 쓰기 순서 차이를 검출한다(PE 실행기의 같은 8 DWORD 순서).
         const boundary = (event) => {
             trace += `${trace ? ';' : ''}${event}`;
+            // 현재 전역 값들을 순서대로 기록에 덧붙인다.
             for (const value of [script.value, source.value, abort.value, outcome.value, state.next[0], state.current[33], state.immediate[33], state.next[33]]) trace += `,${value >>> 0}`;
             if (event === row[2]) throw new Stop(event);
         };
@@ -259,6 +267,7 @@ test('RawBattleLeave: 공통 중단의 전투 복귀 분기(결과 보존·next 
     assert.equal(local.state().next[0], 6);
     // 원격 전투 처리는 번호 확정·전투·미션 후 아님·이유 2/3 아님이 모두 맞을 때만 필수로 부른다(하나라도 아니면 부르지 않는다).
     const calls = [];
+    // 이유 값과 상태 덮어쓰기를 적용해 이탈 처리를 시도하는 함수이다.
     const attempt = (reason, patch) => {
         const l = new ClientLocalStateGlobals();
         const globals = { abort: { state: l.state(), abortPending: { value: 0 }, outcome: { value: 0 }, missionPost: false, editor: 0, metamap: false, battle: true }, scriptBreak: { value: 0 }, sourceType: { value: 5 }, playerKnown: 1 };

@@ -5,7 +5,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 SetPendingFortName, RequestFortRead, RequestFortEdit 등 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, Core, TimeInteger.
 namespace {
 // 선택된 효과가 없으면 앞선 원본 쓰기를 유지한 채 해당 경계에서 실패한다.
 template<class Function> const Function& Need(const Function& function) {

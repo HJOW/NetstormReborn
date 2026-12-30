@@ -8,8 +8,7 @@ namespace Netstorm.Core.Tests;
 /// 원본 월드 코어의 공간 등록(<see cref="RawPop"/>)의 보호 경로와 연결 지점 계약을 확인한다.
 /// 원본 기대값 재생(X86RawPopTests)이 정상 호출의 결과를 대조하고, 이 검사들은 cpppj/tests/PopTests.cpp 의 보호 검사를 10.78 로 옮기며
 /// 도달 실패 앞의 부분 공간 쓰기·진단 복귀·겹침 반환과 현재 가상 후처리 순서를 확인한다.
-/// 연결 지점 순서는 cpppj 구현의 계약이며 원본 기대값 행으로 증명된 것이 아니다(그 효과를 가진 모듈은 아직 없다) (W02 Pop 조각, 2026-10-20).
-/// </summary>
+/// 연결 지점 순서는 cpppj 구현의 계약이며 원본 기대값 행으로 증명된 것이 아니다 (W02 Pop 조각, 2026-10-20).</summary>
 public sealed class RawPopTests
 {
     /// <summary>검사에 쓰는 타입 번호. 파생 생성자가 없고 기본 가상 표를 쓴다(cpppj 보호 검사와 같다).</summary>

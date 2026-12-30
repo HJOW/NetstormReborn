@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ClockSyncResetGlobals 형식이 있다.
 namespace netstorm::o {
 // 실제 Client의 연결·응답모드와 시계/State/저장 reader가 공유하는 DWORD를 빌린다.
 struct ClockSyncResetGlobals {

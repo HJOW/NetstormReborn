@@ -15,6 +15,7 @@
 #include <bit> //View 명령의 owner DWORD를 같은 signed 큐 저장 비트로 전달한다.
 #include <cmath> //원문ftol의 비정상/64비트 범위 밖 입력을 같은 하위DWORD0으로 처리한다.
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 UserInput 형식의 함수 본문이 있다.
 namespace netstorm::client {
 namespace { //멀티플레이 모드6의 정적 사전 연결이며 새 실행/통신 검사는 하지 않는다.
 std::uint32_t SailCoordinate(float value) { //4e49c0의int64절삭 결과 하위DWORD이며 indefinite의 하위도0이다.

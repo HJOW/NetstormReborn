@@ -102,6 +102,7 @@ function createMenuPictureResolver(files, shapes) {
     // 타입 표와 만들기 시도 여부이다.
     let table = null;
     let attempted = false;
+    // 그림 아카이브 표를 처음 한 번만 읽어 보관해 돌려준다.
     const getTable = () => {
         if (attempted) return table;
         attempted = true;

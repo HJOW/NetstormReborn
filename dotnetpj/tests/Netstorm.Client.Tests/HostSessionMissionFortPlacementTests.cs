@@ -2,12 +2,13 @@ using Netstorm.Assets;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionMissionFortPlacementTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R6 SL-9 (d) 미션 게임 배치 파이프라인 실결선을 검사하는 클래스다.
 // 2026-12-08 1.932에서 추가했다.
 // 근거: cpppj src/client/RawCampaignSession.cpp의 ConnectGameplayPlacement·MayPlaceGameplay다.
-// 세션 장치 조립과 강제 배치 판정·한 번 조립 계약을 고정한다. 적재 Placement 몸체 결선은 다음 묶음에서 잇는다.
+// 세션 장치 조립과 강제 배치 판정·한 번 조립 계약을 고정한다.
 public sealed class HostSessionMissionFortPlacementTests
 {
     /// <summary>실제 자료로 미션 게임 배치 장면을 만든다. 지형·요새·섬·그래프·바인딩까지 연결한다.</summary>

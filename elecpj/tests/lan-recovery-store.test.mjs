@@ -32,6 +32,7 @@ function frozen(names = ['a']) {
     });
     return freezeModLanSnapshot(packages, { api: 'trusted-api', math: 'trusted-math' });
 }
+// 경로·MOD 구성·전투 ID를 담은 복구 캡슐을 만드는 함수이다.
 function capsuleFor(fixed, routes = [[1, 80]], battleId = 42, seed = 5, faultedIds = []) {
     return encodeLanRecoveryCapsule({ routes: new LanBattleRoutes(routes), frozen: fixed, battleId, seed, faultedIds });
 }
@@ -40,6 +41,7 @@ function nativeImage(owner = 1, name = ' fort') {
     const bytes = new Uint8Array(976), view = new DataView(bytes.buffer);
     view.setUint32(0, 0x0a004e, true); view.setUint32(260, owner, true);
     const nameBytes = new TextEncoder().encode(name); bytes.set(nameBytes.subarray(0, 200), 4);
+    // 8명의 플레이어 번호를 86바이트 간격의 기록에 쓴다.
     for (let player = 1; player <= 8; player += 1) view.setUint32(272 + (player - 1) * 86, player, true);
     return bytes;
 }
@@ -56,6 +58,7 @@ test('기록 고정 바이트: magic·버전·종류·nonce·해시·자료 뒤 
     assert.equal(view.getUint32(68, true), 2);
     assert.deepEqual([...record.subarray(72, 74)], [9, 9]);
     const body = record.subarray(0, record.length - 32);
+    // 본문 다이제스트의 각 바이트가 기록 끝부분에 그대로 붙었는지 확인한다.
     let offset = 0; for (const byte of lanRecoveryDigest(body)) assert.equal(record[body.length + offset++], byte);
     const back = decodeLanRecoveryRecord(record);
     assert.equal(back.kind, 3); assert.deepEqual([...back.nonce], [...nonce]); assert.equal(back.nativeBytes, 976);
@@ -80,8 +83,10 @@ test('기록 해독: 길이·digest·magic·버전·상태·필드 조합·뒤�
     const ordinary = good(); const withCapsule = new Uint8Array(ordinary.length - 32 + 1 + 32);
     withCapsule.set(ordinary.subarray(0, ordinary.length - 32)); withCapsule[ordinary.length - 32] = 7;
     assert.throws(() => decodeLanRecoveryRecord(refix(withCapsule)), /뒤따름|필드/);
+    // 본문을 바꾼 기록의 끝 32바이트 다이제스트를 다시 계산해 넣고 돌려준다.
     function refix(bytes) {
         const body = bytes.subarray(0, bytes.length - 32);
+        // 새로 계산한 다이제스트 32바이트를 기록 끝에 덮어쓴다.
         for (let index = 0; index < 32; index += 1) bytes[bytes.length - 32 + index] = lanRecoveryDigest(body)[index];
         return bytes;
     }
@@ -121,6 +126,7 @@ test('읽기 종류: 없음·단독 Native·완료 기록을 구별한다', t =>
 });
 
 test('읽기 종류: LAN 기록은 내부 capsule을 최소 검증하고 Native와 묶는다', t => {
+    // capsule 유무에 따른 두 LAN 기록 종류를 돌며 읽기 검증과 Native 묶음을 확인한다.
     for (const [kind, names, seed] of [[2, [], 0], [3, ['a'], 5]]) {
         const { native } = scene(t);
         fs.mkdirSync(path.dirname(native), { recursive: true });
@@ -175,6 +181,7 @@ test('메타데이터 제거: Native는 두고 3종만 지우며 부모 없으�
     fs.mkdirSync(path.dirname(native), { recursive: true });
     assert.doesNotThrow(() => removeLanRecoveryMetadata(path.join(root, '없음', '!state.dat')));
     fs.writeFileSync(native, Buffer.from('본문'));
+    // 제거 대상이 될 LAN 복구 보조 파일 세 개를 미리 만든다.
     for (const suffix of ['.lan', '.lan.next', '.lan.prev']) fs.writeFileSync(native + suffix, Buffer.of(7));
     removeLanRecoveryMetadata(native);
     assert.equal(fs.readFileSync(native, 'utf8'), '본문');
@@ -189,6 +196,7 @@ test('checkpoint 삭제: 부모 없으면 그대로 위임하고 Native 소멸 �
     assert.throws(() => deleteLanRecoveryCheckpoint(native, null), TypeError);
     fs.mkdirSync(path.dirname(native), { recursive: true });
     fs.writeFileSync(native, Buffer.from('본문'));
+    // 제거 대상이 될 LAN 복구 보조 파일 세 개를 미리 만든다.
     for (const suffix of ['.lan', '.lan.next', '.lan.prev']) fs.writeFileSync(native + suffix, Buffer.of(7));
     assert.equal(deleteLanRecoveryCheckpoint(native, () => 0), 0);
     assert.ok(fs.existsSync(native)); assert.ok(fs.existsSync(native + '.lan'));

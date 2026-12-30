@@ -4,7 +4,9 @@
 #include <bit>
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCarrierPickup 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Read, Put.
 namespace {
 // 선택된실제효과누락을빈동작으로바꾸지않는다.
 template<class F> const F& Need(const F& hook) { if (!hook) throw std::logic_error("일반운반체포획의실제하위미연결");return hook; }

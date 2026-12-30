@@ -9,6 +9,7 @@
 #include <memory>
 #include <span>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientChatManagerGlobals, Allocation 형식이 있다.
 namespace netstorm::client {
 struct ChatSubmitHooks; // 실제 제출의 메모리 장치만 같은 소유자에 연결하며 파서 헤더 결합을 줄인다.
 struct ChatPacketHooks; // 일반 송신 부모도 같은 manager/수신자 배열의 실제 소유자를 빌린다.

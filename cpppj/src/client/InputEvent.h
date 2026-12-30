@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <span>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 InputEvent, InputQueue 형식이 있다.
 namespace netstorm::client {
 // 사건 코드의 비트(창 프로시저 FUN_00436550·FUN_00436020이 만든다).
 namespace InputCode {

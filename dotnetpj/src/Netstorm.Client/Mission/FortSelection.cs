@@ -2,11 +2,13 @@ using System.Buffers.Binary;
 using System.Globalization;
 using Netstorm.Client.Input;
 
+// 캠페인 미션을 준비하고 진행하는 네임스페이스다. 이 파일에는 FortSelectionGlobals, FortSelectionHooks, FortSelection 형식이 있다.
 namespace Netstorm.Client.Mission;
 
 /// <summary>현재 맵 선택 모드와 같은 State·Player 전역이다.</summary>
 public sealed class FortSelectionGlobals
 {
+    /// <summary>현재 요새 선택 모드 값이다.</summary>
     public uint Mode { get; set; }
     /// <summary>독립/검사용 36 DWORD next다. 실제 Client는 <see cref="ReadNext"/>·<see cref="WriteNext"/>로 같은144BYTE를 빌린다.</summary>
     public uint[] Next => _words ?? throw new InvalidOperationException("실제 next는 DWORD 배열 대신 ReadNext/WriteNext를 사용해야 합니다");
@@ -47,16 +49,27 @@ public sealed class FortSelectionGlobals
 /// <summary>실제 맵 파일·목록·State 및 선택 장치다.</summary>
 public sealed class FortSelectionHooks
 {
+    /// <summary>문자열 토큰을 실제 문자열로 바꾸는 장치다.</summary>
     public Func<uint, string>? ResolveString { get; init; }
+    /// <summary>마지막으로 편집한 경로를 돌려주는 장치다.</summary>
     public Func<string>? LastEditPath { get; init; }
+    /// <summary>나중에 처리할 작업을 예약하는 장치다.</summary>
     public Action<string>? Pending { get; init; }
+    /// <summary>맵 파일 목록을 다시 읽는 장치다.</summary>
     public Action<int>? Refresh { get; init; }
+    /// <summary>지정한 이름의 안내를 화면에 띄우는 장치다.</summary>
     public Action<string>? Tell { get; init; }
+    /// <summary>현재 요새 파일 경로를 돌려주는 장치다.</summary>
     public Func<string>? CurrentFortPath { get; init; }
+    /// <summary>슬롯 번호에 지정한 요새를 읽는 장치다.</summary>
     public Action<uint, string>? LoadFort { get; init; }
+    /// <summary>슬롯의 Core 바이트를 돌려주는 장치다.</summary>
     public Func<uint, Memory<byte>>? Core { get; init; }
+    /// <summary>게임 시각(초)을 돌려주는 장치다.</summary>
     public Func<double>? GameSeconds { get; init; }
+    /// <summary>슬롯이 소유한 섬 수를 돌려주는 장치다.</summary>
     public Func<uint, int>? OwnedIslands { get; init; }
+    /// <summary>슬롯의 변화를 알리는 장치다.</summary>
     public Action<uint>? Notify { get; init; }
     /// <summary>맵 목록의 이전·다음 창 이동 행이다. 인자는 이동할 행 수의 10진 문자열이다.</summary>
     public Action<int>? ScrollMapList { get; init; }
@@ -65,12 +78,16 @@ public sealed class FortSelectionHooks
 /// <summary>편집 선택의 현재 입력과 지연 State 예약이다. 근거: cpppj FortSelection.cpp.</summary>
 public static class FortSelection
 {
+    /// <summary>요새 편집 확인과 요새 읽기 명령의 코드다.</summary>
     public const uint AskEditFort = 0x020000c9, ReadFort = 0x020000ca;
     /// <summary>5차 새 명령: 맵 목록 메뉴의 이전·다음 창 이동 행이다. 인자는 이동할 행 수의 10진 문자열이며 원본에는 없다.</summary>
     /// <remarks>2026-11-11 0.363에서 cpppj FortSelection.h의 5차 상수를 반영했다.</remarks>
     public const uint ScrollMapList = 0x02000134U;
+    /// <summary>장치 대리자가 없으면 예외를 던지고, 있으면 그대로 돌려준다.</summary>
     private static T Need<T>(T? effect) where T : Delegate => effect ?? throw new InvalidOperationException("Fort 선택의 실제 효과 미연결");
+    /// <summary>슬롯의 Core 바이트를 가져오며 16바이트보다 짧으면 예외다.</summary>
     private static Memory<byte> Core(FortSelectionHooks hooks, uint slot) { Memory<byte> bytes = Need(hooks.Core)(slot); return bytes.Length >= 16 ? bytes : throw new ArgumentOutOfRangeException(nameof(slot)); }
+    /// <summary>초 값을 32비트 정수로 버리되 유한하지 않거나 범위를 넘으면 0이다.</summary>
     private static uint TimeInteger(double value) => !double.IsFinite(value) || value >= 9223372036854775808.0 || value < -9223372036854775808.0 ? 0u : unchecked((uint)(long)value);
 
     /// <summary>첫 NUL 앞의 점을 진단하고 복귀하면 현재 이름을 반환한다.</summary>

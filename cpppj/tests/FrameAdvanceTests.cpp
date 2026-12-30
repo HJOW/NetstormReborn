@@ -10,6 +10,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Sink.
 namespace {
 // 원본 실행기가 입력한 타입/가상 표/SID와 판본별 독립 행 수다. 가상 표는 호출 가능한 호스트 주소가 아니다.
 constexpr std::uint32_t kType=82,kVtable=0x11010000;

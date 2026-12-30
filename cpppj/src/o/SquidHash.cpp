@@ -4,6 +4,7 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidHash 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 원본 네 배열과 같은 개수의 short를 할당한다. 초기화와 메모리 소유권은 새 C++의 방식이다.
 SquidHash::SquidHash(int selected) {

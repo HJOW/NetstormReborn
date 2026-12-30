@@ -12,6 +12,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: PathScene.
 namespace {
 // fixture의 소수 좌표는 float 입력으로 먼저 좁힌다.
 const std::array<RawPathPoint,4> kPoints{{{10,20},{13.1F,24.7F},{15.2F,19.8F},{23.9F,27.6F}}};
@@ -96,6 +97,7 @@ struct PathScene {
     // native 입력의 parent5/Form7은 client 번호다. 합성 local flags0x10 부착이며 actual 서버 Path flags0와 구별한다.
     PathScene(OriginalEdition chosen,bool priest,bool flying=false):edition(chosen),pool(chosen,32768,false),types(ProcessTypes(chosen)),
         frames(types.size(),RiftTypeFrames({})),shapes(types.size()),postPop(pool,types,book),unpop(pool,hash,spots),pop(pool,hash,spots,nullptr,&postPop),destroy(pool,unpop,types),kernel(32),
+        // 판본별 타입·풀·Pop·Host·Factory를 연결해 경로 실행 장면을 만든다.
         host(pool,types,kernel,destroy,clock,{},SquidDestroyHooks{[this](const SquidDestroyEvent& event) { externalDeletion.push_back(event); },[] { return Sid{}; },{}}),state{clock},factory(pool,types) {
         book.suppressed=true;
         std::vector<FrameCode> codes;

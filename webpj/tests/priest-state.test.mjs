@@ -56,6 +56,7 @@ function stateScene() {
         const spot = Number(row[7]);
         // 체커보드는 두 좌표의 절삭/거의 올림 혼동을 드러내는 입력이다(spot 값이 같으면 다시 채우지 않는다).
         if (scene.spotKey !== spot) {
+            // 지도 256×256을 체커보드 무늬의 spot 값으로 채운다.
             for (let y = 0; y < 256; y += 1) for (let x = 0; x < 256; x += 1) scene.spots[y * 256 + x] = spot ^ ((x + y) % 2 ? 6 : 0);
             scene.spotKey = spot;
         }

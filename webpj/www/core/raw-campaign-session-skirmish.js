@@ -25,8 +25,10 @@ const TERRITORY_BYTES = 120;
 
 // 스커미시 월드 생성 연결이다. 생성자는 Session 소유자만 보관하고 아무것도 바꾸지 않는다. (2026-11-20 WB04-E1105)
 export class RawCampaignSessionSkirmish {
+    // 이 연결이 쓰는 RawCampaignSession 소유자이다.
     #owner;
 
+    // Session 소유자를 보관하기만 하고 상태는 바꾸지 않는다.
     constructor(owner) { this.#owner = owner; }
 
     // 지역 Template 의 slot 영역 표(20×6바이트)를 읽고 고른 영역만 전투(4) 플래그가 켜진 첫 영역이 되게 한다. 영역 번호가 범위 밖이면 표를 그대로 둔다. 원문 tm 진단과 같은 조건으로 미설치 슬롯을 거부한다. (2026-11-20 WB04-E1105)
@@ -118,6 +120,7 @@ export class RawCampaignSessionSkirmish {
         // 객체 소유자=참가자(objectState.mission), 링 배치(links.mission), 원본 Chaff 를 참가자마다 다시 읽지 않기(objectState.chaffMode), 영역 일치 판정이 소유자까지 비교하기(finishState.chaffMode)를 MP 전투 규칙으로 맞춘다.
         const targets = [[o.objectState, 'mission'], [o.world.storage.links, 'mission'], [o.objectState, 'chaffMode'], [o.finishState, 'chaffMode']];
         const saved = targets.map(([target, key]) => target[key]);
+        // 월드를 만드는 동안 미션과 chaff 모드 표시를 잠시 모두 끈다.
         for (const [target, key] of targets) target[key] = false;
         try { this.#build(plan); } finally { targets.forEach(([target, key], index) => { target[key] = saved[index]; }); }
     }

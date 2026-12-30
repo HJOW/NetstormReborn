@@ -5,7 +5,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RunBalloonFrame 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Truncate, Position.
 namespace {
 constexpr float kCruiseHeight=44.0F,kMinimumDuration=0.0010000000474974513F; //원본 ROM50481c/509144다.
 constexpr double kFtolLimit=9223372036854775808.0; //CRT signed64 불확정 반환의 경계다.

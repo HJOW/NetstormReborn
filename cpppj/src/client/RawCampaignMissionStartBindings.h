@@ -8,6 +8,7 @@
 #include "o/RawMissionAiSettings.h"
 #include "o/RawPriestLookup.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CampaignMissionStartEffects, RawCampaignMissionStartBindings 형식이 있다.
 namespace netstorm::client {
 // 게임 계산을 대신하지 않는 실제 할당 초기 입력/시계/화면 외부 소비자다.
 struct CampaignMissionStartEffects {

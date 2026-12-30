@@ -32,6 +32,7 @@ function loadOriginalForts() {
     const list = [];
     // 느슨한 파일은 이름(대소문자 무시) 순이다.
     const names = fs.readdirSync(folder).filter((name) => name.toLowerCase().endsWith('.fort')).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase(), 'en'));
+    // 정렬된 순서로 느슨한 .fort 파일을 읽어 이름과 바이트를 목록에 넣는다.
     for (const name of names) list.push({ source: `loose:${name}`, bytes: new Uint8Array(fs.readFileSync(path.join(folder, name))) });
     // 아카이브 안의 .fort 는 이름 인덱스 표 순서이다.
     for (const name of archive.names()) {
@@ -59,6 +60,7 @@ function chunkSection(version, chunks) {
     // 청크마다 표지와 오브젝트 수, 오브젝트 바이트를 잇는다.
     for (const objects of chunks) {
         bytes.push(99, objects.length & 255, objects.length >> 8);
+        // 청크 안 객체의 바이트를 순서대로 이어 붙인다.
         for (const object of objects) bytes.push(...object);
     }
     return bytes;
@@ -220,6 +222,7 @@ function describeFort(fort) {
     const counts = [];
     // Chaff 와 영역 섹션을 이름 순서로 적는다(버전 바이트 말고도 내용이 있는 섹션만).
     const named = [['Chaff', fort.chaff], ...fort.territories.map((section, i) => [`Terr${String(i).padStart(2, '0')}`, section])];
+    // Chaff와 영역 섹션 중 내용이 있는 것의 버전, 청크 수를 기록한다.
     for (const [name, section] of named) {
         if (!section.present) continue;
         lines.push(`S|${name}|v${section.version}|${section.chunks.length}`);
@@ -228,6 +231,7 @@ function describeFort(fort) {
         section.chunks.forEach((chunk, index) => {
             lines.push(`C|${index}|${chunk.objects.length}`);
             total += chunk.objects.length;
+            // 청크의 객체마다 설명 줄 하나를 추가한다.
             for (const object of chunk.objects) lines.push(formatObject(object));
         });
         counts.push(`${name}=${section.chunks.length}/${total}`);

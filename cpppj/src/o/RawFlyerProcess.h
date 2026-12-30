@@ -4,6 +4,7 @@
 #include "o/RawCheckingFlag.h" // 홈 조회의 현재 processSid 진단 관문을 빌린다.
 #include <array>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FlyerProcessFields, FlyerProcessGlobals, FlyerProcessHooks 등 형식이 있다.
 namespace netstorm::o {
 // 기본 outer0/inner+30과 맨 오 워 추가 필드까지 같은112BYTE로 보존한다.
 struct FlyerProcessFields {

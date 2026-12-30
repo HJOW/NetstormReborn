@@ -32,6 +32,7 @@ function hash(state) {
     let hi = 0xcbf29ce4;
     // 모든 DWORD 의 낮은 바이트부터 섞는다.
     for (const word of state) {
+        // 각 DWORD의 바이트를 낮은 쪽부터 해시에 섞는다.
         for (let shift = 0; shift < 32; shift += 8) {
             lo = (lo ^ ((word >>> shift) & 0xff)) >>> 0;
             // 소수 0x100000001b3 곱: value*0x1b3 + (value << 40).

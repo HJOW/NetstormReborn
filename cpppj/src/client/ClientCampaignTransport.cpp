@@ -146,6 +146,7 @@ void InstallClientConnectionEndedReceiver(Client& client,o::RawPacketDispatch& d
         o::ReceiveConnectionEnded(std::bit_cast<std::int32_t>(sender),token,{game->Server(),local->ClockSynchronization().connection,local->State().phase[0],local->State().next[0],activity->Frames(),[players] { return players->Records(); }},effects);
     }); //같은4BYTE 통지의 observer/version/length 표는 이 등록 부모에서 바꾸지 않는다.
 }
+// 실제 Client 저장소를 붙들고 미션 송신 패킷 네 종류의 관찰기를 설치한다.
 void InstallClientMissionSendObservers(Client& client,o::RawPacketDispatch& dispatch) {
     const auto storage=client.SurfaceStorage(); //실제 Client storage만 보유하고 Session/World/Meta this는 캡처하지 않는다.
     if (!storage) throw std::invalid_argument("기본 미션 송신 관찰기의 실제 Client storage 없음");
@@ -158,6 +159,7 @@ void InstallClientMissionSendObservers(Client& client,o::RawPacketDispatch& disp
 }
 // 원문 C3 수신/관찰 전용 metadata와 a2 관찰기를 실제 같은 표의 비임대 기본 등록으로 묶는다.
 namespace { //고정 F의 Source만 선택하며 수신함수/type을 현재 표에서 재선택하지 않는다.
+// 연결에 대응하는 실제 Source 장치를 찾으며 NULL 연결이면 현재 메뉴의 장치를 쓴다.
 NativeBattleSource ResolveNativePacketSource(Client& client,o::PacketConnection* connection) {
     if (!connection) return client.Menu() ? client.Menu()->CurrentNativeBattleSource():NativeBattleSource{}; //원문 NULL 직접caller는 현재 존재하는 실제 장치만 인계하며 없으면 State8의 새 생성을 허용한다.
     const auto source=client.ConnectionGlobals()->PacketSources()->Resolve(*connection);if (!source) throw std::logic_error("배송 connection의 실제 Source device 경로 누락");return *source; //sender/phase/마지막 생성 Source로 대체하지 않는다.
@@ -267,6 +269,7 @@ void InstallClientMetaGameLoginReceiver(Client& client,o::RawPacketDispatch& dis
     dispatch.Observe(0x7c,[](std::uint32_t) {});dispatch.Version(0x7c,1,0);dispatch.RequireLength(0x7c,28);
     dispatch.RegisterCanonicalDirect(0x7c,0x004b2cc0U,[client=&client](auto sender,auto*,auto packet) { ReceiveClientMetaGameLogin(*client,sender,packet); }); //NULLconnection/현재phase/known/CS0을선행검사하지않는다.
 }
+// Client의 모든 기본 패킷 수신기를 종류별 설치 함수를 통해 분배 표에 등록한다.
 void InstallClientPacketDefaults(Client& client,o::RawPacketDispatch& dispatch) {
     InstallNativeLoginPacketReceivers(client,dispatch); //현재 Session을 조회하지 않는14F이며 기존67h는 뒤의 같은 앱 전역 설치를 유지한다.
     InstallNativeGameplayPacketReceivers(dispatch,client.GameplayGlobals(),client.SurfaceStorage()); //26F는 장기 game만 보유하고 기존32h의 직접 전역 수신을 유지한다.
@@ -325,7 +328,7 @@ std::shared_ptr<CompositeMissionTransport> MakeClientCampaignTransport(Client& c
     hooks.players=[players=globals->players] { return std::span<const std::uint8_t>(players->Records()); }; //State 정리/재초기화 뒤에도 원문 송신은 현재 Player base를 읽는다.
     hooks.now=[clock=globals->clock]() -> std::uint32_t {
 #ifdef _WIN32
-        return static_cast<std::uint32_t>(clock->WallSeconds(ClientMilliseconds())); // 2026-11-09: Client 시각 공급원을 거친다(기본은 timeGetTime 그대로). // 기존 Login과 같은 현재 OS 밀리초/원점 계산이며 프레임 시각 사본을 읽지 않는다.
+        return static_cast<std::uint32_t>(clock->WallSeconds(ClientMilliseconds())); // Client 시각 공급원을 거친다(기본은 timeGetTime 그대로). 기존 Login과 같은 현재 OS 밀리초/원점 계산이며 프레임 시각 사본을 읽지 않는다. (2026-11-09)
 #else
         throw std::logic_error("현재 Client 전송의 OS 벽시계 미연결");
 #endif

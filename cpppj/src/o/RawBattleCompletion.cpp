@@ -5,6 +5,7 @@
 #include <array> // Player의네실제SID/debugSID쌍을원문순서로비교한다.
 #include <bit> //55a44c의signedBYTE비교와BYTE증가감김을구별한다.
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBattleCompletion 형식의 함수 본문이 있다.
 namespace netstorm::o {
 namespace { // 선택한 외부 부모만 요구하는 호스트 경계다.
 template<class F> const F& Need(const F& hook) { if (!hook) throw std::logic_error("일반 전투 종료의 실제 조회 미연결");return hook; } // inactive 분기는 콜백 없이 반환한다.
@@ -83,6 +84,7 @@ void RawBattleCompletion::Frame(BattleCompletionFrameGlobals g,const BattleCompl
     }
     if (Need(h.currentDialog)()) return;
     const auto clearDraw=[&] { //각현재행의flag80만지우며안내/수신후다른flag를보존한다.
+        // 1~8번 플레이어의 Draw 플래그(0x80)만 지우고 나머지 flags는 보존한다.
         for (std::uint32_t owner=1;owner<9;++owner) {
             auto players=hooks_.currentPlayers ? hooks_.currentPlayers() : g.players;if (players.size()!=9*180) throw std::out_of_range("Draw해제의현재Player9물리범위");std::uint32_t flags{};
             for (std::size_t byte=0;byte<4;++byte) flags|=std::uint32_t(players[owner*180+0x50+byte])<<(8*byte);flags&=~0x80U; //같은현재행에서DWORD를읽고그행만쓴다.

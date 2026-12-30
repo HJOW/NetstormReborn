@@ -8,6 +8,7 @@ import { receiveConnectionEnded } from '../www/core/raw-connection-ended.js';
 // 서로 구별되는 9행(180바이트) Player 기록이다(flags DWORD 위치 +0x50 은 owner 별로 0xa5a5_0041 에 owner 를 섞은 값). (2026-11-15 WB04-E559)
 function makePlayers() {
     const players = Uint8Array.from({ length: 9 * 180 }, (_, index) => (index * 13 + 5) & 0xff);
+    // Player 9칸의 +0x50 에 서로 다른 flags 초기값을 써넣는다.
     for (let owner = 0; owner < 9; owner += 1) new DataView(players.buffer).setUint32(owner * 180 + 0x50, 0xa5a50041 + owner, true);
     return players;
 }
@@ -102,6 +103,7 @@ test('서버: 9번 자기 끝은 닫지 않고 1..8 번만 flags 세 번 store·
 
 test('서버 flags: 세 store 는 각각 현재 Player base 를 다시 빌리고 비정렬 DWORD 만 바꾼다', () => {
     const arrays = [makePlayers(), makePlayers(), makePlayers()];
+    // 세 Player 배열의 같은 칸에 서로 다른 flags 를 넣어 어느 base 가 바뀌는지 구별한다.
     for (const [index, array] of arrays.entries()) new DataView(array.buffer).setUint32(2 * 180 + 0x50, [0x00000041, 0x00000100 | 1, 0xffffffff][index], true);
     let call = 0;
     const scene = makeScene({ globals: { server: { value: true }, players: () => arrays[Math.min(call++, 2)] } });
@@ -124,6 +126,7 @@ test('서버 방송이 실패하면 앞선 flags 는 남고 활동 프레임은 
 });
 
 test('다음 상태: 메타(10) 연결이 대기(23)에서 끝나고 아직 24/12 가 아니면 20 으로 예약만 한다', () => {
+    // 다음 상태·현재 단계를 정한 장면에서 연결 종료를 받은 뒤 다음 상태 값을 돌려준다.
     const base = (next, phase, sender) => {
         const scene = makeScene({ globals: { phase: { value: phase }, nextPhase: { value: next } } });
         receiveConnectionEnded(sender, 7, scene.globals, scene.hooks);

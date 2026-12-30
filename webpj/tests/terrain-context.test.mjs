@@ -159,6 +159,7 @@ test('초기 지형 context 의 이웃 분류는 지도 바깥/음수 문자 주
     assert.throws(() => narrow.markEdges(0x78, 0x58), /signed 문자/);
     // 불일치 이웃이 없는 칸(주변 모두 같은 alias/지역)은 edge 로 바뀌지 않는다.
     const inner = new RawTerrainContext('patch1078', 1, 0, { left: 3, top: 3, right: 4, bottom: 4 }, globals, noop);
+    // 검사 칸 주변(47~65)을 코드 0x78로 채워 불일치 이웃이 없는 상태를 만든다.
     for (let x = 47; x <= 65; x += 1) for (let y = 47; y <= 65; y += 1) inner.codes[x * 256 + y] = 0x78;
     inner.markEdges(0x78, 0x58);
     assert.equal(inner.codes[50 * 256 + 50], 0x78);
@@ -194,6 +195,7 @@ test('초기 지형 context 의 이웃 분류는 반열린 순회와 양 끝 포
     context.markEdges(0x78, 0x3d);
     // x == 48 또는 y == 48 인 칸만 bounds 밖 이웃(47) 때문에 edge 가 되고, 63 칸은 64 이웃이 포함되어 그대로 남는다.
     for (let x = 48; x < 64; x += 1) {
+        // 현재 x 열의 y 48~63 칸에서 x나 y가 48인 칸만 edge 코드가 됐는지 확인한다.
         for (let y = 48; y < 64; y += 1) assert.equal(context.codes[x * 256 + y], x === 48 || y === 48 ? 0x3d : 0x78, `${x},${y}`);
     }
     // 순회 바깥(right/bottom 칸 포함)은 건드리지 않는다.
@@ -221,9 +223,11 @@ test('초기 지형 context 의 이웃 분류는 첫 불일치에서 멈추고 �
     assert.equal(stop.codes[255 * 256 + 50], 0x58);
     // x == 255 칸의 북동쪽(x 256)과 y == 255 칸의 남동쪽(y 256)은 지도 밖이므로 각각 거부한다.
     const east = new RawTerrainContext('patch1078', 1, 0, { left: 15, top: 3, right: 16, bottom: 4 }, globals, noop);
+    // x 254·255 열의 y 49~51 칸을 채워 동쪽 지도 끝에 닿는 상황을 만든다.
     for (let y = 49; y <= 51; y += 1) { east.codes[255 * 256 + y] = 0x78; east.codes[254 * 256 + y] = 0x78; }
     assert.throws(() => east.markEdges(0x78, 0x58), /지도 범위/);
     const south = new RawTerrainContext('patch1078', 1, 0, { left: 3, top: 15, right: 4, bottom: 16 }, globals, noop);
+    // y 254·255 행의 x 50~52 칸을 채워 남쪽 지도 끝에 닿는 상황을 만든다.
     for (let x = 50; x <= 52; x += 1) { south.codes[x * 256 + 255] = 0x78; south.codes[x * 256 + 254] = 0x78; }
     assert.throws(() => south.markEdges(0x78, 0x58), /지도 범위/);
     // code 는 정수여야 한다.

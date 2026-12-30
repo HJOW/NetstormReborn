@@ -54,9 +54,11 @@ test('FSR Canvas 출력은 C++ 기준과 가깝고 재사용과 반납이 가능
     });
     // C++ 기준의 알파를 포함한 모든 바이트 차이를 모아 네 입력의 오차를 함께 보고한다.
     const comparisons = [];
+    // 이미지마다 C++ 기준과의 최대·평균 차이를 모은다.
     for (const [name, values] of Object.entries(result.images)) {
         const expected = fs.readFileSync(new URL(`./fixtures/fsr-cpp-2111/${name}.rgba`, import.meta.url));
         assert.equal(values.length, expected.length); let sum = 0, max = 0;
+        // 모든 바이트의 차이를 더하고 최댓값을 갱신한다.
         for (let i = 0; i < values.length; i++) { const difference = Math.abs(values[i] - expected[i]); sum += difference; max = Math.max(max, difference); }
         comparisons.push({ name, max, mean: sum / values.length });
     }
@@ -108,9 +110,11 @@ test('안티앨리어싱 출력은 C++ 기준과 가깝고 FSR과 함께 쓸 수
     });
     // 세 모드의 모든 바이트 차이를 모아 함께 보고한다. SwiftShader에서는 AA 뒤 EASU가 증폭하는 결합 결과를 비교하지 않는다.
     const comparisons = [];
+    // 비교 대상 이미지마다 C++ 안티앨리어싱 기준과의 차이를 모은다.
     for (const [name, values] of Object.entries(result.images).filter(([name]) => exact || !name.endsWith('-fsr-aa'))) {
         const expected = fs.readFileSync(new URL(`./fixtures/aa-cpp-2759/${name}.rgba`, import.meta.url));
         assert.equal(values.length, expected.length, name); let sum = 0, max = 0;
+        // 모든 바이트의 차이를 더하고 최댓값을 갱신한다.
         for (let i = 0; i < values.length; i++) { const difference = Math.abs(values[i] - expected[i]); sum += difference; max = Math.max(max, difference); }
         comparisons.push({ name, max, mean: sum / values.length });
     }

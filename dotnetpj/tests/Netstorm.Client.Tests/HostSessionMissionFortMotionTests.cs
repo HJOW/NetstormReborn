@@ -3,12 +3,13 @@ using Netstorm.Client;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionMissionFortMotionTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R6 SL-9 (d) 적재 Motion 본체의 운동 부모 연결을 검사하는 클래스다.
 // 2026-12-08 1.936에서 추가했다.
 // 근거: cpppj src/client/RawCampaignSession.cpp의 ConnectMotion 조립이다.
-// 섬·기준점·프레임 묶음과 제품 효과 결선·한 번 조립 계약을 고정한다. 게임 효과 실행은 R6에서 잇는다.
+// 섬·기준점·프레임 묶음과 제품 효과 결선·한 번 조립 계약을 고정한다.
 public sealed class HostSessionMissionFortMotionTests
 {
     /// <summary>같은 실제 풀·게임의 표면·세션·장치를 운동 설치 전에 묶는다.</summary>

@@ -1,6 +1,8 @@
 // 실제 편집 부모의 동기 파일 요청을 사용자 CustomMaps namespace로 제한한다. 임의 Node/채널/설치 쓰기는 허용하지 않는다.
 'use strict';
+// 경로 처리를 위한 Node 모듈이다.
 const path = require('node:path');
+// 편집기가 한 번에 다루는 파일 크기의 상한이다.
 const { MAX_EDITOR_FILE_BYTES } = require('./editor-files.js');
 // 맵/시나리오와 원문 BattleFortSpec의 Template9 원격 Fort 데이터 확장자만 허용한다. 경로/보호 루트 검사는 같은 workspace가 수행한다.
 const EXTENSIONS = new Set(['.fort', '.english', '.korean', '.japanese', '.german', '.french', '.spanish', '.player0', '.player1', '.player2', '.player3', '.player4', '.player5', '.player6', '.player7', '.player8']);

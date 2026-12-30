@@ -13,12 +13,15 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
+# 저장소 루트 경로이다.
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'dotnetpj/tools'))
 from l2_compare import DEMOS, MISSIONS, entry_args  # 34경로와 두 판본의 진입 인자는 L2 도구와 같다.
 from l4a_mission_batch import entry_steps
 
+# 검사할 cpppj 실행 파일 경로이며 EXP_CPP_EXE 환경 변수로 바꿀 수 있다.
 CPP = Path(os.environ.get('EXP_CPP_EXE', ROOT / 'cpppj/build/bin/Release/Netstorm.exe'))
+# cpppj에 넘기는 게임 자료 폴더이며 EXP_CPP_GAME 환경 변수로 바꿀 수 있다.
 GAME = Path(os.environ.get('EXP_CPP_GAME', ROOT / 'assets/game-data'))
 FRAMES = (60, 240)  # 진입 직후와 전투가 움직이기 시작한 뒤다.
 OPTIONS = 'SCREENW=2560;SCREENH=1440;WelcomeGiven=1;autoDemo=0;tellTips=0;currentLanguage=english'
@@ -55,6 +58,7 @@ def check(route, args):
     results = {key: run('cp', args.old if key == 'off' and args.old else CPP, mission, demo, key == 'on', base / key) for key in ('off', 'on')}
     if args.dn: results['dn'] = run('dn', args.dn, mission, demo, True, base / 'dn')
     notes = []; matched = 0; good = all(code == 0 for code, _ in results.values())
+    # 두 캡처 프레임마다 끔·켬 화면의 차이와 두 배 그림의 변화를 검사한다.
     for frame in FRAMES:
         off, on, out = (pixels(base / place) for place in (f'off/f{frame}.bmp', f'on/f{frame}.bmp', f'on/f{frame}-out.bmp'))
         count = differ(off, on); good &= count == 0; notes.append(f'f{frame} 끔/켬 {count}')
@@ -88,6 +92,7 @@ def main():
     if args.frames: global FRAMES; FRAMES = tuple(int(frame) for frame in args.frames.split(','))
     if args.only: wanted = set(args.only.split(',')); routes = [r for r in routes if ('demo:' if r[1] else '') + r[0] in wanted]
     with ThreadPoolExecutor(args.jobs) as pool: rows = list(pool.map(lambda route: check(route, args), routes))
+    # 경로별 확인 결과를 돌며 통과·실패, 경로 이름, 비고를 한 줄씩 출력한다.
     for name, good, note in rows: print('통과' if good else '실패', name, note)
     print(f'{sum(row[1] for row in rows)}/{len(rows)} 통과'); return 0 if rows and all(row[1] for row in rows) else 1
 

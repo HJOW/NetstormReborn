@@ -4,6 +4,7 @@
 #include "o/RawCanonPlacement.h"
 #include "o/RawPathRuntime.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiBuildSearchBounds, AiBuildSearchHooks, RawAiBuildSearch 형식이 있다.
 namespace netstorm::o {
 // 원본0040f660의 네 float 경계이며 별도 clamp나 inclusive 변환을 하지 않는다.
 struct AiBuildSearchBounds { float left{},top{},right{},bottom{}; }; //왼쪽/위에는 현재 footprint를 더하고 오른쪽/아래는 그대로 절삭한다.

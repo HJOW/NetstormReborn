@@ -6,6 +6,7 @@
 #include "o/RawPlayerPlacementAnchor.h"
 #include <limits>
 
+// 이 파일 안에서만 쓰는 도우미다: Fixture, Replay, Pipeline.
 namespace {
 using namespace netstorm::test::rawscene;
 // 각 PE의 최종 누적/관계/좌표 입력 수와 원본 checksum 대상 슬롯 수다.

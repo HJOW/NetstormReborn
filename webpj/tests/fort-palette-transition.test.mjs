@@ -25,6 +25,7 @@ const hex = (bytes) => Array.from(bytes, (value) => value.toString(16).padStart(
 
 // 명시 하위 callback 또는 물리 접근 중단만 나타내며 부모의 정상 반환과 구별한다. (2026-11-10 WB04-E227)
 class PaletteStop {
+    // 중단 원인을 담아 정상 반환과 구별되는 예외 객체를 만든다.
     constructor(cause) { this.cause = cause; }
 }
 
@@ -34,6 +35,7 @@ function deviceError(message) { return new Error(message); }
 // NUL 까지 쓰되 주변 BYTE 는 유지하여 alias/남은 물리를 검증한다. (2026-11-10 WB04-E227)
 function putString(target, value) {
     if (value.length + 1 > target.length) throw deviceError('검사 장치 입력 길이');
+    // 문자열의 문자 코드를 NUL 종료 형태로 버퍼에 복사한다.
     for (let index = 0; index < value.length; index += 1) target[index] = value.charCodeAt(index);
     target[value.length] = 0;
 }
@@ -47,6 +49,7 @@ function cString(bytes, cause) {
 
 // 동일한 실제 버퍼를 빌리고 하위 효과만 기록한다. 부모의 제어 흐름은 이 장치가 계산하지 않는다. (2026-11-10 WB04-E227)
 class PaletteDevice {
+    // 9개 입력값으로 팔레트·구름 이름 버퍼와 하위 입력을 준비한다.
     constructor(values) {
         assert.equal(values.length, 9);
         this.palette = new Uint8Array(257); // 고정 이름 앞 1 BYTE 와 뒤 256 BYTE 전체 물리이다.
@@ -86,6 +89,7 @@ class PaletteDevice {
         this.captured = this.argument;
         // 실제 경로 조회 반환 둘의 주소와 내용도 서로 구별한다.
         for (let index = 0; index < this.paths.length; index += 1) {
+            // 경로 버퍼마다 서로 다른 채움값을 넣은 뒤 다른 파일 경로를 쓴다.
             for (let byte = 0; byte < this.paths[index].length; byte += 1) this.paths[index][byte] = (0xd0 + index * 5 + byte) & 0xff;
             putString(this.paths[index], index === 0 ? 'Work/First.col' : 'Work/Second.col');
         }
@@ -102,6 +106,7 @@ class PaletteDevice {
     // JS 뷰를 격리 PE 의 실제 주소와 대응시킨다(같은 buffer 안의 위치). 널 포인터는 0 이다. (2026-11-10 WB04-E227)
     address(view) {
         if (view === null || view === undefined) return 0;
+        // view가 속한 영역을 찾아 가상 주소를 계산해 돌려준다.
         for (const [region, base] of this.regions()) if (view.buffer === region.buffer) return base + (view.byteOffset - region.byteOffset);
         throw deviceError('검사 장치 주소 대응 누락');
     }
@@ -109,6 +114,7 @@ class PaletteDevice {
     // 하위 효과가 같은 captured source 의 내용을 바꾸도록 실제 가변 물리를 찾는다. (2026-11-10 WB04-E227)
     changeSource() {
         const address = this.address(this.captured); // 입력 변수 변경과 달리 현재 캡처 주소를 쓴다.
+        // 캡처한 주소가 속한 영역을 찾아 그 위치의 문자열을 바꿔 쓴다.
         for (const [region, base] of this.regions()) {
             if (address >= base && address - base < region.length) { putString(region.subarray(address - base), 'ChangedByChild'); return; }
         }
@@ -224,6 +230,7 @@ const deviceFor = (input) => new PaletteDevice(input.split(','));
 test('팔레트 전환: 원본 10.78 676관측의 반환·부분 효과·주소·전체 물리·하위 호출 순서가 모두 같다', { skip: !rows && '원본 fixture 없음' }, () => {
     let observations = 0;
     let stops = 0;
+    // 관측 행마다 장치를 만들어 전환을 실행하고 중단 원인과 상태를 대조한다.
     for (const fields of rows) {
         assert.equal(fields.length, 6);
         const device = deviceFor(fields[1]);

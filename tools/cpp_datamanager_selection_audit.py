@@ -23,6 +23,7 @@ def verify_native():
     native = json.loads((ROOT / 'cpppj/datamanager-selection-native.json').read_text(encoding='utf-8'))
     assert native['rows'] == native['normal_returns'] == 864
     assert native['entries'] == {'0x44ce60': 864, '0x44ceb0': 432}
+    # 기록한 파일 해시가 현재 파일과 같은지 확인한다.
     for path, expected in native['hashes'].items():
         assert digest(ROOT / path) == expected, path
     # 동결한 원문/도구/보고서는 새 제품 구현에서 다시 생성하지 않는다.
@@ -35,11 +36,13 @@ def verify_native():
     # raw 두 함수와 명시 경계 변이는 manager.current/각 노드.pos만 변경할 수 있다.
     for index in range(3):
         writable.update(range(28 + index * 76 + 12, 28 + index * 76 + 16))
+    # 행마다 바뀐 바이트가 허용 위치 안에만 있는지 확인한다.
     for row in rows:
         before, after = bytes.fromhex(row['before']), bytes.fromhex(row['after'])
         assert len(before) == len(after) == 256
         assert {index for index, pair in enumerate(zip(before, after)) if pair[0] != pair[1]} <= writable
         if row['events'] != '-':
+            # 효과 사건의 상태 이미지 길이가 256인지 확인한다.
             for event in row['events'].split(';'):
                 assert len(bytes.fromhex(event.split(',')[2])) == 256
     return native
@@ -62,6 +65,7 @@ def main():
     verify_sources()
     if '--verify' in sys.argv:
         report = json.loads(REPORT.read_text(encoding='utf-8'))
+        # --verify일 때 보고서의 파일 해시를 다시 대조한다.
         for path, expected in report['hashes'].items():
             assert digest(ROOT / path) == expected, path
         assert report['cpp_tests_executed'] is False and report['game_executed'] is False

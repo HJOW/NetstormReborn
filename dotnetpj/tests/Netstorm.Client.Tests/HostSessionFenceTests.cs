@@ -4,6 +4,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionFenceTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 펜스 Pop·정기 세션 결선을 검사하는 클래스다. 2026-11-19 0.636에서 R4-4 펜스 Pop용으로 추가했다.
@@ -113,6 +114,7 @@ public sealed class HostSessionFenceTests
         Put(session.Pool.AllocatedBytes(second), 18, BitConverter.SingleToUInt32Bits(52.5f + 1.0f));
         // 표면을 건너뛰는 이웃 검색과 같은 1단계 해시에 두 펜스를 잇는다.
         RawSquidHash hash = session.TerrainPopHash ?? throw new InvalidOperationException("펜스 시험 해시 미연결");
+        // 두 펜스 객체를 같은 해시 버킷 사슬의 머리에 차례로 연결한다.
         foreach (int sid in new[] { first, second })
         {
             ref ushort head = ref hash.Bucket(1, 50.75f, 52.5f + (sid == first ? 0f : 1.0f));
@@ -134,6 +136,7 @@ public sealed class HostSessionFenceTests
         (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildFenceScene();
         session.TerrainBookkeeping.Suppressed = true;
         Assert.Equal(3f, types[136].FootX);
+        // 펜스 기둥을 놓는 맵 X 좌표다.
         const float postX = 60f;
         int first = PrepareFenceSid(session);
         int second = PrepareFenceSid(session);

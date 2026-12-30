@@ -100,7 +100,9 @@ public sealed partial class HostSession
         ArgumentNullException.ThrowIfNull(definitions);
         PathCleanupHooks rootCleanup = BuildPathCleanupRootHooks();
         Action<int, uint> destroy = rootCleanup.Destroy ?? throw new InvalidOperationException("Motion 실제 가상 삭제 미연결");
+        // 연결되지 않은 이동 효과를 알리는 예외를 만든다.
         static InvalidOperationException Missing(string name) => new("Motion 실제 효과 미연결(R6): " + name);
+        // 아직 구현이 없는 이동 효과를 알리는 예외를 만든다.
         static InvalidOperationException Unported(string name) => new("Motion 효과 미연결: " + name);
         RawTempleRitual ritual = TempleRitual;
         var arrivalState = new ConstructionArrivalState { Checking = new(() => AiChecking.Read()), SharedStreakProcessType = GameAux.StreakProcessTypeBox };

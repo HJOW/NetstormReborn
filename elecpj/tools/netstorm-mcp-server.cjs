@@ -8,7 +8,9 @@ const { parsePort, restrictedDiscovery } = require('./netstorm-mcp-discovery.cjs
 const SERVER_VERSION = '0.1.0-rc.6';
 
 try {
+    // 환경 변수에서 MCP 서버가 연결할 포트 번호를 읽어 검증한다.
     const port = parsePort(process.env.NETSTORM_MCP_PORT);
+    // 설치된 electron-mcp-server의 버전 확인에 쓰는 패키지 정보다.
     const packageInfo = require('@ohah/electron-mcp-server/package.json');
     if (packageInfo.version !== SERVER_VERSION) throw new Error('고정된 Electron MCP 서버 버전이 아닙니다.');
     globalThis.fetch = restrictedDiscovery(globalThis.fetch, port);

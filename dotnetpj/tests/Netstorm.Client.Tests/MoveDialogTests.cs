@@ -3,6 +3,7 @@ using System.Globalization;
 using Netstorm.Client.Gump;
 using Netstorm.Client.Scripting;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 MoveDialogTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>대본 창 이동 명령을 원본 PE에서 얻은 73행과 대조한다. cpppj/tests/MoveDialogTests.cpp와 같은 자료를 쓴다. (2026-12-25 DN 2.466)</summary>
@@ -30,6 +31,7 @@ public sealed class MoveDialogTests
                 size = (1920, 1080); // 떼는 동안 화면과 창이 바뀌는 행이다.
                 node.Width = 123.5f; node.Height = 222.25f; node.X = -10.5f; node.Y = 12.25f;
             }, (x, y) => events += $";A:{B(x):x8},{B(y):x8},00000000,00000000");
+            // 기대 바이트의 지정 오프셋에서 DWORD를 읽는다.
             uint At(int offset) => BinaryPrimitives.ReadUInt32LittleEndian(expected.AsSpan(offset));
             Assert.Equal((At(0x3c), At(0x40), At(0x4c), At(0x50)), (B(node.Width), B(node.Height), B(node.X), B(node.Y)));
             Assert.Equal((0x71717171u, 0x7171u), (node.Flags, node.Depth));
@@ -39,7 +41,9 @@ public sealed class MoveDialogTests
         Assert.Equal(73, count);
         Assert.Equal(MoveDialog.Command, DialogScriptCommands.Lookup("MoveDialog"));
 
+        // DWORD 비트를 float 값으로 바꾼다.
         static float F(uint bits) => BitConverter.UInt32BitsToSingle(bits);
+        // float 값의 비트를 DWORD로 바꾼다.
         static uint B(float value) => BitConverter.SingleToUInt32Bits(value);
     }
 }

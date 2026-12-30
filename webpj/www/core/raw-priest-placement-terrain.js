@@ -61,16 +61,27 @@ function signedByte(value) { return ((value << 24) >> 24) >>> 0; }
 
 // 일반 사제 배치의 지형 계층이다. 표들의 수명은 호출자가 보장하며 값은 호출 때마다 다시 읽는다. (2026-11-09 WB04-E158)
 export class RawPriestPlacementTerrain {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // AI 가 자기 영역을 조회하는 섬 정보 저장소이다.
     #islands;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 배치 모양의 원점 x 칸 좌표이다.
     #originX = 0;
+    // 배치 모양의 원점 y 칸 좌표이다.
     #originY = 0;
+    // 검사하며 누적한 지면 종류 비트 마스크이다.
     #groundMask = 0;
+    // 현재 배치를 검사 중인 TYPE 번호이다.
     #activeType = 0;
+    // 지형 검사가 진행 중인지 나타내는 표시이다.
     #active = false;
+    // 배치 모양을 순회하는 중인지 나타내는 표시이다.
     #shape = false;
 
     // 타입 표와 독립 지역 SID 지도의 물리 크기를 확인한다. (2026-11-09 WB04-E158)

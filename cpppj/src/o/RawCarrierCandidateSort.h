@@ -3,6 +3,7 @@
 #include "o/SidPool.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCarrierCandidateSort 형식이 있다.
 namespace netstorm::o {
 //428020은 요소의 SID 값이 아니라 qsort가 전달한 요소 주소를 SID처럼 계산한다.
 class RawCarrierCandidateSort {

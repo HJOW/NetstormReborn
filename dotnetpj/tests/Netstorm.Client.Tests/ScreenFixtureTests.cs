@@ -1,6 +1,7 @@
 using System.Globalization;
 using Netstorm.Client.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ScreenFixtureTests, StopException, ClearDevice 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>
@@ -25,6 +26,7 @@ public sealed class ScreenFixtureTests
         var result = new uint[hex.Length / 8];
         // DWORD마다 네 바이트를 원본 순서(낮은 주소가 낮은 자리)로 합친다.
         for (int i = 0; i < result.Length; i++)
+            // 16진 문자열의 4바이트를 낮은 자리부터 합쳐 DWORD를 만든다.
             for (int b = 0; b < 4; b++)
                 result[i] |= uint.Parse(hex.AsSpan(i * 8 + b * 2, 2), NumberStyles.HexNumber, CultureInfo.InvariantCulture) << (b * 8);
         return result;
@@ -56,6 +58,7 @@ public sealed class ScreenFixtureTests
         foreach (string[] row in rows)
         {
             var pixels = new byte[144];
+            // 144바이트 화면을 0부터 차례로 채워 스크롤 입력을 만든다.
             for (int i = 0; i < pixels.Length; i++) pixels[i] = (byte)i;
             ScreenPresentation.ScrollScreenPixels(pixels, 16, 13, 9, 2, 1, 9, 7, X86Fixture.Int(row[0]), X86Fixture.Int(row[1]));
             Assert.Equal(row[2], Convert.ToHexStringLower(pixels));
@@ -197,6 +200,7 @@ public sealed class ScreenFixtureTests
                         uint right = Math.Max(_clip[0], Math.Min(rect[2], _clip[2])), bottom = Math.Max(_clip[1], Math.Min(rect[3], _clip[3]));
                         // FillRect 자체는 선택 prefix 밖의 기존 primitive이며 같은 명시 물리에만 쓴다.
                         for (uint y = top; y < bottom; y++)
+                            // 채우기 영역의 픽셀을 0으로 쓴다.
                             for (uint x = left; x < right; x++) _pixels[(int)(_buffer - Pixels + y * _pitch + x)] = 0;
                     }
                     Mutate("fill");

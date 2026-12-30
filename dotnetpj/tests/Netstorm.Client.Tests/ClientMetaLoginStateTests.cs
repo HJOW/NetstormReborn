@@ -51,6 +51,7 @@ public sealed class ClientMetaLoginStateTests
     [Fact]
     public void UnknownReasonUsesTwoCurrentTranslations()
     {
+        // 번역 요청을 기록하고 표식을 씌워 돌려준다.
         var calls = new List<string>(); string Translate(string value) { calls.Add(value); return "번역(" + value + ")"; }
         Assert.Equal("번역(번역(Unknown error))", ClientMetaLoginState.Reason(-1, Translate));
         Assert.Equal(["Unknown error", "번역(Unknown error)"], calls);

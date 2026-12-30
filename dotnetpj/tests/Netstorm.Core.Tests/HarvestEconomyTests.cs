@@ -2,6 +2,7 @@ using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HarvestEconomyTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>튜토리얼 1의 간헐천 연결·사제 운반·결정당 Storm Power와 유닛별 이동 속도를 검사한다.</summary>
@@ -27,6 +28,7 @@ public sealed class HarvestEconomyTests
 
         // 사제가 간헐천과 신전을 왕복해 결정 세 개를 전달할 때까지 정확히 틱을 진행한다.
         int delivered = 0;
+        // 결정 세 개가 전달될 때까지 최대 180초 분량의 틱을 진행한다.
         for (int tick = 0; tick < session.TicksPerSecond * 180 && delivered < 3; tick++)
         {
             session.RunTicks(1);
@@ -52,6 +54,7 @@ public sealed class HarvestEconomyTests
         PlayerState builder = session.Player(1);
         int built = 0;
         bool sawC = false;
+        // 단계를 확인하며 다리 19칸을 놓는다.
         while (built < 19)
         {
             built += SessionData.PlaceBridgePiece(session, builder);

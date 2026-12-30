@@ -29,6 +29,7 @@ function expected(name) {
 // 원본 이름 표의 부분 일치 순서·숫자 오프셋·BYTE 저장을 확인한다.
 test('zorder: 원본23이름·부분 문자열·대소문자·signed BYTE 깊이', () => {
     assert.equal(Z_ORDERS.length, 23);
+    // Z_ORDERS 의 23개 이름이 각각 표의 깊이 값으로 해석되는지 확인한다.
     for (const [name, depth] of Z_ORDERS) assert.equal(parseZOrder(name), depth);
     assert.equal(parseZOrder('BRIDGE'), 0);
     assert.equal(parseZOrder('! zoSTALAG + 3'), 23);
@@ -58,6 +59,7 @@ test('공식32맵의 지면·절벽·받침 수가 기존 독립 기대값과 �
         assert.equal(built.entries.filter((entry) => entry.kind === 'support').length, count, name);
         assert.equal(built.entries.filter((entry) => entry.kind === 'stalag').length, count, name);
         assert.equal(built.entries.filter((entry) => entry.kind === 'fringe').length, built.fringe.count(), name);
+        // 만들어진 지형 항목마다 소유색·깊이·프레임 범위를 확인한다.
         for (const entry of built.entries) {
             assert.equal(entry.ownerColor, 0);
             assert.equal(entry.depth, ['land', 'support'].includes(entry.kind) ? 0 : 20);
@@ -78,6 +80,7 @@ test('영역/받침 색은 명시 입력만 사용하고 절벽은 중립이며 
         assert.equal(entry.ownerColor, entry.kind === 'land' ? 3 : entry.kind === 'fringe' ? 0 : 2);
         if (entry.kind === 'support' || entry.kind === 'stalag') assert.equal(entry.frame, 1);
     }
+    // 지지대마다 같은 기준 좌표에 support 와 stalag 타입 한 쌍이 있는지 확인한다.
     for (const support of colored.supports.supports) {
         const pair = colored.entries.filter((entry) => ['support', 'stalag'].includes(entry.kind) && entry.x === support.anchorX && entry.y === support.anchorY);
         assert.deepEqual(pair.map((entry) => entry.type), [94, 95]);
@@ -89,6 +92,7 @@ test('영역/받침 색은 명시 입력만 사용하고 절벽은 중립이며 
 test('맵 조회: 대소문자·확장자·경로 거부와 누락 오류', () => {
     assert.equal(terrainMapName('SaveTheIsland.FORT'), 'SaveTheIsland');
     assert.equal(loadTerrainScene(data.files, 'SaveTheIsland.FORT').entries.length, scene.entries.length);
+    // 경로 이탈·URL·NUL 등 잘못된 맵 이름이 모두 거부되는지 확인한다.
     for (const name of ['../originals', 'https://example.com', 'd/map', 'd\\map', '', 'x\0y']) assert.throws(() => terrainMapName(name));
     assert.throws(() => loadTerrainScene(data.files, 'map-does-not-exist'), /맵 파일/);
 });

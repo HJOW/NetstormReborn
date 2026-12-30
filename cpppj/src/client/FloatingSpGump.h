@@ -2,6 +2,7 @@
 #pragma once
 #include "client/TextGump.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 FloatingSpGumpNode, FloatingSpGumpHooks, FloatingSpGump 형식이 있다.
 namespace netstorm::client {
 // 기본 한 줄 TextGump와 같은 저장소에 원본 추가 필드를 둔다.
 struct FloatingSpGumpNode: TextGumpNode {

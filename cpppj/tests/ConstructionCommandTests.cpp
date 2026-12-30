@@ -3,6 +3,7 @@
 #include "o/RawConstructionCommand.h"
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DecodeCommand, CommandEvent.
 namespace {
 // 원본 관측의 hex 바이트를 기대 동작 계산 없이 읽는다.
 std::vector<std::uint8_t> DecodeCommand(std::string_view text) {

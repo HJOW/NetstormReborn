@@ -4,9 +4,9 @@
 //   core() 는 이 월드의 실제 모듈 묶음(풀·해시·spot·TYPE·프레임·셰이프·장부·소유자 모드·공장·소유자·프레임·Pop·Unpop·후처리·표시·건물 공간·Graph·이웃·삭제·가상 삭제·표면 수명·다리 사건·Form 분배·감시·Host·상태·Kernel·표면 종류)이다.
 // 구성 순서(원문 보존): 저장소 선택·검사(대여 전) → 장부/삭제/모드 상태 → Graph → 표시 → 후처리 → Unpop/Pop → 종속 Unpop → 건물 공간 → 공장 → (패치) 전송 → 프레임 → 소유자 → 이웃 → 다리 연결(objects) → 표면 후처리 →
 //   공통 삭제 → 가상 삭제 → 표면 수명 → 다리 사건 → Form 분배 → Process Host(공유 Storage Host 대여 또는 독립 Host) → 감시 Form → (패치) 다리 붕괴.
-// E593에서 공장/표시/Unpop/건물/기본 종속 분리·공통 깊이도 Storage 한 객체를 빌린다. 나머지 Graph/Pop/후처리/소유자 등 지역 실행기는 후속 소유권 전환 대상이다.
+// E593에서 공장/표시/Unpop/건물/기본 종속 분리·공통 깊이도 Storage 한 객체를 빌린다.
 // 모든 실제 물리는 Storage 가 소유하고 월드는 대여(`SurfaceUse`)와 짧은 처리기만 소유한다. 웹에는 소멸자가 없어 `dispose()` 가 반납(Process 대여 반납 → 저장소 대여 반납)이다. 생성자가 예외로 끝나면 대여는 반납된다.
-// E594에서 같은 Storage/Host/GameAux의 실제 Pop·대상 송신/ProcessForm·삭제 writer를 연결했다. Native mutable Client 송신과 기본 Form 직렬화는 잔여다. 아직 연결하지 않은 것: 진단 보고(`Report()` 개발자 출력), 실제 자산에서 만드는 저장소. CD(10.72) 분기는 옮기지 않았다.
+// E594에서 같은 Storage/Host/GameAux의 실제 Pop·대상 송신/ProcessForm·삭제 writer를 연결했다. 진단 보고(`Report()` 개발자 출력)와 실제 자산에서 만드는 저장소는 여기서 다루지 않는다. CD(10.72) 분기는 옮기지 않았다.
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-11-11 WB04-E299: 4-B RawSurfaceWorld 이식)
 import { DEFAULT_BRIDGE_DECAY_MODE } from './bridge-decay.js';
 import { contentDeletionFlags } from './content-deletion-replication.js'; // Native World 삭제의 선지급 억제를 송신 직전에 읽는다.
@@ -93,6 +93,7 @@ function auxBox(aux, name) {
 // 월드의 표면 객체 하나의 초기 위치(저장/지형 어댑터가 넘기는 값)이다. 등록 뒤 현재 값은 raw 슬롯만 읽는다. (2026-11-11 WB04-E299)
 // 사용: { type, owner, frame, x, y }.
 
+// 본섬 표면·noIsland·다리를 raw 풀과 Graph, Kernel 로 소유하는 월드 클래스이다.
 export class RawSurfaceWorld {
     // 공유 저장소와 그 대여, 이 월드가 빌린 입력 표, 판본 고정 값이다.
     #storage;
@@ -626,6 +627,7 @@ export class RawSurfaceWorld {
                 storage.bindGumpRuntime(runtimes.gump),
             ];
         } catch (error) {
+            // 설치 도중 실패하면 지금까지 얻은 대여를 모두 반납한다.
             if (uses) for (const use of uses) use?.release?.();
             throw error;
         }

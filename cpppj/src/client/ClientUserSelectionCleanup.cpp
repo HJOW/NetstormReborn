@@ -10,6 +10,7 @@
 #include <utility>
 
 namespace netstorm::client { // transient 처리기는 같은 owner/장치보다 먼저 반납한다.
+// 이 파일 안에서만 쓰는 도우미다: SelectionCore.
 namespace {
 // 실제 객체 통지에 도달했을 때만 같은 현재 Pool의 Session을 요구한다.
 RawWorldCore SelectionCore(ClientGameplayGlobals& globals,const RawSurfaceStorage& storage) {

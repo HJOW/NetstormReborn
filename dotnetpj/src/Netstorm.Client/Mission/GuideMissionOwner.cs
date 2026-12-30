@@ -3,6 +3,7 @@ using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 캠페인 미션을 준비하고 진행하는 네임스페이스다. 이 파일에는 GuideMissionGlobals, GuideMissionRuntime, GuideMissionOwnerHooks 등 형식이 있다.
 namespace Netstorm.Client.Mission;
 
 /// <summary>Guide와 실제 Client가 공유하는 미션 모드 및 월드 수명 토큰이다.</summary>
@@ -178,6 +179,7 @@ public sealed class GuideMissionOwner
     public void Release()
     {
         Need(_hooks.ReleaseFortRequest)();
+        // 실행 객체와 월드 미션 토큰을 비우고 미션 스크립트를 반납한다.
         void ReleaseBase()
         {
             Runtime = null;

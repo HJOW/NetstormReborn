@@ -4,6 +4,7 @@ using Netstorm.Client.Gump;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawWorldPriestMenuTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>cpppj 사제 메뉴 본체의 DN 순수 판정을 확인한다.</summary>
@@ -40,6 +41,7 @@ public sealed class RawWorldPriestMenuTests
         public void Put(int sid, int offset, uint value, int width = 4)
         {
             Span<byte> raw = MemoryMarshal.CreateSpan(ref MemoryMarshal.GetReference(Pool.Slot(sid)), Pool.SlotStride);
+            // 슬롯의 지정 오프셋에 값을 리틀 엔디언으로 width바이트 쓴다.
             for (int i = 0; i < width; i++) raw[offset + i] = (byte)(value >> (8 * i));
         }
 
@@ -78,6 +80,7 @@ public sealed class RawWorldPriestMenuTests
         /// <summary>프레임 표를 채운다.</summary>
         public void FillFrames()
         {
+            // 모든 타입에 프레임 코드 하나짜리 프레임 표를 채운다.
             for (int i = 0; i < Frames.Length; i++) Frames[i] = new RiftTypeFrames([new RiftFrameCode((byte)'A', 0, 0, 0)]);
         }
     }

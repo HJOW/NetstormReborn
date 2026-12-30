@@ -24,9 +24,13 @@ const output = path.resolve(process.argv[2] || path.join(root, 'out', 'meta-rig-
 const cppFrames = Number(process.env.TRACE_CPP_FRAMES || 200000);
 const fixedMs = Number(process.env.TRACE_FIXED_MS || 25), basePort = Number(process.env.TRACE_BASE_PORT || 18860), broadcastPort = basePort + 1, withDn = process.env.TRACE_NO_DN !== '1';
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// cpppj 게임과 R.exe 서버 실행 파일의 경로이다.
 const cppExe = path.join(project, 'cpppj/build/bin/Release/Netstorm.exe'), cppRoot = path.join(project, 'cpppj/build/bin/Release/R.exe');
+// dotnetpj Release 빌드의 폴더와 실행 파일 경로다.
 const dnDir = path.join(project, 'dotnetpj/src/Netstorm.Game/bin/Release/net10.0'), dnExe = path.join(dnDir, 'Netstorm.exe');
+// 실행 설정과 단계, 오류, 외부 요청, 프로세스를 담는 보고서다.
 const report = { fixedMs, basePort, broadcastPort, withDn, stages: [], errors: [], external: [], processes: [] };
+// 지정한 밀리초만큼 기다리는 Promise를 돌려준다.
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 // 조건이 참이 될 때까지 step 간격으로 다시 읽고, ms를 넘기면 실패한다.
@@ -64,10 +68,13 @@ async function click(page, label) {
     await page.mouse.click(point.x, point.y, { delay: 70 });
 }
 
+// elecpj 앱, cpppj, DN 프로세스와 화면 변수다.
 let app, cpp, dn, page;
 try {
+    // 시험용 게임 폴더를 준비하고 elecpj 사용자 폴더 경로를 정한다.
     const game = prepareGame(), user = path.join(output, 'Elec', 'UserData');
     new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
+    // 사용자·상주 자료 경로를 격리하고 NODE_OPTIONS를 뺀 실행 환경이다.
     const env = { ...process.env, NETSTORM_USER_DATA: user, NETSTORM_ROOT_PRESENCE_DATA: path.join(output, 'Elec', 'RootPresence') }; delete env.NODE_OPTIONS;
     app = await electron.launch({ executablePath: require('electron'), args: [root, '--user-data-dir=' + path.join(output, 'Elec', 'Profile')], env, timeout: 60000 });
     page = await app.firstWindow(); page.setDefaultTimeout(120000);
@@ -97,7 +104,9 @@ try {
         };
         window.__rigPump = true;
         (async () => { // 앱이 준비되면 펌프를 멈출 때까지 한 프레임씩 진행한다.
+            // 게임 객체가 준비될 때까지 50ms 간격으로 기다린다.
             while (!window.netstorm?.stepFixedFrames || !window.netstorm._root) await new Promise(resolve => setTimeout(resolve, 50));
+            // 펌프가 켜진 동안 한 프레임씩 진행하며 Rig 상태를 추적한다.
             while (window.__rigPump) { const game = window.netstorm; await game.stepFixedFrames(1); try { trace(game); } catch (error) { window.__rigError = String(error?.stack ?? error); } await new Promise(resolve => setTimeout(resolve, 16)); }
         })();
     });
@@ -114,12 +123,14 @@ try {
     // CPP: 메뉴 → 이름 → 고정 시각 Rig 추적 시작 → 로컬 검색. 프레임은 넉넉히 두고 끝에 이 도구가 정리한다.
     const steps = ['20\tclick\tMultiplayer', '40\ttext\tCppRig', '55\tclick\tscreen:480,420', `90\ttest-meta-rig-trace\t${path.join(output, 'cpp-rig.tsv')}`, '100\ttest-local-server-search\tlocal', '650\tclick-if\tOK'];
     fs.writeFileSync(path.join(output, 'cpp-steps.tsv'), steps.join('\n') + '\n', 'utf8');
+    // cpppj 실행에 넘길 설정 문자열로, 해상도·포트·Fort·진단 통과 등을 지정한다.
     const settings = `welcomeGiven=1;tellTips=0;autoDemo=0;intro=1;edgeScroll=0;SCREENW=1024;SCREENH=768;currentLanguage=english;registeredSubId=6357011;gameServerPort=6999;rootServerBasePort=${basePort};rootServerBroadcastPort=${broadcastPort};rootServerExe=R.exe;lastMultiplayerFort=CppRig;passedDiags=1`;
     cpp = launch('cpp', cppExe, ['--run', game, '--window', '--no-audio', '--set', settings, '--fixed-frame-ms', String(fixedMs), '--frames', String(cppFrames), '--ui-script', path.join(output, 'cpp-steps.tsv')], game, { NETSTORM_USER_DATA: path.join(output, 'cpp-user') });
     await until(() => { if (cpp.entry.exit !== null) throw new Error('CPP 조기 종료: ' + cpp.entry.exit); return cppStates().includes(33); }, 180000, 300, 'CPP 메타 진입');
     report.stages.push({ name: 'cpp-meta', time: Date.now() });
     await sleep(15000); // 두 쪽의 자기 진입 카메라·섬 하강이 끝날 때까지 기다린다.
     if (withDn) { // 제3 참가자: dotnetpj 실제 시계 Client가 같은 내장 서버를 발견해 메타에 들어온다(2.412 시험 입력).
+        // DN이 내장 서버를 검색해 메타에 들어오게 하는 입력 대본이다.
         const script = [ '300\tclick\tMultiplayer', '560\ttext\tDnRig', '580\tkey\tenter', '700\tscript-command\ttest-local-server-search,local', '900\tclick-if\tOK' ].join('\n') + '\n';
         fs.writeFileSync(path.join(output, 'dn-script.txt'), script, 'utf8');
         dn = launch('dn', dnExe, ['--window', '--frames', '2400', '--mute-audio', '--set', `welcomeGiven=1;tellTips=0;autoDemo=0;intro=1;passedDiags=1;rootServerBasePort=${basePort};rootServerBroadcastPort=${broadcastPort};gameServerPort=6899`, '--ui-script', path.join(output, 'dn-script.txt')], dnDir, { NETSTORM_USER_DATA: path.join(output, 'dn-user') });
@@ -128,6 +139,7 @@ try {
     }
     await sleep(5000);
     report.rigError = await page.evaluate(() => window.__rigError ?? null);
+    // 추적 펌프를 끄고 모은 Rig 추적 행을 가져온다.
     const rows = await page.evaluate(() => { window.__rigPump = false; return window.__rigRows.slice(); });
     fs.writeFileSync(path.join(output, 'elec-rig.tsv'), 'netstorm_meta_rig_trace\t1\n' + rows.join('\n') + '\n', 'utf8');
     report.elecRows = rows.length; report.cppRows = fs.existsSync(path.join(output, 'cpp-rig.tsv')) ? fs.readFileSync(path.join(output, 'cpp-rig.tsv'), 'utf8').split('\n').length - 2 : 0;

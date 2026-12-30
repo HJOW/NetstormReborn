@@ -13,6 +13,7 @@ function need(callback, message) {
 
 // 정수를 부호 있는 32비트(int32)로, 부호 없는 32비트(uint32)로 읽는다. (2026-11-10 WB04-E255)
 const toInt32 = (value) => value | 0;
+// 값을 부호 없는 32비트 정수로 바꾼다.
 const toUint32 = (value) => value >>> 0;
 
 // Factory 정기 사건 번호이다: 1 프레임 진행, 2 난수 프레임 지정, 3 업그레이드, 4 보류 반환, 5 상위 레벨 플레어. (2026-11-10 WB04-E255)

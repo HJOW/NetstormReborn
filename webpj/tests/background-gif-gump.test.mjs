@@ -60,6 +60,7 @@ test('construct: 기본 생성(0,0,0,1) 뒤 가상 표/종류 3/bitmap/치수를
 });
 
 test('construct 종류: signed BYTE 를 부호 확장한 DWORD 로 쓰고 호출 시점의 값을 읽는다', () => {
+    // 창 종류 값마다 부호 확장된 command DWORD 가 노드에 쓰이는지 확인한다.
     for (const [kind, command] of [[3, 3], [0, 0], [-1, 0xffffffff], [0x80, 0xffffff80], [-128, 0xffffff80], [127, 127], [255, 0xffffffff], [256, 0]]) {
         const r = rig({ kind }); r.gump.construct(1, 'intro'); assert.equal(r.node.command, command, String(kind));
     }
@@ -78,6 +79,7 @@ test('construct 파일 없음: bitmap 0·치수 0 이며 적재하지 않고 오
 });
 
 test('construct 저장소 확인: 토큰 0/저장소 없음/기본 노드와 다른 객체는 Error 이고 아무 장치도 부르지 않는다', () => {
+    // 토큰 0과 2에서 construct 가 장치를 부르지 않고 오류를 내는지 확인한다.
     const r = rig(); for (const token of [0, 2]) { r.log.length = 0; assert.throws(() => r.gump.construct(token, 'intro'), { name: 'Error', message: /공유 노드 없음/ }, String(token)); assert.deepEqual(r.log, []); }
     r.hooks.base = () => new BackgroundGifGumpNode(); r.log.length = 0; assert.throws(() => r.gump.construct(1, 'intro'), /공유 노드 없음/); assert.deepEqual(r.log, []);
 });
@@ -89,6 +91,7 @@ test('construct 노드 재조회: 기본 생성이 저장소 항목을 바꾸면
 });
 
 test('construct 필수 장치: 도달한 위치에서만 Error 다(기본 생성/경로/존재/적재)', () => {
+    // 필수 장치를 하나씩 없애고 construct 가 도달한 자리에서 오류를 내는지 확인한다.
     for (const name of ['constructBase', 'pathSpec', 'exists', 'load']) {
         const r = rig(); delete r.hooks[name]; assert.throws(() => r.gump.construct(1, 'intro'), { name: 'Error', message: /실제 장치 미연결/ }, name);
     }
@@ -140,6 +143,7 @@ test('reattach: 같은 현재 x/y 로 부모 0·모드 0 부착을 호출한다(
 });
 
 test('handle 종료 입력: 입력이 있고 해제가 아닌 왼쪽/오른쪽 버튼/ESC 는 세 DWORD 를 큐에 넘기고 1, 기본 입력은 부르지 않는다', () => {
+    // 종료로 보는 입력 코드마다 저장해 둔 사건을 넘기고 1을 돌려주는지 확인한다.
     for (const code of [0x10000, 0x20000, 27, 0x04010000, 0x0400001b, 0x40010000, 0x0c020000]) {
         const r = rig(); r.gump.setEvent(1, 0x80000000, 0x11, 0x22); r.log.length = 0;
         assert.equal(r.gump.handle(1, code, 5, 6), 1, code.toString(16)); assert.deepEqual(r.log, [['dispatch', 0x80000000, 0x11, 0x22]]);
@@ -148,6 +152,7 @@ test('handle 종료 입력: 입력이 있고 해제가 아닌 왼쪽/오른쪽 �
 
 test('handle 위임: 종료 입력이 없거나 해제 비트가 있거나 다른 코드면 기본 입력으로 위임하고 그 DWORD 를 돌려준다', () => {
     const none = rig(); assert.equal(none.gump.handle(1, 0x10000, 1, 2), 0x1234); assert.deepEqual(none.log, [['base', 1, 0x10000, 1, 2]]);
+    // 종료 조건이 아닌 사건 코드들이 기본 입력 처리로 위임되는지 확인한다.
     for (const event of [0x80010000, 0x80000000 | 27, 0x10001, 0x20001, 26, 28, 0x08000000 | 0x10000 | 0x10000000, 0x4000000 | 0x10000 | 0x08000000 | 0, 0, 1]) {
         const r = rig(); r.gump.setEvent(1, 3, 4, 5); r.log.length = 0;
         const expected = ((event & 0x03ffffff) === 0x10000 || (event & 0x03ffffff) === 0x20000 || (event & 0x03ffffff) === 27) && !(event & 0x80000000) ? 1 : 0x1234;
@@ -209,6 +214,7 @@ test('실제 Defeat.gif: 실제 해독기/치수/GumpPixelTarget.rawBitmap 에 �
     r.hooks.copy = (request) => target.rawBitmap(decoded.indices, request.stride, request.source.top * request.stride + request.source.left, { x: request.source.right - request.source.left, y: request.source.bottom - request.source.top }, request.position, { left: -0x80000000, top: -0x80000000, right: 0x7fffffff, bottom: 0x7fffffff });
     r.gump.construct(1, 'real'); r.gump.draw(1);
     assert.deepEqual([r.node.baseWidth, r.node.baseHeight], [decoded.width, decoded.height]);
+    // 그림의 모서리와 가운데 픽셀이 표면의 창 위치에 그대로 복사됐는지 확인한다.
     for (const [x, y] of [[0, 0], [1, 0], [decoded.width - 1, 0], [0, decoded.height - 1], [decoded.width - 1, decoded.height - 1], [Math.floor(decoded.width / 2), Math.floor(decoded.height / 2)]]) {
         assert.equal(surface[(y + 9) * pitch + x + 15], decoded.indices[y * decoded.width + x], `${x},${y}`);
     }

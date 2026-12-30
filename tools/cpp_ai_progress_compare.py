@@ -34,6 +34,7 @@ def stable(path):
     return [row[:3] + row[4:] if row[0] == 'sp' else row for row in (line.split('\t') for line in path.read_text(encoding='ascii', errors='replace').splitlines())]
 
 
+# 인수를 받아 두 실행 파일의 AI 진행을 미션별로 비교하는 진입점이다.
 def main():
     parser = argparse.ArgumentParser(); parser.add_argument('base'); parser.add_argument('new'); parser.add_argument('out')
     parser.add_argument('--missions', default='TheWarBegins,MasterOfWhirligigs,SaveTheIsland,FragileFortune,ThunderingPower'); parser.add_argument('--frames', type=int, default=12000); parser.add_argument('--dump-every', type=int, default=2000)
@@ -41,6 +42,7 @@ def main():
     args = parser.parse_args(); args.base, args.new = (str(Path(value).resolve()) for value in (args.base, args.new)); out = Path(args.out).resolve(); out.mkdir(parents=True); missions = args.missions.split(','); kinds = load_types(args.new, str(ROOT / 'assets/game-data')); different = 0
     # 미션마다 두 실행 파일을 같은 조건으로 돌린다.
     with ThreadPoolExecutor(args.workers) as pool: results = {(mission, side): pool.submit(lambda m=mission, s=side, e=exe: (lambda folder: (folder.mkdir(parents=True), run(e, m, folder, args))[1])(out / m / s)) for mission in missions for side, exe in (('base', args.base), ('new', args.new))}
+    # 미션마다 두 실행의 상태 덤프를 견줘 같은 덤프 수를 출력한다.
     for mission in missions:
         left, right = (dumps(results[(mission, side)].result()) for side in ('base', 'new')); print(f'## {mission} 덤프 {len(left)}/{len(right)}')
         if not left or len(left) != len(right): different += 1; print('덤프 수가 다르거나 없음'); continue
@@ -49,6 +51,7 @@ def main():
             # 덤프마다 AI가 있는 소유자의 개수를 기준 → 새 판으로 적는다.
             for before, after in zip(left, right):
                 first, second = read_dump(before, kinds), read_dump(after, kinds)
+                # 소유자별 객체 종류 수와 SP가 앞뒤 덤프에서 어떻게 변했는지 출력한다.
                 for owner in sorted(second['plans']): print(f"  {second['frame']:>6} 소유자 {owner} " + ' '.join(f"{kind} {first['counts'].get(owner, {}).get(kind, 0)}→{second['counts'].get(owner, {}).get(kind, 0)}" for kind in KINDS) + f" SP {first['sp'].get(owner)}→{second['sp'].get(owner)}")
     sys.exit(1 if args.enemy_policy == 'legacy' and different else 0)
 

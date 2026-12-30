@@ -14,9 +14,11 @@ const { _electron: electron } = require('playwright'), executablePath = createRe
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'upscale-ipc-' + Date.now())), user = path.join(output, 'UserData');
 if (fs.existsSync(output)) throw new Error('새 확대 설정 검사 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
 new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
+// 오류, 콘솔 오류, 외부 접속, 판정 결과를 모으는 보고서와 앱 참조다.
 const report = { output, errors: [], consoleErrors: [], external: [], result: null }; let application;
 try {
     application = await electron.launch({ executablePath, args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
+    // 첫 창을 받아 기본 제한 시간을 90초로 늘린다.
     const page = await application.firstWindow(); page.setDefaultTimeout(90000);
     page.on('pageerror', error => report.errors.push(error.stack ?? error.message)); page.on('console', message => { if (message.type() === 'error') report.consoleErrors.push(message.text()); }); page.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
     await enterMainMenu(page);
@@ -29,6 +31,7 @@ try {
     assert.deepEqual(report.result, { initial: false, written: true, reread: true }); assert.equal(new OptionsFileStore(user).getUpscale(), true);
     // 같은 격리 파일로 새 앱을 열어 표시 장치가 저장 선택을 복원하는지 확인한다.
     await application.close(); application = await electron.launch({ executablePath, args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
+    // 다시 띄운 앱의 게임 창이며 대기 시간을 90초로 늘린다.
     const reopened = await application.firstWindow(); reopened.setDefaultTimeout(90000);
     reopened.on('pageerror', error => report.errors.push(error.stack ?? error.message)); reopened.on('console', message => { if (message.type() === 'error') report.consoleErrors.push(message.text()); }); reopened.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
     await enterMainMenu(reopened); await reopened.waitForFunction(() => ['supported', 'failed', 'unsupported'].includes(window.netstorm?._presenter?.output?.state));

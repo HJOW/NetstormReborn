@@ -68,6 +68,7 @@ public sealed class MenuGumpNativeTests
         {
             var raw = new MenuRawSupport(r[3], false); uint token = MenuRawSupport.Tokens[0]; var create = new GumpCreateState(); create.Collection.Edition = edition == "originals" ? OriginalEdition.Patch1078 : OriginalEdition.Cd1072; var calls = new List<string>(); uint[] metrics = Words(r[4]), context = Words(r[6]); byte[]? text = r[5] == "-" ? null : [.. X86Fixture.Bytes(r[5]), 0]; string[][] patches = r[7] == "-" ? [] : r[7].Split(';').Select(s => s.Split(',')).ToArray();
             // 콜백 입력에 일치하는 원본 DWORD 패치만 수행한다.
+            // 지정한 콜백·토큰·순번에 해당하는 원본 DWORD 패치를 객체에 적용한다.
             void Patch(string kind, uint t, uint index) { foreach (string[] p in patches) if (p[0] == kind && X86Fixture.UInt(p[1]) == t && X86Fixture.UInt(p[2]) == index) raw.Patch(X86Fixture.UInt(p[3]), X86Fixture.Int(p[4]), X86Fixture.UInt(p[5])); }
             // 현재 전체 실제 바이트의 CRC와 원본 인자를 기록한다.
             void Record(string kind, uint t, uint index, params string[] args) => calls.Add(kind + "," + t + "," + index + (args.Length == 0 ? "" : "," + string.Join(',', args)) + "@" + raw.Crc());

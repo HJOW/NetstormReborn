@@ -27,6 +27,7 @@ const hexBytes = (hex) => Uint8Array.from(hex.match(/../g) ?? [], (pair) => Numb
 
 // little endian 정확히 4BYTE 를 읽고 쓴다(이웃 필드는 건드리지 않음). (2026-11-11 WB04-E307)
 const read = (bytes, at) => (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)) >>> 0;
+// bytes 의 at 위치에 32비트 값을 little endian 4바이트로 쓴다.
 function write(bytes, at, value) {
     // 낮은 BYTE 부터 네 개를 쓴다.
     for (let byte = 0; byte < 4; byte += 1) bytes[at + byte] = (value >>> (8 * byte)) & 0xff;
@@ -55,6 +56,7 @@ test('연결 등록: 원본 288행의 전체 표·노드·효과열·중단 pref
         const nodes = Array.from({ length: 3 }, () => new PacketConnection());
         // 입력 표: 22 연결 칸, 0 칸도 보존하는 32 pending 칸, 개수, server 순이다.
         for (let index = 0; index < 22; index += 1) globals.transceivers[index] = read(bytes, index * 4);
+        // 입력 바이트의 88 위치부터 pending 32칸을 읽어 전역에 설치한다.
         for (let index = 0; index < 32; index += 1) globals.pending[index] = read(bytes, 88 + index * 4);
         nodes.forEach((node, index) => {
             const at = NODE_OFFSET + NODE_STRIDE * index;
@@ -72,6 +74,7 @@ test('연결 등록: 원본 288행의 전체 표·노드·효과열·중단 pref
                 return nodes[(token - NODES) / NODE_STRIDE];
             },
         };
+        // 등록 중 불리는 장치 호출을 기록하고 변이 행에서는 표 값을 바꾸는 함수이다.
         const effect = (kind, value) => {
             if (calls) calls += ';';
             calls += `${kind}:${value}`;
@@ -102,6 +105,7 @@ test('연결 등록: 원본 288행의 전체 표·노드·효과열·중단 pref
         }
         // 현재 표를 입력 바이트 위에 되써 기대 출력과 전체 대조한다.
         for (let index = 0; index < 22; index += 1) write(bytes, index * 4, globals.transceivers[index]);
+        // 실행 뒤 pending 32칸을 입력 바이트에 되써 기대 출력과 전체를 비교한다.
         for (let index = 0; index < 32; index += 1) write(bytes, 88 + index * 4, globals.pending[index]);
         write(bytes, 216, globals.pendingCount.value);
         write(bytes, 220, server);
@@ -154,6 +158,7 @@ test('연결 등록: pending 제거의 개수 감김과 범위', () => {
     assert.equal(globals.pendingCount.value, 0xffffffff);
     // 양수 id 는 pending 표 밖이면 개수를 건드리기 전에 거부한다(칸 쓰기가 실제 표 범위에서 실패).
     globals.pendingCount.value = 5;
+    // pending 표 밖의 양수·음수 id 제거는 거부되는지 확인한다.
     for (const id of [1, 32, 2147483647, -2147483648]) assert.ok(rejects(() => removePendingConnection(id, globals)), `id ${id}`);
     assert.equal(globals.pendingCount.value, 5);
     // id 0 은 0 번 칸을 비우고 개수를 줄인다.

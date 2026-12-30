@@ -14,6 +14,7 @@ function priestQuery(query) {
 
 // 사제 배치 미리보기이다. 일반 미리보기에 사제 콜백을 공급하는 얇은 어댑터이다. (2026-11-09 WB04-E157)
 export class RawPriestPlacementPreview {
+    // 배치 후보의 로컬 발자국 표시를 담당하는 미리보기 협력자이다.
     #preview;
 
     // 비어 있는 기존 경계는 람다로 가리지 않고 생성 시 진단한 뒤 사제 콜백을 일반 미리보기 콜백으로 감싼다. (2026-11-09 WB04-E157)

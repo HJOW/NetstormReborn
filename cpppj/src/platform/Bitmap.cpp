@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <vector>
 
+// Windows와 파일·로그·모드처럼 게임 밖 장치를 다루는 네임스페이스다. 이 파일에는 WriteBitmap 함수가 있다.
 namespace netstorm::platform {
+// 이 파일 안에서만 쓰는 도우미다: Put.
 namespace {
 // 14바이트 파일 헤더와 108바이트 BITMAPV4HEADER의 합.
 constexpr std::size_t kBitmapHeaderSize = 122;

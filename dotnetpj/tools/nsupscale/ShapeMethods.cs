@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 화면 확대 필터의 네임스페이스다. 이 파일에는 ShapeMethods 형식이 있다.
 namespace Netstorm.Upscale;
 
 /// <summary>

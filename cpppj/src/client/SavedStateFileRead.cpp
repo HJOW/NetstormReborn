@@ -30,8 +30,10 @@
 #include <windows.h>
 #endif
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ReadClientSavedState, ReadClientSavedStateImage 함수가 있다.
 namespace netstorm::client {
 namespace { // 동기 읽기의 실제 FILE만 소유하며 원문24BYTE ABI는 호스트 토큰과 구별한다.
+// 저장 상태 파일을 읽는 동안의 FILE 상태와 입출력 장치를 담는 구조체이다.
 struct SavedStateReaderFile {
     o::RawBaseFileState state{};o::RawBaseFileIOHooks io; // 같은 실제 File의 현재 포인터/읽기/반납 장치다.
     SavedStateReaderFile() { // 원문 ANSI 파일 열기만 Windows10/11 Unicode CRT로 바꾼다.

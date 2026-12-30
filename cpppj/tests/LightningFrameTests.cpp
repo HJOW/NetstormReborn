@@ -3,6 +3,7 @@
 #include "o/RawLightningFrame.h"
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Decode, Append, Float 등.
 namespace {
 // fixture의 빈 토큰/hex를 원문 바이트로 복원한다.
 std::vector<std::uint8_t> Decode(std::string_view text) {

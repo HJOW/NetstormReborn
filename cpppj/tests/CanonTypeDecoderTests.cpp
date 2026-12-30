@@ -4,6 +4,7 @@
 #include <limits>
 #include <filesystem>
 
+// 이 파일 안에서만 쓰는 도우미다: InputFrames, Replay.
 namespace {
 using namespace netstorm::test::rawscene;
 // PE 초기 전역의 타입 번호와 일반 사제 번호다.

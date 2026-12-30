@@ -2,6 +2,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 실제 지도 영역의 저장·Commit·Present·Pan을 같은 세션 카메라에서 실행한다.
@@ -51,7 +52,7 @@ public sealed partial class HostSession
     /// <param name="present">호출자가 미리 묶은 Present 장치다. 비어 있으면 세션 실제 장치와 R5 명시 거부로 채운다.</param>
     /// <param name="pan">호출자가 미리 묶은 Pan 장치다. 비어 있으면 세션 실제 요청과 R5·R6 명시 거부로 채운다.</param>
     /// <param name="saved">호출자가 미리 묶은 저장 카메라 장치다. 비어 있으면 R6 명시 거부로 채운다.</param>
-    /// <remarks>2026-11-26 1.050에서 DI-4d 카메라 결선용으로 추가했다. 근거: cpppj UberGumpCamera.cpp의 CommitCameraNow·CenterViewPoint·ApplyCameraFrame 결선이다. 화면 이동·뒤집기·지도 영역·소리·중심은 R5·R6에서 잇는다. 제품 미션 경로는 Pan·저장 키 폴링이 R6이므로 <see cref="BuildCameraFrameDevices"/>를 쓴다.</remarks>
+    /// <remarks>2026-11-26 1.050에서 DI-4d 카메라 결선용으로 추가했다. 근거: cpppj UberGumpCamera.cpp의 CommitCameraNow·CenterViewPoint·ApplyCameraFrame 결선이다. 제품 미션 경로는 <see cref="BuildCameraFrameDevices"/>를 쓴다.</remarks>
     public void BuildCameraDevices(RawCameraCommitHooks? commit = null, RawCameraPresentHooks? present = null, CameraPanHooks? pan = null, SavedCameraKeyHooks? saved = null)
     {
         if (_cameraCommit is not null || _cameraPresent is not null || _cameraPan is not null || _savedCamera is not null) throw new InvalidOperationException("세션 카메라 장치 중복 연결");

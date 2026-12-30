@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 TextEntryGumpNode, ConsoleGumpNode, TextEntryGumpState 등 형식이 있다.
 namespace netstorm::client {
 // VT00508e10의 +b8..108 필드다. 실제 배경/기본 Gump 주소를 그대로 상속한다.
 struct TextEntryGumpNode : GumpBackgroundNode {

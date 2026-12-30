@@ -1,6 +1,7 @@
 // 원본 Carrier.cpp의 커서 평가·강조·클릭 명령·이동 확인 음향을 현재 월드에 연결한다.
 #pragma once
 #include "o/RawCarrierMove.h"
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CarrierInputType, CarrierInputState, CarrierInputHooks 등 형식이 있다.
 namespace netstorm::client {
 // 원본 TYPE+78/+80의 현재 음향 핸들이다. 실제 TYPE 속성의 변화를 조회 시점에 읽는다.
 struct CarrierInputType {

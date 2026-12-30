@@ -22,11 +22,14 @@ const STRIDE = 76;
 
 // 소문자 16진수 문자열 ↔ 바이트 배열. (2026-11-11 WB04-E282)
 const hexBytes = (hex) => Uint8Array.from(hex.match(/../g) ?? [], (pair) => Number.parseInt(pair, 16));
+// 바이트 배열의 각 값을 두 자리 16진수로 바꿔 이어 붙인 문자열을 돌려준다.
 const bytesHex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 
 // 비정렬 DWORD 읽기/쓰기이다. (2026-11-11 WB04-E282)
 const get = (bytes, at) => (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)) >>> 0;
+// 지정 위치에 DWORD 를 little endian 으로 쓴다.
 function put(bytes, at, value) {
+    // 낮은 바이트부터 4바이트를 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) bytes[at + index] = (value >>> (index * 8)) & 255;
 }
 

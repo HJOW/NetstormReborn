@@ -41,18 +41,31 @@ const HOOK_NAMES = Object.freeze(['pathType', 'clearPath', 'unpop', 'pop', 'fall
 // blocked(0054db84: 섬 정리 전체 생략)·server(00540bc0: 섬 정리 메시지 전파)와 같은 이름의 shared* 함수(실제 Session 이 현재 전역을 빌려줌)이다.
 // 사용: 월드마다 하나를 두고 RawConstructionEffects 에 넘긴다. 값은 사용 위치마다 다시 읽는다. (2026-11-08 WB04-E135)
 export class ConstructionEffectsState {
+    // 플레이어 쌍별 동맹 관계를 담는 표이다.
     alliances = new Array(PLAYERS * PLAYERS).fill(0);
+    // 건설 실패 정리에서 쓰는 섬(island)의 TYPE 번호이다.
     islandType = 94;
+    // 섬이 없음을 나타내는 noIsland TYPE 번호이다.
     noIslandType = 157;
+    // 섬 아래 종유석(stalag) TYPE 번호이다.
     stalagType = 95;
+    // 그루터기(stump) TYPE 번호이다.
     stumpType = 96;
+    // 밀어낼 자리가 없어 막혔는지를 나타내는 상태이다.
     blocked = false;
+    // 이 쪽이 서버 역할인지 나타낸다.
     server = false;
+    // 공유 저장소의 막힘 상태를 빌리는 값이며 없으면 null 이다.
     sharedBlocked = null;
+    // 공유 섬 TYPE 번호를 빌리는 값이며 없으면 null 이다.
     sharedIslandType = null;
+    // 공유 noIsland TYPE 번호를 빌리는 값이며 없으면 null 이다.
     sharedNoIslandType = null;
+    // 공유 stalag TYPE 번호를 빌리는 값이며 없으면 null 이다.
     sharedStalagType = null;
+    // 공유 그루터기 TYPE 번호를 빌리는 값이며 없으면 null 이다.
     sharedStumpType = null;
+    // 공유 서버 여부를 빌리는 값이며 없으면 null 이다.
     sharedServer = null;
     // 밀어내지 않는 유닛인지 묻는 함수이다. 21차 캠페인의 적처럼 경로를 다시 받지 못하는 유닛에 쓴다. 없으면 원본과 같다. (2026-12-30 E3070)
     excluded = null;
@@ -81,7 +94,9 @@ function ftol(value) {
 
 // 정렬과 무관한 리틀엔디언 float 좌표를 읽는다. (2026-11-08 WB04-E135)
 const view = new DataView(new ArrayBuffer(4));
+// 정렬되지 않은 4바이트를 float 좌표로 읽으며 NaN 비트를 보존한다.
 function coordinate(raw, offset) {
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }
@@ -112,17 +127,24 @@ function validate(x, y, type) {
 // 건설 효과 몸체이다. pool(10.78 SidPool)·hash(SquidHash)·types(현재 타입 표 188칸)·spots(256×256 이상 Uint8Array)·state·hooks 는 이 객체보다 오래 살아야 하며 복사하지 않는다.
 // 사용: const effects = new RawConstructionEffects(pool, hash, types, spots, state, hooks); effects.displace(20, 21, 100, 3); effects.dropIsland(20, 21, 0x1000, 3). (2026-11-08 WB04-E135)
 export class RawConstructionEffects {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 주변 대상을 검색할 때 쓰는 해시 지도이다.
     #hash;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리가 지도 칸의 점유 상태를 조회하는 저장소이다.
     #spots;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 판본·타입 표 크기·지도 크기·필수 하위 효과를 확인한다. (2026-11-08 WB04-E135)
     constructor(pool, hash, types, spots, state, hooks) {
         if (pool?.edition !== 'patch1078') throw new TypeError('건설 효과는 10.78 SidPool 만 받습니다.');
         if (!Array.isArray(types) || types.length !== TYPE_COUNT || !(spots?.length >= MAP_SIDE * MAP_SIDE) || !state) throw new TypeError('건설 효과 자료/경계 연결 오류');
+        // 건설 효과에 필요한 훅이 모두 함수인지 확인한다.
         for (const name of HOOK_NAMES) {
             if (typeof hooks?.[name] !== 'function') throw new TypeError('건설 효과 자료/경계 연결 오류');
         }
@@ -163,12 +185,14 @@ export class RawConstructionEffects {
         const baseX = ftol(x);
         // 아래쪽 줄을 가까운 순서로, 각 줄의 x 는 오른쪽부터 발자국 폭만큼 역순으로 찾는다.
         for (let row = baseY + 1; row <= baseY + DISTANCE; row += 1) {
+            // 아래쪽 줄마다 오른쪽부터 왼쪽으로 열린 칸을 찾아 첫 위치를 돌려준다.
             for (let column = baseX; column >= baseX - record.footX; column -= 1) {
                 if (this.#open(column, row)) return { x: column, y: row };
             }
         }
         // 아래에서 못 찾으면 오른쪽 열을 가까운 순서로, y 는 아래부터 역순으로 찾는다.
         for (let column = baseX + 1; column <= baseX + DISTANCE; column += 1) {
+            // 오른쪽 열마다 아래부터 위로 열린 칸을 찾아 첫 위치를 돌려준다.
             for (let row = baseY; row >= baseY - record.footY; row -= 1) {
                 if (this.#open(column, row)) return { x: column, y: row };
             }

@@ -21,6 +21,7 @@ public sealed class RawPriestRitualActionsTests
         var codes = new List<RiftFrameCode> { new((byte)'A', (byte)'P', 1, 0), new((byte)'A', (byte)'P', 2, 0) };
         // stage마다 현재 자산의 같은 글자 구간을 구성한다. 기대 선택값을 계산하지 않는다.
         for (uint stage = 0; stage < 6; stage++)
+            // 의식 단계마다 profile까지의 프레임 코드를 만든다.
             for (uint index = 0; index <= profile; index++)
                 codes.Add(new((byte)('K' + stage), (byte)'P', (byte)(index + 1), 0));
         return new RiftTypeFrames(codes);
@@ -32,7 +33,9 @@ public sealed class RawPriestRitualActionsTests
         int count = patch ? 188 : 171;
         OriginalTypeRecord[] types = Enumerable.Range(0, count).Select(_ => new OriginalTypeRecord()).ToArray();
         uint dataSid = sid > 0 && sid < 24000 ? sid : 5;
+        // SID 5~8을 차례로 할당한다.
         for (uint number = 5; number <= 8; number++) Assert.Equal((int)number, pool.Allocate(SidAllocation.Client));
+        // 시험 대상 슬롯의 원시 바이트를 돌려준다.
         Span<byte> Raw() => pool.RawSlot((int)dataSid);
         Raw().Clear(); BinaryPrimitives.WriteUInt32LittleEndian(Raw(), 0x11010000);
         Raw()[10] = (byte)type; Raw()[11] = (byte)rawState;
@@ -64,6 +67,7 @@ public sealed class RawPriestRitualActionsTests
     public void MatchesAllNativePriestRitualRows()
     {
         int rows = 0;
+        // 관측 행마다 입력을 복원해 결과를 대조한다.
         foreach (string[] row in Rows("priestritualactions-x86.tsv"))
         {
             Assert.Equal(4, row.Length); uint[] values = row[1].Split(',').Select(N).ToArray(); Assert.Equal(8, values.Length);

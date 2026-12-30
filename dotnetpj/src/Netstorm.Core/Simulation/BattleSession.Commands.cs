@@ -2,6 +2,7 @@ using Netstorm.Assets;
 using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 BattleSession 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>게임 세션의 판정(조회)과 명령 실행.</summary>
@@ -285,7 +286,7 @@ public sealed partial class BattleSession
         return CommandResult.Ok();
     }
 
-    /// <summary>워크샾 소유권·완공·최대 단계·비용을 확인하고 생산 칸을 늘린다. 시간은 추후 원본 대조 대상이다.</summary>
+    /// <summary>워크샾 소유권·완공·최대 단계·비용을 확인하고 생산 칸을 늘린다.</summary>
     private CommandResult ExecuteUpgradeWorkshop(UpgradeWorkshopCommand command)
     {
         GameEntity? workshop = Entity(command.WorkshopId);

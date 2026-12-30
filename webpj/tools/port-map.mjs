@@ -352,14 +352,19 @@ export function checkMap(map = readMap(), units = listUnits()) {
     // 기준선 단위와 행이 일대일인지, 규칙의 이름이 실제 단위인지(오타 방지) 본다.
     if (units) {
         const expected = new Set([...units.values()].map((unit) => unit.primary));
+        // 기준선 주 단위 중 대응표에 없는 것을 오류로 기록한다.
         for (const cpp of expected) if (!seen.has(cpp)) errors.push(`기준선 단위가 대응표에 없음: ${cpp}`);
+        // 대응표에만 있고 기준선에 없는 행을 오류로 기록한다.
         for (const cpp of seen) if (!expected.has(cpp)) errors.push(`기준선에 없는 행: ${cpp}`);
         const names = new Set([...units.keys()].map((key) => path.posix.basename(key)));
+        // 분류 규칙이 가리키는 이름이 기준선 단위에 있는지 확인한다.
         for (const rule of RULES) for (const name of rule.names ?? []) if (!names.has(name)) errors.push(`규칙 ${rule.id} 의 이름 ${name} 이 기준선 단위에 없음`);
     }
     // 웹 모듈마다 대응표 web 칸이나 WEB_ONLY 에 있어야 한다.
     const mapped = new Set(map.rows.flatMap((row) => (row.web ? row.web.split(';').map((item) => item.trim()) : [])));
+    // 대응표에도 웹 전용 목록에도 없는 웹 모듈을 오류로 기록한다.
     for (const module of listWebModules()) if (!mapped.has(module) && !Object.hasOwn(WEB_ONLY, module)) errors.push(`대응도 웹 전용 표시도 없는 웹 모듈: ${module}`);
+    // 웹 전용 목록의 모듈이 대응표와 겹치지 않고 실제로 있는지 확인한다.
     for (const module of Object.keys(WEB_ONLY)) {
         if (mapped.has(module)) errors.push(`웹 전용 모듈이 대응표에도 있음: ${module}`);
         if (!fs.existsSync(path.join(REPO_ROOT, webPath(module)))) errors.push(`없는 웹 전용 모듈: ${module}`);
@@ -373,6 +378,7 @@ export function listWebModules() {
     const found = [];
     // 폴더를 깊이 우선으로 훑는다.
     const walk = (directory) => {
+        // 폴더 항목을 돌며 하위 폴더는 재귀하고 파일은 상대 경로와 해시를 모은다.
         for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
             const full = path.join(directory, entry.name);
             const relative = path.relative(path.join(REPO_ROOT, 'webpj'), full).replaceAll('\\', '/');
@@ -393,6 +399,9 @@ export function reviewedBase(file, map = readMap()) {
     return row?.base || null;
 }
 
+// 주석만 바꾼 커밋의 제목에 붙이는 표시이다. 코드가 같으므로 이식 대상 변경으로 세지 않는다. dotnetpj/tools/cpp_sync.py 도 같은 표시를 쓴다. (2026-12-30: 소스 점검의 주석 보완 커밋)
+const COMMENT_ONLY = '[주석만]';
+
 // 기준선(또는 행 base) 뒤 cpppj 변경을 모은다. 반환: { changed[], added[], removed[] }.
 //  - changed: 행 단위의 변경 { cpp, class, status, base, commits[] , verdict } — verdict 는 판정 안내(제외 분류는 ① 자동, 미이식은 이식 때 판정, 이식분은 ②/③ 판정 필요)
 //  - added: 기준선 뒤 새로 생긴 범위 안 소스(대응표에 없음), removed: HEAD 에서 사라진 기준선 단위 파일. (2026-11-06 WB02-G)
@@ -408,6 +417,7 @@ export function collectChanges(map = readMap(), units = listUnits()) {
     const removed = [...fileToKey.keys()].filter((file) => !headFiles.has(file)).sort();
     // 단위별 기준 커밋(행 base, 없으면 기준선)마다 한 번씩 git log 를 모아 부른다.
     const groups = new Map();
+    // 단위를 기준 커밋별로 묶어 git log 를 커밋당 한 번만 부르게 한다.
     for (const unit of units.values()) {
         const base = rowByKey.get(unit.key)?.base || BASELINE;
         if (!groups.has(base)) groups.set(base, []);
@@ -422,7 +432,7 @@ export function collectChanges(map = readMap(), units = listUnits()) {
         let current = null;
         // 로그 줄을 커밋 머리(@해시 제목)와 파일 이름으로 나눈다.
         for (const line of log.split('\n')) {
-            if (line.startsWith('@')) { current = line.slice(1); continue; }
+            if (line.startsWith('@')) { current = line.includes(COMMENT_ONLY) ? null : line.slice(1); continue; }
             const key = fileToKey.get(line.trim());
             if (!current || !key || !memberKeys.has(key)) continue;
             if (!perKey.has(key)) perKey.set(key, new Set());
@@ -469,11 +479,14 @@ function main(argv) {
     console.log(`대응표 ${map.rows.length}행 (기준선 ${BASELINE} 단위 ${units.size}개), 오류 ${errors.length}개`);
     console.log(`분류: ${CLASSES.map((name) => `${name} ${counts.class[name] ?? 0}`).join(', ')}`);
     console.log(`상태: ${STATUSES.map((name) => `${name} ${counts.status[name] ?? 0}`).join(', ')}`);
+    // 대응표 검사 오류를 모두 출력한다.
     for (const error of errors) console.log(`오류\t${error}`);
     const changes = collectChanges(map, units);
     // 기준선(또는 행 base) 뒤 변경을 출력한다.
     for (const item of changes.changed) console.log(`cpppj 변경\t${item.cpp}\t${item.class}/${item.status}\t${item.base} 이후 ${item.commits.length}커밋\t${item.verdict}\t${item.commits.join(' | ')}`);
+    // 기준선 뒤 새로 생긴 cpppj 파일을 출력한다.
     for (const file of changes.added) console.log(`새 파일\t${file}\t기준선 뒤 추가(대응표 밖, 재기준선 때 등록)`);
+    // HEAD 에서 삭제된 파일을 출력한다.
     for (const file of changes.removed) console.log(`삭제\t${file}\tHEAD 에 없음`);
     if (changes.changed.length + changes.added.length + changes.removed.length === 0) console.log('기준선(행 base) 뒤 cpppj 변경 없음');
     return errors.length > 0 ? 1 : 0;

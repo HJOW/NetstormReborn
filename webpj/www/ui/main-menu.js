@@ -297,6 +297,7 @@ export class MainMenuScreen {
 
     // 키보드로 펼침 메뉴의 한 행을 누르거나, 단계 level 부터 닫는다(접근성 층). (2026-12-30 WB04-E3074)
     activatePopup(level, row) { this._usePopup((popup) => popup.activate(level, row)); }
+    // 펼침 메뉴를 지정한 단계부터 닫는다.
     closePopupLevel(level) { this._usePopup((popup) => popup.closeLevel(level)); }
 
     // 포인터 이동을 처리한다. 붙잡힌 버튼은 포인터가 안에 있을 때만 눌린 모양을 보인다.

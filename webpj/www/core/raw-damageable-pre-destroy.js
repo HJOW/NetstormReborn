@@ -43,6 +43,7 @@ function read(raw, offset, width) {
 
 // raw 좌표 float 를 비트 그대로 읽는다. (2026-11-10 WB04-E251)
 const floatView = new DataView(new ArrayBuffer(4));
+// 객체의 offset 위치에 저장된 float 좌표를 비트 그대로 읽는다.
 function coordinate(raw, offset) {
     floatView.setUint32(0, read(raw, offset, 4), true);
     return floatView.getFloat32(0, true);
@@ -68,6 +69,7 @@ export class DamageablePreDestroyState {
     priestType = 158;
     #shared = null;
 
+    // 사제 TYPE 을 함께 쓰는 { value } 상자를 연결하거나 null 로 해제한다.
     bindPriestType(owner) {
         if (owner !== null && (typeof owner !== 'object' || !('value' in owner))) throw new TypeError('Damageable 사제 TYPE 공유 소유자는 { value } 여야 합니다.');
         this.#shared = owner;
@@ -77,13 +79,20 @@ export class DamageablePreDestroyState {
     get currentPriestType() { return this.#shared ? this.#shared.value >>> 0 : this.priestType >>> 0; }
 }
 
+// 삭제 전처리에 반드시 연결해야 하는 훅 이름 목록이다.
 const REQUIRED_HOOKS = Object.freeze(['collapse', 'explosion', 'sound', 'releaseContained', 'validateBase', 'base']);
 
+// Damageable 의 붕괴·해방 소리와 공통 삭제를 처리하는 클래스이다.
 export class RawDamageablePreDestroy {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 애시드 울타리가 지도 칸의 점유 상태를 조회하는 저장소이다.
     #spots;
+    // 생산 시설 등을 찾을 때 finder 가 공유하는 상태 저장소이다.
     #finderState;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
     // 명시 실제 Native owner 의 선택이며 독립 typed 의 기존 계약은 기본 false 이다.
     #nativeBody = false;

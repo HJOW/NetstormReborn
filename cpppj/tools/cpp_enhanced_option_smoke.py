@@ -10,13 +10,16 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+# 저장소 루트 경로이다.
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 sys.path.insert(0, str(ROOT / 'dotnetpj/tools'))
 from l4a_mission_batch import entry_steps  # 시작 대화를 닫는 진입 대본은 L2 도구와 같다.
 from nscfg import decode_file  # options.cfg의 난독화를 푼다.
 
+# 옵션 화면에서 누르고 표시 여부를 확인하는 향상된 에셋 옵션 행의 글자다.
 ROW = 'Use Enhanced Assets'
+# 시험용 사용자 폴더의 options.cfg에 써 넣는 기본 설정 문자열이다.
 BASE = 'SCREENW=1920;SCREENH=1080;autoDemo=0;tellTips=0;intro=1;WelcomeGiven=1;currentLanguage=english'
 
 
@@ -34,6 +37,7 @@ def play(args, name, steps, user, frames, extra=(), pack=None):
     return folder, text
 
 
+# 저장 폴더의 화면 캡처 BMP를 읽어 차이를 비교할 수 있는 정수 RGB 배열로 돌려준다.
 def shot(folder, name): return np.asarray(Image.open(folder / f'{name}.bmp').convert('RGB')).astype(int)
 
 
@@ -77,6 +81,7 @@ def main():
     broken = args.out / 'broken-pack'; shutil.copytree(args.game.parent / 'enhanced/pack-2x', broken)
     data = bytearray((broken / 'shapes.nsep').read_bytes()); data[-2] ^= 1; (broken / 'shapes.nsep').write_bytes(data)
     options = [(30, *out('off')), (34, 'click', 'Options'), (44, 'report', 'options')]
+    # 손상된 묶음과 묶음 없음 두 경우를 실행해 원본 그림이 나오고 옵션 행이 숨는지 확인한다.
     for name, pack in (('broken', broken), ('missing', args.out / 'no-pack')):
         folder3, text = play(args, name, options, user, 50, pack=pack)
         assert (shot(folder, 'off') == shot(folder3, 'off')).all(), f'{name}: 원본 그림과 다름'; assert ROW not in (folder3 / 'report.tsv').read_text(encoding='utf-8'), f'{name}: 옵션 행이 보임'

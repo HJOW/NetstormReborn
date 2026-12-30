@@ -5,6 +5,7 @@
 #include <optional>
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpLifetimeState, GumpOverlayParentHooks, GumpLifetimeHooks 등 형식이 있다.
 namespace netstorm::client {
 // 원본의 고정 크기 idle/overlay/삭제/dialog 표와 현재 삭제 전역이다.
 // CD의 idle 표는 앞 80칸만 사용한다. override 포인터는 collection.overrideHead와 공유한다.
@@ -79,6 +80,7 @@ public:
 private:
     // 유효 노드와 판본별 idle 표 길이를 조회한다. 잘못된 토큰은 호스트 예외로 거부한다.
     GumpCreateNode& Node(std::uint32_t token) const;
+    // 현재 판본의 idle 등록 표 길이를 돌려준다.
     std::size_t IdleSize() const;
     // 링크 순환을 거부하면서 next를 호출 전에 보관하는 자식 우선 재귀를 유지한다.
     void Recurse(std::uint32_t token,bool destroy,std::vector<std::uint32_t>& active) const;

@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
+// main 프로세스의 권한 요청 판정 정책을 만드는 함수이다.
 const { makePermissionPolicy } = createRequire(import.meta.url)('../main/permission-policy.js');
 
 // 동일한 창을 지정한 실제 Electron 콜백 모양으로 결과를 읽는다.

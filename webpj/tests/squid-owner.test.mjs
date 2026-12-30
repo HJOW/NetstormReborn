@@ -33,6 +33,7 @@ function failed(action) {
 
 // 풀과 장부를 한 번 만들고 genus 값마다 타입 표가 다른 SquidOwner 를 만들어 두는 장면이다. (2026-11-08 WB04-E2)
 class Scene {
+    // 풀·장부·소유자 모드를 만드는 장면 초기화이다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.bookkeeping = new SquidPostPopState();
@@ -57,6 +58,7 @@ class Scene {
 test('SquidOwner: 원본10.78 소유자 지정 행(작업장 목록·stale 꼬리·슬롯 체크섬)', { skip: !rows && '원본 fixture 없음' }, () => {
     const scene = new Scene();
     let count = 0;
+    // 소유자 지정 관측 행마다 모드 값을 설정해 재생한다.
     for (const row of rows) {
         assert.equal(row.length, 14);
         scene.mode.fort = Number(row[2]) !== 0;
@@ -73,6 +75,7 @@ test('SquidOwner: 원본10.78 소유자 지정 행(작업장 목록·stale 꼬�
         const lists = row[10].split('|');
         assert.equal(lists.length, OWNERS);
         const stale = Array.from({ length: OWNERS }, () => []);
+        // 소유자별 목록의 저장 항목을 행의 입력으로 채운다.
         for (let owner = 0; owner < OWNERS; owner += 1) {
             const [capacity, used, items] = lists[owner].split(':');
             const entries = items.split(',');
@@ -89,6 +92,7 @@ test('SquidOwner: 원본10.78 소유자 지정 행(작업장 목록·stale 꼬�
         scene.forGenus(Number(row[5])).set(TARGET, Number(row[9]));
         // 결과: 소유자 BYTE, 소유자마다 "개수:저장 칸 전체", 슬롯 Adler-32.
         const actual = [];
+        // 소유자별 목록의 개수와 저장 칸을 문자열로 모은다.
         for (let owner = 0; owner < OWNERS; owner += 1) {
             const list = scene.bookkeeping.ownerFactories[owner];
             actual.push(`${list.readCount()}:${[...list.entries, ...stale[owner]].join(',')}`);

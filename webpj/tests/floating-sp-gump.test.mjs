@@ -13,9 +13,11 @@ function scene(options = {}) {
     const hooks = { node: (token) => nodes.get(token), now: () => { log.push(['now']); return clock.value; }, allocate: (bytes) => { log.push(['allocate', bytes]); return options.allocated ?? 7; },
         constructText: record('construct'), clearText: record('clear'), fitText: record('fit'), kill: record('kill'), styledText: record('styled'), idle: record('idle'), redraw: record('redraw'), attach: record('attach'),
         reference: record('reference'), deleteText: (token, flags) => { log.push(['delete', token, flags]); return 1234; } };
+    // 옵션의 omit에 적힌 콜백을 지워 누락 상황을 만든다.
     for (const key of options.omit ?? []) delete hooks[key];
     const sp = new FloatingSpGump(create, hooks); return { create, nodes, log, clock, on, hooks, sp, node: nodes.get(7) };
 }
+// 호출 기록에서 각 항목의 이름만 뽑아낸다.
 const names = (log) => log.map((entry) => entry[0]);
 
 test('노드 기본값: 추가 필드(속도/가속도/패딩/직전 시각)는 모두 0 이다', () => {
@@ -23,6 +25,7 @@ test('노드 기본값: 추가 필드(속도/가속도/패딩/직전 시각)는 
 });
 
 test('생성자: 필수 연결이 하나라도 없으면 거부하고 reference 만 선택이다', () => {
+    // 필수 콜백을 하나씩 빼면 생성자가 TypeError를 내는지 확인한다.
     const s = scene(); for (const name of ['node', 'now', 'allocate', 'constructText', 'clearText', 'fitText', 'styledText', 'idle', 'redraw', 'kill', 'attach', 'deleteText']) { const hooks = { ...s.hooks }; delete hooks[name]; assert.throws(() => new FloatingSpGump(s.create, hooks), (error) => error instanceof TypeError && /실제 Gump\/시계 연결 필요/.test(error.message), name); }
     const hooks = { ...s.hooks }; delete hooks.reference; assert.doesNotThrow(() => new FloatingSpGump(s.create, hooks));
 });
@@ -37,6 +40,7 @@ test('construct: 한 줄 생성→가상 표/시각 0/가속도/속도 0→Clear
     s.log.length = 0; s.sp.construct(7, 0xffffffff, 1); assert.equal(s.log[2][2], '~3~E~y-1~[IfortGump.3]');
     // 생성 중 각 콜백은 시각 0/속도 0 을 본다(생성 직후 0 으로 쓰고 마지막에 현재 시각을 쓴다).
     const seen = []; s.node.stamp = 99; s.node.velocity = 7; for (const name of ['clear', 'styled', 'fit', 'idle']) s.on[name] = () => seen.push([name, s.node.stamp, s.node.velocity]); s.sp.construct(7, 1, 1);
+    // 생성 콜백에서 시험용으로 걸어 둔 감시 함수를 모두 해제한다.
     assert.deepEqual(seen, [['clear', 0, 0], ['styled', 0, 0], ['fit', 0, 0], ['idle', 0, 0]]); for (const name of ['clear', 'styled', 'fit', 'idle']) s.on[name] = null;
     // 생성 중 stamp 는 한 줄 생성 직후 0 이다(생성자 콜백이 쓴 값은 덮어쓴다).
     s.on.construct = () => { s.node.stamp = 55; s.node.velocity = 9; }; s.sp.construct(7, 1, 1); assert.deepEqual([s.node.velocity, s.node.stamp], [0, 12.75]);

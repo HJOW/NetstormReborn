@@ -19,6 +19,7 @@ const CLIENT_KILL = 0x10;
 
 // Kernel 이 소유하는 불꽃 꼬리 프로세스이다. bridge 는 시스템이 만든 내부 연결이다. (2026-11-09 WB04-E195)
 export class FieryTailVisualProcess extends SquidProcess {
+    // 프로세스의 실행·그리기·반납을 시스템에 전달하는 연결이다.
     #bridge;
 
     // 파생 필드 초기화 완료 표시는 시스템 add 가 마지막에 세운다. (2026-11-09 WB04-E195)
@@ -47,11 +48,17 @@ export class FieryTailVisualProcess extends SquidProcess {
 
 // 같은 공통 registry/Host/Kernel·난수와 실제 불꽃 꼬리 수명을 묶는 시스템이다. (2026-11-09 WB04-E195)
 export class FieryTailVisualSystem {
+    // 다른 효과와 함께 쓰는 공통 표시 목록이다.
     #rendering;
+    // 불길 생성과 갱신에 쓰는 난수기이다.
     #random;
+    // 분해 프레임 계산에 쓰는 현재 화면·프레임 상태이다.
     #frame;
+    // 불길 입자를 그릴 때 쓰는 색표이다.
     #palette;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
+    // EvilRay 의 생성과 소멸 수명을 처리하는 몸체 객체이다.
     #lifetime;
     // 토큰 → 프로세스(실제 소유권은 pending 또는 Kernel)이다.
     #processes = new Map();
@@ -171,6 +178,7 @@ export class FieryTailVisualSystem {
 
     // 각 삭제가 조회를 지우므로 매번 현재 첫 항목을 다시 읽는다(C++ 소멸자). (2026-11-09 WB04-E195)
     dispose() {
+        // 남은 프로세스가 없을 때까지 첫 객체를 Host에서 삭제한다.
         while (this.#processes.size) this.#rendering.host.kill(this.#processes.values().next().value, CLIENT_KILL);
     }
 }

@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiDropEvaluation 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Signed, Ftol 등.
 namespace {
 constexpr float kDistanceValue=1000.0F; //PE00501480의원본float부족좌표점수기준이다.
 constexpr std::size_t kDryStride=12; //ae4의각기록은x/y float와TYPE DWORD다.

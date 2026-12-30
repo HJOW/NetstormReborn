@@ -155,6 +155,7 @@ export class RawCampaignSessionRitual {
         o.daisRegular = new RawDaisRegular(c.pool, c.hash, c.types, c.frames, o.templeRitual, o.runePostPop, o.priests.carrier, c.processes, o.ritualLookup, o.motion.paths.starter, state, this.daisHooks);
         this.sacrificeHooks = {
             allowed: (dais, priest) => { this.#live(); o.runtimeModules.prepareRitual(); return o.daisRegular.canBridge(dais, priest); },
+            // parent 내용물 중 해당 TYPE 의 index 번째를 건너뛰고 세며 조건에 따라 제거한다.
             remove: (parent, type, index, remove) => { this.#live(); const finder = new RawContainedFinder(c.pool, o.contentFinder); for (let sid = finder.begin(parent); sid; sid = finder.next()) { const raw = c.pool.slot(sid); if ((raw[18] | (raw[19] << 8)) !== type) continue; if (!index) { if (!remove) return; if (c.pool.isServer || (sid > 4 && sid < c.pool.layout.serverFirst)) o.world.destroy(sid, 0); } index = (index - 1) >>> 0; } },
             command: (dais, priest, current) => { this.#live(); o.runtimeModules.prepareRitual(); o.daisRegular.bridgeCommand(dais, priest, current); },
             music: (name) => { this.#live(); if (!o.services.requestMusic) throw new Error('희생 의식 실제 음악 요청 미연결'); o.services.requestMusic(name); },

@@ -1,6 +1,7 @@
 // cpppj/src/client/RawCampaignPanic.inc의 사제 대피 조립이다.
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>중립 사제 대피(기도 중 대피 명령·중립 회복·중립 도착)를 같은 월드의 실제 장치에 잇는다.</summary>

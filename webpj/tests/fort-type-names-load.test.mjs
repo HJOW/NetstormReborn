@@ -37,10 +37,12 @@ class TypesDevices {
             const fields = this.streams[index], bytes = this.data[index]; put(fields, 0, present ? DATA[index] : 0); put(fields, 4, position); put(fields, 8, end); put(fields, 12, BUFFER_BYTES);
             // count/hash 바깥 주변 패딩도 원본과 같다.
             for (let at = 0; at < bytes.length; at += 1) bytes[at] = 0xa0 + at + index * 7;
+            // 블록을 구별되는 패턴으로 채우고 범위 안이면 저장 개수와 타입 해시를 써 넣는다.
             if (position < BUFFER_BYTES) { bytes[position] = stored; for (let number = 0; number < stored; number += 1) { const target = position + 1 + number * 4; if (target + 4 <= BUFFER_BYTES) put(bytes, target, hashes(mode)[(number + index) % 4]); } }
         }
         // 초기 변환표와 TYPE 이름의 미작성 주변 바이트를 비영으로 구별한다.
         for (const [index, block] of this.blocks.entries()) for (let at = 0; at < block.length; at += 1) block[at] = 0x60 + (index + 1) * 11 + at;
+        // 타입 이름 버퍼를 0xa7로 채운 뒤 입력 이름을 써 넣는다.
         for (const [index, name] of this.names.entries()) { name.fill(0xa7); inputName(name, NAMES[index % NAMES.length]); }
     }
     // 같은 현재 전역의 getter/setter를 매번 빌린다.

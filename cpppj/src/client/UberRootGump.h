@@ -2,6 +2,7 @@
 #pragma once
 #include "client/HudDock.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 UberRootNode, UberRootHooks, UberRootGump 형식이 있다.
 namespace netstorm::client {
 // 004c7160의0xc8BYTE 본체다. 같은 기본 주소에 실제 자식 포인터를 보관한다.
 struct UberRootNode:GumpCreateNode {

@@ -18,6 +18,7 @@ std::string DisplayParentHex(std::string_view text) { // 원문 식/파일의 AS
 
 //696개 전체 부모 출력의 raw/타입필드/전역/모든 효과와 진단 중단을 비교한다.
 namespace { // 두 시점의 관측은 같은 순수 부모를 다른 명시 번호 장치로 재생한다.
+// 표시 부모 fixture를 재생해 raw·타입 필드·전역·효과를 대조한다.
 void CompareDisplayParentFixture(const char* fixture,bool actualNumber) {
     std::size_t count{}; // 실제 원문 고유 행 수다.
     for (const auto& row:LoadFixture(fixture).rows) { // 보호 PE나 게임을 실행하지 않고 최초 관측만 읽는다.
@@ -38,6 +39,7 @@ void CompareDisplayParentFixture(const char* fixture,bool actualNumber) {
         try { RunRawSquidDisplayParent(raw,RawCheckingFlag{checking},hooks); } catch (const std::runtime_error& error) { if (std::string_view(error.what())!="명시 진단 중단") throw;outcome="assertion"; }
         std::string fields; // 두 현재 TYPE의 네 필드를 원문 순서로 직렬화한다.
         for (const auto& type:types) { // 타입 주소별 전체 비교 필드를 보존한다.
+            // 타입마다 header, 플래그, 개수, 적재 여부를 콤마로 이어 붙인다.
             for (const auto value:{std::bit_cast<std::uint32_t>(type.header),type.flags,std::bit_cast<std::uint32_t>(type.count),type.loaded ? 1U : 0U}) fields+=(fields.empty() ? "" : ",")+std::to_string(value);
         }
         CHECK(trace==row[1]);CHECK(Hex(raw)==row[2]);CHECK(fields==row[3]);CHECK(checking==Number(row[4]));CHECK(outcome==row[5]);++count;

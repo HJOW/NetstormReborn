@@ -5,6 +5,7 @@
 #include "o/RawSquidNeighbors.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IslandLifecycleHooks, RawIslandLifecycle 형식이 있다.
 namespace netstorm::o {
 // 섬 받침 preDestroy가 둘레 다리의 지연 낙하 예약을 건너뛰는 삭제 flags 비트다(원본 `flags & 0x1000`).
 inline constexpr std::uint32_t kIslandDestroyKeepsBridges = 0x1000;

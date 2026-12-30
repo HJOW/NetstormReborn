@@ -26,6 +26,7 @@ void ConnectCarrierDrop() {
     // ProcessFinder는반환전에next를보존하고현재type51만요청쪽에서통지한다.
     hooks.attached=[this](Sid parent,const std::function<void(Sid)>& visit) {
         Sid current{static_cast<std::uint16_t>(Read(core.pool.Slot(parent),6))};std::vector<bool> visited(core.pool.Capacity());
+        // 부모에 부착된 객체 사슬을 따라가며 순환을 검사하고 객체마다 visit를 호출한다.
         while (current.value) {
             if (current.value>=visited.size() || visited[current.value]) throw std::logic_error("Cast/Drop 부착체인손상");visited[current.value]=true;const auto raw=core.pool.Slot(current);const Sid next{static_cast<std::uint16_t>(raw[4]|(std::uint16_t(raw[5])<<8))};if (raw[10]<70) visit(current);current=next;
         }

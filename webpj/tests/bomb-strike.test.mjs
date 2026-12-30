@@ -25,12 +25,19 @@ const STRIKE_SLOTS = [0, 50, 51, 60, 70];
 
 // 제품 계산과 구별되는 독립 raw/TYPE·큰 효과 입력 장면이다. 같은 types/state 객체를 제자리에서 갱신한다(몸체가 참조를 빌린다). (2026-11-08 WB04-E54)
 class StrikeScene {
+    // 폭발 시험 장면이 쓰는 클라이언트 SidPool 이다.
     pool = new SidPool(24000, { server: false });
+    // 188개 TYPE 의 플래그와 발자국 크기를 담는 타입 표이다.
     types = Array.from({ length: 188 }, () => ({ flags1: 0, flags2: 0, footX: 0, footY: 0 }));
+    // 직접 피해 주문이 소비하는 공유 게임 난수기이다.
     random = new GameRandom();
+    // 피해 주문이 참조하는 boss 값과 특수·효과 타입 번호이다.
     state = { boss: 0, specialType: 138, firstEffectType: 174, hailEffectType: 177 };
+    // 현재 관측 행에서 읽은 입력 DWORD 목록이다.
     input = [];
+    // 호출된 외부 효과를 순서대로 이어 적는 기록 문자열이다.
     trace = '';
+    // project 장치가 호출된 횟수를 센다.
     projects = 0;
 
     // 슬롯의 쓰기 가능한 50바이트이다.
@@ -54,6 +61,7 @@ class StrikeScene {
         this.input = text.split(',').map(unsigned);
         assert.equal(this.input.length, 20);
         const input = this.input;
+        // 모든 TYPE 의 플래그와 발자국을 0 으로 초기화한다.
         for (let index = 0; index < this.types.length; index += 1) this.types[index] = { flags1: 0, flags2: 0, footX: 0, footY: 0 };
         // 원문의 전체 관측 슬롯을 매 입력 초기화한다.
         for (const sid of STRIKE_SLOTS) this.raw(sid).fill(0);
@@ -96,6 +104,7 @@ class StrikeScene {
     hooks() {
         const input = this.input;
         const target = () => input[8] & 0xffff;
+        // 지정한 슬롯의 좌표를 (200, 201)의 큰 값으로 옮긴다.
         const bigPosition = (sid) => {
             put(this.raw(sid), 14, floatToBits(200.0), 4);
             put(this.raw(sid), 18, floatToBits(201.0), 4);

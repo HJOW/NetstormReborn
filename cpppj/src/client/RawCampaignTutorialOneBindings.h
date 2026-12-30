@@ -3,6 +3,7 @@
 #include "client/RawCampaignMissionStartBindings.h"
 #include <array>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CampaignTutorialOneEffects, RawCampaignTutorialOneBindings 형식이 있다.
 namespace netstorm::client {
 // 화면 루프와 실제 입력이 함께 읽는 현재 UI/시계 소비자다.
 struct CampaignTutorialOneEffects {

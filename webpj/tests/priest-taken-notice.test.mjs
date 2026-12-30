@@ -19,6 +19,7 @@ function throws(action) {
 // 호출 순서를 기록하는 장면이다: 현재 소유자(raw +34)와 로컬 소유자·기한 표·시계를 입력으로 받는다. (2026-11-08 WB04-E68)
 function noticeScene({ owner, local, deadlines = new Array(9).fill(0), clocks = [100, 200] }) {
     const pool = new SidPool(24000, { server: false });
+    // SID 5부터 부모까지 차례로 확보한다.
     for (let id = 5; id <= PARENT; id += 1) pool.allocate(2);
     pool.allocated(PARENT)[34] = owner;
     const scene = { pool, local, deadlines, events: [], clocks: [...clocks] };

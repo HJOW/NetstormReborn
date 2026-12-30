@@ -5,7 +5,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 StoneButtonGump 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: AddSize.
 namespace {
 // 원본 돌 버튼 가상 표와 배경 요청 크기다. PE 주소는 근거용 식별자다.
 constexpr std::uint32_t kPatchStoneVtable=0x503898,kCdStoneVtable=0x501828;

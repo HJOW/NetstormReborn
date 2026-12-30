@@ -5,7 +5,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCursorPreviews 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, Read, Put 등.
 namespace {
 // 도달한 실제 효과의 누락을 성공 기본값으로 대체하지 않는다.
 template<class T> const T& Need(const T& effect) { if (!effect) throw std::logic_error("커서 미리보기 의존 동작 누락");return effect; }

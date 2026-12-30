@@ -7,7 +7,7 @@ import json
 import re
 from pathlib import Path
 
-# 작업 루트와 이번 단위의 근거 파일이다. 후속 단위의 관찰을 여기에 합산하지 않는다.
+# 작업 루트와 이 도구의 근거 파일이다. 다른 분석의 관찰을 여기에 합산하지 않는다.
 ROOT=Path(__file__).resolve().parent.parent
 REPORT=ROOT/'cpppj/run4.json'
 # 원본 입력 수는 fixture의 행 수에서 읽으며 완료·접두·기존 회귀는 별도로 기록한다.
@@ -46,14 +46,17 @@ def generate():
     for name in ('pathstart','gunanimation','assetregular','regionpaint'):
         path=ROOT/f'cpppj/{name}.json';data=json.loads(path.read_text(encoding='utf-8'))
         if data.get('host')!='HJOW-Athlon':raise RuntimeError(f'원본 관찰 PC 불일치: {name}')
+        # 하위 관찰 보고서의 파일 SHA가 현재 바이트와 같은지 확인한다.
         for source,expected in data['files'].items():
             if digest(ROOT/source)!=expected:raise RuntimeError(f'하위 SHA 불일치: {source}')
         paths.append(path)
     # 새 기능/검사 및 기존 몸체를 공유한 lineage의 최신 파일을 같은 결과에 고정한다.
     for name in ('pathruntime','movement-mapper'):
         paths.append(ROOT/f'cpppj/{name}-lineage.json')
+    # 이 단위의 검사 소스 파일들을 근거 파일 목록에 넣는다.
     for name in ('RawPathStartTests','GunAnimationTests','AssetRegularTests','RegionPaintTests'):
         paths.append(ROOT/f'cpppj/tests/{name}.cpp')
+    # 빌드된 두 실행 파일을 근거 파일 목록에 넣는다.
     for name in ('netstorm_tests.exe','Netstorm.exe'):
         paths.append(ROOT/f'cpppj/build/bin/Release/{name}')
     paths.append(ROOT/'extracted/run4-build-final.log')
@@ -70,6 +73,7 @@ def generate():
 def verify():
     """이 작업 단위의 최종 바이트와 실제 실행 로그 요약이 현재 기록과 같은지 확인한다."""
     data=json.loads(REPORT.read_text(encoding='utf-8'))
+    # 보고서의 파일마다 현재 SHA를 대조해 다르면 실패시킨다.
     for name,expected in data['files'].items():
         if digest(ROOT/name)!=expected:raise RuntimeError(f'단위 SHA 불일치: {name}')
     if test_count(ROOT/'extracted/run4-all-final.log')!=data['all_tests']:raise RuntimeError('전체 검사 수 불일치')

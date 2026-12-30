@@ -3,7 +3,9 @@
 #include "o/SidPool.h"
 #include <array>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다.
 namespace netstorm::o { struct BridgeConnectState; }
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CursorPreviewSource 형식이 있다.
 namespace netstorm::client {
 struct CursorDropState; // 잠금·선택 타입·플레이어·좌표를 소유하는 실제 커서 상태다.
 struct CursorLifecycleState; // 부모·임시 SID 목록·비용과 경고 치수를 소유한다.

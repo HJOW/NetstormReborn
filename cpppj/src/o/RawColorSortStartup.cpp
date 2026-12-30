@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 InitializeColorSortGradient, InitializeColorSort 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: SearchVtable.
 namespace {
 constexpr double kGray=std::bit_cast<double>(std::uint64_t{0x3fcb9b9b9b9b9b9c}),kWidth=2.4; //원문00506698/00503678의정확한double입력이다.
 // 같은 검색객체의 첫 DWORD만 little endian vtable로 쓴다.
@@ -13,6 +15,7 @@ void SearchVtable(std::span<std::uint8_t> memory) {
     for (std::size_t index=0;index<4;++index) memory[index]=static_cast<std::uint8_t>(value>>(index*8)); //인접미작성BYTE는보존한다.
 }
 }
+// 기존 색 정렬 gradient를 해제하고 새로 할당해 현재 색 개수로 초기화한다.
 void InitializeColorSortGradient(ColorSortStartupGlobals globals,const ColorSortStartupHooks& hooks) {
     if (globals.gradient!=0) { hooks.release(globals.gradient);globals.gradient=0; }
     const auto allocated=hooks.allocate(0x5020); //할당callback뒤에만현재count를읽는다.
@@ -21,6 +24,7 @@ void InitializeColorSortGradient(ColorSortStartupGlobals globals,const ColorSort
         globals.gradient=hooks.constructGradient(allocated,{kGray,kGray,kGray},{1.0,0.0,0.0},count,kWidth);
     } else globals.gradient=0;
 }
+// 팔레트 적재를 확인하고 기존 색 정렬 객체를 해제한 뒤 새로 할당해 구성한다.
 void InitializeColorSort(std::uint32_t logical,ColorSortStartupGlobals globals,const ColorSortStartupHooks& hooks) {
     if (globals.paletteLoaded==0) hooks.assertion(451);
     if (globals.primary!=0) { hooks.release(globals.primary);globals.primary=0; }

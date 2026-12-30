@@ -12,6 +12,7 @@ import { receiveRitualChoice, RITUAL_CHOICE_MIN_PACKET } from '../www/core/raw-r
 
 // 슬롯 WORD/DWORD 를 읽고 쓰는 보조이다. (2026-11-13 WB04-E366)
 const word = (raw, at) => raw[at] | (raw[at + 1] << 8);
+// raw 의 at 위치에 16비트 값을 little endian 으로 쓴다.
 const putWord = (raw, at, value) => { raw[at] = value & 0xff; raw[at + 1] = (value >>> 8) & 0xff; };
 
 // 6b 패킷을 만든다: 앞 4바이트는 무관한 쓰레기 값, [4..5] 부모, [6..9] 종류이다. (2026-11-13 WB04-E366)
@@ -51,6 +52,7 @@ function scene(children = []) {
             putWord(pool.physical(owner), 6, sid);
         },
     });
+    // 가상 삭제를 흉내 내 부모 형제 체인에서 SID 를 빼고 슬롯을 비운다.
     const destroy = (sid, flags) => {
         events.push(`D:${sid}:${flags}`);
         // 가상 삭제는 부모 체인에서 해당 SID 를 풀고 슬롯을 비운다(다음 링크도 지운다).
@@ -74,6 +76,7 @@ const rejects = (action, type, pattern) => assert.throws(action, (error) => erro
 // 이 부모의 현재 종속 목록 SID 배열이다. (2026-11-13 WB04-E366)
 function chain(pool, parent) {
     const result = [];
+    // 부모의 자식 head 부터 형제 링크를 따라 SID 를 모은다.
     for (let sid = word(pool.slot(parent), 6); sid; sid = word(pool.slot(sid), 4)) result.push(sid);
     return result;
 }
@@ -101,6 +104,7 @@ test('판본·동일 풀·길이 계약을 어기면 아무 것도 건드리기 
 });
 
 test('정확히 10바이트와 더 긴 패킷은 받는다', () => {
+    // 10바이트 이상인 패킷은 정상 처리되는지 확인한다.
     for (const size of [10, 11, 64]) {
         const world = scene();
         receiveRitualChoice(world.pool, world.state, world.create, packetOf(world.parent, 0x1234, size), world.destroy);

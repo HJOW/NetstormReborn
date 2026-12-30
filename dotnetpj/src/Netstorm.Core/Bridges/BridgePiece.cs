@@ -1,3 +1,4 @@
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 PlacedBridgeCell, BridgePiece 형식이 있다.
 namespace Netstorm.Core.Bridges;
 
 /// <summary>회전을 적용한 다리 조각의 한 칸: 조각 왼쪽 위 기준 칸 위치와 모양</summary>
@@ -74,6 +75,7 @@ public sealed class BridgePiece
         // 원본 모양의 각 칸을 회전 뒤 위치로 옮기고 방향 글자도 같은 만큼 돌린다
         for (int y = 0; y < h; y++)
         {
+            // 회전한 조각의 칸을 열 순서로 훑는다.
             for (int x = 0; x < w; x++)
             {
                 BridgeCell? source = Pattern.CellAt(x, y);

@@ -41,6 +41,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 새 타입 표와 프레임 표이다. (2026-11-09 WB04-E152)
 const makeTypes = () => Array.from({ length: TYPE_COUNT }, () => ({ flags1: 0, flags2: 0, footX: 0, footY: 0, group: 0, maxHitPoints: 0 }));
+// TYPE 마다 빈 프레임 목록과 기본 프레임 0을 가진 프레임 표를 만든다.
 const makeFrames = () => Array.from({ length: TYPE_COUNT }, () => ({ frames: [], defaultFrame: 0 }));
 
 // 다섯 지도 입력을 만든다. 원본 실행기에 공급한 주기와 같고 비대칭 주기로 x/y 전치와 경계 칸을 구별한다. (2026-11-09 WB04-E152)

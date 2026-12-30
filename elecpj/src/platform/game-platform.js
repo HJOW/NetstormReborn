@@ -68,6 +68,7 @@ export function createElectronPlatform(host = electronHost(), { createUpscaler =
     // GPU 손실은 현재 그리기가 끝난 뒤 같은 앱 수명의 일반 화면으로 복구한다.
     const createOutput = (app, document) => {
         let output;
+        // 업스케일 실패를 알리고 큰 해상도면 기본 표시로 되돌리는 함수이다.
         const reportOutput = error => {
             report('upscale', error, { state: app.state }, '업스케일을 사용할 수 없어 기본 표시로 전환합니다.');
             if (display['display.currentSize']().width <= 1280) return;

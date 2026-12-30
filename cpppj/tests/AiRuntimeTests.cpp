@@ -5,6 +5,7 @@
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
 
+// 이 파일 안에서만 쓰는 도우미다: RuntimeScene.
 namespace {
 // 원문16진수입력과출력을BYTE로복원한다.
 std::vector<std::uint8_t> Bytes(std::string_view text) { std::vector<std::uint8_t> raw;for (std::size_t index=0;index<text.size();index+=2) raw.push_back(static_cast<std::uint8_t>(std::stoul(std::string(text.substr(index,2)),nullptr,16)));return raw; } //한쌍당한BYTE다.

@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using Netstorm.Assets;
 
+// 화면 확대 필터의 네임스페이스다. 이 파일에는 SourcePicture, SourceGif, SourceAssets 형식이 있다.
 namespace Netstorm.Upscale;
 
 /// <summary>원본 그림 하나(셰이프 프레임 또는 커서)와 배율 1 좌표다.</summary>
@@ -98,6 +99,7 @@ public sealed class SourceAssets
         if (!GameDataLocator.IsDataDirectory(dataDirectory)) throw new DirectoryNotFoundException("게임 데이터 폴더가 아닙니다: " + dataDirectory);
         var fileSystem = GameFileSystem.Open(dataDirectory);
         var files = new SortedDictionary<string, PackFile>(StringComparer.Ordinal);
+        // 원본 파일을 읽고 해시와 크기를 목록에 기록하는 지역 함수이다.
         byte[] ReadSource(string path)
         {
             byte[] bytes = fileSystem.ReadAllBytes(path);
@@ -111,6 +113,7 @@ public sealed class SourceAssets
         // 블록·프레임 순서로 그림을 해독한다.
         foreach (ShapeBlock block in database.Blocks)
         {
+            // 블록의 프레임마다 특수 프레임은 세고 나머지는 해독해 모은다.
             for (int i = 0; i < block.Frames.Count; i++)
             {
                 ShapeFrame frame = block.Frames[i];
@@ -159,6 +162,7 @@ public sealed class SourceAssets
         // 비트마다 검정(0)·흰색(1)·투명을 정한다.
         for (int y = 0; y < cursor.Height; y++)
         {
+            // 커서의 1비트 데이터와 마스크를 화소 단위로 읽는다.
             for (int x = 0; x < cursor.Width; x++)
             {
                 int bit = 0x80 >> (x % 8);

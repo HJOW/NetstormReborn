@@ -4,6 +4,7 @@
 // factory가 없으면 Native 파일 없는 Legacy 경로로 둔다(CPP store_ null 대응: NewSession은 null을 돌려 원래 파일 factory를 사용한다).
 // (2026-12-09 WB04-E1868: EL-9e2c3b Client 복구 owner)
 class LegacyLanRecovery {
+    // 이 빈 복구 owner가 반납됐는지 기록한다.
     #disposed = false;
     // 일반 writer lease가 없으므로 원래 파일 factory를 사용하라는 null을 돌려준다.
     newSession() {
@@ -15,18 +16,27 @@ class LegacyLanRecovery {
         if (this.#disposed) { this.reject('recoveryDisposed'); return 0; }
         throw new Error('복구 단독 저장 읽기 장치 미연결');
     }
+    // 준비된 복구 정보가 없으므로 항상 null을 돌려준다.
     get prepared() { return null; }
+    // 복구 기록이 없음을 뜻하는 'Absent' 종류를 돌려준다.
     get kind() { return 'Absent'; }
+    // 거절 판정을 하지 않으므로 항상 false이다.
     rejected() { return false; }
+    // 복구 기록이 없으므로 항상 true이다.
     absent() { return true; }
+    // 거절 요청을 무시한다.
     reject() {}
+    // 지울 준비 정보가 없어 아무 일도 하지 않는다.
     clearPrepared() {}
+    // 알릴 실패가 없으므로 undefined를 돌려준다.
     takeFailure() { return undefined; }
     // 순수 메모리 조회이며 새 파일을 만들지 않는다.
     diagnostics() { return { kind: 0, rejected: false, disposed: this.#disposed, prepared: false, failure: '', saveFailure: '' }; }
+    // 반납 상태를 표시한다.
     dispose() { this.#disposed = true; }
 }
 
+// 복구 Client의 생성과 반납을 관리하는 제품 쪽 owner 클래스이다.
 export class ProductLanRecoveryOwner {
     // 복구 Client를 만드는 공장이다. 호출될 때만 실제 Client를 만들며 생성 자체는 파일을 만들지 않는다.
     #create;

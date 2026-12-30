@@ -14,8 +14,11 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), r
 const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'existing-ice-' + Date.now())), name = process.argv[3] || 'KQ2', deleting = process.argv[4] === '--delete';
 if (fs.existsSync(output) || !/^[A-Za-z0-9_]+$/u.test(name) || (process.argv[4] && !deleting)) throw new Error('새 결과 폴더와 단순한 기존 맵 이름이 필요합니다.');
+// 결과 폴더와 사용자 폴더, 읽기만 할 원본 fort 경로를 정한다.
 fs.mkdirSync(output, { recursive: true }); const user = path.join(output, 'UserData'), original = path.join(root, '..', 'originals', 'd', name + '.fort');
+// 원본 fort의 SHA-256을 구해 변경되지 않았는지 확인하는 데 쓴다.
 const hash = () => crypto.createHash('sha256').update(fs.readFileSync(original)).digest('hex');
+// 원본 해시, 오류, 타워 정보를 담는 보고서와 앱·페이지 참조다.
 const report = { name, sourceHashBefore: hash(), errors: [], external: [], towers: [] }; let application, page;
 
 // 현재 게임 메뉴의 실제 행을 누르고 하위 메뉴가 펼쳐질 때까지 기다린다.
@@ -52,7 +55,9 @@ try {
     });
     assert.ok(report.towers.length, '실제 로딩된 아이스 타워가 없습니다.'); await page.screenshot({ path: path.join(output, 'loaded.png') });
     if (deleting) {
+        // 환경 변수로 일반 표면 위의 타워를 대상으로 할지 정한다.
         const ordinary = process.env.NETSTORM_ICE_ORDINARY === '1';
+        // 조건에 맞는 완성된 아이스 타워를 삭제 대상으로 고른다.
         const target = report.towers.find(row => row.type === 147 && (ordinary ? row.surfaceType !== null && row.surfaceType !== 157 : row.surfaceType === 157)); assert.ok(target, '요청한 기존 표면 위 완성 타워가 없습니다.');
         // 실제 후처리 호출의 인자만 기록하고 원래 메서드를 그대로 실행한다.
         await page.evaluate(() => {
@@ -66,16 +71,22 @@ try {
         await page.mouse.move(center.x, center.y);
         // 원래 방향키 입력으로 기존 타워가 지도 화면 안에 들어올 때까지 카메라를 이동한다.
         report.cameraSamples = [];
+        // 대상 타워가 화면 안에 들어올 때까지 방향키로 카메라를 옮긴다.
         for (let step = 0; step < 600; step++) {
+            // 카메라 영역과 타워의 지도·화면 좌표를 읽는다.
             const camera = await page.evaluate(sid => { const app = window.netstorm, raw = app._campaignWorld.session().core().pool.physical(sid), view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength), camera = app._clientGameplay.camera().rendererView().pixels, x = view.getFloat32(14, true), y = view.getFloat32(18, true); return { camera, target: [x, y], projected: [Math.trunc(x * 16 + 0.5) - camera.x, Math.trunc(y * 11 + 0.5) - camera.y], view: app._campaignWorld.mapView(), frame: app._gameClock.time().number }; }, target.sid);
+            // 현재 카메라 표본에서 타워의 화면 좌표와 보이는 영역을 꺼낸다.
             report.camera = camera; if (step % 50 === 0) report.cameraSamples.push({ step, ...camera }); const [x, y] = camera.projected, bounds = camera.view;
+            // 타워가 가장자리 밖인 방향의 화살표 키를 정하며 안이면 null이다.
             const key = x < bounds.left + 100 ? 'ArrowLeft' : x > bounds.right - 100 ? 'ArrowRight' : y < bounds.top + 120 ? 'ArrowUp' : y > bounds.bottom - 100 ? 'ArrowDown' : null;
             if (!key) break; await page.keyboard.press(key); await page.waitForFunction(first => window.netstorm._gameClock.time().number > first, camera.frame);
         }
+        // 타워가 실제로 선택되는 화면 좌표를 페이지에서 찾는다.
         const point = await page.evaluate(sid => {
             const app = window.netstorm, world = app._campaignWorld, bounds = world.mapView(), rect = app.canvas.getBoundingClientRect(), raw = world.session().core().pool.physical(sid), position = new DataView(raw.buffer, raw.byteOffset, raw.byteLength), camera = app._clientGameplay.camera().snapshot().pixels, px = Math.trunc(position.getFloat32(14, true) * 16 + 0.5) - camera.x, py = Math.trunc(position.getFloat32(18, true) * 11 + 0.5) - camera.y; let best = null, margin = -1;
             // 일반 선택과 Ctrl 강제 선택에서 실제 Pick이 타워를 가리키는 화면점만 사용한다.
             for (const force of [0, 1]) {
+                // 타워 주변 화면점을 훑어 가장자리에서 가장 먼 선택 가능 점을 고른다.
                 for (let y = Math.max(bounds.top, py - 180); y < Math.min(bounds.bottom, py + 100); y += 3) for (let x = Math.max(bounds.left, px - 120); x < Math.min(bounds.right, px + 120); x += 3) {
                     const distance = Math.min(x - bounds.left, bounds.right - x, y - bounds.top, bounds.bottom - y);
                     if (distance > margin && world.pick(x, y, force) === sid) { margin = distance; best = { force, x: rect.left + x * rect.width / app._layout.logicalWidth, y: rect.top + y * rect.height / app._layout.logicalHeight }; }
@@ -87,14 +98,18 @@ try {
         report.point = point; assert.ok(point, '기존 아이스 타워의 화면점'); await page.screenshot({ path: path.join(output, 'before-delete.png') });
         if (point.force) await page.keyboard.down('Control'); await page.mouse.click(point.x, point.y, { button: 'right', delay: 60 }); if (point.force) await page.keyboard.up('Control');
         await page.waitForFunction(sid => { const root = window.netstorm._clientGump; return Array.from(root.createState().entries).some(token => token && root.node(token)?.command === 26 && root.node(token)?.object === sid && !(root.node(token).flags & 0x10000)); }, target.sid);
+        // 타워를 우클릭해 열린 객체 메뉴의 토큰과 항목을 읽는다.
         const popup = await page.evaluate(sid => {
             const app = window.netstorm, root = app._clientGump, fragments = app._clientChatWindows.uiOwner.text.styleState().fragments;
             const token = Array.from(root.createState().entries).find(value => value && root.node(value)?.command === 26 && root.node(value)?.object === sid && !(root.node(value).flags & 0x10000));
+            // 메뉴 노드의 각 항목 라벨과 명령을 문자열로 모은다.
             const node = root.node(token), items = node.items.slice(0, node.itemCount).map(item => { let label = ''; for (let head = item.styled; head;) { const fragment = fragments.get(head); label += String.fromCharCode(...fragment.text).split('\0')[0]; head = fragment.next; } return { label, command: item.command }; });
             return { token, items };
         }, target.sid);
         report.popup = popup; await page.screenshot({ path: path.join(output, 'tower-menu.png') });
+        // 타워 메뉴에서 Destroy 줄 번호를 찾는다.
         const row = popup.items.findIndex(item => item.label.trim() === 'Destroy'); assert.ok(row >= 0, '타워의 실제 Destroy 메뉴');
+        // Destroy 줄 가운데의 화면 좌표를 계산한다.
         const menuPoint = await page.evaluate(({ token, row }) => { const app = window.netstorm, root = app._clientGump, node = root.node(token), bounds = root.collection().bounds(token), rect = app.canvas.getBoundingClientRect(); return { x: rect.left + (bounds.left + 20) * rect.width / app._layout.logicalWidth, y: rect.top + (bounds.top + node.offsets[row] + node.heights[row] / 2) * rect.height / app._layout.logicalHeight }; }, { token: popup.token, row });
         await page.mouse.click(menuPoint.x, menuPoint.y, { delay: 60 });
         await page.waitForFunction(sid => !window.netstorm._campaignWorld.session().world().objects().some(value => value.sid === sid), target.sid, { timeout: 20000 });
@@ -111,7 +126,9 @@ try {
         if (process.env.NETSTORM_ICE_SAVE_REOPEN === '1') {
             // 실제 Save as로 사용자 작업본만 만들고 편집 World는 일반 메뉴 경로로 반납한다.
             await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+            // 열린 게임 메뉴의 토큰과 줄 라벨을 읽는다.
             let bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), rows: menu.labels(menu.token()) }; });
+            // Edit 하위 메뉴를 열고 줄 라벨을 읽는다.
             const edit = await clickMenuRow(bar.token, bar.rows.indexOf('Edit')), editRows = await page.evaluate(token => window.netstorm._campaignProduction.ui.gameMenu().labels(token), edit);
             await clickMenuRow(edit, editRows.indexOf('Save as...')); await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0);
             await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type('IceCleanupCheck', { delay: 25 }); await page.keyboard.press('Enter');
@@ -119,6 +136,7 @@ try {
             assert.ok(fs.existsSync(path.join(user, 'CustomMaps', 'd', 'icecleanupcheck.fort')), '저장된 격리 맵');
             await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
             bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), rows: menu.labels(menu.token()) }; });
+            // Game 하위 메뉴를 열어 줄 라벨을 읽는다.
             const game = await clickMenuRow(bar.token, bar.rows.indexOf('Game')), gameRows = await page.evaluate(token => window.netstorm._campaignProduction.ui.gameMenu().labels(token), game);
             await clickMenuRow(game, gameRows.indexOf('Main Menu')); await clickLabel('No'); await page.waitForFunction(() => !window.netstorm._campaignWorld && !window.netstorm._clientGameplay.world.editor);
             // 같은 실제 ReadFort 명령으로 새 작업본을 다시 열어 좌표의 객체·표면을 확인한다.

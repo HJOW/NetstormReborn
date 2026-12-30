@@ -1,5 +1,6 @@
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 DifficultyRules 형식이 있다.
 namespace Netstorm.Client;
 
 /// <summary>난이도 설정 해금 상태와 메뉴 표기·Tell 해석·결과 저장을 공유하는 클라이언트 규칙이다.</summary>

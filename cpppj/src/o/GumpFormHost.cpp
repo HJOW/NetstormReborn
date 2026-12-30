@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GumpFormHost 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kType, kFree.
 namespace {
 // 두 판본의 공통 raw 필드다. Form의 부모/이전은 contained 자산과 위치가 반대다.
 constexpr std::size_t kType=10,kState=11,kParent=16,kOwner=18;

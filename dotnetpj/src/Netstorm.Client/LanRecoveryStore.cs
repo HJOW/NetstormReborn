@@ -2,6 +2,7 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 LanRecoveryException, LanRecoveryReadKind, LanRecoveryRead 등 형식이 있다.
 namespace Netstorm.Client;
 
 /// <summary>복구 기록이 손상됐거나 짝이 맞지 않는다.</summary>
@@ -125,6 +126,7 @@ public sealed class LanRecoveryStore : IDisposable
             // 원본을 지우기 전에 기록의 종류를 모두 확인한다.
             foreach (string suffix in Suffixes) _ = FileExists(nativeFile + suffix);
             int result = deleteNative();
+            // 원본 저장 파일이 지워졌으면 딸린 복구 파일들도 함께 지운다.
             if (!FileExists(nativeFile)) foreach (string suffix in Suffixes) Remove(nativeFile + suffix);
             return result;
         }

@@ -2,6 +2,7 @@
 using Netstorm.Client.Input;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 AiUtilityCommandInputTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // AI 직접 명령 입력을 검사하는 클래스다. 2026-11-25 R4-5d AI 직접 명령 이식에서 추가됐다.

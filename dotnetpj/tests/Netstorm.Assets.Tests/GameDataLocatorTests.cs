@@ -1,3 +1,4 @@
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 GameDataLocatorTests, DataDirectory 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>분석용 원본이 없어도 배포 데이터와 클론 소스를 찾는지 검사한다.</summary>

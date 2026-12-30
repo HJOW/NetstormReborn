@@ -2,6 +2,7 @@ using Netstorm.Assets;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawBridgeEventTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -37,6 +38,7 @@ public sealed class RawBridgeEventTests
     /// <summary>관찰과 같은 14개 프레임 코드를 만든다.</summary>
     private static List<FrameCode> Frames()
     {
+        // 프레임 변형을 만들 때 쓰는 연결 글자 순서다.
         const string letters = "JKALMNOJKLBJPPCD";
         var codes = new List<FrameCode>();
         // 방향 글자 14개를 차례로 둔다
@@ -89,11 +91,13 @@ public sealed class RawBridgeEventTests
             Hash = new RawSquidHash();
             Spots = new byte[RawSquidHash.WorldCells * RawSquidHash.WorldCells];
             Types = new OriginalTypeRecord[OriginalConstructors.TypeCount];
+            // 타입 표를 빈 레코드로 채운다.
             for (int i = 0; i < Types.Length; i++)
             {
                 Types[i] = new OriginalTypeRecord();
             }
             FrameTable = [];
+            // 타입마다 빈 프레임 표를 만든다.
             for (int i = 0; i < Types.Length; i++)
             {
                 FrameTable.Add([]);

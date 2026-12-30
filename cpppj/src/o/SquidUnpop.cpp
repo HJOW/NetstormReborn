@@ -7,6 +7,7 @@
 #include "o/RawBuildingSpace.h"
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidUnpop 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 새 미니맵이 이미 빌린 관측자는 이전 처리기 반납 뒤에도 같은 dirty 큐에 연결돼 있어야 한다.
 bool SquidUnpop::ReleaseMetadisplayDirty(const RawMetadisplayDirty* expected) { if (!expected || metadisplay_!=expected) return false;metadisplay_=nullptr;return true; }
@@ -15,6 +16,7 @@ void SquidUnpop::SetMetadisplayDirty(const RawMetadisplayDirty* dirty) {
     if (dirty && &dirty->Pool()!=&pool_) throw std::invalid_argument("Unpop/미니맵 큐 SID 풀 불일치");
     metadisplay_=dirty;
 }
+// 이 파일 안에서만 쓰는 도우미다: DisplayVtable.
 namespace {
 // 선택한 가상 경로의 지원 비트. update8c가 update88로 꼬리 호출하는 것까지 확인했다.
 struct DisplayVtable { /* vtable: 원본 객체의 가상 함수 표 주소. */ std::uint32_t vtable; /* mask: 대상 비트 또는 투명 영역을 선택하는 마스크. */ std::uint8_t mask; };

@@ -14,18 +14,25 @@ import { RawSquidNeighborWalk, RawSquidNeighbors } from '../www/core/raw-squid-n
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E39)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 표면 이웃 순회의 원본 관측 행이다.
 const surfaceRows = fixture('surface-x86.tsv');
+// 현재 표면 이웃의 원본 관측 행이다.
 const currentRows = fixture('surface-neighbor-current-x86.tsv');
+// 이웃 경계의 원본 관측 행이다.
 const boundaryRows = fixture('neighbor-boundary-x86.tsv');
 
 // 원문 DWORD 읽기(감김), float 비트 변환이다. (2026-11-08 WB04-E39)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// float 비트를 변환하는 데 쓰는 4바이트 보기이다.
 const floatView = new DataView(new ArrayBuffer(4));
+// float 값을 단정도 비트 정수로 바꾼다.
 const floatBits = (value) => { floatView.setFloat32(0, value, true); return floatView.getUint32(0, true); };
+// raw 의 at 위치에 32비트 값을 little endian 으로 쓴다.
 const put = (raw, at, value) => { for (let index = 0; index < 4; index += 1) raw[at + index] = (value >>> (8 * index)) & 0xff; };
 
 // 실제 고정 분할을 만족하는 장면 전용 풀, 단계 0 표면 지도, 현재 내부 bit8 필터 입력, 합성 타입/프레임이다(cpppj SurfaceWalkScene). (2026-11-08 WB04-E39)
 class SurfaceWalkScene {
+    // 실제 SID 풀, 해시, 타입을 갖춘 EvilRay 표시 검사 장면을 만든다.
     constructor() {
         this.pool = new SidPool(32768, { server: true });
         this.hash = new SquidHash();
@@ -51,12 +58,14 @@ class SurfaceWalkScene {
         raw[40] = buried ? 8 : 0;
         // 표면 지도는 원본 입력 준비와 같이 뒤 객체가 앞 객체의 칸을 덮는다.
         for (let row = y - height + 1; row <= y; row += 1) {
+            // 발자국의 가로 칸을 돌며 지도 안이면 SID 를 표면 지도에 놓는다.
             for (let column = x - width + 1; column <= x; column += 1) if (column >= 0 && row >= 0 && column < 256 && row < 256) this.hash.setCell(0, column, row, sid);
         }
     }
 
     // 이웃 반환을 fixture 번호로 되돌려 원본의 순서/중복을 손실 없이 비교한다.
     original(sid) {
+        // 풀 SID 에 대응하는 fixture 번호를 찾아 돌려준다.
         for (const [id, current] of this.ids) if (current === sid) return id;
         throw new Error('표면 이웃 결과의 원문 번호가 없습니다');
     }
@@ -64,6 +73,7 @@ class SurfaceWalkScene {
     // 실제 Next 를 끝까지 호출하며 호스트 무한 순회가 성공으로 기록되지 않게 한다.
     walk(walker) {
         const result = [];
+        // 이웃 탐색을 끝까지 돌며 원문 번호를 모은다.
         for (let sid = walker.current; sid; sid = walker.next()) {
             assert.ok(result.length <= 128, '표면 이웃 검사 입력의 순회 범위 오류');
             result.push(this.original(sid));
@@ -84,11 +94,13 @@ test('TYPE70의0×0 발자국은 같은 float 중심을 반환하며 음수/초�
     for (const [width, height] of [[-1, 0], [0, -1], [257, 0], [0, 257]]) { Object.assign(scene.types[70], { footX: width, footY: height }); assert.throws(() => neighbors.center(sid), RangeError); }
     Object.assign(scene.types[70], { footX: 0, footY: 0 }); assert.throws(() => neighbors.readObject({ x: Infinity, y, type: 70, frame: 0 }, false), RangeError);
 });
+// 쉼표로 나열한 SID 문자열을 숫자 배열로 바꾸며 빈 값은 빈 배열이다.
 const surfaceIds = (text) => (text === '' || text === '-' ? [] : text.split(',').map(number));
 
 // 기존 두 원본의 공통 125장면을 raw 슬롯/현재 지도에서 다시 대조한다.
 test('RawSquidNeighbors: 원본10.78 표면 지도 순회 125장면(발자국·필터·중복 캐시)', { skip: !surfaceRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 표면 지도 순회 관측 행 중 Neighbor 행을 재생한다.
     for (const row of surfaceRows) {
         if (row[0] !== 'Neighbor') continue;
         const scene = new SurfaceWalkScene();
@@ -100,6 +112,7 @@ test('RawSquidNeighbors: 원본10.78 표면 지도 순회 125장면(발자국·�
         // spot 과 명시 지도 덮어쓰기를 입력 순서대로 적용한다. 명시 입력은 x/y/원문 번호 또는 spot 비트이다.
         for (const column of [2, 3]) {
             if (row[column] === '-') continue;
+            // 열의 객체 항목을 하나씩 읽어 좌표와 값을 해석한다.
             for (const entry of row[column].split(';')) {
                 const f = entry.split(',');
                 const value = number(f[2]);
@@ -153,6 +166,7 @@ function frameTable(variant) {
 // 첫 다리 취득의 0/0 을 포함한 모든 유한 경계를 원본 발자국/실제 첫 이웃과 대조한다.
 test('RawSquidNeighbors: 원본10.78 전이 이웃 경계 18행(발자국 사각형 16바이트·첫 이웃)', { skip: !boundaryRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 이웃 경계 관측 18행을 재생해 대조한다.
     for (const row of boundaryRows) {
         assert.equal(row.length, 5);
         const pool = new SidPool(65535, { server: true });

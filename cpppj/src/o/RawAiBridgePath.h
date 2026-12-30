@@ -5,6 +5,7 @@
 #include "o/RawPathRuntime.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiBridgePathGlobals, AiBridgePathHooks, RawAiBridgePath 형식이 있다.
 namespace netstorm::o {
 // 원본 전역의 현재 값을 각 효과 위치에서 다시 읽는다.
 struct AiBridgePathGlobals {

@@ -3,6 +3,7 @@
 #include "client/SoloMapCatalog.h"
 #include "client/FortSelection.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 TellMapMenuHooks 형식이 있다.
 namespace netstorm::client {
 inline constexpr std::uint32_t kTellMenuFlags=0x40000U; // 004c83b0의 Tell 세로 메뉴 생성 플래그다.
 inline constexpr std::int32_t kMapListPageRows=50; // 5차: 목록 메뉴가 한 번에 보여 주는 최대 행 수다. 원본 한 화면 분량(두 열 25행)이며 이보다 길면 이전/다음 이동 행으로 스크롤한다.

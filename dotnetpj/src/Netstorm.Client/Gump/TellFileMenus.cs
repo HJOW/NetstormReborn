@@ -69,6 +69,7 @@ public sealed class TellFileMenus : IDisposable
     {
         string language = _config.Configuration.Get("currentLanguage") ?? "";
         // 실제 Client가 확정한 현재 설정이며 빈 독립 입력은 다음 수집에서 재생성한다
+        // 언어 설정이 비면 소유한 목록 Config를 모두 해제하고 비운다.
         if (language.Length == 0) { foreach (Config item in _owned) item.Dispose(); _owned.Clear(); return; }
         // 언어 확장자만 교체하며 일반 설정·프로필 파일명은 바꾸지 않는다
         string[] languages = ["english", "french", "german", "spanish", "japanese", "portuguese", "korean"];
@@ -104,6 +105,7 @@ public sealed class TellFileMenus : IDisposable
             if (!result.Contains(item)) { if (result.Count >= capacity) throw new PhysicalLimitException("Tell 파일 목록 prefix 배열 초과"); result.Add(item); index++; }
         }
         // 제목이 아닌 원본 prefix 바이트를 두 겹 순회하여 비교·교환한다.
+        // 접두부를 대소문자 구분 없이 비교해 결과를 오름차순으로 정렬한다.
         for (int first = 0; first < result.Count; first++) for (int next = first; next < result.Count; next++)
             if (string.CompareOrdinal(Lower(Narrow(result[first].Prefix)), Lower(Narrow(result[next].Prefix))) > 0)
                 (result[first], result[next]) = (result[next], result[first]);

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawKencloudRenderTests, Stop, Device 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -94,6 +95,7 @@ public sealed class RawKencloudRenderTests
         // 모든 DWORD의 네 바이트를 낮은 쪽부터 섞는다.
         foreach (uint word in state)
         {
+            // DWORD의 4바이트를 FNV 방식 해시에 반영한다.
             for (int shift = 0; shift < 32; shift += 8)
             {
                 value ^= (byte)(word >> shift);
@@ -119,6 +121,7 @@ public sealed class RawKencloudRenderTests
             var device = new Device();
             // 같은 현재 물리 초기 입력이다.
             for (int index = 0; index < device.State.Length; index++) device.State[index] = 0x81000000U + (uint)index;
+            // 인자의 index번째 값을 DWORD로 읽는다.
             uint Number(int index) => unchecked((uint)long.Parse(args[index], CultureInfo.InvariantCulture));
             uint cache = Number(1) != 0 ? First : 0, pattern = Number(3);
             device.Speed = Number(2);

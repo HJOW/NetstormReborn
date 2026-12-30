@@ -5,6 +5,7 @@
 #include <span>
 #include <vector>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 NamedPaletteColor, PaletteColorTable 형식이 있다.
 namespace netstorm::client {
 // 10.78의 색 검색 호출은 중복 RGB를 포함해 58개, CD판은 추가 여덟 색을 제외한 50개다.
 inline constexpr std::size_t kPatchPaletteColorCount=58;

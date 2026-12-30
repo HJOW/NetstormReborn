@@ -83,6 +83,7 @@ function setWord(fields, offset, value) {
 
 // 실제 fstp float 경계에 대응하는 float 읽기/쓰기이다. (2026-11-08 WB04-E117)
 function float(fields, offset) { return bitsToFloat(word(fields, offset)); }
+// fields 의 offset 위치에 float 값을 비트 그대로 쓴다.
 function setFloat(fields, offset, value) { setWord(fields, offset, floatToBits(value)); }
 
 // 같은 raw 풀·게임 난수와 현재 중심 조회를 사용하며 표적 SID 를 경로에 캐시하지 않는다. 사용: new RawLightningPath(pool, random, state, center). (2026-11-08 WB04-E117)

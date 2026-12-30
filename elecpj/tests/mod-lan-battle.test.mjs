@@ -21,7 +21,9 @@ function transfer(from, to, chunk) {
     if (!count) return false;
     const copy = bytes.slice(0, count); from.sent(count); to.received(copy); return true;
 }
+// 양쪽이 모두 준비되거나 실패할 때까지 두 끝의 바이트를 chunk 크기씩 주고받는다.
 function pump(client, server, chunk = 1) {
+    // 최대 20000번 양방향 전달을 반복하며 더 옮길 바이트가 없으면 멈춘다.
     for (let steps = 0; steps < 20000; steps += 1) {
         const a = transfer(client, server, chunk), b = transfer(server, client, chunk);
         if ((client.ready() && server.ready()) || (client.failed() && server.failed())) break;

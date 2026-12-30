@@ -28,7 +28,9 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 외부 중단과 NULL 물리 실패를 구별하는 명시 오류이다. (2026-11-08 WB04-E7)
 class InitStop extends Error {}
+// 초기화 입력의 물리 주소가 NULL인 실패를 일반 중단과 구별하는 오류 형이다.
 class InitNull extends RangeError {
+    // NULL 물리 오류 문구를 담아 예외를 만든다.
     constructor() { super('초기화 입력의 NULL 물리'); }
 }
 
@@ -62,6 +64,7 @@ class InitScene {
         // 이전/새 주소의 stale BYTE 를 각각 독립 준비한다.
         for (let block = 0; block < 3; block += 1) {
             const bytes = this.blocks[block];
+            // 세 Player 블록을 seed 기반 바이트 패턴으로 채운다.
             for (let index = 0; index < bytes.length; index += 1) bytes[index] = (seed + block * 53 + index * 17) & 0xff;
             // 명시 공장 포인터/이름/subscriber 만 입력으로 쓴다.
             for (let owner = 0; owner < 9; owner += 1) {
@@ -69,26 +72,33 @@ class InitScene {
                 put(bytes, offset, (mask & (1 << owner)) ? 0x12408000 + block * 0x2000 + owner * 0x100 : 0);
                 bytes.fill(65 + owner, offset + 12, offset + 44);
                 const name = 'OldName\0';
+                // 기존 이름을 `OldName`으로 써서 초기화가 덮는지 볼 수 있게 한다.
                 for (let position = 0; position < name.length; position += 1) bytes[offset + 12 + position] = name.charCodeAt(position);
                 put(bytes, offset + 44, 700 + owner + block * 100);
             }
         }
         // 기존 81 DWORD 의 BYTE 패턴은 동맹 기대 결과가 아니다.
         this.allies = new Uint32Array(81);
+        // 81개 동맹 칸에 seed 패턴의 DWORD 값을 채운다.
         for (let index = 0; index < 81; index += 1) {
             let value = 0;
+            // 4바이트를 합쳐 동맹 칸 하나의 DWORD 값을 만든다.
             for (let byte = 0; byte < 4; byte += 1) value = (value | (((seed + (index * 4 + byte) * 7) & 0xff) << (byte * 8))) >>> 0;
             this.allies[index] = value;
         }
         this.hidden = new Uint8Array(9);
+        // hiddenMask의 비트를 9칸 바이트 배열로 펼친다.
         for (let index = 0; index < 9; index += 1) this.hidden[index] = (hiddenMask >>> index) & 1;
         // 기존 Chat 입력 장치의 stale BYTE 와 실제 빈 Subscriber/NUL 뒤 stale 이름·flags 이다.
         this.chat = new Uint8Array(4800);
+        // chat 버퍼 전체를 0이 아닌 패턴으로 채운다.
         for (let index = 0; index < this.chat.length; index += 1) this.chat[index] = (index * 37) & 0xff;
+        // chat 레코드 100개에 묵은 이름과 flags를 만든다.
         for (let index = 0; index < 100; index += 1) {
             const offset = index * 48;
             this.chat.fill(65 + (index % 26), offset, offset + 40);
             const name = 'OldName\0';
+            // 레코드 앞에 `OldName` 문자열을 NUL까지 써 넣는다.
             for (let position = 0; position < name.length; position += 1) this.chat[offset + position] = name.charCodeAt(position);
             this.chat[offset + 40] = (index * 13 + 0x95) & 0xff;
             put(this.chat, offset + 44, 0);
@@ -211,6 +221,7 @@ class InitScene {
     // 실제 81 DWORD 를 원문 little endian BYTE 로 표시한다(동맹 기대는 계산하지 않음).
     alliesHex() {
         const bytes = new Uint8Array(324);
+        // 동맹 81칸을 little endian 바이트로 직렬화한다.
         for (let index = 0; index < 81; index += 1) put(bytes, index * 4, this.allies[index]);
         return hex(bytes);
     }
@@ -226,6 +237,7 @@ test('Player 전체 초기화: 원본10.78 202행(독립 입력 101개 × 두 �
     let fault = 0;
     let stopped = 0;
     const inputs = new Set();
+    // control 행을 제외한 초기화 관측을 차례로 재생한다.
     for (const row of rows) {
         if (row[0] === 'control') continue;
         assert.equal(row.length, 10);

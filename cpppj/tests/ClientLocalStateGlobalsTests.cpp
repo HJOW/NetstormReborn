@@ -18,6 +18,7 @@
 #include <utility>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: LocalStateSessionDevices.
 namespace {
 using namespace netstorm::o;
 using namespace netstorm::client;

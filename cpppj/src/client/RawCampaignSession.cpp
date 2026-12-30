@@ -332,7 +332,9 @@
 #include <unordered_set>
 #include <utility> // 공간 수신 등록표의 메시지/고정 길이 쌍을 명시한다.
 using namespace netstorm::o;
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignObjectMenus, RawCampaignSession, SelectionLink 형식이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: SessionAssets.
 namespace {
 // 아직 미공급인 실제 하위는 선택 시 인자형과 최초 연결 위치를 포함한 오류를 반환한다.
 template<class Result,class... Args> std::function<Result(Args...)> SessionMissing(std::source_location where=std::source_location::current()) {
@@ -1917,6 +1919,7 @@ struct RawCampaignSession::Impl {
         outcomeHooks.invalidPlayerAssert=SessionMissing<void,std::uint32_t>();
         outcome=std::make_unique<RawMissionOutcome>(core.pool,priests->Priests(),outcomeState,
             MakeMissionOutcomeHooks(core.pool,hp,std::move(outcomeHooks)));
+        // 승패 판정에 플레이어, 동맹, 데모 등 현재 입력을 연결한다.
         outcome->BindCurrentInputs({players,alliances,[this] { return player->State().battleOwner; },ui.demo,ui.tellBlocked});
         ConnectAi();
     }
@@ -2005,6 +2008,7 @@ struct RawCampaignSession::Impl {
     }
     // 가상 주소를 호출하지 않고 검증한 일반 Damageable의 실제 표만 선택한다.
     bool NativeOutpostLifetime(Sid sid) const { return core.destroy.HasPatchDiagnostics() && Read(core.pool.Slot(sid),0)==0x509210U; } //실제PATCH현재VT만고르며TYPE126/모드/owner/extra를추가자격으로사용하지않는다.
+    // 객체의 가상 표가 일반 Damageable 수명을 쓰는 표인지 돌려준다.
     bool PlainDamageable(Sid sid) const {
         const auto raw=core.pool.Slot(sid);const auto table=Read(raw,0);
         // 현재 VT를 매 호출 다시 읽고 주소가 같은 순수 수명 몸체만 공유한다.
@@ -2042,6 +2046,7 @@ struct RawCampaignSession::Impl {
         // 현재PE에서공통수명또는고유41e960을확인한가상표들이다.
         for (const auto table:{0x502370U,0x502448U,0x502510U,0x502ff8U,0x5030c0U,0x503188U,0x501dd0U,0x5025d8U,0x502e68U,0x502f30U}) if (Read(raw,0)==table) return true;return false;
     }
+    // 객체가 별도 처리 없는 일반 운반체 수명을 쓰는지 돌려준다.
     bool PlainCarrierLifetime(Sid sid) const { return carrierRegular && carrierRegular->Handles(sid) && Read(core.pool.Slot(sid),0)!=0x5040c0U; }
     // 실제 PE의 신전 네 가상 표를 판정하며 다른 자산을 타입 이름만으로 허용하지 않는다.
     bool Vortex(Sid sid) const {
@@ -2082,7 +2087,7 @@ struct RawCampaignSession::Impl {
             if (!fields) throw std::bad_alloc();static_cast<void>(core.processes.Attach(std::make_unique<WindAviaryProcess>(*windAviary,std::move(*fields)),type,sid,8));
         };
         hooks.damageable=[this](Sid sid,std::uint32_t flags) { carrier->DamageablePostPop(sid,flags); };
-        hooks.assertion=[this](std::uint32_t line) { if (line!=0x275) return SessionMissing<void,std::uint32_t>()(line);if (!services.ai.assertion) throw std::logic_error("데빌메이커 PostPop 중복 진단 장치 미연결");const auto assertion=services.ai.assertion;assertion("!findProcess( getSid(), windAviaryProcessType, 0 )"); }; // Flyer.cpp:275의 정상 복귀 뒤 이미 선택한 확보/부착을 계속한다. 다른 상태 진단은 별도 잔여다.
+        hooks.assertion=[this](std::uint32_t line) { if (line!=0x275) return SessionMissing<void,std::uint32_t>()(line);if (!services.ai.assertion) throw std::logic_error("데빌메이커 PostPop 중복 진단 장치 미연결");const auto assertion=services.ai.assertion;assertion("!findProcess( getSid(), windAviaryProcessType, 0 )"); }; // Flyer.cpp:275의 정상 복귀 뒤 이미 선택한 확보/부착을 계속한다.
         hooks.setFrame=[this](Sid sid,std::int32_t frame) { core.frame.Set(sid,frame,0); };
         hooks.checkFrame=[this](Sid sid,std::int32_t frame,std::uint32_t line) {
             const auto type=core.pool.Slot(sid)[10];const auto count=core.frames[type].Codes().size();
@@ -2111,6 +2116,7 @@ struct RawCampaignSession::Impl {
         };
         windAviary=std::make_unique<RawWindAviaryProcess>(core.pool,WindAviaryGlobals{core.ownerMode.fort,gunTargetState.friendlyFire,core.processState.Server(),assetState.Boss(),globals.editor,gunState.checking,core.processState.Now(),windAviaryType,windFlyerType,windAviaryAsset},std::move(hooks));
     }
+    // 썬 계열 훨리베이스의 생산 프로세스를 연결한다.
     void ConnectSunAviary() {
         SunAviaryProcessHooks hooks;hooks.findProcess=[this](Sid parent,std::uint32_t type) { return FindAttachedProcess(core.pool,parent,type); };
         hooks.allocate=[](std::size_t size)->std::optional<SunAviaryProcessFields> {
@@ -2293,6 +2299,7 @@ struct RawCampaignSession::Impl {
             static_cast<void>(core.processes.AttachRegular(std::move(pendingWindRegular),sid));
         };
         std::vector<FlyerPostPopType> details(core.types.size()); // 실제 불변 TYPE의 speed/전체 물리 프레임 수다.
+        // 타입 자산을 돌며 비행 객체의 속도, 프레임 수, 소리 번호를 표에 채운다.
         for (const auto& asset:assets.game.Types()) {
             const auto type=70+asset.block;details[type].speed=std::bit_cast<std::uint32_t>(static_cast<float>(asset.definition.Number("speed").value_or(0)));details[type].frames=static_cast<std::int32_t>(core.frames[type].Codes().size()); // 원본 같은 번호의 불변 표다.
             const auto impact=asset.definition.String("impactSound"),active=asset.definition.String("activeSound");details[type].impactSound=impact && !impact->empty() ? soundNames.Lookup(*impact) : 0U;details[type].activeSound=active && !active->empty() ? soundNames.Lookup(*active) : 0U;
@@ -2454,6 +2461,7 @@ struct RawCampaignSession::Impl {
             if (length<0 || static_cast<std::size_t>(length)>bytes.size()) throw std::out_of_range("Aviary/비행/Timer 실제 작성 버퍼 범위");return bytes.first(static_cast<std::size_t>(length));
         };
         hooks.writeData=[this,fallback](SquidProcess& process,bool parentChanged) { auto* timer=dynamic_cast<BombEffectTimerProcess*>(&process);writingBombTimer=timer!=nullptr;auto* flying=dynamic_cast<FlyerProcess*>(&process);writingFlyer=flying!=nullptr;auto* rain=dynamic_cast<RainAviaryProcess*>(&process);writingRainAviary=rain!=nullptr;auto* current=dynamic_cast<SunAviaryProcess*>(&process);writingSunAviary=current!=nullptr;auto* wind=dynamic_cast<WindAviaryProcess*>(&process);writingWindAviary=wind!=nullptr;if (timer) { if (world.Storage()->UsesNativeTransmissionDevices()) return world.Storage()->SerializeProcessForm(*timer,bombTimerPacket,parentChanged,0);return static_cast<std::int32_t>(timer->WritePacket(bombTimerPacket,22)); }if (wind) { if (world.Storage()->UsesNativeTransmissionDevices()) return world.Storage()->SerializeProcessForm(*wind,windAviaryPacket,parentChanged,0);return static_cast<std::int32_t>(wind->WritePacket(windAviaryPacket,parentChanged)); }if (flying) { if (world.Storage()->UsesNativeTransmissionDevices()) return world.Storage()->SerializeProcessForm(*flying,flyerPacket,parentChanged,0);return static_cast<std::int32_t>(flying->WritePacket(flyerPacket,parentChanged)); }if (rain) { if (world.Storage()->UsesNativeTransmissionDevices()) return world.Storage()->SerializeProcessForm(*rain,rainAviaryPacket,parentChanged,0);return static_cast<std::int32_t>(rain->WritePacket(rainAviaryPacket,parentChanged)); }if (current) { if (world.Storage()->UsesNativeTransmissionDevices()) return world.Storage()->SerializeProcessForm(*current,sunAviaryPacket,parentChanged,0);return static_cast<std::int32_t>(current->WritePacket(sunAviaryPacket,parentChanged)); }if (!fallback.writeData) throw std::logic_error("다른 실제 프로세스 writer 미연결");return fallback.writeData(process,parentChanged); };
+        // 객체 생성 프로세스의 상태 패킷을 실제 로컬 로그인 전송으로 보내는 훅이다.
         hooks.transmit=[this,fallback](std::int32_t length) { if (world.Storage()->UsesNativeTransmissionDevices() && (writingBombTimer || writingWindAviary || writingFlyer || writingRainAviary || writingSunAviary)) { world.Storage()->BroadcastProcessForm(length);return; }if (writingBombTimer) { if (length<0 || static_cast<std::size_t>(length)>bombTimerPacket.size()) throw std::out_of_range("상태 타이머 실제 패킷 길이 오류");for (std::uint32_t owner=1;owner<9;++owner) if ((players[owner*180+0x50]&1U) && services.battlePeers[owner] && owner!=playerState.battleOwner) { FinalizeBombTimerPacket(bombTimerPacket,true);break; }services.formPacket(std::span<const std::uint8_t>(bombTimerPacket).first(static_cast<std::size_t>(length)));return; }if (writingWindAviary) { if (length<0 || static_cast<std::size_t>(length)>windAviaryPacket.size()) throw std::out_of_range("데빌메이커 실제 패킷 길이 오류");services.formPacket(std::span<const std::uint8_t>(windAviaryPacket).first(static_cast<std::size_t>(length)));return; }if (writingFlyer) { if (length<0 || static_cast<std::size_t>(length)>flyerPacket.size()) throw std::out_of_range("비행 실제 패킷 길이 오류");services.formPacket(std::span<const std::uint8_t>(flyerPacket).first(static_cast<std::size_t>(length)));return; }if (writingRainAviary) { if (length<0 || static_cast<std::size_t>(length)>rainAviaryPacket.size()) throw std::out_of_range("맨 오 워 풀 실제 패킷 길이 오류");services.formPacket(std::span<const std::uint8_t>(rainAviaryPacket).first(static_cast<std::size_t>(length)));return; }if (writingSunAviary) { if (length<0 || static_cast<std::size_t>(length)>sunAviaryPacket.size()) throw std::out_of_range("훨리베이스 실제 패킷 길이 오류");services.formPacket(std::span<const std::uint8_t>(sunAviaryPacket).first(static_cast<std::size_t>(length)));return; }if (!fallback.transmit) throw std::logic_error("다른 실제 프로세스 송신 미연결");fallback.transmit(length); };return hooks;
     }
     // 저장 크랩의 첫Pop 전 전용492예약과 같은 공통장부를 연결한다.
@@ -2836,6 +2844,7 @@ struct RawCampaignSession::Impl {
         while (auto* pending=core.processes.FindEvent(parent,4)) core.processes.Kill(*pending,0); //AI 요청 대기만 제거하며 진행 중인 event3은 위에서 보존한다.
         aiFactoryProduction->Upgraded(token,parent,true);return false;
     }
+    // AI 두뇌가 쓰는 참가, 연결 배정, 동맹 송신 장치를 연결한다.
     void ConnectAi() {
         auto hooks=services.ai.participation; // brain 수명은 외부 관찰 callback에 맡기지 않는다.
         const auto otherAssign=hooks.assignConnection; //독립검사의실제전송경계는로컬연결을선택하지않을때유지한다.
@@ -3989,6 +3998,7 @@ struct RawCampaignSession::Impl {
     #include "client/RawCampaignCarrierDrop.inc"
     #include "client/RawCampaignPrayer.inc"
     #include "client/RawCampaignPanic.inc"
+    // 사제 이동에 필요한 건설 도착, 경로, 정리 모듈을 세션에 연결한다.
     void ConnectMotion() {
         if (motion) throw std::logic_error("실제 세션 경로 중복 연결");
         ConstructionArrivalHooks buildHooks;
@@ -5994,6 +6004,7 @@ void RawCampaignSession::BuildSkirmishWorld() {
     struct ModeGuard { // 객체 소유자/배치/Chaff 규칙을 MP(비미션)로 바꿔 두는 동안만 유효하며 소멸 때 원래 값으로 되돌린다.
         std::array<bool*,4> targets;std::array<bool,4> saved;
         explicit ModeGuard(std::array<bool*,4> list):targets(list) { for (std::size_t index=0;index<targets.size();++index) { saved[index]=*targets[index];*targets[index]=false; } } // 네 모드를 저장하고 끈다.
+        // 가드가 사라질 때 저장해 둔 네 모드 값을 되돌린다.
         ~ModeGuard() { for (std::size_t index=0;index<targets.size();++index) *targets[index]=saved[index]; }
         ModeGuard(const ModeGuard&)=delete;ModeGuard& operator=(const ModeGuard&)=delete;
     } guard({&s.objectState.mission,&s.world.Storage()->links.mission,&s.objectState.chaffMode,&s.finishState.chaffMode});
@@ -6012,6 +6023,7 @@ void RawCampaignSession::BuildSkirmishWorld() {
     }
     try { s.BuildCentralIsland(plan->central); } // 1) 중앙섬은 시작 섬보다 먼저 만든다(원문 진단: 섬 목록이 비어 있어야 한다).
     catch (const std::exception& error) { // 어느 기록에서 실패했는지 로그에 남긴다.
+        // 중앙섬 생성에 실패하면 원인 추적용으로 기록 바이트를 16진수 문자열로 만든다.
         std::string record;for (const auto byte:plan->central) { constexpr std::string_view digits="0123456789abcdef";record+=digits[byte>>4];record+=digits[byte&15U]; }
         throw std::runtime_error(std::string(error.what())+" [스커미시 중앙섬 기록="+record+"]");
     }

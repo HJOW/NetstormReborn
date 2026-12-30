@@ -1,5 +1,6 @@
 using Netstorm.Client.Display;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ScreenTextureConverter 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>
@@ -76,6 +77,7 @@ public static class ScreenTextureConverter
         {
             ReadOnlySpan<byte> source = pixels.Slice((rect.Top + y) * screen.Pitch + rect.Left, width);
             Span<uint> row = target.Slice(y * width, width);
+            // 행의 색 번호를 RGBA 색으로 바꾼다.
             for (int x = 0; x < source.Length; x++) row[x] = colors[source[x]];
         }
         screen.TitleLayer.CompositeRgba(output, rect);

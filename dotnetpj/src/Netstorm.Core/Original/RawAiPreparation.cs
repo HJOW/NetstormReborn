@@ -1,6 +1,7 @@
 // 원본00416eb0의 현재 목표·지역·지갑·초기 월드 등록 준비를 같은 AI 본체에 적용한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiPreparationGlobals, AiPreparationHooks, RawAiPreparation 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 준비 모듈을 담는 네임스페이스다. 2026-11-19 0.645에서 R4-5 AI 초기화용으로 추가했다.

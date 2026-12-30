@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: MissilePrefix, AnimationScene.
 namespace {
 // 실제 Missile ctor 진입 정지를 C++ 관찰 경계에서 구별한다.
 struct MissilePrefix {};

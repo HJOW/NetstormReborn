@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <iostream>
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: HideBuildingsServices.
 namespace {
 // 실제현재게임설치에필요한외부장치만명시하며그림/선택/팔레트는기존모듈을쓴다.
 struct HideBuildingsServices {

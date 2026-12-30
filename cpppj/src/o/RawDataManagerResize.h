@@ -4,6 +4,7 @@
 #include "o/RawDataManagerList.h"
 #include "o/RawMemStream.h"
 #include <optional>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DataManagerResizeHooks 형식이 있다.
 namespace netstorm::o {
 // 모든 조회는 같은 노드/버퍼를 빌려야 하며 각 경계 뒤 현재 원문을 다시 읽는다.
 struct DataManagerResizeHooks {

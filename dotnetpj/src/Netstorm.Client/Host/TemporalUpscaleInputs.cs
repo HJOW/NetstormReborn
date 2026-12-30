@@ -26,7 +26,9 @@ public sealed class TemporalUpscaleInputs
     /// <summary>설명되지 않는 픽셀의 비율이 이 값을 넘으면 장면이 바뀐 것으로 보고 누적을 버린다.</summary>
     private const double ResetShare = 0.6;
 
+    /// <summary>앞 프레임과 현재 프레임의 RGBA 화소다.</summary>
     private uint[] _previous = [], _current = [];
+    /// <summary>직전 프레임의 카메라 픽셀 좌표다.</summary>
     private int _cameraX, _cameraY;
 
     /// <summary>현재 폭이다.</summary>
@@ -108,6 +110,7 @@ public sealed class TemporalUpscaleInputs
         int remaining = 0;
         // 배경과 고정 표시를 먼저 정한다. 카메라가 멈췄으면 두 경우가 같다.
         for (int y = top; y < bottom; y++)
+            // 블록의 픽셀마다 카메라 이동 또는 정지와 일치하는지 먼저 판정한다.
             for (int x = left; x < right; x++)
             {
                 int at = y * Width + x;
@@ -119,11 +122,13 @@ public sealed class TemporalUpscaleInputs
         int bestX = 0, bestY = 0, best = 0;
         // 카메라 이동 주변의 작은 이동 가운데 남은 픽셀을 가장 많이 설명하는 것을 고른다. 같으면 짧은 이동이 이긴다.
         for (int oy = -SearchRadius; oy <= SearchRadius; oy++)
+            // 주변의 작은 이동 후보 중 남은 픽셀을 가장 많이 설명하는 것을 고른다.
             for (int ox = -SearchRadius; ox <= SearchRadius; ox++)
             {
                 int count = 0;
                 // 이 이동으로 색이 맞는 남은 픽셀을 센다.
                 for (int y = top; y < bottom; y++)
+                    // 후보 이동을 적용했을 때 색이 맞는 남은 픽셀 수를 센다.
                     for (int x = left; x < right; x++)
                         if (Reactive[y * Width + x] != 0 && Same(current[y * Width + x], x, y, dx + ox, dy + oy)) count++;
                 if (count > best || (count == best && count > 0 && ox * ox + oy * oy < bestX * bestX + bestY * bestY)) { best = count; bestX = ox; bestY = oy; }
@@ -132,6 +137,7 @@ public sealed class TemporalUpscaleInputs
         if (best * 2 < remaining || best < 4) return remaining;
         // 고른 이동으로 설명되는 픽셀만 누적에 다시 넣는다.
         for (int y = top; y < bottom; y++)
+            // 블록의 픽셀마다 카메라 이동 또는 정지와 일치하는지 먼저 판정한다.
             for (int x = left; x < right; x++)
             {
                 int at = y * Width + x;

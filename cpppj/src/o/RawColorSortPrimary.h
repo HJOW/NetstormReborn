@@ -5,6 +5,7 @@
 #include <functional>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ColorSortPrimaryHooks, RawColorSortPrimary 형식이 있다.
 namespace netstorm::o {
 // 실제 ColorSort 항목 수/항목 크기/전체 할당의 BYTE 수다.
 inline constexpr std::size_t kColorSortPrimaryColors=256,kColorSortPrimaryRecordBytes=56,

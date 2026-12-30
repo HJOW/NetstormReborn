@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawTutorialTwo 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kCommandMask, kCorrectionSeconds.
 namespace {
 constexpr std::uint32_t kCommandMask=0x03ffffff,kTempleGenus=0x200,kWorkshopGenus=0x4000; // 원본 사건 마스크와 제작/선택 부류다.
 constexpr double kCorrectionSeconds=2.0,kEnergySeconds=4.0; // 원본 ROM00506590/00506588의 double 지연이다.

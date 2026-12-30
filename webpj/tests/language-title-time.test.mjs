@@ -16,12 +16,16 @@ import { dispatchGameTimeKey, readGameTimeSeconds } from '../www/core/game-time-
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E34)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 언어 변경 요청의 원본 관측 행이다.
 const languageRows = fixture('language-request-x86.tsv');
+// 창 제목 선택의 원본 관측 행이다.
 const titleRows = fixture('window-title-x86.tsv');
+// 게임 시간 표시 T/t 키의 원본 관측 행이다.
 const keyRows = fixture('game-time-key-x86.tsv');
 
 // 원문 DWORD 읽기(감김)와 16진 변환이다. (2026-11-08 WB04-E34)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// latin1 문자열을 16진 표기로 바꾼다.
 const hexOf = (text) => Buffer.from(text, 'latin1').toString('hex');
 
 // 큐 사건 12바이트(코드·x·y)를 리틀엔디언 16진으로 쓴다. (2026-11-08 WB04-E34)
@@ -36,6 +40,7 @@ function eventHex(event) {
 // 기대값은 제품 모델이 아닌 최초 원문 관측에서 읽는다.
 test('LanguageRequest: 원본10.78 337행(설정 콜백 뒤 현재 명령·카운터·큐 writer)', { skip: !languageRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 관측 행마다 언어 변경 요청을 실행해 큐 예약 결과를 대조한다.
     for (const row of languageRows) {
         assert.equal(row.length, 8);
         const requested = number(row[0]);
@@ -150,6 +155,7 @@ test('WindowTitle: 소비자 누락·길이 초과·NUL 거부', () => {
 // 선행 모달은 실제 Uber 부모와 같은 호출 거부로 구별한다.
 test('GameTimeDisplay: T/t 키 원본10.78 168행(뗌·정지·수정키·DWORD 토글)', { skip: !keyRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 관측 행마다 T/t 키 분배를 재생해 표시 토글을 대조한다.
     for (const row of keyRows) {
         assert.equal(row.length, 7);
         const holder = { value: number(row[3]) };

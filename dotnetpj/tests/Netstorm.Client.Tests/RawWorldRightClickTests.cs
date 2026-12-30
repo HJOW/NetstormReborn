@@ -1,6 +1,7 @@
 // 원문 우클릭 월드 객체 메뉴 관문의 순수 판정을 검사한다.
 using Netstorm.Client.Input;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawWorldRightClickTests, Calls 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>cpppj UserInput 오른쪽 갈래의 DN 순수 판정을 확인한다.</summary>

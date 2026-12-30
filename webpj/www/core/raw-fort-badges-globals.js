@@ -59,6 +59,7 @@ function requirePhysical(records) {
 
 // 비정렬 DWORD 네 바이트를 little endian 으로 쓴다. 인접한 원본 자료는 보존한다. (2026-11-10 WB04-E225)
 function putDword(records, at, value) {
+    // value 의 4바이트를 little endian 으로 기록 배열에 쓴다.
     for (let byte = 0; byte < 4; byte += 1) records[at + byte] = (value >>> (byte * 8)) & 0xff;
 }
 
@@ -74,6 +75,7 @@ export function initializeFortBadgesRecords(records) {
         const [type, rows] = INITIAL_RECORDS[index];
         putDword(records, at + TYPE_OFFSET, type);
         for (let row = 0; row < rows.length; row += 1) { // 뒤쪽 칸과 빈 행은 앞선 원본 0 구성으로 남긴다.
+            // 행 문자열의 문자를 기록의 해당 행 위치에 한 글자씩 써 넣는다.
             for (let column = 0; column < rows[row].length; column += 1) records[at + ROW_BASE + row * ROW_STRIDE + column] = rows[row].charCodeAt(column);
         }
     }

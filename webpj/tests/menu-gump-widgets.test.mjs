@@ -9,6 +9,7 @@ import { GumpCollection } from '../www/render/gump-collection.js';
 import { StyleText, StyleTextState } from '../www/ui/style-text-fragments.js';
 import { layoutScene, only } from './menu-gump-support.mjs';
 
+// 생성 시험에서 쓰는 글자 항목, 메뉴, 가로·세로, 장식, 배경 플래그 값이다.
 const TEXT = 0x10000; const MENU = 0x20000; const HORIZONTAL = 0x40000; const VERTICAL = 0x80000; const FANCY = 0x800000; const BACKGROUND = 0x03e00000;
 
 // 토큰 7 은 새 메뉴(생성 대상), 5/6 은 자식 메뉴, 3/4 는 장식/제목 후보이다. 할당은 allocate 큐에서 공급하고 장식/제목 생성은 호출을 기록한다.
@@ -27,11 +28,14 @@ function widgetScene(options = {}) {
     const lifetime = { setIdle: (token, enabled) => { log.push(['idle', token, enabled]); }, deleteScalar: (token, flags) => { log.push(['scalar', token, flags]); return token; } };
     const hooks = { node: s.hooks.node, base: s.hooks.baseNode, allocate: (bytes) => { log.push(['allocate', bytes]); return queue.length ? queue.shift() : 0; }, attach: record('vattach'), selectionNotice: record('notice'),
         objectForm: (type, mode) => { log.push(['form', type, mode]); return on.form?.(type, mode) ?? { token: 77, index: 8 }; }, formOwner: record('owner'), formObject: record('object') };
+    // 옵션에서 뺄 훅을 제거해 MenuGumpWidgets의 경계 누락을 시험한다.
     for (const key of options.omit ?? []) delete hooks[key];
     const widgets = new MenuGumpWidgets(s.create, s.state, state, background, decoration, title, s.layout, style, lifetime, collection, tree, hooks);
     return { ...s, widgets, widgetState: state, background, color, decoration, title, style, cleared, collection, tree, treeState, lifetime, widgetHooks: hooks, queue, newMenu: nodes.get(7) };
 }
+// 기록에서 해당 이름의 호출만 골라 이름을 뺀 인자 목록으로 돌려준다.
 const rows = (log, name) => only(log, name).map((entry) => entry.slice(1));
+// 문자열 원본·플래그·명령·인자·조건을 담은 메뉴 생성 항목 객체를 만든다.
 const entry = (source, flags, command = 0, parameter = 0, condition = 1) => Object.assign(new MenuGumpConstructionEntry(), { source, flags, command, parameter, condition });
 
 test('상태/기본값: 식별 BYTE 26·현재 Form 타입 조회가 있으면 사본 대신 호출하고 항목 기본값은 문자열 비어 있음/조건 1 이다', () => {
@@ -42,6 +46,7 @@ test('상태/기본값: 식별 BYTE 26·현재 Form 타입 조회가 있으면 �
 
 test('생성자/노드 검증: 두 조회 경계가 필수이고 기본/파생 주소가 같은 노드만 허용한다', () => {
     const s = widgetScene();
+    // node·base 조회가 없으면 MenuGumpWidgets 생성자가 거부하는지 확인한다.
     for (const missing of ['node', 'base']) { const hooks = { ...s.widgetHooks }; delete hooks[missing]; assert.throws(() => new MenuGumpWidgets(s.create, s.state, s.widgetState, s.background, s.decoration, s.title, s.layout, s.style, s.lifetime, s.collection, s.tree, hooks), /메뉴 생성 공유 노드 필요/, missing); }
     assert.throws(() => s.widgets.construct(99, [], 0), /메뉴 생성 공유 노드 없음/); assert.throws(() => s.widgets.construct(0, [], 0), /메뉴 생성 공유 노드 없음/);
     const split = new MenuGumpWidgets(s.create, s.state, s.widgetState, s.background, s.decoration, s.title, s.layout, s.style, s.lifetime, s.collection, s.tree, { ...s.widgetHooks, base: () => ({}) }); assert.throws(() => split.construct(7, [], 0), /메뉴 생성 공유 노드 없음/);
@@ -199,6 +204,7 @@ test('attach(장식 메뉴): 장식 위치/크기로 화면 보정하고 장식 
 });
 
 test('deleteScalar: 가상 표→개수 감소→선택 통지→40개 조각 역순 Clear→기본 scalar 소멸 순서이고 항목 수/스타일 플래그로 줄이지 않는다', () => {
+    // 39, 7, 0번 항목에 스타일 글자 토큰을 만들어 넣어 소멸 때의 해제 순서를 관찰한다.
     const s = widgetScene(); s.widgets.construct(7, [], 0); const tokens = []; for (const index of [39, 7, 0]) { const token = s.style.newText(Uint8Array.of(0x41, 0), new Uint32Array(8)); s.newMenu.items[index].styled = token; tokens.push(token); }
     s.state.instances = 1; s.log.length = 0; assert.equal(s.widgets.deleteScalar(7, 1), 7);
     // 역순: 39 → 7 → 0 의 토큰이 먼저 비워진다(나머지 칸은 0 토큰이라 비움 대상 아님). 소유 필드는 모두 0 으로 쓴다.
@@ -219,6 +225,7 @@ test('reference/attachObject: Form 생성(현재 TYPE, mode 2)→소유자 등�
     s.log.length = 0; s.widgetState.currentObjectFormType = null; s.widgets.reference(7, 9); assert.deepEqual(s.log[0], ['form', 11, 2]);
     // 실패/경계 부재.
     s.on.form = () => ({ token: 0, index: 0 }); assert.throws(() => s.widgets.reference(7, 9), /Form 생성 실패/);
+    // 객체 부착에 필요한 훅을 하나씩 빼며 reference 호출이 거부되는지 확인한다.
     for (const omit of ['objectForm', 'formOwner', 'formObject']) assert.throws(() => widgetScene({ omit: [omit] }).widgets.reference(7, 9), /객체 부착 Form 경계 필요/, omit);
     // attachObject 는 연결 뒤 현재 가상 Attach 를 부른다. object 0 도 부착은 한다.
     const t = widgetScene(); t.widgets.attachObject(7, 0, 1, 2, 3, 4); assert.deepEqual(rows(t.log, 'vattach'), [[7, 1, 2, 3, 4]]); assert.deepEqual(rows(t.log, 'form'), []);

@@ -4,6 +4,7 @@
 #include "o/RawPlayerWorld.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CampaignWorldGlobals, BorrowTag, SubscriberBinding 등 형식이 있다.
 namespace netstorm::o {
 // 실제 부모 prologue와 선택한 mission 후처리가 읽는 현재 전역이다.
 struct CampaignWorldGlobals {

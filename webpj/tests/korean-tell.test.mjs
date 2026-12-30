@@ -74,7 +74,9 @@ function parseSections(text) {
     return { sections, duplicates };
 }
 
+// 한국어 Tell 자료를 섹션별로 나눈 결과이다.
 const koreanSections = parseSections(koreanTell);
+// 영어 Tell 자료를 섹션별로 나눈 결과이다.
 const englishSections = parseSections(englishTell);
 // 배포 소스의 리터럴·보간 문자열에서 공통 Tell 이름을 읽는 자바스크립트 파서이다.
 const { parse } = createRequire(import.meta.url)('acorn');
@@ -104,6 +106,7 @@ test('공통 Tell: 배포 소스에서 참조하는 표시 섹션이 한국어 �
         }
         // 문법 노드 자식만 순회하며 위치·원문 메타데이터는 건너뛴다.
         for (const value of Object.values(node)) {
+            // 배열 속성의 자식 가운데 문법 노드만 따라 순회한다.
             if (Array.isArray(value)) { for (const child of value) if (child?.type) visit(child); }
             else if (value?.type) visit(value);
         }
@@ -138,6 +141,7 @@ function structureOf(lines) {
         const prefix = tip ? `${tip[1]}:` : '';
         // Warning 인자는 화면에 보이는 문장이다. 명령과 치환 키·글자 서식만 원문과 비교한다.
         const text = (tip ? tip[2] : line).replace(/\|[^{}]*\}/g, '|}').replace(/<\$Warning,([^>]*)>/gi, (_, body) => `<$Warning>${(body.match(/\{[^{}]*\}|~[^\s]/g) ?? []).join('')}`);
+        // 줄에서 태그, 치환 키, 글자 서식을 뽑아 구조 비교 목록에 넣는다.
         for (const token of text.match(/<[^>]*>|\{[^{}]*\}|~[^\s]/g) ?? []) inline.push(prefix + token.toLowerCase());
     }
     return { directives, inline: inline.sort() };
@@ -161,6 +165,7 @@ function reachableFrom(sections, entries) {
         if (seen.has(name)) continue;
         seen.add(name);
         const body = (sections.get(name) ?? []).join('\n');
+        // 섹션 본문의 tell 명령 대상 중 아직 안 본 것을 탐색 대기열에 넣는다.
         for (const match of body.matchAll(/\btell\s*,\s*([A-Za-z0-9_]+)/gi)) if (!seen.has(match[1].toLowerCase())) queue.push(match[1].toLowerCase());
     }
     seen.delete('blank');
@@ -214,6 +219,7 @@ test('offical*.korean·config.korean: 영어 파일과 같은 이름·키·구�
     const englishNames = archive.find('\\d\\offical*.english').map((entry) => entry.split('\\').pop().replace(/\.english$/, ''));
     assert.equal(englishNames.length, 8);
     assert.deepEqual(KOREAN_LANGUAGE_PATHS.filter((entry) => /offical/.test(entry)).sort(), englishNames.map((name) => `d/${name}.korean`).sort());
+    // offical 자료마다 영어와 번역본의 첫 줄과 본문 구조를 비교한다.
     for (const name of englishNames) {
         const english = decodeOriginalText(archive.read(`\\d\\${name}.english`));
         const translated = decodeOriginalText(koreanFiles.get(`d/${name}.korean`));
@@ -310,6 +316,7 @@ test('한국어 Tell 창: 닿는 모든 섹션이 유니코드 글꼴로 열리�
         const options = { tipNumber: 4 };
         const koreanData = newData('korean', { options });
         const englishData = newData('english', { options });
+        // 화면 크기마다 같은 Tell 창을 한국어와 영어로 만들어 비교한다.
         for (const screen of SCREENS) {
             const koreanResult = createTellWindow({ gameData: koreanData, resources: koreanResources, name, screen });
             const englishResult = createTellWindow({ gameData: englishData, resources: englishResources, name, screen });
@@ -352,6 +359,7 @@ test('한국어 Tell 창: 환영·팁·캠페인 문구와 단추 라벨', () =>
     assert.deepEqual(labels(open('Tips', { tipNumber: 0 })), ['다음 팁', '그만 보기', '확인']);
     assert.ok(bodyText(open('Tips', { tipNumber: 3 })).includes('F5'), '팁 3 본문(지원 팁을 지우고 번호를 당겼다, E3072)');
     assert.ok(bodyText(open('Tips', { tipNumber: 0 })).includes('F2'), '첫 팁은 F2 다리 연결이다');
+    // 마지막 팁 번호에서 '더 이상 팁이 없습니다' 문구가 나오는지 확인한다.
     for (const tipNumber of [38, 39]) assert.ok(bodyText(open('Tips', { tipNumber })).includes('더 이상 팁이 없습니다!'), `마지막 팁 ${tipNumber}`);
     assert.ok(bodyText(open('Tips', { tipNumber: 40 })).includes('더 이상 팁이 없습니다!'), '없는 팁 번호의 기본 문구');
     assert.deepEqual(labels(open('Credits')), ['취소']);

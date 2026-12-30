@@ -27,12 +27,19 @@ const TYPE_COUNT = 188;
 // 모든 미등록 187 캐리어가 공유하는 원본 전역이다: haltCounter(54542c)·cooldown(545424)·lastDonor(545420), 효과 뒤 다시 읽는 현재 타입 전역(emptyType 187, nuggetType 154), 40acf0 의 전달 명령 헤더(message 0x60, protocol 1, length 10; 길이를 4 이상으로 보정하지 않음),
 //   실제 005412c0 의 장기 너겟 번호를 빌리는 getter(sharedNuggetType)이다. (2026-11-08 WB04-E74)
 export class CarrierTransferState {
+    // 전달 처리의 정지(Halt) 횟수 카운터이다.
     haltCounter = 0;
+    // 다음 전달까지 남은 재사용 대기 값이다.
     cooldown = 0;
+    // 마지막으로 너겟을 건넨 객체 번호이다.
     lastDonor = 0;
+    // 내용물이 없는 캐리어의 TYPE 번호이다.
     emptyType = 187;
+    // 전달되는 너겟의 TYPE 번호이다.
     nuggetType = 154;
+    // 너겟 전달 명령 패킷의 헤더(메시지 0x60, 길이 10)이다.
     packet = { message: 0x60, protocol: 1, length: 10 };
+    // 장기 저장소의 너겟 번호를 빌려 읽는 getter 이며 없으면 null 이다.
     sharedNuggetType = null;
 
     // 앞선 내용물 조회 뒤 현재 번호를 읽으며 독립 입력은 기존 154 를 쓴다. (2026-11-08 WB04-E74)

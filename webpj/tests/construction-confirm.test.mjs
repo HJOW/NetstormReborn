@@ -39,6 +39,7 @@ function inputFrames(profile) {
     const base = profile === 2 ? 0x80 : 0;
     // 방향 글자 A~P마다 번호 0~10과 품질 플래그 프레임 둘을 둔다.
     for (let side = 65; side <= 80; side += 1) {
+        // 방향 글자마다 번호 0~10의 프레임 코드를 기본 플래그로 추가한다.
         for (let number = 0; number <= 10; number += 1) codes.push({ side, variant: 80, number, flags: base });
         if (profile !== 3) {
             codes.push({ side, variant: 80, number: 11, flags: base | 0x20 });
@@ -72,7 +73,9 @@ test('확정: 원본 10.78 관측 508행의 효과 순서·통지 본문·반환
         assert.equal(row.length, 4);
         const v = row[1].split(',').map(Number);
         assert.equal(v.length, 18);
+        // 행마다 모든 TYPE 의 플래그와 발자국을 0 으로 초기화한다.
         for (const record of types) Object.assign(record, { flags1: 0, flags2: 0, footX: 0, footY: 0 });
+        // 행마다 모든 TYPE 의 프레임 표를 비운다.
         for (const meta of frames) Object.assign(meta, { frames: [], defaultFrame: 0 });
         types[v[0]].flags1 = v[10];
         frames[v[0]] = { frames: inputFrames(v[15]), defaultFrame: v[16] | 0 };
@@ -104,6 +107,7 @@ test('확정: 누락 경계·다른 풀의 factory·잘못된 생성 결과·범
     frames[PLAIN] = { frames: inputFrames(0), defaultFrame: 3 };
     const state = new ConstructionConfirmState();
     assert.ok(throws(() => new RawConstructionConfirm(pool, types, frames, state, { ...quietHooks(), handle: undefined })));
+    // 필수 훅 findBuilder·create·recorderActive·record 가 빠지면 거부되는지 확인한다.
     for (const name of ['findBuilder', 'create', 'recorderActive', 'record']) {
         assert.ok(throws(() => new RawConstructionConfirm(pool, types, frames, state, { ...quietHooks(), [name]: undefined })), name);
     }

@@ -18,6 +18,7 @@ std::int32_t Origin(std::int32_t point,float size) {
 //원문 SUB는 DWORD 감김이며 signed /16은0방향 절삭이다.
 std::int32_t Chunk(std::int32_t value,std::int32_t offset) { return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(value)-static_cast<std::uint32_t>(offset))/16; }
 }
+// 편집기의 섬 끌기 창에 온 닫기·마우스 사건을 처리하고 소비 여부를 돌려준다.
 bool HandleEditorIslandDrag(EditorIslandDragState& s,const InputEvent& e,const EditorIslandDragHooks& h) {
     auto& flags=s.sharedFlags ? *s.sharedFlags : s.flags; // 가상 Kill/Push가 바꾼 같은 원본+4를 덮어쓰지 않는다.
     const auto code=e.code&0x03ffffffU;

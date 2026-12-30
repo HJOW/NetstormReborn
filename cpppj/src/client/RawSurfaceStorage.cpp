@@ -42,7 +42,9 @@
 #include <cmath> //공유난수float범위의원문넓은차이를계산한다.
 #include <new> //실제Regular할당실패만원문NULL결과로돌린다.
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawSurfaceStorage, RawSurfaceStorage::Use 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: kCapacity, kCells.
 namespace {
 constexpr std::uint32_t kCapacity=32768; // 기존 실제 월드의 SID 풀 크기이며 다음 대여에서 재확보하지 않는다.
 constexpr std::size_t kCells=65536; // 원본256×256 spot 배열의 실제 바이트 수다.

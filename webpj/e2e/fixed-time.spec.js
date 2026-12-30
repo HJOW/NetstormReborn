@@ -92,6 +92,7 @@ async function expectMatchesOracle(result, mode) {
 test('고정 시각 모드: 시작 그림은 360프레임·9초이고 같은 입력의 두 실행은 같은 덤프를 낸다', async ({ browser }) => {
   test.setTimeout(300000);
   const first = await run(browser, 90), second = await run(browser, 90);
+  // 두 실행 결과가 각각 고정 시각의 기대 값과 같은지 확인한다.
   for (const result of [first, second]) {
     expect(result.titleFrames, '시작 그림 프레임 수').toBe(360);
     expect(result.titleGame, '시작 그림 뒤 게임 시각(시계 출발 0.1초 + 그림 구간 9초)').toBeCloseTo(9.1, 6);

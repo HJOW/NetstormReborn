@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <iostream>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ActivationScene.
 namespace {
 // 원본의 선언 경제/생성 입력만 공급하며 수신 관문은 제품이 실행한다.
 struct ActivationScene {

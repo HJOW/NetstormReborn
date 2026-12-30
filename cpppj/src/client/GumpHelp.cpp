@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpHelp 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: kHelpEventMask.
 namespace {
 // 원본 사건의 코드 마스크다. release는 코드와 별개로 최상위 비트에서 판정한다.
 constexpr std::uint32_t kHelpEventMask=0x03ffffff;

@@ -27,11 +27,17 @@ const TYPE_GLOBALS = new Map([[0x541174, 71], [0x541178, 72], [0x541184, 75], [0
 
 // 비트 변환용 공유 뷰이다. (2026-11-10 WB04-E239)
 const view = new DataView(new ArrayBuffer(8));
+// uint64 비트 패턴을 double 값으로 바꾼다.
 const doubleOf = (bits) => { view.setBigUint64(0, bits, true); return view.getFloat64(0, true); };
+// 배정도 실수의 64비트 패턴을 10진 문자열로 돌려준다.
 const doubleBits = (value) => { view.setFloat64(0, value, true); return view.getBigUint64(0, true).toString(); };
+// 값을 float32 로 저장한 32비트 패턴을 10진 문자열로 돌려준다.
 const floatBits = (value) => { view.setFloat32(0, value, true); return String(view.getUint32(0, true)); };
+// 수를 부호 없는 32비트 값으로 줄인다.
 const u32 = (value) => Number(BigInt.asUintN(32, value));
+// 수를 부호 있는 32비트 값으로 줄인다.
 const s32 = (value) => Number(BigInt.asIntN(32, value));
+// 바이트 배열을 두 자리씩의 16진 문자열로 바꾼다.
 const hexOf = (bytes) => Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('');
 
 // 공통 미션 14필드를 실제 폭으로 직렬화해 native 전체 상태와 비교한다. (2026-11-10 WB04-E239)
@@ -45,6 +51,7 @@ function gateText(state) {
 
 // 실제 native 와 같은 외부 입력/선택 효과만 공급한다. 판정/제작/부류/게이트는 제품 몸체이다. (2026-11-10 WB04-E239)
 class LaterEnvironment {
+    // 30개 명시 입력과 게이트를 받아 단계 판정기의 외부 경계를 흉내 낸다.
     constructor(input, gate) {
         this.input = input; // 원본 30개 명시 입력(BigInt)이며 callback 변경도 여기에만 적용한다.
         this.gate = gate; // 제품이 수정하는 유일한 현재 단계/타이머이다.
@@ -155,6 +162,7 @@ function buildScene(values) {
 
 test('튜토리얼 3~6 단계 판정기: 원본 10.78 533개 고유 입력의 게이트 14필드·정지·하위 호출 순서·반환·옵션·허용·선택·일회성 경고·owner 가 모두 같다', { skip: !rows && '원본 fixture 없음' }, () => {
     let compared = 0;
+    // 원본 관측 입력마다 장면을 만들어 튜토리얼 3~6 판정 결과를 대조한다.
     for (const row of observations) {
         assert.equal(row.length, 11);
         const values = row[0].split(',').map(BigInt);
@@ -191,6 +199,7 @@ test('튜토리얼 3~6 단계 판정기 계약: 누락된 생산 하위/잘못�
     const options = new Uint8Array(3);
     const command = 1;
     const inputs = { battleOptions: options, localOwner: 1, type: (address) => environment.type(address), rangeCommand: command, placedCommand: command, containedCommand: command, technologyCommand: command, captureCommand: command, ascendCommand: command };
+    // 환경 훅을 하나씩 빼면 RawTutorialLater 생성이 TypeError 인지 확인한다.
     for (const name of Object.keys(environment.hooks())) assert.throws(() => new RawTutorialLater(pool, types, players, made, gate, mission, inputs, { ...environment.hooks(), [name]: undefined }), TypeError, name);
     assert.throws(() => new RawTutorialLater(pool, types, players, made, gate, mission, { ...inputs, battleOptions: new Uint8Array(2) }, environment.hooks()), TypeError);
     assert.throws(() => new RawTutorialLater(pool, types, new Uint8Array(10), made, gate, mission, inputs, environment.hooks()), TypeError);

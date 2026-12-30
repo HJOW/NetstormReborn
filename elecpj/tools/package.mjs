@@ -45,6 +45,7 @@ export function copyLicenseNotices(directory) {
     const notices = path.join(directory, 'licenses'), packages = []; fs.mkdirSync(notices, { recursive: true });
     for (const project of ['webpj', 'elecpj']) { // 두 프로젝트가 실제 설치한 패키지의 고지만 읽고 실행 코드는 복사하지 않는다.
         const projectRoot = path.join(REPOSITORY, project), lock = JSON.parse(fs.readFileSync(path.join(projectRoot, 'package-lock.json'), 'utf8'));
+        // 설치 잠금 파일의 각 패키지를 돌며 라이선스 고지 파일을 모은다.
         for (const relative of Object.keys(lock.packages)) {
             if (!relative.startsWith('node_modules/')) continue;
             const packageRoot = path.join(projectRoot, relative), packageFile = path.join(packageRoot, 'package.json'); if (!fs.existsSync(packageFile)) continue;
@@ -202,6 +203,7 @@ export function verifyPackage(directory, platform, arch) {
     for (const name of ['Admin.server', 'Update.server', 'Guild.server']) if (!fs.readFileSync(path.join(layout.resources, 'server', name)).equals(fs.readFileSync(path.join(REPOSITORY, 'cpppj', 'assets', 'server', name)))) throw new Error('배포 서버 템플릿 바이트가 다릅니다: ' + name);
     if (!fs.readFileSync(path.join(application, 'app', 'favicon.ico')).equals(fs.readFileSync(path.join(REPOSITORY, 'webpj', 'www', 'favicon.ico')))) throw new Error('원본 favicon 바이트가 다릅니다.');
     const manifest = JSON.parse(fs.readFileSync(path.join(layout.resources, 'data', 'manifest.json'), 'utf8')); // 공개 자산509개를 외장 fonts 경로까지 실제 바이트로 검증한다.
+    // manifest의 모든 자산 크기와 해시가 배포판 파일과 같은지 확인한다.
     for (const entry of manifest.files) {
         const file = entry.path.startsWith('fonts/') ? path.join(layout.fonts, entry.path.slice(6)) : path.join(layout.resources, 'data', entry.path);
         const bytes = fs.readFileSync(file);
@@ -231,6 +233,7 @@ export function verifyPackage(directory, platform, arch) {
     if (!pack.usable) throw new Error('향상된 에셋 묶음을 쓸 수 없습니다: ' + pack.reason);
     if (!fs.readFileSync(path.join(enhanced, 'NOTICE.txt')).equals(fs.readFileSync(path.join(ENHANCED_SOURCE, 'NOTICE.txt')))) throw new Error('향상된 에셋 고지가 소스와 다릅니다.');
     const listed = new Set(['NOTICE.txt', 'pack-2x/manifest.json', ...pack.outputs.map((file) => 'pack-2x/' + file.path)]);
+    // 향상된 에셋 폴더에 목록에 없는 파일이 섞였는지 확인한다.
     for (const entry of fs.readdirSync(enhanced, { recursive: true, withFileTypes: true })) if (entry.isFile() && !listed.has(path.relative(enhanced, path.join(entry.parentPath, entry.name)).replaceAll('\\', '/'))) throw new Error('향상된 에셋에 목록 밖 파일이 있습니다: ' + entry.name);
     for (const name of ['node_modules', 'out', 'tests', 'tools', 'src']) if (fs.existsSync(path.join(application, name))) throw new Error('개발 파일이 배포판에 포함됐습니다: ' + name); // 실행에 필요 없는 디렉터리를 차단한다.
     return { directory, platform, ...(arch ? { arch } : {}), ...layout };

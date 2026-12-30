@@ -24,7 +24,9 @@
 #include <vector>
 
 namespace { // 저장소 루트를 이 검사 파일 위치에서 찾는다.
+// 이 검사 파일 위치에서 저장소 루트를 찾아 돌려준다.
 std::filesystem::path JapaneseRepo() { return std::filesystem::path(__FILE__).parent_path().parent_path().parent_path(); }
+// 바이트 벡터를 읽기 전용 span으로 바꾼다.
 std::span<const std::uint8_t> JapaneseView(const std::vector<std::uint8_t>& bytes) { return {bytes.data(), bytes.size()}; }
 }
 
@@ -125,6 +127,7 @@ TEST_CASE(JapaneseText_LongUnspacedParagraphWrapsAndKeepsLegacyWords) {
         StyleText style(fragments,std::move(hooks));StyleTextBufferHooks bufferHooks;bufferHooks.measureText=[&](auto bytes,const auto&,auto length) { return measure(bytes,length); };
         StyleTextBuffer buffer(state,fragments,style,8,std::move(bufferHooks));auto encoded=netstorm::o::EncodeDisplayText(std::string(input)+'\n');encoded.push_back(0);buffer.AppendText({reinterpret_cast<const char*>(encoded.data()),encoded.size()},{});buffer.Layout(width);
         std::vector<std::string> lines; // 다음포인터순서대로실제표시문자열을합쳐누락/중복을확인한다.
+        // softLine 연결 목록을 따라 실제 표시되는 줄 문자열을 모은다.
         for (auto line=state.sentinel.next;line;line=state.softLines.at(line).next) {
             std::string text;
             for (auto token=state.softLines.at(line).head;token;token=fragments.fragments.at(token).next) { const auto& raw=fragments.fragments.at(token).text;const auto end=std::find(raw.begin(),raw.end(),'\0');text+=netstorm::o::DecodeDisplayText({reinterpret_cast<const std::uint8_t*>(raw.data()),static_cast<std::size_t>(end-raw.begin())}); } // 실제출력처럼첫NUL까지만조각마다독립해독해원본의여분NUL복사와토큰절단을구별한다.
@@ -142,6 +145,7 @@ TEST_CASE(JapaneseText_LongUnspacedParagraphWrapsAndKeepsLegacyWords) {
 // 히라가나·가타카나·반각 가타카나·전각 문장 부호는 한국어 구간 뒤의 정적 구간이라 4바이트 확장으로 왕복하고 한글 인덱스는 그대로다.
 TEST_CASE(JapaneseText_KanaStaticRangesRoundTripAndKeepHangulIndices) {
     using namespace netstorm::o;
+    // 히라가나·가타카나·반각 문자와 문장 부호가 확장 시퀀스로 왕복하는지 확인한다.
     for (const std::uint32_t cp : {0x3041U, 0x3042U, 0x309fU, 0x30a1U, 0x30feU, 0xff71U, 0x3001U, 0x3002U}) { // あ ぁ ゟ ァ ヾ ｱ 、 。
         const auto sequence = EncodeExtendedCodePoint(cp);
         CHECK(sequence.has_value());
@@ -184,9 +188,11 @@ TEST_CASE(JapaneseText_TranslationTableMatchesKoreanKeysAndEncodes) {
     // 한국어 키의 일본어 번역 수와 서식 코드 보존을 확인한다. 새 한국어 전용 키는 기존 영어 대체 정책을 따른다.
     std::set<std::string> keys;
     std::string text = *korean;text.erase(std::remove(text.begin(), text.end(), '\r'), text.end());
+    // 한국어 번역표의 구역 표식을 따라 번역 키를 모은다.
     for (std::size_t at = 0; (at = text.find("\n***\n", at)) != std::string::npos; at += 5) { const auto end = text.find("\n---\n", at + 5);if (end == std::string::npos) break;keys.insert(text.substr(at + 5, end - at - 5)); }
     CHECK(keys.size() >= 500);
     std::size_t translated{};
+    // 모든 키를 일본어로 번역해 번역 수를 세고 표시 바이트 왕복을 확인한다.
     for (const auto& key : keys) {
         const auto value = ja.Translate(key, static_cast<int>(kJapaneseLanguageNumber));
         if (value != key) ++translated;

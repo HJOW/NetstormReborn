@@ -153,6 +153,7 @@ test('FrameAdvance: 풀/지정기 불일치와 빈 프레임 표는 구성 때 �
     assert.ok(throws(() => new RawFrameAdvance(new SidPool(24000, { server: false }), frames, setter)));
     assert.ok(throws(() => new RawFrameAdvance(pool, [], setter)));
     const advance = new RawFrameAdvance(pool, frames.slice(0, 10), setter);
+    // 대상 객체 번호까지 SID를 할당해 슬롯을 확보한다.
     for (let id = 5; id <= OBJECT; id += 1) pool.allocate(2);
     pool.allocated(OBJECT)[10] = 82;
     const before = hex(pool.slot(OBJECT));

@@ -13,10 +13,12 @@ namespace Netstorm.Client.Tests;
 // H-1f1c2 State 공통 확정·수신 등록을 검사한다. 2026-12-02 H-1f1c에서 추가됐다.
 public sealed partial class HostPriestWorldLiveTests
 {
+    /// <summary>첫 DWORD와 나머지 채움 값으로 144바이트 편집 확정 블록을 만든다.</summary>
     private static byte[] CommitBlock(uint first, uint fill = 0)
     {
         byte[] block = new byte[144];
         BinaryPrimitives.WriteUInt32LittleEndian(block.AsSpan(0, 4), first);
+        // 블록의 4바이트 이후를 4바이트 단위로 채움 값으로 채운다.
         for (int index = 4; index < 144; index += 4) BinaryPrimitives.WriteUInt32LittleEndian(block.AsSpan(index, 4), fill);
         return block;
     }
@@ -38,7 +40,9 @@ public sealed partial class HostPriestWorldLiveTests
         byte[] request6 = CommitBlock(6, 7);
         byte[] phase6 = (byte[])request6.Clone();
         ExistingEditorCommitState.Confirm(request6, previous, current, immediate, CommitBlock(0, 10), phase6, old);
+        // 입력 블록을 복사해 첫 DWORD를 1 늘린 값을 돌려준다.
         static byte[] Bumped(byte[] source) { var copy = (byte[])source.Clone(); BinaryPrimitives.WriteUInt32LittleEndian(copy.AsSpan(0, 4), BinaryPrimitives.ReadUInt32LittleEndian(copy.AsSpan(0, 4)) + 1); return copy; }
+        // 입력 블록을 복사해 두 번째 DWORD를 1 늘린 값을 돌려준다.
         static byte[] BumpedTail(byte[] source) { var copy = (byte[])source.Clone(); BinaryPrimitives.WriteUInt32LittleEndian(copy.AsSpan(4, 4), BinaryPrimitives.ReadUInt32LittleEndian(copy.AsSpan(4, 4)) + 1); return copy; }
         Assert.Throws<InvalidOperationException>(() => ExistingEditorCommitState.Confirm(request, previous, Bumped(current), immediate, next, phase, old));
         Assert.Throws<InvalidOperationException>(() => ExistingEditorCommitState.Confirm(request, previous, current, Bumped(immediate), next, phase, old));
@@ -78,6 +82,7 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.False(session.NativeLoaded);
     }
 
+    /// <summary>4x2 화면으로 편집 확정 시험에 필요한 최소 게임 객체를 만든다.</summary>
     private static ClientHostGame MinimalCommitGame()
     {
         var screen = new Screen(4, 2);

@@ -22,12 +22,14 @@ const number = (text) => Number(BigInt(text) & 0xffffffffn);
 // 16개 DWORD 를 명시 little endian 으로 직렬화한 소문자 hex 이다. (2026-11-08 WB04-E10)
 function words(values) {
     const raw = new Uint8Array(64);
+    // 각 값을 4바이트 간격의 DWORD로 버퍼에 써서 비교용 16진 문자열의 원재료를 만든다.
     for (let index = 0; index < values.length; index += 1) put(raw, index * 4, values[index]);
     return Buffer.from(raw).toString('hex');
 }
 
 // 현재 포인터/용량/개수/두 물리 배열을 서로 다른 저장소로 유지하는 입력 장면이다(cpppj ManaRegistrationScene). (2026-11-08 WB04-E10)
 class ManaRegistrationScene {
+    // 관측 행의 값으로 마나 공급원 배열·용량·개수·상태를 준비하는 입력 장면을 만든다.
     constructor(row) {
         this.a = new Uint32Array(16);
         this.b = new Uint32Array(16);
@@ -62,6 +64,7 @@ class ManaRegistrationScene {
                 if (this.action & 1) this.checking = 0;
                 if (this.action & 2) { this.pointer = 1; this.used = 0; this.capacity = 2; }
                 if (this.action & 4) this.state.productionDirty = 0xffffffff;
+                // 실행 중 배열 안의 등록 대상 값을 다른 표식 값으로 바꿔, 처리기가 저장소를 다시 읽는지 확인할 수 있게 한다.
                 if (this.action & 8) for (let index = 0; index < 16; index += 1) if (this.a[index] === this.value) this.a[index] = 0xdead0000 + index;
             },
         };
@@ -77,6 +80,7 @@ class ManaRegistrationScene {
 // 중복/양끝/전체 DWORD 토큰·signed 용량·카운터 감김·진단 뒤 현재 owner 를 실제 패치 CPU 와 비교한다.
 test('마나 공급원 등록: 원본10.78 542행(중복·양끝·signed 용량·카운터 감김·진단 뒤 owner)', { skip: !rows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 마나 공급원 등록 관측 행마다 장면을 실행하고 결과 열이 원본과 같은지 비교한다.
     for (const row of rows) {
         assert.equal(row.length, 17);
         const scene = new ManaRegistrationScene(row);

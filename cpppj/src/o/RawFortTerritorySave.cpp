@@ -4,7 +4,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SnapshotFortTerritory, FindFortTerritoryIsland, FindAnyFortTerritoryIsland 등 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Read, Put 등.
 namespace {
 // 선택한 경계에서만 실제 장치가 필요한지 검사한다.
 template<class Function> const Function& Need(const Function& function) { if (!function) throw std::logic_error("Territory 저장의 실제 장치 누락");return function; }

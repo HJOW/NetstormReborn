@@ -26,8 +26,11 @@ const SEND_TARGET = 9;
 
 // 실제 요청 헤더와 입력 명령/특정 타입 전역이다: request({ message, protocol, length })=40a9a0 의 BYTE/BYTE/WORD(메시지 0x4f, 프로토콜 1, 길이 9), command=5429b8 의 입력 명령, silentType=5412f8 의 기존 내용물 삭제 후 보충 생략 타입이다. (2026-11-08 WB04-E73)
 export class CarrierPickupState {
+    // 포획 요청에 쓰는 패킷 헤더 값(메시지 0x4f, 프로토콜 1, 길이 9)이다.
     request = { message: 0x4f, protocol: 1, length: 9 };
+    // 입력에서 포획 명령을 가리키는 명령 코드이다.
     command = 0x030000b1;
+    // 기존 내용물을 지운 뒤 보충을 생략하는 TYPE 번호이다.
     silentType = 168;
     // 내용물을 든 운반체의 사제 줍기 거부 스위치다. 원문 관측용 기본값은 꺼두고 실제 Session이 켠다(NB18).
     refuseHeldPriest = false;

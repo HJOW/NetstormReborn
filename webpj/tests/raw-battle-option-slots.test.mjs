@@ -32,6 +32,7 @@ test('슬롯 색 증가: BYTE 증가를 먼저 저장하고 7 보다 클 때만 
 });
 
 test('슬롯 색 감소: BYTE 0xff 가 된 경우만 7 로 바꾼다', () => {
+    // 색 값의 감소 전후 쌍마다 결과를 확인한다.
     for (const [before, after] of [[0, 7], [1, 0], [7, 6], [8, 7], [100, 99], [255, 254]]) {
         const options = makeOptions();
         options[COLOR + 5] = before;
@@ -65,6 +66,7 @@ test('슬롯 랭크 증가/감소: zero 확장 값으로 23 순환을 판정하�
 
 test('슬롯 랭크 조회: 24칸 표를 읽고 표 밖 BYTE 는 호스트 오류이다', () => {
     assert.deepEqual([...BATTLE_SLOT_RANKS], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 70, 80, 90, 100]);
+    // 랭크 index 24개가 표의 값을 돌려주는지 확인한다.
     for (let index = 0; index < 24; index += 1) {
         const options = makeOptions();
         options[RANK + 4] = index;
@@ -76,6 +78,7 @@ test('슬롯 랭크 조회: 24칸 표를 읽고 표 밖 BYTE 는 호스트 오�
     const before = Uint8Array.from(frozenView);
     battleSlotRank(frozenView, 4);
     assert.deepEqual(frozenView, before);
+    // 표 밖의 랭크 index는 RangeError가 나는지 확인한다.
     for (const bad of [24, 25, 255]) {
         const options = makeOptions();
         options[RANK + 4] = bad;
@@ -84,6 +87,7 @@ test('슬롯 랭크 조회: 24칸 표를 읽고 표 밖 BYTE 는 호스트 오�
 });
 
 test('슬롯 특수 상태: 정확히 1 이면 0, 그 밖이면 1 이다(XOR 가 아님)', () => {
+    // 특수 상태 값별 토글 결과를 확인한다.
     for (const [before, after] of [[0, 1], [1, 0], [2, 1], [3, 1], [255, 1]]) {
         const options = makeOptions();
         options[SPECIAL + 7] = before;
@@ -96,7 +100,9 @@ test('슬롯 특수 상태: 정확히 1 이면 0, 그 밖이면 1 이다(XOR 가
 
 test('유효 슬롯 관문: signed 0..7 밖은 읽기/쓰기 없이 0 이며 옵션 배열보다 먼저 판정한다', () => {
     const writers = [increaseBattleSlotColor, decreaseBattleSlotColor, increaseBattleSlotRank, decreaseBattleSlotRank, battleSlotRank, toggleBattleSlotSpecial];
+    // 유효 범위 밖의 슬롯 번호들을 차례로 시험한다.
     for (const slot of [-1, 8, 9, 255, -0x80000000, 0x7fffffff]) {
+        // 모든 조작 함수가 범위 밖 슬롯에서 0을 돌려주고 옵션을 바꾸지 않는지 확인한다.
         for (const operation of writers) {
             const options = makeOptions();
             const snapshot = Uint8Array.from(options);
@@ -116,6 +122,7 @@ test('유효 슬롯 관문: signed 0..7 밖은 읽기/쓰기 없이 0 이며 옵
 test('물리 범위: 실제 필드 BYTE 가 옵션 밖이면 쓰기·읽기 전에 RangeError 이다', () => {
     // 각 필드의 슬롯 7 위치 바로 아래 길이에서는 거부하고 바로 그 길이에서는 통과한다.
     const cases = [[increaseBattleSlotColor, COLOR], [decreaseBattleSlotColor, COLOR], [increaseBattleSlotRank, RANK], [decreaseBattleSlotRank, RANK], [battleSlotRank, RANK], [toggleBattleSlotSpecial, SPECIAL]];
+    // 필드별 최소 버퍼 길이의 경계를 확인한다.
     for (const [operation, field] of cases) {
         const exact = new Uint8Array(field + 8);
         assert.doesNotThrow(() => operation(exact, 7));
@@ -134,16 +141,19 @@ test('자원 옵션: +0x14·+0x15·+0x13 의 현재 선택값을 원문 표로 �
     const options = new Uint8Array(BATTLE_OPTIONS_BYTES);
     assert.equal(BATTLE_OPTIONS_BYTES, 87);
     const periods = [0, 30, 60, 120, 300, 600];
+    // 수입 주기 선택 값마다 초 단위 주기를 확인한다.
     for (let index = 0; index < 6; index += 1) {
         options[20] = index;
         assert.equal(battleIncomePeriod(options), periods[index]);
     }
     const amounts = [500, 1000, 2500, 5000];
+    // 수입량 선택 값마다 지급액을 확인한다.
     for (let index = 0; index < 4; index += 1) {
         options[21] = index;
         assert.equal(battleIncomeAmount(options), amounts[index]);
     }
     const geysers = [0, 30, 60, 120, 300];
+    // 간헐천 주기 선택 값마다 기대 주기를 확인한다.
     for (let index = 0; index < 5; index += 1) {
         options[19] = index;
         assert.equal(battleGeyserPeriod(options), geysers[index]);
@@ -166,6 +176,7 @@ test('자원 옵션: 세 필드는 서로 독립이고 호출 시점의 현재 �
 
 test('자원 옵션: 선택 범위 밖과 87바이트가 아닌 옵션은 호스트 오류이다', () => {
     const options = new Uint8Array(87);
+    // 자원 옵션별 선택 값의 상한 경계를 확인한다.
     for (const [field, operation, count] of [[20, battleIncomePeriod, 6], [21, battleIncomeAmount, 4], [19, battleGeyserPeriod, 5]]) {
         options.fill(0);
         options[field] = count - 1;
@@ -177,6 +188,7 @@ test('자원 옵션: 선택 범위 밖과 87바이트가 아닌 옵션은 호스
     }
     // 크기가 87 이 아니면 선택 BYTE 가 유효해도 거부한다.
     for (const size of [0, 86, 88]) {
+        // 자원 옵션 조회 함수가 잘못된 크기의 옵션을 거부하는지 확인한다.
         for (const operation of [battleIncomePeriod, battleIncomeAmount, battleGeyserPeriod]) assert.throws(() => operation(new Uint8Array(size)), RangeError);
     }
 });

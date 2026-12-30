@@ -16,6 +16,7 @@ std::int32_t Signed(std::uint32_t value) { return std::bit_cast<std::int32_t>(va
 std::int32_t Truncate(double value) { return !std::isfinite(value) || value>=9223372036854775808.0 || value< -9223372036854775808.0 ? 0 : Signed(static_cast<std::uint32_t>(static_cast<std::int64_t>(value))); } // x87_ftol signed64 하위DWORD와 indefinite0이다.
 std::int32_t Target(std::int32_t cell,std::int32_t corner,std::int32_t center) { return cell==5 ? center : cell==1 || cell==3 || cell==7 || cell==9 ? corner : center/2; } // PE는 모서리corner/변(center/2)/중앙center를 사용한다.
 }
+// 전투 중 프레임마다 스펠 보충, SP 수입 주기, 간헐천 보충 시각을 확인해 처리한다.
 void RunBattleResourceFrame(BattleResourceFrameGlobals g,const BattleResourceFrameHooks& h) {
     if (g.options.size()!=87) throw std::out_of_range("일반 자원 프레임 옵션87BYTE 누락");if (g.loginEnd!=0.0) return;auto& aux=g.aux;
     if (Signed(aux.SpellCount())>0 && aux.SpellDeadline()!=0.0 && g.now>=aux.SpellDeadline()) { if (g.boss) Need(h.replenish)();const auto next=g.now+20.0;--aux.SpellCount();aux.SpellDeadline()=next; } // PE는 현재 개수 감산을 새 기한 store보다 먼저 한다.

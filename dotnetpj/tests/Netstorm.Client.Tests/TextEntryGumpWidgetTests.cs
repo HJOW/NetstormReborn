@@ -30,6 +30,7 @@ public sealed class TextEntryGumpWidgetTests
     {
         var s = new TextEntryWidgetScene(); s.Construct("AA A"u8.ToArray()); s.Node.RecipientHighlight = 0; s.Buffer.Select(0, 1); byte[] selected = s.Draw(); s.Buffer.Select(1, 1); s.Node.BlinkPhase = 0; byte[] plain = s.Draw(); s.Node.BlinkPhase = 1; byte[] caret = s.Draw(); Assert.False(selected.SequenceEqual(plain)); Assert.False(caret.SequenceEqual(plain)); Assert.Contains((byte)31, selected); s.Seconds = 2; s.Frame.Idle(); Assert.Equal((2U, 2.5), (s.Node.BlinkPhase, s.Node.BlinkAt)); s.Node.ReadOnly = 1; s.Seconds = 4; s.Frame.Idle(); Assert.Equal(2U, s.Node.BlinkPhase); var clip = new ScreenRect(3, 4, 8, 12); GumpDraw.SetGumpDrawClip(s.Scene.Clip, clip); s.Buffer.Select(0, 1); byte[] clipped = s.Draw(); int changed = 0;
         // 실제 출력이 공유 클립 밖이나 행/전체guard를 바꾸지 않는다.
+        // 클립 밖 픽셀은 그대로이고 안쪽에서 바뀐 픽셀 수를 센다.
         for (int y = 0; y < 128; y++) for (int x = 0; x < 64; x++) { byte value = clipped[y * 64 + x]; if (x >= clip.Left && x < clip.Right && y >= clip.Top && y < clip.Bottom) changed += value != 0x5a ? 1 : 0; else Assert.Equal(0x5a, value); }
         Assert.True(changed > 0); Assert.Equal((7, 7), ((int)s.Scene.Guarded[0], (int)s.Scene.Guarded[^1])); Assert.Equal(clip, s.Scene.Clip.Clip);
     }

@@ -128,6 +128,7 @@ test('인트로 상태: 원본 10.78 17입력의 다섯 144BYTE 상태·모드·
 });
 
 test('인트로 상태 계약: 39/40/41/42 밖은 장치 호출 전에 거부하고 선택하지 않은 장치는 요구하지 않는다', () => {
+    // 지정한 현재 State 값으로 인트로 상태 처리기와 장치 장면을 만드는 함수이다.
     const make = (current0, current35 = 0) => {
         const blocks = Array.from({ length: 5 }, () => new Uint32Array(36));
         blocks[3][0] = current0;

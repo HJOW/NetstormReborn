@@ -27,6 +27,7 @@ def main():
     args = parser.parse_args()  # 모든 실행 자료는 이 압축 해제 디렉토리 아래에서 찾는다.
     package, output = args.package.resolve(strict=True), args.output.resolve()  # 기존 검사 결과를 덮어쓰지 않는다.
     output.mkdir(exist_ok=False)
+    # 배포본에 필요한 실행 파일과 모드 자료가 있는지 확인한다.
     for leaf in ("Netstorm.exe", "modding/v0/mod-api.js", "modding/v0/mod-math.js", "modding/v0/acorn.mjs"):
         if not (package / leaf).is_file():
             raise RuntimeError("배포 실행 자료 누락: " + leaf)
@@ -40,6 +41,7 @@ def main():
         peer.request("initialize", dict(protocolVersion="2025-06-18", capabilities={}, clientInfo=dict(name="package-observer", version="1")))
         deadline = time.monotonic() + 60  # 실제 OS 시각으로 제한하며 게임 시계를 고정하지 않는다.
         first_game = None  # 원본 게임 시각의 절대 크기를 경과 초로 오인하지 않는 실제 시작 표본이다.
+        # 실제 시간 60초 안에서 미션이 시작돼 진행할 때까지 보고를 확인한다.
         while time.monotonic() < deadline:
             report = peer.report()  # 미션의 실제 모달/VM/공개 시각을 관측한다.
             value = diagnostic(report)  # 공개 조회와 같은 실제 세션 스냅샷이다.

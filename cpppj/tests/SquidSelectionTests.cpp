@@ -5,6 +5,7 @@
 #include <stdexcept>
 using namespace netstorm::test::rawscene;
 
+// 이 파일 안에서만 쓰는 도우미다: SquidSelectionScene.
 namespace {
 // unsigned 십진수의 원문 DWORD만 읽으며 기대 분기를 계산하지 않는다.
 std::vector<std::uint32_t> SquidSelectionNumbers(std::string_view text) {

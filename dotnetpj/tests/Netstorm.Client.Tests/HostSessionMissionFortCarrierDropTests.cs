@@ -6,6 +6,7 @@ using Netstorm.Client.Input;
 using Netstorm.Core.Display;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionMissionFortCarrierDropTests, SpellAssets, AttackNames 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R6 SL-9 (d) 적재 CarrierDrop 본체를 검사하는 클래스다.
@@ -13,7 +14,7 @@ namespace Netstorm.Client.Tests;
 // 근거: cpppj src/client/RawCampaignSession.cpp의 Load CarrierDrop 갈래와
 // ClientHostGame.PrepareNativeCarrierDropWorld의 세션 연결 순서다.
 // 생산 뒤 보상·취소·배치·집기·Drop 좌표·Drop의 순서 연결과 한 번 조립·호출자 묶음·적재 묶음 확인을 고정한다.
-// 마나·사정거리·동맹·확정·요청·간헐천 장치는 커서·동맹·건설·간헐천 본체에서 잇는다.
+// 마나·사정거리·동맹·확정·요청·간헐천 장치는 커서·동맹·건설·간헐천 본체가 맡는다.
 public sealed class HostSessionMissionFortCarrierDropTests
 {
     /// <summary>실제 자산의 원본 표를 빌리는 표면 자산 owner다.</summary>

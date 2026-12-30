@@ -11,6 +11,7 @@ function metaState(value) { return value>=19&&value<=38; }
 export class NetstormNetworkState {
     // 같은 Client·Runtime·현재 수명 검사와 실제 큰 부모의 장기 대여다.
     #client;#runtime;#assertOwner;#ui;#machine;#local;#pending=null;#disposed=false;
+    // Client, Runtime, 수명 검사, UI를 받아 메타 상태 기계를 준비한다.
     constructor(client,runtime,assertOwner,ui) {
         if(typeof assertOwner!=='function')throw new TypeError('자연 메타 상태의 수명 검사 필요');
         this.#client=client;this.#runtime=runtime;this.#assertOwner=assertOwner;this.#ui=ui;this.#local=client.localStateGlobals();

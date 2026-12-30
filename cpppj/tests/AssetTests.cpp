@@ -10,6 +10,7 @@
 #include <sstream>
 #include <stdexcept>
 
+// 이 파일 안에서만 쓰는 도우미다: Throws, Put, SharedShape 등.
 namespace {
 // 정상 동작과 구분해야 하는 잘린 파일·부적합 입력의 예외를 검사한다.
 bool Throws(const std::function<void()>& operation) {

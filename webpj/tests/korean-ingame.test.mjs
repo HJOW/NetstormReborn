@@ -48,16 +48,20 @@ test('게임 메뉴 Game·View·Options·Players 의 모든 문구가 한국어�
     // 미션(목표 보기 포함)·데모·도전 화면과 전투 화면을 각각 만들어 코드가 요청하는 원문을 모두 모은다.
     const base = { 0x5c85a4: 0, 0x594fbc: 1, 0x594fa4: 1, 0x594fb8: 0, 0x594fc8: 0, 0x594fa0: 1, 0x59a8ac: 1, 0x540c70: 1, 0x5c7b14: 1, 0x531900: 3, 0x531904: 5, 0x55b4b0: 0 };
     const keys = new Set();
+    // 전역 상태 조합마다 게임 메뉴를 만들어 요청되는 번역 원문을 모은다.
     for (const [globals, config] of [[base, { theammode: 1, useBanners: 0 }], [{ ...base, 0x594fa0: 0 }, {}], [{ ...base, demo: 1 }, {}], [{ ...base, 0x594fb8: 1 }, {}]]) {
         const { hooks, rec } = menuHooks(globals, config), menus = new RawGameMenus(hooks);
         menus.game(); menus.view(); menus.options(); menus.players(true); menus.players(false);
+        // 이번 조합의 메뉴가 요청한 원문을 집합에 더한다.
         for (const key of rec.keys) keys.add(key);
     }
     // 도전 화면(Refresh Zones)과 편집이 아닌 전투 화면을 따로 한 번씩 더 본다.
     const challenge = menuHooks({ ...base, 0x594fc8: 1 }, {}); const view = new RawGameMenus(challenge.hooks); view.view(); view.options();
+    // 도전 화면에서 요청한 원문도 집합에 더한다.
     for (const key of challenge.rec.keys) keys.add(key);
     // 모은 원문이 충분히 많아야 이 시험이 실제 코드를 훑었다고 볼 수 있다.
     assert.ok(keys.size >= 35, `수집한 원문 수 ${keys.size}`);
+    // 주요 메뉴 문구가 실제로 요청됐는지 확인한다.
     for (const required of ['Restart Mission', 'Leave Mission', 'Hide buildings - ~iF2~.', 'View Player List - ~iF9~.', 'Cursor Snap To Grid', 'Player List\n', 'Refresh Zones - ~iF9~.']) assert.ok(keys.has(required), `코드가 요청하지 않은 원문 ${JSON.stringify(required)}`);
     // 출력 모드와 향상 잠금 문구가 모두 현재 번역표를 지나야 한다.
     assert.ok(keys.has('Basic') && keys.has('Enhanced (Locked)'), '프레임 속도 라벨이 번역 경로를 지나야 한다');
@@ -72,6 +76,7 @@ test('ESC 메뉴 막대의 Game·View·Players·About·Cheat 라벨이 한국어
         horizontal: () => 1, take: () => 1, technicalHelp: () => 0, vertical: () => {}, separator: () => {}, submenu: () => {}, item: () => {}, width: () => {}, attach: () => {}, serial: () => 1,
     };
     new RawGameMenuBar(state, hooks).open();
+    // 메뉴 막대의 제목 라벨이 모두 요청되는지 확인한다.
     for (const label of ['Game', 'View', 'Options', 'Players', 'Cheat', 'About']) assert.ok(label === 'About' || rec.keys.has(label), `막대가 요청하지 않은 라벨 ${label}`);
     // About 제목은 앱이 따로 번역 장치로 조회하는 문구이므로 같은 번역표에서 확인한다.
     const labels = new Set([...rec.keys, 'About']);
@@ -100,6 +105,7 @@ test('오른쪽 위 상태 안내(정지·시간·접속·동맹·SP 수신 등)
     const rec = recorder(), shown = [];
     // 안내 종류 1~11·16~18 을 플레이어 1~8·두 번째 플레이어 1~8 의 모든 조합으로 만든다. 번역 결과를 실제로 돌려받아 표시 문자열을 모은다.
     for (const kind of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 16, 17, 18]) {
+        // 안내 종류마다 두 인자의 1~8 조합으로 메시지를 만들어 표시 문구를 모은다.
         for (let player = 1; player <= 8; player += 1) for (let parameter = 1; parameter <= 8; parameter += 1) {
             const scene = messageScene({ challenge: () => 0 });
             const original = scene.hooks.translate; scene.hooks.translate = (key) => { rec.translate(key); return original(key); };
@@ -111,6 +117,7 @@ test('오른쪽 위 상태 안내(정지·시간·접속·동맹·SP 수신 등)
     const challengeScene = messageScene({ challenge: () => 1 }); const original = challengeScene.hooks.translate;
     challengeScene.hooks.translate = (key) => { rec.translate(key); return original(key); };
     new MessageGump(challengeScene.create, challengeScene.hooks).construct(0x12401000, 3, 1, 0);
+    // 주요 상태 안내 원문이 요청됐는지 확인한다.
     for (const required of ['~E~wGame Paused!', '~E~yGame Time~r:~w %d:%02d:%02d', '~E~wGame started!', '~E~wGame completed!', '~wServer not responding', '~E~wResource Injection of %d sp was received', '~E~w%s is present',
         '~E~b%s~w has disconnected', '~E~o%s~w and ~l%s~w are now Allies', '~E~u%s~w not responding']) assert.ok(rec.keys.has(required), `코드가 요청하지 않은 원문 ${JSON.stringify(required)}`);
     assert.ok(rec.keys.size >= 150, `수집한 원문 수 ${rec.keys.size}`);
@@ -123,6 +130,7 @@ test('오른쪽 위 상태 안내(정지·시간·접속·동맹·SP 수신 등)
 
 test('미션 시작 진행 창의 문구(Initializing.·Starting Mission...·Cancel)가 한국어로 번역된다', () => {
     const rec = recorder();
+    // 미션 진행 종류마다 진행 문구를 만들어 요청 원문을 모은다.
     for (const kind of Object.values(LocalMissionProgress)) missionLoginProgressText(kind, 3, rec.translate);
     // 웹에서 도달하는 단일 플레이어 진행 문구만 번역 대상이고 서버 접속 문구(멀티플레이어)는 웹 범위 밖이다.
     const reachable = ['Initializing.', 'Starting Mission...']; for (const key of reachable) assert.ok(rec.keys.has(key), key);
@@ -145,6 +153,7 @@ test('번역해서는 안 되는 도움말 주제 접미사 Type 은 번역표�
 // 운반체 메뉴·파생 객체 메뉴의 번역 요청 원문은 소스의 문자열 리터럴에서 뽑는다(새 문구를 더하면 번역표에도 있어야 한다). 소스의 \n 은 줄바꿈으로 바꾼다. (2026-11-21 WB04-E1140)
 function sourceKeys(file) {
     const source = fs.readFileSync(path.join(REPO_ROOT, 'webpj', file), 'utf8'), keys = new Set(), pattern = /(?:#format|format|translate)\)?\('((?:[^'\\]|\\.)*)'/g;
+    // 소스에서 번역 함수에 넘기는 문자열 리터럴을 뽑아 모은다.
     for (const match of source.matchAll(pattern)) keys.add(match[1].replace(/\\n/g, '\n').replace(/\\'/g, "'"));
     return keys;
 }
@@ -157,6 +166,7 @@ test('운반체 메뉴와 파생 객체 메뉴가 요청하는 문구는 한국�
 
 // 객체 정보(투명·마비)·지식 메뉴·플레이어 정보·제단 업그레이드 기술 목록·채팅 이름의 번역 요청 원문도 번역표에 있어야 한다. 개발자 치트 전용 `CHEAT Set Owner`(raw-object-menu.js)는 대상 밖이다. (2026-11-21 WB04-E1141)
 test('객체 정보·지식·플레이어 정보·기술 목록·채팅 이름 문구는 한국어 번역표에 모두 있다', () => {
+    // 파일마다 뽑은 문구가 모두 번역표에 있는지 확인한다.
     for (const file of ['www/core/raw-object-menu-info.js', 'www/core/raw-knowledge-menu.js', 'www/core/raw-player-menu.js', 'www/ui/technology-list-menu.js', 'www/ui/chat-window.js', 'www/ui/uber-root-gump.js']) {
         const keys = sourceKeys(file); assert.ok(keys.size >= 1, `${file} 에서 뽑은 문구 수`); assert.deepEqual(untranslated(keys), [], file);
     }

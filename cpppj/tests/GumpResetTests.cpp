@@ -3,6 +3,7 @@
 #include "client/GumpLifetime.h"
 #include "client/GumpTree.h"
 
+// 이 파일 안에서만 쓰는 도우미다: ResetScene.
 namespace {
 using namespace netstorm::test::gumpraw;
 // 원본 관찰만 기대 결과로 읽는다. 기본 CTest는 PE/Python/게임/창을 실행하지 않는다.

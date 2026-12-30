@@ -4,6 +4,7 @@
 #include "o/SquidForms.h"
 #include "o/SquidProcess.h"
 
+// 이 파일 안에서만 쓰는 도우미다: RetakeProcess, RetakeScene.
 namespace {
 using namespace netstorm::test::construction;
 // 실제 PE 실행기의 공유 SID 크기와 판본당 독립 입력 수다.

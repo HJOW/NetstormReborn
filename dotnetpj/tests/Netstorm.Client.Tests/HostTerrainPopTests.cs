@@ -3,6 +3,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostTerrainPopTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 호스트 세션의 지형 Pop 장치가 공장 생성·공간 등록을 실제 결선하는지 검사한다.
@@ -96,7 +97,9 @@ public sealed class HostTerrainPopTests
         Assert.NotNull(session.TerrainPopHash);
         Assert.NotNull(session.TerrainPopSpots);
         TerrainStampHooks hooks = session.BuildTerrainStampHooks(types);
+        // 섬 Pop 시험에서 객체를 놓는 X 좌표다.
         const float x = 50f;
+        // 섬 Pop 시험에서 객체를 놓는 Y 좌표다.
         const float y = 60f;
         int sid = hooks.Create!(97u, 1u);
         hooks.Pop!(sid, x, y, PopFlags);
@@ -125,7 +128,9 @@ public sealed class HostTerrainPopTests
         Assert.NotNull(session.TerrainPopHash);
         Assert.NotNull(session.TerrainPopSpots);
         TerrainStampHooks hooks = session.BuildTerrainStampHooks(types);
+        // 가장자리 지형 Pop 시험에서 객체를 놓는 X 좌표다.
         const float x = 100f;
+        // 가장자리 지형 Pop 시험에서 객체를 놓는 Y 좌표다.
         const float y = 100f;
         int sid = hooks.Create!(102u, 1u);
         hooks.Pop!(sid, x, y, PopFlags);

@@ -1,3 +1,4 @@
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawGameAuxState 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 같은 Client의 공장 타이머 역할과 신규 Fort의 임시 배치 역할을 공유한다.

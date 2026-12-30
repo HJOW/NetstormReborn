@@ -11,6 +11,7 @@ const decode = (text) => (text === '-' ? '' : Buffer.from(text, 'hex').toString(
 // 바이트 열(문자열 또는 배열)을 소문자 16진으로 만든다. trim 이면 끝의 0 바이트를 줄이고, 비면 `-` 이다.
 function encode(bytes, trim = false) {
     let end = bytes.length;
+    // trim 이면 끝에 붙은 0 바이트를 잘라낸 길이를 구한다.
     if (trim) while (end > 0 && bytes[end - 1] === 0) end -= 1;
     const text = typeof bytes === 'string' ? Buffer.from(bytes.slice(0, end), 'latin1').toString('hex') : Buffer.from(bytes.subarray(0, end)).toString('hex');
     return text === '' ? '-' : text;
@@ -21,6 +22,7 @@ test('ChatNameCompletion 원본 10.78 189행: 번역/빈값/넘침/기록/접두
     assert.equal(table.length, 189);
     // 행 사이에 원문 BSS(자동완성 상태)를 유지한다.
     let state = new ChatNameCompletionState(); const failures = [];
+    // 관측 행을 차례로 재생해 자동완성 결과를 대조하며 지정 행에서는 상태를 새로 만든다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 11, `행 ${index}`);
         if (row[1] === '1') state = new ChatNameCompletionState();

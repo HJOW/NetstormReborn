@@ -83,8 +83,10 @@ public sealed class BitmapFontTests
         var expected = new List<(string, int, int, FontStyle)>();
         int[] heights = [14, 13, 0, 20, 48, 14, 12];
         int[] weights = [700, 0, 0, 700, 0, 0, 0];
+        // 글꼴 칸을 돌며 다시 생성한 결과를 확인한다.
         foreach (int slot in new int[] { 0, 1, 2, 3, 4, 5, 6 })
         {
+            // 칸마다 글꼴 모양을 돌며 쓸 수 있는 조합을 확인한다.
             foreach (FontStyle style in new FontStyle[] { FontStyle.Normal, FontStyle.Italic, FontStyle.Bold, FontStyle.Underline, FontStyle.Strikeout })
             {
                 if (!FontStore.Available(slot, style))

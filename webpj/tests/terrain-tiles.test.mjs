@@ -72,6 +72,7 @@ function rectangle(left, top, right, bottom) {
 
 // 원본 `.fort` 465개의 { source, mask }이다(처음 부를 때 한 번만 만들고 이후 재사용한다). 저장소 자산이 없으면 null 이다. (2026-11-02 WB03-X)
 let maskCache;
+// 원본 .fort 전체의 본섬 마스크와 출처 목록을 한 번만 만들어 캐시해 돌려준다. 자산이 없으면 null 이다.
 function allMasks() {
     if (maskCache === undefined) {
         const forts = loadOriginalForts(archive);
@@ -273,6 +274,7 @@ test('chooseTerrainFrame: 난수 소비와 후보 선택', () => {
     // 24개의 (B, F) 후보 프레임 번호는 10~33 이다.
     const names = ['AA', 'AA', 'AA', 'AA', 'AA', 'AA', 'AA', 'AA', 'AA', 'AA', ...Array.from({ length: 24 }, () => 'BF')];
     const built = makeTable(names);
+    // 어떤 요청에도 고정 값을 주고 요청한 limit 를 기록하는 가짜 난수를 만든다.
     const script = (value) => {
         const calls = [];
         return { calls, next(limit) { calls.push(limit); return value; } };
@@ -321,8 +323,10 @@ test('CrtRandom: MSVC rand 수열', () => {
 
 // 원본 난수 시드 함수(00455970): 고정 시드 0x38d535 로 CRT 를 시작해 100개를 버리고 세 값의 32비트 곱을 게임 난수의 시작 상태로 쓴다. BigInt 로 독립 계산한다. (2026-11-02 WB03-X)
 test('seedGameRandoms: BigInt 독립 계산과 같다', () => {
+    // 원본 난수 시드 함수를 BigInt 로 독립 계산하는 기준 구현이다.
     const reference = (seed) => {
         let state = BigInt(seed) & 0xffffffffn;
+        // CRT 난수 상태를 한 단계 진행하고 15비트 출력을 BigInt 로 돌려준다.
         const next = () => {
             state = (state * 0x343fdn + 0x269ec3n) & 0xffffffffn;
             return (state >> 16n) & 0x7fffn;
@@ -354,6 +358,7 @@ test('seedGameRandoms: BigInt 독립 계산과 같다', () => {
 // 첫 도장의 변형 표 99개: 시드 직후 103개를 소비한 CRT 에서 99개를 이어 뽑되 앞 항목과 하위 2비트가 같으면 1 올린다(그래서 이웃 항목의 하위 2비트는 항상 다르다). crt 상태를 99번 전진시킨다. (2026-11-02 WB03-X)
 test('createStampVariants: CRT 99개 표와 하위 2비트 교정', () => {
     let state = BigInt(FIXED_CRT_SEED);
+    // CRT 난수 상태를 한 단계 진행하고 15비트 출력을 수로 돌려준다.
     const next = () => {
         state = (state * 0x343fdn + 0x269ec3n) & 0xffffffffn;
         return Number((state >> 16n) & 0x7fffn);
@@ -442,6 +447,7 @@ test('실제 isle: 3 × 3 그림 월드 전체가 기대값 표와 같다', () =
     const start = frames.run('J').first + 1;
     // 3 × 3 그림 144개가 모두 AA00 인지 확인한다.
     for (let i = start; i < start + 4 * CORE_THEME_FRAMES; i += 1) assert.equal(isleDefinition.clusters[i].name, 'AA00', `프레임 ${i}`);
+    // 월드의 모든 칸에 pick 값을 32비트로 채운 격자의 SHA-256 을 돌려준다.
     const hashOf = (pick) => {
         const grid = Buffer.alloc(WORLD_CELLS * WORLD_CELLS * 4);
         // 월드 전체를 y 바깥·x 안쪽으로 채운다.
@@ -724,6 +730,7 @@ test('buildTerrainFrames: 난수 소비 순서는 y 바깥·x 안쪽, 첫 도장
     const edges = [];
     // 월드를 y 바깥·x 안쪽으로 훑어 가장자리 칸을 모은다.
     for (let y = 0; y < WORLD_CELLS; y += 1) {
+        // 한 행의 칸을 훑어 지형이 있고 방향·변형이 AA 가 아닌 가장자리 칸 위치를 모은다.
         for (let x = 0; x < WORLD_CELLS; x += 1) {
             const i = y * WORLD_CELLS + x;
             if (land[i] === EMPTY_TERRAIN || (sides[i] === 0x41 && variants[i] === 0x41)) continue;

@@ -2,7 +2,9 @@
 #include "o/RawSquidHitPoints.h"
 #include <bit>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SetRawSquidHitPoints 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kHp.
 namespace {
 constexpr std::size_t kHp=26; // 두 판본 공통 raw현재HP의 시작 오프셋이다.
 }

@@ -43,12 +43,14 @@ class DamageScene {
         this.allocation = 0;
         // 실제 할당 직후의 독립 입력이다(본체는 i×13, 이후 블록은 i×7 + 17×번호).
         this.memory = new RawAiBrainMemory(BRAIN, (bytes) => {
+            // 할당 블록을 본체와 이후 블록별 무늬 값으로 채운다.
             for (let index = 0; index < bytes.length; index += 1) {
                 bytes[index] = (this.allocation ? index * 7 + this.input[15] + (this.allocation - 1) * 17 : index * 13 + this.input[15]) & 0xff;
             }
             this.allocation += 1;
         });
         assert.equal(this.memory.allocate(AI_BRAIN_BYTES), BRAIN);
+        // 목록마다 32바이트 블록을 할당해 용량을 설정한다.
         for (let index = 0; index < LISTS.length; index += 1) {
             const block = this.memory.allocate(32);
             this.blocks.push(block);

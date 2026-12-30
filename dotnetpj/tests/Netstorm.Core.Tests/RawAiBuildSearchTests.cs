@@ -2,6 +2,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawAiBuildSearchTests, AiSearchScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // AI 배치 탐색을 검사하는 클래스다. 2026-11-25 R4-5b 배치 탐색 이식에서 추가됐다.

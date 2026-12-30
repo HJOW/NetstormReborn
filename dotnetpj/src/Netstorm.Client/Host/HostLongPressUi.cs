@@ -7,6 +7,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 using Netstorm.Client.Input;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 LongPressUiHit, HostLongPressUiQuery, HostLongPressUiHit 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>왼쪽 누름 좌표 아래 UI 적중의 조회 결과다. 토큰과 생성 일련번호로 보류 중 대상 교체를 구별한다.</summary>
@@ -89,6 +90,7 @@ public static class HostLongPressUiHit
     {
         // 현재 부모 링크를 따라가며 손상 순환만 거부한다.
         var seen = new HashSet<uint>();
+        // 부모 링크를 따라 올라가며 토큰이 대화창 아래에 있는지 확인한다.
         for (uint current = token; current != 0; current = tree.Node(current)?.Parent ?? 0)
         {
             if (!seen.Add(current)) break;

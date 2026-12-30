@@ -12,20 +12,28 @@ import { clearMakeAiObjects, makeAi, transferMakeAiObjects } from '../www/core/r
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E32)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// MakeAi 부모 처리의 원본 관측 행이다.
 const parentRows = fixture('make-ai-parent-x86.tsv');
+// 객체 이전·삭제 순회의 원본 관측 행이다.
 const objectRows = fixture('make-ai-objects-x86.tsv');
 
 // 원문 DWORD 읽기(감김)와 signed 변환, 바이트 16진, 비정렬 DWORD 쓰기/읽기이다. (2026-11-08 WB04-E32)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 값을 부호 있는 32비트 정수로 바꾼다.
 const signed = (value) => value | 0;
+// 바이트 배열을 16진 문자열로 바꾼다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 지정 위치에 DWORD를 리틀엔디언으로 쓴다.
 const word = (bytes, offset, value) => { for (let index = 0; index < 4; index += 1) bytes[offset + index] = (value >>> (8 * index)) & 0xff; };
+// 지정 위치의 리틀엔디언 DWORD를 읽는다.
 const wordAt = (bytes, offset) => (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
+// 값을 float32 로 저장한 비트 패턴 DWORD 를 돌려준다.
 const floatBits = (value) => { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); };
 
 // 제품 계산에서 기대 설정을 만들지 않는다.
 test('MakeAi: 원본10.78 770행(600바이트 기본 설정·SP 절삭·owner 0 봉투)', { skip: !parentRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // MakeAi 기본 설정 관측 행마다 600바이트 장면을 만들어 실행하고 원본 결과와 비교한다.
     for (const row of parentRows) {
         assert.equal(row.length, 13);
         const bytes = new Uint8Array(600).fill(205);
@@ -62,6 +70,7 @@ test('MakeAi: 원본10.78 770행(600바이트 기본 설정·SP 절삭·owner 0 
 // 원문 입력의 각 현재 물리는 별개로 소유한다.
 test('MakeAi: 원본10.78 2592행(현재 슬롯·Player 첫 region·깊이·두 카운터·삭제 mask)', { skip: !objectRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 객체 이전·삭제 관측 행마다 슬롯과 Player region 장면을 구성해 순회 결과를 대조한다.
     for (const row of objectRows) {
         assert.equal(row.length, 14);
         const local = number(row[1]);

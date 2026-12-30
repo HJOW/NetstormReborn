@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBridgeConnect 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Write, Coordinate 등.
 namespace {
 // 공통 raw 필드: 두 번째 참조(+8), 타입(+10), 첫 참조(+12), 위치 float x(+14)·y(+18), 화면 좌표(+22·+24).
 constexpr std::size_t kSecondReference = 8, kType = 10, kFirstReference = 12, kX = 14, kY = 18, kScreenX = 22, kScreenY = 24;
@@ -43,6 +45,7 @@ std::int32_t Ftol(double value) {
 std::int32_t RoundUp(float value) { return Ftol(static_cast<double>(value) + static_cast<double>(kRoundUpBias)); }
 // 판본별 소유자·extra 필드 위치.
 std::size_t OwnerOffset(const SidPool& pool) { return pool.Edition() == OriginalEdition::Patch1078 ? 0x22 : 0x20; }
+// 객체 슬롯에서 extra 필드의 위치를 판본(10.78 0x28, CD 0x23)에 맞춰 돌려준다.
 std::size_t ExtraOffset(const SidPool& pool) { return pool.Edition() == OriginalEdition::Patch1078 ? 0x28 : 0x23; }
 // 패치는 +0x24 DWORD(부호 있는 번호), CD는 +0x22 바이트다.
 std::int32_t ReadFrame(const SidPool& pool, Sid sid) {
@@ -57,12 +60,14 @@ void WriteFrame(SidPool& pool, Sid sid, std::int32_t frame) {
     else Write(raw, 0x24, std::bit_cast<std::uint32_t>(frame), 4);
 }
 }
+// 전투 중이면 소유자 색 표에서 소유자 색 프레임 번호를, 아니면 중립 프레임을 돌려준다.
 std::int32_t OwnerColorFrame(const BridgeConnectState& state, std::int32_t owner) {
     if (!state.battle || owner <= 0) return kNeutralOwnerFrame;
     if (static_cast<std::size_t>(owner) >= state.ownerColors.size()) throw std::out_of_range("소유자 색 표 범위 오류");
     // 원본은 표 값에서 1을 뺀다(dec eax). DWORD 감김을 그대로 둔다.
     return std::bit_cast<std::int32_t>(std::bit_cast<std::uint32_t>(state.ownerColors[static_cast<std::size_t>(owner)]) - 1U);
 }
+// base 훅으로 소유자를 지정한 뒤 섬의 프레임을 소유자 색에 맞춘다.
 void SetIslandOwner(SidPool& pool, const BridgeConnectState& state, Sid sid, std::uint32_t owner,
     const std::function<void(Sid, std::uint32_t)>& base) {
     if (!base) throw std::invalid_argument("섬 소유자 지정의 base 훅 누락");
@@ -71,6 +76,7 @@ void SetIslandOwner(SidPool& pool, const BridgeConnectState& state, Sid sid, std
     if (state.mission && ReadFrame(pool, sid) == kNeutralOwnerFrame) return;
     WriteFrame(pool, sid, OwnerColorFrame(state, std::bit_cast<std::int32_t>(owner)));
 }
+// 객체의 가상 표가 섬 종류이면 색 프레임까지 바꾸는 소유자 지정 분배 함수를 만든다.
 std::function<void(Sid, std::uint32_t)> MakeOwnerDispatch(SidPool& pool, const BridgeConnectState& state,
     std::function<void(Sid, std::uint32_t)> base) {
     if (!base) throw std::invalid_argument("소유자 분배의 base 훅 누락");
@@ -91,6 +97,7 @@ RawBridgeConnect::RawBridgeConnect(SidPool& pool, const RawSquidNeighbors& neigh
         throw std::invalid_argument("다리 연결 훅이 모두 연결되어야 한다");
 }
 std::int32_t RawBridgeConnect::Frame(Sid sid) const { return ReadFrame(pool_, sid); }
+// 객체의 프레임 번호 필드를 써넣는다.
 void RawBridgeConnect::SetFrameField(Sid sid, std::int32_t frame) const { WriteFrame(pool_, sid, frame); }
 // 타입 번호가 표 밖이면 원본은 표 뒤의 메모리를 읽는다. 여기서는 거부한다.
 std::uint32_t RawBridgeConnect::Genus(Sid sid) const {

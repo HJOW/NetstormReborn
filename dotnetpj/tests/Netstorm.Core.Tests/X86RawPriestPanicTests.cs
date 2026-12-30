@@ -2,6 +2,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawPriestPanicTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -29,6 +30,7 @@ public sealed class X86RawPriestPanicTests
     /// <param name="bytes">바꿀 물리 전체.</param>
     private static string SpHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         var text = new System.Text.StringBuilder(bytes.Length * 2);
         // 원문 순서와 0을 생략하지 않는다
@@ -73,6 +75,7 @@ public sealed class X86RawPriestPanicTests
             uint regions = 0;
             uint randoms = 0;
             string effects = string.Empty;
+            // 효과 태그와 값들을 호출 순서대로 문자열에 덧붙여 기록하는 지역 함수이다.
             void Event(string tag, params object[] values)
             {
                 // 원문 호출 순서의 전체 DWORD 비트를 기록한다
@@ -81,6 +84,7 @@ public sealed class X86RawPriestPanicTests
                     effects += ';';
                 }
                 effects += tag;
+                // 전달받은 값을 ':'로 구분해 효과 기록에 이어 붙인다.
                 foreach (object value in values)
                 {
                     effects += ":" + value;

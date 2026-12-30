@@ -9,6 +9,7 @@
 
 namespace netstorm::client { // 실제 Client 전역/물리와 기존 원문 몸체를 값 사본 없이 조립한다.
 namespace { // 현재 Player 기록의 필요한 DWORD만 원문 시점에 조회한다.
+// owner 플레이어 기록에서 offset 위치의 현재 DWORD를 읽으며 범위를 벗어나면 예외를 던진다.
 std::uint32_t PlayerField(const ProductionControlContext& context,std::uint32_t owner,std::size_t offset) {
     const auto records=context.players->Records();const auto at=std::size_t(owner)*180+offset;
     if (owner>=9 || offset>176 || at>records.size() || 4>records.size()-at) throw std::out_of_range("생산의 실제 현재 Player DWORD 없음");

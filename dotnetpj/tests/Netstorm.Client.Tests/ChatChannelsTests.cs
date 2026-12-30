@@ -4,6 +4,7 @@ using System.Text;
 using Netstorm.Client.Chat;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ChatChannelsTests 형식이 있다.
 namespace Netstorm.Tests;
 
 // RawChatChannels의 기록 선택을 검증하는 테스트 클래스다. 2026-11-07 F2d Player 이식에서 추가됐다.
@@ -199,11 +200,13 @@ public sealed class ChatChannelsTests
     [Fact]
     public void RemoveFromChannelClearsMaskOnlyForMatchingSubscribers()
     {
+        // 제거 대상과 다른 구독자의 식별 번호다.
         byte[] records = ChatInput(0); const uint subscriber = 0x12345678u, other = 0x87654321u;
         // 앞·중간·마지막과 다른 식별자 행을 0xff 플래그로 구성한다.
         foreach (int index in new[] { 0, 52, 99 }) { Put(records, index * RawChatChannels.Stride + 44, subscriber); records[index * RawChatChannels.Stride + 40] = 0xff; }
         records[7 * RawChatChannels.Stride + 40] = 0xff; Put(records, 7 * RawChatChannels.Stride + 44, other);
         byte[] expected = (byte[])records.Clone();
+        // 앞·중간·마지막 행의 채널 비트가 지워진 기대값을 만든다.
         foreach (int index in new[] { 0, 52, 99 }) expected[index * RawChatChannels.Stride + 40] = 0xdf;
         bool observed = false;
         var channels = new RawChatChannels(OriginalEdition.Patch1078, records,
@@ -212,6 +215,7 @@ public sealed class ChatChannelsTests
         Assert.Equal(expected, records); Assert.False(observed);
         // 상위 비트는 원문처럼 무시하고 하위 BYTE만 지운다.
         channels.RemoveFromChannel(subscriber, 0x140);
+        // 대상 행의 하위 비트만 지워졌는지 확인한다.
         foreach (int index in new[] { 0, 52, 99 }) Assert.Equal(0x9f, records[index * RawChatChannels.Stride + 40]);
         Assert.Equal(0xff, records[7 * RawChatChannels.Stride + 40]);
     }

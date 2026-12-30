@@ -20,6 +20,7 @@ std::uint32_t Read(std::span<const std::uint8_t> raw,std::size_t at,std::size_t 
 std::int32_t Add(std::int32_t left,std::int32_t right) { return std::bit_cast<std::int32_t>(std::bit_cast<std::uint32_t>(left)+std::bit_cast<std::uint32_t>(right)); } //LEA 좌표 감김이다.
 std::int32_t Sub(std::int32_t left,std::int32_t right) { return std::bit_cast<std::int32_t>(std::bit_cast<std::uint32_t>(left)-std::bit_cast<std::uint32_t>(right)); } //SUB 좌표 감김이다.
 std::int32_t Scale(std::int16_t value,std::uint32_t zoom) { return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int32_t>(value))*zoom)>>16; } //signed WORD×현재 배율의 lowDWORD/SAR16이다.
+// 객체의 현재 프레임과 카메라, 확대 배율로 화면상의 사각형을 계산해 돌려준다.
 ScreenRect Bounds(Client& client,std::span<const std::uint8_t> raw) {
     const auto type=Read(raw,10,1),frame=Read(raw,0x24);const auto worldX=std::bit_cast<float>(Read(raw,0xe)),worldY=std::bit_cast<float>(Read(raw,0x12));const auto& view=client.GameplayGlobals()->Camera().Snapshot();
     const auto x=Sub(CameraFtolLow(static_cast<double>(worldX)*16.0+0.5),view.pixels[0]),y=Sub(CameraFtolLow(static_cast<double>(worldY)*11.0+0.5),view.pixels[1]);auto& storage=*client.SurfaceStorage();const auto& selected=storage.types.at(type);const auto& shape=storage.shapes.at(type);if (!shape.loaded) return {};

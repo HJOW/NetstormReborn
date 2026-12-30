@@ -4,6 +4,7 @@
 #include "o/RawCanonPlacementGeometry.h"
 #include <limits>
 
+// 이 파일 안에서만 쓰는 도우미다: Fixture, InputSlot, Replay.
 namespace {
 using namespace netstorm::test::rawscene;
 // 일반 genus 9종×후보 7종×문맥 10종×좌표 6종×전역 2종의 판본별 행 수다.

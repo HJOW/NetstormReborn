@@ -1,10 +1,11 @@
 // 골렘의 귀환·간헐천 목록 수집과 실제 경로 시각에 따른 후보 평가를 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CarrierChoiceState, CarrierChoiceHooks, RawCarrierChoice 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 운반 후보 모듈을 담는 네임스페이스다. 2026-12-10 R6-live4c26 귀환 선택 본체 이식에서 추가됐다.
-// 근거: cpppj o/RawCarrierChoice.h/.cpp의 RawCarrierChoice다. 세션 결선은 R6 후속에서 잇는다.
+// 근거: cpppj o/RawCarrierChoice.h/.cpp의 RawCarrierChoice다.
 
 // 후보 평가가 읽는 현재 전역과 원본 임시 metric DWORD다.
 public sealed class CarrierChoiceState
@@ -242,6 +243,7 @@ public sealed class RawCarrierChoice
         // 첫 순회에서 surface는 진단 후 재검사하고 여전히 surface면 seen을 늘리지 않는다.
         if (total > 0)
         {
+            // 점수를 매길 후보를 차례로 골라 평가한다.
             do
             {
                 if (index >= candidates.Entries.Length) break;
@@ -289,6 +291,7 @@ public sealed class RawCarrierChoice
         // 원본의 엄격한 최소값과 두 번째 순회다. 경로 탐색은 거친 WORD 점수가 현재 최소값보다 작을 때만 수행한다.
         if (total > 0)
         {
+            // 점수를 매길 후보를 차례로 골라 평가한다.
             do
             {
                 if (index >= candidates.Entries.Length) break;
@@ -367,6 +370,7 @@ public sealed class RawCarrierChoice
         // 빈 항목은 seen을 늘리지 않고 capacity에 도달하면 멈춘다.
         if (total > 0)
         {
+            // 귀환 후보를 차례로 평가해 갈 곳을 고른다.
             do
             {
                 if (index >= _returns.Entries.Length) break;
@@ -409,6 +413,7 @@ public sealed class RawCarrierChoice
         // 여기서는 nonzero 수가 아니라 원래 index와 count를 비교한다.
         if (total > 0)
         {
+            // 간헐천 후보를 차례로 평가해 갈 곳을 고른다.
             do
             {
                 if (total != 0)

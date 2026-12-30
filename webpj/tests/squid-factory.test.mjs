@@ -41,6 +41,7 @@ const BASE_VT = 0x501dd0;
 
 // 바이트 배열의 소문자 16진 문자열과 그 역변환이다. (2026-11-06 WB04-D4)
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 16진 문자열을 바이트 배열로 되돌린다.
 const unhex = (text) => Uint8Array.from(Buffer.from(text, 'hex'));
 
 // 두 바이트 배열이 같은지 네이티브 비교로 확인한다(큰 풀 전체 비교용). (2026-11-06 WB04-D4)
@@ -77,6 +78,7 @@ function hashBytes(hash) {
     let offset = 0;
     // 각 머리의 두 바이트를 배열 순서로 둔다.
     for (const part of parts) {
+        // 머리 값들을 두 바이트씩 순서대로 버퍼에 쓴다.
         for (const value of part) {
             bytes[offset] = value & 0xff;
             bytes[offset + 1] = (value >>> 8) & 0xff;
@@ -91,14 +93,23 @@ function poolSummary(pool) {
     return [pool.freeCount, pool.predictableCursor, pool.firstFree(true), pool.tail(true), pool.firstFree(false), pool.tail(false), adler32(pool.bytes())];
 }
 
+// 생성자의 원본 관측 행이다.
 const constructorRows = patchRows('constructors-x86.tsv');
+// 자산 생성자의 원본 관측 행이다.
 const assetCtorRows = patchRows('asset-constructor-current-x86.tsv');
+// 생성 부모의 원본 관측 행이다.
 const creationParentRows = patchRows('squid-creation-parent-x86.tsv');
+// Take 부모의 원본 관측 행이다.
 const takeParentRows = patchRows('squid-take-parent-current-x86.tsv');
+// 공장 초기화의 원본 관측 행이다.
 const initializationRows = patchRows('factory-initialization-current-x86.tsv');
+// 첫 Pop flags 의 원본 관측 행이다.
 const firstPopRows = patchRows('first-pop-flags-x86.tsv');
+// 생성 처리의 원본 관측 블록이다.
 const creationBlocks = patchBlocks('creation-x86.tsv');
+// 파생 생성의 원본 관측 블록이다.
 const derivedBlocks = patchBlocks('derived-x86.tsv');
+// Unpop 처리의 원본 관측 블록이다.
 const unpopBlocks = patchBlocks('unpop-x86.tsv');
 
 // 원본 188행: 타입 번호별 생성자 주소 표(0 은 base)가 x86 대입 구간 결과와 같다.

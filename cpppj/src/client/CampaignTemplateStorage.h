@@ -14,6 +14,7 @@
 #include "client/ClientTemplateSectionNames.h"
 #include <map>
 #include <memory>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 TemplateFileWriteHooks, TemplateFileLoadHooks, TemplateWriteStream 등 형식이 있다.
 namespace netstorm::client {
 // 원본 저장 부모가 선택한 현재 파일 장치이며 이미지를 복사해 별도 규칙으로 바꾸지 않는다.
 struct TemplateFileWriteHooks {

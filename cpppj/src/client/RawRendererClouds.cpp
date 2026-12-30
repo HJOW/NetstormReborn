@@ -8,6 +8,7 @@ namespace netstorm::client { // 픽셀 장치는 같은 원문 순서에서 호�
 namespace { // 원문 signed 값과 도달한 장치의 계약을 공통 처리한다.
 template<class F> const F& Need(const F& function) { if (!function) throw std::logic_error("Renderer 구름의 선택된 실제 장치 미연결");return function; } //생략 경로에는 연결을 요구하지 않는다.
 std::int32_t Signed(std::uint32_t value) { return std::bit_cast<std::int32_t>(value); } //원문 DWORD 비트를 signed 비교로만 해석한다.
+// IDIV 오류가 나는 경우를 검사한 뒤 정수 나눗셈 몫을 돌려준다.
 std::int32_t Divide(std::int32_t value,std::int32_t denominator) {
     if (!denominator || (value==std::numeric_limits<std::int32_t>::min() && denominator==-1)) throw std::domain_error("Renderer 구름의 원문 IDIV 오류");
     return value/denominator;

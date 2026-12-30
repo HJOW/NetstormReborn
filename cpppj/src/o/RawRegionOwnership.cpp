@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawRegionOwnership 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Coordinate, Truncate, NativeListValue.
 namespace {
 // 비정렬 raw 좌표와 두 판본에 같은 float snap 편향의 정확한 비트다.
 constexpr std::size_t kX=14,kY=18;

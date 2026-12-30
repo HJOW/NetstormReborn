@@ -6,10 +6,12 @@
 #include <span>
 
 namespace netstorm::o { // 화면 장치는 호출자가 제공하며 계산/반복/쓰기 순서는 원문 몸체다.
+// 구름 갱신과 표시가 함께 쓰는 상태 배열과 속도의 참조 묶음이다.
 struct KencloudRenderGlobals {
     std::span<std::uint32_t> state; //005697f0부터2054DWORD의 같은 이전행/캐시/현재행/flags 물리다.
     const std::uint32_t& speed; //00540a80의 현재값이며 갱신 부모는 생성 복귀 뒤만 다시 읽는다.
 };
+// 구름 갱신과 표시가 호출하는 장치 함수 묶음이다.
 struct KencloudRenderHooks {
     std::function<void()> build,step; // 기존 실제 생성/행 이동을 선택된 시점에만 합성한다.
     std::function<std::array<std::uint32_t,4>()> clip; // 현재005c7a44..50의 네 DWORD를 그대로 빌려 읽는다.

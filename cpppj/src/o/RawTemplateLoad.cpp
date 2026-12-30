@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructTemplateDataManager, TemplateDataManagerFileName, LoadTemplateFile 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Need.
 namespace {
 constexpr std::size_t kManagerBytes=276,kHeaderBytes=20,kNameOffset=12,kNameBytes=256; // 10.78 manager/Template/파일명 배열의 실제 폭이다.
 // 원본의 비정렬 DWORD를 같은 저장소에서 읽는다.

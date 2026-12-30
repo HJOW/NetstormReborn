@@ -37,10 +37,13 @@ function need(hook) {
 // 호출자 소유 패킷/슬롯의 비정렬 WORD/DWORD 를 원본 폭으로 읽고 쓴다. (2026-11-08 WB04-E93)
 function bytes(data, offset, width) {
     let value = 0;
+    // data 의 width 바이트를 낮은 자리부터 합쳐 정수로 만든다.
     for (let index = 0; index < width; index += 1) value += data[offset + index] * 2 ** (8 * index);
     return value >>> 0;
 }
+// value 를 width 바이트 리틀 엔디언으로 data 의 offset 위치에 쓴다.
 function put(data, offset, value, width) {
+    // value 의 바이트를 낮은 자리부터 하나씩 data 에 저장한다.
     for (let index = 0; index < width; index += 1) data[offset + index] = (value >>> (8 * index)) & 0xff;
 }
 
@@ -53,11 +56,14 @@ function header(data, value) {
 
 // 비정렬 float 좌표를 읽는다(NaN payload 보존). (2026-11-08 WB04-E93)
 const view = new DataView(new ArrayBuffer(4));
+// 정렬되지 않은 4바이트를 float 좌표로 읽으며 NaN 비트를 보존한다.
 function coordinate(raw, offset) {
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }
 
+// 골렘의 Cast/Drop 요청·메뉴 명령·서버 수신을 처리하는 클래스이다.
 export class RawCarrierDrop {
     // 원본 물리 상태를 공유하는 같은 저장소, 현재 TYPE 표, 종속 탐색기의 공통 전역, 효과 사이에 다시 읽는 실제 Session 값, 도달한 큰 하위의 구현이다.
     #pool;
@@ -91,6 +97,7 @@ export class RawCarrierDrop {
 
     // 내용물의 종류는 BYTE 자산 타입과 다르다(+18 WORD). 외부 효과 뒤 종류를 다시 읽어 genus 를 구한다. (2026-11-08 WB04-E93)
     #kind(form) { return this.#read(form, KIND, 2); }
+    // 내용물 Form 의 WORD 종류를 읽어 해당 TYPE 의 genus 플래그를 돌려준다.
     #kindGenus(form) {
         const type = this.#kind(form);
         if (type >= this.#types.length) throw new RangeError('Cast/Drop 내용물 TYPE');

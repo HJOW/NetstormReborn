@@ -18,6 +18,7 @@ FIXTURE = ROOT/'cpppj/tests/fixtures/object-dump-x86.tsv'
 
 class DumpOracle(LogOracle):
     """파일/경로/할당만 명시 장치로 바꾸고 덤프·재귀·로그·CRT는 원문을 실행한다."""
+    # 로그 오라클에 Dump 진입점과 짧은 두 VT 몸체의 실행 허용을 더해 초기화한다.
     def __init__(self):
         super().__init__()
         self.spec = dict(self.spec, entries=dict(self.spec['entries'], Dump=0x4d6020))
@@ -137,12 +138,15 @@ class DumpOracle(LogOracle):
         for sid in range(24000): # 물리풀의미사용슬롯을명시free로둔다.
             self.number(POOL+sid*50+11, 1, 1)
         self.mu.mem_write(TYPES, bytes(188*500))
+        # 타입 188종에 kind 번호로 만든 이름 문자열을 채운다.
         for kind in range(188):
             self.mu.mem_write(TYPES+kind*500+4, f'kind{kind}'.encode()+b'\0')
         self.number(TYPES+82*500+0xe8, 0x810)
+        # 입력 노드의 raw 바이트를 SID 위치의 객체 풀에 배치한다.
         for sid, raw in nodes:
             self.mu.mem_write(POOL+sid*50, raw)
         self.mu.mem_write(PATH, b'out/squids.txt\0')
+        # 개수·단계·억제·스트림·깊이 전역을 입력 값으로 설정한다.
         for address, value in ((COUNT, count), (LIMIT, level), (SUPPRESS, suppress), (STREAM, 777), (DEPTH, 0)):
             self.number(address, value)
         self.call('Dump', control=control)
@@ -162,21 +166,28 @@ def node(sid, kind=82, state=0, x=12.75, y=-3.75, head=0, next_sid=0):
 def cases():
     """공통/특수/contained/free/번호경계와파일실패·후처리입력을만든다."""
     result = [(20, 29, 0, 1000, 0, None, [])]
+    # 공통·특수 타입을 돌며 덤프 입력 케이스를 만든다.
     for kind in (0, 82, 97, 102, 121):
+        # 타입마다 객체 상태값을 바꿔 노드 구성을 추가한다.
         for state in (0, 1, 2, 4, 8):
             result.append((20, 7, 9, 1000, 0, None, [node(1), node(2, kind, state), node(19, kind, state), node(20)]))
     nodes = [node(2), node(7), node(19)]
+    # 객체 개수 경계값을 바꿔 가며 입력을 추가한다.
     for count in (0, 1, 2, 3, 8, 20):
         result.append((count, 29, 0, 1000, 0, None, nodes))
+    # 콜백 변형 1~4를 적용한 덤프 입력을 추가한다.
     for mutation in range(1, 5):
         result.append((20, 29, 0, 1000, mutation, None, nodes))
     result.append((20, 29, 0, 1000, 2, None, nodes+[node(20), node(21, state=1)]))
     result.extend([(20, 7, 9, 0, 0, None, nodes), (20, 7, 9, 0, 5, None, nodes)])
     result.append((20, 29, 0, 1000, 0, None, [node(2, head=3), node(3, 46, 8)]))
     result.append((20, 29, 0, 1000, 0, None, [node(2, head=3), node(3, 46, 8, head=4), node(4, 46, 8)]))
+    # 좌표 서식을 쓰는 타입 97·102·121의 입력을 만든다.
     for kind in (97, 102, 121):
+        # 음의 소수·int 경계·큰 지수의 좌표 값을 가진 노드를 추가한다.
         for x, y in ((-0.75, 0.75), (2147483648.0, -2147483648.0), (1e30, -1e30)):
             result.append((20, 29, 0, 1000, 0, None, [node(2, kind, x=x, y=y)]))
+    # ~ 표시와 NUL이 섞인 덮어쓰기 파일 내용을 입력으로 추가한다.
     for data in (b'', b'abc', b'~yA~n\r\n', b'A~~B~', b'~', b'A\0B~yC'):
         result.append((20, 29, 0, 1000, 0, data, []))
     return result
@@ -187,6 +198,7 @@ def main():
     oracle = DumpOracle()
     inputs = cases()
     rows = ['# count level suppress open mutation readOverrideHex nodes => 실제장치/로그순서와최종전역/파일']
+    # 입력마다 두 x87 정밀도로 실행해 결과가 같은지 확인하고 fixture 행을 만든다.
     for index, case in enumerate(inputs):
         a, b = (oracle.sample(case, control) for control in (0x27f, 0x37f))
         assert a == b

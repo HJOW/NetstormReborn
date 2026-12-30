@@ -24,6 +24,7 @@
 
 namespace netstorm::client { // 같은 Native 부모를 재구현하지 않고 실제 Client 장치를 그 원문 위치에 바인딩한다.
 namespace { // 선택된 실제 외부 장치만 요구하며 미선택 선택지는 호출하지 않는다.
+// 선택된 외부 장치 콜백이 비어 있으면 예외를 던지고 있으면 그대로 돌려준다.
 template<class F> const F& NeedState(const F& function) { if (!function) throw std::logic_error("전체 State 정리의 선택된 실제 외부 장치 누락");return function; }
 }
 // 현재 Session 대여와 실제 커서 실행기 존재를 구별하며 미설치도 같은 장기 전역의 원문 Cancel을 실행한다.
@@ -31,6 +32,7 @@ void CancelClientStateCursor(ClientGameplayGlobals& game,const std::function<voi
     if (game.Borrowed()) { auto& session=game.RequireSession();if (session.HasCursorRuntimeForState()) { session.CancelCursorForState();return; } }
     NeedState(cancelWithoutRuntime)(); // 미설치 성공을 합성하지 않고 실제 Client Cursor/Prepare 장치를 요구한다.
 }
+// 전체 State 정리를 실행해 실제 전역과 표면 저장소를 원문 순서로 비우고 Runtime을 반납한다.
 void CleanupClientStateWorld(std::uint32_t reason,ClientStateWorldContext c,std::shared_ptr<RawSurfaceStorage> storage,const ClientStateWorldDevices& devices) {
     if (!storage || storage.get()!=&c.surface) throw std::invalid_argument("전체 State 정리의 같은 실제 표면 owner 필요");
     if (c.client.GameplayGlobals()->Borrowed() && c.client.GameplayGlobals()->RequireSession().ConnectionCallbackActive()) throw std::logic_error("패킷 콜백 실행 중 전체 Native State 정리 재진입"); // 원문 첫 효과 전에 전체 부모를 거부하여 공유 Player/Pool을 먼저 비우지 않는다.

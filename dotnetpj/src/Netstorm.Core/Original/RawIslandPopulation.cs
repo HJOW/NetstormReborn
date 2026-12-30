@@ -8,10 +8,15 @@ namespace Netstorm.Core.Original;
 // 원문 c2/139/c3/d1/118 진단 보고 뒤 현재 상태로 계속하기 위한 열거형이다. 2026-11-07 R4 지형·섬 생성 1차 이식에서 추가됐다.
 public enum IslandPopulationAssertion
 {
+    /// <summary>경계 정보가 없다는 진단이다.</summary>
     BoundsMissing,
+    /// <summary>섬 기록이 없다는 진단이다.</summary>
     RecordMissing,
+    /// <summary>거주 구역 생성 권한이 없다는 진단이다.</summary>
     ResidenceAuthority,
+    /// <summary>초기 객체 배치 권한이 없다는 진단이다.</summary>
     PopulationAuthority,
+    /// <summary>놓아야 할 배치 위치가 없다는 진단이다.</summary>
     MissingPlacement,
 }
 

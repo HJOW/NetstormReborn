@@ -57,6 +57,7 @@ function loadFixture() {
     // 주석이 아닌 행을 종류별로 모은다.
     for (const row of rows) {
         if (row[0] === 'Sizes') {
+            // 크기 목록의 float 비트 쌍을 숫자 크기로 읽어 모은다.
             for (const entry of row[1].split(';')) {
                 const pair = entry.split(',');
                 sizes.push([bitsToFloat(Number(pair[0])), bitsToFloat(Number(pair[1]))]);
@@ -161,6 +162,7 @@ test('SquidFrame: 훅 누락과 원본 assert 에 해당하는 flags 는 상태�
 
 // 실제 Pop/Unpop/표시를 조립한 장면이다: 공통 가상 표시/Pop 을 쓰는 연결 객체 타입 155, 판본 크기의 TYPE 표, 합성 SHP 메타데이터, 변경 표(DirtyRegions) 출력 장치이다. (2026-11-08 WB04-E59)
 const REAL_TYPE = 155;
+// 풀·타입·SHP·변경 표를 갖춘 실제 표시 장면을 만든다.
 function realScene({ shadow = false, serverPool = true } = {}) {
     const pool = new SidPool(32768, { server: serverPool });
     const types = Array.from({ length: 188 }, () => ({ flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0, defaultFrame: 0, name: '' }));

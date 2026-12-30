@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawContainedFinder 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Link.
 namespace {
 // 공통 raw 종속 next/head·타입·상태와 dead 비트다.
 constexpr std::size_t kNext=4,kHead=6,kType=10,kState=11;

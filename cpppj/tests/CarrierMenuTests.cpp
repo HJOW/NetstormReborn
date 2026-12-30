@@ -4,6 +4,7 @@
 using namespace netstorm::client;
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Input, CarrierScene.
 namespace {
 // 원문 fixture22개 입력 열의 원본 의미다.
 enum Input { Owner,Local,RawType,Flags1,Flags2,Extra,Ground,Path,Active,Count,ContentFlags,ContentType,X,Y,Limit,Cost,CdCost,Sp,Editor,Blocked,Building,Mutation };

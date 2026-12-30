@@ -34,9 +34,11 @@ function need(device, name, where) {
 function word(raw, offset) {
     return raw[offset] | (raw[offset + 1] << 8);
 }
+// 원시 객체 앞 네 바이트의 가상 표 주소를 읽는다.
 function vtableOf(raw) {
     return (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
 }
+// 지정 위치에 16비트 값을 리틀 엔디언으로 쓴다.
 function putWord(raw, offset, value) {
     raw[offset] = value & 0xff;
     raw[offset + 1] = (value >>> 8) & 0xff;

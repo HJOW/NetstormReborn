@@ -1,6 +1,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawPriestPrayerTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -27,6 +28,7 @@ public sealed class X86RawPriestPrayerTests
     /// <param name="bytes">바꿀 물리 전체.</param>
     private static string SpHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         var text = new System.Text.StringBuilder(bytes.Length * 2);
         // 전체 60바이트를 순서대로 바꾼다
@@ -71,6 +73,7 @@ public sealed class X86RawPriestPrayerTests
             bool boss = a[3] != 0;
             string effects = string.Empty;
             uint parameter = unchecked((uint)(((ulong)a[12] << 16) | 60u));
+            // 효과 이름을 ';'로 구분해 순서대로 누적하는 지역 함수이다.
             void Event(string value)
             {
                 // 효과 순서만 기록하며 실제 판정은 제품이 수행한다

@@ -17,6 +17,7 @@ function throws(action) {
 
 // 검사의 opaque32 TYPE 표 기준이며 500 stride 를 보존한다. (2026-11-09 WB04-E169)
 const TYPE_BASE = 0x3e000000;
+// 값을 float32로 좁힌 비트 값으로 바꾸는 함수다.
 const bits = (value) => floatToBits(Math.fround(value));
 
 // 같은 실제 본체/TYPE/spot 과 명시 벽시각/배치 효과를 준비한다. (2026-11-09 WB04-E169)

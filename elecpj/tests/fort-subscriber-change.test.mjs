@@ -6,6 +6,7 @@ import { changeFortSubscriber } from '../src/editor/raw-fort-subscriber.js';
 
 // 전체 물리 바이트와 NUL 앞 문자열의 독립 표시다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// NUL 앞까지의 바이트를 잘라 내는 함수이다.
 const cString = (bytes) => bytes.subarray(0, bytes.indexOf(0));
 
 test('원본 Subscriber54입력의 manager/fort 관문·현재 handle/owner·ID·설정/저장/통지 순서가 같다', () => {

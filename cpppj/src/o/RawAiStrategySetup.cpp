@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiStrategySetup 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Signed 등.
 namespace {
 constexpr std::size_t kPlayerBytes=180,kBridgeSlots=8; //Player 한 기록과5f0 재고의 실제 패턴 칸 수다.
 constexpr std::uint32_t kUnset=0xc61c4000U,kReserve=1200; //원본 미정 좌표-10000.0f와 목표 선택의 비용 여유다.

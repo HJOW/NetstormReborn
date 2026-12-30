@@ -128,6 +128,7 @@ test('TypeTable: 번호 범위와 이름 조회', () => {
     assert.equal(table.find(''), -1);
     // 내장 타입(70 미만)과 뒤쪽 여분(186~187)은 프레임이 없는 빈 보기이고, 표 밖 번호는 null 이다.
     for (const number of [0, 5, 69, 186, 187]) assert.deepEqual([table.view(number).frameCount, table.view(number).block], [0, -1], String(number));
+    // 표 밖이거나 정수가 아닌 타입 번호는 view가 null인지 확인한다.
     for (const number of [-1, 188, 1000, 1.5]) assert.equal(table.view(number), null, String(number));
 });
 
@@ -163,6 +164,7 @@ test('parseCrtInteger: 원본 정수 변환 규칙', () => {
 // 그림 해석: 타입 이름·번호, 프레임 식(`*`·숫자·글자), 범위 밖 번호, 기준점 보정, 지원하지 않는 형식. (2026-11-01 WB03-T)
 test('그림 해석기: 원본 StyleText 그림 규칙', () => {
     const shape = (picture) => [picture.width, picture.height, picture.hotspotX, picture.hotspotY];
+    // 셰이프 프레임의 크기와 기준점을 배열로 돌려주는 함수이다.
     const metricsOf = (block, frame) => {
         const metrics = shapes.squidMetrics(block, frame);
         return [metrics.width, metrics.height, metrics.hotspotX, metrics.hotspotY];
@@ -238,9 +240,11 @@ test('도움말 그림: 영어·한국어 모든 주제의 그림 명령이 해�
     // 두 언어 파일의 모든 앵커(주제)를 렌더해 그림 조각을 센다.
     for (const helpText of [englishHelp, koreanHelp]) {
         const names = [...helpText.matchAll(/<a name="([^"]*)">/g)].map((match) => match[1]);
+        // 도움말 문서의 모든 항목을 렌더해 그림 조각을 검사한다.
         for (const topic of names) {
             const rendered = renderHelpTopic({ helpText, topic, substitute: (text) => data.substitute(text) });
             const fragments = parseStyleText(rendered.styleText, context, resources.colors, { resolvePicture: resources.resolvePicture, onUnsupported: (what, text) => unsupported.push(`${topic}: ${text}`) });
+            // 한 항목의 조각 중 그림만 세고 실제 그림이 있는 것을 따로 센다.
             for (const fragment of fragments) {
                 if (!fragment.picture) continue;
                 pictures += 1;

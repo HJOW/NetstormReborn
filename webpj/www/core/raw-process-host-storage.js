@@ -30,6 +30,7 @@ export class ClearPass {
     owner;
     runtime;
 
+    // 발급 토큰을 확인하고 저장소 소유자와 runtime 을 담는 정리 증빙을 만든다.
     constructor(token, owner, runtime) {
         if (token !== TOKEN) throw new TypeError('ClearPass 는 Use.clearForState 만 발급합니다.');
         this.owner = owner;
@@ -42,6 +43,7 @@ export class Returned {
     // 반납 뒤에도 잔류가 old World 보다 오래 살 수 있게 같은 Kernel 소유권을 유지한다.
     kernel;
 
+    // 발급 토큰을 확인하고 반환된 Kernel 을 담는다.
     constructor(token, kernel) {
         if (token !== TOKEN) throw new TypeError('Returned 는 Use.returnForState 만 발급합니다.');
         this.kernel = kernel;
@@ -54,6 +56,7 @@ export class Use {
     #owner;
     #runtime;
 
+    // 발급 토큰을 확인한 뒤 runtime 을 저장소의 현재 대여로 등록한다.
     constructor(token, owner, runtime) {
         if (token !== TOKEN) throw new TypeError('Use 는 RawProcessHostStorage.bind 만 발급합니다.');
         this.#owner = owner;
@@ -108,6 +111,7 @@ class LegacyReclaim {
     fn;
     alive = true;
 
+    // 발급 토큰을 확인하고 레거시 할당 회수 함수를 보관한다.
     constructor(token, fn) {
         if (token !== TOKEN) throw new TypeError('LegacyReclaim 은 bindLegacyAllocationReclaim 만 발급합니다.');
         this.fn = fn;
@@ -164,6 +168,7 @@ export class RawProcessHostStorage {
         return this.#currentRuntime;
     }
 
+    // 저장소의 현재 대여 runtime 을 설정한다.
     _setCurrent(runtime) {
         this.#currentRuntime = runtime;
     }

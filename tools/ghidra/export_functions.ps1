@@ -66,6 +66,7 @@ try {
             if ($Property.Value -is [System.Array]) {
                 $Groups['base'] = @($Property.Value)
             } else {
+                # 묶음 정의 파일의 속성을 묶음 이름과 함수 목록으로 옮긴다.
                 foreach ($Group in $Property.Value.PSObject.Properties) { $Groups[$Group.Name] = @($Group.Value) }
             }
             # 묶음마다 Ghidra 를 한 번 실행한다

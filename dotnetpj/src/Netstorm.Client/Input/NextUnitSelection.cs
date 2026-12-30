@@ -85,12 +85,14 @@ public static class NextUnitSelection
         static uint Advance(RawSidPool pool, uint sid, int end)
         {
             sid++;
+            // 비어 있는 슬롯을 건너뛰어 다음에 쓰이는 SID를 찾는다.
             while (sid < (uint)end && (Raw(pool, sid)[11] & 1u) != 0) sid++;
             return sid;
         }
         // 소유자 BYTE와 캡처한 전체 DWORD를 비교하고 실패하면 다음 후보를 읽는다.
         uint Find(uint sid)
         {
+            // 소유자가 같고 이동할 수 있는 다음 유닛을 끝까지 찾는다.
             while (sid != 0 && sid < (uint)pool.Capacity)
             {
                 if (Raw(pool, sid)[34] == owner && Mobile(pool, types, sid)) return sid;

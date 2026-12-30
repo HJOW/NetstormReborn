@@ -32,6 +32,7 @@ const PATTERN_TYPES = [107, 82, 94, 157, 131, 129, 140, 142];
 
 // 새 타입 표와 프레임 표이다. (2026-11-09 WB04-E154)
 const makeTypes = () => Array.from({ length: TYPE_COUNT }, () => ({ flags1: 0, flags2: 0, footX: 0, footY: 0, group: 0, maxHitPoints: 0 }));
+// TYPE 마다 빈 프레임 목록과 기본 프레임 0을 가진 프레임 표를 만든다.
 const makeFrames = () => Array.from({ length: TYPE_COUNT }, () => ({ frames: [], defaultFrame: 0 }));
 
 // 받침 3×3 패턴이 쓰는 방향 A..I 의 변형 1 코드(또는 한 칸이면 A 하나)이다. (2026-11-09 WB04-E154)

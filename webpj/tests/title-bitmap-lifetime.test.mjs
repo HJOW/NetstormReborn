@@ -27,6 +27,7 @@ function replay(row) {
     const [mode, , , skip, fail, , seed] = p;
     const g = { bitmaps: new Uint32Array(8), current: p[5] | 0, paintDepth: 3, width: p[1] | 0, height: p[2] | 0, gameSeconds: 7.25 };
     const next = new Uint32Array(36).fill(0xa5a5a5a5);
+    // title 그림 핸들 8칸을 seed·mode 조건에 따라 채우거나 비운다.
     for (let index = 0; index < 8; index += 1) g.bitmaps[index] = seed || mode === 1 ? (BASE + index * 4) >>> 0 : 0;
     let clock = 0;
     let pops = 0;
@@ -81,6 +82,7 @@ test('시작 title 그림: 원본 10.78 33입력의 장치 열·8칸·현재 번
     const data = rows.filter((row) => row.length === 8);
     assert.equal(data.length, 33);
     let count = 0;
+    // 관측 33행을 재생해 결과와 현재 값 등이 원본과 같은지 확인한다.
     for (const row of data) {
         const actual = replay(row);
         const label = `행 ${count}: ${row[0]}`;

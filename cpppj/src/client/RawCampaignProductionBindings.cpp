@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignProductionBindings 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Count.
 namespace {
 // 실제Deck의개수/가중합과내용물type/mask필드위치다.
 constexpr std::size_t kDeckCount=0x14c,kDeckChance=0x150,kContentKind=18,kContentFlags=20;

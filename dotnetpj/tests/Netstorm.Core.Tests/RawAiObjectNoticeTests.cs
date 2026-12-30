@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawAiObjectNoticeTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // AI 생성·삭제 통지를 검사하는 클래스다. 2026-11-19 0.648에서 R4-5 AI 통지용으로 추가했다.

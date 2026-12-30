@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawCanonPlacementPermission.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CanonPlacementIslandRegion, CanonPlacementRelationsState, CanonPlacementRelationResult 등 형식이 있다.
 namespace netstorm::o {
 // 일반 타입·패턴 배치 섬 영향을 받는 지역 정보이다.
 struct CanonPlacementIslandRegion {

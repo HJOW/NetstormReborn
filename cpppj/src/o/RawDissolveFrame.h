@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawShrapnelFrame.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DissolveFrameFields, RawDissolveFrame 형식이 있다.
 namespace netstorm::o {
 // 원본24바이트 입자/캡처/공통 등록은 파편과 같은 배치이며 Dissolve 고유 꼬리를 구분한다.
 struct DissolveFrameFields {

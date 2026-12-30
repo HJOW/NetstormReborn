@@ -40,6 +40,7 @@ export function writeClientDiagnosticLog(state, level, text, prefixBytes = 0, de
 export function traceClientObject(client, state, sid, devices = {}) {
     if (!sid) return;
     const surface = client.surfaceStorage(), game = client.gameplayGlobals(), pool = surface.pool;
+    // 색상 접두를 건너뛴 위치를 구해 진단 로그 한 줄을 기록한다.
     const write = (level, line) => {
         let prefix = 0;
         // 원본 고정 서식의 선행 색상 쌍만 들여쓰기 앞에 둔다.

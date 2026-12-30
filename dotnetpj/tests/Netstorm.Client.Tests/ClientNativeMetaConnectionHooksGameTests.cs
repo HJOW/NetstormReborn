@@ -33,6 +33,7 @@ public sealed class ClientNativeMetaConnectionHooksGameTests
         game.BindNativeMapView(() => menu.CurrentMapView);
         try
         {
+            // 게임의 비공개 필드를 읽는다.
             T ReadField<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
             var local = ReadField<ClientLocalStateGlobals>("_localState"); var info = ReadField<ClientNsInfoGlobals>("_nsInfoGlobals");
             info.Servers.Add("127.0.0.1:2711;Local;37"); var endpoints = new List<(string Address, uint Kind)>();

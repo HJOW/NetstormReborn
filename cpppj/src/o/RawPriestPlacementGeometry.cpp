@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestPlacementGeometry 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 각 단계의 지역 효과를 필수 경계로 두어 미복원 지형 판단을 임의로 허용하지 않는다.
 RawPriestPlacementGeometry::RawPriestPlacementGeometry(const SidPool& pool,std::span<const RiftTypeRecord> types,

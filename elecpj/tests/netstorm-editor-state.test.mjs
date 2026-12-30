@@ -147,6 +147,7 @@ test('제품 편집 Destroy는 기존 공통 명령으로 Hard 다리를 삭제�
         app._clientInputQueue.push((command | InputCode.release) >>> 0, 0, sid); app._runCampaignInputFrame(); assert.equal(pool.physical(sid)[11] & 2, 0);
         app._clientInputQueue.pushCommand(command, 0, target); app._runCampaignInputFrame(); assert.ok(pool.physical(sid)[11] & 2);
         let afterCount = 0; // 삭제 뒤 현재 실제 활성 다리를 다시 센다. Link/파편 객체는 다리로 세지 않는다.
+        // SID 2부터 객체 슬롯을 훑어 삭제 뒤 남은 활성 다리 수를 센다.
         for (let current = 2; current < pool.capacity; current++) { const currentRaw = pool.physical(current); if (!(currentRaw[11] & 3) && currentRaw[10] === bridge) afterCount++; }
         assert.equal(afterCount, beforeCount - 1); assert.equal(app._campaignWorld, world); assert.equal(world.session().loaded, true); assert.equal(app._clientLocal.state().phase[0], 4); assert.deepEqual(s.files.work.read('d/TEST01.fort'), saved);
     } finally { app._releaseCampaignWorld(); s.state.dispose(); }
@@ -160,6 +161,7 @@ test('제품 편집 메뉴 분배는 TEST01의 사제·Factory·다리 외 TYPE�
         // 생성된 TEST01 자산을 그대로 조회하며 TYPE/선택/가상 표를 주입하지 않는다.
         for (const { sid, object } of world.session().world().objects()) if (wanted.has(object.type) && !points.has(object.type)) points.set(object.type, { sid, x: 100, y: 100 });
         assert.equal(points.size, 12); // 사제·Factory·신전은 서로 다른 가상 열기 몸체가 실제로 선택되어야 한다.
+        // Factory, Vortex, 사제 타입이 실제 월드의 선택 대상에 들어 있는지 확인한다.
         for (const name of ['windFactory', 'thunderVortex', 'priest']) assert.ok(points.has(70 + TYPE_LOAD_ORDER.indexOf(name)), name);
         // 각 명령은 같은 편집 우클릭 서비스로 실제 Gump를 만들며 공통 SID와 도움말 TYPE 인자를 보존한다.
         for (const [type, point] of points) {
@@ -262,6 +264,7 @@ test('제품 SetAllBridge는 같은 실제 편집 풀/난수/표시를 사용하
         const world = app._campaignWorld, pool = world.session().core().pool, bridge = world.session().core().bridgeState.bridgeType, frames = world.session().core().frames[bridge].codes;
         const source = s.files.work.read('d/TEST01.fort'), before = pool.bytes(), random = app._clientRandom.game.state, blocks = app._clientLocal.state(), state = Object.fromEntries(Object.entries(blocks).map(([key, bytes]) => [key, bytes.slice()])), free = pool.freeCount;
         const bridges = []; // 실제 iterator가 방문하는 현재 비free 다리만 관측한다. 제품 계산은 시험에서 실행하지 않는다.
+        // 비어 있지 않은 SID 가운데 다리 타입인 것의 번호를 모은다.
         for (let sid = 2; sid < pool.capacity; sid++) if (!(pool.physical(sid)[11] & 1) && pool.physical(sid)[10] === bridge) bridges.push(sid);
         assert.ok(bridges.length > 0);
         app._clientInputQueue.push((SET_ALL_BRIDGE | InputCode.release) >>> 0, 0, 2); app._runCampaignInputFrame(); assert.deepEqual(pool.bytes(), before); assert.equal(app._clientRandom.game.state, random);

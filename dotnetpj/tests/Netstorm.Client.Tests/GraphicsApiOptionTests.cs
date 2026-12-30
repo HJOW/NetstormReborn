@@ -1,6 +1,7 @@
 using Netstorm.Client.Display;
 using Xunit;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 GraphicsApiOptionTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>그래픽 API 선택지의 설정 해석·명령·시도 순서·문구를 검사한다.</summary>

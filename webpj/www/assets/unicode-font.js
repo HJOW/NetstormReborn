@@ -141,6 +141,7 @@ export class UnicodeGlyphFont {
         const opacity = new Uint8Array(width * height);
         // 글자 그림의 알파를 문턱으로 잘라 불투명 픽셀로 옮긴다.
         for (let y = 0; y < raw.height; y += 1) {
+            // 글자 그림의 한 행을 훑어 문턱 이상인 점만 찍는다.
             for (let x = 0; x < raw.width; x += 1) {
                 if (raw.coverage[y * raw.width + x] < COVERAGE_THRESHOLD) continue;
                 const at = (raw.top + y - top) * width + (raw.left + x - left);
@@ -150,7 +151,9 @@ export class UnicodeGlyphFont {
         }
         // 선 줄마다 글자 칸 전체(0 ~ 전진 폭)에 한 줄을 긋는다.
         if (advance > 0) {
+            // 밑줄이나 취소선 줄마다 선을 긋는다.
             for (const row of lines) {
+                // 글자의 전진 폭만큼 선 픽셀을 채운다.
                 for (let x = 0; x < advance; x += 1) {
                     const at = (row - top) * width + (x - left);
                     indices[at] = FONT_INK_INDEX;

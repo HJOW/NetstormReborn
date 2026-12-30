@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Text;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 TaffEntry, TaffArchive 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>TAFF 아카이브 안의 파일 하나</summary>

@@ -63,6 +63,7 @@ internal static class SavedFortObjectInput
         using MemoryStream output = new();
         output.Write(file, 0, 2);
         int position = 2;
+        // 요새 파일의 구획을 차례로 읽어 다시 써 낸다.
         for (int section = 0; section < fort.Sections.Count; section++)
         {
             int length = BinaryPrimitives.ReadUInt16LittleEndian(file.AsSpan(position));

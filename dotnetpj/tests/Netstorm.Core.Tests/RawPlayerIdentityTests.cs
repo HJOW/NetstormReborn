@@ -4,6 +4,7 @@
 using System.Text;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawPlayerIdentityTests, IdentityScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // PlayerFinder의 60바이트 레코드와 판본별 검색을 검증한다. 2026-11-11 F3 Player 식별자 본체 이식에서 추가됐다.
@@ -142,6 +143,7 @@ public sealed class RawPlayerIdentityTests
         byte[] first = new byte[11 + 40 * 460 + 7]; byte[] second = new byte[first.Length]; byte[] current = first;
         scene.Reads.MetaView = () => current.AsMemory(11, 40 * 460);
         scene.Reads.MetaRecords = () => throw new InvalidOperationException("부분 뷰보다 앞선 배열 조회 오류");
+        // 메타 슬라이스의 1번 기록에 식별자와 이름을 쓴다.
         void Set(byte[] bytes, string name)
         {
             int start = 11 + 460; IdentityScene.Put(bytes, start, 1); IdentityScene.Put(bytes, start + 4, 123);

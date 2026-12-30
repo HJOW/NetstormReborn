@@ -40,6 +40,7 @@ class ParticipationScene {
         // 실제 Player 이름/Subscriber/채움 바이트와 방향별 표 초기 패턴이다.
         for (let player = 0; player < 9; player += 1) {
             const name = `P${player}`;
+            // 플레이어 이름의 글자를 Player 레코드 12번 바이트부터 쓴다.
             for (let index = 0; index < name.length; index += 1) this.players[player * 180 + 12 + index] = name.charCodeAt(index);
             put(this.players, player * 180 + 44, player + 100);
             this.players.fill(0x5a, player * 180 + 48, player * 180 + 78);
@@ -82,6 +83,7 @@ class ParticipationScene {
     // 방향표 전체를 원본 DWORD 바이트 순서로 직렬화한다(0/1 로 정규화하지 않음).
     allyBytes() {
         const bytes = new Uint8Array(324);
+        // 동맹 81칸을 little endian 바이트로 직렬화한다.
         for (let index = 0; index < 81; index += 1) put(bytes, index * 4, this.allies[index]);
         return hex(bytes);
     }
@@ -136,6 +138,7 @@ test('Player 동맹 협상: 해제 안내와 무승부 기한', () => {
 // 전체 기록 1620 BYTE·행렬 324 BYTE·모든 효과를 고유 입력 608개에서 대조한다.
 test('RawPlayerParticipation: 원본10.78 로그인·동맹·AI 부착/해제 608행', { skip: !participationRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 로그인·동맹·AI 부착 관측 행을 헤더를 빼고 재생한다.
     for (const row of participationRows) {
         if (row[0] === 'kind') continue;
         assert.equal(row.length, 6);
@@ -162,6 +165,7 @@ test('RawPlayerParticipation: 원본10.78 로그인·동맹·AI 부착/해제 60
 // 원본 수신 288개 입력의 전체 Player/방향표/현재 packet 과 모든 효과를 두 정밀도 원문에 대조한다.
 test('RawPlayerParticipation: 원본10.78 동맹 packet 수신 288행', { skip: !packetRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 동맹 패킷 수신 관측 행을 헤더를 빼고 재생한다.
     for (const row of packetRows) {
         if (row[0] === 'input') continue;
         const values = row[0].split(',');
@@ -219,6 +223,7 @@ test('RawPlayerParticipation: State 반납 증빙이 owner1..8 을 닫는다', (
     const scene = new ParticipationScene('1,1,0,0,0,0,0,1,0,0,0,0,7002'.split(','));
     const runtime = scene.runtime();
     put(scene.players, 0xb0, 9000);
+    // 플레이어 1~8의 값을 채운 뒤 State용 AI 제거를 실행해 확인한다.
     for (let owner = 1; owner < 9; owner += 1) {
         put(scene.players, owner * 180 + 0xb0, 7000 + owner);
         put(scene.players, owner * 180 + 0x50, 0x12340020);

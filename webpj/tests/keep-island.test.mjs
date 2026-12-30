@@ -11,6 +11,7 @@ import { connectionMask } from '../www/assets/terrain-mask.js';
 import { createFortTypes } from '../www/assets/type-flags.js';
 import { setRawSquidHitPoints } from '../www/core/raw-squid-word.js';
 
+// 타입 이름으로 게임의 타입 번호를 찾는 도우미이다.
 const type = (name) => game.typeTable.find(name);
 // 한 종류만 나오는 한 웨이브짜리 배치이다.
 const single = (unit, count = 1, extra = {}) => ({ waves: [[{ unit, tier: 0, count, gap: 2, delay: 0, path: 0, ...extra }]] });
@@ -82,16 +83,19 @@ for (const stage of stages.stages) test(`배치: ${stage.id} 의 신전·워크�
             if (item.type === type('bridge')) bridges += 1;
             if (item.type === type('geyser')) power += item.quantity;
         }
+        // 섬에 속성별 워크샾이 하나씩 놓였는지 확인한다.
         for (const name of ['sunFactory', 'windFactory', 'rainFactory', 'thunderFactory']) assert.equal(found.get(type(name)), 1, name);
         // 썬 워크샾만 레벨 III(저장값 2)으로 시작해 생산 칸이 넷이다. (2026-12-29 E3068)
         for (let sid = 2; sid < run.pool.capacity; sid += 1) { const raw = run.pool.slot(sid); if (!(raw[11] & 1) && ['sunFactory', 'windFactory', 'rainFactory', 'thunderFactory'].some((name) => type(name) === raw[10])) assert.equal(raw[11] >> 5, raw[10] === type('sunFactory') ? 2 : 0); }
         assert.equal(found.get(type('geyser')), stage.geysers.length); assert.equal(power, stage.geysers.reduce((sum, [, , value]) => sum + value, 0));
         // 섬 밖의 간헐천마다 일반 미션처럼 3×3칸의 받침(TYPE 157)이 있다. (E3061)
         const ground = run.owner.world.storage.spots; assert.equal(found.get(157), stage.geysers.length * 9);
+        // 간헐천마다 3x3 받침 칸의 지면 표시가 있는지 확인한다.
         for (const [x, y] of stage.geysers) for (let cell = 0; cell < 9; cell += 1) assert.ok(ground[(y - Math.trunc(cell / 3)) * 256 + x - cell % 3] & 2, `간헐천 ${x},${y} 의 받침`);
         const spots = run.owner.world.storage.spots, road = [...keepIslandCells(stage.paths)].map((cell) => cell.split(',').map(Number));
         // 다리 조각마다 그림의 열린 방향이 이웃한 다리·섬의 방향과 정확히 같아야 이음새 없이 이어져 보인다. (2026-12-30 E3077 사용자 제보)
         const codes = run.owner.core.frames[82].codes, solid = (x, y) => Boolean(spots[y * 256 + x] & 6);
+        // 다리 조각마다 그림의 연결 방향이 이웃 다리·섬과 일치하고 강화 상태인지 확인한다.
         for (let sid = 1; sid < run.pool.capacity; sid += 1) {
             const item = run.at(sid); if ((item.state & 7) || item.type !== type('bridge')) continue; const { x, y, frame } = item;
             const wanted = (solid(x, y - 1) ? 1 : 0) | (solid(x + 1, y) ? 2 : 0) | (solid(x, y + 1) ? 4 : 0) | (solid(x - 1, y) ? 8 : 0);
@@ -121,6 +125,7 @@ test('공중 적: 가려진 구역의 좌우로 퍼진 자리에서 나와 모�
     for (const unit of ['sunFlyer', 'sunBalloon']) {
         const run = openKeepIsland('KeepIsland1', { stage: single(unit, 12, { gap: 1 }) }), stage = stages.stages[0], first = new Map();
         try {
+            // 적이 모두 나올 때까지 돌리며 각 적의 첫 등장 상태를 기록한다.
             run.island.startNow(); run.step(150, () => { for (const sid of run.island.enemies) if (!first.has(sid)) first.set(sid, run.at(sid)); return run.sections.length > 0; });
             const starts = [...first.values()], middle = starts[0].x; assert.deepEqual(starts.map(({ x }) => Math.round(x - middle)), wanted, unit); assert.ok(Math.abs(middle - stage.paths[0][0][0]) <= 4);
             assert.ok(starts.every(({ y }) => y >= stage.hiddenRows - 8 && y < stage.hiddenRows - 7), '세로 위치는 가려진 구역에 그대로이다');
@@ -130,6 +135,7 @@ test('공중 적: 가려진 구역의 좌우로 퍼진 자리에서 나와 모�
     // 갈래마다 따로 세므로 번갈아 나와도 한 갈래의 순서는 그대로이고, 둘째 갈래는 셋째 값에서 시작한다.
     const group = single('sunBalloon', 4, { gap: 1 }).waves[0][0], run = openKeepIsland('KeepIsland4', { stage: { waves: [[group, { ...group, path: 1 }]] } }), columns = new Map(), foot = ((run.owner.core.types[type('sunBalloon')].footX ?? 1) - 1) / 2;
     try {
+        // 적 8기가 나올 때까지 돌리며 각 적의 등장 가로 위치를 기록한다.
         run.island.startNow(); run.step(12, () => { for (const sid of run.island.enemies) if (!columns.has(sid)) columns.set(sid, Math.round(run.at(sid).x - foot)); return columns.size === 8; });
         const order = (left, right) => left - right, lanes = stages.stages[3].paths.flatMap((points, path) => wanted.slice(path * 2, path * 2 + 4).map((offset) => points[0][0] + offset)); assert.deepEqual([...columns.values()].sort(order), lanes.sort(order));
     } finally { run.close(); }
@@ -138,6 +144,7 @@ test('공중 적: 가려진 구역의 좌우로 퍼진 자리에서 나와 모�
 test('웨이브: 뒤로 갈수록 적 HP 가 첫 웨이브의 6%씩 늘고 수입은 그대로다', () => {
     const [wave] = single('bulf').waves, run = openKeepIsland('KeepIsland1', { stage: { waves: [wave, wave, wave] } }), base = stages.units.bulf.hp * stages.tiers[wave[0].tier].hp, seen = [];
     try {
+        // 웨이브를 세 번 차례로 시작해 생성된 적의 HP를 모은 뒤 제거한다.
         for (let index = 0; index < 3; index += 1) {
             run.island.startNow(); run.step(0.2); const [sid] = run.island.enemies; seen.push(run.at(sid).hp); run.owner.world.destroy(sid, 0); run.step(0.4);
         }
@@ -150,6 +157,7 @@ test('최상위 다리: 더스트 데빌이 지나가도 등급이 낮아지지 
     const changed = (guarded) => {
         const run = openKeepIsland('KeepIsland1', { stage: single('bulf') }), o = run.owner; run.step(0.4); if (!guarded) o.damageablePost.hardened = null;
         try {
+            // 맵에 놓인 모든 다리의 SID와 프레임을 수집해 나중에 변화를 비교한다.
             const bridges = []; for (let sid = 2; sid < run.pool.capacity; sid += 1) { const raw = run.pool.slot(sid); if (!(raw[11] & 1) && raw[10] === type('bridge')) bridges.push([sid, raw[36]]); }
             const nest = o.world.create(type('windAviary'), 0); o.ownership.setOwner(nest, 1); o.world.pop(nest, 136, 150, 0); run.island.startNow(); run.step(60);
             assert.ok(bridges.every(([sid]) => run.island.look(sid) === stages.rules.bridgeLook)); assert.equal(run.island.look(run.island.temple), null);
@@ -162,18 +170,22 @@ test('최상위 다리: 더스트 데빌이 지나가도 등급이 낮아지지 
 test('건물에서 나온 사람이 자리를 비워도 길 위의 적은 멈추지 않는다', () => {
     // 길 양옆에 발사기를 붙여 짓고 싸우게 한다. 예전에는 밀려난 윈드 골렘과 벌프의 경로가 지워져 그 자리에 남았다(E3070 사용자 제보). 막는 판정을 떼면 다시 멈추는 것도 확인한다.
     const stage = stages.stages[0], cells = [...keepIslandCells(stage.paths)].map((cell) => cell.split(',').map(Number)), solid = new Set([...cells, ...stage.stubs].map((cell) => cell.join()));
+    // 발사기 사이로 적을 보내 가장 오래 제자리에 멈춘 시간을 재는 함수이다.
     const stuck = (unit, guarded) => {
         const run = openKeepIsland(stage.id, { stage: single(unit, 12, { gap: 0.8 }) }), o = run.owner, guns = [], still = new Map(); let most = 0; run.step(0.4);
         const free = (x, y) => [...Array(9).keys()].every((index) => !solid.has(`${x - index % 3},${y - Math.trunc(index / 3)}`)) && !guns.some(([a, b]) => Math.abs(x - a) < 4 && Math.abs(y - b) < 4);
+        // 길 양옆의 빈 자리를 찾아 발사기를 최대 16기 짓는다.
         for (const [x, y] of cells) for (const spot of [[x + 3, y + 1], [x - 1, y + 1]]) if (y >= stage.hiddenRows + 14 && guns.length < 16 && free(...spot)) {
             guns.push(spot); const sid = o.world.create(type(guns.length % 3 ? 'sunArcher' : 'windBattery'), 0); o.ownership.setOwner(sid, 1); o.world.pop(sid, ...spot, 0);
         }
         if (!guarded) o.state.buildingEffectsState.excluded = null; run.island.startNow();
         try {
+            // 웨이브가 끝날 때까지 돌리며 적마다 같은 위치에 머문 프레임 수를 센다.
             run.step(90, () => { for (const sid of run.island.enemies) { const { x, y } = run.at(sid), last = still.get(sid), count = last && last.x === x && last.y === y ? last.count + 1 : 0; still.set(sid, { x, y, count }); most = Math.max(most, count); } return run.island.waves.finished; });
             return most * 0.04;
         } finally { run.close(); }
     };
+    // 윈드 워커와 벌프가 막힘 판정이 있으면 멈추지 않고, 없으면 멈추는지 확인한다.
     for (const unit of ['windWalker', 'bulf']) { assert.ok(stuck(unit, true) < 1.5, unit); assert.ok(stuck(unit, false) > 2, `${unit} 재현`); }
 });
 
@@ -183,6 +195,7 @@ test('가격: Arc Spire 는 덱과 배치가 읽는 기록까지 800이고, 떠�
 });
 
 test('도착과 승리: 신전에 닿은 적은 한 번 폭발하고, 승리 창은 게임을 멈추지 않으며 패배 창은 멈춘다', () => {
+    // 패배와 승리 두 경우에 도착 폭발, 소리, 결과 창의 정지 여부를 확인한다.
     for (const lost of [false, true]) {
         const run = openKeepIsland('KeepIsland1', { stage: single('bulf') }), o = run.owner, sounds = []; let blasts = 0; run.step(0.4);
         const blast = o.ritualExplosion; o.ritualExplosion = (sid) => { blasts += 1; blast(sid); }; o.services.sound.playOnceAt = (_x, _y, sound) => { sounds.push(sound); return 0; };
@@ -206,6 +219,7 @@ test('보호: 강화 다리는 피해와 삭제를, 가려진 구역의 적은 �
     const run = openKeepIsland('KeepIsland1', { stage: single('bulf') });
     try {
         const { owner, island, stage } = run, graph = owner.world.storage; let bridge = 0;
+        // 맵에서 첫 번째 다리 객체의 SID를 찾는다.
         for (let sid = 1; sid < run.pool.capacity && !bridge; sid += 1) if (!(run.at(sid).state & 7) && run.at(sid).type === type('bridge')) bridge = sid;
         const before = run.at(bridge); owner.developerDamage(bridge, 100000, 0, 0); owner.world.destroy(bridge, 0); run.step(1); assert.deepEqual(run.at(bridge), before); assert.ok(graph);
         island.startNow(); run.step(0.2); const enemy = island.enemies[0], hp = run.at(enemy).hp;
@@ -229,10 +243,12 @@ test('반납: 관문과 카메라 제한을 풀고 다른 미션에는 처리가
 for (const stage of stages.stages) test(`끝까지: ${stage.id} 의 모든 웨이브 뒤 승리하고 객체가 남지 않는다`, () => {
     const run = openKeepIsland(stage.id);
     try {
+        // 사용 중인 객체 슬롯 수를 세는 함수이다.
         const used = () => { let count = 0; for (let sid = 1; sid < run.pool.capacity; sid += 1) if (!(run.at(sid).state & 1)) count += 1; return count; };
         run.step(1, null, 0.1); const before = used(), total = stage.waves.flat().reduce((sum, group) => sum + group.count, 0);
         run.step(20000, () => {
             run.island.startNow();
+            // 가려진 구역을 벗어난 적을 큰 피해로 제거한다.
             for (const sid of run.island.enemies) if (run.at(sid).y > stage.hiddenRows + 4 + (sid % 20)) run.owner.developerDamage(sid, 1000000, 1, 0);
             return run.sections.length > 0;
         }, 0.1);
@@ -243,6 +259,7 @@ for (const stage of stages.stages) test(`끝까지: ${stage.id} 의 모든 웨�
 });
 
 test('규칙: 플레이어의 같은 유닛은 원래 HP 이고, 강화 다리 회수는 돈을 주지 않으며, 플레이어 다리가 있어도 적의 길이 같다', () => {
+    // 추가 조작을 한 뒤 적 하나가 지나간 위치들을 기록해 돌려주는 함수이다.
     const track = (extra) => {
         const run = openKeepIsland('KeepIsland1', { difficulty: 4, stage: single('rainWalker') }), path = [];
         try {
@@ -255,6 +272,7 @@ test('규칙: 플레이어의 같은 유닛은 원래 HP 이고, 강화 다리 �
         // 첫 굽이를 가로지르는 지름길 다리를 놓는다.
         const [[startX, startY], , [, endY]] = stages.stages[0].paths[0]; for (let y = startY + 1; y < endY; y += 1) if (!(owner.world.storage.spots[y * 256 + startX] & 6)) place('bridge', startX, y); owner.core.graph.rebuild(true);
         const [x, y] = stages.stages[0].temple, own = place('rainWalker', x + 3, y + 2); assert.equal(run.at(own).hp, 200);
+        // 맵에서 강화 다리 프레임(2, 7, 40, 49)을 가진 첫 다리 객체를 찾는다.
         let bridge = 0; for (let sid = 1; sid < run.pool.capacity && !bridge; sid += 1) if (!(run.at(sid).state & 7) && run.at(sid).type === type('bridge') && [2, 7, 40, 49].includes(run.at(sid).frame)) bridge = sid;
         const before = run.session.sp(1); owner.hp.refund(bridge, 1, true); owner.world.destroy(bridge, 0); assert.equal(run.session.sp(1), before); assert.equal(run.at(bridge).state & 3, 0);
     });

@@ -4,7 +4,7 @@ namespace Netstorm.Core.Tests;
 using Netstorm.Core.Original;
 
 // 후보 정렬 본체를 검사하는 클래스다. 2026-12-10 R6-live4c26 귀환 선택 본체 이식에서 추가됐다.
-// 근거: cpppj o/RawCarrierCandidateSort.h/.cpp의 RawCarrierCandidateSort다. 세션 결선은 R6 후속에서 잇는다.
+// 근거: cpppj o/RawCarrierCandidateSort.h/.cpp의 RawCarrierCandidateSort다.
 public sealed class RawCarrierCandidateSortTests
 {
     /// <summary>풀·정렬기로 장면을 준비한다.</summary>

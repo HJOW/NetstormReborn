@@ -3,7 +3,9 @@
 #include "client/State.h"
 #include <algorithm>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 WriteMissionFortRequest, WriteCurrentGuideFortRequest, CaptureMissionFortZone 등 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, AddressWord.
 namespace {
 // 외부 효과가 누락된 요청을 성공으로 반환하지 않는다.
 template<class F> const F& Need(const F& effect) { if (!effect) throw std::logic_error("Fort 요청 실제 효과 누락");return effect; }

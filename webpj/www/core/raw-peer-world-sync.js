@@ -54,6 +54,7 @@ export class RawPeerWorldSync {
         state.clientSidAllowed = 1; wire.sameOwnerMode(1); state.syncTarget = owner >>> 0;
         // 각 단계는 서버 고정 범위를 처음부터 다시 읽는다.
         for (const surface of [true, false]) {
+            // 서버 SID 범위를 훑어 지면 여부가 현재 단계와 같은 객체를 동기화 대상에게 보낸다.
             for (let sid = FIRST_SERVER; sid <= LAST_SERVER; sid += 1) {
                 const raw = pool.slot(sid); if ((raw[11] & 1) || raw[10] <= 69) continue;
                 const type = types[raw[10]]; if (!type) throw new RangeError('동기화 현재 TYPE 범위');
@@ -64,11 +65,13 @@ export class RawPeerWorldSync {
         wire.sameOwnerMode(0); const limit = pool.capacity; let sid = 2;
         // 처음 살아 있는 슬롯은 2부터 찾고 가상 호출 뒤 현재 free 상태를 다시 읽는다.
         while (sid < limit && (pool.slot(sid)[11] & 1)) sid += 1;
+        // 객체를 차례로 살피며 보행 유닛은 지도에서 뺐다가 다시 놓는다.
         for (;;) {
             if (sid < 1 || sid >= pool.capacity) { state.clientSidAllowed = 0; return; }
             const type = types[pool.slot(sid)[10]]; if (!type) throw new RangeError('동기화 walker의 현재 TYPE 범위');
             if (type.flags2 & WALKER) { need(this.#hooks.unpop)(sid, 0); need(this.#hooks.repop)(sid, 0); }
             sid += 1;
+            // 해제된(free) 슬롯은 건너뛰고 다음 살아 있는 슬롯으로 간다.
             while (sid < limit && (pool.slot(sid)[11] & 1)) sid += 1;
         }
     }

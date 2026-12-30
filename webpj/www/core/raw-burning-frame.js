@@ -66,13 +66,21 @@ export function createBurningFrameState() {
 
 // 00423d50/00424530 의 Burning 캡처·프레임 몸체이다. 모든 처리기는 같은 SID 풀을 쓰며 state/hooks/sink 는 이 객체보다 오래 살아야 한다. (2026-11-09 WB04-E200)
 export class RawBurningFrame {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // Burning의 초기화를 담당하는 RawBurningVisual 객체이다.
     #visual;
+    // 불길이 솟는 연소점을 만드는 RawBurningSources 객체이다.
     #sources;
+    // 불길 생성과 갱신에 쓰는 난수기이다.
     #random;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 다시 그릴 영역을 받아 화면 무효화로 넘기는 객체이다.
     #sink;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 기존 생성자·연소점·Append 를 같은 풀에 연결하고 현재 캡처 소비자를 요구한다. (2026-11-09 WB04-E200)

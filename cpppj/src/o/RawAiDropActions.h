@@ -3,6 +3,7 @@
 #include "o/RawCheckingFlag.h" // 같은 현재 진단 DWORD의 비영 뷰를 저장한다.
 #include "o/RawAiDropScan.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiDropActionLog, AiDropActionNotice, AiDropActionGlobals 등 형식이 있다.
 namespace netstorm::o {
 //004105b0의 일곱 원래 알림이며 TYPE/방향/좌표는 각 원문 위치의 snapshot이다.
 enum class AiDropActionLog { LostAbility,ScanComplete,PartialScan,CannotAfford,BadChoice,Laying,Target };

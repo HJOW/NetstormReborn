@@ -7,6 +7,7 @@ namespace netstorm::o { // 별도 성공/객체/전역 난수 소비를 합성�
 namespace { // 선택되지 않은 지역/시계 장치는 자연히 요구하지 않는다.
 template<class F> const F& Need(const F& effect) { if (!effect) throw std::logic_error("전투 오벨리스크 배치의 실제 장치 미연결");return effect; } // 실제 선택된 큰 부모만 연결을 확인한다.
 }
+// 보스 여부에 따른 난수 seed를 정한 뒤 사각형 안에 지정한 수의 오벨리스크를 배치한다.
 void PlaceBattleNuggets(FortRandomRectangle rectangle,std::uint32_t quantity,BattleNuggetPlacementState state,const BattleNuggetPlacementHooks& hooks) {
     if (state.single) Need(hooks.singleAssertion)();GameRandom random(0);
     if (state.boss) random.SetState(RawFortFinishOwner::TimeSeed(Need(hooks.wallSeconds)()));

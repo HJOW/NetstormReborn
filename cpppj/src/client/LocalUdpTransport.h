@@ -6,6 +6,7 @@
 #include <optional>
 
 namespace netstorm::client { // TCP와 별도 OS 장치를 가지며 같은 Client의 표와 실제 Player를 빌린다.
+// UDP 데이터그램 송수신을 연결표와 패킷표에 연결하는 전송 클래스이다.
 class LocalUdpTransport final {
 public:
     bool OwnsConnection(const o::PacketConnection& connection) const noexcept; //closed/retired도 외곽 수거 전의 같은 실제 Node 주소로만 식별한다.

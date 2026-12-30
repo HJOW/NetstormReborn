@@ -1,5 +1,6 @@
 // 실제 부모 Poll/Run이 이전 World 반납과 새 후반 설치 사이에서도 최초 복사/로그와7/8 확정을 보유한다.
 namespace { // 부모가 빌리는 시각/제목과 현재 장치의 실제 수명을 검사보다 길게 보유한다.
+// 부모가 빌리는 게임 시각과 벽시각을 보관한다.
 struct MissionParentTime {
     double game{},wall{100.25}; // Native 부모가 참조하는 서로 다른 현재 시각이다.
     std::uint8_t title{0x4d}; // 기본 분모 뒤 지우는 실제 첫BYTE의 명시 장치다.

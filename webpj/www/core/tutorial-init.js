@@ -46,6 +46,7 @@ export function initializeTutorialMission(state, flags, demo, globals, hooks) {
     for (let index = 0; index < name.length; index += 1) state.scratch[index] = name.charCodeAt(index) & 0xff;
     state.scratch[name.length] = 0;
     const lower = asciiLower(name);
+    // 소문자로 바꾼 미션 이름의 바이트를 작업 버퍼에 쓴다.
     for (let index = 0; index < lower.length; index += 1) state.scratch[index] = lower.charCodeAt(index) & 0xff;
     if (lower.length > 0 && state.scratch[0] >= 0x61 && state.scratch[0] <= 0x7a) state.scratch[0] -= 0x20;
     state.namePrefix = 0;

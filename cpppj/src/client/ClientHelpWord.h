@@ -4,6 +4,7 @@
 #include <string>
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientHelpWord 형식이 있다.
 namespace netstorm::client {
 // 원문 4413c0("helpWord",&0054db38)의 갱신 규칙을 그대로 따르는 NULL 가능 문자열 캐시다.
 // 사용법: Client가 장기 보유하고 옵션 해석(InterpretOptions) 때마다 Interpret를 호출한다. 메뉴/도움말 소비자는 Get으로 현재값을 읽는다.

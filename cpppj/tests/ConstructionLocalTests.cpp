@@ -2,6 +2,7 @@
 #include "ConstructionSupport.h"
 #include "o/RawConstructionLocal.h"
 
+// 이 파일 안에서만 쓰는 도우미다: LocalScene.
 namespace {
 using namespace netstorm::test::construction;
 // 분석기의 미리보기/새 조각 번호와 관찰 행 수다. 기대 출력은 저장 fixture에서만 읽는다.

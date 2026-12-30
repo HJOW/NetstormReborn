@@ -4,6 +4,7 @@
 #include "o/RawConstructionProcess.h"
 #include <cstdio>
 
+// 이 파일 안에서만 쓰는 도우미다: Input, VisualScene.
 namespace {
 using namespace netstorm::test::construction;
 // 실행기와 같은 부모·공유 색 표 항목 및 판본별 독립 입력 수다.

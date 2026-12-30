@@ -1,6 +1,7 @@
 using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CameraCommitTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 497960 카메라 Commit 본체의 배율·이동·정지 분기를 실제 상태와 대조한다.

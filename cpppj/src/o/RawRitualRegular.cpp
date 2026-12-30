@@ -22,6 +22,7 @@ float RunDaisHandle(const SidPool& pool,Sid sid,std::uint32_t event,std::uint32_
 }
 
 namespace netstorm::o { // 실제 제단의 프레임/난수/선택 효과 순서를 공용 본문에 둔다.
+// 제단의 정기 사건을 처리해 의식 소리와 희생 효과를 진행하고 다음 지연 값을 돌려준다.
 float RunAltarRegular(const SidPool& pool,std::span<const RiftTypeFrames> frames,Sid altar,std::uint32_t event,std::uint32_t count,float payload,const AltarSacrificeState& state,const AltarRegularHooks& hooks) {
     constexpr float kFinishedDelay=3.0F,kStrugglePayload=0.08F; // 원문 지연 상수다.
     constexpr std::uint32_t kSacrificeDestroy=0x400000; // 실제 다이스 최종 삭제 flags다.

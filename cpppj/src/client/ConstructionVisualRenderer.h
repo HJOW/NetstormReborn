@@ -3,6 +3,7 @@
 #include "o/ConstructionVisualSystem.h"
 #include "client/DrawSubmission.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DrawVisibleConstruction, DrawVisibleScene 함수가 있다.
 namespace netstorm::client {
 // 월드 영역의 가시 건설 표시를 작업 버퍼에 수집하고 선택적으로 깊이/y/x 정렬한 뒤 제출한다.
 // 반환값은 수집 항목 수다. 공간이 모자라면 원본처럼 먼저 등록된 항목으로 제한하며 잘린 항목은 정렬에 참여하지 않는다.

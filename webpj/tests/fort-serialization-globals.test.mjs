@@ -176,6 +176,7 @@ test('Fort 객체 로더: 빌린 소유자 저장 마스크를 로더가 읽는�
     let differing = 0;
     // 마스크를 0 과 모든 비트로 바꿔 각 행을 독립 상태/묶음 상태에서 실행한다.
     for (const mask of [0, 0xffffffff]) {
+        // 각 행을 독립 상태와 묶음 상태로 실행해 결과 열이 같은지 확인한다.
         for (const row of rows) {
             const independent = runRow(row, {}, (scene) => { scene.state.ownerSavedMask = mask; });
             const globals = new FortSerializationGlobals();

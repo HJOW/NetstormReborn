@@ -37,6 +37,7 @@ function throwsOf(action) {
 
 // 실제 Form 분배와 의존 통지를 묶고 합성 대상을 배치한 파편 장면이다(cpppj DissolveScene 과 같은 조립). (2026-11-09 WB04-E197)
 class ShrapnelScene {
+    // 분해 표시 시험에 쓰는 풀·타입·Factory·해시를 조립한다.
     constructor() {
         this.pool = new SidPool(32768);
         this.types = formTypeInputs();
@@ -120,6 +121,7 @@ class ShrapnelScene {
 }
 
 test('파편 표시 시스템: 세 생성기마다 대상 삭제 뒤에도 더미의 process 16 이 유지되고 자연 소진 때 Form·더미·감시 쌍이 모두 반납된다', () => {
+    // 파편 종류 세 가지를 각각 새 장면에서 시험한다.
     for (const kind of [ShrapnelKind.Explosion, ShrapnelKind.Collapse, ShrapnelKind.Variant2]) {
         const scene = new ShrapnelScene();
         const process = scene.effect.add(scene.source, kind);

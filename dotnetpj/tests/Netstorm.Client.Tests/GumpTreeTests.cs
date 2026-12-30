@@ -7,7 +7,7 @@ using Netstorm.Core.Original;
 namespace Netstorm.Tests; // Gump 트리의 현재 노드/가상 경계 순서를 대조하는 영역이다.
 
 /// <summary>원본의 전체 트리 바이트와 콜백 당시 상태를 대조하고 실제 생성→부착→수집 연결을 검증한다.
-/// 근거: cpppj/tests/GumpTreeTests.cpp. 공통 정렬/Draw 픽셀 통합은 R5에서 잇는다.</summary>
+/// 근거: cpppj/tests/GumpTreeTests.cpp.</summary>
 public sealed class GumpTreeTests
 {
     /// <summary>signed/unsigned 십진수 입력을 같은 DWORD 비트로 읽는다.</summary>

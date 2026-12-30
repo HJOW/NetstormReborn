@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawConstructionConfirm.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructionPacketHeader, ConstructionPacketView 형식이 있다.
 namespace netstorm::o {
 // Confirm 입구에서 읽는 현재 메시지 등록값이다. 가변길이 메시지의 초기 선언 길이는0이다.
 struct ConstructionPacketHeader {

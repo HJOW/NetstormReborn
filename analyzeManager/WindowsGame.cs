@@ -3,6 +3,7 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Text;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 GameWindow, CaptureRegion, CapturedFrame 등 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>게임 클라이언트 영역의 물리 픽셀 좌표와 창 상태.</summary>
@@ -455,12 +456,14 @@ public static class WindowsGame
     /// <summary>마우스/키보드 입력의 공용체.</summary>
     [StructLayout(LayoutKind.Explicit)] private struct InputData
     {
+        /// <summary>입력 공용체를 마우스 입력으로 해석할 때의 필드이다.</summary>
         [FieldOffset(0)] public Mouse Mouse;
+        /// <summary>입력 공용체를 키보드 입력으로 해석할 때의 필드이다.</summary>
         [FieldOffset(0)] public Keyboard Keyboard;
     }
-    /// <summary>Win32 MOUSEINPUT.</summary>
+    /// <summary>SendInput의 마우스 입력으로 좌표, 부가 데이터, 플래그, 시각을 담는다.</summary>
     [StructLayout(LayoutKind.Sequential)] private struct Mouse { public int X, Y; public uint Data, Flags, Time; public nuint Extra; }
-    /// <summary>Win32 KEYBDINPUT.</summary>
+    /// <summary>SendInput의 키보드 입력으로 가상 키, 스캔 코드, 플래그, 시각을 담는다.</summary>
     [StructLayout(LayoutKind.Sequential)] private struct Keyboard { public ushort VirtualKey, Scan; public uint Flags, Time; public nuint Extra; }
     /// <summary>최상위 창을 열거하는 콜백.</summary>
     private delegate bool EnumWindowCallback(nint window, nint parameter);

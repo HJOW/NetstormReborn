@@ -36,5 +36,6 @@ test('공지의 같은 mutable12BYTE·처음 목적지/노드와 현재 다음 �
 });
 
 test('현재 등록/버전·빈0ch와 선택 진단 미연결은 source 경계를 구별한다',async(t)=>{
+    // 패킷 종류별 등록의 버전이 1이고 가변 또는 12바이트 길이인지 확인한다.
     const s=await makeControlScene(t),dispatch=s.transport.packetHandlers();for(const type of [0x0b,0x0c,0x11,0x12,0x66]){assert.equal(dispatch.registration(type).version,1);assert.equal(dispatch.registration(type).length,type===0x0b||type===0x0c?0xffff:12);}await invokeRootPacketDirect(dispatch,0x0c,0,null,new Uint8Array());await assert.rejects(()=>invokeRootPacketDirect(dispatch,0x11,0,null,new Uint8Array()),/실제 진단 본문 미연결/u);assert.throws(()=>s.control.connect('tcp,127.0.0.1:6799,c'),/실제 진단 본문 미연결/u);assert.equal(s.events.length,0);
 });

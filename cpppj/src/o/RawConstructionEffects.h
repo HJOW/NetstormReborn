@@ -3,6 +3,7 @@
 #include "o/RawConstructionRequest.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructionEffectsState, ConstructionEffectsHooks, RawConstructionEffects 형식이 있다.
 namespace netstorm::o {
 // 원본 관계 표와 섬 타입/모드 전역이다. 요청 모듈과 같은 풀·전역 상태를 공급한다.
 struct ConstructionEffectsState {

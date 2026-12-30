@@ -18,6 +18,7 @@ import { World, entryToken, released, throwsOf } from './construction-visual-sup
 
 // 수집 항목 16바이트의 깊이(+12 int16)와 종류(+14)이다. (2026-11-13 WB04-E382)
 const entryDepth = (work, index) => new DataView(work.buffer, work.byteOffset).getInt16(index * RENDER_ENTRY_BYTES + 12, true);
+// 수집 항목의 +14 위치에 있는 종류 바이트를 읽는다.
 const entryKind = (work, index) => work[index * RENDER_ENTRY_BYTES + 14];
 // 항목 한 개(x·y·token·depth·kind·tail)를 16바이트로 만든다. (2026-11-13 WB04-E382)
 function makeEntry(token, depth, kind, tail = 0) {
@@ -40,6 +41,7 @@ function threeProcesses(world) {
     world.kernel.runFrame();
     return { first, second, third };
 }
+// 건설 표시 수집 시험에 쓰는 작은 화면 사각형이다.
 const VIEW = { left: 20, top: 20, right: 22, bottom: 23 };
 
 test('건설 표시 렌더러: 가시 영역만 수집해 signed 깊이로 정렬하고 현재 카메라 Draw 에 제출하며 작업 용량과 정렬 끔을 지킨다(RenderCollection_VisibleConstructionSubmission)', () => {
@@ -102,6 +104,7 @@ test('건설 표시 렌더러: 9항목 완전 동률은 원본 10.78 CRT 정렬�
     for (const row of rows) {
         if (row[0] !== 'originals' || row[1] !== 'Sort' || !row[2].startsWith('9,0,')) continue;
         found += 1;
+        // 정렬된 아홉 항목의 토큰이 원본 관측과 같은지 확인한다.
         for (let index = 0; index < 9; index += 1) {
             const bytes = Buffer.from(row[4].slice(index * 32 + 16, index * 32 + 24), 'hex');
             assert.equal(entryToken(work, index), bytes.readUInt32LE(0), `항목 ${index}`);
@@ -199,6 +202,7 @@ test('건설 표시 렌더러 계약: 건설 표시 시스템과 공통 표시 �
     assert.equal(drawVisibleConstruction(world.system.rendering, VIEW, viaRendering), 3);
     assert.equal(world.draws.length, 3);
     assert.deepEqual(viaSystem, viaRendering);
+    // 잘못된 수집 대상마다 TypeError 가 나는지 확인한다.
     for (const bad of [null, undefined, {}, { rendering: {} }, { rendering: null }, 5]) {
         assert.throws(() => drawVisibleConstruction(bad, VIEW, viaSystem), TypeError, String(bad));
         if (bad !== null && bad !== undefined && typeof bad === 'object') assert.throws(() => drawVisibleConstruction(bad, VIEW, viaSystem), /수집 대상 오류/, String(bad));

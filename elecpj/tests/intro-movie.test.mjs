@@ -10,9 +10,13 @@ import { SmackerDecoder } from '../src/platform/smacker-decoder.js';
 import { createMainMenuButtons } from '../../webpj/www/ui/main-menu.js';
 import * as codec from '../src/host/options-codec.js';
 
+// CommonJS 모듈을 불러오기 위한 require 함수이다.
 const require = createRequire(import.meta.url);
+// 시험 대상인 영상 목록·자동화 판정·인트로 IPC 함수이다.
 const { listMovies, automated, makeIntroHandler } = require('../main/intro-ipc.js');
+// 인트로 본 여부를 저장하는 옵션 파일 저장소이다.
 const { OptionsFileStore } = require('../main/options-file-store.js');
+// 게임 자료 루트와 요청 파일 경로를 구하는 함수들이다.
 const { contentRoots, resolveRequestFile } = require('../main/app-paths.js');
 // 실제 영어 영상이다. 한 번만 읽어 여러 검사가 빌려 쓴다.
 const MOVIE = new Uint8Array(fs.readFileSync(new URL('../../cpppj/assets/MOVIE/englishintro2x.smk', import.meta.url)));
@@ -47,6 +51,7 @@ test('첫 실행은 한 번만 재생하고 봤음을 저장한 뒤 메인 메�
 });
 
 test('이미 봤거나 자동화·고정 시각 실행이면 자동으로 틀지 않고, 영상 파일이 없으면 표시만 남긴다', () => {
+    // 이미 봤거나 자동 재생이 꺼진 경우 인트로가 시작되지 않는지 확인한다.
     for (const state of [{ seen: true }, { autoPlay: false }]) { const app = makeApp(), host = makeHost(state), intro = createIntroExtensions(host); intro.ready(app); assert.equal(app.data.get('intro'), 1); assert.equal(intro.extensions['intro.start'](app), false); assert.equal(host.marks, 0); }
     const fixed = makeApp(), fixedHost = makeHost(); fixed.options.fixedFrameMs = 25; assert.equal(createIntroExtensions(fixedHost).extensions['intro.start'](fixed), false); assert.equal(fixedHost.marks, 0);
     const korean = makeApp({ language: 'korean' }), host = makeHost({ files: [] }), extension = createIntroExtensions(host).extensions; // 영어 영상까지 빠진 설치본이다.
@@ -136,6 +141,7 @@ test('소리가 나는 동안은 소리 위치를 따르고 장치가 멈추면 
     clock.now = 1100; player.frame(); assert.equal(player.status().clock, 'wall'); assert.ok(player.status().position > 2); player.finish(); assert.equal(context.stopped, 1);
     const muted = makeApp({ context: makeContext() }); muted.options.audio = false; const silent = new IntroMoviePlayer(muted, { load: async () => MOVIE, now: () => 0 }); silent.open('a'); await settle(); assert.equal(silent.status().clock, 'wall'); silent.dispose();
     const buffer = createMovieAudio(context, new SmackerDecoder(MOVIE)), pcm = new SmackerDecoder(MOVIE).decodeAudio(0), samples = new Int16Array(pcm.buffer);
+    // 표본 위치마다 좌우 음성 값이 원본 PCM과 같은지 확인한다.
     assert.equal(buffer.rate, 22050); assert.equal(buffer.frames, 2778014); for (const index of [0, 50_000, 2_778_013]) { assert.equal(buffer.getChannelData(0)[index], samples[index * 2] / 32768); assert.equal(buffer.getChannelData(1)[index], samples[index * 2 + 1] / 32768); }
 });
 
@@ -144,6 +150,7 @@ test('두 마우스 단추·ESC·Space만 끝내며 그 입력의 뗌까지 게�
     const open = async () => { player.open('a'); await settle(); clock.now += 1000; };
     await open(); assert.equal(send(app, 'keydown', { code: 'KeyA', key: 'a' }), false); assert.equal(send(app, 'pointerdown', { button: 1 }), false); assert.equal(send(app, 'keydown', { code: 'Space', repeat: true }), false); assert.equal(send(app, 'keydown', { code: 'Escape', altKey: true }), false); assert.equal(player.active(), true);
     assert.equal(send(app, 'keydown', { code: 'Enter', altKey: true }), true); assert.equal(send(app, 'pointermove'), true); assert.equal(player.active(), true); // 전체화면 전환과 커서 이동은 게임이 받는다.
+    // 왼쪽·오른쪽 단추가 영상을 끝내고 그 입력을 삼키는지 확인한다.
     for (const button of [0, 2]) { if (!player.active()) await open(); assert.equal(send(app, 'pointerdown', { button }), false); assert.equal(player.active(), false); assert.equal(send(app, 'pointerup'), false); assert.equal(send(app, 'click'), false); assert.equal(send(app, 'pointerup'), true); }
     for (const code of ['Escape', 'Space']) { await open(); assert.equal(send(app, 'keydown', { code }), false); assert.equal(player.active(), false); assert.equal(send(app, 'keydown', { code: 'KeyB' }), true); assert.equal(send(app, 'keyup', { code }), true); }
     player.open('a'); await settle(); send(app, 'pointerdown', { button: 0 }); assert.equal(player.active(), true); player.dispose(); // 시작을 부른 두 번 누르기는 무시한다.
@@ -152,6 +159,7 @@ test('두 마우스 단추·ESC·Space만 끝내며 그 입력의 뗌까지 게�
 
 test('파일을 읽거나 풀지 못하면 기록하고 메뉴로 넘어가며 버린 읽기는 되살아나지 않는다', async (t) => {
     t.mock.method(console, 'error', () => {});
+    // 읽기 실패와 깨진 파일 두 경우 모두 메뉴로 넘어가는지 확인한다.
     for (const load of [async () => { throw new Error('없음'); }, async () => new Uint8Array(200)]) { const app = makeApp(), done = []; const player = new IntroMoviePlayer(app, { load }); player.open('a', () => done.push(1)); await settle(); await settle(); assert.deepEqual(done, [1]); assert.equal(player.active(), false); }
     let give; const app = makeApp(), player = new IntroMoviePlayer(app, { load: () => new Promise(resolve => { give = resolve; }), now: () => 0 }); player.open('a'); await settle(); player.finish(); give(MOVIE); await settle(); assert.equal(player.active(), false); assert.equal(player.status(), null);
 });
@@ -168,6 +176,7 @@ test('봤음 표시는 cpppj와 같은 intro 키로 다른 설정을 보존해 �
     const call = (request, trusted = true) => { const event = {}; makeIntroHandler({ directory: movies, store, autoPlay: () => true, isTrustedSender: () => trusted })(event, ...request); return event.returnValue; };
     assert.deepEqual(call([{ op: 'read' }]), { ok: true, value: { seen: false, autoPlay: true, files: ['englishintro2x.smk'] } }); assert.deepEqual(call([{ op: 'markSeen' }]), { ok: true, value: true });
     assert.equal(store.getIntroSeen(), true); assert.equal(store.getUpscale(), true); assert.equal(codec.readIntroOption(fs.readFileSync(file)), true); assert.equal(call([{ op: 'read' }]).value.seen, true);
+    // 잘못된 IPC 요청들이 모두 거부되는지 확인한다.
     for (const request of [[], [null], [{ op: 'delete' }], [{ op: 'read', path: '..' }], [{ op: 'read' }, 1]]) assert.equal(call(request).ok, false);
     assert.equal(call([{ op: 'read' }], false).ok, false); assert.deepEqual(listMovies(path.join(root, 'none')), []);
     store.resetAll(); assert.equal(store.getIntroSeen(), false); assert.throws(() => store.setIntroSeen(), /초기화/u); // 15차 전체 초기화 뒤 다음 실행은 인트로부터 시작한다.

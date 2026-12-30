@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ClearMetaZoneMarker, ClearMetaZoneRecords 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: MetaWord, ZeroMetaRecords.
 namespace {
 //원문이 실제 읽는 현재 DWORD만 검사하며 생략되는 SID 필드의 물리를 앞당겨 요구하지 않는다.
 std::uint32_t MetaWord(std::span<const std::uint8_t> records,std::size_t offset) {

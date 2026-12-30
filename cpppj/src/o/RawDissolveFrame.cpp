@@ -8,7 +8,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawDissolveFrame 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Truncate, Float, Validate.
 namespace {
 constexpr double kRandomUnit=1.0/65536.0,kPoleY=36.3,kTimeScale=10.0; //원본 게임 난수/508c40/418430의 값이다.
 constexpr float kPoleX=20.799999237060547F,kMaximumRandom=1.2999999523162842F,kVelocity=10.0F; //508c48과4500a0의 두 float 상수다.

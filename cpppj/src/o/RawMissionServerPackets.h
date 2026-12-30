@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawPacketDispatch.h"
 #include <string>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MissionServerPacketState, MissionServerPacketHooks, RawMissionServerPackets 형식이 있다.
 namespace netstorm::o {
 // 여러 송수신 몸체가 공유하는 현재 원본 전역을 그대로 빌린다.
 struct MissionServerPacketState {
@@ -40,6 +41,7 @@ public:
 private:
     // 현재 Player 번호와 비정렬 필드를 각각 원본 위치에서 읽는다.
     std::uint32_t Owner(std::uint32_t owner) const;
+    // 지정한 플레이어 기록의 필드를 읽는다.
     std::uint32_t Read(std::uint32_t owner,std::size_t offset,std::size_t width=4) const;
     std::span<std::uint8_t> players_; // 같은9×180BYTE이며 이름 정제도 여기에 직접 반영한다.
     MissionServerPacketState state_; // 원본 현재 전역의 참조 묶음이다.

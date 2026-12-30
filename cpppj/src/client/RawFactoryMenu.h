@@ -2,6 +2,7 @@
 #pragma once
 #include "client/RawObjectMenu.h"
 #include "client/KnowledgeSort.h"
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 FactoryMenuState, FactoryMenuHooks, RawFactoryMenu 형식이 있다.
 namespace netstorm::client {
 // 실제 명령·제외 TYPE 전역이다. 다른 종류의 생산 금지 목록과 합치지 않는다.
 struct FactoryMenuState {

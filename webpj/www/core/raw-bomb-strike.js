@@ -39,6 +39,7 @@ function need(hook) {
 
 // 정렬되지 않은 float 4바이트를 읽는다. (2026-11-08 WB04-E54)
 const floatView = new DataView(new ArrayBuffer(4));
+// raw 의 offset 위치에 놓인 4바이트를 float 로 읽는다.
 function floatAt(raw, offset) {
     floatView.setUint32(0, (raw[offset] | (raw[offset + 1] << 8) | (raw[offset + 2] << 16) | (raw[offset + 3] << 24)) >>> 0, true);
     return floatView.getFloat32(0, true);
@@ -46,10 +47,15 @@ function floatAt(raw, offset) {
 
 // 직접 피해 주문 실행기이다. 사용: new RawBombStrike(pool, types, random, state, hooks). (2026-11-08 WB04-E54)
 export class RawBombStrike {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 불길 생성과 갱신에 쓰는 난수기이다.
     #random;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 복원 판본과 타입 표의 원래 범위를 확인한다. 훅은 생성 시점의 사본을 쓴다. (2026-11-08 WB04-E54)

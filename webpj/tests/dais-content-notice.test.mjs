@@ -98,6 +98,7 @@ function noticeScene(input) {
 test('다이스 내용물 알림: 원본 10.78 부착/제거의 plain 프레임·WORD·현재 cue 와 세 슬롯 raw 가 같다', { skip: !rows && '원본 fixture 없음' }, () => {
     assert.ok(rows.length > 0);
     let checked = 0;
+    // 내용물 알림 관측 행마다 장면을 만들어 알림 결과를 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 4);
         const input = JSON.parse(row[1]);

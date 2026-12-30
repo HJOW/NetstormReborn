@@ -41,6 +41,7 @@ public sealed class RawConstructionArrivalTests
             State.Checking.Set(parameters[2]); State.StreakProcessType = parameters[3]; State.SharedStreakProcessType = null; State.Duration = BitConverter.UInt32BitsToSingle(parameters[4]);
             // 행마다 이전 타입 상태와 실제 검사 슬롯을 비운다.
             for (int index = 0; index < Types.Length; index++) Types[index] = new();
+            // 이전 행에서 쓴 슬롯들을 비운다.
             foreach (int sid in new[] { 50, 60, Pool.ServerFirstValue - 1, Pool.ServerFirstValue, Pool.ServerFirstValue + 1, Pool.ServerFirstValue + 2 }) Pool.RawSlot(sid).Clear();
             Span<byte> builder = Pool.RawSlot(50); Put(builder, 14, parameters[0]); Put(builder, 18, parameters[1]); if (description == "-") return;
             // fixture의 각 현재 후보를 입력 순서대로 같은 공간 버킷 머리에 연결한다.

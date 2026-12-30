@@ -4,6 +4,7 @@
 #include <string>
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 TellParameterHooks 형식이 있다.
 namespace netstorm::client {
 // caller는먼저같은Registry에지역Config("param")를등록하고본문처리가끝날때까지유지한다.
 struct TellParameterHooks {

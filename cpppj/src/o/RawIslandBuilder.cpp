@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawIslandBuilder 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: CellBoundary, Origin, ToChunkCoordinate.
 namespace {
 // 원본 Territory 레코드와 실제20개 레코드 저장소의 바이트 수다.
 constexpr std::size_t kRawTerritoryRecord=6,kRawTerritoryBytes=120;

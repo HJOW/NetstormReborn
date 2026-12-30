@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ArcherAnimationFields, RawArcherAnimation, ArcherAnimation 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: ReadArcher, PutArcher, AFloat 등.
 namespace {
 // 원본20칸비균등회전각표와실제라디안→도 계수다.
 constexpr std::array<float,20> kAngles{0,21,35,52,71,86,97,115,121,148,180,205,237,256,272,282,291,314,328,345};
@@ -29,6 +31,7 @@ void PutArcher(std::span<std::uint8_t> raw,std::size_t offset,std::uint32_t valu
 }
 // 실제float32 각상태/좌표를읽고저장한다.
 float AFloat(std::span<const std::uint8_t> raw,std::size_t offset) { return std::bit_cast<float>(ReadArcher(raw,offset)); }
+// 원시 객체의 offset 위치에 float 값을 비트 그대로 써넣는다.
 void AFloat(std::span<std::uint8_t> raw,std::size_t offset,float value) { PutArcher(raw,offset,std::bit_cast<std::uint32_t>(value)); }
 // 원본현재예약시각쓰기만dirty8을켠다.
 void ArcherTime(ArcherAnimationFields& fields,double value) { const auto bits=std::bit_cast<std::uint64_t>(value);fields.bytes[40]|=8;PutArcher(fields.bytes,48,static_cast<std::uint32_t>(bits));PutArcher(fields.bytes,52,static_cast<std::uint32_t>(bits>>32)); }
@@ -39,6 +42,7 @@ std::array<float,2> APoint(std::span<const std::uint8_t> raw,std::size_t offset)
 // 원본공통SID/시각필드조회다.
 Sid ArcherAnimationFields::Form() const { return Sid{static_cast<std::uint16_t>(ReadArcher(bytes,4))}; }
 Sid ArcherAnimationFields::Parent() const { return Sid{static_cast<std::uint16_t>(ReadArcher(bytes,8))}; }
+// SunArcher 필드에서 발사기 Form의 SID를 읽는다.
 Sid ArcherAnimationFields::GunForm() const { return Sid{static_cast<std::uint16_t>(ReadArcher(bytes,42,2))}; }
 Sid ArcherAnimationFields::Target() const { return Sid{static_cast<std::uint16_t>(ReadArcher(bytes,44,2))}; }
 double ArcherAnimationFields::Time() const { return std::bit_cast<double>(static_cast<std::uint64_t>(ReadArcher(bytes,48))|(static_cast<std::uint64_t>(ReadArcher(bytes,52))<<32)); }

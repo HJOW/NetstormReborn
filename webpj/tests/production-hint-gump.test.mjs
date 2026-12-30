@@ -15,10 +15,13 @@ function scene(options = {}) {
         translate: (text) => { log.push(['translate', text]); return `T(${text})`; }, style: record('style'), fit: record('fit'), idle: record('idle'),
         bounds: (token) => { log.push(['bounds', token]); return on.bounds?.(token) ?? { left: 1, top: 2, right: 3, bottom: 4 }; }, position: (token) => { log.push(['position', token]); return on.position?.(token) ?? { x: 10, y: 20 }; },
         draw: record('draw'), attach: record('attach'), deleteText: (token, flags) => { log.push(['delete', token, flags]); return 99; } };
+    // 옵션에서 지정한 훅을 삭제해 누락 상황을 만든다.
     for (const key of options.omit ?? []) delete hooks[key];
     const hint = new ProductionHintGump(create, state, hooks); return { create, state, nodes, log, clock, on, hooks, hint, node: nodes.get(7), owned };
 }
+// 로그 항목에서 호출 이름만 뽑아 돌려준다.
 const names = (log) => log.map((entry) => entry[0]);
+// float 값의 32비트 패턴을 정수로 돌려준다.
 const bits = (value) => { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); };
 
 test('노드 기본값: 추가 필드(미작성/만료/소유/기준)는 모두 0 이다', () => {
@@ -27,6 +30,7 @@ test('노드 기본값: 추가 필드(미작성/만료/소유/기준)는 모두 
 
 test('상태/생성자: 종류 25·흰색 7·검정/마지막 serial 0 이고 필수 경계가 하나라도 없으면 거부한다', () => {
     const state = new ProductionHintState(); assert.deepEqual([state.kind, state.white, state.black, state.lastSerial], [25, 7, 0, 0]);
+    // 필수 훅을 하나씩 빼며 생성자가 경계 누락 오류를 내는지 확인한다.
     const s = scene(); for (const name of ['node', 'now', 'allocate', 'constructText', 'kill', 'duplicate', 'string', 'free', 'translate', 'style', 'fit', 'idle', 'bounds', 'position', 'draw', 'attach', 'deleteText']) { const hooks = { ...s.hooks }; delete hooks[name]; assert.throws(() => new ProductionHintGump(s.create, s.state, hooks), (error) => error instanceof TypeError && /실제 경계 누락/.test(error.message), name); }
 });
 

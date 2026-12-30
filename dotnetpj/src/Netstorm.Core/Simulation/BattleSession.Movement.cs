@@ -1,5 +1,6 @@
 using Netstorm.Core.Rules;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 BattleSession, MovementRoute 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>수확·수송·사제 이동이 공유하는 재탐색·대기·진행 상태.</summary>

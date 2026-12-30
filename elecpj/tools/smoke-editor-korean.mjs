@@ -62,9 +62,11 @@ try {
     await enterMainMenu(page); assert.equal(await page.evaluate(() => window.netstorm._gameData.language), 'korean');
     await clickLabel(await tr('Edit'));
     await page.waitForFunction(() => window.netstorm._mainMenu.dialog?.menu?.items?.some(item => item.command?.name?.toLowerCase() === 'readfort'));
+    // 편집 목록에서 TEST01을 골랐는지 나타낸다.
     let selected = false;
     // 현재 표시된50행씩 실제 다음 단추로 넘기며 TEST01을 찾는다. 메뉴 상태나 파일 목록을 주입하지 않는다.
     for (let index = 0; index < 40 && !selected; index += 1) {
+        // 현재 목록 쪽에서 TEST01 행과 다음 단추를 찾는다.
         const target = await page.evaluate(() => {
             const app = window.netstorm, menu = app._mainMenu.dialog.menu;
             const item = menu.items.find(item => item.command?.name?.toLowerCase() === 'readfort' && item.command.argument.toLowerCase() === 'test01') ?? menu.items.find(item => item.command?.name?.toLowerCase() === 'scrollmaplist' && Number(item.command.argument) > 0);
@@ -76,20 +78,25 @@ try {
     }
     assert.equal(selected, true);
     await page.waitForFunction(() => window.netstorm._campaignWorld?.session().loaded && window.netstorm._clientGameplay.world.editor && window.netstorm._clientLocal.state().phase[0] === 4);
+    // 첫 사람 플레이어 이름의 바이트를 NUL 앞까지 읽는다.
     const human = await page.evaluate(() => { const bytes = window.netstorm._clientCoreData.players.subarray(0xc0); return Array.from(bytes.subarray(0, bytes.indexOf(0))); });
     report.human = displayTextCodec.decode(Uint8Array.from(human)); assert.equal(report.human, await tr('Human Player')); assert.match(report.human, /[가-힣]/u);
+    // Game 메뉴를 열어 줄 글자를 관찰한다.
     const game = await openMenu('Game'), gameRows = await observe(game, 'editor-game');
     for (const key of ['Test Battle', 'Main Menu']) assert.ok(gameRows.includes(await tr(key)), key); // 실제 Game 메뉴의 두 번역을 확인한다.
     await page.keyboard.press('Escape');
+    // Edit 메뉴를 열어 줄 글자를 관찰한다.
     const edit = await openMenu('Edit'), editRows = await observe(edit, 'editor-edit');
     for (const key of ['Save as...', 'Add Island', 'Scenario...', 'Set All Bridge']) { const translated = await tr(key); assert.match(translated, /[가-힣]/u); assert.ok(editRows.includes(translated), key); } // 실제 Edit 메뉴의 네 번역을 확인한다.
     const bridge = await clickRow(edit, editRows.indexOf(await tr('Set All Bridge'))), bridgeRows = await observe(bridge, 'editor-bridge-level');
     assert.ok(bridgeRows.includes(await tr('Cracked')));
     await page.keyboard.press('Escape'); await page.keyboard.press('Escape');
+    // Game 메뉴를 다시 열어 Test Battle 줄을 누를 준비를 한다.
     const nextGame = await openMenu('Game'), nextRows = await page.evaluate(token => window.netstorm._campaignProduction.ui.gameMenu().labels(token), nextGame);
     await clickRow(nextGame, nextRows.indexOf(await tr('Test Battle')));
     await page.waitForFunction(() => window.netstorm._clientGuide.current()?.runtime.mode64 === 1 && !window.netstorm._clientGameplay.world.editor && window.netstorm._campaignWorld?.session().loaded && window.netstorm._clientLocal.state().phase[0] === 14);
     await clickLabel(await tr('Go!')); await page.waitForFunction(() => !window.netstorm._mainMenu.dialog);
+    // 시험 전투 중의 Game 메뉴 줄을 관찰한다.
     const battleGame = await openMenu('Game'), battleRows = await observe(battleGame, 'test-battle-game');
     assert.ok(battleRows.includes(await tr('Return to Editing')));
     await clickRow(battleGame, battleRows.indexOf(await tr('Return to Editing')));
@@ -98,6 +105,7 @@ try {
     assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []);
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; if (page && !page.isClosed()) await page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {}); }
 finally {
+    // 앱을 닫고 종료 코드를 보고서에 남긴다.
     if (application) { const child = application.process(); await application.close(); report.exitCode = child.exitCode; }
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8'); console.log(JSON.stringify(report, null, 2));
 }

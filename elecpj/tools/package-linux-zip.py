@@ -61,6 +61,7 @@ def write_zip(package, output, packages_root):
                     # 지정한 패키지 내부만 순서대로 기록하고 링크를 따라가지 않는다.
                     directories.sort()
                     files.sort()
+                    # 폴더와 파일을 정렬된 순서로 돌며 심볼릭 링크를 거부하고 압축에 담을 상대 경로를 만든다.
                     for name in directories + files:
                         item = Path(current) / name
                         if item.is_symlink():

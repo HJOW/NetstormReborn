@@ -56,8 +56,10 @@ function findAnyLink(window) {
     const body = window.body;
     body.ensureLayout();
     const bounds = body.bounds();
+    // 본문의 줄마다 조각을 훑어 링크 위치를 찾는다.
     for (const line of body.softLines) {
         let width = 0;
+        // 조각 폭을 측정해 가운데 점을 구하고 링크 태그에 맞는 좌표를 찾는다.
         for (const fragment of line.fragments) {
             const size = measureFragment(body.fonts, fragment);
             const x = bounds.left + width + Math.trunc(size.width / 2);
@@ -74,8 +76,10 @@ function findPlainText(window) {
     const body = window.body;
     body.ensureLayout();
     const bounds = body.bounds();
+    // 본문의 줄마다 조각을 훑어 링크 위치를 찾는다.
     for (const line of body.softLines) {
         let width = 0;
+        // 조각 폭을 측정해 가운데 점을 구하고 링크 태그에 맞는 좌표를 찾는다.
         for (const fragment of line.fragments) {
             const size = measureFragment(body.fonts, fragment);
             const x = bounds.left + width + Math.trunc(size.width / 2);
@@ -176,6 +180,7 @@ test('Tell 본문 커서: 링크 위 손, 그 밖은 기본', () => {
     // 링크가 하나도 없는 창(Credits)은 어디서나 기본이다.
     const credits = newTell('Credits');
     const creditsBody = credits.body.bounds();
+    // 링크가 없는 Credits 본문의 세 점에서 기본 커서인지 확인한다.
     for (const [x, y] of [[creditsBody.left + 3, creditsBody.top + 3], [creditsBody.left + 40, creditsBody.top + 20], [creditsBody.right - 3, creditsBody.bottom - 3]]) assert.equal(credits.cursorAt(x, y), CURSOR_NORMAL);
     // 닫힌 창은 기본이다.
     window.close();
@@ -213,6 +218,7 @@ test('Tell 본문 커서: 긴 본문의 스크롤 모양과 링크 우선', () =
     // 스크롤바 위(화살표·홈·손잡이)는 본문이 받지 않으므로 기본이다.
     const thumb = slider.thumbBounds();
     const down = slider.increment.bounds();
+    // 슬라이더의 손잡이와 버튼 위에서 기본 커서인지 확인한다.
     for (const [x, y] of [[thumb.left + 3, thumb.top + 30], [thumb.left + 3, thumb.bottom - 3], [down.left + 3, down.top + 3], [Math.trunc(slider.x) + 3, Math.trunc(slider.y) + 3]]) assert.equal(window.cursorAt(x, y), CURSOR_NORMAL, `${x},${y}`);
     // 링크 줄이 위로 밀려 보이지 않게 스크롤하면 같은 자리는 스크롤 모양으로 바뀐다.
     body.setScroll(900);

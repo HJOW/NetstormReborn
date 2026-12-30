@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CompositeMissionTransport 형식의 함수 본문이 있다.
 namespace netstorm::client {
 namespace { // 오류 로그용 보조 함수다.
 // 현재 등록표의 0이 아닌 pending/정상 칸을 "p번호=토큰 번호=토큰" 형태로 모은다. 연결 소유자 불일치 오류의 원인 추적에 쓴다(M7 로그 구조).

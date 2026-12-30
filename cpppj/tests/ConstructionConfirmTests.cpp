@@ -4,6 +4,7 @@
 #include "o/RawConstructionConfirm.h"
 #include "o/RawConstructionPlace.h"
 
+// 이 파일 안에서만 쓰는 도우미다: Fixture, NoticeText, Replay 등.
 namespace {
 using namespace netstorm::test::construction;
 // 판본별 독립 관찰 행 수와 실행기가 새 SID를 서버 영역 첫 번호에서 띄운 거리다.

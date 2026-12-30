@@ -104,6 +104,7 @@ test('전투 방송: 섬 정리 패킷 336행', { skip: DROP_ROWS === null }, ()
 test('전투 방송: NULL 연결·비접속 생략과 제외 송신의 server 진단', () => {
     const scene = makeScene();
     scene.local.value = 1;
+    // 플레이어 9명의 접속 비트를 모두 켠다.
     for (let owner = 0; owner < 9; owner += 1) scene.players[owner * STRIDE + CONNECTED] = 0xff;
     const broadcast = new RawBattleBroadcast(scene.players, scene.peers, scene.local, scene.server);
     const packet = Uint8Array.of(1, 2, 3, 4);
@@ -150,6 +151,7 @@ test('전투 방송: NULL 연결·비접속 생략과 제외 송신의 server �
 test('전투 방송: mutable 송신의 대상 순서와 장치 연결', () => {
     const scene = makeScene();
     scene.local.value = 2;
+    // 접속 상태를 만들 owner 1, 2, 3, 5의 접속 비트를 켠다.
     for (const owner of [1, 2, 3, 5]) scene.players[owner * STRIDE + CONNECTED] = 1;
     scene.peers[1] = () => {};
     scene.peers[2] = () => {};
@@ -193,6 +195,7 @@ test('전투 방송: 구성의 크기와 모양 검사', () => {
 
 // 너무 짧은 출력은 쓰기 전에 거부하고(부분 헤더 없음), 실제 방송은 로컬이 아닌 원격 연결에만 전달한다. (2026-11-11 WB04-E311)
 test('전투 방송: 패킷 작성기의 용량 거부와 원격 연결 전달', () => {
+    // 패킷 작성기 두 가지가 용량이 모자라면 아무것도 쓰지 않는지 확인한다.
     for (const write of [(packet) => writeFlyerCommandPacket(packet, 50, 2), (packet) => writeDropIslandPacket(packet, 0, 0, 0, 0)]) {
         const shortPacket = new Uint8Array(19).fill(0xa5);
         assert.throws(() => write(shortPacket), RangeError);

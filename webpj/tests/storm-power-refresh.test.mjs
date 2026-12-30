@@ -11,6 +11,7 @@ function rig(count = 3) {
     const log = []; const lookups = [];
     // 루트(0칸)를 먼저 등록해 serial 1 을 차지하게 한다.
     nodes.set(99, new GumpCreateNode()); create.construct(99, 0, 640, 480, 0);
+    // 지정한 개수의 Gump 노드를 만들어 등록한다.
     for (let index = 0; index < count; index += 1) { nodes.set(100 + index, new GumpCreateNode()); create.construct(100 + index, 7, 10, 10, 0); }
     const hooks = { node: (token) => { lookups.push(token); return nodes.get(token) ?? null; }, push: (token) => log.push(['push', token]), attach: (token, x, y, a, b) => log.push(['attach', token, x, y, a, b]) };
     return { nodes, state, entries: state.entries, log, lookups, hooks };

@@ -227,6 +227,7 @@ const INT32_MAX = 2147483647;
 
 // C++ std::min/std::max와 같은 비교 순서다(NaN·부호 0 처리까지 같게 하려고 Math.min/max를 쓰지 않는다). (2026-12-24 E3011)
 const minOf = (a, b) => (b < a ? b : a);
+// 두 값 중 큰 쪽을 C++ std::max와 같은 비교 순서로 고른다.
 const maxOf = (a, b) => (a < b ? b : a);
 // uint32 횟수를 1 올린다(C++ 부호 없는 넘침과 같다). (2026-12-24 E3011)
 const increment = (value) => (value + 1) >>> 0;

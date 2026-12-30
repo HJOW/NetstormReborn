@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { InputCode } from '../www/core/input-queue.js';
 import { processCameraPan } from '../www/core/raw-camera-pan.js';
 
+// 가운데 버튼, Shift, 뗌을 나타내는 입력 코드 값이다.
 const MIDDLE = InputCode.middleButton; const SHIFT = 0x00100000; const RELEASE = InputCode.release;
 // 기본 전역: 클라이언트 1024×768, 지도 512×384 가 원점 0,0 이다(축 비율이 모두 2).
 const base = { scrollWhileMouseOut: 0, dialog: 0, active: 1, clientWidth: 1024, clientHeight: 768, viewX: 0, viewY: 0, viewWidth: 512, viewHeight: 384 };
@@ -18,6 +19,7 @@ function rig({ middle = 0, shift = RELEASE, globals = {} } = {}) {
         request: (x, y) => log.push(['request', x, y]),
     } };
 }
+// 지정 좌표와 코드의 포인터 입력 객체를 만든다.
 const point = (x, y, code = MIDDLE) => ({ code, x, y });
 
 test('processCameraPan: 가운데 폴링→전역→팝업 닫기→전역→Shift 폴링→목표 요청 순이며 x 는 FTOL(비율×(제한된 위치−중심))/8 이다', () => {

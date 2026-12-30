@@ -4,6 +4,7 @@
 #include "o/SpStore.h"
 #include <string>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiDrySpotHooks, RawAiDrySpots 형식이 있다.
 namespace netstorm::o {
 // 실제 Mana 판정과 원본 로그 장치를 빌리며 임의 배치 성공으로 대신하지 않는다.
 struct AiDrySpotHooks {

@@ -13,6 +13,7 @@ public sealed class RawDaisMultiplayerTests
     private static byte[] Players(params (int Owner, string Name)[] names)
     {
         byte[] bytes = new byte[9 * 180];
+        // 소유자별 플레이어 이름을 기록에 써 넣는다.
         foreach ((int owner, string name) in names) Encoding.Latin1.GetBytes(name + "\0").CopyTo(bytes, owner * 180 + 12);
         return bytes;
     }
@@ -33,6 +34,7 @@ public sealed class RawDaisMultiplayerTests
     [Fact]
     public void AdvanceLocalRankFollowsOriginalOrder()
     {
+        // 순위 값을 주고 한 단계 올림을 실행해 결과와 호출 기록을 돌려준다.
         (byte Rank, List<string> Calls) Run(uint argument, byte rank, int maximum)
         {
             byte[] core = new byte[10]; core[4] = rank; var calls = new List<string>();

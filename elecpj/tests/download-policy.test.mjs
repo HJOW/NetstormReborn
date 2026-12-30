@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+// 시험 대상인 다운로드 처리기 생성 함수이다.
 const { makeDownloadHandler } = createRequire(import.meta.url)('../main/download-policy.js');
 
 test('신뢰한 앱 캡처만 사용자 Captures의 고유 파일명으로 저장한다', () => {

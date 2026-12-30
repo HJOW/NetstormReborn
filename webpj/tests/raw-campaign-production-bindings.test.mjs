@@ -37,6 +37,7 @@ function productionMissing() { throw new Error('생산 검사에서 선택하지
 
 // 바이트 배열을 소문자 hex 로 만들고 hex 문자열을 Deck 바이트로 복원한다. (2026-11-15 WB04-E522)
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 16진 문자열을 Deck 바이트 배열로 복원해 돌려준다.
 function deckBytes(text) {
     assert.equal(text.length, PRODUCTION_DECK_BYTES * 2);
     return Uint8Array.from(text.match(/../g), (pair) => Number.parseInt(pair, 16));

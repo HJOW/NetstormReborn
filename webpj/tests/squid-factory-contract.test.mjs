@@ -606,8 +606,11 @@ class FactoryTakeScene {
 
     // 물리 슬롯과 WORD 읽기/쓰기, 현재 VT 이다.
     raw(sid) { return this.pool.physical(sid); }
+    // 슬롯의 offset 위치에서 16비트 값을 읽는다.
     word(sid, offset) { return get(this.raw(sid), offset, 2); }
+    // 슬롯의 offset 위치에 16비트 값을 쓴다.
     put(sid, offset, value) { put(this.raw(sid), offset, value, 2); }
+    // 원본 객체의 현재 가상 표 주소를 읽는다.
     table() { return get(this.raw(this.source), 0); }
 }
 

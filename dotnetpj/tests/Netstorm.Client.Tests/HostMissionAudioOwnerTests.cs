@@ -73,6 +73,7 @@ public sealed class HostMissionAudioOwnerTests
         var scene = new SceneMusicState(); scene.SongEnd.Value = 77;
         using var audio = new HostMissionAudio(Startup(), () => throw new InvalidOperationException("façade의 미선택 시각"), scene);
         Field<MusicSelectionState>(audio, "_musicSelected").Assign("FANFARE.MUS");
+        // 음악 채널 상태에 써 넣는 재생 시간의 double 비트 값(NaN)이다.
         const ulong duration = 0x7ff8000012345678;
         BinaryPrimitives.WriteUInt64LittleEndian(Field<MusicChannelState>(audio, "_primaryMusicState").Raw().Span.Slice(0x18, 8), duration);
         Assert.Equal("FANFARE.MUS", audio.CurrentMusicName); Assert.Equal(duration, BitConverter.DoubleToUInt64Bits(audio.CurrentMusicDuration));

@@ -24,6 +24,7 @@ void DeletionPut(std::span<std::uint8_t> raw,std::size_t offset,std::uint32_t va
     for (std::size_t i=0;i<4;++i) raw[offset+i]=static_cast<std::uint8_t>(value>>(i*8)); // 주위 바이트를 보존한다.
 }
 
+// World 없이 Client 저장소의 자산 삭제를 검사하는 장면이다.
 struct DeletionScene {
     std::shared_ptr<ClientGameplayGlobals> gameplay{std::make_shared<ClientGameplayGlobals>()}; // 현재 권한/선택/finder owner다.
     std::shared_ptr<RawSurfaceStorage> storage{MakeRawSurfaceStorage(netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078).game,gameplay->Authority(),gameplay->GameAux())}; // 원본 자산의 같은 물리다.

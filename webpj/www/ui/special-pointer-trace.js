@@ -13,5 +13,6 @@ function need(value) { if (typeof value !== 'function') throw new Error('Ctrl sp
 export function traceSpecialPointer(control, special, event, hooks) {
     if (!special || !control) return;
     const point = need(hooks.project)(event.x, event.y); let current = need(hooks.begin)(point);
+    // 순회가 끝날 때까지 현재 대상을 추적 장치에 넘긴다.
     while (current) { need(hooks.trace)(current); current = need(hooks.next)(); }
 }

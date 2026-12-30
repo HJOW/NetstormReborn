@@ -6,12 +6,14 @@
 #include <string_view>
 
 namespace netstorm::client { //원문식별자의6유효BYTE와호출스택8BYTE구조체를구별한다.
+// 메타 전투 기록을 만들 때 넘기는 식별자와 기존 여부 값이다.
 struct NativeMetaBattleCreateData {
     std::uint32_t id{}; //생성인자id를현재기록+4에저장한다.
     std::array<std::uint8_t,6> identity; //호출스택두DWORD에들어온식별자의유효6BYTE이며기록+8/+c에4/2로쓴다.
     std::array<std::uint32_t,2> position; //원문x/y float32의비트이며단계별기록재조회전까지형변환하지않는다.
     std::uint32_t existing{}; //마지막스택DWORD다.0일때만새전투Rig애니메이션을요청한다.
 };
+// 전투 생성 중 진단, 애니메이션 등 외부 효과 콜백 묶음이다.
 struct NativeMetaBattleCreateHooks {
     std::function<void(std::string_view,std::string_view,std::uint32_t)> assertion; //Ch.cpp1d1의실제진단이며복귀시기록쓰기를계속한다.
     std::function<void(std::string_view)> log; //수준9의이미존재전투진단이다.

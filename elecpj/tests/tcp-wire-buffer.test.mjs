@@ -52,6 +52,7 @@ function scene() { let active=true,error=10035;const input=[],written=[],sent=[]
 // 실제 OS 도착 조건만 유한 시간 안에 기다린다.
 async function until(read) { const end=performance.now()+10000;while(performance.now()<end){const value=read();if(value)return value;await new Promise((resolve)=>setTimeout(resolve,2));}throw new Error('TCP 실제 바이트 대기 기한 초과'); }
 
+// TCP 부분 헤더와 연속 프레임을 나눠 넣어 필요한 바이트만 소비하는지 확인한다.
 test('TCP 부분 헤더/body와 연속 frame은 필요한 바이트만 소비하고 미도착은 상태를 보존한다',()=>{const s=scene(),a=packet(),b=packet(4,6);assert.deepEqual(s.calls(),{reads:0,writes:0});for(const bytes of [a.subarray(0,1),a.subarray(1,3),a.subarray(3,5)]){s.input.push(bytes);assert.equal(s.wire.receive(),null);}assert.equal(s.wire.inputBytes(),5);s.input.push(Uint8Array.from([...a.subarray(5),...b]));assert.deepEqual(s.wire.receive(),a);assert.equal(s.wire.inputBytes(),0);assert.deepEqual(s.wire.receive(),b);assert.equal(s.wire.receive(),null);assert.deepEqual(s.failures,[]);});
 
 test('TCP 잘못된 선언 길이와 partial EOF는 원문 오류/현재 입력 접두를 보존한다',()=>{const s=scene();s.input.push(Uint8Array.of(1,0x41,3,0));assert.equal(s.wire.receive(),null);assert.deepEqual(s.failures,[10040]);assert.equal(s.wire.inputBytes(),4);const eof=scene();eof.input.push(Uint8Array.of(1,0x41));assert.equal(eof.wire.receive(),null);eof.setError(0);eof.input.push(-1);assert.equal(eof.wire.receive(),null);assert.deepEqual(eof.failures,[0]);assert.equal(eof.wire.inputBytes(),2);});

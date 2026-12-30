@@ -9,7 +9,9 @@
 #include <climits>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DirtyRegions, Renderer 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Area, Union, Nonempty 등.
 namespace {
 // 원본 변경 사각형 표의 최대 개수(this+0x68의 사각형, this+0x6a8의 플래그).
 constexpr std::size_t kDirtyCapacity = 100;

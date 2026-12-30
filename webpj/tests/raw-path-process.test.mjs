@@ -100,6 +100,7 @@ class PathScene {
         this.haltDiagnostic = null;
         // 실제 letterRun 입력은 방향마다 두 프레임이다.
         const codes = [];
+        // 8방향마다 프레임 코드 두 개씩을 만든다.
         for (let direction = 0; direction < 8; direction += 1) {
             codes.push({ side: 0x41 + direction, variant: 0x50, number: 1, flags: 0 }, { side: 0x41 + direction, variant: 0x50, number: 2, flags: 0 });
         }
@@ -518,6 +519,7 @@ test('RawPathProcess: 부착 검사 — 풀 불일치와 사제/Dude/웜 부모 
 
 test('RawPathProcess: Prepare — nonzero override 가 있으면 그 속도를, 0 이면 타입 속도를 쓰고 0 속도는 거부한다', () => {
     withScene(true, false, (scene) => {
+        // 주어진 속도로 경로를 준비해 노드별 도착 시각 3개를 구한다.
         const expected = (speed) => {
             const runtime = new RawPathRuntime({ priest: true });
             runtime.setPath([{ x: 10, y: 20 }, { x: 15, y: 20 }, { x: 17, y: 22 }], [0, 0, 2], [0, 1, 3]);
@@ -573,6 +575,7 @@ test('RawPathProcess: 길 밖 정지 — 올림/내림 칸 중 하나라도 걸�
         const dais = scene.factory.create(134, 2);
         assert.equal(scene.pop.pop(dais, scene.types[134], 1, 1, x, y, 0), RAW_POP_RESULT.registered);
     };
+    // 타입 83 표면 객체를 하나 만드는 장치 함수이다.
     const surface = (scene) => {
         const sid = scene.factory.create(83, 2);
         scene.types[83].flags1 = 0x800;
@@ -596,6 +599,7 @@ test('RawPathProcess: 길 밖 정지 — 올림/내림 칸 중 하나라도 걸�
         ['권한 있음 + 서버 번호 Form', 0, 0, null, 'server-boss', true],
         ['권한 없음 + 서버 번호 Form', 0, 0, null, 'server-guest', false],
     ];
+    // 천장·바닥 칸 값과 권한 조합마다 경로 정지 여부를 검사한다.
     for (const [name, ceilSpot, floorSpot, prepare, mode, stops] of cases) {
         const server = mode.startsWith('server');
         withScene(true, false, (scene) => {
@@ -733,6 +737,7 @@ test('RawPathProcess: 프레임 몸체 연결 — 얼어붙음(0x5105)은 사제
     // 사건이 걸린 부모 genus(0x10000)에서 프레임이 Halt 까지 가는지(요청 halt 존재) 종류별로 본다.
     const cases = [['priest', { priest: true }, true], ['worm', { worm: true }, true], ['dude', { dude: true }, true], ['walker', { walker: true }, true],
         ['bulf', { bulf: true }, true], ['teleport', {}, false], ['flying', { flying: true }, false]];
+    // 이동 종류마다 장애물에서 멈추는지 여부를 확인한다.
     for (const [name, kinds, blocks] of cases) {
         withScene(true, false, (scene) => {
             scene.state.dudeType = 158;
@@ -750,6 +755,7 @@ test('RawPathProcess: 프레임 몸체 연결 — 얼어붙음(0x5105)은 사제
 });
 
 test('RawPathProcess: Walker/Bulf 도 Halt 정지 결과(11)에서 자신을 삭제하고, Walker 윈드 counter 는 세션 공유 상자를 갱신한다', () => {
+    // Walker 와 Bulf 각각에서 Halt 정지 시 자신을 삭제하는지 확인한다.
     for (const kinds of [{ walker: true }, { bulf: true }]) {
         withScene(true, false, (scene) => {
             scene.haltCode = 11;
@@ -850,6 +856,7 @@ test('RawPathProcess: 부모가 Free 이면 이동 프레임 선택을 건너뛰
 });
 
 test('RawPathProcess: 벌룬·Walker·비행 부착도 같은 종류 기존 프로세스를 제거하고, Prepare 의 음수 override 도 nonzero 로 쓴다', () => {
+    // 벌룬·Walker·비행 종류마다 기존 프로세스가 교체되는지 확인한다.
     for (const kinds of [{ balloon: true }, { walker: true }, { flying: true }]) {
         withScene(true, false, (scene) => {
             const first = scene.attachKind(kinds);
@@ -919,6 +926,7 @@ test('RawPathProcess: Halt 연결 — 부모 강제 정지 비트는 계속(10)�
     });
     // 운반 부모(genus 0x30000)의 재탐색: [권한, 목표, 훅 연결] → 호출 여부 또는 오류.
     const cases = [[true, true, true, 1], [false, true, true, 0], [true, false, true, 0], [true, true, false, -1]];
+    // 권한·목표·훅 연결 조합마다 운반 부모 재탐색 호출 수를 검사한다.
     for (const [boss, targets, connected, calls] of cases) {
         withScene(false, false, (scene) => {
             scene.types[134].flags2 = 0x30000;
@@ -979,6 +987,7 @@ test('RawPathProcess: 텔레포트/비행은 한 축만 바뀌어도 Unpop(0)→
 test('RawPathProcess: SHP 발자국 거리가 이동 거리와 같으면(엄격 비교) 프레임을 바꾸지 않고, 더 짧으면 다음 프레임으로 넘어간다', () => {
     // 도착 꼭짓점을 현재 좌표에 발자국(+0.3,+0.2)을 더한 float 값으로 두면 두 거리 제곱이 같다.
     const foot = { x: Math.fround(10 + Math.fround(0.3)), y: Math.fround(20 + Math.fround(0.2)) };
+    // 도착점까지 거리 제곱이 같을 때와 더 멀 때의 경로 갱신을 비교한다.
     for (const [point, changes] of [[foot, false], [{ x: foot.x + 0.01, y: foot.y }, true]]) {
         withScene(true, false, (scene) => {
             scene.process.runtime.setPath([{ x: 10, y: 20 }, point, { x: 20, y: 30 }], [0, 0, 2], [0, 1, 3]);

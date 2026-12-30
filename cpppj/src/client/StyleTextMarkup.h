@@ -4,6 +4,7 @@
 #include "o/ConfigInterface.h"
 #include <optional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 StyleTextMarkupState, StyleTextMarkupType, StyleTextMarkupHooks 등 형식이 있다.
 namespace netstorm::client {
 // 원본 zone 옵션과 그림 맞춤 전역이다. 허용 값은 bool로 자르지 않고 0/비0로 읽는다.
 struct StyleTextMarkupState {

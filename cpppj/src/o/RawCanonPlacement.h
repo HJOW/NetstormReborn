@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawPriestPlacement.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CanonPlacementQuery, CanonPlacementHooks, RawCanonPlacement 형식이 있다.
 namespace netstorm::o {
 class RawCanonPixelShape;
 // 일반 타입·패턴 배치 검사에 전달하는 입력 값이다.

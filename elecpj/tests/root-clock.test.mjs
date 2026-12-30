@@ -55,6 +55,7 @@ test('서버 history의 signed 음수 인덱스 실패는 앞선 시각/delta/�
 
 test('서버 정수 초/전송 바인딩은 저장 wall과 새 지역 캡처를 구별한다', () => {
     const cases = [[NaN, 0], [Infinity, 0], [-(2 ** 63), 0], [2 ** 63, 0], [-1.9, 0xffffffff], [2 ** 32 + 1.9, 1]]; // signed64/lowDWORD 경계다.
+    // 경계값마다 초 절단 결과가 signed 64비트 변환 뒤 하위 DWORD와 같은지 확인한다.
     for (const [value, expected] of cases) assert.equal(truncateRootSeconds(value), expected);
     const state = createRootClockState(); state.wall = 12.9; let reads = 0; const clock = new RootClock(state, { milliseconds: () => { reads++; return 23999; } }), hooks = {};
     clock.bind(hooks); assert.equal(hooks.now(), 12); assert.equal(reads, 0); assert.equal(hooks.captureNow(), 23); assert.equal(reads, 1); assert.equal(state.wall, 12.9);

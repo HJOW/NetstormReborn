@@ -1,16 +1,23 @@
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
+// 창과 단추 같은 화면 요소의 네임스페이스다. 이 파일에는 TellMapMenuHooks, TellMapMenus 형식이 있다.
 namespace Netstorm.Client.Gump;
 
 /// <summary>Tell 맵 목록이 현재 열·파일 키와 캐시를 사용하는 장치다.</summary>
 public sealed class TellMapMenuHooks
 {
+    /// <summary>세로 메뉴 구성을 시작하는 장치다.</summary>
     public Action<uint>? BeginVertical { get; init; }
+    /// <summary>맵 목록의 캐시를 무효로 만드는 장치다.</summary>
     public Action? Invalidate { get; init; }
+    /// <summary>목록에 쓸 파일 검색 규칙을 고르는 장치다.</summary>
     public Action<bool>? SelectFileSpec { get; init; }
+    /// <summary>맵 파일 목록을 다시 읽는 장치다.</summary>
     public Action<int>? Refresh { get; init; }
+    /// <summary>목록의 맵 개수를 돌려주는 장치다.</summary>
     public Func<int>? Count { get; init; }
+    /// <summary>지정한 번호의 맵 행을 메뉴에 추가하는 장치다.</summary>
     public Func<int, bool>? AppendRow { get; init; }
     /// <summary>스크롤 표시 창의 첫 목록 번호를 읽는다. 없으면 원본처럼 전체 목록을 한 번에 만든다.</summary>
     public Func<int>? WindowFirst { get; init; }
@@ -32,6 +39,7 @@ public static class TellMapMenus
     /// <summary>5차: 목록 메뉴가 한 번에 보여 주는 최대 행 수다. 원본 한 화면 분량(두 열 25행)이며 이보다 길면 이전·다음 이동 행으로 스크롤한다.</summary>
     public const int MapListPageRows = 50;
 
+    /// <summary>장치 대리자가 없으면 예외를 던지고, 있으면 그대로 돌려준다.</summary>
     private static T Need<T>(T? effect) where T : Delegate => effect ?? throw new InvalidOperationException("Tell 맵 목록의 현재 장치 미연결");
 
     /// <summary>현재 열 수에 맵 행을 추가한다. 비맵 레이블은 false로 반환한다. 50행 초과 목록은 스크롤 장치와 함께 한 창씩 만든다.</summary>

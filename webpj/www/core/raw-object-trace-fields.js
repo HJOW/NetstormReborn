@@ -32,6 +32,7 @@ function cString(name) {
 // 정렬되지 않은 WORD/DWORD 를 원문 little endian 폭으로 읽는다(요청한 물리 폭만). (2026-11-10 WB04-E230)
 function read(raw, offset, width) {
     let value = 0;
+    // raw 의 width 바이트를 낮은 자리부터 합쳐 정수 값을 만든다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (index * 8);
     return value;
 }
@@ -67,6 +68,7 @@ function contentName(format) {
             if (index < format.length && format[index] === '.') { // 문자열 정밀도의 상수 BYTE 한도이다.
                 index += 1;
                 let digits = '';
+                // 서식의 정밀도 자리에 이어지는 숫자를 모두 모은다.
                 while (index < format.length && format[index] >= '0' && format[index] <= '9') { digits += format[index]; index += 1; }
                 precision = digits === '' ? 0 : Number(digits);
             }

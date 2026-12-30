@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawDudeNotice.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestPanicHooks, RawPriestPanic 형식이 있다.
 namespace netstorm::o {
 // 실제 현재 신전/HP/지면·영역/난수와 경로 시작만 큰 하위로 연결한다.
 struct PriestPanicHooks {

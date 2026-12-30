@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 Program 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>사람용 UI 없이 AI가 명령줄 또는 stdio MCP로 호출하는 진입점.</summary>

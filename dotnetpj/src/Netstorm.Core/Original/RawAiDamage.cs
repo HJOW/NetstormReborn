@@ -1,6 +1,7 @@
 // PATCH AI 피해 반응의 현재 목록과 조건부 추가·로그 순서를 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiDamageLog, AiDamageHooks, RawAiDamage 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 피해 모듈을 담는 네임스페이스다. 2026-11-25 R4-5b 피해 반응 이식에서 추가됐다.

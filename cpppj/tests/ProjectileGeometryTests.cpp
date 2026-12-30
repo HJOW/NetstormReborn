@@ -3,6 +3,7 @@
 #include "o/RawProjectileGeometry.h"
 using namespace netstorm::test::rawscene;
 
+// 이 파일 안에서만 쓰는 도우미다: CheckProjectileGeometry.
 namespace {
 // 판본별 같은 합성 입력을 구성하며 원본 결과를 C++로 재계산하지 않는다.
 void CheckProjectileGeometry(OriginalEdition edition) {

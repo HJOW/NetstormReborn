@@ -8,6 +8,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CheckScene.
 namespace {
 // 각 판본의 독립 입력 수와 합성 가상 표 기록값이다. 합성 가상 표는 호스트 함수 주소가 아니다.
 constexpr std::size_t kRows=676;

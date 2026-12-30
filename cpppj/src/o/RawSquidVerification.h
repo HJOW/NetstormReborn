@@ -6,10 +6,12 @@
 #include <string_view>
 
 namespace netstorm::o { // 두 검증 DWORD를 공통 객체 receiver와 같은 장기 owner에서 빌린다.
+// SID 검증이 쓰는 검증 SID와 순회 위치의 참조 묶음이다.
 struct SquidVerificationState {
     std::uint32_t& sid; //0054d4d8은 다음 객체를 덮어쓰지 않게 하는 현재 검증 SID다.
     std::uint32_t& previous; //0054d4dc는 간격 확인의 현재 순회 위치이며 sid0 저장과 별개다.
 };
+// SID 검증의 타입 이름 조회와 진단에 쓰는 외부 함수 묶음이다.
 struct SquidVerificationHooks {
     std::function<std::string(Sid)> typeName; // 현재 원문 TYPE+4의 디버그 이름이다.
     std::function<void(std::int32_t,std::string_view)> log; // 같은 수준1d의 실제 VERIFY 로그다.

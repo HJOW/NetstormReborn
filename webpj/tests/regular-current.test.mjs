@@ -21,6 +21,7 @@ const FIXTURES = path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures');
 const findRows = readRows(path.join(FIXTURES, 'regular-current-find-x86.tsv'));
 const constructorRows = readRows(path.join(FIXTURES, 'regular-current-constructor-x86.tsv'));
 
+// 검사에서 부모로 쓰는 객체의 SID 번호이다.
 // 부모 SID 이다(cpppj kSource). (2026-11-08 WB04-D5c)
 const SOURCE = 50;
 
@@ -39,6 +40,7 @@ function throws(action) {
 
 // 실제 Kernel/풀/호스트 장면이다: 로컬 Form 번호를 실제 client 영역에서 할당하고(서버 0, 24000 슬롯), 부모는 TYPE 74 의 물리 입력만 만든다. (2026-11-08 WB04-D5c)
 class RegularCurrentScene {
+    // Kernel·풀·호스트를 만들고 로컬 Form 영역을 쓰는 장면을 준비한다.
     constructor() {
         const types = formTypeInputs();
         this.pool = new SidPool(24000, { server: false });
@@ -65,6 +67,7 @@ test('SquidProcessHost.findEvent: 원본10.78 finder 1232행(전체 DWORD 번호
     // 머리 삽입이므로 역순으로 만들어 Native1→2→3 과 같은 순서를 얻는다.
     for (let index = 2; index >= 0; index -= 1) processes[index] = scene.host.addRegular(SOURCE, events[index], Math.fround(0.05));
     let count = 0;
+    // 프로세스 조회 관측 행마다 타입 번호를 바꿔 결과를 비교한다.
     for (const row of findRows) {
         assert.equal(row.length, 9);
         scene.state.regularType = Number(row[1]);
@@ -81,6 +84,7 @@ test('SquidProcessHost.findEvent: 원본10.78 finder 1232행(전체 DWORD 번호
     scene.state.regularType = 46;
     scene.state.sharedRegularType = 61;
     scene.state.processTypeEnd = 63;
+    // 부착한 프로세스의 Form 타입을 46 으로 바꾼다.
     for (const process of processes) scene.raw(process.form)[10] = 46;
     assert.equal(count, 1232);
 });
@@ -89,6 +93,7 @@ test('SquidProcessHost.findEvent: 원본10.78 finder 1232행(전체 DWORD 번호
 test('SquidProcessHost: 원본10.78 Regular 생성자 부착과 공유 진단 복귀 32행', { skip: !constructorRows && '원본 fixture 없음' }, () => {
     let count = 0;
     let externalTime = 0;
+    // 생성 관측 행에서 시각 변경이 없는 행을 실제 부착 결과와 비교한다.
     for (const row of constructorRows) {
         assert.equal(row.length, 10);
         if (Number(row[4])) {

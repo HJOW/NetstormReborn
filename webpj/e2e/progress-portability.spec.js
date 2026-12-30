@@ -7,7 +7,7 @@ const path = require('node:path');
 const { installSilentAudioSink } = require('./silent-audio-sink');
 const { passTitleScreens } = require('./start-screens');
 
-// E1394 실제 관찰 원문의 SHA-256과 원래 저장 문자열을 함께 보존한 검사 자료다.
+// 실제 관찰 원문의 SHA-256과 원래 저장 문자열을 함께 보존한 검사 자료다. (E1394)
 const progress = JSON.parse(readFileSync(path.join(__dirname, 'fixtures/natural-campaign1-1-progress.json'), 'utf8'));
 
 // 원래 시작 화면과 모든 고정 프레임을 거쳐 메뉴를 준비한다.

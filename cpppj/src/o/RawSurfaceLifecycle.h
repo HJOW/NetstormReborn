@@ -4,6 +4,7 @@
 #include "o/RawIslandLifecycle.h"
 #include "o/RawSquidDestroy.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SurfaceLifecycleHooks, RawSurfaceLifecycle 형식이 있다.
 namespace netstorm::o {
 // 프로세스·재귀 삭제·아직 복원하지 않은 표시/소리 경계는 호출자가 공급한다.
 struct SurfaceLifecycleHooks {
@@ -20,8 +21,11 @@ public:
         SquidDestroyHooks common,SurfaceLifecycleHooks hooks);
     // 내부 콜백이 this를 참조하므로 복사/이동 뒤 다른 인스턴스를 가리키는 연결을 금지한다.
     RawSurfaceLifecycle(const RawSurfaceLifecycle&)=delete;
+    // 내부 콜백이 this를 참조하므로 복사 대입을 금지한다.
     RawSurfaceLifecycle& operator=(const RawSurfaceLifecycle&)=delete;
+    // 복사 뒤 콜백이 다른 인스턴스를 가리키지 않도록 이동 생성을 금지한다.
     RawSurfaceLifecycle(RawSurfaceLifecycle&&)=delete;
+    // 복사 뒤 콜백이 다른 인스턴스를 가리키지 않도록 이동 대입을 금지한다.
     RawSurfaceLifecycle& operator=(RawSurfaceLifecycle&&)=delete;
     // ProcessHost의 asset 훅으로 공급한다. form·종속 처리는 ProcessHost가 먼저 받고 자산만 여기로 넘긴다.
     // 같은 인스턴스의 다리 탐색은 중첩 사용하지 않는다. 연결 객체 삭제는 공통 훅만 사용하므로 탐색을 덮지 않는다.

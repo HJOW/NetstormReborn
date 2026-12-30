@@ -23,6 +23,7 @@ function throws(action) {
     return false;
 }
 
+// 값을 float32 정밀도로 바꾸는 Math.fround의 짧은 이름이다.
 const F = Math.fround;
 
 // 원래 알림의 검사 trace 이름이다. (2026-11-09 WB04-E174)
@@ -187,6 +188,7 @@ test('AI 배치 행동: 스캔 입력은 선택 직후 snapshot 이고 완료 �
 test('AI 배치 행동: 미래/NaN 의 두 기한과 NaN 현재 시각은 스캔 뒤 관문에서 ordered 미도달이다', () => {
     // 두 기한을 각각 검증하고 equality 는 통과시키며 float 로 차이를 지우지 않는다.
     for (const at of [0x5a8, 0x5e8]) {
+        // 현재 시각보다 1억분의 1 뒤인 기한과 NaN 기한은 스캔 뒤 관문에서 미도달로 판정되는지 확인한다.
         for (const due of [100.00000001, Number.NaN]) {
             const input = new DropActionScene();
             input.time(at, due);
@@ -400,6 +402,7 @@ test('AI 배치 행동 생성자: 본체 소유자/PATCH 풀/188 TYPE/난수/현
     assert.ok(throws(() => new RawAiDropActions(scene.memory, {}, scene.types, scene.random, globals, scene.hooks)));
     assert.ok(throws(() => new RawAiDropActions(scene.memory, scene.pool, scene.types.slice(0, 10), scene.random, globals, scene.hooks)));
     assert.ok(throws(() => new RawAiDropActions(scene.memory, scene.pool, scene.types, undefined, globals, scene.hooks)));
+    // 필수 전역 now·mapLimit·checking 중 하나라도 없으면 생성자가 거부하는지 확인한다.
     for (const name of ['now', 'mapLimit', 'checking']) assert.ok(throws(() => new RawAiDropActions(scene.memory, scene.pool, scene.types, scene.random, { ...globals, [name]: undefined }, scene.hooks)));
     assert.equal(scene.actions().pool, scene.pool);
     assert.ok(throws(() => scene.actions().run(scene.memory.allocate(16))));
@@ -412,6 +415,7 @@ test('AI 배치 행동: 저장한 후보의 공급원이 사라지면 실제 에
     // 이전 스캔에서 저장된 한 후보라는 명시 원문 상태 입력이다.
     input.choice(0, 20, 30);
     input.field(0x570, 1);
+    // 타입 128과 101의 발자국을 1×1로, 테마를 각각 0과 3으로 설정한다.
     for (const [type, theme] of [[128, 0], [101, 3]]) Object.assign(input.types[type], { footX: 1, footY: 1, theme });
     // 명시 공급원 raw 입력이며 공급 결과를 주입하지 않는다.
     const provider = input.pool.allocate(2), raw = input.pool.allocated(provider);

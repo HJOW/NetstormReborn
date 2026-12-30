@@ -1,3 +1,4 @@
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 DisplayEdition, DisplayRect, DisplayBounds 형식이 있다.
 namespace Netstorm.Core.Display;
 
 /// <summary>원본 두 판본의 선택 표시 확장 방식 (위쪽 여유가 다르다)</summary>

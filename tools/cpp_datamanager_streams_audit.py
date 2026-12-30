@@ -46,6 +46,7 @@ def verify_original():
         before, after = bytes.fromhex(row[1]), bytes.fromhex(row[2]);assert len(before) == len(after) == 716
         assert {index for index, pair in enumerate(zip(before, after)) if pair[0] != pair[1]} <= writable
         if row[3] != '-':
+            # 효과 사건의 상태 이미지 길이가 716인지 확인한다.
             for event in row[3].split(';'):
                 assert len(bytes.fromhex(event.split(',')[2])) == 716
     return native

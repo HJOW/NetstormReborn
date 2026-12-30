@@ -10,6 +10,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: SurfaceFrames, Fixture, Replay.
 namespace {
 // noIsland의 실제 3×3 글자 순서다. 각 방향의 첫 프레임만 합성 입력으로 사용한다.
 constexpr std::string_view kLetters="FCGBADIEH";
@@ -55,7 +56,9 @@ void Replay(const char* edition) {
 }
 // 서로 다른 실제 PE에서 저장한 기대값을 각각 대조한다.
 TEST_CASE(island_postpop_matches_originals_x86) { Replay("originals"); }
+// CD 판의 섬 postPop 기대값을 대조한다.
 TEST_CASE(island_postpop_matches_original_cd_x86) { Replay("originalCD"); }
+// 10.37 판의 섬 postPop 기대값을 대조한다.
 TEST_CASE(island_postpop_matches_original_1037_x86) { Replay("original1037"); }
 
 // 원본 지도 조회는 범위 밖/다른 타입을 0으로 돌려준다. 훅/지도 오류와 H의 패치 assert 경계도 확인한다.

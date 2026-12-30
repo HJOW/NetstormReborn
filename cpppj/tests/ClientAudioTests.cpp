@@ -19,6 +19,7 @@
 #include <stdexcept>
 #include <thread>
 
+// 이 파일 안에서만 쓰는 도우미다: TemporaryDirectory.
 namespace {
 using namespace netstorm::client;
 using netstorm::o::OriginalEdition;
@@ -256,6 +257,7 @@ TEST_CASE(ClientAudio_SharedRandomFailedConstructionKeepsSeed) {
     ClientAudio audio(directory.path,OriginalEdition::Patch1078,"english",[] { return 0.0; },shared);audio.StartScene(true);CHECK(shared.State()==783557386U && audio.Scene().index==0);
 }
 
+// 시험들이 함께 쓰는 도우미의 네임스페이스다. 이 파일에는 InspectClientAudio 함수가 있다.
 namespace netstorm::test {
 // 지정한 원본 게임 폴더로 실제 장치와 음악 스레드를 열어 장면 전환·소리 끄기/켜기·종료를 두 번 반복한다.
 // 숨긴 협조 창을 쓰고 공유 음소거(-10000)를 걸어 소리는 내지 않는다. 기본 CTest/파일 검사는 호출하지 않는다.

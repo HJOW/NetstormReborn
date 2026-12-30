@@ -4,6 +4,7 @@ using System.Text;
 using Netstorm.Assets;
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 ClientKencloudGlobals, Option, WordBytesManager 형식이 있다.
 namespace Netstorm.Client.Display;
 
 /// <summary>
@@ -349,10 +350,12 @@ public sealed class ClientKencloudGlobals
     public void Draw(Screen screen, uint[] area, GameFileSystem files, ConfigInterface config, GameRandom random, bool alternate = false)
     {
         ArgumentNullException.ThrowIfNull(screen);
+        // 32비트 부호 없는 값을 부호 있는 정수로 해석한다.
         static int Signed(uint value) => unchecked((int)value);
         // 「향상된 에셋」이 켜져 있으면 같은 구름 파일의 두 배 색 번호를 함께 표시한다. 2026-12-25 DN-ENH-3
         uint[]? cells = null;
         bool searched = false;
+        // 두 배 구름 색 번호를 처음 한 번만 찾아 두고 돌려주며, 원점이 없으면 null이다.
         uint[]? Cells()
         {
             // 구름이 없으면 그리기 중에 만들어지므로 첫 복사에서 찾는다.

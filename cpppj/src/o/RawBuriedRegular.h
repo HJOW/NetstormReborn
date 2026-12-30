@@ -5,6 +5,7 @@
 #include "o/SpStore.h"
 #include "o/SquidProcess.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBuriedRegular 형식이 있다.
 namespace netstorm::o {
 // 별도 예약/표시 사본 없이 현재 오벨리스크의 Regular 사건을 실행한다.
 class RawBuriedRegular {

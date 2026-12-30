@@ -9,6 +9,7 @@
 #include <vector>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: RegionStop, RegionDevices.
 namespace {
 constexpr std::uint32_t kRegionStream=0x12345678U; // 독립 PE 입력과 같은 고정 stream 토큰이다.
 // 마지막 빈 칸도 남겨 독립 TSV의 열과 명시 효과를 분리한다.

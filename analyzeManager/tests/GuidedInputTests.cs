@@ -3,11 +3,13 @@ using System.Drawing;
 using System.Text;
 using System.Text.Json;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 GuidedInputTests 형식이 있다.
 namespace Netstorm.AnalyzeManager.Tests;
 
 /// <summary>실제 게임·전역 훅 없이 입력 해석·녹화 시각·분할·재시작의 저장 결과를 검사한다.</summary>
 public sealed class GuidedInputTests : IDisposable
 {
+    /// <summary>입력 기록 시험이 파일을 만드는 고유한 임시 폴더 경로이다.</summary>
     private readonly string _root = Path.Combine(Path.GetTempPath(), "NetstormInputTests", Guid.NewGuid().ToString("N"));
 
     /// <summary>일반·시스템 키의 누름과 해제를 읽기 쉬운 이름으로 구분하고 원시 코드도 보존한다.</summary>

@@ -50,6 +50,7 @@ test('CPP15사례의 압축 전후 전체 물리와 관측/재생 출처가 보�
 // 값/키/길이는 모두 비교하며 큰 BYTE열의 오류 출력만 첫 차이 위치로 제한한다. 기대값이나 관측값은 바꾸지 않는다.
 function wholeEqual(actual,expected,at='row'){
     if(actual===null||expected===null||typeof actual!=='object'||typeof expected!=='object'){
+        // 긴 문자열은 다른 위치를 알리고, 객체는 키마다 재귀로 비교한다.
         if(typeof actual==='string'&&typeof expected==='string'&&actual.length>128){if(actual!==expected){let index=0;while(index<actual.length&&actual[index]===expected[index])index++;assert.fail(at+': 전체 문자열 차이 위치 '+index+' / 길이 '+actual.length+','+expected.length);}return;}
         assert.equal(actual,expected,at);return;
     }

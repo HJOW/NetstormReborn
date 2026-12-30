@@ -8,10 +8,12 @@ template<class Function> Function AllocationNeed(Function function) { // 누락 
     if (!function) throw std::logic_error("메모리 실패의 선택된 원문 장치 미연결");return function;
 }
 }
+// 게임이 초기화됐고 Fort, 전투, 메타맵 중 하나이며 종료 중이 아니면 정리를 실행하고 true를 돌려준다.
 bool CleanupRawGameForExit(AllocationFailureState state,const AllocationFailureHooks& hooks) {
     if (!state.initialized || (!state.fort && !state.battle && !state.metamap) || state.exiting) return false;
     state.exiting=1;AllocationNeed(hooks.cleanup)(hooks.context,0);return true; // 원문4437f0은 단일RET이므로 별도 효과를 만들지 않는다.
 }
+// 메모리 부족 메시지를 띄우고 게임을 정리한 뒤 현재 이벤트가 있으면 신호를 보낸다.
 void HandleRawAllocationFailure(AllocationFailureState state,const AllocationFailureHooks& hooks) {
     AllocationNeed(hooks.message)(hooks.context,"Out of memory!","Unrecoverable Error!",0x10);
     static_cast<void>(CleanupRawGameForExit(state,hooks));

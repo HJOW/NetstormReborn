@@ -4,6 +4,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortObjectsSaveTests, ObjectsStop, ObjectsDevices 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -66,6 +67,7 @@ public sealed class FortObjectsSaveTests
     /// <param name="bytes">표시할 바이트다.</param>
     private static string ObjectsHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder result = new();
         // 인접 두 글자가 하나의 실제 BYTE다

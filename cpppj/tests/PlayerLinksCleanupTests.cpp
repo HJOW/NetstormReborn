@@ -12,6 +12,7 @@
 #include <string_view>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: LinksStop, LinksDevice.
 namespace {
 using namespace netstorm::o;
 // 최초원시칸을마지막빈칸까지읽는다.
@@ -46,6 +47,7 @@ struct LinksDevice {
     explicit LinksDevice(const std::vector<std::string>& input) {
         if (input.size()!=6) throw std::runtime_error("Player링크Native입력칸수");const auto seed=std::stoul(input[0]);const std::array<std::uint32_t,2> masks{static_cast<std::uint32_t>(std::stoul(input[1])),static_cast<std::uint32_t>(std::stoul(input[2]))};current=static_cast<std::uint32_t>(std::stoul(input[3]));stop=static_cast<std::uint32_t>(std::stoul(input[4]));mutation=input[5];
         for (std::size_t block=0;block<2;++block) { // 다른미작성필드도모두원시입력과같이만든다.
+            // 두 Player 블록의 1620바이트를 seed 기반 패턴으로 채운다.
             for (std::size_t byte=0;byte<1620;++byte) blocks[block][byte]=static_cast<std::uint8_t>(seed+block*53+byte*17);
             for (std::uint32_t player=0;player<9;++player) LinksPut(blocks[block],player*180+104,masks[block]&(1U<<player)?0x21000000U+static_cast<std::uint32_t>(block)*0x1000U+player*0x10U:0); // 토큰을host포인터로해석하지않는다.
         }

@@ -240,6 +240,7 @@
 #include "client/DestroyAtInput.h"
 #include "platform/Utf8Path.h" //Windows10/11의 한글 Edit 작업본은 원본 ANSI 경로와 달리 UTF-8/W 경계로 전달한다.
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 UberGump 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // 원문과 같이 현재 Mission의 실제 gate.demo를 읽고 World/Session을 새로 요구하지 않는다.
 std::uint32_t UberGump::NativeMissionDemo() const { return missionRuntime_ ? missionRuntime_->gate.demo:0U; }
@@ -252,6 +253,7 @@ std::int32_t UberGump::MissionGeyserCapacity(std::int32_t original) const {
 }
 // 테스트 전용 임시 조작이며 원본 분석 결과가 아니다. 미션 진행/적 상태/기술은 바꾸지 않는다.
 void UberGump::InspectBridgePatterns(std::string_view patterns) { rawButtons_->ConfigureTestBridgePatterns(patterns); }
+// 이 파일 안에서만 쓰는 도우미다: DialogScriptCode, IsTellMenuCommand, RasterMenuBackdropText.
 namespace {
 constexpr std::uint32_t kDialogDoNothing=0x02000089U,kStartDemo=0x020000c0U; // 보호00542918/005429f4의 원본 명령이다.
 // HTML·메타·Help가 같은 현재 원본 명령 번호를 조회한다. 호스트 전환 이름을 원본 번호로 만들지 않는다.
@@ -304,6 +306,7 @@ bool UberGump::InspectDestroySurface(std::string_view type,float x,float y) {
 std::uint32_t HtmlScriptCommandValue(std::string_view name) { return DialogScriptCode(name); }
 // 검사 호출 시점만 커널로 옮기고 실제 섹션 해석·페이지 교체·정지는 일반 Tell에 맡긴다.
 void UberGump::InspectTell(std::string target) { Tell(std::move(target)); }
+// 이 파일 안에서만 쓰는 도우미다: Paste, Tile, FontBytes 등.
 namespace {
 // 원본 메인 메뉴의 돌 버튼 폭·높이·피치와 목록 행 높이.
 constexpr int kButtonWidth = 75, kButtonHeight = 19, kButtonPitch = 79;
@@ -378,6 +381,7 @@ void UberGump::ConnectPostProcessMenu(GameMenusHooks& hooks) {
     hooks.fsrResolutions=kFsrScreenResolutionChoices;
     hooks.postProcessOptions=true;
 }
+// 이 파일 안에서만 쓰는 도우미다: Field.
 namespace {
 // 자동 검사 보고에는 개행/탭을 제거하여 한 항목 한 줄을 유지한다.
 std::string Field(std::string text) { std::replace(text.begin(), text.end(), '\t', ' '); std::replace(text.begin(), text.end(), '\n', ' '); std::replace(text.begin(), text.end(), '\r', ' '); return text; }
@@ -979,6 +983,7 @@ std::string UberGump::SkirmishOrProductBody(std::string_view target,std::string_
 namespace { // 스커미시 가상 파일의 경로 비교 도우미다.
 // 경로 구분자와 대소문자를 무시하고 두 경로를 비교한다.
 bool SameSkirmishPath(std::string_view first,std::string_view second) {
+    // 문자열의 경로 구분자를 역슬래시로, 글자를 소문자로 바꿔 비교용 경로를 만든다.
     const auto normalize=[](std::string_view text) { std::string result(text);for (auto& c : result) c=c=='/' ? '\\' : static_cast<char>(std::tolower(static_cast<unsigned char>(c)));return result; };
     return normalize(first)==normalize(second);
 }
@@ -1234,9 +1239,11 @@ void UberGump::LoadMissionWorldBody(std::optional<std::string> requestedFort) {
     SetCurrentTestSpectator(nullptr,nullptr);std::shared_ptr<CampaignTestSpectator> testSpectator; // World 생성 뒤 그 World에 묶어 지정한다.
     if (testPlayMission && testPlay.followBattle && services.soundNames && services.sound.playOnceAt) {
         TestSpectatorSettings spectatorSettings; // 붕괴·소모로 HP가 줄어 전투와 무관한 지형/다리 TYPE은 표본에서 뺀다.
+        // 지형과 다리 타입 이름의 번호를 찾아 관전 카메라의 전투 표본에서 빼는 타입 목록에 넣는다.
         for (const auto* name:{"bridge","bridgeConnector","island","islandStalag","noIsland"}) if (const auto type=client_.Assets().TypeTable().Find(name);type>0) spectatorSettings.ignoredTypes.push_back(static_cast<std::uint32_t>(type));
         auto spectator=std::make_shared<CampaignTestSpectator>(std::move(spectatorSettings));
         std::unordered_set<SoundHandle> ritualSounds; // 제단 의식 중에만 제단 위치에서 재생되는 원문 소리다(RunAltarRegular 사건21).
+        // 제단 의식에서 나는 소리 파일들의 소리 번호를 모아, 재생 때 의식인지 가려낼 수 있게 한다.
         for (const auto* name:{"chainRattle23.wav","chainRattle24.wav","chainRattle25.wav","chainRattle26.wav","chainRattle27.wav","priestStruggleFade01.wav","priestStruggleFade02.wav","priestStruggleFade03.wav"}) ritualSounds.insert(services.soundNames->Lookup(name));
         services.sound.playOnceAt=[this,spectator,ritualSounds=std::move(ritualSounds),play=std::move(services.sound.playOnceAt)](float x,float y,SoundHandle sound,std::uint32_t flags,std::uint32_t extra) {
             if (ritualSounds.contains(sound)) spectator->NoteRitual(x,y,client_.Time().game); // 관찰만 하며 재생 인자/순서는 바꾸지 않는다.
@@ -2227,7 +2234,7 @@ void UberGump::PollBattleResources() {
     hooks.budget=[this,storage] { return o::WorldGeyserBudget(client_.Edition(),storage->ownerMode.battle,client_.PlayerRecords()->Records(),*missionOptions_,0U,true); }; //41c8e0의 현재 Player/옵션을 사용하며 비전투의0은 이 실제 getter가 판정한다.
     hooks.geyserCount=[storage] { return storage->sidLists.geysers.Count(); }; //현재 정적 SID 목록 count이며 새 빈 목록이나0상수를 공급하지 않는다.
     hooks.typeCost=[storage] { const auto type=storage->GameAux()->GeyserType();if (type>=storage->types.size()) throw std::out_of_range("메뉴 자원 프레임의 현재 TYPE 물리 범위");return storage->types[type].cost; }; //cleanup이 쓴 같은 현재 TYPE+c4를 선택 위치에서 읽는다.
-    o::RunBattleResourceFrame({*game.GameAux(),local.LoginEnd(),client_.Time().game,game.Authority()->boss,storage->ownerMode.battle,game.world.missionPost,game.world.editor,game.player.battleOwner,*missionOptions_,[this] { return std::span<const std::uint8_t>(client_.PlayerRecords()->Records()); }},hooks); //정상 State3의 resource0/비전투 budget0은 실제 count 비교에서 생성 전에 반환한다. World 효과 경로의 장기 owner 분리는 별도 잔여다.
+    o::RunBattleResourceFrame({*game.GameAux(),local.LoginEnd(),client_.Time().game,game.Authority()->boss,storage->ownerMode.battle,game.world.missionPost,game.world.editor,game.player.battleOwner,*missionOptions_,[this] { return std::span<const std::uint8_t>(client_.PlayerRecords()->Records()); }},hooks); //정상 State3의 resource0/비전투 budget0은 실제 count 비교에서 생성 전에 반환한다.
 }
 // 원본의미니맵프레임은게임정지와별개로커널보다먼저실행한다.
 void UberGump::RefreshMinimap() { if (rawButtons_->Minimap() && rawButtons_->Minimap()->Refresh()) rebuild_=true; }
@@ -2309,6 +2316,7 @@ void UberGump::Execute(const DialogAction& action) {
     if (command == "resolution") {
         const int width = o::ConfigParseLong(action.argument); // 폭만 받는 옛 명령이므로 목록에서 같은 폭의 첫 행 높이를 쓴다(원본 세 폭은 4:3 높이).
         int height = 768;
+        // 화면 해상도 선택 목록에서 요청한 폭과 같은 첫 항목을 찾아 그 높이를 쓴다.
         for (const auto& size : kScreenResolutionChoices) if (static_cast<int>(size[0]) == width) { height = static_cast<int>(size[1]); break; }
         client_.ChangeResolution(width, height); popup_.clear(); ClearPage(); if (world_ && state_.phase==ClientPhase::Mission) client_.Pause(false); RebuildControls(); return;
     }
@@ -2674,6 +2682,7 @@ platform::Json UberGump::McpView(const platform::Json& arguments) const {
     // 메인 메뉴의 단추도 메뉴 하나로 넣는다. key는 언어와 무관한 영어 이름이다.
     if (state_.phase==ClientPhase::MainMenu && !input_.Controls().empty()) {
         auto items=Json::MakeArray();
+        // 메인 메뉴의 입력 컨트롤마다 번호, 라벨, 활성 여부, 중심 좌표를 담은 MCP 항목을 만든다.
         for (const auto& control:input_.Controls()) { const auto& name=labels_.at(static_cast<std::size_t>(control.id));items.Push(Json::MakeObject().Set("index",static_cast<std::uint32_t>(items.Items().size())).Set("kind","button").Set("label",client_.Translate(name)).Set("key",name).Set("enabled",popup_.empty()).Set("x",(control.rect.left+control.rect.right)/2).Set("y",(control.rect.top+control.rect.bottom)/2)); }
         menus.Push(Json::MakeObject().Set("object",0).Set("items",std::move(items)));
     }

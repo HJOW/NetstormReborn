@@ -5,6 +5,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ParticipationScene.
 namespace {
 // 독립기계어관찰행수와실제세션의풀크기다.사용하지않는꼬리도free로직접순회한다.
 constexpr std::size_t kParticipationRows=304;

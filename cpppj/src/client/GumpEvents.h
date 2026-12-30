@@ -3,6 +3,7 @@
 #include "client/GumpLifetime.h"
 #include <set>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpEventState, GumpEventHooks, GumpEvents 형식이 있다.
 namespace netstorm::client {
 // 원본 전체 트리 커서 선택의 현재 좌표/필터/최소 signed 깊이/선택 토큰 전역이다.
 struct GumpEventState {

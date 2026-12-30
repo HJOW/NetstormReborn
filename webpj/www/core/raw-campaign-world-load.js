@@ -34,6 +34,7 @@ export class CampaignWorldGlobals {
     editor = 0;
     missionPost = true;
 
+    // 로컬·로그인 subscriber 와 editor, missionPost 값을 초기화한다.
     constructor({ my = 0, login = 0, editor = 0, missionPost = true } = {}) {
         this.#localMy = my >>> 0;
         this.#localLogin = login >>> 0;
@@ -43,6 +44,7 @@ export class CampaignWorldGlobals {
 
     // 같은 두 DWORD 상자를 직접 빌리며 외부 값에 초기화 쓰기를 하지 않는다. 생략한 쪽은 독립 값(0)을 쓴다. 외부 저장소는 이 객체보다 오래 살아야 한다. (2026-11-11 WB04-E287)
     static borrow({ my = null, login = null, editor = 0, missionPost = true } = {}) {
+        // 외부에서 빌려 주는 subscriber 값이 { value } 상자인지 확인한다.
         for (const box of [my, login]) if (box !== null && typeof box?.value !== 'number') throw new TypeError('Subscriber 전역은 { value } 상자여야 합니다.');
         const globals = new CampaignWorldGlobals({ editor, missionPost });
         globals.#myBox = my;
@@ -50,15 +52,19 @@ export class CampaignWorldGlobals {
         return globals;
     }
 
+    // 내 subscriber 번호를 빌린 상자 또는 지역 값에서 읽는다.
     get mySubscriber() { return (this.#myBox ? this.#myBox.value : this.#localMy) >>> 0; }
 
+    // 내 subscriber 번호를 빌린 상자가 있으면 거기에, 없으면 지역 값에 쓴다.
     set mySubscriber(value) {
         if (this.#myBox) this.#myBox.value = value >>> 0;
         else this.#localMy = value >>> 0;
     }
 
+    // 로그인 subscriber 번호를 읽어 부호 없는 값으로 돌려준다.
     get loginSubscriber() { return (this.#loginBox ? this.#loginBox.value : this.#localLogin) >>> 0; }
 
+    // 로그인 subscriber 번호를 빌린 상자 또는 지역 값에 저장한다.
     set loginSubscriber(value) {
         if (this.#loginBox) this.#loginBox.value = value >>> 0;
         else this.#localLogin = value >>> 0;
@@ -68,6 +74,7 @@ export class CampaignWorldGlobals {
 // 사용: new RawCampaignWorldLoad(world, islands, frames, puzzlePiece, noRegion, territory, player, globals, templateHeaders180, currentHandle, hooks).load().
 // 모든 현재 자료는 부모보다 오래 살고 같은 pool·지도·현재 Player 9기록 저장소를 써야 한다. puzzlePiece/noRegion 은 `{ value }` 상자이다. (2026-11-11 WB04-E287)
 export class RawCampaignWorldLoad {
+    // 저장 월드를 읽는 데 필요한 자료를 받아 풀 일치와 크기를 검사하고 보관한다.
     constructor(world, islands, frames, puzzlePiece, noRegion, territory, player, globals, templateHeaders, currentHandle, hooks) {
         const pool = player?.pool;
         if (!pool || pool.edition !== 'patch1078' || islands?.pool !== pool || territory?.pool !== pool || !Array.isArray(frames) || frames.length !== TYPE_COUNT

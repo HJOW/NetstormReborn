@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBalloonBody 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Frame.
 namespace {
 constexpr float kHeightToCell=0.09090909361839294F,kShadowX=0.10000000149011612F,kShadowY=0.30000001192092896F; //원본504194/5022ec/504190이다.
 // 비정렬 필드를 실제 BYTE 폭으로 조립한다.

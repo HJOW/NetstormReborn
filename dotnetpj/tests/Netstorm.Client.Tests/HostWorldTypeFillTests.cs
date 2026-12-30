@@ -2,6 +2,7 @@ using Netstorm.Assets;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostWorldTypeFillTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>호스트 세션이 실제 타입 정의의 클러스터 코드를 프레임 표에 채우는지 검사한다.
@@ -34,6 +35,7 @@ public sealed class HostWorldTypeFillTests
             Assert.Empty(session.WorldFrames[number].Codes);
         }
 
+        // 186번 이후의 월드 프레임 칸은 비어 있는지 확인한다.
         for (int number = 186; number < HostSession.WorldFrameCount; ++number)
         {
             Assert.Empty(session.WorldFrames[number].Codes);

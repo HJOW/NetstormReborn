@@ -1,6 +1,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawColorSortStartupTests, StopException, StartupDevice 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -131,6 +132,7 @@ public sealed class X86RawColorSortStartupTests
         /// <summary>토큰으로 같은 실제 블록을 찾는다.</summary>
         private byte[] Memory(uint token)
         {
+            // 토큰에 해당하는 메모리 블록을 찾는다.
             for (int i = 0; i < Blocks.Length; i++)
             {
                 if (token == Blocks[i])

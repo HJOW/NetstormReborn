@@ -64,13 +64,21 @@ public sealed class HostMultiplayerOptionsWindow
     /// <summary>단추가 눌렸을 때 부모가 받는 원문 사건 번호다.</summary>
     private const uint ButtonEvent = 0x0200002cu;
 
+    /// <summary>단추와 글자 창을 만들고 찾는 Gump 트리다.</summary>
     private readonly GumpButtonTree _tree;
+    /// <summary>설정 창을 띄우는 메인 메뉴다.</summary>
     private readonly HostMainMenu _menu;
+    /// <summary>설정 창의 글자를 만드는 HTML 본문 장치다.</summary>
     private readonly HostHtmlText _text;
+    /// <summary>창 배치의 기준이 되는 화면이다.</summary>
     private readonly Screen _screen;
+    /// <summary>선택한 항목을 처리하는 외부 동작 모음이다.</summary>
     private readonly HostMultiplayerOptionsDevices _devices;
+    /// <summary>표시 줄 4개의 글자 노드 토큰이다.</summary>
     private readonly uint[] _labels = new uint[4];
+    /// <summary>항목을 고르는 화살표 단추 3개의 토큰이다.</summary>
     private readonly uint[] _arrows = new uint[3];
+    /// <summary>창과 제목, 접속·취소 단추의 노드 토큰이다.</summary>
     private uint _root, _title, _connect, _cancel;
 
     /// <summary>창이 열려 있는지다.</summary>
@@ -116,6 +124,7 @@ public sealed class HostMultiplayerOptionsWindow
             // 원문 네 행은 30에서 시작해 앞 행의 높이 뒤 3픽셀 간격으로 놓인다.
             string[] rows = Rows();
             int y = 30;
+            // 표시 줄마다 글자 노드를 만들어 위에서 아래로 배치한다.
             for (int index = 0; index < _labels.Length; index++)
             {
                 _labels[index] = Text(rows[index], 200, 17);
@@ -134,6 +143,7 @@ public sealed class HostMultiplayerOptionsWindow
             _cancel = Button(_devices.Translate("Cancel"), palette.Named[8].Index);
             // 두 단추의 폭을 넓은 쪽에 맞춘다.
             float width = (int)Math.Max(_tree.Node(_connect)!.BaseWidth, _tree.Node(_cancel)!.BaseWidth);
+            // 접속과 취소 단추의 폭을 같게 맞춘다.
             foreach (uint token in new[] { _connect, _cancel })
             {
                 GumpCreateNode button = _tree.Node(token)!;
@@ -222,6 +232,7 @@ public sealed class HostMultiplayerOptionsWindow
     private bool TryButton(uint token, uint code, uint serial)
     {
         if (token == 0 || token != _root || (code & 0x03ffffffu) != ButtonEvent || !IsOpen) return false;
+        // 자식 노드의 일련번호를 돌려주며 노드가 없으면 0이다.
         uint Serial(uint child) => _tree.Node(child)?.Serial ?? 0;
         if (serial == Serial(_arrows[0])) _devices.Choose(HostMultiplayerChoice.ChooseFort);
         else if (serial == Serial(_arrows[1])) _devices.Choose(HostMultiplayerChoice.ChooseName);

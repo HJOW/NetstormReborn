@@ -7,6 +7,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientSurfaceRootFirstDevicesTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>첫 Process 생성 뒤·첫 메뉴/World 전에 설치하는 실제 장치의 계약이다.</summary>
@@ -157,7 +158,7 @@ public sealed partial class ClientSurfaceRootFirstDevicesTests
                 Surface.Storage.InitializeAssetTables(types, frames, shapes);
             }
 
-            // 공통 삭제 본체가 요구하는 표시 장치를 시험용으로 연결한다. 제품 표시는 R5에서 잇는다.
+            // 공통 삭제 본체가 요구하는 표시 장치를 시험용으로 연결한다.
             try
             {
                 Surface.Storage.BindDisplayDevices(new RawSurfaceDisplayBindings

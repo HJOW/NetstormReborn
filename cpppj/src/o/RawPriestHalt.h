@@ -4,6 +4,7 @@
 #include "o/RawPriestState.h"
 #include "o/RawSquidFinder.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestHaltState, PriestHaltHooks, RawPriestHalt 형식이 있다.
 namespace netstorm::o {
 // 실제 전역은 각 하위 효과 뒤 다시 조회되며 mutable 타입 번호도 보존한다.
 struct PriestHaltState {

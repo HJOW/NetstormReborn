@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using Netstorm.Client.Gump;
 using Netstorm.Core.Original;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 WorldFactoryMenuState, WorldFactoryMenuHooks, WorldFactoryMana 등 형식이 있다.
 namespace Netstorm.Client.Input;
 
 /// <summary>실제 명령·제외 TYPE 전역이다. 다른 종류의 생산 금지 목록과 합치지 않는다.</summary>
@@ -84,6 +85,7 @@ public static class WorldFactoryMana
     public static string Format(string text, int active, uint manaType)
     {
         string result = ""; int count = 0;
+        // 글자마다 글자 표에서 마나 글자 프레임 번호를 찾아 잇는다.
         foreach (char letter in text)
         {
             if (letter == '\0') break; if (letter == '.') continue;
@@ -173,6 +175,7 @@ public sealed class RawWorldFactoryMenu
         int remaining = Need(_hooks.Capacity)(factory);
         var seen = new bool[255]; int written = 0;
         var finder = new RawContainedFinder(_pool, _contained);
+        // 공장에 담긴 생산 항목을 돌며 타입을 중복 없이 모은다.
         for (int sid = finder.Begin(factory); sid != 0; sid = finder.Next())
         {
             ReadOnlySpan<byte> raw = _pool.Slot(sid);
@@ -224,6 +227,7 @@ public sealed class RawWorldFactoryMenu
         }
         KnowledgeSort.SortKnowledgeRecords(records, _types);
         bool any = false;
+        // 아직 생산 중이지 않은 지식 기록을 메뉴 항목으로 만든다.
         foreach (var row in records)
         {
             if (row.InProduction) continue;

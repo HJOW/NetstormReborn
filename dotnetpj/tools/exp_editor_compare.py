@@ -21,12 +21,15 @@ def objects(game):
     return {int(cell[1]): tuple(map(int, cell[2:5])) for cell in rows}
 
 
+# 편집기의 선택 동작을 두 판본에서 차례로 실행해 비교한다.
 def main():
+    # 판본마다 편집기에서 지도를 열어 시험한다.
     for which in (sys.argv[2] if len(sys.argv) > 2 else 'dn,cp').split(','):
         with Game(which, f'{sys.argv[1]}/{which}', lang='english') as g:
             g.wait(200); window = Window(g.process.pid); window.front()
             window.click(354 if which == 'dn' else 394, 343); g.wait(60); g.shot('list'); window.click(386, 440); g.wait(300); g.shot('start')
             before = objects(g); print(which, '다른 편 객체', {sid: cell for sid, cell in before.items() if cell[1] not in (0, 1)})
+            # 수정 키를 누른 상태의 클릭과 선택 키 입력을 차례로 시험한다.
             for name, modifier, target in STEPS:
                 _, line = g.note('')
                 if modifier: key(modifier); time.sleep(.05)

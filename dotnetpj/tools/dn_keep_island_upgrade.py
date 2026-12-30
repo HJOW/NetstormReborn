@@ -22,6 +22,7 @@ def lines(game, name):
     return [line.strip().split('\t')[1:] for line in text.split('\n') if line.startswith(name + '\t')]
 
 
+# test-keep-island 시험 명령을 게임에 보내는 함수이다.
 def test(game, words): game.act(('script-command', 'test-keep-island,' + words), wait=2)
 
 
@@ -37,18 +38,23 @@ def menu(game, sid, words):
     return next((row for row in (menus[-1]['items'] if menus else []) if words in row['label']), None)
 
 
+# Escape와 빈 곳 클릭으로 열린 객체 메뉴를 닫는 함수이다.
 def close(game): game.act(('key', 'escape'), wait=4); game.click(500, 90, wait=4)
 
 
+# KeepIsland1에서 유닛 업그레이드의 메뉴·가격·능력치 변화를 검사하고 문제를 돌려준다.
 def main(out, language):
     problems = []; check = lambda good, text: good or problems.append(text); words = WORDS[language]
     with Game('dn', out, mission='KeepIsland1', lang=language, extra=('--fixed-frame-ms', str(FRAME))) as game:
         game.wait(200); answer(game, 60); units = {}
+        # 시험 유닛을 하나씩 배치하고 생성된 객체 번호를 기억한다.
         for name, x, y in UNITS: test(game, f'place {name} {x} {y}'); units[name] = int(lines(game, 'keep-place')[-1][1])
         game.wait(40); game.shot('placed')
         check(menu(game, units['thunderFence'], words) is None, 'Arc Spire에 업그레이드 행이 있음'); game.shot('menu-thunderFence'); close(game)
+        # 앞의 네 유닛에 자금을 주고 업그레이드를 차례로 시험한다.
         for name in list(units)[:4]:
             sid = units[name]; test(game, f'money {sid} 100000'); start = probe(game, sid); game.shot(f'before-{name}')
+            # 레벨 2와 3 업그레이드를 메뉴에서 골라 가격과 결과를 확인한다.
             for level in (2, 3):
                 test(game, f'hurt {sid} 10'); row = menu(game, sid, words); check(row and row['enabled'], f'{name} 행 {row}')
                 if level == 2: game.shot(f'menu-{name}')
@@ -66,11 +72,14 @@ def main(out, language):
             row = menu(game, sid, words); game.shot(f'max-{name}'); check(row is None, f'{name} 최대 레벨에 행이 있음 {row}'); close(game); game.shot(f'after-{name}'); print(name, start, probe(game, sid), flush=True)
         # 첫 적이 가려진 구역을 벗어나면 같은 종류의 업그레이드하지 않은 유닛과 사거리를 견준다.
         plain = {}
+        # 사거리를 견줄 업그레이드하지 않은 궁수와 대포를 배치한다.
         for name, x, y in (('sunArcher', 160, 200), ('sunCannon', 168, 200)): test(game, f'place {name} {x} {y}'); plain[name] = int(lines(game, 'keep-place')[-1][1])
         game.act(('script-command', 'Tell,Patch1101.KeepIslandNextWave'), wait=5)
+        # 적이 사거리에 잡힐 때까지 20프레임씩 최대 60번 기다린다.
         for _ in range(60):
             game.wait(20)
             if float(probe(game, plain['sunArcher'])['range']) > 0: break
+        # 업그레이드한 유닛의 사거리가 기본 사거리의 20%만큼 늘었는지 종류별로 확인한다.
         for name, sid in plain.items():
             same, now = probe(game, sid), probe(game, units[name]); print(name, '사거리', now['plain'], '→', now['range'], '기본', now['base'], flush=True); grown = float(now['range']) - float(now['plain'])
             check(same['range'] == same['plain'] != '0.0' and abs(grown - float(now['base']) * .2) < .25, f'{name} 사거리 {same} {now}')  # 표적의 크기만큼은 늘지 않으므로 늘어난 칸 수로 본다.
@@ -84,4 +93,5 @@ def main(out, language):
 
 
 if __name__ == '__main__':
+    # 검사를 실행해 문제 목록을 출력하고 그에 따라 종료한다.
     found = main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else 'korean'); print('문제', found); sys.exit(bool(found))

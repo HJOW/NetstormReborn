@@ -12,6 +12,7 @@
 #include <string_view>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: SpStop, SpDevice.
 namespace {
 using namespace netstorm::o;
 constexpr std::array<std::uint32_t,3> kSpBuffers{0x12001000,0x12002000,0x12003000}; //원문과동일물리를나타내는opaque식별자다.

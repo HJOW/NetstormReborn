@@ -13,7 +13,9 @@ import { RawIceTower, postPopGrowingIce } from '../www/core/raw-ice-tower.js';
 
 // 원본 관측 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-08 WB04-E109)
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'ice-tower-x86.tsv'));
+// 바이트 배열을 16진 문자열로 바꿔 원본 관측값과 비교할 수 있게 한다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 실수의 float32 비트 패턴을 구하는 함수의 짧은 이름이다.
 const bits = floatToBits;
 
 // 예외가 나는지 본다. (2026-11-08 WB04-E109)
@@ -75,6 +77,7 @@ test('IceTower: 원본 10.78 1426입력의 예약/재생성/삭제/현재 프레
         }
         // 현재 TYPE 별 numFrames 입력(개수만 공급)이다.
         const frames = Array.from({ length: 188 }, () => ({ codes: [] }));
+        // 타입 150에는 입력 개수만큼, 타입 151에는 9개의 합성 프레임 코드를 둔다.
         for (const [typeNumber, length] of [[150, total], [151, 9]]) frames[typeNumber] = { codes: Array.from({ length }, (_, index) => ({ side: 0x41, variant: 0, flags: 0, number: index })) };
         const effects = [];
         const event = (name, values = []) => effects.push(values.reduce((text, value) => `${text}:${value >>> 0}`, name));

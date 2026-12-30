@@ -11,6 +11,7 @@
 #include <string_view>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: CoreStop, CoreDevice.
 namespace {
 using namespace netstorm::o;
 // 원시 TSV의 마지막 빈 칸도 버리지 않는 단순 분리다.

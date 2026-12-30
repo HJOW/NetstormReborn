@@ -26,6 +26,7 @@ function read(raw, offset) {
 // 선택된 DWORD 만 바꾸고 주변 본체를 보존한다. (2026-11-09 WB04-E179)
 function write(raw, offset, value) {
     if (offset < 0 || offset > raw.length || raw.length - offset < 4) throw new RangeError('AI 수집자 DWORD 쓰기 범위');
+    // value 의 4바이트를 낮은 자리부터 raw 의 offset 위치에 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -61,11 +62,17 @@ function need(hook, message) {
 
 // 수집자 확보 처리기이다. 생성은 게임 판단/난수/필드 변경을 실행하지 않는다. (2026-11-09 WB04-E179)
 export class RawAiCollectors {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 불길 생성과 갱신에 쓰는 난수기이다.
     #random;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 같은 PATCH 풀/현재 TYPE 와 난수, 현재 전역/하위를 빌린다. (2026-11-09 WB04-E179)
@@ -73,6 +80,7 @@ export class RawAiCollectors {
         if (!memory || typeof memory.bytes !== 'function') throw new TypeError('AI 수집자 본체 소유자 누락');
         if (pool?.edition !== 'patch1078' || !Array.isArray(types) || types.length === 0) throw new TypeError('AI 수집자 같은 PATCH/TYPE 계약 누락');
         if (typeof random?.next !== 'function') throw new TypeError('AI 수집자 공용 난수 누락');
+        // 수집자 처리에 필요한 시각과 로컬 소유자 조회기가 있는지 확인한다.
         for (const name of ['now', 'localOwner']) {
             if (typeof globals?.[name] !== 'function') throw new TypeError(`AI 수집자 현재 전역 조회기 누락: ${name}`);
         }
@@ -145,6 +153,7 @@ export class RawAiCollectors {
 
     // 004115e0: free/dead/추가 소유자 필터 없이 현재 수집자 목록의 TYPE genus 만 검사한다(하위가 목록을 바꾸면 다음 원문 읽기에서 반영). (2026-11-09 WB04-E179)
     hasFlying(token) {
+        // 수집자 목록 중 비행 종류(genus)의 유닛이 하나라도 있는지 검사한다.
         for (let index = 0; index < signed(this.#field(token, 0x2e4)); index += 1) {
             if (this.#type(this.#pool.slot(this.#physicalSid(this.#item(token, 0x2dc, index)))[10]).flags2 & FLYING) return true;
         }

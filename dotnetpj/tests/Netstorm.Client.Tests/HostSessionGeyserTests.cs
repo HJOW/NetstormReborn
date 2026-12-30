@@ -4,6 +4,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionGeyserTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 간헐천 Pop·정기 세션 결선을 검사하는 클래스다. 2026-11-19 0.634에서 R4-4 간헐천 Pop용으로 추가했다.

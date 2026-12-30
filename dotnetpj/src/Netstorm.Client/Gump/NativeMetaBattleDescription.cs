@@ -35,6 +35,7 @@ public static class NativeMetaBattleDescription
         }
 
         uint value = 0;
+        // width바이트를 리틀 엔디언으로 합쳐 정수값을 만든다.
         for (int index = 0; index < width; index++)
         {
             value |= (uint)bytes[offset + index] << (8 * index);
@@ -52,6 +53,7 @@ public static class NativeMetaBattleDescription
             throw new ArgumentOutOfRangeException(nameof(bytes), "전투 설명 수신의 실제 쓰기 범위");
         }
 
+        // 값을 width바이트의 리틀 엔디언으로 버퍼에 쓴다.
         for (int index = 0; index < width; index++)
         {
             bytes[offset + index] = (byte)(value >> (8 * index));
@@ -82,11 +84,13 @@ public static class NativeMetaBattleDescription
         }
 
         int at = 0;
+        // 설명 바이트를 4바이트 단위로 전투 기록에 복사한다.
         for (uint words = length >> 2; words != 0; --words, at += 4)
         {
             Put(battle.Span, 0xf9 + at, Read(packet.Span, 10 + at));
         }
 
+        // 4바이트에 못 미치는 나머지 바이트를 하나씩 복사한다.
         for (uint bytes = length & 3u; bytes != 0; --bytes, ++at)
         {
             Put(battle.Span, 0xf9 + at, Read(packet.Span, 10 + at, 1), 1);
@@ -95,6 +99,7 @@ public static class NativeMetaBattleDescription
         Put(battle.Span, 0xf8 + unchecked((int)Read(packet.Span, 9, 1)), 0, 1);
         at = 0xf9;
         uint value = Read(battle.Span, at, 1);
+        // 복사한 문자열을 NUL까지 한 바이트씩 검사해 허용하지 않는 제어 문자를 정리한다.
         while (value != 0)
         {
             switch (value)

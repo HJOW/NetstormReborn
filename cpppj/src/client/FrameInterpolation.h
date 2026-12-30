@@ -19,9 +19,11 @@ public:
     void Push(std::span<const std::uint8_t> pixels,int pitch,int width,int height,std::span<const std::uint32_t,256> palette,FrameOverlay overlay={},std::span<const std::uint32_t> composed={}); // 선택적 RGB 합성은 커서보다 먼저 적용한다.
     // 현재 스냅샷의 논리 치수다. Reset 직후에는0이다.
     int Width() const;
+    // 현재 스냅샷의 논리 세로 크기를 돌려준다.
     int Height() const;
     // 표시 전용 BGRA의 중간/현재 그림이다. 다음 Push/Reset까지 유효하며 외부 쓰기는 허용하지 않는다.
     std::span<const std::uint32_t> Midpoint() const;
+    // 표시 전용 BGRA의 현재 그림을 돌려준다.
     std::span<const std::uint32_t> Current() const;
     // 마지막 Push가 찾은 논리 이동을 scale배(짝수) 그림에 적용해 같은 시각의 중간 그림을 만든다. 두 입력은 Push한 두 시각의 scale배 BGRA다. (2026-12-30 CP1594: 향상된 에셋의 두 배 출력용)
     void ScaledMidpoint(std::span<const std::uint32_t> previous,std::span<const std::uint32_t> current,int scale,std::vector<std::uint32_t>& output) const;

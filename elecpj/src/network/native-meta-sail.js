@@ -3,6 +3,7 @@
 function need(h,name){if(typeof h?.[name]!=='function')throw new Error('메타 항해의 선택된 실제 장치 미연결:'+name);return h[name];}
 // 같은 비정렬 DWORD와 지정 BYTE·WORD만 읽고 쓴다.
 function read(bytes,at){if(!(bytes instanceof Uint8Array)||at<0||at>bytes.length||4>bytes.length-at)throw new RangeError('메타 항해의 실제 DWORD 읽기 범위');return new DataView(bytes.buffer,bytes.byteOffset+at,4).getUint32(0,true);}
+// 범위를 검사해 지정 폭의 값을 리틀 엔디언으로 쓰는 함수이다.
 function put(bytes,at,value,width=4){if(!(bytes instanceof Uint8Array)||at<0||at>bytes.length||width>bytes.length-at)throw new RangeError('메타 항해의 실제 필드 쓰기 범위');for(let i=0;i<width;i++)bytes[at+i]=value>>>(8*i);}
 // 같은 32비트 float의 저장 비트를 돌려준다.
 function bits(value){const d=new DataView(new ArrayBuffer(4));d.setFloat32(0,value,true);return d.getUint32(0,true);}

@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]  # 동일 공유 저장소다.
 HISTORY=ROOT/'cpppj/hist/run25-base'
-REPORT=ROOT/'cpppj/run25.json'  # 이번 단위의 전체 바이트 장부다.
+REPORT=ROOT/'cpppj/run25.json'  # 이 검사의 전체 바이트 장부다.
 PROTECTED={  # 보호 원본은 읽기만 하며 기준 SHA를 유지한다.
     'originals/Netstorm.exe':'a305414cfe0b94494bb32fef2b359e920e9daba225e0821b76aea1f9f8e7d236',
     'originalCD/NETSTORM.EXE':'613500a394b3062e914604eb7d09896d678192be24545d0e575082a87c851233',
@@ -66,15 +66,17 @@ def finalize():
         'tools/check_campaign25.py','docs/exe/cpp-run25-20261015.md',
         'cpppj/build/bin/Release/Netstorm.exe','cpppj/build/bin/Release/netstorm_tests.exe',
         'cpppj/build/lib/Release/netstorm.lib',
-    }  # 이번 단위의 직접 근거다.
+    }  # 이 검사의 직접 근거다.
     # 현재 전체 C++ 원문/fixture는 해시로 고정하며 이전 이력은 재귀 복사하지 않는다.
     for folder in ('cpppj/src','cpppj/tests'):
+        # 현재 C++ 소스와 fixture, CMakeLists 경로를 모두 모은다.
         for path in (ROOT/folder).rglob('*'):
             if path.is_file() and (path.suffix in ('.cpp','.h','.inc','.tsv') or path.name=='CMakeLists.txt'):
                 paths.add(path.relative_to(ROOT).as_posix())
     # 이번 초기/후속 소스 생성, 보존본, 정밀 export와 모든 빌드 로그를 포함한다.
     for pattern in ('cpppj/hist/run25*/**/*','extracted/campaign-client/**/*','extracted/run25-*.log',
                     'extracted/run25_*.py','tools/ghidra/campaign-client-functions.json'):
+        # 이번 이력과 export, 로그 파일을 근거 목록에 넣는다.
         for path in ROOT.glob(pattern):
             if path.is_file():paths.add(path.relative_to(ROOT).as_posix())
     changes={}  # 직접 영향의 전후 전체 바이트와 설명 가능한 diff다.

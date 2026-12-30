@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawPlayerParticipationTests, ParticipationScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // RawPlayerParticipation의 로그인·동맹·brain을 검증하는 테스트 클래스다. 2026-11-07 F2d Player 이식에서 추가됐다.
@@ -38,6 +39,7 @@ public sealed class RawPlayerParticipationTests
         public ParticipationScene(string[] fields)
         {
             Assert.True(fields.Length == 13 || fields.Length == 14);
+            // 십진 문자열을 읽어 DWORD로 바꾼다.
             static uint Number(string text) => unchecked((uint)long.Parse(text, CultureInfo.InvariantCulture));
             int owner = int.Parse(fields[0], CultureInfo.InvariantCulture);
             State.PlayerKnown = Number(fields[6]);

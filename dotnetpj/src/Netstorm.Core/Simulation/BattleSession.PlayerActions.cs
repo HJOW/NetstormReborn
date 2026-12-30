@@ -2,6 +2,7 @@ using Netstorm.Core.Rules;
 using Netstorm.Core.Bridges;
 using Netstorm.Assets;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 BattleSession 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>플레이 화면의 일반 이동·정지 명령.</summary>

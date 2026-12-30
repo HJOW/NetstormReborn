@@ -3,6 +3,7 @@
 // 1.038에서 WP-4b Dude 전용 PostPop용으로 추가했다.
 using Netstorm.Assets;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DudeSpawnState, DudePostPopHooks, RawDudePostPop 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>원본 population 목록·생성 차단·실제 Dude 자산 번호를 공유하는 상태다.</summary>

@@ -52,6 +52,7 @@ const formTypeInputs = () => Array.from({ length: 188 }, (_, number) => ({ cost:
 
 // 원본 입력과 같은 raw 자산/표/외부 효과를 소유하는 검사 장면이다. (2026-11-08 WB04-E65)
 class CheckScene {
+    // 지면 조회 시험용 풀을 만들고 원본 SID 까지 확보한 장면을 준비한다.
     constructor() {
         this.pool = new SidPool(24000, { server: false });
         // 원본 번호 정책을 유지하며 예약 슬롯을 건너뛰고 SID 50 까지 확보한다.

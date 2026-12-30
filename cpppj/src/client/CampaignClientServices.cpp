@@ -54,7 +54,9 @@
 #include <windows.h>
 #endif
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MakeSoloMapCatalogClientEffects, MakeCampaignMissionStartEffects, MakeCampaignSubscriberClientServices 등 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: CurrentBridgeScratchBytes, CurrentRicochetScratchBytes.
 namespace {
 // 초기화하지않은현재caller8BYTE를자기프로세스읽기로복사하고C++미정값연산을피한다.
 void CurrentBridgeScratchBytes(std::span<std::uint8_t> bytes) {

@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <stdexcept>
 
+// 이 파일 안에서만 쓰는 도우미다: PlayerOwnerThrows, OwnerPut, OwnerRead 등.
 namespace {
 using namespace netstorm::client;
 using namespace netstorm::o;
@@ -16,6 +17,7 @@ template<class Function> bool PlayerOwnerThrows(Function function) { try { funct
 void OwnerPut(std::span<std::uint8_t> bytes,std::size_t offset,std::uint32_t value) {
     for (std::size_t byte=0;byte<4;++byte) bytes[offset+byte]=static_cast<std::uint8_t>(value>>(byte*8)); // 정확한 DWORD 폭이다.
 }
+// 지정 오프셋의 4바이트를 little endian DWORD로 읽어 돌려준다.
 std::uint32_t OwnerRead(std::span<const std::uint8_t> bytes,std::size_t offset) {
     std::uint32_t value{};for (std::size_t byte=0;byte<4;++byte) value|=std::uint32_t(bytes[offset+byte])<<(byte*8);return value; // little endian 결과다.
 }

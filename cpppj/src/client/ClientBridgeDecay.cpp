@@ -9,6 +9,7 @@
 #include <sstream>
 
 namespace netstorm::client { //호스트용 고정 틱이나 독립 스캔 사본을 만들지 않는다.
+// 현재 권한이 일치하는 10.78 게임에서 다리의 노후 붕괴 스캔을 한 프레임 진행한다.
 void RunSurfaceBridgeDecay(RawSurfaceStorage& storage,const ClientGameplayGlobals& globals,const o::FrameTime& time,bool paused,const std::function<void(o::Sid)>& cell) {
     if (storage.Authority()!=globals.Authority()) throw std::logic_error("공통 다리 스캔의 현재 권한 소유자 불일치");
     if (storage.pool.Edition()!=o::OriginalEdition::Patch1078) return; //CD의 별도 인라인 스캔은 후속 복원하며 현재 실제 Client 연결은10.78이다.

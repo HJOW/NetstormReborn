@@ -5,7 +5,9 @@
 #include <cmath>
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCarrierTransfer 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Read, Put 등.
 namespace {
 // 도달한 실제 효과가 없으면 성공/빈 동작으로 대체하지 않는다.
 template<class F> const F& Need(const F& hook) { if (!hook) throw std::logic_error("캐리어 너겟 전달의 실제 하위 미연결");return hook; }

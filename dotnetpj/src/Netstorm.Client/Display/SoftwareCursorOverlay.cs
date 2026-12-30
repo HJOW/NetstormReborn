@@ -31,6 +31,7 @@ public sealed class SoftwareCursorOverlay
         {
             // 저장 당시와 같은 행 순서로 원래 픽셀을 되돌린다.
             Span<byte> mask = screen.TitleLayer.Mask(pixels);
+            // 저장해 둔 커서 아래 픽셀과 타이틀 마스크를 행 순서로 되돌린다.
             for (int y = 0; y < height; y++)
             {
                 int offset = (_rect.Top + y) * screen.Pitch + _rect.Left;

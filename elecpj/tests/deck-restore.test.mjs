@@ -8,7 +8,9 @@ import { RawProductionDeckStorage } from '../../webpj/www/core/raw-production-de
 
 // 기대값 계산 없이 현재 원시 메모리만 읽고 쓰는 검사 장치다.
 const read = (bytes, offset) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(offset, true);
+// 덱 검사에서 지정 위치에 DWORD를 쓰는 함수이다.
 const put = (bytes, offset, value) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(offset, value, true);
+// 바이트를 16진 문자열로 바꾸는 함수이다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 // 기존 고정 fixture의 입력·기대 관측 열을 그대로 읽는다.
 const rows = (name) => fs.readFileSync(new URL('../../cpppj/tests/fixtures/' + name, import.meta.url), 'utf8').split(/\r?\n/u).filter((line) => line && !line.startsWith('#')).map((line) => line.split('\t'));

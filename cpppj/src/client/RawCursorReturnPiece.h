@@ -5,6 +5,7 @@
 #include "o/SpStore.h"
 #include "o/SquidProcess.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CursorReturnPieceState, CursorReturnPieceHooks, RawCursorReturnPiece 형식이 있다.
 namespace netstorm::client {
 // cursorType 전역은 원본의 선택 타입 번호다. 유지 옵션 0이면 일반 조각에 자동 소멸을 붙인다.
 struct CursorReturnPieceState {

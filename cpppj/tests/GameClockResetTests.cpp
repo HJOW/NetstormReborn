@@ -12,6 +12,7 @@
 #include <type_traits>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: ClockResetFields, ClockResetDouble.
 namespace {
 using namespace netstorm::o;
 //고정원시표의각칸을마지막빈칸까지분리한다.

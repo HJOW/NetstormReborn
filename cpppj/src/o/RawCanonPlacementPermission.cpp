@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCanonPlacementPermission 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Coordinate.
 namespace {
 // 현재 raw의 타입 번호·좌표 DWORD·소유자 BYTE 오프셋이다.
 constexpr std::size_t kType=10,kX=14,kY=18,kPatchOwner=34,kCdOwner=32;

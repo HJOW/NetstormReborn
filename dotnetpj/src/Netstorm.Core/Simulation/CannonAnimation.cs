@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 CannonAnimation 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>캐논의 방위·사격 프레임과 원본 Gunanim.cpp에서 확인한 주기를 공유한다.</summary>

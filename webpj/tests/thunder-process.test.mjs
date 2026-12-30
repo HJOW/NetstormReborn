@@ -59,6 +59,7 @@ function thunderScene() {
                 fullScreen: () => scene.full,
                 readPalette: (start, count, destination) => {
                     scene.reads += 1;
+                    // 요청한 범위의 팔레트 색을 복사해 destination 에 채운다.
                     for (let index = 0; index < count; index += 1) destination[index] = { ...scene.palette[start + index] };
                 },
                 applyPalette: () => { scene.applies += 1; },
@@ -162,6 +163,7 @@ test('ThunderProcess 밝기: 명령의 signed 밝기(-17)가 실제 Form 생성�
 test('ThunderProcess 계약: 밝기 0 은 기본 +64 이고(채널 100→164) 255 에서 멈추며 창 모드는 중단해도 화면 팔레트를 바꾸지 않는다', () => {
     const scene = thunderScene();
     const parent = scene.parent();
+    // 장면 팔레트의 모든 색을 (100, 200, 0)으로 맞춘다.
     for (const color of scene.palette) Object.assign(color, { red: 100, green: 200, blue: 0 });
     // 전체화면 + 기본 밝기: 첫 프레임이 변경 색(100+64, 200+64→255 제한, 0+64)을 적용한다.
     scene.full = true;
@@ -204,6 +206,7 @@ test('ThunderProcess 계약: 소멸 통지가 없어도 안전하고 불완전�
     assert.ok(scene.host.attach(bare, THUNDER_PROCESS_TYPE, parent, 0x10));
     bare.host.kill(bare, 0x10);
     assert.equal(scene.kernel.size, 0);
+    // 필수 훅을 하나씩 지우면 ThunderProcess 생성이 TypeError 인지 확인한다.
     for (const name of ['wallSeconds', 'fullScreen', 'readPalette', 'applyPalette', 'restorePalette']) {
         const hooks = scene.hooks();
         delete hooks[name];
@@ -216,6 +219,7 @@ test('ThunderProcess 계약: 생성 인자를 생략하면 밝기는 기본 +64,
     const scene = thunderScene();
     scene.full = true;
     const parent = scene.parent();
+    // 장면 팔레트의 모든 색을 (10, 20, 30)으로 맞춘다.
     for (const color of scene.palette) Object.assign(color, { red: 10, green: 20, blue: 30 });
     let first = null;
     const hooks = scene.hooks();

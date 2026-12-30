@@ -35,6 +35,7 @@ const ALLY_TEXT = 'shootMyFriends || me->isAlly(me->getPlayerId())';
 const ALLY_LINE = 0x2fc;
 // int32 경계이다. (2026-11-09 WB04-E211)
 const INT_MIN = -2147483648;
+// 32비트 부호 있는 정수의 최댓값이다.
 const INT_MAX = 2147483647;
 
 // 정상 지도/사거리의 signed 절삭이다. 범위 밖 입력은 자동 clamp 하지 않고 거부한다. (2026-11-09 WB04-E211)
@@ -57,12 +58,19 @@ function bound(center, distance, maximum) {
 
 // 원본 전역의 현재 값 묶음이다. 소비 위치마다 필드를 다시 읽는다. (2026-11-09 WB04-E211)
 export class GunGroundTargetGlobals {
+    // 지상 표적 후보에서 제외하는 TYPE 번호이다.
     excludedType = 72;
+    // 의존(depend) 객체를 가리키는 TYPE 값이다.
     dependType = 1;
+    // 도착 판정에서 진단 검사를 켤지 정하는 값이다.
     checking = 0;
+    // 공유 저장소의 checking 값을 빌리는 조회값이며 없으면 null 이다.
     sharedChecking = null;
+    // 메타맵 상태인지 나타내는 전역 값이다.
     metamap = false;
+    // boss 전역 상태 값이다.
     boss = true;
+    // 조건 위반을 보고하는 assertion 장치이며 없으면 null 이다.
     assertion = null;
 
     // 진단 전역을 비영으로만 판정한다. (2026-11-09 WB04-E211)

@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawGeyserLifetime 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Need.
 namespace {
 // 현재 비정렬 raw DWORD를 읽는다.
 std::uint32_t Read(std::span<const std::uint8_t> raw,std::size_t offset) { return std::uint32_t(raw[offset])|(std::uint32_t(raw[offset+1])<<8)|(std::uint32_t(raw[offset+2])<<16)|(std::uint32_t(raw[offset+3])<<24); }

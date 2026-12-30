@@ -6,7 +6,9 @@
 #include <limits>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 InventoryGump 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, Flags, Ftol.
 namespace {
 constexpr std::uint32_t kGridVtable=0x506800,kItemVtable=0x5068f4; // 10.78 실제 가상 표다.
 constexpr std::uint32_t kContentNotice=0x02000031,kCursorQuery=0x0200003f,kMaskQuery=0x0200005f,kForward=0x0200005e; // 실제 초기 사건 DWORD다.

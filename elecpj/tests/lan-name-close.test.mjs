@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {EventEmitter} from 'node:events';
 import {createRequire} from 'node:module';
+// main 프로세스의 LAN 소켓 세션 클래스로, 이름 조회 취소 수명을 시험하는 대상이다.
 const {LanSocketSession}=createRequire(import.meta.url)('../main/lan-socket-session.js');
 // main이 사용하는 포트 사건과 응답을 같은 방식으로 전달한다.
 class Port extends EventEmitter{

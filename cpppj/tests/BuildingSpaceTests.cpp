@@ -11,6 +11,7 @@
 #include <stdexcept>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Fields, Adler, Heads 등.
 namespace {
 // native 입력과 동일한 전체 풀 크기, 바이트 직접 비교 범위다.
 constexpr std::uint32_t kCapacity=32768,kPrefix=192;

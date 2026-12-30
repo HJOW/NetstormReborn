@@ -189,6 +189,7 @@ export class ClientPlayerRecords {
     #write(owner, offset, value) {
         this.#read(owner, offset);
         const bytes = this.#memory(this.#base + owner * INITIALIZED_PLAYER_STRIDE + offset, 4);
+        // 값을 리틀 엔디언 순서로 네 바이트에 쓴다.
         for (let byte = 0; byte < 4; byte += 1) bytes[byte] = (value >>> (byte * 8)) & 0xff;
     }
 

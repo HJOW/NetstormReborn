@@ -7,6 +7,7 @@ using System.Runtime.Versioning;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 SessionJournal 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>실행 중의 활동 기록을 임시 파일에도 남기고, 정상 종료면 지운다. 남아 있는 파일은 다음 실행이 로그로 옮긴다.</summary>
@@ -150,6 +151,7 @@ public sealed class SessionJournal
     [SupportedOSPlatform("windows")]
     private static FileStream OpenAppend(string path)
     {
+        // CreateFileW에 넘기는 공유 방식, 생성 방식, 파일 속성 값이다.
         const uint ShareReadWrite = 3, CreateAlways = 2, Normal = 0x80;
         SafeFileHandle handle = CreateFileW(path, AppendAccess, ShareReadWrite, IntPtr.Zero, CreateAlways, Normal, IntPtr.Zero);
         if (handle.IsInvalid) { handle.Dispose(); throw new IOException("실행 기록 파일을 만들지 못했습니다: " + path, new Win32Exception()); }

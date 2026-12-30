@@ -28,5 +28,6 @@ test('실제 ESC 메뉴: 열 때 SP 비트와 같은 검산값을3 늘리고 닫
   } });
   // 일반 L3의 sp 행 전체 허용보다 좁게 검사한다. offset이나 플레이어 금액 변화는 허용하지 않는다.
   for (const point of POINTS) expect(spRow(results[`session-dump:${point.name}`]), point.name).toEqual(spRow(fs.readFileSync(path.join(ORACLE, `${point.name}.tsv`), 'utf8')));
+  // 모든 관측에서 소유자 비트 값이 첫 관측과 같은지 확인한다.
   for (const current of observations) expect(current.ownerBits).toEqual(observations[0].ownerBits);
 });

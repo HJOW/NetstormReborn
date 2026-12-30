@@ -17,6 +17,7 @@
 namespace netstorm::root { // 동일 주소 저장소와 원문5칸 문자열 고리를 사용한다.
 using namespace challenge_detail; // 비정렬 little endian 필드의 지정 폭을 공유한다.
 namespace { // 원문 strchr/포트와 hex 문자의 물리 경계다.
+// 주소 버퍼의 from 위치부터 needle 글자를 찾는다. NUL을 먼저 만나면 값이 없다.
 std::optional<std::size_t> Find(const std::array<char,80>& bytes,std::size_t from,char needle) {
     if (from>=bytes.size()) throw std::out_of_range("R 주소 strchr의 실제80BYTE 지역 범위");
     for (std::size_t at=from;at<bytes.size();++at) { if (bytes[at]==needle) return at;if (!bytes[at]) return std::nullopt; } // 현재 첫NUL 전까지 실제 지역 바이트만 탐색한다.

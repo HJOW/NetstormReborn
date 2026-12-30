@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCursorPosition 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, Add, Sub 등.
 namespace {
 // 원본503b54/504194의 단정도 비트다. 특히 Y는 double 1/11로 바꾸지 않는다.
 constexpr float kInverseX=std::bit_cast<float>(0x3d800000U),kInverseY=std::bit_cast<float>(0x3dba2e8cU);
@@ -12,6 +14,7 @@ constexpr float kInverseX=std::bit_cast<float>(0x3d800000U),kInverseY=std::bit_c
 template<class T> const T& Need(const T& effect) { if (!effect) throw std::logic_error("커서 위치 갱신 의존 동작 누락");return effect; }
 // 정수 화면 산술의 DWORD 감김을 signed UB 없이 유지한다.
 std::int32_t Add(std::int32_t left,std::int32_t right) { return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(left)+static_cast<std::uint32_t>(right)); }
+// x86처럼 32비트에서 감기는 정수 뺄셈 결과를 돌려준다.
 std::int32_t Sub(std::int32_t left,std::int32_t right) { return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(left)-static_cast<std::uint32_t>(right)); }
 // 실제 _ftol 하위 DWORD의 signed 해석이다. indefinite의 하위 DWORD는0이다.
 std::int32_t Truncate(float value) {

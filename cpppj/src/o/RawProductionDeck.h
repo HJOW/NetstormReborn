@@ -8,6 +8,7 @@
 #include <optional>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ProductionDeckAssertion, RawProductionDeckStorage, RawProductionDeck 등 형식이 있다.
 namespace netstorm::o {
 // 원본Deck객체의전체물리크기와고정된66개의5BYTE항목이다.
 inline constexpr std::size_t kProductionDeckBytes=0x160,kProductionEntryBytes=5,kProductionEntryCapacity=66;
@@ -53,10 +54,13 @@ public:
     bool Contains(std::uint32_t type) const;
     // 0044f200의생성초기화와0044f230의항목/가중합초기화를구분한다.
     void Initialize(std::uint32_t token) const;
+    // Deck의 항목과 가중치 합을 초기 상태로 비운다.
     void ClearEntries(std::uint32_t token) const;
     // 0044f290/0044f3d0/0044f430의실제추가·signed power활성화·압축몸체다.
     void Append(std::uint32_t token,std::uint32_t type,std::int32_t chance) const;
+    // 지정한 타입의 power를 increment만큼 올려 Deck 항목을 활성화한다.
     void Activate(std::uint32_t token,std::uint32_t type,std::int32_t increment) const;
+    // Deck의 항목 배열을 압축한다.
     void Compact(std::uint32_t token) const;
     // 후속재계산은같은raw항목/power/count를갱신한다.관찰결과별도목록을공급하지않는다.
     std::span<std::uint8_t> Bytes(std::uint32_t token) const;

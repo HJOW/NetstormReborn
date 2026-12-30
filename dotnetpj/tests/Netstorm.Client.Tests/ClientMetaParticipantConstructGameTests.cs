@@ -27,6 +27,7 @@ public sealed class ClientMetaParticipantConstructGameTests
         Assert.Contains("Runtime", error.Message); Assert.Equal(2u, BinaryPrimitives.ReadUInt32LittleEndian(record));
         Assert.Equal(0x12345678u, BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(4))); Assert.Equal("Pilot", Encoding.ASCII.GetString(record, 0x26, 5));
         Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(record.AsSpan(0xc0)));
+        // 비공개 인스턴스 필드를 찾는 리플렉션 조건이다.
         const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
         var surface = (ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", fields)!.GetValue(game)!;
         var challenge = (ClientChallengeGlobals)typeof(ClientHostGame).GetField("_challenge", fields)!.GetValue(game)!;

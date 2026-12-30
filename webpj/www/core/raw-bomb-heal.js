@@ -60,6 +60,7 @@ export class RawBombHeal {
     read(sid, offset, width = 4) {
         const raw = this.pool.slot(sid);
         let value = 0;
+        // 객체 슬롯의 width 바이트를 낮은 자리부터 합쳐 정수로 만든다.
         for (let byte = 0; byte < width; byte += 1) value += raw[offset + byte] * 2 ** (8 * byte);
         return value >>> 0;
     }

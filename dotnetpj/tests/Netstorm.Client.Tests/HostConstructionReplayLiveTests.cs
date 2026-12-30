@@ -21,6 +21,7 @@ public sealed partial class HostPriestWorldLiveTests
         scene.Surface.Storage.BindFactoryPostPopLevel(new Audio.SceneMusicVirtualCount(scene.Surface).Count);
         session.BuildConstructionFailureWorldDevices(owner);
         session.BuildConstructionPlaceWorldDevices(owner, new() { SendMoney = (_, _) => throw new IOException("미선택 환불"), Format = (_, _) => throw new IOException("미선택 서식"), TellOthers = (_, _) => throw new IOException("미선택 안내"), TellPlayer = (_, _) => throw new IOException("미선택 안내"), Tell = _ => throw new IOException("미선택 안내"), SendReject = (_, _) => throw new IOException("미선택 취소") });
+        // 좌표가 0과 256 사이의 맵 안쪽인지 돌려준다.
         static bool Inside(float x, float y) => 0f < x && x < 256f && 0f < y && y < 256f;
         var labels = new List<(string Label, uint Sid)>();
         int refreshes = 0;
@@ -80,6 +81,7 @@ public sealed partial class HostPriestWorldLiveTests
         session.BuildConstructionNoticeWorldDevices(owner, () => { });
         // 같은 장기 owner가 아니면 확정 결합을 거부한다. 실제 확정 설치 전에 확인한다.
         var foreign = new ClientConstructionGlobals(scene.Surface.Storage, new GameRandom(9), () => 0);
+        // 좌표가 0과 256 사이의 맵 안쪽인지 돌려준다.
         static bool Inside(float x, float y) => 0f < x && x < 256f && 0f < y && y < 256f;
         Assert.Throws<ArgumentException>(() => session.BuildConstructionConfirmWorldDevices(foreign, foreign.ReplayEffects(Inside, null)));
         session.BuildConstructionConfirmWorldDevices(owner, owner.ReplayEffects((x, y) => true, null));

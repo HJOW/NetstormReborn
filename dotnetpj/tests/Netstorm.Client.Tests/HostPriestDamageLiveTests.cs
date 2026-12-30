@@ -29,6 +29,7 @@ public sealed partial class HostPriestWorldLiveTests
         int priest = PlacePriest(session, scene.Types, 0, 9), maximum = session.Reward.MaxHitPoints(priest); RawHp(session, priest, maximum);
         // 같은 사건이 여러 번 붙어 있어도 첫 항목을 반복 찾아 실제 Form을 전부 반납해야 한다.
         List<int> forms = [];
+        // 취소 대상 사건 604·605를 두 번씩 붙여 사제의 Form을 여러 개 만든다.
         foreach (uint ev in new uint[] { 0x25c, 0x25d, 0x25c, 0x25d }) forms.Add(session.PlayerProcesses.AddRegular(priest, ev, 0)!.Form());
         Assert.True(session.HitWorldPriest(priest, 10, 0, 0)); Assert.Equal(maximum - 10, session.PriestWorld.PriestState.CurrentHitPoints(priest));
         Assert.Null(session.PlayerProcesses.FindEvent(priest, 0x25c)); Assert.Null(session.PlayerProcesses.FindEvent(priest, 0x25d));

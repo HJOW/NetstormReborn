@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RiftType.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MissionBattleOptionState, RawMissionBattleOptions 형식이 있다.
 namespace netstorm::o {
 class GameRandom; // 일반 State7의 밀도도 SP/지형과 같은 게임 난수 상태를 직접 소비한다.
 // 0041cb90/0041cc10의 실제 PATCH 초기화다. BYTE23..62는 기존 값을 보존하고22개 기본 옵션/색0..7을 설치한다.

@@ -148,6 +148,7 @@ public sealed class RawPacketDelayQueue
         // 원문 realloc 뒤 감긴0..write 접두를 새 뒤쪽으로 이동한다.
         if (_write < _read)
         {
+            // 버퍼를 늘린 뒤 앞쪽으로 감긴 항목을 새 공간으로 옮긴다.
             for (int index = 0; index < _write; index++)
             {
                 _ring[capacity + index] = _ring[index];
@@ -183,6 +184,7 @@ public sealed class RawPacketDelayQueue
         int draw = unchecked((int)(_globals.Random!() % unchecked((uint)_weight)));
         int bucket = 0;
         int cumulative = _distribution[0];
+        // 누적 분포가 뽑은 값에 이를 때까지 지연 구간을 올린다.
         while (cumulative < draw)
         {
             ++bucket;

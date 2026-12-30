@@ -52,6 +52,7 @@ void ScaleScreenPresentation(std::span<const std::uint8_t> source,int sourcePitc
     if (source.size()<static_cast<std::size_t>(sourceHeight-1)*sourcePitch+sourceWidth || destination.size()<static_cast<std::size_t>(destinationHeight-1)*destinationPitch+destinationWidth) throw std::out_of_range("전체화면 확대의 실제 픽셀 범위 부족");
     std::vector<int> columns(static_cast<std::size_t>(destinationWidth));
     for (int x=0;x<destinationWidth;++x) columns[x]=static_cast<int>((2*std::int64_t(x)+1)*sourceWidth/(2*std::int64_t(destinationWidth))); // 각 열의 최근접 선택을 한 번 계산한다.
+    // 출력 행마다 최근접 원본 행을 골라 8비트 화소를 복사한다.
     for (int y=0;y<destinationHeight;++y) {
         const auto row=static_cast<std::size_t>((2*std::int64_t(y)+1)*sourceHeight/(2*std::int64_t(destinationHeight)))*sourcePitch;const auto offset=static_cast<std::size_t>(y)*destinationPitch;
         for (int x=0;x<destinationWidth;++x) destination[offset+x]=source[row+columns[x]]; // padding/화면비를 바꾸지 않고8비트 원본 번호만 복사한다.

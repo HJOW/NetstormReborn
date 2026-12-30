@@ -21,8 +21,10 @@ def player_hex(brain=0, region=127, name=b"You"):
 def write_dump(path, players, sps, game_random="1", crt_random="2"):
     """최소 session-dump TSV를 쓴다. players는 owner→hex, sps는 owner→필드 목록이다."""
     lines = ["netstorm_session_dump\t1", f"random\t{game_random}\t{crt_random}", "world\t1"]
+    # 소유자별 플레이어 기록 행을 덤프에 쓴다.
     for owner, hexed in players.items():
         lines.append(f"player\t{owner}\t{hexed}")
+    # 소유자별 SP 행을 덤프에 쓴다.
     for owner, fields in sps.items():
         lines.append("sp\t" + str(owner) + "\t" + "\t".join(fields))
     lines.append("end")
@@ -83,7 +85,9 @@ class AiFrameGapTests(unittest.TestCase):
         """수집 요약을 세고 격차가 남으면 종료 1, 없으면 종료 0이다."""
         with tempfile.TemporaryDirectory() as directory:
             collection = Path(directory)
+            # 같은 경로와 다른 경로의 시험 덤프 폴더를 만든다.
             for route in ("same", "diff"):
+                # 각 경로에 cpp와 dn 폴더를 만든다.
                 for engine in ("cpp", "dn"):
                     (collection / route / engine).mkdir(parents=True)
             write_dump(collection / "same" / "cpp" / "f090.tsv", {1: player_hex()}, {1: ["50", "0"]})

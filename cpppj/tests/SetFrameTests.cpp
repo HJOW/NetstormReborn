@@ -13,6 +13,7 @@
 #include <string>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Kind, FixtureData, Scene.
 namespace {
 // 기계어 실행기의 입력 번호·타입 번호·가상 표 기록값이다. 호스트 함수 주소로 해석하지 않는다.
 constexpr Sid kObject{50};
@@ -59,6 +60,7 @@ struct FixtureData {
     // rows: 행. 입력 구성 또는 실행 결과 대조에 사용한다.
     std::vector<std::vector<std::string>> rows;
 };
+// 프레임 지정 fixture 파일을 한 번만 읽어 돌려준다.
 const FixtureData& Fixture() {
     static const auto data=[] {
         std::ifstream input(NETSTORM_SETFRAME_FIXTURE);
@@ -106,7 +108,9 @@ struct Scene {
     }
     // 판본별 필드 위치.
     std::size_t FrameOffset() const { return patch ? 0x24 : 0x22; }
+    // 판본에 따른 프레임 필드의 바이트 폭을 돌려준다.
     std::size_t FrameWidth() const { return patch ? 4 : 1; }
+    // 판본에 따른 단계 바이트의 오프셋을 돌려준다.
     std::size_t LevelOffset() const { return patch ? 0x21 : 0x1f; }
     // 실행기와 같은 객체 슬롯과 타입을 준비한다: 가상 표, 타입, 위치, 프레임, 단계 바이트.
     void Prepare(const Kind& input,std::uint32_t level,std::uint32_t frame) {

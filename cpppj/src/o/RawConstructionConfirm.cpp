@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawConstructionConfirm 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: WriteActualConstructionField.
 namespace {
 // 타입 flags1의 "사제가 지어야 함" 비트와 확정 플래그의 "기준점 조회 생략" 비트다.
 constexpr std::uint32_t kNeedsBuilder=0x8000,kSkipBuilderFlag=1;

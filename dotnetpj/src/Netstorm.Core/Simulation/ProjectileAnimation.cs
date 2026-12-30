@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 ProjectileAnimation 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>디스크 발사기·크로스보우 탄과 착탄 그림을 원본 클러스터 순서에서 고른다. 그림 선택은 피해 판정과 독립적이다.</summary>

@@ -38,6 +38,7 @@ function recordsHash(graph) {
 function stackHash(graph) {
     const stack = graph.floodStack();
     const bytes = new Uint8Array(stack.length * 4);
+    // 플러드 스택 값을 리틀엔디언 바이트로 펼쳐 해시 입력을 만든다.
     stack.forEach((value, index) => { for (let byte = 0; byte < 4; byte += 1) bytes[index * 4 + byte] = (value >>> (8 * byte)) & 0xff; });
     return adler32(bytes);
 }
@@ -55,6 +56,7 @@ function makeMap(objects) {
 // 실제 표 hex 를 WORD 세 개의 필드(부호 있는 16비트)로 읽는다. (2026-11-08 WB04-E12)
 function parseRecords(hex) {
     const records = [];
+    // Graph 표의 항목마다 세 16비트 필드를 읽어 부호 있는 레코드로 만든다.
     for (let index = 0; index < GRAPH_TABLE_SIZE; index += 1) {
         const fields = [0, 1, 2].map((field) => {
             const position = index * 12 + field * 4;
@@ -85,6 +87,7 @@ test('Graph: 원본10.78 Add·Flood·Allocate·Free·Remove 1280개 검사 지�
     let checks = 0;
     let finder = null;
     let graph = null;
+    // 관측 행을 차례로 읽어 originals 구간의 준비와 연산을 재생하며 대조한다.
     for (const row of rows) {
         if (row[0] === 'Begin') { section = row[1]; if (section === 'originals') begins += 1; continue; }
         if (section !== 'originals') continue;

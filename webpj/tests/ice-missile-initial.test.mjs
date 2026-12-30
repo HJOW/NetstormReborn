@@ -17,6 +17,7 @@ import { RawGunMode } from '../www/core/raw-gun-mode.js';
 
 // 원본 관측 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-08 WB04-E126)
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'ice-missile-initial-x86.tsv')) ?? [];
+// 바이트 배열을 16진 문자열로 바꿔 관측값과 비교할 수 있게 한다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 원본 도구의 KEYS 순서와 일치하는 독립 입력 열 번호이다. (2026-11-08 WB04-E126)

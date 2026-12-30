@@ -13,10 +13,12 @@ export function sendClientMetaData(client, key, data, count) {
     put(packet, 0, 1, 1); put(packet, 1, 0x67, 1); put(packet, 2, 4, 2); put(packet, 4, key, 1); put(packet, 5, count, 2);
     // 원문 DWORD와 마지막 BYTE 복사의 실제 소스 범위를 순서대로 검사한다.
     let offset = 0;
+    // 4바이트 단위로 원본 범위를 확인하며 패킷에 복사한다.
     for (; offset + 4 <= count; offset += 4) {
         if (!(data instanceof Uint8Array) || offset + 4 > data.length) throw new RangeError('메타 자료의 실제 source DWORD 부족');
         packet.set(data.subarray(offset, offset + 4), 7 + offset);
     }
+    // 4바이트가 안 되는 나머지를 한 바이트씩 복사한다.
     for (; offset < count; offset += 1) {
         if (!(data instanceof Uint8Array) || offset >= data.length) throw new RangeError('메타 자료의 실제 source BYTE 부족');
         packet[7 + offset] = data[offset];

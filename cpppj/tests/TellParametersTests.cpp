@@ -4,6 +4,7 @@
 #include "o/ConfigInterface.h"
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: TellParameterScene.
 namespace {
 // fixture의바이트를UTF-8/현재로케일변환없이되돌린다.
 std::string DecodeTellHex(std::string_view hex) {

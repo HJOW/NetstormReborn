@@ -4,6 +4,7 @@
 #include "o/RawCarrierPreDestroy.h"
 #include "o/RawSquidFinder.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestParticipationState, RawPriestParticipation 형식이 있다.
 namespace netstorm::o {
 class RawAltarSacrifice; // 이미 설치된 제단이 있으면 동일한 실제 DaisAt 몸체를 재사용한다.
 // 세 타입 전역은 매 조회 시 읽으며 호출자는 실제 세션의 장기 저장소를 공급한다.
@@ -28,6 +29,7 @@ public:
     void Refresh(std::uint32_t player) const;
     // 로그인 종료 등 실제 소비자가 같은 월드/같은 ownerState인지 확인할 읽기 전용 접근이다.
     const SidPool& Pool() const;
+    // 사제 참여 판단에 쓰는 살아 있는 사제 목록 상태를 읽기 전용으로 돌려준다.
     const PriestPostPopState& Priests() const;
 private:
     // 00448bb0의 실제 좌표 절삭·현재 다이스 타입·일반4단계 finder를 재사용한다.

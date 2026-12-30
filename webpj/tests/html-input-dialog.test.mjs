@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { confirmHtmlInput } from '../www/ui/html-input-dialog.js';
 
+// 문자열을 latin1 바이트 배열로 바꾼다.
 const bytesOf = (text) => Uint8Array.from(Buffer.from(text, 'latin1'));
 // 편집 문자열을 공급하고 모든 호출을 기록하는 장치다. space 는 기본이 isspace(0)=0 이다.
 function rig(text, options = {}) {
@@ -11,6 +12,7 @@ function rig(text, options = {}) {
         copyText: (buffer) => { log.push(['copy']); buffer.fill(0x7a); const source = typeof text === 'string' ? bytesOf(text) : text; buffer.set(source.subarray(0, buffer.length)); if (source.length < buffer.length) buffer[source.length] = 0; options.onCopy?.(); },
         space: (value) => { log.push(['space', value]); return options.space?.(value) ?? 0; }, parseLong: (input) => { log.push(['parse', input]); return 99; },
         format: (section, input) => { log.push(['format', section, input]); return `${section}(${input})`; }, tell: (section) => log.push(['tell', section]) };
+    // omit에 적힌 장치를 지워 미연결 상황을 만든다.
     for (const key of options.omit ?? []) delete hooks[key]; return { log, hooks };
 }
 
@@ -46,6 +48,7 @@ test('후속 섹션: NUL 앞까지(바이트 문자열/Uint8Array)를 쓰고 NUL
 });
 
 test('필수 장치: 도달한 경계가 없으면 거부하고 부분 효과를 성공으로 감추지 않는다', () => {
+    // 필수 장치를 하나씩 빼면 '실제 장치 미연결' 오류가 나는지 확인한다.
     for (const omit of ['copyText', 'format', 'tell']) assert.throws(() => confirmHtmlInput({ value: 1 }, 'S\0', rig('v', { omit: [omit] }).hooks), (error) => error.constructor === Error && /HTML 입력 확인의 실제 장치 미연결/.test(error.message), omit);
     assert.throws(() => confirmHtmlInput({ value: 1 }, 'S\0', rig('v', { omit: ['space'] }).hooks), /실제 장치 미연결/); assert.doesNotThrow(() => confirmHtmlInput({ value: 1 }, 'S\0', rig('', { omit: ['space', 'parseLong'] }).hooks));
     assert.throws(() => confirmHtmlInput({ value: 2 }, 'S\0', rig('', { omit: ['parseLong'] }).hooks), /실제 장치 미연결/); assert.doesNotThrow(() => confirmHtmlInput({ value: 1 }, 'S\0', rig('v', { omit: ['parseLong'] }).hooks));

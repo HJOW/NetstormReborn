@@ -28,6 +28,7 @@ function read(bytes, at) {
 
 // 지정 DWORD 의 네 BYTE 에만 쓴다(인접 이름/링크 보존). (2026-11-11 WB04-E283)
 function put(bytes, at, value) {
+    // 값을 리틀 엔디언 네 바이트로 나누어 쓴다.
     for (let index = 0; index < 4; index += 1) bytes[at + index] = (value >>> (index * 8)) & 255;
 }
 
@@ -44,6 +45,7 @@ function writeName(node, name) {
     const nul = name.indexOf('\0');
     const text = nul < 0 ? name : name.slice(0, nul);
     if (text.length >= NAME_BYTES) throw new RangeError('DataManager 실제 이름 40BYTE 범위');
+    // 이름 문자를 노드의 이름 영역에 1바이트씩 복사한다.
     for (let index = 0; index < text.length; index += 1) node[NAME_OFFSET + index] = text.charCodeAt(index) & 255;
     node[NAME_OFFSET + text.length] = 0;
 }

@@ -17,6 +17,7 @@ public sealed record SkirmishIslandSource(string Fort, int Territory, byte[] Byt
 /// <param name="MapSize">맵 크기 옵션(0..3, 링 간격 3/4/5/6칸)이다.</param>
 public sealed record SkirmishWorldPlan(IReadOnlyList<SkirmishIslandSource> Islands, byte[] Central, int MapSize);
 
+/// <summary>제품의 한 게임 세션을 담당하는 부분 클래스다.</summary>
 public sealed partial class HostSession
 {
     /// <summary>스커미시 섬의 객체를 읽는 동안만 참이다. Fort stream 수명 관문을 연다.</summary>
@@ -50,6 +51,7 @@ public sealed partial class HostSession
         BattleOptions[7] = (byte)density;
         uint minimum = density == 0 ? 10u : 15u, maximum = density == 0 ? 30u : 35u;
         GameAux.ArchipelagoMinimumBox.Value = unchecked((int)minimum); GameAux.ArchipelagoMaximumBox.Value = unchecked((int)maximum);
+        // 섬 비율 범위의 절반에서 난수 하나를 뽑는다.
         uint Sample() => Game.Next(maximum / 2 - minimum / 2) + minimum / 2;
         GameAux.ArchipelagoPercent = Sample() + Sample();
         if (plan.Islands.Count > 4) GameAux.ArchipelagoPercent = 5u + Game.Next(4u);

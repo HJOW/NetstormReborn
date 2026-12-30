@@ -1,6 +1,7 @@
 // 원본 BaseProcess.cpp의 실행 인터페이스. 가상 함수 슬롯 +0x18은 RunFrame에 대응한다.
 #pragma once
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BaseProcess 형식이 있다.
 namespace netstorm::o {
 // 커널이 프레임 실행과 수명 처리를 호출하는 프로세스의 공통 인터페이스이다.
 class BaseProcess {

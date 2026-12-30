@@ -11,6 +11,7 @@ import { ModGameHost } from '../../webpj/www/modding/mod-game-host.js';
 import { ModManager } from '../../webpj/www/modding/mod-manager.js';
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
+// CommonJS 모듈인 LAN 소켓 세션과 acorn 파서를 불러온다.
 const require = createRequire(import.meta.url), { LanSocketSession } = require('../main/lan-socket-session.js'), { parse } = require('../../webpj/node_modules/acorn');
 // Node MessagePort 사건의 data만 Electron과 같은 외형으로 전달한다.
 function mainPort(port) { const listeners = new Map(); return { on: (name, fn) => { const wrapped = name === 'message' ? (data) => fn({ data }) : fn; listeners.set(fn, wrapped); port.on(name, wrapped); }, off: (name, fn) => port.off(name, listeners.get(fn)), start: () => port.start(), postMessage: (value) => port.postMessage(value), close: () => port.close() }; }
@@ -19,9 +20,11 @@ function manager(t, app) { const values = new Map(), store = new ModStore({ stor
 // 같은 입력/보호 포트/main을 사용해 실제 next7/소유 Zone을 예약한다. World/known/Ready 성공을 직접 쓰지 않는다.
 async function scene(t, subscriber = 12345) {
     let finish; t.after(() => finish?.()); const s = multiplayerFortScene(t), app = s.app, sessions = []; app._mods = manager(t, app);
+    // LAN 포트 열기를 MessageChannel과 메인 세션으로 연결하는 대역을 설치한다.
     s.host.lan.open = async token => { const { port1, port2 } = new MessageChannel(); sessions.push(new LanSocketSession(mainPort(port1))); for (const listener of s.listeners.get('message') ?? []) listener({ source: app._view(), origin: app._view().location.origin, data: { type: 'netstorm:lan-port', token }, ports: [port2] }); };
     finish = async () => { await s.finish(); await Promise.all(sessions.map(session => session.dispose())); };
     app._gameData.set('registeredSubId', subscriber); app._gameData.set('lastMultiplayerFort', 'GeneralStart'); app._runScriptCommand({ name: 'Connect', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 입력'), app); s.poll(); acceptPlayerName(app, 'GeneralOwner');
+    // 로비 포트와 다른 게임 포트를 고를 때까지 다시 고른다.
     const lobbyPort = await chooseLobbyPort(); let gamePort; do { gamePort = await chooseLobbyPort(); } while (gamePort === lobbyPort);
     app._gameData.setInt('lanLobbyPort', lobbyPort); app._gameData.setInt('gameServerPort', gamePort); app._clientGameplay.gameServerPort().value = gamePort;
     return { ...s, sessions, gamePort, finish };
@@ -40,6 +43,7 @@ async function startFromMenu(s) {
 async function readyWorld(s) {
     const app = s.app; app._state = AppState.MAIN_MENU; await startFromMenu(s); app._gameData.setInt('minBattlePlayers', 1);
     app._clientInputQueue.pushCommand(0x020000f5, 0, 0); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 강제 시작'), app);
+    // 로컬 접속이 준비될 때까지 최대 400번 접속 상태와 타이머를 진행시킨다.
     for (let count = 0; count < 400 && !app._campaignWorld.session().localConnectionReady(); count += 1) { app._gameClock.captureFrame(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); await new Promise(resolve => setTimeout(resolve, 10)); }
     assert.equal(app._campaignWorld.session().localConnectionReady(), true);
     assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 완료'), app), true);

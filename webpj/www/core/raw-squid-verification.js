@@ -5,6 +5,7 @@
 function need(effect) { if (typeof effect !== 'function') throw new Error('객체 검증의 선택된 실제 장치 미연결'); return effect; }
 // 판본과 DWORD SID를 원본 물리 조회 전에 확인한다.
 function requirePool(pool) { if (pool?.edition !== 'patch1078') throw new TypeError('객체 검증의 PATCH 계약'); }
+// SID 가 WORD 범위와 풀 용량 안인지 확인해 그대로 돌려준다.
 function sidOf(pool, value) { if (value > 65535 || value >= pool.capacity) throw new RangeError('객체 검증의 실제 SID 물리 범위'); return value; }
 // 두 바이트 WORD를 zero-extend한다.
 function packetSid(packet) { return packet[4] | (packet[5] << 8); }

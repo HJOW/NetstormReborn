@@ -88,9 +88,11 @@ class Device {
             this.word(STATE + index * 4, 0x80000000 + index);
             this.word(DIRTY + index * 4, 0x90000000 + index);
         }
+        // seed 1000칸에 서로 다른 값을 채운다.
         for (let index = 0; index < 1000; index += 1) this.word(SEEDS + index * 4, 0x70000000 + index);
         // 서로 다른 전체 할당 입력이다.
         this.buffers.forEach((buffer, b) => {
+            // 버퍼마다 서로 다른 바이트 패턴을 채운다.
             for (let byte = 0; byte < buffer.length; byte += 1) buffer[byte] = (byte * 13 + b * 31) & 0xff;
         });
         this.pathSource.fill(0xde);
@@ -109,6 +111,7 @@ class Device {
     // 명시 하위가 C 문자열을 바꾸되 나머지 물리는 보존한다. (2026-11-08 WB04-E118)
     static put(target, text) {
         if (text.length + 1 > target.length) throw new RangeError('검사 이름 쓰기');
+        // 문자열의 문자 코드를 버퍼에 차례로 복사한다.
         for (let index = 0; index < text.length; index += 1) target[index] = text.charCodeAt(index);
         target[text.length] = 0;
     }
@@ -130,6 +133,7 @@ class Device {
 
     // 도달한 실제 할당 주소부터 남은 물리를 빌린다. one-past 는 길이 0 이동을 위해 유효하다. (2026-11-08 WB04-E118)
     memory(address) {
+        // 주소가 속한 버퍼를 찾아 그 위치부터의 부분 배열을 돌려준다.
         for (let index = 0; index < BUFFERS.length; index += 1) {
             if (address >= BUFFERS[index] && address - BUFFERS[index] <= BYTES) return this.buffers[index].subarray(address - BUFFERS[index]);
         }
@@ -278,6 +282,7 @@ class Device {
     // 인접 전역 전체/세 할당 전체/현재 파일 stack 을 SHA-256 으로 요약한다. (2026-11-08 WB04-E118)
     raw() {
         let result = sha(Buffer.from(this.state.buffer));
+        // 모든 버퍼의 SHA 지문을 차례로 이어 붙인다.
         for (const buffer of this.buffers) result += `:${sha(buffer)}`;
         return `${result}:${this.fileSnapshot}`;
     }

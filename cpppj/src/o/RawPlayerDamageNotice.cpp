@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPlayerDamageNotice 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 실제9기록의 폭을 확인하며 합성 AI 목록을 만들지 않는다.
 RawPlayerDamageNotice::RawPlayerDamageNotice(std::span<const std::uint8_t> players,const SquidOwnerMode& mode,PlayerAiDamage ai)

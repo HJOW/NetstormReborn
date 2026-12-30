@@ -1,6 +1,7 @@
 // 사제 AI의 다음 건설 TYPE와 수집자 여유 비용/적 자금 조건을 같은 본체에서 판단한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiBuildChoiceGlobals, AiBuildChoiceHooks, RawAiBuildChoice 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 건설 선택 모듈을 담는 네임스페이스다. 2026-11-25 R4-5b 건설 선택 이식에서 추가됐다.

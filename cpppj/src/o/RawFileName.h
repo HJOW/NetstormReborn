@@ -6,10 +6,12 @@
 #include <string_view>
 
 namespace netstorm::o { // OS 경로나 Unicode로 다시 해석하지 않는 원본 바이트 작성기다.
+// 파일 경로를 만들 때 쓰는 부품 하나(종류와 문자열)이다.
 struct FileNamePart {
     std::int32_t kind{}; // -1 루트/-2 디렉터리/-3 파일/-4 확장자이며0은 가변 인자의 종료다.
     std::string_view text; // 각 처리 시점에 현재 NUL까지 복사하며 이전 출력 고리의 별칭도 허용한다.
 };
+// 파일 부품들을 이어 원본 방식의 파일 경로 바이트열을 만드는 작성기 클래스이다.
 class RawFileName {
 public:
     RawFileName()=default; // 같은 Client의 최초 BSS0 고리와 번호를 만든다.

@@ -32,6 +32,7 @@ const TAIL = 15;
 // 슬롯의 비정렬 little endian 필드를 읽는다(요청한 바이트 폭만). (2026-11-13 WB04-E389)
 function readField(raw, offset, width = 4) {
     let value = 0;
+    // 지정한 폭의 바이트를 낮은 자리부터 합쳐 정수 값을 만든다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value;
 }
@@ -110,6 +111,7 @@ export class ObjectCollection {
             const bottom = expand(ObjectCollection.#cell(view.bottom, level), 1);
             // y 바깥, x 안쪽 순서이며 빈 칸은 체인 조회를 생략한다.
             for (let y = top; y <= bottom; y += 1) {
+                // 보이는 해시 칸의 현재 행을 왼쪽에서 오른쪽으로 훑는다.
                 for (let x = left; x <= right; x += 1) {
                     let sid = hash.at(x, y);
                     const chain = new Set();
@@ -126,6 +128,7 @@ export class ObjectCollection {
                         const positionY = readFloat(raw, 18);
                         // 수집되는 레이어만 기록하고 원본 strict limit 은 기록 후 검사한다. 실제 span 넘침은 쓰기 전에 거부한다.
                         const extra = this.#margin?.(sid) ?? 0, seen = extra ? { left: view.left - extra / 16, top: view.top - extra / 11, right: view.right + extra / 16, bottom: view.bottom + extra / 11 } : view;
+                        // 객체의 본체 또는 그림자 항목 하나를 공통 표시 목록에 기록하는 함수다.
                         const append = (shadow) => {
                             if (count >= capacity) throw new RangeError('Object collection output capacity');
                             const current = pool.slot(sid);

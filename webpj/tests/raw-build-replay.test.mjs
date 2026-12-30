@@ -14,6 +14,7 @@ function name(event, text) { event.name.fill(0); event.name.set(Array.from(text,
 function scene() { const state = new BuildReplayState(); state.count = 1; const event = state.events[0]; name(event, 'testType'); event.x = 1.25; event.y = 2.5; event.delay = 0.5; return { state, event, playing: { value: 7 }, packet: new Uint8Array(32).fill(0xa5) }; }
 // 같은 바이트의 현재 DWORD를 읽거나 쓴다.
 function read(raw, offset) { return new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getUint32(offset, true); }
+// 지정 offset에 DWORD를 little endian으로 쓴다.
 function put(raw, offset, value) { new DataView(raw.buffer, raw.byteOffset, raw.byteLength).setUint32(offset, value, true); }
 
 test('BuildReplay: 실제200행/40BYTE와 double·두DWORD는 같은8016BYTE이고 미판독 tail을 보존한다', () => {

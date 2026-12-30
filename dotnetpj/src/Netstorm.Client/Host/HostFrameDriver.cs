@@ -2,6 +2,7 @@ using Netstorm.Client.Automation;
 using Netstorm.Client.Display;
 using Netstorm.Client.Input;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostFrameDriver 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>
@@ -150,6 +151,7 @@ public sealed class HostFrameDriver
         // 원본 Pan 경로는 같은 큐의 모든 사건을 분배 없이 Pop한다.
         if (discard)
         {
+            // 입력을 버려야 할 때 큐가 빌 때까지 사건을 꺼내 없앤다.
             while (!Input.Empty) _ = Input.Pop(false);
             return false;
         }
@@ -166,6 +168,7 @@ public sealed class HostFrameDriver
     /// </summary>
     public void EndFrame()
     {
+        // 아직 마감하지 않은 프레임마다 실행기의 프레임 후처리를 호출한다.
         while (_ended < Frame)
         {
             _ended++;

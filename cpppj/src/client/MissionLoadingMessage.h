@@ -5,6 +5,7 @@
 #include <string>
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MissionLoadingMessageState, MissionLoadingMessageView, MissionLoadingMessageHooks 형식이 있다.
 namespace netstorm::client {
 // 실제 현재 두 전역을 소유하며 새 부모 생성 콜백이 createdSerial을 변경할 수 있다.
 struct MissionLoadingMessageState {

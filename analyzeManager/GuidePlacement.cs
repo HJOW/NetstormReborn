@@ -1,5 +1,6 @@
 using System.Drawing;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 GuidePlacement 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>주 게임 창과 겹치지 않는 안내 창 위치를 모니터 작업 영역에서 찾는다.</summary>

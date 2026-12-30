@@ -4,6 +4,7 @@
 #include <filesystem>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CloudScene.
 namespace {
 // 원본 입력과 실제 공통 몸체를 연결하되 큰 외부 효과의 순서만 기록한다.
 struct CloudScene {
@@ -19,6 +20,7 @@ struct CloudScene {
         body=std::make_unique<RawBalloonBody>(pool,types,spots,boss,*post,*pre,Hooks());
     }
     void Event(std::string value) { if (!trace.empty()) trace+=';';trace+=value; } // 명시 효과의 순서다.
+    // 프레임 수와 Regular 할당·생성 호출을 기록하는 열기구 본체 훅을 돌려준다.
     BalloonBodyHooks Hooks() {
         BalloonBodyHooks h;h.frames=[](std::uint32_t) { return 4; };h.check=[](Sid) {};
         h.allocateRegular=[this] { Event("Allocate,40");return allocated; };h.constructRegular=[this](Sid sid,std::uint32_t event,float value) { Event("Regular,"+std::to_string(event)+','+std::to_string(sid.value)+','+std::to_string(std::bit_cast<std::uint32_t>(value))); };return h;

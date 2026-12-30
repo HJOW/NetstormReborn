@@ -15,6 +15,7 @@ test('굵은 글꼴에 없는 글자는 합성 굵기 없이 일반 갈무리11 
     const draw = (code, isBold) => { const glyph = rasterizer.glyph(code, { ...spec, bold: isBold }); return { advance: glyph.advance, left: glyph.left, top: glyph.top, width: glyph.width, height: glyph.height, sum: glyph.coverage.reduce((total, value) => total + value, 0), coverage: [...glyph.coverage].join(',') }; };
     // 굵은 파일에 없는 가나(あ), 그리스(α), 키릴(Ж), 호환 자모(ㅥ U+3165) 와 굵은 파일에 있는 한글(한), 라틴(A) 이다.
     const out = { faces: [...document.fonts].filter((face) => face.family.replaceAll('"', '').startsWith('Galmuri11')).map((face) => `${face.family.replaceAll('"', '')}/${face.weight}`).sort() };
+    // 글자 종류마다 일반과 굵은 글꼴로 그려 결과를 모은다.
     for (const [name, code] of [['kana', 0x3042], ['greek', 0x3b1], ['cyrillic', 0x416], ['jamo', 0x3165], ['hangul', 0xd55c], ['latin', 0x41]]) out[name] = { regular: draw(code, false), bold: draw(code, true) };
     rasterizer.dispose();
     return out;

@@ -36,6 +36,7 @@ function createScreenModeController({ store, getWindow, changed = () => {}, onEr
     };
     // 성공 상태만 알리고 미리보기의 자동 복구를 다시 예약한다.
     const notify = () => changed(read());
+    // 이전 화면 상태가 있으면 시간 초과 때 되돌리는 타이머를 다시 거는 함수이다.
     const schedule = () => {
         clearTimeout(timer); timer = null;
         if (previous === null) return;

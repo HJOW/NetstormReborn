@@ -12,6 +12,7 @@ import { DATA_ROOT, readDataMap } from './helpers.mjs';
 
 // 독립 원본이 관측한 Rain TYPE의 현재 입력이며 기대 스트림은 fixture에서만 읽는다.
 const identity = value => value;
+// Rain 타입의 입력 정보로 빠른 도움말 HTML을 만든다.
 const info = () => buildQuickHelpInfoHtml({
     type: () => ({ theme: 1, flags1: 0x10, flags2: 0, classification: 'Class Label', mana: '', range: 23.75, damage: 3.25, cost: 17.75 }),
     description: () => 'Unit Label', hitPoints: () => 101, translate: identity, substitute: identity, config: identity,

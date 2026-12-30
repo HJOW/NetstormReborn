@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: SnapshotStop, SnapshotDevices.
 namespace {
 constexpr std::uint32_t kSnapshotManager11=0x12000100U,kSnapshotManager22=0x12000200U; // 최초 원문 입력의 두 가상 manager 포인터다.
 // 부모에 노출하는 ID를 전체 raw 메모리의 실제 가상 포인터로 변환한다.

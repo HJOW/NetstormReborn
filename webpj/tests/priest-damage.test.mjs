@@ -52,6 +52,7 @@ const damageTypes = (forms = false) => Array.from({ length: 188 }, (_, number) =
 
 // 현재 풀/실제 HP setter 와 명시 관찰 경계의 순서를 공유하는 피격 장면이다. (2026-11-08 WB04-E67)
 class DamageScene {
+    // 풀, 타입, 프레임, SP 저장소를 갖춘 피격 장면을 만든다.
     constructor() {
         this.pool = new SidPool(24000, { server: false });
         this.types = damageTypes();

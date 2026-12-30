@@ -6,6 +6,7 @@
 #include <iostream>
 #include <stdexcept>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: NuggetRegularScene.
 namespace {
 constexpr std::uint32_t kNativeVt=0x50dc30U,kChangedVt=0x20000800U; // 원문관측의현재VT와콜백이바꾸는명시VT다.
 // 입력DWORD와기대값은분리해서읽는다.

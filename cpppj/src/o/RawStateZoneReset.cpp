@@ -4,6 +4,7 @@
 #include <stdexcept>
 
 namespace netstorm::o { //각 store 폭을 구별해 전체8BYTE 초기화로 대체하지 않는다.
+// State Zone의 앞 4바이트와 뒤 2바이트를 0으로 쓴다.
 void ResetStateZone(std::span<std::uint8_t> zone) {
     if (zone.size()<4) throw std::out_of_range("State Zone의 첫 DWORD 물리 부족");
     const std::uint32_t first{};std::memcpy(zone.data(),&first,4); //첫 원문 DWORD store다.

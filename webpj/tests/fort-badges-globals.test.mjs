@@ -2,7 +2,7 @@
 //  - 원본 관측 fort-badges-globals-x86.tsv 32행(crt 8·reset 8·crt-reset 8·reset-crt 8): 초기 프로필 0..7(0, 0xff, 0xa5, 증가, 감소, 곱셈, DWORD 패턴, 1..255 순환)의 6160 BYTE 장부에
 //    관측과 같은 순서로 두 함수를 적용한 전체 장부가 원본 출력과 한 바이트도 다르지 않다(첫 기록 +4..+11 의 8 BYTE 가 입력 그대로 남는 것 포함).
 //  - 계약: 소유자의 주소 보존(같은 배열)과 count 외 6048 BYTE 불변 reset, 짧거나 긴 배열 거부 후 입력 불변.
-// 실제 MetaLoader·getter·writer 연결 시험(cpppj 의 세 번째 시험)은 RawFortMetaLoad 가 미이식이라 그 단위를 옮길 때 대조한다. (2026-11-10 WB04-E225: Badges 전역 장부 이식과 함께 추가)
+// 실제 MetaLoader·getter·writer 연결 시험(cpppj 의 세 번째 시험)은 이 파일에서 다루지 않는다. (2026-11-10 WB04-E225: Badges 전역 장부 이식과 함께 추가)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -48,6 +48,7 @@ function throwsKind(action, kind) {
 
 test('Badges 전역 장부: 원본 10.78 32입력의 초기 0/비0 전체 장부와 두 함수 순서가 모두 같다', { skip: !rows && '원본 fixture 없음' }, () => {
     let compared = 0;
+    // 관측 입력마다 지정된 순서로 두 초기화 함수를 적용해 장부 전체를 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 10);
         const bytes = initialProfile(Number(row[2]));
@@ -75,6 +76,7 @@ test('Badges 전역 장부 계약: 새 소유자는 BSS 0 → CRT 한 번이며 
     view.set(initialProfile(7));
     const previous = Uint8Array.from(view);
     first.resetCounts();
+    // 기록마다 count 영역만 0이 되고 나머지 바이트는 그대로인지 확인한다.
     for (let index = 0; index < view.length; index += 1) {
         assert.equal(view[index], index % FORT_BADGES_RECORD_BYTES >= FORT_BADGES_COUNT_OFFSET ? 0 : previous[index], `index ${index}`);
     }

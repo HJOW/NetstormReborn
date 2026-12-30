@@ -1,5 +1,6 @@
 using Netstorm.Client.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 PaletteColorsTests 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>
@@ -92,6 +93,7 @@ public sealed class PaletteColorsTests
         for (int i = 0; i < bytes.Length; i++) bytes[i] = (byte)((i * 17 + i / 4) % 256);
         first.LoadPalette(new GamePalette(bytes), patch1078: false);
         PaletteColorTable table = first.Colors();
+        // 팔레트 색을 읽어 BGRA 순서의 바이트 배열로 되돌려 쓴다.
         for (int i = 0; i < bytes.Length; i += 4)
         {
             ScreenColor color = first.Palette[i / 4];
@@ -112,6 +114,7 @@ public sealed class PaletteColorsTests
     private static byte[] PaletteBytes(Screen screen)
     {
         var output = new byte[1024];
+        // 화면 팔레트 256색을 4바이트씩 직렬화한다.
         for (int i = 0; i < 256; i++)
         {
             ScreenColor color = screen.Palette[i];

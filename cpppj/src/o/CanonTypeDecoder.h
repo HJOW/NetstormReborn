@@ -2,6 +2,7 @@
 #pragma once
 #include "o/CanonDecoder.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CanonTypeQuery 형식이 있다.
 namespace netstorm::o {
 // 타입별 Canon 패턴·방향·초기 좌표를 고르는 입력 값이다.
 struct CanonTypeQuery {

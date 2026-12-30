@@ -13,7 +13,9 @@ import { confirmHtmlInput } from '../www/ui/html-input-dialog.js';
 
 // 탭 구분 fixture 의 머리글/주석 줄을 건너뛴 행 목록이다(빈 열 보존).
 function rows(name, headerPrefix) { return fs.readFileSync(new URL(`../../cpppj/tests/fixtures/${name}`, import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('#') && !(headerPrefix && line.startsWith(headerPrefix))).map((line) => line.split('\t')); }
+// 바이트 배열을 16진 문자열로 바꾼다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 지정 위치에 DWORD 를 little endian 4바이트로 쓴다.
 const putWord = (bytes, at, value) => { for (let i = 0; i < 4; i += 1) bytes[at + i] = (value >>> (i * 8)) & 0xff; };
 // 원문 관측의 격리 명령 장치 식별자와 명령 표의 오프셋이다.
 const NATIVE_CALLBACK = 0x20000100; const COUNT_OFFSET = 0xa04;
@@ -33,6 +35,7 @@ function argumentHex(bytes) { const end = bytes.indexOf(0); if (end < 0) throw n
 test('DotCommandDispatch 원본 10.78 512행: 분배의 전체 표·입력·현재 전역(기본 슬롯/구분자 위치)·외부 호출 순서가 모두 일치한다', () => {
     const table = rows('dot-command-dispatch-x86.tsv', 'text\t'); const failures = [];
     assert.equal(table.length, 512);
+    // 점 명령 분배 관측 512행을 차례로 재현해 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 9, `행 ${index}`);
         const scene = Number(row[1]); const mode = Number(row[2]); const commands = initialTable(scene);
@@ -42,7 +45,9 @@ test('DotCommandDispatch 원본 10.78 512행: 분배의 전체 표·입력·현�
             invoke: (token, argument) => {
                 calls += 1; trace.push(`C:${token - NATIVE_CALLBACK}:${argumentHex(argument)}`);
                 if (calls === 1) {
+                    // 모드 3에서는 첫 호출 도중 명령 표의 이름과 콜백을 바꿔 쓴다.
                     if (mode === 3) { const name = 'changed'; for (let i = 0; i < name.length; i += 1) commands[32 + i] = name.charCodeAt(i); commands[32 + name.length] = 0; putWord(commands, 0x808, NATIVE_CALLBACK + 48); }
+                    // 모드 4에서는 기본 항목 번호를 바꾸고 새 이름을 명령 표에 쓴다.
                     else if (mode === 4) { state.fallbackIndex = 1; const name = 'new-default'; for (let i = 0; i < name.length; i += 1) commands[32 + i] = name.charCodeAt(i); commands[32 + name.length] = 0; }
                     else if (mode === 5 && argument[0]) argument[0] = 0x5a;
                     else if (mode === 6 && state.separatorOffset !== -1) state.separatorOffset = 2;
@@ -62,8 +67,10 @@ test('DotCommandDispatch 원본 10.78 512행: 분배의 전체 표·입력·현�
 test('DotCommandRegister 원본 10.78 250행: count 63 끝쓰기와 복사 뒤 count 변경·복사 중단의 인접 전체 표·반환·복사 인자가 일치한다', () => {
     const table = rows('dot-command-register-x86.tsv'); const failures = [];
     assert.equal(table.length, 250);
+    // 점 명령 등록 관측 250행을 차례로 재현해 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 6, `행 ${index}`); const fields = row[1].split(','); assert.equal(fields.length, 5);
+        // 행마다 등록 표를 0 아닌 무늬로 채우고 개수 필드를 입력값으로 설정한다.
         const state = new Uint8Array(DOT_COMMAND_STATE_BYTES); for (let i = 0; i < state.length; i += 1) state[i] = (165 + i * 17) & 0xff; putWord(state, COUNT_OFFSET, Number(fields[0]));
         const name = new Uint8Array(Number(fields[1]) + 1).fill(0x51); name[name.length - 1] = 0; let trace = ''; let completion = 'return';
         const hooks = { copy: (destination, source, count) => {
@@ -79,10 +86,12 @@ test('DotCommandRegister 원본 10.78 250행: count 63 끝쓰기와 복사 뒤 c
 
 test('DotCommandRegister 보충 v2 관측: count 64 정상과 count 65 종단 실패 전 전체 표, 음수 count 의 CRT 인자 경계(4행)가 일치한다', () => {
     const table = rows('dot-command-register-v2-x86.tsv'); let compared = 0; let negativeBoundaries = 0; const failures = [];
+    // 보충 관측 행으로 count 64·65 경계와 음수 count 의 인자 경계를 확인한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 7, `행 ${index}`); const fields = row[1].split(','); assert.equal(fields.length, 5);
         // 원문이 표 앞 CRT 인자에 도달한 기록이며 host 성공/실제 CRT 실행으로 세지 않는다.
         if (row[2] === 'name-copy-stop') { assert.equal(fields[0], '4294967295'); assert.equal(row[5], 'COPY:-32:0:31'); assert.equal(row[6], 'COPY:531b10:31'); negativeBoundaries += 1; continue; }
+        // 행마다 등록 표를 0 아닌 무늬로 채우고 개수 필드를 입력값으로 설정한다.
         const state = new Uint8Array(DOT_COMMAND_STATE_BYTES); for (let i = 0; i < state.length; i += 1) state[i] = (165 + i * 17) & 0xff; putWord(state, COUNT_OFFSET, Number(fields[0]));
         const name = new Uint8Array(Number(fields[1]) + 1).fill(0x51); name[name.length - 1] = 0; let trace = ''; let completion = 'return';
         const hooks = { copy: (destination, source, count) => { trace = `COPY:${destination.byteOffset - state.byteOffset}:0:${count}`; copyDotCommandName(destination, source, count); putWord(state, COUNT_OFFSET, Number(fields[4].slice(10))); } };
@@ -99,6 +108,7 @@ test('HtmlConditionEffect 원본 10.78 행: 조건 태그와 전체 순회의 �
     const all = rows('htmlcondition-x86.tsv'); const table = all.filter((row) => row[0] === 'originals'); const failures = [];
     assert.ok(table.length > 300 && table.length < all.length);
     const decode = (text) => (text === '-' ? '' : Buffer.from(text, 'hex').toString('latin1'));
+    // HTML 조건 관측의 각 행을 현재 설정을 바꿔 가며 재현한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 16, `행 ${index}`);
         const configurations = row[6].split(','); let call = 0; const trace = []; const registry = new ConfigRegistry(); const config = new Config(registry);
@@ -128,10 +138,13 @@ test('HtmlInputDialog 원본 10.78 확인 89행: 복사·강제 NUL·첫 LF·종
     const table = rows('html-input-dialog-x86.tsv').filter((row) => row[0] !== 'C'); const failures = [];
     assert.equal(table.length, 89);
     const decode = (text) => (text === '-' ? '' : Buffer.from(text, 'hex').toString('latin1'));
+    // HTML 입력 확인 관측 89행을 차례로 재현해 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 11, `행 ${index}`);
+        // 행의 키 문자열을 이어 받기 버퍼에 써 넣고 입력값을 준비한다.
         const mode = { value: Number(row[1]) }; const key = decode(row[5]); const input = decode(row[6]); const trace = []; const continuation = new Uint8Array(80); for (let i = 0; i < key.length; i += 1) continuation[i] = key.charCodeAt(i);
         const hooks = {
+            // 입력 문자열을 출력에 복사하고 지정 시 모드와 키를 바꾸는 장치이다.
             copyText: (output) => { trace.push('copy'); for (let i = 0; i < Math.min(input.length, output.length); i += 1) output[i] = input.charCodeAt(i); if (Number(row[7])) { mode.value = 1; continuation.fill(0); for (let i = 0; i < 7; i += 1) continuation[i] = 'changed'.charCodeAt(i); } },
             space: (code) => { trace.push(`space:${code}`); return 0; }, parseLong: (text) => { trace.push(`atol:${Buffer.from(text, 'latin1').toString('hex')}`); return 0; },
             format: (section, text) => { trace.push(`format:${Buffer.from(section, 'latin1').toString('hex')}:${Buffer.from(text, 'latin1').toString('hex')}`); return `${section}(${text})`; },

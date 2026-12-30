@@ -6,6 +6,7 @@
 #include <functional>
 #include <map>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ImageGumpNode, ImageGumpType, ImageGumpHeader 등 형식이 있다.
 namespace netstorm::client {
 // 실제501bb0의 +a0~b0다. 기본 저장소/등록/수명은 기존 Gump와 공유한다.
 struct ImageGumpNode: GumpCreateNode {

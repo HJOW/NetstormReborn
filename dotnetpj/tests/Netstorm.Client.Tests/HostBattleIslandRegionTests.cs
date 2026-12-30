@@ -3,6 +3,7 @@ using Netstorm.Assets;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostBattleIslandRegionTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 전투섬 배정 region 갈고리(+0x78 기록) 검사를 담는 클래스다. 2026-11-12 0.474에서 R4 전투섬 배정 갈고리 live 연결용으로 추가했다.
@@ -75,6 +76,7 @@ public sealed class HostBattleIslandRegionTests
     public void SelectBattleTerritoryPicksFirstBattleFlag()
     {
         var records = new byte[120];
+        // 20개 구역 기록의 플래그 바이트를 기본값 0x03으로 채운다.
         for (int i = 0; i < 20; i++) records[i * 6 + 1] = 0x03;
         records[1 * 6 + 1] = 0x01;
         records[2 * 6 + 1] = 0x05;
@@ -104,6 +106,7 @@ public sealed class HostBattleIslandRegionTests
     public void ResolveBattleIslandRegionCountsPrecedingPlaceables()
     {
         var records = new byte[120];
+        // 20개 구역 기록의 플래그 바이트를 기본값 0x03으로 채운다.
         for (int i = 0; i < 20; i++) records[i * 6 + 1] = 0x03;
         records[1 * 6 + 1] = 0x01;
         records[2 * 6 + 1] = 0x05;
@@ -116,6 +119,7 @@ public sealed class HostBattleIslandRegionTests
     public void ResolveBattleIslandRegionRejectsUnplaceableSelection()
     {
         var records = new byte[120];
+        // 20개 구역 기록을 모두 배치할 수 없는 기본 플래그 0x03으로 채운다.
         for (int i = 0; i < 20; i++) records[i * 6 + 1] = 0x03;
         records[0 * 6 + 1] = 0x04;
         Assert.False(HostSession.TryResolveBattleIslandRegion(records, out _));

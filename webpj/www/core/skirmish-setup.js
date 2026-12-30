@@ -271,6 +271,7 @@ function scriptBytesText(script, language) {
     return text;
 }
 
+// 설정으로 스커미시 시작 대본·시작 섬·중앙섬·맵 크기를 만든다.
 export function buildSkirmishLaunch(settings, randomValue, language = 0) {
     const words = wordsFor(language); // 설정 화면과 같은 언어 문구로 제목·참가자 수·시작 단추를 쓴다(cpppj CP1554, 2026-12-24 E2992).
     const launch = { script: '', islands: [], central: new Uint8Array(6), mapSize: 0 };
@@ -279,10 +280,12 @@ export function buildSkirmishLaunch(settings, randomValue, language = 0) {
     const random = new Mt19937(randomValue);
     // 후보 표에서 참가자 수만큼 서로 다른 시작 섬을 뽑는다: 번호표를 뒤에서부터 섞는다(MP 에서 참가자마다 자기 fort 영역을 쓰는 것과 같다).
     const order = SKIRMISH_START_ISLANDS.map((_, index) => index);
+    // 시작 섬 번호표를 난수로 뒤에서부터 섞는다.
     for (let at = order.length - 1; at > 0; at -= 1) {
         const pick = random.next() % (at + 1);
         [order[at], order[pick]] = [order[pick], order[at]];
     }
+    // 참가자 수만큼 섞인 순서의 시작 섬을 골라 담는다.
     for (let slot = 0; slot < players; slot += 1) launch.islands.push(SKIRMISH_START_ISLANDS[order[slot]]);
     // 참가자가 많을수록 링 간격이 넓은 맵 크기를 쓴다(2명 간격4, 3~4명 간격5, 5명 이상 간격6).
     launch.mapSize = players <= 2 ? 1 : players <= 4 ? 2 : 3;

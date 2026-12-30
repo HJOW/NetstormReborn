@@ -6,6 +6,7 @@
 #include <memory>
 #include <optional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawExistingFortChildren, RawCampaignInstallData, RawCampaignInstallEffects 등 형식이 있다.
 namespace netstorm::client {
 // 일반Fort의기존완료Money/Meta몸체와각wrapper안에서늦게선택하는실제stream이다.
 struct RawExistingFortChildren {
@@ -55,7 +56,9 @@ public:
         std::int32_t& noRegion,RawCampaignInstallData data,RawCampaignInstallEffects effects);
     // 내부 훅의 고정 주소를 유지하며 복사/이동하지 않는다.
     ~RawCampaignWorldRuntime();
+    // 내부 훅이 객체의 고정 주소를 참조하므로 복사 생성을 금지한다.
     RawCampaignWorldRuntime(const RawCampaignWorldRuntime&)=delete;
+    // 내부 훅이 객체의 고정 주소를 참조하므로 복사 대입을 금지한다.
     RawCampaignWorldRuntime& operator=(const RawCampaignWorldRuntime&)=delete;
     // BeginLoad→실제 캠페인 부모→Graph(false) 이후 종료를 한 번 실행한다. 실패를 로드 완료로 바꾸지 않는다.
     void Load();
@@ -64,6 +67,7 @@ public:
     void FinishMissionPriests() const; //같은RawCampaignWorldLoad의실제923e0관문을외곽정확한순서에서재사용한다.
     // 검사/후속 미션 부모가 같은 Pool과 저장객체 몸체를 확인할 때 사용한다.
     const o::SidPool& Pool() const;
+    // 저장 객체를 읽어 들이는 로더를 돌려준다.
     const o::RawFortObjectLoad& Objects() const;
     void ReadTerritory(std::uint32_t slot,std::span<std::uint8_t,120> output) const; // 같은 실제 Territory getter를 snapshot 부모에서도 재사용한다.
 private:

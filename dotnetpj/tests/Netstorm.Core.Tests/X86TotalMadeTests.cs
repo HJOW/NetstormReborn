@@ -2,6 +2,7 @@ using System.Globalization;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86TotalMadeTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -32,6 +33,7 @@ public sealed class X86TotalMadeTests
         var bytes = new byte[table.Length * 4];
         // 모든 DWORD 를 주변 바이트와 섞지 않고 기록한다.
         for (int i = 0; i < table.Length; i++)
+            // 표의 각 DWORD를 낮은 바이트부터 바이트 배열에 풀어 16진 문자열로 만든다.
             for (int b = 0; b < 4; b++) bytes[i * 4 + b] = (byte)(table[i] >> (8 * b));
         return Convert.ToHexStringLower(bytes);
     }
@@ -54,6 +56,7 @@ public sealed class X86TotalMadeTests
             operations[Int(row[2])] = operations.GetValueOrDefault(Int(row[2])) + 1;
             // 원본 실행기와 같은 TYPE 부류 입력: 타입 i 는 플래그2 의 (i % 6) 번째 비트를 가진다.
             uint[] flags = new uint[TotalMade.NativeTypeCount];
+            // 타입마다 (번호 % 6)번째 비트 하나를 플래그로 준다.
             for (int i = 0; i < flags.Length; i++) flags[i] = 1U << (i % 6);
             int assertions = 0;
             var totals = new TotalMade(flags, _ => assertions++);

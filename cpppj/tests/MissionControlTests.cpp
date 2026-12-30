@@ -5,6 +5,7 @@
 #include "client/DialogScript.h"
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: ControlBytes, ControlQueue.
 namespace {
 // 원문 TSV의 문자열을 바이트 그대로 복원한다. 빈 hex는 빈 문자열이다.
 std::string ControlBytes(std::string_view encoded) {

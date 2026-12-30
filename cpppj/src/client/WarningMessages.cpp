@@ -8,7 +8,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 WarningMessages 형식이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: WarningNode.
 namespace {
 constexpr std::uint32_t kDead=0x10000; // 원본 Warning 가상표와 공통 dead 비트다.
 constexpr std::uint32_t kDrawSlot=2; // 생산0/미니맵1과 겹치지 않는 공통 Draw 공급자다.

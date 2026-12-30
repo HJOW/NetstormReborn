@@ -3,11 +3,12 @@
 // 보안 원칙(AGENTS elecpj): 렌더러와 모드 실행 환경에는 Node.js API 를 노출하지 않는다(contextIsolation·sandbox·nodeIntegration 꺼짐).
 //   렌더러가 쓰는 호스트 기능은 preload 가 공개하는 window.netstormHost 의 작은 API 뿐이며, 그 처리는 이 파일의 IPC 처리기가 맡는다.
 //   Electron 의 자동 업데이트·충돌 보고 업로드 모듈은 쓰지 않는다(외부 접속 금지).
-// 아직 연결하지 않은 것: 다중 모니터 물리 검증(EL-5c3), LAN 서버·TCP(EL-9) — LEFT_JOBS.webpj.md 의 elecpj 절을 따른다.
 // (2026-12-01 WB04-E1506: elecpj 구조 신설 때 추가)
 'use strict';
 
+// 경로 처리를 위한 Node 모듈이다.
 const path = require('node:path');
+// 기록 파일을 읽고 쓰는 Node 파일 시스템 모듈이다.
 const fs = require('node:fs');
 // 실행 환경을 오류 로그 머리말에 기록하는 OS 경계다.
 const os = require('node:os');
@@ -168,6 +169,7 @@ const lanPorts = new LanPortController({
 async function prepareNetworkQuit() { await lanPorts.dispose(); await lanNames.dispose(); packetRecordFiles.dispose(); await localRootService?.stop(); }
 // 문서 교체/창 소멸은 이전 문서의 실제 OS만 반납하며 새 문서의 재연결은 허용한다.
 function releaseLanDocument() { packetRecordFiles.dispose(); disposeBuildReplayFile(); disposeHelpListFile(); void Promise.all([lanPorts.release(), lanNames.drain()]).catch((error) => errorLog.record('error', 'lan-port.release', 'LAN 문서 소켓 반납 실패', { error })); }
+// 렌더러의 정상 종료 요청을 받아 저장을 마친 뒤 앱을 끝내는 관문이다.
 const quitGate = createQuitGate({ isTrustedSender, flush: async () => { await prepareNetworkQuit(); rootCloseApproved = true; await screenMode?.prepareQuit(); session.defaultSession.flushStorageData(); }, quit: () => app.quit(), sendRequest: (contents) => contents.send(IPC_REQUEST_CLOSE), onError: (error) => errorLog.record('error', 'quit', '정상 종료 요청 실패', { error }) });
 
 // 외부 프로그램(기본 브라우저·메일)으로 넘겨도 되는 링크의 프로토콜이다. webpj 의 Tell/도움말 외부 링크 정책과 같다. (2026-12-01 WB04-E1506)

@@ -2,6 +2,7 @@
 using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 ClientMetaPointerInput 형식이 있다.
 namespace Netstorm.Client.Input;
 
 // 원문 ClientMetaPointerInput의 화면 밖·잠금·모드 분기를 현재 선택·커서 장치에 연결한다.

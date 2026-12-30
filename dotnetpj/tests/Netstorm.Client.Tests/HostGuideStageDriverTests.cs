@@ -11,6 +11,7 @@ using Netstorm.Client.Input;
 using Netstorm.Client.Mission;
 using Netstorm.Client.Scripting;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostGuideStageDriverTests, DriverScene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 실제 Game 프레임이 Guide 반복(조회·대기 관문·단계 전진·재지연)을 원문 순서로 도는지 확인한다.
@@ -40,8 +41,11 @@ public sealed class HostGuideStageDriverTests
             Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
             startup.Draw(screen);
             Game = new ClientHostGame(new HostFrameDriver(screen, Input), HostOptions.Parse([]), startup);
+            // 게임의 비공개 필드를 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!;
+            // 게임의 비공개 필드에 값을 넣는다.
             void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Game, value);
+            // 게임의 비공개 초기화 메서드를 이름으로 부른다.
             void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(Game, null);
             Init("PrepareNativeAssetTables");
             Strings = Field<ScriptStringRing>("_scriptStrings");
@@ -80,6 +84,7 @@ public sealed class HostGuideStageDriverTests
         if (!OperatingSystem.IsWindows())
             return;
         using var scene = new DriverScene();
+        // 게임 객체의 비공개 필드를 이름으로 읽어 지정 형으로 돌려준다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
         var local = Field<ClientLocalStateGlobals>("_localState");
         scene.Frame();
@@ -102,6 +107,7 @@ public sealed class HostGuideStageDriverTests
             return;
         using var scene = new DriverScene();
         var game = scene.Game;
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
         var local = Field<ClientLocalStateGlobals>("_localState");
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));

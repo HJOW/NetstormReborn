@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CampaignMenuTests 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>원본 미션 스크립트에서 캠페인 장·미션 목록과 진행 조건을 읽는 동작을 검사한다.</summary>

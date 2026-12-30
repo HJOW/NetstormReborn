@@ -56,7 +56,9 @@ const approach = (channel, original) => (channel < original ? channel + 1 : chan
 
 // 번개 팔레트 효과의 계산과 종료 판정을 맡는다. 소유자는 init 뒤 frame 을 호출하고 중단/파괴 전에 cancel 을 호출한다. 커널 등록·부모 월드 수명은 호출자가 관리한다. (2026-11-13 WB04-E376)
 export class PaletteFlash {
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 필수 경계와 부분 색 범위를 검사한다. OS 자원을 만들지 않는다.

@@ -4,6 +4,7 @@ using Netstorm.Assets;
 using Netstorm.Client.Display;
 using Netstorm.Core.Rules;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostOriginalCursor, CreateCursor, CursorAction 등 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>원본 Windows 단색 커서를 SDL로 재생한다. 게임 프레임과 별개로 움직이며 AND/XOR의 배경 반전을 보존한다.</summary>

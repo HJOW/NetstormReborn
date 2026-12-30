@@ -8,6 +8,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: LifecycleBodyEnd.
 namespace {
 // 현재typed조회만쓰는제단모듈의그외실행은반환형과관계없이명시적으로거부한다.
 template<class Result,class... Arguments> std::function<Result(Arguments...)> LifecycleForbidden() { return [](Arguments...)->Result { throw std::logic_error("수명 typed 조회의 미선언 하위효과"); }; }
@@ -79,6 +80,7 @@ void CheckDaisLifecycleNative(bool bound) {
         CarrierPostPopState carrierState;carrierState.loadingDepth=number("loading");double gameTime=static_cast<double>(number("initial"));DaisLifecycleState lifecycleState{gameTime,carrierState};
         // mirror는독립DWORD이므로처음부터같은값으로추정하지않는다.
         for (auto& player:lifecycleState.players) { player.first=Sid{static_cast<std::uint16_t>(number("first"))};player.firstMirror=Sid{123};player.second=Sid{static_cast<std::uint16_t>(number("second"))};player.secondMirror=Sid{124};player.homeIsland=17; }
+        // 지정 객체들의 raw 슬롯을 16진 문자열로 저장해 하위 호출 직전의 상태를 남긴다.
         std::vector<std::string> boundaryImages;const auto snapshot=[&] { for (const auto sid:{5U,7U,8U,9U}) boundaryImages.push_back(Hex(pool.Slot(Sid{static_cast<std::uint16_t>(sid)}))); };DamageablePreDestroyState damageState;DamageablePreDestroyHooks damageHooks;
         damageHooks.collapse=LifecycleForbidden<void,Sid>();damageHooks.explosion=LifecycleForbidden<void,Sid>();damageHooks.sound=LifecycleForbidden<void,const DamageableSoundEvent&>();damageHooks.releaseContained=LifecycleForbidden<void,Sid>();damageHooks.base=LifecycleForbidden<void,Sid,std::uint32_t>();damageHooks.validateBase=[&](Sid sid,std::uint32_t flags) { effects.push_back("B:"+std::to_string(sid.value)+','+std::to_string(flags));snapshot();throw LifecycleBodyEnd{}; };RawDamageablePreDestroy damageable(pool,spots,containedState,damageState,std::move(damageHooks));RawFrameAdvance advance(pool,frames,frame);AltarSacrificeState altarState;RawAltarSacrifice altar(pool,hash,types,frames,footprint,rune,ritual,carrier,dais,advance,host,damageable,state,altarState,LifecycleAltarHooks());CarrierPostPopHooks baseHooks;
         baseHooks.carrierCheck=LifecycleForbidden<void,Sid>();baseHooks.claimGround=LifecycleForbidden<void,float,float,std::uint8_t>();baseHooks.base=LifecycleForbidden<void,Sid,std::uint32_t>();baseHooks.validateBase=[&](Sid sid,std::uint32_t flags) { effects.push_back("postpop:"+std::to_string(sid.value)+','+std::to_string(flags));snapshot();throw LifecycleBodyEnd{}; };if (patch) baseHooks.base=baseHooks.validateBase; // PATCH는 기존부터 사전 검사를 생략하므로 같은 원문 경계를 실제 base 진입에서 관측한다(873).
@@ -97,6 +99,7 @@ void CheckDaisLifecycleNative(bool bound) {
         try { if (mode=="dpp") lifecycle.PostPop(Sid{5},number("flags"));else if (mode=="app") lifecycle.PostPop(Sid{7},number("flags"));else if (mode=="apre") lifecycle.AltarPreDestroy(Sid{7},number("flags"));else if (mode=="dpost") lifecycle.PostDestroy(Sid{5},number("flags"));else if (mode=="apost") lifecycle.PostDestroy(Sid{7},number("flags"));else throw std::logic_error("다이스수명fixture모드누락"); }catch (const LifecycleBodyEnd&) { ended=true; }CHECK(ended);CHECK(LifecycleEffects(effects)==row[2]);const auto images=Split(row[3],';');CHECK(images.size()==4 && boundaryImages.size()==4);
         // 마지막하위호출직전raw전체와현재Player의BYTE/DWORD폭을검사한다.
         for (std::size_t index=0;index<4;++index) CHECK(boundaryImages[index].size()==images[index].size() && boundaryImages[index].substr(8)==images[index].substr(8));std::vector<std::string> playerfields;
+        // 플레이어마다 grant 플래그와 SID 쌍 필드를 읽어 비교 문자열에 담는다.
         for (std::size_t owner=0;owner<lifecycleState.players.size();++owner) { const auto& player=lifecycleState.players[owner];if (bound) { const auto at=owner*stride+(patch ? 0x8cU : 0x84U);playerfields.push_back(std::to_string(state.GrantFlag(static_cast<std::uint32_t>(owner)))+','+std::to_string(Get(records,at))+','+std::to_string(Get(records,at+4))+','+std::to_string(Get(records,at+8))+','+std::to_string(Get(records,at+12))); }else playerfields.push_back(std::to_string(state.grantFlags[owner])+','+std::to_string(player.first.value)+','+std::to_string(player.firstMirror.value)+','+std::to_string(player.second.value)+','+std::to_string(player.secondMirror.value)); }CHECK(LifecycleEffects(playerfields)==row[4]);
         if (bound) for (std::size_t index=0;index<records.size();++index) { // 원본이 출력한 grant/SID 필드 이외 바이트를 전수 보존한다.
             const std::size_t offset=index%stride,first=patch ? 0x8cU : 0x84U,flag=patch ? 0x71U : 0x69U;if (offset!=flag && !(offset>=first && offset<first+16)) CHECK(records[index]==beforeRecords[index]);

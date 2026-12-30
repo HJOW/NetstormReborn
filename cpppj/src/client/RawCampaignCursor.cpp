@@ -8,7 +8,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignCursor 형식이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Current.
 namespace {
 // 장치 교체 후에도 현재 저장된 콜백을 다시 읽으며 누락을 명시한다.
 template<class Result,class... Arguments>

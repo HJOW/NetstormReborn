@@ -9,6 +9,7 @@
 #include <sstream>
 #include <stdexcept>
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: Devices.
 namespace {
 // TSV 마지막 빈 필드도 보존한다. trace 내부 세미콜론은 구분하지 않는다.
 std::vector<std::string> Fields(std::string_view source) {

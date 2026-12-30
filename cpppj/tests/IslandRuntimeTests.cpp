@@ -8,6 +8,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: IslandRuntimeScene.
 namespace {
 // 실제 원본실행기에 준 네float비트와 거주 구역 현재좌표 입력이다.
 constexpr std::array<std::array<std::uint32_t,4>,9> kRuntimeBounds{{
@@ -16,6 +17,7 @@ constexpr std::array<std::array<std::uint32_t,4>,9> kRuntimeBounds{{
     {0x7fc00001,0x41a00000,0x42700000,0x428c0000},{0x41200000,0x7fc00001,0x42700000,0x428c0000},
     {0x41200000,0x41a00000,0x42700000,0x7fc00001},{0x41200000,0x41a00000,0x7fc00001,0x428c0000},
     {0x41200000,0x41a00000,0x43800000,0x428c0000}}};
+// 섬 Runtime 조회에 넣는 네 개의 검사 좌표이다.
 constexpr std::array<std::array<float,2>,4> kRuntimePoints{{{10,20},{50.75f,52.5f},{60,70},{61,71}}};
 // 독립 fixture의 기대값을 다시 계산하지 않고 읽는다.
 const std::vector<std::vector<std::string>>& RuntimeRows() {

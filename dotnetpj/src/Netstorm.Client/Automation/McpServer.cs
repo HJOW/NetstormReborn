@@ -112,6 +112,7 @@ public sealed class McpServer : IDisposable
     private void ReadLoop()
     {
         using var reader = new StreamReader(_input!, new UTF8Encoding(false));
+        // 받은 도구 호출을 잠금을 건 채 대기열에 넣는다.
         void Enqueue(McpToolCall call) { lock (_queueLock) _queue.Enqueue(call); }
         // 입력이 끝날 때까지 줄 단위로 읽는다.
         while (reader.ReadLine() is { } line)
@@ -119,6 +120,7 @@ public sealed class McpServer : IDisposable
             line = line.TrimEnd('\r'); if (line.Length == 0) continue;
             JsonNode? parsed;
             try { parsed = JsonNode.Parse(line); } catch (System.Text.Json.JsonException) { Send(McpProtocol.Error(null, -32700, "Parse error")); continue; }
+            // 배치 요청이면 항목을 하나씩 처리해 응답이 있는 것만 보낸다.
             if (parsed is JsonArray batch) { foreach (JsonNode? item in batch) if (McpProtocol.Handle(item, Enqueue) is { } reply) Send(reply); continue; }
             if (McpProtocol.Handle(parsed, Enqueue) is { } single) Send(single);
         }

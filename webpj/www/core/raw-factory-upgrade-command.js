@@ -20,6 +20,7 @@ const FACTORY_GENUS = 0x4000;
 function packetField(raw, at, width) {
     if (at > raw.length || raw.length - at < width) throw new RangeError('Factory 업그레이드 수신 필드 범위');
     let value = 0n;
+    // 패킷의 width 바이트를 BigInt 로 낮은 자리부터 합친다.
     for (let index = 0; index < width; index += 1) value |= BigInt(raw[at + index]) << BigInt(index * 8);
     return value;
 }

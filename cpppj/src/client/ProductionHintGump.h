@@ -1,6 +1,7 @@
 // 생산 실패 안내의 원본 TextGump 파생과 두 번역 wrapper를 복원한다.
 #pragma once
 #include "client/TextGump.h"
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ProductionHintNode, ProductionHintState, ProductionHintHooks 등 형식이 있다.
 namespace netstorm::client {
 // +a4는 미작성이고 +a8/+b0/+b4는 벽시각 만료/소유 문자열/기준 노드다.
 struct ProductionHintNode: TextGumpNode {

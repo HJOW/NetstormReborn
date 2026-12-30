@@ -32,6 +32,7 @@ function read(raw, offset) {
 // 지정 네 BYTE 만 바꾸고 다른 본체/목록 원문을 보존한다. (2026-11-09 WB04-E179)
 function write(raw, offset, value) {
     if (offset < 0 || offset > raw.length || raw.length - offset < 4) throw new RangeError('AI 시설 생산 DWORD 쓰기 범위');
+    // value 의 4바이트를 낮은 자리부터 raw 의 offset 위치에 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -67,11 +68,17 @@ function need(hook, message) {
 
 // 시설 생산 처리기이다. 생성은 실제 게임 효과를 일으키지 않는다. (2026-11-09 WB04-E179)
 export class RawAiFactoryProduction {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 다리 경로의 다음 칸과 배치 가능 여부를 찾는 내용물 탐색기이다.
     #finder;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 같은 PATCH/TYPE 와 실제 내용물 순회 상태를 빌린다. (2026-11-09 WB04-E179)
@@ -113,6 +120,7 @@ export class RawAiFactoryProduction {
     // 0040ea00: 원본처럼 모든 일치 항목만 제거하며 사용하지 않는 꼬리는 지우지 않는다(매 방문 현재 count/포인터를 다시 읽고 상대 순서 보존). (2026-11-09 WB04-E179)
     #remove(token, pointer, value) {
         let removed = 0;
+        // value 와 같은 항목을 빼고 남은 항목을 앞으로 당겨 목록을 압축한다.
         for (let index = 0; index < signed(this.#field(token, pointer + 8)); index += 1) {
             const item = this.#item(token, pointer, index);
             if (item === value) removed += 1;

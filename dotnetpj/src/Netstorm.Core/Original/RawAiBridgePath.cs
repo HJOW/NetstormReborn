@@ -1,6 +1,7 @@
 // AI 다리의 단계별 탐색·조각 소비·연결점 진행을 원본 본체에 적용한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiBridgePathGlobals, AiBridgePathHooks, RawAiBridgePath 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 다리 경로 모듈을 담는 네임스페이스다. 2026-11-25 R4-5b 다리 경로 이식에서 추가됐다.

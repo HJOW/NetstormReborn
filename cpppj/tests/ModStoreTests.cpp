@@ -29,6 +29,7 @@ template<class F> bool Fails(F&& callback) { try { callback(); } catch (const st
 // 실제 파일의 삭제/교체 공유를 막아 OS 저장 실패를 재현한다.
 struct FileLock {
     HANDLE handle; // 범위 끝까지 유지할 실제 파일 핸들이다.
+    // 파일을 읽기 공유로만 열어 범위 동안 잠근다.
     explicit FileLock(const std::filesystem::path& path) : handle(::CreateFileW(path.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr)) { CHECK(handle != INVALID_HANDLE_VALUE); }
     ~FileLock() { if (handle != INVALID_HANDLE_VALUE) ::CloseHandle(handle); } // 자기 핸들만 반납한다.
 };

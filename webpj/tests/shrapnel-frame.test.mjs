@@ -24,11 +24,13 @@ const decode = (text) => (text === '-' ? new Uint8Array(0) : Uint8Array.from(tex
 
 // 비정렬 리틀엔디언 DWORD 와 float/double 입력 비트를 계산 없이 읽는다. (2026-11-09 WB04-E188)
 const get = (bytes, offset) => (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
+// 지정 위치의 DWORD 비트를 float32 실수로 읽는다.
 function float(bytes, offset) {
     const view = new DataView(new ArrayBuffer(4));
     view.setUint32(0, get(bytes, offset), true);
     return view.getFloat32(0, true);
 }
+// 지정 위치의 8바이트를 배정도 실수로 읽는다.
 function double(bytes, offset) {
     const view = new DataView(new ArrayBuffer(8));
     view.setUint32(0, get(bytes, offset), true);
@@ -42,9 +44,12 @@ const floatBits = (value) => {
     view.setFloat32(0, value, true);
     return view.getUint32(0, true);
 };
+// 값을 little endian 4바이트로 배열 끝에 덧붙인다.
 function append(bytes, value) {
+    // 낮은 바이트부터 4바이트를 차례로 덧붙인다.
     for (let index = 0; index < 4; index += 1) bytes.push((value >>> (index * 8)) & 0xff);
 }
+// 배정도 실수를 8바이트로 배열 끝에 덧붙인다.
 function appendDouble(bytes, value) {
     const view = new DataView(new ArrayBuffer(8));
     view.setFloat64(0, value, true);
@@ -77,6 +82,7 @@ function particleBytes(particles) {
     const bytes = [];
     // 다섯 float 와 색 offset+1 토큰을 차례로 쓴다.
     for (const particle of particles) {
+        // 파편의 float 다섯 개를 비트 값으로 바이트에 덧붙인다.
         for (const value of [particle.x, particle.y, particle.velocityX, particle.velocityY, particle.life]) append(bytes, floatBits(value));
         append(bytes, particle.pixel >>> 0);
     }
@@ -86,6 +92,7 @@ function particleBytes(particles) {
 // 두 바이트 배열의 첫 불일치를 행/필드와 함께 보고한다. (2026-11-09 WB04-E188)
 function compare(actual, expected, row, field) {
     assert.equal(actual.length, expected.length, `파편 행 ${row} ${field} 폭`);
+    // 바이트를 하나씩 비교해 처음 다른 위치를 알리며 실패시킨다.
     for (let index = 0; index < actual.length; index += 1) {
         if (actual[index] !== expected[index]) assert.fail(`파편 행 ${row} ${field} 바이트 ${index} 실제 ${actual[index]} 원본 ${expected[index]}`);
     }
@@ -182,6 +189,7 @@ test('파편 프레임/출력: 저장된 가속도/넓은 y·진입 수명/소�
 
 test('파편 프레임 생성자/입력: 경계 미연결·다른 판본·이미지/꼬리/부모/색 토큰 오류를 상태 변경 전에 거부한다', () => {
     const pool = new SidPool(24000, { server: false });
+    // 검사에 쓸 SID 5..50 을 할당한다.
     for (let sid = 5; sid <= 50; sid += 1) pool.allocate(2);
     const game = new GameRandom(7);
     const crt = new CrtRandom(9);

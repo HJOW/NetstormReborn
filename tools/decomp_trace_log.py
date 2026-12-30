@@ -19,6 +19,7 @@ FIXTURE = ROOT/'cpppj/tests/fixtures/trace-log-x86.tsv'
 
 class LogOracle(TraceCrtOracle):
     """로그/게임formatter/CRT는 실제 코드로 실행하고 세 출력 장치만 기록한다."""
+    # 로그 함수 진입점을 등록하고 기본 C locale 문맥을 설치한다.
     def __init__(self):
         super().__init__()
         self.last = deque(maxlen=12) # 예상 밖 외부 경계의 직전 원문 위치를 보존한다.
@@ -90,6 +91,7 @@ class LogOracle(TraceCrtOracle):
         level, limit, indent, stream, mirror, flush, prefix, text, self.mutation = case
         self.writes = 0
         self.mu.mem_write(BUFFER, b'old\0'+bytes([0xa5])*1020)
+        # 로그 제한 수준, 들여쓰기, 출력 스트림 등 전역을 써 넣는다.
         for address, value in ((LIMIT, limit), (INDENT, indent), (STREAM, {1: STDOUT, 2: STDERR}.get(stream, stream)), (MIRROR, mirror), (FLUSH, flush)):
             self.number(address, value)
         self.mu.mem_write(FORMAT, text[:prefix]+b'%s\0')
@@ -106,18 +108,27 @@ class LogOracle(TraceCrtOracle):
 def cases():
     """필터경계·색상접두·양/음들여쓰기·개행·파일경계와콜백변경을입력한다."""
     result = []
+    # 음수와 int 극값을 포함한 로그 수준을 돈다.
     for level in (-2147483648, -1, 0, 29, 30, 2147483647):
+        # 로그 제한 값 네 가지를 조합한 필터 사례를 만든다.
         for limit in (-1, 0, 29, 30):
             result.append((level, limit, 0, 0, 0, 0, 0, b'hello\r\n', 0))
+    # 음수와 큰 값을 포함한 들여쓰기 폭을 돈다.
     for indent in (0, 1, 3, 4, 7, 16, 1000, 0x80000000, 0xffffffff):
+        # 색상 접두 '~' 표시의 유무를 돈다.
         for prefix in (b'', b'~1', b'~1~y'):
             result.append((29, 29, indent, 1000, 0, 0, len(prefix), prefix+b'body\n', 0))
+    # 개행, 널, '%', '~' 표시가 섞인 본문을 돈다.
     for text in (b'', b'\n', b'\r\n', b'\r\r\n', b'\n\rx\r\n', b'a\0ignored', b'~1~ypayload', b'%foo', b'%%', b'x~y~n\n'):
         result.append((29, 29, 3, 1000, 0, 0, 0, text, 0))
+    # 출력 스트림 선택 값을 돈다.
     for stream in (0, 1000, 2):
+        # 복사 출력(mirror) 끔과 켬을 돈다.
         for mirror in (0, 1):
+            # flush 끔과 켬을 돈다.
             for flush in (0, 1):
                 result.append((29, 29, 3, stream, mirror, flush, 4, b'~1~ybody\n', 0))
+    # 콜백에서 상태를 바꾸는 변형 1~8의 사례를 더한다.
     for mutation in range(1, 9):
         result.append((29, 29, 3, 1000, 1, 1, 4, b'~1~ybody\n', mutation))
     return result

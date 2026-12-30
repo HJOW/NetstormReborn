@@ -102,6 +102,7 @@ public static class NativePlayerInfoInput
             throw new ArgumentOutOfRangeException(nameof(offset), "PlayerInfo 입력의 실제 DWORD 쓰기 범위");
         }
 
+        // 32비트 값을 리틀 엔디언 4바이트로 버퍼에 쓴다.
         for (int index = 0; index < 4; index++)
         {
             bytes[offset + index] = (byte)(value >> (8 * index));

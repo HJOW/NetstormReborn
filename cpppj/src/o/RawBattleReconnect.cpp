@@ -14,6 +14,7 @@ std::string_view Text(std::span<const std::uint8_t> bytes) { const auto end=std:
 void Copy(std::span<std::uint8_t> target,std::span<const std::uint8_t> source) { for (std::size_t index=0;;++index) { if (index>=source.size() || index>=target.size()) throw std::out_of_range("재접속 이름 복사 물리 범위");target[index]=source[index];if (!source[index]) return; } } // NUL 포함/뒤 바이트 보존/실패 전 부분 쓰기다.
 std::uint32_t Truncate(float value) { const auto wide=static_cast<double>(value);return !std::isfinite(wide) || wide>=9223372036854775808.0 || wide< -9223372036854775808.0 ? 0U : static_cast<std::uint32_t>(static_cast<std::int64_t>(wide)); } // x87_ftol signed64 하위DWORD와 indefinite 하위0이다.
 }
+// 저장 상태를 읽고 연결을 닫은 뒤 서버가 하나뿐이면 재접속 상태를 준비한다. 진행할 수 없으면 false를 돌려준다.
 bool ReconnectBattle(bool reloadFile,BattleReconnectGlobals g,const BattleReconnectHooks& h) {
     if (g.abortPending || Need(h.battleFinished)()) return false;g.scriptBreak=1;Need(h.closeAll)();Need(h.readSaved)();
     std::uint32_t serverCount{},serverOwner{}; // flags8 집계는 subscriber 유무와 독립이다.

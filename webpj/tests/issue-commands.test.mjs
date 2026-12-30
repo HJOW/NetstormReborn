@@ -21,6 +21,7 @@ test('invokeIssueCommand flash: 인자가 있으면 atol(인자) 없으면 0 으
     assert.equal(invokeIssueCommand(0x4d5300, '7', cheat, r.hooks), 0); assert.deepEqual(r.log, [['flash', 7], ['sound', 'thunderQuietDistant.wav']]);
     // 앞 공백/부호/숫자 뒤 글자 무시·32비트 감김·16진수 미지원·빈 문자열 있음은 모두 CRT atol 이다.
     for (const [text, expected] of [['  -12x', -12], ['+5', 5], ['0x10', 0], ['abc', 0], ['', 0], ['4294967295', -1], ['4294967296', 0], ['2147483648', -2147483648]]) { r.log.length = 0; invokeIssueCommand(0x4d5300, text, cheat, r.hooks); assert.deepEqual(r.log[0], ['flash', expected], text); }
+    // 인자가 null이나 undefined면 저장 없이 flash와 천둥 소리만 나가는지 확인한다.
     for (const absent of [null, undefined]) { r.log.length = 0; assert.equal(invokeIssueCommand(0x4d5300, absent, cheat, r.hooks), 0); assert.deepEqual(r.log, [['flash', 0], ['sound', 'thunderQuietDistant.wav']]); }
     assert.equal(cheat.value, 0);
 });
@@ -42,6 +43,7 @@ test('invokeIssueCommand desc: description(-1, 인자|null, 0) 만 요청하고 
 
 test('invokeIssueCommand cheatorama: 인자가 없으면 TypeError, 첫 토큰의 atol 이 정확히 0x845fed 일 때만 공유 DWORD 에 저장한다', () => {
     const hooks = {};
+    // cheatorama 콜백에 인자가 없으면 TypeError가 나는지 확인한다.
     for (const absent of [null, undefined]) assert.throws(() => invokeIssueCommand(0x4d5360, absent, { value: 0 }, hooks), TypeError);
     // 일치: 앞 공백/부호/따옴표/뒤 글자/쉼표·탭·개행 뒤 인자/32비트 감김(8675309 + 2^32).
     for (const text of ['8675309', '  8675309', '+8675309', '"8675309"', '8675309x', '8675309,1', '8675309\t2', '8675309\n2', '8675309 extra', '4303642605', '\t8675309', '08675309x1']) { const cheat = { value: 0 }; assert.equal(invokeIssueCommand(0x4d5360, text, cheat, hooks), 0, text); assert.equal(cheat.value, 0x845fed, text); }
@@ -52,6 +54,7 @@ test('invokeIssueCommand cheatorama: 인자가 없으면 TypeError, 첫 토큰�
 
 test('invokeIssueCommand: 알려지지 않은 콜백은 null(다음 분배기로)이고 어떤 장치도 읽지 않으며 DWORD 콜백은 감겨 비교한다', () => {
     const cheat = { value: 3 };
+    // 알려지지 않은 콜백 값은 null을 돌려주고 장치를 건드리지 않는지 확인한다.
     for (const callback of [0, 0x4d5301, 0x4d52ff, 0x4d5320, 0x4d5380, -1]) assert.equal(invokeIssueCommand(callback, 'x', cheat, {}), null, String(callback));
     assert.equal(cheat.value, 3);
     // 2^32 + 콜백은 같은 DWORD 다.

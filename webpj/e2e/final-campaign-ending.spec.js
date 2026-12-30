@@ -14,6 +14,7 @@ async function prepare(page, { aspect, lang, audio = false }) {
     await page.addInitScript((withAudio) => {
         if (localStorage.getItem('netstorm.progress')) return; // 새로고침 뒤에는 저장 진행을 그대로 쓴다.
         localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: withAudio ? 1 : 0, music: withAudio ? 1 : 0, autoDemo: 0 } }));
+        // Tutorial 여섯 개를 완료로 표시할 진행 값을 만든다.
         const done = {}; for (const name of ['Tutorial1', 'Tutorial2', 'Tutorial3', 'Tutorial4', 'Tutorial5', 'Tutorial6']) done[`Done${name}`] = '1';
         localStorage.setItem('netstorm.progress', JSON.stringify({ version: 1, values: done }));
     }, audio);
@@ -34,6 +35,7 @@ async function clickLabel(page, label) {
 
 // 열려 있는 안내 창을 마지막(주) 단추로 닫고 게임 시계가 흐를 때까지 반복한다.
 async function closeDialogs(page) {
+    // 안내 창이 없고 시계가 흐를 때까지 최대 40번 반복해 닫는다.
     for (let index = 0; index < 40; index += 1) {
         const state = await page.evaluate(() => ({ button: window.netstorm._mainMenu.dialog?.buttons?.at(-1)?.label ?? null, paused: window.netstorm._gameClock.paused() }));
         if (state.button !== null) { await clickLabel(page, state.button); await page.waitForTimeout(500); continue; }
@@ -64,10 +66,13 @@ const endingState = (page) => page.evaluate(() => { const app = window.netstorm;
 
 // 앱의 논리 화면 색 번호가 원본 GIF 를 화면 크기에 최근접으로 늘린 것과 같은 픽셀 수를 센다.
 async function mismatches(page, image) {
+    // 화면 색 번호를 가져와 원본 그림을 늘린 것과 다른 픽셀 수를 센다.
     const surface = await page.evaluate(() => { const s = window.netstorm._surface; let text = ''; for (let i = 0; i < s.pixels.length; i += 32768) text += String.fromCharCode(...s.pixels.subarray(i, i + 32768)); return { width: s.width, height: s.height, data: btoa(text) }; });
     const pixels = Buffer.from(surface.data, 'base64'); let count = 0;
+    // 화면의 각 행을 원본 그림의 최근접 행과 대응시켜 비교한다.
     for (let y = 0; y < surface.height; y += 1) {
         const row = Math.floor((y * image.height) / surface.height) * image.width;
+        // 행의 픽셀마다 원본 그림과 색 번호가 다르면 개수를 늘린다.
         for (let x = 0; x < surface.width; x += 1) if (pixels[y * surface.width + x] !== image.indices[row + Math.floor((x * image.width) / surface.width)]) count += 1;
     }
     return { count, width: surface.width, height: surface.height };
@@ -84,8 +89,11 @@ function collectErrors(page) { const errors = []; page.on('pageerror', (error) =
 
 // 화면비 × 언어 6조합: 성공 안내 확인 → 엔딩 → 지정 입력으로 종료 → 메인 메뉴, 진행 저장과 새로고침 뒤 보존.
 let closerIndex = 0;
+// 화면비마다 최종 승리 엔딩 검사를 만든다.
 for (const aspect of Object.keys(VIEWPORTS)) {
+    // 영어와 한국어 각각의 검사를 만든다.
     for (const lang of ['en', 'ko']) {
+        // 이번 검사에서 엔딩을 끝낼 입력 방식을 순서대로 하나 고른다.
         const closer = CLOSERS[closerIndex++];
         test(`Final Confrontation ${aspect} ${lang}: 확인 → 전체 화면 엔딩 → ${closer} → 메인 메뉴, 완료 저장 보존`, async ({ page }) => {
             test.setTimeout(600000); const errors = collectErrors(page), image = await victoryImage();

@@ -38,6 +38,7 @@ public sealed class CdPlayerInitializationTests
         }
         // 현재base는 첫1회와각행2회만 읽는다. PATCH 전용 +64/+58·mask재조회는 없다.
         Assert.Equal(19, reads); Assert.Equal(9, factories); Assert.Equal(Bases[2], current);
+        // 세 블록의 내용이 기대와 같은지 확인한다.
         for (int block = 0; block < 3; block++) Assert.Equal(expected[block], blocks[block]);
         Assert.Equal(Enumerable.Range(0, 9).Select(owner => $"{owner}:{1u << owner}"), trace);
     }
@@ -48,6 +49,7 @@ public sealed class CdPlayerInitializationTests
     {
         var blocks = new[] { new byte[1548], new byte[1548], new byte[1548] };
         // 각블록/행의토큰을서로구별하여실제선택한현재주소를검사한다.
+        // 세 블록의 아홉 행에 블록과 소유자별로 다른 토큰을 쓴다.
         for (int block = 0; block < 3; block++) for (int owner = 0; owner < 9; owner++) Put(blocks[block], owner * 172, 100u + (uint)block * 10 + (uint)owner);
         uint current = Bases[0]; int loads = 0; var freed = new List<uint>(); var events = new List<string>();
         var fort = new UIntBox { Value = 7 }; var last = new UIntBox { Value = 8 };

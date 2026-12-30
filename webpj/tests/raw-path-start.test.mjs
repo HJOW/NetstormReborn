@@ -76,6 +76,7 @@ test('selectMovementProcessType: 우선순위·전역 대여·값 사본·입력
     const state = new RawMovementProcessTypes();
     // 기본 번호와 선택: 썬 워커 133·empty 187 → 웜 40, 윈드 137·레인 156 → Walker 38, 텔레포트 134 → 23, 벌프 135 → 41, Dude 70 → 24, 사제 158 → 54, 마나 볼트 105 → 39, 그 밖 → 40.
     const expected = { 133: 40, 187: 40, 137: 38, 156: 38, 134: 23, 135: 41, 70: 24, 158: 54, 105: 39, 0: 40, 99: 40 };
+    // 타입별로 선택되는 이동 프로세스 번호가 기대값과 같은지 확인한다.
     for (const [type, process] of Object.entries(expected)) assert.equal(selectMovementProcessType(types, state, Number(type)), process, `타입 ${type}`);
     // 벌룬 genus 는 다른 비교(텔레포트·사제 등)보다 앞서고 웜/Walker 보다 뒤이다.
     types[134].flags2 = 0x20000;
@@ -122,6 +123,7 @@ test('selectMovementProcessType: 우선순위·전역 대여·값 사본·입력
 
 // PE 에 공급한 고유 장면과 같은 SID/hash/spot/프레임/전역을 만든다. 서버 풀이며 client 5..53 번호를 입력으로 확보한다(cpppj StartScene). (2026-11-13 WB04-E351)
 class StartScene {
+    // 실제 SID 풀, 해시, 타입을 갖춘 EvilRay 표시 검사 장면을 만든다.
     constructor() {
         this.pool = new SidPool(32768, { server: true });
         this.hash = new SquidHash();
@@ -393,6 +395,7 @@ test('RawPathStart: 입력 검사 — 부모 SID·유한 목적지는 부착 전
         assert.throws(() => make({ lookup: new RawContainedLookup(other, () => {}) }), TypeError);
         assert.throws(() => make({ frame: new SquidFrame(other, types, { frameSize: () => [1, 1], update: () => {}, unpop: () => {}, pop: () => {} }) }), TypeError);
         assert.throws(() => make({ types: types.slice(1) }), TypeError);
+        // 필수 훅을 하나씩 지우면 생성자가 TypeError 를 내는지 확인한다.
         for (const name of ['processType', 'create', 'metadata', 'clearBlocked']) {
             const hooks = { ...world.hooks };
             delete hooks[name];
@@ -509,6 +512,7 @@ function spyWorld(parentType, profile, boss, { processNumber = 23, state = {} } 
 test('RawPathStart: 목적지는 [0, 254] 로 자르고(0.5 와 254.5 는 그대로/254), 부모 SID 가 풀 용량과 같아도 거부한다', () => {
     // [입력, 기대 Init 목적지]
     const cases = [[{ x: -5, y: 300 }, { x: 0, y: 254 }], [{ x: 0.5, y: 254.5 }, { x: 0.5, y: 254 }], [{ x: 254, y: 0 }, { x: 254, y: 0 }], [{ x: 300, y: -0.25 }, { x: 254, y: 0 }]];
+    // 범위 밖 목적지들이 0..254 로 잘려 Init 에 전달되는지 확인한다.
     for (const [input, expected] of cases) {
         const world = spyWorld(134, 0, true);
         try {
@@ -554,6 +558,7 @@ test('RawPathStart: 사제 목적지 스냅은 사제 부모·스냅 전역·fla
         [100, true, 100, 23, true],
         [100, true, 158, 23, false],
     ];
+    // 부모 타입·스냅·사제 타입 조합마다 목적지 보정 여부를 검사한다.
     for (const [parentType, snap, priestType, processNumber, snapped] of cases) {
         const world = spyWorld(parentType, 0, true, { processNumber, state: { snapPriestDestination: snap, priestType } });
         try {
@@ -679,6 +684,7 @@ test('startFootprint: 확장 입력만 1..255 로 자르고, 한 축이 0 이거
         [{ x: 5.5, y: 256 }, [1, 1], { left: 5, top: 255, right: 6, bottom: 255 }],
         [{ x: 255.5, y: 255.5 }, [1, 1], { left: 255, top: 255, right: 256, bottom: 256 }],
     ];
+    // 좌표와 발자국 사례마다 시작 발자국 사각형을 확인한다.
     for (const [point, foot, expected] of cases) assert.deepEqual(startFootprint(point, foot[0], foot[1]), expected, JSON.stringify([point, foot]));
     assert.throws(() => startFootprint({ x: NaN, y: 1 }, 1, 1), RangeError);
     assert.throws(() => startFootprint({ x: 1, y: Infinity }, 1, 1), RangeError);

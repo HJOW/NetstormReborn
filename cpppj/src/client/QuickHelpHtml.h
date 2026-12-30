@@ -4,6 +4,7 @@
 #include "client/HtmlLinkText.h"
 #include "client/GumpCreate.h"
 #include "client/RawPriestMenu.h"
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ManaPictureState, QuickHelpTypeInfo, QuickHelpHtmlHooks 등 형식이 있다.
 namespace netstorm::client {
 // 실제472e60이 만드는 ASCII 마나 그림 프레임 표다. 전용 도움말 외 같은 표식에도 사용할 수 있다.
 struct ManaPictureState {

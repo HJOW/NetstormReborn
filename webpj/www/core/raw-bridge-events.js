@@ -51,16 +51,19 @@ const END_O = 'O';
 
 // 정렬되지 않은 리틀엔디언 단어/DWORD 읽기와 쓰기, float 비트 읽기이다. (2026-11-08 WB04-E43)
 const floatView = new DataView(new ArrayBuffer(4));
+// raw 의 width 바이트를 낮은 자리부터 합쳐 부호 없는 값으로 읽는다.
 function read(raw, offset, width) {
     let value = 0;
     // 낮은 바이트부터 합친다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value >>> 0;
 }
+// value 의 하위 width 바이트를 raw 의 offset 위치부터 쓴다.
 function write(raw, offset, value, width) {
     // 낮은 바이트부터 쓴다.
     for (let index = 0; index < width; index += 1) raw[offset + index] = Math.floor(value / 2 ** (8 * index)) & 0xff;
 }
+// 객체의 offset 위치에 저장된 float 좌표를 비트 그대로 읽는다.
 function coordinate(raw, offset) {
     floatView.setUint32(0, read(raw, offset, 4), true);
     return floatView.getFloat32(0, true);
@@ -85,13 +88,17 @@ export function makeBridgeNeighborHooks(neighbors, effects) {
 // 다리 이벤트 처리기이다. hooks = { frames(type) → 프레임 표, firstNeighbor(bridge) → sid(0=없음), notifySurface(sid), create(type) → sid, destroy(sid, flags), setOwner(sid, owner), pop(sid, x, y, flags) } 가 모두 있어야 한다.
 // state = { authority(기본 true), debugKeep, bridgeType }. 풀·상태·훅은 이 객체보다 오래 살아야 한다. 사용: new RawBridgeEvents(pool, state, hooks).handle(bridge, 0x2692, 0, payload). (2026-11-08 WB04-E43)
 export class RawBridgeEvents {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 외부 효과는 빠짐없이 연결되어야 한다.
     constructor(pool, state, hooks) {
         if (pool?.edition !== 'patch1078') throw new TypeError('다리 이벤트는 10.78 풀만 받습니다.');
+        // 다리 이벤트 처리에 필요한 훅이 모두 함수로 연결되었는지 확인한다.
         for (const name of ['frames', 'firstNeighbor', 'notifySurface', 'create', 'destroy', 'setOwner', 'pop']) {
             if (typeof hooks?.[name] !== 'function') throw new TypeError('다리 이벤트 훅이 모두 연결되어야 한다');
         }
@@ -103,6 +110,7 @@ export class RawBridgeEvents {
     // 프레임 DWORD(부호 있는 번호)를 읽고 쓴다.
     #frame(sid) { return read(this.#pool.slot(sid), FRAME_OFFSET, 4) | 0; }
 
+    // sid 객체의 프레임 DWORD 에 새 프레임 번호를 쓴다.
     #setFrame(sid, frame) { write(this.#pool.physical(sid), FRAME_OFFSET, frame >>> 0, 4); }
 
     // 004ac220: 수명 단어를 쓴 뒤 객체 타입이 다리 타입이면 표면 알림을 부른다.

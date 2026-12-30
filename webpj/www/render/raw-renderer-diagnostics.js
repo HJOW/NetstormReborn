@@ -39,6 +39,7 @@ function need(hook) {
 
 // 하위 DWORD 감김의 덧셈/뺄셈이다(signed overflow 없이 원문 결과). (2026-11-13 WB04-E384)
 const add = (value, delta) => (value + delta) | 0;
+// 원본처럼 32비트 부호 있는 정수로 감기는 뺄셈이다.
 const sub = (value, delta) => (value - delta) | 0;
 
 // 풀 슬롯의 비정렬 little endian float32 를 읽는다(+0e/+12). (2026-11-13 WB04-E384)
@@ -63,6 +64,7 @@ function cell(x, y, size) {
 // 사각형을 안쪽으로 한 칸씩 좁히며 count 번 그린다. 매 사각형 직전에 현재 색을 다시 읽는다. (2026-11-13 WB04-E384)
 function inward(rect, count, rectangle, inkOf) {
     let current = rect;
+    // 요청 횟수만큼 사각형을 1픽셀씩 안으로 줄이며 테두리를 그린다.
     for (let index = 0; index < count; index += 1) {
         current = { left: add(current.left, 1), top: add(current.top, 1), right: add(current.right, -1), bottom: add(current.bottom, -1) };
         need(rectangle)(current, inkOf());
@@ -106,6 +108,7 @@ export class RawRendererDiagnostics {
 
     // 네 단계(1/2/4/16) 해시 칸의 투영 사각형이다. 34380 은 아래 한계 0 을 추가하지 않는다. (2026-11-13 WB04-E384)
     #hashDiagnostic(visible, snapshot, worldCells, hooks) {
+        // 해시의 네 가지 칸 크기마다 보이는 범위의 칸을 진단 표시한다.
         for (const scale of SQUID_HASH_SCALES) {
             const clamp = (value) => Math.min(Math.trunc(value / scale) | 0, add(Math.trunc((worldCells.value | 0) / scale) | 0, -1));
             const left = clamp(visible.left);
@@ -114,6 +117,7 @@ export class RawRendererDiagnostics {
             const bottom = clamp(visible.bottom);
             // 원문 현재 행의 양쪽 꼭짓점을 매 열 투영한다. imul 의 하위 값을 signed 로 읽은 뒤 float32 로 저장한다.
             for (let y = top; y <= bottom; y = add(y, 1)) {
+                // 현재 행의 해시 칸을 훑으며 양 꼭짓점을 화면에 투영해 사각형을 만든다.
                 for (let x = left; x <= right; x = add(x, 1)) {
                     const product = (value) => Math.fround(Math.imul(value, scale));
                     const first = snapshot.project(product(x), product(y));
@@ -175,7 +179,9 @@ export class RawRendererDiagnostics {
 
     // Spot/Board 는 x 바깥/y 안쪽 순서와 포함 오른쪽/아래를 유지하며 칸마다 현재 spot·표면 슬롯을 다시 읽는다. (2026-11-13 WB04-E384)
     #gridDiagnostic(kind, visible, snapshot, cellX, cellY, hooks) {
+        // Spot/Board 진단에서 보이는 칸을 x 좌표 순서로 바깥 반복한다.
         for (let x = visible.left; x <= visible.right; x = add(x, 1)) {
+            // 현재 열의 보이는 칸을 위에서 아래로 훑으며 표면과 spot을 읽어 표시한다.
             for (let y = visible.top; y <= visible.bottom; y = add(y, 1)) {
                 let surface = 0;
                 // 원문은 표면 BYTE 를 spot/색/진단보다 먼저 읽는다(범위 밖 칸은 sid 0 슬롯).

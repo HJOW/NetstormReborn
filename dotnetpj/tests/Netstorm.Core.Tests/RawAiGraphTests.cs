@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawAiGraphTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // AI 그래프 조회를 검사하는 클래스다. 2026-11-19 0.657에서 R4-5 AI 그래프용으로 추가했다.
@@ -142,6 +143,7 @@ public sealed class RawAiGraphTests
         Assert.Throws<ArgumentNullException>(() => new RawAiGraph(pool, types, surfaces, null!));
         var cdPool = new RawSidPool(PoolCapacity, false, null, OriginalEdition.Cd1072);
         var cdTypes = new OriginalTypeRecord[171];
+        // CD 타입 표를 빈 레코드로 채운다.
         for (int i = 0; i < cdTypes.Length; i++)
         {
             cdTypes[i] = new OriginalTypeRecord();

@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 KnowledgeCard, KnowledgeRow, KnowledgeCatalog 형식이 있다.
 namespace Netstorm.Core.Rules;
 
 /// <summary>지식 창(View Netstorm Knowledge) 카드 하나.</summary>

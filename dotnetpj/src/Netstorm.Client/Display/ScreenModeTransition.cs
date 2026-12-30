@@ -1,3 +1,4 @@
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 ScreenModeTransitionHooks, ScreenModeTransition 형식이 있다.
 namespace Netstorm.Client.Display;
 
 /// <summary>화면 모드 전환이 쓰는 실제 장치다.</summary>

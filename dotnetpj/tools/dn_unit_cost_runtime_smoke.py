@@ -35,6 +35,7 @@ def snapshots(base: Path) -> dict[str, tuple[int, int]]:
     result: dict[str, tuple[int, int]] = {}
     # 디렉토리마다 하위 파일을 정렬해 경로·메타데이터를 기록한다.
     for dp, _, names in os.walk(base):
+        # 파일 이름 순서대로 경로와 파일 정보를 모은다.
         for name in sorted(names):
             path = Path(dp) / name
             try:

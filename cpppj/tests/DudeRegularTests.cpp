@@ -6,6 +6,7 @@ using namespace netstorm::test::rawscene;
 
 // 명시 큰 효과 경계는 native와 같은 인자로 기록하며 나머지 분기/WORD/프레임/RNG는 실제 모듈을 쓴다.
 namespace { // 두 실제 경로에 같은 불변 PE 입력을 공급한다.
+// 동일한 원본 입력으로 Dude의 정기 처리와 정적 초기화를 native 또는 제품 경로로 재생한다.
 void ReplayDudeRegular(bool native) {
     SidPool pool(OriginalEdition::Patch1078,24000,false);std::size_t rows{},initializers{};
     // 원문에 쓰인 현재 부모/목표 번호를 실제 client 목록에서 확보한다.

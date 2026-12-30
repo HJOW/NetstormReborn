@@ -142,6 +142,7 @@ def build_rows() -> list:
         })
     # 헤더의 대소문자를 짝이 되는 .cpp 에 맞춘다 (rifttype.h 는 패치판에만 있어 "Rifttype.h" 가 되지만 짝은 RiftType.cpp 다)
     stems = {row["name"][:-4].lower(): row["name"][:-4] for row in rows if row["name"].lower().endswith(".cpp")}
+    # 헤더 이름의 대소문자를 짝이 되는 cpp에 맞추고 경로를 정한다.
     for row in rows:
         stem = row["name"][:-2]
         if row["name"].lower().endswith(".h") and stem.lower() in stems:

@@ -34,7 +34,9 @@ bool Has(const std::string& text, std::string_view part) { return text.find(part
 // 설정 저장소를 흉내 내는 맵이다(키 → 값).
 struct FakeConfig {
     std::map<std::string, std::string> values; // 쓴 값이 여기에 쌓인다.
+    // 설정 값을 map에서 읽는 함수를 돌려주며 없으면 빈 문자열이다.
     SkirmishConfigGet Getter() { return [this](std::string_view key) { const auto found = values.find(std::string(key)); return found == values.end() ? std::string() : found->second; }; }
+    // 설정 값을 map에 저장하는 함수를 돌려준다.
     SkirmishConfigSet Setter() { return [this](std::string_view key, std::string_view value) { values[std::string(key)] = std::string(value); }; }
 };
 }
@@ -132,7 +134,9 @@ TEST_CASE(Skirmish_LaunchScript) {
     settings.bans = {"outpost", "sunCannon"};
     const auto launch = BuildSkirmishLaunch(settings, 7);
     CHECK(launch.islands.size() == 4); // 사람 1 + AI 3 = 시작 섬 4개이며 서로 다른 후보다.
+    // 시작 섬들을 둘씩 짝지어 서로 다른 후보인지 확인한다.
     for (std::size_t first = 0; first < launch.islands.size(); ++first)
+        // 앞의 섬과 요새·영역이 모두 겹치는 섬이 없는지 확인한다.
         for (std::size_t second = first + 1; second < launch.islands.size(); ++second)
             CHECK(!(launch.islands[first].fort == launch.islands[second].fort && launch.islands[first].territory == launch.islands[second].territory));
     CHECK(launch.mapSize == 2); // 4명은 링 간격 5칸(크기 2)이다.
@@ -147,6 +151,7 @@ TEST_CASE(Skirmish_LaunchScript) {
     CHECK(!Has(BuildSkirmishLaunch(plain, 0).script, "techAllowed")); // 금지가 없으면 줄 자체가 없다.
     // 난수에 따라 후보가 달라질 수 있다.
     bool different = false;
+    // 난수를 바꿔 가며 섬 배치가 달라지는 경우가 있는지 확인한다.
     for (std::uint32_t value = 1; value < 10; ++value) {
         const auto other = BuildSkirmishLaunch(settings, value);
         different = different || other.islands[0].fort != launch.islands[0].fort || other.islands[0].territory != launch.islands[0].territory || other.central != launch.central;
@@ -182,6 +187,7 @@ TEST_CASE(Skirmish_EmptyWorldFort) {
     // 결과를 다시 섹션으로 읽는다.
     std::vector<std::vector<std::uint8_t>> sections;
     std::size_t position = 2;
+    // 월드 자료에서 길이 접두 구역을 최대 35개까지 잘라 모은다.
     while (sections.size() < 35 && position + 2 <= world.size()) {
         const std::size_t length = world[position] | (static_cast<std::size_t>(world[position + 1]) << 8);
         sections.emplace_back(world.begin() + static_cast<std::ptrdiff_t>(position + 2), world.begin() + static_cast<std::ptrdiff_t>(position + length));
@@ -230,6 +236,7 @@ TEST_CASE(Skirmish_CheckedMetadataKeepsSelectionAndActionArguments) {
     settings.bans = {"windBattery"};
     // 세 언어의 수·난이도/동맹·금지 목록 첫쪽과 마지막쪽을 같은 실제 처리기로 해석한다.
     for (const auto language : {0U, 7U, 5U}) {
+        // 수·AI·금지 목록 화면을 차례로 해석한다.
         for (const auto target : {"Patch1101.SkirmishCount", "Patch1101.SkirmishAi(2)", "Patch1101.SkirmishBans(0)", "Patch1101.SkirmishBans(2)"}) {
             const auto screen = ParseSkirmishTarget(target); // 화면별 후보와 선택 행 수를 정한다.
             HtmlWindowGumpNode node; // 메타 처리기가 메뉴 열 수를 갱신하는 현재 부모다.

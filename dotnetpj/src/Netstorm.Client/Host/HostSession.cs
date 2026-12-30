@@ -7,6 +7,7 @@ using Netstorm.Core.Display;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 PlayerJoinHooks, PlayerReadyHooks, HostSession 등 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 참가자 가입의 실제 외부 효과 경계다. 2026-11-12 R4 실제 호스트·월드 조립(0.403)에서 추가됐다.
@@ -39,7 +40,7 @@ public sealed class PlayerReadyHooks
 public sealed partial class HostSession
 {
     /// <summary>미션 풀 슬롯 수다. L2 thewarbegins 기준선 덤프의 pool 행과 같은 값이다.</summary>
-    /// <remarks>2026-11-12 0.392에서 world 1 덤프의 첫 관문으로 고정했다. 미션별 가변은 월드 조립에서 잇는다.</remarks>
+    /// <remarks>2026-11-12 0.392에서 world 1 덤프의 첫 관문으로 고정했다.</remarks>
     public const int MissionPoolCapacity = 32768;
 
     /// <summary>Player 기록 바이트 수다(9기록×180바이트, cpppj kPlayerBytes).</summary>
@@ -70,7 +71,7 @@ public sealed partial class HostSession
     public uint[] Alliances => !_playerRecordsReleased ? _alliances : throw new ObjectDisposedException(nameof(HostSession), "Player동맹고정뷰반납후조회");
 
     /// <summary>SP 초기화의 재시드 공급이다. 없으면 시작 SP 지정이 거부된다.</summary>
-    /// <remarks>2026-11-12 0.395에서 StartPlayerSp 연결로 추가했다. 실제 공급(RawGameRandomSeed 사슬)은 미션 시작 흐름에서 잇는다.</remarks>
+    /// <remarks>2026-11-12 0.395에서 StartPlayerSp 연결로 추가했다. 실제 공급(RawGameRandomSeed 사슬)은 BindSpReseed로 받는다.</remarks>
     private Func<uint>? _spReseed;
 
     /// <summary>세션이 소유한 분산 SP 저장소다. 초기화 전에는 덤프에 대시를 쓴다. 원본처럼 게임 공유 난수를 쓴다.</summary>
@@ -79,7 +80,7 @@ public sealed partial class HostSession
     public RawSpStore Sp { get; }
 
     /// <summary>같은 장기 Graph 표를 빌린다. 독립 조합만 새 표를 만들고 ResetTable로 초기화한다.</summary>
-    /// <remarks>2026-11-12 0.476에서 생성자 초기화를 잇었다(근거 cpppj RawSurfaceStorage.Acquire의 Graph ResetTable). 적재 경로의 Rebuild는 무효 번호 수집만 하며 번호 부여는 Pop 그래프 연결(R6)에서 잇는다.</remarks>
+    /// <remarks>2026-11-12 0.476에서 생성자 초기화를 잇었다(근거 cpppj RawSurfaceStorage.Acquire의 Graph ResetTable). 적재 경로의 Rebuild는 무효 번호 수집만 하며 번호 부여는 Pop 그래프 연결이 맡는다.</remarks>
     public RawGraphStorage Graph { get; }
 
     /// <summary>같은 장기 TotalMade 세 표를 빌린다. 독립 조합만 새 표를 만든다.</summary>
@@ -99,8 +100,7 @@ public sealed partial class HostSession
 
     /// <summary>세션이 만든 인공지능 brain 토큰이다. 키는 소유자 번호다. 실제 생성 전에는 비어 있다.</summary>
     /// <remarks>2026-11-12 0.399에서 AI 생성 본체 연결로 추가했다. 실제 brain 생성자·초기 갱신은 호출자가
-    /// 주입한 효과로 받으며(월드 본체 연결 전까지 기록용 스텁), 같은 Player 기록에 부착한다.
-    /// 라이브 호스트 시작 흐름 연결은 월드 효과와 함께 다음 단위다.</remarks>
+    /// 주입한 효과로 받으며, 같은 Player 기록에 부착한다.</remarks>
     public Dictionary<uint, uint> AiBrains { get; } = [];
 
     /// <summary>세션이 소유한 실제 AI 본체 메모리다. 생성자·직접 명령·전략 본체가 같은 토큰을 공유한다.</summary>
@@ -117,7 +117,7 @@ public sealed partial class HostSession
     /// <param name="pool">빌릴 외부 오브젝트 풀. null이면 세션 전용으로 만든다. NativeStorage 전환 전까지 개발 호스트의 별도 풀을 유지하며, 넘긴 풀의 수명은 호출자가 세션보다 길게 둔다.</param>
     /// <remarks>2026-11-12 0.464에서 cpppj 공유 SP 경로와 같은 시작 1회 초기화를 잇려고 공유 빌림을 추가했다. 미션별 reseed는 원본에 없다.
     /// 2026-11-12 0.476에서 세션 설치 의미로 Graph 저장소를 ResetTable 초기 상태에 둔다(근거 cpppj RawSurfaceStorage.Acquire의 Graph ResetTable, o/RawGraphStorage.cpp). 0번 예약이 없으면 Rebuild의 임시 번호 0이 기존 graph-0과 충돌해 큰 맵에서 번호가 소진된다.
-    /// 0.594에서 NativeStorage 풀 전환의 첫 단계로 외부 풀 빌림을 추가했다. 별도 풀 제거·세션 수명 일원화는 다음 단위다.</remarks>
+    /// 0.594에서 NativeStorage 풀 전환의 첫 단계로 외부 풀 빌림을 추가했다.</remarks>
     /// <param name="sharedLocal">같은 Client의 실제 상태/시계 전역이다. 독립 호출만 자체 초기값을 구성한다.</param>
     /// <param name="sharedConnections">같은 LocalState를 빌리는 실제 장기 연결표다.</param>
     /// <param name="sharedPlayerRecords">명시제공시같은Core/Player단일고정뷰를빌린다.</param>
@@ -245,7 +245,7 @@ public sealed partial class HostSession
 
     /// <summary>시작 SP를 원본 순서로 지정한다. 로그인 SP 패킷처럼 1~8번을 모두 쓰고, 이어 MissionStart처럼 로컬 값을 한 번 더 쓴다.</summary>
     /// <param name="players">미션 플레이어 목록.</param>
-    /// <remarks>2026-11-12 0.395에서 미션 값 채우기로 추가했다. 읽기는 로컬 활성·1번 owner·비편집 고정이며(세션 전역 연결은 다음 단위),
+    /// <remarks>2026-11-12 0.395에서 미션 값 채우기로 추가했다. 읽기는 로컬 활성·1번 owner·비편집 고정이며,
     /// 표시는 바꾸지 않는다. 전에는 활성 참가자만 월드 적재 전에 써서 그 뒤 게임 난수가 cpppj와 어긋났다(2026-12-25 2.468).
     /// 로그인 패킷이 싣는 값은 그때 저장소에 있던 0이다. AI의 시작 자금은 AI가 첫 행동을 마칠 때 지갑에서 옮기므로(<see cref="RawAiEconomy.Reconcile"/>)
     /// 여기서 미리 쓰면 시작 지역을 기다리느라 아직 행동하지 않은 AI가 cpppj에 없는 값을 갖는다(2026-12-26 2.476).
@@ -265,7 +265,7 @@ public sealed partial class HostSession
     /// <param name="players">미션 플레이어 목록.</param>
     /// <param name="get">미션 설정 조회. 없으면 null이다.</param>
     /// <remarks>2026-11-12 0.396에서 미션 값 채우기로 추가했다. 인공지능(활성·전산) 소유자만 만들며,
-    /// 11차 난이도 배율은 생성 때(RawAiCreate) 적용하므로 여기서는 원본 그대로 둔다. AI 생성 본체 연결은 다음 단위다.</remarks>
+    /// 11차 난이도 배율은 생성 때(RawAiCreate) 적용하므로 여기서는 원본 그대로 둔다.</remarks>
     public void PrepareAiSettings(MissionPlayers players, Func<string, string?> get)
     {
         ArgumentNullException.ThrowIfNull(players);
@@ -285,6 +285,7 @@ public sealed partial class HostSession
         // 미리 설정을 준비할 때도 Computer 소유자를 Active 여부와 무관하게 채워 두어야 한다. (2026-12-18 2.272)
         // 데모에서는 원문 RawMissionStart.cpp 46행이 로컬 소유자에게도 AI를 만들므로 로컬 소유자 설정도 준비한다. (2026-12-18 2.275)
         bool demo = _aiDemo() != 0;
+        // 컴퓨터 플레이어(데모에서는 로컬 소유자 포함)마다 AI 설정 블록을 만든다.
         for (int owner = 1; owner <= MissionPlayers.PlayerCount; owner++)
         {
             bool localDemoAi = demo && owner == checked((int)MissionPlayer.BattleOwner);
@@ -306,6 +307,7 @@ public sealed partial class HostSession
         // 부호와 숫자·소수점·지수 형태를 앞에서부터 읽는다.
         if (position < value.Length && value[position] is '-' or '+') position++;
         bool dot = false;
+        // 숫자와 첫 소수점까지 읽어 실수의 가수 부분을 지난다.
         while (position < value.Length && (char.IsAsciiDigit(value[position]) || (!dot && value[position] == '.')))
         {
             if (value[position] == '.') dot = true;
@@ -316,6 +318,7 @@ public sealed partial class HostSession
             int tail = position + 1;
             if (tail < value.Length && value[tail] is '-' or '+') tail++;
             int digits = tail;
+            // 지수의 숫자가 있으면 그 끝까지 위치를 옮긴다.
             while (digits < value.Length && char.IsAsciiDigit(value[digits])) digits++;
             if (digits > tail) position = digits;
         }
@@ -326,10 +329,9 @@ public sealed partial class HostSession
 
     /// <summary>인공지능 소유자의 brain을 실제 생성기에 만들어 같은 Player 기록에 부착한다. 원본 미션 Start의 AI 생성 순서와 같다.</summary>
     /// <param name="players">미션 플레이어 목록. 활성 인공지능 소유자만 만든다.</param>
-    /// <param name="hooks">실제 색·월드·생성자·초기 갱신 효과. 월드 본체 연결 전까지 호출자가 스텁으로 준다.</param>
+    /// <param name="hooks">실제 색·월드·생성자·초기 갱신 효과. 호출자가 준다.</param>
     /// <remarks>2026-11-12 0.399에서 미션 값 채우기로 추가했다. 설정이 없는 인공지능 소유자는 명시 거부한다.
-    /// 같은 세션 버퍼를 공유하는 참여 모듈에 부착하므로 Player 덤프 행에 brain·flags가 반영된다.
-    /// 라이브 시작 흐름 연결은 월드 효과와 함께 다음 단위다.</remarks>
+    /// 같은 세션 버퍼를 공유하는 참여 모듈에 부착하므로 Player 덤프 행에 brain·flags가 반영된다.</remarks>
     public void CreateAiBrains(MissionPlayers players, AiCreateHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(players);
@@ -355,7 +357,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 현재 Player 포인터와 세션 소유 본체를 각 원문 재조회 위치에 연결해 직접 AI 파라미터를 쓴다.</summary>
     /// <param name="packed">소유자·선택기·값을 packed한 원문 인자다. 소유자 0은 아무것도 읽지 않고 반환한다.</param>
-    /// <remarks>2026-11-19 0.638에서 R4-5 AI 직접 명령 세션 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 4871행의 SetAiParameter다. 생성자·초기 전략 live 연결은 다음 단위다.</remarks>
+    /// <remarks>2026-11-19 0.638에서 R4-5 AI 직접 명령 세션 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 4871행의 SetAiParameter다.</remarks>
     public void SetAiParameter(uint packed)
     {
         if ((packed & 7u) == 0)
@@ -422,16 +424,17 @@ public sealed partial class HostSession
     /// <param name="localHandle">로컬 1번의 핸들. 대본 이름("Player")이 아니라 실제 핸들을 쓴다.</param>
     /// <remarks>2026-11-12 0.397에서 미션 값 채우기로 추가했다. 동맹 81칸은 원본과 바이트 동일하게 맞는다.
     /// 이름은 Latin1+NUL을 0xc에 쓴다. 1번 바이트 15의 NUL(기준선 "You\0pson")은 로그인 쓰기 순서가 밝혀져야 재현되므로 남긴다.
-    /// 핸들 출처(메뉴·설정)는 Start 흐름 단위에서 잇는다.</remarks>
+    /// 핸들은 호출자가 준다.</remarks>
     public void StartPlayers(MissionPlayers players, string localHandle)
     {
         ArgumentNullException.ThrowIfNull(players);
         ArgumentException.ThrowIfNullOrEmpty(localHandle);
         // 동맹 81칸을 채운다. 대각선(자기 자신)은 기준선과 대조로 항상 1이며, 나머지는 목록의 대칭 판정이다.
-        // 대각선 작성 주체는 Start 순서 단위에서 잇는다.
         for (int index = 0; index < 9; index++) Alliances[index * 9 + index] = 1u;
+        // 플레이어마다 다른 플레이어와의 동맹 관계를 행렬에 적는다.
         for (int first = 1; first <= MissionPlayers.PlayerCount; first++)
         {
+            // 상대 플레이어를 돌며 동맹이면 행렬의 양방향을 1로 켠다.
             for (int second = 1; second <= MissionPlayers.PlayerCount; second++)
             {
                 if (!players.Allied(first, second)) continue;
@@ -465,7 +468,7 @@ public sealed partial class HostSession
     /// <summary>참가자 기록의 동맹 마스크 DWORD를 미션 목록 값으로 채운다. 원본 로그인의 마스크 쓰기와 같다.</summary>
     /// <param name="players">미션 플레이어 목록. 자기 비트와 대칭 판정 비트를 합친다.</param>
     /// <remarks>2026-11-12 0.400에서 미션 값 채우기로 추가했다. 0번 중립은 목록 판정 밖이라 자기 비트만 둔다.
-    /// Chat 표시는 바꾸지 않는다. 구독자·flags·brain은 로그인·생성 흐름 단위에서 잇는다.</remarks>
+    /// Chat 표시는 바꾸지 않는다. 구독자·flags·brain은 로그인·생성 흐름이 쓴다.</remarks>
     public void StartPlayerMasks(MissionPlayers players)
     {
         ArgumentNullException.ThrowIfNull(players);
@@ -493,7 +496,7 @@ public sealed partial class HostSession
     /// <param name="localOwner">로컬 소유자 번호다. 같으면 접속 주소를 건너뛴다.</param>
     /// <param name="hooks">도달한 실제 외부 효과다. null이면 도달 효과가 없을 때만 통한다.</param>
     /// <remarks>2026-11-12 0.403에서 미션 값 채우기로 추가했다. 구독자를 먼저 쓰고 접속 주소(로컬 제외)를 둔 뒤 flags를 갱신하며,
-    /// 접속·참여 표시가 있는 대상에만 전송 효과를 부른다. Ready 0x40·라이브 연결은 다음 단위다.</remarks>
+    /// 접속·참여 표시가 있는 대상에만 전송 효과를 부른다. Ready 0x40은 MarkReady가 쓴다.</remarks>
     public void JoinPlayer(uint owner, uint subscriber, uint localOwner, PlayerJoinHooks? hooks)
     {
         if (owner > (uint)MissionPlayers.PlayerCount)
@@ -544,7 +547,7 @@ public sealed partial class HostSession
 
     /// <summary>전투 소유자의 준비 비트를 켠다. 원본 로그인의 Ready 쓰기와 같다.</summary>
     /// <param name="owner">준비된 Player 번호다. 0~8이다.</param>
-    /// <remarks>2026-11-12 0.404에서 미션 값 채우기로 추가했다. 0x6e 마스크 packet 송신·방장 관문은 실제 전송과 함께 다음 단위다.</remarks>
+    /// <remarks>2026-11-12 0.404에서 미션 값 채우기로 추가했다. 0x6e 마스크 packet 송신·방장 관문은 SendReady가 맡는다.</remarks>
     public void MarkReady(uint owner)
     {
         if (owner > (uint)MissionPlayers.PlayerCount)
@@ -564,7 +567,7 @@ public sealed partial class HostSession
 
     /// <summary>준비 비트가 켜진 소유자들의 마스크를 계산한다. 원본 Ready 마스크와 같다.</summary>
     /// <returns>1~8번 중 flags 바이트에 0x40이 있는 소유자 비트 집합이다.</returns>
-    /// <remarks>2026-11-12 0.404에서 미션 값 채우기로 추가했다. 실제 0x6e packet 송신은 다음 단위다.</remarks>
+    /// <remarks>2026-11-12 0.404에서 미션 값 채우기로 추가했다. 실제 0x6e packet 송신은 SendReady가 맡는다.</remarks>
     public uint ReadyMask()
     {
         uint mask = 0u;
@@ -581,7 +584,7 @@ public sealed partial class HostSession
     /// <param name="target">받을 대상이다. 0이면 전체에 뿌린다.</param>
     /// <param name="hooks">도달한 실제 외부 효과다. 방장 관문·전송 효과를 받는다.</param>
     /// <remarks>2026-11-12 0.405에서 미션 값 채우기로 추가했다. packet은 8바이트(01 6e 08 00+마스크 LE)이며,
-    /// 방장이 아니면 boss 진단을 낸다. 라이브 시작 흐름 연결은 다음 단위다.</remarks>
+    /// 방장이 아니면 boss 진단을 낸다.</remarks>
     public void SendReady(uint target, PlayerReadyHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(hooks);
@@ -607,7 +610,7 @@ public sealed partial class HostSession
     /// <summary>첫 로그인의 요새 순서를 기록한다. 원본 로그인의 첫 로그인 분기와 같다.</summary>
     /// <param name="owner">새 요새를 받은 Player 번호다. 0~8이다.</param>
     /// <remarks>2026-11-12 0.420에서 미션 값 채우기로 추가했다. 0x5c에 현재 순서 수·0x60에 풀 예측 커서를 쓰고
-    /// 순서 수를 올린 뒤 마지막 소유자를 둔다. 요새 이미지·전송 흐름 연결은 다음 단위다.</remarks>
+    /// 순서 수를 올린 뒤 마지막 소유자를 둔다.</remarks>
     public void WriteFortOrder(uint owner)
     {
         if (owner > (uint)MissionPlayers.PlayerCount)
@@ -618,6 +621,7 @@ public sealed partial class HostSession
             PlayerRecords[record + PlayerFortOrderOffset + index] = unchecked((byte)(FortCount >> (8 * index)));
         // 예측 수 DWORD는 풀 예측 커서를 little endian으로 쓴다.
         uint predictable = Pool.PredictableCursor;
+        // 예측 커서 값을 리틀 엔디언 4바이트로 플레이어 기록에 쓴다.
         for (int index = 0; index < 4; ++index)
             PlayerRecords[record + PlayerPredictableOffset + index] = unchecked((byte)(predictable >> (8 * index)));
         FortCount++;
@@ -626,7 +630,7 @@ public sealed partial class HostSession
 
     /// <summary>요새 수신 표시를 켠다. 원본 로그인의 수신 표식 쓰기와 같다.</summary>
     /// <param name="owner">요새를 받은 Player 번호다. 0~8이다.</param>
-    /// <remarks>2026-11-12 0.420에서 미션 값 채우기로 추가했다. 실제 이미지·시각 packet 흐름은 다음 단위다.</remarks>
+    /// <remarks>2026-11-12 0.420에서 미션 값 채우기로 추가했다.</remarks>
     public void WriteFortReceived(uint owner)
     {
         if (owner > (uint)MissionPlayers.PlayerCount)
@@ -721,8 +725,8 @@ public sealed partial class HostSession
     /// <summary>실제 Client Subscriber의 같은 Handle64BYTE를 빌린다. 독립 조합만 Session별 fallback을 만들며 첫NUL 뒤 꼬리를 보존한다.</summary>
     public byte[] HandleBuffer { get; }
 
-    /// <summary>월드 적재가 읽는 같은 TYPE 프레임 표 개수다. PATCH 188이며 CD 171은 후속 단위에서 잇는다.</summary>
-    /// <remarks>2026-11-12 0.436에서 월드 적재 공유 저장소로 추가했다. 실제 타입 적재 단위에서 표를 채운다.</remarks>
+    /// <summary>월드 적재가 읽는 같은 TYPE 프레임 표 개수다. PATCH 188이며 CD 171은 다루지 않는다.</summary>
+    /// <remarks>2026-11-12 0.436에서 월드 적재 공유 저장소로 추가했다. 표는 타입 적재가 채운다.</remarks>
     public const int WorldFrameCount = 188;
 
     /// <summary>월드 적재가 직접 쓰는 현재 Template header 바이트 수다(9×20, RawCampaignWorldLoad와 같은 값).</summary>
@@ -758,8 +762,8 @@ public sealed partial class HostSession
     /// <remarks>2026-11-12 0.436에서 월드 적재 공유 저장소로 추가했다. 런타임 갈고리 읽기로 쓴다.</remarks>
     public uint IslandRevision { get => Gameplay.MapRevision.Value; set => Gameplay.MapRevision.Value = value; }
 
-    /// <summary>세션이 소유한 같은 TYPE 프레임 표다. 실제 타입 적재 단위에서 채우기 전까지 빈 표다.</summary>
-    /// <remarks>2026-11-12 0.436에서 월드 적재 공유 저장소로 추가했다. 적재 본체 연결은 다음 단위다.</remarks>
+    /// <summary>세션이 소유한 같은 TYPE 프레임 표다. 타입 적재가 채우기 전까지 빈 표다.</summary>
+    /// <remarks>2026-11-12 0.436에서 월드 적재 공유 저장소로 추가했다.</remarks>
     public RiftTypeFrames[] WorldFrames { get; }
 
     /// <summary>장기 표를 빌린 세션은 최초 자산을 다시 설치하지 않는다.</summary>
@@ -769,15 +773,15 @@ public sealed partial class HostSession
     public byte[] WorldTemplates => Templates.HeaderStorage;
 
     /// <summary>세션이 소유한 월드 적재 전역이다. 구독자·편집·임무후 상태를 둔다.</summary>
-    /// <remarks>2026-11-12 0.436에서 월드 적재 공유 저장소로 추가했다. 적재 본체 연결은 다음 단위다.</remarks>
+    /// <remarks>2026-11-12 0.436에서 월드 적재 공유 저장소로 추가했다.</remarks>
     public CampaignWorldGlobals WorldGlobals => Gameplay.World;
 
     /// <summary>세션이 소유한 지형 문자 mapping 전역이다. 초기 지면·경계 타입과 지역 없음 값을 둔다.</summary>
-    /// <remarks>2026-11-12 0.444에서 지형 상태 저장소로 추가했다. 바인딩·생성 연결은 다음 단위다.</remarks>
+    /// <remarks>2026-11-12 0.444에서 지형 상태 저장소로 추가했다.</remarks>
     public TerrainContextGlobals TerrainGlobals { get; } = new();
 
     /// <summary>실제 Game이 명시한 같은 건설 전역의 현재 배치 상태를 빌리고 독립/부분 조립 입력에서는 지역 상태를 사용한다.</summary>
-    /// <remarks>2026-11-12 0.444에서 지형 상태 저장소로 추가했다. 바인딩·생성 연결은 다음 단위다.</remarks>
+    /// <remarks>2026-11-12 0.444에서 지형 상태 저장소로 추가했다.</remarks>
     public FortRandomPlacementState PlacementState => _placementOwner?.RandomPlacementState() ?? _independentPlacementState;
     /// <summary>Native 단일 배치/지형/Farm이 공유하는 실제 장기 Client owner다.</summary>
     private readonly ClientConstructionGlobals? _placementOwner;
@@ -785,23 +789,21 @@ public sealed partial class HostSession
     private readonly FortRandomPlacementState _independentPlacementState = new();
 
     /// <summary>세션이 소유한 수명 긴 초기 캐시 상태다. 기본 섬·경계·장식 타입과 지역 없음 값을 둔다.</summary>
-    /// <remarks>2026-11-12 0.444에서 지형 상태 저장소로 추가했다. 바인딩·생성 연결은 다음 단위다.</remarks>
+    /// <remarks>2026-11-12 0.444에서 지형 상태 저장소로 추가했다.</remarks>
     public TerrainStampState StampState { get; } = new();
 
     /// <summary>세션이 소유한 지형 진단 묶음이다. 연결 전까지 비어 있어 생성 진입을 거부한다.</summary>
-    /// <remarks>2026-11-12 0.444에서 지형 상태 저장소로 추가했다. 진단 연결은 생성 단위에서 잇는다.</remarks>
+    /// <remarks>2026-11-12 0.444에서 지형 상태 저장소로 추가했다.</remarks>
     public NormalTerrainDiagnostics TerrainDiagnostics { get; } = new();
 
     /// <summary>세션이 소유한 현재 조각 타입 공유 상자다. 바인딩·생성이 매 요청 읽는다.</summary>
-    /// <remarks>2026-11-12 0.444에서 지형 상태 저장소로 추가했다. 실제 값 경로는 생성 단위에서 잇는다.</remarks>
+    /// <remarks>2026-11-12 0.444에서 지형 상태 저장소로 추가했다.</remarks>
     public UIntBox PuzzlePieceBox { get; } = new();
 
     /// <summary>세션이 소유한 지형 생성 입력 묶음이다. 바인딩 때 군집과 상자를 공유한다.</summary>
-    /// <remarks>2026-11-12 0.444에서 지형 상태 저장소로 추가했다. 입력 값 연결과 바인딩은 생성 단위에서 잇는다.</remarks>
+    /// <remarks>2026-11-12 0.444에서 지형 상태 저장소로 추가했다.</remarks>
     public TerrainGenerationInputs GenerationInputs { get; } = new();
 
-    /// <summary>세션이 소유한 지형 생성 전용 CRT 상태 상자다. 시드 사슬과 지형 소비자가 공유한다.</summary>
-    /// <remarks>2026-11-12 0.447에서 난수 상태 저장소로 추가했다. StartMission의 지역 상자를 여기로 승격한다.</remarks>
     /// <summary>세션이 공유하는 CRT 상태 상자다. 지형 소비자와 덤프가 같은 상자를 읽고 쓴다.</summary>
     /// <remarks>2026-11-12 0.464에서 호스트 공유 상자를 잇려고 생성자에서 정하도록 바꿨다. 미션별 상자 교체는 원본에 없다.</remarks>
     public UIntBox TerrainCrt { get; }
@@ -886,7 +888,7 @@ public sealed partial class HostSession
     public FarmClusterState TerrainFarm { get; } = new();
 
     /// <summary>세션이 소유한 공통 장부다. SetOwner·Player PostPop·덤프가 같은 통계표를 공유한다.</summary>
-    /// <remarks>2026-11-12 0.455에서 Generate 라이브 연결용으로 추가했다. Pop 장부·그래프·집계(totals·totalmade) 연결은 다음 단위다.</remarks>
+    /// <remarks>2026-11-12 0.455에서 Generate 라이브 연결용으로 추가했다.</remarks>
     public RawPostPopState TerrainBookkeeping { get; }
 
     /// <summary>지형 Pop 공간 등록의 세션 소유 공장이다. BuildTerrainPopDevices로 연결하기 전에는 null이다.</summary>
@@ -918,7 +920,7 @@ public sealed partial class HostSession
     private IReadOnlyList<SquidDisplayShape>? _terrainPopShapes;
 
     /// <summary>세션 Pop 표시의 빈 싱크다. SHP 크기 조회 경로에서는 호출되지 않는다.</summary>
-    /// <remarks>2026-11-12 0.466에서 추가했다. 실제 표시는 R5에서 잇는다.</remarks>
+    /// <remarks>2026-11-12 0.466에서 추가했다. 실제 표시는 하지 않는다.</remarks>
     private sealed class NullTerrainDisplaySink : SquidDisplaySink
     {
         /// <summary>억제 여부를 묻는다. 항상 거짓이다.</summary>
@@ -995,7 +997,7 @@ public sealed partial class HostSession
     public IReadOnlyList<string> FortAttachDiagnostics => _fortAttachDiagnostics;
 
     /// <summary>세션 저장소를 묶은 지형 바인딩이다. 만들기 전까지 null이다.</summary>
-    /// <remarks>2026-11-12 0.454에서 지형 바인딩 드라이런 조립용으로 추가했다. Generate 호출 연결은 다음 단위다.</remarks>
+    /// <remarks>2026-11-12 0.454에서 지형 바인딩 드라이런 조립용으로 추가했다.</remarks>
     public RawNormalTerrainWorldBinding? TerrainBinding { get; private set; }
 
     /// <summary>세션 저장소로 지형 바인딩을 조립하고 생성 입력을 묶는다. 원문 normal 바인딩 조립의 세션 소유 결선이다.</summary>
@@ -1004,7 +1006,7 @@ public sealed partial class HostSession
     /// <param name="islandHooks">섬 런타임의 거주 구역·진단 효과다.</param>
     /// <returns>군집·입력을 묶은 세션 바인딩이다. 같은 인스턴스를 TerrainBinding에 둔다.</returns>
     /// <remarks>2026-11-12 0.454에서 지형 바인딩 드라이런 조립용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 1829~1853행.
-    /// 바인딩 드라이런까지만 하며 Load.Generate 갈고리·도장 실제 효과 연결은 다음 단위다.</remarks>
+    /// 바인딩 드라이런까지만 한다.</remarks>
     public RawNormalTerrainWorldBinding BuildTerrainBinding(
         IReadOnlyList<OriginalTypeRecord> types,
         NormalTerrainDiagnostics diagnostics,
@@ -1026,8 +1028,7 @@ public sealed partial class HostSession
     /// <param name="types">같은 실제 TYPE 표다. SetOwner·SetRegion이 읽는다.</param>
     /// <returns>세션 저장소를 공유하는 도장 효과다.</returns>
     /// <remarks>2026-11-12 0.455에서 Generate 라이브 연결용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 1829행 normal 바인딩의 world 효과.
-    /// 0.466에서 BuildTerrainPopDevices 연결 때 실제 Pop(factory 생성·공간 등록)을 수행하도록 바꿨다. 미연결 때는 neutral(기록만)이라 기존 드라이런 검사가 그대로 통과한다.
-    /// 군집 배치(place) 효과는 Load 갈고리에서 잇는다.</remarks>
+    /// 0.466에서 BuildTerrainPopDevices 연결 때 실제 Pop(factory 생성·공간 등록)을 수행하도록 바꿨다. 미연결 때는 neutral(기록만)이라 기존 드라이런 검사가 그대로 통과한다.</remarks>
     public TerrainStampHooks BuildTerrainStampHooks(IReadOnlyList<OriginalTypeRecord> types)
     {
         ArgumentNullException.ThrowIfNull(types);
@@ -1137,6 +1138,7 @@ public sealed partial class HostSession
         /// <summary>머리를 순서대로 열거한다.</summary>
         public IEnumerator<ushort> GetEnumerator()
         {
+            // 목록의 SID를 순서대로 돌려준다.
             for (int index = 0; index < Count; index++)
             {
                 yield return this[index];
@@ -1199,7 +1201,7 @@ public sealed partial class HostSession
     /// <summary>세션 섬 후처리 장치를 연결한다. 지형 Pop 장치 뒤에 연결해야 한다(같은 풀·해시·표시를 공유한다).</summary>
     /// <param name="types">같은 실제 TYPE 표다. 패치판 188개여야 한다.</param>
     /// <param name="frames">같은 실제 프레임 표다. 타입 개수와 같아야 한다.</param>
-    /// <remarks>0.601에서 R4-2 적재 중 postPop용으로 추가했다. 섬 연결 순회는 R6에서 잇는다.
+    /// <remarks>0.601에서 R4-2 적재 중 postPop용으로 추가했다.
     /// 0.603에서 연결 순회·지형 공통 후처리 분배를 함께 연결했다. 지형 Pop 호출은 같은 호출에서 접두·장부까지 실행한다.
     /// 0.604에서 적재 깊이 흐름을 함께 연결했다. SetWorldLoadingDepth가 바뀌면 섬 후처리의 프레임 선택 관문이 같은 값을 읽는다.</remarks>
     public void BuildIslandPostPopDevices(IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeFrames> frames)
@@ -1240,7 +1242,7 @@ public sealed partial class HostSession
             SetFrame = (sid, frame, flags) => (_terrainFrames ?? throw new InvalidOperationException("세션 연결 프레임 미연결")).Set(sid, frame, flags),
             NotifySurface = sid => (_fortBuilding ?? throw new InvalidOperationException("세션 연결 표면 통지 미연결(R6)")).NotifySurface(sid),
         });
-        // 세션 지형 Pop의 공통 후처리 분배기다. 섬·표면 접두를 같은 세션 장치에 잇고 그 밖의 파생은 R6에서 잇는다.
+        // 세션 지형 Pop의 공통 후처리 분배기다. 섬·표면 접두를 같은 세션 장치에 잇는다.
         _terrainPostPop = TrackPostPopRuntime(new RawPostPop(Pool, types, TerrainBookkeeping, null, sid => _islandConnections.Connect(sid)));
         if (Pool.Edition == OriginalEdition.Patch1078)
         {
@@ -1327,6 +1329,7 @@ public sealed partial class HostSession
         int cellX = (int)x;
         int cellY = (int)y;
         var finder = new RawSquidFinder(Pool, _terrainHash!, types);
+        // 칸에 있는 객체를 탐색해 지정한 TYPE의 지형 객체를 찾는다.
         for (int sid = finder.Begin(new SquidSearchArea(cellX, cellY, cellX, cellY), (types[(int)type].Flags2 & 6u) == 0 ? 1u : 0u);
             sid != 0;
             sid = finder.Next())
@@ -1379,7 +1382,7 @@ public sealed partial class HostSession
     }
 
     /// <summary>요새 내용물 생성의 세션 소유 몸체다. BuildFortObjectDevices로 연결하기 전에는 null이다.</summary>
-    /// <remarks>2026-11-12 0.467에서 추가했다. 부착은 bound Form 분배로 live 연결하며 서버 전송은 MP 전송(R6)에서 잇는다.</remarks>
+    /// <remarks>2026-11-12 0.467에서 추가했다. 부착은 bound Form 분배로 live 연결한다.</remarks>
     private RawContainedCreate? _fortContained;
 
     /// <summary>요새 객체 Pop의 건물 옆면·표면 통지 몸체다. BuildFortObjectDevices로 연결하기 전에는 null이다.</summary>
@@ -1417,7 +1420,7 @@ public sealed partial class HostSession
     /// <param name="building">빌릴 외부 건물 공간. null이면 세션 전용으로 만든다. 넘기면 같은 풀·해시 소속이어야 한다.</param>
     /// <param name="objectState">실제 설치 경로의 모드·직렬화 저장소다. 생략하면 종전 개발용 미션 적재값을 사용한다.</param>
     /// <remarks>2026-11-12 0.467에서 요새 객체 live 적재용으로 추가했다. 근거: cpppj RawCampaignWorldRuntime.cpp 43~53행(객체 갈고리+MakeFortObjectLoadHooks+RawFortObjectLoad)의 세션 결선이다.
-    /// FinishOwner는 기록만 하며(R6 거주 배치에서 잇는다), Destroy·VirtualCount·내용물 부착은 미션 적재(Fort=false)에서 도달하지 않으므로 명시 경계로 둔다.
+    /// FinishOwner는 기록만 하며, Destroy·VirtualCount·내용물 부착은 미션 적재(Fort=false)에서 도달하지 않으므로 명시 경계로 둔다.
     /// 2026-11-19 0.630에서 SetState를 장기 레벨 몸체에 이었다. 근거: cpppj RawCampaignAssetBindings.cpp 190행이다.
     /// 2026-11-12 0.475에서 소유자 지정 몸체를 Player 월드 갈고리와 공유하려고 `_playerOwner` 필드에 보관한다.
     /// 0.597에서 저장소 공장 전환용으로 외부 공장 빌림을 추가했다.
@@ -1547,10 +1550,6 @@ public sealed partial class HostSession
     /// <remarks>2026-11-19 0.630에서 추가했다. L1에서 적재 레벨 저장 경로를 대조할 때 쓴다.</remarks>
     public RawSquidLevel FortLevel => _fortLevel ?? throw new InvalidOperationException("요새 레벨 몸체 미연결");
 
-    /// <summary>적재한 FortTemplate의 객체를 실제 로더로 풀에 만든다. 장치 연결 전에 호출하면 거부한다.</summary>
-    /// <param name="fort">객체를 읽을 FortTemplate다.</param>
-    /// <param name="slot">미션 Template 칸 번호다. 1~8이면 기본 소유자로 쓴다.</param>
-    /// <remarks>2026-11-12 0.467에서 요새 객체 live 적재용으로 추가했다. Generate 뒤 Objects 순서에서 부른다.</remarks>
     /// <summary>지형 분배 Pop으로 잇지 않고 기록만 남긴 요새 Pop 호출이다. R6 파생 본체 대기 목록이다. 0.607에서 추가됐다.</summary>
     private readonly List<string> _fortPopSkipped = [];
 
@@ -1662,6 +1661,7 @@ public sealed partial class HostSession
         return $"skip sid={sid} type={raw[RawSidPool.TypeOffset]} vtable={BinaryPrimitives.ReadUInt32LittleEndian(raw):X8} flags={flags:X8} {reason}";
     }
 
+    /// <summary>요새 템플릿의 객체들을 지정한 슬롯의 세계에 불러온다.</summary>
     public void LoadFortObjects(FortTemplate fort, uint slot)
     {
         ArgumentNullException.ThrowIfNull(fort);
@@ -1704,9 +1704,11 @@ public sealed partial class HostSession
         }
         // 월드 프레임(RiftFrameCode 바이트 4개)을 그래프 엔진(FrameCode 문자·정수·플래그)으로 옮기는 반복문이다. 플래그 비트는 양쪽이 같다(fringe 0x01·hard 0x40).
         var frames = new List<IReadOnlyList<FrameCode>>(WorldFrames.Length);
+        // 월드 타입마다 프레임 코드 목록을 그래프 엔진 형식으로 옮긴다.
         for (int index = 0; index < WorldFrames.Length; ++index)
         {
             var codes = new List<FrameCode>(WorldFrames[index].Codes.Count);
+            // 타입의 프레임 코드를 하나씩 FrameCode로 바꿔 담는다.
             for (int code = 0; code < WorldFrames[index].Codes.Count; ++code)
             {
                 RiftFrameCode source = WorldFrames[index].Codes[code];
@@ -1718,9 +1720,6 @@ public sealed partial class HostSession
         _worldGraph.ResetTable();
     }
 
-    /// <summary>월드 그래프를 다시 구성하고 세션 표 저장소로 결과를 옮긴다. 장치 연결 전에 호출하면 거부한다.</summary>
-    /// <param name="mode">참이면 전체 초기화 재구성, 거짓이면 무효 번호 수집이다.</param>
-    /// <remarks>2026-11-12 0.470에서 그래프 live 재구성용으로 추가했다. 적재 흐름의 territory·campaign 갈고리가 mode 거짓으로 부른다. 난수를 소비하지 않으며 슬롯 그래프 바이트·표·스택만 바꾼다.</remarks>
     /// <summary>세션 지형 공용 후처리와 Pop에 월드 그래프 엔진을 연결한다. 섬 후처리·그래프 장치 뒤에 연결해야 한다.</summary>
     /// <param name="requireBuildingSide">참이면 건물 옆면이 없을 때 거부한다. 거짓이면 요새 장치 없이도 결선한다.</param>
     /// <remarks>0.605에서 R4-2 그래프 per-Pop 번호 부여용으로 추가했다. 같은 해시·점유지·표시·장부를 공유하는 분배 Pop을 그래프 엔진과 함께 다시 묶고 공용 후처리의 그래프 관문을 연다.
@@ -1857,15 +1856,15 @@ public sealed partial class HostSession
     private CanonPlacementPipelineState? _farmPipelineState;
 
     /// <summary>농지 파이프라인의 별도 추가 목록이다. BuildFarmPlacementDevices로 연결하기 전에는 null이다.</summary>
-    /// <remarks>2026-11-18 0.614에서 추가했다. 적재 스코프에서는 비어 있으며 R6의 실제 앵커 추가 연결은 다음 단위에서 잇는다.</remarks>
+    /// <remarks>2026-11-18 0.614에서 추가했다. 적재 스코프에서는 비어 있다.</remarks>
     private RawPostPopList? _farmAdditional;
 
     /// <summary>농지 파이프라인의 내용물 찾기 상태다. BuildFarmPlacementDevices로 연결하기 전에는 null이다.</summary>
-    /// <remarks>2026-11-18 0.614에서 추가했다. 적재 스코프에서는 기본값이며 실제 boss 결선은 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-18 0.614에서 추가했다. 적재 스코프에서는 기본값이다.</remarks>
     private ContainedFinderState? _farmContained;
 
     /// <summary>농지 파이프라인의 섬 지역 목록이다. BuildFarmPlacementDevices로 연결하기 전에는 null이다.</summary>
-    /// <remarks>2026-11-18 0.614에서 추가했다. 농지 타입(121)은 소용돌이 제한을 읽지 않으므로 비어 있으며 R4-6의 실제 제한·존재 결선은 다음 단위에서 잇는다.</remarks>
+    /// <remarks>2026-11-18 0.614에서 추가했다. 농지 타입(121)은 소용돌이 제한을 읽지 않으므로 비어 있다.</remarks>
     private List<CanonPlacementIslandRegion>? _farmRegions;
 
     /// <summary>농지 파이프라인이 읽는 타입별 프레임 자료다. BuildFarmPlacementDevices가 정의에서 만든다.</summary>
@@ -1898,7 +1897,7 @@ public sealed partial class HostSession
     /// <param name="shapes">같은 순서의 표시 셰이프 목록이다. 지형 Pop 장치와 같은 인스턴스여야 한다.</param>
     /// <exception cref="InvalidOperationException">농지 배치의 지형·요새·바인딩 장치 미연결.</exception>
     /// <exception cref="ArgumentException">농지 파이프라인 자료·풀 불일치.</exception>
-    /// <remarks>2026-11-18 0.614에서 R4-2 농지 잔여의 Generate 실결선용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 1826~1858행과 RawNormalTerrainWorldBinding.cpp 36~40행이다. 동맹·충돌·추가·내용물의 실제 게임 값과 섬 제한·존재·첫 지역·정기 처리는 R4-6·R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-18 0.614에서 R4-2 농지 잔여의 Generate 실결선용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 1826~1858행과 RawNormalTerrainWorldBinding.cpp 36~40행이다.</remarks>
     public void BuildFarmPlacementDevices(IReadOnlyList<OriginalTypeRecord> types, IReadOnlyList<RiftTypeDefinition> definitions, IReadOnlyList<SquidDisplayShape> shapes)
     {
         ArgumentNullException.ThrowIfNull(types);
@@ -1969,7 +1968,7 @@ public sealed partial class HostSession
             }
             state.Geometry.PatternTypes[index] = unchecked((uint)(RiftTypeTable.FirstAssetTypeNumber + found));
         }
-        // 적재 스코프 농지(소유자 0)의 MayPlace가 그래프 미활성으로 거부되지 않게 한다. 동맹·충돌 실제 값은 R6에서 잇는다.
+        // 적재 스코프 농지(소유자 0)의 MayPlace가 그래프 미활성으로 거부되지 않게 한다.
         state.Permission.GraphReady = 1;
         state.Permission.UseAlliances = 1;
         state.Anchor.GraphReady = 1;
@@ -2073,7 +2072,7 @@ public sealed partial class HostSession
     /// <remarks>2026-11-19 0.625에서 R4-2 공장 정기 트리거용으로 추가했다. 원본 로그를 L1에서 대조할 때 쓴다.</remarks>
     private readonly List<string> _factoryWarnings = [];
 
-    /// <summary>사원 전용 후처리가 요청한 충격음 횟수다. Generate 범위의 실제 재생은 R6 음향에서 잇는다.</summary>
+    /// <summary>사원 전용 후처리가 요청한 충격음 횟수다. Generate 범위에서는 횟수만 센다.</summary>
     /// <remarks>2026-11-19 0.622에서 R4-2 사원 Pop 파생용으로 추가했다. L2는 음소거이므로 덤프에 영향을 주지 않는다.</remarks>
     private uint _vortexAssetSoundRequests;
 
@@ -2105,7 +2104,7 @@ public sealed partial class HostSession
     /// <remarks>2026-11-19 0.621에서 R4-2 지역 소유자 확정용으로 추가했다. CD판에서는 쓰지 않는다.</remarks>
     private readonly UIntBox _regionVortexRevision = new();
 
-    /// <summary>신전 가상 Owner가 요청한 생산 갱신 횟수다. Generate 범위의 UI 갱신은 R6에서 잇는다.</summary>
+    /// <summary>신전 가상 Owner가 요청한 생산 갱신 횟수다.</summary>
     /// <remarks>2026-11-19 0.621에서 R4-2 지역 소유자 확정용으로 추가했다. L1에서 호출 순서만 확인한다.</remarks>
     private uint _regionVortexRefreshes;
 
@@ -2133,7 +2132,7 @@ public sealed partial class HostSession
     /// <param name="themeMode">패치 theammode 읽기다. 없으면 1(켜짐)을 쓴다.</param>
     /// <exception cref="InvalidOperationException">지역 투표의 지형 장치·공통 Owner·지형 바인딩이 미연결이다.</exception>
     /// <exception cref="ArgumentException">지역 투표의 TYPE·풀 불일치다.</exception>
-    /// <remarks>2026-11-18 0.619에서 R4-2 지역 소유권 결선용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 1266~1267행의 ownership 조립과 RawCampaignOwnership.cpp 49~53행의 paint·ownership·terrain 결선이다. 공장 후처리·신전 경로의 실제 트리거는 R4-6·R6에서 잇는다.
+    /// <remarks>2026-11-18 0.619에서 R4-2 지역 소유권 결선용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 1266~1267행의 ownership 조립과 RawCampaignOwnership.cpp 49~53행의 paint·ownership·terrain 결선이다.
     /// 2026-11-19 0.621에서 신전 가상 Owner 결선을 같은 장치에 이었다. 근거: cpppj RawCampaignOwnership.cpp 54~60행이다. 도장의 SetOwner 갈고리는 재귀를 피하려고 가상 Owner를 거치지 않는다.</remarks>
     public void BuildRegionOwnershipDevices(IReadOnlyList<OriginalTypeRecord> types, Func<uint>? themeMode = null)
     {
@@ -2235,7 +2234,7 @@ public sealed partial class HostSession
     /// <param name="terrain">지역 번호를 조회하는 같은 getter 지형 몸체다.</param>
     /// <param name="ownership">같은 월드의 실제 지역 투표 몸체다.</param>
     /// <exception cref="InvalidOperationException">가상 Owner의 공통 Owner·지형 바인딩이 미연결이다.</exception>
-    /// <remarks>2026-11-19 0.621에서 R4-2 지역 소유자 확정용으로 추가했다. 근거: cpppj RawCampaignOwnership.cpp 54~60행의 소용돌이→섬 소유자→첫 지역 사슬이다. 별도(outpost) 목록은 같은 투표의 추가 목록을 빌리며 실제 목록 생산자는 R11에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.621에서 R4-2 지역 소유자 확정용으로 추가했다. 근거: cpppj RawCampaignOwnership.cpp 54~60행의 소용돌이→섬 소유자→첫 지역 사슬이다. 별도(outpost) 목록은 같은 투표의 추가 목록을 빌린다.</remarks>
     private void BuildRegionVortexDevices(IReadOnlyList<OriginalTypeRecord> types, RawCanonPlacementTerrain terrain, RawRegionOwnership ownership)
     {
         ArgumentNullException.ThrowIfNull(types);
@@ -2265,7 +2264,7 @@ public sealed partial class HostSession
     /// <param name="types">같은 실제 TYPE 표다. 지형 Pop 장치와 같은 인스턴스여야 한다.</param>
     /// <exception cref="InvalidOperationException">자산 후처리의 지형 분배·공통 Owner·프로세스·지형 바인딩이 미연결이다.</exception>
     /// <exception cref="ArgumentException">자산 후처리의 TYPE·풀 불일치다.</exception>
-    /// <remarks>2026-11-19 0.622에서 R4-2 사원 Pop 파생용으로 추가했다. 근거: cpppj RawCampaignAssetBindings.cpp 149~164행의 PostHooks 조립과 181행의 SetAssetPostPop 등록이다. 신전 종류만 분배가 열리며 사제·운반체·피해·Gun·거주 구역·간헐천·너겟·바리케이드는 전용 파생(R6)에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.622에서 R4-2 사원 Pop 파생용으로 추가했다. 근거: cpppj RawCampaignAssetBindings.cpp 149~164행의 PostHooks 조립과 181행의 SetAssetPostPop 등록이다. 신전 종류만 분배가 열리며 사제·운반체·피해·Gun·거주 구역·간헐천·너겟·바리케이드는 이 등록이 다루지 않는다.</remarks>
     private void BuildRegionVortexPostPopDevices(IReadOnlyList<OriginalTypeRecord> types)
     {
         ArgumentNullException.ThrowIfNull(types);
@@ -2693,7 +2692,7 @@ public sealed partial class HostSession
     /// <param name="payload">전달 값이다. 사건별 다음 지연으로 바뀐다.</param>
     /// <param name="fallback">선택된 조기 반환 이외의 이전 처리기다. 거주 구역 본체가 쓰지 않는다.</param>
     /// <returns>원문과 같은 반환 값이다.</returns>
-    /// <remarks>2026-11-19 0.635에서 R4-4 거주 구역 정기용으로 추가했다. 근거: cpppj o/RawResidenceRegular.cpp 16행의 RunResidenceRegular다. 주민 생성(ev2)은 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.635에서 R4-4 거주 구역 정기용으로 추가했다. 근거: cpppj o/RawResidenceRegular.cpp 16행의 RunResidenceRegular다.</remarks>
     private float RunResidenceRegularSession(int sid, uint @event, uint count, float payload, RegularHandler? fallback)
     {
         _ = fallback;
@@ -2849,7 +2848,7 @@ public sealed partial class HostSession
     /// <param name="types">같은 실제 TYPE 표다. 지형 Pop 장치와 같은 인스턴스여야 한다.</param>
     /// <exception cref="InvalidOperationException">펜스 장치의 표시·정기 프로세스·해시·프레임 표가 미연결이다.</exception>
     /// <exception cref="ArgumentException">펜스 TYPE이 지형 Pop 장치와 다르다.</exception>
-    /// <remarks>2026-11-19 0.636에서 R4-4 펜스 Pop·정기용으로 추가했다. 근거: cpppj client/RawSurfaceFence.cpp의 BindFenceLifetimeDevices·BindFenceRegularDevices 상당 결선이다. 표식 생성·삭제와 연결선 생성은 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.636에서 R4-4 펜스 Pop·정기용으로 추가했다. 근거: cpppj client/RawSurfaceFence.cpp의 BindFenceLifetimeDevices·BindFenceRegularDevices 상당 결선이다.</remarks>
     private void BuildFenceDevices(IReadOnlyList<OriginalTypeRecord> types)
     {
         ArgumentNullException.ThrowIfNull(types);
@@ -3017,7 +3016,7 @@ public sealed partial class HostSession
     /// <param name="payload">전달 값이다.</param>
     /// <param name="fallback">선택된 조기 반환 이외의 이전 처리기다.</param>
     /// <returns>원문과 같은 반환 값이다.</returns>
-    /// <remarks>2026-11-19 0.642에서 R4-4 장식 정기용으로 추가했다. 근거: cpppj client/RawCampaignSession.cpp 1802~1805행의 typed 경로 장식 갈고리다. 가상98 전체 몸체 대신 현재 HP 직접 차감으로 잇는다. 방어 보정·소유자 통지·연소 갱신은 R6 피해 결선에서 잇는다. 삭제는 world.Destroy 전체 효과 대신 지형 해제로 잇는다. 송신·통지는 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.642에서 R4-4 장식 정기용으로 추가했다. 근거: cpppj client/RawCampaignSession.cpp 1802~1805행의 typed 경로 장식 갈고리다. 가상98 전체 몸체 대신 현재 HP 직접 차감으로 잇는다. 방어 보정·소유자 통지·연소 갱신은 하지 않는다. 삭제는 world.Destroy 전체 효과 대신 지형 해제로 잇는다. 송신·통지는 하지 않는다.</remarks>
     private float RunDecorationRegularSession(int sid, uint @event, uint count, float payload, RegularHandler? fallback)
     {
         RawSquidReward hp = _fortHp ?? throw new InvalidOperationException("장식 정기 HP 미연결");
@@ -3047,7 +3046,7 @@ public sealed partial class HostSession
     /// <summary>같은 장기 Player 정기가 약하게 빌리는 실제 현재 Template/전체 Runtime 후단이다.</summary>
     private RawSurfacePlayerBindings? _nativePlayerRegular;
 
-    /// <summary>Player 정기에서 기록한 그룹 29 로그·진단 문장이다. 화면 로그 UI는 R6에서 잇는다.</summary>
+    /// <summary>Player 정기에서 기록한 그룹 29 로그·진단 문장이다.</summary>
     /// <remarks>2026-11-19 0.643에서 추가했다. L1에서 사건 1의 소어 루저 문장과 미지원 사건 진단을 대조할 때 쓴다.</remarks>
     private readonly List<string> _playerRegularLogs = [];
 
@@ -3057,12 +3056,12 @@ public sealed partial class HostSession
 
     /// <summary>Player 정기 로그·진단 기록을 빌려준다. 연결 뒤에도 비어 있을 수 있다.</summary>
     /// <returns>기록 뒤 누적 기록이다. 실제 화면 로그가 아니라 순서만 센다.</returns>
-    /// <remarks>2026-11-19 0.643에서 추가했다. 실제 화면 로그 UI는 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.643에서 추가했다.</remarks>
     public IReadOnlyList<string> PlayerRegularLogs => _playerRegularLogs;
 
     /// <summary>Player 정기 Template 표시 기록을 빌려준다. 연결 뒤에도 비어 있을 수 있다.</summary>
     /// <returns>표시 뒤 누적 칸 번호다. 실제 DataManager 통지가 아니라 순서만 센다.</returns>
-    /// <remarks>2026-11-19 0.643에서 추가했다. 실제 DataManager 스트림·UI 통지는 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.643에서 추가했다.</remarks>
     public IReadOnlyList<uint> PlayerTemplateMarks => _playerTemplateMarks;
 
     /// <summary>Player 가상표 부모를 Player 정기 본체에 분배하고 나머지는 이전 처리기로 넘긴다.</summary>
@@ -3154,7 +3153,7 @@ public sealed partial class HostSession
     private RawAiStrategySetup? _aiStrategySetup;
 
     /// <summary>같은 장기 풀의 AI 전체 프레임 본체다. BuildAiRuntimeDevices로 연결하기 전에는 null이다.</summary>
-    /// <remarks>2026-11-19 0.650에서 R4-5 AI 런타임 결선용으로 추가했다. 근거: cpppj o/RawAiRuntime.h·cpp의 RawAiRuntime이다. 매 프레임 호출은 R6 틱 결선에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.650에서 R4-5 AI 런타임 결선용으로 추가했다. 근거: cpppj o/RawAiRuntime.h·cpp의 RawAiRuntime이다. 매 프레임 호출은 RunAiFrame이 한다.</remarks>
     private RawAiRuntime? _aiRuntime;
 
     /// <summary>AI 내용물 조회가 공유하는 현재 권한·내용물 TYPE다. BuildAiRuntimeDevices로 연결하기 전에는 null이다.</summary>
@@ -3162,19 +3161,19 @@ public sealed partial class HostSession
     private ContainedFinderState? _aiFinderState;
 
     /// <summary>같은 실제 사제 Carrier에 전략 사전 파괴를 잇는 조회 본체다. BuildAiRuntimeDevices로 연결하기 전에는 null이다.</summary>
-    /// <remarks>2026-12-10 1.998에서 R6-live4c31 전략 파인더 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp의 전략 조립이 쓰는 priests Carrier 공유다. 검증·사전 파괴는 같은 실제 사제 Carrier에 잇고 종속 통지는 2026-12-13 2.005에서 같은 세션 통지 바인딩에 이었으며 실제 너겟 보충 본체는 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-10 1.998에서 R6-live4c31 전략 파인더 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp의 전략 조립이 쓰는 priests Carrier 공유다. 검증·사전 파괴는 같은 실제 사제 Carrier에 잇고 종속 통지는 2026-12-13 2.005에서 같은 세션 통지 바인딩에 이었으며 실제 너겟 보충은 Game 계층이 묶는다.</remarks>
     private RawCarrierPreDestroy? _aiStrategyFinder;
 
     /// <summary>조립한 전략 파인더 본체를 빌려준다. 조립 전에는 명시 오류다.</summary>
     public RawCarrierPreDestroy AiStrategyFinder => _aiStrategyFinder ?? throw new InvalidOperationException("AI 전략 파인더 미연결");
 
-    /// <summary>같은 세션의 전략 종속 통지 장치다. 바인딩 전에는 null이며 실제 너겟 보충 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션의 전략 종속 통지 장치다. 바인딩 전에는 null이며 실제 너겟 보충은 Game 계층이 묶는다.</summary>
     /// <remarks>2026-12-13 2.005에서 R6-live4c38 전략 파인더 종속 통지 결선용으로 추가했다. 근거: 원본 00485e40의 인자 없는 전역 보충 부모다.</remarks>
     private Action? _aiStrategyDependentNotice;
 
     /// <summary>같은 세션의 전략 종속 통지 장치를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="notice">종속을 찾은 뒤에 실행하는 실제 전역 후처리 장치다.</param>
-    /// <remarks>2026-12-13 2.005에서 R6-live4c38 전략 파인더 종속 통지 결선용으로 추가했다. 근거: 원본 00485e40의 인자 없는 전역 보충 부모다. 실제 너겟 보충 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.005에서 R6-live4c38 전략 파인더 종속 통지 결선용으로 추가했다. 근거: 원본 00485e40의 인자 없는 전역 보충 부모다. 실제 너겟 보충은 Game 계층이 묶는다.</remarks>
     public void BindAiStrategyDependentNotice(Action notice)
     {
         ArgumentNullException.ThrowIfNull(notice);
@@ -3187,7 +3186,7 @@ public sealed partial class HostSession
     }
 
     /// <summary>같은 세션의 전략 종속 통지를 실행한다. 바인딩 전에는 명시 오류다.</summary>
-    /// <remarks>2026-12-13 2.005에서 R6-live4c38 전략 파인더 종속 통지 결선용으로 추가했다. 근거: 원본 00485e40의 인자 없는 전역 보충 부모다. 전략 파인더 갈고리와 검사가 같은 진입점을 공유하며 실제 너겟 보충 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.005에서 R6-live4c38 전략 파인더 종속 통지 결선용으로 추가했다. 근거: 원본 00485e40의 인자 없는 전역 보충 부모다. 전략 파인더 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
     public void NotifyAiStrategyDependent()
     {
         (_aiStrategyDependentNotice ?? throw new InvalidOperationException("AI 전략 종속 통지 미연결(R6): 너겟 보충"))();
@@ -3206,7 +3205,7 @@ public sealed partial class HostSession
     /// <remarks>2026-11-19 0.657에서 추가했다. L1에서 그래프 번호를 대조할 때 쓴다.</remarks>
     public RawAiGraph AiGraph => _aiGraph ?? throw new InvalidOperationException("AI 그래프 조회 미연결");
 
-    /// <summary>AI 통지·실행시간 로그 기록이다. 화면 로그 UI는 R6에서 잇는다.</summary>
+    /// <summary>AI 통지·실행시간 로그 기록이다.</summary>
     /// <remarks>2026-11-19 0.650에서 추가했다. L1에서 통지·느린 틱 순서를 대조할 때 쓴다.</remarks>
     private readonly List<string> _aiRuntimeLogs = [];
 
@@ -3216,7 +3215,7 @@ public sealed partial class HostSession
 
     /// <summary>AI 통지 로그 기록을 빌려준다. 연결 뒤에도 비어 있을 수 있다.</summary>
     /// <returns>기록 뒤 누적 기록이다. 실제 화면 로그가 아니라 순서만 센다.</returns>
-    /// <remarks>2026-11-19 0.650에서 추가했다. 실제 화면 로그 UI는 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.650에서 추가했다.</remarks>
     public IReadOnlyList<string> AiRuntimeLogs => _aiRuntimeLogs;
 
     /// <summary>AI 진단 기록을 빌려준다. 연결 뒤에도 비어 있을 수 있다.</summary>
@@ -3241,7 +3240,7 @@ public sealed partial class HostSession
     public RawAiStrategySetup AiStrategySetup => _aiStrategySetup ?? throw new InvalidOperationException("AI 전략 설정 미연결");
 
     /// <summary>AI 전체 프레임 본체를 빌려준다. 연결하기 전에는 예외다.</summary>
-    /// <remarks>2026-11-19 0.650에서 추가했다. 매 프레임 호출은 R6 틱 결선에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.650에서 추가했다. 매 프레임 호출은 RunAiFrame이 한다.</remarks>
     public RawAiRuntime AiRuntime => _aiRuntime ?? throw new InvalidOperationException("AI 전체 프레임 미연결");
 
     /// <summary>AI 런타임이 공유하는 섬 런타임 본체를 빌려준다. 연결하기 전에는 예외다.</summary>
@@ -3279,7 +3278,7 @@ public sealed partial class HostSession
     /// <param name="types">같은 실제 TYPE 표다. 지형 Pop 장치와 같은 인스턴스여야 한다.</param>
     /// <exception cref="InvalidOperationException">AI 런타임의 화신·공장·프로세스·해시 장치가 미연결이다.</exception>
     /// <exception cref="ArgumentException">AI 런타임 TYPE이 지형 Pop 장치와 다르다.</exception>
-    /// <remarks>2026-11-19 0.650에서 R4-5 AI 런타임 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2831~2870행의 통지·등록 조립과 2937~2943행의 전체 프레임 조립이다. 수집자·시설·부족스캔·사제·배치·다리·운반은 후속에서 잇는다. 분산 SP·자금·지도상한은 0.654, 신전 생산은 0.658, 경제 세션 연결은 0.662에서 이었다. 지역 경계는 0.653에서 같은 섬 런타임으로, 그래프 조회는 0.657에서 같은 풀·표면으로 이었다. 매 프레임 호출도 후속 틱 결선에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.650에서 R4-5 AI 런타임 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 2831~2870행의 통지·등록 조립과 2937~2943행의 전체 프레임 조립이다. 분산 SP·자금·지도상한은 0.654, 신전 생산은 0.658, 경제 세션 연결은 0.662에서 이었다. 지역 경계는 0.653에서 같은 섬 런타임으로, 그래프 조회는 0.657에서 같은 풀·표면으로 이었다.</remarks>
     private void BuildAiRuntimeDevices(IReadOnlyList<OriginalTypeRecord> types)
     {
         ArgumentNullException.ThrowIfNull(types);
@@ -3382,7 +3381,7 @@ public sealed partial class HostSession
                 NoRegion = () => TerrainGlobals.NoRegion,
                 TempleProduct = () => GameAux.TempleProductTypeBox.Value,
                 BridgeType = () => BridgeState.BridgeType,
-                // 지도 상한은 독립 입력 기본값 256을 쓴다. 공유 Client 주소 연결은 R6에서 잇는다.
+                // 지도 상한은 독립 입력 기본값 256을 쓴다. 공유 Client 주소는 읽지 않는다.
                 // 2026-11-19 0.654에서 추가했다. 근거: cpppj RawCarrierDropPoint.h 10행의 독립 기본값이다.
                 MapLimit = () => 256,
                 Now = () => ProcessTime.Value,
@@ -3467,7 +3466,7 @@ public sealed partial class HostSession
     /// <summary>같은 brain에 00416eb0 준비 전체를 명시 호출한다. 없으면 거짓이다.</summary>
     /// <param name="owner">준비할 AI 소유자다.</param>
     /// <returns>brain이 있어 준비를 실행하면 참이다.</returns>
-    /// <remarks>2026-11-19 0.650에서 R4-5 AI 초기화용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 461행의 PrepareAi다. 매 프레임 호출은 R6 틱 결선에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.650에서 R4-5 AI 초기화용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 461행의 PrepareAi다.</remarks>
     public bool PrepareAi(uint owner)
     {
         if (!AiBrains.TryGetValue(owner, out uint brain))
@@ -3483,7 +3482,7 @@ public sealed partial class HostSession
     /// <summary>같은 brain의 00414af0 초기 전략을 명시 재시도한다. 258 완료 여부를 반환한다.</summary>
     /// <param name="owner">초기화할 AI 소유자다.</param>
     /// <returns>258이 서 있으면 참이다.</returns>
-    /// <remarks>2026-11-19 0.650에서 R4-5 AI 초기화용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 462행의 InitializeAi다. 매 프레임 호출은 R6 틱 결선에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.650에서 R4-5 AI 초기화용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 462행의 InitializeAi다.</remarks>
     public bool InitializeAi(uint owner)
     {
         if (!AiBrains.TryGetValue(owner, out uint brain))
@@ -3654,7 +3653,7 @@ public sealed partial class HostSession
     /// <summary>Dais 가상표(패치 0x507950/CD 0x504090) 부모를 Dais 정기 본체에 분배하고 나머지는 이전 처리기로 넘긴다.</summary>
     /// <param name="fallback">Dais가 맡지 않는 부모의 기존 처리기다. 없으면 payload를 돌려준다.</param>
     /// <returns>같은 풀의 현재 가상표로 분배하는 처리기다.</returns>
-    /// <remarks>2026-11-23 0.895에서 R4-4 Dais 정기용으로 추가했다. 근거: cpppj client/RawCampaignSession.cpp 1766행의 typed 경로 Dais 분기다. 의식 공통 후처리·예약은 실제 장치를 쓰고 나머지는 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-23 0.895에서 R4-4 Dais 정기용으로 추가했다. 근거: cpppj client/RawCampaignSession.cpp 1766행의 typed 경로 Dais 분기다. 의식 공통 후처리·예약은 실제 장치를 쓴다.</remarks>
     private RegularHandler RegularHandlerWithDais(RegularHandler? fallback) => (sid, ev, count, payload) =>
     {
         if (_daisRegular is not null && _daisRegular.Handles(sid)) return _daisRegular.Handle(sid, ev, count, payload);
@@ -3674,7 +3673,7 @@ public sealed partial class HostSession
         return fallback?.Invoke(sid, ev, count, payload) ?? payload;
     };
 
-    /// <summary>Dais 정기 분배 장치를 세션에 연결한다. 의식 공통 후처리는 실제 장치를 쓰고 나머지는 R6에서 잇는다.</summary>
+    /// <summary>Dais 정기 분배 장치를 세션에 연결한다. 의식 공통 후처리는 실제 장치를 쓴다.</summary>
     /// <param name="types">같은 실제 TYPE 표다. 지형 Pop 장치와 같은 인스턴스여야 한다.</param>
     /// <exception cref="InvalidOperationException">Dais 정기 분배의 프로세스·프레임·해시·장소·공통 후처리 장치가 미연결이다.</exception>
     /// <exception cref="ArgumentException">Dais 정기 TYPE이 지형 Pop 장치와 다르다.</exception>
@@ -3854,13 +3853,13 @@ public sealed partial class HostSession
     /// <remarks>2026-11-25 1.034에서 WP-1 Cleanup 상위 설치용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3819행의 effects.cleanup.ritual이 쓰는 같은 templeRitual이다. 2026-12-13 2.022에서 Rune 생성·HP·소유자·배치·위치 음향을 실제 장치에 이었다.</remarks>
     public RawTempleRitual TempleRitual => _templeRitual ?? throw new InvalidOperationException("실제 세션 신전 의식 미연결");
 
-    /// <summary>같은 세션 Dais 사운드 서비스의 위치 음향 장치다. 바인딩 전에는 null이며 실제 장면 소리 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 사운드 서비스의 위치 음향 장치다. 바인딩 전에는 null이며 실제 장면 소리는 Game 계층이 묶는다.</summary>
     /// <remarks>2026-12-13 2.010에서 R4-4남음2 Dais 위치 음향 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3772행의 hooks playAt 조립이다.</remarks>
     private Action<float, float, string, uint>? _daisSoundAt;
 
     /// <summary>같은 세션 Dais 사운드 서비스의 위치 음향기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="sound">같은 위치에 같은 이름으로 재생하는 실제 장치다.</param>
-    /// <remarks>2026-12-13 2.010에서 R4-4남음2 Dais 위치 음향 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3772행의 hooks playAt 조립이다. 실제 장면 소리 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.010에서 R4-4남음2 Dais 위치 음향 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3772행의 hooks playAt 조립이다. 실제 장면 소리는 Game 계층이 묶는다.</remarks>
     public void BindDaisSoundAt(Action<float, float, string, uint> sound)
     {
         ArgumentNullException.ThrowIfNull(sound);
@@ -3877,18 +3876,18 @@ public sealed partial class HostSession
     /// <param name="y">재생할 Y 좌표다.</param>
     /// <param name="name">재생할 소리 이름이다.</param>
     /// <param name="loop">반복 값이다.</param>
-    /// <remarks>2026-12-13 2.010에서 R4-4남음2 Dais 위치 음향 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3772행의 hooks playAt 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유하며 실제 장면 소리 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.010에서 R4-4남음2 Dais 위치 음향 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3772행의 hooks playAt 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
     public void PlayDaisSoundAt(float x, float y, string name, uint loop)
     {
         ArgumentNullException.ThrowIfNull(name);
         (_daisSoundAt ?? throw new InvalidOperationException("Dais 위치 음향 미연결(R6)"))(x, y, name, loop);
     }
 
-    /// <summary>같은 세션 Dais 희생 종료 음성 장치다. 바인딩 전에는 null이며 실제 입력 명령 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 희생 종료 음성 장치다. 바인딩 전에는 null이며 실제 입력 명령은 Game 계층이 묶는다.</summary>
     /// <remarks>2026-12-13 2.011에서 R4-4남음2 Dais 희생 종료 음성 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 126행의 dais stopVoice 조립이다.</remarks>
     private Action<uint, uint, uint>? _daisStopVoice;
 
-    /// <summary>같은 세션 Dais 희생 안내 장치다. 바인딩 전에는 null이며 실제 Tell 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 희생 안내 장치다. 바인딩 전에는 null이며 실제 Tell은 Game 계층이 묶는다.</summary>
     /// <remarks>2026-12-13 2.013에서 R4-4남음2 Dais 희생 안내 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 130행의 dais chat 조립이다.</remarks>
     private Action<DaisChat>? _daisChatNotice;
 
@@ -3928,37 +3927,37 @@ public sealed partial class HostSession
     /// <summary>subscriber%3 테마 기술 TYPE이다(2026-12-24 DN 2.444).</summary>
     public uint LocalRankThemeType(uint theme) => GameAux.FortThemeTypeBoxes[checked((int)theme)].Value;
 
-    /// <summary>같은 세션 Dais 로컬 기술 획득 장치다. 바인딩 전에는 null이며 실제 게임 진입 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 로컬 기술 획득 장치다. 바인딩 전에는 null이며 실제 게임 진입 본체는 Game 계층이 묶는다.</summary>
     /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 134행의 dais localType 조립이다.</remarks>
     private Action<uint>? _daisLocalType;
 
-    /// <summary>같은 세션 Dais 의식 뒤 갱신 장치다. 바인딩 전에는 null이며 실제 게임 진입 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 의식 뒤 갱신 장치다. 바인딩 전에는 null이며 실제 게임 진입 본체는 Game 계층이 묶는다.</summary>
     /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 135행의 dais refreshLocal 조립이다.</remarks>
     private Action? _daisRefreshLocal;
 
-    /// <summary>같은 세션 Dais 비로컬 SP 변환 장치다. 바인딩 전에는 null이며 실제 저장소 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 비로컬 SP 변환 장치다. 바인딩 전에는 null이며 실제 저장소 본체는 Game 계층이 묶는다.</summary>
     /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 136행의 dais normalizeForeignSp 조립이다.</remarks>
     private Action<uint>? _daisNormalizeForeignSp;
 
-    /// <summary>같은 세션 Dais 비로컬 타입 획득 장치다. 바인딩 전에는 null이며 실제 장부 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 비로컬 타입 획득 장치다. 바인딩 전에는 null이며 실제 장부 본체는 Game 계층이 묶는다.</summary>
     /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 141행의 dais grantForeignType 조립이다.</remarks>
     private Action<uint, uint>? _daisGrantForeignType;
 
-    /// <summary>같은 세션 Dais 경로 종류 조회 장치다. 바인딩 전에는 null이며 실제 이동 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 경로 종류 조회 장치다. 바인딩 전에는 null이며 실제 이동 본체는 Game 계층이 묶는다.</summary>
     /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 114행의 dais processType 조립이다.</remarks>
     private Func<uint, uint>? _daisProcessType;
 
-    /// <summary>같은 세션 Dais 경로 메타 조회 장치다. 바인딩 전에는 null이며 실제 이동 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 경로 메타 조회 장치다. 바인딩 전에는 null이며 실제 이동 본체는 Game 계층이 묶는다.</summary>
     /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 115행의 dais pathMetadata 조립이다.</remarks>
     private Func<int, RawPathStartType>? _daisPathMetadata;
 
-    /// <summary>같은 세션 Dais 경로 막힘 정리 장치다. 바인딩 전에는 null이며 실제 겹침 정리 본체는 후속에서 잇는다.</summary>
-    /// <remarks>2026-12-13 2.019에서 R4-4남음2 Dais 경로 막힘 정리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3824~3825행의 startBlocked·arrivalBlocked 겹침 정리(Displace) 조립이다. 실제 겹침 정리 본체 연결은 후속에서 잇는다.</remarks>
+    /// <summary>같은 세션 Dais 경로 막힘 정리 장치다. 바인딩 전에는 null이며 실제 겹침 정리는 Game 계층이 묶는다.</summary>
+    /// <remarks>2026-12-13 2.019에서 R4-4남음2 Dais 경로 막힘 정리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3824~3825행의 startBlocked·arrivalBlocked 겹침 정리(Displace) 조립이다. 실제 겹침 정리는 Game 계층이 묶는다.</remarks>
     private Action<RawPathPoint, uint, uint>? _daisClearBlocked;
 
     /// <summary>같은 세션 Dais 희생 안내기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="notice">같은 Tell 래퍼에 실제 안내를 보내는 장치다.</param>
-    /// <remarks>2026-12-13 2.013에서 R4-4남음2 Dais 희생 안내 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 130행의 dais chat 조립이다. 실제 Tell 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.013에서 R4-4남음2 Dais 희생 안내 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 130행의 dais chat 조립이다. 실제 Tell은 Game 계층이 묶는다.</remarks>
     public void BindDaisChatNotice(Action<DaisChat> notice)
     {
         ArgumentNullException.ThrowIfNull(notice);
@@ -3972,7 +3971,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 Dais 희생 안내를 실행한다. 바인딩 전에는 명시 오류다.</summary>
     /// <param name="notice">실행할 희생 안내다.</param>
-    /// <remarks>2026-12-13 2.013에서 R4-4남음2 Dais 희생 안내 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 130행의 dais chat 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유하며 실제 Tell 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.013에서 R4-4남음2 Dais 희생 안내 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 130행의 dais chat 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
     public void NotifyDaisChat(DaisChat notice)
     {
         ArgumentNullException.ThrowIfNull(notice);
@@ -3993,7 +3992,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 Dais 로컬 기술 획득기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="learn">로컬 기술을 획득하는 실제 장치다.</param>
-    /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 134행의 dais localType 조립이다. 실제 게임 진입 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 134행의 dais localType 조립이다. 실제 게임 진입 본체는 Game 계층이 묶는다.</remarks>
     public void BindDaisLocalType(Action<uint> learn)
     {
         ArgumentNullException.ThrowIfNull(learn);
@@ -4007,7 +4006,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 Dais 로컬 기술을 획득한다. 바인딩 전에는 명시 오류다.</summary>
     /// <param name="type">획득할 기술 번호다.</param>
-    /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 134행의 dais localType 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유하며 실제 게임 진입 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 134행의 dais localType 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
     public void LearnDaisLocalType(uint type)
     {
         (_daisLocalType ?? throw new InvalidOperationException("Dais 로컬 기술 획득 미연결(R6)"))(type);
@@ -4015,7 +4014,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 Dais 의식 뒤 갱신기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="refresh">의식 뒤 전체 snapshot을 다시 만드는 실제 장치다.</param>
-    /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 135행의 dais refreshLocal 조립이다. 실제 게임 진입 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 135행의 dais refreshLocal 조립이다. 실제 게임 진입 본체는 Game 계층이 묶는다.</remarks>
     public void BindDaisRefreshLocal(Action refresh)
     {
         ArgumentNullException.ThrowIfNull(refresh);
@@ -4028,7 +4027,7 @@ public sealed partial class HostSession
     }
 
     /// <summary>같은 세션 Dais 의식 뒤 갱신을 실행한다. 바인딩 전에는 명시 오류다.</summary>
-    /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 135행의 dais refreshLocal 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유하며 실제 게임 진입 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.014에서 R4-4남음2 Dais 로컬 후처리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 135행의 dais refreshLocal 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
     public void RefreshDaisLocal()
     {
         (_daisRefreshLocal ?? throw new InvalidOperationException("Dais 의식 뒤 갱신 미연결(R6)"))();
@@ -4036,7 +4035,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 Dais 비로컬 SP 변환기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="normalize">현재 SP를 절삭해 실제 정책 setter로 넘기는 장치다.</param>
-    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 136행의 dais normalizeForeignSp 조립이다. 실제 저장소 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 136행의 dais normalizeForeignSp 조립이다. 실제 저장소 본체는 Game 계층이 묶는다.</remarks>
     public void BindDaisNormalizeForeignSp(Action<uint> normalize)
     {
         ArgumentNullException.ThrowIfNull(normalize);
@@ -4050,7 +4049,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 Dais 비로컬 SP를 변환한다. 바인딩 전에는 명시 오류다.</summary>
     /// <param name="owner">변환할 소유자 번호다.</param>
-    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 136행의 dais normalizeForeignSp 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유하며 실제 저장소 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 136행의 dais normalizeForeignSp 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
     public void NormalizeDaisForeignSp(uint owner)
     {
         (_daisNormalizeForeignSp ?? throw new InvalidOperationException("Dais 다른 SP 변환 미연결(R6)"))(owner);
@@ -4058,7 +4057,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 Dais 비로컬 타입 획득기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="grant">장부에 실제 기술 비트를 켜는 장치다.</param>
-    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 141행의 dais grantForeignType 조립이다. 실제 장부 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 141행의 dais grantForeignType 조립이다.</remarks>
     public void BindDaisGrantForeignType(Action<uint, uint> grant)
     {
         ArgumentNullException.ThrowIfNull(grant);
@@ -4073,7 +4072,7 @@ public sealed partial class HostSession
     /// <summary>같은 세션 Dais 비로컬 타입을 획득한다. 바인딩 전에는 명시 오류다.</summary>
     /// <param name="owner">획득할 소유자 번호다.</param>
     /// <param name="type">획득할 타입 번호다.</param>
-    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 141행의 dais grantForeignType 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유하며 실제 장부 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 비로컬 획득 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 141행의 dais grantForeignType 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
     public void GrantDaisForeignType(uint owner, uint type)
     {
         (_daisGrantForeignType ?? throw new InvalidOperationException("Dais 다른 타입 획득 미연결(R6)"))(owner, type);
@@ -4081,7 +4080,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 Dais 경로 종류 조회기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="lookup">TYPE별 이동 종류를 조회하는 실제 장치다.</param>
-    /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 114행의 dais processType 조립이다. 실제 이동 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 114행의 dais processType 조립이다.</remarks>
     public void BindDaisProcessType(Func<uint, uint> lookup)
     {
         ArgumentNullException.ThrowIfNull(lookup);
@@ -4096,7 +4095,7 @@ public sealed partial class HostSession
     /// <summary>같은 세션 Dais 경로 종류를 조회한다. 바인딩 전에는 명시 오류다.</summary>
     /// <param name="type">조회할 TYPE 번호다.</param>
     /// <returns>조회한 이동 종류 값이다.</returns>
-    /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 114행의 dais processType 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유하며 실제 이동 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 114행의 dais processType 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
     public uint FindDaisProcessType(uint type)
     {
         return (_daisProcessType ?? throw new InvalidOperationException("Dais Path 조회 미연결(R6)"))(type);
@@ -4104,7 +4103,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 Dais 경로 메타 조회기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="lookup">SID별 경로 속도를 조회하는 실제 장치다.</param>
-    /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 115행의 dais pathMetadata 조립이다. 실제 이동 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 115행의 dais pathMetadata 조립이다.</remarks>
     public void BindDaisPathMetadata(Func<int, RawPathStartType> lookup)
     {
         ArgumentNullException.ThrowIfNull(lookup);
@@ -4119,7 +4118,7 @@ public sealed partial class HostSession
     /// <summary>같은 세션 Dais 경로 메타를 조회한다. 바인딩 전에는 명시 오류다.</summary>
     /// <param name="sid">조회할 부모 번호다.</param>
     /// <returns>조회한 경로 시작 메타다.</returns>
-    /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 115행의 dais pathMetadata 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유하며 실제 이동 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.016에서 R4-4남음2 Dais 경로 조회 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 115행의 dais pathMetadata 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
     public RawPathStartType FindDaisPathMetadata(int sid)
     {
         return (_daisPathMetadata ?? throw new InvalidOperationException("Dais Path 메타 미연결(R6)"))(sid);
@@ -4127,7 +4126,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 Dais 경로 막힘 정리기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="clear">부모 위치·타입·소유자의 겹침을 정리하는 실제 장치다.</param>
-    /// <remarks>2026-12-13 2.019에서 R4-4남음2 Dais 경로 막힘 정리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3824~3825행의 startBlocked·arrivalBlocked 겹침 정리(Displace) 조립이다. 실제 겹침 정리 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.019에서 R4-4남음2 Dais 경로 막힘 정리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3824~3825행의 startBlocked·arrivalBlocked 겹침 정리(Displace) 조립이다.</remarks>
     public void BindDaisClearBlocked(Action<RawPathPoint, uint, uint> clear)
     {
         ArgumentNullException.ThrowIfNull(clear);
@@ -4143,7 +4142,7 @@ public sealed partial class HostSession
     /// <param name="point">정리할 부모 위치다.</param>
     /// <param name="type">정리할 부모 타입 번호다.</param>
     /// <param name="owner">정리할 부모 소유자 번호다.</param>
-    /// <remarks>2026-12-13 2.019에서 R4-4남음2 Dais 경로 막힘 정리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3824~3825행의 startBlocked·arrivalBlocked 겹침 정리(Displace) 조립이다. Dais 경로 갈고리와 검사가 같은 진입점을 공유하며 실제 겹침 정리 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.019에서 R4-4남음2 Dais 경로 막힘 정리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignSession.cpp 3824~3825행의 startBlocked·arrivalBlocked 겹침 정리(Displace) 조립이다. Dais 경로 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
     public void ClearDaisBlocked(RawPathPoint point, uint type, uint owner)
     {
         (_daisClearBlocked ?? throw new InvalidOperationException("Dais 경로 막힘 정리 미연결(R6)"))(point, type, owner);
@@ -4151,7 +4150,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 Dais 희생 종료 음성기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="voice">같은 입력 명령으로 cue를 정지하는 실제 장치다.</param>
-    /// <remarks>2026-12-13 2.011에서 R4-4남음2 Dais 희생 종료 음성 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 126행의 dais stopVoice 조립이다. 실제 입력 명령 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.011에서 R4-4남음2 Dais 희생 종료 음성 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 126행의 dais stopVoice 조립이다.</remarks>
     public void BindDaisStopVoice(Action<uint, uint, uint> voice)
     {
         ArgumentNullException.ThrowIfNull(voice);
@@ -4167,23 +4166,23 @@ public sealed partial class HostSession
     /// <param name="cue">정지할 cue 값이다.</param>
     /// <param name="first">함께 보낼 첫 값이다.</param>
     /// <param name="second">함께 보낼 둘째 값이다.</param>
-    /// <remarks>2026-12-13 2.011에서 R4-4남음2 Dais 희생 종료 음성 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 126행의 dais stopVoice 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유하며 실제 입력 명령 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.011에서 R4-4남음2 Dais 희생 종료 음성 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 126행의 dais stopVoice 조립이다. Dais 정기 갈고리와 검사가 같은 진입점을 공유한다.</remarks>
     public void StopDaisVoice(uint cue, uint first, uint second)
     {
         (_daisStopVoice ?? throw new InvalidOperationException("Dais 희생 종료 미연결(R6)"))(cue, first, second);
     }
 
-    /// <summary>같은 세션 Dais 의식 예약 장치다. 바인딩 전에는 null이며 실제 의식 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 의식 예약 장치다. 바인딩 전에는 null이다.</summary>
     /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 의식 Runtime 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다.</remarks>
     private Func<bool>? _daisRitualReserve;
 
-    /// <summary>같은 세션 Dais 의식 부착 장치다. 바인딩 전에는 null이며 실제 의식 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 의식 부착 장치다. 바인딩 전에는 null이다.</summary>
     /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 의식 Runtime 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다.</remarks>
     private Action<int, uint, float>? _daisRitualAdd;
 
     /// <summary>같은 세션 Dais 의식 예약을 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="reserve">의식 Regular 확보 여부를 돌려주는 실제 장치다.</param>
-    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 의식 Runtime 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다. 실제 의식 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 의식 Runtime 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다.</remarks>
     public void BindDaisRitualReserve(Func<bool> reserve)
     {
         ArgumentNullException.ThrowIfNull(reserve);
@@ -4205,7 +4204,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 Dais 의식 부착기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="attach">의식 Regular를 부착하는 실제 장치다.</param>
-    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 의식 Runtime 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다. 실제 의식 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.015에서 R4-4남음2 Dais 의식 Runtime 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다.</remarks>
     public void BindDaisRitualAdd(Action<int, uint, float> attach)
     {
         ArgumentNullException.ThrowIfNull(attach);
@@ -4267,17 +4266,17 @@ public sealed partial class HostSession
         _daisRitualAdd ??= AddSharedRitualBody;
     }
 
-    /// <summary>같은 세션 룬 의식 예약 장치다. 바인딩 전에는 null이며 실제 의식 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 룬 의식 예약 장치다. 바인딩 전에는 null이다.</summary>
     /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다. Dais 진입점과 같은 공유 슬롯을 쓴다.</remarks>
     private Func<bool>? _runeRitualReserve;
 
-    /// <summary>같은 세션 룬 의식 부착 장치다. 바인딩 전에는 null이며 실제 의식 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 룬 의식 부착 장치다. 바인딩 전에는 null이다.</summary>
     /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다. Dais 진입점과 같은 공유 슬롯을 쓴다.</remarks>
     private Action<int, uint, float>? _runeRitualAdd;
 
     /// <summary>같은 세션 룬 의식 예약을 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="reserve">의식 Regular 확보 여부를 돌려주는 실제 장치다.</param>
-    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다. 실제 의식 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다.</remarks>
     public void BindRuneRitualReserve(Func<bool> reserve)
     {
         ArgumentNullException.ThrowIfNull(reserve);
@@ -4299,7 +4298,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 룬 의식 부착기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="attach">의식 Regular를 부착하는 실제 장치다.</param>
-    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다. 실제 의식 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.030에서 R4-4 잔여 연결 룬 type 46 경로용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 92행의 rune reserveRegular·addRegular 조립이다.</remarks>
     public void BindRuneRitualAdd(Action<int, uint, float> attach)
     {
         ArgumentNullException.ThrowIfNull(attach);
@@ -4343,29 +4342,29 @@ public sealed partial class HostSession
         _runeRitualAdd ??= AddRegularRitualBody;
     }
 
-    /// <summary>같은 세션 Dais 지연 소리 사슬의 예약 장치다. 바인딩 전에는 null이며 실제 소리 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 지연 소리 사슬의 예약 장치다. 바인딩 전에는 null이다.</summary>
     /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.</remarks>
     private Func<bool>? _daisReserveSound;
 
-    /// <summary>같은 세션 Dais 지연 소리 사슬의 조회 장치다. 바인딩 전에는 null이며 실제 소리 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 지연 소리 사슬의 조회 장치다. 바인딩 전에는 null이다.</summary>
     /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.</remarks>
     private Func<string, uint, uint, uint>? _daisLoadSound;
 
-    /// <summary>같은 세션 Dais 지연 소리 사슬의 부착 장치다. 바인딩 전에는 null이며 실제 소리 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 지연 소리 사슬의 부착 장치다. 바인딩 전에는 null이다.</summary>
     /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.</remarks>
     private Func<int, uint, uint, uint, ulong>? _daisAttachSound;
 
-    /// <summary>같은 세션 Dais 지연 소리 사슬의 지연 시각 장치다. 바인딩 전에는 null이며 실제 소리 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 지연 소리 사슬의 지연 시각 장치다. 바인딩 전에는 null이다.</summary>
     /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.</remarks>
     private Action<ulong, double>? _daisSetSoundStart;
 
-    /// <summary>같은 세션 Dais 벽시계 장치다. 바인딩 전에는 null이며 실제 소리 본체는 후속에서 잇는다.</summary>
+    /// <summary>같은 세션 Dais 벽시계 장치다. 바인딩 전에는 null이다.</summary>
     /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.</remarks>
     private Func<double>? _daisWallSeconds;
 
     /// <summary>같은 세션 Dais 지연 소리 사슬의 예약기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="reserve">지연 소리 프로세스를 확보하는 실제 장치다.</param>
-    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다. 실제 소리 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.</remarks>
     public void BindDaisReserveSound(Func<bool> reserve)
     {
         ArgumentNullException.ThrowIfNull(reserve);
@@ -4387,7 +4386,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 Dais 지연 소리 사슬의 조회기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="load">이름으로 소리를 조회하는 실제 장치다.</param>
-    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다. 실제 소리 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.</remarks>
     public void BindDaisLoadSound(Func<string, uint, uint, uint> load)
     {
         ArgumentNullException.ThrowIfNull(load);
@@ -4413,7 +4412,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 Dais 지연 소리 사슬의 부착기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="attach">소리 프로세스를 부착하는 실제 장치다.</param>
-    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다. 실제 소리 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.</remarks>
     public void BindDaisAttachSound(Func<int, uint, uint, uint, ulong> attach)
     {
         ArgumentNullException.ThrowIfNull(attach);
@@ -4439,7 +4438,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 Dais 지연 소리 사슬의 지연 시각기를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="setStart">부착한 소리의 지연 시각을 쓰는 실제 장치다.</param>
-    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다. 실제 소리 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.</remarks>
     public void BindDaisSetSoundStart(Action<ulong, double> setStart)
     {
         ArgumentNullException.ThrowIfNull(setStart);
@@ -4462,7 +4461,7 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 Dais 벽시계를 빌린다. 바인딩 이후에도 매번 현재 값을 읽는다.</summary>
     /// <param name="clock">지연 소리에만 쓰는 실제 벽시계다.</param>
-    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다. 실제 소리 본체 연결은 후속에서 잇는다.</remarks>
+    /// <remarks>2026-12-13 2.012에서 R4-4남음2 Dais 지연 소리 결선용으로 추가했다. 근거: cpppj src/client/RawCampaignRitual.inc 101행의 DaisRegularHooks dais 조립이다.</remarks>
     public void BindDaisWallSeconds(Func<double> clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
@@ -4482,10 +4481,10 @@ public sealed partial class HostSession
         return (_daisWallSeconds ?? throw new InvalidOperationException("Dais 벽시계 미연결(R6)"))();
     }
 
-    /// <summary>Dais 정기 본체가 쓰는 실제 하위 효과다. 프레임 지정·삭제·공통 예약·손상·로컬 SP·위치 음향·희생 종료 음성·지연 소리·희생 안내·로컬 후처리·비로컬 획득 바인딩·진단 분배·자산 Damageable·소유자 갱신·사제 조회는 실제 장치를 쓰고 나머지는 R6에서 잇는다.</summary>
+    /// <summary>Dais 정기 본체가 쓰는 실제 하위 효과다. 프레임 지정·삭제·공통 예약·손상·로컬 SP·위치 음향·희생 종료 음성·지연 소리·희생 안내·로컬 후처리·비로컬 획득 바인딩·진단 분배·자산 Damageable·소유자 갱신·사제 조회 등을 세션의 장치에 잇는다. 연결하지 않은 장치는 호출 때 명시 오류를 낸다.</summary>
     /// <param name="reward">같은 세션 SP 저장소를 쓰는 실제 보상 본체다. 로컬 SP 획득이 같은 owner에 가산한다.</param>
     /// <param name="localOwner">로컬 SP를 받는 현재 전투 소유자다.</param>
-    /// <returns>프레임 지정·삭제·공통 예약·손상·로컬 SP·자산 Damageable은 실제 장치, 나머지는 명시 거부다.</returns>
+    /// <returns>세션의 현재 장치를 묶은 갈고리다.</returns>
     /// <remarks>2026-11-25 0.996에서 AddLocalSp를 실제 보상 가산으로 연결했다. 근거: cpppj o/RawDaisRegular.cpp 243~245행의 MakeDaisRegularHooks 패치 경로. 2026-12-13 2.025에서 Damageable을 세션 자산 정기 본체에 이었다. 근거: cpppj src/client/RawCampaignRitual.inc 116행의 dais damageable 조립이다. 2026-12-13 2.033에서 RefreshOwner를 사제 참여 갱신에, PriestExists를 사제 사망 판정에 이었다. 근거: cpppj src/client/RawCampaignRitual.inc 128~129행의 dais refreshOwner·priestExists 조립이다. PriestExists는 hook명과 달리 실제4922e0 사망 여부를 돌려주고 원본 호출부의 부정을 유지한다.</remarks>
     private DaisRegularHooks DaisRegularHooks(RawSquidReward reward, uint localOwner) => new()
     {
@@ -4537,7 +4536,7 @@ public sealed partial class HostSession
         return fallback?.Invoke(sid, ev, count, payload) ?? payload;
     };
 
-    /// <summary>Dude 정기 분배 장치를 세션에 연결한다. 이동·작업·거주 내부는 R6에서 잇는다.</summary>
+    /// <summary>Dude 정기 분배 장치를 세션에 연결한다. 이 분배의 이동·작업·거주 갈고리는 명시 거부한다.</summary>
     /// <param name="types">같은 실제 TYPE 표다. 지형 Pop 장치와 같은 인스턴스여야 한다.</param>
     /// <exception cref="InvalidOperationException">Dude 정기 분배의 프로세스 장치가 미연결이다.</exception>
     /// <exception cref="ArgumentException">Dude 정기 TYPE이 지형 Pop 장치와 다르다.</exception>
@@ -4600,7 +4599,7 @@ public sealed partial class HostSession
         _dudePostPop = body;
     }
 
-    /// <summary>Dude 정기 본체가 쓰는 실제 하위 효과다. 이동·작업·거주 내부는 R6에서 잇는다.</summary>
+    /// <summary>Dude 정기 본체가 쓰는 실제 하위 효과다. 이동·작업·거주는 명시 거부한다.</summary>
     /// <returns>프레임 지정·삭제는 실제 장치, 나머지는 명시 거부다.</returns>
     private DudeRegularHooks DudeRegularHooks() => new()
     {
@@ -4625,7 +4624,7 @@ public sealed partial class HostSession
     /// <param name="payload">전달 값이다.</param>
     /// <param name="fallback">선택된 조기 반환 이외의 이전 처리기다.</param>
     /// <returns>원문과 같은 반환 값이다.</returns>
-    /// <remarks>2026-11-19 0.629에서 R4-2 공장 정기 분배용으로 추가했다. 근거: cpppj client/RawSurfaceFactoryRegular.cpp 27~36행의 FactoryRegular 조립이다. 레벨은 현재 가상80 상위 3비트, 큰 착공·완성·플레어 효과는 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.629에서 R4-2 공장 정기 분배용으로 추가했다. 근거: cpppj client/RawSurfaceFactoryRegular.cpp 27~36행의 FactoryRegular 조립이다. 레벨은 현재 가상80 상위 3비트다.</remarks>
     private float RunFactoryRegularSession(int sid, uint @event, uint count, float payload, RegularHandler? fallback)
     {
         var hooks = new FactoryRegularHooks
@@ -4674,11 +4673,11 @@ public sealed partial class HostSession
         return WorldFrames[raw[RawSidPool.TypeOffset]].Run(unchecked((byte)('A' + level)));
     }
 
-    /// <summary>신전 슬롯의 타입 DWORD를 읽는다. 프레임 RUN은 실제 표에서, 충격음 토큰은 0으로 둔다.</summary>
+    /// <summary>신전 슬롯의 타입 DWORD를 읽는다. 프레임 RUN은 실제 표에서, 충격음 토큰은 음향 장치의 조회에서 읽는다(장치가 없으면 0).</summary>
     /// <param name="sid">조회할 슬롯 번호다.</param>
     /// <param name="offset">읽을 타입 DWORD 오프셋이다. 0x74·0x130·0x134만 쓴다.</param>
     /// <returns>해당 오프셋의 DWORD다.</returns>
-    /// <remarks>2026-11-19 0.622에서 R4-2 사원 Pop 파생용으로 추가했다. 근거: cpppj RawCampaignAssetBindings.cpp 162행의 typeDword 조립이다. 충격음 실제 재생은 R6 음향에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.622에서 R4-2 사원 Pop 파생용으로 추가했다. 근거: cpppj RawCampaignAssetBindings.cpp 162행의 typeDword 조립이다.</remarks>
     private uint TempleTypeDword(int sid, uint offset)
     {
         uint number = Pool.Slot(sid)[RawSidPool.TypeOffset];
@@ -4716,7 +4715,7 @@ public sealed partial class HostSession
 
     /// <summary>사원 전용 후처리 자산 본체를 빌려준다. 연결하기 전에는 예외다.</summary>
     /// <returns>지형 분배 Pop의 자산 갈고리로 등록한 본체다.</returns>
-    /// <remarks>2026-11-19 0.622에서 R4-2 사원 Pop 파생용으로 추가했다. 신전 종류만 분배가 열리며 다른 전용 파생은 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.622에서 R4-2 사원 Pop 파생용으로 추가했다. 신전 종류만 분배가 열리며 다른 전용 파생은 이 본체가 맡지 않는다.</remarks>
     public RawAssetPostPop RegionVortexPostPop => _vortexAssetPostPop ?? throw new InvalidOperationException("사원 자산 후처리 미연결");
 
     /// <summary>공장 정기 트리거 본체를 빌려준다. 연결하기 전에는 예외다.</summary>
@@ -4730,8 +4729,8 @@ public sealed partial class HostSession
     public IReadOnlyList<string> FactoryWarnings => _factoryWarnings;
 
     /// <summary>사원 전용 후처리가 요청한 충격음 횟수다.</summary>
-    /// <returns>연결 뒤 누적 횟수다. 실제 재생이 아니라 요청만 센다.</returns>
-    /// <remarks>2026-11-19 0.622에서 R4-2 사원 Pop 파생용으로 추가했다. Generate 범위의 실제 재생은 R6 음향에서 잇는다.</remarks>
+    /// <returns>연결 뒤 누적 횟수다. 재생은 별도 장치가 하며 이 값은 요청만 센다.</returns>
+    /// <remarks>2026-11-19 0.622에서 R4-2 사원 Pop 파생용으로 추가했다.</remarks>
     public uint RegionVortexSoundRequests => _vortexAssetSoundRequests;
 
     /// <summary>현재 좌표의 지면 지역 번호를 조회한다. 가상 Owner의 섬 번호와 같은 getter다.</summary>
@@ -4752,7 +4751,7 @@ public sealed partial class HostSession
 
     /// <summary>신전 가상 Owner가 요청한 생산 갱신 횟수다.</summary>
     /// <returns>연결 뒤 누적 횟수다.</returns>
-    /// <remarks>2026-11-19 0.621에서 추가했다. Generate 범위의 UI 갱신은 R6에서 잇는다.</remarks>
+    /// <remarks>2026-11-19 0.621에서 추가했다.</remarks>
     public uint RegionVortexRefreshes => _regionVortexRefreshes;
 
     /// <summary>신전 가상 Owner가 존재하지 않는 섬을 만나 보고한 진단이다.</summary>
@@ -4775,6 +4774,7 @@ public sealed partial class HostSession
         SetWorldObjectOwner(sid, player);
     }
 
+    /// <summary>월드 그래프를 다시 계산해 세션의 기록과 탐색 스택에 복사한다.</summary>
     public void RebuildWorldGraph(bool mode)
     {
         if (_worldGraph is null)
@@ -4788,6 +4788,7 @@ public sealed partial class HostSession
         {
             Graph.Records[index] = _worldGraph.Records[index];
         }
+        // 다시 계산한 그래프의 탐색 스택을 세션 쪽으로 옮긴다.
         for (int index = 0; index < Graph.Stack.Length; ++index)
         {
             Graph.Stack[index] = _worldGraph.FloodStack[index];
@@ -4823,14 +4824,14 @@ public sealed partial class HostSession
     }
 
     /// <summary>월드 적재의 로딩 깊이 공유 값이다. Territory·Money·Meta가 함께 읽고 쓴다.</summary>
-    /// <remarks>2026-11-12 0.437에서 월드 적재 드라이런용으로 추가했다. 실제 값 경로는 시작 흐름 단위에서 잇는다.</remarks>
+    /// <remarks>2026-11-12 0.437에서 월드 적재 드라이런용으로 추가했다.</remarks>
     private uint _worldLoadingDepth { get => _islandLoadingDepth.Value; set => _islandLoadingDepth.Value = value; }
 
     /// <summary>세션 저장소를 공유하는 섬 런타임 부모를 만든다. 호출자가 효과 묶음을 준다.</summary>
     /// <param name="islandHooks">섬 런타임의 거주 구역·진단 효과다.</param>
     /// <returns>세션 풀·기록·모드·목록·해시를 공유하는 섬 런타임이다.</returns>
-    /// <remarks>2026-11-12 0.452에서 섬 부모 조립용으로 추가했다. 지형 바인딩과 적재 본체가 같은 부모를 공유하는 방식은 다음 단위에서 잇는다.
-    /// 2026-11-12 0.477에서 세션 Player 기록을 묶었다(근거 cpppj RawCampaignOwnership.cpp 61행 islands.BindPlayerRecords: 소용돌이→섬 소유자→첫 지역 사슬이 같은 Player 기록을 읽고 쓴다). 단일 미션 +0x78 기록의 전제이며 호출 자체는 소용돌이 체인(R6)에서 잇는다.</remarks>
+    /// <remarks>2026-11-12 0.452에서 섬 부모 조립용으로 추가했다.
+    /// 2026-11-12 0.477에서 세션 Player 기록을 묶었다(근거 cpppj RawCampaignOwnership.cpp 61행 islands.BindPlayerRecords: 소용돌이→섬 소유자→첫 지역 사슬이 같은 Player 기록을 읽고 쓴다). 단일 미션 +0x78 기록의 전제다.</remarks>
     public RawIslandRuntime BuildIslands(IslandRuntimeHooks islandHooks)
     {
         ArgumentNullException.ThrowIfNull(islandHooks);
@@ -4865,8 +4866,8 @@ public sealed partial class HostSession
     /// <param name="playerHooks">Player 부모의 생성·공간 효과다.</param>
     /// <param name="loadHooks">적재 본체의 번역·설정·생성·카메라 효과다.</param>
     /// <returns>세션 풀·기록·핸들을 공유하는 적재 부모다.</returns>
-    /// <remarks>2026-11-12 0.437에서 월드 적재 드라이런용으로 추가했다. 덤프·시작 흐름 연결 없이 호출 순서만 기록한다.
-    /// 로컬 소유자는 세션 TemplateOwner를 읽으며, puzzlePiece·지역없음은 세션 장기 전역에서 잇는다(0.455).</remarks>
+    /// <remarks>2026-11-12 0.437에서 월드 적재 드라이런용으로 추가했다.
+    /// 로컬 소유자는 세션 TemplateOwner를 읽으며, puzzlePiece·지역없음은 세션 장기 전역에서 읽는다(0.455).</remarks>
     public RawCampaignWorldLoad BuildWorldLoad(
         IslandRuntimeHooks islandHooks,
         FortWorldLoadHooks territoryHooks,

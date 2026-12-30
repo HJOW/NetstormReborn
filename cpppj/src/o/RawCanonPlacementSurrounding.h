@@ -3,6 +3,7 @@
 #include "o/RawCanonPlacementPermission.h"
 #include "o/RawSquidNeighbors.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CanonSurfaceCursor, RawCanonSurfaceWalk, RawCanonPlacementSurrounding 형식이 있다.
 namespace netstorm::o {
 // 일반 타입·패턴 표면 순회 중 현재 위치와 대상이다.
 struct CanonSurfaceCursor {
@@ -23,6 +24,7 @@ public:
         std::span<const std::uint8_t> spots,Sid source); //실제 Squid 원천도 같은 flag8 커서/필터를 사용하며 float 좌표를 정수화하지 않는다.
     // 생성 직후 첫 결과와 이후 결과를 원본처럼 노출한다. 0 반환 뒤에는 종료 상태를 유지한다.
     Sid Current() const;
+    // 다음 표면 칸의 객체 SID로 커서를 옮겨 돌려준다. 끝나면 0을 계속 돌려준다.
     Sid Next();
     // 기계어 관찰과 지도 변경 검증에 사용할 실제 커서다.
     const CanonSurfaceCursor& State() const;

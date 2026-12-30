@@ -3,6 +3,7 @@
 #include "o/RiftType.h"
 #include <filesystem>
 
+// 실행 파일의 명령줄과 도구 실행을 맡는 네임스페이스다. 이 파일에는 InspectFrameBinding, InspectPriestAssets, InspectCanonPatterns 등 함수가 있다.
 namespace netstorm::app {
 // 판본별 SHP 메타데이터 전체와 실제 연결 객체의 프레임 변경/Renderer 영역 전달을 검사한다.
 void InspectFrameBinding(const std::filesystem::path& root,o::OriginalEdition edition);

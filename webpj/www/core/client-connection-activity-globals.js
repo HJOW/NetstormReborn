@@ -30,6 +30,7 @@ export class DoubleBox {
 
     // State 직접 저장의 64비트 전체를 같은 double 물리에서 읽고 쓴다.
     get bits() { return new DataView(this.#value.buffer).getBigUint64(0, true); }
+    // double 저장 영역에 64비트 정수 비트를 그대로 쓴다.
     set bits(next) { new DataView(this.#value.buffer).setBigUint64(0, next, true); }
 }
 

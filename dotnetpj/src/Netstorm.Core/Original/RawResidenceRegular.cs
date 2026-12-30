@@ -22,7 +22,7 @@ public sealed class ResidenceRegularHooks
     /// <summary>가상 소유자 지정의 실제 파생 분배다. 2026-11-19 0.635에서 추가했다.</summary>
     public Action<int, uint>? SetOwner { get; set; }
 
-    /// <summary>주민 사건의 실제 몸체다. L2 미션 경로에서는 도달하지 않으며 R6에서 잇는다. 2026-11-19 0.635에서 추가했다.</summary>
+    /// <summary>주민 사건의 실제 몸체다. 2026-11-19 0.635에서 추가했다.</summary>
     public Action<int>? Dude { get; set; }
 
     /// <summary>신전 종류의 현재 원소 값이다. 2026-11-19 0.635에서 추가했다.</summary>
@@ -63,7 +63,7 @@ public static class RawResidenceRegular
         return Read(pool.Slot(sid), 0) == ResidenceVtable;
     }
 
-    /// <summary>거주 구역 주민·장식·지면 테마 사건을 실행한다. 사건 2는 R6 주민 생성에서 잇는다.</summary>
+    /// <summary>거주 구역 주민·장식·지면 테마 사건을 실행한다. 사건 2(주민 생성)는 여기서 처리하지 않는다.</summary>
     /// <param name="pool">슬롯 풀이다.</param>
     /// <param name="hash">장식 finder가 읽는 공간 해시다.</param>
     /// <param name="types">타입 번호 순서의 타입 표다. 발자국을 읽는다.</param>

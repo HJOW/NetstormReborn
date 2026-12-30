@@ -97,17 +97,21 @@ report.launcher = executable;
 const arguments_ = ['--remote-debugging-port=0', '--remote-debugging-address=127.0.0.1'];
 if (process.platform === 'linux' && process.env.NETSTORM_TEST_LINUX_X11 === '1') arguments_.push('--ozone-platform=x11');
 report.arguments = arguments_;
+// 준비한 인수와 환경으로 배포 게임을 띄운다. Windows 밖에서는 분리 실행한다.
 const child = spawn(executable, arguments_, { env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: false, detached: process.platform !== 'win32' });
 let stderr = '', browser; // 대상의 진단과 자신의 CDP 세션만 소유한다.
+// 자식의 종료 결과나 실행 오류 중 먼저 일어난 것을 알려 주는 약속이다.
 const exited = new Promise((resolve) => { child.once('exit', (code, signal) => resolve({ code, signal })); child.once('error', (error) => resolve({ error: error.message })); });
 child.stdout.on('data', () => {}); // 가득 찬 stdout 파이프가 게임을 막지 않게 계속 소비한다.
 try {
+    // stderr에서 CDP 접속 주소가 나올 때까지 최대 60초 기다려 받는다.
     const endpoint = await new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(new Error('배포 게임 CDP 시작 시간 초과: ' + stderr)), 60000);
         child.stderr.on('data', (bytes) => { stderr = (stderr + bytes).slice(-32768); const found = /DevTools listening on (ws:\/\/[^\s]+)/u.exec(stderr); if (found) { clearTimeout(timer); resolve(found[1]); } });
         exited.then((result) => { clearTimeout(timer); reject(new Error('배포 게임 조기 종료: ' + JSON.stringify(result))); });
     });
     await waitForRenderer(endpoint, child); browser = await chromium.connectOverCDP(endpoint);
+    // 연결한 앱의 첫 게임 페이지이며 대기 시간을 90초로 늘린다.
     const page = browser.contexts()[0].pages()[0]; page.setDefaultTimeout(90000);
     page.on('pageerror', (error) => report.errors.push(error.stack ?? error.message)); page.on('console', (message) => { if (message.type() === 'error') report.errors.push(message.text()); });
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.locator('canvas:not([aria-hidden="true"])').click();
@@ -128,26 +132,33 @@ try {
     if (testEditor) { // 실제 preload→자기 최상위 main IPC→보호 workspace→순수 목록 모델을 확인한다.
         report.editor = { rejected: await page.evaluate(() => { try { window.netstormHost.editorCatalog.list({ path: '../outside.fort' }); return null; } catch (error) { return error.message; } }) };
         assert.match(report.editor.rejected, /허용하지 않은/u); assert.equal(fs.existsSync(path.join(userRoot, 'Editor')), false);
+        // 현재 맵을 IPC069로 지정해 처음 읽은 편집용 맵 목록이다.
         const first = await page.evaluate(() => window.netstormHost.editorCatalog.list({ current: 'IPC069' }));
         report.editor.first = { total: first.total, sample: first.rows.filter((row) => row.name.startsWith('IPC')).slice(0, 3).map((row) => row.name) };
         assert.ok(first.total >= 70); assert.equal(first.rows.filter((row) => /^IPC\d{3}$/u.test(row.name)).length, 70); assert.equal(first.rows.find((row) => row.name === 'IPC069').checked, true);
         fs.copyFileSync(path.join(root, '..', 'originals', 'd', 'TEST01.fort'), path.join(customDirectory, 'IPCLate.fort'));
+        // 파일을 하나 더 넣은 뒤, 갱신 없이 읽은 목록과 새로 읽은 목록을 비교한다.
         const cached = await page.evaluate(() => window.netstormHost.editorCatalog.list({ refresh: false })), fresh = await page.evaluate(() => window.netstormHost.editorCatalog.list({}));
         assert.equal(cached.total, first.total); assert.equal(fresh.total, first.total + 1); report.editor.counts = { first: first.total, cached: cached.total, fresh: fresh.total }; report.editor.selected = 'IPC069';
+        // 길이 정보가 잘못된 맵 파일을 만들어 목록 읽기의 오류 처리를 시험한다.
         const broken = path.join(customDirectory, 'IPCInvalidLength.fort'); fs.writeFileSync(broken, Buffer.from([70, 0, 255, 255]), { flag: 'wx' });
         report.editor.invalidFort = await page.evaluate(() => { try { window.netstormHost.editorCatalog.list({}); return null; } catch (error) { return error.message; } }); assert.match(report.editor.invalidFort, /섹션 길이.*IPCInvalidLength/u);
         assert.equal(path.dirname(broken), customDirectory); fs.unlinkSync(broken); // 이번에 만든 격리 시험의 단일 파일만 지운다.
+        // 잘못된 파일을 지운 뒤 목록이 정상으로 돌아오고 메인 메뉴에 남는지 확인한다.
         const recovered = await page.evaluate(() => ({ result: window.netstormHost.editorCatalog.list({}), state: window.netstorm.state })); assert.equal(recovered.result.total, fresh.total); assert.equal(recovered.state, 'mainMenu'); report.editor.recovered = true;
     }
     if (process.env.NETSTORM_TEST_EDITOR_UI === '1') {
         // 실제 메인 메뉴/대화상자의 포인터 입력으로 페이지를 넘긴다. ReadFort/새 편집 세션은 후속 검사의 범위다.
         await clickButton(page, korean ? '편집' : 'Edit');
         await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog?.menu?.columns));
+        // 편집 맵 목록 창의 행, 열, 위치, 화면 크기 등을 읽어 오는 함수이다.
         const snapshot = () => page.evaluate(() => { const app = window.netstorm, dialog = app._mainMenu.dialog; return { rows: dialog.menu.items.filter((row) => row.command?.name === 'ReadFort').map((row) => row.command.argument), columns: dialog.menu.columns.map((column) => column.items.length), bounds: { x: dialog.x, y: dialog.y, width: dialog.width, height: dialog.height }, screen: { width: app._layout.logicalWidth, height: app._layout.logicalHeight }, navigation: dialog.menu.items.filter((row) => row.command?.name === 'ScrollMapList').map((row) => ({ label: row.label.replaceAll('~o', ''), delta: row.command.argument })) }; });
         report.editorUI = { first: await snapshot(), pages: [] }; assert.equal(report.editorUI.first.rows.length, 50); assert.equal(report.editorUI.first.columns.length, 2);
         await page.screenshot({ path: path.join(output, 'edit-first.png') });
+        // 목록을 페이지로 넘기며 가장 최근에 읽은 화면 상태를 담는다.
         let current = report.editorUI.first;
         for (let step = 0; step < 30; step++) { // 수백 행의 마지막 페이지까지 실제 다음 행을 누른다.
+            // 다음 50행으로 가는 이동 행이며, 없으면 마지막 페이지이므로 반복을 끝낸다.
             const next = current.navigation.find((row) => row.delta === '50'); if (!next) break;
             await clickButton(page, next.label); await page.waitForFunction((old) => window.netstorm._mainMenu.dialog.menu.items.find((row) => row.command?.name === 'ReadFort').command.argument !== old, current.rows[0]); current = await snapshot(); assert.equal(current.rows.length, 50); report.editorUI.pages.push(current.rows);
         }
@@ -158,6 +169,7 @@ try {
         await clickButton(page, korean ? '편집' : 'Edit'); await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog?.menu)); assert.deepEqual((await snapshot()).rows, report.editorUI.first.rows); await clickButton(page, korean ? '취소' : 'Cancel'); await page.waitForFunction(() => window.netstorm._mainMenu.dialog === null);
         await page.evaluate(() => window.netstorm._applyDisplaySize(640, 480)); await page.waitForFunction(() => window.netstorm._layout.logicalWidth === 640);
         await clickButton(page, korean ? '편집' : 'Edit'); await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog?.menu?.slider));
+        // 640x480 화면의 목록 창을 읽어 창이 화면 안에 들어가는지 확인한다.
         report.editorUI.small = await snapshot(); const small = report.editorUI.small; assert.ok(small.bounds.y >= 0 && small.bounds.y + small.bounds.height <= small.screen.height);
         for (let step = 0; step < 20; step++) await page.mouse.wheel(0, 100); // 실제 휠 사건으로 아래 행/페이지 이동 행에 접근한다.
         await page.waitForFunction(() => { const slider = window.netstorm._mainMenu.dialog.menu.slider; return slider.position === slider.maximum - slider.page; }); await page.screenshot({ path: path.join(output, 'edit-640-scroll.png') });
@@ -167,10 +179,12 @@ try {
     report.favicon = await page.evaluate(async () => { const link = document.querySelector('link[rel="icon"]'); if (!link) throw new Error('favicon 연결 없음'); const response = await fetch(link.href); if (!response.ok) throw new Error('favicon 응답 실패'); return { url: link.href, bytes: Array.from(new Uint8Array(await response.arrayBuffer())) }; });
     assert.deepEqual(Buffer.from(report.favicon.bytes), fs.readFileSync(path.join(root, 'app', 'favicon.ico'))); delete report.favicon.bytes;
     if (process.platform === 'win32') { // 부모 검사만 Windows 창을 읽는다. 게임의 렌더러 권한은 늘리지 않는다.
+        // PowerShell 스크립트로 게임 창의 아이콘을 추출해 원본 아이콘과 비교한다.
         const icons = await promisify(execFile)('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(root, 'tools', 'window-icon.ps1'), '-TaskProcessId', String(child.pid), '-OutputDirectory', path.join(output, 'icons'), '-SourceIcon', path.join(root, 'app', 'favicon.ico')], { windowsHide: true, timeout: 30000, encoding: 'utf8' });
         report.icons = JSON.parse(icons.stdout);
     }
     if (process.platform === 'linux' && process.env.NETSTORM_TEST_LINUX_ICON === '1') { // 실제 X11/XWayland 창과 장식의 원본 아이콘을 부모 검사에서만 읽는다.
+        // Linux에서 Python 도구로 게임 창의 아이콘을 읽어 온다.
         const icons = await promisify(execFile)('python3', [path.join(root, 'tools', 'linux-window-icon.py'), String(child.pid), verified.executable, path.join(output, 'icons')], { timeout: 30000, encoding: 'utf8' });
         report.icons = JSON.parse(icons.stdout);
     }

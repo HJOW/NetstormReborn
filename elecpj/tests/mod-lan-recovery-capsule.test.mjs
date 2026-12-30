@@ -26,6 +26,7 @@ function validator(fixed) {
         return { succeeded: true, package: value, normalized };
     };
 }
+// 패키지 검증에 넘기는 신뢰된 API와 수학 구현의 시험용 식별 값이다.
 const TRUSTED = { api: 'trusted-api', math: 'trusted-math' };
 
 test('생성 계약: 식별·경로·고정 구성·seed·오류를 검증하고 위조 구성을 거부한다', () => {
@@ -60,6 +61,7 @@ test('고정 바이트: magic·버전·전투 ID·seed·경로·구성·패키�
     assert.deepEqual([...capsule.subarray(48, 48 + wire.length)], [...wire]);
     // digest는 본문의 SHA256이다.
     const body = capsule.subarray(0, capsule.length - 32), hex = modLanSha256(body);
+    // 캡슐 끝 32바이트가 본문의 SHA256과 같은지 바이트 단위로 확인한다.
     for (let index = 0; index < 32; index += 1) assert.equal(capsule[capsule.length - 32 + index], parseInt(hex.slice(index * 2, index * 2 + 2), 16));
     // 같은 입력을 두 번 고정하면 같은 바이트다.
     assert.deepEqual(encodeLanRecoveryCapsule({ routes: new LanBattleRoutes([[9, 80], [3, 81]]), frozen: fixed, battleId: 42, seed: 999, faultedIds: ['b'] }), capsule);
@@ -83,10 +85,12 @@ test('왕복: 빈 구성·단일·다중·오류 포함 캡슐이 같은 값으�
 test('해독 검증: 크기·magic·버전·digest·전투 ID·선언을 거부한다', () => {
     const fixed = frozen(['a']);
     const good = () => encodeLanRecoveryCapsule({ routes: new LanBattleRoutes([[1, 2]]), frozen: fixed, battleId: 42, seed: 5 });
+    // 정상 캡슐의 지정 위치 DWORD를 바꾸고 다이제스트를 다시 붙인 변형본을 만든다.
     const mutate = (at, value) => {
         const copy = good();
         new DataView(copy.buffer, copy.byteOffset, copy.byteLength).setUint32(at, value, true);
         const body = copy.subarray(0, copy.length - 32), hex = modLanSha256(body);
+        // 변형한 본문의 SHA256을 캡슐 끝 32바이트에 써 다이제스트 검사를 통과시킨다.
         for (let index = 0; index < 32; index += 1) copy[copy.length - 32 + index] = parseInt(hex.slice(index * 2, index * 2 + 2), 16);
         return copy;
     };
@@ -112,6 +116,7 @@ test('해독 검증: 크기·magic·버전·digest·전투 ID·선언을 거부�
 // 본문을 바꾼 뒤 digest를 다시 계산해 정규 검사가 digest 뒤를 보는지 확인한다.
 function refix(capsule) {
     const body = capsule.subarray(0, capsule.length - 32), hex = modLanSha256(body);
+    // 본문 SHA256을 다시 계산해 캡슐 끝 32바이트를 채운다.
     for (let index = 0; index < 32; index += 1) capsule[capsule.length - 32 + index] = parseInt(hex.slice(index * 2, index * 2 + 2), 16);
     return capsule;
 }
@@ -120,6 +125,7 @@ test('해독 검증: 경로·구성·패키지·오류·뒤따름을 거부한�
     const fixed = frozen(['a', 'b']);
     const context = () => ({ validatePackage: validator(fixed), trusted: TRUSTED });
     const encode = (faultedIds = ['a']) => encodeLanRecoveryCapsule({ routes: new LanBattleRoutes([[1, 2], [3, 4]]), frozen: fixed, battleId: 42, seed: 5, faultedIds });
+    // 두 경로와 오류 목록이 든 캡슐의 지정 위치 DWORD를 바꾸고 다이제스트를 고쳐 돌려준다.
     const mutate = (at, value) => {
         const copy = encode();
         new DataView(copy.buffer, copy.byteOffset, copy.byteLength).setUint32(at, value, true);

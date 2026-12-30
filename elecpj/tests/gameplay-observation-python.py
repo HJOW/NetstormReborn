@@ -106,6 +106,7 @@ class GameplayObservationTests(unittest.TestCase):
             manifest = json.loads((base / "output/manifest.json").read_bytes())
             self.assertTrue(manifest["gameplayGlobals"])
             for role in ["host", "peer", "remote"]:  # 보존된 여섯 요청의 원문 결합과 해시를 다시 확인한다.
+                # 역할별 시작·안정화 요청의 원문을 결합해 해시를 확인한다.
                 for label in ["begin", "settled"]:
                     combined = b"".join(gzip.decompress((base / "output" / f"{role}.{label}{suffix}.tsv.gz").read_bytes()) for suffix in ["", ".globals", ".gameplay"])
                     self.assertEqual(hashlib.sha256(combined).hexdigest(), manifest["clientGlobalsRequests"][role][label]["sha256"])

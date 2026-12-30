@@ -4,7 +4,7 @@ using Netstorm.Client.Scripting;
 // 원문 PE의 정적 say와 인접 명령표를 같은 Client 수명으로 보관한다.
 namespace Netstorm.Client;
 
-/// <summary>분배의00557db4/00557df0 데이터다. 실제 Dispatch 본체는 후속 호출자에서 연결한다.</summary>
+/// <summary>분배의00557db4/00557df0 데이터다.</summary>
 public sealed class DotCommandDispatchState
 {
     /// <summary>실패 출력도 다시 읽는 기본 명령 슬롯의 최초0이다.</summary>

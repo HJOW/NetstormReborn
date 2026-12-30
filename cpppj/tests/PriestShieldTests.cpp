@@ -2,6 +2,7 @@
 #include "RawSceneSupport.h"
 #include "o/RawPriestShield.h"
 
+// 이 파일 안에서만 쓰는 도우미다: ShieldScene.
 namespace {
 using namespace netstorm::test::rawscene;
 // 각 PE 독립 관찰 수·새 자산 입력 번호·소리 조회 반환값이다.

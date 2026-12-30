@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFencePostPop 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: ReadFence, WriteFence, NeedFence 등.
 namespace {
 constexpr std::uint32_t kFenceVtable=0x00509470; // PATCH 썬 바리케이드 생성자의 실제 가상 주소다.
 // 비정렬 DWORD를 읽으며 원본 포인터를 호스트 주소로 실행하지 않는다.

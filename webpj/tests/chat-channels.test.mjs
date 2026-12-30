@@ -42,6 +42,7 @@ function chatInput(scene) {
         const record = bytes.subarray(index * 48, (index + 1) * 48);
         record.fill(65 + (index % 26), 0, 40);
         const name = 'OldName';
+        // 채팅 기록의 이름 자리에 이전 이름 글자들을 써 넣는다.
         for (let position = 0; position < name.length; position += 1) record[position] = name.charCodeAt(position);
         record[7] = 0;
         record[40] = (index * 13 + 0x95) & 0xff;
@@ -79,6 +80,7 @@ function applyObservation(expected, changes) {
 // 자기/0/-1/음수 식별자·만료 flags·이름 경계·기존/신규/가득 찬 100기록을 실제 PE 출력과 비교한다.
 test('RawChatChannels: 원본10.78 Add/Clear 2448행', { skip: !rows && '원본 fixture 없음' }, () => {
     let compared = 0;
+    // kind 로 시작하는 머리 행을 빼고 관측 행마다 채팅 채널 동작을 대조한다.
     for (const row of rows) {
         if (row[0] === 'kind') continue;
         assert.equal(row.length, 9);
@@ -162,6 +164,7 @@ test('RawChatChannels: resetOccupied와 이름 정제 경계', () => {
     assert.notDeepEqual(emptyRow, staleEmpty);
     channels.resetOccupied();
     assert.deepEqual(records.slice(0, 48), emptyRow, '빈 기록의 stale 값은 유지');
+    // 0번을 뺀 나머지 점유 기록이 모두 0 으로 반납됐는지 확인한다.
     for (let index = 1; index < 100; index += 1) assert.ok(records.subarray(index * 48, (index + 1) * 48).every((byte) => byte === 0), `점유 기록 ${index} 반납`);
     // 금지 문자만 있는 이름은 Cheat<하위 BYTE> 로 대체된다.
     const fresh = chatInput(0);

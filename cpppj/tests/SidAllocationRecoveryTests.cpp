@@ -130,6 +130,7 @@ TEST_CASE(SidAllocationRecovery_ReclaimPinsBindingUntilSynchronousReturn) { // �
 
 namespace { //CD 고유 입력은 PATCH와 같은 체크섬만 공유하며 진단/회수 의미를 분리한다.
 constexpr std::uint32_t kCdRecoveryCapacity=14005; //원문 CD predictable 시작 뒤 네 슬롯을 가진 합법 입력 크기다.
+// CD 판의 SID 회수 검사에 쓰는 입력 장면이다.
 struct CdRecoveryScene {
     std::uint32_t mode,flags; //명시 원문 입력과 Allocate의 두 비트다.
     bool server,boss; //진단 뒤 현재값을 다시 읽는 서로 다른 권한 주소다.

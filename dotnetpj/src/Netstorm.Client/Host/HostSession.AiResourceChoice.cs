@@ -1,5 +1,6 @@
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // AI 자원 선택(간헐천·포획 운반자·끊긴 목록)을 같은 실제 중심·그래프·내용물에 연결한다.

@@ -4,7 +4,9 @@
 #include "client/VFXDraw.h"
 #include <vector>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpTexturePass 형식이 있다.
 namespace netstorm::client {
+// 창 배경의 표시 비트를 모은 네임스페이스다. 이 파일에는 kTexture, kSolid, kChecker 등 값이 있다.
 namespace GumpBackgroundFlags {
 inline constexpr std::uint32_t kTexture=0x02000000; // 질감 경로 선택. PlanGumpBackground는 이 경로만 계획한다.
 inline constexpr std::uint32_t kSolid=0x04000000; // 단색 fill 경로다. texture보다 우선하며 낮은 BYTE가 색 번호다.

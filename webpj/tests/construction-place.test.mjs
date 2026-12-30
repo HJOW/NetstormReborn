@@ -46,6 +46,7 @@ function inputFrames(profile) {
     const base = profile === 2 ? 0x80 : 0;
     // 방향 글자 A~P마다 번호 0~10과 품질 플래그 프레임 둘을 둔다.
     for (let side = 65; side <= 80; side += 1) {
+        // 방향 글자마다 번호 0~10의 프레임 코드를 기본 플래그로 추가한다.
         for (let number = 0; number <= 10; number += 1) codes.push({ side, variant: 80, number, flags: base });
         if (profile !== 3) {
             codes.push({ side, variant: 80, number: 11, flags: base | 0x20 });
@@ -59,6 +60,7 @@ function inputFrames(profile) {
 
 // 배치 전 void 슬롯 입력이다. 0=0으로 채움, 1=0xff로 채움, 2=위치마다 다른 값. 상태는 void 를 켜고 free 를 끈다. (2026-11-09 WB04-E138)
 function fillSlot(raw, profile, type) {
+    // 입력 종류에 따라 슬롯 바이트를 0, 0xff, 위치별 무늬 중 하나로 채운다.
     for (let index = 0; index < raw.length; index += 1) raw[index] = profile === 0 ? 0 : profile === 1 ? 0xff : (index * 37 + 11) & 0xff;
     put(raw, 0, VTABLE);
     raw[10] = type & 0xff;
@@ -78,6 +80,7 @@ function playerFlags(player, flagged) {
 
 // 타입·프레임·전역·경계를 행마다 다시 준비하는 재생 장면이다. (2026-11-09 WB04-E138)
 class Scene {
+    // 건설 배치 재생에 쓰는 풀·타입·프레임·전역 상태를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.types = Array.from({ length: 188 }, () => ({ cost: 0, maxHitPoints: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, group: 0 }));
@@ -93,7 +96,9 @@ class Scene {
 
     // 한 타입의 레코드와 프레임 표, 제단 HP, 전역 입력을 실행기의 setup 과 같게 준비한다. (2026-11-09 WB04-E138)
     prepare(type, cost, flags1, flags2, maxHp, altarHp, defaultFrame, frameProfile, local, blocked, server, authority, shown, flagged, life) {
+        // 모든 TYPE 레코드의 비용·HP·플래그·발자국을 0 으로 초기화한다.
         for (const record of this.types) Object.assign(record, { cost: 0, maxHitPoints: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, group: 0 });
+        // 모든 TYPE 의 프레임 표를 비운다.
         for (const meta of this.frames) Object.assign(meta, { frames: [], defaultFrame: 0 });
         this.events = [];
         const record = this.types[type];
@@ -195,6 +200,7 @@ test('배치: 원본 10.78 관측 1778행(Place·Charge·Refund·Reject·Money·
 test('배치: 풀 불일치·필수 경계 누락을 거부하고 서버 번호·SID 개수 불일치는 효과 전에 거부한다', () => {
     const scene = new Scene();
     scene.prepare(PLAIN, floatToBits(250), 0x10, 0, 120, 0, 3, 0, 1, false, true, true, false, false, 5);
+    // 필수 훅을 하나씩 없애면 건설 배치 생성이 거부되는지 확인한다.
     for (const name of ['take', 'notifySurface', 'setOwner', 'pop', 'sendMoney', 'storedSp', 'addLocalSp', 'addPlayerSp', 'format', 'tellOthers', 'tellPlayer', 'tell', 'sendReject']) {
         assert.ok(throws(() => scene.place({ ...scene.hooks(), [name]: undefined })), name);
     }
@@ -219,11 +225,13 @@ test('배치: 풀 불일치·필수 경계 누락을 거부하고 서버 번호�
 
 // 값형 요청을 실제 wire 경로로 돌려 typed 경로와 같은 입력에서 효과·슬롯을 비교한다. (2026-11-09 WB04-E138)
 function runBoth(v) {
+    // 같은 입력으로 준비한 장면과 SID 목록을 새로 만드는 도우미이다.
     const make = () => {
         const scene = new Scene();
         scene.prepare(v[0], v[8], v[19], v[20], v[21], v[22], v[23], v[18], v[6], v[7] !== 0, v[10] !== 0, v[11] !== 0, v[12] !== 0, v[13] !== 0, v[24]);
         scene.money = v[9];
         const sids = [];
+        // 입력한 조각 수만큼 void 상태 슬롯을 준비하고 SID 를 모은다.
         for (let index = 0; index < v[25]; index += 1) {
             sids.push(sidOf(v[16], index));
             fillSlot(scene.pool.physical(sids[index]), v[17], v[0]);

@@ -5,7 +5,9 @@
 #include <cstring>
 #include <stdexcept>
 #include <utility>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCursorRange, CursorRangeProcess 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, U, I 등.
 namespace {
 constexpr std::uint32_t kRangeVtable=0x50c498,kBaseVtable=0x5019ec; // 비교용 원본 주소이며 호스트 함수 포인터가 아니다.
 // 선택된 실제 효과만 요구하며 빈 경계로 동작을 생략하지 않는다.

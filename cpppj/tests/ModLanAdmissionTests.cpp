@@ -35,7 +35,9 @@ std::shared_ptr<const ModLanSnapshot> FrozenBattle(bool empty=false){
 // 선언 차이가 있는 정규 구성을 만들며 guest를 평가하지 않는다.
 ModLanOffer Other(int kind){auto offer=Offer();if(kind==0)return Offer(true);auto wire=EncodeModLanConfig(offer.config);const auto old=offer.config.packages[0]; // 유효 digest를 다시 계산하도록 공통 본문의 값만 바꾼다.
     if(kind==1){const auto before=std::vector<std::uint8_t>{'1','.','0','.','0'};const auto found=std::search(wire.begin(),wire.end()-32,before.begin(),before.end());if(found==wire.end()-32)throw std::runtime_error("Version vector missing");*found='2';}
+    // 종류에 따라 해시 32바이트를 다른 값으로 바꿔 불일치 제안을 만든다.
     else {const auto target=kind==2?old.sha256:offer.config.runtimeSha256;std::vector<std::uint8_t> bytes;for(std::size_t at=0;at<64;at+=2)bytes.push_back(static_cast<std::uint8_t>(std::stoul(target.substr(at,2),nullptr,16)));const auto found=std::search(wire.begin(),wire.end()-32,bytes.begin(),bytes.end());if(found==wire.end()-32)throw std::runtime_error("Hash vector missing");std::fill(found,found+32,0x11);}
+    // 변조한 본문에서 digest를 다시 계산해 끝 32바이트에 써 넣는다.
     const auto digest=ModLanSha256({reinterpret_cast<const char*>(wire.data()),wire.size()-32});for(std::size_t at=0;at<32;++at)wire[wire.size()-32+at]=static_cast<std::uint8_t>(std::stoul(digest.substr(at*2,2),nullptr,16));offer.config=DecodeModLanConfig(wire);return offer;
 }
 // 실제 send/recv 한 번의 결과만 모사하며 버퍼 소유권을 섞지 않는다.

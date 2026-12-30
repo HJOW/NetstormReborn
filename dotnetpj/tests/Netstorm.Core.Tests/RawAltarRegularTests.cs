@@ -5,6 +5,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawAltarRegularTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 0044a5e0 제단 분기의 실제 장치 호출과 반환 payload를 검사한다.
@@ -40,6 +41,7 @@ public sealed class RawAltarRegularTests
         private static RiftTypeFrames Pattern(string pattern)
         {
             var codes = new List<RiftFrameCode>();
+            // 무늬의 글자마다 프레임 코드를 만든다.
             for (int index = 0; index < pattern.Length; index++) codes.Add(new RiftFrameCode((byte)pattern[index], (byte)'P', (byte)(index + 1), 0));
             return new RiftTypeFrames(codes);
         }
@@ -48,6 +50,7 @@ public sealed class RawAltarRegularTests
         public Scene()
         {
             Frames = [new RiftTypeFrames([]), Pattern("A"), Pattern("A"), Pattern("A")];
+            // SID 5, 6, 7을 차례로 할당한다.
             foreach (int sid in new[] { 5, 6, 7 }) Assert.Equal(sid, Pool.Allocate(SidAllocation.Client));
         }
 

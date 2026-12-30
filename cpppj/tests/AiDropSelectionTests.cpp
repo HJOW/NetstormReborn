@@ -4,6 +4,7 @@
 #include <limits>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DropSelectionScene.
 namespace {
 // 같은 실제 본체/후보 압축·공용 난수와 명시 기술 getter를 준비한다.
 struct DropSelectionScene {

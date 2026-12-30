@@ -17,10 +17,13 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), r
 const { chromium } = require('playwright'), executablePath = createRequire(path.join(root, 'package.json'))('electron'), { OptionsFileStore } = createRequire(import.meta.url)('../main/options-file-store.js');
 // 처음 받은 소스에서도 기본 결과 디렉터리의 부모가 있어야 한다.
 fs.mkdirSync(path.join(root, 'out'), { recursive: true });
+// 결과 폴더를 정하고 실행할 수 있는 전체 종료 검사 경우의 이름을 나열한다.
 const output = path.resolve(process.argv[2] || fs.mkdtempSync(path.join(root, 'out/quit-'))), allCases = ['en-main', 'ko-main', 'en-mission', 'ko-mission', 'native-close', 'native-app', 'en-reset', 'ko-reset'];
+// 환경 변수로 고른 검사 경우만 돌리며, 지정하지 않으면 전체를 돈다.
 const cases = (process.env.NETSTORM_QUIT_CASES || allCases.join(',')).split(',');
 // 해상도 검사는 같은 실제 PID/모드 준비/창 닫기 드라이버를 재사용하되 기본 종료8경우와 구분한다.
 assert.ok(cases.length && cases.every((id) => [...allCases, 'en-display', 'ko-display', 'en-fullscreen', 'ko-fullscreen'].includes(id))); fs.mkdirSync(output, { recursive: true });
+// 검사 결과를 경우별로 모으는 보고서 객체이다.
 const report = { output, cases: [] };
 
 // Node inspector 없이 제품 진입점을 실행하는 임시 검사 부트스트랩이다. 두 고정 닫기 명령만 부모의 로컬 pipe에서 받는다.
@@ -123,12 +126,15 @@ async function selectResolution(page, width, height, mission) {
 
 // 선택한 각 정상 종료 경로를 새 프로세스에서 실행하고 같은 루트의 새 프로세스로 저장값을 다시 읽는다.
 for (const id of cases) {
+    // 이번 경우의 오류와 종료 사건 기록, 사용자 폴더, 시험 언어를 정한다.
     const record = { id, errors: [], endEvents: [] }, userRoot = path.join(output, id, 'UserData'), language = id.startsWith('ko') ? 'korean' : 'english';
     report.cases.push(record); fs.mkdirSync(path.dirname(userRoot), { recursive: true });
     assert.equal(fs.existsSync(userRoot), false, '기존 검사 결과를 덮지 않도록 새 결과 폴더를 지정하십시오.');
+    // 이번 경우의 사용자 폴더에 게임과 같은 코덱으로 설정을 쓰는 저장소를 연다.
     const store = new OptionsFileStore(userRoot, { codec });
     store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0, language: language === 'korean' ? 2 : 1 } }));
     if (id.endsWith('reset')) store.setItem('netstorm.mods.v0', JSON.stringify({ version: 1, mods: [{ package: packageText, enabled: false, lastError: null }] }));
+    // 검사 중 실행한 Electron 앱과 페이지의 참조다.
     let application, page;
     try {
         application = await launch(userRoot, record);
@@ -141,6 +147,7 @@ for (const id of cases) {
         if (id.endsWith('fullscreen')) {
             // 실제 Options 진입은 마우스로, 전환은 원문 Alt+Enter로 수행한다. 목표 수행/승리 조작은 없다.
             const preview = async () => { await clickLabel(page,'Options');await clickLabel(page,await page.evaluate(()=>window.netstorm._resources.translate('Direct Draw / Full Screen')));await page.waitForFunction(()=>window.netstormHost.screenMode.read().fullScreen&&window.netstormHost.screenMode.read().preview&&window.netstorm._mainMenu.dialog?.buttons.length===2); };
+            // 전체화면 확인을 거절할 때 파일이 안 바뀌는지 비교하려고 설정 파일을 읽어 둔다.
             const before=fs.readFileSync(path.join(userRoot,'Saves/options.cfg'));
             await preview();record.confirmText=await page.evaluate(()=>window.netstorm._mainMenu.dialog.content.styleText);assert.deepEqual(fs.readFileSync(path.join(userRoot,'Saves/options.cfg')),before);
             await clickLabel(page,await page.evaluate(()=>window.netstorm._mainMenu.dialog.buttons[1].label));await page.waitForFunction(()=>!window.netstormHost.screenMode.read().fullScreen&&!window.netstorm._mainMenu.dialog);
@@ -160,14 +167,17 @@ for (const id of cases) {
                 const dimensions=await page.evaluate(()=>({width:window.innerWidth,height:window.innerHeight}));
                 await page.mouse.move(dimensions.width/2,dimensions.height/2);
                 await page.waitForFunction(()=>window.netstorm._clientPaletteScreen.flags===window.netstormHost.screenMode.read().flags&&Boolean(document.querySelector('[data-netstorm="software-cursor"]')));
+                // 저장된 전체화면 작업 플래그 값이며 F12 전환 뒤에도 유지되는지 비교한다.
                 const stored=store.getScreenMode().workingFullScreenFlags;
                 await page.keyboard.press('F12');await page.waitForFunction(()=>!(window.netstorm._clientPaletteScreen.flags&64)&&!document.querySelector('[data-netstorm="software-cursor"]'));assert.equal(store.getScreenMode().workingFullScreenFlags,stored);
                 await page.keyboard.press('F12');await page.waitForFunction(()=>Boolean(window.netstorm._clientPaletteScreen.flags&64)&&Boolean(document.querySelector('[data-netstorm="software-cursor"]')));
                 await page.screenshot({path:path.join(output,id,'software-cursor.png')});
+                // 마우스를 화면 끝으로 옮기기 전의 카메라 x 위치이다.
                 const before=await page.evaluate(()=>window.netstorm._clientGameplay.camera().snapshot().pixels.x);
                 await page.mouse.move(dimensions.width-1,dimensions.height/2);await page.waitForFunction((x)=>window.netstorm._clientGameplay.camera().snapshot().pixels.x>x,before);
                 record.edge=await page.evaluate(()=>({camera:window.netstorm._clientGameplay.camera().snapshot().pixels.x,pointer:{...window.netstorm._input.pointer},screen:window.netstorm._clientPaletteScreen.flags}));
                 await page.mouse.move(dimensions.width/2,dimensions.height/2);await page.waitForTimeout(250);
+                // 마우스를 가운데로 옮긴 뒤의 카메라 x 위치이며 더 움직이지 않는지 확인한다.
                 const stopped=await page.evaluate(()=>window.netstorm._clientGameplay.camera().snapshot().pixels.x);await page.waitForTimeout(750);assert.equal(await page.evaluate(()=>window.netstorm._clientGameplay.camera().snapshot().pixels.x),stopped);
                 await page.evaluate(()=>window.netstorm._settings.set('edgeScroll',0));await page.mouse.move(0,dimensions.height/2);await page.waitForTimeout(750);assert.equal(await page.evaluate(()=>window.netstorm._clientGameplay.camera().snapshot().pixels.x),stopped);
                 await page.mouse.move(dimensions.width/2,dimensions.height/2);await page.evaluate(()=>window.netstorm._settings.set('edgeScroll',1));record.inputOk=true;
@@ -178,6 +188,7 @@ for (const id of cases) {
             // 일반7개 항목을 같은 프로세스에 적용하며 해상도 변경으로 종료하지 않는지 확인한다.
             for (const [width,height] of [[640,480],[800,600],[1024,768],[1280,720],[1280,800],[1280,960],[1280,1024]]) {
                 await selectResolution(page,width,height,false); assert.equal(application.child.exitCode,null);
+                // 해상도 선택 뒤의 논리 크기, 창 크기, 대화창 유무, 선택 표시를 읽는다.
                 const state=await page.evaluate(()=>{const app=window.netstorm;return{width:app._layout.logicalWidth,height:app._layout.logicalHeight,window:[window.innerWidth,window.innerHeight],dialog:Boolean(app._mainMenu.dialog),checked:app._displayResolutions().filter((size)=>size.checked)};});
                 assert.equal(state.dialog,false);assert.equal(state.checked.length,1);assert.equal(state.checked[0].width,width);assert.equal(state.checked[0].height,height);
                 assert.deepEqual(store.getDisplay(),{width,height});record.sizes.push(state);
@@ -193,6 +204,7 @@ for (const id of cases) {
                 assert.equal(await page.evaluate(()=>window.netstorm._campaignWorld===window.__displayWorld&&window.netstorm._campaignWorld.session()===window.__displaySession),true);
             }
             record.missionPreserved=true; await page.screenshot({path:path.join(output,id,'mission-1280x720.png')});
+            // 전체화면 확인을 거절할 때 파일이 안 바뀌는지 비교하려고 설정 파일을 읽어 둔다.
             const before=fs.readFileSync(path.join(userRoot,'Saves/options.cfg'));
             assert.equal(await page.evaluate(()=>{try{window.netstormHost.display.apply(1920,1080);return false;}catch{return true;}}),true);
             assert.deepEqual(fs.readFileSync(path.join(userRoot,'Saves/options.cfg')),before);
@@ -201,6 +213,7 @@ for (const id of cases) {
             application=await launch(userRoot,record);page=await start(application,record);
             record.restarted=await page.evaluate(()=>({width:window.netstorm._layout.logicalWidth,height:window.netstorm._layout.logicalHeight,volume:window.netstorm._settings.get('soundVolume'),progress:window.netstorm._progress.get('DoneElectronQuitProbe')}));
             assert.deepEqual(record.restarted,{width:1280,height:720,volume:3,progress:'1'});
+            // 저장값을 확인한 앱의 창을 닫아 종료 코드 0으로 끝나는지 확인한다.
             const closed=exited(application);await closeNative(application,'close-window');assert.equal((await closed).code,0);await application.browser.close();application=null;
             assert.deepEqual(record.errors,[]);record.ok=true;continue;
         } else if (id.endsWith('reset')) {
@@ -212,6 +225,7 @@ for (const id of cases) {
             record.cancelled = await page.evaluate(() => ({ volume: window.netstorm._settings.get('soundVolume'), progress: window.netstorm._progress.get('DoneElectronQuitProbe'), mods: window.netstorm._mods.store.list().length }));
             assert.deepEqual(record.cancelled, { volume: 3, progress: '1', mods: 1 });
             await clickLabel(page, 'Options'); await clickLabel(page, reset); await page.waitForFunction(() => window.netstorm._mainMenu.dialog?.buttons.length === 2);
+            // 초기화를 승인하면 앱이 스스로 정상 종료하는지 기다려 확인한다.
             const ending = exited(application); await clickLabel(page, accept); record.exit = await ending; assert.equal(record.exit.code, 0);
             await application.browser.close(); application = null;
             assert.equal(fs.statSync(path.join(userRoot, 'Saves/options.cfg')).size, 0); assert.equal(fs.existsSync(path.join(userRoot, 'Saves/electron-user-state.json')), false);
@@ -219,6 +233,7 @@ for (const id of cases) {
             await page.waitForFunction(() => window.netstorm?.state === 'clickToStart' && window.netstorm._mods.store.loaded);
             record.restarted = await page.evaluate(() => ({ volume: window.netstorm._settings.get('soundVolume'), welcome: window.netstorm._settings.get('welcomeGiven'), progress: window.netstorm._progress.snapshot(), mods: window.netstorm._mods.store.list().length }));
             assert.deepEqual(record.restarted, { volume: 5, welcome: 0, progress: {}, mods: 0 });
+            // 초기화 검사에서 다시 띄운 앱을 창 닫기로 정상 종료시킨다.
             const closed = exited(application); await closeNative(application, 'close-window'); assert.equal((await closed).code, 0); await application.browser.close(); application = null;
             assert.deepEqual(record.errors, []); record.ok = true; continue;
         } else if (id.endsWith('mission')) {
@@ -233,6 +248,7 @@ for (const id of cases) {
             await clickLabel(page, record.confirmation[1]); await page.waitForFunction(() => !window.netstorm._mainMenu.dialog); assert.equal(application.child.exitCode, null);
             record.cancelled = await page.evaluate(() => ({ mission: window.netstorm._lastCampaignMission.name, pending: window.netstorm._hostQuitPending })); assert.equal(record.cancelled.pending, false);
             await missionQuit(page); await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog));
+            // 종료 확인 창의 첫 단추를 눌러 앱이 끝나기를 기다린다.
             const ending = exited(application); await clickLabel(page, record.confirmation[0]); record.exit = await ending;
             assert.ok(record.endEvents.length === 1, JSON.stringify(record.endEvents));
             assert.ok(record.endEvents[0].endsWith('QUIT_SESSION_END:destroy'));
@@ -244,12 +260,14 @@ for (const id of cases) {
                 // 제품 pointerup 다음에 관측한다. 브라우저는 각 사건 콜백 사이에도 microtask를 실행할 수 있다.
                 app.canvas.addEventListener('pointerup', () => console.info('QUIT_INSTALL_WAS_PENDING', app._hostQuitPending && !window.__quitInstallDone), { once: true });
             }, packageText);
+            // 설치 저장이 진행 중일 때 Quit를 눌러 종료 결과를 받는다.
             const ending = exited(application); await clickLabel(page, 'Quit'); record.exit = await ending;
             assert.equal(record.pendingWriteObserved, true);
         } else {
             await page.evaluate(async (text) => window.netstorm._mods.store.install(text), packageText);
             // 메인/OS 닫기가 렌더러 정리를 실제로 통과하는지 관측하며 원래 메서드와 인수를 그대로 호출한다.
             await page.evaluate(() => { const app = window.netstorm, original = app.quit.bind(app); app.quit = (...args) => { console.info('HOST_CLOSE_DRAIN'); return original(...args); }; });
+            // 창 닫기나 앱 종료를 보내기 전에 종료 결과를 기다릴 약속을 만든다.
             const ending = exited(application);
             await closeNative(application, id === 'native-close' ? 'close-window' : 'quit-app');
             record.exit = await ending;
@@ -263,6 +281,7 @@ for (const id of cases) {
         page = application.page; page.setDefaultTimeout(90000); await page.waitForFunction(() => window.netstorm?.state === 'clickToStart' && window.netstorm._mods.store.loaded);
         record.restarted = await page.evaluate(() => ({ volume: window.netstorm._settings.get('soundVolume'), progress: window.netstorm._progress.get('DoneElectronQuitProbe'), mods: window.netstorm._mods.store.list() }));
         assert.equal(record.restarted.volume, 3); assert.equal(record.restarted.progress, '1'); assert.equal(record.restarted.mods.length, 1); assert.equal(record.restarted.mods[0].lastError, null);
+        // 다시 띄운 앱의 저장값을 확인한 뒤 창 닫기로 정상 종료시킨다.
         const ending = exited(application); await closeNative(application, 'close-window'); assert.equal((await ending).code, 0); await application.browser.close(); application = null;
         assert.deepEqual(record.errors, []); record.ok = true;
     } catch (error) {

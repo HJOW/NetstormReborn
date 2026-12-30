@@ -98,6 +98,7 @@ public sealed class HostAudioLogTests
         var firstLogFailure = new IOException("실제 owner 로그 쓰기 실패");
         var log = new HostAudioLog(_ => throw firstLogFailure, _ => throw new IOException("owner fallback 실패"), _ => throw new IOException("owner 최후 기록 실패"));
         using var audio = new HostMissionAudio(startup, () => throw new InvalidOperationException("미선택 시각"), audioLog: log);
+        // 비공개 인스턴스 필드를 리플렉션으로 읽기 위한 검색 조건이다.
         const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
         var files = (WindowsMusicFileStore)typeof(HostMissionAudio).GetField("_musicFiles", flags)!.GetValue(audio)!;
         var device = (WindowsSoundDevice)typeof(HostMissionAudio).GetField("_device", flags)!.GetValue(audio)!;

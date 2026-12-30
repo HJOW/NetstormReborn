@@ -31,7 +31,9 @@ const SPOT_BYTES = 65536;
 // 현재 지면(isle)·edgeFarm TYPE 번호와 편집 소유자 전역이다. 값 필드는 독립 입력의 기본값이고, shared* 함수가 있으면 호출 때마다 그 실제 전역을 읽는다. (2026-11-11 WB04-E285)
 // 사용: const state = new FortRandomPlacementState(); state.ownerOverride = 3; state.sharedEdgeFarmType = () => 121. 원본 초기값은 isle 97, edgeFarm 121 이다.
 export class FortRandomPlacementState {
+    // 임의 배치에 쓰는 섬(isle) TYPE 번호이다.
     islandType = 97;
+    // 섬 가장자리 팜(edgeFarm)의 TYPE 번호이다.
     edgeFarmType = 121;
     // 00544ce0: 0 이면 지역 owner/force 0 규칙을 유지한다.
     ownerOverride = 0;
@@ -62,6 +64,7 @@ function readField(raw, offset, width) {
 
 // 지정한 폭만 원본 raw 슬롯에 기록한다(옆 payload 보존). (2026-11-11 WB04-E285)
 function writeField(raw, offset, value, width) {
+    // raw 의 offset 위치에 width 바이트만 써 옆 자료를 보존한다.
     for (let byte = 0; byte < width; byte += 1) raw[offset + byte] = (value >>> (8 * byte)) & 255;
 }
 

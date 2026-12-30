@@ -48,6 +48,7 @@ export function released(list, count) {
 
 // 실제 번호 할당과 공통 삭제를 공유하며 장치 경계는 출력/반납을 관찰하는 장면이다(cpppj World, 10.78). (2026-11-09 WB04-E194)
 export class World {
+    // 건설 도착 시험용 풀·해시·타입 표·전역 상태를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: true });
         this.hash = new SquidHash();

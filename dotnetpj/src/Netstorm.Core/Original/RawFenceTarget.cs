@@ -202,6 +202,7 @@ public sealed class RawFenceTarget
         int direction = Direction(a, b, true), axis = direction is 2 or 6 ? 1 : 0;
         OriginalTypeRecord targetType = _types[Slot(target)[10]], firingType = _types[firingRaw[10]];
         int width = targetType.FootX, height = targetType.FootY, extent = axis != 0 ? height : width;
+        // 장벽 축에 해당하는 좌표 성분을 고른다.
         float Coord((float X, float Y) point) => axis != 0 ? point.Y : point.X;
         if (Coord(firingPosition) == Coord(a)) return [Invalid[0], Invalid[1]];
         if (extent == 3 && Coord(targetPosition) == Coord(a)) return [Invalid[0], Invalid[1]];

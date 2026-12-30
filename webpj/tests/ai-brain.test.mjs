@@ -68,6 +68,7 @@ class BrainScene {
         put(this.records, input[0] * 180 + 0x78, input[2] >>> 0);
         // 원본과 같은 미초기화 600바이트 설정 입력이다.
         this.profile = new Uint8Array(MISSION_AI_SETTINGS_SIZE);
+        // 600바이트 설정 입력을 결정적인 무늬 값으로 채운다.
         for (let index = 0; index < this.profile.length; index += 1) this.profile[index] = (index * 37 + input[8]) & 0xff;
         put(this.profile, 0x23c, input[4] >>> 0);
         put(this.profile, 0x240, 0);
@@ -113,6 +114,7 @@ class BrainScene {
         }
         // 할당 직후의 미초기화 byte 입력이며 기대 초기화 결과가 아니다.
         this.memory = new RawAiBrainMemory(BRAIN_BASE, (bytes) => {
+            // 새로 할당된 메모리를 관측과 같은 무늬 값으로 채운다.
             for (let index = 0; index < bytes.length; index += 1) bytes[index] = (index * 29 + input[8] + this.allocationIndex * 17) & 0xff;
             this.allocationIndex += 1;
         });
@@ -141,6 +143,7 @@ class BrainScene {
     // 방향별 전체 DWORD 를 실제 byte 순서로 보존한다. (2026-11-09 WB04-E164)
     alliesHex() {
         const raw = new Uint8Array(324);
+        // 동맹 배열의 각 값을 4바이트씩 옮겨 담는다.
         for (let index = 0; index < this.allies.length; index += 1) put(raw, index * 4, this.allies[index]);
         return hex(raw);
     }

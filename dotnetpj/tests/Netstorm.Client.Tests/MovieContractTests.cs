@@ -107,6 +107,7 @@ public sealed class MovieContractTests
         {
             byte[][] blocks = Enumerable.Range(0, 5).Select(_ => new byte[144]).ToArray();
             // 각 블록의 모든 DWORD에 서로 다른 실제 최초 값을 넣는다.
+            // 다섯 상태 블록의 모든 DWORD를 블록과 위치마다 다른 값으로 채운다.
             for (int index = 0; index < 5; index++) for (int word = 0; word < 36; word++) BinaryPrimitives.WriteUInt32LittleEndian(blocks[index].AsSpan(word * 4), (uint)(index * 1000 + word));
             var storage = new LocalMissionStateStorage { Old = blocks[0], Phase = blocks[1], Immediate = blocks[2], Current = blocks[3], Next = blocks[4] }; BinaryPrimitives.WriteUInt32LittleEndian(blocks[3], U(f[0])); BinaryPrimitives.WriteUInt32LittleEndian(blocks[3].AsSpan(140), U(f[1]));
             byte[] pending = Enumerable.Repeat((byte)0xa5, 16).ToArray(); "Next\0"u8.CopyTo(pending); bool fort = false, server = false, boss = false; var trace = new List<string>(); string status = "normal";

@@ -45,6 +45,7 @@ async function startTutorial3(page, lang) {
   // SP 숫자는 목표 금액까지 단계적으로 움직이므로 두 번 연속 같은 화면이 될 때까지 기다린다.
   const clip = { x: 0, y: 0, width: 85, height: 24 };
   let previous = await page.screenshot({ clip });
+  // 두 번의 캡처가 같아져 화면이 안정될 때까지 최대 20번 기다린다.
   for (let tries = 0; tries < 20; tries += 1) {
     await page.waitForTimeout(500);
     const current = await page.screenshot({ clip });
@@ -63,6 +64,7 @@ test('실제 갈무리11 래스터라이저: 12px 격자에 맞고 1px 간격의
     // 글리프 그림에서 잉크(색 번호 비영)가 있는 줄 수와 각 줄의 잉크 열 문자열을 구한다.
     const shape = (code) => {
       const glyph = font.glyph(code), image = glyph.image, rows = [];
+      // 글리프의 행을 문자 그림으로 바꿔 빈 행을 뺀 모양을 모은다.
       for (let y = 0; y < image.height; y += 1) { let line = ''; for (let x = 0; x < image.width; x += 1) line += image.indices[y * image.width + x] ? '#' : '.'; if (line.includes('#')) rows.push(line); }
       return { advance: glyph.advance, rows };
     };
@@ -83,6 +85,7 @@ test('사제 포획(Tutorial3): SP 숫자가 영어 화면과 같고 D1 안내�
   test.setTimeout(240000);
   const errors = [];
   const english = await browser.newPage(), korean = await browser.newPage();
+  // 두 페이지 모두의 처리되지 않은 오류를 수집한다.
   for (const page of [english, korean]) page.on('pageerror', (error) => errors.push(error.message));
   const englishBudget = await startTutorial3(english, 'en');
   const koreanBudget = await startTutorial3(korean, 'korean');

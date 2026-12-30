@@ -90,6 +90,7 @@ test('청크 지도 reset 은 현재 크기 밖의 고정 물리 항목을 보�
     map.reset();
     // 활성 4 × 3 안은 비워지고, 그 밖은 stale 값을 그대로 가진다.
     for (let x = 0; x < 16; x += 1) {
+        // 16×16 항목을 돌며 활성 영역 안은 비워지고 밖은 이전 값인지 확인한다.
         for (let y = 0; y < 16; y += 1) {
             const entry = map.entries[x * 16 + y];
             if (x < 4 && y < 3) assertEmpty(entry, `inside ${x},${y}`);

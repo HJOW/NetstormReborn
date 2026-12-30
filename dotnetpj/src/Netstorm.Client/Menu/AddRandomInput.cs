@@ -1,5 +1,6 @@
 using Netstorm.Client.Input;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 AddRandomInput 형식이 있다.
 namespace Netstorm.Client.Menu;
 
 /// <summary>

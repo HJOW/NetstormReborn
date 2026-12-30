@@ -19,11 +19,13 @@ FIXTURE = ROOT/'cpppj/tests/fixtures/object-trace-fields-x86.tsv'
 
 class FieldsOracle(SummaryOracle):
     """TYPE/필드/호출 순서는 실제 기계어로 실행하고 CRT서식/로그만 기록한다."""
+    # 요약 오라클을 바탕으로 trace 함수의 진입점과 허용 범위를 준비한다.
     def __init__(self):
         super().__init__()
         with (ROOT/'extracted/refined/originals/functions.tsv').open(encoding='utf-8') as stream:
             rows = {int(row['entry'], 16): row for row in csv.DictReader(stream, delimiter='\t')}
         for entry in ENTRIES.values():  # 지정 함수의 실제 불연속 코드 범위만 더한다.
+            # 진입점 본문 범위를 실행 허용으로 표시하고 원래 바이트를 보관한다.
             for part in rows[entry]['ranges'].split(';'):
                 low, high = (int(value, 16) for value in part.split('-'))
                 self.allowed[low-self.base:high+1-self.base] = b'\x01'*(high+1-low)
@@ -82,13 +84,16 @@ def cases():
     """상태16조합·모드·전체 이름/축약·링크·signed PID와 콜백 변경을 독립 입력으로 만든다."""
     result = []
     for kind in ENTRIES:  # 같은 입력이 각 실제 파생 몸체에서 어떻게 사용되는지 따로 관측한다.
+        # 내용 상태 0~15를 바꿔 가며 필드 서식 입력을 만든다.
         for state in range(16):
+            # 억제 값 0~2마다 객체 raw 바이트 입력을 구성한다.
             for suppress in (0, 1, 2):
                 raw = bytearray(50)
                 struct.pack_into('<HHHH', raw, 4, 1234, 65535, 0, 0)
                 raw[10:12] = bytes((46, state))
                 struct.pack_into('<HHHHHI', raw, 12, 123, 65535, 77, 82, 0x1234, 0x80000000)
                 result.append((kind, 123, suppress, 0, b'LongTypeNameOverTwentyBytes', bytes(raw)))
+        # 빈 이름·서식 문자·긴 이름 등 여러 타입 이름을 입력으로 추가한다.
         for name in (b'', b'A', b'percent%%name', b'%sGenerator', b'~yMarkup', b'name\0ignored', b'x'*60):
             raw = bytearray(50)
             raw[10] = 46
@@ -98,6 +103,7 @@ def cases():
         raw[10] = 46
         struct.pack_into('<HHHHHH', raw, 12, 0, 7, 9, 82, 0, 0)
         result.append((kind, 123, 0, 1, b'beforeCallback', bytes(raw)))
+        # PID의 부호·최대 경계값을 넣은 객체 입력을 만든다.
         for pid in (0, 1, 999, 1000, 0x7fffffff, 0x80000000, 0xffffffff):
             raw = bytearray(50)
             raw[10] = 46

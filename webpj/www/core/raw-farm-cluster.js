@@ -15,9 +15,13 @@ const FAILURE_LIMIT = 30000;
 
 // 군집 진입의 현재 archipelago/섬 확장 단위 전역이다. shared* 함수가 있으면 호출마다 그 실제 전역(Login.bb4 와 다른 bb0, 군도 root 와 같은 00542654)을 읽는다. (2026-11-11 WB04-E285)
 export class FarmClusterState {
+    // 현재 지형이 군도(archipelago) 방식인지 나타낸다.
     archipelago = false;
+    // 군도에서 섬을 확장하는 단위 크기이다.
     archipelagoSpan = 1;
+    // 실제 archipelago 전역을 읽는 함수이며 없으면 null 이다.
     sharedArchipelago = null;
+    // 실제 확장 단위 전역을 읽는 함수이며 없으면 null 이다.
     sharedArchipelagoSpan = null;
 
     // bool 의 물리 폭으로 대체하지 않고 현재 DWORD 가 0 이 아닌지로 판정한다. (2026-11-11 WB04-E285)
@@ -43,6 +47,7 @@ const f32 = Math.fround;
 
 // 사용: hooks = { place(random, request)→비0 성공 }. 자료와 필수 효과가 서로 다른 월드에 연결되지 않게 구성 때 검사한다. (2026-11-11 WB04-E285)
 export class RawFarmCluster {
+    // 같은 월드의 풀·섬과 필수 배치 훅이 연결됐는지 확인하고 보관한다.
     constructor(pool, chunks, islands, placementState, state, hooks) {
         if (!pool || pool !== islands?.pool || typeof hooks?.place !== 'function' || !chunks || typeof chunks.at !== 'function' || !placementState || !state) throw new TypeError('FarmCluster 같은 월드/필수 효과 누락');
         this.pool = pool;
@@ -57,6 +62,7 @@ export class RawFarmCluster {
     #regionSeed(region) {
         // 원본 선형 검색은 x 가 먼저 증가하고 끝에서 y 가 증가한다.
         for (let y = 0; y < this.chunks.yLength; y += 1) {
+            // 지역 번호가 같은 첫 chunk 를 x 우선 순서로 찾아 난수 시드를 만든다.
             for (let x = 0; x < this.chunks.xLength; x += 1) {
                 const entry = this.chunks.at(x, y);
                 if (((entry.island << 24) >> 24) === region) return Math.imul(entry.record[3], SEED_FACTOR) >>> 0;

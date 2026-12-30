@@ -3,6 +3,7 @@
 #include "o/RawTerrainBitmap.h"
 
 namespace netstorm::client { // 동적 이미지는 자산 TYPE 그림과 별도 수명으로 소유한다.
+// bitmap을 읽어 변환하고 깊은 복사와 해제를 관리하는 동적 이미지 클래스이다.
 class RawImage {
 public:
     void Convert(o::TerrainBitmapImage bitmap,bool crop); //0046d790: 입력을 소비하고 오른쪽/아래 여백만 줄여 실제 VFX shape를 만든다.

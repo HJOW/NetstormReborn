@@ -13,6 +13,7 @@ function fakeConfig(values = {}) {
     const map = new Map(Object.entries(values));
     return { map, get: (key) => map.get(key) ?? '', set: (key, value) => { map.set(key, value); } };
 }
+// text 에 part 가 들어 있는지 돌려준다.
 const has = (text, part) => text.includes(part);
 
 test('Tell 대상 해석: 종류와 인자를 소문자 기준으로 읽고 스커미시가 아니면 none', () => {
@@ -99,6 +100,7 @@ test('시작 대본: AI 수만큼 소유자 2..N+1 이 있고 동맹/금지/AI �
     assert.ok(!has(buildSkirmishLaunch(createSkirmishSettings(), 0).script, 'techAllowed')); // 금지가 없으면 줄 자체가 없다.
     // 난수에 따라 후보가 달라질 수 있다.
     let different = false;
+    // 난수 값을 바꾸면 섬 선택이 달라지는 경우가 있는지 확인한다.
     for (let value = 1; value < 10; value += 1) {
         const other = buildSkirmishLaunch(settings, value);
         different = different || other.islands[0].fort !== launch.islands[0].fort || other.islands[0].territory !== launch.islands[0].territory || other.central.join() !== launch.central.join();
@@ -120,6 +122,7 @@ test('시작 자료: 중앙섬 패턴은 3x3 이고 모든 후보가 골고루 �
     for (let seed = 0; seed < 200; seed += 1) {
         const launch = buildSkirmishLaunch(settings, seed);
         assert.equal(new Set(launch.islands.map((island) => `${island.fort}:${island.territory}`)).size, 8, `씨앗 ${seed}`);
+        // 이번 시작에 뽑힌 섬을 모아 후보가 고루 쓰이는지 확인한다.
         for (const island of launch.islands) seen.add(`${island.fort}:${island.territory}`);
         patterns.add(launch.central[0] & 63); assert.ok((launch.central[0] >> 6) <= 3);
         const shape = TERRITORY_PATTERNS[launch.central[0] & 63]; assert.ok(shape && shape.width === 3 && shape.height === 3, `씨앗 ${seed} 중앙섬 패턴`);
@@ -134,6 +137,7 @@ test('시작 자료의 난수 소비 순서: 번호표 Fisher-Yates(N-1회) 다�
     // 여러 씨앗으로 같은 순서를 시험 쪽에서 독립적으로 다시 계산해 대조한다.
     for (let seed = 0; seed < 60; seed += 1) {
         const random = new Mt19937(seed), order = SKIRMISH_START_ISLANDS.map((_, index) => index);
+        // Fisher-Yates 로 섬 후보 순서를 섞어 기대값을 만든다.
         for (let at = order.length - 1; at > 0; at -= 1) { const pick = random.next() % (at + 1); [order[at], order[pick]] = [order[pick], order[at]]; }
         const pattern = big[random.next() % big.length], rotation = random.next() & 3, byte = random.next() & 0xff;
         const launch = buildSkirmishLaunch(settings, seed);
@@ -145,6 +149,7 @@ test('시작 자료의 난수 소비 순서: 번호표 Fisher-Yates(N-1회) 다�
 test('mt19937: 표준 기준값(씨앗 5489 의 첫 값과 10000번째 값)과 씨앗별 재현', () => {
     const random = new Mt19937(5489);
     assert.equal(random.next(), 3499211612);
+    // Mt19937 난수를 9999번째 값까지 소비해 다음 호출이 10000번째 값이 되게 한다.
     for (let count = 2; count < 10000; count += 1) random.next();
     assert.equal(random.next(), 4123659995);
     const first = new Mt19937(1), second = new Mt19937(1), other = new Mt19937(2);
@@ -169,6 +174,7 @@ test('빈 월드 fort: 길이 표 35개 섹션을 유지하고 Chaff/Territory/T
     // 결과를 다시 섹션으로 읽는다.
     const sections = [];
     let position = 2;
+    // 길이 접두를 따라 world 에서 fort 섹션을 최대 35개까지 잘라 모은다.
     while (sections.length < 35 && position + 2 <= world.length) {
         const length = world[position] | (world[position + 1] << 8);
         sections.push(Array.from(world.subarray(position + 2, position + length)));
@@ -241,6 +247,7 @@ test('가상 파일 source: 대본·빈 월드 fort 경로만 구분자·대소�
     assert.deepEqual([...source('\\D\\Skirmish.english')], bytes);
     assert.deepEqual([...source('/d/SKIRMISH.English')], bytes);
     assert.equal(source('\\D\\Skirmish.fort'), empty); assert.equal(source('/d/skirmish.FORT'), empty); assert.equal(source('d/skirmish.fort'), null);
+    // 다른 이름이나 경로는 파일 원천이 null 을 돌려주는지 확인한다.
     for (const other of ['\\D\\tell.english', '\\D\\Skirmish2.fort', '', 'Skirmish.fort']) assert.equal(source(other), null, other);
     // 비ASCII 문자는 하위 바이트만 남는다(대본은 ASCII 만 쓰므로 방어 동작이다).
     assert.deepEqual([...createSkirmishFileSource('é', empty, 'a', 'b')('a')], [0xe9]);
@@ -273,6 +280,7 @@ test('시작 브리핑: 6언어 문구·BOM 판독·명령 보존, 언어는 섬
     assert.ok(text.includes('title="스커미시"') && text.includes('<h2>스커미시</h2>\n<i>인공지능 수: 2</i>\n\n$Button=시작,DoNothing,0'));
     assert.deepEqual(korean.islands, english.islands); assert.deepEqual([...korean.central], [...english.central]);
     assert.equal(text.slice(0, text.indexOf('title=')), english.script.slice(0, english.script.indexOf('title=')));
+    // 언어 번호마다 시작 대본의 바이트 범위·BOM·명령 문구를 확인한다.
     for (const language of [0, 1, 2, 3, 4, 5, 7]) {
         const script = buildSkirmishLaunch(settings, 5, language).script, raw = Uint8Array.from(script, (character) => character.charCodeAt(0));
         assert.ok([...script].every((character) => character.charCodeAt(0) < 256), `language ${language}`);

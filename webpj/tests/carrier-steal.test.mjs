@@ -30,6 +30,7 @@ const floatBits = (value) => { const view = new DataView(new ArrayBuffer(4)); vi
 
 // 실제 일반 finder 를 사용하며 큰 외부 효과만 원문과 같은 입력으로 공급하는 장면이다. (2026-11-08 WB04-E92)
 class CarrierStealScene {
+    // 포획 시험에 쓰는 풀·해시·타입 표·동맹 표를 준비한다.
     constructor() {
         this.pool = new SidPool(24000);
         this.hash = new SquidHash();

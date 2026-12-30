@@ -2,6 +2,7 @@ using System.Text;
 using Netstorm.Client.Gump;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 TellSectionTests 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>원본 Tell 매개변수와 섹션 이력·실제 Config 수명을 검사한다.</summary>
@@ -43,6 +44,7 @@ public sealed class TellSectionTests
             var state = new TellSectionState(); Array.Fill(state.Current, (byte)'Z');
             Encoding.Latin1.GetBytes(prior, state.Current); state.Current[prior.Length] = 0;
             bool available = (mask & 4) != 0; var trace = new List<string>();
+            // 본문이 있으면 조건에 따라 빈 글이나 이름을, 없으면 null을 돌려준다.
             string? Body(bool present, string name) => present ? ((mask & 32) != 0 ? "" : name) : null;
             string? result = TellSection.Find(state, target, new TellSectionHooks
             {
@@ -88,6 +90,7 @@ public sealed class TellSectionTests
         config.Configuration.Assign("missionSpec=d/{local.1}.english\n");
         using var file = new Config(config.Registry, "file"); file.Assign("[empty]\n[part]\nNamed\n[END]\n");
         var state = new TellSectionState();
+        // 미션 본문 조회 횟수를 세고 지정 이름에만 본문을 돌려준다.
         string? Mission(string name) { missions++; return name == "missing.part" ? "Mission" : null; }
         Assert.Equal("", TellSection.FindInConfig(state, "file.empty", config, Mission));
         Assert.Equal("Named\n", TellSection.FindInConfig(state, "file.part", config, Mission));

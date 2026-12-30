@@ -5,6 +5,7 @@
 #include <span>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortPaletteTransitionGlobals, FortPaletteTransitionHooks 형식이 있다.
 namespace netstorm::o {
 // 고정 주소의 이름 버퍼와 같은 Client 수명의 실제 DWORD를 빌린다. 참조에 임시 bool을 연결하지 않는다.
 struct FortPaletteTransitionGlobals {

@@ -5,6 +5,7 @@
 #include "o/SquidDisplay.h"
 #include "o/SquidHash.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 SpriteShapeMode, SpriteTypeView, SpriteStatusProcess 등 형식이 있다.
 namespace netstorm::client {
 // VFX 호출의 원색·현재 소유자 표·명시 변환 표를 서로 구분한다.
 enum class SpriteShapeMode { Plain, Owner, Abstract, Dead, Shadow, Bright160 }; // Bright160은555e38의1.6배명도표로소스마스크아래대상화면을치환한다.1.5배Abstract와구분한다.
@@ -168,6 +169,7 @@ public:
 private:
     // 요청의 그림·프레임·색표다. 그리지 않는 특수 프레임이면 image가 nullptr이다. (CP1595에서 두 그리기가 함께 쓰도록 나눴다)
     struct Found { const IndexedImage* image{};const ShapeFrame* frame{};const ColorMap* colors{};std::optional<ColorMap> mapped; };
+    // 요청에 맞는 그림, 프레임, 색표를 찾아 found에 채운다. 그리지 않는 특수 프레임이면 image가 nullptr로 남는다.
     void Resolve(const SpriteShapeRequest& request,Found& found);
     void DrawFound(const SpriteShapeRequest& request,const Found& found); // 찾은 그림을 요청의 방식대로 그린다.
     // SHP 투명 픽셀을 유지하면서 원색 또는 명시/현재 색 표로 합성한다.

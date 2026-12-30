@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PlayerCoreRecordsView 형식이 있다.
 namespace netstorm::o {
 inline constexpr std::uint32_t kPlayerCoreRecordCount=9,kPlayerCoreRecordStride=16,kPlayerCoreRecordBytes=144; // 실제00595360의9기록폭이며각기록끝2BYTE는padding이다.
 // 실제물리안의장부시작을빌려주소산술을보존하고별도ID/Core배열로분리하지않는다.

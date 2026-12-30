@@ -1,5 +1,6 @@
 using Netstorm.Client.Host;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 EditorCatalogLedgerTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>편집 장부의 원본 호환 직렬화, 잠금과 실패 처리를 검사한다.</summary>

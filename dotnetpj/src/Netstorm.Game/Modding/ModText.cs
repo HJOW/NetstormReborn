@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.Text;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ModText 형식이 있다.
 namespace Netstorm.Client.Host.Modding;
 
 /// <summary>모드 경계의 문자열 변환 도우미다. QuickJS가 돌려주는 WTF-8(서로게이트를 그대로 3바이트로 쓴 UTF-8)도 읽는다.</summary>

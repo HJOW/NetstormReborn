@@ -125,6 +125,7 @@ public static class SkirmishSetup
                 ?? throw new InvalidOperationException("유럽어 UI 자료 누락: " + name);
             using var document = JsonDocument.Parse(stream);
             JsonElement words = document.RootElement.GetProperty("skirmish");
+            // 언어 문구 JSON에서 키의 문자열을 읽는다.
             string Get(string key) => words.GetProperty(key).GetString()!;
             return new Words(Get("title"), Get("intro"), Get("countLine"), Get("aiLine"), Get("bansLine"), Get("start"), Get("cancel"), Get("back"),
                 Get("countTitle"), Get("countIntro"), Get("aiTitle"), Get("aiIntro"), Get("bansTitle"), Get("bansIntro"),
@@ -207,6 +208,7 @@ public static class SkirmishSetup
     public static string Apply(SkirmishSettings settings, IReadOnlyList<string> args)
     {
         ArgumentNullException.ThrowIfNull(settings); ArgumentNullException.ThrowIfNull(args);
+        // 스커미시 첫 화면을 가리키는 명령 이름이다.
         const string main = "Patch1101.Skirmish";
         if (args.Count == 0) return main;
         string verb = args[0];
@@ -255,7 +257,9 @@ public static class SkirmishSetup
     {
         ArgumentNullException.ThrowIfNull(settings);
         Words words = WordsFor(language);
+        // 동맹 여부에 맞는 편 이름을 돌려준다.
         string Side(bool ally) => ally ? words.Ally : words.Enemy;
+        // 난이도의 표시 이름을 현재 언어로 돌려준다.
         string Level(AiDifficultyLevel level)
         {
             // 양끝 단계는 여섯 언어 고유 표기를 쓰고 나머지는 기존 세 단계 문구를 쓴다. (2026-12-22 CPP1493)
@@ -383,7 +387,9 @@ public static class SkirmishSetup
     /// <returns>형식이 틀리면 빈 배열이다.</returns>
     public static byte[] MakeEmptyWorldFort(ReadOnlySpan<byte> baseFort)
     {
+        // 요새 파일의 구역 수, 청크당 기록 수 등 배치 값이다.
         const int sections = 35, chaff = 4, territory = 6, firstTerr = 15, territoryBytes = 120, chunkRecords = 256;
+        // 청크 기록의 시작을 나타내는 표식 바이트다.
         const byte chunkMark = 99;
         if (baseFort.Length < 2 || baseFort[0] != 'F') return [];
         var bodies = new List<byte[]>();

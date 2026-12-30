@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawPriestPostPop.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestPreDestroyHooks, RawPriestPreDestroy 형식이 있다.
 namespace netstorm::o {
 // 사제 전처리 삭제 외부 동작과 저장소 조회를 연결하는 콜백 묶음이다.
 struct PriestPreDestroyHooks {
@@ -21,6 +22,7 @@ public:
     void EnableNativeBody(); // PATCH의 실제 VT 분배 뒤에는 TYPE/상태/목록/Carrier 선검사를 추가하지 않는다.
     // 가상 분배기가 같은 풀인지 확인하고 실제 사제 표만 판별한다.
     const SidPool& Pool() const;
+    // 객체의 가상 표가 사제인지 확인해 이 처리 대상인지 알려 준다.
     bool Handles(Sid sid) const;
 private:
     // pool_: 객체 슬롯의 생성·조회·반납에 사용하는 SID 풀.

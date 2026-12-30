@@ -5,6 +5,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: GuideScene.
 namespace {
 constexpr std::size_t kGuideMissionBytes=0xd0; // native 입력의 전체 미션 물리 크기이며 주변 stale BYTE도 비교한다.
 constexpr std::uint32_t kGuideNativeVtable=0x12002000; // native의 명시 입력 가상 표 번호이며 호스트 함수 주소가 아니다.

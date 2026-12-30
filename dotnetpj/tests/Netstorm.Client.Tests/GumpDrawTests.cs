@@ -5,7 +5,7 @@ using Netstorm.Core.Original;
 namespace Netstorm.Tests; // 원본 클립 보호·복구와 실제 현재 표면 픽셀 출력을 검증한다.
 
 /// <summary>기본 Gump Draw의 원본 전체 관측과 수집→가상 Draw→현재 클립 픽셀 계약을 대조한다.
-/// 근거: cpppj/tests/GumpDrawTests.cpp. 공통 CRT 정렬/kind2 분배 연결은 R5에서 잇는다.</summary>
+/// 근거: cpppj/tests/GumpDrawTests.cpp.</summary>
 public sealed class GumpDrawTests
 {
     /// <summary>fixture의 격리 노드 주소 기준.</summary>

@@ -25,8 +25,11 @@ export function createBridgeDrawState() {
     return { lifeNumbers: 0 };
 }
 
+// 다리 화면 캡처의 기본 프레임과 수명 숫자 표시를 담당하는 클래스이다.
 export class RawBridgeDraw {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
 
     // 현재 동결은 10.78 이다. 풀이 10.78 이 아니면 거부한다. (2026-11-10 WB04-E245)

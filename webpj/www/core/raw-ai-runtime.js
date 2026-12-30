@@ -28,6 +28,7 @@ function read(raw, at) {
 
 // 현재 Player 의 지정 네 바이트만 쓴다(나머지 Player 상태는 보존). (2026-11-09 WB04-E165)
 function write(raw, at, value) {
+    // value 의 4바이트를 낮은 자리부터 raw 의 at 위치에 쓴다.
     for (let index = 0; index < 4; index += 1) raw[at + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -39,9 +40,13 @@ function need(hook) {
 
 // AI 런타임이다. 본체/Player/게임 계산을 생성자에서 바꾸지 않으며 모든 효과는 명시 hook 으로 위임한다. (2026-11-09 WB04-E165)
 export class RawAiRuntime {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // AI 를 붙일 대상 플레이어 기록 저장소이다.
     #players;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 실제 9 Player 기록과 필수 현재 전역 getter 를 확인한다. (2026-11-09 WB04-E165)

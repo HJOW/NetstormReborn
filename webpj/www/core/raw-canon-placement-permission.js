@@ -34,8 +34,11 @@ function floatOf(bits) {
 
 // 후보 권한과 방향 관계의 계층이다. pool(10.78 SidPool)·state·playerAnchor 의 수명은 호출자가 보장하며 전역은 호출 때마다 다시 읽는다. (2026-11-09 WB04-E149)
 export class RawCanonPlacementPermission {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 배치 권한 판정에서 플레이어의 기준 위치를 조회하는 협력자이다.
     #playerAnchor;
 
     // 실제 Player 조회를 임의 허용으로 대체하지 않도록 필수 경계를 검사한다. (2026-11-09 WB04-E149)

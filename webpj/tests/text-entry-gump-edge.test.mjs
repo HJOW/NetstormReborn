@@ -6,11 +6,15 @@ import { TextEntryGump, ConsoleGumpNode } from '../www/ui/text-entry-gump.js';
 import { ScrollGumpNode } from '../www/ui/scroll-gump.js';
 import { rig, built, cstr } from './text-entry-gump-support.mjs';
 
+// 입력 사건에서 Shift 키가 눌렸음을 나타내는 비트이다.
 const SHIFT = 0x20000000;
+// 장치 호출 기록에서 호출 이름만 뽑는다.
 const names = (log) => log.map((entry) => entry[0]);
+// 기록에서 이름(과 선택적으로 토큰)이 맞는 호출만 걸러 돌려준다.
 const calls = (r, name, token) => r.log.filter((entry) => entry[0] === name && (token === undefined || entry[1] === token));
 // 빈 본문에 text 를 넣고 캐럿을 at(기본 끝)에 두는 틀이다.
 function typed(text, at = text.length, options = {}, width = 200, height = 60) { const r = built(options, '', width, height); r.buffer().insert(text); r.buffer().select(at, at); r.log.length = 0; return r; }
+// 현재 편집 버퍼의 선택 시작·끝을 배열로 돌려준다.
 const selection = (r) => [r.buffer().state().selectionBegin, r.buffer().state().selectionEnd];
 
 test('construct: 초기 본문은 첫 NUL 앞만이고 shift 기준을 0 으로 지우며 긴/여러 줄 본문에서도 시작 스크롤은 0,0 이다', () => {
@@ -61,6 +65,7 @@ test('setHorizontal/idle: void 비트(8)만 void 로 보고 표시 비트(1)는 
 test('handle 키 경계: 위 Right 는 한 칸, maxLength 1 은 입력 불가, 0x10001/0x20001 은 특수 코드가 아니라 일반 입력 처리(redraw)다', () => {
     const r = typed('hello', 1); r.gump.handle(1, 0x270000, 0, 0); assert.deepEqual(selection(r), [2, 2]);
     const m = typed('', 0); m.root.maxLength = 1; m.gump.handle(1, 0x61, 0, 0); assert.equal(m.buffer().text(), ''); m.root.maxLength = 2; m.gump.handle(1, 0x61, 0, 0); assert.equal(m.buffer().text(), 'a');
+    // 0x10001, 0x20001 코드는 처리하지 않고 다시 그리기만 하는지 확인한다.
     for (const code of [0x10001, 0x20001]) { const k = typed('ab'); assert.equal(k.gump.handle(1, code, 0, 0), 0, code.toString(16)); assert.deepEqual(k.log, [['redraw', 1, false]]); }
 });
 
@@ -76,6 +81,7 @@ test('handle 스크롤 delta: End/Home/단계 사건의 줄 delta 는 0 이고 �
 
 test('handleConsole Tab: 교체 범위는 단어 시작..시작+길이(짝수 끝 포함, 뒤 글자는 보존)이고 단어 구분은 ASCII 공백(9~13)만이다', () => {
     const r = typed('a wo xyz', 4, { console: true, complete: () => 'world' }); r.root.autocomplete = 5; r.root.resetWord = 1; r.gump.handleConsole(1, 9, 0, 0); assert.equal(r.buffer().text(), 'a world xyz'); assert.deepEqual([r.root.wordStart, r.root.wordLength], [2, 5]);
+    // 제어 문자별로 Tab 자동완성의 단어 구분 여부를 확인한다.
     for (const [text, word] of [['a\rb', 'b'], ['a\x0eb', 'a\x0eb'], ['a\x08b', 'a\x08b'], ['a\x0bb', 'b'], ['a\x0cb', 'b']]) {
         const x = typed(text, text.length, { console: true, complete: () => null }); x.root.autocomplete = 9; x.root.resetWord = 1; x.gump.handleConsole(1, 9, 0, 0); assert.deepEqual(calls(x, 'complete')[0], ['complete', 9, word, word.length, false], JSON.stringify(text));
     }
@@ -110,6 +116,7 @@ test('draw caret: 선택이 없는 줄(-1,-1)에는 그리지 않아 여러 줄�
 });
 
 test('handleConsole: 특수 코드 0x10000/0x20000 은 입력 블록을 건너뛰어 단어 재설정을 켜지 않는다', () => {
+    // 특수 코드 0x10000, 0x20000 이 단어 재설정 플래그를 켜지 않는지 확인한다.
     for (const code of [0x10000, 0x20000]) { const r = typed('x', 1, { console: true }); r.root.resetWord = 0; assert.equal(r.gump.handleConsole(1, code, 0, 0), 0, code.toString(16)); assert.equal(r.root.resetWord, 0, code.toString(16)); assert.deepEqual(r.log, []); }
 });
 

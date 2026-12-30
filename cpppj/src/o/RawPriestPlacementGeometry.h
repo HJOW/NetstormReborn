@@ -3,6 +3,7 @@
 #include "o/CanonDecoder.h"
 #include "o/RawPriestPlacementCollision.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestPlainCanonType, PriestPlacementGeometryState, PriestPlacementGeometryHooks 등 형식이 있다.
 namespace netstorm::o {
 // 사제의 비패턴 Canon 순회에 필요한 프레임 표와 기본 프레임 번호이다.
 struct PriestPlainCanonType {

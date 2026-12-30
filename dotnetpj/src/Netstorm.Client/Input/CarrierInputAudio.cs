@@ -1,6 +1,7 @@
 // 운반체 이동·하역 확인 음향의 TYPE별 핸들 표를 실제 자산 정의와 소리 이름표에 연결한다.
 using Netstorm.Core.Original;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 CarrierInputAudio 형식이 있다.
 namespace Netstorm.Client.Input;
 
 // 원문 MakeCarrierInput 앞부분의 자산 순회와 같은 TYPE 번호 체계를 사용한다.
@@ -22,7 +23,9 @@ public static class CarrierInputAudio
         ArgumentNullException.ThrowIfNull(lookup);
         if (typeCount < 0) throw new ArgumentOutOfRangeException(nameof(typeCount), "운반체 음향표 TYPE 수 범위");
         var audio = new CarrierInputType[typeCount];
+        // TYPE 수만큼 빈 음향 항목을 만든다.
         for (int index = 0; index < audio.Length; index++) audio[index] = new CarrierInputType();
+        // 정의된 타입마다 이동·하역 확인 소리를 음향표에 채운다.
         for (int index = 0; index < definitions.Count; index++)
         {
             int type = BuiltinTypeCount + index;

@@ -14,6 +14,7 @@ const state = (page) => page.evaluate(() => { const app = window.netstorm, chat 
 const ink = (page, rect) => page.evaluate((box) => {
   const app = window.netstorm, canvas = app.canvas, context = canvas.getContext('2d'), scale = canvas.width / app._layout.logicalWidth;
   const data = context.getImageData(Math.round(box.left * scale), Math.round(box.top * scale), Math.round((box.right - box.left) * scale), Math.round((box.bottom - box.top) * scale)).data; const counts = new Map(); let red = 0;
+  // 캔버스 픽셀의 색별 개수와 붉은 글자 픽셀 수를 센다.
   for (let index = 0; index < data.length; index += 4) { const key = data[index] << 16 | data[index + 1] << 8 | data[index + 2]; counts.set(key, (counts.get(key) ?? 0) + 1); if (data[index] > 170 && data[index + 1] < 70 && data[index + 2] < 70) red += 1; }
   const total = data.length / 4, background = Math.max(...counts.values()); return { total, other: total - background, red };
 }, rect);
@@ -59,6 +60,7 @@ test('채팅 창: 미션을 떠나도 같은 로그·색 조각이 유지되고 
   await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/?aspect=4:3&lang=en');
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 }); await page.locator('canvas').click();
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
+  // 스커미시 게임을 시작해 시작 안내를 닫는 함수다.
   const start = async () => { await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
     await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 }); await clickLabel(page, 'Start'); await page.waitForTimeout(1500); };
   await start(); const first = await state(page); expect(first.report).not.toBeNull();

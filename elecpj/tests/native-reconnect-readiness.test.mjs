@@ -44,6 +44,7 @@ function login(t,s){const front=new GeneralBattleSessionLoginFront(s.owner,{reco
 // 기존 savedGame 타이머 분기를 선택하고 실제 사제 갱신/Begin 소비/저장/진행창 정리를 실행한다.
 function finish(s,front){s.owner.localStateGlobals.savedGame().value=true;front.timer.state.begin=1;front.timer.state.end=100;front.timer.run(false);}
 
+// phase 7·14와 Begin 값의 조합마다 저장 시작이 완료되기 전에는 게시되지 않는지 검사한다.
 for(const phase of [7,14])for(const begin of [0,1])test(`phase${phase} Begin${begin}만으로 게시를 허용하지 않는다`,(t)=>{
     const s=scene(t);s.owner.localStateGlobals.state().current[0]=phase;s.owner.localStateGlobals.begin().value=begin;
     s.write();assert.equal(s.owner.reconnectCheckpointReady,false);assert.equal(s.names.index,0);assert.equal(fs.existsSync(s.file.path()),false);

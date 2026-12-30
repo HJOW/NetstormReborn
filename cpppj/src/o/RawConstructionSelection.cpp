@@ -2,6 +2,7 @@
 #include "o/RawConstructionSelection.h"
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MakeConstructionAnchorHooks, MakeConstructionPriestLookupHooks 함수가 있다.
 namespace netstorm::o {
 // 기준점 몸체가 검증한 DWORD 결과를 기존 SID 경계에 전달한다.
 ConstructionConfirmHooks MakeConstructionAnchorHooks(const SidPool& pool,const RawPlayerPlacementAnchor& anchor,ConstructionConfirmHooks hooks) {

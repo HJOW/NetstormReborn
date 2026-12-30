@@ -170,6 +170,7 @@ public sealed partial class ClientHostGame
         _enhancedTexture?.Dispose(); _enhancedTexture = null;
         if (_enhancedTicks.Count == 0) return;
         _enhancedTicks.Sort();
+        // 합성 시간 표본에서 지정한 분위의 값을 밀리초로 돌려준다.
         double Milliseconds(double rank) => _enhancedTicks[(int)((_enhancedTicks.Count - 1) * rank)] * 1000.0 / Stopwatch.Frequency;
         string text = FormattableString.Invariant($"향상된 에셋 합성 {_enhancedTicks.Count}회 p50={Milliseconds(0.5):F2}ms p95={Milliseconds(0.95):F2}ms");
         ErrorLog.Note(text); GraphicsDiagnostic(text);

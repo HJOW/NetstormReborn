@@ -5,7 +5,9 @@
 #include <cmath>
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCarrierChoice 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Read, TravelWord.
 namespace {
 constexpr double kInt64Boundary=9223372036854775808.0; // _ftol의 masked invalid signed64 경계다.
 // 선택된 실제 하위가 없으면 빈 효과나 성공값으로 바꾸지 않는다.

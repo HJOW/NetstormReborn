@@ -7,6 +7,7 @@
 #include "o/SquidFactory.h"
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DissolveScene.
 namespace {
 // 캡처/Pop의 장치 경계는 명시 입력이며 실제 미션/SHP 대조를 대신하지 않는다.
 struct DissolveScene {
@@ -37,6 +38,7 @@ struct DissolveScene {
     DissolveScene():dispatch(pool,destroy,Assets(),[this](Sid sid,std::uint32_t flags,const SquidDestroyHooks& hooks) { destroy.Destroy(sid,flags,hooks);return true; }),
         host(pool,types,kernel,destroy,clock,{},dispatch.Hooks()),
         depends(pool,destroy,[this](Sid watcher,Sid watched,Sid form) { if (pool.Slot(watcher)[10]==110) dispatch.Destroy(watcher,0);else host.NotifyDependency(watcher,watched,form); },dispatch.Hooks()),
+        // 실제 Host·삭제·의존 감시·표시 목록을 연결하고 대상 객체를 만들어 분해 효과를 준비한다.
         rendering(pool,host,visual,{[](std::uint32_t) { return true; },[] {},{}}) {
         dispatch.Bind(host);dispatch.Bind(depends);source=Create(133,2.125F,3.25F);first=Create(145,0,0);second=Create(145,10,14);frame.now=1;
         effect=std::make_unique<DissolveVisualSystem>(rendering,random,frame,Hooks());

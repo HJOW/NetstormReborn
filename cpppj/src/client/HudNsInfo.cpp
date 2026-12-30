@@ -2,6 +2,7 @@
 #include "client/HudNsInfo.h"
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 std, HudNsInfo 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // 일반 Attach에 실제 도달하는 공통효과만 필수로 요구한다.
 HudNsInfo::HudNsInfo(HudNsInfoGlobals globals,HudNsInfoHooks hooks):HudNsInfo(HudNsInfoModeView{[&value=globals.metamap] { return value; },[&value=globals.playerKnown] { return value; }},std::move(hooks)) {}

@@ -13,7 +13,9 @@ import { ClientUserSelectionGlobals, MULTIPLE_CAPACITY } from '../www/core/clien
 function rows(name) { return fs.readFileSync(new URL(`../../cpppj/tests/fixtures/${name}`, import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('#')).map((line) => line.split('\t')); }
 // 부호 없는 십진수 목록과 float32 비트 보기이다.
 const numbers = (text) => text.split(',').map(Number);
+// float 값의 32비트 패턴을 얻기 위한 보기 버퍼이다.
 const f32 = new Float32Array(1); const u32 = new Uint32Array(f32.buffer);
+// float 값의 32비트 패턴을 돌려준다.
 const floatBits = (value) => { f32[0] = value; return u32[0]; };
 // 비정렬 little endian 쓰기이다(낮은 바이트부터 폭만큼, 주변 바이트 보존).
 function put(raw, offset, value, width = 4) { for (let index = 0; index < width; index += 1) raw[offset + index] = Math.floor((value >>> 0) / 2 ** (8 * index)) & 0xff; }
@@ -68,6 +70,7 @@ class MultipleScene {
     // 선택/강조/enabled/개수·다섯 선택 비트·전체 30칸을 실제 물리에서 읽는다.
     current() {
         const owner = this.owner; const result = [owner.selected, owner.mode, owner.enabled, owner.multipleCount >>> 0];
+        // SID 50~54 객체의 선택 표식 바이트를 결과에 덧붙인다.
         for (let sid = 50; sid < 55; sid += 1) result.push(this.raw(sid)[40]);
         return [...result, ...owner.multiple].map((value) => value >>> 0);
     }
@@ -122,6 +125,7 @@ class RecheckScene {
     types = makeTypes(); selected = 0; mouseType = 74; paused = 0; finds = 0; dumps = 0; notices = 0; sounds = 0;
     // 정수 보정 없이 검색할 저장 float 비트와 선택과 공유하는 빈 다중 목록이다.
     rememberedPoint = [floatBits(12.5), floatBits(13.25)]; multiple = []; multipleCount = 0;
+    // 두 객체를 같은 기억 좌표에 놓고 선택 처리기를 만드는 재검색 장면이다.
     constructor() {
         // 두 객체는 같은 기억 좌표이며 필드 폭을 그대로 쓴다.
         for (const sid of [this.first, this.second]) { const raw = this.raw(sid); raw.fill(0); raw[10] = 74; put(raw, 14, this.rememberedPoint[0]); put(raw, 18, this.rememberedPoint[1]); }
@@ -178,6 +182,7 @@ test('ClientUserSelectionGlobals 독립 시험: 아홉 DWORD 비트와 원시 �
 
 test('ClientUserSelectionGlobals 독립 시험: 가상 통지 중 재할당된 실제 DWORD 배열과 signed 개수를 다음 반복에서 모두 다시 읽는다', () => {
     const scene = new MultipleScene(); const owner = scene.owner; owner.selected = 0xfedcba98; owner.multiple[0] = 55; owner.multiple[1] = 56; owner.multipleCount = 2;
+    // 다중 선택 목록에 쓸 객체 55~57의 슬롯을 비우고 타입을 설정한다.
     for (const number of [55, 56, 57]) { const raw = scene.raw(number); raw.fill(0); raw[10] = 100; }
     const highlight = new RawUserHighlight(owner.highlightState(), {}); const notices = []; const refreshes = []; const first = owner.multiple;
     new RawUserSelection(scene.pool, scene.types, owner.selectionState(), {

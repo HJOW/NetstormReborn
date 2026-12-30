@@ -26,6 +26,7 @@ export class HudDividerNode extends GumpBackgroundNode {
 
 // 원본 DWORD 합산/뺄셈의 하위 32비트(signed)이다.
 const add = (a, b) => (a + b) | 0;
+// 원본처럼 32비트 부호 있는 정수로 감기는 뺄셈이다.
 const subtract = (a, b) => (a - b) | 0;
 // 원본 signed64 _ftol 의 하위 DWORD 이다(indefinite 는 0).
 const truncate = (value) => cameraFtolLow(value);
@@ -36,6 +37,7 @@ function setHeight(node, value) { node.baseHeight = Math.fround(value); node.hei
 
 // 표시 플래그를 켜거나 끈다(unsigned DWORD 로 유지).
 const setFlag = (node, mask) => { node.flags = (node.flags | mask) >>> 0; };
+// 노드의 표시 플래그에서 지정한 비트를 끈다.
 const clearFlag = (node, mask) => { node.flags = (node.flags & ~mask) >>> 0; };
 
 // 현재 divider 저장소와 외부 경계를 같은 hooks 에서 읽는다. 도달한 경계만 요구한다(C++ runtime_error → Error).
@@ -172,6 +174,7 @@ export class HudDock {
         // 원문 등록 순서이다(세로 divider 6회, 지도 divider 3회, 채팅 divider 1회).
         const registrations = [[part.vertical, part.minimapDivider, 1], [part.vertical, part.chatDivider, 4], [part.vertical, part.minimap, 1], [part.vertical, part.production, 1], [part.vertical, part.knowledge, 1], [part.vertical, part.chat, 4],
             [part.minimapDivider, part.minimap, 8], [part.minimapDivider, part.production, 2], [part.minimapDivider, part.knowledge, 2], [part.chatDivider, part.chat, 8]];
+        // 기본 배치의 구분선과 종속 노드 쌍을 모두 등록한다.
         for (const [master, slave, flags] of registrations) this.registerSlave(this.#token(master), this.#token(slave), flags);
         const vertical = this.#dividerNode(this.#token(part.vertical)); vertical.minX = 60; vertical.maxX = 130; vertical.axis = (vertical.axis | 4) >>> 0;
         const minimap = this.#dividerNode(this.#token(part.minimapDivider)); minimap.minY = subtract(this.#globals.screenHeight, 123); minimap.maxY = this.#globals.screenHeight | 0; minimap.axis = (minimap.axis | 8) >>> 0;
@@ -213,6 +216,7 @@ export class HudDock {
             // 레지스터/스택에 먼저 고정한 정수 LTRB 이다.
             const left = globals.mapLeft; const top = globals.mapTop; const right = add(left, globals.mapWidth); const bottom = add(top, globals.mapHeight);
             Object.assign(globals.mapRect, { left, top, right, bottom });
+            // 지도 영역의 네 좌표를 float32 값으로도 저장한다.
             for (const [index, value] of [left, top, right, bottom].entries()) globals.mapFloatRect[index] = Math.fround(value);
             if (this.#token(part.minimapDivider)) {
                 const node = this.#node(this.#token(part.minimapDivider));
@@ -229,7 +233,7 @@ export class HudDock {
             return need(hooks.baseHandle, 'HUD 기본 입력 경계 없음')(event, first, second);
         }
         if (first === 1 || first === 3) {
-            // 표시 비트를 켜고 왼쪽 덱의 이동 위치를 정한다. 지식 패널 공장이 아직 연결되지 않은 앱은 지식 토큰이 0이므로 그 플래그만 건너뛴다. (2026-11-20 WB04-E1082)
+            // 표시 비트를 켜고 왼쪽 덱의 이동 위치를 정한다. 지식 패널 공장이 연결되지 않은 앱은 지식 토큰이 0이므로 그 플래그만 건너뛴다. (2026-11-20 WB04-E1082)
             setFlag(this.#node(this.#token(part.vertical)), 1); setFlag(this.#node(this.#token(part.minimapDivider)), 1); setFlag(this.#node(this.#token(part.minimap)), 1); setFlag(this.#node(this.#token(part.production)), 1);
             if (this.#token(part.knowledge)) clearFlag(this.#node(this.#token(part.knowledge)), 1);
             hooks.move(this.#token(part.vertical), (first === 3 || globals.showHud) ? 80.0 : -this.#node(this.#token(part.vertical)).baseWidth, 0, 0);

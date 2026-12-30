@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IsPlainWorkshopCapture 함수가 있다.
 namespace netstorm::o {
 // TYPE129/136/140/143/148과 원본VT를 함께 확인한다. 다른 파생/128의 별도 처리기는 보존한다.
 bool IsPlainWorkshopCapture(std::span<const std::uint8_t> raw);

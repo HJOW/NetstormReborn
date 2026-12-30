@@ -5,6 +5,7 @@
 #include <span>
 
 namespace netstorm::client { // 실제 입력 연결은 모든 메뉴 자식 장치를 마련한 뒤 분배기에 등록한다.
+// BattleInfo 입력 처리기가 쓰는 현재 값과 외부 효과 콜백 묶음이다.
 struct NativeBattleInfoInputHooks {
     std::function<std::uint32_t()> metamap; // 같은 현재594fc8을 최초 관문에서 읽는다.
     std::function<std::span<std::uint8_t>(std::uint32_t)> battle; // 같은 현재 CS의292BYTE 전투 기록이다.

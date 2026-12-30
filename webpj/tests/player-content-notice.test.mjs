@@ -15,10 +15,12 @@ const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'player
 
 // 입력 DWORD 를 32비트로 감아 읽고 슬롯을 hex 로 표시한다. (2026-11-08 WB04-E9)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 바이트 배열을 16진 문자열로 바꿔 돌려준다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 원본 입력과 같은 부모(50)와 세 종속(60·61·62)을 실제 풀에 구성한다(전체 50 BYTE 를 명시 입력으로 초기화). (2026-11-08 WB04-E9)
 function noticeSlots(pool, layout) {
+    // 부모와 종속 세 슬롯을 0으로 초기화한다.
     for (const sid of [50, 60, 61, 62]) pool.physical(sid).fill(0);
     const parent = pool.physical(50);
     put(parent, 0, 0x50ee08);
@@ -38,6 +40,7 @@ function noticeSlots(pool, layout) {
 // 실제 wrapper/접두/등록표 88행의 전체 200 BYTE/전역 11필드/가상 알림 순서를 대조한다.
 test('Player 내용물 통지: 원본10.78 88행(전역 11·호출 순서·네 슬롯 200 BYTE)', { skip: !rows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 내용물 통지 관측 행마다 새 풀에 슬롯을 구성해 실행 결과를 비교한다.
     for (const row of rows) {
         assert.equal(row.length, 20);
         const pool = new SidPool(32768);

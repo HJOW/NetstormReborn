@@ -7,12 +7,13 @@ using Netstorm.Core.Simulation;
 using Netstorm.Net;
 using MissionScript = Netstorm.Client.Mission.MissionScript;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionMissionFortTemplateTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R6 SL-9 (d) 미션 Fort Template 이미지 등록을 검사하는 클래스다.
 // 2026-12-08 1.925에서 추가했다.
 // 근거: cpppj src/client/RawCampaignSession.cpp의 InstallFile(1, ...)이다.
-// 첫 읽기 원문과 파일 경로의 1번 칸 설치와 한 번 설치 계약을 고정한다. Template 저장소 이미지 읽기 소비는 다음 묶음에서 잇는다.
+// 첫 읽기 원문과 파일 경로의 1번 칸 설치와 한 번 설치 계약을 고정한다.
 public sealed class HostSessionMissionFortTemplateTests
 {
     /// <summary>같은 장기 Client 장치와 Zone 설치 장치를 묶는다.</summary>

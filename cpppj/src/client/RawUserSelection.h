@@ -7,6 +7,7 @@
 #include <functional>
 #include <memory>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 UserSelectionState, UserSelectionHooks, RawUserSelection 형식이 있다.
 namespace netstorm::client {
 inline constexpr std::uint32_t kWorldDestinationSelectedCommand=0x02000044U; //00542808/00542da8의 WorldDestSelected이며 실제 사용자 이동점 통지를 일반 큐에 넣는다.
 class RawCampaignSession; // 같은 실제 선택 객체의 수명만 Session에 연결한다.

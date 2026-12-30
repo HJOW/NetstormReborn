@@ -10,6 +10,7 @@
 #include "o/RawPlayerGeyserBounds.h"
 #include <memory>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignConstructionState, RawCampaignConstructionEffects, RawCampaignConstructionGameplay 등 형식이 있다.
 namespace netstorm::client {
 // 세션이 끝날 때까지 유지할 실제 건설 전역이다. 호출자가 현재 모드/소유자 값을 직접 갱신한다.
 struct RawCampaignConstructionState {
@@ -116,6 +117,7 @@ public:
     void PopulateGeysers(std::int32_t quantity,o::GameRandom& random,o::FortRandomRectangle rectangle,o::GeyserPlacementOptions options) const;
     // 최근 생성/자원/풀의 실제 단일 저장소를 빌린다. 독립 간헐천 모형을 만들지 않는다.
     const o::RawLocalGeyser& LocalGeysers() const;
+    // 플레이어별 간헐천 배치 범위 계산 모듈을 돌려준다.
     const o::RawPlayerGeyserBounds& PlayerBounds() const;
     // 마지막 방송 직후 진단 사본의 본문/SID 범위를 빌린다. 실제 선언WORD/전송 길이와 별개이며 다음 방송 때 덮어쓴다.
     std::span<const std::uint8_t> LastPacket() const;

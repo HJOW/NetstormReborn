@@ -20,16 +20,22 @@ export class ClockSynchronizationData {
     // 70×32BYTE 표본 표이다(표본마다 독립 Uint8Array).
     samples = Array.from({ length: CLOCK_SAMPLE_COUNT }, () => new Uint8Array(CLOCK_SAMPLE_BYTES));
 
+    // 시간 동기화의 지연 시간(밀리초) 카운터를 돌려준다.
     get latencyMilliseconds() { return this.#counters[0]; }
 
+    // 지연 시간(밀리초) 카운터를 갱신한다.
     set latencyMilliseconds(next) { this.#counters[0] = next; }
 
+    // 지금까지 보낸 시간 패킷 수를 돌려준다.
     get sent() { return this.#counters[1]; }
 
+    // 보낸 시간 패킷 수 카운터를 갱신한다.
     set sent(next) { this.#counters[1] = next; }
 
+    // 지금까지 받은 시간 패킷 수를 돌려준다.
     get received() { return this.#counters[2]; }
 
+    // 받은 시간 패킷 수 카운터를 갱신한다.
     set received(next) { this.#counters[2] = next; }
 }
 

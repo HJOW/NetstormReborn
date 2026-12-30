@@ -5,6 +5,7 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPathRuntime 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 원본 cleanup의 현재 보조 객체 DWORD 조회다.
 std::uint32_t RawPathRuntime::Helper() const { return static_cast<std::uint32_t>(Read(layout_.helper)); }
@@ -14,6 +15,7 @@ void RawPathRuntime::ClearHelper() { Write(layout_.helper,0); }
 std::int32_t RawPathRuntime::MoveAwayDepth() const { return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(Read(layout_.helper+4))); }
 // 실제 BridgeCommand00449900/CD00481ab0이 마지막 Prepare 뒤 깊이+1을 저장한다.
 void RawPathRuntime::SetMoveAwayDepth(std::int32_t depth) { Write(layout_.helper+4,std::bit_cast<std::uint32_t>(depth)); }
+// 이 파일 안에서만 쓰는 도우미다: Bits.
 namespace {
 // 두 PE의 방향 배율/한 바퀴/늦은 시작 허용 간격은 각각 45도/360도/2초다.
 constexpr float kDirectionDegrees=45.0F,kFullTurn=360.0F;

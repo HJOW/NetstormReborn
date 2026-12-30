@@ -4,6 +4,7 @@
 #include "o/RiftType.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawSquidSelection 형식이 있다.
 namespace netstorm::o {
 // 생성자 VT에 기록된 실제+7c 주소다. 호스트 함수 포인터로 역참조하지 않는다.
 std::uint32_t SquidSelectionEntry(std::uint32_t vtable);

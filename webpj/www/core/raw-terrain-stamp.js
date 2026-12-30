@@ -47,11 +47,17 @@ export const TerrainStampAssertion = Object.freeze({
 // variants: 첫 frameAt 에서 현재 CRT 상태를 99회 연속 소비해 만들고 월드 교체 뒤에도 보존(null 이면 미생성), islandType/edgeType/fringeType: 원본 기본 본섬(97)/경계(98)/장식(102) 타입,
 // noRegion: 현재 ChunkMap 조회가 필요한 지역 없음 값(127), fringePrefixFlags: 검색 실패 -1 뒤 원본이 읽는 코드 배열 바로 앞 BYTE 의 명시 입력이다. (2026-11-11 WB04-E295)
 export class TerrainStampState {
+    // 지형 프레임 변형 목록이며 준비 전에는 null 이다.
     variants = null;
+    // 임의 배치에 쓰는 섬(isle) TYPE 번호이다.
     islandType = 97;
+    // 가장자리 지면(edge)의 TYPE 번호이다.
     edgeType = 98;
+    // 가장자리(fringe) 지형의 TYPE 번호이다.
     fringeType = 102;
+    // 지역이 없음을 뜻하는 ChunkMap 의 값이다.
     noRegion = 127;
+    // 검색 실패 때 코드 배열 앞에서 읽는 BYTE 값을 명시한 입력이다.
     fringePrefixFlags = 0;
 }
 

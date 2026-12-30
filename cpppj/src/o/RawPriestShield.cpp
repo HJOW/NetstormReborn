@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestShield 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Coordinate.
 namespace {
 // 두 판본의 공통 비정렬 좌표와 소리 요청 이름이다.
 constexpr std::size_t kX=14,kY=18;

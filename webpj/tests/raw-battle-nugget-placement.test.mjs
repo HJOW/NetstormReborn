@@ -107,6 +107,7 @@ test('선택된 장치가 없으면 앞선 효과를 유지한 채 명시 오류
 
 test('지역 0 기록은 원문 6바이트이며 호스트 크기 위반은 거부한다', () => {
     const rectangle = { left: 0, top: 0, right: 1, bottom: 1 };
+    // 지역 0 기록 크기가 6바이트가 아니면 거부하는지 확인한다.
     for (const size of [0, 3, 4, 5, 7]) {
         const trace = [];
         assert.throws(() => placeBattleNuggets(rectangle, 1, { single: false, boss: false, buriedType: 1 }, makeHooks(trace, { regionZero: () => new Uint8Array(size) })), RangeError);

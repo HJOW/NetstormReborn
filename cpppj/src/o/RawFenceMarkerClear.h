@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawGunTarget.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFenceMarkerClear 형식이 있다.
 namespace netstorm::o {
 // 화면의 포스 필드(TYPE170)와 별도인 fencemark(TYPE90)의 기존 연결 표식을 지운다.
 class RawFenceMarkerClear {

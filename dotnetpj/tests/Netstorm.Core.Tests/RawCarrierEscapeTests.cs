@@ -34,6 +34,7 @@ public sealed class RawCarrierEscapeTests
         foreach (string[] row in Rows("carrier-escape-x86.tsv"))
         {
             Assert.Equal(9, row.Length); ulong[] input = Numbers(row[0]); Assert.Equal(20, input.Length);
+            // 관측 입력의 index번째 값을 DWORD로 읽는다.
             uint D(int index) => unchecked((uint)input[index]);
             pool.PhysicalMemory.Span[..0x10000].Fill(0xa5); var hash = new RawSquidHash();
             var types = Enumerable.Range(0, 188).Select(_ => new OriginalTypeRecord()).ToArray();

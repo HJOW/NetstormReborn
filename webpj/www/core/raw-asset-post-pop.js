@@ -96,6 +96,7 @@ function write(raw, offset, value, width) {
 
 // 현재 float 좌표를 비트 그대로 읽는다. (2026-11-10 WB04-E254)
 const floatView = new DataView(new ArrayBuffer(4));
+// raw 의 offset 위치 4바이트를 float 좌표로 읽는다.
 function position(raw, offset) {
     floatView.setUint32(0, read(raw, offset), true);
     return floatView.getFloat32(0, true);
@@ -151,6 +152,7 @@ function appendUniqueAssetList(list, sid) {
     list.setCount(list.readCount() + 1);
 }
 
+// 초기 요새 자산의 postPop 재정의를 SID 와 공통 장부에 반영하는 분배 클래스이다.
 export class RawAssetPostPop {
     // 객체 슬롯 풀, 현재 TYPE 표(참조), 공통 장부, 직접 Damageable, 전역/목록 상태, 외부 효과 묶음이다.
     #pool;

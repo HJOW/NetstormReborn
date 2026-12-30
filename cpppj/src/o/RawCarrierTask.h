@@ -1,6 +1,7 @@
 // Carrier426db0의 현재 task 조회/생성/낙하 유지/시간 재설정을 복원한다.
 #pragma once
 #include "o/SquidProcess.h"
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CarrierTaskHooks, RawCarrierTask 형식이 있다.
 namespace netstorm::o {
 // 실제 Host 객체와 독립 할당/생성 및 복귀 가능한 진단을 공급한다.
 struct CarrierTaskHooks {

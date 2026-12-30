@@ -55,10 +55,12 @@ def build_steps(frames, dump_every, click_every, snapshot_every, skirmish, out_d
     steps = []
     # 스커미시는 처음 구간에서만 메인 메뉴 → Campaign → Skirmish → Start 를 차례로 누른다(없는 버튼은 click-if 가 무시한다).
     for frame in range(30, min(frames, SKIRMISH_MENU_LAST_FRAME), 10) if skirmish else ():
+        # 스커미시 메뉴 버튼들을 순서대로 click-if 단계로 넣는다.
         for button in SKIRMISH_MENU_BUTTONS:
             steps.append((frame, 'click-if', button))
     # 매 click_every 프레임마다 표시된 안내 버튼만 누른다(없으면 click-if 는 아무 것도 하지 않는다).
     for frame in range(5, frames, click_every):
+        # 안내 버튼마다 이 프레임에 누르는 click-if 단계를 넣는다.
         for button in (*SAFE_BUTTONS, *extra_buttons):
             steps.append((frame, 'click-if', button))
         # 'when' 단계의 인자는 "정규식;;동작;;인자"이며 보고에 정규식이 있을 때만 입력을 넣는다.
@@ -289,11 +291,13 @@ def main():
     # 사람이 읽는 간단한 표를 출력한다.
     print(f'출력 폴더: {out_dir}')
     print(f"종료 코드: {summary['exit_code']}{' (결과 확정 뒤 조기 종료)' if stopped_early else ''}{' (제한 시간 초과)' if timed_out else ''} / 로컬 AI 부착: {summary['local_ai_attached']} / AI 원본 진단: {summary['ai_diagnostics']} / 오류 로그: {len(summary['logs'])}")
+    # 상태 덤프마다 프레임, AI 소유자, 객체 수, SP를 출력한다.
     for item in dumps:
         print(f"frame {item['frame']}: AI={item['ai_owners']} objects={dict(sorted(item['objects_by_owner'].items()))} sp={item['sp']}")
         # 20차 전략 관측이 있으면 소유자별 판본·결론·거점·횟수를 한 줄씩 덧붙인다.
         for owner, plan in sorted(item.get('ai_plan', {}).items()):
             print(f"    aiplan owner {owner}: {plan['policy']} {plan['reason']} foothold={plan['foothold']} target={plan['target']} ({plan['x']},{plan['y']}) sel={plan['selections']} reached={plan['reached']} failed={plan['failed']} losses={plan['losses']} covered={plan['covered']} veto={plan['vetoed_repeats']}")
+    # 보고마다 페이지, 팝업, 정지, 미션 진행 상태를 출력한다.
     for item in reports:
         print(f"report {item['frame']}: page={item.get('page')} popup={item.get('popup')} paused={item.get('paused')} done={item.get('mission_progress')}")
     print(f"관전 카메라 이동: 전투 {summary['camera_moves']['battle']}회 / 희생 의식 {summary['camera_moves']['ritual']}회")

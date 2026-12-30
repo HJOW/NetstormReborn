@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 GifImageTests 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>
@@ -69,6 +70,7 @@ public sealed class GifImageTests
     [Fact]
     public void Interlaced_RowsReturnToDisplayOrder()
     {
+        // 인터레이스 시험에 쓰는 그림의 폭과 높이다.
         const int width = 3, height = 9;
         var expected = new byte[width * height];
         // 행마다 다른 값을 넣어 행 순서가 틀리면 드러나게 한다.
@@ -182,6 +184,7 @@ public sealed class GifImageTests
     /// <param name="pixels">저장 순서의 색 번호 0~7</param>
     private static byte[] Pack(byte[] pixels)
     {
+        // LZW의 초기화·종료 코드와 코드 폭이다.
         const int clear = 1 << TestCodeSize, end = clear + 1, codeWidth = TestCodeSize + 1;
         var codes = new List<int>();
         // 네 글자마다 재설정 코드를 넣어 사전이 16개에 닿지 않게(코드 폭이 늘지 않게) 한다.

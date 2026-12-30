@@ -41,6 +41,7 @@ test('Session CarrierRegular: 같은188 A구간·기본 프레임·casttime을 �
     const o = scene(); try { const m = o.carrierRegularModules; assert.equal(m.aFrames.length, 188); assert.equal(m.types.length, 188);
         // 기본0 영역과 실제116 정의의 같은 번호를 모두 확인한다.
         for (let type = 0; type < 188; type += 1) assert.equal(m.aFrames[type], o.core.frames[type].run('A').count);
+        // 실제 116개 타입 정의의 기본 프레임과 시전 시간이 모듈 표와 같은지 확인한다.
         for (const asset of game.types()) assert.deepEqual(m.types[asset.block + 70], { defaultFrame: asset.definition.defaultFrame, castTime: Math.trunc(typeNumber(asset.definition, 'casttime') ?? 0) });
         assert.deepEqual(m.types[0], { defaultFrame: 0, castTime: 0 });
     } finally { o.dispose(); }

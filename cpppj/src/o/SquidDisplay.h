@@ -11,6 +11,7 @@
 #include <string_view>
 #include <functional> //World없는실제표시도현재Client카메라/viewport를조회한다.
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidDisplayRect, SquidDisplayFrame, SquidDisplayShape 등 형식이 있다.
 namespace netstorm::o {
 // Squid 출력 요청에서 사용하는 사각형 경계이다.
 struct SquidDisplayRect { /* left: 사각형의 왼쪽 경계. */ /* top: 사각형의 위쪽 경계. */ /* right: 사각형의 오른쪽 경계. */ /* bottom: 사각형의 아래쪽 경계. */ int left{},top{},right{},bottom{}; }; // right/bottom 제외.

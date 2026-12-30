@@ -2,7 +2,9 @@
 #include "o/RawNuggetPostPop.h"
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawNuggetPostPop 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 // 선택한 실제 경계만 요구한다. 미리보기 flags4에는 예약/난수가 필요 없다.
 template<class Function> const Function& Need(const Function& function) { if (!function) throw std::logic_error("너겟 실제 PostPop 하위 몸체 미연결");return function; }

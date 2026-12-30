@@ -82,8 +82,10 @@ def generate():
     # 신규 구현·기존 Missile 변경 및 실제 소비자 검사 소스를 현재 바이너리와 함께 고정한다.
     for name in ('RawPathCleanup', 'RawTerrainStamp', 'RawSquidRegion', 'RawPriestRitualActions', 'RawMissile'):
         paths.extend([ROOT / f'cpppj/src/o/{name}.cpp', ROOT / f'cpppj/src/o/{name}.h'])
+    # 이 단위의 검사 소스 파일들을 근거 파일 목록에 넣는다.
     for name in ('PathCleanupTests', 'TerrainStampTests', 'PriestRitualActionsTests', 'ArcherMissileTests', 'MissileTests'):
         paths.append(ROOT / f'cpppj/tests/{name}.cpp')
+    # 빌드된 두 실행 파일을 근거 파일 목록에 넣는다.
     for name in ('netstorm_tests.exe', 'Netstorm.exe'):
         paths.append(ROOT / f'cpppj/build/bin/Release/{name}')
     data = {'schema': 1, 'host': 'HJOW-Athlon', 'date': '2026-10-13', 'unit': '20261013-07',

@@ -3,6 +3,7 @@
 #include "o/RawFenceNeighbors.h"
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FenceNeighborScene.
 namespace {
 // 입력 raw 다섯 슬롯과 현재TYPE/동맹/해시를 같은 제품 객체에 공급한다.
 struct FenceNeighborScene {

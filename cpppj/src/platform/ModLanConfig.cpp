@@ -78,12 +78,14 @@ private:
 };
 } // namespace
 
+// 입력 바이트의 SHA-256 해시를 16진수 문자열로 돌려준다. 크기 상한을 넘으면 거부한다.
 std::string ModLanSha256(std::string_view bytes) {
     if (bytes.size() > kMaxInstalledMods * kMaxPackageBytes + 2 * kTrustedLimit) throw std::invalid_argument("Oversized Mod LAN hash input");
     HashHandles handles; Cng(::BCryptOpenAlgorithmProvider(&handles.algorithm, BCRYPT_SHA256_ALGORITHM, nullptr, 0)); Cng(::BCryptCreateHash(handles.algorithm, &handles.hash, nullptr, 0, nullptr, 0, 0));
     if (!bytes.empty()) Cng(::BCryptHashData(handles.hash, reinterpret_cast<PUCHAR>(const_cast<char*>(bytes.data())), static_cast<ULONG>(bytes.size()), 0)); // 빈 입력은 null 포인터를 공급자에 넘기지 않고 바로 마감한다.
     std::array<std::uint8_t, 32> digest{}; Cng(::BCryptFinishHash(handles.hash, digest.data(), static_cast<ULONG>(digest.size()), 0)); return Hex(digest);
 }
+// 활성 모드 패키지를 검증하고 ID 순으로 정렬해 LAN 비교용 구성과 해시를 만든다.
 ModLanConfig MakeModLanConfig(std::span<const ModPackageResult> enabled, const ModRuntimeSources& trusted) {
     if (enabled.size() > kMaxInstalledMods) throw std::invalid_argument("Too many active LAN mods"); ModLanConfig config; config.runtimeSha256.assign(64, '0');
     // 정규화 값과 원문이 일치하는 검증 사본만 구성에 포함한다. entry를 평가하지 않는다.
@@ -95,13 +97,16 @@ ModLanConfig MakeModLanConfig(std::span<const ModPackageResult> enabled, const M
     }
     config.sha256 = Digest(Body(config)); return config;
 }
+// LAN 모드 구성을 해시를 덧붙인 바이트열로 직렬화한다. 해시가 맞지 않거나 상한을 넘으면 거부한다.
 std::vector<std::uint8_t> EncodeModLanConfig(const ModLanConfig& config) { auto bytes = Body(config); if (Digest(bytes) != config.sha256) throw std::invalid_argument("Changed Mod LAN configuration digest"); Hash(bytes, config.sha256); if (bytes.size() > kModLanMaxConfigBytes) throw std::length_error("Mod LAN configuration limit"); return bytes; }
+// 수신한 바이트열을 검증하며 LAN 모드 구성으로 해석한다. 형식이나 해시가 어긋나면 예외를 던진다.
 ModLanConfig DecodeModLanConfig(std::span<const std::uint8_t> bytes) {
     if (bytes.size() > kModLanMaxConfigBytes) throw std::invalid_argument("Oversized Mod LAN configuration"); Reader reader(bytes); const auto magic = reader.Take(4); if (!std::equal(magic.begin(), magic.end(), "NSML") || reader.Number() != kModLanVersion || reader.String(16) != kApiVersion || reader.String(64) != kModLanMathProfile || reader.String(64) != kModLanExecution) throw std::invalid_argument("Unsupported Mod LAN profile");
     ModLanConfig config; config.runtimeSha256 = Hex(reader.Take(32)); const auto count = reader.Number(); if (count > kMaxInstalledMods) throw std::invalid_argument("Too many Mod LAN identities");
     for (std::uint32_t index = 0; index < count; ++index) config.packages.push_back({reader.String(64), reader.String(32), Hex(reader.Take(32))}); // 상한을 확인한8개 이하의 선언만 읽는다.
     const auto bodySize = reader.Position(); config.sha256 = Hex(reader.Take(32)); if (reader.Position() != bytes.size() || Digest(bytes.first(bodySize)) != config.sha256 || Body(config) != std::vector<std::uint8_t>(bytes.begin(), bytes.begin() + bodySize)) throw std::invalid_argument("Invalid Mod LAN configuration digest/order"); return config;
 }
+// 두 LAN 모드 구성을 비교해 목록 차이 또는 내용 차이를 알려 준다.
 ModLanMismatch CompareModLanConfig(const ModLanConfig& expected, const ModLanConfig& actual) {
     static_cast<void>(EncodeModLanConfig(expected)); static_cast<void>(EncodeModLanConfig(actual));
     const auto count = std::max(expected.packages.size(), actual.packages.size());

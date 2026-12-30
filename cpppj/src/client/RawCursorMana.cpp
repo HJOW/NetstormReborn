@@ -7,7 +7,9 @@
 #include <limits>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCursorMana, CursorManaProcess 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, U, I 등.
 namespace {
 constexpr std::uint32_t kManaVtable=0x50c468,kBaseVtable=0x5019ec; // 비교용 원본 주소이며 호스트 함수 포인터가 아니다.
 constexpr std::array<std::uint32_t,11> kThemeFrames{4,5,6,7,4,5,6,7,8,9,10}; // wrtsWRTS.?>를 대문자로 조회한 초기 프레임이다.

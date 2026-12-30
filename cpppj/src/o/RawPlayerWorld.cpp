@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPlayerWorld 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: PlayerNeed, PlayerSlot, PlayerWrite 등.
 namespace {
 constexpr std::uint32_t kPatchPlayerVtable=0x50ee08,kCdPlayerVtable=0x5002a8; // 실제 Player152 생성자가 쓰는 두 PE 가상표다.
 template<class Function> Function PlayerNeed(const Function& function) { if (!function) throw std::logic_error("Player의 선택된 실제 하위 미연결");return function; } // 도달한 장치만 요구하며 콜백의 현재 호출 수명을 보존한다.

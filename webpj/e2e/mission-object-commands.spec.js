@@ -24,6 +24,7 @@ async function startWarBegins(page, errors, expected = []) {
   page.on('console', (message) => { if (message.type() === 'error' && !expected.some((text) => message.text().includes(text))) errors.push(message.text()); });
   await page.addInitScript(() => {
     localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0 } }));
+    // Tutorial 여섯 개를 완료 상태로 저장해 캠페인 잠금을 푼다.
     const done = {}; for (const name of ['Tutorial1', 'Tutorial2', 'Tutorial3', 'Tutorial4', 'Tutorial5', 'Tutorial6']) done[`Done${name}`] = '1'; localStorage.setItem('netstorm.progress', JSON.stringify({ version: 1, values: done }));
   });
   await page.setViewportSize(VIEWPORTS[ASPECT]); await page.goto(`/?aspect=${ASPECT}`);
@@ -33,6 +34,7 @@ async function startWarBegins(page, errors, expected = []) {
   const label = await page.evaluate(() => window.netstorm._mainMenu.dialog.menu.items.find((item) => item.command?.name === 'MissionBegin' && item.command.argument === 'TheWarBegins')?.label);
   await clickLabel(page, label);
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
+  // 떠 있는 브리핑 창의 마지막 단추를 차례로 눌러 닫는다.
   for (let index = 0; index < 10; index += 1) {
     const button = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons?.at(-1)?.label ?? null);
     if (button === null) break; await clickLabel(page, button); await page.waitForTimeout(500);
@@ -51,6 +53,7 @@ test('The War Begins!: 객체 명령이 입력 큐를 막지 않고 소비되며
   // 명령 코드, 대상. 신전 세 명령은 신전 대상, 나머지는 사제 대상(공통 객체 명령에 위임되거나 미처리 0 이다). WipeOut 은 원본이 스스로 표시하는 개발자 진단(Vortex.cpp:746)을 낸다.
   const commands = [['WipeOut', 0x0300006f, ids.temple], ['Ascend', 0x0300007c, ids.temple], ['Descend', 0x030000a7, ids.temple], ['DetonateBomb', 0x03000074, ids.priest], ['InflictDamage', 0x030000e2, ids.priest],
     ['MakeMine', 0x030000af, ids.priest], ['Meltdown', 0x030000f8, ids.priest], ['TurnToObelisk', 0x030000ce, ids.priest], ['DestroyPiece', 0x03000015, 0]];
+  // 객체 명령을 하나씩 넣어 입력 큐에서 소비되는지 확인한다.
   for (const [name, code, target] of commands) {
     await page.evaluate(({ code, target }) => window.netstorm._clientInputQueue.pushCommand(code, 0, target >>> 0), { code, target });
     await expect.poll(() => head(page), { timeout: 5000, message: `${name} 명령이 큐 머리에서 소비되어야 한다` }).toBeNull();
@@ -134,6 +137,7 @@ test('The War Begins!: 도움말의 *Type 링크 이동에서도 TYPE 정보 패
 test('The War Begins!: 세션 통지 명령 세 종류가 입력을 막지 않고 바로 소비된다', async ({ page }) => {
   test.setTimeout(300000);
   const errors = []; const ids = await startWarBegins(page, errors);
+  // 통지 명령마다 3초 대기 없이 바로 소비되는지 확인한다.
   for (const [name, code] of [['내 너겟 납품', 0x020000b4], ['Cast/Drop 성공', 0x030000b2], ['UpdateContents', 0x02000039]]) {
     await page.evaluate((value) => window.netstorm._clientInputQueue.pushCommand(value, 0, 0), code);
     await expect.poll(() => head(page), { timeout: 1500, message: `${name} 통지가 3초 대기 없이 소비되어야 한다` }).toBeNull();
@@ -205,6 +209,7 @@ test('The War Begins!: HUD 우클릭 도움말 팝업이 열리고 Help 항목�
       const token = name === 'minimap' ? production.minimap.token : n[name], node = root.node(token), position = root.collection().position(token);
       const result = { title: app._helpString(node.textPointer), word: app._helpString(node.alternateTextPointer) };
       root.closePopups(); const handled = root.handle(token, 0x00020000, position.x + 5, position.y + 5);
+      // 루트 자식을 훑어 열린 메뉴(명령 26)의 토큰을 찾는다.
       let menu = null; for (let t = root.root().child; t; t = root.node(t).next) { const child = root.node(t); if (child.command === 26) menu = t; }
       const items = menu ? root.node(menu).items.filter((item) => item && item.command !== undefined).map((item) => ({ command: item.command, parameter: item.parameter })) : [];
       return { ...result, handled, popup: root.blockingPopups(), items };
@@ -283,6 +288,7 @@ test('The War Begins!: 채팅 창 본체 우클릭 도움말이 열리고 Help �
   await page.evaluate(() => window.netstorm._clientGump.closePopups());
   await page.mouse.move(chat.x, chat.y); await page.mouse.click(chat.x, chat.y, { button: 'right', delay: 60 });
   await expect.poll(() => page.evaluate(() => window.netstorm._clientGump.blockingPopups()), { timeout: 5000, message: '채팅 창 우클릭 도움말 팝업' }).toBe(true);
+  // 열린 팝업 메뉴의 항목 명령과 인자를 읽어 온다.
   const popup = await page.evaluate(() => { const root = window.netstorm._clientGump; let menu = 0; for (let t = root.root().child; t; t = root.node(t).next) { if (root.node(t).command === 26) menu = t; }
     return menu ? root.node(menu).items.filter((item) => item && item.command !== undefined).map((item) => ({ command: item.command, parameter: item.parameter })) : []; });
   const help = popup.find((item) => (item.command & 0x03ffffff) === 0x02000017); expect(help, 'Help 항목').toBeTruthy();
@@ -303,10 +309,12 @@ test('The War Begins!: 팝업을 닫으면 그 영역이 다음 프레임에 다
   // 현재 캔버스에서 논리 사각형의 픽셀 값을 읽는다.
   const grab = (box) => page.evaluate((r) => { const app = window.netstorm, canvas = app.canvas, context = canvas.getContext('2d'), scale = canvas.width / app._layout.logicalWidth;
     return Array.from(context.getImageData(Math.round(r.left * scale), Math.round(r.top * scale), Math.round((r.right - r.left) * scale), Math.round((r.bottom - r.top) * scale)).data); }, box);
+  // 두 픽셀 배열에서 색이 뚜렷이 다른 픽셀의 비율을 구하는 함수다.
   const diff = (a, b) => { let count = 0; for (let index = 0; index < a.length; index += 4) if (Math.abs(a[index] - b[index]) + Math.abs(a[index + 1] - b[index + 1]) + Math.abs(a[index + 2] - b[index + 2]) > 60) count += 1; return count / (a.length / 4); };
   // 팝업을 한 번 열어 차지하는 논리 사각형을 재고 닫는다.
   const open1 = async () => { await page.mouse.move(helper.x, helper.y); await page.mouse.down(); await page.waitForTimeout(100); await page.mouse.up(); await page.waitForTimeout(700); };
   await open1();
+  // 팝업이 차지하는 화면 영역을 가장자리를 뺀 사각형으로 구한다.
   const box = await page.evaluate(() => { const root = window.netstorm._clientGump; let menu = 0; for (let t = root.root().child; t; t = root.node(t).next) { if (root.node(t).command === 26) menu = t; }
     const b = root.collection().bounds(menu); return { left: b.left + 4, top: b.top + 4, right: b.right - 4, bottom: Math.min(b.bottom, 760) - 4 }; });
   await page.evaluate(() => window.netstorm._closeCampaignPopups()); await page.waitForTimeout(700);
@@ -330,6 +338,7 @@ test('The War Begins!: 새 다리 조각이 생기면 생산 다리 격자가 �
   const errors = []; await startWarBegins(page, errors);
   const grab = (box) => page.evaluate((r) => { const app = window.netstorm, canvas = app.canvas, context = canvas.getContext('2d'), scale = canvas.width / app._layout.logicalWidth;
     return Array.from(context.getImageData(Math.round(r.left * scale), Math.round(r.top * scale), Math.round((r.right - r.left) * scale), Math.round((r.bottom - r.top) * scale)).data); }, box);
+  // 두 픽셀 배열에서 색이 뚜렷이 다른 픽셀의 비율을 구하는 함수다.
   const diff = (a, b) => { let count = 0; for (let index = 0; index < a.length; index += 4) if (Math.abs(a[index] - b[index]) + Math.abs(a[index + 1] - b[index + 1]) + Math.abs(a[index + 2] - b[index + 2]) > 60) count += 1; return count / (a.length / 4); };
   // 생산 패널의 다리 격자(위쪽 슬롯) 영역이다.
   const box = await page.evaluate(() => { const app = window.netstorm, root = app._clientGump, b = root.collection().bounds(app._campaignProduction.ui.node().bridge); return { left: b.left + 2, top: b.top + 2, right: b.right - 2, bottom: b.bottom - 2 }; });

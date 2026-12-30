@@ -1,7 +1,9 @@
 // 원본 전체 팔레트 생성의 별도 x86 출력과 대조하는 커서 전용 세 표다.
 #include "client/PreviewColorMaps.h"
 #include <algorithm>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 BuildPreviewColorMaps 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: kNormalize.
 namespace {
 constexpr double kNormalize=1.0/255.0,kIllegalRed=2.1; // 실제 ColorSort와506708의 double 상수다.
 }

@@ -6,6 +6,7 @@
 #include <functional>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 LocalMissionStartingSnapshot, LocalMissionStateStorage, LocalMissionStateGlobals 등 형식이 있다.
 namespace netstorm::o {
 // 원본 상태와 부가 인자 전체0x90BYTE다. 첫DWORD만 상태번호다.
 using LocalMissionStateBlock=std::array<std::uint32_t,36>;

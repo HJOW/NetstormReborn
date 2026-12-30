@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {parseCppGumpReport,observeJsGumpCounters,compareGumpCounters} from '../tools/gump-report.mjs';
+// C++ Gump 보고 자료의 폴더와 manifest이다.
 const directory=new URL('./fixtures/cpp-lan-gump-reports-e2396/',import.meta.url),manifest=JSON.parse(fs.readFileSync(new URL('manifest.json',directory),'utf8'));
 
 // MCP 원문 해시를 검증하고 각 응답의 실제 부모와 세 역할의 관측 관계를 읽는다.

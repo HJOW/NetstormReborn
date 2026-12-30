@@ -8,6 +8,7 @@
 using namespace netstorm;
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Notice, Sink.
 namespace {
 // 공통 가상 표시/Pop을 쓰는 원본 연결 객체 타입 번호다.
 constexpr std::uint32_t kType=155;

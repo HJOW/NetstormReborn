@@ -25,6 +25,7 @@ function throws(action) {
 
 // 실제 월드의 단일 3204 BYTE/모드와 기존 runtime 에 검색 몸체를 연결하는 입력 장면이다. 검색 중 가상 owner/진단 호출은 원본 몸체에 없으므로 뜻밖의 효과가 발생하면 검사를 실패시킨다. (2026-11-10 WB04-E220)
 class IslandQueryScene {
+    // SID 풀, 해시, 섬 저장소와 모드 상태를 갖춘 섬 검색 장면을 만든다.
     constructor() {
         this.pool = new SidPool(24000, { server: false });
         this.hash = new SquidHash();

@@ -91,6 +91,7 @@ function replayWorldRow(row) {
     playerRecords(records);
     // 현재 세 표 전체를 독립 입력으로 채운다(원본 seed 0/표별 17 오프셋).
     [book.localCounts(), book.localSecondaryCounts(), book.globalCounts()].forEach((table, which) => {
+        // 세 개수 표를 인덱스 기반 패턴 값으로 채운다.
         for (let index = 0; index < table.length; index += 1) table[index] = (Math.imul(index, 2654435761) + which * 17) >>> 0;
     });
     const events = [];

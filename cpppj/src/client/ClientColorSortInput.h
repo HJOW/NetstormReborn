@@ -10,6 +10,7 @@
 #include <functional>
 
 namespace netstorm::o { class RawColorSortPrimary;class BaseFileSystem; } // 실제0x3800저장소와 현재 FILE 검색 장치를 빌린다.
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientColorSortInput 형식이 있다.
 namespace netstorm::client {
 class OwnerColorTableState; // 5319c0/557940의 같은 Client 수명이며 각 표시기에 별도 생성하지 않는다.
 // 실제Client는고정초기입력을필수로주며소유자없는기존독립표시검사만명시current fallback을사용한다.

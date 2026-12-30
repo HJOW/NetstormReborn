@@ -4,6 +4,7 @@
 #include "o/RawConstructionBuilder.h"
 #include "o/RawEnergySupply.h"
 
+// 이 파일 안에서만 쓰는 도우미다: Input, BuilderScene.
 namespace {
 using namespace netstorm::test::construction;
 // 실행기 입력 열의 순서다. 기대 계산에 사용하지 않고 경계 응답과 장면 자료만 공급한다.

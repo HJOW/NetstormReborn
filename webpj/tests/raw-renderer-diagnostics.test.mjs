@@ -21,12 +21,19 @@ import { RawRendererDiagnostics, RendererDiagnosticKind, dispatchRendererDiagnos
 
 // 원본 관측 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-13 WB04-E384)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 렌더러 진단 화면의 원본 관측 행이다.
 const diagnosticRows = fixture('renderer-diagnostics-x86.tsv');
+// 렌더러 진단 키의 원본 관측 행이다.
 const keyRows = fixture('renderer-diagnostic-keys-x86.tsv');
+// 시험 화면의 폭(픽셀)이다.
 const WIDTH = 96;
+// 시험 화면의 높이(픽셀)이다.
 const HEIGHT = 80;
+// 시험 화면 한 줄의 바이트 간격이다.
 const PITCH = 100;
+// 값을 참조 상자 객체로 감싼다.
 const box = (value) => ({ value });
+// 16진 문자열을 바이트 배열로 되돌린다.
 const unhex = (text) => Uint8Array.from(Buffer.from(text, 'hex'));
 // 사각형 직렬화이다. (2026-11-13 WB04-E384)
 const rectText = (rect) => `${rect.left}:${rect.top}:${rect.right}:${rect.bottom}`;
@@ -42,6 +49,7 @@ function createDrawing(input) {
     const cell = Number(input[5]) ? [32, 22] : [16, 11];
     drawing.renderer.data.setFloat32(0, 19.25, true);
     drawing.renderer.data.setFloat32(4, 19.5, true);
+    // Renderer 와 snapshot 두 보기에 같은 칸 좌표를 써넣는다.
     for (const view of [drawing.renderer, drawing.snapshot]) {
         view.data.setInt32(8, cell[0], true);
         view.data.setInt32(12, cell[1], true);
@@ -113,6 +121,7 @@ function createDrawing(input) {
 function expectedPixels(changed) {
     const result = new Uint8Array(PITCH * HEIGHT).fill(199);
     if (changed === '-') return result;
+    // 변경 구간 목록을 돌며 기대 화면에 바이트를 덮어쓴다.
     for (const run of changed.split(';')) {
         const [offset, bytes] = run.split(':');
         result.set(unhex(bytes), Number(offset));
@@ -122,6 +131,7 @@ function expectedPixels(changed) {
 
 test('Renderer 진단: 원본 252행(Hash·Fire 두 모드·Spot·Board)의 96×80 전체 표면·clip·배경 쓰기·호출 순서가 모두 일치한다', { skip: !diagnosticRows && '원본 fixture 없음' }, () => {
     assert.equal(diagnosticRows.length, 252);
+    // 관측 252행을 그려 화면 전체와 clip·호출 순서를 대조한다.
     for (const row of diagnosticRows) {
         assert.equal(row.length, 7);
         const input = row[0].slice(1, -1).split(',');
@@ -139,6 +149,7 @@ test('Renderer 진단: 원본 252행(Hash·Fire 두 모드·Spot·Board)의 96×
 
 test('Renderer 진단 키: 원본 576행의 7/16/19 키 게이트·DWORD 토글·redraw·Shift-P 좌표 로그가 모두 일치한다', { skip: !keyRows && '원본 fixture 없음' }, () => {
     assert.equal(keyRows.length, 576);
+    // 관측 576행의 키 입력마다 토글 결과와 로그를 대조한다.
     for (const row of keyRows) {
         assert.equal(row.length, 12);
         const initial = Number(row[3]) >>> 0;
@@ -156,6 +167,7 @@ test('Renderer 진단 계약: flag 0 은 카메라와 실제 장치를 요구하
     const pool = new SidPool(24000, { server: false });
     const background = box(71);
     const drawing = new RawRendererDiagnostics(pool, new SquidHash(), [], new Uint8Array(0));
+    // 진단 종류 전부를 대상 없이 그려 배경색이 바뀌지 않는지 확인한다.
     for (const kind of Object.values(RendererDiagnosticKind)) drawing.draw(kind, null, null, 0, 0, box(0), box(0), box(256), background, {});
     assert.equal(background.value, 71);
 });
@@ -266,6 +278,7 @@ test('Renderer 진단 키 계약: 7키는 보조 특수일 때만 Fire 토글, 1
     assert.deepEqual([state.board.value, state.redraw.value], [0, 1]);
     // release 는 상태를 바꾸지 않고 소비한다.
     state = make();
+    // 키 뗌 코드는 상태를 바꾸지 않고 소비되는지 확인한다.
     for (const code of [7, 0x10, 0x13]) assert.equal(press((code | InputCode.release) >>> 0, 1, 1, state), true);
     assert.deepEqual([state.fire.value, state.spot.value, state.board.value, state.redraw.value], [0, 0, 0, 0]);
 });
@@ -274,6 +287,7 @@ test('Renderer 진단 키 계약: 7키는 보조 특수일 때만 Fire 토글, 1
 function setView(drawing, worldX, worldY, cellX = 16, cellY = 11) {
     drawing.renderer.data.setFloat32(0, worldX, true);
     drawing.renderer.data.setFloat32(4, worldY, true);
+    // 렌더러와 스냅숏 양쪽의 8, 12바이트 위치에 같은 칸 좌표를 써 넣는다.
     for (const view of [drawing.renderer, drawing.snapshot]) {
         view.data.setInt32(8, cellX, true);
         view.data.setInt32(12, cellY, true);
@@ -283,6 +297,7 @@ function setView(drawing, worldX, worldY, cellX = 16, cellY = 11) {
 const rects = (drawing) => drawing.trace.filter((entry) => entry.startsWith('Rect:')).map((entry) => entry.slice(5));
 
 test('Renderer 진단 계약: Board 는 칸 위치의 spot BYTE(y*256+x)만 읽고 비트 8 은 색 5·비트 6 은 색 1 의 세 겹이며 다른 비트는 그리지 않는다', () => {
+    // spot 값 하나를 놓고 Board 진단이 그린 사각형을 모으는 함수이다.
     const run = (value) => {
         const drawing = createDrawing(['3', '1', '0', '0', '0', '0']);
         drawing.spots[22 * 256 + 21] = value;
@@ -292,9 +307,11 @@ test('Renderer 진단 계약: Board 는 칸 위치의 spot BYTE(y*256+x)만 읽�
     // 칸 (21,22): 투영 점 (32,33)에서 칸 크기(16,11)를 뺀 사각형을 한 칸씩 좁힌 세 겹이다(snapshot 원점 304,209).
     const strong = run(8);
     assert.deepEqual(strong, ['17:23:31:32:15', '18:24:30:31:15', '19:25:29:30:15']);
+    // spot 비트 2·4·6 은 색 1 의 세 겹을 그리는지 확인한다.
     for (const weak of [2, 4, 6]) assert.deepEqual(run(weak), ['17:23:31:32:11', '18:24:30:31:11', '19:25:29:30:11'], `spot ${weak}`);
     // 비트 8 과 6 이 함께 있으면 8 이 이긴다. 비트 1·16·32·64·128 만으로는 그리지 않는다.
     assert.deepEqual(run(8 | 6), strong);
+    // 그리지 않는 spot 값들에서는 사각형이 없는지 확인한다.
     for (const none of [0, 1, 16, 32, 64, 128, 0xf1]) assert.deepEqual(run(none), [], `spot ${none}`);
 });
 
@@ -328,6 +345,7 @@ test('Renderer 진단 계약: Spot 은 표면 BYTE 의 0 비트가 있을 때만
 });
 
 test('Renderer 진단 계약: spot 배열 위치는 y*256+x 이고 배열 밖(음수·65536 이상)은 물리 범위 오류이며 경계 0 과 65535 는 허용한다', () => {
+    // 지정한 월드 위치를 보는 Board 진단 장면을 만든다.
     const at = (worldX, worldY) => {
         const drawing = createDrawing(['3', '1', '0', '0', '0', '0']);
         setView(drawing, worldX, worldY, 1000, 1000);
@@ -349,6 +367,7 @@ test('Renderer 진단 계약: spot 배열 위치는 y*256+x 이고 배열 밖(�
 });
 
 test('Renderer 진단 계약: Hash 는 칸 개수를 단계별 한계(세계 칸÷단계−1)로 자르고 아래 한계 0 은 추가하지 않는다', () => {
+    // 월드 위치와 칸 수를 정해 Hash 진단을 그리고 개수를 센다.
     const count = (worldX, worldY, worldCells) => {
         const drawing = createDrawing(['0', '1', '0', '0', '0', '0']);
         setView(drawing, worldX, worldY);
@@ -368,12 +387,14 @@ test('Renderer 진단 계약: 상수 비트 — Fire 는 TYPE flags1 의 0x800 �
     // Fire: flags1 의 다른 비트(0x001·0x7ff·0x1000)만 있는 타입은 그리지 않는다.
     for (const flags of [0, 0x001, 0x7ff, 0x1000]) {
         const drawing = createDrawing(['1', '1', '0', '0', '0', '0']);
+        // 타입 100..105 의 flags1 을 시험 값으로 맞춘다.
         for (let i = 0; i < 6; i += 1) drawing.types[100 + i].flags1 = flags;
         drawing.draw();
         assert.equal(rects(drawing).length, 0, `flags ${flags}`);
     }
     // Spot: 0x01·0x20·0x41 은 0x40 이 아닌 값에서 그리지 않는다(0x41 은 0x40 을 포함하므로 그린다).
     const spotRects = (value) => { const drawing = createDrawing(['2', '1', '0', String(value), '0', '0']); drawing.draw(); return rects(drawing).length; };
+    // 0x40 비트가 없는 spot 값에서는 그리지 않는지 확인한다.
     for (const none of [0, 1, 0x20, 0x3f]) assert.equal(spotRects(none), 0, `spot ${none}`);
     assert.ok(spotRects(0x41) > 0);
     assert.ok(spotRects(0x81) > 0);

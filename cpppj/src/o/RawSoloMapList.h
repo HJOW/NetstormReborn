@@ -8,6 +8,7 @@
 #include <string_view>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SoloMapListState, SoloMapListHooks, SoloMapRow 등 형식이 있다.
 namespace netstorm::o {
 // 원본 목록의 최대 개수다. 005cab90/005cac58/005cad20이 같은 50칸 저장소를 쓴다.
 inline constexpr std::int32_t kOriginalSoloMapLimit=50;

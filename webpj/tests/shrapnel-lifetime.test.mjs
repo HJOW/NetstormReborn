@@ -29,15 +29,19 @@ const floatBits = (value) => {
 };
 // 리틀엔디언 DWORD/QWORD 를 원래 폭으로 붙이고 raw 에 쓴다. (2026-11-09 WB04-E188)
 function append(bytes, value) {
+    // 낮은 바이트부터 4바이트를 차례로 덧붙인다.
     for (let index = 0; index < 4; index += 1) bytes.push((value >>> (index * 8)) & 0xff);
 }
+// 배정도 실수를 8바이트로 배열 끝에 덧붙인다.
 function appendDouble(bytes, value) {
     const view = new DataView(new ArrayBuffer(8));
     view.setFloat64(0, value, true);
     append(bytes, view.getUint32(0, true));
     append(bytes, view.getUint32(4, true));
 }
+// 지정 위치에 DWORD 를 little endian 으로 쓴다.
 function put(raw, offset, value) {
+    // 낮은 바이트부터 4바이트를 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -70,6 +74,7 @@ function particleBytes(particles) {
     const bytes = [];
     // 24바이트 필드 순서와 색 offset+1 토큰을 유지한다.
     for (const particle of particles) {
+        // 파편의 float 다섯 개를 비트 값으로 바이트에 덧붙인다.
         for (const value of [particle.x, particle.y, particle.velocityX, particle.velocityY, particle.life]) append(bytes, floatBits(value));
         append(bytes, particle.pixel >>> 0);
     }
@@ -82,6 +87,7 @@ const slotText = (registry) => (registry.slots.length ? registry.slots.join(',')
 // 첫 차이를 행/항목/바이트로 보고한다. (2026-11-09 WB04-E188)
 function compare(actual, expected, row, field) {
     assert.equal(actual.length, expected.length, `파편 수명 행 ${row} ${field} 폭`);
+    // 바이트를 하나씩 비교해 처음 다른 위치를 알리며 실패시킨다.
     for (let index = 0; index < actual.length; index += 1) {
         if (actual[index] !== expected[index]) assert.fail(`파편 수명 행 ${row} ${field} 바이트 ${index} 실제 ${actual[index]} 원본 ${expected[index]}`);
     }
@@ -125,6 +131,7 @@ test('파편 수명: 실제 wrapper/세 생성자/같은 준비와 반납 216입
         // 토큰 1 은 생성할 객체이며 기존 100+ 항목은 그대로 유지한다.
         const slots = Array.from({ length: capacity }, (_, index) => (index === hole ? 0 : 100 + index));
         let events = [];
+        // 호출 이름의 첫 글자와 DWORD 인수들을 사건 바이트로 남긴다.
         const event = (name, values) => {
             events.push(name.charCodeAt(0));
             // 원문 요청의 인수를 DWORD 폭으로 저장한다.
@@ -214,6 +221,7 @@ test('파편 수명: 실제 wrapper/세 생성자/같은 준비와 반납 216입
 
 test('파편 수명 경계: 다른 풀/판본·경계 누락·확보 실패·생성기 범위·반납 경계 누락을 등록 전에 거부한다', () => {
     const pool = new SidPool(32768, { server: false });
+    // 검사에 쓸 SID 5..61 을 할당한다.
     for (let sid = 5; sid <= 61; sid += 1) pool.allocate(2);
     const other = new SidPool(32768, { server: false });
     const registryHooks = { reserve: () => true, releaseArray: () => {}, attach: () => {} };

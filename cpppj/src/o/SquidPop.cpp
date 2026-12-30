@@ -13,6 +13,7 @@
 #include <stdexcept>
 #include <string>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidPop 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 미니맵 교체 중 이전 C++ 처리기의 소멸은 이후 연결한 실제 관측 대여를 덮지 않는다.
 bool SquidPop::ReleaseMetadisplayDirty(const RawMetadisplayDirty* expected) { if (!expected || metadisplay_!=expected) return false;metadisplay_=nullptr;return true; }
@@ -21,6 +22,7 @@ void SquidPop::SetMetadisplayDirty(const RawMetadisplayDirty* dirty) {
     if (dirty && &dirty->Pool()!=&pool_) throw std::invalid_argument("Pop/미니맵 큐 SID 풀 불일치");
     metadisplay_=dirty;
 }
+// 이 파일 안에서만 쓰는 도우미다: Read, Put.
 namespace {
 // 정렬되지 않은 raw 필드의 원본 위치다.
 constexpr std::size_t kNext=4,kIsland=8,kType=10,kState=11,kX=14,kY=18,kScreenX=22,kScreenY=24;

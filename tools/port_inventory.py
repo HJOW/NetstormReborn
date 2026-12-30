@@ -160,6 +160,7 @@ def read_units():
             continue
         # 하위 디렉터리까지 모든 소스 파일을 센다.
         for base, _, files in os.walk(top):
+            # 폴더의 파일 중 소스 확장자를 가진 것만 골라 센다.
             for name in sorted(files):
                 stem, ext = os.path.splitext(name)
                 if ext.lower() not in SOURCE_EXTENSIONS:

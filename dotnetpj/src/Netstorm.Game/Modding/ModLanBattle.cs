@@ -1,6 +1,7 @@
 // LAN 전투 하나에 고정한 모드 원문과, 참가자끼리 합의한 난수 초깃값·로컬 오류를 한 수명으로 묶는다.
 using Netstorm.Net;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ModLanSnapshot, ModLanBattle, ModLanErrorText 형식이 있다.
 namespace Netstorm.Client.Host.Modding;
 
 /// <summary>대기실을 열 때 고정한 켜진 모드다. 그 뒤 관리 화면에서 바꾼 설정은 이 전투에 영향을 주지 않는다.</summary>

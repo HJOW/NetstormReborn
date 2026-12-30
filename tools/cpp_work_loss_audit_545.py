@@ -16,6 +16,7 @@ WORK_ROOT = ROOT / 'extracted/cpp-f8-input-545'
 PROTECTED = ROOT / 'extracted/cpp-object-hit-524/protected-before.json'
 EXPECTED = ('cpppj/src/client/UberGump.cpp', 'cpppj/src/client/ViewKeyInput.cpp',
             'cpppj/src/client/ViewKeyInput.h', 'cpppj/tests/CMakeLists.txt')
+# 중단 전후 대조에 쓰는 실행 근거 보고서 경로 목록이다.
 REPORTS = ('cpppj/priest-display-20261028.json', 'cpppj/construction-mana-20261028.json',
            'cpppj/chat-divider-runtime-20261028.json', 'cpppj/view-key-runtime-20261028.json',
            'cpppj/work-loss-audit-20261028.json')

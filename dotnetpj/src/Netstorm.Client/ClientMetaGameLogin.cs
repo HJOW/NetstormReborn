@@ -5,6 +5,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 ClientMetaGameLoginHooks, ClientMetaGameLogin 형식이 있다.
 namespace Netstorm.Client;
 
 // 004b2c00 메타 게임 로그인이 선택한 효과의 실제 외부 장치다.
@@ -69,6 +70,7 @@ public static class ClientMetaGameLogin
         }
 
         uint value = 0;
+        // width바이트를 리틀 엔디언으로 합쳐 정수값을 만든다.
         for (int index = 0; index < width; index++)
         {
             value |= (uint)bytes[offset + index] << (8 * index);
@@ -86,6 +88,7 @@ public static class ClientMetaGameLogin
             throw new ArgumentOutOfRangeException(nameof(bytes), "메타 게임 로그인의 실제 쓰기 범위");
         }
 
+        // 값을 width바이트의 리틀 엔디언으로 버퍼에 쓴다.
         for (int index = 0; index < width; index++)
         {
             bytes[offset + index] = (byte)(value >> (8 * index));

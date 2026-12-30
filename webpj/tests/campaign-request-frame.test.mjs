@@ -285,6 +285,7 @@ test('미션 요청 프레임: 실제 Tutorial1 요청이 앱 Session의 로그�
         const pixels = new Uint8Array(logicalWidth * logicalHeight), fullClip = { left: 0, top: 0, right: logicalWidth, bottom: logicalHeight };
         assert.throws(() => collector.submit(pixels, logicalWidth, logicalHeight, fullClip), /수집 누락/);
         const all = collector.collect({ left: 0, top: 0, right: logicalWidth, bottom: logicalHeight }, 0), kinds = [];
+        // 16바이트 표시 항목마다 +14 위치의 항목 종류 바이트를 모은다.
         for (let at = 14; at < all.entries.length; at += 16) kinds.push(all.entries[at]);
         assert.equal(kinds[0], 2); assert.ok(kinds.includes(1)); assert.ok(kinds.includes(0));
         const groupAt = kinds.indexOf(1) * 16, group = collector.group(new DataView(all.entries.buffer, all.entries.byteOffset).getUint32(groupAt + 8, true));
@@ -336,9 +337,11 @@ test('미션 요청 프레임: 실제 Tutorial1 요청이 앱 Session의 로그�
         // 실제 앱의 같은 Kernel은 안내와 정지 중에도 프레임마다 정확히 한 번 실행된다.
         let visits = 0; const probe = app._clientKernel.add({ runFrame: () => { visits += 1; } });
         try {
+            // 대화 창이 뜰 때까지 최대 15프레임을 진행하며 커널이 매번 돌았는지 확인한다.
             for (let frame = 0; frame < 15 && !app._mainMenu.dialog; frame += 1) { const before = visits; app._onFrame(200 + frame * 16); assert.equal(visits, before + 1); }
             assert.ok(app._mainMenu.dialog); assert.equal(runtime.gate.scriptPaused, 1); assert.equal(app._gameClock.paused(), true);
             const pausedVisits = visits; app._onFrame(480); assert.equal(visits, pausedVisits + 1);
+            // 대화 창을 닫은 뒤 7프레임을 진행해 게임이 다시 도는지 확인한다.
             app._mainMenu.setDialog(null); const beforeResume = visits; for (let frame = 0; frame < 7; frame += 1) app._onFrame(500 + frame * 16);
             assert.equal(visits, beforeResume + 7); assert.equal(runtime.gate.scriptPaused, 0); assert.equal(app._gameClock.paused(), false);
         } finally { app._clientKernel.remove(probe); }
@@ -357,6 +360,7 @@ test('미션 요청 프레임: 실제 Tutorial1 요청이 앱 Session의 로그�
         assert.ok(renderer.cameraDirtyEntries().some((entry) => entry.rect.left === costBounds.left && entry.rect.top === costBounds.top));
         gump.move(costToken, 300, 300); assert.ok(renderer.cameraDirtyEntries().some((entry) => entry.rect.top === 300));
         gump.remove(costToken); assert.equal(gump.node(costToken), null);
+        // 현재 기술 부모에 담긴 다리 내용물의 수를 센다.
         const bridges = () => { const finder = new RawContainedFinder(session.core().pool, session.productionFinder()); let count = 0;
             // 같은 기술 부모의 실제 내용물만 센다.
             for (let sid = finder.begin(technology); sid; sid = finder.next()) { const raw = session.core().pool.slot(sid); if ((raw[20] | (raw[21] << 8)) & 0x40) count += 1; }
@@ -376,6 +380,7 @@ test('미션 요청 프레임: 실제 Tutorial1 요청이 앱 Session의 로그�
         }
         assert.ok(appPoint); assert.equal(gump.handle(appItem, 0x20000, appPoint.x, appPoint.y), 1);
         let appMenu = gump.node(gump.createState().collection.root).child;
+        // 루트의 자식 노드 사슬을 따라 객체 메뉴(command 26) 노드를 찾는다.
         while (appMenu && gump.node(appMenu).command !== 26) appMenu = gump.node(appMenu).next;
         assert.ok(appMenu); const appMenuBounds = gump.collection().bounds(appMenu), helpX = appMenuBounds.left + 8, helpY = appMenuBounds.top + 5;
         gump.broadcast(0, helpX, helpY); assert.equal(gump.input().route(0x10000, helpX, helpY), appMenu);
@@ -398,6 +403,7 @@ test('미션 요청 프레임: 실제 Tutorial1 요청이 앱 Session의 로그�
         assert.equal(app._openTell('A.'), true); app._onFrame(716); assert.ok(app._mainMenu.dialog);
         // DIB pitch에는 행 패딩이 있을 수 있으므로 실제 화면 열만 비교한다.
         const differsFromScreen = () => { const bytes = screen.lock();
+            // 캠페인 화면 픽셀이 실제 화면 표면과 한 곳이라도 다르면 참을 돌려준다.
             try { for (let y = 0; y < screen.height; y += 1) for (let x = 0; x < screen.width; x += 1) if (app._surface.pixels[y * screen.width + x] !== bytes[y * screen.pitch + x]) return true; return false; }
             finally { screen.unlock(); } };
         assert.equal(differsFromScreen(), true);
@@ -430,6 +436,7 @@ test('미션 요청 프레임: 실제 Tutorial1 요청이 앱 Session의 로그�
         const home = camera.snapshot().project(templeRaw.getFloat32(14, true), templeRaw.getFloat32(18, true)); let legal = null;
         // 실제 배치 판정으로 신전 주변의 유효한 화면점을 찾는다.
         for (let y = home.y - 150; y <= home.y + 150 && !legal; y += 11) {
+            // 기준점 주변의 가로 위치를 훑어 배치 가능한 화면점을 찾는다.
             for (let x = home.x - 200; x <= home.x + 200; x += 16) {
                 if (x < 0 || y < 28 || x >= logicalWidth || y >= logicalHeight) continue;
                 cursor.update(x, y); if (drop.legal) { legal = { x, y }; break; }
@@ -703,6 +710,7 @@ test('미션 요청 프레임: 실제 Tutorial1 요청이 앱 Session의 로그�
         assert.equal(opener.supports(priest), true); assert.equal(opener.open(priest, { code: 0x20000, x: 750, y: 420 }), 1);
         assert.deepEqual(openSounds, ['opengump.wav']); assert.equal(app._campaignWorld.selected(), priest);
         let openToken = gump.node(gump.createState().collection.root).child;
+        // 루트의 자식 노드 사슬을 따라 열린 객체 메뉴(command 26) 노드를 찾는다.
         while (openToken && gump.node(openToken).command !== 26) openToken = gump.node(openToken).next;
         assert.ok(openToken); assert.equal(session.gumpFormHost().parent(gump.node(openToken).form), priest);
         gump.remove(openToken); menus.close(); scroll.close(); assert.equal(bufferText.styleState().fragments.size, 0);
@@ -723,6 +731,7 @@ test('미션 요청 프레임: 실제 Tutorial1 요청이 앱 Session의 로그�
         });
         assert.equal(productionMenu.open(aboutItem, { x: 750, y: 420 }), 1); assert.equal(productionMenu.instances(), 1);
         let productionMenuToken = gump.node(gump.createState().collection.root).child;
+        // 루트의 자식 노드 사슬을 따라 생산 메뉴(command 26) 노드의 토큰을 찾는다.
         while (productionMenuToken && gump.node(productionMenuToken).command !== 26) productionMenuToken = gump.node(productionMenuToken).next;
         assert.ok(productionMenuToken); const productionMenuNode = gump.node(productionMenuToken);
         assert.equal(session.gumpFormHost().parent(productionMenuNode.form), aboutItem.content); assert.ok(productionMenuNode.title); assert.ok(productionMenuNode.itemCount);

@@ -6,6 +6,7 @@
 // 근거: cpppj src/o/AiPriestSafety.h/.cpp(CP1592)이며 수치와 판단 순서가 같다. (2026-12-29 신규: DN 2.503 DN-AISAFE-1)
 using System.Globalization;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiGunArc, AiPriestErrand, AiPriestSafetyWeights 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>사격 시설이 쏠 수 있는 방향의 모양이다. 사제 안전 판단만 읽으며 거점 계산은 거리만 본다.</summary>

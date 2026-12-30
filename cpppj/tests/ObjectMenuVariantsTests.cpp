@@ -4,6 +4,7 @@
 #include <iostream>
 using namespace netstorm::test::rawscene;
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: VariantScene.
 namespace {
 // 기대값은 fixture에서만 읽고 현재 슬롯/모드와 외부 반환을 명시 입력으로 공급한다.
 struct VariantScene {

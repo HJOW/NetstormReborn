@@ -9,6 +9,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientGameplayGlobals 형식이 있다.
 namespace netstorm::client {
 //실제 전체 Runtime을 먼저 보유하고 난 뒤 호출 수를 올리며 반환 때 자식 owner보다 먼저 호출 수를 반납한다.
 struct ClientGameplayGlobals::RuntimeCall {
@@ -18,6 +19,7 @@ struct ClientGameplayGlobals::RuntimeCall {
     ~RuntimeCall() { --calls; } //owner member가 소멸해 Session을 반납하기 전에 실행 종료를 기록한다.
 };
 namespace { // 게임 fresh가 실제 별도 기록 전역을 지우지 않도록 커서 부분만 초기화한다.
+// 게임을 새로 시작할 때 커서 상태를 초기화하되 건설 기록 관련 두 값은 유지한다.
 void ResetGameplayCursor(CursorDropState& cursor) {
     const auto recording=cursor.recording,recorder=cursor.recorder;cursor=CursorDropState{.lockDepth=1};cursor.recording=recording;cursor.recorder=recorder; // 별도0059a7dc/e8만 유지하고 기존 커서 초기화 계약은 그대로 적용한다.
 }

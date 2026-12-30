@@ -2,6 +2,7 @@
 #pragma once
 #include "o/SidPool.h"
 #include <functional>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CarrierFallStartHooks, RawCarrierFallStart 형식이 있다.
 namespace netstorm::o {
 // 낙하 시작이 호출하는 현재 조회/이동 삭제/선택/해방/예약의 실제 경계다.
 struct CarrierFallStartHooks {

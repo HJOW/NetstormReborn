@@ -15,6 +15,7 @@ import { IceCannonFireFields, IceCannonFireProcess, RawIceCannonFire } from '../
 
 // 원본 관측 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-08 WB04-E114)
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'ice-cannon-fire-x86.tsv')) ?? [];
+// 바이트 배열을 16진 문자열로 바꿔 관측 값과 비교한다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 예외가 나는지 본다. (2026-11-08 WB04-E114)

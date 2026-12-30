@@ -3,6 +3,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawDamageablePostDestroyTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -112,6 +113,7 @@ public sealed partial class X86RawDamageablePostDestroyTests
                 new FrameCode('A', 'P', 21, (FrameCodeFlags)0x40),
                 new FrameCode('A', 'P', 11, (FrameCodeFlags)0x60),
             ];
+            // 모든 타입에 같은 프레임 코드 표를 넣는다.
             for (int i = 0; i < Frames.Length; i++)
             {
                 Frames[i] = codes;

@@ -34,6 +34,7 @@ enum class Lang { English, Korean, Japanese };
 Lang LangOf(std::uint32_t language) { return language == 7U ? Lang::Korean : language == 5U ? Lang::Japanese : Lang::English; }
 // 언어별 고정 문구 묶음이다. {n}/{a}/{b}/{c}는 호출자가 값을 채운다.
 struct Words {
+    // 스커미시 설정 화면에 쓰는 언어별 문구 항목들이다.
     std::string_view title, intro, countLine, aiLine, bansLine, start, cancel, back, countTitle, countIntro, aiTitle, aiIntro,
         bansTitle, bansIntro, easy, normal, hard, enemy, ally, next, previous, clear, maxNote;
 };
@@ -54,6 +55,7 @@ constexpr Words kJapanese{"スカーミッシュ", "対戦相手を選んで<br>
     "易しい", "通常", "硬い", "敵", "同盟", "次のページ", "前のページ", "すべて解除", "禁止ユニットが5つです。<br>別のものを選ぶには<br>1つ解除してください。"};
 // 언어에 맞는 문구 묶음을 돌려준다.
 #include "client/EuropeanSkirmishCatalog.inc"
+// 언어 번호에 맞는 스커미시 문구 묶음을 돌려준다.
 const Words& WordsFor(std::uint32_t language) { if (language==2U) return kFrench;if (language==3U) return kGerman;if (language==4U) return kSpanish;const auto lang = LangOf(language); return lang == Lang::Korean ? kKorean : lang == Lang::Japanese ? kJapanese : kEnglish; }
 // 문구의 {a}/{b}/{c}/{n} 자리를 값으로 바꾼다.
 std::string Fill(std::string_view text, std::string_view a = {}, std::string_view b = {}, std::string_view c = {}, std::string_view n = {}) {
@@ -247,12 +249,14 @@ SkirmishLaunch BuildSkirmishLaunch(const SkirmishSettings& settings, std::uint32
     std::vector<std::size_t> order(pool.size());
     std::iota(order.begin(), order.end(), std::size_t{0});
     std::shuffle(order.begin(), order.end(), random);
+    // 참가자 수만큼 섞은 순서의 시작 섬을 시작 계획에 담는다.
     for (std::size_t slot = 0; slot < players; ++slot) launch.islands.push_back(pool[order[slot]]);
     // 참가자가 많을수록 링 간격이 넓은 맵 크기를 쓴다(2명 간격4, 3~4명 간격5, 5명 이상 간격6).
     launch.mapSize = players <= 2 ? 1 : players <= 4 ? 2 : 3;
     // 중앙섬은 3x3 패턴 가운데서 무작위로 고르고 회전/씨앗도 무작위다(MP의 $Random 중앙섬 기록과 같은 형식).
     std::vector<std::uint8_t> bigPatterns;
     const auto patterns = o::TerritoryPatterns();
+    // 3x3 크기의 섬 패턴 번호를 모아 중앙섬 후보로 삼는다.
     for (std::size_t index = 0; index < patterns.size(); ++index) if (patterns[index].width == 3 && patterns[index].height == 3) bigPatterns.push_back(static_cast<std::uint8_t>(index));
     const auto pattern = bigPatterns.empty() ? std::uint8_t{0} : bigPatterns[random() % bigPatterns.size()];
     launch.central = {static_cast<std::uint8_t>(pattern | ((random() & 3U) << 6)), 0x09, 0x00, static_cast<std::uint8_t>(random()), 0x00, 0x00};
@@ -309,6 +313,7 @@ std::vector<std::uint8_t> MakeSkirmishEmptyWorldFort(std::span<const std::uint8_
         position += length;
     }
     sections[kChaff].assign(1, 2);                                                  // 버전 2 뒤에 빈 청크 레코드 256개(표지, 개수0)를 둔다.
+    // 빈 청크 레코드를 청크 수만큼 Chaff 섹션에 덧붙인다.
     for (std::size_t chunk = 0; chunk < kChunkRecords; ++chunk) sections[kChaff].insert(sections[kChaff].end(), {kChunkMark, 0, 0});
     sections[kTerritory].assign(kTerritoryBytes, 0);                                // 영역 표를 모두 비운다(섬 없음).
     for (std::size_t index = kFirstTerr; index < kSections; ++index) sections[index].assign(1, 2); // Terr 섹션은 버전만 남긴다.

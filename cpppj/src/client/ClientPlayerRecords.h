@@ -6,6 +6,7 @@
 #include <map>
 #include <memory>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientPlayerRecords, Use, Block 형식이 있다.
 namespace netstorm::client {
 class ClientCoreDataGlobals; // 같은 현재 Core/Player 뷰 슬롯의 장기 소유자다.
 // opaque32 주소는 실제 보관 블록의 식별자이며 호스트 포인터를 DWORD로 절삭하지 않는다.
@@ -48,6 +49,7 @@ public:
     std::array<std::uint32_t,81>& Alliances(); // 실제 동맹 자식과 모든 세션 소비자가 공유하는 방향별 표다.
     const std::shared_ptr<o::RawProductionDeckStorage>& ProductionDeckMemory() const { return productionDeck_; } // World 없는 HUD와 현재 Session이 같은 Player+68 블록을 빌린다.
 private:
+    // Player나 factory 기록을 담는 DWORD 저장 블록 하나이다.
     struct Block {
         std::vector<std::uint32_t> words; // 실제 DWORD 정렬 저장소이며 Player405칸 또는 factory30칸이다.
         bool player{}; // 잘못된 해제 종류로 다른 생존 블록을 지우지 않는다.

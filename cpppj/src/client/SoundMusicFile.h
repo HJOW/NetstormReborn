@@ -3,6 +3,7 @@
 #include "client/SoundDevice.h"
 #include <memory>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MusicFileStore 형식이 있다.
 namespace netstorm::client {
 // Winmm 파일 핸들은 호스트 객체가 소유하고 raw 채널에는 재사용하지 않는 32비트 토큰만 저장한다.
 // 사용: 이 객체를 채널보다 오래 보관한다. Runtime의 worker 종료/합류 후 장치와 파일 소유자를 종료한다. 파일 표/각 IO는 재귀 잠금으로 보호한다.
@@ -14,6 +15,7 @@ public:
     ~MusicFileStore();
     // 소유권/토큰의 복제와 이동을 금지해 이미 만든 콜백의 대상을 유지한다.
     MusicFileStore(const MusicFileStore&)=delete;
+    // 만든 콜백이 객체를 참조하므로 복사 대입을 금지한다.
     MusicFileStore& operator=(const MusicFileStore&)=delete;
     // 기존 입출력으로 실제 헤더를 읽는다. 실패 시 토큰/format의 부분 변경도 남기고 파일은 닫는다.
     bool Open(const std::filesystem::path& path,MusicFileHeader& header);

@@ -18,6 +18,7 @@ const FIT_WIDTH = 10000; const BOTTOM_TOLERANCE = 10;
 const INT32_MAXIMUM = 0x7fffffff;
 // 원본 정수 ADD/SUB 의 하위 DWORD 를 signed 로 해석한다.
 const add = (first, second) => (first + second) | 0;
+// 원본처럼 32비트 부호 있는 정수로 감기는 뺄셈이다.
 const subtract = (first, second) => (first - second) | 0;
 // CRT _ftol 의 signed 64비트 절삭 결과의 하위 DWORD 다. 무효 변환의 하위 DWORD 는 0 이다.
 function ftol(value) { if (!Number.isFinite(value) || value < -9223372036854775808 || value >= 9223372036854775808) return 0; return Number(BigInt.asIntN(32, BigInt(Math.trunc(value)))); }

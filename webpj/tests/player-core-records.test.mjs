@@ -21,6 +21,7 @@ test('Player Core 장부: 독립 PE 186관측과 색 표 6관측 분리', { skip
     let total = 0;
     let compared = 0;
     let colorAudit = 0;
+    // 장부 관측 행마다 입력을 구성해 초기화·기록 함수를 비교한다.
     for (const values of rows) {
         total += 1;
         assert.equal(values.length, 7);
@@ -36,8 +37,11 @@ test('Player Core 장부: 독립 PE 186관측과 색 표 6관측 분리', { skip
         const argument = new Uint8Array(10);
         // Native 의 장부 앞 64/뒤 48 인접 물리도 같고, 별도 지역 Core 와 Core 와 무관한 표는 따로 유지한다.
         for (let byte = 0; byte < records.length; byte += 1) records[byte] = (seed + byte * 17) & 0xff;
+        // Core 10바이트를 seed 패턴으로 채운다.
         for (let byte = 0; byte < core.length; byte += 1) core[byte] = (seed + byte * 13) & 0xff;
+        // 소유자 색 표를 seed 패턴으로 채운다.
         for (let byte = 0; byte < colors.length; byte += 1) colors[byte] = (seed + byte * 7) & 0xff;
+        // 인자 바이트를 coreSeed 패턴으로 채운다.
         for (let byte = 0; byte < argument.length; byte += 1) argument[byte] = (coreSeed + byte * 23) & 0xff;
         if (mode === 0) initializePlayerCore(core);
         else if (mode === 1) writePlayerCoreMetadata({ bytes: records, origin: 64 }, owner, subscriber, argument);

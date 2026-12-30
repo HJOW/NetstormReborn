@@ -17,6 +17,7 @@
 #include <map>
 #include <optional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GameWorld, Tile 형식이 있다.
 namespace netstorm::client {
 class RawCampaignFactoryDisplay; // 같은 실제 풀의 원본 Factory 화면 출력기다.
 class OwnerColorTableState; // 같은 Client의 현재557940과5319c0은 World보다 오래 산다.
@@ -110,6 +111,7 @@ public:
     std::shared_ptr<IndexedImage> SelectionImage() const;
     // 입력/검사에서 쓰는 동일 화면 좌표 변환.
     ScreenPoint ToScreen(double x,double y) const;
+    // 화면 좌표를 게임 지도 칸 좌표로 바꾼다.
     o::CellPoint ToCell(ScreenPoint point) const;
     // 자동 검사의 실제 그림/칸 좌표. 명령 실행에는 사용하지 않는다.
     std::optional<ScreenPoint> Point(std::string_view label) const;
@@ -122,6 +124,7 @@ public:
     platform::Json DescribeObjects(const platform::Json& arguments,const std::function<std::string(std::string_view)>& translate,bool& truncated) const;
     // 든 다리·유닛을 놓을 수 있는 칸과 클릭 좌표를 커서에서 가까운 순서로 돌려준다. 게임 상태를 바꾸지 않는다. 2026-12-29 CP-MCP-3에서 추가했다.
     platform::Json PlacementCandidates(int radius,int limit);
+    // 현재 월드 상태를 문자열 보고서로 만들며 mask가 참이면 지면 마스크도 포함한다.
     std::string Report(bool mask=false) const;
     // 현재 미션의 시작 자원·기술·동맹 상태를 읽기 전용으로 조회한다.
     const o::MissionPlayers& Players() const;
@@ -135,6 +138,7 @@ public:
     void BuildKeepIslandWorld(); // 21차 캠페인이면 시작 배치를 놓고 적의 겉모습을 연결한다. 다른 미션에서는 아무 일도 하지 않는다. (2026-12-30 CP1595: 21차 캠페인)
     void InvalidateKeepIsland(const std::function<void(ScreenRect)>& send); // 21차 캠페인의 적이 있던 자리와 있는 자리를 다시 그리게 한다. 화면을 그리기 직전에 부른다.
     int ObjectMargin(o::Sid sid) const; // 객체 그림이 원래 상자를 넘칠 수 있는 화소 수다. 21차 캠페인의 적이 아니면 0이다.
+    // 캠페인 카메라를 처음 상태로 되돌린다.
     void ResetCampaignCamera();
 private:
     // 현재 실제 슬롯에서 읽기 전용 UI 뷰만 갱신하며 별도 게임 상태를 진행하지 않는다.

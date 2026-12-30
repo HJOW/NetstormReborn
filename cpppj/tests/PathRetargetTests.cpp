@@ -3,6 +3,7 @@
 #include "o/RawPathRetarget.h"
 #include <iostream>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: RetargetNumbers, RetargetBytes, ReplayRetarget.
 namespace {
 // 원본 DWORD 입력과 관측 상태를 축소 없이 읽는다.
 std::vector<std::uint32_t> RetargetNumbers(std::string_view text) {
@@ -48,6 +49,7 @@ std::pair<std::string,std::string> ReplayRetarget(SidPool& pool,const std::vecto
     RawPathRetarget retarget(pool,nuggetType,std::move(hooks));CHECK(&retarget.Pool()==&pool);retarget.Update(*runtime,Sid{50});
     if (!deleted) snapshot={runtime->TargetA(),runtime->TargetB(),Get(runtime->Bytes(),8)};
     std::string effects; // 효과가 없는 행도 원문의 '-'와 동일하게 기록한다.
+    // 기록된 효과를 세미콜론으로 이어 원문 형식의 문자열을 만든다.
     for (const auto& item:events) { if (!effects.empty()) effects+=';';effects+=item; }if (effects.empty()) effects="-";
     const auto state=std::to_string(deleted)+','+std::to_string(snapshot[0])+','+std::to_string(snapshot[1])+','+std::to_string(snapshot[2])+','+std::to_string(nuggetType)+','+std::to_string(finds)+','+std::to_string(Adler(raw));return {effects,state};
 }

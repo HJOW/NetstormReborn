@@ -20,6 +20,7 @@ public sealed class RawDaisContentNoticeTests
             if (string.IsNullOrWhiteSpace(line) || line[0] == '#') continue;
             string[] row = line.Split('\t');
             using JsonDocument json = JsonDocument.Parse(row[1]); JsonElement input = json.RootElement;
+            // JSON 입력에서 지정 키의 부호 없는 정수를 읽는다.
             uint Number(string key) => input.GetProperty(key).GetUInt32();
             bool patch = row[0] == "originals"; var edition = patch ? OriginalEdition.Patch1078 : OriginalEdition.Cd1072;
             var pool = new RawSidPool(24000, false, edition: edition); var hash = new RawSquidHash();
@@ -28,6 +29,7 @@ public sealed class RawDaisContentNoticeTests
             RiftTypeFrames[] frames = Enumerable.Range(0, count).Select(_ => new RiftTypeFrames([])).ToArray();
             // 원본 입력의 할당 슬롯과 해시 삽입 순서를 유지한다.
             for (int sid = 5; sid <= 11; sid++) { Assert.Equal(sid, pool.Allocate(SidAllocation.Client)); pool.RawSlot(sid).Clear(); }
+            // 타입과 고정 좌표를 가진 객체를 슬롯에 만든다.
             void Insert(int sid, byte type)
             {
                 Span<byte> raw = pool.RawSlot(sid);

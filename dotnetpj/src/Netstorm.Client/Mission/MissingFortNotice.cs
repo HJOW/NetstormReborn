@@ -3,6 +3,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
 
+// 캠페인 미션을 준비하고 진행하는 네임스페이스다. 이 파일에는 MissingFortNotice 형식이 있다.
 namespace Netstorm.Client.Mission;
 
 /// <summary>맵 파일(fort)이 없는 미션을 골랐을 때 게임을 끝내지 않고 알리는 11.01 안내다.</summary>

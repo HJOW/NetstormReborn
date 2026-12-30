@@ -35,6 +35,7 @@ export function collectObjectDump(app) {
     try {
         const count = pool.capacity, free = sid => (pool.slot(sid)[11] & 1) !== 0;
         let sid = 2; // 원문은 cursor1의 다음부터 방문한다.
+        // 처음의 빈 슬롯을 건너뛰어 첫 사용 객체를 찾는다.
         while (sid < count && free(sid)) sid += 1;
         // 빈 슬롯은 건너뛰고 TYPE 없는 객체와 0x800 비트 객체는 기록하지 않는다.
         while (sid < count) {
@@ -49,6 +50,7 @@ export function collectObjectDump(app) {
                 }
             }
             sid += 1;
+            // 다음 사용 중인 객체 슬롯까지 빈 칸을 건너뛴다.
             while (sid < count && free(sid)) sid += 1;
         }
     } finally { trace.log.level = prior; trace.suppress = suppressed; }

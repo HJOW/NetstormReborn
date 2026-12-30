@@ -169,6 +169,7 @@ export class EditorScenarioModel {
     setBriefing(value) { return this.#document.setSection('A.', value); }
     // UI 선택 목록은 원문의 실제 순서/읽기 전용 표다.
     static aiColors() { return COLORS; }
+    // AI 능력 선택 목록의 원문 순서 표를 돌려준다.
     static aiAbilities() { return ABILITIES; }
     // 호출자는 원문 const 참조처럼 읽기 전용으로 빌린다. 파일 저장은 바깥 owner가 담당한다.
     document() { return this.#document; }

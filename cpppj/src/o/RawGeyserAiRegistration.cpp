@@ -2,6 +2,7 @@
 #include "o/RawGeyserAiRegistration.h"
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GeyserAiRegistrationBoundary, RawGeyserAiRegistration 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 실제 첫 하위 요청의 네 DWORD를 그대로 유지하고 완료하지 않은 AI 몸체를 알린다.
 GeyserAiRegistrationBoundary::GeyserAiRegistrationBoundary(std::uint32_t player,std::uint32_t pointer,

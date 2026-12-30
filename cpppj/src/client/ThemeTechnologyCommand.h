@@ -3,6 +3,7 @@
 #include "client/InputEvent.h"
 #include <cstdint>
 #include <functional>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DispatchGetTechnologyInput, ApplyThemeTechnology 함수가 있다.
 namespace netstorm::client {
 inline constexpr std::uint32_t kGetTechnologyCommand=0x0200009fU; // 원문542970의 실제 기술 지급 입력이다.
 // release는 현재 Session/효과를 요구하지 않고 press만492a30의 같은 DWORD 인자를 전달한다.

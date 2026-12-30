@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawTerrainContext 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 초기 배열은 허공 문자 '.'와 현재 noRegion 하위BYTE로 채운다.
 RawTerrainContext::RawTerrainContext(OriginalEdition edition,std::uint32_t owner,std::int32_t region,ChunkRect bounds,

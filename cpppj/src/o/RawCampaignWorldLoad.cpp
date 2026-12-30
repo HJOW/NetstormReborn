@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCampaignWorldLoad 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 같은 완료 자료와 명시 필수 하위 경계를 실제 최초쓰기 전에 확인한다.
 RawCampaignWorldLoad::RawCampaignWorldLoad(ChunkMap& world,RawIslandRuntime& islands,std::span<const RiftTypeFrames> frames,

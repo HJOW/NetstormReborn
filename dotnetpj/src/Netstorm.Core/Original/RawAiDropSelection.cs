@@ -1,6 +1,7 @@
 // 실제 기술 내용물과 직전 후보/표적·방향·쿨다운으로 AI의 다음 배치 TYPE를 선택한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiDropSelectionLog, AiDropSelectionHooks, RawAiDropSelection 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 배치 선택 모듈을 담는 네임스페이스다. 2026-11-25 R4-5b 배치 선택 이식에서 추가됐다.

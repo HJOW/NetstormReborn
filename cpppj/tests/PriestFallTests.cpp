@@ -7,6 +7,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FallScene.
 namespace {
 // 판본마다 중복 없는 요청/이벤트 입력 수다. 두 정밀도는 원본 생성기가 따로 대조한다.
 constexpr std::size_t kRows=456;

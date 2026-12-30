@@ -4,6 +4,7 @@
 #include "o/RawPlayerPlacementAnchor.h"
 #include "o/SquidOwner.h"
 
+// 이 파일 안에서만 쓰는 도우미다: Numbers, Fixture, Replay.
 namespace {
 using namespace netstorm::test::rawscene;
 // 각 PE의 collector/그래프/거리 관찰 행 수와 같은 가상 슬롯 범위다.

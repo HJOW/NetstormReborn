@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawEnergySupplyTests 형식이 있다.
 namespace Netstorm.Tests;
 
 // Mana 공급원 수집·문자 대응·배치 허용 본체를 대조한다.

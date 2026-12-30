@@ -20,6 +20,7 @@ def inspect_archive(relative):
     for language in LANGUAGES:
         # 파일명만 세지 않고 본문 예시와 번역 키 개수를 함께 남긴다.
         files = []
+        # 아카이브에서 확장자가 해당 언어인 항목만 읽어 조사한다.
         for entry in archive.entries:
             if not entry.name.lower().endswith('.' + language):
                 continue
@@ -53,8 +54,11 @@ def main():
         languages = set()
         strings = []
         if hasattr(pe, 'DIRECTORY_ENTRY_RESOURCE'):
+            # PE 리소스 종류를 모두 돌며 언어 ID와 문자열 표를 모은다.
             for kind in pe.DIRECTORY_ENTRY_RESOURCE.entries:
+                # 리소스 종류 아래의 이름/ID 항목을 모두 돈다.
                 for item in kind.directory.entries:
+                    # 언어별 항목의 ID를 모으고 문자열 표면 4자 이상 문자열을 뽑는다.
                     for entry in item.directory.entries:
                         languages.add(entry.id)
                         if kind.id == 6:

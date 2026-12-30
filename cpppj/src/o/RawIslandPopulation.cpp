@@ -14,6 +14,7 @@ template<class F> const F& Need(const F& callback) { if (!callback) throw std::l
 float Cell(std::int32_t value) { return static_cast<float>(std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(value)<<4)); } //0040d900의 DWORD 감김16배를 float32로 저장한다.
 std::int32_t Truncate(double value) { if (!std::isfinite(value) || std::fabs(value)>=9223372036854775808.0) return 0;return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(static_cast<std::int64_t>(value))); } //원문_ftol64 절삭의 하위DWORD다.
 void Put(std::span<std::uint8_t> bytes,std::size_t offset,std::uint32_t value) { for (std::size_t byte=0;byte<4;++byte) bytes[offset+byte]=static_cast<std::uint8_t>(value>>(byte*8)); } //정확한4BYTE만 쓰고 옆 필드를 보존한다.
+// 영역에서 여백 10을 뺀 크기의 절반을 이용해 가운데 배치 사각형을 계산한다.
 FortRandomRectangle Center(const FortRandomRectangle& area) {
     const auto horizontal=static_cast<float>(static_cast<double>(area.right)-area.left-10.0);const auto vertical=static_cast<double>(area.bottom)-area.top-10.0; // 원본00500fc8은10.0이다. x는실제fst32, y는x87 레지스터에 유지된다.
     const auto x=horizontal>=0 ? static_cast<double>(horizontal) : -static_cast<double>(area.right)-area.left-10.0;const auto y=vertical>=0 ? vertical : -static_cast<double>(area.bottom)-area.top-10.0; //원문의 음수 길이 대체식을 그대로 보존한다.

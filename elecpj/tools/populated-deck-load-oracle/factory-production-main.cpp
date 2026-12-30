@@ -42,6 +42,7 @@ int main() {
             if(owner<1||owner>8||config>1||fullDeck!=0||factoryCount==0||factoryCount>64)throw std::runtime_error("Factory 공통 입력 범위"); const auto before=decode(encoded,o::kProductionDeckBytes); std::vector<Factory> factories;
             // 관측된 목록과 종속을 순서대로 읽는다.
             for(unsigned i=0;i<factoryCount;++i){Factory f;unsigned count{};if(!(std::cin>>f.row.sid>>encoded>>f.flags1>>f.flags2>>count)||count>512)throw std::runtime_error("Factory 입력 누락");f.row.bytes=decode(encoded,50);
+                // 표준 입력에서 공장 행과 그 내용물 종속 행을 차례로 읽는다.
                 for(unsigned j=0;j<count;++j){Row row;if(!(std::cin>>row.sid>>encoded))throw std::runtime_error("종속 입력 누락");row.bytes=decode(encoded,50);f.contents.push_back(std::move(row));} factories.push_back(std::move(f));}
             unsigned allowedCount{};if(!(std::cin>>allowedCount)||allowedCount>188)throw std::runtime_error("허용 입력 누락");std::array<std::uint32_t,256> restrictions{};
             // 실제 조회한 TYPE의 금지값만 입력하고 다른 미사용 칸은 0으로 둔다.
@@ -62,6 +63,7 @@ int main() {
             for(unsigned current=0;current<maxServer;){const auto sid=core.pool.Allocate(0).value;if(sid<=current)throw std::runtime_error("server SID 순서");current=sid;}
             // 모든 할당 이후 실제 슬롯과 연결 바이트만 복사한다.
             for(const auto& row:rows){auto raw=core.pool.AllocatedBytes(o::Sid{static_cast<std::uint16_t>(row.sid)});std::copy(row.bytes.begin(),row.bytes.end(),raw.begin());}
+            // 공장 목록을 비우고 입력 공장 SID로 다시 만든다.
             auto& list=core.bookkeeping.Factories();list.entries.clear();for(const auto& f:factories)list.entries.push_back(f.row.sid);list.count=static_cast<std::uint32_t>(list.entries.size());
             std::array<std::uint8_t,9*180> records{};o::PlayerWorldState playerState;playerState.templateOwner=owner;playerState.battleOwner=owner;playerState.playerKnown=1;o::RawPlayerWorld player(core.pool,core.postPop,records,playerState,{});
             o::CarrierPreDestroyState carrierState;o::RawCarrierPreDestroy carrier(core.pool,carrierState,{[](o::Sid,std::uint32_t){unexpected();},[](o::Sid,std::uint32_t){unexpected();},[]{unexpected();}});

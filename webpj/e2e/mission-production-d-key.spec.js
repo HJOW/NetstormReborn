@@ -21,6 +21,7 @@ async function clickLabel(page, label) {
 async function startWarBegins(page) {
   await page.addInitScript(() => {
     localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0 } }));
+    // Tutorial 여섯 개를 완료 상태로 저장해 캠페인 잠금을 푼다.
     const done = {}; for (const name of ['Tutorial1', 'Tutorial2', 'Tutorial3', 'Tutorial4', 'Tutorial5', 'Tutorial6']) done[`Done${name}`] = '1'; localStorage.setItem('netstorm.progress', JSON.stringify({ version: 1, values: done }));
   });
   await page.setViewportSize(VIEWPORTS[ASPECT]); await page.goto(`/?aspect=${ASPECT}`);
@@ -30,6 +31,7 @@ async function startWarBegins(page) {
   const label = await page.evaluate(() => window.netstorm._mainMenu.dialog.menu.items.find((item) => item.command?.name === 'MissionBegin' && item.command.argument === 'TheWarBegins')?.label);
   await clickLabel(page, label);
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
+  // 떠 있는 브리핑 창의 마지막 단추를 차례로 눌러 닫는다.
   for (let index = 0; index < 10; index += 1) {
     const button = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons?.at(-1)?.label ?? null);
     if (button === null) break; await clickLabel(page, button); await page.waitForTimeout(500);
@@ -45,6 +47,7 @@ test('The War Begins!: D 는 생산 창에서 마지막으로 고른 다리 조�
   const held = () => page.evaluate(() => { const drop = window.netstorm._campaignWorld.session().cursorDropSettings(); return drop.preview !== 0 ? { type: drop.type, argument: drop.argument } : null; });
   // 생산 창의 다리 조각 항목 목록(화면 좌표)이다.
   const readItems = () => page.evaluate(() => { const app = window.netstorm, root = app._clientGump, rect = app.canvas.getBoundingClientRect(), out = [];
+    // 다리 조각 목록 자식마다 화면 중심 좌표를 모은다.
     for (let token = root.node(app._campaignProduction.ui.node().bridge).child; token; token = root.node(token).next) { const bounds = root.collection().bounds(token); out.push({ x: rect.left + (bounds.left + bounds.right) / 2 * rect.width / app._layout.logicalWidth, y: rect.top + (bounds.top + bounds.bottom) / 2 * rect.height / app._layout.logicalHeight }); }
     return out; });
   await expect.poll(async () => (await readItems()).length, { timeout: 15000, message: '생산 창 다리 조각 항목 수' }).toBeGreaterThanOrEqual(3);

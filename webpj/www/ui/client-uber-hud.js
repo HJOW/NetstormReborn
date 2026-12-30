@@ -24,6 +24,7 @@ export class ClientUberHud {
     // 모든 장치를 확인하고 HudDock 전역을 현재 화면 크기로 초기화한다. 지도 사각형은 Gump 트리가 읽는 같은 객체를 쓴다.
     constructor(root, devices) {
         if (!root || !devices?.assets || !devices.panelGlobals || !devices.divider) throw new TypeError('Uber HUD의 실제 루트·자산·전역·구분선 필요');
+        // Uber HUD가 요구하는 장치 함수가 모두 있는지 확인한다.
         for (const name of ['fullDeck', 'mapRevision', 'createMinimap', 'createProduction', 'closePopups', 'baseHandle', 'invalidate', 'finishResize']) {
             if (typeof devices[name] !== 'function') throw new TypeError(`Uber HUD 장치 누락: ${name}`);
         }
@@ -172,6 +173,7 @@ export class ClientUberHud {
         if (!this.#token) return;
         const root = this.#root, node = this.node();
         if (node) {
+            // HUD의 자식 필드를 돌며 아직 살아 있는 노드를 삭제한다.
             for (const field of ['vertical', 'minimapDivider', 'chatDivider', 'minimap', 'production', 'knowledge', 'chat']) {
                 const token = node[field], child = token ? root.node(token) : null;
                 if (child && !(child.flags & DEAD)) root.remove(token);

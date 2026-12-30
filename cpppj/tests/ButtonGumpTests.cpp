@@ -6,6 +6,7 @@
 #include <map>
 #include <memory>
 
+// 이 파일 안에서만 쓰는 도우미다: ButtonRecord, ButtonScene, ButtonRig.
 namespace {
 using namespace netstorm::test::gumpraw;
 // 기계어 관찰의 raw 크기·토큰·가상 표 주소다. 호스트 객체의 물리 배치와 무관하다.
@@ -217,6 +218,7 @@ struct ButtonRig {
     // 처리기 생성 순서와 공통 상태를 유지하며 순환 가상 분배 포인터는 마지막에 연결한다.
     explicit ButtonRig(ButtonScene& s):scene(s),factory(s.create,{[&s](auto token) { return s.Find(token); },{}}),
         lifetime(s.create,s.lifetime,{[&s](auto token) { return s.Find(token); },[&s](auto token) { s.Respond("Push",token); },{},{},{}}),
+        // 버튼 장면에 factory, 수명, 입력, 이벤트 객체를 연결해 한 벌의 버튼 시험 장치를 만든다.
         collection(s.create.collection,factory.CollectionHooks([&s](auto sid) { s.Respond("Project",sid);return s.anchors.at(sid); })),
         events(s.create,s.lifetime,s.event,collection,s.eventHooks),input(s.create,s.lifetime,s.input,collection,events,s.inputHooks),
         button(s.create,s.state,factory,collection,events,input,lifetime,s.Hooks()),frame(s.create,s.lifetime,s.frameHooks) { s.dispatch=&button; }
@@ -233,12 +235,14 @@ void Replay(std::string_view edition) {
         // 전체 raw 노드를 의미별 저장소로 읽는다.
         for (const auto& item:Split(row[3],';')) { const auto parts=Split(item,'=');const auto token=Number(parts[0]);auto& record=scene.records[token];record.Read(Bytes(parts[1]));record.background=token>=kTokens[4]; }
         const auto globals=Split(row[4],'#');const auto scalar=Inputs(globals.at(0));
+        // fixture의 전역 scalar 값을 장면에 옮겨 넣는다.
         for (std::size_t i=0;i<scalar.size();++i) scene.Scalar(i)=scalar[i];
         ReadTable(globals.at(1),scene.create.entries);ReadTable(globals.at(2),std::span(scene.lifetime.idle).first(scene.IdleSize()));
         ReadTable(globals.at(3),scene.lifetime.overlay);ReadTable(globals.at(4),scene.lifetime.kill);ReadTable(globals.at(5),scene.lifetime.dialogs);
         scene.create.collection.root=scene.create.entries[0];const auto extras=Split(row[5],'#');const auto kinds=Inputs(extras.at(0));
         // 원본 가상 표의 종류와 공급한 시각 비트/폴링 응답을 읽는다.
         for (std::size_t i=0;i<kTokens.size();++i) scene.records.at(kTokens[i]).node.kind=kinds.at(i) ? ButtonGumpKind::Stone : ButtonGumpKind::Base;
+        // fixture의 시각 비트 목록을 장면의 시각 대기열에 채운다.
         for (const auto& value:Split(extras.at(1),',')) scene.times.push_back(std::stoull(value));
         const auto poll=Inputs(extras.at(2)),parents=Inputs(extras.at(3));scene.poll={poll.at(0),std::bit_cast<std::int32_t>(poll.at(1)),std::bit_cast<std::int32_t>(poll.at(2))};
         std::copy(parents.begin(),parents.end(),scene.parentReturns.begin());scene.baseReturn=Number(extras.at(4));scene.state.baseColor=std::bit_cast<std::int8_t>(static_cast<std::uint8_t>(Number(extras.at(5))));
@@ -248,6 +252,7 @@ void Replay(std::string_view edition) {
             // 콜백의 raw 응답 쓰기만 공급한다.
             for (const auto& item:Split(row[6],';')) {
                 const auto parts=Split(item,':');auto& patches=scene.responses[parts.at(0)];
+                // fixture에 적힌 콜백 응답의 패치 값(세 값 묶음)을 목록에 채운다.
                 for (const auto& value:Split(parts.at(1),'/')) { const auto fields=Inputs(value);patches.push_back({fields.at(0),fields.at(1),fields.at(2)}); }
             }
         }
@@ -275,7 +280,9 @@ void Replay(std::string_view edition) {
 }
 // 세 실제 PE의 기본 53비트 모드 결과를 독립적으로 대조한다.
 TEST_CASE(ButtonGump_X86_Patch1078) { Replay("originals"); }
+// CD 10.72 판의 버튼 관찰 fixture를 재생해 대조한다.
 TEST_CASE(ButtonGump_X86_Cd1072) { Replay("originalCD"); }
+// 10.37 원본의 버튼 관찰 fixture를 재생해 대조한다.
 TEST_CASE(ButtonGump_X86_Original1037) { Replay("original1037"); }
 // 실제 트리 전달→캡처→프레임 통지/idle→같은 객체 뗌·캡처 해제와 출력 입력을 연결한다.
 TEST_CASE(ButtonGump_BindCaptureFrameAndDraw) {

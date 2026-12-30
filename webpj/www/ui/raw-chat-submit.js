@@ -42,6 +42,7 @@ function z(value) {
 // 같은 실제 Uint8Array 의 NUL 앞만 바이트 문자열로 읽는다(인접 캡처까지 이어지는 문자열도 유지, NUL 이 없으면 RangeError).
 function textOf(bytes) {
     const end = bytes.indexOf(0); if (end < 0) throw new RangeError('Chat 제출 문자열의 실제 NUL 없음');
+    // NUL 앞까지의 본문 바이트를 문자열로 옮긴다.
     let value = ''; for (let index = 0; index < end; index += 1) value += String.fromCharCode(bytes[index]);
     return value;
 }
@@ -65,10 +66,12 @@ function equal(first, second) {
 
 // 문자열에서 SPACE 가 아닌 첫 위치(없으면 -1)와, 주어진 위치 이후 첫 SPACE 위치(없으면 -1)다.
 function firstNotSpace(value) { for (let index = 0; index < value.length; index += 1) if (!SPACE.includes(value[index])) return index; return -1; }
+// 지정 위치 이후에서 처음 나오는 공백 문자의 위치를 돌려주며 없으면 -1이다.
 function firstSpace(value, from) { for (let index = from; index < value.length; index += 1) if (SPACE.includes(value[index])) return index; return -1; }
 
 // 실패한 식별자 다음에 여덟 채널 키를 원문 순서로 현재 언어 번역해 지역 이름과 비교한다(번역 호출 뒤에도 이름을 다시 읽는다). 일치하는 키의 위치, 없으면 -1.
 function channelOf(identity, hooks) {
+    // 여덟 채널 키를 차례로 번역해 지역 이름과 비교한다.
     for (let index = 0; index < CHANNELS.length; index += 1) {
         const value = need(hooks.translate)(CHANNELS[index]);
         if (equal(textOf(identity.subarray(8)), value)) return index;

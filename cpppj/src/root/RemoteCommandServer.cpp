@@ -5,6 +5,7 @@
 namespace netstorm::root { //479bb0은 실제 flags40 조회이며 생성과 분리한다.
 namespace { // 선택된 console/진단과 원문 중복보존 집합 추가만 공유한다.
 template<class Function> const Function& Need(const Function& function) { if (!function) throw std::logic_error("R 원격 명령의 선택된 실제 장치 미연결");return function; } // 비활성 상태에서 불필요한 IO/로그 장치를 요구하지 않는다.
+// 지정한 읽기, 쓰기, 오류 소켓 집합에 소켓을 넣고 select용 최댓값을 갱신한다.
 void Append(std::uintptr_t socket,NetworkSocketSet* read,NetworkSocketSet* write,NetworkSocketSet* error,std::uintptr_t& maximum) {
     for (auto* set:std::array<NetworkSocketSet*,3>{read,write,error}) if (set) { set->Add(socket);if (static_cast<std::intptr_t>(socket)>=static_cast<std::intptr_t>(maximum)) maximum=socket; } // 각 nullable집합의64상한/중복/현재순서를 유지하며 최고핸들은 현대 포인터 폭으로 보존한다.
 }

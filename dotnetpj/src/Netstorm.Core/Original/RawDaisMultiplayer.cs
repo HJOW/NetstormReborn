@@ -83,6 +83,7 @@ public static class RawDaisMultiplayer
     public static void AdvanceLocalRank(uint argument, LocalRankAdvanceHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(hooks);
+        // 랭크를 담은 Core 바이트를 가져오며 5바이트보다 짧으면 예외다.
         Span<byte> Core() { Memory<byte> bytes = Need(hooks.Core)(); if (bytes.Length < 5) throw new InvalidDataException("랭크 상승의 실제 Core BYTE 부족"); return bytes.Span; }
         byte before = Core()[4]; int maximum = Need(hooks.MaximumRank)();
         Core()[4] = maximum < before + 1 ? unchecked((byte)Need(hooks.MaximumRank)()) : unchecked((byte)(Core()[4] + 1));

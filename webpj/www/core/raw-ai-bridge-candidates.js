@@ -41,12 +41,19 @@ function read(raw, offset) {
 
 // 다리 후보 준비/시작점 처리기이다. 실제 hash0/spot/프레임 코드만 읽고 후보 상태를 같은 본체에 갱신한다. (2026-11-09 WB04-E176)
 export class RawAiBridgeCandidates {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // 다리 후보를 고를 때 지면 표면 연결을 조회하는 지도이다.
     #surfaces;
+    // 애시드 울타리가 지도 칸의 점유 상태를 조회하는 저장소이다.
     #spots;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
 
     // 원본 준비는 다른 판본의 슬롯/TYPE 배치에서 실행하지 않는다. (2026-11-09 WB04-E176)
@@ -56,6 +63,7 @@ export class RawAiBridgeCandidates {
             || !(surfaces instanceof Uint16Array) || surfaces.length !== 65536 || !(spots instanceof Uint8Array) || spots.length !== 65536) {
             throw new TypeError('AI 다리 후보의 실제 PATCH188/지도 저장소 누락');
         }
+        // 다리·펜스마크·윈드 아처 TYPE 전역 조회기가 모두 함수인지 확인한다.
         for (const name of ['bridge', 'fencemark', 'windArcher']) {
             if (typeof globals?.[name] !== 'function') throw new TypeError(`AI 다리 후보 현재 전역 조회기 누락: ${name}`);
         }
@@ -73,7 +81,9 @@ export class RawAiBridgeCandidates {
 
     // 협력자(연결 계층)가 같은 hash0 지도/프레임 표/현재 다리 TYPE 를 읽도록 제공한다(사본이 아니다). (2026-11-09 WB04-E176)
     get surfaces() { return this.#surfaces; }
+    // 협력자가 같은 현재 프레임 표를 읽을 수 있도록 원본 객체를 그대로 돌려준다.
     get frames() { return this.#frames; }
+    // 전역에서 현재 다리 TYPE 번호를 읽어 부호 없는 값으로 돌려준다.
     get bridgeType() { return this.#globals.bridge() >>> 0; }
 
     // 크기 없는 가짜 본체나 반납된 핸들을 처리하지 않는다. (2026-11-09 WB04-E176)

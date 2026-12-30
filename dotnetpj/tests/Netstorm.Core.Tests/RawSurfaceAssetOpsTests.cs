@@ -1,6 +1,7 @@
 // Native 장기 자산 생성·소유자·삭제 상위 결선의 선택 계약을 검사한다.
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawSurfaceAssetOpsTests, StubSource 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>자산 상위 3종(Create·SetOwner·Destroy)의 라우팅과 장치 계약을 확인한다.</summary>

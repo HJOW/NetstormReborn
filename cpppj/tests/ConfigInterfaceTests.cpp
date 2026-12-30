@@ -10,6 +10,7 @@
 #include <vector>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Reader, Encoded, MakeFiles.
 namespace {
 // 검사용 가짜 파일 묶음. 경로는 원본 표기 그대로 비교한다.
 using FakeFiles = std::map<std::string, std::string>;

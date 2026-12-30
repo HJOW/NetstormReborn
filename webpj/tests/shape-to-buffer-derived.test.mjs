@@ -280,6 +280,7 @@ test('RawFactoryDraw: 판본/표 크기·가상 표를 거부하고 생략·같�
     put(raw, 36, base);
     factory.additional(50, 1, 2, null);
     put(raw, 36, base + 1);
+    // 조건 플래그를 하나씩 바꿔 추가 그림 처리를 다시 실행한다.
     for (const change of [() => { raw[40] = 1; }, () => { raw[40] = 8; }, () => { raw[11] = 2; }]) {
         raw[40] = 0;
         raw[11] = 0;

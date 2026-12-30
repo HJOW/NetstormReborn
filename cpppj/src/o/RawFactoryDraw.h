@@ -4,6 +4,7 @@
 #include "o/RiftType.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFactoryDraw 형식이 있다.
 namespace netstorm::o {
 // 현재 슬롯/TYPE 프레임 표를 읽으며 그림 출력은 같은 대상의 실제0044c180 소비자에 전달한다.
 class RawFactoryDraw {

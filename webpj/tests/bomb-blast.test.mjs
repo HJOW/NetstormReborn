@@ -26,15 +26,25 @@ const BLAST_SLOTS = [0, 50, 51, 60];
 
 // 실제 판단과 좌표 계산은 제품이 실행하며 큰 효과의 명시 입력만 공급하는 장면이다. (2026-11-08 WB04-E54)
 class BlastScene {
+    // 폭발 시험 장면이 쓰는 클라이언트 SidPool 이다.
     pool = new SidPool(24000, { server: false });
+    // 대상 좌표 검색에 쓰는 공간 해시이다.
     hash = new SquidHash();
+    // 188개 TYPE 의 플래그와 발자국 크기를 담는 타입 표이다.
     types = Array.from({ length: 188 }, () => ({ flags1: 0, flags2: 0, footX: 0, footY: 0 }));
+    // TYPE 별 프레임 목록이다.
     frames = Array.from({ length: 188 }, () => []);
+    // TYPE 별 효과 범위 값을 담는 188칸 배열이다.
     ranges = new Array(188).fill(0);
+    // 대상 검색 부품이 읽는 전역 상태(boss)이다.
     targetState = { boss: 1 };
+    // 폭발 대상의 좌표를 구하는 실제 RawBombTargets 부품이다.
     coordinates = new RawBombTargets(this.pool, this.hash, this.types, this.ranges, this.targetState, {});
+    // 폭발 처리가 읽는 전역 값(특수 타입 번호와 동맹 표 등)이다.
     state = { boss: 0, growingRainBlockerType: 150, priestType: 158, alliances: new Uint32Array(81) };
+    // 현재 관측 행에서 읽은 입력 DWORD 목록이다.
     input = [];
+    // 호출된 외부 효과를 순서대로 이어 적는 기록 문자열이다.
     trace = '';
 
     // 슬롯의 쓰기 가능한 50바이트이다.
@@ -46,6 +56,7 @@ class BlastScene {
     event(name, values) {
         if (this.trace) this.trace += ';';
         this.trace += name;
+        // 사건 이름 뒤에 인수를 부호 없는 DWORD 로 이어 적는다.
         for (const value of values) this.trace += `:${value >>> 0}`;
     }
 
@@ -60,6 +71,7 @@ class BlastScene {
         // 제자리 갱신하는 표들이다(좌표 계산기가 같은 배열을 빌리고 있다).
         for (let index = 0; index < this.types.length; index += 1) this.types[index] = { flags1: 0, flags2: 0, footX: 0, footY: 0 };
         this.ranges.fill(0);
+        // 모든 TYPE 의 프레임 목록을 빈 배열로 되돌린다.
         for (let index = 0; index < this.frames.length; index += 1) this.frames[index] = [];
         // 보존된 네 슬롯을 원문과 같이 매 입력 초기화한다.
         for (const sid of BLAST_SLOTS) this.raw(sid).fill(0);

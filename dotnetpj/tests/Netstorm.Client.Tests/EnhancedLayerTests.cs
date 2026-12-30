@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using Netstorm.Assets.Enhanced;
 using Netstorm.Client.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 EnhancedLayerTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>「향상된 에셋」 두 배 층이 논리 화면을 바꾸지 않고 위치가 어긋나지 않는지 확인한다.</summary>
@@ -21,6 +22,7 @@ public class EnhancedLayerTests
         foreach (var (width, height, left, top) in new[] { (7, 5, -3, -2), (12, 9, -5, -8) })
         {
             var indices = new byte[width * height]; var opaque = new bool[indices.Length];
+            // 난수로 색 번호와 불투명 여부를 채운다.
             for (int i = 0; i < indices.Length; i++) { indices[i] = (byte)random.Next(1, 200); opaque[i] = random.Next(4) != 0; }
             var record = new byte[24];
             BinaryPrimitives.WriteInt32LittleEndian(record.AsSpan(8), left); BinaryPrimitives.WriteInt32LittleEndian(record.AsSpan(12), top);
@@ -28,10 +30,13 @@ public class EnhancedLayerTests
             records.Add([.. record, .. IndexRle.Encode(new(width, height, indices, opaque))]);
         }
         var file = new List<byte>();
+        // 32비트 값을 리틀 엔디언으로 파일에 덧붙인다.
         void Number(uint value) { Span<byte> bytes = stackalloc byte[4]; BinaryPrimitives.WriteUInt32LittleEndian(bytes, value); file.AddRange(bytes); }
         Number(0x30312e31); Number((uint)records.Count);
         uint offset = 8 + (uint)records.Count * 8;
+        // 레코드마다 시작 오프셋을 색인에 쓴다.
         foreach (byte[] record in records) { Number(offset); Number(0); offset += (uint)record.Length; }
+        // 색인 뒤에 레코드 본문을 차례로 붙인다.
         foreach (byte[] record in records) file.AddRange(record);
         return [.. file];
     }
@@ -47,7 +52,9 @@ public class EnhancedLayerTests
         {
             IndexedImage image = database.Decode(0, frame); int width = image.Width * 2, height = image.Height * 2;
             var indices = new byte[width * height]; var opaque = new bool[indices.Length];
+            // 원본 그림의 각 화소를 2×2로 늘린다.
             for (int y = 0; y < height; y++)
+                // 두 배 그림의 열마다 원본 화소를 옮긴다.
                 for (int x = 0; x < width; x++)
                 {
                     int from = y / 2 * image.Width + x / 2;
@@ -65,6 +72,7 @@ public class EnhancedLayerTests
         var screen = new Screen(Width, Height);
         Assert.True(screen.SetMode(ScreenMode.ModeSet | ScreenMode.BackBufferDib));
         var colors = new ScreenColor[256];
+        // 번호마다 구별되는 색으로 팔레트를 만든다.
         for (int i = 0; i < colors.Length; i++) colors[i] = new((byte)(i * 7), (byte)(i * 13), (byte)i, 0);
         screen.SetPalette(0, 256, colors, true);
         screen.SetClip(0, 0, Width, Height);
@@ -84,6 +92,7 @@ public class EnhancedLayerTests
     {
         byte[] rgba = Netstorm.Client.Host.ScreenTextureConverter.ConvertToRgba(screen, new(0, 0, Width, Height));
         uint[] logical = System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(rgba).ToArray(), result = new uint[logical.Length * 4];
+        // 논리 화면의 픽셀마다 가로세로 두 배 자리에 같은 색을 복제해 향상 층의 기준 그림을 만든다.
         for (int y = 0; y < Height * 2; y++) for (int x = 0; x < Width * 2; x++) result[y * Width * 2 + x] = logical[y / 2 * Width + x / 2];
         return result;
     }
@@ -97,6 +106,7 @@ public class EnhancedLayerTests
         Screen off = CreateScreen(), on = CreateScreen();
         on.Enhanced.Shapes = new(Doubled(database), Convert.ToHexStringLower(SHA256.HashData(file)));
         var random = new Random(20261225); var table = new byte[256];
+        // 그리기에 쓸 색 변환표 256칸을 번호마다 다른 값으로 채운다.
         for (int i = 0; i < table.Length; i++) table[i] = (byte)(i * 5 + 3);
         var cursor = new IndexedImage { Width = 3, Height = 3, Indices = [9, 9, 9, 9, 9, 9, 9, 9, 9], Opacity = [255, 0, 255, 255, 255, 0, 0, 255, 255] };
         // 같은 난수 순서를 두 화면에 똑같이 적용한다.
@@ -104,6 +114,7 @@ public class EnhancedLayerTests
         {
             int kind = random.Next(9), x = random.Next(-8, Width + 8), y = random.Next(-8, Height + 8), frame = random.Next(2), dx = random.Next(-6, 7), dy = random.Next(-6, 7);
             byte color = (byte)random.Next(256); var rect = new ScreenRect(x, y, x + random.Next(20), y + random.Next(20));
+            // 향상 층을 끈 화면과 켠 화면에 같은 그리기 명령을 차례로 적용한다.
             foreach (Screen screen in new[] { off, on })
             {
                 screen.SetClip(0, 0, Width, Height);
@@ -141,6 +152,7 @@ public class EnhancedLayerTests
         on.Enhanced.Shapes = new(Doubled(database), Convert.ToHexStringLower(SHA256.HashData(file)));
         var tint = new byte[256]; for (int i = 0; i < 255; i++) tint[i] = (byte)(200 + i % 40); tint[255] = 255; // 물들인 색은 200~239만 쓴다.
         var shape = new KeepIslandShape(0x18000, 0x1C000, 2, 4, row => row % 3, _ => tint);
+        // 주어진 클립 안에 왜곡 모양 스프라이트 한 장을 화면에 그린다.
         void Draw(Screen screen, ScreenRect clip)
         {
             byte[] pixels = screen.Lock();
@@ -151,15 +163,20 @@ public class EnhancedLayerTests
         Assert.Equal(off.Pixels.ToArray(), on.Pixels.ToArray()); Assert.Equal(off.Pixels.ToArray(), split.Pixels.ToArray());
         uint[] drawn = Compose(on); int painted = 0, enlarged = 0;
         // 물들인 색 번호의 화면 색을 따로 그려 얻는다.
+        // 물들인 색 40개를 기준 화면에 직접 써서 실제 화면 색 값을 얻는다.
         Screen reference = CreateScreen(); byte[] inks = reference.Lock(); for (int i = 0; i < 40; i++) inks[i] = (byte)(200 + i); reference.Unlock();
         HashSet<uint> tinted = [.. Replicate(reference).Take(80)]; uint empty = Replicate(reference)[^1];
+        // 논리 화면의 해당 좌표가 범위 안이고 색이 칠해졌는지 돌려준다.
         bool Inked(int x, int y) => x >= 0 && y >= 0 && x < Width && y < Height && off.Pixels[y * off.Pitch + x] != 0;
         // 두 배 그림의 윤곽은 반 칸쯤 다를 수 있으므로 물든 색은 논리 그림에서 한 칸 안에만 있어야 한다.
         for (int y = 0; y < Height; y++)
+            // 논리 화면의 모든 칸을 돌며 두 배 그림의 칠한 위치와 색을 검사한다.
             for (int x = 0; x < Width; x++)
             {
                 bool near = false; if (Inked(x, y)) painted++;
+                // 현재 칸과 이웃 여덟 칸 가운데 논리 그림에 칠해진 칸이 있는지 확인한다.
                 for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) near |= Inked(x + dx, y + dy);
+                // 논리 칸 하나에 대응하는 두 배 그림의 네 픽셀을 검사한다.
                 for (int part = 0; part < 4; part++)
                 {
                     uint color = drawn[(y * 2 + part / 2) * Width * 2 + x * 2 + part % 2];
@@ -213,6 +230,7 @@ public class EnhancedLayerTests
         try
         {
             byte[] file = ShapeFile(), shapes = Doubled(new ShapeDatabase(file)), extra = [1, 2, 3];
+            // 바이트의 SHA-256 값을 소문자 16진 문자열로 돌려주어 묶음 명세에 넣는다.
             string Hash(byte[] bytes) => Convert.ToHexStringLower(SHA256.HashData(bytes));
             Assert.Null(EnhancedAssets.Load(folder, _ => file, out string reason)); Assert.StartsWith("묶음 없음", reason);
             File.WriteAllBytes(Path.Combine(folder, "shapes.nsep"), shapes); File.WriteAllBytes(Path.Combine(folder, "extra.bin"), extra);
@@ -240,6 +258,7 @@ public class EnhancedLayerTests
         byte[] file = ShapeFile(); var database = new ShapeDatabase(file); Screen screen = CreateScreen();
         screen.Enhanced.Shapes = new(Doubled(database), Convert.ToHexStringLower(SHA256.HashData(file)));
         var palette = new PaletteColor[256];
+        // 번호마다 구별되는 색을 가진 256색 팔레트를 만든다.
         for (int i = 0; i < 256; i++) palette[i] = new((byte)i, (byte)(i * 13), (byte)(i * 7));
         uint[] colors = [.. Enumerable.Range(0, 4 * 4 * 4).Select(i => 0xff101010u + (uint)i)]; colors[1] = 0;
         var picture = new EnhancedPicture(8, 8, colors, palette);
@@ -252,6 +271,7 @@ public class EnhancedLayerTests
         ScreenColor[] entries = [.. screen.Palette.ToArray()]; entries[9] = new(1, 2, 3, 0); screen.SetPalette(0, 256, entries, true);
         Assert.Equal(Replicate(screen), Compose(screen)); // 번개처럼 팔레트가 바뀐 동안에는 논리 색을 따른다.
         entries[9] = new((byte)(9 * 7), (byte)(9 * 13), 9, 0); screen.SetPalette(0, 256, entries, true);
+        // 현재 팔레트에서 빨강 값이 원래 팔레트와 다른 색은 빨강과 파랑을 서로 바꾼다.
         for (int i = 0; i < 256; i++) if (entries[i].Red != palette[i].Red) entries[i] = new(entries[i].Blue, entries[i].Green, entries[i].Red, 0);
         screen.Lock(); screen.FillRect(new(11, 6, 12, 7), 9); screen.Unlock();
         Assert.Equal(colors[0], Compose(screen)[at]); Assert.Equal(Replicate(screen)[at + 2], Compose(screen)[at + 2]); // 같은 색으로 덮어도 그림이 비치지 않는다.
@@ -304,6 +324,7 @@ public class EnhancedLayerTests
     public void ReductionUsesExactAreaAverages()
     {
         var resample = new EnhancedResample();
+        // BGRA 바이트 배열을 32비트 색 값 배열로 바꾼다.
         uint[] Colors(byte[] bytes) => System.Runtime.InteropServices.MemoryMarshal.Cast<byte, uint>(bytes).ToArray();
         Assert.All(Colors(resample.Reduce(Enumerable.Repeat(0xffc86432u, 64).ToArray(), 8, 8, 6, 6)), color => Assert.Equal(0xffc86432u, color));
         Assert.Equal([0xff040404u], Colors(resample.Reduce([0xff000000u, 0xff080808u, 0xff080808u, 0xff000000u], 2, 2, 1, 1)));
@@ -314,13 +335,18 @@ public class EnhancedLayerTests
     [Fact]
     public void ScaledMidpointFollowsLogicalMotion()
     {
+        // 보간 시험에 쓰는 논리 화면의 너비와 높이(픽셀)다.
         const int width = 96, height = 64;
         var random = new Random(7);
         var wide = new uint[(width + 16) * height];
+        // 카메라 이동 시험에 쓸 넓은 그림을 불투명한 난수 색으로 채운다.
         for (int i = 0; i < wide.Length; i++) wide[i] = 0xff000000u | (uint)random.Next(0x1000000);
         // 가로 이동량만큼 어긋난 창을 잘라 카메라 이동 전후의 그림을 만든다.
+        // 넓은 그림에서 지정한 가로 위치부터 화면 너비만큼 잘라 낸 그림을 돌려준다.
         uint[] Window(int left) { var image = new uint[width * height]; for (int y = 0; y < height; y++) Array.Copy(wide, y * (width + 16) + left, image, y * width, width); return image; }
+        // 그림을 가로세로 두 배로 복제해 향상 층 크기의 그림을 돌려준다.
         uint[] Double(uint[] image) { var result = new uint[image.Length * 4]; for (int y = 0; y < height * 2; y++) for (int x = 0; x < width * 2; x++) result[y * width * 2 + x] = image[y / 2 * width + x / 2]; return result; }
+        // 색 값의 아래 바이트만 취해 보간 입력용 색 번호 배열로 바꾼다.
         byte[] Indices(uint[] image) => [.. image.Select(color => (byte)color)];
         var frames = new FrameInterpolation(); uint[] first = Window(0), second = Window(8), output = new uint[width * height * 4];
         frames.Push(Indices(first), width, width, height, first);

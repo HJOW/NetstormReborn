@@ -16,7 +16,7 @@ test('L3 Tutorial5: 추가 워크샾과 세 기술 등록으로 C 안내까지 c
   // 등록된 각 자료를 같은 폴더에서 읽어 누락된 체크포인트를 거부한다.
   for (const file of FILES) expect(fs.existsSync(path.join(ORACLE, file)), file).toBe(true);
   const { results } = await runL3({ browser, plan, oracleDir: ORACLE,
-    // E1336에서 복구한 생산 슬롯의 마나 그림으로 달라진 메뉴 영역만 정확한 픽셀 수로 검사한다.
+    // 복구한 생산 슬롯의 마나 그림으로 달라진 메뉴 영역만 정확한 픽셀 수로 검사한다. (E1336)
     screenRegions: {
       knowledge2: [{ rect: [643, 367, 850, 488], pixels: 6215, reason: 'E1336 생산 슬롯 마나 그림 보충과 메뉴 폭·높이 변경' }],
       oldknowledge: [{ rect: [738, 244, 945, 348], pixels: 5640, reason: 'E1336 생산 슬롯 마나 그림 보충과 메뉴 폭·높이 변경' }],

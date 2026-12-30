@@ -5,7 +5,9 @@
 #include <limits>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DrawVfxLine 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: LineClip.
 namespace {
 // 클립 분류 비트의 실제 우선 순서는 왼쪽→오른쪽→위→아래다. 반 픽셀은 0.32 분수의 bit 31이다.
 constexpr std::uint32_t kLeft=8,kRight=4,kTop=2,kBottom=1,kHalf=0x80000000U;

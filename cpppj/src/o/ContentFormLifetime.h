@@ -4,6 +4,7 @@
 #include "o/RawSquidDestroy.h"
 #include "o/SquidReward.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ContentLifetimeState, ContentLifetimeHooks, ContentFormLifetime 형식이 있다.
 namespace netstorm::o {
 // 삭제 중 효과가 갱신할 수 있는 원본 전역이다. 매 분기/요청에서 최신 값을 읽는다.
 struct ContentLifetimeState {
@@ -43,10 +44,12 @@ public:
     SquidDestroyHooks Hooks() const;
     // 사용중/dead는현재ContentVT로판정하고반납된슬롯의기존타입기록조회도보존한다.
     bool IsContentForm(Sid form) const;
+    // 내용물 수명 처리에 사용하는 SID 풀을 돌려준다.
     const SidPool& Pool() const;
 private:
     // 정렬되지 않은 WORD와 현재 부모 소유 BYTE를 읽는다.
     std::uint16_t Word(Sid sid,std::size_t offset) const;
+    // 부모 객체의 소유 플레이어 번호를 읽는다.
     std::uint32_t Owner(Sid parent) const;
     // 실제 타입 비용은 float이고 별도 지갑 지급액만 CRT처럼 0방향 절삭/하위 DWORD로 바뀐다.
     float Cost() const;

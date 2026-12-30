@@ -4,6 +4,7 @@
 #include "o/RawMissionClientPackets.h" //가변writer의송신hook도제품과같은실제observer후wire를캡처한다.
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ServerUnhex, ServerInput, ServerExternalTrace.
 namespace {
 constexpr std::size_t kServerCases=187; // 독립 명시 입력의 고유 개수다.
 // NUL을 포함하지 않는 fixture hex를 실제 입력 BYTE로 읽는다.

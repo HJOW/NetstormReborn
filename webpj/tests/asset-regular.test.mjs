@@ -42,14 +42,20 @@ const FACTORY_FAULTS = 128;
 
 // fixture 폴더와 10.78 행 읽기이다. 파일이 없으면 null 이다. (2026-11-10 WB04-E255)
 const FIXTURES = path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures');
+// cpppj fixture 폴더에서 지정한 TSV 행들을 읽는다.
 const fixture = (name) => readRows(path.join(FIXTURES, name));
+// 자산 정기 처리의 원본 10.78 관측 행이며 fixture 가 없으면 null 이다.
 const rows = fixture('assetregular-x86.tsv')?.filter((row) => row[0] === 'originals') ?? null;
+// 거주 구역 좌표 처리의 원본 관측 행이며 fixture 가 없으면 null 이다.
 const coordinateRows = fixture('residence-coordinates-x86.tsv')?.filter((row) => row[0] === 'originals') ?? null;
+// 팩토리 정기 처리의 현재 관측 fixture 행 전체이다.
 const factoryRows = fixture('factory-regular-current-x86.tsv');
+// 원본 fixture 가 없을 때 시험을 건너뛰게 하는 test 옵션이다.
 const skip = { skip: !rows && '원본 fixture 없음' };
 
 // 10진 문자열 DWORD 를 부호 없는 수로 읽고, 바이트를 hex 로 바꾼다. (2026-11-10 WB04-E255)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 바이트 배열을 16진 문자열로 바꿔 돌려준다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 예외 종류와 문구를 함께 확인한다(문구에는 기대 정규식과 겹치는 낱말을 넣지 않는다). (2026-11-10 WB04-E255)
@@ -70,6 +76,7 @@ const blankTypes = () => {
 
 // cpppj `AssetRegularScene`: 원본 입력의 단일 pool/hash/random 과 외부 효과를 구성한다. 판단은 fixture 의 native 결과가 정한다. (2026-11-10 WB04-E255)
 class AssetRegularScene {
+    // 자산 정기 처리 시험에 쓰는 풀·해시·타입·프레임 표를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.hash = new SquidHash();
@@ -344,6 +351,7 @@ test('AssetRegular: 거주 구역 축 교차/경계 좌표 864행이 같은 find
 
 // cpppj `FactoryRegularScene`: 사건/조회 순서와 분기는 제품 본문이 실행하고 장치는 원본 관측과 같은 명시 경계다. (2026-11-10 WB04-E255)
 class FactoryScene {
+    // 팩토리 정기 처리 시험용 서버 풀·난수·사건 기록을 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: true });
         this.random = new GameRandom(1);
@@ -892,6 +900,7 @@ test('AssetRegular: 신전 event4 의 checking 은 현재 DWORD 의 어느 비�
         // 서버 선택(상위 WORD)이 0x8000 이상이어도 토큰은 부호 없는 DWORD 이다.
         assert.deepEqual(tokens[0], [0x2000013, 0x8001000b]);
     }
+    // 거짓으로 평가되는 여러 checkingForms 값에서 진단 토큰이 나오지 않는지 확인한다.
     for (const checking of [0, false, () => 0]) {
         tokens.length = 0;
         scene.state.checkingForms = checking;
@@ -947,6 +956,7 @@ test('AssetRegular: Factory 현재 레벨은 슬롯 상태 상위 3비트이거�
     raw[11] = 0;
     let level = 0;
     const regular = build({ virtualCount: () => level });
+    // 범위를 벗어난 가상 레벨 16과 -1이 RangeError 로 거부되는지 확인한다.
     for (const bad of [16, -1]) {
         level = bad;
         throwsAs(() => regular.handle(SOURCE, 2, 0, 0.5), RangeError, /레벨 범위/);
@@ -1005,6 +1015,7 @@ test('AssetRegular: 거주 구역 지면 테마는 설정 훅이 있으면 훅 �
 // decorations 는 [x, y, frame, flags] 목록이고 변경된 장식은 [SID, 새 프레임] 으로 기록된다. (2026-11-10 WB04-E255)
 function miniResidence({ x, y, randoms = [0, 0], decorations = [], extraHooks = {}, frameFlags = 8, runEvent = 1, rawX = null }) {
     const pool = new SidPool(CAPACITY, { server: false });
+    // SID 5~70 을 미리 할당해 시험에서 정한 번호의 슬롯을 쓸 수 있게 한다.
     for (let sid = 5; sid <= 70; sid += 1) assert.equal(pool.allocate(2), sid);
     const hash = new SquidHash();
     const types = blankTypes();
@@ -1013,6 +1024,7 @@ function miniResidence({ x, y, randoms = [0, 0], decorations = [], extraHooks = 
     types[91].footX = 1;
     types[91].footY = 1;
     const frames = types.map(() => codes(frameFlags));
+    // 지정한 슬롯에 타입·좌표·프레임을 가진 원시 객체를 만들어 배치하는 도우미이다.
     const place = (sid, typeNumber, px, py, frame) => {
         const raw = pool.physical(sid);
         raw.fill(0);
@@ -1078,6 +1090,7 @@ test('ResidenceRegular: 영역 아래 끝은 float 로 저장한 y+32 를 절삭
 test('ResidenceRegular: 조사 값은 float 로 저장하고 주민 nibble 은 4비트 전체로 판정한다', skip, () => {
     // 사건 0 의 예약값은 float32 로 저장한 값이다(double 그대로 반환하지 않는다).
     const pool = new SidPool(CAPACITY, { server: false });
+    // SID 60 까지 할당해 시험 대상 슬롯 50을 쓸 수 있게 한다.
     for (let sid = 5; sid <= 60; sid += 1) pool.allocate(2);
     const raw = pool.allocated(50);
     raw.fill(0);
@@ -1116,6 +1129,7 @@ test('ResidenceRegular: 장식 조사는 현재 장식 TYPE/프레임 범위를 
     }
     // 장식 TYPE 이 프레임 표 길이 밖이면 거부한다. 표 길이 91 이면 TYPE 91 은 밖이다.
     const pool = new SidPool(CAPACITY, { server: false });
+    // 시험에서 쓸 슬롯을 확보하도록 SID 5~60 을 미리 할당한다.
     for (let sid = 5; sid <= 60; sid += 1) pool.allocate(2);
     const hash = new SquidHash();
     const types = blankTypes();
@@ -1123,6 +1137,7 @@ test('ResidenceRegular: 장식 조사는 현재 장식 TYPE/프레임 범위를 
     types[91].footY = 1;
     types[89].footX = 1;
     types[89].footY = 1;
+    // 지정한 슬롯을 비우고 타입과 좌표를 가진 객체를 써 넣는 도우미이다.
     const place = (sid, typeNumber, px, py) => {
         const raw = pool.physical(sid);
         raw.fill(0);

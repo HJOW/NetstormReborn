@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawArcSpire 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Truncate, Coordinate, Need.
 namespace {
 constexpr double kFtolLimit=9223372036854775808.0; //CRT signed64 불확정 반환의 경계다.
 constexpr float kCeilBias=0.9999899864196777F; //41d7a0이 두 float에 더하는 원본502310의 정확한 값이다.

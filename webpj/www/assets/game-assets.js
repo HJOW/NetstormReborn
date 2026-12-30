@@ -17,6 +17,7 @@ export const DEFAULT_GAME_PALETTE_PATH = 'd/gifcloud.col';
 
 // 사용자 입력 이름을 원본 ASCII 식별자 규칙으로 비교한다(비 ASCII 는 그대로). (2026-11-13 WB04-E385)
 const asciiLower = (text) => String(text).replace(/[A-Z]/g, (letter) => String.fromCharCode(letter.charCodeAt(0) + 32));
+// ASCII 대소문자를 무시하고 두 이름이 같은지 판정한다.
 const sameName = (left, right) => asciiLower(left) === asciiLower(right);
 
 // 자산 저장소이다. types() 는 원본 로딩 순서의 { assetName, definition, block } 목록이다(block + 70 이 타입 번호). (2026-11-13 WB04-E385)
@@ -55,6 +56,7 @@ export class GameAssets {
 
     // 파일 이름 또는 typename 으로 타입을 찾는다. 파일 이름이 먼저, typename 은 다음 단계이다. (2026-11-13 WB04-E385)
     find(name) {
+        // 파일 이름이 같은 타입을 먼저 찾는다.
         for (const type of this.#types) if (sameName(type.assetName, name)) return type;
         // 원본 typename 은 파일 별명과 별도로 보존한다.
         for (const type of this.#types) if (type.definition && sameName(type.definition.name, name)) return type;
@@ -83,6 +85,7 @@ export class GameAssets {
 
     // 연결한 SHP 데이터베이스와 타입 표이다. (2026-11-13 WB04-E385)
     get shapes() { return this.#shapes; }
+    // 타입 번호별 속성을 담은 타입 표를 돌려준다.
     get typeTable() { return this.#table; }
     // 실제 최초 GameAssets가 소유한 비용/TYPE 표다. 장기 보상은 현재 Storage.types 대신 이 표를 빌린다.
     get loadedTypeRecords() {

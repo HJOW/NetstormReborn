@@ -19,6 +19,7 @@ public sealed class ClientCampaignTransportGameTests
     {
         var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!);
         using var game = new ClientHostGame(new HostFrameDriver(new Screen(4, 2), new InputQueue()), HostOptions.Parse([]), startup);
+        // 비공개 인스턴스 필드를 찾는 리플렉션 조건이다.
         const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
         var gameplay = (ClientGameplayGlobals)typeof(ClientHostGame).GetField("_gameplay", fields)!.GetValue(game)!;
         var surface = (ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", fields)!.GetValue(game)!;

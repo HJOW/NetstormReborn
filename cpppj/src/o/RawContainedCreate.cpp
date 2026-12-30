@@ -3,7 +3,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawContainedCreate 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: PutWord.
 namespace {
 // 타입·패턴·플래그 필드의 원본 바이트 위치다.
 constexpr std::size_t kType=10,kArgument=12,kStoredType=18,kFlags=20;
@@ -35,6 +37,7 @@ Sid RawContainedCreate::Create(Sid parent,std::uint32_t type,std::uint32_t argum
     hooks_.attach(sid,parent,attachFlags);return sid;
 }
 const SidPool& RawContainedCreate::Pool() const { return pool_; }
+// factory의 풀을 확인하고 contained 생성 훅의 create를 factory에 연결한다.
 ContainedCreateHooks MakeContainedCreateHooks(const SidPool& pool,SquidFactory& factory,ContainedCreateHooks hooks) {
     if (&factory.Pool()!=&pool) throw std::invalid_argument("contained 생성/factory SID 풀이 다릅니다");
     hooks.create=[&factory](std::uint32_t type,std::uint32_t flags) {

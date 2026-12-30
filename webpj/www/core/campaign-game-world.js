@@ -24,6 +24,7 @@ const MENU_HEIGHT = 28;
 
 // 단정도 좌표와 원본 DWORD 비트를 손실 없이 교환한다.
 function floatBits(value) { const bytes = new DataView(new ArrayBuffer(4)); bytes.setFloat32(0, value, true); return bytes.getUint32(0, true); }
+// DWORD 비트를 단정도 float 값으로 바꾼다.
 function bitsFloat(value) { const bytes = new DataView(new ArrayBuffer(4)); bytes.setUint32(0, value >>> 0, true); return bytes.getFloat32(0, true); }
 
 // 실제 캠페인 Session과 표시기의 지연 로그인 수명이다.
@@ -306,6 +307,7 @@ export class CampaignGameWorld {
     setMousePoint(x, y) { this.#live(); this.#gameplay.selection.mouse.x = x | 0; this.#gameplay.selection.mouse.y = y | 0; }
     // 현재 강조 모드와 특수 선택 권한은 같은 Client 전역에서 읽는다.
     inputMode() { this.#live(); return this.#gameplay.selection.mode >>> 0; }
+    // 현재 플레이어의 특수 선택 권한 값을 돌려준다.
     specialSelection() { this.#live(); return this.#gameplay.player.special >>> 0; }
     // 현재 Client 커서의 원본 회전 모드 DWORD다.
     cursorRotationMode() { this.#live(); return this.#gameplay.cursorGlobals().rotationMode().value >>> 0; }

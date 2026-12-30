@@ -217,6 +217,7 @@ def main():
                 if len(data) != expected_gameplay["bytes"] or digest(data) != expected_gameplay["sha256"]:
                     parser.error("Gameplay 관측 원시 해시 불일치")
                 files[f"{role}.{label}.gameplay.tsv.gz"] = packed
+        # 역할별로 fort, 상태, 설정, 패킷 파일을 최종 상태 그대로 fixture에 담는다.
         for extension, original in [("fort", user / f"CustomMaps/D/Scene{role.rstrip("2").capitalize()}.fort"), ("state.dat", user / "Saves/!state.dat"), ("options.cfg", user / "Saves/options.cfg"), ("dat", user / "Diagnostics/lan-scene-packets.dat")]:
             files[f"{role}.{extension}"] = original.read_bytes()  # 최종 cfg/checkpoint를 초기 입력으로 바꾸지 않는다.
         summary[role] = {}
@@ -273,6 +274,7 @@ def main():
                 if (root / "startup.options.cfg").exists():
                     files[f"{role}.startup.options.cfg"] = (root / "startup.options.cfg").read_bytes()
             if role == "remote2":  # 다시 띄운 원격이 시작 때 읽은 복구 저장이다. 앞선 원격이 정상 종료한 뒤의 두 파일이며 새 프로세스가 복사해 썼다. (2026-12-23 EL-9-85)
+                # 다시 띄운 원격이 시작할 때 읽은 두 복구 저장 파일을 fixture에 담는다.
                 for name in ("!state.dat", "!state.dat.lan"):
                     files[f"{role}.startup.{name[1:]}"] = (source / "remote" / "UserData" / "Saves" / name).read_bytes()
             for name, expected in record["files"].items():  # 실제로 존재했던 초기 후보만 해당 원문 해시와 함께 복사한다.
@@ -286,6 +288,7 @@ def main():
                     files[f"{role}.{snapshot}"] = data
     files["actions.json"] = (json.dumps(actions, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     sources = {}  # 검사 사본과 원래 제품 파일의 출처만 기록하며 해당 파일들은 수정하지 않는다.
+    # 수집 도구와 제품 원천 파일의 해시를 출처로 기록한다.
     for item in ["elecpj/tools/lan-scene-oracle/CMakeLists.txt", "elecpj/tools/lan-scene-oracle/observed-time.cpp", "elecpj/tools/lan-scene-oracle/observed-frames.cpp", "elecpj/tools/lan-scene-oracle/observed-sockets.cpp", "elecpj/tools/lan-scene-oracle/observed-sockets.h", "elecpj/tools/capture-cpp-lan-scene.py", "cpppj/src/client/LocalTcpTransport.cpp", "cpppj/src/client/ClientMain.cpp"]:
         sources[item] = digest((REPOSITORY / item).read_bytes())
     if result.get("remoteIncome"):
@@ -367,6 +370,7 @@ def main():
         sources["cpppj/src/client/RawSurfaceWorld.h"] = digest((REPOSITORY / "cpppj/src/client/RawSurfaceWorld.h").read_bytes())
     if args.session_event:
         manifest["sessionEvent"] = True  # 같은 요청에서 실제 Session 사건을 선택한 실행만 선언한다.
+        # Session 사건 관측에 쓴 원천 파일의 해시를 출처에 더한다.
         for item in ["elecpj/tools/lan-scene-oracle/observed-session-event.cpp", "elecpj/tools/lan-scene-oracle/observed-session-event.h", "cpppj/src/client/RawCampaignSession.cpp"]:
             sources[item] = digest((REPOSITORY / item).read_bytes())
         scene = build / "RawCampaignSessionEventScene.cpp"  # 실제 빌드한 검사 사본의 출처도 포함한다.

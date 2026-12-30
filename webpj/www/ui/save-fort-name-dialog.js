@@ -33,7 +33,9 @@ function need(hook) { if (typeof hook !== 'function') throw new Error('입력 �
 function size(value) { if (!Number.isFinite(value) || value <= -2147483649 || value >= 2147483648) return -2147483648; return Math.trunc(value) | 0; }
 // float32 곱·합·차이다. (2026-11-22 WB04-E1168)
 const mul = (a, b) => Math.fround(Math.fround(a) * Math.fround(b));
+// 두 값을 float32 정밀도로 더한다.
 const add = (a, b) => Math.fround(Math.fround(a) + Math.fround(b));
+// 두 값을 float32 정밀도로 뺀다.
 const sub = (a, b) => Math.fround(Math.fround(a) - Math.fround(b));
 
 // 원문 1..255 중 ASCII 숫자가 아닌 모든 바이트의 입력 금지 문자열이다(숫자만 입력 가능). (2026-11-22 WB04-E1168)

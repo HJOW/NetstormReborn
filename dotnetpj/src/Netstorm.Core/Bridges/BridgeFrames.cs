@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 BridgeCondition, BridgeFrames 형식이 있다.
 namespace Netstorm.Core.Bridges;
 
 /// <summary>다리 칸의 상태 (bridge.type 클러스터 번호 규칙)</summary>

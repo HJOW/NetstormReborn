@@ -27,6 +27,7 @@ async function until(read) { const deadline=performance.now()+10000;while(perfor
 function actual(t) {
     const devices=[],owners=[],events=[],make=()=>{const socket=new RootSocketDevice();devices.push(socket);return socket;};
     const create=()=>{const connections=createRootConnectionState(),network=createRootNetworkState();let captures=0;const owner=new RootTransceiverTransport(connections,network,{now:()=>100,captureNow:()=>{captures++;return 100;},record:()=>events.push('record'),assertion:()=>{throw new Error('unexpected assert');},log:(...args)=>events.push(['log',...args])},{createSocket:make,select:RootSocketDevice.select});owner.packetHandlers().requireLength(0x21,0xffff);owner.packetHandlers().version(0x21,1,0);owner.packetHandlers().register(0x21,()=>events.push('receive'));owners.push(owner);return{owner,connections,network,captures:()=>captures};};
+    // 종료 때 전송 owner와 소켓을 반납하고 닫힘을 기다리도록 예약한다.
     t.after(async()=>{for(const owner of owners)owner.dispose();for(const socket of devices)socket.close();await Promise.all(devices.map((socket)=>socket.waitClosed()));});return{devices,owners,events,make,create};
 }
 // 원문의 실제5BYTE 가변 패킷이다.

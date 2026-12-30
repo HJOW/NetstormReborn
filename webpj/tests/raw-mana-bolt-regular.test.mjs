@@ -11,11 +11,14 @@ import { CameraView, projectCameraCoordinates } from '../www/render/camera-view.
 
 // 단정도 비트와 비정렬 raw 쓰기이다.
 const bits = (value) => { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); };
+// raw 의 offset 위치에 값을 little endian 으로 width 바이트 쓴다.
 function store(raw, offset, value, width = 4) { for (let index = 0; index < width; index += 1) raw[offset + index] = Math.floor(value / 2 ** (8 * index)) & 0xff; }
+// raw 의 offset 위치에서 width 바이트 little endian 값을 읽는다.
 const get = (raw, offset, width = 4) => { let value = 0; for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index); return value; };
 
 // 원본 독립 입력을 해시/TYPE/SHP/현재 카메라에 배치하는 장면이다. 같은 풀/해시/도착 검색과 현재 카메라 원점·월드 비트를 가진다.
 class BoltRegularScene {
+    // 마나 볼트 검사에 필요한 풀·해시·타입·프레임 표와 도착 검색을 만든다.
     constructor() {
         this.pool = new SidPool(32768, { server: true }); this.hash = new SquidHash(); this.types = Array.from({ length: 188 }, () => ({ flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0 }));
         this.frames = Array.from({ length: 188 }, () => new FrameCodeTable([])); this.shapes = Array.from({ length: 188 }, () => ({ loaded: false, frameCount: 0, frames: [] }));
@@ -53,6 +56,7 @@ class BoltRegularScene {
 test('ManaBoltRegular 원본 196행: 반환 간격/삭제·프레임·위치 float·효과 순서가 두 정밀도에서 모두 일치한다', () => {
     const table = fs.readFileSync(new URL('../../cpppj/tests/fixtures/mana-bolt-regular-x86.tsv', import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line && !line.startsWith('#')).map((line) => line.split('\t'));
     assert.equal(table.length, 196); const scene = new BoltRegularScene(); const regular = new RawManaBoltRegular(scene.pool, scene.types, scene.frames, scene.shapes, scene.arrival, scene.state, scene.hooks());
+    // 원본 관측 196행을 장면에 배치해 반환값·필드·사건을 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 7, `행 ${index}`); const input = row[0].split(',').map(Number); scene.setup(input, row[6]); assert.ok(regular.handles(50));
         assert.equal(bits(regular.run(50, input[0], input[1])), Number(row[1]), `행 ${index} 반환`); const raw = scene.pool.slot(50);

@@ -3,6 +3,7 @@ using System.Globalization;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RegionPaintTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // RawRegionPaint의 도장·소유자·경계·난수를 검증하는 테스트 클래스다. 2026-11-18 0.618에서 R4-2 지역 칠하기 결선용으로 추가했다.
@@ -257,6 +258,7 @@ public sealed class RegionPaintTests
     [Fact]
     public void SharedWorldRedrawRechecksOwnerAfterFlood()
     {
+        // 두 판본에서 채우기 뒤 소유자 재확인을 시험한다.
         foreach (OriginalEdition version in new[] { OriginalEdition.Patch1078, OriginalEdition.Cd1072 })
         {
             bool patch = version == OriginalEdition.Patch1078;

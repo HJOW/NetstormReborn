@@ -14,6 +14,7 @@
 #include <string>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Scene.
 namespace {
 // 기계어 실행기의 입력 번호·가상 표 기록값이다. 호스트 함수 주소로 해석하지 않는다.
 constexpr Sid kSource{50},kBorn{60};

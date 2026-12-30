@@ -11,7 +11,9 @@ import { runAiNaturalBudgetUi } from '../../tools/testing/ai-natural-budget-ui.m
 // 기존 배포/실행 결과를 덮지 않고 한 독립 사용자 루트만 준비한다.
 const [directoryArgument, outputArgument, mission = 'SaveTheIsland', limit = '12000'] = process.argv.slice(2);
 if (!directoryArgument || !outputArgument) throw new Error('압축 해제 폴더와 새 결과 폴더를 지정하세요.');
+// 배포판 폴더, 결과 폴더, 사용자 데이터 폴더의 절대 경로다.
 const directory = path.resolve(directoryArgument), output = path.resolve(outputArgument), user = path.join(output, 'UserData'); fs.mkdirSync(output);
+// CommonJS 모듈인 옵션 파일 저장소를 불러온다.
 const require = createRequire(import.meta.url), { OptionsFileStore } = require('../main/options-file-store.js');
 const report = { directory, errors: [], externalHttp: [], normalExits: 0 }; let application, page; // 이번 도구의 실제 게임 한 개만 소유한다.
 try {

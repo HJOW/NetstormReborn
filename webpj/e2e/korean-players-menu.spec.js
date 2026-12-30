@@ -36,6 +36,7 @@ test('한국어 The War Begins!: Players 메뉴 행이 한국어 이름으로 �
   test.setTimeout(300000); const errors = []; page.on('pageerror', (error) => errors.push(error.message)); page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.addInitScript(() => {
     localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0, autoDemo: 0, language: 2 } }));
+    // Tutorial 여섯 개를 완료 상태로 저장해 잠금을 푼다.
     const done = {}; for (const name of ['Tutorial1', 'Tutorial2', 'Tutorial3', 'Tutorial4', 'Tutorial5', 'Tutorial6']) done['Done' + name] = '1'; localStorage.setItem('netstorm.progress', JSON.stringify({ version: 1, values: done }));
   });
   await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/?lang=ko&mute&aspect=4:3');

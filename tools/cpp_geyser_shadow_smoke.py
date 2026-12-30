@@ -22,6 +22,7 @@ def main():
     out.mkdir(parents=True, exist_ok=False)
     steps = []
     for frame in range(12, 197, 8):  # 현재 표시된 브리핑만 닫고게임월드에는명령을보내지않는다.
+        # 안내 버튼 이름마다 조건이 맞을 때 누르는 단계를 넣는다.
         for label in ('MORE', 'More', 'OK', 'Ok', 'ok', 'Play Mission'):
             condition = r'phase\t[13]\n&&(?:control\t'+re.escape(label)+r'\t|raw_html_button[^\n]*\t'+re.escape(label)+r'\n)'
             steps.append((frame, 'when', condition+';;click;;'+label))

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 TutorialTextStyle, TutorialTextBreak, TutorialTextRun 등 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>튜토리얼 본문의 글자 강조 방식.</summary>

@@ -3,6 +3,7 @@
 #include "client/GumpLifetime.h"
 #include "client/GumpTree.h"
 
+// 이 파일 안에서만 쓰는 도우미다: LifetimeScene.
 namespace {
 using namespace netstorm::test::gumpraw;
 // 기대 삭제 상태는 실제 세 PE의 격리 실행 관찰만 읽는다.

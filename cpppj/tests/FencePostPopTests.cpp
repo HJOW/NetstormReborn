@@ -3,6 +3,7 @@
 #include "o/RawFencePostPop.h"
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FenceScene.
 namespace {
 // 원본 관찰과 같은 입력만 공급한다. 실제 부모의 쓰기와 분기는 제품에서 수행한다.
 struct FenceScene {

@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 MapRenderingTests 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>저장 프레임과 지면 연결이 원본 데이터에 맞게 해석되는지 확인한다.</summary>

@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <system_error>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ParticlePaletteMemory 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // 원본처럼 색 배열의 소유권만 반납한다. 외부 snapshot을 반납 대상 주소로 쓰지 않는다.
 ParticlePaletteMemory::~ParticlePaletteMemory() {

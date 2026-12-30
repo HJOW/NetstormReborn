@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawMissionSettingsPacket 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: BorrowCurrentMissionSettingsReceiver, SettingsDword, SettingsRead.
 namespace {
 constexpr std::uint32_t kMissionSettingsReceiver=0x0044dc20U; //32h의 실제 원문 코드 정체성이며 현재 packet type으로 다시 고르지 않는다.
 //실제 장기32h가 설치된 Client만 같은 F를 대여하며 독립typed의 기존 등록은 유지한다.

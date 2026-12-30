@@ -6,12 +6,13 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionMissionFortPumpTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R6 SL-9 (d) 미션 로그인 송신 비우기와 실제 수신을 검사하는 클래스다.
 // 2026-12-08 1.921에서 추가했다.
 // 근거: cpppj src/client/RawCampaignSessionLogin.inc의 Login::Pump와 RawCampaignSession.cpp의 PollLocalConnectionState다.
-// 묶은 실제 수송의 Flush·Poll을 그대로 쓰며 단계 전진은 다음 묶음에서 잇는다.
+// 묶은 실제 수송의 Flush·Poll을 그대로 쓴다.
 public sealed class HostSessionMissionFortPumpTests
 {
     /// <summary>같은 장기 Client 장치·실제 수송·세션 결선을 묶는다.</summary>

@@ -83,6 +83,7 @@ test('MainLoop: 단계 표가 원본 메인 루프 순서와 같다', () => {
     const documentPath = path.join(REPO_ROOT, 'docs', 'exe', 'main-loop.md');
     if (fs.existsSync(documentPath)) {
         const document = fs.readFileSync(documentPath, 'utf8');
+        // 주소가 있는 메인 루프 단계가 모두 문서에 적혀 있는지 확인한다.
         for (const step of MAIN_LOOP_STEPS.filter((entry) => entry.address !== null)) {
             assert.ok(document.includes(`FUN_${step.address.toString(16).padStart(8, '0')}`), `${step.id} 주소가 main-loop.md 에 없음`);
         }
@@ -145,6 +146,7 @@ test('MainLoop: 시계·입력 큐·Kernel 의 프레임 순서', () => {
     let pendingOrder = null;
     // 입력에서 받은 명령을 같은 프레임에 처리하는 프로세스이다.
     class Worker extends BaseProcess {
+        // 프레임 번호, 시각, 대기 명령을 기록하고 명령을 소비한다.
         runFrame() {
             log.push(`kernel:${frame.number}:${frame.game}:${pendingOrder ?? '-'}`);
             pendingOrder = null;

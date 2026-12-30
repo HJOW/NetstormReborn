@@ -21,10 +21,12 @@ const QUIET_BIT = 0x00400000;
 
 // float 비트와 값 사이 변환이다. (2026-11-08 WB04-E37)
 const view = new DataView(new ArrayBuffer(4));
+// 32비트 비트 패턴을 float 값으로 해석한다.
 function floatOf(bits) {
     view.setUint32(0, bits >>> 0, true);
     return view.getFloat32(0, true);
 }
+// float 값을 32비트 비트 패턴으로 바꾼다.
 function floatBits(value) {
     view.setFloat32(0, value, true);
     return view.getUint32(0, true);
@@ -75,6 +77,7 @@ export function missionOptionRefundPercent(options) {
 
 // 범위 밖 인덱스가 원본 스택/인접 전역을 읽는 손상 경로는 호스트의 명시 오류로 구분한다. (2026-11-08 WB04-E37)
 export class RawMissionBattleOptions {
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
 
     // PATCH 87 옵션 / 188 TYPE / 256 사용표 / 3~4 float 를 정확히 빌린다(실제 로그인은 기본 인덱스 3 을 위해 4개를 공급).
@@ -108,6 +111,7 @@ export class RawMissionBattleOptions {
         return MINIMUM_DENSITY[index];
     }
 
+    // 현재 옵션에 해당하는 최대 배치 밀도를 돌려준다.
     maximumDensity() {
         const index = this.#state.options[7];
         if (index >= MAXIMUM_DENSITY.length) throw new RangeError('일반 전투 최대 밀도 옵션 범위');

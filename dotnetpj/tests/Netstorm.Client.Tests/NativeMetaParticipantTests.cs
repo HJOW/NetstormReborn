@@ -21,6 +21,7 @@ public sealed class NativeMetaParticipantTests
  var challenge=new ClientChallengeGlobals();challenge.Prepare();var record=challenge.Participant(2);record.Span.Clear();byte[] raw=new byte[50];
  var label=new GumpCreateNode { Flags=0x80,Serial=77,X=3.5f,Y=-2.5f,BaseWidth=21,BaseHeight=11 };Array.Fill(label.TextContext,0xa5a5a5a5u);
  uint flags=gate==1?0u:1u;if(style==1)flags|=0x1000;if(style==2)flags|=0x100;if(style==3)flags|=4;
+ // 참가자 기록의 지정 오프셋에 DWORD를 쓴다.
  void Put(int offset,uint n)=>BinaryPrimitives.WriteUInt32LittleEndian(record.Span[offset..],n);
  Put(0x64,flags);Put(0xb8,gate==2?0u:50u);Put(0x9c,BitConverter.SingleToUInt32Bits((i%13-6)*.5f));Put(0xa0,BitConverter.SingleToUInt32Bits((i%11-5)*.25f));
  Put(0xa4,seat==8?0u:1u);Put(0xa8,(uint)seat);Put(0xc4,27);Put(0xc8,19);Put(0xd0,77);Put(0xd4,72);"Oracle"u8.CopyTo(record.Span[0xd8..]);

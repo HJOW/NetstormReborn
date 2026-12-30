@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFortMoneyLoad 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: NeedSp.
 namespace {
 constexpr std::array<std::int32_t,3> kInitialSp{1000,2500,3000}; // 패치0041c7d0의실제지역배열이며difficulty0..2로조회한다.
 constexpr std::uint8_t kExcludedPlayer=0x20; // Money시작SP지정에서건너뛰는현재Player+50 비트다.

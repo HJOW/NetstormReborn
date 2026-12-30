@@ -7,6 +7,7 @@
 #include "o/SidPool.h"
 #include <functional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 KeepIslandUpgradeReason, KeepIslandUpgradeState, KeepIslandUpgradeHooks 등 형식이 있다.
 namespace netstorm::client {
 double KeepIslandPowerScale(int level,double percent); // 레벨마다 복리로 커지는 배율이다(20%면 1, 1.2, 1.44 … 10레벨 약 5.16). HP·공격력과 가격에 쓴다. 네 판본의 값이 같도록 거듭제곱 함수 대신 차례로 곱한다. (2026-12-30 CP1596: 10레벨 정책)
 double KeepIslandRangeScale(int level,double percent,int maxLevel); // 원래 값의 정해진 비율을 레벨마다 더하되 maxLevel까지만 커지는 배율이다(10%, 3레벨이면 1, 1.1, 1.2 뒤로 계속 1.2). 사정거리와 공급 범위에 쓴다.

@@ -62,6 +62,7 @@ function runBurning(row) {
         put(bytes, at + 20, particle.source ? 1 : 0);
     });
     let sum = 0;
+    // 생성된 버퍼의 모든 바이트를 더해 검사 합을 구한다.
     for (const byte of bytes) sum += byte;
     return [values.join(','), registry.slots.join(','), events.join(';'), String(adler32(bytes)), String(sum)];
 }

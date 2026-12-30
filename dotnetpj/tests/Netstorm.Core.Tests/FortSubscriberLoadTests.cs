@@ -3,6 +3,7 @@ using System.Text;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortSubscriberLoadTests, SubscriberStop, SubscriberDevices 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -37,6 +38,7 @@ public sealed class FortSubscriberLoadTests
     private static uint SubscriberU(ReadOnlySpan<byte> bytes, int at)
     {
         uint value = 0;
+        // 4바이트를 낮은 자리부터 합쳐 DWORD를 만든다.
         for (int index = 0; index < 4; index++)
         {
             value |= (uint)bytes[at + index] << (index * 8);
@@ -50,6 +52,7 @@ public sealed class FortSubscriberLoadTests
     /// <param name="value">쓸 값이다.</param>
     private static void SubscriberPut(Span<byte> bytes, int at, uint value)
     {
+        // DWORD를 4바이트 리틀 엔디언으로 쓴다.
         for (int index = 0; index < 4; index++)
         {
             bytes[at + index] = (byte)(value >> (index * 8));
@@ -60,8 +63,10 @@ public sealed class FortSubscriberLoadTests
     /// <param name="bytes">표시할 바이트다.</param>
     private static string SubscriberHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder result = new();
+        // 바이트마다 두 16진 글자를 붙인다.
         foreach (byte value in bytes)
         {
             result.Append(digits[value >> 4]);
@@ -112,6 +117,7 @@ public sealed class FortSubscriberLoadTests
         /// <param name="fields">입력 13개 문자열이다.</param>
         public SubscriberDevices(string[] fields)
         {
+            // 관측 행의 앞 필드를 입력 값으로 읽는다.
             for (int index = 0; index < Input.Length; index++)
             {
                 Input[index] = uint.Parse(fields[index], CultureInfo.InvariantCulture);
@@ -126,6 +132,7 @@ public sealed class FortSubscriberLoadTests
             head[4] = (byte)Input[8];
             head[5] = (byte)(Input[8] >> 8); // 파일 ID와 signed WORD의 원시 저장 폭이다
             List<byte> raw = [.. head];
+            // 이름 길이(최대 300)만큼 입력 바이트를 붙인다.
             for (uint index = 0; index < Math.Min(Input[8], 300u); index++)
             {
                 raw.Add((byte)(index * 37u + 65u)); // 내부 NUL도 있는 명시 입력이다
@@ -137,10 +144,12 @@ public sealed class FortSubscriberLoadTests
                 SubscriberPut(Streams[index], 4, Input[6]);
                 SubscriberPut(Streams[index], 8, Input[5]);
                 SubscriberPut(Streams[index], 12, 512);
+                // 버퍼를 위치 값의 낮은 바이트로 채운다.
                 for (int address = 0; address < Buffers[index].Length; address++)
                 {
                     Buffers[index][address] = (byte)(address * 17 + index * 91); // 나머지 물리 메모리도 PE와 같은 독립 입력이다
                 }
+                // 버퍼의 0과 64 위치에 같은 원문을 복사한다.
                 foreach (int position in new[] { 0, 64 })
                 {
                     Array.Copy(raw.ToArray(), 0, Buffers[index], position, raw.Count); // callback이 옮긴 pos도 명시 원문을 읽는다
@@ -340,8 +349,10 @@ public sealed class FortSubscriberLoadTests
             Assert.Equal(uint.Parse(state[1], CultureInfo.InvariantCulture), devices.Manager);
             string[] raw = SubscriberFields(row[4], ',');
             Assert.Equal(8, raw.Length);
+            // 두 스트림의 상태를 차례로 비교한다.
             for (int node = 0; node < 2; node++)
             {
+                // 스트림의 네 필드를 관측 값과 비교한다.
                 for (int field = 0; field < 4; field++)
                 {
                     Assert.Equal(uint.Parse(raw[node * 4 + field], CultureInfo.InvariantCulture), SubscriberU(devices.Streams[node], field * 4)); // 양쪽 현재 stream을 비교한다

@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <span>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientCoreDataGlobals 형식이 있다.
 namespace netstorm::client {
 // Player 원문 기록 자체는 외부 실제 소유자에서 빌리고 현재/캐시 저장소만 장기 소유한다.
 class ClientCoreDataGlobals {

@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]  # 같은 작업공간이다.
 HISTORY=ROOT/'cpppj/hist/run26-base'  # 이번 직접 영향 원문만 보관한다.
-REPORT=ROOT/'cpppj/run26.json'  # 이번 단위의 전체 원문/실행 SHA 장부다.
+REPORT=ROOT/'cpppj/run26.json'  # 이 검사의 전체 원문/실행 SHA 장부다.
 PROTECTED={  # 보호 PE는 읽기만 한다.
     'originals/Netstorm.exe':'a305414cfe0b94494bb32fef2b359e920e9daba225e0821b76aea1f9f8e7d236',
     'originalCD/NETSTORM.EXE':'613500a394b3062e914604eb7d09896d678192be24545d0e575082a87c851233',
@@ -74,20 +74,23 @@ def finalize():
         assert result['inputs']==result['returns']==678 and result['assertions']==0
         binary='originals/Netstorm.exe' if edition=='originals' else 'originalCD/NETSTORM.EXE'
         assert result['peSha']==PROTECTED[binary]
+        # 내보내기 파일의 SHA가 원본 관찰 결과와 같은지 확인한다.
         for name,value in result['exports'].items():assert sha(ROOT/name)==value,name
     paths=set(saved['files'])|set(NEW_SOURCE)|{
         'tools/check_campaign26.py','tools/decomp_battle_bcast.py','tools/decomp_owner_oracle.py','cpppj/battle-bcast.json',
         'docs/exe/cpp-run26-20261015.md','cpppj/build/bin/Release/Netstorm.exe',
         'cpppj/build/bin/Release/netstorm_tests.exe','cpppj/build/lib/Release/netstorm.lib',
-    }  # 이번 단위 직접 근거다.
+    }  # 이 검사의 직접 근거다.
     # 현재 전체 C++/fixture를 고정하며 과거 이력은 재귀 복사하지 않는다.
     for folder in ('cpppj/src','cpppj/tests'):
+        # 현재 C++ 소스와 fixture, CMakeLists 경로를 모두 모은다.
         for path in (ROOT/folder).rglob('*'):
             if path.is_file() and (path.suffix in ('.cpp','.h','.inc','.tsv') or path.name=='CMakeLists.txt'):
                 paths.add(path.relative_to(ROOT).as_posix())
     # 첫 보고서 오류/미빌드 초안/정밀 export를 모두 보존한다.
     for pattern in ('cpppj/hist/run26*/**/*','extracted/battle-bcast/**/*','extracted/run26-*.log',
                     'extracted/run26_*.py','tools/ghidra/battle-bcast-functions.json'):
+        # 이번 이력, export, 로그, 도구 정의 파일을 모은다.
         for path in ROOT.glob(pattern):
             if path.is_file():paths.add(path.relative_to(ROOT).as_posix())
     changes={}  # 직접 영향의 전체 전후 원문과 diff다.

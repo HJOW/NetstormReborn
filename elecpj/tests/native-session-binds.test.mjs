@@ -22,12 +22,17 @@ import { ClientConstructionBodyOwner, ClientConstructionDevices } from '../../we
 import { RawCampaignConstructionState } from '../../webpj/www/core/raw-campaign-construction-bindings.js';
 import { RawPathProcess } from '../../webpj/www/core/raw-path-process.js';
 
+// 선택되지 않아야 하는 장치가 호출되면 시험을 실패시키는 함수이다.
 const forbidden = () => { throw new Error('unselected'); };
+// 실제 원본 자료에서 읽은 타입 표, 데이터베이스, 도형 자산이다.
 const data = realCaptureAssets();
+// 실제 자료와 GIFCLOUD 팔레트로 만든 게임 자산이다.
 const game = new GameAssets(data.table, data.database, GamePalette.parse(readData('d/GIFCLOUD.COL')));
 
+// 장면에 결선할 Client 연결 단계 이름을 원래 순서대로 나열한 목록이다.
 const BASE = ['PlayerTablesAndPackets', 'IslandsAndPriests', 'PlayersAndOwnership', 'BodiesAndTypeTables', 'GunAndCursorViews', 'HitBodies', 'GunBodies', 'Particles', 'Teleport', 'Combat', 'Vortex', 'Assets', 'WorldRuntimeHooks', 'ContentNotices', 'ContentLifetime', 'Production', 'Factories', 'Flare', 'Construction', 'Damageable', 'IceTower', 'CarrierSteal', 'BombPostPop', 'AcidZap', 'AcidFence', 'CarrierRegular', 'SunAviary', 'WindAviary', 'RainAviary', 'ArcSpire', 'Flyer', 'Fence', 'GemReward', 'WorldDeletion', 'WorldRegular', 'WorldTransmission', 'Terrain'];
 
+// Native Session 시험용 저장소, 전역, 송신 기록을 갖춘 장면을 만든다.
 function scene(queueCommand = undefined) {
     // 첫 World 전에 실제 Client 전역·난수·SP·직렬화 owner를 준비한다.
     const gameplayGlobals = new ClientGameplayGlobals(), randomGlobals = new ClientRandomGlobals();
@@ -35,6 +40,7 @@ function scene(queueCommand = undefined) {
     spGlobals.store().initialize();
     const types = buildTypeRecords(game.typeTable.definitions);
     const frames = types.map(() => new FrameCodeTable([]));
+    // 게임의 모든 타입에 대해 블록 위치에 프레임 코드 표를 채운다.
     for (const type of game.types()) frames[70 + type.block] = FrameCodeTable.fromDefinition(type.definition);
     const storage = new RawSurfaceStorage(types, frames, data.shapes, { source: game, authority: gameplayGlobals.authority(), gameAux: gameplayGlobals.gameAux() });
     const sent = [];
@@ -58,6 +64,7 @@ function scene(queueCommand = undefined) {
     });
     try {
         o.initializePlayersAndSp();
+        // BASE의 각 이름에 해당하는 connect 메서드를 순서대로 호출해 장면을 결선한다.
         for (const name of BASE) o[`connect${name}`]();
         o.connectWorldInstall({ sections: Array.from({ length: 35 }, () => new Uint8Array(0)) });
         o.connectOutcome(); o.connectAiBrains(); o.connectAiWorld(); o.connectAiProduction(); o.connectBuilding();
@@ -167,6 +174,7 @@ test('Native 주문 spawns는 장기 현재 값을 빌린다', () => {
         assert.equal(s.o.windSpellCounts, s.storage.bombSpawns());
         assert.ok(s.o.windSpell);
         assert.ok(s.o.manoSpell);
+        // 모든 타입의 spawns 값이 바람 주문의 개수 표에 반영됐는지 확인한다.
         for (const asset of game.types()) {
             const expected = Math.trunc(typeNumber(asset.definition, 'spawns') ?? 0);
             assert.equal(s.o.windSpellCounts[70 + asset.block], expected);

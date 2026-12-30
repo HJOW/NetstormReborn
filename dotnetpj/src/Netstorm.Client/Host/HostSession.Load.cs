@@ -2,7 +2,7 @@
 namespace Netstorm.Client.Host;
 
 /// <summary>캠페인 Load의 여덟 실제 하위 단계다. 전부 정상 복귀해야 loaded를 공개한다.</summary>
-/// <remarks>2026-11-25 0.997에서 RU-6용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 4344~4350행의 Load(Building/Motion→runtime.Load→Devastation/CarrierDrop/PriestPrayer/Builder/Placement/Cursor). 하위 본체는 R5/R6에서 잇고 여기서는 순서·호출·공개만 실제 세션에 둔다.</remarks>
+/// <remarks>2026-11-25 0.997에서 RU-6용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 4344~4350행의 Load(Building/Motion→runtime.Load→Devastation/CarrierDrop/PriestPrayer/Builder/Placement/Cursor). 하위 본체는 호출자가 공급하고 여기서는 순서·호출·공개만 실제 세션에 둔다.</remarks>
 public sealed class HostSessionLoadHooks
 {
     /// <summary>Source Load의 실제 건설 연결이다.</summary>
@@ -49,7 +49,7 @@ public sealed partial class HostSession
 
     /// <summary>여덟 실제 하위 단계를 원문 순서로 실행하고 전부 정상 복귀한 뒤에만 loaded를 공개한다.</summary>
     /// <param name="hooks">원문 순서의 실제 여덟 하위 장치다. 하나라도 없으면 시작 전에 거부한다.</param>
-    /// <remarks>2026-11-25 0.997에서 RU-6용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 4344~4350행의 Load. 하위 본체는 R5/R6에서 잇는다. 부분 실행의 부수 효과는 되돌리지 않으며(원문과 동일) loaded는 마지막 한 곳에서만 쓴다. 공개 Runtime이나 부분 적재를 loaded로 대신하지 않는다.</remarks>
+    /// <remarks>2026-11-25 0.997에서 RU-6용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 4344~4350행의 Load. 하위 본체는 호출자가 공급한다. 부분 실행의 부수 효과는 되돌리지 않으며(원문과 동일) loaded는 마지막 한 곳에서만 쓴다. 공개 Runtime이나 부분 적재를 loaded로 대신하지 않는다.</remarks>
     public void Load(HostSessionLoadHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(hooks);
@@ -57,6 +57,7 @@ public sealed partial class HostSession
         if (_generalBattleRequest is not null) throw new InvalidOperationException("준비된 일반 전투의 캠페인 전체 적재 거부");
         if (_editorPrefixUiStarted || _editorUiStarted || _editorCheckpointStarted) throw new InvalidOperationException("편집기 설치 경로의 캠페인 적재 거부");
         Action[] steps = [NeedLoadStep(hooks.Building), NeedLoadStep(hooks.Motion), NeedLoadStep(hooks.RuntimeLoad), NeedLoadStep(hooks.Devastation), NeedLoadStep(hooks.CarrierDrop), NeedLoadStep(hooks.PriestPrayer), NeedLoadStep(hooks.Builder), NeedLoadStep(hooks.Placement), NeedLoadStep(hooks.Cursor)];
+        // 적재에 필요한 설치 단계를 정해진 순서대로 실행한다.
         foreach (Action step in steps) step();
         _nativeLoaded = true;
     }

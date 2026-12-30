@@ -49,6 +49,7 @@ public sealed partial class HostPriestWorldLiveTests
     /// <summary>여섯 준비 경계의 순서를 기록하며 선택된 단계에서만 중단한다.</summary>
     private static HostEditorUiPreparationHooks UiDevices(EditorUiScene scene, string? stop = null)
     {
+        // UI 설치 전 상태를 확인해 단계 이름을 기록하고, 지정 단계면 예외를 던진다.
         void Step(string name)
         {
             Assert.False(scene.Session.EditorUiInstalling); Assert.False(scene.Session.EditorUiPrepared);

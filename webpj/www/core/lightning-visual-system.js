@@ -21,6 +21,7 @@ const CLIENT_KILL = 0x10;
 
 // 실제 Kernel 이 소유하는 빔 프로세스이다. bridge 는 시스템이 만든 내부 연결이다. (2026-11-09 WB04-E196)
 export class LightningVisualProcess extends SquidProcess {
+    // 프로세스의 실행·그리기·반납을 시스템에 전달하는 연결이다.
     #bridge;
 
     // 파생 준비 완료 표식은 시스템 add 가 마지막에 세운다. (2026-11-09 WB04-E196)
@@ -49,9 +50,13 @@ export class LightningVisualProcess extends SquidProcess {
 
 // 같은 공통 목록·Host·Kernel 과 게임 난수/시간을 쓰는 빔 표시 관리자이다. (2026-11-09 WB04-E196)
 export class LightningVisualSystem {
+    // 다른 효과와 함께 쓰는 공통 표시 목록이다.
     #rendering;
+    // 불길 생성과 갱신에 쓰는 난수기이다.
     #random;
+    // 분해 프레임 계산에 쓰는 현재 화면·프레임 상태이다.
     #frame;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
     // 같은 배율과 원본 보정 타입 전역이다.
     #pathState;
@@ -210,6 +215,7 @@ export class LightningVisualSystem {
 
     // 각 실제 삭제가 조회를 지우므로 매번 현재 첫 항목을 다시 읽는다(C++ 소멸자). 상위 월드는 Host 보다 먼저 이 시스템을 정리한다. (2026-11-09 WB04-E196)
     dispose() {
+        // 남은 프로세스가 없을 때까지 첫 객체를 Host에서 삭제한다.
         while (this.#processes.size) this.#rendering.host.kill(this.#processes.values().next().value, CLIENT_KILL);
     }
 }

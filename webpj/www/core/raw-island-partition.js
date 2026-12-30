@@ -25,13 +25,21 @@ function partitionCoordinate(value) {
 
 // 군도 분리 부모이다. 생성자는 판본·풀 동일성·표 크기를 확인하고 모든 장치를 보관한다(Build 의 동기 호출 동안만 쓴다). (2026-11-20 WB04-E1104)
 export class RawIslandPartition {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 다리 후보를 고를 때 지면 표면 연결을 조회하는 지도이다.
     #surfaces;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // 지면으로 칠 지형의 TYPE 번호이다.
     #terrainType;
+    // AI 가 자기 영역을 조회하는 섬 정보 저장소이다.
     #islands;
+    // 섬 분리 뒤 월드 다시 그리기가 필요함을 알리는 함수이다.
     #noteWorldRedraw;
+    // 칸의 현재 지역 번호를 읽는 함수이다.
     #getRegion;
+    // 칸의 지역 번호를 바꾸는 함수이다.
     #setRegion;
 
     // 원문 생성자의 검사: 10.78 판본, 섬 목록과 같은 풀, 65536칸 표면 표, 두 지역 함수이다. (2026-11-20 WB04-E1104)

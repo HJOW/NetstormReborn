@@ -65,6 +65,7 @@ function transfer(target, amount, diagnose, hooks, source, line) {
 // 여섯 명령 중 하나인지이다(상위 26비트만 비교). (2026-11-08 WB04-E27)
 export function isSendMoneyCommand(code) {
     const value = (code & KEY_MASK) >>> 0;
+    // 코드가 송금 명령 여섯 가지 중 하나인지 확인한다.
     for (const command of NAMES.values()) if (value === command) return true;
     return false;
 }

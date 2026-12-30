@@ -39,6 +39,7 @@ function throwsOf(action) {
 
 // 단일 실제 풀/Host 와 공통 표시 저장소·실제 보호 캡처를 가진 Burning 조립 장면이다(cpppj SmokeVisualScene 과 같은 조립). (2026-11-09 WB04-E201)
 class BurningScene {
+    // 실제 캡처 자산과 서버 풀·해시·지면 표를 가진 Burning 표시 장면을 조립한다.
     constructor() {
         const assets = realCaptureAssets();
         this.pool = new SidPool(32768, { server: true });

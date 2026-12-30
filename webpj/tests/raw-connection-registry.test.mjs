@@ -238,6 +238,7 @@ test('연결 등록소: 가변 송신의 슬롯·Player 관문과 범위', () =>
     // 빈 슬롯은 false, Player 필드가 배열 밖이면 오류, 범위 밖 번호는 오류이다.
     assert.equal(registry.sendMutable(5, packet, new Uint8Array(0xb4 * 6)), false);
     assert.ok(rejects(() => registry.sendMutable(8, packet, new Uint8Array(10))));
+    // 번호 범위를 벗어난 id 로 sendMutable 을 부르면 범위 오류가 나는지 확인한다.
     for (const id of [-33, 22, 100]) assert.throws(() => registry.sendMutable(id, packet, players), /번호 범위/, `id ${id}`);
     // -32 는 번호 범위는 통과하지만 pending 표 32 번 칸이 없어 표 범위 오류이다.
     assert.throws(() => registry.sendMutable(-32, packet, players), /실제 표 범위/);
@@ -267,6 +268,7 @@ test('연결 등록소: Native 송신의 줄 1e 진단', () => {
     registry.cleanup().transceivers[9] = token;
     assert.equal(registry.sendMutableNative(9, Uint8Array.of(1), new Uint8Array(0), assertion), true);
     assert.deepEqual(seen, []);
+    // 송신 번호 범위 밖 id 는 거부하고 진단 장치를 호출하는지 확인한다.
     for (const id of [22, -33]) assert.ok(rejects(() => registry.sendMutableNative(id, Uint8Array.of(1), new Uint8Array(0), assertion)), `id ${id}`);
     assert.deepEqual(seen, [
         ['-zaMAX_PENDING <= id && id < NUM_TRANSCEIVERS', '\\Ns\\O\\Ztrans.cpp', 0x1e],
@@ -292,6 +294,7 @@ test('연결 등록소: 주소·소켓 준비·접속 공개', () => {
     fromMain[0] = 99;
     assert.equal(node.address[0], 2);
     assert.equal(registry.address(-1)[2], 0x1a);
+    // 범위 밖 연결 ID 로 주소를 조회하면 ID 범위 오류가 나는지 확인한다.
     for (const id of [-33, 22]) assert.throws(() => registry.address(id), /ID 범위/, `id ${id}`);
     assert.throws(() => registry.address(-32), /실제 표 범위/);
     // 소켓 준비는 묶인 장치의 값을 그대로 돌려주고 장치가 없으면 오류이다.
@@ -303,6 +306,7 @@ test('연결 등록소: 주소·소켓 준비·접속 공개', () => {
     const freshToken = devices.track(registry, fresh);
     registry.publishConnect(4, freshToken);
     assert.deepEqual([registry.cleanup().transceivers[4], fresh.sender, registry.cleanup().pendingCount.value, devices.trace.length], [freshToken, 0, 0, 0]);
+    // 0..21 밖의 칸 번호에는 접속 공개를 거부하는지 확인한다.
     for (const id of [-1, 22]) assert.ok(rejects(() => registry.publishConnect(id, freshToken)), `id ${id}`);
     // register 는 칸을 쓰기 전에 노드 존재를 확인한다.
     assert.ok(rejects(() => registry.register(6, 0x999)));
@@ -408,6 +412,7 @@ test('연결 등록소: 전체·owner·pending 정리', () => {
 test('연결 등록소: 응용 최종 종료의 닫기 순서·가드·발급 차단', () => {
     const registry = new RawConnectionRegistry();
     const closed = [];
+    // 닫힘·해제 콜백을 기록하는 연결 노드를 만들어 등록하고 노드와 토큰을 돌려준다.
     const make = (name) => {
         const node = new PacketConnection();
         // 소멸/해제는 지연 닫힘 부모를 거쳐야 하므로 닫힘 표시(0x40)와 깊이 0 을 함께 확인한다.

@@ -5,6 +5,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Display;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionMissionFortDevastationTests, SpellAssets, AttackNames 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R6 SL-9 (d) 적재 Devastation 본체 가운데 표적 사슬을 검사하는 클래스다.

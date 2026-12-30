@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 
+// 실행 파일의 명령줄과 도구 실행을 맡는 네임스페이스다. 이 파일에는 InspectView, Placed 형식이 있다.
 namespace netstorm::app {
 // 타입·프레임을 지도에 놓아 출력과 입력을 확인하는 검사 화면이다.
 class InspectView {

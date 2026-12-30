@@ -22,6 +22,7 @@ function throws(action) {
 
 // 실제 서버 슬롯/네 단계 해시/기존 Gun 과 현재 진단 전역을 함께 준비한 장면이다(cpppj GroundScene). (2026-11-09 WB04-E211)
 class GroundScene {
+    // 삭제 후처리 재생에 쓰는 풀·해시·타입·프레임 표를 준비한다.
     constructor() {
         this.pool = new SidPool(32768, { server: false });
         this.hash = new SquidHash();

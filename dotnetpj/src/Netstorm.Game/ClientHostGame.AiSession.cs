@@ -21,7 +21,7 @@ public sealed partial class ClientHostGame
         // 전략·사제 종속 통지는 같은 장기 건설의 실제 너겟 보충 부모에 잇는다. 근거: 원본 00485e40 인자 없는 전역 보충 부모.
         session.BindAiStrategyDependentNotice(() => _surfaceGlobals.Construction.ReplenishNuggets());
         session.BindPriestDependentNotice(() => _surfaceGlobals.Construction.ReplenishNuggets());
-        // 이동 송신은 같은 실제 연결 등록표의 가상 송신에 잇는다. 상대가 없으면 버리고 R11 peer 배송은 R11에서 잇는다. 근거: cpppj 2963행 hooks send.
+        // 이동 송신은 같은 실제 연결 등록표의 가상 송신에 잇는다. 상대가 없으면 버린다. 근거: cpppj 2963행 hooks send.
         session.BindAiMoveSendRequest(SendNativeAiMoveRequest);
         // 배치 송신은 같은 세션의 실제 건설 요청 본체에 잇는다. checkpoint 전에는 미설치로 명시 실패한다. 근거: cpppj 2889행 deployment request.
         session.BindAiDeploySendRequest(request => SendNativeAiDeployRequest(session, request));

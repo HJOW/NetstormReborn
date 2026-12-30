@@ -9,9 +9,13 @@
 // (2026-10-23 WB03-M1: 메인 메뉴 자산 묶음 준비를 위해 추가, 2026-10-28 WB02-D: 아카이브·기본 설정 추가, 2026-10-31 WB03-N: 한국어 자산 묶음 추가, WB03-O: 한국어 언어 자료 파일 추가)
 'use strict';
 
+// 번들 파일 크기를 읽는 파일 모듈이다.
 const fs = require('fs');
+// 번들 경로를 만드는 경로 모듈이다.
 const path = require('path');
+// 자산의 해시를 계산하는 모듈이다.
 const crypto = require('crypto');
+// 한국어 글꼴 파일 경로 설정이다.
 const { KOREAN_FONT_PATHS } = require('../www/assets/korean-font-config.js');
 // 공용 일본어 번역 파일의 목록은 런타임과 같은 순수 설정에서 읽는다.
 const { JAPANESE_BUNDLE, JAPANESE_LANGUAGE_PATHS, JAPANESE_TRANSLATIONS_PATH } = require('../www/assets/japanese-asset-config.js');
@@ -77,6 +81,7 @@ const SKIRMISH_FORTS = Object.freeze(['FWOS9', 'Imp1', 'Imp3', 'LCA', 'Razorianw
 // 한국어로 옮긴 캠페인 미션 대본 이름이다(core/korean-assets.js 의 KOREAN_CAMPAIGN_MISSIONS 와 같아야 하며 tests/korean.test.mjs 가 매니페스트로 확인한다). 한 단위마다 번역한 미션을 더한다. (2026-11-20 WB04-E1112)
 const KOREAN_CAMPAIGN_MISSIONS = Object.freeze(['TheWarBegins', 'MasterOfWhirligigs', 'SaveTheIsland', 'FragileFortune', 'ThunderingPower', 'DissolvedAlliance', 'TheNoose', 'RainVsRain', 'RunForIt', 'GuardMyBack', 'Surrounded', 'BreakingThrough', 'ToTheRescue', 'Vicious', 'EnemyTerritory', 'FinalConfrontation', 'DemoStormRages', 'bc1menu76', 'bc2bridging76', 'bc3acid_bar76', 'bc4bow_rush76', 'bc5walkers76', 'bc6mows76', 'bc7sun_bars76', 'bc8fury76', 'bc9ssun_bars76']);
 
+// 배포에 담는 한국어 번역 파일 이름과 용도 목록이다.
 const KOREAN_LANGUAGE_FILES = Object.freeze([
     { name: 'tell.korean', use: '한국어 Tell 대화상자 본문(UTF-8, 부분 번역): 환영·팁·캠페인·크레딧·데모·버전·기술 지원 섹션과 팁 목록' },
     { name: 'config.korean', use: '한국어 용어표(UTF-8): 워크샾·신전·사제 같은 이름 용어와 기본 확인 단추 OkButton' },

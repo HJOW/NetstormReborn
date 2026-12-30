@@ -18,7 +18,9 @@ import { typeConstructorAddress } from '../www/core/squid-constructors.js';
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-10 WB04-E265)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 타입 기본 비용의 원본 관측 행이며, 파일이 없으면 검사를 건너뛴다.
 const costRows = fixture('type-default-cost-x86.tsv');
+// archertype 원본 관측 행이며, 파일이 없으면 검사를 건너뛴다.
 const archerRows = fixture('archertype-x86.tsv');
 
 // 아무 속성도 없는 정의이다(원본 RiftTypeDefinition 기본값: 클러스터 없음, 기본 프레임 0). (2026-11-10 WB04-E265)
@@ -136,6 +138,7 @@ test('타입 로더: 실제 자산의 생략 비용은 기본 단가로, 명시 
 // 실제 자산의 range/hpPerSec/useairdamage/airdamage 는 정의의 선언값(float32/절삭 정수)이고 내장 타입은 원문 초기 0 이다(RiftTypeTests 실자산 3건).
 test('타입 로더: 실제 자산의 사거리·피해율·공중 피해율이 정의와 같고 내장 타입은 0 이다', () => {
     const { types, table } = realCaptureAssets();
+    // 정의에서 이름이 같은 숫자 속성 중 마지막 값을 돌려주며 없으면 0이다.
     const numberOf = (definition, name) => {
         const found = definition.properties.filter((property) => property.name.toLowerCase() === name && typeof property.value === 'number');
         return found.length ? found[found.length - 1].value : 0;
@@ -159,6 +162,7 @@ test('타입 로더: 실제 자산의 사거리·피해율·공중 피해율이 
     assert.equal(checked, table.definitions.length);
     assert.ok(rateOverZero > 0 && types[71].damagePerSecond === 15);
     assert.deepEqual([airEnabled, types[71].useAirDamage, types[71].airDamagePerSecond], [1, 1, 20]);
+    // 내장 타입 70개의 사거리와 피해율이 모두 0인지 확인한다.
     for (let number = 0; number < 70; number += 1) {
         assert.ok(types[number].range === 0 && types[number].damagePerSecond === 0 && types[number].useAirDamage === 0 && types[number].airDamagePerSecond === 0, `내장 ${number}`);
     }
@@ -189,6 +193,7 @@ test('타입 로더: 방향 수와 물리 프레임 수가 원본 10.78 22입력
         const records = buildTypeRecords(firstOnly(definition));
         const [directions, frameCount] = row[5].split(',').slice(0, 2).map(Number);
         assert.deepEqual([records[70].directions, records[70].frameCount], [directions, frameCount], `행 ${count}`);
+        // 내장 타입 70개의 방향 수와 프레임 수가 0인지 확인한다.
         for (let number = 0; number < 70; number += 1) assert.deepEqual([records[number].directions, records[number].frameCount], [0, 0]);
         count += 1;
     }
@@ -215,6 +220,7 @@ test('타입 로더: theme 첫 글자별 조회 표와 기본값', () => {
     const themeOf = (text) => buildTypeRecords(firstOnly(parseTypeDefinition(`typename a { theme="${text}"; } A00:default:"a.gif"#0;`)))[70].theme;
     // 'wrtsWRTS.?>' 의 앞 10글자는 위치 % 5, 표에 없는 글자는 90 미만이면 5, 그 이상이면 0.
     const cases = { w: 0, r: 1, t: 2, s: 3, W: 4, R: 0, T: 1, S: 2, '.': 3, '?': 4, '>': 5, A: 5, a: 0 };
+    // 글자별 테마 번호가 위치 % 5 와 기본 값 규칙을 따르는지 확인한다.
     for (const [text, expected] of Object.entries(cases)) assert.equal(themeOf(text), expected, text);
 });
 
@@ -240,5 +246,6 @@ test('타입 로더: 실제 자산의 기본 프레임이 레코드에 담긴다
         if (definition.defaultFrame !== 0) nonZero += 1;
     });
     assert.ok(nonZero > 0);
+    // 내장 타입 70개의 기본 프레임이 0인지 확인한다.
     for (let number = 0; number < 70; number += 1) assert.equal(types[number].defaultFrame, 0);
 });

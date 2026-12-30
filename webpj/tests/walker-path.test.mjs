@@ -42,6 +42,7 @@ const TIMES = [0, 10, adjacent(10, 1), Number.NaN, adjacent(10, -1), Number.POSI
 // 실제 TYPE helper 가 읽는 A/B 구간을 독립 명시 입력으로 만든다. 합성 구간에는 보행 앞/사이의 다른 side 도 넣는다. (2026-11-09 WB04-E209)
 function walkerFrames(alternate) {
     const codes = [];
+    // 지정한 방향의 프레임 코드를 count 개 연속으로 추가한다.
     const append = (side, count) => {
         // 코드의 물리 순서가 run.first/count 가 된다.
         for (let index = 0; index < count; index += 1) codes.push({ side, variant: 0, flags: 0 });

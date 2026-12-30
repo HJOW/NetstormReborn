@@ -42,12 +42,14 @@ async function cycleIo(pair) { await pair.server.owner.pollIoAsync(()=>0,()=>{})
 
 test('실제 IO Poll의 MOD 합의는 Native1/초기63h 전에 끝나고 callback 직접 재진입도 한 번만 분배한다',async(t)=>{
     const peer=offer();peer.seed=0;const pair=await connect(t,{clientOffer:peer,prepare:(client,server)=>{client.state.probe=server.state.probe=true;}}),{client,server}=pair;
+    // 서버가 첫 패킷을 받을 때까지 IO를 돌린 뒤 양쪽의 수락, 연결, 콜백 순서를 확인한다.
     await until(async()=>{await cycleIo(pair);return server.state.received===1;});for(const side of [client,server]){assert.equal(side.state.accepted,1);assert.equal(side.state.connects,1);assert.equal(side.state.rejected,0);assert.ok(side.state.nested>=2);assert.equal(side.ledger.read().nodes[0].nativeConnect,1n);assert.ok(side.state.trace.indexOf('admitted')<side.state.trace.indexOf('native1'));}
     assert.equal(server.state.received,1);assert.equal(client.state.seed,12345);await cycleIo(pair);assert.equal(server.state.received,1);
 });
 
 test('실제 IO Poll의 다른 MOD 구성은 합의/Native1/초기 복제를 성공으로 만들지 않는다',async(t)=>{
     const pair=await connect(t,{clientOffer:other(2),clientRules:{sendEmptyProfile:true}});await until(async()=>{await cycleIo(pair);return pair.client.state.rejected&&pair.server.state.rejected;});
+    // 양쪽이 연결도 수신도 없이 닫히고 반납되며 거부로 기록됐는지 확인한다.
     for(const side of [pair.client,pair.server]){assert.equal(side.state.connects,0);assert.equal(side.state.received,0);assert.equal(side.state.closed,1);assert.equal(side.state.released,1);assert.equal(side.ledger.read().nodes[0].nativeConnect,0n);assert.equal(side.ledger.read().nodes[0].rejected,true);}
 });
 
@@ -100,6 +102,7 @@ test('Node 공개 전 실제 clock 실패는 자기 OS 접속을 닫고 장부/�
 
 test('CPP 실제 TCP10관측의 Native 차단/최초 복제/수락·거부/장부/인계/재진입이 같다',async(t)=>{
     const bytes=fs.readFileSync(new URL('./fixtures/local-tcp-admission-cpp-20261204.tsv',import.meta.url)),metadata=JSON.parse(fs.readFileSync(new URL('./fixtures/local-tcp-admission-cpp-20261204.tsv.json',import.meta.url),'utf8')),rows=bytes.toString('utf8').trimEnd().split(/\r?\n/u).map((line)=>line.split('\t'));assert.equal(rows.length,10);assert.equal(createHash('sha256').update(bytes).digest('hex'),metadata.sha256);
+    // CPP가 관측한 TCP 입장 10가지 모드를 하나씩 재현해 결과를 대조한다.
     for(let mode=0;mode<10;mode++){
         let fresh=0;const pair=await connect(t,{serverOffer:offer(mode===8),clientPolicy:mode!==8,clientOffer:mode>=1&&mode<=4?other(mode-1):mode===9?other(2):offer(),clientRules:{verifyBattle:true,sendEmptyProfile:mode>=1&&mode<=4},prepare:(client)=>{if(mode===5||mode===6)client.state.ready=false;if(mode===7)client.state.probe=true;if(mode===9)client.state.onRejected=()=>{assert.equal(client.owner.registry.cleanup().buffers[9],0);client.owner.registry.storeConnectPacket(9,initial(),client.owner.dispatch);fresh=client.owner.registry.cleanup().buffers[9];};}}),{client,server}=pair;
         if((mode>=1&&mode<=4)||mode===9)await until(()=>{cycle(pair);return client.state.rejected&&server.state.rejected;});

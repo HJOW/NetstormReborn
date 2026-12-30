@@ -63,6 +63,7 @@ void RawVortexDeparture::Surfaces(std::int32_t island,bool neighbors) const { //
     const auto at=[&](std::int32_t px,std::int32_t py)->Sid { if (px<0 || px>255 || py<0 || py>255) return {};return Sid{surface[static_cast<std::size_t>(py)*256+px]}; }; // 범위 밖 표면은 원문의 SID0이다.
     const auto next=[&]()->Sid { // 고정된 목록 사본 없이 현재 청크/해시를 다시 읽는다.
         Sid current{};
+        // 청크가 지정 섬인 칸을 찾을 때까지 좌표를 진행시키며, 아닌 청크는 16칸씩 건너뛴다.
         do {
             if (std::bit_cast<std::int8_t>(chunks_.At(x/16,y/16).island)==island) { current=at(x,y);++x; }
             else x+=16;

@@ -25,18 +25,21 @@ public sealed class QuickHelpWindowTests
     [Fact]
     public void ShowKeepsCapturedOutputArrayAndReadsCurrentBodyAndHelpFrame()
     {
+        // Show 시험에서 교체 대상으로 쓰는 다른 본문 노드의 토큰이다.
         var s = new QuickHelpWindowFixtureScene(); const uint alternateToken = 0x12060000; var alternate = new HtmlBodyGumpNode(); "keep\0"u8.CopyTo(alternate.Body); s.Hooks.Render = (body, type, topic, _, _) => { Assert.Equal((QuickHelpWindowFixtureScene.BodyToken, 1U, "unitType"), (body, type, topic)); "before\0"u8.CopyTo(s.BodyNode.Body); }; s.Hooks.Html = token => token == QuickHelpWindowFixtureScene.BodyToken ? s.BodyNode : token == alternateToken ? alternate : null; s.Hooks.Substitute = text => { Assert.Equal("before", text); s.Node.Body = alternateToken; return "after"; }; bool frameRead = false, displayed = false; s.Hooks.HelpFrame = type => { Assert.Equal(1U, type); Assert.Equal(alternateToken, s.Node.Body); frameRead = true; return 17; }; s.Hooks.BodyText = (token, text) => { Assert.True(frameRead); Assert.Equal((alternateToken, "after"), (token, text)); displayed = true; }; s.Help.Show(QuickHelpWindowFixtureScene.Window, 1, "unitType"); Assert.True(displayed); Assert.Equal("after\0", Encoding.Latin1.GetString(s.BodyNode.Body, 0, 6)); Assert.Equal("keep\0", Encoding.Latin1.GetString(alternate.Body, 0, 5)); Assert.Contains($"Picture,{QuickHelpWindowFixtureScene.Picture},1,17,8", s.Trace);
     }
     /// <summary>Reset 실패 때 이미 반납한 그림/본문과 아직 덮지 않은 이전 정보 토큰을 구별한다.</summary>
     [Fact]
     public void ResetKeepsPreviousInfoTokenUntilNewPaneConstructionSucceeds()
     {
+        // Reset 시험에서 새로 할당되는 정보 패널의 토큰이다.
         var s = new QuickHelpWindowFixtureScene(); s.Node.Picture = QuickHelpWindowFixtureScene.Picture; s.Node.Information = QuickHelpWindowFixtureScene.Info; s.BodyNode.Text = QuickHelpWindowFixtureScene.Scroll; const uint next = 0x12070000; s.Hooks.Allocate = bytes => { Assert.Equal(0xd8, bytes); return next; }; s.Hooks.ConstructInformation = (token, _, _, _, _) => { Assert.Equal(next, token); Assert.Equal(QuickHelpWindowFixtureScene.Info, s.Node.Information); throw new InvalidOperationException("명시 정보 pane 생성 실패"); }; Assert.Throws<InvalidOperationException>(() => s.Help.Reset(QuickHelpWindowFixtureScene.Window)); Assert.Equal(0U, s.Node.Picture); Assert.Equal(0U, s.BodyNode.Text); Assert.Equal(QuickHelpWindowFixtureScene.Info, s.Node.Information); Assert.Equal(new[] { "Kill," + QuickHelpWindowFixtureScene.Picture, "Kill," + QuickHelpWindowFixtureScene.Scroll, "Kill," + QuickHelpWindowFixtureScene.Info }, s.Trace);
     }
     /// <summary>strict>의 NaN 선택과 Push 뒤 현재 버튼/창 높이 재조회·초기 폭 목록을 구별한다.</summary>
     [Fact]
     public void AttachUsesOriginalNanChoiceAndCurrentButtonAfterPush()
     {
+        // Push 도중 바꿔 넣는 새 버튼 노드의 토큰이다.
         var s = new QuickHelpWindowFixtureScene(); s.Node.Information = 0; s.Base(QuickHelpWindowFixtureScene.Back).BaseWidth = float.NaN; s.Base(QuickHelpWindowFixtureScene.Learn).BaseWidth = 60; s.Base(QuickHelpWindowFixtureScene.Cancel).BaseWidth = 50; s.Base(QuickHelpWindowFixtureScene.Learn).BaseHeight = 20; const uint replacement = 0x12060000; s.Base(replacement).BaseWidth = 999; s.Hooks.Push = token => { s.Push(token); if (token == QuickHelpWindowFixtureScene.Back) { s.Node.BackButton = replacement; s.Node.BaseHeight = 360; } }; s.Help.Attach(QuickHelpWindowFixtureScene.Window, 13, 21, 0, 0); Assert.Equal(60f, s.Base(QuickHelpWindowFixtureScene.Back).BaseWidth); Assert.Equal(60f, s.Base(QuickHelpWindowFixtureScene.Learn).BaseWidth); Assert.Equal(999f, s.Base(replacement).BaseWidth); Assert.Equal((120f, 330f), (s.Base(replacement).X, s.Base(replacement).Y)); Assert.Equal((190f, 330f), (s.Base(QuickHelpWindowFixtureScene.Learn).X, s.Base(QuickHelpWindowFixtureScene.Learn).Y));
     }
     /// <summary>현재 실제 전용 파서→같은 HTML 부모/스크롤/보호 글꼴·지연 수명을 연결한다.</summary>

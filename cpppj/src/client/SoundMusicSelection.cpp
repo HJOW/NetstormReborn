@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MusicSelectionState, MusicSelection 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: SameName.
 namespace {
 // 원본 C 로캘 비교와 같이 ASCII A~Z만 접는다. 파일 이름 자체/현재 저장 이름의 대소문자는 바꾸지 않는다.
 bool SameName(std::string_view a,std::string_view b) {

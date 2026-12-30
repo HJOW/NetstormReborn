@@ -79,6 +79,7 @@ test('Fort 내용물 저장: 최초 원본706관측의 전체 버퍼·현재 후
 });
 
 test('Fort 내용물 저장: 빈 목록의 무진단 헤더·선택된 누락/순환과 개수 BYTE 감김을 보존한다', () => {
+    // 빈 목록, 순환, 누락, 256개 반복 등의 경우 내용물 저장 출력과 진단을 확인한다.
     const empty = new Devices(); const hooks = empty.hooks(); for (const name of ['robust', 'type', 'form', 'parentType', 'assertion', 'poolLimit']) delete hooks[name]; saveFortContents(1, 1, hooks); assert.equal(get(empty.stream, 4, 4), 1); assert.equal(empty.buffers[0][0], 0); assert.equal(empty.trace.join(';'), 'begin:1');
     const cycle = new Devices(); put(cycle.stream, 12, 4096, 4); cycle.children.set(1, [2]); cycle.children.set(2, [1]); cycle.robust.set(1, 1); cycle.robust.set(2, 1); put(cycle.forms[1], 18, 71, 2); put(cycle.forms[2], 18, 71, 2); cycle.types.set(71, { flags1: 0x20000, contentListFlags: 0, containerListFlags: 0 }); assert.throws(() => saveFortContents(1, 1, cycle.hooks()), /순환 부모/); assert.ok(get(cycle.stream, 4, 4) > 1);
     const missing = new Devices(); missing.children.set(1, [2]); const absent = missing.hooks(); delete absent.robust; assert.throws(() => saveFortContents(1, 1, absent), /실제 경계 미연결/); assert.equal(missing.buffers[0][0], 0); assert.equal(get(missing.stream, 4, 4), 1);

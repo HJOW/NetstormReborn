@@ -6,6 +6,7 @@
 #include "o/SquidFactory.h"
 #include "o/SquidReward.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CursorPreviewHooks, RawCursorPreviews 형식이 있다.
 namespace netstorm::client {
 // 생성/가상 효과와 Canon 순회만 공급한다. 위치/프레임/임시 목록 계산은 실제 몸체가 수행한다.
 struct CursorPreviewHooks {

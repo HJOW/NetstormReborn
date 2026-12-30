@@ -34,8 +34,11 @@ const HOOK_NAMES = Object.freeze(['previewSource', 'destroyPreview', 'returnPiec
 // 로컬 배치가 읽는 플레이어와 Canon 디코더 타입 전역이다: localPlayer(00540c70: 예측 조각 소유자와 사제 이동의 플레이어)·patternTypes(여덟 타입 전역)·decoderDiagnostics(디코더의 checking·진단 장치).
 // 비용 차감은 상위 커서 내려놓기의 책임이다. 사용: 월드마다 하나를 두고 RawConstructionLocal 에 넘긴다. (2026-11-09 WB04-E140)
 export class ConstructionLocalState {
+    // 로컬 건설을 수행하는 플레이어 번호이다.
     localPlayer = 0;
+    // 배치 디코더가 패턴으로 다루는 TYPE 번호 8개이다.
     patternTypes = [107, 82, 94, 157, 131, 129, 140, 142];
+    // 디코더의 검사와 진단에 쓰는 선택적 장치이다.
     decoderDiagnostics = null;
 }
 
@@ -52,17 +55,24 @@ function baseOffset(foot) {
 // 기존 SID 풀·타입/프레임 표와 spot bit 2 지도를 이용하는 로컬 배치 계층이다. pool(10.78 SidPool)·types(188칸)·frames({ frames, defaultFrame })·spots(256×256 이상 Uint8Array)·state·hooks 는
 // 객체보다 오래 살아야 하며 효과 경계는 모두 필수이다. 사용: new RawConstructionLocal(pool, types, frames, spots, state, hooks).place({ preview, x, y, argument, direction }). (2026-11-09 WB04-E140)
 export class RawConstructionLocal {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // 애시드 울타리가 지도 칸의 점유 상태를 조회하는 저장소이다.
     #spots;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 첫 호출 전에 지도 크기와 필수 경계를 검사한다. (2026-11-09 WB04-E140)
     constructor(pool, types, frames, spots, state, hooks) {
         if (pool?.edition !== 'patch1078') throw new TypeError('로컬 건설은 10.78 SidPool 만 받습니다.');
         if (!Array.isArray(types) || types.length !== TYPE_COUNT || !Array.isArray(frames) || !(spots?.length >= MAP_SIDE * MAP_SIDE) || !state) throw new TypeError('로컬 건설 지도/필수 효과 연결 오류');
+        // 로컬 건설에 필요한 훅이 모두 함수인지 확인한다.
         for (const name of HOOK_NAMES) {
             if (typeof hooks?.[name] !== 'function') throw new TypeError('로컬 건설 지도/필수 효과 연결 오류');
         }
@@ -83,6 +93,7 @@ export class RawConstructionLocal {
         const decoder = decodeCanonType(meta.frames, meta.defaultFrame | 0, this.#state.patternTypes,
             { type, argument: argument | 0, direction: direction | 0, x, y, explicitFrame: false }, this.#state.decoderDiagnostics);
         let pieces = 0;
+        // 디코더 사본을 끝까지 진행해 배치에 필요한 조각 수를 센다.
         for (const probe = decoder.clone(); probe.valid; probe.advance()) {
             pieces += 1;
             if (pieces > MAX_SIDS) throw new RangeError('로컬 건설 조각 수가 지역 SID 배열을 넘는다');

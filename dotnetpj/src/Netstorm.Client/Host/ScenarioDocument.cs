@@ -218,6 +218,7 @@ public sealed class ScenarioDocument
         while (true)
         {
             int start = line;
+            // 줄 앞의 공백을 건너뛰고 구역 머리글 '['인지 확인할 시작 위치를 찾는다.
             while (start < text.Length && Blank(text[start])) start++;
             int end = text.IndexOf('\n', start);
             if (end < 0) end = text.Length;

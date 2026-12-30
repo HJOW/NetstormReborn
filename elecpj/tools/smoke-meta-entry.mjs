@@ -14,6 +14,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), r
 const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'meta-entry-' + Date.now())), user = path.join(output, 'UserData');
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// 오류, 외부 요청, 로그, 단계 기록과 앱 핸들이다.
 const report = { errors: [], external: [], logs: [], stages: [] }; let application;
 
 // 메인 메뉴 단추의 실제 화면 위치를 마우스로 누른다.
@@ -24,6 +25,7 @@ async function click(page, label) {
 }
 // 열린 메뉴 Gump의 항목 문자열을 읽기만 한다.
 async function menus(page) {
+    // 열려 있는 메뉴들의 종류와 항목 글자를 읽어 돌려준다.
     return page.evaluate(() => { const root = window.netstorm._clientGump, rows = []; for (const token of root.createState().entries) { if (!token) continue; const node = root.node(token); if (node?.items && (node.flags & 1)) rows.push({ kind: node.constructor.name, items: node.items.slice(0, node.itemCount).map(item => String(item.text ?? item.label ?? '')) }); } return rows; });
 }
 // 현재 상태 다섯 블록과 World/메타 표시 여부를 읽기만 한다.
@@ -35,6 +37,7 @@ async function observe(page, name) {
 try {
     new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0, language: 1 } }));
     application = await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
+    // 첫 창을 받아 기본 제한 시간을 90초로 늘린다.
     const page = await application.firstWindow(); page.setDefaultTimeout(90000);
     page.on('pageerror', error => report.errors.push(error.stack ?? error.message));
     page.on('console', message => { if (message.type() === 'error') report.errors.push(message.text()); else if (/State |Netstorm/u.test(message.text())) report.logs.push(message.text().slice(0, 200)); });
@@ -60,6 +63,7 @@ try {
     // 환영 창을 닫고 메타 화면·참가자를 관찰한다.
     await click(page, await page.evaluate(() => window.netstorm._mainMenu.dialog.buttons[0].label));
     await page.waitForFunction(() => !window.netstorm._mainMenu.dialog); await page.waitForTimeout(3000); await observe(page, 'meta-clear');
+    // 메타 참가자 1번의 앞 64바이트와 섬 객체 SID를 읽는 함수다.
     const participant = () => page.evaluate(() => { const cs = window.netstorm.platform.extensions.invoke('network.client', () => null, window.netstorm)?.client().challengeGlobals(); if (!cs?.current) return null; const record = cs.participant(1), view = new DataView(record.buffer, record.byteOffset, record.byteLength); return { bytes: Array.from(record.subarray(0, 0x40)), object: view.getUint32(0xb8, true) }; });
     report.beforeSail = await participant();
     // 빈 바다 왼쪽 클릭은 원문 메타 항해 명령이다.
@@ -77,10 +81,14 @@ try {
     // 빈 바다와 내 섬의 오른쪽 클릭·길게 누르기 메뉴를 같은 위치에서 비교한다(EL-LPRC-2-01의 바다 항해·참가자 섬).
     // 내 섬의 화면 위치는 실제 객체 Pick이 참가자 섬 SID를 돌려주는 점을 찾아 구한다.
     const sea = { x: 760, y: 330 };
+    // 내 섬의 화면점을 담을 변수다.
     let island = null;
+    // 화면을 훑어 내 참가자 섬 SID가 선택되는 점을 찾는 함수다.
     const findIsland = () => page.evaluate(() => { const app = window.netstorm, cs = app.platform.extensions.invoke('network.client', () => null, app).client().challengeGlobals(), record = cs.participant(app._clientGameplay.player.battleOwner), sid = new DataView(record.buffer, record.byteOffset, record.byteLength).getUint32(0xb8, true), world = app._campaignWorld, view = world.mapView(), hits = []; for (let y = view.top; y < view.bottom; y += 4) for (let x = view.left; x < view.right; x += 4) if (world.pick(x, y) === sid) hits.push([x, y]); if (!hits.length) return null; const rect = app.canvas.getBoundingClientRect(), scale = rect.width / app._layout.logicalWidth, mid = hits[Math.floor(hits.length / 2)]; return { sid, x: rect.left + mid[0] * scale, y: rect.top + mid[1] * scale, hits: hits.length }; });
+    // 빈 바다와 내 섬을 차례로 우클릭해 뜨는 메뉴를 기록한다.
     for (const name of ['sea', 'island']) {
         if (name === 'island') { island = await findIsland(); report.island = island; if (!island) continue; }
+        // 대상 이름에 따라 바다 좌표 또는 섬 좌표를 고른다.
         const point = name === 'sea' ? sea : island;
         await page.mouse.click(point.x, point.y, { button: 'right', delay: 80 }); await page.waitForTimeout(1500); await observe(page, `meta-${name}-right`); report[`${name}Right`] = await menus(page);
         await page.keyboard.press('Escape'); await page.waitForTimeout(800);
@@ -90,6 +98,7 @@ try {
     // 메뉴 명령을 실제 행 클릭으로 실행한다: 섬의 Player Info, 바다의 Sail to here, 링의 About, 링 좌클릭 정보창.
     const chooseRow = async (name, point, row = 0) => {
         await page.mouse.click(point.x, point.y, { button: 'right', delay: 80 }); await page.waitForTimeout(1200);
+        // 열린 메뉴의 지정 행 화면 좌표를 구한다.
         const target = await page.evaluate(row => { const app = window.netstorm, root = app._clientGump, rect = app.canvas.getBoundingClientRect(); for (const token of root.createState().entries) { if (!token) continue; const node = root.node(token); if (node?.items && (node.flags & 1) && node.offsets) { const bounds = root.collection().bounds(token); return { x: rect.left + (bounds.left + bounds.right) / 2 * rect.width / app._layout.logicalWidth, y: rect.top + (bounds.top + node.offsets[row] + node.heights[row] / 2) * rect.height / app._layout.logicalHeight }; } } return null; }, row);
         assert.ok(target, name + ' 메뉴'); await page.mouse.click(target.x, target.y, { delay: 80 }); await page.waitForTimeout(3000); await observe(page, name);
     };
@@ -111,6 +120,7 @@ try {
     assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []);
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; }
 finally {
+    // 앱을 닫고 종료 코드를 보고서에 남긴다.
     if (application) { const process = application.process(); await application.close(); report.exitCode = process.exitCode; }
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8');
     console.log(JSON.stringify({ exitCode: report.exitCode, stages: report.stages, errors: report.errors.slice(0, 8), failure: report.failure ?? null }, null, 2));

@@ -108,6 +108,7 @@ export class RawCrossbowAnimation {
 
     // factory 가 같은 풀과 복원 TYPE 만 검사한다. (2026-11-08 WB04-E116)
     get pool() { return this.#pool; }
+    // factory 가 확인하는 현재 TYPE 값을 돌려준다.
     get type() { return this.#state.currentTypeValue; }
 
     // 00468050 은 64바이트 중 지정한 필드만 초기화하며 공통 Host 부착이 Form/Parent 를 채운다. 사용: initialize(fields, gunForm, target). (2026-11-08 WB04-E116)

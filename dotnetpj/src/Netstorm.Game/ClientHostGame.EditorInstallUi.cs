@@ -1,6 +1,7 @@
 // 실제 Game의 Editor 설치 UI가 checkpoint 뒤 여섯 준비를 원문 위치에서 부르도록 연결한다.
 using Netstorm.Client.Input;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ClientHostGame 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // Editor 설치 UI의 실제 여섯 준비 연결을 담는 네임스페이스다.

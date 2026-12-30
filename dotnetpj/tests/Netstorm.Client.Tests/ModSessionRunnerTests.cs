@@ -4,6 +4,7 @@ using Netstorm.Client.Host.Modding;
 using Netstorm.Client.Input;
 using static Netstorm.Client.Tests.ModTestSupport;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ModSessionRunnerTests, Probe 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>cpppj <c>ModSessionRunnerTests.cpp</c>의 경우를 옮겼다. 로그 파일을 쓰므로 로그 시험과 같은 묶음이다.</summary>
@@ -32,6 +33,7 @@ public sealed class ModSessionRunnerTests
         /// <summary>다른 미션으로 바꾼다.</summary>
         public void Session(string id) { Snapshot["state"].Set("sessionId", id); Time(0); }
         /// <summary>큐를 비운다.</summary>
+        // 입력 큐에 남은 사건을 모두 꺼내 버린다.
         public void Drain() { while (!Queue.Empty) _ = Queue.Pop(false); }
         /// <summary>마지막으로 받은 출력의 첫 키다.</summary>
         public string LastKey => Key(Commits[^1]);
@@ -92,6 +94,7 @@ public sealed class ModSessionRunnerTests
     {
         var host = new Probe();
         using var runner = new ModSessionRunner(host.Host());
+        // 시작·명령 결과·틱마다 서로 다른 키를 누르는 모드 소스를 만든다.
         string Source(string start, string result, string tick) => $"export default ns => {{ ns.on('sessionStart',()=>ns.commands.pressKey('{start}'));ns.on('commandResult',()=>ns.commands.pressKey('{result}'));ns.on('tick',()=>ns.commands.pressKey('{tick}')); }};";
         runner.SetNextPackages([Mod("b.mod", Source("r", "s", "x")), Mod("a.mod", Source("p", "a", "z"))], Trusted);
         Step(runner); host.Drain(); host.Time(1.1); Step(runner);
@@ -191,6 +194,7 @@ public sealed class ModSessionRunnerTests
     [Fact]
     public void SessionPackagesApplyOnce()
     {
+        // 세션 시작 때 지정한 키를 누르는 시험 모드를 만든다.
         ModPackageResult Start(string key) => Mod("test.mod", $"export default ns=>ns.on('sessionStart',()=>ns.commands.pressKey('{key}'));");
         var host = new Probe();
         using var runner = new ModSessionRunner(host.Host());

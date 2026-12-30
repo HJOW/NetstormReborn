@@ -37,6 +37,7 @@ TEST_CASE(GameTimeDisplay_KeyNative168) {
 // 실제kind16의192BYTE·CRTstamp·서식/기한/Idle/측정순서와음수IDIV경계를확인한다.
 TEST_CASE(GameTimeDisplay_MessageNative90) {
     std::size_t count{}; //15시계×2벽시각×3번역의서로다른원문입력이다.
+    // 게임 시각 메시지 fixture 90행을 차례로 재생한다.
     for (const auto& row:netstorm::test::rawscene::LoadFixture(NETSTORM_GAME_TIME_MESSAGE_FIXTURE).rows) {
         CHECK(row.size()==7);if (row.size()!=7) return;GameTimeMessageScene754 scene;
         scene.now=Number(row[0]);scene.origin=Number(row[1]);scene.language=Number(row[3]);const auto wall=Bytes(row[2]);CHECK(wall.size()==8);if (wall.size()!=8) return;

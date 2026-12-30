@@ -46,6 +46,7 @@ function hashTree(root) {
     const out = [];
     // 깊이 우선으로 파일을 모은다.
     const walk = (directory) => {
+        // 폴더 항목을 돌며 하위 폴더는 재귀하고 파일은 상대 경로와 해시를 모은다.
         for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
             const full = path.join(directory, entry.name);
             if (entry.isDirectory()) walk(full);

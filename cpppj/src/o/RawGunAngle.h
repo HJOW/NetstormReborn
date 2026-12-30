@@ -7,6 +7,7 @@
 #include <functional>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PatchGunFrameIndex, PatchGunGraphFromFrame 함수가 있다.
 namespace netstorm::o {
 // 현재 진단을 선택한 뒤 복귀해도 지역 인덱스를 바꾸지 않는다. 음수 반환은 표 역참조의 허가가 아니다.
 inline std::int32_t PatchGunFrameIndex(std::int32_t frame,RawCheckingFlag checking={},

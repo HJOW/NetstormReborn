@@ -123,6 +123,7 @@ function ftol(value) {
 
 // 정렬되지 않은 리틀엔디언 값을 폭만큼 쓴다. (2026-11-09 WB04-E138)
 function put(raw, offset, value, width) {
+    // value 를 낮은 바이트부터 width 개만 raw 에 써 주변 필드를 보존한다.
     for (let index = 0; index < width; index += 1) raw[offset + index] = Math.floor(value / 2 ** (8 * index)) & 0xff;
 }
 
@@ -133,6 +134,7 @@ function validPosition(x, y) {
 
 // 0049aa30: 정확한 플래그 값(signed byte)까지 일치하는 첫 프레임 코드를 찾는다. 번호는 이 검색의 조건이 아니다. 없으면 -1 이다. (2026-11-09 WB04-E138)
 function findFlags(codes, side, variant, flags) {
+    // 방향·변형·플래그가 모두 일치하는 첫 프레임 코드의 번호를 찾는다.
     for (let index = 0; index < codes.length; index += 1) {
         const code = codes[index];
         if (code.side === side && code.variant === variant && ((code.flags << 24) >> 24) === flags) return index;
@@ -143,12 +145,19 @@ function findFlags(codes, side, variant, flags) {
 // 건설 배치의 실행 계층이다. pool(10.78 SidPool)·types(현재 타입 표 188칸)·frames(타입별 { frames: 프레임 코드 배열, defaultFrame })·state·reward(같은 풀의 SquidReward)·hooks 는
 // 이 객체보다 오래 살아야 하며 복사하지 않는다. 사용 순서: 호출자가 SID 를 확보하고 place 를 한 번 부른다. (2026-11-09 WB04-E138)
 export class RawConstructionPlace {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 건설 비용의 환불과 SP 가산을 처리하는 협력자이다.
     #reward;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
+    // AI 핸들과 잔액을 담은 Player 9행 기록 저장소이다.
     #players = null;
     // 장기 Client가 제공하는 현재 Player 기록 조회기다. 선택한 기록은 한 비용 처리 동안 유지한다.
     #currentPlayers = null;
@@ -157,6 +166,7 @@ export class RawConstructionPlace {
     constructor(pool, types, frames, state, reward, hooks) {
         if (pool?.edition !== 'patch1078' || pool !== reward?.pool) throw new TypeError('건설 배치 풀/필수 효과 연결 오류');
         if (!Array.isArray(types) || types.length !== TYPE_COUNT || !Array.isArray(frames) || !state) throw new TypeError('건설 배치 풀/필수 효과 연결 오류');
+        // 건설 배치에 필요한 훅이 모두 함수인지 확인한다.
         for (const name of HOOK_NAMES) {
             if (typeof hooks?.[name] !== 'function') throw new TypeError('건설 배치 풀/필수 효과 연결 오류');
         }
@@ -363,6 +373,7 @@ export class RawConstructionPlace {
         const begin = offset + NAME_AT;
         const end = offset + NAME_END;
         let terminator = begin;
+        // Player 이름 영역에서 NUL 종료 위치를 찾는다.
         while (terminator < end && players[terminator] !== 0) terminator += 1;
         // 정상 Player 이름의 종료를 인접 필드까지 넘겨 찾지 않는다.
         if (terminator === end) throw new RangeError('건설 비용 안내 Player 이름의 NUL 누락');

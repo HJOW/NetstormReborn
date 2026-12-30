@@ -1,6 +1,7 @@
 // 일반 입력의 글꼴/음질 변경을 기존 현재 캐시·Config·장치 수명에 전달한다.
 using Netstorm.Client.Display;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 PresentationCommandInput, PresentationCommandHooks 형식이 있다.
 namespace Netstorm.Client.Input;
 
 // Guide/Gump/공통 release 뒤이며 Console·정지 앞인 두 명령이다.
@@ -17,12 +18,13 @@ public static class PresentationCommandInput
     /// <summary>원문 이름의 첫 NUL 앞부분만 ASCII 소문자로 바꾼다.</summary>
     /// <param name="name">조회할 이름이다.</param>
     /// <returns>소문자로 바꾼 앞부분이다.</returns>
-    /// <remarks>사용법은 이름 조회 때 호출한다. 분배·글꼴 재생성 본체는 후속 단위에서 잇는다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    /// <remarks>사용법은 이름 조회 때 호출한다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
     private static string LowerHead(string name)
     {
         int end = name.IndexOf('\0');
         string head = end < 0 ? name : name.Substring(0, end);
         char[] lowered = new char[head.Length];
+        // 명령 이름의 첫 부분을 ASCII 소문자로 바꾼다.
         for (int index = 0; index < head.Length; index++)
         {
             char value = head[index];
@@ -83,7 +85,7 @@ public static class PresentationCommandInput
     /// <param name="input">현재 실제 입력 사건이다.</param>
     /// <param name="hooks">선택한 원문 분기의 실제 경계다.</param>
     /// <returns>두 표시 명령이면 참이고 다른 명령이면 거짓이다.</returns>
-    /// <remarks>사용법은 일반 입력 분배에서 호출한다. 글꼴 재생성 본체는 후속 단위에서 잇는다. cpppj PresentationCommandInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    /// <remarks>사용법은 일반 입력 분배에서 호출한다. cpppj PresentationCommandInput.cpp와 같고 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
     public static bool DispatchPresentationCommandInput(InputEvent input, PresentationCommandHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(hooks);

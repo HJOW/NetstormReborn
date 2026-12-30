@@ -21,6 +21,7 @@ int main(){
   std::array<std::uint32_t,3> flags{0x18,0,0x18};std::string trace;
   HudNsInfoMetaHooks h;h.battle=[&](auto)->HudBattleInfoNode&{return panel;};h.node=[&](auto token)->GumpCreateNode&{return nodes.at(token-1);};h.textFlags=[&](auto token)->std::uint32_t&{return flags.at(token-1);};
   h.push=[&](auto token){trace+="p"+std::to_string(token)+";";};h.replace=[&](auto token,auto){trace+="r"+std::to_string(token)+";";};h.scrollable=[&](auto token,auto value){trace+="s"+std::to_string(token)+":"+std::to_string(value)+";";};h.slider=[&](auto token,auto value){trace+="l"+std::to_string(token)+":"+std::to_string(value)+";";};
+  // 패널 배치 결과의 줄바꿈을 '|'로 바꿔 파싱 호출 추적에 남긴다.
   h.parse=[&](auto token,std::string_view text){std::string out(text);for(char& c:out)if(c=='\n')c='|';trace+="t"+std::to_string(token)+":"+out+";";};h.translate=[](auto text){return std::string(text);};h.description=[](auto type){return "U"+std::to_string(type);};h.requestTop=[&](auto token){trace+="q"+std::to_string(token)+";";};
   h.attach=[&](auto token,auto x,auto y,auto parent,auto){nodes.at(token-1).y=y;trace+="a"+std::to_string(token)+":"+std::to_string(static_cast<int>(x))+":"+std::to_string(static_cast<int>(y))+":"+std::to_string(parent)+";";};
   LayoutMetaBattleInfo(9,{cs,info,meta,known,owner},h);std::cout<<scenario<<'\t'<<trace<<'\t'<<flags[0]<<':'<<flags[2]<<':'<<unsigned(panel.bytes[0])<<'\t';

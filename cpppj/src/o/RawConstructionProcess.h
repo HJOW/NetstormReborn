@@ -10,6 +10,7 @@
 #include "o/RawCheckingFlag.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructionProcessFields, ConstructionProcessState, ConstructionProcessHooks 등 형식이 있다.
 namespace netstorm::o {
 // 건설 프로세스 한 개가 가진 값이다. 원본 객체의 건설 흐름이 읽고 쓰는 필드만 옮겼다.
 // 사용: Start가 만들어 attach 경계에 넘기고, 부착된 뒤에는 프로세스가 소유한다. Run은 start/end만 읽는다.
@@ -164,6 +165,7 @@ public:
     void OnFormDestroy(std::uint32_t flags) override;
     // 현재 필드다. Start는 부착 뒤 소리 항목을 여기에 쓴다.
     ConstructionProcessFields& Fields();
+    // 건설 프로세스의 현재 필드를 읽기 전용으로 돌려준다.
     const ConstructionProcessFields& Fields() const;
 private:
     const RawConstructionProcess& logic_; // 원본 몸체다.

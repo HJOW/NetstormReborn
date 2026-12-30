@@ -18,6 +18,7 @@ test('GumpPointerBoundary 원본 10.78 3,878행: 폴링·합성 release 예약·
     const table = fs.readFileSync(new URL('../../cpppj/tests/fixtures/gump-pointer-boundary-x86.tsv', import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('#')).map((line) => line.split('\t'));
     assert.equal(table.length, 3878);
     const failures = [];
+    // 관측 3,878행마다 상태와 사건을 넣어 포인터 경계 처리를 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 18, `행 ${index}`);
         const state = new GumpPointerBoundaryState(); state.initializationFlags = number(row[1]); state.wasInside = number(row[2]); state.leftOutside = pointerEvent(row[3]); state.rightOutside = pointerEvent(row[4]);

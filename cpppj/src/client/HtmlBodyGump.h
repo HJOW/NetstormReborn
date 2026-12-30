@@ -2,6 +2,7 @@
 #pragma once
 #include "client/GumpCreate.h"
 #include <string_view>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 HtmlBodyGumpNode, HtmlBodyGumpState, HtmlBodyGumpHooks 등 형식이 있다.
 namespace netstorm::client {
 inline constexpr std::size_t kHtmlBodyCapacity=8192; // 원본 +a4 본문/+20a4 링크 영역의 같은 물리 크기다.
 // 표시 자식은 공통 GumpLifetime이 소유하고 두 배열은 이 부모와 같은 수명이다.

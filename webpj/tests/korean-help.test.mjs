@@ -40,7 +40,9 @@ function newData(language, { withFiles = true } = {}) {
     return GameData.build({ files, language, options: { soundVolume: 3, musicVolume: 2 } });
 }
 
+// 검사 대상 한국어 도움말 파일을 해석한 글이다.
 const koreanHelp = decodeOriginalText(koreanFiles.get('d/help.korean'));
+// 비교 기준인 원본 영어 도움말 글이다.
 const englishHelp = decodeOriginalText(archive.read('\\d\\help.english'));
 
 // 도움말 파일을 `<a name="…">` 앵커별 본문으로 나눈다. 이름(소문자) → 앵커 본문 목록(파일 순서)이다. (2026-10-31 WB03-P)
@@ -57,7 +59,9 @@ function parseTopics(text) {
     return topics;
 }
 
+// 한국어 도움말을 앵커 주제별로 나눈 표이다.
 const koreanTopics = parseTopics(koreanHelp);
+// 영어 도움말을 앵커 주제별로 나눈 표이다.
 const englishTopics = parseTopics(englishHelp);
 
 // 본문의 구조 토큰(태그·그림·링크 주소·조건, `~` 글자 모양 표시)을 정렬해 돌려준다. 번역하면서 낱말 순서가 바뀔 수 있어 순서는 보지 않는다.
@@ -111,6 +115,7 @@ test('help.korean: UTF-8·소스와 복사본 일치·번역 주제 목록', () 
     assert.notDeepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf], 'BOM 없는 UTF-8');
     assert.deepEqual([...bytes], [...new Uint8Array(fs.readFileSync(path.join(REPO_ROOT, 'webpj', 'translations', 'help.korean')))]);
     assert.deepEqual([...koreanTopics.keys()], TRANSLATED.map((name) => name.toLowerCase()));
+    // 한국어 주제마다 영어에 있고 구조가 맞는지 확인한다.
     for (const [name, bodies] of koreanTopics) {
         assert.equal(bodies.length, 1, `${name} 앵커가 둘 이상`);
         assert.ok(englishTopics.has(name), `${name} 은 영어에 없음`);
@@ -165,6 +170,7 @@ test('help.korean: 모든 주제가 영어 첫 앵커와 같은 구조(태그·�
 // 렌더 결과: 번역한 주제는 영어와 같은 링크 목적지 목록(순서까지)을 가지고 한글 본문이며, 첫 앵커만 보인다(중복 앵커가 있는 주제도 한 번만). (2026-10-31 WB03-P)
 test('renderHelpTopic: 한국어 주제의 링크 목적지가 영어와 같고 한 번만 나온다', () => {
     const data = newData('korean');
+    // 번역한 주제를 렌더링해 링크 목적지가 영어와 같은지 확인한다.
     for (const name of TRANSLATED) {
         const koreanResult = renderHelpTopic({ helpText: koreanHelp, topic: name, substitute: (text) => data.substitute(text) });
         const englishResult = renderHelpTopic({ helpText: englishHelp, topic: name, substitute: (text) => data.substitute(text) });
@@ -197,6 +203,7 @@ test('renderHelpTopic: 별칭 앵커가 영어와 같은 본문 앵커의 본문
     // 별칭 앵커마다 본문 앵커와 같은 본문·링크가 나오는지를 한국어와 영어 모두에서 비교한다.
     for (const [alias, target] of Object.entries(ALIAS_TARGETS)) {
         const edges = [];
+        // 한국어와 영어 도움말 모두에서 별칭 앵커가 대상과 같은 본문을 내는지 확인한다.
         for (const helpText of [koreanHelp, englishHelp]) {
             const aliasResult = render(helpText, alias);
             const targetResult = render(helpText, target);
@@ -257,6 +264,7 @@ test('한국어 도움말 창: 번역한 주제(별칭 앵커 포함)가 모두 
     const failures = [];
     // 화면 크기마다 번역한 주제를 모두 열어 본다.
     for (const screen of [{ width: 800, height: 600 }, { width: 1024, height: 768 }, { width: 1366, height: 768 }, { width: 1280, height: 800 }]) {
+        // 화면 크기마다 번역 주제를 모두 열어 본문 조각과 창 배치를 확인한다.
         for (const topic of TRANSLATED) {
             const window = createHelpWindow({ gameData: newData('korean'), resources: koreanResources, topic, screen }).window;
             const fragments = window.body.softLines.flatMap((line) => line.fragments).filter((fragment) => !fragment.picture);

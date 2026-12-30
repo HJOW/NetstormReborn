@@ -140,6 +140,7 @@ test('객체 메뉴 계약: 도달한 미연결 효과를 빈 성공으로 처�
 
 test('객체 메뉴 계약: 번역 NUL·255바이트 한도와 실제 현재 전역 getter 가 값형 입력보다 우선한다', () => {
     const salvageRow = ['originals', 'salvage', '1', '1', '158', '123', '0', '0', '0', '0', '1065353216', '45', '3', '1', '1', '0', '-'];
+    // 장면에 조정을 가한 뒤 회수 항목 추가를 실행해 장면을 돌려준다.
     const run = (adjust) => {
         const scene = new ObjectScene(salvageRow);
         adjust(scene);

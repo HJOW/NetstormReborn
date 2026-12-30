@@ -17,6 +17,7 @@ struct MissileCheckingScene { // 비충돌 직선 이동과 사거리 종료만 
     MissileHooks hooks; // 선택된 공간/표적/종료만 사건으로 관찰한다.
     std::vector<std::string> events; // 순서와 SID를 포함한 실제 외부 요청이다.
     bool patch; // CD의 다른 필드 위치와 진단 부재를 구별한다.
+    // 투사체 진단 검사에 쓸 풀 객체와 타입 값을 판본에 맞춰 준비한다.
     explicit MissileCheckingScene(OriginalEdition edition=OriginalEdition::Patch1078)
         :pool(edition,kCapacity,false),types(::netstorm::test::MakeFormTypeInputs(edition==OriginalEdition::Patch1078 ? 188 : 171)),supplement(types.size()),patch(edition==OriginalEdition::Patch1078) {
         for (std::uint16_t id=5;id<=16;++id) { CHECK(pool.Allocate(2)==Sid{id});auto raw=pool.AllocatedBytes(Sid{id});std::fill(raw.begin(),raw.end(),std::uint8_t{}); } // 원문 입력 세 자산과 후반 재조회 대상을 실제 할당한다.

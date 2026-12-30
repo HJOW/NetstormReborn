@@ -131,6 +131,7 @@ export class RawConstructionVisual {
 
     // 미연결 표시 경계는 확보나 부모 변경 전에 거부한다. (2026-11-08 WB04-E128)
     constructor(pool, state, random, hooks) {
+        // 건설 표시에 필요한 훅이 모두 연결되었는지 확인한다.
         for (const name of HOOK_NAMES) {
             if (typeof hooks?.[name] !== 'function') throw new TypeError('건설 표시 경계 누락');
         }

@@ -17,12 +17,14 @@ function pattern(index, seed) { const row = Math.floor(index / 128); return (ind
 function nativePixels(runs, background) {
     const result = new Uint8Array(WIDTH * HEIGHT).fill(background);
     if (runs === '-') return result;
+    // `시작:16진` 구간들을 해석해 기대 화면 바이트에 덮어쓴다.
     for (const run of runs.split(';')) { const pair = run.split(':'); assert.equal(pair.length, 2); assert.equal(pair[1].length % 2, 0); const first = Number(pair[0]); const bytes = Buffer.from(pair[1], 'hex'); assert.ok(first + bytes.length <= result.length); result.set(bytes, first); }
     return result;
 }
 // native 읽기 구간에서 bitmap 할당 밖 실제 BYTE 주소 집합만 추출한다(앞뒤 guard 만 별도 장치에 해당).
 function nativeGuardReads(ranges) {
     const result = new Set(); if (ranges === '-') return result;
+    // `시작:길이` 읽기 구간 중 bitmap 범위를 벗어난 바이트 주소만 모은다.
     for (const range of ranges.split(';')) { const pair = range.split(':'); assert.equal(pair.length, 2); const first = Number(pair[0]); const length = Number(pair[1]); for (let byte = first; byte < first + length; byte += 1) if (byte < 0 || byte >= BITMAP_BYTES) result.add(byte); }
     return result;
 }
@@ -30,6 +32,7 @@ function nativeGuardReads(ranges) {
 test('MinimapBlit 원본 10.78 120행: 블릿 계획과 전체 192×160 표면·가드 읽기 주소 집합·클립 전역 불변이 일치한다', () => {
     const table = fs.readFileSync(new URL('../../cpppj/tests/fixtures/minimap-blit-x86.tsv', import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('#')).map((line) => line.split('\t'));
     assert.equal(table.length, 120); const failures = []; let guardRows = 0;
+    // 미니맵 블릿 관측 행마다 기하 계획과 출력 표면을 계산해 원본과 비교한다.
     for (const [index, f] of table.entries()) {
         assert.equal(f.length, FIELDS, `행 ${index}`);
         const width = floatOf(number(f[2]) >>> 0); const height = floatOf(number(f[3]) >>> 0);
@@ -43,6 +46,7 @@ test('MinimapBlit 원본 10.78 120행: 블릿 계획과 전체 192×160 표면·
         if (number(nativeBlit[3]) !== 128 || nativeBlit[4] !== '0' || nativeBlit[5] !== '0' || plan.size.x !== number(nativeBlit[6]) || plan.size.y !== number(nativeBlit[7])) problems.push('blit-size');
         if (plan.camera.left !== number(nativeFrame[0]) || plan.camera.top !== number(nativeFrame[1]) || plan.camera.right !== number(nativeFrame[2]) || plan.camera.bottom !== number(nativeFrame[3])) problems.push('frame');
         const background = number(f[22]) & 0xff; const ink = number(f[23]) >>> 0; if (ink !== number(nativeFrame[4])) problems.push('ink');
+        // 관측 값에 따른 패턴으로 원본 bitmap 내용을 채운다.
         const bitmap = new Uint8Array(BITMAP_BYTES); for (let byte = 0; byte < bitmap.length; byte += 1) bitmap[byte] = pattern(byte, number(f[20]));
         const pixels = new Uint8Array(WIDTH * HEIGHT).fill(background); const state = new GumpDrawState(); const clip = { left: number(f[8]), top: number(f[9]), right: number(f[10]), bottom: number(f[11]) }; setGumpDrawClip(state, clip);
         const target = new GumpPixelTarget(pixels, WIDTH, HEIGHT, state); const bounds = { left: destination.x, top: destination.y, right: destination.x + Math.trunc(width), bottom: destination.y + Math.trunc(height) }; const guardReads = new Set();

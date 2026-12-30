@@ -9,7 +9,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DaisRegularState, RawDaisRegular 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: DaisNeed, DaisRaw, Read 등.
 namespace {
 template<class F> F DaisNeed(const F& function) { if (!function) throw std::logic_error("다이스의 선택된 실제 장치 미연결");return function; } // 선택한 callable을 복사해 실제 호출 중 연결 교체에도 수명을 유지한다.
 std::span<std::uint8_t> DaisRaw(SidPool& pool,Sid sid) { if (pool.Edition()!=OriginalEdition::Patch1078) return pool.AllocatedBytes(sid);const auto raw=pool.Slot(sid);return {const_cast<std::uint8_t*>(raw.data()),raw.size()}; } // 의식의 plain 쓰기는 PATCH에서 도달한 현재 물리 슬롯을 사용하며 CD 계약은 유지한다.

@@ -9,6 +9,7 @@ import { ClientRandomGlobals } from '../../webpj/www/core/random.js';
 
 // 실제원시DWORD/WORD를 독립적으로 구성하고 관측한다.
 const get = (bytes, at, width = 4) => width === 2 ? new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint16(at, true) : new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(at, true);
+// 바이트 배열의 지정 위치에 2바이트 또는 4바이트 little endian 값을 쓴다.
 const put = (bytes, at, value, width = 4) => { const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength); if (width === 2) view.setUint16(at, value, true); else view.setUint32(at, value, true); };
 // 고정name길이 뒤의NUL은 읽기부모가 쓰며 파일입력에는 포함하지 않는다.
 function fileSubscriber(owner, id, name) { const bytes = new Uint8Array(6 + name.length); put(bytes, 0, id); put(bytes, 4, name.length, 2); bytes.set(name, 6); const stream = owner.templateStorage.createSection(1, 'Subscriber'); owner.templateStorage.writeSection(stream, bytes); }

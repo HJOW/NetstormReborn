@@ -27,6 +27,7 @@ def snapshot(file, kind):
     if not rows or rows[0] != ["netstorm_session_dump", "1"]:
         raise ValueError("C++ Session 덤프 판번호 오류")
     objects = []  # 다른 종류나 free 슬롯을 완성된 제단으로 합치지 않는다.
+    # 덤프 행에서 slot 행만 골라 50바이트 객체 기록을 해석한다.
     for row in rows:
         if row[0] != "slot":
             continue
@@ -67,6 +68,7 @@ def main():
     records.mkdir(parents=True)
     (records / "0.rec").write_bytes(record)
     steps = []  # 일반 미션 진입·개발자 보조 키·기록 재생·읽기 관측만 사용한다.
+    # 지정한 프레임에서 화면, 클릭, Session 덤프, 보고를 수행할 단계를 차례로 실행한다.
     for frame, operation, argument in [
         (100, "snapshot", str(output / "briefing.bmp")),
         (110, "click-if", "Play Mission"),

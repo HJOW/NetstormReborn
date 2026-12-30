@@ -17,10 +17,13 @@ const temporaryRows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures'
 
 // 64비트 double 비트(BigInt)와 숫자 사이의 변환이다. (2026-11-15 WB04-E526)
 const view = new DataView(new ArrayBuffer(8));
+// 십진 문자열 비트 패턴을 double 값으로 바꿔 돌려준다.
 const bitsToDouble = (bits) => { view.setBigUint64(0, BigInt(bits), true); return view.getFloat64(0, true); };
+// double 값을 64비트 패턴의 10진 문자열로 바꿔 돌려준다.
 const doubleToBits = (value) => { view.setFloat64(0, value, true); return view.getBigUint64(0, true).toString(); };
 // 바이트(문자 하나 = 원본 BYTE) 문자열을 소문자 16진으로 바꾸고 바이트 배열을 16진으로 바꾼다. (2026-11-15 WB04-E526)
 const textHex = (text) => Buffer.from(text, 'latin1').toString('hex');
+// 바이트 배열을 16진 문자열로 바꿔 돌려준다.
 const bytesHex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // Native 와 같은 명시 외부 시계/달력/Config/제출 입력만 조립해 한 행을 재생한다. (2026-11-15 WB04-E526)
@@ -97,8 +100,10 @@ class TemporaryScene {
         this.trace = '';
         this.memory = new Map([[0x601000, new Uint8Array(256).fill(0xab)], [0x602000, new Uint8Array(256).fill(0xcd)]]);
         const offset = patch ? 0x14 : 0x10;
+        // 지정 토큰의 메모리에 NUL로 끝나는 문자열을 정해진 offset부터 쓴다.
         const put = (token, text) => {
             const bytes = this.memory.get(token);
+            // 문자열을 한 글자씩 메모리 바이트로 복사한다.
             for (let index = 0; index < text.length; index += 1) bytes[offset + index] = text.charCodeAt(index);
             bytes[offset + text.length] = 0;
         };

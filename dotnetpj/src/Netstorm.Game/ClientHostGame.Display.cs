@@ -192,6 +192,7 @@ public sealed partial class ClientHostGame
             // 손실된 presenter의 자원을 반납하고 같은 API로 제한적으로 다시 만든다.
             _vulkan?.Dispose(); _vulkan = null;
             string reason = "";
+            // Vulkan 표시 장치를 짧게 쉬어 가며 최대 네 번 만들어 본다.
             for (int attempt = 0; attempt < 4 && _vulkan is null; attempt++)
                 {
                     if (attempt > 0) Thread.Sleep(100);
@@ -273,6 +274,7 @@ public sealed partial class ClientHostGame
             string reason = "Windows 전용";
             // 이전 스왑체인이 DWM에서 완전히 떨어질 시간을 주며 몇 번 재시도한다.
             if (OperatingSystem.IsWindows())
+                // DirectX 12 표시 장치를 최대 네 번 만들어 본다.
                 for (int attempt = 0; attempt < 4 && _dx12 is null; attempt++)
                 {
                     if (attempt > 0) Thread.Sleep(100);
@@ -369,6 +371,7 @@ public sealed partial class ClientHostGame
         var start = new ProcessStartInfo(executable) { UseShellExecute = false, WorkingDirectory = Environment.CurrentDirectory };
         // dotnet 명령으로 실행한 경우에는 게임 DLL 경로를 먼저 넘긴다.
         if (string.Equals(Path.GetFileNameWithoutExtension(executable), "dotnet", StringComparison.OrdinalIgnoreCase)) start.ArgumentList.Add(arguments[0]);
+        // 원래 실행 인수를 걸러 새 프로세스의 인수로 넘긴다.
         foreach (string argument in HostRestartArguments.Filter(arguments.Skip(1))) start.ArgumentList.Add(argument);
         Process.Start(start);
         Exit();

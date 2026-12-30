@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 SoundProcess, SoundProcessSystem 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Coordinate.
 namespace {
 // 부모 raw 객체에서 읽는 필드 위치(두 판본 공통): 타입, 상태 단어, 좌표다.
 // 원본: 004ab070 / CD 00453900의 `[esi+0xa]`(타입 조회 004ac550 / CD 004abf50), `[esi+0xc]`, `[esi+0xe]`, `[esi+0x12]`.
@@ -21,6 +23,7 @@ constexpr std::uint32_t kAttachFlags=0x10;
 // 이력: 2026-10-10 추가.
 constexpr std::string_view kPriorityExpression="playOnce || !playPriority",kPlayAtExpression="playOnce || playAt",
     kStoppedExpression="!isSoundPlaying( currentSound )";
+// 소리 프로세스의 assert 세 종류에 넣는 원본 소스 줄 번호이다.
 constexpr int kPriorityLine=0x35,kPlayAtLine=0x36,kStoppedLine=0x15;
 // 비정렬 raw 좌표를 산술 변환 없이 읽는다. NaN과 부호 있는 0도 비트 그대로 재생 함수에 넘어간다.
 // 이력: 2026-10-10 추가.

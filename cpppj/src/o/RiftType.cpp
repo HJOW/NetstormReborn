@@ -6,7 +6,9 @@
 #include <limits>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RiftTypeFrames 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: SignedFlag.
 namespace {
 // movsx로 읽는 원본 signed char를 플랫폼 기본 char 부호와 무관하게 재현한다.
 std::int32_t SignedFlag(std::uint8_t value) { return std::bit_cast<std::int8_t>(value); }

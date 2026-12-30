@@ -7,6 +7,7 @@
 #include <filesystem>
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Assets.
 namespace {
 // 원본 입력과 출력은 원문 TSV에서만 읽는다.
 const std::vector<std::vector<std::string>>& Rows() { static const auto rows=LoadFixture(NETSTORM_OWNER_CAPTURE_FIXTURE).rows;return rows; }

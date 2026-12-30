@@ -1,3 +1,4 @@
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 FortTerrainFringeSprite, FortTerrainFringe 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>지면과 별도로 그리는 절벽 스프라이트의 월드 기준점과 클러스터.</summary>

@@ -29,6 +29,7 @@ public sealed class HostLongPressPumpTests
     {
         // 빈 큐의 Pop은 기본 사건이므로 Empty로 먼저 가린다.
         var events = new List<InputEvent>();
+        // 큐가 빌 때까지 사건을 꺼내 모은다.
         while (!queue.Empty) events.Add(queue.Pop(false));
         return events;
     }

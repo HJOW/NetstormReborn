@@ -66,6 +66,7 @@ Server::State::~State() { // 서버 stack owner는 Run이 복귀한 뒤 반납�
     main.reset();lifecycle.reset();if (transport && !transport->CallbacksActive()) transport->PacketHandlers().Registrations()->ResetCallbacks(); // 등록 함수가 참조하는 수신 모듈보다 먼저 현재 표만 반납한다.
 }
 Server::Server(std::filesystem::path workingDirectory,platform::UserDataRoot user):state_(std::make_unique<State>(std::move(workingDirectory),std::move(user))) {}
+// 서버는 State의 소유 자원을 기본 소멸 순서로 정리한다.
 Server::~Server()=default;
 std::int32_t Server::Run(std::span<const std::string> arguments) { return Require(state_->main).Run(arguments.size()==2 && arguments[1]=="lan"); } // 같은 메인이 banner/LAN사전통지→Lifecycle.Start/수신·프레임→정리/재시작을 수행한다.
 }

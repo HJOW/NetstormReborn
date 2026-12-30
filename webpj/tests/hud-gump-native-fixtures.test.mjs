@@ -13,7 +13,9 @@ import { decodeGumpNode, encodeGumpNode } from './gump-node-support.mjs';
 function rows(name) { return fs.readFileSync(new URL(`../../cpppj/tests/fixtures/${name}`, import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('#')).map((line) => line.split('\t')); }
 // float32/float64 와 비트 사이를 오가는 공용 보기이다(NaN 비트를 BigInt/정수로 유지한다).
 const f32 = new Float32Array(1); const u32 = new Uint32Array(f32.buffer); const f64 = new Float64Array(1); const u64 = new BigUint64Array(f64.buffer);
+// float 비트 보기 도우미로, float 값과 32비트 패턴을 서로 바꾼다.
 const bitsOf = (value) => { f32[0] = value; return u32[0]; }; const floatOf = (bits) => { u32[0] = bits >>> 0; return f32[0]; };
+// 64비트 패턴을 double 값으로 해석한다.
 const doubleOf = (bits) => { u64[0] = BigInt.asUintN(64, BigInt(bits)); return f64[0]; };
 // 바이트 문자열의 소문자 16진이다.
 const textHex = (value) => Buffer.from(value, 'latin1').toString('hex');
@@ -25,6 +27,7 @@ class Trace { constructor() { this.parts = []; } add(text) { this.parts.push(tex
 
 // 한 행의 생산 안내 장면이다(원본 격리 토큰·canary 입력). 노드의 +a8 만료 시각은 NaN 비트를 잃지 않게 64비트 정수로 보관한다.
 class HintScene {
+    // 격리 토큰과 canary 값으로 생산 안내 장면의 상태를 만든다.
     constructor() {
         this.create = new GumpCreateState(); this.state = new ProductionHintState(); this.node = new ProductionHintNode(); this.trace = new Trace();
         this.now = 3.25; this.owned = ''; this.point = { x: 17, y: -9 }; this.box = { left: 10, top: 20, right: 40, bottom: 56 };
@@ -38,6 +41,7 @@ class HintScene {
     // 원본 관측 snapshot 이 실제로 읽는 바이트만 같은 순서로 직렬화한다.
     snapshot() {
         const raw = Buffer.from(encodeGumpNode(this.node), 'hex'); const parts = [];
+        // 노드의 지정 위치 DWORD들을 뽑아 비교용 바이트를 만든다.
         for (const at of [0, 4, 0x20, 0x2c, 0x30, 0x3c, 0x40, 0x44, 0x48, 0x4c, 0x50]) parts.push(raw.subarray(at, at + 4));
         parts.push(raw.subarray(0x5c, 0x6c), raw.subarray(0x80, 0xa0));
         const dword = (value) => { const bytes = Buffer.alloc(4); bytes.writeUInt32LE(value >>> 0); return bytes; };
@@ -45,6 +49,7 @@ class HintScene {
         parts.push(dword(this.node.head !== 0 ? 1 : 0), dword(this.node.reserved), time, dword(this.node.owned !== 0 ? 1 : 0), dword(this.node.reference));
         return Buffer.concat(parts).toString('hex');
     }
+    // 생산 안내가 부르는 노드, 시각, 할당 등의 장치를 호출 기록과 함께 돌려준다.
     hooks() {
         const kNode = 0x12401000; const kOwned = 0x12403000; const kReference = 0x12405000; const add = (text) => this.trace.add(text);
         return {
@@ -69,6 +74,7 @@ test('ProductionHintGump 원본 10.78 126행: 구성/Idle/Draw/Delete/Show 의 �
     const table = rows('production-hint-x86.tsv'); const failures = [];
     assert.equal(table.length, 126);
     const kNode = 0x12401000; const kReference = 0x12405000; const texts = ['', '~0~w~ENot enough Storm Power to build this', '~0~w~ENone in inventory'];
+    // 생산 안내 관측 126행마다 장면을 만들어 실행하고 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 5, `행 ${index}`);
         const input = row[1].split(','); const scene = new HintScene(); const gump = new ProductionHintGump(scene.create, scene.state, scene.hooks());
@@ -90,6 +96,7 @@ test('ProductionHintGump 원본 10.78 126행: 구성/Idle/Draw/Delete/Show 의 �
 
 // 한 행의 비용 표시 장면이다. 노드의 float32/double 필드는 입력 비트를 그대로 둔다.
 class FloatingScene {
+    // canary 값을 채운 비용 표시 노드와 화면 상태 장면을 만든다.
     constructor() {
         this.create = new GumpCreateState(); this.node = new FloatingSpGumpNode(); this.trace = new Trace(); this.now = 3.25; this.mutate = false;
         this.create.collection.root = 0x12345678; this.create.screenWidth = 640; this.create.screenHeight = 480; this.node.vtable = 0x50688c; this.node.depth = 0xa7a7a7a7;
@@ -100,6 +107,7 @@ class FloatingScene {
         const node = this.node; f64[0] = node.stamp; const stamp = Buffer.alloc(8); stamp.writeBigUInt64LE(u64[0]);
         return `${node.vtable >>> 0},${node.depth >>> 0},${bitsOf(node.x)},${bitsOf(node.y)},${bitsOf(node.velocity)},${bitsOf(node.acceleration)},${node.padding >>> 0},${stamp.toString('hex')}`;
     }
+    // 비용 표시가 부르는 노드, 시각, 할당, 글자 장치를 돌려준다.
     hooks() {
         const kNode = 0x12201000; const add = (text) => this.trace.add(text);
         return {
@@ -116,6 +124,7 @@ test('FloatingSpGump 원본 10.78 행: 구성/표시/삭제/Idle 의 노드 필�
     const all = rows('floating-sp-x86.tsv').filter((row) => row[0] !== 'section'); const failures = [];
     assert.equal(all.length, 426);
     const kNode = 0x12201000;
+    // 비용 표시 관측 426행마다 생성이나 연산을 재생해 대조한다.
     for (const [index, row] of all.entries()) {
         assert.equal(row.length, 6, `행 ${index}`);
         const input = row[1].split(','); const scene = new FloatingScene(); const gump = new FloatingSpGump(scene.create, scene.hooks());

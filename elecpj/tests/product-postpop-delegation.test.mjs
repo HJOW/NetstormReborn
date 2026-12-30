@@ -26,6 +26,7 @@ function makeNativeApp() {
     return app;
 }
 
+// postPop 위임 시험이 끝난 app의 표면 저장소를 반납한다.
 function dispose(app) { app._surfaceStorage.dispose(); }
 
 test('postPop 위임은 brain·challenge·범위 관문을 지키고 Session 없이 요구한다', () => {

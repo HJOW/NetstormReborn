@@ -358,6 +358,7 @@ test('AI 전략 준비 생성자: 본체 소유자/같은 풀의 하위 몸체/P
     assert.ok(throws(make(6, [])));
     assert.ok(throws(make(7, {})));
     assert.ok(throws(make(8, new Uint32Array(80))));
+    // 전역을 하나씩 없앤 입력마다 AI 전략 준비의 생성이 거부되는지 확인한다.
     for (const name of Object.keys(globals)) assert.ok(throws(make(9, { ...globals, [name]: undefined })));
     assert.equal(input.make().pool, input.pool);
 });

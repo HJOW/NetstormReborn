@@ -5,6 +5,7 @@
 #include "o/RawSquidFinder.h"
 #include "o/SpStore.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IceRicochetHooks, RawIceRicochet 형식이 있다.
 namespace netstorm::o {
 class SquidReward; // 같은 월드의 실제 HP 보유 판정을 빌리는 장기 처리기다.
 // 원본 일반 Finder와 HP/새 Missile 수명을 같은 월드에 연결하는 경계다.

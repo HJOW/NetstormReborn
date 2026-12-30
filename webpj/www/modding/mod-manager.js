@@ -21,6 +21,7 @@ export class ModManager {
     }
     // UI는 자료 오류와 현재 실행 여부를 읽되 Worker/Session을 받지 않는다.
     get error() { return this.#error; }
+    // 닫히지 않은 상태에서 처리 중인 모드 작업이 남아 있는지 돌려준다.
     get pending() { return !this.#closing && this.#jobs > 0; }
     // 호스트의 비동기 전환은 같은 객체라도 최종 반납된 실행기를 재사용하지 않는다.
     get disposed() { return this.#closing; }
@@ -136,6 +137,7 @@ export class ModManager {
             try {
                 // sessionStart를 받지 못한 VM에는 sessionEnd를 보내지 않고 바로 반납한다.
                 for (const item of scope.items) if (item.sequence > 0 && !item.disabled) await this.#dispatch(scope, item, 'sessionEnd', scope.snapshot, { reason });
+            // 성공 여부와 상관없이 구간의 모든 Worker를 반납하고 구간을 목록에서 지운다.
             } finally { for (const item of scope.items) { item.worker?.dispose(); item.worker = null; } this.#scopes.delete(scope); }
         });
     }
@@ -143,6 +145,7 @@ export class ModManager {
     dispose() {
         if (this.#closing) return this.#tail;
         this.end('destroy'); this.#closing = true; this.#host.dispose(); this.#store.dispose(); this.#release();
+        // 대기열이 끝나면 남은 구간의 Worker를 모두 반납하고 구간 목록을 비운다.
         return this.#tail.finally(() => { for (const scope of this.#scopes) for (const item of scope.items) item.worker?.dispose(); this.#scopes.clear(); });
     }
 }

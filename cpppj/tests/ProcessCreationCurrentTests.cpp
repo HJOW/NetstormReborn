@@ -51,6 +51,7 @@ TEST_CASE(ProcessCreationCurrent_RuntimeMissingAndForeignFactoryAreExplicit) { /
 }
 
 namespace { // 실제 Kernel 제거 안의 가상 콜백/소멸자 시점을 관찰하는 작은 프로세스다.
+// Kernel 제거 중의 콜백과 소멸 시점을 관찰하는 작은 프로세스이다.
 class ProcessClassCurrentProbe final : public SquidProcess {
 public:
     ProcessClassCurrentProbe(Kernel& kernel,std::vector<std::string>& events):kernel_(kernel),events_(events) {} // 관찰 저장소는 Kernel보다 오래 살아야 한다.

@@ -5,6 +5,7 @@
 #include <span>
 #include <memory> // 각 현재 Player 필드 접근 동안만 실제 기록 owner를 pin한다.
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PlayerRecordAccess, PlayerPreDestroyHooks, PlayerWorldAssertion 등 형식이 있다.
 namespace netstorm::o {
 // 선택된 주소 계산 한 번 동안 현재 실제 Player 배열과 owner 수명을 함께 빌린다.
 struct PlayerRecordAccess {

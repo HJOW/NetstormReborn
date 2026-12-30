@@ -2,6 +2,7 @@
 #pragma once
 #include "o/SquidReward.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PlayerSpSetReads, FortMoneyCursor, FortMoneyState 등 형식이 있다.
 namespace netstorm::o {
 // PATCH00447810이 실제 사용 위치에서 읽는 같은 Client 전역이다. 로컬/Editor 상태의 사본을 새로 만들지 않는다.
 struct PlayerSpSetReads {

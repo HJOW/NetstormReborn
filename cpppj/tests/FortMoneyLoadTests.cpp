@@ -7,6 +7,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: MoneyScene.
 namespace {
 // 원본기대SP/배열/난수를재계산하지않고fixture의그대로반환한다.
 const std::vector<std::vector<std::string>>& MoneyRows() {
@@ -33,6 +34,7 @@ struct MoneyScene {
     // 독립Native입력의동일seed/fill·raw모드를구성한다. 반환기대값은계산하지않는다.
     MoneyScene(OriginalEdition selected,const std::vector<std::string>& row)
         :edition(selected),records(9U*(selected==OriginalEdition::Patch1078 ? 0xb4U : 0xacU)),
+         // 판본에 맞는 플레이어 기록과 고정 seed의 SP 저장소를 준비한다.
          store(random,[seed=Number(Split(row[1],',')[14])] { return seed; },Number(Split(row[1],',')[15])) {
         const auto values=Split(row[1],',');CHECK(values.size()==19);
         kind=Number(values[0]);reward.fixedSpA=Number(values[1])!=0;reward.halfHealthMode=Number(values[2])!=0;

@@ -87,6 +87,7 @@ public sealed class BurningVictimOracleTests
     [Fact]
     public void HostPointerModeKeepsHighAddressAndTypeReadPrecedesRange()
     {
+        // 32비트를 넘는 호스트 포인터 시험에 쓰는 풀 시작 주소다.
         const ulong start = 0x123456780000; byte[] raw = new byte[50]; BinaryPrimitives.WriteUInt32LittleEndian(raw, 1); raw[10] = 7;
         var d = new RawSidRobustDiagnostics(); var hooks = new SidRobustHooks { AddressMode = SidRobustAddressMode.HostPointer, PoolBase = () => start, Capacity = () => 64,
             Memory = (address, width) => { Assert.InRange(address, start + 50, start + 99); return raw.AsMemory((int)(address - start - 50), width); } };

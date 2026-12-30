@@ -29,6 +29,7 @@ const [INSTANT, PATTERN, RANDOM, CAPACITY, TOTAL, ACTIVE, SELECTED, HP, MAXIMUM,
 
 // BigInt 하위 32비트를 부호 없는 수로 읽는다. float 입력은 하위 DWORD 만 그대로 쓴다. (2026-11-08 WB04-E130)
 const u32 = (value) => Number(BigInt.asUintN(32, value));
+// 64비트 패턴의 하위 DWORD 를 float32 실수로 해석한다.
 const f = (value) => bitsToFloat(u32(value));
 
 // 64비트 패턴과 double 의 변환이다. (2026-11-08 WB04-E130)
@@ -37,6 +38,7 @@ function bitsToDouble(bits) {
     view.setBigUint64(0, BigInt.asUintN(64, BigInt(bits)), true);
     return view.getFloat64(0, true);
 }
+// 배정도 실수의 64비트 패턴을 10진 문자열로 돌려준다.
 function doubleToBits(value) {
     const view = new DataView(new ArrayBuffer(8));
     view.setFloat64(0, value, true);
@@ -57,6 +59,7 @@ function throws(action) {
 
 // 실제 풀/시각/입자/팔레트와 원본과 같은 입력 경계를 소유하는 장면이다. (2026-11-08 WB04-E130)
 class FrameScene {
+    // 건설 표시 프레임 시험용 풀·난수·입자 상태를 준비한다.
     constructor() {
         this.pool = new SidPool(32768, { server: false });
         this.random = new GameRandom(0);
@@ -121,6 +124,7 @@ class FrameScene {
         Object.assign(this.state, { now: bitsToDouble(this.input[NOW]), rate: f(this.input[RATE]), cameraX: f(this.input[CAMERA_X]), cameraY: f(this.input[CAMERA_Y]) });
         // 색 수와 인접 DWORD 를 구분하기 위한 고유 DWORD 입력이다.
         this.colors.length = 0;
+        // 입력 색 수보다 하나 많은 고유 색 DWORD 를 채운다.
         for (let index = 0; index <= Number(this.input[COLORS]); index += 1) this.colors.push((0x81000000 + index * 257 + 7) >>> 0);
         this.palette.token = PALETTE;
         this.palette.count = Number(BigInt.asIntN(32, this.input[COLORS]));

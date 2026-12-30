@@ -12,6 +12,7 @@
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
 
+// 이 파일 안에서만 쓰는 도우미다: MetadisplayScene.
 namespace {
 // 검사가 native와 같은 전체 바이트 해시를 계산하도록 DWORD를 little endian으로 붙인다.
 void Append(std::vector<std::uint8_t>& bytes,std::uint32_t value) {

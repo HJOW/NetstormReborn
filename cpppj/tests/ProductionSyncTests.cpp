@@ -4,6 +4,7 @@
 #include "o/RawProductionSync.h"
 #include "o/RawProductionDeck.h"
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: SyncScene.
 namespace {
 // 입력 두 정수의 목록만 해석하며 기대 동작은 만들지 않는다.
 std::vector<std::array<std::int32_t,2>> Pairs(const std::string& text) {

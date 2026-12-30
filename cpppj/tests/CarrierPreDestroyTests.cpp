@@ -10,9 +10,11 @@ TEST_CASE(CarrierPreDestroy_NativeParentBeforeCurrentBossAndFinder) {
     RawCarrierPreDestroy body(pool,state,{[&](auto,auto) { ++validations;throw std::logic_error("Native 앞의 typed 사전검사"); },[&](auto parent,auto flags) { CHECK(parent==sid && flags==0xdeadbeefU);++parents;state.boss=false; },[&] { ++found; }});body.EnableNativeBody();body.PreDestroy(sid,0xdeadbeefU);
     CHECK(parents==1 && validations==0 && found==0 && !state.boss);
 }
+// 이 파일 안에서만 쓰는 도우미다: CarrierScene.
 namespace {
 // 세 PE 각각의 직접 조회/Carrier 관찰 수와 전체 raw 비교 슬롯이다.
 constexpr std::size_t kRowsPerEdition=960;
+// 검사에서 관찰할 raw 슬롯 다섯 개의 SID 목록이다.
 constexpr std::array<Sid,5> kIds{{{50},{60},{61},{62},{63}}};
 // 원본/Python 없이 저장된 독립 기대 출력을 읽는다.
 const auto& Fixture() { static const auto data=LoadFixture(NETSTORM_CARRIERPREDESTROY_FIXTURE);return data.rows; }

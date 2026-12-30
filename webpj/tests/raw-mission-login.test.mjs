@@ -20,9 +20,13 @@ const ROWS = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'missio
 
 // 바이트를 소문자 16진 문자열로 바꾸고 little endian DWORD 를 읽고 쓴다. (2026-11-11 WB04-E319)
 const hex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+// 문자열의 문자 코드를 16진 문자열로 바꾼다.
 const textHex = (text) => hex(Array.from(text, (char) => char.charCodeAt(0)));
+// bytes 의 offset 위치에서 width 바이트 little endian 값을 부호 없이 읽는다.
 const get = (bytes, offset, width = 4) => { let value = 0; for (let index = 0; index < width; index += 1) value |= bytes[offset + index] << (8 * index); return value >>> 0; };
+// bytes 의 offset 위치에 32비트 값을 little endian 으로 쓴다.
 function put(bytes, offset, value) {
+    // 낮은 바이트부터 4바이트를 차례로 써 넣는다.
     for (let index = 0; index < 4; index += 1) bytes[offset + index] = (value >>> (8 * index)) & 0xff;
 }
 
@@ -304,6 +308,7 @@ test('미션 로그인: 재접속 63h 의 owner 선택·정리·Ready', () => {
 
 // 일반 자원 초기화(미션 후처리가 아니고 저장 경로가 아니며 전투 중): watcher 쓰기와 시작 SP(+4000), 색인 범위. 필드가 없으면 임의 값을 공급하지 않고 거부한다. (2026-11-11 WB04-E319)
 test('미션 로그인: 일반 자원 초기화의 watcher·시작 SP', () => {
+    // 추가 설정을 받아 일반 자원 초기화용 로그인 장면을 만든다.
     const make = (extra = {}) => {
         const scene = new LoginScene('1,1,1,1,8,0,0,7501'.split(','));
         scene.missionWorld = false;
@@ -421,6 +426,7 @@ function build(scene, { globals = {}, hooks = {} } = {}) {
 
 // 장면 Player 의 flags(+0x50)/subscriber(+0x2c)/순서(+0x5c)/예측수(+0x60)를 입력으로 지정한다. (2026-11-11 WB04-E319)
 const setPlayer = (scene, owner, fields) => {
+    // 지정한 owner 의 Player 레코드 offset 들에 값을 쓴다.
     for (const [offset, value] of Object.entries(fields)) put(scene.players, owner * 180 + Number(offset), value);
 };
 
@@ -533,6 +539,7 @@ test('미션 로그인: 수신 부모의 구독자·pending·복원기·이미�
     assert.equal(seen[0][1], '012812000a004e000000');
     // simulconnect: 음수 pending 은 이전 owner 연결만 닫고, 1..8 은 그대로 두며, 그 밖은 진단한다.
     const text = textHex('FIRST_REAL_PLAYER <= pendingId && pendingId < END_REAL_PLAYERS');
+    // pending 번호 경계마다 이전 연결 종료와 진단 여부를 확인한다.
     for (const [pending, closes, diagnoses] of [[-1, true, false], [0, false, true], [1, false, false], [8, false, false], [9, false, true]]) {
         const simul = new LoginScene('1,1,1,1,8,0,0,7501'.split(','));
         simul.simulconnect = true;
@@ -575,6 +582,7 @@ test('미션 로그인: 수신 부모의 구독자·pending·복원기·이미�
 
 // Player 송신 순회와 Fort 순서 순회: 구독자가 있는 모든 Player, 참여한 Player 만 순서대로, 새 Fort 는 접속한 대상 전체에 보낸다. (2026-11-11 WB04-E319)
 test('미션 로그인: Player·Fort 송신 순회의 대상과 순서', () => {
+    // 새 Fort 송신 순회를 검사할 로그인 장면을 준비한다.
     const arrange = (hooksFor = () => ({})) => {
         const scene = new LoginScene('1,1,1,1,8,0,0,7501'.split(','));
         scene.fortCount = 2;
@@ -611,6 +619,7 @@ test('미션 로그인: Player·Fort 송신 순회의 대상과 순서', () => {
 
 // 시작 표시: 로그인한 구독자가 하나뿐일 때(끊긴 사람 제외)만 begin 을 켠다. 선택 필드의 존재 검사와 등록 호출 순서·pending 부호. (2026-11-11 WB04-E319)
 test('미션 로그인: 시작 표시·선택 필드·등록 인자', () => {
+    // Player flags 목록마다 시작 표시(begin) 값이 기대와 같은지 확인한다.
     for (const [flagsList, expected] of [[[2], 1], [[2, 2], 0], [[2, 0x102], 1], [[2, 2, 0x102], 0]]) {
         const scene = new LoginScene('1,1,1,1,2,0,0,7501'.split(','));
         flagsList.forEach((flags, index) => { setPlayer(scene, index + 1, { 0x2c: index + 1, 0x50: flags }); });

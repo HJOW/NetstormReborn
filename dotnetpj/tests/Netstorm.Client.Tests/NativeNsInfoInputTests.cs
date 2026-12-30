@@ -3,6 +3,7 @@
 // 0.911에서 RU-3 NSInfo HUD 묶음용으로 추가됐다.
 using Netstorm.Client.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 NativeNsInfoInputTests, Scene 형식이 있다.
 namespace Netstorm.Client.Gump;
 
 /// <summary>같은 실제 CS/메뉴/카메라/송신 호출을 기록하는 루트 입력의 계약이다.</summary>

@@ -1,5 +1,6 @@
 using Netstorm.Client.Scripting;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 DialogRecoveryCommandTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>재접속 안내 버튼의 명령 이름이 번호로 바뀌는지 고정한다. 2026-12-20 2.353에서 추가했다.</summary>

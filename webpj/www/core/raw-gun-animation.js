@@ -107,14 +107,19 @@ export class GunAnimationFields {
 
     // 실제 Baseprocess Form/Parent 와 내장 gunForm/target/시각/원위치 방향 읽기이다. (2026-11-08 WB04-E113)
     get form() { return read(this.bytes, FORM, 2); }
+    // 아처 상태에서 부모 객체의 SID 를 읽는다.
     get parent() { return read(this.bytes, PARENT, 2); }
+    // 아처의 발사 포대 Form SID 를 읽는다.
     get gunForm() { return read(this.bytes, GUN, 2); }
+    // 아처가 현재 겨누는 대상 SID 를 읽는다.
     get target() { return read(this.bytes, TARGET, 2); }
+    // 아처 상태에 배정밀도(double)로 저장된 시각을 읽는다.
     get time() {
         doubleView.setUint32(0, read(this.bytes, TIME), true);
         doubleView.setUint32(4, read(this.bytes, TIME + 4), true);
         return doubleView.getFloat64(0, true);
     }
+    // 애니메이션이 원위치로 돌아갈 방향 값을 읽는다.
     get restDirection() { return read(this.bytes, REST) | 0; }
 }
 

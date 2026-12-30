@@ -5,6 +5,7 @@
 #include <iostream>
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: BlastScene.
 namespace {
 constexpr std::uint32_t kBlastVtable=0x502370,kTargetVtable=0x501dd0,kAlternativeVtable=0x20000800; // 원본 실행기의 부모/대상/교체 표 토큰이다.
 constexpr std::array<std::uint16_t,4> kBlastSlots{0,50,51,60}; // 원본이 전체 바이트를 동결한 물리 슬롯이다.

@@ -1,6 +1,7 @@
 using Netstorm.Client.Gump;
 using Xunit;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 SaveFortNameDialogTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>원본 이름 및 숫자 모달의 배치와 선택 결과를 확인한다.</summary>

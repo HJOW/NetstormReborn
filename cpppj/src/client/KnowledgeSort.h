@@ -3,6 +3,7 @@
 #include "o/RiftType.h"
 #include <span>
 #include <string>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 KnowledgeRecord 형식이 있다.
 namespace netstorm::client {
 // 원본 행의 번호/사용 가능/생산 중/마나/번역 설명이며 포인터나 원문 메모리 배치는 호스트에 노출하지 않는다.
 struct KnowledgeRecord {

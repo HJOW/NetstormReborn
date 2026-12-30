@@ -7,7 +7,9 @@
 #include <string>
 #include <string_view>
 #include <vector>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientNsInfoGlobals 형식이 있다.
 namespace netstorm::client {
+// NSInfo가 읽는 현재 포인터 토큰, zone 값, 서버 이름 버퍼를 담는 전역 구조체이다.
 struct ClientNsInfoGlobals {
     std::uint32_t current{},zone{}; //593150/5467b8의 현재 NSInfo 포인터 토큰과 zone DWORD다.
     std::array<std::uint32_t,40> rosterOrder{}; //005930b0..314f의실제정렬40DWORD이며목록갱신은1..39만쓴다.같은행입력도이표를빌린다.

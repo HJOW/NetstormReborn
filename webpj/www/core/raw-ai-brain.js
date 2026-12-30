@@ -34,6 +34,7 @@ function read(raw, offset) {
 
 // 원본 DWORD 를 같은 소유 메모리에 쓴다(주변 미초기화 byte 는 보존한다). (2026-11-09 WB04-E164)
 function put(raw, offset, value) {
+    // value 의 4바이트를 낮은 자리부터 raw 의 offset 위치에 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -51,10 +52,15 @@ function doubleSun(value) {
 
 // 실제 소유 블록의 opaque32 핸들 등록부이다. 원본 가상 주소와 같음을 주장하지 않는다. (2026-11-09 WB04-E164)
 export class RawAiBrainMemory {
+    // 다음에 할당할 블록에 부여할 핸들 값이다.
     #next;
+    // 새로 할당한 블록을 미리 채우는 바이트 값이다.
     #fill;
+    // 핸들 값으로 현재 살아 있는 소유 메모리 블록을 찾는 등록부이다.
     #blocks = new Map();
+    // 할당이 일어난 순서와 크기를 기록하는 목록이다.
     #allocations = [];
+    // 해제가 일어난 순서를 기록하는 목록이다.
     #frees = [];
 
     // 첫 핸들은 비제로이며 각 블록 크기를 8바이트 경계로 정렬해 다음 핸들을 정한다. 미초기화 byte 입력 공급자는 필수이다. (2026-11-09 WB04-E164)
@@ -97,20 +103,31 @@ export class RawAiBrainMemory {
 
     // 관찰된 실제 할당 순서/크기와 해제 순서의 사본이다. (2026-11-09 WB04-E164)
     get allocations() { return this.#allocations.map((entry) => ({ ...entry })); }
+    // 지금까지 해제된 핸들 순서의 사본을 돌려준다.
     get frees() { return this.#frees.slice(); }
 }
 
 // 실제 AI 본체 생성자/소멸자이다. 전략 전체/초기 update 를 대체하지 않는다. (2026-11-09 WB04-E164)
 export class RawAiBrainConstructor {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // AI 를 붙일 플레이어 기록 저장소이다.
     #player;
+    // AI 생성 때 확인하는 플레이어의 전투 참가 정보이다.
     #participation;
+    // AI 가 자기 영역을 조회하는 섬 정보 저장소이다.
     #islands;
+    // AI 가 동맹 관계를 조회하는 저장소이다.
     #allies;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
+    // 생성에 성공해 아직 소멸하지 않은 AI 본체 핸들 집합이다.
     #live = new Set();
+    // 이미 소멸 처리한 AI 본체 핸들 집합이다.
     #destructed = new Set();
 
     // 현재 Player 9/섬 기록과 같은 풀/방향별 81 DWORD 만 연결한다. (2026-11-09 WB04-E164)
@@ -184,6 +201,7 @@ export class RawAiBrainConstructor {
             put(raw, 0x260, owner);
             // 원본 고정 배열 255 DWORD 만 0 으로 만든다.
             for (let index = 0; index < 255; index += 1) put(raw, 0x6d4 + index * 4, 0);
+            // LAST_FIELDS 에 정한 위치마다 초기값 DWORD 를 AI 본체에 쓴다.
             for (const [offset, value] of LAST_FIELDS) put(raw, offset, value);
             put(raw, 0x298, globals.invalidGraph() >>> 0);
             put(raw, 0x2a8, 0);
@@ -222,6 +240,7 @@ export class RawAiBrainConstructor {
             if (this.#allies[current * 9 + local]) this.#participation.addAlly(local, read(raw, 0x260));
             this.#live.add(token);
         } catch (error) {
+            // 생성 도중 실패하면 지금까지 할당한 블록을 역순으로 해제한다.
             for (let index = made.length - 1; index >= 0; index -= 1) memory.free(made[index]);
             throw error;
         }
@@ -232,6 +251,7 @@ export class RawAiBrainConstructor {
         if (!this.#live.has(token)) throw new Error('AI 실제 생성자 완료 없는 소멸 요청');
         const raw = this.#memory.bytes(token);
         if (read(raw, 0xae4)) this.#memory.free(read(raw, 0xae4));
+        // AI 본체가 가진 목록 블록들을 목록 표의 역순으로 해제한다.
         for (let index = LISTS.length - 1; index >= 0; index -= 1) this.#memory.free(read(raw, LISTS[index][0]));
         this.#live.delete(token);
         this.#destructed.add(token);
@@ -252,7 +272,9 @@ function require(hook, name) {
 
 // PATCH 00417e50 의 실제 AI 생성/기존 소유자/NoTemple 순서를 엄격한 생성자 경계로 감싸는 wrapper 이다. brain 을 합성하지 않으며 생성자와 initialUpdate 가 없으면 flags 20 을 켜지 않는다. (2026-11-09 WB04-E164)
 export class RawAiCreate {
+    // AI 를 붙일 대상 플레이어 기록 저장소이다.
     #players;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 같은 현재 Player 기록의 참여/수명 처리기와 hooks = { changeColor(owner, color), firstRegion(owner), islandTemple(region), destroyTemple(temple, flags), construct(owner, settings, bytes)→token, initialUpdate(token, settings),

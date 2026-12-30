@@ -35,6 +35,7 @@ public sealed class HostAssetTablesTests
         var reward = new RawSquidReward(session.Pool, assets.LoadedTypes, new RawPostPopState(), new SquidRewardState(), session.Sp);
         reward.BindLoadedCosts(assets.LoadedTypes);
         (string Name, int Cost)[] expected = [("sunArcher", 200), ("sunBlocker", 300)];
+        // 유닛마다 적재된 타입의 생산 비용이 기대값과 같은지 확인한다.
         foreach (var (name, cost) in expected)
         {
             int runtime = assets.TypeTable.Find(name);

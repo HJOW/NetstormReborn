@@ -27,6 +27,7 @@ public sealed class RawDaisRegularTests
         {
             types[type].FootX = types[type].FootY = type == 165 ? 3 : 1;
             var codes = new List<RiftFrameCode>();
+            // 무늬의 글자마다 프레임 코드와 표시 프레임을 만든다.
             for (int index = 0; index < pattern.Length; index++)
             {
                 codes.Add(new RiftFrameCode((byte)pattern[index], (byte)'P', (byte)(index + 1), 0));
@@ -42,6 +43,7 @@ public sealed class RawDaisRegularTests
     public void MatchesAllNativeDaisRegularCoreRows()
     {
         int rows = 0;
+        // 관측 행마다 입력을 복원해 결과를 대조한다.
         foreach (string[] row in FixtureRows("daisregular-core-x86.tsv"))
         {
             Assert.Equal(5, row.Length); string[] cells = row[1].Split(','); Assert.Equal(11, cells.Length);
@@ -59,8 +61,11 @@ public sealed class RawDaisRegularTests
             var empty = Enumerable.Range(0, count).Select(_ => (IReadOnlyList<FrameCode>)new List<FrameCode>()).ToArray();
             byte[] spots = new byte[65536];
             var hash = new RawSquidHash(); var effects = new List<string>(); bool pending = false;
+            // SID 5~11을 차례로 할당한다.
             for (uint number = 5; number <= 11; number++) Assert.Equal((int)number, pool.Allocate(SidAllocation.Client));
+            // 할당한 슬롯의 내용을 0으로 비운다.
             for (int clear = 5; clear <= 11; clear++) pool.RawSlot(clear).Clear();
+            // 지정 타입의 객체를 고정 좌표에 만든다.
             void Insert(int sid, uint type)
             {
                 Span<byte> raw = pool.RawSlot(sid); raw.Clear(); BinaryPrimitives.WriteUInt32LittleEndian(raw, 0x11010000);
@@ -107,6 +112,7 @@ public sealed class RawDaisRegularTests
                 Assert.Equal(12, BinaryPrimitives.ReadUInt16LittleEndian(pool.Slot(6)[6..]));
                 pending = true;
             }
+            // 대기 중인 사건이 사라졌으면 먼저 적고 프레임 설정을 기록한다.
             void SetFrame(int sid, int value, uint flags)
             {
                 if (pending && host.FindEvent(6, 604) is null) { effects.Add("K:604,6,0"); pending = false; }
@@ -209,6 +215,7 @@ public sealed class RawDaisRegularTests
             Assert.Equal(row[2], returned);
             Assert.Equal(row[3], effects.Count == 0 ? "-" : string.Join(';', effects));
             string[] images = row[4].Split(';'); Assert.Equal(4, images.Length);
+            // 결과에 쓰인 슬롯 네 개의 바이트를 대조한다.
             foreach (int number in new int[] { 5, 6, 7, 10 })
             {
                 string image = Convert.ToHexString(pool.Slot(number)).ToLowerInvariant();

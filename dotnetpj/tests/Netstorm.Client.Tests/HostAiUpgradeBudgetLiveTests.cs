@@ -30,6 +30,7 @@ public sealed partial class HostPriestWorldLiveTests
         int sent = 0; // 요청 수다. 자금을 쓰지 않는 경우에는 같은 요청을 두 번 실어 중복 수신을 만든다.
         session.BuildFactoryUpgradeCommandWorldDevices(new()
         {
+            // 연구 명령을 보낸 횟수를 채워 같은 패킷이 두 번 전달되게 한다.
             Send = (channel, packet) => { sent++; for (int copy = spent; copy < 2; copy++) Assert.True(wire.Send(unchecked((int)channel), packet)); }, Broadcast = _ => { }, Log = (_, _) => { },
         });
         session.BuildProductionWorldDevices(ProductionDevices()); using PacketRegistrationLease lease = table.BindSession(session);

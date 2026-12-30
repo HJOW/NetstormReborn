@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DrawVisibleConstruction, DrawVisibleScene 함수가 있다.
 namespace netstorm::client {
 // 클라이언트의 원본 비교 키를 그대로 사용한다. 수집 순서 보존 옵션은 정렬 전역이 꺼진 상태에 해당한다.
 std::int32_t DrawVisibleConstruction(o::ConstructionVisualSystem& system,o::RenderWorldRect view,

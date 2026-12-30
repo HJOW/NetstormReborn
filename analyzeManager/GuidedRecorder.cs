@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 GuidedRecorder, HookCallback, MouseHookData 등 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>자동 또는 사람이 조작하는 게임의 영상·출력 소리·입력을 함께 기록한다.</summary>
@@ -13,31 +14,57 @@ public sealed class GuidedRecorder : IDisposable
     private const int MouseHookType = 14;
     /// <summary>전역 키 입력을 읽는 Windows 저수준 훅 종류.</summary>
     private const int KeyboardHookType = 13;
+    /// <summary>단계 안내와 녹화 기록을 저장하는 세션 저장소이다.</summary>
     private readonly SessionStore _store;
+    /// <summary>안내 창이 다루는 분석 세션이다.</summary>
     private readonly AnalysisSession _session;
+    /// <summary>이번 녹화의 영상, 음성, 입력 파일을 저장할 폴더 경로이다.</summary>
     private readonly string _directory;
+    /// <summary>정해진 단계 없이 자유롭게 플레이하며 기록하는 모드인지 나타낸다.</summary>
     private readonly bool _freePlay;
+    /// <summary>일정표가 맞추려는 초당 프레임 수이다.</summary>
     private readonly int _fps;
+    /// <summary>녹화 진행을 세션 사건 기록에도 남길지 나타낸다.</summary>
     private readonly bool _writeSessionEvents;
+    /// <summary>게임 프로세스가 끝나면 녹화를 자동으로 멈출지 나타낸다.</summary>
     private readonly bool _stopOnGameExit;
+    /// <summary>녹화하고 입력을 수집할 대상 게임 프로세스의 ID이다.</summary>
     private readonly int _processId;
+    /// <summary>영상 스레드와 후크 스레드에 녹화 중단을 알리는 취소 원본이다.</summary>
     private readonly CancellationTokenSource _stop = new();
+    /// <summary>가비지 수집되지 않도록 붙잡아 두는 마우스 후크 콜백 대리자이다.</summary>
     private readonly HookCallback _mouseCallback;
+    /// <summary>가비지 수집되지 않도록 붙잡아 두는 키보드 후크 콜백 대리자이다.</summary>
     private readonly HookCallback _keyboardCallback;
+    /// <summary>게임 화면을 주기적으로 캡처해 영상에 쓰는 스레드이다.</summary>
     private readonly Thread _videoThread;
+    /// <summary>저수준 입력 후크를 설치하고 메시지 루프를 도는 스레드이다.</summary>
     private readonly Thread _hookThread;
+    /// <summary>후크 설치가 끝났음을 시작하는 쪽에 알리는 신호이다.</summary>
     private readonly ManualResetEventSlim _hookReady = new(false);
+    /// <summary>후크 스레드의 Win32 ID이며 메시지 루프에 종료를 보낼 때 쓴다.</summary>
     private uint _hookThreadId;
+    /// <summary>입력 좌표를 판정할 기준이 되는 현재 게임 창 정보이다.</summary>
     private GameWindow? _inputWindow;
+    /// <summary>후크 콜백이 지체되지 않도록 입력을 모아 두는 버퍼이다.</summary>
     private GuidedInputBuffer? _inputBuffer;
+    /// <summary>출력 장치의 소리를 함께 녹음하는 객체이다.</summary>
     private GuidedAudio? _audio;
+    /// <summary>수집한 입력을 파일에 순서대로 남기는 기록장이다.</summary>
     private GuidedInputJournal? _inputs;
+    /// <summary>설치한 마우스 후크의 핸들이며 해제할 때 쓴다.</summary>
     private nint _mouseHook;
+    /// <summary>설치한 키보드 후크의 핸들이며 해제할 때 쓴다.</summary>
     private nint _keyboardHook;
+    /// <summary>마지막으로 기록한 마우스 이동의 시각이며 이동 기록 빈도를 제한한다.</summary>
     private long _lastMouseMove;
+    /// <summary>녹화 중 어느 스레드에서든 난 첫 예외를 보관한다.</summary>
     private volatile Exception? _error;
+    /// <summary>녹화기가 이미 정리되었는지 나타낸다.</summary>
     private bool _disposed;
+    /// <summary>지금까지 영상에 쓴 프레임 수이다.</summary>
     private int _frameCount;
+    /// <summary>녹화를 시작한 Stopwatch 틱이며 경과 시간의 기준이다.</summary>
     private long _startedCounter;
 
     /// <summary>같은 세션의 기존 조각 다음 번호를 사용하도록 녹화기만 준비한다.</summary>
@@ -278,10 +305,15 @@ public sealed class GuidedRecorder : IDisposable
     [StructLayout(LayoutKind.Sequential)]
     private struct MouseHookData
     {
+        /// <summary>마우스 사건이 난 화면 좌표이다.</summary>
         public Point Position;
+        /// <summary>휠 회전량이나 X 단추 번호를 상위 WORD에 담는 값이다.</summary>
         public uint MouseData;
+        /// <summary>입력이 주입된 것인지 등을 알리는 마우스 후크 플래그이다.</summary>
         public uint Flags;
+        /// <summary>마우스 사건이 난 시각(밀리초)이다.</summary>
         public uint Time;
+        /// <summary>입력을 만든 쪽이 덧붙인 부가 정보이다.</summary>
         public nuint Extra;
     }
 
@@ -289,10 +321,15 @@ public sealed class GuidedRecorder : IDisposable
     [StructLayout(LayoutKind.Sequential)]
     private struct KeyboardHookData
     {
+        /// <summary>눌리거나 떼어진 키의 가상 키 코드이다.</summary>
         public uint VirtualKey;
+        /// <summary>눌리거나 떼어진 키의 하드웨어 스캔 코드이다.</summary>
         public uint ScanCode;
+        /// <summary>입력이 주입된 것인지 등을 알리는 마우스 후크 플래그이다.</summary>
         public uint Flags;
+        /// <summary>마우스 사건이 난 시각(밀리초)이다.</summary>
         public uint Time;
+        /// <summary>입력을 만든 쪽이 덧붙인 부가 정보이다.</summary>
         public nuint Extra;
     }
 
@@ -300,12 +337,19 @@ public sealed class GuidedRecorder : IDisposable
     [StructLayout(LayoutKind.Sequential)]
     private struct NativeMessage
     {
+        /// <summary>메시지를 받는 창의 핸들이다.</summary>
         public nint Window;
+        /// <summary>창 메시지의 종류 번호이다.</summary>
         public uint Message;
+        /// <summary>메시지에 딸린 첫 번째 인자이다.</summary>
         public nuint WParam;
+        /// <summary>메시지에 딸린 두 번째 인자이다.</summary>
         public nint LParam;
+        /// <summary>마우스 사건이 난 시각(밀리초)이다.</summary>
         public uint Time;
+        /// <summary>마우스 사건이 난 화면 좌표이다.</summary>
         public Point Position;
+        /// <summary>Win32 MSG 구조체의 예약 필드로 메모리 크기를 맞추기 위한 자리이다.</summary>
         public uint Private;
     }
 

@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawFortImage.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MissionFortPacket, MissionFortPacketReads, MissionFortPacketHooks 등 형식이 있다.
 namespace netstorm::o {
 // 원본동적stack예약은wire보다3바이트크며그tail도ff로보존한다.
 struct MissionFortPacket {

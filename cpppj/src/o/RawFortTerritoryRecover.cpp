@@ -3,7 +3,9 @@
 #include <array>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 WriteFortTerritoryRecords, RecoverFortTerritory 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: TerritoryAssert.
 namespace {
 constexpr std::uint32_t kTerritoryBytes=120; //004bd600이NULL입력이라도일반writer에전달하는고정길이다.
 constexpr std::size_t kTerritoryCount=20; //004b5ec0이모든6BYTE기록의flags를앞에서부터확인하는개수다.

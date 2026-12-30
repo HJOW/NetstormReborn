@@ -94,6 +94,7 @@ $Headless = Join-Path $GhidraDir 'support\analyzeHeadless.bat'
 # Ghidra 설정과 캐시는 Git 제외 경로에 둔다 (run_decomp.ps1 과 같음)
 $SettingsDir = Join-Path $Root 'extracted\ghidra-settings'
 $CacheDir = Join-Path $Root 'extracted\ghidra-cache'
+# Ghidra의 설정과 캐시 폴더가 없으면 만든다.
 foreach ($dir in @($SettingsDir, $CacheDir)) {
     if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
 }

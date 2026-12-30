@@ -13,6 +13,7 @@ function need(callback) { if (typeof callback !== 'function') throw new Error('C
 function text(bytes) {
     const end = bytes.indexOf(0);
     if (end < 0) throw new RangeError('Chat 서식의 실제 NUL 물리 없음');
+    // NUL 앞까지의 바이트를 문자로 이어 붙인다.
     let result = ''; for (let index = 0; index < end; index += 1) result += String.fromCharCode(bytes[index]); return result;
 }
 // 원문 부정 문자 클래스는 ~ 와 CR/TAB/LF/space 만 제외하고 VT/FF·비ASCII 는 허용한다.

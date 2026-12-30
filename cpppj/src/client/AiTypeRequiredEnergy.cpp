@@ -3,6 +3,7 @@
 #include "o/RawTypeRequiredEnergy.h"
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 BindAiTypeRequiredEnergy 함수가 있다.
 namespace netstorm::client {
 // 같은 현재 TYPE/실제 보호 AST이며 기존 이름처럼 requiredEnergy를 새로 복제하지 않는다.
 std::function<std::string(std::uint32_t)> BindAiTypeRequiredEnergy(const GameAssets& assets,std::span<const o::RiftTypeRecord> currentTypes) {

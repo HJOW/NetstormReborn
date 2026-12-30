@@ -17,6 +17,7 @@ std::uint32_t CdPlayerWord(std::span<const std::uint8_t> row,std::uint32_t offse
     return value;
 }
 }
+// CD 판본의 전투 종료 앞단으로, 1~8번 Player 기록을 순서대로 진단한다.
 void RunCdBattleCompletionPrefix(const BattleCompletionGlobals& globals,const BattleCompletionFrameGlobals& frame,
     const BattleCompletionHooks& playerHooks,const BattleCompletionFrameHooks& frameHooks) {
     for (std::uint32_t owner=1;owner<kInitializedPlayerCount;++owner) { // CD 원문은 메뉴에서도1..8 기록을 순서대로 진단한다.

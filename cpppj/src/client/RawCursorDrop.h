@@ -3,6 +3,7 @@
 #include "client/Sound.h"
 #include "o/RawConstructionLocal.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CursorDropState, CursorDropHooks, RawCursorDrop 형식이 있다.
 namespace netstorm::client {
 // 원본 커서 전역의 논리 상태다. GUI/기록 핸들은 호스트 포인터가 아닌 호출자가 관리하는 식별값이다.
 struct CursorDropState {

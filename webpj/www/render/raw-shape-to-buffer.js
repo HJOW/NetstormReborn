@@ -32,10 +32,15 @@ export function createShapeToBufferState({ zoom = 65536, addTypeHotspot = false,
 
 // 004a7db0 의 현재 plain/mapped 및 파생 가상 그림 캡처이다. 파생 분배는 현재 소비자가 state 로 공급한다. (2026-11-09 WB04-E199)
 export class RawShapeToBuffer {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // TYPE 별 배치 모양 자료를 조회하는 표이다.
     #shapes;
+    // ShapeToBuffer 처리가 쓰는 SHP 자료 저장소다.
     #database;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
 
     // 같은 판본/로딩 순서의 TYPE 와 SHP 를 읽기 전용으로 참조하며 창이나 장치를 만들지 않는다. (2026-11-09 WB04-E199)

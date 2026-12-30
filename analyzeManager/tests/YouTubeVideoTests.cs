@@ -1,3 +1,4 @@
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 YouTubeVideoTests 형식이 있다.
 namespace Netstorm.AnalyzeManager.Tests;
 
 /// <summary>YouTube 주소·시각 해석과 광고 관련 판정을 네트워크 없이 검사한다.</summary>

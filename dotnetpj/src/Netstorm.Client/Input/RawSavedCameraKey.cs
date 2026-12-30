@@ -1,6 +1,7 @@
 using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 SavedCameraKeyHooks, RawSavedCameraKey 형식이 있다.
 namespace Netstorm.Client.Input;
 
 // 숫자 키의 저장 카메라10칸은 Tab의 최근 배치5칸과 독립인 장기 전역이다.
@@ -55,6 +56,7 @@ public static class RawSavedCameraKey
     public static void InitializeSavedCameraPositions(SavedCameraPositions saved)
     {
         ArgumentNullException.ThrowIfNull(saved);
+        // 저장 카메라 위치를 모두 미저장 표시 좌표로 초기화한다.
         for (int index = 0; index < saved.Points.Length; index++) saved.Points[index] = new(-10000f, -10000f);
     }
 

@@ -1,5 +1,6 @@
 using Netstorm.Client.Host;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 UserDataIsolationTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 시험 격리가 실제 사용자 폴더 쓰기를 막는지 고정한다. 2026-12-16 DN-ISO-1b에서 추가했다.

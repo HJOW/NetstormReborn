@@ -4,6 +4,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionAiLiveCreateTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 미션 시작의 실제 AI 생성 live 결선과 brain 행 대조를 검사하는 클래스다. 2026-11-19 0.639에서 R4-5 미션 시작 CreateAiBrains live 연결용으로 추가했고 0.640에서 live 초기 갱신·시작 흐름 검사를 이었다.
@@ -459,6 +460,7 @@ public sealed class HostSessionAiLiveCreateTests
     [Fact]
     public void MissionDifficultyAddsHighEnemyBonusesOnlyToEnemies()
     {
+        // 상대가 동맹인 경우와 적인 경우를 각각 검사한다.
         foreach (bool ally in new[] { false, true })
         {
             var (session, players, types, definitions) = NewSyntheticScene();

@@ -5,6 +5,7 @@
 #include <cstdio>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: VortexDisplaySink.
 namespace {
 // Renderer와 같은 호출순서의 변경표를 기록하는 검사 출력 경계다.
 struct VortexDisplaySink final : SquidDisplaySink {

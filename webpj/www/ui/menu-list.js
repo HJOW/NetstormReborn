@@ -254,6 +254,7 @@ export class MenuList {
     draw(surface, resources) {
         const bounds = this.bounds();
         const clip = clipRect(bounds, surface.bounds);
+        // 지정 사각형에 원본 Gump 배경 질감을 그리는 함수다.
         const background = (rect, flags, passClip) => {
             const passes = planGumpBackground(rect, passClip, resources.textureMetrics.width, resources.textureMetrics.height, flags);
             drawGumpBackground(surface, resources.texture, passes, resources.shadeMaps);

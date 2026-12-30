@@ -7,7 +7,7 @@ using Netstorm.Core.Original;
 // 메뉴가 선택한 현재 사제의 기도 명령과 605 진행의 실제 연결을 검증한다.
 namespace Netstorm.Client.Tests;
 
-// H-1f1b21e 잔여 중 메뉴 명령·605 진행 몫을 검사한다. 2026-12-02 H-1f1b21e에서 추가됐다.
+// 메뉴 명령·605 진행을 검사한다. 2026-12-02 H-1f1b21e(잔여 몫)에서 추가됐다.
 public sealed partial class HostPriestWorldLiveTests
 {
     /// <summary>기도 설치 전에는 605가 기존 부모·명시 실패를 유지하고 설치 뒤에는 실제 Tick으로 간다. 2026-12-02 H-1f1b21e에서 추가됐다.</summary>
@@ -73,6 +73,7 @@ public sealed partial class HostPriestWorldLiveTests
         session.Gameplay.Authority.Boss = true;
         // 실제 게임처럼 서버 소유 사제로 두어야 내용물 생성의 Form 전송 단언을 통과한다.
         int parent = PlacePriest(session, scene.Types, 0, 0);
+        // 기도 처리 시험에서 사제에게 지정하는 생성 대상 타입이다.
         const uint kind = 168;
         BinaryPrimitives.WriteUInt32LittleEndian(session.Pool.AllocatedBytes(parent)[42..], kind);
         uint pray = unchecked((uint)(definitions[(int)kind - 70].Number("praytime") ?? 0));

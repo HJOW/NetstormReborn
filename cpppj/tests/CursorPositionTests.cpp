@@ -4,7 +4,9 @@
 
 using namespace netstorm::test::rawscene;
 using namespace netstorm::client;
+// 커서 미리보기 검사 도구의 네임스페이스를 짧게 부르는 별칭이다.
 namespace preview=netstorm::test::cursorpreview;
+// 이 파일 안에서만 쓰는 도우미다: Column, PositionScene.
 namespace {
 // 독립 단독 입력18개의 열 순서다. 원문 DWORD를 산술 없이 비트로 읽는다.
 enum Column : std::size_t { Operation,MouseX,MouseY,HotX,HotY,Width,Height,CameraX,CameraY,Snap,OldX,OldY,Lock,Legal,ActivateMutation,CreateMutation,InputX,InputY };

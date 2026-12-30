@@ -5,6 +5,7 @@
 #include "o/RawAiBuildSearch.h"
 #include "o/SpStore.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiBridgeStrategyGlobals, AiBridgeStrategyLog, AiBridgeStrategyHooks 등 형식이 있다.
 namespace netstorm::o {
 // 같은 현재 전역을 각 원본 조회 위치에서 읽는다.
 struct AiBridgeStrategyGlobals {
@@ -16,6 +17,7 @@ struct AiBridgeStrategyGlobals {
 };
 // 이미 복원된 실제 월드/계획/경로 하위와 현재 장치 경계만 연결한다.
 enum class AiBridgeStrategyLog { Requeued,Abandoned,Trying }; //기존간헐천의재등록/포기/시도세원본문구다.
+// AI 다리 전략이 기술 부모 조회 등 게임 월드에 접근할 때 쓰는 외부 함수 묶음이다.
 struct AiBridgeStrategyHooks {
     std::function<Sid(std::uint32_t)> technology; //0048fc90의현재owner기술부모다.
     std::function<void(std::uint32_t,Sid)> refresh; //0040fcb0의현재다리재고스캔/보충이다.

@@ -4,6 +4,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ClientHostGame 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // R5-4c2 생산 덱 부착용 실제 호스트 장치다.
@@ -33,7 +34,7 @@ public sealed partial class ClientHostGame
     }
 
     /// <summary>미션 진입에 생산 덱 틀을 만들고 실제 HUD 왼쪽에 부착해 그린다.</summary>
-    /// <remarks>2026-11-26 1.079에서 R5-4c2용으로 추가했다. 근거: cpppj RawProductionControls.cpp 184~186행의 예산/격자/배경 생성과 UberRootGump.cpp 86행의 생산 공장 부착, HudDock.cpp의 왼쪽 도킹이다. 격자 내용물 populatation·유지·입력·음향·동기화 본체는 R6/R11에서 잇는다. DN-MP-01 우클릭 메뉴 표시는 이 틀의 HELP 포인터로 검증한다.</remarks>
+    /// <remarks>2026-11-26 1.079에서 R5-4c2용으로 추가했다. 근거: cpppj RawProductionControls.cpp 184~186행의 예산/격자/배경 생성과 UberRootGump.cpp 86행의 생산 공장 부착, HudDock.cpp의 왼쪽 도킹이다. DN-MP-01 우클릭 메뉴 표시는 이 틀의 HELP 포인터로 검증한다.</remarks>
     private void EnsureMissionProductionDeck()
     {
         if (CurrentNativeMissionHud() is { } native)
@@ -154,6 +155,7 @@ public sealed partial class ClientHostGame
         var menus = _htmlMenus ?? throw new InvalidOperationException("생산 정보의 실제 메뉴 없음");
         var startup = _startup ?? throw new InvalidOperationException("생산 정보의 실제 설정 없음");
         var types = _surfaceGlobals.Storage.Types;
+        // 원문 바이트 문자열을 해독해 현재 언어로 번역한다.
         string TranslateBytes(string value) => TranslateNativeChatText(ExtendedText.DecodeDisplayText(Encoding.Latin1.GetBytes(value)));
         return HostProductionAbout.Open(session, AssetTables.Definitions, menus, item, point, affordable, new()
         {

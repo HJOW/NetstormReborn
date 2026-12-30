@@ -317,6 +317,7 @@ def check_view(executable, root):
             'sound_off_on_preserves_view': True, 'menu_resets_camera': True, 'reload_initializes_view': True}
 
 
+# 실행 파일과 원본 폴더를 받아 소리·음악 창 검사를 하는 진입점이다.
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--exe', type=Path, default=ROOT / 'cpppj/build/bin/Release/Netstorm.exe')

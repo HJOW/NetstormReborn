@@ -11,6 +11,7 @@ import { parseFort } from '../../webpj/www/assets/fort.js';
 
 // 고정 파일을 읽어 영역0의 객체를 TYPE·소유자 목록으로 만든다(위치는 놓은 곳이 달라 비교하지 않는다).
 const types = createFortTypes(realCaptureAssets().table);
+// 고정 Fort 파일을 읽어 영역 0 객체의 타입:소유자 문자열을 정렬해 돌려준다.
 function objects(name) {
     const fort = parseFort(new Uint8Array(fs.readFileSync(fileURLToPath(new URL('./fixtures/original-editor-2790/' + name, import.meta.url)))), types);
     return fort.territories[0].chunks.flatMap(chunk => chunk.objects.map(object => `${object.type}:${object.owner}`)).sort();

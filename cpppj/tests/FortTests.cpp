@@ -10,6 +10,7 @@
 #include <vector>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: TestTypes, StoredType.
 namespace {
 // 형식 오류가 예외로 보고되는지 검사한다.
 bool Throws(const std::function<void()>& operation) {

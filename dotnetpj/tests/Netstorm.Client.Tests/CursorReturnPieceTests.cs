@@ -32,6 +32,7 @@ public sealed class CursorReturnPieceTests
             BinaryPrimitives.WriteUInt32LittleEndian(raw, 0x11010000); raw[10] = (byte)v[9]; raw[11] = 4;
             // 각 외부 사건을 원본 관측의 십진수와 슬롯 16진수로 기록한다.
             void Event(string letter, params uint[] values) => events.Add(letter + string.Concat(values.Select(n => ":" + n.ToString(CultureInfo.InvariantCulture))));
+            // 외부 호출의 이름과 인수를 기록 문자열로 남긴다.
             string Hex() => Convert.ToHexString(pool.Slot(born)).ToLowerInvariant();
             var contained = new RawContainedCreate(pool, containedState, new ContainedCreateHooks
             {

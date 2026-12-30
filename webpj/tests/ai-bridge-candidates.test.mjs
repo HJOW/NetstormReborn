@@ -59,6 +59,7 @@ class CandidateScene {
         put(this.memory.bytes(this.token), 0x6a4, numbers[4]);
         // 원본 관측 도구와 같은 입력 지도만 행·열 순서로 구성한다.
         for (let cy = 0; cy < 256; cy += 1) {
+            // 행의 칸마다 모드에 따라 표면 존재를 정한다.
             for (let cx = 0; cx < 256; cx += 1) {
                 let present = mode !== 0 && (mode !== 4 || (cx === x && cy === y));
                 if (mode === 3) present = (cx + cy) % 3 !== 0;
@@ -112,6 +113,7 @@ test('AI 다리 시작점: 실제 PE 399행의 같은 거리 동률/분수 경�
         const mode = Number(row[0]);
         // 원본 관측의 현재 지도 입력만 행 순서로 구성한다(비대칭 지형/점유로 X/Y 전도를 검출한다).
         for (let y = 0; y < 256; y += 1) {
+            // 행의 칸마다 모드에 따른 표면과 spot 값을 설치한다.
             for (let x = 0; x < 256; x += 1) {
                 const at = y * 256 + x;
                 scene.surfaces[at] = mode && (mode !== 3 || (x + 3 * y) % 5 !== 0) ? 50 : 0;

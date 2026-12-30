@@ -24,6 +24,7 @@ function read(bytes, at) {
 
 // 지정 DWORD 의 네 BYTE 에만 쓴다(인접 필드 보존). (2026-11-11 WB04-E282)
 function put(bytes, at, value) {
+    // 값을 리틀 엔디언 네 바이트로 나누어 쓴다.
     for (let index = 0; index < 4; index += 1) bytes[at + index] = (value >>> (index * 8)) & 255;
 }
 

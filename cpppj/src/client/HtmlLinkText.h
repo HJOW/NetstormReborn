@@ -2,6 +2,7 @@
 #pragma once
 #include "client/HtmlTextParser.h"
 #include <vector>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 HtmlLinkTextState 형식이 있다.
 namespace netstorm::client {
 // 0046bfc0의 +10 현재 쓰기 포인터를 호스트 토큰+바이트 위치로 표현한다.
 struct HtmlLinkTextState {

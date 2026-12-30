@@ -4,6 +4,7 @@
 // 0.901에서 RU-1 실제 owner 조립용으로 추가됐다.
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 ClientSurfaceGlobals 형식이 있다.
 namespace Netstorm.Client;
 
 /// <summary>첫 World/Host 전에 같은 실제 Client 장치만 설치하는 Root 첫 장치 묶음이다.</summary>

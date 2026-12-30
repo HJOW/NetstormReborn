@@ -5,6 +5,7 @@
 #include <cstdio>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CannonScene.
 namespace {
 // 원본 결과를 계산하지 않고 보존된 독립 행만 읽는다.
 const std::vector<std::vector<std::string>>& Rows() { static const auto rows=LoadFixture(NETSTORM_CANNON_FIRE_FIXTURE).rows;return rows; }

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { MenuGump, MenuGumpNode, MenuGumpState, MenuGumpItem, bindMenuGumpFrame, MENU_ITEM_CAPACITY, CONTROLLED_MENU_CAPACITY } from '../www/ui/menu-gump.js';
 import { menuScene, only } from './menu-gump-support.mjs';
 
+// 장식 메뉴, 가로 배치, 가로 확장을 나타내는 메뉴 플래그 값이다.
 const FANCY = 0x800000; const HORIZONTAL = 0x40000; const EXPAND_WIDTH = 0x80000;
 
 test('기본 저장소: 항목 40칸·표 20칸·선택 -1·float32 배열과 항목 0x3c바이트 필드를 가진다', () => {
@@ -25,6 +26,7 @@ test('기본 저장소: 항목 40칸·표 20칸·선택 -1·float32 배열과 �
 
 test('생성자/노드 검증: 두 조회 경계가 필수이고 기본/파생 주소가 같은 노드만 허용한다', () => {
     const s = menuScene();
+    // node와 baseNode 조회를 하나씩 빼고 MenuGump 생성자가 거부하는지 확인한다.
     for (const missing of ['node', 'baseNode']) { const hooks = { ...s.hooks }; delete hooks[missing]; assert.throws(() => new MenuGump(s.create, s.state, s.lifetime, hooks), /저장소 필요/, missing); }
     assert.throws(() => s.menu.setWidth(99, 1), /메뉴 공유 저장소 없음/); assert.throws(() => s.menu.setWidth(0, 1), /메뉴 공유 저장소 없음/);
     // 복사본을 돌려주는 기본 조회는 거부한다.
@@ -156,6 +158,7 @@ test('idle: NaN 비교는 확장 분기로 들어가고 Push/Pop 경계가 없�
     s.menu.idle(2); assert.equal(s.menuNode.expanding, 1); assert.deepEqual(s.log, [['push', 2], ['pop', 2]]);
     // plain float 비교이므로 NaN 폭 목표는 폭 설정을 생략하고, NaN 현재 높이는 높이 설정을 생략한다.
     assert.equal(s.menuNode.baseWidth, 50); assert.equal(s.menuNode.baseHeight, 40);
+    // push나 pop 훅이 없으면 확장 중 idle이 부작용 없이 거부하는지 확인한다.
     for (const omit of ['push', 'pop']) { const t = menuScene({ omit: [omit] }); Object.assign(t.menuNode, { expanding: 1, targetWidth: 90, targetHeight: 90 }); assert.throws(() => t.menu.idle(2), /Push\/Pop 경계 필요/, omit); assert.deepEqual(t.log, []); }
 });
 
@@ -190,6 +193,7 @@ test('attachCurrent/attachObjectCurrent: 현재 메뉴를 float32 좌표로 가�
     s.log.length = 0; s.state.index = 1; s.state.entries[1] = 2; s.menu.attachObjectCurrent(1, 4, -6); assert.deepEqual(s.log, [['attachObject', 2, 1, 4, -6, s.create.entries[0], 0]]);
     // 현재 메뉴가 없거나 경계가 없으면 칸을 바꾸기 전에 거부한다.
     s.state.index = 0; assert.throws(() => s.menu.attachCurrent(1, 1, 0), /메뉴 공유 저장소 없음/);
+    // attach 계열 훅이 없으면 controlled 스택을 바꾸지 않고 거부하는지 확인한다.
     for (const omit of ['attach', 'attachObject']) { const t = menuScene({ omit: [omit] }); t.state.entries[1] = 2; t.state.index = 1; assert.throws(() => (omit === 'attach' ? t.menu.attachCurrent(1, 1, 0) : t.menu.attachObjectCurrent(1, 1, 1)), /Attach 경계 필요/, omit); assert.equal(t.state.index, 1); assert.equal(t.state.entries[1], 2); }
 });
 

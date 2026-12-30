@@ -6,6 +6,7 @@
 #include <map>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: InputCount, InputFloat, TableHex.
 namespace {
 // 원본 실행기에 전달한 독립 카운터 입력을 같은 DWORD로 준비한다. 기대 결과를 계산하지 않는다.
 std::uint32_t InputCount(std::size_t index,std::size_t kind) { return static_cast<std::uint32_t>((index+1)*(0x1020304U+kind*17U)); }

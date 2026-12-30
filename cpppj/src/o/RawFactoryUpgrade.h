@@ -4,6 +4,7 @@
 #include "o/SquidProcess.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FactoryUpgradeState, FactoryUpgradeHooks, RawFactoryUpgrade 형식이 있다.
 namespace netstorm::o {
 // 원본 각 호출 지점에서 다시 읽는 전역의 참조다.
 struct FactoryUpgradeState {

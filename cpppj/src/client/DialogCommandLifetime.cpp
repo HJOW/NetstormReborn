@@ -2,6 +2,7 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 FireDialogCommand 함수가 있다.
 namespace netstorm::client {
 // 예약 콜백이 다른 페이지를 만들거나 메타를 바꾸어도 선택 당시 값과 원래 부모를 보존한다.
 void FireDialogCommand(std::uint32_t parent,DialogExitCommandState selected,

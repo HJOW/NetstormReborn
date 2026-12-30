@@ -8,6 +8,7 @@
 #include <span>
 
 namespace netstorm::o { // Gameplay/Storage가 같은 주소를 pin하는 작은 게임 데이터 owner다.
+// 게임 보조 전역과 타입 사용 256바이트를 소유하는 데이터 저장 클래스이다.
 class RawGameAuxState {
 public:
     std::int32_t& DudeProviderIndex() { return dudeProviderIndex_; } //0055a4fc의 현재 공급원 순환 DWORD이며 Session 생성/반납으로 지우지 않는다.

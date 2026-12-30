@@ -37,6 +37,7 @@ const throws = (action) => {
 };
 // 빈 188칸 TYPE 레코드 표와 장부이다(cpppj RiftTypeRecord 기본값·SquidPostPopState). (2026-11-07 WB04-D5b)
 const emptyTypes = (count = 188) => Array.from({ length: count }, () => ({ cost: 0, maxHitPoints: 0, flags1: 0, flags2: 0 }));
+// 로컬 소유자와 AI 부착 배열을 가진 장부를 만든다.
 const books = (localOwner = 0) => ({ localOwner, aiAttached: new Array(9).fill(false) });
 // 분산 배열의 물리 순서 Adler-32 이다(cpppj PoolsAdler). (2026-11-07 WB04-D5b)
 const poolsAdler = (store) => adler32(dwordBytes(Array.from(store.pools())));
@@ -204,6 +205,7 @@ test('ScrambledSpStore: 왕복과 입력 거부', () => {
     assert.ok(!store.initialized);
     // 세 값과 모든 소유자가 서로 간섭하지 않는다.
     for (let owner = 0; owner < 9; owner += 1) store.set(owner, (0x80000001 + owner * 0x01010101) >>> 0);
+    // 소유자 9명의 저장 값이 서로 섞이지 않는지 확인한다.
     for (let owner = 0; owner < 9; owner += 1) assert.equal(store.get(owner), (0x80000001 + owner * 0x01010101) >>> 0);
     store.set(4, 0xffffffff);
     assert.equal(store.get(4), 0xffffffff);

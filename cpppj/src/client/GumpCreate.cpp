@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpCreate 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: kPatchVtable.
 namespace {
 // 판본별 기본 Gump 가상 표 주소와 등록 생략/초기 void 플래그다. raw 근거 식별자로만 쓴다.
 constexpr std::uint32_t kPatchVtable=0x50ac70,kCdVtable=0x5048a8,kUnregistered=0x100000,kVoid=8;

@@ -9,6 +9,7 @@ GumpCreateNode& CurrentNode(const std::function<GumpCreateNode*(std::uint32_t)>&
     if (!node) throw std::logic_error("현재 Gump serial의 실제 주소 조회 누락");auto* value=node(token);if (!value) throw std::out_of_range("현재 Gump serial의 생존 노드 누락");return *value;
 }
 }
+// 루트를 뺀 Gump 슬롯에서 serial이 같고 죽지 않은 토큰을 찾아 돌려준다.
 std::uint32_t FindCurrentGumpSerial(std::span<const std::uint32_t> entries,std::uint32_t serial,const std::function<GumpCreateNode*(std::uint32_t)>& node) {
     if (entries.size()<kGumpRegistryCapacity) throw std::invalid_argument("현재 Gump serial의 실제1000슬롯 누락");
     for (std::size_t index=1;index<kGumpRegistryCapacity;++index) { //루트0칸은 생략하고 각 현재 슬롯을 앞에서부터 조회한다.
@@ -16,6 +17,7 @@ std::uint32_t FindCurrentGumpSerial(std::span<const std::uint32_t> entries,std::
     }
     return 0;
 }
+// SP 표시 Gump를 찾아 같은 위치에 다시 부착해 앞으로 올린다.
 void RefreshStormPowerGump(std::span<const std::uint32_t> entries,std::uint32_t serial,const StormPowerRefreshHooks& hooks) {
     const auto token=FindCurrentGumpSerial(entries,serial,hooks.node);if (!token) return;
     auto& current=CurrentNode(hooks.node,token);const auto depth=current.depth;

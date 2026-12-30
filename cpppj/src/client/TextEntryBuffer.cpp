@@ -7,13 +7,16 @@
 #include <limits>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 TextEntryBuffer 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Signed, Add, Subtract 등.
 namespace {
 constexpr std::uint32_t kBufferVtable=0x00508da8,kInitialData=0x800,kOffsetBytes=0x200; // 원본의 가상표/기본본문/줄표할당 크기다.
 // 실제signedDWORD의하위비트를유지한다.
 std::int32_t Signed(std::uint32_t value) { return std::bit_cast<std::int32_t>(value); }
 // ADD/SUB의하위DWORD만남겨호스트signed넘침을피한다.
 std::int32_t Add(std::int32_t a,std::int32_t b) { return Signed(std::uint32_t(a)+std::uint32_t(b)); }
+// 두 32비트 값을 부호 없는 뺄셈으로 계산해 넘침이 감기는 signed 차를 돌려준다.
 std::int32_t Subtract(std::int32_t a,std::int32_t b) { return Signed(std::uint32_t(a)-std::uint32_t(b)); }
 // 원시주소는부호확장하지않고32BIT에서합산한다.
 std::uint32_t Address(std::uint32_t base,std::int32_t offset) { return base+std::uint32_t(offset); }

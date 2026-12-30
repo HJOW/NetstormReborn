@@ -111,6 +111,7 @@ export function describeAiPriestPlan(plan) { return `priest spots=${plan.refused
 export class AiPriestGuard {
     // 게임 시각 조회, 세션이 공급하는 경계, 수치다.
     #now; #hooks; #weights;
+    // 게임 시각 공급원, 세션 훅, 안전 판단 수치를 받아 보관한다.
     constructor(now, hooks, weights = AI_PRIEST_SAFETY_WEIGHTS) { this.#now = need(now); this.#hooks = hooks; this.#weights = weights; }
     // 개선 전략 AI의 사제일 때만 계획을 돌려준다. (2026-12-29 E3064)
     #find(token, priest) { const plan = need(this.#hooks.plan)(token); return plan && priest && need(this.#hooks.priest)(priest) ? plan : null; }

@@ -26,6 +26,7 @@ const VORTEX_TABLES = Object.freeze([0x5196f0, 0x519860, 0x5197a8, 0x519918]);
 function readDword(raw, offset) {
     return (raw[offset] | (raw[offset + 1] << 8) | (raw[offset + 2] << 16) | (raw[offset + 3] << 24)) >>> 0;
 }
+// value 의 네 바이트를 낮은 비트부터 raw 에 쓴다.
 function writeDword(raw, offset, value) {
     // 지정한 네 BYTE 만 낮은 비트부터 기록한다.
     for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
@@ -33,11 +34,14 @@ function writeDword(raw, offset, value) {
 
 // 외부 효과 뒤의 현재 단정도 좌표를 읽는다(NaN payload 보존). (2026-11-08 WB04-E79)
 const view = new DataView(new ArrayBuffer(4));
+// 외부 효과 뒤의 현재 float 좌표를 비트 그대로 읽는다.
 function position(raw, offset) {
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }
 
+// 신전의 소유자 변경을 Player 기록·섬·지역에 반영하는 클래스이다.
 export class RawVortexOwner {
     // 같은 풀, 공통 Owner(SquidOwner), 공유 Player 9기록, 별도 추가 목록, revision 보유 객체, 외부 효과 훅이다.
     #pool;
@@ -65,6 +69,7 @@ export class RawVortexOwner {
 
     // 다른 월드의 분배기를 연결하지 않도록 같은 풀과 9기록 저장소를 제공한다. (2026-11-08 WB04-E79)
     get pool() { return this.#pool; }
+    // 현재 9개 Player 기록 저장소를 크기 확인 뒤 돌려준다.
     get records() {
         const current = typeof this.#players === 'function' ? this.#players() : this.#players;
         if (!(current instanceof Uint8Array) || current.length !== (PLAYER_LAST + 1) * PLAYER_STRIDE) throw new TypeError('신전 Owner의 실제 현재9 Player 크기 오류');

@@ -87,6 +87,7 @@ public sealed partial class ClientHostGame
             int y = top + row;
             if (y < 0 || y >= height) continue;
             ReadOnlySpan<byte> line = file.Slice(bits + (imageHeight - 1 - row) * stride, imageWidth);
+            // 비트맵 한 행의 열을 화면 안에서만 옮긴다.
             for (int column = 0; column < imageWidth; column++)
             {
                 int x = left + column;
@@ -130,7 +131,9 @@ public sealed partial class ClientHostGame
         // 덮임만큼 흰색을 섞는다.
         void Blend((byte[] Coverage, int Width, int Height) line, int top)
         {
+            // 글자 줄의 행을 돌며 덮임 값을 화면에 섞는다.
             for (int row = 0; row < line.Height; row++)
+                // 글자 줄의 열을 돌며 덮인 화소를 흰색과 섞는다.
                 for (int column = 0; column < line.Width; column++)
                 {
                     int level = line.Coverage[row * line.Width + column], px = x + column, py = top + row;
@@ -187,6 +190,7 @@ public sealed partial class ClientHostGame
         foreach ((int left, int top, int size) in line.Ink)
         {
             int start = Math.Max(0, x + left), end = Math.Min(width, x + left + size);
+            // 화면 안에 걸친 행에 흰색 가로 막대를 채운다.
             for (int row = Math.Max(0, y + top); row < Math.Min(height, y + top + size) && start < end; row++) Array.Fill(pixels, Color.White, row * width + start, end - start);
         }
     }
@@ -249,28 +253,46 @@ public sealed partial class ClientHostGame
     [StructLayout(LayoutKind.Sequential)]
     private struct BitmapInfoHeader
     {
+        /// <summary>BITMAPINFOHEADER의 구조체 크기와 그림 폭·높이다.</summary>
         public int Size, Width, Height;
+        /// <summary>색 평면 수와 화소당 비트 수다.</summary>
         public short Planes, BitCount;
+        /// <summary>압축 방식, 그림 바이트 수, 해상도, 색 수다.</summary>
         public int Compression, SizeImage, XPelsPerMeter, YPelsPerMeter, ColorsUsed, ColorsImportant;
     }
 
     /// <summary>글자 영역 크기다.</summary>
     [StructLayout(LayoutKind.Sequential)]
+    /// <summary>GDI가 글자 영역의 폭과 높이를 돌려주는 구조체다.</summary>
     private struct Size { public int Width, Height; }
 
+    /// <summary>창의 화면 DC를 얻는 Win32 함수다.</summary>
     [DllImport("user32.dll")] private static extern nint GetDC(nint window);
+    /// <summary>GetDC로 얻은 DC를 반납하는 Win32 함수다.</summary>
     [DllImport("user32.dll")] private static extern int ReleaseDC(nint window, nint dc);
+    /// <summary>지정한 DC와 호환되는 메모리 DC를 만드는 GDI 함수다.</summary>
     [DllImport("gdi32.dll")] private static extern nint CreateCompatibleDC(nint dc);
+    /// <summary>메모리 DC를 삭제하는 GDI 함수다.</summary>
     [DllImport("gdi32.dll")] private static extern int DeleteDC(nint dc);
+    /// <summary>직접 접근할 수 있는 비트맵을 만드는 GDI 함수다.</summary>
     [DllImport("gdi32.dll")] private static extern nint CreateDIBSection(nint dc, ref BitmapInfoHeader info, uint usage, out nint bits, nint section, uint offset);
+    /// <summary>지정한 속성의 글꼴을 만드는 GDI 함수다.</summary>
     [DllImport("gdi32.dll", CharSet = CharSet.Unicode)] private static extern nint CreateFontW(int height, int width, int escapement, int orientation, int weight,
         uint italic, uint underline, uint strikeOut, uint charSet, uint outputPrecision, uint clipPrecision, uint quality, uint pitchAndFamily, string face);
+    /// <summary>DPI 같은 장치의 성능 값을 조회하는 GDI 함수다.</summary>
     [DllImport("gdi32.dll")] private static extern int GetDeviceCaps(nint dc, int index);
+    /// <summary>DC에 GDI 객체를 선택하고 이전 객체를 돌려주는 함수다.</summary>
     [DllImport("gdi32.dll")] private static extern nint SelectObject(nint dc, nint handle);
+    /// <summary>GDI 객체를 삭제하는 함수다.</summary>
     [DllImport("gdi32.dll")] private static extern int DeleteObject(nint handle);
+    /// <summary>글자 배경을 칠할지 투명하게 둘지 정하는 GDI 함수다.</summary>
     [DllImport("gdi32.dll")] private static extern int SetBkMode(nint dc, int mode);
+    /// <summary>DC의 글자 색을 정하는 GDI 함수다.</summary>
     [DllImport("gdi32.dll")] private static extern uint SetTextColor(nint dc, uint color);
+    /// <summary>문자열이 현재 글꼴로 차지하는 크기를 재는 GDI 함수다.</summary>
     [DllImport("gdi32.dll", CharSet = CharSet.Unicode)] private static extern int GetTextExtentPoint32W(nint dc, string text, int count, out Size size);
+    /// <summary>DC의 지정 위치에 문자열을 그리는 GDI 함수다.</summary>
     [DllImport("gdi32.dll", CharSet = CharSet.Unicode)] private static extern int TextOutW(nint dc, int x, int y, string text, int count);
+    /// <summary>밀린 GDI 그리기를 모두 반영해 비트맵 화소를 읽을 수 있게 한다.</summary>
     [DllImport("gdi32.dll")] private static extern int GdiFlush();
 }

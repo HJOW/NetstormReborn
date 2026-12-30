@@ -10,7 +10,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawTempleRitual 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: TempleNeed, TempleRaw, Read 등.
 namespace {
 template<class F> F TempleNeed(const F& function) { if (!function) throw std::logic_error("의식 helper의 선택된 실제 장치 미연결");return function; } // 도달한 장치만 복사해 호출 중 자신의 연결 교체에도 수명을 유지한다.
 std::span<std::uint8_t> TempleRaw(SidPool& pool,Sid sid) { const auto bytes=pool.Slot(sid);return {const_cast<std::uint8_t*>(bytes.data()),bytes.size()}; } // PATCH 진단/HP/Count 복귀 뒤에도 같은 물리 슬롯을 쓴다.

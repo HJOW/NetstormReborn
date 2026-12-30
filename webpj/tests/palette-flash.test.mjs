@@ -16,6 +16,7 @@ const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'palett
 // fixture 의 double 바이트를 little endian 으로 복원한다(NaN/무한대도 원본 저장 값을 유지). (2026-11-13 WB04-E376)
 function readDouble(hex) {
     const view = new DataView(new ArrayBuffer(8));
+    // 16진 문자열의 8바이트를 차례로 써서 little endian double로 읽을 준비를 한다.
     for (let index = 0; index < 8; index += 1) view.setUint8(index, parseInt(hex.slice(index * 2, index * 2 + 2), 16));
     return view.getFloat64(0, true);
 }
@@ -32,12 +33,14 @@ function sameDouble(actual, expected) {
 // RGBQUAD 배열을 메모리 순서(blue, green, red, reserved)의 소문자 hex 로 바꾼다. 빈 배열은 '-' 이다. (2026-11-13 WB04-E376)
 function colorHex(colors, count) {
     let hex = '';
+    // 색마다 blue, green, red, reserved 순서의 16진 문자열을 이어 붙인다.
     for (let index = 0; index < count; index += 1) hex += [colors[index].blue, colors[index].green, colors[index].red, colors[index].reserved].map((value) => value.toString(16).padStart(2, '0')).join('');
     return hex === '' ? '-' : hex;
 }
 
 // byte hex 를 부분 팔레트의 메모리 배치(blue, green, red, reserved)로 읽는다. (2026-11-13 WB04-E376)
 function readColors(hex, colors, offset, count) {
+    // 16진 문자열을 8자씩 끊어 부분 팔레트 색 항목으로 읽어 넣는다.
     for (let index = 0; index < count; index += 1) {
         const at = index * 8;
         const [blue, green, red, reserved] = [0, 2, 4, 6].map((delta) => parseInt(hex.slice(at + delta, at + delta + 2), 16));
@@ -70,6 +73,7 @@ test('PaletteFlash: 원본 10.78 번개 256행의 초기화·진행·중단 결�
             fullScreen: () => fullScreen,
             readPalette: (first, size, destination) => {
                 assert.ok(first === state.start && size === state.count);
+                // 가짜 팔레트에서 요청 범위의 색을 복사해 돌려준다.
                 for (let index = 0; index < size; index += 1) destination[index] = { ...palette[first + index] };
                 reads += 1;
             },
@@ -133,6 +137,7 @@ test('PaletteFlash: 화면 모드는 매 프레임 다시 읽고 정지한 게�
     const flash = new PaletteFlash(state, {
         wallSeconds: () => wall,
         fullScreen: () => full,
+        // 팔레트 읽기 훅이 고정 색으로 목적 배열을 채운다.
         readPalette: (first, count, destination) => { for (let index = 0; index < count; index += 1) destination[index] = { blue: 30, green: 20, red: 10, reserved: 99 }; },
         applyPalette: () => { writes += 1; },
         restorePalette: () => { restores += 1; },
@@ -177,7 +182,9 @@ test('PaletteFlash: 중단은 효과 도중 새로 읽은 최신 저장 팔레�
     const flash = new PaletteFlash(state, {
         wallSeconds: () => wall,
         fullScreen: () => true,
+        // 읽기 훅이 현재 화면에 표시 중인 색을 복사해 돌려준다.
         readPalette: (first, count, destination) => { for (let index = 0; index < count; index += 1) destination[index] = { ...screen.shown[first + index] }; },
+        // 적용 훅이 받은 색을 화면의 해당 범위에 덮어쓴다.
         applyPalette: (first, count, colors) => { for (let index = 0; index < count; index += 1) screen.shown[first + index] = { ...colors[index] }; },
         restorePalette: () => { restores += 1; screen.shown = screen.saved.map((color) => ({ ...color })); },
     });
@@ -198,6 +205,7 @@ test('PaletteFlash: 불완전한 장치 묶음과 부분 팔레트 범위 밖의
     const complete = { wallSeconds: () => 0, fullScreen: () => false, readPalette: () => {}, applyPalette: () => {}, restorePalette: () => {} };
     assert.throws(() => new PaletteFlash(new PaletteFlashState(), {}), TypeError);
     assert.throws(() => new PaletteFlash(new PaletteFlashState(), null), TypeError);
+    // 필수 훅을 하나씩 빼면 PaletteFlash 생성이 TypeError를 내는지 확인한다.
     for (const name of Object.keys(complete)) assert.throws(() => new PaletteFlash(new PaletteFlashState(), { ...complete, [name]: undefined }), TypeError, name);
     assert.throws(() => new PaletteFlash(new PaletteFlashState({ start: 255, count: 2 }), complete), RangeError);
     assert.throws(() => new PaletteFlash(new PaletteFlashState({ start: 257, count: 0 }), complete), RangeError);
@@ -207,6 +215,7 @@ test('PaletteFlash: 불완전한 장치 묶음과 부분 팔레트 범위 밖의
 });
 
 test('PaletteFlash: 밝기는 signed 32비트 덧셈으로 255 에서 제한하고 음수는 byte 로 감기며 offset 0 은 목표 색을 채우고 예약 바이트를 보존한다', () => {
+    // 주어진 offset과 색으로 번개 팔레트를 한 번 실행해 결과를 얻는 도우미이다.
     const run = (offset, color, solid = { blue: 1, green: 2, red: 3, reserved: 4 }) => {
         const state = new PaletteFlashState({ start: 0, count: 1, offset, duration: 1, solid });
         const flash = new PaletteFlash(state, {

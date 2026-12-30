@@ -27,6 +27,7 @@ std::vector<std::uint8_t> AiDebugBytes(std::string_view text) { // 이 새 검�
 }
 template<class F> bool AiFails(F operation) { try { operation(); }catch (const std::exception&) { return true; }return false; } //선택된미연결/잘못된물리는명시실패여야한다.
 void AiEvent(std::string& trace,std::string value) { if (!trace.empty()) trace+=';';trace+=value; } //원문효과의순서만직렬화한다.
+// AI 디버그 메뉴 시험에 쓰는 Player 행과 교체 전후 본문 버퍼를 담는다.
 struct MenuInput {
     std::vector<std::uint8_t> player=std::vector<std::uint8_t>(180),first=std::vector<std::uint8_t>(0xb08,0xa5),second=std::vector<std::uint8_t>(0xb08,0x5a); //독립Player한행과교체전후의정상본문이다.
     std::map<std::uint32_t,std::uint32_t> debug; // 원문실제7주소에대한현재입력값이다.

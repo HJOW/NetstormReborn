@@ -5,6 +5,7 @@
 #include "o/CanonDecoder.h"
 #include "o/SpStore.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiBridgePlacement, RawAiBridgeSearch 형식이 있다.
 namespace netstorm::o {
 //0040f880/0040f910이 읽는 배치 후보16BYTE의 호스트 표현이다.
 struct AiBridgePlacement {

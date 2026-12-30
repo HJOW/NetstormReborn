@@ -39,6 +39,7 @@ export function readCppLanReplayInput(folder) {
         const snapshots = {};
         // 서로 다른 두 관측 시점을 합치거나 시계 차이를 삭제하지 않는다.
         const labels = manifest.labels?.[role] ?? DEFAULT_LABELS; // 역할마다 실제로 남긴 관측 시점이다.
+        // 역할이 남긴 관측 시점마다 덤프를 읽어 해시와 주요 값이 manifest와 같은지 검증한다.
         for (const label of labels) {
             const bytes = gunzipSync(read(role + '.' + label + '.tsv.gz')), dump = parseSessionDump(bytes.toString('utf8')), expected = source[label];
             if (replayInputHash(bytes) !== expected.sha256 || bytes.length !== expected.bytes || dump.rows.get('edition')[1] !== 'originals' || dump.rows.get('world')[1] !== '1') throw new Error('C++ 재생 입력의 실행별 Session 불일치');

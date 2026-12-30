@@ -3,7 +3,7 @@
 namespace Netstorm.Core.Original;
 
 // 지상 검색 모듈을 담는 네임스페이스다. 2026-12-10 R6-live4c19 지상 검색 본체 이식에서 추가됐다.
-// 근거: cpppj o/RawGunGroundTarget.h/.cpp의 RawGunGroundTarget이다. 세션 결선은 R6 후속에서 잇는다.
+// 근거: cpppj o/RawGunGroundTarget.h/.cpp의 RawGunGroundTarget이다.
 
 // 원문 각 조회 위치에서 다시 읽는 현재 값이다.
 public sealed class GunGroundTargetGlobals

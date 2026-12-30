@@ -117,6 +117,7 @@ public static class NativeLoginPacketReceivers
         ArgumentNullException.ThrowIfNull(challenge);
         if (server || playerKnown == 0 || sender is < 1 or > 8 || !challengeMode || battleMode) return false;
         if (challenge.Current == 0 || owner < 1 || owner >= RawChallengeState.ParticipantCount) return false;
+        // 버퍼의 지정 위치에서 32비트 값을 읽는다.
         static uint Read(ReadOnlySpan<byte> bytes, int at) => System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(bytes[at..]);
         ReadOnlySpan<byte> own = challenge.Participant(owner).Span;
         // active·ready·master와 실제 master 통지를 모두 마친 경우만 해당한다.
@@ -127,6 +128,7 @@ public static class NativeLoginPacketReceivers
         ReadOnlySpan<byte> remote = challenge.Participant(peer).Span;
         if ((Read(remote, 0x64) & 3u) != 3u || Read(remote, 0xa4) != battle || Read(remote, 0xa8) + 1 != sender) return false;
         if (frame.Length < 4) return false;
+        // 패킷 머리의 2바이트 길이 필드를 읽는다.
         static int Length(ReadOnlySpan<byte> bytes, int at) => bytes[at + 2] | (bytes[at + 3] << 8);
         if (Length(frame, 0) != frame.Length) return false;
         if (frame[1] == 0x27) return true;

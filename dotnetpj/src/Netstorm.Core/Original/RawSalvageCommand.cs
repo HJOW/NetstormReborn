@@ -1,6 +1,7 @@
 // 회수 요청 44c420·일반 삭제 송신 4437c0·54h 수신 4436f0의 순서를 보존한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SalvageCommandState, SalvageCommandHooks, RawSalvageCommand 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 회수 명령 모듈을 담는 네임스페이스다. 2026-12-02 H-1f1b21b2에서 추가됐다.
@@ -69,6 +70,7 @@ public sealed class RawSalvageCommand
     /// <summary>44c420: 제단 반복 조회와 현재 회수 금지 조건이다.</summary>
     public void Request(uint number)
     {
+        // SID를 따라 회수 요청을 차례로 처리하며 삭제 중인 객체에서 멈춘다.
         while (number != 0)
         {
             if (number >= (uint)_pool.Capacity || number > 65535) throw new ArgumentOutOfRangeException(nameof(number), "회수 요청 SID 물리 범위");

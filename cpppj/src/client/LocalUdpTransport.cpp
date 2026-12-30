@@ -50,6 +50,7 @@ struct CallGuard {
     ~CallGuard() { --count; } //예외복귀에서도대여를반납한다.
 };
 }
+// UDP 연결 하나의 상태와 주소를 담는 노드 구조체이다.
 struct LocalUdpTransport::Node {
     o::PacketConnection connection; //같은sender12/깊이/주소/닫힘을실제분배기가읽고쓴다.
     std::array<std::uint8_t,kCapacity> input; //Native초기ff뒤수신이덮은BYTE만다음오류통지에서도유지한다.

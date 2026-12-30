@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BuildParticleGradient, MergeParticleGradients, BuildFieryTailPalette 등 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Range, SortKey.
 namespace {
 // 원본 RGB 정규화 double과 최근접/선택 초기 거리, 0 임계값 대체, 마지막 선택 여유다.
 constexpr double kRgbUnit=std::bit_cast<double>(std::uint64_t{0x3f70101010101010}),

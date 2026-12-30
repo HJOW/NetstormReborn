@@ -71,6 +71,7 @@ test('모드 SP 사본: 음수·소수·부호0·uint32 경계에서 지갑과 �
 // 비유한 내부 상태는 사본 정규화로 숨기지 않는다.
 test('모드 SP 사본: NaN·양/음 무한대는 명시 오류이며 조회 뒤 지갑 복구 불필요', () => {
     const { host, session } = makeHost();
+    // SP가 NaN이나 무한대이면 스냅샷 생성이 invalidArgument로 실패하는지 확인한다.
     for (const raw of [NaN, Infinity, -Infinity]) {
         session.sp = () => raw;
         assert.throws(() => host.snapshot(), error => error.code === 'invalidArgument' && /유한/u.test(error.message));
@@ -81,6 +82,7 @@ test('모드 SP 사본: NaN·양/음 무한대는 명시 오류이며 조회 뒤
 // 정규화는 호스트 읽기에만 적용한다. 외부에서 들어오는 공개 상태는 여전히 엄격하다.
 test('모드 외부 SP 상태: 음수·소수·상한 초과를 계속 거부한다', () => {
     const { host } = makeHost();
+    // 음수·소수·32비트 초과 SP를 담은 스냅샷은 검증에서 거부되는지 확인한다.
     for (const raw of [-1, 0.75, 4294967296]) {
         const snapshot = host.snapshot(); snapshot.players[0].stormPower = raw;
         assert.throws(() => validateModSnapshot(snapshot), error => error.code === 'invalidArgument');

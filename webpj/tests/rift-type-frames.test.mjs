@@ -11,7 +11,9 @@ import { readRows } from './raw-support.mjs';
 import { FrameCodeTable } from '../www/assets/terrain-tiles.js';
 import { parseTypeDefinition } from '../www/assets/type-table.js';
 
+// 원본 x86 관측 행 전체이며 fixture 가 없으면 null 이다.
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'original-x86.tsv'));
+// 원본 관측 행 중 프레임 코드 검색 행만 모은다.
 const frameRows = rows ? rows.filter((row) => row[0].startsWith('FrameFind')) : null;
 
 // 16진수 문자열의 4바이트 코드 배열을 FrameCodeTable 입력으로 만든다. (2026-11-10 WB04-E266)

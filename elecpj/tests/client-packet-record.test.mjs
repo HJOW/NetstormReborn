@@ -27,6 +27,7 @@ test('disabled도 실제 주소/송신자를 먼저 읽지만 본문/프레임/U
 });
 
 test('IPC 출처/ID/필드/폭/경로 거부는 실제 파일 장치 선택보다 먼저 실패한다',(t)=>{
+    // 신뢰되지 않거나 잘못된 요청들이 파일 장치를 고르기 전에 거부되는지 확인한다.
     const s=scope(t);let selected=0;const handler=makeClientPacketRecordHandler({getFiles:()=>{selected++;return new ClientPacketRecordFiles(s.user);},isTrustedSender:(event)=>event.trusted});for(const [trusted,args] of [[false,[{op:'close',id:ID}]],[true,[]],[true,[{op:'close',id:ID,path:'escape'}]],[true,[{op:'open',id:ID,name:'x:ads'}]],[true,[{op:'open',id:ID,name:'NUL.txt'}]],[true,[{op:'open',id:ID,name:'..'}]],[true,[{op:'close',id:{}}]],[true,[{op:'close',id:'../escape'}]],[true,[{op:'write',id:ID,record:{...input(),packet:new Uint8Array(MAX_PACKET_BYTES+1)}}]],[true,[{op:'write',id:ID,record:{...input(),sender:0x80000000}}]]]){const event={trusted};handler(event,...args);assert.equal(event.returnValue.ok,false);}assert.equal(selected,0);assert.equal(fs.existsSync(s.user),false);
 });
 

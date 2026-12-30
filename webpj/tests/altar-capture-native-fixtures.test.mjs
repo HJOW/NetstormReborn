@@ -21,6 +21,7 @@ test('altar-capture 원본 1824행: 제단 캡처의 메타데이터·전체 픽
     const baseFrame = assets.table.definitions[ALTAR - 70].baseFrame;
     const pool = clientPool(); const maps = buildStandardOwnerColorMaps(ALTAR, 82); const tokens = new Uint32Array(188); tokens[ALTAR] = 1;
     const failures = []; let count = 0;
+    // 제단 캡처 관측의 각 행을 돌며 같은 조건의 원시 객체를 그려 원본 결과와 대조한다.
     for (const [index, line] of lines.entries()) {
         const row = line.split('\t'); assert.equal(row.length, 9, `행 ${index}`); assert.equal(row[5], row[7]); assert.equal(row[6], row[8]);
         const frame = Number(row[0]), owner = Number(row[1]), color = Number(row[2]), zoom = Number(row[3]) | 0, extra = Number(row[4]);

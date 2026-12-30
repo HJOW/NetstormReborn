@@ -1,3 +1,4 @@
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ProductionTintRemapTests 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>생산 창(덱) 항목의 어둡게·빨갛게 색 변환표 테스트 (원본 FUN_0043c010 규칙)</summary>

@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 BridgeCell, BridgePattern, BridgePatternCatalog 형식이 있다.
 namespace Netstorm.Core.Bridges;
 
 /// <summary>다리 조각 모양의 한 칸: 방향 글자와 변형 번호 (bridge.type 클러스터 "J01" = 글자 J, 변형 1)</summary>
@@ -54,6 +55,7 @@ public sealed class BridgePattern
             {
                 throw new ArgumentException($"조각 {index} 의 {y}행 칸 수가 다릅니다");
             }
+            // 조각 한 행의 칸 문자를 읽어 다리 칸 배열을 채운다.
             for (int x = 0; x < Width; x++)
             {
                 string token = tokens[y][x];

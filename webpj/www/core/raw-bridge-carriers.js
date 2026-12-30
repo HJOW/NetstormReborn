@@ -30,10 +30,12 @@ const NO_POINT = Object.freeze({ x: -10000, y: -10000 });
 
 // 정렬되지 않은 DWORD 와 float 읽기, CRT _ftol(하위 DWORD, 범위 밖 0)이다. (2026-11-08 WB04-E46)
 const floatView = new DataView(new ArrayBuffer(4));
+// raw 의 offset 위치 DWORD 를 float 로 해석해 돌려준다.
 function floatOf(raw, offset) {
     floatView.setUint32(0, (raw[offset] | (raw[offset + 1] << 8) | (raw[offset + 2] << 16) | (raw[offset + 3] << 24)) >>> 0, true);
     return floatView.getFloat32(0, true);
 }
+// CRT _ftol 처럼 0 쪽으로 절삭한 하위 32비트를 돌려주며 범위 밖은 0 이다.
 function ftol(value) {
     if (!Number.isFinite(value) || value < -9223372036854775808 || value >= 9223372036854775808) return 0;
     return Math.trunc(value) | 0;
@@ -50,14 +52,23 @@ function need(device) {
 
 // 위험한 다리 위 이동체 대피 실행기이다. 사용: new RawBridgeCarriers(pool, hash, types, () => boss, () => checking, () => priestType, () => rainWalkerType, () => avoidLife, hooks).
 export class RawBridgeCarriers {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 주변 대상을 검색할 때 쓰는 해시 지도이다.
     #hash;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 경로 이동 판단에 읽는 boss 전역 상태이다.
     #boss;
+    // 다리 위 이동체 처리에서 진단 검사를 켤지 알려 주는 값이다.
     #checking;
+    // 사제 TYPE 을 가려 내기 위한 조회값이다.
     #priest;
+    // rainWalker TYPE 을 가려 내기 위한 조회값이다.
     #rainWalker;
+    // 대피할 때 위험 지역을 피하도록 하는 avoidLife 설정이다.
     #avoidLife;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 판본/타입 크기를 검증하며 구성 자체는 현재 전역/슬롯을 쓰지 않는다.

@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ArcherPrefixStop, ArcherScene.
 namespace {
 // 복원계산으로기대값을만들지않고저장된원본출력만읽는다.
 const std::vector<std::vector<std::string>>& ArcherRows() { static const auto rows=LoadFixture(NETSTORM_GUNARCHER_FIXTURE).rows;return rows; }
@@ -23,6 +24,7 @@ struct ArcherScene {
     std::array<std::uint8_t,4> output{};
     // row/events: 현재독립입력과실제같은경계인자/순서다.
     const std::vector<std::string>* row{};
+    // 실행 중 발생한 경계 호출의 인자와 순서를 담는 기록이다.
     std::vector<std::string> events;
     // patch: 판본별frame/raw폭을선택한다.
     bool patch;

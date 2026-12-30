@@ -1,5 +1,6 @@
 using Netstorm.Client.Input;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ClientHostGame 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>메타 서버가 보내는 메뉴(길드·관리자·공지)의 입력창과 송신을 잇는다.</summary>

@@ -3,6 +3,7 @@
 #include "o/RawFenceTarget.h"
 #include <optional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GunBlockerState, GunBlockerHooks, RawGunBlocker 형식이 있다.
 namespace netstorm::o {
 // TYPE 초기화가 전체 번호를 순회해 만든 두 최대 탐색 거리와 현재 스톤 타워 번호다.
 struct GunBlockerState {

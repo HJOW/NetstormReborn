@@ -3,6 +3,7 @@
 #include "o/SidPool.h"
 #include "o/SquidHash.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MinimapRasterState, RawMinimapRaster 형식이 있다.
 namespace netstorm::o {
 // 10.78 미니맵 셀 그림이 매 호출에서 읽는 실제 전역이다.
 struct MinimapRasterState {

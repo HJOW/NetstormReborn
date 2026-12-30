@@ -1,6 +1,7 @@
 // 네 다리 전략의 실제 연결 판정·무작위 시작점·빈 사각형·재시도 기한이다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiBridgePlanning 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 다리 계획 모듈을 담는 네임스페이스다. 2026-11-25 R4-5b 다리 계획 이식에서 추가됐다.

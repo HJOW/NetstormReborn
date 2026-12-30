@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawContentParentNotice.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CarrierContentNoticeState, CarrierContentNoticeHooks, RawCarrierContentNotice 형식이 있다.
 namespace netstorm::o {
 // 해당 원본 읽기 위치에서 같은 전역을 다시 읽는 참조다.
 struct CarrierContentNoticeState {

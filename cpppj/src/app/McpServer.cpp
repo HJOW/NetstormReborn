@@ -44,6 +44,7 @@ Json Tool(const char* name, const char* description, Json properties, Json requi
 Json Envelope(const Json& id, Json result) { Json response; response.Set("jsonrpc", "2.0").Set("id", id).Set("result", std::move(result)); return response; }
 }
 
+// 바이트 열을 Base64 문자열로 바꿔 돌려준다. MCP 응답에 이진 자료를 담을 때 쓴다.
 std::string McpBase64(std::span<const std::uint8_t> bytes) {
     static constexpr char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     std::string out;
@@ -80,7 +81,7 @@ Json McpProtocol::ToolsList() {
     tools.Push(Tool("netstorm_record_start", "화면 프레임(인덱스 PNG 순번 파일)과 게임 소리(WAV, 프로세스 루프백)를 사용자 Captures 폴더에 녹화하기 시작한다.", std::move(recordProperties)));
     Json stopProperties; stopProperties.Set("mux", Property("boolean", "true이고 ffmpeg가 있으면 영상과 소리를 recording.mp4로 합친다."));
     tools.Push(Tool("netstorm_record_stop", "녹화를 끝내고 폴더/프레임 수/소리 통계를 돌려준다. manifest.json과 frames.ffconcat도 만든다.", std::move(stopProperties)));
-    // 2026-12-29 CP-MCP-1~4: AI가 화면 그림 없이 창을 닫고 플레이하기 위한 조회·클릭 도구다. 네 판본의 이름과 응답이 같다.
+    // AI가 화면 그림 없이 창을 닫고 플레이하기 위한 조회·클릭 도구다. 네 판본의 이름과 응답이 같다. (2026-12-29 CP-MCP-1~4)
     tools.Push(Tool("netstorm_dialog", "떠 있는 메시지 창을 위에서부터 돌려준다. open(창이 있는지), pausesGame(그 창 때문에 게임이 멈췄는지), gamePaused, dialogs[]의 id·title·text·buttons[](index, label, key, enabled)를 담는다. key는 언어와 무관하다. 게임 상태를 바꾸지 않는다.", Json::MakeObject()));
     Json clickProperties;
     clickProperties.Set("id", Property("integer", "창 번호(netstorm_dialog의 id). 생략하면 맨 위의 창이다.")).Set("index", Property("integer", "단추 번호(0부터). index, label, key 중 하나만 넣는다.")).Set("label", Property("string", "단추에 보이는 글자.")).Set("key", Property("string", "언어와 무관한 단추 이름.")).Set("wait_frames", Property("integer", "누른 뒤 기다릴 프레임 수(기본 3)."));
@@ -162,7 +163,9 @@ std::optional<Json> McpProtocol::Handle(const Json& message, const Enqueue& enqu
     return Error(id, -32601, "Method not found: " + method);
 }
 
+// MCP 서버를 기본 상태로 만든다. stdin 읽기는 Start를 불러야 시작한다.
 McpServer::McpServer() = default;
+// 서버를 정리하며 stdin에서 블록된 읽기 스레드는 분리해 프로세스 종료에 맡긴다.
 McpServer::~McpServer() {
     if (reader_.joinable()) reader_.detach(); // stdin 읽기는 블록되어 있으므로 프로세스 종료에 맡긴다.
 }
@@ -199,6 +202,7 @@ void McpServer::ReadLoop() {
         const auto parsed = Json::Parse(line);
         if (!parsed) { Send(McpProtocol::Error(Json(), -32700, "Parse error")); return; }
         const auto enqueue = [this](McpToolCall call) { const std::lock_guard lock(queueMutex_); queue_.push_back(std::move(call)); };
+        // JSON-RPC 일괄 요청의 항목을 하나씩 처리하고 응답이 있으면 보낸다.
         if (parsed->IsArray()) { for (const auto& item : parsed->Items()) if (const auto reply = protocol_.Handle(item, enqueue)) Send(*reply); return; }
         if (const auto reply = protocol_.Handle(*parsed, enqueue)) Send(*reply);
     };
@@ -244,6 +248,7 @@ std::vector<std::uint8_t> McpServer::ScreenPng(client::Client& client) const {
     const std::uint8_t* pixels = screen.Lock();
     std::array<std::uint8_t, 768> palette{};
     const auto colors = screen.Palette();
+    // 화면 팔레트 256색을 PNG용 RGB 바이트 배열로 옮긴다.
     for (std::size_t index = 0; index < 256 && index < colors.size(); ++index) { palette[index * 3] = colors[index].red; palette[index * 3 + 1] = colors[index].green; palette[index * 3 + 2] = colors[index].blue; }
     std::vector<std::uint8_t> png;
     try { png = platform::EncodePngIndexed(width, height, pitch, {pixels, static_cast<std::size_t>(pitch) * height}, palette); } catch (...) { screen.Unlock(); throw; }
@@ -271,6 +276,7 @@ Json McpServer::StartRecording(client::Client& client, const Json& arguments) {
         const auto now = std::time(nullptr); std::tm local{}; localtime_s(&local, &now);
         char text[40]; std::strftime(text, sizeof(text), "recording-%Y%m%d-%H%M%S", &local); name = text;
     }
+    // 녹화 이름의 글자를 하나씩 검사해 허용하지 않는 글자가 있으면 오류를 돌려준다.
     for (const char ch : name) if (!(std::isalnum(static_cast<unsigned char>(ch)) || ch == '-' || ch == '_')) return info.Set("error", "name은 영문/숫자/-/_만 허용합니다");
     const auto base = client.UserData() ? client.UserData()->Captures() : std::filesystem::temp_directory_path() / "netstorm-captures"; // 5차 저장 정책: 설치 폴더가 아닌 사용자 Captures다.
     platform::FrameRecorderOptions options;
@@ -358,7 +364,7 @@ std::vector<std::pair<std::string, std::string>> McpServer::BeforeInput(client::
             else if (call.name == "netstorm_report") Send(McpProtocol::TextResult(call.id, client.Menu() ? client.Menu()->Report(call.arguments["camera_only"].AsBool()) : std::string("메뉴 없음")));
             else if (call.name == "netstorm_watch_bridge") { if(!netstorm::client::SetBridgeRecoveryWatch(call.arguments["sid"]))Send(McpProtocol::TextResult(call.id,"sid는 정수0..65535여야 합니다",true));else Send(McpProtocol::TextResult(call.id,netstorm::client::BridgeRecoveryDiagnostics().Dump())); } // 게임 객체를 바꾸지 않는 관측 설정만 수행한다.
             else if (call.name == "netstorm_screenshot") { McpPending pending; pending.call = std::move(call); pending.screenshot = true; pending.completeFrame = frame; pending_.push_back(std::move(pending)); }
-            else if (call.name == "netstorm_dialog" || call.name == "netstorm_dialog_click" || call.name == "netstorm_view" || call.name == "netstorm_placement_candidates") { // 2026-12-29 CP-MCP-1~4의 조회와 창 클릭이다.
+            else if (call.name == "netstorm_dialog" || call.name == "netstorm_dialog_click" || call.name == "netstorm_view" || call.name == "netstorm_placement_candidates") { // 조회와 창 클릭이다. (2026-12-29 CP-MCP-1~4)
                 auto* menu = client.Menu(); const auto& arguments = call.arguments;
                 if (!menu) { Send(McpProtocol::TextResult(call.id, "아직 메뉴가 없습니다", true)); continue; }
                 if (call.name == "netstorm_dialog") Send(McpProtocol::TextResult(call.id, menu->McpDialog().Dump()));
@@ -419,6 +425,7 @@ void McpServer::AfterFrame(client::Client& client) {
             const std::uint8_t* pixels = screen.Lock();
             std::array<std::uint8_t, 768> palette{};
             const auto colors = screen.Palette();
+            // 화면 팔레트 256색을 PNG용 RGB 바이트 배열로 옮긴다.
             for (std::size_t index = 0; index < 256 && index < colors.size(); ++index) { palette[index * 3] = colors[index].red; palette[index * 3 + 1] = colors[index].green; palette[index * 3 + 2] = colors[index].blue; }
             const auto composed=screen.TitleLayer().Visible() ? screen.ColorFrame():std::vector<std::uint32_t>{}; // 게임 화면은 기존 인덱스 PNG를 유지한다.
             recorder_.Offer(width, height, pitch, {pixels, static_cast<std::size_t>(pitch) * height}, palette, now,composed);

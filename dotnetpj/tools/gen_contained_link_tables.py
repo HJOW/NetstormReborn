@@ -32,6 +32,7 @@ def parse_notices(text):
     """허용 목록 두 배열의 (table, entry) 쌍을 순서대로 읽는다."""
     patch, cd = [], []
     current = None
+    # 텍스트 줄을 읽으며 패치판·CD판 알림 표 가운데 현재 표를 고른다.
     for line in text.splitlines():
         if "kPatchContentNotices" in line:
             current = patch
@@ -47,6 +48,7 @@ def parse_notices(text):
 def parse_forms(text):
     """네 Form 생성자 주소 두 줄을 읽는다."""
     patch, cd = [], []
+    # 각 줄에서 패치판과 CD판 Form 생성자 주소 배열을 뽑는다.
     for line in text.splitlines():
         match = re.match(r".*kPatchForms\{([0-9a-fA-FxU, ]+)\}.*", line)
         if match:
@@ -72,6 +74,7 @@ def render(patch_forms, cd_forms, patch, cd):
     lines.append("public static class ContainedLinkTables")
     lines.append("{")
 
+    # 주소 배열 하나를 C# uint 배열 선언으로 출력 줄에 더하는 함수이다.
     def array(name, values):
         items = ", ".join(f"0x{v:08x}u" for v in values)
         lines.append(f"    /// <summary>원문 {name} 주소 표다. 2026-11-07 F2d 포함 링크 이식에서 추가됐다.</summary>")
@@ -80,10 +83,12 @@ def render(patch_forms, cd_forms, patch, cd):
     array("PatchForms", patch_forms)
     array("CdForms", cd_forms)
 
+    # (표, 항목) 주소 쌍 목록을 C# 배열 선언으로 출력하는 함수이다.
     def entries(name, pairs):
         lines.append(f"    /// <summary>원문 {name} 허용 목록이다. 2026-11-07 F2d 포함 링크 이식에서 추가됐다.</summary>")
         lines.append(f"    public static readonly ContentNoticeEntry[] {name} =")
         lines.append("    [")
+        # 주소 쌍마다 ContentNoticeEntry 생성 줄을 만든다.
         for table, entry in pairs:
             lines.append(f"        new(0x{table:08x}u, 0x{entry:08x}u),")
         lines.append("    ];")
@@ -94,6 +99,7 @@ def render(patch_forms, cd_forms, patch, cd):
     return "\n".join(lines) + "\n"
 
 
+# 원본 목록을 읽어 C# 자료 파일을 생성하며 --check면 일치 여부만 확인한다.
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")

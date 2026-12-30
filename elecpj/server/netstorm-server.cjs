@@ -7,8 +7,11 @@
 //       실행 중 표준 입력에 stop(또는 quit) 한 줄을 넣거나 Ctrl+C로 끝낸다. 먼저 `npm --prefix elecpj run build:host`로 서버 번들을 만든다.
 // (2026-12-23 E2987, AGENTS elecpj 19차 · EL-15-01~03에서 추가, 2026-12-25 E3014 EL-15-06에서 배포판 경로·Node 버전 확인을 더함)
 'use strict';
+// 기록 파일을 읽고 쓰는 Node 파일 시스템 모듈이다.
 const fs = require('node:fs');
+// 경로 처리를 위한 Node 모듈이다.
 const path = require('node:path');
+// 단독 실행 서버의 콘솔 명령을 줄 단위로 읽는 모듈이다.
 const readline = require('node:readline');
 const { LocalRootService } = require('../main/local-root-service.js'); // 내장 서버와 같은 임시 설정·worker·존재 IPC 소유자다.
 const { REPO_ROOT, userDataRoot } = require('../main/app-paths.js'); // 저장소 위치와 AGENTS 5차 사용자 자료 루트 규칙이다.
@@ -132,6 +135,7 @@ async function main(argv, { stdout = process.stdout, stderr = process.stderr, st
     }
     const code = await done;
     lines.close();
+    // 종료 신호에 걸었던 처리기를 모두 해제한다.
     for (const name of signals) process.off(name, onSignal);
     return code;
 }

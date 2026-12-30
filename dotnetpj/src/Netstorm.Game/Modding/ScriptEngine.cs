@@ -3,6 +3,7 @@ using System.Buffers;
 using System.Runtime.InteropServices;
 using System.Text;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ScriptEngineLimits, ScriptEvaluation, ScriptModule 등 형식이 있다.
 namespace Netstorm.Client.Host.Modding;
 
 /// <summary>엔진 하나에 거는 자원 한도다. 기본값은 모드 계약의 한도와 같다.</summary>

@@ -11,6 +11,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 시험들이 함께 쓰는 도우미의 네임스페이스다. 이 파일에는 DudeAssets, DudeSink, SpawnScene 형식이 있다.
 namespace netstorm::test::dudespace {
 // 양판본 보호 자산을 한 번씩 읽어 검사 장면의 현재 자료를 공급한다.
 struct DudeAssets {

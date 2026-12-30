@@ -14,6 +14,7 @@ import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
 const SLOW_MS = 5000; // 이보다 오래 걸리면 지연으로 보고 살아 있는 프로세스를 기록한다.
 const directory = path.resolve(process.argv[2]), output = path.resolve(process.argv[3]), count = Number(process.argv[4] ?? 20);
 fs.mkdirSync(output); // 앞 결과를 덮지 않게 새 폴더만 받는다.
+// 종료에 걸린 시간 표본을 모으는 배열이다.
 const samples = [];
 
 // OS 자식 조회 도중에도 Node가 창 닫힘·CDP 분리·exit를 관측할 수 있도록 별도 비동기 프로세스로 실행한다.
@@ -38,6 +39,7 @@ Get-CimInstance Win32_Process -Filter "Name='Netstorm.exe' AND (ProcessId=$owner
 // 미션 앞에 뜨는 첫 안내 창을 실제 마우스로 닫고, 미션 세계가 만들어져 브리핑이 뜰 때까지 기다린다.
 async function enterWorld(page) {
     const deadline = Date.now() + 60000;
+    // 월드에 들어갈 때까지 최대 60초 동안 대화창의 단추를 확인하며 눌러 진행한다.
     while (Date.now() < deadline) {
         const state = await page.evaluate(() => {
             const app = window.netstorm, label = app._mainMenu?.dialog?.buttons?.at(-1)?.label;
@@ -54,6 +56,7 @@ async function enterWorld(page) {
 
 // 표본마다 새 프로필로 켜서 정상 종료를 요청하고 시간을 잰다.
 for (let index = 1; index <= count; index += 1) {
+    // 새 프로필로 배포본을 켜고 메뉴와 임무 중 어디서 종료할지 번갈아 정한 표본이다.
     const session = await launchPackagedTest(directory, path.join(output, 'user-' + index)), page = await session.firstWindow(), sample = { index, place: index % 2 ? 'menu' : 'mission' };
     try {
         await enterMainMenu(page);

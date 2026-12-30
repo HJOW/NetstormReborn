@@ -47,6 +47,7 @@ void ClosePending(ConnectionState& state,std::int32_t id,const ConnectionHooks& 
     if (id<0 && id>-32) { auto& slot=PendingSlot(state,id);if (slot) { Need(hooks.close)(slot);slot=0;--state.pendingCount; } }
     if (std::bit_cast<std::int32_t>(state.pendingCount)<1) Assert(hooks,"numPending >= 1",1191);
 }
+// 대기 중인 연결을 모두 닫고 칸을 비운다.
 void CloseAllPending(ConnectionState& state,const ConnectionHooks& hooks) {
     for (auto& slot:state.pending) if (slot) { Need(hooks.close)(slot);slot=0; } //원문은0칸도닫고개수를별도수정하지않는다.
 }

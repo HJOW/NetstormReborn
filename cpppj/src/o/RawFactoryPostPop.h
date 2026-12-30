@@ -5,6 +5,7 @@
 #include "o/RawSquidFinder.h"
 #include "o/RawSquidLevel.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FactoryPostPopTypes, FactoryPostPopHooks, RawFactoryPostPop 형식이 있다.
 namespace netstorm::o {
 class SquidFrame;
 // 원본이 직접 읽는 타입 번호와 권한은 기존 자산 상태의 boss·목록과 함께 사용한다.

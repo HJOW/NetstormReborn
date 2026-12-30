@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawGunTarget.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FenceCreateHooks, RawFenceMarkerCreate, RawFenceShieldCreate 형식이 있다.
 namespace netstorm::o {
 //같은 실제 월드의 생성/통지/소유자/Pop 소비자다. 선택 시 누락을 거부한다.
 struct FenceCreateHooks {

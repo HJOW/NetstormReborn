@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFortObjectLoad 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Put, Add, Required.
 namespace {
 // 공통 raw 타입/WORD/HP와 판본별 프레임 위치다.
 constexpr std::size_t kType=10,kWord=12,kHp=26,kPatchFrame=36,kCdFrame=34;

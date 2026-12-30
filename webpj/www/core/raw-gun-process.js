@@ -93,6 +93,7 @@ function need(hook, message) {
 
 // 원본 new(0x38)의 미초기화 padding 도 독립 대조에서 보존하도록 raw 필드를 소유한다. (2026-11-13 WB04-E359)
 export class GunProcessFields {
+    // 원본 0x38바이트 Gun 프로세스 객체를 담을 바이트 저장소를 만든다.
     constructor() {
         // 필드 접근이나 파일 읽기에 쓰는 원시 바이트이다.
         this.bytes = new Uint8Array(0x38);
@@ -165,7 +166,9 @@ export class GunProcessState {
 
     // 회전 단계의 소비 위치에서 읽는 세 TYPE 의 현재 번호이다. (2026-11-15 WB04-E561)
     readWindArcherType() { return this.sharedWindArcherType ? this.sharedWindArcherType() >>> 0 : this.windArcherType; }
+    // 현재 썬더 캐논 TYPE 번호를 공유 조회기 또는 지역 값에서 읽는다.
     readThunderCannonType() { return this.sharedThunderCannonType ? this.sharedThunderCannonType() >>> 0 : this.thunderCannonType; }
+    // 현재 레인 캐논 TYPE 번호를 공유 조회기 또는 지역 값에서 읽는다.
     readRainCannonType() { return this.sharedRainCannonType ? this.sharedRainCannonType() >>> 0 : this.rainCannonType; }
 
     // RawGunProcess 생성자가 받는 현재 값 reader 묶음을 만든다. 각 함수는 호출 때마다 이 객체의 현재 필드/공유 소유자를 읽는다. (2026-11-15 WB04-E561)
@@ -190,9 +193,13 @@ export class GunProcessState {
 
 // 원본 GunProcess 몸체를 raw 필드와 같은 풀의 자산 상태로 실행한다. (2026-11-13 WB04-E359)
 export class RawGunProcess {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 표적 검색 때 TYPE별 group 분류를 조회하는 표이다.
     #groups;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // PATCH·188칸 TYPE 표를 확인하고 group 만 복사한다. 전역과 훅은 객체보다 오래 살아야 한다. (2026-11-13 WB04-E359)
@@ -521,7 +528,9 @@ export class RawGunProcess {
 
 // 실제 Kernel 의 inner Baseprocess 를 수명/가상 메서드로 표현한다. 원본 ctor 필드 초기화와 flags 0 부착은 별도 공장이 끝낸다. (2026-11-13 WB04-E359)
 export class GunProcess extends SquidProcess {
+    // 만료 처리와 대상 목록을 실행하는 주문 효과 로직이다.
     #logic;
+    // 이 프로세스의 Kernel 57 현재 필드 저장소이다.
     #fields;
 
     // 원본 raw 필드의 소유권을 실제 Kernel 객체에 넘긴다. (2026-11-13 WB04-E359)

@@ -4,7 +4,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RefreshPlayerCore 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Signed, Read 등.
 namespace {
 constexpr std::uint32_t kStride=50,kType=10,kFlags=11,kKind=18,kListFlags=20,kOwner=34; // PATCH10.78 raw객체필드의실제위치다.
 // 선택해서도달한자식만그위치에서필수로요구한다.

@@ -12,7 +12,9 @@ import { configParseLong, findKey, getRaw } from '../www/assets/config.js';
 import { ARCHIVE_PATH, GameData, SETUP_PATH } from '../www/assets/game-data.js';
 import { configListItem } from '../www/core/raw-mission-ai-settings.js';
 
+// 원본 x86 관측 행 전체이며 fixture 가 없으면 null 이다.
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'original-x86.tsv'));
+// 원본 관측 중 Config 종류의 행만 고른 것이다.
 const configRows = rows ? rows.filter((row) => row[0] === 'Config') : null;
 
 // 같은 버퍼·키에서 키 오프셋과 원시 값이 원본 관측과 같다(missing 은 값이 없음, hex: 는 원시 바이트).

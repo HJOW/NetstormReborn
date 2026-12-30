@@ -1,3 +1,4 @@
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortContent, FortContentList, FortObject 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>내용물 목록의 한 항목이다(원본 FUN_004bd130 ↔ CD 00426dd0, cpppj <c>FortContent</c>). 읽은 뒤 바꾸지 않는 자료다.</summary>

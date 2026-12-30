@@ -117,7 +117,9 @@
 #include <dwmapi.h>
 #include <mmsystem.h>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 FrameTimerResolution, Client 형식이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: LoadingBitmapLine, LoadingLanguageFont.
 namespace {
 // 번역표의 UTF-8 로딩 문구를 시스템 ANSI 코드 페이지를 거치지 않고 GDI W 문자열로 바꾼다.
 std::wstring LoadingTextWide(std::string_view text) {
@@ -219,6 +221,7 @@ std::exception_ptr g_windowException;
 void RethrowWindowException() {
     if (g_windowException) { const auto error = std::exchange(g_windowException, nullptr); std::rethrow_exception(error); }
 }
+// 게임 창의 메시지 프로시저이며 Client에 전달하고 예외는 보관해 루프에서 다시 던진다.
 LRESULT CALLBACK WindowProcedure(HWND window, UINT message, WPARAM wParam, LPARAM lParam) {
     if (g_client) {
         try { return static_cast<LRESULT>(g_client->HandleMessage(window, message, wParam, lParam)); }
@@ -262,9 +265,12 @@ void EnableModernScreenDpi() {
 // 이 간격은 FUN_00436450 의 바쁜 대기(`벽시계 - 직전 그리기 시각 < 간격`)에서 쓰인다.
 // 후순위 F2: Sleep(1)이 약 1ms로 깨도록 Windows 타이머 해상도를 1ms로 요청하는 RAII다. 생성자가 올리고 소멸자가 되돌린다.
 struct FrameTimerResolution {
+    // Windows 타이머 해상도를 1ms로 올려 짧은 Sleep이 정확히 깨게 한다.
     FrameTimerResolution() { timeBeginPeriod(1); }
+    // 객체가 사라질 때 올려 둔 타이머 해상도를 되돌린다.
     ~FrameTimerResolution() { timeEndPeriod(1); }
 };
+// 최대 FPS에 해당하는 프레임 간격(초)을 돌려주며 0 이하면 제한 없음으로 0이다.
 double FrameIntervalSeconds(int maxFps) {
     if (maxFps > 0) {
         return 1.0 / static_cast<double>(maxFps);
@@ -428,7 +434,7 @@ int Client::Run() {
     if (!loadingBitmap_) loadingBitmap_ = LoadImageA(static_cast<HINSTANCE>(instance_), MAKEINTRESOURCEA(kLoadingBitmapResource), IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
     loadingFont_ = CreateFontA(-MulDiv(kLoadingFontPoints, GetDeviceCaps(static_cast<HDC>(windowDc_), LOGPIXELSY), 72),
         0, 0, 0, FW_NORMAL, 0, 0, 0, DEFAULT_CHARSET, OUT_TT_ONLY_PRECIS, 0, 0, FF_SWISS, "Arial");
-    // [원본] 레지스트리의 InstallMax·DiagResults 읽기는 별도 잔여다. CDDir 재귀와 다른 시작 CD 결과만 원문 위치에 기록한다.
+    // [원본] 레지스트리의 InstallMax·DiagResults는 여기서 읽지 않는다. CDDir 재귀와 다른 시작 CD 결과만 원문 위치에 기록한다.
     if (options_.edition==o::OriginalEdition::Patch1078) cdGlobals_->InitializeStartup(MakeWindowsCdPresenceHooks(&staticStrings_->FileNames())); //004392ed: 옵션/파일 해석 전에 같은 Client 캐시/경로 고리를 사용하고 별도0054db6c에 결과를 저장한다.
 
     // "init parse options"(FUN_004359f0): 설정을 시작 순서로 읽고 해석한다.
@@ -449,7 +455,7 @@ int Client::Run() {
     if (options_.edition==o::OriginalEdition::Patch1078) screen_->LoadNativePaletteFile(files_,palettePath,1); // 원문38dc0의첫4a4850도현재FILE/키/반납과clear1을사용하며9표캡처보다앞선다.
     else screen_->LoadPalette(GamePalette(files_.Read(palettePath)),options_.edition); // CD호스트의기존값형입구는별도판본으로유지한다.
     if (options_.edition==o::OriginalEdition::Patch1078) registeredMessages_.message=RegisterWindowMessageA("NETSTORMOOGABOOGA"); //00438dc0의 팔레트 뒤 원문 위치다. 서버 시작 통지도 같은 ID로 받는다.
-    // [원본] 설치 검사(GameInstalledTest)·zacket·프로토콜 검사는 아직 연결하지 않았다.
+    // [원본] 설치 검사(GameInstalledTest)·zacket·프로토콜 검사는 이 자리에서 하지 않는다.
     constexpr std::uint32_t clockEpoch=0x32c85780U; // 00461090이 time32에서 감산하는 원본 기준 초다.
     auto clockOrigin=ClientMilliseconds();std::uint32_t clockBase{}; // 고정 시각 대조는 기존0 기준·원점·최초 프레임 순서를 유지한다.
     if (!FixedClientTimeEnabled()) {

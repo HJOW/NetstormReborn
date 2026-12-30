@@ -3,7 +3,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawDudeTask 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kFallTask, kFreeOrDead.
 namespace {
 // 낙하 중 작업 교체를 막는 원본 task 번호와 현재 상태 비트다.
 constexpr std::uint32_t kFallTask=0x5105;

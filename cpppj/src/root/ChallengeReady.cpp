@@ -5,6 +5,7 @@ namespace netstorm::root { //004767c0→00450530의 같은 현재 CCh 처리기�
 using namespace challenge_detail; // 실제 입력을 제자리 수정하고 원문 공유22h/전송을 사용한다.
 void ChallengeRuntime::ReadyParticipant(std::uint32_t challenge,std::uint32_t participant,std::span<std::uint8_t> packet) {
     const auto find=[&](std::uint32_t subscriber) -> std::optional<std::uint32_t> { //0044d3b0처럼 활성 여부와 무관한0..39 첫subscriber 일치를 찾는다.
+        // 0~39번 참가자 중 subscriber가 일치하는 첫 번호를 찾는다.
         for (std::uint32_t candidate=0;candidate<40;++candidate) if (Read(Player(challenge,candidate),4)==subscriber) return candidate;return {};
     };
     const auto found=find(Read(packet,4));

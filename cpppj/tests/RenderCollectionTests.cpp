@@ -4,6 +4,7 @@
 #include "client/Renderer.h"
 #include <cstring>
 
+// 이 파일 안에서만 쓰는 도우미다: Input, CollectionScene.
 namespace {
 using namespace netstorm::test::construction;
 // 독립 관찰의 공통 입력 열 순서다. 부동소수 값도 DWORD 비트로 읽는다.

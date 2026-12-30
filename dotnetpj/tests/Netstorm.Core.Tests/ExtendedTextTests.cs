@@ -1,5 +1,6 @@
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ExtendedTextTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -56,6 +57,7 @@ public sealed class ExtendedTextTests
         // 영문 9, 한글 3자, " caf"와 é, 공백, €, ㄱ, "~r", 전각 느낌표다
         Assert.Equal(9 + 3 * 4 + 5 + 1 + 1 + 4 + 2 + 4, bytes.Length);
         Assert.Equal(ExtendedText.ExtendedTextLead, bytes[9]);
+        // 앞의 9글자가 1바이트 그대로 인코딩됐는지 확인한다.
         for (int index = 0; index < 9; index++)
         {
             Assert.Equal((byte)text[index], bytes[index]);

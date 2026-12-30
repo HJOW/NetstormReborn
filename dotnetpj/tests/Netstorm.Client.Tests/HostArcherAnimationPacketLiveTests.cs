@@ -94,6 +94,7 @@ public sealed partial class HostPriestWorldLiveTests
     {
         var game = new ClientGameplayGlobals(); RawPacketDispatch dispatch = GunDispatch(); dispatch.Version(0x32, 9, 7);
         NativeGameplayPacketReceivers.InstallArcherAnimation(game, dispatch);
+        // 궁수 애니메이션 패킷 두 종류의 등록 행이 올바른지 확인한다.
         foreach (uint installed in new uint[] { 0x3b, 0x3c })
         {
             PacketRegistration row = dispatch.Registration(installed);
@@ -163,6 +164,7 @@ public sealed partial class HostPriestWorldLiveTests
             0x4327b0, 0x433170, 0x432850, 0x44dba0, 0x4cf980, 0x4266c0];
         Assert.Equal(26, entries.Length);
         var unconnected = new List<uint>();
+        // 고정 패킷 진입점마다 수신을 호출해 본체가 연결되지 않은 항목을 모은다.
         foreach (uint entry in entries)
         {
             try { session.ReceiveFixedGameplayPacket(entry, ReadOnlyMemory<byte>.Empty); }

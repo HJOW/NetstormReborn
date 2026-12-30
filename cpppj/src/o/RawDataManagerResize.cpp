@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <bit>
 #include <stdexcept>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructDataManagerStream, CreateDataManagerStream, CloneDataManagerStream 등 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Node 등.
 namespace {
 constexpr std::string_view kTemporaryName="T$e$m$p"; // 0044d290이 생성/이름 교체에 같은 값으로 쓰는 원본 임시 이름이다.
 // 비정렬 원본DWORD의 현재 값만 읽는다.

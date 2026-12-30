@@ -3,6 +3,7 @@
 #include "o/RawSquidFinder.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ArcSpireHooks, RawArcSpire 형식이 있다.
 namespace netstorm::o {
 // 원본48c080의 최초 Regular 예약 뒤 공통 Damageable 후처리를 실행한다.
 void PostPopArcSpire(const SidPool& pool,Sid parent,std::uint32_t flags,

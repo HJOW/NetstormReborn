@@ -7,7 +7,9 @@ import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
+// CommonJS 모듈을 불러오기 위한 require 함수이다.
 const require = createRequire(import.meta.url);
+// 시험 대상인 건설 기록 파일 장치와 IPC 처리기이다.
 const { BuildReplayFile, makeBuildReplayHandler, windowsTextBytes } = require('../main/build-replay-file.js');
 
 // 새 임시 루트만 만들고 각 검사 종료에 해당 루트만 반납한다.

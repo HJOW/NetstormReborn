@@ -10,6 +10,7 @@
 #include <vector>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: DividerScene.
 namespace {
 constexpr std::size_t kColumns=20,kNativeRows=13398; // 독립6,699입력의 두 정밀도 관측 수다.
 constexpr std::uint32_t kDivider=1,kParent=2,kGrandparent=3,kOther=4; // native 포인터와 구별하는 안정된 검사 토큰이다.

@@ -7,7 +7,9 @@
 #include <unordered_set>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 std, ContentFormHost 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kNext, kContent, kGroupMask.
 namespace {
 // 두 판본의 공통 링크·타입·상태·생산 타입·목록 플래그 위치다.
 constexpr std::size_t kNext=4,kHead=6,kType=10,kState=11,kPrevious=14,kParent=16,kContentType=18,kFlags=20;
@@ -19,6 +21,7 @@ constexpr std::uint16_t kGroupMask=0xfcff,kWorld=0x80,kRobust=0x34,kChanged=0x10
 ContentFormHost::ContentFormHost(SidPool& pool,std::span<const RiftTypeRecord> types,ContentFormNotice notice,FormPopTransmit transmit,
     const ContentFormState* state,ContentPriestNotice captured)
     :pool_(pool),types_(types.begin(),types.end()),notice_(std::move(notice)),
+     // SID 풀, 타입 표, 부모 알림을 받아 Form 목록 처리기를 구성하고 타입 표의 판본별 크기를 검사한다.
      forms_(pool,[this](Sid parent,Sid form) { notice_(parent,form,2); },std::move(transmit)),state_(state),captured_(std::move(captured)) {
     if (!notice_) throw std::invalid_argument("ContentForm 부모 알림 경계 필요");
     if (state_) { FormUnpopHooks hooks;hooks.assertion=state_->assertion;forms_.BindUnpop(std::move(hooks)); } // 독립 입력도 제공된 원문 진단의 정상 복귀를 허용한다.

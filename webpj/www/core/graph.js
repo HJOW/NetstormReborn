@@ -74,6 +74,7 @@ function copyState(state) {
 
 // 첫 미사용 번호만 확보한다. 지역 스냅샷의 자동 전역 재구성은 허용하지 않는다. (2026-11-08 WB04-E12)
 function allocate(state) {
+    // Graph 번호를 앞에서부터 훑어 첫 빈 기록을 사용 중으로 표시하고 그 번호를 돌려준다.
     for (let index = 0; index < GRAPH_COUNT; index += 1) {
         if (!state.records[index].inUse) {
             state.records[index].surfaces = 0;
@@ -229,7 +230,9 @@ function detachImpl(context, state, id, number, connections, rebuild, removedSur
 //  - records: 생략하면 빈 표와 sentinel, 주면 255행([{ surfaces, inUse, reserved }]).  stack: 생략하면 0, 주면 4096 DWORD.
 // (2026-11-08 WB04-E12)
 export class Graph {
+    // Graph 연산이 빌려 쓰는 월드와 저장소 등의 실행 문맥이다.
     #context;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
 
     // 모든 membership 의 표면/상태/번호를 확인하며 판독한 스냅샷을 변경하지 않는다.

@@ -5,6 +5,7 @@
 #include "client/ClientLocalStateGlobals.h"
 #include "o/RawBaseFileReadPolicy.h"
 
+// State7이 정리 뒤에 같은 Client의 CD 확인 결과를 저장하는지 검사한다.
 TEST_CASE(CdPresence_StateSevenStoresSameClientResultAfterCleanup) {
     using namespace netstorm::client;const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);ClientOptions options;options.gameDirectory=assets.root;Client client(std::move(options));StateScene scene("Run",7,4,0);auto g=scene.Globals();
     LocalMissionStateGlobals globals{g.server,g.boss,g.inBattle,g.missionPost,g.savedGame,g.missionWorld,g.simulconnect,g.metamap,g.player,g.zonePending,g.gameTicks,g.sourceType,client.LocalStateGlobals()->CdPresent(),g.menuWindow,g.metaRefresh,g.metaRebuild,g.titleInitial,g.battleByte,g.connectEnd,g.activityEnd,g.gameSeconds,g.wallCached};

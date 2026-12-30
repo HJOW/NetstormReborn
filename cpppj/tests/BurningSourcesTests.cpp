@@ -5,6 +5,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: SourceRows, SourceParticleBytes, ReplaySources.
 namespace {
 // 독립 원본 출력은 fixture의 마지막 여섯 칸에서만 읽는다.
 const auto& SourceRows() { static const auto rows=LoadFixture(NETSTORM_BURNINGSOURCES_FIXTURE).rows;return rows; }

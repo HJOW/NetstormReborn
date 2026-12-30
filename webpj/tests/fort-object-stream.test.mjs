@@ -20,14 +20,17 @@ function hexBytes(hex) {
 
 // 비정렬 DWORD 쓰기/읽기. (2026-11-10 WB04-E276)
 function putDword(bytes, at, value) {
+    // 낮은 바이트부터 4바이트를 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) bytes[at + index] = (value >>> (index * 8)) & 255;
 }
+// 지정 위치의 4바이트를 리틀엔디언 DWORD로 읽는다.
 function getDword(bytes, at) {
     return (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)) >>> 0;
 }
 
 // 독립 MemStream 의 물리 16 바이트와 입력 BYTE 를 함께 소유한다: data 토큰 1 · pos 0 · end/alloc = 바이트 수. (2026-11-10 WB04-E276)
 class ObjectStreamMemory {
+    // 입력 바이트를 가진 16바이트 MemStream 머리를 data 토큰, pos, 길이로 초기화한다.
     constructor(bytes) {
         this.fields = new Uint8Array(16);
         this.bytes = bytes;
@@ -45,6 +48,7 @@ class ObjectStreamMemory {
 // 같은 장면의 실제 효과와 직접 Contents 읽기를 조립한 stream 장치이다. conversion 은 { value } 상자(현재 005c89bc 대응)이다. (2026-11-10 WB04-E276)
 function streamDevices(scene, memory, conversion, table) {
     const effects = scene.hooks;
+    // stream 토큰이 유효 범위인지 확인한 뒤 해당 메모리에 접근 동작을 수행한다.
     const access = (token, operation) => {
         if (!token || token > memory.length) throw new RangeError('원문 Objects 검사 stream 범위');
         memory[token - 1].access(operation);
@@ -100,6 +104,7 @@ test('Fort Objects stream: 원본 609행(객체 573 · 전체 순회 36)의 효�
     if (!rows) { t.skip('원본 fixture 없음'); return; }
     assert.equal(rows.length, 609);
     let checked = 0;
+    // 관측 609행을 하나씩 장면에 적용해 객체 로더 결과를 대조한다.
     for (const row of rows) {
         const v = row[2].split(',').map(Number);
         const scene = harness(v);
@@ -120,6 +125,7 @@ test('Fort Objects stream: 원본 609행(객체 573 · 전체 순회 36)의 효�
                 let bytes = [0];
                 if (index === 0 || index === 1 || index === 20) {
                     bytes = [2];
+                    // 청크 4개 분량의 객체 레코드를 이어 붙여 stream 입력을 만든다.
                     for (let chunk = 0; chunk < 4; chunk += 1) bytes.push(99, 1, 0, 0x21, v[F.stored] & 255, v[F.owner] & 255);
                 }
                 memory.push(new ObjectStreamMemory(Uint8Array.from(bytes)));

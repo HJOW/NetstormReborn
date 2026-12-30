@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiDrySpots 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Signed 등.
 namespace {
 constexpr std::size_t kCapacity=0xadc,kCount=0xae0,kPointer=0xae4,kCursor=0xae8,kOwner=0xaec; //원본내장DrySpot목록의실제필드다.
 constexpr std::size_t kRecordBytes=12; //x/y의float비트와TYPE DWORD 한개를그대로담는다.

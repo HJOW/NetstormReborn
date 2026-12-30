@@ -26,6 +26,7 @@ function collectErrors(page) { const errors = []; page.on('pageerror', (error) =
 async function startWarBegins(page) {
   await page.addInitScript(() => {
     localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0 } }));
+    // Tutorial 여섯 개를 완료 상태로 저장해 캠페인 잠금을 푼다.
     const done = {}; for (const name of ['Tutorial1', 'Tutorial2', 'Tutorial3', 'Tutorial4', 'Tutorial5', 'Tutorial6']) done[`Done${name}`] = '1'; localStorage.setItem('netstorm.progress', JSON.stringify({ version: 1, values: done }));
   });
   await page.setViewportSize(VIEWPORTS[ASPECT]); await page.goto(`/?aspect=${ASPECT}`);
@@ -40,6 +41,7 @@ async function startWarBegins(page) {
 
 // 열려 있는 안내 창을 마지막(주) 단추로 닫고, 창이 없고 게임 시계가 흐를 때까지 반복한다(안내 창 사이의 짧은 빈 순간에 끝나지 않도록 시계도 확인한다).
 async function closeDialogs(page) {
+  // 안내 창이 없고 시계가 흐를 때까지 최대 40번 반복해 닫는다.
   for (let index = 0; index < 40; index += 1) {
     const state = await page.evaluate(() => ({ button: window.netstorm._mainMenu.dialog?.buttons?.at(-1)?.label ?? null, paused: window.netstorm._gameClock.paused() }));
     if (state.button !== null) { await clickLabel(page, state.button); await page.waitForTimeout(500); continue; }

@@ -26,6 +26,7 @@ test('Session 커서 앞단: 현재 설정·게임 상태·Host 및 반납', () 
         o.playerState.battleOwner = 4; o.globals.missionPost = 1; game.prepare();
         assert.equal(o.cursorDrop.localPlayer, 4); assert.equal(o.cursorDrop.blocked, 1); assert.equal(o.state.gameplayPlacement.geometry.patternTypes, o.state.constructionState.confirm.patternTypes);
         game.lifecycle.assertion('진단', '', 5); assert.deepEqual(diagnostics, ['진단']); game.playDrop(); assert.equal(sounds.length, 1);
+        // lifecycle의 네 장치가 함수인지 확인한다.
         for (const name of ['createMana', 'createRange', 'removeProcess', 'processEvent']) assert.equal(typeof game.lifecycle[name], 'function');
     } finally { o.dispose(); }
     assert.throws(() => game.prepare(), /반납/); assert.throws(() => game.lifecycle.createMana(1, 0), /반납/);

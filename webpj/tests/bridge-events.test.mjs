@@ -43,6 +43,7 @@ const resultText = (value) => (Number.isNaN(value) ? 'nan' : String(floatToBits(
 
 // 분석 도구의 EventOracle 입력/대체 효과를 같은 계약으로 재현하는 장면이다: 풀 슬롯 5~70 을 확보해 합성 번호 50·60·70 을 준비한다. (2026-11-08 WB04-E43)
 class Scene {
+    // 다리 이벤트 시험용 풀을 만들고 SID 5~70 을 확보한 장면을 준비한다.
     constructor(frameBytes) {
         this.pool = new SidPool(CAPACITY, { server: false });
         // 클라이언트 영역의 앞 슬롯들을 할당한다.
@@ -256,6 +257,7 @@ test('bridge-events: Regular 처리기는 가상 표로 다리 처리기/fallbac
 
 test('bridge-events: 이웃 훅은 같은 타입 표의 프레임 조회와 실제 flag 0 첫 이웃을 연결한다', () => {
     const pool = new SidPool(CAPACITY, { server: false });
+    // 이웃 조회에 쓸 슬롯을 확보하도록 SID 5~70 을 할당한다.
     for (let id = 5; id <= 70; id += 1) pool.allocate(2);
     const hash = new SquidHash();
     const spots = new Uint8Array(65536);

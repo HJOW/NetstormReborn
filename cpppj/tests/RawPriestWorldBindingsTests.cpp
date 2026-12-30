@@ -10,6 +10,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DisplaySink, PriestWorld.
 namespace {
 // 프로세스의 클라이언트 번호까지 signed SID 범위 안에 확보한다.
 constexpr std::uint32_t kWorldCapacity=32768;
@@ -201,6 +202,7 @@ struct PriestWorld {
         placementState.forcePlacement=1;
         placement=std::make_unique<RawPriestPlacement>(pool,types,placementState,PriestPlacementHooks{
             [](std::uint32_t,std::uint32_t,std::uint32_t) -> PriestPlacementRect { throw std::logic_error("강제 배치의 모양 조회는 미도달"); },
+            // 강제 배치에서 도달하면 안 되는 지형 조회를 예외로 막는다.
             [](const PriestPlacementQuery&,bool) -> bool { throw std::logic_error("강제 배치의 지형 조회는 미도달"); }});
         bindings->BindPlacement(*placement);bindings->ValidateReady();
     }

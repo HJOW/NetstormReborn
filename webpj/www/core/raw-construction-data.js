@@ -42,22 +42,28 @@ function require(actual, needed) {
 // 실제 폭의 바이트만 low→high 순서로 읽는다(부호 없는 정수). 호출자가 전체 크기를 검사한 뒤 쓴다. (2026-11-09 WB04-E141)
 function readBits(bytes, offset, width) {
     let result = 0;
+    // offset 부터 width 바이트를 낮은 자리부터 합쳐 값을 만든다.
     for (let index = 0; index < width; index += 1) result += bytes[offset + index] * 2 ** (8 * index);
     return result;
 }
 
 // 비트 값을 주어진 폭으로만 쓴다. 뒤의 패킷/주변 표식은 보존한다. (2026-11-09 WB04-E141)
 function writeBits(bytes, offset, value, width) {
+    // value 를 width 바이트까지만 써 뒤쪽 패킷과 표식을 보존한다.
     for (let index = 0; index < width; index += 1) bytes[offset + index] = Math.floor(value / 2 ** (8 * index)) & 0xff;
 }
 
 // double 과 두 DWORD 사이를 산술 변환 없이 오간다. (2026-11-09 WB04-E141)
 const view = new DataView(new ArrayBuffer(8));
+// double 값을 8바이트로 bytes 의 offset 위치에 쓴다.
 function writeDouble(bytes, offset, value) {
     view.setFloat64(0, value, true);
+    // DataView 에 담은 double 의 8바이트를 bytes 로 복사한다.
     for (let index = 0; index < 8; index += 1) bytes[offset + index] = view.getUint8(index);
 }
+// bytes 의 offset 위치 8바이트를 double 로 읽는다.
 function readDouble(bytes, offset) {
+    // 읽을 8바이트를 하나씩 DataView 로 옮긴다.
     for (let index = 0; index < 8; index += 1) view.setUint8(index, bytes[offset + index]);
     return view.getFloat64(0, true);
 }
@@ -98,6 +104,7 @@ export function readConstructionData(fields, packet) {
     const mask = packet[8];
     let parent = 0;
     let cursor = HEADER_SIZE;
+    // 다음 필드가 패킷 길이 안에 있고 필드 저장소가 있는지 확인한다.
     const requireFields = (width) => {
         require(packet.length, cursor + width);
         if (!fields) throw new TypeError('건설 상태의 실제 필드가 없습니다');
@@ -114,11 +121,17 @@ export function readConstructionData(fields, packet) {
 //  - { logic: RawConstructionProcess, host: SquidProcessHost, assertion? } — 같은 풀의 실제 건설 몸체와 host 에 새/기존 수신을 직접 연결한다(새 객체의 소유권은 Kernel 에 넘기며 실패 시 자동 해제).
 // 사용: new RawConstructionData(pool, state, { logic, host, assertion }).receive(packet). (2026-11-09 WB04-E141)
 export class RawConstructionData {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
+    // 프로세스를 부착하고 삭제하는 Host이다.
     #host;
+    // 만료 처리와 대상 목록을 실행하는 주문 효과 로직이다.
     #logic;
+    // 건설 상태 메시지 처리 중 조건 위반을 보고하는 assertion 함수이다.
     #assertion;
 
     // 풀 일치와 필수 경계를 확인한다. (2026-11-09 WB04-E141)

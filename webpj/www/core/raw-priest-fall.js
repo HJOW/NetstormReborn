@@ -23,7 +23,9 @@ const TYPE_COUNT = 188;
 
 // 낙하 요청이 권한 효과 직전에 다시 읽는 전역이다: authority(00540bc4)의 독립 값과 실제 Client 의 같은 boss 를 돌려주는 getter(sharedAuthority)이다. (2026-11-08 WB04-E65)
 export class PriestFallState {
+    // 이 쪽이 조각 정리를 결정할 권한이 있는지 나타낸다.
     authority = true;
+    // 공유 저장소의 권한 값을 빌려 읽는 값이며 없으면 null 이다.
     sharedAuthority = null;
 
     // 보호막·프로세스 생성 효과 뒤 현재 권한을 다시 읽는다. (2026-11-08 WB04-E65)

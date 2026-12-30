@@ -1,6 +1,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FarmClusterTests, FarmScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -251,6 +252,7 @@ public sealed class FarmClusterTests
             // 생성 번호는 10000번부터 증가하며 기록 최대 10143번을 덮는다. 고객 영역 끝(예약 꼬리)까지 확보한다.
             // 패치 5~14998(14999번은 예약 꼬리), CD 5~5998(5999번은 예약 꼬리).
             int lastClient = Patch ? 14998 : 5998;
+            // 클라이언트 SID를 마지막 번호까지 모두 할당한다.
             for (int sid = 5; sid <= lastClient; sid++)
             {
                 Assert.Equal(sid, Pool.Allocate((SidAllocation)2));
@@ -533,6 +535,7 @@ public sealed class FarmClusterTests
         {
             // 로더 본체가 쓰는 판본 표와 달리 생성자는 패딩 복사본으로 둔다(F2c-2 선례)
             List<OriginalTypeRecord> padded = new(Types);
+            // 타입 표가 생성자 개수가 될 때까지 빈 레코드를 채운다.
             while (padded.Count < OriginalConstructors.TypeCount)
             {
                 padded.Add(new OriginalTypeRecord());

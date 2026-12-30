@@ -111,6 +111,7 @@ test('bomb-status: 구성 오류와 다른 가상 표는 거부하고 선택하�
     assert.throws(() => new RawBombStatus({ edition: 'original1037' }, types, state, {}), TypeError);
     assert.throws(() => new RawBombStatus(pool, types, null, {}), TypeError);
     const logic = new RawBombStatus(pool, types, state, {});
+    // 시험에 쓸 두 슬롯을 지우고 같은 가상 표 값을 써 넣는다.
     for (const sid of [50, 60]) {
         pool.physical(sid).fill(0);
         put(pool.physical(sid), 0, 0x12200000, 4);

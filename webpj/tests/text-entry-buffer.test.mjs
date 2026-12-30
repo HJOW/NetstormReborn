@@ -23,6 +23,7 @@ function dwords(storage, address, n) { const bytes = storage.bytes(address); con
 test('생성자: 메모리 네 훅은 필수이고 clipboard 훅은 선택이다', () => {
     const state = new TextEntryBufferState(); const ok = { allocate() {}, release() {}, resize() {}, bytes() {} };
     assert.doesNotThrow(() => new TextEntryBuffer(state, ok)); assert.throws(() => new TextEntryBuffer(state, null), TypeError); assert.throws(() => new TextEntryBuffer(state), TypeError);
+    // 필수 메모리 장치를 하나씩 빼면 생성자가 TypeError 를 내는지 확인한다.
     for (const name of Object.keys(ok)) assert.throws(() => new TextEntryBuffer(state, { ...ok, [name]: undefined }), { name: 'TypeError', message: /메모리장치/ }, name);
 });
 
@@ -47,6 +48,7 @@ test('destroy: data 가 있으면 본문→줄표 순으로 반납하고 필드�
 
 test('select: 두 위치를 정렬해 0..length 로 clamp 한다', () => {
     const r = rig(); r.buffer.insert('hello');
+    // 선택 범위 입력마다 정렬과 0..length 제한 결과가 기대값과 같은지 확인한다.
     for (const [args, expected] of [[[3, 1], [1, 3]], [[-5, 99], [0, 5]], [[9, 9], [5, 5]], [[2, -7], [0, 2]], [[7, 3], [3, 5]], [[8, 9], [5, 5]], [[0, 0], [0, 0]], [[2, 2], [2, 2]], [[5, 0], [0, 5]]]) { r.buffer.select(...args); assert.deepEqual([r.state.selectionBegin, r.state.selectionEnd], expected, args.join(',')); }
 });
 

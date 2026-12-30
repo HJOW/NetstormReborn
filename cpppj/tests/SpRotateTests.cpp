@@ -9,6 +9,7 @@
 #include <string>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Split, Number, Byte 등.
 namespace {
 // 구분자로 분리하며 첫/마지막 빈 항목도 보존한다.
 std::vector<std::string> Split(std::string_view value,char separator) {

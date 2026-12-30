@@ -73,6 +73,7 @@ const parseRows = (text) => (text === '-' ? [] : text.split(';').map((entry) => 
 
 // 188개 기본 타입(HP 91·깊이 7·발자국 1×1·비용 1.25)과 빈 프레임 표를 만든다. (2026-11-08 WB04-E41)
 const makeTypes = () => Array.from({ length: 188 }, () => ({ flags1: 0, flags2: 0, footX: 1, footY: 1, cost: 1.25, maxHitPoints: 91 }));
+// 188개 타입의 빈 프레임 목록을 만든다.
 const makeFrames = () => Array.from({ length: 188 }, () => []);
 
 // 예외가 났는지만 본다. (2026-11-08 WB04-E41)
@@ -93,6 +94,7 @@ function node(pool, sid, number, n, next = 0) {
     const view = new DataView(new ArrayBuffer(8));
     view.setFloat32(0, n[0], true);
     view.setFloat32(4, n[1], true);
+    // 두 float 좌표의 바이트를 슬롯 14 와 18 위치에 복사한다.
     for (let index = 0; index < 4; index += 1) {
         bytes[14 + index] = view.getUint8(index);
         bytes[18 + index] = view.getUint8(4 + index);
@@ -291,6 +293,7 @@ function replayPopGraphRows(name, { regionFixture, globalFixture = false, recove
             if (globalFixture) {
                 // 이 fixture 는 free 슬롯도 입력한다. 다음 Setup 은 같은 풀/번호를 새로 준비한다.
                 pool = new SidPool(32768, { server: false });
+                // 새 풀에서 같은 SID 번호가 순서대로 나오도록 다시 할당한다.
                 for (const id of ids) assert.equal(pool.allocate(2), id);
             }
             const nodes = parseRows(row[1]);
@@ -403,7 +406,9 @@ test('graphrecovery: 상위 호출 안의 전체 재구성·이후 flood/감소/
 test('regiongraph(checking): 같은 영역 관측을 실제 checking 경로에도 재생하며 진단은 원문 목록에 있는 것만 허용한다', () => {
     // 로그를 제외한 실제 원문 assertion 만 진단 카탈로그에 넣는다.
     const allowed = new Set();
+    // 진단 관측 행을 돌며 실제 assertion 문구를 모은다.
     for (const row of readRows(fixture('graph-live-checking-x86.tsv'))) {
+        // a: 로 시작하는 사건의 진단 문구만 허용 목록에 넣는다.
         for (const event of row[9].split('|')) if (event.startsWith('a:')) allowed.add(event.slice(2));
     }
     const result = replayPopGraphRows('regiongraph-x86.tsv', { regionFixture: true, checkingEnabled: true, allowed });
@@ -414,6 +419,7 @@ test('regiongraph(checking): 같은 영역 관측을 실제 checking 경로에�
 // 장면 하나를 만드는 공통 보조: 풀·해시·spot·상태·처리기와 슬롯 50 이다. (2026-11-08 WB04-E41)
 function bridgeScene({ types = makeTypes() } = {}) {
     const pool = new SidPool(BRIDGE_POOL, { server: false });
+    // SID 5..50 을 할당해 50번을 다리 대상으로 쓴다.
     for (let id = 5; id <= 50; id += 1) pool.allocate(2);
     const state = new SquidPostPopState();
     state.suppressed = true;
@@ -652,6 +658,7 @@ test('가상 분배: 다리/Teleport/섬/표면은 실제 VT 로 접두를 고�
         put(scene.raw, 0, vtable, 4);
         scene.raw[10] = 255;
         scene.raw[11] = 9;
+        // flags 값마다 가상 후처리 뒤 깊이 0 과 상태 유지를 확인한다.
         for (const flags of [0, 2, 4]) {
             scene.state.depth = 1;
             scene.body.postPopVirtual(50, flags);

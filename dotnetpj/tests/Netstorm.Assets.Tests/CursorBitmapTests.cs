@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CursorBitmapTests 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>원본 커서의 네 픽셀 조합, 행 순서, 핫스팟과 손상 데이터 거부를 검사한다.</summary>

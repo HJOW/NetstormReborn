@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MissionFortPacket, RawMissionLoginPackets 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Write, Read, Need.
 namespace {
 constexpr std::size_t kStride=0xb4,kOwners=9,kImageOffset=0x11,kReservationOverhead=0x14; //실제Player폭/개수와0x2a의두다른크기다.
 // 비정렬DWORD/WORD를원본little endian필드에쓴다.

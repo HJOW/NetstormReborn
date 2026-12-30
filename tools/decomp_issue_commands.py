@@ -19,7 +19,9 @@ class Oracle(MemoryOracle):
         super().__init__()
         facts = {int(row['entry'], 16): row for row in csv.DictReader((ROOT/'extracted/refined/originals/functions.tsv').open(encoding='utf-8'), delimiter='\t')}
         self.allowed = []
+        # 관측 대상 함수 8개를 차례로 처리한다.
         for entry in (0x4d5300, 0x4d5360, 0x4d53a0, 0x487620, 0x487710, 0x4e63e0, 0x4e6656, 0x4e66de):
+            # 함수의 불연속 범위를 조각별로 허용한다.
             for part in facts[entry]['ranges'].split(';'):
                 low, high = (int(value, 16) for value in part.split('-'))
                 self.allowed.append((low, high+1))  # 실제 불연속 함수 범위만 허용한다.
@@ -84,6 +86,7 @@ def main():
     assert first == replay
     with (out/'issue-commands-x86.tsv').open('x', encoding='utf-8', newline='\n') as stream:
         stream.write('# operation/inputHex(~빈값,-NULL)/기존치트/반환DWORD/최종치트/실제외부호출\n')
+        # 첫 실행에서 관측한 행을 TSV에 한 줄씩 쓴다.
         for row in first:
             stream.write('\t'.join(map(str, row))+'\n')  # 계산한 기대값 대신 실제 CPU 관측만 보존한다.
     report = dict(unit=649, host=platform.node(), lastFullDecompileHost='HJOW-Athlon', lastFullDecompileDate='2026-10-23', cases=len(cases), observations=len(cases)*2, differences=0,

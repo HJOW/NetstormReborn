@@ -3,6 +3,7 @@
 #include "RawSceneSupport.h"
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: NameScene.
 namespace {
 // 같은 실제 슬롯/TYPE와 현재 언어·설정 장치를 준비한다.
 struct NameScene {

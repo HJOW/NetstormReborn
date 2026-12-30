@@ -18,6 +18,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: RuneDisplaySink.
 namespace {
 // 순서가있는명시효과를원본fixture와같은문자열로합친다.
 std::string RuneEffects(const std::vector<std::string>& effects) {
@@ -62,6 +63,7 @@ TEST_CASE(rawRunePostPop_native_regular_owned_dais_and_duration) {
 }
 
 namespace { // 실제 finder/시간 helper/공통 부모를 작은 독립 현재 월드에 연결한다.
+// finder·시간 helper를 작은 현재 월드에 연결한 Rune 검사 장면이다.
 struct RuneCurrentScene {
     SidPool pool{OriginalEdition::Patch1078,24000,true};SquidHash hash; // 현재 세 물리 슬롯과 실제 일반 finder 해시다.
     std::vector<RiftTypeRecord> types=::netstorm::test::MakeFormTypeInputs(188);RunePostPopState state; // 현재 타입 표와 독립 시간 전역이다.

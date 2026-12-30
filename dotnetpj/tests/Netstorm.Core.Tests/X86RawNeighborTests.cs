@@ -3,6 +3,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawNeighborTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -44,6 +45,7 @@ public sealed class X86RawNeighborTests
     /// <param name="variant">하드 비트 변형(0·1·2).</param>
     private static List<FrameCode> Frames(int variant)
     {
+        // 프레임 변형을 만들 때 쓰는 연결 글자 순서다.
         const string letters = "JKALMNOJKLBJPPCD";
         var codes = new List<FrameCode>();
         // 변형 1은 0·1·7·8·11번, 변형 2는 0·8번을 하드로 둔다

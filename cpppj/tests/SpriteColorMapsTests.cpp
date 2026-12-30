@@ -3,6 +3,7 @@
 #include "client/SpriteColorMaps.h"
 using namespace netstorm::client;
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: Bytes.
 namespace {
 // 원본 관측 바이트를 순서대로 읽으며 색 번호를 재계산하지 않는다.
 std::vector<std::uint8_t> Bytes(const std::string& hex) {

@@ -51,6 +51,7 @@ const tailTypes = () => Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0,
 // 같은 클라이언트 풀의 입력 SID 50 까지 확보하고 고정 크기 표를 만든 장면이다. (2026-11-08 WB04-E64)
 function tailScene() {
     const pool = new SidPool(24000, { server: false });
+    // SID 5부터 대상 사제까지 풀을 확보한다.
     for (let id = 5; id <= SOURCE; id += 1) assert.equal(pool.allocate(2), id);
     const types = tailTypes();
     const scene = { pool, store: new ScrambledSpStore(new GameRandom(), () => 1), book: new SquidPostPopState(), hpMode: new SquidRewardState(), priests: new PriestPostPopState(), types, hp: null, hash: new SquidHash(),
@@ -108,6 +109,7 @@ test('PriestPostPopTail: 원본 10.78 전체 wrapper 2048행의 호출 기록·�
         scene.spots[22 * 256 + 21] = Number(row[5]);
         scene.priests.priests.entries = [60, 50, 70, 80];
         scene.priests.priests.count = 0;
+        // 소유자 상태 칸에 위치별 고유 값을 채운다.
         for (let index = 0; index < scene.priests.ownerState.length; index += 1) scene.priests.ownerState[index] = 0xabc000 + index;
         const raw = scene.pool.allocated(SOURCE);
         raw.fill(0);
@@ -152,6 +154,7 @@ function popScene() {
         scene.book.suppressed = true;
         scene.priests.priests.entries = [60, 50, 70, 80];
         scene.priests.priests.count = 0;
+        // 소유자 상태 칸에 위치별 고유 값을 채운다.
         for (let index = 0; index < scene.priests.ownerState.length; index += 1) scene.priests.ownerState[index] = 0xabc000 + index;
         scene.frames[PRIEST_TYPE] = new FrameCodeTable([{ side: Number(row[5]), variant: 80, flags: 0 }]);
         const raw = scene.pool.allocated(SOURCE);
@@ -219,14 +222,17 @@ function assemble(scene, tailHooks = scene.tailHooks()) {
 // 사제 VT/TYPE158·소유자 1·원래 소유자 1·좌표(20.75, 21.9)·HP 600 의 관찰 슬롯을 만든 현재 장면이다. (2026-11-08 WB04-E64)
 function currentScene() {
     const scene = tailScene();
+    // 사제와 타입 82의 최대 HP와 flags를 설정한다.
     for (const [number, value] of [[PRIEST_TYPE, 200], [82, 600]]) {
         scene.types[number].maxHitPoints = value;
         scene.types[number].flags1 = 0x69012;
         scene.types[number].flags2 = 0x210000;
     }
     scene.allocated = true;
+    // 모든 타입에 프레임 코드 한 개를 가진 표를 넣는다.
     for (const [index] of scene.frames.entries()) scene.frames[index] = new FrameCodeTable([{ side: 0x41, variant: 80, flags: 0 }]);
     scene.priests.priests.entries = [0, 0, 0, 0];
+    // 소유자 상태 칸에 위치별 고유 값을 채운다.
     for (let index = 0; index < scene.priests.ownerState.length; index += 1) scene.priests.ownerState[index] = 0xabc000 + index;
     const raw = scene.pool.physical(SOURCE);
     raw.fill(0);

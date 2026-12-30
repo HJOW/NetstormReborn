@@ -5,7 +5,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawObjectMenuInfo 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Required.
 namespace {
 // 제목/이름/현재게임조회누락을빈문구나가짜성공으로대체하지않는다.
 template<class F> const F& Required(const F& hook) { if (!hook) throw std::logic_error("객체메뉴정보 실제하위미연결");return hook; }

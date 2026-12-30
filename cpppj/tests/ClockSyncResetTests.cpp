@@ -10,6 +10,7 @@
 #include <type_traits>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: SyncFields, SyncWords, SyncHex.
 namespace {
 using namespace netstorm::o;
 // 빈 칸을 포함한 최초 TSV의 칼럼을 그대로 분리한다.

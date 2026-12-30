@@ -60,10 +60,13 @@ async function closeApplication(reset) {
 }
 
 try {
+    // 격리한 사용자 폴더를 가리키는 자식 앱 환경이며, 디버깅을 막는 NODE_OPTIONS는 지운다.
     const env = { ...process.env, NETSTORM_USER_DATA: user }; delete env.NODE_OPTIONS;
     let resolveEndpoint, rejectEndpoint; // 실제 자식의 CDP 준비와 조기 종료를 구별한다.
+    // 자식 앱의 DevTools 접속 주소가 나오면 완료되고 시간 초과나 조기 종료면 실패하는 약속이다.
     const endpoint = new Promise((resolve, reject) => { resolveEndpoint = resolve; rejectEndpoint = reject; });
     child = spawn(require('electron'), ['--remote-debugging-port=0', root], { env, windowsHide: false, stdio: ['ignore', 'pipe', 'pipe'] });
+    // 60초 안에 CDP 접속 주소가 나오지 않으면 시작 대기를 실패 처리하는 타이머이다.
     const readyTimer = setTimeout(() => rejectEndpoint(new Error('실제 복구 앱 CDP 준비 기한 초과')), 60000);
     report.stdout = ''; report.stderr = '';
     child.stdout.on('data', bytes => { report.stdout = (report.stdout + bytes).slice(-65536); });
@@ -71,12 +74,14 @@ try {
     child.once('error', error => { clearTimeout(readyTimer); rejectEndpoint(error); });
     child.once('exit', code => { clearTimeout(readyTimer); rejectEndpoint(new Error('복구 앱 조기 종료:' + code)); });
     browser = await chromium.connectOverCDP(await endpoint);
+    // CDP로 연결한 앱의 기본 컨텍스트이며, 여기서 게임 창 페이지를 얻는다.
     const context = browser.contexts()[0]; page = context.pages()[0] || await context.waitForEvent('page'); page.setDefaultTimeout(120000);
     page.on('pageerror', error => report.errors.push(error.stack ?? error.message));
     page.on('console', message => { if (message.type() === 'error') { if (report.consoleErrors.length < 100) report.consoleErrors.push(message.text()); rejectFrame(new Error(message.text())); } if (message.type() === 'warning') report.warnings.push(message.text()); if (message.text().includes('[mod:')) report.logs.push(message.text()); });
     page.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
     await enterMainMenu(page);
     report.window = await readNativeTestWindow(child); assert.ok(report.window.running && report.window.handle !== '0');
+    // 로비용과 게임용으로 비어 있는 TCP 포트를 하나씩 고른 값이다.
     const ports = { lobby: await choosePort(), game: await choosePort() }; report.ports = ports;
     await page.evaluate(async ({ ports, leave, terminal }) => {
         const app = window.netstorm;
@@ -93,7 +98,9 @@ try {
     await connectOptions();
     await click('Host Local Battle'); await click('Start Battle');
     await Promise.race([frameFailure, page.waitForFunction(() => { const app = window.netstorm; return app._campaignWorld && !app._campaignWorld.connecting && app._campaignWorld.session().localConnectionReady(); })]);
+    // 빌드된 앱에서 LAN 복구 캡슐 해독에 쓰는 검증 객체를 가져온다.
     const validation = require('../app/dist/recovery-host.cjs').builtLanRecoveryValidation();
+    // 오류를 일으키기 전 LAN 복구 체크포인트이며 뒤의 결과와 비교하는 기준이다.
     const first = readLanRecoveryCheckpoint(native); assert.equal(first.kind, 'LanMods');
     const nativeStamp = fs.statSync(native).mtimeMs; // 오류 metadata 갱신 중 Native 파일의 실제 재작성 여부도 확인한다.
     const capsule = decodeLanRecoveryCapsule(first.capsule, validation); assert.deepEqual(capsule.faultedIds, []);
@@ -116,15 +123,19 @@ try {
         assert.ok(report.warnings.some(line => line.includes('sessionEnd: scriptError: lan-view-end-fault')));
         assert.equal(report.logs.some(line => line.includes('wrong-next-package')), false);
         if (reset) {
+            // 초기화 뒤 저장 폴더의 항목 목록과 options.cfg 크기를 확인용으로 기록한다.
             const saves = path.join(user, 'Saves'); report.resetResult = { entries: fs.readdirSync(saves), configBytes: fs.statSync(path.join(saves, 'options.cfg')).size };
             assert.deepEqual(report.resetResult.entries, ['options.cfg']); assert.equal(report.resetResult.configBytes, 0); assert.equal(fs.existsSync(native), false);
             report.capsule = { deleted: true, originalBattleId: capsule.battleId, originalSeed: capsule.seed };
         } else {
+            // MOD 오류를 처리한 뒤의 LAN 복구 체크포인트를 다시 읽는다.
             const after = readLanRecoveryCheckpoint(native); assert.equal(after.kind, 'LanMods');
+            // 갱신된 체크포인트의 캡슐을 해독해 오류 MOD 기록과 전투 정보를 확인한다.
             const changed = decodeLanRecoveryCapsule(after.capsule, validation);
             assert.deepEqual(changed.faultedIds, ['test.lan-view']); assert.equal(changed.battleId, capsule.battleId); assert.equal(changed.seed, capsule.seed); assert.equal(changed.frozen.config.sha256, capsule.frozen.config.sha256); assert.deepEqual(changed.routes.entries(), capsule.routes.entries());
             assert.deepEqual(after.nativeImage, first.nativeImage); assert.equal(fs.statSync(native).mtimeMs, nativeStamp);
             report.native = { bytes: after.nativeImage.length, mtimeMs: nativeStamp }; report.capsule = { battleId: changed.battleId, seed: changed.seed, faultedIds: changed.faultedIds, configSha256: changed.frozen.config.sha256 };
+            // 저장소에 남은 MOD 목록을 읽어 다음 판본이 켜진 상태로 보존됐는지 확인한다.
             const saved = JSON.parse(new OptionsFileStore(user).getItem('netstorm.mods.v0')); assert.equal(saved.mods[0].enabled, true); assert.equal(JSON.parse(saved.mods[0].package).manifest.version, '2.0.0');
             report.savedNext = { enabled: saved.mods[0].enabled, version: JSON.parse(saved.mods[0].package).manifest.version };
         }
@@ -138,6 +149,7 @@ try {
             assert.equal(report.retired.disposed, true); assert.deepEqual(report.retired.faultedIds, ['test.lan-view']);
         } else await page.waitForFunction(() => window.netstorm.platform.extensions.invoke('network.client', () => null, window.netstorm).lanBattleContext().modBattle.faulted().includes('test.lan-view'));
         await page.evaluate(() => window.netstorm._mods.whenIdle());
+        // MOD 작업이 끝난 뒤의 체크포인트와 해독한 캡슐을 함께 읽는다.
         const after = readLanRecoveryCheckpoint(native), changed = decodeLanRecoveryCapsule(after.capsule, validation);
         assert.equal(after.kind, 'LanMods');
         if (!leave) { assert.deepEqual(after.nativeImage, first.nativeImage); assert.equal(fs.statSync(native).mtimeMs, nativeStamp); }
@@ -161,6 +173,7 @@ try {
 } finally {
     if (child && child.exitCode === null && child.signalCode === null) {
         report.cleanup = '실패 뒤 자기 창 정상 닫기';
+        // 실패 뒤 정리에 쓸 자식 앱의 실제 창 정보이며, 읽지 못하면 null이다.
         const identity = await readNativeTestWindow(child).catch(() => null);
         if (identity?.running && identity.handle !== '0') await closeNativeTestWindow(child, identity).catch(() => {});
         await new Promise(resolve => setTimeout(resolve, 2000));

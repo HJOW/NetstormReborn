@@ -23,9 +23,13 @@ import { SQUID_DELETION_EFFECT, SquidDeletionState, SquidDestroyLifecycle } from
 
 // 원본 관측 파일에서 10.78(originals) 행만 읽는다. 없으면 해당 검사를 건너뛴다. (2026-11-10 WB04-E213)
 const fixtureDir = path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures');
+// fixture 에서 originals 행만 골라 읽고 파일이 없으면 null 을 돌려준다.
 const readOriginals = (name) => readRows(path.join(fixtureDir, name))?.filter((row) => row[1] === 'originals') ?? null;
+// 삭제 장부의 원본 관측 행이다.
 const lifecycleRows = readOriginals('destroylifecycle-x86.tsv');
+// 삭제 그래프의 원본 관측 행이다.
 const graphRows = readOriginals('destroygraph-x86.tsv');
+// 섬 그래프 프레임의 원본 관측 행이다.
 const islandRows = readOriginals('island-graph-frame-x86.tsv');
 
 // 실제 Reset/Create 와 같은 풀 크기와 처음 일곱 client 번호, 장면 좌표(20.75f, 21.9f)이다. (2026-11-10 WB04-E213)
@@ -45,6 +49,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // DWORD 값 목록(또는 WORD 폭)을 리틀엔디언 바이트로 만든다. (2026-11-10 WB04-E213)
 function appendDwords(bytes, values, width = 4) {
+    // 각 값을 width 바이트 little endian 으로 bytes 에 덧붙인다.
     for (const value of values) for (let index = 0; index < width; index += 1) bytes.push(Math.floor(value / 2 ** (8 * index)) & 0xff);
 }
 
@@ -138,6 +143,7 @@ class DestroyScene {
 
     // 장부 전용 장면: 같은 위치의 root 0단계·주변 1단계 버킷 체인을 넣는다. (2026-11-10 WB04-E213)
     #plainNodes(input) {
+        // ID 목록의 슬롯을 지우고 가상 표와 타입을 써 장부 장면을 만든다.
         for (let index = 0; index < IDS.length; index += 1) {
             const raw = this.pool.allocated(IDS[index]);
             raw.fill(0);
@@ -170,6 +176,7 @@ class DestroyScene {
     #graphNodes(input, graphInput) {
         const frames = Array.from({ length: 188 }, () => []);
         graphInput.frames = frames;
+        // 그래프 입력 노드마다 타입 번호를 정해 객체를 배치한다.
         for (let index = 0; index < graphInput.nodes.length; index += 1) {
             const n = graphInput.nodes[index];
             assert.equal(n.length, 13);
@@ -255,6 +262,7 @@ class DestroyScene {
     // 네 단계 해시 전체 WORD 의 Adler-32 이다. (2026-11-10 WB04-E213)
     hashAdler() {
         const bytes = [];
+        // 해시 4단계의 머리 값을 모두 바이트로 모은다.
         for (let level = 0; level < 4; level += 1) appendDwords(bytes, this.hash.entries(level), 2);
         return adler32(Uint8Array.from(bytes));
     }
@@ -262,6 +270,7 @@ class DestroyScene {
     // client/서버 최근 삭제 기록의 모든 DWORD 의 Adler-32 이다. (2026-11-10 WB04-E213)
     logAdler() {
         const bytes = [];
+        // client 와 서버의 삭제 기록을 모두 바이트로 모은다.
         for (const client of [true, false]) for (const record of this.pool.deletions(client)) appendDwords(bytes, [record.sid, record.type]);
         return adler32(Uint8Array.from(bytes));
     }
@@ -309,6 +318,7 @@ class DestroyScene {
         const expected = recordsFromHex(row[12]);
         const records = this.graph.records();
         assert.equal(records.length, expected.length);
+        // 그래프 행의 값이 기대값과 같은지 확인한다.
         for (let index = 0; index < expected.length; index += 1) {
             assert.deepEqual([records[index].surfaces, records[index].inUse, records[index].reserved], [expected[index].surfaces, expected[index].inUse, expected[index].reserved], `${label} Graph 행 ${index}`);
         }
@@ -344,6 +354,7 @@ function recordsFromHex(text) {
 // Graph 기록 255행(부호 있는 WORD 비트 그대로)과 flood 스택의 Adler 쌍이다. (2026-11-10 WB04-E213)
 function graphHashes(graph) {
     const records = [];
+    // 그래프 레코드의 세 값을 WORD 로 직렬화한다.
     for (const record of graph.records()) appendDwords(records, [record.surfaces & 0xffff, record.inUse & 0xffff, record.reserved & 0xffff], 2);
     const stack = [];
     appendDwords(stack, graph.floodStack());
@@ -359,6 +370,7 @@ function graphScene(row, islandFrame = false) {
 // 같은 종류의 행을 모두 재생한다. (2026-11-10 WB04-E213)
 function replayLifecycle(kind, expected) {
     const rows = lifecycleRows.filter((row) => row[0] === kind);
+    // 종류가 같은 삭제 장부 관측 행을 재생해 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 9);
         const scene = new DestroyScene(row[3].split(','));
@@ -379,6 +391,7 @@ test('삭제 장부: 원본 10.78 공통 destroy→Unpop→SID 반납 통합 192
 // 삭제 Graph fixture 를 종류별로 재생한다. (2026-11-10 WB04-E213)
 function replayGraph(kind) {
     const rows = graphRows.filter((row) => row[0] === kind);
+    // 종류가 같은 삭제 그래프 관측 행을 재생해 대조한다.
     for (const row of rows) {
         const scene = graphScene(row);
         scene.run(kind);
@@ -402,6 +415,7 @@ test('삭제 Graph: 원본 10.78 destroy→pre Graph/장부→Unpop→post Graph
 
 test('삭제 Graph: 실제 157 H=8 프레임과 162 단일 프레임 치환의 pre/Destroy 전체 상태(10.78)', { skip: !islandRows && '원본 fixture 없음' }, () => {
     assert.ok(islandRows.length > 0);
+    // 섬 그래프 프레임 관측 행을 재생해 대조한다.
     for (const row of islandRows) {
         const scene = graphScene(row, true);
         scene.run(row[0]);
@@ -560,6 +574,7 @@ test('삭제 Graph 계약: Free 는 raw root 번호만 해제하고 254 는 자�
     const unchanged = graphHashes(scene.graph);
     scene.graph.free(254);
     assert.deepEqual(graphHashes(scene.graph), unchanged);
+    // 범위 밖 그래프 번호의 해제는 거부되는지 확인한다.
     for (const invalid of [251, 252, 253, 255]) assert.ok(throws(() => scene.graph.free(invalid)));
     assert.deepEqual(graphHashes(scene.graph), unchanged);
 });

@@ -57,6 +57,7 @@ export class AssetLoader {
     // 시도 함수 하나를 일시적 실패에서 재시도하며 실행한다. attempt 가 던진 오류에 `retryable === false` 가 있으면(없는 파일 등) 바로 던지고,
     // 그 밖의 오류(네트워크 끊김·잘린 응답 등)는 retryDelays 만큼 기다려 다시 시도하며 마지막에도 실패하면 마지막 오류를 던진다. (2026-11-24 WB04-E1300)
     async #withRetry(attempt) {
+        // 시도 횟수를 늘려 가며 성공하거나 재시도 한도에 닿을 때까지 반복한다.
         for (let tries = 0; ; tries += 1) {
             try {
                 return await attempt();
@@ -142,6 +143,7 @@ export class AssetLoader {
         let failure = null;
         // 일꾼 하나는 남은 파일을 차례로 집어 받는다. 한 일꾼이 실패하면 다른 일꾼도 새 파일을 시작하지 않는다.
         const worker = async () => {
+            // 실패가 없고 남은 파일이 있는 동안 다음 파일을 집어 받는다.
             while (!failure && next < entries.length) {
                 const index = next;
                 next += 1;

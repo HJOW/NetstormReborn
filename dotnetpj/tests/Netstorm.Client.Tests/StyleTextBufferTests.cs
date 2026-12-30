@@ -73,6 +73,7 @@ public sealed class StyleTextBufferTests
         s.BufferHooks.MeasureText = (bytes, _, length) =>
         {
             int end = length < 0 ? bytes.IndexOf((byte)0) : length, count = 0;
+            // 문자 수를 확장 문자는 4바이트로 건너뛰며 세어 폭을 계산한다.
             for (int at = 0; at < end; count++) at += Netstorm.Core.Original.ExtendedText.DecodeExtendedSequence(bytes, at) is null ? 1 : 4;
             return new(count * 10, 10);
         };

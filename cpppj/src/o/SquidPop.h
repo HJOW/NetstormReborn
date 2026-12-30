@@ -4,6 +4,7 @@
 #include "o/SquidHash.h"
 #include "o/RawSquidPopParent.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPopResult, SquidPop 형식이 있다.
 namespace netstorm::o {
 class SquidDisplay;
 class SquidPostPop;

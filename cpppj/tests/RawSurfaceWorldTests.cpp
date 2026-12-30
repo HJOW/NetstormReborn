@@ -12,6 +12,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Inputs.
 namespace {
 // 실제 표면 타입 번호 및 정상/단단한 K 다리의 원본 프레임 번호다.
 constexpr std::uint32_t kBridge=82,kTerrain=83,kIsland=94,kStalag=95,kConnector=155,kSurface=157;
@@ -92,6 +93,7 @@ SurfaceSeed Object(const RawSurfaceWorld& world,Sid sid) {
 }
 }
 
+// 게임 정지 중의 Regular 예약이 Client 게임 시계로 다시 이어지는지 검사한다.
 TEST_CASE(RawSurfaceWorld_PausedRegularResumesWithClientGameClock) {
     // 두 판본 모두 같은 GUI 호스트 경로를 사용한다.
     for (const auto edition:{OriginalEdition::Patch1078,OriginalEdition::Cd1072}) {
@@ -113,6 +115,7 @@ TEST_CASE(RawSurfaceWorld_PausedRegularResumesWithClientGameClock) {
         const auto beforeInvalid=world->Report();CHECK(Throws([&] { world->RunFrame({std::numeric_limits<double>::quiet_NaN(),2,0,5},false); }) && world->Report()==beforeInvalid);
     }
 }
+// 단단한 다리와 남은 미션 Regular를 둔 채 월드를 정리해도 다음 월드와 섞이지 않는지 검사한다.
 TEST_CASE(RawSurfaceWorld_HardBridgeAndPendingMissionTeardown) {
     // 미션 종료 시 유지되는 Regular가 있어도 다음 월드와 SID/시각을 공유하지 않는다.
     for (const auto edition:{OriginalEdition::Patch1078,OriginalEdition::Cd1072}) {
@@ -125,6 +128,7 @@ TEST_CASE(RawSurfaceWorld_HardBridgeAndPendingMissionTeardown) {
         CHECK(Summary(*world)[3]=="0" && world->Find(30,30,kIsland).value!=0 && Object(*world,world->Find(31,29,kBridge)).frame==kNormal);
     }
 }
+// 표시 억제와 표시 장치 교체가 통지에 반영되는지 검사한다.
 TEST_CASE(RawSurfaceWorld_DisplaySuppressionAndDeviceReplacement) {
     auto world=Inputs(OriginalEdition::Patch1078).Make(OriginalEdition::Patch1078);world->Load(Seeds());
     bool suppressed=true;int oldNotices=0,newNotices=0;
@@ -137,6 +141,7 @@ TEST_CASE(RawSurfaceWorld_DisplaySuppressionAndDeviceReplacement) {
     world->SetSupportOwner(30,30,5);CHECK(newNotices>0 && oldNotices==0 && world->TakeChanged());
     CHECK(Object(*world,world->Find(30,30,kStalag)).frame==4);
 }
+// 잘못된 불러오기 입력은 할당 전에 거부되는지 검사한다.
 TEST_CASE(RawSurfaceWorld_InvalidLoadRejectedBeforeAllocation) {
     auto world=Inputs(OriginalEdition::Patch1078).Make(OriginalEdition::Patch1078);const auto before=world->Report();
     auto seeds=Seeds();seeds.back().x=std::numeric_limits<float>::quiet_NaN();

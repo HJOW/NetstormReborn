@@ -4,6 +4,7 @@
 #include "client/GameAssets.h"
 #include <tuple>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MarkupPicture, MarkupState, MarkupType 등 형식이 있다.
 namespace netstorm::client {
 // 원본 +c 타입/+10 프레임/+14 float 배율/+18 색 치환 BYTE다. 공통 next/+8은 StyleText 표에 있다.
 struct MarkupPicture {

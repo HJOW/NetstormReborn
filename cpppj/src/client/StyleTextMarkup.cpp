@@ -8,7 +8,9 @@
 #include <optional>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 StyleTextMarkup 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: kCaptureBytes, kCommandOrder, kOffsetMinimum.
 namespace {
 // Regexp::Get가 각 캡처에서 복사하는 최대 바이트 수다. 프레임의 원본 지역 배열도 80바이트다.
 constexpr std::size_t kCaptureBytes=80;
@@ -19,6 +21,7 @@ constexpr std::int32_t kOffsetMinimum=-4,kOffsetMaximum=4;
 }
 // 위 헤더 설명대로 두 좌표가 모두 -4..4 안일 때만 허용한다.
 bool StyleTextOffsetAllowed(std::int32_t x,std::int32_t y) { return x>=kOffsetMinimum && x<=kOffsetMaximum && y>=kOffsetMinimum && y<=kOffsetMaximum; }
+// 이 파일 안에서만 쓰는 도우미다: CommandMatch.
 namespace {
 // CD 다중 줄은 W 두 캡처를 소리 이름 첫 캡처로 소비한다. 제한 그림은 너비 99999/높이 12에 맞춘다.
 constexpr std::array<char,3> kCdScrollingOrder{'I','W','T'};

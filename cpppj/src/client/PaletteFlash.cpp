@@ -3,7 +3,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 PaletteFlash 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Brighten, Approach.
 namespace {
 // 원본의 signed 32비트 덧셈·256 상한 비교·byte 저장을 유지한다. 음수 밝기는 아래로 제한하지 않고 byte로 감긴다.
 std::uint8_t Brighten(std::uint8_t channel,std::int32_t offset) {

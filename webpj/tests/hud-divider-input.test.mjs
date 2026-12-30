@@ -16,8 +16,11 @@ import { HudDividerInput } from '../www/ui/hud-divider-input.js';
 const COLUMNS = 20; const NATIVE_ROWS = 13398; const DIVIDER = 1; const PARENT = 2; const GRANDPARENT = 3; const OTHER = 4;
 // 음수도 하위 DWORD 비트로 읽는 입력 숫자와 signed 입력, float32 비트 변환이다.
 const unsigned = (text) => Number(BigInt.asUintN(32, BigInt(text)));
+// 숫자 문자열을 부호 있는 32비트 값으로 읽는다.
 const signed = (text) => Number(BigInt.asIntN(32, BigInt(text)));
+// 값을 float32 로 저장한 비트 패턴 DWORD 를 돌려준다.
 const floatBits = (value) => { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); };
+// DWORD 비트 패턴을 float32 실수로 되돌린다.
 const floatValue = (bits) => { const view = new DataView(new ArrayBuffer(4)); view.setUint32(0, bits >>> 0, true); return view.getFloat32(0, true); };
 // 실제 콜백 인자만 구분자 목록으로 기록한다.
 const packed = (values) => values.map((value) => value >>> 0).join(':');
@@ -89,6 +92,7 @@ function rows(name) {
 test('HudDividerInput 원본 10.78 13,398행: 입력/방송의 최종 flags·기준점·focus 상태와 장치 호출·최종 Push/Attach 인자가 모두 일치한다', () => {
     const table = rows('hud-divider-input-x86.tsv'); const failures = [];
     assert.equal(table.length, NATIVE_ROWS);
+    // 관측 행마다 장면을 만들어 입력 처리나 방송의 결과를 대조한다.
     for (const row of table) {
         assert.equal(row.length, COLUMNS, row[0]);
         const scene = new DividerScene(row); const event = unsigned(row[2]); const first = signed(row[3]) >>> 0; const second = signed(row[4]) >>> 0; const problems = [];
@@ -139,11 +143,13 @@ test('HudDividerInput 입력: 좌클릭 누름은 flags 에서 기준점/방송 
 
 test('HudDividerInput hover 커서: 기본 hover 사건에서 세로(2)가 가로(1)보다 우선해 커서 5/4 를 요청하고 축이 없으면 기본 Help, 장치가 없으면 도달한 분기에서 TypeError', () => {
     const hover = 0x0200003b;
+    // 축 값별로 어느 커서를 요청하는지 확인한다.
     for (const [axis, cursor] of [[1, 4], [2, 5], [3, 5]]) { const scene = new DividerScene(plainRow('handle', hover, 1, 2, axis, 0)); assert.equal(scene.handler.handle(DIVIDER, hover, 1, 2), 1); assert.equal(scene.trace, `cursor:${cursor}`); }
     const none = new DividerScene(plainRow('handle', hover, 1, 2, 0, 0)); assert.equal(none.handler.handle(DIVIDER, hover, 1, 2), 73); assert.equal(none.trace, `base:${packed([hover, 1, 2])}`);
     // cursorEvent 를 주지 않으면 기본값(0200003b)을 쓴다.
     const vertical = new DividerScene(plainRow('handle', hover, 1, 2, 2, 0)); const hooks = { ...vertical.inputHooks() }; delete hooks.cursorEvent;
     const defaulted = new HudDividerInput(vertical.collection, vertical.input, vertical.tree, hooks); assert.equal(defaulted.handle(DIVIDER, hover, 1, 2), 1); assert.equal(vertical.trace, 'cursor:5');
+    // 커서 장치가 없으면 축에 맞는 오류 문구가 나는지 확인한다.
     for (const [axis, message] of [[2, /세로 커서/], [1, /가로 커서/]]) { const bare = new DividerScene(plainRow('handle', hover, 1, 2, axis, 0)); const missing = new HudDividerInput(bare.collection, bare.input, bare.tree, { ...bare.inputHooks(), cursor: undefined }); assert.throws(() => missing.handle(DIVIDER, hover, 1, 2), message); }
     const noHelp = new DividerScene(plainRow('handle', 0x20000, 1, 2, 0, 0)); assert.throws(() => new HudDividerInput(noHelp.collection, noHelp.input, noHelp.tree, { ...noHelp.inputHooks(), baseHandle: undefined }).handle(DIVIDER, 0x20000, 1, 2), /기본 Help/);
 });

@@ -96,6 +96,7 @@ public sealed class HostSessionFortPopTests
         HostSession second = BuildFortScene(startup, fort);
         second.LoadFortObjects(fort.Fort, 1u);
         Assert.Equal(first.TerrainPopCalls.Count, second.TerrainPopCalls.Count);
+        // 두 세션의 지형 Pop 호출 기록이 항목마다 같은지 확인한다.
         for (int index = 0; index < first.TerrainPopCalls.Count; ++index)
         {
             Assert.Equal(first.TerrainPopCalls[index], second.TerrainPopCalls[index]);
@@ -130,7 +131,9 @@ public sealed class HostSessionFortPopTests
         long total = 0;
         // 세 표를 순서대로 더하는 반복문이다.
         foreach (uint value in made.Local) total += value;
+        // 직접 만든 수량 표를 합계에 더한다.
         foreach (uint value in made.Built) total += value;
+        // 전체 생산 수량 표를 합계에 더한다.
         foreach (uint value in made.Global) total += value;
         return total;
     }

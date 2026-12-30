@@ -46,6 +46,7 @@ struct Native3FixtureScene {
     std::uint32_t zone{},ticks{},seed{},refresh{},rebuild{};std::uint8_t battleByte{};double end{},seconds{},wall{}; //나머지 Native 분배기의 독립 입력이다.
     std::array<char,80> background{};std::array<std::uint8_t,256> current{},pending{}; //이름의 미작성 이웃 BYTE도 관찰한다.
     std::vector<std::string> events;RawLocalMissionState* running{}; //외부 호출 순서와 동기 범위의 실제 상태 분배기다.
+    // 입력 12열을 해석해 State3의 원본·결과·전투 값과 상태 블록을 준비한다.
     explicit Native3FixtureScene(std::string_view description) {
         const auto fields=Native3Fields(description,',');if (fields.size()!=12) throw std::runtime_error("State3 fixture 입력 폭");
         for (std::size_t index=0;index<values.size();++index) values[index]=static_cast<std::uint32_t>(std::stoull(fields[index])); //부호를 정규화하지 않고 원문 DWORD 입력을 읽는다.

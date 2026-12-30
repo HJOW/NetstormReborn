@@ -16,6 +16,7 @@ public sealed partial class HostPriestWorldLiveTests
         using var scene = new BombStrikeContext(); HostSession session = scene.Session; using var runtime = HostMissionRuntime.Create(session, scene.Surface.Storage);
         int priest = PlacePriest(session, scene.Types, 0, 9); ReadOnlySpan<byte> raw = session.Pool.Slot(priest); int type = raw[10], owner = raw[34];
         string point = $"({(int)BinaryPrimitives.ReadSingleLittleEndian(raw[14..])}x{(int)BinaryPrimitives.ReadSingleLittleEndian(raw[18..])})";
+        // 시험에서 쓰는 타입 이름을 타입 번호로 바꿔 주며 모르는 이름은 -1이다.
         int Find(string name) => name switch { "" => 0, "target" => type, "other" => type + 1, _ => -1 };
         session.DestroyWorldObjectsAt(point + "other", Find); session.DestroyWorldObjectsAt(point + "target#" + (owner + 1), Find); session.DestroyWorldObjectsAt(point + "missing", Find);
         Assert.True(session.HasLiveWorldObject(priest)); session.DestroyWorldObjectsAt(point + "target/9", Find); Assert.False(session.HasLiveWorldObject(priest));

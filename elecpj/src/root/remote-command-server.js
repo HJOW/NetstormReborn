@@ -33,6 +33,7 @@ export class RootRemoteCommandServer {
     async shutdown() { if(this.#listener){if(this.#listener.flags()&0x40)for(const session of this.#sessions)if(session.active())await session.end();this.#close(this.#listener);this.#listener=null;}return true; }
     // 한 번 accept/첫 빈칸/현재 Started handler 뒤 현재4세션의 Poll을 원문 순서로 실행한다.
     async poll() {
+        // 새 접속을 빈 세션에 맡기고 활성 세션을 차례로 처리한다.
         if(this.#currentListener().flags()&0x40){const accepted=this.#currentListener().accept();if(accepted.result>0){let socket=accepted.device;try{need(this.#hooks.log)(0,'Incoming remote command connection\n');for(const session of this.#sessions)if(!session.active()){need(this.#hooks.log)(0,'Starting remote command session...\n');const started=session.start(socket,this.#handler);socket=null;const current=this.#handler;if(started&&current&&!await current(EVENT.Started,session,new Uint8Array()))await session.end();break;}}finally{if(socket)this.#close(socket);}}
             // Started/앞선 Poll callback이 바꾼 다음 현재 세션의 활성 상태를 다시 확인한다.
             for(const session of this.#sessions)if(session.active())await session.poll();

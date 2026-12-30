@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFortFinishOwner 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Truncate, Next.
 namespace {
 // 원본 거주 구역 genus와 raw 타입/소유자 위치, 각 AddRandom의 최대 시도 횟수다.
 constexpr std::uint32_t kResidence=0x40000000,kAttempts=1000;

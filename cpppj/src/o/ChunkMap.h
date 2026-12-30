@@ -6,6 +6,7 @@
 #include <span>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ChunkEntry, ChunkRect, IslandInfo 등 형식이 있다.
 namespace netstorm::o {
 // 섬이 없는 청크의 섬 번호(원본 DAT_0050c038 = 0x7f).
 inline constexpr std::uint8_t kNoIsland = 0x7f;
@@ -40,6 +41,7 @@ public:
     bool Exists(int island) const;
     // 원본 FUN_0046f200의 일반 경로: 그 섬이 owner의 territory번 영역인가.
     bool Matches(int island, int owner, int territory) const;
+    // 현재 월드의 섬 배치와 소유권 자료 목록을 돌려준다.
     const std::vector<IslandInfo>& Islands() const;
 private:
     // islands_: 현재 섬의 배치·소유권 자료.
@@ -58,12 +60,15 @@ public:
     std::span<const ChunkEntry,kChunkMapSide*kChunkMapSide> Entries() const; // 읽기 전용 consumer도 같은 고정 물리를 빌린다.
     // 원본 FUN_00432180: 범위를 벗어난 좌표는 원본처럼 가장자리로 당긴다(원본은 그 전에 assert 한다).
     ChunkEntry& At(int x, int y);
+    // 좌표의 청크 항목을 읽기 전용으로 돌려준다. 범위 밖 좌표는 가장자리로 당긴다.
     const ChunkEntry& At(int x, int y) const;
     // 원본 FUN_00432300: 그 청크에 섬이 있는가.
     bool HasIsland(int x, int y) const;
     // 원본 FUN_00432210: 그 섬이 차지한 청크를 모두 감싸는 사각형.
     ChunkRect Bounds(int island) const;
+    // 청크 지도의 가로 길이를 청크 수로 돌려준다.
     int XLength() const;
+    // 청크 지도의 세로 길이를 청크 수로 돌려준다.
     int YLength() const;
 private:
     std::uint32_t mode_{1}; // 원문 생성자004323c0이 지정하는 첫DWORD이며 bool로 정규화하지 않는다.

@@ -7,6 +7,7 @@
 #include "o/SquidDisplay.h"
 #include "o/SquidProcess.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPathProcessState, RawPathProcessHooks, RawPathProcess 형식이 있다.
 namespace netstorm::o {
 // 현재 원본 전역을 읽는 경로 상태다. clock은 같은 ProcessHost가 사용하는 상태여야 한다.
 struct RawPathProcessState {
@@ -69,6 +70,7 @@ public:
     void OnAttached() override;
     // 실제 탐색/건설 시각 조정과 네트워크 어댑터가 같은 경로 저장소를 사용한다.
     RawPathRuntime& Runtime();
+    // 경로 런타임 저장소를 읽기 전용으로 돌려준다.
     const RawPathRuntime& Runtime() const;
     // 서버 직렬화 어댑터가 보호된 Host를 노출하지 않고 동일 raw 풀을 확인한다.
     const SidPool& Pool() const;
@@ -77,7 +79,9 @@ public:
 private:
     // 현재 raw 부모와 프레임을 읽으며 다른 런타임 좌표 캐시를 만들지 않는다.
     RawPathPoint Position(Sid sid) const;
+    // 객체의 현재 프레임 번호를 읽어 돌려준다.
     std::int32_t Frame(Sid sid) const;
+    // 객체의 프레임 번호를 써넣는다.
     void SetFrame(Sid sid,std::int32_t frame);
     // 부모 가상 Halt의 self-delete/extra/운반 대상 재설정 분기다.
     bool Halt();

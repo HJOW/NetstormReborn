@@ -10,6 +10,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Fixture, Listed, Replay 등.
 namespace {
 // 판본마다 기대하는 관찰 행 수다(Walk는 장면 232개 × 플래그 8개, Connect는 장면마다 등록/미리보기 두 번).
 const std::map<std::string,std::size_t> kExpectedRows{{"Walk",1856},{"Connect",464},{"Link",392},{"Owner",330},{"FindAt",270},
@@ -227,6 +228,7 @@ TEST_CASE(bridge_connect_real_raw_modules_capture_neutral_island) {
         const auto bridgeFrames=RealBridgeFrames();
         std::vector<RiftTypeFrames> frames(types.size(),RiftTypeFrames({}));
         frames[bridgeType]=bridgeFrames;
+        // 섬, 종유석, 연결기, noIsland 타입에 아홉 개의 동일 프레임을 채운다.
         for (const auto number:{islandType,stalagType,connectorType,noIslandType})
             frames[number]=RiftTypeFrames(std::vector<FrameCode>(9,FrameCode{'A','P',1,0}));
         SquidPostPopState bookkeeping;

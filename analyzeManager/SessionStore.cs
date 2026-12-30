@@ -5,18 +5,27 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Netstorm.Assets;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 AnalysisSession, ScreenshotEvidence, SessionStore 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>CLI 재실행과 MCP 재접속 뒤에도 같은 게임을 찾아갈 수 있는 세션 정보.</summary>
 public sealed class AnalysisSession
 {
+    /// <summary>세션을 구별하는 식별자이며 저장 폴더 이름으로도 쓴다.</summary>
     public string Id { get; set; } = "";
+    /// <summary>요청에 붙여 기록에서 알아볼 수 있게 하는 이름표이다.</summary>
     public string Label { get; set; } = "";
+    /// <summary>세션을 만든 UTC 시각이다.</summary>
     public DateTimeOffset CreatedUtc { get; set; } = DateTimeOffset.UtcNow;
+    /// <summary>세션 시작 시점의 Stopwatch 틱이며 사건의 상대 시각을 잴 때 쓴다.</summary>
     public long StartedCounter { get; set; } = Stopwatch.GetTimestamp();
+    /// <summary>이 세션이 실행한 게임 프로세스의 ID이며 없으면 null이다.</summary>
     public int? ProcessId { get; set; }
+    /// <summary>게임 프로세스의 시작 시각(UTC 틱)이며 PID가 재사용되었는지 확인한다.</summary>
     public long? ProcessStartedUtcTicks { get; set; }
+    /// <summary>실행한 게임 파일의 SHA-256이며 분석 대상 판본을 남긴다.</summary>
     public string ExeSha256 { get; set; } = "";
+    /// <summary>세션이 지금 어느 단계에 있는지 나타내는 문자열이다.</summary>
     public string Phase { get; set; } = "preparing";
     /// <summary>현재 실행이 자동 녹화를 요청했는지 구별하며 이전 실행의 실패 상태를 새 요청으로 오인하지 않는다.</summary>
     public bool AutomaticRecordingRequested { get; set; } = true;
@@ -39,8 +48,11 @@ public sealed partial class SessionStore
     /// <summary>대화나 무한 반복으로 증거가 끝없이 쌓이지 않도록 한 세션 한도를 둔다.</summary>
     public const int MaximumEvents = 10_000;
 
+    /// <summary>저장소가 속한 프로젝트 루트 경로이다.</summary>
     public string Repository { get; }
+    /// <summary>세션 자료를 모아 두는 최상위 폴더 경로이다.</summary>
     public string Root { get; }
+    /// <summary>기록을 여러 파일로 나눌 때 한 조각의 최대 바이트 수이다.</summary>
     private readonly int _partBytes;
 
     /// <summary>증거 저장 위치를 저장소의 git 제외 디렉토리 안에 고정한다.</summary>

@@ -6,6 +6,7 @@
 #include <string>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MissionLoginPlayerCounts, MissionLoginTimerState, MissionLoginTimerReads 등 형식이 있다.
 namespace netstorm::o {
 // 원본1..8의 현재 subscriber/flags만 읽는다. 로그인/타이머가 같은 실제9 Player를 공유한다.
 class MissionLoginPlayerCounts {

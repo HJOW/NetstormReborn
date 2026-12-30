@@ -5,6 +5,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortMetaLoadTests, MetaField, FortMetaReplayScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -85,6 +86,7 @@ public sealed class FortMetaLoadTests
     /// <param name="bytes">직렬화할 바이트다. 패딩이나 상위 수량 BYTE도 하나도 생략하지 않는다.</param>
     private static string BadgeRle(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder result = new();
         int start = 0;
@@ -92,6 +94,7 @@ public sealed class FortMetaLoadTests
         while (start < bytes.Length)
         {
             int end = start + 1;
+            // 같은 값이 이어지는 구간의 끝을 찾는다.
             while (end < bytes.Length && bytes[end] == bytes[start])
             {
                 end++;
@@ -478,6 +481,7 @@ public sealed class FortMetaLoadTests
             // C# 생성·내용물 모듈은 10.78 표 188개 가드를 두므로 CD 장면에서는 뒤에 빈 기록을 채운 복사본을 쓴다
             List<OriginalTypeRecord> moduleTypes = edition == OriginalEdition.Patch1078 ? types : [.. types, .. Enumerable.Range(0, 17).Select(_ => new OriginalTypeRecord())];
             List<RiftTypeFrames> frames = [];
+            // 타입 수만큼 빈 프레임 표를 만든다.
             for (int index = 0; index < types.Count; index++)
             {
                 frames.Add(new RiftTypeFrames([]));
@@ -514,6 +518,7 @@ public sealed class FortMetaLoadTests
             FortObjectLoadState objectState = new();
             RawFortObjectLoad objects = new(pool, hash, types, frames, random, objectState, ContentsOnly(contained));
             FortTemplate fort = new();
+            // 표준 구역 수만큼 빈 구역을 만든다.
             for (int index = 0; index < FortTemplate.SectionCount; index++)
             {
                 fort.Sections.Add(new RawSectionBuffer());

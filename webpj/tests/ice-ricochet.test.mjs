@@ -21,6 +21,7 @@ import { RawIceRicochet, makeIceRicochetWorldHooks } from '../www/core/raw-ice-r
 // 원본 관측 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-08 WB04-E124)
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'ice-ricochet-x86.tsv')) ?? [];
 const scratchRows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'ice-ricochet-scratch-x86.tsv')) ?? [];
+// 바이트 배열을 16진 문자열로 바꿔 관측값과 비교할 수 있게 한다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 원문 도구 KEYS 와 같은 독립 입력 열 번호이다. (2026-11-08 WB04-E124)

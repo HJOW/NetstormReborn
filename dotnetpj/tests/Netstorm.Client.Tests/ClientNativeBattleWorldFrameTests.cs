@@ -14,6 +14,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientNativeBattleWorldFrameTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>예약된 State7을 실제 제품 프레임이 소비해 새 전투 Session/Zone/즉시8로 잇는지 검사한다.</summary>
@@ -28,6 +29,7 @@ public sealed class ClientNativeBattleWorldFrameTests
         using var temp = new EditorTempRoot();
         var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!); var screen = new Screen(1024, 768);
         Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
+        // 일반 전투 시험에 쓰는 요새 이름이다.
         const string fortName = "KQ98";
         byte[] fort = startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!; temp.Seed("d/" + fortName + ".fort", fort);
         startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
@@ -38,8 +40,11 @@ public sealed class ClientNativeBattleWorldFrameTests
         startup.Configuration.SetInt("SCREENW", 1024); startup.Configuration.SetInt("SCREENH", 768);
         game.NativeOptions.Window.LogicalWidth = 1024; game.NativeOptions.Window.LogicalHeight = 768;
         game.NativeOptions.Window.PresentWidth = 1024; game.NativeOptions.Window.PresentHeight = 768;
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        // 게임의 비공개 필드에 값을 넣는다.
         void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+        // 게임의 비공개 초기화 메서드를 이름으로 부른다.
         void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
         Init("PrepareNativeAssetTables");
         var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
@@ -117,6 +122,7 @@ public sealed class ClientNativeBattleWorldFrameTests
         Assert.Equal(1u, gameplay.Player.BattleOwner);
         // 실제 63h 재접속 수신: owner1 subscriber를 맞추고 현재 World의 실제 SID를 정리·환급·파괴한다.
         var records = gameplay.PlayerRecords.Records;
+        // 재접속 시험의 1번 소유자 구독자 값이다.
         const uint subscriber = 0x11223344;
         BinaryPrimitives.WriteUInt32LittleEndian(records.Span.Slice(180 + 0x2c, 4), subscriber);
         int candidate = battle.Pool.Allocate(SidAllocation.Client);
@@ -143,6 +149,7 @@ public sealed class ClientNativeBattleWorldFrameTests
         using var temp = new EditorTempRoot();
         var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!); var screen = new Screen(1024, 768);
         Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
+        // 일반 전투 시험에 쓰는 요새 이름이다.
         const string fortName = "KQ98";
         temp.Seed("d/" + fortName + ".fort", startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!);
         startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
@@ -152,8 +159,11 @@ public sealed class ClientNativeBattleWorldFrameTests
         startup.Configuration.SetInt("SCREENW", 1024); startup.Configuration.SetInt("SCREENH", 768);
         game.NativeOptions.Window.LogicalWidth = 1024; game.NativeOptions.Window.LogicalHeight = 768;
         game.NativeOptions.Window.PresentWidth = 1024; game.NativeOptions.Window.PresentHeight = 768;
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        // 게임의 비공개 필드에 값을 넣는다.
         void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+        // 게임의 비공개 초기화 메서드를 이름으로 부른다.
         void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
         Init("PrepareNativeAssetTables");
         var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
@@ -251,6 +261,7 @@ public sealed class ClientNativeBattleWorldFrameTests
             var screen = new Screen(1024, 768);
             Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
             startup.Draw(screen);
+            // 일반 전투 시험에 쓰는 요새 이름이다.
             const string fortName = "KQ98";
             byte[] fort = startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!;
             temp.Seed("d/" + fortName + ".fort", fort);
@@ -276,8 +287,11 @@ public sealed class ClientNativeBattleWorldFrameTests
             game.NativeOptions.Window.PresentWidth = 1024;
             game.NativeOptions.Window.PresentHeight = 768;
 
+            // 게임의 비공개 필드를 리플렉션으로 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+            // 게임의 비공개 필드에 값을 넣는다.
             void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+            // 게임의 비공개 초기화 메서드를 이름으로 부른다.
             void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
 
             Init("PrepareNativeAssetTables");
@@ -413,6 +427,7 @@ public sealed class ClientNativeBattleWorldFrameTests
             var screen = new Screen(1024, 768);
             Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
             startup.Draw(screen);
+            // 일반 전투 시험에 쓰는 요새 이름이다.
             const string fortName = "KQ98";
             temp.Seed("d/" + fortName + ".fort", startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!);
             startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
@@ -433,8 +448,11 @@ public sealed class ClientNativeBattleWorldFrameTests
             game.NativeOptions.Window.PresentWidth = 1024;
             game.NativeOptions.Window.PresentHeight = 768;
 
+            // 게임의 비공개 필드를 리플렉션으로 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+            // 게임의 비공개 필드에 값을 넣는다.
             void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+            // 게임의 비공개 초기화 메서드를 이름으로 부른다.
             void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
 
             Init("PrepareNativeAssetTables");
@@ -577,6 +595,7 @@ public sealed class ClientNativeBattleWorldFrameTests
         var screen = new Screen(1024, 768);
         Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
         startup.Draw(screen);
+        // 일반 전투 시험에 쓰는 요새 이름이다.
         const string fortName = "KQ98";
         temp.Seed("d/" + fortName + ".fort", startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!);
         startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
@@ -595,8 +614,11 @@ public sealed class ClientNativeBattleWorldFrameTests
         game.NativeOptions.Window.PresentWidth = 1024;
         game.NativeOptions.Window.PresentHeight = 768;
 
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        // 게임의 비공개 필드에 값을 넣는다.
         void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+        // 게임의 비공개 초기화 메서드를 이름으로 부른다.
         void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
 
         Init("PrepareNativeAssetTables");
@@ -671,6 +693,7 @@ public sealed class ClientNativeBattleWorldFrameTests
         server.Start();
         int port = ((IPEndPoint)server.LocalEndpoint).Port;
 
+        // LAN 클라이언트 시작 상태를 다음 상태 블록에 예약한다.
         void QueueLanClientStart()
         {
             BinaryPrimitives.WriteUInt32LittleEndian(state.Next.Span, 7);
@@ -765,6 +788,7 @@ public sealed class ClientNativeBattleWorldFrameTests
             var screen = new Screen(1024, 768);
             Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
             startup.Draw(screen);
+            // 일반 전투 시험에 쓰는 요새 이름이다.
             const string fortName = "KQ98";
             temp.Seed("d/" + fortName + ".fort", startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!);
             startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
@@ -785,8 +809,11 @@ public sealed class ClientNativeBattleWorldFrameTests
             game.NativeOptions.Window.PresentWidth = 1024;
             game.NativeOptions.Window.PresentHeight = 768;
 
+            // 게임의 비공개 필드를 리플렉션으로 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+            // 게임의 비공개 필드에 값을 넣는다.
             void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+            // 게임의 비공개 초기화 메서드를 이름으로 부른다.
             void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
 
             Init("PrepareNativeAssetTables");
@@ -906,8 +933,11 @@ public sealed class ClientNativeBattleWorldFrameTests
             hostGame.NativeOptions.Window.PresentWidth = 1024;
             hostGame.NativeOptions.Window.PresentHeight = 768;
 
+            // 호스트 게임의 비공개 필드를 읽는다.
             THost HostField<THost>(string name) where THost : class => (THost)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(hostGame)!;
+            // 호스트 게임의 비공개 필드에 값을 넣는다.
             void HostSet(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(hostGame, value);
+            // 호스트 게임의 비공개 초기화 메서드를 부른다.
             void HostInit(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(hostGame, null);
 
             HostInit("PrepareNativeAssetTables");
@@ -1039,6 +1069,7 @@ public sealed class ClientNativeBattleWorldFrameTests
         var screen = new Screen(1024, 768);
         Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
         startup.Draw(screen);
+        // 일반 전투 시험에 쓰는 요새 이름이다.
         const string fortName = "KQ98";
         temp.Seed("d/" + fortName + ".fort", startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!);
         startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
@@ -1055,8 +1086,11 @@ public sealed class ClientNativeBattleWorldFrameTests
         game.NativeOptions.Window.PresentWidth = 1024;
         game.NativeOptions.Window.PresentHeight = 768;
 
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        // 게임의 비공개 필드에 값을 넣는다.
         void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+        // 게임의 비공개 초기화 메서드를 이름으로 부른다.
         void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
 
         Init("PrepareNativeAssetTables");
@@ -1167,6 +1201,7 @@ public sealed class ClientNativeBattleWorldFrameTests
         var screen = new Screen(1024, 768);
         Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
         startup.Draw(screen);
+        // 일반 전투 시험에 쓰는 요새 이름이다.
         const string fortName = "KQ98";
         temp.Seed("d/" + fortName + ".fort", startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!);
         startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
@@ -1182,8 +1217,11 @@ public sealed class ClientNativeBattleWorldFrameTests
         game.NativeOptions.Window.PresentWidth = 1024;
         game.NativeOptions.Window.PresentHeight = 768;
 
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        // 게임의 비공개 필드에 값을 넣는다.
         void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+        // 게임의 비공개 초기화 메서드를 이름으로 부른다.
         void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
 
         Init("PrepareNativeAssetTables");
@@ -1247,6 +1285,7 @@ public sealed class ClientNativeBattleWorldFrameTests
         Field<ClientNsInfoGlobals>("_nsInfoGlobals").RootServerBroadcastPort.Value = ((IPEndPoint)discovery.LocalEndPoint!).Port;
         var connections = Field<ClientConnectionGlobals>("_connections");
 
+        // 요새 이름을 정하고 메타 상태로 들어가도록 예약한다.
         void EnterMeta()
         {
             Encoding.ASCII.GetBytes(fortName + "\0").CopyTo(resources.FortNames.CurrentBytes());
@@ -1368,6 +1407,7 @@ public sealed class ClientNativeBattleWorldFrameTests
         var screen = new Screen(1024, 768);
         Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
         startup.Draw(screen);
+        // 일반 전투 시험에 쓰는 요새 이름이다.
         const string fortName = "KQ98";
         temp.Seed("d/" + fortName + ".fort", startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!);
         startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
@@ -1389,8 +1429,11 @@ public sealed class ClientNativeBattleWorldFrameTests
             game.NativeOptions.Window.PresentWidth = 1024;
             game.NativeOptions.Window.PresentHeight = 768;
 
+            // 게임의 비공개 필드를 리플렉션으로 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+            // 게임의 비공개 필드에 값을 넣는다.
             void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+            // 게임의 비공개 초기화 메서드를 이름으로 부른다.
             void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
 
             Init("PrepareNativeAssetTables");
@@ -1452,6 +1495,7 @@ public sealed class ClientNativeBattleWorldFrameTests
             Field<ClientNsInfoGlobals>("_nsInfoGlobals").RootServerBroadcastPort.Value = ((IPEndPoint)discovery.LocalEndPoint!).Port;
             connections = Field<ClientConnectionGlobals>("_connections");
 
+            // 요새 이름을 정하고 메타 상태로 들어가도록 예약한다.
             void EnterMeta()
             {
                 Encoding.ASCII.GetBytes(fortName + "\0").CopyTo(resources.FortNames.CurrentBytes());
@@ -1546,6 +1590,7 @@ public sealed class ClientNativeBattleWorldFrameTests
         var screen = new Screen(1024, 768);
         Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
         startup.Draw(screen);
+        // 일반 전투 시험에 쓰는 요새 이름이다.
         const string fortName = "KQ98";
         temp.Seed("d/" + fortName + ".fort", startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!);
         startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
@@ -1560,8 +1605,11 @@ public sealed class ClientNativeBattleWorldFrameTests
             game.NativeOptions.Window.LogicalHeight = 768;
             game.NativeOptions.Window.PresentWidth = 1024;
             game.NativeOptions.Window.PresentHeight = 768;
+            // 게임의 비공개 필드를 리플렉션으로 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+            // 게임의 비공개 필드에 값을 넣는다.
             void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+            // 게임의 비공개 초기화 메서드를 이름으로 부른다.
             void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
             Init("PrepareNativeAssetTables");
             var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
@@ -1670,6 +1718,7 @@ public sealed class ClientNativeBattleWorldFrameTests
         var screen = new Screen(1024, 768);
         Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
         startup.Draw(screen);
+        // 일반 전투 시험에 쓰는 요새 이름이다.
         const string fortName = "KQ98";
         temp.Seed("d/" + fortName + ".fort", startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!);
         startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
@@ -1681,8 +1730,11 @@ public sealed class ClientNativeBattleWorldFrameTests
             game.NativeOptions.Window.LogicalHeight = 768;
             game.NativeOptions.Window.PresentWidth = 1024;
             game.NativeOptions.Window.PresentHeight = 768;
+            // 게임의 비공개 필드를 리플렉션으로 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+            // 게임의 비공개 필드에 값을 넣는다.
             void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+            // 게임의 비공개 초기화 메서드를 이름으로 부른다.
             void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
             Init("PrepareNativeAssetTables");
             var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
@@ -1780,6 +1832,7 @@ public sealed class ClientNativeBattleWorldFrameTests
         var screen = new Screen(1024, 768);
         Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
         startup.Draw(screen);
+        // 일반 전투 시험에 쓰는 요새 이름이다.
         const string fortName = "KQ98";
         temp.Seed("d/" + fortName + ".fort", startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!);
         startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
@@ -1794,8 +1847,11 @@ public sealed class ClientNativeBattleWorldFrameTests
             game.NativeOptions.Window.LogicalHeight = 768;
             game.NativeOptions.Window.PresentWidth = 1024;
             game.NativeOptions.Window.PresentHeight = 768;
+            // 게임의 비공개 필드를 리플렉션으로 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+            // 게임의 비공개 필드에 값을 넣는다.
             void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+            // 게임의 비공개 초기화 메서드를 이름으로 부른다.
             void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
             Init("PrepareNativeAssetTables");
             var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });

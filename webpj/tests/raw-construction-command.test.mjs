@@ -17,6 +17,7 @@ const RECEIVE_ROWS = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures',
 
 // 바이트를 소문자 16진 문자열로 바꾸고 그 반대로 복원한다. (2026-11-11 WB04-E322)
 const hex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+// 16진 문자열을 두 글자씩 끊어 바이트 배열로 복원한다.
 const unhex = (text) => Uint8Array.from(text.match(/../g) ?? [], (pair) => Number.parseInt(pair, 16));
 
 // 비트(uint32)와 단정도 float 를 서로 바꾼다. (2026-11-11 WB04-E322)
@@ -25,6 +26,7 @@ function bitsToFloat(bits) {
     view.setUint32(0, Number(bits) >>> 0, true);
     return view.getFloat32(0, true);
 }
+// float 값을 단정도 비트 패턴(uint32)으로 바꿔 돌려준다.
 function floatToBits(value) {
     const view = new DataView(new ArrayBuffer(4));
     view.setFloat32(0, value, true);
@@ -33,6 +35,7 @@ function floatToBits(value) {
 
 // little endian 값을 지정 폭만 쓴다. (2026-11-11 WB04-E322)
 function put(bytes, offset, value, width = 4) {
+    // 값의 하위 바이트부터 width 개를 offset 위치에 little endian 으로 쓴다.
     for (let index = 0; index < width; index += 1) bytes[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -70,6 +73,7 @@ test('건설 요청: 원본 관측 64행의 25바이트 송신 버퍼', { skip: 
 // 144행 재생: 원본은 Money/Request 뒤 같은 패킷 필드를 다시 읽는다. (2026-11-11 WB04-E322)
 test('건설 요청: 원본 관측 144행의 수신 비용 관문·Request·환불', { skip: RECEIVE_ROWS === null }, () => {
     let count = 0;
+    // 원본 관측 수신 행을 하나씩 재현해 건설 비용 관문과 요청·환불 결과를 대조한다.
     for (const row of RECEIVE_ROWS) {
         if (row[0] === 'blocked') continue;
         assert.equal(row.length, 9);
@@ -213,11 +217,13 @@ test('건설 요청: 송신 버퍼의 헤더·필드 폭·시각·저장소 크�
 
 // 수신 세부: 차단은 DWORD 비영, 로컬 sender 비교는 전체 DWORD, 하위 호출마다 현재 필드 재조회, 본문 길이 부족, 잔액은 단정도, 시각은 읽지 않음. (2026-11-11 WB04-E322)
 test('건설 요청: 수신 세부 경계', () => {
+    // 건설 요청 0x3e 의 기준 25바이트 패킷을 새로 만든다.
     const base = () => {
         const packet = new Uint8Array(25);
         writeConstructionCommand({ type: 100, x: 1.5, y: 2.5, argument: 0xbeef, direction: 7, quality: 9, timeLow: 0xdeadbeef, timeHigh: 0xcafef00d }, packet);
         return packet;
     };
+    // 주어진 상태·패킷·비용으로 건설 요청 수신을 한 번 실행해 사건을 모은다.
     const run = (state, mutate = {}, packet = base(), cost = 10) => {
         const types = makeTypes();
         types[100].cost = cost;

@@ -40,7 +40,9 @@ import { VTABLE, CAPACITY, ALTAR_VTABLE, hex, joinEffects, forbid, formTypeInput
 
 // 원본 관측 10.78(originals) 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-13 WB04-E367)
 const readOriginals = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name))?.filter((row) => row[0] === 'originals') ?? null;
+// 다이스 의식 핵심 분기의 원본 10.78 관측 행이다.
 const coreRows = readOriginals('daisregular-core-x86.tsv');
+// 다이스 진행 처리의 원본 10.78 관측 행이며 fixture 가 없으면 null 이다.
 const progressRows = readOriginals('daisprogress-x86.tsv');
 
 
@@ -56,6 +58,7 @@ test('DaisRegular: 원본 10.78 코어 관측 전 행의 반환 비트·효과 �
         const effects = [];
         let pending = false;
         let world;
+        // 프레임 지정을 효과에 기록하며 필요하면 그 전에 프로세스 삭제를 먼저 적는 훅이다.
         const setFrame = (sid, value, flags) => {
             // 604 삭제는 첫 프레임 지정 직전에 한 번 K 로 기록한다.
             if (pending && !world.host.findEvent(6, 604)) { effects.push('K:604,6,0'); pending = false; }
@@ -187,6 +190,7 @@ function parentScene(options = {}) {
     object(7, 164, 40.75, 41.25);
     put(raw(5), 0, PATCH_DAIS_VTABLE);
     put(raw(5), 36, 3, 4);
+    // 세 객체의 소유자를 1로 설정한다.
     for (const sid of [5, 6, 7]) raw(sid)[34] = 1;
     hash.setBucket(1, 40.75, 41.25, 7);
     // 포획 행동 없이 내용물 finder 의 명시 자격 입력만 둔다.
@@ -202,6 +206,7 @@ function parentScene(options = {}) {
     const finderState = new ContainedFinderState();
     finderState.bindChecking(() => scene.checking);
     finderState.bindBoss({ get value() { return scene.currentBoss; } });
+    // 진단 줄 번호를 기록하고 선택하지 않은 진단이면 오류를 내는 장치이다.
     const assertion = (expression, file, line) => {
         scene.diagnostics.push(line);
         if (scene.onAssertion) scene.onAssertion(expression, file, line);
@@ -433,6 +438,7 @@ function standardWorld(cfg = {}, patterns = null) {
 test('DaisRegular: 생성자는 10.78 풀·같은 풀의 여섯 협력 부품·188칸 표를 모두 확인한다', () => {
     const w = makeWorld();
     const other = makeWorld();
+    // 일부 협력 부품만 바꿔 RawDaisRegular 를 만드는 도우미이다.
     const make = (overrides = {}) => {
         const a = { pool: w.pool, hash: w.hash, types: w.types, frames: w.frames, ritual: w.ritual, rune: w.rune, carrier: w.carrier, host: w.host, lookup: w.lookup, path: w.path, ...overrides };
         return new RawDaisRegular(a.pool, a.hash, a.types, a.frames, a.ritual, a.rune, a.carrier, a.host, a.lookup, a.path, w.state, w.hooks);
@@ -472,6 +478,7 @@ test('DaisRegularState: 기본값·로컬 owner 대여·획득 플래그·Player
     assert.equal(state.localOwner, 0xfffffffe);
     state.bindLocalOwner(null);
     assert.equal(state.localOwner, 2);
+    // 함수가 아닌 값을 로컬 소유자 공급원으로 묶으면 거부되는지 확인한다.
     for (const bad of [5, 'x', {}, undefined]) assert.throws(() => state.bindLocalOwner(bad), TypeError);
     // 현재 획득 종류/다리 TYPE 은 장기 getter 가 있으면 그 값이다(부호 없음).
     state.sharedNuggetType = () => 200;
@@ -487,6 +494,7 @@ test('DaisRegularState: 기본값·로컬 owner 대여·획득 플래그·Player
     assert.equal(state.grantFlag(8), 0xff);
     state.setGrantFlag(0, 5);
     assert.equal(state.grantFlag(0), 5);
+    // 범위를 벗어난 소유자 번호는 RangeError 인지 확인한다.
     for (const bad of [9, -1, 1.5, '1']) {
         assert.throws(() => state.grantFlag(bad), RangeError);
         assert.throws(() => state.setGrantFlag(bad, 1), RangeError);
@@ -630,6 +638,7 @@ function giveForm(w, sid, kind, flags, next = 0, original = 0) {
 test('RawDaisRegular.stopPriestRitual: 방향 10..14 에서만 첫 604 한 개를 지우고 현재 타입 E 첫 프레임을 지정한다', () => {
     // 프레임 0..5 의 사제 방향 글자: I(8) J(9) K(10) O(14) P(15) E(4).
     const patterns = withPriestCodes(`IJKOPE${'A'.repeat(26)}`);
+    // 사제 프레임마다 행동 수행 여부를 검사한다.
     for (const [frame, acts] of [[0, false], [1, false], [2, true], [3, true], [4, false], [5, false]]) {
         const w = standardWorld({}, patterns);
         put(w.slots[6], 36, frame, 4);
@@ -656,6 +665,7 @@ test('RawDaisRegular.stopPriestRitual: 방향 10..14 에서만 첫 604 한 개�
     assert.throws(() => bad.dais.stopPriestRitual(6), (error) => error instanceof RangeError && /방향 TYPE/.test(error.message));
     const swap = standardWorld({}, patterns);
     put(swap.slots[6], 36, 2, 4);
+    // 삭제될 때 사제 TYPE 을 표 밖 값으로 바꾸는 시험용 프로세스이다.
     class Corrupting extends RegularProcess {
         // 삭제될 때 사제 TYPE 을 표 밖으로 바꾼다.
         destroy() { swap.pool.physical(6)[10] = 188; }
@@ -699,6 +709,7 @@ test('RawDaisRegular.sacrificeAdvance: 전역 169 코드 구간에서 다음 프
     // 169 코드표: A(0) B(1) C(2,3) D(4..6) E(7..179). 구간이 한 칸인 글자는 같은 프레임에 머문다.
     const patterns = corePatterns('A').map(([type, pattern]) => (type === 169 ? [169, `ABCCDDD${'E'.repeat(173)}`] : [type, pattern]));
     const delay = Math.fround(0.12);
+    // 프레임마다 희생 진행 뒤의 다음 프레임과 지연을 확인한다.
     for (const [frame, expected] of [[0, 0], [1, 1], [2, 3], [4, 5], [5, 6], [7, 8], [178, 179]]) {
         const w = standardWorld({}, patterns);
         put(w.slots[5], 36, frame, 4);
@@ -734,6 +745,7 @@ test('RawDaisRegular.sacrificeAdvance: 전역 169 코드 구간에서 다음 프
 
 test('RawDaisRegular.altarEscape: 제단 위치의 다이스 조회는 현재 TYPE 의 genus 로 표면 단계를 정하고 제단 L 프레임과 24 예약을 낸다', () => {
     const delay = floatToBits(Math.fround(0.12));
+    // 예약 성공 여부 두 경우에서 제단 탈출의 효과를 확인한다.
     for (const reserve of [true, false]) {
         const w = standardWorld({ reserve });
         w.dais.altarEscape(7);
@@ -803,6 +815,7 @@ test('RawDaisRegular.canBridge: 4단계 추상 룬·제단 방향·사제 genus/
     // 제단 방향 글자: I(8) M(12) L(11) K(10) N(13) 중 M·L 만 거부한다. 제단 TYPE 이 표 밖이면 거부한다.
     const dirs = parentScene();
     dirs.frames[164] = new FrameCodeTable([0x49, 0x4d, 0x4c, 0x4b, 0x4e].map((side) => ({ side, variant: 0x50, number: 1, flags: 0 })));
+    // 제단 방향 프레임마다 다리 명령 가능 여부를 확인한다.
     for (const [frame, expected] of [[0, true], [1, false], [2, false], [3, true], [4, true]]) {
         put(dirs.raw(7), 36, frame, 4);
         assert.equal(dirs.dais.canBridge(5, 6), expected, `제단 프레임 ${frame}`);
@@ -883,6 +896,7 @@ test('RawDaisRegular.moveAwayDepth: 현재 첫 경로 Form 의 깊이를 읽고 
     assert.ok(process);
     // 진단이 꺼져 있으면 음수/큰 깊이도 그대로 돌려주고 진단하지 않는다.
     scene.checking = 0;
+    // 진단이 꺼진 상태에서 여러 깊이 값을 그대로 돌려주는지 확인한다.
     for (const depth of [-1, 0, 3, 4, 9]) {
         process.runtime.setMoveAwayDepth(depth);
         assert.equal(scene.dais.moveAwayDepth(6), depth);
@@ -891,6 +905,7 @@ test('RawDaisRegular.moveAwayDepth: 현재 첫 경로 Form 의 깊이를 읽고 
     // 진단이 켜져 있으면 깊이 3 까지는 조용하고 4 이상은 0x87c, 음수는 0x87b 만 낸다.
     scene.checking = 1;
     scene.onAssertion = () => {};
+    // 깊이 값마다 범위를 벗어난 경우에만 원문 진단이 나는지 확인한다.
     for (const [depth, lines] of [[0, []], [3, []], [4, [0x87c]], [9, [0x87c]], [-1, [0x87b]], [-9, [0x87b]]]) {
         scene.diagnostics.length = 0;
         process.runtime.setMoveAwayDepth(depth);
@@ -925,6 +940,7 @@ function spyPath() {
 
 test('RawDaisRegular.bridgeCommand: 강한 사제·자격·단계·권한·깊이를 순서대로 확인하고 PathStart 요청과 마지막 점/Prepare/깊이를 같은 순서로 지정한다', () => {
     const metadata = () => ({ speed: Math.fround(0.7), turningSpeed: 90 });
+    // 지정한 제어값과 경로 대역으로 다리 명령 장면을 만든다.
     const make = (control = {}, spy = spyPath()) => {
         const scene = parentScene({ path: spy.make, ritual: (real) => stubRitual(real, control), hooks: { pathMetadata: metadata } });
         scene.checking = 0;
@@ -1011,6 +1027,7 @@ test('RawDaisRegular.bridgeCommand: 강한 사제·자격·단계·권한·깊�
 
 test('RawDaisRegular.progress: 약한 사제는 604 중지를 건너뛰고 단계 4 미만에서는 권한이 있을 때만 다리 명령 뒤 붕괴를 낸다', () => {
     const delay = floatToBits(Math.fround(0.01));
+    // boss 여부 두 경우에서 약한 사제의 진행 처리를 확인한다.
     for (const boss of [true, false]) {
         const log = [];
         const spy = spyPath();
@@ -1042,6 +1059,7 @@ test('RawDaisRegular.progress: 약한 사제는 604 중지를 건너뛰고 단�
 
 test('RawDaisRegular.grantCapturedType: 획득 플래그를 먼저 지우고 너겟/noIsland/기타 종류를 로컬·비로컬로 나눈다', () => {
     const nugget = 154;
+    // 획득 종류와 로컬 여부 조합마다 지급 효과가 기대와 같은지 확인한다.
     for (const [type, local, expected, selected] of [
         [nugget, true, ['SP:5000', 'CHAT:Stormpower,0,0,0'], 0], [nugget, false, ['NF:2'], 0],
         [93, true, ['LS:0'], 0], [93, false, [], 0],
@@ -1146,6 +1164,7 @@ test('RawDaisRegular.finishSacrifice: 업그레이드 분기는 count 별 다음
         return w;
     };
     const owners = Array.from({ length: 8 }, (_, index) => `R:${index + 1}`);
+    // 내용물 수와 첫 프레임 조합마다 희생 완료 효과를 확인한다.
     for (const [count, first] of [[0, 3], [1, 64], [2, 120], [3, 0]]) {
         const w = prepare({ hooks: { count: () => count } });
         w.dais.finishSacrifice(5);
@@ -1217,6 +1236,7 @@ test('makeDaisRegularHooks: 실제 Frame/Host/Damageable/로컬 SP 를 연결한
     assert.equal(typeof makeDaisRegularHooks(w.pool, frame, host, assets, reward, w.state).setFrame, 'function');
     // 다른 풀의 연결이 하나라도 있으면 거부한다.
     const alien = { pool: makeWorld().pool };
+    // 협력 부품 중 하나가 다른 풀이면 훅 공장이 거부하는지 확인한다.
     for (const [index, parts] of [[0, [alien, host, assets, reward]], [1, [frame, alien, assets, reward]], [2, [frame, host, alien, reward]], [3, [frame, host, assets, alien]]]) {
         assert.throws(() => makeDaisRegularHooks(w.pool, ...parts, w.state, {}), TypeError, `연결 ${index}`);
     }
@@ -1236,6 +1256,7 @@ test('RawDaisRegular: 좌표 절삭은 정상 signed32 범위만 받고 비유�
         w.dais.altarEscape(7);
         assert.equal(w.log[0], 'F:7,3,0', `${axis}=${value}`);
     }
+    // 정상 절삭 범위를 벗어난 제단 좌표는 RangeError 인지 확인한다.
     for (const [axis, value] of [['x', NaN], ['x', Infinity], ['x', -Infinity], ['x', 2147483648], ['x', -2147483904], ['y', NaN], ['y', 2147483648], ['y', -2147483904]]) {
         const w = standardWorld();
         put(w.slots[7], axis === 'x' ? 14 : 18, floatToBits(value), 4);
@@ -1247,6 +1268,7 @@ test('RawDaisRegular: 좌표 절삭은 정상 signed32 범위만 받고 비유�
 test('RawDaisRegular.altarEscape: 제단 현재 TYPE 이 프레임 표 밖이면 거부하고 표 안 마지막 칸은 빈 표로 −1 프레임을 지정한다', () => {
     // 제단을 해시 사슬에서 빼 두어(finder 가 표 밖 TYPE 후보를 먼저 거부하지 않게) 프레임 첫 번호 조회에서 거부하는지 본다.
     const detach = (w) => { w.hash.setBucket(1, 40.75, 41.25, 6); w.slots[6][4] = 0; w.slots[6][5] = 0; };
+    // 표 밖 제단 TYPE 은 프레임 조회에서 거부되는지 확인한다.
     for (const type of [188, 255]) {
         const w = standardWorld();
         detach(w);
@@ -1277,6 +1299,7 @@ test('RawDaisRegular.handle: 다이스 307 은 현재 강한 사제를 찾아 �
 test('RawDaisRegular.stopPriestRitual: 604 삭제는 클라이언트 삭제 인자 0 으로 요청한다(직접 Kill(…, 0) 과 같은 통지 인자)', () => {
     const patterns = withPriestCodes(`IJKOPE${'A'.repeat(26)}`);
     const seen = [];
+    // 폼 삭제 통지 인자를 기록하는 시험용 프로세스이다.
     class Recording extends RegularProcess {
         // 폼 삭제 통지에서 받은 인자를 기록한다.
         onFormDestroy(flags) { seen.push(flags); super.onFormDestroy?.(flags); }

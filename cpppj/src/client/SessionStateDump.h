@@ -10,6 +10,7 @@
 #include <string>
 #include <vector>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 SessionDumpProcess, SessionDumpAi, SessionStateDumpInput 형식이 있다.
 namespace netstorm::client {
 class Client;
 class RawCampaignSession;

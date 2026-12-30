@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignTutorialOneBindings 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: kNextStage.
 namespace {
 // 보호10.78 PE의542a40/542a3c 초기 DWORD다. 입력 modifier를 제거한 뒤 비교한다.
 constexpr std::uint32_t kNextStage=0x020000d3U,kNextTellAt=0x020000d2U;

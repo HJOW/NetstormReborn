@@ -12,6 +12,7 @@
 #include <string_view>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: PaletteStop, PaletteDevice.
 namespace {
 using namespace netstorm::o;
 constexpr std::uint32_t kPaletteName=0x5c8910; // 원문 고정 이름 주소를 trace에만 표현한다.

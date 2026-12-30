@@ -8,6 +8,7 @@
 #include <string_view>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IsExtendedTextDigit, DecodeExtendedSequence, EncodeExtendedCodePoint 등 함수가 있다.
 namespace netstorm::o {
 // 6차 한국어: 8비트 글꼴 파이프라인은 Windows-1252 바이트 하나가 글리프 하나다. 1252로 표현할 수 없는 한글 문자는 4바이트 제어문자 시퀀스
 // [시작 바이트 0x1f] + [25진수 숫자 3개](각 숫자는 0x01..0x08, 0x0b, 0x0c, 0x0e..0x19, 0x1c..0x1e)로 바꿔 기존 바이트 문자열 경로를 그대로 통과시킨다.

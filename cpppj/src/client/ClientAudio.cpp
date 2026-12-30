@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientAudio 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: CompleteSceneBoundaries.
 namespace {
 // "init sound"에서 장치를 연 직후 미리 적재하는 효과음이다. 천둥 곡이 시작될 때 지연 없이 나게 한다.
 // 원본: 00438dc0 안의 `FUN_004a9520("thunderCrack.wav")`(문자열 인자).
@@ -26,7 +28,7 @@ SceneMusicHooks CompleteSceneBoundaries(std::function<double()> wallSeconds,Scen
     hooks.wallSeconds=std::move(wallSeconds);
     // 희생 판정은 월드가 필요하다: 아직 항상 "진행 중 아님"이다.
     if (!hooks.sacrificing) hooks.sacrificing=[](std::uint32_t) { return false; };
-    // 대기실 판정은 멀티플레이 전용이라 아직 연결하지 않고 항상 "대기실 아님"을 돌려준다. 멀티플레이(TCP/IP LAN)는 4차 목표다. (2026-10-10 AGENTS.md 목표 번호 변경으로 3차에서 4차로 고침)
+    // 대기실 판정은 멀티플레이 전용이며 공급되지 않으면 항상 "대기실 아님"을 돌려준다.
     if (!hooks.waitingRoom) hooks.waitingRoom=[] { return false; };
     // 공급되지 않은 화면 기능만 비운다. 음악/효과음의 내부 경계는 MakeSceneMusicHooks가 맡는다.
     if (!hooks.refresh) hooks.refresh=[] {};

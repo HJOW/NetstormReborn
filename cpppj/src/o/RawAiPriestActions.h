@@ -3,6 +3,7 @@
 #include "o/RawAiBuildSearch.h"
 #include "o/RawPathAnimation.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiPriestSearchRequest, AiPriestActionGlobals, AiPriestActionHooks 등 형식이 있다.
 namespace netstorm::o {
 //0041d7a0:각축에원본float0.99999를더한뒤signedftol하위DWORD→float로저장한다.
 RawPathPoint SnapAiPriestPoint(RawPathPoint point);

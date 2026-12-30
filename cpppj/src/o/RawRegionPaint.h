@@ -4,6 +4,7 @@
 #include "o/SpStore.h"
 #include "o/TerrainBuilder.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RegionPaintState, RegionPaintHooks, RawRegionPaint 형식이 있다.
 namespace netstorm::o {
 // Region drawer의 네 float·현재 요청·두 독립 변형 캐시와 좌표 후보 목록이다.
 struct RegionPaintState {

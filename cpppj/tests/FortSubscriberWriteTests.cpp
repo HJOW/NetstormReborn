@@ -48,7 +48,9 @@ struct SubWriteScene {
     std::array<std::uint32_t,12> input{};std::string mutation,trace; //slot~alloc 입력과 지정 외부효과/실제 순서다.
     std::uint32_t manager{},subscriber{},currentHandle{},writes{}; //실제 helper가 바꾸는 현재 전역/헤더와 선택된 write 순번이다.
     std::array<std::vector<std::uint8_t>,2> names,output;std::array<std::array<std::uint8_t,16>,2> stream{}; //캡처 포인터/대체 포인터/stream/물리 output은 서로 다르다.
+    // 입력 13열을 해석하고 이름·출력 버퍼와 stream을 guard 값으로 초기화한다.
     explicit SubWriteScene(std::string_view text) {
+        // 두 이름·출력 버퍼를 guard 값으로 채우고 stream 머리를 명시 입력으로 채운다.
         const auto fields=SubWriteFields(text,',');if (fields.size()!=13) throw std::runtime_error("Subscriber 저장 입력 열 수 오류");for (std::size_t index=0;index<input.size();++index) input[index]=static_cast<std::uint32_t>(std::stoull(fields[index]));mutation=fields[12];manager=input[1];subscriber=input[3];
         for (std::size_t index=0;index<2;++index) { //원문과 같은 초기 물리 guard/stream을 명시 입력한다.
             names[index].assign(kSubWritePhysical,0xcc);output[index].assign(kSubWritePhysical,0xcc);SubWritePut(stream[index],0,kSubWriteBuffers[index]);SubWritePut(stream[index],4,input[9]);SubWritePut(stream[index],8,input[10]);SubWritePut(stream[index],12,input[11]);
@@ -84,6 +86,7 @@ struct SubWriteScene {
     // 실제 두 stream의 필드를 포인터만 fixture 번호로 바꾸어 관측한다.
     std::string Streams() const {
         std::string result;for (const auto& selected:stream) { //다른 stream이 바뀌지 않았는지도 같은8DWORD에 포함한다.
+            // 두 stream의 DWORD 네 개씩을 문자열로 모으며 버퍼 포인터는 1·2 번호로 바꾼다.
             const auto pointer=SubWriteGet(selected,0);for (unsigned index=0;index<4;++index) { if (!result.empty()) result+=',';result+=std::to_string(index ? SubWriteGet(selected,index*4) : pointer==kSubWriteBuffers[0] ? 1U : pointer==kSubWriteBuffers[1] ? 2U : 0U); }
         }return result;
     }

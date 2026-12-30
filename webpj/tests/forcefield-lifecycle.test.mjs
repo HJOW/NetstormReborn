@@ -49,6 +49,7 @@ const emptyTypes = () => Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0
 // 후보 61 까지 실제 할당을 유지하는 합성 장면이다(cpppj ForcefieldScene). 존재 판단은 실제 finder 에 맡기고 후보 입력만 만든다. (2026-11-10 WB04-E212)
 function forcefieldScene() {
     const pool = new SidPool(CAPACITY, { server: false });
+    // SID 풀에서 5~61번을 할당해 장면이 쓰는 슬롯 번호를 확보한다.
     for (let sid = 5; sid <= 61; sid += 1) assert.equal(pool.allocate(2), sid);
     const scene = { pool, hash: new SquidHash(), types: emptyTypes(), events: [] };
     // 한 행의 입력으로 보호막 슬롯·후보·해시를 처음부터 다시 만든다.
@@ -128,6 +129,7 @@ test('보호막 수명: 원본 10.78 후처리 접두·Regular·타입 finder 12
     assert.equal(rows.length, CASES);
     const scene = forcefieldScene();
     let count = 0;
+    // 관측 행마다 장면을 준비해 처리 종류별로 실행하고 결과를 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 16);
         scene.prepare(row);
@@ -147,6 +149,7 @@ const physicalShield = (pool) => pool.physical(SHIELD);
 test('후처리 접두 현재 계약: 원본 접두 128행만 재생(10.78)', { skip: !rows && 'forcefieldpostpop fixture 없음' }, () => {
     const scene = forcefieldScene();
     let count = 0;
+    // Prefix 관측 행만 골라 사건 순서와 보호막 슬롯 바이트를 대조한다.
     for (const row of rows.filter((candidate) => candidate[1] === 'Prefix')) {
         scene.prepare(row);
         runPrefix(scene, row);
@@ -267,6 +270,7 @@ test('후처리 접두 현재 계약: 선택된 첫 예약이 없으면 공통 �
 // Regular 현재 계약 장면: SID 5..50 을 할당하고 보호막 VT 와 raw 좌표만 가진 슬롯이다(공간에 Pop 하지 않는다). (2026-11-10 WB04-E212)
 function regularScene() {
     const pool = new SidPool(CAPACITY, { server: false });
+    // 5번부터 보호막 슬롯까지 차례로 할당해 지정 번호를 확보한다.
     for (let sid = 5; sid <= SHIELD; sid += 1) assert.equal(pool.allocate(2), sid);
     const raw = pool.allocated(SHIELD);
     raw.fill(0);
@@ -411,6 +415,7 @@ test('보호막 수명: 다른 풀 연결 거부와 해제, 진단 장치 누락
 
 test('보호막 후처리 validate: 잘못된 SID/free/TYPE/가상 표를 거부하고 읽기 전용이다', () => {
     const pool = new SidPool(CAPACITY, { server: false });
+    // 검증에 앞서 보호막 번호까지의 슬롯을 할당한다.
     for (let sid = 5; sid <= SHIELD; sid += 1) pool.allocate(2);
     const raw = pool.allocated(SHIELD);
     raw.fill(0);

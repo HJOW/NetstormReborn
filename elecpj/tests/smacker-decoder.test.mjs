@@ -7,6 +7,7 @@ import { SmackerDecoder } from '../src/platform/smacker-decoder.js';
 
 // cpppj의 netstorm_smacker_dump가 만든 기대값과 두 영상 원본의 위치다.
 const expected = JSON.parse(fs.readFileSync(new URL('./fixtures/intro-movie-cpp.json', import.meta.url), 'utf8'));
+// 지정한 언어의 인트로 SMK 영상 파일을 읽는다.
 const read = language => new Uint8Array(fs.readFileSync(new URL(`../../cpppj/assets/MOVIE/${language}intro2x.smk`, import.meta.url)));
 // 바이트 배열의 SHA256 문자열이다.
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -38,10 +39,13 @@ test('SMK4 전체 색 블록은 칸별·2×2칸·두 줄 반복 세 방식을 �
     const bits = [], put = (value, count) => { for (let index = 0; index < count; index += 1) bits.push((value >> index) & 1); }; // 낮은 비트부터 쌓는다.
     // 값 두 개(0x2211과 0x4433)를 0/1로 고르는 큰 나무다. escape 세 값은 잎에 없는 수로 둔다.
     const byteTree = (first, second) => { put(1, 1); put(1, 1); put(0, 1); put(first, 8); put(0, 1); put(second, 8); put(0, 1); };
+    // 두 색 값을 고르는 해독 트리 한 벌의 비트열을 기록한다.
     const pair = () => { put(1, 1); byteTree(0x11, 0x33); byteTree(0x22, 0x44); for (const value of [0xfff1, 0xfff2, 0xfff3]) put(value, 16); put(1, 1); put(0, 1); put(0, 2); put(0, 1); put(3, 2); put(0, 1); };
+    // 주어진 16비트 값 하나만 내는 트리의 비트열을 기록한다.
     const constant = value => { put(1, 1); for (const byte of [value & 255, value >> 8]) { put(1, 1); put(0, 1); put(byte, 8); put(0, 1); } for (const escape of [0xfff1, 0xfff2, 0xfff3]) put(escape, 16); put(0, 1); put(0, 2); put(0, 1); };
     const pack = () => { const bytes = new Uint8Array(Math.ceil(bits.length / 8)); bits.forEach((bit, index) => { bytes[index >> 3] |= bit << (index & 7); }); bits.length = 0; return bytes; };
     put(0, 1); put(0, 1); pair(); constant(1); const trees = pack(); // 단색 두 나무는 없음, 전체 색은 두 값, 블록 종류는 항상 전체 색 1개다.
+    // 블록 모드와 선택 비트를 적어 4바이트 배수로 채운 프레임 데이터를 만든다.
     const frame = choices => { put(...choices.mode); for (const choice of choices.values) put(choice, 1); const body = pack(), padded = new Uint8Array(Math.max(4, Math.ceil(body.length / 4) * 4)); padded.set(body); return padded; };
     const frames = [frame({ mode: [0b00, 2], values: [0, 1, 1, 0, 0, 0, 1, 1] }), frame({ mode: [1, 1], values: [0, 1] }), frame({ mode: [0b10, 2], values: [0, 1, 1, 0] })];
     const head = new Uint8Array(104 + frames.length * 5), view = new DataView(head.buffer); head.set([0x53, 0x4d, 0x4b, 0x34]); view.setUint32(4, 4, true); view.setUint32(8, 4, true); view.setUint32(12, frames.length, true); view.setInt32(16, -6666, true); view.setUint32(52, trees.length, true);

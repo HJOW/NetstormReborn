@@ -40,12 +40,15 @@ async function run() {
    page.on('pageerror',error=>errors.push(error.stack??error.message));page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
    await page.addInitScript(value=>localStorage.setItem('netstorm.settings',JSON.stringify({version:1,values:{welcomeGiven:1,tellTips:0,autoDemo:0,sound:0,music:0,difficulty:2,skirmishAiCount:1,skirmishAi2Diff:value,skirmishAi2Ally:0}})),level);
    await page.goto('http://localhost:9803/debug.html?fixed=25&aspect=4:3&title=1&lang=en'); await passTitleScreens(page);await page.waitForFunction(()=>window.netstorm?.state==='clickToStart',null,{timeout:120000});await page.locator('canvas').click();await page.evaluate(()=>window.netstorm._prepareCampaignAudio());
+   // 메인 메뉴가 될 때까지 고정 프레임을 하나씩 진행한다.
    while(await page.evaluate(()=>window.netstorm.state!=='mainMenu'))await page.evaluate(()=>window.netstorm.stepFixedFrames(1));
    await page.evaluate(()=>window.netstorm.stepFixedFrames(1));await installAllyAi(page,'skirmish',{preserveDifficulty:true});await observe(page);
    // 지형 씨앗과 자금 충분 조건(양측12000)을 생성 대본 입력으로 지정하고 원래 스커미시 적재를 사용한다.
    const launch=await page.evaluate(async seed=>{const {buildSkirmishLaunch}=await import('./core/skirmish-setup.js'),app=window.netstorm,settings=app._loadSkirmishSettings(),launch=buildSkirmishLaunch(settings,seed);if((launch.script.match(/StartMoney=5000/gu)??[]).length!==2)throw new Error('자금 충분 조건의 원래 두 시작 자금 키 필요');launch.script=launch.script.replaceAll('StartMoney=5000','StartMoney=12000');await app._beginSkirmish(launch);return {settings,islands:launch.islands,central:Array.from(launch.central),mapSize:launch.mapSize,script:launch.script};},SEED);
+   // 대화 창이 뜨고 로컬 접속이 준비될 때까지 최대 1500프레임을 하나씩 진행한다.
    for(let frame=0;frame<1500;frame++){if(await page.evaluate(()=>Boolean(window.netstorm._mainMenu.dialog)&&Boolean(window.netstorm._campaignWorld?.session().localConnectionReady())))break;await page.evaluate(()=>window.netstorm.stepFixedFrames(1));}
    await click(page,'Go!');
+   // Go 를 누른 뒤의 AI 상태이며, 자금·동맹 등이 설치 전과 같은지 확인한다.
    const activation=await page.evaluate(()=>window.netstormAllyTestState);assert.ok(activation?.brain);assert.equal(activation.money,12000);for(const key of ['money','allies','name','technology'])assert.deepEqual(activation[key],activation.before[key]);
    fs.writeFileSync('extracted/skirmish-ai-telemetry-level-'+level+'-initial.json',JSON.stringify({level,seed:SEED,launch,activation},null,2));
    await page.evaluate(()=>{window.netstorm._presenter.present=()=>{};});
@@ -62,6 +65,7 @@ async function run() {
    const telemetry=await page.evaluate(()=>window.aiTelemetry),result={level,seed:SEED,limit:LIMIT,frame:telemetry.samples.at(-1).frame,launch,activation,telemetry,errors};results.push(result);fs.writeFileSync('extracted/skirmish-ai-telemetry-telemetry.json',JSON.stringify(results,null,2));
    const rate=level===1?4:level===3?.5:1;
    assert.ok(telemetry.production.length>0,'실제 생산 예약 관측 필요');assert.ok(telemetry.bridges.length>0,'실제 다리 예약 관측 필요');assert.ok(telemetry.collectorMoves.length>0,'실제 채취 제어 관측 필요');
+   // 예약 시간과 채취 제어 간격이 난이도 배율과 맞는지 확인한다.
    for(const row of telemetry.production)assert.equal(row.duration,rate);for(const row of telemetry.bridges)assert.ok(Math.abs(row.duration-rate)<1e-6);for(const row of telemetry.collectorMoves)assert.ok(Math.abs(row.duration-2*rate)<1e-6);
    assert.ok(telemetry.samples.every(row=>row.desired===(level===1?3:6)));await context.close();
   }

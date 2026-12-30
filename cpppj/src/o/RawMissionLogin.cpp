@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawMissionLogin 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Write, ReadBytes 등.
 namespace {
 constexpr std::size_t kStride=0xb4,kPlayers=9,kFlags=0x50; // PATCH의 실제 Player 폭/개수/참여 필드다.
 // 선택된 외부 몸체만 도달 시 필수로 검사한다.

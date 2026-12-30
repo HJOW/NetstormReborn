@@ -31,24 +31,33 @@ const HOOK_NAMES = Object.freeze(['anchor', 'create', 'setOwner', 'approach', 'p
 // 생성/자원 선택 경계 뒤에도 다시 읽는 전역과 공유 공급원 목록이다: builderType(00541270)·carrierType(005411fc)·bridgeType(005411a0, 82)·approachMask(005424b8)·
 // timerPayload(00532750, 0.05f)·now(0055b4d0, 게임 시각 double)·sources(00592f4c/54, SquidPostPopList). 사용: 월드마다 하나를 두고 RawConstructionBuilder 에 넘긴다. (2026-11-09 WB04-E142)
 export class ConstructionBuilderState {
+    // 건설을 하러 이동하는 객체의 TYPE 번호이다.
     builderType = 0;
+    // 자원을 나르는 운반 객체의 TYPE 번호이다.
     carrierType = 0;
+    // 다리의 TYPE 번호이다.
     bridgeType = 82;
+    // 접근 위치를 찾을 때 쓰는 비트 마스크이다.
     approachMask = 0;
+    // 이동 타이머에 넘기는 값(0.05, 단정도)이다.
     timerPayload = Math.fround(0.05);
+    // 현재 게임 시각(double)이다.
     now = 0;
+    // 공급원(작업장 등) 후보를 담는 목록이다.
     sources = new SquidPostPopList();
 }
 
 // 정렬되지 않은 리틀엔디언 값을 폭만큼 읽는다. (2026-11-09 WB04-E142)
 function read(raw, offset, width = 4) {
     let value = 0;
+    // 지정한 폭의 바이트를 낮은 자리부터 합쳐 정수 값을 만든다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value;
 }
 
 // 정렬되지 않은 좌표의 비트를 단정도로 해석한다. (2026-11-09 WB04-E142)
 const view = new DataView(new ArrayBuffer(8));
+// raw 의 offset 위치 비트를 단정도 좌표로 해석한다.
 function coordinate(raw, offset) {
     view.setUint32(0, read(raw, offset), true);
     return view.getFloat32(0, true);
@@ -56,6 +65,7 @@ function coordinate(raw, offset) {
 
 // raw WORD/프레임 쓰기는 지정 폭의 낮은 바이트만 바꾸며 주변 필드를 보존한다. (2026-11-09 WB04-E142)
 function write(raw, offset, value, width) {
+    // value 를 낮은 바이트부터 width 개만 raw 에 써 주변 필드를 보존한다.
     for (let index = 0; index < width; index += 1) raw[offset + index] = Math.floor(value / 2 ** (8 * index)) & 0xff;
 }
 
@@ -73,18 +83,26 @@ function clamp(value) {
 // reads 는 실제 Session 이 같은 전역을 읽게 하는 현재 getter 묶음({ builderType, carrierType, bridgeType, approachMask, timerPayload, now })이고 독립 검사는 기존 값형 state 를 쓴다.
 // 경로 객체는 { currentStep, arrivalTimes } 또는 { readArrival(), prepare }이다. 사용: new RawConstructionBuilder(pool, types, metadata, state, hooks).move(player, targetSid, low, high). (2026-11-09 WB04-E142)
 export class RawConstructionBuilder {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 타입별 속도와 프레임 시작 번호 등 이동에 필요한 부가 자료이다.
     #metadata;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
+    // 건설에 쓸 공급원을 고르고 정렬하는 협력자이다.
     #supply;
+    // 지갑 조회에 쓰는 읽기 전용 접근 묶음이다.
     #reads;
 
     // 미연결 하위 효과는 첫 생성/소유자 쓰기 전에 확인한다. (2026-11-09 WB04-E142)
     constructor(pool, types, metadata, state, hooks, supply = null, reads = {}) {
         if (pool?.edition !== 'patch1078') throw new TypeError('건설 사제는 10.78 SidPool 만 받습니다.');
         if (!Array.isArray(types) || types.length !== TYPE_COUNT || !Array.isArray(metadata) || metadata.length !== types.length || !state) throw new TypeError('건설 사제 자료/효과 연결 오류');
+        // 건설 사제 이동에 필요한 훅이 모두 함수인지 확인한다.
         for (const name of HOOK_NAMES) {
             if (typeof hooks?.[name] !== 'function') throw new TypeError('건설 사제 자료/효과 연결 오류');
         }
@@ -175,6 +193,7 @@ export class RawConstructionBuilder {
         if ((count | 0) <= 0) return 0;
         const entries = sources.storage();
         if (count > entries.length) throw new RangeError('건설 공급원 목록 범위 오류');
+        // 공급원 목록에서 첫 유효 SID 를 꺼내고 그 칸을 0 으로 비운다.
         for (let index = 0; index < count; index += 1) {
             const sid = entries[index];
             if (!sid) continue;

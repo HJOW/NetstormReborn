@@ -9,7 +9,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MusicRuntime 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: WorkerEntry, Win32Worker.
 namespace {
 // CreateThread에 넘기는 callback은 원본의 사라지는 지역 변수 주소 대신 힙에서 소유한다.
 struct WorkerEntry { /* callback: 외부 음악 콜백의 처리 결과를 받는 함수. */ std::function<std::uint32_t()> callback; };

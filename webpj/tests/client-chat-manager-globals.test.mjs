@@ -9,6 +9,7 @@ import { submitChatInput } from '../www/ui/raw-chat-submit.js';
 
 // 바이트 DWORD 보조 함수다.
 const getDword = (bytes, at) => bytes[at] + bytes[at + 1] * 256 + bytes[at + 2] * 65536 + bytes[at + 3] * 16777216;
+// 바이트 배열에 DWORD 를 little endian 으로 쓴다.
 const putDword = (bytes, at, value) => { for (let index = 0; index < 4; index += 1) bytes[at + index] = Math.floor(value / 2 ** (8 * index)) & 0xff; };
 
 test('current/formatCapture: 현재 토큰 상자는 최초 0 이고 같은 객체를 돌려주며, 서식 캡처는 81바이트 0 이고 같은 뷰를 계속 빌려 준다', () => {
@@ -19,11 +20,13 @@ test('current/formatCapture: 현재 토큰 상자는 최초 0 이고 같은 객�
 test('allocate: manager 0xa98 / 내부 0x80 만 허용하고 그 밖은 TypeError 이며 1 부터 늘어나는 비영 토큰을 주고 current 는 바꾸지 않는다', () => {
     const owner = new ClientChatManagerGlobals(); const first = owner.allocate(CHAT_MANAGER_BYTES); const second = owner.allocate(CHAT_MANAGER_BUFFER_BYTES); assert.deepEqual([first, second], [1, 2]); assert.equal(owner.current().value, 0);
     assert.equal(owner.bytes(first).length, 0xa98); assert.equal(owner.bytes(second).length, 0x80); assert.equal(owner.bytes(first), owner.bytes(first));
+    // manager 와 버퍼 크기가 아닌 할당 요청은 거부되는지 확인한다.
     for (const size of [0, 1, 0x7f, 0x81, 0xa97, 0xa99, 4096]) assert.throws(() => owner.allocate(size), { name: 'TypeError', message: /할당 크기 오류/ }, String(size));
     assert.equal(owner.allocate(0xa98), 3);
 });
 
 test('allocateRecipientBuffer: 양수이며 4 의 배수인 BYTE 폭만 허용하고 TypeError 아니면 반납 가능한 토큰을 준다', () => {
+    // 양수 4의 배수가 아닌 수신자 버퍼 크기는 거부되는지 확인한다.
     const owner = new ClientChatManagerGlobals(); for (const size of [0, 1, 2, 3, 5, 129]) assert.throws(() => owner.allocateRecipientBuffer(size), { name: 'TypeError', message: /DWORD 폭 오류/ }, String(size));
     const token = owner.allocateRecipientBuffer(132); assert.equal(token, 1); assert.equal(owner.bytes(token).length, 132); const small = owner.allocateRecipientBuffer(4); assert.equal(owner.bytes(small).length, 4);
 });
@@ -48,6 +51,7 @@ test('할당 토큰: 잘못된 크기는 토큰을 소모하지 않는다', () =
 test('makeClientChatManagerHooks: 같은 소유자의 allocate/memory 와 기존 CRT 복사를 연결하고 소유자가 없으면 TypeError 다', () => {
     const owner = new ClientChatManagerGlobals(); const hooks = makeClientChatManagerHooks(owner); const token = hooks.allocate(0xa98); assert.equal(token, 1); assert.equal(hooks.memory(token), owner.bytes(token)); assert.equal(typeof hooks.copyFormat, 'function');
     assert.throws(() => hooks.allocate(5), TypeError); assert.throws(() => makeClientChatManagerHooks(null), { name: 'TypeError', message: /Chatmanager 실제 소유자 없음/ });
+    // 제출·송신 훅 공장이 소유자 없이 만들면 거부하는지 확인한다.
     for (const factory of [makeClientChatSubmitHooks, makeClientChatPacketHooks]) assert.throws(() => factory(undefined), TypeError);
 });
 
@@ -71,6 +75,7 @@ test('제출 연결: 실제 submitChatInput 이 소유자 할당 위에서 동�
 
 test('호스트 할당 실패: 배열을 만들 수 없으면 0 을 돌려주고 토큰/표를 바꾸지 않는다', () => {
     const owner = new ClientChatManagerGlobals(); const Real = globalThis.Uint8Array;
+    // 132바이트 배열 생성만 실패시키는 Uint8Array 대역으로 바꾼다.
     globalThis.Uint8Array = class extends Real { constructor(...args) { if (args[0] === 132) throw new RangeError('Array buffer allocation failed'); super(...args); } };
     try { assert.equal(owner.allocateRecipientBuffer(132), 0); assert.equal(owner.allocateRecipientBuffer(8), 1); } finally { globalThis.Uint8Array = Real; }
     assert.equal(owner.allocateRecipientBuffer(132), 2); assert.equal(owner.bytes(2).length, 132);

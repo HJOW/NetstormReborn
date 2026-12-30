@@ -46,7 +46,7 @@ public sealed class BuildReplayState
     public uint Count { get; set; }
 }
 
-// 계산 밖의 실제 현재 보드 판정과 라벨 선택을 연결한다. 파일·프레임·송신·반납은 후속 단위에서 잇는다. 2026-12-02 H-1f1b21d에서 추가됐다.
+// 계산 밖의 실제 현재 보드 판정과 라벨 선택을 연결한다. 파일·프레임·송신·반납은 여기서 처리하지 않는다. 2026-12-02 H-1f1b21d에서 추가됐다.
 public static class RawBuildReplay
 {
     /// <summary>선택된 실제 하위만 요구하며 빈 경계로 동작을 생략하지 않는다. 2026-12-02 H-1f1b21d에서 추가됐다.</summary>

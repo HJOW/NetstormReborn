@@ -3,6 +3,7 @@ using System.Text;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortContentsLoadTests, ContentsStop, ContentsFault 등 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -102,6 +103,7 @@ public sealed class FortContentsLoadTests
         /// <param name="fields">입력 11개 문자열이다.</param>
         public ContentsDevices(string[] fields)
         {
+            // 관측 행의 앞 필드를 입력 값으로 읽는다.
             for (int index = 0; index < Input.Length; index++)
             {
                 Input[index] = uint.Parse(fields[index], CultureInfo.InvariantCulture);
@@ -114,8 +116,10 @@ public sealed class FortContentsLoadTests
             Types[3] = new FortContentsLoadType(0x2000, 0);
             Types[4] = new FortContentsLoadType(0x3000, 0);
             Types[5] = new FortContentsLoadType(0x20000, 0);
+            // 모든 타입 변환표를 채운다.
             for (int index = 0; index < Tables.Length; index++)
             {
+                // 변환표의 0~254번을 자기 번호로 채운다.
                 for (int type = 0; type < 255; type++)
                 {
                     Tables[index][type] = (byte)type;
@@ -136,6 +140,7 @@ public sealed class FortContentsLoadTests
                 WriteU32(Streams[stream], 8, Input[5]);
                 WriteU32(Streams[stream], 12, 2048);
                 Array.Fill(Buffers[stream], (byte)(stream == 0 ? 0xcc : 0xdd));
+                // 각 스트림 버퍼의 0과 512 위치에 같은 프로그램을 복사한다.
                 foreach (int position in new[] { 0, 512 })
                 {
                     Array.Copy(program, 0, Buffers[stream], position, program.Length); // callback pos도 독립 원문을 갖는다
@@ -167,6 +172,7 @@ public sealed class FortContentsLoadTests
                 return inputs[profile];
             }
             List<byte> bytes = [255];
+            // 255개의 항목을 2바이트씩 붙인다.
             for (int index = 0; index < 255; index++)
             {
                 bytes.Add(1);
@@ -181,6 +187,7 @@ public sealed class FortContentsLoadTests
         private static uint ReadU32(ReadOnlySpan<byte> bytes, int at)
         {
             uint value = 0;
+            // 4바이트를 낮은 자리부터 합쳐 DWORD를 만든다.
             for (int index = 0; index < 4; index++)
             {
                 value |= (uint)bytes[at + index] << (index * 8);
@@ -194,6 +201,7 @@ public sealed class FortContentsLoadTests
         /// <param name="value">쓸 값이다.</param>
         private static void WriteU32(Span<byte> bytes, int at, uint value)
         {
+            // DWORD를 4바이트 리틀 엔디언으로 쓴다.
             for (int index = 0; index < 4; index++)
             {
                 bytes[at + index] = (byte)(value >> (index * 8));
@@ -404,8 +412,10 @@ public sealed class FortContentsLoadTests
             Assert.Equal(uint.Parse(state[5], CultureInfo.InvariantCulture), devices.ParentFlags);
             string[] streamState = ContentsFields(row[4], ',');
             Assert.Equal(8, streamState.Length);
+            // 두 스트림의 상태를 차례로 비교한다.
             for (int stream = 0; stream < 2; stream++)
             {
+                // 스트림의 네 필드를 관측 값과 비교한다.
                 for (int field = 0; field < 4; field++)
                 {
                     Assert.Equal(uint.Parse(streamState[stream * 4 + field], CultureInfo.InvariantCulture), ReadU32(devices.Streams[stream], field * 4)); // 모든 현재 stream 필드를 비교한다
@@ -425,6 +435,7 @@ public sealed class FortContentsLoadTests
     private static uint ReadU32(ReadOnlySpan<byte> bytes, int at)
     {
         uint value = 0;
+        // 4바이트를 낮은 자리부터 합쳐 DWORD를 만든다.
         for (int index = 0; index < 4; index++)
         {
             value |= (uint)bytes[at + index] << (index * 8);
@@ -534,6 +545,7 @@ public sealed class FortContentsLoadTests
     /// <param name="value">쓸 값이다.</param>
     private static void WriteU32(Span<byte> bytes, int at, uint value)
     {
+        // DWORD를 4바이트 리틀 엔디언으로 쓴다.
         for (int index = 0; index < 4; index++)
         {
             bytes[at + index] = (byte)(value >> (index * 8));

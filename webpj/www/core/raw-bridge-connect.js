@@ -54,6 +54,7 @@ const SCREEN_BIAS = 0.5;
 // 00502310 의 실제 float 비트(0x3f7fff58)이다. 중심과 사각형의 오른쪽/아래를 거의 올림하는 값이며 spot 조회의 0.9999 와 다르다. (2026-11-08 WB04-E42)
 const biasView = new DataView(new ArrayBuffer(4));
 biasView.setUint32(0, 0x3f7fff58, true);
+// 좌표를 올림 처리할 때 더하는 1 에 가까운 float 보정값(0x3f7fff58)이다.
 const ROUND_UP_BIAS = biasView.getFloat32(0, true);
 
 // 정렬되지 않은 리틀엔디언 정수 읽기(폭 1~4)와 float 비트 읽기이다. (2026-11-08 WB04-E42)
@@ -72,6 +73,7 @@ function write(raw, offset, value, width) {
 
 // raw 좌표 float 의 비트를 그대로 읽는다. (2026-11-08 WB04-E42)
 const floatView = new DataView(new ArrayBuffer(4));
+// 객체의 offset 위치에 저장된 float 좌표를 비트 그대로 읽는다.
 function coordinate(raw, offset) {
     floatView.setUint32(0, read(raw, offset, 4), true);
     return floatView.getFloat32(0, true);
@@ -94,18 +96,27 @@ const roundUp = (value) => ftol(value + ROUND_UP_BIAS);
 
 // 프레임 DWORD(부호 있는 번호)를 읽고 쓴다. (2026-11-08 WB04-E42)
 const readFrame = (pool, sid) => read(pool.slot(sid), FRAME_OFFSET, 4) | 0;
+// sid 객체의 프레임 번호 DWORD 를 갱신한다.
 const writeFrame = (pool, sid, frame) => write(pool.physical(sid), FRAME_OFFSET, frame >>> 0, 4);
 
 // 연결 함수들이 읽는 원본 전역이다: bridgeConnector/island/islandStalag/noIsland/bridge 타입 번호, 전투 모드, 미션 중, 소유자 색 표(00531b08 초기값 0..8).
 // 사용: Object.assign(new BridgeConnectState(), { connectorType: 155, islandType: 94 }). (2026-11-08 WB04-E42)
 export class BridgeConnectState {
+    // 섬과 다리를 잇는 연결 객체의 TYPE 번호이다.
     connectorType = 0;
+    // 섬(island)의 TYPE 번호이다.
     islandType = 0;
+    // 섬 아래 종유석(islandStalag)의 TYPE 번호이다.
     stalagType = 0;
+    // 섬이 없음을 나타내는 noIsland TYPE 번호이다.
     noIslandType = 0;
+    // 다리의 TYPE 번호이다.
     bridgeType = 0;
+    // 현재 전투 모드인지 나타내는 값이다.
     battle = false;
+    // 현재 미션 진행 중인지 나타내는 값이다.
     mission = false;
+    // 소유자 번호 0~8 을 색 번호로 바꾸는 표이다.
     ownerColors = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 }
 
@@ -138,9 +149,13 @@ export function makeOwnerDispatch(pool, state, base) {
 // 다리/섬 연결 처리기이다. hooks = { create(type, flags) → sid, setOwner(sid, owner), pop(sid, x, y, flags), setFrame(sid, frame, flags), notifySurface(sid) } 가 모두 있어야 한다.
 // 사용: new RawBridgeConnect(pool, neighbors, state, hooks).connect(sid). (2026-11-08 WB04-E42)
 export class RawBridgeConnect {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 양축으로 이웃한 애시드 울타리를 담아 두는 보관소이다.
     #neighbors;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 훅 누락과 다른 풀의 이웃 탐색기는 거부한다.

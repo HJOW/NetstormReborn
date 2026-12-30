@@ -92,6 +92,7 @@ def one_size(directory, width, height, data_root):
     # Shift+F9의 정지 중에도 F9/ESC는 동작하며 두 번째 Shift+F9만 시계를 재개한다.
     for label in ('initial', 'menuPlayers', 'keyPlayers', 'keyClosed', 'resumed', 'outsideClosed'):
         assert observed[label]['paused'] == ['0'], label
+    # 정지 상태 시점에는 게임 시계가 멈춰 있는지 확인한다.
     for label in ('paused', 'pausedPlayers', 'pausedClosed'):
         assert observed[label]['paused'] == ['1'], label
         assert observed[label]['time'][0] == observed['paused']['time'][0], '정지 중 게임 시계 진행'
@@ -113,6 +114,7 @@ def main():
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     results = []  # 앞 화면비가 실패하면 후속 실행으로 가리지 않는다.
+    # 두 화면비를 차례로 검사해 결과를 모은다.
     for width, height in SIZES:
         results.append(one_size(output / f'{width}x{height}', width, height, args.data_root.resolve()))
     save(output / 'summary.json', dict(results=results))

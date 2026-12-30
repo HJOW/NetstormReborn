@@ -5,6 +5,7 @@
 #include <cstdio>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: WindFlyerScene.
 namespace {
 // 원본실행기와동일한입력만설치하고결과를계산하지않는다.
 struct WindFlyerScene {

@@ -6,6 +6,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientMetaBattleOptionsTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 0x67 메타 전투 옵션의 실제 CS·게임·표면·음향 호출을 기록한다.

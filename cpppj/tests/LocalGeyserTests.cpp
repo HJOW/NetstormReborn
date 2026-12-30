@@ -8,6 +8,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: GeyserEnvironment.
 namespace {
 constexpr std::uint32_t kLocalGeyserCases=221,kLocalPoolCapacity=32768; // 기존220입력과추가공유자원1입력및실제서버/예측영역검사용량이다.
 // fixture의 원본 사각형 입력만 제공하며 성공 좌표를 계산하지 않는다.

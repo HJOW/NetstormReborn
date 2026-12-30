@@ -49,6 +49,7 @@ public sealed class HostObjectHintGump : IDisposable
             DeleteText = _text.Single.DeleteScalar,
         });
         var weak = new WeakReference<HostObjectHintGump>(this);
+        // 토큰의 안내 창을 가진 살아 있는 소유자를 돌려주며 없으면 null이다.
         HostObjectHintGump? Resolve(uint token) => weak.TryGetTarget(out var owner) && !owner._disposed && owner.Node(token) is not null ? owner : null;
         ProductionInventoryBindings.BindHint(_tree.FrameHooks, _tree.LifetimeHooks, token => Resolve(token)?._hint);
         var release = _tree.LifetimeHooks.Release ?? throw new InvalidOperationException("객체 안내 실제 반납 미연결");

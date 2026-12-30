@@ -14,6 +14,7 @@ const require=createRequire(path.join(root,'../webpj/package.json')),{_electron:
 const hostRequire=createRequire(path.join(root,'package.json')),executablePath=hostRequire('electron'),{OptionsFileStore}=hostRequire('./main/options-file-store.js');
 const output=path.resolve(process.argv[2]??'');
 if(!process.argv[2]||fs.existsSync(output))throw new Error('새 결과 폴더가 필요합니다');
+// 결과 폴더를 만들고 1920x1080 확대 설정을 저장한 사용자 자료를 준비한다.
 fs.mkdirSync(output,{recursive:true});const user=path.join(output,'UserData'),store=new OptionsFileStore(user);
 store.setItem('netstorm.settings',JSON.stringify({version:1,values:{language:1,welcomeGiven:1,tellTips:0,autoDemo:0,sound:0,music:0}}));store.setDisplay(1920,1080,true);
 
@@ -28,10 +29,12 @@ const report={output,errors:[],consoleErrors:[],external:[],result:{},ok:false};
 try {
     application=await electron.launch({executablePath,args:['--disable-webgl','--disable-3d-apis','--disable-gpu','--disable-software-rasterizer',root],env:{...process.env,NETSTORM_USER_DATA:user},timeout:60000});
     child=application.process();
+    // WebGL을 끈 앱의 창에 대기 시간을 정하고 오류와 외부 요청 수집을 건다.
     const page=await application.firstWindow();page.setDefaultTimeout(90000);page.on('pageerror',error=>report.errors.push(error.stack??error.message));page.on('console',message=>{if(message.type()==='error')report.consoleErrors.push(message.text());});page.on('request',request=>{if(/^https?:/iu.test(request.url()))report.external.push(request.url());});
     await enterMainMenu(page);
     report.result.startup=await page.evaluate(()=>({display:window.netstormHost.display.read(),selected:window.netstorm._presenter.output.selected,state:window.netstorm._presenter.output.state,stored:window.netstormHost.display.readUpscale(),webgl:Boolean(document.createElement('canvas').getContext('webgl2'))}));
     assert.deepEqual(report.result.startup,{display:{width:1280,height:720},selected:false,state:'unsupported',stored:false,webgl:false});
+    // WebGL 없는 상태에서 FSR 1.0 메뉴 항목의 선택·활성 상태를 읽는다.
     await clickLabel(page,'Options');const disabled=await page.evaluate(()=>window.netstorm._mainMenu.popup.levels[0].list.items.map(item=>item.spec).find(item=>item.label==='FSR 1.0 Upscaling'));
     assert.equal(disabled.checked,false);assert.equal(disabled.enabled,false);
     await clickLabel(page,await page.evaluate(()=>window.netstorm._resources.translate('Resolution')));

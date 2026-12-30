@@ -54,6 +54,7 @@ const ANIMATION_DELAY = Math.fround(0.2);
 
 // 정렬되지 않은 float 4바이트를 읽는다. (2026-11-08 WB04-E50)
 const floatView = new DataView(new ArrayBuffer(4));
+// raw 의 offset 위치에 정렬과 무관하게 놓인 4바이트를 float 좌표로 읽는다.
 function coordinate(raw, offset) {
     floatView.setUint8(0, raw[offset]);
     floatView.setUint8(1, raw[offset + 1]);
@@ -91,16 +92,27 @@ export function postPopAcidFence(pool, parent, flags, reserve, regular, damageab
 // state = { boss, editor, localOwner }(월드 전역, 매번 읽음), friendlyFire() 는 친군 사격 DWORD 의 현재 값, special 은 { rainFlyer, sunFlyer, windFlyer, rainBalloon, windBalloon, sunBalloon } 현재 TYPE 전역(후보마다 읽음),
 // zap 은 RawAcidZap(build/receive), hooks = { range, find, iterate, reserveRegular, regular, damage, broadcast, assertion, setFrame }. (2026-11-08 WB04-E50)
 export class RawAcidFence {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // 애시드 울타리가 지도 칸의 점유 상태를 조회하는 저장소이다.
     #spots;
+    // 포획 대상이 동맹인지 판정하는 데 쓰는 동맹 관계 저장소이다.
     #alliances;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 아군에게도 애시드 피해를 적용할지 정하는 설정 저장소이다.
     #friendlyFire;
+    // 애시드 울타리의 특수 처리를 맡는 협력자이다.
     #special;
+    // 포획한 대상에게 애시드 zap 명령을 보내는 협력자이다.
     #zap;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
+    // 양축으로 이웃한 애시드 울타리를 담아 두는 보관소이다.
     #neighbors;
 
     // 다른 월드/판본/부분 지도를 섞지 않도록 생성 때 확인한다. 이웃 수집은 같은 48c300 몸체(RawArcSpire.collect)에 find 만 연결한다. (2026-11-08 WB04-E50)

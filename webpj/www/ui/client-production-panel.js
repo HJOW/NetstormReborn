@@ -21,6 +21,7 @@ export class ClientProductionPanel {
     }
     // 실제 루트와 현재 자식 필드를 호출자에게 빌린다.
     token() { return this.#token; }
+    // 현재 토큰에 해당하는 생산 패널 루트 노드를 돌려준다.
     node() { return this.#root.node(this.#token); }
     // 원본 선택·HUD 모드·다리 슬롯 명령을 현재 생산 처리기에 전달한다. HUD는0을 반환해 상위 분배를 이어간다.
     #handle(event, first, second) {
@@ -41,6 +42,7 @@ export class ClientProductionPanel {
     // 생산 유지가 갱신한 격자만 원본 순서(텔레포트→다리)로 재부착한다.
     refresh(mask) {
         const root = this.#root, n = this.node();
+        // 마스크에 해당하는 순간이동·다리 자식을 다시 부착해 갱신한다.
         for (const [token, bit] of [[n.teleport, 1], [n.bridge, 2]]) if (mask & bit) { root.tree().push(token); const item = root.node(token); root.attach(token, item.x, item.y, 0, 0); }
         this.#parts.changed();
     }
@@ -146,6 +148,7 @@ export class ClientProductionPanel {
     // 실제 건설 비용 표시를 같은 Client Gump 수명에 전달한다.
     // 항목 그림의 지역 좌표에 실제 픽셀이 있는지 본다. 상태를 바꾸지 않는다. (2026-12-29 WB04-E3063)
     pictureHit(token, x, y) { return Boolean(this.#parts.pictureHit?.(token, x, y)); }
+    // 비용 표시 장치로 지정 위치에 SP 비용을 띄우며 연결이 없으면 오류를 낸다.
     showSp(cost, x, y, reference) { if (!this.#parts.showSp) throw new Error('생산 패널의 실제 비용 표시 미연결'); return this.#parts.showSp(cost, x, y, reference); }
     // 공통 State가 노드를 먼저 삭제했어도 호스트 자식을 반납하고 같은 토큰의 중복 삭제는 하지 않는다.
     close() { this.#parts.close?.(); if (this.#token) { if (this.#root.node(this.#token)) this.#root.remove(this.#token); this.#token = 0; } }

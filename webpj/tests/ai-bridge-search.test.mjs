@@ -78,7 +78,9 @@ class SearchScene {
 
     // 원본 관측에 쓴 지도 입력이며 후보 점수/배치를 만들지 않는다(행 순서를 flat 주소와 같게 한다). (2026-11-09 WB04-E178)
     setSpots(mode, searching) {
+        // 지도의 행을 차례로 돌며 spot 값을 설정한다.
         for (let y = 0; y < 256; y += 1) {
+            // 행의 칸마다 모드와 탐색 여부에 따라 spot 값을 정한다.
             for (let x = 0; x < 256; x += 1) {
                 let value = 0;
                 if (mode === 1) value = searching ? 0x80 : 1;

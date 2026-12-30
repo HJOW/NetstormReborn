@@ -17,11 +17,13 @@ std::vector<std::string> Fields(const std::string& text,char delimiter) { std::v
 template<std::size_t Size> std::string Numbers(const std::array<std::uint32_t,Size>& values) { std::string result;for (const auto value:values) { if (!result.empty()) result+=',';result+=std::to_string(value); }return result; } // 원시 unsigned DWORD의 십진 입력이다.
 std::string Hash(const std::array<std::uint32_t,2054>& state) { std::uint64_t value=14695981039346656037ULL;for (const auto word:state) for (unsigned shift=0;shift<32;shift+=8) { value^=std::uint8_t(word>>shift);value*=1099511628211ULL; }std::ostringstream stream;stream<<std::hex<<std::setw(16)<<std::setfill('0')<<value;return stream.str(); } // 같은 little endian2054DWORD 전체를 식별한다.
 struct Stop { std::string cause; }; // 명시 경계 중단을 정상 return과 구별한다.
+// 구름 렌더의 상태와 장치 호출을 기록하는 검사 장치이다.
 struct Device {
     std::array<std::uint32_t,2054> state{};std::array<std::uint32_t,4> clip{0xfffffff7,0xfffffff9,900,700}; // 같은 packed 물리와 기존 clip다.
     std::uint32_t speed{},steps{},clips{},blits{};std::string mutation,trace; // 명시 현재 속도·경계 순번과 관측 문자열이다.
     void Event(const std::string& value) { if (!trace.empty()) trace+=';';trace+=value; } // 진입 순서만 기록한다.
     void Mutate(const std::string& label) { if (mutation==label+"-stop") throw Stop{label};if (mutation==label+"-speed2") speed=2;else if (mutation==label+"-speed0") speed=0;else if (mutation==label+"-cache22") state[515]=kSecond;else if (mutation==label+"-all0") state[2051]=0;else if (mutation==label+"-all1") state[2051]=1; } // 원문 도구와 같은 명시 하위 입력이다.
+    // 빌드·단계·clip·잠금·복사 호출을 기록하고 지정한 변형을 적용하는 훅을 돌려준다.
     KencloudRenderHooks Hooks() {
         KencloudRenderHooks hooks;hooks.build=[this] { Event("BUILD");state[515]=kFirst;Mutate("build"); };hooks.step=[this] { ++steps;Event("STEP");Mutate("step"+std::to_string(steps)); };
         hooks.clip=[this] { return clip; };hooks.setClip=[this](const auto& value) { ++clips;Event("CLIP:"+Numbers(value));clip=value;Mutate("clip"+std::to_string(clips)); };

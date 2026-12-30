@@ -1,3 +1,4 @@
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 ProductionColorMaps, ProductionColorMapBuilder 형식이 있다.
 namespace Netstorm.Client.Display;
 
 /// <summary>
@@ -46,10 +47,12 @@ public static class ProductionColorMapBuilder
             rgbG[i] = ((logical[i] >> 8) & 255) * Normalize;
             rgbB[i] = ((logical[i] >> 16) & 255) * Normalize;
         }
+        // 색마다 비활성 아이콘용 목표색을 계산해 변환 표를 만든다.
         for (int i = 0; i < 256; i++)
         {
             double target = Math.Min(1.0, rgbR[i] * DisabledRed);
             float minimum = 1e6f;
+            // 256색 가운데 비활성 목표색과 가장 가까운 색을 찾는다.
             for (int candidate = 0; candidate < 256; candidate++)
             {
                 double dB = rgbB[i] - rgbB[candidate];

@@ -5,13 +5,14 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Display;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionMissionFortProductionTests, SpellAssets, AttackNames 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R6 SL-9 (d) 적재 생산 본체를 검사하는 클래스다.
 // 2026-12-08 1.946에서 추가했다.
 // 근거: cpppj src/client/RawCampaignSession.cpp의 생산 조립이다.
 // 내용물·Deck·연구의 순서 연결과 한 번 조립·호출자 묶음 계약을 고정한다.
-// 운반물 집기·입력의 내용물 부모로 쓰며 적재 `Load`의 생산 확인은 다음 단위에서 잇는다.
+// 운반물 집기·입력의 내용물 부모로 쓴다.
 public sealed class HostSessionMissionFortProductionTests
 {
     /// <summary>실제 자산의 원본 표를 빌리는 표면 자산 owner다.</summary>

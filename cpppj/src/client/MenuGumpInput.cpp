@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <unordered_set>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MenuGumpInput 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Ftol, Add, Enter.
 namespace {
 // 메뉴 항목의 명령/유지/강조/자식/명시 인자/비활성/동적 자식 비트다.
 constexpr std::uint32_t kCommand=1,kKeep=2,kSelected=8,kChild=0x20,kParameter=0x80,kDisabled=0x200,kDynamic=0x800;

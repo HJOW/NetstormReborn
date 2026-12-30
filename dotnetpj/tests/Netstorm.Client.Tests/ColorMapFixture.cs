@@ -1,5 +1,6 @@
 using Netstorm.Client.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ColorMapFixture 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>
@@ -18,6 +19,7 @@ internal static class ColorMapFixture
             throw new ArgumentException("논리 팔레트는 1024바이트여야 합니다", nameof(raw));
         }
         var result = new uint[256];
+        // 바이트 4개씩을 리틀 엔디언 32비트 값 256개로 바꾼다.
         for (int i = 0; i < 256; i++)
         {
             result[i] = raw[i * 4] | ((uint)raw[i * 4 + 1] << 8) | ((uint)raw[i * 4 + 2] << 16) | ((uint)raw[i * 4 + 3] << 24);

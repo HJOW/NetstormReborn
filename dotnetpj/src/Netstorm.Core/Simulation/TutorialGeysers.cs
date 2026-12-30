@@ -1,6 +1,7 @@
 using Netstorm.Assets;
 using Netstorm.Core.Bridges;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 TutorialGeysers 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>저장된 간헐천이 없는 튜토리얼 1에 접근 가능한 연습용 간헐천 받침을 만든다.</summary>

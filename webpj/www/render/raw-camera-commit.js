@@ -10,6 +10,7 @@ function need(hook) {
 }
 // 원문 ADD/SUB/NEG 의 하위 32비트이다.
 const add = (a, b) => (a + b) | 0;
+// 원본처럼 32비트 부호 있는 정수로 감기는 뺄셈이다.
 const sub = (a, b) => (a - b) | 0;
 // 원문 IDIV 의 두 오류(0 으로 나눔·INT_MIN/-1 넘침)를 C++ 미정의 동작 대신 선택된 위치에서 거부한다(std::domain_error → RangeError). 몫은 0 쪽으로 절삭한다.
 function divide(value, denominator) {
@@ -25,8 +26,11 @@ const zoomBits = (zoom) => floatBits(Math.fround(Math.fround(zoom | 0) * 2 ** -1
 
 // 16DWORD 상태(CameraView.data)의 칸별 위치이다: 칸 크기 +08/+0c, 기본 칸 크기 +10/+14, 배율 +18, 현재 칸 크기 float +24/+28, 배율 float +34.
 const CELL = [8, 12]; const BASE = [16, 20]; const ZOOM = 24; const CELL_FLOAT = [36, 40]; const ZOOM_FLOAT = 52;
+// 카메라 상태의 지정 바이트 위치에서 little endian 부호 있는 정수를 읽는다.
 const geti = (view, offset) => view.data.getInt32(offset, true);
+// 카메라 상태의 지정 바이트 위치에 부호 있는 32비트 정수를 쓴다.
 const seti = (view, offset, value) => view.data.setInt32(offset, value, true);
+// 카메라 상태의 지정 바이트 위치에 부호 없는 32비트 값을 쓴다.
 const setu = (view, offset, value) => view.data.setUint32(offset, value >>> 0, true);
 
 // 원문의 두 노출 띠를 계산한다. 음수 길이일 때 끝 좌표 자체를 NEG 하는 순서도 보존한다. emit(rect)는 가로 띠, 세로 띠 순으로 호출한다.
@@ -42,6 +46,7 @@ function exposed(viewport, dx, dy, emit) {
 
 // 배율 분기에서 한 view 의 칸 크기/Q16 float/배율을 갱신한다. 칸 크기 X 와 Y 사이에 배율 저장이 끼는 원문 순서는 renderer 와 snapshot 이 다르다(아래 호출부가 순서를 지킨다).
 function writeCell(view, axis, zoom) { seti(view, CELL[axis], scale(geti(view, BASE[axis]), zoom)); }
+// 정수 칸 크기를 float 비트로 바꿔 한 축의 float 칸 크기 자리에 저장한다.
 function writeCellFloat(view, axis) { setu(view, CELL_FLOAT[axis], floatBits(geti(view, CELL[axis]))); }
 
 // 497960 본체: state = { renderer(Renderer 앞 64BYTE CameraView), snapshot(전역 0059a900 CameraView), target({limits, pixels, zoom}), redraw({value}, Renderer+5c 전체 출력 요청), worldRedraw({value}, 0059a8b0),

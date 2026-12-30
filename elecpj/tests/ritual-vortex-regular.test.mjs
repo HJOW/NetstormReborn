@@ -16,26 +16,39 @@ import { ClientRandomGlobals } from '../../webpj/www/core/random.js';
 import { ClientSpGlobals } from '../../webpj/www/core/client-sp-globals.js';
 import { BRIDGE_LIFECYCLE_EFFECT } from '../../webpj/www/core/bridge-lifecycle.js';
 
+// 의식·신전 정기 처리의 CPP 관측 fixture 경로이다.
 const file = new URL('./fixtures/ritual-vortex-regular-cpp-20261208.tsv', import.meta.url);
+// 기대값 파일의 원본 바이트이다.
 const bytes = fs.readFileSync(file);
+// 기대값 파일의 출처를 담은 메타데이터이다.
 const metadata = JSON.parse(fs.readFileSync(new URL(file.href + '.json', import.meta.url), 'utf8'));
+// 기대값 파일을 행과 탭 칸으로 나눈 표이다.
 const rows = bytes.toString('utf8').trimEnd().split('\n').map(line => line.split('\t'));
+// '-'는 빈 문자열, 그 밖에는 16진수를 UTF-8로 푸는 함수이다.
 const decode = value => value === '-' ? '' : Buffer.from(value, 'hex').toString('utf8');
+// 시험에 쓰는 실제 게임 자산 표와 데이터베이스이다.
 const real = realCaptureAssets();
+// 자산 삭제를 시험할 GameAssets 객체이다.
 const assets = new GameAssets(real.table, real.database);
 
+// 지정 위치에 DWORD를 리틀 엔디언으로 쓰는 시험 도우미이다.
 const put = (raw, at, value) => new DataView(raw.buffer, raw.byteOffset + at, 4).setUint32(0, value >>> 0, true);
+// 지정 위치에 16비트 값을 낮은 바이트부터 쓰는 함수이다.
 const put16 = (raw, at, value) => { raw[at] = value & 255; raw[at + 1] = (value >>> 8) & 255; };
+// float 값을 저장 비트 DWORD로 바꾸는 함수이다.
 const bits = value => {
     const view = new DataView(new ArrayBuffer(4));
     view.setFloat32(0, value, true);
     return view.getUint32(0, true);
 };
+// 작업을 실행해 예외 문구를, 성공하면 빈 문자열을 돌려주는 함수이다.
 const capture = work => { try { work(); return ''; } catch (error) { return error.message; } };
 
+// 타입·프레임·저장소를 갖춘 새 시험 장면을 만드는 함수이다.
 function scene(setup = 'full') {
     const types = buildTypeRecords(assets.typeTable.definitions);
     const frames = types.map(() => new FrameCodeTable([]));
+    // 실제 자산의 타입마다 프레임 코드 표를 해당 블록 칸에 채운다.
     for (const type of assets.types()) frames[70 + type.block] = FrameCodeTable.fromDefinition(type.definition);
     const storage = new RawSurfaceStorage(types, frames, real.shapes, { source: assets });
     const randomGlobals = new ClientRandomGlobals(), spGlobals = new ClientSpGlobals(randomGlobals, () => 321);
@@ -82,7 +95,7 @@ function scene(setup = 'full') {
         startConstruction: sid => { s.trace += `sc:${sid};`; },
         destroy: (sid, flags) => { s.trace += `legacyDestroy:${sid}:${flags};`; return false; },
     });
-    // E1835부터 공개 장기 Host 기본 writer는 저장소가 소유한다(WriteDefaultForm).
+    // 공개 장기 Host 기본 writer는 저장소가 소유한다(WriteDefaultForm). (E1835부터)
     Object.assign(storage.links, { bridgeType: 82, islandType: 94, stalagType: 95, connectorType: 155, noIslandType: 157 });
     s.damage = {
         finder, allowedGenus: s.allowed,
@@ -113,7 +126,9 @@ function scene(setup = 'full') {
     return s;
 }
 
+// 지정한 생성자 가상 표를 쓰는 타입 번호를 찾는 함수이다.
 function typeFor(storage, table) {
+    // 타입 번호를 차례로 살펴 가상 표가 일치하는 것을 찾는다.
     for (let number = 70; number < storage.types.length; number += 1) {
         let current;
         try { current = storage.factory.constructorVtable(storage.types[number]); } catch { continue; }
@@ -122,16 +137,19 @@ function typeFor(storage, table) {
     throw new Error('관측 자산 VT 누락: ' + table);
 }
 
+// DWORD 비트를 float32 값으로 해석하는 함수이다.
 function valueOf(value) {
     const view = new DataView(new ArrayBuffer(4));
     view.setUint32(0, value, true); return view.getFloat32(0, true);
 }
 
+// double 값의 64비트를 십진 문자열로 돌려주는 함수이다.
 function doubleBits(value) {
     const view = new DataView(new ArrayBuffer(8));
     view.setFloat64(0, value, true); return view.getBigUint64(0, true).toString();
 }
 
+// 지정 사건과 다른 사건들의 처리 객체 상태를 모아 문자열로 만드는 함수이다.
 function stateAll(s, parent, event) {
     const owner = s.storage, events = [event, ...[0, 1, 2, 3].filter(number => number !== event)];
     const parts = events.map(number => {
@@ -143,8 +161,10 @@ function stateAll(s, parent, event) {
     return `${parts.join('')}${Buffer.from(owner.pool.slot(parent)).toString('hex')}:${owner.baseDestroy.preDepth},${owner.baseDestroy.postDepth}:${owner.pool.freeCount}:${owner.processes.kernel.size}:${s.random.next(65536)}`;
 }
 
+// 입력 문자열의 값들을 객체 슬롯 등에 적용하는 함수이다.
 function applyPokes(s, parent, text) {
     if (text === '-') return;
+    // ';'로 나눈 각 입력 조작을 문법 확인 뒤 장면에 반영한다.
     for (const entry of text.split(';')) {
         const match = /^([bwdafeglnm])(\d*)=(\d+)$/u.exec(entry);
         assert.ok(match, '입력 문법: ' + entry);
@@ -205,6 +225,7 @@ function applyPokes(s, parent, text) {
     }
 }
 
+// mode 4가 아니면 의식 진행과 해제 장치를 만들어 호출을 trace에 남긴다.
 function ritualRuntime(s, mode) {
     const runtime = {};
     if (mode !== 4) {
@@ -220,6 +241,7 @@ function ritualRuntime(s, mode) {
     return runtime;
 }
 
+// mode 4가 아니면 신전의 떠남 통지와 이탈 장치를 만든다.
 function vortexRuntime(s, mode) {
     const runtime = {};
     if (mode !== 4) {
@@ -241,8 +263,10 @@ test('CPP 의식·신전 Regular fixture는 실제 SHA-256과 8개 VT를 보존�
     assert.deepEqual([...new Set(rows.map(row => Number(row[1])))].sort((a, b) => a - b), [0x5075d8, 0x5076b8, 0x507770, 0x507950, 0x5196f0, 0x5197a8, 0x519860, 0x519918].sort((a, b) => a - b));
 });
 
+// 의식 정기 처리로 판정하는 vtable 주소 집합이다.
 const RITUAL_TABLES = new Set([0x5075d8, 0x5076b8, 0x507770, 0x507950]);
 
+// 관측 행마다 의식·신전 정기 처리 시험을 하나씩 등록한다.
 for (const row of rows) {
     test(`CPP 장기 의식·신전 Regular ${row[0]}/${row[1]}/${row[3]}/${row[4]}/${row[2]}/${row[5]}/${row[6]}`, () => {
         const mode = row[0], table = Number(row[1]), event = Number(row[3]);

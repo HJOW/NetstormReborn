@@ -14,6 +14,7 @@
 #include <utility>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: Options.
 namespace {
 // 기존 ClientPause 검사처럼 실제 보호 자산을 읽기만 하는 Client 구성값이다.
 netstorm::client::ClientOptions Options() {

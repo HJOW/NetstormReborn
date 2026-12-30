@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiDropActions 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Signed, Ftol 등.
 namespace {
 constexpr std::int32_t kWalletMinimum=1200,kChoices=30; //원본 signed 지갑 하한과 물리 후보 배열 크기다.
 // 비정렬 little endian DWORD를 실제 블록 안에서 읽는다.

@@ -17,6 +17,7 @@ export function makeScenarioControllerMemory(sample, bytes) {
 export function scenarioControllerRows(sample, bytes) {
     const memory = makeScenarioControllerMemory(sample, bytes), controller = new EditorScenarioController(memory.files, 'MAP', { localOwner: sample.owner ?? 1, knownTechnology: (name) => ['Priest', 'Temple', 'sunWalker', 'windBattery'].includes(name) }), rows = [];
     const state = (phase) => { const current = memory.read(controller.path()); rows.push(['state', phase, Number(controller.dirty()), hex(controller.map()), hex(controller.path()), memory.state.writes, current === null ? '-' : Buffer.from(current).toString('hex')].join('\t')); };
+    // 지정 시점의 13개 페이지 항목을 순서대로 읽어 관측 행에 남기고, 실패하면 거부로 적는다.
     const views = (phase) => {
         for (const page of [0, 1, 2, 3, 10, 11, 12, 13, 14, 15, 16, 17, 18]) { // 같은13페이지의 실제 순서를 관측한다.
             try { const items = controller.page(page, (owner) => [2, 7].includes(owner)); for (const [at, item] of items.entries()) rows.push(['page', phase, page, at, hex(item.label), item.command, item.parameter, Number(item.enabled)].join('\t')); } // 메뉴 행을 임의 정렬하지 않는다.

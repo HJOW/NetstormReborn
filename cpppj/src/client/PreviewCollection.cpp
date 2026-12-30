@@ -7,10 +7,13 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 PreviewCollection 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: PreviewSidNumber, ReadPreview.
 namespace {
 // 독립fixture입력과실제전역DWORD는원래값을유지한채소비직전에만연결한다.
 std::uint32_t PreviewSidNumber(o::Sid sid) { return sid.value; }
+// 32비트 값으로 받은 SID 번호를 그대로 돌려준다.
 std::uint32_t PreviewSidNumber(std::uint32_t sid) { return sid; }
 // 원본 배치 칸의 +0.9999 단정도 비트와 SP 강조 기준, 타입 깊이 우선 비트다.
 constexpr float kSpotBias=std::bit_cast<float>(0x3f7ff972U),kSpThreshold=7000.0f;

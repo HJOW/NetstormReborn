@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortSerializationGlobals 형식이 있다.
 namespace netstorm::o {
 //10.78 판본/깊이/객체저장범위와현재두mask를소유한다. Storage/Session/NoWorld저장은각필드의같은주소를빌린다.
 struct FortSerializationGlobals {

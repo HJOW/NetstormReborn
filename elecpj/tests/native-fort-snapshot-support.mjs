@@ -13,7 +13,9 @@ import {SECTION_NAMES} from '../../webpj/www/assets/fort.js';
 import {NativeFortSnapshotCall,snapshotNativeCurrent} from '../src/network/native-fort-snapshot.js';
 // 물리 DWORD만 읽고 쓰며 빈 BYTE도 출력한다.
 const put=(bytes,at,value)=>new DataView(bytes.buffer,bytes.byteOffset+at,4).setUint32(0,value,true);
+// 지정 위치의 little endian DWORD 하나를 읽는다.
 const read=(bytes,at)=>new DataView(bytes.buffer,bytes.byteOffset+at,4).getUint32(0,true);
+// 바이트 배열을 16진 문자열로 바꾸며 비어 있으면 '-'를 돌려준다.
 const hex=(bytes)=>bytes.length?Buffer.from(bytes).toString('hex'):'-';
 // 같은 실제 장기 owner로 전체 제품 저장을 실행하며 별도 성공 상태/본문을 합성하지 않는다.
 export function nativeFortSnapshotCase(name) {

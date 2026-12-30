@@ -143,7 +143,7 @@ def finalize():
                 original_inputs_unchanged=True, campaign_completed=False,
                 new_native_inputs=576, serialization_replay_inputs=576, new_cpp_tests=6, focused_tests=16,
                 all_tests=int(summary[0][0]), failed_checks=0,
-                files={name: sha(ROOT / name) for name in sorted(names)})  # 이번 단위의 고정된 최종 근거다.
+                files={name: sha(ROOT / name) for name in sorted(names)})  # 이 검사의 고정된 최종 근거다.
     original_fixture = (ROOT / 'cpppj/hist/run16-serial/cpppj/tests/fixtures/asset-player-x86.tsv').read_bytes()  # 최초 동일입력 출력이다.
     assert (ROOT / 'cpppj/tests/fixtures/asset-player-x86.tsv').read_bytes() == original_fixture.replace(b'\r\n', b'\n')
     REPORT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')

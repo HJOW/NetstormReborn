@@ -15,6 +15,7 @@ const file = process.env.NETSTORM_ASSET_PRE_ORACLE || new URL('./fixtures/asset-
 const capture = work => { try { work(); return ''; } catch (cause) { return cause.message; } };
 // 독립 입력 DWORD와 상태 float의 실제 float32 비트를 읽고 쓴다.
 const put = (raw, at, value) => new DataView(raw.buffer, raw.byteOffset + at, 4).setUint32(0, value, true);
+// float 값을 float32 저장 비트로 바꾸는 함수이다.
 const floatBits = value => { const raw = new DataView(new ArrayBuffer(4)); raw.setFloat32(0, value, true); return raw.getUint32(0, true); };
 // CPP 공개 이벤트 열거값이며 효과 계산/선택은 실제 본체가 수행한다.
 const effects = { [SQUID_DELETION_EFFECT.clearSelection]: 0, [SQUID_DELETION_EFFECT.refund]: 1, [SQUID_DELETION_EFFECT.unitLostSound]: 2 };

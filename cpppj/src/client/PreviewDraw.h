@@ -3,6 +3,7 @@
 #include "client/PreviewCollection.h"
 #include "client/GameAssets.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 PreviewColors, PreviewShapeMode, PreviewColorRequest 등 형식이 있다.
 namespace netstorm::client {
 // 표 선택은 원본 전역 VFX 문맥을 바꾸고 명시 불법 표는 해당 그림에만 적용한다.
 enum class PreviewColors { Owner=1,Destroy=2,Illegal=3,LabelShadow=4 };

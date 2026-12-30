@@ -4,6 +4,7 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RemainingCommandInputTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>받는 곳이 없던 명령과 화면 모드·설정 저장의 순서를 확인한다. 2026-12-25 DN 2.471에서 추가했다.</summary>

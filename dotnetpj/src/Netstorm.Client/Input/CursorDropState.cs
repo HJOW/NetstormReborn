@@ -1,6 +1,7 @@
 // 원문 내려놓기·취득·취소가 공유하는 전체 DWORD와 float 전역이다.
 using Netstorm.Core.Original;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 CursorDropState 형식이 있다.
 namespace Netstorm.Client.Input;
 
 /// <summary>RawCursorDrop.h의 데이터만 소유한다. 실제 Drop 본체/외부 효과와 구분한다.</summary>

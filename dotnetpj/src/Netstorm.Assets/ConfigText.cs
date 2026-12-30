@@ -1,5 +1,6 @@
 using System.Text;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 ConfigText 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>

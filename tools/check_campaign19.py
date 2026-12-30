@@ -76,6 +76,7 @@ def finalize():
     # 실제 실행에 사용한 함수 export 원문도 전수 검사한다.
     for edition in native['editions'].values():
         assert edition['samples'] == 48 and edition['assertions'] == 24
+        # 판본의 내보내기 파일 SHA가 기록과 같은지 확인한다.
         for name, value in edition['exports'].items():
             assert sha(ROOT / name) == value, name
     paths = set(saved['files']) | set(NEW_SOURCES) | {
@@ -87,16 +88,19 @@ def finalize():
     }  # 결과와 직접 의존 원문이다.
     # 현재 전체 C++ 소스 및 원본 입력을 복사하지 않고 SHA만 남긴다.
     for folder in ('cpppj/src', 'cpppj/tests'):
+        # 소스·검사 폴더의 C++ 파일과 TSV, CMakeLists 경로를 모은다.
         for path in (ROOT / folder).rglob('*'):
             if path.is_file() and (path.suffix in ('.cpp', '.h', '.tsv') or path.name == 'CMakeLists.txt'):
                 paths.add(path.relative_to(ROOT).as_posix())
     # 이 단위의 명시 보존본만 읽으며 이전 hist는 재귀 복사하지 않는다.
     for folder in ('run19-base', 'run19-fail1', 'run19-fail2', 'run19-fail8', 'run19-native1'):
+        # 명시한 보존 폴더의 모든 파일 경로를 모은다.
         for path in (ROOT / 'cpppj/hist' / folder).rglob('*'):
             if path.is_file():
                 paths.add(path.relative_to(ROOT).as_posix())
     # 새 export와 새 계획만 현재 보고서에 묶는다.
     for pattern in ('extracted/squid-level*/**/*', 'tools/ghidra/squid-level*-functions.json'):
+        # 새 export와 계획 파일을 보고서 대상에 넣는다.
         for path in ROOT.glob(pattern):
             if path.is_file():
                 paths.add(path.relative_to(ROOT).as_posix())

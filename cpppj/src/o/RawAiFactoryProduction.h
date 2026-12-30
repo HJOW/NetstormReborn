@@ -3,6 +3,7 @@
 #include "o/RawAiBrain.h"
 #include "o/RawContainedFinder.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiFactoryProductionGlobals, AiFactoryAction, AiFactoryProductionHooks 등 형식이 있다.
 namespace netstorm::o {
 // 원본 전략이 매 판단에서 읽는 현재 시간과 무효 그래프다.
 struct AiFactoryProductionGlobals {

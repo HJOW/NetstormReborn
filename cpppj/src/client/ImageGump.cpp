@@ -6,7 +6,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ImageGump, ImageGumpPixelTarget 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, Add, Ftol.
 namespace {
 constexpr std::uint32_t kVtable=0x501bb0,kShadow=0x556338,kSelected=0x556438,kDisabled=0x556038; // 원본 가상 표와 세 현재 색표 주소다.
 constexpr std::int32_t kFixedUnit=65536,kHitSize=200; // 실제16.16과 적중 버퍼의 변 길이다.

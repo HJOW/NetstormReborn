@@ -20,12 +20,14 @@ const manifest = JSON.parse(fs.readFileSync(path.join(DATA_ROOT, 'manifest.json'
 const menuFiles = readDataMap(manifest.files.filter((entry) => entry.bundle === 'menu').map((entry) => entry.path));
 // 21차 캠페인의 언어별 대본 일곱 개는 공용 번역 묶음과 다른 폴더에서 오므로 따로 센다. (2026-12-29 E3055)
 const isKeepIsland = (entry) => /^d\/KeepIsland[1-6]?\./u.test(entry.path ?? entry);
+// 메뉴 묶음 파일로 만든 영어 GameData 이다.
 const english = GameData.build({ files: menuFiles, language: 'english', product: false });
 
 test('6개 언어 선택/자동감지/저장과 원문 번호는 기존 세 언어 설정을 보존한다', () => {
     const names = ['english', 'korean', 'japanese', 'german', 'french', 'spanish'];
     // 웹 저장 선택과 엔진의 원문 번호를 독립적인 기대값으로 대조한다.
     assert.deepEqual(names.map(originalLanguageNumber), [0, 7, 5, 3, 2, 4]);
+    // 언어마다 선택 번호, 저장된 설정 해석, 언어 선택 목록의 체크 상태를 확인한다.
     for (const [index, name] of names.entries()) {
         assert.equal(languageOfChoice(index + 1), name);
         assert.equal(savedLanguage({ getItem: () => JSON.stringify({ values: { language: index + 1 } }) }), name);
@@ -46,6 +48,7 @@ for (const language of EUROPEAN_LANGUAGES) {
 
     test(`${language}:43본문과 번역표는 공통 원천과 바이트가 같고 UTF-8이다`, () => {
         assert.equal(entries.filter((entry) => !isKeepIsland(entry)).length, 44); assert.equal(entries.filter(isKeepIsland).length, 7);
+        // 언어 항목마다 배포 자료가 저장소 원천과 바이트가 같고 올바른 UTF-8인지 확인한다.
         for (const entry of entries) {
             assert.deepEqual(Buffer.from(files.get(entry.path)), fs.readFileSync(path.join(REPO_ROOT, entry.source)), entry.path);
             assert.doesNotThrow(() => new TextDecoder('utf-8', { fatal: true }).decode(files.get(entry.path)));
@@ -55,9 +58,11 @@ for (const language of EUROPEAN_LANGUAGES) {
     test(`${language}:32미션의 실행 헤더를 보존하고 누락 본문은 영어로 읽는다`, () => {
         const missions = entries.filter(({ path: name }) => !isKeepIsland(name) && !/^d\/(?:offical|tell\.|config\.|help\.|xlat\.)/u.test(name));
         assert.equal(missions.length, 32);
+        // 번역 미션 파일마다 게임 규칙 값이 영어 원본과 같은지 확인한다.
         for (const { path: file } of missions) {
             const name = path.basename(file, `.${language}`), actual = new MissionScript(localized, name), original = new MissionScript(english, name);
             try {
+                // 미션 종류, 시작 자금, 기술 목록 등 규칙 키가 번역본과 영어본에서 같은지 비교한다.
                 for (const key of ['missionType', 'loadFort', 'tutorialNumber', 'myStartMoney', 'techAllowed', 'myTech', 'aiOff']) assert.equal(actual.get(key), original.get(key), `${name}.${key}`);
             } finally { actual.dispose(); original.dispose(); }
         }
@@ -69,14 +74,17 @@ for (const language of EUROPEAN_LANGUAGES) {
     });
 
     test(`${language}:39조건안내·패치Credits·초기화와 라틴 글리프를 실제 자원으로 소비한다`, () => {
+        // 튜토리얼 목표 문구와 대기 문구가 모두 번역표에 있고 실제로 번역되는지 확인한다.
         for (const key of new Set([...TUTORIAL_OBJECTIVES.map((row) => row.english), TUTORIAL_WAITING])) {
             assert.ok(support.translations.has(key), key); assert.notEqual(resources.translate(key), key);
         }
         const product = productCreditsText(language);
         assert.ok(product.includes('Copyright 2026 HJOW') && product.includes('Anthropic Claude Code') && product.includes('Patch1101.ResetAllConfirmed'));
         assert.ok(!product.includes('Reset all settings and campaign progress?'));
+        // 글꼴 슬롯마다 유럽어 특수 글자의 글리프 그림이 있는지 확인한다.
         for (const slot of [0, 1, 3, 4, 5, 6]) {
             const font = resources.fonts.get(slot, 0);
+            // Windows-1252로 바꾼 악센트 글자마다 해당 글꼴의 글리프 그림이 있는지 검사한다.
             for (const code of encodeWindows1252('äöüßéèêëàâçœñáíóúü¿¡')) assert.ok(font.glyph(code)?.image, `${slot}:${code}`);
         }
         assert.equal(resources.translate('A missing custom key'), 'A missing custom key');
@@ -121,6 +129,7 @@ test('다섯 번역은 건설 메뉴·전투 안내·채팅 도우미의 형식 
     // 배포본 셋(cpppj·dotnetpj·웹)이 읽는 두 표를 모두 본다. 한국어만 웹 사본이 따로 있다.
     for (const name of ['korean', 'japanese', 'german', 'french', 'spanish']) for (const file of [path.join(REPO_ROOT, 'assets/lang', name, `xlat.${name}`), path.join(DATA_ROOT, 'd', `xlat.${name}`)]) {
         const table = new XlatTable(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/u, ''));
+        // 번역 키마다 번역표에 항목이 있고 치환 토큰이 원문과 같은지 확인한다.
         for (const key of keys) {
             assert.ok(table.has(key), `${name}: ${key}`);
             assert.deepEqual(tokens(table.translate(key)), tokens(key), `${name}: ${key}`);

@@ -59,6 +59,7 @@ def find_msvc_root():
     pattern = os.path.join(program_files, "Microsoft Visual Studio", "*", "*",
                            "VC", "Tools", "MSVC", "*")
     candidates = sorted(glob.glob(pattern))
+    # 최신 버전부터 살펴 x64 cl.exe가 있는 MSVC 루트를 찾는다.
     for root in reversed(candidates):
         if os.path.isfile(os.path.join(root, "bin", "Hostx64", "x64", "cl.exe")):
             return root
@@ -70,6 +71,7 @@ def find_sdk_version():
     base = r"C:\Program Files (x86)\Windows Kits\10\Include"
     if not os.path.isdir(base):
         return None
+    # 최신 버전부터 ucrt 헤더가 있는 Windows SDK 버전을 찾는다.
     for version in sorted(os.listdir(base), reverse=True):
         if os.path.isfile(os.path.join(base, version, "ucrt", "stdio.h")):
             return version
@@ -126,6 +128,7 @@ def main():
 
     archive = TaffArchive(str(ROOT / "assets/game-data/netstorm.tarc"))
     raw = None
+    # 보관 파일에서 isle.type 항목을 찾아 읽는다.
     for entry in archive.entries:
         if entry.name.lower().replace("\\", "/").endswith("/isle.type"):
             raw = archive.read(entry)

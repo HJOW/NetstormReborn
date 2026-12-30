@@ -92,8 +92,11 @@ export class RemoteLanRecovery {
     }
     // 값 사본만 공개하며 getter에서 파일을 읽지 않는다.
     get prepared() { return this.#prepared; }
+    // 복구 판정의 종류를 돌려준다.
     get kind() { return this.#kind; }
+    // 복구 요청이 거절됐는지 알려 준다.
     rejected() { return this.#rejected; }
+    // 복구 기록이 없는지를 종류 값으로 판정한다.
     absent() { return this.#kind === 'Absent'; }
     // 거절은 메인의 한 번 실패 안내와 같은 진단에 기록한다.
     reject(reason) {

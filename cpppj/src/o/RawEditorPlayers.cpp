@@ -2,7 +2,9 @@
 #include "o/RawEditorPlayers.h"
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 InitializeEditorPlayers 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, At, Copy 등.
 namespace {
 // 실제도달한경계만요구하여타입이없을때Contained경계를강제로호출하지않는다.
 template<class Function> const Function& Need(const Function& function) {

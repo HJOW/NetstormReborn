@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCarrierDropPoint 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: SnapCoordinate, Offset, Coordinate 등.
 namespace {
 constexpr float kSnapBias=0.9999899864196777F; // PE00502310의 실제 단정도 값이며 반올림/ceil로 바꾸지 않는다.
 // 원본 ftol의 signed64 하위 DWORD를 signed32로 해석하고 fild32처럼 float에 저장한다.

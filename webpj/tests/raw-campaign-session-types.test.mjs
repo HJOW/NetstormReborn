@@ -52,6 +52,7 @@ test('Session TYPE 보충 표: 보호116정의/188행이 기존 기하 빌더·�
         // 내장/빈 타입까지 현재 theme와A..P 첫 프레임을 같은 번호로 전달한다.
         for (let type = 0; type < 188; type += 1) {
             assert.equal(o.themes[type], o.core.types[type].theme >>> 0); assert.equal(o.elements[type], o.core.types[type].theme); assert.equal(o.gunTypes[type].theme, o.core.types[type].theme);
+            // 타입마다 16개 프레임 구간의 첫 프레임이 일치하는지 확인한다.
             for (let index = 0; index < 16; index += 1) assert.equal(o.builderTypes[type].firstFrames[index], o.core.frames[type].run(String.fromCharCode(65 + index)).first);
         }
         // 실제116블록의 숫자·방향·피해·소리를 읽으며 내부 타입의 기본 행과 혼합하지 않는다.
@@ -60,6 +61,7 @@ test('Session TYPE 보충 표: 보호116정의/188행이 기존 기하 빌더·�
             assert.equal(o.gunTypes[type].range, Math.fround(typeNumber(definition, 'range') ?? 0)); assert.equal(o.dudeSpeeds[type].speed, Math.fround(typeNumber(definition, 'speed') ?? 0)); assert.equal(o.builderTypes[type].speed, o.dudeSpeeds[type].speed);
             assert.equal(o.hitTypes[type].damagePerSecond, Math.fround(typeNumber(definition, 'hpPerSec') ?? 0)); assert.equal(o.missileTypes[type].damagePerSecond, o.hitTypes[type].damagePerSecond); assert.equal(o.missileTypes[type].specialFlyerDamage, o.hitTypes[type].specialFlyerDamage); assert.equal(o.missileTypes[type].flyerDamagePerSecond, o.hitTypes[type].flyerDamagePerSecond);
             assert.equal(o.firingIntervals[type], Math.fround(typeNumber(definition, 'delayBetweenShots') ?? 0)); assert.equal(o.missileTypes[type].frameCount, o.archerTypes[type].directions); assert.equal(o.projectileTypes[type].frameCount, definition.clusters.length);
+            // 네 방향의 첫 프레임이 표와 같은지 확인한다.
             for (let direction = 0; direction < 4; direction += 1) assert.equal(o.gunTypes[type].directionFrames[direction], o.core.frames[type].run(String.fromCharCode(76 + direction)).first);
         }
         assert.ok(physicalFrames > 1000);

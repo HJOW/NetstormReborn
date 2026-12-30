@@ -38,6 +38,7 @@ export function receiveDeveloperCommandPacket(packet, execute) {
     if (end < 0) throw new RangeError('개발자 명령 문자열 NUL 누락');
     if (typeof execute !== 'function') throw new Error('개발자 명령 실제 해석기 미연결');
     let text = '';
+    // 패킷 본문 바이트를 문자열로 이어 붙여 명령 문장을 만든다.
     for (let index = BODY_AT; index < end; index += 1) text += String.fromCharCode(packet[index]);
     execute(text);
 }

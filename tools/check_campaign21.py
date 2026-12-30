@@ -73,6 +73,7 @@ def finalize():
         chosen=[r for r in rows if r[0]==edition]
         assert len(chosen)==record['samples']==record['returns']==69 and record['assertions']==0
         assert len({tuple(r[:6]) for r in chosen})==69
+        # 원본 관찰이 참조한 내보내기 파일의 SHA를 확인한다.
         for name,value in record['exports'].items():
             assert sha(ROOT/name)==value,name
     paths=set(saved['files']) | {
@@ -83,16 +84,19 @@ def finalize():
     }  # 이번 직접 근거와 현재 실행 파일이다.
     # 실제 현재 전체 C++/기존 fixture를 전체 SHA로 고정하고 복사하지 않는다.
     for folder in ('cpppj/src','cpppj/tests'):
+        # 현재 C++ 소스와 fixture, CMakeLists 경로를 모두 모은다.
         for path in (ROOT/folder).rglob('*'):
             if path.is_file() and (path.suffix in ('.cpp','.h','.inc','.tsv') or path.name=='CMakeLists.txt'):
                 paths.add(path.relative_to(ROOT).as_posix())
     # 이번 직접 보존 이력/새 함수 export/로그만 포함하며 과거 hist는 재귀 복사하지 않는다.
     for pattern in ('cpppj/hist/run21*/**/*','extracted/gun-depend/**/*','extracted/gun-notify/**/*',
                     'extracted/run21-*.log','tools/ghidra/gun-depend-functions.json','tools/ghidra/gun-notify-functions.json'):
+        # 새 export와 계획 파일을 보고서 대상에 넣는다.
         for path in ROOT.glob(pattern):
             if path.is_file():
                 paths.add(path.relative_to(ROOT).as_posix())
     changes={}  # 직접 영향 전체 원문의 실제 전후 차이다.
+    # 보존한 파일마다 전후 SHA와 unified diff를 만든다.
     for name,value in saved['files'].items():
         before=(HISTORY/name).read_bytes().decode('utf-8')
         after=(ROOT/name).read_bytes().decode('utf-8')
@@ -126,5 +130,6 @@ def verify():
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)  # 요청한 단위 동작만 실행한다.
     parser.add_argument('action',choices=('capture','finalize','verify'))
+    # --verify 여부를 담은 명령줄 인수를 얻는다.
     args=parser.parse_args()
     capture() if args.action=='capture' else finalize() if args.action=='finalize' else verify()

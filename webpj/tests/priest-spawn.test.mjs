@@ -31,6 +31,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 같은 풀·상태·처리기를 조립해 입력과 결과를 대조하는 장면이다. (2026-11-08 WB04-E68)
 class SpawnScene {
+    // 통지 시험용 풀·타입·효과 표와 카메라 좌표를 준비한다.
     constructor() {
         this.pool = new SidPool(24000, { server: false });
         this.types = Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0 }));

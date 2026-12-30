@@ -2,6 +2,7 @@ using System.Globalization;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawAiCommandStateTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 직접 AI 지갑·파라미터 기록기의 독립 원문 1940입력과 현재 조회·보존 경계를 대조한다. 2026-11-19 0.637에서 R4-5 AI 초기화용으로 추가했다.
@@ -191,7 +192,9 @@ public sealed class X86RawAiCommandStateTests
         var second = new byte[RawAiCommandState.BodyBytes];
         Array.Fill(first, (byte)0x7b);
         Array.Fill(second, (byte)0x7b);
+        // 첫 번째 AI 본체를 가리키는 가짜 주소 토큰이다.
         const uint firstToken = 0x4f000001u;
+        // 두 번째 AI 본체를 가리키는 가짜 주소 토큰이다.
         const uint secondToken = 0x4f000011u;
         Put(players, 180 + 0xb0, firstToken);
         var hooks = new AiCommandStateHooks

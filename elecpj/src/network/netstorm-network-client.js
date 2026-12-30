@@ -90,6 +90,7 @@ export class NetstormNetworkClient {
     // createLanRecovery는 실제 복구 Client를 만드는 공장이며 없으면 Legacy 경로(원래 파일 factory)로 둔다. 렌더러 번들 안전을 위해 fs 의존 모듈을 직접 import하지 않고 공장으로 주입한다.
     // 같은 Client의 직접 서버 접속 상태를 LAN 선택·State19 요청·메인 메뉴 안내가 빌린다(2026-12-24 EL-MPIP-1).
     directMeta() { return this.#direct; }
+    // Client의 장기 객체 자격을 확인하고 메타 전송에 필요한 상태를 준비한다.
     constructor(app,host,{openChannel=()=>openClientLanPort(host,app._view()),createLanRecovery=null,deleteLanRecoveryCheckpoint=null}={}) {
         const connections=app._clientConnections,ns=app._clientNsInfo,clock=app._gameClock,random=app._clientRandom,players=app._clientPlayers,gameplay=app._clientGameplay,storage=app._surfaceStorage,data=app._gameData;
         if(!(app._clientChallenge instanceof ClientChallengeGlobals)||!(connections instanceof ClientLanConnectionGlobals)||!(ns instanceof ClientLanNsInfoGlobals)||!clock||!random||!players?.initialized()||!storage||!data||typeof openChannel!=='function')throw new Error('자연 Client 네트워크의 실제 장기 물리/자산 미설치');
@@ -151,6 +152,7 @@ export class NetstormNetworkClient {
     // 실제 Client·World·메뉴가 준비된 경우에만 같은 존 장면을 재구축한다.
     // 현재 메타 World의 원문 주기 표시를 실행한다.
     pollMetaDisplay() { this.#live();if(this.#devicesShutdown)throw new Error('메타 Poll의 World 반납 준비 완료');if(this.#metaBuilding)throw new Error('메타 장면 실행 중 Poll 금지');this.#metaBuilding=true;try{return pollClientMetaDisplay(this.#app,this.#client);}finally{this.#metaBuilding=false;} }
+    // 현재 World와 UI에 맞는 메타 장면 Gump를 준비해 장면을 만든다.
     buildMetaScene() {
         this.#live();if(this.#devicesShutdown)throw new Error('메타 장면의 World 반납 준비 완료');if(this.#metaBuilding)throw new Error('메타 장면 중첩 실행 금지');const app=this.#app,world=app._campaignWorld,ui=app._campaignProduction?.ui,input=app._campaignUserInput;if(!world||!ui||!input||typeof input.bindMetaPointer!=='function'||!app._clientGump||!app._resources?.fonts)throw new Error('메타 장면의 현재 World/UI 미준비');
         if(this.#metaScene&&(this.#metaScene.world!==world||this.#metaScene.ui!==ui||this.#metaScene.input!==input))throw new Error('이전 메타 장면을 반납하지 않은 World/UI 교체');
@@ -203,9 +205,11 @@ export class NetstormNetworkClient {
         const get = key => app._gameData.getInt(key); // 동일 설정 원천을 소비 위치에서 다시 읽는다.
         return difficultyGeyserCapacity(original, availableDifficulty(get('difficulty'), readDifficultyUnlocks(get)), mission);
     }
+    // 패킷 정보 표시를 현재 UI 또는 기본 장치로 새로 고친다.
     refreshNativePacketInfo() { this.#live();if(typeof this.#ui?.refreshInfo==='function')return this.#ui.refreshInfo();return refreshClientNsInfo(this.#app); }
     // 메타가 소유한 재생성 또는 현재 전투의 실제 Uber HUD를 같은 Client Gump 위에서 다시 만든다.
     recreateNativePacketHud() { this.#live();if(typeof this.#ui?.recreateHud==='function')return this.#ui.recreateHud();const hud=this.#app._campaignProduction?.hud;if(!hud)throw new Error('67h 현재 HUD 재생성 UI 없음');return hud.recreateForState(); }
+    // 현재 저장 상태를 쓰는 Fort 저장 객체를 만든다.
     createFortSaveVirtual() { this.#live();const storage=this.#context.storage;return new NativeFortSaveVirtual(storage,storage.gameAux); }
     // 현재 Template의 한 동기 저장 호출이 보관할 고정 stream 표만 만들며 manager/current는 변경하지 않는다.
     createFortSnapshotStreams() { this.#live();return new NativeFortSnapshotStreams(this.#app._clientTemplates); }

@@ -43,6 +43,7 @@ test('제품 이관 장치: 취소·종료 후 재개와 lease 반납', (t) => {
     const base = fs.mkdtempSync(path.join(os.tmpdir(), 'netstorm-editor-import-')), roots = { sourceRoot: path.join(base, 'source'), workRoot: path.join(base, 'work'), metadataRoot: path.join(base, 'state') }; let device;
     t.after(() => { device?.dispose(); const resolved = path.resolve(base); assert.equal(path.dirname(resolved), path.resolve(os.tmpdir())); assert.match(path.basename(resolved), /^netstorm-editor-import-/u); fs.rmSync(resolved, { recursive: true, force: true }); });
     fs.mkdirSync(path.join(roots.sourceRoot, 'd'), { recursive: true });
+    // 이관 시험에 쓸 맵 파일 아홉 개를 만든다.
     for (let index = 0; index < 9; index++) fs.writeFileSync(path.join(roots.sourceRoot, 'd/Map' + index + '.fort'), inputs().edit);
     device = new EditorCatalogDevice(roots); device.startImport({}); assert.equal(device.cancelImport(), null); assert.equal(device.needsImport(), true);
     device.startImport({}); device.dispose(); assert.equal(fs.existsSync(path.join(roots.metadataRoot, 'electron-catalog.lock')), false);

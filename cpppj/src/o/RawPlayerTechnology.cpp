@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPlayerTechnology 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: IsAll.
 namespace {
 // 실제이름all에사용하는원본ASCII대소문자무시비교다.
 bool IsAll(std::string_view text) { return text.size()==3 && (text[0]=='a' || text[0]=='A') && (text[1]=='l' || text[1]=='L') && (text[2]=='l' || text[2]=='L'); }

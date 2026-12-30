@@ -140,12 +140,14 @@ class Checker:
         # 단계마다 배율과 모양 값을 확인한다.
         for index, tier in enumerate(self.data.get("tiers", [])):
             where = f"tiers[{index}]"
+            # 등급의 체력, 속도, 피해, 가치 배율이 0.1~100 범위인지 검사한다.
             for key in ("hp", "speed", "damage", "value"):
                 self.number(f"{where}.{key}", tier.get(key), 0.1, 100)
             look = tier.get("look", {})
             tint = look.get("tint", [])
             if len(tint) != 3 or any(not isinstance(value, int) or not 0 <= value <= 255 for value in tint):
                 self.problem(where, "look.tint 는 0~255 정수 3개여야 합니다.")
+            # 등급 모양의 섞기, 크기, 늘이기, 흔들림 값 범위를 검사한다.
             for key, low, high in (("mix", 0, 1), ("scale", 0.5, 3), ("stretch", 0.5, 2), ("wobble", 0, 8)):
                 self.number(f"{where}.look.{key}", look.get(key), low, high)
 
@@ -181,6 +183,7 @@ class Checker:
             total = sum(group.get("count", 0) for groups in stage["waves"] for group in groups if isinstance(group.get("count"), int))
             if total != ENEMIES[where]:
                 self.problem(where, f"적은 모두 {ENEMIES[where]}마리여야 합니다: {total}마리")
+            # 스테이지의 웨이브를 번호를 붙여 하나씩 검사한다.
             for index, groups in enumerate(stage["waves"]):
                 self.wave(f"{where}.waves[{index + 1}]", groups, paths)
 
@@ -188,6 +191,7 @@ class Checker:
         """섬·신전·워크샾·간헐천이 지도 안에 있고 서로 겹치지 않는지 확인한다. 지면 위인지는 각 게임의 월드 시험이 본다. (2026-12-29 CM-KYIS-01)"""
         self.number(f"{where}.hiddenRows", stage.get("hiddenRows"), 8, MAP_SIDE - 60)
         island = stage["island"]
+        # 섬의 모양 번호, 회전, 위치, 시드 값 범위를 검사한다.
         for key, low, high in (("pattern", 0, 63), ("rotation", 0, 3), ("column", 1, 14), ("row", 1, 14), ("seed", 0, 255)):
             self.number(f"{where}.island.{key}", island.get(key), low, high)
         if set(stage["workshops"]) != set(WORKSHOPS):
@@ -212,6 +216,7 @@ class Checker:
             if x - width < 0 or x >= MAP_SIDE or y - height < stage["hiddenRows"] or y >= MAP_SIDE:
                 self.problem(where, f"{name} 이(가) 보이는 지도 밖에 있습니다: {x},{y}")
                 continue
+            # 건물이 차지하는 칸을 돌며 다른 건물과 겹치는지 확인한다.
             for cell in ((column, row) for row in range(y - height + 1, y + 1) for column in range(x - width + 1, x + 1)):
                 if cell in cells:
                     self.problem(where, f"{name} 와(과) {cells[cell]} 이(가) 겹칩니다: {cell[0]},{cell[1]}")
@@ -274,6 +279,7 @@ class Checker:
         # 첫 경로와 나머지를 하나씩 비교해 같은 칸이 모두 끝쪽에 이어져 있는지 본다.
         for index, route in enumerate(routes[1:], 1):
             shared = 0
+            # 경로 끝에서부터 첫 경로와 같은 칸이 몇 개인지 센다.
             while shared < min(len(route), len(routes[0])) and route[-1 - shared] == routes[0][-1 - shared]:
                 shared += 1
             if shared < 4 or len(set(route) & set(routes[0])) != shared:
@@ -288,9 +294,11 @@ class Checker:
             spot = f"{where}[{index}]"
             if group.get("unit") not in self.data.get("units", {}):
                 self.problem(spot, f"없는 유닛 이름입니다: {group.get('unit')!r}")
+            # 웨이브 묶음의 등급, 수, 경로 번호가 범위 안의 정수인지 검사한다.
             for key, low, high in (("tier", 0, len(self.data.get("tiers", [])) - 1), ("count", 1, 60), ("path", 0, paths - 1)):
                 if self.number(f"{spot}.{key}", group.get(key), low, high) and not isinstance(group[key], int):
                     self.problem(f"{spot}.{key}", "정수여야 합니다.")
+            # 묶음의 등장 간격(gap)과 지연(delay) 범위를 검사한다.
             for key, low, high in (("gap", 0.2, 30), ("delay", 0, 120)):
                 self.number(f"{spot}.{key}", group.get(key), low, high)
 
@@ -300,6 +308,7 @@ class Checker:
         # 영어 원문의 구조를 기준으로 나머지 다섯 언어를 대조한다.
         for name in names:
             base = None
+            # 언어마다 대본 파일을 읽어 영어본과 구조가 같은지 확인한다.
             for language in LANGUAGES:
                 path = self.root / language / f"{name}.{language}"
                 where = f"{language}/{path.name}"
@@ -340,6 +349,7 @@ def path_cells(points):
     cells = [tuple(points[0])]
     # 다음 꼭짓점까지 한 칸씩 움직인다.
     for x, y in points[1:]:
+        # 다음 꼭짓점에 닿을 때까지 세로, 가로 순으로 한 칸씩 더한다.
         while cells[-1] != (x, y):
             column, row = cells[-1]
             cells.append((column, row + (y > row) - (y < row)) if row != y else (column + (x > column) - (x < column), row))
@@ -376,6 +386,7 @@ def tables(data):
         # 웨이브마다 한 줄을 쓴다.
         for index, groups in enumerate(stage["waves"], 1):
             merged = {}
+            # 웨이브 안의 같은 유닛·등급 묶음의 수를 합친다.
             for group in groups:
                 merged[(group["unit"], group["tier"])] = merged.get((group["unit"], group["tier"]), 0) + group["count"]
             hp = sum(round(units[unit]["hp"] * tiers[tier]["hp"] * (1 + data["rules"]["hpPerWave"] * (index - 1) / 100)) * count for (unit, tier), count in merged.items())

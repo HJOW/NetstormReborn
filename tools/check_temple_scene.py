@@ -42,7 +42,9 @@ def compare(directory,name):
         for number in layers:
             shape=block.frames[number]
             if shape.special:continue # 원본 픽셀 소비자처럼 이미지 아닌 특수 레코드는 출력하지 않는다.
+            # 일반 프레임의 행을 순서대로 돌며 예상 화면에 합성한다.
             for dy,row in enumerate(decode_frame(data,shape)):
+                # 행의 픽셀 중 화면 안의 불투명한 색만 예상 화면에 덮는다.
                 for dx,color in enumerate(row):
                     point=x+shape.rect[0]+dx,y+shape.rect[1]+dy
                     if color is not None and 0<=point[0]<1024 and 28<=point[1]<768:

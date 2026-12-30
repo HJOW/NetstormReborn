@@ -3,6 +3,7 @@ using Netstorm.Core.Bridges;
 using Netstorm.Core.Original;
 using ScanState = Netstorm.Core.Original.BridgeDecayScanState;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawBridgeDecayScanTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 스캔 실행기 모듈을 검증하는 테스트 클래스다. 2026-11-07 F2d 붕괴 스캔 이식에서 추가됐다.

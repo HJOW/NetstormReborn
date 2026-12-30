@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MusicChannelState, MusicChannel, MusicChannel::Guard 등 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // 원본의 읽기/쓰기 상태를 그대로 관찰할 수 있는 바이트 보기다.
 std::span<std::uint8_t> MusicChannelState::Raw() { return raw_; }

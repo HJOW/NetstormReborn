@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Text;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 TextResourceTests 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>
@@ -135,6 +136,7 @@ public sealed class TextResourceTests
     [Fact]
     public void XlatTable_ParsesBlocks()
     {
+        // XLAT 블록 해석 시험의 입력 본문이다.
         const string text =
             "oCompXlat.pl output: 2 entries\r\n" +
             "+++++++++++ NEW TRANSLATIONS +++++++++++++\r\n" +

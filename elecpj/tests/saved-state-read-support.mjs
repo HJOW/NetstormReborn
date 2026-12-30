@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 
 // 원문 little endian 입력 DWORD와 NUL 문자열의 작성·관측 도우미다.
 export const putSavedDword = (bytes, at, value) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(at, value, true);
+// 바이트 배열을 16진 문자열로 바꾼다.
 export const savedHex = (bytes) => Buffer.from(bytes).toString('hex');
+// 바이트 앞 4바이트를 little endian DWORD로 읽는 함수와 문자열을 바이트로 바꾸는 함수이다.
 const get = (bytes) => new DataView(bytes.buffer, bytes.byteOffset, 4).getUint32(0, true), ascii = (text) => new TextEncoder().encode(text);
 // 원본 관측 도구의 고정976BYTE 입력만 작성한다.
 export function savedStateImage(profile = 0, participants = 2, tail = 0, time = 123456789) {
@@ -31,6 +33,7 @@ export function savedStateReadScene(input, useBuffer = false) {
     };
     // 실제 호출 순서/현재 getter와 대상 물리 주소를 정규화한다.
     const event = (kind, text) => { trace.push(text); return calls[kind] = (calls[kind] ?? 0) + 1; };
+    // 버퍼 주소를 비교해 전역 대상은 G번호, 임시 버퍼는 S오프셋으로 표기한다.
     const target = (bytes) => { for (const [index, word] of [words[0], ...words.slice(2)].entries()) if (bytes.buffer === word.buffer && bytes.byteOffset === word.byteOffset) return 'G' + index; assert.equal(bytes.buffer, scratch.buffer); return 'S' + (bytes.byteOffset - scratch.byteOffset); };
     const globals = { owner: () => words[0], subscriber: () => words[1], previousHandle: () => handle, players: () => { event('base', 'B:' + activeBase); return players[activeBase - 1]; }, tail: words.slice(2).map((word) => () => word) };
     const hooks = {

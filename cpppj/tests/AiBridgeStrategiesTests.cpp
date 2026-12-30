@@ -7,6 +7,7 @@
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
 
+// 이 파일 안에서만 쓰는 도우미다: StrategyScene.
 namespace {
 // 원문16진수의caller입력/독립기대를BYTE로복원한다.
 std::vector<std::uint8_t> Bytes(std::string_view text) { std::vector<std::uint8_t> result;for (std::size_t index=0;index<text.size();index+=2) result.push_back(static_cast<std::uint8_t>(std::stoul(std::string(text.substr(index,2)),nullptr,16)));return result; } //한쌍마다한BYTE를추가한다.

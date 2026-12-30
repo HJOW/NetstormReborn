@@ -16,6 +16,7 @@ const ABILITIES = Object.freeze([
     'COLLECT_STORM_POWER', 'ENCIRCLE_ENEMY_ISLAND', 'CONCENTRATE_FIRE', 'REPEAT_SUCCESSFUL_DROPS', 'CAPTURE_ENEMY_PRIEST', 'BUILD_DAIS',
     'SACRIFICE_ENEMY_PRIEST', 'USE_PRIEST_TO_COLLECT', 'BUILD_BRIDGES',
 ]);
+// AI 설정에서 쓰는 색 이름 목록이며 순서가 색 번호이다.
 const COLORS = Object.freeze(['none', 'blue', 'red', 'white', 'green', 'purple', 'yellow', 'lightblue', 'orange']);
 
 // 이 모듈의 실제 600바이트 계약을 확인한다. (2026-11-08 WB04-E32)
@@ -30,6 +31,7 @@ function read(raw, offset) {
     for (let index = 0; index < 4; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value >>> 0;
 }
+// raw 의 offset 위치에 value 를 4바이트 리틀 엔디언으로 쓴다.
 function put(raw, offset, value) {
     // 낮은 바이트부터 네 바이트만 기록한다.
     for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (8 * index)) & 0xff;
@@ -72,7 +74,9 @@ export function configListItem(list, index) {
 // state = { stuffRefreshRate(기본 3), startingSp(기본 2500), checkingAsserts(boolean/수 또는 getter) },
 // hooks = { get(키) → 문자열(현재 미션 키 조회), parseFloat(문자열) → double, unknownAbilityAssertion(이름), unknownAbilityLog(이름) } 이다. (2026-11-08 WB04-E32)
 export class RawMissionAiSettings {
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 실제 설정 조회가 없으면 거부한다.

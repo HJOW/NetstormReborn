@@ -49,12 +49,14 @@ export class GumpBackgroundDraw {
         const metrics = need(this.#hooks.frame)(type, frame); const saved = { ...this.#clip.clip }; const width = metrics.width << 16 >> 16; const height = metrics.height << 16 >> 16; const plan = planGumpTexture(rect, saved, width, height, flags); if (!plan.validTile) return; const bodyStart = this.#hooks.repeatBody ? this.#hooks.repeatBody(type, frame) : 0; const firstPeriod = height - 1; const bodyRows = firstPeriod - bodyStart; const extra = clipRect(plan.clip, { left: plan.clip.left, top: firstPeriod, right: plan.clip.right, bottom: plan.clip.bottom });
         if (bodyStart > 0 && bodyRows > 0 && extra.left < extra.right && extra.top < extra.bottom) {
             const legacy = { left: plan.clip.left, top: plan.clip.top, right: plan.clip.right, bottom: Math.min(plan.clip.bottom, firstPeriod) };
+            // 첫 타일 구간이 보이면 clip을 걸고 음영을 적용한 뒤 원문 배경 그림을 원점마다 그린다.
             if (legacy.top < legacy.bottom) textureClip(this.#hooks.clip, saved, legacy, () => { if (plan.shade) need(this.#hooks.shade)(plan.shade); for (const point of plan.origins) need(this.#hooks.shape)({ type, frame, position: point, mapped: plan.shade !== 0 }); });
             if (!plan.origins.length) return; const firstY = plan.origins[0].y; const first = firstPeriod + Math.trunc((extra.top - firstPeriod) / bodyRows) * bodyRows; const columns = plan.origins.filter((p) => p.y === firstY).length; const rows = Math.trunc((extra.bottom - first + bodyRows - 1) / bodyRows); if (columns * rows > 1000000) throw new RangeError('와이드 패널 본문 반복 범위 초과');
             // 첫 원문 타일 뒤 실제 본문만 반복한다. 가로 원문 위상은 유지한다.
             for (let top = first; top < extra.bottom; top += bodyRows) { const cut = { left: extra.left, top: Math.max(extra.top, top) | 0, right: extra.right, bottom: Math.min(extra.bottom, top + bodyRows) | 0 }; textureClip(this.#hooks.clip, saved, cut, () => { if (plan.shade) need(this.#hooks.shade)(plan.shade); for (const point of plan.origins) if (point.y === firstY) need(this.#hooks.shape)({ type, frame, position: { x: point.x, y: (top - bodyStart) | 0 }, mapped: plan.shade !== 0 }); }); }
             return;
         }
+        // 계획한 clip 안에서 음영을 적용하고 배경 그림을 모든 원점에 그린다.
         textureClip(this.#hooks.clip, saved, plan.clip, () => { if (plan.shade) need(this.#hooks.shade)(plan.shade); for (const point of plan.origins) need(this.#hooks.shape)({ type, frame, position: point, mapped: plan.shade !== 0 }); });
     }
 }
@@ -69,6 +71,7 @@ export class GumpBackgroundAssets {
     // 사용: new GumpBackgroundAssets(gameAssets) 또는 (shapeDatabase,bindings).
     constructor(source, bindings = null) {
         this.#shapes = bindings === null ? source.shapes : source;
+        // 결합 목록을 직접 받은 경우 각 항목을 등록하고 생성을 끝낸다.
         if (bindings !== null) { for (const binding of bindings) this.#add(binding); return; }
         const records = buildTypeRecords(source.typeTable.definitions); const panel = source.find('fortGump').block;
         // 내장 무자산 타입은 제외하고 원본70번부터의 로딩 순서를 유지한다.

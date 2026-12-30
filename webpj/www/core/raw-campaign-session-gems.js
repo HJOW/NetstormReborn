@@ -35,6 +35,7 @@ export class RawCampaignSessionGems {
         const diagnostic = (line) => display(line === 0xf6 ? '0' : line === 0x104 ? 'type' : 'buriedSquid.getType() == buriedType && !buriedSquid.isFree()', '\\Ns\\O\\Gem.cpp', line);
         // Deck.cpp 열림 검사(`isOpen()`)와 목록 추가 여섯 진단(DeckAssertion 순서: 중복 TYPE·용량·TYPE/확률/위력/잔량 절단)의 식과 행이다(44f290/44f160).
         const deckOpen = (line) => display('isOpen()', '\\Ns\\O\\Deck.cpp', line);
+        // Deck 목록 추가의 진단 종류를 검사하고 해당 식과 행으로 assertion 을 표시한다.
         const deckAppend = (kind) => {
             if (!Number.isInteger(kind) || kind < 0 || kind >= DECK_APPEND_ASSERTIONS.length) throw new RangeError('Deck 목록 추가 진단 종류 범위');
             display(DECK_APPEND_ASSERTIONS[kind][0], '\\Ns\\O\\Deck.cpp', DECK_APPEND_ASSERTIONS[kind][1]);

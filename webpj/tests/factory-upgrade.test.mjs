@@ -28,6 +28,7 @@ function throws(action) {
 
 // 실제 Factory 원문과 명시 비용/예약/전송 장치를 조립한다(cpppj UpgradeInput). (2026-11-10 WB04-E218)
 class CommandInput {
+    // 실제 SID 풀과 타입, 비용·예약·전송 입력을 갖춘 업그레이드 명령 검사 장면을 만든다.
     constructor() {
         this.pool = new SidPool(32768, { server: true });
         this.types = Array.from({ length: 188 }, () => ({ flags2: 0 }));
@@ -114,6 +115,7 @@ test('업그레이드 수신: 실제 비용→로그→할당/서버 event 3→�
 });
 
 test('업그레이드 수신: 기한 전/같음/미래와 unordered(NaN)를 구별하며 NaN 을 1초로 바꾸지 않는다', () => {
+    // 완료 기한이 과거, 현재, 미래, NaN인 경우마다 수신 결과의 타이머를 확인한다.
     for (const delta of [-1, 0, 1, 2.25, Number.NaN]) {
         const input = new CommandInput();
         input.make().receive(input.packet(input.now + delta));
@@ -192,6 +194,7 @@ test('업그레이드 수신: 연구 수신 부모는 kind 0/mode 1 을 owner/se
 
 // 같은 원문/Host 와 명시 가상·장치 효과를 준비한다(cpppj UpgradeScene). (2026-11-10 WB04-E218)
 class UpgradeScene {
+    // 실제 SID 풀, 해시, 타입을 갖춘 EvilRay 표시 검사 장면을 만든다.
     constructor() {
         this.pool = new SidPool(32768, { server: true });
         this.hash = new SquidHash();

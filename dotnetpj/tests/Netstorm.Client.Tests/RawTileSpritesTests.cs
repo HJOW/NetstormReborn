@@ -6,14 +6,17 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawTileSpritesTests, TileScene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 수집한 타일 항목의 일반 그림을 실제 SHP 픽셀로 출력한다.
 // 2026-11-26 1.070에서 R5-3b용으로 추가했다.
 public sealed class RawTileSpritesTests
 {
+    /// <summary>실제 게임 자산에서 고른 지형 타일 하나를 그리는 장면이다.</summary>
     private sealed class TileScene
     {
+        /// <summary>타입 표와 모양 DB를 읽어 그릴 수 있는 타일을 고른다.</summary>
         public TileScene()
         {
             string? data = GameDataLocator.FindDataDirectory();
@@ -21,6 +24,7 @@ public sealed class RawTileSpritesTests
             var startup = new HostStartupScene(data);
             Database = new Netstorm.Client.Display.ShapeDatabase(startup.Files.ReadAllBytes("d/_shapes.shp"));
             Types = MissionFortLoad.LoadTypeTable(startup.Files).Types;
+            // 타입 번호 70부터 훑어 쓸 수 있는 타일을 찾는다.
             for (uint type = 70; type < (uint)Types.Count; type++)
             {
                 int block = (int)type - 70;
@@ -29,6 +33,7 @@ public sealed class RawTileSpritesTests
                     break;
                 }
                 var frames = Database.Blocks()[block].Frames;
+                // 타입의 프레임을 훑어 특수 프레임이 아닌 것을 찾는다.
                 for (int frame = 0; frame < frames.Count; frame++)
                 {
                     if (frames[frame].IsSpecial())
@@ -51,17 +56,24 @@ public sealed class RawTileSpritesTests
             throw new InvalidOperationException("그릴 타일 프레임 없음");
         }
 
+        /// <summary>타일 객체를 놓는 객체 풀이다.</summary>
         public RawSidPool Pool { get; } = new(24000);
+        /// <summary>자산에서 읽은 타입 표다.</summary>
         public IReadOnlyList<OriginalTypeRecord> Types { get; }
+        /// <summary>타일 그림을 디코드하는 모양 DB다.</summary>
         public Netstorm.Client.Display.ShapeDatabase Database { get; }
+        /// <summary>시험에 고른 타일의 타입 번호와 프레임이다.</summary>
         public (uint Type, int Frame) Tile { get; }
     }
 
+    /// <summary>객체 슬롯을 쓸 수 있는 바이트 구간으로 얻는다.</summary>
     private static Span<byte> Raw(RawSidPool pool, int sid) =>
         MemoryMarshal.CreateSpan(ref MemoryMarshal.GetReference(pool.Slot(sid)), pool.SlotStride);
 
+    /// <summary>지정 월드 좌표에 타일 객체를 놓고 그리기 항목을 만든다.</summary>
     private static RenderCollectionEntry Place(TileScene scene, float wx, float wy, byte tail = 0)
     {
+        // 타일 객체를 놓는 SID 번호다.
         const int sid = 100;
         Span<byte> raw = Raw(scene.Pool, sid);
         raw.Clear();
@@ -76,8 +88,10 @@ public sealed class RawTileSpritesTests
         return new(wx, wy, unchecked((uint)sid * (uint)RawSidPool.Stride), 0, 1, tail);
     }
 
+    /// <summary>지정한 타입과 프레임의 객체를 좌표에 놓고 그리기 항목을 만든다.</summary>
     private static RenderCollectionEntry Place(TileScene scene, uint type, int frame, float wx, float wy)
     {
+        // 타일 객체를 놓는 SID 번호다.
         const int sid = 100;
         Span<byte> raw = Raw(scene.Pool, sid);
         raw.Clear();
@@ -99,6 +113,7 @@ public sealed class RawTileSpritesTests
         var scene = new TileScene();
         uint foundType = 0;
         int foundFrame = -1;
+        // 타입 번호 70부터 훑어 특수 프레임을 가진 타입을 찾는다.
         for (uint type = 70; type < (uint)scene.Types.Count; type++)
         {
             int block = (int)type - 70;
@@ -107,6 +122,7 @@ public sealed class RawTileSpritesTests
                 break;
             }
             var frames = scene.Database.Blocks()[block].Frames;
+            // 타입의 프레임에서 첫 특수 프레임을 찾는다.
             for (int frame = 0; frame < frames.Count && frame < scene.Types[(int)type].FrameCount; frame++)
             {
                 if (frames[frame].IsSpecial())
@@ -144,8 +160,10 @@ public sealed class RawTileSpritesTests
         var record = scene.Types[(int)scene.Tile.Type];
         int left = 320 - record.HotspotX + frame.Rect.Left;
         int top = 220 - record.HotspotY + frame.Rect.Top;
+        // 디코드한 타일의 행을 돌며 화면 픽셀과 비교한다.
         for (int row = 0; row < image.Height; row++)
         {
+            // 타일 한 행에서 불투명 픽셀은 색이, 투명 픽셀은 0이 그려졌는지 확인한다.
             for (int column = 0; column < image.Width; column++)
             {
                 int at = row * image.Width + column;
@@ -155,6 +173,7 @@ public sealed class RawTileSpritesTests
         }
     }
 
+    /// <summary>타입마다 소유자 색 지도가 없는 기본 그리기 방식을 만든다.</summary>
     private static RawTileDrawModes PlainModes(TileScene scene) =>
         new() { OwnerMaps = new byte[scene.Types.Count] };
 
@@ -194,6 +213,7 @@ public sealed class RawTileSpritesTests
         Assert.Contains("R5-3c2", virtualMissing.Message);
     }
 
+    /// <summary>모든 칸이 같은 값인 256칸 색 변환표를 만든다.</summary>
     private static byte[] ConstantTable(byte value)
     {
         var table = new byte[256];

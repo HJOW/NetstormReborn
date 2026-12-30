@@ -16,6 +16,7 @@
 #include "o/EvilRayVisualSystem.h" // 실제10의 현재 source/3색/Stop/Frame/타원을 같은 목록에 연결한다.
 
 namespace netstorm::o { class RawGameAuxState; } // 같은 Client 수명의 TYPE 전역 소유자를 복사하지 않고 빌린다.
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CampaignShrapnelHooks, CampaignEvilRayDevices, RawCampaignParticles 등 형식이 있다.
 namespace netstorm::client {
 // 같은 Session의 실제 dummy/공간/캡처/의존과 부착 전 실패 삭제 경계다.
 struct CampaignShrapnelHooks {
@@ -74,6 +75,7 @@ public:
     void BindWeakenedMana(const bool&&)=delete; // const 임시값도 동일한 장기 수명 계약으로 거부한다.
     void BindHitPointTypes(const o::RawGameAuxState& current); // 연소점이 같은 Client의 현재 사제/dais TYPE DWORD를 빌린다.
     void BindHitPointTypes(const o::RawGameAuxState&&)=delete; // 임시 GameAux의 소멸한 주소를 보관하지 않는다.
+    // 입자 소리와 표시에 쓰는 화면 영역과 표시 장치를 지정한다.
     void SetView(SoundView view,SurfaceDisplayHooks display);
     // 같은 원본 수집/깊이 키로 SHP와 함께 정렬할 직접 그리기 항목을 만든다.
     std::vector<RenderSprite> Sprites(ScreenRect clip);

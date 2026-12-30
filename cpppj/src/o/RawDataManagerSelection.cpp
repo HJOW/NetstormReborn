@@ -2,7 +2,9 @@
 #include "o/RawDataManagerSelection.h"
 #include <algorithm>
 #include <stdexcept>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CompareDataManagerSectionNames, FindDataManagerSection, SelectDataManagerSection 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Node 등.
 namespace {
 // 지정DWORD만 읽으며 정렬되지 않은 원본 필드도 허용한다.
 std::uint32_t Read(std::span<const std::uint8_t> bytes,std::size_t at) {

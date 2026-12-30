@@ -16,7 +16,7 @@ test('L3 Tutorial6: 윈드 워크샾과 제네레이터 둘·에어 쉽 생산�
   // 파일 누락 때문에 필요한 비교 구간이 빠지지 않게 먼저 검사한다.
   for (const file of FILES) expect(fs.existsSync(path.join(ORACLE, file)), file).toBe(true);
   const { results } = await runL3({ browser, plan, oracleDir: ORACLE,
-    // E1336의 마나 그림 복구·별칭 교정으로 에너지 안내 창만 다시 배치된다. 지도는 계속 0픽셀이어야 한다.
+    // 마나 그림 복구·별칭 교정으로 에너지 안내 창만 다시 배치된다. 지도는 계속 0픽셀이어야 한다. (E1336)
     screenRegions: { energy180: [{ rect: [254, 217, 857, 552], pixels: 26846, reason: 'E1336 마나 그림·imana 별칭 보충에 따른 에너지 안내 그림과 줄 나눔 변경' }] },
     inspect: async (page, frame) => {
       if (frame === 3200) expect(await page.evaluate(() => window.netstorm._clientGuide.current().runtime.gate.stage)).toBe(0x42);

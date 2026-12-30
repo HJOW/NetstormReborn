@@ -133,6 +133,7 @@ test('Session Runtime: 의존 통지는 감시자의 가상 표로 원문 부모
         for (const vt of [0x50eb98, 0x509148, 0x509210]) assert.deepEqual(send(vt, 85), [`destroy:${sid}:0`], '0x' + vt.toString(16));
         // 비행장 홈 세 표는 홈 통지이고, 나머지 자산 표(base 0x501dd0 포함)와 Depend/Gump/Content Form 표는 빈 반환이다.
         for (const vt of [0x509930, 0x5099e8, 0x509aa0]) assert.deepEqual(send(vt), [`home:${sid}:0:0`], '0x' + vt.toString(16));
+        // 홈 통지 대상이 아닌 표들은 빈 반환인지 확인한다.
         for (const vt of [0x501dd0, 0x501ea0, 0x50f210, 0x512110, 0x512188, 0x512208]) assert.deepEqual(send(vt), [], '0x' + vt.toString(16));
         // Process Form 만 서버일 때의 PID 통지로 가고, 알 수 없는 표는 오류이다.
         assert.deepEqual(send(0x512098), [`notify:${sid}:8:9`]); assert.throws(() => send(0xcafebabe), /가상34 미연결/);

@@ -1,8 +1,11 @@
 // R의 실제 TCP/UDP 소켓 수명을 Node net/dgram에 연결한다. 렌더러에는 이 모듈/Node 객체를 노출하지 않는다.
 // OS 시작/UDP 송신/Select/Native close 대기는 await하며 게임 패킷 분배는 상위 Pump가 맡는다.
 'use strict';
+// TCP 소켓을 만드는 Node 네트워크 모듈이다.
 const net = require('node:net');
+// UDP 소켓을 만드는 Node 데이터그램 모듈이다.
 const dgram = require('node:dgram');
+// 소켓 상태 변화를 알리는 이벤트 방출기 클래스이다.
 const { EventEmitter } = require('node:events');
 
 // Node의 실제 오류를 R 장치가 읽는 Winsock 번호로 표현한다. 성공/준비 없음으로 오류를 덮지 않는다.
@@ -285,6 +288,7 @@ class RootSocketDevice {
             const changed=(expired=false)=>{const value=scan();if(value===null||expired||value.some((tokens)=>tokens.length)){clearTimeout(timer);for(const record of watched)record.events.off('change',listener);resolve(value);}};
             // EventEmitter의 임의 인자를 만료 여부로 오해하지 않는다.
             const listener=()=>changed();
+            // 감시 중인 모든 소켓 기록에 변화 알림을 등록한다.
             for(const record of watched)record.events.on('change',listener);
             timer=setTimeout(()=>changed(true),Math.min(waitSeconds*1000,0x7fffffff));changed(waitSeconds===0);
         });

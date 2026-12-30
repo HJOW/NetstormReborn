@@ -74,6 +74,7 @@ const formTypeInputs = () => Array.from({ length: 188 }, (_, number) => ({ cost:
 
 // 실제 풀과 입력 타입, 동작 밖 명시 효과의 관찰 장면이다. (2026-11-08 WB04-E132)
 class ProcessScene {
+    // 건설 사제 이동 시험용 풀·타입·메타 자료·전역 상태를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.types = formTypeInputs();
@@ -87,6 +88,7 @@ class ProcessScene {
 
     // 이 행의 부모 번호와 그 raw 슬롯이다.
     get parentSid() { return this.input[PARENT]; }
+    // 현재 행의 부모 객체 원시 바이트를 돌려준다.
     raw() { return this.pool.physical(this.parentSid); }
 
     // 실제 호출 인자들을 실행기와 같은 10진 문자열로 기록한다.
@@ -227,6 +229,7 @@ function realTypes() {
 
 // 실제 프로세스 host/Kernel/공통 삭제/보상 모듈 위에 건설 프로세스를 올리고 나머지 효과만 기록하는 장면이다. (2026-11-08 WB04-E132)
 class RealScene {
+    // 건설 도착 시험용 풀·해시·타입 표·전역 상태를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: true });
         this.hash = new SquidHash();

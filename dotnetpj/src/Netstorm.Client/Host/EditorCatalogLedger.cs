@@ -1,5 +1,6 @@
 using System.Text;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 EditorCatalogLedger 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>cpppj의 편집 이관 장부를 같은 형제 상태 디렉터리에서 잠그고 영속적으로 관리한다.</summary>

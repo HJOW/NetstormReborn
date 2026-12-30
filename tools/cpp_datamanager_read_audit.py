@@ -24,6 +24,7 @@ def verify_original():
     # 최초 원본/정밀 범위/도구/fixture는 한 바이트라도 변경되면 실패한다.
     for path, expected in native['hashes'].items():
         assert digest(ROOT / path) == expected, path
+    # 도구, 보고서, fixture가 보존 사본과 같은지 확인한다.
     for path in ('tools/decomp_datamanager_read.py', 'cpppj/datamanager-read-native.json', 'cpppj/tests/fixtures/datamanager-read-x86.tsv'):
         assert digest(ROOT / path) == digest(CAPTURE / Path(path).name), path
     with (ROOT / 'cpppj/tests/fixtures/datamanager-read-x86.tsv').open(encoding='utf-8') as stream:
@@ -35,11 +36,14 @@ def verify_original():
         writable.update(range(72 + index * 76, 88 + index * 76));writable.update(range(128 + index * 76, 132 + index * 76))
         if index >= 3:
             writable.update(range(88 + index * 76, 128 + index * 76))
+    # 일곱 칸의 쓰기 허용 바이트 범위를 모은다.
     for index in range(7):
         writable.update(range(528 + index * 80, 592 + index * 80))
+    # 행마다 바뀐 바이트가 허용 범위 안에만 있는지 확인한다.
     for row in rows:
         before, after = decode(row[1]), decode(row[2]);assert len(before) == len(after) == 1400
         assert {index for index, pair in enumerate(zip(before, after)) if pair[0] != pair[1]} <= writable
+        # 효과 사건의 상태 이미지 길이가 1400인지 확인한다.
         for event in row[3].split(';'):
             assert len(decode(event.split(',')[2])) == 1400
     return native
@@ -67,6 +71,7 @@ def main():
     native = verify_original();verify_create();verify_resize();verify_binding()
     if '--record' not in sys.argv:
         report = json.loads(REPORT.read_text(encoding='utf-8'))
+        # 보고서의 파일 해시를 현재 파일과 대조한다.
         for path, expected in report['hashes'].items():
             assert digest(ROOT / path) == expected, path
         assert not report['cpp_tests_executed'] and not report['game_executed'];print(json.dumps({'original_rows_preserved': 144, 'initial_and_reload_binding': True, 'cpp_execution': 'deferred'}));return

@@ -2,6 +2,7 @@
 #pragma once
 #include "o/SquidReward.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestHitPointMode, PriestHitPointHooks, RawPriestState 형식이 있다.
 namespace netstorm::o {
 // 사제 체력 좌표 모드 동작을 처리하는 자료형이다.
 struct PriestHitPointMode {

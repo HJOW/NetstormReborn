@@ -5,6 +5,7 @@
 #include <tuple>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DryScene.
 namespace {
 // 실제 크기의 소유 블록과 명시 에너지/로그 입력을 준비한다.
 struct DryScene {

@@ -6,6 +6,7 @@
 using namespace netstorm::client;
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: StreamMock.
 namespace {
 // 독립 원본 실행기의 음악 버퍼/파일 토큰과 HRESULT 실패 입력이다.
 constexpr SoundBuffer kBuffer=0x16001010;
@@ -49,6 +50,7 @@ struct StreamMock {
     }
     // 원본 기록 문장은 줄바꿈을 뗀 사건으로 비교한다.
     void Log(std::uint32_t channel,std::string_view text) {
+        // 로그 문장 끝의 개행을 모두 떼어 낸다.
         while (!text.empty() && text.back()=='\n') text.remove_suffix(1);
         events.push_back("G:"+std::to_string(channel)+':'+std::string(text));
     }

@@ -137,7 +137,7 @@ public sealed class PlacementShapeOracleTests
         frames[158].DefaultFrame = -1; shapes[158].Loaded = false; state.ScaleX = 0.5f; state.ScaleY = 1.25f; Assert.Equal(new PriestPlacementPixelShape(new(1000, 1000, 0, 0), 0.5f, 1.25f), getter.Measure(158, 158, 0));
     }
 
-    /// <summary>10.78의 실제 모양/배치/나선/서버 사제 생성자를 같은 풀에 연결한다. CD 실제 공장은 미이식이다.</summary>
+    /// <summary>10.78의 실제 모양/배치/나선/서버 사제 생성자를 같은 풀에 연결한다.</summary>
     [Fact]
     public void ActualPixelPlacementAndSpawnUsesPatchFactory()
     {

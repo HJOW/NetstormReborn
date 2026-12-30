@@ -1,5 +1,6 @@
 // 원문 VT/필드를 명시한 합성 객체로 실제 Native 분배·같은 자산·VFX 픽셀 경계를 대조한다.
 #include "client/VFXTransform.h"
+// 실제 자산의 합성 객체로 보조 표시의 분배와 확대, 추상 그리기 픽셀을 대조한다.
 TEST_CASE(CampaignAuxiliaryDraw_NativeEntryScaledAndAbstractRealAssetPixels) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);SessionServicesFixture external;auto services=external.Services();UseWorldTestLogin(services);
     auto fort=FortTemplate::Parse(assets.files.Read("d/thewarbegins.fort"),assets.game.TypeTable());GameWorld world(assets.game,assets.files,std::move(fort),MissionPlayers{},"thewarbegins",std::move(services),{1024,768});auto& session=world.Session();const auto core=session.Core();

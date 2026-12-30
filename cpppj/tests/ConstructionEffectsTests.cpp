@@ -5,6 +5,7 @@
 #include "o/SquidFactory.h"
 #include <cmath>
 
+// 이 파일 안에서만 쓰는 도우미다: EffectsScene.
 namespace {
 using namespace netstorm::test::construction;
 // 경로 타입 경계의 토큰과 원본 입력에 쓰는 다른 타입 번호다.

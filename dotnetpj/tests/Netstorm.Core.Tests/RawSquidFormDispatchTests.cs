@@ -1,15 +1,15 @@
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawSquidFormDispatchTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
 /// Form 삭제 분배기(RawSquidFormDispatch)의 계약을 확인한다.
 /// cpppj 에는 분배기만 따로 관찰한 x86 fixture 가 없으므로(원본 혼합 체인은 ContentLifetimeTests 가 함께 쓴다)
 /// 원본 소스의 분기 순서·중첩 삭제·경계 교체를 합성 입력으로 검사한다.
-/// 프로세스 Form(10~62) 등록은 Kernel 프로세스 호스트가 아직 이식되지 않아 장면에서 뺐다.
-/// 기준 판본은 10.78 이다 (W03 삭제·수명 열다섯째 조각, 2026-10-23).
-/// </summary>
+/// 프로세스 Form(10~62) 등록은 Kernel 프로세스 호스트가 필요해 장면에서 뺐다.
+/// 기준 판본은 10.78 이다 (W03 삭제·수명 열다섯째 조각, 2026-10-23).</summary>
 public sealed class RawSquidFormDispatchTests
 {
     /// <summary>장면 풀의 슬롯 수.</summary>

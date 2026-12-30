@@ -19,6 +19,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mcp_cpp_smoke import McpClient  # noqa: E402
 
 
+# 인자로 받은 실행 파일과 게임 폴더로 녹화 스모크 검사를 실행한다.
 def main():
     if len(sys.argv) < 3:
         print(__doc__)

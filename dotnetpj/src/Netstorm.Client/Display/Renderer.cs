@@ -214,6 +214,7 @@ public sealed class Renderer
             if (world is null)
             {
                 // 독립 표시의 불투명 전용 항목은 기존 배경 픽셀을 보존한다.
+                // 표시 항목이 불투명 전용이 아니면 잘라내기 영역의 각 행을 배경색으로 채운다.
                 if ((flags & 4) == 0) for (int y = clip.Top; y < clip.Bottom; y++) pixels.Span.Slice(y * pitch + clip.Left, clip.Right - clip.Left).Fill(background);
                 if ((flags & 4) == 0) EnhancedLayer.ActiveFor(pixels.Span)?.Cover(clip);
                 if (_background is not null) RendererDraw.DrawIndexedImage(pixels.Span, pitch, _height, _background, 0, 0, clip);

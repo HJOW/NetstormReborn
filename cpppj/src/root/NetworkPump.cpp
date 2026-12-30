@@ -12,6 +12,7 @@ void Timeout(std::uint32_t token,std::string_view prefix,const NetworkHooks& hoo
 void AddMaximum(std::uintptr_t socket,std::uintptr_t& maximum) { if (static_cast<std::intptr_t>(socket)>=static_cast<std::intptr_t>(maximum)) maximum=socket; } // OS 핸들은 현대 포인터 폭으로 비교한다. Winsock은 nfds를 사용하지 않는다.
 }
 void NetworkSocketSet::Add(std::uintptr_t socket) { if (count<sockets.size()) sockets[count++]=socket; } // 집합이 가득 차면 원문처럼 추가만 생략한다.
+// 현재 연결들의 소켓을 select로 기다려 읽기, 쓰기와 유휴 연결 종료를 처리하고 결과를 돌려준다.
 NetworkPumpResult PumpNetwork(ConnectionState& connections,NetworkState& state,std::int32_t waitSeconds,const NetworkHooks& hooks) {
     const auto now=Need(hooks.clock)();NetworkSocketSets sets;std::uintptr_t maximum{};NetworkPumpResult result; // 지역 FullTime은 select/콜백이 오래 걸려도 같은 값을 유지한다.
     for (std::size_t index=0;index<connections.transceivers.size();++index) { // 원문 일반0..255를 현재 슬롯으로 순회한다.

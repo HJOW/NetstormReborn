@@ -15,6 +15,7 @@ import { InputCode } from '../www/core/input-queue.js';
 
 // 사건 ID 여섯 개(임의 값)와 토큰: 1 루트·3 다중 줄 노드·4 Slider. 새 객체 할당은 기본으로 [21(버퍼), 4(Slider)] 순서다. 글자 폭 1·줄 높이 10 인 독립 글꼴이다.
 const EVENTS = { changeEvent: 0x2001, stepEvent: 0x2002, refreshEvent: 0x2003, cursorEvent: 0x2004, leftTagEvent: 0x2005, rightTagEvent: 0x2006 };
+// 다중 줄 글 상자를 검사하는 시험 장면을 만든다.
 function scene(options = {}) {
     const create = new GumpCreateState(); create.screenWidth = 640; create.screenHeight = 480;
     const nodes = new Map([[1, new GumpCreateNode()], [3, new ScrollingTextGumpNode()], [4, new ScrollGumpNode()]]); const lookup = (token) => nodes.get(token);
@@ -32,12 +33,16 @@ function scene(options = {}) {
     const tree = { attach: (...a) => log.push(['tree', ...a]) }; const events = { bubble: (...a) => { log.push(['bubble', ...a]); return 0; } }; const input = { capture: (token) => log.push(['capture', token]) };
     const sliderWidgets = { construct: (token, width, height, type, frame) => { log.push(['slider', token, width, height, type, frame]); const node = nodes.get(token); node.baseWidth = width; node.width = width; node.baseHeight = height; node.height = height; node.serial = 900; return token; } };
     const hooks = { node: lookup, slider: lookup, base: lookup, allocate: (bytes) => { log.push(['allocate', bytes]); return tokens.length ? tokens.shift() : 0; }, push: (token) => log.push(['push', token]), attach: (...a) => log.push(['attach', ...a]), redraw: (token, erase) => log.push(['wredraw', token, erase]), cursor: (number) => log.push(['cursor', number]) };
+    // options.omit 에 적힌 장치를 지운다.
     for (const key of options.omit ?? []) delete hooks[key];
     const widgets = new ScrollingTextGumpWidgets(create, state, factory, tree, lifetime, events, input, fragments, store, text, sliderWidgets, hooks);
     return { create, nodes, factory, fragments, style, styleHooks, store, lifeState, lifeHooks, lifetime, collection, text, state, tree, events, input, sliderWidgets, hooks, widgets, log, released, slider, sliderState, node: nodes.get(3), sliderNode: nodes.get(4) };
 }
+// 기록에서 지정한 이름의 호출만 고른다.
 const only = (log, name) => log.filter((entry) => entry[0] === name);
+// 문자열에 NUL 을 붙인 latin1 바이트 배열을 만든다.
 const bytes = (value) => Uint8Array.from(Buffer.from(value + '\0', 'latin1'));
+// 글꼴 번호만 지정한 8개 DWORD 서식 배열을 만든다.
 const words = (font = 0) => Uint32Array.from([0, font, 0, 0, 0, 0, 0, 0]);
 
 test('StyleTextBufferStore: 새 토큰만 등록·반납 경계 필수·외부 상태 빌림/중복 거부·binding 은 같은 상태와 처리기·destroy 순서', () => {
@@ -78,6 +83,7 @@ test('construct 경계: 할당/Slider 실패와 경계 없음·소유 버퍼는 
     assert.throws(() => scene({ omit: ['allocate'] }).widgets.construct(3, 10, 10, 0, 0), /할당 경계/); assert.throws(() => scene({ omit: ['attach'] }).widgets.construct(3, 10, 10, 0, 0), /Attach 경계/); { const bare = scene({ omit: ['redraw'] }); bare.widgets.construct(3, 10, 10, 0, 0); assert.throws(() => bare.widgets.handle(3, EVENTS.refreshEvent, 0, 0), /Redraw 경계/); assert.equal(bare.node.textFlags & 1, 1); }
     const s = scene(); const count = s.create.count; s.widgets.construct(3, 10, 10, 0, 0); assert.equal(s.create.count, count + 1);
     const hooks = (omit) => { const base = { node: (t) => s.nodes.get(t), slider: (t) => s.nodes.get(t), base: (t) => s.nodes.get(t) }; delete base[omit]; return base; };
+    // 노드·Slider·기본 조회 장치가 하나라도 없으면 거부하는지 확인한다.
     for (const missing of ['node', 'slider', 'base']) assert.throws(() => new ScrollingTextGumpWidgets(s.create, s.state, s.factory, s.tree, s.lifetime, s.events, s.input, s.fragments, s.store, s.text, s.sliderWidgets, hooks(missing)), /공유 저장소/, missing);
     assert.throws(() => s.widgets.construct(99, 1, 1, 0, 0), /공유 노드 없음/);
 });

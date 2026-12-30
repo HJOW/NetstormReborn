@@ -15,6 +15,7 @@ int main() {
         const std::uint32_t flags=(Next(seed)%4U)*4U;const double delta=static_cast<double>(Next(seed)%121U)/60.0;
         netstorm::client::NativeSpring3d spring(fields,{now,fast,camera});spring.Initialize();spring.Target(x,y,z,flags);
         for(int pass=0;pass<2;++pass) { // 동일 spring의 다음 호출에도 물리와 시각을 이어 쓴다.
+            // 같은 spring을 두 번 진행시키며 시각을 더하고 전체 필드 바이트를 출력한다.
             now+=delta;const bool advanced=spring.Advance();std::cout<<index<<'\t'<<pass<<'\t'<<advanced<<'\t';for(auto byte:fields)std::printf("%02x",static_cast<unsigned>(byte));std::cout<<'\n';
         }
     }

@@ -1,4 +1,4 @@
-// cpppj FortTypeNamesStorageAccessTests의 실제 Template fields/data·guard를 같은 변환표 소유자에 연결한다. 전체 Session은 아직 없다. (WB04-E573)
+// cpppj FortTypeNamesStorageAccessTests의 실제 Template fields/data·guard를 같은 변환표 소유자에 연결한다. (WB04-E573)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CampaignTemplateStorage } from '../www/core/campaign-template-storage.js';

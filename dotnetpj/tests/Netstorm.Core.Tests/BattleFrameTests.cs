@@ -5,6 +5,7 @@ using Netstorm.Core.Rules;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 BattleFrameTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>화면 프레임의 명령·정지·다리 스캔을 세션 경계에서 원본 x86 및 구체적인 사용자 동작에 대조한다.</summary>

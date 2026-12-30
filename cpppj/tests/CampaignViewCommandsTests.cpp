@@ -11,6 +11,7 @@
 #include <stdexcept>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: CameraCommandServices.
 namespace {
 // 보호 미션 설치에 필요한 외부 음향/번역만 제공하며 카메라·Player·사제·Regular는 실제 본체를 사용한다.
 struct CameraCommandServices {

@@ -1,6 +1,7 @@
 using Netstorm.Client.Host;
 using Xunit;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 SaveFortDialogScenarioTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>Save as 시나리오 확정·취소·오류 문맥의 분기 계약을 확인한다.</summary>

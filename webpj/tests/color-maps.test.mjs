@@ -15,8 +15,11 @@ import { buildProductionColorMaps } from '../www/core/production-color-maps.js';
 
 // 원본 관측 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-13 WB04-E373)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 스프라이트 색표의 원본 관측 행이며 fixture 가 없으면 null 이다.
 const spriteRows = fixture('sprite-colors-x86.tsv');
+// 미리보기 색표의 원본 관측 행이다.
 const previewRows = fixture('preview-colors-x86.tsv');
+// 생산 색표의 원본 관측 행이다.
 const productionRows = fixture('production-colors-x86.tsv');
 
 // 16진 문자열을 바이트 배열로 읽는다(각 원본 BYTE 를 그대로). (2026-11-13 WB04-E373)
@@ -83,8 +86,10 @@ test('색표 소단위: 합성 팔레트 계약 — 길이 거부·입력 불변
     const production = buildProductionColorMaps(logical);
     // 입력 팔레트는 바뀌지 않고 결과는 동결되며 모든 표가 256바이트이다.
     assert.deepEqual(logical, before);
+    // 세 색표 묶음이 동결됐고 각 표가 256바이트인지 확인한다.
     for (const maps of [sprite, preview, production]) {
         assert.ok(Object.isFrozen(maps));
+        // 묶음 안의 모든 표가 256바이트 배열인지 확인한다.
         for (const table of Object.values(maps)) assert.ok(table instanceof Uint8Array && table.length === 256);
     }
     // 그림자 표의 예약 꼬리는 항등이다(228..245, 254, 255).
@@ -109,6 +114,7 @@ test('색표 소단위: 합성 팔레트 계약 — 길이 거부·입력 불변
 
 test('색표 소단위: 파괴 표 채움은 빨강 인자의 하위 BYTE 만 쓰고 0·255·256 경계를 지킨다', () => {
     const logical = synthetic();
+    // 빨강 인자 경계값마다 파괴 색표가 하위 BYTE 로 채워지는지 확인한다.
     for (const [red, expected] of [[0, 0], [255, 255], [256, 0], [0x1bd, 0xbd], [-1, 255]]) {
         assert.ok(buildPreviewColorMaps(logical, red).destroy.every((value) => value === expected), `빨강 ${red}`);
     }
@@ -120,6 +126,7 @@ test('색표 소단위: 거리가 정확히 0 인 동률은 앞 번호를 고르
     assert.ok(buildPreviewColorMaps(black, 0).illegal.every((value) => value === 0));
     assert.ok(buildProductionColorMaps(black).disabled.every((value) => value === 0));
     const blackSprite = buildSpriteColorMaps(black);
+    // 검정 팔레트에서 228번 미만 그림자 색이 모두 0 인지 확인한다.
     for (let index = 0; index < 228; index += 1) assert.equal(blackSprite.shadow[index], 0);
     // 단색 0x336699: 거리 d 가 모든 후보에서 같지만 float32 로 저장한 최소가 d 보다 크게 반올림되면(d < fround(d)) 다음 후보가 다시 최소가 되어 마지막 번호(255)까지 간다.
     // 반대로 정확히 표현되거나 작게 반올림되면 첫 번호(0)에 머문다(원본 PaletteShade 주석의 '동일 RGB도 저장 반올림에 따라 뒤 번호'). 기대 번호는 이 규칙에서만 정한다.

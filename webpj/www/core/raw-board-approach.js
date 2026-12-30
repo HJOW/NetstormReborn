@@ -14,6 +14,7 @@ function integer(value) {
     return Number(BigInt.asIntN(32, BigInt(Math.trunc(value))));
 }
 
+// 계산 결과를 단정도 float 로 반올림하는 함수의 짧은 별칭이다.
 const fround = Math.fround;
 
 // 실제 41d400 은 대각선이 아닌 네 방향의 중간점을 최종 float 에 저장한다. (2026-11-08 WB04-E104)
@@ -66,6 +67,7 @@ export class RawBoardApproach {
         if (point.y < r[1]) point.y = r[1];
         // 원본 반복 상한은 둘레가 아니라 현재 사각형 면적을 절삭한 DWORD 이다.
         let remaining = integer((r[3] - r[1]) * (r[2] - r[0])) >>> 0;
+        // 면적 횟수만큼 사각형 가장자리를 돌며 목적 Graph 와 같은 접근점을 찾는다.
         while (remaining) {
             if (this.#graph(point.x, point.y) === destinationGraph) {
                 r[0] = original[0]; r[1] = original[1]; r[2] = original[2]; r[3] = original[3];

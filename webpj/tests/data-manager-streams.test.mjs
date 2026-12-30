@@ -3,7 +3,7 @@
 //    전체 메모리와 실행 뒤 전체 메모리를 대조한다. variant 는 원본 관측의 명시 변이(할당 중 필드 변경 · 반납 뒤 manager 변경 · 진단 뒤 pos 변경 · 겹치는 원문)이다.
 //  - 고정 관측 `datamanager-lifetime-x86.tsv` 392행: 전체 412 바이트(manager 16 + 노드 5개) 위에서 MemStream 소멸과 DataManager 소멸의 free 순서·외부 효과 뒤 head 재조회를 대조한다.
 //  - 손 시험(cpppj DataManagerStreamsTests·DataManagerLifetimeTests): 실제 폭 부족 거부, 0 길이·빈 목록은 외부 장치를 요구하지 않음, 진단 뒤 수리된 같은 선행 노드를 다시 읽음.
-// Template 저장소 소비자(CampaignTemplates_*)는 다음 항목(Template)에서 다룬다. 실제 게임·브라우저 실행이 아니다. (2026-11-10 WB04-E274)
+// Template 저장소 소비자(CampaignTemplates_*)는 이 파일에서 다루지 않는다. 실제 게임·브라우저 실행이 아니다. (2026-11-10 WB04-E274)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -25,6 +25,7 @@ function readRows(name) {
 function hexBytes(hex) {
     return Uint8Array.from(hex.match(/../g) ?? [], (pair) => Number.parseInt(pair, 16));
 }
+// 바이트 배열을 16진 문자열로 바꾼다.
 function bytesHex(bytes) {
     return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
@@ -33,7 +34,9 @@ function bytesHex(bytes) {
 function get(bytes, at) {
     return (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)) >>> 0;
 }
+// 지정 위치에 DWORD 를 little endian 으로 쓴다.
 function put(bytes, at, value) {
+    // 낮은 바이트부터 4바이트를 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) bytes[at + index] = (value >>> (index * 8)) & 255;
 }
 
@@ -44,6 +47,7 @@ test('DataManager 스트림: 할당·쓰기·압축·추가·제거 404행의 �
     const rows = readRows('datamanager-streams-x86.tsv');
     assert.equal(rows.length, 404);
     const kinds = new Map();
+    // MemStream 관측 404행의 입력을 차례로 풀어 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 4);
         const input = row[0].split(',');
@@ -126,6 +130,7 @@ const LIFETIME = { nodes: 0x12101000, buffers: 0x12200000, stride: 76, count: 5 
 test('DataManager 소멸: MemStream·DataManager 392행의 전체 메모리와 free 순서·외부 효과 뒤 head 재조회가 원본 관측과 같다', () => {
     const rows = readRows('datamanager-lifetime-x86.tsv');
     assert.equal(rows.length, 392);
+    // MemStream 관측 404행의 입력을 차례로 풀어 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 4);
         const input = row[0].split(',');

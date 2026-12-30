@@ -50,6 +50,7 @@ public sealed class RawBattleResourceFrameTests
         /// <summary>지정한 플레이어 자리를 채우고 로그인 상태 비트를 쓴다.</summary>
         public Scene Login(params int[] owners)
         {
+            // 지정 소유자들의 플레이어 기록을 접속 상태로 만든다.
             foreach (int owner in owners)
             {
                 BinaryPrimitives.WriteUInt32LittleEndian(Players.AsSpan(owner * 180 + 0x2c), 0x1000u + (uint)owner);

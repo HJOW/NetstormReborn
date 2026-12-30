@@ -457,6 +457,7 @@ public sealed class FontStore
         {
             if (font is not null) font.ConfigureExtended(string.Empty, string.Empty, 0, 0, false, false, false);
         }
+        // 일반 글꼴들의 확장 글꼴 설정을 비운다.
         foreach (BitmapFont? font in _regularFonts)
         {
             if (font is not null) font.ConfigureExtended(string.Empty, string.Empty, 0, 0, false, false, false);
@@ -481,8 +482,10 @@ public sealed class FontStore
             _face = end < 0 ? face : face.Substring(0, end);
         }
 
+        // 글꼴 칸 0~6을 돌며 쓸 수 있는 글꼴을 다시 만든다.
         foreach (int slot in new int[] { 0, 1, 2, 3, 4, 5, 6 })
         {
+            // 칸마다 글꼴 모양 다섯 가지를 돌며 쓸 수 있는 글꼴을 미리 만든다.
             foreach (FontStyle style in new FontStyle[] { FontStyle.Normal, FontStyle.Italic, FontStyle.Bold, FontStyle.Underline, FontStyle.Strikeout })
             {
                 if (Available(slot, style))

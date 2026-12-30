@@ -10,6 +10,7 @@
 #include <string>
 using namespace netstorm::o;
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: Stop, Devices.
 namespace {
 // 마지막 빈 필드까지 지정 구분자로 분리한다.
 std::vector<std::string> Split(std::string_view source,char separator) {

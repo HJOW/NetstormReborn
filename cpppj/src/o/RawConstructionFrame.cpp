@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawConstructionFrame 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Ftol.
 namespace {
 // 원본 raw 좌표·HP·abstract 위치와 투명/상태 비트다.
 constexpr std::size_t kX=14,kY=18,kHp=26,kPatchExtra=40,kCdExtra=35,kState=11;

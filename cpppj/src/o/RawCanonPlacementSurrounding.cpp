@@ -6,7 +6,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCanonSurfaceWalk, RawCanonPlacementSurrounding 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Cell.
 namespace {
 // 원본 모서리 clamp 범위와 기준점 spot 절삭 보정이다.
 constexpr float kFirst=1.0F,kLast=255.0F,kBias=0.9999F;

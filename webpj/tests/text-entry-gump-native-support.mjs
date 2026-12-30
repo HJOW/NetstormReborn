@@ -14,20 +14,24 @@ const BUFFER_SIGNED = new Set(['offsetCapacity', 'lineCount', 'selectionBegin', 
 const SIGNED_NODE = new Set([28, 29, 30, 31, 38]);
 // float32/float64 와 비트 사이를 오가는 공용 보기이다.
 export const f32 = new Float32Array(1); const u32 = new Uint32Array(f32.buffer); const f64 = new Float64Array(1); const u64 = new Uint32Array(f64.buffer);
+// float32 값과 32비트 패턴을 서로 변환하는 두 함수이다.
 export const bitsOf = (value) => { f32[0] = value; return u32[0]; }; export const floatOf = (bits) => { u32[0] = bits >>> 0; return f32[0]; };
 // 십진 입력의 하위 32비트(부호 있는 입력도 비트 유지)와 부호 있는 해석이다.
 export const entryNumber = (text) => Number(BigInt.asUintN(32, BigInt(text))); export const signed = (value) => value | 0;
+// 16진 문자열을 바이트 배열로, 바이트 배열을 16진 문자열로 바꾼다.
 export const unhex = (text) => Uint8Array.from(Buffer.from(text, 'hex')); export const hexOf = (bytes) => Buffer.from(bytes).toString('hex');
 // 명시 callback 이름을 trace 문자열로 만든다: 이름 뒤에 `:값` 을 붙인다.
 export const packed = (values) => values.join(':');
 
 // 한 입력 행의 현재 노드/Slider/버퍼/메모리와 명시 장치이다. 기대 관측으로 장치를 만들지 않는다.
 export class EntryScene {
+    // 관측 표의 입력 한 행에서 노드·버퍼·메모리 블록·외부 응답을 복원한다.
     constructor(row) {
         this.node = new ConsoleGumpNode(); this.vertical = new ScrollGumpNode(); this.horizontal = new ScrollGumpNode(); this.state = new TextEntryBufferState(); this.globals = new TextEntryGumpState();
         this.blocks = new Map(); this.trace = ''; this.clipboardOutput = new Uint8Array(0); this.sliderAllocated = 0; this.timeIndex = 0;
         this.setNodeFields(row[2].split(':'));
         const words = row[3].split(':').map(entryNumber); assert.equal(words.length, 10); this.setBufferFields(words);
+        // 입력에 적힌 메모리 블록마다 주소·명목 크기·생존 상태·내용을 등록한다.
         if (row[4] !== '-') for (const item of row[4].split(';')) { const parts = item.split(':'); this.blocks.set(entryNumber(parts[0]), { nominal: entryNumber(parts[1]), live: entryNumber(parts[2]), bytes: unhex(parts[3]) }); }
         this.nextBlock = this.blocks.size; this.fill = entryNumber(row[12]) & 0xff;
         const setText = (hex, terminate) => Uint8Array.from([...unhex(hex), ...(terminate ? [0] : [])]);
@@ -45,6 +49,7 @@ export class EntryScene {
     setNodeFields(fields) {
         assert.equal(fields.length, 48); const value = fields.map(entryNumber); const node = this.node;
         node.vtable = value[0]; node.flags = value[1]; node.command = value[2]; node.serial = value[3]; node.scale = floatOf(value[4]); node.baseWidth = floatOf(value[5]); node.baseHeight = floatOf(value[6]); node.width = floatOf(value[7]); node.height = floatOf(value[8]); node.x = floatOf(value[9]); node.y = floatOf(value[10]);
+        // 노드의 텍스트 문맥 8DWORD 를 입력 필드에서 옮긴다.
         for (let i = 0; i < 8; i += 1) node.textContext[i] = value[11 + i];
         node.backgroundFlags = value[19]; node.verticalSlider = value[20]; node.horizontalSlider = value[21]; node.ownsBuffer = value[22]; node.reservedC4 = value[23];
         u64[0] = value[24]; u64[1] = value[25]; node.blinkAt = f64[0];
@@ -64,6 +69,7 @@ export class EntryScene {
     childFields(node) { return [node.vtable, node.flags, node.serial, bitsOf(node.scale), bitsOf(node.baseWidth), bitsOf(node.baseHeight), bitsOf(node.width), bitsOf(node.height), bitsOf(node.x), bitsOf(node.y), node.position].map((value) => value >>> 0); }
     // 편집 버퍼 10DWORD 를 읽고 쓴다.
     bufferFields() { return BUFFER_NAMES.map((name) => this.state[name] >>> 0); }
+    // 10개 값을 편집 버퍼 필드에 쓰며 부호 있는 필드는 int32 로 해석한다.
     setBufferFields(values) { BUFFER_NAMES.forEach((name, index) => { this.state[name] = BUFFER_SIGNED.has(name) ? values[index] | 0 : values[index] >>> 0; }); }
     // 주소가 속한 블록의 그 위치부터 남은 보기이며 제외문자 외부 주소는 입력 문자열이다.
     memory(address) {
@@ -75,7 +81,9 @@ export class EntryScene {
         const block = this.blocks.get(found); const offset = address - found; if (offset >= block.bytes.length) throw new Error('TextEntry 물리 범위');
         return block.bytes.subarray(offset);
     }
+    // 토큰에 해당하는 노드 객체를 돌려주며 모르는 토큰은 null 이다.
     base(token) { return token === ENTRY_NODE ? this.node : token === ENTRY_VERTICAL ? this.vertical : token === ENTRY_HORIZONTAL ? this.horizontal : null; }
+    // 토큰에 해당하는 세로·가로 Slider 노드를 돌려주며 다른 토큰은 오류이다.
     slider(token) { if (token === ENTRY_VERTICAL) return this.vertical; if (token === ENTRY_HORIZONTAL) return this.horizontal; throw new Error('TextEntry Slider 주소'); }
     // 명시 장치의 호출 인자만 순서대로 기록한다(값은 부호 없는 십진수 문자열).
     event(name, values = []) { this.trace += `${this.trace ? ';' : ''}${name}${values.map((value) => `:${value}`).join('')}`; }
@@ -115,6 +123,7 @@ export class EntryScene {
             now: () => { const value = this.times[Math.min(this.timeIndex, this.times.length - 1)]; this.timeIndex += 1; f64[0] = value; this.event('now', [((BigInt(u64[1]) << 32n) | BigInt(u64[0])).toString()]); return value; },
             measure: (token, value, length = -1) => {
                 const visible = length < 0 ? cString(value) : value.subarray(0, length); let width = 0;
+                // 보이는 바이트마다 4 + (값 % 5) 폭을 더해 가짜 글자 폭을 잰다.
                 for (const byte of visible) width += 4 + (byte % 5);
                 this.event('measure', [visible.length === 0 ? '-' : hexOf(visible), length >>> 0, width, '14']); return [width, 14];
             },

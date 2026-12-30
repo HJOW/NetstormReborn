@@ -4,6 +4,7 @@
 #include "client/GumpBackgroundCreate.h"
 #include "client/GumpTree.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 StoneButtonGumpNode, StoneButtonGumpState, StoneButtonGumpHooks 등 형식이 있다.
 namespace netstorm::client {
 class GumpTextDraw;
 class GumpPixelTarget;
@@ -77,9 +78,11 @@ public:
 private:
     // 기본 생성/표시 노드와 파생 저장소가 동일한 주소인지 호출 시 확인한다.
     StoneButtonGumpNode& Node(std::uint32_t token) const;
+    // 토큰에 해당하는 생성/표시 기본 노드를 찾아 돌려준다. 파생 저장소와 같은 주소인지 호출 시 확인한다.
     GumpCreateNode& BaseNode(std::uint32_t token) const;
     // null 허용 여부는 공개 메서드에서 정하며 복사/측정은 실제 도달 시에만 수행한다.
     void CopyLabel(StoneButtonGumpNode& node,const char* label) const;
+    // 토큰이 가리키는 돌 버튼의 라벨 크기를 잰다. 복사와 측정은 실제로 도달할 때만 수행한다.
     void Measure(std::uint32_t token) const;
     // create_: 등록 표 +0이 실제 루트다. 외부에서 표를 바꿀 때 collection.root도 같은 토큰으로 맞춰야 한다 (GumpCreateState).
     GumpCreateState& create_;

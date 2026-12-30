@@ -128,6 +128,7 @@ set(NETSTORM_FSR_GENERATED "${CMAKE_CURRENT_BINARY_DIR}/generated/FsrShaderHeade
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${NETSTORM_FSR_DIR}/ffx_a.h" "${NETSTORM_FSR_DIR}/ffx_fsr1.h") # 헤더가 바뀌면 다시 구성해 생성 파일을 갱신한다.
 if(NOT EXISTS "${NETSTORM_FSR_GENERATED}" OR "${NETSTORM_FSR_DIR}/ffx_a.h" IS_NEWER_THAN "${NETSTORM_FSR_GENERATED}" OR "${NETSTORM_FSR_DIR}/ffx_fsr1.h" IS_NEWER_THAN "${NETSTORM_FSR_GENERATED}")
     set(NETSTORM_FSR_CODE "// 자동 생성 파일이다(src/CMakeLists.txt). third_party/fsr1의 AMD 헤더 바이트를 그대로 담는다. 직접 고치지 않는다.\nnamespace netstorm::client {\n")
+    # FSR 셰이더 헤더를 실행 파일에 넣을 문자열 상수로 바꾼다. 항목은 "파일 이름|상수 이름"이다.
     foreach(NETSTORM_FSR_ENTRY "ffx_a.h|kEmbeddedFfxA" "ffx_fsr1.h|kEmbeddedFfxFsr1")
         string(REPLACE "|" ";" NETSTORM_FSR_PARTS "${NETSTORM_FSR_ENTRY}")
         list(GET NETSTORM_FSR_PARTS 0 NETSTORM_FSR_FILE)

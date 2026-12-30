@@ -38,6 +38,7 @@ class CountScene {
         this.robustCalls = 0;
         this.diagnostics = [];
         this.fields = createBurningVisualFields();
+        // SID 5~51 을 할당해 시험 대상 슬롯 번호를 확보한다.
         for (let id = 5; id <= 51; id += 1) assert.equal(this.pool.allocate(2), id);
         const refuse = (name) => () => { throw new Error(name); };
         const registry = new RawRenderRegistry(this.pool, { reserve: refuse('높이2의 표시 확보 금지'), releaseArray: refuse('높이2의 표시 반납 금지'), attach: refuse('높이2의 표시 부착 금지') });
@@ -74,6 +75,7 @@ class CountScene {
     // 원문 관측기와 같은 초기 물리 입력을 설치한다. (2026-11-09 WB04-E183)
     prepare(input) {
         assert.equal(input.length, 8);
+        // 모든 TYPE 의 플래그와 최대 HP 를 0 으로 초기화한다.
         for (const type of this.types) Object.assign(type, { flags1: 0, flags2: 0, maxHitPoints: 0 });
         this.types[74].maxHitPoints = Number(input[1]) | 0;
         this.checking = Number(input[3]);

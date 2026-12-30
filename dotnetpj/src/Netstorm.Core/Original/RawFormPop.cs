@@ -62,6 +62,7 @@ public static class RawFormPop
         ArgumentNullException.ThrowIfNull(pool);
         ArgumentNullException.ThrowIfNull(hooks);
         bool patch = pool.Edition == OriginalEdition.Patch1078;
+        // 판본에 맞는 원문 파일명과 줄 번호로 BaseProcess 진단을 알린다.
         void Diagnose(string expression, uint patchLine, uint cdLine) =>
             Need(hooks.Assertion)(expression, patch ? "\\Ns\\O\\Squid.cpp" : "\\ns\\o\\Squid.cpp", patch ? patchLine : cdLine);
         // 정상 복귀 뒤 원문 현재값을 다시 읽는다

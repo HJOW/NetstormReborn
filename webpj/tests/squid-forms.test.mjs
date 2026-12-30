@@ -27,10 +27,15 @@ import {
 const FIXTURES = path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures');
 // fixture 의 10.78 행만 고른다. (2026-11-06 WB04-D3)
 const patchRows = (name) => readRows(path.join(FIXTURES, name))?.filter((row) => row[0] === 'originals') ?? null;
+// Form 생성자의 원본 관측 행이다.
 const constructorRows = patchRows('form-constructor-x86.tsv');
+// Form 부착의 원본 관측 행이다.
 const attachRows = patchRows('form-attach-current-x86.tsv');
+// Form Pop 의 원본 관측 행이다.
 const popRows = patchRows('form-pop-current-x86.tsv');
+// Form Unpop 의 원본 관측 행이다.
 const unpopRows = patchRows('form-unpop-current-x86.tsv');
+// Form Take 의 원본 관측 행이다.
 const takeRows = patchRows('formtake-x86.tsv');
 
 // 원문 Squid.cpp 진단 파일 이름이다. (2026-11-06 WB04-D3)
@@ -280,6 +285,7 @@ test('SquidForms: 원본10.78 Create/Take/Unpop/Reset 300행과 같다', { skip:
         const pool = new SidPool(32768, { server: row[4] === '1' });
         // fixture 의 초기 오염 바이트만 복원한다(free 슬롯 포함).
         if (row[5]) {
+            // 행에 적힌 슬롯의 초기 바이트를 풀에 복원한다.
             for (const slot of row[5].split(';')) {
                 const [sid, bytes] = slot.split(':');
                 pool.physical(Number(sid)).set(unhex(bytes));
@@ -303,6 +309,7 @@ test('SquidForms: 원본10.78 Create/Take/Unpop/Reset 300행과 같다', { skip:
         assert.equal(notices.join(';'), row[16], label);
         // 관측 슬롯은 체크섬이 아닌 전체 바이트를 비교한다.
         if (row[6]) {
+            // 행에 적힌 관측 슬롯 전체 바이트가 같은지 확인한다.
             for (const slot of row[6].split(';')) {
                 const [sid, bytes] = slot.split(':');
                 assert.equal(hex(pool.slot(Number(sid))), bytes, `${label} slot ${sid}`);

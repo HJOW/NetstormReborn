@@ -13,10 +13,13 @@ import { UnicodeFontProvider } from '../www/assets/unicode-font.js';
 
 // 원문 NUL/8DWORD 입력과 실제 소유 필드 별칭이다.
 const bytes = (value) => Uint8Array.from(Buffer.from(value + '\0', 'latin1'));
+// 지정 값으로 채운 8개 DWORD 배열을 만든다.
 const words = (values = []) => Uint32Array.from(Array.from({ length: 8 }, (_, i) => values[i] ?? 0));
+// head 필드 하나를 가진 소유 객체의 필드 참조를 만든다.
 const owner = () => { const value = { head: 0 }; return styleTextField(value, 'head'); };
 // 관측용 조각 본문만 읽는다. 기대 다음 토큰/문맥을 계산하지 않는다.
 const textOf = (fragment) => String.fromCharCode(...fragment.text.subarray(0, fragment.text.indexOf(0)));
+// head 부터 조각 연결을 따라가며 순환 없이 목록을 만든다.
 function chain(state, head) { const result = []; const seen = new Set(); for (let token = head.value; token; token = state.fragments.get(token).next) { assert.ok(!seen.has(token)); seen.add(token); result.push(state.fragments.get(token)); } return result; }
 // 외부 가상 조각의 독립 치수 입력만 등록한다.
 function external(state, next = 0) { return registerStyleTextFragment(state, Object.assign(new StyleTextFragment(), { kind: K.EXTERNAL, next })); }

@@ -2,6 +2,7 @@
 #pragma once
 #include "client/RawObjectMenu.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ObjectMenuInfoState, ObjectMenuInfoHooks, RawObjectMenuInfo 형식이 있다.
 namespace netstorm::client {
 // 원본 전역은 실제 사용 위치에서 다시 읽는다. TYPE/소유자/count/SID와 섞지 않는다.
 struct ObjectMenuInfoState {

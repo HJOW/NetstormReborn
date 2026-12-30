@@ -30,6 +30,7 @@ function isFlat(look) { return look.scale === 1 && look.stretch === 1 && look.wo
 export class KeepIslandDistortion {
     // 현재 월드 코어, 그림 저장소, 겉모습 조회, 논리 팔레트, 겉모습별 색표, 소유자 색표와 합친 표, 지난 프레임에 그린 사각형이다.
     #core; #shapes; #look; #logical = null; #tints = new Map(); #merged = new Map(); #rects = [];
+    // 월드 코어, 그림 저장소, 겉모습 조회 함수를 받아 보관한다.
     constructor(core, shapes, look) { this.#core = core; this.#shapes = shapes; this.#look = look; }
 
     // 화면 팔레트가 바뀌면 섞은 색표를 새로 만든다.

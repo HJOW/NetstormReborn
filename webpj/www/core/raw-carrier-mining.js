@@ -11,8 +11,11 @@ function need(hook) {
 
 // pool 은 같은 월드의 SID 풀, header 는 현재 메시지/프로토콜/선언 길이를 읽는 살아 있는 객체({ message, protocol, length }), hooks = { broadcast(bytes), receive(bytes) }. (2026-11-08 WB04-E14)
 export class RawCarrierMining {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 11바이트 애시드 포획 명령을 작성할 때 쓰는 패킷 헤더이다.
     #header;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 다른 판본의 상위 도착 몸체를 같은 것으로 가정하지 않는다.

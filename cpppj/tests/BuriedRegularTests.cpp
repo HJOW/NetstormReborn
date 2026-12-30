@@ -5,6 +5,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: BuriedScene.
 namespace {
 // 실제 구간 표 생성기를 사용해 A8/B가변/C나머지인48프레임 입력을 만든다.
 RiftTypeFrames BuriedCodes(std::uint32_t count) {

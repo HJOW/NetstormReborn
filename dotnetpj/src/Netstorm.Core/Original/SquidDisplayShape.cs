@@ -1,9 +1,9 @@
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidDisplayFrame, SquidDisplayShape 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
 /// Squid 표시 프레임의 크기·핫스폿·부가 좌표. SHP 프레임 앞 36바이트와 추가 헤더에서 읽는다.
 /// 근거: cpppj/src/o/SquidDisplay.h 의 SquidDisplayFrame. (R2d-2, 2026-10-29)
-/// 표시 수집·카메라(SquidDisplay 본체)는 R4 세션 조립에서 잇는다.
 /// </summary>
 public sealed class SquidDisplayFrame
 {
@@ -55,7 +55,7 @@ public sealed class SquidDisplayFrame
 /// <summary>
 /// Squid 표시용 셰이프와 프레임 치수 목록. 타입 번호와 같은 인덱스로 쓴다.
 /// 근거: cpppj/src/o/SquidDisplay.h 의 SquidDisplayShape. (R2d-2, 2026-10-29)
-/// 목록은 R4에서 실제 SHP와 타입 표로 채운다(SquidRenderer::Shapes 자리). 표시 수집·카메라 본체는 R4 몫이다.
+/// 목록은 실제 SHP와 타입 표로 채운다(SquidRenderer::Shapes 자리).
 /// </summary>
 public sealed class SquidDisplayShape
 {

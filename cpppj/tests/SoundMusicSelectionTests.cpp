@@ -8,6 +8,7 @@
 using namespace netstorm::client;
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: TemporaryFiles, SelectionBoundary.
 namespace {
 // 독립 원본 실행기에 공급한 COM 버퍼 토큰이다.
 constexpr SoundBuffer kBuffer=0x16001010;

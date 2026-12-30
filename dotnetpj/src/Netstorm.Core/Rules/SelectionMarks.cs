@@ -1,3 +1,4 @@
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 PixelRect, SelectionMarks 형식이 있다.
 namespace Netstorm.Core.Rules;
 
 /// <summary>화면 픽셀 사각형 (왼쪽·위·폭·높이).</summary>

@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 ObjectKind, ObjectKinds 형식이 있다.
 namespace Netstorm.Core.Rules;
 
 /// <summary>
@@ -23,7 +24,7 @@ public enum ObjectKind
     /// <summary>제단(제단, altar·dais)</summary>
     Altar,
 
-    /// <summary>High Priest</summary>
+    /// <summary>대사제(High Priest) 객체를 나타내는 종류다.</summary>
     Priest,
 
     /// <summary>Generator (class "Source of Energy"). 건물형 유닛이면서 에너지 공급원</summary>
@@ -32,7 +33,7 @@ public enum ObjectKind
     /// <summary>건물형 유닛 (포대·방벽·탑·기지, emplacement). 일부 기지는 적이 사정거리 안에 들어오면 공격용 비행체를 생성해 보낸다.</summary>
     Emplacement,
 
-    /// <summary>이동형 수송 유닛 (지상 walker·공중 balloon). 공중 이동체의 이륙·이동·착륙 단계는 아직 구현하지 않았다.</summary>
+    /// <summary>이동형 수송 유닛 (지상 walker·공중 balloon). 공중 이동체의 이륙·이동·착륙 단계는 따로 나누지 않는다.</summary>
     Transport,
 
     /// <summary>기지가 사정거리 안의 적을 공격하려고 만드는 공중 공격체 (flyer: Whirligig·Man o' War·Dust Devil) — 비용·에너지 없음</summary>

@@ -79,6 +79,7 @@ export class ClientCampaignGuide {
         const flags = { get value() { return runtime.state.flags; }, set value(value) { runtime.state.flags = value; } };
         const demo = { get value() { return runtime.gate.demo; }, set value(value) { runtime.gate.demo = value; } };
         const tutorialNumber = { get value() { return runtime.gate.tutorialNumber; }, set value(value) { runtime.gate.tutorialNumber = value; } };
+        // 미션 설정에서 키를 읽어 원본 인코딩으로 좁힌 값이나 대체값을 돌려준다.
         const get = (key, fallback) => {
             const value = mission.get(key) ?? ''; const narrow = Array.from(encodeOriginalText(value), (byte) => String.fromCharCode(byte)).join('').split('\0', 1)[0];
             return narrow || fallback || '';

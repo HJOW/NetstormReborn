@@ -4,6 +4,7 @@
 #include <limits>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: AiChoiceScene.
 namespace {
 // 원본입력과현재상태를읽는명시하위효과만준비한다.
 struct AiChoiceScene {

@@ -1,3 +1,4 @@
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortImageAssertion, FortImageData, FortImageHooks 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>원본 SaveImage의 진단 후 계속 조건이다. 물리 범위 초과는 호스트에서 별도로 거부한다.</summary>

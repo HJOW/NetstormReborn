@@ -1,5 +1,6 @@
 using Netstorm.Client.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86PaletteFlashTests 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>
@@ -32,6 +33,7 @@ public sealed class X86PaletteFlashTests
             return "-";
         }
         var hex = new char[count * 8];
+        // 색 항목의 B, G, R, 예약 바이트를 차례로 16진 글자로 바꾼다.
         for (int i = 0; i < count * 4; i++)
         {
             byte value = i % 4 == 0 ? colors[i / 4].Blue : i % 4 == 1 ? colors[i / 4].Green : i % 4 == 2 ? colors[i / 4].Red : colors[i / 4].Reserved;

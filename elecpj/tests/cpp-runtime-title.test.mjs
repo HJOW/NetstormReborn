@@ -32,6 +32,7 @@ test('실제 세 LAN 앱은 Connect70 캡처 뒤 전역 Host854·Peer71까지 C+
     try {
         await withCppRuntimeClockSources(async scope => {
             const clients = []; // 실제 세 앱과 각자의 공급원/Native 부모를 함께 살려 역할이 바뀌어도 시계를 재결속하지 않는다.
+            // 입력의 Client마다 실제 앱 장면을 시작한다.
             for (const client of input.clients) {
                 const scene = cppRuntimeLanScene(lifetime, client, { ports: input.result.ports });
                 const result = await scope.start(client, {
@@ -42,6 +43,7 @@ test('실제 세 LAN 앱은 Connect70 캡처 뒤 전역 Host854·Peer71까지 C+
             }
             // 생성 순서 host/peer/remote와 다른 순서로 제목과 프레임을 진행해 마지막 생성자의 테이프가 섞이지 않게 검사한다.
             const order = [clients[2], clients[0], clients[1]];
+            // 각 앱이 제목 대기 상태인지 확인하고 제목을 재생한다.
             for (const current of order) {
                 const { app, tape, state, client } = current, index = client.owner - 1;
                 assert.equal(state.poll(), true); assert.equal(netstormNativeTitle(app).waiting(), true);
@@ -53,6 +55,7 @@ test('실제 세 LAN 앱은 Connect70 캡처 뒤 전역 Host854·Peer71까지 C+
                 assert.ok(title.presentations[3].every(value => value === 0)); assert.equal(state.poll(), true);
             }
             for (let at = 0; at <= 6; at += 3) { // 세 앱 각각 첫 메뉴2·다음 State4·유지 프레임4를 같은 실제 Native 부모로 실행한다.
+                // 세 앱의 메뉴 프레임을 섞은 순서로 진행하며 경계를 대조한다.
                 for (const current of order) {
                     const { app, tape, state, client } = current, rows = client.frameTable.rows;
                     if (at) state.poll(); // 다음4는 원래 공통 확정이며 이후 next0의 Poll은 실제 아무 작업 없이 반환한다.
@@ -120,6 +123,7 @@ test('실제 세 LAN 앱은 Connect70 캡처 뒤 전역 Host854·Peer71까지 C+
                 app._gameClock.captureFrame(); tape.frameBoundary(0); assertBoundary(app, tape, rows[at + 3]);
             }
             for (let frame = 6; frame <= 69; frame++) { // TCP 개시 전에는 세 역할의 이름/Connect 입력을 같은 독립 접두로 대조한다.
+                // TCP 개시 전 프레임 6~69를 세 역할에서 차례로 재생한다.
                 for (const current of order) await fortFrame(current, frame);
             }
             const plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: 'peer', stopFrame: 71 }); // 실제 Peer72 수신 타이밍은 후속 별도 OS 입력 관측 범위다.

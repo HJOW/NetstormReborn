@@ -8,6 +8,7 @@ const BLOCK_DWORDS = 36; // LocalMissionStateStorage 한 블록의 DWORD 수다.
 
 // 거절된 읽기·cold 인수의 재접속 중단을 호출자에 알린다. 호출자는 현재 상태 복원과 실패 Tell 게시를 맡는다.
 export class ReconnectReadRejected extends Error {
+    // 재접속 읽기 거절을 알리는 예외를 만든다.
     constructor(message = '재접속 읽기 거절') { super(message); this.name = 'ReconnectReadRejected'; }
 }
 

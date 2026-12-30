@@ -17,9 +17,13 @@ const DUPLICATE_LINE = 0x210;
 
 // 원본 전역의 현재 값이다: checking(005e4794 의 전체 DWORD; 비영이면 켜짐)과 실제 Client 의 같은 DWORD 를 빌리는 getter(sharedChecking), burning/bulf 프로세스 TYPE 번호(변경 가능)이다. (2026-11-08 WB04-E67)
 export class DamageableBurningState {
+    // 도착 판정에서 진단 검사를 켤지 정하는 값이다.
     checking = 0;
+    // 공유 저장소의 checking 값을 빌리는 조회값이며 없으면 null 이다.
     sharedChecking = null;
+    // 연소(burning) 프로세스의 타입 번호이다.
     burningType = 14;
+    // 벌프(bulf)의 TYPE 번호이다.
     bulfType = 135;
 
     // 소비 위치마다 현재 비트를 다시 읽어 비영만 켜짐으로 본다(원래 저장소는 고치지 않는다). (2026-11-08 WB04-E67)

@@ -61,6 +61,7 @@ export function bindHtmlBackground(hooks, globals) {
         if (value.length >= globals.background.length) throw new RangeError('HTML 배경80BYTE NUL 범위 초과');
         // 원문 BYTE 만 복사하고 UTF16 을 암묵 절단하지 않는다. 쓰기 전에 전체를 검사해 일부만 쓰인 저장소를 남기지 않는다.
         for (let index = 0; index < value.length; index += 1) if (value.charCodeAt(index) > 255) throw new RangeError('HTML 배경 원문 BYTE 문자열 필요');
+        // 검사를 마친 배경 이름을 전역 배경 버퍼에 바이트 단위로 쓴다.
         for (let index = 0; index < value.length; index += 1) globals.background[index] = value.charCodeAt(index);
         globals.background[value.length] = 0;
     };
@@ -81,6 +82,7 @@ export function htmlBackgroundName(globals) {
 export class HtmlTextParser {
     // 같은 현재 상태/전역을 참조한다. 파생/외부 효과는 해당 분기가 선택될 때만 요구한다.
     #state; #globals; #hooks;
+    // 파서가 쓸 상태와 전역, 외부 효과 훅을 보관한다.
     constructor(state, globals, hooks = {}) { this.#state = state; this.#globals = globals; this.#hooks = { ...hooks }; }
 
     // 다음 제어문자/평문을 물리 출력 버퍼 범위에서만 추가한다. 원본의 NUL 쓰기 자리도 물리 한도에 포함한다.

@@ -75,6 +75,7 @@ test('방향키: 조각 회전이 먼저 소비하고 남은 누름만 32픽셀 
     const world = { session: () => ({ cursor: () => cursor }), cursorRotationMode: () => 0 };
     const input = new CampaignUserInput(world, { readInt: () => ({ value: 0 }) }, { paused: () => paused, queue: { pushCommand: () => {} }, cameraKey: (dx, dy) => moves.push([dx, dy]) });
     const ARROWS = { left: 0x250000, up: 0x260000, right: 0x270000, down: 0x280000 };
+    // 조각을 들지 않은 상태에서 네 방향키 사건을 차례로 넣는다.
     for (const code of Object.values(ARROWS)) input.event({ code, x: 0, y: 0 });
     assert.deepEqual(moves.splice(0), [[-32, 0], [0, -32], [32, 0], [0, 32]], '조각이 없으면 네 방향 모두 카메라');
     held = true;

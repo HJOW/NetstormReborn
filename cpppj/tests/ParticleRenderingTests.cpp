@@ -6,6 +6,7 @@
 #include <windows.h>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: Procedure, Decode, Float.
 namespace {
 // 앞11개는 원본 GIFCLOUD 생성자 결과이고 마지막은 재할당 전의 명시 검사 표식이다.
 constexpr std::array<std::uint32_t,12> kPaletteSeed{217,226,62,56,51,200,221,218,218,197,196,0xcafebabe};

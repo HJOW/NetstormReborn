@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawTileGroupCollectionTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 같은 0단계 머리에서 행별 묶음·토큰·셀 환산을 수집한다.
@@ -27,6 +28,7 @@ public sealed class RawTileGroupCollectionTests
         Assert.Equal(-1, RawTileGroupCollection.Cell(-1.5f));
     }
 
+    /// <summary>해시, 객체 풀, 타일 묶음 수집기를 만든다.</summary>
     private static (RawTileGroupCollection Collector, RawSquidHash Hash, RawSidPool Pool) Scene()
     {
         var hash = new RawSquidHash();

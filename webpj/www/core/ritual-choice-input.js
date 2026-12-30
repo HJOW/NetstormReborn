@@ -23,6 +23,7 @@ function required(hook) {
 
 // 낮은 바이트부터 지정 폭만 쓴다(SID 는 WORD, 기술은 DWORD). (2026-11-08 WB04-E35)
 function put(bytes, at, value, count) {
+    // value 를 낮은 바이트부터 count 개 bytes 에 쓴다.
     for (let index = 0; index < count; index += 1) bytes[at + index] = (value >>> (8 * index)) & 0xff;
 }
 

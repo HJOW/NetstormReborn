@@ -53,6 +53,7 @@ class FloatBox {
     set value(value) { this.#value[0] = value; }
     // NaN 페이로드도 보존하며 같은 단정도 물리의 원문 비트를 읽고 쓴다.
     get bits() { return new DataView(this.#value.buffer).getUint32(0, true); }
+    // DWORD 비트를 단정도 저장 영역에 그대로 쓴다.
     set bits(value) { new DataView(this.#value.buffer).setUint32(0, value >>> 0, true); }
 }
 // 공유 owner의 실제 속성을 현재 시점에 읽고 쓰는 참조 상자다.
@@ -80,7 +81,7 @@ class GameplayUse {
     release() { if (this.#released) return; this.#devices.release(); this.#released = true; STATE_WITHDRAW.delete(this); }
 }
 // C++ RawCampaignSession friend 경계다. Session 소멸자가 실제 자식 정리 증빙을 먼저 확인한 뒤에만 호출한다.
-// 이 함수 자체는 증빙을 만들거나 자식을 정리하지 않는다. 전체 Session 증빙 소비는 D/E 통합에서 연결한다.
+// 이 함수 자체는 증빙을 만들거나 자식을 정리하지 않는다.
 export function withdrawGameplayForState(use, session) { const withdraw = STATE_WITHDRAW.get(use); if (!withdraw) throw new TypeError('State 반납의 같은 실제 게임 대여 필요'); withdraw(session); }
 
 // 실제 장기 데이터를 소유하고 짧은 실행 대상과 배송 중 전체 owner만 별도로 관리한다.

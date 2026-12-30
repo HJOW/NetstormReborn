@@ -3,6 +3,7 @@
 #include "o/RawPriestPlacementPreview.h"
 #include "o/RawCanonPlacementCollision.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestPlacementCollisionHooks, RawPriestPlacementCollision 형식이 있다.
 namespace netstorm::o {
 // 사제와 일반 타입은 같은 클라이언트/무시 전역을 공유한다.
 using PriestPlacementCollisionState=CanonPlacementCollisionState;

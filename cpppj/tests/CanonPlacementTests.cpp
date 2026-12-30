@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: PlacementScene.
 namespace {
 // 모양 10종·좌표 16종·전역/소유자 7종을 세 PE에서 각각 관찰했다.
 constexpr std::size_t kRows=1120,kTotalRows=3*kRows;

@@ -16,9 +16,11 @@ struct ExecutionBoundary { // 새 장부와 고정 입력을 소유하는 실제
     PacketConnection connection; // 실제 큐와 진단 세대를 함께 가진 한 끝점이다.
     RawPacketDispatch dispatch; // 실제 판본 길이/등록/지연 선택을 수행한다.
     ExecutionBoundary():dispatch(OriginalEdition::Patch1078,Hooks()) { connection.sender=2;connection.execution={ledger,ledger->Open(7,PacketExecutionChannel::Game,true,true)}; } // 새 진단만 연결하고 게임 참가자를 만들지 않는다.
+    // 실제 길이·등록·지연 처리를 하는 분배기에 필요한 명시 훅을 돌려준다.
     PacketDispatchHooks Hooks() {
         PacketDispatchHooks hooks;hooks.now=[] { return 1U; };hooks.record=[](auto&,auto,auto){};hooks.terminate=[](auto& node){node.flags|=0x40;};hooks.close=[](auto&){};hooks.release=[](auto&){};hooks.execution=ledger;return hooks;
     } // 단위 경계의 명시 시각/기록/종료 효과만 제공한다.
+    // 연결에 패킷 지연을 설정해 시각과 난수를 검사 값으로 공급한다.
     void Delay() {
         auto globals=std::make_shared<PacketDelayGlobals>();globals->wall=[this]{return wall;};globals->random=[this]{++draws;return 0U;};PreparePacketDelay(connection,globals);
     } // 실제 큐의 기본 분포/두 난수 소비는 그대로 사용한다.

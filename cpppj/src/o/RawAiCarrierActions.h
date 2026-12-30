@@ -6,6 +6,7 @@
 #include "o/RawPathRuntime.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiCarrierActionGlobals, AiCarrierActionHooks, RawAiCarrierActions 형식이 있다.
 namespace netstorm::o {
 //004acb80:현재 내용물 kind WORD의 TYPE genus를 먼저 읽고 전체WORD mask/모든 genus 비트/순번을 검사한다.
 Sid FindContainedGenus(const SidPool& pool,const ContainedFinderState& state,std::span<const RiftTypeRecord> types,Sid parent,std::uint32_t mask,std::uint32_t genus,std::uint32_t index);

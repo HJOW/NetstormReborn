@@ -20,6 +20,7 @@ struct StaticStop {}; // 명시 하위 중단과 실제 물리 오류를 구별�
 std::vector<std::string> StaticSplit(const std::string& text,char delimiter) { std::vector<std::string> result;std::istringstream stream(text);std::string field;while (std::getline(stream,field,delimiter)) result.push_back(field);return result; } // fixture의 필드 순서를 변경하지 않는다.
 std::uint32_t StaticNumber(const std::string& text) { return static_cast<std::uint32_t>(std::stoull(text)); } // 원문 DWORD 입력만 읽는다.
 std::vector<std::uint8_t> StaticHex(const std::string& text) { std::vector<std::uint8_t> result;for (std::size_t index=0;index<text.size();index+=2) result.push_back(static_cast<std::uint8_t>(std::stoul(text.substr(index,2),nullptr,16)));return result; } // 전체8192BYTE 결과를 해시 대신 직접 대조한다.
+// 주소를 NULL, 두 arena 안의 오프셋, 그 밖의 16진 값 형식으로 정규화한다.
 std::string StaticNormalized(std::uint32_t address) {
     if (!address) return "0";for (std::uint32_t index=0;index<2;++index) { const auto base=index?kStaticArena2:kStaticArena1;if (address>=base && address-base<8192) return std::to_string(index+1)+'+'+std::to_string(address-base); } // Native 기록과 같은 할당/offset 식별자다.
     std::ostringstream out;out<<"0x"<<std::hex<<address;return out.str();
@@ -27,6 +28,7 @@ std::string StaticNormalized(std::uint32_t address) {
 std::string StaticText(std::span<const std::uint8_t> bytes) { const auto end=std::find(bytes.begin(),bytes.end(),std::uint8_t{});if (end==bytes.end()) throw std::out_of_range("검사 임시 문자열 NUL 범위");return {reinterpret_cast<const char*>(bytes.data()),static_cast<std::size_t>(end-bytes.begin())}; } // 실제 작성된 NUL 앞부분만 읽는다.
 }
 
+// 독립 관측 204행을 제품에 재생해 정적 문자열 결과를 대조한다.
 TEST_CASE(StaticStrings_ReplaysIndependentPe204) {
     std::ifstream input(NETSTORM_STATIC_STRINGS_FIXTURE);CHECK(input.good());std::string line;std::size_t rows{};
     while (std::getline(input,line)) { // 매 행의 명시 초기 입력만 제품에 공급한다.

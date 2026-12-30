@@ -3,6 +3,7 @@
 #include "o/SidPool.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestRitualActionHooks, RawPriestRitualActions 형식이 있다.
 namespace netstorm::o {
 class SquidFrame; // 기존 실제 frame setter를 같은 풀에 연결한다.
 class SquidProcessHost; // 기존 실제 SharedRegular를 같은 Kernel에 연결한다.

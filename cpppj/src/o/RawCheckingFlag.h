@@ -4,6 +4,7 @@
 #include <cstdint>
 
 namespace netstorm::o { // Client owner와 독립 raw 진단 입력을 같은 비영 관문으로 읽는다.
+// 원문 진단 플래그 DWORD를 소비할 때마다 현재 값으로 읽는 비소유 뷰 클래스이다.
 class RawCheckingFlag {
 public:
     RawCheckingFlag()=default; // 독립 raw 입력의 최초 checking0을 만든다.

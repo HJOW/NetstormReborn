@@ -2,7 +2,9 @@
 #include "o/RawSquidRegion.h"
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GetSquidRegion, SetSquidRegion 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kType, kSurfaceGenus.
 namespace {
 // 원본 Squid의 타입 BYTE·섬 WORD와 세 표면 genus 묶음/다리 비트다.
 constexpr std::size_t kType=10,kRegion=8;

@@ -22,6 +22,7 @@ public sealed class RawDaisPreSacrificeOracleTests
             string[] row = line.Split('\t');
             using JsonDocument json = JsonDocument.Parse(row[1]); JsonElement input = json.RootElement;
             if (input.GetProperty("mode").GetString() != "pre" || input.GetProperty("forms").GetUInt32() == 0 || input.GetProperty("extra").GetUInt32() != 0) continue;
+            // JSON 입력에서 지정 키의 부호 없는 정수를 읽는다.
             uint Number(string key) => input.GetProperty(key).GetUInt32();
             bool patch = row[0] == "originals"; var edition = patch ? OriginalEdition.Patch1078 : OriginalEdition.Cd1072;
             var pool = new RawSidPool(24000, false, edition: edition); var hash = new RawSquidHash(); byte[] spots = new byte[65536];
@@ -50,6 +51,7 @@ public sealed class RawDaisPreSacrificeOracleTests
             types[158].Flags2 = 0x210000; types[158].MaxHitPoints = 200; types[158].Flags1 = 16;
             // 비교 객체와 내용물 SID를 실제 할당하고 원본 해시 순서를 재현한다.
             for (int sid = 5; sid <= 11; sid++) { Assert.Equal(sid, pool.Allocate(SidAllocation.Client)); pool.RawSlot(sid).Clear(); }
+            // 타입과 고정 좌표를 가진 객체를 슬롯에 만든다.
             void Insert(int sid, byte type)
             {
                 Span<byte> raw = pool.RawSlot(sid);
@@ -150,6 +152,7 @@ public sealed class RawDaisPreSacrificeOracleTests
             state.Alliances[Number("oldOwner") + Number("owner") * 9] = unchecked((int)Number("alliance"));
             Array.Fill(state.GrantFlags, (byte)1);
             var effects = new List<string>();
+            // 프레임 설정 호출을 기록하고 판본에 맞는 위치에 번호를 쓴다.
             void SetFrame(int sid, int number, uint flags)
             {
                 effects.Add($"F:{sid},{unchecked((uint)number)},{flags}");

@@ -16,9 +16,12 @@ import { drawMappedShape } from '../www/render/vfx-mapped-draw.js';
 import { SquidRenderer, squidRendererShapes } from '../www/render/squid-renderer.js';
 import { RawShapeToBuffer, createShapeToBufferState } from '../www/render/raw-shape-to-buffer.js';
 
+// 원본 관측 fixture 디렉토리 위치이다.
 // 원본 x86 fixture 이다. (2026-11-09 WB04-E199)
 const FIXTURES = path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures');
+// ShapeToBuffer 관측 행 중 originals 행만 모은 것이다.
 const bufferRows = (readRows(path.join(FIXTURES, 'shape-to-buffer-x86.tsv')) ?? []).filter((row) => row[0] === 'originals');
+// 지지대 캡처의 원본 관측 행이다.
 const supportRows = readRows(path.join(FIXTURES, 'support-capture-x86.tsv')) ?? [];
 
 // 예외가 나는지 본다. (2026-11-09 WB04-E199)

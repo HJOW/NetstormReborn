@@ -3,7 +3,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawUserHighlight 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 // 선택된 필수 외부 몸체가 없으면 앞선 원본 쓰기를 유지한 채 그 위치에서 거부한다.
 template<class Function> const Function& Need(const Function& function) {

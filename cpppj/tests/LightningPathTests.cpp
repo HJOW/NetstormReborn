@@ -4,6 +4,7 @@
 #include <cstdio>
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Decode, Append, Snapshot 등.
 namespace {
 // 입력 hex의 원문 바이트만 복원하며 경로/난수 기대값은 계산하지 않는다.
 std::vector<std::uint8_t> Decode(std::string_view text) {

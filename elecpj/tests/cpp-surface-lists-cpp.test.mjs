@@ -19,6 +19,7 @@ test('정적 목록과 섬 물리는 독립 C++ 관측과 같다',()=>{
     const names=['factories','dudes','outposts','providers','geysers','priests','residences','temples'];
     for(let i=0;i<names.length;i+=1) { // C++ 프로브와 같은 명시 입력이다.
         const list=lists[names[i]];list.count=i+1;
+        // 각 목록의 모든 항목을 목록 번호와 위치에서 정해지는 값으로 채운다.
         for(let j=0;j<list.entries.length;j+=1) list.entries[j]=(0x90000000+i*1000+j)>>>0;
     }
     lists.registeredHeaders[19]=0xfedcba98;

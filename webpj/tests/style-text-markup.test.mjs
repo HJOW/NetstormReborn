@@ -14,6 +14,7 @@ import { stoneFonts } from './stone-button-support.mjs';
 
 // 공통 소유 필드(head) 한 칸과 8DWORD 문맥 도우미다.
 const owner = () => styleTextField({ head: 0 }, 'head');
+// 지정 값으로 채운 8개 DWORD 배열을 만든다.
 const words = (values = []) => Uint32Array.from(Array.from({ length: 8 }, (_, i) => values[i] ?? 0));
 // 소유 필드 head 에서 시작하는 조각 토큰 체인이다.
 function chain(fragments, head) { const out = []; for (let token = head.value; token; token = fragments.fragments.get(token).next) out.push(token); return out; }
@@ -265,6 +266,7 @@ test('실제 GameAssets 연결: 188타입·이름·특수/글자 프레임·SHP 
     const again = hooks.type(92); assert.notEqual(again, fort); again.first[0] = 99; assert.notEqual(hooks.type(92).first[0], 99);
     // 내장 무자산/여분 타입은 빈 보기, 표 밖 번호는 거부한다.
     for (const type of [0, 69, 186, 187]) assert.deepEqual(hooks.type(type), emptyStyleTextMarkupType(), String(type));
+    // 타입 표 밖 번호는 RangeError 를 내는지 확인한다.
     for (const type of [-1, 188, 1000]) assert.throws(() => hooks.type(type), RangeError);
     // 제한 그림의 SHP 헤더 +1a signed 높이(논리 프레임 범위만)다.
     const headerHeight = (name, frame) => { const bytes = raw.database.squidHeader(game.find(name).block, frame); return new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getInt16(0x1a, true); };
@@ -291,6 +293,7 @@ test('실제 자산 전수: 116개 타입×프레임 식이 독립 구현(pictur
     const expressions = ['*', 'A', 'B1', 'C2', 'L6', '0', '1', '5', '40', '113', '9999', '-1', 'a1', 'Z3']; let compared = 0; let letterHits = 0;
     // 모든 자산 타입과 대표 프레임 식을 같은 입력으로 두 구현에 넣어 비교한다.
     for (const asset of game.types()) {
+        // 자산 타입마다 프레임 식들을 두 구현에 넣어 결과를 비교한다.
         for (const expression of expressions) {
             const reference = resolve(asset.assetName, expression); if (!reference) continue;
             const context = words(); const head = owner(); markup.apply(`I${asset.assetName}.${expression}`, context, head, { value: 0 });
@@ -329,6 +332,7 @@ test('실제 StyleText→대괄호→Markup→글꼴 연결: 본문 폭/높이�
     assert.deepEqual(pictures.measure(first), [starFrame.width, starFrame.height]);
     // 모든 자산 타입에서 `#` 배율이 독립 float32 공식(세로 비율 먼저 float32, 선택 비율 1 미만만 갱신)과 같다.
     let shrunk = 0; const sweepHead = owner();
+    // 모든 자산 타입의 # 배율이 float32 공식과 같은지 확인한다.
     for (const asset of game.types()) {
         const before = chain(fragments, sweepHead).length; markup.apply(`I${asset.assetName}.#`, words(), sweepHead, { value: 0 }); const added = chain(fragments, sweepHead); if (added.length === before) continue;
         const token = added.at(-1); const size = pictures.lookup(token).frame; const widthRatio = 65 / size.width; const heightRatio = Math.fround(60 / size.height); const selected = widthRatio < heightRatio ? widthRatio : heightRatio;

@@ -30,12 +30,16 @@ import { SquidProcess, SquidProcessHost, SquidProcessState } from '../www/core/s
 
 // 원본 관측 파일 폴더와 10.78 행 읽기이다. 파일이 없으면 해당 검사를 건너뛴다. (2026-11-07 WB04-D5b)
 const FIXTURES = path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures');
+// 지정 fixture 에서 원본 10.78 행만 읽고 파일이 없으면 null 을 돌려준다.
 const patchRows = (name) => readRows(path.join(FIXTURES, name))?.filter((row) => row[0] === 'originals') ?? null;
+// Content 삭제 수명의 원본 관측 행이다.
 const lifetimeRows = patchRows('contentlifetime-x86.tsv');
+// 커서 폭 관측의 원본 10.78 행이다.
 const cursorRows = patchRows('content-cursor-width-x86.tsv');
 
 // 바이트 배열의 소문자 16진 문자열과 그 역변환이다. (2026-11-07 WB04-D5b)
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 16진 문자열을 바이트 배열로 되돌린다.
 const unhex = (text) => Uint8Array.from(Buffer.from(text, 'hex'));
 // float 비트의 소문자 16진(리틀엔디언 4바이트)이다(cpppj Hex(cost)). (2026-11-07 WB04-D5b)
 const floatHex = (value) => {
@@ -159,6 +163,7 @@ test('ContentFormLifetime.preDestroy: 원본10.78 커서 DWORD 전체 비교와 
     // 행마다 값형/현재 getter 두 경로를 실행한다.
     for (const row of cursorRows) {
         assert.equal(row.length, 7);
+        // getter 사용 여부 두 경우를 각각 새 풀에서 재현한다.
         for (const getter of [false, true]) {
             const pool = new SidPool(32768);
             const types = formTypeInputs();
@@ -329,6 +334,7 @@ test('ContentFormLifetime: 현재 너겟 번호를 kind·단가마다 다시 읽
 
 // 부모 삭제 중 자신의 Form 을 같은 분배기로 지우는 프로세스이다. 객체를 삭제한 뒤 멤버를 다시 읽지 않는다. counts: [부모 사망 통지, form 삭제 통지, 소멸] 세 카운터. (2026-11-08 WB04-D5c)
 class SelfDeletingProcess extends SquidProcess {
+    // 의존 통지 도중 자신의 Form 을 지우는 시험용 프로세스를 만든다.
     constructor(dispatch, counts) {
         super();
         this.dispatch = dispatch;

@@ -38,6 +38,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 시간 입력 비트를 손실 없이 double 로 조합한다. (2026-11-09 WB04-E142)
 const view = new DataView(new ArrayBuffer(8));
+// 하위·상위 DWORD 를 합쳐 배정도 시각 값을 만든다.
 function time(low, high) {
     view.setUint32(0, low, true);
     view.setUint32(4, high, true);
@@ -52,6 +53,7 @@ const formTypeInputs = () => Array.from({ length: 188 }, (_, number) => ({ cost:
 
 // 실제 풀과 입력 메타 자료, 동작 밖 명시 효과의 관찰 장면이다. (2026-11-09 WB04-E142)
 class Scene {
+    // 건설 사제 이동 시험용 풀·타입·메타 자료·전역 상태를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.types = formTypeInputs();
@@ -119,6 +121,7 @@ class Scene {
                 const sid = 100 + this.born;
                 this.born += 1;
                 const raw = this.pool.allocated(sid);
+                // 새로 확보한 슬롯을 0 아닌 무늬로 채워 초기화하지 않은 바이트를 드러낸다.
                 for (let index = 0; index < raw.length; index += 1) raw[index] = (index * 37 + 11) & 0xff;
                 put(raw, 0, VTABLE);
                 raw[10] = v()[MUTATE] === 6 && this.born > 1 ? CHANGED_CARRIER : type;
@@ -215,6 +218,7 @@ test('건설 사제 이동: 원본 10.78 관측 370행의 사건 순서·반환 
             const value = builder.move(scene.input[PLAYER], 50, scene.input[TIME_LOW], scene.input[TIME_HIGH]);
             const bytes = new Uint8Array(8);
             view.setFloat64(0, value, true);
+            // 배정도 실수의 8바이트를 배열에 옮겨 담는다.
             for (let index = 0; index < 8; index += 1) bytes[index] = view.getUint8(index);
             result = hex(bytes);
         } else {
@@ -249,6 +253,7 @@ test('건설 사제 이동: signed 개수 조기 반환을 보존하고 손상 �
     scene.prepare(defaultInput());
     scene.input[ANCHOR] = 0x1003c;
     assert.ok(throws(() => builder.move(3, 50, 0, 0)));
+    // 필수 훅을 하나씩 없애면 생성자가 거부하는지 확인한다.
     for (const name of ['anchor', 'create', 'setOwner', 'approach', 'pop', 'move', 'speed', 'notifySurface', 'reserveTimer', 'addTimer', 'chooseSources', 'sortSources']) {
         assert.ok(throws(() => scene.builder({ ...hooks, [name]: undefined })), name);
     }

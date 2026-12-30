@@ -1,10 +1,11 @@
 // AI 운반 대상의 실제 접근/간헐천 이동/귀환 명령 순서를 검사한다.
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawCarrierTargetTests, CarrierTargetScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 운반 대상 본체를 검사하는 클래스다. 2026-12-10 R6-live4c20 운반 대상 본체 이식에서 추가됐다.
-// 근거: cpppj o/RawCarrierTarget.h/.cpp의 RawCarrierTarget다. 세션 결선은 R6 후속에서 잇는다.
+// 근거: cpppj o/RawCarrierTarget.h/.cpp의 RawCarrierTarget다.
 public sealed class RawCarrierTargetTests
 {
     /// <summary>풀·타입·Player·기하·전역·기록 갈래를 같은 실제 본체에 잇는 장면이다.</summary>

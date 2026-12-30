@@ -42,6 +42,7 @@ std::uint32_t SendMoneyScriptCode(std::string_view name) { // 원본 이름표�
     for (const auto& [label,code]:names) if (key==label) return code; // 숫자 메뉴와 같은 코드를 기존 입력 큐로 보낸다.
     return 0xffffffffU;
 }
+// 송금 명령 사건을 처리해 금액 입력 창을 열거나 송금을 실행한다.
 bool DispatchSendMoneyInput(const InputEvent& event,const SendMoneyHooks& h) {
     const auto code=event.code&0x03ffffffU;if (!IsSendMoneyCommand(code)) return false;if (event.code&0x80000000U) return true;
     const auto target=std::bit_cast<std::uint32_t>(event.y);
@@ -55,6 +56,7 @@ bool DispatchSendMoneyInput(const InputEvent& event,const SendMoneyHooks& h) {
     const auto line=code==0x02000120U ? 0x913U : code==0x02000108U ? 0x8e9U : 0x8c2U; // 원문 고정300/700/1000의 서로 다른 Userinput.cpp 진단줄이다.
     if (Need(h.canAfford)(static_cast<float>(amount))) Transfer(target,amount,true,h,".\\Userinput.cpp",line);return true;
 }
+// 입력한 첫 줄의 금액이 가진 돈 안에서 유효하면 송금을 확정한다.
 std::uint32_t ConfirmSendMoney(const std::uint32_t& target,std::string_view text,const SendMoneyHooks& h) {
     const auto line=text.substr(0,text.find('\n'));const std::string terminated(line);const auto amount=o::ConfigParseLong(terminated); // 원본 CopyText/첫LF/NUL 뒤 _atol 의미를 기존 CRT 파서로 유지한다.
     if (amount>0) {

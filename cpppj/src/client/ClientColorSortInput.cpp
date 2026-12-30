@@ -9,6 +9,7 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientColorSortInput 형식의 함수 본문이 있다.
 namespace netstorm::client {
 ClientColorSortInput::ClientColorSortInput():ownerTables_(std::make_shared<OwnerColorTableState>()) {} // 현재 표는 입력 캡처/Session 교체로 재생성하지 않는다.
 const std::shared_ptr<OwnerColorTableState>& ClientColorSortInput::OwnerTables() const { return ownerTables_; } // 같은 장기 owner의 정체성을 빌린다.

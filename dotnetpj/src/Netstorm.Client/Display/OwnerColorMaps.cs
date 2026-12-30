@@ -1,5 +1,6 @@
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 OwnerColorMaps, OwnerColorMapBuilder 형식이 있다.
 namespace Netstorm.Client.Display;
 
 /// <summary>
@@ -70,6 +71,7 @@ public static class OwnerColorMapBuilder
         // 모든 비대상 색·색 0의 원래 번호를 유지한다
         foreach (byte[] row in result.Tables)
         {
+            // 표의 모든 색을 자기 번호로 가리키는 항등 변환으로 초기화한다.
             for (int color = 0; color < 256; color++)
             {
                 row[color] = (byte)color;
@@ -104,6 +106,7 @@ public static class OwnerColorMapBuilder
         {
             throw new ArgumentException("논리 팔레트는 256색이어야 합니다", nameof(logical));
         }
+        // 0~255 채널 값을 0~1로 바꾸는 곱셈 계수다.
         const double normalize = 1.0 / 255.0;
         var light = new double[256];
         // 기존 RGB→명도 계산 순서를 그대로 유지한다
@@ -140,17 +143,20 @@ public static class OwnerColorMapBuilder
             throw new ArgumentException("소유자 색표 후보는 72개여야 합니다", nameof(candidates));
         }
         double[] offsets = [-0.1, -0.17, 0.15, 0, 0, 0.05, -0.2, 0];
+        // 종류 141에 적용하는 명도 보정값이다.
         const double otherOffset = -0.15000000596046448;
         IReadOnlyList<uint> sources = SpecialOwnerColorSources(type);
         var result = new OwnerColorMaps();
         // 중립을 포함한 9표를 원본 0043b950처럼 항등으로 시작한다
         foreach (byte[] map in result.Tables)
         {
+            // 각 소유자의 색 변환표를 항등 변환으로 초기화한다.
             for (int i = 0; i < 256; i++)
             {
                 map[i] = (byte)i;
             }
         }
+        // 소유자 1~8마다 명도 보정값을 정해 지정 원본 색들의 변환 색을 만든다.
         for (int owner = 1; owner < 9; owner++)
         {
             double offset = type == 97 ? offsets[owner - 1] : (type == 141 ? otherOffset : 0.0);

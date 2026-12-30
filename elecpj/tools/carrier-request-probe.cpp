@@ -75,6 +75,7 @@ bool Run(const std::filesystem::path& root,const GameAssets& assets,const BaseFi
             return value;
         };
         bool passed=true; // 실제 같은 owner를 생성 후 여러 차례 변경한다.
+        // 같은 owner의 전투·로딩·미션 상태를 네 번 바꿔 가며 지연 설치가 현재 값을 읽는지 확인한다.
         for (unsigned index=0;index<4;++index) {
             surface->ownerMode.battle=(index&1)!=0;impl.objectState.loadingDepth=index==1 ? 0x80000000U:index==2 ? 1U:0U;game->world.missionPost=(index&1)==0;
             game->GameAux()->RainWalkerType()=0x80000000U+index;game->GameAux()->EmptyCarrierType()=0xffffffffU-index;

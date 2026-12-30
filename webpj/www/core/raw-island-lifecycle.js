@@ -25,6 +25,7 @@ const SKIP_SURFACE_LEVEL = 1;
 
 // raw 좌표 float 의 비트를 그대로 읽는다. (2026-11-10 WB04-E224)
 const floatView = new DataView(new ArrayBuffer(4));
+// raw 의 offset 위치에서 좌표 float 를 비트 그대로 읽는다.
 function coordinate(raw, offset) {
     floatView.setUint32(0, (raw[offset] | (raw[offset + 1] << 8) | (raw[offset + 2] << 16) | (raw[offset + 3] << 24)) >>> 0, true);
     return floatView.getFloat32(0, true);
@@ -47,6 +48,7 @@ export class RawIslandLifecycle {
     // 외부 효과는 빠짐없이 연결되어야 하고 이웃 탐색기는 같은 풀을 읽어야 한다. (2026-11-10 WB04-E224)
     constructor(pool, neighbors, hooks = {}) {
         if (pool?.edition !== 'patch1078' || neighbors?.pool !== pool) throw new TypeError('섬 삭제 훅의 이웃 탐색기 풀이 다르다');
+        // 섬 삭제에 필요한 네 가지 훅이 함수인지 확인한다.
         for (const name of ['scheduleFall', 'fallWalker', 'basePreDestroy', 'basePostDestroy']) {
             if (typeof hooks[name] !== 'function') throw new TypeError('섬 삭제 훅이 모두 연결되어야 한다');
         }

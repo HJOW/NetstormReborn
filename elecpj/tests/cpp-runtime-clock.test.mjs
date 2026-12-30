@@ -66,10 +66,12 @@ test('다중 Runtime의 미등록 공급원과 종료된 범위는 다른 Client
     await withCppRuntimeClockSources(async scope => {
         savedScope = scope;
         const clients = []; // 실제 Runtime을 먼저 모두 생성하고 반대 순서의 실제 OS 전진 공급원을 관찰한다.
+        // 모든 Client의 Runtime을 먼저 만든다.
         for (const client of input.clients) clients.push(await scope.start(client, { afterCapture: (app, tape) => ({ app, tape }) }));
         const positions = clients.map(result => result.body.tape.position().consumed);
         assert.throws(() => new ClientTimeSource().unixSeconds(), /등록되지 않은 실제 공급원/u);
         assert.deepEqual(clients.map(result => result.body.tape.position().consumed), positions);
+        // 생성 순서와 다른 순서로 시각을 진행해 해당 Client의 위치만 늘어나는지 본다.
         for (const index of [2, 0, 1]) {
             const before = clients.map(result => result.body.tape.position().consumed);
             assert.equal(clients[index].body.tape.position().nextKind, 3);

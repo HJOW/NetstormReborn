@@ -1,3 +1,4 @@
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 ScreenGeometry 형식이 있다.
 namespace Netstorm.Client.Display;
 
 /// <summary>
@@ -15,11 +16,11 @@ public static class ScreenGeometry
     public static bool ScreenModeIsLegal(uint flags, bool directDrawInstalled)
     {
         int problems = 0;
-        if (!directDrawInstalled && (flags & ScreenMode.FullScreen) != 0) problems++;                       // DirectDraw without being installed
-        if ((flags & ScreenMode.Flipping) != 0 && (flags & ScreenMode.FullScreen) == 0) problems++;       // flipping without DirectDraw
-        if ((flags & ScreenMode.Parallax) != 0 && (flags & ScreenMode.Clouds) == 0) problems++;           // parallax without clouds
-        if ((flags & ScreenMode.Animating) != 0 && (flags & ScreenMode.Clouds) == 0) problems++;          // animating without clouds
-        if ((flags & (ScreenMode.FullScreen | ScreenMode.BackBufferDib)) == 0) problems++;                // no DirectDraw and no DIB
+        if (!directDrawInstalled && (flags & ScreenMode.FullScreen) != 0) problems++;                       // 설치되지 않은 DirectDraw를 요청
+        if ((flags & ScreenMode.Flipping) != 0 && (flags & ScreenMode.FullScreen) == 0) problems++;       // DirectDraw 없이 플리핑
+        if ((flags & ScreenMode.Parallax) != 0 && (flags & ScreenMode.Clouds) == 0) problems++;           // 구름 없이 시차 효과
+        if ((flags & ScreenMode.Animating) != 0 && (flags & ScreenMode.Clouds) == 0) problems++;          // 구름 없이 애니메이션
+        if ((flags & (ScreenMode.FullScreen | ScreenMode.BackBufferDib)) == 0) problems++;                // DirectDraw도 DIB도 없음
         return problems == 0;
     }
 

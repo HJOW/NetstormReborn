@@ -1,7 +1,9 @@
 // 선행 표는 원본 memset의0이며 비활성은 빨강만2.1배 한 제곱 거리다.
 #include "client/ProductionColorMaps.h"
 #include <algorithm>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 BuildProductionColorMaps 함수가 있다.
 namespace netstorm::client {
+// 논리 팔레트에서 생산 버튼의 보통·비활성 색 변환표를 만든다.
 ProductionColorMaps BuildProductionColorMaps(std::span<const std::uint32_t,256> logical) {
     ProductionColorMaps result;std::array<std::array<double,3>,256> rgb{}; // 원본 ColorSort의 정규화 성분이다.
     constexpr double normalize=1.0/255.0; // 실제 원본 double 정규화다.

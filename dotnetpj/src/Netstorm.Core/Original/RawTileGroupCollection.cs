@@ -1,6 +1,7 @@
 // 원본 타일 행별 표시 묶음의 실제 SID 풀과 0단계 공간 해시 수집을 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawTileGroupState, RawTileGroupView, RawTileGroupCollection 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>원본 포인터의 호스트 독립 토큰 기준이다.</summary>

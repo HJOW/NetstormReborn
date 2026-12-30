@@ -3,7 +3,7 @@
 //    후보 SID/타입/좌표(부호 있는 0·NaN 포함), 조회 중 raw·전역 변경 입력으로 실제 PE 에서 실행해 반환 DWORD·Player 조회 횟수와 인자 비트 네 개·최종 raw 슬롯 전체·편집기 값·관계 표 Adler-32 가 같다.
 //    `originalCD`·`original1037` 행은 다른 판본이라 사용하지 않는다.
 //  - 계약: 요청 DWORD 를 유지하며 helper 에는 부호 있는 BYTE 소유자를 전달하는 지형 훅 어댑터, 현재 raw 를 매번 다시 읽음, 필수 Player 경계·관계 표 범위·다른 풀 거부, 주변 순회 바깥 관계 검사 순서.
-//  - 이월: C++ 의 실제 3×3 decoder/미리보기/finder/지형 통합 시험(`canon_permission_pattern_terrain_integration`)은 충돌/미리보기/배치 접두 모듈 이식 뒤 그 단위의 통합 시험에서 다룬다.
+//  - 이월: C++ 의 실제 3×3 decoder/미리보기/finder/지형 통합 시험(`canon_permission_pattern_terrain_integration`)은 canon-placement-integration.test.mjs 가 맡는다.
 // 실제 게임·브라우저 실행이 아니다. (2026-11-09 WB04-E149: 일반 배치 권한 이식과 함께 추가)
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -37,6 +37,7 @@ test('실제 인계할 같은 내부 장치는 정리 뒤 재소유하지 않고
 });
 
 test('캡처와 복원의 현재 +84 네 조합은 같은 장기 DWORD를 조건별로 읽는다',(t)=>{
+    // 하위 두 비트의 네 조합을 모두 시험한다.
     for(let flags=0;flags<4;flags++){
         const s=scene(t),c=s.c,cleanup=s.devices.cleanupWorld;s.state.current[33]=flags&1;c.local.zonePending().value=3;
         s.devices.cleanupWorld=(...args)=>{cleanup(...args);s.state.current[33]=(flags>>>1)&1;c.local.gameTicks().value=41;c.local.sourceType().value=43;};
@@ -46,11 +47,12 @@ test('캡처와 복원의 현재 +84 네 조합은 같은 장기 DWORD를 조건
 });
 
 test('Native 값 경계는 캡처 Zone/현재 token과 정리 뒤 현재 이름만 선택한다',(t)=>{
+    // Zone 대기 값이 0과 5인 두 경우를 확인한다.
     for(const pending of [0,5]){
         const s=scene(t),cleanup=s.devices.cleanupWorld,meta={actual:'명시 외부 source'},token=s.state.current[32];s.request.nativeState=true;s.c.local.zonePending().value=pending;s.command.current=73;
         s.devices.hasMission=()=>assert.fail('Native 앞단은 미션 여부를 읽지 않음');s.devices.cleanupWorld=(reason,source)=>{assert.equal(source,meta);cleanup(reason,source);s.state.current[32]=0xdeadbeef;s.c.subscribers.handle().set(Uint8Array.of(0xc1,0xe9,0));};
         prepareGeneralBattleStartPrefix(s.c,s.request,{meta},s.devices);assert.equal(s.request.storedZone,pending!==0);assert.notEqual(s.request.zoneToken,0xdeadbeef);assert.equal(s.request.zoneToken,pending?token:0);assert.equal(s.request.handle,'\xc1\xe9');assert.ok(s.events.some((entry)=>Array.isArray(entry)&&entry[0]==='bubble'&&entry[2]===0x02000088));
-    } // 이는 값/효과 경계 검사다. 실제 Meta 수신 중 정리/Source 인계는 후속 c1b/c3에서 연결한다.
+    } // 이는 값/효과 경계 검사다. 실제 Meta 수신 중 정리/Source 인계는 다루지 않는다.
 });
 
 test('현재7/중복 캡처/미션 관문 실패는 분모·배경·Player를 변경하지 않는다',(t)=>{
@@ -58,6 +60,7 @@ test('현재7/중복 캡처/미션 관문 실패는 분모·배경·Player를 �
 });
 
 test('정리·CD·명령·음악·World·파일·이름 실패는 각 위치까지의 원문 부분 효과를 유지한다',(t)=>{
+    // 하위 단계를 하나씩 실패시켜 부분 효과를 확인한다.
     for(const selected of ['cleanupWorld','cdPresent','commandGump','startScene','currentWorld','ensureFortFiles','handle']){
         const s=scene(t);if(selected==='handle'){s.request.nativeState=true;s.c.subscribers.handle().fill(65);}else if(selected==='currentWorld')s.devices.currentWorld=()=>({actual:'잔류 World'});else s.devices[selected]=()=>{throw new Error('선택 실패:'+selected);};
         assert.throws(()=>prepareGeneralBattleStartPrefix(s.c,s.request,{},s.devices),selected==='handle'?/NUL/:selected==='currentWorld'?/대여 잔류/:/선택 실패/);assert.ok(s.request.starting);assert.equal(s.c.html.text.background[0],0);assert.equal(s.c.gameplay.camera().denominator().current,23);

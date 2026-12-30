@@ -88,23 +88,36 @@ export class TempleRitualState {
     // 소비 위치마다 현재 값을 읽는다. (2026-11-13 WB04-E365)
     get currentPriestType() { return this.sharedPriestType ? this.sharedPriestType.value : this.priestType; }
 
+    // 공유 상자가 있으면 그 값을, 없으면 지역 값을 룬 TYPE 으로 돌려준다.
     get currentRuneType() { return this.sharedRuneType ? this.sharedRuneType.value : this.runeType; }
 
+    // 현재 boss 전역 값을 공유 상자 또는 지역 값에서 읽는다.
     get currentBoss() { return this.sharedBoss ? this.sharedBoss.value : this.boss; }
 }
 
 // 신전 의식 실행기이다. (2026-11-13 WB04-E365)
 export class RawTempleRitual {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 주변 대상을 검색할 때 쓰는 해시 지도이다.
     #hash;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // TYPE 별 배치 모양 자료를 조회하는 표이다.
     #shapes;
+    // 애시드 울타리가 지도 칸의 점유 상태를 조회하는 저장소이다.
     #spots;
+    // 객체가 차지하는 발자국 영역을 조회하는 협력자이다.
     #footprint;
+    // 도착한 사제의 HP 회복을 처리하는 협력자이다.
     #hitPoints;
+    // 의식 중 실제 하위 요청을 실행하는 동작 묶음이다.
     #actions;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 같은 풀/해시/표 크기를 확인한다(PATCH 효과는 도달한 위치에서 요구). (2026-11-13 WB04-E365)

@@ -4,6 +4,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 사제 이동 요청 앞뒤의 안전 확인이다.

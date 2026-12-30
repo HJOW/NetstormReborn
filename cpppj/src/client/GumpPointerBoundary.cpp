@@ -3,7 +3,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 PrepareGumpPointerBoundary 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Pressed, Queue.
 namespace {
 // 원본은 현재 포인터의 좌표를 얻기 위해 Alt를 폴링하며 language3에서만 Ctrl 상태를 함께 읽는다.
 constexpr std::uint32_t kPointerPoll=0x00120000,kControlPoll=0x00110000,kCombinedLanguage=3;

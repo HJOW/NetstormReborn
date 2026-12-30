@@ -21,9 +21,13 @@ const DIVIDER_FIELDS = ['shape', 'tileWidth', 'tileHeight', 'type', 'frame', 'ba
 class ExplicitStop extends Error {}
 // 정수 하위 DWORD와 부동소수점 원시 비트를 변환한다.
 const number = (text) => Number(text) >>> 0;
+// 노드 순번에 해당하는 원본 메모리 주소를 돌려준다.
 const address = (index) => NODES + index * STRIDE;
+// uint32 비트 패턴을 float32 값으로 바꾼다.
 const float = (bits) => { const data = new DataView(new ArrayBuffer(4)); data.setUint32(0, bits, true); return data.getFloat32(0, true); };
+// float32 값의 uint32 비트 패턴을 돌려준다.
 const bits = (value) => { const data = new DataView(new ArrayBuffer(4)); data.setFloat32(0, value, true); return data.getUint32(0, true); };
+// latin1 문자열의 바이트를 16진 문자열로 바꾼다.
 const hex = (text) => Buffer.from(text, 'latin1').toString('hex');
 
 // 미작성 guard를 보존하며 기본·Uber·divider의 같은 물리 슬롯을 표현한다.
@@ -44,6 +48,7 @@ class Slot {
         } else if (kind === 'd') {
             // divider의 배경·축·제한과 고정 slave 표를 읽는다.
             for (let i = 0; i < DIVIDER_FIELDS.length; i += 1) this.value[DIVIDER_FIELDS[i]] = i === 1 || i === 2 || i >= 7 ? view.getInt32(0xa0 + i * 4, true) : view.getUint32(0xa0 + i * 4, true);
+            // divider 의 slave 표 10쌍을 원시 바이트에서 읽는다.
             for (let i = 0; i < 10; i += 1) this.value.slaves[i] = [view.getUint32(0xcc + i * 8, true), view.getUint32(0xd0 + i * 8, true)];
         }
     }
@@ -56,6 +61,7 @@ class Slot {
         } else if (this.kind === 'd') {
             // divider의 모든 확장 필드와 slave 표를 기록한다.
             for (let i = 0; i < DIVIDER_FIELDS.length; i += 1) view.setUint32(0xa0 + i * 4, this.value[DIVIDER_FIELDS[i]], true);
+            // divider 의 slave 표 10쌍을 원시 바이트에 기록한다.
             for (let i = 0; i < 10; i += 1) { view.setUint32(0xcc + i * 8, this.value.slaves[i][0], true); view.setUint32(0xd0 + i * 8, this.value.slaves[i][1], true); }
         }
         return out;
@@ -73,6 +79,7 @@ class Scene {
         // 전역과 콜백 변경 입력을 원본 순서로 읽는다.
         for (const pair of row[2].split(',')) { const [key, value] = pair.split(':'); this.globals.set(number(key), number(value)); }
         this.scales = row[3].split(',').map(number); this.title = row[4] === '-' ? '' : Buffer.from(row[4], 'hex').toString('latin1'); this.test = number(row[5]); this.stop = row[9]; this.fail = number(row[10]);
+        // 입력에 적힌 시점·대상·값의 부수 효과를 효과 목록에 쌓는다.
         if (row[8]) for (const item of row[8].split(';')) { const [when, target, value] = item.split('/'); this.effects.push({ when, target: number(target), value: number(value) }); }
         this.factory = new GumpCreate(this.create, { node: (token) => this.base(token) }); this.baseDevice(address(1)); this.base(address(1)).flags = 0x801;
         const children = number(row[6]); this.base(address(1)).child = children ? address(2) : 0;
@@ -203,6 +210,7 @@ test('UberRoot 교체: 실제 트리와 삭제 큐가 기존 자식 주소를 �
     let children = 0;
     // 새 루트에서 모든 이전·신규 직계 자식의 실제 부모를 확인한다.
     for (let child = scene.base(current).child; child; child = scene.base(child).next) { assert.equal(scene.base(child).parent, current); children += 1; }
+    // 새 루트의 직계 자식이 10개이고 2~4번 노드의 부모가 새 루트인지 확인한다.
     assert.equal(children, 10); for (let i = 2; i < 5; i += 1) assert.equal(scene.base(address(i)).parent, current);
     assert.equal([...scene.create.entries].filter((value) => value === current).length, 1);
     lifetime.kill(current); lifetime.cleanup(); assert.equal(scene.create.count, 0); assert.equal(scene.create.entries[0], 0);

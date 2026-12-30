@@ -1,3 +1,4 @@
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 MapSpriteFrames 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>저장된 오브젝트와 생성 지면의 클러스터를 본체 셰이프 프레임에 대응시킨다.</summary>
@@ -28,6 +29,7 @@ public static class MapSpriteFrames
         }
         // 같은 원소 그림이면서 전투 조명(lit)용인 클러스터를 후보로 모은다.
         var candidates = new List<int>();
+        // 정의의 클러스터를 돌며 같은 원소 테마의 lit 클러스터를 후보로 모은다.
         for (int i = 0; i < definition.Clusters.Count; i++)
         {
             Cluster cluster = definition.Clusters[i];

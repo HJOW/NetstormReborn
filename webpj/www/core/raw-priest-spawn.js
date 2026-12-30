@@ -23,8 +23,11 @@ const INT_HIGH = 2147483647;
 
 // 사제 생성 처리 중 읽는 전역이다: 다리 타입(005411a0; WORD 쓰기 뒤 표면 알림 대상, 하위 효과가 바꿀 수 있음)과 모든 자리 탐색 실패 때 원본 진단을 요구하는 checking(005e4794 의 전체 DWORD, 실제 값을 빌리는 sharedChecking getter)이다. (2026-11-08 WB04-E68)
 export class PriestSpawnState {
+    // 다리의 TYPE 번호이다.
     bridgeType = 82;
+    // 사제 해방 자리를 찾을 때 배치 검사를 할지 정하는 값이다.
     checkingPlacement = 1;
+    // 공유 저장소의 checking 값을 빌리는 조회값이며 없으면 null 이다.
     sharedChecking = null;
 
     // 실패 시점의 현재 checking 비트를 다시 읽는다(비영만 켜짐). (2026-11-08 WB04-E68)

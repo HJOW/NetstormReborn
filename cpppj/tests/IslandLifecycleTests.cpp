@@ -11,6 +11,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Fixture, Hooks, Replay.
 namespace {
 // 판본마다 기대하는 관찰 행 수다.
 constexpr std::size_t kRowsPerKind=260;
@@ -98,6 +99,7 @@ TEST_CASE(island_lifecycle_real_process_schedules_bridge_falls) {
     types[islandType].flags1=0x28000003;types[islandType].flags2=0x01000000;types[islandType].footX=types[islandType].footY=3;
     // 합성 프레임 표: 번호 1이 K(동서), 2가 A(네 방향)다.
     std::vector<RiftTypeFrames> frames(types.size(),RiftTypeFrames({}));
+    // 다리와 섬 타입들에 합성 프레임 표를 넣는다.
     for (const auto number:{bridgeType,isleType,islandType}) frames[number]=Frames(0);
     // 객체를 직접 배치한다: 가상 표 기록값, 타입, 위치, 프레임, 해시 체인. 할당 직후의 void 상태는 지운다.
     const auto place=[&](std::uint32_t type,float x,float y,std::uint32_t frame,int level,std::uint8_t state) {

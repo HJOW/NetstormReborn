@@ -27,6 +27,7 @@ def run(stage, out, language):
         if shops != {name: STAGES['rules']['workshopLevels'].get(name, 1) - 1 for name in stage['workshops']}: problems.append(f'워크샾 레벨 {shops}')
         # 첫 카운트다운 180초(7,200프레임)를 기다린 뒤 첫 적이 가려진 구역을 벗어날 때까지 본다.
         game.wait(7300); seen = []
+        # 적이 가려진 구역 밖으로 나올 때까지 100프레임씩 지켜본다.
         for _ in range(20):
             game.wait(100); seen = [item for item in json.loads(game.call('netstorm_view', relation='enemy', limit=1000))['objects'] if item.get('mobile')]
             if any(item['cellY'] > stage['hiddenRows'] + 2 for item in seen): break
@@ -36,5 +37,6 @@ def run(stage, out, language):
 
 
 if __name__ == '__main__':
+    # 모든 스테이지를 점검해 문제 목록을 모으고 결과를 종료 코드로 알린다.
     failed = [problem for stage in STAGES['stages'] for problem in run(stage, sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else 'korean')]
     print('문제', failed); sys.exit(bool(failed))

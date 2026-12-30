@@ -2,6 +2,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 창과 단추 같은 화면 요소의 네임스페이스다. 이 파일에는 GumpButtonTreeHooks, GumpButtonTree 형식이 있다.
 namespace Netstorm.Client.Gump;
 
 /// <summary>실제 호스트가 버튼 트리에 공급하는 현재 입력·시계·출력 효과다.</summary>

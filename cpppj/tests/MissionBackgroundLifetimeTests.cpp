@@ -14,6 +14,7 @@
 namespace { //실제 게임 계산과 구분된 외부 장치/관측만 공급한다.
 using namespace netstorm::client;
 using namespace netstorm::o;
+// 미션 배경 수명 검사에서 Session보다 오래 살아야 하는 장치를 보관한다.
 struct BackgroundStateDevices {
     SoundList names{OriginalEdition::Patch1078}; // 모든 Session보다 오래 사는 실제 소리 이름표다.
     std::array<std::uint8_t,4> you{'Y','o','u',0}; // GUI 없는 명시 번역 입력이다.

@@ -29,6 +29,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 원문과 같은 외부 경계 입력만 공급하며 요청/수신 분기는 제품 몸체가 실행하는 장면이다. (2026-11-08 WB04-E93)
 class DropScene {
+    // Cast/Drop 시험에 쓰는 풀·타입 표·내용물 검색 상태·전역을 준비한다.
     constructor() {
         this.pool = new SidPool(24000);
         this.types = Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0 }));

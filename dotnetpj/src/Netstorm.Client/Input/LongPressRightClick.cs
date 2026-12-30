@@ -4,6 +4,7 @@
 // 공통 계약: docs/long-press-right-click-20261206.md 2.4절.
 using System.Globalization;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 LongPressSurface, LongPressReason, LongPressFacts 등 형식이 있다.
 namespace Netstorm.Client.Input;
 
 // 왼쪽 누름 아래에 무엇이 있는지를 구별한다.
@@ -126,6 +127,7 @@ public static class LongPress
         // 선택지에 정확히 일치하는 값만 인정한다. 500의 배수가 아니거나 범위 밖이면 기본값이다.
         if (configured.HasValue)
         {
+            // 설정값이 허용 선택지 중 하나면 그 값을 돌려준다.
             foreach (int choice in MsChoices)
             {
                 if (choice == configured.Value) return choice;
@@ -141,6 +143,7 @@ public static class LongPress
     {
         // 원문 ReadInt의 반환은 존재 여부가 아니라 값 변경 여부이므로 문자열 전체를 별도로 해석한다.
         if (configured.Length == 0) return null;
+        // 설정 문자열이 숫자로만 이루어졌는지 검사한다.
         foreach (char c in configured)
         {
             if (c < '0' || c > '9') return null;
@@ -160,6 +163,7 @@ public static class LongPress
         string digits = lower.Substring(prefix.Length, lower.Length - prefix.Length - 1);
         // 선행 0과 지나치게 긴 값을 거부한다.
         if (digits.Length == 0 || digits.Length > 6 || (digits.Length > 1 && digits[0] == '0')) return null;
+        // 명령 인수의 모든 글자가 숫자인지 검사한다.
         foreach (char c in digits)
         {
             if (c < '0' || c > '9') return null;
@@ -189,6 +193,7 @@ public static class LongPress
         int? value = ParseCommandNumber(target, MsTargetPrefix);
         if (value.HasValue)
         {
+            // 해석한 값이 허용 선택지에 있을 때만 그 값을 돌려준다.
             foreach (int choice in MsChoices)
             {
                 if (choice == value.Value) return value;
@@ -254,9 +259,13 @@ public sealed class LongPressTracker
     // 상태다. Idle 대기, Passed 왼쪽 누름이 이미 전달됨, Pending 보류 중, Fired 오른쪽으로 바꿈(왼쪽 뗌 삼킴 대기).
     private enum State : byte
     {
+        /// <summary>왼쪽 버튼을 누르지 않은 대기 상태다.</summary>
         Idle = 0,
+        /// <summary>누름을 그대로 통과시킨 상태다.</summary>
         Passed = 1,
+        /// <summary>길게 누를지 지켜보며 누름을 보류한 상태다.</summary>
         Pending = 2,
+        /// <summary>길게 누른 것으로 판정해 오른쪽 클릭을 낸 상태다.</summary>
         Fired = 3,
     }
 

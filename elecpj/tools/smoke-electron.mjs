@@ -27,7 +27,9 @@ fs.mkdirSync(output, { recursive: true });
 
 // APPDATA 바로 아래의 새 앱 폴더를 관찰한다. 기존 다른 프로그램의 파일은 변경하지 않는다.
 function appDataFolders() { return process.env.APPDATA ? fs.readdirSync(process.env.APPDATA).sort() : []; }
+// 실행 전 APPDATA의 폴더 목록으로, 실행 후 새 폴더가 생겼는지 비교하는 기준이다.
 const foldersBefore = appDataFolders();
+// 검사 중 실행한 Electron 앱과 페이지의 참조다.
 let application, page;
 
 // 게임이 제공한 단추 좌표를 실제 마우스 입력으로 누른다. 게임 상태/승패를 직접 바꾸지 않는다.

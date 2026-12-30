@@ -3,6 +3,7 @@
 #include "client/RawCampaignMotionBindings.h"
 #include <cmath>
 
+// 이 파일 안에서만 쓰는 도우미다: MotionScene.
 namespace {
 // 현재 공유 시계/원본 타입/명령/도착 상태를 단일 설치 장면에 연결한다.
 struct MotionScene {
@@ -68,6 +69,7 @@ struct MotionScene {
         effects.path.retarget=InstallForbidden<void,RawPathRuntime&,Sid>();
         motion=std::make_unique<RawCampaignMotionBindings>(install.world,*install.priests,*install.islands,*install.contained,*anchor,
             install.hp,install.metadata.frames,state,start,process,std::move(effects));
+        // 경로 프로세스의 Form 전송을 검사 헤더와 패킷에 연결해 전송 횟수를 세고 자산 전송과 합친다.
         auto pathTransmit=motion->Paths().Transmission(header,packet,[this](std::int32_t length) { CHECK(length>0 && static_cast<std::size_t>(length)<=packet.size());++transmissions; });
         install.core.processes.SetFormTransmit(install.assetBindings->Transmission(std::move(pathTransmit)));
     }

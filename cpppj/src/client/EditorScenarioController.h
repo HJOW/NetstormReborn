@@ -15,6 +15,7 @@ constexpr bool IsEditorScenarioCommand(std::uint32_t code) { return code>=kEdito
 struct EditorScenarioRow { std::string label;std::uint32_t command{},parameter{};bool enabled{true}; }; // label/code/인자는 순서대로 같은 Gump에 전달한다.
 // 고정 필드 ID는 페이지가 바뀌어도 다른 키를 가리키지 않는다.
 struct EditorScenarioEditRequest { std::string key,title,initial;std::int32_t maximum{512};bool multiline{}; }; // initial은 UTF-8이며 maximum은 NUL 포함 BYTE 상한이다.
+// 편집기 시나리오 패널의 페이지 이동, 편집, 저장, 취소를 관리하는 클래스이다.
 class EditorScenarioController {
 public:
     EditorScenarioController(std::shared_ptr<EditorScenarioFiles> files,std::string map,EditorScenarioContext context); // 현재 맵 문서만 열고 보류 변경을 소유한다.

@@ -4,6 +4,7 @@ using Netstorm.Client;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ClientHostGame 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // Guide Init의 실제 Game 분배 부모다. 2026-12-07 H-1f3b2에서 추가됐다.
@@ -19,7 +20,7 @@ public sealed partial class ClientHostGame
     /// RequestFort→Header) 순서를 `HostTutorialInitialization`으로 잇는다. 가격 공개는 자산 적재 때
     /// 이미 연결했고(`HostAssetTables`), get/set은 `GuideMissionOwner`가 소유하므로 여기서는 실제
     /// 저장소·옵션·제한·Fort 이름·요청·기술 표 장치만 공급한다. `RequestFort`는 실제 다음 State에 7을
-    /// 예약하고 지연 Fort/Zone 이미지를 보관한다. Start 단계는 H-1f3b3b에서 잇는다.
+    /// 예약하고 지연 Fort/Zone 이미지를 보관한다.
     /// </remarks>
     public void InitializeNativeGuideMission()
     {
@@ -35,8 +36,8 @@ public sealed partial class ClientHostGame
         _nativeGuideFortRequest = init.Request ?? throw new InvalidOperationException("Guide Init의 실제 Fort 요청 누락");
     }
 
-    /// <summary>실제 Game 소유 Guide의 가상 단계를 원문 순서로 실행한다. Init(1)·TellGlobal(2)·Start(3)까지 연결하고 단계 4의 실제 프레임은 R6에서 잇는다.</summary>
-    /// <param name="sequence">실행할 가상 단계 번호다. 0~3을 연결했다.</param>
+    /// <summary>실제 Game 소유 Guide의 가상 단계를 원문 순서로 실행한다. Init(1)·TellGlobal(2)·Start(3)을 처리한다.</summary>
+    /// <param name="sequence">실행할 가상 단계 번호다. 0~3을 받는다.</param>
     /// <remarks>
     /// 사용법은 Begin 뒤 호출한다. 원문 `RawMissionGuide`의 단계 분배(`MissionLifecycle.RunTutorialStage`)를
     /// 같은 순서로 잇는다. TellGlobal은 실제 메뉴 Tell("init" 섹션)로 알리고 Start는 `StartOwnedNativeMission`

@@ -18,6 +18,7 @@ public sealed class GumpWidePanelTests
     {
         var raw = new List<byte>(new byte[76]);
         // 리틀 엔디언으로 머리말 칸 하나를 쓴다.
+        // 원시 모양 파일 바이트의 지정 위치에 값을 리틀 엔디언으로 size바이트 쓴다.
         void Put(int offset, int value, int size = 4) { for (int i = 0; i < size; i++) raw[offset + i] = (byte)(value >> (i * 8)); }
         Put(0, 0x30312e31); Put(4, 1); Put(8, 52); Put(40, width + 1, 2); Put(42, height + 1, 2);
         Put(52, height - 1, 2); Put(54, width - 1, 2); Put(68, width - 1); Put(72, height - 1);
@@ -58,6 +59,7 @@ public sealed class GumpWidePanelTests
         byte[] pixels = Paint(assets, 80, 1080, region, new(0, 26, 80, 1080), GumpBackgroundFlags.Texture | GumpBackgroundFlags.Bright);
         // 클립 안은 밝은 색 표(+10)의 본문 행이고 밖은 처음 값이다.
         for (int y = 0; y < 1080; y++)
+            // 각 행의 왼쪽 80픽셀을 돌며 다시 그린 영역만 색이 바뀌었는지 확인한다.
             for (int x = 0; x < 80; x++)
                 Assert.Equal(x is >= 3 and < 77 && y is >= 780 and < 805 ? Color(y - 749, 25) + 10 : 55, pixels[y * 80 + x]);
     }

@@ -99,6 +99,7 @@ public static class RawWorldObjectMenuSlots
     /// <summary>현재 raw VT값을 대응표에서 직접 찾는다. 지원 목록 밖은 임의 base 메뉴로 바꾸지 않고 거부한다.</summary>
     public static WorldObjectMenuSlot ForVtable(uint vtable)
     {
+        // 표에서 VT 주소가 같은 객체 메뉴 항목을 찾는다.
         foreach (var slot in Slots)
             if (slot.Vtable == vtable) return slot;
         throw new ArgumentOutOfRangeException(nameof(vtable), "현재 객체메뉴 VT 미등록");

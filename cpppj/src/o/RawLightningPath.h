@@ -4,6 +4,7 @@
 #include "o/SpStore.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 LightningParticle, LightningParticles, LightningPathFields 등 형식이 있다.
 namespace netstorm::o {
 // 원본24BYTE 빔 입자다. 이전 입자 포인터는 같은 고정 저장소의 index+1 토큰으로 표현한다.
 struct LightningParticle {

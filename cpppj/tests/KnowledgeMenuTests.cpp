@@ -4,6 +4,7 @@
 #include "client/ScriptCommand.h"
 #include <map>
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: KnowledgeScene.
 namespace {
 // 실제 PE와 같은 명시 타입·내용물/제외·번역/GUI 입력이며 기대값은 fixture에서만 읽는다.
 struct KnowledgeScene {

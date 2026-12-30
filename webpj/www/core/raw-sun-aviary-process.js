@@ -79,6 +79,7 @@ function setTime(fields, now, delay) {
 
 // 생성자가 쓰지 않는 padding 과 비서버 상태도 caller 입력으로 보존하는 48바이트 이미지이다. (2026-11-13 WB04-E353)
 export class SunAviaryProcessFields {
+    // padding 까지 보존하는 48바이트 생산 상태 저장소를 만든다.
     constructor() {
         // 실제 outer0/inner+20 의 48바이트 이미지이다.
         this.bytes = new Uint8Array(0x30);
@@ -89,6 +90,7 @@ export class SunAviaryProcessFields {
 
     // outer+10 의 다음 프레임 시각(raw double)이다.
     get time() {
+        // 다음 프레임 시각의 8바이트를 임시 버퍼에 옮긴다.
         for (let index = 0; index < 8; index += 1) SCRATCH.setUint8(index, this.bytes[TIME + index]);
         return SCRATCH.getFloat64(0, true);
     }
@@ -108,8 +110,11 @@ export class SunAviaryProcessFields {
 
 // 부모 계산을 원본 raw 저장소에서 수행하며 서로 다른 월드의 사본을 만들지 않는 훨리베이스 로직이다. (2026-11-13 WB04-E353)
 export class RawSunAviaryProcess {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // PATCH 와 현재 전역 수명을 확인한다. (2026-11-13 WB04-E353)
@@ -297,7 +302,9 @@ export class RawSunAviaryProcess {
 
 // 원본 inner Baseprocess 를 실제 Kernel 수명과 연결한다. (2026-11-13 WB04-E353)
 export class SunAviaryProcess extends SquidProcess {
+    // 만료 처리와 대상 목록을 실행하는 주문 효과 로직이다.
     #logic;
+    // 이 프로세스의 Kernel 57 현재 필드 저장소이다.
     #fields;
 
     // 이미 초기화한 원문 필드 소유권을 받는다. (2026-11-13 WB04-E353)

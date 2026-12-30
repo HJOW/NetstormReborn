@@ -3,6 +3,7 @@
 #include "o/RawCarrierChoice.h"
 #include <iostream>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CarrierChoiceScene.
 namespace {
 // 명시 입력과 실제 상태 DWORD를 읽는다.
 std::vector<std::uint32_t> ChoiceNumbers(std::string_view text) {

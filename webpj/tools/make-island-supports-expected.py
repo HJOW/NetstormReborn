@@ -50,6 +50,7 @@ def load_order(data, catalog, patterns, name):
     owner_of = {}
     # 영역 레코드를 번호순으로 놓는다. 나중에 놓은 영역이 겹친 청크를 차지한다.
     if len(territory) >= territory_tool.TERRITORY_COUNT * territory_tool.RECORD_BYTES:
+        # 영역 레코드를 번호순으로 읽어 유효한 것만 배치한다.
         for index in range(territory_tool.TERRITORY_COUNT):
             shape_byte, flags, position = territory[index * 6:index * 6 + 3]
             if not (flags & 1) or (flags & 2):
@@ -57,6 +58,7 @@ def load_order(data, catalog, patterns, name):
             if shape_byte >> 6:
                 raise AssertionError("%s: 회전된 영역은 독립 계산이 다루지 않는다" % name)
             pattern = patterns[shape_byte & 0x3F]
+            # 패턴의 빈 칸이 아닌 칸마다 월드 좌표를 계산한다.
             for cell, side in enumerate(pattern["Cells"]):
                 if side == ".":
                     continue
@@ -67,8 +69,10 @@ def load_order(data, catalog, patterns, name):
     chaff = named.get("Chaff", b"")
     # Chaff: 청크 i 는 월드 청크 (i % 16, i ÷ 16) 이다.
     if len(chaff) > 1:
+        # Chaff 청크를 순서대로 돌며 청크 번호로 월드 위치를 구한다.
         for index, chunk in enumerate(fortpy.read_chunks(chaff, conv, catalog)[1]):
             cx, cy = index % territory_tool.MAP_SIDE, index // territory_tool.MAP_SIDE
+            # 청크의 오브젝트를 월드 좌표와 영역 -1 로 목록에 넣는다.
             for obj in chunk:
                 ordered.append((cx * 16 + obj.cell[0], cy * 16 + obj.cell[1], obj, -1))
     # 영역마다 저장된 청크 레코드를 놓인 청크(y 바깥, x 안쪽) 순서에 짝짓는다.
@@ -76,7 +80,9 @@ def load_order(data, catalog, patterns, name):
         section = named.get("Terr%02d" % index, b"")
         stored = fortpy.read_chunks(section, conv, catalog)[1] if len(section) > 1 else []
         chunks = [(x, y) for y in range(territory_tool.MAP_SIDE) for x in range(territory_tool.MAP_SIDE) if owner_of.get((x, y)) == index]
+        # 놓인 청크와 저장 레코드를 순서대로 짝지어 처리한다.
         for (cx, cy), chunk in zip(chunks, stored):
+            # 저장된 청크의 오브젝트를 영역 번호와 함께 목록에 넣는다.
             for obj in chunk:
                 ordered.append((cx * 16 + obj.cell[0], cy * 16 + obj.cell[1], obj, index))
     return ordered

@@ -70,6 +70,7 @@ public sealed class KeepIslandTests
     [Fact]
     public void EnemiesComeSlowlyWithARestEveryTen()
     {
+        // 적 묶음들의 등장 시각(초)을 셋째 자리까지 반올림해 돌려준다.
         double[] Times(params KeepIslandGroup[] groups) => [.. KeepIslandWaves.SpawnList(groups, Data.Rules.Spawn).Select(item => Math.Round(item.At, 3))];
         double[] long21 = Times(Group("bulf", 21)); Assert.Equal([0, 1.5, 13.5, 16, 29.5, 32], new[] { 0, 1, 9, 10, 19, 20 }.Select(index => long21[index]));
         Assert.Equal([0, 0.6], Times(Group("bulf", 1), Group("sunWalker", 1))); Assert.Equal([0, 0], Times(Group("bulf", 1), Group("sunWalker", 1) with { Path = 1 }));
@@ -94,6 +95,7 @@ public sealed class KeepIslandTests
             Assert.Matches("1.*10.*\n", wait); Assert.Contains("3:00", wait); Assert.Matches("2.*10.*\n", fight); Assert.EndsWith("7", fight.TrimEnd('.')); Assert.DoesNotContain('%', wait + fight);
             Assert.Equal("", KeepIslandText.Status(new(KeepIslandPhase.Won, 10, 10, 0, 0), key => texts[key]));
             Assert.NotEqual("", texts[KeepIslandText.NextWaveKey]); Assert.False(texts.ContainsKey("$Checked"));
+            // 스테이지 1~6의 안내문에 플레이 시간과 처치 수 자리표시가 있는지 확인한다.
             for (int number = 1; number <= 6; number++)
             {
                 string body = File.ReadAllText(Path.Combine(Assets, language, $"KeepIsland{number}.{language}"));
@@ -112,6 +114,7 @@ public sealed class KeepIslandTests
         string[] technology = Data.Technology(types).Split(';');
         Assert.DoesNotContain("rainFence", technology); Assert.DoesNotContain("rainWalker", technology); Assert.Contains("thunderFence", technology); Assert.Contains("bulf", technology);
         KeepIslandStage stage = Data.Stages[0]; byte[] world = KeepIslandStages.WorldFort(startup.Files.TryReadAllBytes("d/FWOS9.fort"), stage);
+        // 요새 파일의 앞 6개 구획 길이를 건너뛰어 섬 기록 위치를 구한다.
         int position = 2; for (int section = 0; section < 6; section++) position += world[position] | world[position + 1] << 8;
         Assert.Equal([(byte)(stage.Island.Pattern | stage.Island.Rotation << 6), 1, (byte)(stage.Island.Row - 1 << 4 | stage.Island.Column - 1), (byte)stage.Island.Seed, 0, 0], world.AsSpan(position + 2, 6).ToArray());
         byte[] script = File.ReadAllBytes(Path.Combine(Assets, "korean", "KeepIsland1.korean"));
@@ -185,6 +188,7 @@ public sealed class KeepIslandTests
         foreach (KeepIslandStage stage in Data.Stages)
         {
             var stand = new Stand(stage); HashSet<(int X, int Y)> cells = [.. KeepIslandWorld.Cells(stage.Paths).Concat(stage.Stubs).Select(cell => (cell.X, cell.Y))];
+            // 모든 다리 조각의 연결 방향이 이웃 다리 칸과 일치하는지 확인한다.
             foreach (int sid in stand.World.Bridges)
             {
                 ReadOnlySpan<byte> raw = stand.Pool.Slot(sid); int x = (int)BinaryPrimitives.ReadSingleLittleEndian(raw[14..]), y = (int)BinaryPrimitives.ReadSingleLittleEndian(raw[18..]);
@@ -266,6 +270,7 @@ public sealed class KeepIslandTests
     [Fact]
     public void GameMenuShowsNextWaveOnlyInThisCampaign()
     {
+        // 다음 웨이브 값을 주고 게임 메뉴를 열어 만들어진 행 목록을 돌려준다.
         List<string> Rows((string, string, bool)? wave)
         {
             var rows = new List<string>();

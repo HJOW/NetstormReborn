@@ -26,6 +26,7 @@ const hexBytes = (hex) => Uint8Array.from(hex.match(/../g) ?? [], (pair) => Numb
 
 // little endian 정확히 4BYTE 를 읽고 쓴다(이웃 필드는 건드리지 않음). (2026-11-11 WB04-E307)
 const read = (bytes, at) => (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)) >>> 0;
+// bytes 의 at 위치에 32비트 값을 little endian 4바이트로 쓴다.
 function write(bytes, at, value) {
     // 낮은 BYTE 부터 네 개를 쓴다.
     for (let byte = 0; byte < 4; byte += 1) bytes[at + byte] = (value >>> (8 * byte)) & 0xff;
@@ -57,6 +58,7 @@ test('연결 정리: 원본 580행의 전체 표·노드·효과열·중단 pref
             globals.transceivers[index] = read(bytes, index * 4);
             globals.buffers[index] = read(bytes, 88 + index * 4);
         }
+        // 입력 바이트의 176 위치부터 pending 표 32칸을 읽어 전역에 채운다.
         for (let index = 0; index < 32; index += 1) globals.pending[index] = read(bytes, 176 + index * 4);
         // 정리 대상과 보존해야 할 현재 sender/두 시각을 같은 실제 필드에 입력한다.
         nodes.forEach((node, index) => {
@@ -75,6 +77,7 @@ test('연결 정리: 원본 580행의 전체 표·노드·효과열·중단 pref
                 return nodes[(token - NODES) / NODE_STRIDE];
             },
         };
+        // 정리 중 불리는 장치 호출을 문자열로 기록하고 변이 행이면 상태를 바꾸는 함수이다.
         const effect = (kind, token) => {
             if (calls) calls += ';';
             calls += `${kind}:${token}`;
@@ -114,6 +117,7 @@ test('연결 정리: 원본 580행의 전체 표·노드·효과열·중단 pref
             write(bytes, index * 4, globals.transceivers[index]);
             write(bytes, 88 + index * 4, globals.buffers[index]);
         }
+        // 실행 뒤 pending 32칸을 입력 바이트에 되써 기대 출력과 비교할 수 있게 한다.
         for (let index = 0; index < 32; index += 1) write(bytes, 176 + index * 4, globals.pending[index]);
         write(bytes, 304, globals.synchronization.value);
         write(bytes, 308, globals.pendingCount.value);
@@ -163,6 +167,7 @@ test('연결 정리: 장기 표 묶음의 칸 수와 초기값', () => {
     const globals = createConnectionCleanupGlobals();
     assert.deepEqual([globals.transceivers.length, globals.buffers.length, globals.pending.length], [22, 22, 32]);
     assert.deepEqual([globals.synchronization.value, globals.pendingCount.value], [0, 0]);
+    // 연결·버퍼·pending 표가 모두 0 으로 비워졌는지 확인한다.
     for (const table of [globals.transceivers, globals.buffers, globals.pending]) assert.ok(table.every((value) => value === 0));
 });
 

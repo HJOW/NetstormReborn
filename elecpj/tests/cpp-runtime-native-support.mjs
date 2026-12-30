@@ -12,7 +12,7 @@ const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-f
 // scope.after는 생성 역순 반납을 모으며 client는 검증된 E2199 입력의 고유 역할/owner다. Clock·난수·성공 상태는 쓰지 않는다.
 export function attachCppRuntimeNativeScene(scope, app, client, devices = {}) {
     const index = client.owner - 1; if (!Number.isInteger(index) || index < 0 || index > 2) throw new Error('C++ 시작의 실제 owner 범위');
-    const startupStateCheck = devices.startupStateCheck ?? 0; // E2199 이관 cfg는0이며 새 격리 실행은 해당 실행의 실제 초기 옵션을 명시한다.
+    const startupStateCheck = devices.startupStateCheck ?? 0; // 이관 cfg(E2199)는0이며 새 격리 실행은 해당 실행의 실제 초기 옵션을 명시한다.
     if (![0, 1].includes(startupStateCheck)) throw new TypeError('C++ 시작 복구 확인 옵션은 실제0/1이어야 합니다.');
     attachNetstormEditorClientScene(scope, app, { width: 1024, height: 768 });
     // 원래 수집기의 --set과 해당 실행의 초기 cfg다. 전투 뒤 저장 cfg를 부팅 상태로 대입하지 않는다.

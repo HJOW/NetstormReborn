@@ -11,6 +11,7 @@
 #include <chrono>
 #include <stdexcept>
 
+// 이 파일 안에서만 쓰는 도우미다: TemporaryDirectory.
 namespace {
 // 잘린 자료가 정상 경로로 받아들여지지 않는지 확인한다.
 template<class Function> bool Throws(Function function) { try { function(); } catch (const std::exception&) { return true; } return false; }
@@ -34,6 +35,7 @@ std::filesystem::path MenuTemporaryRoot() {
     auto root=std::filesystem::weakly_canonical(std::filesystem::temp_directory_path());
     if (root.filename().empty() && root!=root.root_path()) root=root.parent_path();return root;
 }
+// 검사용 임시 폴더의 생성과 반납을 수명으로 관리한다.
 struct TemporaryDirectory {
     const std::filesystem::path parent; // 생성/반납이 같은 실제 임시 부모를 검증하도록 수명 동안 보존한다.
     // path: 경로. 입력 구성 또는 실행 결과 대조에 사용한다.

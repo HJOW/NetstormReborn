@@ -2,6 +2,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Net;
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 0x6d 장치 수명이다. 2026-12-02 H-1f1b21b2에서 추가됐다.
@@ -63,7 +64,9 @@ public sealed partial class HostSession
         if (storage.Types.Count != OriginalConstructors.TypeCount || definitions.Count + 70 > storage.Types.Count) throw new ArgumentException("기도 설치의 실제 188TYPE/정의 범위 오류", nameof(definitions));
         if (!owner.MatchesRandom(Game)) throw new ArgumentException("기도 설치의 같은 실제 Client/건설 owner 필요", nameof(owner));
         var types = new List<PriestPrayerType>(OriginalConstructors.TypeCount);
+        // 전체 TYPE 수만큼 빈 기도 속성을 만든다.
         for (int index = 0; index < OriginalConstructors.TypeCount; index++) types.Add(new());
+        // 정의 블록마다 기도 시간과 기본 프레임 등 속성을 70번대 TYPE에 채운다.
         for (int block = 0; block < definitions.Count; block++)
         {
             RiftTypeDefinition definition = definitions[block];

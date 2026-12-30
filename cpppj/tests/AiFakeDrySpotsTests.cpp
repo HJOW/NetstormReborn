@@ -5,6 +5,7 @@
 #include <limits>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FakeDryScene.
 namespace {
 // 실제 본체/12바이트 목록과 기존 실제 Add/Remove/Seed를 같은 저장소에서 사용한다.
 struct FakeDryScene {

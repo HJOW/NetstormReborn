@@ -8,6 +8,7 @@
 #include <stdexcept>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: DeckReleaseScene.
 namespace {
 using namespace netstorm::o;
 // 이번 검사에서 선택하지 않는 실제 Player 생성/공간 자식은 성공값으로 대체하지 않는다.

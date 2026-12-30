@@ -1,6 +1,7 @@
 // 같은 실제 Session checkpoint 앞에 기본 이름 선택을 연결하고 기존 파일/월드까지 이어지는지 확인한다.
 #include "client/FortCurrentNameDevices.h"
 
+// 기본 새 맵 이름 선택이 실제 Session에서 기존 파일 checkpoint까지 이어지는지 검사한다.
 TEST_CASE(EditorDefaultName_ActualSessionContinuesIntoExistingCheckpoint) {
     WithEditorInstallSession([](RawCampaignSession& session,Client& client,const auto& checkpoint,EditorFiles& work) {
         auto effects=checkpoint;std::string current,pending;std::size_t defaults{},paths{};client.Configuration().Set("newFort","Checkpoint385");

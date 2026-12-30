@@ -5,7 +5,7 @@ using Netstorm.Core.Original;
 namespace Netstorm.Tests; // Gump 트리 좌표/수집의 원본 관측과 저장소 공유 계약을 검증한다.
 
 /// <summary>원본 PE의 위치·경계·수집 결과/전체 출력/캐시/투영 순서를 대조한다.
-/// 근거: cpppj/tests/GumpCollectionTests.cpp. 공통 Draw 분배 통합은 R5에서 잇는다.</summary>
+/// 근거: cpppj/tests/GumpCollectionTests.cpp.</summary>
 public sealed class GumpCollectionTests
 {
     /// <summary>판본마다389행을 재생하며 top-level next 보관과 child next 재조회도 함께 대조한다.</summary>

@@ -7,6 +7,7 @@
 #include <string>
 #include <variant>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MenuGumpConstructionEntry, MenuGumpWidgetState, MenuGumpObjectForm 등 형식이 있다.
 namespace netstorm::client {
 // 원본 varargs의 문자열/자식 포인터와 조건부 DWORD 입력을 호스트 값으로 표현한다.
 // flags의 1/80/100이 command/parameter/condition을 소비하며 조건 false에서도 명령/인자 쓰기는 수행한다.
@@ -69,6 +70,7 @@ public:
     // 004644e0/CD 00492f80의 Form 경계 뒤 +40 flags/+24 object/+28 풀 인덱스를 같은 기본 노드에 쓴다.
     void Reference(std::uint32_t token,std::uint32_t object) const; //4644e0의 같은 Form 연결만 먼저 실행한다.
     void SetIdle(std::uint32_t token,bool enabled) const; // 같은 공통 idle 등록표를 사용한다.
+    // 객체를 지정 위치에 표시하는 자식을 만들어 부모에 부착한다.
     void AttachObject(std::uint32_t token,std::uint32_t object,float x,float y,std::uint32_t parent,std::uint32_t mode) const;
     // 00476ec0/00476f40/CD 00451650/004533a0: 파생 표/개수 감소→선택 통지→40개 조각 역순 Clear→기본 scalar다.
     // 자식 장식/제목 삭제는 기존 GumpLifetime::Destroy의 자식 우선 순서를 따른다.
@@ -76,8 +78,11 @@ public:
 private:
     // 동일 기본/파생 저장소와 실제 사용 항목/스택 칸을 조회한다.
     MenuGumpNode& Node(std::uint32_t token) const;
+    // token에 해당하는 기본 Gump 생성 노드를 돌려준다.
     GumpCreateNode& Base(std::uint32_t token) const;
+    // token 메뉴의 index번째 항목을 돌려준다.
     MenuGumpItem& Item(std::uint32_t token,std::uint32_t index) const;
+    // 현재 메뉴 스택의 위치 번호를 돌려준다.
     std::size_t Index() const;
     // 생성자 입력 하나를 처리한다. 명령/인자는 조건 검사보다 먼저 쓰고 자식은 앞 항목에 연결한다.
     void Entry(std::uint32_t token,const MenuGumpConstructionEntry& entry) const;

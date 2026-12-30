@@ -32,6 +32,7 @@ public static class ClientMetaCoreWeight
 
             // 불일치 뒤 현재 개수를 다시 조회하며 첫 일치에서 끝난다.
             int kinds = (count ?? throw new InvalidOperationException("Core 기술 합계의 실제 개수 미연결"))();
+            // 보유한 Core 종류를 차례로 조회해 지정한 기술 비트와 처음 일치하는 항목을 찾는다.
             for (int index = 0; index < kinds; index++)
             {
                 (int actualBit, int level) = (type ?? throw new InvalidOperationException("Core 기술 합계의 실제 TYPE 미연결"))(index);

@@ -28,6 +28,7 @@ function makeNativeApp() {
     return app;
 }
 
+// app이 가진 표면 저장소를 해제한다.
 function dispose(app) { app._surfaceStorage.dispose(); }
 
 // 같은 stub Session·pin으로 팩토리 결선을 검증한다. (2026-12-09 WB04-E1846)

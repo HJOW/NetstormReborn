@@ -34,6 +34,7 @@ class Devices {
         this.sid = word(row[1]); this.raw.set(Buffer.from(row[4], 'hex')); this.devices[0] = word(row[5]); this.devices[1] = word(row[6]);
         // 원문 전역10DWORD와 네 가상 응답 입력을 고정 순서로 배치한다.
         for (let index = 0; index < 10; index++) this.globals[index] = word(row[7 + index]);
+        // 관측 행에서 네 가상 응답 값을 읽어 장치 입력에 넣는다.
         for (let index = 2; index < 6; index++) this.devices[index] = word(row[15 + index]);
         this.initializeStream(row, 21);
     }

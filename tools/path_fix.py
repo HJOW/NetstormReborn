@@ -105,6 +105,7 @@ def recover(apply=False):
     active = {name for name in templates if references[name].intersection(hashes)}  # 실제 장부의 의존 관계가 있는 텍스트만 반복 계산한다.
     seen = set()  # 같은 SHA 상태가 반복되면 추가 파일 쓰기 전에 순환을 보고한다.
     print('SHA 의존 파일', len(active), '전체 텍스트', len(templates), flush=True)
+    # SHA 참조를 반복 갱신해 값이 수렴할 때까지 계산한다.
     for iteration in range(256):
         following = dict(hashes)
         # 각 파일의 두 기준 SHA가 동일한 최종 원문을 가리키도록 계산한다.
@@ -132,6 +133,7 @@ def recover(apply=False):
     # 쓰기 전에 최종 원문을 짧은 객체파일과 대응표에 기록해 재중단에도 계산결과를 보존한다.
     cache_dir = ROOT / 'extracted/path-cache'  # 소스/이력 안에 이력을 다시 복사하지 않는 임시 복구 저장소다.
     cache_dir.mkdir(parents=True, exist_ok=True)
+    # 각 항목의 변경 뒤 SHA를 새 본문이나 현재 파일에서 구한다.
     for previous, entry in entries.items():
         body = output.get(previous)
         target = ROOT / entry['target']
@@ -184,12 +186,16 @@ def finish(record):
 
 # 중단된 한 번의 이관 마감에만 사용하며 기존 대응표가 있으면 재실행을 거부한다.
 if __name__ == '__main__':
+    # --verify 옵션을 받는 명령줄 해석기를 만든다.
     parser = argparse.ArgumentParser(description=__doc__)
+    # 명령행의 실행 방식 옵션 중 하나만 고르게 한다.
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--apply', action='store_true')
     mode.add_argument('--resume', action='store_true')
+    # 명령줄을 해석해 감사와 생성 중 하나를 고를 인수를 얻는다.
     arguments = parser.parse_args()
     if arguments.resume:
+        # 재개 모드에서는 저장된 대응표를 읽고 미완료 상태인지 확인한다.
         saved = json.loads(move.MAP.read_text(encoding='utf-8'))
         assert saved['pending'], '완료된 대응표는 다시 적용하지 않습니다.'
         finish(saved)

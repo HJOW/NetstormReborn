@@ -110,7 +110,9 @@ test('일본어CDN소스예외: 고정주소한선언만허용하고추가코드
 test('외부 접속 소스 감사: 같은출처자산과명시일본어CDN만허용한다', () => {
     // 음성 대조: 패턴이 실제 위반 예시를 잡고 같은 출처 적재 코드는 잡지 않는다.
     const caught = (line) => FORBIDDEN.some((pattern) => pattern.test(line));
+    // 금지해야 할 외부 접속 코드 예시가 모두 패턴에 걸리는지 확인한다.
     for (const bad of ["fetch('https://a.b/c')", 'const s = new WebSocket(url);', "globalThis.open('x')", 'view.open(address)', 'window.opener.open(address)', 'location.href = next;', "const u = '//cdn.example/x.js';", 'navigator.sendBeacon(u, d);']) assert.ok(caught(bad), bad);
+    // 같은 출처 자원 적재 같은 허용 코드 예시는 패턴에 걸리지 않는지 확인한다.
     for (const good of ['const response = await this.fetchFunction(this.url(entry.path));', 'window.open(topic);', 'this.#opener.open(sid, event);', "if (a === b) return 'mailto';"]) assert.equal(caught(good), false, good);
     const files = sourceFiles();
     assert.ok(files.length > 50, `소스 ${files.length}개`);
@@ -121,6 +123,7 @@ test('외부 접속 소스 감사: 같은출처자산과명시일본어CDN만허
     // 파일마다 코드 줄을 검사한다.
     for (const file of files) {
         codeLines(file).forEach((line, index) => {
+            // 모든 런타임 소스의 코드 줄을 훑어 금지 패턴 위반과 fetch·window.open·a 태그 생성 위치를 모은다.
             for (const pattern of FORBIDDEN) if (pattern.test(allowRetiredSiteText(file, allowModWorkerCreation(file, allowJapaneseFontConstant(file, line))))) violations.push(`${file}:${index + 1}: ${line.trim()}`);
             if (/\bfetch\b/i.test(line)) fetchUsers.add(file);
             if (/\bwindow\s*\.\s*open\s*\(/.test(line)) windowOpen.push(file);
@@ -219,6 +222,7 @@ test('링크의 바깥 주소: 열 수 있는 주소만 열기 장치로 가고 
         ['mailto:bugs@titanic.com', 'mail', 'mailto:bugs@titanic.com'],
         ['file:NetStormPieceList.html', null, null],
     ];
+    // 외부 목적지를 하나씩 따라가 게임이 어떤 것은 열고 어떤 것은 거부하는지 기록한다.
     for (const [destination] of external) follow(destination);
     assert.deepEqual(calls, []);
     assert.deepEqual(opened, external.filter(([, kind]) => kind).map(([, kind, url]) => [documentStub, kind, url]));
@@ -261,6 +265,7 @@ test('외부 서비스 기능: 구 검증·진단·외부 실행·서버 전송�
     // 웹 펼침 메뉴의 명령에는 외부 실행·서버 진단·전체화면 전환이 없다(원본 비교용 includeAll 에는 있다).
     const commands = (items) => items.flatMap((item) => (item.items ? commands(item.items) : item.command ? [`${item.command.name}:${item.command.argument}`] : []));
     const web = [...commands(buildHelpItems()), ...commands(buildOptionsItems(new Settings()))];
+    // 웹에서 숨겨야 할 명령이 웹 메뉴에는 없고 원본 비교용 전체 메뉴에는 있는지 확인한다.
     for (const hidden of ['TechnicalHelp:0', 'Tell:ChangeFirewall', 'Tell:DirectDrawManager']) {
         assert.equal(web.includes(hidden), false, hidden);
         assert.equal([...commands(buildHelpItems({ includeAll: true })), ...commands(buildOptionsItems(new Settings(), { includeAll: true }))].includes(hidden), true, `원본 비교용 ${hidden}`);
@@ -270,6 +275,7 @@ test('외부 서비스 기능: 구 검증·진단·외부 실행·서버 전송�
     // 송금·동맹 단추 이름 해석(`_queueDialogPlayerCommand`, E1126)은 입력 큐가 없는 이 대역에서는 아무것도 올리지 않는다. 외부 서비스 이름(TechnicalHelp·Zsend)은 거기서도 걸리지 않아야 한다.
     // 실제 기본 웹 플랫폼/종료 제외 선언을 사용한다. UI 장치만 대역으로 바꿔 새 호스트 경계를 누락하지 않는다.
     const dialog = Object.assign(new Netstorm(), { _openTell: (name) => calls.push(name), _runScriptCommand: () => calls.push('script'), _runTellTip: () => calls.push('tip'), _queueDialogPlayerCommand: Netstorm.prototype._queueDialogPlayerCommand });
+    // TechnicalHelp와 Zsend 대화상자 명령을 실행해 아무 창이나 명령 처리도 일어나지 않는지 본다.
     for (const name of ['TechnicalHelp', 'Zsend']) Netstorm.prototype._runDialogCommand.call(dialog, { name, argument: 'x' });
     assert.deepEqual(calls, []);
     assert.equal(info.mock.callCount(), 2);
@@ -277,7 +283,7 @@ test('외부 서비스 기능: 구 검증·진단·외부 실행·서버 전송�
     Netstorm.prototype._runDialogCommand.call(dialog, { name: 'StartDemo', argument: 'x' });
     assert.deepEqual(calls, []);
     assert.equal(info.mock.callCount(), 3);
-    // `$Zsend`/`$Input` 지시문은 버튼·목록 행을 만들지 않고 미지원으로 알린다(구 서버 전송·입력 창 미구현).
+    // `$Zsend`/`$Input` 지시문은 버튼·목록 행을 만들지 않고 미지원으로 알린다(웹은 구 서버 전송·입력 창을 지원하지 않는다).
     const unsupported = [];
     const content = prepareDialogContent('<h2>Server</h2>\n$Zsend=Send,Zsend,47\n$Input=Name,Config,name\n$Button=OK,Tell,Blank\n', { substitute: (text) => text, hooks: { onUnsupported: (what) => unsupported.push(what) } });
     // 통지 순서는 본문 순서가 아니라 원본 지시문 추출 우선순위(004c83b0: … Input → Zsend)이다.

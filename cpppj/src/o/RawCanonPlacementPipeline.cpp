@@ -1,6 +1,7 @@
 // 원본의 공통 저장소를 같은 C++ 참조에 연결한다.
 #include "o/RawCanonPlacementPipeline.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCanonPlacementPipeline 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 후보/주변/최종 정책은 모두 복원한 실제 모듈에 연결하고 현재 표면은 해시와 공유한다.
 RawCanonPlacementPipeline::RawCanonPlacementPipeline(const SidPool& pool,const SquidHash& hash,
@@ -14,6 +15,7 @@ RawCanonPlacementPipeline::RawCanonPlacementPipeline(const SidPool& pool,const S
         MakeCanonSurroundingTerrainHooks(pool,surrounding_,MakeCanonPermissionTerrainHooks(pool,permission_,{})))),
     geometry_(pool,data.types,data.frames,state.geometry),shape_(pool,data.types,data.frames,data.shapes,data.hotspots,state.geometry,state.shape),
     collision_(pool,hash,data.types,state.collision,state.preview,MakeCanonGeometryCollisionHooks(pool,geometry_,
+        // 배치 충돌 검사가 쓸 지형 기하 훅을 조회마다 만들어 주는 람다이다.
         [this](const CanonPlacementQuery& query) { return MakeCanonTerrainGeometryHooks(terrain_.Pool(),terrain_,query); },
         MakeCanonTerrainCollisionHooks(pool,terrain_,{}))),
     preview_(pool,data.types,data.spots,hash.Entries(0),state.preview,MakeCanonGeometryPreviewHooks(pool,geometry_,MakeCanonPlacementCollisionHooks(pool,collision_,{}))),

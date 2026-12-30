@@ -1,6 +1,7 @@
 // 신전 Ascend의 반경별 적 자산 삭제와 후보 조건을 같은 raw 풀/해시/spot에서 판정한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 VortexAscendIsland, VortexAscendHooks, RawVortexAscend 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 신전 상승 본체를 담는 네임스페이스다. cpppj src/o/RawVortexAscend.cpp를 옮겼다. 2026-12-23 DN 2.400(DN-MP-11).

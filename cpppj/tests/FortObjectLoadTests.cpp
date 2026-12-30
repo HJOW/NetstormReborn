@@ -7,6 +7,7 @@
 #include "o/SquidOwner.h"
 #include <memory>
 
+// 이 파일 안에서만 쓰는 도우미다: Field, FortLoadScene.
 namespace {
 using namespace netstorm::test::construction;
 // 고유 fixture 입력 열이다. 상태/자료 입력만 공급하며 기대 owner/frame/난수는 계산하지 않는다.

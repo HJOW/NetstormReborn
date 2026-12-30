@@ -27,7 +27,9 @@ function need(hook) { if (typeof hook !== 'function') throw new Error('채팅 �
 function size(value) { if (!Number.isFinite(value) || value <= -2147483649 || value >= 2147483648) return -2147483648; return Math.trunc(value) | 0; }
 // float32 곱·합·차이다. (2026-11-22 WB04-E1179)
 const mul = (a, b) => Math.fround(Math.fround(a) * Math.fround(b));
+// 두 값을 float32 정밀도로 더한다.
 const add = (a, b) => Math.fround(Math.fround(a) + Math.fround(b));
+// 두 값을 float32 정밀도로 뺀다.
 const sub = (a, b) => Math.fround(Math.fround(a) - Math.fround(b));
 
 // 송금 숫자 창과 같은 부모 노드·OK/Cancel 처리를 쓰는 채팅 서식 입력 창이다. (2026-11-22 WB04-E1179)

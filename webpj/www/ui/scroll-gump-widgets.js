@@ -13,6 +13,7 @@ const TRACK_FLAGS = 0x03ec0000; const HANDLE_FLAGS = 0x03e00000; const THUMB_FLA
 const DEFAULT_SIZE = 40; const INITIAL_MAXIMUM = 100; const INITIAL_PAGE = 10; const INITIAL_POSITION = 50;
 // 원본 정수 크기/좌표 산술은 하위 DWORD 만 유지한다.
 const add = (first, second) => (first + second) | 0;
+// 원본처럼 32비트 부호 있는 정수로 감기는 뺄셈이다.
 const subtract = (first, second) => (first - second) | 0;
 // signed BYTE 정렬의 확장 결과를 원본 DWORD 비트로 보관한다.
 const alignment = (value) => ((value << 24) >> 24) >>> 0;
@@ -85,6 +86,7 @@ export class ScrollGumpWidgets {
         const token = need(this.#hooks.allocate, 'Slider 자식 할당 경계 필요')(ARROW_BYTES) >>> 0;
         return token ? this.constructArrow(token, width, height, direction, type, frame) : 0;
     }
+    // 손잡이 자식을 할당해 생성하고 토큰을 돌려주며 할당 실패면 0이다.
     #newThumb(width, height, type, frame) {
         const token = need(this.#hooks.allocate, 'Slider 자식 할당 경계 필요')(THUMB_BYTES) >>> 0;
         return token ? this.constructThumb(token, width, height, type, frame) : 0;

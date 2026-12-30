@@ -21,9 +21,13 @@ const PLAYER_COUNT = 8;
 
 // 사제 후처리 Pop 중 조회·갱신하는 상태 묶음이다: 사제 목록(005954c4)과 소유자 상태 9 DWORD(00595428)이다. 실제 Session 은 장기 목록/표를 빌린다(sharedPriests·sharedOwnerState). (2026-11-08 WB04-E63)
 export class PriestPostPopState {
+    // 현재 사제들의 SID 목록이다.
     priests = new SquidPostPopList();
+    // 소유자별 사제 상태를 담는 DWORD 9개 표이다.
     ownerState = new Array(PLAYER_COUNT + 1).fill(0);
+    // 공유 소유자 상태 표를 빌리는 값이며 없으면 null 이다.
     sharedOwnerState = null;
+    // 공유 사제 목록을 빌리는 값이며 없으면 null 이다.
     sharedPriests = null;
 
     // 실제 writer 가 그 시점의 동일 공유 표에 직접 쓰도록 현재 소유자 상태 표를 돌려준다. (2026-11-08 WB04-E63)

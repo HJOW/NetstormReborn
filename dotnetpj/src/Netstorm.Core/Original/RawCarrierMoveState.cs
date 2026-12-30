@@ -1,6 +1,7 @@
 // 원본 운반체의 이동 요청 18BYTE 헤더와 작성기를 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CarrierMoveState, CarrierMoveCommand 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 운반 이동 모듈을 담는 네임스페이스다. 2026-11-25 R4-5b 이동 이식에서 추가됐다.

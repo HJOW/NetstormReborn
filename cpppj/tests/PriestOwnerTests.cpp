@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: PriestScene.
 namespace {
 // 저장된 판본별 관찰 행 수다. 패치의 범위 밖 요청과 CD의 0 처리 차이로 수가 다르다.
 constexpr std::size_t kPatchRows=3528,kCdRows=1944;
@@ -40,6 +41,7 @@ struct PriestScene {
     }
     // 판본별 현재 소유자·extra 위치다.
     std::size_t OwnerOffset() const { return patch ? 34 : 32; }
+    // 판본에 따른 extra 필드의 위치를 돌려준다.
     std::size_t ExtraOffset() const { return patch ? 40 : 35; }
     // 입력 행을 raw 슬롯/모드에 넣는다. 기대 결과나 호출 여부는 계산하지 않는다.
     void Prepare(const std::vector<std::string>& row) {

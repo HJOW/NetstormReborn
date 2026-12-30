@@ -8,6 +8,7 @@
 #include <stdexcept>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: Bytes, Hex, Split.
 namespace {
 // 원본 바이트 hex를 UTF-8 문서 변환 없이 복원한다.
 std::string Bytes(std::string_view encoded) {

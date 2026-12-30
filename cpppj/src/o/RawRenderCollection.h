@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawConstructionLifetime.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RenderWorldRect, RenderCollectionEntry, RawRenderCollection 형식이 있다.
 namespace netstorm::o {
 // 화면 픽셀이 아닌 월드 좌표의 사각형이다. 역전 영역은 교차하지 않으며 내부의 점/선 영역은 허용한다.
 struct RenderWorldRect {

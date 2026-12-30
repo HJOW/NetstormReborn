@@ -37,11 +37,17 @@ function need(hook) {
 
 // 폭발 계열 실행기이다. 사용: new RawBombBlast(pool, types, frames, coordinates, state, { radius, damage, destroy, ground, edge }). coordinates 는 같은 풀의 RawBombTargets 이다. (2026-11-08 WB04-E54)
 export class RawBombBlast {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // 폭발 효과의 대상 좌표를 읽을 때 쓰는 좌표 협력자이다.
     #coordinates;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 다른 판본/풀의 좌표 계산과 프레임을 섞지 않는다. 훅은 생성 시점의 사본을 쓴다. (2026-11-08 WB04-E54)
@@ -154,6 +160,7 @@ export class RawBombBlast {
 
 // 정렬되지 않은 float 4바이트를 읽는다. (2026-11-08 WB04-E54)
 const floatView = new DataView(new ArrayBuffer(4));
+// raw 의 offset 위치에 놓인 4바이트를 float 로 읽는다.
 function floatAt(raw, offset) {
     floatView.setUint32(0, (raw[offset] | (raw[offset + 1] << 8) | (raw[offset + 2] << 16) | (raw[offset + 3] << 24)) >>> 0, true);
     return floatView.getFloat32(0, true);

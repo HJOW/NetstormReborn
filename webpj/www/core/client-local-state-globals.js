@@ -36,8 +36,10 @@ export class BoolBox {
         this.#value = Boolean(initial);
     }
 
+    // 상자에 담긴 현재 불리언 값을 돌려준다.
     get value() { return this.#value; }
 
+    // 값을 불리언으로 바꿔 저장한다.
     set value(next) { this.#value = Boolean(next); }
 }
 

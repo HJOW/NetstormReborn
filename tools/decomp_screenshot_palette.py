@@ -13,7 +13,7 @@ from unicorn.x86_const import UC_X86_REG_EAX, UC_X86_REG_EBP, UC_X86_REG_EBX, UC
 # 원문 루프와 실제 CRT 변환 본체 외에는 명시 RGB 할당 장치만 사용한다.
 ROOT = Path(__file__).resolve().parents[1]  # 변경하지 않는 보호 입력과 새 자료의 루트다.
 PE = ROOT/'originals/Netstorm.exe'  # 읽기 전용10.78 기계어 입력이다.
-OUTPUT = ROOT/'extracted/cpp-screenshot-key-548'  # 이번 단위의 정밀도별 관측 폴더다.
+OUTPUT = ROOT/'extracted/cpp-screenshot-key-548'  # 정밀도별 관측 폴더다.
 FIXTURE = ROOT/'cpppj/tests/fixtures/screenshot-palette-x86.tsv'  # 입력 double 비트와 두 원문 결과를 함께 담는다.
 PRIMARY, STACK = 0x1000000, 0x2100000  # 격리한 raw 기록과 원문 호출 스택 주소다.
 

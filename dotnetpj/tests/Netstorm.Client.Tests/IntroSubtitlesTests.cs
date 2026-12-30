@@ -73,6 +73,7 @@ public sealed class IntroSubtitlesTests
     [Fact]
     public void BrokenDataIsRejected()
     {
+        // 잘못된 자막 JSON을 읽으면 InvalidDataException이 나는지 확인한다.
         static void Reject(string json) => Assert.Throws<InvalidDataException>(() => IntroSubtitles.Load(Encoding.UTF8.GetBytes(json), "korean"));
         Reject("""[{"startFrame":5,"endFrame":9,"korean":"a"},{"startFrame":8,"endFrame":12,"korean":"b"}]""");
         Reject("""[{"startFrame":5,"endFrame":5,"korean":"a"}]""");

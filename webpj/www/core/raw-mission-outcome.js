@@ -49,12 +49,14 @@ function at(array, index) {
 // 정렬되지 않은 raw 값을 지정 폭만큼 little endian 으로 읽는다. (2026-11-10 WB04-E233)
 function read(raw, offset, width = 4) {
     let value = 0;
+    // 지정한 폭의 바이트를 낮은 자리부터 합쳐 정수 값을 만든다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value;
 }
 
 // raw 의 float 비트를 단정도 수로 읽는다. (2026-11-10 WB04-E233)
 const floatView = new DataView(new ArrayBuffer(4));
+// raw 의 offset 위치 비트를 float 값으로 읽는다.
 function floatAt(raw, offset) {
     floatView.setUint32(0, read(raw, offset), true);
     return floatView.getFloat32(0, true);
@@ -120,7 +122,9 @@ export class RawMissionOutcome {
 
     // callback 뒤의 다음 조회도 현재 로컬 번호/데모/Tell 차단을 읽는다. (2026-11-10 WB04-E233)
     #localPlayer() { return (this.#current === null ? this.#state.localPlayer : this.#current.localPlayer()) >>> 0; }
+    // 콜백 뒤에도 현재 데모 여부를 다시 읽는다.
     #demo() { return (this.#current === null ? this.#state.demo : this.#current.demo()) >>> 0; }
+    // Tell 안내가 차단된 상태인지 현재 값을 읽는다.
     #tellBlocked() { return (this.#current === null ? this.#state.tellBlocked : this.#current.tellBlocked()) >>> 0; }
 
     // DWORD SID 를 범위 검사한 뒤 해당 슬롯 사본을 읽는다(0 번 슬롯은 원본처럼 유효). (2026-11-10 WB04-E233)

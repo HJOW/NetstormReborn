@@ -7,7 +7,9 @@
 #include <set>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 TextGump, ScrollingTextGump 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Add, Subtract, Ftol 등.
 namespace {
 // 두 PE의 한 줄 가상 표와 다중 줄 dirty/slider 사용 비트다. 원본 주소는 실행 포인터가 아닌 식별값이다.
 constexpr std::uint32_t kTextVtable=0x005144d4,kCdTextVtable=0x00505dc0,kDirty=1,kSlider=2;
@@ -15,6 +17,7 @@ constexpr std::uint32_t kTextVtable=0x005144d4,kCdTextVtable=0x00505dc0,kDirty=1
 constexpr double kFitWidth=10000.0,kBottomTolerance=10.0;
 // 원본 정수 ADD/SUB의 하위 DWORD를 signed로 해석하며 C++ signed overflow를 피한다.
 std::int32_t Add(std::int32_t a,std::int32_t b) { return std::bit_cast<std::int32_t>(std::uint32_t(a)+std::uint32_t(b)); }
+// x86처럼 32비트에서 감기는 정수 뺄셈 결과를 돌려준다.
 std::int32_t Subtract(std::int32_t a,std::int32_t b) { return std::bit_cast<std::int32_t>(std::uint32_t(a)-std::uint32_t(b)); }
 // 원본 CRT _ftol의 signed 64비트 절삭 결과에서 하위 DWORD를 취한다. 무효 변환의 하위 DWORD는 0이다.
 std::int32_t Ftol(double value) {

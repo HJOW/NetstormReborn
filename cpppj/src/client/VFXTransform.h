@@ -4,6 +4,7 @@
 #include "client/Screen.h"
 #include "client/VFXDraw.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DrawScaledVfxImage, DrawTranslatedVfxImage 함수가 있다.
 namespace netstorm::client {
 // 004028cb/CD 004662ab의 angle=0, scratch 새로 작성 분기다. position은 프레임 기준점이다.
 // 배율은 signed 16.16이며 음수는 축 반전이다. clip은 half-open 화면 좌표다.

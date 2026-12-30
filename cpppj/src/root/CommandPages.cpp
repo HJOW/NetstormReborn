@@ -10,6 +10,7 @@ namespace netstorm::root { // 원문 파일 내용을 만들거나 누락 템플
 namespace { // CharString의 첫NUL/정수 폭과 실제 검색 물리 범위를 공유한다.
 std::string_view CString(std::string_view text) { return text.substr(0,text.find('\0')); } // CharString의 strlen/strcmp가 읽는 첫NUL 전 바이트만 빌린다.
 std::uint32_t Length(std::string_view text) { if (text.size()>static_cast<std::size_t>(std::numeric_limits<std::int32_t>::max())) throw std::out_of_range("R 명령 페이지의 signed DWORD 문자열 범위");return static_cast<std::uint32_t>(text.size()); } // 원문 strlen의 signed 검색 길이와 호스트 할당을 구분한다.
+// first 위치부터 tag가 처음 나타나는 위치를 돌려준다. 없으면 -1이다.
 std::int32_t Find(std::string_view text,std::string_view tag,std::int32_t first) {
     Length(text);if (first<0 || static_cast<std::size_t>(first)>text.size()) throw std::out_of_range("R 명령 섹션 검색의 실제 문자열 범위");
     for (auto at=static_cast<std::size_t>(first);at<text.size();++at) if (text.substr(at).starts_with(tag)) return static_cast<std::int32_t>(at);return -1; //449ef0은 각 원문 BYTE를 탐색하며 끝NUL 위치에서는 일치 검사를 하지 않는다.

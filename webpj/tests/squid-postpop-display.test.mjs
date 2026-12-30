@@ -30,6 +30,7 @@ const makeTypes = () => Array.from({ length: 188 }, () => ({ flags1: 0, flags2: 
 
 // 바이트를 소문자 hex 로, DWORD 목록을 리틀엔디언 바이트로 바꾼다. (2026-11-10 WB04-E258)
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// DWORD 목록을 little endian 바이트 배열로 바꾼다.
 function wordBytes(words) {
     const bytes = new Uint8Array(words.length * 4);
     words.forEach((word, index) => put(bytes, index * 4, word >>> 0, 4));

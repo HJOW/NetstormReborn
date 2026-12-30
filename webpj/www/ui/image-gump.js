@@ -38,6 +38,7 @@ export class ImageGumpNode extends GumpCreateNode {
 export class ImageGump {
     // 같은 공통 기본 생성자, 현재 전역 보기, 훅 묶음이다.
     #factory; #state; #hooks;
+    // 기본 생성자, 전역 보기, 훅을 보관한다.
     constructor(factory, state, hooks) { this.#factory = factory; this.#state = state; this.#hooks = hooks; }
 
     // 기본 생성자가 쓰는 동일 파생 주소를 돌려준다(없으면 RangeError).
@@ -122,6 +123,7 @@ export function bindImageGumpAssets(hooks, assets) {
 export class ImageGumpPixelTarget {
     // 같은 UI 표면과 실제 자산, 공유 현재 색표, 색표 공급자, TYPE/프레임별 해제 픽셀 캐시다.
     #target; #assets; #currentColors; #colors; #images = new Map();
+    // 출력 표면, 자산, 색표와 색표 공급자를 보관한다.
     constructor(target, assets, currentColors, colors) { this.#target = target; this.#assets = assets; this.#currentColors = currentColors; this.#colors = colors; }
 
     // 기존 저장소/부착 훅을 보존하고 실제 그리기·색·적중만 연결한 훅 사본을 돌려준다.

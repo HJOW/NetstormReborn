@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: SubscriberStop, SubscriberDevices.
 namespace {
 // fixture원시구분자를분리하며마지막빈필드도유지한다.
 std::vector<std::string> SubscriberFields(std::string_view source,char delimiter) {

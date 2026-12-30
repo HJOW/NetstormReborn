@@ -21,6 +21,7 @@ export function confirmHtmlInput(mode, continuation, hooks) {
         if (!required(hooks.space)((text[end] << 24) >> 24)) break;
         text[end] = 0; end -= 1;
     }
+    // 입력 버퍼의 첫 NUL 앞까지를 입력 문자열로 만든다.
     const nul = text.indexOf(0); let input = ''; for (let index = 0; index < nul; index += 1) input += String.fromCharCode(text[index]);
     if (mode.value !== 1) required(hooks.parseLong)(input);
     let section = ''; let found = false;

@@ -36,6 +36,7 @@ const blankTypes = () => Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0
 
 // cpppj `ReleaseScene`: 같은 풀·상태·처리기를 조립해 입력과 결과를 대조한다. 풀 번호 5~103 을 확보한다. (2026-11-10 WB04-E252)
 class ReleaseScene {
+    // 삭제 전처리 시험에 쓰는 풀·상태·지면 표를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.finderState = new ContainedFinderState();
@@ -186,10 +187,12 @@ class ReleaseScene {
 
     // 부모와 후보, 새 슬롯의 전체 바이트를 관찰한다.
     slotsText() { return IDS.map((sid) => Buffer.from(this.pool.slot(sid)).toString('hex')).join('|'); }
+    // 새로 만드는 슬롯들의 바이트를 이어 붙인 문자열을 돌려준다.
     newSlotsText() { return NEW_IDS.map((sid) => Buffer.from(this.pool.slot(sid)).toString('hex')).join('|'); }
 
     // 원본의 현재 boss/contained/priest 전역과 해방 중 바뀔 수 있는 현재 전투/허용 genus/다리 타입 전역이다.
     globalsText() { return `${this.finderState.boss ? 1 : 0},${this.finderState.containedType},${this.preState.priestType}`; }
+    // 해방 도중 바뀔 수 있는 전투·허용 genus·다리 타입 전역을 직렬화한다.
     releaseGlobalsText() { return `${this.state.battle ? 1 : 0},${this.state.allowedGenus},${this.state.bridgeType}`; }
 }
 
@@ -282,6 +285,7 @@ function contract({ footX = 1, footY = 1, genus = 0, x = 20, y = 21, xBits = nul
     hooks.spawnPriest = (px, py, kind, word) => { assert.ok(Math.fround(px) === px && Math.fround(py) === py); spawnPriest(px, py, kind, word); };
     hooks.pop = (sid, px, py, flags) => { assert.ok(Math.fround(px) === px && Math.fround(py) === py); pop(sid, px, py, flags); };
     const release = new RawDamageableRelease(scene.pool, scene.types, scene.spots, scene.finderState, scene.state, hooks);
+    // 지정한 경로로 종속 해방을 실행하는 도우미이다.
     const run = (native = false) => {
         scene.events = [];
         scene.born = 0;
@@ -351,6 +355,7 @@ test('damageable-release: 스냅 편향·중심 genus·부모 자격·발자국�
         scene.spots[cellY * 256 + cellX] = 6;
         assert.deepEqual(placed(run(), 'L'), [[floatToBits(cellX), floatToBits(cellY)]], `발자국 ${footX},${footY}`);
     }
+    // 발자국 크기가 1~256 범위를 벗어나면 해방이 오류를 내는지 확인한다.
     for (const [footX, footY] of [[0, 2], [2, 0], [257, 2], [2, 257], [-1, 2]]) {
         assert.throws(() => contract({ footX, footY }).run(), /발자국 범위 오류/, `발자국 ${footX},${footY}`);
     }

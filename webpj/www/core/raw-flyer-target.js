@@ -76,6 +76,7 @@ function valid(point) {
 
 // C++ std::min/std::max 의 비교 방향이다(NaN 이면 앞 인자를 유지). (2026-11-13 WB04-E356)
 const stdMin = (first, second) => (second < first ? second : first);
+// std::max 와 같은 비교 방향으로 큰 값을 돌려준다(NaN 이면 앞 인자 유지).
 const stdMax = (first, second) => (first < second ? second : first);
 
 // Rect 확장은 추가 점을 먼저 1..255 로 자른 뒤 기존 꼭짓점의 유효성에 따라 교체한다. (2026-11-13 WB04-E356)
@@ -110,9 +111,13 @@ function need(hook) {
 
 // 의존 finder 가 후보를 반환하기 전에 저장하는 next 와 타입 필터를 같은 풀에서 실행하는 커서이다. (2026-11-13 WB04-E356)
 class DependCursor {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 의존 객체 목록을 순회할 때 쓰는 의존 관계 저장소이다.
     #depend;
+    // 다음에 할당할 블록에 부여할 핸들 값이다.
     #next;
+    // 순환을 감지하려고 지금까지 따라간 링크 수를 센다.
     #steps = 0;
 
     // 현재 부모 head 부터 시작하고, 의존 TYPE 은 각 후보에서 다시 읽는다. (2026-11-13 WB04-E356)
@@ -125,6 +130,7 @@ class DependCursor {
     // 다음 의존 Form 을 돌려준다(없으면 0). 원본은 free/dead 상태를 추가로 배제하지 않고, 손상된 정상 범위 밖 무한 체인만 거부한다. (2026-11-13 WB04-E356)
     next() {
         const pool = this.#pool;
+        // 의존 체인을 따라가며 다음 객체를 찾고 범위 초과와 순환을 막는다.
         while (this.#next) {
             this.#steps += 1;
             if (this.#next >= pool.capacity || this.#steps > pool.capacity) throw new Error('비행 의존 finder 범위/순환 오류');
@@ -139,10 +145,15 @@ class DependCursor {
 
 // 비행체 표적 검색/경쟁/포위 로직이다. (2026-11-13 WB04-E356)
 export class RawFlyerTarget {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 주문별 효과 반경을 조회하는 표이다.
     #ranges;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // PATCH 와 188칸 TYPE/사거리 표·현재 전역 조회기를 확인한다. TYPE 표는 살아 있는 참조, 사거리 표는 만들 때 사본이다. (2026-11-13 WB04-E356)

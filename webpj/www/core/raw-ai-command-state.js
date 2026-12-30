@@ -25,8 +25,10 @@ function need(hook) {
 
 // 단정도 float 의 비트 패턴(uint32)을 만드는 공용 DataView 이다. (2026-11-08 WB04-E76)
 const view = new DataView(new ArrayBuffer(4));
+// float 값을 단정도 IEEE 754 비트 패턴(uint32)으로 바꿔 돌려준다.
 const floatBits = (value) => { view.setFloat32(0, value, true); return view.getUint32(0, true); };
 
+// AI 직접 명령인 자금 조작과 파라미터 설정을 본체에 적용하는 처리기이다.
 export class RawAiCommandState {
     // 현재 Player9 표와 본체 해석 훅이다. 값형 지갑/AI 사본이나 새 생성 성공을 제공하지 않는다.
     #hooks;

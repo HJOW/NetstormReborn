@@ -4,6 +4,7 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostPriestWorldLiveTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // H-1f1b21c2 마나 표시 결선을 검사한다. 2026-12-02 H-1f1b21c2에서 추가됐다.
@@ -53,12 +54,14 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.True(grown > before);
         // idle 사건(3) 뒤 축소·종료하고 반납하면 표시가 죽고 base 표식으로 돌아간다.
         shown.Notify(3, 0, 0);
+        // 마나 표시가 죽어 기본 표식으로 돌아갈 때까지 최대 10번 시간을 1초씩 진행한다.
         for (int step = 0; step < 10 && BinaryPrimitives.ReadUInt32LittleEndian(shown.Fields.Bytes.AsSpan(0, 4)) != 0x5019ecu; step++)
         {
             session.ProcessTime.Value += 1.0;
             session.Kernel.RunFrame();
         }
         Assert.Equal(0x5019ecu, BinaryPrimitives.ReadUInt32LittleEndian(shown.Fields.Bytes.AsSpan(0, 4)));
+        // 이전에 표시하던 객체가 모두 비활성 상태가 되었는지 확인한다.
         foreach (int sid in markers)
             Assert.NotEqual(0, session.Pool.Slot(sid)[11] & 3);
     }
@@ -68,6 +71,7 @@ public sealed partial class HostPriestWorldLiveTests
     {
         // 0이 아닌 목록 항목만 실제 표시로 센다.
         var result = new List<int>();
+        // 표시 객체의 필드 목록 8칸을 돌며 살아 있는 표시 SID를 모은다.
         for (int index = 0; index < 8; index++)
         {
             int sid = unchecked((int)BinaryPrimitives.ReadUInt32LittleEndian(shown.Fields.Bytes.AsSpan(12 + 4 * index, 4)));

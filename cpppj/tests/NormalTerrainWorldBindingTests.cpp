@@ -6,6 +6,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: NormalWorldScene.
 namespace {
 // 실제 원본 타입 번호이며 프레임/SHP는 연결 검사에 명시한 합성 입력이다.
 constexpr std::uint32_t kNormalIsle=97,kNormalFarm=121,kNormalPiece=107;

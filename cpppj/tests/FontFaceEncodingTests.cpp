@@ -36,6 +36,7 @@ std::vector<std::uint8_t> FontArchive(std::string_view name,std::uint8_t value) 
 struct FontDirectory {
     std::filesystem::path parent=std::filesystem::weakly_canonical(std::filesystem::temp_directory_path()); //OS 임시 부모의 실제 절대 경로다.
     std::filesystem::path root; //기존 사용자 파일과 겹치지 않는 검사 소유 루트다.
+    // 임시 폴더 아래에 겹치지 않는 글꼴 검사 루트를 만든다.
     FontDirectory() {
         const auto stamp=std::chrono::steady_clock::now().time_since_epoch().count();
         for (unsigned attempt=0;attempt<128;++attempt) { const auto candidate=parent/("netstorm-font-774-"+std::to_string(stamp)+'-'+std::to_string(attempt));if (std::filesystem::create_directory(candidate)) { root=candidate;return; } } //동시 검사는 새 접미사로 분리한다.

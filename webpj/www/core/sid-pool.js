@@ -152,6 +152,7 @@ export class SidPool {
                             this.#allocationEffect('reclaim')(candidate); remaining -= 1;
                         }
                         candidate += 1;
+                        // 해제(free) 상태인 슬롯을 건너뛰어 다음 후보 SID 를 찾는다.
                         while (candidate < end && (this.physical(candidate)[STATE] & FREE)) candidate += 1;
                     }
                 }

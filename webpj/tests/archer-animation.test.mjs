@@ -15,6 +15,7 @@ import { ArcherAnimationFields, ArcherAnimationProcess, ArcherAnimationState, Ra
 // 원본 관측 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-08 WB04-E115)
 const allRows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'gunarcher-x86.tsv'));
 const rows = allRows ? allRows.filter((row) => row[0] === 'originals') : [];
+// 바이트 배열을 비교용 16진 문자열로 바꾼다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 예외가 나는지 본다. (2026-11-08 WB04-E115)

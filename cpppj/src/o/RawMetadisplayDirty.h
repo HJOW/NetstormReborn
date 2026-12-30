@@ -5,6 +5,7 @@
 #include <functional>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MetadisplayDirtyCell, MetadisplayDirtyView, MetadisplayDirtyState 등 형식이 있다.
 namespace netstorm::o {
 // 4×4 월드 칸을 묶은 미니맵 갱신 번호다. 세 번째 원본 DWORD는 셀 몸체에서 읽지 않는다.
 struct MetadisplayDirtyCell {

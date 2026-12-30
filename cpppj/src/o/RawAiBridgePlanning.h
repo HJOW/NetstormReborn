@@ -3,6 +3,7 @@
 #include "o/RawAiBridgeCandidates.h"
 #include "o/SpStore.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiBridgePlanning 형식이 있다.
 namespace netstorm::o {
 // 실제 후보 모듈이 소유한 같은 월드와 현재 난수/시각만 참조한다.
 class RawAiBridgePlanning {

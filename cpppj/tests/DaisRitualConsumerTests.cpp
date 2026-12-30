@@ -18,6 +18,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: RitualForbidden, RitualAssets.
 namespace {
 // 이 소비자 입력에서 필요 없는 외부 몸체는 실행되면 예외로 남은 경계를 드러낸다.
 template<class Result,class... Arguments> std::function<Result(Arguments...)> RitualForbidden() {

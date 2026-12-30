@@ -3,6 +3,7 @@
 // 2026-11-11 F3 채팅 수신 본체 이식에서 추가됐다.
 using System.Text;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 RawChatReceive, ChatReceiveHooks, ChatReceiveBody 형식이 있다.
 namespace Netstorm.Client.Chat;
 
 // 채팅 수신 범주를 담는 네임스페이스다. 2026-11-11 F3 채팅 수신 본체 이식에서 추가됐다.
@@ -143,6 +144,7 @@ public static class ChatReceiveBody
     public static void ReceiveChatPacket(uint chat, Span<byte> packet, ChatReceiveHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(hooks);
+        // 원본 전역 주소의 32비트 값을 장치를 통해 읽어 돌려준다.
         uint Global(uint address) => Need(hooks.Read)(address);
         if (Read(packet, 0, 1) > 3u)
         {

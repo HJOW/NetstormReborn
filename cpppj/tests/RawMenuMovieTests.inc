@@ -3,6 +3,7 @@
 #include "client/SmackerDecoder.h"
 
 namespace { // 화면/음향만 명시 장치로 두고 영상/트리/수명은 제품을 사용한다.
+// 영상 검사에서 게임 정지·음소거·커서 깊이와 시각을 관찰하는 장치이다.
 struct MovieProbe {
     double now{};int updateDepth{},gameDepth{},muteDepth{},cursorDepth{},restore{},clears{}; // 게임 정지와 별개인 명시 벽시계/현재 장치 관측이다.
     std::array<ScreenColor,256> palette{}; // 적용 callback이 실제로 바꾸는 현재 BGR0 배열이다.
@@ -58,6 +59,7 @@ TEST_CASE(RawMenuMovie_DiscNaturalEndKeepsNativeLastFrameGate) {
 #include "client/RawRendererPrelude.h"
 
 namespace { // 실제 공통 override 조회를 이미 복원한 Renderer 앞단에 연결하는 명시 장치만 둔다.
+// 영화와 같은 등록표의 override를 Renderer 앞단에 연결하는 장치이다.
 struct MovieOverrideRendererProbe {
     RawButtonControls& buttons; // 영화와 같은 등록표/수집 override를 직접 조회한다.
     std::array<std::uint32_t,19> scan{}; // 프레임 사이에 보존되는 실제 행 스캔/이전 화면 flags 입력이다.

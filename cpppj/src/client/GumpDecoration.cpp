@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <unordered_set>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpDecoration, GumpDecorationPixelTarget 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Ftol, Add.
 namespace {
 // 두 원본 가상 표는 식별값이며 실행 포인터로 해석하지 않는다. 배경 인자는 밝지도 어둡지도 않은 질감이다.
 constexpr std::uint32_t kVtable=0x0050ae7c,kCdVtable=0x00504928,kBackground=0x03e00000;

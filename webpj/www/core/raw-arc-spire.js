@@ -38,6 +38,7 @@ const CEIL_BIAS = Math.fround(0.9999899864196777);
 
 // 정렬되지 않은 float 4바이트를 읽는다(주변 필드는 포함하지 않는다). (2026-11-08 WB04-E49)
 const floatView = new DataView(new ArrayBuffer(4));
+// raw 의 offset 위치에 정렬과 무관하게 놓인 4바이트를 float 좌표로 읽는다.
 function coordinate(raw, offset) {
     floatView.setUint8(0, raw[offset]);
     floatView.setUint8(1, raw[offset + 1]);
@@ -69,12 +70,19 @@ export function postPopArcSpire(pool, parent, flags, reserve, regular, damageabl
 // pool 은 10.78 풀, types 는 188개 {flags1, flags2}, frames 는 188개 프레임 코드 배열(길이가 numFrames), spots 는 256×256 표면 바이트, alliances 는 방향 있는 81개 값, state.editor 는 편집 모드 전역(매번 읽음)이다.
 // hooks = { range, damageRate, find, iterate, beam, damage, setFrame, damageable }. (2026-11-08 WB04-E49)
 export class RawArcSpire {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // 애시드 울타리가 지도 칸의 점유 상태를 조회하는 저장소이다.
     #spots;
+    // 포획 대상이 동맹인지 판정하는 데 쓰는 동맹 관계 저장소이다.
     #alliances;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 다른 판본/크기의 자료를 섞지 않도록 생성 때 확인한다(참조는 세션 저장소 그대로 유지). (2026-11-08 WB04-E49)

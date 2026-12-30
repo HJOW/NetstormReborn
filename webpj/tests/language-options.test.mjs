@@ -22,6 +22,7 @@ const FIXTURE = resolve(dirname(fileURLToPath(import.meta.url)), '../../cpppj/te
 function decodeHex(hex) {
     if (hex === '-') return '';
     let text = '';
+    // 16진 두 자리씩을 문자 하나로 바꿔 이름을 복원한다.
     for (let index = 0; index < hex.length; index += 2) text += String.fromCharCode(Number.parseInt(hex.slice(index, index + 2), 16));
     return text;
 }
@@ -29,6 +30,7 @@ function decodeHex(hex) {
 // 용어표 장치가 받은 이름을 같은 형식(소문자 16진수, 빈 이름은 '-')으로 관측한다. (2026-11-10 WB04-E272)
 function encodeHex(text) {
     let hex = '';
+    // 글자마다 두 자리 16진수로 이어 쓴다.
     for (let index = 0; index < text.length; index += 1) hex += text.charCodeAt(index).toString(16).padStart(2, '0');
     return hex === '' ? '-' : hex;
 }
@@ -36,6 +38,7 @@ function encodeHex(text) {
 test('고정 관측 4655 행: LANGID 4096 · 이름 13 · 옵션 546 이 모두 같다', () => {
     let count = 0;
     let options = 0;
+    // 관측 파일의 줄마다 종류에 따라 언어 판별과 옵션 결과를 대조한다.
     for (const line of readFileSync(FIXTURE, 'utf8').split(/\r?\n/)) {
         if (line === '' || line[0] === '#') continue;
         const cell = line.split('\t');
@@ -73,6 +76,7 @@ test('원문 일곱 이름은 별칭 없이 순서대로이며 한국어 7 은 �
     // 영어는 이름이 둘이어도 항상 0 이며, 대소문자가 다르거나 앞뒤 공백이 있으면 모르는 이름(0)이다.
     assert.equal(findOriginalLanguage('english'), 0);
     assert.equal(findOriginalLanguage('French'), 0);
+    // 범위를 벗어난 언어 번호는 RangeError인지 확인한다.
     for (const bad of [-1, 8, 1.5, Number.NaN]) assert.throws(() => originalLanguageName(bad), RangeError);
 });
 

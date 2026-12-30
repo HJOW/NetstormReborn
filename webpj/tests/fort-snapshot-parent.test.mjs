@@ -40,6 +40,7 @@ class SnapshotDevices {
         else if (action.startsWith('fort')) this.fort = Number(action.slice(4));
         else if (action.startsWith('battle')) this.battle = Number(action.slice(6));
         else if (action.startsWith('parent')) this.parent = Number(action.slice(6));
+        // 'current999' 지시가 오면 모든 manager의 현재값을 999로 바꾼다.
         else if (action === 'current999') { for (const manager of this.currents.keys()) this.currents.set(manager, 999); }
         else if (action === 'stop') throw new SnapshotStop();
     }

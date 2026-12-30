@@ -2,7 +2,7 @@
 import { ClientTextGump } from './client-text-gump.js';
 import { GumpText } from '../render/gump-text.js';
 
-// CP1372의 지도 여백·최대 줄 폭·줄 간격이다. 화면 해상도가 바뀌어도 논리 픽셀 단위를 유지한다.
+// 지도 여백·최대 줄 폭·줄 간격이다. 화면 해상도가 바뀌어도 논리 픽셀 단위를 유지한다. (CP1372)
 export const TUTORIAL_OBJECTIVE_LAYOUT = Object.freeze({ margin: 8, maximumWidth: 440, lineSpacing: 2 });
 
 // 완전한 유니코드 문자를 유지하고 가능한 영문 공백에서 줄을 나눈다. measure는 현재 실제 글꼴의 그림자 없는 폭을 돌려준다.
@@ -11,6 +11,7 @@ export function wrapTutorialObjective(text, width, measure) {
     const characters = Array.from(text), lines = []; let begin = 0;
     // 매 줄은 적어도 한 글자를 소비하므로 폭보다 긴 단어도 종료하며 같은 글자를 중복 제출하지 않는다.
     while (begin < characters.length) {
+        // 줄 앞의 공백을 건너뛴다.
         while (characters[begin] === ' ') begin += 1;
         if (begin === characters.length) break;
         let end = begin, lastSpace = -1;
@@ -43,6 +44,7 @@ export class TutorialObjectiveGump {
     }
     // 부모가 먼저 지운 토큰이나 새 serial은 건드리지 않고 자기 노드만 지운다.
     clear() {
+        // 자기가 만든 안내 노드 기록을 돌며 표시 전용을 풀고 삭제한다.
         for (const { token, serial } of this.#records) {
             this.#root.setDisplayOnly(token, serial, false);
             const node = this.#root.node(token);

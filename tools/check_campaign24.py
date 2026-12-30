@@ -70,6 +70,7 @@ def finalize():
     assert len(rows)==len({tuple(r[:4]) for r in rows})==96 and all(r[8]=='104' for r in rows)
     # 신규 직접 관찰의 실제4몸체 실행을 확인한다.
     for address in ('00455970','004559d0','004e649e','004e64ab'):assert native['nativeCalls'].get(address,0)>0,address
+    # 내보내기 파일의 SHA가 관찰 기록과 같은지 확인한다.
     for name,value in native['exports'].items():assert sha(ROOT/name)==value,name
     paths=set(saved['files'])|set(NEW_SOURCE)|{
         'tools/check_campaign24.py','tools/decomp_campaign_seed.py','tools/decomp_owner_oracle.py','cpppj/campaign-seed.json','cpppj/run23.json',
@@ -77,14 +78,17 @@ def finalize():
     }  # 준비 단위의 직접 근거다.
     # 현재 전체 C++/fixture를 고정하며 과거 전체 이력을 재귀 복사하지 않는다.
     for folder in ('cpppj/src','cpppj/tests'):
+        # 현재 C++ 소스와 fixture, CMakeLists 경로를 모두 모은다.
         for path in (ROOT/folder).rglob('*'):
             if path.is_file() and (path.suffix in ('.cpp','.h','.inc','.tsv') or path.name=='CMakeLists.txt'):
                 paths.add(path.relative_to(ROOT).as_posix())
     # 첫 실패/후속 정확 export와 이번 원문 이력/로그/도구만 포함한다.
     for pattern in ('cpppj/hist/run24*/**/*','extracted/campaign-seed*/**/*','extracted/run24-*.log','extracted/run24_*.py','tools/ghidra/campaign-seed*-functions.json'):
+        # 이력, export, 로그, 도구 파일을 대상에 넣는다.
         for path in ROOT.glob(pattern):
             if path.is_file():paths.add(path.relative_to(ROOT).as_posix())
     changes={}  # 직접 영향 전체 전후 원문이다. 무편집 준비 파일도 명시한다.
+    # 직접 영향 파일의 전후 SHA와 diff를 기록한다.
     for name,value in saved['files'].items():
         before=(HISTORY/name).read_bytes().decode('utf-8');after=(ROOT/name).read_bytes().decode('utf-8')
         changes[name]=dict(beforeSha=value,afterSha=sha(ROOT/name),diff=''.join(difflib.unified_diff(before.splitlines(keepends=True),after.splitlines(keepends=True),fromfile=name,tofile=name)))

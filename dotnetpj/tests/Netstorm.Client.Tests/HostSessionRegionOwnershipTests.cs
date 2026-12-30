@@ -4,6 +4,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using System.Buffers.Binary;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionRegionOwnershipTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 지역 칠하기·소유권 세션 결선을 검사하는 클래스다. 2026-11-19 0.619에서 R4-2 세션 연결용으로 추가했다.

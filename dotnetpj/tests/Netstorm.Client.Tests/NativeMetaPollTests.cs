@@ -47,7 +47,9 @@ for(int i=0;i<256;i++)
     }
     var renderer=new RawCameraViewState();renderer.Pixels[0]=3;renderer.Pixels[1]=5;renderer.CellFloatBits[0]=Bits(16);renderer.CellFloatBits[1]=Bits(11);
     uint screen=(uint)(((i&4)!=0?16:0)|((i&8)!=0?2:0));var events=new List<string>();
+    // 객체 SID의 원시 메모리를 돌려주고 접근을 기록한다.
     Memory<byte> Raw(uint sid){events.Add("R"+sid);return objects[sid];}
+    // 단언 실패가 나면 줄 번호를 사건 목록에 기록한다.
     void AssertEvent(string _,string __,uint line)=>events.Add("!"+line);
     var display=new NativeMetaParticipantHooks
     {

@@ -31,6 +31,7 @@ const SNAP_BIAS = (() => {
 
 // 슬롯의 float 좌표를 원본 DWORD 비트 그대로 읽는다. (2026-11-10 WB04-E249)
 const floatView = new DataView(new ArrayBuffer(4));
+// raw 의 offset 위치에서 좌표 float 를 비트 그대로 읽는다.
 function coordinate(raw, offset) {
     floatView.setUint32(0, (raw[offset] | (raw[offset + 1] << 8) | (raw[offset + 2] << 16) | (raw[offset + 3] << 24)) >>> 0, true);
     return floatView.getFloat32(0, true);
@@ -46,6 +47,7 @@ function truncate(value) {
 // 지역 소유 상태이다. affected 는 영향 지역 누적 기록, revision/dirty 는 독립 입력용 월드 다시 그리기/미니맵 DWORD 이고,
 // sharedWorldRedraw/sharedMapRevision 은 실제 서로 다른 소유자의 `{ value }` 상자를 빌릴 때 쓴다. (2026-11-10 WB04-E249)
 export class RegionOwnershipState {
+    // 영향 목록·개정 번호·갱신 표시와 선택적 공유 상자를 받아 초기화한다.
     constructor({ affected = [], revision = 0, dirty = 0, sharedWorldRedraw = null, sharedMapRevision = null } = {}) {
         this.affected = affected;
         this.revision = revision >>> 0;
@@ -73,12 +75,19 @@ export class RegionOwnershipState {
     }
 }
 
+// 지역 투표 결과에 따라 소유자와 지면 도장을 처리하는 클래스이다.
 export class RawRegionOwnership {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 지역 투표에 신전 외에 추가로 참여하는 객체 목록이다.
     #additional;
+    // 지역 소유 투표에 참여하는 신전 목록이다.
     #temples;
+    // 지역의 테마를 조회·지정하는 저장소이다.
     #themes;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 필수 경계와 서로 다른 전역 목록/테마 표를 먼저 확인한다. 풀은 10.78 만 받는다. (2026-11-10 WB04-E249)
@@ -113,6 +122,7 @@ export class RawRegionOwnership {
 
     // 현재 목록 순서로 지역과 소유자를 읽고 같은 표 배열에 누적한다. 목록 크기와 항목은 매 반복 다시 읽고 중복 SID 도 독립 표로 센다. (2026-11-10 WB04-E249)
     #vote(list, x, y, votes, affectedIndex) {
+        // 목록의 객체마다 위치의 지역을 읽어 소유자 표를 누적한다.
         for (let i = 0; i < list.items().length; i += 1) {
             const number = list.items()[i];
             if (number > MAX_SID) throw new RangeError('지역 투표 SID 범위 오류');
@@ -138,6 +148,7 @@ export class RawRegionOwnership {
         let owner = 0;
         let best = 0;
         let tied = false;
+        // 득표를 훑어 최다 득표 소유자를 찾고 동률 여부를 표시한다.
         for (let i = 0; i < votes.length; i += 1) {
             if (votes[i] > best) { best = votes[i]; owner = i; tied = false; } else if (votes[i] === best) tied = true;
         }

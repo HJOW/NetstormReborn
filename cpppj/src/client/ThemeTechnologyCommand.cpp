@@ -6,6 +6,7 @@
 #include <limits>
 #include <bit>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DispatchGetTechnologyInput, ApplyThemeTechnology 함수가 있다.
 namespace netstorm::client {
 // 원문 일반 입력은 기술 번호를 BYTE/WORD로 자르지 않고 release에서 하위를 호출하지 않는다.
 bool DispatchGetTechnologyInput(const InputEvent& event,const std::function<void(std::uint32_t)>& acquire) {

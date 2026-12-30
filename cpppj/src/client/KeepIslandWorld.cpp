@@ -7,7 +7,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 KeepIslandSlot, KeepIslandWorld 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Round, Balloon.
 namespace {
 constexpr std::uint32_t kBridge=82,kTemple=124,kGeyser=122; // 다리, 레인 신전, 간헐천의 TYPE 번호다.
 constexpr std::uint8_t kHardFrame=0x40; // 프레임 코드의 강화 표시다. 최상위 다리는 이 표시가 있는 조각을 쓴다.
@@ -18,9 +20,12 @@ constexpr int kAirSpawnRows=8; // 가려진 구역의 몇 칸 위에서 공중 �
 double Round(double value) { return std::floor(value+0.5); } // 다른 판본과 같이 0.5를 올린다.
 bool Balloon(std::string_view unit) { return unit=="sunBalloon" || unit=="windBalloon" || unit=="rainBalloon"; } // 원본의 벌룬 이동을 쓰는 적인지다.
 }
+// 슬롯의 at 위치에서 4바이트를 아래 자리부터 모아 DWORD로 읽는다.
 std::uint32_t KeepIslandSlot::Word(std::span<const std::uint8_t> raw,std::size_t at) { std::uint32_t value{};for (std::size_t byte=0;byte<4;++byte) value|=std::uint32_t(raw[at+byte])<<(byte*8);return value; }
 float KeepIslandSlot::Real(std::span<const std::uint8_t> raw,std::size_t at) { return std::bit_cast<float>(Word(raw,at)); }
+// 값의 아래 바이트부터 width 바이트를 슬롯의 at 위치에 써 넣는다.
 void KeepIslandSlot::Put(std::span<std::uint8_t> raw,std::size_t at,std::uint32_t value,std::size_t width) { for (std::size_t byte=0;byte<width;++byte) raw[at+byte]=static_cast<std::uint8_t>(value>>(byte*8)); }
+// 칸 목록의 이어지는 점들로 적이 따라가는 이동 경로를 만든다.
 KeepIslandRoute BuildKeepIslandRoute(std::span<const KeepIslandCell> cells) {
     KeepIslandRoute route;
     // 이어지는 두 점마다 그 구간의 시작과 끝을 같은 방향으로 넣는다.
@@ -30,17 +35,21 @@ KeepIslandRoute BuildKeepIslandRoute(std::span<const KeepIslandCell> cells) {
     }
     return route;
 }
+// 이웃 연결 모양에 맞는 다리 프레임을 찾되 강화 프레임을 우선한다.
 std::uint32_t KeepIslandBridgeFrame(std::span<const o::FrameCode> codes,int mask) {
     const auto side=static_cast<std::uint8_t>(o::TerrainBuilder::Orientation(mask));auto plain=codes.size();
     for (std::size_t index=0;index<codes.size();++index) if (codes[index].side==side) { if (codes[index].flags&kHardFrame) return static_cast<std::uint32_t>(index);plain=std::min(plain,index); } // 같은 글자의 조각 가운데 강화된 것을 먼저 고른다.
     if (plain==codes.size()) throw std::runtime_error("Twisted Tide 다리 조각이 없습니다");return static_cast<std::uint32_t>(plain);
 }
+// index번째 공중 적의 좌우 어긋남을 -spread~spread 범위에서 고르게 정한다.
 int KeepIslandAirOffset(int index,int spread) { return static_cast<int>(std::floor(std::fmod(0.5+index*0.618033988749895,1.0)*(2*spread+1)))-spread; }
+// 갈래마다 꺾이는 점 사이를 채워 경로가 지나는 모든 칸을 모은다.
 std::set<KeepIslandCell> KeepIslandCells(const std::vector<std::vector<KeepIslandCell>>& paths) {
     std::set<KeepIslandCell> cells;const auto sign=[](int value) { return value>0 ? 1 : value<0 ? -1 : 0; };
     // 갈래의 구간마다 시작 칸부터 끝 칸까지 한 칸씩 넣는다.
     for (const auto& points:paths) for (std::size_t index=1;index<points.size();++index) {
         const auto to=points[index];auto cell=points[index-1];const int stepX=sign(to[0]-cell[0]),stepY=sign(to[1]-cell[1]);if (stepX && stepY) throw std::runtime_error("Twisted Tide 경로가 가로·세로가 아닙니다");
+        // 구간의 시작 칸에서 끝 칸까지 한 칸씩 나아가며 집합에 넣는다.
         for (;;cell[0]+=stepX,cell[1]+=stepY) { cells.insert(cell);if (cell==to) break; }
     }
     return cells;
@@ -75,6 +84,7 @@ void KeepIslandWorld::Build() {
     const auto linked=[&](int x,int y) { return cells.contains({x,y}) || hooks_.ground(x,y); }; // 이웃 칸이 최상위 다리나 섬이면 잇는다.
     // 섬 지면이 아닌 칸마다 이웃에 맞는 강화 프레임의 다리를 놓는다.
     std::set<KeepIslandCell> open;for (const auto& cell:cells) if (!hooks_.ground(cell[0],cell[1])) open.insert(cell);
+    // 섬이 아닌 경로 칸마다 이웃 연결에 맞는 강화 다리를 놓는다.
     for (const auto& [x,y]:open) { const auto mask=(linked(x,y-1) ? 1U : 0U)|(linked(x+1,y) ? 2U : 0U)|(linked(x,y+1) ? 4U : 0U)|(linked(x-1,y) ? 8U : 0U);bridges_.insert(Place(kBridge,x,y,kPlayer,KeepIslandBridgeFrame(hooks_.frames(kBridge).Codes(),static_cast<int>(mask))).value); }
     hooks_.rebuildGraph();last_=hooks_.now();built_=true;
 }

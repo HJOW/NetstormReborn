@@ -82,6 +82,7 @@ def describe(data, catalog):
     # 기술 항목마다 저장 타입 번호·이름·수량·목록 플래그·내용물을 적는다.
     for item in technology:
         text = "T|%d|%s" % (item["typeNumber"], item["type"])
+        # qa·qb 값이 있으면 기술 항목 문자열에 덧붙인다.
         for key in ("qa", "qb"):
             if key in item:
                 text += "|%s=%d" % (key, item[key])
@@ -111,6 +112,7 @@ def describe(data, catalog):
         for index, objects in enumerate(chunks):
             lines.append("C|%d|%d" % (index, len(objects)))
             total += len(objects)
+            # 청크의 오브젝트마다 서술 줄을 추가한다.
             for obj in objects:
                 lines.append(fmt_object(obj))
         counts.append("%s=%d/%d" % (name, len(chunks), total))

@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPlayerIdentity 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Required.
 namespace {
 // 도달한 현재 전역을 가짜0/이름으로 대체하지 않는다.
 template<class Function> const Function& Required(const Function& function) {

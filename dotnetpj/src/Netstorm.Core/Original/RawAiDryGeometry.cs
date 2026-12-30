@@ -1,6 +1,7 @@
 // 가짜 부족 좌표의 원본 선분/수직 양방향 탐색과 실제 디버그 표식 수명을 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiPointDistanceHelper, AiDryGeometryGlobals, AiDryGeometryHooks 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 가짜 좌표 탐색 모듈을 담는 네임스페이스다. 2026-11-25 R4-5b 가짜 좌표 탐색 이식에서 추가됐다.
@@ -149,6 +150,7 @@ public sealed class RawAiDryGeometry
         void Next()
         {
             ++cursor;
+            // 할당되지 않은 슬롯을 건너뛰어 다음 SID로 간다.
             while (cursor < end && (_pool.Slot((int)cursor)[RawSidPool.StateOffset] & RawSidPool.FreeBit) != 0)
             {
                 ++cursor;

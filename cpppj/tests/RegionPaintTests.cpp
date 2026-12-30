@@ -7,10 +7,12 @@
 #include <sstream>
 #include <type_traits>
 
+// 이 파일 안에서만 쓰는 도우미다: InputRaw, Codes, Append 등.
 namespace {
 using namespace netstorm::test::rawscene;
 // 원본 실행기에 제공한 실제 타입 번호와 좌표 입력이다.
 constexpr std::uint32_t kTerrain=83,kEdge=84,kOther=85;
+// 지역 도장 검사에서 대상으로 삼는 여섯 셀 좌표이다.
 constexpr std::array<CellPoint,6> kPoints{{{10,10},{11,10},{10,11},{11,11},{12,10},{12,11}}};
 // 지도 포함 항목만 지정하며 기대 결과는 독립 fixture에서 읽는다.
 const std::array<std::vector<int>,6> kScenes{{{},{0},{0,1,4},{0,1,2,3},{0,1,2,3,4,5},{0,1,2,3,4,5}}};
@@ -77,6 +79,7 @@ void Replay(std::string_view edition) {
         for (const auto number:{50,51,52,53,54,55,70,71}) { const auto raw=pool.Slot(Sid{static_cast<std::uint16_t>(number)});Append(objects,std::to_string(number)+":"+std::to_string(raw[patch ? 34 : 32])+":"+std::to_string(Get(raw,patch ? 36 : 34,patch ? 4 : 1)),','); }
         // 후보 삽입 순서와 전체 영향 기록 비트를 그대로 비교한다.
         for (const auto point:state.boundary) Append(boundary,std::to_string(point.x)+":"+std::to_string(point.y),',');
+        // PATCH 판은 영향받은 지점의 좌표 비트와 지역 번호를 모은다.
         if (patch) for (const auto& value:ownership.affected) Append(affected,std::to_string(std::bit_cast<std::uint32_t>(value.x))+":"+std::to_string(std::bit_cast<std::uint32_t>(value.y))+":"+std::to_string(value.region),',');
         // 생성자/entry의 float 비트와 마지막 유효 요청도 모두 대조한다.
         for (const auto value:state.bounds) Append(drawer,std::to_string(std::bit_cast<std::uint32_t>(value)),':');

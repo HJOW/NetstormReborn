@@ -7,6 +7,7 @@ import {InputCode} from '../../../webpj/www/core/input-queue.js';
 const NAMES=['zsimpson','jgreer','kdemarest','tbratton'];
 // 현재 좁은 BYTE 이름을 원문 ASCII 대소문자 규칙으로 비교한다. NUL 다음 물리는 읽지 않는다.
 function sameName(bytes,name) {
+    // NUL까지 대소문자를 무시하고 이름을 비교한다.
     for(let at=0;at<=name.length;at++){
         if(!(bytes instanceof Uint8Array)||at>=bytes.length)throw new RangeError('JoinTestBattle 현재 이름 물리 부족');
         let value=bytes[at];if(value>=65&&value<=90)value+=32;if(value!==(at===name.length?0:name.charCodeAt(at)))return false;
@@ -36,6 +37,7 @@ export function joinNativeTestBattle(client,selectSource,{allocationBytes=curren
     packet[0]=0;packet[1]=0;packet[2]=0;packet[3]=0;
     const header=game.gameAux().battleStartPeerHeader(),length=Math.max(4,header.length&65535);packet[1]=header.message&255;packet[2]=length&255;packet[3]=length>>>8;packet[0]=header.protocol&0x7f;
     packet[4]=0;packet[5]=0;packet[6]=0;packet[7]=0;
+    // 시험 전투 주소를 NUL까지 패킷에 복사한다.
     for(let at=0;;at++){
         const address=local.testBattleAddress();if(!(address instanceof Uint8Array)||at>=address.length||at>=packet.length-8)throw new RangeError('JoinTestBattle 현재 주소/지역32BYTE 물리 부족');
         const value=address[at];packet[8+at]=value;if(!value)break;

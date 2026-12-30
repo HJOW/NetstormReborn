@@ -5,6 +5,7 @@
 #include <cstdio>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FlyerTargetScene.
 namespace {
 constexpr std::array<std::uint16_t,22> kTargetIds{50,51,52,53,60,61,62,63,70,71,72,73,80,81,82,83,84,90,91,92,93,94}; // 원문과 같은 전체22객체 순서다.
 constexpr std::array<std::uint32_t,11> kTargetTypes{1,6,9,31,63,73,80,81,82,83,144}; // 실제 입력 TYPE 번호다.
@@ -69,6 +70,7 @@ struct FlyerTargetScene {
         if (where=="Delay" && mutation==8) { now=200;Time(40,777); }
         if (where=="Check" && mutation==9) { Put(pool.AllocatedBytes(Sid{50}),42,17);Put(pool.AllocatedBytes(Sid{50}),46,18); }
     }
+    // 비행 목표 검색의 진단·Form 검사·위치·검색 시작 호출을 기록하는 훅을 돌려준다.
     FlyerTargetHooks Hooks() {
         FlyerTargetHooks h;h.assertion=[this](std::uint32_t line) { Event("Assert,"+std::to_string(line)); };
         h.checkForms=[this](Sid sid) { Event("Check,"+std::to_string(sid.value));Mutate("Check");return checks->CheckForms(sid); };

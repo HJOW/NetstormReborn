@@ -4,6 +4,7 @@
 #include "client/ScrollGumpWidgets.h"
 #include <memory>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 StyleTextBufferStore, Record, ScrollingTextGumpWidgetState 등 형식이 있다.
 namespace netstorm::client {
 // 버퍼는 Gump 등록 표에 넣지 않는 별도 소유 객체다. 동일 조각/글꼴/그림 처리기와 안정된 상태를 유지한다.
 class StyleTextBufferStore {
@@ -115,11 +116,15 @@ public:
 private:
     // 기본/파생/Slider의 동일 주소와 실제 도달 토큰을 검사한다.
     ScrollingTextGumpNode& Node(std::uint32_t token) const;
+    // token에 해당하는 Slider 노드를 돌려준다.
     ScrollGumpNode& Slider(std::uint32_t token) const;
+    // token에 해당하는 기본 Gump 생성 노드를 돌려준다.
     GumpCreateNode& Base(std::uint32_t token) const;
     // 가상 +8(false)/+18/+20의 경계는 해당 분기에 도달했을 때 요구한다.
     void Redraw(std::uint32_t token) const;
+    // token 노드를 가상 Push로 밀어낸다.
     void Push(std::uint32_t token) const;
+    // Slider를 지정한 x 위치에서 부모에 부착한다.
     void AttachSlider(std::uint32_t token,float x,std::uint32_t parent) const;
     // 현재 표시 조각의 공통 T 태그를 읽고 원본 반환 뒤 삭제한 조각은 호스트 오류로 거부한다.
     std::uint32_t Tag(std::uint32_t fragment) const;

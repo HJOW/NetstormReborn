@@ -12,6 +12,7 @@
 #include <stdexcept>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: CallbackProcess.
 namespace {
 // 예외가 필요한 잘린 데이터·잘못된 입력을 검사한다.
 bool Throws(const std::function<void()>& operation) {

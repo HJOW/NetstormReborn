@@ -75,6 +75,7 @@ function replay(row) {
 test('Renderer 구름: 원본 10.78 관측 695행(정상 671·실제 IDIV 오류 24)의 4칸·개수·전역·clip·호출 순서가 모두 일치한다', { skip: rows === null }, () => {
     assert.equal(rows.length, 695);
     let faults = 0;
+    // 원본 관측 695행을 재생해 결과와 호출 순서를 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 49);
         const { actual, expected, events, expectedEvents, fault } = replay(row);
@@ -144,7 +145,9 @@ test('Renderer 구름 계약: 배경 지우기 색은 검정(묶음 숨김)·날
     assert.deepEqual(run(4, 0, globals(0, { hideGroups: box(2) })), [5]);
     // dirty 는 비트 4 만 UI 전용이다(1·2·8 은 아니다). 덮임은 0 이 아니면 끝낸다.
     for (const dirty of [1, 2, 3, 8, 0xfffffffb]) assert.deepEqual(run(dirty, 0, globals(0)), [0xfedcba98], `dirty ${dirty}`);
+    // dirty 에 비트 4 가 있으면 구름 처리를 건너뛰는지 확인한다.
     for (const dirty of [4, 5, 0xffffffff]) assert.deepEqual(run(dirty, 0, globals(0)), [], `dirty ${dirty}`);
+    // 덮임 값이 0 이 아니면 아무것도 하지 않는지 확인한다.
     for (const covered of [1, 2, 0x80000000]) assert.deepEqual(run(0, covered, globals(0)), [], `covered ${covered}`);
     // 구름 표시 비트가 있고 시차+플래그 조합(16·1 켜짐, 2 꺼짐)이면 255, 그 밖에는 구름을 그린다.
     assert.deepEqual(run(0, 0, globals(0x19)), [255]);

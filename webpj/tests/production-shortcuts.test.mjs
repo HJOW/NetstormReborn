@@ -14,7 +14,9 @@ import { PRODUCTION_BRIDGE_COMMAND, PRODUCTION_REPEAT_COMMAND, queueProductionSh
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'production-shortcuts-x86.tsv'));
 // 원문 DWORD 읽기(감김)와 signed 변환, 인자 비트이다. (2026-11-08 WB04-E36)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 32비트 값을 부호 없는 정수로 바꿔 돌려준다.
 const bits = (value) => value >>> 0;
+// InputQueue 고리의 칸 수이다.
 const RING = 40;
 
 // 각 Guide 진입을 사건 경계로 사용해 실제 queue CALL 인자와 사건별 횟수를 읽는다. (2026-11-08 WB04-E36)
@@ -35,6 +37,7 @@ function nativeAttempts(text) {
 
 // 실제 InputQueue 의 공개 API 로 독립 입력의 활성 고리와 현재 명령 장치를 준비한다. (2026-11-08 WB04-E36)
 class ShortcutScene {
+    // 실제 InputQueue와 입력 행의 명령, 호출 기록을 준비하는 장면을 만든다.
     constructor(row) {
         this.queue = new InputQueue();
         this.command = number(row[6]);
@@ -78,6 +81,7 @@ test('생산 단축키: 원본10.78 8040행 중 도달 4280행(예약 인자·�
     let nativeRows = 0;
     let compared = 0;
     let gateRows = 0;
+    // 관측 행을 차례로 재생하며 이름 행은 건너뛴다.
     for (const row of rows) {
         if (row[0] === 'name') continue;
         assert.equal(row.length, 17);
@@ -116,6 +120,7 @@ test('생산 단축키: 원본10.78 8040행 중 도달 4280행(예약 인자·�
 
 // 키 구간 앞의 뗌/정지 관문과 비선택 문자가 실제 예약 장치를 요구하지 않는지 확인한다.
 test('생산 단축키: 뗌·정지·비선택 문자는 장치 비요구, 큐 중단 뒤 앞선 예약 보존', () => {
+    // 생산 단축키 글자마다 뗌과 정지 상태에서 예약하지 않는지 확인한다.
     for (const key of 'qWaSzXyEdD') {
         const code = key.charCodeAt(0);
         assert.equal(queueProductionShortcut({ code: (code | InputCode.release) >>> 0, x: 0, y: 0 }, false, {}), false);

@@ -1,6 +1,7 @@
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawCampaignSessionTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 캠페인 세션 껍데기의 생성·선택·월드 위임을 검증하는 테스트 클래스다. 2026-11-10 F3 세션 껍데기 이식에서 추가됐다.
@@ -76,7 +77,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void LoadRejectsAsUnconnected()
     {
-        // 원본 Load의 Fort 적재 본체는 후속 단위에서 잇는다(결정 6).
+        // 원본 Load의 Fort 적재 본체는 이 검사에서 묶지 않는다(결정 6).
         var types = Types188();
         var frames = Frames188();
         var shapes = Shapes188();
@@ -91,6 +92,7 @@ public sealed class RawCampaignSessionTests
     {
         // 월드 적재 검증의 프레임 범위 관문을 통과한다.
         var frames = Frames188();
+        // 타입 82, 94, 157에 프레임 코드 하나씩을 넣는다.
         foreach (int type in new int[] { 82, 94, 157 })
         {
             frames[type] = new RiftTypeFrames([new RiftFrameCode((byte)'A', (byte)'P', 0, 0)]);
@@ -104,6 +106,7 @@ public sealed class RawCampaignSessionTests
     {
         // 월드 표시 수집의 셰이프 표 관문을 통과한다.
         var shapes = Shapes188();
+        // 타입 82, 94, 157에 표시용 프레임 하나를 넣어 적재된 것으로 표시한다.
         foreach (int type in new int[] { 82, 94, 157 })
         {
             shapes[type].FrameCount = 1;
@@ -222,7 +225,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void StartConstructionRejectsWhenUnconnected()
     {
-        // 실제 빌더 효과를 묶기 전에는 Fort 본체 단위에서 잇는다(결정 6).
+        // 실제 빌더 효과를 묶기 전의 상태를 확인한다(결정 6).
         var session = LoadableSession();
         session.LoadSeeds(LoadableSeeds());
         Assert.False(session.HasConstructionStart());
@@ -234,7 +237,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void StartConstructionForwardsToBoundDevice()
     {
-        // 원본 세션 설치의 건설 몸체 연결만 둔다. 준비 시각 대입은 빌더 몸체 쪽에서 잇는다.
+        // 원본 세션 설치의 건설 몸체 연결만 둔다. 준비 시각 대입은 빌더 몸체가 맡는다.
         var session = LoadableSession();
         session.LoadSeeds(LoadableSeeds());
         var calls = new List<(int Parent, float Duration)>();
@@ -285,7 +288,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void LocationCommandsRejectWhenUnconnected()
     {
-        // 실제 파서·생성·삭제 본체는 Fort 본체·규칙 단위에서 잇는다(결정 6).
+        // 실제 파서·생성·삭제 본체를 묶기 전의 상태를 확인한다(결정 6).
         var session = LoadableSession();
         session.LoadSeeds(LoadableSeeds());
         Assert.False(session.HasCreateAt());
@@ -300,7 +303,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void LocationCommandsForwardToBoundDevices()
     {
-        // 원본 세션 설치의 생성·삭제 몸체 연결만 둔다. 파서·지면·Pop 본체는 Fort 본체·규칙 단위에서 잇는다.
+        // 원본 세션 설치의 생성·삭제 몸체 연결만 둔다. 파서·지면·Pop 본체는 이 검사에서 묶지 않는다.
         var session = LoadableSession();
         session.LoadSeeds(LoadableSeeds());
         var created = new List<string>();
@@ -393,7 +396,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void ReloadTheamRejectsWhenUnconnected()
     {
-        // 실제 ownership 투표·지형 갱신 본체는 Fort 본체 단위에서 잇는다(결정 6).
+        // 실제 ownership 투표·지형 갱신 본체를 묶기 전의 상태를 확인한다(결정 6).
         var session = LoadableSession();
         session.LoadSeeds(LoadableSeeds());
         Assert.False(session.HasReloadTheam());
@@ -439,7 +442,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void AddRandomObjectsRejectsWhenUnconnected()
     {
-        // 실제 범위·난수·완전 배치 본체는 Fort 본체 단위에서 잇는다(결정 6).
+        // 실제 범위·난수·완전 배치 본체를 묶기 전의 상태를 확인한다(결정 6).
         var session = LoadableSession();
         session.LoadSeeds(LoadableSeeds());
         Assert.False(session.HasAddRandomObjects());
@@ -495,7 +498,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void ProductionSyncRejectsWhenUnconnected()
     {
-        // 실제 Deck 동기화 본체는 Fort 본체 단위에서 잇는다(결정 6).
+        // 실제 Deck 동기화 본체를 묶기 전의 상태를 확인한다(결정 6).
         var session = LoadableSession();
         session.LoadSeeds(LoadableSeeds());
         Assert.False(session.HasSynchronizeProductionContents());
@@ -526,7 +529,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void MetaMenuTypeRejectsWhenUnconnected()
     {
-        // 실제 사제·장식·지형 TYPE 조회 본체는 Fort 본체 단위에서 잇는다(결정 6).
+        // 실제 사제·장식·지형 TYPE 조회 본체를 묶기 전의 상태를 확인한다(결정 6).
         var session = LoadableSession();
         session.LoadSeeds(LoadableSeeds());
         Assert.False(session.HasMetaMenuType());
@@ -538,7 +541,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void RemainingBodiesForwardToBoundDevices()
     {
-        // 원본 세션 설치의 배치·생산·조회 몸체 연결만 둔다. 범위·Deck·TYPE 본체는 Fort 본체 단위에서 잇는다.
+        // 원본 세션 설치의 배치·생산·조회 몸체 연결만 둔다. 범위·Deck·TYPE 본체는 이 검사에서 묶지 않는다.
         var session = LoadableSession();
         session.LoadSeeds(LoadableSeeds());
         var placed = new List<(uint Type, uint Quantity)>();
@@ -685,7 +688,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void CreateAiRejectsWhenUnconnected()
     {
-        // 실제 AI 생성 본체는 후속 단위에서 잇는다(결정 6).
+        // 실제 AI 생성 본체를 묶기 전의 상태를 확인한다(결정 6).
         var session = LoadableSession();
         session.LoadSeeds(LoadableSeeds());
         Assert.False(session.HasAiCreate());
@@ -697,7 +700,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void CreateAiForwardsToBoundDevice()
     {
-        // 원본 세션 설치의 AI 몸체 연결만 둔다. 600바이트 검사는 AI 몸체 쪽에서 잇는다.
+        // 원본 세션 설치의 AI 몸체 연결만 둔다. 600바이트 검사는 AI 몸체가 맡는다.
         var session = LoadableSession();
         session.LoadSeeds(LoadableSeeds());
         var calls = new List<(uint Owner, byte[] Settings)>();
@@ -747,7 +750,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void PrepareAiRejectsWhenUnconnected()
     {
-        // 실제 AI 준비 본체는 후속 단위에서 잇는다(결정 6).
+        // 실제 AI 준비 본체를 묶기 전의 상태를 확인한다(결정 6).
         var session = LoadableSession();
         session.LoadSeeds(LoadableSeeds());
         Assert.False(session.HasAiPrepare());
@@ -807,7 +810,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void InitializeAiRejectsWhenUnconnected()
     {
-        // 실제 AI 초기화 본체는 후속 단위에서 잇는다(결정 6).
+        // 실제 AI 초기화 본체를 묶기 전의 상태를 확인한다(결정 6).
         var session = LoadableSession();
         session.LoadSeeds(LoadableSeeds());
         Assert.False(session.HasAiInitialize());
@@ -867,7 +870,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void RefreshAiBridgesRejectsWhenUnconnected()
     {
-        // 실제 전략 AI 몸체는 후속 단위에서 잇는다(결정 6).
+        // 실제 전략 AI 몸체를 묶기 전의 상태를 확인한다(결정 6).
         var session = LoadableSession();
         session.LoadSeeds(LoadableSeeds());
         Assert.False(session.HasAiRefreshBridges());
@@ -915,7 +918,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void AiMoneyRejectsWhenUnconnected()
     {
-        // 실제 AI 지갑 본체는 후속 단위에서 잇는다(결정 6).
+        // 실제 AI 지갑 본체를 묶기 전의 상태를 확인한다(결정 6).
         var session = LoadableSession();
         session.LoadSeeds(LoadableSeeds());
         Assert.False(session.HasAiMoney());
@@ -1048,7 +1051,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void SetObjectOwnerRejectsWhenUnconnected()
     {
-        // 실제 소유권 본체는 후속 단위에서 잇는다(결정 6).
+        // 실제 소유권 본체를 묶기 전의 상태를 확인한다(결정 6).
         var session = LoadableSession();
         session.LoadSeeds(LoadableSeeds());
         Assert.False(session.HasSetObjectOwner());
@@ -1060,7 +1063,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void SetObjectOwnerForwardsToBoundDevice()
     {
-        // 원본 세션 설치의 소유권 몸체 연결만 둔다. 범위 본체는 Fort 본체·규칙 단위에서 잇는다.
+        // 원본 세션 설치의 소유권 몸체 연결만 둔다. 범위 본체는 이 검사에서 묶지 않는다.
         var session = LoadableSession();
         session.LoadSeeds(LoadableSeeds());
         var calls = new List<(int Sid, uint Owner)>();
@@ -1110,7 +1113,7 @@ public sealed class RawCampaignSessionTests
     [Fact]
     public void AdvanceAiBridgeRejectsWhenUnconnected()
     {
-        // 실제 전략 AI 몸체는 후속 단위에서 잇는다(결정 6).
+        // 실제 전략 AI 몸체를 묶기 전의 상태를 확인한다(결정 6).
         var session = LoadableSession();
         session.LoadSeeds(LoadableSeeds());
         Assert.False(session.HasAiAdvanceBridge());

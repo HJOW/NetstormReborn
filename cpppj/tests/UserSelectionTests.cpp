@@ -13,6 +13,7 @@
 using namespace netstorm::test::rawscene;
 using namespace netstorm::client;
 
+// 이 파일 안에서만 쓰는 도우미다: SelectionScene.
 namespace {
 // 원문 DWORD 입력/출력을 순서대로 읽으며 기대 분기를 계산하지 않는다.
 std::vector<std::uint32_t> SelectionNumbers(std::string_view text) {

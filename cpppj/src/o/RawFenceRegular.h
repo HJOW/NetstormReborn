@@ -4,6 +4,7 @@
 #include "o/SquidProcess.h"
 #include <array>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FenceRegularHooks, RawFenceRegular 형식이 있다.
 namespace netstorm::o {
 // 각 선택 위치에서 현재 실제 소비자를 호출하며 누락은 성공으로 취급하지 않는다.
 struct FenceRegularHooks {

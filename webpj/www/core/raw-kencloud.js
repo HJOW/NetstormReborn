@@ -163,6 +163,7 @@ export function buildKencloud(globals, random, hooks) {
             if (globals.cache === 0) buildKencloud(globals, random, hooks);
             // 재귀 복귀 뒤의 현재 DWORD 를 한 번만 캡처한다. step callback 이 speed 를 바꾸어도 현재 batch 의 남은 횟수는 변하지 않는다.
             let remaining = globals.speed >>> 0;
+            // speed 횟수만큼 구름 갱신 단계를 미리 진행한다.
             while (remaining !== 0) {
                 stepKencloud(globals, hooks);
                 remaining = (remaining - 1) >>> 0;

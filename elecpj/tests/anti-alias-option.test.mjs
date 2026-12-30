@@ -30,6 +30,7 @@ test('IPC와 preload는 신뢰된 불리언 AA 요청만 전달하고 큰 해상
     const calls = []; let enabled = false;
     const store = { getAntiAlias: () => enabled, setAntiAlias: value => { calls.push(value); enabled = value; } };
     const handler = makeDisplayHandler({ store, current: { width: 1920, height: 1080 }, getWindow: () => assert.fail('창 접근'), isTrustedSender: event => event.trusted });
+    // 신뢰되지 않거나 형식이 틀린 요청이 거부되는지 차례로 확인한다.
     for (const [trusted, request] of [[false, { op: 'writeAntiAlias', enabled: true }], [true, { op: 'writeAntiAlias', enabled: 1 }], [true, { op: 'readAntiAlias', extra: 1 }]]) {
         const event = { trusted }; handler(event, request); assert.equal(event.returnValue.ok, false); assert.deepEqual(calls, []);
     }

@@ -12,6 +12,7 @@
 
 namespace { // 기대 순서는 보호 PE435f50/4b3490의 직접 명령 순서에서 읽었다.
 using namespace netstorm::o; // 실제 원문 부모를 직접 호출한다.
+// 메모리 할당 실패 시험에 쓰는 초기화, 종료 중 등의 상태와 기록을 담는다.
 struct AllocationScene {
     std::uint32_t initialized{1},exiting{}; // 현재 초기화/재진입 DWORD이며 원문 비영 입력도 그대로 읽는다.
     bool fort{},battle{true},metamap{}; // 세 개의 현재 모드 주소다.

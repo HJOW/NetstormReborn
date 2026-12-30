@@ -6,6 +6,7 @@
 #include <filesystem>
 using namespace netstorm::client;
 using namespace netstorm::test::gumpraw;
+// 이 파일 안에서만 쓰는 도우미다: HelpHtmlScene.
 namespace {
 // 실제 바이트만16진수로 직렬화한다.
 std::string Text(std::string_view value) { return Hex({reinterpret_cast<const std::uint8_t*>(value.data()),value.size()}); }

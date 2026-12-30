@@ -6,9 +6,13 @@
 
 // 풀·현재 값 getter·실제 하위 효과를 연결하는 처리기이다. hooks = { allowed(dais, priest) → bool, remove(priest, type, 0, 1), command(dais, priest, 1), music(name) }. (2026-11-08 WB04-E14)
 export class RawPriestSacrificeRequest {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 희생 의식에 쓰는 너겟의 현재 TYPE 을 돌려주는 조회 함수이다.
     #nuggetType;
+    // 이 컴퓨터 플레이어의 소유자 번호를 알려 주는 조회값이다.
     #localOwner;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 패치 10.78 의 실제 원문만 검증했으므로 다른 판본이나 누락된 효과는 거부한다.

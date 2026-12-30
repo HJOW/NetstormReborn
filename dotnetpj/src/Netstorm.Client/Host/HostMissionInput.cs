@@ -1,6 +1,7 @@
 using Netstorm.Client.Input;
 using Netstorm.Client.Mission;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostMissionInput 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>같은 입력 큐의 Guide 우선 처리와 나머지 UI 입력을 실제 호스트 소비자로 연결한다.

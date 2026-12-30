@@ -21,6 +21,7 @@ def bits(value):
 
 class ScanOracle(DecayOracle):
     """실제 한 칸 몸체만 호출 기록/명시 전역 변경으로 바꾸며 스캔 기계어는 그대로 실행한다."""
+    # 원본 PE를 읽고 스캔 주기 주소, 방문 기록, 변형 번호를 준비한다.
     def __init__(self):
         super().__init__('originals')
         self.g = dict(self.g, period=0x52f968)  # 기존 분석기의 고정10 입력과 분리한 현재 주기 주소다.
@@ -60,17 +61,21 @@ def main():
     cases = []
     # 주기·게임 delta의 부호/유한 경계와 원문의 double 덧셈 순서를 분리한다.
     for period in (10.0, 7.75, 0.125, 0.0, -1.0, math.inf, math.nan):
+        # 게임 시간 delta의 부호와 크기 경계값을 돌며 사례를 만든다.
         for delta in (0.0, 0.01, 1.0, 10.0, -0.5, 1e20):
             cases.append((period, 15000, 15006, 15000, 20.0, 1.0, delta, 0, 0, 1, 0))
     # 기한 전/같음/지남, 마지막 슬롯 포함, 빈 범위/영역 밖 커서를 관찰한다.
     for cursor in (14999, 15000, 15005, 15006, 15007):
+        # 기한 전, 같음, 지난 현재 시각마다 스캔 사례를 만든다.
         for now in (9.0, 10.0, 10.01, 16777217.25):
             cases.append((10.0, 15000, 15006, cursor, 10.0, now, 2.0, 0, 0, 1, 0))
+    # 빈 범위, 뒤집힌 범위, 넓은 슬롯 범위 사례를 만든다.
     for first, last in ((15000, 15000), (15006, 15000), (15000, 23001)):
         cases.append((10.0, first, last, 15000, 0.0, 1.0, 0.0, 0, 0, 1, 0))
     # 입구의 세 관문은 현재 스캔 상태를 전혀 쓰지 않는다.
     for paused, editor, boss in ((1, 0, 1), (0, 1, 1), (0, 0, 0), (1, 1, 0)):
         cases.append((10.0, 15000, 15006, 15000, 0.0, 1.0, 2.0, paused, editor, boss, 0))
+    # 첫 칸에서 전역을 바꾸는 변형 1~4 사례를 만든다.
     for mutation in range(1, 5):
         cases.append((10.0, 15000, 15006, 15000, 0.0, 1.0, 2.0, 0, 0, 1, mutation))
     rows = ['# PATCH00422bc0: FPCW,periodBits,first,last,cursor,nextBits,nowBits,deltaBits,paused,editor,boss,mutation => visits,first,last,cursor,nextBits']
@@ -78,6 +83,7 @@ def main():
     # 각 입력마다 독립 장면을 다시 쓰고 외부 한 칸만 대체한다.
     for index, case in enumerate(cases):
         observations = []
+        # 사례를 두 x87 정밀도에서 새 장면으로 실행해 관찰한다.
         for control in (0x027f, 0x037f):
             period, first, last, cursor, next_time, now, delta, paused, editor, boss, mutation = case
             oracle.scene(objects, [(0, 7, 1)], b'AP\x01\x00')

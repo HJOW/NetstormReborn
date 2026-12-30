@@ -10,6 +10,7 @@
 #include <stdexcept>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Fields, Adler, Put 등.
 namespace {
 // fixture의 각 입력/기대값 열을 원문 순서대로 분리한다.
 std::vector<std::string> Fields(const std::string& line) {

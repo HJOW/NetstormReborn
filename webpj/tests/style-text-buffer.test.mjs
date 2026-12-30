@@ -36,6 +36,7 @@ function soft(s) { const out = []; for (let token = s.state.sentinel.next; token
 
 test('생성자: 양수 최대 줄 수와 새 저장소만 허용하고 원본 초기값으로 채운다', () => {
     const fragments = new StyleTextState(); const style = new StyleText(fragments, {}); const state = new StyleTextBufferState();
+    // 0·음수·소수의 최대 줄 수는 거부하는지 확인한다.
     for (const bad of [0, -1, 1.5]) assert.throws(() => new StyleTextBuffer(new StyleTextBufferState(), fragments, style, bad), /양수 최대 줄 수/);
     state.dirty = 9; state.noWrap = 9; state.reserved = 9; state.nextSoftToken = 77; state.onAppend = () => {}; state.softCount = 5; state.lineCount = 4;
     new StyleTextBuffer(state, fragments, style, 4);
@@ -43,6 +44,7 @@ test('생성자: 양수 최대 줄 수와 새 저장소만 허용하고 원본 �
     assert.equal(state.hardLines.length, 4); assert.deepEqual(Array.from(state.hardLines), [0, 0, 0, 0]); assert.ok(state.sentinel instanceof StyleTextBufferLine);
     // 이미 초기화한 저장소·입력 칸이 있는 저장소·표시 줄이 있는 저장소·센티널 head 가 있는 저장소를 거부한다.
     assert.throws(() => new StyleTextBuffer(state, fragments, style, 4), /새 저장소/);
+    // 이미 쓰던 흔적이 있는 저장소는 거부하는지 확인한다.
     for (const dirty of [(x) => { x.hardLines = new Uint32Array(1); }, (x) => x.softLines.set(1, new StyleTextBufferLine()), (x) => { x.sentinel.head = 3; }]) { const used = new StyleTextBufferState(); dirty(used); assert.throws(() => new StyleTextBuffer(used, fragments, style, 4), /새 저장소/); }
 });
 
@@ -225,6 +227,7 @@ test('앱 연결: 실제 FontStore/GumpText 폭으로 줄바꿈하고 표시 줄
     const paragraph = 'AAAA AAAAAA AA AAAAAAAA A AAAAA AAA AAAAAAA AAAA AA AAAAAAAAA';
     buffer.appendText(bytes(`${paragraph}\nAA\n${paragraph}\n`), words(0, 17));
     const width = 20; buffer.layout(width);
+    // sentinel 부터 표시 줄 연결을 따라 모은다.
     const view = []; for (let token = state.sentinel.next; token; token = state.softLines.get(token).next) view.push(state.softLines.get(token));
     assert.ok(view.length > 8, `표시 줄 ${view.length}개`);
     let longest = 0; let lastBottom = 0; let wrapped = 0;
@@ -247,8 +250,10 @@ test('layout 단어 배치 독립 모형: 무작위 단락·폭·줄바꿈 금�
     function model(inputLines, width, noWrap) {
         const lines = []; const newLine = () => { const y = lines.length ? lines.at(-1).y + lines.at(-1).height : 0; const line = { pieces: [], width: 0, height: 0, y }; lines.push(line); return line; };
         let line = null;
+        // 입력 줄마다 새 표시 줄을 시작해 배치 모형을 계산한다.
         for (const input of inputLines) {
             line = newLine();
+            // 줄의 조각마다 글꼴 높이를 반영해 폭에 맞게 나눠 담는다.
             for (const { text, font } of input) {
                 const high = 10 + font;
                 if (line.width + text.length < width || noWrap) { line.pieces.push(text); line.height = Math.max(line.height, high); line.width += text.length; continue; }
@@ -256,6 +261,7 @@ test('layout 단어 배치 독립 모형: 무작위 단락·폭·줄바꿈 금�
                 // 폭에 닿는 단어 앞까지의 접두(뒤 공백 포함)를 한 조각으로 받아들이고, 못 받으면 현재 줄이 비었을 때 첫 단어를 강제 배치한다.
                 while (position < text.length) {
                     let accepted = 0; let wrap = false; let copy = true;
+                    // 폭을 넘기 전까지 단어를 이어 받아들일 길이를 구한다.
                     while (position + accepted < text.length) {
                         const space = text.indexOf(' ', position + accepted); const stop = space < 0 ? text.length : space; const prefix = stop - position;
                         if (line.width + prefix >= width) { wrap = true; if (!accepted) { if (line.width) copy = false; else accepted = prefix + 1; } break; }
@@ -273,9 +279,12 @@ test('layout 단어 배치 독립 모형: 무작위 단락·폭·줄바꿈 금�
     // 서로 다른 폭/글꼴/공백 개수의 단락 수백 개를 같은 입력으로 비교한다.
     for (let round = 0; round < 600; round += 1) {
         const width = 3 + pick(24); const noWrap = random() < 0.12 ? 1 : 0; const inputs = [];
+        // 난수로 정한 1~4개 입력 줄을 만든다.
         for (let lineIndex = 0, total = 1 + pick(4); lineIndex < total; lineIndex += 1) {
             const fragmentsOfLine = [];
+            // 한 줄에 1~3개의 조각을 만든다.
             for (let part = 0, count = 1 + pick(3); part < count; part += 1) {
+                // 난수 개수의 단어를 공백으로 이어 조각 글을 만든다.
                 let text = ''; for (let word = 0, n = pick(6); word < n; word += 1) { text += ' '.repeat(word && random() < 0.8 ? 1 + pick(3) : (random() < 0.15 ? 1 : 0)) + 'abcdefghijklmnop'.slice(0, 1 + pick(11)); }
                 if (random() < 0.25) text += ' '.repeat(1 + pick(2));
                 fragmentsOfLine.push({ text, font: pick(3) });
@@ -335,6 +344,7 @@ test('layout 경계 보강: 폭 1·표시 줄 없는 재배치 뒤 센티널 0·
     assert.deepEqual(p(134), [['abc', '[1]', '']]); assert.deepEqual(p(133), [['abc'], ['[1]', '']]); assert.deepEqual(p(125), [['abc'], ['[1]']]);
     // 빈 줄의 그림은 폭과 같아도(130) 폭보다 커도(129) 새 줄을 만들지 않고 폭이 130 보다 클 때도 마찬가지다. 높이(120)보다 작은 폭 125 에서도 강제 배치한다.
     const q = (width) => { const x = rig(); x.buffer.appendPicture(x.pictures, 5, 6); x.buffer.appendText(bytes('\n'), words()); x.buffer.layout(width); return soft(x).map((l) => [l.pieces, l.width]); };
+    // 폭 조건마다 그림 뒤 개행의 줄 나눔 결과를 확인한다.
     for (const width of [125, 129, 130, 131]) assert.deepEqual(q(width), width > 130 ? [[['[1]', ''], 130]] : [[['[1]'], 130]], String(width));
 });
 

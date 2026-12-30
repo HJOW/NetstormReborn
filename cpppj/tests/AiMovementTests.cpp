@@ -5,6 +5,7 @@
 #include <limits>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: AiMoveScene.
 namespace {
 // 같은 실제 raw 풀/본체와 명시 경로·전송·이름 장치를 구성한다.
 struct AiMoveScene {

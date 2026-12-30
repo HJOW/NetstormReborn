@@ -257,6 +257,7 @@ export class CanonDecoder {
 
     // 현재 칸의 좌표(float)이다.
     get x() { return this.#x; }
+    // 현재 칸의 y 좌표(float)를 돌려준다.
     get y() { return this.#y; }
 
     // 현재 칸의 번호 글자에서 'a' 를 뺀 값이다(번호 없으면 -0x61).
@@ -346,6 +347,7 @@ function clamp(value, low, high) {
 // 섬(영역) 목록이다(원본 DAT_00568b60, Islandlist.cpp 중 배치에 쓰는 필드): 등록 순서가 섬 번호이고 소유자와 영역 번호를 보관한다.
 // 사용: const islands = new IslandList(); islands.add(1, 7) → 0. (2026-11-01 WB03-V)
 export class IslandList {
+    // 빈 섬 목록을 만든다.
     constructor() {
         // 등록 순서의 섬 목록 [{ owner, territory }] 이다.
         this.islands = [];
@@ -441,6 +443,7 @@ export class ChunkMap {
         let bottom = 0;
         // 지도 전체를 y 바깥, x 안쪽으로 훑는다.
         for (let y = 0; y < this.yLength; y += 1) {
+            // 청크 행에서 해당 섬의 칸으로 경계를 넓힌다.
             for (let x = 0; x < this.xLength; x += 1) {
                 if (this.at(x, y).island !== island) continue;
                 left = Math.min(left, x);
@@ -515,6 +518,7 @@ export function territoryChunks(map, islands, owner, territory) {
     const chunks = [];
     // y 바깥, x 안쪽.
     for (let y = 0; y < map.yLength; y += 1) {
+        // 지정한 소유자·영역의 섬이 차지한 청크 좌표를 모은다.
         for (let x = 0; x < map.xLength; x += 1) {
             if (islands.matches(map.at(x, y).island, owner, territory)) chunks.push({ x, y });
         }

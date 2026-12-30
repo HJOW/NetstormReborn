@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestPlacementShape 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 같은 타입 번호 체계로 프레임 표·SHP·기준점을 받는다. 실제 참조 수명은 호출자가 보장한다.
 RawPriestPlacementShape::RawPriestPlacementShape(const SidPool& pool,std::span<const RiftTypeRecord> types,

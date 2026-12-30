@@ -144,6 +144,7 @@ export class RawCannonFire {
 
     // 같은 풀/TYPE 를 쓰는 factory 계약 조회이다. (2026-11-08 WB04-E114)
     get pool() { return this.#pool; }
+    // 캐논 발사 계약에 쓰는 현재 TYPE 값을 조회한다.
     get type() { return this.#state.currentTypeValue; }
 
     // 썬 00468460, 썬더 004684d0, 반더의 공통 접두·파생 가상 표를 쓴다(Host 부착은 호출자). 사용: initialize(fields, gunForm, target). (2026-11-08 WB04-E114)

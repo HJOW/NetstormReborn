@@ -433,6 +433,7 @@ export class NetstormEditorState {
             cleanupWorld: reason => cleanupNetstormStateWorld(app, reason, { saveFort: slot => network.saveFortSnapshot(slot, false), saveBattle: slot => network.saveFortSnapshot(slot, true) }) } : this.#devices;
         // 직접 서버 접속이면 State19의 검색(34) 요청 대신 입력 주소를 같은 36 블록에 쓰고 36을 요청한다(cpppj UberEditor.inc hooks.request, 2026-12-24 EL-MPIP-1).
         const direct = network.directMeta?.(), local = this.#context.local;
+        // 직접 서버 접속이면 검색 요청을 입력 주소 기록과 36번 요청으로 바꾸는 함수이다.
         const metaRequest = next => {
             if (next !== 34 || !direct?.active) return request(next);
             direct.writeFound(local.state().immediate, network.client().configuration().getInt('rootServerBasePort'));

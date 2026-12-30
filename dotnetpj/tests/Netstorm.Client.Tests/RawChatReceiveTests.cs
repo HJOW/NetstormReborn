@@ -4,6 +4,7 @@
 using System.Text;
 using Netstorm.Client.Chat;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawChatReceiveTests, FakeWorld 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 채팅 수신 본체의 버전·문자·무시·채널·관계·분배를 검증한다. 2026-11-11 F3 채팅 수신 본체 이식에서 추가됐다.
@@ -234,6 +235,7 @@ public sealed class RawChatReceiveTests
         world.Owners[7u] = 3u;
         world.Globals[0x595200u + (3u + 0u) * 4u] = 1u;
         world.Globals[0x52f81eu + 3u] = 0u;
+        // 채팅 선택 항목을 모두 켠다.
         foreach (string key in RawChatReceive.OptionKeys)
         {
             world.Options[key] = 1;

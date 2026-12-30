@@ -2,6 +2,7 @@
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostPlayerFirstRegionTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // Player 첫 지역(+0x78) 초기화를 검사하는 클래스다. 2026-11-12 0.473에서 R4 Start 순서 잔여(비참가자 127) 재현용으로 추가했다.

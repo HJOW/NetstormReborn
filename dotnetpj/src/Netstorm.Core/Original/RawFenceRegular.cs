@@ -246,6 +246,7 @@ public sealed class RawFenceRegular
     {
         // 원본 local_1c의 스냅샷이며 효과 뒤 다시 검색하지 않는다. 원본 0/2/4/6 순서다.
         int[] neighbors = new int[4];
+        // 동서남북 네 방향의 이웃 객체를 차례로 조회한다.
         for (uint direction = 0; direction < 8; direction += 2)
         {
             neighbors[direction / 2] = Need(_hooks.Neighbor)(sid, direction);

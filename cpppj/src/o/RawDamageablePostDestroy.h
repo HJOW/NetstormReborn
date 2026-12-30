@@ -7,6 +7,7 @@
 #include <bit> // 원문 population DWORD를 같은 signed 비트로 해석한다.
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DamageablePostDestroyState, DamageablePostDestroyHooks, RawDamageablePostDestroy 형식이 있다.
 namespace netstorm::o {
 // 실제 PostDestroy와 드롭 helper가 매 호출 읽는 원본 전역이다.
 struct DamageablePostDestroyState {

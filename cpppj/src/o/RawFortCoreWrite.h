@@ -5,6 +5,7 @@
 #include <span>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortCoreWriteAssertion, FortCoreWriteGlobals, FortCoreWriteHooks 형식이 있다.
 namespace netstorm::o {
 // Template.cpp의실제진단이며복귀하면그뒤현재전역을다시읽는다.
 enum class FortCoreWriteAssertion : std::uint32_t {

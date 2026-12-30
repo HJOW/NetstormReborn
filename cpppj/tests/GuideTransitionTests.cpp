@@ -6,6 +6,7 @@
 #include "client/DialogScript.h"
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: TransitionScene.
 namespace {
 // 원문 문자열 hex를 바이트 그대로 복원한다.
 std::string TransitionBytes(std::string_view encoded) {

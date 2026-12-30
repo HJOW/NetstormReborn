@@ -70,8 +70,11 @@ export function createSmokeRequest() {
 
 // 공통 registry 생성/200입자·공유 색 초기화와 반납을 맡는다. registry/state/hooks 는 이 객체보다 오래 살아야 한다. (2026-11-09 WB04-E191)
 export class RawSmokeLifetime {
+    // 연소 표시를 등록하는 표시 목록 저장소이다.
     #registry;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 다른 판본/월드나 실제 확보 경계 누락은 등록 전에 거부한다. (2026-11-09 WB04-E191)
@@ -145,10 +148,15 @@ export class RawSmokeLifetime {
 
 // 실제 단일 프레임/방출/출력 몸체이다(004a8240/004a82b0/004a85a0). (2026-11-09 WB04-E191)
 export class RawSmokeFrame {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 불길 생성과 갱신에 쓰는 난수기이다.
     #random;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 불길 입자를 그릴 때 쓰는 색표이다.
     #palette;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 출력/삭제가 실제 같은 세계에 연결되었는지 생성 때 확인한다. (2026-11-09 WB04-E191)

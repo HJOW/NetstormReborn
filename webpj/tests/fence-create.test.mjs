@@ -41,8 +41,11 @@ function fenceCreateCodes(first) {
     return new FrameCodeTable(codes);
 }
 
+// 모든 필드가 0인 새 타입 정보를 만든다.
 const freshType = () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0, group: 0, hotspotX: 0, hotspotY: 0 });
+// 사거리, 테마, 방향 프레임이 비어 있는 새 대상 정보를 만든다.
 const freshTarget = () => ({ range: 0, theme: 0, directionFrames: [0, 0, 0, 0], heightExtension: 0 });
+// 아직 읽지 않은 상태의 빈 도형(shape) 정보를 만든다.
 const freshShape = () => ({ loaded: false, frameCount: 0, frames: [] });
 
 // 같은 Pool/현재 중심과 명시 하위 효과 입력만 조립하는 장면이다. (2026-11-08 WB04-E83)
@@ -72,9 +75,11 @@ class FenceCreateScene {
         const first = this.pool.layout.serverFirst;
         // 명시 생성이 반환할 60~159 와 높은 클라이언트 끝점을 입력으로 확보한다.
         const lastClient = this.other < first ? Math.max(this.other, 159) : 159;
+        // 명시 생성이 쓸 번호와 클라이언트 끝점까지 슬롯을 순서대로 할당한다.
         for (let sid = 5; sid <= lastClient; sid += 1) assert.equal(this.pool.allocate(2), sid);
         // 지정 take 는 원본 계약대로 서버 영역 끝점에만 사용한다.
         if (this.other >= first) new SquidFactory(this.pool, this.types).take(136, this.other);
+        // 검사에 쓰는 네 타입의 점유 크기를 1x1로 설정한다.
         for (const type of [90, 136, 170, 171]) { this.types[type].footX = 1; this.types[type].footY = 1; }
         this.frames[171] = fenceCreateCodes(13);
         this.parents = [SOURCE, this.other];

@@ -2,6 +2,7 @@
 #include "o/RawSpStoreNoticeBindings.h"
 #include <bit>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BindSpStoreNotice 함수가 있다.
 namespace netstorm::o {
 // 모든 조회기는 같은 객체를 참조하며 초기화/회전 뒤 별도 동기화를 요구하지 않는다.
 SpStoreNoticeBindings BindSpStoreNotice(const ScrambledSpStore& store) {

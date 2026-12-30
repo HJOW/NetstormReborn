@@ -18,9 +18,11 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 독립 트리즌 PE 입력과 같은 raw 슬롯/현재 행/장치 관찰을 이 검사에 한정한 장면이다(cpppj TreasonOwnerScene). (2026-11-15 WB04-E552)
 class TreasonScene {
+    // 관측 행으로 풀, 해시, 타입, 프레임 표를 갖춘 트리즌 장면을 만든다.
     constructor(row) {
         // 풀 번호 5~127 을 확보하고 네 단계 해시·TYPE/프레임 표를 둔다.
         this.pool = new SidPool(24000, { server: false });
+        // SID 5~127을 차례로 확보해 둔다.
         for (let id = 5; id <= 127; id += 1) assert.equal(this.pool.allocate(2), id);
         this.hash = new SquidHash();
         this.types = Array.from({ length: 188 }, () => ({ name: '', footX: 1, footY: 1, flags1: 0, flags2: 0 }));

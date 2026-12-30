@@ -29,6 +29,7 @@ function text(bytes, at) {
     if (at >= bytes.length) throw new RangeError('점 명령 문자열의 시작 물리 범위');
     const end = bytes.indexOf(0, at);
     if (end < 0) throw new RangeError('점 명령 문자열의 실제 NUL 없음');
+    // NUL 앞까지의 바이트를 문자로 이어 붙인다.
     let result = ''; for (let index = at; index < end; index += 1) result += String.fromCharCode(bytes[index]); return result;
 }
 // 원문 패턴에 직접 적힌 네 바이트(space/tab/CR/LF)만 공백으로 취급한다.
@@ -45,12 +46,15 @@ function same(first, second) {
 // 인자(개행 포함, `;`/`$` 앞까지, 127바이트 상한) 이며 `$` 로 끝나면 일치 없음이다. 반환은 { name, argument }|null 이다.
 function search(source, state) {
     state.separatorOffset = -1; let cursor = 0;
+    // 명령 앞의 공백 문자를 건너뛴다.
     while (cursor < source.length && isSpace(source[cursor])) cursor += 1;
     if (cursor === source.length || source[cursor++] !== '.') return null;
     const start = cursor;
+    // 공백·세미콜론·$ 앞까지 진행해 명령 이름의 끝을 찾는다.
     while (cursor < source.length && !isSpace(source[cursor]) && source[cursor] !== ';' && source[cursor] !== '$') cursor += 1;
     if (cursor === start) return null;
     const name = source.slice(start, start + Math.min(cursor - start, 80)); const argument = cursor;
+    // 세미콜론이나 $ 앞까지 진행해 인자의 끝을 찾는다.
     while (cursor < source.length && source[cursor] !== ';' && source[cursor] !== '$') cursor += 1;
     if (cursor < source.length && source[cursor] === '$') return null;
     if (cursor > 0x7fffffff) throw new RangeError('점 명령 Regexp의 signed 상대 위치 범위');
@@ -96,6 +100,7 @@ export function dispatchDotCommand(table, state, input, hooks) {
         }
         // 원문 지역 128바이트에서 실제 캡처와 NUL 이 쓴 범위만 장치에 제공한다.
         const argument = new Uint8Array(128);
+        // 찾은 인자 문자열을 바이트로 바꿔 128바이트 인자 버퍼에 쓴다.
         for (let at = 0; at < found.argument.length; at += 1) argument[at] = found.argument.charCodeAt(at) & 0xff;
         argument[found.argument.length] = 0;
         const result = invoke(table, index, argument.subarray(0, found.argument.length + 1), hooks);

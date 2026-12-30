@@ -58,11 +58,17 @@ export function aiDistanceToFootprint(point, bounds) {
 
 // AI 이동 처리기이다. 사용자 이동의 선택 해제/동일 목적지 관문을 섞지 않고 AI 원문 흐름만 처리한다. (2026-11-09 WB04-E167)
 export class RawAiMovement {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 경로 이동 판단에 읽는 boss 전역 상태이다.
     #boss;
+    // 이동 가능한 좌표와 Graph 를 조회하는 Board 협력자이다.
     #board;
+    // AI 이동 명령을 패킷으로 보내는 협력자이다.
     #packet;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 같은 PATCH 풀/현재 권한/기하/헤더를 빌린다. 생성은 이동/전송/이름 조회 효과를 실행하지 않는다. (2026-11-09 WB04-E167)

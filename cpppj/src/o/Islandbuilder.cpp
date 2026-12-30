@@ -6,7 +6,9 @@
 #include "o/Islandbuilder.h"
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IslandBuilder 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kShapeMask, kDirectionShift, kActiveFlag 등.
 namespace {
 // 레코드 첫 바이트: 하위 6비트는 모양 번호, 상위 2비트는 방향 값.
 constexpr std::uint8_t kShapeMask = 0x3f;

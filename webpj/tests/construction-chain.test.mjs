@@ -31,7 +31,9 @@ const PIECES = 9;
 // 실행기의 frame_codes(0=기본)와 같은 프레임 코드 표이다. (2026-11-09 WB04-E139)
 function inputFrames() {
     const codes = [];
+    // 방향 글자 A~P 마다 번호 0~10과 플래그 프레임 둘의 코드를 만든다.
     for (let side = 65; side <= 80; side += 1) {
+        // 각 방향 글자에 번호 0~10 의 프레임 코드를 추가한다.
         for (let number = 0; number <= 10; number += 1) codes.push({ side, variant: 80, number, flags: 0 });
         codes.push({ side, variant: 80, number: 11, flags: 0x20 });
         codes.push({ side, variant: 80, number: 12, flags: 0x40 });
@@ -73,6 +75,7 @@ test('건설 통합: 로컬 예측 아홉 칸이 서버 확정 조각으로 바�
     const place = new RawConstructionPlace(pool, types, frames, placeState, reward, makeConstructionPlaceHooks(pool, factory, owner, reward, store, placeState, placeHooks));
     // 1) 로컬 예측: 클라이언트 영역 SID 아홉 개로 abstract 배치를 한다.
     const predicted = [];
+    // 조각 수만큼 클라이언트 영역 SID 를 생성해 예측 배치에 쓴다.
     for (let index = 0; index < PIECES; index += 1) predicted.push(factory.create(NO_ISLAND, 2));
     place.place({ type: NO_ISLAND, x: 20, y: 21, argument: 0, direction: 0, player: 2, sids: predicted, abstract: 1, quality: 0 });
     assert.ok(predicted[0] < SERVER_FIRST && (pool.slot(predicted[0])[40] & 1) === 1);

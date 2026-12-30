@@ -25,6 +25,7 @@ function read(bytes, at) {
 // 주변 BYTE 를 보존하고 지정 DWORD 만 쓴다. (2026-11-09 WB04-E180)
 function write(bytes, at, value) {
     if (at < 0 || at > bytes.length || bytes.length - at < 4) throw new RangeError('AI 통지 DWORD 쓰기 물리 범위');
+    // value 의 4바이트를 낮은 자리부터 bytes 의 at 위치에 쓴다.
     for (let index = 0; index < 4; index += 1) bytes[at + index] = (value >>> (8 * index)) & 0xff;
 }
 
@@ -60,13 +61,21 @@ function need(effect) {
 
 // 생성/삭제 통지 처리기이다. 생성은 실제 효과를 일으키지 않는다. (2026-11-09 WB04-E180)
 export class RawAiObjectNotice {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // AI 를 붙일 대상 플레이어 기록 저장소이다.
     #players;
+    // 재시도 기한을 계산할 때 쓰는 현재 게임 시각 조회기이다.
     #now;
+    // AI 통지 처리에서 전초기지(Outpost)인지 가리는 TYPE 번호 조회값이다.
     #outpostType;
+    // 통지 처리를 막아야 하는 상태인지 알려 주는 설정이다.
     #disabled;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 원본의 실제 저장소와 현재 조회기만 빌린다. (2026-11-09 WB04-E180)
@@ -107,6 +116,7 @@ export class RawAiObjectNotice {
 
     // 실제 목록의 첫 일치에서만 검색을 끝낸다(외부에서 공유하는 count 와 포인터를 매 방문 다시 읽음). (2026-11-09 WB04-E180)
     #contains(token, offset, value) {
+        // 현재 목록을 앞에서부터 비교해 value 가 있으면 true 를 돌려준다.
         for (let index = 0; index < this.#count(token, offset); index += 1) if (this.#item(token, offset, index) === value) return true;
         return false;
     }
@@ -130,6 +140,7 @@ export class RawAiObjectNotice {
     // 모든 중복만 압축하며 count 밖의 이전 꼬리를 0 으로 지우지 않는다(생존 항목의 상대 순서와 현재 count 재조회 유지). (2026-11-09 WB04-E180)
     #remove(token, offset, value) {
         let removed = 0;
+        // value 와 같은 항목을 제거하고 뒤 항목을 당겨 빈자리를 없앤다.
         for (let index = 0; index < this.#count(token, offset); index += 1) {
             const item = this.#item(token, offset, index);
             if (item === value) removed += 1;

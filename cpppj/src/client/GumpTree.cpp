@@ -6,7 +6,9 @@
 #include <unordered_set>
 #include <string>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpTree 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Center, Enter.
 namespace {
 // 기본 void·월드 부착·동종 교체·화면 제한/깊이 상속 생략·드래그 기준점 비트다.
 constexpr std::uint32_t kVoid=8,kWorld=0x2000,kReplace=0x4000,kUnclamped=0x20000,kOwnDepth=0x200000,kGrab=0x10;

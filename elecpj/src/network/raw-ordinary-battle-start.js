@@ -31,6 +31,7 @@ export class RawOrdinaryBattleStart {
     // 원문64DWORD 중복표와 행→열 순서를 유지하며 동맹 변경은 일반 입력으로만 예약한다.
     #queueTeams(){
         const h=this.#hooks,emitted=new Uint32Array(64);
+        // 8×8 소유자 쌍을 훑어 같은 팀끼리 동맹 요청을 한 번씩 넣는다.
         for(let row=0;row<8;row++)for(let column=0;column<8;column++){
             const owner=row+1,target=column+1; // 효과 뒤 Player/옵션의 현재 값을 다시 읽는 원문 한 쌍이다.
             if((this.#read(owner,0x54)&(1<<target))||this.#options[0x46+owner]!==this.#options[0x46+target]||this.#options[0x3e+owner]!==0||this.#options[0x3e+target]!==0||emitted[column*8+row]||emitted[row*8+column]||!(this.#read(owner,0x50)&1)||!(this.#read(target,0x50)&1))continue;

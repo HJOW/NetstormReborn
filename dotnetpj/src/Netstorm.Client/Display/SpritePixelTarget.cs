@@ -68,6 +68,7 @@ public sealed class SpritePixelTarget
         if (Resolve(request, out IndexedImage image, out ShapeFrame frame, out byte[]? colors) is false) return;
         bool tinted = request.Mode is SpriteShapeMode.Plain or SpriteShapeMode.Owner; if (tinted) colors = shape.Colors(colors);
         if (shape.Flat) { Shape(request, image, frame, colors); return; } // 최상위 다리는 색만 바꾼 원래 그리기다. 2026-12-29 DN 2.507(DN-KYIS-09)
+        // 가장 가까운 정수로 반올림한다(.5는 올림).
         static int Round(double value) => (int)Math.Floor(value + 0.5);
         double tall = shape.ScaleY / 65536.0;
         var position = new ScreenPoint(Round(request.Position.X + shape.HotspotX * (1 - shape.ScaleX / 65536.0)), Round(request.Position.Y + shape.HotspotY * (1 - tall)));

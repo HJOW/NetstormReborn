@@ -32,6 +32,7 @@ test('E2286 실제 세 Client의 같은 요청은 Session 사건과 호출 0 수
     assert.equal(input.manifest.sessionEvent, true); assert.equal(input.manifest.incomeAllocation, true);
     for (const client of input.clients) { // 각 역할의 서로 다른 시작·안정화 요청을 분리한다.
         assert.equal(client.incomeAllocation.calls, 0);
+        // 두 요청의 세션 사건 값이 기대한 번호인지 확인한다.
         for (const label of ['begin', 'settled']) assert.equal(client.clientGlobals[label].data.sessionEvent, 0x02000039);
     }
 });

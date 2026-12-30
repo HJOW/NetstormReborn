@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawGameMenus 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, Ftol, CString.
 namespace {
 // 선택된 실제 경계만 요구한다. 호출하지 않는 멀티플레이/편집 의존은 강제로 실행하지 않는다.
 template<class T> const T& Need(const T& value) { if (!value) throw std::logic_error("게임 메뉴의 선택된 실제 게임/GUI 의존 누락");return value; }

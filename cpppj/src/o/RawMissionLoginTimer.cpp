@@ -8,7 +8,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MissionLoginPlayerCounts, RawMissionLoginTimer 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 constexpr std::size_t kPlayerStride=0xb4,kPlayerCount=9; // 같은 실제9 Player의 물리 폭/개수다.
 constexpr std::array<std::uint8_t,8> kBeginPacket{1,0x6e,8,0,0,0,0,0x80}; // 보호 PE0052ee72의type/version을 실제version/type배치로 작성하고DWORD80000000을 붙인다.
@@ -116,6 +118,7 @@ std::string RawMissionLoginTimer::ProgressText(double frameWall,const std::funct
     // CRT에 미공급 인자를 읽게 하는 번역은 명시 거부하고 %%와 상수 폭/정밀도는 유지한다.
     for (std::size_t at=0;at<pattern.size();++at) if (pattern[at]=='%') {
         if (++at<pattern.size() && pattern[at]=='%') continue;
+        // 변환 지정자 앞의 플래그, 너비, 정밀도 문자를 건너뛰어 서식 종류 글자까지 이동한다.
         while (at<pattern.size() && (pattern[at]=='-' || pattern[at]=='+' || pattern[at]==' ' || pattern[at]=='#' || pattern[at]=='0' || pattern[at]=='.' || (pattern[at]>='0' && pattern[at]<='9'))) ++at;
         if (argument>=4 || at==pattern.size() || pattern[at]!=(argument==2 ? 'd':'s')) throw std::invalid_argument("로그인 진행 번역의 네 인자 서식 오류");++argument;
     }

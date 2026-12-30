@@ -2,6 +2,7 @@ using System.Globalization;
 using Netstorm.Client.Display;
 using Netstorm.Client.Input;
 
+// MCP 도구와 자동 조작의 네임스페이스다. 이 파일에는 UiStep, IUiControlLocator, UiScript 등 형식이 있다.
 namespace Netstorm.Client.Automation;
 
 /// <summary>
@@ -65,7 +66,7 @@ public static class UiScript
 /// 모든 입력은 실제 <see cref="InputQueue"/>로만 보내며 게임 상태를 직접 바꾸지 않는다. 같은 스크립트를 cpppj와 dotnetpj가 각자 돌려 캡처를 비교한다.
 /// 현재 지원하는 동작: esc, key, keyup, pointer, click/down/up/right/click-if/up-if/outside(좌표 "screen:x,y" 또는 라벨 조회기), snapshot, session-dump(연결된 저장 장치가 있을 때).
 /// report·refresh는 cpppj 내부 상태 보고라 dotnetpj에서는 관측 없이 건너뛰며 <see cref="SkippedObservations"/>에 남긴다.
-/// 그 밖의 동작(kernel-tell, require, when, snapshot-output, test-* 등)은 해당 계층을 옮기기 전까지 <see cref="NotSupportedException"/>이다.
+/// 그 밖의 동작(kernel-tell, require, when, snapshot-output, test-* 등)은 <see cref="NotSupportedException"/>이다.
 /// 근거: cpppj/src/app/main.cpp 의 beforeInput/afterFrame. (2026-10-28 R1-2에서 이식)
 /// </summary>
 public sealed class UiScriptRunner
@@ -162,6 +163,7 @@ public sealed class UiScriptRunner
         // 마지막 조각은 아직 덜 쓴 줄일 수 있어 남겨 둔다.
         for (; _followLines < lines.Length - 1; _followLines++)
         {
+            // 따라 읽는 파일의 새 줄에서 나온 단계를 현재 프레임 이후의 시점으로 바꿔 추가한다.
             foreach (UiStep step in UiScript.Parse([lines[_followLines]]))
             {
                 ulong last = _steps.Count > 0 ? _steps[^1].Frame : 0;
@@ -247,7 +249,7 @@ public sealed class UiScriptRunner
     /// <remarks>사용법은 4차 MCP 서버가 BeforeInput에서 돌려준 동작마다 부른다. 실패는 예외로 알려 호출자가 해당 MCP 호출을 오류로 끝낸다. 2026-12-24 DN 2.424에서 추가했다.</remarks>
     public void Execute(ulong frame, string operation, string argument) => Input(new UiStep(frame, operation, argument));
 
-    /// <summary>session-dump 단계를 처리한다. 빈 경로는 거부하고 미연결 장치는 미이식으로 알린다.</summary>
+    /// <summary>session-dump 단계를 처리한다. 빈 경로는 거부하고 미연결 장치는 NotSupportedException으로 알린다.</summary>
     /// <param name="step">덤프 경로를 인자로 가진 단계.</param>
     private void Dump(UiStep step)
     {

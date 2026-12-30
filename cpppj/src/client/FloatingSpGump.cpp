@@ -2,7 +2,9 @@
 #include "client/FloatingSpGump.h"
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 FloatingSpGump 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: kVtable.
 namespace {
 constexpr std::uint32_t kVtable=0x0050688c; // 원본10.78의 비용 표시 가상 표 식별값이다.
 }

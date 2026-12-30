@@ -10,6 +10,7 @@
 #include <fstream>
 using namespace netstorm::client;
 
+// 이 파일 안에서만 쓰는 도우미다: Metadata.
 namespace {
 // 전체 지형 파서/제품 목록을 사용하지 않고 파일의 원시 길이 레코드만 분리한다.
 std::vector<std::vector<std::uint8_t>> FileSections(std::span<const std::uint8_t> bytes) {

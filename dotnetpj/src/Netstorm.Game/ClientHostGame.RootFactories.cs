@@ -6,6 +6,7 @@ using Netstorm.Client.Input;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ClientHostGame 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // RU-3b Root와 생산과 채팅과 메시지 공장을 실제 Root가 만들고 소유한다. 0.987에서 추가됐다.
@@ -33,6 +34,7 @@ public sealed partial class ClientHostGame
         // 같은 문자열 저장소를 바깥 UI 장치가 공유한다. VFS 고리와 수명을 분리하지 않는다.
         var strings = new Dictionary<uint, string>();
         uint nextString = 0x2000000u;
+        // 문자열을 새 토큰에 등록하고 그 토큰을 돌려준다.
         uint StoreString(string value)
         {
             uint token = nextString;
@@ -293,6 +295,7 @@ public sealed partial class ClientHostGame
     private NativeBattleInfoMenuHooks BattleMenuHooks(HostMainMenu menu, HostHtmlMenus menus, RawSurfaceStorage storage,
         Func<uint, uint> read, Func<string, string> translate)
     {
+        // 전투 옵션 선택지의 글자와 원본 주소를 묶어 돌려준다.
         BattleOptionMenuText Choice(int index, uint selected) => new(
             BattleOptionTexts.BattleOptionChoiceText(unchecked((uint)index), selected, translate),
             BattleOptionTexts.BattleOptionChoiceAddress(unchecked((uint)index), selected));

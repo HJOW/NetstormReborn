@@ -4,6 +4,7 @@
 #include <array> // 비Login 수신도 같은7DWORD owner에 직접 저장한다.
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MissionSettingsField, MissionSettingsPacketHooks, RawMissionSettingsPacket 형식이 있다.
 namespace netstorm::o {
 // packet payload의 필드 번호다. 실제 현재 조회 순서는 이 번호 순서와 다르다.
 enum class MissionSettingsField : std::uint8_t {
@@ -35,6 +36,7 @@ private:
 };
 //0040b91a가 선택한 실제0x32/version1/정책0/자연ret4 observer와 수신기를 등록한다.
 void ReceiveCurrentMissionSettingsPacket(std::array<std::uint32_t,7>& current,std::span<const std::uint8_t> packet); //44dc20의 실제7개 현재DWORD 직접쓰기를 기본F와 독립typed등록이 공유한다.
+// 미션 설정 패킷(0x32)의 등록 표 항목과 수신기를 설정한다.
 void RegisterMissionSettingsPacket(RawPacketDispatch& dispatch,RawMissionSettingsPacket& packet);
 void RegisterMissionSettingsPacket(RawPacketDispatch& dispatch,std::array<std::uint32_t,7>& current); // Editor/현재 Session은 송신 객체 없이 같은 원문7DWORD 수신을 등록한다.
 }

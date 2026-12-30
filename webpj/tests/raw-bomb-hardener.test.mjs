@@ -45,6 +45,7 @@ function scene({ genus, seed, qa, current, codes }) {
         update: (sid, flags) => { assert.ok(sid === target && flags === 0); state.updates += 1; if (state.updates === 2) state.trace += 'S'; }
     };
     const setter = new SquidFrame(pool, types, hooks);
+    // 플레어 호출의 인자를 검증하고 trace에 F를 남기는 함수이다.
     const flare = (sid, n, event) => {
         assert.ok(sid === target && n === 1 && event === 2 && (state.updates === 0 || state.updates === 2));
         state.trace += 'F';
@@ -55,6 +56,7 @@ function scene({ genus, seed, qa, current, codes }) {
 // fixture 의 4바이트 코드(side, variant, number, flags)를 순서대로 읽는다. (2026-11-15 WB04-E551)
 function decodeCodes(text) {
     const codes = [];
+    // 8자씩 끊어 side, variant, number, flags를 읽어 코드 목록을 만든다.
     for (let start = 0; start < text.length; start += 8) {
         const byte = (index) => Number.parseInt(text.slice(start + index * 2, start + index * 2 + 2), 16);
         codes.push({ side: byte(0), variant: byte(1), number: byte(2), flags: byte(3) });
@@ -110,6 +112,7 @@ test('RawBombHardener: 현재 프레임 방향·바이트 폭 읽기와 판본/�
     assert.equal(get(s.raw, 36), 1);
     // 운반체 WORD 의 높은 바이트까지 읽는다: 대상 SID 가 255 를 넘을 때도 같은 대상이면 아무 효과 없이 끝낸다.
     const pool = new SidPool(24000, { server: false });
+    // SID 번호가 255를 넘도록 슬롯 300개를 미리 확보한다.
     for (let index = 0; index < 300; index += 1) pool.allocate(2);
     const parent = pool.allocate(2);
     const target = pool.allocate(2);

@@ -15,6 +15,7 @@ struct RewardNumberScene { // 비용/HP 조회만 실행하며 실제 지급/공
     RawGameAuxState owner; // 실제 Client와 동일한 최초 다섯 DWORD를 소유한다.
     std::vector<RiftTypeRecord> types; // 처음 로딩 비용과 현재 HP/부류 입력이다.
     std::unique_ptr<SquidReward> reward; // 원본 Plan/비용/HP 본체를 직접 실행한다.
+    // 판본별 타입 표를 만들고 합성 대상 SID 5~60을 0으로 초기화해 비용과 HP를 입력한다.
     explicit RewardNumberScene(OriginalEdition edition=OriginalEdition::Patch1078)
         :pool(edition,kCapacity,false),store(random,[] { return 1U; }),types(edition==OriginalEdition::Patch1078 ? 188 : 171) {
         for (std::uint16_t sid=5;sid<=60;++sid) { CHECK(pool.Allocate(2)==Sid{sid});auto raw=pool.AllocatedBytes(Sid{sid});std::fill(raw.begin(),raw.end(),std::uint8_t{}); } // 합성 대상의 raw 상태를 실제 할당 후에만 준비한다.
@@ -36,7 +37,7 @@ TEST_CASE(RewardTypeNumber_CurrentAltarDaisCountAndHp) { // 같은 현재 번호
     RewardNumberScene scene;scene.Bind();scene.owner.AltarType()=70;scene.owner.DaisType()=71;scene.types[70].flags1=scene.types[73].flags1=0x10;scene.types[72].flags2=0x400000;scene.Make();
     auto raw=scene.pool.AllocatedBytes(kSource);raw[10]=74;CHECK(scene.reward->SalvageRefund(kSource,70,0)==0 && scene.reward->SalvageRefund(kSource,70,1)==10 && scene.reward->SalvageRefund(kSource,71,0)==0 && scene.reward->SalvageRefund(kSource,71,1)==20);
     raw[10]=72;raw[40]=1;CHECK(scene.reward->MaxHitPoints(kSource)==100);scene.owner.AltarType()=73;CHECK(scene.reward->MaxHitPoints(kSource)==700);raw[10]=74;CHECK(scene.reward->SalvageRefund(kSource,70,0)==10);
-    scene.mode.debugAsserts=1U;CHECK(scene.reward->TypeHitPoints(71)==200);scene.owner.DaisType()=74;CHECK(Throws([&] { scene.reward->TypeHitPoints(71); })); // 미복원 HP 진단 호스트 경계 자체는 이번 단위에서 바꾸지 않는다.
+    scene.mode.debugAsserts=1U;CHECK(scene.reward->TypeHitPoints(71)==200);scene.owner.DaisType()=74;CHECK(Throws([&] { scene.reward->TypeHitPoints(71); })); // 미복원 HP 진단 호스트 경계 자체는 이 검사에서 바꾸지 않는다.
 }
 TEST_CASE(RewardTypeNumber_CurrentRainAliasesAndFullNuggetRefund) { // 삭제 제외·성장 비용 별칭·성장 환불0·너겟 전액을 독립해서 바꾼다.
     RewardNumberScene scene;scene.Bind();scene.Make();scene.owner.RainBlockerType()=70;CHECK(!scene.reward->Plan(kSource,1,false).applied && scene.reward->Plan(kSource,1,true).refund==10);

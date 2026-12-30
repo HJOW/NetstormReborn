@@ -4,6 +4,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawPriestDamageTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -108,6 +109,7 @@ public sealed class X86RawPriestDamageTests
                 Types[i] = new OriginalTypeRecord();
             }
             Frames = new FrameCode[Types.Length][];
+            // 타입마다 프레임 코드 하나를 넣는다.
             for (int i = 0; i < Frames.Length; i++)
             {
                 Frames[i] = [new FrameCode('A', default, 0, FrameCodeFlags.None)];

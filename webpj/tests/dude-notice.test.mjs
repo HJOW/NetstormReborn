@@ -38,7 +38,9 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // double 의 64비트 패턴을 10진 문자열로 읽고 쓰는 공용 DataView 이다. (2026-11-09 WB04-E207)
 const view = new DataView(new ArrayBuffer(8));
+// double 값을 64비트 패턴의 10진 문자열로 바꿔 돌려준다.
 const doubleToBits = (value) => { view.setFloat64(0, value, true); return view.getBigUint64(0, true).toString(); };
+// 10진 문자열의 64비트 패턴을 배정도 실수로 바꿔 돌려준다.
 const bitsToDouble = (text) => { view.setBigUint64(0, BigInt(text), true); return view.getFloat64(0, true); };
 
 // 내장 Form 네 생성자 주소와 Dude 70/거주 구역 89 의 genus·발자국 입력을 넣은 188칸 TYPE 표이다(cpppj DudeTypes). (2026-11-09 WB04-E207)
@@ -51,6 +53,7 @@ function dudeTypes() {
 
 // 같은 raw/현재 타입/실제 Regular 와 명시 Burning/경로 요청 경계를 소유하는 장면이다(cpppj DudeScene). 기대값은 계산하지 않는다. (2026-11-09 WB04-E207)
 class DudeScene {
+    // 관측 행 18칸을 받아 SID 풀과 해시 등 Dude 충돌 반응을 실행할 장면을 만든다.
     constructor(row) {
         assert.equal(row.length, 18);
         this.row = row;

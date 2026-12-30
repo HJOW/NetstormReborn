@@ -54,6 +54,7 @@ std::array<ScreenRect,3> PathMarkerRectangles(std::array<std::int32_t,2> point,s
     for (auto& rectangle:result) { bottom=wrap(bits(bottom)-1U);right=wrap(bits(right)-1U);top=wrap(bits(top)+1U);left=wrap(bits(left)+1U);rectangle=ScreenRect{left,top,right,bottom}; }
     return result;
 }
+// clip 안에서 사각형의 네 변을 지정한 색의 선으로 그린다.
 void DrawWaterRectangle(std::span<std::uint8_t> pixels,int pitch,int height,ScreenRect fullClip,ScreenRect rectangle,std::uint32_t color) {
     const auto right=Add(rectangle.right,0xffffffffU),bottom=Add(rectangle.bottom,0xffffffffU);
     DrawVfxLine(pixels,pitch,height,fullClip,{rectangle.left,rectangle.top},{right,rectangle.top},color);

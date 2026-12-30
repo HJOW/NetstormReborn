@@ -11,8 +11,11 @@ const REQUIRED_FUNCTIONS = ['token', 'node', 'attach', 'changed'];
 // attach(token,x,y,parent,mode)→파생 가상 부착, changed()→표시 변경 요청, baseRedraw(token,erase)→기본 Gump 재그리기 요청, invalidate(rect,flags)→현재 Renderer 에 사각형/flags 전달.
 export function createRawMenuTree(parts) {
     if (!parts || typeof parts !== 'object') throw new TypeError('RawMenuTree 공통 처리기 묶음 필요');
+    // 필수 객체 멤버가 모두 있는지 확인한다.
     for (const name of REQUIRED_OBJECTS) if (!parts[name] || typeof parts[name] !== 'object') throw new TypeError(`RawMenuTree 필수 멤버 없음: ${name}`);
+    // 필수 함수 멤버가 모두 있는지 확인한다.
     for (const name of REQUIRED_FUNCTIONS) if (typeof parts[name] !== 'function') throw new TypeError(`RawMenuTree 필수 멤버 없음: ${name}`);
+    // 선택 멤버가 있으면 함수인지 확인한다.
     for (const name of ['background', 'baseRedraw', 'invalidate']) if (parts[name] !== undefined && parts[name] !== null && typeof parts[name] !== 'function') throw new TypeError(`RawMenuTree 선택 멤버는 함수여야 함: ${name}`);
     const tree = { ...parts };
     // 원문 파생이 이미 계산한 사각형/flags 를 현재 Renderer 에 전달한다. 장치 없는 독립 표시에서는 기존 변경 요청을 유지한다(C++ Invalidate).

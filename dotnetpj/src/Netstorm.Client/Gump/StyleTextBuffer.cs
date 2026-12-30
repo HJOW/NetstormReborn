@@ -155,7 +155,9 @@ public sealed class StyleTextBuffer
     /// <param name="after">뒤 글자다.</param>
     private static bool JapaneseBreak(uint before, uint after)
     {
+        // 일본어 줄바꿈에서 줄 끝에 올 수 없는 여는 괄호 목록이다.
         const string Opening = "（［｛〈《「『【〔([{“‘";
+        // 일본어 줄바꿈에서 줄 처음에 올 수 없는 닫는 괄호·구두점·작은 가나 목록이다.
         const string Closing = "、。，．！？：；）］｝〉》」』】〕)]},.!?:;ーぁぃぅぇぉっゃゅょァィゥェォッャュョ”’";
         return (before > 0xffff || Opening.IndexOf((char)before) < 0) && (after > 0xffff || Closing.IndexOf((char)after) < 0)
             && (before == ' ' || after == ' ' || JapaneseCharacter(before) || JapaneseCharacter(after));

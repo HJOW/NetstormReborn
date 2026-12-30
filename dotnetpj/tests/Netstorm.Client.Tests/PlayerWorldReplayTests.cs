@@ -7,6 +7,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 PlayerWorldReplayTests, Assets, NullSink 등 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R4-7b Player 월드 1,680행 대조다. cpppj PlayerWorldTests의 PlayerReplayScene과 같은 실제 입력으로
@@ -140,13 +141,16 @@ public sealed class PlayerWorldReplayTests
             Mode.Battle = !State.FortMode;
             Book.LocalOwner = unchecked((byte)State.BattleOwner);
             Clock.Now = NowBits(row[1]);
+            // 플레이어 0~8의 기록에 플레이어별로 다른 값을 써 넣는다.
             for (uint owner = 0; owner < 9; owner++)
             {
                 Put(Records, unchecked((int)(owner * 0xb4)), 0x12003000u + owner * 0x100u);
                 Put(Records, unchecked((int)(owner * 0xb4 + 0x9c)), 0xfedc0000u + owner);
             }
             uint[][] tables = [Book.LocalCounts, Book.LocalSecondaryCounts, Book.GlobalCounts];
+            // 세 생산 수량 표를 차례로 채운다.
             for (int table = 0; table < tables.Length; table++)
+                // 표의 각 칸을 번호와 표 종류에 따라 다른 값으로 채운다.
                 for (int index = 0; index < tables[table].Length; index++)
                     tables[table][index] = unchecked((uint)index * 2654435761u + (uint)table * 17u);
             var hooks = new PlayerWorldHooks
@@ -186,6 +190,7 @@ public sealed class PlayerWorldReplayTests
             }
             else result = kind == 2 ? Player.CurrentTechnology() : Player.Technology(unchecked((int)input[1]));
             string actions = "";
+            // 기록된 사건을 세미콜론으로 이어 붙이며 단언 실패 수를 센다.
             foreach (string line in Events)
             {
                 if (actions.Length != 0) actions += ';';
@@ -193,8 +198,10 @@ public sealed class PlayerWorldReplayTests
                 if (line.StartsWith("A:", StringComparison.Ordinal)) assertions++;
             }
             string counts = "0,0";
+            // 소유자별 공장 목록의 항목 수를 쉼표로 이어 붙인다.
             foreach (RawPostPopList list in Book.OwnerFactories) counts += "," + list.Count.ToString(CultureInfo.InvariantCulture);
             string active = "";
+            // 커널에 살아 있는 프로세스 번호를 모은다.
             for (uint pid = 1; pid <= Kernel.Capacity(); pid++)
                 if (Kernel.Get(pid) is not null)
                 {
@@ -205,6 +212,7 @@ public sealed class PlayerWorldReplayTests
             if (Regular is not null) fields = BitConverter.DoubleToUInt64Bits(Regular.Time()).ToString(CultureInfo.InvariantCulture) + ',' + Regular.Event().ToString(CultureInfo.InvariantCulture) + ',' + BitConverter.SingleToUInt32Bits(Regular.Payload()).ToString(CultureInfo.InvariantCulture) + ',' + Regular.Count().ToString(CultureInfo.InvariantCulture);
             int form = Regular?.Form() ?? 0;
             var heads = new List<ushort>();
+            // 해시의 네 단계에 있는 목록 머리를 모두 모은다.
             for (int level = 0; level < 4; level++) heads.AddRange(Hash.Entries(level).ToArray());
             return [result.ToString(CultureInfo.InvariantCulture), actions.Length == 0 ? "-" : actions, Hex(Records), Hex(Pool.Slot(sid)), WordAdler(heads).ToString(CultureInfo.InvariantCulture), X86Fixture.Adler32(Spots).ToString(CultureInfo.InvariantCulture),
                 Book.TotalCost.ToString(CultureInfo.InvariantCulture), Book.ProductionDirty.ToString(CultureInfo.InvariantCulture), Book.Depth.ToString(CultureInfo.InvariantCulture), WordAdler(Book.LocalCounts).ToString(CultureInfo.InvariantCulture), WordAdler(Book.LocalSecondaryCounts).ToString(CultureInfo.InvariantCulture), WordAdler(Book.GlobalCounts).ToString(CultureInfo.InvariantCulture),
@@ -218,6 +226,7 @@ public sealed class PlayerWorldReplayTests
         private static uint WordAdler(IReadOnlyList<ushort> words)
         {
             byte[] bytes = new byte[words.Count * 2];
+            // 16비트 값들을 리틀 엔디언 바이트로 직렬화한다.
             for (int index = 0; index < words.Count; index++) { bytes[2 * index] = (byte)words[index]; bytes[2 * index + 1] = (byte)(words[index] >> 8); }
             return X86Fixture.Adler32(bytes);
         }
@@ -225,6 +234,7 @@ public sealed class PlayerWorldReplayTests
         private static uint WordAdler(IReadOnlyList<uint> words)
         {
             byte[] bytes = new byte[words.Count * 4];
+            // 32비트 값들을 리틀 엔디언 바이트로 직렬화한다.
             for (int index = 0; index < words.Count; index++)
             {
                 bytes[4 * index] = (byte)words[index];
@@ -245,6 +255,7 @@ public sealed class PlayerWorldReplayTests
         Assert.Equal(840, rows.Length);
         var failures = new List<string>();
         int count = 0;
+        // 관측 행마다 장면을 만들어 실행하고 결과를 비교한다.
         foreach (string[] row in rows)
         {
             Assert.True(row.Length == 22, "행 열 수: " + row.Length);
@@ -254,6 +265,7 @@ public sealed class PlayerWorldReplayTests
             string[] expected = row[2..];
             if (!output.SequenceEqual(expected))
             {
+                // 다른 열을 최대 5개까지 실패 메시지로 모은다.
                 for (int index = 0; index < expected.Length && failures.Count < 5; index++)
                     if (output[index] != expected[index])
                         failures.Add($"행{count} 열{index} 기대={expected[index]} 실제={output[index]}");

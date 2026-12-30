@@ -25,6 +25,7 @@ function number17(value) {
     let decimal = Math.floor(Math.log10(Math.abs(value)));
     // log10 추정이 정확한 10의 거듭제곱 경계에서 한 칸 어긋나도 실제 정수 비교로 고친다.
     while (compare(decimal) < 0n) decimal -= 1;
+    // 추정한 10의 지수가 작으면 정수 비교로 하나씩 올려 바로잡는다.
     while (compare(decimal + 1) >= 0n) decimal += 1;
     const shift = 16 - decimal; let top = numerator; let bottom = denominator;
     if (shift >= 0) top *= 10n ** BigInt(shift); else bottom *= 10n ** BigInt(-shift);

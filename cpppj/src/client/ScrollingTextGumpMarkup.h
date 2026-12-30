@@ -3,6 +3,7 @@
 #include "client/TextGump.h"
 #include "client/StyleTextMarkup.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ScrollingTextGumpMarkupHooks, ScrollingTextGumpMarkup 형식이 있다.
 namespace netstorm::client {
 // 조회는 생성/표시/입력 처리기와 같은 안정된 객체를 반환해야 한다. 복사본이나 파서 전용 노드를 만들지 않는다.
 struct ScrollingTextGumpMarkupHooks {

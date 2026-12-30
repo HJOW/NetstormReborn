@@ -17,13 +17,19 @@ const mode = process.argv[3] || 'chromium';
 if (!['chromium', 'electron'].includes(mode)) throw new Error('지원하지 않는 비교 환경입니다.');
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.');
 fs.mkdirSync(output, { recursive: true });
+// Electron 페이지에 넘길 FSR 공통 셰이더와 본체 셰이더 원문이다.
 const headers = [FSR_COMMON, FSR_CORE];
+// 실행 방식, 오류, 외부 접속, 비교 결과를 모으는 보고이며 브라우저와 앱 핸들을 함께 선언한다.
 const report = { mode, errors: [], external: [], results: {} }; let browser, application;
 try {
+    // Electron 창 또는 브라우저 가운데 픽셀 비교에 쓸 페이지이다.
     let page;
     if (mode === 'electron') {
+        // elecpj의 package.json 위치를 기준으로 모듈을 불러오는 require이다.
         const electronRequire = createRequire(path.join(root, 'package.json'));
+        // main 프로세스의 옵션 파일 저장 클래스이다.
         const { OptionsFileStore } = electronRequire('./main/options-file-store.js');
+        // 시험이 실제 사용자 설정을 건드리지 않도록 쓰는 결과 폴더 안의 사용자 데이터 경로이다.
         const user = path.join(output, 'UserData');
         new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
         application = await electron.launch({ executablePath: electronRequire('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
@@ -35,6 +41,7 @@ try {
         browser = await chromium.launch({ headless: true, args: ['--enable-unsafe-swiftshader'] });
         page = await browser.newPage(); await page.setContent('<!doctype html><title>FSR 픽셀 비교</title>');
     }
+    // 페이지 안에서 WebGL2로 FSR 두 패스를 실행해 얻은 결과 이미지들이다.
     const images = await page.evaluate(([common, fsr]) => {
         const canvas = document.createElement('canvas'); canvas.width = 48; canvas.height = 36;
         const gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: true });
@@ -88,8 +95,10 @@ try {
     }, headers);
     // 픽셀별 오차를 저장해 방향이나 색상 문제를 수치로 확인한다.
     for (const [name, values] of Object.entries(images)) {
+        // WebGL2 결과 바이트와 CPP 기준 픽셀 파일의 바이트이다.
         const actual = Buffer.from(values), expected = fs.readFileSync(path.join(root, 'tests', 'fixtures', 'fsr-cpp-2111', name + '.rgba'));
         if (actual.length !== expected.length) throw new Error('기준과 출력 픽셀 수가 다릅니다: ' + name);
+        // 차이의 합계, 최댓값, 다른 바이트 수를 모으는 변수이다.
         let sum = 0, max = 0, different = 0;
         // 각 색상과 알파 바이트의 차이를 빠짐없이 집계한다.
         for (let i = 0; i < actual.length; i++) { const difference = Math.abs(actual[i] - expected[i]); sum += difference; max = Math.max(max, difference); if (difference) different++; }

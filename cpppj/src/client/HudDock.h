@@ -3,6 +3,7 @@
 #include "client/GumpBackgroundCreate.h"
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 HudDividerNode, HudDockNodes, HudDockPart 등 형식이 있다.
 namespace netstorm::client {
 // 원본 0x11cBYTE divider의 +b8/+bc~c8/+cc~118 필드다.
 struct HudDividerNode : GumpBackgroundNode {

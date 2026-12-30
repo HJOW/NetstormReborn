@@ -15,10 +15,12 @@ import { ClientCameraGlobals } from '../www/core/client-camera-globals.js';
 
 // 원본 관측 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-13 WB04-E383)
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'camera-present-x86.tsv'));
+// 값을 `{ value }` 상자에 담아 전역 참조처럼 쓴다.
 const box = (value) => ({ value });
 
 test('카메라 Present: 원본 10.78 관측 178행의 한계·목표·전역과 flip/commit 호출 시점 목표가 모두 일치한다', { skip: rows === null }, () => {
     assert.equal(rows.length, 178);
+    // Present 관측 행 178개를 재생해 목표와 전역을 비교한다.
     for (const row of rows) {
         assert.equal(row.length, 26);
         const input = row.slice(0, 17).map(Number);
@@ -98,6 +100,7 @@ test('카메라 Present: 실제 카메라 전역의 현재 view/snapshot 은 com
 
 test('카메라 Present 계약: 세계 한계는 32비트 곱/뺄셈을 감겨 signed 로 해석하고 두 축을 따로 제한한다', () => {
     const globals = (cells, width = 1024, height = 768) => ({ diagnostic: box(6), width: box(width), height: box(height), worldCells: box(cells) });
+    // 지정 세계 크기와 화면 조건으로 Present를 실행해 목표 픽셀을 돌려주는 함수이다.
     const run = (cells, pixels, limits, size) => {
         const target = { limits: Int32Array.from(limits), pixels: Int32Array.from(pixels), zoom: 0 };
         presentCameraTarget(target, globals(cells, size?.[0], size?.[1]), { flip: () => {}, commit: () => {} });

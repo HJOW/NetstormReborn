@@ -15,6 +15,7 @@ export class ClientProductionBudget {
     }
     // 현재 실제 텍스트 토큰과 숫자를 패널에서 조회한다.
     token() { return this.#token; }
+    // 패널에 현재 표시 중인 금액 값을 돌려준다.
     amount() { return this.#amount; }
     // 원본 점멸 요청은 표시를 즉시 바꾸지 않고 다음 150ms 뒤부터 갱신한다.
     flash() { this.#flash = 10; this.#until = this.#devices.now() + FLASH_INTERVAL; }

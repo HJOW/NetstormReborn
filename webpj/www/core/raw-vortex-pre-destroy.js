@@ -32,6 +32,7 @@ function need(hook) {
 function read(bytes, offset) {
     return (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
 }
+// value 의 4바이트를 써 이웃 바이트를 보존한다.
 function put(bytes, offset, value) {
     // 원본 네 BYTE 의 이웃을 보존한다.
     for (let index = 0; index < 4; index += 1) bytes[offset + index] = (value >>> (index * 8)) & 0xff;
@@ -39,11 +40,14 @@ function put(bytes, offset, value) {
 
 // 효과 직전의 현재 단정도 좌표를 읽는다(NaN payload 보존). (2026-11-08 WB04-E80)
 const view = new DataView(new ArrayBuffer(4));
+// 효과를 내기 직전의 현재 좌표를 float 로 읽는다.
 function float(raw, offset) {
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }
 
+// 신전 삭제 전에 Player 기록·목록·지역 효과를 정리하는 클래스이다.
 export class RawVortexPreDestroy {
     // 삭제되는 신전과 outpost 가 공유하는 풀, 같은 Player 9기록, 두 등록 목록, 효과 뒤 현재 개수를 읽는 추가 목록, 로딩 깊이 getter, 하위 소비자이다.
     #pool;

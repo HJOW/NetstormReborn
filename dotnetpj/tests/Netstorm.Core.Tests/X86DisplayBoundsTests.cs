@@ -1,6 +1,7 @@
 using Netstorm.Core.Display;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86DisplayBoundsTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -36,6 +37,7 @@ public sealed class X86DisplayBoundsTests
                 {
                     // "폭,높이,hotX,hotY;…" 묶음을 부호 있는 16비트로 읽는다.
                     frames.Clear();
+                    // 프레임 묶음을 읽어 폭, 높이, 기준점 목록을 만든다.
                     foreach (string group in row[5].Split(';', StringSplitOptions.RemoveEmptyEntries))
                     {
                         string[] values = group.Split(',');

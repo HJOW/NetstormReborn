@@ -3,7 +3,9 @@
 // (2026-12-01 WB04-E1506: elecpj 구조 신설 때 추가)
 'use strict';
 
+// 경로 처리를 위한 Node 모듈이다.
 const path = require('node:path');
+// 다른 패키지 위치를 기준으로 require를 만드는 함수이다.
 const { createRequire } = require('node:module');
 
 // webpj 의 node_modules 에서 패키지를 찾는 require 와, ESLint 공식 권장 규칙·실행 환경 전역 이름표다. (2026-12-01 WB04-E1506)

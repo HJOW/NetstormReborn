@@ -4,6 +4,7 @@
 #include "client/GumpTree.h"
 #include "client/GumpLifetime.h"
 
+// 이 파일 안에서만 쓰는 도우미다: InventoryScene.
 namespace {
 using namespace netstorm::test::gumpraw;
 constexpr std::uint32_t kNode=0x12401000,kFirstItem=0x12403000; // 원본 격리 관측과 같은 안정 토큰이다.
@@ -52,6 +53,7 @@ struct InventoryScene {
         hooks.forward=[this](auto token,auto event,auto first,auto second) { CHECK(token==kNode);Event("Forward",{event,first,second});return forward; };
         hooks.baseHandle=[this](auto token,auto event,auto first,auto second) { CHECK(token==kNode);Event("BaseHandle",{event,first,second});return baseReturn; };
         hooks.local=[this](auto token,auto event,ScreenPoint p) { CHECK(token==kNode);Event("Local",{event,static_cast<std::uint32_t>(p.x),static_cast<std::uint32_t>(p.y)});return std::array<float,2>{7.5F,-3.25F}; };
+        // 내부 판정과 커서 취소 훅을 기록용으로 연결한다.
         hooks.inside=[this](auto token,std::array<float,2> p) { CHECK(token==kNode);Event("Inside",{Bits(p[0]),Bits(p[1])});return inside!=0; };hooks.cancelCursor=[this] { Event("Cancel"); };
     }
     // 생존 노드는 실제 기본 생성자가 사용하는 같은 주소다.
@@ -124,6 +126,7 @@ TEST_CASE(InventoryGump_SharedTreeRebuildAndLifetime) {
     GumpTreeHooks th;th.node=[&s](auto token) { return s.Node(token); };th.redraw=[](auto,bool) {};th.push=[&](auto token) { currentTree->Push(token); };th.kill=[&](auto token) { currentLife->Kill(token); };th.attach=[&](auto token,float x,float y,auto p,auto mode) { currentTree->Attach(token,x,y,p,mode); };
     GumpTree tree(s.create,treeState,th);currentTree=&tree;GumpLifetimeHooks lh;lh.node=th.node;lh.push=th.push;lh.deletingDestructor=[&](auto token,auto flags) { currentLife->DeleteScalar(token,flags); };lh.release=[&s](auto token) { s.items.erase(token); };
     GumpLifetime life(s.create,lifeState,lh);currentLife=&life;s.create.screenWidth=640;s.create.screenHeight=480;const auto root=s.factory.InitializeRoot();
+    // 자식 비우기·부착·idle 훅을 실제 트리와 수명 관리자에 연결한다.
     s.hooks.clearChildren=[&](auto token) { while (s.Node(token)->child) life.Kill(s.Node(token)->child); };s.hooks.baseAttach=[&](auto token,float x,float y,auto p,auto mode) { tree.Attach(token,x,y,p,mode); };
     s.hooks.attach=s.hooks.baseAttach;s.hooks.idle=[&](auto token,bool enable) { life.SetIdle(token,enable); };
     InventoryGump inventory(s.create,s.factory,s.pool,s.finder,{s.point,s.cursor},s.hooks);inventory.ConstructGrid(kNode,1,6,8);s.grid.form=0;s.grid.object=50;s.grid.baseWidth=s.grid.width=40;s.grid.baseHeight=s.grid.height=250;

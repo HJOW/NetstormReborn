@@ -4,6 +4,7 @@
 #include "client/Renderer.h"
 #include <cstring>
 
+// 이 파일 안에서만 쓰는 도우미다: Fixture, Entries, Packed 등.
 namespace {
 using namespace netstorm::test::construction;
 using namespace netstorm::client;

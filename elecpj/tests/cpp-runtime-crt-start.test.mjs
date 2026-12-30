@@ -104,6 +104,7 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                 clients.push({ ...result.body, client, lastDraw: 0 });
                 return clients.at(-1);
             };
+            // 입력에 있는 세 Client를 모두 시작한다.
             for (const client of input.clients) await startClient(client);
             // 생성 순서 host/peer/remote와 다른 순서로 제목과 프레임을 진행해 마지막 생성자의 테이프가 섞이지 않게 검사한다.
             const order = [clients[2], clients[0], clients[1]];
@@ -117,6 +118,7 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                 assert.equal(title.presentations.length, 4); assert.ok(title.presentations.slice(0, 3).every(pixels => pixels.some(value => value !== 0)));
                 assert.ok(title.presentations[3].every(value => value === 0)); assert.equal(state.poll(), true);
             };
+            // 섞은 순서로 각 앱의 제목 표시를 재생한다.
             for (const current of order) showTitle(current);
             // 앱 하나의 메뉴 프레임을 재생한다. connect는 처음 세 앱만 같은 위치에서 Multiplayer 명령을 넣는다.
             const menuFrame = (current, at, connect) => {
@@ -137,6 +139,7 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                     app._gameClock.captureFrame(); tape.frameBoundary(0); assertBoundary(app, tape, rows[at + 3]);
             };
             for (let at = 0; at <= 6; at += 3) { // 세 앱 각각 첫 메뉴2·다음 State4·유지 프레임4를 같은 실제 Native 부모로 실행한다.
+                // 섞은 순서로 각 앱의 메뉴 프레임을 진행한다.
                 for (const current of order) menuFrame(current, at, true);
             }
             // 메뉴 다음 Poll이 Fort를 설치하는 프레임5를 재생한다.
@@ -154,6 +157,7 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                 tape.frameBoundary(1); assertBoundary(app, tape, client.frameTable.rows[11]);
                 app._gameClock.captureFrame(); tape.frameBoundary(0); assertBoundary(app, tape, client.frameTable.rows[12]);
             };
+            // 각 앱에 Fort를 설치하는 프레임을 차례로 재생한다.
             for (const current of order) await installFort(current);
             // 같은 역할의 실제 입력/네 경계를 공유하고 OS 순서 때문에 조회/성공을 임의 보충하지 않는다.
             async function fortFrame(current, frame) {
@@ -249,7 +253,7 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                         assert.deepEqual(differences.filter(value=>value.name!=='spPools'&&value.name!=='gameAux'&&!arrayNames.includes(value.name)&&!wireNames.includes(value.name)),[],client.role+' '+label+' 장기 지형/SP 메타데이터');
                         const expectedDifferences = name === 'e2254-zero' ? { begin:{host:247,peer:235,remote:254},settled:{host:236,peer:235,remote:254} }[label] : capture === 'e2254' || capture === 'e2259' || capture === 'e2261' || capture === 'e2264' || capture === 'e2267' || capture === 'e2286' || capture === 'e2303' || capture === 'e2897' || capture === 'e2900' || capture === 'e2901' || capture === 'e2918' || capture === 'e2923' || capture === 'e2937' || capture === 'e2924' || capture === 'e2914' || capture === 'e2895' ? { host:0,peer:0,remote:0,remote2:0 } : capture === 'e2253' ? { begin: { host:215,peer:260,remote:241 }, settled: { host:202,peer:260,remote:241 } }[label] : capture === 'e2252' ? { begin: { host:250,peer:251,remote:253 }, settled: { host:244,peer:251,remote:253 } }[label] : capture === 'e2251' ? { host:236,peer:284,remote:280 } : capture === 'e2250' ? { begin: { host: 204, peer: 235, remote: 255 }, settled: { host: 189, peer: 235, remote: 255 } }[label] : { host:236,peer:253,remote:255 }; // 관측하지 않은 실행의 원시 차이도 숨기지 않는다.
                         assert.equal(differences.filter(value=>value.name==='spPools').length,expectedDifferences[client.role],client.role+' 최초 할당에 따른 SP 원시 차이 수');
-                        // E2247에는 최초 malloc36BYTE×32 입력이 없다. 원시 차이는 위 로그에 유지하고 실제 Get이 읽는 비트만 독립 검증한다.
+                        // 캡처 E2247에는 최초 malloc36BYTE×32 입력이 없다. 원시 차이는 위 로그에 유지하고 실제 Get이 읽는 비트만 독립 검증한다.
                         for(let bit=0;bit<32;bit++){ // 같은 현재 offset의 값 비트32개를 모든 소유자에 적용한다.
                             const mask=(1<<((wanted.spPhysical[1]+bit)&31))>>>0; // 원문 Get의 현재 값 비트다.
                             for(let owner=0;owner<9;owner++){ // 잡음과 분리된 실제9소유자의 값 비트는 모두 같아야 한다.
@@ -339,6 +343,7 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                 app._gameClock.captureFrame(); tape.frameBoundary(0); assertBoundary(app, tape, rows[at + 3]);
             }
             for (let frame = 6; frame <= 69; frame++) { // TCP 개시 전에는 세 역할의 이름/Connect 입력을 같은 독립 접두로 대조한다.
+                // TCP 개시 전 프레임 6~69를 세 역할에서 차례로 재생한다.
                 for (const current of order) await fortFrame(current, frame);
             }
             const stopFrame = reconnect ? Number(input.clients[1].snapshots.reconnected.dump.rows.get('frame')[1]) + 80 : capture === 'e2233' ? 929 : capture === 'e2238' ? 788 : capture === 'e2247' ? 802 : capture === 'e2250' ? 1588 : capture === 'e2251' ? 1553 : capture === 'e2252' ? 1564 : capture === 'e2253' ? 1546 : capture === 'e2259' ? 755 : capture === 'e2261' ? 795 : capture === 'e2264' ? 787 : capture === 'e2267' ? 693 : capture === 'e2286' ? 2337 : capture === 'e2937' ? 729 : capture === 'e2924' ? 774 : capture === 'e2923' ? 739 : capture === 'e2918' ? 759 : capture === 'e2914' ? 2173 : capture === 'e2901' ? 739 : capture === 'e2900' ? 6890 : capture === 'e2897' ? 2804 : capture === 'e2895' ? 749 : capture === 'e2303' ? 6440 : 712, plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: reconnect ? 'peer' : capture === 'e2233' ? 'peer' : 'remote', stopFrame, endedRoles: reconnect ? ['remote'] : [] }); // E2303은 자연 수입 뒤 세 역할의 안정화 관측까지 실제 시각·소켓 경계를 대조한다.
@@ -358,6 +363,7 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
             for (const job of jobs) { // 세 역할의 원래 벽시계 순서로 실제 수락/MOD/명단을 진행한다.
                 if (job.role === 'remote2' && job.frame === 0) { // 새 프로세스의 제목과 첫 메뉴 프레임(2~4)까지의 접두다. 이후는 다른 역할과 같은 순서로 진행한다.
                     const second = await startClient(rejoin); showTitle(second);
+                    // 다시 접속한 프로세스의 첫 메뉴 프레임들을 재생한다.
                     for (let at = 0; at <= 6; at += 3) menuFrame(second, at, false);
                     continue;
                 }
@@ -368,12 +374,12 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                 // C++ 원격 프로세스가 끝난 지점에서 그 앱의 기록 장치를 반납한다. 뒤의 호스트/참가자는 자기 기록만 소비한다. (2026-12-23 EL-9-85)
                 if (job === lastRemoteJob) replays.get('remote').replay.abort();
             }
-            if (reconnect) { // 재접속 재생은 세 역할의 reconnected 관측까지 대조한다. 끝 상태(전투 종료) 판정은 EL-9-12~15에서 잇는다. (2026-12-23 EL-9-85)
+            if (reconnect) { // 재접속 재생은 세 역할의 reconnected 관측까지 대조한다. (2026-12-23 EL-9-85)
                 assert.deepEqual([...snapshots].filter(name => name.endsWith(':reconnected')).sort(), ['host:reconnected', 'peer:reconnected', 'remote2:reconnected']);
                 // 재기동한 remote2를 포함한 모든 관측의 GameAux 원시·배열·송신 물리와 별도 소유자도 차이0이어야 한다. (2026-12-23 EL-9-85·86)
                 assert.deepEqual(auxDifferences, [], '재접속 GameAux 원시 비트'); assert.deepEqual(arrayDifferences, [], '재접속 GameAux 배열 원소'); assert.deepEqual(wireDifferences, [], '재접속 GameAux 송신 물리'); assert.deepEqual(ownerDifferences, [], '재접속 별도 소유자');
                 assert.ok(ownerObservations.some(value => value.role === 'remote2' && value.label === 'reconnected'), 'remote2 reconnected 별도 소유자 관측');
-                // EL-9-11: host·peer(와 remote2)의 reconnected에서 전체 객체 풀 50BYTE 원문 해시와 비영 게임/CRT 난수 상태가 C++와 같다. (2026-12-23 EL-9-11)
+                // host·peer(와 remote2)의 reconnected에서 전체 객체 풀 50BYTE 원문 해시와 비영 게임/CRT 난수 상태가 C++와 같아야 한다. (2026-12-23 EL-9-11)
                 for (const role of ['host', 'peer', 'remote2']) { // 세 역할의 관측을 각각 확인한다.
                     const core = reconnectedCores.get(role);
                     assert.ok(core, role + ' reconnected 객체 풀 관측');
@@ -382,7 +388,7 @@ test('실제 세 LAN 앱의 독립 입력 ' + name + '는 연속 프레임/Ready
                     assert.equal(core.actualRandom, core.random.join('\t'), role + ' 게임/CRT 난수 상태');
                     assert.ok(Number(core.random[1]) !== 0 && Number(core.random[2]) !== 0, role + ' 비영 난수 상태');
                 }
-                // EL-9-12: 원격 종료 뒤 재입장 장면의 모든 프레임이 C++ 경계(시계·게임/CRT 난수·State·입력 위치)와 대조됐다. remote2는 기동부터 reconnected까지다.
+                // 원격 종료 뒤 재입장 장면의 모든 프레임이 C++ 경계(시계·게임/CRT 난수·State·입력 위치)와 대조됐다. remote2는 기동부터 reconnected까지다. (EL-9-12)
                 for (const role of ['host', 'peer', 'remote2']) assert.ok((afterRemote.get(role) ?? 0) > 0, role + ' 원격 종료 뒤 프레임 경계 대조');
                 console.info('EL-9-12 원격 종료 뒤 프레임 경계 대조', JSON.stringify(Object.fromEntries(afterRemote)));
                 console.info('EL-9-11 재접속 객체 풀·난수', JSON.stringify(Object.fromEntries([...reconnectedCores].map(([role, core]) => [role, { pool: core.pool.at(-1), random: core.random.slice(1) }]))));

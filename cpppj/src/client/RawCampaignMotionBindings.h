@@ -2,6 +2,7 @@
 #pragma once
 #include "client/RawCampaignPathBindings.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignMotionState, RawCampaignMotionEffects, RawCampaignMotionBindings 형식이 있다.
 namespace netstorm::client {
 // 실제 몸체가 매 호출 읽는 mutable 모드를 상위 캠페인이 소유한다.
 struct RawCampaignMotionState {
@@ -31,16 +32,20 @@ public:
         o::RawPathStartState& start,o::RawPathProcessState& process,RawCampaignMotionEffects effects);
     // 내부 훅이 참조하는 모듈의 고정 주소를 유지한다.
     ~RawCampaignMotionBindings();
+    // 내부 훅이 객체의 고정 주소를 참조하므로 복사 생성을 금지한다.
     RawCampaignMotionBindings(const RawCampaignMotionBindings&)=delete;
+    // 내부 훅이 객체의 고정 주소를 참조하므로 복사 대입을 금지한다.
     RawCampaignMotionBindings& operator=(const RawCampaignMotionBindings&)=delete;
     // 실제 사제 명령/현재 Path/직렬화를 기존 동일 Host 연결부로 실행한다.
     RawCampaignPathBindings& Paths() const;
     // 후속 운반/전투 모듈도 같은 현재 도착/cleanup 몸체를 재사용한다.
     const o::RawCarrierArrival& CarrierArrival() const;
     std::uint32_t CommonHalt(o::Sid parent) const; // 같은42a5f0을187의 주기 wrapper에서도 재사용한다.
+    // 경로 정리 처리 모듈을 돌려준다.
     const o::RawPathCleanup& Cleanup() const;
     const o::RawPriestArrival& PriestArrival() const; // panic의plain 신전 조회도 같은 현재 도착 몸체를 재사용한다.
     const o::RawCanonPlacementTerrain& Terrain() const; // panic의snapped 영역 조회도 같은 현재 지면을 읽는다.
+    // 연결부가 쓰는 SID 객체 풀을 돌려준다.
     const o::SidPool& Pool() const;
 private:
     struct Impl; // 실제 모듈과 단일 Core의 참조를 고정 주소에 보관한다.

@@ -231,8 +231,11 @@ public sealed class EditorScenarioModel
     /// <summary>600바이트 설정에서 한 키의 적용 값을 읽는다.</summary>
     private static string Effective(byte[] raw, string suffix)
     {
+        // at 위치의 32비트 정수를 문자열로 바꾼다.
         static string Number(byte[] bytes, int at) => BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(at)).ToString(CultureInfo.InvariantCulture);
+        // at 위치의 실수를 소수점 6자리 문자열로 바꾼다.
         static string Rate(byte[] bytes, int at) => BinaryPrimitives.ReadSingleLittleEndian(bytes.AsSpan(at)).ToString("F6", CultureInfo.InvariantCulture);
+        // at 위치부터 NUL까지의 바이트를 표시 문자열로 해독한다.
         static string Line(byte[] bytes, int at)
         {
             int end = Array.IndexOf(bytes, (byte)0, at);

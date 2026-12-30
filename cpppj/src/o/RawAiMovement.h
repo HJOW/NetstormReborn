@@ -6,6 +6,7 @@
 #include <string>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiMovementHooks, RawAiMovement 형식이 있다.
 namespace netstorm::o {
 //0041d840의축별signed거리다.x차이만float에저장하고unordered에서는x를선택한다.
 double AiDistanceToFootprint(RawPathPoint point,SquidFootprint bounds);

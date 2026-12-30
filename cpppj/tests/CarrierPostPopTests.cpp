@@ -8,6 +8,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CarrierScene.
 namespace {
 // 판본별 전체 몸체 독립 관찰 수다.
 constexpr std::size_t kRowsPerEdition=2448;
@@ -42,6 +43,7 @@ struct CarrierScene {
     }
     // 판본별 extra와 현재 소유자 필드 위치다.
     std::size_t Extra() const { return patch ? 40 : 35; }
+    // 판본에 맞는 raw 슬롯의 소유자 필드 오프셋을 돌려준다.
     std::size_t Owner() const { return patch ? 34 : 32; }
     // 입력만 준비하며 기대 분기/호출 순서는 계산하지 않는다.
     void Prepare(const std::vector<std::string>& row) {

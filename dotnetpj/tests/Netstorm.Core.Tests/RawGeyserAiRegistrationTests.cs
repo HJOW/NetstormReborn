@@ -3,6 +3,7 @@
 // 0.901에서 RU-1 실제 owner 조립용으로 추가됐다.
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawGeyserAiRegistrationTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>실제 Player9 기록과 PATCH 하위의 계약이다.</summary>

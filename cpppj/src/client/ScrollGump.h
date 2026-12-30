@@ -6,6 +6,7 @@
 #include "client/InputEvent.h"
 #include "client/GumpBackgroundCreate.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ScrollGumpNode, ScrollGumpThumbNode, ScrollGumpState 등 형식이 있다.
 namespace netstorm::client {
 struct ScrollingTextGumpHooks;
 // 원본 +a0 min/+a4 max/+a8 position/+ac page/+b4 방향/+b8 step/+c8..d0 자식 토큰이다.
@@ -89,10 +90,13 @@ public:
 private:
     // 기본/파생 저장소가 같은 주소인지 도달 시 확인한다. 미등록/null 토큰은 호스트 예외다.
     ScrollGumpNode& Node(std::uint32_t token) const;
+    // token에 해당하는 손잡이 노드를 돌려준다.
     ScrollGumpThumbNode& Thumb(std::uint32_t token) const;
+    // token에 해당하는 기본 Gump 생성 노드를 돌려준다.
     GumpCreateNode& Base(std::uint32_t token) const;
     // 현재 자식 토큰의 가상 +18/+20을 호출한다. 기본 부모 부착은 tree_.Attach로 직접 위임한다.
     void Push(std::uint32_t token) const;
+    // 현재 자식 노드를 지정 위치에서 부모에 부착한다.
     void AttachChild(std::uint32_t token,float x,float y,std::uint32_t parent) const;
     // 원본 float 저장 전 값을 현재 child scale과 곱한다. 폭/높이 중 지정 축만 변경한다.
     void SetSize(std::uint32_t token,double size,bool width) const;

@@ -5,6 +5,7 @@
 #include <cstdio>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FactoryScene.
 namespace {
 // 입력 글자 구간만 공급하며 프레임 보정 기대값은 native가 계산한다.
 const std::vector<FrameCode> kFactoryCodes{{'A','A',0,0},{'A','A',1,0},{'B','A',0,0},{'B','A',1,0},{'B','A',2,0},{'H','A',0,0},{'H','A',1,0}};

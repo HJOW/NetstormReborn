@@ -56,26 +56,32 @@ export class RawMovementProcessTypes {
 
     // 0054126c: 현재 썬 워커(신전 제품) TYPE.
     get sunWalker() { return this.#role('templeProductType'); }
+    // 신전이 만드는 썬 워커의 TYPE 번호를 설정한다.
     set sunWalker(value) { this.#setRole('templeProductType', value); }
 
     // 00541344: 추가 빈(empty) TYPE.
     get empty() { return this.#role('emptyCarrierType'); }
+    // 빈 운반체(empty)의 TYPE 번호를 설정한다.
     set empty(value) { this.#setRole('emptyCarrierType', value); }
 
     // 005412c8: 크리스탈 크랩(레인 보행) TYPE.
     get rainWalker() { return this.#role('rainWalkerType'); }
+    // 크리스탈 크랩의 TYPE 번호를 설정한다.
     set rainWalker(value) { this.#setRole('rainWalkerType', value); }
 
     // 00541274: 벌프 TYPE.
     get bulf() { return this.#role('bulfType'); }
+    // 벌프의 TYPE 번호를 설정한다.
     set bulf(value) { this.#setRole('bulfType', value); }
 
     // 005410d0: Dude 경로 프로세스 번호(24).
     get dudeProcess() { return this.#role('dudePathType'); }
+    // Dude 경로 프로세스 종류 번호를 설정한다.
     set dudeProcess(value) { this.#setRole('dudePathType', value); }
 
     // 005412d0: 현재 사제 TYPE.
     get priest() { return this.#priest ? this.#priest.priestType : this.#local.priestType; }
+    // 현재 사제 TYPE 번호를 공유 저장소 또는 지역 값에 설정한다.
     set priest(value) {
         if (this.#priest) this.#priest.priestType = value >>> 0;
         else this.#local.priestType = value >>> 0;

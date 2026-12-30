@@ -6,6 +6,7 @@
 #include <string_view>
 #include "o/RawNewFort.h" // 같은 파일 부모가 부재 분기에서 기존 신규 자료 생성을 재사용한다.
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ExistingEditorInstallOutside, ExistingEditorFileHooks, ExistingEditorFortHooks 등 형식이 있다.
 namespace netstorm::o {
 // 이한정모듈이실제구현없이정상성공으로통과시키지않는원문다른분기다.
 enum class ExistingEditorInstallOutside { DefaultName,NewFort,InvalidFile,Mission }; //각원문진입점에서명시거부하며파일삭제/새Fort/미션을대신실행하지않는다.

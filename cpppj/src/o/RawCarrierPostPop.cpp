@@ -4,9 +4,11 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCarrierPostPop 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 사제 전체 postPop의 연결 검사를 위한 실제 풀 참조다.
 const SidPool& RawCarrierPostPop::Pool() const { return pool_; }
+// 이 파일 안에서만 쓰는 도우미다: CarrierNeed, Float.
 namespace {
 // raw 공통 타입/상태/좌표와 지면 소유자 갱신을 허용하는 타입 flags1 비트다.
 constexpr std::size_t kType=10,kState=11,kX=14,kY=18;

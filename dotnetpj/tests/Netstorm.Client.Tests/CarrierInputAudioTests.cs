@@ -2,6 +2,7 @@
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CarrierInputAudioTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 실제 자산 정의와 소리 이름표를 빌리는 운반체 음향 집중 검사다.
@@ -18,6 +19,7 @@ public sealed class CarrierInputAudioTests
         List<string?> lookedUp = [];
         IReadOnlyList<CarrierInputType> audio = CarrierInputAudio.Build(definitions, 72, name => { lookedUp.Add(name); return (uint)(100 + lookedUp.Count); });
         Assert.Equal(72, audio.Count);
+        // 내장 타입 70개에는 이동 소리가 없는지 확인한다.
         for (int type = 0; type < 70; type++) Assert.Equal(0u, audio[type].MoveSound);
         Assert.Equal(101u, audio[70].MoveSound);
         Assert.Equal(102u, audio[70].DropSound);

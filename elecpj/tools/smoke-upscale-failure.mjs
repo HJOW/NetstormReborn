@@ -26,12 +26,15 @@ async function clickLabel(page, label) {
     await page.mouse.click(point.x, point.y);
 }
 
+// 오류, 외부 접속, 결과를 모으는 보고서와 앱 참조다.
 const report = { output, errors: [], consoleErrors: [], external: [], result: {} }; let application;
 // 각 실제 창의 비예상 오류와 외부 요청만 수집한다.
 function observe(page) { page.setDefaultTimeout(90000); page.on('pageerror', error => report.errors.push(error.stack ?? error.message)); page.on('console', message => { if (message.type() === 'error') report.consoleErrors.push(message.text()); }); page.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); }); }
 try {
+    // WebGL을 쓸 수 없는 시작 경우의 사용자 폴더를 만들고 1920x1080 설정을 써 둔다.
     const startupUser = path.join(output, 'startup', 'UserData'); prepare(startupUser, true);
     application = await electron.launch({ executablePath, args: [root], env: { ...process.env, NETSTORM_USER_DATA: startupUser }, timeout: 60000 });
+    // 앱의 첫 창에 오류 수집을 걸고 메인 메뉴까지 들어간다.
     let page = await application.firstWindow(); observe(page); await enterMainMenu(page);
     assert.equal(await page.evaluate(() => window.netstormHost.display.read().width), 1920);
     // GPU 비활성 명령줄이 이 호스트에서 무시되어, 다음 문서의 WebGL2 부재를 검사에서 모의한다.
@@ -39,12 +42,14 @@ try {
     await page.reload(); await enterMainMenu(page);
     report.result.startup = await page.evaluate(() => ({ display: window.netstormHost.display.read(), selected: window.netstorm._presenter.output.selected, state: window.netstorm._presenter.output.state, stored: window.netstormHost.display.readUpscale(), webgl: Boolean(document.createElement('canvas').getContext('webgl2')) }));
     assert.deepEqual(report.result.startup, { display: { width: 1280, height: 720 }, selected: false, state: 'unsupported', stored: false, webgl: false });
+    // 옵션 메뉴의 FSR 1.0 항목 상태를 읽어 선택할 수 없는지 확인한다.
     await clickLabel(page, 'Options'); const disabled = await page.evaluate(() => window.netstorm._mainMenu.popup.levels[0].list.items.map(item => item.spec).find(item => item.label === 'FSR 1.0 Upscaling'));
     assert.equal(disabled.checked, false); assert.equal(disabled.enabled, false); await clickLabel(page, await page.evaluate(() => window.netstorm._resources.translate('Resolution')));
     report.result.unsupportedMenu = await page.evaluate(() => { const labels = window.netstorm._mainMenu.popup.levels.at(-1).list.items.map(item => item.spec.label); let denied = false; try { window.netstormHost.display.applyUpscale(1920, 1080); } catch { denied = true; } return { count: labels.length, hasLarge: labels.includes('1920 by 1080'), denied }; });
     assert.deepEqual(report.result.unsupportedMenu, { count: 7, hasLarge: false, denied: true });
     assert.deepEqual(new OptionsFileStore(startupUser).getDisplay(true), { width: 1280, height: 720 }); await application.close();
 
+    // WebGL 컨텍스트 손실 경우에 쓸 별도 사용자 폴더와 설정을 준비한다.
     const lossUser = path.join(output, 'loss', 'UserData'); prepare(lossUser);
     application = await electron.launch({ executablePath, args: [root], env: { ...process.env, NETSTORM_USER_DATA: lossUser }, timeout: 60000 });
     page = await application.firstWindow(); observe(page); await enterMainMenu(page);
@@ -52,6 +57,7 @@ try {
     await page.evaluate(() => { const original = document.createElement; window.__restoreCanvasFactory = () => { document.createElement = original; }; document.createElement = function (...args) { const element = original.apply(this, args); if (String(args[0]).toLowerCase() === 'canvas') { const getContext = element.getContext; element.getContext = function (kind, ...rest) { const context = getContext.call(this, kind, ...rest); if (kind === 'webgl2' && context) window.__testUpscaleGl = context; return context; }; } return element; }; });
     await clickLabel(page, 'Options'); await clickLabel(page, await page.evaluate(() => window.netstorm._resources.translate('Resolution'))); await clickLabel(page, await page.evaluate(() => window.netstorm._resources.translate('1920 by 1080')));
     await page.waitForFunction(() => window.netstormHost.display.read().width === 1920 && window.netstorm._layout.canvasWidth === 1920 && window.netstorm._presenter.output.selected);
+    // WebGL 컨텍스트를 강제로 잃게 해 손실 상황을 만든다.
     const lossSupported = await page.evaluate(() => { window.__restoreCanvasFactory(); const extension = window.__testUpscaleGl?.getExtension('WEBGL_lose_context'); if (!extension) return false; extension.loseContext(); return true; }); assert.equal(lossSupported, true);
     await page.waitForFunction(() => window.__testUpscaleGl.isContextLost());
     await page.evaluate(() => { const app = window.netstorm; app._presenter.present(app._ctx, app._surface, app._layout, true); });

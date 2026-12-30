@@ -2,6 +2,7 @@
 #include "ConstructionSupport.h"
 #include "o/RawFactoryResearch.h"
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: ResearchScene.
 namespace {
 // 문자열의 원본 바이트를 관측 TSV와 같은 hex로 나타낸다.
 std::string Bytes(std::string_view text) { return Hex({reinterpret_cast<const std::uint8_t*>(text.data()),text.size()}); }

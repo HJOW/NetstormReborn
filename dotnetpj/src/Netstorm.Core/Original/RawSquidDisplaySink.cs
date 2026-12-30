@@ -1,6 +1,7 @@
 // 출력 요청의 화면 영역·진단 장치와 프레임 오류 상세를 공유한다.
 using Netstorm.Core.Display;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidDisplayView, SquidDisplaySink, SquidDisplayDetail 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 표시 진단 모듈을 담는 네임스페이스다. 2026-11-07 F2d 표시 진단 이식에서 추가됐다.

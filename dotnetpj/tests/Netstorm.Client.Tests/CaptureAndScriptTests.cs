@@ -2,6 +2,7 @@ using Netstorm.Client.Automation;
 using Netstorm.Client.Display;
 using Netstorm.Client.Input;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CaptureAndScriptTests, FixedLocator 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>
@@ -15,6 +16,7 @@ public sealed class CaptureAndScriptTests
     private static byte[] ExpectedHeader(int width, int height)
     {
         var h = new byte[122];
+        // 32비트 값을 리틀 엔디언으로 머리에 쓴다.
         void U32(int offset, uint value) { for (int i = 0; i < 4; i++) h[offset + i] = (byte)(value >> (8 * i)); }
         h[0] = 0x42; h[1] = 0x4d;                       // 'B' 'M'
         U32(2, (uint)(122 + width * height * 4));        // 파일 크기
@@ -292,7 +294,7 @@ public sealed class CaptureAndScriptTests
         runner.RequireFinished();
     }
 
-    /// <summary>아직 옮기지 않은 동작은 빈 성공이 아니라 명시 예외다. 앞 프레임에서 못 한 단계가 있으면 뒤 단계도 막힌다.</summary>
+    /// <summary>지원하지 않는 동작은 빈 성공이 아니라 명시 예외다. 앞 프레임에서 못 한 단계가 있으면 뒤 단계도 막힌다.</summary>
     [Fact]
     public void RunnerRejectsUnsupportedAndBlockedSteps()
     {

@@ -4,6 +4,7 @@
 #include "o/SpStore.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BombStrikeState, BombStrikeHooks, RawBombStrike 형식이 있다.
 namespace netstorm::o {
 // 큰 효과 뒤 원본 위치에서 다시 읽는 같은 세션의 현재 전역이다.
 struct BombStrikeState {

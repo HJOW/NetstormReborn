@@ -4,7 +4,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MenuGumpControls 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: CString, Bounded, NoArguments.
 namespace {
 // 원본 항목의 텍스트/스타일/명시 인자·체크/비활성/자식/선택과 fancy 메뉴 비트다.
 constexpr std::uint32_t kText=0x10000,kStyled=0x400,kParameter=0x80,kChecked=4,kDisabled=0x200,kChild=0x20,kSelected=8,kFancy=0x800000;

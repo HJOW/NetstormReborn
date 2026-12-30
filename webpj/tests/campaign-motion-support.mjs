@@ -32,6 +32,7 @@ export class CampaignMotionScene extends CampaignArcherScene {
             carrier: { genusAt: (x, y, genus) => {
                 // 원문 일반 finder의 첫 통과/skipSurface 순서를 유지한다.
                 const finder = new RawSquidFinder(this.core.pool, this.core.hash, this.core.types);
+                // 해당 칸의 객체를 차례로 찾아 genus 가 맞는 첫 SID 를 돌려준다.
                 for (let sid = finder.begin({ left: Math.trunc(x), top: Math.trunc(y), right: Math.trunc(x), bottom: Math.trunc(y) }, (genus & 6) === 0 ? 1 : 0); sid; sid = finder.next()) if (this.core.types[this.core.pool.slot(sid)[10]].flags2 & genus) return sid;
                 return 0;
             }, pickup: forbidden('운반 pickup'), escape: forbidden('운반 회피'), chooseReturn: forbidden('운반 귀환 선택'), chooseGeyser: forbidden('운반 간헐천 선택'), goReturn: forbidden('운반 귀환'), goGeyser: forbidden('운반 간헐천'), minedPacket: forbidden('채굴 패킷'), robust: forbidden('운반 robust') },

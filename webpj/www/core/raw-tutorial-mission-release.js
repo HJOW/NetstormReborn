@@ -10,6 +10,7 @@ function need(device) {
     return device;
 }
 
+// 튜토리얼이 끝날 때 전역 제한을 풀고 AI 와 기본 Mission 을 차례로 반납한다.
 // state = { denySalvage, denyAscend, missionNumber, tutorialNumber, stage, stageDirty }, hooks = { setAllowAll(1), removeAllBrains(), releaseBaseMission() }. (2026-11-08 WB04-E15)
 export function releaseTutorialMission(state, hooks) {
     try {

@@ -22,7 +22,9 @@
 #include <utility>
 #include <vector>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawButtonControls 형식이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: MainMenuNode.
 namespace {
 // 두 PE의 초기 DWORD 사건 값/타입 BYTE다. 메뉴 명령 번호와 Gump serial은 구별한다.
 constexpr std::uint32_t kValueEvent=0x02000070,kClickEvent=0x0200002c,kRightEvent=0x02000012,kRepeatEvent=0x0200002f;

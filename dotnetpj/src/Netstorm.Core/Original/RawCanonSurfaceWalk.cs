@@ -1,6 +1,7 @@
 // 배치 decoder의 현재 모양에서 flag 8 표면 지도를 동적으로 순회한다.
 using System.Globalization;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CanonSurfaceCursor, RawCanonSurfaceWalk 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 표면 순회 모듈을 담는 네임스페이스다. 2026-11-07 F2d 표면 순회 이식에서 추가됐다.
@@ -156,6 +157,7 @@ public sealed class RawCanonSurfaceWalk
         // 원본은 발자국을 1..255로 자른 뒤 y/x 순서로 spot을 AND한다. 발자국 안 모든 칸의 공통 내부 비트만 사용한다.
         for (int y = Cell(_top); y <= Math.Min(255, Cell(_bottom)); ++y)
         {
+            // 사각 영역 칸의 표면 플래그를 모두 AND로 합친다.
             for (int x = Cell(_left); x <= Math.Min(255, Cell(_right)); ++x)
             {
                 bits = (byte)(bits & _spots[y * 256 + x]);
@@ -328,6 +330,7 @@ public sealed class RawCanonSurfaceWalk
     {
         // 지정한 필드 폭의 낮은 바이트부터 조립한다.
         uint value = 0u;
+        // width바이트를 리틀 엔디언으로 합쳐 값을 만든다.
         for (int i = 0; i < width; i++)
         {
             value |= (uint)raw[offset + i] << (8 * i);

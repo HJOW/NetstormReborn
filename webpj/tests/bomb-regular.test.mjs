@@ -18,10 +18,15 @@ const unsigned = (text) => Number(BigInt.asUintN(32, BigInt(text)));
 
 // 부모 50 을 가진 장면이다. 원문 입력만 설치하며 기대 시간/패킷/반환값은 계산하지 않는다. (2026-11-08 WB04-E54)
 class Scene {
+    // 폭발 시험 장면이 쓰는 클라이언트 SidPool 이다.
     pool = new SidPool(24000, { server: false });
+    // 188개 TYPE 의 첫 프레임과 시전 시간을 담는 표이다.
     types = Array.from({ length: 188 }, () => ({ firstFrame: 0, castTime: 0 }));
+    // 정기 처리가 읽는 boss·로컬 소유자·효과 패킷 전역 값이다.
     state = { boss: 0, localOwner: 1, effect: { message: 0x5f, protocol: 1, length: 10 } };
+    // 현재 관측 행에서 읽은 입력 DWORD 목록이다.
     input = [];
+    // 호출된 외부 효과를 순서대로 이어 적는 기록 문자열이다.
     trace = '';
 
     // 부모 슬롯의 쓰기 가능한 50바이트이다.
@@ -83,6 +88,7 @@ class Scene {
             // 기대 대상을 계산하지 않고 고정 입력 목록(번호 60..)을 반환한다.
             targets: (sid, out) => {
                 this.event('targets', [sid, out.length]);
+                // 입력이 지정한 개수만큼 60번부터의 SID 를 대상 목록에 채운다.
                 for (let index = 0; index < input[7]; index += 1) out[index] = 60 + index;
                 if (input[8] === 5) {
                     this.state.effect.protocol = 3;

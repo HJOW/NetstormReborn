@@ -9,6 +9,7 @@
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
 using namespace netstorm::test::dudespawn;
+// 이 파일 안에서만 쓰는 도우미다: PlayerRegularField, PlayerRegularScene.
 namespace {
 // fixture 현재 입력의 고정열이며 기대 처리 결과를 포함하지 않는다.
 enum PlayerRegularField:std::size_t {
@@ -82,6 +83,7 @@ struct PlayerRegularScene {
     Sid sid{5}; // 첫실제Factory가배정한client번호다.
     // 기대출력없이현재입력만구성한다.
     explicit PlayerRegularScene(const std::vector<std::string>& row):pool(row[0]=="originals" ? OriginalEdition::Patch1078 : OriginalEdition::Cd1072,32768,true),assets(Assets(pool.Edition())),unpop(pool,hash,spots),post(pool,assets.types,book),factory(pool,assets.types,false,&unpop),destroy(pool,unpop,assets.types),
+        // 판본에 맞는 풀·Kernel·Host·Player 모듈을 만들고 fixture 입력을 읽어 객체를 준비한다.
         kernel(pool.Edition()==OriginalEdition::Patch1078 ? kProcessCapacity : kCdProcessCapacity),host(pool,assets.types,kernel,destroy,clock,[](Sid,std::uint32_t,std::uint32_t,float)->float { MissingRegularEffect(); }),players(9*(pool.Edition()==OriginalEdition::Patch1078 ? 0xb4U : 0xacU)),player(pool,post,players,playerState,UnselectedPlayerHooks()) {
         // 원본전달순서대로각필드를읽는다.
         for (const auto& item:Split(row[1],',')) input.push_back(Number(item));CHECK(input.size()==16);playerState.battleOwner=input[Local];playerState.templateOwner=input[TemplateOwner];playerState.playerKnown=1;mode.battle=input[Battle]!=0;mission=input[Mission]!=0;clock.now=17.25;
@@ -115,6 +117,7 @@ struct PlayerRegularScene {
         for (std::size_t owner=0;owner<9;++owner) { if (!states.empty()) states+=';';states+=std::to_string(streams[owner].position)+','+std::to_string(streams[owner].end)+','+Hex(std::span(data[owner]).first(28)); }
         // 원본 effect순서와실제Kernel슬롯을그대로직렬화한다.
         for (const auto& event:events) { if (!actions.empty()) actions+=';';actions+=event; }
+        // Kernel에 남아 있는 프로세스 번호를 모은다.
         for (ProcessId pid=1;pid<=kernel.Capacity();++pid) if (kernel.Get(pid)) { if (!active.empty()) active+=',';active+=std::to_string(pid); }
         if (current) fields=std::to_string(std::bit_cast<std::uint64_t>(current->Time()))+','+std::to_string(current->Event())+','+std::to_string(std::bit_cast<std::uint32_t>(current->Payload()))+','+std::to_string(current->Count());const auto form=current ? current->Form() : Sid{};
         return {status,returned,boundary,actions.empty() ? "-" : actions,Hex(headers),states,std::to_string(playerState.battleOwner),std::to_string(playerState.templateOwner),mode.battle ? "1" : "0",std::to_string(depth),fields,Hex(pool.Slot(sid)),std::to_string(form.value),form.value ? Hex(pool.Slot(form)) : "-",active.empty() ? "-" : active,std::to_string(clock.typeRotation),std::to_string(assertions)};
@@ -125,6 +128,7 @@ void ReplayPlayerRegular(std::string_view edition) {
     const auto fixture=LoadFixture(NETSTORM_PLAYER_REGULAR_FIXTURE);std::size_t count=0;int failures=0;
     // 출력은실제body실행뒤에만비교한다.
     for (const auto& row:fixture.rows) { if (row[0]!=edition) continue;CHECK(row.size()==19);PlayerRegularScene scene(row);const auto output=scene.Run();const auto expected=std::vector<std::string>(row.begin()+2,row.end());CHECK(output==expected);
+        // 원본 기대 출력과 다르면 어긋난 열을 출력하고 5행 실패 뒤 중단한다.
         if (output!=expected) { for (std::size_t index=0;index<output.size();++index) if (output[index]!=expected[index]) std::printf("PlayerRegular %s row%zu col%zu expected%s actual%s\n",row[0].c_str(),count,index,expected[index].c_str(),output[index].c_str());if (++failures>=5) break; }++count;
     }
     CHECK(failures==0 && count==329);

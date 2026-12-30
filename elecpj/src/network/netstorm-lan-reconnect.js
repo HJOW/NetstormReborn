@@ -1,8 +1,8 @@
 // CPP UberGump::PollConnectionHealth + RequestBattleReconnect(false)의 제품 조립을 옮긴다.
 // 끊김 감시→서버 장애 저장→재접속 읽기→후보 선택의 조립을 제공한다.
 // 서버 인수는 World의 Session.takeServerForState()로 연결했고(EL-9e3c1a), 원격 요청은 대기실 반납·Zone 보존 뒤 공통 호스트 큐에 게시한다(EL-9e3c1b).
-// 출하 복구·일반 입력/시작 질문 Yes·입력 뒤 감시 caller를 연결했다. 두 Client 전체 복원은 후속 단위다.
-// (2026-12-09: EL-9e3c1 진행 중)
+// 출하 복구·일반 입력/시작 질문 Yes·입력 뒤 감시 caller를 연결했다.
+// (2026-12-09 EL-9e3c1)
 import { pollClientConnectionHealth } from '../../../webpj/www/core/client-connection-health.js';
 import { reconnectBattle } from './raw-battle-reconnect.js';
 import { ReconnectReadRejected, rejectColdReconnectTakeover } from './raw-reconnect-request.js';
@@ -51,7 +51,7 @@ export function requestLanBattleReconnect({ app, network, world, reloadFile = fa
             const owns = Boolean(world) && Boolean(app._surfaceStorage.ownerMode.battle) && !app._clientGuide?.current?.() && session !== null && session.localConnectionReady();
             if (!owns) rejectColdReconnectTakeover(recovery);
             if (!world) throw new Error('현재15 서버 인수의 실제 World 없음');
-            // EL-9e3c1a: 주입 장치 대신 실제 Session의 State15 진입을 쓴다. 반납된 Session은 여기서 거부된다.
+            // 주입 장치 대신 실제 Session의 State15 진입을 쓴다. 반납된 Session은 여기서 거부된다. (EL-9e3c1a)
             takeover = world.session().takeServerForState(() => { if (app._campaignWorld !== world || app._clientLocal !== local) throw new Error('재접속 인수 중 앱/World 교체'); });
         },
         deleteSaved: () => {

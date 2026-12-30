@@ -2,7 +2,9 @@
 #include <array>
 #include <algorithm>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CompareKnowledgeRecords, SortKnowledgeRecords 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: kPriority.
 namespace {
 constexpr std::array<std::uint32_t,7> kPriority{0x800,0x8000000,0x10000,0x4000000,0x20000000,0x40000,0x20000}; // 453f70의 첫 공통 플래그에서 멈추는 순서다.
 }

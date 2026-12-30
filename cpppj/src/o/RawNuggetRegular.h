@@ -2,6 +2,7 @@
 #pragma once
 #include "o/SquidProcess.h"
 #include <span>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 NuggetRegularHooks, RawNuggetRegular 형식이 있다.
 namespace netstorm::o {
 // 기존공간/프레임/현재가상효과와같은Regular확보메모리를연결한다.
 struct NuggetRegularHooks {

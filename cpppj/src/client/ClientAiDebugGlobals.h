@@ -8,6 +8,7 @@
 #include <string>
 
 namespace netstorm::client { // 원본 전역의 수명은 짧은 World/Session보다 길다.
+// AI 진단의 현재 DWORD를 Client 수명으로 보관해 메뉴·입력·세션에 같은 주소로 제공한다.
 class ClientAiDebugGlobals {
 public:
     ClientAiDebugGlobals()=default; // 최초PE/BSS값만만들며장치/파일/AI행동은실행하지않는다.

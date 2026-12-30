@@ -1,6 +1,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 IslandRuntimeTests, IslandRuntimeScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -399,6 +400,7 @@ public sealed class IslandRuntimeTests
             }
             // 장치에 포함된 실제 효과 순서를 모은다
             string effects = "";
+            // 장면에서 일어난 효과를 세미콜론으로 이어 붙인다.
             foreach (string effect in scene.Events)
             {
                 if (effects.Length != 0)
@@ -414,6 +416,7 @@ public sealed class IslandRuntimeTests
             // 네 목록의 현재 등록 SID와 실제 owner 바이트를 비교한다
             string entries = "";
             string owners = "";
+            // 네 항목의 진입 값과 소유자를 쉼표 문자열로 만든다.
             for (int index = 0; index < 4; index++)
             {
                 if (index != 0)

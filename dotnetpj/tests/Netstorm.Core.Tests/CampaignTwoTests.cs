@@ -2,6 +2,7 @@ using Netstorm.Assets;
 using Netstorm.Core.Rules;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CampaignTwoTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>원본 1-2 Master of Whirligigs 맵의 시작 조건·임시 AI(Whirlibase 방어)·결정론·다음 미션 잠금을 검사한다.</summary>
@@ -21,6 +22,7 @@ public sealed class CampaignTwoTests
         // 원본 myTech = sunWalker;windBattery;sunArcher;sunCannon, aiTech = sunWalker;rainBattery;sunAviary
         foreach (string name in new[] { "sunWalker", "windBattery", "sunArcher", "sunCannon" })
             Assert.Contains(name, session.Player(1).Deck.Knowledge, StringComparer.OrdinalIgnoreCase);
+        // 플레이어 2의 덱에 지정한 기술이 모두 있는지 확인한다.
         foreach (string name in new[] { "sunWalker", "rainBattery", "sunAviary" })
             Assert.Contains(name, session.Player(2).Deck.Knowledge, StringComparer.OrdinalIgnoreCase);
         Assert.Contains(session.Entities, e => e.Owner == 2 && e.Kind == ObjectKind.Transport);
@@ -55,6 +57,7 @@ public sealed class CampaignTwoTests
         for (int second = 0; second < 240; second++)
         {
             session.RunTicks(session.TicksPerSecond);
+            // 지난 틱의 사건을 꺼내 채취 수와 첫 고갈 시각을 기록한다.
             foreach (SessionEvent item in session.DrainEvents())
             {
                 if (item.Kind == SessionEventKind.CrystalCollected) collected++;
@@ -80,7 +83,7 @@ public sealed class CampaignTwoTests
         Assert.Equal(first.Checksum(), second.Checksum());
     }
 
-    /// <summary>1-2 성공 창의 다음 미션(Save The Island)은 아직 구현 범위 밖이다.</summary>
+    /// <summary>1-2 성공 창의 다음 미션(Save The Island)은 잠긴 상태로 남는다.</summary>
     [Fact]
     public void SuccessScript_KeepsNextMissionLocked()
     {

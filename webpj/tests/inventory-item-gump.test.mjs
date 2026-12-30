@@ -1,5 +1,5 @@
 // 생산 항목(InventoryItemGump)의 아이콘 자식 부착·Draw·클릭·비용 판정을 원본 10.78 독립 관측 132행(항목 노드 바이트·실제 생성한 그림/글자 자식 바이트·마지막 선택·반환·호출 순서)에 대조한다.
-// 같은 풀/등록표와 실제 ImageGump/TextGump 생성자를 쓰는 독립 입력 장면이며 원본게임을 실행하지 않는다. 실제 자산 경로(PriestPlacementAssets·실제 TYPE 표)는 후속 단위이다. (2026-11-15 WB04-E473)
+// 같은 풀/등록표와 실제 ImageGump/TextGump 생성자를 쓰는 독립 입력 장면이며 원본게임을 실행하지 않는다. 실제 자산 경로(PriestPlacementAssets·실제 TYPE 표)는 이 파일에서 다루지 않는다. (2026-11-15 WB04-E473)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -20,12 +20,19 @@ import { decodeGumpNode, encodeGumpNode } from './gump-node-support.mjs';
 const ITEM = 0x12401000; const BORN = 0x12404000;
 // 숫자/비트/바이트 도우미이다.
 const number = (text) => Number(BigInt.asUintN(32, BigInt(text)));
+// 쉼표로 나열된 입력값을 숫자 배열로 바꾼다.
 const inputs = (text) => text.split(',').map(number);
+// 값을 float32 로 저장한 비트 패턴 DWORD 를 돌려준다.
 const floatBits = (value) => { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); };
+// DWORD 비트 패턴을 float32 실수로 되돌린다.
 const floatValue = (bits) => { const view = new DataView(new ArrayBuffer(4)); view.setUint32(0, bits >>> 0, true); return view.getFloat32(0, true); };
+// 바이트 배열을 16진 문자열로 바꾼다.
 const hex = (raw) => Buffer.from(raw).toString('hex');
+// 값을 지정 위치에 size 바이트 리틀엔디언으로 쓴다.
 const put = (raw, offset, value, size = 4) => { for (let i = 0; i < size; i += 1) raw[offset + i] = Math.floor(value / 2 ** (8 * i)) & 0xff; };
+// 하위·상위 DWORD로 double 값을 조립한다.
 const double = (low, high) => { const view = new DataView(new ArrayBuffer(8)); view.setUint32(0, low, true); view.setUint32(4, high, true); return view.getFloat64(0, true); };
+// double 값을 하위·상위 DWORD 두 개로 나눈다.
 const doubleParts = (value) => { const view = new DataView(new ArrayBuffer(8)); view.setFloat64(0, value, true); return [view.getUint32(0, true), view.getUint32(4, true)]; };
 // 원본이 쓰지 않는 필드도 임의 바이트(0xa5)로 남기는 입력이다.
 const initialBase = () => decodeGumpNode('a5'.repeat(160));
@@ -129,6 +136,7 @@ function rows(name) { return fs.readFileSync(new URL(`../../cpppj/tests/fixtures
 test('InventoryItemGump 원본 10.78 132행: 항목·실제 그림/글자 자식 생성·클릭·비용·장식의 노드 바이트와 호출 순서·반환·마지막 선택이 모두 일치한다', () => {
     const table = rows('inventory-item-x86.tsv'); const failures = [];
     assert.equal(table.length, 132);
+    // 생산 항목 관측 132행을 재생해 노드, 자식, 호출 순서를 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 7, `행 ${index}`);
         const s = new ItemScene(); const a = inputs(row[1]); const item = new InventoryItemGump(s.pool, s.state(), s.hooks); let result = '-'; const raw = s.pool.physical(128);
@@ -173,6 +181,7 @@ test('InventoryItemGump 생성/저장소/내용물 검사: 판본·필요한 효
     s.item.child = 0x12403000; s.item.requireImageHit = 0; s.opened = 0; assert.throws(() => new InventoryItemGump(s.pool, s.state(), s.hooks).handle(ITEM, 0x10000, 1, 2), /자식 저장소 없음/);
     // 내용물 SID: 0·풀 크기·65536 이상은 거부하고 65535 는 허용한다(큰 풀 대역).
     const big = { edition: 'patch1078', capacity: 100000, physical: () => new Uint8Array(32), slot: () => new Uint8Array(32) };
+    // 내용물 SID 경계값마다 부착이 허용되는지 거부되는지 확인한다.
     for (const [content, ok] of [[0, false], [24000, false], [65535, true], [65536, false], [100000, false]]) {
         const scene = new ItemScene(); scene.item.content = content; scene.item.flags = 9; const pool = content === 24000 || content === 0 ? scene.pool : big;
         const item = new InventoryItemGump(pool, scene.state(), scene.hooks); if (ok) item.attach(ITEM, 0, 0, 0, 0); else assert.throws(() => item.attach(ITEM, 0, 0, 0, 0), /내용물SID 오류/, String(content));
@@ -183,7 +192,9 @@ test('InventoryItemGump 생성/저장소/내용물 검사: 판본·필요한 효
 });
 
 test('InventoryItemGump 부착 인자: 내용물 인자가 짝수여도 패턴 질의와 측정에 그대로 전달하고 명시 프레임은 인자를 대체한다', () => {
+    // 짝수 내용물 인자가 측정과 순회 호출에 그대로 전달되는지 확인한다.
     for (const argument of [4, 6, 12]) { const { s } = attachScene({ argument }); assert.ok(s.trace.includes(`Measure,128,${argument},0,0`), s.trace); assert.ok(s.trace.includes(`Walk,128,${argument},0,0,0,0`), s.trace); }
+    // 명시 프레임이 있으면 인자 대신 그 값이 쓰이는지 확인한다.
     for (const gumpFrame of [4, 6]) { const { s } = attachScene({ argument: 12, gumpFrame }); assert.ok(s.trace.includes(`Measure,128,${gumpFrame},0,1`), s.trace); assert.ok(s.trace.includes(`Walk,128,${gumpFrame},0,0,0,1`), s.trace); }
 });
 
@@ -224,6 +235,7 @@ test('InventoryItemGump 정밀도: 배율 비율·아이콘 위치·그림 크�
         s.hooks.baseAttach = original; new InventoryItemGump(s.pool, s.state(), s.hooks).attach(ITEM, 0, 0, 0, 0);
         placement.raw = raw; return s.trace.split(';').filter((entry) => entry.startsWith('Attach,'));
     };
+    // 폭, 배율, 위치 입력마다 그림과 글자 자식의 부착 좌표가 float 계산과 같은지 확인한다.
     for (const [width, scale, x] of [[50.376487731933594, 0.42222005128860474, 1.5494251251220703], [41.31998825073242, 0.49306783080101013, -0.48595738410949707]]) {
         const centerX = f((width - 64 * scale) * 0.5 + 2.0); const centerY = f((40 - 96 * scale) * 0.5 + 2.0); const px = f(centerX + x * 16 * scale); const imageWidth = f(scale * 40); const tx = f(px + imageWidth);
         const events = placement(width, scale, x);

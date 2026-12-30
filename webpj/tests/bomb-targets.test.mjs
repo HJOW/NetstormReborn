@@ -29,16 +29,27 @@ const unsigned = (text) => Number(BigInt.asUintN(32, BigInt(text)));
 
 // 입력 장면의 실제 풀/해시/TYPE 와 명시 파생 효과만 준비한다. 검색/거리/출력 개수의 기대값은 계산하지 않는다. (2026-11-08 WB04-E54)
 class TargetScene {
+    // 폭발 시험 장면이 쓰는 클라이언트 SidPool 이다.
     pool = new SidPool(24000, { server: false });
+    // 대상 좌표 검색에 쓰는 공간 해시이다.
     hash = new SquidHash();
+    // 검색 대상의 TYPE 표이며 입력에 따라 채운다.
     types = [];
+    // TYPE 별 검색 범위 값을 담는 배열이다.
     ranges = [];
+    // 검색이 읽는 전역 상태(boss)이다.
     state = { boss: 0 };
+    // 검색 결과 SID 를 담는 DWORD 100칸 버퍼이다.
     storage = new Uint32Array(100);
+    // 검색에 넘기는 출력 목록으로 저장소·용량·개수를 가진다.
     output = { storage: this.storage, capacity: 0, count: 0 };
+    // 현재 동작 중인 검색 객체를 담으며 처음에는 없다.
     active = null;
+    // 현재 관측 행에서 읽은 입력 DWORD 목록이다.
     input = [];
+    // 호출된 외부 효과를 순서대로 이어 적는 기록 문자열이다.
     trace = '';
+    // 검색 조회 장치가 호출된 횟수를 센다.
     queries = 0;
 
     // 슬롯의 쓰기 가능한 50바이트이다.
@@ -139,6 +150,7 @@ class TargetScene {
     // 실제 13슬롯 전체를 원문과 같은 순서로 읽는다(예약 번호도 제외하지 않는다).
     raws() {
         let result = hex(this.raw(50));
+        // 모든 대상 슬롯의 원시 바이트를 쉼표로 이어 붙인다.
         for (const sid of TARGET_IDS) result += `,${hex(this.raw(sid))}`;
         return result;
     }
@@ -146,6 +158,7 @@ class TargetScene {
     // 실제 DWORD 배열의 전체 400바이트를 원문 형식으로 직렬화한다.
     array() {
         const bytes = new Uint8Array(400);
+        // 검색 결과 저장소의 DWORD 100칸을 바이트 배열에 옮겨 담는다.
         for (let index = 0; index < this.storage.length; index += 1) put(bytes, 4 * index, this.storage[index], 4);
         return hex(bytes);
     }

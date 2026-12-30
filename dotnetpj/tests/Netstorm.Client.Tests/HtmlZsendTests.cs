@@ -2,6 +2,7 @@ using System.Text;
 using Netstorm.Client.Gump;
 using Xunit;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HtmlZsendTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>서버 메뉴의 송신 패킷과 입력창을 확인한다. 2026-12-25 DN 2.461에서 추가했다.</summary>

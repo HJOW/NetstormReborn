@@ -44,6 +44,7 @@ test('FenceLine: 현재 해시/방향 코드가 맞는 mark 만 삭제하며 누
     types[170].footX = types[170].footY = 1;
     types[90].footX = types[90].footY = 1;
     frames[170] = new FrameCodeTable([{ side: 0x4a, variant: 0, flags: 0 }, { side: 0x4b, variant: 0, flags: 0 }]);
+    // 53번 슬롯이 나올 때까지 할당해 번호를 확보하며, 지나치면 실패시킨다.
     for (;;) {
         const sid = pool.allocate(2);
         if (sid === 53) break;

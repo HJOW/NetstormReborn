@@ -25,6 +25,7 @@ const numbers = (text) => text.split(',').map((value) => Number(value) >>> 0);
 
 // 단독 위치 갱신의 명시 외부 효과와 공유 참조를 가진 장면이다. (2026-11-15 WB04-E548)
 class PositionScene {
+    // 커서 위치 갱신 검사에 필요한 드롭·배치 상태와 카메라를 준비한다.
     constructor() {
         this.drop = new CursorDropState();
         this.placement = new CursorPlacementState();

@@ -2,6 +2,7 @@ using Netstorm.Assets;
 using Netstorm.Assets.Enhanced;
 using Netstorm.Upscale;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 UpscalerTests 형식이 있다.
 namespace Netstorm.Upscale.Tests;
 
 /// <summary>색 번호 확대 규칙과 AI 되돌림·배율 2 묶음 검사다. (2.386, DN-UPTOOL-3)</summary>
@@ -18,6 +19,7 @@ public class UpscalerTests
         var opaque = new bool[indices.Length];
         // 문자마다 칸을 채운다.
         for (int y = 0; y < rows.Length; y++)
+            // 문자 그림의 '.'이 아닌 칸을 팔레트 번호와 불투명 화소로 옮긴다.
             for (int x = 0; x < width; x++)
             {
                 if (rows[y][x] == '.') continue;
@@ -71,12 +73,16 @@ public class UpscalerTests
         foreach (IndexMethod method in Enum.GetValues<IndexMethod>())
         {
             IndexedImage big = Upscalers.Scale2x(source, method, Gray());
+            // 확대 결과의 모든 화소를 검사한다.
             for (int y = 0; y < big.Height; y++)
+                // 현재 행의 각 화소가 원본 이웃에서 복사된 값인지 확인한다.
                 for (int x = 0; x < big.Width; x++)
                 {
                     int t = y * big.Width + x;
                     bool found = false;
+                    // 대응하는 원본 화소의 위아래 이웃 행을 살핀다.
                     for (int dy = -1; dy <= 1; dy++)
+                        // 좌우 이웃 가운데 색과 투명도가 같은 화소가 있는지 찾는다.
                         for (int dx = -1; dx <= 1; dx++)
                         {
                             int s = Math.Clamp(y / 2 + dy, 0, 16) * 20 + Math.Clamp(x / 2 + dx, 0, 19);

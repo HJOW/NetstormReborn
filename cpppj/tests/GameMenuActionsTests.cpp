@@ -11,6 +11,7 @@
 #include <vector>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: MenuExplicitStop, MenuScene.
 namespace {
 constexpr std::size_t kMenuRows=610,kMenuColumns=21; // 두제어어에서독립관측한고정자료수다.
 constexpr std::uint32_t kMenuArena=0x01010000; // 독립외부장치의고정주소다.

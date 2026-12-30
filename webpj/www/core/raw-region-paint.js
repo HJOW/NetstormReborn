@@ -38,13 +38,21 @@ function bitsToFloat(bits) {
 // boundary: 중복 없는 정수 좌표 후보(삽입 순서 `{ x, y }`), coreVariants/boundaryVariants: 본섬 안쪽/경계 도장의 서로 독립인 99 캐시(첫 사용에 만들고 재사용),
 // sharedWorldRedraw: 같은 현재 DWORD 를 쓰는 `{ value }` 상자(주면 revision 대신 이 상자를 읽고 증가시킴)이다. (2026-11-11 WB04-E296)
 export class RegionPaintState {
+    // 도장할 지역의 경계 사각형이며 초기값은 빈 값(-10000)이다.
     bounds = [-10000, -10000, -10000, -10000];
+    // 지역을 차지한 소유자 번호이다.
     owner = 0;
+    // 지역에 칠할 테마 번호이다.
     theme = 0;
+    // 지도가 바뀔 때 늘리는 개정 번호이다.
     revision = 0;
+    // flood 로 모은 경계 칸 목록이다.
     boundary = [];
+    // 지역 안쪽 칸에 쓸 프레임 변형 목록이며 준비 전에는 null 이다.
     coreVariants = null;
+    // 지역 경계 칸에 쓸 프레임 변형 목록이며 준비 전에는 null 이다.
     boundaryVariants = null;
+    // 공유 월드 갱신 번호 상자이며 있으면 revision 대신 쓴다.
     sharedWorldRedraw = null;
 
     // 현재 월드 다시 그리기 DWORD 이다(빌린 상자가 있으면 그 값). (2026-11-11 WB04-E296)
@@ -194,6 +202,7 @@ export class RawRegionPaint {
             const code = this.#code(sid);
             const connections = connectionMask(String.fromCharCode(code.side));
             this.#writeFrame(sid, this.#select(sid, point.x, point.y, false));
+            // 칸의 연결 방향마다 이웃 좌표를 작업 목록에 넣는다.
             for (let direction = DIRECTIONS.length; direction > 0; direction -= 1) {
                 if ((connections & (1 << (direction - 1))) !== 0) work.push({ x: point.x + DIRECTIONS[direction - 1].x, y: point.y + DIRECTIONS[direction - 1].y });
             }

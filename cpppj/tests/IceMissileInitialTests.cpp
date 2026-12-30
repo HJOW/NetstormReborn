@@ -7,6 +7,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Column, IceMissileInitialScene.
 namespace {
 // 원본 도구의 KEYS 순서와 일치하는 독립 입력 열이다.
 enum Column : std::size_t {

@@ -18,7 +18,9 @@ const FIXTURE = resolve(dirname(fileURLToPath(import.meta.url)), '../../cpppj/te
 function get(bytes, at) {
     return (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)) >>> 0;
 }
+// 지정 위치에 DWORD 를 little endian 으로 쓴다.
 function put(bytes, at, value) {
+    // 낮은 바이트부터 4바이트를 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) bytes[at + index] = (value >>> (index * 8)) & 255;
 }
 
@@ -28,16 +30,19 @@ function program(profile) {
         [2, 1, 1, 0], [2, 5, 1, 2, 1, 1, 0, 1, 4], [3, 245, 0, 246, 0, 255, 0], [], [1, 3, 128, 255, 0]];
     if (profile !== 8) return inputs[profile];
     const bytes = [255];
+    // (1, 0) 바이트 쌍 255개를 이어 붙여 긴 입력을 만든다.
     for (let index = 0; index < 255; index += 1) bytes.push(1, 0);
     return bytes;
 }
 
 // 호출 중단과 실제 변환 주소 0 물리 실패를 정상 false 와 구별하는 검사 표식이다. (2026-11-10 WB04-E275)
 class ContentsStop extends Error {}
+// 실제 변환 주소 0의 물리 실패를 나타내는 검사용 예외이다.
 class ContentsFault extends Error {}
 
 // 외부 장치(두 stream · 버퍼 · 변환표 · TYPE)와 호출 기록을 입력 열만으로 준비한다. (2026-11-10 WB04-E275)
 class ContentsDevices {
+    // 관측 행 입력에서 두 stream, 버퍼, 변환표와 호출 기록 장치를 준비한다.
     constructor(fields) {
         // fixture 의 앞 10 개 원시 DWORD 이다.
         this.input = fields.slice(0, 10).map(Number);
@@ -65,6 +70,7 @@ class ContentsDevices {
         this.types[5] = { flags1: 0x20000, contentListFlags: 0 };
         // 독립 원시 변환 입력: 토큰 11 은 245→2, 토큰 22 는 245→0 이고 22 는 0..4 를 1,2,3,0,1 로 바꾼다.
         for (let index = 0; index < this.tables.length; index += 1) {
+            // 각 변환표를 항등으로 채운 뒤 245번 항목만 다른 값으로 바꾼다.
             for (let type = 0; type < 255; type += 1) this.tables[index][type] = type;
             this.tables[index][245] = index ? 0 : 2;
         }
@@ -77,6 +83,7 @@ class ContentsDevices {
             put(this.streams[stream], 8, this.input[5]);
             put(this.streams[stream], 12, 2048);
             this.buffers[stream].fill(stream ? 0xdd : 0xcc);
+            // 두 버퍼의 0과 512 위치에 같은 입력 바이트를 깐다.
             for (const position of [0, 512]) this.buffers[stream].set(bytes, position);
         }
     }
@@ -173,6 +180,7 @@ test('Fort 내용물 원시 읽기: 최초 PE 668행의 cursor·Create·현재 �
     const rows = readFileSync(FIXTURE, 'utf8').split(/\r?\n/).filter((line) => line !== '' && line[0] !== '#').map((line) => line.split('\t'));
     assert.equal(rows.length, 668);
     const statuses = new Map();
+    // 관측 668행을 재생해 정상·중단 상태, stream 필드, 호출 순서를 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 6);
         const d = new ContentsDevices(row[1].split(','));
@@ -191,6 +199,7 @@ test('Fort 내용물 원시 읽기: 최초 PE 668행의 cursor·Create·현재 �
         assert.deepEqual([Number(result), d.depth, d.conversion, d.checking, d.creates, d.parentFlags], state, row[1]);
         const streamState = row[4].split(',').map(Number);
         const actual = [];
+        // 두 stream의 DWORD 필드 4개씩을 모아 원본의 최종 상태와 비교한다.
         for (let stream = 0; stream < 2; stream += 1) for (let field = 0; field < 4; field += 1) actual.push(get(d.streams[stream], field * 4));
         assert.deepEqual(actual, streamState, row[1]);
         assert.equal(d.trace || '-', row[5], row[1]);

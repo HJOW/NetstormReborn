@@ -1,5 +1,6 @@
 using Netstorm.Core.Rules;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawSquidHash 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
@@ -129,11 +130,8 @@ public sealed class RawSquidHash
         return _heads[level];
     }
 
-    /// <summary>
-    /// 단계의 모든 머리를 편집기의 직접 WORD 쓰기에 빌린다. 같은 실제 저장소이며 사본이 아니다. 2026-11-07 F2d 저장소 조립에서 추가됐다.
-    /// </summary>
-    /// <param name="level">단계 0~3.</param>
     /// <summary>장기 월드 모듈이 같은 단계의 실제 배열을 대여한다. 사본이 아니며 소유자는 이 해시다.</summary>
+    /// <param name="level">단계 0~3.</param>
     public ushort[] BorrowEntries(int level)
     {
         Side(level);

@@ -35,6 +35,7 @@ const valuesText = (values) => Array.from(values).join(',');
 // 원본 E0~188 의 43개 잠금 순서에 대응하는 (대상, 키) 쌍이다. 플레이어 0 의 잠금은 원본 검사에 없다. (2026-11-10 WB04-E233)
 function latchSlots(state) {
     const slots = new Array(43);
+    // 플레이어 1~8의 승패 latch 필드를 평평한 슬롯 배열에 배치한다.
     for (let player = 1; player <= 8; player += 1) {
         const latch = state.latches[player];
         const first = (player - 1) * 5;
@@ -71,6 +72,7 @@ function checkFixture(live) {
     const counts = { originals: 0 };
     const liveAlliesSeen = new Set();
     let number = 0;
+    // 승패 관측 행을 차례로 재생하며 조건에 맞는 행을 검사한다.
     for (const row of observations) {
         assert.equal(row.length, 19);
         number += 1;
@@ -139,6 +141,7 @@ function checkFixture(live) {
             demo = view.demo;
             blocked = view.tellBlocked;
             view.latches.forEach((latch, index) => Object.assign(state.latches[index], latch));
+            // 플레이어 9명의 플래그·신전·동맹 값을 현재 레코드 바이트에 반영한다.
             for (let p = 0; p < 9; p += 1) {
                 records[p * STRIDE + 0x50] = view.players[p].flags;
                 put(records, p * STRIDE + 0x7c, view.players[p].temple >>> 0, 4);
@@ -157,6 +160,7 @@ function checkFixture(live) {
         const mutated = new Set();
         let trace = '';
         const add = (value) => { trace += (trace === '' ? '' : '|') + value; };
+        // 지정한 변경을 상태에 적용하며, 실입력 모드에서는 현재 보기를 읽어 바꾼 뒤 다시 게시한다.
         const change = (kind) => {
             if (!live) { mutate(kind, mutation, mutated, state, priests); return; }
             const view = current();
@@ -225,6 +229,7 @@ test('미션 승패 조건 계약: 연결 누락과 다른 풀의 보상 몸체�
     const state = createMissionOutcomeState();
     assert.throws(() => new RawMissionOutcome(pool, priests, state, {}), TypeError);
     const complete = { maxHitPoints: () => 0, regionOwner: () => 0, section: () => false, closeTransientGumps: () => {}, onSection: () => {} };
+    // 필수 훅을 하나씩 undefined로 두면 RawMissionOutcome 생성이 거부되는지 확인한다.
     for (const name of Object.keys(complete)) assert.throws(() => new RawMissionOutcome(pool, priests, state, { ...complete, [name]: undefined }), TypeError, name);
     const types = Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0, group: 0 }));
     const reward = new SquidReward(other, types, new SquidPostPopState(), new SquidRewardState(), new ScrambledSpStore(new GameRandom(), () => 1));
@@ -293,6 +298,7 @@ test('미션 승패 조건 계약: 범위 밖 번호의 진단 인자는 부호 
     // 실연결 입력은 정확히 9×180 BYTE·81 DWORD 와 세 getter 가 모두 있어야 한다.
     const good = { players: new Uint8Array(9 * STRIDE), allies: new Array(81).fill(0), localPlayer: () => 1, demo: () => 0, tellBlocked: () => 0 };
     assert.throws(() => outcome.bindCurrentInputs({ ...good, players: new Uint8Array(9 * STRIDE + 1) }), TypeError);
+    // 현재 입력 함수가 하나라도 없으면 bindCurrentInputs가 거부하는지 확인한다.
     for (const name of ['localPlayer', 'demo', 'tellBlocked']) assert.throws(() => outcome.bindCurrentInputs({ ...good, [name]: undefined }), TypeError, name);
     outcome.bindCurrentInputs(good);
 });

@@ -83,6 +83,7 @@ public sealed class TerrainSeedTests
     // 네이티브 입력과 같은 청크 원시 바이트만 채우고 출력 지형은 생성하지 않는 정적 보조 함수다. 2026-11-07 R4 지형·섬 생성 1차 이식에서 추가됐다.
     private static void SeedChunks(ChunkMap chunks, int profile, uint seed)
     {
+        // 청크의 섬 번호와 기록 값을 설정한다.
         static void Add(ChunkMap map, int x, int y, byte island, uint value)
         {
             ref ChunkEntry chunk = ref map.At(x, y);

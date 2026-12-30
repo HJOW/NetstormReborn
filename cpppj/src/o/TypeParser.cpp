@@ -7,7 +7,9 @@
 #include <limits>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RiftTypeDefinition 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: TokenKind, Token, TypeLexer.
 namespace {
 // 자산 문법의 식별자·문자열·숫자·구분자·파일 끝을 구분한다.
 enum class TokenKind { Word, String, Number, Punctuation, End };
@@ -143,7 +145,7 @@ RiftTypeDefinition RiftTypeDefinition::Parse(std::string_view text) {
     while (lexer.Current().kind == TokenKind::Word) {
         const auto word = lexer.Take(TokenKind::Word);
         if (Equal(word, "typeflags")) {
-            // 원본 로더의 게임별 비트 매핑은 후속 작업이며 이름 목록을 먼저 보존한다.
+            // 원본 로더의 게임별 비트 매핑은 하지 않고 이름 목록을 보존한다.
             while (lexer.Current().kind == TokenKind::Word) type.flags.push_back(lexer.Take(TokenKind::Word));
             lexer.Expect(";");
         } else {

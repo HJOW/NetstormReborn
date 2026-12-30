@@ -25,13 +25,16 @@ const formTypeInputs = () => Array.from({ length: 188 }, (_, number) => ({ cost:
 
 // 실제 Kernel 가상 소멸자에서만 외부 효과를 수행하는 순서 관찰기이다. (2026-11-11 WB04-E297)
 class FinalAction extends BaseProcess {
+    // 소멸자에서 실행할 동작을 담는 함수이다.
     #action;
 
+    // 소멸 때 실행할 동작을 받아 저장한다.
     constructor(action) {
         super();
         this.#action = action;
     }
 
+    // 소멸자가 불리면 저장해 둔 동작을 실행한다.
     destroy() {
         this.#action();
     }
@@ -39,17 +42,21 @@ class FinalAction extends BaseProcess {
 
 // 아직 장기 logic 이행을 하지 않은 다른 파생(Regular 가 아닌 SquidProcess)이다. (2026-11-11 WB04-E297)
 class OtherProcess extends SquidProcess {
+    // 소멸자에서 실행할 동작을 담는 함수이다.
     #action;
 
+    // 소멸 동작을 받아 저장하며 생략하면 아무것도 하지 않는다.
     constructor(action = () => {}) {
         super();
         this.#action = action;
     }
 
+    // 소멸자가 불리면 저장해 둔 동작을 실행한다.
     destroy() {
         this.#action();
     }
 
+    // 프레임마다 아무 일도 하지 않는다.
     runFrame() {}
 }
 
@@ -81,6 +88,7 @@ function rejects(action) {
 
 // 지난 슬롯 재등록은 같은 Clear 에서 남고 old 대여 반납/Pool reset 뒤에도 같은 PID 를 유지하며 새 대여의 처리기를 쓴다(일반/공유 Regular). (2026-11-11 WB04-E297)
 test('저장소: Native Clear 의 잔류 Regular 는 새 대여의 처리기로 이어진다', () => {
+    // 일반 Regular 와 공유 Regular 각각으로 Clear 뒤 잔류 동작을 확인한다.
     for (const shared of [false, true]) {
         const s = world();
         const host = s.storage.host;

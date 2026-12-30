@@ -6,6 +6,7 @@
 #include <string>
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MessageGumpNode, MessageGumpHooks, MessageGump 형식이 있다.
 namespace netstorm::client {
 // 원본+a0 StyleText와+a4/+a8/+b0/+b8 메시지 검색/기한 필드를 같은 노드에 둔다.
 struct MessageGumpNode:TextGumpNode {

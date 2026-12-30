@@ -6,6 +6,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientMetaParticipantNameTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 0x88 메타 참가자 이름의 실제 CS·등급·번역·표시 호출을 기록한다.

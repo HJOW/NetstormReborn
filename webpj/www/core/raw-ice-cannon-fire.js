@@ -71,6 +71,7 @@ export class RawIceCannonFire {
 
     // factory 가 같은 저장소/TYPE 를 검증한다. (2026-11-08 WB04-E114)
     get pool() { return this.#pool; }
+    // factory 검증에 쓰는 현재 TYPE 값을 돌려준다.
     get type() { return this.#state.currentTypeValue; }
 
     // 004685e0: 공통 생성자가 끝난 뒤 파생 쓰기만 수행한다(padding 보존). 사용: initialize(fields, gunForm, target). (2026-11-08 WB04-E114)

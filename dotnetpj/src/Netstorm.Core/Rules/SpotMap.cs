@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 SpotEdition, SpotRegistration, SpotMap 형식이 있다.
 namespace Netstorm.Core.Rules;
 
 /// <summary>원본 두 판본의 중복 칸 처리 방식 (점유 충돌 시 경로가 다르다)</summary>
@@ -30,9 +31,9 @@ public enum SpotRegistration
 /// 원본 10.78 의 Pop(004b02d0)·Unpop(004afe50) 가운데 spot 읽기·쓰기 경로만 옮겼다
 /// (docs/exe/cpp-spatial-reconstruction.md. 기준 구현은 cpppj/src/o/SquidSpatial.cpp).
 /// 한 칸에 적힐 값은 <see cref="SpotRules.EffectiveGenus"/> 의 하위 바이트다.
-/// 해시 버킷·표면 word·화면/첫 등록/공통 후처리 사건·영역 조회는 아직 옮기지 않았으므로
+/// 해시 버킷·표면 word·화면/첫 등록/공통 후처리 사건·영역 조회는 다루지 않으므로
 /// spatial-x86.tsv 전체(객체·머리·사건 포함)로는 검증하지 않고, 발자국 OR·AND와 판본별 중복 경로·범위 보호만 검사한다.
-/// 세션의 <c>BattleMap._occupied</c> 와 배치 판정(원본 0049b510)에는 아직 연결하지 않았다.
+/// 세션의 <c>BattleMap._occupied</c> 와 배치 판정(원본 0049b510)은 이 클래스를 쓰지 않는다.
 /// </summary>
 public sealed class SpotMap
 {

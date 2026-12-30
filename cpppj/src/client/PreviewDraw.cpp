@@ -8,7 +8,9 @@
 #include <limits>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 PreviewDraw, PreviewPixelTarget 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: RequiredPreview, AddPreview, SubPreview 등.
 namespace {
 // 빠진 필수 출력은 조용히 생략하지 않고 해당 분기에서 계약 오류를 알린다.
 template<class F> const F& RequiredPreview(const F& hook) {
@@ -16,6 +18,7 @@ template<class F> const F& RequiredPreview(const F& hook) {
 }
 // 원본 DWORD 덧셈·뺄셈의 하위 비트를 C++ signed 넘침 없이 유지한다.
 int AddPreview(int a,int b) { return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(a)+static_cast<std::uint32_t>(b)); }
+// 32비트 감김을 유지하며 두 정수의 차를 구한다.
 int SubPreview(int a,int b) { return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(a)-static_cast<std::uint32_t>(b)); }
 // 작은 원본 타입 footprint 곱의 DWORD 넘침도 정의된 비트로 보존한다.
 int MulPreview(int a,int b) { return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(a)*static_cast<std::uint32_t>(b)); }

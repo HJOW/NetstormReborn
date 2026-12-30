@@ -4,6 +4,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostWorldGraphTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 호스트 세션의 월드 그래프 재구성 장치가 실제 장면에서 표를 채우는지 검사한다.
@@ -132,6 +133,7 @@ public sealed class HostWorldGraphTests
         // 0번 예약과 sentinel은 설치 때 들어간 값이다(빈 표의 임시 번호 0 충돌 회피).
         Assert.Equal(new SessionDumpGraphRow(0, 1, 1), firstRows[0]);
         Assert.Equal(new SessionDumpGraphRow(0x7DFD, 0x7DFD, 0), firstRows[254]);
+        // 그래프 표의 1~253번 행이 초기값 0인지 확인한다.
         for (int index = 1; index < 254; ++index)
         {
             Assert.Equal(new SessionDumpGraphRow(0, 0, 0), firstRows[index]);

@@ -3,8 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import { createRequire } from 'node:module';
+// CommonJS 모듈을 불러오기 위한 require 함수이다.
 const require = createRequire(import.meta.url);
+// main 프로세스의 로그 요청 처리기와 콘솔 로그 처리기를 만드는 함수이다.
 const { makeLogRequestHandler, makeConsoleLogHandler } = require('../main/log-ipc.js');
+// main 프로세스의 치명 오류 기록 설치 함수이다.
 const { installCrashLogging } = require('../main/crash-logging.js');
 
 test('로그 요청은 최상위 앱의 제한된 값만 받으며 CEF 진단도 문맥을 보존한다', () => {

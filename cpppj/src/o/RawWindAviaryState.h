@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 WindAviaryProcessFields, RawWindAviaryState 형식이 있다.
 namespace netstorm::o {
 // 원본 outer0/inner+38의80BYTE다. 생성자가 쓰지 않는 필드와 padding도 caller 입력으로 보존한다.
 struct WindAviaryProcessFields {

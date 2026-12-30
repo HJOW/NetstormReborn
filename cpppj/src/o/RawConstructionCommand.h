@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawConstructionLocal.h"
 #include "o/RawPacketDispatch.h"
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructionCommandHeader, ConstructionCommandState, ConstructionCommandHooks 등 형식이 있다.
 namespace netstorm::o {
 // PATCH0052ede6/7/8의 실제 메시지/프로토콜/선언 길이다.
 struct ConstructionCommandHeader {

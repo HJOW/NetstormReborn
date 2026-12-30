@@ -106,7 +106,7 @@ public sealed partial class RawSurfaceStorage
                 RewardState(),
                 _rewardDevices.Sp,
                 new SquidRewardHooks { RefreshSp = _rewardDevices.RefreshSp });
-            // 현재 HP/플래그의 물리 TYPE와 최초 로딩 정수 비용표를 서로 다른 실제 소유자로 빌린다. 가상 Count의 별도 결선은 잔여다.
+            // 현재 HP/플래그의 물리 TYPE와 최초 로딩 정수 비용표를 서로 다른 실제 소유자로 빌린다.
             reward.BindCurrentTypes(PhysicalTypes());
             reward.BindLoadedCosts(Source()!.LoadedTypes ?? throw new InvalidOperationException("보상의 실제 최초 로딩 비용표 누락"));
             reward.BindHitPointDiagnostics(AssertDisplay);

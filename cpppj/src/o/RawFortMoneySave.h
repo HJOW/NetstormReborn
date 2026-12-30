@@ -5,6 +5,7 @@
 #include <span>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortMoneySaveHooks 형식이 있다.
 namespace netstorm::o {
 // 0044cce0의 실제 일반 stream writer다. 현재 필드/용량 진단은 이 하위 몸체가 수행한다.
 using FortMoneySaveWrite=std::function<void(std::uint32_t,std::span<const std::uint8_t>)>;

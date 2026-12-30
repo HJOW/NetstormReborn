@@ -6,6 +6,7 @@
 #include "o/RawRunePostPop.h"
 #include "o/RawTempleRitual.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DaisRegularState, DaisChat, Kind 등 형식이 있다.
 namespace netstorm::o {
 class RawAssetRegular; // Dais의 나머지 사건을 기존 Damageable Handle에 연결한다.
 inline constexpr std::uint32_t kPatchDaisVtable=0x00507950,kCdDaisVtable=0x00504090; // 실제165 생성자의 최종 가상표다.

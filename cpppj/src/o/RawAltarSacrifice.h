@@ -5,6 +5,7 @@
 #include "o/RawDamageablePreDestroy.h"
 #include "o/RawFrameAdvance.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AltarSacrificeHooks, RawAltarSacrifice 형식이 있다.
 namespace netstorm::o {
 class SquidFactory; // 해방 사제의 기존 실제 생성자를 사용한다.
 inline constexpr std::uint32_t kPatchAltarVtable=0x005076b8,kCdAltarVtable=0x00504200; // 실제164 최종 가상표의+5c는0044a5e0/CD00483800이며+80은0044a480/CD00483670이다.

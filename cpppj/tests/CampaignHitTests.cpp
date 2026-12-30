@@ -1,6 +1,7 @@
 // 보호 캠페인의 실제 Kernel에서 충돌 생성/현재HP/감시 및 공통 자산 삭제를 확인한다.
 #include "CampaignInstallSupport.h"
 
+// 이 파일 안에서만 쓰는 도우미다: MyCampaignPriest, CampaignHitFrame.
 namespace {
 // 현재 저장된 내 사제를 선택하며 가짜 피해 표적을 생성하지 않는다.
 Sid MyCampaignPriest(const InstallScene& scene) {

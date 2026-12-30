@@ -6,6 +6,7 @@
 #include "o/RawSquidFinder.h"
 #include "o/SquidDisplay.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GunTargetQuery, GunTargetRect, GunTargetType 등 형식이 있다.
 namespace netstorm::o {
 // 원본 Gunprocess.cpp가 값으로 복사하는 8DWORD 검색/발사 문맥이다.
 struct GunTargetQuery {
@@ -72,6 +73,7 @@ public:
     GunTargetRect Footprint(Sid target,bool extended=true) const;
     // 원본4d4c60/469120을 사정거리 표시와 공유한다. 방향은 원본의0/2/4/6을 받는다.
     std::int32_t DirectionFrame(std::uint32_t type,std::int32_t direction) const;
+    // 해당 발사 조건에서 캐논이 지정한 방향(0, 2, 4, 6)을 향할 수 있는지 판단한다.
     bool CannonDirection(const GunTargetQuery& query,std::int32_t direction) const;
     // 확장 높이를 포함하지 않는 현재 타입 발자국의 실제 중심이다.
     std::array<float,2> Center(Sid target) const;

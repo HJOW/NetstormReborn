@@ -6,7 +6,9 @@
 #include <string>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 AppendTellMapMenus, MakeTellMapMenuHooks 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 // 선택된 외부 경계만 확인하며 누락 장치를 빈 성공으로 바꾸지 않는다.
 template<class Function> const Function& Need(const Function& function) {

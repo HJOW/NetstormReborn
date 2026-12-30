@@ -12,9 +12,12 @@ import { fileURLToPath } from 'node:url';
 import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
 import { launchPackagedTest } from './packaged-test-session.mjs';
 
+// 이 도구의 상위 폴더(elecpj)와 그 패키지 기준의 require 함수를 준비한다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(path.join(root, 'package.json'));
+// webpj의 Playwright에서 Electron 실행기를, elecpj에서 옵션 파일 저장소를 불러온다.
 const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 if (!process.argv[2]) throw new Error('새 결과 폴더가 필요합니다.');
+// 새 결과 폴더와 난이도별 결과를 모을 보고서다.
 const output = path.resolve(process.argv[2]), report = { errors: [], external: [], rows: [] };
 fs.mkdirSync(output, { recursive: true });
 
@@ -84,6 +87,7 @@ async function run(level, tutorialBase) {
     const { page, close } = await open(path.join(output, `user-${level}`), { difficulty: level, difficultyVeryEasyUnlocked: 1, difficultyVeryHardUnlocked: 1, skirmishAiCount: 2, skirmishAi2Diff: 2, skirmishAi2Ally: 1, skirmishAi3Diff: 2, skirmishAi3Ally: 0 });
     try {
         const row = { level };
+        // 캠페인, 스커미시, 튜토리얼 1~6을 차례로 시작해 결과를 담는다.
         for (const [name, kind] of [['campaign', 'TheWarBegins'], ['skirmish', 'skirmish'], ...[1, 2, 3, 4, 5, 6].map((number) => ['tutorial' + number, 'Tutorial' + number])]) row[name] = await start(page, kind, `${name}-${level}`);
         report.rows.push(row); console.log(JSON.stringify(row));
         const [sp, collectors, skirmish, policy] = expected[level], enemy = Object.values(row.campaign.ai)[0];

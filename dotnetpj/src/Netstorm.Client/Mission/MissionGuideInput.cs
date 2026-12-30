@@ -4,6 +4,7 @@ using Netstorm.Core.Simulation;
 using Netstorm.Client.Input;
 using Netstorm.Client.Scripting;
 
+// 캠페인 미션을 준비하고 진행하는 네임스페이스다. 이 파일에는 MissionGuideInput 형식이 있다.
 namespace Netstorm.Client.Mission;
 
 /// <summary>미션 안내와 제어 명령을 원본 입력 큐에 연결한다.

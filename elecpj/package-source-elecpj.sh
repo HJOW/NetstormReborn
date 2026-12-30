@@ -41,6 +41,7 @@ add_file() {
 
 # 목록의 항목을 차례로 배치한다. 지정한 것이 없으면 멈춘다. (목록은 CRLF여도 읽는다)
 tr -d '\r' < "$here/source-package.list" > "$work/list"
+# 포함 목록의 줄(종류, 경로, 이름 무늬)을 읽어 소스 배포판에 담을 파일을 복사한다.
 while read -r kind path pattern; do
     case $kind in ''|'#'*) continue ;; esac
     if [ ! -e "$root/$path" ]; then echo "목록의 항목이 저장소에 없습니다: $path" >&2; exit 1; fi

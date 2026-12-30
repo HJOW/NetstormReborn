@@ -6,6 +6,7 @@
 using namespace netstorm::client;
 using namespace netstorm::o;
 namespace { // 실제 RawLocalMissionState가 참조할 독립 원문 입력이다.
+// State Poll이 참조할 상태 블록 등 원문 입력을 담는다.
 struct HostPollNativeScene {
     std::array<LocalMissionStateBlock,5> blocks{}; // 같은 old/phase/immediate/current/next 전체144BYTE를 빌린다.
     bool server{true},boss{true},battle{},post{true},saved{},mission{true},simul{},meta{};PlayerWorldState player; // 단독 미션 이외 상태는 선택하지 않는다.

@@ -1,5 +1,5 @@
 // 원본 도움말 키 목록 중 미션에서 동작해야 하는 단축키(F1 일반 도움말·F2 건물 숨김·Shift-F3 섬 테마·F8 목표 보기·Ctrl-F5 사제/운반체 선택)를 실제 Chromium 에서 확인한다. (2026-11-21 WB04-E1155)
-// F3(채팅 창 숨김/표시)은 하단 채팅 구분선이 올라와 지도 영역이 줄고 다시 내려가는지만 확인한다. 채팅 창 안의 배경·기록·입력줄은 아직 없다(LEFT_JOBS 의 채팅 창 공장). (2026-11-21 WB04-E1159)
+// F3(채팅 창 숨김/표시)은 하단 채팅 구분선이 올라와 지도 영역이 줄고 다시 내려가는지만 확인한다. (2026-11-21 WB04-E1159)
 const { test, expect } = require('@playwright/test');
 
 // 화면비를 환경 변수 NETSTORM_E2E_ASPECT('4:3' 기본, '16:9', '16:10')로 고른다.
@@ -21,6 +21,7 @@ async function clickLabel(page, label) {
 async function startWarBegins(page) {
   await page.addInitScript(() => {
     localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0 } }));
+    // Tutorial 여섯 개를 완료 상태로 저장해 캠페인 잠금을 푼다.
     const done = {}; for (const name of ['Tutorial1', 'Tutorial2', 'Tutorial3', 'Tutorial4', 'Tutorial5', 'Tutorial6']) done[`Done${name}`] = '1'; localStorage.setItem('netstorm.progress', JSON.stringify({ version: 1, values: done }));
   });
   await page.setViewportSize(VIEWPORTS[ASPECT]); await page.goto(`/?aspect=${ASPECT}`);
@@ -30,6 +31,7 @@ async function startWarBegins(page) {
   const label = await page.evaluate(() => window.netstorm._mainMenu.dialog.menu.items.find((item) => item.command?.name === 'MissionBegin' && item.command.argument === 'TheWarBegins')?.label);
   await clickLabel(page, label);
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
+  // 떠 있는 브리핑 창의 마지막 단추를 차례로 눌러 닫는다.
   for (let index = 0; index < 10; index += 1) {
     const button = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons?.at(-1)?.label ?? null);
     if (button === null) break; await clickLabel(page, button); await page.waitForTimeout(500);

@@ -41,6 +41,7 @@ function coreAt(bytes, offset) {
 function restoreRead(bytes, offset, width) {
     if (offset > bytes.length || width > bytes.length - offset) throw new RangeError('CoreData 복원의 실제 load 물리 범위');
     let value = 0;
+    // bytes 의 width 바이트를 낮은 자리부터 합쳐 값을 만든다.
     for (let byte = 0; byte < width; byte += 1) value |= bytes[offset + byte] << (byte * 8);
     return value >>> 0;
 }

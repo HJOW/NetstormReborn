@@ -4,6 +4,7 @@
 #include <limits>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DryGeometryScene.
 namespace {
 // 같은 실제 풀과 명시 지도/표식 효과 입력을 준비한다.
 struct DryGeometryScene {

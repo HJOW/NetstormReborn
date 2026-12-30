@@ -36,6 +36,7 @@ function patternsFor(type, patternTypes) {
     if (type === patternTypes[BRIDGE]) return BRIDGE_PATTERNS;
     if (type === patternTypes[ISLAND]) return ISLAND_PATTERNS;
     if (type === patternTypes[NO_ISLAND]) return SUPPORT_PATTERNS;
+    // TYPE 이 전투 패턴 전역 중 하나와 같으면 전투용 패턴 목록을 고른다.
     for (let index = BATTLE_FIRST; index < GLOBAL_COUNT; index += 1) {
         if (type === patternTypes[index]) return BATTLE_PATTERNS;
     }

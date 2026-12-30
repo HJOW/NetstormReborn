@@ -5,15 +5,18 @@ import assert from 'node:assert/strict';
 import { TextEntryGump, TextEntryGumpNode, ConsoleGumpNode, TextEntryGumpState } from '../www/ui/text-entry-gump.js';
 import { rig, built, cstr, bytesOf } from './text-entry-gump-support.mjs';
 
+// 장치 호출 기록에서 호출 이름만 뽑는다.
 const names = (log) => log.map((entry) => entry[0]);
 
 test('TextEntryGumpState/노드 기본값: 종류 15/10·사건 번호·0 필드', () => {
     const state = new TextEntryGumpState(); assert.deepEqual({ ...state }, { kind: 15, consoleKind: 10, brown: 0, black: 0, yellow: 0, enterEvent: 0x02000038, changeEvent: 0x020000bf, sliderChange: 0x02000036, sliderStep: 0x0200002e });
+    // Console 노드의 추가 필드들이 모두 기본값 0인지 확인한다.
     const node = new ConsoleGumpNode(); assert.equal(node instanceof TextEntryGumpNode, true); for (const key of ['verticalSlider', 'horizontalSlider', 'ownsBuffer', 'reservedC4', 'reserved10C', 'reserved124', 'blinkAt', 'blinkPhase', 'readOnly', 'shiftAnchor', 'shiftEnd', 'scrollLine', 'scrollColumn', 'showVertical', 'showHorizontal', 'forwardInput', 'multiline', 'changeNotice', 'recipientHighlight', 'maxLength', 'excludedChars', 'buffer', 'autocomplete', 'submit', 'resetWord', 'wordStart', 'wordLength']) assert.equal(node[key], 0, key);
 });
 
 test('생성자: 노드/기본/버퍼 조회 훅은 필수이고 같은 노드가 아니면 Error 다', () => {
     const r = rig(); const state = new TextEntryGumpState();
+    // 필수 조회 훅을 하나씩 빼면 생성자가 TypeError 를 내는지 확인한다.
     for (const name of ['node', 'base', 'buffer']) assert.throws(() => new TextEntryGump(state, { ...r.hooks, [name]: undefined }), { name: 'TypeError', message: /같은 노드/ }, name);
     assert.throws(() => new TextEntryGump(state), TypeError);
     // 파생 노드와 기본 노드가 다른 객체이거나 없는 토큰은 Error 다.
@@ -45,6 +48,7 @@ test('construct: 초기 본문이 없으면 빈 본문이고 선택/shift 필드
 
 test('construct: 실제 버퍼 확보 실패는 assertion(0x31) 뒤 계속하다 현재 버퍼 없음 Error 로 멈추고, 장치 누락은 TypeError 다', () => {
     const r = rig({ failBuffer: true }); assert.throws(() => r.gump.construct(1, 100, 40, 'x', 1, 2, 3), { name: 'Error', message: /현재 편집 버퍼 없음/ }); assert.deepEqual(r.log.filter((entry) => entry[0] === 'assertion'), [['assertion', 0x31]]); assert.equal(r.root.buffer, 0); assert.equal(r.root.ownsBuffer, 1);
+    // 생성에 필요한 장치를 하나씩 빼면 construct 가 TypeError 를 내는지 확인한다.
     for (const name of ['constructBackground', 'allocate', 'constructSlider', 'idle', 'attach', 'now']) { const x = rig(); const gump = new TextEntryGump(x.state, { ...x.hooks, [name]: undefined }); assert.throws(() => gump.construct(1, 100, 40, null, 1, 2, 3), { name: 'TypeError', message: /생성 경계/ }, name); }
 });
 
@@ -60,6 +64,7 @@ test('attach: 공통 부착 뒤 두 Slider 를 Push 하고 크기를 맞추며 �
     assert.deepEqual(r.log.slice(0, 5), [['baseAttach', 1, 5, 6, 7, 2], ['push', 200], ['push', 201], ['attach', 200, 190, 0, 1, 1], ['attach', 201, 0, 50, 1, 1]]);
     assert.deepEqual([r.sliderOf(200).baseHeight, r.sliderOf(200).height, r.sliderOf(201).baseWidth, r.sliderOf(201).width], [60, 60, 200, 200]); assert.deepEqual([r.sliderOf(200).flags & 1, r.sliderOf(201).flags & 1], [1, 0]);
     assert.equal(r.log.at(-1)[0], 'redraw');
+    // 부착에 필요한 장치를 하나씩 빼면 attach 가 TypeError 를 내는지 확인한다.
     for (const name of ['baseAttach', 'push', 'attach']) assert.throws(() => new TextEntryGump(r.state, { ...r.hooks, [name]: undefined }).attach(1, 0, 0, 0, 0), { name: 'TypeError', message: /부착 경계/ }, name);
 });
 
@@ -83,6 +88,7 @@ test('setScroll: 열 clamp 는 새 줄이 아니라 쓰기 전 scrollLine 의 �
     // 가로 범위는 새 줄 0 의 길이 2 로 (0, 1) 이다.
     assert.deepEqual(r.log.find((entry) => entry[0] === 'sliderRange' && entry[1] === 201), ['sliderRange', 201, 0, 1]);
     const clamped = built({}, `a\n${'l'.repeat(14)}\nz`); clamped.root.scrollLine = 1; clamped.gump.setScroll(1, 0, 99); assert.deepEqual(clamped.log.find((entry) => entry[0] === 'sliderPosition' && entry[1] === 201), ['sliderPosition', 201, 14]);
+    // Slider 처리 장치를 하나씩 빼면 setScroll 이 TypeError 를 내는지 확인한다.
     for (const name of ['sliderRange', 'sliderPage', 'sliderPosition']) assert.throws(() => new TextEntryGump(r.state, { ...r.hooks, [name]: undefined }).setScroll(1, 0, 0), { name: 'TypeError', message: /Slider 값 처리/ }, name);
 });
 
@@ -120,6 +126,7 @@ test('setExcluded: 이전 소유를 먼저 반납하고 null 이면 비우며 �
     r.gump.setExcluded(1, ''); assert.equal(cstr(r.storage.bytes(r.root.excludedChars)), '');
     // 확보 실패(0)는 assertion(0x85) 뒤 원문처럼 0 주소 조회에서 멈춘다.
     const bad = built({}); const gump = new TextEntryGump(bad.state, { ...bad.hooks, allocateBytes: () => 0 }); assert.throws(() => gump.setExcluded(1, 'q'), RangeError); assert.deepEqual(bad.log.filter((entry) => entry[0] === 'assertion'), [['assertion', 0x85]]);
+    // 제외문자 저장에 필요한 메모리 장치가 없으면 TypeError 인지 확인한다.
     for (const name of ['allocateBytes', 'bytes']) assert.throws(() => new TextEntryGump(r.state, { ...r.hooks, [name]: undefined }).setExcluded(1, 'q'), { name: 'TypeError', message: /제외문자 실제 소유/ }, name);
     const small = built({}); assert.throws(() => new TextEntryGump(small.state, { ...small.hooks, bytes: () => new Uint8Array(1) }).setExcluded(1, 'abc'), { name: 'Error', message: /제외문자 할당\/범위/ });
     const noRelease = built({}); noRelease.root.excludedChars = 5; assert.throws(() => new TextEntryGump(noRelease.state, { ...noRelease.hooks, releaseBytes: undefined }).setExcluded(1, null), { name: 'TypeError', message: /제외문자 반납/ });

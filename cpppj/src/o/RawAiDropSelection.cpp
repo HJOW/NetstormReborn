@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiDropSelection 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Signed, Remainder 등.
 namespace {
 constexpr std::uint32_t kBlocker=0x4000000U; //블로커우선선택과현재생산조각을판단하는원본flags2다.
 constexpr std::size_t kFirstChoice=0x408,kChoiceStride=8; //같은30후보XY의본체시작/행크기다.

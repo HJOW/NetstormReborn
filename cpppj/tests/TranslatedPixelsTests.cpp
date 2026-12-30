@@ -6,12 +6,14 @@
 namespace { // 입력/기대 바이트만 읽으며 복원 측 계산으로 기대값을 만들지 않는다.
 using namespace netstorm::test::construction;
 using namespace netstorm::client;
+// 16진 문자열을 바이트 목록으로 바꿔 돌려준다.
 std::vector<std::uint8_t> TranslatedBytes(const std::string& text) {
     std::vector<std::uint8_t> result;
     for (std::size_t index=0;index<text.size();index+=2) result.push_back(static_cast<std::uint8_t>(std::stoul(text.substr(index,2),nullptr,16))); // 원문16진수 두 글자가 한BYTE다.
     return result;
 } // 소스 RLE와 원본 표면의 같은 직렬화 규칙이다.
 std::int32_t TranslatedSigned(std::uint32_t value) { return std::bit_cast<std::int32_t>(value); } // 원문 signed DWORD를 보존한다.
+// sprite 여부에 따른 경로로 색 치환 픽셀 출력 fixture를 재생한다.
 void ReplayTranslated(bool sprite) {
     std::size_t count{};
     for (const auto& row:LoadFixture(NETSTORM_TRANSLATED_PIXELS_FIXTURE).rows) { // 합성288과실제간헐천8개를생략없이같은순서로읽는다.
@@ -24,6 +26,7 @@ void ReplayTranslated(bool sprite) {
         const ScreenPoint point{TranslatedSigned(position[0]),TranslatedSigned(position[1])};
         const auto compare=[&](const auto& actual) { // 첫차이만진단하되기대표면전체를비교한다.
             const bool same=actual==expected;CHECK(same);
+            // 표면이 다르면 처음 어긋난 위치를 찾아 출력한다.
             if (!same) { std::size_t first{};while (first<actual.size() && first<expected.size() && actual[first]==expected[first]) ++first;std::fprintf(stderr,"Translated Pixels %s sprite=%d first=%zu\n",row[0].c_str(),sprite,first); }return same;
         };
         if (!sprite) {

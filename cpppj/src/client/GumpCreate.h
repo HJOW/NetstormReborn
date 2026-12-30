@@ -2,6 +2,7 @@
 #pragma once
 #include "client/GumpCollection.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpCreateNode, GumpCreateState, GumpCreateHooks 등 형식이 있다.
 namespace netstorm::client {
 // 원본 등록 표 크기와 기본 객체의 할당 크기다. 파생 객체는 별도 필드를 가질 수 있다.
 inline constexpr std::size_t kGumpRegistryCapacity=1000,kGumpBaseSize=0xa0;

@@ -3,6 +3,7 @@
 #include "o/SquidFactory.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ContainedCreateState, ContainedCreateHooks, RawContainedCreate 형식이 있다.
 namespace netstorm::o {
 // 원본 contained/bridge 타입 전역이다. 외부 효과가 바꾼 값은 사용 시점에 다시 읽는다.
 struct ContainedCreateState {

@@ -3,6 +3,7 @@
 #include "o/RawAiBrain.h"
 #include "o/RawAiBuildSearch.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiBridgeCandidateTypes, RawAiBridgeCandidates 형식이 있다.
 namespace netstorm::o {
 // 원본 getter가 읽는 현재 TYPE 전역이며 번호를 별도 사본으로 고정하지 않는다.
 struct AiBridgeCandidateTypes {

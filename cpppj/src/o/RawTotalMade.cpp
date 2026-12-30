@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawTotalMade 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: ResetCountTables.
 namespace {
 constexpr std::size_t kInitializedEntries=255; // 원본 rep stosd가 초기화하는 DWORD 수다.
 constexpr std::size_t kFirstType=70; // genus 집계가 시작하는 첫 실제 자산 타입 번호다.

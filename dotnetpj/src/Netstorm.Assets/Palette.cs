@@ -1,3 +1,4 @@
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 Rgb, Palette 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>팔레트 색 하나 (8비트 RGB)</summary>

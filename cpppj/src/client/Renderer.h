@@ -6,6 +6,7 @@
 #include <optional>
 #include <tuple>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DrawOrder, DirtyRegion, DirtyRegions 등 형식이 있다.
 namespace netstorm::client {
 // VFX 색 변환표. 소스 색 치환과 그림자의 대상 화면 색 치환에 각각 사용한다.
 using ColorMap = std::array<std::uint8_t, 256>;
@@ -134,6 +135,7 @@ public:
     void Present(const std::function<void(ScreenRect)>& update);
     // 실제 그리기·출력 여부를 스모크에서 검사할 누적 횟수.
     std::uint64_t DrawCount() const;
+    // 지금까지 화면을 창에 출력한 누적 횟수를 돌려준다.
     std::uint64_t PresentCount() const;
 private:
     // 프레임을 한 번만 압축 해제하고 이후 그리기에 재사용한다.

@@ -15,6 +15,7 @@ import { RawWindSpell } from '../www/core/raw-wind-spell.js';
 // 원본 관측 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-08 WB04-E121)
 const pointRows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'wind-circle-point-x86.tsv')) ?? [];
 const spellRows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'wind-spell-x86.tsv')) ?? [];
+// 바이트 배열을 16진 문자열로 바꾼다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 예외가 나는지 본다. (2026-11-08 WB04-E121)
@@ -47,6 +48,7 @@ test('WindSpell: 세 소환 함수의 생성 필드와 현재 인수 순서가 �
         const counts = new Array(188).fill(Number(words[3]) | 0);
         const state = { processType: 59, spells: [171, 172, 173], counts };
         const pool = new SidPool(24000, { server: false });
+        // SID 5~50을 차례로 확보해 대상 객체 슬롯을 만든다.
         for (let sid = 5; sid <= 50; sid += 1) assert.equal(pool.allocate(2), sid);
         const raw = pool.physical(50);
         raw.fill(0);
@@ -92,6 +94,7 @@ test('WindSpell: 세 소환 함수의 생성 필드와 현재 인수 순서가 �
 
 test('WindSpell: 미연결 하위·판본/표 크기·모르는 가상 표를 거부한다', () => {
     const pool = new SidPool(24000, { server: false });
+    // SID 5~50을 차례로 확보해 대상 객체 슬롯을 만든다.
     for (let sid = 5; sid <= 50; sid += 1) assert.equal(pool.allocate(2), sid);
     const state = { processType: 59, spells: [171, 172, 173], counts: new Array(188).fill(1) };
     assert.ok(throws(() => new RawWindSpell({ edition: 'cd1072' }, { server: true, now: 0 }, state, {})));

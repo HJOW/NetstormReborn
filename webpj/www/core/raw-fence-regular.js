@@ -27,13 +27,17 @@ const PROTECTED = 0x20;
 function read(raw, offset) {
     return (raw[offset] | (raw[offset + 1] << 8) | (raw[offset + 2] << 16) | (raw[offset + 3] << 24)) >>> 0;
 }
+// value 를 4바이트 리틀 엔디언으로 raw 에 쓴다.
 function write(raw, offset, value) {
+    // value 의 4바이트를 낮은 자리부터 raw 의 offset 위치에 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
 // 비정렬 float 좌표를 읽는다(NaN payload 보존). (2026-11-08 WB04-E89)
 const view = new DataView(new ArrayBuffer(4));
+// 정렬되지 않은 4바이트를 float 좌표로 읽으며 NaN 비트를 보존한다.
 function coordinate(raw, offset) {
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }
@@ -46,6 +50,7 @@ function need(callback) {
     return callback;
 }
 
+// 바리케이드의 정기 사건에서 프레임과 연결 변경을 처리하는 클래스이다.
 export class RawFenceRegular {
     // 현재 frame/owner/+2a/+2e 를 소유한 단일 raw 풀, TYPE 별 글자 구간 표, 같은 풀의 실제 프레임 지정기, 선택된 하위의 실제 소비자이다.
     #pool;

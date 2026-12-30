@@ -7,6 +7,7 @@ using Netstorm.Core.Original;
 // 근거: cpppj src/client/UberGump.cpp MultiplayerOptionsEvent와 UberEditor.inc OpenMultiplayerOptions다. 2026-12-20 2.334에서 추가했다.
 namespace Netstorm.Client.Host;
 
+/// <summary>게임 창을 담당하는 부분 클래스다.</summary>
 public sealed partial class ClientHostGame
 {
     // 열려 있는 Multiplayer Options 창이다.

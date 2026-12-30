@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Security.Cryptography;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 NsepEntry, Nsep 형식이 있다.
 namespace Netstorm.Assets.Enhanced;
 
 /// <summary>NSEP 파일의 항목 하나다. 같은 그림을 쓰는 항목은 같은 payload 를 가리킨다. (2.385)</summary>

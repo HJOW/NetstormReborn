@@ -5,6 +5,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: NoticeForbidden, NoticeEffects.
 namespace {
 // 반환형과 관계없이 미수행 Rune 생성/예약은 명시적으로 거부한다.
 template<class Result,class... Arguments> std::function<Result(Arguments...)> NoticeForbidden() {

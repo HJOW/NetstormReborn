@@ -27,6 +27,7 @@ function read(state, offset) {
 // CPU DWORD store 와 같은 물리 범위를 먼저 확인한 뒤 같은 네 바이트를 쓴다(인접 필드와 겹치는 실제 쓰기도 자동 분리하지 않는다).
 function write(state, offset, value) {
     const bytes = physical(state, offset >>> 0, 4);
+    // 32비트 값을 little endian 순서로 4바이트에 나눠 쓴다.
     for (let index = 0; index < 4; index += 1) bytes[index] = (value >>> (index * 8)) & 0xff;
 }
 // 이름 입력(바이트 배열 또는 바이트 문자열)을 바이트 배열로 바꾼다.

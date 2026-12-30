@@ -60,6 +60,7 @@ export class TileGroupCollection {
     constructor(hash, pool, state = {}) {
         const resolved = { screenHeight: state.screenHeight ?? 768, objectTokenBase: state.objectTokenBase ?? 0, groupTokenBase: state.groupTokenBase ?? 0x80000000 };
         if (!Number.isInteger(resolved.screenHeight) || resolved.screenHeight < 0 || resolved.screenHeight > MAX_SCREEN_HEIGHT) throw new RangeError('Tile group screen height');
+        // 객체 토큰과 묶음 토큰의 시작 값이 토큰 범위 안의 정수인지 확인한다.
         for (const base of [resolved.objectTokenBase, resolved.groupTokenBase]) {
             if (!Number.isInteger(base) || base < 0 || base >= TOKEN_SPACE) throw new RangeError('Tile group token ranges');
         }

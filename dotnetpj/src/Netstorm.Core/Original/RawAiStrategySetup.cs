@@ -1,6 +1,7 @@
 // 원본 AI의 첫 영역·다리·생산 준비와 전략 목표 선택을 같은 본체에서 실행한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiStrategySetupGlobals, AiStrategySetupHooks, RawAiStrategySetup 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 전략 설정 모듈을 담는 네임스페이스다. 2026-11-19 0.646에서 R4-5 AI 초기화용으로 추가했다.
@@ -167,6 +168,7 @@ public sealed class RawAiStrategySetup
 
         // float 경계 네 값의 비트 표현을 같은 본체에 저장한다.
         float[] bounds = Need(_hooks.RegionBounds)(Region(Field(token, 0x260)));
+        // 영역 경계 네 값의 float 비트를 brain의 0x270 위치부터 저장한다.
         for (int index = 0; index < bounds.Length; index++)
         {
             Field(token, 0x270u + unchecked((uint)index) * 4u, BitConverter.SingleToUInt32Bits(bounds[index]));

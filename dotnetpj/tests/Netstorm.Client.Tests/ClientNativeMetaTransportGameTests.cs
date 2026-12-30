@@ -40,6 +40,7 @@ public sealed class ClientNativeMetaTransportGameTests
         bool disposed = false;
         try
         {
+            // 게임의 비공개 필드를 읽는다.
             T ReadField<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
             var gameplay = ReadField<ClientGameplayGlobals>("_gameplay"); var connections = ReadField<ClientConnectionGlobals>("_connections");
             Assert.Throws<InvalidOperationException>(() => game.EnsureNativeMetaTransport()); ClientPlayerRuntime.Initialize(gameplay);

@@ -3,6 +3,7 @@
 #include "o/RawCanonPlacementPipeline.h"
 #include "o/RawGunTarget.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CarrierDropPointState, CarrierDropPointHooks, RawCarrierDropPoint 형식이 있다.
 namespace netstorm::client {
 struct CarrierMenuHooks; // 기존 실제 운반물 메뉴의 위치 조회 경계다.
 // 초기 PE의 지도 한계와 실패점은 현재 값으로 읽는다. 실패점은 임의의 -1로 치환하지 않는다.

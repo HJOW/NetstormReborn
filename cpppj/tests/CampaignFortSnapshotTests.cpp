@@ -17,6 +17,7 @@
 #include <set>
 #include <stdexcept>
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: FullSnapshotServices.
 namespace {
 // 게임 계산과 저장 body를 대체하지 않고 실제 소리표/번역/설정/표시 경계만 공급한다.
 struct FullSnapshotServices {

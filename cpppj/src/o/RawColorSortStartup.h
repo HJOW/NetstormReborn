@@ -5,6 +5,7 @@
 #include <functional>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ColorSortStartupGlobals, ColorSortStartupHooks 형식이 있다.
 namespace netstorm::o {
 // 같은 Client 수명의 실제 pointer/count/loaded DWORD를 직접 빌린다.
 struct ColorSortStartupGlobals {

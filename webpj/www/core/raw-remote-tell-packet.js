@@ -49,6 +49,7 @@ export function writeRemoteTellPacket(text, assertion, line) {
     for (let index = 0; index < 4; index += 1) packet[LENGTH_AT + index] = (length >>> (index * 8)) & 0xff;
     if (length > ASSERT_LIMIT) need(assertion)(WRITE_ASSERT_TEXT, WRITE_ASSERT_FILE, line);
     if (length > PHYSICAL_LIMIT) throw new RangeError('원격 Tell264BYTE 복사 물리 범위');
+    // 본문 글자의 하위 바이트를 패킷 본문에 복사한다.
     for (let index = 0; index < body.length; index += 1) packet[BODY_AT + index] = body.charCodeAt(index) & 0xff;
     packet[BODY_AT + body.length] = 0;
     return packet;
@@ -69,6 +70,7 @@ export function receiveRemoteTellPacket(packet, tell) {
     const end = packet.indexOf(0, BODY_AT);
     if (end < 0) throw new RangeError('원격 Tell 실제 NUL 누락');
     let text = '';
+    // 패킷 본문 바이트를 문자열로 이어 붙여 명령 문장을 만든다.
     for (let index = BODY_AT; index < end; index += 1) text += String.fromCharCode(packet[index]);
     need(tell)(text);
 }

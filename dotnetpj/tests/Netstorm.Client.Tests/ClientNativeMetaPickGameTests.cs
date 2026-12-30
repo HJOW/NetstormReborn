@@ -161,6 +161,7 @@ public sealed class ClientNativeMetaPickGameTests
             var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!); Startup = startup;
             Screen = new Screen(1024, 768);
             Assert.True(Screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(Screen);
+            // 메뉴 검색 시험에 쓰는 요새 이름이다.
             const string fortName = "BC1Menu";
             byte[] fort = startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!; Temp.Seed("d/" + fortName + ".fort", fort);
             startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
@@ -241,7 +242,9 @@ public sealed class ClientNativeMetaPickGameTests
         /// <summary>섬 그림의 앵커 배치와 무관하게 같은 섬 영역 안 좌표를 찾는다.</summary>
         public (int X, int Y) LocatePickedIsland(int sid, int cx, int cy)
         {
+            // 중심 주변을 8픽셀 간격으로 훑어 해당 객체가 잡히는 점을 찾는다.
             for (int dy = -160; dy <= 80; dy += 8)
+                // 한 행의 x 좌표를 훑어 객체가 잡히는지 확인한다.
                 for (int dx = -160; dx <= 80; dx += 8)
                     if (Game.PickNativeMetaWorldObject(cx + dx, cy + dy) == sid)
                         return (cx + dx, cy + dy);

@@ -41,6 +41,7 @@ function runMainMenu(scene) {
 }
 
 test('단독 미션(missionPost) 복귀: 결과가 1·2 였어도 0 으로 지워지고 State 3 은 결과 곡을 요청하지 않는다', () => {
+    // 결과 값 0~3 모두에서 단독 미션 복귀 뒤 결과가 0으로 지워지는지 확인한다.
     for (const outcome of [0, 1, 2, 3]) {
         const scene = leaveScene({ missionPost: true, battle: true, outcome });
         // 공통 중단이 결과를 0, 다음 상태를 3 으로 쓰고 중단 표시를 켠다.
@@ -67,6 +68,7 @@ test('대조: 미션 후가 아닌 전투 종료만 State 6 으로 가고 결과
     // 미션 후가 아닌 전투의 중단은 결과가 0 이면 3 을 쓰고 다음 상태를 6(전투 복귀)으로 예약한다. 결과 1·2 는 그대로 보존된다.
     const lost = leaveScene({ missionPost: false, battle: true, outcome: 0 });
     assert.equal(lost.box.outcome.value, 3); assert.equal(lost.state.next[0], 6);
+    // 단독 미션이 아닌 복귀에서는 승리·패배 결과별 곡과 배경이 요청되는지 확인한다.
     for (const [outcome, name, background] of [[1, 'fanfare.mus', 'victory'], [2, 'defeat.mus', 'defeat']]) {
         const scene = leaveScene({ missionPost: false, battle: true, outcome });
         assert.equal(scene.box.outcome.value, outcome); assert.equal(scene.state.next[0], 6);
@@ -88,6 +90,7 @@ test('SceneMusic: 승리 곡은 결과 상태 1 에서만 선택되고 패배 �
         });
         return { scene, picked };
     };
+    // 승리가 아닌 결과에서는 승리 곡 요청이 무시되는지 확인한다.
     for (const result of [0, 2, 3, 4]) { const f = make(result); f.scene.request('fanfare.mus'); assert.deepEqual(f.picked, [], `결과 ${result} 승리 곡`); }
     const win = make(1); win.scene.request('fanfare.mus'); assert.deepEqual(win.picked, ['fanfare.mus']);
     const lose = make(0); lose.scene.request('defeat.mus'); assert.deepEqual(lose.picked, ['defeat.mus']);

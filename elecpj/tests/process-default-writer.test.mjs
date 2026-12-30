@@ -13,12 +13,16 @@ import { DaisProcess } from '../../webpj/www/core/raw-dais-process-data.js';
 // 실제 serializer가 거부해야 하는 별도 파생이다.
 class Unknown extends SquidProcess { runFrame() { throw new Error('unselected unknown frame'); } }
 
+// 시험에 쓰는 실제 게임 자산 표와 데이터베이스이다.
 const real = realCaptureAssets();
+// 자산 삭제를 시험할 GameAssets 객체이다.
 const assets = new GameAssets(real.table, real.database);
 
+// 타입 표와 프레임 코드로 RawSurfaceStorage를 만들며 native로 Native 장치 설치 여부를 고른다.
 function makeStorage(native = true) {
     const types = buildTypeRecords(assets.typeTable.definitions);
     const frames = types.map(() => new FrameCodeTable([]));
+    // 실제 자산의 타입마다 프레임 코드 표를 해당 블록 칸에 채운다.
     for (const type of assets.types()) frames[70 + type.block] = FrameCodeTable.fromDefinition(type.definition);
     const storage = new RawSurfaceStorage(types, frames, real.shapes, { source: assets });
     if (native) {
@@ -29,6 +33,7 @@ function makeStorage(native = true) {
     return storage;
 }
 
+// 아무것도 쓰거나 보내지 않는 빈 타입 표 대역을 만든다.
 const dummyTable = () => ({
     writeData: () => 0, writeFullData: () => 0,
     packet: () => new Uint8Array(0), transmit: () => {},

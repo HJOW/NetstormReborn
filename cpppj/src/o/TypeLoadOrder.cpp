@@ -2,7 +2,9 @@
 #include "o/RiftType.h"
 #include <array>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TypeLoadOrder 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kAssetTypes, kCdAssetTypeCount.
 namespace {
 // 원본의 자산 로딩 순서 116개. CD판 목록은 이 배열의 앞 101개와 동일하다.
 constexpr std::array<std::string_view, 116> kAssetTypes{

@@ -2,6 +2,7 @@
 using System.Buffers.Binary;
 using System.Text;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IslandPostPopState, IslandPostPopHooks, RawIslandPostPop 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 섬 후처리 모듈을 담는 네임스페이스다. 2026-11-07 R4 지형·섬 생성 2차 이식에서 추가됐다.
@@ -248,6 +249,7 @@ public sealed class RawIslandPostPop
         {
             float x = Coordinate(surface, 14);
             float y = Coordinate(surface, 18);
+            // 판본에 맞는 보정값으로 좌표를 표면 지도 칸으로 바꾼다.
             int HCell(float value) => patch ? Cell((double)(float)((double)value - 2) + SurfaceBias) : Cell((double)value - CdHOffset);
             int first = SurfaceAt(HCell(x), HCell(y), _surfaceMap);
             if (first == 0)

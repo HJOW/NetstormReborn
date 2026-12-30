@@ -11,13 +11,18 @@ import { fileURLToPath } from 'node:url';
 // 결과 폴더와 실행 대상이다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(path.join(root, 'package.json')), { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright');
 if (process.platform !== 'win32' || !process.argv[2]) throw new Error('Windows에서 새 결과 폴더를 지정해야 합니다.');
+// 명령줄의 결과 폴더와 선택한 배포 실행 파일 경로이며, 기존 결과 폴더는 거부한다.
 const output = path.resolve(process.argv[2]), packaged = process.argv[3] ? path.resolve(process.argv[3]) : null; if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.');
+// 격리한 사용자 자료를 쓰는 환경 변수 모음이며 NODE_OPTIONS는 지운다.
 const env = { ...process.env, NETSTORM_USER_DATA: path.join(output, 'UserData') }; delete env.NODE_OPTIONS;
+// 배포 실행 파일이나 개발 앱을 띄우고, 관찰한 원격 주소를 담을 집합을 만든다.
 const app = await electron.launch(packaged ? { executablePath: packaged, args: [], env } : { executablePath: require('electron'), args: [root], env }), remote = new Set();
 try {
+    // 첫 창이 뜨기를 기다린 뒤 주 프로세스 번호를 얻는다.
     await app.firstWindow(); const main = await app.evaluate(() => process.pid);
     // 내려받기는 시작 직후에 일어나므로 약 20초 동안 되풀이해 읽는다.
     for (let count = 0; count < 12; count += 1) {
+        // PowerShell로 전체 프로세스의 부모 관계를 읽고 주 프로세스부터 내 것으로 모은다.
         const rows = JSON.parse(execFileSync('powershell', ['-NoProfile', '-Command', 'ConvertTo-Json -Compress @(Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId)'], { encoding: 'utf8', windowsHide: true, maxBuffer: 1 << 24 })), own = new Set([main]);
         for (let grown = true; grown;) { grown = false; for (const row of rows) if (own.has(row.ParentProcessId) && !own.has(row.ProcessId)) { own.add(row.ProcessId); grown = true; } } // 자식 프로세스까지 모은다.
         // 자기 프로세스의 TCP 가운데 상대가 이 PC가 아닌 행만 남긴다.

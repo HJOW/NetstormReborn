@@ -6,11 +6,13 @@
 namespace netstorm::client { // JSON 할당은 보고 단계에만 있고 Native 기록 경계에는 없다.
 namespace { // 고정 enum/배열을 공개 가능한 작은 값 목록으로 바꾼다.
 const char* ChannelName(o::PacketExecutionChannel channel) noexcept { switch(channel){case o::PacketExecutionChannel::Game:return "game";case o::PacketExecutionChannel::Lobby:return "lobby";case o::PacketExecutionChannel::Meta:return "meta";}return "unknown"; } // 알려지지 않은 경로도 정상 게임으로 추정하지 않는다.
+// 타입별 실행 횟수 배열에서 0이 아닌 항목만 JSON 목록으로 만든다.
 platform::Json Types(const std::array<std::uint64_t,o::kExecutionTypeCount>& counts) {
     auto result=platform::Json::MakeArray();for(std::size_t type=1;type<counts.size();++type)if(counts[type])result.Push(platform::Json::MakeObject().Set("type",std::uint32_t(type)).Set("count",counts[type])); // 실제 양수 항목만 타입 번호순으로 복사한다.
     return result;
 } // 전체 계수0과 희소 타입별 계수를 따로 비교할 수 있다.
 }
+// 패킷 실행 장부의 노드 기록을 진단용 JSON으로 만든다.
 platform::Json PacketExecutionDiagnostics(const o::PacketExecutionLedger& ledger) {
     using platform::Json;const auto& state=ledger.Read();auto nodes=Json::MakeArray();
     for(std::size_t index=0;index<state.count;++index){ // 원래 발급 순서이며 닫힌/거부된 노드도 제거하지 않는다.

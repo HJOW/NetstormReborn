@@ -15,6 +15,7 @@
 #include <vector>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: Split, Number, Float 등.
 namespace {
 constexpr int kWidth=192,kHeight=160; // 독립 native의 격리 대상 표면 크기다.
 constexpr std::size_t kFields=33; //24개 입력과9개 실제 원문 출력의 고정 열 수다.

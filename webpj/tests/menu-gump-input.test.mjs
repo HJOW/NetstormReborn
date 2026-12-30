@@ -6,30 +6,39 @@ import { MenuGumpInput, MenuGumpInputState, bindMenuGumpInput, bindMenuGumpInput
 import { GumpCollection } from '../www/render/gump-collection.js';
 import { menuScene, only } from './menu-gump-support.mjs';
 
+// 메뉴 입력 시험의 항목 플래그(글자, 명령, 유지, 선택, 자식, 인자, 비활성, 동적) 값이다.
 const TEXT = 0x10000; const COMMAND = 1; const KEEP = 2; const SELECTED = 8; const CHILD = 0x20; const PARAMETER = 0x80; const DISABLED = 0x200; const DYNAMIC = 0x800;
+// 메뉴 방향, 루트 메뉴, 명령 뒤 삭제, COMPACT, 바깥 클릭 삭제를 나타내는 메뉴 플래그 값이다.
 const HORIZONTAL = 0x40000; const VERTICAL = 0x80000; const ROOT_MENU = 0x100000; const DELETE_COMMAND = 0x200000; const COMPACT = 0x1000000; const DELETE_OUTSIDE = 0x4000000;
+// 노드 상태(표시, 팝업, 삭제)와 입력 사건(왼쪽·오른쪽·release·바깥) 비트 값이다.
 const VISIBLE = 1; const POPUP = 0x4000; const DEAD = 0x10000; const LEFT = 0x10000; const RIGHT = 0x20000; const RELEASE = 0x80000000; const OUTSIDE = 0x4000000;
 
 // 루트(1) 아래 메뉴(2)를 (100,50) 80×60 세로 3항목(offset 0/20/40, 높이 20)으로 두고 자식 메뉴 5/6, 팝업 후보 3/4 를 만든다. 메뉴 식별은 26 이다.
 function inputScene(options = {}) {
     const s = menuScene(); const { nodes } = s; const log = s.log; const on = s.on;
     Object.assign(nodes.get(1), { child: 2 }); Object.assign(nodes.get(2), { parent: 1, x: 100, y: 50, width: 80, height: 60, command: 26, menuFlags: VERTICAL | 1, itemCount: 3, itemWidth: 80, flags: nodes.get(2).flags | VISIBLE });
+    // 메뉴의 세 항목을 모두 글자 항목으로 설정한다.
     nodes.get(2).offsets.set([0, 20, 40]); nodes.get(2).heights.set([20, 20, 20]); for (let i = 0; i < 3; i += 1) nodes.get(2).items[i].flags = TEXT;
+    // 자식 메뉴 후보인 5번·6번 노드에 부모와 크기 등 공통 상태를 채운다.
     for (const token of [5, 6]) Object.assign(nodes.get(token), { parent: 2, command: 26, menuFlags: VERTICAL | 1, targetWidth: 30, targetHeight: 40, width: 30, height: 40 });
     const inputState = new MenuGumpInputState(); Object.assign(inputState, { requestEvent: 7, closedEvent: 9 });
     const collection = new GumpCollection(s.create.collection, { node: s.hooks.node });
     const lifetime = { kill: (token) => log.push(['kill', token]) }; const tree = { addDepth: (token, delta) => log.push(['depth', token, delta]) }; const events = { bubble: (...args) => { log.push(['bubble', ...args]); return 0; } };
     const record = (name) => (...args) => { log.push([name, ...args]); return on[name]?.(...args); };
     const hooks = { node: s.hooks.node, base: s.hooks.baseNode, broadcast: record('vbroadcast'), handle: (...args) => { log.push(['vhandle', ...args]); return on.vhandle?.(...args) ?? 0; }, push: record('vpush'), attach: record('vattach'), redraw: record('vredraw'), command: record('command'), sound: record('sound'), invalidate: (rect) => { log.push(['invalidate', { ...rect }]); } };
+    // 옵션에서 뺄 훅을 삭제해 입력 처리 중 경계 누락을 시험한다.
     for (const key of options.omit ?? []) delete hooks[key];
     const input = new MenuGumpInput(s.create, inputState, s.menu, collection, events, lifetime, tree, hooks);
     return { ...s, input, inputState, collection, lifetime, tree, events, inputHooks: hooks, menuNode: nodes.get(2) };
 }
+// 지정한 번호의 항목을 메뉴 선택 상태로 만들고 선택 비트를 세운다.
 const select = (s, index) => { s.menuNode.selection = index; s.menuNode.items[index].flags |= SELECTED; };
+// 기록에서 해당 이름의 호출만 골라 이름을 뺀 인자 목록으로 돌려준다.
 const rows = (log, name) => only(log, name).map((entry) => entry.slice(1));
 
 test('생성자/노드 검증: 두 조회 경계가 필수이고 기본/파생 주소가 같은 노드만 허용한다', () => {
     const s = inputScene();
+    // node나 base 조회가 없으면 MenuGumpInput 생성자가 거부하는지 확인한다.
     for (const missing of ['node', 'base']) { const hooks = { ...s.inputHooks }; delete hooks[missing]; assert.throws(() => new MenuGumpInput(s.create, s.inputState, s.menu, s.collection, s.events, s.lifetime, s.tree, hooks), /메뉴 입력 공유 저장소 필요/, missing); }
     const split = new MenuGumpInput(s.create, s.inputState, s.menu, s.collection, s.events, s.lifetime, s.tree, { ...s.inputHooks, base: () => ({}) }); assert.throws(() => split.close(2, true), /메뉴 입력 공유 노드 없음/);
     assert.throws(() => s.input.redrawItem(0, 0), /메뉴 입력 기본 노드 없음/); assert.equal(new MenuGumpInputState().alignment, 26); const fresh = new MenuGumpInputState(); assert.deepEqual([fresh.requestEvent, fresh.closedEvent], [0, 0]);
@@ -37,6 +46,7 @@ test('생성자/노드 검증: 두 조회 경계가 필수이고 기본/파생 �
 
 test('handle 거절: 확장 중·왼쪽/오른쪽 누름이 아닌 사건·release 는 0 을 돌려주고 가상 통지를 부르지 않는다', () => {
     const s = inputScene(); s.menuNode.expanding = 1; assert.equal(s.input.handle(2, LEFT, 150, 80), 0); s.menuNode.expanding = 0;
+    // 누름이 아닌 사건이나 release 사건 코드들은 handle이 0을 돌려주는지 확인한다.
     for (const event of [0, 0x30000, 0x40000, LEFT | RELEASE, RIGHT | RELEASE]) assert.equal(s.input.handle(2, event >>> 0, 150, 80), 0, String(event));
     assert.deepEqual(s.log, []);
     // 종류 마스크(0x03ffffff) 밖의 높은 비트(0x04000000, 0x40000000)는 종류에 영향이 없고 마스크 안의 다른 비트(0x100000)는 종류를 바꾼다.
@@ -60,6 +70,7 @@ test('handle(명령): 인자 비트가 없으면 flags 전체를 인자로 명�
     assert.ok(s.menuNode.items.every((item) => !(item.flags & SELECTED))); assert.equal(s.menuNode.selection, 1);
     // 명시 인자 비트가 있으면 항목 인자를 쓴다.
     s.log.length = 0; s.menuNode.items[1].flags = TEXT | COMMAND | PARAMETER; s.menuNode.items[1].parameter = 99; s.input.handle(2, RIGHT, 150, 80); assert.deepEqual(rows(s.log, 'command'), [[55, 1, 99]]);
+    // command·sound 훅을 각각 뺀 장면에서 클릭 시 해당 경계 오류가 나는지 확인한다.
     for (const omit of ['command', 'sound']) { const t = inputScene({ omit: [omit] }); t.menuNode.items[1].flags = TEXT | COMMAND; t.on.vbroadcast = () => select(t, 1); assert.throws(() => t.input.handle(2, LEFT, 1, 2), omit === 'command' ? /메뉴 명령 큐 경계 필요/ : /메뉴 음향 경계 필요/, omit); }
 });
 
@@ -93,6 +104,7 @@ test('handle(하위 메뉴): 자식 항목은 Push→visible→항목 위치 Att
     assert.deepEqual(rows(t.log, 'vattach'), [[6, 50, 60, 0, 0]]); assert.deepEqual([kid.baseWidth, kid.baseHeight], [30, 0]);
     // 자식 등록 ID 가 비었으면 변경 전에 거부한다.
     const u = inputScene(); u.menuNode.items[1].flags = TEXT | CHILD; u.menuNode.items[1].childId = 77; u.on.vbroadcast = () => select(u, 1); assert.throws(() => u.input.handle(2, LEFT, 1, 2), /메뉴 자식 등록 ID 없음/);
+    // push나 attach 훅이 없을 때 자식 메뉴 열기가 해당 오류를 내는지 확인한다.
     for (const omit of ['push', 'attach']) { const w = inputScene({ omit: [omit] }); w.nodes.get(5).flags = 8; w.menuNode.items[1].flags = TEXT | CHILD; w.menuNode.items[1].childId = 4; w.on.vbroadcast = () => select(w, 1); assert.throws(() => w.input.handle(2, LEFT, 1, 2), omit === 'push' ? /메뉴 자식 Push 경계 필요/ : /메뉴 자식 Attach 경계 필요/, omit); }
 });
 
@@ -107,6 +119,7 @@ test('handle(동적 자식): 자식이 없는 동적 항목은 요청 사건을 
     // 반환 0 이면 자식이 없고 일반 닫기로 이어진다.
     const t = inputScene(); t.menuNode.items[0].flags = TEXT | DYNAMIC | PARAMETER; t.menuNode.items[0].parameter = 12; t.menuNode.items[0].childId = 0; t.on.vbroadcast = () => select(t, 0); t.input.handle(2, LEFT, 1, 2);
     assert.deepEqual(rows(t.log, 'vhandle'), [[2, 7, t.menuNode.serial, 12]]); assert.equal(t.menuNode.items[0].flags & CHILD, 0); assert.deepEqual(rows(t.log, 'vpush'), []);
+    // handle 또는 attach 훅을 뺀 장면에서 동적 자식 생성이 경계 오류를 내는지 확인한다.
     for (const omit of ['handle', 'attach']) { const u = inputScene({ omit: [omit] }); u.nodes.get(5).flags = 8; u.menuNode.items[0].flags = TEXT | DYNAMIC; u.on.vbroadcast = () => select(u, 0); u.on.vhandle = () => 5; assert.throws(() => u.input.handle(2, LEFT, 1, 2), omit === 'handle' ? /가상 입력 경계 필요/ : /동적 자식 Attach 경계 필요/, omit); }
 });
 

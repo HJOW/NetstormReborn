@@ -60,6 +60,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 
+// 함수의 레지스터 사용을 분석해 호출 규약과 인자를 정하는 Ghidra 스크립트다.
 public class ApplyConventions extends GhidraScript {
 
     // 함수 진입부에서 레지스터의 첫 사용을 찾을 때 보는 최대 명령어 수
@@ -91,6 +92,7 @@ public class ApplyConventions extends GhidraScript {
     // 진입 시점 생존 여부를 따질 때 한 함수에서 방문하는 기본 블록의 최대 개수
     private static final int MAX_BLOCKS = 600;
 
+    // 첫 인자(this)를 받는지 판정하는 데 쓰는 ECX 레지스터다.
     private Register ecx;
     private Register edx;
     // 함수 안의 흐름을 따라가기 위한 기본 블록 모델
@@ -305,6 +307,7 @@ public class ApplyConventions extends GhidraScript {
         Set<Long> ecxIn = new HashSet<>();
         Set<Long> edxIn = new HashSet<>();
         Map<Long, Long> passTarget = new HashMap<>();
+        // 썽크와 외부 함수를 뺀 모든 함수를 분석 목록에 모은다.
         for (Function f : fm.getFunctions(true)) {
             if (monitor.isCancelled()) return;
             if (f.isThunk() || f.isExternal()) continue;
@@ -321,6 +324,7 @@ public class ApplyConventions extends GhidraScript {
         }
         // 통과 호출 전파: 진입부터 ECX 를 건드리지 않고 부른 함수가 ECX 를 읽으면 이 함수도 ECX 를 받는다
         Set<Long> passThrough = new HashSet<>();
+        // 인자를 그대로 넘기는 호출 관계를 따라 ECX 판정을 더 바뀌지 않을 때까지 퍼뜨린다.
         for (int round = 0; round < MAX_PROPAGATE; round++) {
             int added = 0;
             // 통과 호출의 대상이 ECX 를 받는 함수로 판정됐는지 다시 확인한다
@@ -356,6 +360,7 @@ public class ApplyConventions extends GhidraScript {
                 Set<Address> seenReferences = new HashSet<>(); // 별칭이 같은 호출 주소를 중복 집계하지 않게 한다.
                 for (Address referencedEntry : entries) { // thunk 옵션이 없으면 원래 진입점 하나만 처리한다.
                     ReferenceIterator refs = currentProgram.getReferenceManager().getReferencesTo(referencedEntry);
+                    // 이 주소를 가리키는 참조를 돌며 호출과 자료 참조를 센다.
                     while (refs.hasNext()) {
                         Reference ref = refs.next();
                         if (followThunks && !seenReferences.add(ref.getFromAddress())) continue;

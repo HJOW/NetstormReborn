@@ -3,6 +3,7 @@ using Netstorm.Assets;
 using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSaveFortDialog 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>이름 입력 모달을 실제 공통 Gump·문자·글꼴·모달 장치에 조립한다.</summary>
@@ -126,9 +127,6 @@ public sealed class HostSaveFortDialog
         return token;
     }
 
-    /// <summary>토큰에 시나리오·오류 문맥을 묶는다. R7 Edit 조립에서 Scenario 입력창 생성 뒤 호출한다.</summary>
-    /// <param name="token">이름 모달 부모 토큰이다.</param>
-    /// <param name="context">시나리오 확정·취소·오류 문맥이다.</param>
     /// <summary>
     /// 번역한 제목·단추 글자를 창의 Latin-1 표시 바이트 문자열로 만든다. 0xFF를 넘는 문자(한글·가나 등)가 있을 때만 글꼴 바이트로 인코딩하고,
     /// 이미 표시 바이트인 문자열(모든 문자 0xFF 이하, 예: 시나리오 편집이 FontBytes로 넘긴 제목)은 그대로 둔다(이중 인코딩 방지).
@@ -169,6 +167,7 @@ public sealed class HostSaveFortDialog
         return token;
     }
 
+    /// <summary>토큰의 입력창에 시나리오 저장 문맥을 연결한다.</summary>
     public void BindScenario(uint token, SaveFortDialogContext context)
     {
         ArgumentNullException.ThrowIfNull(context);

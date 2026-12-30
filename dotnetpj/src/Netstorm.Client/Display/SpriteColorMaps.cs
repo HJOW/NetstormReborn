@@ -1,3 +1,4 @@
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 SpriteColorMaps, SpriteColorMapBuilder 형식이 있다.
 namespace Netstorm.Client.Display;
 
 /// <summary>
@@ -57,6 +58,7 @@ public static class SpriteColorMapBuilder
             double targetG = green[i] * ShadowFactor;
             double targetB = blue[i] * ShadowFactor;
             float minimum = 1e6f;
+            // 256색을 돌며 그림자 목표색과 가장 가까운 색 번호를 찾는다.
             for (int candidate = 0; candidate < 256; candidate++)
             {
                 double dB = targetB - blue[candidate];

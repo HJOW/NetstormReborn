@@ -5,6 +5,7 @@
 #include <span>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortCurrentNameGlobals, FortCurrentNameHooks 형식이 있다.
 namespace netstorm::o {
 // 원본Client전역은현재getter와실제dirty DWORD참조를통해읽고쓴다. getter는부작용없는조회다.
 struct FortCurrentNameGlobals {

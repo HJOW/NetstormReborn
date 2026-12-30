@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CanonSpecialPatterns, DecodeCanonType 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다.
 namespace {
 #include "o/CanonTypePatterns.inc"
 }

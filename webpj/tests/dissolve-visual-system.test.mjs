@@ -33,6 +33,7 @@ function throwsOf(action) {
 
 // 실제 Form 분배와 의존 통지를 묶고 세 합성 부모를 배치한 분해 장면이다(cpppj DissolveScene). (2026-11-09 WB04-E193)
 class DissolveScene {
+    // 분해 표시 시험에 쓰는 풀·타입·Factory·해시를 조립한다.
     constructor() {
         this.pool = new SidPool(32768);
         this.types = formTypeInputs();

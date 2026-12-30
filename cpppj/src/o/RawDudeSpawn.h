@@ -4,6 +4,7 @@
 #include "o/SquidOwner.h"
 #include "o/SquidFrame.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DudeSpawnState, DudeSpawnHooks, RawDudeSpawn 등 형식이 있다.
 namespace netstorm::o {
 inline constexpr std::uint32_t kDudeInitialBridgeType=82; // 독립 구성의 원본 초기 Bridge 번호이며 실제 월드는 현재 DWORD를 따로 빌린다.
 // 원본 population 포인터/capacity/count와 생성 차단 전역을 공유하는 상태다.

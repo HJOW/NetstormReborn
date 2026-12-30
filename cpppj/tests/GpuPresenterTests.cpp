@@ -24,6 +24,7 @@ HWND MakeWindow(int width, int height) {
 // 색 표: 0은 검정, 1은 빨강, 2는 초록, 3은 파랑, 4는 흰색이며 나머지는 회색 계단이다(BGRX 바이트 순서).
 std::array<std::uint32_t, 256> Palette() {
     std::array<std::uint32_t, 256> palette{};
+    // 색 번호에 해당하는 회색 값으로 팔레트를 채운다.
     for (int index = 0; index < 256; ++index) palette[index] = static_cast<std::uint32_t>(index) * 0x010101u;
     palette[1] = 0x00ff0000u; // B,G,R,X 바이트 순서에서 R이 세 번째라 0x00RR0000 위치의 값이 빨강이다.
     palette[2] = 0x0000ff00u;
@@ -54,6 +55,7 @@ TEST_CASE(GpuPresenter_FsrAndAntiAliasingPathsRunAndPreserveFlatColors) {
     // 64×36 논리 프레임: 왼쪽 절반 빨강, 오른쪽 절반 파랑이다(경계를 제외한 안쪽은 균일색).
     const int width = 64, height = 36, pitch = 68;
     std::vector<std::uint8_t> frame(static_cast<std::size_t>(pitch) * height, 0);
+    // 왼쪽 절반은 색 번호 1, 오른쪽 절반은 3으로 화면을 채운다.
     for (int y = 0; y < height; ++y) for (int x = 0; x < width; ++x) frame[static_cast<std::size_t>(y) * pitch + x] = x < width / 2 ? 1 : 3;
     const auto palette = Palette();
     std::vector<std::uint8_t> bgra;

@@ -2,10 +2,11 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawCarrierChoiceTests, ChoiceScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 운반 후보 본체를 검사하는 클래스다. 2026-12-10 R6-live4c26 귀환 선택 본체 이식에서 추가됐다.
-// 근거: cpppj o/RawCarrierChoice.h/.cpp의 RawCarrierChoice다. 세션 결선은 R6 후속에서 잇는다.
+// 근거: cpppj o/RawCarrierChoice.h/.cpp의 RawCarrierChoice다.
 public sealed class RawCarrierChoiceTests
 {
     /// <summary>풀·타입·목록·보드·후크로 장면을 준비한다.</summary>

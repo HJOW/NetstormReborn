@@ -266,6 +266,7 @@ test('AI 건설 선택 생성자: 본체 소유자/188 TYPE/워크샾 4/현재 �
     assert.ok(throws(() => new RawAiBuildChoice(undefined, input.types, globals, input.hooks)));
     assert.ok(throws(() => new RawAiBuildChoice(input.memory, input.types.slice(0, 187), globals, input.hooks)));
     assert.ok(throws(() => new RawAiBuildChoice(input.memory, input.types, { ...globals, workshops: [1, 2, 3] }, input.hooks)));
+    // 필수 전역을 하나씩 빼도 생성자가 거부하는지 확인한다.
     for (const name of ['localOwner', 'playerKnown', 'collectorType', 'daisType']) assert.ok(throws(() => new RawAiBuildChoice(input.memory, input.types, { ...globals, [name]: undefined }, input.hooks)));
     const small = input.memory.allocate(16);
     assert.ok(throws(() => input.make().select(small)) && throws(() => input.make().reserveForCollectors(0x1234)));

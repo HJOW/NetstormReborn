@@ -44,11 +44,14 @@ const RESERVED_LAST = 14999;
 const PLAYER_LAST = 8;
 const NO_RAY = Object.freeze({ left: -10000, top: -10000, right: -10000, bottom: -10000 });
 
+// float 비트 해석에 재사용하는 4바이트 DataView 이다.
 const view = new DataView(new ArrayBuffer(4));
+// 계산 결과를 단정도 float 로 반올림하는 함수의 짧은 별칭이다.
 const fround = Math.fround;
 
 // 비정렬 float 좌표를 읽는다(NaN payload 보존). (2026-11-08 WB04-E82)
 function coordinate(raw, offset) {
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }
@@ -56,12 +59,14 @@ function coordinate(raw, offset) {
 // 비정렬 정수를 폭만큼 읽는다. (2026-11-08 WB04-E82)
 function readWord(raw, offset, width) {
     let value = 0;
+    // 지정한 폭의 바이트를 낮은 자리부터 합쳐 정수 값을 만든다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value >>> 0;
 }
 
 // std::min/std::max 와 같은 비교 순서(NaN 은 첫 인자)이다. (2026-11-08 WB04-E82)
 const fmin = (a, b) => (b < a ? b : a);
+// std::max 와 같은 비교 순서로 큰 값을 돌려주며 NaN 이면 첫 인자를 쓴다.
 const fmax = (a, b) => (a < b ? b : a);
 
 // 원본 4방향 BoardCoord 비교는 Y 의 절댓값이 같으면 세로 방향을 우선한다. (2026-11-08 WB04-E82)
@@ -81,6 +86,7 @@ function intersects(a, b) {
 // 보드의 clamp/invalid 점 처리에서 사용되는 원본 유효 범위이다. (2026-11-08 WB04-E82)
 const validPoint = (x, y) => x > 0 && y > 0 && x < 256 && y < 256;
 
+// 좌표를 보드 안쪽 범위 1~255 로 자른다.
 // std::clamp(v, 1.0f, 255.0f) 이다. (2026-11-08 WB04-E82)
 const clamp = (value) => (value < 1 ? 1 : 255 < value ? 255 : value);
 
@@ -111,6 +117,7 @@ function containsAngle(value, first, last) {
     return fround(last - first) <= 180 ? first <= value && value <= last : value <= first || last <= value;
 }
 
+// 캐논·아처의 표적 검색과 사격 가능 판정을 담당하는 클래스이다.
 export class RawGunTarget {
     // 같은 raw 풀·일반 finder 의 해시·현재 후보의 TYPE 표·실제 타입 검색 자료·SHP 포구·현재 전역·진단 효과이다.
     #pool;

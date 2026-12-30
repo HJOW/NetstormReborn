@@ -16,16 +16,19 @@ std::string PopulationHex(std::span<const std::uint8_t> bytes) { constexpr char 
 std::string PopulationJoin(const std::vector<std::string>& events) { std::string result;for (const auto& event:events) { if (!result.empty()) result+=';';result+=event; }return result.empty()?"-":result; } //원문호출순서에정렬이나중복제거를하지않는다.
 template<class... Values> void PopulationEvent(std::vector<std::string>& events,std::string name,Values... values) { ((name+=':'+std::to_string(values)),...);events.push_back(std::move(name)); } //Native와같은DWORD비트인자를기록한다.
 FortRandomRectangle PopulationRectangle(std::uint32_t profile) { return std::array<FortRandomRectangle,5>{{{16,32,64,96},{15.25f,21.5f,16.1f,23.9f},{-15.25f,-3.5f,4.5f,9.5f},{20,21,20,21},{20,21,19,19}}}.at(profile); } //명시입력사각형이며기대결과를계산하지않는다.
+// 지도의 모드·크기와 256개 항목을 원문 배치의 3084바이트로 직렬화한다.
 std::vector<std::uint8_t> PopulationMap(const ChunkMap& map) {
     std::vector<std::uint8_t> bytes(3084);Put(bytes,0,map.Mode());Put(bytes,4,map.XLength());Put(bytes,8,map.YLength());
     for (std::size_t index=0;index<256;++index) { const auto& entry=map.Entries()[index];const auto at=12+index*12;bytes[at]=entry.island;bytes[at+1]=static_cast<std::uint8_t>(entry.side);std::copy(entry.record.begin(),entry.record.end(),bytes.begin()+at+2);Put(bytes,at+8,static_cast<std::uint32_t>(entry.ordinal)); } //실제256행/헤더를원문배치로직렬화한다.
     return bytes;
 }
+// 섬 주민·거주 구역 배치를 재생하는 검사 장면이다.
 struct PopulationScene {
     SidPool pool{OriginalEdition::Patch1078,24000};SquidHash hash;ChunkMap map; // 원문 서버/예측 free-list 영역을 모두 확보하는 유효 용량과 같은 현재 지도다.
     std::vector<RiftTypeRecord> types{188};SquidPostPopList residences;FortFinishOwnerState modes; //기존40ded0몸체의현재참조다.
     std::array<std::uint8_t,3204> islandBytes{};std::uint32_t redraw{},revision{},calls{},seed{},fort{},primary{},fallback{},residence{89},replacement{158};bool boss{},fortMode{}; //입력전역/기존Runtime물리와관측카운터다.
     std::vector<std::string> events;std::unique_ptr<RawIslandRuntime> islands;std::unique_ptr<RawFortFinishOwner> placement;std::unique_ptr<RawIslandPopulation> population; //참조보다먼저반납하는실제복원몸체다.
+    // 입력 열에서 난수 seed와 변형 값을 읽고 섬·배치 몸체와 지도를 준비한다.
     explicit PopulationScene(const std::vector<std::string>& row) {
         const auto number=[&](std::size_t at) { return static_cast<std::uint32_t>(std::stoull(row.at(at))); };const auto at=number(9),flip=number(5),hp=number(8),mutate=number(10);seed=number(2);fort=number(3);fortMode=fort!=0;boss=number(4)!=0;primary=number(6);fallback=number(7);
         CHECK(pool.Allocate()==Sid{15000});CHECK(pool.Allocate()==Sid{15001}); // 실제 서버 첫15000을 거쳐 Native 장치가 선택한15001을 확보한다. 다음 생성은15002다.
@@ -48,8 +51,10 @@ struct PopulationScene {
 };
 }
 
+// 원본 118회 관측의 지도·난수·호출 순서를 재생해 대조한다.
 TEST_CASE(IslandPopulation_ReplaysNative118ActualMapRandomAndEffects) {
     std::ifstream input(NETSTORM_ISLAND_POPULATION_FIXTURE);CHECK(input.good());std::string line;std::getline(input,line);std::size_t rows{};
+    // fixture의 각 행을 읽어 거주 구역·주민 배치를 재생한다.
     while (std::getline(input,line)) {
         if (line.empty()) continue;const auto row=PopulationFields(line);CHECK(row.size()==18);if (row.size()!=18) continue;PopulationScene scene(row);
         if (row[0]=="Residence") scene.population->Residence(3);else if (row[0]=="Populate") scene.population->Populate(3);else scene.population->ReplaceInitial(PopulationRectangle(static_cast<std::uint32_t>(std::stoul(row[1]))),3);
@@ -60,6 +65,7 @@ TEST_CASE(IslandPopulation_ReplaysNative118ActualMapRandomAndEffects) {
     CHECK(rows==118);
 }
 
+// 실제 미리보기 충돌 검사와 배치를 거쳐 섬 생성 요청에 이르는지 검사한다.
 TEST_CASE(IslandAdd_ActualPreviewCollisionAndPlaceBeforeMissingGeneration) {
     const std::vector<std::string> row{"Populate","0","7","1","1","0","71","133","1","1","0","639"};PopulationScene scene(row);ChunkMap preview(14,14);RawIslandBuilderState state{{0,0,14,14},8};std::uint32_t piece=107;bool fort=true;std::vector<RiftTypeFrames> frames(188,RiftTypeFrames({}));std::vector<FrameCode> codes;
     for (std::uint8_t side='A';side<='P';++side) for (std::uint8_t number=0;number<11;++number) codes.push_back({side,'P',number,0}); //독립기존Builder관측과같은완전프레임입력이다.

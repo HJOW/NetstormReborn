@@ -3,6 +3,7 @@ using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CombatTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>실제 타입 수치와 작은 전투 지도로 사격 시간·목표·파괴 효과·사제 보호·결정론을 검증한다.</summary>

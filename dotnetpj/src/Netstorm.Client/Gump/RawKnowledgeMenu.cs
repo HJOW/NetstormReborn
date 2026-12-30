@@ -195,6 +195,7 @@ public static class RawKnowledgeMenu
         Need(hooks.Cancel)();
         uint technology = Need(hooks.CurrentTechnology)();
         var records = new List<KnowledgeRecord>();
+        // 전체 타입을 돌며 지식 메뉴에 올릴 기록을 모은다.
         for (uint type = 0; type < (uint)types.Count; type++)
         {
             OriginalTypeRecord current = types[(int)type];
@@ -231,6 +232,7 @@ public static class RawKnowledgeMenu
         var offsets = new int[4];
         var menus = new List<uint>();
         string[] headings = world ? ["EARTH", "FIRE", "WATER.", "MOON"] : ["WIND", "RAIN", "THUN.", "SUN"];
+        // 기록 수에 테마 머리글 4개를 더한 만큼 메뉴를 만든다.
         for (int index = 0; index < records.Count + 4; index++)
         {
             uint token = Need(hooks.Begin)();
@@ -254,6 +256,7 @@ public static class RawKnowledgeMenu
                 string first = record.Description;
                 string second = string.Empty;
                 bool splitName = false;
+                // 긴 이름을 뒤에서부터 살펴 공백이나 '-'에서 두 줄로 나눈다.
                 for (int split = first.Length; split > 0; split--)
                 {
                     if (split < first.Length && (first[split] == ' ' || first[split] == '-') && split > 1 && first.Length > 8)
@@ -297,11 +300,13 @@ public static class RawKnowledgeMenu
             node.Flags &= ~0x4000u;
         }
 
+        // 만든 메뉴들의 화면 위치를 정한다.
         foreach (uint token in menus)
         {
             Need(hooks.Position)(token);
         }
 
+        // 만든 메뉴들에 표시 플래그 0x4000을 켠다.
         foreach (uint token in menus)
         {
             Need(hooks.Node)(token).Flags |= 0x4000u;
@@ -355,6 +360,7 @@ public static class RawKnowledgeMenu
 
         Need(hooks.Cancel)();
         var menus = new List<uint>();
+        // 두 진영용 메뉴를 차례로 만든다.
         for (int index = 0; index < 2; index++)
         {
             uint token = Need(hooks.Begin)();
@@ -373,11 +379,13 @@ public static class RawKnowledgeMenu
             node.Flags &= ~0x4000u;
         }
 
+        // 만든 메뉴들의 화면 위치를 정한다.
         foreach (uint token in menus)
         {
             Need(hooks.Position)(token);
         }
 
+        // 만든 메뉴들에 표시 플래그 0x4000을 켠다.
         foreach (uint token in menus)
         {
             Need(hooks.Node)(token).Flags |= 0x4000u;

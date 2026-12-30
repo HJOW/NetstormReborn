@@ -1,5 +1,6 @@
 using System.Threading.Channels;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 GuidedInputBuffer, Entry 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>입력 훅을 디스크 저장과 분리하고 제한된 대기열을 순서대로 비운다.</summary>
@@ -7,10 +8,15 @@ public sealed class GuidedInputBuffer : IDisposable
 {
     /// <summary>마우스 이동 50회/초로 약 80초를 수용하되 메모리를 무한히 늘리지 않는다.</summary>
     private const int DefaultCapacity = 4096;
+    /// <summary>후크 콜백이 넣은 입력을 기록 스레드로 넘기는 용량 제한 채널이다.</summary>
     private readonly Channel<Entry> _channel;
+    /// <summary>채널에서 꺼낸 입력을 시각 정보와 함께 저장하는 콜백이다.</summary>
     private readonly Action<GuidedInput, DateTimeOffset, long> _write;
+    /// <summary>채널을 비우며 입력을 기록하는 전용 스레드이다.</summary>
     private readonly Thread _thread;
+    /// <summary>기록 스레드에서 난 첫 예외이며 호출자에게 알리기 위해 보관한다.</summary>
     private Exception? _error;
+    /// <summary>Dispose가 이미 실행되었는지 표시해 중복 정리를 막는 값이다.</summary>
     private int _disposed;
 
     /// <summary>훅 진입 시각과 입력 스냅샷을 함께 보존한다.</summary>

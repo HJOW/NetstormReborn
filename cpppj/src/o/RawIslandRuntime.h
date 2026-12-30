@@ -6,6 +6,7 @@
 #include <span>
 #include <string_view> //Native원문진단의실제식문자열을빌린다.
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawIslandStorage, IslandRuntimeAssertion, IslandRuntimeHooks 등 형식이 있다.
 namespace netstorm::o {
 // 실행기와 callback 없이 같은 countDWORD·100개32BYTE 기록만 장기 보관한다.
 struct RawIslandStorage {
@@ -76,6 +77,7 @@ private:
     std::span<std::uint8_t> CurrentPlayers() const; //현재 원문 첫 지역 DWORD의 실제9기록을 선택한다.
     // 현재owner의 PATCH+78/CD+70 첫 지역DWORD를 읽고 쓴다.
     std::int32_t FirstRegion(std::uint32_t owner) const;
+    // 플레이어의 첫 지역 번호를 해당 필드에 써넣는다.
     void FirstRegion(std::uint32_t owner,std::int32_t region);
     // 실제 little endian BYTE/WORD/DWORD를 지정한 폭으로 읽는다.
     std::uint32_t Read(std::size_t offset,std::size_t width=4) const;

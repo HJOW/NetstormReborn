@@ -25,8 +25,11 @@ function vtableOf(raw) {
     return (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
 }
 
+// 섬·다리·noIsland 의 삭제 훅을 공통 삭제에 이어 주는 분배 클래스이다.
 export class RawSurfaceLifecycle {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 섬 연결 객체의 TYPE 번호이다.
     #connectorType;
     // Native 의 현재 연결 TYPE getter 이다(없으면 typed 값 사본 connectorType 을 쓴다). 값을 쓰거나 별도 World 를 만들지 않고 같은 전역만 읽는다.
     #currentConnectorType = null;

@@ -29,12 +29,14 @@ test('플레이어가 가만히 있을 때 적 AI 가 만드는 승패를 지켜
   const errors = []; page.on('pageerror', (error) => errors.push(error.message)); page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.addInitScript((names) => {
     localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0, autoDemo: 0 } }));
+    // 모든 미션 이름을 완료 상태로 기록해 잠금을 푼다.
     const done = {}; for (const name of names) done[`Done${name}`] = '1'; localStorage.setItem('netstorm.progress', JSON.stringify({ version: 1, values: done }));
   }, MISSIONS);
   await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/?aspect=4:3');
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.locator('canvas').click();
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
   const results = [];
+  // 지정한 미션마다 시작해 승패가 나는지 지켜본다.
   for (const [group, mission] of TARGETS) {
     await page.evaluate(() => window.netstorm._leaveCampaignMission()); await page.waitForTimeout(300);
     await clickLabel(page, 'Campaign'); await clickLabel(page, group);
@@ -48,6 +50,7 @@ test('플레이어가 가만히 있을 때 적 AI 가 만드는 승패를 지켜
       quiet = 0; await clickLabel(page, button); await page.waitForTimeout(400);
     }
     const startedAt = await page.evaluate(() => window.netstorm._gameClock.gameSeconds()); let outcome = null;
+    // 결과가 나오거나 제한 시간이 될 때까지 5초마다 상태를 확인한다.
     for (let tick = 0; tick < SECONDS && !outcome; tick += 5) {
       await page.waitForTimeout(5000);
       const state = await page.evaluate(() => ({ buttons: window.netstorm._mainMenu.dialog?.buttons?.map((button) => button.label) ?? null, game: Math.round(window.netstorm._gameClock.gameSeconds()), dead: window.netstorm._campaignWorld?.session().missionPriestDead(1) ?? null }));

@@ -5,6 +5,7 @@
 #include <array>
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BombEffectType, BombEffectState, BombEffectHooks 등 형식이 있다.
 namespace netstorm::o {
 // 실제40aca0은 송신 비영일 때만 DWORD-1 진단 후 현재 low WORD로 길이를 쓴다. 정상 복귀 진단의 변경도 다시 읽는다.
 void ObserveBombEffectPacket(std::span<std::uint8_t> packet,std::uint32_t sending,const std::function<void()>& invalidCount);

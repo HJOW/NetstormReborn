@@ -9,6 +9,7 @@
 #include <variant>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FrameCode, RiftTypeFrames, LetterRun 등 형식이 있다.
 namespace netstorm::o {
 // 프레임의 방향·변형·라벨 코드이다.
 struct FrameCode {
@@ -111,8 +112,10 @@ public:
 // 타입 플래그 1(원본 타입 구조체 +0xe8, "typeFlags")의 비트 가운데 저장 형식과 분류에 쓰이는 것.
 // 이름은 .type의 플래그 단어와 원본 assert 문자열(TYPE_FLAG_HAS_HIT_POINTS, TYPE_FLAG_SAVE_Q16 등)을 따른다.
 namespace TypeFlag1 {
+// 타입 플래그 1의 default_hotspot 비트이다.
 inline constexpr std::uint32_t kDefaultHotspot = 0x1;   // default_hotspot
 inline constexpr std::uint32_t kMayDropOnIsle = 0x2;    // mayDropOnIsle. 후처리가 rim이 아니면 켠다.
+// 타입 플래그 1의 mayDropOnRim 비트이다.
 inline constexpr std::uint32_t kMayDropOnRim = 0x4;     // mayDropOnRim
 inline constexpr std::uint32_t kHasHitPoints = 0x10;    // maxHitPoints 속성이 있으면 켜진다.
 inline constexpr std::uint32_t kSaveFrame = 0x20;       // saveFrame: .fort에 프레임 1바이트.
@@ -124,18 +127,23 @@ inline constexpr std::uint32_t kContainer = 0x20000;    // container: .fort에 �
 }
 // 타입 플래그 2(원본 타입 구조체 +0xec)의 비트 가운데 저장 형식과 분류에 쓰이는 것.
 namespace TypeFlag2 {
+// 타입 플래그 2의 섬(island) 분류 비트이다.
 inline constexpr std::uint32_t kIsland = 0x2;
 inline constexpr std::uint32_t kBridge = 0x4;           // .fort에 다리 클러스터 번호 1바이트.
 inline constexpr std::uint32_t kDropBlocking = 0x10;
 inline constexpr std::uint32_t kBomb = 0x100;
 inline constexpr std::uint32_t kVortex = 0x200;
+// 타입 플래그 2에서 group이 battery(5)인 타입의 비트이다.
 inline constexpr std::uint32_t kGroupBattery = 0x800;   // group = battery(5).
+// 타입 플래그 2의 buried 분류 비트이다.
 inline constexpr std::uint32_t kBuried = 0x2000;
 inline constexpr std::uint32_t kFactory = 0x4000;       // .fort 버전 2부터 작업장 상태 1바이트.
 inline constexpr std::uint32_t kWalker = 0x10000;
 inline constexpr std::uint32_t kBalloon = 0x20000;
 inline constexpr std::uint32_t kEmplacement = 0x40000;
+// 타입 플래그 2에서 group이 blocker(2)인 타입의 비트이다.
 inline constexpr std::uint32_t kGroupBlocker = 0x4000000;      // group = blocker(2).
+// 타입 플래그 2에서 group이 archer(0) 또는 cannon(1)인 타입의 비트이다.
 inline constexpr std::uint32_t kGroupArcherOrCannon = 0x8000000; // group = archer(0)·cannon(1).
 // 소유 플레이어 1바이트를 저장하는 타입(패치 DAT_00542644).
 inline constexpr std::uint32_t kOwnerSavedMask = 0x5d77cf00;
@@ -211,6 +219,7 @@ public:
     static std::span<const std::string_view> ProcessTypeNames(OriginalEdition edition);
     // 다리 약식 표기와 섬 건너뛰기에 쓰는 타입 번호(패치 DAT_005411a0, DAT_005411d0).
     int BridgeType() const;
+    // 섬 타입의 타입 번호를 돌려준다.
     int IslandType() const;
 private:
     // types_: 타입 번호로 속성·플래그를 조회하는 타입 표.

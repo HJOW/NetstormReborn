@@ -5,11 +5,12 @@ using Netstorm.Core.Simulation;
 using System.Globalization;
 using System.Text;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawSurfaceWorld, HashLevelView, WorldDisplaySink 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 서피스 월드 모듈을 담는 네임스페이스다. 2026-11-07 F2d 서피스 월드 껍데기 이식에서 추가됐다.
 
-// 판본·타입·지형 종류·물리 저장소의 같은 소유 정체성만 두고 실제 조립은 잇지 않는 월드 껍데기다. 적재·표시·삭제·프로세스 본체 조립은 후속 단위에서 잇는다. 2026-11-07 F2d 서피스 월드 껍데기 이식에서 추가됐다.
+// 판본·타입·지형 종류·물리 저장소의 같은 소유 정체성을 두고 적재·표시·삭제·프로세스 본체를 조립하는 월드다. 2026-11-07 F2d 서피스 월드 껍데기 이식에서 추가됐다.
 public sealed partial class RawSurfaceWorld : IDisposable
 {
     /// <summary>월드가 따르는 원본 판본이다. 슬롯 오프셋이 다른 모듈이 이 값으로 갈라진다. 2026-11-07 F2d 서피스 월드 껍데기 이식에서 추가됐다.</summary>
@@ -30,7 +31,7 @@ public sealed partial class RawSurfaceWorld : IDisposable
     /// <summary>후속 갱신이 필요한 상태 변경이 남았는지다. 원본 Impl.changed에 대응하며 초기값은 true다. 표시 억제와 무관하게 TakeChanged로 한 번만 소비한다. 2026-11-07 F2d 월드 본체 TakeChanged 이식에서 추가됐다.</summary>
     private bool _changed = true;
 
-    /// <summary>중첩 로딩의 표면/사제/자산 후처리가 같은 값을 읽는 로딩 상태다. 원본 Impl.loadState에 대응하며 초기 깊이는 1이다. 런타임 전달과 저장 게임 공유 연결은 후속 단위에서 잇는다. 2026-11-07 F2d 월드 본체 SetLoadingDepth 이식에서 추가됐다.</summary>
+    /// <summary>중첩 로딩의 표면/사제/자산 후처리가 같은 값을 읽는 로딩 상태다. 원본 Impl.loadState에 대응하며 초기 깊이는 1이다. 2026-11-07 F2d 월드 본체 SetLoadingDepth 이식에서 추가됐다.</summary>
     private readonly IslandPostPopState _loadState;
 
     /// <summary>붕괴 처리가 읽는 원본 실행 상태 전역이다. 원본 Impl.mode에 대응하며 초기값은 싱글 플레이(로컬이 서버) 전투 화면이다. 2026-11-07 F2d 월드 본체 ConfigureInstallModes 이식에서 추가됐다.</summary>
@@ -54,14 +55,13 @@ public sealed partial class RawSurfaceWorld : IDisposable
     /// <summary>프로세스 실행·부착·이벤트 분배에 쓰는 같은 저장소 상태다. 원본 Impl.processState에 대응하며 호출자 저장소보다 오래 살 수 없다. 2026-11-07 F2d 월드 본체 PrepareFrame 이식에서 추가됐다.</summary>
     private readonly SquidProcessState _processState;
 
-    /// <summary>객체 종류·소유자별 등록 목록과 개수를 관리하는 제어 장부다. 원본 Impl.bookkeeping에 대응한다. 공유 집계 연결은 세션 조립에서 잇는다. 2026-11-07 F2d 월드 본체 적재 구간 이식에서 추가됐다.</summary>
+    /// <summary>객체 종류·소유자별 등록 목록과 개수를 관리하는 제어 장부다. 원본 Impl.bookkeeping에 대응한다. 2026-11-07 F2d 월드 본체 적재 구간 이식에서 추가됐다.</summary>
     private readonly RawPostPopState _bookkeeping;
 
-    /// <summary>서로 연결된 표면의 Graph 소속을 관리하는 처리기다. 원본 Impl.graph에 대응한다. 188개 TYPE가 아니면 비워 두며 CD 연결은 후속 단위에서 잇는다. 2026-11-07 F2d 월드 본체 그래프 적재 이식에서 추가됐다.</summary>
+    /// <summary>서로 연결된 표면의 Graph 소속을 관리하는 처리기다. 원본 Impl.graph에 대응한다. 188개 TYPE가 아니면 비워 둔다. 2026-11-07 F2d 월드 본체 그래프 적재 이식에서 추가됐다.</summary>
     private readonly RawGraph? _graph;
 
-    /// <summary>자산 뿌리의 공간 해제기다. 원본 Impl.unpop에 대응한다. 188개 TYPE가 아니면 비워 두며 CD 연결은 후속 단위에서 잇는다. 2026-11-07 F2d 월드 본체 삭제 연결 이식에서 추가됐다.</summary>
-    /// <summary>타입에 맞는 객체를 생성하는 처리기다. 원본 Impl.factory에 대응하며 188개 TYPE가 아니면 비워 둔다. 진단·분리·전송 묶음은 후속 단위에서 잇는다. 2026-11-07 F2d 월드 본체 생성 연결 이식에서 추가됐다.</summary>
+    /// <summary>타입에 맞는 객체를 생성하는 처리기다. 원본 Impl.factory에 대응하며 188개 TYPE가 아니면 비워 둔다. 2026-11-07 F2d 월드 본체 생성 연결 이식에서 추가됐다.</summary>
     private readonly RawSquidFactory? _factory;
 
     /// <summary>타입·프레임 자료와 카메라에서 객체 출력 요청을 만드는 처리기다. 원본 Impl.display에 대응하며 같은 수의 셰이프 표가 없으면 비워 둔다. 2026-11-07 F2d 월드 본체 표시 연결 이식에서 추가됐다.</summary>
@@ -73,7 +73,7 @@ public sealed partial class RawSurfaceWorld : IDisposable
     /// <summary>현재 월드의 실제 메타 표시 갱신 장치다. 원본 Impl.metaRefresh에 대응하며 설치 전에는 비어 있다. 2026-11-07 F2d 월드 본체 표시 연결 이식에서 추가됐다.</summary>
     private Action<ReadOnlySpan<byte>>? _metaRefresh;
 
-    /// <summary>무인도 최초 등록과 3×3 받침 소유자 전파를 복원한 처리기다. 원본 Impl.surface에 대응하며 188개 TYPE·같은 수 프레임이 아니면 비워 둔다. 연결 조회는 후속 단위에서 잇는다. 2026-11-07 F2d 월드 본체 받침 소유 지정 이식에서 추가됐고 0.251에서 표시 갱신을 연결했다.</summary>
+    /// <summary>무인도 최초 등록과 3×3 받침 소유자 전파를 복원한 처리기다. 원본 Impl.surface에 대응하며 188개 TYPE·같은 수 프레임이 아니면 비워 둔다. 2026-11-07 F2d 월드 본체 받침 소유 지정 이식에서 추가됐고 0.251에서 표시 갱신을 연결했다.</summary>
     private readonly RawIslandPostPop? _surface;
 
     /// <summary>외부 미션 모듈의 참조는 첫 객체 생성 전에만 설치한다. 원본 Impl.runtime에 대응하며 설치 전에는 비어 있다. 2026-11-07 F2d 호스트 대여 이식에서 추가됐다.</summary>
@@ -121,9 +121,10 @@ public sealed partial class RawSurfaceWorld : IDisposable
     /// <summary>같은 월드의 실제 연결 생성기를 빌린다. 원본 Impl.connect에 대응한다. 같은 수 프레임 표가 없으면 비워 둔다. 2026-11-07 F2d 월드 본체 연결 조회 이식에서 추가됐다.</summary>
     private readonly RawBridgeConnect? _connect;
 
+    /// <summary>객체를 공간에서 빼는 처리기이며 없을 수 있다.</summary>
     private readonly RawUnpop? _unpop;
 
-    /// <summary>자산 삭제의 기본 몸체다. 원본 Impl.baseDestroy에 대응한다. 188개 TYPE가 아니면 비워 두며 CD 연결은 후속 단위에서 잇는다. 2026-11-07 F2d 월드 본체 삭제 연결 이식에서 추가됐다.</summary>
+    /// <summary>자산 삭제의 기본 몸체다. 원본 Impl.baseDestroy에 대응한다. 188개 TYPE가 아니면 비워 둔다. 2026-11-07 F2d 월드 본체 삭제 연결 이식에서 추가됐다.</summary>
     private readonly RawSquidDestroy? _baseDestroy;
 
     /// <summary>월드 기본 종속 해제다. 같은 물리와 장기 진단 장치만 빌리며 세션 파생 부모·입력 큐가 해제된 뒤에도 콜백을 보관하지 않는다. 2026-11-07 F2d 월드 본체 종속 묶음 이식에서 추가됐다.</summary>
@@ -132,7 +133,7 @@ public sealed partial class RawSurfaceWorld : IDisposable
     /// <summary>같은 풀의 Session 종단을 약한 참조로 빌린다. 반납·소멸 뒤에는 월드 기본 종단을 쓴다. 2026-11-07 F2d 월드 본체 종속 묶음 이식에서 추가됐다.</summary>
     private WeakReference<RawSquidContainedUnpop>? _sessionContainedUnpop;
 
-    /// <summary>소유자 변경을 객체 필드와 장부에 반영하는 처리기다. 원본 Impl.owner에 대응한다. 판본에 맞는 TYPE 개수가 아니면 비워 두며 표면 받침 분배는 후속 단위에서 잇는다. 2026-11-07 F2d 월드 본체 소유자 지정 이식에서 추가됐다.</summary>
+    /// <summary>소유자 변경을 객체 필드와 장부에 반영하는 처리기다. 원본 Impl.owner에 대응한다. 판본에 맞는 TYPE 개수가 아니면 비워 둔다. 2026-11-07 F2d 월드 본체 소유자 지정 이식에서 추가됐다.</summary>
     private readonly SquidOwner? _owner;
 
     /// <summary>생산·표면 재정의를 현재 가상 표로 분배하는 소유자 지정이다. 원본 Impl.assetOwner에 대응한다. 2026-11-07 F2d 월드 본체 소유자 지정 이식에서 추가됐다.</summary>
@@ -141,13 +142,13 @@ public sealed partial class RawSurfaceWorld : IDisposable
     /// <summary>프레임 변경을 물리 프레임·통지·갱신 요청에 반영하는 처리기다. 원본 Impl.frame에 대응하며 표시 미연결 껍데기·CD 판본에서는 비워 둔다. 2026-11-08 F2d 월드 본체 Core 이식에서 추가됐다.</summary>
     private readonly SquidFrame? _frame;
 
-    /// <summary>표면 객체의 공간·연결·수명 처리 자료다. 원본 Impl.lifecycle에 대응하며 월드 본체 조립 단위에서 잇는다. 2026-11-08 F2d 월드 본체 Core 이식에서 추가됐다.</summary>
+    /// <summary>표면 객체의 공간·연결·수명 처리 자료다. 원본 Impl.lifecycle에 대응한다. 월드 본체를 조립할 때 만들며 그전에는 null이다. 2026-11-08 F2d 월드 본체 Core 이식에서 추가됐다.</summary>
     private RawSurfaceLifecycle? _lifecycle = null;
 
-    /// <summary>다리의 연결·붕괴 변화에 따른 이벤트 처리기다. 원본 Impl.events에 대응하며 월드 본체 조립 단위에서 잇는다. 2026-11-08 F2d 월드 본체 Core 이식에서 추가됐다.</summary>
+    /// <summary>다리의 연결·붕괴 변화에 따른 이벤트 처리기다. 원본 Impl.events에 대응한다. 월드 본체를 조립할 때 만들며 그전에는 null이다. 2026-11-08 F2d 월드 본체 Core 이식에서 추가됐다.</summary>
     private RawBridgeEvents? _events = null;
 
-    /// <summary>같은 삭제 분배기에 영구 등록하는 실제 감시 Form 쌍 소유자다. 원본 Impl.dependencies에 대응하며 월드 본체 조립 단위에서 잇는다. 2026-11-08 F2d 월드 본체 Core 이식에서 추가됐다.</summary>
+    /// <summary>같은 삭제 분배기에 영구 등록하는 실제 감시 Form 쌍 소유자다. 원본 Impl.dependencies에 대응한다. 월드 본체를 조립할 때 만들며 그전에는 null이다. 2026-11-08 F2d 월드 본체 Core 이식에서 추가됐다.</summary>
     private RawDependFormHost? _dependencies = null;
 
     /// <summary>교체한 현재 공통 삭제 몸체다. 원본 Impl.common에 대응하며 BindDeletion 전에는 비어 있다. 2026-11-07 F2d 월드 본체 삭제 연결 이식에서 추가됐다.</summary>
@@ -156,7 +157,7 @@ public sealed partial class RawSurfaceWorld : IDisposable
     /// <summary>공통 삭제 실제 소비자를 설치했는지다. 원본 Impl.deletionBound에 대응한다. 첫 객체 생성 전 한 번만 연결한다. 2026-11-07 F2d 월드 본체 삭제 연결 이식에서 추가됐다.</summary>
     private bool _deletionBound;
 
-    /// <summary>후설치와 같은 현재 원본 삭제 전역이다. 원본 Impl.deletion에 대응한다. 별도 세션 사본을 만들지 않으며 공유 좌표 연결은 BindDeletion 단위에서 잇는다. 2026-11-07 F2d 월드 본체 삭제 상태 이식에서 추가됐다.</summary>
+    /// <summary>후설치와 같은 현재 원본 삭제 전역이다. 원본 Impl.deletion에 대응한다. 별도 세션 사본을 만들지 않는다. 2026-11-07 F2d 월드 본체 삭제 상태 이식에서 추가됐다.</summary>
     private readonly SquidDeletionState _deletion;
 
     /// <summary>모든 Form·경로·Regular가 쓰는 같은 실제 커널이다. 원본 Impl.kernel에 대응하며 호출자 저장소보다 오래 살 수 없다. 외부에서 빌린 커널의 수명은 호출자가 둔다. 2026-11-07 F2d 월드 본체 커널 차용 이식에서 추가됐다.</summary>
@@ -513,7 +514,7 @@ public sealed partial class RawSurfaceWorld : IDisposable
     /// <returns>월드와 같은 수명의 실제 월드 자료 보기다.</returns>
     public RawWorldCore Core()
     {
-        // 원본 RawSurfaceWorld::Core의 참조 순서대로 확인한다. 감시 쌍은 월드 본체 조립 단위에서 잇는다.
+        // 원본 RawSurfaceWorld::Core의 참조 순서대로 확인한다.
         if (_factory is null)
         {
             throw new InvalidOperationException("실제 공장 생성이 연결되지 않았습니다.");
@@ -645,7 +646,7 @@ public sealed partial class RawSurfaceWorld : IDisposable
         throw new InvalidOperationException("서피스 월드의 실제 TYPE 표가 수정 가능한 목록이 아닙니다.");
     }
 
-    /// <summary>파생 로더의 중첩 깊이를 표면과 비표면 몸체에 동일하게 전달한다. 런타임 연결 뒤의 전달과 저장 게임 공유 연결은 후속 단위에서 잇는다. 2026-11-07 F2d 월드 본체 SetLoadingDepth 이식에서 추가됐다.</summary>
+    /// <summary>파생 로더의 중첩 깊이를 표면과 비표면 몸체에 동일하게 전달한다. 런타임 연결 뒤에는 런타임에도 전달한다. 2026-11-07 F2d 월드 본체 SetLoadingDepth 이식에서 추가됐다.</summary>
     /// <param name="depth">쓸 로딩 중첩 깊이다.</param>
     public void SetLoadingDepth(uint depth)
     {
@@ -721,6 +722,7 @@ public sealed partial class RawSurfaceWorld : IDisposable
     {
         // 지정 폭만 읽어 필드 밖의 바이트는 섞지 않는다.
         uint value = 0u;
+        // width바이트를 리틀 엔디언으로 합쳐 값을 만든다.
         for (int i = 0; i < width; i++)
         {
             value |= (uint)bytes[offset + i] << (8 * i);
@@ -751,6 +753,7 @@ public sealed partial class RawSurfaceWorld : IDisposable
         var result = new List<SurfaceSnapshot>();
         bool patch = _edition == OriginalEdition.Patch1078;
         RawSidPool pool = _storage.Pool;
+        // 일반 슬롯 전체를 돌며 살아 있는 게임 객체를 고른다.
         for (int sid = RawSidPool.FirstOrdinary; sid < pool.Capacity; sid++)
         {
             ReadOnlySpan<byte> raw = pool.Slot(sid);
@@ -900,7 +903,7 @@ public sealed partial class RawSurfaceWorld : IDisposable
     /// <returns>현재 원본 삭제 전역이다.</returns>
     public SquidDeletionState DeletionState() => _deletion;
 
-    /// <summary>첫 객체 생성 전에 공통 삭제의 관찰 경계를 실제 보상·현재 선택·선택해제·소리 소비자로 한 번 교체한다. 선택 함수 보관은 삭제 실행 단위에서 잇는다. 2026-11-07 F2d 월드 본체 삭제 연결 이식에서 추가됐다.</summary>
+    /// <summary>첫 객체 생성 전에 공통 삭제의 관찰 경계를 실제 보상·현재 선택·선택해제·소리 소비자로 한 번 교체한다. 2026-11-07 F2d 월드 본체 삭제 연결 이식에서 추가됐다.</summary>
     /// <param name="selected">현재 UI 선택을 읽는 함수다. null이면 안 된다.</param>
     /// <param name="hooks">선택 해제·보상·소리 효과와 파생 경계다. Emit·Forward가 없으면 안 된다.</param>
     public void BindDeletion(Func<int>? selected, SquidDeletionHooks hooks)
@@ -1003,7 +1006,7 @@ public sealed partial class RawSurfaceWorld : IDisposable
         runtime.LoadingDepth!(_loadState.LoadingDepth);
     }
 
-    /// <summary>사제·신전의 전용 몸체를 상위에서 선택한 뒤 나머지 자산 +74를 현재 표로 호출한다. 받침 분배는 후속 단위에서 잇는다. 2026-11-07 F2d 월드 본체 소유자 지정 이식에서 추가됐다.</summary>
+    /// <summary>사제·신전의 전용 몸체를 상위에서 선택한 뒤 나머지 자산 +74를 현재 표로 호출한다. 2026-11-07 F2d 월드 본체 소유자 지정 이식에서 추가됐다.</summary>
     /// <param name="sid">지정할 객체 번호다.</param>
     /// <param name="owner">쓸 소유자 번호다.</param>
     public void SetAssetOwner(int sid, uint owner)
@@ -1071,7 +1074,7 @@ public sealed partial class RawSurfaceWorld : IDisposable
     /// <summary>현재 대여의 생성 실패·일반 종료만 반납하며 이전 Native 잔류의 최종 소유자는 저장소가 둔다. 소멸자 대신 세션 종료 경로가 직접 부른다. 2026-11-08 F2d 월드 본체 종료 반납 이식에서 추가됐다.</summary>
     public void DrainCurrentProcessBindingsForShutdown()
     {
-        // 원본 Impl.DrainCurrentProcessesForShutdown의 현재 대여 분기를 직역한다. raw Kernel* 직결 유산 호스트 분기는 C# 생성자가 만들지 않아 잇지 않는다(결정 6 — 해당 경로가 필요해지면 별도 단위에서 잇는다).
+        // 원본 Impl.DrainCurrentProcessesForShutdown의 현재 대여 분기를 직역한다. raw Kernel* 직결 유산 호스트 분기는 C# 생성자가 만들지 않으므로 다루지 않는다(결정 6).
         _processUse?.DrainOwnedForShutdown();
     }
 
@@ -1156,6 +1159,7 @@ public sealed partial class RawSurfaceWorld : IDisposable
         /// <returns>머리 열거자다.</returns>
         public IEnumerator<ushort> GetEnumerator()
         {
+            // 프레임 코드 목록을 번호순으로 하나씩 돌려준다.
             for (int i = 0; i < Count; i++)
             {
                 yield return this[i];
@@ -1222,7 +1226,7 @@ public sealed partial class RawSurfaceWorld : IDisposable
         }
     }
 
-    /// <summary>저장 건물의 소유자를 받침에 반영하는 기존 초기 월드 어댑터의 경계다. 연결 조회는 후속 단위에서 잇는다. 2026-11-07 F2d 월드 본체 받침 소유 지정 이식에서 추가됐다.</summary>
+    /// <summary>저장 건물의 소유자를 받침에 반영하는 기존 초기 월드 어댑터의 경계다. 2026-11-07 F2d 월드 본체 받침 소유 지정 이식에서 추가됐다.</summary>
     /// <param name="x">기준 가로 좌표다.</param>
     /// <param name="y">기준 세로 좌표다.</param>
     /// <param name="owner">쓸 소유자다.</param>
@@ -1237,7 +1241,7 @@ public sealed partial class RawSurfaceWorld : IDisposable
         _changed = true;
     }
 
-    /// <summary>현재 raw 타입의 실제 공간·표시 해제 몸체를 호출한다. `Pop` 배치·표시 갱신 연결은 후속 단위에서 잇는다. 2026-11-07 F2d 월드 본체 해제 연결 이식에서 추가됐다.</summary>
+    /// <summary>현재 raw 타입의 실제 공간·표시 해제 몸체를 호출한다. 2026-11-07 F2d 월드 본체 해제 연결 이식에서 추가됐다.</summary>
     /// <param name="sid">해제할 객체 번호다.</param>
     /// <param name="flags">해제 플래그다.</param>
     public void Unpop(int sid, uint flags = 0u)
@@ -1497,6 +1501,7 @@ public sealed partial class RawSurfaceWorld : IDisposable
         byte[] islands = _storage.Islands.Records;
         uint islandCount = ReadSlot(islands, 0, 4);
         text.Append("raw_islands\t").Append(islandCount).Append('\n');
+        // 섬 목록을 최대 100개까지 보고 글에 한 줄씩 적는다.
         for (uint index = 0; index < Math.Min(islandCount, 100u); index++)
         {
             int at = 4 + (int)index * 32;

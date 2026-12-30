@@ -5,6 +5,7 @@ using Netstorm.Client;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 TemplateDiagnosticClientTests, TemplateDiagnosticFile 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R4-7c3 미룬 검사 중 Template 진단 전체 Client 연결이다. cpppj tests/TemplateDiagnosticClientTests.cpp의

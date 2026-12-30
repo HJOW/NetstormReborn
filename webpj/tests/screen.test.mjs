@@ -58,7 +58,9 @@ function gradientPalette() {
     return new GamePalette(rgb);
 }
 
+// 팔레트 색 계산의 원본 관측 행이다.
 const colorRows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'palettecolor-x86.tsv'));
+// 화면 스크롤의 원본 관측 행이다.
 const scrollRows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'screen-scroll-x86.tsv'));
 
 test('ScreenPalette_NearestColorMatchesThreeNativeBodies: 원본 x86 관측 786행(범위 밖 RGB 포함)의 색 검색 결과가 모두 일치한다', { skip: colorRows === null }, () => {
@@ -156,6 +158,7 @@ test('ScreenScroll_AllDirectionsPreserveSourceAndPadding: 모든 방향·범위 
             scrollScreenPixels(actual, pitch, width, height, x, y, w, h, dx, dy);
             // 이동 범위 밖과 padding 도 변경되지 않아야 한다.
             for (let row = 0; row < height; row += 1) {
+                // 모든 픽셀이 이동 복사된 값이거나 원래 값인지 확인한다.
                 for (let column = 0; column < pitch; column += 1) {
                     const copied = Math.abs(dx) < w && Math.abs(dy) < h && column >= x && column < x + w && row >= y && row < y + h
                         && column + dx >= x && column + dx < x + w && row + dy >= y && row + dy < y + h;
@@ -500,6 +503,7 @@ test('Screen 팔레트 적재(loadPalette): 저장 팔레트에 BGRX 로 넣고 
     assert.equal(screen.colors(), before);
     // 고정 색 정렬 입력 조회기가 있으면 명암 표를 그 팔레트로 만든다.
     const sort = new Uint32Array(256);
+    // 색 번호를 R·G·B 에 같이 넣은 회색 조회 입력을 만든다.
     for (let index = 0; index < 256; index += 1) sort[index] = (index | (index << 8) | (index << 16)) >>> 0;
     screen.bindColorSortInput(() => sort);
     screen.loadPalette(palette);
@@ -705,6 +709,7 @@ test('Screen 팔레트 부분 범위: 범위 밖 칸과 논리 팔레트를 건�
     assert.deepEqual(Array.from(screen.palette().subarray(40, 52)), [1, 2, 3, 4, 5, 6, 7, 8, 0, 0, 0, 0]);
     // start 250 에서 10칸을 요청하면 255 번까지만 적용하고 오류 없이 끝난다.
     const tail = new Uint8Array(40);
+    // 적용할 색 10칸의 바이트를 서로 다른 값으로 채운다.
     for (let index = 0; index < 40; index += 1) tail[index] = index + 1;
     screen.setPalette(250, 10, tail, true);
     // 끝이 정확히 256 이 아니므로(260) 255번 칸은 인자 값 그대로이고(논리 팔레트만 흰색으로 고정된다).
@@ -717,6 +722,7 @@ test('Screen 팔레트 부분 범위: 범위 밖 칸과 논리 팔레트를 건�
     assert.deepEqual(Array.from(first), [0, 0, 0, 0, 8, 8, 8, 8]);
     // count 0 + apply: 인자 전체(1024바이트)를 0번부터 복사하고 0/255 칸은 고정값이 된다.
     const whole = new Uint8Array(1024);
+    // 1024바이트 전체 팔레트 입력을 위치별 값으로 채운다.
     for (let index = 0; index < 1024; index += 1) whole[index] = (index * 3 + 1) & 255;
     screen.setPalette(0, 0, whole, true);
     assert.deepEqual(Array.from(screen.palette()), Array.from(whole));
@@ -746,6 +752,7 @@ test('Screen 팔레트 적재 전체 대조: 파일 팔레트 모든 색이 BGRX
     const palette = gradientPalette();
     // 예약 바이트를 미리 만들어 두면(저장 팔레트의 이전 값) 적재 뒤에도 같은 값이어야 한다.
     const reserved = new Uint8Array(1024);
+    // 각 색의 예약 바이트에 구별되는 값을 넣는다.
     for (let index = 0; index < 256; index += 1) reserved[index * 4 + 3] = (index * 11) & 255;
     screen.setPalette(0, 256, reserved, true);
     // 모드가 바뀌면 현재 팔레트가 저장 팔레트로 복사되므로 예약 바이트가 저장 팔레트에도 들어간다.

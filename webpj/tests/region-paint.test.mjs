@@ -284,6 +284,7 @@ test('지역 도장은 잘못된 연결/요청을 거부하고 투표 wrapper �
     assert.throws(() => make({ random: {} }), TypeError);
     assert.throws(() => make({ state: {} }), TypeError);
     assert.throws(() => make({ ownership: {} }), TypeError);
+    // 필수 훅이 빠지면 생성자가 TypeError 를 내는지 확인한다.
     for (const name of ['setOwner', 'boundaryAt', 'regionAt']) assert.throws(() => make({ hooks: { ...hooks, [name]: undefined } }), TypeError, name);
     const paint = make();
     assert.throws(() => paint.paint(null), TypeError);
@@ -371,6 +372,7 @@ test('지역 도장의 표면 조회는 지도 끝을 넘으면 월드 밖이다
 // 현재 프레임 코드 조회는 DWORD 전체를 읽고(256 이상은 코드 표 밖) 코드 표 길이와 같은 번호도 거부한다. (2026-11-11 WB04-E296)
 test('지역 도장은 표 밖 현재 프레임 번호를 거부한다', () => {
     const length = codes().length;
+    // 프레임 표 범위를 넘는 번호에서는 도장이 거부되는지 확인한다.
     for (const frame of [length, 256, 0x10000]) {
         const scene = surfaceScene();
         put(scene.pool.allocated(scene.surface), 36, frame, 4);
@@ -384,6 +386,7 @@ test('지역 도장은 표 밖 현재 프레임 번호를 거부한다', () => {
 
 // 안쪽 프레임의 픽셀 residue 는 raw 좌표의 0 방향 절삭이다(반올림 아님). 유한하지 않거나 int 범위 밖 좌표는 거부한다. (2026-11-11 WB04-E296)
 test('지역 도장의 안쪽 프레임은 raw 좌표를 절삭해 쓰고 범위 밖 좌표는 거부한다', () => {
+    // 소수 좌표의 표면에 도장을 찍고 선택된 프레임을 돌려준다.
     const frameOf = (floatX, floatY) => {
         const scene = surfaceScene({ floatX, floatY });
         scene.paint.paint({ x: 10, y: 10, owner: 4, theme: 0 });
@@ -404,11 +407,14 @@ test('지역 도장의 안쪽 프레임은 raw 좌표를 절삭해 쓰고 범위
 // 16비트를 넘는 프레임 번호도 DWORD 로 쓴다(첫 J 구간이 뒤쪽에 있는 큰 표). 기대값은 타입 모델 paintCoreFrame 의 독립 계산이다. (2026-11-11 WB04-E296)
 test('지역 도장은 프레임 번호를 DWORD 전체로 쓴다', () => {
     const big = [];
+    // 프레임 번호가 16비트를 넘도록 65600개의 코드를 만든다.
     for (let index = 0; index < 65600; index += 1) big.push({ side: 0x41, variant: 0x41, number: index & 0xff, flags: 0 });
     big.push({ side: 0x4a, variant: 0x41, number: 0, flags: 0 });
+    // 프레임 표 끝에 J 면 코드 144개를 덧붙인다.
     for (let index = 0; index < 144; index += 1) big.push({ side: 0x4a, variant: 0x41, number: index, flags: 0 });
     const frames = tables().frames;
     frames[TERRAIN] = new FrameCodeTable(big);
+    // 테마 네 가지에서 도장 프레임이 직접 계산한 값과 같은지 확인한다.
     for (const theme of [0, 1, 2, 3]) {
         const scene = surfaceScene({ frames });
         scene.paint.paint({ x: 10, y: 10, owner: 4, theme });
@@ -421,6 +427,7 @@ test('지역 도장은 프레임 번호를 DWORD 전체로 쓴다', () => {
 // 경계 후보: 빈 표면의 edgeFarm 를 거쳐 이웃 후보가 늘고, 이미 다른 소유자의 지면 후보도 소유자를 바꾸며, 경계 캐시는 안쪽 캐시와 별개로 만든다. (2026-11-11 WB04-E296)
 function boundaryScene(frames = tables().frames) {
     const pool = new SidPool(32768);
+    // 타입·소유자·프레임·좌표를 가진 객체를 만드는 함수이다.
     const make = (type, owner, frame, x, y) => {
         const sid = pool.allocate(2);
         const raw = pool.allocated(sid);
@@ -484,6 +491,7 @@ test('지역 도장은 경계 edgeFarm 의 프레임 코드도 지면 타입의 
 test('지역 도장은 음수 캐시 좌표를 거부한다', () => {
     const pool = new SidPool(32768);
     const { frames } = tables();
+    // 타입·소유자·좌표를 가진 객체를 만드는 함수이다.
     const make = (type, owner, x, y) => {
         const sid = pool.allocate(2);
         const raw = pool.allocated(sid);

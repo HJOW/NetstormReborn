@@ -42,6 +42,7 @@ TEST_CASE(KoreanText_EveryExtendedCodePointRoundTripsWithUniqueSequences) {
         const auto sequence = EncodeExtendedCodePoint(cp);
         CHECK(sequence && (*sequence)[0] == kExtendedTextLead);
         if (!sequence) continue;
+        // 선두 바이트 뒤의 바이트가 제어 영역이고 탭·개행 등 특수 값이 아닌지 확인한다.
         for (std::size_t index = 1; index < kExtendedTextLength; ++index) CHECK((*sequence)[index] < 0x20 && (*sequence)[index] != 9 && (*sequence)[index] != 10 && (*sequence)[index] != 13 && (*sequence)[index] != 0x1a && (*sequence)[index] != 0x1b && (*sequence)[index] != kExtendedTextLead);
         const std::vector<std::uint8_t> bytes(sequence->begin(), sequence->end());
         CHECK(DecodeExtendedSequence(View(bytes), 0) == cp);
@@ -260,6 +261,7 @@ TEST_CASE(KoreanFallback_MissingKoreanFilesUseTheEnglishFile) {
     CHECK(text(files.TryRead("d/a.german")) == "EN-A"); // 새 지원 언어도 같은 누락 파일 영어 대체를 사용한다.
     CHECK(text(files.TryRead("d/a.portuguese")) == "<없음>"); // 지원하지 않는 언어는 대체하지 않는다.
     CHECK(files.Probe("d/a.korean") != 0 && files.Probe("d/c.korean") == 0);
+    // 파일 이름 목록을 소문자로 바꿔 돌려준다.
     const auto lower = [](std::vector<std::string> names) { for (auto& name : names) std::transform(name.begin(), name.end(), name.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); }); return names; };
     const auto korean = lower(files.MatchFinder("d/b*.korean"));
     CHECK(korean.size() == 1 && korean[0].ends_with("b.korean")); // 한국어 일치가 있으면 영어로 바꾸지 않는다.

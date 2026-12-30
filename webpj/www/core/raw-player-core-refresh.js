@@ -33,6 +33,7 @@ function read(bytes, offset, width) {
 function write(bytes, offset, width, value) {
     const at = offset >>> 0;
     if (bytes === null || at > bytes.length || width > bytes.length - at) throw new RangeError('현재 Core 갱신의 실제 store 물리 범위');
+    // value 의 바이트를 낮은 자리부터 Core 의 해당 위치에 쓴다.
     for (let byte = 0; byte < width; byte += 1) bytes[at + byte] = (value >>> (byte * 8)) & 0xff;
 }
 
@@ -53,6 +54,7 @@ function form(pool, offset) {
 // 최초 0040eb40 과 후속 인라인 루프는 1을 증가한 뒤 cached 상한 안에서 free bit0 만 건너뛴다. 현재 capacity 로 최초 cached 상한을 대체하지 않는다. (2026-11-08 WB04-E3)
 function advance(state, cachedEnd, pool) {
     state.index = (state.index + 1) | 0;
+    // 플래그 1비트가 꺼진 다음 슬롯까지 인덱스를 전진시킨다.
     while (state.index < cachedEnd) {
         if (!(read(pool.bytes, Math.imul(state.index, STRIDE) + FLAGS, 1) & 1)) return;
         state.index = (state.index + 1) | 0;

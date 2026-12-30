@@ -178,6 +178,7 @@ function frameNumber(number) {
 function readFrameCode(label, lexer) {
     // 이름 앞쪽의 영문자 글자 수이다.
     let letters = 0;
+    // 이름 앞의 영문자가 몇 글자인지 센다.
     while (letters < label.length && isLetter(label[letters])) letters += 1;
     if (letters === 0 || label[0] < 'A' || label[0] > 'Z') throw new Error('잘못된 프레임 방향 글자입니다.');
     let number;
@@ -283,6 +284,7 @@ export function parseTypeDefinition(text) {
         }
         // 그림 참조(`: "파일.gif" #번호`)가 하나 이상 이어진다. 파일 이름과 번호는 참조로 보관하고(cpppj TypeCluster.images, 2026-11-10 WB04-E267), 개수가 레이어 수이다.
         const images = [];
+        // '파일' #번호 그림 참조를 하나 이상 연속해 읽는다.
         do {
             lexer.expect(':');
             const file = lexer.take('string');

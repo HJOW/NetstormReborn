@@ -12,10 +12,12 @@
 namespace { // 기대 호출열은 기존 독립 원문 fixture에서만 읽는다.
 using namespace netstorm::client;using namespace netstorm::o; // 같은 실제 입력/풀/로그 타입을 사용한다.
 std::vector<std::string> DiagnosticColumns(const std::string& line,char separator) { // 탭과 사건 구분자의 모든 원시 필드를 순서대로 읽는다.
+    // 줄을 구분 문자로 잘라 모든 필드를 순서대로 돌려준다.
     std::stringstream stream(line);std::string field;std::vector<std::string> result;while (std::getline(stream,field,separator)) result.push_back(field);return result;
 }
 }
 
+// 원문 167개 키 입력 행을 재생해 스크린샷·진단 키 처리 결과를 대조한다.
 TEST_CASE(ClientDiagnostics_Native167KeyInputs) {
     std::ifstream input(NETSTORM_SCREENSHOT_KEY_FIXTURE);CHECK(bool(input));std::string line;std::size_t rows{},diagnostics{};
     while (std::getline(input,line)) { // 같은167원문행의 상위 수정키·뗌·선행 소비·정지를 모두 유지한다.
@@ -29,6 +31,7 @@ TEST_CASE(ClientDiagnostics_Native167KeyInputs) {
     CHECK(rows==167 && diagnostics==16);
 }
 
+// 객체 추적 전역이 풀 크기와 진단 플래그를 복사하지 않고 현재 값을 참조하는지 검사한다.
 TEST_CASE(ClientDiagnostics_CurrentPhysicalCountAndBooleanOwners) {
     SidPool pool{OriginalEdition::Patch1078,24000,true};bool checking=false,metamap=true,boss=false;std::uint32_t depth{},word=7;RawGameAuxState aux;
     ObjectTraceGlobals globals{depth,pool.CapacityValue(),checking,metamap,boss};ObjectTraceFlag native{word};
@@ -37,6 +40,7 @@ TEST_CASE(ClientDiagnostics_CurrentPhysicalCountAndBooleanOwners) {
     const auto* terrain=&aux.TerrainType();const auto* farm=&aux.EdgeFarmType();CHECK(*terrain==97 && *farm==121);aux.TerrainType()=102;aux.EdgeFarmType()=122;CHECK(*terrain==102 && *farm==122);
 }
 
+// 설정의 tracelevel 변경이 같은 Client의 로그 수준에 반영되는지 검사한다.
 TEST_CASE(ClientDiagnostics_ConfigChangeUsesSameClientLogLevel) {
     ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();Client client{options}; // 장치/창 없이 실제 Config/Client owner만 구성한다.
     auto* state=&client.DiagnosticGlobals();CHECK(state->log.level==29 && state->depth==0 && state->suppress==0);

@@ -4,7 +4,9 @@
 #include <algorithm>
 #include <cstdlib>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MissionPlayers 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Number, Knowledge.
 namespace {
 // 00542660이 가리키는 원본 색 이름의 번호 순서.
 constexpr std::array<std::string_view,9> kColorNames{"none","blue","red","white","green","purple","yellow","lightblue","orange"};
@@ -55,7 +57,7 @@ MissionPlayers MissionPlayers::Load(const std::function<std::optional<std::strin
         // 자기 자신은 항상 동맹이며 유효한 목록 번호만 추가한다.
         for (int i=0;;++i) { const auto token=ConfigListItem(allyText,i); if (token.empty()) break; const int ally=ConfigParseLong(token); if (ally>0 && ally<=kPlayerCount) player.allies |= static_cast<std::uint16_t>(1u<<ally); }
     }
-    // 저장된 기술/덱은 시작 지식과 별도로 보존한다. 생산 덱의 재구성은 다음 단계다.
+    // 저장된 기술/덱은 시작 지식과 별도로 보존한다. 생산 덱은 여기서 재구성하지 않는다.
     result.players[1].storedTechnology=fort.technology; result.players[1].storedDeck=fort.deck;
     // 경로 조회에서도 동맹을 대칭으로 사용한다.
     for (int first=1;first<=kPlayerCount;++first)

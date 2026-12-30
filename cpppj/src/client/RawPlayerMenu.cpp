@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <bit>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawPlayerMenu 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Required.
 namespace {
 // 도달한 미연결 효과를 빈 목록/성공으로 바꾸지 않는다.
 template<class Function> const Function& Required(const Function& function) { if (!function) throw std::logic_error("실제 Player 메뉴 하위 미연결");return function; }

@@ -5,6 +5,7 @@ using System.Runtime.Versioning;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ModFiles, FileFailure, Locked 형식이 있다.
 namespace Netstorm.Client.Host.Modding;
 
 /// <summary>모드 폴더와 가져올 파일을 읽는 호스트 기능이다. 링크와 폴더 밖 경로를 거절하고 파일을 바꾸지 않는다.</summary>
@@ -151,6 +152,7 @@ public static class ModFiles
         [SupportedOSPlatform("windows")]
         private static Locked OpenWindows(string path, bool directory)
         {
+            // Windows 파일 열기에 쓰는 접근·공유·플래그 상수다.
             const uint genericRead = 0x80000000, listAndAttributes = 0x81, shareRead = 1, openExisting = 3, openReparsePoint = 0x00200000, backupSemantics = 0x02000000, sequentialScan = 0x08000000;
             SafeFileHandle handle = CreateFileW(Path.GetFullPath(path), directory ? listAndAttributes : genericRead, shareRead, 0, openExisting, openReparsePoint | (directory ? backupSemantics : sequentialScan), 0);
             if (handle.IsInvalid)

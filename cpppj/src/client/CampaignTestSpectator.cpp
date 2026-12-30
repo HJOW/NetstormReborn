@@ -9,6 +9,7 @@ namespace netstorm::client { // 관전 판단기 구현이다.
 namespace { // 이 파일에서만 쓰는 전역과 계산 도우미다.
 // 현재 미션의 판단기와 그 월드 식별 주소다. UberGump가 미션 설치 때 바꾸고 프레임 처리에서 읽는다.
 struct Current { std::shared_ptr<CampaignTestSpectator> spectator;const void* world{}; };
+// 현재 미션의 관전 판단기를 담는 프로세스 전역 저장소를 돌려준다.
 Current& Storage() { static Current current; return current; }
 // 두 월드 좌표 사이의 제곱 거리다.
 double DistanceSquared(float ax,float ay,float bx,float by) { const double dx=static_cast<double>(ax)-bx,dy=static_cast<double>(ay)-by;return dx*dx+dy*dy; }
@@ -76,6 +77,8 @@ std::optional<TestSpectatorFocus> CampaignTestSpectator::Observe(std::span<const
     current_=focus;movedAt_=now;return current_;
 }
 
+// 현재 미션의 관전 판단기와 그 판단기가 속한 월드를 등록한다.
 void SetCurrentTestSpectator(std::shared_ptr<CampaignTestSpectator> spectator,const void* world) { Storage()={std::move(spectator),world}; }
+// world가 등록된 월드와 같을 때만 관전 판단기를 돌려주고 아니면 nullptr이다.
 CampaignTestSpectator* CurrentTestSpectator(const void* world) { const auto& current=Storage();return current.spectator && world && current.world==world ? current.spectator.get() : nullptr; }
 }

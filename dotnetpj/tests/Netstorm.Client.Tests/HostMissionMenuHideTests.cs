@@ -6,6 +6,7 @@ using Netstorm.Client.Gump;
 using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostMissionMenuHideTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>미션 활성화 때 메인 메뉴 돌 버튼·배경을 그리지 않고 입력도 소비하지 않는다.</summary>

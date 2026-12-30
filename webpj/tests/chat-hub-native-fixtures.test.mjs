@@ -31,9 +31,11 @@ test('chat-input-recipients 원본 720행: 입력줄 대상 포함 검사가 현
     const input = { text: '' }; const node = { console: 77 };
     const hooks = {
         chat: () => node, base: () => node, recipient: context.recipient,
+        // 입력 토큰을 확인한 뒤 입력 문자열 바이트를 최대 127자 복사하는 장치이다.
         entry: { copyText: (token, bytes) => { assert.equal(token, 77); bytes.fill(0); for (let index = 0; index < input.text.length && index < 127; index += 1) bytes[index] = input.text.charCodeAt(index) & 0xff; return input.text.length; } },
     };
     const window = new ChatWindow(new ChatWindowState(), hooks); const failures = []; const counts = { contains: 0, subscriber: 0 };
+    // 원본 관측 행마다 입력줄의 대상 포함 검사를 재현해 결과를 모은다.
     for (const [index, row] of body.entries()) {
         assert.equal(row.length, 10, `행 ${index}`);
         const mode = Number(row[1]);
@@ -44,6 +46,7 @@ test('chat-input-recipients 원본 720행: 입력줄 대상 포함 검사가 현
             assert.equal(row[0], 'subscriber'); counts.subscriber += 1;
             // 원문 42f640 의 사슬: 조회가 실패하면 입력 복사를 먼저 하지 않는다. 기록은 0xa5 로 채우고 식별 초기화 뒤 Subscriber 한 DWORD 만 쓴다.
             const record = new Uint8Array(PLAYER_IDENTITY_RECORD_SIZE).fill(0xa5); RawPlayerIdentity.initialize(record, 0);
+            // Subscriber 값을 식별 기록의 4번 위치에 little endian 으로 쓴다.
             const subscriber = Number(row[5]) >>> 0; for (let at = 0; at < 4; at += 1) record[4 + at] = (subscriber >>> (8 * at)) & 0xff;
             result = Boolean(context.resolve(record)) && window.containsRecipient(1, recordName(record));
         }
@@ -60,11 +63,13 @@ test('chat-callbacks 원본 29행: 세 callback 의 반환은 모두 0 이고 �
     const { header, body } = rows('chat-callbacks-x86.tsv');
     assert.deepEqual(header, ['operation', 'current', 'file', 'valid', 'mutation', 'text', 'event', 'trace', 'finalCurrent', 'finalFile', 'result', 'instructions']);
     assert.equal(body.length, 29);
+    // 관측 행의 열 수와 반환값을 확인하며 종류별 행 수를 센다.
     const counts = {}; for (const row of body) { assert.equal(row.length, 12); counts[row[0]] = (counts[row[0]] ?? 0) + 1; assert.equal(row[10], '0', `${row[0]}/${row[4]} 반환`); }
     assert.deepEqual(counts, { clear: 10, log: 15, quit: 4 });
     // quit(0x42e520): 웹은 게임을 끝내지 않고 콘솔에 안내만 남기며 0 을 돌려준다(this 를 쓰지 않는 경로).
     const info = console.info; const logged = []; console.info = (...args) => logged.push(args.join(' '));
     try {
+        // quit 행 수만큼 종료 콜백을 불러 0 을 돌려주는지 확인한다.
         for (let count = 0; count < counts.quit; count += 1) assert.equal(ClientChatWindow.prototype.invokeChatCommand.call({}, 0x42e520), 0);
         // 원문 세 callback 밖의 값은 조용히 넘기지 않고 오류다.
         assert.throws(() => ClientChatWindow.prototype.invokeChatCommand.call({}, 0x42f590), /지원하지 않는 원문 callback/);

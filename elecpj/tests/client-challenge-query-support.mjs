@@ -34,6 +34,7 @@ export function clientChallengeQueryCase(name) {
             else{put(owner.participant(2),4,0x11223344);let body=new TextEncoder().encode('tcp,127.0.0.1:7000\0TAIL');if(name==='peer-empty')body=Uint8Array.of(0);if(name==='peer-no-nul')body=new TextEncoder().encode('ABCDEFG');if(name==='peer-overflow')body=Uint8Array.from([...Array(60).fill(65),0]);packet=packetFor(2,name==='peer-mismatch'?99:0x11223344,body);if(name==='peer-mismatch')packet=packet.slice(0,9);if(name==='peer-index-40'){packet=packet.slice(0,5);packet[4]=40;}if(name==='peer-overlap'){const alias=owner.bytes().subarray(0xb70+2*460+0x1a0-11,0xb70+2*460+0x1a0-11+64);alias.set(packet.subarray(0,10));alias.set([65,66,67,0],10);packet=alias;}}
             owner.receivePeerAddress(packet);result='void';
         }else if(name.startsWith('free-')){
+            // free- 사례의 참가 번호를 전투 기록에 써 넣고 빈 좌석 수를 구한다.
             if(name==='free-empty')owner.battle(0)[0]=0;if(name==='free-mixed'){const ids=[0,1,0,0xffffffff,2,0,39,0];for(let slot=0;slot<8;slot++)put(owner.battle(0),0x38+slot*4,ids[slot]);}result=String(owner.freeBattleSlots(name==='free-invalid'?10:0));
         }else{
             if(name==='bounds-mixed'||name==='bounds-switch')versions(owner);if(['bounds-inactive','bounds-switch','bounds-mutate','bounds-failure','bounds-no-assert'].includes(name))owner.battle(0)[0]=0;if(name==='bounds-peer-40')put(owner.battle(0),0x38,40);if(name==='bounds-peer-large')put(owner.battle(0),0x38,0xffffffff);

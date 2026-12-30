@@ -4,12 +4,14 @@
 #include <array> // 실제 중앙 X/Y의 두 float 저장소 형식이다.
 
 namespace netstorm::o { // Template 특수 배치와 metadata/State는 외곽 부모가 선택한다.
+// 중앙섬 생성이 읽는 전투 모드, 권한, 영역 번호 전역의 참조 묶음이다.
 struct CentralIslandGlobals {
     const bool& battle;const bool& boss; // 현재 전투 모드와 권한을 원문 위치에서 각각 읽는다.
     const std::uint32_t& terrainEnabled;const std::uint32_t& archipelago; //00540a2c/005c8bb0의 현재 두 DWORD다.
     std::array<float,2>& position; //00568afc/00568b00의 같은 장기 중심 X/Y다.
     const std::int32_t& unassignedTerritory; //00540a30의 현재 invalidRegion127이며 owner0과 구별한다.
 };
+// 중앙섬 생성의 진단 등에 쓰는 외부 함수 묶음이다.
 struct CentralIslandHooks {
     std::function<void(std::string_view,std::uint32_t)> assertion; // 원문 ea/eb/ec/ed 진단 뒤 복귀하면 현재 상태로 계속한다.
     std::function<ChunkRect(std::span<const std::uint8_t,6>)> placement; //00431ff0의 원점6/6과 현재 패턴 크기다.

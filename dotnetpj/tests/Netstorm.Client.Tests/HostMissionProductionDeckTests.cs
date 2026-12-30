@@ -8,6 +8,7 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Player;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostMissionProductionDeckTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>생산 덱 틀의 실제 8노드·예산 HELP·우클릭 메뉴를 같은 트리에서 대조한다.</summary>

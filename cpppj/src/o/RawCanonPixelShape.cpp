@@ -5,7 +5,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCanonPixelShape 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Difference.
 namespace {
 // 원본 frameCheck의 이중 프레임 플래그와 해제된 타입의 표식이다.
 constexpr std::uint32_t kDoubleFrames=0x440000;

@@ -12,13 +12,18 @@ import { fileURLToPath } from 'node:url';
 import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
 import { launchPackagedTest } from './packaged-test-session.mjs';
 
+// 이 도구의 상위 폴더(elecpj)와 그 패키지 기준의 require 함수를 준비한다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(path.join(root, 'package.json'));
+// webpj의 Playwright에서 Electron 실행기를, elecpj에서 옵션 파일 저장소를 불러온다.
 const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 if (!process.argv[2]) throw new Error('새 결과 폴더가 필요합니다.');
+// 결과 폴더, 사용자 폴더, 창 크기(기본 1920×1080)를 인자에서 정한다.
 const output = path.resolve(process.argv[2]), user = path.join(output, 'user'), [width, height] = (process.argv[3] || '1920x1080').split('x').map(Number);
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// 배포판 경로, cpppj 설정 검사 도구 경로, 사용자 폴더의 옵션 저장소를 준비한다.
 const packaged = process.env.NETSTORM_TEST_PACKAGE, oracle = process.env.NETSTORM_OPTIONS_ORACLE, options = new OptionsFileStore(user);
 options.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { language: 2, welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })); options.setDisplay(width, height, true); options.setUpscale(true); options.setEnhanced(true);
+// 배포판 여부, 오류, 종료 시간을 모으는 보고서와 앱 핸들이다.
 const report = { output, packaged: Boolean(packaged), errors: [], external: [], closeMilliseconds: [], ok: false }; let application = null;
 
 // 같은 사용자 폴더로 창을 띄우고 메인 메뉴까지 간다. 화면은 고정 시각(프레임마다 25ms)으로만 진행한다.
@@ -49,9 +54,11 @@ async function waitStage(page, name) {
     }
     throw new Error('스테이지 시작 시간 초과: ' + name);
 }
+// 지정한 이름의 스크린샷을 결과 폴더에 남기는 함수다.
 const shot = (page, name) => page.screenshot({ path: path.join(output, name + '.png') });
 
 try {
+    // 앱을 열고 향상된 에셋이 활성화될 때까지 최대 10초 기다린다.
     let page = await open(); for (let attempt = 0; attempt < 100 && !await page.evaluate(() => window.netstorm._presenter.output.enhanced.active); attempt += 1) await page.waitForTimeout(100);
     await click(page, '캠페인'); await shot(page, 'campaign'); await click(page, '뒤틀린 물결'); await shot(page, 'stages');
     await click(page, '1 첫 발소리'); await waitStage(page, 'KeepIsland1'); await click(page, '미션 시작'); await step(page, 40);
@@ -61,12 +68,15 @@ try {
     assert.equal(report.start.enhanced, true); assert.equal(report.start.sp, 1000); assert.match(report.start.text, /^웨이브 1\/10\n/u); assert.ok(report.start.top >= report.start.limit); await shot(page, 'top');
     // 개발 실행에서는 로컬 MCP 가 쓰는 조작으로 다리를 집어 하얀 다리 옆에 놓는다. 후보에는 가려진 구역의 칸이 없어야 한다.
     if (!packaged) {
+        // 로컬 MCP 조작 함수를 이름과 입력으로 호출한다.
         const agent = (name, input) => page.evaluate(([tool, value]) => window.netstormAgent[tool](value), [name, input]); report.mcp = { state: (await agent('netstorm_get_state')).state };
+        // World의 다리(TYPE 82) 객체 수를 세는 함수로, 배치 전 수를 기준으로 남긴다.
         const bridges = () => page.evaluate(() => window.netstorm._campaignWorld.session().world().objects().filter((row) => row.object.type === 82).length), before = await bridges();
         await agent('netstorm_input', { type: 'pointer', action: 'click', x: 20, y: 43 }); await step(page, 20);
         // 화면 위쪽(가려진 구역의 바로 아래)과 신전 옆에서 차례로 후보를 찾는다. 하얀 다리의 곧은 칸에는 옆으로 이을 면이 없어 위쪽 후보는 없을 수 있다.
         const at = async (y) => { const x = await page.evaluate(() => { const app = window.netstorm, pixels = app._clientGameplay.camera().snapshot().pixels; return Math.round(app._keepIslandPlan.stage.temple[0] * 16 - pixels.x); });
             await agent('netstorm_input', { type: 'pointer', action: 'move', x, y }); await step(page, 10); return agent('netstorm_placement_candidates', { radius: 24, limit: 200 }); };
+        // 가려진 구역 아래와 신전 옆 두 곳에서 다리 배치 후보를 조회한다.
         const upper = await at(30), lower = await at(330), rows = [...upper.candidates, ...lower.candidates]; report.mcp.candidates = [upper.candidates.length, lower.candidates.length, Math.min(...rows.map((row) => row.cellY))];
         assert.equal(upper.holding, true); assert.ok(lower.candidates.length > 0); assert.ok(rows.every((row) => row.cellY >= report.start.limit / 11));
         await agent('netstorm_input', { type: 'pointer', action: 'click', x: lower.candidates[0].x, y: lower.candidates[0].y }); await step(page, 40); report.mcp.placed = await bridges() - before; assert.ok(report.mcp.placed > 0); await shot(page, 'mcp-bridge');
@@ -93,6 +103,7 @@ try {
     await shot(page, 'enemies');
     // 모든 웨이브를 끝까지 진행한다. 카운트다운만 건너뛰고, 보이는 적은 실제 피해로 없앤다.
     for (let round = 0; round < 1200; round += 1) {
+        // 카운트다운을 건너뛰고 보이는 적에게 피해를 준 뒤 60프레임 진행해 웨이브 상태를 읽는다.
         const phase = await page.evaluate(() => { const app = window.netstorm, session = app._campaignWorld.session(), island = session.keepIsland(); island.startNow(); session.runScriptBody((owner) => { for (const sid of island.enemies) owner.developerDamage(sid, 1000000, 1, 0); }); app.stepFixedFrames(60); return island.waves.phase; });
         if (phase === 'won' || phase === 'lost') break;
     }
@@ -101,6 +112,7 @@ try {
     // 저장 파일에 완료 값이 있고, cpppj 의 저장 코드가 다시 저장해도 남는다.
     const cfg = path.join(user, 'Saves', 'options.cfg'), done = () => Object.entries(JSON.parse(new OptionsFileStore(user).getItem('netstorm.progress')).values).filter(([key]) => /^donekeepisland1$/iu.test(key)).map(([, value]) => value);
     assert.deepEqual(done(), ['1']);
+    // cpppj 도구로 options.cfg를 다시 저장해도 클리어 기록이 남는지 확인한다.
     if (oracle) { const resaved = path.join(output, 'cpp-resaved.cfg'); execFileSync(oracle, ['resave', cfg, resaved], { windowsHide: true, timeout: 60000 }); fs.copyFileSync(resaved, cfg); assert.deepEqual(done(), ['1']); report.cppResaved = true; }
     // 다시 시작하면 클리어 표시가 있고 둘째 스테이지가 열려 있다.
     page = await open(); await click(page, '캠페인'); await click(page, '뒤틀린 물결'); await shot(page, 'stages-after');

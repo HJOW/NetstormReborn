@@ -2,18 +2,22 @@ using System.Buffers.Binary;
 using System.Text;
 using Netstorm.Client.Gump;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 SaveFortNameTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>새 Fort 이름 확인·취소의 실제 원본 관측과 부분 쓰기를 비교한다.</summary>
 public sealed class SaveFortNameTests
 {
+    /// <summary>문자열의 Latin1 바이트를 소문자 16진 표기로 바꾼다.</summary>
     private static string Hex(string text) => Convert.ToHexString(Encoding.Latin1.GetBytes(text)).ToLowerInvariant();
 
+    /// <summary>저장 이름 확인과 취소 처리가 원본 x86 관측과 같은지 검사한다.</summary>
     [Fact]
     public void MatchesNativeConfirmAndCancel()
     {
         string path = Path.Combine(AppContext.BaseDirectory, "X86", "save-fort-name-x86.tsv");
         string[] rows = File.ReadAllLines(path).Where(x => x.Length != 0 && x[0] != '#').ToArray(); Assert.Equal(288, rows.Length);
+        // 관측 표의 행마다 헤더와 입력을 꾸며 확인 처리를 실행한다.
         foreach (string row in rows)
         {
             string[] col = row.Split('\t'); byte[] header = new byte[20];
@@ -34,6 +38,7 @@ public sealed class SaveFortNameTests
         }
     }
 
+    /// <summary>이름 변경이 실패해도 앞서 해제한 읽기 전용 표시는 유지되는지 검사한다.</summary>
     [Fact]
     public void NameChangeFailurePreservesPriorReadonlyClear()
     {
@@ -43,6 +48,7 @@ public sealed class SaveFortNameTests
         Assert.Equal(1u, SaveFortName.Cancel(1, null));
     }
 
+    /// <summary>파일 존재 확인 뒤의 현재 요새 모드를 읽는지 검사한다.</summary>
     [Fact]
     public void ReadsCurrentFortModeAfterExistenceCheck()
     {

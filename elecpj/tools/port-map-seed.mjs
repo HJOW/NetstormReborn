@@ -180,6 +180,7 @@ function main(argv) {
     console.log(summarize(current));
     // 차이 종류별로 해당 행을 한 줄씩 보고한다. (2026-12-01 WB04-E1506)
     for (const [kind, label] of [['missing', '원천에만 있음(--write 필요)'], ['extra', '원천에 없음(사람 확인)'], ['classChanged', '분류 변경(--write 필요)']]) {
+        // 차이 종류마다 해당하는 cpp 파일 경로를 한 줄씩 출력한다.
         for (const cpp of diff[kind]) console.log(`${label}\t${cpp}`);
     }
     const total = diff.missing.length + diff.extra.length + diff.classChanged.length;

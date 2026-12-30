@@ -118,6 +118,7 @@ export class Renderer {
             sprite.procedure.draw(pixels, pitch, this.#height, cut);
             return;
         }
+        // 지정 번호의 프레임이 특수 프레임이 아니면 해제해 화면 버퍼에 그리는 함수다.
         const draw = (number) => {
             const frame = sprite.database.frame(sprite.block, number);
             if (frame.special) return;
@@ -258,6 +259,7 @@ export class Renderer {
         return this.#cameraRedraw;
     }
 
+    // 배경을 다시 그려야 하는 상태인지 돌려준다.
     get backgroundRedraw() {
         return this.#backgroundRedraw;
     }
@@ -297,6 +299,7 @@ export class Renderer {
             if (!world) {
                 // 독립 표시의 합성은 추가 수집보다 먼저 배경을 복원한다(불투명 영역은 다시 지우지 않음).
                 if ((flags & OPAQUE) === 0) {
+                    // clip 영역의 각 행을 배경색으로 채워 이전 그림을 지운다.
                     for (let y = clip.top; y < clip.bottom; y += 1) pixels.fill(background, y * pitch + clip.left, y * pitch + clip.right);
                     drawLayerFor(pixels)?.cover(clip);
                 }

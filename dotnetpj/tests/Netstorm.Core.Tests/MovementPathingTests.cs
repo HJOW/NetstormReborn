@@ -3,6 +3,7 @@ using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 MovementPathingTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>수확 도중 경로 단절·우회·대기·복구를 실제 타입 속도와 다리 연결로 검사한다.</summary>
@@ -27,6 +28,7 @@ public sealed class MovementPathingTests
         int before = session.Player(1).StormPower;
         // 첫 결정 전달까지 진행하고 복구 이후의 이벤트를 모아 검사한다.
         var events = new List<SessionEvent>();
+        // 스톰 파워가 바뀔 때까지 최대 25초 분량을 진행하며 사건을 모은다.
         for (int tick = 0; tick < session.TicksPerSecond * 25 && session.Player(1).StormPower == before; tick++)
         {
             session.RunTicks(1);

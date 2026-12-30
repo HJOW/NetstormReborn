@@ -20,6 +20,7 @@ export async function chooseLobbyPort(){const socket=new RootSocketDevice();asse
 export function tcpPortOwnerPids(port){
     if(process.platform!=='win32')return null;
     const text=execFileSync('netstat',['-ano','-p','tcp'],{encoding:'utf8'}),pids=new Set(); // 각 줄: 프로토콜 로컬주소 외부주소 상태 PID
+    // netstat 출력에서 해당 포트를 수신 중인 프로세스 번호를 모은다.
     for(const line of text.split(/\r?\n/u)){const cells=line.trim().split(/\s+/u);if(cells.length>=5&&cells[0]==='TCP'&&cells[1].endsWith(':'+port)&&cells[3]==='LISTENING')pids.add(Number(cells[4]));}
     return [...pids];
 }

@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiBuildSearch 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Signed 등.
 namespace {
 constexpr double kWorkBudget=static_cast<double>(0.03F); //PE00501230의정확한double값0.029999999329447746이다.
 constexpr std::uint32_t kUnset=0xc61c4000U; //0040f660이쓰는미정x/y -10000.0f 비트다.

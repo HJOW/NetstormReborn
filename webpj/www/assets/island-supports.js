@@ -46,6 +46,7 @@ export function collectNoIslandObjects(layout, noIslandType = NO_ISLAND_TYPE) {
     // 청크 하나의 오브젝트에서 noIsland 만 월드 칸 좌표로 모은다.
     const collect = (chunkX, chunkY, chunk, territory) => {
         if (!chunk) return;
+        // 청크의 객체 중 받침 타입만 골라 월드 좌표와 소유자를 모은다.
         for (const object of chunk.objects) {
             if (object.type !== noIslandType) continue;
             found.push({ x: chunkX * 16 + object.cellX, y: chunkY * 16 + object.cellY, storedOwner: object.owner, storedFrame: object.frame, territory });
@@ -87,6 +88,7 @@ export function findSupports(objects) {
         let missing = 0;
         // 9칸을 행 우선으로 본다.
         for (let dy = 0; dy < SUPPORT_SIZE; dy += 1) {
+            // 받침 한 행의 칸을 왼쪽부터 확인한다.
             for (let dx = 0; dx < SUPPORT_SIZE; dx += 1) {
                 const key = (support.y + dy) * WORLD_CELLS + support.x + dx;
                 if (support.x + dx < WORLD_CELLS && support.y + dy < WORLD_CELLS && letters.get(key) === SUPPORT_ROWS[dy][dx]) covered.add(key);

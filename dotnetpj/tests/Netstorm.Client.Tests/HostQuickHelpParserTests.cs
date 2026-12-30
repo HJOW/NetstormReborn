@@ -27,6 +27,7 @@ public sealed class HostQuickHelpParserTests
         var firstParser = new HostQuickHelpParser(bodies, menu.Tree, new());
         var secondParser = new HostQuickHelpParser(bodies, menu.Tree, new());
         uint first = bodies.Create(), second = bodies.Create();
+        // 빠른 도움말 렌더링에 넣는 앵커와 링크가 있는 HTML 원문이다.
         const string source = "<a name=\"Top\">Hello <a href=\"#Target\">Go</a></a>";
         firstParser.Render(first, 0, "Top", false, source, new(), new(), new(), new());
         secondParser.Render(second, 0, "Top", false, source, new(), new(), new(), new());

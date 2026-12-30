@@ -23,6 +23,7 @@ const append = (trace, value) => (trace ? `${trace};${value}` : value);
 // 원문 this 와 같은 클라이언트 물리 SID 50 을 가진 풀이다(SID 50 까지 할당). (2026-11-15 WB04-E531)
 function makeScene() {
     const pool = new SidPool(24000, { server: true });
+    // SID 5~50을 차례로 확보해 대상 객체 슬롯을 만든다.
     for (let sid = 5; sid <= 50; sid += 1) assert.equal(pool.allocate(2), sid);
     return { pool, view: pool.allocated(50) };
 }
@@ -30,6 +31,7 @@ function makeScene() {
 test('SetOwner 명령: 원본 256행의 모드 단락·보관 SID·뒤늦은 Editor 조회·revision 감김이 같다', { skip: !commandRows && '원본 fixture 없음' }, () => {
     assert.equal(commandRows.length, 256);
     let count = 0;
+    // SetOwner 명령 관측 행마다 소유자 변경을 실행해 결과를 비교한다.
     for (const row of commandRows) {
         assert.equal(row.length, 8);
         const { pool, view } = makeScene();
@@ -72,6 +74,7 @@ test('SetOwner 명령: 원본 256행의 모드 단락·보관 SID·뒤늦은 Edi
 test('편집 좌클릭 후처리: 원본 256행의 보관 SID·뒤늦은 owner·다리 순환·효과 순서가 같다', { skip: !primaryRows && '원본 fixture 없음' }, () => {
     assert.equal(primaryRows.length, 256);
     let count = 0;
+    // Editor 주 선택 마무리 관측 행마다 상태를 구성해 대조한다.
     for (const row of primaryRows) {
         assert.equal(row.length, 9);
         const { pool, view } = makeScene();

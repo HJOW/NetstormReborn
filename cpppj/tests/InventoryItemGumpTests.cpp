@@ -6,6 +6,7 @@
 #include "client/TextGump.h"
 #include "client/GumpTree.h"
 
+// 이 파일 안에서만 쓰는 도우미다: ItemScene.
 namespace {
 using namespace netstorm::test::gumpraw;
 constexpr std::uint32_t kItem=0x12401000,kBorn=0x12404000; // 원본 관측과 같은 안정 토큰이다.
@@ -127,6 +128,7 @@ TEST_CASE(InventoryItemGump_ActualAssetsTreePixelsAndClick) {
         s.create.screenWidth=s.create.screenHeight=200;s.bases[42]={};s.factory.Construct(42,0,200,200,1);s.create.collection.root=42;s.item.form=0;
         GumpTreeState treeState;GumpTree* current{};GumpLifetime* currentLife{};GumpTreeHooks th;th.node=[&](auto token) { return s.Base(token); };th.redraw=[](auto,bool) {};th.push=[&](auto token) { current->Push(token); };th.kill=[&](auto token) { currentLife->Kill(token); };th.attach=[&](auto token,float x,float y,auto parent,auto mode) { current->Attach(token,x,y,parent,mode); };GumpTree tree(s.create,treeState,th);current=&tree;
         GumpLifetimeState ls;GumpLifetimeHooks lh;lh.node=th.node;lh.push=th.push;lh.deletingDestructor=[&](auto token,auto flags) { currentLife->DeleteScalar(token,flags); };lh.release=[&](auto token) { s.images.erase(token);s.texts.erase(token); };GumpLifetime life(s.create,ls,lh);currentLife=&life;
+        // 수명 관리자로 자식 비우기와 정리를 수행하고 부착·좌표 변환을 연결한다.
         const auto clear=[&](auto token) { while (s.Base(token)->child) life.Kill(s.Base(token)->child); };s.hooks.baseAttach=th.attach;s.hooks.attach=th.attach;s.hooks.clearChildren=clear;s.hooks.cleanup=[&] { life.Cleanup(); };s.hooks.local=[&](auto token,auto,auto x,auto y) { return s.collection->ScreenToLocal(token,{std::bit_cast<std::int32_t>(x),std::bit_cast<std::int32_t>(y)}); };
         s.hooks.allocate=[&](auto size) { CHECK(size==180);const auto token=kBorn+static_cast<std::uint32_t>(s.born.size())*256;s.born.emplace_back(token,size);s.images.emplace(token,ImageGumpNode{});return token; };
         std::vector<std::uint8_t> pixels(40000,255);GumpDrawState clip;SetGumpDrawClip(clip,{0,0,200,200});GumpPixelTarget target(pixels,200,200,clip);ColorMap colors{};ImageGumpHooks ih;ih.node=[&](auto token)->ImageGumpNode* { return s.images.contains(token) ? &s.images.at(token) : nullptr; };BindImageGumpAssets(ih,assets);ih.position=[&](auto token) { return s.collection->Position(token); };ImageGumpPixelTarget raster(target,assets,colors,[](auto)->ColorMap { throw std::logic_error("검사 현재색표 미연결"); });ih=raster.Hooks(std::move(ih));ImageGump image(s.create,s.factory,{s.owner,s.ownerMaps,s.shadow},ih);

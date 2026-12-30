@@ -56,9 +56,13 @@ function cell(coordinate) {
 
 // 사제 체력 좌표 모드이다: authority(00540bc4) 권한, 회복 허용 배열(Player+0x7c 의 0 아님), 실제 Client boss 를 빌리는 getter(sharedAuthority), 실제 Player 9 기록(playerRecords)이다. (2026-11-08 WB04-E62)
 export class PriestHitPointMode {
+    // 이 쪽이 조각 정리를 결정할 권한이 있는지 나타낸다.
     authority = true;
+    // 소유자별로 사제의 회복이 허용되는지 담는 표이다.
     recoveryAllowed = new Array(PLAYER_COUNT + 1).fill(false);
+    // 공유 저장소의 권한 값을 빌려 읽는 값이며 없으면 null 이다.
     sharedAuthority = null;
+    // HP 전환 때 읽는 Player 기록 바이트이다.
     playerRecords = new Uint8Array(0);
 
     // HP·중립 회복의 원문 조회 위치에서 현재 권한을 읽는다. (2026-11-08 WB04-E62)
@@ -160,6 +164,7 @@ export class RawPriestState {
         // 원본 setter 폭 밖의 stale 바이트는 그대로 보존한다.
         const write = (hp) => {
             const target = this.#pool.allocated(sid);
+            // HP 값을 DWORD 4바이트로 객체의 HP 위치에 쓴다.
             for (let index = 0; index < 4; index += 1) target[HP_OFFSET + index] = (hp >>> (8 * index)) & 0xff;
         };
         write(value);
@@ -181,6 +186,7 @@ export class RawPriestState {
                 const coordinate = floatOf(readDword(target, offset));
                 if (!Number.isFinite(coordinate) || coordinate < 0 || coordinate >= WORLD_CELLS) throw new RangeError('사제 HP 전환 좌표 범위 오류');
                 const bits = bitsOf(Math.trunc(coordinate + SNAP_BIAS));
+                // 좌표 비트를 객체의 offset 위치에 4바이트로 쓴다.
                 for (let index = 0; index < 4; index += 1) target[offset + index] = (bits >>> (8 * index)) & 0xff;
             }
         }

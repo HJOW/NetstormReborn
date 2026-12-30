@@ -8,6 +8,7 @@ using Netstorm.Client.Input;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ClientHostGame 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 실제 월드 우클릭 Pick 관문과 열기다. 2026-12-14 R6-G5c1에서 추가했다.
@@ -62,7 +63,7 @@ public sealed partial class ClientHostGame
     /// <param name="sid">열 대상 객체 SID다.</param>
     /// <param name="evt">이번 입력 사건이다.</param>
     /// <returns>cpp 원문 가상+ac의 실제 반환값이다. 메뉴를 열면 비영이다.</returns>
-    /// <remarks>사용법은 우클릭 Pick 뒤에 호출한다. 원문 `UberGump::OpenObjectMenu`(1575행)의 실제 객체 확인과 `CampaignObjectMenuClient::Open`의 슬롯 분배·`RawObjectMenuOpen`의 공통 열기·위치·음향을 같은 DN 장치에 연결한다. 근거: cpppj src/client/UberGump.cpp 1575행·src/client/CampaignObjectMenuClient.cpp 128~142행·src/client/RawObjectMenuOpen.cpp 9~12행이다. 파생 항목 작성은 c2b-1에서 잇는다(사제·운반체·공장 체인은 c2b-2). 2026-12-14 R6-G5c2a에서 추가했다.</remarks>
+    /// <remarks>사용법은 우클릭 Pick 뒤에 호출한다. 원문 `UberGump::OpenObjectMenu`(1575행)의 실제 객체 확인과 `CampaignObjectMenuClient::Open`의 슬롯 분배·`RawObjectMenuOpen`의 공통 열기·위치·음향을 같은 DN 장치에 연결한다. 근거: cpppj src/client/UberGump.cpp 1575행·src/client/CampaignObjectMenuClient.cpp 128~142행·src/client/RawObjectMenuOpen.cpp 9~12행이다. 2026-12-14 R6-G5c2a에서 추가했다.</remarks>
     public uint OpenNativeWorldObjectMenu(HostSession session, int sid, InputEvent evt)
     {
         ArgumentNullException.ThrowIfNull(session);
@@ -83,6 +84,7 @@ public sealed partial class ClientHostGame
         var definitions = (storage.Source() as IRawSurfaceSpellAssetSource)?.Definitions
             ?? throw new InvalidOperationException("월드 객체 메뉴의 실제 TYPE 정의 없음");
         var types = storage.Types;
+        // 원문 바이트 문자열을 해독해 현재 언어로 번역한다.
         string TranslateBytes(string value) => TranslateNativeChatText(ExtendedText.DecodeDisplayText(Encoding.Latin1.GetBytes(value)));
         // 원문 객체·운반체·사제·공장 메뉴는 서식 키를 먼저 현재 언어로 번역한 뒤 인자를 채운다. 2026-12-22 DN-OPTTR-1-02에서 추가했다.
         string FormatMenu(string pattern, IReadOnlyList<PriestMenuArgument> arguments) => PlayerMenuText.Format(TranslateBytes(pattern), arguments);

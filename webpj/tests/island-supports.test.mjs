@@ -49,6 +49,7 @@ test('타입 번호와 발자국 상수가 실제 타입 표와 같다', () => {
     assert.equal(property('foot_y'), SUPPORT_SIZE);
     // noIsland 의 클러스터에 받침 글자 9개(F C G B A D I E H)가 `P` 변형 번호 1 로 모두 있다.
     const noIsland = table.definitions[NO_ISLAND_TYPE - 70];
+    // 받침 글자 9개가 noIsland 클러스터에 모두 있는지 확인한다.
     for (const letter of SUPPORT_ROWS.join('')) {
         assert.ok(noIsland.clusters.some((cluster) => cluster.code.side === letter.charCodeAt(0) && cluster.code.variant === 0x50 && cluster.code.number === 1), `noIsland ${letter}01`);
     }
@@ -139,6 +140,7 @@ test('collectNoIslandObjects: Chaff 의 청크 다음 영역 순서로 월드 �
 
 // 원본 `.fort` 465개의 { source, 결과 } 이다(처음 부를 때 한 번만 만들고 재사용한다). 저장소 자산이 없으면 null 이다. (2026-11-02 WB03-Y)
 let resultCache;
+// 원본 .fort 전체의 받침 찾기 결과를 한 번만 계산해 돌려준다.
 function allSupports() {
     if (resultCache === undefined) {
         const forts = loadOriginalForts(archive);
@@ -160,6 +162,7 @@ test('원본 .fort 465개: 칸 수·받침 수·불완전한 받침·겹친 오�
         assert.ok(row, `기대값 줄이 없다: ${source}`);
         const lines = result.supports.map((support) => `${support.x},${support.y},${support.owner === null ? 'none' : support.owner},${support.missing}`);
         const owners = new Map();
+        // 받침을 소유자별로 세어 기대 개수와 비교할 수 있게 한다.
         for (const support of result.supports) {
             const key = support.owner === null ? 'none' : String(support.owner);
             owners.set(key, (owners.get(key) ?? 0) + 1);

@@ -2,6 +2,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostTerrainInputsTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 호스트 세션이 지형 생성 입력 15종의 세션 소유 결선을 원본 기본값으로 묶는지 검사한다.

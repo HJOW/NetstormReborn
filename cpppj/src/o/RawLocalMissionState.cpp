@@ -6,7 +6,9 @@
 #include <limits>
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawLocalMissionState 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, TruncateDword, Read 등.
 namespace {
 // 선택된실제소비자가없으면앞선원문쓰기만보존하고중단한다.
 template<class Function> const Function& Need(const Function& function,const char* text) { if (!function) throw std::logic_error(text);return function; }

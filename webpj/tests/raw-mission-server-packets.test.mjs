@@ -17,18 +17,23 @@ const ROWS = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'missio
 
 // 바이트를 소문자 16진 문자열로, 16진 문자열을 바이트열로 바꾼다. (2026-11-11 WB04-E315)
 const hex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+// 16진 문자열을 두 글자씩 끊어 바이트 배열로 복원한다.
 const unhex = (text) => Uint8Array.from(text.match(/../g) ?? [], (pair) => Number.parseInt(pair, 16));
+// 문자열의 문자 코드를 16진 문자열로 바꾼다.
 const textHex = (text) => hex(Array.from(text, (char) => char.charCodeAt(0)));
 
 // little endian DWORD 를 읽고 쓴다. (2026-11-11 WB04-E315)
 const get = (bytes, offset, width = 4) => { let value = 0; for (let index = 0; index < width; index += 1) value |= bytes[offset + index] << (8 * index); return value >>> 0; };
+// bytes 의 offset 위치에 32비트 값을 little endian 으로 쓴다.
 function put(bytes, offset, value) {
+    // 낮은 바이트부터 4바이트를 차례로 써 넣는다.
     for (let index = 0; index < 4; index += 1) bytes[offset + index] = (value >>> (8 * index)) & 0xff;
 }
 
 // 원본에 공급한 명시 Player9 입력만 만들며 송신/정제 결과를 계산하지 않는다: 전체 stale 바이트를 native 와 같은 패턴으로 채운다. (2026-11-11 WB04-E315)
 function serverInput(owner, name, flags) {
     const bytes = new Uint8Array(1620);
+    // 서버 Player 1620바이트를 위치별로 다른 값으로 채운다.
     for (let index = 0; index < bytes.length; index += 1) bytes[index] = (index * 37 + 11) & 0xff;
     const offset = owner * 180;
     bytes.fill(0, offset + 12, offset + 12 + 32);

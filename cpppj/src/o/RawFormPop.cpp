@@ -7,6 +7,7 @@ template<class F> const F& NeedFormPop(const F& value) { if (!value) throw std::
 std::span<std::uint8_t> FormPopRaw(SidPool& pool,Sid sid) { const auto raw=pool.Slot(sid);return {const_cast<std::uint8_t*>(raw.data()),raw.size()}; } // 진단 후 free/dead/예약 슬롯도 물리 범위 안에서 접근한다.
 std::uint32_t FormPopTable(std::span<const std::uint8_t> raw) { return std::uint32_t(raw[0])|(std::uint32_t(raw[1])<<8)|(std::uint32_t(raw[2])<<16)|(std::uint32_t(raw[3])<<24); } // 깊이 증가 뒤 현재 VT DWORD다.
 }
+// Form의 공통 Pop을 수행하면서 유효성 진단을 거치고 void와 전송 비트를 갱신한다.
 void PopCommonForm(SidPool& pool,Sid form,std::uint32_t flags,const FormPopHooks& hooks) {
     const bool patch=pool.Edition()==OriginalEdition::Patch1078;
     const auto assertion=[&](std::string_view expression,std::uint32_t patchLine,std::uint32_t cdLine) { NeedFormPop(hooks.assertion)(expression,patch ? "\\Ns\\O\\Squid.cpp" : "\\ns\\o\\Squid.cpp",patch ? patchLine : cdLine); }; // 정상 복귀 뒤 원문 현재값을 다시 읽는다.

@@ -157,6 +157,7 @@ export async function compareScenario(oracleDir, data, scenario, { diffDir = nul
     for (const [label, text] of Object.entries(web.reports)) {
         const cpp = cppReport.get(label) ?? new Map();
         const webFields = parseWebReport(text);
+        // 비교 대상 보고서 항목마다 cpp·web·기대 값을 모은다.
         for (const key of COMPARED_REPORT_KEYS) reports.push({ label, key, cpp: cpp.get(key) ?? null, web: webFields.get(key) ?? null, expected: expected[label]?.report?.[key] ?? null });
     }
     return { id: scenario.id, snapshots, reports };
@@ -193,10 +194,13 @@ async function main(argv) {
     // 고른 시나리오를 차례로 비교한다.
     for (const scenario of data.scenarios.filter((entry) => !only || entry.id === only)) {
         const comparison = await compareScenario(oracleDir, data, scenario, { diffDir, historicalTitleSize: argv.includes('--historical-title-size') });
+        // 그림 비교 결과의 구역별 픽셀 차이를 출력한다.
         for (const { name, result } of comparison.snapshots) console.log(`${scenario.id}/${name}\t전체 ${result.total}\t구름 ${result.background}\t영역 밖 ${result.outside}\t${JSON.stringify(result.outsideBox)}\t영역 ${JSON.stringify(result.regions)}`);
+        // cpp 와 web 값이 다른 보고 항목을 출력한다.
         for (const row of comparison.reports) if (row.cpp !== row.web) console.log(`${scenario.id}/${row.label}\t보고 ${row.key}\tcpp=${JSON.stringify(row.cpp)}\tweb=${JSON.stringify(row.web)}`);
         const problems = judge(comparison);
         failed += problems.length;
+        // 판정 실패 내용을 한 줄씩 출력한다.
         for (const problem of problems) console.log(`판정 실패\t${problem}`);
     }
     console.log(failed === 0 ? '모든 비교가 기록과 일치' : `기록과 다른 비교 ${failed}건`);

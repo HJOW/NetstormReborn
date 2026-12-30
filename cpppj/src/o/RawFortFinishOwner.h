@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawFortObjectLoad.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortFinishOwnerState, FortRandomRectangle, FortRandomPlaceRequest 등 형식이 있다.
 namespace netstorm::o {
 // 최초 진입만 읽는 모드/기본 지역과 반복 생성 때마다 읽는 현재 타입 전역이다.
 struct FortFinishOwnerState {

@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawAiObjectNotice.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiWorldRegistrationHooks, RawAiWorldRegistration 형식이 있다.
 namespace netstorm::o {
 // 원본 중심점·로그·유효 표면 진단만 실제 세계에 요청한다.
 struct AiWorldRegistrationHooks {

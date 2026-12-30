@@ -4,15 +4,18 @@
 #include <sstream>
 #include <iomanip>
 
+// 이 파일 안에서만 쓰는 도우미다: MoveBytes.
 namespace {
 using namespace netstorm::test::construction;
 using namespace netstorm::client;
+// 16진 문자열을 바이트 목록으로 바꿔 돌려준다.
 std::vector<std::uint8_t> MoveBytes(const std::string& text) {
     std::vector<std::uint8_t> result;
     for (std::size_t index=0;index<text.size();index+=2) result.push_back(static_cast<std::uint8_t>(std::stoul(text.substr(index,2),nullptr,16))); // 원문 입력/기대 바이트만 해독한다.
     return result;
 } // NUL/공백을 포함하는 인자를 탭 구분자와 분리한다.
 }
+// 원본 73개 입력으로 이동 대화상자의 노드와 Push 순서를 대조한다.
 TEST_CASE(MoveDialog_Original73InputsAndPushOrder) {
     std::size_t count{};
     for (const auto& row:LoadFixture(NETSTORM_MOVE_DIALOG_FIXTURE).rows) { // 문자열·화면·창치수·현재포인터변경을독립원문과대조한다.

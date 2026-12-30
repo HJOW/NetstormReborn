@@ -144,6 +144,7 @@ export class ElectronCompositeMissionTransport {
     // 명시 최종 Client 반납이다. World 인계에서는 이 메서드 대신 등록 대여만 detach하고 같은 coordinator를 재사용한다.
     dispose() {
         if(this.#disposal)return this.#disposal;if(this.#polling||this.connectionCallbackActive())throw new Error('복합 callback/Poll 중 최종 owner 반납 금지');this.#disposed=true;const owners=[this.#internal,this.#editor,this.#tcp,this.#udp].filter(Boolean),closing=owners.map((owner)=>Promise.resolve().then(()=>owner.dispose()));
+        // 내부 owner들의 반납과 대기 중인 작업이 끝난 뒤 참조를 비우고 첫 실패를 던진다.
         this.#disposal=(async()=>{const results=await Promise.allSettled(closing);while(this.#pending.size)await Promise.allSettled([...this.#pending]);this.#internal=this.#editor=this.#tcp=this.#udp=null;this.#globalsLifetime=this.#inheritedNetwork=this.#metaSource=this.#hooks=this.#players=null;const failed=results.find((result)=>result.status==='rejected');if(failed)throw failed.reason;})();return this.#disposal;
     }
 }

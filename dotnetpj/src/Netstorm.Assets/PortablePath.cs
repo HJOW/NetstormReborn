@@ -1,3 +1,4 @@
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 PortablePath 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>원본의 역슬래시·대소문자 무시 경로를 대소문자를 구분하는 파일 시스템에서 실제 경로로 바꾼다.</summary>

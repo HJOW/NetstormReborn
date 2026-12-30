@@ -4,6 +4,7 @@
 #include <functional>
 #include <span>
 #include <string_view>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DataManagerSelectionAssertion, DataManagerSelectionHooks 형식이 있다.
 namespace netstorm::o {
 // 원본 진단 두 종류는 진단 뒤 현재 포인터를 다시 읽는 지점도 구분한다.
 enum class DataManagerSelectionAssertion { MissingCurrent,EmptyRead };

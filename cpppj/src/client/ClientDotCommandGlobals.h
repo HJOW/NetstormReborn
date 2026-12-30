@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <span>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientDotCommandGlobals 형식이 있다.
 namespace netstorm::client {
 // 최초 say 슬롯과 count1은 PE 정적 데이터이며 Chat 초기화 때 빈 표로 다시 만들지 않는다.
 class ClientDotCommandGlobals {

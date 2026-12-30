@@ -8,7 +8,9 @@
 #include <string>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MissileFields, RawMissile, Missile 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Layout.
 namespace {
 // 원본 Baseprocess와 판본 공통 발사/표적/코너 필드의 위치다.
 constexpr std::size_t kForm=4,kParent=8,kRicochet=12,kPassed=16,kFiring=20,kTarget=24,kCorner=28;
@@ -33,17 +35,21 @@ void Put(std::span<std::uint8_t> bytes,std::size_t offset,std::uint32_t value,st
 }
 // 원본 float32 좌표와 double 시각의 비트를 그대로 읽는다.
 float Float(std::span<const std::uint8_t> bytes,std::size_t offset) { return std::bit_cast<float>(Read(bytes,offset)); }
+// raw 바이트의 offset에서 double 값을 비트 그대로 읽는다.
 double Double(std::span<const std::uint8_t> bytes,std::size_t offset) { return std::bit_cast<double>(static_cast<std::uint64_t>(Read(bytes,offset))|(static_cast<std::uint64_t>(Read(bytes,offset+4))<<32)); }
 // 원본 float/double 저장 폭을 명시한다.
 void PutFloat(std::span<std::uint8_t> bytes,std::size_t offset,float value) { Put(bytes,offset,std::bit_cast<std::uint32_t>(value)); }
+// double 값을 두 DWORD로 나눠 offset에 써넣는다.
 void PutDouble(std::span<std::uint8_t> bytes,std::size_t offset,double value) { const auto bits=std::bit_cast<std::uint64_t>(value);Put(bytes,offset,static_cast<std::uint32_t>(bits));Put(bytes,offset+4,static_cast<std::uint32_t>(bits>>32)); }
 // 정상 BoardCoord의 유효 범위와 clamp을 원본 경계로 적용한다.
 bool Valid(std::array<float,2> point) { return point[0]>0 && point[1]>0 && point[0]<256 && point[1]<256; }
+// 좌표를 게임판 범위(1~255) 안으로 잘라 돌려준다.
 std::array<float,2> Clamp(std::array<float,2> point) { return {std::clamp(point[0],1.0f,255.0f),std::clamp(point[1],1.0f,255.0f)}; }
 // 원본 Distance의 정상 유한 좌표 Euclidean 길이다.
 double Distance(std::array<float,2> first,std::array<float,2> second) { const double dx=static_cast<double>(first[0])-second[0],dy=static_cast<double>(first[1])-second[1];return std::sqrt(dx*dx+dy*dy); }
 // 현재 raw 좌표 쌍을 조회/저장한다.
 std::array<float,2> Point(std::span<const std::uint8_t> bytes,std::size_t offset) { return {Float(bytes,offset),Float(bytes,offset+4)}; }
+// x, y 두 float 좌표를 offset에 차례로 써넣는다.
 void PutPoint(std::span<std::uint8_t> bytes,std::size_t offset,std::array<float,2> point) { PutFloat(bytes,offset,point[0]);PutFloat(bytes,offset+4,point[1]); }
 // 실제 __ftol의64비트 절삭 뒤 하위 DWORD를 보존한다. 비유한/넘침은 원본 정수 불확정값의 하위0이다.
 std::int32_t DamageInteger(float value) {

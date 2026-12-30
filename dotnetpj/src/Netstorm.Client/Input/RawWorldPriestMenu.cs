@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using Netstorm.Client.Gump;
 using Netstorm.Core.Original;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 WorldPriestMenuState, WorldPriestMenuHooks, RawWorldPriestMenu 형식이 있다.
 namespace Netstorm.Client.Input;
 
 /// <summary>원문의 mutable 타입·명령·모드 전역이다. 기본값은 보호 PE의 초기 DWORD이며 매 사용 시 재조회한다.</summary>
@@ -145,6 +146,7 @@ public sealed class RawWorldPriestMenu
     private static uint Read(ReadOnlySpan<byte> raw, int offset, int width = 4)
     {
         uint result = 0;
+        // width바이트를 리틀 엔디언으로 합쳐 값을 만든다.
         for (int index = 0; index < width; index++) result |= (uint)raw[offset + index] << (8 * index);
         return result;
     }
@@ -184,6 +186,7 @@ public sealed class RawWorldPriestMenu
         uint technology = Need(_hooks.CurrentTechnology)();
         if (technology == 0 || technology >= (uint)_pool.Capacity) throw new ArgumentOutOfRangeException(nameof(technology), "사제 메뉴 현재 기술 SID 오류");
         var finder = new RawContainedFinder(_pool, _contained);
+        // 현재 기술 객체에 담긴 기술 항목을 돌며 테마를 확인한다.
         for (int sid = finder.Begin(unchecked((int)technology)); sid != 0; sid = finder.Next())
         {
             ReadOnlySpan<byte> raw = Raw(sid);
@@ -239,10 +242,12 @@ public sealed class RawWorldPriestMenu
         Need(_hooks.BeginFancy)(); Need(_hooks.Title)(Format("Construct Building\n"));
         uint owner = raw[34]; bool templePresent = Player(owner, 0x7c) != 0 || Player(owner, 0x84) != 0;
         Need(_hooks.BeginVertical)();
+        // 신전 타입마다 건설 메뉴 항목을 추가한다.
         foreach (uint temple in _state.Temples) AddBuild(temple, templePresent, priest, true);
         string templeLabel = Format("%sTemple", templePresent ? "~x" : "");
         uint templeMenu = Need(_hooks.TakeMenu)(); Need(_hooks.Submenu)(templeLabel, templeMenu, !templePresent);
         bool workshopAllowed = false;
+        // 허용된 워크샾이 하나라도 있는지 확인한다.
         foreach (uint workshop in _state.Workshops) if (Need(_hooks.Allowed)(workshop)) { workshopAllowed = true; break; }
         if (workshopAllowed && (WorkshopMode() || _state.Special || Editor()))
         {

@@ -12,6 +12,7 @@
 #include <string>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Split, Hex, Input 등.
 namespace {
 // 원본 관찰 도구와 같은 초기 풀 크기 및 두 판본의 저장 사례 수다.
 constexpr std::uint32_t kCapacity=32768,kCasesPerEdition=300;

@@ -4,6 +4,7 @@
 #include "o/RawBridgeConnect.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IslandPostPopState, IslandPostPopHooks, RawIslandPostPop 형식이 있다.
 namespace netstorm::o {
 // noIsland의 실제 가상 표 주소 기록값. 호스트에서 역참조하지 않는다.
 inline constexpr std::uint32_t kPatchNoIslandVtable = 0x00506f08, kCdNoIslandVtable = 0x00506ad0;
@@ -26,7 +27,7 @@ struct IslandPostPopHooks {
     std::function<void(bool,bool,bool)> incompleteSupport; // 표면 칸/받침/종유석 누락 시 원본의 진단·assert 경계. 이미 수행한 소유자 효과는 유지한다.
     std::function<void(std::string_view,std::string_view,std::uint32_t)> assertion; // PATCH의 원문 식/파일/줄을 전달하며 정상 복귀 뒤 현재 물리로 계속한다.
     std::function<void(std::string_view)> detail; // PATCH 받침 진단의 현재 문자열을 실제 Client 상세 소유자에 복사한다. 생략한 독립 기존 입력은 incompleteSupport를 쓴다.
-    std::function<std::uint32_t()> typeWas; //0054d4e4의 현재 DWORD이며 생략한 독립 입력은 최초 BSS0이다. MP 수신 writer 연결은 별도 잔여다.
+    std::function<std::uint32_t()> typeWas; //0054d4e4의 현재 DWORD이며 생략한 독립 입력은 최초 BSS0이다.
 };
 // noIsland postPop(004423b0 / CD 004d2790)과 3×3 받침 소유자 전파(0044bd20 / CD 00461f00)를 복원한다.
 class RawIslandPostPop {

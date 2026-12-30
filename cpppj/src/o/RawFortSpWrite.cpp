@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 WriteFortSp 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Range, Read 등.
 namespace {
 constexpr double kSigned64Limit=9223372036854775808.0; //masked_ftol의signed64변환한계이며float32는double로정확히옮겨진다.
 // 실제선택한하위만그위치에서요구한다.

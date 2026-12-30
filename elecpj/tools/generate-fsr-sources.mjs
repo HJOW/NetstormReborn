@@ -20,12 +20,14 @@ function replaceOnce(source, before, after) {
 
 // Git 줄바꿈 설정과 관계없이 고지와 코드를 같은 LF 문자열로 만든다.
 function readHeader(name) { return fs.readFileSync(path.join(directory, name), 'utf8').replace(/\r\n/gu, '\n'); }
+// 줄바꿈을 LF로 맞춘 FidelityFX 공통 헤더와 FSR1 헤더 원문이다.
 let common = readHeader('ffx_a.h'), fsr = readHeader('ffx_fsr1.h');
 common = replaceOnce(common, 'return bitfieldExtract(src,ASU1(off),ASU1(bits));', 'AU1 mask=bits>=32u?0xffffffffu:((1u<<bits)-1u);return (src>>off)&mask;');
 common = replaceOnce(common, 'return bitfieldInsert(src,ins,0,ASU1(bits));', 'AU1 mask=bits>=32u?0xffffffffu:((1u<<bits)-1u);return (ins&mask)|(src&(~mask));');
 fsr = replaceOnce(fsr, 'con3[2]=con3[3]=0;', 'con3[2]=con3[3]=0u;');
 fsr = replaceOnce(fsr, 'con[2]=0;', 'con[2]=0u;');
 fsr = replaceOnce(fsr, 'con[3]=0;', 'con[3]=0u;');
+// 변환한 두 셰이더 헤더를 내보내는 자동 생성 모듈의 내용이다.
 const generated = '// 자동 생성: node elecpj/tools/generate-fsr-sources.mjs. 원본 헤더 안의 저작권과 라이선스를 그대로 포함한다.\n' +
     '// WebGL2에서 사용하는 AMD 셰이더 공통 헤더다.\nexport const FSR_COMMON = ' + JSON.stringify(common) + ';\n' +
     '// WebGL2에서 사용하는 AMD FSR 1.0 헤더다.\nexport const FSR_CORE = ' + JSON.stringify(fsr) + ';\n';

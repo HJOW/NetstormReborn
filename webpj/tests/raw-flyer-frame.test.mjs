@@ -36,6 +36,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 결과를 계산하지 않고 Native 와 같은 raw 입력과 큰 효과의 변경 입력만 공급하는 장면이다(cpppj FlyerFrameScene). (2026-11-13 WB04-E355)
 class FlyerFrameScene {
+    // SID 풀·타입·상세·스탬프 표를 만들고 입력에 맞춰 비행 제어 장면을 준비한다.
     constructor(kind, input) {
         this.pool = new SidPool(24000, { server: false });
         this.types = Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0 }));
@@ -199,6 +200,7 @@ class FlyerFrameScene {
 
     // Native 의 명시 경계 인수/변경 입력만 공급하며 제품 제어 결과를 계산하지 않는다. (2026-11-13 WB04-E355)
     hooks() {
+        // 갱신 콜백 중 입력 필드와 시각을 바꾸는 변이 효과를 만든다.
         const mutateRefresh = () => {
             if (this.mutation === 4) {
                 put(this.fields.bytes, 12, 60, 2);
@@ -435,6 +437,7 @@ test('FlyerFrame: TYPE/보충 표는 만들 때 사본이라 만든 뒤 입력 �
     const changed = new FlyerFrameScene('F', input);
     // 만든 뒤 입력 표를 모두 바꾼다(발자국 50·사거리 0·소리 0).
     for (const type of changed.types) { type.footX = 50; type.footY = 50; }
+    // 상세 표의 사거리와 소리를 모두 0 으로 바꿔 생성 뒤 표 변경이 영향 없는지 본다.
     for (const detail of changed.details) { detail.range = 0; detail.sound = 0; }
     changed.body.baseFrame(changed.fields);
     assert.equal(hex(changed.fields.bytes), hex(baseline.fields.bytes));
@@ -467,6 +470,7 @@ test('FlyerFrame 이동: 이전 좌표가 정수 범위 밖이면 Unpop·프레�
 });
 
 test('FlyerFrame 맨 오 워 프레임: 다음 프레임은 부호 있는 나머지(−0 은 0)이고 0 나눗셈·INT_MIN/−1 은 거부한다', () => {
+    // 프레임 비트와 런 수를 정해 맨 오 워의 다음 프레임 계산을 실행한다.
     const run = (frameBits, count) => {
         const scene = new FlyerFrameScene('A', '0,0,0,0,0,0'.split(','));
         put(scene.pool.allocated(50), 36, frameBits);
@@ -502,6 +506,7 @@ const BASE_INPUT = ['0', '1', '1', '0', '0', '0', '0', '0', '1', '0', '0', '0', 
 // 기본 입력에서 호출자가 지정한 칸(색인 → 값)만 바꾼 제어 장면을 만든다. (2026-11-13 WB04-E355)
 function frameScene(overrides = {}) {
     const input = BASE_INPUT.slice();
+    // 기본 입력 중 지정한 색인의 값만 바꿔 장면 조건을 만든다.
     for (const [index, value] of Object.entries(overrides)) input[Number(index)] = String(value);
     return new FlyerFrameScene('F', input);
 }
@@ -523,6 +528,7 @@ function timeOf(scene, at) {
 }
 
 test('FlyerFrame 초기화: 전용 표별로 갈린다 — 맨 오 워는 수명 타이머, 그 밖은 공격·착륙 0 과 표식만, 훨리기그는 sunInitialize 만', () => {
+    // 가상 표를 지정해 초기화한 뒤 수명·공격 타이머에 쓰인 값을 확인하는 함수이다.
     const probe = (table) => {
         const scene = frameScene({ 8: 0 });
         put(scene.fields.bytes, 0, table);
@@ -555,6 +561,7 @@ test('FlyerFrame 초기화: 전용 표별로 갈린다 — 맨 오 워는 수명
 });
 
 test('FlyerFrame 수명: 맨 오 워 wrapper 는 초기화 전이면 수명 타이머를 먼저 쓴 뒤 boss 일 때만 수명/정지로 삭제한다', () => {
+    // 초기화 여부·수명·boss 조건을 정해 맨 오 워 프레임을 실행한다.
     const run = ({ initialized, lifetime, boss, flag = 0 }) => {
         const scene = frameScene({ 2: boss ? 1 : 0, 8: initialized });
         scene.timeAt(104, lifetime);
@@ -676,6 +683,7 @@ test('FlyerFrame 위치 검사: 0 이하·256 이상·NaN 은 유효하지 않�
 });
 
 test('FlyerFrame 이동: 표적 위치는 1..255 로 자른 뒤 쓰고(NaN 은 1) NaN 속도에서는 비율 1 로 그 위치에 닿는다', () => {
+    // NaN 속도에서 표적 좌표 x·y 로 이동시켜 최종 위치를 얻는 함수이다.
     const popAt = (x, y) => {
         const scene = frameScene({ 5: 60, 7: 3 });
         put(scene.fields.bytes, 16, 0x7fc00000);
@@ -764,6 +772,7 @@ test('FlyerFrame 이동: 위치 변화는 두 좌표를 모두 비교하고 칸 
 });
 
 test('FlyerFrame 홈 통지: 더스트 데빌·빈 홈·범위 밖 홈은 생략하고 살아 있는 홈(free/dead 아님)만 가상 34 를 부른다', () => {
+    // 홈 번호와 홈 상태를 정해 프레임을 실행하고 홈 통지 여부를 모은다.
     const run = ({ home, state, parentType = 144 }) => {
         const scene = frameScene();
         scene.pool.physical(50)[10] = parentType;
@@ -787,6 +796,7 @@ test('FlyerFrame 홈 통지: 더스트 데빌·빈 홈·범위 밖 홈은 생략
 });
 
 test('FlyerFrame 귀환 기한: 서버가 기한이 된 훨리기그는 홈 조건이 모두 맞을 때만 홈을 표적으로 삼고 하나라도 어긋나면 종료한다', () => {
+    // 홈·연결·표적·서버 조건을 바꿔 귀환 기한 처리를 실행하는 함수이다.
     const run = ({ home = 61, state, link = 50, dword, target = 0, server = true }) => {
         const scene = frameScene({ 5: target, 7: 3, 11: 1, 1: server ? 1 : 0 });
         put(scene.fields.bytes, 10, home, 2);
@@ -830,6 +840,7 @@ test('FlyerFrame 귀환 기한: 서버가 기한이 된 훨리기그는 홈 조�
 });
 
 test('FlyerFrame 공격: 더스트 데빌이 아닐 때만 hit 을 부르고 표적은 효과 뒤 현재 값을 쓴다', () => {
+    // 타입과 표적 변경 여부를 정해 공격 프레임의 hit 호출을 확인한다.
     const run = (type, retarget) => {
         const scene = frameScene({ 5: 60, 7: 3, 9: 1 });
         put(scene.fields.bytes, 20, floatToBits(100));
@@ -910,6 +921,7 @@ test('FlyerFrame 이동 계산: float 로 저장하는 중간 단계(오프셋 �
         { target: [71.02458190917969, 76.18573760986328], offset: [-0.0803, -0.0246], orbit: [0.9772, -0.3591], point: [144.88673400878906, 114.49522399902344], speed: 0.5649999976158142, last: 98.6892 },
         { target: [140.5410919189453, 127.52780151367188], offset: [0.5105, -0.1717], orbit: [-0.3099, -0.3552], point: [49.26841354370117, 138.47572326660156], speed: 2.0920000076293945, last: 98.9883 },
     ];
+    // 표적·오프셋·궤도 좌표 사례마다 장면을 만들어 이동 결과를 원본 값과 비교한다.
     for (const params of cases) {
         const scene = frameScene({ 5: 60, 7: 0 });
         put(scene.pool.physical(50), 14, floatToBits(params.point[0]));

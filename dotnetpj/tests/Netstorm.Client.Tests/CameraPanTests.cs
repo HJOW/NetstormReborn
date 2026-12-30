@@ -2,6 +2,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CameraPanTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 4d6b54 카메라 Pan 본체와 497e00 목표 쓰기를 대조한다.

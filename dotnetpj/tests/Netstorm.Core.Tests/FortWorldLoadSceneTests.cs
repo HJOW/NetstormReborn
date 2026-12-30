@@ -4,6 +4,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortWorldLoadSceneTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // R4-7c F3 보류 검사 중 Fort 적재 바인딩 전체 월드 장면이다. cpppj tests/FortWorldLoadBindingTests.cpp의

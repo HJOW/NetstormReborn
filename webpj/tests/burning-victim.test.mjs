@@ -102,6 +102,7 @@ test('BurningVictimParent: 미선택 가상 표/HP/진단 없이 조기 반환�
 
 test('makeBurningVictimHooks: 실제 풀의 가상 표·Dais/일반 HP 와 독립 진단 장치를 선택 지점에서만 요구한다', () => {
     const pool = new SidPool(24000);
+    // 시험에 쓸 슬롯을 확보하도록 SID 5~52 를 할당한다.
     for (let sid = 5; sid <= 52; sid += 1) assert.equal(pool.allocate(2), sid);
     const types = Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0 }));
     types[10].flags1 = 0x10;

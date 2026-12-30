@@ -279,11 +279,13 @@ public sealed class SpriteVirtualAdditional
         uint type = raw[10];
         if (type >= _frames.Count) throw new ArgumentOutOfRangeException(nameof(sid), "신전 프레임 TYPE 범위 오류");
         RiftTypeFrames frames = _frames[(int)type];
+        // 음수가 아닌 프레임인지 확인한 뒤 신전의 추가 그림을 그린다.
         void Emit(int frame)
         {
             if (frame < 0) throw new ArgumentOutOfRangeException(nameof(sid), "신전 추가 그림 음수 프레임");
             DrawGated(sid, type, (uint)frame, point);
         }
+        // 객체 슬롯 36바이트 위치의 현재 프레임 번호를 읽는다.
         int Current() => BinaryPrimitives.ReadInt32LittleEndian(_pool.Slot(sid)[36..]);
         if (table == 0x005196f0)
         {

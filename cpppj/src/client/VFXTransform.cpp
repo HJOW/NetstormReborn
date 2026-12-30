@@ -6,7 +6,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DrawScaledVfxImage, DrawTranslatedVfxImage 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Add, ScaleCoordinate, TextureStep 등.
 namespace {
 // 원본 배율 1과 텍스처 좌표의 한 픽셀은 같은 16.16 단위를 사용한다.
 constexpr std::int32_t kFixedUnit=0x10000;

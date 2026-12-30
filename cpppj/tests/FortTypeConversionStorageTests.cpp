@@ -11,6 +11,7 @@
 #include <type_traits>
 
 using netstorm::client::FortTypeConversionStorage;
+// 이 파일 안에서만 쓰는 도우미다: ConversionRejects, InitializeConversion.
 namespace {
 // 원본004bd800의 operator new 요청 폭이며 제품 상수를 기대값으로 다시 읽지 않는다.
 constexpr std::uint32_t kExpectedConversionBytes=255;

@@ -6,6 +6,7 @@
 #include <string_view>
 #include <map>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GraphRecovery, GraphRecord, GraphDiagnostics 등 형식이 있다.
 namespace netstorm::o {
 // 전역 재구성은 전체 표면/풀 계약을 보장한 입력에서만 선택한다.
 enum class GraphRecovery { Reject,FullPool };

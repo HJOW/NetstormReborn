@@ -33,16 +33,25 @@ export function createCursorRangeFields() { return { bytes: new Uint8Array(CURSO
 
 // 필드 접근자들이다(비정렬 little endian, float/double 비트 패턴 유지). (2026-11-15 WB04-E550)
 const view = (fields) => new DataView(fields.bytes.buffer, fields.bytes.byteOffset, fields.bytes.byteLength);
+// 필드의 offset 위치를 부호 없는 32비트 정수로 읽는다.
 const U = (fields, offset) => view(fields).getUint32(offset, true);
+// 필드의 offset 위치를 부호 있는 32비트 정수로 읽는다.
 const I = (fields, offset) => view(fields).getInt32(offset, true);
+// 필드의 offset 위치를 단정도 float 로 읽는다.
 const F = (fields, offset) => view(fields).getFloat32(offset, true);
+// 필드의 offset 위치를 배정도 double 로 읽는다.
 const D = (fields, offset) => view(fields).getFloat64(offset, true);
+// 필드의 offset 위치에 부호 없는 32비트 값을 쓴다.
 const put = (fields, offset, value) => view(fields).setUint32(offset, value >>> 0, true);
+// 필드의 offset 위치에 단정도 float 값을 쓴다.
 const putF = (fields, offset, value) => view(fields).setFloat32(offset, value, true);
+// 필드의 offset 위치에 배정도 double 값을 쓴다.
 const putD = (fields, offset, value) => view(fields).setFloat64(offset, value, true);
 // raw 객체의 단정도 좌표를 비정렬 읽기한다. (2026-11-15 WB04-E550)
 const rawFloat = (raw, offset) => new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getFloat32(offset, true);
+// 시각 값을 원본과 같은 방식의 정수로 절삭한다.
 const timeInteger = (value) => RawCursorMana.timeInteger(value);
+// 각도의 코사인 또는 사인을 원본과 같은 방식으로 구한다.
 const trig = (angle, cosine) => RawCursorMana.trig(angle, cosine);
 
 // 실제 468e70 은 360 을 그대로 허용하며 음수에서 한 바퀴를 더한 뒤 나머지를 구한다(입력은 단정도 값이다). (2026-11-15 WB04-E550)
@@ -66,8 +75,11 @@ function angleDistance(value, endpoint) {
 
 // 사정거리 전역이다: coordinates 는 마나와 같은 맵 한계/대체점을, targeting 은 같은 픽셀 배율/Wind 타입/반각을 읽는다(사본을 만들지 않음). 객체/프로세스 번호는 005411f8/0054113c 이다. (2026-11-15 WB04-E550)
 export class CursorRangeGlobals {
+    // 사정거리 표시에 쓰는 객체의 TYPE 번호이다.
     rangeType = 104;
+    // 사정거리 표시 프로세스의 타입 번호이다.
     processType = 51;
+    // 마나 표시와 공유하는 좌표 전역과 조준 전역 참조를 보관한다.
     constructor(coordinates, targeting) {
         this.coordinates = coordinates;
         this.targeting = targeting;
@@ -370,6 +382,7 @@ export class RawCursorRange {
 
 // 실제 Kernel 객체이다. 프레임/소멸이 같은 필드를 공유하며 자기 삭제 뒤 꼬리 쓰기까지 필드가 살아 있다. (2026-11-15 WB04-E550)
 export class CursorRangeProcess extends SquidProcess {
+    // 사정거리 표시 로직을 받아 프로세스가 쓸 필드 저장소를 만든다.
     constructor(logic) {
         super();
         this.logic = logic;

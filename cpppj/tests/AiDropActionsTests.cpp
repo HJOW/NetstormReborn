@@ -5,6 +5,7 @@
 #include <limits>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DropActionRequest, DropActionScene.
 namespace {
 // 실제 배치 경계에서 받은 원래 여섯 인자다.
 struct DropActionRequest { std::uint32_t type{};RawPathPoint point;std::uint32_t argument{},direction{}; }; //시설TYPE/후보XY/argument0/현재방향이다.

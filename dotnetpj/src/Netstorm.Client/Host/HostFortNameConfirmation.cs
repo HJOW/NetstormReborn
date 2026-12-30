@@ -3,6 +3,7 @@ using Netstorm.Client.Input;
 using Netstorm.Client.Mission;
 using Netstorm.Client.Scripting;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostFortNameConfirmation 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>현재 이름 창의 입력을 검사하고 같은 편집 선택 큐에 ReadFort를 예약한다.</summary>

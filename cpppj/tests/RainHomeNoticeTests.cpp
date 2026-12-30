@@ -4,6 +4,7 @@
 #include "o/SpStore.h"
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Decode.
 namespace {
 // 독립 원문 hex를 입력/기대 바이트로만 읽는다.
 std::vector<std::uint8_t> Decode(std::string_view value) {

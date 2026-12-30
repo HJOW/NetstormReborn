@@ -1,4 +1,4 @@
-// CP1375의 epoch DWORD·UTC초 경계·최초Capture와 취소를 독립 입력/실제 Client 시계에서 검증한다.
+// epoch DWORD·UTC초 경계·최초Capture와 취소를 독립 입력/실제 Client 시계에서 검증한다. (CP1375)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CLIENT_CLOCK_EPOCH, prepareClientClockOrigin } from '../www/core/client-clock-origin.js';
@@ -38,11 +38,13 @@ test('지연 선택에서도 고정 시각의 생성 원점·4틱 전진과 첫 
 
 // epoch*1000도32비트로 먼저 감기며 현재 보정은Game만 적용한다. 큰epoch를double초에 나중에 더하는 변형을 검출한다.
 test('GameClock 초기 초: DWORD 곱셈/덧셈·밀리초 래핑·현재 동기화', () => {
+    // 여러 epoch 초기 초와 원점·현재 시각 조합에서 32비트 감김 계산을 대조한다.
     for (const base of [0, 1, 4294967, 0x80000001, 0xffffffff]) for (const [origin, now] of [[0, 123], [0xfffffff0, 9], [5000, 4000]]) {
         const clock = new GameClock(origin, base), ticks = { value: 17 }; clock.bindSynchronizationTicks(ticks);
         assert.equal(clock.wallSeconds(now), seconds(now, origin, base)); assert.equal(clock.gameSeconds(now), seconds(now, origin, base, 17));
         ticks.value = 0x80000001; assert.equal(clock.gameSeconds(now), seconds(now, origin, base, ticks.value));
     }
+    // 32비트 부호 없는 정수가 아닌 초기 초는 거부되는지 확인한다.
     for (const value of [-1, 0x100000000, 1.5, NaN]) assert.throws(() => new GameClock(0, value), /초기 초/);
 });
 
@@ -85,6 +87,7 @@ test('Client 프레임 초기화: 초기 정지 깊이와 고정 모드 원점 �
     milliseconds = 100; clock.popGamePause(); assert.equal(clock.paused(), true); clock.popGamePause(); assert.equal(clock.paused(), false);
     assert.ok(Math.abs(clock.captureFrame().game - 5) < 1e-12); assert.equal(clock.time().wall, 5.1);
     const fixed = new ClientTimeSource(); fixed.enableFixed({ frameMilliseconds: 25 }); const deterministic = new ClientFrameClock(fixed, { value: 0 });
+    // 고정 시간 공급원을 네 프레임 앞당긴다.
     for (let index = 0; index < 4; index += 1) fixed.advanceFixed();
     await deterministic.prepareOrigin({ wait: () => { throw new Error('고정 대기 금지'); } });
     assert.equal(deterministic.time().number, 0); assert.equal(deterministic.captureFrame().game, 0.125);

@@ -4,6 +4,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Input, PlayerScene.
 namespace {
 // 원문13개 독립 입력 열이다.
 enum Input { Target,Modes,Flags,Priest,Allied,Hide,Allow,Money,Ignored,Whisper,Games,Address,Mutation };

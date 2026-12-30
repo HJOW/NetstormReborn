@@ -6,6 +6,7 @@
 #include <utility>
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DecodeText, TextHex, ExternalTrace.
 namespace {
 constexpr std::uint32_t kStringToken=0x12000000U; // 새독립원문고리의첫실제할당주소와같은명시토큰이다.
 // 원문16진수캡처바이트를첫NUL의해석과분리하여읽는다.

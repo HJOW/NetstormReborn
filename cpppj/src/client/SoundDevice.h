@@ -7,6 +7,7 @@
 #include <memory>
 #include <optional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 SoundWave, SoundDevice 형식이 있다.
 namespace netstorm::client {
 // 원본 mmio가 읽은 WAVEFORMATEX 18바이트, data 청크 위치와 표본이다. PCM 짧은 fmt의 bits/cbSize는 원본처럼 보정한다.
 // 사용: ReadSoundWave의 결과를 버퍼 만들기에 전달한다. 장치와 무관하여 파일 검사에서도 쓸 수 있다.
@@ -50,8 +51,11 @@ public:
     ~SoundDevice();
     // 소유 자원과 Hooks의 this 참조가 움직이지 않도록 복사·이동을 막는다.
     SoundDevice(const SoundDevice&)=delete;
+    // 자원과 this를 참조하는 훅이 있으므로 복사 대입을 금지한다.
     SoundDevice& operator=(const SoundDevice&)=delete;
+    // 자원과 this를 참조하는 훅이 있으므로 이동 생성을 금지한다.
     SoundDevice(SoundDevice&&)=delete;
+    // 자원과 this를 참조하는 훅이 있으므로 이동 대입을 금지한다.
     SoundDevice& operator=(SoundDevice&&)=delete;
     // DirectSoundCreate→DSSCL_PRIORITY→주 버퍼→음질 하향을 실행한다. 이미 초기화됐으면 false, 범위 밖 음질은 3이다.
     // window는 살아 있는 HWND의 정수값이다. 0이면 장치를 열기 전에 invalid_argument를 던진다.

@@ -20,6 +20,7 @@ namespace netstorm::o { // 음향 설정을 읽을 때 빌리는 기존 원본 �
 class ConfigInterface; // 설정 저장소를 소유하지 않고 기존 ReadInt 인터페이스만 참조한다.
 }
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientAudioOptions, ClientAudioInterpretHooks, ClientAudio 형식이 있다.
 namespace netstorm::client {
 // 옵션 음량 단계(soundVolume·musicVolume)를 장치에 넘기는 1/100 dB 음량으로 바꾼다.
 // 단계 1 → -4000, 2 → -2000, 3 → -1000, 4 → -500이고 5와 그 밖의 값(0·음수·6 이상)은 0(최대)이다.
@@ -85,6 +86,7 @@ public:
     ~ClientAudio();
     // 내부 객체가 서로의 주소를 보관하므로 복제·이동하지 않는다.
     ClientAudio(const ClientAudio&)=delete;
+    // 장치 내부 객체가 서로의 주소를 보관하므로 복사 대입을 금지한다.
     ClientAudio& operator=(const ClientAudio&)=delete;
     // 원본 "init sound"(004aa600 → 004a9520("thunderCrack.wav") → 004aadd0): 장치를 열고, 천둥 효과음을 미리 적재하고, 음악 스레드를 만든다.
     // 이어 옵션의 나머지(음량·한도·좌우 바꿈)를 적용한다. 장치가 없거나 초기화에 실패하면 소리 없이 계속 실행한다(false).

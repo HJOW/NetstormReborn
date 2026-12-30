@@ -40,6 +40,7 @@ struct ClientConstructionRuntimeBindings {
     RawCampaignConstructionGameplay gameplay; //실제 현재 Builder/사제/배치/건설 모듈의 콜백이다.
     std::function<std::shared_ptr<void>()> pin; //공개된 전체 Runtime을 선택 호출 동안만 보유한다. 생성/직접 로드는 호출자의 소유권을 따른다.
 };
+// Client의 건설 상태와 그 상태가 빌려 쓰는 장기 소유자를 함께 유지한다.
 class ClientConstructionGlobals {
 public:
     ClientConstructionGlobals()=default; // 새 Client의 건설 상태를 한 번 구성하며 실제 결합/게임 초기화는 따로 수행한다.

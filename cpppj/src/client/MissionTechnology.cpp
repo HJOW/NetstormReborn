@@ -4,7 +4,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ApplyMissionTechnology, ScriptTechnology 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: TechnologyEffect.
 namespace {
 // 도달하지 않은 효과를 필수로 요구하지 않고 선택된 실제 효과의 누락은 즉시 드러낸다.
 template<class Function> const Function& TechnologyEffect(const Function& effect) {

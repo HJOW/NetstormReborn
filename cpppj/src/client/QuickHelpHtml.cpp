@@ -5,6 +5,7 @@
 #include <bit>
 #include <cmath>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ManaPictureState, QuickHelpHtml 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // 설치된 월드는 Session의 현재 표를 사용한다. 월드가 없을 때만 같은 전역 TYPE/AST의 초기 값을 읽는다.
 QuickHelpTypeInfo ReadAssetQuickHelpType(const GameAssets& assets,std::uint32_t type) {
@@ -16,6 +17,7 @@ QuickHelpTypeInfo ReadAssetQuickHelpType(const GameAssets& assets,std::uint32_t 
     }
     return result;
 }
+// 이 파일 안에서만 쓰는 도우미다: Need, CText, Text 등.
 namespace {
 // 선택한 실제 효과가 없으면 빈 화면으로 성공시키지 않는다.
 template<class F> const F& Need(const F& hook) { if (!hook) throw std::logic_error("전용 Help HTML 실제 효과 누락");return hook; }

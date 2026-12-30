@@ -25,21 +25,32 @@ import {
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E25)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 표시 키(F2 등) 입력의 원본 관측 행이다.
 const viewRows = fixture('view-key-input-x86.tsv');
+// 일반 유틸리티 명령의 원본 관측 행이다.
 const utilityRows = fixture('utility-commands-x86.tsv');
+// 유틸리티 명령 이름표의 원본 관측 행이다.
 const utilityNameRows = fixture('utility-command-names-x86.tsv');
+// 표시 명령 이름표의 원본 관측 행이다.
 const presentationNameRows = fixture('presentation-command-names-x86.tsv');
+// 음질 명령의 원본 관측 행이다.
 const soundRows = fixture('sound-quality-command-x86.tsv');
+// 글꼴 재구성 명령의 원본 관측 행이다.
 const fontRows = fixture('font-face-rebuild-x86.tsv');
+// 시나리오 표시 효과 입력의 원본 관측 행이다.
 const effectRows = fixture('scenario-effect-input-x86.tsv');
+// DumpSquids 입력의 원본 관측 행이다.
 const dumpRows = fixture('dump-squids-input-x86.tsv');
 
 // 원문 DWORD 를 읽고(감김), signed 로 되돌리거나 비트 열로 돌려준다. (2026-11-08 WB04-E25)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 값을 부호 있는 32비트로 해석한다.
 const signed = (value) => value | 0;
+// 값을 부호 없는 32비트로 해석한다.
 const bits = (value) => value >>> 0;
 // 원문 바이트 문자열(글자 하나당 바이트 하나)과 16진 문자열 사이 변환이다. '-' 는 빈 문자열이다. (2026-11-08 WB04-E25)
 const hexToText = (hex) => (hex === '-' ? '' : Buffer.from(hex, 'hex').toString('latin1'));
+// 바이트 문자열을 16진 문자열로 바꾸는 함수다.
 const textToHex = (text) => Buffer.from(text, 'latin1').toString('hex');
 // 도달한 하위 실패를 잡는다. (2026-11-08 WB04-E25)
 const failed = (action) => { try { action(); } catch { return true; } return false; };
@@ -48,6 +59,7 @@ const failed = (action) => { try { action(); } catch { return true; } return fal
 test('표시 키: 원본10.78 310행(수정키·뗌·정지·테마 조회·Fort/메타맵/편집기·F3/F8 큐)', { skip: !viewRows && '원본 fixture 없음' }, () => {
     const rows = viewRows.filter((row) => row[0] !== 'name');
     let count = 0;
+    // 표시 키 관측 행마다 큐와 전역을 구성해 결과를 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 23);
         count += 1;
@@ -58,6 +70,7 @@ test('표시 키: 원본10.78 310행(수정키·뗌·정지·테마 조회·Fort
         const filled = number(row[8]);
         // 공개 API 만으로 빈 큐의 두 커서를 전진한 뒤 현재 활성 슬롯 표식을 채운다.
         for (let index = 0; index < read; index += 1) { queue.push(1, 0, 0); queue.pop(false); }
+        // 읽기 위치부터 지정한 수만큼 구별 가능한 입력으로 큐를 채운다.
         for (let index = 0; index < filled; index += 1) {
             const physical = (read + index) % 40;
             queue.push(0x02000300 + physical, 100 + physical, 200 + physical);
@@ -68,6 +81,7 @@ test('표시 키: 원본10.78 310행(수정키·뗌·정지·테마 조회·Fort
             tell: (section) => trace.push(`tell:${section}`),
             queue: (command, first, second) => { trace.push(`queue:${command}:${bits(first)}:${bits(second)}`); queue.pushCommand(command, first, second); },
         };
+        // 행에 적힌 사건마다 앞선 소비 관문이 없는 것만 분배에 넘긴다.
         for (const text of row[1].split(';')) {
             const fields = text.split(':');
             assert.equal(fields.length, 3);
@@ -76,6 +90,7 @@ test('표시 키: 원본10.78 310행(수정키·뗌·정지·테마 조회·Fort
             dispatchViewKeyInput({ code: number(fields[0]), x: signed(number(fields[1])), y: signed(number(fields[2])) }, globals, hooks);
         }
         const active = [];
+        // 큐에 남은 명령을 모두 꺼내 비교용 문자열로 모은다.
         while (!queue.empty) { const event = queue.pop(false); active.push(`${event.code}:${bits(event.x)}:${bits(event.y)}`); }
         const label = `행 ${count} ${row[0]}`;
         // 외부 Guide/Gump/공통 tail 은 이 부분 본체의 계약과 구별해 읽은 장치 호출만 비교한다.
@@ -126,6 +141,7 @@ test('이름표: 네 입력의 명령 번호와 ASCII 대소문자 무시 조회
         ['dUmPsQuIdS', scenarioEffectScriptCode, DUMP_SQUIDS_COMMAND],
     ];
     const seen = new Set();
+    // 이름마다 조회한 명령 번호가 기대값이고 중복이 없는지 확인한다.
     for (const [name, lookup, expected] of names) {
         assert.equal(lookup(name), expected, name);
         assert.ok(!seen.has(expected), `${name} 번호 중복`);
@@ -145,8 +161,10 @@ test('이름표: 네 입력의 명령 번호와 ASCII 대소문자 무시 조회
 
 // 동결 이름표 행에서 이름→명령 번호 대응만 읽는다(인자·문자열 고리·큐 예약은 대본 큐 단위에서).
 test('이름표: 원본10.78 utility 48행·presentation 21행의 이름→번호', { skip: (!utilityNameRows || !presentationNameRows) && '원본 fixture 없음' }, () => {
+    // 이름표 행의 이름을 조회해 번호와 행 수가 맞는지 검사하는 도우미다.
     const check = (rows, lookup, expectedCount) => {
         let count = 0;
+        // 이름표 행마다 이름을 뽑아 예약된 명령 번호와 비교한다.
         for (const row of rows) {
             assert.equal(row.length, 9);
             count += 1;
@@ -164,6 +182,7 @@ test('이름표: 원본10.78 utility 48행·presentation 21행의 이름→번�
 test('일반 유틸리티: 원본10.78 355행 중 비멀티 283행', { skip: !utilityRows && '원본 fixture 없음' }, () => {
     let count = 0;
     let skipped = 0;
+    // 유틸리티 관측 행을 재생하되 event 행과 섬 이동 명령은 건너뛴다.
     for (const row of utilityRows) {
         if (row[0] === 'event') continue;
         assert.equal(row.length, 15);
@@ -252,6 +271,7 @@ test('일반 유틸리티: 화면 저장 실패 순서와 보기 대상 전체 D
 // 독립 PE 가 결정한 음질 변경의 선행 종료·signed Config·priestmove.wav 이다.
 test('음질 명령: 원본10.78 32행(선행 종료·signed 설정·소리 재생·뗌)', { skip: !soundRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 음질 명령 관측 행마다 장치 호출을 기록해 대조한다.
     for (const row of soundRows) {
         assert.equal(row.length, 4);
         count += 1;
@@ -289,6 +309,7 @@ test('글꼴 명령: 원본10.78 부모 15행(높이→폭 재조회·dirty·이
     // 부모가 직접 호출한 Dirty/Set 만 남긴다.
     const parentTrace = (trace) => trace.split(';').filter((item) => item.startsWith('Dirty:') || item.startsWith('Set:')).join(';');
     let count = 0;
+    // 글꼴 관측 중 두 번째 열이 1인 행을 골라 부모 동작을 검사한다.
     for (const row of fontRows) {
         assert.equal(row.length, 9);
         if (row[1] !== '1') continue;
@@ -346,6 +367,7 @@ test('글꼴 명령: 읽기 순서와 선택 장치 누락', () => {
 // 독립 PE 가 결정한 연기/번개의 생성 인자와 무동작·폭 보관·기술 조회 순서이다.
 test('시나리오 표시: 원본10.78 576행(연기·번개·무동작·폭 선행 조회)', { skip: !effectRows && '원본 fixture 없음' }, () => {
     let rows = 0;
+    // name 행을 뺀 시나리오 표시 관측 행마다 효과를 재생한다.
     for (const fields of effectRows) {
         if (fields[0] === 'name') continue;
         assert.equal(fields.length, 9);
@@ -370,6 +392,7 @@ test('시나리오 표시: 원본10.78 576행(연기·번개·무동작·폭 선
 // 일반 입력의 DumpSquids 48개는 장치 없이 효과 없이 소비된다.
 test('시나리오 표시: DumpSquids 48행은 장치 없이 무동작', { skip: !dumpRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // DumpSquids 입력은 장치 없이도 처리됨으로 돌려주는지 확인한다.
     for (const fields of dumpRows) {
         if (fields[0] === 'event') continue;
         assert.equal(fields.length, 6);
@@ -385,9 +408,11 @@ test('시나리오 표시: DumpSquids 48행은 장치 없이 무동작', { skip:
 test('시나리오 표시: 뗌·무동작은 장치 불필요, 누름은 선택 장치 요구', () => {
     assert.equal(dispatchScenarioEffectInput({ code: 0x02000017, x: 0, y: 0 }, {}), false);
     assert.equal(dispatchScenarioEffectInput({ code: RANDOM_GUNS_COMMAND, x: 0, y: 0 }, {}), true);
+    // 연기·번개·무작위 발포 명령의 뗌 입력이 처리되는지 확인한다.
     for (const code of [SMOKE_COMMAND, LIGHTNING_COMMAND, RANDOM_GUNS_COMMAND]) {
         assert.equal(dispatchScenarioEffectInput({ code: (code | InputCode.release) >>> 0, x: 0, y: 6008 }, {}), true);
     }
+    // 연기와 번개의 누름 입력은 장치가 없으면 거부되는지 확인한다.
     for (const code of [SMOKE_COMMAND, LIGHTNING_COMMAND]) {
         assert.throws(() => dispatchScenarioEffectInput({ code, x: 0, y: 0 }, {}), /미연결/);
     }

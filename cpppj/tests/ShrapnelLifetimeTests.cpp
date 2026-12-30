@@ -3,6 +3,7 @@
 #include "o/RawShrapnelLifetime.h"
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Decode, Append, Fields 등.
 namespace {
 // 독립 원문 hex만 바이트로 복원한다.
 std::vector<std::uint8_t> Decode(std::string_view text) {

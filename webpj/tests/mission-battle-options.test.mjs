@@ -12,13 +12,18 @@ import { RawMissionBattleOptions, resetMissionBattleOptions } from '../www/core/
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E37)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 미션 옵션 초기화의 원본 관측 행이다.
 const resetRows = fixture('mission-option-reset-x86.tsv');
+// 미션 전투 옵션(범위·비용·값·밀도·사용표)의 원본 관측 행이다.
 const optionRows = fixture('mission-battle-options-x86.tsv');
 
 // 원문 DWORD 읽기(감김), 16진 변환, 리틀엔디언 DWORD 쓰기이다. (2026-11-08 WB04-E37)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 바이트 배열을 16진 문자열로 바꿔 돌려준다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// DWORD 값을 지정 위치에 little endian 4바이트로 쓴다.
 const put = (bytes, at, value) => { for (let index = 0; index < 4; index += 1) bytes[at + index] = (value >>> (8 * index)) & 0xff; };
+// 값을 float32 로 저장한 비트 패턴 DWORD 를 돌려준다.
 const floatBits = (value) => { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); };
 
 // 두 실제 float 비트를 리틀엔디언 원문 16진으로 쓴다. (2026-11-08 WB04-E37)
@@ -27,6 +32,7 @@ const rangeText = (range, squared) => { const raw = new Uint8Array(8); put(raw, 
 // 입력 저장소는 원본 전 관측 바이트이며 결과를 계산해 기대값으로 쓰지 않는다.
 test('미션 옵션 초기화: 원본10.78 296행(이웃/예약 보존·네 번째 float·파생값)', { skip: !resetRows && '원본 fixture 없음' }, () => {
     assert.equal(resetRows.length, 296);
+    // 초기화 관측 행마다 옵션 바이트를 초기화하고 보존·파생 결과를 비교한다.
     for (const row of resetRows) {
         assert.equal(row.length, 9);
         const bytes = Uint8Array.from(Buffer.from(row[4], 'hex'));
@@ -64,6 +70,7 @@ test('미션 옵션 초기화: 잘못된 크기는 쓰기 전에 거부한다', 
 
 // 원본과 같은 입력 저장소를 만들되 결과 계산은 제품에 맡긴다(cpppj BattleOptionFixture). (2026-11-08 WB04-E37)
 class BattleOptionScene {
+    // 관측 입력으로 옵션 바이트, 타입 비용, 사용표 등 원본과 같은 저장소를 준비한다.
     constructor(input) {
         const pattern = number(input[5]);
         this.options = new Uint8Array(87);
@@ -104,6 +111,7 @@ class BattleOptionScene {
 test('미션 전투 옵션: 원본10.78 3305행(Range/Cost/Value/Clear/Apply의 범위·값·TYPE 비용·사용표·옵션)', { skip: !optionRows && '원본 fixture 없음' }, () => {
     const unique = new Set();
     let count = 0;
+    // 전투 옵션 관측 행을 중복 입력 없이 하나씩 실행해 결과를 대조한다.
     for (const row of optionRows) {
         if (row[0] === 'input') continue;
         assert.equal(row.length, 8);

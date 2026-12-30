@@ -20,6 +20,7 @@
 #include <string.h> // strcpy_s 선언이다.
 #include <typeinfo>
 
+// Windows와 파일·로그·모드처럼 게임 밖 장치를 다루는 네임스페이스다. 이 파일에는 ErrorLog 형식의 함수 본문이 있다.
 namespace netstorm::platform {
 namespace { // 이 번역 단위 안에서만 쓰는 전역 상태와 보조 함수다.
 // 메모리 활동 기록의 최대 줄 수다. 치명 오류 직전 상황을 충분히 남기되 메모리를 제한한다.
@@ -99,6 +100,7 @@ bool EnsureOpenLocked(State& s) {
     if (!s.configured || s.directoryWide[0] == L'\0') return false;
     // 폴더를 만든다: 경로 구분자마다 순서대로 CreateDirectoryW를 호출하는 반복이다(이미 있으면 실패해도 무시).
     wchar_t partial[1024]{};
+    // 경로 구분자마다 그 지점까지의 폴더를 순서대로 만든다. 이미 있으면 실패는 무시한다.
     for (std::size_t i = 0; s.directoryWide[i] && i < 1000; ++i) {
         partial[i] = s.directoryWide[i];
         if ((s.directoryWide[i] == L'\\' || s.directoryWide[i] == L'/') && i > 2) { partial[i + 1] = L'\0'; ::CreateDirectoryW(partial, nullptr); }
@@ -193,6 +195,7 @@ std::string DescribeCurrentException(int depth = 0) {
     catch (int code) { return "int: " + std::to_string(code); }
     catch (...) { return "알 수 없는 형식의 예외"; }
 }
+// 저장해 둔 예외 포인터를 다시 던져 설명 문자열로 바꾼다. 비어 있으면 예외 없음을 돌려준다.
 std::string DescribeException(std::exception_ptr error) {
     if (!error) return "(예외 없음)";
     try { std::rethrow_exception(error); }
@@ -205,6 +208,7 @@ void FormatAddress(char* out, std::size_t size, const void* address) {
     if (::GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, static_cast<LPCWSTR>(address), &module) && module) {
         ::GetModuleFileNameW(module, name, 260);
         const wchar_t* base = name; // 경로 끝의 파일 이름만 쓴다.
+        // 모듈 경로에서 마지막 구분자 뒤의 파일 이름 시작 위치를 찾는다.
         for (const wchar_t* p = name; *p; ++p) if (*p == L'\\' || *p == L'/') base = p + 1;
         char narrow[260]{};
         ::WideCharToMultiByte(CP_UTF8, 0, base, -1, narrow, sizeof narrow - 1, nullptr, nullptr);

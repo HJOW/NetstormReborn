@@ -3,6 +3,7 @@
 #include "o/RawMissionStart.h"
 #include "o/RawTotalMade.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TutorialLaterState, TutorialLaterHooks, RawTutorialLater 형식이 있다.
 namespace netstorm::o {
 // 원본의 현재 mutable 타입/사건 전역을 따로 고정하거나 다른 미션의 사본으로 대체하지 않는다.
 struct TutorialLaterState {
@@ -42,16 +43,21 @@ public:
 private:
     // 현재 raw SID의 원본 타입 BYTE/속성 DWORD를 읽는다.
     std::span<const std::uint8_t> Object(std::uint32_t sid) const;
+    // 현재 객체 타입의 genus 속성을 돌려준다.
     std::uint32_t Genus(std::uint32_t sid) const;
     // 같은 제작 장부의 signed DWORD 차이를 감김 포함 원본 부호로 판정한다.
     bool GlobalNotAboveLocal(std::uint32_t typeGlobal) const;
     // 두 실제 선택 효과와 성공 Tell의 정지 소유권을 원본 순서로 실행한다.
     void ClearSelection() const;
+    // seen으로 한 번만 지정한 Tell을 띄우고 게임 정지 소유권을 처리한다.
     void TellOnce(std::string_view name,std::uint32_t& seen) const;
     // 각 미션은 한 switch 분기만 실행하며 같은 호출 중 다음 단계로 넘어가지 않는다.
     void Three(std::span<const std::uint32_t> event) const;
+    // Tutorial 미션 4의 현재 단계 조건을 event에 따라 처리한다.
     void Four(std::span<const std::uint32_t> event) const;
+    // Tutorial 미션 5의 현재 단계 조건을 event에 따라 처리한다.
     void Five(std::span<const std::uint32_t> event) const;
+    // Tutorial 미션 6의 현재 단계 조건을 event에 따라 처리한다.
     void Six(std::span<const std::uint32_t> event) const;
     const SidPool& pool_; // 현재 객체를 읽는 유일한 원본 슬롯 저장소다.
     std::span<const RiftTypeRecord> types_; // 같은 현재 TYPE+ec 부류 표다.

@@ -5,6 +5,7 @@
 #include <functional>
 #include <unordered_set>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidSearchArea, SquidSearchState, RawSquidFinder 형식이 있다.
 namespace netstorm::o {
 // 원본 Begin의 정수 사각형이다. 오른쪽/아래 -1은 보드 끝이며 경계 접촉을 포함한다.
 struct SquidSearchArea { /* left: 사각형의 왼쪽 경계. */ /* top: 사각형의 위쪽 경계. */ /* right: 사각형의 오른쪽 경계. */ /* bottom: 사각형의 아래쪽 경계. */ int left{},top{},right{-1},bottom{-1}; };

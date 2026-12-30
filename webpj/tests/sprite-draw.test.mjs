@@ -24,7 +24,9 @@ const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'sprite
 const SPRITE_RAW = 0x16001000;
 const TOKEN_BASE = SPRITE_RAW - 250;
 const ENTRY = 16;
+// 값을 부호 없는 32비트 정수로 바꾼다.
 const u = (value) => value >>> 0;
+// 인자로 받은 동작을 실행해 예외가 나면 true, 아니면 false를 돌려준다.
 const throwsOf = (action) => { try { action(); } catch { return true; } return false; };
 
 // 16바이트 항목(x·y·토큰·kind·tail)을 만든다. (2026-11-13 WB04-E388)
@@ -40,6 +42,7 @@ function entry(x, y, token, tail, kind = 0) {
 }
 // 물리 프레임 한 장의 크기/기준점이다(width·height·hotspotX·hotspotY). (2026-11-13 WB04-E388)
 const frameOf = (width, height, hotspotX, hotspotY) => ({ width, height, hotspotX, hotspotY });
+// 검사에 쓰는 빈 프로세스 정보(고정 객체)이다.
 const blankProcess = Object.freeze({ type: 0, flags: 0, members: [], endTime: 0 });
 
 // 한 관측 행을 재생해 불일치 설명 목록을 돌려준다. (2026-11-13 WB04-E388)
@@ -127,6 +130,7 @@ test('일반 객체 Draw: 원본 10.78 관측 463행의 본체/그림자/표식/
     const originals = rows.filter((row) => row[0] === 'originals');
     assert.equal(originals.length, 463);
     const pool = new SidPool(24000, { server: false });
+    // 원본 463행을 재생해 차이가 없는지 확인한다.
     for (const row of originals) assert.deepEqual(replay(pool, row), [], `SpriteDraw ${row[1]}`);
 });
 
@@ -297,6 +301,7 @@ test('일반 객체 Draw: 그림자 0 조건은 생성 때 복사한 bool 대신
     w.s.shadowAliasPinned = true;
     let shapes = 0;
     const draw = new SpriteDraw(w.pool, w.types, w.views, w.s, { shape: () => { shapes += 1; } }, TOKEN_BASE);
+    // 진단 값이 0 일 때만 그림자 그림을 그리는지 확인한다.
     for (const value of [6, 0, 1, 0xffffffff, 0]) {
         diagnostic.value = value;
         w.s.shadowShapeType = null;
@@ -370,6 +375,7 @@ test('일반 객체 Draw 계약: 실제 자산 view 는 전체 타입 번호(188
     state.shadowShapeType = assets.typeNumber(alias);
     assert.deepEqual(binding(100), { database: database, block: alias.block });
     assert.deepEqual(binding(assets.typeNumber(bridge)), { database: database, block: bridge.block });
+    // 타입 범위 밖 번호는 binding이 거부하는지 확인한다.
     for (const bad of [69, 186]) assert.throws(() => binding(bad), /asset type/, String(bad));
 });
 
@@ -476,6 +482,7 @@ test('일반 객체 Draw 계약: 그림자 레이어의 프레임 보정과 extr
 });
 
 test('일반 객체 Draw 계약: 표식과 상태 표시 — 배너 옵션·flags1 비트·소유자 팔레트 경계·제외 타입·상태 타입 경계', () => {
+    // 표식 관련 상태를 갖춘 장면에 변경을 적용해 그리기 결과를 얻는 함수이다.
     const marker = (mutate) => {
         const w = scene();
         Object.assign(w.s, { markerType: 96, markerExcludeType: 157, markerVisible: true, markerEnabled: true, ownerPalettes: [0, 5], selectionDisabled: true });
@@ -496,6 +503,7 @@ test('일반 객체 Draw 계약: 표식과 상태 표시 — 배너 옵션·flag
 });
 
 test('일반 객체 Draw 계약: 선택 프레임 검사의 각 조건과 소유자 팔레트/색 경계, HP 막대 갈래(flags2 0x400000 은 extra 비트 0, 아니면 flags1 0x10), 1/4 HP, 형식 오류 문구', () => {
+    // 선택된 객체 장면에 변경을 적용해 선택 표시 그리기를 실행하는 함수이다.
     const select = (mutate = () => {}) => {
         const w = scene();
         w.raw[40] = 4;
@@ -547,6 +555,7 @@ test('일반 객체 Draw 계약: 선택 프레임 검사의 각 조건과 소유
 });
 
 test('일반 객체 Draw 계약: 건설·자원·타이머·지속·비용 막대의 경계와 형식 오류, 프로세스 목록 규칙', () => {
+    // 추가 설정을 적용해 상태 막대를 그리는 장면을 만든다.
     const barsOf = (mutate, hooks = {}) => {
         const w = scene();
         w.raw[40] = 4;
@@ -613,6 +622,7 @@ test('일반 객체 Draw 계약: 표면 조회의 각 경계와 픽셀 출력의
     const half = surface();
     target(half).shape({ type: 70, frame: 0, position: { x: 1, y: 1 }, mode: SpriteShapeMode.plain, scaled: true, scaleX: 0x8000, scaleY: 0x8000 });
     assert.notDeepEqual(Array.from(half), Array.from(unit));
+    // 특수 모드마다 그림 요청이 해당 모드로 한 번 가는지 확인한다.
     for (const mode of [SpriteShapeMode.abstract, SpriteShapeMode.dead, SpriteShapeMode.bright160]) {
         requests.length = 0;
         const pixels = surface();
@@ -628,6 +638,7 @@ test('일반 객체 Draw 계약: 표면 조회의 각 경계와 픽셀 출력의
     assert.doesNotThrow(make(4, 4, full));
     assert.doesNotThrow(make(1, 1, { left: 0, top: 0, right: 1, bottom: 1 }));
     assert.doesNotThrow(make(4, 4, { left: 2, top: 2, right: 2, bottom: 2 }));
+    // 잘못된 pitch·높이·clip 조합은 거부하는지 확인한다.
     for (const [pitch, height, clip] of [[0, 4, full], [4, 0, full], [-4, 4, full], [4, -4, full], [4, 5, full], [5, 4, full], [4, 4, { left: 3, top: 0, right: 2, bottom: 4 }], [4, 4, { left: 0, top: 3, right: 4, bottom: 2 }]]) assert.throws(make(pitch, height, clip), /surface\/clip/);
     // 선분과 fill 의 clip 경계: 가장자리 칸은 칠하고 바로 바깥은 칠하지 않는다.
     const edges = surface();
@@ -675,6 +686,7 @@ test('일반 객체 Draw 계약: 요청의 기본 배율, 죽은 객체의 표�
         put(c.raw, 36, frame, 4);
         return () => run(c);
     };
+    // flags1 조합마다 선택 프레임 1 은 허용하고 2 는 거부하는지 확인한다.
     for (const flags1 of [0x040000, 0x400000, 0x440000]) {
         assert.doesNotThrow(frameCheck(flags1, 1), `flags1 ${flags1.toString(16)} 프레임 1`);
         assert.throws(frameCheck(flags1, 2), /selection frame/, `flags1 ${flags1.toString(16)} 프레임 2`);
@@ -711,6 +723,7 @@ test('일반 객체 Draw 계약: 요청의 기본 배율, 죽은 객체의 표�
         return Number(fill[3]) - Number(fill[1]);
     };
     assert.deepEqual([construct(4), construct(5), construct(0x100)], [Math.trunc(((20 - 4) * 4) / 20), Math.trunc(((20 - 5) * 4) / 20), 0]);
+    // 타입 비용 100 과 WORD 값을 정해 비용 막대 길이를 얻는다.
     const cost = (word) => {
         const c = scene();
         c.raw[40] = 4;
@@ -728,6 +741,7 @@ test('일반 객체 Draw 계약: 지속 막대의 비트 조합·시간 초기�
     const w0 = scene();
     // raw +40 의 0x30 비트가 없으면 상태 프로세스 목록을 조회하지 않는다(죽음 비트 1 만으로는 조회하지 않음).
     let calls = 0;
+    // extra 값과 프로세스 목록을 정해 그려진 상태 막대 수를 센다.
     const barCount = (extra, processes, mutate = () => {}) => {
         const w = scene();
         w.raw[40] = extra;

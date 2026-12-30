@@ -40,6 +40,7 @@ export function directBoundaries(source, module) {
         // AST 자식만 순회하고 위치/문자 범위 보조 객체는 생략한다.
         for (const [key, value] of Object.entries(node)) {
             if (key === 'loc') continue;
+            // AST 노드의 자식 노드를 탐색 스택에 넣으며 위치 정보는 건너뛴다.
             if (Array.isArray(value)) { for (const child of value) if (child && typeof child.type === 'string') stack.push(child); }
             else if (value && typeof value.type === 'string') stack.push(value);
         }

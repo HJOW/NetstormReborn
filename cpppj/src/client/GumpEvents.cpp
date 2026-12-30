@@ -4,7 +4,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpEvents 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Contains, Enter.
 namespace {
 // 원본 visible/화면 밖 자식 통과/void/dead와 이벤트 소비 플래그 및 사건 종류 마스크다.
 constexpr std::uint32_t kVisible=1,kPassChildren=0x20,kVoid=8,kDead=0x10000;

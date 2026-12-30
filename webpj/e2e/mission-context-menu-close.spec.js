@@ -22,6 +22,7 @@ test('우클릭 컨텍스트 메뉴는 바깥을 좌·우클릭하면 닫히고 
   const errors = []; page.on('pageerror', (error) => errors.push(error.stack ?? error.message)); page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.addInitScript(() => {
     localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0 } }));
+    // Tutorial 여섯 개를 완료 상태로 저장해 캠페인 잠금을 푼다.
     const done = {}; for (const name of ['Tutorial1', 'Tutorial2', 'Tutorial3', 'Tutorial4', 'Tutorial5', 'Tutorial6']) done[`Done${name}`] = '1'; localStorage.setItem('netstorm.progress', JSON.stringify({ version: 1, values: done }));
   });
   await page.setViewportSize(VIEWPORTS[ASPECT]); await page.goto(`/?aspect=${ASPECT}`);
@@ -32,6 +33,7 @@ test('우클릭 컨텍스트 메뉴는 바깥을 좌·우클릭하면 닫히고 
   const label = await page.evaluate(() => window.netstorm._mainMenu.dialog.menu.items.find((item) => item.command?.name === 'MissionBegin' && item.command.argument === 'TheWarBegins')?.label);
   await clickLabel(page, label);
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
+  // 시작 안내 창의 마지막 단추를 차례로 눌러 닫는다.
   for (let index = 0; index < 8; index += 1) {
     const button = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons?.at(-1)?.label ?? null);
     if (button === null) break; await clickLabel(page, button); await page.waitForTimeout(400);
@@ -40,8 +42,10 @@ test('우클릭 컨텍스트 메뉴는 바깥을 좌·우클릭하면 닫히고 
   // 화면 격자를 원본 선택기(world.pick)로 훑어 내 사제·신전이 잡히는 화면 좌표를 찾고, 아무것도 잡히지 않는 빈 지점도 찾는다.
   const spots = await page.evaluate(() => {
     const app = window.netstorm, world = app._campaignWorld, types = app._gameAssets.types(), mine = {}; const sids = {};
+    // 월드 객체를 훑어 내 사제와 신전의 SID를 기록한다.
     for (const snapshot of world.session().world().objects()) { const name = types[snapshot.object.type - 70]?.assetName; if (snapshot.object.owner === 1 && (name === 'priest' || name === 'rainVortex')) sids[snapshot.sid] = name; }
     const hits = {}; let empty = null;
+    // 화면을 훑어 사제·신전 적중 좌표와 빈 지점을 모은다.
     for (let y = 10; y < 760; y += 6) for (let x = 90; x < 1020; x += 6) { const sid = world.pick(x, y, 0); if (!sid) { if (!empty && y > 560 && x > 600) empty = [x, y]; continue; } if (sids[sid]) (hits[sids[sid]] ??= []).push([x, y]); }
     const mean = (points) => points && { x: Math.round(points.reduce((sum, point) => sum + point[0], 0) / points.length), y: Math.round(points.reduce((sum, point) => sum + point[1], 0) / points.length) };
     const rect = app.canvas.getBoundingClientRect();

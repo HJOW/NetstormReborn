@@ -1,7 +1,9 @@
 #include "client/PaletteColors.h"
 #include "client/Screen.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 BuildPaletteColorTable 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다.
 namespace {
 // 004a4850의 58개 검색 인자 순서다. 주석 주소는 결과를 저장하는 10.78 전역이며 용도 미확정 항목의 추적에 쓴다.
 constexpr std::array<std::array<std::int32_t,3>,kPatchPaletteColorCount> kNamedRgb{{

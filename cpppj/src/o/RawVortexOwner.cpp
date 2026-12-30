@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 std, RawVortexOwner 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Write, Position.
 namespace {
 // 같은 원본 Owner 몸체를 가리키는 패치의 네 신전 가상 표다.
 constexpr std::array<std::uint32_t,4> kPatchTables{0x5196f0,0x519860,0x5197a8,0x519918};

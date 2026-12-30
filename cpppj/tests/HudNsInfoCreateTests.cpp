@@ -13,6 +13,7 @@
 #include <vector>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: CreateKind, CreateStop, CreateRecord 등.
 namespace {
 constexpr std::uint32_t kCreateNodes=0x01100000,kCreateStrings=0x01200000,kCreateTable=0x01000000,kCreateServer=0x00594970,kCreateFormat=0x01f00000; // 명시독립장치의가상주소다.
 constexpr std::size_t kCreateRows=170,kCreateColumns=18; // 실제85입력의두정밀도행이다.

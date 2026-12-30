@@ -5,7 +5,9 @@
 #include <sstream> // 미연결 피해의 실제 SID/TYPE/가상 진입을 오류 로그에 보존한다.
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawDamageableHit 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Subtract, ReadHit.
 namespace {
 // 원본 일반 HP 필드의 위치와 피격/무피격 상태·타입 비트다.
 constexpr std::size_t kHealth=26;

@@ -32,6 +32,7 @@ export function createFortFinishOwnerState() {
 
 // 실제 필드의 낮은 바이트부터 쓰며 정렬·구조체 padding 을 가정하지 않는다. (2026-11-09 WB04-E161)
 function writeField(records, offset, value, width = 4) {
+    // value 를 width 바이트만큼 낮은 자리부터 기록에 쓴다.
     for (let byte = 0; byte < width; byte += 1) records[offset + byte] = (value >>> (byte * 8)) & 0xff;
 }
 
@@ -98,6 +99,7 @@ function resetRecord(records, island) {
 // 0046edf0: Session 없는 cleanup 도 같은 물리의 100행 지정 필드와 마지막 count 를 직접 초기화한다(padding 2바이트는 유지). (2026-11-09 WB04-E161)
 export function resetRawIslandRecords(records) {
     if (records.length !== ISLAND_STORAGE_BYTES) throw new RangeError('Island Reset 실제 3204BYTE 범위 오류');
+    // 모든 섬 기록을 초기 상태로 되돌린다.
     for (let island = 0; island < RECORDS; island += 1) resetRecord(records, island);
     writeField(records, 0, 0);
 }
@@ -114,16 +116,27 @@ function floatOf(bits) {
 
 // 변경 가능한 100개 섬 기록과 owner 변경 효과 계층이다. 참조의 수명은 호출자가 보장한다. (2026-11-09 WB04-E161)
 export class RawIslandRuntime {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 주변 대상을 검색할 때 쓰는 해시 지도이다.
     #hash;
+    // 채팅 기록 100개가 담긴 4800바이트 저장소이다.
     #records;
+    // 섬 처리에서 현재 게임 모드와 플레이어 지역 값을 담는 저장소이다.
     #modes;
+    // 섬에 있는 거주 구역을 처리하는 협력자이다.
     #residences;
+    // 월드 다시 그리기 필요 상태를 알리는 저장소이다.
     #worldRedraw;
+    // 지도가 바뀌었음을 알리는 개정 번호 저장소이다.
     #mapRevision;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
+    // 섬 경계 계산에 쓰는 월드 크기 정보이다.
     #worldExtent;
+    // AI 핸들과 잔액을 담은 Player 9행 기록 저장소이다.
     #players = null;
+    // 현재 Player 기록을 다시 빌려 오는 함수이며 없으면 null 이다.
     #currentPlayers = null;
 
     // 실제 3204바이트 저장소와 필수 하위 효과·기존 모드/Player/목록을 확인한다. (2026-11-09 WB04-E161)
@@ -153,6 +166,7 @@ export class RawIslandRuntime {
     // 원본 지정 폭의 낮은 바이트부터 결합한다(padding 이나 이웃을 읽지 않는다). (2026-11-09 WB04-E161)
     #read(offset, width = 4) {
         let value = 0;
+        // 섬 기록의 width 바이트를 리틀 엔디언 정수로 읽는다.
         for (let index = 0; index < width; index += 1) value += this.#records[offset + index] * 2 ** (index * 8);
         return value >>> 0;
     }
@@ -216,6 +230,7 @@ export class RawIslandRuntime {
 
     // 현재 신전 DWORD 를 조회한다(패치의 missing 진단 뒤에도 없으면 0). 타입이나 번호 세대 해석을 추가하지 않는다. (2026-11-09 WB04-E161)
     temple(island) { return this.#require(island, 0x2dd) ? this.#read(RawIslandRuntime.#record(island)) : 0; }
+    // 섬에 신전 SID 를 기록한다.
     setTemple(island, temple) { if (this.#require(island, 0x2f2)) this.#write(RawIslandRuntime.#record(island), temple); }
 
     // 현재 owner DWORD 를 조회한다(원래 owner BYTE 와 합치지 않는다). (2026-11-09 WB04-E161)
@@ -225,6 +240,7 @@ export class RawIslandRuntime {
     boundsBits(island) {
         return rawIslandBoundsBits(this.#records, island, () => this.#assert('MissingIsland', 0x2ba));
     }
+    // 섬의 경계 비트 4개를 float 좌표의 사각형으로 돌려준다.
     bounds(island) {
         const [left, top, right, bottom] = this.boundsBits(island).map(floatOf);
         return { left, top, right, bottom };
@@ -234,8 +250,10 @@ export class RawIslandRuntime {
     setBoundsBits(island, bits) {
         if (!this.#require(island, 0x2c0)) return;
         const record = RawIslandRuntime.#record(island);
+        // 네 경계 값의 비트를 섬 기록에 차례로 쓴다.
         for (let index = 0; index < 4; index += 1) this.#write(record + 16 + index * 4, bits[index]);
     }
+    // 사각형 좌표를 단정도 비트로 바꿔 섬 경계를 저장한다.
     setBounds(island, bounds) {
         const view = new DataView(new ArrayBuffer(16));
         [bounds.left, bounds.top, bounds.right, bounds.bottom].forEach((value, index) => view.setFloat32(index * 4, value, true));
@@ -276,6 +294,7 @@ export class RawIslandRuntime {
         const players = this.#currentPlayerRecords();
         if (players === null) { this.#modes.playerRegions[owner] = region; return; }
         const field = owner * PLAYER_STRIDE + PLAYER_FIRST_REGION;
+        // 플레이어의 첫 지역 DWORD 를 Player 기록에 4바이트로 쓴다.
         for (let index = 0; index < 4; index += 1) players[field + index] = (region >>> (index * 8)) & 0xff;
     }
 

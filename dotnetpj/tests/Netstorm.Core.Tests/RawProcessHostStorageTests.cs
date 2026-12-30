@@ -1,6 +1,7 @@
 // 게임 보조 절차 번호와 프로세스 호스트 저장소 껍데기의 배선을 검증한다.
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawProcessHostStorageTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 프로세스 호스트 저장소 껍데기를 검증하는 테스트 클래스다. 2026-11-07 F2d 프로세스 호스트 저장소 껍데기 이식에서 추가됐다.

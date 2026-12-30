@@ -18,9 +18,9 @@ test('L3 Tutorial6: 워크샾 업그레이드와 크로스보우 생산 등록�
   // 누락된 비교 자료를 조용히 건너뛰지 않게 사전에 확인한다.
   for (const file of FILES) expect(fs.existsSync(path.join(ORACLE, file)), file).toBe(true);
   await runL3({ browser, plan, oracleDir: ORACLE,
-    // E1385의 건설 프로필0으로 upgrade4390은 CPP와0픽셀 비교한다. 옛 네 입자 예외는 제거했다.
+    // 건설 프로필0으로 upgrade4390은 CPP와0픽셀 비교한다. 옛 네 입자 예외는 제거했다. (E1385)
     screenRegions: {
-      // E1336의 마나 그림 보충으로 생산 슬롯 그림과 팝업 폭이 달라지는 범위다.
+      // 마나 그림 보충으로 생산 슬롯 그림과 팝업 폭이 달라지는 범위다. (E1336)
       knowledge5530: [{ rect: [548, 347, 755, 451], pixels: 5632, reason: 'E1336 마나 그림 보충에 따른 생산 슬롯 그림·팝업 폭 변경' }],
       // 실제 가격550의 표시를 별도 본문/TYPE 조회와 함께 확인한다.
       d5600: [{ rect: [301, 242, 810, 526], pixels: 34518, reason: 'E1487 실제 크로스보우 가격 변수 치환에 따른 D 안내 줄 배치' }],
@@ -29,7 +29,7 @@ test('L3 Tutorial6: 워크샾 업그레이드와 크로스보우 생산 등록�
       // 조회만으로 실제 게임 관문의 C→D 전환을 확인한다.
       if (frame === 4300 || frame === 5600) expect(await page.evaluate(() => window.netstorm._clientGuide.current().runtime.gate.stage)).toBe(frame === 4300 ? 0x43 : 0x44);
       if (Object.hasOwn(EXPECTED_SP, frame)) expect(await page.evaluate(() => window.netstorm._campaignWorld.session().sp(1))).toBe(EXPECTED_SP[frame]);
-      // E1385에 도입한 건설 인접 입력0이 실제 네 픽셀에 적용됐는지 확인한다.
+      // 건설 인접 입력0이 실제 네 픽셀에 적용됐는지 확인한다. (E1385에서 도입)
       if (frame === 4390) expect(await page.evaluate(() => [[302, 386], [307, 421], [287, 443], [388, 444]].map(([x, y]) => window.netstorm._surface.pixels[y * 1024 + x]))).toEqual([0, 0, 0, 0]);
       if (frame === 5600) {
         // 실제 표시 창 본문과 같은 현재 TYPE 비용을 읽으며 대본을 다시 치환해 결과를 합성하지 않는다.

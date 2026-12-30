@@ -3,6 +3,7 @@
 #include "o/RawSquidFinder.h"
 #include "o/RawFormPacket.h"
 #include <functional>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CarrierTransferState, CarrierTransferHooks, RawCarrierTransfer 형식이 있다.
 namespace netstorm::o {
 // 세 DWORD는 모든 미등록187 캐리어가 공유하는 원본 전역이며 부모별 타이머가 아니다.
 struct CarrierTransferState {
@@ -36,6 +37,7 @@ public:
         CarrierTransferState& state,CarrierTransferHooks hooks); // 모든 참조는 처리기보다 오래 살아야 한다.
     //실제현재전역보다먼저사라지는로컬번호임시참조를금지한다.
     RawCarrierTransfer(const SidPool&,const SquidHash&,std::span<const RiftTypeRecord>,const bool&,const std::uint32_t&,std::uint32_t&&,CarrierTransferState&,CarrierTransferHooks)=delete;
+    // 로컬 번호의 임시 참조가 보관되지 않도록 const 임시 인자 생성자를 삭제한다.
     RawCarrierTransfer(const SidPool&,const SquidHash&,std::span<const RiftTypeRecord>,const bool&,const std::uint32_t&,const std::uint32_t&&,CarrierTransferState&,CarrierTransferHooks)=delete;
     std::uint32_t Transfer(Sid parent) const; // 실제42a0d0: 전달 성공12, 나머지10이다.
     std::uint32_t Halt(Sid parent) const; // 실제42ac60: 감긴 signed 나머지0일 때만 전달한다.

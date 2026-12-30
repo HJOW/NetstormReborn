@@ -47,6 +47,7 @@ public sealed class ScenarioObjectInputTests
     [Fact]
     public void OtherCommandIsNotConsumed()
     {
+        // 호출되면 안 되는 장치가 불렸을 때 시험을 실패시킨다.
         uint Fail(Sid _, uint __)
         {
             Assert.Fail("호출 금지");
@@ -60,6 +61,7 @@ public sealed class ScenarioObjectInputTests
     [Fact]
     public void ReleaseIsConsumedWithoutInput()
     {
+        // 호출되면 안 되는 장치가 불렸을 때 시험을 실패시킨다.
         uint Fail(Sid _, uint __)
         {
             Assert.Fail("호출 금지");
@@ -84,6 +86,7 @@ public sealed class ScenarioObjectInputTests
     [Fact]
     public void ZeroTargetSkipsInput()
     {
+        // 호출되면 안 되는 장치가 불렸을 때 시험을 실패시킨다.
         uint Fail(Sid _, uint __)
         {
             Assert.Fail("호출 금지");

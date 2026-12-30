@@ -3,6 +3,7 @@ using System.Text;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortTerritoryRecoverTests, RecoverStop, RecoverDevices 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -546,6 +547,7 @@ public sealed class FortTerritoryRecoverTests
     /// <param name="bytes">표시할 바이트다.</param>
     private static string RecoverHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder result = new();
         // NUL도 포함하여 바이트당 두 글자다
@@ -633,6 +635,7 @@ public sealed class FortTerritoryRecoverTests
             {
                 Assert.Equal(8u, slot);
                 reads++;
+                // 읽은 바이트가 모두 0인지 확인한다.
                 foreach (byte value in bytes)
                 {
                     Assert.Equal(0, value);

@@ -2,7 +2,7 @@
 //  - object-trace-main-x86.tsv 373행: Main/Task 직접 본체의 입력(SID·덤프 모드·TYPE flags1/flags2·로그 직후 필드 변경·슬롯 raw 50 BYTE)에서 실제 로그 장치가 받은 레벨과 서식 바이트 전체와 수치 인자(double 승격 좌표 비트·부호 확장 BYTE·WORD)가 같다.
 //  - object-trace-vtables-x86.tsv 87행: PE 에서 독립 추출한 +0x70 주소(자산 83개와 네 내장 Form)에 따라 같은 본체가 불리고(Dude 한 표만 Task 포함) 미등록 표는 로그 전에 거부된다.
 //  - object-trace-coordinate-x86.tsv 887행: 0·음의 0·반올림 동률·전 지수·NaN/INF·고정 난수 float32 의 원본 CRT `%2.5f` 바이트가 같다.
-// cpppj 의 네 번째 시험(재귀 분배: RawObjectTrace 의 TraceRawObject)은 그 단위가 미이식이라 옮길 때 대조한다. 실제 게임·브라우저 실행이 아니다. (2026-11-10 WB04-E235: 객체 Main/Task trace 이식과 함께 추가)
+// cpppj 의 네 번째 시험(재귀 분배: RawObjectTrace 의 TraceRawObject)은 이 파일에서 대조하지 않는다. 실제 게임·브라우저 실행이 아니다. (2026-11-10 WB04-E235: 객체 Main/Task trace 이식과 함께 추가)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -25,6 +25,7 @@ const hexOfDouble = (bits) => Array.from({ length: 8 }, (_, index) => Number((bi
 
 // 원문 50 BYTE 풀/현재 TYPE·모드와 명시 로그 콜백 변경을 보유한다. (2026-11-10 WB04-E235)
 class MainScene {
+    // 풀, 타입 표, 덤프 모드 등 Main/Task trace 입력을 보유하는 장면을 만든다.
     constructor(columns = null) {
         this.pool = new SidPool(24000, { server: true }); // 같은 물리 50 BYTE 슬롯이다.
         this.types = Array.from({ length: 188 }, () => ({ name: '', flags1: 0, flags2: 0 })); // 현재 TYPE 속성/이름 표이다.
@@ -65,11 +66,13 @@ class MainScene {
         };
     }
 
+    // 기록된 로그 사건을 `;`로 이어 돌려준다.
     eventText() { return this.events.join(';'); }
 }
 
 test('객체 Main/Task trace: 원본 10.78 373행의 분기·수치 인자·원본 CRT 서식·로그 직후 필드 재조회가 모두 같다', { skip: !mainRows && '원본 fixture 없음' }, () => {
     let rows = 0;
+    // Main/Task trace 관측 행마다 분기와 서식 출력을 비교한다.
     for (const columns of mainRows) {
         assert.equal(columns.length, 8);
         const scene = new MainScene(columns);
@@ -83,6 +86,7 @@ test('객체 Main/Task trace: 원본 10.78 373행의 분기·수치 인자·원�
 test('객체 Main/Task trace: PE 의 +0x70 가상 표 87개가 같은 실제 본체를 부르고 미등록 표는 로그 전에 거부된다', { skip: !vtableRows && '원본 fixture 없음' }, () => {
     let rows = 0;
     let tasks = 0;
+    // vtable 표의 행마다 가상 +0x70 분배가 원본이 가리키는 처리와 같은지 확인한다.
     for (const columns of vtableRows) {
         const table = parseInt(columns[0], 16);
         const entry = parseInt(columns[3], 16);
@@ -114,6 +118,7 @@ test('객체 Main/Task trace: PE 의 +0x70 가상 표 87개가 같은 실제 본
 
 test('객체 Main/Task trace: 0·음의 0·반올림 동률·전 지수·NaN/INF·고정 난수 float32 887개의 원본 CRT 좌표 바이트가 같다', { skip: !coordinateRows && '원본 fixture 없음' }, () => {
     let rows = 0;
+    // float 비트 입력마다 원본 CRT 좌표 서식 바이트가 같은지 확인한다.
     for (const columns of coordinateRows) {
         const bits = parseInt(columns[0], 16);
         assert.equal(hexOfText(formatOriginalTraceCoordinateBits(bits)), columns[1], `bits ${columns[0]}`);
@@ -146,6 +151,7 @@ test('객체 Main/Task trace 계약: 로그 직후 TYPE 이 표 밖이 되면 Ma
     assert.equal(scene.calls, 1);
     // 좌표 float 비트가 NaN 이면 승격 double 의 부호·가수 상위 비트를 보존하고 조용한 NaN 비트(51)를 켠다.
     const nan = new MainScene();
+    // NaN과 일반 float 비트가 승격된 double 비트로 올바르게 전달되는지 확인한다.
     for (const [bits, expected] of [[0x7fc00001, 0x7ff8000020000000n], [0xffc00001, 0xfff8000020000000n], [0x7f800001, 0x7ff8000020000000n], [0x3f800000, 0x3ff0000000000000n]]) {
         nan.put(123, 14, bits >>> 0, 4);
         let seen = null;

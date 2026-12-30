@@ -1,6 +1,7 @@
 // 마나 볼트105의 현재 건설 대상 검색과 실제 도착 분기를 같은 월드에 적용한다.
 #pragma once
 #include "o/RawSquidFinder.h"
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ManaBoltArrivalState, ManaBoltArrivalHooks, RawManaBoltArrival 형식이 있다.
 namespace netstorm::o {
 // 원본 마나 볼트가 도착 때 제거/예약하는 현재 전역이다.
 struct ManaBoltArrivalState {

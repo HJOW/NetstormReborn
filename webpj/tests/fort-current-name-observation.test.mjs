@@ -119,6 +119,7 @@ class NameDevices {
     }
     // 원본 관측의 전역 필드와 모든 물리 범위를 같은 순서로 직렬화한다.
     state() { return [this.owner, this.current, this.dirty, this.fort, this.editor, this.mission, Number(this.specPointer), this.snapshots, this.notifies, this.paths, this.deletes, this.configs].join(','); }
+    // 머리, 관리자, 이름, 인자 등 원문 버퍼 전체를 16진 문자열로 직렬화한다.
     raw() { return [this.headers, ...this.managers, ...this.names, this.argument, this.spec].map(hex).concat(this.mode === 'current' ? hex(this.scratch) : '-').join(':'); }
     // 제품 함수를 실행하고 원문이 지정한 물리 중단과 콜백 중단만 관측한다.
     run() {

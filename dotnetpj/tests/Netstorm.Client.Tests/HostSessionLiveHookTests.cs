@@ -4,6 +4,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionLiveHookTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 0.644 일괄 회귀에서 드러난 미연결 갈고리(AI 색 프레임·펜스 표식·포스 필드)의 실제 결선을 검사하는 클래스다.

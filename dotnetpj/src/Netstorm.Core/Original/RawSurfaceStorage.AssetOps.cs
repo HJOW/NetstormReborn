@@ -3,6 +3,7 @@
 // 0.574에서 추가됐다. (R4-1 잔여 중 피해/해방·삭제/배치 상위 결선)
 using Netstorm.Core.Simulation;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawSurfaceStorage 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>World 없이 같은 장기 공장·소유자·삭제로 자산을 배치한다.</summary>
@@ -17,7 +18,7 @@ public sealed partial class RawSurfaceStorage
     public bool DestroyAsset(int sid, uint flags)
     {
         // PATCH 삭제 모드에서는 장기 분배 본문을 쓰고 독립 typed 장치 계약은 유지한다.
-        // 삭제 파생 대여가 없으면(NoWorld) 장기 분배를 선택한다. 파생 대여 결선은 잔여다.
+        // 삭제 파생 대여가 없으면(NoWorld) 장기 분배를 선택한다.
         if (UsesNativeTransmissionDevices() && _patchDestroyDiagnostics)
         {
             bool result = ProcessFormDispatch().Destroy(sid, flags);

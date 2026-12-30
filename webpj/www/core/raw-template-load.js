@@ -21,6 +21,7 @@ function read(bytes, at) {
 
 // 원본이 쓰는 지정 DWORD 의 네 BYTE 에만 쓴다(주변 필드를 보존). (2026-11-11 WB04-E281)
 function put(bytes, at, value) {
+    // value 의 4바이트만 낮은 자리부터 써 주변 필드를 보존한다.
     for (let index = 0; index < 4; index += 1) bytes[at + index] = (value >>> (8 * index)) & 255;
 }
 
@@ -34,6 +35,7 @@ function need(hook) {
 function nameBytes(fileName) {
     if (typeof fileName === 'string') {
         const bytes = new Uint8Array(fileName.length);
+        // 파일 이름 글자를 한 바이트씩 배열에 옮기며 범위를 확인한다.
         for (let index = 0; index < fileName.length; index += 1) {
             const code = fileName.charCodeAt(index);
             if (code > 255) throw new RangeError('Template 파일명 글자는 한 BYTE 여야 합니다.');

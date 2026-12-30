@@ -60,14 +60,19 @@ public static class DrawSort
                 // 피벗 자기 비교는 건너뛰며 양쪽 탐색 위치를 교차시킨다.
                 for (;;)
                 {
+                    // 왼쪽 구간에서 가운데 기준 항목보다 큰 항목이 나올 때까지 left를 전진시킨다.
                     if (left < middle) { do { left++; } while (left < middle && Compare(entries[left], entries[middle]) <= 0); }
+                    // left가 가운데를 지났으면 오른쪽 구간에서 기준보다 큰 항목까지 계속 전진시킨다.
                     if (left >= middle) { do { left++; } while (left <= high && Compare(entries[left], entries[middle]) <= 0); }
+                    // 오른쪽부터 기준 항목보다 크지 않은 항목이 나올 때까지 right를 당긴다.
                     do { right--; } while (right > middle && Compare(entries[right], entries[middle]) > 0);
                     if (left > right) break;
                     Swap(entries, left, right); if (middle == right) middle = left;
                 }
                 right++;
+                // 분할 뒤 오른쪽에서 기준과 같은 항목들을 가운데까지 건너뛴다.
                 if (right > middle) { do { right--; } while (right > middle && Compare(entries[right], entries[middle]) == 0); }
+                // 가운데 왼쪽에서도 기준과 같은 항목을 건너뛰어 남은 정렬 구간을 줄인다.
                 if (right <= middle) { do { right--; } while (right > low && Compare(entries[right], entries[middle]) == 0); }
                 if (right - low < high - left)
                 {
@@ -98,7 +103,9 @@ public static class DrawSort
                 // 첫 칸 피벗의 양쪽에서 교환할 항목을 찾는다.
                 for (;;)
                 {
+                    // 왼쪽부터 기준 항목보다 큰 항목이 나올 때까지 left를 전진시킨다.
                     do { left++; } while (left <= high && Compare(entries[left], entries[low]) <= 0);
+                    // 오른쪽부터 기준 항목보다 작은 항목이 나올 때까지 right를 당긴다.
                     do { right--; } while (right > low && Compare(entries[right], entries[low]) >= 0);
                     if (left > right) break; Swap(entries, left, right);
                 }

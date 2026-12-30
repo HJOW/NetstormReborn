@@ -4,6 +4,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: GrowthBytes, GrowthChunks.
 namespace {
 // 전체 배열의 원본 RLE를 풀며 기대 지형을 새로 계산하지 않는다.
 std::vector<std::uint8_t> GrowthBytes(const std::string& value) {

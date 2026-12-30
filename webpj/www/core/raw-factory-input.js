@@ -22,8 +22,11 @@ export function createFactoryInputState(sources) {
 
 // pool 은 현재 Factory TYPE 을 읽는 10.78 풀, state 는 위 상태(호출마다 현재 값을 읽음), hooks = { level, setLevel, adjustFrame, cost, money, upgrading, request, tell, research, parent }. (2026-11-08 WB04-E18)
 export class RawFactoryInput {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 가상 입력은 호출할 때 실행하며 생성 시 장치/게임 효과를 일으키지 않는다.

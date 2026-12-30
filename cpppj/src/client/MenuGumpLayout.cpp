@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <string>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MenuGumpLayout 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Add, Multiply, Ftol 등.
 namespace {
 // 항목/메뉴의 실제 비트와 원본 disabled StyleText 접두 및 파싱 버퍼 크기다.
 constexpr std::uint32_t kCommand=1,kSeparator=0x10,kChild=0x20,kParameter=0x80,kDisabled=0x200,kStyled=0x400,kDetached=0x800,kText=0x10000;

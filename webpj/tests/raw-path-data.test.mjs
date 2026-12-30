@@ -255,6 +255,7 @@ test('RawPathData 서버 flags 0 부착: 같은 풀·공유 버퍼로 25바이�
     let sent = 0;
     let cleanup = 0;
     let sentForm = 0;
+    // 서버에서 보낸 25바이트 경로 패킷의 부모와 Form 번호를 확인하는 전송 함수이다.
     const transport = (size) => {
         assert.equal(size, 25);
         assert.equal(get(buffer, 6, 2), parent);
@@ -463,6 +464,7 @@ test('RawPathData.read: 직접 좌표(genus 0x120000)는 시작점 뒤 좌표쌍
 test('RawPathData.read: 의식 스테이지 — 대상이 살아 있고 스테이지 1..4 면 시작점을 1.5 칸 안에서만 보정하고 마지막 점은 현재 스테이지 코너로 바꾼다', () => {
     // [스테이지, 부모 좌표(시작점과의 거리), 시작점 보정 기대, 마지막 점 코너 기대]
     const cases = [[2, { x: 100.5, y: 201 }, true, 2], [2, { x: 150, y: 201 }, false, 2], [0, { x: 100, y: 200 }, false, 0], [5, { x: 100, y: 200 }, false, null]];
+    // 스테이지와 부모 좌표 조합마다 시작점 보정과 마지막 코너 결과를 검사한다.
     for (const [stage, parentAt, snapped, lastStage] of cases) {
         const { pool, types, hooks, log } = receiveWorld();
         const raw = pool.allocated(5);
@@ -640,6 +642,7 @@ test('RawPathData.read: 서쪽 이동으로 좌표가 음수가 되면 signed �
 });
 
 test('RawPathData.read: nodeCount 홀짝 진단은 비트 0 만 본다(5 는 진단, 2 는 진단 없음)', () => {
+    // nodeCount 가 홀수일 때만 진단이 나는지 개수별로 확인한다.
     for (const [count, diagnosed] of [[5, true], [2, false], [4, false], [3, true]]) {
         const world = receiveWorld(0x120000);
         const payload = Array.from({ length: 6 }, (_, index) => 10 + index);

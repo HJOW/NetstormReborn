@@ -18,6 +18,7 @@ using Netstorm.Core.Simulation;
 using Netstorm.Net;
 using MissionScript = Netstorm.Client.Mission.MissionScript;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CampaignObjectStreamSessionTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>실제 세션 경로의 미션 Fort 객체 stream 적재를 검사한다.</summary>
@@ -165,10 +166,12 @@ public sealed class CampaignObjectStreamSessionTests
     private static int CountPlacedChaff(HostSession session, FortChunkSection chaff, uint islandType)
     {
         int matched = 0;
+        // chaff의 청크를 돌며 기록이 세계에 놓였는지 센다.
         for (int chunk = 0; chunk < chaff.Chunks.Count; chunk++)
         {
             int originX = chunk % 16 * 16;
             int originY = chunk / 16 * 16;
+            // 청크의 객체 기록을 돌며 섬과 빈 기록은 건너뛴다.
             foreach (Netstorm.Core.Original.FortObject record in chaff.Chunks[chunk].Objects)
             {
                 if (record.Type == 0 || (uint)record.Type == islandType)
@@ -179,6 +182,7 @@ public sealed class CampaignObjectStreamSessionTests
                 float x = originX + record.CellX;
                 float y = originY + record.CellY;
                 bool found = false;
+                // 같은 타입의 객체가 풀에 있는지 슬롯을 찾는다.
                 for (int sid = 1; sid < session.Pool.Capacity && !found; sid++)
                 {
                     ReadOnlySpan<byte> raw = session.Pool.Slot(sid);
@@ -241,6 +245,7 @@ public sealed class CampaignObjectStreamSessionTests
             ("bc8fury76", 390),
             ("DemoStormRages", 24),
         };
+        // 미션마다 기대 객체 수를 확인한다.
         foreach ((string mission, int expected) in cases)
         {
             var config = new ConfigInterface(path => assets.TryReadAllBytes(path));
@@ -374,6 +379,7 @@ public sealed class CampaignObjectStreamSessionTests
         // 섹션 헤더(Length WORD + payload) 구조로 파일 앞에서부터 건너뛴다. 앞 2바이트는 플래그다.
         // 길이 WORD 자체를 포함한 길이를 더한다(원문 SectionStream 위치와 같은 규약).
         int at = 2;
+        // 표준 구역을 순서대로 건너뛰어 찾는 구역의 위치를 구한다.
         foreach (string section in FortTemplate.SectionNames)
         {
             int length = BinaryPrimitives.ReadUInt16LittleEndian(image.AsSpan(at, 2));

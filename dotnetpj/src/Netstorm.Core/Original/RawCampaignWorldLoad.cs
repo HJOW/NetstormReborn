@@ -78,7 +78,7 @@ public sealed class RawCampaignWorldLoad
     /// <summary>실제 Player 한 기록 크기다. 2026-11-07 F2d 캠페인 월드 적재 본체 이식에서 추가됐다.</summary>
     private const int PatchPlayerStride = 0xb4;
 
-    /// <summary>CD판 Player 한 기록 크기다. 첫 구현은 PATCH 전용이라 관측되지 않으며 후속 단위에서 잇는다. 2026-11-07 F2d 캠페인 월드 적재 본체 이식에서 추가됐다.</summary>
+    /// <summary>CD판 Player 한 기록 크기다. 패치 판본이 아닐 때 Player 기록 간격으로 쓴다. 2026-11-07 F2d 캠페인 월드 적재 본체 이식에서 추가됐다.</summary>
     private const int CdPlayerStride = 0xac;
 
     /// <summary>실제 Player 기록 안에서 현재 handle을 복사하는 이름 위치다. 2026-11-07 F2d 캠페인 월드 적재 본체 이식에서 추가됐다.</summary>
@@ -87,7 +87,7 @@ public sealed class RawCampaignWorldLoad
     /// <summary>editor가 0이 아닐 때 0으로 쓰는 실제 Player residence/island DWORD 위치다. 2026-11-07 F2d 캠페인 월드 적재 본체 이식에서 추가됐다.</summary>
     private const int PatchEditorField = 0x78;
 
-    /// <summary>CD판 editor DWORD 위치다. 첫 구현은 PATCH 전용이라 관측되지 않으며 후속 단위에서 잇는다. 2026-11-07 F2d 캠페인 월드 적재 본체 이식에서 추가됐다.</summary>
+    /// <summary>CD판 editor DWORD 위치다. 현재 구현에서는 읽지 않는다. 2026-11-07 F2d 캠페인 월드 적재 본체 이식에서 추가됐다.</summary>
     private const int CdEditorField = 0x70;
 
     /// <summary>실제 builder attach의 원본 ChunkMap이며 사본을 만들지 않는다. 2026-11-07 F2d 캠페인 월드 적재 본체 이식에서 추가됐다.</summary>
@@ -124,7 +124,7 @@ public sealed class RawCampaignWorldLoad
     private readonly CampaignWorldLoadHooks _hooks;
 
     /// <summary>
-    /// 같은 완료 자료와 명시 필수 하위 경계를 실제 최초쓰기 전에 확인한다. 이 첫 구현은 PATCH 전용이며 CD 판본·전수 장면 재생은 후속 단위에서 잇는다.
+    /// 같은 완료 자료와 명시 필수 하위 경계를 실제 최초쓰기 전에 확인한다.
     /// </summary>
     /// <param name="world">실제 builder attach의 원본 ChunkMap이다.</param>
     /// <param name="islands">실제 3204바이트 섬 런타임이다.</param>

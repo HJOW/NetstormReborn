@@ -4,6 +4,7 @@ using Netstorm.Core.Original;
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 NativeMainMenuStateGlobals, NativeMainMenuStateHooks, NativeMainMenuState 형식이 있다.
 namespace Netstorm.Client;
 
 // 원문004b6dd0의 State3 선택 부모를 같은 Native 블록/현재 장치로 실행한다.

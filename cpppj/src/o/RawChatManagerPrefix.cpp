@@ -6,7 +6,9 @@
 #include <limits>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CopyChatManagerFormat, BindChatManagerMemoryCopy, AppendChatRankIcon 등 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Write, Memory 등.
 namespace {
 // 도달한 실제 장치만 요구하며 다른 원문 분기 장치를 선행 검사하지 않는다.
 template<class Function> const Function& Need(const Function& function) { if (!function) throw std::logic_error("Chatmanager 실제 장치 누락");return function; }

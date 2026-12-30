@@ -11,6 +11,7 @@
 #include <vector>
 using namespace netstorm::o;
 
+// 이 파일 안에서만 쓰는 도우미다: MissionStop, MissionDevices.
 namespace {
 constexpr std::array<std::uint32_t,2> kMissionBuffers{0x12040000U,0x12060000U}; //최초 native 물리버퍼 주소이며호스트포인터로역참조하지않는다.
 constexpr std::size_t kMissionBufferBytes=0x11000; //65537BYTE 원문과출력주변까지비교할실제물리범위다.

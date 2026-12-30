@@ -5,6 +5,7 @@
 #include "o/RawSquidFinder.h"
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 LocalGeyserPoint, GeyserPlacementOptions, LocalGeyserState 등 형식이 있다.
 namespace netstorm::o {
 // 로컬 후보의 float 원본 좌표다. 실패한 시도도 마지막 반올림 좌표를 출력한다.
 struct LocalGeyserPoint { float x{},y{}; }; // x/y는 간헐천 Pop 기준점이며 noIsland 확정 좌표보다 각각2 크다.
@@ -81,6 +82,7 @@ public:
     std::int32_t& ResourcePool() const;
     // 상위가 전체 간헐천 목록이나 다른 풀을 잘못 연결하지 않도록 같은 자료 identity를 제공한다.
     const SidPool& Pool() const;
+    // 최근에 만든 간헐천 목록을 돌려준다.
     SquidPostPopList& Recent() const;
 private:
     // 같은 원본 자료/필수 효과 계약을 공유하며 독립 span은 기존 생성 전9기록 검사를 유지한다.

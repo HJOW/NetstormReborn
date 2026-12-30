@@ -4,11 +4,13 @@ using System.Drawing.Imaging;
 using System.Text.Json;
 using Netstorm.Assets;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 SessionStoreTests 형식이 있다.
 namespace Netstorm.AnalyzeManager.Tests;
 
 /// <summary>추적 중인 원본의 보존과 AI 입력/증거의 경계 조건을 검사한다.</summary>
 public sealed class SessionStoreTests : IDisposable
 {
+    /// <summary>세션 저장소 시험이 파일을 만드는 고유한 임시 폴더 경로이다.</summary>
     private readonly string _root = Path.Combine(Path.GetTempPath(), "NetstormAnalyzeTests", Guid.NewGuid().ToString("N"));
 
     /// <summary>실행하지 않을 작은 가짜 원본과 실제 포맷의 설정 파일을 만든다.</summary>
@@ -65,6 +67,7 @@ public sealed class SessionStoreTests : IDisposable
         Assert.Equal("768", options.Get("SCREENH"));
         // 생성 옵션에는 화면/경로 네 키만 있어야 하며 게임 기본값과 사용자 진행 키를 강제하지 않는다.
         Assert.Equal(4, options.Text.Split('\n', StringSplitOptions.RemoveEmptyEntries).Count(line => !string.IsNullOrWhiteSpace(line)));
+        // 게임 기본값과 진행 관련 키가 생성 옵션에 들어가지 않았는지 키마다 확인한다.
         foreach (string key in new[] { "welcomeGiven", "DoneTheWarBegins", "soundVolume", "musicVolume", "sound", "music", "tellTips" })
             Assert.Null(options.Get(key)); // 부재 값은 원본 실행 파일과 setup에서 해석한다.
         ConfigFile copiedSetup = ConfigFile.Load(Path.Combine(destination, "d", "setup.cfg"));
@@ -241,6 +244,7 @@ public sealed class SessionStoreTests : IDisposable
         // 실제 녹화와 같은 RIFF 헤더·분할 경로를 작은 한도로 강제한다.
         using (var video = new GuidedVideo(directory, 10, 10, 10, 1500))
         {
+            // 분할 상한을 넘기도록 같은 프레임을 네 번 써서 영상 조각이 나뉘게 한다.
             for (int i = 0; i < 4; i++) video.WriteFrame(jpeg, DateTimeOffset.UtcNow, i * 100);
         }
         string[] initial = Directory.GetFiles(directory, "video-*.avi").Order().ToArray();

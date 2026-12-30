@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestRitualFrame 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read.
 namespace {
 constexpr std::uint32_t kRestartOffset=4,kSoundOffset=14,kSuppressEvent=605; // 원본 반복 시작/소리 프레임과 소리를 억제하는 현재 사건이다.
 constexpr float kFrameDelay=0.08F; // PE00507828의 실제 단정도 비트3da3d70a다.

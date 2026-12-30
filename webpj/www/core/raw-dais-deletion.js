@@ -173,6 +173,7 @@ export class RawDaisDeletion {
         const y = cell(py);
         if (type >= types.length) throw new RangeError('다이스 삭제의 현재 typed 조회 TYPE 범위');
         const finder = new RawSquidFinder(pool, hash, types);
+        // 좌표 한 점의 객체 중 지정 TYPE 의 첫 객체를 찾아 SID 를 돌려준다.
         for (let found = finder.begin({ left: x, top: y, right: x, bottom: y }, (types[type].flags2 & 6) === 0 ? 1 : 0); found; found = finder.next()) {
             if (pool.slot(found)[TYPE_AT] === type) return found;
         }

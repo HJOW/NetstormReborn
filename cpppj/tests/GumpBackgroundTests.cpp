@@ -11,6 +11,7 @@
 #include <string>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: ReferenceDc.
 namespace {
 // 실제 x86이 남긴 팔레트/표 바이트를 읽는다. 기대 번호는 복원 알고리즘으로 계산하지 않는다.
 std::vector<std::uint8_t> ReadHex(const std::string& hex) {

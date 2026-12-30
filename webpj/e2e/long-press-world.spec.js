@@ -80,6 +80,7 @@ async function objectMenu(page) {
       const node = root.node(token);
       if (node.command === 26 && !(node.flags & 0x10000)) return { object: node.object, items: node.items.slice(0, node.itemCount).map(item => {
         let styled = ''; // 현재 표시 문자열 조각을 순서대로 읽는다.
+        // 스타일 조각 연결을 따라가며 표시 문자열을 순서대로 이어 붙인다.
         for (let head = item.styled; head;) { const fragment = fragments.get(head); styled += String.fromCharCode(...fragment.text).split('\0')[0]; head = fragment.next; }
         return { command: item.command, flags: item.flags, label: String.fromCharCode(...item.label).split('\0')[0], styled };
       }) };

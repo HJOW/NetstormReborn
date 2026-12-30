@@ -22,7 +22,9 @@
 #include <windows.h>
 #endif
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TaffArchive, BaseFileSystem 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: BaseFileLifetime.
 namespace {
 // 원본 TAFF v0.2 헤더 크기와 고정 매직.
 constexpr std::size_t kHeaderSize = 0x2c;

@@ -56,6 +56,7 @@ THEMES = ["sun", "thunder", "wind", "rain"]
 
 def read_isle(archive):
     """아카이브의 isle.type 에서 클러스터 줄 [(이름, 플래그 단어 목록, 그림 파일 이름 목록)] 을 읽는다. 주석(`//`)과 속성 블록은 건너뛴다."""
+    # 아카이브에서 isle.type 항목을 찾아 본문을 읽는다.
     for entry in archive.entries:
         if entry.name.lower().endswith("isle.type"):
             text = archive.read(entry).decode("latin-1")
@@ -92,6 +93,7 @@ def normalize(side, variant):
             supported |= 1 << i
     diagonal &= supported
     result = 0
+    # 켜진 대각 비트마다 해당하는 두 직선 방향 비트를 더한다.
     for i in range(4):
         if diagonal & (1 << i):
             result |= (1 << i) | (1 << ((i + 3) & 3))
@@ -101,6 +103,7 @@ def normalize(side, variant):
 def find(clusters, side, variant):
     """방향 글자(와 변형 글자)가 맞는 클러스터 번호를 선언 순서대로 최대 256개 모은다."""
     out = []
+    # 클러스터를 순서대로 훑어 방향·변형 글자가 맞는 번호를 최대 256개 모은다.
     for index, (name, _flags, _image) in enumerate(clusters):
         if name[0] == side and (variant is None or name[1] == variant) and len(out) < 256:
             out.append(index)
@@ -128,6 +131,7 @@ def pair_candidates(clusters, side, variant):
 def block_sets(clusters, candidates):
     """후보 목록을 그림 파일 이름의 원소로 나눈 블록에서 각 블록의 첫 클러스터를 뺀 유효 후보 4개(원소 0~3)를 돌려준다. 블록이 네 개로 나뉘지 않거나 비면 None 이다."""
     blocks = [[], [], [], []]
+    # 후보를 그림 파일의 원소별 블록으로 나눈다.
     for index in candidates:
         blocks[image_theme(clusters[index][2])].append(index)
     sets = [block[1:] for block in blocks]
@@ -140,6 +144,7 @@ def quartile_sets(candidates):
     """원본 ChooseTerrainFrame 의 산술: q = 후보 수 ÷ 4(내림), 원소 t 의 유효 후보는 인덱스 [q × t + 1, q × (t + 1)) 이다. 범위가 비면 None 이다."""
     quarter = len(candidates) // 4
     sets = []
+    # 원소 0~3마다 후보의 4분의 1 구간에서 첫 항목을 뺀 목록을 만든다.
     for theme in range(4):
         low, high = quarter * theme + 1, quarter * (theme + 1)
         if high <= low:
@@ -152,6 +157,7 @@ def crt_rand_factory(seed):
     """MSVC rand 를 돌려준다. ctypes 로 실제 CRT 를 불러올 수 있으면 srand/rand 를 쓰고, 아니면 공식(상태 × 214013 + 2531011, 상위 16비트의 15비트)을 쓴다. 두 구현이 같은지 앞 500개로 확인한다."""
     state = [seed & 0xFFFFFFFF]
 
+    # CRT rand 점화식으로 상태를 갱신해 15비트 난수를 돌려준다.
     def formula():
         state[0] = (state[0] * 0x343FD + 0x269EC3) & 0xFFFFFFFF
         return (state[0] >> 16) & 0x7FFF
@@ -159,6 +165,7 @@ def crt_rand_factory(seed):
     try:
         import ctypes
         runtime = None
+        # ucrtbase, msvcrt 순으로 CRT 라이브러리를 찾는다.
         for name in ("ucrtbase", "msvcrt"):
             try:
                 runtime = ctypes.CDLL(name)
@@ -186,9 +193,11 @@ def crt_rand_factory(seed):
 def stamp_table():
     """첫 도장의 변형 표 99개: 실제 CRT 로 시드 0x38d535, 103개를 버린 뒤 99개를 뽑고 앞 항목과 하위 2비트가 같으면 1 올린다."""
     rand, how = crt_rand_factory(0x38D535)
+    # 시드 직후 난수 103개를 뽑아 버린다.
     for _ in range(103):
         rand()
     values = []
+    # 변형 값 99개를 뽑으며 앞 항목과 하위 2비트가 같으면 1을 더한다.
     for index in range(99):
         value = rand()
         if index and values[index - 1] % 4 == value % 4:
@@ -200,6 +209,7 @@ def stamp_table():
 def paint_table():
     """지역 도장의 변형 표 99개: 항목마다 시드 0 의 정수 난수 Next(65536) 을 새로 뽑는다(앞 항목과 하위 2비트가 같으면 1 올린다)."""
     values = []
+    # 시드 0 난수에서 새로 뽑은 값으로 지역 도장 변형 표 99개를 만든다.
     for index in range(99):
         state = (0x0BAD0BAD * 0x10003 + 3) & 0xFFFFFFFF
         value = (state >> 16) % 65536
@@ -229,6 +239,7 @@ def describe_map(source, data, patterns):
     digest = hashlib.sha256()
     # 월드를 y 바깥·x 안쪽 순서로 훑는다.
     for y in range(WORLD):
+        # 행의 x 칸을 훑어 빈 지역이 아닌 칸을 처리한다.
         for x in range(WORLD):
             region = land[y * WORLD + x]
             if region == EMPTY:
@@ -275,6 +286,7 @@ def main():
     # pair 줄: 256가지 글자 쌍. 안쪽 AA 쌍은 첫 도장/지역 도장이 3 × 3 그림으로 처리하므로 원소 구간이 해당 없다(`-`).
     # 원소 구간은 원본 산술(후보 수의 4분의 1)로 구하고, 마지막 칸에 "그림 파일 이름으로 나눈 블록(첫 클러스터 제외)과 같은가"를 same/differs 로 적는다(AA·후보 없음은 `-`).
     for side in LETTERS:
+        # 변형 글자마다 후보와 원소별 유효 구간을 구한다.
         for variant in LETTERS:
             stage, candidates = pair_candidates(clusters, side, variant)
             if side == "A" and variant == "A":
@@ -289,7 +301,9 @@ def main():
 
     # core 줄: 3 × 3 그림 시작 번호(JJ00 다음)와 월드 전체 프레임 번호의 해시이다. 먼저 원소 순서가 그림 파일 이름과 맞는지 본다.
     start = [name for name, _f, _i in clusters].index("JJ00") + 1
+    # 원소 네 개의 3×3 그림 묶음을 검사한다.
     for element in range(4):
+        # 원소별 36개 클러스터가 AA00 이고 그림 원소가 맞는지 확인한다.
         for offset in range(36):
             name, _flags, image = clusters[start + element * 36 + offset]
             if name != "AA00" or image_theme(image) != element:
@@ -297,21 +311,28 @@ def main():
     stamp, how = stamp_table()
     paint = paint_table()
     grid = bytearray()
+    # 월드 전체를 돌며 core 프레임 번호 격자를 만든다.
     for y in range(WORLD):
+        # 한 행의 각 x 칸 core 프레임 번호를 격자에 덧붙인다.
         for x in range(WORLD):
             grid += struct.pack("<i", core_frame(start, stamp, x, y, 0))
     lines.append("core\tstamp\t%s" % hashlib.sha256(bytes(grid)).hexdigest())
+    # 원소 0~3마다 지역 도장 격자의 해시를 만든다.
     for element in range(4):
         grid = bytearray()
+        # 월드 행을 돌며 해당 원소의 프레임 격자를 채운다.
         for y in range(WORLD):
+            # 한 행의 칸마다 프레임 번호를 32비트로 덧붙인다.
             for x in range(WORLD):
                 grid += struct.pack("<i", core_frame(start, paint, x, y, element))
         lines.append("core\tpaint%d\t%s" % (element, hashlib.sha256(bytes(grid)).hexdigest()))
 
     # map 줄: 느슨한 파일 → 아카이브 순서(terrain 표와 같다).
     maps = []
+    # d 폴더의 느슨한 .fort 파일을 이름순으로 읽어 지도 서술을 모은다.
     for path in sorted(glob.glob(os.path.join(args.orig, "d", "*.fort")), key=lambda p: os.path.basename(p).lower()):
         maps.append(describe_map("loose:" + os.path.basename(path), open(path, "rb").read(), patterns))
+    # 아카이브 안의 .fort 항목도 지도 서술에 더한다.
     for entry in archive.entries:
         if entry.name.lower().endswith(".fort"):
             maps.append(describe_map("tarc:" + entry.name, archive.read(entry), patterns))
@@ -324,8 +345,10 @@ def main():
     ]
     with open(args.out, "w", encoding="utf-8", newline="\n") as handle:
         handle.write("\n".join(header) + "\n")
+        # pair·core 기대 줄을 파일에 쓴다.
         for line in lines:
             handle.write(line + "\n")
+        # 지도별 행을 탭으로 이어 파일에 쓴다.
         for row in maps:
             handle.write("\t".join(row) + "\n")
     print("pair/core 줄 수:", len(lines), "map 줄 수:", len(maps), "stamp 표:", how, "->", args.out)

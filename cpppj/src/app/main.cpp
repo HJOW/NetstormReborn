@@ -54,11 +54,12 @@
 #include "platform/ErrorLog.h" // 7차: 최상위 오류/비정상 종료 상세 로그를 사용자 홈 logs에 남긴다.
 #include "platform/ScriptEngine.h" // 14차: 탑재한 QuickJS-ng 엔진의 버전 표시·시작 자체 검사·--quickjs-selftest에 쓴다.
 
+// 이 파일 안에서만 쓰는 도우미다: UiStep, UiKernelTell.
 namespace {
 // 복원의 기준이 되는 원본 판본.
 constexpr const char* kTargetOriginalVersion = "10.78";
 
-// 실행 가능한 공용 계층의 명령과 아직 구현하지 않은 범위를 출력한다.
+// 실행할 수 있는 명령 목록과 버전 정보를 출력한다.
 void PrintBuildInfo() {
     std::puts("  --run: --test-bridge-patterns 3,0,25 (test-only repeating sequence; off restores normal supply)");
     std::printf("NetStorm %s\n",netstorm::client::kProductVersion.data());
@@ -1006,6 +1007,7 @@ std::string RecordTopLevelFailure(std::string_view what) {
     const auto text = file.u8string();
     return std::string(what) + "\n\n자세한 로그: " + std::string(text.begin(), text.end());
 }
+// 게임 실행 파일의 진입점이며 오류 로그를 설치한 뒤 명령줄 인자에 따라 검사나 게임을 실행한다.
 int main(int argc, char** argv) {
     SetupErrorLog();
     try {
@@ -1089,7 +1091,7 @@ int main(int argc, char** argv) {
         }
         if (argc == 5 && command == "--translate-game") {
             const int language = std::stoi(argv[3]);
-            // 원본 언어 번호만 읽는다. 한국어 UTF-8 언어 파일 연결은 후속 작업이다.
+            // 원본 언어 번호만 읽는다. 한국어 UTF-8 언어 파일은 이 명령에서 다루지 않는다.
             const std::vector<std::string> languages{"english","english","french","german","spanish","japanese","portuguese"};
             if (language < 0 || language >= static_cast<int>(languages.size())) throw std::runtime_error("Unsupported language number");
             const auto text = Files(argv[2]).Read("d/xlat." + languages[static_cast<std::size_t>(language)]);

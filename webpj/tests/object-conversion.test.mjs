@@ -24,7 +24,9 @@ function throws(action) {
     return false;
 }
 
+// 바이트 배열을 16진 문자열로 바꿔 돌려준다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 전환 대상 객체로 쓰는 슬롯 번호이다.
 const SID = 50;
 
 // 큰 게임 장치 없이 같은 원본 슬롯/타입/생성자 몸체를 조립하는 장면이다. (2026-11-08 WB04-E106)
@@ -136,6 +138,7 @@ test('SquidRetype: 원본 10.78 128입력의 타입 변경 전체 슬롯·진단
 });
 
 test('ObjectConversion: 원본 10.78 36입력의 비석/주문 전환 반환·전체 슬롯·U/P/B/A 순서를 직접 hooks 와 실제 Session 바인더로 재생해 같다', { skip: !conversionRows && '원본 fixture 없음' }, () => {
+    // 훅을 직접 연결한 경우와 Session 바인더를 쓴 경우 두 방식으로 관측을 재생한다.
     for (const bound of [false, true]) {
         let checked = 0;
         // 원문이 처리하는 release 플래그도 따로 제거하지 않는다.

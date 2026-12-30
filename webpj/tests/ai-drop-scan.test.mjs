@@ -184,6 +184,7 @@ test('AI 배치 스캔: 다리 후보 한 번은 5+125+1 을 쓰며 승인 실�
         if (supply) scene.types[80].flags2 = 0x800;
         const expected = new GameRandom(scene.random.state);
         const count = supply ? 4 : 8;
+        // 스캔이 소비해야 하는 횟수만큼 기대 난수기에서 상한 3의 난수를 뽑아 상태를 맞춘다.
         for (let index = 0; index < count; index += 1) expected.next(3);
         assert.ok(scene.actions().scan(scene.token, 80, 2) && scene.considers === count && !scene.frees && scene.field(0xaf8) === 10 + count && scene.random.state === expected.state);
     }

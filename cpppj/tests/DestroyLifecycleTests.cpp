@@ -12,9 +12,11 @@
 #include <string>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Scene.
 namespace {
 // 실제 Reset/Create와 같은 풀 크기와 처음 일곱 client 번호다.
 constexpr std::uint32_t kCapacity=32768;
+// Reset과 Create를 거친 풀에서 처음 배정되는 일곱 client SID이다.
 constexpr std::array<Sid,7> kIds{{{5},{6},{7},{8},{9},{10},{11}}};
 // 원문 TSV/콤마 항목을 순서대로 분리한다.
 std::vector<std::string> Split(std::string_view text,char separator) {
@@ -178,10 +180,12 @@ struct Scene {
         std::vector<std::int64_t> values{bookkeeping.totalCost,bookkeeping.productionDirty,bookkeeping.depth};std::vector<std::uint8_t> data;
         // 서로 다른 세 타입 표를 정해진 순서로 해시한다.
         for (const auto* table:{&bookkeeping.localCounts,&bookkeeping.localSecondaryCounts,&bookkeeping.globalCounts}) {
+            // 타입별 개수 표 세 개를 정해진 순서로 바이트화해 Adler 해시를 비교값에 넣는다.
             std::vector<std::uint8_t> bytes;for (auto value:*table) Append(bytes,value);values.push_back(Adler(bytes));
         }
         // provider/factory 다음에 Player 0..8 전체 목록을 관찰한다.
         for (const auto* list:{&bookkeeping.providers,&bookkeeping.factories}) { values.push_back(list->count);for (auto value:list->entries) Append(data,value); }
+        // 소유자별 factory 목록의 개수를 비교값에, 항목은 해시 대상 바이트에 덧붙인다.
         for (const auto& list:bookkeeping.ownerFactories) { values.push_back(list.count);for (auto value:list.entries) Append(data,value); }
         values.push_back(Adler(data));return values;
     }
@@ -191,6 +195,7 @@ struct Scene {
         // root와 주변 일곱 슬롯은 checksum 대신 직접 바이트도 확인한다.
         for (const auto& entry:Split(row[5],';')) {
             const auto fields=Split(entry,':');const auto raw=pool.Slot({static_cast<std::uint16_t>(std::stoul(fields[0]))});CHECK(fields[1].size()==raw.size()*2);
+            // 기대 16진 문자열과 raw 슬롯 바이트를 하나씩 대조한다.
             for (std::size_t i=0;i<raw.size();++i) CHECK(raw[i]==std::stoul(fields[1].substr(i*2,2),nullptr,16));
         }
         const std::array<std::uint32_t,13> actual{pool.FreeCount(),pool.PredictableCursor(),pool.FirstFree(true).value,pool.FirstFree(false).value,
@@ -199,9 +204,11 @@ struct Scene {
         // 실제 공간 해제/풀 반납/깊이 출력이다.
         for (std::size_t i=0;i<actual.size();++i) CHECK(actual[i]==std::stoul(summary[i]));
         const auto expected=Split(row[7],',');const auto book=Bookkeeping();CHECK(expected.size()==book.size());
+        // 플레이어 장부에서 만든 비교값이 기대값과 모두 같은지 확인한다.
         for (std::size_t i=0;i<book.size();++i) CHECK(book[i]==std::stoll(expected[i]));
         const auto context=Split(row[8],',');const std::array<std::uint32_t,5> coordinates{state.placementType,std::bit_cast<std::uint32_t>(state.placementX),
             std::bit_cast<std::uint32_t>(state.placementY),std::bit_cast<std::uint32_t>(state.lostX),std::bit_cast<std::uint32_t>(state.lostY)};
+        // 배치 타입과 배치·상실 좌표 다섯 값이 기대값과 같은지 확인한다.
         CHECK(context.size()==coordinates.size());for (std::size_t i=0;i<coordinates.size();++i) CHECK(coordinates[i]==std::stoul(context[i]));
         CHECK(bookkeeping.pendingPlacement==(state.placementType!=0));
     }

@@ -36,6 +36,7 @@ function read(raw, offset) {
 // 지정한 네 BYTE 만 낮은 바이트부터 쓴다. (2026-11-09 WB04-E178)
 function write(raw, offset, value) {
     if (offset < 0 || offset > raw.length || raw.length - offset < 4) throw new RangeError('AI 다리 검색 DWORD 쓰기 범위');
+    // value 의 4바이트를 낮은 자리부터 raw 의 offset 위치에 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -73,10 +74,15 @@ function coordinateBits(point, axis) {
 
 // 다리 검색기이다. 생성자에서는 모양/검색 효과를 실행하지 않는다. (2026-11-09 WB04-E178)
 export class RawAiBridgeSearch {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // 애시드 울타리가 지도 칸의 점유 상태를 조회하는 저장소이다.
     #spots;
+    // 프로세스의 실행·그리기·반납을 시스템에 전달하는 연결이다.
     #bridge;
+    // 불길 생성과 갱신에 쓰는 난수기이다.
     #random;
 
     // 현재 bridge 전역/프레임과 공용 난수를 빌린다. (2026-11-09 WB04-E178)

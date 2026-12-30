@@ -33,7 +33,9 @@ const skip = { skip: (!localRows || !placementRows) && '원본 fixture 없음' }
 
 // 10진 문자열 DWORD 를 부호 없는 수로 읽고 signed 로 바꾼다. (2026-11-10 WB04-E256)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 숫자 문자열을 부호 있는 32비트 값으로 읽는다.
 const signed = (text) => Number(BigInt.asIntN(32, BigInt(text)));
+// 바이트 배열을 16진 문자열로 바꾼다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 예외 종류와 문구를 함께 확인한다. (2026-11-10 WB04-E256)
@@ -47,6 +49,7 @@ const AREAS = [
     { left: 16, top: 24, right: 15, bottom: 23 },
     { left: 0, top: 0, right: 2, bottom: 2 },
 ];
+// 프로필 번호에 해당하는 검사용 영역 사각형을 돌려준다.
 const area = (profile) => AREAS[profile];
 
 // 모든 최근 목록 칸을 원본과 같은 문자열로 기록한다(count 밖 stale 항목 포함). (2026-11-10 WB04-E256)
@@ -78,6 +81,7 @@ function geyserTypes() {
 
 // 실제 생성/공간/설정 경계만 관찰한다. 난수/후보/반복/최근/pool 의 기대값을 재계산하지 않는다(cpppj `GeyserEnvironment`). (2026-11-10 WB04-E256)
 class GeyserEnvironment {
+    // 상태, 최근 목록, Player, 타입을 받아 간헐천 생성의 외부 경계를 관찰하는 환경을 만든다.
     constructor(state, recent, players, types) {
         this.state = state;
         this.recent = recent;
@@ -94,6 +98,7 @@ class GeyserEnvironment {
     // 외부 삭제/Pop 효과가 실제로 바꾸는 단일 현재 자원 저장소의 읽기/쓰기이다. (2026-11-10 WB04-E256)
     get pool() { return this.sharedPool ? this.sharedPool.value : this.state.resourcePool; }
 
+    // 공유 저장소가 있으면 그곳에, 없으면 상태의 resourcePool에 값을 쓴다.
     set pool(value) {
         if (this.sharedPool) this.sharedPool.value = value;
         else this.state.resourcePool = value;
@@ -180,6 +185,7 @@ function checkLocalGeyserFixture({ shared = false, gameOwner = false, currentBas
             raw[40] = 0;
             put(raw, 14, floatToBits(255));
             put(raw, 18, floatToBits(255));
+            // 해시 3단계의 16x16 칸을 모두 9번 객체로 채운다.
             for (let y = 0; y < 16; y += 1) for (let x = 0; x < 16; x += 1) hash.setCell(3, x, y, 9);
         }
         const surfaceProfile = number(row[15]);
@@ -544,6 +550,7 @@ function candidateAt(setup, rectangle, randoms, ...rest) {
     return { ok, point, random };
 }
 
+// 검사에서 후보 탐색 범위로 쓰는 넓은 사각형이다.
 const BIG = { left: 16, top: 24, right: 48, bottom: 56 };
 
 test('LocalGeyser: 상태 읽기 접근자는 공유 getter 가 있으면 그 현재 값을(부호 규칙대로), 없으면 독립 값을 쓴다', () => {
@@ -569,6 +576,7 @@ test('LocalGeyser: 상태 읽기 접근자는 공유 getter 가 있으면 그 �
 
 test('LocalGeyser: 생성자는 판본·표 크기·spot·Player·최근 목록·필수 하위 효과 누락을 모두 TypeError 로 거부한다', () => {
     const state = new LocalGeyserState();
+    // 일부 항목만 바꿔 LocalGeyser를 만드는 함수를 돌려주는 도우미이다.
     const make = (changes = {}) => {
         const base = {
             pool: new SidPool(POOL_CAPACITY), hash: new SquidHash(), spots: new Uint8Array(65536), types: geyserTypes(),
@@ -591,6 +599,7 @@ test('LocalGeyser: 생성자는 판본·표 크기·spot·Player·최근 목록�
         'Player': { players: new Uint8Array(9 * STRIDE - 1) },
         '최근 목록': { recent: shortRecent },
     };
+    // 필수 경계를 하나씩 잘못 넣으면 생성자가 TypeError를 내는지 확인한다.
     for (const [name, changes] of Object.entries(bad)) throwsAs(make(changes), TypeError, /실제 생성 경계 누락/);
     // 필수 하위 효과 여덟 종은 하나라도 없으면 거부한다.
     for (const hook of ['configInt', 'wallSeconds', 'playerBounds', 'negativeQuantity', 'destroy', 'confirm', 'create', 'pop']) {
@@ -670,6 +679,7 @@ test('LocalGeyser: 제외 사각형은 네 변을 포함하고 3×3 첫 칸은 �
     for (const rectangle of [{ left: 18, top: 20, right: 25, bottom: 30 }, { left: 10, top: 20, right: 18, bottom: 30 }, { left: 10, top: 26, right: 25, bottom: 30 }, { left: 10, top: 20, right: 25, bottom: 26 }]) {
         assert.equal(at([rectangle]).ok, false, JSON.stringify(rectangle));
     }
+    // 후보 영역과 겹치지 않는 경계 사각형들은 허용되는지 확인한다.
     for (const rectangle of [{ left: 19, top: 20, right: 25, bottom: 30 }, { left: 10, top: 20, right: 17, bottom: 30 }, { left: 10, top: 27, right: 25, bottom: 30 }, { left: 10, top: 20, right: 25, bottom: 25 }]) {
         assert.equal(at([rectangle]).ok, true, JSON.stringify(rectangle));
     }
@@ -702,6 +712,7 @@ test('LocalGeyser: spot 하위 비트 0x3d 와 땅/허공 허용·한 종류 지
 });
 
 test('LocalGeyser: 지면 프레임 문자 무늬 FBICANGDH 는 보드 모서리(0..2)의 타일도 읽고 소문자를 대문자로 바꿔 비교한다', () => {
+    // 지정 무늬의 지면 타일 9칸을 원점에 놓은 장면을 만드는 함수이다.
     const setup = (pattern, tileType = 97, origin = [0, 0]) => {
         const s = scene();
         const codes = [];
@@ -752,6 +763,7 @@ test('LocalGeyser: 지면 hash0 조회는 보드 오른쪽 밖(x=256)을 다음 
 });
 
 test('LocalGeyser: 지면 TYPE 이 프레임 표 밖이거나 프레임 번호가 코드 표 밖이면 읽기 전에 물리 범위 오류이다', () => {
+    // 지면 타일 타입과 프레임 번호를 바꿔 범위 검사를 시험하는 장면을 만든다.
     const run = (tileType, frame, codeCount) => {
         const s = scene();
         s.state.isleType = tileType;
@@ -791,6 +803,7 @@ test('LocalGeyser: 기존 빈 간헐천 재사용은 그 슬롯의 좌표를 그
         raw[40] = 0;
         put(raw, 14, floatToBits(30.5));
         put(raw, 18, floatToBits(31.25));
+        // 단계가 3이면 해시 3단계 전체를 채우고 아니면 한 칸만 등록한다.
         if (level === 3) for (let y = 0; y < 16; y += 1) for (let x = 0; x < 16; x += 1) s.hash.setCell(3, x, y, 9);
         else s.hash.setCell(0, 16, 24, 9);
         return s;
@@ -806,6 +819,7 @@ test('LocalGeyser: 기존 빈 간헐천 재사용은 그 슬롯의 좌표를 그
         const surface = candidateAt(withEmpty(84, flags2, 0), BIG, [2, 2], 0, 1, []);
         assert.deepEqual(surface.point, { x: 30.5, y: 31.25 }, `flags2 ${flags2}`);
     }
+    // 여러 flags2 값에서 같은 후보 좌표가 뽑히는지 확인한다.
     for (const flags2 of [0, 1, 8]) assert.deepEqual(candidateAt(withEmpty(84, flags2, 0), BIG, [2, 2], 0, 1, []).point, { x: 18, y: 26 }, `flags2 ${flags2}`);
     // 현재 빈 간헐천 TYPE 이 표 밖이면 거부한다.
     const out = scene();
@@ -814,6 +828,7 @@ test('LocalGeyser: 기존 빈 간헐천 재사용은 그 슬롯의 좌표를 그
 });
 
 test('LocalGeyser: 확정·생성·자원은 공유 getter 의 현재 TYPE 과 현재 자원을 쓰고 spot bit1 이 없을 때만 받침을 확정한다', () => {
+    // spot 값과 변형을 받아 확정·생성 호출을 기록하며 실행하는 함수이다.
     const run = (spot, mutate = () => {}) => {
         const confirms = [];
         const creates = [];
@@ -862,6 +877,7 @@ test('LocalGeyser: 받침 확정 TYPE/빈 간헐천 재사용/수량은 모두 �
     raw[40] = 0;
     put(raw, 14, floatToBits(30.5));
     put(raw, 18, floatToBits(31.25));
+    // 해시 3단계의 모든 칸을 9번 객체로 채운다.
     for (let y = 0; y < 16; y += 1) for (let x = 0; x < 16; x += 1) s.hash.setCell(3, x, y, 9);
     s.body.populate(1, stubRandom([2, 2]), BIG);
     assert.deepEqual(destroys, [[9, 0x400000]]);
@@ -872,6 +888,7 @@ test('LocalGeyser: 받침 확정 TYPE/빈 간헐천 재사용/수량은 모두 �
     quantities.sharedFirstQuantity = () => 2;
     quantities.sharedLastQuantity = () => 3;
     const players = new Uint8Array(9 * STRIDE);
+    // Player 1과 5에 참여 표시와 번호를 넣는다.
     for (const owner of [1, 5]) {
         put(players, owner * STRIDE + 0x50, 0x22, 1);
         put(players, owner * STRIDE + 0x78, owner);

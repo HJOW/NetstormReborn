@@ -4,6 +4,7 @@
 #include "o/RawCanonPlacementTerrain.h"
 #include "o/RawIslandRuntime.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestArrivalState, PriestArrivalHooks, RawPriestArrival 형식이 있다.
 namespace netstorm::o {
 // 현재 권한/로딩/중립 재배치 억제는 하위 효과 뒤에도 다시 읽는다.
 struct PriestArrivalState {
@@ -36,6 +37,7 @@ public:
 private:
     // 현재 raw 좌표/owner는 하위 callback 뒤 다시 읽는 원본 저장소 입력이다.
     std::array<float,2> Position(Sid sid) const;
+    // 객체의 현재 소유 플레이어 번호를 읽어 돌려준다.
     std::uint32_t Owner(Sid sid) const;
     bool NeutralEligible(Sid sid) const; // CD0040c3d0과 패치 인라인 중립 조건이다.
     bool NearTemple(Sid sid,Sid temple) const; //0041d840/CD00440b20의 축별 signed거리와1.0 비교다.

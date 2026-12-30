@@ -6,6 +6,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: TerrainWorldScene.
 namespace {
 // 두 판본의 원본 isle/edge/fringe와 이번 연결 검사에서 생성할 한 지면의 좌표다.
 constexpr std::uint32_t kBoundIsle=97,kBoundEdge=98,kBoundFringe=102;

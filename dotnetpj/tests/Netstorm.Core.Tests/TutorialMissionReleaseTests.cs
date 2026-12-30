@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 TutorialMissionReleaseTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>실제 Player 저장소와 튜토리얼 전역을 사용해 소멸 순서와 실패 시 정리를 검사한다.</summary>

@@ -20,6 +20,7 @@ async function clickLabel(page, label) {
 async function startPriestTraining5(page) {
   await page.addInitScript(() => {
     localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0 } }));
+    // Tutorial 여섯 개를 완료 상태로 저장해 캠페인 잠금을 푼다.
     const done = {}; for (const name of ['Tutorial1', 'Tutorial2', 'Tutorial3', 'Tutorial4', 'Tutorial5', 'Tutorial6']) done[`Done${name}`] = '1'; localStorage.setItem('netstorm.progress', JSON.stringify({ version: 1, values: done }));
   });
   await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/?aspect=4:3');
@@ -29,6 +30,7 @@ async function startPriestTraining5(page) {
   const label = await page.evaluate(() => window.netstorm._mainMenu.dialog.menu.items.find((item) => item.command?.name === 'MissionBegin' && item.command.argument === 'bc5walkers76')?.label);
   await clickLabel(page, label);
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
+  // 떠 있는 브리핑 창의 마지막 단추를 차례로 눌러 닫는다.
   for (let index = 0; index < 10; index += 1) {
     const button = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons?.at(-1)?.label ?? null);
     if (button === null) break; await clickLabel(page, button); await page.waitForTimeout(500);
@@ -40,6 +42,7 @@ async function startPriestTraining5(page) {
 async function spyInputQueue(page) {
   await page.evaluate(() => {
     const queue = window.netstorm._clientInputQueue; window.__pushed = [];
+    // 입력 큐의 두 넣기 함수를 감싸 호출을 기록한다.
     for (const name of ['push', 'pushCommand']) {
       const original = queue[name].bind(queue);
       queue[name] = (...args) => { window.__pushed.push([name, ...args.map((value) => (typeof value === 'number' ? value.toString(16) : typeof value))]); return original(...args); };
@@ -54,14 +57,17 @@ function findRow(page, sid, command) {
     // 메뉴 노드(항목 배열을 가진 노드)를 자식까지 재귀로 훑는다.
     const search = (token) => {
       const node = root.node(token);
+      // 메뉴 항목을 훑어 찾는 명령의 행을 발견하면 위치를 돌려준다.
       if (node.items && node.itemCount) for (let index = 0; index < node.itemCount; index += 1) if (node.items[index].command === code) {
         const bounds = root.collection().bounds(token);
         return { x: rect.left + (bounds.left + 12) * rect.width / app._layout.logicalWidth, y: rect.top + (bounds.top + node.offsets[index] + node.heights[index] / 2) * rect.height / app._layout.logicalHeight,
           parameter: node.items[index].parameter, flags: node.items[index].flags };
       }
+      // 자식 메뉴를 재귀로 뒤져 명령 행을 찾는다.
       for (let child = node.child; child; child = root.node(child).next) { const found = search(child); if (found) return found; }
       return null;
     };
+    // 대상 객체의 메뉴에서 명령 행을 찾는다.
     for (let token = root.root().child; token; token = root.node(token).next) { const node = root.node(token); if (node.command === 26 && node.object === target) { const found = search(token); if (found) return found; } }
     return null;
   }, { target: sid, code: command });
@@ -74,8 +80,10 @@ test('Priest Training 5: 너겟을 실은 내 Bulf 의 우클릭 메뉴에 Drop 
   // 내 Bulf 에 너겟을 싣고(내용물 생성) 그 Bulf 의 화면 적중점을 찾는다.
   const setup = await page.evaluate(() => {
     const app = window.netstorm, world = app._campaignWorld, session = world.session(), types = app._gameAssets.types(); let bulf = null;
+    // 내 소유의 Bulf 객체 하나를 찾는다.
     for (const { sid, object } of session.world().objects()) if (object.owner === 1 && types[object.type - 70]?.assetName === 'bulf') { bulf = sid; break; }
     const nugget = session.createContained(bulf, 154, 0, 0, 0x10, 0), hits = [];
+    // 화면을 훑어 Bulf가 적중하는 좌표를 모은다.
     for (let y = 10; y < 760; y += 4) for (let x = 90; x < 1020; x += 4) if (world.pick(x, y, 0) === bulf) hits.push([x, y]);
     const rect = app.canvas.getBoundingClientRect(), hit = hits[Math.floor(hits.length / 2)];
     return { bulf, nugget, x: rect.left + hit[0] * rect.width / app._layout.logicalWidth, y: rect.top + hit[1] * rect.height / app._layout.logicalHeight };
@@ -83,6 +91,7 @@ test('Priest Training 5: 너겟을 실은 내 Bulf 의 우클릭 메뉴에 Drop 
   expect(setup.bulf, '내 Bulf').toBeGreaterThan(0); expect(setup.nugget, '실은 너겟').toBeGreaterThan(0);
   // 실제 우클릭 → 그 Bulf 의 객체 메뉴가 열리고 Drop 행(활성)이 있다.
   await page.mouse.move(setup.x, setup.y); await page.mouse.click(setup.x, setup.y, { button: 'right', delay: 60 });
+  // Bulf의 객체 메뉴가 열릴 때까지 기다린다.
   await page.waitForFunction((sid) => { const root = window.netstorm._clientGump; for (let token = root.root().child; token; token = root.node(token).next) if (root.node(token).command === 26 && root.node(token).object === sid) return true; return false; }, setup.bulf, { timeout: 10000 });
   const row = await findRow(page, setup.bulf, 0x03000076);
   expect(row, 'Drop 행(0x03000076)').toBeTruthy(); expect(row.parameter, 'Drop 인자는 Bulf SID').toBe(setup.bulf); expect(row.flags & 0x10000, '활성 행').toBeTruthy();
@@ -132,9 +141,12 @@ test('Priest Training 5: 내 Bulf 를 선택하고 월드의 너겟을 누르면
   // 내 섬 위(Bulf 옆)에 주인 없는 너겟을 놓고 Bulf 와 너겟의 화면 적중점을 찾는다. 너겟은 실제 미션에 없어 객체 생성 경로로 만든다(너겟 TYPE 154).
   const setup = await page.evaluate(() => {
     const app = window.netstorm, world = app._campaignWorld, session = world.session(), w = session.world(), types = app._gameAssets.types(); let bulf = null;
+    // 내 소유의 Bulf 객체 하나를 찾는다.
     for (const { sid, object } of w.objects()) if (object.owner === 1 && types[object.type - 70]?.assetName === 'bulf') { bulf = sid; break; }
     const nugget = w.create(154, 0); w.setAssetOwner(nugget, 0); w.pop(nugget, 136, 184, 0);
+    // 대상 SID가 적중하는 화면 좌표를 찾아 주는 함수다.
     const rect = app.canvas.getBoundingClientRect(), scan = (target) => {
+      // 화면을 훑어 대상 객체가 적중하는 좌표를 모은다.
       const hits = []; for (let y = 10; y < 760; y += 2) for (let x = 90; x < 1020; x += 2) if (world.pick(x, y, 0) === target) hits.push([x, y]);
       const hit = hits[Math.floor(hits.length / 2)];
       return hit ? { x: rect.left + hit[0] * rect.width / app._layout.logicalWidth, y: rect.top + hit[1] * rect.height / app._layout.logicalHeight } : null;
@@ -158,12 +170,14 @@ test('Priest Training 5: 내 Bulf 를 선택하고 월드의 너겟을 누르면
   // 줍는 동안 Bulf 가 걸어 움직였으므로 지금 위치의 화면 적중점을 다시 찾는다.
   const moved = await page.evaluate((sid) => {
     const app = window.netstorm, world = app._campaignWorld, hits = [];
+    // 화면을 훑어 사제가 적중하는 좌표를 모두 모은다.
     for (let y = 10; y < 760; y += 3) for (let x = 90; x < 1020; x += 3) if (world.pick(x, y, 0) === sid) hits.push([x, y]);
     const rect = app.canvas.getBoundingClientRect(), hit = hits[Math.floor(hits.length / 2)];
     return hit ? { x: rect.left + hit[0] * rect.width / app._layout.logicalWidth, y: rect.top + hit[1] * rect.height / app._layout.logicalHeight } : null;
   }, setup.bulf);
   expect(moved, '줍은 뒤 Bulf 적중점').toBeTruthy();
   await page.mouse.move(moved.x, moved.y); await page.mouse.click(moved.x, moved.y, { button: 'right', delay: 60 });
+  // Bulf의 객체 메뉴가 열릴 때까지 기다린다.
   await page.waitForFunction((sid) => { const root = window.netstorm._clientGump; for (let token = root.root().child; token; token = root.node(token).next) if (root.node(token).command === 26 && root.node(token).object === sid) return true; return false; }, setup.bulf, { timeout: 10000 });
   const row = await findRow(page, setup.bulf, 0x03000076);
   expect(row, '줍은 뒤 Drop 행').toBeTruthy(); expect(row.parameter).toBe(setup.bulf);

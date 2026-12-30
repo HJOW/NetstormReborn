@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <unordered_set>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpFrame 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Enter.
 namespace {
 // 통지/루트 필터의 visible·dead와 재그리기 요청의 자식 전파·생략 비트다.
 constexpr std::uint32_t kVisible=1,kDead=0x10000,kNotify=0x100,kChildren=0x20,kSkipRedraw=0x42000;

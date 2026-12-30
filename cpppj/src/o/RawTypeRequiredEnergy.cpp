@@ -3,7 +3,9 @@
 #include "o/OriginalText.h"
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TypeRequiredEnergy 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Letter.
 namespace {
 constexpr std::string_view kEnergyLetters="wrtsWRTS.?>"; //00540ad8→0050c340 원문이며 바로 뒤 NUL도 표의 일부다.
 // 실제 원소 문자표를 읽으며 표 밖의 원본 메모리 접근은 명시 경계로 거부한다.

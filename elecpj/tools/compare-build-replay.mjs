@@ -66,8 +66,10 @@ export function compareBuildReplay(cppRoot, webRoot) {
 
 // 기존 결과를 덮지 않는 CLI이며 전체 Session 차이가 있으면 원문 차이도 새 파일에 남긴다.
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    // 명령 인수로 받은 CPP 폴더, Electron 폴더, 출력 JSON 경로이다.
     const [cppRoot, webRoot, output] = process.argv.slice(2);
     if (!cppRoot || !webRoot || !output) throw new Error('사용법: compare-build-replay.mjs CPP폴더 Electron폴더 새JSON');
+    // 명령 인수로 받은 두 폴더의 재생 기록을 비교한 결과이다.
     const result = compareBuildReplay(path.resolve(cppRoot), path.resolve(webRoot));
     fs.writeFileSync(path.resolve(output), JSON.stringify(result, null, 2) + '\n', { flag: 'wx' });
     console.log(JSON.stringify({ output, ...result, differences: undefined }));

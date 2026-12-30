@@ -17,6 +17,7 @@ new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version
 // 선택적 배율은 Electron/Chromium 강제 배율이며 물리 모니터 DPI 자체를 변경하지 않는다.
 const forcedScale = process.env.NETSTORM_TEST_DSF || '';
 if (forcedScale && !['1.25', '1.5', '2'].includes(forcedScale)) throw new Error('지원하지 않는 시험 배율입니다.');
+// 시험용 화면 배율이 지정되면 배율 강제 인수를 더한 앱 실행 인수이다.
 const appArgs = [root, ...(forcedScale ? [`--force-device-scale-factor=${forcedScale}`] : [])];
 
 // 실제 메뉴의 논리 좌표를 화면 Canvas에 투영해 마우스로 누른다.
@@ -50,15 +51,18 @@ async function choose(page, application, width, height) {
     assert.deepEqual(new OptionsFileStore(user).getDisplay(true), { width, height }); return { width, height, content, ...state };
 }
 
+// 해상도별 결과와 오류, 외부 요청을 담는 보고서와 앱 핸들이다.
 const report = { output, errors: [], consoleErrors: [], external: [], rows: [] }; let application;
 // 새 페이지의 오류와 네트워크 요청만 수집한다.
 function observe(page) { page.on('pageerror', error => report.errors.push(error.stack ?? error.message)); page.on('console', message => { if (message.type() === 'error') report.consoleErrors.push(message.text()); }); page.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); }); }
 try {
     application = await electron.launch({ executablePath, args: appArgs, env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
+    // 앱의 첫 창에 관찰 처리를 걸고 메인 메뉴까지 들어간다.
     let page = await application.firstWindow(); page.setDefaultTimeout(90000); observe(page); await enterMainMenu(page);
     report.devicePixelRatio = await page.evaluate(() => window.devicePixelRatio);
     if (forcedScale) assert.equal(report.devicePixelRatio, Number(forcedScale));
     report.rows.push(await choose(page, application, 1920, 1080)); await clickLabel(page, 'Options');
+    // 큰 해상도에서 FSR 1.0 항목이 강제로 켜져 있는지 읽어 온다.
     const forced = await page.evaluate(() => window.netstorm._mainMenu.popup.levels[0].list.items.map(item => item.spec).find(item => item.label === 'FSR 1.0 Upscaling'));
     assert.equal(forced.checked, true); assert.equal(forced.enabled, false); await page.screenshot({ path: path.join(output, 'forced-option.png') });
     // 큰 해상도를 유지한 전체화면 전환과 창 모드 복귀에서도 같은 출력 장치를 사용한다.

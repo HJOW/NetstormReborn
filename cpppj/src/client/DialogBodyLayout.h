@@ -4,6 +4,7 @@
 #include "client/Renderer.h"
 #include <memory>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DialogBodyLayoutResult, DialogBodyLayout 형식이 있다.
 namespace netstorm::client {
 class GameAssets; // 실제 그림 타입/프레임/공유 SHP를 소유하는 자산 계층이다.
 // 측정은 전체 본문을 대상으로 하며 각 출력 조각은 별도 내부 클립을 갖는다.

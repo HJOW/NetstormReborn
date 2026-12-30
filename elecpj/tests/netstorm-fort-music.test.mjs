@@ -38,7 +38,7 @@ test('Native 명시 음악 장치와 음향 없는 실행은 외부 상태/난�
     f.app._audio = null; const silent = makeNetstormFortMusic(f.app); silent.request('defeat.mus'); silent.restore(); assert.equal(f.app._sceneMusic, null); assert.equal(f.randomCalls(), 0);
 });
 
-// EL-9-90: 정리 중 다른 State 경로가 새 감독을 만들어도 예외로 끝내지 않고, 새 감독을 끝낸 뒤 결과 잠금을 가진 보관 감독으로 되돌린다. (2026-12-24 E2998)
+// 정리 중 다른 State 경로가 새 감독을 만들어도 예외로 끝내지 않고, 새 감독을 끝낸 뒤 결과 잠금을 가진 보관 감독으로 되돌린다. (2026-12-24 E2998, EL-9-90)
 test('Native 정리 중 끼어든 새 감독은 끝내고 결과 잠금을 가진 보관 감독을 되살린다(EL-9-90)', () => {
     const f = scene(), driver = new SceneMusicDriver(f.options); f.app._sceneMusic = driver; driver.begin();
     const native = makeNetstormFortMusic(f.app); f.state.resultState = 3; native.request('defeat.mus'); assert.equal(driver.selected, 'defeat.mus');

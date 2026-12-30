@@ -38,19 +38,19 @@ public sealed class RawSurfaceLifecycle
     /// <summary>10.78 다리 클래스의 가상 표 값이다. 2026-11-07 F2d 서피스 월드 스택 이식에서 추가됐다.</summary>
     private const uint PatchBridgeVtable = 0x005034c8u;
 
-    /// <summary>CD판 다리 클래스의 가상 표 값이다. 첫 구현은 PATCH 전용이라 관측되지 않으며 후속 단위에서 잇는다. 2026-11-07 F2d 서피스 월드 스택 이식에서 추가됐다.</summary>
+    /// <summary>CD판 다리 클래스의 가상 표 값이다. 패치 판본이 아닐 때 비교하는 값이다. 2026-11-07 F2d 서피스 월드 스택 이식에서 추가됐다.</summary>
     private const uint CdBridgeVtable = 0x00501ab0u;
 
     /// <summary>10.78 섬 받침 클래스의 가상 표 값이다. 2026-11-07 F2d 서피스 월드 스택 이식에서 추가됐다.</summary>
     private const uint PatchIslandVtable = 0x00506d98u;
 
-    /// <summary>CD판 섬 받침 클래스의 가상 표 값이다. 첫 구현은 PATCH 전용이라 관측되지 않으며 후속 단위에서 잇는다. 2026-11-07 F2d 서피스 월드 스택 이식에서 추가됐다.</summary>
+    /// <summary>CD판 섬 받침 클래스의 가상 표 값이다. 패치 판본이 아닐 때 비교하는 값이다. 2026-11-07 F2d 서피스 월드 스택 이식에서 추가됐다.</summary>
     private const uint CdIslandVtable = 0x00506960u;
 
     /// <summary>10.78 무인도 표면 클래스의 가상 표 값이다. 2026-11-07 F2d 서피스 월드 스택 이식에서 추가됐다.</summary>
     private const uint PatchNoIslandVtable = 0x00506f08u;
 
-    /// <summary>CD판 무인도 표면 클래스의 가상 표 값이다. 첫 구현은 PATCH 전용이라 관측되지 않으며 후속 단위에서 잇는다. 2026-11-07 F2d 서피스 월드 스택 이식에서 추가됐다.</summary>
+    /// <summary>CD판 무인도 표면 클래스의 가상 표 값이다. 패치 판본이 아닐 때 비교하는 값이다. 2026-11-07 F2d 서피스 월드 스택 이식에서 추가됐다.</summary>
     private const uint CdNoIslandVtable = 0x00506ad0u;
 
     /// <summary>객체 슬롯의 생성·조회·반납에 사용하는 SID 풀이다. 2026-11-07 F2d 서피스 월드 스택 이식에서 추가됐다.</summary>
@@ -81,7 +81,7 @@ public sealed class RawSurfaceLifecycle
     private readonly BridgeLifecycleHooks _bridgeHooks;
 
     /// <summary>
-    /// 공통 삭제 훅을 각 파생 Base 호출에 연결하고 내부 탐색기의 수명을 분배기와 맞춘다. 이 첫 구현은 PATCH 전용이며 CD 판본·전수 장면 재생은 후속 단위에서 잇는다.
+    /// 공통 삭제 훅을 각 파생 Base 호출에 연결하고 내부 탐색기의 수명을 분배기와 맞춘다.
     /// </summary>
     /// <param name="pool">객체 슬롯 풀이다.</param>
     /// <param name="neighbors">이웃 탐색기다.</param>

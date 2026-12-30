@@ -7,7 +7,9 @@
 #include <functional>
 #include <string_view>
 namespace netstorm::o { enum class LocalMissionProgress; } // 진행 종류만 빌리며 상태 분배기를 서비스에 소유하지 않는다.
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CampaignLoginServices 형식이 있다.
 namespace netstorm::client {
+// 미션 로그인에 필요한 설정, 시계, 표시 장치를 호출자에게서 빌려 담는 구조체이다.
 struct CampaignLoginServices {
     std::function<void(std::uint32_t,std::span<const std::uint8_t>)> metaBattleDescription; //일반71h도 실제 현재 CS 자식/가상88·특정 전투 표시를 선택한다.
     std::function<void(std::uint32_t,std::span<const std::uint8_t>)> metaBattleOptions; //일반67h도 현재 CS가 비영이면 같은0042c920/실제음향·NSInfo를 선택한다.

@@ -8,6 +8,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: BuilderReplayScene.
 namespace {
 // 실제 두PE의puzzlePiece 타입과fixture의원본물리record 수다.
 constexpr std::uint32_t kRawBuilderPiece=107;

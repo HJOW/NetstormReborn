@@ -8,6 +8,7 @@
 #include "o/RawAiCreate.h"
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ParticipationScene.
 namespace {
 // 전체 raw 출력은 낮은 바이트부터 hex로 기록한다.
 std::string ParticipationHex(std::span<const std::uint8_t> bytes) {

@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawAiWorldRegistrationTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // AI 월드 등록을 검사하는 클래스다. 2026-11-19 0.649에서 R4-5 AI 등록용으로 추가했다.
@@ -105,6 +106,7 @@ public sealed class RawAiWorldRegistrationTests
         (RawSidPool pool, RawAiBrainMemory memory, uint token, byte[] players, uint[] allies, ushort[] surface, OriginalTypeRecord[] types) = BuildScene();
         var notice = BuildNotice(memory, pool, types, players);
         var body = BuildRegistration(memory, pool, types, players, allies, surface, notice);
+        // 다섯 간헐천 분류 목록에 항목을 하나씩 넣어 둔다.
         foreach (uint at in new uint[] { 0x324u, 0x330u, 0x33cu, 0x348u, 0x354u })
         {
             BindList(memory, token, at, 8, 1);
@@ -112,6 +114,7 @@ public sealed class RawAiWorldRegistrationTests
         }
 
         body.Geyser(token, 77u, 0);
+        // 다섯 간헐천 분류 목록에 항목을 하나씩 넣어 둔다.
         foreach (uint at in new uint[] { 0x324u, 0x330u, 0x33cu, 0x348u, 0x354u })
         {
             Assert.Equal(0u, Get(memory, token, at + 8));
@@ -204,6 +207,7 @@ public sealed class RawAiWorldRegistrationTests
                 Log = (_, _) => { },
             });
         var body = BuildRegistration(memory, pool, types, players, allies, surface, notice);
+        // 세 분류 목록을 빈 목록으로 연결한다.
         foreach (uint at in new uint[] { 0x324u, 0x330u, 0x348u })
         {
             BindList(memory, token, at, 8);

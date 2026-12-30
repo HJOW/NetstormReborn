@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readCppLanReplayInput, replayInputHash } from '../tools/cpp-lan-replay-input.mjs';
 
-// E2194 한 번의 실제 세 창 실행에서 나온 자료만 읽는다.
+// 실제 세 창 실행 한 번에서 나온 자료만 읽는다. (E2194)
 const folder = fileURLToPath(new URL('./fixtures/cpp-lan-replay-e2196/', import.meta.url));
 
 test('E2194 한 실행의 세 전체 장면·패킷·Fort·checkpoint를 손실 없이 결합한다', () => {
@@ -36,7 +36,7 @@ test('해시를 다시 선언해도 E2193의 다른 장면을 E2194 실행에 �
 });
 
 test('E2937 재접속 자료는 두 번 뜬 원격을 포함한 네 프로세스와 역할별 관측 시점을 결합한다', () => {
-    // 2026-12-22(EL-9-80): CPP E2928 수집에서 포장했다. remote2는 참가자 3의 두 번째 프로세스이고 reconnected만 관측했다.
+    // remote2는 참가자 3의 두 번째 프로세스이고 reconnected만 관측했다. CPP E2928 수집에서 포장한 자료다. (2026-12-22 EL-9-80)
     const input = readCppLanReplayInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-e2937', import.meta.url)));
     assert.deepEqual(input.clients.map(client => [client.role, client.owner, client.labels.join('+')]), [['host', 1, 'begin+settled+reconnected'], ['peer', 2, 'begin+settled+reconnected'], ['remote', 3, 'begin+settled'], ['remote2', 3, 'reconnected']]);
     // 각 역할이 선언한 시점의 전체 Session만 실려 있다.

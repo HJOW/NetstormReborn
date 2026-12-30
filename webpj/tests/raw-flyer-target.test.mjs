@@ -35,6 +35,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 원문과 같은 입력만 설치하며 선택 결과와 기대 좌표를 미리 계산하지 않는 장면이다(cpppj FlyerTargetScene). (2026-11-13 WB04-E356)
 class FlyerTargetScene {
+    // 표적 검색 장면의 풀·타입·사거리·프레임 상세 표를 만든다.
     constructor(kind, v) {
         this.pool = new SidPool(24000, { server: false });
         this.types = Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0 }));
@@ -377,6 +378,7 @@ const FIND_INPUT = ['0', '1', '1106247680', '144', '61', '15', '0', '2', '1', '0
 // 기본 입력에서 호출자가 지정한 칸(색인 → 값)만 바꾼 표적 검색 장면을 만든다. (2026-11-13 WB04-E356)
 function findScene(overrides = {}) {
     const input = FIND_INPUT.slice();
+    // 기본 입력 중 지정한 색인의 값만 바꿔 장면 조건을 만든다.
     for (const [index, value] of Object.entries(overrides)) input[Number(index)] = String(value);
     return new FlyerTargetScene('F', input);
 }
@@ -457,6 +459,7 @@ test('FlyerTarget 검색 사각형: 출발점의 0/256 경계·한 축만 0 인 
 });
 
 test('FlyerTarget 검색: 출발점 계산(이동 보정·정수 절삭 저장)은 0 방향 절삭의 하위 DWORD 이고 범위 밖·비유한은 앞선 쓰기를 남기고 거부한다', () => {
+    // 주어진 x·y 위치에서 표적 검색 출발점 계산을 실행하는 함수이다.
     const run = (x, y) => {
         const scene = findScene();
         put(scene.pool.allocated(50), 42, 0);
@@ -586,6 +589,7 @@ test('FlyerTarget 의존 목록: 큰 SID 체인·의존 TYPE 경계(69/70)·순�
         // 표적 60 의 위치·중심은 (60.25, 50.5)−1, 비행체 50 은 (50.25, 50.5), 다른 비행체 51 은 표적에 훨씬 가깝다.
         put(scene.pool.allocated(51), 14, floatToBits(58.25));
         put(scene.pool.allocated(60), 6, 300, 2);
+        // SID 300·301 슬롯을 지우고 타입과 다음 연결을 써 의존 목록을 만든다.
         for (const [index, sid] of [300, 301].entries()) {
             const raw = scene.pool.physical(sid);
             raw.fill(0);
@@ -618,6 +622,7 @@ test('FlyerTarget 의존 목록: 큰 SID 체인·의존 TYPE 경계(69/70)·순�
 });
 
 test('FlyerTarget 의존 목록: 감시 Form 의 프로세스 TYPE 은 [10, 상한)만 세고 감시자가 없는 Form 은 건너뛴다', () => {
+    // 추가 준비를 적용한 장면과 감시자를 연결한 검색 본체를 만든다.
     const make = (setup = () => {}) => {
         const scene = new FlyerTargetScene('C', '60,50,2,2,0,0,0,0,0'.split(','));
         put(scene.pool.allocated(51), 14, floatToBits(58.25));
@@ -635,6 +640,7 @@ test('FlyerTarget 의존 목록: 감시 Form 의 프로세스 TYPE 은 [10, 상�
 });
 
 test('FlyerTarget 자리 번호: 자기 감시 Form 은 첫 일치이고 더 작은 번호의 비행체 Form 만 세며 부모 head 가 비면 진단 0xa4, 못 찾으면 checking 일 때만 0x374', () => {
+    // Form 별 감시자 표를 받아 자리 번호 계산용 장면과 본체를 만든다.
     const make = (watchers, setup = () => {}) => {
         const scene = new FlyerTargetScene('I', '60,50,2,2,0,0,0,0,0'.split(','));
         setup(scene);
@@ -735,6 +741,7 @@ test('FlyerTarget 검색: 사거리 검사는 x·y 를 각 출발점 축과 비�
 });
 
 test('FlyerTarget 가까운 비행체 수: 거리는 x·y 를 모두 쓰고 표적 0 은 슬롯 0 을 읽지 않으며 자리 수 0 번 슬롯 TYPE 의 영향을 받지 않는다', () => {
+    // 추가 준비를 적용해 가까운 비행체 수 계산용 장면을 만든다.
     const make = (setup = () => {}) => {
         const scene = new FlyerTargetScene('C', '60,50,2,2,0,0,0,0,0'.split(','));
         put(scene.pool.allocated(51), 14, floatToBits(60.25));
@@ -787,6 +794,7 @@ test('FlyerTarget float 저장: 출발점·포함 점·최소 거리 기준·비
     const best = findScene();
     put(best.pool.allocated(50), 42, 50);
     put(best.pool.allocated(50), 46, 50);
+    // 표적 후보 SID 60·62 를 지정 좌표에 배치한다.
     for (const [sid, x, y] of [[60, 42.17170715332031, 44.64498519897461], [62, 56.80299758911133, 60.20055389404297]]) {
         put(best.pool.allocated(sid), 6, 0, 2);
         put(best.pool.allocated(sid), 14, floatToBits(x));

@@ -232,6 +232,7 @@ test('상대 리스너보다 이른 메뉴 Start의 실제 실패/재시도는 �
     peer.app._gameData.setInt('lanLobbyPort', host.app._gameData.readInt('lanLobbyPort', 6800).value); peer.app._gameData.set('lanServerAddress', '127.0.0.1');
     // 두 실제 앱의 메뉴/입력 큐에서 Host/Join을 선택한다.
     for (const [s, choice] of [[host, 2], [peer, 3]]) { s.app._state = AppState.MAIN_MENU; s.app._runScriptCommand({ name: 'Connect', argument: '1' }); s.app._runCampaignInputFrame(); s.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: String(choice) }); s.app._runCampaignInputFrame(); }
+    // 양쪽의 네트워크 상태를 진행하며 대기실 참가자가 둘이 될 때까지 기다린다.
     await untilLobby(async () => { for (const s of scenes) { s.app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === 2); });
     host.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); host.app._runCampaignInputFrame();
     await untilLobby(async () => { for (const s of scenes) { s.app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); } return scenes.every(s => s.network.pendingLanBattle()); });
@@ -278,16 +279,19 @@ test('두 제품 Client의 실제 TCP27h는 원격 Fort를 사용자 작업 name
         peer.app._gameData.setInt('lanLobbyPort', host.app._gameData.readInt('lanLobbyPort', 6800).value); peer.app._gameData.set('lanServerAddress', '127.0.0.1');
         // 같은 실제 메뉴 입력으로 대기실 Host/Join을 선택한다.
         for (const [s, choice] of [[host, 2], [peer, 3]]) { s.app._state = AppState.MAIN_MENU; s.app._runScriptCommand({ name: 'Connect', argument: '1' }); s.app._runCampaignInputFrame(); s.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: String(choice) }); s.app._runCampaignInputFrame(); }
+        // 양쪽의 네트워크 상태를 진행하며 대기실 참가자가 둘이 될 때까지 기다린다.
         await untilLobby(async () => { for (const s of scenes) { s.app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === 2); });
         host.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); host.app._runCampaignInputFrame();
+        // 모든 Client에 전투 인계가 대기할 때까지 진행한다.
         await untilLobby(async () => { for (const s of scenes) { s.app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); } return scenes.every(s => s.network.pendingLanBattle()); });
         await host.poll(); await peer.poll();
         // 실제 Native 수신 외곽의 현재 Runtime pin과 TCP 노드 지연 큐만 관측하고 원래 본문을 그대로 호출한다.
         for (const s of scenes) { const world = s.app._campaignWorld, session = world.session(), tcp = session.sharedConnectionTransport().sharedNetwork().tcp, receive = session.receiveFixedLoginPacket;
             session.receiveFixedLoginPacket = function (entry, sender, connection, packet) { assert.equal(s.app._clientGameplay.runtimeCallActive(session), true); if (connection && tcp.ownsConnection(connection)) { assert.ok(connection.delayQueue); deliveries.push([s === host ? 'host' : 'peer', entry]); } return receive.call(this, entry, sender, connection, packet); };
         }
-        // 실제 서버27h가 완료되면 이 접두의 관측을 끝낸다. 다음 gameplay7ah의 미이식 고정 F를 우회해 Ready를 만들지 않는다.
+        // 실제 서버27h가 완료되면 이 접두의 관측을 끝낸다. 다음 gameplay7ah의 고정 F를 우회해 Ready를 만들지 않는다.
         connectionFrames: for (let frame = 0; frame < 1600; frame += 1) {
+            // 두 장면의 Poll, 큐, 로그인 타이머를 진행하다 host에 서버 27h 본문이 배달되면 반복을 끝낸다.
             for (const s of scenes) { s.app._gameClock.captureFrame(); await s.poll(); const session = s.app._campaignWorld.session(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); if (deliveries.some(([side, entry]) => side === 'host' && entry === 0x004a7800)) break connectionFrames; }
             await new Promise(resolve => setTimeout(resolve, 10));
         }
@@ -308,8 +312,10 @@ test('두 Native 제품 Client는 전체 Login 뒤 함께 Ready가 되고 HUD·�
         peer.app._gameData.setInt('lanLobbyPort', host.app._gameData.readInt('lanLobbyPort', 6800).value); peer.app._gameData.set('lanServerAddress', '127.0.0.1');
         // 같은 실제 메뉴 입력으로 대기실 Host/Join을 선택한다.
         for (const [s, choice] of [[host, 2], [peer, 3]]) { s.app._state = AppState.MAIN_MENU; s.app._runScriptCommand({ name: 'Connect', argument: '1' }); s.app._runCampaignInputFrame(); s.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: String(choice) }); s.app._runCampaignInputFrame(); }
+        // 양쪽의 네트워크 상태를 진행하며 대기실 참가자가 둘이 될 때까지 기다린다.
         await untilLobby(async () => { for (const s of scenes) { s.app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === 2); });
         host.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); host.app._runCampaignInputFrame();
+        // 모든 Client에 전투 인계가 대기할 때까지 진행한다.
         await untilLobby(async () => { for (const s of scenes) { s.app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); } return scenes.every(s => s.network.pendingLanBattle()); });
         await host.poll(); await peer.poll();
         // 실제 Native 수신 외곽의 현재 Runtime pin과 고정 진입값만 관측하고 원래 본문을 그대로 호출한다.
@@ -319,10 +325,12 @@ test('두 Native 제품 Client는 전체 Login 뒤 함께 Ready가 되고 HUD·�
         }
         // Ready 합성 없이 실제 로그인/타이머가 양쪽 phase14를 만들 때까지 진행한다.
         readyFrames: for (let frame = 0; frame < 600; frame += 1) {
+            // 양쪽이 접속 준비 상태가 될 때까지 최대 600프레임 동안 로그인과 타이머를 진행한다.
             for (const s of scenes) { s.app._gameClock.captureFrame(); await s.poll(); const session = s.app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); }
             if (scenes.every(s => s.app._campaignWorld.session().localConnectionReady())) break readyFrames;
             await new Promise(resolve => setTimeout(resolve, 10));
         }
+        // 양쪽이 접속 준비, phase 14, 플레이어 확정 상태인지 확인한다.
         for (const s of scenes) { const session = s.app._campaignWorld.session(); assert.equal(session.localConnectionReady(), true); assert.equal(s.app._clientLocal.state().phase[0], 14); assert.equal(s.app._clientGameplay.player.playerKnown, 1); }
         assert.ok(deliveries.some(([side, kind, entry]) => side === 'host' && kind === 'login' && entry === 0x004a7800));
         assert.ok(deliveries.some(([side, kind]) => side === 'peer' && kind === 'login'));
@@ -355,6 +363,7 @@ test('두 Native 제품 Client의 실제 Start/ACK는 State7~10을 거쳐 두 �
             app._createCampaignProductionHud = production => { const before = { role, previousWorld, world: app._campaignWorld, phase: app._clientLocal.state().phase[0], current: app._clientLocal.state().current[0] }; const ui = create(production), token = production.hud.node().knowledge; hudReplacements.push({ ...before, token, currentToken: app._clientNsInfo.current, worldBound: production.worldBound, session: production.session, node: app._clientGump.node(token) }); return ui; };
         }
         const note = (name, app) => { const state = app._clientLocal.state(); phases[name].add(`${state.phase[0]}/${state.current[0]}/${state.next[0]}`); };
+        // host와 peer의 현재 phase/current/next 조합을 기록한다.
         for (const [name, s] of [['host', host], ['peer', peer]]) note(name, s.app);
         await host.poll(); await peer.poll();
         assert.equal(hudReplacements.length, 2);
@@ -365,9 +374,11 @@ test('두 Native 제품 Client의 실제 Start/ACK는 State7~10을 거쳐 두 �
         const hostWorld = host.app._campaignWorld, peerWorld = peer.app._campaignWorld;
         assert.ok(hostWorld && peerWorld); assert.notEqual(hostWorld, peerWorld);
         assert.equal(hostWorld.connecting, true); assert.equal(peerWorld.connecting, true);
+        // host와 peer의 현재 phase/current/next 조합을 기록한다.
         for (const [name, s] of [['host', host], ['peer', peer]]) note(name, s.app);
         // State8~10을 거쳐 양쪽 Ready까지 실제 로그인/타이머로만 진행한다.
         readyFrames: for (let frame = 0; frame < 600; frame += 1) {
+            // 양쪽 상태를 진행하며 각 단계 뒤의 상태 조합을 기록한다.
             for (const [name, s] of [['host', host], ['peer', peer]]) {
                 s.app._gameClock.captureFrame(); note(name, s.app); await s.poll(); note(name, s.app);
                 const session = s.app._campaignWorld.session();
@@ -378,6 +389,7 @@ test('두 Native 제품 Client의 실제 Start/ACK는 State7~10을 거쳐 두 �
             if (scenes.every(s => s.app._campaignWorld.session().localConnectionReady())) break readyFrames;
             await new Promise(resolve => setTimeout(resolve, 10));
         }
+        // 양쪽이 준비 완료, phase 14, 플레이어 확정이며 World가 접속 중 표시를 유지하는지 확인한다.
         for (const s of scenes) {
             assert.equal(s.app._campaignWorld.session().localConnectionReady(), true);
             assert.equal(s.app._clientLocal.state().phase[0], 14);
@@ -390,6 +402,7 @@ test('두 Native 제품 Client의 실제 Start/ACK는 State7~10을 거쳐 두 �
         t.diagnostic('TCP Native two-app phases ' + JSON.stringify({ host: [...phases.host], peer: [...phases.peer] }));
         // 양쪽 완료는 같은 월드를 HUD에 묶고 실제 전체 저장을 남긴다.
         assert.equal(host.app._clientGameplay.gameAux().resourcePoolBits, peer.app._clientGameplay.gameAux().resourcePoolBits);
+        // 양쪽의 battle.finishConnection 확장을 호출해 실제 접속 완료 처리가 되는지 확인한다.
         for (const s of scenes) assert.equal(s.app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 완료'), s.app), true);
         for (const [s, world] of [[host, hostWorld], [peer, peerWorld]]) { assert.equal(s.app._campaignWorld, world); assert.equal(world.connecting, false); assert.ok(s.app._campaignUserInput); assert.equal(s.app._campaignProduction.worldBound, true); assert.equal(s.app._campaignProduction.session, world.session()); }
         // HUD 공개와 별개인 실제 Begin·타이머 후반을 정상 입력으로 완료한 뒤 저장을 확인한다.
@@ -408,6 +421,7 @@ test('두 Native 제품 Client의 실제 Start/ACK는 State7~10을 거쳐 두 �
             assert.equal(s.app._clientLocal.loginEnd().value, 0, '실제 시작 타이머 완료');
             assert.equal(s.app._clientLocal.begin().value, 0, '실제 Begin 소비');
         }
+        // 양쪽의 전체 저장 파일이 생겼고 크기가 976바이트인지 확인한다.
         for (const s of scenes) { const saved = s.host.savedState.path(); assert.ok(fs.existsSync(saved), '실제 전체 저장'); assert.equal(fs.readFileSync(saved).length, 976); }
     } catch (error) { t.diagnostic('TCP Native two-app phases ' + JSON.stringify({ host: [...phases.host], peer: [...phases.peer] })); failure = error; }
     finally { const results = await Promise.allSettled(scenes.map(s => s.finish())); cleanupFailure = results.find(result => result.status === 'rejected')?.reason; }
@@ -459,16 +473,18 @@ test('일반 Fort에서의 메타 진입 정리는 Native 전체 저장을 거�
     await s.finish();
 });
 
-// EL-9-90: 시작된 LAN 전투(이 장면은 주최 쪽)에서 원문 LeaveBattle(인자1, 퇴각)은 cpppj CP1551처럼 입력 명령 확장(`input.command`)의 일반 이탈 부모가 받아 결과(Outcome3)·abort·next6을 예약한다. (2026-12-24 E2998)
+// 시작된 LAN 전투(이 장면은 주최 쪽)에서 원문 LeaveBattle(인자1, 퇴각)은 cpppj CP1551처럼 입력 명령 확장(`input.command`)의 일반 이탈 부모가 받아 결과(Outcome3)·abort·next6을 예약한다. (2026-12-24 E2998, EL-9-90)
 test('LAN 전투의 LeaveBattle 1(퇴각)은 일반 이탈 부모가 받아 next6을 예약한다(EL-9-90)', { timeout: 30000 }, async t => {
     const s = await scene(t), app = s.app; await s.start(); const session = app._campaignWorld.session(), state = app._clientLocal.state(), world = app._campaignWorld;
     app._gameData.setInt('minBattlePlayers', 1);
+    // 로컬 접속이 준비될 때까지 최대 400번 Poll, 큐 전달, 로그인 타이머를 진행한다.
     for (let count = 0; count < 400 && !session.localConnectionReady(); count += 1) { app._gameClock.captureFrame(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); await new Promise(resolve => setTimeout(resolve, 10)); }
     assert.equal(session.localConnectionReady(), true); assert.equal(state.phase[0], 14);
     const mode = { battle: app._surfaceStorage.ownerMode.battle, fort: app._surfaceStorage.ownerMode.fort, challenge: app._surfaceStorage.ownerMode.challenge, missionPost: app._clientGameplay.world.missionPost, known: app._clientGameplay.player.playerKnown };
     const event = { code: (0x020000c5 | InputCode.command) >>> 0, x: 1, y: 1 }; const run = app.platform.extensions.invoke('input.command', () => null, app, event); const fallback = run === null; if (run) run();
     const after = { fallback, next: state.next[0], world: app._campaignWorld === world, phase: state.phase[0], mode, abort: app._clientLocal.abortPending().value, outcome: app._clientSceneMusicState?.resultState };
     assert.deepEqual({ fallback: after.fallback, next: after.next, world: after.world, phase: after.phase, abort: after.abort, outcome: after.outcome }, { fallback: false, next: 6, world: true, phase: 14, abort: 1, outcome: 3 }); assert.equal(mode.battle, true);
+    // 메인 메뉴 창이 열릴 때까지 최대 20번 진행하며 상태 변화를 기록한다.
     const trace = []; for (let count = 0; count < 20 && !app._mainMenu.dialog; count += 1) { const value = s.poll(); if (value?.then) await value; trace.push([state.phase[0], state.next[0], Boolean(app._campaignWorld), Boolean(app._mainMenu.dialog)]); await new Promise(resolve => setTimeout(resolve, 20)); }
     console.log('EL990 trace', JSON.stringify(trace.slice(0, 8)), JSON.stringify(app._mainMenu.dialog?.buttons?.map(button => [button.label, button.command?.name, button.command?.argument])));
     await s.finish();

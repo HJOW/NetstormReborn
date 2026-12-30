@@ -3,6 +3,7 @@
 #include "o/TerrainBuilder.h"
 #include "o/Template.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 Squid 형식이 있다.
 namespace netstorm::o {
 // 현재 월드 수명 안에서만 유효한 런타임 번호. 원본 SID 비트 형식과 혼동하지 않는다.
 using SquidId = std::uint32_t;

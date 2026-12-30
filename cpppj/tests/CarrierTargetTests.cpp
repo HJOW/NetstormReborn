@@ -3,6 +3,7 @@
 #include "o/RawCarrierTarget.h"
 #include <iostream>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CarrierTargetScene.
 namespace {
 // 원문22DWORD의 입력 비트를 읽는다.
 std::vector<std::uint32_t> TargetNumbers(std::string_view text) { std::vector<std::uint32_t> result;

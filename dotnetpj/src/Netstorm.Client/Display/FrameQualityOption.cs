@@ -1,3 +1,4 @@
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 FrameQualityOption 형식이 있다.
 namespace Netstorm.Client.Display;
 
 /// <summary>
@@ -28,6 +29,7 @@ public static class FrameQualityOption
     public static int? ParseTarget(string target)
     {
         ArgumentNullException.ThrowIfNull(target);
+        // 프레임 품질을 설정하는 명령의 앞부분 문자열이다.
         const string prefix = "patch1101.setframequality(";
         if (target.Length != prefix.Length + 2 || !target.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) || target[^1] != ')') return null;
         return target[^2] switch { '0' => Basic, '1' => Enhanced, _ => null };

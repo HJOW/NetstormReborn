@@ -56,6 +56,7 @@ function draw(v) {
         writes.push(`${at}:${picked}`);
     });
     let sum = 0;
+    // 픽셀 버퍼의 모든 바이트를 더해 검사 합을 만든다.
     for (const byte of pixels) sum += byte;
     return `${adler32(pixels)}:${sum}|${writes.join(';')}`;
 }
@@ -124,6 +125,7 @@ function construct(v) {
         put(bytes, at + 20, particle.source ? 1 : 0);
     });
     let sum = 0;
+    // 관찰한 버퍼 바이트의 합을 구해 결과 문자열의 검사값으로 쓴다.
     for (const byte of bytes) sum += byte;
     return `${values.join(',')}|${registry.slots.join(',')}|${actions.join(';')}|${adler32(bytes)}|${sum}|${state.palette ? 'True' : 'False'}|${extra}`;
 }

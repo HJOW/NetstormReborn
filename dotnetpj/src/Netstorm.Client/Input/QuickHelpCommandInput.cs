@@ -17,6 +17,7 @@ public static class QuickHelpCommandInput
         int end = name.IndexOf('\0');
         string head = end < 0 ? name : name.Substring(0, end);
         char[] lowered = new char[head.Length];
+        // 명령 이름의 첫 부분을 ASCII 소문자로 바꾼다.
         for (int index = 0; index < head.Length; index++)
         {
             char value = head[index];
@@ -95,6 +96,7 @@ public static class QuickHelpCommandInput
             uint type = 0;
             if (NeedHook(context.TypeCount)() > 0)
             {
+                // 타입을 돌며 도움말 대상 플래그가 있는 타입의 주제를 목록에 넣는다.
                 do
                 {
                     if (NeedHook(context.Flags2)(type) != 0)

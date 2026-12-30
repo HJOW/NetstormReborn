@@ -20,6 +20,7 @@ struct MainMenuScene {
     std::uint32_t zone{},ticks{},seed{},refresh{},rebuild{};std::uint8_t battleByte{};double end{},seconds{},wall{}; //각 별도 Native 전역의 실제 참조 입력이다.
     std::array<char,80> background{};std::array<std::uint8_t,256> current{},pending{}; //이름의 NUL 뒤 흔적도 함께 보존한다.
     std::vector<std::string> trace;std::uint32_t startups{},islands{};bool stopTips{}; //외부 도달/부분효과의 관측이다.
+    // 상태 블록을 표식 값으로 채우고 배경과 현재·대기 이름을 입력한다.
     MainMenuScene() {
         auto state=local.State();state.phase.fill(0x10203040);state.phase[0]=4;state.current.fill(0x50607080);state.current[0]=3;
         background.fill('#');current.fill(0xa5);pending.fill(0x5a);const std::string old="Old",next="Next";

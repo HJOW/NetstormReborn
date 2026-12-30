@@ -125,6 +125,7 @@ export class RawFileName {
             // 같은 문자 선행 연속분만 제거한다(전부 같은 문자면 비게 된다).
             const stripLeading = (character) => {
                 let at = 0;
+                // text 앞쪽에 이어진 지정 문자를 모두 제거한다.
                 while (at < text.length && text[at] === character) at += 1;
                 text = text.slice(at);
             };

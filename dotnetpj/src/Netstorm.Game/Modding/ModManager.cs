@@ -1,6 +1,7 @@
 // 저장한 모드 설정을 다음 미션에 넘기고, 실행 오류를 저장하고, 관리 화면의 요청을 처리한다.
 using System.Text;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ModManager 형식이 있다.
 namespace Netstorm.Client.Host.Modding;
 
 /// <summary>

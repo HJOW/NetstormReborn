@@ -5,6 +5,7 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 EditorTemplateFileTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>
@@ -571,7 +572,7 @@ public sealed class EditorTemplateFileTests
         Assert.Throws<ArgumentNullException>(() => EditorFortFileDevices.ExistingEditorTemplateValid(null!, 1));
     }
 
-    // ---- manager 이름의 UTF-8 보관 (이번 단위에서 직접 더한 검사) ----
+    // ---- manager 이름의 UTF-8 보관 (직접 더한 검사) ----
 
     /// <summary>
     /// 한글·이모지 이름은 manager+c에 UTF-8 바이트와 NUL로 보관되고 다시 읽으면 같은 문자열이 된다. 바이트 수가 256 미만일 때만 받는다(문자 수가 아니다).

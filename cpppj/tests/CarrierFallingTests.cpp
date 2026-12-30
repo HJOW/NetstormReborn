@@ -4,6 +4,7 @@
 #include <bit>
 #include <iostream>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CarrierFallingScene.
 namespace {
 constexpr std::uint32_t kVt=0x50f210U,kChangedVt=0x20000800U; // 원문 격리 가상 표와 교체 표다.
 // 원문 DWORD 입력을 부호 변환 없이 읽는다.

@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 GuidedInputBufferTests 형식이 있다.
 namespace Netstorm.AnalyzeManager.Tests;
 
 /// <summary>게임·전역 훅 없이 느린 저장·순서 유지·포화·오류 전달을 검사한다.</summary>

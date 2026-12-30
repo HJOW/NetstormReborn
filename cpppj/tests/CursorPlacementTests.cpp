@@ -5,6 +5,7 @@
 
 using namespace netstorm::test::rawscene;
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: Column, PlacementScene.
 namespace {
 // 독립 입력23개의 순서다. 파생 결과를 입력으로 재사용하지 않는다.
 enum Column : std::size_t { Operation,Profile,Flags1,Flags2,FootX,FootY,Spacing,Describe,Text,OldGump,NewGump,Accept,Place,Obstruction,SourceRegion,CursorFlags,PlacementFlags,Mana,X,Y,Match,Mutation,RectVariant };

@@ -171,6 +171,7 @@ class InitialScene {
         this.token = this.memory.allocate(AI_BRAIN_BYTES);
         this.builders = this.memory.allocate(40);
         const raw = this.memory.bytes(this.token);
+        // AI 두뇌 본체의 필드에 입력에 따른 초기 갱신 전 상태를 써 넣는다.
         for (const [offset, value] of [[0x260, 1], [0x284, this.builders], [0x288, 10], [0x28c, input[5]], [0x3b0, input[5]], [0x394, input[5] ? 85 : 0], [0x390, 3], [0xad8, input[5] ? 7 : 2], [0x2d8, 999], [0x290, 0]]) put(raw, offset, value);
         if (input[5]) {
             put(this.memory.bytes(this.builders), 0, 99);
@@ -180,6 +181,7 @@ class InitialScene {
         }
         // 같은 600바이트 미초기화 입력에 이름/기술/새 StartMoney 만 쓴다.
         this.profile = new Uint8Array(MISSION_AI_SETTINGS_SIZE);
+        // AI 설정 바이트 전체를 입력 시드로 정해지는 무늬로 채워 미초기화 값을 흉내 낸다.
         for (let index = 0; index < this.profile.length; index += 1) this.profile[index] = (index * 37 + input[6]) & 0xff;
         if (input[2]) {
             this.profile[0] = 'A'.charCodeAt(0);

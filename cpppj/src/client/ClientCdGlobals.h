@@ -4,6 +4,7 @@
 #include <array>
 
 namespace netstorm::client { // State 정리/새 미션에서 캐시를 다시 초기화하지 않는다.
+// CD 루트 경로 캐시를 Client 수명 동안 보관하는 클래스이다.
 class ClientCdGlobals {
 public:
     std::span<char,128> CachedRoot() { return cache_; } // 같은 현재128BYTE를 실제 소비자가 빌린다. 조회로 장치를 실행하지 않는다.

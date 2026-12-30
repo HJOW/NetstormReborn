@@ -3,6 +3,7 @@ using System.Text.Json;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 YouTubeTools 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>

@@ -4,6 +4,7 @@
 #include <string>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawTextToken 형식이 있다.
 namespace netstorm::o {
 // 출력은 따옴표를 뺀 실제 바이트이며 next는 원본 입력 포인터의 이동량이다.
 struct RawTextToken {

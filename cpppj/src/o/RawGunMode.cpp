@@ -3,6 +3,7 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawGunMode 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 판본의 실제 전체 프레임 표를 확인하고 사본을 만들지 않는다.
 RawGunMode::RawGunMode(const SidPool& pool,std::span<const RiftTypeFrames> frames,const std::uint32_t& windArcherType)

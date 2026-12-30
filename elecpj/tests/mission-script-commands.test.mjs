@@ -19,6 +19,7 @@ test('사용자 제작 미션이 쓰는 이름은 원본 번호로 바뀐다', (
 
 test('Init의 명령은 World 설치 뒤 순서대로 한 번 실행되고 40개를 넘어도 남는다', () => {
     const app = fakeApp(), seen = [], commands = createMissionScriptCommands((_, event) => seen.push([event.code, event.text ?? event.y]));
+    // MakeMine 명령 60개를 예약해 40개를 넘어도 예약이 받아들여지는지 확인한다.
     for (let i = 0; i < 60; i += 1) assert.equal(commands.queue(app, { name: 'MakeMine', argument: String(6000 + i) }), true);
     commands.queue(app, { name: 'DestroyAt', argument: '(193x164)' }); commands.queue(app, { name: 'Lightning', argument: '' });
     commands.run(app); assert.equal(seen.length, 0);

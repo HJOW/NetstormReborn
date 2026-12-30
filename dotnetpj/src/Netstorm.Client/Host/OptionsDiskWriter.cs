@@ -1,3 +1,4 @@
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 OptionsDiskWriter 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>설정 파일을 디스크에 쓴다. 다른 프로그램이 파일을 메모리에 올려 두고 있으면 새 파일로 바꿔 끼운다.</summary>

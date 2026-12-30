@@ -7,7 +7,9 @@
 
 // 해당 원본 식이 읽는 현재 링 반경과 중심이다.
 struct Rings {
+    // 두 축의 현재 링 반경이다.
     std::array<double,2> radius{};
+    // 두 축의 현재 링 중심 좌표이다.
     std::array<float,2> origin{};
 };
 

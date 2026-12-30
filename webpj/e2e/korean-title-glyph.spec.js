@@ -14,11 +14,13 @@ test('한국어 제목 슬롯: 갈무리11 정수 배율이고 글자 윗부분�
     const fonts = window.netstorm._resources.fonts, out = {};
     // 가나다순으로 고르게 뽑은 한글 음절 120개와 문제였던 글자(잔·혹·라·구·한)를 본다.
     const codes = [0xc794, 0xd639, 0xb77c, 0xad6c, 0xd55c]; for (let code = 0xac00; code <= 0xd7a3; code += 93) codes.push(code);
+    // 제목용 큰 글꼴 슬롯 3과 4를 각각 측정한다.
     for (const slot of [3, 4]) {
       const font = fonts.unicodeFont({ font: slot, style: 0 }); let minTop = Infinity, maxBottom = -Infinity, inked = 0;
       // 글자 그림 영역에는 문턱 아래의 옅은 가장자리 줄이 포함될 수 있어, 실제로 잉크(indices 비영)가 있는 첫 줄·끝 줄 기준으로 줄 맨 위(0)와 비교한다.
       for (const code of codes) {
         const image = font.glyph(code).image; if (!image) continue;
+        // 글자 그림에서 잉크가 있는 첫 행과 끝 행을 찾는다.
         let first = -1, last = -1; for (let y = 0; y < image.height; y += 1) { let row = false; for (let x = 0; x < image.width; x += 1) if (image.indices[y * image.width + x]) { row = true; break; } if (row) { if (first < 0) first = y; last = y; } }
         if (first < 0) continue; inked += 1; minTop = Math.min(minTop, image.top + first); maxBottom = Math.max(maxBottom, image.top + last);
       }

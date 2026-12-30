@@ -27,6 +27,7 @@ test('만료된 안내 Gump 는 정리 단계에서 등록표와 Kill 큐 밖으
   const label = await page.evaluate(() => window.netstorm._mainMenu.dialog.menu.items.find((item) => item.command?.name === 'MissionBegin' && item.command.argument === 'TheWarBegins')?.label);
   await clickLabel(page, label);
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
+  // 시작 안내 창의 마지막 단추를 눌러 닫는다.
   for (let index = 0; index < 6; index += 1) {
     const button = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons?.at(-1)?.label ?? null);
     if (button === null) break; await clickLabel(page, button); await page.waitForTimeout(400);
@@ -34,6 +35,7 @@ test('만료된 안내 Gump 는 정리 단계에서 등록표와 Kill 큐 밖으
   // 등록 Gump 수·그중 안내(WarningNode) 수·Kill 큐 길이를 읽는다. 시작 직후에는 HUD·미니맵 Gump 가 더 만들어질 수 있어 전체 수 대신 안내 수와 증가량으로 판정한다.
   const gumps = () => page.evaluate(() => {
     const root = window.netstorm._clientGump, state = root.createState(); let warnings = 0;
+    // 등록된 Gump 중 안내 노드의 수를 센다.
     for (const token of state.entries) if (token && root.node(token)?.constructor?.name === 'WarningNode') warnings += 1;
     return { count: state.count, warnings, kill: root.lifetimeState().killCount };
   });

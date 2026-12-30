@@ -12,6 +12,7 @@
 #include <string_view>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConfigFileLoadHooks, ConfigInterface, StartupOptions 형식이 있다.
 namespace netstorm::o {
 class RawFileName; // 실제 Client/VFS의 같은 이름 반환 고리를 선택적으로 공유한다.
 // 원본 CRT atol(MSVC): 앞 공백·부호·숫자만 읽고 넘침은 검사하지 않는다(32비트로 감긴다).

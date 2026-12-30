@@ -79,6 +79,7 @@ public sealed class KeepIslandWaves
         var list = new List<KeepIslandSpawn>();
         // 묶음마다 첫 적은 delay초에, 다음 적은 gap초 간격으로 나온다.
         foreach (KeepIslandGroup group in groups)
+            // 웨이브의 묶음마다 적 하나하나의 등장 시각과 갈래를 목록에 펼친다.
             for (int index = 0; index < group.Count; index++) list.Add(new(group.Delay + index * group.Gap, group.Unit, group.Tier, group.Path));
         KeepIslandSpawn[] order = [.. list.OrderBy(item => item.At)];
         double shift = 0; // 지금까지 뒤로 민 시간이다.

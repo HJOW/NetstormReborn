@@ -3,7 +3,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 Squid 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kInteriorGenusMask, kRoofGenus, kSpotCoordinateBias.
 namespace {
 // 원본 DAT_005424b8 / CD DAT_005395cc: 내부 spot 보정을 받는 건물군 genus 마스크다.
 constexpr std::uint32_t kInteriorGenusMask=0x50444200;

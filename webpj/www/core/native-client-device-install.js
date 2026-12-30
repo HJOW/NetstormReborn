@@ -72,6 +72,7 @@ export function installNativeClientDevices(storage, devices) {
     ];
     const names = steps.map(([name]) => name);
     if (names.join(',') !== [...NATIVE_CLIENT_INSTALL_ORDER].join(',')) throw new Error('Native Client 설치 순서 계약 불일치');
+    // 정해진 설치 순서대로 저장소의 설치 함수를 각 인자와 함께 호출한다.
     for (const [name, args] of steps) storage[name](...args);
     installed.add(storage);
 }

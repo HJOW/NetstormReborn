@@ -23,6 +23,7 @@ def objects(game):
     return Counter((int(cell[2]), int(cell[3])) for cell in rows)
 
 
+# 유닛을 놓아 새 이름으로 저장한 뒤 다시 열어 남아 있는지 확인한다.
 def main():
     out = Path(sys.argv[1]).resolve(); out.mkdir(parents=True)
     # 1. Beginning을 열어 덱의 썬더 제네레이터(20,192)를 놓고 Edit ▸ Save as로 저장한다.
@@ -38,6 +39,7 @@ def main():
         game.wait(150); game.act(('click', 'Edit'), wait=60); game.shot('list'); game.click(545, 202, wait=200); game.shot('reopened'); again = objects(game)
     added = placed - before
     print('종료', first, game.exit); print('객체 수', sum(before.values()), sum(placed.values()), sum(again.values())); print('놓은 것 (TYPE, 소유자)', dict(added), '다시 열었을 때', {key: again[key] for key in added})
+    # 저장된 맵 파일의 상대 경로, 크기, 해시 앞부분을 출력한다.
     for path in maps: print(path.relative_to(out).as_posix(), path.stat().st_size, hashlib.sha256(path.read_bytes()).hexdigest()[:16])
     bad = [text for text, good in (('종료 코드', first == game.exit == 0), ('놓은 유닛 없음', bool(added)), ('저장 파일 없음', any(p.suffix == '.fort' for p in maps)), ('다시 연 맵에 유닛 없음', added and all(again[key] >= placed[key] for key in added))) if not good]
     print('실패', bad); return bool(bad)

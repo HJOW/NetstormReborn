@@ -4,12 +4,14 @@
 #include "o/RawIslandPopulation.h"
 
 namespace netstorm::o { // UI drag 수명과 실제 월드 변경 부모를 구별한다.
+// 섬 추가 부모가 진단, 지역 저장 등 외부 동작에 접근할 때 쓰는 함수 묶음이다.
 struct IslandAddHooks {
     std::function<void()> fortAssertion; //0046e0d0의Fort모드진단뒤본문을계속한다.
     std::function<void(const RawIslandBuilderState&,std::int32_t)> generate; //같은현재Builder/지역으로실제0046da70/정상지형본문을실행한다.
     std::function<void(bool)> graph; //00463110의실제전체Graph재구성이며false를그대로전달한다.
     std::function<void(std::uint32_t)> territory; //Builder의현재owner를사용한004bf6d0실제전체저장이다.
 };
+// 편집기에서 섬 하나를 지형부터 저장까지 배치하는 클래스이다.
 class RawIslandAdd {
 public:
     RawIslandAdd(ChunkMap& world,RawIslandRuntime& islands,std::span<const RiftTypeFrames> frames,std::uint32_t& puzzlePieceType,RawIslandBuilderState& builderState,const bool& fort,RawIslandPopulation& population,std::function<void(RawIslandBuilderAssertion)> assertion,IslandAddHooks hooks); //실제단일World/Pool/builder참조만빌린다.

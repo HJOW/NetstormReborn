@@ -79,6 +79,7 @@ export class ClientColorSortInput {
     // 입력 256색을 복사한다(호출자 배열의 이후 변경은 전파하지 않는다).
     #copy(logical) {
         if (!logical || logical.length !== COLORS) throw new TypeError('ColorSort 논리 RGB 는 256색이어야 합니다.');
+        // 논리 색 256개를 부호 없는 값으로 복사해 둔다.
         for (let index = 0; index < COLORS; index += 1) this.#logical[index] = logical[index] >>> 0;
     }
 

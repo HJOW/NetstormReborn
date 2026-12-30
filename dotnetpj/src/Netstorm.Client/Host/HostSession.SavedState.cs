@@ -1,5 +1,6 @@
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 일반 전투 !state.dat 쓰기와 저장 상태 복원을 같은 세션 전역·파일 장치에 연결한다.

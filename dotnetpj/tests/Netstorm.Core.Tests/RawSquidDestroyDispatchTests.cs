@@ -2,6 +2,7 @@ using Netstorm.Assets;
 using Netstorm.Core.Bridges;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawSquidDestroyDispatchTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -421,6 +422,7 @@ public sealed class RawSquidDestroyDispatchTests
     /// <summary>슬롯 바이트를 리틀 엔디언으로 쓰는 검사 보조다. 2026-11-07 F2d 실행 연결 이식에서 추가됐다.</summary>
     private static void WriteSlot(Span<byte> raw, int offset, uint value, int width)
     {
+        // 값의 낮은 바이트부터 width바이트를 쓴다.
         for (int i = 0; i < width; i++)
         {
             raw[offset + i] = (byte)(value >> (8 * i));

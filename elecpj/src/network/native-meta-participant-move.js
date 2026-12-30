@@ -4,14 +4,17 @@ import {CHALLENGE_BYTES,CHALLENGE_BATTLE_OFFSET,CHALLENGE_BATTLE_BYTES,CHALLENGE
 function need(h,name){if(typeof h?.[name]!=='function')throw new Error('메타 참가자 이동의 실제 장치 미연결:'+name);return h[name];}
 // 지정한 원문 폭을 낮은 바이트부터 읽고 쓴다.
 function read(bytes,at,width=4){if(!(bytes instanceof Uint8Array)||at<0||at>bytes.length||width>bytes.length-at)throw new RangeError('참가자 이동의 실제 읽기 물리 부족');let value=0;for(let i=0;i<width;i++)value|=bytes[at+i]<<(8*i);return value>>>0;}
+// 범위를 검사해 지정 폭의 값을 리틀 엔디언으로 쓴다.
 function put(bytes,at,value,width=4){if(!(bytes instanceof Uint8Array)||at<0||at>bytes.length||width>bytes.length-at)throw new RangeError('참가자 이동의 실제 쓰기 물리 부족');for(let i=0;i<width;i++)bytes[at+i]=value>>>(8*i);}
 // 진입 시 캡처한 같은 CS의 참가자 또는 전투를 빌린다.
 function record(cs,id,battle){const count=battle?CHALLENGE_BATTLES:CHALLENGE_PARTICIPANTS,offset=battle?CHALLENGE_BATTLE_OFFSET:CHALLENGE_PARTICIPANT_OFFSET,stride=battle?CHALLENGE_BATTLE_BYTES:CHALLENGE_PARTICIPANT_BYTES;if(cs.length!==CHALLENGE_BYTES||id>=count)throw new RangeError('참가자 이동의 실제 캡처 CS 범위');return cs.subarray(offset+id*stride,offset+(id+1)*stride);}
 // 부호 있는 WORD 플래그와 실제 전투 좌석을 해석한다.
 function flags(packet){return (read(packet,5,2)<<16>>16)>>>0;}
+// 좌석 번호(0~7)를 전투 기록 안의 좌석 위치로 바꾼다.
 function slot(value){if(value>=8)throw new RangeError('참가자 이동의 실제 좌석8칸 물리 범위');return 0x38+value*4;}
 // 같은 32비트 float 저장·비트를 변환한다.
 function floating(bits){const v=new DataView(new ArrayBuffer(4));v.setUint32(0,bits,true);return v.getFloat32(0,true);}
+// float32 값을 저장 비트 DWORD로 바꾼다.
 function bits(value){const v=new DataView(new ArrayBuffer(4));v.setFloat32(0,value,true);return v.getUint32(0,true);}
 // 표시 callback 뒤에도 진입 CS에서 현재 전투 버전을 집계한다.
 function bounds(challenge,cs,battle,h){challenge.updateBattleVersionBoundsIn(cs,battle|0,(expression,line)=>need(h,'assertion')(expression,'\\Ns\\O\\Ch.cpp',line));}

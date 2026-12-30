@@ -26,6 +26,7 @@ class Devices {
         this.slot = Number(row[1]); this.manager = Number(row[2]); this.currents = row.slice(3, 5).map(Number); this.globals = row.slice(5, 9).map(Number);
         // 두 stream의 data만 다르고 pos/end/capacity는 같은 입력이다.
         for (let index = 0; index < 2; index++) { put(this.streams[index], 0, index); put(this.streams[index], 4, Number(row[9])); put(this.streams[index], 8, Number(row[10])); put(this.streams[index], 12, Number(row[11])); }
+        // 관측 행의 영역 정보 목록을 번호별 값으로 지도에 등록한다.
         if (row[12] !== '-') for (const entry of row[12].split(';')) { const values = entry.split(':').map(Number); this.regions.set(values[0], values.slice(1)); }
         this.input = bytes(row[13]); assert.equal(this.input.length, 120); if (row[14] !== '-') this.effects = row[14].split(';').map((entry) => entry.split('/'));
     }
@@ -76,6 +77,7 @@ test('Fort Territory 검색: 원본20162행의 signed BYTE/현재·원래 owner�
     // 각 입력의 같은3204BYTE에 지정한 기록만 배치하며 기대 결과로 반환표를 만들지 않는다.
     for (const row of rows) {
         assert.equal(row.length, 11); const records = new Uint8Array(3204); put(records, 0, Number(row[5]));
+        // 행마다 영토 기록을 구성해 섬 검색 결과가 원본과 같은지 확인한다.
         if (row[6] !== '-') { let index = 0; for (const entry of row[6].split(';')) { const [exists, current, original, region] = entry.split(':').map(Number); const at = 4 + index++ * 32; put(records, at + 4, exists >>> 0); put(records, at + 8, current >>> 0); put(records, at + 13, original & 255, 1); put(records, at + 12, region & 255, 1); } }
         const result = row[1] === 'normal' ? findFortTerritoryIsland(records, row[2] !== '0', Number(row[3]), Number(row[4])) : findAnyFortTerritoryIsland(records, Number(row[4])); assert.equal(result >>> 0, Number(row[7]), row[0]); assert.deepEqual([row[8], row[9]], ['', '0']); assert.ok(Number(row[10]) > 0);
     }

@@ -21,6 +21,7 @@ const definition = (properties, clusterCount = 1, defaultFrame = 0) => ({
 // 합성 SHP 표이다: 길이 188 의 칸에서 지정한 TYPE 만 프레임 포구를 갖는다. (2026-11-13 WB04-E362)
 function syntheticShapes(entries) {
     const shapes = Array.from({ length: 188 }, () => ({ frameCount: 0, loaded: false, frames: [] }));
+    // 지정 타입마다 포구 좌표 목록을 가진 합성 SHP 헤더를 채운다.
     for (const [type, offsets] of entries) shapes[type] = { frameCount: offsets.length, loaded: true, frames: offsets.map(([muzzleX, muzzleY]) => ({ muzzleX, muzzleY })) };
     return shapes;
 }
@@ -34,6 +35,7 @@ test('투사체 기하 표: 정의 블록 b 는 TYPE 70+b 칸에 기본 프레�
     assert.deepEqual(geometry[71], { defaultFrame: 1, frameCount: 2, directions: 0, shotOffsets: [[4, -5], [6, 7]], heightExtension: 0, range: 9.5 });
     // 정의가 없는 TYPE(0~69 와 뒤쪽)은 모두 0 인 빈 칸이고, 서로 다른 객체이다.
     const empty = { defaultFrame: 0, frameCount: 0, directions: 0, shotOffsets: [], heightExtension: 0, range: 0 };
+    // 정의가 없는 TYPE 번호들은 빈 기하 값인지 확인한다.
     for (const type of [0, 69, 72, 187]) assert.deepEqual(geometry[type], empty, `TYPE ${type}`);
     assert.notEqual(geometry[0], geometry[1]);
     assert.notEqual(geometry[0].shotOffsets, geometry[1].shotOffsets);
@@ -59,6 +61,7 @@ test('투사체 기하 표: 속성은 이름 대소문자를 무시하고 마지
         [[['height', NaN]], -2147483648, 0],
         [[['height', -Infinity]], -2147483648, 0],
     ];
+    // 속성 값 경우마다 height와 range 변환 결과를 확인한다.
     for (const [properties, height, range] of cases) {
         const geometry = buildProjectileGeometryTypes([definition(properties)], syntheticShapes([[70, []]]));
         assert.equal(geometry[70].heightExtension, height, JSON.stringify(properties));

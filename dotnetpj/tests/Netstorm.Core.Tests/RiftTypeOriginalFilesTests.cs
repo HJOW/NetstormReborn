@@ -2,6 +2,7 @@ using Netstorm.Tests;
 using Netstorm.Assets;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RiftTypeOriginalFilesTests, FortFile 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -130,6 +131,7 @@ public sealed class RiftTypeOriginalFilesTests
     public void ParserAgreesWithLegacyIndependentParser(OriginalEdition edition)
     {
         List<byte[]> files = TypeBytes(edition);
+        // 타입 파일마다 새 해석기와 기존 해석기의 결과를 비교한다.
         for (int index = 0; index < files.Count; index++)
         {
             string name = RiftTypeLoadOrder.Get(edition)[index];
@@ -145,6 +147,7 @@ public sealed class RiftTypeOriginalFilesTests
             {
                 Assert.True(string.Equals(mine.Clusters[cluster].Name, legacy.Clusters[cluster].Name, StringComparison.OrdinalIgnoreCase), $"{name}[{cluster}]: 이름");
                 Assert.True(mine.Clusters[cluster].Images.Count == legacy.Clusters[cluster].Layers.Count, $"{name}[{cluster}]: 이미지 수");
+                // 클러스터의 이미지 참조가 서로 같은지 확인한다.
                 for (int layer = 0; layer < mine.Clusters[cluster].Images.Count; layer++)
                 {
                     TypeImageReference image = mine.Clusters[cluster].Images[layer];
@@ -173,6 +176,7 @@ public sealed class RiftTypeOriginalFilesTests
         foreach (OriginalEdition edition in new[] { OriginalEdition.Patch1078, OriginalEdition.Cd1072 })
         {
             TaffArchive archive = Archive(edition);
+            // 보관 파일의 모든 .fort 항목을 읽어 담는다.
             foreach (TaffEntry entry in archive.Entries.Where(entry => entry.Name.EndsWith(".fort", StringComparison.OrdinalIgnoreCase)))
             {
                 result.Add(new FortFile($"{edition}:{entry.Name}", archive.Read(entry)));
@@ -191,6 +195,7 @@ public sealed class RiftTypeOriginalFilesTests
         // 개수 바이트 뒤로 해시 4바이트가 이어진다
         if (!body.IsEmpty)
         {
+            // 본문의 개수만큼 4바이트 해시 값을 읽는다.
             for (int index = 0; index < body[0] && 1 + (index * 4) + 4 <= body.Length; index++)
             {
                 hashes.Add(BitConverter.ToUInt32(body.Slice(1 + (index * 4), 4)));
@@ -252,7 +257,7 @@ public sealed class RiftTypeOriginalFilesTests
             }
         }
         Assert.True(failures.Count == 0, $"{failures.Count}개 실패: {string.Join(" | ", failures.Take(40))}");
-        // 2026-11-02 첫 실행의 실제값이다(전체 488개: 패치판 29개, CD판 424개, 옛 빌드·빈 TypeNames 35개 제외).
+        // 실제 파일의 일치 개수다(전체 488개: 패치판 29개, CD판 424개, 옛 빌드·빈 TypeNames 35개 제외). (2026-11-02 첫 실행의 실제값)
         Assert.Equal(29, patchMatches);
         Assert.Equal(424, cdMatches);
         Assert.True(objectCount > 0);

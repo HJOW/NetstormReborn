@@ -9,6 +9,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Inputs, Put64.
 namespace {
 // native와 같은 독립 꼭짓점/방향 입력을 제공하며 예상 압축 패킷은 계산하지 않는다.
 std::pair<std::vector<RawPathPoint>,std::vector<std::int32_t>> Inputs(std::uint32_t profile) {

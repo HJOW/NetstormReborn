@@ -35,6 +35,7 @@ function throwsOf(action) {
 
 // 단일 실제 풀/Host 와 같은 공통 표시 저장소를 가진 EvilRay 조립 장면이다(cpppj SmokeVisualScene 과 같은 조립). (2026-11-09 WB04-E198)
 class EvilRayScene {
+    // 실제 SID 풀, 해시, 타입을 갖춘 EvilRay 표시 검사 장면을 만든다.
     constructor() {
         this.pool = new SidPool(32768, { server: true });
         this.hash = new SquidHash();

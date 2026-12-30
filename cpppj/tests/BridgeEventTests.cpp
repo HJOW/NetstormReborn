@@ -19,6 +19,7 @@
 #include <string>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Scene.
 namespace {
 // 분석 도구와 같은 합성 풀 크기와 입력 번호. 실제 게임 월드 번호 배치를 뜻하지 않는다.
 constexpr std::uint32_t kCapacity = 24000;
@@ -113,12 +114,17 @@ struct Scene {
         // 변형마다 프레임 표를 만든다.
         for (const auto& [number, bytes] : frameBytes) variants.emplace(number, Frames(bytes));
     }
+    // 장면이 내부 참조를 가지므로 복사 생성을 금지한다.
     Scene(const Scene&) = delete;
+    // 장면의 복사 대입을 금지한다.
     Scene& operator=(const Scene&) = delete;
+    // 장면이 10.78 판본인지 돌려준다.
     bool Patch() const { return edition == OriginalEdition::Patch1078; }
     // 판본별 필드 위치다.
     std::size_t Owner() const { return Patch() ? 0x22 : 0x20; }
+    // 판본별 프레임 필드의 offset을 돌려준다.
     std::size_t FrameOffset() const { return Patch() ? 0x24 : 0x22; }
+    // 판본별 flags 필드의 offset을 돌려준다.
     std::size_t FlagOffset() const { return Patch() ? 0x28 : 0x23; }
     // 분석 도구가 기록하는 프레임 값: 패치는 DWORD, CD는 바이트를 부호 없는 수로 읽는다.
     std::uint32_t RawFrame(Sid sid) const {
@@ -207,6 +213,7 @@ void ReplayEdition(const std::string& name, std::size_t minimumHandler, std::siz
             ++end;
         }
         std::string joined;
+        // 기록한 사건을 세미콜론으로 이어 한 문자열로 만든다.
         for (const auto& event : scene.events) { if (!joined.empty()) joined += ';'; joined += event; }
         const std::string events = joined.empty() ? "-" : joined;
         const bool same = result == row[18] && events == row[19] && Adler(scene.pool.Slot(kBridge)) == Number(row[20]) &&
@@ -254,6 +261,7 @@ TEST_CASE(bridge_event_letter_run_table_matches_x86) {
     CHECK(Throws([] { return Frames({}).Run('@'); }));
 }
 
+// 이 파일 안에서만 쓰는 도우미다: RealBridgeFrames.
 namespace {
 // 실제 bridge.type의 프레임 코드 60개. 다리 붕괴 기대값 파일의 "Frames 0" 행에 원본 자산에서 읽은 값이 있다.
 RiftTypeFrames RealBridgeFrames() {

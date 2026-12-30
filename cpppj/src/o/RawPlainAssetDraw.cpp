@@ -5,7 +5,9 @@
 #include <array>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IsPlainAssetDraw 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다.
 namespace {
 constexpr std::array<std::pair<std::uint32_t,std::uint32_t>,10> kPlainBuildings{{
     {78,0x50e940},{79,0x50ea08},{139,0x509aa0},{142,0x50ead0},{147,0x50e940},{149,0x50e668},{150,0x50e888},{164,0x5076b8},{167,0x507770},{170,0x509388}

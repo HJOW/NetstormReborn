@@ -16,6 +16,7 @@ test('실제 미션의 SP 갱신은 같은 예산 노드를 Push/Attach하고 �
     root.refreshStormPower = (serial) => { window.__spRefreshCalls.push(serial); return refresh(serial); };
   });
   await page.evaluate(() => window.netstorm.stepFixedFrames(1)); await page.evaluate(() => window.netstorm._beginCampaignFromDialog('Tutorial1')); await page.evaluate(() => window.netstorm.stepFixedFrames(120));
+  // More나 OK 단추가 남아 있으면 눌러 시작 안내를 닫는다.
   for (let index = 0; index < 4; index += 1) {
     const point = await page.evaluate(() => window.netstorm._mainMenu.controlPoint('MORE') ?? window.netstorm._mainMenu.controlPoint('OK'));
     if (!point) break; await page.mouse.click(point.x, point.y); await page.evaluate(() => window.netstorm.stepFixedFrames(5));

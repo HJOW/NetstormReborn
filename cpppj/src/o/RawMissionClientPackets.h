@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MissionClientPacketState, MissionClientPacketHooks, RawMissionClientPackets 형식이 있다.
 namespace netstorm::o {
 // 원본 클라이언트 수신기가 읽고 쓰는 실제 전역이다. 서버/클라이언트 사본을 따로 만들지 않는다.
 struct MissionClientPacketState {
@@ -91,15 +92,23 @@ public:
 private:
     // 실제 Player 필드와 문자열의 원본 폭/종료를 보존한다.
     std::uint32_t Read(std::uint32_t owner,std::size_t offset,std::size_t width=4) const;
+    // 지정한 플레이어 기록의 필드에 지정 폭의 값을 써넣는다.
     void Put(std::uint32_t owner,std::size_t offset,std::uint32_t value,std::size_t width=4) const;
+    // 플레이어 기록의 offset에 바이트 열을 복사해 넣는다.
     void Copy(std::uint32_t owner,std::size_t offset,std::span<const std::uint8_t> source) const;
+    // 플레이어 기록에 저장된 이름 문자열을 돌려준다.
     std::string_view Name(std::uint32_t owner) const;
     // 같은 현재 state를 직접 갱신하는 각 실제 수신 몸체다.
     void LoginBegin(std::span<const std::uint8_t> packet) const;
+    // Fort 수신 패킷을 처리한다.
     void Fort(std::span<const std::uint8_t> packet) const;
+    // 보낸 쪽이 sender인 Player 수신 패킷을 처리한다.
     void Player(std::uint32_t sender,std::span<const std::uint8_t> packet) const;
+    // Reply 수신 패킷을 처리한다.
     void Reply(std::span<const std::uint8_t> packet) const;
+    // 스톰 파워(SP) 수신 패킷을 처리한다.
     void Sp(std::span<const std::uint8_t> packet) const;
+    // 보낸 쪽의 Ready 패킷을 처리한다.
     void Ready(std::uint32_t sender,std::span<const std::uint8_t> packet) const;
     std::span<std::uint8_t> players_; // 실제1620바이트의 단일 Player9다.
     RawPlayerParticipation& participation_; // 같은 방향별 동맹/채팅/현재owner 처리기다.

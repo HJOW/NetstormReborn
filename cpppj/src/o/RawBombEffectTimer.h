@@ -3,6 +3,7 @@
 #include "o/SquidProcess.h"
 #include "o/RiftType.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BombEffectTimerFields, BombEffectTimerHooks, RawBombEffectTimer 등 형식이 있다.
 namespace netstorm::o {
 // 원본 +0c/+14 목록, +18 double 기한, +20 flags의 소유 자료다.
 struct BombEffectTimerFields {

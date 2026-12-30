@@ -5,6 +5,7 @@
 #include <functional>
 #include <optional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 WindSpellState, WindSpellHooks, RawWindSpell 형식이 있다.
 namespace netstorm::o {
 // 고정 TYPE 포인터의 spawns를 생성/부착 뒤에도 같은 현재 저장소에서 읽는다.
 struct WindSpellState {
@@ -18,6 +19,7 @@ struct WindSpellHooks {
     std::function<std::optional<WindAviaryProcessFields>()> allocate; // 원본new50의 미정80BYTE 또는 실패다.
     std::function<void(WindAviaryProcessFields,Sid,std::uint32_t,std::uint32_t)> attach; // inner+38/현재TYPE/현재 운반체/flags8의41bd20이다.
 };
+// 바람 소환 주문의 가상 함수가 생산 프로세스를 만드는 클래스이다.
 class RawWindSpell {
 public:
     RawWindSpell(const SidPool& pool,const bool& server,const double& now,WindSpellState& state,WindSpellHooks hooks); // 같은 PATCH 풀/현재 서버·시계·188TYPE spawns를 빌린다.

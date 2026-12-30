@@ -8,7 +8,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DialogBodyLayout 형식이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: BodyContent.
 namespace {
 // 원본 좌표/높이의 signed 합산은 하위 DWORD를 보존한다.
 std::int32_t Add(std::int32_t first,std::int32_t second) {

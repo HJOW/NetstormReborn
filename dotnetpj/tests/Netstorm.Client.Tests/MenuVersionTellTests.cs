@@ -6,6 +6,7 @@ using Netstorm.Client.Input;
 using Netstorm.Client.Scripting;
 using System.Text;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 MenuVersionTellTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // RU-3d 버전 차이 Tell의 실제 메뉴 연결 계약이다. 0.990에서 추가됐다.

@@ -54,17 +54,24 @@ function need(hook) {
 
 // 배치 행동 처리기이다. 별도 구매/좌표/성공 사본 없이 같은 실제 본체/원본 공용 난수로 행동한다. (2026-11-09 WB04-E174)
 export class RawAiDropActions {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 불길 생성과 갱신에 쓰는 난수기이다.
     #random;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 생성 중 선택/난수/게임 장치를 실행하지 않는다. (2026-11-09 WB04-E174)
     constructor(memory, pool, types, random, globals, hooks) {
         if (!memory || typeof memory.bytes !== 'function') throw new TypeError('AI 배치 행동 본체 소유자 누락');
         if (pool?.edition !== 'patch1078' || !Array.isArray(types) || types.length !== 188 || typeof random?.next !== 'function') throw new TypeError('AI 배치 행동 같은 PATCH188 TYPE 누락');
+        // 현재 시각·지도 한계·checking 전역 조회기가 모두 있는지 확인한다.
         for (const name of ['now', 'mapLimit', 'checking']) {
             if (typeof globals?.[name] !== 'function') throw new TypeError(`AI 배치 행동 현재 전역 조회기 누락: ${name}`);
         }

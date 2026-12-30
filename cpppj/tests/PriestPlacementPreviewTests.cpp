@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: PreviewSurface, MapInput, PreviewScene.
 namespace {
 // 사각형 12종·지도 5종·전역/소유자 9종·조회 중 변화 3종의 독립 입력 수다.
 constexpr std::size_t kRows=1620,kTotalRows=3*kRows,kCells=65536;

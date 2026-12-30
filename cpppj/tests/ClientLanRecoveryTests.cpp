@@ -64,6 +64,7 @@ TEST_CASE(ClientLanRecovery_InspectPreservesFortUntilExplicitReconnect){
 
 // 빈 MOD 사이의 ID/포트 변경과 빈 전투에서 활성 전투로의 오복구를 Native 반영 전에 막는다.
 TEST_CASE(ClientLanRecovery_EmptyCurrentBattleRejectsOtherCheckpoint){
+    // 모드 구성, 경로 ID, 저장 번호가 다른 세 경우에 빈 전투의 checkpoint 복구가 거부되는지 확인한다.
     const auto sources=client::modding::LoadClientModSources();for(unsigned kind=0;kind<3;++kind){
         ObservationFixture fixture;auto cap=kind==2?ReaderMod(sources):ReaderEmpty();ReaderWrite(fixture,cap);ReaderTarget(fixture);const auto before=ReaderState(fixture);client::ClientLanRecovery broker(*fixture.instance,[&]{return sources;});
         auto routes=cap.routes;if(kind==1){const std::array<std::pair<std::uint32_t,std::uint32_t>,2> changed{{{0x610001,16799},{0x610002,16803}}};routes=std::make_shared<const client::LanBattleRoutes>(changed);}
@@ -81,6 +82,7 @@ TEST_CASE(ClientLanRecovery_ModSnapshotFaultMergeAndCurrentContextCheck){
 
 // 강제 꺼짐과 고정 시각은 신뢰 자산/guest 검증/Native 출력보다 먼저 활성 복구를 차단한다.
 TEST_CASE(ClientLanRecovery_ForcedOffAndFixedTimeRejectBeforeTrustedLoad){
+    // 강제 꺼짐과 고정 시각 두 경우에 신뢰 자산을 읽기 전에 복구가 거부되는지 확인한다.
     const auto sources=client::modding::LoadClientModSources();for(unsigned kind=0;kind<2;++kind){
         ObservationFixture fixture;ReaderWrite(fixture,ReaderMod(sources));if(!kind){fixture.instance.reset();client::ClientOptions options;options.gameDirectory=fixture.user.Root()/"install";options.noAudio=true;options.userData=fixture.user;options.forceModsOff=true;fixture.instance=std::make_unique<client::Client>(std::move(options));}
         ReaderTarget(fixture);const auto before=ReaderState(fixture);unsigned loaded=0;client::ClientLanRecovery broker(*fixture.instance,[&]{++loaded;return sources;});std::unique_ptr<ReaderFixedTime> fixed;if(kind)fixed=std::make_unique<ReaderFixedTime>();
@@ -106,6 +108,7 @@ TEST_CASE(ClientLanRecovery_DisposeRetiresNativeLeaseAndLocalizesFailure){
 
 // 실제 Native 삭제는 metadata 거래와 함께 동작하고 닫힌 lease는 파일을 되살리지 않는다.
 TEST_CASE(ClientLanRecovery_DeleteAndResetRemoveMetadataWithoutResurrection){
+    // 저장 파일 삭제와 전체 초기화 두 경우에 복구 메타데이터가 지워지고 되살아나지 않는지 확인한다.
     for(unsigned reset=0;reset<2;++reset){ObservationFixture fixture;auto& broker=fixture.instance->LanRecovery();auto lease=broker.NewSession();lease->SetCapture([]{return ReaderEmpty();});auto hooks=lease->Hooks(*fixture.instance);hooks.diagnose=[]{};hooks.wallSeconds=[] {return 123456.0;};hooks.localSp=[] {return 1234.75F;};fixture.Run(hooks);lease->Retire();
         if(reset){fixture.instance->DisposeLanRecovery();client::ResetAllUserSettings(fixture.user);}else CHECK(client::DeleteSavedStateFile(fixture.instance->GameDirectory(),fixture.instance->StaticStrings()->FileNames(),fixture.instance->UserSavedStateFile())==0);
         fixture.Run(hooks);CHECK(!std::filesystem::exists(fixture.user.SavedStateFile()));for(const auto& path:client::LanRecoveryStore::MetadataPaths(fixture.user.SavedStateFile()))CHECK(!std::filesystem::exists(path)); // 닫힌 이전 World는 Native/메타데이터 어느 쪽도 재생성하지 않는다.

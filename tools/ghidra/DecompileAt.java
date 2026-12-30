@@ -18,6 +18,7 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 
+// 주소로 고른 함수만 디컴파일하는 Ghidra 스크립트다.
 public class DecompileAt extends GhidraScript {
 
     // 함수 하나당 디컴파일 제한 시간 (초). 메인 프레임 함수 FUN_004d62b0 처럼 거대한 함수가 60~120초로는 끝나지 않아 1시간으로 늘렸다

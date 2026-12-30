@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiCollectors 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Signed 등.
 namespace {
 constexpr std::int32_t kAttempts=20; //00415920의 후보 배치 최대 반복 횟수다.
 // 비정렬 원본 DWORD를 실제 물리 범위에서 읽는다.

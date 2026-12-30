@@ -4,6 +4,7 @@
 #include "o/RawCheckingFlag.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TerrainGrowthDiagnostics, RawTerrainGrowth 형식이 있다.
 namespace netstorm::o {
 // 첫 시드/청크 getter의 원문 진단만 연결한다. 정상 입력은 진단 장치를 요구하지 않는다.
 struct TerrainGrowthDiagnostics {

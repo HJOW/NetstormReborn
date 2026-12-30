@@ -6,6 +6,7 @@
 
 namespace netstorm::client { // 같은 공통 UI의 실제 파생 수명과 도킹을 소유한다.
 struct RawMenuTree;class RawMenuControls; // 등록표/그리기/문자열은 기존 단일 처리기를 빌린다.
+// UI 루트가 쓰는 화면·지도 전역과 콜백을 묶은 구조체이다.
 struct RawUberRootContext {
     HudDockGlobals globals; // 실제 현재 화면/지도 전역의 참조다. 이 처리기보다 오래 살아야 한다.
     UberRootHooks root; // UI 밖의 현재 전역·실제 네 자식 공장·메시지 효과를 공급한다.
@@ -13,6 +14,7 @@ struct RawUberRootContext {
     std::function<InputEvent(std::uint32_t)> poll;std::function<void(std::uint32_t)> cursor; // 같은 실제 폴링과 커서다.
     std::function<void(std::uint32_t)> replaced; // 공통 등록0 교체 뒤 호스트 루트 별칭만 맞춘다.
 };
+// 전체 화면 UI 루트와 구분선, HUD 도킹을 소유하는 클래스이다.
 class RawUberRootControls {
 public:
     RawUberRootControls(RawMenuTree tree,RawMenuControls& menus,RawUberRootContext context); // 생성 중 노드를 만들지 않고 실제 분배를 먼저 설치한다.

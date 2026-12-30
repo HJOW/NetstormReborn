@@ -146,6 +146,7 @@ export class RootTransceiverTransport {
         if(this.#disposed)return;if(this.activeCalls)throw new Error('R 전송 callback 복귀 전 최종 반납 금지');this.#disposed=true;
         // 같은 owner의 현재 token 별칭만 지우고 다른 소유자의 연결표는 건드리지 않는다.
         for(const node of this.#nodes.values()){
+            // 두 연결표에서 이 노드의 토큰이 남은 칸을 비운다.
             for(const slots of [this._connections.transceivers,this._connections.pending])for(let index=0;index<slots.length;index++)if(slots[index]===node.token)slots[index]=0;
             node.socket.close();node.destroyed=true;node.retired=true;
         }

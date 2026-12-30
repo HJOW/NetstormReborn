@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BattleResourceFrameGlobals, BattleResourceFrameHooks, RawBattleResourceFrame 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>자원 프레임이 빌리는 현재 전역이다. 효과 뒤에도 원문 위치에서 다시 읽도록 조회 함수로 받는다.</summary>

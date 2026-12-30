@@ -30,6 +30,7 @@ function throws(action) {
 // 바이트 배열을 소문자 16진 문자열로 바꾼다. (2026-11-09 WB04-E177)
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
+// 값을 float32 정밀도로 바꾸는 Math.fround의 짧은 이름이다.
 const F = Math.fround;
 
 // 같은 실제 본체/풀과 하위 호출의 순서·현재 값 변경을 조립한다. (2026-11-09 WB04-E177)
@@ -298,7 +299,7 @@ test('AI 다리 경로: 미연결 하위에서 앞선 상태 0 복귀/배치 효
     assert.ok(throws(() => scene.path().extend(scene.token, { x: 10, y: 20 }, { x: 30, y: 40 })) && scene.field(0x5f0) === 0 && JSON.stringify(scene.trace) === '["deploy"]');
 });
 
-// E176 의 실제 후보 준비/시작점을 같은 본체/지도로 만드는 도우미 장면이다(원본 후보 시험의 지도 구성과 같다). (2026-11-09 WB04-E177)
+// 실제 후보 준비/시작점을 같은 본체/지도로 만드는 도우미 장면이다(원본 후보 시험의 지도 구성과 같다). (E176 후보 준비, 2026-11-09 WB04-E177)
 function candidateScene(mode, kind, side, x, y) {
     const scene = new BridgePathScene();
     const surfaces = new Uint16Array(65536);
@@ -307,7 +308,9 @@ function candidateScene(mode, kind, side, x, y) {
     const frames = Array.from({ length: 188 }, () => new FrameCodeTable([]));
     // 실제 후보 모듈이 읽는 source 50 까지 확보한다.
     for (let number = 10; number <= 50; number += 1) assert.equal(scene.pool.allocate(2), number);
+    // 256×256 지도 전체에 모드에 따른 표면을 설치한다.
     for (let cy = 0; cy < 256; cy += 1) {
+        // 행의 칸마다 모드에 따라 표면 존재를 정한다.
         for (let cx = 0; cx < 256; cx += 1) {
             let present = mode !== 0 && (mode !== 4 || (cx === x && cy === y));
             if (mode === 3) present = (cx + cy) % 3 !== 0;
@@ -328,6 +331,7 @@ function candidateScene(mode, kind, side, x, y) {
 test('AI 다리 경로: 실제 초기화와 후보 준비를 Step 에 연결하면 예산 중단 동안 상태 2 를 유지한 뒤에만 검색 3 으로 진행한다', () => {
     const scene = candidateScene(0, 97, 65, 50, 50);
     scene.memory.bytes(scene.token).fill(165);
+    // 본체의 후보 관련 필드들에 시험 값을 차례로 쓴다.
     for (const [offset, value] of [[0x5f8, 7], [0x5fc, 2], [0x690, 0], [0x694, 0], [0x698, 2], [0x69c, 1], [0x6a0, 50], [0x6a4, 50]]) scene.field(offset, value);
     scene.hooks.initialize = (token, source, target) => { assert.ok(scene.path().initialize(token, source, target)); };
     scene.hooks.prepare = (token) => scene.candidates().prepare(token);
@@ -366,6 +370,7 @@ test('AI 다리 경로 생성자: 본체 소유자/PATCH 풀/내용물 상태/�
     assert.ok(throws(() => new RawAiBridgePath(undefined, scene.pool, scene.finder, globals, scene.hooks)));
     assert.ok(throws(() => new RawAiBridgePath(scene.memory, {}, scene.finder, globals, scene.hooks)));
     assert.ok(throws(() => new RawAiBridgePath(scene.memory, scene.pool, undefined, globals, scene.hooks)));
+    // 전역 항목을 하나씩 빼도 생성자가 거부하는지 확인한다.
     for (const name of Object.keys(globals)) assert.ok(throws(() => new RawAiBridgePath(scene.memory, scene.pool, scene.finder, { ...globals, [name]: undefined }, scene.hooks)));
     assert.equal(scene.path().pool, scene.pool);
     assert.ok(throws(() => scene.path().advance(scene.memory.allocate(16), { x: 1, y: 1 })));

@@ -4,6 +4,7 @@
 #include <limits>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DeploymentInput.
 namespace {
 // 실제 내용물 생성과 명시 월드 효과를 한 풀/본체에 연결한다.
 struct DeploymentInput {

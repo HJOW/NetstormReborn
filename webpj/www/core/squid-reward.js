@@ -44,10 +44,12 @@ function spMirrorFtol(value) {
 
 // float 비트(uint32)와 수의 상호 변환이다. (2026-11-07 WB04-D5b)
 const BITS_VIEW = new DataView(new ArrayBuffer(4));
+// 32비트 비트 패턴을 float 값으로 해석한다.
 function bitsToFloat(bits) {
     BITS_VIEW.setUint32(0, bits >>> 0, true);
     return BITS_VIEW.getFloat32(0, true);
 }
+// float 값을 32비트 비트 패턴으로 바꾼다.
 function floatToBits(value) {
     BITS_VIEW.setFloat32(0, value, true);
     return BITS_VIEW.getUint32(0, true);
@@ -132,13 +134,19 @@ export class SquidRewardState {
     currentPriestQuarterHp() { return Boolean(this.#read('priestQuarterHp', this.priestQuarterHp)); }
     // 현재 특별 TYPE 번호들(사제·제단·다이스·레인 바리케이드·성장형·너겟)이다.
     currentPriestType() { return this.#read('priestType', this.types.priest) >>> 0; }
+    // 현재 제단 TYPE 번호를 읽는다.
     currentAltarType() { return this.#read('altarType', this.types.none) >>> 0; }
+    // 현재 다이스 TYPE 번호를 읽는다.
     currentDaisType() { return this.#read('daisType', this.types.dais) >>> 0; }
+    // 보상 계산의 silent 대상 TYPE 번호를 읽는다.
     currentSilentType() { return this.#read('silentType', this.types.silent) >>> 0; }
+    // 별칭(alias)으로 다루는 TYPE 의 현재 번호를 읽는다.
     currentAliasType() { return this.#read('aliasType', this.types.alias) >>> 0; }
+    // 현재 너겟 TYPE 번호를 읽는다.
     currentNuggetType() { return this.#read('nuggetType', this.types.fullValue) >>> 0; }
     // 현재 SP 고정 모드 A(fort bool)와 B(editor DWORD)이다. 빌린 칸은 소유자의 현재 값(bool 이면 그대로, DWORD 이면 0 이 아닐 때 켜짐)이고 아니면 독립 값형 입력이다. (2026-11-09 WB04-E166: cpppj 2b048419 FixedSpA/FixedSpB 동기화)
     currentFixedSpA() { return this.#truthy(this.#read('fixedSpA', this.fixedSpA)); }
+    // SP 고정 모드 B(편집기 값)가 켜져 있는지 돌려준다.
     currentFixedSpB() { return this.#truthy(this.#read('fixedSpB', this.fixedSpB)); }
     // bool 은 그대로, 수(DWORD)는 하위 32비트가 0 이 아닌지로 판정한다. (2026-11-09 WB04-E166)
     #truthy(value) { return typeof value === 'boolean' ? value : (value >>> 0) !== 0; }
@@ -188,6 +196,7 @@ export class SquidReward {
 
     // 같은 실제 풀·장부이다(삭제 장부 연결 확인용).
     get pool() { return this.#pool; }
+    // 삭제 장부가 연결되었는지 확인할 수 있게 장부를 돌려준다.
     get bookkeeping() { return this.#bookkeeping; }
 
     // 원본 vtable +0x80 을 물은 횟수이다(호출 순서 대조용 진단 값).
@@ -433,6 +442,7 @@ export class SquidReward {
         this.#excluded = excluded;
     }
 
+    // 제외 대상이 아니면 삭제 보상 SP 를 받을 소유자에게 지급하고 내역을 돌려준다.
     refund(sid, recipient, salvage) {
         if (this.#excluded !== null && this.#excluded(sid) === true) return { applied: false, cost: 0, refund: 0 };
         const plan = this.plan(sid, recipient, salvage);

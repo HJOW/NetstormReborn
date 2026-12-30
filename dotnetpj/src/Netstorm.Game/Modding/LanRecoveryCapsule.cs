@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Netstorm.Net;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 LanRecoveryCapsule 형식이 있다.
 namespace Netstorm.Client.Host.Modding;
 
 /// <summary>한 LAN 전투로 다시 들어오는 데 필요한 값이다. 지금 설치된 모드 목록과는 상관없다.</summary>
@@ -37,6 +38,7 @@ public sealed record LanRecoveryCapsule(LanBattleRoutes Routes, ModLanSnapshot M
         // 입장 선언과 같은 id 순서로 정규화 원문을 담는다.
         foreach (ModPackageResult package in Mods.Packages.OrderBy(package => package.Id, StringComparer.Ordinal)) Text(bytes, package.Normalized);
         Number(bytes, (uint)Faulted.Count);
+        // 오류가 난 모드 식별자를 정렬해 자료에 이어 붙인다.
         foreach (string id in Faulted.Order(StringComparer.Ordinal)) Text(bytes, id);
         bytes.AddRange(SHA256.HashData(bytes.ToArray()));
         if (bytes.Count > LanRecoveryStore.MaxCapsuleBytes) throw new ArgumentException("LAN 복구 자료의 크기 초과");
@@ -94,6 +96,7 @@ public sealed record LanRecoveryCapsule(LanBattleRoutes Routes, ModLanSnapshot M
     /// <summary>오류로 꺼진 id는 모두 이 전투의 모드여야 한다.</summary>
     private static void CheckFaults(ModLanConfig config, IReadOnlyCollection<string> faults)
     {
+        // 오류 목록의 모드가 모두 전투의 모드 구성에 있는지 확인한다.
         foreach (string id in faults) if (!config.Packages.Any(package => package.Id == id)) throw new ArgumentException("LAN 복구 오류 목록에 없는 모드: " + id);
     }
     /// <summary>작은 끝 정수를 잇는다.</summary>

@@ -3,7 +3,7 @@ namespace Netstorm.Core.Original;
 
 // Fort 적재 바인딩 모듈을 담는 네임스페이스다. 2026-11-07 F2c Fort 적재 바인딩 이식에서 추가됐다.
 
-// 자식 적재·지형 생성·Money·Graph 재구성을 같은 풀·몸체에 묶는 바인딩이다. 정상 바인딩 본체 조립은 후속 단위에서 잇는다. 2026-11-07 F2c Fort 적재 바인딩 이식에서 추가됐다.
+// 자식 적재·지형 생성·Money·Graph 재구성을 같은 풀·몸체에 묶는 바인딩이다. 2026-11-07 F2c Fort 적재 바인딩 이식에서 추가됐다.
 public static class RawFortWorldLoadBinding
 {
     /// <summary>누락 효과나 서로 다른 풀을 부모 실행 전에 거부하며 모든 선택 경계의 수명을 호출자가 보장한다. 2026-11-07 F2c Fort 적재 바인딩 이식에서 추가됐다.</summary>

@@ -21,6 +21,7 @@ export function menuScene(options = {}) {
     const state = new MenuGumpState(); const log = []; const on = {};
     const record = (name) => (...args) => { log.push([name, ...args]); return on[name]?.(...args); };
     const hooks = { node: lookup, baseNode: lookup, push: record('push'), pop: record('pop'), attach: record('attach'), attachObject: record('attachObject'), redraw: record('redraw'), baseRedraw: record('baseRedraw') };
+    // 옵션에서 지정한 훅을 지워 MenuGump의 경계 누락 상황을 만든다.
     for (const key of options.omit ?? []) delete hooks[key];
     const menu = new MenuGump(create, state, lifetime, hooks);
     return { create, nodes, factory, lifeState, lifetime, state, log, on, hooks, menu, menuNode: nodes.get(2), fancy: nodes.get(3), title: nodes.get(4), childA: nodes.get(5), childB: nodes.get(6) };
@@ -37,6 +38,7 @@ export function layoutScene(options = {}) {
         marker: (token, context) => { s.log.push(['marker', token, Array.from(context)]); return s.on.marker?.(token, context) ?? state.markerSize; },
         clearStyle: record('clear'), parseStyle: record('parse'), push: record('lpush'), titleFit: record('titleFit'), titleLayout: record('titleLayout'), attach: record('lattach'),
     };
+    // 옵션에서 지정한 레이아웃 훅을 지워 누락 시 동작을 시험할 수 있게 한다.
     for (const key of options.omit ?? []) delete hooks[key];
     const layout = new MenuGumpLayout(s.create, s.menu, hooks);
     return { ...s, layout, layoutHooks: hooks, sizes, measure: state };

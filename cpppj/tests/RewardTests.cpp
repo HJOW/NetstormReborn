@@ -12,6 +12,7 @@
 #include <string>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Split, Fixture, Put 등.
 namespace {
 // 풀 크기와 합성 객체의 SID는 기계어 생성기와 같다.
 constexpr std::uint32_t kCapacity=32768;
@@ -56,6 +57,7 @@ std::vector<std::uint64_t> Numbers(const std::string& text) {
 std::uint32_t Adler(std::span<const std::uint8_t> bytes) {
     // 표준 소수와 중간 넘침을 막는 누적 폭이다.
     constexpr std::uint64_t prime=65521;std::uint64_t a=1,b=0;
+    // 바이트를 차례로 더해 Adler-32 누적값을 갱신한다.
     for (auto byte:bytes) { a=(a+byte)%prime;b=(b+a)%prime; }
     return static_cast<std::uint32_t>((b<<16)|a);
 }
@@ -72,10 +74,12 @@ void Replay(const std::vector<std::string>& row) {
     const bool patch=row[0]=="originals";
     const auto edition=patch ? OriginalEdition::Patch1078 : OriginalEdition::Cd1072;
     SidPool pool(edition,kCapacity,true);std::vector<RiftTypeRecord> types(patch ? 188 : 171);
+    // 장면이 쓰는 SID 5~7을 먼저 할당한다.
     for (Sid sid:{Sid{5},Sid{6},Sid{7}}) CHECK(pool.Allocate(2)==sid);
     // 객체 타입과 두 보조 타입 기록은 생성기와 같은 순서로 덮어쓴다.
     const auto number=static_cast<std::size_t>(std::stoul(row[1]));
     const std::array<std::pair<std::size_t,std::string>,3> records{{{number,row[2]},{147,row[3]},{164,row[4]}}};
+    // 객체 타입과 보조 타입 147·164의 비용·HP·플래그를 입력한다.
     for (const auto& [index,text] : records) {
         const auto v=Numbers(text);auto& type=types[index];
         type.cost=std::bit_cast<float>(static_cast<std::uint32_t>(v[0]));type.maxHitPoints=static_cast<std::int32_t>(v[1]);
@@ -87,12 +91,14 @@ void Replay(const std::vector<std::string>& row) {
     Put(raw,26,static_cast<std::uint32_t>(std::stoll(row[7])),patch ? 4 : 2);
     SquidPostPopState bookkeeping;bookkeeping.localOwner=static_cast<std::uint8_t>(std::stoul(row[9]));
     const auto aiMask=std::stoul(row[14]);
+    // AI 마스크 비트를 플레이어별 부착 여부로 푼다.
     for (std::size_t owner=0;owner<bookkeeping.aiAttached.size();++owner) bookkeeping.aiAttached[owner]=(aiMask>>owner)&1;
     SquidRewardState state;const auto flags=std::stoul(row[13]);
     state.percent=static_cast<std::uint32_t>(std::stoll(row[11]));state.geyserPool=static_cast<std::int32_t>(std::stoll(row[12]));
     state.fixedSpA=flags&1;state.fixedSpB=flags&2;state.halfHealthMode=flags&4;state.aiMirrorDisabled=flags&8;
     state.walletClamp=flags&0x10;state.priestQuarterHp=flags&0x20;state.debugAsserts=patch && (flags&0x40);
     const auto wallets=Numbers(row[15]);
+    // AI 지갑 값을 상태에 채운다.
     for (std::size_t i=0;i<wallets.size();++i) state.aiWallet[i]=static_cast<std::int32_t>(wallets[i]);
     // 패치판은 같은 재시드/채움 입력으로 실제 저장 함수와 같은 호출 순서의 초기 SP를 만든다.
     const auto seed=static_cast<std::uint32_t>(std::stoull(row[17])),fill=static_cast<std::uint32_t>(std::stoull(row[18]));
@@ -100,11 +106,13 @@ void Replay(const std::vector<std::string>& row) {
     const auto sp=Numbers(row[16]);
     if (patch) {
         store=std::make_unique<ScrambledSpStore>(rng,[seed] { return seed; },fill);
+        // PATCH 판은 모든 소유자의 분산 SP를 입력값으로 저장한다.
         for (std::uint32_t owner=0;owner<ScrambledSpStore::kOwners;++owner) store->Set(owner,static_cast<std::uint32_t>(sp[owner]));
         CHECK(rng.State()==std::stoull(row[23]));CHECK(PoolsAdler(*store)==std::stoull(row[24]));
     } else state.cdLocalSp=std::bit_cast<float>(static_cast<std::uint32_t>(sp[0]));
     // 파생 개수는 입력 목록을 호출 순서대로 돌려주고 base이면 훅 없이 상태 비트를 쓴다.
     std::vector<std::int32_t> script;std::uint32_t uiCalls=0;
+    // base가 아니면 가상 개수 훅이 돌려줄 값 목록을 만든다.
     if (row[19]!="base") for (auto value:Numbers(row[19])) script.push_back(static_cast<std::int32_t>(value));
     std::size_t cursor=0;SquidRewardHooks hooks;
     hooks.refreshSp=[&uiCalls] { ++uiCalls; };
@@ -113,10 +121,12 @@ void Replay(const std::vector<std::string>& row) {
     reward.Refund(kSid,static_cast<std::uint32_t>(std::stoul(row[8])),row[10]=="1");
     CHECK(static_cast<std::uint32_t>(state.geyserPool)==std::stoull(row[20]));
     const auto expectedWallets=Numbers(row[21]);CHECK(expectedWallets.size()==state.aiWallet.size());
+    // AI 지갑이 원본 기대값과 같은지 확인한다.
     for (std::size_t i=0;i<expectedWallets.size();++i) CHECK(static_cast<std::uint32_t>(state.aiWallet[i])==static_cast<std::uint32_t>(expectedWallets[i]));
     const auto expectedSp=Numbers(row[22]);
     if (patch) {
         CHECK(expectedSp.size()==ScrambledSpStore::kOwners);
+        // 소유자별 분산 SP가 원본 기대값과 같은지 확인한다.
         for (std::uint32_t owner=0;owner<ScrambledSpStore::kOwners;++owner) CHECK(store->Get(owner)==static_cast<std::uint32_t>(expectedSp[owner]));
         CHECK(rng.State()==std::stoull(row[25]));CHECK(PoolsAdler(*store)==std::stoull(row[26]));CHECK(store->Offset()==std::stoull(row[27]));
     } else { CHECK(expectedSp.size()==1);CHECK(std::bit_cast<std::uint32_t>(state.cdLocalSp)==static_cast<std::uint32_t>(expectedSp[0])); }
@@ -155,6 +165,7 @@ TEST_CASE(reward_sp_store_roundtrip_and_guards) {
     CHECK(Throws([&] { store.Get(9); }));CHECK(Throws([&] { store.Set(9,1); }));CHECK(!store.Initialized());
     // 세 값과 모든 소유자가 서로 간섭하지 않는다.
     for (std::uint32_t owner=0;owner<9;++owner) store.Set(owner,0x80000001U+owner*0x01010101U);
+    // 저장한 값이 소유자마다 그대로 읽히는지 확인한다.
     for (std::uint32_t owner=0;owner<9;++owner) CHECK(store.Get(owner)==0x80000001U+owner*0x01010101U);
     store.Set(4,0xffffffffU);CHECK(store.Get(4)==0xffffffffU);CHECK(store.Get(3)==0x80000001U+3*0x01010101U);
 }
@@ -173,6 +184,7 @@ TEST_CASE(reward_rejects_bad_inputs_before_writing) {
     CHECK(Throws([&] { SquidReward bad(cd,cdTypes,bookkeeping,state,&store); }));
 }
 
+// 이 파일 안에서만 쓰는 도우미다: LifecycleScene.
 namespace {
 // 보상과 장부는 생성 시 타입을 복사하므로 비용을 넣은 표를 먼저 만든다.
 std::vector<RiftTypeRecord> SceneTypes() {
@@ -214,6 +226,7 @@ struct LifecycleScene {
          store(rng,[] { return 77U; },0xcdcdcdcdU),
          reward(pool,types,bookkeeping,rewardState,&store,SquidRewardHooks{{},[this] { ++uiCalls; }}),
          lifecycle(pool,types,bookkeeping,deletion,destroy,SquidDeletionHooks{{},{}},nullptr,&reward) {
+        // 장면이 쓰는 SID 5~7을 할당한다.
         for (Sid sid:{Sid{5},Sid{6},Sid{7}}) CHECK(pool.Allocate(2)==sid);
         auto raw=pool.AllocatedBytes({5});std::fill(raw.begin(),raw.end(),std::uint8_t{});
         raw[10]=82;raw[11]=0x40;raw[34]=1;
@@ -223,6 +236,7 @@ struct LifecycleScene {
     }
     // 두 훅을 순서대로 호출한다.
     void Run(std::uint32_t flags) { lifecycle.PreDestroy({5},flags);lifecycle.PostDestroy({5},flags); }
+    // 지정한 소유자의 현재 SP를 float로 돌려준다.
     float Sp(std::uint32_t owner) { return std::bit_cast<float>(store.Get(owner)); }
 };
 }

@@ -24,6 +24,7 @@ test('월드 없는 TYPE 정보: 188개 번호 모두 표 필드·요구 에너�
     const { game, types } = realAssets(), mana = bindAiTypeRequiredEnergy(game.typeTable.definitions, types);
     assert.equal(types.length, 188); assert.equal(game.types().length, 116);
     let assets = 0;
+    // 188개 TYPE마다 월드 없이 읽은 도움말 정보가 표와 같은지 확인한다.
     for (let type = 0; type < types.length; type += 1) {
         const info = readAssetQuickHelpType(game, types, type), record = types[type];
         assert.deepEqual([info.theme, info.flags1, info.flags2, info.cost], [record.theme, record.flags1, record.flags2, record.cost], `표 필드 ${type}`);
@@ -51,6 +52,7 @@ test('월드 없는 TYPE 정보: 실제 대표 TYPE 값(사제·선캐논·다�
 
 test('월드 없는 TYPE 정보: 범위 밖 번호와 23바이트를 넘는 class 는 조용히 넘기지 않는다', () => {
     const { game, types } = realAssets();
+    // 범위 밖이거나 정수가 아닌 TYPE 번호는 오류가 나는지 확인한다.
     for (const bad of [-1, 188, 1.5, Number.NaN]) assert.throws(() => readAssetQuickHelpType(game, types, bad), /TYPE 범위/u);
     assert.throws(() => readAssetQuickHelpType(null, types, 82), /TYPE 범위/u);
     // class 속성이 24바이트인 가짜 자산 정의 하나로 상한을 확인한다(NUL 뒤는 읽지 않는다).

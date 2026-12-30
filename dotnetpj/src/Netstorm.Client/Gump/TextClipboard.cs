@@ -1,6 +1,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Client.Input;
 
+// 창과 단추 같은 화면 요소의 네임스페이스다. 이 파일에는 TextClipboard 형식이 있다.
 namespace Netstorm.Client.Gump;
 
 /// <summary>글자 입력칸과 운영체제 클립보드 사이의 변환이다.</summary>

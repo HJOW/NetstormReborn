@@ -46,7 +46,9 @@ try {
     // 첫 이관 진행창이 목록으로 바뀐 뒤에만 실제 행을 읽는다.
     await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog?.menu?.items));
     let label = null; // 실제50행 목록을 다음 단추로 넘기며 목표 행을 찾는다.
+    // 목록 페이지를 최대 30번 넘기며 목표 맵 행을 찾는다.
     for (let index = 0; index < 30; index++) {
+        // 현재 목록 페이지에서 목표 행과 다음 단추의 표시 글자를 읽는다.
         const current = await page.evaluate(() => {
             const items = window.netstorm._mainMenu.dialog.menu.items;
             // 영어 검사 버튼 좌표는 색상 부호가 든 원문 대신 실제 표시 글자 조각으로 조회한다.

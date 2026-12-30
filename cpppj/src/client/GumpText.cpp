@@ -6,7 +6,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpText 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Add.
 namespace {
 // 원본의 빈 캐시 표는 읽기 전용 폭 0이다. 지원하지 않는 조합에 GDI 글꼴을 새로 만들지 않는다.
 constexpr std::array<std::int32_t,256> kEmptyWidths{};
@@ -60,6 +62,7 @@ void GumpText::Measure(std::span<const char> bytes,const GumpTextContext& contex
         for (std::size_t i=0;i<widths.size();++i) widths[i]=font.Glyph(static_cast<std::uint8_t>(i)).advance;
         if (font.HasExtended()) { // 6차: 확장 시퀀스는 시작 바이트에 한 글자 폭을 주고 숫자 바이트는 폭 0으로 만든다.
             widths[o::kExtendedTextLead]=font.ExtendedAdvance();
+            // 확장 문자의 숫자 바이트 폭을 모두 0으로 만들어 한 글자 폭만 세게 한다.
             for (std::size_t i=0;i<widths.size();++i) if (o::IsExtendedTextDigit(static_cast<std::uint8_t>(i))) widths[i]=0;
         }
     }

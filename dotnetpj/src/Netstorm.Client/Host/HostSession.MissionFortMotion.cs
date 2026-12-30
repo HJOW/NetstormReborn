@@ -13,8 +13,8 @@ public sealed partial class HostSession
     /// <returns>같은 실제 Pool/시계/공간의 시작 본체다. 입력이 없으면 게임 효과를 내지 않는다.</returns>
     /// <remarks>2026-12-08 1.936에서 추가했다. 근거: cpppj `src/client/RawCampaignSession.cpp` 3789~3790행의 `ConnectMotion` 조립과
     /// `BuildMotionRootDevices`(1.035)의 섬·기준점·프레임 묶음이다. 정리 예약·의식은 호출자 묶음을 쓰고,
-    /// 게임 효과(회피·건설 도착·의식 목표점)는 호출자·R6에서 잇는다.
-    /// 적재 `Load`의 Motion 몸체는 이 설치 뒤에 잇는다.</remarks>
+    /// 게임 효과(회피·건설 도착·의식 목표점)는 호출자가 공급한다.
+    /// 적재 `Load`의 Motion 단계는 이 설치를 전제로 한다.</remarks>
     public RawPathStart BuildMissionFortMotionDevices(IReadOnlyList<RiftTypeDefinition> definitions, HostMotionEffects effects)
     {
         // 묶음 인자가 없으면 운동 부모를 설치하지 않는다

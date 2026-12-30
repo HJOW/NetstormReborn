@@ -4,6 +4,7 @@
 #include "o/RawPlayerIdentity.h"
 #include <optional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ObjectMenuState, ObjectMenuUpgradeRow, ObjectMenuHooks 등 형식이 있다.
 namespace netstorm::client {
 // 원본 명령 인자는 정수 또는 수명이 있는 문자열이다. PE 포인터를 호스트 주소로 해석하지 않는다.
 using ObjectMenuParameter=std::variant<std::uint32_t,std::string>;
@@ -56,7 +57,9 @@ private:
     std::uint32_t DenySalvage() const; // 회수 금지 전역은 환불/메뉴 callback 뒤 다시 읽는다.
     // 현재 물리 슬롯/TYPE/소유자만 조회하며 원본에 없는 생존 필터를 추가하지 않는다.
     std::span<const std::uint8_t> Raw(o::Sid sid) const;
+    // type 번호에 해당하는 현재 TYPE 기록을 돌려준다.
     const o::RiftTypeRecord& Type(std::uint32_t type) const;
+    // sid 객체의 소유자 번호를 돌려준다.
     std::uint32_t Owner(o::Sid sid) const;
     // 실제 고정 서식의 NUL 종료와 원본256바이트 한도를 보존한다.
     std::string Format(std::string_view key,std::initializer_list<PriestMenuArgument> arguments={}) const;

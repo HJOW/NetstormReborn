@@ -18,6 +18,7 @@ const put = (slot, offset, value) => new DataView(slot.buffer, slot.byteOffset +
 // 같은 SID 풀에서 SID 5..127 슬롯 123개를 확보한다(원본 입력은 5..127 번호만 쓰며 나머지는 실제 free 슬롯이다).
 function makePool() {
     const pool = new SidPool(24000, { server: false }); const raw = [];
+    // SID 5~127 을 차례로 할당하고 각 슬롯의 원시 바이트를 모은다.
     for (let sid = 5; sid < 128; sid += 1) { const allocated = pool.allocate(2); assert.equal(allocated, sid); raw.push(pool.allocated(allocated)); }
     return { pool, raw };
 }
@@ -31,6 +32,7 @@ function makePointDevice(state, observe) {
 
 test('CameraHome 원본 10.78 1,182행: 초기 시야 선택·좌표·억제 깊이·요청/변환 번호가 전부 일치한다', () => {
     const { pool, raw } = makePool(); const types = makeTypes(); let count = 0;
+    // 원본 10.78 관측 행마다 객체를 재현해 초기 시야 선택 결과를 대조한다.
     for (const row of rows('camera-home-x86.tsv')) {
         if (row[0] !== 'originals') continue; assert.equal(row.length, 16, `행 ${count}`);
         // 앞선 행의 입력 바이트를 없애고 실제 free 상태를 만든다.
@@ -75,6 +77,7 @@ function place(slot, { type, state = 0, owner = 1, x = 0, y = 0 }) {
 // 중심 호출만 기록하는 장치와 풀/타입을 가진 독립 장면이다.
 function scene(state = createCameraHomeState(), hooks = {}) {
     const { pool, raw } = makePool(); const types = makeTypes(); const centers = []; const home = new CameraHome(pool, types, state, (x, y) => { centers.push([x, y]); }, hooks);
+    // 모든 슬롯을 비우고 사용하지 않는 상태로 표시한다.
     for (const slot of raw) { slot.fill(0); slot[11] = 1; } return { pool, raw, types, centers, home, state };
 }
 
@@ -83,6 +86,7 @@ test('CameraHome 기본 상태와 생성 검사: 원본 초기 모드/화면/월
     const { pool } = makePool(); const types = makeTypes(); const state = createCameraHomeState(); const center = () => {};
     assert.doesNotThrow(() => new CameraHome(pool, types, state, center)); assert.doesNotThrow(() => new CameraHome(pool, types, { ...state, width: 1, height: 1 }, center));
     assert.doesNotThrow(() => new CameraHome({ capacity: 65536 }, types, state, center)); // 웹 SidPool 은 65536 이상을 만들 수 없어 풀 크기 검사만 같은 모양의 객체로 확인한다. assert.doesNotThrow(() => new CameraHome(pool, types, state, center, { suppressionDepth: () => 0, setSuppressionDepth: () => {} }));
+    // 잘못된 인수 조합마다 CameraHome 생성자가 거부하는지 확인한다.
     for (const [label, build] of [['빈 타입', () => new CameraHome(pool, [], state, center)], ['타입 없음', () => new CameraHome(pool, undefined, state, center)], ['중심 장치 없음', () => new CameraHome(pool, types, state, null)],
         ['폭 0', () => new CameraHome(pool, types, { ...state, width: 0 }, center)], ['높이 0', () => new CameraHome(pool, types, { ...state, height: 0 }, center)], ['폭 음수', () => new CameraHome(pool, types, { ...state, width: -1 }, center)],
         ['풀 65537', () => new CameraHome({ capacity: 65537 }, types, state, center)], ['getter 만', () => new CameraHome(pool, types, state, center, { suppressionDepth: () => 0 })], ['setter 만', () => new CameraHome(pool, types, state, center, { setSuppressionDepth: () => {} })]]) assert.throws(build, TypeError, label);

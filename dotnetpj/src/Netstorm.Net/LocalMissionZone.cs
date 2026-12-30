@@ -4,6 +4,7 @@
 // 기존 사전 구현을 독립 원본66입력과 같은 운반 장치 검증으로 보완한다.
 using Netstorm.Core.Original;
 
+// 멀티플레이 연결과 패킷의 네임스페이스다. 이 파일에는 LocalMissionZoneGlobals, LocalMissionZoneHooks, LocalMissionZone 형식이 있다.
 namespace Netstorm.Net;
 
 // 로컬 미션 Zone 설치 범주를 담는 네임스페이스다. 2026-11-10 멀티플레이 사전 구현에서 추가됐다.

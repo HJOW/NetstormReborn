@@ -49,6 +49,7 @@ def image_locations(text):
         anchor = re.search(r'<a\s+name="([^"]*)"', line, re.I)
         if anchor:
             section = anchor[1]
+        # 한 줄의 그림 태그를 찾아 현재 섹션 이름과 함께 담는다.
         for picture in re.findall(r'<(?:img|picture|!)[^>]*>', line, re.I):
             result.append((section, picture))
     return result

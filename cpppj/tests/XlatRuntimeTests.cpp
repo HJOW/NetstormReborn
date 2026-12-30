@@ -13,7 +13,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 namespace { //독립 CPU fixture의 기대 바이트만 읽는다.
-const auto kXlatRoot=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path(); //보호 원본/이번 작업 출력을 구별하는 기준이다.
+const auto kXlatRoot=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path(); //보호 원본/검사 작업 출력을 구별하는 기준이다.
 std::vector<std::uint8_t> XlatDecode(std::string_view hex) { //최초 관측의 첫NUL 뒤도 복원한다.
     std::vector<std::uint8_t> bytes;if (hex=="-") return bytes;
     for (std::size_t index=0;index<hex.size();index+=2) bytes.push_back(static_cast<std::uint8_t>(std::stoul(std::string(hex.substr(index,2)),nullptr,16))); //각 두 글자가 한 BYTE다.

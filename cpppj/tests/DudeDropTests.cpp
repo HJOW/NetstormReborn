@@ -6,6 +6,7 @@
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
 using namespace netstorm::test::dudespawn;
+// 이 파일 안에서만 쓰는 도우미다: DropScene.
 namespace {
 // 실제 PE의 기대 출력은 fixture에서만 읽으며 현재 입력 준비에 사용하지 않는다.
 const std::vector<std::vector<std::string>>& DropRows() { static const auto rows=LoadFixture(NETSTORM_DUDEDROP_FIXTURE).rows;return rows; }

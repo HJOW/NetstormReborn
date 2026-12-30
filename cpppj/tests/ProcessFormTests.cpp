@@ -3,6 +3,7 @@
 #include "ConstructionSupport.h"
 #include "o/RawPacketDispatch.h"
 
+// 이 파일 안에서만 쓰는 도우미다: TaggedProcess, FormScene.
 namespace {
 using namespace netstorm::test::construction;
 // 실행기가 쓰는 풀 크기와 판본별 입력 행 수다.

@@ -29,9 +29,10 @@ def generate():
         if actual!=count:raise RuntimeError(f'집중 검사 수 오류: {name}')
         focused[name]=actual;paths.append(path)
     whole=ROOT/'extracted/run5-all-final.log';total=test_count(whole);paths.append(whole)
-    # 이번 단위가 포함한 실제 수명 검사 소스와 빌드 출력도 같은 스냅샷에 고정한다.
+    # 이 분석이 포함하는 실제 수명 검사 소스와 빌드 출력도 같은 스냅샷에 고정한다.
     for name in ('MissileTests','GunHitTests','VortexAscendTests'):
         paths.append(ROOT/f'cpppj/tests/{name}.cpp')
+    # 빌드된 두 실행 파일을 근거 파일 목록에 넣는다.
     for name in ('netstorm_tests.exe','Netstorm.exe'):
         paths.append(ROOT/f'cpppj/build/bin/Release/{name}')
     paths.extend([ROOT/'extracted/run5-build-final.log',ROOT/'cpppj/run4.json'])
@@ -52,6 +53,7 @@ def generate():
 def verify():
     """이 작업 단위의 최종 파일 바이트와 실제 전체 검사 요약을 다시 확인한다."""
     data=json.loads(REPORT.read_text(encoding='utf-8'))
+    # 기록된 파일들의 SHA가 현재 바이트와 같은지 확인한다.
     for name,expected in data['files'].items():
         if digest(ROOT/name)!=expected:raise RuntimeError(f'후속 단위 SHA 불일치: {name}')
     if test_count(ROOT/'extracted/run5-all-final.log')!=data['all_tests']:raise RuntimeError('전체 검사 수 오류')

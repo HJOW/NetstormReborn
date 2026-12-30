@@ -4,6 +4,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostStartupScene 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>실제 데이터의 설정·팔레트·메뉴 타이틀을 같은 Client 수명에서 보관한다.

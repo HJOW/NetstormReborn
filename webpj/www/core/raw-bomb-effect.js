@@ -71,9 +71,13 @@ export function finalizeBombEffectPacket(packet, writing) {
 
 // 주문 효과 수신기이다. 사용: new RawBombEffect(pool, types, state, hooks). (2026-11-08 WB04-E54)
 export class RawBombEffect {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 다른 판본과 현재 TYPE/저장소를 섞지 않는다. 훅은 생성 시점의 사본을 쓴다. (2026-11-08 WB04-E54)

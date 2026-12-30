@@ -7,6 +7,7 @@
 #include <stdexcept>
 using namespace netstorm::test::rawscene;
 
+// 이 파일 안에서만 쓰는 도우미다: PreviewHostScene.
 namespace {
 // 원문64비트 시각과32비트 인자를 손실 없이 읽는다.
 std::vector<std::uint64_t> PreviewNumbers(std::string_view text) {

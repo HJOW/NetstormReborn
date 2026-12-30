@@ -3,6 +3,7 @@
 #include "o/Template.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortImageAssertion, FortImageData, FortImageHooks 등 형식이 있다.
 namespace netstorm::o {
 // 원본SaveImage의진단후계속조건이며물리범위초과는호스트에서별도로거부한다.
 enum class FortImageAssertion {

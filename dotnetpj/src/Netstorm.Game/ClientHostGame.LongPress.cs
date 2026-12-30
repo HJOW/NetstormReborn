@@ -1,7 +1,7 @@
 // PumpMouse 층의 왼쪽 버튼 길게 누르기 변환 결선이다(11.01 추가).
 // 왼쪽 누름·뗌을 펌프로 보내 보류·변환하고, 폴링·가장자리 스크롤이 같은 변환 상태와 일치하게 한다.
 // 근거: cpppj ClientMain.cpp 의 창 메시지 분배·UpdateLongPress·폴링 일치(CP1452, 계약 2.6절).
-// 대상 조회(QueryFacts)는 2c·3·R6에서 잇는다. 기본 조회는 대상 없음이라 기존 사건열을 바꾸지 않는다.
+// 대상 조회(QueryFacts)는 BindLongPressUi가 연결한다. 연결 전의 기본 조회는 대상 없음이라 기존 사건열을 바꾸지 않는다.
 // 2026-12-07 DN-LPRC-2b용으로 추가했다.
 using System.Buffers.Binary;
 using Microsoft.Xna.Framework.Input;
@@ -9,6 +9,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 using Netstorm.Client.Input;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ClientHostGame 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>길게 누르기 변환기의 호스트 결선이다.</summary>
@@ -119,7 +120,7 @@ public sealed partial class ClientHostGame
         return HostLongPressUiHit.Hit(tree, point, null);
     }
 
-    // 길게 누르기 UI 조회를 실제 트리·캡처·커서에 잇는다. 2c(UI) 범위이며 월드는 3·R6에서 잇는다.
+    // 길게 누르기 UI 조회를 실제 트리·캡처·커서에 잇는다.
     private void BindLongPressUi()
     {
         _longPressPump.QueryFacts = QueryLongPressFacts;

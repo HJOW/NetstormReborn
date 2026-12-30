@@ -4,6 +4,7 @@
 #include "o/Kernel.h"
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 Kernel 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 슬롯 0을 포함하여 원본 패치판과 같은 번호 범위를 확보한다.
 Kernel::Kernel(std::uint32_t capacity) : processes_(static_cast<std::size_t>(capacity)+1),owned_(processes_.size()),capacity_(capacity) {

@@ -4,6 +4,7 @@
 #include <filesystem>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: WindInput64, CheckWindState.
 namespace {
 // 공용 DWORD 입력 helper 두 번으로 불투명64비트 필드를 준비한다. 기대 결과를 계산하지 않는다.
 void WindInput64(std::span<std::uint8_t> raw,std::size_t offset,std::uint64_t bits) {

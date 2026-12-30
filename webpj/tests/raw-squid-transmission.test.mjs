@@ -26,6 +26,7 @@ function floatBytes(value) {
 // 풀의 물리 슬롯에 원문 필드를 쓴다: vt(0..3)·type(10)·state(11)·quantity(12..13)·x(14..17)·y(18..21)·hp(26..27)·owner(34)·z(35)·extra32(36..39)·extra(40)·tail(42..49). (2026-11-11 WB04-E313)
 function setRaw(pool, sid, fields) {
     const raw = pool.physical(sid);
+    // raw 의 offset 위치에 값을 width 바이트 little endian 으로 쓴다.
     const put = (offset, value, width) => { for (let index = 0; index < width; index += 1) raw[offset + index] = (value >>> (8 * index)) & 0xff; };
     raw.fill(0);
     put(0, fields.vt ?? SQUID_BASE_VTABLE, 4);
@@ -102,6 +103,7 @@ function decodeCompressed(packet, ctx) {
         image.set(data.subarray(index, index + width), destination);
         index += width;
     };
+    // mask 의 16비트를 돌며 켜진 필드만 복사한다.
     for (let field = 0; field < 16; field += 1) {
         if (mask & (1 << field)) {
             switch (field) {
@@ -347,6 +349,7 @@ test('Squid 전송: 가상 표별 writer 분배와 크기 진단', () => {
     setRaw(scene.pool, 20000, { vt: 0x12345678 });
     assert.throws(() => wire.transmit(20000, -1, -2, 0, 0), /삭제 가상\+58 미복원/);
     scene.log.length = 0;
+    // Form 가상 표마다 전송해 로그가 남는지 확인한다.
     for (const vt of Object.values(SQUID_FORM_VTABLES)) {
         setRaw(scene.pool, 20000, { vt });
         wire.transmit(20000, -1, -2, 0, 0);

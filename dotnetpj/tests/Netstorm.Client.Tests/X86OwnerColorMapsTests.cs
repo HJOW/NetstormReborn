@@ -1,5 +1,6 @@
 using Netstorm.Client.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86OwnerColorMapsTests 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>
@@ -19,6 +20,7 @@ public sealed class X86OwnerColorMapsTests
         string[][] rows = X86Fixture.Read("owner-capture");
         // 반환 9표는 입력 후보에서 직접 생성한 뒤에만 기대값을 읽어 비교한다
         int count = 0;
+        // 관측 행 가운데 M 행만 골라 소유자 색 표를 대조한다.
         foreach (string[] row in rows)
         {
             if (row[0] != "M")
@@ -29,6 +31,7 @@ public sealed class X86OwnerColorMapsTests
             byte[] input = ColorMapFixture.Bytes(row[3]);
             Assert.Equal(72 * 4, input.Length);
             var candidates = new uint[72];
+            // 입력 바이트를 4개씩 묶어 후보 색 DWORD 72개를 만든다.
             for (int i = 0; i < 72; i++)
             {
                 candidates[i] = input[i * 4] | ((uint)input[i * 4 + 1] << 8) | ((uint)input[i * 4 + 2] << 16) | ((uint)input[i * 4 + 3] << 24);
@@ -39,6 +42,7 @@ public sealed class X86OwnerColorMapsTests
             }
             OwnerColorMaps maps = OwnerColorMapBuilder.BuildStandardOwnerColorMaps(X86Fixture.UInt(row[1]), X86Fixture.UInt(row[2]), candidates);
             var output = new byte[9 * 256];
+            // 소유자 9명의 색 표를 하나의 바이트 배열로 이어 붙인다.
             for (int owner = 0; owner < 9; owner++)
             {
                 Array.Copy(maps.Tables[owner], 0, output, owner * 256, 256);

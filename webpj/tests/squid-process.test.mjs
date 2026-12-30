@@ -28,8 +28,11 @@ import { BRIDGE_FALL_EVENT } from '../www/core/bridge-lifecycle.js';
 const FIXTURES = path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures');
 // 첫 열이 originals 인 행만 고른다(10.78 패치). (2026-11-08 WB04-D5c)
 const patchRows = (name) => readRows(path.join(FIXTURES, name))?.filter((row) => row[0] === 'originals') ?? null;
+// 프로세스 호스트의 원본 관측 행이다.
 const processRows = patchRows('process-x86.tsv');
+// 프로세스 로컬 부착의 원본 관측 행이다.
 const processAttachRows = patchRows('process-attach-current-local-x86.tsv');
+// BaseProcess 로컬 부착의 원본 관측 행이다.
 const baseAttachRows = patchRows('baseprocess-attach-current-local-x86.tsv');
 
 // 풀 크기·합성 부모 가상 표 기록값·관찰 슬롯 수·못 찾음 표식(기계어 생성기와 같음)이다. (2026-11-08 WB04-D5c)
@@ -54,6 +57,7 @@ function bitsToDouble(text) {
     view.setBigUint64(0, BigInt(text), true);
     return view.getFloat64(0, true);
 }
+// 배정도 실수의 64비트 패턴을 10진 문자열로 돌려준다.
 function doubleToBits(value) {
     const view = new DataView(new ArrayBuffer(8));
     view.setFloat64(0, value, true);
@@ -254,6 +258,7 @@ class Scene {
 function replay(rows, minimum, sharedAuthority = false) {
     let scenarios = 0;
     let operations = 0;
+    // 관측 시나리오마다 장면을 만들어 연산 목록을 재생한다.
     for (const row of rows) {
         assert.equal(row.length, 8);
         const scene = new Scene(row[2] === '1', row[3] === '1', bitsToDouble(row[4]), Number(row[5]), sharedAuthority);
@@ -261,6 +266,7 @@ function replay(rows, minimum, sharedAuthority = false) {
         const expected = row[7].split(' ');
         assert.equal(expected.length, ops.length + 1);
         assert.equal(scene.observe(0, []), expected[0], `시나리오 ${row[1]} 초기`);
+        // 연산을 하나씩 적용하고 매 단계 관측값을 비교한다.
         for (let index = 0; index < ops.length; index += 1) {
             const before = scene.aliveIndices();
             const result = scene.apply(ops[index]);
@@ -418,6 +424,7 @@ test('SquidProcessHost: Form 루트는 Unpop 훅 없이 공통 삭제에 넣을 
 // Process 부착 접두(서버 0): 원본 24행의 진단 순서와 공통 자식 인자, 전체 raw 슬롯을 대조한다. writer/송신은 실행하지 않는다.
 test('attachProcessForm: 원본10.78 서버0 파생 접두 24행', { skip: !processAttachRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // Form 부착 관측 24행을 재생해 대조한다.
     for (const row of processAttachRows) {
         assert.equal(row.length, 4);
         const [stored, flags, profile] = row[1].split(',').map(Number);
@@ -463,6 +470,7 @@ test('attachProcessForm: 서버 접두는 lookup→writer→진단→송신→0x
         [0x40, 7, 9, 'L;A64'],
         [0x90, 7, 9, 'L;A208'],
     ];
+    // flags·저장 값·크기 사례마다 Form 부착 사건을 확인한다.
     for (const [flags, stored, size, expected] of cases) {
         const pool = new SidPool(CAPACITY);
         put(pool.physical(5), 16, stored, 2);
@@ -498,6 +506,7 @@ test('attachProcessForm: 서버 접두는 lookup→writer→진단→송신→0x
 // 신규 로컬 BaseProcess 부착(Kernel/Create/가상 부착은 명시 경계): 원본 24행의 최초 호출/필드/슬롯 관측을 대조한다.
 test('attachBaseProcess: 원본10.78 신규 로컬 입력 24행', { skip: !baseAttachRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 신규 로컬 입력 24행의 부착 결과를 대조한다.
     for (const row of baseAttachRows) {
         assert.equal(row.length, 6);
         const [state, kind, profile] = row[1].split(',').map(Number);
@@ -547,6 +556,7 @@ test('attachBaseProcess: 원본10.78 신규 로컬 입력 24행', { skip: !baseA
 
 // 지정 Form(수신) 분기: free 면 Take→TYPE/PID→0x80 부착, 살아 있으면 Take 없이 부모/PID 일치 진단만 하고 가상 통지한다. 불일치 진단은 정상 복귀 뒤 이어진다.
 test('attachBaseProcess: 지정 Form 분기의 Take 와 부모/PID 진단', () => {
+    // Form 의 free 여부·부모·PID 를 정해 지정 Form 부착을 실행한다.
     const run = ({ freeState, parent, pid }) => {
         const pool = new SidPool(CAPACITY);
         // 부모(7)는 활성 상태여야 한다(새 풀의 슬롯은 모두 free).
@@ -585,6 +595,7 @@ test('attachBaseProcess: 지정 Form 분기의 Take 와 부모/PID 진단', () =
 
 // 현재 생성자가 쓰는 내장 Form VT 의 실제 +74 를 선택하며 raw TYPE 로 고정하지 않는다(cpppj BaseProcessAttachCurrent_CurrentVtableSelectsNewLocalAttach).
 test('SquidProcessHost: 현재 VT 가 신규 로컬 부착의 +74 를 고른다', () => {
+    // Form 종류 1·2·3·6 마다 신규 로컬 부착 동작을 확인한다.
     for (const kind of [1, 2, 3, 6]) {
         const parts = worldParts({ server: false });
         parts.state.processFormType = kind;

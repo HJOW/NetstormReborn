@@ -67,9 +67,11 @@ for (const [language, locale, choice, own, number] of [['german','de-DE','German
                     // 원본 단어 배치는 줄 끝 공백까지 폭에 넣는다. 빈 픽셀을 제외한 표시 문자의 실제 폭을 별도로 검사한다.
                     const visibleWidths = dialog.body.softLines.map((line) => {
                         let width = line.width;
+                        // 줄 끝에서부터 조각을 거꾸로 훑어 끝 공백 폭을 뺀다.
                         for (let index = line.fragments.length - 1; index >= 0; index -= 1) {
                             const fragment = line.fragments[index]; if (fragment.picture) break;
                             let end = fragment.bytes.length;
+                            // 조각 끝의 공백 바이트를 제외한 길이를 구한다.
                             while (end > 0 && fragment.bytes[end - 1] === 0x20) end -= 1;
                             if (end === fragment.bytes.length) break;
                             width -= dialog.body.fonts.measure(fragment.bytes, fragment.context).width - (end ? dialog.body.fonts.measure(fragment.bytes.subarray(0, end), fragment.context).width : 0);
@@ -83,6 +85,7 @@ for (const [language, locale, choice, own, number] of [['german','de-DE','German
                 expect(state.language).toBe(language); expect(state.x).toBeGreaterThanOrEqual(0); expect(state.x + state.width).toBeLessThanOrEqual(state.logicalWidth); expect(state.visibleMaxLine).toBeLessThanOrEqual(state.bodyWidth);
                 if (mission === 'Tutorial1') {
                     await page.evaluate(() => window.netstorm.setAspect('auto'));
+                    // 세 가지 화면 크기로 바꿔 가며 첫 안내 화면을 캡처한다.
                     for (const [width, height] of [[1280,720],[1280,800],[1024,768]]) {
                         await page.setViewportSize({ width, height });
                         await page.waitForFunction(({ width, height }) => window.netstorm._layout.logicalWidth === width && window.netstorm._layout.logicalHeight === height, { width, height });

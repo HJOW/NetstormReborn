@@ -25,6 +25,7 @@ def rank_save_state(output, expected):
     if not data or data[0] != FORT_MAGIC:
         raise ValueError("실제 랭크 Fort 머리 오류")
     at = 2;sections = {}  # 원본 로더의 고정35섹션 뒤 미사용 꼬리는 추가 섹션으로 읽지 않는다.
+    # 고정된 섹션 이름 순서대로 길이를 읽어 섹션을 나눈다.
     for name in SECTION_NAMES:
         if at+2 > len(data):
             raise ValueError("실제 랭크 Fort 섹션 머리 부족")
@@ -136,12 +137,14 @@ def main():
             if role == "host" and len(roles) == 2:
                 ready = folder / ("choice.bmp" if args.mode == "udp" else "address.bmp")  # 먼저 시작한 Client가 실제 자료 적재/입력창까지 도달한 뒤 상대를 연다.
                 ready_deadline = time.monotonic() + 40  # 단순 프로세스 생성 시각으로 로그인/초기 카메라 순서를 추정하지 않는다.
+                # 첫 Client의 입력창 그림이 생기거나 프로세스가 끝날 때까지 기다린다.
                 while not ready.exists() and processes[role].poll() is None:
                     if time.monotonic() >= ready_deadline:
                         raise TimeoutError("첫 Client 실제 입력창 대기 시간 초과")
                     time.sleep(.05)
                 time.sleep(1)
         deadline = time.monotonic() + (200 if args.native_ring_input else 130)  # 실제 상대 적재 대기를 늘린 경우에도 유한 OS 기한으로 소유 프로세스만 관측한다.
+        # 두 역할의 프로세스가 모두 끝날 때까지 기한 안에서 기다린다.
         while any(processes[role].poll() is None for role in roles):
             if time.monotonic() >= deadline:
                 raise TimeoutError("직접 서버 시험 시간 초과")

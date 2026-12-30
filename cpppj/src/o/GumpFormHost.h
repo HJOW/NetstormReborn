@@ -3,6 +3,7 @@
 #include "o/SquidFactory.h"
 #include "o/RawSquidDestroy.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GumpFormHost 형식이 있다.
 namespace netstorm::o {
 // 두 판본의 내장 GumpForm 번호다. ProcessForm(2)/ContentForm(6)과 별도 타입이다.
 inline constexpr std::uint32_t kGumpFormType=3;
@@ -28,6 +29,7 @@ public:
     bool IsGumpForm(Sid form) const;
     // 현재 raw DWORD 소유 ID와 WORD 부모를 읽는다. free 슬롯은 읽기 계약 밖이다.
     std::uint32_t Owner(Sid form) const;
+    // GumpForm의 현재 부모 번호를 읽어 돌려준다.
     Sid Parent(Sid form) const;
     // 004644e0/CD 00492f80이 +0x12에 쓰는 Gump 등록 ID다. WORD로 절단하거나 호스트 포인터로 해석하지 않는다.
     void SetOwner(Sid form,std::uint32_t owner) const;
@@ -49,6 +51,7 @@ private:
     std::function<void(Sid,std::uint32_t)> virtualDestroy_; // Native는 현재 Form/자산 VT의 실제+10을 선택하고 typed는 기존 검사를 유지한다.
     // 원본 필드를 읽되 범위/타입/free 상태를 검사한다. dead는 공통 삭제 중에 필요하므로 허용한다.
     std::span<const std::uint8_t> Form(Sid form) const;
+    // GumpForm 슬롯의 offset 위치에서 16비트 값을 읽는다.
     std::uint16_t Word(Sid sid,std::size_t offset) const;
     // raw little endian 쓰기는 할당된 슬롯에만 적용한다.
     void Put(Sid sid,std::size_t offset,std::uint32_t value,std::size_t width) const;

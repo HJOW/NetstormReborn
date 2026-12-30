@@ -1,5 +1,6 @@
 using Netstorm.Client.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 VfxLineTests, VfxLineCase 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>
@@ -38,6 +39,7 @@ new VfxLineCase(16, 10, new ScreenRect(3,3,12,7), new ScreenPoint(0,5), new Scre
             var pixels = new byte[kase.Width * kase.Height];
             VfxLine.DrawVfxLine(pixels, kase.Width, kase.Height, kase.Clip, kase.First, kase.Last, kase.Color);
             var expected = new byte[kase.Width * kase.Height];
+            // 기준 구현의 점 목록을 기대 화면에 찍는다.
             foreach (string point in kase.Pixels.Split(';'))
             {
                 string[] parts = point.Split(',');

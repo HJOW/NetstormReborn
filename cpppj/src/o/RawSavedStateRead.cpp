@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <type_traits>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ReadSavedState 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Physical, Get 등.
 namespace {
 static_assert(std::is_same_v<std::uint8_t,unsigned char> && std::endian::native==std::endian::little); //같은DWORD참조의unsignedchar표현을직접파일read에빌리는지원호스트계약이다.
 // 실제선택된하위만필수로요구한다.

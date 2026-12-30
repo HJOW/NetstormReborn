@@ -4,13 +4,16 @@
 #include <stdexcept>
 
 namespace netstorm::client { // 같은 값형 장부는 Session 교체 때 재생성하지 않는다.
+// 건설 위치 기록 5칸을 모두 무효 좌표(-10000)로 채운다.
 void InitializeConstructionHistory(o::ConstructionHistoryState& history) {
     for (auto& point:history.points) point={-10000.0F,-10000.0F}; //원문 최초5회 복사이며 Tab 순번에는 쓰지 않는다.
 }
+// 좌표가 지도 안(0 초과, worldCells 미만)에 있는 유효한 건설 위치인지 돌려준다.
 bool IsConstructionHistoryPointValid(o::ConstructionNoticePoint point,std::int32_t worldCells) {
     const auto maximum=static_cast<float>(worldCells); //원문FILD32→단정도 저장의 같은 signed 상한이다.
     return 0.0F<point.x && point.x<maximum && 0.0F<point.y && point.y<maximum;
 }
+// Tab 키 입력을 받아 최근 건설한 위치들로 카메라를 차례로 옮긴다.
 bool DispatchConstructionHistoryKey(InputEvent event,o::ConstructionHistoryState& history,const std::int32_t& worldCells,const ConstructionHistoryKeyHooks& hooks) {
     if ((event.code&InputCode::kRelease) || (event.code&0x03ffffffU)!=9) return false;
     if (!hooks.paused) throw std::logic_error("최근 건설 위치 키의 실제 정지 판정 미연결");if (hooks.paused()) return true;

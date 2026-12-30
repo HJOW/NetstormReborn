@@ -50,6 +50,7 @@ function encodeImage(bits, stride, width, height) {
     let left = INT_MAX; let top = INT_MAX; let right = -INT_MAX; let bottom = -INT_MAX;
     // crop 영역의 실제 불투명 경계를 먼저 찾는다(투명 0 과 불투명 255 를 구별).
     for (let y = 0; y < height; y += 1) {
+        // 행 안의 픽셀을 훑어 불투명 영역의 경계를 넓힌다.
         for (let x = 0; x < width; x += 1) {
             if (bits[y * stride + x]) { left = Math.min(left, x); right = Math.max(right, x); top = Math.min(top, y); bottom = Math.max(bottom, y); }
         }
@@ -82,6 +83,7 @@ export class RawImage {
             let lastX = 0; let lastY = 0;
             // 각 행의 마지막 nonzero 가 crop 경계를 갱신한다.
             for (let y = 0; y < height; y += 1) {
+                // 행에서 0이 아닌 픽셀을 찾아 잘라낼 마지막 열과 행을 갱신한다.
                 for (let x = 0; x < width; x += 1) { if (pixels[y * stride + x]) { lastX = Math.max(lastX, x); lastY = y; } }
             }
             width = lastX + 1; height = lastY + 1;
@@ -105,6 +107,7 @@ export class RawImage {
 
     // 변환 뒤 crop 0/1 이 확정한 실제 폭/높이다(원문 +8/+c).
     width() { return this.#width; }
+    // crop 뒤에 확정된 그림 높이를 돌려준다.
     height() { return this.#height; }
     // 마지막 shape 바이트 수이며 소멸 뒤에도 남는다(원문 +10).
     shapeSize() { return this.#shapeSize; }

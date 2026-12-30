@@ -156,6 +156,7 @@ export class RawMissionLogin {
             const address = need(this.hooks.peerAddress)(owner);
             const base = owner * STRIDE + 0x30;
             if (address.length + 1 > this.players.length - base) throw new RangeError('미션 로그인 peer주소 범위');
+            // 접속한 상대의 주소를 플레이어 기록에 1바이트씩 복사한다.
             for (let index = 0; index < address.length; index += 1) this.players[base + index] = address.charCodeAt(index) & 0xff;
             this.players[base + address.length] = 0;
         }

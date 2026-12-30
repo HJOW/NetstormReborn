@@ -2,6 +2,7 @@
 #include "RawSceneSupport.h"
 #include "o/RawGeyserLifetime.h"
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: LifeNumbers.
 namespace {
 // 원본 명시 DWORD 입력을 축소 없이 읽는다.
 std::vector<std::uint32_t> LifeNumbers(std::string_view text) { std::vector<std::uint32_t> result;/* 원문 순서로 모든 DWORD를 읽는다. */ for (const auto& part:Split(text,',')) result.push_back(Number(part));return result; }
@@ -26,6 +27,7 @@ void ReplayGeyserLifetime(bool native) {
         hooks.dropIsland=[&](float x,float y,std::uint32_t flags,std::uint32_t owner) { event('D',{std::bit_cast<std::uint32_t>(x),std::bit_cast<std::uint32_t>(y),flags,owner});if (c[5]==6) { Put(parent,14,0x3fc00000);Put(parent,18,0x40200000);parent[34]=9;parent[40]=9; } };
         RawGeyserLifetime life(pool,list,editor,std::move(hooks));if (native) life.EnableNativeBody();CHECK(life.Handles(Sid{50}) && &life.Pool()==&pool);if (c[0]) life.PostDestroy(Sid{50},c[6]);else life.PreDestroy(Sid{50},c[6]);
         std::string values; // 미사용 물리 꼬리까지8개를 모두 대조한다.
+        // 간헐천 목록의 모든 칸을 콤마 문자열로 모은다.
         for (const auto value:list.entries) { if (!values.empty()) values+=',';values+=std::to_string(value); }
         CHECK(events==row[1] && std::to_string(list.count)+','+std::to_string(editor)==row[2] && Hex(parent)==row[3] && values==row[4]);CHECK(std::equal(row.begin()+1,row.begin()+5,row.begin()+5));++count;
     }

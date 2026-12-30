@@ -24,6 +24,7 @@ export function scenarioObjectScriptCode(name) {
 // 메뉴 버튼의 명령 허용과 일반 입력 분배가 같은 표를 쓴다. 같은 번호의 입력 플래그만 제거한다. (2026-11-08 WB04-E27)
 export function isScenarioObjectCommand(command) {
     const value = (command & KEY_MASK) >>> 0;
+    // 코드가 객체 메뉴 명령 중 하나인지 확인한다.
     for (const code of OBJECT_COMMANDS.values()) if (value === code) return true;
     return false;
 }

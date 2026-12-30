@@ -16,8 +16,11 @@ import { RawUserPick } from '../www/core/raw-user-pick.js';
 function rows(name) { return fs.readFileSync(new URL(`../../cpppj/tests/fixtures/${name}`, import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('#')).map((line) => line.split('\t')); }
 // 부호 없는 십진수 목록과 float32 비트 보기이다(음수였던 입력도 상위 비트를 잃지 않는다).
 const numbers = (text) => text.split(',').map(Number);
+// float 값의 32비트 패턴을 얻기 위한 보기 버퍼이다.
 const f32 = new Float32Array(1); const u32 = new Uint32Array(f32.buffer);
+// float 값의 32비트 패턴을 돌려준다.
 const floatBits = (value) => { f32[0] = value; return u32[0]; };
+// 32비트 패턴을 float32 값으로 바꾼다.
 const floatOf = (bits) => { u32[0] = bits >>> 0; return f32[0]; };
 // 풀 용량과 TYPE 수(10.78)이다.
 const CAPACITY = 24000; const TYPES = 188;
@@ -205,6 +208,7 @@ test('RawUserSelection 독립 시험: 10.78 풀·188 TYPE 계약과 SID/훅 범�
 
 test('RawUserSelection 독립 시험: 가상 통지 중 재할당된 DWORD 배열과 signed 개수를 다음 반복에서 다시 읽는다', () => {
     const scene = new SelectionScene(); const state = { selected: 0xfedcba98, mouseType: 0, rememberedPoint: [0, 0], multiple: [55, 56], multipleCount: 2 }; let enabled = 1;
+    // 다중 선택 목록에 쓸 객체 55~57의 슬롯을 비우고 타입을 설정한다.
     for (const number of [55, 56, 57]) { const raw = scene.raw(number); raw.fill(0); raw[10] = 100; }
     const notices = []; const refreshes = []; const first = state.multiple;
     const highlightState = { mode: 0, selectedSid: 0, mouseType: 0, mouseX: 0, mouseY: 0 };

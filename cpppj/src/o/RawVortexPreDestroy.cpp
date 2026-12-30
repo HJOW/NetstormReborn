@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 std, RawVortexPreDestroy 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Need.
 namespace {
 // 비정렬 Player/좌표의 실제 DWORD만 읽고 쓴다.
 std::uint32_t Read(std::span<const std::uint8_t> bytes,std::size_t offset) { return std::uint32_t(bytes[offset])|(std::uint32_t(bytes[offset+1])<<8)|(std::uint32_t(bytes[offset+2])<<16)|(std::uint32_t(bytes[offset+3])<<24); }

@@ -5,6 +5,7 @@
 #include <iostream>
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: BombScene.
 namespace {
 // 원본 실행기의명시 하위 입력만공급하고시간/패킷 판단은제품이실행한다.
 struct BombScene {

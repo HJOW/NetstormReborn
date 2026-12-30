@@ -14,6 +14,7 @@ import { IndexedSurface } from '../www/render/indexed-surface.js';
 
 // 저장한 입력 폭/포인터와 원본 C/G/E 관측을 한 번만 읽는다.
 const rows = readRows(path.join(REPO_ROOT, 'cpppj/tests/fixtures/gumpglyph-x86.tsv'));
+// 16진 문자열을 바이트 배열로 바꾼다.
 const unhex = (s) => Uint8Array.from(Buffer.from(s, 'hex'));
 
 // 기대 출력과 다른 입력: 첫 폭99/ABC A−31·지정 셋째 폭·한 픽셀/특별 빈 글리프 캐시를 실제 parser에 공급한다.

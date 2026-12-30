@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 RitualChoiceInputHooks, RitualChoiceInput 형식이 있다.
 namespace Netstorm.Client.Input;
 
 /// <summary><see cref="RitualChoiceInput"/>이 빌리는 현재 선택과 전송이다.</summary>

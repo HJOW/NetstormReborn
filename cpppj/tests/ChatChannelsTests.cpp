@@ -9,6 +9,7 @@
 
 using namespace netstorm::test::rawscene;
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: ChatInput, ChatUnhex, ApplyChatObservation.
 namespace {
 // native 관찰과 같은 명시 초기 입력만 만든다. 기록 선택이나 기대 결과는 계산하지 않는다.
 std::array<std::uint8_t,RawChatChannels::kBytes> ChatInput(std::uint32_t scene) {

@@ -4,6 +4,7 @@
 #include <cstdio>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CrossbowScene.
 namespace {
 // 원문 출력은 저장된 fixture만 사용하며 C++ 구현으로 기대값을 만들지 않는다.
 const std::vector<std::vector<std::string>>& Rows() { static const auto rows=LoadFixture(NETSTORM_CROSSBOW_ANIMATION_FIXTURE).rows;return rows; }

@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFlyerTarget 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: DependCursor.
 namespace {
 constexpr std::size_t kHead=6,kType=10,kState=11,kX=14,kY=18,kDirty=8,kTarget=12,kReturn=40; // raw 객체와 outer 필드의 실제 BYTE 위치다.
 constexpr float kRightBias=0.99999f; // 원본00502310의 오른쪽/아래 절삭 전 보정이며 ceil로 대신하지 않는다.
@@ -50,6 +52,7 @@ template<class Function> const Function& Need(const Function& function) { if (!f
 class DependCursor {
 public:
     DependCursor(const SidPool& pool,Sid parent,const std::uint32_t& depend):pool_(pool),depend_(depend),next_(Read(pool.Slot(parent),kHead,2)) {} // 현재 부모 head부터 시작한다.
+    // 의존 체인을 따라가며 타입이 depend와 같은 다음 객체의 SID를 돌려준다.
     Sid Next() {
         while (next_) { // 원본은 free/dead 상태를 추가 배제하지 않는다.
             if (next_>=pool_.Capacity() || ++steps_>pool_.Capacity()) throw std::logic_error("비행 의존 finder 범위/순환 오류");

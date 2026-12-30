@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawIslandLifecycle 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Coordinate, Cell.
 namespace {
 // 공통 raw 필드: 타입(+10), 상태(+11), 위치 float x(+14)·y(+18).
 constexpr std::size_t kType = 10, kState = 11, kX = 14, kY = 18;

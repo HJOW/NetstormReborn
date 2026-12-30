@@ -6,6 +6,7 @@
 #include <iostream>
 using namespace netstorm::test::rawscene;
 
+// 사제 공황의 원본 600개 입력에서 효과 순서·속도 복원·난수 소비를 대조한다.
 TEST_CASE(PriestPanic_Native600) {
     const auto path=(std::filesystem::path(__FILE__).parent_path()/"fixtures/priest-panic-x86.tsv").string();std::size_t count{};
     for (const auto& row:LoadFixture(path.c_str()).rows) { // 결과를 쓰지 않고 명시 경계의 입력·현재 자료 변화만 공급한다.

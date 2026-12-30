@@ -15,6 +15,7 @@ function value(bytes, at = 0) {
 }
 // 선택한 필드 이외의 stale 헤더를 보존하며 DWORD 한 칸만 쓴다. (2026-11-13 WB04-E346)
 function field(bytes, at, next) {
+    // 지정 위치에 값을 little endian DWORD 4바이트로 쓴다.
     for (let index = 0; index < 4; index += 1) bytes[at + index] = (next >>> (index * 8)) & 255;
 }
 // 파일의 35개 길이 레코드만 구성한다(첫 두 섹션 외에는 길이 2 의 빈 섹션). 원본 출력 기대를 이 생성기에서 계산하지 않는다. (2026-11-13 WB04-E346)

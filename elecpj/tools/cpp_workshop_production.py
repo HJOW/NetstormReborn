@@ -30,6 +30,7 @@ def workshop_production(peers):
     peer.action("click", f"screen:{site[0]},{site[1]}", 120)
     # 건설이 끝날 때까지(체력이 더 늘지 않을 때까지) 실제 진행만 기다린다.
     last, stable = -1, 0
+    # 최대 80번 진행하며 체력이 3번 연속 그대로면 건설 완료로 볼 수 있게 센다.
     for _ in range(80):
         peer.call("netstorm_wait_frames", frames=60)
         current = max([item["hp"] for item in owned_objects(peer.report(), "sunFactory", owner)] or [0])
@@ -42,6 +43,7 @@ def workshop_production(peers):
     peer.observe("workshop-complete")
     # 건물은 기준점 주변 여러 칸에 걸치므로 기준점 가까운 클릭점을 순서대로 시험해 처음 열리는 실제 메뉴를 쓴다.
     tried = []
+    # 기준점 주변의 클릭 좌표를 차례로 시험해 작업장 메뉴가 처음 열리는 곳을 찾는다.
     for dx, dy in [(0, 0), (8, 0), (0, 8), (-8, -8), (16, 0), (0, 16), (-16, 0), (0, -16), (16, 16), (-16, -16), (24, 8), (8, 24)]:
         report = peer.report()
         camera = list(map(int, fields(report, "camera")[0]))
@@ -55,6 +57,7 @@ def workshop_production(peers):
             break
     # 작업장 메뉴의 "Put Knowledge into Production" 하위 목록에서 같은 항목을 두 번 생산 대기에 넣는다(조합 E·F).
     submenu = []
+    # 생산 하위 메뉴를 두 번 열어 같은 유닛 항목을 생산 대기에 넣는다.
     for round_ in range(2):
         peer.action("click", "Put Knowledge into Production", 10)
         rows = [row for row in fields(peer.report(), "raw_menu_item") if row[5] == "1" and row[6] and not row[6].startswith(("Upgrade", "Salvage", "View", "Put ")) and row[6] not in ("About", "Player")]  # 업그레이드·해체 항목은 선택하지 않는다.

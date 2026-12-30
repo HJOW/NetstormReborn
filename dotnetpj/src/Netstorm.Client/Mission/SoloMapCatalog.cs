@@ -2,6 +2,7 @@ using Netstorm.Assets;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 캠페인 미션을 준비하고 진행하는 네임스페이스다. 이 파일에는 SoloMapAllocationBytes, SoloMapCatalogEffects, SoloMapCatalog 등 형식이 있다.
 namespace Netstorm.Client.Mission;
 
 /// <summary>빈 State를 만들 때 원본이 보존하는 미정 스택 입력 28바이트를 현재 외부 입력으로 채운다.</summary>

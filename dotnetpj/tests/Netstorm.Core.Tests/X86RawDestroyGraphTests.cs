@@ -5,6 +5,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawDestroyGraphTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -573,6 +574,7 @@ public sealed class X86RawDestroyGraphTests
             // 그래프 표 255행은 세 WORD(표면 수·사용 여부·예약)를 직접 비교한다
             GraphRecord[] expectedRecords = Records(row[12]);
             Assert.Equal(RawGraph.TableSize, Graph.Records.Count);
+            // 모든 그래프 기록을 기대 값과 비교한다.
             for (int i = 0; i < expectedRecords.Length; i++)
             {
                 Assert.Equal(expectedRecords[i].Surfaces, Graph.Records[i].Surfaces);

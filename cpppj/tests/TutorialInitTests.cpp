@@ -11,6 +11,7 @@
 using namespace netstorm::client;
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: InitScene.
 namespace {
 // ASCII JSON 배열의 원문 바이트를 읽는다. 관측의 \u00xx는 한 원본 BYTE로 복원한다.
 std::vector<std::string> InitInput(std::string_view input) {

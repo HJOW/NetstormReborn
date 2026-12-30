@@ -1,12 +1,14 @@
 using System.Runtime.InteropServices;
 using Netstorm.Client.Host;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 TemporalUpscaleInputsTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>FSR 3.1에 줄 움직임·깊이·반응 마스크를 정지·카메라·유닛 장면으로 확인한다.</summary>
 /// <remarks>2026-12-27 DN-FSR31-2(2.490)에서 추가했다.</remarks>
 public sealed class TemporalUpscaleInputsTests
 {
+    /// <summary>시간 업스케일 입력 시험에 쓰는 화면 크기(픽셀)다.</summary>
     private const int Width = 64, Height = 48;
 
     /// <summary>월드의 한 점에 고유한 색을 준다.</summary>
@@ -18,6 +20,7 @@ public sealed class TemporalUpscaleInputsTests
         var result = new uint[Width * Height];
         // 월드, 유닛, 고정 표시 순서로 덮는다.
         for (int y = 0; y < Height; y++)
+            // 한 행의 픽셀마다 월드, 유닛, 고정 표시 색을 덮어 쓴다.
             for (int x = 0; x < Width; x++)
             {
                 uint color = World(x + cameraX, y + cameraY);

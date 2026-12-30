@@ -3,7 +3,7 @@
 //    진행/낙하 프레임→지면 판정→도착 프레임→보호막 해제)의 호출 기록·슬롯 50바이트·반환 비트·현재 권한. CD 10.72·10.37 행은 웹 범위(10.78) 밖이다.
 //  - 계약: PriestFall_ComposesSharedProcessAndShieldLifetime(실제 공유 Form/Kernel 재예약·삭제와 실제 보호막 생성/소유자/조회·해제)·
 //    PriestFall_SharedAuthorityRequeriesAfterActualProcessEffect(권한 재조회)·분배기 fallback/미복원 사건 거부/잘못된 풀·미연결 훅 거부.
-//    cpppj 의 회복 분배기 합성(RawPriestRegen)은 아직 옮기지 않아 같은 fallback 연결 계약만 확인한다.
+//    cpppj 의 회복 분배기 합성(RawPriestRegen)은 이 파일에서 다루지 않고 같은 fallback 연결 계약만 확인한다.
 // 실제 게임·브라우저 실행이 아니다. (2026-11-08 WB04-E65: 사제 낙하 이식과 함께 추가)
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -61,6 +61,7 @@ const formTypeInputs = () => Array.from({ length: 188 }, (_, number) => ({ cost:
 
 // 동일 월드의 raw 풀·상태·프레임·지도와 명시 외부 효과 입력을 소유하는 장면이다. (2026-11-08 WB04-E65)
 class FallScene {
+    // 풀 SID 확보와 SP 저장소를 포함한 낙하 장면을 만든다.
     constructor() {
         this.pool = new SidPool(24000, { server: false });
         // 원본 번호 정책에 따라 예약 슬롯부터 SID 50 까지 실제 풀로 확보한다.

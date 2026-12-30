@@ -1,7 +1,9 @@
 // 원본의 선행 링크·압축/소멸 뒤 재조회와 stale current를 보존한다.
 #include "o/RawDataManagerList.h"
 #include <stdexcept>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AppendDataManagerStream, RemoveDataManagerStream 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Node 등.
 namespace {
 // 정렬되지 않은DWORD 필드의 현재 바이트만 읽는다.
 std::uint32_t Read(std::span<const std::uint8_t> bytes,std::size_t at) {

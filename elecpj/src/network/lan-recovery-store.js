@@ -1,6 +1,6 @@
 // LanRecoveryStore.cpp의 NSLREC01/v1 복구 기록 고정 바이트와 사용자 파일 거래를 옮긴다. World/VM/RNG를 시작하지 않는다.
 // 기록은 완료 Native 세대(Native976B+digest)와 내부 NSLCAP01 자료를 묶으며, 신뢰 JS/파일 경로는 저장하지 않는다.
-// 관찰자/세션 묶음(guard 게시·완료·refresh)은 EL-9e3a 후속에서 연결한다. (2026-12-09 WB04-E1861)
+// (2026-12-09 WB04-E1861)
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -21,6 +21,7 @@ function invalid(message) { throw new TypeError('LAN 복구 저장소 계약 위
 // 기록/Native digest는 공통 SHA256의 정확한 32BYTE다.
 export function lanRecoveryDigest(body) {
     const hex = modLanSha256(body); const result = new Uint8Array(32);
+    // SHA-256 16진 문자열을 32바이트 배열로 바꾼다.
     for (let index = 0; index < 32; index += 1) result[index] = parseInt(hex.slice(index * 2, index * 2 + 2), 16);
     return result;
 }
@@ -29,11 +30,13 @@ class Writer {
     bytes = []; // 마지막 digest 이전의 본문이다.
     put(value) { if (value.length > LAN_RECOVERY_RECORD_MAX_BYTES - 32 - this.bytes.length) invalid('복구 기록 상한 위반'); for (const byte of value) this.bytes.push(byte); } // 할당 전 전체 상한을 검사한다.
     number(value) { if (!Number.isInteger(value) || value < 0 || value > 0xffffffff) invalid('DWORD 범위 오류'); for (let shift = 0; shift < 32; shift += 8) this.bytes.push((value >>> shift) & 255); } // 호스트 정렬에 의존하지 않는다.
+    // 본문 뒤에 SHA-256 요약값을 붙인 기록 바이트를 만든다.
     finish() { const body = Uint8Array.from(this.bytes), digest = lanRecoveryDigest(body); const result = new Uint8Array(body.length + 32); result.set(body); result.set(digest, body.length); return result; }
 }
 // 수신 사본을 빌리며 검사하지 않은 길이로 할당하지 않는다.
 class Reader {
     bytes; at = 0; // 전체 본문과 마지막 확인 위치다.
+    // 읽을 본문 바이트를 보관한다.
     constructor(bytes) { this.bytes = bytes; }
     take(count) { if (count > this.bytes.length - this.at) invalid('잘린 복구 기록'); const value = this.bytes.subarray(this.at, this.at + count); this.at += count; return value; } // 검증 범위 밖은 읽지 않는다.
     number() { const part = this.take(4); return (part[0] | (part[1] << 8) | (part[2] << 16) | (part[3] << 24)) >>> 0; } // 네 BYTE를 정확히 조립한다.
@@ -53,6 +56,7 @@ export function encodeLanRecoveryRecord(record = {}) {
 export function decodeLanRecoveryRecord(bytes) {
     if (!(bytes instanceof Uint8Array) || bytes.length < 104 || bytes.length > LAN_RECOVERY_RECORD_MAX_BYTES) invalid('복구 기록 길이 오류');
     const body = bytes.subarray(0, bytes.length - 32), digest = lanRecoveryDigest(body);
+    // 기록 끝의 요약값이 본문 해시와 같은지 확인한다.
     for (let index = 0; index < 32; index += 1) if (digest[index] !== bytes[bytes.length - 32 + index]) invalid('복구 기록 digest(SHA256) 불일치');
     const input = new Reader(body), magic = input.take(8);
     if (!RECORD_MAGIC.every((byte, index) => magic[index] === byte) || input.number() !== RECORD_VERSION) invalid('지원하지 않는 복구 기록');
@@ -96,6 +100,7 @@ export function lanRecoveryMetadataPaths(nativeFile) {
     assertNativeFile(nativeFile);
     return [metadataPath(nativeFile, '.lan'), metadataPath(nativeFile, '.lan.next'), metadataPath(nativeFile, '.lan.prev'), metadataPath(nativeFile, '.lan.lock')];
 }
+// 복구 Native 경로가 절대 파일 경로인지 검사한다.
 function assertNativeFile(nativeFile) {
     if (typeof nativeFile !== 'string' || !nativeFile || !path.isAbsolute(nativeFile) || !path.basename(nativeFile)) throw new TypeError('복구 Native 경로는 절대 파일 이름이어야 합니다');
 }
@@ -110,6 +115,7 @@ function readFileBytes(file, limit) {
         if (status.isDirectory() || status.isSymbolicLink()) throw new Error('복구 핸들 종류 오류: ' + file);
         if (status.size < 0 || status.size > limit) throw new Error('복구 파일 길이 상한 위반: ' + file);
         const bytes = new Uint8Array(status.size); let at = 0;
+        // 파일 전체를 읽을 때까지 반복하며 짧게 읽히면 예외를 낸다.
         while (at < bytes.length) { const count = fs.readSync(descriptor, bytes, at, bytes.length - at, null); if (count <= 0) throw new Error('복구 파일 부분 읽기: ' + file); at += count; }
         return bytes;
     } finally { fs.closeSync(descriptor); }
@@ -117,7 +123,9 @@ function readFileBytes(file, limit) {
 // 부모 이름/잠금 파일은 Native 본문 완료까지 유지한다. 같은 프로세스의 재진입과 다른 프로세스의 Native 쓰기를 함께 직렬화한다.
 // (CPP DiskLock의 JS 대응이다. 잠금 파일은 exclusive 생성으로 잡고 반납 때 닫고 지운다. 강제 종료로 남는 stale 잠금은 다음 거래가 거부하므로 수동 정리가 필요하다.)
 class DiskLock {
+    // 잠금 부모 디렉터리, 잠금 파일 경로, 열린 파일 번호이다.
     #directory; #lockPath; #descriptor = null;
+    // 부모 폴더와 복구 파일 종류를 검사한 뒤 잠금 파일을 잡는다.
     constructor(nativeFile) {
         const directory = path.dirname(nativeFile);
         const status = attributes(directory);
@@ -127,6 +135,7 @@ class DiskLock {
         try { this.#descriptor = fs.openSync(this.#lockPath, 'wx', 0o600); }
         catch (error) { throw new Error('다른 저장이 진행 중이거나 복구 잠금을 열 수 없습니다: ' + this.#lockPath, { cause: error }); }
     }
+    // 잠금 파일을 닫고 지워 거래를 반납한다.
     dispose() {
         if (this.#descriptor !== null) { try { fs.closeSync(this.#descriptor); } finally { this.#descriptor = null; try { fs.unlinkSync(this.#lockPath); } catch { /* 반납 뒤 잔여 잠금은 다음 거래의 stale 검사 대상이다. */ } } }
         void this.#directory;
@@ -171,6 +180,7 @@ export function readLanRecoveryCheckpoint(nativeFile, store = null) {
             if (record.kind === LAN_RECOVERY_KINDS.Ordinary) { result.kind = 'Ordinary'; return result; }
             if (record.capsule.length < 60) throw new Error('복구 내부 capsule 길이 오류');
             const body = record.capsule.subarray(0, record.capsule.length - 32), digest = lanRecoveryDigest(body);
+            // 복구 캡슐 끝의 요약값이 본문 해시와 같은지 확인한다.
             for (let index = 0; index < 32; index += 1) if (digest[index] !== record.capsule[record.capsule.length - 32 + index]) throw new Error('복구 내부 capsule digest(SHA256) 불일치');
             if (!CAPSULE_MAGIC.every((byte, index) => body[index] === byte)) throw new Error('복구 내부 capsule header 오류');
             const view = new DataView(body.buffer, body.byteOffset, body.byteLength);
@@ -211,6 +221,7 @@ function capsuleIdentity(capsule) {
         config: capsule.frozen.config.sha256,
     };
 }
+// 이전과 현재 복구 구성의 식별 정보가 같은지 확인한다.
 export function checkLanRecoveryContinuity(previous, current) {
     const defined = (value) => value !== null && value !== undefined;
     if (defined(previous) !== defined(current)) throw new TypeError('같은 Native Session의 일반/LAN 구성 변경');
@@ -227,7 +238,9 @@ export class LanRecoveryStore {
         if (onFailure !== null && typeof onFailure !== 'function') throw new TypeError('복구 Store 로그 장치는 함수여야 합니다.');
         this.#native = nativeFile; this.#onFailure = onFailure;
     }
+    // 복구 기록이 딸린 Native 파일 경로를 돌려준다.
     get nativeFile() { return this.#native; }
+    // 저장소가 반납됐는지 알려 준다.
     get disposed() { return this.#disposed; }
     // 마지막 저장 실패의 순수 진단 사본이다. 파일/세대를 바꾸지 않는다.
     lastFailure() { return this.#failure; }
@@ -250,12 +263,17 @@ export class LanRecoveryStore {
 function newBinding() { return { attempt: 0 }; }
 // LanRecoveryStore의 파일 거래에 실제 Native writer를 묶는 Session 수명이다. 같은 Store의 세대만 guard/완료 게시를 수행한다. (CPP LanRecoverySession)
 export class LanRecoverySession {
+    // 소속 저장소, 세대 번호, 복구 context 공급자, 폐기·준비 중 상태이다.
     #store; #serial; #capture; #retired = false; #preparing = false;
+    // 진행 중인 연결 시도와 잡고 있는 디스크 잠금을 담는다.
     #binding = null; #bindingAttempt = 0; #disk = null;
+    // 대기·수집·마지막 저장 내용을 담는 필드이다.
     #pending = null; #captured = null; #last = null; #lastCapsule = null;
     // Store 등록 외의 생성은 허용하지 않는다. 생성만으로 디스크를 읽지 않는다.
     constructor(store, serial, capture) { this.#store = store; this.#serial = serial; this.#capture = capture ?? null; }
+    // Session의 세대 번호를 돌려준다.
     get serial() { return this.#serial; }
+    // 이 Session이 폐기됐는지 알려 준다.
     get retired() { return this.#retired; }
     // 이전 World/반납의 callback은 이후 어떤 파일도 만들거나 게시하지 않는다.
     retire() { this.#retired = true; this.#capture = null; this.#last = null; this.#lastCapsule = null; this.#captured = null; } // 닫힌 메인 lease 장부가 큰 MOD 원문 사본을 계속 붙잡지 않는다. 자기 잠금은 완료 관찰이 반납한다.

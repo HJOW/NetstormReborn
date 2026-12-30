@@ -2,6 +2,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using static Netstorm.Client.Tests.TemplateStorageTestSupport;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CampaignTemplateSectionsTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>
@@ -108,6 +109,7 @@ public sealed class CampaignTemplateSectionsTests
     public void RenameBeyondParsedSectionsDoesNotDuplicateStandardNode()
     {
         FortTemplate fort = new();
+        // 파싱된 구역 3개를 빈 버퍼로 만든다.
         for (int index = 0; index < 3; index++)
         {
             fort.Sections.Add(new RawSectionBuffer());
@@ -312,6 +314,7 @@ public sealed class CampaignTemplateSectionsTests
             Assert.Equal(order, storage.SectionOrder(1));
         }
 
+        // 지정한 판본의 플레이어 템플릿 상태를 만든다.
         RawPlayerTemplateState Build(OriginalEdition edition)
         {
             uint depth = 0;

@@ -5,6 +5,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: BoundsRecord, BoundsDimensions, BoundsMap 등.
 namespace {
 constexpr std::uint32_t kPlayerBoundsCases=439; // 중복 제거한 신규 실제 원본 입력 수다.
 // 기대 사각형을 계산하지 않고 동일 record6BYTE만 공급한다.

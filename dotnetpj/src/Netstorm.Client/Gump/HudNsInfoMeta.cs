@@ -7,6 +7,7 @@ using System.Text;
 using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 
+// 창과 단추 같은 화면 요소의 네임스페이스다. 이 파일에는 HudNsInfoMetaGlobals, HudNsInfoMetaHooks, HudNsInfoMetaRoster 등 형식이 있다.
 namespace Netstorm.Client.Gump;
 
 // 메타 NSInfo 모듈을 담는 네임스페이스다. 0.906에서 추가됐다.
@@ -146,6 +147,7 @@ public static class HudNsInfoMetaRoster
         }
 
         uint value = 0;
+        // width바이트를 리틀 엔디언으로 합쳐 정수값을 만든다.
         for (int index = 0; index < width; index++)
         {
             value |= (uint)bytes[offset + index] << (8 * index);
@@ -282,6 +284,7 @@ public static class HudNsInfoMetaLayout
         }
 
         uint value = 0;
+        // width바이트를 리틀 엔디언으로 합쳐 정수값을 만든다.
         for (int index = 0; index < width; index++)
         {
             value |= (uint)bytes[offset + index] << (8 * index);
@@ -507,6 +510,7 @@ public static class HudNsInfoMetaPlayer
         }
 
         uint value = 0;
+        // width바이트를 리틀 엔디언으로 합쳐 정수값을 만든다.
         for (int index = 0; index < width; index++)
         {
             value |= (uint)bytes[offset + index] << (8 * index);
@@ -790,6 +794,7 @@ public static class HudNsInfoMetaBattle
         }
 
         uint value = 0;
+        // width바이트를 리틀 엔디언으로 합쳐 정수값을 만든다.
         for (int index = 0; index < width; index++)
         {
             value |= (uint)bytes[offset + index] << (8 * index);

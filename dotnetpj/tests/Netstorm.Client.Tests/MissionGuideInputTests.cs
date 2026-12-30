@@ -4,6 +4,7 @@ using Netstorm.Client.Mission;
 using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 MissionGuideInputTests 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>미션 제어 명령과 실제 큐·문자열 고리 및 Guide 수명 연결을 검사한다.</summary>

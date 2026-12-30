@@ -16,10 +16,15 @@ import { initializeDataManager, DATA_MANAGER_INITIALIZE_ASSERTION } from '../www
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E19)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 토큰 읽기가 포함된 원본 관측 행이며 fixture 가 없으면 null 이다.
 const scriptRows = fixture('script-command-x86.tsv');
+// Template 구역 이름표의 원본 관측 행이다.
 const sectionRows = fixture('template-section-names-x86.tsv');
+// DataManager 초기화의 원본 관측 행이다.
 const initializeRows = fixture('data-manager-initialize-x86.tsv');
+// 10진 문자열을 부호 없는 32비트 수로 바꾼다.
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 바이트 배열을 16진 문자열로 바꾼다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 원본 바이트를 UTF-8 치환 없이 복원한다('-' 는 빈 문자열). (2026-11-08 WB04-E19)
@@ -29,6 +34,7 @@ const bytesOf = (encoded) => (encoded === '-' ? '' : encoded.match(/../g).map((p
 test('원본 토큰: 원본10.78 Token 128행(소비 포인터·토큰 바이트)', { skip: !scriptRows && '원본 fixture 없음' }, () => {
     const rows = scriptRows.filter((row) => row[0] === 'Token');
     let count = 0;
+    // 토큰 관측 행마다 원문과 구분 문자를 복원해 읽기 결과를 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 9);
         const source = bytesOf(row[1]);
@@ -73,7 +79,9 @@ test('SNART 이름표: 제자리 변환과 이름 선택', () => {
 const INIT_MANAGER = 0x10001000;
 const INIT_TABLE = 0x10002000;
 const INIT_ALTERNATE = 0x10003000;
+// DataManager 초기화의 입력과 외부 장치를 재현하는 시험용 장면이다.
 class InitializeReplay {
+    // 표 종류·변형·할당 결과를 받아 초기화 장면을 구성한다.
     constructor(kind, root, change, allocated = 1) {
         this.mutation = change;
         this.allocation = allocated;
@@ -89,10 +97,12 @@ class InitializeReplay {
         put(this.manager, 4, root);
         put(this.manager, 8, 0xa5a5a5a5);
         const alt = '/Alt/Last//';
+        // 대체 경로 문자열을 버퍼에 써 넣는다.
         for (let at = 0; at < alt.length; at += 1) this.alternate[at] = alt.charCodeAt(at);
         this.alternate[alt.length] = 0;
         if (kind === 1) {
             const raw = '/One/Two//';
+            // 기본 경로 문자열을 표 버퍼에 써 넣는다.
             for (let at = 0; at < raw.length; at += 1) this.table[at] = raw.charCodeAt(at);
             this.table[raw.length] = 0;
         }
@@ -100,6 +110,7 @@ class InitializeReplay {
         if (kind === 3) { this.table[0] = 0x2f; this.table[1] = 0x2f; this.table[2] = 0; }
     }
 
+    // 호출 사건을 추적 목록에 덧붙인다.
     event(entry) { this.trace.push(entry); }
 
     // 읽기 조회 자체는 전역을 변경하지 않고 같은 물리 표를 반환한다.
@@ -159,6 +170,7 @@ class InitializeReplay {
 test('DataManager 초기화: 원본10.78 64행(root 진단·이름표 1회 조회·Create·미래 이름 변경)', { skip: !initializeRows && '원본 fixture 없음' }, () => {
     assert.equal(initializeRows.length, 64);
     let count = 0;
+    // 초기화 관측 64행을 지정 횟수만큼 반복 호출해 대조한다.
     for (const row of initializeRows) {
         assert.equal(row.length, 11);
         const scene = new InitializeReplay(number(row[0]), number(row[1]), number(row[3]));
@@ -180,6 +192,7 @@ test('DataManager 초기화: 원본10.78 64행(root 진단·이름표 1회 조�
 test('Template 구역 이름표: 원본10.78 12행(최초 512 할당·재사용·NULL 공개 후 실패)', { skip: !sectionRows && '원본 fixture 없음' }, () => {
     assert.equal(sectionRows.length, 12);
     let count = 0;
+    // 구역 이름표 관측 12행을 차례로 재현한다.
     for (const row of sectionRows) {
         assert.equal(row.length, 10);
         const scene = new InitializeReplay(number(row[0]), 0, 0, number(row[1]));

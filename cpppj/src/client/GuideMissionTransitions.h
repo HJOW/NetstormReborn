@@ -2,6 +2,7 @@
 #pragma once
 #include "client/MissionGuideInput.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GuideMissionTransitionHooks, GuideMissionCommandHooks 형식이 있다.
 namespace netstorm::client {
 // 현재 조회·빈 종료 가상 함수·해제/공장/설정은 같은 실제 Client 저장소를 사용한다.
 struct GuideMissionTransitionHooks {

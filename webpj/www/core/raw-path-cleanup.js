@@ -62,10 +62,15 @@ function coordinate(raw, offset) {
 
 // 경로 프로세스 삭제 뒤의 정리 계층이다. 풀/hash/타입/상태/연결 대상은 처리기보다 오래 살아야 한다. (2026-11-09 WB04-E159)
 export class RawPathCleanup {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 주변 대상을 검색할 때 쓰는 해시 지도이다.
     #hash;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 현재 자료 폭과 필수 실제 하위 경계를 첫 효과 전에 확인한다. (2026-11-09 WB04-E159)
@@ -91,6 +96,7 @@ export class RawPathCleanup {
 
     // 소유자 BYTE(+34)와 abstract/매장 extra BYTE(+40)이다. (2026-11-09 WB04-E159)
     #owner(sid) { return this.#pool.slot(sid)[OWNER]; }
+    // sid 객체의 abstract/매장 여부 비트가 든 extra 바이트를 돌려준다.
     #extra(sid) { return this.#pool.slot(sid)[EXTRA]; }
 
     // 004263a0: 좌표±정수 radius 를 절삭한 사각형에서 abstract/죽음을 제외한 genus 0x200 또는 outpost 를 찾는다. 실제 기본 finder 는 0단계를 포함한다. (2026-11-09 WB04-E159)
@@ -99,6 +105,7 @@ export class RawPathCleanup {
         const dx = Math.fround(x);
         const dy = Math.fround(y);
         const dr = radius | 0;
+        // 사각 영역에서 살아 있는 반환 장소(genus 0x200 또는 전초기지)를 찾는다.
         for (let sid = finder.begin({ left: truncate(dx - dr), top: truncate(dy - dr), right: truncate(dx + dr), bottom: truncate(dy + dr) }); sid !== 0; sid = finder.next()) {
             const raw = this.#pool.slot(sid);
             if ((this.#extra(sid) & 1) === 0 && (raw[STATE] & 2) === 0 && ((this.#genus(sid) & RETURN_PLACE_GENUS) !== 0 || raw[TYPE] === this.#state.outpostType)) return sid;
@@ -113,6 +120,7 @@ export class RawPathCleanup {
         const cy = cell(y, true);
         const distance = radius | 0;
         const finder = new RawSquidFinder(this.#pool, this.#hash, this.#types);
+        // 중심 주변 영역에서 지정 TYPE 의 첫 객체를 찾아 돌려준다.
         for (let sid = finder.begin({ left: (cx - distance) | 0, top: (cy - distance) | 0, right: (cx + distance) | 0, bottom: (cy + distance) | 0 }, (this.#types[type].flags2 & 6) === 0 ? 1 : 0); sid !== 0; sid = finder.next()) {
             if (this.#pool.slot(sid)[TYPE] === type) return sid;
         }

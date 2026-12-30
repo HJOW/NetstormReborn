@@ -53,6 +53,7 @@ export class RawIslandQueries {
     // 이 검색은 fort/special/chaff 및 소유자 값을 읽지 않는다. 존재 DWORD 가 0 이 아닌 첫 기록의 signed 지역 BYTE 를 비교한다. (2026-11-10 WB04-E220)
     findTerritory(territory) {
         const initialCount = this.#islands.count | 0;
+        // 섬 번호를 차례로 보며 지정 territory 를 가진 첫 섬을 돌려준다.
         for (let island = 0; island < initialCount; island += 1) {
             if (this.#islands.exists(island) && this.#signedField(island, TERRITORY) === (territory | 0)) return island;
         }
@@ -63,6 +64,7 @@ export class RawIslandQueries {
     countOwned(owner) {
         let count = 0;
         const wanted = owner >>> 0;
+        // 지정 owner 가 가진 섬의 수를 센다.
         for (let island = 0; island < (this.#islands.count | 0); island += 1) {
             if (this.#islands.exists(island) && this.#islands.owner(island) === wanted) count += 1;
         }

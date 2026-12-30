@@ -164,6 +164,7 @@ export function bindInventoryItemAssets(hooks, assets, geometry, measure) {
         const type = query.type >>> 0; if (type >= geometry.frames.length) throw new RangeError('생산 항목 실제 decoder 타입 오류');
         const meta = geometry.frames[type], current = geometry.geometry;
         const decoder = decodeCanonType(meta.frames, meta.defaultFrame, current.patternTypes, query, current.decoderDiagnostics);
+        // 해독기가 유효한 동안 조각의 프레임과 좌표를 하나씩 넘긴다.
         while (decoder.valid) { visit({ frame: decoder.frame, x: decoder.x, y: decoder.y }); decoder.advance(); }
     };
 }

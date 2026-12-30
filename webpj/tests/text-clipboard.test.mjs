@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { TextClipboard, bindTextClipboard, createWebTextClipboardDevices } from '../www/ui/text-clipboard.js';
 import { createRawTextEntryContext } from '../www/ui/text-entry-gump.js';
 
+// Latin-1 문자열을 바이트 배열로 바꾼다.
 const bytes = (text) => Uint8Array.from(Buffer.from(text, 'latin1'));
 // 모든 장치 호출을 순서대로 기록하는 장치 묶음이다. 인자로 각 호출의 반환/원본 바이트를 바꾼다.
 function rig({ available = 1, opened = 1, handle = 7, source = bytes('hello\0'), allocated = 9, target = new Uint8Array(32) } = {}) {
@@ -22,6 +23,7 @@ function rig({ available = 1, opened = 1, handle = 7, source = bytes('hello\0'),
     };
     return { log, state, devices, clipboard: new TextClipboard(devices) };
 }
+// 장치 호출 기록에서 호출 이름만 뽑는다.
 const names = (log) => log.map((entry) => entry[0]);
 
 test('read: output[0]=0 을 먼저 쓰고 형식→Open(NULL 창)→Get→Lock→복사→Unlock→Close 순으로 첫 NUL 앞만 복사하고 남은 칸은 0 으로 채운다', () => {

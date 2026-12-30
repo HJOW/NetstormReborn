@@ -5,6 +5,7 @@ using System.Text;
 using System.Globalization;
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 RawChatFormat, ChatFormatGlobals, ChatFormatHooks 등 형식이 있다.
 namespace Netstorm.Client.Chat;
 
 // 채팅 형식 범주를 담는 네임스페이스다. 2026-11-11 F3 채팅 형식 본체 이식에서 추가됐다.
@@ -112,9 +113,11 @@ public static class ChatFormatBody
             }
 
             int cursor = first, end = first;
+            // 연속한 ~색·스타일 표식을 건너뛰며 캡처 형식과 맞는 구간을 찾는다.
             while (cursor < text.Length && text[cursor] == '~' && cursor + 1 < text.Length && StyleByte((byte)text[cursor + 1]))
             {
                 ++cursor;
+                // ~ 뒤에 이어지는 스타일 바이트를 모두 건너뛴다.
                 while (cursor < text.Length && StyleByte((byte)text[cursor]))
                 {
                     ++cursor;
@@ -155,6 +158,7 @@ public static class ChatFormatBody
             if (text[cursor] == (byte)'~' && cursor + 1 < text.Length && text[cursor + 1] >= (byte)'0' && text[cursor + 1] <= (byte)'6')
             {
                 int source = cursor + 2, destination = cursor;
+                // 형식 칸 하나를 지우도록 뒤의 글자를 NUL까지 앞으로 당긴다.
                 for (; ; )
                 {
                     if (source >= text.Length)
@@ -209,6 +213,7 @@ public static class ChatFormatBody
         }
 
         int length = Math.Min(match.Length, 80);
+        // 일치한 글자를 최대 80바이트까지 캡처 버퍼에 복사한다.
         for (int index = 0; index < length; ++index)
         {
             capture[index] = (byte)match[index];

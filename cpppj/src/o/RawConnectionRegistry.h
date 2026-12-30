@@ -55,6 +55,7 @@ public:
     void ShutdownTrackedDevices(); //App최종종료전용이다.Native기존부모의표쓰기를마친뒤잔류Node/초기packet을명시반납한다.
     void Forget(std::uint32_t token); //호스트 owner 최종 소멸에서 같은 남은 별칭/장치만 반납한다. Native 전체 정리의 대체가 아니다.
 private:
+    // 숫자 토큰 하나에 묶인 연결 노드와 수명 장치를 담는 구조체이다.
     struct Binding {
         PacketConnection* node{}; //실제 전송이 소유하는 동일 고정 주소다.
         std::function<void()> destroy,release; //현재 노드의 실제 close/free이며 callback 뒤 표를 다시 읽는다.

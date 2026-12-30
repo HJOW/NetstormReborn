@@ -1,3 +1,4 @@
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 TutorialDialogScriptTests 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>튜토리얼 안내의 본문 표시, 버튼 이동, 단계 다시 보기를 검사한다.</summary>
@@ -37,6 +38,7 @@ public sealed class TutorialDialogScriptTests
     [Fact]
     public void StageNavigation_ReviewReturnsToLatestStage()
     {
+        // 단계 이동과 다시 보기를 시험하는 대본이다.
         const string scriptText = """
             [A.]
             <h2>Buildings, Part 1</h2>
@@ -87,6 +89,7 @@ public sealed class TutorialDialogScriptTests
     [Fact]
     public void PictureMark_BecomesPictureRunAndKeepsHeadingInline()
     {
+        // 단계 이동과 다시 보기를 시험하는 대본이다.
         const string scriptText = """
             [A.]
             ~[IsunBalloon.a1]<h2>TEST01</h2>
@@ -116,6 +119,7 @@ public sealed class TutorialDialogScriptTests
     [Fact]
     public void LeadingHeading_IsStillExtractedAsTitle()
     {
+        // 단계 이동과 다시 보기를 시험하는 대본이다.
         const string scriptText = """
             [A.]
             <h2>Briefing</h2>
@@ -135,6 +139,7 @@ public sealed class TutorialDialogScriptTests
     [Fact]
     public void FinalButtons_ReturnActionsAndButtonlessPageCanClose()
     {
+        // 단계 이동과 다시 보기를 시험하는 대본이다.
         const string scriptText = """
             [F1.]
             <h2>Energy</h2>
@@ -274,6 +279,7 @@ public sealed class TutorialDialogScriptTests
     [Fact]
     public void MissionAbortAndRestart_ReturnActions()
     {
+        // 단계 이동과 다시 보기를 시험하는 대본이다.
         const string scriptText = """
             [Succeeded][BadTeamDead]
             <h2>Success!</h2>
@@ -303,6 +309,7 @@ public sealed class TutorialDialogScriptTests
     [Fact]
     public void ToggleMyFirewall_FlipsPassedDiagsSetting()
     {
+        // passedDiags 설정을 뒤집는 동작을 시험하는 대본이다.
         const string scriptText = "[ToggleMyFirewall]\n<?{passedDiags}>\n<$Config,passedDiags=0>\n</?>\n<?!{passedDiags}>\n<$Config,passedDiags=1>\n</?>\n<$GoMultiplayer>\n";
         var first = new Dictionary<string, string>();
         var fresh = new TutorialDialogScript(new MissionScript(scriptText), new ConfigStore());

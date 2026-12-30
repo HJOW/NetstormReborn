@@ -6,6 +6,7 @@ function need(owner, name, ...args) { if (typeof owner?.[name] !== 'function') t
 function physical(bytes, at, width) { if (!(bytes instanceof Uint8Array) || at < 0 || width < 0 || at > bytes.length || width > bytes.length - at) throw new RangeError('저장 상태 읽기의 실제 물리 범위'); return bytes.subarray(at, at + width); }
 // little endian DWORD만 읽고 쓰며 인접 필드를 건드리지 않는다.
 function get(bytes, at = 0) { const view = physical(bytes, at, 4); return new DataView(view.buffer, view.byteOffset, 4).getUint32(0, true); }
+// 지정 위치에 DWORD를 리틀 엔디언으로 쓴다.
 function put(bytes, at, value) { const view = physical(bytes, at, 4); new DataView(view.buffer, view.byteOffset, 4).setUint32(0, value, true); }
 // 같은 NUL 문자열을 BYTE 값으로 전달한다. Unicode 경로 해석은 파일 장치가 맡는다.
 function text(bytes) { const end = bytes.indexOf(0); if (end < 0) throw new RangeError('저장 상태 읽기의 NUL 없는 문자열 물리'); return String.fromCharCode(...bytes.subarray(0, end)); }
@@ -27,6 +28,7 @@ export function readSavedState(scratch, globals, hooks) {
         read(physical(scratch, 0x88, 256)); const fort = physical(scratch, 0x88, scratch.length - 0x88); if (dot(fort)) { close(); return 0; }
         need(hooks, 'pending', text(fort)); const restoreOwner = need(globals, 'owner'); put(restoreOwner, 0, 0xffffffff); read(physical(restoreOwner, 0, 4)); read(physical(scratch, 0x3c, 4)); read(physical(scratch, 0x44, 4));
         let participants = 0; put(scratch, 0x30, 8); // 길이/내용에 따른 조기 종료 없이 현재 지역 카운터로8회 반복한다.
+        // 참가자 8명의 저장 기록을 읽어 플레이어 정보에 반영한다.
         do {
             need(hooks, 'initializeCore', physical(scratch, 0x24, 10)); read(physical(scratch, 4, 4)); read(physical(scratch, 8, 4)); read(physical(scratch, 0x48, 30)); read(physical(scratch, 0x68, 30)); read(physical(scratch, 0, 4)); read(physical(scratch, 0x38, 4)); read(physical(scratch, 0x24, 10));
             const number = get(scratch, 4), flags = get(scratch), players = need(globals, 'players'), offset = number * 180, identity = get(scratch, 8); put(scratch, 0, flags & 0xffffffbf); put(players, offset + 0x2c, identity);

@@ -4,6 +4,7 @@
 #include "o/RawPathStart.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CarrierMoveState, CarrierMoveHooks, RawCarrierMove 형식이 있다.
 namespace netstorm::o {
 // 현재 요청 헤더는 TYPE/에디터 상태와 별개인 원본52edec의 BYTE/BYTE/WORD다.
 struct CarrierMoveState {

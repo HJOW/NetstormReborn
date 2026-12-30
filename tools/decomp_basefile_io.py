@@ -49,6 +49,7 @@ class Oracle(MemoryOracle):
         if address == 0x4e54b9:
             self.events.append(f'C:{args[0]}')
             if self.scenario == 1:
+                # fclose 호출 중에 객체의 필드 6개가 바뀌는 상황을 만든다.
                 for at, value in enumerate((PLAYERS+64, 255, 99, 100, TYPES+128, 5)):
                     self.put(POOL+at*4, value)  # fclose 중 변이도 뒤 원문 store/키 조회와 구별한다.
             self.ret(0xffffffff if self.failed else 0)
@@ -75,6 +76,7 @@ class Oracle(MemoryOracle):
         self.events, self.completed = [], False
         self.position, self.end, self.scenario, self.failed = position, end, scenario, failed
         self.mu.mem_write(STACK-0x10000, bytes(0x10100))
+        # BaseFile 객체의 입력 필드 6개(file, flags, base, length, key, 키 길이)를 써 넣는다.
         for index, value in enumerate((file, flags, base, length, key, key_length)):
             self.put(POOL+index*4, value)  # 호스트 기대값을 작성하지 않고 입력 여섯 필드만 공급한다.
         self.put(PLAYERS+12, file_flags)
@@ -83,6 +85,7 @@ class Oracle(MemoryOracle):
         self.mu.mem_write(TEXT, bytes((index*29+7) & 255 for index in range(size)))
         arguments = [offset, origin] if operation == 'seek' else [TEXT, size, offset] if operation == 'write' else []
         self.put(STACK, STOP)
+        # thiscall 인자를 스택에 차례로 쌓는다.
         for index, value in enumerate(arguments):
             self.put(STACK+4+index*4, value)  # 원문의 thiscall 인자 순서다.
         self.mu.reg_write(UC_X86_REG_ESP, STACK)
@@ -118,10 +121,12 @@ def main():
     observed = [oracle.run(case) for case in inputs]
     assert observed == [oracle.run(case) for case in inputs]
     with (out/'basefile-io-x86.jsonl').open('x', encoding='utf-8', newline='\n') as stream:
+        # 입력과 관측 결과를 한 줄에 JSON 하나씩 저장한다.
         for case, result in zip(inputs, observed):
             stream.write(json.dumps(dict(input=case, **result), separators=(',', ':'))+'\n')  # 전체 쓰기 BYTE도 원시 관측으로 보존한다.
     with (out/'basefile-io-x86.tsv').open('x', encoding='utf-8', newline='\n') as stream:
         stream.write('# op/file/flags/base/length/key/keyLength/position/end/fileFlags/offset/origin/size/scenario/failure / result/final6/position/events\n')
+        # 입력과 결과를 탭으로 구분한 TSV 행으로 저장한다.
         for case, result in zip(inputs, observed):
             stream.write('\t'.join(map(str, (*case, '-' if result['result'] is None else result['result'], ','.join(map(str, result['final'])), result['position'], result['events'])))+'\n')
     report = dict(unit=651, host=platform.node(), lastFullDecompileHost='HJOW-Athlon', lastFullDecompileDate='2026-10-23', cases=len(inputs), observations=len(inputs)*2, differences=0,

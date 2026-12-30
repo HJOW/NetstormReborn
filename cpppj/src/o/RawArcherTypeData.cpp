@@ -4,6 +4,7 @@
 #include <limits>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ReadRawArcherTypeData 함수가 있다.
 namespace netstorm::o {
 // 실제 callback은 숫자를 float AST에서 읽고 CRT가0쪽으로 절삭한다. 누락 시 초기0을 보존한다.
 ArcherTypeData ReadRawArcherTypeData(const RiftTypeDefinition& definition) {

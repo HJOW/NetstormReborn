@@ -4,6 +4,7 @@
 #include "o/RawTotalMade.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TutorialTwoState, TutorialTwoHooks, RawTutorialTwo 형식이 있다.
 namespace netstorm::o {
 // 단계/타이머는 gate만 소유한다. 나머지는 현재 게임의 원본 전역을 참조한다.
 struct TutorialTwoState {

@@ -5,6 +5,7 @@
 #include <limits>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: EvaluationScene.
 namespace {
 // 같은 본체/실제 부족 좌표 backing/실제 표적 평가를 연결한 명시 입력 장면이다.
 struct EvaluationScene {

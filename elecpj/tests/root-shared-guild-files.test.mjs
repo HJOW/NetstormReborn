@@ -18,6 +18,7 @@ function scene(t,kind=false,options={}) { const directory=fs.mkdtempSync(path.jo
 function write(file,bytes) { fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes); }
 // 컨테이너 비교 전용 little endian DWORD/전체 문자열 BYTE 직렬화다. 제품 저장 형식과 구별한다.
 function pack(tables,requests=false) {
+    // 길드 표나 가입 요청 표의 항목들을 비교용 little endian 바이트로 직렬화한다.
     const output=[],put=(value)=>{for(let byte=0;byte<4;byte++)output.push((value>>>(byte*8))&255);},text=(value)=>{const bytes=typeof value==='string'?Buffer.from(value):value;put(bytes.length);output.push(...bytes);},entries=requests?tables.guildRequests:tables.guilds;put(entries.length);
     // CPP 도구와 같은 논리 필드/회원 순서만 직렬화한다.
     for(const entry of entries){if(requests){text(entry.guild);text(entry.playerName);put(entry.subscriber);put(entry.approved);}else{put(entry.recruiting);text(entry.name);text(entry.password);put(entry.members.length);for(const member of entry.members)put(member);}}return Buffer.from(output).toString('hex');

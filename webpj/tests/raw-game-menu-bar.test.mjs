@@ -108,6 +108,7 @@ test('게임 메뉴막대 계약: 없는 하위는 빈 성공으로 바꾸지 �
     // 첫 Game 하위 경계에서 막히며 그 전의 준비/가로/번역 효과는 이미 일어난 채로 남는다.
     assert.throws(() => new RawGameMenuBar(scene.state, hooks).open(), /하위 부모 연결 누락/);
     assert.equal(scene.trace, 'P;H;T,47616d65');
+    // 필수 장치를 하나씩 지우면 메뉴막대 열기가 해당 오류를 내는지 확인한다.
     for (const [name, pattern] of [['prepare', /Player 준비/], ['horizontal', /가로 생성/], ['translate', /번역/], ['read', /전역 조회/]]) {
         const broken = new GameMenuBarScene('0,0,0,0,0,0,1024,85,0');
         const brokenHooks = broken.hooks();

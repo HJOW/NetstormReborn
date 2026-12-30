@@ -20,13 +20,18 @@ const file = new URL('./fixtures/default-regular-cpp-20261207.tsv', import.meta.
 const bytes = fs.readFileSync(file);
 const metadata = JSON.parse(fs.readFileSync(new URL(file.href + '.json'), 'utf8'));
 const rows = bytes.toString('utf8').trimEnd().split('\n').map(line => line.split('\t'));
+// '-'는 빈 문자열, 그 밖에는 16진수를 UTF-8로 푸는 함수이다.
 const decode = value => value === '-' ? '' : Buffer.from(value, 'hex').toString('utf8');
+// 시험에 쓰는 실제 게임 자산 표와 데이터베이스이다.
 const real = realCaptureAssets();
+// 자산 삭제를 시험할 GameAssets 객체이다.
 const assets = new GameAssets(real.table, real.database);
 
 // 비정렬 WORD/DWORD와 float 비트를 원문 폭으로 읽고 쓴다.
 const put = (raw, at, value) => new DataView(raw.buffer, raw.byteOffset + at, 4).setUint32(0, value >>> 0, true);
+// 지정 위치의 DWORD를 읽는 함수이다.
 const read = (raw, at) => new DataView(raw.buffer, raw.byteOffset + at, 4).getUint32(0, true);
+// float 값을 저장 비트 DWORD로 바꾸는 함수이다.
 const bits = value => {
     const view = new DataView(new ArrayBuffer(4));
     view.setFloat32(0, value, true);
@@ -85,7 +90,7 @@ function scene(setup = 'full') {
         startConstruction: sid => { s.trace += `sc:${sid};`; },
         destroy: (sid, flags) => { s.trace += `legacyDestroy:${sid}:${flags};`; return false; },
     });
-    // E1835부터 공개 장기 Host 기본 writer는 저장소가 소유한다(WriteDefaultForm).
+    // 공개 장기 Host 기본 writer는 저장소가 소유한다(WriteDefaultForm). (E1835부터)
     Object.assign(storage.links, { bridgeType: 82, islandType: 94, stalagType: 95, connectorType: 155, noIslandType: 157 });
     s.damage = {
         finder, allowedGenus: s.allowed,

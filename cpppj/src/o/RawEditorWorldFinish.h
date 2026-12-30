@@ -4,6 +4,7 @@
 #include <functional>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 EditorWorldFinishPool, EditorWorldFinishForm, EditorWorldFinishCursor 등 형식이 있다.
 namespace netstorm::o {
 // 현재Pool의물리바이트와원본주소산술/유효관문에쓰는기준값이다.각getter는효과없이현재값을읽는다.
 struct EditorWorldFinishPool {

@@ -6,6 +6,7 @@
 #include <set>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: TechnologyScene.
 namespace {
 constexpr std::uint32_t kTechnologyVtable=0x12010000; // 원본격리입력과동일한가상삭제/부착경계표식이다.
 // 검사입력만raw슬롯에쓴다. 제품은실제Factory/참여/contained모듈의저장소를사용한다.
@@ -85,6 +86,7 @@ TEST_CASE(PlayerTechnology_Native158) {
         else if (row[0]=="parse" || row[0]=="stalled") { PlayerTechnologyList list;
             // 원본정상종료또는동일미등록항목의실제두반복까지만진행한다.
             for (;;) { const auto step=scene.technology->ParseStep(text,list);if (step==PlayerTechnologyParseStep::Complete) break;if (step==PlayerTechnologyParseStep::Stalled) { CHECK(row[0]=="stalled");CHECK(scene.technology->ParseStep(text,list)==PlayerTechnologyParseStep::Stalled);result=std::to_string(list.index);break; } }
+            // 파싱 결과 기술 목록의 타입 번호를 콤마 문자열로 모은다.
             for (std::size_t index=0;index<list.count;++index) { if (!values.empty()) values+=',';values+=std::to_string(list.types[index]); }
         } else CHECK(false);
         CHECK(result==row[2]);CHECK((scene.trace.empty() ? "-" : scene.trace)==row[3]);CHECK((values.empty() ? "-" : values)==row[4]);CHECK(scene.Raw()==row[5]);CHECK(scene.Born()==row[6]);CHECK(Get(scene.records,scene.owner*180+0x9c)==Number(row[7]));++count;

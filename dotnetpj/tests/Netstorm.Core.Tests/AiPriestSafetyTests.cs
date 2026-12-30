@@ -53,9 +53,11 @@ public sealed class AiPriestSafetyTests
         Assert.Equal(10, AiPriestSafety.ThreatAt(guns, 110, 100, W)); Assert.Equal(10, AiPriestSafety.ThreatAt(guns, 113.5, 100, W)); Assert.Equal(0, AiPriestSafety.ThreatAt(guns, 113.6, 100, W));
         guns.Add(Gun(120, 100, 6, 12)); Assert.Equal(16, AiPriestSafety.ThreatAt(guns, 110, 100, W)); guns[1].Hp = 0; Assert.Equal(10, AiPriestSafety.ThreatAt(guns, 110, 100, W));
         AiImprovedUnit cross = Gun(100, 100, 8, 12, AiGunArc.Cross);
+        // 십자 사격 범위에 드는 지점과 벗어난 지점을 검사한다.
         foreach ((double x, double y, bool hit) in new[] { (110.0, 101.0, true), (100, 90, true), (90, 98, true), (101, 112, true), (107, 107, false), (114, 100, false) }) Assert.Equal(hit, AiPriestSafety.InFire(cross, x, y, W));
         (double X, double Y)[] front = [(100, 90), (110, 100), (100, 110), (90, 100)];
         // 놓인 방향마다 앞만 위험하고 뒤와 옆은 안전하다.
+        // 발사기가 향한 네 방향마다 앞쪽 지점만 사정 범위인지 확인한다.
         for (int side = 0; side < 4; side++) for (int other = 0; other < 4; other++) Assert.Equal(side == other, AiPriestSafety.InFire(Gun(100, 100, 8, 12, AiGunArc.Line, side * 2), front[other].X, front[other].Y, W));
         AiImprovedUnit cone = Gun(100, 100, 8, 12, AiGunArc.Cone, 1);
         Assert.True(AiPriestSafety.InFire(cone, 106, 94, W)); Assert.False(AiPriestSafety.InFire(cone, 94, 106, W)); Assert.False(AiPriestSafety.InFire(cone, 110, 100, W)); Assert.True(AiPriestSafety.InFire(cone, 99, 100, W));
@@ -74,6 +76,7 @@ public sealed class AiPriestSafetyTests
     [Fact]
     public void CandidatesKeepSafeAlternative()
     {
+        // 위치가 합법인지 물은 횟수를 세고 항상 합법이라고 답한다.
         var scene = new Scene(); scene.Plan.Guns = [Gun(100, 100, 20, 10), Gun(104, 100, 5, 40)]; AiPriestGuard guard = scene.Guard(); int asked = 0; bool Legal() { asked++; return true; }
         guard.BeginSearch(Token); Assert.True(guard.Candidate(Token, Priest, 40, 40, Legal)); Assert.Equal(1, asked);
         Assert.False(guard.Candidate(Token, Priest, 100, 95, Legal)); Assert.Equal((2, 25.0), (asked, scene.Plan.FallbackThreat)); Assert.False(guard.Candidate(Token, Priest, 101, 95, Legal)); Assert.Equal(2, asked);

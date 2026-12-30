@@ -31,6 +31,7 @@ class Scene {
     global(index, value) { if (index === 0) this.state.count = value >>> 0; else if (index === 1) this.life.killCount = value >>> 0; else if (index === 2) this.life.dialogCount = value >>> 0; else if (index === 3) this.life.focus = value >>> 0; else if (index === 4) this.state.collection.overrideHead = value >>> 0; else if (index === 5) this.life.currentDialog = value >>> 0; else if (index === 6) this.life.diagnostics = value >>> 0; else if (index === 7) this.state.serial = value >>> 0; else if (index === 8) this.excluded = value << 24 >> 24; else throw new Error('수명 전역 index 오류'); }
     // 전체 상태/모든 raw 노드를 원문 순서로 직렬화한다.
     snapshot() { return `${this.values().join(',')}#${[1, 2, 3, 4, 5].map((i) => rle(this.table(i))).join('#')}`; }
+    // 모든 노드를 토큰 순으로 정렬해 'token=바이트' 목록으로 직렬화한다.
     nodesSnapshot() { return [...this.nodes].sort(([a], [b]) => a - b).map(([token, node]) => `${token}=${encodeGumpNode(node)}`).join(';'); }
     // 콜백 당시 상태를 먼저 기록하고 fixture 입력 DWORD 응답만 같은 안정 저장소에 쓴다.
     respond(kind, token, args = []) {
@@ -46,6 +47,7 @@ class Scene {
 
 // 같은 실제 생성/트리/수명 장치를 함께 조립한다. redraw는 관측하고 release는 실제 저장소를 제거한다.
 function connected() {
+    // 토큰 1~6 노드를 두고 루트와 자식을 생성해 생성, 트리, 해제 장치를 연결한 장면을 돌려준다.
     const s = new Scene(); for (let token = 1; token <= 6; token += 1) s.nodes.set(token, new GumpCreateNode()); s.state.screenWidth = 64; s.state.screenHeight = 48; const create = new GumpCreate(s.state, { node: (token) => s.nodes.get(token), allocate: () => 1 }); create.initializeRoot(); create.construct(2, 27, 8, 6, 1); create.construct(3, 27, 3, 2, 1); create.construct(4, 27, 2, 2, 1); const freed = []; const redraw = []; let tree; let lifetime;
     const hooks = s.hooks(); hooks.push = (token) => tree.push(token); hooks.deletingDestructor = (token, flags) => lifetime.deleteScalar(token, flags); hooks.release = (token) => { freed.push(token); s.nodes.delete(token); }; lifetime = new GumpLifetime(s.state, s.life, hooks);
     tree = new GumpTree(s.state, new GumpTreeState(), { node: (token) => s.nodes.get(token), redraw: (token, erase) => redraw.push([token, erase]), push: (token) => tree.push(token), attach: (...args) => tree.attach(...args), kill: (token) => lifetime.kill(token) }); return { s, create, tree, lifetime, freed, redraw };
@@ -70,6 +72,7 @@ test('GumpCheckingParents_Native368: overlay320·기본 소멸48의 진단 복�
     // 각 입력은 원문 표 모양/진단 응답만 공급하며 기대 결과를 계산하지 않는다.
     for (const row of checkingRows) {
         assert.equal(row.length, 12); const [op, pattern, enabled, flags, check, resume, mutate] = row[0].split(','); const create = new GumpCreateState(); const life = new GumpLifetimeState(); const node = new GumpCreateNode(); let checking = Number(check); let before = 0xa5a5a5a5; const events = []; Object.assign(node, { vtable: MARKER, flags: Number(flags), textPointer: 0x1111, alternateTextPointer: 0x2222 }); life.checking = () => checking;
+        // 진단 관측 행마다 overlay를 패턴대로 채우고 콜백 변이를 걸어 삭제를 재생한다.
         if (Number(pattern) >= 3) life.overlay.fill(MARKER); if (Number(pattern) === 1) for (let i = 0; i < 100; i += 1) life.overlay[i] = i % 2 ? 0 : MARKER; if ([2, 4].includes(Number(pattern))) life.overlay[3] = life.overlay[99] = TOKEN;
         life.idle[0] = life.idle[499] = life.kill[0] = life.kill[999] = TOKEN; life.idle[1] = life.kill[1] = MARKER;
         // 콜백은 독립 입력에 지정된 같은 노드/전역/표만 바꾼다.

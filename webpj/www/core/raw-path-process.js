@@ -169,7 +169,7 @@ export class RawPathProcess extends SquidProcess {
     // 원본 destructor 의 stack deadFlag 대체이다. destroy() 에서 꺼지며 게임 상태를 대체하지 않는다.
     #alive = { value: true };
 
-    // 필수 하위 가상 효과를 확인한다. 아직 연결되지 않은 BFS·재탐색 같은 선택 효과는 사용 위치에서만 거부한다.
+    // 필수 하위 가상 효과를 확인한다. 연결되지 않은 BFS·재탐색 같은 선택 효과는 사용 위치에서만 거부한다.
     // kinds = { priest, flying, worm, balloon, dude, bulf, walker } 플래그이다(41 은 48b700/48b760/48b340, 사제는 54 분배).
     constructor(pool, hash, types, frames, shapes, spots, state, hooks, kinds = {}) {
         super();
@@ -352,6 +352,7 @@ export class RawPathProcess extends SquidProcess {
     // 현재 raw 부모 위치에서 실제 Step 을 호출하는 공통 입구이다. 짝수 전환의 발소리는 stepSound 훅에 현재 부모 좌표·soundId 로 요청한다(stamp 는 10.72 관찰 시계라 10.78 Step 이 무시한다).
     #step(parent, withStamp) {
         const hooks = this.#hooks;
+        // 부모의 현재 위치에서 발걸음 소리를 낸다.
         const stepSound = () => {
             const position = this.#position(parent);
             hooks.stepSound(parent, position.x, position.y, hooks.soundId(parent));
@@ -480,6 +481,7 @@ export class RawPathProcess extends SquidProcess {
             new RawPathAnimation(pool, this.#frames, { unpop: bound(hooks, 'unpop'), repop: bound(hooks, 'repop') }).stop(this.parent);
         }
         if (!watch.value) return;
+        // 실행 이미지에서 현재 부모 SID 를 읽고 16비트 범위를 확인한다.
         const currentParent = () => {
             const value = readDword(runtime.bytes, IMAGE_PARENT_AT);
             if (value > 0xffff) throw new RangeError('도착 현재 부모의 물리 SID 폭');

@@ -175,6 +175,7 @@ def main():
         cases.append(dict(zip(FIELDS,(1,1,1,1,0x7FFFFFFE,1,width,left,mutation))))
     for index,case in enumerate(cases):  # 각 입력을 같은 원문에서 두 번 실행한다.
         previous = None
+        # 두 x87 정밀도로 같은 입력을 실행해 관측이 다르면 오류를 낸다.
         for control in CONTROLS:
             observed = oracle.run(case,control)  # 기대 문자열은 계산하지 않는다.
             if previous is not None and previous != observed:

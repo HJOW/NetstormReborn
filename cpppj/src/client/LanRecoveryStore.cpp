@@ -39,6 +39,7 @@ void CheckHandle(HANDLE value,bool directory){FILE_ATTRIBUTE_TAG_INFO info{};if(
 struct DiskLock {
     Handle parent; // 같은 저장 디렉터리가 거래 도중 반납/교체되지 않게 고정한다.
     Handle lock; // 다른 새 게임 프로세스의 Native 쓰기도 함께 직렬화한다.
+    // 저장 폴더를 고정하고 잠금 파일을 열어 다른 프로세스의 쓰기를 막는다.
     explicit DiskLock(const std::filesystem::path& native):parent(::CreateFileW(native.parent_path().c_str(),FILE_READ_ATTRIBUTES|FILE_LIST_DIRECTORY,FILE_SHARE_READ|FILE_SHARE_WRITE,nullptr,OPEN_EXISTING,FILE_FLAG_BACKUP_SEMANTICS|FILE_FLAG_OPEN_REPARSE_POINT,nullptr)),lock(INVALID_HANDLE_VALUE){
         if(parent.value==INVALID_HANDLE_VALUE)Fail("복구 부모 고정 실패");CheckHandle(parent.value,true);const auto name=Meta(native,L".lan.lock");FileExists(name);
         lock.value=::CreateFileW(name.c_str(),GENERIC_READ|GENERIC_WRITE|DELETE,0,nullptr,OPEN_ALWAYS,FILE_ATTRIBUTE_TEMPORARY|FILE_FLAG_DELETE_ON_CLOSE|FILE_FLAG_OPEN_REPARSE_POINT,nullptr);if(lock.value==INVALID_HANDLE_VALUE)Fail("다른 저장이 진행 중이거나 복구 잠금을 열 수 없습니다");CheckHandle(lock.value,false);

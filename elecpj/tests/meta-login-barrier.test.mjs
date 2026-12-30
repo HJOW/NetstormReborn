@@ -13,6 +13,7 @@ function seated({ownFlags=0x2007,peerSeat=2}={}) {
 }
 // 길이 WORD가 맞는 패킷 하나다.
 const packet=(type,length)=>{const bytes=new Uint8Array(length);bytes[0]=1;bytes[1]=type;bytes[2]=length&255;bytes[3]=length>>>8;return bytes;};
+// 기본 조건에 extra를 덮어써 메타 로그인 27h 보관 판정의 입력을 만든다.
 const base=(extra={})=>({server:false,playerKnown:1,challengeMode:true,battleMode:false,challenge:seated(),owner:2,sender:3,frame:packet(0x27,20),...extra});
 
 // 배정 상대의 완성 27h와 27h를 담은 평탄한 집합만 보관한다.
@@ -24,6 +25,7 @@ test('배정 상대 27h만 보관한다',()=>{
 });
 // 다른 모드·좌석·길이는 보관하지 않는다.
 test('서버·전투·메타 아님·미확정·sender·좌석·master 통지 전·길이 불일치는 거짓',()=>{
+    // 조건 하나씩을 어긋나게 바꿔 가며 보관 판정이 거짓인지 확인한다.
     for(const extra of [{server:true},{battleMode:true},{challengeMode:false},{playerKnown:0},{sender:9},{sender:4},{challenge:seated({ownFlags:7})},{challenge:seated({peerSeat:1})}])
         assert.equal(pauseNativeMetaLoginFrame(base(extra)),false,JSON.stringify(Object.keys(extra)));
     const wrong=packet(0x27,20);wrong[2]=19;assert.equal(pauseNativeMetaLoginFrame(base({frame:wrong})),false);

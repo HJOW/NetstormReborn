@@ -16,13 +16,18 @@ import { RawPlayerDamageNotice } from '../www/core/raw-player-damage-notice.js';
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E8)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// Player 링크 정리의 원본 관측 행이다.
 const linkRows = fixture('player-links-cleanup-x86.tsv');
+// 프레임 끝 대기 결과 알림의 원본 관측 행이다.
 const noticeRows = fixture('player-notices-x86.tsv');
+// Core 기술 합계의 원본 관측 행이다.
 const weightRows = fixture('core-technology-weight-x86.tsv');
+// AI 피해 통지의 원본 관측 행이다.
 const damageRows = fixture('player-damage-notice-x86.tsv');
 
 // 입력 DWORD 를 32비트로 감아 읽고 소문자 hex 로 표시한다. (2026-11-08 WB04-E8)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 바이트 배열을 16진 문자열로 바꿔 돌려준다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 선택 free 의 명시 중단을 실제 물리 계약 오류와 구별한다. (2026-11-08 WB04-E8)
@@ -30,6 +35,7 @@ class LinksStop extends Error {}
 
 // 부모 기대가 아닌 명시 초기 물리/현재 base/free 외부 장치만 제공한다(cpppj LinksDevice). (2026-11-08 WB04-E8)
 class LinksDevice {
+    // seed와 마스크로 두 Player 블록과 토큰을 준비하는 장치를 만든다.
     constructor(input) {
         assert.equal(input.length, 6);
         const seed = Number(input[0]);
@@ -44,6 +50,7 @@ class LinksDevice {
         this.blocks = [new Uint8Array(1620), new Uint8Array(1620)];
         // 다른 미작성 필드도 모두 원시 입력과 같이 만든다.
         for (let block = 0; block < 2; block += 1) {
+            // 두 블록의 1620바이트를 seed 패턴으로 채운다.
             for (let byte = 0; byte < 1620; byte += 1) this.blocks[block][byte] = (seed + block * 53 + byte * 17) & 0xff;
             // 토큰은 호스트 포인터로 해석하지 않는다.
             for (let player = 0; player < 9; player += 1) put(this.blocks[block], player * 180 + 104, (masks[block] & (1 << player)) ? 0x21000000 + block * 0x1000 + player * 0x10 : 0);
@@ -86,6 +93,7 @@ class LinksDevice {
 test('Player 링크 정리: 원본10.78 162행(정상 138·중단 18·NULL 6)', { skip: !linkRows && '원본 fixture 없음' }, () => {
     let count = 0;
     const statuses = { normal: 0, stop: 0, 'fault-null': 0 };
+    // 링크 정리 관측 행마다 실행해 정상·중단 상태를 구분한다.
     for (const values of linkRows) {
         assert.equal(values.length, 8);
         const device = new LinksDevice(values[1].split(','));
@@ -153,12 +161,15 @@ test('Player 링크 정리: 반납 장치 누락과 짧은 물리는 앞선 효�
 
 // 실제 490da0/48fc60 의 118입력은 전체 9기록/owner/부분 효과까지 일치해야 한다.
 test('Player 알림: 원본10.78 대기 결과 118행(전체 9기록·owner·부분 효과)', { skip: !noticeRows && '원본 fixture 없음' }, () => {
+    // 선택 free 중단을 시험용 예외로 구별하기 위한 오류 형이다.
     class Stop extends Error {}
     let cases = 0;
+    // 대기 결과 관측 행마다 9기록을 구성해 알림 결과를 대조한다.
     for (const f of noticeRows) {
         assert.equal(f.length, 14);
         // 원문 이웃 기록/미사용 BYTE 까지 고정한 입력이다.
         const players = new Uint8Array(9 * 180);
+        // Player 물리 전체를 고정 패턴으로 채운다.
         for (let index = 0; index < players.length; index += 1) players[index] = (index * 37 + 11) & 0xff;
         put(players, 180 + 0xa0, number(f[3]));
         put(players, 180 + 0x9c, number(f[4]));
@@ -204,6 +215,7 @@ test('Player 알림: 원본10.78 대기 결과 118행(전체 9기록·owner·부
 // 실제 42b210 의 92입력은 결과 BYTE/현재 Core 마스크·rank/타입 수·getter 순서를 비교한다.
 test('Core 기술 합계: 원본10.78 92행(결과·재조회·타입 수 변경·getter 순서)', { skip: !weightRows && '원본 fixture 없음' }, () => {
     let cases = 0;
+    // 기술 합계 관측 행마다 타입 표와 Core를 구성해 결과를 비교한다.
     for (const f of weightRows) {
         assert.equal(f.length, 9);
         // 타입 표/현재 개수와 실제 10 BYTE 를 독립 입력으로 만든다.
@@ -212,6 +224,7 @@ test('Core 기술 합계: 원본10.78 92행(결과·재조회·타입 수 변경
         put(core, 6, number(f[1]));
         const types = [];
         if (f[3] !== '-') {
+            // `bit,level` 항목을 해석해 타입 목록을 만든다.
             for (const value of f[3].split(';')) {
                 const comma = value.indexOf(',');
                 types.push({ bit: Number(value.slice(0, comma)), level: Number(value.slice(comma + 1)) });
@@ -258,6 +271,7 @@ test('Player 알림: 선택하지 않은 장치는 요구하지 않는다', () =
 // 실제 __thiscall 경계에서 얻은 144개 입력/호출 여부/세 인자를 전수 대조한다.
 test('Player 피해 통지: 원본10.78 144행(호출 여부·세 인자·기록 불변)', { skip: !damageRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 피해 통지 관측 행마다 호출 여부와 인자, 기록 불변을 확인한다.
     for (const row of damageRows) {
         assert.equal(row.length, 9);
         const owner = number(row[0]) | 0;

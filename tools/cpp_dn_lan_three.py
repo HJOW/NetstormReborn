@@ -53,11 +53,14 @@ def shots(name):
 
 failed = False  # 오류가 있으면 종료 코드 1로 알린다.
 try:
+    # cpppj 창을 방장 역할로 띄운다.
     cpp = M.cpp_peer(out, "host", None)
     cpp.prepare()
+    # 첫 번째 dotnetpj 참가자 창을 띄운다.
     a = M.DnPeer(out, "dnA", port=16825)
     lobby(a, "Alpha")
     cpp.wait(lambda text: "Alpha" in text, "Alpha의 참가")
+    # 두 번째 dotnetpj 참가자 창을 다른 포트로 띄운다.
     b = M.DnPeer(out, "dnB", port=16827)
     lobby(b, "Bravo")
     cpp.wait(lambda text: "Bravo" in text, "Bravo의 참가")
@@ -67,6 +70,7 @@ try:
     shots("start")
     exec(Path(sys.argv[2]).read_text(encoding="utf8") if len(sys.argv) > 2 else DEFAULT_STEPS)
 except Exception as error:
+    # 단계 실행 중 오류가 났음을 기억해 종료 코드를 1로 만든다.
     failed = True
     print("오류", repr(error))
 finally:

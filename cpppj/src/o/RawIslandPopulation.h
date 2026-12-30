@@ -7,10 +7,12 @@
 
 namespace netstorm::o { // 10.78 Islandbuilder/Addrandom의 실제 부모를 World UI와 구별한다.
 enum class IslandPopulationAssertion { BoundsMissing,RecordMissing,ResidenceAuthority,PopulationAuthority,MissingPlacement }; //원문 c2/139/c3/d1/118 보고 뒤 현재 상태로 계속한다.
+// 섬 population 처리가 읽는 보스, Fort 여부와 타입 전역의 참조 묶음이다.
 struct IslandPopulationGlobals {
     const bool& boss;const bool& fort; //원문00540bc4/00594fb8의 현재 장기 주소다.
     const std::uint32_t& residence;const std::uint32_t& primary;const std::uint32_t& fallback;const std::uint32_t& replacement; //5411bc/541174/54126c/5412d0의 현재 TYPE다.
 };
+// 섬 population 처리의 진단과 생성에 쓰는 외부 함수 묶음이다.
 struct IslandPopulationHooks {
     std::function<void(IslandPopulationAssertion)> assertion; //같은 실제 보고 장치이며 callback이 바꾼 현재 권한도 다시 읽는다.
     std::function<double()> wallSeconds; //Fort 모드004bcab0의 실제 현재 시각이다.
@@ -23,6 +25,7 @@ struct IslandPopulationHooks {
     std::function<void(Sid,float,float,std::uint32_t)> pop; //가상+90의 실제 공간·표시·postPop이다.
     std::function<void()> refreshProduction; //004324e0의 모든 record 쓰기 뒤0047d890이다.
 };
+// 섬 배치 뒤 거주 구역과 초기 객체를 생성하고 record를 후처리하는 클래스이다.
 class RawIslandPopulation {
 public:
     RawIslandPopulation(SidPool& pool,ChunkMap& target,ChunkMap& world,const RawIslandRuntime& islands,const RawFortFinishOwner& randomPlacement,IslandPopulationGlobals globals,IslandPopulationHooks hooks); //모든 자료가 같은 실제 Pool이며 더 오래 살아야 한다.

@@ -1,6 +1,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionIslandPostPopTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 세션 섬 후처리 서비스의 결선과 받침 소유자 스탬프 계약을 검사한다.
@@ -51,6 +52,7 @@ public sealed class HostSessionIslandPostPopTests
     {
         // 188개 타입 번호 각각에 빈 타입 레코드를 채운다.
         var types = new OriginalTypeRecord[188];
+        // 타입 188개를 점유 크기 1x1인 레코드로 채운다.
         for (int index = 0; index < types.Length; index++)
         {
             types[index] = new OriginalTypeRecord { FootX = 1, FootY = 1 };
@@ -58,6 +60,7 @@ public sealed class HostSessionIslandPostPopTests
 
         // 188개 타입 번호 각각에 빈 프레임 표를 채운다.
         var frames = new RiftTypeFrames[188];
+        // 타입 188개의 프레임 표를 빈 표로 채운다.
         for (int index = 0; index < frames.Length; index++)
         {
             frames[index] = new RiftTypeFrames([]);
@@ -105,8 +108,10 @@ public sealed class HostSessionIslandPostPopTests
         // 3×3 각 칸에 머리 슬롯을 둔다. (10,10)은 받침 자체다.
         var heads = new System.Collections.Generic.List<int> { 50 };
         int next = 60;
+        // 3x3 지지 영역의 X 칸을 돈다.
         for (int cx = 8; cx <= 10; cx++)
         {
+            // 3x3 지지 영역의 Y 칸을 돌며 모서리 한 칸을 빼고 객체를 놓는다.
             for (int cy = 8; cy <= 10; cy++)
             {
                 if (cx == 10 && cy == 10)

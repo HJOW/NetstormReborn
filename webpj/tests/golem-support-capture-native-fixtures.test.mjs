@@ -33,6 +33,7 @@ test('golem-capture 원본 66행: 골렘(TYPE 133) 프레임 0..65 캡처의 메
     const GOLEM = 133, VTABLE = 0x50e568, assets = realCaptureAssets(), types = assets.types.slice();
     types[GOLEM] = { ...types[GOLEM], hotspotX: 8, hotspotY: 2 };
     const pool = clientPool(), failures = []; let count = 0;
+    // 관측 행마다 골렘 슬롯을 꾸며 캡처를 실행하고 원본 결과와 비교한다.
     for (const [index, row] of data.entries()) {
         assert.equal(row.length, 5, `행 ${index}`);
         const frame = Number(row[0]);
@@ -53,10 +54,12 @@ test('support-color-capture 원본 198행: 받침 윗면(94)·하단(95)의 소�
     const data = rows('support-color-capture-x86.tsv');
     assert.equal(data.length, 198);
     const assets = realCaptureAssets(), types = assets.types.slice();
+    // 받침 타입 94와 95의 핫스폿을 원본 값으로 설정한다.
     for (const type of [94, 95]) types[type] = { ...types[type], hotspotX: -2, hotspotY: 3 };
     const pool = clientPool(), failures = [], logical = GamePalette.parse(readData('d/GIFCLOUD.COL')).logical; let count = 0;
     // 타입별 소유자 색표 9행이다: 94 는 명도 전용, 95 는 일반 띠 표.
     const colorMaps = { 94: buildSpecialOwnerColorMaps(logical, 94), 95: buildStandardOwnerColorMaps(95, 82) };
+    // 관측 행마다 타입, 프레임, 소유자, 색을 넣어 받침 캡처를 대조한다.
     for (const [index, row] of data.entries()) {
         assert.equal(row.length, 6, `행 ${index}`);
         const [type, frame, owner, color] = [Number(row[0]), Number(row[1]), Number(row[2]), Number(row[3])];

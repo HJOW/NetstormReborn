@@ -1,5 +1,6 @@
 using static Netstorm.Core.Original.RawStorageBytes;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TemplateLifetimeHooks, RawTemplateLifetime 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>현재 DataManager의 실제 소멸과 할당 반납을 별개 효과로 연결한다(원본 <c>TemplateLifetimeHooks</c>).</summary>

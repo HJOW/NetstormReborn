@@ -11,7 +11,9 @@
 #include <algorithm>
 #include <bit>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignCursorDisplay 형식이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: kMessages, kStandard, kSpecial.
 namespace {
 constexpr std::array<std::string_view,5> kMessages{"Priest can't get here.","Must be placed over constructing artifact","Cannot place here","Energy not satisfied","Only on Controlled Island"}; // 실제5325cc의 다섯 번역 키다.
 constexpr std::array<std::uint32_t,12> kStandard{82,155,158,164,135,133,156,73,170,146,144,126}; // 실제43be30의 일반 색표 대상이다.

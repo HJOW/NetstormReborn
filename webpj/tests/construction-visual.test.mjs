@@ -37,6 +37,7 @@ function throws(action) {
 
 // 실제 풀/표시/난수와 명시 경계의 입력을 공급하는 장면이다. (2026-11-08 WB04-E128)
 class VisualScene {
+    // 건설 표시 시험용 풀·난수·표시 상태·입력을 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.random = new GameRandom(0);

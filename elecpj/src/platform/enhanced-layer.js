@@ -39,6 +39,7 @@ export class EnhancedLayer {
 
     // 표면의 행 간격과 행 수다.
     get pitch() { return this.#pitch; }
+    // 표면의 행 수를 돌려준다.
     get height() { return this.#height; }
 
     // 불투명하게 한 번에 덮는 영역을 논리 색 그대로 쓰게 한다.
@@ -63,6 +64,7 @@ export class EnhancedLayer {
             // 두 배 그림이 없는 그림은 덮은 칸만 논리 색으로 돌린다.
             for (let y = area.top; y < area.bottom; y += 1) {
                 let input = (y - top) * image.width + area.left - left, at = y * this.#pitch + area.left;
+                // 불투명 화소가 덮는 칸의 이전 두 배 그림을 무효로 표시한다.
                 for (let x = area.left; x < area.right; x += 1, input += 1, at += 1) if (opacity[input]) known[at] = STALE;
             }
             return;
@@ -70,6 +72,7 @@ export class EnhancedLayer {
         // 한 행의 각 논리 픽셀과 그 2×2칸을 함께 그린다.
         for (let y = area.top; y < area.bottom; y += 1) {
             let input = (y - top) * image.width + area.left - left, at = y * this.#pitch + area.left, source = ((y - top) * shape.width + area.left - left) * ENHANCED_SCALE;
+            // 행의 각 화소와 대응하는 2×2 칸을 함께 그린다.
             for (let x = area.left; x < area.right; x += 1, input += 1, at += 1, source += ENHANCED_SCALE) {
                 const opaque = opacity[input] !== 0, old = pixels[at];
                 this.#block(shape, source, 1, shape.width, at, y, x, opaque, old, !opaque ? old : colors ? colors[shadow ? old : indices[input]] : indices[input], colors, shadow, false);
@@ -157,6 +160,7 @@ export class EnhancedLayer {
         // 실제로 그린 논리 행마다 두 행을 옮긴다.
         for (let y = y0; y < y1; y += 1) {
             let source = (y - top) * ENHANCED_SCALE * stride + (x0 - left) * ENHANCED_SCALE, target = (y * this.#pitch * ENHANCED_SCALE + x0) * ENHANCED_SCALE;
+            // 잉크가 있는 화소마다 2×2 색에 팔레트 번호 표시를 붙여 층에 쓴다.
             for (let x = x0; x < x1; x += 1, source += ENHANCED_SCALE, target += ENHANCED_SCALE) {
                 const index = ink(x, y); if (index < 0) continue;
                 const below = target + this.#pitch * ENHANCED_SCALE;
@@ -179,6 +183,7 @@ export class EnhancedLayer {
         // 복사한 행만 처리한다. 한 칸이 네 표시 칸을 만든다.
         for (let y = target.top; y < target.bottom; y += 1) {
             let at = y * this.#pitch + target.left, input = from + (y - target.top) * sourcePitch, upper = (y * this.#pitch * ENHANCED_SCALE + target.left) * ENHANCED_SCALE;
+            // 논리 칸마다 원본의 2×2 색을 층에 옮긴다.
             for (let x = target.left; x < target.right; x += 1, at += 1, input += 1, upper += ENHANCED_SCALE) {
                 const cell = values[origin[input]], lower = upper + this.#pitch * ENHANCED_SCALE;
                 layer[upper] = cell & 255; layer[upper + 1] = cell >>> 8 & 255; layer[lower] = cell >>> 16 & 255; layer[lower + 1] = cell >>> 24;
@@ -211,6 +216,7 @@ export class EnhancedLayer {
         // 논리 행 하나와 그에 딸린 두 행을 옮긴다.
         for (let y = Math.max(0, rect.top); y < bottom; y += 1) {
             this.#known.set(other.#known.subarray(y * other.#pitch + left, y * other.#pitch + right), y * this.#pitch + left);
+            // 복사 영역의 두 배 색 행을 다른 층에서 가져온다.
             for (let line = y * ENHANCED_SCALE; line < (y + 1) * ENHANCED_SCALE; line += 1) {
                 const source = (line * other.#pitch + left) * ENHANCED_SCALE;
                 this.#colors.set(other.#colors.subarray(source, source + (right - left) * ENHANCED_SCALE), (line * this.#pitch + left) * ENHANCED_SCALE);
@@ -225,6 +231,7 @@ export class EnhancedLayer {
         // 기억한 색과 같으면 두 배 그림을, 다르면 논리 색을 키워 쓴다.
         for (let y = rect.top; y < rect.bottom; y += 1) {
             let at = y * pitch + rect.left, source = (y * pitch * ENHANCED_SCALE + rect.left) * ENHANCED_SCALE, target = (y * wide + rect.left) * ENHANCED_SCALE;
+            // 논리 화소와 두 배 층을 합쳐 출력 2×2 화소를 만든다.
             for (let x = rect.left; x < rect.right; x += 1, at += 1, source += ENHANCED_SCALE, target += ENHANCED_SCALE) {
                 const ink = pixels[y * width + x], current = known[at] === ink;
                 if (title !== null && title.mask[at] !== 0 && !(current && layer[source] > 255)) { output[target] = output[target + 1] = output[target + wide] = output[target + wide + 1] = title.colors[at]; continue; }

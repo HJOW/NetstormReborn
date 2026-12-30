@@ -14,7 +14,9 @@ import { RawMeltdown } from '../www/core/raw-meltdown.js';
 
 // 원본 관측 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-08 WB04-E111)
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'meltdown-x86.tsv'));
+// 바이트 배열을 16진 문자열로 바꿔 원본 관측값과 비교할 수 있게 한다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 실수의 float32 비트 패턴을 구하는 함수의 짧은 이름이다.
 const bits = floatToBits;
 
 test('Meltdown: 쓰기 진단이 복귀하면 변경된 현재 개수의 WORD로 길이를 계산한다', () => {

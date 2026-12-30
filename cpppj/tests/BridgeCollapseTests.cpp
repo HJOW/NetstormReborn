@@ -6,6 +6,7 @@
 #include "o/RawBridgeDraw.h"
 using namespace netstorm::test::rawscene;
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: DecodeBridge.
 namespace {
 // 원본 hex를 해석할 뿐 픽셀이나 메타데이터 기대값을 계산하지 않는다.
 std::vector<std::uint8_t> DecodeBridge(std::string_view value) {

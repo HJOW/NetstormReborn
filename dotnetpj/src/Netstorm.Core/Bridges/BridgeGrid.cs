@@ -1,6 +1,7 @@
 using Netstorm.Assets;
 using Netstorm.Core.Simulation;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 BridgeCellState, BridgePlacementProblem, BridgePlacementCheck 등 형식이 있다.
 namespace Netstorm.Core.Bridges;
 
 /// <summary>놓인 다리 칸 하나의 상태</summary>
@@ -252,6 +253,7 @@ public sealed class BridgeGrid
         {
             int x = originX + cell.Dx;
             int y = originY + cell.Dy;
+            // 칸이 연결을 가진 방향만 골라 이웃을 검사한다.
             foreach (BridgeLinks direction in Directions)
             {
                 if (!cell.Cell.Links.HasFlag(direction))
@@ -366,6 +368,7 @@ public sealed class BridgeGrid
             {
                 BridgeCellState cell = queue.Dequeue();
                 network.Add(cell);
+                // 칸이 연결을 가진 방향만 골라 이웃을 검사한다.
                 foreach (BridgeLinks direction in Directions)
                 {
                     if (!cell.Cell.Links.HasFlag(direction))
@@ -550,7 +553,7 @@ public sealed class BridgeGrid
     /// 수명을 줄인다 (원본 FUN_00421c30, <see cref="BridgeDecayRules.ReduceLife"/>). 0 이 되면 칸을 없애고,
     /// 5 이상에서 5 미만으로 내려가는 순간 보통 칸이 금 간 상태가 된다.
     /// 수명이 0 이던 칸이 곧바로 5 미만으로 맞춰질 때는 금이 가지 않는다 (원본이 "이전 수명 ≥ 5" 를 요구한다).
-    /// 없애는 경로에서는 원본처럼 수명 값을 그대로 둔다. 이 수명 이하(5)에서 칸 위 이동체가 떨어지는 처리는 아직 없다.
+    /// 없애는 경로에서는 원본처럼 수명 값을 그대로 둔다. 이 수명 이하(5)에서 칸 위 이동체가 떨어지는 것은 이 함수에서 처리하지 않는다.
     /// 표면 수 5 이상인 그래프의 단단한 칸은 수명 0 에서도 없어지지 않는다 (원본 다리 destroy 재정의 004220f0).
     /// </summary>
     /// <param name="cell">칸</param>
@@ -663,6 +666,7 @@ public sealed class BridgeGrid
         while (queue.Count > 0 && seen.Count < size)
         {
             (int x, int y) = queue.Dequeue();
+            // 네 방향을 돌며 표면이 이어지는 새 칸을 탐색 대상에 넣는다.
             foreach (BridgeLinks direction in Directions)
             {
                 (int dx, int dy) = BridgeDirections.Offset(direction);

@@ -5,7 +5,9 @@
 #include <limits>
 #include <unordered_set>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawUserSelection 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 // 선택된 하위가 없으면 그 위치에서 실패하여 선행 원본 효과를 감추지 않는다.
 template<class F> const F& Need(const F& hook) {

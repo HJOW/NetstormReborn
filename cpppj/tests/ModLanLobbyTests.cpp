@@ -40,6 +40,7 @@ struct Pair {
     std::shared_ptr<std::array<std::uint8_t,1620>> hostPlayers=std::make_shared<std::array<std::uint8_t,1620>>(),peerPlayers=std::make_shared<std::array<std::uint8_t,1620>>(); // 원문 Player9 폭의 독립 자료다.
     std::unique_ptr<LanBattleLobby> host,peer; // callback보다 뒤에 실제 소켓을 반납한다.
     std::uint32_t port=0; // 이 검사만 연 loopback 포트다.
+    // 겹치지 않는 loopback 포트를 골라 호스트와 참가자 대기실을 여는 시험 쌍이다.
     Pair(std::shared_ptr<const ModLanSnapshot> a,std::shared_ptr<const ModLanSnapshot> b,std::uint32_t hostPort=6801,std::uint32_t peerPort=6801){
         static unsigned next=49000+static_cast<unsigned>(GetTickCount64()%1000);
         for(unsigned attempt=0;attempt<4;++attempt){ // 최초 한 번/최대3회 재시도하며 Windows의 연속 예약 구간도 건너뛴다.
@@ -62,6 +63,7 @@ struct ControlServer {
     unsigned acknowledgments=0; // 잘못된 Start에 ACK가 생기는지 관찰한다.
     std::shared_ptr<const ModLanSnapshot> mods=Frozen(); // client와 같은 고정 구성을 제시한다.
     std::unique_ptr<LocalTcpTransport> tcp; // callback 관찰 값보다 먼저 소멸한다.
+    // 명단을 일부러 틀리게 보낼 수 있는 제어 서버를 실제 TCP로 연다.
     explicit ControlServer(bool badRoster):wrongRoster(badRoster){
         netstorm::o::PacketDispatchHooks hooks;hooks.now=[]{return 1U;};hooks.record=[](auto&,auto,auto){};hooks.terminate=[this](auto& connection){tcp->Close(std::bit_cast<std::int32_t>(connection.sender));};hooks.close=[](auto&){};hooks.release=[](auto&){};
         tcp=std::make_unique<LocalTcpTransport>(players,server,std::move(hooks));auto policy=std::make_shared<ModLanAdmissionPolicy>();policy->rules={false,false,true};policy->offer=[this](bool)->std::optional<ModLanOffer>{return ModLanOffer{mods->config,42,0};};tcp->SetModAdmission(std::move(policy));

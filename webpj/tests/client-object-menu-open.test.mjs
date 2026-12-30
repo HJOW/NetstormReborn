@@ -38,6 +38,7 @@ test('공통 객체 열기: Factory·사제 같은 다른 가상 표와 빈 SID 
 
 // 신전(4dcca0)·배터리(41c210)·발전기(485600) 같은 파생 본체는 공통 열기(+ac 4adb30)에서 파생 작성(openVariant)을 쓴다. 이전에는 지원하지 않아 우클릭해도 메뉴가 열리지 않았다. (2026-11-20 WB04-E1127)
 test('공통 객체 열기: 파생 본체 일곱 주소는 파생 작성을 쓴다', () => {
+    // 파생 본체 일곱 주소의 객체가 파생 작성 경로로 열리는지 확인한다.
     for (const populate of [0x0041c210, 0x00422000, 0x00462390, 0x00462550, 0x00485600, 0x0048eca0, 0x004dcca0]) {
         const vtable = table(populate, 0x004adb30); assert.ok(vtable, `슬롯 ${populate.toString(16)}`);
         const variant = scene(vtable); assert.equal(variant.opener.supports(variant.sid), true, populate.toString(16));

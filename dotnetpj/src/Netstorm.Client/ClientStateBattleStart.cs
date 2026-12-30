@@ -245,6 +245,7 @@ public static class ClientStateBattleStart
 
         // NUL도 같은 현재 블록에 한 BYTE씩 복사하며 사전 문자열 검사/전체 복사를 하지 않는다.
         int offset = 0;
+        // 패킷의 문자열을 NUL까지 현재 블록에 한 바이트씩 복사한다.
         while (true)
         {
             uint value = Read(packet.Span, 8 + offset, 1);

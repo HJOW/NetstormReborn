@@ -7,6 +7,7 @@
 // 글꼴 등록 이름이다. 같은 이름의 시스템 글꼴이 있어도 FontFace 로 등록한 파일이 우선한다.
 // netstorm.js 의 FONT_FAMILY 도 이 이름을 가장 먼저 부르므로, 등록 뒤에는 로딩·클릭 안내 화면도 같은 글꼴로 나온다. (2026-10-31 WB03-N)
 import { KOREAN_FONT_FAMILY } from '../assets/korean-font-config.js';
+// 게임 글자를 그릴 때 쓰는 글꼴 family 이름으로, 한국어 글꼴 설정 값과 같다.
 export const GLYPH_FONT_FAMILY = KOREAN_FONT_FAMILY;
 
 // 굵은 글꼴(Galmuri11-Bold)이 갖지 않는 글자의 대체 글꼴 등록 이름이다. 제공된 굵은 파일에는 일반 파일에 있는 글자 가운데 라틴 확장·그리스·키릴·가나·한자·호환 자모·일부 기호 등 8천여 자가 없다(두 파일의 cmap 대조).
@@ -89,11 +90,13 @@ export function createRegisteredGlyphRasterizer({ document, family, fallback = f
             let maxY = -1;
             // 목표 픽셀마다 배율×배율 칸의 알파 평균을 구하고, 알파가 있는 픽셀의 경계 사각형을 함께 구한다.
             for (let y = 0; y < height; y += 1) {
+                // 목표 그림의 가로 픽셀마다 확대 칸의 평균 알파를 계산한다.
                 for (let x = 0; x < width; x += 1) {
                     let sum = 0;
                     // 칸 안의 확대 픽셀 알파를 더한다.
                     for (let dy = 0; dy < scale; dy += 1) {
                         const row = (y * scale + dy) * bigWidth + x * scale;
+                        // 확대 칸의 한 행에 있는 픽셀들의 알파 값을 합산한다.
                         for (let dx = 0; dx < scale; dx += 1) sum += pixels[(row + dx) * 4 + 3];
                     }
                     const value = Math.round(sum / cell);
@@ -111,6 +114,7 @@ export function createRegisteredGlyphRasterizer({ document, family, fallback = f
             const coverage = new Uint8Array(cropWidth * cropHeight);
             // 경계 사각형 안의 평균 알파 값만 잘라 담는다.
             for (let y = 0; y < cropHeight; y += 1) {
+                // 글자 경계 사각형 한 행의 평균 알파를 잘라 낸 배열에 복사한다.
                 for (let x = 0; x < cropWidth; x += 1) coverage[y * cropWidth + x] = alpha[(minY + y) * width + (minX + x)];
             }
             return { advance, left: minX - margin, top: minY - margin, width: cropWidth, height: cropHeight, coverage };

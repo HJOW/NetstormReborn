@@ -1,6 +1,7 @@
 // 모드 관리 화면의 여섯 언어 문구와 본문 조각이다. 모드가 준 글자는 게임 명령으로 읽히지 않게 바꿔 넣는다.
 using System.Text;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ModManagementWords, ModManagementPage 형식이 있다.
 namespace Netstorm.Client.Host.Modding;
 
 /// <summary>관리 화면의 고정 문구다.</summary>

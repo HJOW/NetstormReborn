@@ -1,6 +1,7 @@
 // 원본 배치 기준점의 SID·좌표→그래프 번호 조회를 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiGraphHooks, RawAiGraph 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 그래프 조회 모듈을 담는 네임스페이스다. 2026-11-19 0.657에서 R4-5 AI 그래프용으로 추가했다.

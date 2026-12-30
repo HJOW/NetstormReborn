@@ -44,6 +44,7 @@ const GUN_EFFECTS = ['refreshRange', 'targetingMode', 'findTarget', 'startAnimat
 
 // 객체를 놓을 자리들과 지면 표본 (21, 21) 주변에만 지면 조각(owner)을 깐 장면을 만든다. 건물 발자국이 최대 8칸이라 객체는 15칸 이상 띄운다. (2026-11-15 WB04-E561)
 const SPOTS = Object.freeze([[21, 21], [25, 25], [40, 40], [55, 55], [45, 25], [25, 45], [45, 45]]);
+// 표본 자리에 지면 조각을 깐 자산 장면을 만든다.
 function grounded(options = {}, owner = 2) {
     const scene = new AssetScene(options);
     scene.patches(SPOTS, owner);
@@ -83,6 +84,7 @@ function gunEffects(holder, results = {}) {
 test('RawCampaignAssetBindings: 구성 불일치는 권한·Bridge TYPE·시각 어느 공유 상태도 쓰기 전에 거부한다', () => {
     const scene = new AssetScene({ bind: false });
     const other = new AssetScene({ bind: false });
+    // 바인딩하지 않은 장면의 상태가 그대로인지 확인하는 함수이다.
     const untouched = () => {
         assert.equal(scene.assets.sharedAuthority, null);
         assert.equal(scene.gunState.sharedAuthority, null);
@@ -374,6 +376,7 @@ test('RawCampaignAssetBindings: 총 훅이 표적 감시·Animation Form 중지�
     assert.match(cleared.at(-1), /^gun:013a/u);
     const removed = cleared.filter((item) => item.startsWith('delete:transmit:'));
     assert.equal(removed.length, 2);
+    // 삭제된 송신 항목마다 상태 값이 8인지 확인한다.
     for (const item of removed) assert.equal(item.split(':')[3], '8');
     // 장기 TYPE 을 바꾸면 그 번호의 Form 을 Animation 으로 본다(35/36 상수 사본이 아니다).
     const custom = core.processes.attach(new SquidProcess(), 37, cannon, 0x50);
@@ -479,6 +482,7 @@ test('RawCampaignAssetBindings: 고르지 않은 총 효과는 그 효과가 호
         const cannon = scene.pop(SUN_CANNON, 25, 25, 3, 1);
         const target = scene.pop(RESIDENCE, 40, 40, 3, 2);
         const fields = gunOf(scene, cannon).fields;
+        // 지정한 조준 동작을 실행하는 함수이다.
         const act = () => {
             if (name === 'targetingMode' || name === 'findTarget') {
                 scene.bindings.gun.frame(fields);
@@ -658,6 +662,7 @@ test('RawCampaignAssetBindings: 섬 번호 getter 가 표면 genus·다리·지�
         view.setFloat32(14, x, true);
         view.setFloat32(18, y, true);
     };
+    // 객체를 옮긴 뒤 처리해 요청된 값을 돌려주는 함수이다.
     const ask = (x, y) => {
         move(x, y);
         requests.length = 0;

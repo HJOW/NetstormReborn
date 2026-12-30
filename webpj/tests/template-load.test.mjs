@@ -15,7 +15,9 @@ import { readSnartName } from '../www/core/raw-snart.js';
 function get(bytes, at) {
     return (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)) >>> 0;
 }
+// bytes 의 at 위치에 32비트 값을 little endian 으로 쓴다.
 function put(bytes, at, value) {
+    // DWORD 를 하위 바이트부터 4개로 나눠 쓴다.
     for (let index = 0; index < 4; index += 1) bytes[at + index] = (value >>> (8 * index)) & 255;
 }
 
@@ -256,6 +258,7 @@ test('Template Load: NULL 포인터·미선택 효과 경계와 헤더 크기 �
         fileName: () => { called.push('N'); return 'x'; }, sameName: () => { called.push('S'); return true; }, allocate: () => { called.push('A'); return 1; },
         construct: () => { called.push('C'); return 1; }, readOnly: () => { called.push('R'); return false; }, readFile: () => { called.push('F'); return true; },
     };
+    // 헤더 크기가 20바이트가 아니면 적재를 거부하는지 확인한다.
     for (const size of [0, 19, 21]) assert.ok(throws(() => loadTemplateFile(new Uint8Array(size), 'x', full)), `헤더 ${size}`);
     assert.deepEqual(called, []);
     // NULL 할당은 생성자를 부르지 않고 0 포인터로 이름 조회·판정·읽기를 이어가며, 실패해도 소멸할 포인터가 없다.

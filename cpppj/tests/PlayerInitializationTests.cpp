@@ -14,6 +14,7 @@
 #include <string_view>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: InitStop, InitNull, InitScene.
 namespace {
 using namespace netstorm::o;
 using namespace netstorm::client;
@@ -213,6 +214,7 @@ TEST_CASE(PlayerInitialization_CoreDetachCacheBeforeReleaseAndNewAliasAfterAlloc
     CHECK(std::all_of(core.Current().begin(),core.Current().end(),[](auto byte) { return byte==0; }) && std::equal(previous.begin(),previous.end(),core.Cached().begin()));
 }
 
+// 이 파일 안에서만 쓰는 도우미다: CdInitializationScene.
 namespace {
 // CD 원문의 세 격리 Player 물리와 현재 장치 효과만 제공한다. 동맹 계산/Chat/통신은 실행하지 않는다.
 struct CdInitializationScene {
@@ -222,6 +224,7 @@ struct CdInitializationScene {
     bool nullMalloc{},shortMemory{},changeFree{},changeNew{}; // NULL/짧은 물리와 장치 복귀 뒤 현재 주소 변경의 명시 입력이다.
     std::uint32_t stopNew{},nullNew{}; // 지정된 실제 new 진입에서 외부 예외 또는NULL 반환을 공급한다.
     std::vector<std::string> trace; // 현재 base 조회/쓰기와 선택된 장치의 실제 순서다.
+    // 세 블록을 0xA5로 채우고 플레이어별 factory 주소를 NULL과 섞어 입력한다.
     CdInitializationScene() {
         for (std::size_t block=0;block<blocks.size();++block) { // 부모 결과와 무관한 기존 BYTE와 factory 주소만 입력한다.
             blocks[block].fill(0xa5);

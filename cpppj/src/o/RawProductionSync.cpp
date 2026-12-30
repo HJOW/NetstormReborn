@@ -8,7 +8,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawProductionSync 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Count, Power 등.
 namespace {
 constexpr std::size_t kCount=0x14c,kFlags=20,kKind=18; // 현재 Deck개수/내용물flags·kind의 실제 위치다.
 // 비정렬 원문의 필요한 폭만 읽는다.

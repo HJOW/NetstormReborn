@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawMissionGuide 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 미연결 가상 단계/해제를 정상 시작으로 간주하지 않는다.
 RawMissionGuide::RawMissionGuide(OriginalEdition edition,MissionGuideHooks hooks):hooks_(std::move(hooks)) {

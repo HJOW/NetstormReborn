@@ -6,6 +6,7 @@
 #include <span>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BridgeLifeChange, BridgeDecayMode, BridgeDecayState 등 형식이 있다.
 namespace netstorm::o {
 class SurfaceFinder;
 // 원본 Squid +0xc의 3~6비트가 다리 수명이다. 정상 범위는 0~7이다.
@@ -68,6 +69,7 @@ struct BridgeDecayEvent {
     // flags: 동작을 선택하는 플래그 비트.
     std::uint32_t flags{};
 };
+// 다리 붕괴 처리의 결과 종류를 나타낸다.
 enum class BridgeDecayOutcome {
     InvalidGraph, // 그래프 번호 254: 원본은 NULL 레코드를 읽어 예외가 나고 스캔의 catch가 삼킨다(실행 검증 없음).
     SmallGraph, // 표면 수 5 미만: 그 칸을 destroy(0) 한다.

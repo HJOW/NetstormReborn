@@ -3,6 +3,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostAmbientSoundTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 미션 주변음의 실제 재생 전달과 원문 종류별 요청을 검증한다.

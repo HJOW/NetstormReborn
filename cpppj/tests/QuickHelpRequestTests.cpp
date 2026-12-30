@@ -4,6 +4,7 @@
 #include "client/QuickHelpRequest.h"
 using namespace netstorm::client;
 using namespace netstorm::test::gumpraw;
+// 이 파일 안에서만 쓰는 도우미다: RequestScene.
 namespace {
 // 명시 조회/창·장치 효과만 공급하며 주제 선택·부착 판단은 제품 코드에 맡긴다.
 struct RequestScene {

@@ -6,6 +6,7 @@
 #include <span>
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ChatChannelCall, RawChatChannels 형식이 있다.
 namespace netstorm::client {
 void SanitizePlayerName(std::uint32_t subscriber,std::span<std::uint8_t> name); //0042b0e0의 금지문자/NUL 제자리 정제와 Cheat<하위BYTE> 대체다. Chat은40BYTE, CS 생성은 같은 기록의 남은 실제 물리를 빌린다.
 // 원본 하위 몸체 진입을 검사에서 관찰한다. 게임 계산이나 이름 정제를 대체하지 않는다.

@@ -1,3 +1,4 @@
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 SaveFortDialogContext 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>Save as 확인의 시나리오 전용 분기와 파일 실패 안내를 묶는 실제 문맥이다.

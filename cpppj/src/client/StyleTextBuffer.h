@@ -2,6 +2,7 @@
 #pragma once
 #include "client/StyleText.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 StyleTextBufferLine, StyleTextBufferState, StyleTextBufferHooks 등 형식이 있다.
 namespace netstorm::client {
 // 기존 그림 조각 처리기다. 버퍼는 이 처리기와 같은 공통 조각/파생 저장소를 사용한다.
 class Markup;

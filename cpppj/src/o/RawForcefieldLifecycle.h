@@ -7,6 +7,7 @@
 #include "o/SquidProcess.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ForcefieldPostPopHooks, RawForcefieldPostPop, ForcefieldRegularState 등 형식이 있다.
 namespace netstorm::o {
 // 보호막이 사용하는 실제 타입/가상 표와 두 Regular 사건 번호다. 주소는 실행하지 않는다.
 inline constexpr std::uint8_t kForcefieldType=167;

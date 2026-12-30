@@ -58,7 +58,7 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.Equal(previous, scene.Screen.Clip);
     }
 
-    /// <summary>실제 공장 생성자 뒤 독립 건설 상태/HP/좌표를 지정한다. 게임 규칙 요청은 후속 단위다.</summary>
+    /// <summary>실제 공장 생성자 뒤 독립 건설 상태/HP/좌표를 지정한다.</summary>
     private static int ConstructionParent(BurningContext scene)
     {
         HostSession session = scene.Session; int parent = session.BuildPlayerWorldHooks().Create!(85, 2);

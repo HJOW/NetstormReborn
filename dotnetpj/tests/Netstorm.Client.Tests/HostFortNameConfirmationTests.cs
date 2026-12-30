@@ -9,6 +9,7 @@ using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
 using static Netstorm.Client.Tests.TemplateStorageTestSupport;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostFortNameConfirmationTests, HostScene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>
@@ -109,6 +110,7 @@ public sealed class HostFortNameConfirmationTests
         EditorFiles work = scene.Editor.Workspace.Files;
         CampaignTemplateStorage storage = new();
         ClientFortGlobals names = new();
+        // 다른 이름 저장 시험에서 쓰는 소유자 번호다.
         const uint owner = 1;
         byte[] original = RealFortBytes("TEST01");
         string oldPath = work.Prepare("Before", original);

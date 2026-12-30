@@ -1,3 +1,4 @@
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HelpDocumentTests 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>도움말의 실제 원문·내부 링크·그림·방문 기록을 검증한다.</summary>

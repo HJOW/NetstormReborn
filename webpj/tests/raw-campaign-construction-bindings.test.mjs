@@ -49,6 +49,7 @@ const forbidden = (name) => () => { throw new Error(`보호 받침/간헐천 검
 
 // 보호 자료의 실제 TYPE 188·프레임 코드·사제 배치 자료 묶음이다. 한 번만 읽는다. (2026-11-15 WB04-E562)
 let inputCache = null;
+// 실제 자산에서 TYPE 기록과 사제 배치 자료를 한 번만 만들어 돌려준다.
 function inputs() {
     if (inputCache) return inputCache;
     const capture = realCaptureAssets();
@@ -60,6 +61,7 @@ function inputs() {
 
 // 장치 없이 실제 보호 자산/공간/후처리/삭제/송신 분배를 구성한다(cpppj ProtectedConstructionScene). 부모 로그인/미션 진행 검사는 별도다. (2026-11-15 WB04-E562)
 class ProtectedConstructionScene {
+    // 보호 자산으로 공간, 후처리, 삭제, 송신까지 갖춘 건설 장면을 만든다.
     constructor(options = {}) {
         const { metadata, types } = inputs();
         this.metadata = metadata;
@@ -258,6 +260,7 @@ test('RawCampaignConstructionBindings: 보호 noIsland 받침 확정이 서버 S
     assert.ok((core.pool.slot(preview)[11] & 1) !== 0 && core.pool.freeCount < before);
     // 실제 wire 의 각 서버 SID 가 같은 살아 있는 raw 표면/spot/공통 장부에 등록되어야 한다.
     const entries = core.hash.entries(0);
+    // 패킷에 담긴 SID마다 살아 있는 표면으로 등록됐는지 확인한다.
     for (let index = 0; index < bytes[26]; index += 1) {
         const sid = get(bytes, 27 + index * 2, 2);
         const raw = core.pool.slot(sid);
@@ -306,6 +309,7 @@ test('RawCampaignConstructionBindings: 로컬 간헐천이 현재 Player·실제
     assert.deepEqual([scene.reward.geyserPool, scene.state.geyser.resourcePool, scene.construction.lastPacket().length], [14000, 0, 45]);
     // 두 목록은 같은 실제 SID 를 가리키지만 count/저장소는 서로 독립적이다.
     const all = scene.assetState.geysers.entries.slice(0, scene.assetState.geysers.count);
+    // 최근 목록의 간헐천이 타입·수량·상태가 맞고 전체 목록에도 있는지 확인한다.
     for (const sid of scene.recent.entries.slice(0, scene.recent.count)) {
         const raw = core.pool.slot(sid);
         assert.deepEqual([raw[10], get(raw, 12, 2), raw[11] & 15], [GEYSER, 2000, 0]);
@@ -334,6 +338,7 @@ test('RawCampaignConstructionBindings: 구성 불일치는 첫 생성 전에 거
     assert.throws(() => scene.make({ source: { ...runtime, core: { ...runtime.core, hash: other.core.hash } } }), identity);
     assert.throws(() => scene.make({ source: { ...runtime, core: { ...runtime.core, types: scene.core.types.slice() } } }), identity);
     assert.throws(() => scene.make({ source: { ...runtime, core: { ...runtime.core, spots: scene.core.spots.slice() } } }), identity);
+    // create, pop, destroy 중 하나가 없으면 구성이 거부되는지 확인한다.
     for (const name of ['create', 'pop', 'destroy']) assert.throws(() => scene.make({ source: { ...runtime, [name]: null } }), identity, name);
     assert.throws(() => scene.make({ broadcast: null }), identity);
     // 월드/모드/목록/서비스 계약.
@@ -349,6 +354,7 @@ test('RawCampaignConstructionBindings: 구성 불일치는 첫 생성 전에 거
     short.entries.length = 4;
     assert.throws(() => scene.make({ recent: short }), contract);
     assert.throws(() => scene.make({ bounds: makePlayerGeyserBoundsState(other.core.ownerMode, scene.source) }), contract);
+    // 필수 효과 함수가 하나라도 없으면 계약 오류가 나는지 확인한다.
     for (const name of ['configInt', 'wallSeconds', 'refresh', 'negativeQuantity', 'boundsAssertion']) {
         assert.throws(() => scene.make({ effects: { ...scene.effects, [name]: undefined } }), contract, name);
     }
@@ -439,6 +445,7 @@ test('RawCampaignConstructionBindings: validateState 가 현재 전역 불일치
     state.place.noIslandType = 188;
     core.bridgeState.noIslandType = 188;
     state.geyser.noIslandType = 188;
+    // 세 상태의 패턴 타입 목록에 다른 섬 없음 타입 번호를 넣는다.
     for (const each of [state.confirm, state.clear, state.place]) each.patternTypes = [107, 82, 94, 188, 131, 129, 140, 142];
     assert.throws(() => scene.construction.confirm(confirmRequest(188, 100, 100)), mismatch);
     // 다이스 genus 는 flags2 의 0x400000 뿐이고 미복원 flags1 은 0x8010 뿐이다: 이웃 비트는 불일치가 아니다.
@@ -447,6 +454,7 @@ test('RawCampaignConstructionBindings: validateState 가 현재 전역 불일치
     state.place.noIslandType = 157;
     core.bridgeState.noIslandType = 157;
     state.geyser.noIslandType = 157;
+    // 패턴 타입 목록의 섬 없음 번호를 157로 맞춘다.
     for (const each of [state.confirm, state.clear, state.place]) each.patternTypes = [107, 82, 94, 157, 131, 129, 140, 142];
     scene.construction.refund(NO_ISLAND, 1);
     core.types[NO_ISLAND].flags2 &= ~1;
@@ -455,7 +463,9 @@ test('RawCampaignConstructionBindings: validateState 가 현재 전역 불일치
     state.place.noIslandType = 157;
     core.bridgeState.noIslandType = 157;
     state.geyser.noIslandType = 157;
+    // 패턴 타입 목록의 섬 없음 번호를 157로 맞춘다.
     for (const each of [state.confirm, state.clear, state.place]) each.patternTypes = [107, 82, 94, 157, 131, 129, 140, 142];
+    // 세 상태의 권한 표시를 모두 끈다.
     for (const each of [state.place, state.clear, state.notice]) each.authority = false;
     state.geyser.boss = false;
     scene.construction.generateLocalGeysers();
@@ -574,9 +584,11 @@ test('RawCampaignConstructionBindings: register 가 0x3e 수신과 0x3f 통지�
     assert.deepEqual([coordinates.getFloat32(5, true), coordinates.getFloat32(9, true)], [100, 100]);
     coordinates.setFloat32(5, 130, true);
     coordinates.setFloat32(9, 130, true);
+    // 새로 만든 객체마다 준비 비트가 켜져 있는지 확인한다.
     for (const sid of fresh) assert.equal(core.pool.slot(sid)[11] & 4, 4);
     dispatch.invokeDirect(0x3f, 9, null, wire);
     assert.deepEqual(prepared, [0]);
+    // 명령 처리 뒤 새 객체들의 상태 하위 비트가 지워졌는지 확인한다.
     for (const sid of fresh) assert.equal(core.pool.slot(sid)[11] & 15, 0);
     // 0x3e 일반 수신기도 같은 준비 장치를 거쳐 실제 command 본문으로 들어간다(로컬 Player 요청은 MayPlace 경계에서 거부).
     const packet = new Uint8Array(25);
@@ -598,6 +610,7 @@ test('RawCampaignConstructionBindings: register 가 0x3e 수신과 0x3f 통지�
     new DataView(again.buffer).setFloat32(5, 130, true);
     new DataView(again.buffer).setFloat32(9, 130, true);
     second.invokeDirect(0x3f, 9, null, again);
+    // 배치된 객체들의 상태 하위 비트가 모두 0인지 확인한다.
     for (const sid of placed) assert.equal(plain.core.pool.slot(sid)[11] & 15, 0);
 });
 
@@ -635,6 +648,7 @@ test('RawCampaignConstructionBindings: 표면/받침의 Pre/Post 삭제는 표�
     // Pre/Post 는 표면 수명이 맡고 그 밖의 효과(전송 등)만 fallback 훅이 본다.
     const effects = [];
     const lifetime = scene.construction.destroyHooks({ selected: () => 0, emit: (event) => { effects.push([event.effect, event.sid]); } });
+    // 표면·받침 타입마다 가상 표를 확인하고 삭제가 표면 수명으로 가는지 확인한다.
     for (const [type, table] of [[NO_ISLAND, NO_ISLAND_VTABLE], [ISLAND, ISLAND_VTABLE], [STALAG, STALAG_VTABLE], [STUMP, BASE_VTABLE]]) {
         const sid = scene.world.create(type, 0);
         assert.equal(get(core.pool.slot(sid), 0), table, `TYPE ${type}`);
@@ -647,6 +661,7 @@ test('RawCampaignConstructionBindings: 표면/받침의 Pre/Post 삭제는 표�
     assert.equal(calls.length, 1);
     // 어긋난 조합은 모두 fallback 이다: 다른 TYPE 의 같은 가상 표(빈 간헐천 84·지면 97 의 공통 표), 같은 TYPE 의 다른 가상 표, 상위 BYTE 만 다른 가상 표.
     const mismatched = [];
+    // 타입과 가상 표가 어긋난 조합들은 fallback으로 분배되는지 확인한다.
     for (const [type, table] of [[84, null], [97, null], [STUMP, NO_ISLAND_VTABLE], [ISLAND, STALAG_VTABLE], [STALAG, ISLAND_VTABLE], [NO_ISLAND, BASE_VTABLE], [NO_ISLAND, 0x80506f08], [ISLAND, 0x00516d98],
         [STALAG, 0x00506f50]]) {
         const sid = scene.world.create(type, 0);

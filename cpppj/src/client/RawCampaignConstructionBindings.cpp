@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignConstructionBindings 형식이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: ConstructionMissing, ConstructionVtable, ConstructionBroadcast 등.
 namespace {
 constexpr std::uint32_t kNoIslandUnsupportedFlags=0x8010,kDaisGenus=0x400000; // HP/운반/데이스는 일반 건설의 미복원 분기를 요구한다.
 constexpr std::size_t kPacketBytes=512,kRecentMinimum=5,kPlayerBytes=9*0xb4; // 실제 임시 패킷/최근 목록/Player9의 물리 크기다.

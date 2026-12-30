@@ -4,6 +4,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ClientHostGame 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 실제 메타 Session·입력·음향·선택·카메라를 빌리는 Game 소유 바인딩이다.

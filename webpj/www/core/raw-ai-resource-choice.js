@@ -28,6 +28,7 @@ function read(bytes, at) {
 // 현재 지정 DWORD 만 바꾸고 주변 본체·여유 원문을 보존한다. (2026-11-09 WB04-E175)
 function put(bytes, at, value) {
     if (at < 0 || at > bytes.length || bytes.length - at < 4) throw new RangeError('AI 자원 선택 쓰기 범위');
+    // value 의 4바이트를 낮은 자리부터 bytes 의 at 위치에 저장한다.
     for (let index = 0; index < 4; index += 1) bytes[at + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -55,10 +56,15 @@ function need(hook) {
 
 // 간헐천 선택/귀환/포획 대기·끊긴 간헐천 처리기이다. (2026-11-09 WB04-E175)
 export class RawAiResourceChoice {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 어느 Graph 에도 속하지 않음을 뜻하는 번호를 돌려주는 값이다.
     #invalidGraph;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 생성은 현재 원문을 읽거나 어떤 게임 효과도 발생시키지 않는다. (2026-11-09 WB04-E175)

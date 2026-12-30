@@ -3,6 +3,7 @@
 // 0.937에서 R4-6 전송·수신 묶음용으로 추가됐다.
 using System.Globalization;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 ClientMetaVersionHooks, ClientMetaVersion 형식이 있다.
 namespace Netstorm.Client;
 
 // 004b4160 버전 차이 확인의 실제 외부 장치다.

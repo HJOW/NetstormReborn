@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestPostPop 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 원문00492240은 범위 밖을 진단한 뒤 쓰기를 생략하며9DWORD 중 지정한1..8 한칸만 바꾼다.
 void ResetPriestOwnerState(std::array<std::uint32_t,kPlayerCount+1>& states,std::uint32_t player,const std::function<void(std::uint32_t)>& assertion) {
@@ -14,6 +15,7 @@ void ResetPriestOwnerState(std::array<std::uint32_t,kPlayerCount+1>& states,std:
 }
 // 후반 조합의 풀 혼합 검사를 위해 읽기 전용 참조를 반환한다.
 const SidPool& RawPriestPostPop::Pool() const { return pool_; }
+// 이 파일 안에서만 쓰는 도우미다: Vtable, AddUnique, AppendUniquePriest 등.
 namespace {
 // 판본 공통 raw 필드 위치와 원본 회복 분모/배율이다. 배율은 두 PE에서 float 50.0이다.
 constexpr std::size_t kType=10,kOriginalOwner=12;

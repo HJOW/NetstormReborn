@@ -20,19 +20,29 @@ const mode = options.includes('--easu') ? '--easu' : null, software = options.in
 const size = options.find(value => /^--size=\d+x\d+$/u.test(value)) ?? '--size=3840x2160';
 const [width, height] = size.slice(7).split('x').map(Number);
 if (options.some(value => !['--easu', '--software', size].includes(value)) || ![width, height].every(value => Number.isSafeInteger(value) && value >= 1 && value <= 8192)) throw new Error('알 수 없거나 잘못된 검사 옵션입니다.');
+// 결과를 저장할 폴더의 절대 경로다.
 const output = path.resolve(outputArgument);
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.');
 fs.mkdirSync(output, { recursive: true });
+// 비교 입력 화면을 base64로 읽는다.
 const menu = fs.readFileSync(path.resolve(input)).toString('base64');
+// C++ 기준 화면을 base64로 읽는다.
 const cpp = fs.readFileSync(path.resolve(reference)).toString('base64');
+// WebGL FSR 업스케일러의 소스 글이다.
 const source = fs.readFileSync(path.join(root, 'src/platform/fsr-upscaler.js'), 'utf8');
+// 생성된 FSR 셰이더 헤더 파일 내용이다.
 const headers = fs.readFileSync(path.join(root, 'src/platform/fsr-headers.generated.js'));
+// 셰이더에서 표본 좌표를 내림하는 식이며 후보값을 끼워 넣을 자리를 찾는 데 쓴다.
 const marker = 'floor(p*vec2(s)-0.5)';
 assert.equal(source.split(marker).length, 2);
+// RCAS 선명화 호출 문장이며 EASU만 볼 때 이 문장을 바꿔 끼운다.
 const sharpen = 'FsrRcasF(result.r,result.g,result.b,uvec2(uint(gl_FragCoord.x),uint(outputSize.y-gl_FragCoord.y)),c);';
 assert.equal(source.split(sharpen).length, 2);
+// --easu 모드면 선명화를 건너뛰고 EASU 결과를 그대로 읽는 셰이더 소스를 만든다.
 const candidateSource = mode === '--easu' ? source.replace(sharpen, 'result=fetchTop(ivec2(int(gl_FragCoord.x),int(outputSize.y-gl_FragCoord.y))).rgb;') : source;
+// 표본 좌표에 더해 볼 보정값 후보들이며 대조용 큰 값도 포함한다.
 const variants = mode === '--easu' ? { original: '0.0', sensitivity_control: '0.55' } : { original: '0.0', plus_small: '0.0001', minus_small: '-0.0001', plus_half256: '0.001953125', minus_half256: '-0.001953125', sensitivity_control: '0.55' };
+// 오류와 후보별 결과를 모으는 보고서, 로컬 서버와 앱 참조다.
 const report = { errors: [], outputSize: [width, height], software, variants: null }; let server, application;
 try {
     server = http.createServer((request, response) => {
@@ -46,8 +56,10 @@ try {
     });
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     application = await electron.launch({ executablePath: require('electron'), args: [root, ...(software ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : [])], env: { ...process.env, NETSTORM_USER_DATA: path.join(output, 'UserData') }, timeout: 60000 });
+    // 새 창이 열리는 것을 놓치지 않도록 창 이벤트 대기를 먼저 건다.
     const pending = application.waitForEvent('window');
     await application.evaluate(({ BrowserWindow }, url) => { const window = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } }); window.loadURL(url); }, `http://127.0.0.1:${server.address().port}/`);
+    // 숨김 창의 페이지를 받아 로딩을 기다리고 오류를 보고서에 모은다.
     const page = await pending; await page.waitForLoadState('load'); page.on('pageerror', error => report.errors.push(error.stack ?? error.message));
     report.variants = await page.evaluate(async ({ menuBase64, cppBase64, names, width, height }) => {
         const image = new Image(); image.src = 'data:image/png;base64,' + menuBase64; await image.decode();

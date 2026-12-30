@@ -40,11 +40,14 @@ def run(stage, args):
     return good, state, round(time.time() - begin), [line for line in text.split('\n') if 'xception' in line or '실행 오류' in line][:3]
 
 
+# 출력 폴더와 패배 확인 여부, 언어, 스테이지, 프레임 시간을 받는 인자 해석기이다.
 parser = argparse.ArgumentParser(); parser.add_argument('out'); parser.add_argument('--lose', action='store_true'); parser.add_argument('--lang', default='korean')
 parser.add_argument('--button', default='미션 시작'); parser.add_argument('--stages', default='1,2,3,4,5,6'); parser.add_argument('--frame-ms', type=int, default=100)
+# 인자를 해석하고 실패 수를 0으로 두며 출력을 UTF-8로 바꾼다.
 args = parser.parse_args(); failed = 0; sys.stdout.reconfigure(encoding='utf-8')
 # 고른 스테이지를 차례로 돌린다.
 for number in map(int, args.stages.split(',')):
+    # 스테이지 하나를 실행해 통과 여부와 상태, 걸린 시간, 오류를 받고 실패를 센다.
     good, state, seconds, errors = run(number, args); failed += not good
     print(f'{"통과" if good else "실패"} KeepIsland{number} {" ".join(state)} ({seconds}초) {errors or ""}', flush=True)
 raise SystemExit(failed != 0)

@@ -3,6 +3,7 @@ using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 SessionData 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>게임 세션 테스트용 도우미: 원본 미션·맵에서 세션을 만들고, 조건에 맞는 칸을 찾는다.</summary>

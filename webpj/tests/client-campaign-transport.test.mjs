@@ -24,6 +24,7 @@ function packetOf(size, fields = [], fill = 0) {
     const bytes = new Uint8Array(size).fill(fill);
     // 필드마다 낮은 BYTE 부터 쓴다.
     for (const [offset, value, width] of fields) {
+        // 값의 낮은 바이트부터 지정 폭만큼 패킷에 쓴다.
         for (let byte = 0; byte < width; byte += 1) bytes[offset + byte] = Math.floor(value / 2 ** (8 * byte)) & 0xff;
     }
     return bytes;
@@ -43,6 +44,7 @@ function recorder() {
 // 수신 방향(sending=0)은 필드를 읽기 전에 복귀하므로 진단도 길이 쓰기도 없다(범위 밖 버퍼여도 읽지 않는다).
 test('Client 기본 관찰기: 수신 방향은 아무 것도 읽거나 쓰지 않는다', () => {
     const device = recorder();
+    // 여러 종류의 수신 방향 패킷이 바뀌지 않는지 확인한다.
     for (const type of [0x0b, 0x0c, 0x55, 0x56, 0x57, 0x16, 0x1c, 0x85, 0x7b]) {
         const packet = packetOf(4, [], 0xff);
         observeClientPacketDefault(type, packet, 0, device.assertion);
@@ -63,6 +65,7 @@ test('Client 기본 관찰기: 송신 길이 필드와 상수', () => {
         [0x1c, packetOf(60, [[45, 20, 1]]), 66],
         [0x85, packetOf(16, [[5, 300, 2]]), 307],
     ];
+    // 종류마다 송신 관찰 뒤 선언 길이가 기대값인지 확인한다.
     for (const [type, packet, expected] of cases) {
         observeClientPacketDefault(type, packet, 1, device.assertion);
         assert.equal(declared(packet), expected, `종류 0x${type.toString(16)}`);
@@ -99,6 +102,7 @@ test('Client 기본 관찰기: -1 센티넬 진단과 복귀 뒤 현재 필드 �
         [0x85, [[5, 0xffff, 2]], 'dataLen != (unsigned short)-1', 0xa2c, 0xffff + 7],
         [0x7b, [[9, 0xff, 1]], 'addrLen != (char)-1', 0xba8, -1 + 10],
     ];
+    // 잘못된 필드를 가진 패킷이 원문 식과 줄 번호의 진단을 내는지 확인한다.
     for (const [type, fields, expression, line, length] of expected) {
         const device = recorder();
         const packet = packetOf(64, fields);
@@ -208,6 +212,7 @@ test('Client 기본 등록 표: 설치된 version/policy/길이/관찰기/수신
     const { client } = makeClient();
     const dispatch = new RawPacketDispatch({ now: () => 1, record: () => {}, terminate: () => {}, close: () => {}, release: () => {} });
     installClientPacketDefaults(client, dispatch);
+    // 기본 등록 표의 항목마다 버전·길이·관찰기 종류가 맞는지 확인한다.
     for (const entry of CLIENT_PACKET_DEFAULTS) {
         const registration = dispatch.registration(entry.type);
         assert.deepEqual([registration.version, registration.mismatch, registration.length], [1, 0, entry.length], `종류 0x${entry.type.toString(16)}`);
@@ -225,6 +230,7 @@ test('Client 기본 등록 표: 설치된 version/policy/길이/관찰기/수신
     for (const [type, version, length] of [[0x0b, 1, 0xffff], [0x32, 1, 32], [0x7b, 1, 0xffff], [0x3f, 1, 0xffff], [0x30, 1, 0xffff], [0x7a, 1, 0xffff], [0x5f, 1, 0xffff], [0x7d, 1, 0xffff]]) {
         assert.deepEqual([dispatch.registration(type).version, dispatch.registration(type).length], [version, length], `종류 0x${type.toString(16)}`);
     }
+    // 지정 종류들에 패킷 관찰기가 등록됐는지 확인한다.
     for (const type of [0x2a, 0x2b, 0x67, 0x81]) assert.equal(typeof dispatch.registration(type).packetObserver, 'function');
     assert.equal(typeof dispatch.registration(0x32).observer, 'function');
     assert.equal(typeof dispatch.registration(0x32).receive, 'function');
@@ -261,6 +267,7 @@ test('Client 기본 등록 표: 41h 현재 Chat 수신과 대여 반납', () => 
     const scene = makeScene(), transport = makeClientCampaignTransport(scene.client, CompositeTransportRole.InternalMission, scene.world), dispatch = transport.dispatch;
     scene.registry.address = (sender) => { assert.equal(sender, 9); return new Uint8Array(20); };
     scene.state.battle = true; const received = [];
+    // 수신 시험에 쓰는 0x41 채팅 패킷을 만든다.
     const makePacket = () => {
         const packet = packetOf(35, [[0, 1, 1], [1, 0x41, 1], [2, 4, 2], [5, 1, 1], [6, 100, 4], [10, 7, 2], [12, 9, 2], [14, 1, 1], [31, 100, 4]]);
         packet.set(Buffer.from('Local\0\0'), 15); packet.set(Buffer.from('032hello\n'), 22); return packet;
@@ -359,6 +366,7 @@ test('Client 기본 등록 표: 0x32 현재 설정 수신기', () => {
     const dispatch = new RawPacketDispatch({ now: () => 1, record: () => {}, terminate: () => {}, close: () => {}, release: () => {} });
     installClientPacketDefaults(client, dispatch);
     const packet = new Uint8Array(32);
+    // 패킷에 설정값 일곱 DWORD 를 차례로 쓴다.
     for (let index = 0; index < 7; index += 1) new DataView(packet.buffer).setUint32(4 + index * 4, 0x100 + index, true);
     dispatch.registration(0x32).receive(0, null, packet);
     assert.deepEqual([...settings], [0x100, 0x101, 0x102, 0x103, 0x104, 0x105, 0x106]);
@@ -401,6 +409,7 @@ test('Client 기본 등록 표: 미션 송신 관찰기만 설치', () => {
     const { client } = makeClient();
     const dispatch = new RawPacketDispatch({ now: () => 1, record: () => {}, terminate: () => {}, close: () => {}, release: () => {} });
     installClientMissionSendObservers(client, dispatch);
+    // 미션 송신 관찰 종류는 관찰기만 있고 수신기가 없는지 확인한다.
     for (const type of [0x2a, 0x2b, 0x67, 0x81]) {
         const registration = dispatch.registration(type);
         assert.equal(typeof registration.packetObserver, 'function');

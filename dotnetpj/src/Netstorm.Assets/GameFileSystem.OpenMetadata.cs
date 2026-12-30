@@ -15,6 +15,7 @@ public sealed partial class GameFileSystem
         string key = RawArchiveKey(name.Span); int start = secondary ? _primaryArchiveCount : 0, end = secondary ? Archives.Count : _primaryArchiveCount;
         // 등록 순서의 같은 BYTE 이름만 확인하고 익명 메모리 TAFF도 metadata로 유지한다.
         for (int index = start; index < end; index++)
+            // 지정한 범위의 아카이브 항목을 훑어 같은 바이트 키의 이름이 있는지 확인한다.
             foreach (TaffEntry entry in Archives[index].Entries)
                 if (RawArchiveKey(Encoding.Latin1.GetBytes(entry.Name)) == key) return true;
         return false;

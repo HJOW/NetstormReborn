@@ -2,6 +2,7 @@ using Netstorm.Assets;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 EditorFilesDeviceTests, CurrentFort 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>
@@ -223,6 +224,7 @@ public sealed class EditorFilesDeviceTests
         Assert.Equal(work + "-state", sibling.RootPath); Assert.False(Directory.Exists(sibling.RootPath));
         sibling.WriteAtomic("catalog-v1.dat", [1]); Assert.Equal(new byte[] { 1 }, File.ReadAllBytes(Path.Combine(sibling.RootPath, "catalog-v1.dat")));
         Assert.ThrowsAny<Exception>(() => sibling.Write(Path.Combine(work, "d", "a.fort"), [])); Assert.ThrowsAny<Exception>(() => sibling.Write(Path.Combine(Protected(temp), "a.fort"), []));
+        // 잘못된 형제 폴더 이름이 모두 거부되는지 확인한다.
         foreach (string suffix in new[] { "", ".x", "a/b", "a\\b", "a:b", "a*b", "a\0b" }) Assert.ThrowsAny<Exception>(() => files.SiblingNamespace(suffix));
         // 형제 이름이 링크로 다른 위치에 매핑되면 거부한다.
         string outside = Path.Combine(temp.Root, "outside"); Directory.CreateDirectory(outside);

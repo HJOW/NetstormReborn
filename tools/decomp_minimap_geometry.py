@@ -179,6 +179,7 @@ def cases():
     for scrolling in (0,1):  # 재생성 억제와 Idle 진단의 별도 의미를 관측한다.
         for operation in ('rebuild','idle','move'):rows.append(dict(base,name=f'scrolling-{operation}-{scrolling}',operation=operation,scrolling=scrolling,cropX=23,cropY=17))  # Move는 scrolling과 무관하게 같은 합산을 수행한다.
     for left,top,right,bottom,pixelX,pixelY in ((0,0,640,480,16,11),(85,25,800,504,16,11),(-85,-25,1024,768,16,11),(85,0,1680,954,24,17),(85,0,1280,672,8,5)):  # 같은 원문 origin/폭 관계와 signed 나눗셈을 확인한다.
+        # 각 뷰 영역에서 rebuild와 draw 사례를 만든다.
         for operation in ('rebuild','draw'):rows.append(dict(base,name=f'viewport-{len(rows):04d}',operation=operation,left=left,top=top,right=right,bottom=bottom,pixelsX=pixelX,pixelsY=pixelY,cameraXBits=bits(-7.9),cameraYBits=bits(99.9)))
     effects=(('rebuild','dirty1/state/cropX/17'),('idle','poll1/state/cropX/20'),('idle','local1/state/widthBits/'+str(bits(40))),('idle','center1/state/cropY/9'),('idle','assert1/state/scrolling/1'),('idle','assert1/control/stop/1'),('draw','bounds1/state/cropX/23'),('draw','clip1/state/cropY/19'),('draw','blit1/state/cropX/31'),('draw','blit1/global/cameraXBits/'+str(bits(70.5))),('draw','frame1/state/cropY/7'),('draw','blit1/control/stop/1'),('move','center1/state/cropX/7'))  # 명시 callback 뒤의 현재 raw/global 재조회를 구별한다.
     for operation,effect in effects:rows.append(dict(base,name=f'effect-{len(rows):04d}',operation=operation,mutation=effect))  # 효과는 원문 계산이 아닌 명시 외부 장치다.

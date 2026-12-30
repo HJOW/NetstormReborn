@@ -3,6 +3,7 @@
 #include "o/RawFormPacket.h"
 #include "o/SquidForms.h"
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Hex, CheckFormPackets.
 namespace {
 // fixture의16진 바이트를 원래 길이대로 읽는다. 기대 패킷은 계산하지 않는다.
 std::vector<std::uint8_t> Hex(std::string_view text) {

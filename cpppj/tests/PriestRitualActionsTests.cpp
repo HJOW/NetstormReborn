@@ -9,6 +9,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: RitualCodes, RitualEffects.
 namespace {
 // 앞 A 둘과 K..P 각1/2/3개의 실제 LetterRun 입력을 만든다.
 std::vector<FrameCode> RitualCodes(std::uint32_t profile) {

@@ -16,6 +16,7 @@ const report={ok:false,errors:[]};let app,child,page;
 // 화면의 실제 안내 버튼을 원래 좌표로 누른다.
 async function clickLabel(label){const point=await page.evaluate(text=>{const a=window.netstorm,p=a._mainMenu.controlPoint(text),r=a.canvas.getBoundingClientRect();if(!p)throw new Error('버튼 없음');return{x:r.left+p.x*r.width/a._layout.logicalWidth,y:r.top+p.y*r.height/a._layout.logicalHeight};},label);await page.mouse.click(point.x,point.y);}
 try {
+ // Node 실행용 환경 변수를 뺀 격리 환경으로 Electron을 실행한다.
  const environment={...process.env,NETSTORM_USER_DATA:path.join(output,'UserData')};delete environment.ELECTRON_RUN_AS_NODE;delete environment.NODE_OPTIONS;
  app=await electron.launch({executablePath,args:[root],env:environment,timeout:60000});child=app.process();page=await app.firstWindow();
  page.on('pageerror',error=>report.errors.push(error.message));page.on('console',message=>{if(message.type()==='error')report.errors.push(message.text());});
@@ -37,6 +38,7 @@ try {
  // 유닛/다리를 배치하지 않고 같은 파일의 개발 레이블 장치만 직접 호출한다.
  await page.evaluate(()=>window.netstorm._campaignGameplayServices().developerRecordLabel('test'));await page.keyboard.press('Control+F6');await page.waitForTimeout(250);
  report.stopped=await page.evaluate(()=>window.netstorm._clientGameplay.cursor.recording);assert.equal(report.stopped,0);
+ // 생성된 기록 파일을 읽어 레이블 한 줄의 서식이 맞는지 확인한다.
  const file=path.join(output,'UserData','Captures','BuildRecords','d','0.rec');report.record=fs.readFileSync(file,'latin1');assert.match(report.record,/^RLtest \(-10000\.000000, -10000\.000000\) canon=-1 rotation=-1 delta=0\.000000\r\n$/u);
  assert.deepEqual(report.errors,[]);report.ok=true;
 }catch(error){report.failure=error.stack??String(error);process.exitCode=1;}

@@ -7,6 +7,7 @@
 using namespace netstorm::client;
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: LifecycleScene.
 namespace {
 constexpr std::uint32_t kLifecycleTable=0x12002000U; // 원본 격리 가상표의 비교 식별값이며 호스트 주소로 실행하지 않는다.
 // 원본 입력의 같은 장기 상태/정지/현재 포인터와 명시 외부 효과만 공급한다.

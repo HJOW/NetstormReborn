@@ -3,6 +3,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawPostPopTests, FixtureDisplay 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -513,6 +514,7 @@ public sealed class X86RawPostPopTests
             {
                 Assert.Equal(id, pool.Allocate(SidAllocation.Client));
             }
+            // 다리 접두 검사에서 대상으로 삼는 객체 번호이다.
             const int target = 50;
             uint flags = X86Fixture.UInt(row[1]);
             pool.AllocatedBytes(target)[40] = (byte)X86Fixture.UInt(row[2]);

@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <iostream>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Event, Numbers.
 namespace {
 // 원문 요청의 전체DWORD를 호출순서대로 남긴다.
 void Event(std::string& output,std::string_view name,std::initializer_list<std::uint32_t> values={}) { if (!output.empty()) output+=';';output+=name;for (const auto value:values) output+=':'+std::to_string(value); } //부호비트도보존한다.

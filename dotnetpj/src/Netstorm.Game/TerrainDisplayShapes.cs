@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using Netstorm.Assets;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 TerrainDisplayShapes 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 세션 지형 Pop의 SHP 크기 조회용 표시 셰이프 목록을 만든다. 2026-11-12 R4 실제 호스트·월드 조립(0.466)에서 추가했다.

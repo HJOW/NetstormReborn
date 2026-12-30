@@ -28,7 +28,9 @@ function scene(width = 8, height = 8, initial = 9) {
 }
 // DWORD 사건 인자를 원본 관측 형식으로 기록한다.
 const event = (kind, ...values) => [kind, ...values.map((v) => v >>> 0)].join(',');
+// 사각형을 왼쪽, 위, 오른쪽, 아래 순서의 배열로 바꾼다.
 const rectValues = (r) => [r.left, r.top, r.right, r.bottom];
+// 네 값을 부호 있는 정수로 읽어 사각형 객체를 만든다.
 const rect = (values) => { const [left, top, right, bottom] = values.map((v) => Number(v) | 0); return { left, top, right, bottom }; };
 // 기대색을 손으로 구별할 수 있는 소스 색+10/+20 표다.
 const maps = { bright: Uint8Array.from({ length: 256 }, (_, i) => i + 10), dark: Uint8Array.from({ length: 256 }, (_, i) => i + 20) };
@@ -76,6 +78,7 @@ test('GumpBackgroundAssets 실제 논리/물리 레이어·signed 프레임·바
     const database = shapes(); const binding = { type: 82, block: 0, frameCount: 1, flags: 0 }; const assets = new GumpBackgroundAssets(database, [binding, { ...binding, type: 83, flags: 0x440000 }]); assert.equal(assets.frame(82, 0, 0).width, 3); assert.equal(assets.frame(83, 0, 1).width, 5);
     // 잘못된 입력은 각 실제 호출에서 거부한다.
     for (const args of [[82, 0, 1], [83, 0, 2], [83, 0, -1], [83, 1, 0], [0, 0, 0], [1000, 0, 0]]) assert.throws(() => assets.frame(...args));
+    // 중복 타입, 잘못된 블록이나 프레임 수 등의 배경 연결 정보를 거부하는지 확인한다.
     for (const bindings of [[binding, binding], [{ ...binding, type: 0 }], [{ ...binding, block: 1 }], [{ ...binding, frameCount: 0 }], [{ ...binding, frameCount: 3 }], [{ ...binding, repeatFrame: 1 }]]) assert.throws(() => new GumpBackgroundAssets(database, bindings));
 });
 
@@ -88,6 +91,7 @@ test('GumpBackground 순수 IndexedImage 출력·상대점/opacity와 과도 반
     // 정상/눌림은 화면 격자·테두리 덮기 순서의 수동 기대색을 사용한다.
     for (const pressed of [false, true]) { const canvas = { width: 8, height: 8, indices: new Uint8Array(64).fill(9), opacity: new Uint8Array(64).fill(255) }; drawRawGumpBackground(canvas, texture, { x: 0, y: 0 }, planGumpBackground(area, bounds, 3, 3, F.BUTTON | (pressed ? F.PRESSED : 0)), maps); assert.deepEqual([canvas.indices[27], canvas.indices[11], canvas.indices[51], canvas.indices[14], canvas.indices[49]], pressed ? [4, 24, 12, 23, 12] : [4, 14, 22, 13, 22]); assert.equal(canvas.indices[0], 9); assert.equal(canvas.indices[63], 9); assert.ok(canvas.opacity.every((v) => v === 255)); }
     const canvas = { width: 8, height: 8, indices: new Uint8Array(64).fill(9) }; drawRawGumpBackground(canvas, { ...texture, opacity: new Uint8Array(9) }, { x: -1, y: -1 }, planGumpBackground(area, bounds, 3, 3, F.BUTTON), maps); assert.ok(canvas.indices.every((v) => v === 9)); drawRawGumpBackground(canvas, texture, { x: 1, y: 1 }, planGumpBackground(area, { left: 3, top: 3, right: 5, bottom: 5 }, 3, 3, F.TEXTURE), maps); assert.deepEqual([canvas.indices[27], canvas.indices[36], canvas.indices[19], canvas.indices[29]], [1, 4, 9, 9]);
+    // 잘못된 플래그 값과 영역을 배경·텍스처 계획 함수가 예외로 거부하는지 확인한다.
     for (const flags of [0, 0x06000000, 0x0a000000]) assert.throws(() => planGumpBackground(area, bounds, 3, 3, flags)); assert.throws(() => planGumpTexture({ ...area, left: 9 }, bounds, 0, 0, 0)); assert.throws(() => planGumpBackground({ left: 0, top: 0, right: 100000, bottom: 100000 }, bounds, 2, 2, F.BUTTON), /범위/); assert.throws(() => planGumpBackground({ left: 0x7fffffff, top: 0, right: 0x7fffffff, bottom: 4 }, bounds, 3, 3, F.BUTTON));
 });
 

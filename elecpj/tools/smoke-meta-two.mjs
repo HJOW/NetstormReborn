@@ -14,6 +14,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), r
 const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'meta-two-' + Date.now()));
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// 앱과 단계 기록을 담는 보고서다.
 const report = { apps: [], stages: [] };
 
 // 메인 메뉴/창 단추의 실제 화면 위치를 마우스로 누른다.
@@ -28,6 +29,7 @@ async function click(app, label) {
 async function observe(app, name) {
     const row = await app.page.evaluate(() => {
         const game = window.netstorm, state = game._clientLocal.state(), client = game.platform.extensions.invoke('network.client', () => null, game)?.client(), cs = client?.challengeGlobals(), participants = [];
+        // 참가자 칸 40개를 돌며 사용 중인 참가자의 이름·전투·좌석·플래그를 읽는다.
         if (cs?.current) for (let index = 0; index < 40; index += 1) { const record = cs.participant(index), view = new DataView(record.buffer, record.byteOffset, record.byteLength); if (!(record[0x64] & 1)) continue; const end = record.indexOf(0, 0x26); participants.push({ index, name: String.fromCharCode(...record.subarray(0x26, end)), battle: view.getUint32(0xa4, true), seat: view.getUint32(0xa8, true), flags: view.getUint32(0x64, true), address: Array.from(record.subarray(0x1a0, 0x1a0 + 44)) }); }
         return { phase: state.phase[0], current: state.current[0], next: state.next[0], challenge: Boolean(game._surfaceStorage?.ownerMode.challenge), owner: game._clientGameplay.player.battleOwner, participants, dialog: game._mainMenu.dialog ? game._mainMenu.dialog.buttons?.map(button => button.label) ?? ['input'] : null };
     });
@@ -60,6 +62,7 @@ async function enter(name, gamePort) {
 async function ringCenter(app, battle) {
     return app.page.evaluate(battle => {
         const game = window.netstorm, cs = game.platform.extensions.invoke('network.client', () => null, game).client().challengeGlobals(), world = game._campaignWorld, pool = world.session().core().pool, view = world.mapView(), found = new Map();
+        // 지도 화면을 4픽셀 격자로 훑어 전투 링 객체를 전투 번호별로 모은다.
         for (let y = view.top; y < view.bottom; y += 4) for (let x = view.left; x < view.right; x += 4) {
             const sid = world.pick(x, y); if (!sid) continue; const raw = pool.slot(sid); if (raw[10] !== cs.battleType) continue;
             const id = raw[0xc] | raw[0xd] << 8; if (!found.has(id)) found.set(id, sid);
@@ -81,6 +84,7 @@ async function zoneGlyph(app) {
     });
 }
 
+// 방장과 참가자 앱 핸들이다.
 let host, peer;
 try {
     host = await enter('Host', 6799); await observe(host, 'entered');
@@ -93,10 +97,12 @@ try {
     await host.page.mouse.click(hostRing.x - 80, hostRing.y + 5, { delay: 80 }); await host.page.waitForTimeout(6000); await observe(host, 'host-join'); await observe(peer, 'peer-sees-host');
     // 방장이 링 메뉴의 둘째 행(Change Description...)을 골라 문구를 바꾸면 두 창의 전투 기록에 반영된다.
     await host.page.mouse.click(hostRing.x, hostRing.y, { button: 'right', delay: 80 }); await host.page.waitForTimeout(1500);
+    // 열린 링 메뉴에서 둘째 행(설명 변경)의 화면 좌표를 구한다.
     const row = await host.page.evaluate(() => { const game = window.netstorm, root = game._clientGump, rect = game.canvas.getBoundingClientRect(); for (const token of root.createState().entries) { if (!token) continue; const node = root.node(token); if (!(node?.items && (node.flags & 1) && node.offsets)) continue; const bounds = root.collection().bounds(token), index = node.itemCount === 2 ? 1 : -1; if (index >= 0) return { count: node.itemCount, x: rect.left + (bounds.left + bounds.right) / 2 * rect.width / game._layout.logicalWidth, y: rect.top + (bounds.top + node.offsets[index] + node.heights[index] / 2) * rect.height / game._layout.logicalHeight }; } return {}; });
     report.ringMenu = row; assert.ok(row.x, '설명 변경 항목');
     await host.page.mouse.click(row.x, row.y, { delay: 80 }); await host.page.waitForTimeout(1500); await observe(host, 'description-dialog');
     await host.page.keyboard.press('Home'); await host.page.keyboard.down('Shift'); await host.page.keyboard.press('End'); await host.page.keyboard.up('Shift'); await host.page.keyboard.type('Reborn ring', { delay: 45 }); await host.page.keyboard.press('Enter'); await host.page.waitForTimeout(3000); await observe(host, 'description-host'); await observe(peer, 'description-peer');
+    // 전투 기록의 설명 문구를 읽는 함수다.
     const describe = app => app.page.evaluate(battle => { const game = window.netstorm, bytes = game.platform.extensions.invoke('network.client', () => null, game).client().challengeGlobals().bytes(), at = battle * 0x124 + 0x101; let end = at; while (end < bytes.length && bytes[end]) end += 1; return String.fromCharCode(...bytes.subarray(at, end)); }, hostRing.battle);
     report.descriptions = [await describe(host), await describe(peer)];
     // 메타 채팅은 상대 화면의 로그에도 나와야 한다. 화면은 사람이 확인한다.
@@ -106,23 +112,27 @@ try {
     report.optionsBefore = await options(host);
     // 옵션 행의 왼쪽 태그 클릭이 값 선택 메뉴를 연다. 첫 항목을 고르면 두 창의 전투 옵션이 함께 바뀐다.
     await host.page.mouse.click(85, 482, { delay: 120 }); await host.page.waitForTimeout(1500); await host.page.screenshot({ path: path.join(output, 'Host-option-menu.png') });
+    // 열린 옵션 값 메뉴의 항목 수와 첫 항목 위치를 구한다.
     const choice = await host.page.evaluate(() => { const game = window.netstorm, root = game._clientGump, rect = game.canvas.getBoundingClientRect(); for (const token of root.createState().entries) { if (!token) continue; const node = root.node(token); if (!(node?.items && (node.flags & 1) && node.offsets)) continue; const bounds = root.collection().bounds(token); return { count: node.itemCount, x: rect.left + (bounds.left + bounds.right) / 2 * rect.width / game._layout.logicalWidth, y: rect.top + (bounds.top + node.offsets[0] + node.heights[0] / 2) * rect.height / game._layout.logicalHeight }; } return null; });
     report.optionMenu = choice; assert.ok(choice, '옵션 메뉴');
     await host.page.mouse.click(choice.x, choice.y, { delay: 80 }); await host.page.waitForTimeout(3000); await host.page.screenshot({ path: path.join(output, 'Host-option-after.png') }); await peer.page.screenshot({ path: path.join(output, 'Peer-option-after.png') });
     report.optionsAfter = [await options(host), await options(peer)];
     // 금지 유닛 추가(Click To Add)도 같은 패널 메뉴로 처리한다.
     await host.page.mouse.click(40, 617, { delay: 120 }); await host.page.waitForTimeout(1500); await host.page.screenshot({ path: path.join(output, 'Host-exclude-menu.png') });
+    // 금지 유닛 메뉴의 항목 수와 선택 위치를 구한다.
     const exclude = await host.page.evaluate(() => { const game = window.netstorm, root = game._clientGump, rect = game.canvas.getBoundingClientRect(); for (const token of root.createState().entries) { if (!token) continue; const node = root.node(token); if (!(node?.items && (node.flags & 1) && node.offsets)) continue; const bounds = root.collection().bounds(token); return { count: node.itemCount, x: rect.left + (bounds.left + bounds.right) / 2 * rect.width / game._layout.logicalWidth, y: rect.top + (bounds.top + node.offsets[0] + node.heights[0] / 2) * rect.height / game._layout.logicalHeight }; } return null; });
     report.excludeMenu = exclude; assert.ok(exclude, '금지 메뉴');
     await host.page.mouse.click(exclude.x, exclude.y, { delay: 80 }); await host.page.waitForTimeout(3000); await host.page.screenshot({ path: path.join(output, 'Host-exclude-after.png') });
     // 첫 분류의 하위 메뉴 첫 유닛(Bombardment)을 고른다.
     await host.page.mouse.click(235, 470, { delay: 80 }); await host.page.waitForTimeout(3000); await host.page.screenshot({ path: path.join(output, 'Host-excluded.png') }); report.optionsExcluded = await options(host);
+    // 참가자 화면에서 방장과 같은 전투의 링 위치를 찾는다.
     const peerRing = await ringCenter(peer, hostRing.battle); report.peerRing = peerRing; assert.ok(peerRing, 'Peer 화면의 같은 전투 링');
     await peer.page.mouse.click(peerRing.x + 80, peerRing.y + 5, { delay: 80 }); await peer.page.waitForTimeout(8000); await observe(peer, 'peer-join'); await observe(host, 'host-sees-peer');
     // 상대가 참가한 뒤에는 두 창의 전투 옵션이 같다.
     report.optionsJoined = [await options(host), await options(peer)];
     // 정렬 메뉴(Sort By)에서 첫 항목(바뀐 옵션만 보기)을 골라 패널이 다시 만들어지는지 확인한다.
     await host.page.mouse.click(115, 422, { delay: 120 }); await host.page.waitForTimeout(1500); await host.page.screenshot({ path: path.join(output, 'Host-sort-menu.png') });
+    // 정렬 메뉴의 항목 수와 첫 항목 위치를 구한다.
     const sort = await host.page.evaluate(() => { const game = window.netstorm, root = game._clientGump, rect = game.canvas.getBoundingClientRect(); for (const token of root.createState().entries) { if (!token) continue; const node = root.node(token); if (!(node?.items && (node.flags & 1) && node.offsets)) continue; const bounds = root.collection().bounds(token); return { count: node.itemCount, x: rect.left + (bounds.left + bounds.right) / 2 * rect.width / game._layout.logicalWidth, y: rect.top + (bounds.top + node.offsets[0] + node.heights[0] / 2) * rect.height / game._layout.logicalHeight }; } return null; });
     report.sortMenu = sort; assert.ok(sort, '정렬 메뉴');
     await host.page.mouse.click(sort.x, sort.y, { delay: 80 }); await host.page.waitForTimeout(3000); await host.page.screenshot({ path: path.join(output, 'Host-sorted.png') });
@@ -131,6 +141,7 @@ try {
     await host.page.mouse.click(78, 86, { button: 'right', delay: 120 }); await host.page.waitForTimeout(1500); report.rosterMenu = await host.page.evaluate(() => { const root = window.netstorm._clientGump, menus = []; for (const token of root.createState().entries) { if (!token) continue; const node = root.node(token); if (node?.items && (node.flags & 1)) menus.push(node.itemCount); } return menus; }); await host.page.screenshot({ path: path.join(output, 'Host-roster-right.png') }); await host.page.keyboard.press('Escape'); await host.page.waitForTimeout(800);
     // Peer가 빈 바다를 클릭해 전투 이탈 질문을 받고 나간다.
     await peer.page.mouse.click(650, 500, { delay: 80 }); await peer.page.waitForTimeout(3000);
+    // 참가자에게 뜬 전투 이탈 질문을 관찰한다.
     const question = await observe(peer, 'leave-question');
     if (question.dialog?.length) { await click(peer, question.dialog[0]); await peer.page.waitForTimeout(5000); }
     await observe(peer, 'left'); await observe(host, 'peer-left');
@@ -139,16 +150,21 @@ try {
     await host.page.waitForTimeout(8000); await observe(host, 'peer-closed');
     // Host도 빈 바다를 눌러 전투를 나가고 영역 표지를 눌러 하강 질문에 답한다.
     await host.page.mouse.click(650, 500, { delay: 80 }); await host.page.waitForTimeout(3000);
+    // 방장에게 뜬 이탈 질문을 관찰하고 첫 단추로 답한 뒤 5초 기다린다.
     const hostQuestion = await observe(host, 'host-leave-question'); if (hostQuestion.dialog?.length) { await click(host, hostQuestion.dialog[0]); await host.page.waitForTimeout(5000); }
     await observe(host, 'host-left');
+    // 메타 영역 표 51칸을 돌며 사용 중인 영역 정보를 읽는다.
     report.zoneInfo = await host.page.evaluate(() => { const game = window.netstorm, client = game.platform.extensions.invoke('network.client', () => null, game).client(), cs = client.challengeGlobals(), records = client.localStateGlobals().metaZones().records, view = new DataView(records.buffer, records.byteOffset, records.byteLength), zones = []; for (let index = 0; index < 51; index += 1) { const at = index * 144; if (view.getUint32(at, true) || view.getUint32(at + 4, true)) zones.push({ index, id: view.getUint32(at, true), locked: view.getUint32(at + 0x84, true), x: view.getUint32(at + 0x88, true), y: view.getUint32(at + 0x8c, true) }); } const pool = game._campaignWorld.session().core().pool; let glyphs = 0; for (let sid = 1; sid < pool.capacity; sid += 1) if (pool.slot(sid)[10] === cs.zoneGlyphType) glyphs += 1; return { type: cs.zoneGlyphType, glyphs, zones: zones.slice(0, 12) }; });
+    // 지도에서 영역 표지의 화면 위치를 찾는다.
     const zone = await zoneGlyph(host); report.zone = zone;
+    // 영역 표지가 있으면 눌러 하강 질문에 답하고 결과를 관찰한다.
     if (zone) { await host.page.mouse.click(zone.x, zone.y, { delay: 80 }); await host.page.waitForTimeout(3000); const asked = await observe(host, 'descend-question'); if (asked.dialog?.length) { await click(host, asked.dialog[0]); await host.page.waitForTimeout(15000); } await observe(host, 'descended'); }
     assert.ok(report.rosterMenu.length, '참가자 메뉴'); assert.deepEqual(report.descriptions, ['Reborn ring', 'Reborn ring']);
     assert.notDeepEqual(report.optionsAfter[0], report.optionsBefore); assert.deepEqual(report.optionsJoined[0], report.optionsJoined[1]); assert.notDeepEqual(report.optionsExcluded, report.optionsAfter[0]); assert.deepEqual(report.optionsJoined[0], report.optionsExcluded);
     assert.deepEqual(report.apps.flatMap(app => app.errors), []); assert.deepEqual(report.apps.flatMap(app => app.external), []);
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; }
 finally {
+    // 앱마다 닫아 종료 코드를 남기고 핸들을 지운다.
     for (const app of report.apps) { if (app.electron) { const process = app.electron.process(); try { await app.electron.close(); } catch (error) { app.closeError = String(error); } app.exitCode = process.exitCode; } delete app.electron; delete app.page; }
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8');
     console.log(JSON.stringify({ sortMenu: report.sortMenu, rosterMenu: report.rosterMenu, optionMenu: report.optionMenu, excludeMenu: report.excludeMenu, failure: report.failure ?? null, ringMenu: report.ringMenu, descriptions: report.descriptions, rings: [report.hostRing, report.peerRing], exits: report.apps.map(app => app.exitCode), errors: report.apps.flatMap(app => app.errors.map(error => error.slice(0, 300))).slice(0, 6), stages: report.stages.map(row => `${row.app}:${row.name}:${row.phase}:${row.participants.map(p => `${p.name}(${p.battle}/${p.seat})`).join(',')}`) }, null, 2));

@@ -16,6 +16,7 @@
 #include <string_view>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: TechBitFields, TechBitSigned, TechBitInput 등.
 namespace {
 using namespace netstorm::o;
 // 첫 원시 TSV의 칼럼을 결과 재계산 없이 분리한다.

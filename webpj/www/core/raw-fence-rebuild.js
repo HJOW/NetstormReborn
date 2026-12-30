@@ -20,11 +20,14 @@ function need(callback) {
 
 // 네 BYTE float 의 비정렬 원본 비트를 읽는다(NaN payload 보존). (2026-11-08 WB04-E81)
 const view = new DataView(new ArrayBuffer(4));
+// 정렬되지 않은 4바이트를 float 좌표로 읽으며 NaN 비트를 보존한다.
 function coordinate(raw, offset) {
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }
 
+// 바리케이드의 연결을 다시 생성하는 순서를 제어하는 클래스이다.
 export class RawFenceRebuild {
     // PATCH 현재 풀과 네 방향을 처리하는 실제 소비자(훅)이다.
     #pool;

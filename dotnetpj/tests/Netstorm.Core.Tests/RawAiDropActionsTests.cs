@@ -2,6 +2,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawAiDropActionsTests, DropActionRequest, DropActionScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // AI 배치 행동을 검사하는 클래스다. 2026-11-25 R4-5b 배치 행동 이식에서 추가됐다.
@@ -376,6 +377,7 @@ public sealed class RawAiDropActionsTests
         // 두 기한을 각각 검증하고 equality는 통과시키며 float로 차이를 지우지 않는 반복문이다.
         foreach (int at in new int[] { 0x5a8, 0x5e8 })
         {
+            // 기한이 조금 지난 값과 NaN 값을 각각 시험한다.
             foreach (double due in new double[] { 100.00000001, nan })
             {
                 var scene = new DropActionScene();
@@ -535,6 +537,7 @@ public sealed class RawAiDropActionsTests
         Assert.Equal(6u, scene.Field(0x3fc));
         Assert.Equal(99u, scene.Field(0x3f8));
         Assert.Equal(1u, scene.Field(0x3f0));
+        // 압축 뒤 선택된 후보의 X 좌표를 확인한다.
         for (int index = 0; index < 3; index++)
         {
             Assert.Equal(chosen[index], scene.Queries[index].X);

@@ -96,6 +96,7 @@ public static class RawMetaObjectMenuSlots
     /// <summary>현재 raw VT값을 대응표에서 직접 찾는다.</summary>
     public static uint OpenForVtable(uint vtable)
     {
+        // 표에서 VT 주소가 같은 객체 메뉴의 열기 함수 주소를 찾는다.
         foreach (var slot in Slots)
             if (slot.Vtable == vtable) return slot.Open;
         throw new ArgumentOutOfRangeException(nameof(vtable), "현재 객체메뉴 VT 미등록");

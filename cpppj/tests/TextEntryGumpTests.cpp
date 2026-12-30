@@ -11,6 +11,7 @@
 #include <vector>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: EntryBlock, EntryScene.
 namespace {
 constexpr std::uint32_t kEntryNode=0x01009000,kEntryBuffer=0x01001000,kEntryVertical=0x0100a000,kEntryHorizontal=0x0100b000,kEntryVtable=0x0100c000; // 원문 격리 주소와 같은 토큰이다.
 constexpr std::uint32_t kEntryBlocks=0x01010000,kEntryStride=0x10000; // 동일 allocator의 실제 가상주소 순서다.

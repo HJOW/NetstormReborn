@@ -173,6 +173,7 @@ public sealed class X86CursorManaTests
         {
             // 50~79와 150만 포함한다.
             string result = string.Empty;
+            // SID 50~79와 150의 슬롯 바이트를 16진 문자열로 이어 붙인다.
             for (int sid = 50; sid <= 150; sid++) if (sid < 80 || sid == 150) result += Convert.ToHexString(Pool.Slot(sid)).ToLowerInvariant();
             return result;
         }

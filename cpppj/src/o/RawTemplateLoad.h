@@ -3,6 +3,7 @@
 #include "o/RawTemplateLifetime.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TemplateLoadHooks 형식이 있다.
 namespace netstorm::o {
 // 004bcc60: manager276의 지정 DWORD와 NUL까지의 이름만 쓴다. global은005c89c0의 같은4BYTE다.
 // 파일명 입력은 출력 manager/global과 겹치지 않아야 하며256BYTE 밖 원본 쓰기는 예외로 거부한다.

@@ -14,6 +14,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientHostGameDaisSessionEntryGameTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>R6-G2 Dais·룬 진입점의 제품 결선을 검사한다.
@@ -29,6 +30,7 @@ public sealed class ClientHostGameDaisSessionEntryGameTests
         var temp = new EditorTempRoot(isolateUserData: true);
         var startup = new HostStartupScene(GameDataLocator.FindDataDirectory()!); var screen = new Screen(1024, 768);
         Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(screen);
+        // 일반 전투 시험에 쓰는 요새 이름이다.
         const string fortName = "KQ98";
         byte[] fort = startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!; temp.Seed("d/" + fortName + ".fort", fort);
         startup.Configuration.Set("fortSpec", "d/{local.1}.fort");
@@ -41,8 +43,11 @@ public sealed class ClientHostGameDaisSessionEntryGameTests
         startup.Configuration.SetInt("SCREENW", 1024); startup.Configuration.SetInt("SCREENH", 768);
         game.NativeOptions.Window.LogicalWidth = 1024; game.NativeOptions.Window.LogicalHeight = 768;
         game.NativeOptions.Window.PresentWidth = 1024; game.NativeOptions.Window.PresentHeight = 768;
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        // 게임의 비공개 필드에 값을 넣는다.
         void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+        // 게임의 비공개 초기화 메서드를 이름으로 부른다.
         void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
         Init("PrepareNativeAssetTables");
         var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
@@ -174,6 +179,7 @@ public sealed class ClientHostGameDaisSessionEntryGameTests
         using (prepared.Temp)
         using (prepared.Game)
         {
+            // 검사 전에 큐에 남은 사건을 모두 비운다.
             while (!prepared.Input.Empty) prepared.Input.Pop(false);
             prepared.Battle.StopDaisVoice(0xdf, 7, 8);
             InputEvent pushed = prepared.Input.Pop(false);
@@ -210,6 +216,7 @@ public sealed class ClientHostGameDaisSessionEntryGameTests
             try { _ = prepared.Battle.FindDaisProcessType(85); }
             catch (InvalidOperationException error) { Assert.DoesNotContain("미연결(R6)", error.Message); }
             bool resolved = false;
+            // 70번대 타입을 차례로 만들어 경로 조회가 되는 타입을 찾는다.
             for (uint type = 70; type < 160 && !resolved; type++)
             {
                 int sid = prepared.Battle.Pool.Allocate(SidAllocation.Client);
@@ -264,6 +271,7 @@ public sealed class ClientHostGameDaisSessionEntryGameTests
             var surface = (ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(prepared.Game)!;
             var gameplay = (ClientGameplayGlobals)typeof(ClientHostGame).GetField("_gameplay", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(prepared.Game)!;
             uint type = 70;
+            // 기술 비트가 유효한 첫 타입을 찾는다.
             while (type < (uint)surface.Storage.Types.Count && surface.Storage.Types[(int)type].TechBitIndex is < 0 or >= 32) type++;
             Assert.True(type < (uint)surface.Storage.Types.Count);
             int bit = surface.Storage.Types[(int)type].TechBitIndex;

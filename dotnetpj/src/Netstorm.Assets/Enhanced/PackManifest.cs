@@ -2,6 +2,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 PackTool, PackMethod, PackFile 등 형식이 있다.
 namespace Netstorm.Assets.Enhanced;
 
 /// <summary>묶음을 만든 도구 정보다.</summary>

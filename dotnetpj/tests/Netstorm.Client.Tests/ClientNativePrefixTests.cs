@@ -29,6 +29,7 @@ public sealed class ClientNativePrefixTests
     public void EpochBaseSecondsReachSameClock()
     {
         var game = new ClientGameplayGlobals(); var local = new ClientLocalStateGlobals(game, new()); var owner = new ClientClockGlobals(local);
+        // 시계 시험에 쓰는 초 원점과 밀리초 원점, 현재 시각이다.
         const uint epoch = 0x32c85780u, origin = 1000u, now = 1025u;
         uint expected = unchecked((now - origin) + epoch * 1000U);
         double seconds = (double)(expected / 1000u) + (double)(expected % 1000u) * 0.001;

@@ -6,6 +6,7 @@
 #include <functional>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MissionOutcomePlayer, MissionPlayerOutcomeLatches, MissionOutcomeState 등 형식이 있다.
 namespace netstorm::o {
 // 원본 Player의 활성 플래그와 현재 신전 SID다. SP/생산 장부와 같은 월드에서 현재 값을 공급한다.
 struct MissionOutcomePlayer {

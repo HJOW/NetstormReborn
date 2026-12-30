@@ -6,6 +6,7 @@
 #include <string>
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 HtmlTextParserState, HtmlTextParserGlobals, HtmlTextParserHooks 등 형식이 있다.
 namespace netstorm::client {
 // 기본 파서의 현재 필드다. 출력 설정은 afterHeading만 지우고 조건 가림 상태는 유지한다.
 struct HtmlTextParserState {

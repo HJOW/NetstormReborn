@@ -27,6 +27,7 @@ test('repairManaPictureText: imana.8~11·17 만 현행 번호로 바꾼다', () 
     assert.equal(repairManaPictureText('~[Imana.11]'), '~[Imana.7]');
     assert.equal(repairManaPictureText('~[Imana.17]'), '~[Imana.9]');
     assert.equal(repairManaPictureText('~[IMANA.8]'), '~[Imana.4]', 'ASCII 대소문자 무시');
+    // 보충 대상이 아닌 그림 태그들은 치환되지 않고 그대로여야 함을 하나씩 확인한다.
     for (const same of ['~[Imana.3]', '~[Imana.12]', '~[Ifortgump.8]', '~[Imana.8x]', '~[Imana.*]']) assert.equal(repairManaPictureText(same), same);
     assert.equal(htmlPictureText('!"mana.8">'), '~[Imana.8]');
     assert.equal(htmlPictureTextRepaired('!"mana.8">'), '~[Imana.4]');
@@ -54,12 +55,14 @@ test('resolveTextPictureResource: 마나만 25프레임 보충본이고 앞 8프
 
 // 마나 그림 해석: 8프레임 밖 번호도 보충본에서 실제 그림이 나오고 앞 8프레임은 이전과 같다.
 test('createPictureResolver: mana.8~24 는 보충 그림이고 mana.25 이상은 빈 그림이다', () => {
+    // 앞 8프레임 마나 그림이 원래 SHP 블록을 해독한 결과와 같은지 확인한다.
     for (let frame = 0; frame < 8; frame += 1) {
         const picture = resolve('mana', String(frame));
         assert.notEqual(picture, null);
         assert.notEqual(picture, EMPTY_PICTURE, `mana.${frame}`);
         assert.deepEqual(picture.image, shapes.decode(MANA_BLOCK, frame));
     }
+    // 8프레임 밖 보충 번호마다 그림이 해석되고 크기가 유효한지(또는 빈 그림인지) 확인한다.
     for (let frame = 8; frame < MANA_SUPPLEMENT_FRAMES; frame += 1) {
         const picture = resolve('mana', String(frame));
         assert.notEqual(picture, null, `mana.${frame}`);

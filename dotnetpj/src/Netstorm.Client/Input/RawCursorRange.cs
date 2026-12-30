@@ -269,6 +269,7 @@ public sealed class RawCursorRange
     {
         // 개수를 먼저 두고 각 생성/위치 효과 뒤 현재 개수·변형을 다시 읽는다.
         Put(fields, 0x1a4, 8); Put(fields, 0x1ac, 8);
+        // 원형을 이루는 사정거리 표식 객체를 현재 개수만큼 만든다.
         for (int index = 0; index < I(fields, 0x1a4); index++)
         {
             if (index >= 100) throw new ArgumentOutOfRangeException(nameof(fields), "사정거리 원형 생성 목록 범위 오류");
@@ -463,6 +464,7 @@ public sealed class RawCursorRange
         // 고정100칸의 현재 SID/free를 읽고 선택한 가상 삭제를 실행한다.
         ArgumentNullException.ThrowIfNull(fields);
         if (_cursor.CursorGump == token) _cursor.CursorGump = 0;
+        // 사정거리 표식 100칸을 돌며 살아 있는 객체를 없앤다.
         for (int index = 0; index < 100; index++)
         {
             int sid = Marker(fields, index);

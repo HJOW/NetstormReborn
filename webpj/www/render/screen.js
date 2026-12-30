@@ -127,6 +127,7 @@ export function scaleScreenPresentation(source, sourcePitch, sourceWidth, source
     for (let y = 0; y < destinationHeight; y += 1) {
         const row = Math.trunc(((2 * y + 1) * sourceHeight) / (2 * destinationHeight)) * sourcePitch;
         const offset = y * destinationPitch;
+        // 미리 구한 열 대응표로 원본 행의 픽셀을 대상 행에 확대·축소 복사한다.
         for (let x = 0; x < destinationWidth; x += 1) destination[offset + x] = source[row + columns[x]];
     }
 }
@@ -537,7 +538,9 @@ export class Screen {
                 const from = sourceRow + column;
                 const to = destinationRow + column;
                 if (from < 0 || from + bytes > source.length || to < 0 || to + bytes > pitch * this.#height) throw new RangeError('구름 buffer 복사의 실제 물리 범위');
+                // 이번 복사 단위의 바이트를 원본에서 임시 배열로 읽는다.
                 for (let byte = 0; byte < bytes; byte += 1) word[byte] = source[from + byte];
+                // 임시 배열에 읽은 바이트를 화면 버퍼의 대상 위치에 쓴다.
                 for (let byte = 0; byte < bytes; byte += 1) this.#buffer[to + byte] = word[byte];
                 column += bytes;
             }

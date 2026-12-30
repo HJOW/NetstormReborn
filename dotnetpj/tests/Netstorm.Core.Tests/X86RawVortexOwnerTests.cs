@@ -3,6 +3,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawVortexOwnerTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 원본 신전 가상 Owner(RawVortexOwner)를 원본 x86 기대값에 대조한다. 2026-11-19 0.620에서 R4-2 지역 소유자 확정용으로 추가했다.
@@ -280,6 +281,7 @@ public sealed class X86RawVortexOwnerTests
             var expected = row.Skip(2).ToArray();
             expected[0] = ExternalEvents(expected[0]);
             string[] output = scene.Output();
+            // 신전 가상 함수의 재생 출력이 기대 칸과 모두 같은지 확인한다.
             for (int k = 0; k < expected.Length; ++k)
             {
                 Assert.True(output[k] == expected[k], $"신전 가상 {edition} 입력 {row[1]} 칸 {k} 불일치: 출력 {output[k]} / 기대 {expected[k]}");

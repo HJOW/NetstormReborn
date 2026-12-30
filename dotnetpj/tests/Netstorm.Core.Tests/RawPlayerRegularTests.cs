@@ -1,6 +1,7 @@
 // Player 정기(소어 루저 검사·Template 표시)의 분기·순서·반환을 실제 슬롯으로 대조한다.
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawPlayerRegularTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // Player 정기를 검사하는 클래스다. 2026-11-19 0.643에서 R4-4 정기 처리용으로 추가했다.

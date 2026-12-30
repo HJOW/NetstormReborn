@@ -16,6 +16,7 @@ import { RawDudeRegular, initializeDudePopulation } from '../www/core/raw-dude-r
 
 // 원본 관측 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-08 WB04-E122)
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'dude-regular-x86.tsv')) ?? [];
+// 바이트 배열을 16진 문자열로 바꿔 원본 관측값과 비교할 수 있게 한다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 예외가 나는지 본다. (2026-11-08 WB04-E122)
@@ -139,6 +140,7 @@ test('DudeRegular: 원본 10.78 1600입력의 정기/하위 분배 반환·효�
 
 test('DudeRegular: 판본·프레임 표 크기·다른 파생 자산·미연결 하위 효과를 거부한다', () => {
     const pool = new SidPool(24000, { server: false });
+    // SID 풀에서 5~53번을 차례로 할당해 검사에 쓸 번호까지 슬롯을 채운다.
     for (let number = 5; number <= 53; number += 1) assert.equal(pool.allocate(2), number);
     const frames = Array.from({ length: 188 }, () => new FrameCodeTable([]));
     const providers = new SquidPostPopList();

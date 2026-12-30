@@ -1,5 +1,6 @@
 using Netstorm.Client.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 UpscalerOptionTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>업스케일링 방법의 설정 해석·명령·표기를 확인한다.</summary>

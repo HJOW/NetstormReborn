@@ -5,6 +5,7 @@ using Netstorm.Client.Input;
 using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostPopupMenu 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>cpppj 상위 메뉴의 실제 controlled 팝업과 선택 명령을 소유한다.</summary>
@@ -14,13 +15,21 @@ public sealed class HostPopupMenu
     public const uint SelectCommand = 0x01ffffff;
     /// <summary>원본 큐의 명령 마스크를 거친 선택 사건 코드다.</summary>
     public const uint QueuedSelectCommand = (SelectCommand & 0x0100ffff) | InputCode.Command;
+    /// <summary>팝업 메뉴의 뿌리 노드를 만드는 메인 메뉴다.</summary>
     private readonly HostMainMenu _root;
+    /// <summary>메뉴가 올라가는 HTML 창 장치다.</summary>
     private readonly HostHtmlWindows _windows;
+    /// <summary>메뉴 항목을 만드는 HTML 메뉴 장치다.</summary>
     private readonly HostHtmlMenus _menus;
+    /// <summary>창 배치의 기준이 되는 화면이다.</summary>
     private readonly Screen _screen;
+    /// <summary>편집 선택이 사용하는 시작 장면이다.</summary>
     private readonly HostStartupScene _startup;
+    /// <summary>소리 설정이 바뀌면 다시 적용하는 동작이다.</summary>
     private readonly Action _applyAudio;
+    /// <summary>설정이 바뀐 것을 알리는 동작이다.</summary>
     private readonly Action _changed;
+    /// <summary>메뉴의 선택 번호 순서에 대응하는 행동 표다.</summary>
     private MainMenuAction[] _actions = [];
     /// <summary>선택할 수 있는 그래픽 API와 지원 여부를 조회한다. 없거나 비면 「그래픽 모드」 행을 두지 않는다.</summary>
     /// <remarks>2026-12-22 DN-GFX-7에서 dotnetpj 전용 그래픽 API 선택용으로 추가했다.</remarks>
@@ -92,7 +101,7 @@ public sealed class HostPopupMenu
 
     /// <summary>하위 메뉴의 실제 언어 명령(0x020000a5)을 현재 설정에 반영한다.</summary>
     /// <remarks>사용법은 일반 입력 분배에서 언어 번호를 전달할 때 호출한다. 근거: cpppj LanguageRequest.cpp의 DispatchSetLanguage와 같은 번호→이름 대응이다.
-    /// 전체 용어표 적재·LanguageChanged 알림·화면 다시 그리기는 R8 13차에서 잇는다. 2026-12-07 1.859에서 H-1f3a4b1 펼침 선택 흐름용으로 추가했다.</remarks>
+    /// 2026-12-07 1.859에서 H-1f3a4b1 펼침 선택 흐름용으로 추가했다.</remarks>
     public bool TrySetLanguage(uint number)
     {
         // 원문 일곱+클론 하나 번호 중 지원하는 여섯 언어만 실제 설정에 쓴다. 포르투갈어(6)는 소비만 한다.
@@ -126,6 +135,7 @@ public sealed class HostPopupMenu
     {
         const string prefix = "patch1101.setframerate("; // 이전 제품이 저장·메뉴에 쓰던 접두다. 원문처럼 소문자로 비교한다.
         if (target.Length < prefix.Length) return false;
+        // target의 앞부분이 접두 문자열과 ASCII 대소문자 구분 없이 같은지 비교한다.
         for (int index = 0; index < prefix.Length; index++)
         {
             char actual = target[index];
@@ -170,22 +180,17 @@ public sealed class HostPopupMenu
     /// <summary>Options 팝업의 실제 전체 행을 앵커 버튼에 붙인다.
     /// 근거: cpppj/src/client/RawGameMenus.cpp 107~160행의 <c>Options()</c>를 메인 메뉴 맥락(미션·전투·편집 없음)으로 옮긴 것이다.</summary>
     /// <remarks>2026-11-12 0.384에서 L4a menu-options 비교로 옛 12행 자리표시를 실제 구성으로 바꿨다.
-    /// Language·Frame Rate·Difficulty 하위 메뉴와 Anti-Aliasing 토글, 구분선 3개, 앵커 부착을 더했다.
-    /// 하위 메뉴는 원문의 펼침 자식 대신 기존 방식의 중앙 팝업으로 연다(펼침 표시·입력은 R3 잔여).
-    /// 후처리 토글 행은 항상 보이며 장치 판정은 R8 8차에서 잇는다. 마지막 진단 행은 원문처럼 항상 사용이다.</remarks>
-    /// <summary>Options 팝업의 실제 전체 행을 앵커 버튼에 붙인다.
-    /// 근거: cpppj/src/client/RawGameMenus.cpp 107~160행의 <c>Options()</c>를 메인 메뉴 맥락(미션·전투·편집 없음)으로 옮긴 것이다.</summary>
-    /// <remarks>2026-11-12 0.384에서 L4a menu-options 비교로 옛 12행 자리표시를 실제 구성으로 바꿨다.
     /// Language·Frame Rate·Difficulty 하위 메뉴와 Anti-Aliasing 토글, 구분선 3개를 더했다.
     /// 하위 메뉴 6종은 원문처럼 미리 만들어 부모 행에 자식으로 붙인다(AddSubmenu). 자식 행의 실제 명령은 큐에 그대로 넣는다.
     /// 자식 펼침 선택 흐름도 원문과 같은 공통 메뉴 엔진을 쓰므로 펼침 장면의 픽셀도 같은 코드에서 나온다.
     /// 음량 선택은 기존 동작(설정 쓰기·음향 반영·팝업 닫기)을 유지하려고 <c>HostMenuInput</c>의 원시 분기에서
-    /// <c>Execute</c>로 돌린다. 언어·프레임·난이도·해상도 선택 적용은 R8 해당 차수에서 잇는다.
-    /// 후처리 토글 행은 항상 보이며 장치 판정은 R8 8차에서 잇는다. 마지막 진단 행은 원문처럼 항상 사용이다.</remarks>
+    /// <c>Execute</c>로 돌린다.
+    /// 후처리 토글 행은 항상 보이며 마지막 진단 행은 원문처럼 항상 사용이다.</remarks>
     private void OpenOptions()
     {
         var actions = new List<MainMenuAction>();
         int items = 0;
+        // 설정 값을 정수로 읽는다.
         int Get(string key) => _startup.Configuration.GetInt(key);
         // 없는 설정은 원문처럼 0으로 읽는다(GetInt는 누락에 예외라 ReadInt로 보존한다).
         int GetOr(string key, int fallback) { int value = fallback; _startup.Configuration.ReadInt(key, ref value); return value; }
@@ -195,7 +200,9 @@ public sealed class HostPopupMenu
         // 부모 행 라벨도 현재 언어로 번역하고 표시 BYTE로 부호화한다. 2026-12-22 DN-OPTTR-1-01에서 추가했다.
         void ParentLabel(string label, string command, string argument, bool check = false, bool enabled = true)
             => ParentChecked(check, Utf8(label), new(command, argument), enabled);
+        // 부모 메뉴 열에 구분선을 넣고 행동 표에도 빈 행동을 더한다.
         void ParentGap() { _menus.Controls.AddSeparator(); actions.Add(new("", "")); items++; }
+        // 부모 메뉴 열에 하위 메뉴를 여는 항목을 추가한다.
         void ParentSubmenu(byte[] label, uint child, bool enabled = true)
         { _menus.Controls.AddSubmenu(label, child, enabled); actions.Add(new("", "")); items++; }
         // 자식 열의 실제 명령행이다. 선택하면 실제 명령이 큐에 들어가며 번호표는 쓰지 않는다.
@@ -223,6 +230,7 @@ public sealed class HostPopupMenu
             // 체크는 논리 크기가 아니라 창에 내보내는 표시 크기로 읽는다. 2026-12-19 2.321
             (int currentWidth, int currentHeight) = DisplaySize?.Invoke() ?? (_screen.Width, _screen.Height);
             var sizes = FsrAvailable?.Invoke() == true ? ScreenResolutions.Choices.Concat(ScreenResolutions.FsrChoices) : ScreenResolutions.Choices;
+            // 고를 수 있는 해상도마다 현재 값에 체크한 메뉴 항목을 만든다.
             foreach (var (width, height) in sizes)
                 ChildChecked(currentWidth == width && currentHeight == height,
                     Utf8($"{width} by {height}"), 0x02000095U, _strings.Store($"SETSIZE({width},{height})"));
@@ -234,6 +242,7 @@ public sealed class HostPopupMenu
             uint graphics = TakeChild(() =>
             {
                 GraphicsApi requested = GraphicsApiOption.Parse(_startup.Configuration.Configuration.Get(GraphicsApiOption.ConfigKey));
+                // 그래픽 API마다 현재 값에 체크하고 미지원 항목은 비활성인 메뉴 항목을 만든다.
                 foreach (var (api, supported) in apis)
                     ChildChecked(api == requested, Encoding.Latin1.GetBytes(GraphicsApiOption.Name(api)), 0x02000095U,
                         _strings.Store(GraphicsApiOption.Target(api)), supported);
@@ -270,6 +279,7 @@ public sealed class HostPopupMenu
         uint outputs = TakeChild(() =>
         {
             int current = FrameQualityOption.Parse(_startup.Configuration.Configuration.Get(FrameQualityOption.ConfigKey));
+            // 기본과 향상 두 프레임 출력 방식의 메뉴 항목을 만든다.
             foreach (var (quality, label) in new[] { (FrameQualityOption.Basic, "Basic"), (FrameQualityOption.Enhanced, "Enhanced") })
                 ChildChecked(quality == current, LongPressLabel(label), 0x02000095U, _strings.Store($"Patch1101.SetFrameQuality({quality})"));
         });
@@ -309,6 +319,7 @@ public sealed class HostPopupMenu
             // 원문 전역 0x542a8c를 읽으면 실제 음량 명령 0x020000e6이 나오므로 DN도 자식 행에 그 값을 직접 적는다.
             // 설정 키가 없으면 원문 초기값 5에 체크한다(CP1314, ClientAudioOptions.Read와 같은 기본값). 저장된 값은 그대로 쓴다.
             int current = GetOr("soundVolume", 5);
+            // 효과음 음량 1~5단계 메뉴 항목을 만든다.
             for (int i = 1; i <= 5; i++) ChildChecked(current == i, Utf8($"Volume {i}"), 0x020000e6U, (uint)i);
         });
         ParentSubmenu(Utf8("Sound Effect Volume"), soundVolume, ready);
@@ -317,6 +328,7 @@ public sealed class HostPopupMenu
             // 근거: cpppj의 (0x00542a90→0x020000e7) 대응이다. 위와 같은 실제 음악 음량 명령이다.
             // 설정 키가 없으면 원문 초기값 5에 체크한다(CP1314, ClientAudioOptions.Read와 같은 기본값). 저장된 값은 그대로 쓴다.
             int current = GetOr("musicVolume", 5);
+            // 음악 음량 1~5단계 메뉴 항목을 만든다.
             for (int i = 1; i <= 5; i++) ChildChecked(current == i, Utf8($"Volume {i}"), 0x020000e7U, (uint)i);
         });
         ParentSubmenu(Utf8("Music Volume"), musicVolume, ready);
@@ -335,6 +347,7 @@ public sealed class HostPopupMenu
             uint longPressTimes = TakeChild(() =>
             {
                 int current = LongPress.NormalizeMs(LongPress.ParseConfigInt(ReadLongPressRaw(LongPress.MsConfigKey)));
+                // 길게 누르기 시간 선택지마다 현재 값에 체크한 메뉴 항목을 만든다.
                 foreach (int ms in LongPress.MsChoices)
                     ChildChecked(ms == current, LongPressLabel(LongPress.TimeLabel(ms)), 0x02000095U, _strings.Store($"Patch1101.SetLongPressMs({ms})"));
             });
@@ -368,11 +381,11 @@ public sealed class HostPopupMenu
     /// <summary>Help 팝업의 실제 4행(일반·지식·기술·Version)을 앵커 버튼에 붙인다. 지식은 2026-12-30 DN 2.510(DN-KNOW-2)에서 사용자 요청으로 더했다.
     /// 근거: cpppj/src/client/UberGump.cpp 1211~1229행의 <c>OpenMainMenuPopup(false)</c>.</summary>
     /// <remarks>2026-11-12 0.383에서 L4a menu-help 비교로 옛 1행(About) 자리표시를 실제 구성으로 바꿨다.
-    /// 영어는 번역 그대로 쓰며(D4) 한국어·일본어 번역은 R8 6차·13차에서 잇는다.
-    /// 원문의 깊이 조정(<c>AddDepth(-90-depth)</c>)으로 메인 버튼 앞에 그린다. 모달 지정은 R3 잔여다. 모달을 붙이면
+    /// 영어는 번역 그대로 쓴다(D4).
+    /// 원문의 깊이 조정(<c>AddDepth(-90-depth)</c>)으로 메인 버튼 앞에 그린다. 모달은 지정하지 않는다. 모달을 붙이면
     /// <c>HostGumpDrawing</c>의 모달 게이트가 팝업 아래 버튼까지 숨기므로 게이트도 함께 손봐야 한다(0.382 기록).
     /// 행 선택의 실제 명령은 큐에 그대로 넣는다. 0x17 도움말 주제 창과 0x49 기술 도움말 외부 실행은
-    /// R3 잔여·외부 경계라 <c>HostMenuInput</c>에서 명시 예외다.</remarks>
+    /// <c>HostMenuInput</c>이 받아 처리한다.</remarks>
     private void OpenHelp()
     {
         _windows.RequestCloseAll();
@@ -410,7 +423,7 @@ public sealed class HostPopupMenu
     /// 근거: cpppj/src/client/TechnicalHelp.cpp 13~18행(두 설정 읽기+파일 해석).</summary>
     /// <returns>실행기와 도움말 파일이 모두 있으면 참이다.</returns>
     /// <remarks>2026-11-12 0.383에서 Help 팝업 행의 사용·사용 안 함을 맞추려고 추가했다.
-    /// 원문의 FileSpec 장치·아카이브·경로 해석 순서와 완전히 같은 판정은 R3 잔여이며 여기서는 읽기 가능만 확인한다.</remarks>
+    /// 원문의 FileSpec 장치·아카이브·경로 해석 순서와 완전히 같은 판정은 아니며 읽기 가능만 확인한다.</remarks>
     private bool TechnicalHelpAvailable()
     {
         string? exe = _startup.Configuration.Configuration.Get("techHelpExe");

@@ -22,6 +22,7 @@ function read(bytes, offset, width = 4) {
     for (let index = 0; index < width; index += 1) value += bytes[offset + index] * 2 ** (8 * index);
     return value >>> 0;
 }
+// bytes 의 offset 위치에 value DWORD 를 범위 확인 뒤 쓴다.
 function put(bytes, offset, value) {
     if (offset > bytes.length || bytes.length - offset < 4) throw new RangeError('MakeAi 쓰기 물리 범위');
     // 실제 DWORD 네 바이트만 기록한다.
@@ -37,6 +38,7 @@ function ftol(value) {
 // 40eb40 은 먼저 증가하고 진입 당시 한계 안에서 free 만 건너뛴다(dead/void/buried 에 새 관문을 더하지 않는다). (2026-11-08 WB04-E32)
 function next(index, limit, hooks) {
     let result = index + 1;
+    // 11번 바이트의 1비트가 켜진 슬롯은 건너뛰어 다음 대상 번호를 찾는다.
     while (result < limit && (read(need(hooks.slot)(result), 11, 1) & 1) !== 0) result += 1;
     return result;
 }

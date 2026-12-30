@@ -4,6 +4,7 @@
 #include "o/RawWindAviaryState.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 WindCircleHeader 형식이 있다.
 namespace netstorm::o {
 // SHP 추가 헤더에서 사용하는 실제 필드이며 VFX 사각형의 높이와 구별한다.
 struct WindCircleHeader {

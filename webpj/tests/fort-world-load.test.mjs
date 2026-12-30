@@ -25,13 +25,16 @@ const F = Object.freeze({ kind: 0, alternate: 1, owner: 2, count: 3, exists: 4, 
 
 // 16진 문자열과 `원본:횟수;…` 반복 블록을 BYTE 배열로 복원한다(비활성 기록/padding 도 생략하지 않음). (2026-11-11 WB04-E286)
 const hexBytes = (hex) => Uint8Array.from(hex.match(/../g) ?? [], (pair) => Number.parseInt(pair, 16));
+// 바이트 배열의 각 값을 두 자리 16진수로 바꿔 이어 붙인 문자열을 돌려준다.
 const bytesHex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+// 저장 run 표기(바이트:횟수)를 풀어 블록 바이트 배열로 만드는 함수이다.
 function blocks(text) {
     const out = [];
     // 저장 run 의 그대로인 바이트/횟수를 사용한다.
     for (const run of text.split(';')) {
         const [raw, count] = run.split(':');
         const bytes = hexBytes(raw);
+        // 반복 횟수만큼 바이트 묶음을 출력에 덧붙인다.
         for (let index = 0; index < Number(count); index += 1) out.push(...bytes);
     }
     return Uint8Array.from(out);
@@ -40,6 +43,7 @@ function blocks(text) {
 // 실제 기존 Builder 의 16방향·P 변형·번호 0..10 합성 코드 입력이다(마지막에 첫 코드 하나 더). (2026-11-11 WB04-E286)
 function pieceFrames() {
     const codes = [];
+    // 방향 글자 A~P 와 번호 0~10 의 모든 조합으로 프레임 코드를 만든다.
     for (let side = 65; side <= 80; side += 1) for (let number = 0; number < 11; number += 1) codes.push({ side, variant: 80, number, flags: 0 });
     codes.push({ ...codes[0] });
     return codes;
@@ -50,6 +54,7 @@ function chunkBytes(chunks) {
     const bytes = new Uint8Array(256 * 12);
     // X 열이 바깥이며 각 열의 Y 16칸을 저장한다.
     for (let x = 0; x < 16; x += 1) {
+        // 현재 열의 chunk 항목마다 섬 번호와 변 글자 등을 바이트에 쓴다.
         for (let y = 0; y < 16; y += 1) {
             const entry = chunks.at(x, y);
             const offset = (x * 16 + y) * 12;
@@ -74,6 +79,7 @@ function throws(action) {
 
 // 단일 원본 입력의 실제 풀/현재 3204BYTE/후처리 경계를 소유한다. (2026-11-11 WB04-E286)
 class WorldScene {
+    // 입력 11칸으로 SID 풀, 해시 등 월드 적재 검사 장면을 만든다.
     constructor(fields) {
         this.input = fields.split(',').map(Number);
         assert.equal(this.input.length, 11);
@@ -96,6 +102,7 @@ class WorldScene {
         this.frames[this.piece.value] = pieceFrames();
         // 초기 원본 청크의 모든 12BYTE 를 준비한다(다음 input 에서 이전 순회 결과를 재사용하지 않음).
         for (let x = 0; x < 16; x += 1) {
+            // 지도의 모든 chunk 기록을 원본 입력과 같은 이전 값으로 채운다.
             for (let y = 0; y < 16; y += 1) {
                 const entry = this.chunks.at(x, y);
                 entry.island = 127;
@@ -211,6 +218,7 @@ test('Fort 월드 적재 계약: 다른 풀·필수 child 누락·물리 120BYTE
     const hooks = scene.hooks();
     hooks.populateIsland = null;
     assert.ok(throws(() => scene.loader(hooks)));
+    // 필수 콜백을 하나씩 빼면 월드 로더 생성이 실패하는지 확인한다.
     for (const name of ['templatePresent', 'territory', 'currentTemplate', 'assertion', 'builderAssertion', 'generate', 'objects', 'money', 'badges', 'technology', 'rebuildGraph']) {
         assert.ok(throws(() => scene.loader({ ...scene.hooks(), [name]: undefined })), name);
     }

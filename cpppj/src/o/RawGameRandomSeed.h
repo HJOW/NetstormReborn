@@ -1,6 +1,7 @@
 // 원본 게임 난수 초기화와 SP용 임시 시각 재시드를 같은 CRT/게임 상태에 연결한다.
 #pragma once
 #include "o/SpStore.h"
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawGameRandomSeed 형식이 있다.
 namespace netstorm::o {
 // 00455970/004559d0의 현재 randomMode·CRT·게임 난수를 함께 갱신하는 처리기다.
 class RawGameRandomSeed {

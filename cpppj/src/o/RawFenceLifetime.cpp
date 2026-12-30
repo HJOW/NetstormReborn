@@ -3,7 +3,9 @@
 #include <cstring>
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFenceLifetime 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Coordinate.
 namespace {
 // 실제 선택된 효과가 빠졌을 때 빈 처리로 넘어가지 않는다.
 template<class F> const F& Need(const F& function) { if (!function) throw std::logic_error("실제 펜스 수명 효과 미연결");return function; }

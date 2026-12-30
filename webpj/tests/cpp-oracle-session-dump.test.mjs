@@ -9,6 +9,7 @@ import { collectionInputs } from '../tools/headless.mjs';
 // 가짜 실행기에 기록되는 옵션과 단계표를 확인하고 캡처·보고서 파일을 직접 만든다.
 test('cpppj 오라클: 고정 시각과 Session 덤프 파일을 전달하고 수집한다', () => {
     let work;
+    // 전달 인수를 확인하는 가짜 cpppj 실행 함수이다.
     const execute = (exe, args, options) => {
         assert.equal(exe, 'fake.exe');
         assert.equal(args[args.indexOf('--fixed-frame-ms') + 1], '25');

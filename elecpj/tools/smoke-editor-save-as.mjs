@@ -46,7 +46,9 @@ try {
     // Edit 목록은 로딩창을 거쳐 열리므로 실제 목록 행이 게시된 뒤 읽는다. (2026-12-20 E2809)
     await page.waitForFunction(() => window.netstorm._mainMenu.dialog?.menu?.items?.some((item) => item.command?.name?.toLowerCase() === 'readfort'));
     let label = null; // 실제50행 목록을 다음 단추로 넘기며 목표 행을 찾는다.
+    // 목록 페이지를 최대 30번 넘기며 목표 맵 행을 찾는다.
     for (let index = 0; index < 30; index++) {
+        // 현재 목록 페이지에서 목표 행과 다음 단추의 표시 글자를 읽는다.
         const current = await page.evaluate(() => {
             const items = window.netstorm._mainMenu.dialog.menu.items;
             // 영어 검사 버튼 좌표는 색상 부호가 든 원문 대신 실제 표시 글자 조각으로 조회한다.
@@ -62,7 +64,7 @@ try {
     assert.ok(label, '실제 편집 목록의 TEST01 행'); await clickLabel(label); await observe('TEST01');
     // 같은 실제 기존 World를 저장 전/후와 재열기 뒤에 비교한다.
     const originalWorld = await page.evaluateHandle(() => window.netstorm._campaignWorld);
-    // 편집 메뉴막대의 Edit 선택지는 다음 단위다. 실제 제품 NewFort 명령 뒤의 키/모달/파일 경로를 검사한다.
+    // 실제 제품 NewFort 명령 뒤의 키/모달/파일 경로를 검사한다.
     await page.evaluate(() => window.netstorm._runScriptCommand({ name: 'NewFort', argument: 1 }));
     await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0);
     await page.screenshot({ path: path.join(output, 'SaveAsDialog.png') });

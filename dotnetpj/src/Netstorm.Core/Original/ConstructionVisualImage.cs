@@ -1,9 +1,9 @@
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructionVisualImage 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
 /// 현재 SHP 프레임을 캡처한 팔레트 픽셀. 0xff는 투명이며 hotspot은 화면 픽셀 기준이다.
 /// 근거: cpppj/src/o/RawConstructionVisual.h 의 ConstructionVisualImage. (R2d-2, 2026-10-29)
-/// 건설 표시 생성 본체(RawConstructionVisual)는 R4 세션 조립에서 잇는다.
 /// </summary>
 public sealed class ConstructionVisualImage
 {

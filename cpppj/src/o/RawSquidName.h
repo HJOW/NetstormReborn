@@ -5,6 +5,7 @@
 #include <string>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidNameHooks, RawSquidName 형식이 있다.
 namespace netstorm::o {
 // 보호 PE에서 확인한83개 실제 가상 표만 이름 몸체로 분배한다.
 std::uint32_t SquidNameEntry(std::uint32_t table);

@@ -6,6 +6,7 @@
 #include <set>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: LoginFixture.
 namespace {
 // callback 관찰과 실제 참여 처리가 같은 현재 Player 저장소를 공유한다.
 struct LoginFixture {

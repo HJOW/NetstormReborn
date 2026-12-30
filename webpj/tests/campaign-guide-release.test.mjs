@@ -15,6 +15,7 @@ import { createMissionFortLoadRequest } from '../www/core/mission-fort-request.j
 
 // 큰 아카이브는 한 번만 읽고 GameData 는 시험마다 새로 만든다. 경로 설정은 원본 영어 미션/요새만 연결한다. (2026-11-15 WB04-E524)
 let cachedFiles = null;
+// 원본 영어 미션 경로만 설정한 새 GameData 를 만든다. 아카이브는 한 번만 읽는다.
 function makeData() {
     cachedFiles ??= new Map([[ARCHIVE_PATH, readData(ARCHIVE_PATH)], [SETUP_PATH, readData(SETUP_PATH)]]);
     const data = GameData.build({ files: cachedFiles, language: 'english' });
@@ -24,6 +25,7 @@ function makeData() {
 
 // Player 9 기록(1620바이트)에서 owner 의 brain DWORD(+b0)를 쓴다. (2026-11-15 WB04-E524)
 function putBrain(records, owner, value) {
+    // Player 기록의 brain DWORD 를 little endian 바이트 4개로 쓴다.
     for (let index = 0; index < 4; index += 1) records[owner * 180 + 0xb0 + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -110,6 +112,7 @@ test('releaseCampaignGuideMission: World 를 빌린 Tutorial End 는 요청·허
 });
 
 test('releaseCampaignGuideMission: World 없이 초기화된 Player 의 NULL brain 은 정상이고 비NULL brain 은 명시 오류이며 unwind 가 기본 Mission 을 한 번만 반납한다', () => {
+    // NULL brain 과 비NULL brain 두 경우로 World 없는 미션 반납 결과를 검사한다.
     for (const invalid of [false, true]) {
         const scene = makeScene();
         const { owned, game, data, records } = scene;

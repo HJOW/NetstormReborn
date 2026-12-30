@@ -1,10 +1,11 @@
-// UI가 공급하는 실제 장치와 아직 연결되지 않은 원본 경계를 구별한다.
+// UI가 공급하는 실제 장치를 월드의 원본 입력 경계에 묶는다.
 #include "client/CampaignUserInputServices.h"
 #include "client/ClientMain.h"
 #include "client/GameWorld.h"
 #include <iostream>
 #include <stdexcept>
 #include <utility>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 BindCampaignUserInputServices 함수가 있다.
 namespace netstorm::client {
 // 현재 Client/월드 수명 안에서만 호출하며 모든 callback은 같은 객체를 빌린다.
 void BindCampaignUserInputServices(Client& client,GameWorld& world,std::function<void(std::uint32_t)> selectCursor,std::function<void(std::string_view)> tell) {

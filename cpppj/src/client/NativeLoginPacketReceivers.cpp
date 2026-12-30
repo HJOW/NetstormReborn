@@ -78,6 +78,7 @@ bool PauseNativeMetaLoginFrame(const ClientChallengeGlobals& state,std::uint32_t
         if (frame.size()-at<4) return false;const auto count=length(frame,at);if (count<4 || count>frame.size()-at || frame[at+1]==4) return false;found|=frame[at+1]==0x27;at+=count;
     }return found;
 }
+// Native 로그인 패킷 수신기 14종을 분배 표에 설치한다.
 void InstallNativeLoginPacketReceivers(Client& client,o::RawPacketDispatch& dispatch) {
     const auto storage=client.SurfaceStorage();const auto game=client.GameplayGlobals(); //같은 장기 물리/현재 게임 전역만 보유한다.
     if (!storage || !game || !storage->UsesNativeTransmissionDevices()) throw std::invalid_argument("Native Login의 실제 Client owner 미연결");

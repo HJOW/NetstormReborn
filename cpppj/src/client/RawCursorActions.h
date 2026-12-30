@@ -2,6 +2,7 @@
 #pragma once
 #include "client/RawCursorLifecycle.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CursorActionHooks, RawCursorActions 형식이 있다.
 namespace netstorm::client {
 // 실제 하위 몸체와 장치 효과다. 현재 커서 상태의 사본이나 대체 계산을 만들지 않는다.
 struct CursorActionHooks {

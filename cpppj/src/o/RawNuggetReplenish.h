@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawPlayerGeyserBounds.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 NuggetReplenishState, NuggetReplenishHooks, RawNuggetReplenish 형식이 있다.
 namespace netstorm::o {
 // 호출 도중 진단 효과가 바꾸는 전역도 다음 조회에서 직접 읽는다.
 struct NuggetReplenishState {

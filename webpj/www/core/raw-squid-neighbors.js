@@ -36,7 +36,9 @@ function read(raw, offset, width = 4) {
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value >>> 0;
 }
+// float 비트 해석에 재사용하는 4바이트 DataView 이다.
 const floatView = new DataView(new ArrayBuffer(4));
+// raw 의 4바이트 비트 패턴을 단정도 float 값으로 해석해 돌려준다.
 function floatOf(raw, offset) {
     floatView.setUint32(0, read(raw, offset), true);
     return floatView.getFloat32(0, true);
@@ -44,18 +46,27 @@ function floatOf(raw, offset) {
 
 // std::clamp / std::min / std::max 와 같은 비교 순서이다. (2026-11-08 WB04-E39)
 const clamp = (value, low, high) => (value < low ? low : high < value ? high : value);
+// std::min 과 같은 비교 순서로 둘 중 작은 값을 돌려준다.
 const minOf = (a, b) => (b < a ? b : a);
+// 두 값 중 큰 값을 원본 비교 순서대로 돌려준다.
 const maxOf = (a, b) => (a < b ? b : a);
 
 // x87 덧셈 뒤 _ftol 과 같이 중간값을 float 로 좁히지 않고 0 방향으로 자른 칸 번호이다. (2026-11-08 WB04-E39)
 const biasedCell = (value) => Math.trunc(value + SPOT_BIAS);
 
+// 객체의 연결 이웃을 raw 풀과 해시에서 찾는 클래스이다.
 export class RawSquidNeighbors {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 주변 대상을 검색할 때 쓰는 해시 지도이다.
     #hash;
+    // 애시드 울타리가 지도 칸의 점유 상태를 조회하는 저장소이다.
     #spots;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 현재 TYPE 표를 따로 연결할 때 쓰는 값이며 없으면 null 이다.
     #currentTypes = null;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
 
     // 손상된 표/지도 연결은 조회를 시작하기 전에 거부한다.
@@ -68,10 +79,13 @@ export class RawSquidNeighbors {
         this.#frames = Array.from(frames);
     }
 
+    // 이웃 검색이 쓰는 객체 풀을 돌려준다.
     get pool() { return this.#pool; }
 
+    // 이웃 검색에 쓰는 공간 해시를 돌려준다.
     get hash() { return this.#hash; }
 
+    // 지도 칸 상태(spot) 표를 돌려준다.
     get spots() { return this.#spots; }
 
     // 실제 World 의 현재 대여 표 또는 기존 독립 소유 사본이다.
@@ -203,8 +217,11 @@ export class RawSquidNeighbors {
 
 // 004b23e0 으로 만든 탐색기의 순회이다. 생성 직후 current 가 첫 이웃(원본 +0x34)이다. (2026-11-08 WB04-E39)
 export class RawSquidNeighborWalk {
+    // 다리 경로의 다음 칸과 배치 가능 여부를 찾는 내용물 탐색기이다.
     #finder;
+    // 표면 연결 순회에서 다음에 볼 대상을 담으며 없으면 null 이다.
     #surfaceNext = null;
+    // 순회의 현재 이웃 SID 이며 0 이면 끝이다.
     #current = 0;
 
     // neighbors 는 이 객체보다 오래 살아야 한다. sidOrSource 는 SID 또는 { x, y, type, frame } 값 원천이다.

@@ -41,8 +41,10 @@ export class MainMenuKnowledge {
     // MainMenuScreen 이 현재 논리 화면 크기를 써 넣는 칸이다.
     screen;
 
+    // 지식 창에 필요한 자산과 장치를 확인하고 화면 크기를 복사해 둔다.
     constructor(parts, devices) {
         if (!parts?.game || !parts.data || !parts.fonts || !parts.paletteScreen || !parts.colorSort || !parts.types || typeof parts.checking !== 'function') throw new TypeError('메인 메뉴 지식 창의 자산이 없습니다.');
+        // 지식 창이 요구하는 장치 함수가 모두 있는지 확인한다.
         for (const name of ['language', 'translate', 'sound', 'poll', 'now', 'changed', 'onType', 'onTheme', 'onClose']) if (typeof devices?.[name] !== 'function') throw new TypeError(`메인 메뉴 지식 창의 장치가 없습니다: ${name}`);
         this.#parts = parts; this.#devices = devices; this.screen = { ...devices.screen };
     }
@@ -74,6 +76,7 @@ export class MainMenuKnowledge {
 
     // 살아 있는 카드 토큰과 전용 트리다. 창·메뉴 조회 도구와 검사가 읽는다.
     tokens() { return this.#knowledge?.isOpen() ? this.#knowledge.tokens() : []; }
+    // 지식 카드를 담은 전용 Gump 트리의 루트를 돌려준다.
     root() { return this.#root; }
 
     // 유닛 카드의 번호·이름·활성 여부·화면 사각형이다(원소 머리는 뺀다). name 은 두 줄 이름을 이은 화면 글자의 코드 배열을 해독하지 않고 TYPE 설명을 번역한 것이다.
@@ -102,6 +105,7 @@ export class MainMenuKnowledge {
         const root = this.#root; this.#dirty = false; if (this.closed || !root) return;
         const state = new GumpDrawState(), clip = surface.bounds; setGumpDrawClip(state, clip);
         const target = new GumpPixelTarget(surface.pixels, surface.width, surface.height, state), bytes = new Uint8Array(MAX_ENTRIES * RENDER_ENTRY_BYTES);
+        // 카드 토큰마다 표시 항목을 모아 깊이 순으로 그린다.
         for (const token of this.tokens()) {
             const count = root.collection().collectNode(token, clip, bytes, MAX_ENTRIES), entries = bytes.slice(0, count * RENDER_ENTRY_BYTES), view = new DataView(entries.buffer);
             sortRenderEntries(entries);

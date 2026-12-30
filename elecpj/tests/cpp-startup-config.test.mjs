@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {readCppLanSocketInput} from '../tools/cpp-lan-socket-input.mjs';
 import {parseCppStartupConfig} from '../tools/cpp-startup-config.mjs';
 
-// E2226의 누락된 부팅 파일을 덧붙이지 않고 새 E2229 실행만 읽는다.
+// 새 실행 자료(E2229)만 읽는다. 이전 자료(E2226)에 누락된 부팅 파일을 덧붙이지 않는다.
 const folder=new URL('./fixtures/cpp-lan-socket-input-e2229/',import.meta.url),input=readCppLanSocketInput(fileURLToPath(folder));
 // 각 변형 검사는 원문 사본만 사용하고 기존 fixture는 수정하지 않는다.
 const text=fs.readFileSync(new URL('host.startup.json',folder),'utf8'),read=name=>new Uint8Array(fs.readFileSync(new URL('host.'+name,folder)));

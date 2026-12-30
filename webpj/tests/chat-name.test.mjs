@@ -5,13 +5,16 @@ import assert from 'node:assert/strict';
 import { checkChatRecipients } from '../www/ui/chat-recipients.js';
 import { ChatNameCompletionState, completeChatName } from '../www/ui/chat-name-completion.js';
 
+// Latin-1 문자열을 바이트 배열로 바꾼다.
 const bytes = (text) => Uint8Array.from(Buffer.from(text, 'latin1'));
+// 기록의 8번 위치부터 NUL 앞까지의 이름을 문자열로 읽는다.
 const nameOf = (record) => { let end = 8; while (end < 60 && record[end] !== 0) end += 1; return Buffer.from(record.subarray(8, end)).toString('latin1'); };
 // 이름 표(known)에 있으면 true 를 돌려주는 Identity 대역과 번역 대역이다. 모든 호출을 기록한다.
 function rig(known = ['Ann', 'Bob'], translations = { BATTLE: 'Battle', EVERYONE: 'Everyone', ALLIES: 'Allies', OBSERVER: 'Observer' }) {
     const log = []; const hooks = { resolve: (record) => { log.push(['resolve', nameOf(record)]); return known.includes(nameOf(record)); }, translate: (key) => { log.push(['translate', key]); return translations[key] ?? ''; } };
     return { log, hooks, scratch: new Uint8Array(60) };
 }
+// 호출 기록에서 조회(resolve)에 넘어간 이름만 뽑는다.
 const names = (log) => log.filter((entry) => entry[0] === 'resolve').map((entry) => entry[1]);
 
 test('checkChatRecipients: manager 0 이거나 text 가 없으면 false, 공백뿐인 나머지는 하위 조회 없이 true 이며 레코드는 mode 0 으로 초기화한다', () => {
@@ -60,9 +63,12 @@ test('checkChatRecipients: 레코드는 토큰마다 선택 필드만 지우고(
 function chat(rows = [['Ann', 1], ['alice', 2], ['Bob', 0], ['Anna', 3]], options = {}) {
     const log = []; const records = new Uint8Array(4800); rows.forEach(([name, subscriber], index) => { records.set(bytes(name), index * 48); records[index * 48 + 44] = subscriber; });
     const hooks = { translate: (key) => { log.push(['translate', key]); return { BATTLE: 'Battle', EVERYONE: 'Everyone', ALLIES: 'Allies', OBSERVER: 'Observer' }[key]; }, records: () => { log.push(['records']); return options.records ?? records; }, assertion: (code) => log.push(['assertion', code]) };
+    // options.omit 에 지정한 장치를 훅에서 뺀다.
     for (const key of options.omit ?? []) delete hooks[key]; return { log, hooks, state: new ChatNameCompletionState(), records };
 }
+// 자동완성 상태 바이트에서 little endian DWORD 를 읽는다.
 const read = (state, offset) => (state.bytes[offset] | (state.bytes[offset + 1] << 8) | (state.bytes[offset + 2] << 16) | (state.bytes[offset + 3] << 24)) >>> 0;
+// 상태에 저장된 지정 번호의 자동완성 후보 문자열을 읽는다.
 const candidate = (state, index) => { let end = 0x90 + index * 128; const start = end; while (state.bytes[end] !== 0) end += 1; return Buffer.from(state.bytes.subarray(start, end)).toString('latin1'); };
 
 test('ChatNameCompletionState: 0x4090 바이트 0 으로 시작한다', () => { const state = new ChatNameCompletionState(); assert.equal(state.bytes.length, 0x4090); assert.ok(state.bytes.every((byte) => byte === 0)); });
@@ -107,6 +113,7 @@ test('원문 진단/범위: 길이 127 이상은 진단 복귀 뒤 복사를 계
     const c = chat(); assert.equal(completeChatName(c.state, 'a'.repeat(130), 126, false, c.hooks), undefined); assert.equal(c.log.some((entry) => entry[0] === 'assertion'), false);
     c.log.length = 0; completeChatName(c.state, 'a'.repeat(130), 127, false, c.hooks); assert.deepEqual(c.log.filter((entry) => entry[0] === 'assertion'), [['assertion', 0x354]]); assert.equal(read(c.state, 4), 127); assert.equal(c.state.bytes[8 + 126], 'a'.charCodeAt(0)); assert.equal(c.state.bytes[8 + 127], 0);
     assert.throws(() => completeChatName(chat().state, 'a', 127, false, chat([], { omit: ['assertion'] }).hooks), (error) => error.constructor === Error && /원문 길이 진단 필요/.test(error.message));
+    // 번역과 채팅 기록 장치가 빠지면 각각 알맞은 오류가 나는지 확인한다.
     for (const [omit, pattern] of [['translate', /실제 번역 필요/], ['records', /현재 Chat 기록 필요/]]) { const g = chat([], { omit: [omit] }); assert.throws(() => completeChatName(g.state, 'a', 1, false, g.hooks), pattern, omit); }
     const bad = chat([], { records: new Uint8Array(4799) }); assert.throws(() => completeChatName(bad.state, 'a', 1, false, bad.hooks), (error) => error instanceof RangeError && /100행 필요/.test(error.message));
     const huge = chat(); assert.throws(() => completeChatName(huge.state, 'a', 0x4090, false, huge.hooks), /strncpy 물리 범위/); assert.throws(() => completeChatName(chat().state, 'a', -1, false, chat().hooks), /strncpy 물리 범위/); assert.doesNotThrow(() => completeChatName(chat().state, 'a', 0x4090 - 8, false, chat().hooks));

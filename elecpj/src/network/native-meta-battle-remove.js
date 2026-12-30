@@ -4,6 +4,7 @@ import {CHALLENGE_BATTLE_OFFSET,CHALLENGE_BATTLE_BYTES,CHALLENGE_BATTLES,CHALLEN
 function need(h,name){if(typeof h?.[name]!=='function')throw new Error('메타 전투 삭제 실제 장치 미연결:'+name);return h[name];}
 // 비정렬 BYTE·DWORD만 낮은 바이트부터 읽고 쓴다.
 function read(bytes,at,width=4){if(!(bytes instanceof Uint8Array)||at<0||at>bytes.length||width>bytes.length-at)throw new RangeError('메타 전투 삭제 실제 읽기 범위');let value=0;for(let i=0;i<width;i++)value|=bytes[at+i]<<(8*i);return value>>>0;}
+// 범위를 검사해 DWORD를 리틀 엔디언으로 쓴다.
 function put(bytes,at,value){if(!(bytes instanceof Uint8Array)||at<0||at>bytes.length||4>bytes.length-at)throw new RangeError('메타 전투 삭제 실제 쓰기 범위');for(let i=0;i<4;i++)bytes[at+i]=value>>>(8*i);}
 // Rig 이탈과 이미지 반납 뒤 전투 기록 초기화·40참가자 진단을 실행한다.
 export function receiveNativeMetaBattleRemove(challenge,packet,h){

@@ -4,6 +4,7 @@
 #include "o/RawPlayerPlacementAnchor.h"
 #include "o/RawPriestLookup.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MakeConstructionAnchorHooks, MakeConstructionPriestLookupHooks 함수가 있다.
 namespace netstorm::o {
 // 0048fdb0 / CD 00406f80을 확정의 findBuilder에 연결한다. 반환은 작업장/그래프 기준점이다.
 // anchor와 그 공유 상태는 훅보다 오래 살아야 한다. 나머지 확정 효과는 기존 훅을 유지한다.

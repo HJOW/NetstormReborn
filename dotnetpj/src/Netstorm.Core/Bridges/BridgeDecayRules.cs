@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 BridgeLifeChange, BridgeFrameChange, BridgeDecayMode 등 형식이 있다.
 namespace Netstorm.Core.Bridges;
 
 /// <summary>수명 감소 한 번의 결과 (원본 00421c30). 실제 삭제·그림 전환·이동체 확인은 하지 않고 조건만 알린다.</summary>
@@ -122,7 +123,7 @@ public sealed record BridgeDecayCell(BridgeDecayOutcome Outcome, int Lowest, int
 /// <summary>
 /// 다리 수명 감소·프레임 전환·destroy 재정의·스캔의 한 칸 처리. 원본 10.78 의 00421c30·00421b60·00421bd0·00421db0·
 /// 00421e60·004220f0·004227e0 을 옮겼다 (docs/exe/cpp-bridge-reconstruction.md, cpp-bridgedecay-reconstruction.md.
-/// 기준 구현은 cpppj/src/o/Bridge.cpp). 표면 스냅샷과 상태 목록을 입력으로 받는 계산이며 월드에는 아직 연결하지 않았다.
+/// 기준 구현은 cpppj/src/o/Bridge.cpp). 표면 스냅샷과 상태 목록을 입력으로 받는 계산이며 월드의 다리 수명 감소(BridgeGrid)가 이 계산을 쓴다.
 /// 검증은 원본 기계어 기대값 bridge-x86.tsv(Life)와 bridgedecay-x86.tsv 로 한다.
 /// </summary>
 public static class BridgeDecayRules

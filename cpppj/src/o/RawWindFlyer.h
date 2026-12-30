@@ -3,6 +3,7 @@
 #include "o/RawFlyerProcess.h"
 #include "o/RawGunTarget.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 WindFlyerHooks, RawWindFlyer 형식이 있다.
 namespace netstorm::o {
 // 실제 원문이 선택한 큰 효과만 현재 월드에 위임한다.
 struct WindFlyerHooks {

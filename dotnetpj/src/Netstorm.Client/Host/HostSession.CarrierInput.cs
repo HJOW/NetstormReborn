@@ -2,6 +2,7 @@
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 같은 Native 풀/TYPE/선택/경로 owner로 실제 운반체 사용자 입력을 만드는 세션 결선이다.

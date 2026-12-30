@@ -32,6 +32,7 @@ async function collectErrors(action) {
 }
 
 test('homepage.js 가 없거나 비어 있으면 아무것도 바꾸지 않는다', () => {
+    // homepage.js가 없거나 비어 있는 여러 형태에서 메뉴가 바뀌지 않는지 확인한다.
     for (const homepage of [undefined, null, {}, { setup() {} }]) {
         const { state, menu } = connect(homepage);
         menu.load();
@@ -59,6 +60,7 @@ test('버튼을 추가하고 언어별 문구·클릭·되돌리기가 동작한
     menu.load();
     assert.deepEqual(menu.buttons().map(({ id, text, row }) => [id, text, row]), [['news', '소식', 2], ['forum', 'Forum', 1], ['only-german', 'Neuigkeiten', 2]]);
     state.language = 'french'; assert.equal(menu.buttons()[0].text, 'News');
+    // 앞의 두 버튼을 실행해 추가한 동작이 불리는지 확인한다.
     for (const button of menu.buttons().slice(0, 2)) assert.equal(menu.run(button.command, button.id, () => assert.fail('추가한 버튼에는 원래 동작이 없다')), true);
     assert.deepEqual(clicks, ['news', 'forum']);
     const command = menu.buttons()[0].command; remove(); remove();
@@ -86,6 +88,7 @@ test('잘못된 사용과 실행 오류는 콘솔에 남고 게임으로 돌아�
         (api) => api.addButton(), (api) => api.addButton({ id: '', label: 'A', onClick() {} }), (api) => api.addButton({ id: 'a', onClick() {} }), (api) => api.addButton({ id: 'a', label: 'A', row: 3, onClick() {} }),
         (api) => api.addButton({ id: 'a', label: 'A' }), (api) => api.addButton({ id: 'Credits', label: 'A', onClick() {} }), (api) => api.overrideButton('크레딧', () => {}), (api) => api.overrideButton('Credits'),
     ];
+    // 잘못된 setup마다 버튼이 생기지 않고 오류가 하나 기록되는지 확인한다.
     for (const setup of wrong) {
         const { menu } = connect({ setup });
         const errors = await collectErrors(() => menu.load());
@@ -126,6 +129,7 @@ test('2차 메뉴: 항목·구분선·하위 메뉴·체크·비활성을 지금
 test('2차 메뉴의 잘못된 정의는 버튼을 추가하지 않고 위치를 알린다', async () => {
     const entry = { label: 'A', onClick() {} }, loop = []; loop.push({ label: 'Loop', items: loop });
     const wrong = [[[], /비어 있지/u], [{}, /배열/u], [[null], /1번째 항목/u], [[entry, { label: 'B' }], /2번째 항목.*하나만/u], [[{ ...entry, items: [entry] }], /하나만/u], [[{ onClick() {} }], /label/u], [Array(41).fill(entry), /40개/u], [loop, /5단계/u]];
+    // 잘못된 하위 항목 목록마다 거부 사유 오류가 나는지 확인한다.
     for (const [items, expected] of wrong) {
         const { menu } = connect({ setup: (api) => api.addButton({ id: 'x', label: 'X', items }) }), errors = await collectErrors(() => menu.load());
         assert.equal(errors.length, 1); assert.match(errors[0], expected); assert.deepEqual(menu.buttons(), []);
@@ -152,6 +156,7 @@ test('추가한 버튼은 해당 줄 끝에 붙고 눌러 실행되며, 지우�
 });
 
 test('기본 템플릿 두 개는 메뉴를 바꾸지 않고 자리만 마련한다', () => {
+    // 배포 템플릿 두 개의 setup이 메뉴를 추가하거나 바꾸지 않는지 확인한다.
     for (const file of [path.join(WEBPJ_ROOT, 'www', 'dist', 'homepage.js'), path.join(REPO_ROOT, 'elecpj', 'app', 'homepage.js')]) {
         const source = fs.readFileSync(file, 'utf8'), window = {};
         vm.runInNewContext(source, { window });
@@ -170,5 +175,6 @@ test('homepage.js 는 번들에 들어가지 않고 빌드의 폴더 비우기�
     const config = createRequire(import.meta.url)('../webpack.config.js')({}, { mode: 'production' });
     assert.ok(config.output.clean.keep.test('homepage.js')); assert.ok(!config.output.clean.keep.test('old.bundle.js'));
     const bundle = fs.readFileSync(path.join(WEBPJ_ROOT, 'www', 'dist', 'netstorm.bundle.js'), 'utf8'); assert.ok(!bundle.includes('여기에 코드를 넣는다'));
+    // 두 HTML 페이지가 homepage.js와 준비 이벤트를 싣는지 확인한다.
     for (const page of ['index.html', 'debug.html']) { const html = fs.readFileSync(path.join(WEBPJ_ROOT, 'www', page), 'utf8'); assert.ok(html.includes('dist/homepage.js'), page); assert.ok(html.includes(`'${HOMEPAGE_READY_EVENT}'`), page); }
 });

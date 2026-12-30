@@ -2,7 +2,9 @@
 #include "o/RawStartupStateCheck.h"
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CheckStartupState 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 constexpr double kSecondsToMinutes=1.0/60.0; //0050c130의실제double상수이며곱한뒤에만float32로저장한다.
 constexpr std::string_view kButtons="$Button=%s,StateReconnect,0 $Button=%s,DelStateFile,0 "; //실제앞버튼과뒤삭제명령을같은문자열로서식화한다.

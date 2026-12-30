@@ -8,6 +8,7 @@
 #include <set>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: StartScene.
 namespace {
 // TSV의 문자열 바이트를 변경 없이 복원한다.
 std::string StartUnhex(std::string_view value) {

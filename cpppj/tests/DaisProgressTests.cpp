@@ -8,6 +8,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ProgressAssets, ProgressEffects.
 namespace {
 // 가상 삭제/음향/UI는 원본과 같은 명시 관찰 경계이며 전체 의식 소비자 완료 근거로 쓰지 않는다.
 // 첫 Native fixture와 같은 코드/첫번호/길이/핫스폿의 합성 입력이다.

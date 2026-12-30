@@ -29,6 +29,7 @@ const cases = new Map([
 // 정확히 200행과 그 뒤 부분 입력은 별개의 원문 경계를 검사한다.
 const lines = 'x (1, 2) canon=3 rotation=4 delta=5\n'.repeat(200);
 cases.set('limit', lines); cases.set('overflow', lines + 'z');
+// C++ 판독기가 낸 기대 결과 자료이다.
 const fixture = JSON.parse(fs.readFileSync(new URL('./fixtures/build-replay-reader-cpp-20261214.json', import.meta.url), 'utf8'));
 
 // 정상/예외 접두와 미작성 tail까지 C++에서 실제 관측한 바이트와 비교한다.
@@ -39,6 +40,7 @@ test('건설 기록 판독은 C++ FILE의 부분 쓰기·EOF·200행 경계와 �
         const source = fs.readFileSync(new URL('../../' + file, import.meta.url), 'utf8').replace(/\r\n/gu, '\n');
         assert.equal(crypto.createHash('sha256').update(source, 'utf8').digest('hex'), sha, file);
     }
+    // 기대 사례마다 같은 입력을 판독해 결과를 비교한다.
     for (const expected of fixture.cases) {
         assert.ok(cases.has(expected.name));
         const state = new BuildReplayState(new Uint8Array(8016).fill(0xa5)); let assertions = 0, now = 0, result = 'ok';

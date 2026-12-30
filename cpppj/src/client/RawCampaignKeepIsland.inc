@@ -1,6 +1,7 @@
 // 21차 캠페인 "Twisted Tide"의 월드 처리를 같은 실제 세션의 장치에 연결한다. RawCampaignSession.cpp 끝에서 한 번만 포함한다. 계획이 없는 다른 미션은 아무 일도 하지 않는다.
 // (2026-12-30 CP1595: 21차 캠페인)
 double RawCampaignSession::Impl::UnitScale(Sid sid) const { return keepIslandUpgrades ? keepIslandUpgrades->Scale(sid) : 1.0; }
+// 업그레이드 상태를 반영한 객체의 사거리 배율을 돌려주며 없으면 1이다.
 double RawCampaignSession::Impl::UnitRange(Sid sid) const { return keepIslandUpgrades ? keepIslandUpgrades->Range(sid) : 1.0; }
 // 미션 Start 직전에 시작 배치를 놓는다. 장치를 모두 연결한 뒤 배치하므로 처음 놓는 건물도 같은 규칙을 따른다.
 void RawCampaignSession::BuildKeepIslandWorld() {
@@ -27,6 +28,7 @@ void RawCampaignSession::BuildKeepIslandWorld() {
     const auto& rules=plan->data->rules;auto& storage=*s.world.Storage();
     // 메뉴는 처음 읽은 정수 가격표를, 덱에서 집거나 놓을 때는 현재 TYPE 기록을 읽으므로 둘 다 바꾼다. TYPE 기록은 다음 미션도 쓰므로 떠날 때 되돌린다.
     std::map<std::uint32_t,std::int32_t> prices;
+    // 가격표의 타입마다 정수 가격과 TYPE 기록의 비용을 바꾸고 원래 값을 보관한다.
     for (const auto& [name,price]:rules.prices) { const auto number=type(name);prices[number]=price;auto& cost=storage.types.at(number).cost;s.keepIslandCosts.emplace_back(number,cost);cost=static_cast<float>(price); }
     s.rewardState.price=[prices=std::move(prices)](std::uint32_t number,std::int32_t cost) { const auto found=prices.find(number);return found==prices.end() ? cost : found->second; };
     s.rewardState.excluded=[&s](Sid sid) { return s.keepIsland->IsEnemy(sid) || s.keepIsland->IsBridge(sid); };s.gunTargetState.excluded=[&s](Sid sid) { return s.keepIsland->Protects(sid); };
@@ -57,7 +59,9 @@ void RawCampaignSession::CloseKeepIsland() {
     for (const auto& [number,cost]:s.keepIslandCosts) storage.types.at(number).cost=cost; // 다음 미션은 원래 가격이다.
     s.keepIslandCosts.clear();s.gameplayGlobals->Camera().SetHiddenRows(0);
 }
+// 현재 Twisted Tide 월드 처리기를 돌려주며 해당 미션이 아니면 nullptr이다.
 KeepIslandWorld* RawCampaignSession::KeepIsland() { return impl_->keepIsland.get(); }
+// 현재 Twisted Tide 업그레이드 상태를 돌려주며 없으면 nullptr이다.
 KeepIslandUpgrades* RawCampaignSession::KeepIslandUpgradesState() { return impl_->keepIslandUpgrades.get(); }
 // 검사 전용 명령이다. "kill"은 가려진 구역을 벗어난 적을 포격과 같은 경로로 없애고, "place 이름 x y"는 플레이어의 유닛을 놓고 SP 5,000을 준다.
 // "hurt SID HP"와 "money SID SP"는 현재 HP와 SP를 정하고, "probe SID"는 레벨·HP·사거리·공급 반경을 적는다. 그 밖에는 진행 상태만 적는다. dotnetpj의 같은 이름 명령과 줄 형식이 같다.

@@ -19,6 +19,7 @@ public sealed class HostReadOnlyInstallTests
     /// <summary>임시 루트 아래 읽기 전용으로 복사된 파일의 속성을 풀고 지운다.</summary>
     private static void DeleteRoot(string root)
     {
+        // 읽기 전용 속성을 풀어 시험 폴더를 지울 수 있게 한다.
         foreach (string file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
         {
             File.SetAttributes(file, FileAttributes.Normal);
@@ -38,6 +39,7 @@ public sealed class HostReadOnlyInstallTests
     private static Action Freeze(string root)
     {
         var changed = new List<string>();
+        // 읽기 전용 속성을 풀어 시험 폴더를 지울 수 있게 한다.
         foreach (string file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
         {
             FileAttributes attributes = File.GetAttributes(file);
@@ -50,6 +52,7 @@ public sealed class HostReadOnlyInstallTests
 
         return () =>
         {
+            // 읽기 전용으로 바꿨던 파일들의 속성을 원래대로 되돌린다.
             foreach (string file in changed)
             {
                 if (File.Exists(file)) File.SetAttributes(file, File.GetAttributes(file) & ~FileAttributes.ReadOnly);

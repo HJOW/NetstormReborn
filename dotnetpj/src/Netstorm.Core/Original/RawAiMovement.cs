@@ -1,6 +1,7 @@
 // AI의 실제 경로 조회/정지·대상/좌표 이동·자기 신전 복귀를 같은 본체에서 처리한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiMovementHooks, RawAiMovement 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 이동 모듈을 담는 네임스페이스다. 2026-11-25 R4-5b 이동 이식에서 추가됐다.

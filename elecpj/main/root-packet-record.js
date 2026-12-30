@@ -1,6 +1,8 @@
 // R의 실제 방향/시계/주소/sender/패킷 기록을 사용자 Diagnostics에 보관한다. 근거: cpppj/src/root/PacketRecord.cpp.
 'use strict';
+// Root 패킷 기록을 파일에 쓰는 파일 시스템 모듈이다.
 const fs=require('node:fs');
+// 기록 파일 경로를 조립하는 경로 모듈이다.
 const path=require('node:path');
 
 // 현재 선택된 BYTE 범위만 복사한다. 선언 길이 오류보다 앞선 접두 기록을 되돌리지 않는다.

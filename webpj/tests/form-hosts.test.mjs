@@ -21,9 +21,13 @@ import { checkRawFormChain } from '../www/core/raw-form-linked.js';
 const FIXTURES = path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures');
 // 첫 열이 originals 인 행만 고른다. (2026-11-06 WB04-D5a)
 const patchRows = (name) => readRows(path.join(FIXTURES, name))?.filter((row) => row[0] === 'originals') ?? null;
+// Depend 생성 부모의 원본 관측 행 중 originals 판본만 고른 것이다.
 const dependCreateRows = patchRows('depend-create-parent-current-x86.tsv');
+// Content 부착의 원본 관측 행이다.
 const contentAttachRows = readRows(path.join(FIXTURES, 'content-attach-current-x86.tsv'));
+// Form 연결 부모의 원본 관측 행에서 머리 줄 'case'를 뺀 것이다.
 const formLinkedRows = readRows(path.join(FIXTURES, 'form-linked-parent-x86.tsv'))?.filter((row) => row[0] !== 'case') ?? null;
+// Form 생명주기 관측 행 중 originals 판본이다.
 const lifecycleRows = patchRows('formlifecycle-x86.tsv');
 
 // 원본 관측기가 명시 가상 장치에 준 VT 토큰 시작값이다. (2026-11-06 WB04-D5a)
@@ -31,6 +35,7 @@ const INPUT_VT = 0x14000000;
 
 // 바이트 배열의 소문자 16진 문자열과 그 역변환이다. (2026-11-06 WB04-D5a)
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 16진 문자열을 바이트 배열로 되돌린다.
 const unhex = (text) => Uint8Array.from(Buffer.from(text, 'hex'));
 
 // 관측기와 같은 합성 payload 로 슬롯을 채운다(기대값은 계산하지 않는다). (2026-11-06 WB04-D5a)
@@ -227,6 +232,7 @@ test('DependFormHost/ContentFormHost: 원본10.78 Form 수명 456행과 같다',
         const pool = new SidPool(32768, { server: row[5] === '1' });
         // fixture 의 초기 슬롯 바이트를 복원한다(free/서버 번호 포함).
         if (row[7]) {
+            // 관측 행에 적힌 SID별 슬롯 바이트를 풀에 그대로 복원한다.
             for (const item of row[7].split(';')) {
                 const [sid, bytes] = item.split(':');
                 pool.physical(Number(sid)).set(unhex(bytes));

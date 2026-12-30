@@ -2,8 +2,11 @@
 // 사용: new FileKeyValueStore(사용자루트).getItem/setItem/removeItem. cpppj options.cfg 호환은 별도 설정 어댑터가 맡는다.
 'use strict';
 
+// 기록 파일을 읽고 쓰는 Node 파일 시스템 모듈이다.
 const fs = require('node:fs');
+// 경로 처리를 위한 Node 모듈이다.
 const path = require('node:path');
+// 겹치지 않는 임시 이름을 만들 때 쓰는 UUID 함수이다.
 const { randomUUID } = require('node:crypto');
 
 // 저장 키는 웹 공개 저장 계약 세 개로 제한한다. 모드 원문의 JSON 이스케이프 여유까지 포함한 바이트 상한이다.

@@ -71,6 +71,7 @@ export class SquidPostPopList {
     removeAll(value) {
         this.items();
         let removed = 0;
+        // value 와 같은 항목을 모두 빼고 남은 항목을 앞으로 당긴다.
         for (let index = 0; index < this.readCount(); index += 1) {
             const entry = this.storage()[index];
             if (entry === (value >>> 0)) removed += 1;
@@ -106,7 +107,9 @@ export class SquidPostPopState {
 
     // 공통 후처리 진입이 읽는 현재 억제 값이다(공유 getter 가 있으면 그 값). (2026-11-10 WB04-E258)
     readSuppressed() { return this.sharedSuppressed ? Boolean(this.sharedSuppressed()) : this.suppressed; }
+    // 공통 후처리에서 Graph 갱신을 할지 나타낸다.
     graphsEnabled = false;
+    // 배치 후처리가 대기 중인지 나타내는 표시이다.
     pendingPlacement = false;
 
     // 로컬 소유자와 원본 invalidGraphNum 의 두 판본 초기값(254)이다.
@@ -148,6 +151,7 @@ export class SquidPostPopState {
     // 장기 공급원/공장 목록을 빌린다. null 이면 독립 목록으로 돌아간다.
     bindProviders(list) { this.#sharedProviders = list; }
 
+    // 공유 생산 시설(factory) 목록을 연결한다.
     bindFactories(list) { this.#sharedFactories = list; }
 
     // 일반 World Acquire의 값 대입을 같은 장기 상태 주소에서 호환한다. 장기 장부/비용/목록 연결은 유지하고 준비 대여는 호출하지 않는다.
@@ -172,13 +176,16 @@ export class SquidPostPopState {
     // 현재 선택된 세 표(같은 현재 물리를 직접 읽고 쓰며 사본 동기화를 하지 않는다)이다.
     localCounts() { return (this.#sharedTotalMade ?? this.#ownTotalMade).localCounts; }
 
+    // 총 생산 장부에서 로컬 보조 개수 표를 돌려준다.
     localSecondaryCounts() { return (this.#sharedTotalMade ?? this.#ownTotalMade).localSecondaryCounts; }
 
+    // 총 생산 장부에서 전역 개수 표를 돌려준다.
     globalCounts() { return (this.#sharedTotalMade ?? this.#ownTotalMade).globalCounts; }
 
     // 전역 비용(signed 32비트)이다. 빌린 소유자가 있으면 그 현재 값을 읽고 쓴다. Player 의 현재 SP 차감과 구별한다.
     get totalCost() { return this.#sharedTotalCost ? this.#sharedTotalCost.value | 0 : this.#totalCost; }
 
+    // 전체 비용을 빌린 소유자 또는 지역 값에 저장한다.
     set totalCost(value) {
         if (this.#sharedTotalCost) this.#sharedTotalCost.value = value | 0;
         else this.#totalCost = value | 0;
@@ -187,5 +194,6 @@ export class SquidPostPopState {
     // 현재 공급원/공장 목록이다(빌린 장기 목록 또는 독립 목록).
     currentProviders() { return this.#sharedProviders ?? this.providers; }
 
+    // 공유 시설 목록이 있으면 그것을, 없으면 자체 목록을 돌려준다.
     currentFactories() { return this.#sharedFactories ?? this.factories; }
 }

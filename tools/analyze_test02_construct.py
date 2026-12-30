@@ -97,6 +97,7 @@ def find_selected_priest(img: Image.Image):
             continue
         # 연속 구간으로 나눈다
         runs = np.split(xs, np.nonzero(np.diff(xs) != 1)[0] + 1)
+        # 연속 구간 중 체력 막대 길이에 맞는 첫 구간의 가운데 좌표를 사제 위치로 돌려준다.
         for run in runs:
             if HEALTH_BAR_RUN[0] <= len(run) <= HEALTH_BAR_RUN[1]:
                 return int(run.mean()), y + PRIEST_BODY_DY
@@ -143,6 +144,7 @@ class Cam:
     """카메라 이동량 (sx, sy): 실제 화면 좌표 = 기준 화면 좌표 + (sx, sy).
     기준 화면(신전 완공 직후, 건물 없음)에서 신전·집 그림을 잘라 두고, 현재 화면에서 그 그림을 찾아 이동량을 잰다."""
 
+    # 이동량을 (0, 0)으로 두고 템플릿 목록을 비워 카메라 추적기를 만든다.
     def __init__(self):
         self.sx = 0
         self.sy = 0
@@ -235,6 +237,7 @@ def cells_between(a, b) -> float:
 class Run:
     """한 번의 분석 실행 상태: 드라이버·화면 보조·카메라·요약"""
 
+    # 작업 폴더와 세션으로 드라이버를 만들고 화면, 카메라, 요약 상태를 초기화한다.
     def __init__(self, work: Path, session_id: str = None):
         self.d = nd.Driver(work, session_id)
         self.screen = None
@@ -336,6 +339,7 @@ class Run:
         """Rain 신전을 (780,220) 에 설치하고 완공까지 기다린다. 사제·커서 확인용 이동 포함"""
         self.step("move", x=PRIEST_START[0], y=PRIEST_START[1], settle=250, name="t01-hover-priest-unselected")
         self.step("click", x=PRIEST_START[0], y=PRIEST_START[1], dur=100, settle=250, name="t02-priest-selected")
+        # 지면, 허공, 집, 사제 위에 차례로 커서를 올려 화면 반응을 남긴다.
         for name, x, y in (("t03-hover-ground", 700, 450), ("t04-hover-void", 150, 400), ("t05-hover-house", 595, 290),
                            ("t06-hover-self", PRIEST_START[0], PRIEST_START[1])):
             self.step("move", x=x, y=y, settle=300, name=name)
@@ -433,6 +437,7 @@ class Run:
         stale = 0
         # 위에서 아래로, 왼쪽에서 오른쪽으로 모든 칸을 훑는다
         for row in SCAN_ROWS:
+            # 훑는 행의 모든 칸에 커서를 올려 배치 미리보기가 나오는 위치를 모은다.
             for col in SCAN_COLS:
                 self.hover_ref(col * CELL_W, row * CELL_H)
                 result = read_preview(self.screen.grab(), self.cam)

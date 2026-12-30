@@ -2,7 +2,7 @@
 // 원본은 각 값이 .data/BSS 의 고정 DWORD/float/double 이고, 생성·Pop·보상·HP·지형 등 여러 소비자가 같은 주소를 직접 읽고 쓴다.
 // 웹도 소비자마다 사본을 만들지 않고 이 객체 하나를 빌린다. 세션/미션 생성·반납으로 다시 만들지 않으며, 원본 일반 월드 준비에 해당하는 일부 값만 resetForGeneralWorld 가 되돌린다.
 // 근거: cpppj `o/RawGameAuxState.h`(커밋 886f2d23). 초기값은 보호 원본 originals/Netstorm.exe 의 .data(초기화 영역)·BSS(0)와 같다(tests/game-aux-state.test.mjs 가 PE 를 읽어 대조).
-// E567의 애니메이션 송신 소비자가 공통 전송 버퍼/압축 전역도 같은 owner에서 빌린다. 다른 미이식 칸은 각 소비자와 함께 판단한다. CD 10.72 주소는 다루지 않는다.
+// E567의 애니메이션 송신 소비자가 공통 전송 버퍼/압축 전역도 같은 owner에서 빌린다. CD 10.72 주소는 다루지 않는다.
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-11-05 WB04-C2, 2026-11-16 WB04-E567: 애니메이션 TYPE·헤더·공통 전송 owner 연결)
 import { createSquidTransmissionState } from './raw-squid-transmission.js';
 
@@ -274,6 +274,7 @@ export class GameAuxState {
 
     // 원문 00540468/69·0054046e/6f의 현재 메시지/프로토콜 BYTE를 직접 빌려 준다. (2026-11-16 WB04-E567)
     get rotateAnimationHeader() { return this.#rotateAnimationHeader; }
+    // 발사 애니메이션 메시지에 쓰는 원본 헤더 BYTE 저장소를 그대로 빌려 준다.
     get fireAnimationHeader() { return this.#fireAnimationHeader; }
 
     // JoinTestBattle의 지역 패킷 생성자가 읽는 같은 BYTE/BYTE/WORD owner를 빌린다.
@@ -306,7 +307,9 @@ export class GameAuxState {
     set bombTimerInitialLength(value) { if (!Number.isInteger(value) || value < 0 || value > 0xffffffff) throw new RangeError('타이머 초기 길이DWORD 범위'); this.#bombTimerInitialLength[0] = value; }
     // Native Path writer가 같은 현재 packetId/packetFlags/packetLength를 직접 빌린다.
     get pathPacketHeader() { return this.#pathPacketHeader; }
+    // 건설 요청 패킷의 2번 위치에 있는 16비트 길이 값을 읽는다.
     get constructionRequestLength() { return new DataView(this.#constructionRequest.buffer).getUint16(2, true); }
+    // 건설 요청 길이를 0~65535 범위인지 확인한 뒤 패킷의 길이 WORD 에 쓴다.
     set constructionRequestLength(value) { if (!Number.isInteger(value) || value < 0 || value > 65535) throw new RangeError('건설 요청 길이WORD 범위'); new DataView(this.#constructionRequest.buffer).setUint16(2, value, true); }
 
     // 일반/강제 writer와 packet/송신이 같은 2048BYTE 물리를 공유한다. (2026-11-16 WB04-E567)
@@ -330,7 +333,9 @@ export class GameAuxState {
 
     // 버전 조회와 로그인 디버그 burst가 같은 현재 헤더와 길이를 사용한다.
     packet0cHeader() { return this.#packet0cHeader; }
+    // 0x0c 패킷의 최초 길이 값을 돌려준다.
     get packet0cInitialLength() { return this.#packet0cLength[0]; }
+    // 0x0c 패킷의 최초 길이 값을 공유 저장소에 쓴다.
     set packet0cInitialLength(value) { this.#packet0cLength[0] = value; }
 
     // 자원 DWORD 를 unsigned 비트로 읽는다(로그인/폭탄의 unsigned 조회).

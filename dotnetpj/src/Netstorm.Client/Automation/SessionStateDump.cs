@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Globalization;
 using System.Text;
 
+// MCP 도구와 자동 조작의 네임스페이스다. 이 파일에는 SessionDumpProcess, SessionDumpPool, SessionDumpSlot 등 형식이 있다.
 namespace Netstorm.Client.Automation;
 
 /// <summary>덤프에 적는 Kernel 프로세스 한 개의 관측이다.
@@ -98,7 +99,7 @@ public sealed record SessionDumpAi(uint Owner, uint Token, byte[] Body);
 /// (2026-11-10 L2·L3 장치에서 추가했다)
 /// 형식 판번호 1·ASCII·LF·탭 구분이며 float/double은 비트 그대로의 정수로 쓴다.
 /// 자세한 행 뜻은 docs/exe/cpp-session-state-dump-20261109.md를 본다.
-/// world 1 행은 풀·슬롯·Player·동맹·SP·Graph·장부·TotalMade까지 만든다. 미션 값 채우기는 Start 순서 연결에서 잇는다.</summary>
+/// world 1 행은 풀·슬롯·Player·동맹·SP·Graph·장부·TotalMade까지 만든다.</summary>
 public static class SessionStateDump
 {
     /// <summary>덤프 형식 판번호다. 열 의미가 바뀌면 올린다.</summary>
@@ -185,6 +186,7 @@ public static class SessionStateDump
     /// <summary>바이트 배열을 소문자 16진 문자열로 쓴다. cpppj WriteHex와 같다.</summary>
     private static void AppendHex(StringBuilder output, ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 글자 표다.
         const string digits = "0123456789abcdef";
         // 각 바이트를 상위·하위 nibble 순으로 쓴다.
         foreach (byte item in bytes)

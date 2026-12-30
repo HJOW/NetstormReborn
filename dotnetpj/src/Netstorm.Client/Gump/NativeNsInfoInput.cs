@@ -3,6 +3,7 @@
 // 0.911에서 RU-3 NSInfo HUD 묶음용으로 추가됐다.
 using Netstorm.Client.Display;
 
+// 창과 단추 같은 화면 요소의 네임스페이스다. 이 파일에는 NativeNsInfoInputHooks, NativeNsInfoInput 형식이 있다.
 namespace Netstorm.Client.Gump;
 
 // NSInfo 루트 입력이 선택한 효과의 실제 외부 장치다.
@@ -67,6 +68,7 @@ public static class NativeNsInfoInput
         }
 
         Span<byte> span = bytes.Span;
+        // 32비트 값을 리틀 엔디언 4바이트로 쓴다.
         for (int index = 0; index < 4; index++)
         {
             span[offset + index] = (byte)(value >> (8 * index));

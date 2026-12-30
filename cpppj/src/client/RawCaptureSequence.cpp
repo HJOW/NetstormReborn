@@ -20,6 +20,7 @@ std::string Name(std::string_view prefix,std::int32_t number) { // 원문%s%03d.
 }
 }
 void StartCaptureSequence(CaptureSequenceState& state) { state.count=0;state.active=1;state.first=1; } // 기존포인터표/메모리에접근하거나반납하지않는다.
+// 연속 화면 저장에 현재 화면 한 장을 메모리로 복사해 추가한다.
 void AppendCaptureSequenceFrame(CaptureSequenceState& state,const CaptureSequenceScreen& screen,const CaptureSequenceHooks& hooks) {
     if (state.count>=static_cast<std::int32_t>(kCaptureSequenceCapacity)) return;
     if (state.count<0) throw std::out_of_range("연속 화면 저장의 음수 개수 물리");
@@ -28,6 +29,7 @@ void AppendCaptureSequenceFrame(CaptureSequenceState& state,const CaptureSequenc
     auto destination=Memory(hooks,token,length);const auto pixels=Memory(hooks,source,length);std::copy(pixels.begin(),pixels.end(),destination.begin());
     Need(hooks.unlock)();Slot(state,state.count)=token;state.count=std::bit_cast<std::int32_t>(std::bit_cast<std::uint32_t>(state.count)+1U); // 원문도Unlock뒤현재개수의슬롯을선택한다.
 }
+// 연속 화면 저장을 끝내며 모아 둔 프레임을 BMP 파일로 내보낸다.
 void StopCaptureSequence(CaptureSequenceState& state,const CaptureSequenceScreen& screen,const CaptureSequenceHooks& hooks) {
     for (std::int32_t index=0;index<state.count;++index) { // 매번현재개수를읽으며첫null포인터에서파일순회를끝낸다.
         if (!Slot(state,index)) break;const auto name=Name(Need(hooks.prefix)(),index);

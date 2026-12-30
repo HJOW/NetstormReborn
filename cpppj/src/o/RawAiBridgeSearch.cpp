@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiBridgeSearch 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Write, Signed 등.
 namespace {
 //0052f83c/0052f85c의 원본 이웃 좌표다.
 constexpr std::array<std::int32_t,8> kDx{0,1,1,1,0,-1,-1,-1},kDy{-1,-1,0,1,1,1,0,-1};

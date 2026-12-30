@@ -5,6 +5,7 @@
 #include <sstream>
 using namespace netstorm::client;
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: FactoryMenuScene.
 namespace {
 constexpr std::array<std::uint32_t,8> kFlags{0x800,0x8000000,0x10000,0x4000000,0x20000000,0x40000,0x20000,0}; // 독립 원본 관측의 명시 TYPE 플래그 입력이다.
 // UTF8/스타일 문자열의 바이트를 원본 관측 형식으로 보존한다.

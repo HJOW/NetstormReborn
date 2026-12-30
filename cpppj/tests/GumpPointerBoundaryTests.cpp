@@ -6,6 +6,7 @@
 #include <vector>
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: PointerEvent, PointerWords, SamePointer.
 namespace {
 // 원문 fixture의 세 DWORD를 signed 좌표 비트 손실 없이 읽는다.
 InputEvent PointerEvent(std::string_view field) {

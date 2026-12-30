@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SaveFortTerritoryChunks, SaveFortChaffChunks 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: RegionSaveEffect, NextRegionCoordinate, SaveRegionChunks.
 namespace {
 // 실제 선택한 원본 경계만 요구하여 빈 지도에서 도달하지 않는 장치를 강제로 호출하지 않는다.
 template<class Function> const Function& RegionSaveEffect(const Function& function) {

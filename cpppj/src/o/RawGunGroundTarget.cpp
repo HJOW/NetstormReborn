@@ -7,7 +7,9 @@
 #include <unordered_set>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawGunGroundTarget 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Link, Integer, Cell 등.
 namespace {
 constexpr float kSnapBias=0.99999F; //00502310의원본float이며일반ceil의0.9999와다르다.
 constexpr std::uint32_t kHitPoints=0x10,kAirborne=0x120000,kWalker=0x10000; //후보flags1/flags2의원본비트다.

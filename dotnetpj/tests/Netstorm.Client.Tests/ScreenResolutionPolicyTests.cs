@@ -68,7 +68,9 @@ public sealed class ScreenResolutionPolicyTests
         var config = new ConfigInterface(null);
         // 모든 조합을 두 방향으로 저장하고 다시 읽는다.
         foreach (var output in ScreenResolutions.FsrChoices)
+            // FSR 해상도와 기본 해상도의 모든 조합을 시험한다.
             foreach (var basic in ScreenResolutions.Choices)
+                // 출력, 기본, 출력 크기를 차례로 저장해 다시 읽어 확인한다.
                 foreach (var size in new[] { output, basic, output })
                 {
                     config.SetInt("SCREENW", (int)size.Width); config.SetInt("SCREENH", (int)size.Height);

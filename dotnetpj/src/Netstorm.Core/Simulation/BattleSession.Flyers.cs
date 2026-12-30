@@ -1,6 +1,7 @@
 using Netstorm.Assets;
 using Netstorm.Core.Rules;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 BattleSession 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>Whirlibase와 Whirligig의 첫 비행 모델. 미확정 시간·거리 값은 flyers.md에 기록한다.</summary>

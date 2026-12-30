@@ -131,6 +131,7 @@ public sealed class RawCampaignGunQueriesTests
         for (int level = 0; level < RawSquidHash.Levels; level++) scene.Core.Hash.Cell(level, 10, 12) = (ushort)sameOwner;
         RawCheckingDiagnostics.DiagnoseRawGunIslandOwners(scene.Core.Pool, scene.Core.Hash, scene.Core.Types, parent, footprint, new RawCheckingFlag(true), 157, seen.Add);
         Assert.Single(seen);
+        // 지점의 모든 해시 단계에 섬이 아닌 객체를 걸어 진단 실패를 만든다.
         for (int level = 0; level < RawSquidHash.Levels; level++) scene.Core.Hash.Cell(level, 10, 12) = (ushort)noIsland;
         Assert.Throws<InvalidOperationException>(() => RawCheckingDiagnostics.DiagnoseRawGunIslandOwners(scene.Core.Pool, scene.Core.Hash, scene.Core.Types, parent, footprint, new RawCheckingFlag(true), 157));
     }

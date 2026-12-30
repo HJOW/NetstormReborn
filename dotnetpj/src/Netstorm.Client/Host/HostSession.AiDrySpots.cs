@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.Text;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // AI 부족 좌표 스캔·통지를 같은 실제 본체/기록 저장소에 연결한다.
@@ -46,7 +47,7 @@ public sealed partial class HostSession
     }
 
     /// <summary>현재 owner1..8의 실제 brain에서 부족 좌표 스캔을 수행한다. brain이 없으면 0이다.</summary>
-    /// <remarks>근거: cpppj RawCampaignSession.cpp 4908행의 RecheckAiDrySpots다. 매 프레임 호출은 R4-5e 틱 결선에서 잇는다.</remarks>
+    /// <remarks>근거: cpppj RawCampaignSession.cpp 4908행의 RecheckAiDrySpots다.</remarks>
     public uint RecheckAiDrySpots(uint owner)
     {
         if (owner < 1 || owner > 8)

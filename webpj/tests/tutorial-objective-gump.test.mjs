@@ -21,6 +21,7 @@ function pixels(root, width, height) {
     const result = new Uint8Array(width * height).fill(157), state = new GumpDrawState();
     setGumpDrawClip(state, { left: 0, top: 0, right: width, bottom: height });
     const target = new GumpPixelTarget(result, width, height, state);
+    // 루트 아래 글자 노드를 모두 8비트 결과 화면에 그린다.
     for (const token of labels(root)) root.draw(token, state, target);
     return result;
 }
@@ -38,6 +39,7 @@ test('튜토리얼 표시: 영문 단어·긴 단어·개행·혼합 문자의 �
 
 // 세 화면비의 배치와 실제 투명 글리프를 검사한다. 안내 영역의 클릭/도움말 후보는 생성 전후 같아야 한다.
 test('튜토리얼 표시:4:3·16:9·16:10의 배경 없는 실제 글리프와 입력 투과', () => {
+    // 4:3·16:9·16:10 해상도마다 튜토리얼 안내의 배치와 입력 투과를 검사한다.
     for (const [width, height] of [[1024, 768], [1366, 768], [1280, 800]]) {
         const root = new ClientGumpRoot(width, height, () => 0, () => {}), view = { left: 85, top: 0, right: width, bottom: height }, font = fonts();
         const underlying = root.createBase(8, width - 85, height, 1 | 0x200 | 0x800, () => 1); root.attach(underlying, 85, 0);
@@ -47,6 +49,7 @@ test('튜토리얼 표시:4:3·16:9·16:10의 배경 없는 실제 글리프와 
             assert.deepEqual(before, [underlying, underlying, underlying]);
             assert.equal(owner.sync(text, view, 241, 9), true); assert.equal(owner.text(), text);
             const tokens = labels(root); assert.ok(tokens.length > 0);
+            // 글자 노드마다 텍스트 문맥이 맞고 보이는 영역 안에 있는지 확인한다.
             for (const token of tokens) {
                 const node = root.node(token), bounds = root.collection().bounds(token);
                 assert.deepEqual([...node.textContext], [2, 0, 241, 0, 0, 9, 1, 1]);
@@ -77,8 +80,10 @@ test('튜토리얼 표시: 혼합 글자·크기 변경·부모 삭제·숨김�
     try {
         owner.sync(text, view, 241, 9); const first = labels(root); assert.ok(pixels(root, 640, 480).includes(241));
         root.resize(1280, 800); owner.sync(text, { ...view, right: 1280, bottom: 800 }, 241, 9);
+        // 화면 크기 변경 뒤에는 이전 글자 노드가 모두 제거됐는지 확인한다.
         for (const token of first) assert.equal(root.node(token), null);
         const second = labels(root); assert.ok(second.every((token) => root.collection().bounds(token).left > 700));
+        // 새 글자 노드를 외부에서 모두 지워 다음 sync 의 재생성을 검사한다.
         for (const token of second) root.remove(token);
         assert.equal(owner.sync(text, { ...view, right: 1280, bottom: 800 }, 241, 9), true); assert.ok(labels(root).length > 0);
         owner.sync('', view, 241, 9); assert.deepEqual(labels(root), []);

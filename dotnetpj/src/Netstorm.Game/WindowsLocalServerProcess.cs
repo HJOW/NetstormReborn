@@ -158,6 +158,7 @@ public static class WindowsLocalServerProcess
         {
             IntPtr block = pin.AddrOfPinnedObject();
             if (!QueryVersion(block, "\\", out IntPtr raw, out uint length) || length < Marshal.SizeOf<FixedVersion>()) return false;
+            // 재빌드한 서버 실행 파일이 가져야 하는 파일 버전(11.1)이다.
             FixedVersion fixedInfo = Marshal.PtrToStructure<FixedVersion>(raw); const uint version = (11u << 16) | 1u;
             if (fixedInfo.Signature != 0xfeef04bdu || fixedInfo.FileType != 1 || fixedInfo.FileVersionHigh != version || fixedInfo.FileVersionLow != 0
                 || fixedInfo.ProductVersionHigh != version || fixedInfo.ProductVersionLow != 0) return false;

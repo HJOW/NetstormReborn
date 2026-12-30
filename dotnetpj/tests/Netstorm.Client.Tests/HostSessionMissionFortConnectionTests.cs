@@ -7,6 +7,7 @@ using Netstorm.Core.Simulation;
 using Netstorm.Net;
 using MissionScript = Netstorm.Client.Mission.MissionScript;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionMissionFortConnectionTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R6 SL-9 (d) 미션 로그인 체인 조립을 검사하는 클래스다.

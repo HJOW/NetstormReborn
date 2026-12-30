@@ -1,3 +1,4 @@
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 VfxTransform 형식이 있다.
 namespace Netstorm.Client.Display;
 
 /// <summary>
@@ -39,6 +40,7 @@ public static class VfxTransform
     {
         long shifted = (int)((uint)coordinate << 16);
         long biased = shifted * scale + TextureBias;
+        // 32비트 고정소수점을 정수로 바꾸는 나눗수다.
         const long divisor = 1L << 32;
         long quotient = biased / divisor - (biased % divisor < 0 ? 1 : 0);
         return (int)quotient;

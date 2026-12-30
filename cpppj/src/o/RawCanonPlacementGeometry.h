@@ -3,6 +3,7 @@
 #include "o/CanonTypeDecoder.h"
 #include "o/RawPriestPlacementGeometry.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CanonPlacementCell, CanonPlacementGeometryHooks, RawCanonPlacementGeometry 형식이 있다.
 namespace netstorm::o {
 // 일반 타입·패턴 배치 검사할 격자 칸의 정보이다.
 struct CanonPlacementCell {

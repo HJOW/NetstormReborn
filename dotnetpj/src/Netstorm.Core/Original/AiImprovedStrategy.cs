@@ -8,6 +8,7 @@
 using System.Globalization;
 using System.Text;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiPolicy, AiPolicyQuery, AiTargetKind 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>AI 전략 판본이다. Legacy1078은 원본 10.78 전략 그대로이고 Improved20은 이 파일의 전략 계층을 더한다.</summary>
@@ -1000,6 +1001,7 @@ public static class AiImprovedStrategy
         var field = new AiRouteField();
         Array.Fill(field.Steps, (short)-1);
         Array.Fill(field.Parent, (short)-1);
+        // 경로 탐색장의 한 변 칸 수와 칸 크기다.
         const int size = AiRouteField.Size, cell = AiRouteField.Cell;
         var passable = new sbyte[size * size]; // 0 미확인, 1 지날 수 있음, 2 막힘이다. 필요한 블록만 점유를 읽는다.
         // 블록의 16칸을 처음 볼 때만 읽어 둔다.

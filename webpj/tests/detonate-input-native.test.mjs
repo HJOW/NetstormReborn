@@ -15,6 +15,7 @@ const rows = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split(/\r?\n/u)
 test('DetonateBomb 입력 분배: 원본 768행의 객체 호출 흔적과 반환이 모두 일치한다', { skip: !rows && '원본 fixture 없음' }, () => {
     assert.equal(rows.length, 768);
     let called = 0;
+    // 원본 관측 768행의 입력을 분배해 호출 기록을 대조한다.
     for (const [input, expected] of rows) {
         const [, code, y] = input.split(',').map(Number);
         const trace = [];
@@ -32,6 +33,7 @@ test('DetonateBomb 입력 분배: 원본 768행의 객체 호출 흔적과 반�
 
 test('DetonateBomb 입력 분배: 다른 명령 코드는 분배하지 않는다(false)', () => {
     let calls = 0;
+    // DetonateBomb 이 아닌 명령 코드들은 처리하지 않는지 확인한다.
     for (const code of [0, DETONATE_BOMB_COMMAND + 1, DETONATE_BOMB_COMMAND ^ 0x00000100, 0x02000074]) assert.equal(dispatchDetonateInput({ code, x: 0, y: 50 }, () => { calls += 1; }), false);
     assert.equal(calls, 0);
 });

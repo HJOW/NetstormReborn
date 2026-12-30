@@ -3,6 +3,7 @@
 #include "o/RawMemStream.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortDeckLoadGlobals, FortDeckLoadAssertion, FortDeckLoadHooks 형식이 있다.
 namespace netstorm::o {
 // TypeNames및같은Client가직접공유하는현재전역이다.부모가읽을때값사본을고정하지않는다.
 struct FortDeckLoadGlobals {

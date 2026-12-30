@@ -104,6 +104,7 @@ def main():
     for owner, flags, matches, record_flags, variant in cases:
         # 입력 세 버퍼와 slot은 매번 새 패턴이며 기대 변경을 Python으로 계산하지 않는다.
         next_owner, third_owner = (owner + 1) & 255, (owner + 2) & 255
+        # 세 버퍼를 서로 다른 패턴 바이트로 채워 쓰기 위치를 구별한다.
         for address, color in zip(BUFFERS, (0xa5, 0x5a, 0x3c)):
             mu.mem_write(address, bytes((color,)) * BUFFER_SIZE)
         mu.mem_write(raw, bytes(50))

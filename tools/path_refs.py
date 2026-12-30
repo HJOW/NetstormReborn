@@ -25,6 +25,7 @@ def names(report, name):
     # 보존 장부는 가까운 당시 루트와 평면 파일을 현재 루트보다 먼저 사용한다.
     if 'hist' in report.parts:
         result = [report.parent / name, report.parent / Path(name).name]
+        # 상위 폴더를 루트까지 올라가며 파일 후보 경로를 더한다.
         for parent in report.parents:
             if parent == ROOT:
                 break
@@ -143,9 +144,11 @@ def main(apply=False):
     # 전체 work 보존본을 우선하고 같은 JSON 값에는 원래 각 파일의 줄바꿈만 유지한다.
     for members in groups.values():
         selected = min(members, key=lambda name: (0 if '/work/' in name and '/hist/' in name else 1 if '/hist/' in name else 2, len(Path(name).parts), name))
+        # 같은 내용의 묶음 안 파일이 모두 대표 파일을 가리키게 한다.
         for name in members:
             representatives[name] = selected
     changed = {}
+    # SHA 치환 결과가 안정될 때까지 반복한다.
     for iteration in range(80):
         updates = {}
         # 매번 원래 JSON 값에서 계산하여 중간 SHA의 누적 치환을 방지한다.
@@ -190,7 +193,9 @@ def main(apply=False):
 
 # 명시 실행에서만 분석 장부의 경로별 참조를 교정한다.
 if __name__ == '__main__':
+    # --verify 옵션을 받는 명령줄 해석기를 만든다.
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apply', action='store_true')
+    # 명령줄을 해석해 감사와 생성 중 하나를 고를 인수를 얻는다.
     arguments = parser.parse_args()
     main(apply=arguments.apply)

@@ -1,3 +1,4 @@
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 AnalysisRequest, AnalysisResult 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 // CLI·MCP·리눅스용 YouTube 전용 빌드(portable/)가 함께 쓰는 요청·결과 형식이다.
@@ -6,13 +7,21 @@ namespace Netstorm.AnalyzeManager;
 [System.Text.Json.Serialization.JsonUnmappedMemberHandling(System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow)]
 public sealed class AnalysisRequest
 {
+    /// <summary>분석 요청이 속한 세션의 식별자이다.</summary>
     public string SessionId { get; set; } = "";
+    /// <summary>요청에 붙여 기록에서 알아볼 수 있게 하는 이름표이다.</summary>
     public string Label { get; set; } = "";
+    /// <summary>분석 대상으로 삼을 화면 영역의 이름이며 비어 있으면 지정하지 않은 것이다.</summary>
     public string Region { get; set; } = "";
+    /// <summary>수행할 입력 동작의 종류이며 기본값은 클릭이다.</summary>
     public string Kind { get; set; } = "click";
+    /// <summary>입력 동작을 수행할 시작 지점의 x 좌표이다.</summary>
     public int X { get; set; }
+    /// <summary>입력 동작을 수행할 시작 지점의 y 좌표이다.</summary>
     public int Y { get; set; }
+    /// <summary>drag 처럼 도착점이 있는 동작의 도착 x 좌표이다.</summary>
     public int ToX { get; set; }
+    /// <summary>drag 처럼 도착점이 있는 동작의 도착 y 좌표이다.</summary>
     public int ToY { get; set; }
     /// <summary>drag 의 경유점 x. 지정하면 시작점 → 경유점 → 도착점 순서로 누른 채 이동한다 (ViaY 와 함께).</summary>
     public int? ViaX { get; set; }

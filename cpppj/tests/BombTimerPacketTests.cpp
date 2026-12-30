@@ -5,6 +5,7 @@
 #include <iostream>
 using namespace netstorm::test::rawscene;
 
+// 이 파일 안에서만 쓰는 도우미다: Members, Physical.
 namespace {
 // 실행기와 같은 명시 DWORD 목록이며 WORD 절삭은 제품 writer가 수행한다.
 std::vector<std::uint32_t> Members(std::size_t count) {
@@ -19,6 +20,7 @@ std::span<std::uint8_t> Physical(SidPool& pool,Sid sid) {
 }
 }
 
+// 원본 602행 관측으로 폭탄 타이머 패킷의 생성, 읽기, 쓰기, 수신, 부모 선택을 대조한다.
 TEST_CASE(BombTimerPacket_IndependentNative602) {
     const auto path=(std::filesystem::path(__FILE__).parent_path()/"fixtures/bomb-timer-packet-x86.tsv").string(); // C++ 결과와 분리한 원본 자료다.
     std::size_t count{};
@@ -68,6 +70,7 @@ TEST_CASE(BombTimerPacket_IndependentNative602) {
     CHECK(count==602);std::cout<<"타이머 생성/패킷/부모 원문"<<count<<"행 대조\n";
 }
 
+// 버퍼 부족이나 잘못된 값 같은 경계 입력을 타이머 패킷 함수가 거부하는지 검사한다.
 TEST_CASE(BombTimerPacket_InvalidBoundaryRejects) {
     BombEffectTimerFields fields;fields.members={60};std::array<std::uint8_t,23> shortPacket{};
     CHECK(Throws([&] { WriteBombTimerPacket(fields,{50},{60},shortPacket,22); }));

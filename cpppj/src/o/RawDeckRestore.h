@@ -4,6 +4,7 @@
 #include <functional>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DeckRestoreAssertion, FullDeckType, FullDeckGlobals 등 형식이 있다.
 namespace netstorm::o {
 // Entry/두Append가선택하는실제Deck.cpp진단행이다.복귀하면현재메모리에서계속한다.
 enum class DeckRestoreAssertion : std::uint32_t {

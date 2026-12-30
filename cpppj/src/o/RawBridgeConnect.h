@@ -6,6 +6,7 @@
 #include <array>
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BridgeConnectState, BridgeConnectHooks, RawBridgeConnect 형식이 있다.
 namespace netstorm::o {
 // 소유자 색이 없을 때의 섬 프레임 번호(중립)다. 원본 004421a0 ↔ CD 004d0180의 기본 반환값이다.
 inline constexpr std::int32_t kNeutralOwnerFrame = 8;
@@ -85,9 +86,11 @@ public:
 private:
     // 두 미리보기 API가 동일한 순회/링크 몸체를 사용한다. append는 실제 raw 목록에 즉시 쓰는 소비자다.
     void ConnectImpl(Sid sid,std::vector<Sid>* preview,const std::function<void(Sid)>* append) const;
+    // 두 객체를 연결해 만든 연결 객체의 SID를 돌려준다. preview와 append로 미리보기 결과를 받는다.
     Sid LinkImpl(Sid first,Sid second,std::uint32_t owner,std::vector<Sid>* preview,const std::function<void(Sid)>* append) const;
     // 판본별 프레임 번호 필드를 읽고 쓴다. 패치는 +0x24 DWORD, CD는 +0x22 바이트다.
     std::int32_t Frame(Sid sid) const;
+    // 객체의 판본별 프레임 번호 필드에 값을 써넣는다.
     void SetFrameField(Sid sid, std::int32_t frame) const;
     // 004ac200 ↔ CD 004abae0: 객체 타입의 genus(flags2)다.
     std::uint32_t Genus(Sid sid) const;

@@ -46,6 +46,7 @@ def read_type(archive, suffix):
 
     주석(`//`) 뒤는 버리고, `이름 : 플래그 단어… : "그림" #번호 ;` 줄만 센다. 플래그 단어는 대소문자를 구분하지 않는다.
     """
+    # 아카이브에서 이름이 접미사로 끝나는 첫 항목의 본문을 읽는다.
     for entry in archive.entries:
         if entry.name.lower().endswith(suffix):
             text = archive.read(entry).decode("latin-1")
@@ -54,12 +55,14 @@ def read_type(archive, suffix):
         raise SystemExit("아카이브에 %s 가 없다" % suffix)
     clusters = []
     pattern = re.compile(r'^\s*([A-Z][A-Z]\d+)\s*:\s*([^:]*?)\s*:\s*"([^"]+)"\s*#\s*\d+')
+    # 정의 본문의 줄마다 주석을 떼고 클러스터 선언을 찾는다.
     for line in text.splitlines():
         line = line.split("//")[0]
         found = pattern.match(line)
         if not found:
             continue
         bits = 0
+        # 플래그 단어들을 비트 값으로 합친다.
         for word in found.group(2).split():
             bits |= FLAG_BITS.get(word.lower(), 0)
         clusters.append((found.group(1), bits))
@@ -69,6 +72,7 @@ def read_type(archive, suffix):
 def find(clusters, side, variant):
     """방향 글자(와 변형 글자)가 맞는 클러스터 번호를 선언 순서대로 최대 256개 모은다."""
     out = []
+    # 클러스터를 선언 순서대로 훑어 방향·변형 글자가 맞는 번호를 모은다.
     for index, (name, _bits) in enumerate(clusters):
         if name[0] == side and (variant is None or name[1] == variant) and len(out) < 256:
             out.append(index)
@@ -112,11 +116,14 @@ def build(orig):
         "# webpj 절벽 fringe 기대값 표 — make-terrain-fringe-expected.py 가 fringe.type·isle.type 텍스트를 직접 읽어 만든다(JS 구현의 출력이 아님).",
         "# pair\\t글자 쌍\\t단계\\t후보\\t0x10 제외 후\\t0x18 제외 후   /   isle\\t클러스터 번호\\t이름\\t0x10 제외 후 허용 후보 수",
     ]
+    # 모든 방향 글자를 돌며 글자 쌍 기대 줄을 만든다.
     for side in LETTERS:
+        # 모든 변형 글자를 돌며 후보와 제외 결과를 기록한다.
         for variant in LETTERS:
             stage, candidates = pair_candidates(fringe, side, variant)
             lines.append("\t".join(["pair", side + variant, stage, join(candidates),
                                     join(allowed(fringe, candidates, EXCLUDE_BATTLE)), join(allowed(fringe, candidates, EXCLUDE_NONE_OWNER))]))
+    # isle 클러스터 중 플래그 0x01 이 있는 것의 허용 후보 수를 기록한다.
     for index, (name, bits) in enumerate(isle):
         if bits & 0x01:
             stage, candidates = pair_candidates(fringe, name[0], name[1])
@@ -124,6 +131,7 @@ def build(orig):
     return lines
 
 
+# 명령줄의 원본 자료 폴더와 출력 경로를 받아 절벽 기대값 표를 만든다.
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--orig", default=os.path.join(ROOT, "assets", "game-data"), help="원본 자료 폴더(netstorm.tarc 가 있는 곳)")

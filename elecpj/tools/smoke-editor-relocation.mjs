@@ -17,10 +17,13 @@ const input = path.resolve(process.argv[3] ?? '');
 if (!process.argv[2] || !process.argv[3] || fs.existsSync(output)) throw new Error('새 결과 폴더와 검사 전용 패키지를 지정해야 합니다.');
 if (!fs.existsSync(path.join(input, 'Netstorm.exe'))) throw new Error('검사 전용 패키지에 Netstorm.exe가 없습니다.');
 fs.mkdirSync(output, { recursive: true });
+// 패키지를 이동하기 전후의 설치 폴더 경로다.
 const firstInstall = path.join(output, 'install-before'), movedInstall = path.join(output, 'install-after');
+// 이동 전후의 사용자 저장 폴더 경로다.
 const firstUser = path.join(output, 'user-before'), movedUser = path.join(output, 'user-after');
 // 원본 패키지를 건드리지 않고 이동할 사본만 생성한다.
 fs.cpSync(input, firstInstall, { recursive: true, errorOnExist: true, force: false });
+// 실행 결과와 오류를 모으는 보고서와, 현재 띄운 앱·화면 변수다.
 const report = { runs: [], errors: [] }; let application, page;
 
 // 실제 독립 앱을 시작하고 시작 관문과 메인 메뉴를 통과한다.
@@ -53,6 +56,7 @@ async function close(user) {
     assert.equal(fs.existsSync(path.join(user, 'Editor/electron-catalog.lock')), false);
 }
 try {
+    // 이동 전 위치에서 Edit 목록을 얻고 앱을 닫아 비교 기준을 남긴다.
     await launch(firstInstall, firstUser); const before = await edit('before'); assert.ok(before.length > 1); await close(firstUser);
     // 실제 사용자 작업 파일을 수정·삭제하고 장부를 보존한 채 설치와 저장소 전체를 이동한다.
     const ledgerPath = path.join(firstUser, 'Editor/electron-catalog-v1.json'), ledger = JSON.parse(fs.readFileSync(ledgerPath, 'utf8'));
@@ -61,9 +65,11 @@ try {
     const changed = path.join(firstUser, 'CustomMaps', modified[0]), removed = path.join(firstUser, 'CustomMaps', deleted[0]);
     const contents = fs.readFileSync(changed); fs.appendFileSync(changed, Buffer.from('relocation-check')); fs.unlinkSync(removed);
     fs.renameSync(firstInstall, movedInstall); fs.renameSync(firstUser, movedUser);
+    // 이동한 설치·저장소로 다시 실행해 삭제한 맵만 목록에서 빠졌는지 확인한다.
     await launch(movedInstall, movedUser); const after = await edit('moved-first'); assert.equal(after.length, before.length - 1);
     assert.deepEqual(fs.readFileSync(path.join(movedUser, 'CustomMaps', modified[0])), Buffer.concat([contents, Buffer.from('relocation-check')]));
     assert.equal(fs.existsSync(path.join(movedUser, 'CustomMaps', deleted[0])), false);
+    // 이동 뒤 갱신된 카탈로그 장부를 읽어 경로는 바뀌고 항목은 그대로인지 확인한다.
     const updated = JSON.parse(fs.readFileSync(path.join(movedUser, 'Editor/electron-catalog-v1.json'), 'utf8'));
     assert.notEqual(updated.source, ledger.source); assert.notEqual(updated.work, ledger.work); assert.deepEqual(updated.entries, ledger.entries);
     await clickLabel('Cancel'); assert.deepEqual(await edit('moved-reentry'), after); await close(movedUser);

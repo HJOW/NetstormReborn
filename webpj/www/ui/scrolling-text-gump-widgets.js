@@ -27,6 +27,7 @@ function need(fn, message) { if (typeof fn !== 'function') throw new TypeError(m
 export class StyleTextBufferStore {
     // 같은 조각 표·StyleText·버퍼 훅·반납 경계와 토큰 → 레코드 표다(레코드 주소는 이동하지 않는다).
     #fragments; #style; #hooks; #release; #records = new Map();
+    // 조각 표, StyleText, 버퍼 훅, 반납 함수를 보관한다.
     constructor(fragments, style, hooks, release) {
         if (typeof release !== 'function') throw new TypeError('StyleTextBuffer 토큰 반납 경계 필요');
         this.#fragments = fragments; this.#style = style; this.#hooks = hooks; this.#release = release;

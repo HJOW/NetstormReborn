@@ -14,6 +14,7 @@ const BUFFER_VTABLE = 0x00508da8; const INITIAL_DATA = 0x800; const OFFSET_BYTES
 const signed = (value) => value | 0;
 // ADD/SUB 의 하위 DWORD 만 남긴 signed 결과다(호스트 signed 넘침을 피한다).
 const add = (a, b) => (a + b) | 0;
+// 원본처럼 32비트 부호 있는 정수로 감기는 뺄셈이다.
 const subtract = (a, b) => (a - b) | 0;
 // 원시 주소는 부호 확장 없이 32비트에서 합산한다.
 const address = (base, offset) => ((base >>> 0) + (offset >>> 0)) >>> 0;
@@ -71,6 +72,7 @@ export class TextEntryBuffer {
     // 같은 실제 0x28 필드를 가진 상태와 실제 소유 메모리 훅이다. hooks = { allocate(bytes)→주소|0, release(주소), resize(주소, bytes)→주소|0, bytes(주소)→Uint8Array(남은 범위), clipboardRead(Uint8Array(256)), clipboardWrite(Uint8Array) }.
     // 메모리 네 훅은 필수이고 clipboard 는 실제 호출 분기에서만 필수다.
     #state; #hooks;
+    // 필수 메모리 훅이 있는지 확인하고 상태와 훅을 보관한다.
     constructor(state, hooks) {
         if (!hooks || ['allocate', 'release', 'resize', 'bytes'].some((name) => typeof hooks[name] !== 'function')) throw new TypeError('편집버퍼 실제메모리장치 필요');
         this.#state = state; this.#hooks = hooks;
@@ -90,6 +92,7 @@ export class TextEntryBuffer {
     // NUL 앞에서만 LF 를 찾으며 원문 현재 포인터를 DWORD 로 보존한다. 없으면 0, NUL 없이 범위가 끝나면 RangeError 다.
     #findNewline(where) {
         const bytes = where ? this.#hooks.bytes(where) : new Uint8Array(0);
+        // NUL을 만날 때까지 훑어 첫 줄바꿈의 주소를 찾는다.
         for (let index = 0; index < bytes.length; index += 1) {
             if (!bytes[index]) return 0;
             if (bytes[index] === 10) return (where + index) >>> 0;

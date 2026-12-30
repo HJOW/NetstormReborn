@@ -34,6 +34,7 @@ function coordinate(raw, offset) {
 
 // source SID 0 의 원본 assert(패치 452/469)를 가리키는 오류이다. 정상 반환과 구별한다. (2026-11-09 WB04-E208)
 export class DudeDropSourceAssertError extends Error {
+    // 원본 assert 를 알리는 메시지와 오류 이름을 설정한다.
     constructor() {
         super('Dude drop sourceSID 원본 assert');
         this.name = 'DudeDropSourceAssertError';

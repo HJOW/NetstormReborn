@@ -5,6 +5,7 @@ const { expect } = require('@playwright/test');
 async function step(page, count = 1) { await page.evaluate((frames) => window.netstorm.stepFixedFrames(frames), count); }
 // 현재 실제 Tell 창의 마지막 돌 버튼을 화면 좌표로 눌러 안내를 닫는다.
 async function dismissTell(page) {
+  // Tell 창이 남아 있는 동안 최대 8번 마지막 단추를 눌러 닫는다.
   for (let index = 0; index < 8; index += 1) {
     const point = await page.evaluate(() => {
       const app = window.netstorm, label = app._mainMenu.dialog?.buttons?.at(-1)?.label;

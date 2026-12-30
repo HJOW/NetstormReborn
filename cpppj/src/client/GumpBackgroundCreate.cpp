@@ -2,7 +2,9 @@
 #include "client/GumpBackgroundCreate.h"
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpBackgroundCreate 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: kPatchBackgroundVtable.
 namespace {
 // PE 가상 표 주소는 직렬화 근거용이며 실행할 함수 포인터로 사용하지 않는다.
 constexpr std::uint32_t kPatchBackgroundVtable=0x50ae40,kCdBackgroundVtable=0x5048e8;

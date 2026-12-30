@@ -81,6 +81,7 @@
 using namespace netstorm::client;
 //BYTE변환의임시DWORD를원본공유owner로빌리는오류를거부한다.
 static_assert(!std::is_constructible_v<netstorm::o::RawBattleBroadcast,netstorm::o::OriginalEdition,std::span<const std::uint8_t>,netstorm::o::BattlePacketPeers&,std::uint8_t&,const bool&>);
+// 이 파일 안에서만 쓰는 도우미다: SessionServicesFixture.
 namespace {
 // 원문0040351d의 단위 배율에서만 이미지의 불투명/비255 마스크 아래 현재 배경색을 바꾸는 독립 기대다.
 void ExpectedUnitTranslatedMask(std::span<std::uint8_t> pixels,int pitch,int height,const ShapeDatabase& database,std::size_t block,std::size_t frame,ScreenPoint position,ScreenRect clip,const ColorMap& colors) {
@@ -601,6 +602,7 @@ TEST_CASE(CampaignSession_FactoryUpgradePictureAndCompletionShareWorld) {
     for (auto form=Get(core.pool.Slot(image),6,2);form;form=Get(core.pool.Slot(Sid{static_cast<std::uint16_t>(form)}),4,2)) { const Sid candidate{static_cast<std::uint16_t>(form)};if (core.pool.Slot(candidate)[10]==30) construction=core.processes.FromForm(candidate)!=nullptr; }
     CHECK((core.pool.Slot(image)[40]&9U)==9 && construction);core.processState.now=15;regular->RunFrame();CHECK((core.pool.Slot(factory)[11]>>5)==1 && Get(core.pool.Slot(factory),26)==static_cast<std::uint32_t>(session.HitPoints().MaxHitPoints(factory)));CHECK(!core.processes.FindEvent(factory,3) && !session.FactoryUpgrading(factory) && (core.pool.Slot(image)[11]&1U));
 }
+// 이 파일 안에서만 쓰는 도우미다: InputFactory.
 namespace {
 // 원본MasterOfWhirligigs의살아있는소유자2 Factory를같은실제풀에서찾는다.
 Sid InputFactory(RawCampaignSession& session) {
@@ -1072,6 +1074,7 @@ ScreenPoint IndependentOpaquePickPoint(const IndexedImage& image,ScreenPoint ori
     throw std::logic_error("독립 SHP 픽셀 선택 입력의 화면 안 불투명 잉크 없음");
 }
 }
+// 원본 팔레트로 만든 그림자 색표를 써서 제네레이터의 본체·그림자 그리기와 피킹을 검사한다.
 TEST_CASE(CampaignSession_GeneratorBodyShadowAndPicking) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);
     std::array<std::uint32_t,256> logical{}; // 실제 파일 팔레트로 원본 그림자 색표를 준비한다.
@@ -1148,6 +1151,7 @@ TEST_CASE(CampaignSession_ThunderCannonBodyNative37Frames) {
     CHECK(cases==74 && pixels>400000);std::cout<<"썬더 캐논37프레임/두 카메라 원본 화면 대조 픽셀="<<pixels<<'\n';
 }
 
+// 이 파일 안에서만 쓰는 도우미다: DisplayNativeByte, CompareDisplayNative.
 namespace {
 // 동결된 원본 전체 픽셀의 한 바이트를 읽으며 제품의 그림/프레임 계산은 재사용하지 않는다.
 std::uint8_t DisplayNativeByte(std::string_view hex,std::size_t index) { return static_cast<std::uint8_t>(std::stoul(std::string(hex.substr(index*2,2)),nullptr,16)); }
@@ -1365,6 +1369,7 @@ std::shared_ptr<std::vector<std::uint32_t>> BindWorldTestInput(GameWorld& world)
     UserHighlightHooks highlight;highlight.selectCursor=[cursors](std::uint32_t kind) { cursors->push_back(kind); };CarrierInputHooks carrier;carrier.selectCursor=highlight.selectCursor;carrier.assertion=[](std::uint32_t line) { throw std::logic_error("실제 월드 운반체 입력 진단 "+std::to_string(line)); };
     world.BindUserInput(std::move(selection),std::move(highlight),std::move(carrier));return cursors;
 }
+// 실제 또는 대체 전송 경로를 골라 캠페인 Session에서 이동 명령의 흐름을 검사한다.
 void CheckSessionMovement(bool actualBroadcast) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);SessionServicesFixture external;
     auto fort=FortTemplate::Parse(assets.files.Read("d/thewarbegins.fort"),assets.game.TypeTable());
@@ -1498,6 +1503,7 @@ TEST_CASE(CampaignSession_ManowarExplosionPixelsAndDummyLifetime) {
     CHECK(core.bookkeeping.depth==0 && core.destroy.PreDepth()==0 && core.destroy.PostDepth()==0);
 }
 
+// 이 파일 안에서만 쓰는 도우미다: SessionPriestMenuUi, Item.
 namespace {
 // 실제 Session 메뉴의 GUI/번역/Tell/커서 소비자만 관찰한다. 게임 조회/생성은 교체하지 않는다.
 struct SessionPriestMenuUi {
@@ -1813,6 +1819,7 @@ TEST_CASE(CampaignSession_ActualClientPlayerOwnerAcrossSessions) {
     second->Load();CHECK(second->PlayerRecords().data()==records->Records().data());
 }
 
+// 이 파일 안에서만 쓰는 도우미다: SessionLinksProbe, SessionLinksScene.
 namespace {
 // 실제 Client를 창 없이 같은 보호 자료 경로로 구성한다.
 ClientOptions SessionLinksOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();return options; }
@@ -1935,6 +1942,7 @@ TEST_CASE(CampaignSession_PlayerLinks_PlayerLeaseOutlivesServiceCaptures) {
     CHECK(observed);CHECK(blocked);const auto next=records->Acquire();CHECK(next!=nullptr); // 모든 소비자가 반납된 뒤에만 다음 대여를 허용한다.
 }
 
+// 이 파일 안에서만 쓰는 도우미다: SharedKernelProbe.
 namespace {
 // 실제 Client의 한 Kernel에서 프레임/가상 소멸 위치만 관측한다. 게임 계산은 대체하지 않는다.
 class SharedKernelProbe final:public BaseProcess {
@@ -2079,6 +2087,7 @@ TEST_CASE(CampaignSession_ConstructionDefaultTimeOwnsActualSoundProcess) {
     visual->RunFrame();CHECK(!FindAttachedProcess(core.pool,target,17).value);
 }
 
+// 이 파일 안에서만 쓰는 도우미다: ReadyConstructionInput, GeneralConstructionPoint, ConstructionLive 등.
 namespace {
 // 실제 raw Chaff/Terr 사본에 준비75를 넣어 현재 stream 로더의 입력으로 사용한다.
 void ReadyConstructionInput(FortTemplate& fort,std::int32_t factoryType) {
@@ -2160,6 +2169,7 @@ TEST_CASE(CampaignSession_GeneralConfirmShortfallUsesCurrentPlayerRecords) {
     CHECK(last.size()==31);CHECK(names==std::vector<std::string>({first,last}));CHECK(others==2 && direct==3 && money==3 && rejects==3);
 }
 
+// 이 파일 안에서만 쓰는 도우미다: CommandPlacementPoint, CommandDevice.
 namespace {
 // 원본 전체 MayPlace가 실제 허용하는 같은 지면을 검사 입력으로 찾는다. force/권한 우회를 켜지 않는다.
 CellPoint CommandPlacementPoint(RawCampaignSession& session,std::uint32_t owner) {
@@ -2199,6 +2209,7 @@ TEST_CASE(CampaignSession_ConstructionCommandRejectsForeignPrediction) {
     ConstructionLocalMessage message;message.type=75;message.x=static_cast<float>(point.x);message.y=static_cast<float>(point.y);std::array<std::uint8_t,25> packet{};WriteConstructionCommand(message,packet);std::vector<std::vector<std::uint8_t>> received;RawPacketDispatch dispatch(OriginalEdition::Patch1078,CommandDevice(received));session.RegisterConstructionCommands(dispatch);PacketConnection connection;connection.sender=1;CHECK(dispatch.Dispatch(connection,packet));CHECK(session.Construction().LastPacket().empty());CHECK(ConstructionLive(core,134).empty());CHECK(money==1 && rejects==1 && session.Sp(1)==5000);CHECK((core.pool.Slot(predicted)[11]&3)==0);
 }
 
+// 이 파일 안에서만 쓰는 도우미다: SessionCursorUi.
 namespace {
 // 외부 마우스/글자 치수/GUI/화면 갱신/송신만 명시하며 게임 판정은 같은 실제 몸체에 맡긴다.
 struct SessionCursorUi {
@@ -2518,6 +2529,7 @@ TEST_CASE(CampaignSession_CarrierStealUsesActualContentMovementAndReceiver) {
     CHECK(dispatch.Dispatch(connection,packet));CHECK(SquidForms(core.pool).Parent(content)==donor && sounds.size()==count+1 && recorded.size()==2 && connection.depth==0);CHECK(core.destroy.PreDepth()==0 && core.destroy.PostDepth()==0 && core.bookkeeping.depth==0);
 }
 
+// 이 파일 안에서만 쓰는 도우미다: SessionPickupWire.
 namespace {
 // 명시적으로이미연결된단독미션의두실제끝을준비한다.로그인성공을재현한것으로계산하지않는다.
 struct SessionPickupWire {
@@ -2610,6 +2622,7 @@ TEST_CASE(CampaignSession_LightningScreenPickupThroughActualLocalTransport) {
     auto fort=FortTemplate::Parse(assets.files.Read("d/thewarbegins.fort"),assets.game.TypeTable());RawCampaignSession session(assets.game,assets.files,std::move(fort),"thewarbegins",std::move(services));current=&session;session.Load();auto core=session.Core();SessionPickupWire link(session);wire=&link.transport;
     Renderer renderer(1024,768);session.SetParticleView({1400,1000,0,0,1024,768},{[&] { return renderer.FullRedrawPending(); },[&](SquidDisplayRect rect,std::uint32_t flags) { renderer.Invalidate({rect.left,rect.top,rect.right,rect.bottom},flags); }});
     const RawPathPoint point{98,122};golem=session.World().Create(133,2);buried=session.World().Create(112,2);session.World().Pop(golem,point.x,point.y,0);core.owner.Set(golem,1);session.World().Pop(buried,point.x,point.y,0);Put(core.pool.AllocatedBytes(buried),12,savedQA,2); // 실제최초Pop뒤저장Point Blast 또는빈QA라는변환시점초기입력만준비한다.
+    // 남은 입력 큐를 비운 뒤 골렘이 보상을 줍는 도착을 실행해 전송 전에는 기록이 없는지 확인한다.
     while (!input.Empty()) static_cast<void>(input.Pop(false));const auto sp=session.Sp(1);ArriveForPickup(session,golem,point);CHECK(link.recorded.empty() && input.Empty());link.transport.Flush();CHECK(link.transport.Poll()==1 && revealedAtQueue);
     const auto content=session.Priests().Carrier().FindContained(golem,1,kind,0);CHECK(content.value && SquidForms(core.pool).Parent(content)==golem);CHECK((core.pool.Slot(reward)[11]&1) && session.Sp(1)==sp && link.recorded.size()==1 && link.recorded[0][8]==112);
     const auto event=input.Pop(false);CHECK(event.code==0x030000b1 && event.x==reward.value && event.y==golem.value);
@@ -2617,6 +2630,7 @@ TEST_CASE(CampaignSession_LightningScreenPickupThroughActualLocalTransport) {
     const auto token=bolt->Fields().registration.token;CHECK(bolt->Fields().particles.values.size()==120 && bolt->Fields().registration.zOrder==-25 && Get(bolt->Fields().path.bytes,32)==std::bit_cast<std::uint32_t>(5.0F));CHECK(Get(bolt->Fields().path.bytes,4)==std::bit_cast<std::uint32_t>(1000.0F) && Get(bolt->Fields().path.bytes,0)==Get(bolt->Fields().path.bytes,8));
     const auto name=assets.game.Types()[kind-70].definition.String("activeSound");const auto pickup=name && !name->empty() ? external.names.Lookup(*name) : SoundHandle{}; // 실제현재TYPE+6c를같은이름표로확인한다.CHECK(sound->Sound()==pickup && sound->Alternate()==0 && sound->Flags()==12 && sound->StartTime()==wall+1.5);CHECK(std::find(atSounds.begin(),atSounds.end(),external.names.Lookup("thunderCrack.wav"))!=atSounds.end());
     const auto game=core.processState.now,beginWall=wall;bool rendered{}; // 생성결과를주입하지않고실제전체Kernel과현재Renderer를진행한다.
+    // 85프레임 동안 Kernel과 Renderer를 진행하며 처음 20프레임의 번개 입자 그림을 확인한다.
     for (std::uint64_t frame=1;frame<=85;++frame) {
         wall=beginWall+static_cast<double>(frame)*.025;session.RunFrame({game+static_cast<double>(frame)*.025,wall,.025,frame},false);
         if (frame<=20 && session.Particles().Rendering().Lookup(token)) { auto sprites=session.ParticleSprites({0,0,1024,768});std::erase_if(sprites,[](const auto& sprite) { return sprite.order.depth!=-25; });renderer.SetScene(std::move(sprites));const auto image=renderer.SceneImage();rendered=rendered || std::any_of(image.indices.begin(),image.indices.end(),[](auto color) { return color!=0; }); }
@@ -2806,7 +2820,9 @@ TEST_CASE(CampaignSession_LocalLoginActualHandshakeAndWorldLoad) {
     for (std::size_t index=0;index<originalDefaults.size();++index) CHECK(session.BattleOption(index)==originalDefaults[index]);
     CHECK(session.EnergySettings().radiusSquared==900 && core.types[122].cost==3000); // 기본3번 범위38은 원본 최대30으로 제한되고 간헐천 비용은 옵션2의3000이다.
     std::vector<std::string> states; //원본상태로그만원래순서로읽는다.
+    // 추적 로그를 훑어 미션 상태 줄은 순서대로 모으고 Ready·Timer 송신 줄은 출력한다.
     for (const auto& line:trace) { if (line.starts_with("로컬 미션 상태 ")) states.push_back(line);if (line.starts_with("Ready 송신") || line.starts_with("Timer broadcast")) std::cout<<line; }CHECK(states==std::vector<std::string>({"로컬 미션 상태 8\n","로컬 미션 상태 9\n","로컬 미션 상태 10\n","로컬 미션 상태 13\n","로컬 미션 상태 14\n"}));
+    // 로컬 연결을 펌프해 로그인 뒤 실제로 수신한 패킷 종류를 모두 출력한다.
     const auto before=packets.size();session.PumpLocalConnection();std::cout<<"로그인 실제수신 "<<before<<"→"<<session.LocalConnectionPackets().size()<<" 종류";for (const auto kind:session.LocalConnectionPackets()) std::cout<<' '<<std::uint32_t(kind);std::cout<<'\n';CHECK(session.LocalConnectionPackets().size()==before && session.LocalConnectionPhase()==14);CHECK(core.destroy.PreDepth()==0 && core.destroy.PostDepth()==0 && core.bookkeeping.depth==0);
     const Sid priest{static_cast<std::uint16_t>(session.FindPriestParticipation(1))};const RawPathPoint destination{90,108};const auto sp=session.Sp(1);CHECK(!FindAttachedProcess(core.pool,priest,54).value);session.RequestCarrierMove(priest,destination);CHECK(!FindAttachedProcess(core.pool,priest,54).value);session.PumpLocalConnection();CHECK(session.LocalConnectionPackets().back()==0x40);const auto form=FindAttachedProcess(core.pool,priest,54);auto* path=dynamic_cast<RawPathProcess*>(core.processes.FromForm(form));CHECK(path);if (!path) return;const auto start=core.processState.now,end=path->Runtime().Time(path->Runtime().Count()-1); //실제로그인된같은전송으로40h를소비한경로다.
     //기존Kernel이실제사제이동/도착/자연삭제를수행하도록연속시각만공급한다.
@@ -2857,6 +2873,7 @@ TEST_CASE(CampaignSession_LocalLoginMissionStartAiAlliances) {
     }
 }
 
+// 이 파일 안에서만 쓰는 도우미다: NaturalWorkshopPlacement.
 namespace {
 // 같은 실제 로그인/건설/연구/생산으로 기본 회귀·제네레이터 연장·forward=true의 전진 공략을 검사한다.
 void NaturalWorkshopPlacement(bool combat,bool burning=false,CellPoint cannonLocation={118,118},bool forward=false,bool reclaim=false) {
@@ -3359,6 +3376,7 @@ TEST_CASE(CampaignTempleShrapnel_ActualWindRainExplosionLifetime) {
     }
 }
 
+// 이 파일 안에서만 쓰는 도우미다.
 namespace {
 // 실제 원본 데이터에서 생성한 분배 표를 검사에도 같은 현재 상수로 읽는다.
 #include "client/CampaignDamageableRegularTables.inc"
@@ -3656,7 +3674,7 @@ TEST_CASE(CampaignDude_ActualPathNoticeSpeedAndArrival) {
         }
     }
     CHECK(movingSegments && external.packets.size()==packets);CHECK(!core.processes.FromForm(form) || fastForm==form);CHECK(Throws([&] { static_cast<void>(session.StartDudeMovement({Sid{static_cast<std::uint16_t>(session.FindPriestParticipation(1))},source})); }));
-    Put(core.pool.AllocatedBytes(dude),12,0x5107,2);CHECK(core.processes.AddRegular(dude,0x5107,5.0F,0x50)); // 최초Pop은Regular를 만들지 않는다. 최종 삭제 task/Regular만 명시 입력이며 본문은 후속 단위다.
+    Put(core.pool.AllocatedBytes(dude),12,0x5107,2);CHECK(core.processes.AddRegular(dude,0x5107,5.0F,0x50)); // 최초Pop은Regular를 만들지 않는다. 최종 삭제 task/Regular만 명시 입력이다.
     const auto began=core.processState.now;std::size_t steps{};
     // 전체 Kernel 대신 현재 Path만 진행하며 Arrive가 부모와 자신을 지운 뒤 포인터를 다시 읽지 않는다.
     while (core.processes.FromForm(fastForm) && steps<2000) { core.processState.now=began+static_cast<double>(++steps)*0.025;auto* current=core.processes.FromForm(fastForm);current->RunFrame(); }
@@ -3683,6 +3701,7 @@ TEST_CASE(CampaignDais_ActualFactoryPopAndCapturedNotice) {
     std::cout<<"실제 Dais"<<dais.value<<"/제단"<<altar.value<<" 생성·Player 등록·내용물O/owner2 통지·4초 저항 진행\n";
 }
 
+// 이 파일 안에서만 쓰는 도우미다: ActualBuiltDaisDelivery.
 namespace {
 // 원래1-1의 실제 건설/운반 입력을 공유한다. finish가 참이면 같은 현재 미션에서 클릭/희생 완료까지 진행한다.
 void ActualBuiltDaisDelivery(bool finish) {
@@ -3881,6 +3900,7 @@ struct ProductionLifetimeScene {
     bool TextRetired(std::uint32_t token) const { try { menus->TextBackend().Fit(token);return false; } catch (const std::runtime_error&) { return true; } }
 };
 
+// 전역 정리가 생산 UI의 루트와 예산 노드 등록을 모두 반납하는지 검사한다.
 TEST_CASE(CampaignProductionLifetime_GlobalCleanupRetiresRootAndBudget) {
     ProductionLifetimeScene scene;const auto root=scene.Token(0x5069c0),budget=scene.Token(0x506948); // 실제 공통 등록표의 두 inline 저장소다.
     const auto rootId=scene.controls->Production()->Node(root)->id,budgetId=scene.controls->Production()->Node(budget)->id; // 정리 뒤 반납된 처리기를 역참조하지 않고 같은 등록칸을 확인한다.
@@ -3891,6 +3911,7 @@ TEST_CASE(CampaignProductionLifetime_GlobalCleanupRetiresRootAndBudget) {
     scene.controls->DisableProduction();CHECK(scene.Count()==scene.baseCount && scene.session->Sp(1)==10000);
 }
 
+// 예산 노드만 따로 삭제해도 루트는 남고 예산 글자가 반납되는지 검사한다.
 TEST_CASE(CampaignProductionLifetime_IndependentBudgetCleanupRetiresText) {
     ProductionLifetimeScene scene;auto& panel=*scene.controls->Production();const auto root=scene.Token(0x5069c0),budget=scene.Token(0x506948); // 예산만 별도로 반납하는 외부 수명 입력이다.
     CHECK(root && budget);const auto before=scene.Count();scene.controls->KillGump(budget);scene.controls->CleanupGumps();
@@ -3898,6 +3919,7 @@ TEST_CASE(CampaignProductionLifetime_IndependentBudgetCleanupRetiresText) {
     panel.Close();CHECK(scene.Count()==scene.baseCount && !panel.Node(root) && !panel.Node(budget));scene.controls->DisableProduction();CHECK(scene.Count()==scene.baseCount);
 }
 
+// 삭제를 예약한 뒤 Close를 거듭 불러도 노드가 한 번만 반납되는지 검사한다.
 TEST_CASE(CampaignProductionLifetime_QueuedKillThenCloseDrainsOnce) {
     ProductionLifetimeScene scene;auto& panel=*scene.controls->Production();const auto root=scene.Token(0x5069c0),budget=scene.Token(0x506948);const auto count=scene.Count(); // Cleanup 전에는 원래 주소/등록이 남아 있어야 한다.
     scene.controls->KillGump(root);CHECK(panel.Node(root) && panel.Node(budget) && scene.Count()==count);CHECK(panel.Node(root)->flags&0x10000);
@@ -3905,6 +3927,7 @@ TEST_CASE(CampaignProductionLifetime_QueuedKillThenCloseDrainsOnce) {
     scene.controls->CleanupGumps();CHECK(scene.Count()==scene.baseCount && !scene.controls->Production());scene.controls->DisableProduction();CHECK(scene.Count()==scene.baseCount); // 공통 정리 뒤에는 해제된 C++ 참조 대신 현재 조회를 사용한다.
 }
 
+// 생산 UI의 중복 생성이 거부되고 처리기를 다시 만들어도 이전 토큰이 조회되지 않는지 검사한다.
 TEST_CASE(CampaignProductionLifetime_DuplicateOpenAndProviderRecreation) {
     ProductionLifetimeScene scene;const auto before=scene.controls->Report();bool rejected{}; // 중복 생성은 설정/등록/기존 자식보다 앞에서 거부해야 한다.
     try { scene.controls->Production()->Open(); } catch (const std::logic_error&) { rejected=true; }
@@ -4746,6 +4769,7 @@ TEST_CASE(CampaignPlainWorkshopCapture_ActualDamageBurningAndDeletion) {
     }
 }
 
+// 이 파일 안에서만 쓰는 도우미다: WorkshopDisplayPalette, WorkshopDisplaySupport.
 namespace {
 constexpr std::array<std::uint32_t,25> kWorkshopDisplayTypes{71,72,78,111,133,136,76,129,143,145,146,147,156,75,137,139,140,141,142,77,79,131,135,148,149}; // 사용자 범위인 썬6/레인7/윈드6/썬더6이다.
 // 실제 파일 팔레트를 원본 표시기의 RGBX 입력으로 변환한다.
@@ -4793,6 +4817,7 @@ TEST_CASE(CampaignWorkshopDisplay_All25ActualBodyAndColors) {
 }
 
 
+// 이 파일 안에서만 쓰는 도우미다: CampaignSelectionBarImage.
 namespace {
 // 원본 선택 프레임의 화면 기준점과 실제8비트 출력이다.
 struct CampaignSelectionBarImage {
@@ -4843,6 +4868,7 @@ TEST_CASE(CampaignSelectionBars_ActualThreeFlyerProductionTimers) {
         }
         CHECK(actor.value);if (!actor.value) return;--frame;world.Select(actor.value);double before{};
         for (std::uint32_t phase=0;phase<2;++phase) { // 실제 게임1초 후에도 현재 동일 Form의 기한에서 남은 시간을 다시 계산한다.
+            // 두 번째 단계에서는 게임 시간 1초에 해당하는 40프레임을 더 진행한 뒤 남은 기한을 다시 잰다.
             if (phase) for (std::uint32_t step=0;step<40;++step) { ++frame;session.RunFrame({frame*.025,100+frame*.025,.025,frame},false); }
             const auto form=FindAttachedProcess(core.pool,actor,31);const auto* process=dynamic_cast<const FlyerProcess*>(core.processes.FromForm(form));CHECK(process);if (!process) return;const auto& bytes=process->Fields().bytes;
             constexpr std::array<std::size_t,3> offsets{72,104,40}; // 독립 원문498220이 읽는 세 outer 기한이다.
@@ -4879,6 +4905,7 @@ TEST_CASE(CampaignSelectionBars_PriestPrayerSnapshot) {
 }
 
 
+// 이 파일 안에서만 쓰는 도우미다: CampaignPrayerClock.
 namespace {
 // 같은 실제 프레임·전송을 진행하며 기도 결과/count를 입력하지 않는 검사 시계다.
 struct CampaignPrayerClock {
@@ -4962,8 +4989,10 @@ TEST_CASE(CampaignWindSpell_ActualThreeSummonsAndLifetime) {
         if (!sawProduction || peakMakers!=number || born.size()!=number) std::cout<<"Wind 실제 관찰 TYPE"<<spell<<"/운반체"<<caster.value<<"/생산"<<sawProduction<<"/최대"<<peakMakers<<"/비행"<<born.size()<<"/frame"<<clock.frame<<'\n';CHECK(sawProduction && peakMakers==number && born.size()==number);if (born.size()!=number) return;std::vector<std::pair<ProcessId,const SquidProcess*>> flights;std::vector<std::array<double,2>> offsets;const auto header=assets.game.Shapes().SquidHeader(138-70,13);const auto height=std::bit_cast<std::int16_t>(static_cast<std::uint16_t>(header[26]|(std::uint16_t(header[27])<<8))),hot=std::bit_cast<std::int16_t>(static_cast<std::uint16_t>(header[30]|(std::uint16_t(header[31])<<8)));const auto step=core.shapes[138].frames[13].walkStepY;const auto& type=core.types[133];
         for (const auto& [sid,point]:born) { const auto* process=dynamic_cast<const FlyerProcess*>(core.processes.FromForm(point.form));CHECK(process && process->Parent().value==sid && process->Fields().Home()==caster);if (process) flights.emplace_back(core.kernel.Find(*process),process);CHECK(core.pool.Slot({sid})[34]==1);const double centerX=static_cast<float>(static_cast<float>(double(point.parentX)-type.footX*.5)+1.0),centerY=static_cast<float>(static_cast<float>(double(point.parentY)-type.footY*.5)+float(int(height)-int(hot)+1));const double dx=double(point.x)+1.399999976158142-centerX,dy=double(point.y)-(double(step)*0.09090909361839294-type.footY)-centerY;CHECK(std::abs(std::hypot(dx,dy)-double(number))<.0002);offsets.push_back({dx,dy}); } // 새로운 원주 함수를 다시 호출하지 않고 실제 위치의 반경·소유자·비행 연결을 확인한다.
         for (std::size_t i=0;i<offsets.size();++i) for (std::size_t j=i+1;j<offsets.size();++j) CHECK(std::hypot(offsets[i][0]-offsets[j][0],offsets[i][1]-offsets[j][1])>double(number)*.9); // 모든 인덱스가 같은 위치에 겹치는 잘못된 연결도 거부한다.
+        // 5틱을 진행해 시전 프로세스가 끝나고 주문 내용물이 그대로인지 확인할 수 있게 한다.
         for (std::uint32_t stepIndex=0;stepIndex<5;++stepIndex) clock.Tick();CHECK(!FindAttachedProcess(core.pool,caster,59).value && session.Priests().Carrier().FindContained(caster,1,spell,0)==content);const auto limit=clock.frame+1400;
         while (clock.frame<limit && std::any_of(flights.begin(),flights.end(),[&](const auto& flight) { return core.processes.IsRegistered(flight.first,flight.second); })) clock.Tick(); // 실제20초 비행/삭제를 기다리고 PID 재사용과 구별한다.
+        // 소환된 모든 비행체의 서버 프로세스 등록이 수명 만료로 해제됐는지 확인한다.
         for (const auto& flight:flights) CHECK(!core.processes.IsRegistered(flight.first,flight.second));CHECK(!core.bookkeeping.depth && !core.destroy.PreDepth() && !core.destroy.PostDepth());std::cout<<"실제 Wind 소환 TYPE"<<spell<<"/원주"<<number<<"개/서버31·59/수명 frame"<<clock.frame<<'\n';
     }
 }
@@ -4991,6 +5020,7 @@ TEST_CASE(CampaignSunFlyer_ActualAttackReturnLandingAndRelaunch) {
     CHECK(firstDeadline && sawAttack && bombFrame && sawReturn && sawLanding && relaunchFrame && secondDeadline>firstDeadline);CHECK(core.processes.IsRegistered(pid,flight));CHECK(Get(core.pool.Slot(home),12,2)==actor.value);CHECK(Get(core.pool.Slot(victim),26,2)==hp);CHECK(sameHome==1);CHECK(!core.bookkeeping.depth && !core.destroy.PreDepth() && !core.destroy.PostDepth());
 }
 
+// 이 파일 안에서만 쓰는 도우미다: CheckCampaignPanicSpeed.
 namespace {
 // 실제 BFS 꼭짓점의 총거리와 실제 저장 기한으로 이동속도를 확인한다. 사제 회전은999999도/초다.
 void CheckCampaignPanicSpeed(const RawPathRuntime& path,float expected) {
@@ -5010,8 +5040,10 @@ TEST_CASE(CampaignPriestPanic_HealthyCommandAndNaturalArrival) {
 // 실제 피해로 다친 사제는3.6 속도 신전 복귀 뒤1로 복원된 TYPE를 후속 경로에서도 사용한다.
 TEST_CASE(CampaignPriestPanic_WoundedTempleReturnAndRestoredSpeed) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);SessionServicesFixture external;auto services=external.Services();UseWorldTestLogin(services);services.formPacket=[](std::span<const std::uint8_t>) {};services.unitLost=[](Sid) {};auto fort=FortTemplate::Parse(assets.files.Read("d/thewarbegins.fort"),assets.game.TypeTable());GameWorld world(assets.game,assets.files,std::move(fort),MissionPlayers{},"thewarbegins",std::move(services),{1024,768});const auto cursors=BindWorldTestInput(world);auto& session=world.Session();auto core=session.Core();CampaignPrayerClock clock{session};const Sid priest{static_cast<std::uint16_t>(session.FindPriestParticipation(1))};CHECK(priest.value);if (!priest.value) return;CHECK(session.MovePriest(priest,CampaignPrayerMovePoint(core,priest)));const auto oldForm=FindAttachedProcess(core.pool,priest,54);auto* oldPath=core.processes.FromForm(oldForm);CHECK(oldPath);if (!oldPath) return;const auto oldPid=core.kernel.Find(*oldPath);
+    // 이전 경로 프로세스가 사라질 때까지 최대 2000프레임을 진행한다.
     while (clock.frame<2000 && core.processes.IsRegistered(oldPid,oldPath)) clock.Tick();CHECK(!core.processes.IsRegistered(oldPid,oldPath));const auto maximum=session.HitPoints().MaxHitPoints(priest);CHECK(maximum>5 && maximum<65536);auto* damage=core.processes.AddRegular(priest,6699,0);CHECK(damage);if (!damage) return;damage->SetInitialCount((2U<<16)|static_cast<std::uint32_t>(maximum/3));clock.Tick();const auto wounded=Get(core.pool.Slot(priest),26);CHECK(wounded<static_cast<std::uint32_t>(maximum) && core.pool.Slot(priest)[34]==1);
     static_cast<void>(session.CommandPriest(priest,0x03000103,0));const auto form=FindAttachedProcess(core.pool,priest,54);auto* path=dynamic_cast<RawPathProcess*>(core.processes.FromForm(form));CHECK(path);if (!path) return;const auto pid=core.kernel.Find(*path);const auto speed=static_cast<float>(assets.game.Types()[158-70].definition.Number("speed").value());CheckCampaignPanicSpeed(path->Runtime(),speed+speed);const auto returnStart=clock.frame;
+    // 신전으로 돌아가는 경로 프로세스가 끝날 때까지 최대 2000프레임을 진행한다.
     while (clock.frame<returnStart+2000 && core.processes.IsRegistered(pid,path)) clock.Tick();CHECK(!core.processes.IsRegistered(pid,path));CHECK(session.MovePriest(priest,CampaignPrayerMovePoint(core,priest)));const auto nextForm=FindAttachedProcess(core.pool,priest,54);auto* next=dynamic_cast<RawPathProcess*>(core.processes.FromForm(nextForm));CHECK(next);if (!next) return;CheckCampaignPanicSpeed(next->Runtime(),static_cast<float>(static_cast<std::int32_t>(speed)));CHECK(!core.bookkeeping.depth && !core.destroy.PreDepth() && !core.destroy.PostDepth());std::cout<<"실제 부상 사제 HP"<<wounded<<'/'<<maximum<<"/복귀 속도"<<speed+speed<<"/후속 속도"<<static_cast<std::int32_t>(speed)<<"/frame"<<clock.frame<<'\n';
 }
 
@@ -5233,6 +5265,7 @@ TEST_CASE(CampaignSession_StateSidListsRealProviderAndPriestDeletion) {
 }
 
 namespace { // 조정기도 같은 실제 Client/Kernel/Player/자산으로 검사하고 게임 결과를 공급하지 않는다.
+// 게임 결과를 주입하지 않고 실제 Client와 Kernel로 State 조정기를 검사하는 장면이다.
 struct StateCoordinatorScene {
     Client client{SessionLinksOptions()};SessionServicesFixture external; // 실제 Client를 소비자보다 먼저 만들고 마지막에 반납한다.
     std::shared_ptr<RawSurfaceStorage> storage;std::unique_ptr<RawCampaignSession> session; // 조정기가 잠시 빌리는 실제 물리와 현재 실행기의 소유권이다.
@@ -5366,6 +5399,7 @@ TEST_CASE(CampaignSession_FenceShieldUsesCurrentOwnerColorPixels) {
             DrawIndexedImage(expected,1024,768,image,point.x-type.hotspotX+rect.left,point.y-type.hotspotY+rect.top,{0,28,1024,768},map);
             CHECK(actual==expected);
             if (owner && color) { // 회귀가 실제 소유자색 띠를 포함한 보호 그림을 검사했는지도 확인한다.
+                // 불투명 픽셀 중 소유자 색표로 색이 바뀌는 것을 세어 소유자색 띠가 검사에 포함됐는지 본다.
                 for (std::size_t index=0;index<image.indices.size();++index) if (image.opacity[index] && maps[static_cast<std::size_t>(color)][image.indices[index]]!=image.indices[index]) ++coloredPixels;
             }
             ++cases;
@@ -5549,6 +5583,7 @@ TEST_CASE(CampaignSession_ObjectHitUsesCurrentRawPhysicalShapeAndCamera) { // �
     CHECK(cases==11774 && hits>0 && misses>0);
 }
 
+// 운반체를 올렸을 때의 커서 반응이 실제 너깃과 포획 가능한 사제를 기준으로 하는지 검사한다.
 TEST_CASE(CampaignSession_CarrierHoverUsesRealNuggetAndCapturablePriest) {
     const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);
     // 원본 .type의 이동형 여덟 종류다. 사제는 10.78에서 다른 사제를 직접 포획하지 않는다.

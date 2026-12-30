@@ -34,6 +34,7 @@ function end(bytes) {
 function append(bytes, text) {
     const length = end(text) + 1;
     const at = end(bytes);
+    // text 를 NUL 까지 버퍼의 끝에 이어 붙인다.
     for (let index = 0; index < length; index += 1) write(bytes, at + index, text[index]);
 }
 

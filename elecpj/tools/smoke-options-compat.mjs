@@ -22,8 +22,10 @@ function nativeValues(file) { return Object.fromEntries(native('read', file).tri
 function installFixture(name, file) { const data = path.join(output, name), target = path.join(data, 'Saves', 'options.cfg'); fs.mkdirSync(path.dirname(target), { recursive: true }); fs.copyFileSync(file, target); return { data, target }; }
 
 try {
+    // cpppj 쪽 도구로 설정 파일을 먼저 저장해 읽기 시험의 입력을 만든다.
     const cppWritten = path.join(output, 'cpp-written.cfg'); native('write', cppWritten);
     report.cppWritten = nativeValues(cppWritten);
+    // cpppj가 쓴 파일로 첫 시험 설치를 만들고 Electron 저장소로 연다.
     const first = installFixture('First', cppWritten), store = new OptionsFileStore(first.data);
     assert.equal(JSON.parse(store.getItem('netstorm.settings')).values.soundVolume, 3);
     assert.equal(JSON.parse(store.getItem('netstorm.settings')).values.language, 2);
@@ -34,8 +36,10 @@ try {
     store.setScreenMode(171); report.screenMode = store.getScreenMode();
     report.electronWritten = nativeValues(first.target);
     assert.deepEqual(report.electronWritten, { soundVolume: '4', musicVolume: '2', currentLanguage: 'french', DoneElectronCompatProbe: '1', DoneElectronWriteProbe: '1', UnknownNative: 'preserved', InstallDir: 'H:\\한글\\😀' });
+    // Electron이 쓴 파일을 cpppj 도구로 다시 읽어 저장할 대상 경로를 만든다.
     const resaved = path.join(output, 'cpp-resaved.cfg'); native('resave', first.target, resaved);
     report.cppResaved = nativeValues(resaved); assert.deepEqual(report.cppResaved, report.electronWritten);
+    // cpppj가 다시 저장한 파일로 두 번째 설치를 만들어 저장소로 다시 읽는다.
     const second = installFixture('Second', resaved), reloaded = new OptionsFileStore(second.data);
     assert.deepEqual(reloaded.getScreenMode(), report.screenMode);
     // 창 모드는 마지막 확인 전체화면 플래그를 지우지 않는다. 다시 C++를 경유해 확인한다.

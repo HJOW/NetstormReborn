@@ -8,6 +8,7 @@
 #include "o/RawPriestState.h"
 #include "o/RawDamageableBurning.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestDamageState, PriestDamageHooks, RawPriestDamage 형식이 있다.
 namespace netstorm::o {
 // 원본 플레이어 레벨 보정과 피격 권한/전역을 같은 월드에서 공유한다.
 struct PriestDamageState {

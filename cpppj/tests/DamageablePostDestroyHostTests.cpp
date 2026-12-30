@@ -8,6 +8,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: MissingPostEffect.
 namespace {
 // 선택 장면에서 실행되지 않은 하위 생성/섬/다리 경계는 기본 성공값으로 대체하지 않는다.
 [[noreturn]] void MissingPostEffect() { throw std::logic_error("선택 Post Host 검사의 미복원 하위효과 요청"); }

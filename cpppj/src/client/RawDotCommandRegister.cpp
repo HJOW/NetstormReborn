@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CopyDotCommandName, RegisterDotCommand 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Physical, Read, Write.
 namespace {
 constexpr std::uint32_t kCallbackOffset=0x800,kVisibleOffset=0x900,kCountOffset=0xa04; // 같은 전역표 시작에 대한 세 실제 오프셋이다.
 // 원문 DWORD 접근이 실제 할당을 벗어나는 경우만 명시적으로 중단한다.

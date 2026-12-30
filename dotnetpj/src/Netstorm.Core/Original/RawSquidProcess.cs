@@ -3,19 +3,19 @@ namespace Netstorm.Core.Original;
 
 // 프로세스 기본 모듈을 담는 네임스페이스다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.
 
-// 부모의 종속 체인에 들어 있는 form과 부착 대상 객체다. 부착은 Host 본체 단위에서 잇는다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.
+// 부모의 종속 체인에 들어 있는 form과 부착 대상 객체다. 부착은 SquidProcessHost가 한다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.
 public class SquidProcess : BaseProcess
 {
     /// <summary>같은 실제 Form/부모 필드다. 부착 부모가 참조로 쓰므로 모든 콜백과 부분 실패에서 현재 값이 즉시 보인다.</summary>
     internal BaseProcessAttachFields AttachFields { get; } = new();
 
-    /// <summary>커널의 프로세스 등록 번호다. 부착 전에는 0이다. Host가 Kill 뒤 등록 여부를 물을 때 쓴다. Host 본체 단위에서 붙인다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.</summary>
+    /// <summary>커널의 프로세스 등록 번호다. 부착 전에는 0이다. Host가 Kill 뒤 등록 여부를 물을 때 쓴다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.</summary>
     private uint _pid = 0u;
 
-    /// <summary>부착한 host다. 부착 전에는 null이다. Host 본체 단위에서 붙인다. 2026-11-07 F2d 프로세스 호출 수명 이식에서 추가됐다.</summary>
+    /// <summary>부착한 host다. 부착 전에는 null이며 SquidProcessHost가 부착할 때 설정한다. 2026-11-07 F2d 프로세스 호출 수명 이식에서 추가됐다.</summary>
     internal SquidProcessHost? HostLink { get; set; }
 
-    /// <summary>독립 월드 최종 fallback은 자기 대여가 만든 프로세스만 반납한다. Host 본체 단위에서 붙인다. 2026-11-07 F2d 프로세스 호출 수명 이식에서 추가됐다.</summary>
+    /// <summary>독립 월드 최종 fallback은 자기 대여가 만든 프로세스만 반납한다. SquidProcessHost가 부착할 때 설정한다. 2026-11-07 F2d 프로세스 호출 수명 이식에서 추가됐다.</summary>
     internal ProcessHostRuntimeBindings? RuntimeLink
     {
         get => _runtimeBinding is not null && _runtimeBinding.TryGetTarget(out ProcessHostRuntimeBindings? runtime) ? runtime : null;
@@ -70,11 +70,11 @@ public class SquidProcess : BaseProcess
         throw new InvalidOperationException("복원하지 않은 파생 프로세스 통지");
     }
 
-    /// <summary>부착한 host다. 부착 전에는 null이다. Host 본체 단위에서 잇는다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.</summary>
+    /// <summary>부착한 host다. 부착 전에는 null이다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.</summary>
     /// <returns>부착한 호스트다. 부착 전에는 null이다.</returns>
     protected SquidProcessHost? Host() => HostLink;
 
-    /// <summary>부착한 host다. 부착 전에는 null이다. Host 본체 단위에서 잇는다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.</summary>
+    /// <summary>커널의 프로세스 등록 번호다. 부착 전에는 0이다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.</summary>
     /// <returns>커널의 프로세스 등록 번호다. 부착 전에는 0이다.</returns>
     protected uint Pid() => _pid;
 
@@ -83,7 +83,7 @@ public class SquidProcess : BaseProcess
     internal uint KernelId => _pid;
 }
 
-// 정해진 시각에 부모의 이벤트 처리기를 부르고 반환값으로 다음 시각을 정한다. 실행 본체는 Host 본체 단위에서 잇는다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.
+// 정해진 시각에 부모의 이벤트 처리기를 부르고 반환값으로 다음 시각을 정한다. 실행은 SquidProcessHost가 한다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.
 public sealed class RegularProcess : SquidProcess
 {
     /// <summary>다음 실행 시각이다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.</summary>
@@ -98,7 +98,7 @@ public sealed class RegularProcess : SquidProcess
     /// <summary>현재 항목 또는 실행 횟수다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.</summary>
     private uint _count;
 
-    /// <summary>실제 공유 생성자로 준비한 객체의 가상 writer 구별이다. 실행·예약 수치와 별개다. 공유 부착은 Host 본체 단위에서 잇는다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.</summary>
+    /// <summary>실제 공유 생성자로 준비한 객체의 가상 writer 구별이다. 실행·예약 수치와 별개다. 공유 부착은 SquidProcessHost가 한다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.</summary>
     private bool _shared = false;
 
     /// <summary>원본 필드 초기값이다. 시각은 부착 때의 현재 시각으로 정해진다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.</summary>

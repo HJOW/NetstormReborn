@@ -4,7 +4,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructionPacketView 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Put.
 namespace {
 constexpr std::size_t kTemporarySize=0x200,kPayloadStart=0x1b,kMaxSids=19; // Confirm의실제스택메시지크기/SID목록위치/정상상한이다.
 // 원본의비정렬WORD/DWORD를주변바이트변경없이기록한다.

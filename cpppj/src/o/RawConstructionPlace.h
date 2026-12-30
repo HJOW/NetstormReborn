@@ -10,6 +10,7 @@
 #include <string>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructionPlaceState, ConstructionPlaceRequest, ConstructionMoneyNotice 등 형식이 있다.
 namespace netstorm::o {
 // 건설 배치가 읽고 쓰는 전역과 Player 필드다. 주소는 패치 / CD 순서이며 하나만 있으면 패치판 전용이다.
 struct ConstructionPlaceState {

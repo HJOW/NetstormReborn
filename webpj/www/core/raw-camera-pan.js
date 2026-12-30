@@ -16,6 +16,7 @@ function need(callback) {
 }
 // ADD/SUB 의 감긴 signed 32비트 결과다(C++ 부호 없는 덧셈/뺄셈 뒤 재해석과 같다).
 const add = (a, b) => (a + b) | 0;
+// 32비트 부호 있는 뺄셈 결과를 넘침 감김까지 그대로 돌려준다.
 const sub = (a, b) => (a - b) | 0;
 // 원문 ABS: INT_MIN 은 여전히 signed 음수다(0-INT_MIN 이 감긴다).
 const abs = (value) => (value < 0 ? sub(0, value) : value);

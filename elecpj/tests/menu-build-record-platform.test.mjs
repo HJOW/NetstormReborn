@@ -12,6 +12,7 @@ import {ClientGameplayGlobals} from '../../webpj/www/core/client-gameplay-global
 import {ClientSubscriberGlobals} from '../../webpj/www/core/client-subscriber-globals.js';
 import {ClientTraceGlobals} from '../../webpj/www/core/client-diagnostics.js';
 import {createElectronPlatform} from '../src/platform/game-platform.js';
+// 기록기와 함께 시험할 실제 파일 장치 클래스이다.
 const {BuildReplayFile}=createRequire(import.meta.url)('../main/build-replay-file.js');
 
 // 파일과 키 큐는 실제 구현이고 표시·시간은 직접 제어한다.

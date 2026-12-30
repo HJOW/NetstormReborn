@@ -4,6 +4,7 @@
 #include "o/RawCheckingFlag.h" // 두 Handle 진단 관문이 같은 현재 DWORD를 빌린다.
 #include "o/SquidFactory.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MissileFields, MissileTypeData, MissileState 등 형식이 있다.
 namespace netstorm::o {
 // 패치 0x80/CD0x68 생성자 필드이며 사용하지 않는 padding도 보존한다.
 struct MissileFields {
@@ -11,8 +12,11 @@ struct MissileFields {
     std::array<std::uint8_t,0x80> bytes{};
     // 실제 Baseprocess의 표시 자산 부모와 발사/표적 SID를 읽는다.
     Sid Form() const;
+    // 투사체가 붙은 표시 자산 부모의 SID를 돌려준다.
     Sid Parent() const;
+    // 이 투사체를 발사한 자산의 SID를 돌려준다.
     Sid Firing() const;
+    // 투사체가 노리는 표적의 SID를 돌려준다.
     Sid Target() const;
 };
 // 타입 표에서 Missile 생성/이동이 직접 읽는 보충 속성이다.
@@ -129,6 +133,7 @@ public:
     void Frame(MissileFields& fields,std::shared_ptr<const bool> processAlive={}) const; // Host 소멸 관찰은 진단에서 삭제된 raw 필드의 재접근만 막으며 독립 호출자는 필드 수명을 보장한다.
     // 동일한 월드인지 검증하는 adapter 자료다.
     const SidPool& Pool() const;
+    // 이 투사체 처리기가 쓰는 프로세스 타입 번호를 돌려준다.
     std::uint32_t ProcessType() const;
 private:
     bool CheckBase(MissileFields& fields,const std::shared_ptr<const bool>& processAlive) const; // 현재 checking이 선택한 항상참 0041be80의 두 SID 진단 부작용을 실행한다.
@@ -155,6 +160,7 @@ public:
     ~Missile() override; // 현재 Host 삭제를 실행 중인 진단 caller의 비주소 관찰에 알린다.
     // Kernel 프레임과 부착 결과를 같은 raw 필드에 전달한다.
     void RunFrame() override;
+    // Kernel이 프로세스를 부착한 결과를 같은 raw 필드에 반영한다.
     void OnAttached() override;
     // 독립 대조/수명 관찰을 위한 현재 실제 필드다.
     const MissileFields& Fields() const;

@@ -1,10 +1,11 @@
 // AI의 별도 장애물 수집·통지를 같은 실제 풀/해시/TYPE/총 표적에 연결한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GunBlockerState, GunBlockerHooks, RawGunBlocker 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 장애물 수집 모듈을 담는 네임스페이스다. 2026-12-10 R6-live4c21 장애물 검색 본체 이식에서 추가됐다.
-// 근거: cpppj o/RawGunBlocker.h/.cpp의 RawGunBlocker다. 세션 결선은 R6 후속에서 잇는다.
+// 근거: cpppj o/RawGunBlocker.h/.cpp의 RawGunBlocker다.
 
 // TYPE 초기화의 최대 사거리와 현재 스톤 타워 번호다. 2026-12-10 R6-live4c21 장애물 검색 본체 이식에서 추가됐다.
 public sealed class GunBlockerState

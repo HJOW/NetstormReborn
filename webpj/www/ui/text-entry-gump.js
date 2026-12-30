@@ -18,6 +18,7 @@ const MEASURE_LETTER = Uint8Array.of(0x4d, 0);
 
 // 원본 signed DWORD 산술의 하위 비트를 유지한다(감김).
 const add = (first, second) => (first + second) | 0;
+// 원본처럼 32비트 부호 있는 정수로 감기는 뺄셈이다.
 const sub = (first, second) => (first - second) | 0;
 // 입력(문자열/바이트 배열/null)을 첫 NUL 앞 바이트 + NUL 하나의 안정된 배열로 만든다(선택 삽입 API 가 요구하는 실제 NUL 포함 입력).
 function terminated(text) {
@@ -79,6 +80,7 @@ export class TextEntryGumpState {
 export class TextEntryGump {
     // 현재 팔레트/사건/종류 전역과 훅 묶음이다.
     #state; #hooks;
+    // 필수 훅을 확인하고 전역 상태와 훅을 보관한다.
     constructor(state, hooks) {
         if (typeof hooks?.node !== 'function' || typeof hooks.base !== 'function' || typeof hooks.buffer !== 'function') throw new TypeError('TextEntry 같은 노드/편집 버퍼 필요');
         this.#state = state; this.#hooks = hooks;

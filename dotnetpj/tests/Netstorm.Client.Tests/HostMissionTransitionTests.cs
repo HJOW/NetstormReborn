@@ -19,6 +19,7 @@ using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostMissionTransitionTests, TransitionScene, MinimalScene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 메뉴 경로 미션 전환의 다음 루프 소비와 State7 부모 진입을 실제 Game 장치로 확인한다.
@@ -34,6 +35,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         // 보통을 기준으로 나머지 단계의 차이를 견준다.
         var normal = StartDifficultyMission(AiDifficultyLevel.Normal);
         Assert.Equal(3000, normal.Geyser);
+        // 보통이 아닌 네 난이도마다 미션을 시작해 AI 주기와 간헐천 값을 확인한다.
         foreach (var level in new[] { AiDifficultyLevel.VeryEasy, AiDifficultyLevel.Easy, AiDifficultyLevel.Hard, AiDifficultyLevel.VeryHard })
         {
             var got = StartDifficultyMission(level);
@@ -358,6 +360,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         int aiOwner = Assert.Single(Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
             .Where(sid => session.Pool.Slot(sid)[10] == 152 && session.Pool.Slot(sid)[34] == 2
                 && (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0));
+        // AI 객체(SID aiOwner)에 담긴 내용물(타입 6) 가운데 0x48 비트가 있는 SID를 모두 모아 돌려준다.
         int[] StrategyForms() => Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
             .Where(sid => session.Pool.Slot(sid)[10] == 6 && BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(sid)[16..]) == aiOwner
                 && (BinaryPrimitives.ReadUInt16LittleEndian(session.Pool.Slot(sid)[20..]) & 0x48) != 0).ToArray();
@@ -483,6 +486,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             .First(index => (session.WorldFrames[bridgeType].Codes[index].Flags & 0x20) != 0);
         // 중심 칸만 위험 다리로 두고 주변에 연결된 실제 지면을 만들어 그래프를 구성한다.
         TerrainStampHooks stamp = session.BuildTerrainStampHooks(types);
+        // 중심 다리 주변의 세 줄을 돌며 지면을 배치한다.
         for (int y = 59; y <= 61; y++)
             // 중심을 뺀 주변 칸마다 실제 지면을 만든다.
             for (int x = 49; x <= 52; x++)
@@ -536,6 +540,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             int[] slots = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
                 .Where(sid => (session.Pool.Slot(sid)[11] & RawSidPool.FreeBit) == 0 && session.Pool.Slot(sid)[10] == entry.Key).ToArray();
             Assert.Equal(entry.Value, slots.Length);
+            // 해당 타입의 살아 있는 객체마다 월드에 올바른 좌표로 배치됐는지 확인한다.
             foreach (int sid in slots)
             {
                 ReadOnlySpan<byte> raw = session.Pool.Slot(sid); Assert.Equal(0, raw[11] & RawSidPool.VoidBit);
@@ -592,6 +597,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         /// <remarks>2026-12-25 DN 2.472에서 추가했다. 객체 메뉴가 화면에만 붙던 결함을 고치면서 시험 장면에도 같은 연결이 필요해졌다.</remarks>
         public void BindObjectForms()
         {
+            // 게임의 HTML 메뉴에 표면 저장소의 Gump Form을 연결한다.
             object Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!;
             ((HostHtmlMenus)Raw("_htmlMenus")).BindObjectForms(((ClientSurfaceGlobals)Raw("_surfaceGlobals")).Storage.GumpForms());
         }
@@ -607,8 +613,11 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
             startup.Draw(screen);
             Game = new ClientHostGame(new HostFrameDriver(screen, Input), HostOptions.Parse(options), startup);
+            // 게임의 비공개 필드를 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!;
+            // 게임의 비공개 필드에 값을 넣는다.
             void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Game, value);
+            // 게임의 비공개 초기화 메서드를 이름으로 부른다.
             void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(Game, null);
             Init("PrepareNativeAssetTables");
             var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
@@ -667,17 +676,21 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         /// <summary>소유자1~8의 SP에 서로 다른 0이 아닌 값을 심는다.</summary>
         public void SeedSp()
         {
+            // 게임의 비공개 필드를 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!;
             var sp = Field<ClientSpGlobals>("_spGlobals");
+            // 소유자 1~8에게 구별되는 SP 값을 미리 넣는다.
             for (uint owner = 1; owner <= 8; owner++) sp.Store.Set(owner, BitConverter.SingleToUInt32Bits(1000f + owner));
         }
 
         /// <summary>소유자1~8의 현재 SP 비트를 읽는다.</summary>
         public uint[] ReadSp()
         {
+            // 게임의 비공개 필드를 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!;
             var sp = Field<ClientSpGlobals>("_spGlobals");
             var values = new uint[9];
+            // 소유자 1~8의 현재 SP 비트를 차례로 읽어 담는다.
             for (uint owner = 1; owner <= 8; owner++) values[owner] = sp.Store.Get(owner);
             return values;
         }
@@ -719,8 +732,11 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
             startup.Draw(screen);
             Game = new ClientHostGame(new HostFrameDriver(screen, Input), HostOptions.Parse([]), startup);
+            // 게임의 비공개 필드를 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!;
+            // 게임의 비공개 필드에 값을 넣는다.
             void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Game, value);
+            // 게임의 비공개 초기화 메서드를 이름으로 부른다.
             void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(Game, null);
             Init("PrepareNativeAssetTables");
             Strings = Field<ScriptStringRing>("_scriptStrings");
@@ -760,7 +776,9 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         var local = Field<ClientLocalStateGlobals>("_localState");
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
@@ -786,6 +804,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         Assert.False(Field<ClientStateTransitionQueue>("_nativeTransitions").Pending);
         // State7 앞부분의 정리(Cleanup)가 같은 경로로 소유자1~8의 SP를 썼다.
         uint[] after = scene.ReadSp();
+        // 소유자 1~8의 SP가 미션 시작 정리에서 다시 쓰였는지 확인한다.
         for (uint o = 1; o <= 8; o++)
             Assert.NotEqual(BitConverter.SingleToUInt32Bits(1000f + o), after[o]);
         // 설치된 월드 본체가 현재 Session·Runtime으로 살아 있고 Start가 공개·시작 표식을 남겼다.
@@ -827,7 +846,9 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         var local = Field<ClientLocalStateGlobals>("_localState");
         // 합성 전투형 대본으로 Begin한다. 출하 자료에는 비튜토리얼 미션이 없으므로 전환 예고·설치를 검증한다.
@@ -850,6 +871,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         Assert.Equal(0u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Next.Span));
         Assert.Equal(7u, BinaryPrimitives.ReadUInt32LittleEndian(local.State.Current.Span));
         uint[] after = scene.ReadSp();
+        // State7 진입 뒤 소유자 1~8의 SP가 초기 시험값과 달라졌는지 확인한다.
         for (uint o = 1; o <= 8; o++)
             Assert.NotEqual(BitConverter.SingleToUInt32Bits(1000f + o), after[o]);
         Assert.NotNull(Raw("_missionSession"));
@@ -873,6 +895,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "savetheisland", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -904,9 +927,11 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         if (!OperatingSystem.IsWindows()) return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
         var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(game, ["bc2bridging76", "Player", null])!;
+        // 시험 미션에서 검사하는 AI 플레이어 번호다.
         const int aiOwner = 2;
         uint local = session.MissionPlayer.BattleOwner;
         session.Sp.Set(local, BitConverter.SingleToUInt32Bits(1234.75f));
@@ -949,14 +974,17 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         session.BindAiStarted(() => true);
         object burning = typeof(ClientHostGame).GetField("_missionBurning", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
         burning.GetType().GetMethod("BindCurrentView")!.Invoke(burning, [new Netstorm.Core.Display.DisplayRect(0, 0, 1024, 768)]);
+        // 슬롯이 비어 있지도 VOID 상태도 아닌 살아 있는 객체인지 돌려준다.
         bool Live(int sid) => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0;
         var seen = new HashSet<int>();
         // 시작 때 이미 있는 객체는 AI 배치로 세지 않는다.
         for (int sid = RawSidPool.FirstOrdinary; sid < session.Pool.Capacity; sid++) if (Live(sid)) seen.Add(sid);
+        // 지정한 프레임 수만큼 게임 시간을 0.05초씩 진행한다.
         for (int frame = 0; frame < frames; frame++)
         {
             session.ProcessTime.Value = frame * 0.05;
             session.RunMissionFrame();
+            // 매 프레임 모든 객체 슬롯을 살펴 새로 생긴 AI 배치 객체를 알린다.
             for (int sid = RawSidPool.FirstOrdinary; sid < session.Pool.Capacity; sid++)
             {
                 if (!Live(sid)) { seen.Remove(sid); continue; }
@@ -1000,7 +1028,9 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         using var scene = new TransitionScene();
         var session = (HostSession)typeof(ClientHostGame).GetMethod("StartMission", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(scene.Game, ["thewarbegins", "Player", null])!;
+        // 에너지 시험에 쓰는 소비 타입, 생산 타입, 소유자 번호다.
         const byte consumer = 128, generator = 75, owner = 2;
+        // 에너지 시험에서 객체를 놓고 조회하는 맵 좌표다.
         const float x = 20f, y = 20f;
         Assert.Equal(0u, session.EnergySupply.Evaluate(x, y, consumer, owner, out _));
         int source = session.BuildPlayerWorldHooks().Create!(generator, 0);
@@ -1092,6 +1122,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             session.RunMissionFrame();
             _ = session.UpdateProductionContents();
             if (frame % 100 != 0) continue;
+            // 매 프레임 모든 객체 슬롯을 살펴 새로 생긴 AI 배치 객체를 알린다.
             for (int sid = RawSidPool.FirstOrdinary; sid < session.Pool.Capacity; sid++)
             {
                 if ((session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) != 0 || session.Pool.Slot(sid)[34] != 1) continue;
@@ -1110,6 +1141,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
     public void WorkshopNameIncludesItsLevel()
     {
         using var scene = new TransitionScene();
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
         Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -1130,6 +1162,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
     {
         if (!OperatingSystem.IsWindows()) return;
         using var scene = new TransitionScene(false, "--test-ally-ai");
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
         Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -1181,6 +1214,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         if (!OperatingSystem.IsWindows()) return;
         if (int.TryParse(Environment.GetEnvironmentVariable("NETSTORM_AI_WALLET_FRAMES"), out int longer)) frames = longer;
         using var scene = new TransitionScene(false, "--test-ally-ai");
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
         Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", mission, scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -1201,6 +1235,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             scene.Frame();
             session.RunMissionFrame();
             _ = session.UpdateProductionContents();
+            // AI 두뇌마다 지갑 잔액이 음수가 되지 않는지 확인한다.
             foreach ((uint owner, uint brain) in session.AiBrains)
             {
                 int wallet = System.Buffers.Binary.BinaryPrimitives.ReadInt32LittleEndian(session.AiBrainMemory.Bytes(brain).AsSpan(0x2d8));
@@ -1208,6 +1243,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
                 Assert.True(wallet >= 0, $"{mission} 프레임 {frame} owner {owner} 지갑 {wallet}");
             }
             if (frame % 100 != 0) continue;
+            // 매 프레임 모든 객체 슬롯을 살펴 새로 생긴 AI 배치 객체를 알린다.
             for (int sid = RawSidPool.FirstOrdinary; sid < session.Pool.Capacity; sid++)
             {
                 byte[] raw = session.Pool.Slot(sid).ToArray();
@@ -1248,6 +1284,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
     {
         if (!OperatingSystem.IsWindows()) return;
         using var scene = new TransitionScene();
+        // 게임의 비공개 필드를 리플렉션으로 읽어 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
         scene.MenuInput.Skirmish = target => (bool)typeof(ClientHostGame).GetMethod("DispatchSkirmishTell", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(scene.Game, [target])!;
@@ -1262,6 +1299,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         // 모든 참가자의 사제가 움직일 수 있는 지면 위에 있다.
         foreach (uint sid in sids) Assert.False(session.PriestWorld.PriestState.GroundImmobile((int)sid));
         int geysers = 0;
+        // 매 프레임 모든 객체 슬롯을 살펴 새로 생긴 AI 배치 객체를 알린다.
         for (int sid = RawSidPool.FirstOrdinary; sid < session.Pool.Capacity; sid++)
             if ((session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[10] == 122) geysers++;
         Assert.True(geysers > 0, "스커미시 간헐천이 없다");
@@ -1290,6 +1328,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         // 로딩 안내와 월드 설치가 끝날 때까지 실제 프레임을 돌린다.
         for (int frame = 0; frame < 12; frame++) scene.Frame();
         var session = (HostSession)typeof(ClientHostGame).GetField("_missionSession", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
+        // 지정 플레이어의 AI 두뇌에 기록된 시작 자금을 읽는다.
         int Start(uint owner) => BinaryPrimitives.ReadInt32LittleEndian(session.AiBrainMemory.Bytes(session.AiBrains[owner]).AsSpan(0x22c));
         Assert.Equal(5000 + bonus, BitConverter.UInt32BitsToSingle(session.Sp.Get(1)));
         Assert.Equal(5000 + bonus, Start(2)); Assert.Equal(5000, Start(3));
@@ -1305,6 +1344,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         if (!OperatingSystem.IsWindows()) return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         uint token = scene.Strings.Store("demostormrages");
         Assert.False(scene.MenuInput.Dispatch(new InputEvent(0x020000c0, 0, unchecked((int)token))));
@@ -1327,6 +1367,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         if (!OperatingSystem.IsWindows()) return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", mission, scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -1351,6 +1392,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         if (!OperatingSystem.IsWindows()) return;
         using var scene = new TransitionScene(isolateUserData: true);
         var game = scene.Game;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         scene.Startup.Configuration.SetInt(AiDifficulty.VeryEasyUnlockedKey, 1);
         scene.Startup.Configuration.SetInt("difficulty", checked((int)AiDifficulty.ToValue(level)));
@@ -1387,6 +1429,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         if (!OperatingSystem.IsWindows()) return;
         using var scene = new TransitionScene(isolateUserData: true);
         var game = scene.Game;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         scene.Startup.Configuration.SetInt(AiDifficulty.VeryEasyUnlockedKey, 1);
         scene.Startup.Configuration.SetInt("difficulty", checked((int)AiDifficulty.ToValue(level)));
@@ -1406,6 +1449,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
     {
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -1424,6 +1468,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         session.Pool.AllocatedBytes(bulf)[34] = 1; // 로컬 소유자 1이다.
         session.PopWorldObject(bulf, px - 3, py, 0);
         Assert.NotEqual(0, session.WorldContentCreate.Create(bulf, 154, 0, 0x20, 0, 0));
+        // 현재 살아 있는 Form 객체(타입 3)의 개수를 센다.
         int Forms() => Enumerable.Range(1, session.Pool.Capacity - 1).Count(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[10] == 3);
         int formsBefore = Forms(); // 안내 창 등이 이미 가진 폼 수다.
         scene.BindObjectForms();
@@ -1452,6 +1497,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
     {
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -1477,6 +1523,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
     {
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "bc5walkers76", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -1500,6 +1547,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
     {
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -1531,6 +1579,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
     {
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -1568,6 +1617,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
     {
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -1592,6 +1642,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         // 안내 미션은 브리핑이 닫히기 전까지 월드 적재 때 잡은 정지 상태라 선택이 되지 않는다(cpppj와 같음, 2.468). 정지를 풀고 선택한다.
         Assert.True(game.NativeGamePaused);
         Assert.Equal(0u, game.EnsureNativeUserSelection(session, storage.Types, storage).Select((uint)dais, 0, 1));
+        // 객체를 선택할 수 있도록 게임 일시정지를 모두 해제한다.
         while (game.NativeGamePaused) game.PopNativeGamePause();
         uint selected = game.EnsureNativeUserSelection(session, storage.Types, storage).Select((uint)dais, 0, 1);
         Assert.Equal((uint)altar, session.Gameplay.Selection.Selected.Value);
@@ -1605,6 +1656,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
     {
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         typeof(ClientHostGame).GetField("_cursor", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game,
             Activator.CreateInstance(typeof(ClientHostGame).Assembly.GetType("Netstorm.Client.Host.HostOriginalCursor", true)!, scene.Startup)!);
@@ -1639,6 +1691,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         Assert.True(legal, "워크샾 배치 가능 지점이 없음");
         var before = Enumerable.Range(1, session.Pool.Capacity - 1).Where(sid => (session.Pool.Slot(sid)[11] & 3) == 0).ToHashSet();
         session.DropCursor();
+        // 배치 전에는 없던 살아 있는 공장 객체의 SID를 찾아 돌려준다.
         int Built() => Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
             .First(sid => !before.Contains(sid) && (session.Pool.Slot(sid)[11] & 3) == 0 && session.Pool.Slot(sid)[10] == factory);
         Assert.NotEqual(0, session.Pool.Slot(Built())[40] & 1);
@@ -1687,6 +1740,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         // 사제 기도 명령도 종료 없이 진행돼야 한다.
         Assert.True((bool)typeof(ClientHostGame).GetMethod("HandleNativeObjectCommand", BindingFlags.Instance | BindingFlags.NonPublic)!
             .Invoke(game, [new InputEvent(0x030000deu, 0, priest)])!);
+        // 명령 뒤 240프레임을 더 진행해 동작이 끝나도록 한다.
         for (int frame = 1560; frame < 1800; frame++)
         {
             session.ProcessTime.Value = frame * 0.05;
@@ -1702,6 +1756,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
     public void AbstractTempleRestartsFromConstructionSignal()
     {
         using var scene = new TransitionScene();
+        // 게임의 비공개 필드를 리플렉션으로 읽어 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
         Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -1736,6 +1791,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
     public void SalvageOwnBuildingRemovesIt(string name)
     {
         using var scene = new TransitionScene();
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
         Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -1767,6 +1823,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
     public void PriestPanicMovesPriestOnLand()
     {
         using var scene = new TransitionScene();
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
         Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -1779,6 +1836,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         int priest = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
             .First(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[34] == 1
                 && types[session.Pool.Slot(sid)[10]].Name.Contains("priest", StringComparison.OrdinalIgnoreCase));
+        // 사제의 현재 좌표 가운데 지정 오프셋의 float 값을 읽는다.
         float Coordinate(int offset) => BinaryPrimitives.ReadSingleLittleEndian(session.Pool.Slot(priest)[offset..]);
         float x = Coordinate(14), y = Coordinate(18);
         // 대피 위치는 난수라 경로가 없는 곳이 뽑힐 수 있으므로 움직일 때까지 다시 대피시키며 진행한다.
@@ -1798,6 +1856,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
     public void CarrierFallsAndDisappears()
     {
         using var scene = new TransitionScene();
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
         Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -1830,9 +1889,11 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
     public void BalloonFallsLikeCarrier()
     {
         using var scene = new TransitionScene();
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
         Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 미션 적재와 첫 입력 전달이 끝나도록 6프레임을 진행한다.
         for (int frame = 0; frame < 6; frame++) scene.Frame();
         var session = (HostSession)Raw("_missionSession")!;
         object burning = Raw("_missionBurning")!;
@@ -1840,6 +1901,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         var storage = ((ClientSurfaceGlobals)Raw("_surfaceGlobals")!).Storage;
         // 벌룬 가상 표를 갖는 생산 벌룬(바람·비·해) 중 첫 TYPE을 같은 공장으로 만든다.
         int balloon = 0;
+        // 생산 벌룬 타입을 차례로 생성해 벌룬 가상 표를 쓰는 첫 객체를 찾는다.
         foreach (int index in Enumerable.Range(0, storage.Types.Count).Where(index => storage.Types[index].Name is "windBalloon" or "rainBalloon" or "sunBalloon"))
         {
             int created = storage.FactoryExecutor().Create((uint)index, 0);
@@ -1850,6 +1912,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         storage.PopAsset(balloon, 96f, 108f, 0);
         byte type = session.Pool.Slot(balloon)[10];
         Assert.True(session.PriestWorld.FallWalker(balloon));
+        // 추락시킨 벌룬의 동작이 진행되도록 400프레임을 돌린다.
         for (int frame = 0; frame < 400; frame++)
         {
             session.ProcessTime.Value = frame * 0.05;
@@ -1865,6 +1928,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
     public void RepopOfSelectedWalkerKeepsRunning()
     {
         using var scene = new TransitionScene();
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
         typeof(ClientHostGame).GetField("_cursor", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(scene.Game,
             Activator.CreateInstance(typeof(ClientHostGame).Assembly.GetType("Netstorm.Client.Host.HostOriginalCursor", true)!, scene.Startup)!);
@@ -1897,6 +1961,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
     public void RequestedPriestMoveStartsWalking()
     {
         using var scene = new TransitionScene();
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game);
         Assert.True(Netstorm.Client.Mission.MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -1909,6 +1974,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         int priest = Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
             .First(sid => (session.Pool.Slot(sid)[11] & (RawSidPool.FreeBit | RawSidPool.VoidBit)) == 0 && session.Pool.Slot(sid)[34] == 1
                 && types[session.Pool.Slot(sid)[10]].Name.Contains("priest", StringComparison.OrdinalIgnoreCase));
+        // 사제의 현재 좌표 가운데 지정 오프셋의 float 값을 읽는다.
         float Coordinate(int offset) => BinaryPrimitives.ReadSingleLittleEndian(session.Pool.Slot(priest)[offset..]);
         float x = Coordinate(14);
         session.RequestWorldCarrierMove(priest, new RawPathPoint(x + 6, Coordinate(18)), 0);
@@ -1969,9 +2035,11 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         if (!OperatingSystem.IsWindows()) return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "thewarbegins", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
+        // 미션 적재가 끝나도록 6프레임을 진행한다.
         for (int frame = 0; frame < 6; frame++) scene.Frame();
         var session = (HostSession)Raw("_missionSession")!;
         var panel = (HostProductionWindows)Raw("_missionProduction")!;
@@ -1987,11 +2055,13 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         var root = (ProductionRootNode)panel.Node(panel.RootToken)!;
         var cells = new List<int>();
         var pieces = new List<int>();
+        // 다리 격자의 자식 항목을 차례로 훑어 조각 번호와 칸 수를 모은다.
         for (uint item = panel.Node(root.BridgeGrid)!.Child; item != 0; item = tree.Node(item).Next)
         {
             if (panel.Node(item) is not InventoryItemNode node) continue;
             pieces.Add(unchecked((int)node.Content));
             int count = 0;
+            // 재고 항목 하나에 달린 자식 노드 수를 센다.
             for (uint child = node.Child; child != 0; child = tree.Node(child).Next) count++;
             cells.Add(count);
         }
@@ -2020,6 +2090,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2028,7 +2099,9 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         var session = (HostSession)Raw("_missionSession")!;
         uint parent = session.PlayerWorld.CurrentTechnology();
         Assert.NotEqual(0u, parent);
+        // 기술 지급 시험에서 배우게 하는 타입 번호다.
         const int learned = 87;
+        // 현재 기술 객체에 해당 타입이 담겨 있는지 돌려준다.
         bool Has() => session.PriestWorld.Carrier.FindContained((int)parent, 4, learned, 0) != 0;
         Assert.False(Has());
         uint code = DialogScriptCommands.Lookup("GetTechnology");
@@ -2053,7 +2126,9 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         var surface = (ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene.Game)!;
         var types = surface.Storage.Types;
         int parent = (int)session.PlayerWorld.CurrentTechnology();
+        // 지정 원소에 속하고 그룹 10이 아닌 타입 번호 목록을 돌려준다.
         int[] Themed(int theme) => Enumerable.Range(0, types.Count).Where(type => types[type].Theme == theme && types[type].Group != 10).ToArray();
+        // 기술 객체 안에서 해당 타입의 index번째 내용물을 찾아 돌려준다.
         int Found(int type, uint index) => session.PriestWorld.Carrier.FindContained(parent, 4, (uint)type, index);
         int[] others = Themed(3).Where(type => Found(type, 0) == 0).ToArray();
         Assert.NotEmpty(others);
@@ -2078,7 +2153,9 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2088,6 +2165,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         scene.Frame();
         var session = (HostSession)Raw("_missionSession")!;
         var surface = Field<ClientSurfaceGlobals>("_surfaceGlobals");
+        // 아홉 구역마다 초기 사제 배치를 시도한다.
         for (int region = 0; region < 9; region++)
         {
             try
@@ -2115,8 +2193,11 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
+        // 미니맵에 추가로 등록된 Pop 항목 수를 돌려준다.
         int AdditionalPairs()
         {
             object minimap = game.NativeMinimap;
@@ -2165,6 +2246,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2208,6 +2290,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         var menu = (HostMainMenu)typeof(ClientHostGame).GetField("_mainMenu", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
         uint before = menu.Tree.Create.Entries[0];
@@ -2248,6 +2331,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2285,6 +2369,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2302,6 +2387,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         BinaryPrimitives.WriteInt32LittleEndian(session.Pool.AllocatedBytes(parent)[26..], session.Reward.MaxHitPoints(parent) - 1);
         _ = session.WorldConstruction.Add(parent, false);
         burning.PrepareFrame(1.0, 1);
+        // 연소 효과와 프로세스가 진행되도록 24프레임을 준비하고 커널을 돌린다.
         for (int frame = 0; frame < 24; frame++) { burning.PrepareFrame(1.0 + frame * 0.05, (uint)frame); session.Kernel.RunFrame(); }
         var collected = session.CollectWorldDrawing(new(0, 0, 1024, 768));
         Assert.Contains(collected.Entries, entry => entry.Kind == 3);
@@ -2325,6 +2411,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new MinimalScene();
         var game = scene.Game;
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
         Field<ClientStateTransitionQueue>("_nativeTransitions").Post(new ClientDialogAction { Command = "NoSuchCommand", Argument = "x" });
         var unknown = Assert.Throws<InvalidOperationException>(() => game.PollNativeMissionTransition());
@@ -2344,6 +2431,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드를 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2379,6 +2467,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드를 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2418,6 +2507,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드를 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2460,7 +2550,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
 
     /// <summary>제품 세션의 상태 13에서 Game이 묶음과 Fill 6종을 조립해 14까지 간다.</summary>
     /// <remarks>
-    /// 사용법은 위 설치와 같은 장치를 쓴다. 10→13 수신 전이는 R11 수송 갈래에서 잇는다.
+    /// 사용법은 위 설치와 같은 장치를 쓴다. 10→13 수신 전이는 여기서 검사하지 않는다.
     /// 2026-12-10 1.957에서 R6 SL-9d2b용으로 추가했다.
     /// </remarks>
     [Fact]
@@ -2470,6 +2560,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드를 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2480,7 +2571,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         Assert.Equal(8u, session.LocalConnectionPhase);
         session.ConnectMissionFortLogin(new byte[20], 6799u);
 
-        // 10→13 수신 전이는 R11에서 잇는다
+        // 10→13 수신 전이는 여기서 검사하지 않는다
         SetMissionFortPhase(session, 13u);
         HostSessionMissionFortConnectedHooks hooks = session.BuildMissionFortConnectedHooks(9.5, 0x07);
         Assert.Contains("미연결", Assert.Throws<InvalidOperationException>(() => hooks.LoginTimer!(true)).Message);
@@ -2517,6 +2608,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드를 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2536,7 +2628,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
     /// <summary>제품 부모의 완료 설치 게이트가 Ready 뒤에는 완료 설치를 수행한다.</summary>
     /// <remarks>
     /// 사용법은 위 설치와 같은 장치를 쓴다. 단계 점프·알려진 owner·플래그·적재 표시는 검사 전용 합성이며
-    /// 자연 경로(9단계 적재·수신 10→13 전이)는 R6 live Tick·SL-9d3에서 잇는다.
+    /// 자연 경로(9단계 적재·수신 10→13 전이)는 여기서 검사하지 않는다.
     /// 2026-12-10 1.958에서 R6 SL-9d2c용으로 추가했다.
     /// </remarks>
     [Fact]
@@ -2546,6 +2638,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드를 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2595,6 +2688,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드를 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2638,6 +2732,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드를 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2648,6 +2743,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         session.Gameplay.Authority.Boss = true;
         // 제품 세션에 적재된 실제 요새 객체 중 회수 가능한 것을 골라 실제 수신한다.
         int sid = 0;
+        // 세션 풀을 훑어 회수할 수 있는 첫 객체(타입 70 이상)를 고른다.
         for (int i = 1; i < session.Pool.Capacity; i++)
         {
             System.ReadOnlySpan<byte> raw = session.Pool.Slot(i);
@@ -2679,6 +2775,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드를 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2693,6 +2790,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         Assert.Same(session.Pool, session.WorldCarrierDrop.Pool);
         // 풀에서 FREE/VOID 비트가 선 빈 슬롯을 골라 수신 본체의 조기 복귀 조건을 만든다.
         int free = 1;
+        // FREE나 VOID 비트가 선 첫 빈 슬롯 번호를 찾는다.
         while (free < session.Pool.Capacity && (session.Pool.Slot(free)[11] & 3) == 0)
             free++;
         Assert.True(free < session.Pool.Capacity);
@@ -2722,6 +2820,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드를 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2731,6 +2830,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         var session = Assert.IsType<HostSession>(Raw("_missionSession"));
         // 풀에서 FREE/VOID 비트가 선 빈 부모 슬롯을 고른다.
         int free = 1;
+        // FREE나 VOID 비트가 선 첫 빈 슬롯 번호를 찾는다.
         while (free < session.Pool.Capacity && (session.Pool.Slot(free)[11] & 3) == 0)
             free++;
         Assert.True(free < session.Pool.Capacity);
@@ -2750,6 +2850,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드를 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2763,6 +2864,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         Assert.NotEqual(0u, sound);
         // 부착할 살아 있는 실제 부모 슬롯을 고른다.
         int parent = 1;
+        // 살아 있고 타입이 70 이상인 첫 슬롯을 부모로 찾는다.
         while (parent < session.Pool.Capacity && ((session.Pool.Slot(parent)[11] & 3) != 0 || session.Pool.Slot(parent)[10] < 70))
             parent++;
         Assert.True(parent < session.Pool.Capacity);
@@ -2786,6 +2888,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드를 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2806,6 +2909,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
         var gameplay = (ClientGameplayGlobals)Raw("_gameplay")!;
         var surface = (ClientSurfaceGlobals)Raw("_surfaceGlobals")!;
         uint type = 70;
+        // 기술 비트가 유효한 첫 타입을 찾는다.
         while (type < (uint)surface.Storage.Types.Count && surface.Storage.Types[(int)type].TechBitIndex is < 0 or >= 32) type++;
         Assert.True(type < (uint)surface.Storage.Types.Count);
         int bit = surface.Storage.Types[(int)type].TechBitIndex;
@@ -2827,6 +2931,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드를 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2856,6 +2961,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드를 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2882,6 +2988,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드를 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -2908,6 +3015,7 @@ public sealed class HostMissionTransitionTests(ITestOutputHelper output)
             return;
         using var scene = new TransitionScene();
         var game = scene.Game;
+        // 게임 객체의 비공개 필드를 이름으로 읽어 돌려준다.
         object? Raw(string field) => typeof(ClientHostGame).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));

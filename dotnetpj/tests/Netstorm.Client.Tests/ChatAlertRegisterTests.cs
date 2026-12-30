@@ -3,6 +3,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 using Netstorm.Client.Host;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ChatAlertRegisterTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // RU-3d 알림 등록 ID의 실제 HUD 작성자 계약이다. 0.990에서 추가됐다.

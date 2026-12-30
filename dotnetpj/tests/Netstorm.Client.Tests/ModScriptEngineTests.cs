@@ -1,6 +1,7 @@
 // QuickJS DLL의 C 경계와 공통 계약 상수를 검사한다.
 using Netstorm.Client.Host.Modding;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ModScriptEngineTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>실제 NetstormScript.dll을 불러 자체 검사·문자열 왕복·오류 뒤 생존·반복 생성과 계약 값을 확인한다.</summary>
@@ -77,6 +78,7 @@ public sealed class ModScriptEngineTests
     public void ContractMatchesSharedJson()
     {
         ModJson contract = ModJson.Parse(ModTestSupport.Read("shared/modding/v0/contract.json"))!;
+        // JSON 배열 항목을 문자열 배열로 바꾼다.
         static string[] Names(ModJson value) => [.. value.Items.Select(item => item.AsString())];
         Assert.Equal(ModContract.ApiVersion, contract["apiVersion"].AsString());
         Assert.Equal(Names(contract["rootNames"]), ModContract.RootNames);
@@ -104,6 +106,7 @@ public sealed class ModScriptEngineTests
     [Fact]
     public void TrustedSourcesMatchReferences()
     {
+        // C++ 파일의 원시 문자열 리터럴 가운데 index번째 JS 소스를 꺼낸다.
         static string Raw(string path, int index = 0)
         {
             string text = ModTestSupport.Read(path).Replace("\r\n", "\n");

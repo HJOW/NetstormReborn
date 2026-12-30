@@ -22,13 +22,19 @@ const CASES = 346;
 
 // 비트 변환용 공유 뷰이다. (2026-11-10 WB04-E238)
 const view = new DataView(new ArrayBuffer(8));
+// 10진 문자열로 된 64비트 패턴을 double 로 바꾼다.
 const doubleFromBits = (text) => { view.setBigUint64(0, BigInt(text), true); return view.getFloat64(0, true); };
+// 배정도 실수의 64비트 패턴을 10진 문자열로 돌려준다.
 const doubleBits = (value) => { view.setFloat64(0, value, true); return view.getBigUint64(0, true).toString(); };
+// 10진 문자열로 된 32비트 패턴을 float 로 바꾼다.
 const floatFromBits = (text) => { view.setUint32(0, Number(text) >>> 0, true); return view.getFloat32(0, true); };
+// 값을 float32 로 저장한 32비트 패턴을 10진 문자열로 돌려준다.
 const floatBits = (value) => { view.setFloat32(0, value, true); return String(view.getUint32(0, true)); };
+// 숫자 문자열을 부호 있는 32비트 값으로 읽는다.
 const signed = (text) => Number(BigInt.asIntN(32, BigInt(text)));
 // 원본 옵션의 16진수 BYTE 를 변환한다(주위 옵션도 보존). (2026-11-10 WB04-E238)
 const bytesOf = (text) => Uint8Array.from((text.match(/../g) ?? []).map((pair) => parseInt(pair, 16)));
+// 바이트 배열을 두 자리씩의 16진 문자열로 바꾼다.
 const hexOf = (bytes) => Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('');
 
 // fixture 의 14필드 입력을 그대로 공통 게이트 상태에 전달한다(기대 상태는 계산하지 않는다). (2026-11-10 WB04-E238)
@@ -63,6 +69,7 @@ function gateSnapshot(state) {
 
 // 실제 원본 입력/관찰 경계만 제공한다. 단계 판단과 Advance/Pause/TotalMade 는 제품 몸체를 쓴다. (2026-11-10 WB04-E238)
 class TwoEnvironment {
+    // 미션 상태와 누적 제작 표를 받아 튜토리얼 2 판정의 외부 경계를 흉내 낸다.
     constructor(mission, counts) {
         this.mission = mission; // Tutorial2 와 게이트가 공유하는 유일한 단계/타이머이다.
         this.counts = counts; // 원본과 같은 postPop 의 누적 제작 표이다.
@@ -120,6 +127,7 @@ class TwoEnvironment {
 
 test('Secret Workshop 단계 판정기: 원본 10.78 346행의 공유 상태·옵션·금지·허용·선택·정지·효과 순서·반환이 모두 같다', { skip: !rows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 원본 관측 346행마다 장면을 구성해 판정 결과를 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 27);
         assert.equal(row[0], 'Frame');
@@ -174,6 +182,7 @@ test('Secret Workshop 단계 판정기 계약: 필수 UI/생산/옵션 경계가
     const environment = new TwoEnvironment(mission, counts);
     const gate = new RawMissionFrameGate(mission, environment.gateHooks());
     const state = { battleOptions: new Uint8Array(8), denySalvage: 1, workshopType: 85, archerType: 71, salvageCommand: 0x1230000 };
+    // 환경 훅을 하나씩 빼면 RawTutorialTwo 생성이 TypeError 인지 확인한다.
     for (const name of Object.keys(environment.hooks())) assert.throws(() => new RawTutorialTwo(pool, types, made, gate, state, { ...environment.hooks(), [name]: undefined }), TypeError, name);
     assert.throws(() => new RawTutorialTwo(pool, types.slice(0, 171), made, gate, state, environment.hooks()), TypeError);
     assert.throws(() => new RawTutorialTwo(pool, types, made, gate, { ...state, battleOptions: new Uint8Array(4) }, environment.hooks()), TypeError);
@@ -186,6 +195,7 @@ test('Secret Workshop 단계 판정기 계약: 필수 UI/생산/옵션 경계가
 });
 
 test('Secret Workshop 단계 판정기 계약: 회수 완료 명령은 modifier 상위 비트를 지운 값으로 비교하고 현재 선택 SID 의 TYPE 이 표 밖이면 거부한다', () => {
+    // 계약 검사용 SID 저장소·타입·집계 표를 갖춘 RawTutorialTwo 장면을 만든다.
     const build = () => {
         const pool = new SidPool(32768);
         const types = Array.from({ length: 188 }, () => ({ flags2: 0 }));

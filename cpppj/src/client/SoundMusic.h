@@ -5,6 +5,7 @@
 #include <mutex>
 #include <optional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MusicField, MusicDirectories, MusicFileHeader 등 형식이 있다.
 namespace netstorm::client {
 // 음악 채널의 x86 상태 크기다. 호스트의 mutex/COM 포인터는 이 바이트 배열에 넣지 않는다.
 inline constexpr std::size_t kMusicChannelBytes=0x60;

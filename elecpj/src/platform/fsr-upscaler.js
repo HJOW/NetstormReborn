@@ -56,6 +56,7 @@ void FsrRcasInputF(inout AF1 r,inout AF1 g,inout AF1 b){}
 const EXPAND_SHADER = PREFIX + `
 uniform uvec4 easuConstants[4]; uniform vec2 outputSize; out vec4 color;
 void main(){vec3 result;FsrEasuF(result,uvec2(uint(gl_FragCoord.x),uint(outputSize.y-gl_FragCoord.y)),easuConstants[0],easuConstants[1],easuConstants[2],easuConstants[3]);color=vec4(result,1.0);}`;
+// FSR 샤프닝(RCAS) 단계의 셰이더 원본이다.
 const SHARPEN_SHADER = PREFIX + `
 uniform vec2 outputSize; out vec4 color;
 void main(){uvec4 c;FsrRcasCon(c,0.2);vec3 result;FsrRcasF(result.r,result.g,result.b,uvec2(uint(gl_FragCoord.x),uint(outputSize.y-gl_FragCoord.y)),c);color=vec4(result,1.0);}`;

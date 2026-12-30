@@ -3,6 +3,7 @@
 #include "o/RawConstructionLifetime.h"
 #include "o/SpStore.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FieryTailParticle, FieryTailFrameFields, FieryTailFramePalette 등 형식이 있다.
 namespace netstorm::o {
 // 원본24바이트 입자다. Fiery Tail이 쓰지 않는 속도/마지막 DWORD도 보존한다.
 struct FieryTailParticle {

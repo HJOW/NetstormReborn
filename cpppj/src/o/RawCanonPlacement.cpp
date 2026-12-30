@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCanonPlacement 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Truncate, Margin.
 namespace {
 // 원본 즉시 허용 비트·가로/세로 픽셀 환산·지도 한 변 길이다.
 constexpr std::uint32_t kAnywhere=0x02000000;

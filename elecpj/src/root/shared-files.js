@@ -35,6 +35,7 @@ function word(input) {
 }
 // 실제 MSVC sscanf의 signed64 포화→하위DWORD 정책이다. atoi의 signed32 포화와 구별한다.
 function scanInteger(input) {
+    // 공백과 부호를 읽고 십진 정수를 signed64 포화 뒤 하위 32비트로 바꾼다.
     let at=0,negative=false,value=0n;while(at<input.length&&space(input[at]))at++;if(input[at]===43||input[at]===45){negative=input[at]===45;at++;}if(at>=input.length||input[at]<48||input[at]>57)return null;const maximum=negative?9223372036854775808n:9223372036854775807n;
     // 모든 현재 십진 BYTE를 읽되 포화 뒤 BigInt를 키우지 않는다.
     while(at<input.length&&input[at]>=48&&input[at]<=57){if(value<maximum){value=value*10n+BigInt(input[at]-48);if(value>maximum)value=maximum;}at++;}return Number(BigInt.asIntN(32,negative?-value:value));

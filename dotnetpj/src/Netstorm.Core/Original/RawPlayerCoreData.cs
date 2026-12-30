@@ -1,6 +1,7 @@
 // Player의 현재 CoreData 조회와 선택·정리·복원을 실제 같은 물리에 복원한다.
 using System.Runtime.InteropServices;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PlayerCoreDataGlobals, PlayerCoreDataHooks, PlayerCoreRestoreState 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // Player CoreData 모듈을 담는 네임스페이스다. 2026-11-07 F2d Player 이식에서 추가됐다.

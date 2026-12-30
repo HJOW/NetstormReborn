@@ -2,6 +2,7 @@
 #pragma once
 #include "client/DrawSubmission.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpCollectionNode, GumpCollectionState, GumpCollectionHooks 등 형식이 있다.
 namespace netstorm::client {
 // 원본 Gump의 수집에 필요한 필드다. 링크/객체 포인터는 호스트 식별 토큰으로 대체한다.
 struct GumpCollectionNode {

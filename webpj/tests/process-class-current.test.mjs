@@ -65,6 +65,7 @@ test('SquidProcessHost: 독립 호스트는 공통 Create 와 현재 전체 DWOR
 
 // 실제 Kernel 제거 안의 가상 콜백/소멸자 시점을 관찰하는 작은 프로세스이다. (2026-11-08 WB04-D5c)
 class ClassProbe extends SquidProcess {
+    // Kernel과 사건 기록, 콜백이 바꿀 입력을 담는 프로세스를 만든다.
     constructor(kernel, events) {
         super();
         this.kernel = kernel;
@@ -74,6 +75,7 @@ class ClassProbe extends SquidProcess {
         this.destroyEffect = null;
     }
 
+    // 프레임 실행에서는 아무것도 하지 않는다.
     runFrame() {}
 
     // 원본 가상 +10 에서 현재 TYPE 을 바꾸는 입력이다.
@@ -107,8 +109,11 @@ function classAssets(destroy) {
 // TYPE 별칭과 콜백의 TYPE 변경에도 실제 Process VT/PID 가 부모/삭제/소멸자·공통 깊이를 결정한다. 상한 변경(narrowEnd)은 이미 생성한 클래스의 삭제에 쓰이지 않는다.
 test('SquidProcessHost: 현재 VT 가 TYPE 별칭과 콜백의 TYPE 변경을 무시하고 수명을 정한다', () => {
     let inputs = 0;
+    // 끝 처리 범위를 좁히는 경우와 아닌 경우를 모두 시험한다.
     for (const narrowEnd of [false, true]) {
+        // 부모를 함께 지우는 경우와 아닌 경우를 모두 시험한다.
         for (const destroyParent of [false, true]) {
+            // 여러 타입 번호마다 프로세스 수명 처리를 확인한다.
             for (const type of [1, 2, 3, 6, 7, 46, 63, 69]) {
                 const { pool, types, factory, destroy } = parts(formTypeInputs(), { server: false });
                 const kernel = new Kernel();
@@ -154,6 +159,7 @@ test('SquidProcessHost: 현재 VT 가 TYPE 별칭과 콜백의 TYPE 변경을 �
 // 원문 부모 통지의 NULL 생략과 preDestroy 의 필수 PID/선택된 가상 장치를 구별한다: PID 0 은 release 통지를 빈 통지로 생략하고, 비어 있지 않은 다른 Kernel 클래스는 거부한다.
 // 이어지는 공통 삭제의 preDestroy 는 두 경우 모두 필수 PID 에서 막혀 이미 쓴 dead/깊이를 되돌리지 않는다.
 test('SquidProcessHost: 부모 통지의 NULL 생략과 다른 Kernel 클래스는 구별된다', () => {
+    // 같은 Kernel과 다른 Kernel 클래스 두 경우를 구별해 시험한다.
     for (const foreign of [false, true]) {
         const { pool, types, factory, destroy } = parts(formTypeInputs(), { server: false });
         const kernel = new Kernel();

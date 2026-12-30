@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawBurningFrame.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BurningDrawPalette, BurningRelease 형식이 있다.
 namespace netstorm::o {
 // 원본 공유 색수와 실제 읽을 수 있는 인접 DWORD를 구별한다.
 struct BurningDrawPalette {

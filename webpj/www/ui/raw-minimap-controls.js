@@ -37,6 +37,7 @@ export class RawMinimapControls {
     // 모든 외부 장치와 실제 10.78 물리를 확인하고 같은 메뉴에 표시 처리기를 등록한다.
     constructor(tree, menus, storage, state, globals, hooks) {
         if (!tree || !menus || storage?.pool?.edition !== 'patch1078' || !storage.hash || !Array.isArray(storage.types) || !state || !globals?.colors) throw new TypeError('미니맵의 실제 10.78 물리와 메뉴 필요');
+        // 미니맵이 호출할 화면·입력 장치 함수가 있는지 확인한다.
         for (const name of ['view', 'center', 'move', 'inputMode', 'poll']) if (typeof hooks?.[name] !== 'function') throw new TypeError(`미니맵 장치 누락: ${name}`);
         if (typeof menus.registerExternalGumps !== 'function' || typeof menus.unregisterExternalGumps !== 'function') throw new TypeError('미니맵 메뉴 표시 등록 경계 누락');
         this.#tree = tree; this.#menus = menus; this.#storage = storage; this.#state = state; this.#globals = globals; this.#hooks = hooks;

@@ -76,6 +76,7 @@ export class RawVortexDeparture {
         // 고정 목록 사본 없이 다음 호출의 현재 청크/표면을 다시 읽는다.
         const next = () => {
             let current = 0;
+            // 청크와 칸을 훑어 지정 섬에 속한 다음 표면 객체를 찾는다.
             do { if (signedByte(this.#chunks.at(Math.trunc(x / 16), Math.trunc(y / 16)).island) === island) { current = at(x, y); ++x; } else x += 16; if (x > 255) { x = 0; ++y; } } while (!current && y < 256);
             return current;
         };

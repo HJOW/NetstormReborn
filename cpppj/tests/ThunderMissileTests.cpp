@@ -8,6 +8,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Column, ThunderMissileScene.
 namespace {
 // 원본 도구의 KEYS 순서와 일치하는 독립 입력 열이다.
 enum Column : std::size_t {
@@ -138,6 +139,7 @@ TEST_CASE(ThunderMissile_NativeVirtualMuzzle) { Replay(2); }
 // 모든 네 방향·signed 문자 fallback·불일치 사거리/클램프를 실제 종점과 비교한다.
 TEST_CASE(ThunderMissile_NativeRayEnd) { Replay(3); }
 
+// 이 파일 안에서만 쓰는 도우미다: ThunderHitEventScene.
 namespace {
 // 기존 네 종류 원본 회귀를 유지하며 새 독립 피격 입력만 같은 장면에 공급한다.
 struct ThunderHitEventScene : ThunderMissileScene {

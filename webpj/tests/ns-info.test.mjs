@@ -65,6 +65,7 @@ test('resolveServerName NUL 경계: 번역/행이 NUL 로 시작하면 빈 이�
 
 test('resolveServerName 무효 선택: 목록 밖/음수(-1 제외)는 기존 바이트를 보존하고 번역기도 요구하지 않는다', () => {
     const g = new ClientNsInfoGlobals(); g.servers = ['a;One']; g.serverName.set(bytes('kept\0old'));
+    // 범위 밖 선택 번호에서는 기존 서버 이름이 보존되는지 확인한다.
     for (const selection of [-2, 1, 2, 1000, -2147483648]) { g.serverSelection = selection; assert.equal(text(g.resolveServerName()), 'kept', String(selection)); assert.equal(text(g.serverName.subarray(0, 8)), 'kept\0old'); }
     g.servers = []; g.serverSelection = 0; assert.equal(text(g.resolveServerName()), 'kept'); g.serverName.fill(0x7a); assert.equal(g.resolveServerName().length, 80);
 });
@@ -91,6 +92,7 @@ test('HudNsInfoNode: 새 노드의 배경/명단/제목/구분선/전투는 0 �
 
 test('HudNsInfo 생성자: 노드/배경/부착/Push/가상 부착이나 모드 조회가 없으면 TypeError 다', () => {
     const good = infoRig().hooks;
+    // 필수 훅을 하나씩 빼면 HudNsInfo 생성자가 TypeError를 내는지 확인한다.
     for (const name of ['node', 'base', 'baseAttach', 'push', 'attach']) { const hooks = { ...good }; delete hooks[name]; assert.throws(() => new HudNsInfo({ metamap: 0, playerKnown: 0 }, hooks), { name: 'TypeError', message: /같은 노드/ }, name); }
     assert.throws(() => new HudNsInfo({ metamap: () => 0 }, good), TypeError); assert.throws(() => new HudNsInfo(null, good), TypeError); assert.throws(() => new HudNsInfo({ metamap: 0, playerKnown: 0 }, undefined), TypeError);
     assert.ok(new HudNsInfo({ metamap: () => 0, playerKnown: () => 0 }, good));
@@ -105,7 +107,9 @@ test('HudNsInfo.attach 순서/크기: 기본 부착 → Push → 폭/높이(배�
 });
 
 test('HudNsInfo.attach 메타맵 관문: 메타맵과 플레이어 인식이 모두 켜져야 전체 배치를 부르고 매 호출 현재 값을 읽는다', () => {
+    // 보기 형식 두 가지 모두에서 메타맵 관문을 검사한다.
     for (const viewStyle of [false, true]) {
+        // 메타맵과 플레이어 인식 조합마다 전체 배치 호출 여부를 확인한다.
         for (const [meta, known, expected] of [[0, 0, false], [1, 0, false], [0, 1, false], [1, 1, true], [0x100, 0x100, true]]) {
             const r = infoRig({ meta, known, viewStyle }); r.info.attach(1, 0, 0, 0, 0); assert.equal(r.log.some((entry) => entry[0] === 'layout'), expected, `${viewStyle} ${meta} ${known}`);
         }
@@ -163,7 +167,9 @@ test('HudPlayerInfoNode/HudBattleInfoNode/HudPlayerButtonNode: 새 노드의 미
 
 // 손으로 펼친 같은 원문 순서의 기대 기록 조각이다(기준선 HudNsInfoCreate.cpp 의 각 생성자를 따로 읽어 쓴다).
 const expectBackground = (token, flags) => [`alloc b8 -> ${token}`, 'read 5ca924', 'read 5ca920', `background ${token},1,1,${flags},1,34,17`];
+// 스크롤 글 객체 생성 때 기대되는 할당·생성 기록 두 줄을 토큰으로 만든다.
 const expectScroll = (token) => [`alloc d8 -> ${token}`, `scroll ${token},0,0,0,0`];
+// 정적 글 객체 생성 때 기대되는 할당·생성 기록 두 줄을 토큰으로 만든다.
 const expectText = (token) => [`alloc a4 -> ${token}`, `text ${token},0,0,0,0`];
 
 test('HudNsInfoCreate.createHidden: 전체 자식 생성 순서(NSInfo→배경→명단→제목→구분선 2→전투 정보와 세 글→플레이어 8개와 각 자식)를 원문 순서 그대로 따른다', () => {
@@ -177,6 +183,7 @@ test('HudNsInfoCreate.createHidden: 전체 자식 생성 순서(NSInfo→배경�
         ...expectScroll(109), 'scrollable 109,0', 'wrap 109,0', 'attach 109,0,0,106,0', 'attach 106,0,0,101,0');
     // 플레이어 8개는 각각 부모 생성(할당 0xbc → 스크롤 글 → 버튼 → 마스터 글 → Start 돌)과 NSInfo 배경 부착이다.
     let player = 110;
+    // 플레이어 8명의 부모와 자식 객체가 만들어지는 기대 기록을 차례로 덧붙인다.
     for (let index = 0; index < 8; index += 1) {
         const text = player + 1; const button = player + 2; const master = player + 3; const stone = player + 4;
         expected.push(`alloc bc -> ${player}`, `baseConstruct ${player},0,0,0,1`, 'read 540440', ...expectScroll(text), `scrollable ${text},0`, 'read 5411c8', 'type 33', `alloc c8 -> ${button}`, `buttonBase ${button},16,15,0`, `buttonFlags ${button}`,
@@ -206,6 +213,7 @@ test('HudNsInfoCreate.createHidden 할당 실패: 전체 생성을 하지 않고
 });
 
 test('HudNsInfoCreate 자식 할당 실패: 하위 생성자를 건너뛰고 0 토큰 부착은 실제 저장소 없음 Error 다(각 위치)', () => {
+    // 크기별 할당 실패를 하나씩 일으켜 생성이 오류를 내는지 확인한다.
     for (const [size, which, label] of [[0xb8, 1, '배경'], [0x16c, 1, '전투 정보'], [0xbc, 1, '플레이어'], [0x170, 1, 'Start 돌'], [0xc8, 1, '버튼'], [0xa4, 1, '마스터 글']]) {
         const r = createRig({ failures: { [size]: which } });
         if (size === 0xc8 || size === 0xa4) { assert.throws(() => r.create.createHidden(), Error, label); continue; }
@@ -228,6 +236,7 @@ test('HudNsInfoCreate.constructPlayer: 버튼 TYPE 이 0 이면 진단 1912 를 
 });
 
 test('HudNsInfoCreate.constructBattle: 22개 설정 쌍은 [0,1], 모드 2, 첫 BYTE 만 0 으로 쓰고 나머지 BYTE/기본 필드는 보존한다', () => {
+    // 전투 정보 노드의 필드를 임의 값으로 채워 생성자가 덮어쓰는 범위를 확인한다.
     const r = createRig(); const token = r.hooks.allocate(0x16c); const node = r.nodes.get(token); node.bytes.set([7, 8, 9, 10]); for (const setting of node.settings) { setting[0] = 5; setting[1] = 6; } node.battle = 3; node.changed = 4; node.mode = 99;
     assert.equal(r.create.constructBattle(token), token); assert.equal(node.settings.length, 22); assert.ok(node.settings.every((setting) => setting[0] === 0 && setting[1] === 1)); assert.deepEqual(Array.from(node.bytes), [0, 8, 9, 10]);
     assert.deepEqual([node.mode, node.battle, node.changed, node.vtable, node.command], [2, 0, 0, 0x50ce00, 60]); assert.equal(new HudBattleInfoNode().settings.length, 22); assert.equal(new HudBattleInfoNode().mode, 0);
@@ -240,6 +249,7 @@ test('HudNsInfoCreate.constructButton: 기본 버튼 생성 뒤 가상 표와 +c
 });
 
 test('HudNsInfoCreate 일반 부착: 공통 부착 뒤에만 메타맵을 읽고 둘 다 켜진 경우에만 종류/토큰으로 전체 배치를 부른다', () => {
+    // 플레이어·전투 부착 두 방식에서 메타맵 조건에 따른 배치 호출을 확인한다.
     for (const [method, kind] of [['attachPlayer', HudNsInfoChild.Player], ['attachBattle', HudNsInfoChild.Battle]]) {
         const off = createRig(); off.create[method](7, 1.5, 2.5, 3, 4); assert.deepEqual(off.log, ['baseAttach 7,1.5,2.5,3,4', 'read 594fc8']);
         const half = createRig({ readOverrides: { 0x594fc8: 1 } }); half.create[method](7, 0, 0, 0, 0); assert.deepEqual(half.log, ['baseAttach 7,0,0,0,0', 'read 594fc8', 'read 595344']);
@@ -251,6 +261,7 @@ test('HudNsInfoCreate 일반 부착: 공통 부착 뒤에만 메타맵을 읽고
 });
 
 test('HudNsInfoCreate 필수 효과: 도달한 위치의 하위 효과가 없으면 Error 다(각 생성 훅)', () => {
+    // 생성에 필요한 훅을 하나씩 지워 도달 지점에서 미연결 오류가 나는지 확인한다.
     for (const name of ['allocate', 'baseConstruct', 'read', 'background', 'scroll', 'text', 'stone', 'buttonBase', 'scrollable', 'slider', 'wrap', 'parseScroll', 'parseText', 'fitText', 'fitStone', 'attach', 'translate', 'type', 'serverName', 'formatZone', 'textFlags', 'buttonFlags', 'base', 'node', 'player', 'battle', 'button']) {
         const r = createRig(); delete r.hooks[name]; assert.throws(() => new HudNsInfoCreate({ value: 0 }, r.hooks).createHidden(), { name: 'Error', message: /미연결/ }, name);
     }

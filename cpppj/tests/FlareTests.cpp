@@ -3,6 +3,7 @@
 #include "o/RawFlare.h"
 #include <filesystem>
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: FlareScene.
 namespace {
 // 원본과 같은112개 프레임 코드/16구간의 명시 입력이다.
 RiftTypeFrames FlareFrames() {

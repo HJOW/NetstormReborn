@@ -1,7 +1,9 @@
 // 정적 say 함수 값과 표시 주소는 원본 식별자이며 host 함수 포인터로 실행하지 않는다.
 #include "client/ClientDotCommandGlobals.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientDotCommandGlobals 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: InitialDword.
 namespace {
 // 고정 PE 정적 DWORD를 원래 little endian 순서로 같은 표에 쓴다.
 void InitialDword(std::span<std::uint8_t> bytes,std::size_t offset,std::uint32_t value) {

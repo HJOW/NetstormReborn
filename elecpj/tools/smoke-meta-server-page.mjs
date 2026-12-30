@@ -15,6 +15,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), r
 const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'meta-server-page-' + Date.now()));
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// 앱과 단계 기록을 담는 보고서다.
 const report = { apps: [], stages: [] };
 
 // 메인 메뉴/창 단추의 실제 화면 위치를 마우스로 누른다.
@@ -29,6 +30,7 @@ async function click(app, label) {
 async function observe(app, name) {
     const row = await app.page.evaluate(() => {
         const game = window.netstorm, state = game._clientLocal.state(), client = game.platform.extensions.invoke('network.client', () => null, game)?.client(), cs = client?.challengeGlobals(), participants = [];
+        // 참가자 칸 40개를 돌며 사용 중인 참가자의 이름·전투·좌석·플래그를 읽는다.
         if (cs?.current) for (let index = 0; index < 40; index += 1) { const record = cs.participant(index), view = new DataView(record.buffer, record.byteOffset, record.byteLength); if (!(record[0x64] & 1)) continue; const end = record.indexOf(0, 0x26); participants.push({ index, name: String.fromCharCode(...record.subarray(0x26, end)), battle: view.getUint32(0xa4, true), seat: view.getUint32(0xa8, true), flags: view.getUint32(0x64, true), address: Array.from(record.subarray(0x1a0, 0x1a0 + 44)) }); }
         return { phase: state.phase[0], current: state.current[0], next: state.next[0], challenge: Boolean(game._surfaceStorage?.ownerMode.challenge), owner: game._clientGameplay.player.battleOwner, participants, dialog: game._mainMenu.dialog ? game._mainMenu.dialog.buttons?.map(button => button.label) ?? ['input'] : null };
     });
@@ -70,10 +72,12 @@ async function dialog(app) {
 async function watchSends(app) {
     await app.page.evaluate(() => {
         const game = window.netstorm, network = game.platform.extensions.invoke('network.client', () => null, game); window.__sends = [];
+        // 네트워크의 $Zsend·메타 메뉴 요청 함수를 감싸 인자를 기록한다.
         for (const name of ['sendHtmlZsend', 'requestMetaMenu']) { const original = network[name].bind(network); network[name] = (...args) => { window.__sends.push({ name, args: args.map(value => value instanceof Uint8Array ? String.fromCharCode(...value.subarray(0, value.indexOf(0) < 0 ? value.length : value.indexOf(0))) : String(value)) }); return original(...args); }; }
     });
 }
 
+// 방장과 참가자 앱 핸들이다.
 let host, peer;
 try {
     host = await enter('Host', 6799); peer = await enter('Peer', 6999); await host.page.waitForTimeout(2000);
@@ -108,6 +112,7 @@ try {
     assert.deepEqual(report.apps.flatMap(app => app.errors), []); assert.deepEqual(report.apps.flatMap(app => app.external), []);
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; }
 finally {
+    // 앱마다 닫아 종료 코드를 남기고 핸들을 지운다.
     for (const app of report.apps) { if (app.electron) { const process = app.electron.process(); try { await app.electron.close(); } catch (error) { app.closeError = String(error); } app.exitCode = process.exitCode; } delete app.electron; delete app.page; }
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8');
     console.log(JSON.stringify({ failure: report.failure?.split('\n')[0] ?? null, guild: report.guildPage?.buttons.map(button => button.label), join: report.joinPage?.buttons.map(button => button.label), sends: report.sends, exits: report.apps.map(app => app.exitCode) }));

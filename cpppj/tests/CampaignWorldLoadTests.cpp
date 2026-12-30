@@ -6,6 +6,7 @@
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
 using namespace netstorm::test::dudespawn;
+// 이 파일 안에서만 쓰는 도우미다: CampaignReplayScene.
 namespace {
 // 경계관찰범위밖의하위효과는기본성공으로완료처리하지않는다.
 [[noreturn]] void MissingCampaignChild() { throw std::logic_error("actual캠페인부모관찰범위밖하위효과"); }
@@ -39,6 +40,7 @@ std::vector<std::uint8_t> CampaignChunks(const ChunkMap& chunks) {
 // 외부요청은전수비교하며purector/attach/PlaceAll/선택Finish의내부진입계수는별도Native에보존한다.
 std::string CampaignExternalEvents(const std::string& native) {
     std::string result;
+    // CPP 콜백으로 관찰할 수 없는 사건을 빼고 원본 사건 목록을 세미콜론으로 이어 비교용 문자열을 만든다.
     // CPP공개callback으로관찰되는원본요청만동일순서로선택한다.
     for (const auto& event:Split(native,';')) { if (event=="C" || event=="A" || event=="P:0:20" || event=="F:1") continue;if (!result.empty()) result+=';';result+=event; }return result;
 }
@@ -114,6 +116,7 @@ void ReplayCampaign(std::string_view edition) {
     const auto fixture=LoadFixture(NETSTORM_CAMPAIGN_WORLDLOAD_FIXTURE);std::size_t count=0;int failures=0;
     // 원본기대출력은현재body의실행뒤에만읽는다.
     for (const auto& row:fixture.rows) { if (row[0]!=edition) continue;CHECK(row.size()==16);CampaignReplayScene scene(row);const auto output=scene.Run();auto expected=std::vector<std::string>(row.begin()+2,row.end());expected[10]=Hex(CampaignBlocks(expected[10]));const auto island=Split(expected[11],',');auto bytes=CampaignBlocks(island.at(1));std::vector<std::uint8_t> full(4);Put(full,0,Number(island.at(0)));full.insert(full.end(),bytes.begin(),bytes.end());expected[11]=Hex(full);expected[12]=CampaignExternalEvents(expected[12]);CHECK(output==expected);
+        // 원본 기대 출력과 다르면 어긋난 열을 출력하고 실패 행이 3개가 되면 중단한다.
         if (output!=expected) { for (std::size_t index=0;index<output.size();++index) if (output[index]!=expected[index]) std::printf("ActualCampaign %s row%zu col%zu expected%s actual%s\n",row[0].c_str(),count,index,expected[index].c_str(),output[index].c_str());if (++failures>=3) break; }++count;
     }
     CHECK(failures==0 && count==65);

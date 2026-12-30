@@ -94,6 +94,7 @@ export function runCampaignBattleResources(owner, send) {
         count: (area) => {
             const lower = RawCursorPosition.truncatePoint([area.left, area.top]), upper = RawCarrierDropPoint.snap([area.right, area.bottom]);
             const finder = new RawSquidFinder(owner.core.pool, owner.core.hash, owner.core.types); let count = 0;
+            // 영역 안 객체를 찾아 TYPE 이 간헐천인 것의 수를 센다.
             for (let sid = finder.begin({ left: fortSaveCoordinate(lower[0]), top: fortSaveCoordinate(lower[1]), right: fortSaveCoordinate(upper[0]), bottom: fortSaveCoordinate(upper[1]) }, 1); sid; sid = finder.next()) if (owner.core.pool.slot(sid)[10] === aux.geyserType) count += 1;
             return count;
         },

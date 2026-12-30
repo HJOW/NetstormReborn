@@ -9,6 +9,7 @@
 #include <set>
 #include <stdexcept>
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: ThemeSessionServices.
 namespace {
 // GameMenuSessionServices와 같은 설치 장치 경계를 공급하며 게임 계산은 실제 Session에 맡긴다.
 struct ThemeSessionServices {

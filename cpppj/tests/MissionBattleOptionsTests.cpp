@@ -4,6 +4,7 @@
 #include <set>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: MissionOptionBytes.
 namespace {
 // 독립 관측의16진 입력을 같은 순서의 바이트로 읽는다. 기대 출력은 이 함수로 계산하지 않는다.
 std::vector<std::uint8_t> MissionOptionBytes(std::string_view text) {
@@ -54,6 +55,7 @@ TEST_CASE(MissionBattleOptions_CdResetInvalidSizesRejectBeforeWrite) {
         CHECK(bytes==before);
     }
 }
+// 이 파일 안에서만 쓰는 도우미다: BattleOptionFixture.
 namespace {
 // 원본 관찰과 같은 입력 저장소를 만들되 결과 계산은 제품에 맡긴다.
 struct BattleOptionFixture {

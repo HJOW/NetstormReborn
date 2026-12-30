@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 기존 Editor 최종 공개 직전의 State 공통 확정과 실제 Editor 수신 등록을 연결한다.

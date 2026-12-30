@@ -1,5 +1,6 @@
 using System.Text;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 OriginalText 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>
@@ -8,7 +9,6 @@ namespace Netstorm.Assets;
 /// </summary>
 public static class OriginalText
 {
-    /// <summary>UTF-8 BOM</summary>
     /// <summary>Utf8Bom: UTF-8 BOM을 검출할 세 바이트 EF BB BF.</summary>
     private static ReadOnlySpan<byte> Utf8Bom => [0xEF, 0xBB, 0xBF];
 

@@ -52,6 +52,7 @@ test('AssetDeletionVtables: 전처리/후처리 묶음이 웹 삭제 자격 함�
         before(o); const sid = o.core.pool.allocate(2); const k = o.deletionModules.kinds;
         // VT 만으로 고르는 자격: 원문 묶음에서 기대하는 자격 이름(없으면 공통 삭제만 쓰는 VT)을 정한다.
         const vtOnly = ['plainDamageable', 'blocker', 'growingIce', 'vortex', 'rune', 'sunFence', 'nugget'];
+        // VT 와 전·후처리 주소로 기대하는 삭제 자격 이름을 정하고 없으면 null 을 돌려준다.
         const expectedKind = (vt, pre, post) => {
             if (post === 0x48edf0) return 'blocker'; // 세 Blocker 의 완성형 Ice 후처리
             if (post === 0x48eb80) return 'growingIce'; // 성장형 Ice 의 후처리
@@ -62,6 +63,7 @@ test('AssetDeletionVtables: 전처리/후처리 묶음이 웹 삭제 자격 함�
             if (vt === 0x5075d8) return 'rune'; // Rune 은 공통 삭제를 쓴다
             return null;
         };
+        // 원본의 모든 VT 행에서 VT 만으로 판정되는 자격이 기대와 같은지 확인한다.
         for (const [vt, pre, post] of rows) {
             image(o, sid, 255, vt);
             const hits = vtOnly.filter((name) => k[name](sid)); const want = expectedKind(vt, pre, post);
@@ -75,6 +77,7 @@ test('AssetDeletionVtables: 전처리/후처리 묶음이 웹 삭제 자격 함�
             ['fenceCommon', 0x5092d0, 90, 0x4b0950, 0x4b0840], ['fenceCommon', 0x509388, 170, 0x4b0950, 0x4b0840], ['visualDummy', 0x50eb98, 110, 0x4b0950, 0x4b0840],
             ['flyer', 0x50a388, 144, 0x45e7e0, 0x44b9e0], ['flyer', 0x50a1e8, 73, 0x45e7e0, 0x44b9e0], ['flyer', 0x50a050, 138, 0x45e7e0, 0x44b9e0],
         ];
+        // TYPE 까지 맞아야 하는 자격은 지정 TYPE 에서만 참이고 다른 TYPE 에서는 거짓인지 확인한다.
         for (const [name, vt, type, pre, post] of typed) {
             const row = find(vt); assert.ok(row, hex(vt)); assert.deepEqual([row[1], row[2]], [pre, post], `${name} ${hex(vt)}`);
             image(o, sid, type, vt); assert.equal(k[name](sid), true, `${name} ${hex(vt)}`);
@@ -86,6 +89,7 @@ test('AssetDeletionVtables: 전처리/후처리 묶음이 웹 삭제 자격 함�
         const bombs = rows.filter((row) => { image(o, sid, bombType, row[0]); return k.bomb(sid); });
         o.core.types[bombType].flags2 = flags;
         assert.deepEqual(bombs.map((row) => row[0]), [0x501dd0, 0x502370, 0x502448, 0x502510, 0x5025d8, 0x502e68, 0x502f30, 0x502ff8, 0x5030c0, 0x503188]);
+        // 폭탄 VT 10개의 전·후처리 주소가 원본과 같은지 확인한다.
         for (const row of bombs) assert.deepEqual([row[1], row[2]], row[0] === 0x502370 ? [0x41e960, 0x4b0840] : [0x4b0950, 0x4b0840], hex(row[0]));
         image(o, sid, 163, 0x509b98); assert.equal(k.bomb(sid), true); assert.deepEqual([find(0x509b98)[1], find(0x509b98)[2]], [0x4b0950, 0x4b0840]);
     } finally { o.dispose(); }
@@ -97,6 +101,7 @@ test('AssetDeletionVtables: 통지 열(VT+34)의 83행이 웹 의존 통지 분�
         const destroy = o.world.destroy; const notify = o.core.processes.notifyDependency; const flyers = o.flyerModules;
         o.world.destroy = (...args) => { calls.push('destroy'); }; o.core.processes.notifyDependency = () => { calls.push('notify'); }; o.flyerModules = { frameHooks: { homeNotice: () => { calls.push('home'); } } };
         const expected = new Map([[0x41c100, []], [0x48f0a0, ['destroy']], [0x45b4a0, ['home']], [0x45b5b0, ['home']], [0x45b680, ['home']]]);
+        // VT 마다 의존 통지를 보내 원본의 통지 함수에 대응하는 호출만 일어나는지 확인한다.
         for (const [vt, , , notice] of rows) {
             image(o, sid, 83, vt); calls.length = 0; o.worldHooks.dependencyNotice(sid, 8, 9);
             assert.deepEqual(calls, expected.get(notice), `${hex(vt)} 통지 ${hex(notice)}`);

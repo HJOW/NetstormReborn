@@ -32,6 +32,7 @@ test('forwardTraceToChat: 서식은 첫 NUL 앞까지만 보며 %% 는 % 한 글
     forwardTraceToChat(1, '\0abc%d', r.hooks); assert.equal(r.log.at(-1)[2], '');
     forwardTraceToChat(1, '100%% done %%', r.hooks); assert.equal(r.log.at(-1)[2], '100% done %');
     forwardTraceToChat(1, '%%%%', r.hooks); assert.equal(r.log.at(-1)[2], '%%'); forwardTraceToChat(1, '', r.hooks); assert.equal(r.log.at(-1)[2], '');
+    // 지원하지 않는 % 서식이 든 문자열은 가변인자 오류로 거부되는지 확인한다.
     for (const text of ['%', 'a%', '%d', '%%%', '%s %%', '%%%d']) assert.throws(() => forwardTraceToChat(1, text, rig().hooks), { name: 'Error', message: /가변인자/ }, text);
     // 바이트 배열도 같은 규칙이며 확장 바이트는 그대로 둔다.
     forwardTraceToChat(1, Uint8Array.from([0x41, 0x25, 0x25, 0xe9, 0x00, 0x42]), r.hooks); assert.equal(r.log.at(-1)[2], 'A%\xe9');

@@ -4,6 +4,7 @@
 using System.Text;
 using Netstorm.Assets;
 
+// 창과 단추 같은 화면 요소의 네임스페이스다. 이 파일에는 UberMessageProbeHooks, RawUberMessageProbe 형식이 있다.
 namespace Netstorm.Client.Gump;
 
 // 메시지 공장 팔레트 프로브 모듈을 담는 네임스페이스다. 0.905에서 추가됐다.
@@ -73,6 +74,7 @@ public sealed class RawUberMessageProbe
         {
             // 각 문자를 순서대로 검사하며 소문자 변환 범위를 벗어나면 그대로 둔다.
             var output = new StringBuilder(text.Length);
+            // ASCII 대문자만 소문자로 바꿔 출력 문자열을 만든다.
             foreach (char c in text)
             {
                 output.Append(c is >= 'A' and <= 'Z' ? (char)(c + 32) : c);

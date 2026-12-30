@@ -180,6 +180,7 @@ test('미션 클라이언트 패킷: 필수 효과 누락과 8종 등록', () =>
     }
     // 가변 길이 4종만 mutable 송신 observer(packetObserver)이고 나머지는 빈 observer 이다.
     for (const type of [0x2a, 0x2b, 0x67, 0x81]) assert.equal(typeof dispatch.registration(type).packetObserver, 'function', `packetObserver ${type}`);
+    // 고정 길이 4종은 일반 observer 가 등록되어 있는지 확인한다.
     for (const type of [0x29, 0x28, 0x84, 0x6e]) assert.equal(typeof dispatch.registration(type).observer, 'function', `observer ${type}`);
     // 잘린 Fort 입력은 수신 완료로 바꾸지 않고 거부한다.
     assert.throws(() => scene.packets.receive(9, new PacketConnection(), Uint8Array.of(1, 0x29, 34, 0)), RangeError);
@@ -227,12 +228,14 @@ test('미션 클라이언트 패킷: 구성의 물리 크기 검사', () => {
 
 // 원본 관측 fixture 가 닿지 않는 경계(변형 확인에서 확인): 비용 float 반올림, LoginBegin/Fort/SP 범위, 공유 seed 상자, 로컬 Fort 설치, 짧은 Fort 이미지, flags 0x40 보존, CoreData 복원 조건, Reply 기본 경로, signed SP count. (2026-11-11 WB04-E314)
 test('미션 클라이언트 패킷: fixture 밖 경계와 분기', () => {
+    // 종류와 크기를 머리에 쓰고 지정 값을 채운 패킷을 만든다.
     const packetOf = (type, size, set = {}) => {
         const bytes = new Uint8Array(size);
         bytes[0] = 1;
         bytes[1] = type;
         bytes[2] = size & 0xff;
         bytes[3] = size >> 8;
+        // 지정한 offset 마다 DWORD 값을 패킷에 쓴다.
         for (const [offset, value] of Object.entries(set)) put(bytes, Number(offset), value);
         return bytes;
     };
@@ -306,6 +309,7 @@ test('미션 클라이언트 패킷: fixture 밖 경계와 분기', () => {
 
 // Ready 의 boss 서버 경로와 시간 응답의 signed 64비트 차, 분배기를 통한 sender 전달(원본 관측 밖 계약). (2026-11-11 WB04-E314)
 test('미션 클라이언트 패킷: Ready boss 경로·시간 응답·분배기 sender', () => {
+    // 로그인 종료 시각과 sender 를 정해 Ready boss 경로 장면을 만든다.
     const bossScene = (loginEnd, sender) => {
         const scene = new ClientPacketScene(['1', '1', '1', '0', '1', '1', '0', '0', String(sender)], Uint8Array.of(1, 0x6e, 8, 0, 0, 0, 0, 0));
         scene.loginEnd = loginEnd;

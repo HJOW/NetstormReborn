@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawProjectileGeometry.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFenceTarget 형식이 있다.
 namespace netstorm::o {
 // 같은 raw 풀·해시·TYPE·현재 동맹으로 배리어 뒤의 투사체 도착 좌표를 계산한다.
 class RawFenceTarget {

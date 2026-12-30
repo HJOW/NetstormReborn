@@ -18,6 +18,7 @@ const ENERGY_SECONDS = 4.0;
 // 필수 하위 경계 이름이다. 누락을 빈 성공으로 대체하지 않는다. (2026-11-10 WB04-E238)
 const REQUIRED_HOOKS = Object.freeze(['gameSeconds', 'refreshEnergyRange', 'selected', 'productionContains', 'resetSelection', 'clearSelection', 'tell', 'closeTransientGumps']);
 
+// 튜토리얼 2 의 단계 조건을 판정하는 클래스이다.
 // PATCH 004c3bb0 전체이다. (2026-11-10 WB04-E238)
 export class RawTutorialTwo {
     // 같은 풀/TYPE/TotalMade/게이트의 저장소와 현재 옵션·금지·타입·회수명령 전역, 실제 UI/생산/옵션 하위이다.

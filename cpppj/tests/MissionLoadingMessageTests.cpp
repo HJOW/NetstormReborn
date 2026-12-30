@@ -5,6 +5,7 @@
 #include <stdexcept>
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: LoadingParentFields.
 namespace {
 constexpr std::uint32_t kFirstParent=0x12200000,kSecondParent=0x12204000; // 독립 PE 관측의 두 명시 HTML 노드 토큰이다.
 // 원문 hex의 실제 바이트만 읽으며 UTF-8 재해석/번역은 하지 않는다.

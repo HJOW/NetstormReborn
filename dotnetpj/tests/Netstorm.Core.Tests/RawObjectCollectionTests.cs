@@ -1,14 +1,17 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawObjectCollectionTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 1~3단계에서 각 SID의 본체/그림자를 별도로 판정한다.
 // 2026-11-26 1.065에서 R5-2c용으로 추가했다.
 public sealed class RawObjectCollectionTests
 {
+    /// <summary>HUD 배치 시험에 필요한 Gump 트리, 메뉴 상태, 도크 전역을 담는 장면이다.</summary>
     private sealed class Scene
     {
+        /// <summary>표시 객체 수집 시험용 해시, 풀, 타입을 만든다.</summary>
         public Scene(OriginalEdition edition = OriginalEdition.Patch1078)
         {
             Hash = new RawSquidHash();
@@ -19,10 +22,15 @@ public sealed class RawObjectCollectionTests
             Collector = new RawObjectCollection(Hash, Pool, Types, Shapes);
         }
 
+        /// <summary>객체를 좌표별로 찾는 공간 해시다.</summary>
         public RawSquidHash Hash { get; }
+        /// <summary>시험 객체를 담는 객체 풀이다.</summary>
         public RawSidPool Pool { get; }
+        /// <summary>시험에 쓰는 타입 표다.</summary>
         public List<OriginalTypeRecord> Types { get; }
+        /// <summary>타입별 표시 모양 목록이다.</summary>
         public List<SquidDisplayShape> Shapes { get; }
+        /// <summary>시험 대상인 객체 수집기다.</summary>
         public RawObjectCollection Collector { get; }
     }
 
@@ -38,6 +46,7 @@ public sealed class RawObjectCollectionTests
             [new OriginalTypeRecord()], [new SquidDisplayShape()], 0xFFFFFFFFU));
     }
 
+    /// <summary>타입 1 객체를 좌표, 프레임, 깊이를 지정해 슬롯에 쓴다.</summary>
     private static void Put(Scene scene, int sid, float x, float y, int frame = 0, sbyte depth = 7)
     {
         Span<byte> raw = scene.Pool.RawSlot(sid);
@@ -50,6 +59,7 @@ public sealed class RawObjectCollectionTests
         BinaryPrimitives.WriteUInt16LittleEndian(raw[4..], 0);
     }
 
+    /// <summary>객체를 1단계 해시의 해당 칸에 등록한다.</summary>
     private static void Place(Scene scene, int sid, float x, float y)
     {
         scene.Hash.Select(1);

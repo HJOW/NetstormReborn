@@ -25,6 +25,7 @@ function read(raw, offset) {
 // 주변 padding 을 보존하는 실제 DWORD 쓰기이다. (2026-11-09 WB04-E180)
 function write(raw, offset, value) {
     if (offset < 0 || offset + 4 > raw.length) throw new RangeError('AI 피해 쓰기 범위 오류');
+    // value 의 4바이트를 낮은 자리부터 raw 의 offset 위치에 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -43,9 +44,13 @@ function bitsFloat(bits) {
 
 // AI 피해 반응 처리기이다. 생성은 실제 효과를 일으키지 않는다. (2026-11-09 WB04-E180)
 export class RawAiDamage {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 같은 실제 PATCH 타입과 명시 효과만 보관한다. (2026-11-09 WB04-E180)
@@ -75,6 +80,7 @@ export class RawAiDamage {
         if (count <= 0) return false;
         const list = this.#memory.bytes(read(raw, offset));
         if (count > Math.floor(list.length / 4)) throw new RangeError('AI 피해 목록 count 범위 오류');
+        // 목록의 앞 count 개 SID 를 검사해 대상이 이미 있으면 true 를 돌려준다.
         for (let index = 0; index < count; index += 1) if (read(list, index * 4) === sid) return true;
         return false;
     }

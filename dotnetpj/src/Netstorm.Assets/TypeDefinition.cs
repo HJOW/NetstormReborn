@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 ClusterImageRef, Cluster, TypeDefinition 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>클러스터 줄의 그림 참조 하나 ("그림.gif" #번호). 런타임에는 쓰이지 않는 제작 시점 정보</summary>

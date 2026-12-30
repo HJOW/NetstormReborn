@@ -75,6 +75,7 @@ void EnhancedLayer::DrawPicture(std::span<const std::uint8_t> destination,Enhanc
     const auto stride=static_cast<std::size_t>(width)*kEnhancedScale,below=static_cast<std::size_t>(pitch_)*kEnhancedScale;
     for (int y=area.top;y<area.bottom;++y) { // 실제로 그린 논리 행마다 두 행을 옮긴다.
         auto at=static_cast<std::size_t>(y)*pitch_+area.left;auto source=static_cast<std::size_t>(y-top)*kEnhancedScale*stride+static_cast<std::size_t>(area.left-left)*kEnhancedScale;
+        // 그릴 영역의 논리 화소마다 두 배 그림의 네 화소를 향상 층에 복사한다.
         for (int x=area.left;x<area.right;++x,++at,source+=kEnhancedScale) {
             const auto ink=destination[at];const auto target=(static_cast<std::size_t>(y)*pitch_*kEnhancedScale+x)*kEnhancedScale;
             const auto tagged=[&](std::uint32_t color)->std::uint32_t { return color>>24==0 ? ink : (color&0x00ffffffU)|tag; }; // 투명한 칸은 논리 색 번호를 쓴다.
@@ -122,6 +123,7 @@ void EnhancedLayer::Compose(std::span<const std::uint8_t> pixels,int pitch,int w
     std::for_each(std::execution::par,rows.begin(),rows.end(),[&](int y) { // 논리 행 하나가 출력 두 행을 만들며 행끼리는 서로 읽지 않는다.
         const auto base=static_cast<std::size_t>(y)*pitch;auto* upper=output.data()+static_cast<std::size_t>(y)*kEnhancedScale*stride;auto* lower=upper+stride;
         const auto* layer=ready ? colors_.data()+base*kEnhancedScale*kEnhancedScale : nullptr;
+        // 논리 화소마다 향상 층이나 팔레트 색을 골라 2x2 출력 화소를 만든다.
         for (int x=0;x<width;++x,upper+=kEnhancedScale,lower+=kEnhancedScale) {
             const auto ink=pixels[base+x];const bool current=ready && known_[base+x]==ink;const auto* cell=current ? layer+static_cast<std::size_t>(x)*kEnhancedScale : nullptr;
             if (const auto* color=title ? title->Color(y,x) : nullptr;color && !(current && cell[0]>255)) { upper[0]=upper[1]=lower[0]=lower[1]=*color|kRgb;continue; } // 두 배 타이틀이 없으면 기존 타이틀 색을 키운다.

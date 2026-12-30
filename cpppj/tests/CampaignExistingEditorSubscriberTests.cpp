@@ -11,6 +11,7 @@
 #include <stdexcept>
 #include <string>
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: SubscriberSessionDevices.
 namespace {
 // 현재실제fields의little endian DWORD만읽는다.
 std::uint32_t SubscriberSessionU(std::span<const std::uint8_t> bytes,std::size_t at) { std::uint32_t value{};for (std::size_t byte=0;byte<4;++byte) value|=std::uint32_t(bytes[at+byte])<<(byte*8);return value; } //섹션의현재pos/end를별도로관측한다.
@@ -28,6 +29,7 @@ void SubscriberSessionCursor(CampaignTemplateStorage& storage,std::uint32_t expe
 // 실제Session생성에선택된외부장치만공급한다.World/메뉴/파일외곽은실행하지않는다.
 struct SubscriberSessionDevices {
     SoundList names{OriginalEdition::Patch1078}; //Session보다먼저만들고늦게반납하는실제소리이름표다.
+    // 실제 소리 이름표를 초기화해 주어진 원본 Fort 바이트를 쓰는 기존 Editor 설치 Session 서비스를 만든다.
     RawCampaignSessionServices Make(Client& client,const std::shared_ptr<CampaignTemplateStorage>& storage,const std::vector<std::uint8_t>& original) {
         names.Initialize();RawCampaignSessionServices result; //미선택등록설정/clock/log는기본누락그대로둔다.
         result.installMode=CampaignInstallMode::ExistingEditor;result.templateStorage=storage;result.missionFortImage=std::make_shared<const std::vector<std::uint8_t>>(original);

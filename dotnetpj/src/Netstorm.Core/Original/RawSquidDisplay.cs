@@ -1,6 +1,7 @@
 // 타입·프레임 자료와 카메라에서 객체 출력 요청을 만드는 처리기이다.
 using Netstorm.Core.Display;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidDisplay 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 표시 수집 모듈을 담는 네임스페이스다. 2026-11-07 F2d 표시 수집 이식에서 추가됐다.
@@ -343,6 +344,7 @@ public sealed partial class SquidDisplay : IRawUnpopDisplay
             }
 
             DisplayRect boltRect = Bounds(Read(bytes, 10, 1), unchecked((int)Read(bytes, 36)), BitConverter.UInt32BitsToSingle(Read(bytes, 14)), BitConverter.UInt32BitsToSingle(Read(bytes, 18)));
+            // 번개 표시 영역의 오른쪽과 아래를 더 넓히는 픽셀 수다.
             const int extra = 10;
             boltRect = boltRect with { Right = Coordinate((long)boltRect.Right + extra), Bottom = Coordinate((long)boltRect.Bottom + extra) };
             boltRect = Clip(boltRect, CurrentView().Viewport);
@@ -520,6 +522,7 @@ public sealed partial class SquidDisplay : IRawUnpopDisplay
 
         // CD의 1바이트 frame 옆 extra를 읽지 않는다.
         uint value = 0u;
+        // width바이트를 리틀 엔디언으로 합쳐 값을 만든다.
         for (int i = 0; i < width; i++)
         {
             value |= (uint)bytes[offset + i] << (8 * i);

@@ -202,6 +202,7 @@ test('원본 메인 메뉴 스크린샷 대조', (t) => {
         }
         return sum / count;
     };
+    // 일부 자원을 바꿔 메인 메뉴를 그리는 함수이다.
     const compose = (overrides) => {
         const menu = new MainMenuScreen({ resources: { ...resources, ...overrides }, includeAllButtons: true });
         menu.resize(1024, 768);

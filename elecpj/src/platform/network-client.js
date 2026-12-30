@@ -22,6 +22,7 @@ function applySavedLanOptions(app,host) {
     if(values.multiplayerServerAddress!==undefined)app._gameData.set('multiplayerServerAddress',values.multiplayerServerAddress); // 직접 서버 접속 주소(2026-12-24 EL-MPIP-1)
 }
 
+// LAN·서버 설정·패킷 기록 장치가 있으면 네트워크 확장 기능을 만든다.
 export function createNetworkClientExtensions(host) {
     if([host?.lan?.open,host?.rootServers?.load,host?.rootServers?.save,host?.packetRecord?.open,host?.packetRecord?.write,host?.packetRecord?.close].some((method)=>typeof method!=='function'))return{};const owners=new WeakMap(); // 실제 앱마다 현재 Client 한 세대만 보관한다.
     // 같은 물리면 재사용하며 이전 owner를 새 세대로 위장하지 않는다. host.createLanRecovery가 있으면 실제 복구 Client 공장으로 주입하고 없으면 Legacy 경로(원래 파일 factory)로 둔다. (2026-12-09 WB04-E1869)

@@ -73,6 +73,7 @@ public sealed partial class RawCampaignArcherBindings
     public ProcessFormTransmission Transmission(Action<ReadOnlyMemory<byte>>? send, ProcessFormTransmission? fallback = null)
     {
         RawSurfaceStorage storage = _storage; RawGameAuxState aux = storage.GameAux(); byte[] buffer = aux.SquidTransmission.Buffer;
+        // 발사 또는 회전 패킷 머리를 골라 애니메이션 프로세스를 송신 버퍼에 쓴다.
         int Write(Span<byte> fields, bool parentChanged, bool force)
         {
             byte[] header = RawGunAnimation.UsesFirePacket(fields) ? aux.FireAnimationHeader : aux.RotateAnimationHeader;

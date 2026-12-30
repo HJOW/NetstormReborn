@@ -6,6 +6,7 @@
 #include <span>
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GameMenuActionCommand, GameMenuReloadList, GameMenuActionGlobals 등 형식이 있다.
 namespace netstorm::client {
 // 숫자는원문명령전역의주소식별자이며현재명령ID는command훅에서읽는다.
 enum class GameMenuActionCommand : std::uint32_t {

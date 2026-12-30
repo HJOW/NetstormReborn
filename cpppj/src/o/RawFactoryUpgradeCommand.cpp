@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFactoryUpgradeCommand 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Packet, Need.
 namespace {
 constexpr float kRequestWait=20.0F; //00453bf0의 event4 SharedRegular payload다.
 constexpr double kUpgradeDuration=15.0,kMinimumWait=1.0; //00508ed0의 요청 완료 간격과00501580의 수신 최소 지연이다.

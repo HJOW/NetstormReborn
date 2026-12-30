@@ -125,6 +125,7 @@ public sealed class RawIslandPartition
     // 원문은 스캔 칸이 아닌 현재 지면의 raw X/Y를 절삭해 flood 시작점으로 사용하는 정적 보조 함수다. 2026-11-07 R4 지형·섬 생성 1차 이식에서 추가됐다.
     private static int PartitionCoordinate(float value)
     {
+        // float 좌표를 64비트 정수로 바꿀 수 있는 범위의 경계 값이다.
         const double bound = 9223372036854775808.0;
         if (!float.IsFinite(value) || value < -bound || value >= bound)
         {

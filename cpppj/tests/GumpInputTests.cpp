@@ -4,6 +4,7 @@
 #include "client/GumpTree.h"
 #include <memory>
 
+// 이 파일 안에서만 쓰는 도우미다: Response, InputScene.
 namespace {
 using namespace netstorm::test::gumpraw;
 // 기계어가 기록한 완성 관찰만 기준으로 읽는다. 기대 UI 상태를 계산하지 않는다.
@@ -155,7 +156,9 @@ void Replay(std::string_view edition) {
 
 // 각 판본의 전체 입력 몸체/하위 실제 모듈/가상 콜백 상태를 독립 대조한다.
 TEST_CASE(GumpInput_Native1078) { Replay("originals"); }
+// CD 판 원본의 입력 처리 결과를 재생해 대조한다.
 TEST_CASE(GumpInput_NativeCd) { Replay("originalCD"); }
+// 10.37 판 원본의 입력 처리 결과를 재생해 대조한다.
 TEST_CASE(GumpInput_Native1037) { Replay("original1037"); }
 
 // 등록/캡처/실제 Push·삭제 요청과 전체 선택이 같은 생성 저장소를 사용한다.

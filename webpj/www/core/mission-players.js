@@ -168,7 +168,7 @@ export class MissionPlayers {
                 if (ally > 0 && ally <= PLAYER_COUNT) player.allies = (player.allies | (1 << ally)) & 0xffff;
             }
         }
-        // 저장된 기술/덱은 시작 지식과 별도로 보존한다. 생산 덱의 재구성은 다음 단계다. 원본 Fort 와 독립된 복사본을 둔다.
+        // 저장된 기술/덱은 시작 지식과 별도로 보존한다. 여기서는 생산 덱을 재구성하지 않는다. 원본 Fort 와 독립된 복사본을 둔다.
         result.players[1].storedTechnology = structuredClone(fort.technology ?? { items: [], complete: true });
         result.players[1].storedDeck = structuredClone(fort.deck ?? []);
         // 경로 조회에서도 동맹을 대칭으로 사용한다.

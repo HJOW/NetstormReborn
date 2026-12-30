@@ -30,10 +30,13 @@ function need(device, message) {
 function word(raw, offset) {
     return raw[offset] | (raw[offset + 1] << 8);
 }
+// 원시 객체 앞 네 바이트의 가상 표 주소를 읽는다.
 function vtableOf(raw) {
     return (raw[0] | (raw[1] << 8) | (raw[2] << 16) | (raw[3] << 24)) >>> 0;
 }
+// DWORD를 float로 바꿀 때 재사용하는 4바이트 버퍼이다.
 const FLOAT_VIEW = new DataView(new ArrayBuffer(4));
+// 원시 바이트의 지정 위치에서 단정도 실수를 읽는다.
 function floatAt(raw, offset) {
     FLOAT_VIEW.setUint32(0, (raw[offset] | (raw[offset + 1] << 8) | (raw[offset + 2] << 16) | (raw[offset + 3] << 24)) >>> 0, true);
     return FLOAT_VIEW.getFloat32(0, true);

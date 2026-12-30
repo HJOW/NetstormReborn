@@ -3,8 +3,10 @@ using System.Runtime.InteropServices;
 using Netstorm.Core.Original;
 using static Netstorm.Core.Original.RawStorageBytes;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 CampaignTemplateStorage, Image 형식이 있다.
 namespace Netstorm.Client.Host;
 
+/// <summary>캠페인 템플릿 저장소 가운데 메모리 이미지를 다루는 부분 클래스다.</summary>
 public sealed partial class CampaignTemplateStorage
 {
     /// <summary>선택한 파일 장치를 호출한 자리에서만 요구하며 미선택 분기를 선행 거부하지 않는다.</summary>
@@ -16,6 +18,7 @@ public sealed partial class CampaignTemplateStorage
         return device ?? throw new InvalidOperationException("Template 실제 파일 Load 장치 미연결");
     }
 
+    /// <summary>템플릿 저장소의 원본 메모리 이미지를 표현하는 내부 클래스다.</summary>
     private sealed partial class Image
     {
         /// <summary>파일 읽기 부모가 입력 파일 할당을 가리키는 불투명 토큰이다. 노드 토큰·임시 토큰과 겹치지 않는다.</summary>
@@ -36,6 +39,7 @@ public sealed partial class CampaignTemplateStorage
         {
             StreamOrder.Clear();
             uint current = Read(Manager, 4);
+            // manager의 현재 스트림 목록을 따라가며 순서를 다시 만들고 순환하면 실패시킨다.
             while (current != 0)
             {
                 if (StreamOrder.Count >= Streams.Count)
@@ -72,6 +76,7 @@ public sealed partial class CampaignTemplateStorage
             {
                 // 빈 manager는 35칸 빈 요새로 시작한다(원문 읽기가 모든 표준 이름을 채운다)
                 Fort.Sections.Clear();
+                // 표준 구역 수만큼 빈 구역 버퍼를 만든다.
                 for (int index = 0; index < FortTemplate.SectionCount; index++)
                 {
                     Fort.Sections.Add(new RawSectionBuffer());

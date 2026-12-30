@@ -18,19 +18,25 @@ const MODE_NAMES = ['saved', 'server', 'mission', 'post', 'geysers', 'asserts'];
 
 // 소문자 16진 문자열과 double 의 8바이트 메모리(little endian) 직렬화/복원이다. (2026-11-11 WB04-E318)
 const hex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+// double 의 메모리 8바이트를 16진 문자열로 바꾼다.
 function doubleHex(value) {
     const view = new DataView(new ArrayBuffer(8));
     view.setFloat64(0, value, true);
     return hex(new Uint8Array(view.buffer));
 }
+// 16자리 16진 문자열을 little endian double 로 복원한다.
 function readDouble(text) {
     if (text.length !== 16) throw new RangeError('로그인 double 입력 크기 오류');
     const view = new DataView(new ArrayBuffer(8));
+    // 두 글자씩 바이트로 바꿔 버퍼 8칸에 채운다.
     for (let index = 0; index < 8; index += 1) view.setUint8(index, Number.parseInt(text.slice(index * 2, index * 2 + 2), 16));
     return view.getFloat64(0, true);
 }
+// 문자열의 문자 코드를 16진 문자열로 바꾼다.
 const textHex = (text) => hex(Array.from(text, (char) => char.charCodeAt(0)));
+// bytes 의 offset 위치에 32비트 값을 little endian 으로 쓴다.
 function put(bytes, offset, value) {
+    // 낮은 바이트부터 4바이트를 차례로 써 넣는다.
     for (let index = 0; index < 4; index += 1) bytes[offset + index] = (value >>> (8 * index)) & 0xff;
 }
 
@@ -238,6 +244,7 @@ test('로그인 타이머: 일반 초기화 미복원과 구성의 거부', () =
     assert.deepEqual([scene.begin, scene.end], [1, 0]);
     const text = scene.trace.join(';');
     assert.ok(text.includes('B,016e080000000080,') && !text.includes('P,1,'));
+    // 읽기 장치 항목이 하나라도 빠지면 생성자가 TypeError 를 내는지 확인한다.
     for (const name of ['savedGame', 'server', 'mission', 'missionPost', 'initialGeysers', 'checkingAssertions']) {
         assert.throws(() => new RawMissionLoginTimer(scene.state(), counts, { ...scene.reads(), [name]: undefined }, scene.hooks()), TypeError, name);
     }

@@ -23,6 +23,7 @@ void Put(std::span<std::uint8_t> bytes,std::size_t offset,std::uint32_t value,st
 }
 LoginRequest::LoginRequest(ConnectionState& state,TransceiverTransport& transport,ChallengeStore& challenges,LoginRequestHooks hooks)
     :state_(state),transport_(transport),challenges_(challenges),hooks_(std::move(hooks)) {}
+// 접속한 상대 주소가 Root 로그인을 허용할 수 있는 주소인지 판단한다.
 bool RootLoginPeerAllowed(const ConnectionState& state,std::span<const std::uint8_t,20> peer,const std::function<std::array<std::uint8_t,20>()>& localAddress) {
     if (Read(peer,0,2)!=2) return true; // 원문 비IPv4 프로토콜의 별도 경계를 유지한다.
     if (state.allowRemoteConnections) return RootPeerAddressAllowed(peer,true); // 명시 서버에는 로컬 어댑터와 다른 공인/사설 참가자도 입장할 수 있다.

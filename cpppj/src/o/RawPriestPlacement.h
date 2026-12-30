@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawPriestSpawn.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestPlacementRect, PriestPlacementState, PriestPlacementHooks 등 형식이 있다.
 namespace netstorm::o {
 // 사제 배치 검사 검사 범위를 지정하는 사각형이다.
 struct PriestPlacementRect {

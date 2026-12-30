@@ -4,6 +4,7 @@
 #include "client/ImageGump.h"
 #include "client/PaletteShade.h"
 
+// 이 파일 안에서만 쓰는 도우미다: ImageScene.
 namespace {
 using namespace netstorm::test::gumpraw;
 constexpr std::uint32_t kNode=0x12401000,kShape=0x16000000,kOwnerTable=0x12408000; // 원본 격리 관측과 같은 명시 토큰이다.
@@ -34,6 +35,7 @@ struct ImageScene {
             if (r.scaled) Event(name,{r.shape,r.frame,static_cast<std::uint32_t>(r.position.x),static_cast<std::uint32_t>(r.position.y),0,static_cast<std::uint32_t>(r.scale),static_cast<std::uint32_t>(r.scale)});
             else Event(name,{r.shape,r.frame,static_cast<std::uint32_t>(r.position.x),static_cast<std::uint32_t>(r.position.y)});
         };
+        // 그림 적중 판정의 인자를 기록하고 준비한 답을 돌려주는 훅이다.
         hooks.hit=[this](ImageGumpHitRequest r) { Event("Hit",{static_cast<std::uint32_t>(r.point.x),static_cast<std::uint32_t>(r.point.y),r.shape,r.frame,static_cast<std::uint32_t>(r.origin.x),static_cast<std::uint32_t>(r.origin.y),0,static_cast<std::uint32_t>(r.scale),static_cast<std::uint32_t>(r.scale)});return answer; };
     }
     // 실제 인자를 원문의 구분자로 이어 기록한다.

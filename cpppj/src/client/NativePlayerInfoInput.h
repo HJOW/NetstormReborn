@@ -7,6 +7,7 @@
 #include <string_view>
 
 namespace netstorm::client { // 원문 PlayerInfo는 별도 모드/권한 검사를 추가하지 않는다.
+// PlayerInfo 입력 처리기가 쓰는 조회와 효과 콜백 묶음이다.
 struct NativePlayerInfoInputHooks {
     std::function<std::uint32_t(std::uint32_t)> command,serial,buttonValue; // 현재 명령/자식 serial과 실제 버튼 DWORD 값을 읽는다.
     std::function<std::uint32_t()> owner,subscriber; // 현재 540c70/74를 같은 Client 장기 저장소에서 읽는다.

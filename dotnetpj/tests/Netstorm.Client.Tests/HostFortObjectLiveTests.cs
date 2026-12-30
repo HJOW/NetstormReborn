@@ -3,6 +3,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostFortObjectLiveTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 호스트 세션의 요새 객체 적재 장치가 실제 FortTemplate을 풀에 만드는지 검사한다.
@@ -162,8 +163,10 @@ public sealed class HostFortObjectLiveTests
         // Load와 같은 순서(20개 Terr+Chaff)로 타입을 훑는 반복문이다.
         for (int territory = 0; territory < 20; ++territory)
         {
+            // 요새 구역의 모든 청크를 차례로 훑는다.
             foreach (Netstorm.Core.Original.FortChunk chunk in fort.Fort.Territories[territory].Chunks)
             {
+                // 청크 안의 객체를 돌며 Pop을 지원하지 않는 타입을 수집한다.
                 foreach (Netstorm.Core.Original.FortObject @object in chunk.Objects)
                 {
                     uint type = @object.StoredType >= 0xf6 ? 82u : unchecked((uint)@object.Type);
@@ -201,8 +204,10 @@ public sealed class HostFortObjectLiveTests
         // Load와 같은 순서(20개 Terr+Chaff)로 훑는 반복문이다.
         for (int territory = 0; territory < 20; ++territory)
         {
+            // 요새 구역의 모든 청크를 차례로 훑는다.
             foreach (Netstorm.Core.Original.FortChunk chunk in fort.Fort.Territories[territory].Chunks)
             {
+                // 청크 안의 객체를 돌며 Pop을 지원하지 않는 타입을 수집한다.
                 foreach (Netstorm.Core.Original.FortObject @object in chunk.Objects)
                 {
                     uint type = @object.StoredType >= 0xf6 ? 82u : unchecked((uint)@object.Type);
@@ -243,6 +248,7 @@ public sealed class HostFortObjectLiveTests
         var expectedPredictable = new List<uint>();
         // Load와 같은 순서·건너뜀·다리 매핑으로 훑는 반복문이다.
         var orderState = new FortObjectLoadState();
+        // 20개 영토의 요새 구획을 적재 순서대로 훑어 기대 객체 순서를 수집한다.
         for (int territory = 0; territory < 20; ++territory)
         {
             CollectFortSection(fort.Fort.Territories[territory], 1u, territory, orderState, session, islands,
@@ -265,6 +271,7 @@ public sealed class HostFortObjectLiveTests
         }
         // 서버 영역의 내용물 자식은 6번뿐이므로 서버 슬롯 전체 순서와 대조한다.
         var actualServerAll = new List<uint>();
+        // 서버 슬롯 범위를 돌며 사용 중인 객체의 타입을 순서대로 모은다.
         for (int sid = RawSidPool.ServerFirst; sid < RawSidPool.PredictableFirst; ++sid)
         {
             ReadOnlySpan<byte> raw = session.Pool.Slot(sid);
@@ -287,6 +294,7 @@ public sealed class HostFortObjectLiveTests
         // y 바깥·x 안쪽 순서와 지역 조회 건너뜀은 로더와 같다.
         for (int y = 0; y < state.ChunksY; ++y)
         {
+            // 청크 격자를 돌며 해당 영토에 속한 칸의 객체를 수집한다.
             for (int x = 0; x < state.ChunksX; ++x)
             {
                 sbyte region = unchecked((sbyte)session.World.At(x, y).Island);
@@ -299,6 +307,7 @@ public sealed class HostFortObjectLiveTests
                     throw new ArgumentOutOfRangeException(nameof(section), "프로브 청크 자료 부족");
                 }
                 Netstorm.Core.Original.FortChunk chunk = section.Chunks[index++];
+                // 청크 안의 객체를 돌며 Pop을 지원하지 않는 타입을 수집한다.
                 foreach (Netstorm.Core.Original.FortObject @object in chunk.Objects)
                 {
                     uint type = @object.StoredType >= 0xf6 ? state.BridgeType : unchecked((uint)@object.Type);
@@ -326,6 +335,7 @@ public sealed class HostFortObjectLiveTests
         Netstorm.Core.Original.FortContentList contents, uint flags, uint parentType, IReadOnlyList<OriginalTypeRecord> types,
         List<uint> server, List<uint> client, List<uint> predictable)
     {
+        // 내용물 항목을 차례로 돌며 서버·클라이언트·예측 목록을 채운다.
         foreach (Netstorm.Core.Original.FortContent item in contents.Items)
         {
             if (item.Type == 0)
@@ -383,9 +393,11 @@ public sealed class HostFortObjectLiveTests
             Netstorm.Core.Original.FortChunkSection section =
                 territory < 0 ? fort.Fort.Chaff : fort.Fort.Territories[territory];
             if (!section.Present) continue;
+            // 구획의 청크를 번호 순서로 훑는다.
             for (int chunk = 0; chunk < section.Chunks.Count; ++chunk)
             {
                 int obj = 0;
+                // 청크의 객체를 돌며 내용물 검사 대상이 되는 타입만 살핀다.
                 foreach (Netstorm.Core.Original.FortObject @object in section.Chunks[chunk].Objects)
                 {
                     uint type = @object.StoredType >= 0xf6 ? 82u : unchecked((uint)@object.Type);

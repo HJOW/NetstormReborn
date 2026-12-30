@@ -4,6 +4,7 @@
 #pragma once
 #include "o/RawSquidFinder.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidFootprint, SquidNeighborSource, RawSquidNeighbors 등 형식이 있다.
 namespace netstorm::o {
 // 탐색기 flags(원본 finder +0x48)의 비트다. 표면 지도 순회에서도 같은 연결/상태 필터를 사용한다.
 namespace NeighborFlag {
@@ -41,8 +42,11 @@ public:
     static int Direction(float fromX,float fromY,float toX,float toY);
     // 풀·해시·타입 표를 같은 판본의 다른 계층에 연결할 때 쓴다.
     void BindCurrentTypes(std::span<const RiftTypeRecord> types); //실제PATCH World의현재TYPE를빌리고빈span은독립소유사본으로돌린다.
+    // 이웃 검색이 쓰는 SID 풀을 돌려준다.
     const SidPool& Pool() const;
+    // 이웃 검색이 쓰는 공간 해시를 돌려준다.
     const SquidHash& Hash() const;
+    // 이웃 검색이 쓰는 타입 속성 표를 돌려준다.
     std::span<const RiftTypeRecord> Types() const;
 private:
     friend class RawSquidNeighborWalk;

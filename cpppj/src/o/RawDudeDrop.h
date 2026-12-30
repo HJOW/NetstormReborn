@@ -5,6 +5,7 @@
 #include "o/RawDudeNotice.h"
 #include "o/SpStore.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawDudeDrop 형식이 있다.
 namespace netstorm::o {
 // 00450b30/00450c20와 CD004e8d20/004e8e00의 실제 부모 호출이다.
 class RawDudeDrop {

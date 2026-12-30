@@ -27,6 +27,7 @@ function need(fn) {
 // 원문 한 store 의 전체 폭을 확인한 뒤 little endian 필드만 수정한다. 인접 미작성 BYTE 는 보존한다. (2026-11-10 WB04-E229)
 function write(memory, offset, value, width = 4) {
     if (offset > memory.length || width > memory.length - offset) throw new RangeError('Chatmanager store 물리 범위');
+    // value 를 width 바이트만큼 낮은 자리부터 Chatmanager 저장소에 쓴다.
     for (let byte = 0; byte < width; byte += 1) memory[offset + byte] = (value >>> (byte * 8)) & 0xff;
 }
 
@@ -141,6 +142,7 @@ export function chatPrefixIcons(output, temporary, rank, hooks) {
     for (let offset = 0; offset < CHAT_RANK_OUTPUT_BYTES; offset += 4) { // rep movsd 의 순방향 DWORD 단위 읽기/쓰기를 보존한다.
         if (offset + 4 > output.length) throw new RangeError('Chat 랭크 output256 물리 범위');
         const word = [temporary[offset], temporary[offset + 1], temporary[offset + 2], temporary[offset + 3]];
+        // 임시 버퍼의 4바이트를 랭크 출력 버퍼의 offset 위치에 복사한다.
         for (let byte = 0; byte < 4; byte += 1) output[offset + byte] = word[byte];
     }
     return output.subarray(0, CHAT_RANK_OUTPUT_BYTES);

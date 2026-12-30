@@ -15,6 +15,7 @@ function rawBytes(value) { return value instanceof Uint8Array ? value : Uint8Arr
 function nameBytes(value) { const bytes = encodeOriginalText(value), output = new Uint8Array(bytes.length + 1); output.set(bytes); return output; }
 // 경로는 표시 부호화와 구별한 UTF-8/NUL이며 실제 파일 장치에서만 해독한다.
 function pathBytes(value) { return new TextEncoder().encode(value + '\0'); }
+// NUL로 끝나는 UTF-8 경로 바이트를 문자열로 해독한다.
 function pathText(value) { return new TextDecoder('utf-8', { fatal: true }).decode(terminated(value)); }
 // checkpoint의 std::string_view 값은 NUL이 없는 명시 길이도 유효하다. Config에 넣기 전에만 표시 부호화를 푼다.
 function configText(value) { const bytes = rawBytes(value), end = bytes.indexOf(0); return displayTextCodec.decode(end < 0 ? bytes : bytes.subarray(0, end)); }

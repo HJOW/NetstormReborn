@@ -7,6 +7,7 @@ namespace netstorm::client { //동기화 토큰과 서버 권한은 기존 실�
 // 최초 BSS0만 구성하며 Session 획득/반납이 표나 개수를 다시 초기화하지 않는다.
 class ClientPacketSources; //실제 장치의 weak Source 경로만 Client 수명으로 소유한다.
 class ClientLocalStateGlobals; //동기화 DWORD의 실제 Client owner다.
+// 네트워크 연결표와 로컬 양끝의 주소 및 수명 장치를 Client 수명에 보관한다.
 class ClientConnectionGlobals final:public o::RawConnectionRegistry {
 public:
     void ShutdownDevices(); //UI/시계/장기데이터를반납하기전실제global Node와listener를명시정리하여Source순환을끊는다.

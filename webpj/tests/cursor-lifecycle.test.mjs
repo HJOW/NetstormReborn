@@ -21,9 +21,11 @@ const rangeRows = readRows(path.join(REPO_ROOT, 'cpppj/tests/fixtures/cursor-typ
 // 원본 실행기의17개 입력 열과 명시 측정 입력이다.
 const [OP, FLAGS, OLD_WORD, ARGUMENT, TYPE_FLAGS, COST, LOCK, PREVIEW, DEAD, PARENT_FLAGS, HIGHLIGHT_CHANGE, PREPARE_CHANGE,
     MANA, RANGE, LEGAL_GUMP, MANA_GUMP, IMAGE] = Array.from({ length: 17 }, (_, index) => index);
+// 커서 시험 입력에서 쓰는 다섯 가지 이미지 폭과 높이 값이다.
 const WIDTHS = [20, 33, -3, 120, 55]; const HEIGHTS = [10, 30, -1, 20, 17];
 // DWORD 입력과 실제 raw 직렬화다.
 const numbers = (text) => text.split(',').map(Number);
+// 원시 바이트를 16진 문자열로 직렬화한다.
 const hex = (raw) => Buffer.from(raw).toString('hex');
 
 // 현재 풀/TYPE/내려놓기/목록을 공유하는 원본 격리 장면이다.

@@ -7,8 +7,11 @@ import { SceneMusic, SceneMusicState } from '../www/audio/scene-music.js';
 
 // fixture의 64비트 double 비트와 곡 이름을 손실 없이 옮긴다.
 function number(hex) { return Buffer.from(hex, 'hex').readDoubleBE(); }
+// double 값을 big endian 8바이트 16진 문자열로 바꾼다.
 function bits(value) { const data = Buffer.alloc(8); data.writeDoubleBE(value); return data.toString('hex'); }
+// 16진 문자열을 글자로 복원하며 '-' 는 빈 문자열이다.
 function text(hex) { return hex === '-' ? '' : Buffer.from(hex, 'hex').toString('latin1'); }
+// 글자를 16진 문자열로 바꾸며 빈 값은 '-' 로 쓴다.
 function hex(value) { return value ? Buffer.from(value, 'latin1').toString('hex') : '-'; }
 
 // 각 행은 새로운 음악·난수 수명과 원본에 입력한 장치 값만 사용한다.
@@ -57,6 +60,7 @@ test('장면 음악: 원본 10.78 독립 관측 전체 대조', () => {
     const fixture = fs.readFileSync(new URL('../../cpppj/tests/fixtures/scenemusic-x86.tsv', import.meta.url), 'utf8');
     const rows = fixture.split(/\r?\n/).filter((line) => line.startsWith('originals\t')).map((line) => line.split('\t'));
     assert.equal(rows.length, 3113);
+    // 관측 3113행의 대본을 실행해 결과를 대조한다.
     for (const row of rows) {
         const actual = run(row[2]);
         assert.deepEqual(actual, row.slice(3), row[2]);

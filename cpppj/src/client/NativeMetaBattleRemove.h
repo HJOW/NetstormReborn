@@ -3,6 +3,7 @@
 #include "client/ClientChallengeGlobals.h"
 
 namespace netstorm::client { // 전투 기록과 참가자 검사는 같은 진입 CS 물리를 유지한다.
+// 24h 전투 삭제 처리가 쓰는 로그와 삭제 콜백 묶음이다.
 struct NativeMetaBattleRemoveHooks {
     std::function<void(std::string_view)> log; // 수준9의 없는 전투 진단이다.
     std::function<void(std::uint32_t)> leave; //00419390의 현재 SID/높이12·지연30/kill1 Rig다.

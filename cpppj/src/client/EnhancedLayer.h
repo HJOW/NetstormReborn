@@ -23,6 +23,7 @@ struct EnhancedMap {
     const ColorMap* colors{};bool translated{}; // 색 변환표와, 화면 색을 변환하는지다.
 };
 
+// 8비트 화면과 나란히 두 배 크기 그림을 그려 합성하는 표시 전용 층이다.
 class EnhancedLayer {
 public:
     void Use(std::shared_ptr<EnhancedAssets> assets); // 묶음을 켜거나(nullptr이면) 끈다. 이전 그림은 버리고 다음 그리기부터 채운다.

@@ -6,6 +6,7 @@
 #include "o/RawSquidFinder.h"
 #include "o/SquidReward.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortObjectLoadState, FortObjectLoadHooks, RawFortObjectLoad 형식이 있다.
 namespace netstorm::o {
 struct FortObjectStreamHooks; // 실제 현재 MemStream/변환표와 큰 하위 수명을 공급한다.
 // 객체/상위 로더가 매 분기에서 다시 읽는 원본 전역이다. 미션 기본 소유자는 Load의 Template 칸으로 전달한다.

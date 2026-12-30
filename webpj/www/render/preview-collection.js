@@ -20,8 +20,11 @@ const SPOT_BIAS = (() => {
     view.setUint32(0, 0x3f7ff972, true);
     return view.getFloat32(0, true);
 })();
+// SP 표시 상태 판정에 쓰는 기준값(7000.0)이다.
 const SP_THRESHOLD = 7000.0;
+// 표면 레이어를 구분하는 원본 값이다.
 const SURFACE = 4;
+// 섬 여부를 나타내는 원본 플래그 비트(0x400000)이다.
 const ISLAND = 0x400000;
 // 항목 안의 바이트 위치와 종류 번호이다. (2026-11-13 WB04-E386)
 const X = 0;

@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: BadgesStop, BadgesDevices.
 namespace {
 constexpr std::uint32_t kBadgesBufferA=0x12008000U,kBadgesBufferB=0x12009000U; // 최초 PE 격리 입력의 두 살아 있는 할당 주소다.
 constexpr std::uint32_t kBadgesManager11=0x12000100U,kBadgesManager22=0x12000200U; // raw Template에 저장하는 실제 가상 manager 포인터다.

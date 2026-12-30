@@ -4,6 +4,7 @@
 #include "client/Renderer.h"
 #include "o/RawRenderCollection.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DrawGroupView, DrawCollectionHooks, DrawCollectionRequest 등 형식이 있다.
 namespace netstorm::client {
 // 원본 공통 작업 배열은 16바이트 표시 항목 5,000개다.
 inline constexpr std::int32_t kDrawSubmissionCapacity=5000;
@@ -17,7 +18,7 @@ struct DrawGroupView {
     // count: 현재 항목 또는 실행 횟수.
     const std::int32_t* count{};
 };
-// 수집 순서는 UI→건설 표시→묶음→일반 자산/효과→미리보기다. 빈 콜백은 아직 연결하지 않은 수집기다.
+// 수집 순서는 UI→건설 표시→묶음→일반 자산/효과→미리보기다. 빈 콜백은 연결하지 않은 수집기다.
 // 일반 수집기는 넘긴 span/limit 안에만 쓰고 실제 기록 수를 반환해야 한다.
 struct DrawCollectionHooks {
     // ui: UI 출력 항목을 수집하거나 그리는 콜백.

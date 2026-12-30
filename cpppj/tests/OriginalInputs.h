@@ -11,6 +11,7 @@
 #include <system_error>
 #include <utility>
 
+// 시험들이 함께 쓰는 도우미의 네임스페이스다. 이 파일에는 SkipTest 형식이 있다.
 namespace netstorm::test {
 
 // 필요한 원본 자료가 없어 시험을 건너뛸 때 던진다. 시험 본문의 std::exception 처리에 실패로 잡히지 않도록 상속하지 않는다.

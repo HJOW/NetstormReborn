@@ -20,14 +20,18 @@ async function openKnowledge(page) {
   const rows = await page.evaluate(() => { const list = window.netstorm._mainMenu.popup.levels[0].list, bounds = list.bounds(); return list.items.map((item, index) => ({ label: item.label, x: bounds.left + 20, y: list.y + list.offsets[index] + list.heights[index] / 2 })); });
   await clickAt(page, rows[1].x, rows[1].y); await page.waitForFunction(() => window.netstorm._mainMenu.dialog?.cards?.().length > 0); return rows.map((row) => row.label);
 }
+// 지식 창의 카드마다 타입, 이름, 활성 여부, 화면 영역을 읽어 온다.
 const cards = (page) => page.evaluate(() => window.netstorm._mainMenu.dialog?.cards?.().map(({ type, name, enabled, bounds }) => ({ type, name, enabled, bounds })) ?? null);
+// 현재 대화상자의 클래스 이름을 읽어 온다.
 const dialogKind = (page) => page.evaluate(() => window.netstorm._mainMenu.dialog?.constructor.name ?? null);
 
+// 언어·화면비 세 조합마다 지식 창 검사를 만든다.
 for (const [language, aspect, width, height, label] of [['english', '4:3', 1024, 768, 'Knowledge'], ['korean', '16:9', 1280, 720, '지식'], ['japanese', '16:10', 1280, 800, '知識']]) {
   test(`${language} ${aspect}: 모든 유닛이 활성이고 도움말로 갔다가 돌아온다`, async ({ page }) => {
     const errors = await start(page, { language, aspect, width, height });
     expect((await openKnowledge(page))[1]).toBe(label); const opened = await cards(page), size = await page.evaluate(() => [window.netstorm._mainMenu.width, window.netstorm._mainMenu.height]);
     expect(opened).toHaveLength(25); expect(opened.every((card) => card.enabled)).toBe(true); expect(new Set(opened.map((card) => card.type)).size).toBe(25);
+    // 모든 카드의 영역이 화면 안에 있는지 확인한다.
     for (const { bounds } of opened) { expect(bounds.left).toBeGreaterThanOrEqual(0); expect(bounds.top).toBeGreaterThanOrEqual(0); expect(bounds.right).toBeLessThanOrEqual(size[0]); expect(bounds.bottom).toBeLessThanOrEqual(size[1]); }
     await page.mouse.move(5, 5); await page.waitForTimeout(200); await page.screenshot({ path: `test-results/main-knowledge-${language}.png` });
     const { bounds } = opened[3]; await clickAt(page, (bounds.left + bounds.right) / 2, (bounds.top + bounds.bottom) / 2); expect(await dialogKind(page)).toBe('HelpWindow');
@@ -40,6 +44,7 @@ for (const [language, aspect, width, height, label] of [['english', '4:3', 1024,
 
 test('지식 창이 떠 있으면 뒤의 메뉴 버튼은 눌리지 않고, F1 은 일반 도움말로 바꾼다', async ({ page }) => {
   const errors = await start(page); const spots = await page.evaluate(() => window.netstorm._mainMenu.buttons.map((button) => { const rect = button.bounds(); return [(rect.left + rect.right) / 2, (rect.top + rect.bottom) / 2]; }));
+  // 뒤의 메뉴 버튼 위치를 하나씩 눌러 메뉴가 열리지 않는지 확인한다.
   for (const spot of spots) { await openKnowledge(page); await clickAt(page, ...spot); expect([null, 'HelpWindow']).toContain(await dialogKind(page)); expect(await page.evaluate(() => Boolean(window.netstorm._mainMenu.popup))).toBe(false); await page.evaluate(() => window.netstorm._mainMenu.setDialog(null)); }
   await openKnowledge(page); await page.keyboard.press('F1'); expect(await dialogKind(page)).toBe('HelpWindow'); expect(errors).toEqual([]);
 });

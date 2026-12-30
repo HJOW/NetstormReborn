@@ -2,6 +2,7 @@
 #include "ConstructionSupport.h"
 #include "o/RawConstructionPlace.h"
 
+// 이 파일 안에서만 쓰는 도우미다: PlaceScene, LiveScene.
 namespace {
 using namespace netstorm::test::construction;
 // 판본별 독립 관찰 행 수다(10.78은 비용 처리 직접 호출을 포함한다).
@@ -48,6 +49,7 @@ struct PlaceScene {
     std::uint32_t money{}; // SP 저장소 읽기 경계가 돌려줄 잔액 비트 입력이다.
     // 풀 객체의 주소는 행 사이에 바뀌지 않는다. SP 저장소는 보상 모듈 생성 조건만 채우며 재생에서는 읽지 않는다.
     explicit PlaceScene(OriginalEdition edition):pool(edition,kCapacity,false),types(edition==OriginalEdition::Patch1078 ? 188 : 171),
+        // 판본별 타입 수로 풀과 타입·프레임 표를 만들고 SP 저장소를 준비한다.
         frames(types.size()),store(rng,[] { return 1U; }),patch(edition==OriginalEdition::Patch1078) {}
     // 한 타입의 레코드와 프레임 표, altar의 HP, 전역 입력을 실행기의 setup과 같게 준비한다.
     void Prepare(std::uint32_t type,std::uint32_t cost,std::uint32_t flags1,std::uint32_t flags2,std::uint32_t maxHp,std::uint32_t altarHp,
@@ -168,6 +170,7 @@ struct LiveScene {
     std::vector<std::string> log;
     // 한 칸 타입 하나(비용 250, 최대 HP 120, 기본 프레임 3)를 등록한다. 서버 풀이므로 SID를 직접 쓴다.
     explicit LiveScene(OriginalEdition edition):pool(edition,kCapacity,true),types(edition==OriginalEdition::Patch1078 ? 188 : 171),
+        // 서버 풀에 한 칸짜리 타입 하나와 플레이어 이름들을 등록해 실제 연결 검사 장면을 만든다.
         frames(types.size()),store(rng,[] { return 1U; }),patch(edition==OriginalEdition::Patch1078) {
         types[kTypePlain].cost=250.0F;types[kTypePlain].maxHitPoints=120;types[kTypePlain].flags1=kHasHp;frames[kTypePlain]={InputFrames(0),3};
         state.localPlayer=1;

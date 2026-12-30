@@ -25,6 +25,7 @@ const rows = (() => {
     const all = readRows(path.join(fixtures, 'sun-aviary-x86.tsv'));
     return all ? all.slice(1) : null;
 })();
+// 선 아비어리 통지의 원본 관측 행이다.
 const noticeRows = readRows(path.join(fixtures, 'sun-aviary-notice-x86.tsv'));
 
 // 두 부모/플라이어/종속 Form 입력의 실제 SID 와 native 관찰의 외부 가상 표 기록값이다. (2026-11-13 WB04-E353)
@@ -42,6 +43,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 원문과 같은 현재 입력만 준비하고 결과는 제품 몸체가 기록하게 하는 장면이다(cpppj AviaryScene). (2026-11-13 WB04-E353)
 class AviaryScene {
+    // 비행 프로세스 검사용 SID 풀과 타입·상세 표를 만들고 입력을 설치한다.
     constructor(kind, input) {
         this.kind = kind;
         this.pool = new SidPool(24000, { server: false });

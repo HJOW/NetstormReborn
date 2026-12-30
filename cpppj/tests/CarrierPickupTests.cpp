@@ -3,6 +3,7 @@
 #include "o/RawCarrierPickup.h"
 #include <iostream>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CarrierPickupScene.
 namespace {
 // 원문입력DWORD의비트를그대로읽는다.
 std::vector<std::uint32_t> PickupNumbers(std::string_view text) { std::vector<std::uint32_t> values;

@@ -5,6 +5,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSavedStateTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 세션 저장 쓰기·읽기 조립과 실제 소비자 경로 진입을 검증한다.
@@ -173,6 +174,7 @@ public sealed class HostSavedStateTests
     private static byte[] PlayerRecords9()
     {
         var records = new byte[9 * 180];
+        // 플레이어 9명의 기록에 플레이어별로 구별되는 값을 써 넣는다.
         for (int player = 0; player < 9; ++player)
         {
             System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(records.AsSpan(player * 180 + 0x2c), 0x1000u + (uint)player);

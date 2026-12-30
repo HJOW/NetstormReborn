@@ -4,11 +4,13 @@ using System.Drawing.Imaging;
 using System.Text.Json;
 using Netstorm.Assets;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 AnalysisFrameRateTests 형식이 있다.
 namespace Netstorm.AnalyzeManager.Tests;
 
 /// <summary>실제 게임 없이 FPS 설정·시간표·AVI·녹화 프로세스의 실패 경계를 검사한다.</summary>
 public sealed class AnalysisFrameRateTests : IDisposable
 {
+    /// <summary>이 시험이 임시 파일을 두는 고유한 임시 폴더 경로이다.</summary>
     private readonly string _root = Path.Combine(Path.GetTempPath(), "NetstormFrameRateTests", Guid.NewGuid().ToString("N"));
 
     /// <summary>복사만 가능한 가짜 원본과 설정을 만들고 실행 파일을 시작하지 않는다.</summary>

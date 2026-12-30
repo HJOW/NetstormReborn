@@ -5,6 +5,7 @@ using System.Buffers.Binary;
 using System.Text;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientMetaParticipantConstructTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 0x20 참가자 생성의 실제 장치 호출을 기록한다.

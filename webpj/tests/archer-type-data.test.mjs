@@ -38,10 +38,13 @@ function projection(definition, prefix) {
     if (prefix) return [metadata, '-', '-'];
     // 실제 4바이트 코드 배열 전체를 그대로 비교한다.
     let codes = '';
+    // 방향 코드마다 방향·변형·클러스터 번호·플래그 4바이트를 hex 로 이어 붙인다.
     for (const code of table.codes) codes += Buffer.from([code.side, code.variant, definition.clusters[table.codes.indexOf(code)].code.number, code.flags]).toString('hex');
     // first 배열 16개 뒤 count 배열 16개를 원본 순서로 비교한다.
     const runs = [];
+    // first 배열을 먼저, count 배열을 나중에 읽도록 두 종류를 차례로 돈다.
     for (const first of [true, false]) {
+        // 방향 글자 A부터 P까지의 구간 값을 현재 종류에 맞춰 모은다.
         for (let letter = 0x41; letter <= 0x50; letter += 1) {
             const run = table.run(letter);
             runs.push(first ? run.first >>> 0 : run.count >>> 0);

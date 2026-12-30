@@ -21,6 +21,7 @@ public sealed class RawSmokeEffectTests
     /// <summary>double 비트다.</summary>
     private static double D(byte[] bytes, int at) => BitConverter.UInt64BitsToDouble(BinaryPrimitives.ReadUInt64LittleEndian(bytes.AsSpan(at, 8)));
     /// <summary>DWORD를 바이트 목록에 붙인다.</summary>
+    // DWORD의 4바이트를 낮은 자리부터 목록에 붙인다.
     private static void Put(List<byte> bytes, uint value) { for (int index = 0; index < 4; index++) bytes.Add((byte)(value >> (index * 8))); }
     /// <summary>float 비트를 붙인다.</summary>
     private static void PutF(List<byte> bytes, float value) => Put(bytes, BitConverter.SingleToUInt32Bits(value));
@@ -90,7 +91,9 @@ public sealed class RawSmokeEffectTests
         });
         var frame = new RawSmokeFrame(pool, random, state, palette, new SmokeFrameHooks
         {
+            // 무효화 사각형의 네 좌표와 0을 기록한다.
             Invalidate = rect => { foreach (int value in new[] { rect.Left, rect.Top, rect.Right, rect.Bottom, 0 }) Put(dirty, (uint)value); },
+            // 선의 양 끝 좌표와 색을 기록한다.
             Line = line => { foreach (uint value in new[] { (uint)line.X1, (uint)line.Y1, (uint)line.X2, (uint)line.Y2, line.Color }) Put(lines, value); },
             Kill = flags => events.Add($"K:{flags}"),
         });
@@ -110,6 +113,7 @@ public sealed class RawSmokeEffectTests
             if (kind == "spawn") frame.Emit(fields, -7.75f, 31.125f, 100); else frame.Step(fields);
             frame.Draw(fields);
         }
+        // 팔레트 색 개수와 색 값들을 바이트 목록에 담는다.
         var colorBytes = new List<byte>(); Put(colorBytes, (uint)palette.Count); foreach (uint value in colors) Put(colorBytes, value);
         var result = new List<string> { FieldsHex(fields), ParticleHex(fields.Particles), Hex(colorBytes), random.State().ToString(), Hex(dirty), Hex(lines) };
         if (constructed)

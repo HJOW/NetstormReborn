@@ -22,6 +22,7 @@ const CASES = [
   { count: 6, diff: 2, ally: [1, 0, 1, 0, 1, 0, 0] }, { count: 7, diff: 3, ally: [0, 0, 0, 0, 0, 0, 0] },
 ];
 
+// AI 수·난이도·동맹 조합마다 장시간 검사를 만든다.
 for (const [index, item] of CASES.entries()) {
   test(`스커미시 장시간: AI ${item.count}명 난이도 ${item.diff} 동맹 ${item.ally.join('')}`, async ({ page }) => {
     test.skip(!(SECONDS > 0), 'NETSTORM_LONG_SECONDS 를 설정한 실행에서만 돈다');
@@ -30,6 +31,7 @@ for (const [index, item] of CASES.entries()) {
     const errors = []; page.on('pageerror', (error) => errors.push(error.stack ?? error.message));
     page.on('console', (message) => { if (message.type() === 'error' && !message.text().includes('Islandlist.cpp:676 bcr.isValid()')) errors.push(message.text()); });
     const values = { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0, skirmishAiCount: item.count };
+    // AI 소유자 2부터 8까지의 난이도와 동맹 설정을 채운다.
     for (let owner = 2; owner <= 8; owner += 1) { values[`skirmishAi${owner}Diff`] = item.diff; values[`skirmishAi${owner}Ally`] = item.ally[owner - 2]; }
     await page.addInitScript((settings) => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: settings })), values);
     await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/?aspect=4:3');

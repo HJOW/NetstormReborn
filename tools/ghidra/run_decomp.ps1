@@ -87,6 +87,7 @@ foreach ($dir in @($ProjectDir, $OutDir)) {
 # Ghidra 설정과 캐시도 Git 제외 경로에 두어 사용자 프로필의 쓰기 권한에 의존하지 않는다.
 $SettingsDir = Join-Path $Root 'extracted\ghidra-settings'
 $CacheDir = Join-Path $Root 'extracted\ghidra-cache'
+# Ghidra의 설정과 캐시 폴더가 없으면 만든다.
 foreach ($dir in @($SettingsDir, $CacheDir)) {
     if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
 }

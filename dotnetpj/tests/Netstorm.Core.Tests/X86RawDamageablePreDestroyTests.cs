@@ -2,6 +2,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawDamageablePreDestroyTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -331,6 +332,7 @@ public sealed class X86RawDamageablePreDestroyTests
             else new RawCarrierPreDestroy(scene.Pool, scene.FinderState, RawDamageablePreDestroy.MakeDamageablePreDestroyHooks(scene.Pool, body, new() { DependentFound = () => scene.Events.Add("T") })).PreDestroy(Source, flags);
             Assert.Equal(row[14], scene.Globals()); Assert.Equal(row[15], scene.EventText()); int bytes = edition == OriginalEdition.Patch1078 ? 50 : 36; Assert.Equal(row[16], scene.Slots(bytes)); Assert.Equal(native ? 0 : row[1] == "D" ? 1 : 2, scene.Validations);
             // CD원본36BYTE밖의.NET14BYTE입력도별도로보존한다.
+            // 36바이트 슬롯 밖의 영역이 원래 값 0xAB 그대로인지 확인한다.
             if (bytes < 50) foreach (int sid in SlotIds) Assert.All(scene.Pool.Slot(sid)[bytes..].ToArray(), value => Assert.Equal((byte)0xab, value));
             return true;
         });

@@ -2,6 +2,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>지면을 잃은 운반체의 낙하를 같은 월드의 풀·Player·프로세스에 잇는다.</summary>
@@ -33,6 +34,7 @@ public sealed partial class HostSession
                 {
                     // mask 없이 내용물 TYPE이 같은 첫 Form을 고른다.
                     var finder = new RawContainedFinder(Pool, finderState);
+                    // 부모가 담은 객체 중 TYPE이 kind인 첫 Form을 찾아 돌려준다.
                     for (int form = finder.Begin(parent); form != 0; form = finder.Next())
                         if (System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(Pool.Slot(form)[18..]) == kind) return form;
                     return 0;

@@ -74,6 +74,7 @@ public:
     std::span<const std::uint32_t> Cells(std::string_view path,std::size_t count);
 private:
     struct Gif { std::string source,palette,output,sha256; }; // 원본·팔레트·출력 경로와 원본 해시다.
+    // 검사를 마친 묶음 자료를 받아 객체를 만드는 비공개 생성자이다.
     EnhancedAssets(std::filesystem::path directory,Source source,std::map<std::string,Gif> gifs,std::unique_ptr<EnhancedShapes> shapes);
     const Gif* Find(const std::string& key) const; // 목록에 있고 현재 원본과 해시가 같은 GIF만 돌려준다.
     std::filesystem::path directory_;Source source_;std::map<std::string,Gif> gifs_;std::unique_ptr<EnhancedShapes> shapes_; // 묶음 자료다.

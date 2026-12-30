@@ -12,6 +12,7 @@ function need(callback) { if (typeof callback !== 'function') throw new Error('�
 export class RawUserHighlight {
     // 같은 장기 선택/마우스 전역과 선택된 외부 소비자다.
     #state; #hooks;
+    // 강조 모드에 필요한 장기 전역과 외부 소비자를 받아 보관한다.
     constructor(state, hooks) { this.#state = state; this.#hooks = hooks; }
 
     // 004d5480: 마우스 TYPE 만 0 으로 쓰며 강조 모드/선택/화면 좌표는 보존한다.

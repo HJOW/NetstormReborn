@@ -3,6 +3,7 @@ using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 DrawSortNativeTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>표시 정렬의 전체 16바이트 항목 순서를 독립 원본 CRT 관측과 대조한다.</summary>

@@ -4,6 +4,7 @@
 #include "client/StoneButtonGump.h"
 #include "client/GumpBackgroundDraw.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ScrollGumpArrowNode, ScrollGumpWidgetState, ScrollGumpWidgetHooks 등 형식이 있다.
 namespace netstorm::client {
 // 원본 StoneButton 파생 +170 방향이다. 버튼/배경/글자 문맥과 동일 객체를 공유한다.
 struct ScrollGumpArrowNode: StoneButtonGumpNode { /* direction: 방향이나 회전을 선택하는 값. */ std::uint32_t direction{}; };
@@ -61,11 +62,15 @@ public:
 private:
     // null/미등록/다른 기본 저장소를 실제 도달 시 거부한다. 전체 파생 필드를 임의로 초기화하지 않는다.
     ScrollGumpNode& Node(std::uint32_t token) const;
+    // token에 해당하는 화살표 단추 노드를 돌려준다.
     ScrollGumpArrowNode& Arrow(std::uint32_t token) const;
+    // token에 해당하는 손잡이 노드를 돌려준다.
     ScrollGumpThumbNode& Thumb(std::uint32_t token) const;
+    // token에 해당하는 기본 Gump 생성 노드를 돌려준다.
     GumpCreateNode& Base(std::uint32_t token) const;
     // 원본 할당 실패는 생성자를 생략해 0을 반환한다. 성공 시 같은 공통 표에 등록한다.
     std::uint32_t NewArrow(std::int32_t width,std::int32_t height,std::uint32_t direction,std::uint32_t type,std::uint32_t frame) const;
+    // 지정 크기와 그림으로 Slider 손잡이를 만들어 토큰을 돌려주며 실패하면 0이다.
     std::uint32_t NewThumb(std::int32_t width,std::int32_t height,std::uint32_t type,std::uint32_t frame) const;
     // 처음 세 자식 부착은 부모 token/mode 0이다. 호출 직전의 현재 자식 토큰은 Construct가 공급한다.
     void Attach(std::uint32_t token,float x,float y,std::uint32_t parent) const;

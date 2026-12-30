@@ -39,6 +39,7 @@ test('배치 좌표 조회: 유닛(윈드 타워)을 집은 상태에서 돌려�
         const before = stateDigest(s), result = findPlacementCandidates(s.app, { radius: 8, limit: 10 });
         assert.deepEqual(stateDigest(s), before, '조회 전후 게임 상태');
         assert.equal(result.holding, true); assert.equal(result.type, 142); assert.ok(result.candidates.length > 0);
+        // 조회된 후보 좌표마다 커서를 옮겨 실제 배치 판정이 허용인지 확인한다.
         for (const candidate of result.candidates) { s.cursor.update(candidate.x, candidate.y); assert.equal(s.drop.legal, 1, `후보 ${candidate.cellX},${candidate.cellY}`); }
         const packet = placeAt(s, result.candidates.at(-1)); assert.equal(packet[4], 142);
     } finally { s.world.dispose(); }

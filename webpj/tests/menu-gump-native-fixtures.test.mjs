@@ -13,24 +13,30 @@ const TOKENS = [0x18000010, 0x18001010, 0x18002010];
 const FIELD_OFFSETS = [0, 4, 56, 60, 64, 68, 72, 184, 368, 372, 376, ...Array.from({ length: 40 }, (_, index) => 380 + index * 4), 544, 548, 2952, 2956];
 // float32/DWORD 변환의 공용 보기이다.
 const f32 = new Float32Array(1); const u32 = new Uint32Array(f32.buffer);
+// float 비트 보기 도우미로, float 값과 32비트 패턴을 서로 바꾼다.
 const bitsOf = (value) => { f32[0] = value; return u32[0]; }; const floatOf = (bits) => { u32[0] = bits >>> 0; return f32[0]; };
+// 문자열로 적힌 정수(음수 포함)를 32비트 부호 없는 수로 바꿔 돌려준다.
 const number = (text) => Number(BigInt.asUintN(32, BigInt(text)));
 // 16진 문자열을 바이트/DWORD 열로 바꾼다.
 const unhex = (text) => Uint8Array.from(Buffer.from(text, 'hex'));
 
 // 한 행의 메뉴 장면이다: 세 노드·메뉴 표·idle 표·등록 루트·콜백 응답·호출 기록.
 class MenuScene {
+    // 관측 행의 노드·메뉴 상태·콜백 응답을 읽어 실행할 메뉴 장면을 만든다.
     constructor(row) {
         this.create = new GumpCreateState(); this.state = new MenuGumpState(); this.lifetimeState = new GumpLifetimeState(); this.nodes = new Map(TOKENS.map((token) => [token, new MenuGumpNode()]));
         this.responses = []; this.calls = '';
         this.readNodes(row[3]); this.readState(row[4]);
+        // 콜백 응답 목록이 있으면 항목마다 종류·토큰·대상·offset·값으로 분해해 저장한다.
         if (row[5] !== '-') for (const text of row[5].split(';')) { const parts = text.split(','); this.responses.push({ kind: parts[0], token: number(parts[1]), target: number(parts[2]), offset: number(parts[3]), value: number(parts[4]) }); }
         this.build();
     }
+    // 토큰에 해당하는 메뉴 노드를 돌려주며 없으면 null이다.
     find(token) { return this.nodes.get(token) ?? null; }
     // 입력의 압축 DWORD 바이트를 55DWORD 로 풀어 각 노드에 쓴다(원문 offset 의 의미 필드만).
     readNodes(text) {
         const input = text.split(';');
+        // 토큰별 압축 바이트를 DWORD 열로 풀어 각 노드에 써 넣는다.
         for (const [index, token] of TOKENS.entries()) {
             const packed = unhex(input[index]); assert.equal(packed.length, FIELD_OFFSETS.length * 4); const view = new DataView(packed.buffer);
             const words = FIELD_OFFSETS.map((_, i) => view.getUint32(i * 4, true)); this.writeWords(this.nodes.get(token), words);
@@ -41,6 +47,7 @@ class MenuScene {
         const setFloat = (field, bits) => { node[field] = floatOf(bits); node.floatBits[field] = bits >>> 0; };
         node.vtable = w[0]; node.flags = w[1]; setFloat('scale', w[2]); setFloat('baseWidth', w[3]); setFloat('baseHeight', w[4]); setFloat('width', w[5]); setFloat('height', w[6]);
         node.expanding = w[7]; node.itemWidth = floatOf(w[8]); node.targetWidth = floatOf(w[9]); node.targetHeight = floatOf(w[10]);
+        // 입력 DWORD 의 색인 11부터 40개를 항목 offset 칸에 비트 그대로 복사한다.
         const offsets = new Uint32Array(node.offsets.buffer, node.offsets.byteOffset, node.offsets.length); for (let i = 0; i < 40; i += 1) offsets[i] = w[11 + i];
         node.menuFlags = w[51]; node.itemCount = w[52]; node.fancy = w[53]; node.title = w[54];
     }
@@ -67,6 +74,7 @@ class MenuScene {
     // 콜백 직전 상태를 남긴 뒤 명시 응답만 적용한다(원본 응답 입력은 필드 쓰기뿐).
     respond(kind, token, args = []) {
         this.calls += `${this.calls ? '|' : ''}${kind},${token}${args.map((value) => `,${value >>> 0}`).join('')}@${this.nodesText()}@${this.stateText()}`;
+        // 이번 콜백의 종류와 토큰에 맞는 응답만 골라 메뉴 색인이나 노드 필드를 바꾼다.
         for (const response of this.responses) {
             if (response.kind !== kind || response.token !== token) continue;
             if (!response.target) { this.state.index = response.value; continue; }
@@ -79,6 +87,7 @@ class MenuScene {
             }
         }
     }
+    // 메뉴 처리기와 콜백을 기록하는 훅을 장면 저장소에 연결해 조립한다.
     build() {
         this.lifetime = new GumpLifetime(this.create, this.lifetimeState, { node: (token) => this.find(token) });
         const r = (kind) => (token, ...rest) => this.respond(kind, token, rest);
@@ -93,6 +102,7 @@ class MenuScene {
     // 저장한 action 을 구현에 전달하고 실제 반환값만 기록한다.
     execute(text) {
         const result = [];
+        // 입력 동작을 차례로 해석해 메뉴 함수를 실행하고 결과를 모은다.
         for (const action of text.split(';')) {
             const parts = action.split(','); const op = parts[0]; let value = '-'; const arg = (i) => number(parts[i]);
             if (op === 'Width') this.menu.setWidth(TOKENS[0], floatOf(arg(1)));
@@ -117,6 +127,7 @@ test('MenuGump 원본 10.78 154행: 입력 노드·콜백 재조회·크기/프�
     const all = fs.readFileSync(new URL('../../cpppj/tests/fixtures/menugump-x86.tsv', import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('edition\t')).map((line) => line.split('\t'));
     const table = all.filter((row) => row[0] === 'originals'); const failures = [];
     assert.equal(table.length, 154); assert.equal(all.length, 308);
+    // originals 관측 행마다 장면을 실행해 노드·상태·호출 기록의 불일치를 모은다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 10, `행 ${index}`);
         const scene = new MenuScene(row); const result = scene.execute(row[2]); const problems = [];

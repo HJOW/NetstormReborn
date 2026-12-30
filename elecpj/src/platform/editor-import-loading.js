@@ -4,7 +4,9 @@
 function holdInput(view) {
     const events = ['pointerdown', 'pointerup', 'pointermove', 'contextmenu', 'keydown', 'keyup', 'keypress', 'wheel', 'beforeinput', 'input', 'compositionstart', 'compositionupdate', 'compositionend'];
     const block = (event) => { event.preventDefault(); event.stopImmediatePropagation(); };
+    // 이관 중 입력 사건을 가로채는 처리기를 모두 등록한다.
     for (const name of events) view.addEventListener(name, block, { capture: true, passive: false });
+    // 등록한 입력 차단 처리기를 모두 해제한다.
     return () => { for (const name of events) view.removeEventListener(name, block, true); };
 }
 
@@ -36,6 +38,7 @@ export async function runEditorImport(app, host, request) {
     try {
         await present(0);
         let result = await host.editorCatalog.startImport(request);
+        // 이관이 끝날 때까지 진행률을 그리며 한 단계씩 진행한다.
         while (!result.done) {
             if (!Number.isSafeInteger(result.completed) || !Number.isSafeInteger(result.total) || result.total < 1 || result.completed < 1 || result.completed > result.total) throw new Error('편집 이관 진행 응답 범위가 올바르지 않습니다.');
             await present(Math.floor(result.completed * 100 / result.total)); result = await host.editorCatalog.stepImport();

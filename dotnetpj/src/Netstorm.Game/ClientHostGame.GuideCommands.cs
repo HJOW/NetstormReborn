@@ -6,6 +6,7 @@ using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ClientHostGame 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // Guide Begin의 실제 Game 분배 부모다. 2026-12-07 H-1f3b1에서 추가됐다.
@@ -34,7 +35,6 @@ public sealed partial class ClientHostGame
     /// <c>GuideMissionOwner</c>가 이미 고정하므로 여기서는 실제 장치만 공급한다.
     /// 메뉴 토큰 Kill(<c>BeginMission</c> 1032~1037행)은 DN 대응이 없다. DN 메인 메뉴는 미션 세션 동안
     /// <c>IsMissionActive</c>로 숨으며(R5-4c1) 대화창은 Gump가 아닌 HTML 창이라 원문의 dialogsClear 차단 사유가 해당하지 않는다.
-    /// 토큰 Kill이 필요해지면 메뉴 UI(H-1g)에서 잇는다. 비튜토리얼 즉시 개시(Compose/PresentScene/Post)는 Start(H-1f3b3b)에서 잇는다.
     /// </remarks>
     public void BindNativeGuideCommands()
     {
@@ -91,7 +91,6 @@ public sealed partial class ClientHostGame
         // 원문 매 프레임의 Guide 현재 조회·대기 관문·단계 반복을 같은 순서로 잇는다.
         // 근거: cpppj `UberGump.cpp` 523~547행의 guideHooks(current·pending·dialogsClear·stage·postpone·release·invalidStage)와
         // `RawMissionGuide.Run`의 진행(현재→Flags&8 반납→대기 관문→Flags&1 전진→단계→6 종료) 순서다.
-        // 월드 접속 중 대기는 월드 설치(H-3)와 토큰 귀속을 함께 잇는다. 비튜토리얼 즉시 개시와 Start 몸체는 H-1f3b3b에서 잇는다.
         _nativeGuideStages = new RawMissionGuide(OriginalEdition.Patch1078, new MissionGuideHooks
         {
             Current = () =>

@@ -3,6 +3,7 @@
 #include "o/RawNuggetReplenish.h"
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Words, Effects.
 namespace {
 // DWORD 비트/전역을 원문과 같은 순서로 기록한다.
 std::string Words(std::span<const std::uint32_t> values,char separator=',') {

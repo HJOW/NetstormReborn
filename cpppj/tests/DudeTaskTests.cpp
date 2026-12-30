@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: TaskScene.
 namespace {
 // 독립 원본 출력은 저장한 fixture에서 읽으며 입력 계산에 사용하지 않는다.
 const std::vector<std::vector<std::string>>& TaskRows() {

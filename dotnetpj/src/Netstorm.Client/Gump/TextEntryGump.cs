@@ -298,6 +298,7 @@ public sealed class TextEntryGump
             }
             // 현재 버퍼를 매번 다시 읽으므로 Insert 재할당 뒤의 오래된 뷰를 보유하지 않는다
             int Previous(int at) => extended ? DisplayTextInput.PreviousDisplayText(Buffer(token).Text(), Math.Max(0, at)) : unchecked(at - 1);
+            // at 위치의 다음 글자 위치를 확장 글자 경계에 맞춰 돌려준다.
             int Next(int at) => extended ? DisplayTextInput.NextDisplayText(Buffer(token).Text(), Math.Max(0, at)) : unchecked(at + 1);
             result = 1; bool notify = true;
             switch (key)

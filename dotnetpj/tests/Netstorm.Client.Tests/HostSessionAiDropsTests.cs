@@ -7,6 +7,7 @@ using Netstorm.Core.Display;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionAiDropsTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R6-live2 배치 본체 결선을 검사하는 클래스다.
@@ -95,6 +96,7 @@ public sealed class HostSessionAiDropsTests
     {
         (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
         uint zeroType = 0u;
+        // 점유 크기가 0x0인 타입 번호를 찾는다.
         for (uint candidate = 0; candidate < (uint)types.Count; candidate++)
         {
             if (types[(int)candidate].FootX == 0 && types[(int)candidate].FootY == 0)
@@ -118,6 +120,7 @@ public sealed class HostSessionAiDropsTests
         (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
         uint brain = PrepareBrain(session, 1);
         uint supplyType = 0u;
+        // 점유 크기가 0x0인 타입 번호를 찾는다.
         for (uint candidate = 0; candidate < (uint)types.Count; candidate++)
         {
             if ((types[(int)candidate].Flags2 & 0x800u) != 0)
@@ -163,6 +166,7 @@ public sealed class HostSessionAiDropsTests
         session.MissionPlayer.PlayerKnown = 1u;
         session.MissionPlayer.BattleOwner = 1u;
         uint supplyType = 0u;
+        // 점유 크기가 0x0인 타입 번호를 찾는다.
         for (uint candidate = 0; candidate < (uint)types.Count; candidate++)
         {
             if ((types[(int)candidate].Flags2 & 0x800u) != 0)
@@ -211,6 +215,7 @@ public sealed class HostSessionAiDropsTests
         Put(session.AiBrainMemory.Bytes(brain), 0x260, 1u);
         Put(session.AiBrainMemory.Bytes(brain), 0x2d8, 1000000u); // 자금 관문을 지나 배치 갈래에 닿게 한다(2.474).
         uint safeType = 0u;
+        // 배치를 막는 Flags2 비트가 없는 첫 타입 번호를 찾는다.
         for (uint candidate = 1; candidate < (uint)types.Count; candidate++)
         {
             if ((types[(int)candidate].Flags2 & 0x74A00u) == 0)
@@ -318,6 +323,7 @@ public sealed class HostSessionAiDropsTests
     private static int CountDryMarkers(HostSession session)
     {
         int found = 0;
+        // 객체 풀을 훑어 소유 값 93인 104번 타입 표식의 수를 센다.
         for (int sid = 1; sid < session.Pool.Capacity; sid++)
         {
             ReadOnlySpan<byte> raw = session.Pool.Slot(sid);
@@ -335,7 +341,7 @@ public sealed class HostSessionAiDropsTests
     /// <remarks>2026-12-13 2.042에서 R4-4 잔여 연결 가짜 표식 월드 수명 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2992~2993행의 탐색·가짜 조립이다.
     /// 디버그 29와 무관한 Mark 직접 호출이 생성·WORD·Pop을 거쳐 풀에 표식을 남김을 고정한다.
-    /// 삭제는 실제 가상 삭제 분배가 필요하므로 적재 장면 검사에서 잇는다.</remarks>
+    /// 삭제는 실제 가상 삭제 분배가 필요하므로 이 검사에서 다루지 않는다.</remarks>
     [Fact]
     public void FakeDryMarkCreatesPopsAndWordsMarker()
     {
@@ -360,6 +366,7 @@ public sealed class HostSessionAiDropsTests
         Put(session.AiBrainMemory.Bytes(brain), 0x260, 1u);
         Put(session.AiBrainMemory.Bytes(brain), 0x2d8, 1000000u); // 자금 관문을 지나 배치 갈래에 닿게 한다(2.474).
         uint safeType = 0u;
+        // 배치를 막는 Flags2 비트가 없는 첫 타입 번호를 찾는다.
         for (uint candidate = 1; candidate < (uint)types.Count; candidate++)
         {
             if ((types[(int)candidate].Flags2 & 0x74A00u) == 0)
@@ -374,7 +381,7 @@ public sealed class HostSessionAiDropsTests
         Assert.Equal("AI 배치 송신 미연결(R11)", error.Message);
     }
 
-    /// <summary>비서버 권한의 전개는 로컬 예측 갈래에 닿는다. 단일 미션 서버 권한에서는 도달 불가이므로 R11에서 잇는다.</summary>
+    /// <summary>비서버 권한의 전개는 로컬 예측 갈래에 닿는다. 단일 미션 서버 권한에서는 도달하지 않는다.</summary>
     /// <remarks>2026-12-13 R6-G3 tick 부착 선행 재판정용으로 추가했다.
     /// 근거: cpppj <c>src/o/RawAiDeployment.cpp</c> 64행의 비서버 갈래와 RawCampaignSession.cpp 2889행의 localPlace(0x4433b0 커서) 조립이다.
     /// 단위 장면은 커서 로컬 건설이 미설치이므로 로컬문 앞에서 멈추며, 요청 본문에는 닿지 않는다.</remarks>
@@ -391,6 +398,7 @@ public sealed class HostSessionAiDropsTests
         int technology = EmptySlot(session, 0);
         Put(session.PlayerRecords, 1 * 180 + 0x9c, (uint)technology);
         uint safeType = 0u;
+        // 배치를 막는 Flags2 비트가 없는 첫 타입 번호를 찾는다.
         for (uint candidate = 1; candidate < (uint)types.Count; candidate++)
         {
             if ((types[(int)candidate].Flags2 & 0x74A00u) == 0)

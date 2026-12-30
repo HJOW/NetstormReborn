@@ -2,17 +2,24 @@ using Netstorm.Client.Gump;
 using Netstorm.Core.Original;
 using System.Text;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 TellMapMenusTests, Device, PagingDevice 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>Tell 맵 목록의 독립 원본 관측과 실제 캐시 조립을 검증한다.</summary>
 public sealed class TellMapMenusTests
 {
+    /// <summary>지도 메뉴 시험에서 장치 상태와 호출 기록을 담는다.</summary>
     private sealed class Device
     {
+        /// <summary>현재 메뉴 열 수와 다시 그리기 필요 표시다.</summary>
         public uint Menus, Dirty;
+        /// <summary>선택한 파일 지정 키와 도중에 일으킬 변경의 이름이다.</summary>
         public string Key = "", Mutation = "";
+        /// <summary>목록 항목 수, 열 시작 횟수, 추가한 행 수다.</summary>
         public int Count, Begins, Rows;
+        /// <summary>장치 호출 순서를 적는 기록이다.</summary>
         public List<string> Trace { get; } = [];
+        /// <summary>상태를 바꾸고 기록하는 지도 메뉴 장치를 만든다.</summary>
         public TellMapMenuHooks Hooks() => new()
         {
             BeginVertical = flags => { Trace.Add("begin:" + flags); if (Begins++ == 0 && Mutation == "begin-menus") Menus = 5; },
@@ -22,11 +29,13 @@ public sealed class TellMapMenusTests
         };
     }
 
+    /// <summary>지도 메뉴의 열 구성과 상태 갱신이 원본 x86 관측과 같은지 검사한다.</summary>
     [Fact]
     public void MatchesNativeMenuColumnsAndCurrentState()
     {
         string path = Path.Combine(AppContext.BaseDirectory, "X86", "tell-map-menus-x86.tsv");
         string[] rows = File.ReadAllLines(path).Where(x => x.Length != 0 && x[0] != '#').ToArray(); Assert.True(rows.Length >= 80);
+        // 관측 표의 행마다 상태를 꾸며 메뉴 항목 추가를 실행한다.
         foreach (string row in rows)
         {
             string[] col = row.Split('\t'); Assert.Equal(13, col.Length);
@@ -37,6 +46,7 @@ public sealed class TellMapMenusTests
         }
     }
 
+    /// <summary>현재 목록 캐시와 요새 읽기 명령이 연결되는지 검사한다.</summary>
     [Fact]
     public void ConnectsCurrentCacheAndReadFortCommand()
     {
@@ -49,6 +59,7 @@ public sealed class TellMapMenusTests
         Assert.True(rows[0].Row.Checked); Assert.False(bound.AppendRow(2)); Assert.Equal("fortSpec", key);
     }
 
+    /// <summary>메타데이터 처리가 기존 열을 쓰고 현재 지도 행을 나누는지 검사한다.</summary>
     [Fact]
     public void MetadataUsesExistingColumnAndSplitsCurrentMapRows()
     {
@@ -71,11 +82,17 @@ public sealed class TellMapMenusTests
     /// <summary>스크롤 시험용 창 상태와 이동 행 관측이다.</summary>
     private sealed class PagingDevice
     {
+        /// <summary>다시 그리기 표시, 항목 수, 창 첫 번호, 열·행·재사용 횟수다.</summary>
         public int Dirty, Count, WindowFirst, Begins, Rows, Reused;
+        /// <summary>기존 열을 유지할지 정하는 값이다.</summary>
         public bool Keep;
+        /// <summary>메뉴 문구에 적용할 번역 함수다.</summary>
         public Func<string, string>? Translate;
+        /// <summary>스크롤 처리 호출을 적는 기록이다.</summary>
         public List<string> Scrolled { get; } = [];
+        /// <summary>장치 호출 순서를 적는 기록이다.</summary>
         public List<string> Trace { get; } = [];
+        /// <summary>열 시작과 행 추가를 기록하는 쪽 넘김 메뉴 장치를 만든다.</summary>
         public TellMapMenuHooks Hooks() => new()
         {
             BeginVertical = _ => { Trace.Add("begin"); Begins++; },

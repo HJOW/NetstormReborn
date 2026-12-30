@@ -3,6 +3,7 @@ using System.Globalization;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawFormAttachTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // Form 부착을 검증하는 테스트 클래스다. 2026-11-07 F2d Form 부착 이식에서 추가됐다.
@@ -44,9 +45,11 @@ public sealed class RawFormAttachTests
             var pool = new RawSidPool(RawSurfaceStorage.PoolCapacity, true, null, patch ? OriginalEdition.Patch1078 : OriginalEdition.Cd1072);
             // 합성 payload만 준비하고 결과는 계산하지 않는 반복문이다. 원문 슬롯 크기(패치 50·CD 36)로 자릿수를 맞춘다. 2026-11-07 F2d Form 부착 이식에서 추가됐다.
             int stride = patch ? 50 : 36;
+            // 슬롯 16개를 위치에 따른 값으로 채운다.
             for (uint sid = 0; sid < 16; ++sid)
             {
                 Span<byte> setup = pool.RawSlot((int)sid);
+                // 슬롯의 모든 바이트를 SID와 위치로 정해지는 값으로 채운다.
                 for (int offset = 0; offset < setup.Length; ++offset)
                 {
                     setup[offset] = unchecked((byte)(((sid * (uint)stride + (uint)offset) * 37u + 19u) % 256u));

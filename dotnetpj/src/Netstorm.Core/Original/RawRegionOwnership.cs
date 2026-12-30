@@ -110,7 +110,7 @@ public sealed class RegionOwnershipHooks
 /// outpost·신전 지역 투표와 판본별 도장 요청 순서를 복원한다.
 /// 근거: cpppj <c>o/RawRegionOwnership.h/.cpp</c>, 원본 00455380·CD 0047b3c0.
 /// </summary>
-/// <remarks>2026-11-18 0.618에서 R4-2 지역 소유권 투표용으로 추가했다. 실제 농지 호출·사용자 건설 통합은 R4-6·R6에서 검증한다.</remarks>
+/// <remarks>2026-11-18 0.618에서 R4-2 지역 소유권 투표용으로 추가했다.</remarks>
 public sealed class RawRegionOwnership
 {
     /// <summary>비정렬 raw 좌표와 두 판본에 같은 float 편향 snap의 정확한 비트다.</summary>

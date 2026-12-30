@@ -28,6 +28,7 @@ class ChunkMapTests(unittest.TestCase):
     def test_reject_malformed(self):
         """미선택·누락·중복·폭·순서·개행 오류를 거부한다."""
         sample = samples[0]
+        # 잘못된 입력을 하나씩 넣어 파서가 거부하는지 확인한다.
         for text, enabled in [(sample, False), ("", True), (sample + sample, True), (sample[:-1], True),
                               (sample.replace("entry\t255", "entry\t254"), True),
                               (sample.replace("map\t1\t16\t16", "map\t1\t17\t16"), True)]:

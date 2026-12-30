@@ -18,6 +18,7 @@ const BUILDINGS = [[78, 0x50e940], [79, 0x50ea08], [139, 0x509aa0], [142, 0x50ea
 function slot(type, table, length = 128) {
     const raw = new Uint8Array(length).fill(0xa5);
     raw[10] = type;
+    // 테이블 주소 4바이트를 슬롯 앞에 little endian으로 쓴다.
     for (let index = 0; index < 4; index += 1) raw[index] = Math.floor(table / 2 ** (index * 8)) & 0xff;
     return raw;
 }
@@ -26,16 +27,19 @@ function slot(type, table, length = 128) {
 const verdict = (raw) => [isPlainUnitCapture(raw), isPlainWorkshopCapture(raw), isPlainAssetDraw(raw)];
 
 test('PlainAssetDraw: 유닛 13쌍은 유닛·전체에서 참이고 워크샾은 거짓이다', () => {
+    // 유닛 쌍마다 유닛과 전체 판별기만 참인지 확인한다.
     for (const [type, table] of UNITS) assert.deepEqual(verdict(slot(type, table)), [true, false, true], `유닛 ${type}`);
     assert.equal(UNITS.length, 13);
 });
 
 test('PlainAssetDraw: 워크샾 5쌍은 워크샾·전체에서 참이고 유닛은 거짓이다', () => {
+    // 워크샾 쌍마다 워크샾과 전체 판별기만 참인지 확인한다.
     for (const [type, table] of WORKSHOPS) assert.deepEqual(verdict(slot(type, table)), [false, true, true], `워크샾 ${type}`);
     assert.equal(WORKSHOPS.length, 5);
 });
 
 test('PlainAssetDraw: 건물/제단/보호막/포스 필드 10쌍은 전체에서만 참이다', () => {
+    // 건물 쌍마다 전체 판별기만 참인지 확인한다.
     for (const [type, table] of BUILDINGS) assert.deepEqual(verdict(slot(type, table)), [false, false, true], `건물 ${type}`);
     assert.equal(BUILDINGS.length, 10);
 });
@@ -65,6 +69,7 @@ test('PlainAssetDraw: TYPE 만 맞거나 가상표만 맞으면 거부하고 가
 });
 
 test('PlainAssetDraw: 슬롯 길이가 50 미만이면 모든 판별기가 거짓이고 50 이상이면 판정한다', () => {
+    // 모든 쌍에서 슬롯 길이 49는 거짓, 50은 참인지 확인한다.
     for (const [type, table] of [...UNITS, ...WORKSHOPS, ...BUILDINGS]) {
         assert.deepEqual(verdict(slot(type, table, 49)), [false, false, false], `길이 49 TYPE ${type}`);
         assert.equal(isPlainAssetDraw(slot(type, table, 50)), true, `길이 50 TYPE ${type}`);

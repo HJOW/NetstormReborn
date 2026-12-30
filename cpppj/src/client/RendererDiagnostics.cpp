@@ -13,6 +13,7 @@ std::int32_t Sub(std::int32_t value,std::int32_t delta) { return std::bit_cast<s
 float Coordinate(std::span<const std::uint8_t> slot,std::size_t at) { std::uint32_t bits{};for (std::size_t i=0;i<4;++i) bits|=std::uint32_t(slot[at+i])<<(8*i);return std::bit_cast<float>(bits); } //pool+e/12의비정렬F32읽기다.
 std::uint32_t Color(const RendererDiagnosticHooks& hooks,std::size_t index) { const auto colors=Need(hooks.colors)();if (index>=colors.size()) throw std::out_of_range("Renderer 진단 현재색표 물리범위");return colors[index]; } //색표를미리복사하거나명명색을고정하지않는다.
 std::size_t Cell(std::int32_t x,std::int32_t y,std::size_t size) { const auto offset=std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(y)*256U+static_cast<std::uint32_t>(x));if (offset<0 || static_cast<std::size_t>(offset)>=size) throw std::out_of_range("Renderer 진단 원문배열 물리범위");return static_cast<std::size_t>(offset); } //원문행alias는유지하되호스트밖메모리는거부한다.
+// 사각형을 한 칸씩 안으로 좁히며 지정한 횟수만큼 겹쳐 그린다.
 void Inward(ScreenRect rect,std::uint32_t count,const std::function<void(ScreenRect,std::uint32_t)>& rectangle,const std::function<std::uint32_t()>& color) {
     for (std::uint32_t i=0;i<count;++i) { rect={Add(rect.left,1),Add(rect.top,1),Add(rect.right,-1),Add(rect.bottom,-1)};Need(rectangle)(rect,color()); } //매사각형직전현재색을다시읽고세겹을안쪽으로좁힌다.
 }

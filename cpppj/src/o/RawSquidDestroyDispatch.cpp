@@ -6,7 +6,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawSquidDestroyDispatch 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Dword.
 namespace {
 // 패치 프레임과 두 판본 가상 표는 little endian DWORD다.
 std::uint32_t Dword(std::span<const std::uint8_t> raw,std::size_t offset) {

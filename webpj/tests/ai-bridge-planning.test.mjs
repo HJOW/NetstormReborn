@@ -90,6 +90,7 @@ class PlanningScene {
     world(mode, kind, side) {
         // flat 행 순서로 caller 입력만 설치한다(비대칭 입력으로 X/Y 전도와 전체 BYTE 검사를 검증한다).
         for (let y = 0; y < 256; y += 1) {
+            // 행의 칸마다 모드에 따른 표면과 spot 값을 설치한다.
             for (let x = 0; x < 256; x += 1) {
                 const at = y * 256 + x;
                 this.surfaces[at] = mode && (mode !== 3 || (x + 3 * y) % 5 !== 0) ? 50 : 0;

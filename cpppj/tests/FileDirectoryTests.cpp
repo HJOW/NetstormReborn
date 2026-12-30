@@ -16,6 +16,7 @@ std::string DirectoryBytes(std::string_view hex) { // 빈 입력과 상위 바�
 }
 class DirectoryPackage { // 새로 만든 배포 자료는 Git 제외 extracted 아래의 고유 폴더만 소유한다.
 public:
+    // Git 제외 extracted 폴더 아래에 Unicode 이름의 고유한 검사 배포 폴더를 잡는다.
     DirectoryPackage():root(std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"extracted/cpp-file-directory-734/tests"/std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())/L"휴대😀") {}
     void Archive(const std::filesystem::path& directory) { std::filesystem::create_directories(directory);std::ofstream(directory/"netstorm.tarc",std::ios::binary).put('x'); } // 등록에 실패하는 더미이며 실제 원본 자산은 사용하지 않는다.
     std::filesystem::path root; // 추적 원본이나 기존 fixture를 건드리지 않는 검사 전용 경로다.

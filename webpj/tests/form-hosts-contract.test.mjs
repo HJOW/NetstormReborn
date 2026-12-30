@@ -414,7 +414,9 @@ test('ContentFormHost.damage: 0/음수 count 의 조기 반환', () => {
     const content = new ContentFormHost(pool, types, () => {});
     // 범위 밖 this·여러 count·float 비트 조합이다.
     for (const form of [0, 65535]) {
+        // 범위 밖 this와 0·음수 count, -0.0 등 float 비트에서도 damage가 비트를 그대로 돌려주는지 확인한다.
         for (const count of [0, -1, -2147483648]) {
+            // 개수와 float 비트 조합을 바꿔 가며 반환값의 비트 보존을 확인한다.
             for (const bits of [0x80000000, 0xc0600000]) assert.equal(floatToBits(content.damage(form, count, bitsToFloat(bits))), bits);
         }
     }

@@ -30,6 +30,7 @@ function effects(native) {
 
 // 188칸 TYPE(발자국 0)과 빈 프레임 표를 만든다. (2026-11-08 WB04-E71)
 const emptyTypes = () => Array.from({ length: 188 }, () => ({ footX: 0, footY: 0 }));
+// 188칸 타입마다 빈 프레임 목록을 담은 표를 만든다.
 const emptyFrames = () => Array.from({ length: 188 }, () => []);
 
 test('NuggetReplenish: 원본 10.78 행의 전체 패턴/회전·폭 감김과 현재 전역 재독이 같다', { skip: !rows && '원본 fixture 없음' }, () => {
@@ -66,6 +67,7 @@ test('NuggetReplenish: 원본 10.78 행의 전체 패턴/회전·폭 감김과 �
         }
         // 원본 준비의 기본 지도 전체를 동일한 stale record 로 초기화한다.
         for (let x = 0; x < 16; x += 1) {
+            // 16×16 청크의 섬 번호와 record를 같은 묵은 값으로 초기화한다.
             for (let y = 0; y < 16; y += 1) {
                 chunks.at(x, y).island = 127;
                 chunks.at(x, y).record.set([31, 41, 59, 26, 53, 58]);

@@ -1,6 +1,7 @@
 // World 실행기보다 오래 보관할 두 실제 배열과 표 초기화를 공유한다.
 using Netstorm.Core.Bridges;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawGraphStorage 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 그래프 저장소 모듈을 담는 네임스페이스다. 2026-11-07 F2d 저장소 물리 자료형 이식에서 추가됐다.

@@ -69,10 +69,14 @@ def check(executable,edition):
             metrics=[struct.unpack_from('<4h',data,f.offset-12) for f in blocks[number-70].frames],patterns=patterns,flags=flags,genus=genus)
         type_sha[name]=hashlib.sha256(source).hexdigest()
         if number in patterns:
+            # 패턴 타입은 인수 번호마다 방향과 프로필 조합을 만든다.
             for argument in range(COUNTS[patterns.index(number)]):
+                # 네 방향마다 프로필 조합을 만든다.
                 for direction in (0,2,4,6):
+                    # 프로필 0~3마다 방향별 기대 키를 더한다.
                     for profile in range(4):expected.add((number,argument,direction,profile))
         else:
+            # 패턴이 아닌 타입은 방향 0에서 프로필별 기대 키를 더한다.
             for profile in range(4):expected.add((number,number,0,profile))
     seen=set()
     # 동일 합성 장면에서 원본 전체 함수의 두 정밀도 관찰만 기대값으로 삼는다.

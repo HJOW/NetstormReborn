@@ -211,6 +211,7 @@ o::StartupStateCheckHooks UberGump::EditorStartupStateHooks() {
         // 실제 공급한 double/문자열만 CRT가 읽게 하고 %%와 상수 폭/정밀도를 보존한다.
         for (std::size_t at=0;at<pattern.size();++at) if (pattern[at]=='%') {
             if (++at<pattern.size() && pattern[at]=='%') continue;
+            // 변환 지정자 앞의 플래그, 너비, 정밀도 문자를 건너뛰어 서식 종류 글자까지 이동한다.
             while (at<pattern.size() && (pattern[at]=='-' || pattern[at]=='+' || pattern[at]==' ' || pattern[at]=='#' || pattern[at]=='.' || (pattern[at]>='0' && pattern[at]<='9'))) ++at;
             if (argument>=2 || at==pattern.size() || pattern[at]!=(argument==0 ? 'f':'s')) throw std::invalid_argument("재접속 질문 번역의 실제 두 인자 서식 오류");++argument;
         }
@@ -297,6 +298,7 @@ void UberGump::EnsureNativeStateDispatcher() {
         editor_->state=std::make_unique<o::RawLocalMissionState>(client_.Assets().Edition(),local.State(),o::LocalMissionStateGlobals{game.Server(),game.Boss(),surface.ownerMode.battle,game.world.missionPost,local.SavedGame(),surface.links.mission,local.Simulconnect(),surface.ownerMode.challenge,game.player,local.ZonePending(),local.GameTicks(),local.SourceType(),local.CdPresent(),local.Blocks()[2][33],local.MetaRefresh(),local.MetaRebuild(),reinterpret_cast<std::uint8_t&>(htmlGlobals_.background[0]),local.BattleByte(),local.ConnectEnd(),local.ActivityEnd(),client_.Time().game,client_.Time().wall},std::move(hooks));
     }
 }
+// 현재 다음 상태가 에디터, Fort, 메타, 전투에 해당하면 같은 상태 분배기로 처리한다. 해당이 없으면 바로 돌아온다.
 void UberGump::PollEditorState() {
     auto& local=*client_.LocalStateGlobals();const auto next=local.State().next[0];const bool fort=next==1 || next==2 || next==6; // 일반 복귀6도 같은 Fort 설치/공통 확정을 사용하며 첫 배경/결과만 전용 부모가 처리한다.
     const bool metaBattle=NativeBattleStartPending();const auto battleSource=metaBattle ? pendingNativeBattleSource_->Lock():NativeBattleSource{}; //이미 일반 World여도1ah의같은Source가예약한현재next7을같은분배기로처리한다.

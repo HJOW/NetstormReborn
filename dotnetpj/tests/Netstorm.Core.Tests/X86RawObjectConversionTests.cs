@@ -2,6 +2,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawObjectConversionTests, ConversionScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -106,6 +107,7 @@ public sealed class X86RawObjectConversionTests
             SpPut(raw, 12, next, 2);
             SpPut(raw, 14, BitConverter.SingleToUInt32Bits(100.5f));
             SpPut(raw, 18, BitConverter.SingleToUInt32Bits(122.25f));
+            // 타입 표의 모든 칸을 빈 타입 레코드로 채운다.
             for (int index = 0; index < _types.Length; index++)
             {
                 _types[index] = new OriginalTypeRecord();

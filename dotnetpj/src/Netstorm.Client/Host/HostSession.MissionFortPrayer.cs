@@ -11,8 +11,8 @@ public sealed partial class HostSession
     /// <param name="hooks">같은 실제 기도·이동·내용물 장치다. 호출자가 실제 Game 장치를 공급한다.</param>
     /// <remarks>2026-12-08 1.937에서 추가했다. 근거: cpppj `src/client/RawCampaignPrayer.inc` 3~4행의 기도 속성 표와
     /// `InstallNativePriestPrayerDevices`(H-1f1b21e)의 표 조립이다. Native 저장소·건설 owner 없이 받는 몸체만 잇고,
-    /// 전송·의식·이동·내용물 실행과 panic 이동 7종은 호출자·R6에서 잇는다.
-    /// 적재 `Load`의 PriestPrayer 몸체는 이 연결 뒤에 잇는다.</remarks>
+    /// 전송·의식·이동·내용물 실행과 panic 이동 7종은 호출자가 공급한다.
+    /// 적재 `Load`의 PriestPrayer 단계는 이 연결을 전제로 한다.</remarks>
     public void BuildMissionFortPrayerDevices(IReadOnlyList<RiftTypeDefinition> definitions, PriestPrayerHooks hooks)
     {
         // 묶음 인자가 없으면 기도 수신을 연결하지 않는다
@@ -25,6 +25,7 @@ public sealed partial class HostSession
 
         // 188TYPE 중 70번대 블록에 원문 기도 속성만 보충한다
         var types = new List<PriestPrayerType>(OriginalConstructors.TypeCount);
+        // 전체 TYPE 수만큼 빈 기도 속성을 만든다.
         for (int index = 0; index < OriginalConstructors.TypeCount; ++index)
         {
             types.Add(new());

@@ -1,6 +1,7 @@
 // 프로세스 기본·정기의 식별자·예약 자료를 검증한다.
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawSquidProcessTests, PidProcess 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 프로세스 기본을 검증하는 테스트 클래스다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.
@@ -79,7 +80,7 @@ public sealed class RawSquidProcessTests
         Assert.Equal(33.25, process.Time());
     }
 
-    /// <summary>실행 본체는 Host 본체 단위에서 잇는다. 미연결 호출은 명시 실패한다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.</summary>
+    /// <summary>실행 본체는 Host가 맡는다. 미연결 호출은 명시 실패한다. 2026-11-07 F2d 프로세스 기본 이식에서 추가됐다.</summary>
     [Fact]
     public void RegularRunFrameThrowsUntilHost()
     {

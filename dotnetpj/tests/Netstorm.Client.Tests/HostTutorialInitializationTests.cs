@@ -5,16 +5,19 @@ using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostTutorialInitializationTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>실제 미션·타입 자산과 같은 상태 저장소를 사용하는 초기화 조립을 검사한다.</summary>
 public sealed class HostTutorialInitializationTests
 {
+    /// <summary>튜토리얼 여섯 개의 초기화가 공유 요청과 생산 제한을 올바로 준비하는지 검사한다.</summary>
     [Fact]
     public void ProtectedTutorialsPrepareSharedRequestAndRestrictions()
     {
         string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
         var startup = new HostStartupScene(data); var types = new TypeCatalog(startup.Files);
+        // 타입 이름(대소문자 무시)의 런타임 번호를 찾고 없으면 -1을 돌려준다.
         int Find(string name) => types.Types.FirstOrDefault(type => string.Equals(type.RuntimeName, name, StringComparison.OrdinalIgnoreCase))?.RuntimeIndex ?? -1;
         byte[] players = new byte[9 * PlayerParticipation.PlayerStride]; uint[] allies = new uint[81]; byte[] hidden = new byte[9];
         var participation = new PlayerParticipation(players, allies, hidden, new(), new()); var release = new TutorialMissionReleaseGlobals();
@@ -30,6 +33,7 @@ public sealed class HostTutorialInitializationTests
         init = new HostTutorialInitialization(guide, requestGlobals, options, restrictions, () => clears++, name => name, Find,
             () => pending != null, fort => pending = fort);
         guide.InitGlobals.InitialSubscriber = 1;
+        // 튜토리얼 1~6을 차례로 시작해 초기화 결과를 확인한다.
         for (int index = 1; index <= 6; index++)
         {
             guide.Begin("Tutorial" + index); init.Initialize();

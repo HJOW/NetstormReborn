@@ -13,8 +13,11 @@ import json
 import os
 from datetime import date
 
+# 저장소 루트 디렉터리이다.
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# 분류 대상이 되는 전체 조사 결과 JSON 경로이다.
 INVENTORY = os.path.join(ROOT, "docs", "dotnet-audit-2358-inventory.json")
+# NotSupported 표시 분류 결과를 저장할 JSON 경로이다.
 OUTPUT = os.path.join(ROOT, "docs", "dotnet-audit-2364-not-supported.json")
 
 
@@ -71,6 +74,7 @@ def main() -> None:
         inventory = json.load(stream)
     entries = []
     counts = collections.Counter()
+    # NotSupported 표시 줄마다 분류를 정하고, 규칙이 없으면 중단한다.
     for item in inventory["not_supported"]:
         category, related, reason = classify(item)
         if category == "OTHER_UNCLASSIFIED":

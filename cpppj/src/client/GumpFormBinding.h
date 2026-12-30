@@ -3,6 +3,7 @@
 #include "client/MenuGumpWidgets.h"
 #include "o/GumpFormHost.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ProjectGumpObject, MakeGumpFormNotice, ReleaseGumpObject 등 함수가 있다.
 namespace netstorm::client {
 struct RawCameraViewState; // 현재 Client 카메라의 원문 픽셀 snapshot을 빌린다.
 // 00464740/00466750의 월드 부착은 같은 Pool 객체+0e/+12를 현재497220으로 투영한다. 10.78 전용이며 넓은 SID를 절단하지 않는다.

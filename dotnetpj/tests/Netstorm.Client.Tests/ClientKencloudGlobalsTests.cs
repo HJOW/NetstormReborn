@@ -3,6 +3,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientKencloudGlobalsTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>
@@ -100,6 +101,7 @@ public sealed class ClientKencloudGlobalsTests
         // warm-up: fury 10 → 10000/10 = 1000번, 각 번 speed(2)번 이동 → 2000번 이동의 위상 합이다.
         Assert.Equal(2000u & 15u, globals.Phase);
         var expected = new GameRandom(0x89abcdefU);
+        // warm-up이 쓰는 만큼 기대 난수를 진행한다.
         for (int index = 0; index < 400; index++) { expected.Next(510); expected.Next(512); }
         expected.Next(256);
         Assert.Equal(expected.State(), random.State()); // warm-up은 난수를 더 소비하지 않는다.
@@ -184,6 +186,7 @@ public sealed class ClientKencloudGlobalsTests
         // 화면 전체의 각 픽셀이 같은 타일 위치의 cache 바이트와 같다.
         for (int y = 0; y < 768; y++)
         {
+            // 행의 모든 화소가 512칸 구름 캐시의 타일과 같은지 확인한다.
             for (int x = 0; x < 1024; x++) Assert.Equal(cache[(y & 511) * 512 + (x & 511)], screen.Pixels[y * screen.Pitch + x]);
         }
         Assert.Equal(2u, scene.Cloud.Globals().Phase);
@@ -215,6 +218,7 @@ public sealed class ClientKencloudGlobalsTests
         for (int y = 0; y < 768; y++)
         {
             bool dirty = (y & 511) == 5 || (y & 511) == 300;
+            // 갱신한 행만 복사되고 나머지는 그대로인지 확인한다.
             for (int x = 0; x < 1024; x++)
                 Assert.Equal(dirty ? cache[(y & 511) * 512 + (x & 511)] : (byte)0xff, screen.Pixels[y * screen.Pitch + x]);
         }

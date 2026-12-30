@@ -12,7 +12,7 @@ const HTML_ZSEND_FIELDS = Object.freeze([0x22, 0x72, 0xc2]);
 const HTML_ZSEND_FIELD_BYTES = 80;
 
 // 87h 274바이트에 표시 부호화를 마친 세 바이트열을 차례로 쓴다. 첫 NUL 뒤는 복사하지 않고 NUL을 뺀 79바이트를 넘으면 거부한다.
-// 사용: htmlZsendPacket(operation, first, second). 쓰지 않는 바이트는 0이다. (2026-12-18 WB04-E2800 추가: 서버 HTML $Zsend 송신 미이식)
+// 사용: htmlZsendPacket(operation, first, second). 쓰지 않는 바이트는 0이다. (2026-12-18 WB04-E2800 추가)
 export function htmlZsendPacket(...fields) {
     if (fields.length !== HTML_ZSEND_FIELDS.length) throw new TypeError('HTML Zsend는 세 문자열이 필요합니다.');
     const packet = new Uint8Array(HTML_ZSEND_BYTES); packet.set([1, 0x87, 0x12, 1]);
@@ -31,6 +31,7 @@ export function requestMenuPacket(section) {
     const text = Array.from(displayTextCodec.encode(String(section)));
     const packet = new Uint8Array(HTML_ZSEND_BYTES);
     packet.set([1, 0x87, 0x12, 1]); packet.set([71, 69, 84, 0], 0x22);
+    // 문자열을 NUL까지 요청 패킷에 복사하고 패킷을 넘으면 예외를 낸다.
     for (let index = 0; ; index += 1) {
         const value = index < text.length ? text[index] : 0;
         if (4 + index >= packet.length) throw new RangeError('RequestMenu의 실제 패킷 밖 문자열 복사');

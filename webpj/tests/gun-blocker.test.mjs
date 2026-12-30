@@ -25,8 +25,11 @@ const POSITIONS = Object.freeze([[49, 20], [49, 80], [20, 49], [80, 49], [49, 45
 const MODES = Object.freeze([4, 0, 2, 6, 0]);
 const ROWS = 690;
 
+// 모든 필드가 0인 새 타입 정보를 만든다.
 const freshType = () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0, group: 0, hotspotX: 0, hotspotY: 0 });
+// 사거리, 테마, 방향 프레임이 비어 있는 새 대상 정보를 만든다.
 const freshTarget = () => ({ range: 0, theme: 0, directionFrames: [0, 0, 0, 0], heightExtension: 0 });
+// 아직 읽지 않은 상태의 빈 도형(shape) 정보를 만든다.
 const freshShape = () => ({ loaded: false, frameCount: 0, frames: [] });
 
 // 원본 입력의 같은 raw 슬롯·공간 해시·타입과 외부 기존 Gun 자료이다. (2026-11-08 WB04-E87)

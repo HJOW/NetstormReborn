@@ -15,6 +15,7 @@ void VerificationLog(const SidPool& pool,const SquidVerificationHooks& hooks,std
     const auto count=std::snprintf(message.data(),message.size(),"VERIFY %u (client type=%s): %s %u != %u\n",value,name.c_str(),std::string(field).c_str(),serverValue,clientValue);if (count<0 || static_cast<std::size_t>(count)>=message.size()) throw std::length_error("객체 검증의 실제 로그 범위");NeedVerification(hooks.log)(0x1d,{message.data(),static_cast<std::size_t>(count)});
 }
 }
+// 이전 검증 SID에서 현재 SID 전까지 순회하며 빈 칸과 객체의 상태를 확인한다.
 void AdvanceSquidVerification(const SidPool& pool,SquidVerificationState state,const SquidVerificationHooks& hooks) {
     if (pool.Edition()!=OriginalEdition::Patch1078) throw std::invalid_argument("검증 간격의 PATCH SID 순회 계약");
     if (!state.previous) { state.previous=state.sid;return; }
@@ -26,11 +27,13 @@ void AdvanceSquidVerification(const SidPool& pool,SquidVerificationState state,c
         if (raw[10]) VerificationLog(pool,hooks,state.previous,"server type != client type",0,raw[10]); // 앞선 로그 뒤에도 저장한 슬롯의 현재 TYPE를 비교한다.
     }
 }
+// 검증 SID를 새로 지정하고 앞선 검증과의 간격을 확인한다.
 void BeginSquidVerification(const SidPool& pool,std::span<const std::uint8_t> packet,SquidVerificationState state,const SquidVerificationHooks& hooks) {
     if (pool.Edition()!=OriginalEdition::Patch1078) throw std::invalid_argument("검증 시작의 PATCH 계약");
     if (packet.size()<6) throw std::out_of_range("검증 시작의6BYTE 부족");if (state.sid) NeedVerification(hooks.assertion)("!sidToVerify",".\\Clientboard.cpp",0x4c);
     state.sid=VerificationPacketSid(packet);AdvanceSquidVerification(pool,state,hooks);
 }
+// 빈 객체 검증 패킷을 받아 해당 슬롯이 비어 있고 타입이 같은지 확인해 다르면 로그를 남긴다.
 void ReceiveFreeSquidVerification(const SidPool& pool,std::span<const std::uint8_t> packet,SquidVerificationState state,const SquidVerificationHooks& hooks) {
     if (pool.Edition()!=OriginalEdition::Patch1078) throw std::invalid_argument("자유 객체 검증의 PATCH 계약");
     if (packet.size()<7) throw std::out_of_range("자유 객체 검증의7BYTE 부족");const auto incoming=VerificationPacketSid(packet);const auto raw=pool.Slot(VerificationSid(pool,incoming));state.sid=incoming;

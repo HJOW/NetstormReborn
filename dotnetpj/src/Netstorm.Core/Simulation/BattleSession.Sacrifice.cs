@@ -1,5 +1,6 @@
 using Netstorm.Core.Rules;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 BattleSession, UnitMoveTask, UnitMovePurpose 등 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>
@@ -837,6 +838,7 @@ public sealed partial class BattleSession
         {
             hash.Add(section);
         }
+        // 살아 있는 것으로 확인된 키들을 체크섬에 섞는다.
         foreach (string key in _seenAlive)
         {
             hash.Add(key);

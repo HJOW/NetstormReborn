@@ -1,5 +1,6 @@
 using System.Text;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 KoreanMissionBodyTests 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>배포된 한국어 공식 임무 본문·Tell·번역표의 로더 결선을 검사한다.</summary>

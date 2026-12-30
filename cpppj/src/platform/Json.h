@@ -17,31 +17,50 @@ public:
     using Object = std::map<std::string, Json>;    // 객체 값이다. 직렬화 순서는 키 사전순으로 고정해 검사가 결정적이다.
     Json() = default;                              // null이다.
     Json(std::nullptr_t) {}                        // 명시 null이다.
+    // 참/거짓 값을 담은 JSON 값을 만든다.
     Json(bool value) : kind_(Kind::Bool), integer_(value ? 1 : 0) {}
+    // int 값을 담은 JSON 정수 값을 만든다.
     Json(int value) : kind_(Kind::Integer), integer_(value) {}
+    // 64비트 부호 있는 정수를 담은 JSON 정수 값을 만든다.
     Json(std::int64_t value) : kind_(Kind::Integer), integer_(value) {}
+    // 32비트 부호 없는 정수를 담은 JSON 정수 값을 만든다.
     Json(std::uint32_t value) : kind_(Kind::Integer), integer_(value) {}
+    // 64비트 부호 없는 정수를 부호 있는 값으로 바꿔 담은 JSON 정수를 만든다.
     Json(std::uint64_t value) : kind_(Kind::Integer), integer_(static_cast<std::int64_t>(value)) {}
+    // 실수를 담은 JSON 값을 만든다.
     Json(double value) : kind_(Kind::Real), real_(value) {}
+    // C 문자열을 담은 JSON 문자열 값을 만든다.
     Json(const char* value) : kind_(Kind::String), text_(value) {}
+    // std::string을 옮겨 담은 JSON 문자열 값을 만든다.
     Json(std::string value) : kind_(Kind::String), text_(std::move(value)) {}
+    // string_view를 복사해 담은 JSON 문자열 값을 만든다.
     Json(std::string_view value) : kind_(Kind::String), text_(value) {}
+    // 항목 목록을 옮겨 담은 JSON 배열 값을 만든다.
     Json(Array value) : kind_(Kind::Array), array_(std::move(value)) {}
+    // 멤버 목록을 옮겨 담은 JSON 객체 값을 만든다.
     Json(Object value) : kind_(Kind::Object), object_(std::move(value)) {}
     // 빈 배열/객체를 만든다.
     static Json MakeArray() { return Json(Array{}); }
+    // 빈 JSON 객체를 만들어 돌려준다.
     static Json MakeObject() { return Json(Object{}); }
     Kind GetKind() const { return kind_; }                                // 현재 종류다.
+    // 값이 null인지 확인한다.
     bool IsNull() const { return kind_ == Kind::Null; }
+    // 값이 객체인지 확인한다.
     bool IsObject() const { return kind_ == Kind::Object; }
+    // 값이 배열인지 확인한다.
     bool IsArray() const { return kind_ == Kind::Array; }
+    // 값이 문자열인지 확인한다.
     bool IsString() const { return kind_ == Kind::String; }
+    // 값이 정수 또는 실수인지 확인한다.
     bool IsNumber() const { return kind_ == Kind::Integer || kind_ == Kind::Real; }
+    // 값이 참/거짓인지 확인한다.
     bool IsBool() const { return kind_ == Kind::Bool; }
     // 값 접근자다. 종류가 다르면 fallback을 돌려주며 예외를 던지지 않는다(외부 입력을 방어적으로 읽는다).
     std::string AsString(std::string fallback = {}) const { return kind_ == Kind::String ? text_ : fallback; }
     std::int64_t AsInt(std::int64_t fallback = 0) const;                  // 정수/실수를 정수로 읽는다.
     double AsDouble(double fallback = 0.0) const;                          // 정수/실수를 실수로 읽는다.
+    // 참/거짓 값을 읽는다. 종류가 다르면 fallback을 돌려준다.
     bool AsBool(bool fallback = false) const { return kind_ == Kind::Bool ? integer_ != 0 : fallback; }
     const Array& Items() const { return array_; }                          // 배열 항목이다(배열이 아니면 빈 배열).
     const Object& Members() const { return object_; }                      // 객체 멤버다(객체가 아니면 빈 객체).

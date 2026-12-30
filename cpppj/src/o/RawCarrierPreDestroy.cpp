@@ -3,7 +3,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCarrierPreDestroy 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Word.
 namespace {
 // 두 판본에서 공통인 종속 링크·타입·상태와 조회 조건의 raw 위치다.
 constexpr std::size_t kType=10,kState=11,kKind=18,kMask=20;

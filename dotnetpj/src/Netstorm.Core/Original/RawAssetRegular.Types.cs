@@ -56,7 +56,7 @@ public sealed class AssetRegularState
     public bool FortModeCurrent() => SharedFortMode?.Value ?? FortMode;
 }
 
-/// <summary>아직 독립 하위 모듈로 연결해야 하는 효과다. 누락 시 해당 사건을 거부하며 무효 반환으로 대신하지 않는다.</summary>
+/// <summary>호출자가 독립 하위 모듈로 연결하는 효과다. 누락 시 해당 사건을 거부하며 무효 반환으로 대신하지 않는다.</summary>
 /// <remarks>2026-12-13 2.023에서 R4-4남음2 Damageable 전체 몸체용으로 추가했다. 근거: cpppj <c>o/RawAssetRegular.h</c>의 <c>AssetRegularHooks</c>.</remarks>
 public sealed class AssetRegularHooks
 {

@@ -97,6 +97,7 @@ export class SquidFrame {
         // 패치는 프레임 DWORD 전체를 낮은 바이트부터 쓴다(원본 mov dword).
         const write = () => {
             const raw = this.#pool.allocated(sid);
+            // 새 프레임 번호를 객체의 프레임 DWORD 에 4바이트로 쓴다.
             for (let index = 0; index < 4; index += 1) raw[FRAME_OFFSET + index] = (newFrame >>> (8 * index)) & 0xff;
         };
         if (level === stored) {

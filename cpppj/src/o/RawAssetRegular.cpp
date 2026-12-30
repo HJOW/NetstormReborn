@@ -10,7 +10,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAssetRegular 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Write, Truncate 등.
 namespace {
 // 정렬되지 않은 DWORD/WORD의 little endian 비트를 읽는다.
 std::uint32_t Read(std::span<const std::uint8_t> raw,std::size_t offset,std::size_t width=4) {
@@ -279,6 +281,7 @@ float RawAssetRegular::DamageRegular(Sid sid,std::uint32_t count,bool native) co
     const auto source=std::bit_cast<std::int32_t>(count)>>16;if (native) Require(hooks_.hitPoints,"NativeDamageable의현재HP종단미연결");const auto result=hooks_.hitPoints(sid,count&65535U,source,0);
     if (!result && !(types_[pool_.Slot(sid)[10]].flags2&0x200000U)) return -1.0f;return 0.0f;
 }
+// Damageable 객체의 사건을 피해, 건설 등 종류별로 분배해 처리하고 결과 값을 돌려준다.
 float RawAssetRegular::DamageableHandle(Sid sid,std::uint32_t event,std::uint32_t count,float payload) const {
     if (event==state_.damageEvent) return DamageRegular(sid,count);
     if (event==state_.constructionEvent) {

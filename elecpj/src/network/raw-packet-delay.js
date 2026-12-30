@@ -36,6 +36,7 @@ export class RawPacketDelayQueue {
     // 선두의 deadline<now만 배송한다. 예외는 주소/depth를 복구하고 같은 선두를 다음 시도까지 보존한다.
     pump(connection) {
         this.#beginPump();const steps=this.#pumpSteps(connection);
+        // 지연 처리 단계를 끝까지 진행해 처리한 수를 돌려준다.
         try { let item=steps.next();while(!item.done)item=steps.next();return item.value; }
         finally { steps.return();this.#pumping=false; }
     }
@@ -60,6 +61,7 @@ export class RawPacketDelayQueue {
     // 두 진입점이 공유하는 원문 배송/확정 순서다. yield는 실제 F 뒤이며 선두 반납 전이다.
     *#pumpSteps(connection) {
         let delivered=0;
+        // 링에 남은 패킷을 기한이 지난 것부터 순서대로 처리한다.
         while(this.#read!==this.#write) {
             const slot=this.#read,entry=this.#ring[slot];
             if(!entry||entry.connection!==connection)throw new Error('지연 ring의 실제 현재 연결/선두 불일치');

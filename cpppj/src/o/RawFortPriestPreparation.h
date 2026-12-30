@@ -4,10 +4,12 @@
 #include <functional>
 
 namespace netstorm::o { // 일반 Fort 설치의 현재 전역과 실제 사제 목록만 빌린다.
+// Fort 사제 준비가 읽는 미션 후처리, 편집기, 소유자 전역의 참조 묶음이다.
 struct FortPriestPreparationGlobals {
     const bool& missionPost;const std::uint32_t& editor; // 원문의 두 자연 반환/지역 처리 관문이다.
     const std::uint32_t& subscriber;const std::uint32_t& templateOwner;const std::uint32_t& playerOwner; // 색상 기술·고정 Template 선택·소유자 재조회는 별도 전역이다.
 };
+// Fort 사제 준비에 필요한 타입 조회와 안내 등의 외부 함수 묶음이다.
 struct FortPriestPreparationHooks {
     std::function<std::uint32_t(std::uint32_t)> baseType,themeType; // 앞 세 TYPE와 subscriber%3의 테마 TYPE를 원문 시점에 읽는다.
     std::function<std::uint32_t()> technology; // 각 기술마다0048fc60의 현재 부모를 다시 읽는다.
@@ -21,6 +23,7 @@ struct FortPriestPreparationHooks {
     std::function<void(std::int32_t)> populate; // 실제 ChunkMap bounds→0040d900→0040e2b0의 사제 초기 배치다.
     std::function<void(std::uint32_t)> tellPriests; // 남은 수가 양수이면 번역/형식화한 global.priests를 쓴다.
 };
+// Fort 설치 때 기본 기술과 지역 사제를 준비하는 클래스이다.
 class RawFortPriestPreparation {
 public:
     RawFortPriestPreparation(const SidPool& pool,const PriestPostPopState& priests,FortPriestPreparationGlobals globals,FortPriestPreparationHooks hooks); // 같은 실제 목록/풀/현재 전역을 더 긴 소유자에서 빌린다.

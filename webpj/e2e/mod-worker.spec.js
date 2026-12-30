@@ -26,6 +26,7 @@ test('단일 번들의 격리 실행은 공통 출력을 보존하고 무한루�
             const mainUnchanged = typeof globalThis.Compartment === 'undefined' && !Object.isFrozen(Array.prototype);
             const normalized = await validateModPackageIsolated(packageText), worker = await ModWorker.open();
             const registration = await measured('core-register', () => worker.register(normalized, trace.sessionSeed)), outputs = [];
+            // 추적 자료의 사건을 Worker에 차례로 보내 결과를 모은다.
             for (const item of trace.cases) outputs.push(await measured('core-' + item.event.name, () => worker.dispatch(item.event, item.snapshot)));
             worker.dispose();
             // 순환 정적 모듈과 import 문구가 들어간 문자열의 값 보존을 실제 SES에서 확인한다.

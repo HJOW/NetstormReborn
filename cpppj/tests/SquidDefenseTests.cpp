@@ -4,6 +4,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DefenseRows, DefenseEntries, ReplayDefense.
 namespace {
 // 원본 PE가 반환한 기대값만 읽는다.
 const std::vector<std::vector<std::string>>& DefenseRows() { static const auto rows=LoadFixture(NETSTORM_SQUIDDEFENSE_FIXTURE).rows;return rows; }

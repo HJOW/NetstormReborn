@@ -15,6 +15,7 @@ using Netstorm.Client.Player;
 using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostBattleResultBoxTests, ResultScene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 메뉴·이탈·복귀·음악 감독이 같은 결과 상자를 공유하는지 실제 Game 장치로 확인한다.
@@ -51,8 +52,11 @@ public sealed class HostBattleResultBoxTests
             Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
             startup.Draw(screen);
             Game = new ClientHostGame(new HostFrameDriver(screen, Input), HostOptions.Parse([]), startup);
+            // 게임의 비공개 필드를 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!;
+            // 게임의 비공개 필드에 값을 넣는다.
             void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Game, value);
+            // 게임의 비공개 초기화 메서드를 이름으로 부른다.
             void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(Game, null);
             Init("PrepareNativeAssetTables");
             var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
@@ -180,7 +184,9 @@ public sealed class HostBattleResultBoxTests
             return;
         using var scene = new ResultScene();
         var game = scene.Game;
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         var box = Field<ClientStateResources>("_stateResources").Music.ResultStateBox;
         // 음악 감독이 같은 ClientStateResources 상자를 본다.
@@ -270,7 +276,9 @@ public sealed class HostBattleResultBoxTests
             return;
         using var scene = new ResultScene();
         var game = scene.Game;
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+        // 게임 객체의 비공개 필드 값을 이름으로 읽어 형 변환 없이 돌려준다.
         object? Raw(string name) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game);
         Assert.True(MissionGuideInput.QueueControlAction("missionbegin", "BC1Menu", scene.Input, scene.Strings));
         Assert.False(scene.MenuInput.Dispatch(scene.Input.Pop(false)));
@@ -356,6 +364,7 @@ public sealed class HostBattleResultBoxTests
             return;
         using var scene = new ResultScene();
         var game = scene.Game;
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
         var box = Field<ClientStateResources>("_stateResources").Music.ResultStateBox;
         // 전투 중이 아니면 상자를 0으로 두고 메뉴로 돌아간다.
@@ -377,6 +386,7 @@ public sealed class HostBattleResultBoxTests
             return;
         using var scene = new ResultScene();
         var game = scene.Game;
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
         var music = Field<ClientStateResources>("_stateResources").Music;
         // 음악 감독과 State 자원이 같은 전역 상자를 본다(공유 확인).
@@ -423,6 +433,6 @@ public sealed class HostBattleResultBoxTests
         wall = 5000.0;
         supervisor.Start();
         Assert.Equal("ser22.mus", selected[^1]);
-        // 전투 중 분기는 설치된 미션이 있는 왕복 검사에서 잇는다(같은 갈고리가 실제 Surface 전투 모드를 읽는다).
+        // 전투 중 분기는 설치된 미션이 있는 왕복 검사에서 확인한다(같은 갈고리가 실제 Surface 전투 모드를 읽는다).
     }
 }

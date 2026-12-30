@@ -6,6 +6,7 @@
 #include <optional>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SunAviaryProcessFields, SunAviaryProcessGlobals, SunAviaryProcessHooks 등 형식이 있다.
 namespace netstorm::o {
 // 생성자가 쓰지 않는 padding과 비서버 상태도 caller 입력으로 보존한다.
 struct SunAviaryProcessFields {

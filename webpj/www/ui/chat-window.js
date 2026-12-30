@@ -105,6 +105,7 @@ export class ChatWindow {
     #prefix(token, value) {
         const text = z(value); const prefix = this.#node(token).inputPrefix;
         if (text.length >= prefix.length) throw new Error('ChatWindow 원본 접두128 범위');
+        // 접두 문자열을 바이트 단위로 입력줄의 접두 버퍼에 쓴다.
         for (let index = 0; index < text.length; index += 1) prefix[index] = text.charCodeAt(index) & 0xff;
         prefix[text.length] = 0;
     }
@@ -164,6 +165,7 @@ export class ChatWindow {
         // 두 실제 256개 문자열 목록이다.
         for (let color = 0; color < 256; color += 1) { state.colors.push(`~[C.${color}]`); state.backgrounds.push(`~[B.${color}]`); }
         if (state.completionReady) return;
+        // 모든 TYPE을 돌며 높이가 아이콘 크기인 프레임의 삽입 문자열을 후보에 모은다.
         for (let type = 0; type < (this.#global(0x541348) | 0); type += 1) {
             const count = need(hooks.frameCount)(type) | 0;
             // 높이 8..16 만 아이콘 후보로 저장한다.
@@ -258,6 +260,7 @@ export class ChatWindow {
         const item = (label, command, payload) => need(hooks.menuItem)(label, command, payload === undefined ? null : payload); // include/enabled 1·force 0 이다.
         const translatedItem = (label, address, payload) => { const translated = tr(label); const command = global(address); item(translated, command, payload); };
         const sub = (label) => { const translated = tr(label); const child = need(hooks.menuTake)(); need(hooks.menuSubmenu)(translated, child); }; // 원문은 번역 뒤 실제 현재 메뉴를 pop 한다.
+        // 설정 값을 뒤집는 명령과 체크 표시를 가진 메뉴 항목을 추가하는 함수다.
         const toggle = (key, label) => {
             const first = need(hooks.config)(key); const assignment = key + (first ? '=0' : '=1'); const translated = tr(label); const command = global(0x5428ac); const checked = need(hooks.config)(key);
             need(hooks.menuChecked)(checked >>> 0, translated, command, assignment); // 원문은 두 번째 설정 조회 전에 사건값을 스택에 저장한다.
@@ -290,6 +293,7 @@ export class ChatWindow {
         const colors = [['~kBlack', '~k'], ['~xBrown', '~x'], ['~qDark Tan', '~q'], ['~jLight Tan', '~j'], ['~rRed', '~r'], ['~gGreen', '~g'], ['~uLight Green', '~u'], ['~dTeal', '~d'], ['~bBlue', '~b'], ['~lLight Blue', '~l'],
             ['~mMagenta', '~m'], ['~sDark Magenta', '~s'], ['~pPink', '~p'], ['~yYellow', '~y'], ['~iLight Yellow', '~i'], ['~oOrange', '~o'], ['~aLight Orange', '~a'], ['~wWhite', '~w'], ['~tSilver', '~t'], ['~nReset Color', '~n']]; // 실제 20개 미리 정의된 색 문자열이다.
         for (const [label, value] of colors) translatedItem(label, 0x542b24, value); sub('Prefabricated Colors'); begin(); // 임의 RGB 팔레트 이름으로 재계산하지 않는다.
+        // 점 명령 세 가지를 도우미 메뉴 항목으로 추가한다.
         for (const value of ['.front', '.back', '.format']) translatedItem(value, 0x542b24, value); sub('Commands'); sub('Insert'); translatedItem('Copy', 0x542b24, 'copy'); translatedItem('Paste', 0x542b24, 'paste');
         need(hooks.menuFinalize)(); need(hooks.menuOpen)(global(0x5cae94), global(0x5cae98), global(0x563e38));
     }

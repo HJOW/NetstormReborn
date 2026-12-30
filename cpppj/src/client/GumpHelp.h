@@ -5,6 +5,7 @@
 #include <string>
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpHelpState, GumpHelpHooks, GumpHelp 형식이 있다.
 namespace netstorm::client {
 // 도움말 항목 본문/이벤트 전역과 %sHelp로 만든 임시 주제 문자열이다.
 // 패치: 0054db38/00542754/00565df0. CD: 0052e8cc/005128dc/0056b6f8.

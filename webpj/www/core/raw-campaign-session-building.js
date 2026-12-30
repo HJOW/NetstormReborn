@@ -60,6 +60,7 @@ export class RawCampaignSessionBuilding {
         this.#started = true; o.buildingOwnerColors = buildStandardOwnerColorMaps(0, c.bridgeState.bridgeType); capture.addTypeHotspot = true;
         // 원문 일반 색표와 전용 색표의 현재188칸 토큰이다. 뒤 전용 대상이 같은 칸을 덮는다.
         for (const type of [82, 155, 158, 164, 135, 133, 156, 73, 170, 146, 144, 126]) o.buildingMapTokens[type] = 1;
+        // 지정한 TYPE 들은 전용 색표를 쓰도록 토큰 2 를 설정해 일반 색표 설정을 덮는다.
         for (const type of [82, 155, 111, 141, 137, 94, 97]) o.buildingMapTokens[type] = 2;
         capture.ownerTypeMaps = o.services.ownerColorTables ? o.services.ownerColorTables.tokens : o.buildingMapTokens;
         capture.ownerColors = (type, owner) => { this.#live(); return this.#ownerColors(type, owner); };

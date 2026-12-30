@@ -95,8 +95,11 @@ TEST_CASE(LongPress_UiTargets) {
 // Tell 대상 해석: 정확한 형식만 인정하고 대소문자는 무시하며 선택지 밖·공백·부호·선행 0은 거부한다.
 TEST_CASE(LongPress_ParseTargets) {
     CHECK(ParseLongPressEnabledTarget("Patch1101.SetLongPress(0)")==0 && ParseLongPressEnabledTarget("patch1101.SETLONGPRESS(1)")==1);
+    // 형식이 어긋난 길게 누르기 켜기 명령은 모두 거부되는지 확인한다.
     for (const char* bad:{"Patch1101.SetLongPress(2)","Patch1101.SetLongPress(01)","Patch1101.SetLongPress( 1)","Patch1101.SetLongPress(-1)","Patch1101.SetLongPress()","Patch1101.SetLongPress(1","Patch1101.SetLongPressMs(1000)","Patch1101.SetDifficulty(1)","SetLongPress(1)"}) CHECK(!ParseLongPressEnabledTarget(bad));
+    // 허용된 지속 시간 선택지가 모두 해석되는지 확인한다.
     for (const int ms:kLongPressMsChoices) CHECK(ParseLongPressMsTarget("Patch1101.SetLongPressMs("+std::to_string(ms)+")")==ms);
+    // 허용 범위 밖이거나 형식이 틀린 지속 시간 명령은 거부되는지 확인한다.
     for (const char* bad:{"Patch1101.SetLongPressMs(1250)","Patch1101.SetLongPressMs(500)","Patch1101.SetLongPressMs(3500)","Patch1101.SetLongPressMs(01500)","Patch1101.SetLongPressMs(+1500)","Patch1101.SetLongPressMs(1500 )","Patch1101.SetLongPressMs(1500.0)","Patch1101.SetLongPressMs()","Patch1101.SetLongPress(1500)","Patch1101.SetLongPressMs(99999999999)"}) CHECK(!ParseLongPressMsTarget(bad));
 }
 
@@ -140,6 +143,7 @@ TEST_CASE(LongPress_TrackerTimeBoundaries) {
 // 허용치를 넘으면 즉시 원래 누름을 내고 이후 이동/기한에서 다시 변환하지 않는다.
 TEST_CASE(LongPress_TrackerMovementCancels) {
     for (const auto delta:{-9,9}) { // 가로/세로와 양방향 모두 같은 경계를 따른다.
+        // 가로와 세로 이동 각각에서 경계를 넘으면 보류가 취소되는지 확인한다.
         for (const bool vertical:{false,true}) {
             LongPressTracker tracker;tracker.LeftDown(0,0,0,0,{true,LongPressReason::ObjectTarget},1.5);
             const auto moved=tracker.Move(vertical ? 0:delta,vertical ? delta:0);

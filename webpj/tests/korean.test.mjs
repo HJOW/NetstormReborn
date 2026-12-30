@@ -96,7 +96,9 @@ test('xlat.korean: UTF-8·중복 없음·메뉴 라벨 전부 번역', () => {
     const labels = new Set([...MAIN_MENU_SLOTS.map((slot) => slot.label), MAIN_MENU_WINDOW_TITLE, 'Back', 'OK', 'You']);
     // 별도 언어 표를 쓰는 JSON 두 행도 번역 누락으로 제외하지 않고 실제 한국어 메뉴와 명령을 대조한다.
     const settings = new Settings(), directLabels = new Map([[SETTINGS_LOAD_TARGET, ['Load Settings', '설정 불러오기']], [SETTINGS_COPY_TARGET, ['Copy Settings', '설정 복사']]]);
+    // 메뉴 항목을 재귀로 훑으며 라벨의 한국어 번역을 확인하는 함수이다.
     const collect = (items) => {
+        // 구분선을 뺀 각 항목의 라벨과 명령을 한국어 기대값과 대조한다.
         for (const item of items) {
             if (item.kind === 'separator') continue;
             const direct = directLabels.get(item.command?.argument);
@@ -124,22 +126,26 @@ test('xlat.korean: UTF-8·중복 없음·메뉴 라벨 전부 번역', () => {
     assert.equal(korean.translate('You'), '당신');
     // 메뉴 로딩 안내는 공통 CPP 확정본과 같은 두 문구이며 영어 대체를 번역 성공으로 세지 않는다.
     const common = new XlatTable(fs.readFileSync(path.join(REPO_ROOT, 'assets/lang/korean/xlat.korean'), 'utf8'));
+    // 로딩 안내 두 문구의 번역이 공통 번역표와 같은지 확인한다.
     for (const key of ['Loading', 'Please Wait']) { assert.notEqual(common.translate(key), key); assert.equal(korean.translate(key), common.translate(key)); }
 });
 
 // 글꼴 파일: 프로젝트 fonts/ 의 woff2 와 같은 바이트이고 woff2 서명을 가진다. (2026-10-31 WB03-N)
 test('한국어 글꼴 자산: fonts/ 의 woff2 를 그대로 복사했다', () => {
+    // 한국어 글꼴과 라이선스 파일이 fonts 원본과 바이트가 같은지 확인한다.
     for (const key of ['regular', 'bold', 'license']) {
         const relative = KOREAN_ASSET_PATHS[key];
         const source = new Uint8Array(fs.readFileSync(path.join(REPO_ROOT, relative)));
         assert.deepEqual([...koreanFiles.get(relative)], [...source], relative);
     }
+    // 글꼴 파일 두 개가 wOF2 서명으로 시작하는지 확인한다.
     for (const key of ['regular', 'bold']) assert.equal(String.fromCharCode(...koreanFiles.get(KOREAN_ASSET_PATHS[key]).subarray(0, 4)), 'wOF2');
     // 매니페스트에는 한국어 묶음의 모든 파일이 있고 원본 경로(source)가 적혀 있다.
     const entries = manifest.files.filter((entry) => entry.bundle === KOREAN_BUNDLE);
     // 21차 캠페인의 한국어 대본 일곱 개는 공용 번역 폴더 밖의 공통 자료다. (2026-12-29 E3055)
     const keepIsland = ['', 1, 2, 3, 4, 5, 6].map((stage) => `d/KeepIsland${stage}.korean`);
     assert.deepEqual(entries.map((entry) => entry.path).sort(), [...Object.values(KOREAN_ASSET_PATHS), ...KOREAN_LANGUAGE_PATHS, ...keepIsland].sort());
+    // 한국어 묶음의 모든 항목에 상대 경로 원본(source)이 있는지 확인한다.
     for (const entry of entries) assert.ok(entry.source && !entry.source.startsWith('/'), entry.path);
 });
 
@@ -192,10 +198,12 @@ test('UnicodeGlyphFont: 밑줄과 취소선은 글자 칸 전체에 선을 더�
     assert.equal(under.image.width, 12);
     const row = 12 - under.image.top;
     assert.ok(row >= 0 && row < under.image.height);
+    // 밑줄 줄의 모든 픽셀이 불투명한지 확인한다.
     for (let x = 0; x < 12; x += 1) assert.equal(under.image.opacity[row * under.image.width + x], 255, `밑줄 x=${x}`);
     // 취소선은 기준선 위 round(12*0.26)=3 줄(줄 번호 8)이다.
     const strike = make({ strikeout: true }).glyph(0xac00);
     const strikeRow = 8 - strike.image.top;
+    // 취소선 줄의 모든 픽셀이 불투명한지 확인한다.
     for (let x = 0; x < 12; x += 1) assert.equal(strike.image.opacity[strikeRow * strike.image.width + x], 255, `취소선 x=${x}`);
     // 그림이 없는 공백도 선은 긋는다.
     const space = make({ underline: true }).glyph(0x20);
@@ -367,6 +375,7 @@ test('MainMenuScreen: 한국어 버튼 라벨·배치·그리기', () => {
     const rects = menu.buttons.map((button) => button.bounds());
     // 두 화면이 다른 픽셀을 세고, 모두 어떤 버튼 안에 있는지 확인한다.
     for (let y = 0; y < 768; y += 1) {
+        // 글자 유무로 달라진 픽셀이 모두 버튼 안에 있는지 확인한다.
         for (let x = 0; x < 1024; x += 1) {
             if (withText.pixels[y * 1024 + x] === withoutText.pixels[y * 1024 + x]) continue;
             changed += 1;
@@ -420,6 +429,7 @@ test('buildPopupItems: translate 로 Options·Help 라벨을 번역하고 구조
 test('PopupMenu: 한국어 Options 메뉴 크기·그리기·명령 실행', () => {
     const settings = new Settings();
     const commands = [];
+    // 지정 자원과 항목으로 팝업 메뉴를 열어 돌려주는 함수이다.
     const open = (resources, items) => {
         const popup = new PopupMenu({ resources, screen: { width: 1024, height: 768 }, onCommand: (command) => commands.push(command) });
         popup.open(items, { x: 100, y: 100 });
@@ -453,6 +463,7 @@ test('buildKoreanSupport: 래스터라이저에 보통체·굵은체 woff2 를 �
     assert.notDeepEqual([...received.regular.subarray(0, 64)], [...received.bold.subarray(0, 64)]);
     assert.ok(support.unicode instanceof UnicodeFontProvider);
     assert.ok(support.translations.size >= 30);
+    // 글꼴이나 번역 파일이 하나라도 빠지면 한국어 지원 준비가 실패하는지 확인한다.
     for (const key of ['regular', 'bold', 'translations']) {
         const partial = new Map(koreanFiles);
         partial.delete(KOREAN_ASSET_PATHS[key]);
@@ -479,7 +490,9 @@ test('영어 자원: 번역은 원문 그대로이고 글꼴 묶음은 유니코
 function fakeDocument() {
     const faces = [];
     const added = [];
+    // 생성 인자를 기록하는 가짜 FontFace 클래스이다.
     class FakeFontFace {
+        // 글꼴 패밀리, 데이터, 설명자를 저장하고 생성 목록에 자신을 넣는다.
         constructor(family, data, descriptors) {
             this.family = family;
             this.data = data;
@@ -487,6 +500,7 @@ function fakeDocument() {
             faces.push(this);
         }
 
+        // 적재됐다고 표시하고 바로 이행되는 Promise를 돌려준다.
         load() {
             this.loaded = true;
             return Promise.resolve(this);
@@ -505,10 +519,12 @@ function fakeDocument() {
             if (character === ' ') return;
             // 펜 위치 기준 (1, -4) 에서 3×4 상자를 불투명하게 칠한다. 래스터라이저가 설계 크기(시험은 13px)의 배율(GLYPH_SUPERSAMPLE)배로 그리므로 상자도 글자 크기 비율만큼 키운다. (2026-11-23 WB04-E1290: E1288 4배 그리기에 맞춰 고침)
             const unit = emOf(context.font) / 13;
+            // 글자 크기에 비례한 상자 영역의 알파를 채워 글리프 그리기를 흉내 낸다.
             for (let row = 0; row < 4 * unit; row += 1) for (let column = 0; column < 3 * unit; column += 1) pixels[((y - 4 * unit + row) * canvas.width + (x + unit + column)) * 4 + 3] = 255;
         },
         getImageData: (x, y, width, height) => {
             const data = new Uint8ClampedArray(width * height * 4);
+            // 요청한 영역의 픽셀을 줄 단위로 복사한다.
             for (let row = 0; row < height; row += 1) data.set(pixels.subarray(((y + row) * canvas.width + x) * 4, ((y + row) * canvas.width + x + width) * 4), row * width * 4);
             return { data };
         },
@@ -604,6 +620,7 @@ function diskFetch(urls, failPattern = null) {
 // 한국어 묶음을 받지 못해도 영어 메뉴로 클릭 대기까지 간다. 진행률은 두 묶음의 합계를 가리킨다. (2026-10-31 WB03-N)
 test('Netstorm 적재: 언어별 묶음 선택과 한국어 실패 대체', async () => {
     const sizeOf = (bundle) => manifest.files.filter((entry) => entry.bundle === bundle).reduce((sum, entry) => sum + entry.size, 0);
+    // 언어와 fetch를 받아 적재 시험용 Netstorm 앱을 만드는 함수이다.
     const build = (language, fetch, titleScreens = false) => {
         const app = new Netstorm({ language, fetch, audio: false, titleScreens, assetBase: 'http://localhost/data/', startMinWaitMs: 0 }); // 고정 최소 대기(6초)는 이 적재 시험과 무관하다. (2026-11-24 WB04-E1308)
         app._initializeClientRuntime(false);

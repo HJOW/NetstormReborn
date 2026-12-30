@@ -2,6 +2,7 @@ using Netstorm.Assets;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 대본 명령을 읽고 실행하는 네임스페이스다. 이 파일에는 ScriptCommand 형식이 있다.
 namespace Netstorm.Client.Scripting;
 
 /// <summary>

@@ -19,6 +19,7 @@ function nameInput(target, value) { const bytes = encodeOriginalText(value); tar
 // 기존 장면의 파일 경로 callback도 실제 Client 이름을 매번 읽도록 연결한다.
 // 제품의 편집 작업본처럼 대소문자만 다른 실제 파일 이름을 찾는다. Windows에서는 어느 이름이든 같은 파일이다. (2026-12-28 E3041)
 function sameName(files, file) { const directory = path.posix.dirname(file); try { return directory + '/' + (fs.readdirSync(files.resolvePath(directory)).find((name) => name.toLowerCase() === path.posix.basename(file).toLowerCase()) ?? path.posix.basename(file)); } catch { return file; } }
+// 지정한 현재·대기 요새 이름으로 편집 파일 이름 장치와 목록을 갖춘 장면을 만든다.
 function scene(t, current = '', pending = 'Selected', existing = false) {
     const s = editorCheckpointScene(t, 'new'), names = new ClientFortGlobals(), guide = new ClientCampaignGuide(s.config, s.owner.gameplayGlobals, s.playerRecords, s.owner.world.storage); nameInput(names.currentBytes(), current); nameInput(names.pendingBytes(), pending);
     Object.defineProperties(s.names, { current: { get: () => names.current() }, pending: { get: () => names.pending() } }); s.config.set('newFort', 'DefaultChoice');

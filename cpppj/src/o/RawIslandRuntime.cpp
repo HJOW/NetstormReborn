@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawIslandRuntime 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: SignedByte, PositiveBits, WriteIslandField 등.
 namespace {
 // 기록의 실제stride와Reset가대입하는 -10000float비트다.
 constexpr std::size_t kStride=32;

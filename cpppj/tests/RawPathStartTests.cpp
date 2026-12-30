@@ -10,6 +10,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: StartScene.
 namespace {
 // 실제 상위 호출의 명령 DWORD 세 개다. 마지막 인자도 BYTE로 줄이지 않는다.
 constexpr std::uint32_t kHelper=0x12345678,kTailWord=0x87654321,kTailByte=0xa5fedcba;
@@ -83,6 +84,7 @@ struct StartScene {
         Put(raw,14,std::bit_cast<std::uint32_t>(9.2F));Put(raw,18,std::bit_cast<std::uint32_t>(9.3F));raw[edition==OriginalEdition::Patch1078 ? 34 : 32]=2;raw[edition==OriginalEdition::Patch1078 ? 33 : 31]=1;
         if (profile!=4) { auto& head=hash.Bucket(1,9.2F,9.3F);Put(raw,4,head,2);head=5; }
         types[parentType].footX=types[parentType].footY=1;
+        // 특정 입력 종류에서는 지면 해시를 비워 경로가 막히게 한다.
         if (profile==2 || profile==6 || profile==7) { hash.Cell(0,10,10)=0;hash.Cell(0,9,9)=0; }
     }
     // 목적지 입력을 PE 도구와 동일한 float32로 반환한다.

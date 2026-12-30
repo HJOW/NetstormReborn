@@ -7,6 +7,7 @@
 #include <memory>
 #include <sstream>
 
+// 이 파일 안에서만 쓰는 도우미다: FrameScene.
 namespace {
 using namespace netstorm::test::gumpraw;
 // 실제 관찰 파일의 판본당 완성 입력 행 수다. 기대 통지/재그리기 순서는 fixture에서만 읽는다.

@@ -8,9 +8,13 @@ import { AiDifficulty, DIFFICULTY_CONFIG_KEY, VERY_EASY_CYCLE_FACTOR, VERY_HARD_
 
 // 지정 위치의 단정도/정수 값을 읽고 쓴다(비정렬 little endian). (2026-11-15 WB04-E554)
 const view = (bytes) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+// 바이트 배열의 지정 위치에 32비트 실수를 little endian 으로 쓴다.
 const putFloat = (bytes, offset, value) => view(bytes).setFloat32(offset, value, true);
+// 바이트 배열의 지정 위치에 부호 있는 32비트 정수를 little endian 으로 쓴다.
 const putInt = (bytes, offset, value) => view(bytes).setInt32(offset, value, true);
+// 바이트 배열의 지정 위치에서 32비트 실수를 little endian 으로 읽어 돌려준다.
 const getFloat = (bytes, offset) => view(bytes).getFloat32(offset, true);
+// 바이트 배열의 지정 위치에서 부호 있는 32비트 정수를 little endian 으로 읽어 돌려준다.
 const getInt = (bytes, offset) => view(bytes).getInt32(offset, true);
 
 // 원본 AI 기본 설정과 비슷한 600바이트(다리 0, 갱신 1.0, 이동 2.0, 지질 3, 채취 6)이며 다른 바이트는 구별 가능한 무늬로 채운다. (2026-11-15 WB04-E554)
@@ -30,6 +34,7 @@ test('AiDifficulty: 저장값 해석(1~5 저장 번호와 무효 값 보통)과 
     // 값 없음/보통/범위 밖은 보통이다.
     assert.deepEqual([0, 2, 99, 4294967295, -1].map(aiDifficultyFromValue), new Array(5).fill(AiDifficulty.Normal));
     assert.deepEqual([aiDifficultyFromValue(4), aiDifficultyFromValue(5)], [AiDifficulty.VeryEasy, AiDifficulty.VeryHard]);
+    // 아주 쉬움·보통·아주 어려움 난이도를 저장값으로 바꿨다가 다시 읽어 같은 난이도인지 확인한다.
     for (const level of [AiDifficulty.VeryEasy, AiDifficulty.Normal, AiDifficulty.VeryHard]) assert.equal(aiDifficultyFromValue(aiDifficultyToValue(level)), level);
     assert.deepEqual([DIFFICULTY_CONFIG_KEY, VERY_EASY_CYCLE_FACTOR, VERY_HARD_CYCLE_FACTOR, AiDifficulty.VeryEasy, AiDifficulty.Normal, AiDifficulty.VeryHard], ['difficulty', 4, 0.5, 4, 2, 5]);
 });
@@ -52,6 +57,7 @@ test('sanitizeAiForcedEnemy: 소유자 범위(1..8) 밖이거나 자기 자신�
     putInt(settings, 0x240, 8);
     assert.equal(sanitizeAiForcedEnemy(settings, 2), null);
     const cleaned = sanitizeAiForcedEnemy(settings, 8);
+    // 강제 적 필드(0x240~0x243)를 뺀 모든 바이트가 정리 뒤에도 입력과 같은지 확인한다.
     for (let index = 0; index < settings.length; index += 1) if (index < 0x240 || index >= 0x244) assert.equal(cleaned[index], settings[index], `바이트 ${index}`);
     // 입력은 바꾸지 않고 600바이트가 아니면 거부한다.
     assert.equal(getInt(settings, 0x240), 8);

@@ -2,7 +2,9 @@
 #include "client/ExistingEditorAfterCheckpoint.h"
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ApplyExistingEditorAfterCheckpoint 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 // 이미 실행한 앞선 효과는 남기고 도달한 실제 장치 누락에서만 중단한다.
 template<class Function> const Function& Need(const Function& function) {

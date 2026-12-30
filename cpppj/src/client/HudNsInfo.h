@@ -2,6 +2,7 @@
 #pragma once
 #include "client/GumpCreate.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 HudNsInfoNode, HudNsInfoGlobals, HudNsInfoModeView 등 형식이 있다.
 namespace netstorm::client {
 // 원본0xd8BYTE NSInfo의 전체 자식 포인터다. 생성/메타맵 본문의 완료를 뜻하지 않는다.
 struct HudNsInfoNode : GumpCreateNode {

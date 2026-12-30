@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBombRegular 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Put.
 namespace {
 constexpr std::size_t kTargetCount=100,kPacketSize=210; // 원본new400의DWORD100개와스택 패킷210바이트다.
 // 선택한 경계 누락을 무동작 성공으로 처리하지 않는다.

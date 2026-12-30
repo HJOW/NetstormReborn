@@ -32,12 +32,16 @@ const ROWS = 818;
 
 // fixture 폴더와 10.78 행 읽기이다. 파일이 없으면 null 이다. (2026-11-10 WB04-E254)
 const FIXTURES = path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures');
+// cpppj fixture 폴더에서 지정한 TSV 행들을 읽는다.
 const fixture = (name) => readRows(path.join(FIXTURES, name));
+// 후처리 분배의 원본 10.78 관측 행이며 fixture 가 없으면 null 이다.
 const rows = fixture('assetpostpop-x86.tsv')?.filter((row) => row[0] === 'originals') ?? null;
+// 원본 fixture 가 없을 때 시험을 건너뛰게 하는 test 옵션이다.
 const skip = { skip: !rows && '원본 fixture 없음' };
 
 // 10진 문자열 DWORD 를 부호 없는 수로, 문자열을 Latin-1 바이트 hex 로 바꾼다. (2026-11-10 WB04-E254)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 문자열을 Latin-1 바이트로 본 16진 문자열로 바꾼다.
 const textHex = (text) => Buffer.from(text, 'latin1').toString('hex');
 
 // 명시 진단 중단을 다른 오류와 구별하는 예외이다(cpppj 의 runtime_error "명시 … 진단 중단"). (2026-11-10 WB04-E254)
@@ -45,6 +49,7 @@ class DiagnosticStop extends Error {}
 
 // 실제 몸체와 같은 외부 효과를 합성하는 검사 월드다(cpppj AssetScene). 판단은 fixture 의 native 결과가 정한다. 풀 번호 5..127 을 client 구역에 확보한다. (2026-11-10 WB04-E254)
 class AssetScene {
+    // 자산 후처리 시험에 쓰는 풀·타입 표·전역 상태를 새로 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.types = Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0, group: 0 }));
@@ -191,6 +196,7 @@ class AssetScene {
 
 // 같은 장면의 공통·Damageable·가상 분배를 실제 제품 몸체로 구성한다(cpppj AssetCurrentBody). 외부 효과만 입력으로 공급한다. (2026-11-10 WB04-E254)
 class CurrentBody {
+    // 장면의 상태 위에 공통·Damageable·자산 후처리 제품 몸체를 차례로 조립한다.
     constructor(scene, hooks) {
         this.scene = scene;
         this.base = new SquidPostPop(scene.pool, scene.types, scene.baseState);
@@ -300,6 +306,7 @@ test('asset-post-pop: 같은 818행을 공유 Player 9기록에 직접 기록하
         Object.assign(scene.state.players[1], { initialTemple: 901, initialTempleCopy: 902, newTemple: 903, newTempleCopy: 904 });
         // 신전 이외의 필드 쓰기를 검출하는 실제 공유 9기록이다. 아홉 기록의 신전 네 DWORD 만 원본 입력과 같은 0 으로 준비한다.
         const records = new Uint8Array(9 * STRIDE).fill(0xa5);
+        // 아홉 Player 기록에서 신전 네 DWORD 만 0 으로 비운다.
         for (let owner = 0; owner < 9; owner += 1) records.fill(0, owner * STRIDE + TEMPLE, owner * STRIDE + TEMPLE + 16);
         const expectedRecords = records.slice();
         const owner = { value: 1 };
@@ -355,6 +362,7 @@ test('asset-post-pop: 콜백 뒤 owner 변경과 현재 신전 DWORD 가 원본 
         raw[40] = number(row[3]) & 0xff;
         // 새 Native 입력과 같은 stale BYTE 다. 실제 PE 에 공급한 네 DWORD 입력을 아홉 기록에 각각 준비한다.
         const records = new Uint8Array(9 * STRIDE).fill(0xa5);
+        // 아홉 Player 기록의 신전 네 DWORD 에 이전 값이 남은 상태를 준비한다.
         for (let owner = 0; owner < 9; owner += 1) {
             put(records, owner * STRIDE + TEMPLE, number(row[8]));
             put(records, owner * STRIDE + TEMPLE + 4, 0x11112222);
@@ -724,6 +732,7 @@ test('asset-post-pop 간헐천: 실제 일반 finder 가 효과 사이에 바뀐
         scene.prepareCurrent(8);
         const hash = new SquidHash();
         hash.setCell(1, 25, 26, 60);
+        // 해시 한 칸에 걸린 네 슬롯의 사슬과 타입을 준비한다.
         for (const sid of [60, 61, 62, 63]) {
             const raw = scene.slot(sid);
             raw.fill(0);
@@ -848,6 +857,7 @@ test('asset-post-pop Gun: 최초가 아니면 미도달 장치/TYPE 을 요구�
     }
     // 선택되지 않은 서버/extra 가지는 생성·제거·진단 장치를 요구하지 않는다(서버인 입력은 extra 1 로 차단).
     for (const kind of [1, 2, 3, 4]) {
+        // 서버 여부를 바꿔 가며 선택되지 않는 분기가 장치를 요구하지 않는지 확인한다.
         for (const server of [false, true]) {
             const scene = new AssetScene();
             scene.prepareCurrent(kind);
@@ -939,6 +949,7 @@ test('asset-post-pop Gun 장식·썬: 확보 실패/생성자 누락, 최초가 
         scene.prepareCurrent(3, 0);
         scene.types[70].flags1 = 0x1000;
         scene.state.bridgeType = 70;
+        // 지면 통지 시점의 좌표를 확인하고 사건을 기록한 뒤 타입을 바꾸는 시험용 훅이다.
         const notifySurface = (sid) => {
             assert.equal(get(scene.pool.slot(sid), 12, 2), 25);
             scene.events.push('N');
@@ -987,6 +998,7 @@ test('asset-post-pop 펜스: 두 원문의 P 후처리 100행(예약 사건·물
     // 원문별 기존 외부 경계 trace 와 물리 무변경을 확인한다. 공격·수신·통신 행은 실행하지 않는다.
     for (const kind of [1, 2]) {
         const scene = new AssetScene();
+        // 울타리 종류에 맞는 fixture 의 P 행을 차례로 읽는다.
         for (const row of fixture(kind === 1 ? 'arc-spire-x86.tsv' : 'acid-fence-x86.tsv')) {
             if (row[0] !== 'P') continue;
             const values = row[1].split(',');
@@ -1044,6 +1056,7 @@ test('asset-post-pop 바리케이드: 서버·최초·비로딩에서만 차단 
         const scene = new AssetScene();
         prepareFence(scene, 0);
         scene.state.inBattle = true;
+        // 차단물 생성 사건을 기록하고 슬롯의 타입과 상태를 써 넣는 시험용 훅이다.
         const startBlocker = (sid) => {
             scene.events.push('B');
             const raw = scene.slot(sid);
@@ -1537,8 +1550,10 @@ test('asset-post-pop 신전: boss 재조회·다른 신전 삭제 iterator·slot
         const scene = new AssetScene();
         scene.prepareCurrent(9);
         scene.state.boss = true;
+        // 소용돌이의 대상이 될 세 슬롯의 타입을 70으로 설정한다.
         for (const sid of [60, 61, 62]) scene.slot(sid)[10] = 70;
         const destroyed = [];
+        // 삭제 요청을 기록하고 첫 대상을 지울 때 나머지 두 슬롯의 상태를 바꾸는 훅이다.
         const destroy = (sid, flags) => {
             assert.equal(flags, 0x100000);
             destroyed.push(sid);
@@ -1553,6 +1568,7 @@ test('asset-post-pop 신전: boss 재조회·다른 신전 삭제 iterator·slot
         const scene = new AssetScene();
         scene.prepareCurrent(9);
         scene.state.boss = true;
+        // 영역 번호 시험에 쓸 세 슬롯의 타입을 70으로 설정한다.
         for (const sid of [60, 61, 62]) scene.slot(sid)[10] = 70;
         scene.slot(61)[40] = 8;
         put(scene.slot(62), 14, floatToBits(99));
@@ -1616,6 +1632,7 @@ test('asset-post-pop 신전: boss 재조회·다른 신전 삭제 iterator·slot
 test('asset-post-pop 경계 계약: 가상 표 별칭·단정도 지연/비용·목록 count 재조회·사전 검사·Gun/거주/간헐천/신전의 폭과 관문', skip, () => {
     // 가상 표 별칭: 주 표와 같은 사건·슬롯(가상 표 4바이트 제외)·목록을 낸다.
     for (const [alias, primary, kind] of [[0x50bad0, 0x50b9b8, 3], [0x5197a8, 0x519860, 10]]) {
+        // 지정한 가상 표로 후처리를 실행해 주 표와 별칭 표의 결과를 비교할 수 있게 한다.
         const run = (table) => {
             const scene = new AssetScene();
             scene.prepareCurrent(kind);

@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawArcherAnimation.h"
 #include "o/SquidFrame.h"
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawDiscRegular 형식이 있다.
 namespace netstorm::o {
 // 글자별 프레임 구간과 구별하는 실제 +114/+110의 방향별 반복 처리기다.
 class RawDiscRegular {

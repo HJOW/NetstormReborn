@@ -88,6 +88,7 @@ try {
                 foreach ($row in $lines) {
                     if ($skipping) { if ($row -eq 'EndProject') { $skipping = $false }; continue }
                     $hit = $false
+                    # 솔루션 파일의 이 줄이 시험 프로젝트의 ID를 담고 있는지 찾는다.
                     foreach ($id in $testIds.Keys) { if ($row.Contains($id)) { $hit = $true } }
                     if ($hit) { if ($row.StartsWith('Project(')) { $skipping = $true }; continue }
                     $kept.Add($row)

@@ -7,6 +7,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: TwoEnvironment.
 namespace {
 constexpr std::size_t kTutorialTwoCases=346; // 중복 제거한 새 PATCH 독립 입력 수다.
 constexpr std::uint32_t kTutorialPoolCapacity=32768; // 실제 SidPool의 서버/예측 영역을 포함하는 검사 물리 용량이다.

@@ -3,6 +3,7 @@
 #include "o/RawCarrierEscape.h"
 #include <iostream>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: EscapeNumbers, EscapeRoute.
 namespace {
 // 마지막현재시각은64비트이며 나머지 입력도 축소하지 않고 읽는다.
 std::vector<std::uint64_t> EscapeNumbers(std::string_view text) { std::vector<std::uint64_t> result;/* 원문 순서대로 각 입력을 읽는다. */ for (const auto& part:Split(text,',')) result.push_back(std::stoull(part));return result; }

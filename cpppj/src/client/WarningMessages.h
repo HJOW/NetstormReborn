@@ -8,6 +8,7 @@
 #include <string>
 #include <string_view>
 #include <vector>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 WarningMessages 형식이 있다.
 namespace netstorm::client {
 struct RawMenuTree;
 class RawMenuControls;

@@ -4,6 +4,7 @@
 #include "client/VFXDraw.h"
 #include <vector>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ButtonPalette, GumpTextContext, GumpLine 등 형식이 있다.
 namespace netstorm::client {
 // Screen 팔레트 로더의 전역에서 복사하는 버튼 색 번호다. 일시 번개 팔레트에서 다시 검색하지 않는다.
 struct ButtonPalette { /* black: 검정 출력에 사용할 팔레트 색 인덱스. */ /* white: 흰색 출력에 사용할 팔레트 색 인덱스. */ /* edge: 버튼 테두리에 사용할 팔레트 색 인덱스. */ std::uint32_t black{},white{},edge{}; };

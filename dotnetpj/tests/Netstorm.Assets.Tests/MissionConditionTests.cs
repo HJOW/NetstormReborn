@@ -1,3 +1,4 @@
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 MissionConditionTests 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>원본 조건 문법·32비트 숫자 변환·표시 상태와 미션 본문 준비를 검증한다.</summary>

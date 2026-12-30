@@ -4,7 +4,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SaveFortMoney, SnapshotFortMoney 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: NeedMoney.
 namespace {
 constexpr std::uint32_t kMoneyRandomLimit=0x3f2U; // 실제004832c1이공유난수에전달하는1010범위다.
 constexpr float kMoneyBase=333.0f; // 실제0050d7c4의float32상수0x43a68000이다.

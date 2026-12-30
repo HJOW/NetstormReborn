@@ -51,14 +51,23 @@ function cell(value) {
 // Rune 조회/건설시간 helper 가 효과 뒤에도 읽는 현재 원본 전역이다: 현재 Rune·Dais·Altar TYPE 번호, 시간 억제(00594fa4), Player 플래그(Player+50 의 bit1)이다.
 //   shared* 는 실제 Client 의 현재 값을 돌려주는 getter 이며 있으면 독립 값 대신 매번 그것을 읽는다. (2026-11-08 WB04-E61)
 export class RunePostPopState {
+    // 룬(Rune) 객체의 TYPE 번호이다.
     runeType = 166;
+    // 제단(dais) TYPE 번호이다.
     daisType = 165;
+    // 제단(altar) 객체의 TYPE 번호이다.
     altarType = 164;
+    // 지속 시간 적용을 생략할지 나타낸다.
     suppressDuration = false;
+    // 플레이어별 룬 처리 플래그 표이다.
     playerFlags = new Array(PLAYER_COUNT + 1).fill(0);
+    // 현재 룬 TYPE 을 읽는 함수이며 없으면 null 이다.
     sharedRuneType = null;
+    // 현재 다이스 TYPE 을 읽는 함수이며 없으면 null 이다.
     sharedDaisType = null;
+    // 현재 제단 TYPE 을 읽는 함수이며 없으면 null 이다.
     sharedAltarType = null;
+    // 지속 시간 생략 여부를 읽는 함수이며 없으면 null 이다.
     sharedSuppressedDuration = null;
 
     // 여러 의식 소비자가 원래 owner 의 같은 번호를 계속 읽는다. (2026-11-08 WB04-E61)

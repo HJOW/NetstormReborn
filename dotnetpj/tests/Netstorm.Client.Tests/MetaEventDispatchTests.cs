@@ -3,6 +3,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 MetaEventDispatchTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 같은 실제 장치 묶음을 빌리는 메타 사건 조립 집중 검사다.

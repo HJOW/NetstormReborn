@@ -11,7 +11,9 @@ import { fileURLToPath } from 'node:url';
 // elecpj 폴더의 절대 경로와 CommonJS 모듈을 읽는 require 다. (2026-12-01 WB04-E1506)
 const ELECPJ_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
+// elecpj 루트 기준 상대 경로의 파일을 UTF-8 글자로 읽는다.
 const read = (relative) => fs.readFileSync(path.join(ELECPJ_ROOT, relative), 'utf8');
+// main 프로세스의 앱 경로 규칙 모듈이다.
 const paths = require('../main/app-paths.js');
 
 test('package.json 의 진입 파일이 있고 Electron 판은 정확한 버전으로 고정한다', () => {

@@ -5,6 +5,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: GeyserAiRows, PrepareGeyserPlayers, ReplayGeyserAi.
 namespace {
 // 새 독립 기계어 fixture만 읽으며 첫 AI 번호나 완료 여부를 C++ 기대값으로 만들지 않는다.
 const std::vector<std::vector<std::string>>& GeyserAiRows() {

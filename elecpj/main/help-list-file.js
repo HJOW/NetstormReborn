@@ -1,12 +1,16 @@
 // 개발자 조각 목록의 단일 사용자 Cache 파일과 동기 지역 writer를 소유한다.
 'use strict';
+// 기록 파일을 읽고 쓰는 Node 파일 시스템 모듈이다.
 const fs = require('node:fs');
+// 경로 처리를 위한 Node 모듈이다.
 const path = require('node:path');
+// 겹치지 않는 임시 이름을 만들 때 쓰는 UUID 함수이다.
 const { randomUUID } = require('node:crypto');
 
 // 경로/파일명을 renderer에 받지 않고 한 번의 쓰기와 전체 출력의 크기도 제한한다.
 const HELP_LIST_NAME = 'NetStormPieceList.html', MAX_WRITE_BYTES = 65536, MAX_LIST_BYTES = 16 * 1024 * 1024;
 
+// 사용자 Cache의 조각 목록 파일 하나를 열고 쓰고 닫는 클래스이다.
 class HelpListFile {
     // 메인이 확정한 사용자 루트·고정 파일과 현재 문서의 한 지역 FILE 대여다.
     #root; #directory; #file; #io; #lease = null;

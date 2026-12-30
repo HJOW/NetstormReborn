@@ -5,6 +5,7 @@
 #include "o/GumpFormHost.h"
 #include "o/SquidProcess.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidFormDispatch 형식이 있다.
 namespace netstorm::o {
 // 자산의 가상 +0x10 재정의(예: 다리 삭제 거부)를 보존하는 루트 삭제 경계다.
 using SquidAssetDestroy=std::function<bool(Sid,std::uint32_t,const SquidDestroyHooks&)>;
@@ -15,8 +16,11 @@ public:
     SquidFormDispatch(SidPool& pool,RawSquidDestroy& destroy,SquidDestroyHooks assets,SquidAssetDestroy assetDestroy={});
     // 각 호스트 생성 시 fallback에 이 객체의 Hooks를 넘긴 뒤 등록한다. 등록 전에 실제 삭제하지 않는다.
     void Bind(DependFormHost& forms);
+    // GumpForm 처리기를 연결해 해당 Form의 삭제가 거기로 분배되게 한다.
     void Bind(GumpFormHost& forms);
+    // 내용물 수명 처리기를 연결해 해당 Form의 삭제가 거기로 분배되게 한다.
     void Bind(ContentFormLifetime& forms);
+    // 프로세스 Host를 연결해 프로세스 Form의 삭제가 거기로 분배되게 한다.
     void Bind(SquidProcessHost& processes);
     // 같은 풀의 현재 자산 훅을 교체한다. 실제 PATCH는 원문83VT의 최초 World +10 부모를 보존하고 typed/CD만 assetDestroy도 교체한다.
     void SetAssets(SquidDestroyHooks assets,SquidAssetDestroy assetDestroy);

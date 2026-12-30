@@ -4,6 +4,7 @@
 #include "o/RawCarrierPreDestroy.h"
 #include "o/RawContainedCreate.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PlayerTechnologyAssertion, PlayerTechnologyList, PlayerTechnologyParseStep 등 형식이 있다.
 namespace netstorm::o {
 // 원본의 서로 다른 타입 범위 assertion 위치다. assert 후 조회/생성을 계속한다.
 enum class PlayerTechnologyAssertion { FindTypeRange,EnsureTypeRange }; // 00490330/00490420의 typeNum 진단이다.

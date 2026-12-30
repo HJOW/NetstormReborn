@@ -1,3 +1,4 @@
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 IsleColorRemap 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>원본 전투 화면의 isle 팔레트 변환표를 구성한다 (0043b750, 0043bc40).</summary>

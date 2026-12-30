@@ -3,6 +3,7 @@
 #include "o/RawAiBrain.h"
 #include <array>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiPreparationGlobals, AiPreparationHooks, RawAiPreparation 형식이 있다.
 namespace netstorm::o {
 // 원본이 각 위치에서 다시 읽는 현재 전역의 저장소를 빌린다.
 struct AiPreparationGlobals {

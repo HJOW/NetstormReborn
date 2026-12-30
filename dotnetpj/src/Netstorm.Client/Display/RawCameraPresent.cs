@@ -1,5 +1,6 @@
 using Netstorm.Client;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 RawCameraPresentGlobals, RawCameraPresentHooks, RawCameraPresent 형식이 있다.
 namespace Netstorm.Client.Display;
 
 // 실제 Present 말미의 진단 관문·두 목표 제한과 뒤 적용 호출의 순서를 보존한다.

@@ -1,6 +1,7 @@
 // 지형 스탬프 프레임 선택의 CRT·J 경로를 실제 미션 상수로 고정한다.
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 TerrainStampFrameTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // RawTerrainStamp의 J-case·CRT 경로를 검사하는 클래스다. 2026-11-18 0.615에서 R4-2 지면 프레임 불일치(타입·소유자 100%, 프레임 0%)의 원인 좁히기용으로 추가했다.

@@ -1,4 +1,4 @@
-// E1749의 보존된 CPP 입력에 실제 선행 Money와 Native CoreData writer를 연결한다.
+// 보존된 CPP 입력에 실제 선행 Money와 Native CoreData writer를 연결한다. (E1749)
 import {ClientPlayerRecords} from '../../webpj/www/core/client-player-records.js';
 import {ClientCoreDataGlobals} from '../../webpj/www/core/client-core-data-globals.js';
 import {ClientGameplayGlobals} from '../../webpj/www/core/client-gameplay-globals.js';

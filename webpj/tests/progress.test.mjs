@@ -131,6 +131,7 @@ test('Progress: 저장소 없음·읽기/쓰기 오류·손상·버전 불일치
     assert.equal(full.get('DoneA'), '1');
     // 손상된 JSON·다른 버전·모양이 다른 내용은 진행 값 없이 시작한다.
     assert.match(new Progress({ storage: fakeStorage({ [PROGRESS_STORAGE_KEY]: '{깨짐' }) }).loadProblem, /손상/);
+    // 버전이나 모양이 다른 저장 내용은 진행 값 없이 시작하는지 확인한다.
     for (const content of [JSON.stringify({ version: 99, values: { DoneA: '1' } }), JSON.stringify({ values: {} }), JSON.stringify([1]), JSON.stringify({ version: PROGRESS_VERSION, values: [1] }), 'null']) {
         const progress = new Progress({ storage: fakeStorage({ [PROGRESS_STORAGE_KEY]: content }) });
         assert.match(progress.loadProblem, /버전이 맞지 않/, content);

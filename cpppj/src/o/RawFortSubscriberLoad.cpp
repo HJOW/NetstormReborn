@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <string>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FinishFortSubscriberRegistration, LoadFortSubscriber 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: NeedSubscriber, SubscriberRead, SubscriberWrite 등.
 namespace {
 // 선택한실제장치만필수로요구해이미완료한앞선효과를보존한다.
 template<class Function> const Function& NeedSubscriber(const Function& function) { if (!function) throw std::logic_error("Fort Subscriber 실제 경계 미연결");return function; }

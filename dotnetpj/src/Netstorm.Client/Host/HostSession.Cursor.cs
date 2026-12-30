@@ -5,15 +5,16 @@ using Netstorm.Core.Simulation;
 
 using Netstorm.Client.Display;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 실제 입력 경로가 같은 세션 풀·TYPE·게임 커서에서 취득·취소·조회·위치를 실행한다.
 public sealed partial class HostSession
 {
-    /// <summary>같은 실제 풀·TYPE·게임 커서로 조립한 취득·취소 본체다. 미연결 hook은 R6에서 잇는다.</summary>
+    /// <summary>같은 실제 풀·TYPE·게임 커서로 조립한 취득·취소 본체다.</summary>
     private RawCursorLifecycle? _cursorLifecycle;
 
-    /// <summary>같은 실제 풀·TYPE·게임 커서로 조립한 내려놓기 조회·준비 본체다. 미연결 hook은 R6에서 잇는다.</summary>
+    /// <summary>같은 실제 풀·TYPE·게임 커서로 조립한 내려놓기 조회·준비 본체다.</summary>
     private RawCursorPlacement? _cursorPlacement;
     /// <summary>같은 현재 카메라와 스냅을 빌린 커서 위치 본체다.</summary>
     private RawCursorPosition? _cursorPosition;
@@ -50,7 +51,7 @@ public sealed partial class HostSession
     /// <param name="dropEffects">호출자가 미리 묶은 내려놓기 장치다. 비어 있으면 세션 실제 장치와 명시 거부로 채운다.</param>
     /// <param name="returnEffects">호출자가 미리 묶은 현재 조각 반환 설정이다.</param>
     /// <param name="constructionSend">원본 요청을 현재 서버 채널에 보내는 장치다.</param>
-    /// <remarks>2026-11-26 1.046에서 DI-3 커서 호출자용으로 추가했다. 근거: cpppj RawCampaignCursor.cpp의 HandleInput 분기(왼쪽 Drop·0x1b Cancel)와 Take·GumpsChanged·Update 결선이다. 커널 프로세스는 같은 Host에 연결하고, 나머지 UI·음향 및 카메라 장치는 호출자와 R6·DI-4에서 잇는다.</remarks>
+    /// <remarks>2026-11-26 1.046에서 DI-3 커서 호출자용으로 추가했다. 근거: cpppj RawCampaignCursor.cpp의 HandleInput 분기(왼쪽 Drop·0x1b Cancel)와 Take·GumpsChanged·Update 결선이다. 커널 프로세스는 같은 Host에 연결하고, 나머지 UI·음향 및 카메라 장치는 호출자가 잇는다.</remarks>
     public void BuildCursorDevices(IReadOnlyList<OriginalTypeRecord> types, CursorLifecycleHooks? effects = null, CursorPlacementHooks? placement = null, CursorDropHooks? dropEffects = null, CursorReturnPieceHooks? returnEffects = null, Action<uint, byte[]>? constructionSend = null)
     {
         ArgumentNullException.ThrowIfNull(types);
@@ -217,6 +218,7 @@ public sealed partial class HostSession
             pending.InitializeReserved(ev, payload); RegularProcess attached = processes.AttachRegular(pending, sid, false) ?? throw new InvalidOperationException("커서 반환 정기 실제 부착 실패");
             attached.ResetTask(ev, PlayerProcessClock.Now);
         };
+        // 커서에 들고 있던 조각을 되돌려 놓는다.
         void ReturnPiece(uint flags, uint source, uint quality)
         {
             RequireWorldEffectLifetime(); returnState.Type = drop.Type; returnState.BridgeType = BridgeState.BridgeType;
@@ -225,6 +227,7 @@ public sealed partial class HostSession
         _cursorReturnPiece = ReturnPiece; dropping.ReturnPiece ??= ReturnPiece;
         // 로컬 예측은 현재 실제 공간·TYPE·Canon 역할을 빌리고 선택된 경계에서만 생성한다.
         RawConstructionLocal? localBody = null; ConstructionLocalState? localState = null;
+        // 로컬 플레이어의 예측 건설을 요청 위치에 배치한다.
         void PlaceLocal(ConstructionLocalRequest request)
         {
             RequireWorldEffectLifetime();

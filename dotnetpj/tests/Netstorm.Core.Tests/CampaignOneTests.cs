@@ -4,6 +4,7 @@ using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CampaignOneTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>원본 1-1 맵의 시작 조건·수입·워크샾·일반 이동을 검사한다.</summary>

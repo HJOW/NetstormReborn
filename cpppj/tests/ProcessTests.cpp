@@ -11,6 +11,7 @@
 #include <string>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Scene.
 namespace {
 // 풀 크기·합성 부모 가상 표 기록값·관찰 슬롯 수는 기계어 생성기와 같다.
 constexpr std::uint32_t kCapacity=32768,kParentVtable=0x12010000,kWatchSlots=96,kNotFound=0xffffffffU;
@@ -51,6 +52,7 @@ std::uint32_t LogAdler(const SidPool& pool) {
     std::vector<std::uint8_t> bytes;
     // 각 기록은 번호와 타입의 두 DWORD다.
     for (bool client:{true,false}) for (const auto& record:pool.Deletions(client))
+        // 삭제 기록의 SID와 타입을 4바이트씩 직렬화한다.
         for (auto value:{record.sid,record.type}) for (int i=0;i<4;++i) bytes.push_back(static_cast<std::uint8_t>(value>>(8*i)));
     return Adler(bytes);
 }
@@ -187,16 +189,19 @@ struct Scene {
         }
         text+=(slots.empty() ? "-" : slots)+'|'+(fields.empty() ? "-" : fields)+'|';
         std::string joined;
+        // 효과 사건들을 세미콜론으로 이어 붙인다.
         for (const auto& event:events) { if (!joined.empty()) joined+=';';joined+=event; }
         text+=(joined.empty() ? "-" : joined)+'|';
         // 이번 연산에서 사라진 프로세스가 해제된 프로세스다.
         std::string freed;
+        // 연산 전에는 있었으나 지금 없는 프로세스를 해제 목록에 모은다.
         for (auto index:before) if (std::find(now.begin(),now.end(),index)==now.end()) { if (!freed.empty()) freed+=',';freed+=std::to_string(index); }
         return text+(freed.empty() ? "-" : freed);
     }
     // 살아 있는 생성 번호만 오름차순으로 돌려준다.
     std::vector<std::uint32_t> AliveIndices() {
         std::vector<std::uint32_t> result;
+        // 살아 있는 프로세스의 생성 번호를 모은다.
         for (const auto& item:Alive()) result.push_back(item.second);
         std::sort(result.begin(),result.end());return result;
     }

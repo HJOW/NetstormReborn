@@ -166,6 +166,7 @@ class LocalRegistryCaptureTests(unittest.TestCase):
             manifest = json.loads((base / "output/manifest.json").read_bytes())
             self.assertTrue(manifest["gameplayGlobals"]);self.assertTrue(manifest["gameplayOwners"]);self.assertTrue(manifest["surfaceTypes"]);self.assertTrue(manifest["surfaceSpatial"]);self.assertTrue(manifest["localState"]);self.assertTrue(manifest["connectionRegistry"]);self.assertTrue(manifest["surfaceLists"]);self.assertTrue(manifest["chunkMap"])
             for role in ["host", "peer", "remote"]:  # 보존된 여섯 요청의 원문 결합과 해시를 다시 확인한다.
+                # 세 역할의 시작·안정화 요청마다 원문을 결합해 해시를 확인한다.
                 for label in ["begin", "settled"]:
                     combined = b"".join(gzip.decompress((base / "output" / f"{role}.{label}{suffix}.tsv.gz").read_bytes()) for suffix in ["", ".globals", ".gameplay", ".gameplay-owners", ".surface-types", ".surface-spatial", ".local-state", ".connection-registry", ".surface-lists", ".chunk-map"])
                     self.assertEqual(hashlib.sha256(combined).hexdigest(), manifest["clientGlobalsRequests"][role][label]["sha256"])

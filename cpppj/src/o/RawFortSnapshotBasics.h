@@ -3,6 +3,7 @@
 #include "o/RawMemStream.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortSnapshotAssertion, FortSnapshotBasicsHooks 형식이 있다.
 namespace netstorm::o {
 // 각 부모의 원본 assert 위치를 구별하며 진단이 복귀하면 원문 처리를 계속한다.
 enum class FortSnapshotAssertion { MissingNamesTemplate,NamesNotMine,MissingDeckTemplate,WriteCapacity };

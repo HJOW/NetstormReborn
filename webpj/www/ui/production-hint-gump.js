@@ -30,7 +30,9 @@ export class ProductionHintState {
 export class ProductionHintGump {
     // 같은 등록/전역을 빌리고 실제 공통 경계를 빠짐없이 요구한다(CD판 주소를 추정하지 않는다).
     #create; #state; #hooks;
+    // 필요한 훅이 모두 있는지 확인하고 생성기, 상태, 훅을 보관한다.
     constructor(create, state, hooks = {}) {
+        // 생산 안내가 호출하는 훅 함수가 모두 있는지 확인한다.
         for (const name of ['node', 'now', 'allocate', 'constructText', 'kill', 'duplicate', 'string', 'free', 'translate', 'style', 'fit', 'idle', 'bounds', 'position', 'draw', 'attach', 'deleteText']) if (typeof hooks[name] !== 'function') throw new TypeError('생산 안내 실제 경계 누락');
         this.#create = create; this.#state = state; this.#hooks = hooks;
     }

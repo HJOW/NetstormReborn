@@ -9,7 +9,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MakeClientCursorPrepareHooks, BindCampaignCursorGumps, MakeCampaignCursorClientEffects 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: CursorBytes.
 namespace {
 // 보호 PE의542874/542870 DWORD이며 수신 허용5427f4와 구별한다.
 constexpr std::uint32_t kCursorGuiFlags=0x0200005f,kCursorGuiReceive=0x0200005e;

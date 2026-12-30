@@ -94,6 +94,7 @@ public sealed class MissionSelectionKeyGameTests
         using (prepared.Game)
         {
             _ = CompleteLoginUi(prepared.Game, prepared.Battle);
+            // 게임의 비공개 인스턴스 멤버에 접근할 때 쓰는 리플렉션 조건이다.
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             var points = prepared.Battle.Gameplay.Camera.SavedPositions.Points;
             Assert.Equal(-10000f, points[0].X);
@@ -120,6 +121,7 @@ public sealed class MissionSelectionKeyGameTests
         using (prepared.Game)
         {
             _ = CompleteLoginUi(prepared.Game, prepared.Battle);
+            // 게임의 비공개 인스턴스 멤버에 접근할 때 쓰는 리플렉션 조건이다.
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             typeof(ClientHostGame).GetMethod("MoveNativeFromMinimap", flags)!.Invoke(prepared.Game, [20f, 20f]);
             Assert.True(prepared.Battle.HasCarrierInputWorld);
@@ -187,11 +189,15 @@ public sealed class MissionSelectionKeyGameTests
         using (prepared.Temp)
         using (prepared.Game)
         {
+            // 게임의 비공개 인스턴스 멤버에 접근할 때 쓰는 리플렉션 조건이다.
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             var main = CompleteLoginUi(prepared.Game, prepared.Battle);
+            // 게임 객체의 비공개 필드를 이름으로 읽어 지정 형으로 돌려준다.
             T Field<T>(string name) => (T)typeof(ClientHostGame).GetField(name, flags)!.GetValue(prepared.Game)!;
             var menus = Field<HostHtmlMenus>("_htmlMenus"); var types = Field<ClientSurfaceGlobals>("_surfaceGlobals").Storage.Types;
+            // 메인 메뉴 지식 창 닫기 처리를 호출하고 소비 여부를 돌려준다.
             bool Close(InputEvent input) => (bool)typeof(ClientHostGame).GetMethod("DispatchNativeMainMenuKnowledgeClose", flags)!.Invoke(prepared.Game, [input])!;
+            // 지식 창을 여는 명령을 보내고 만들어진 카드 토큰 목록을 돌려준다.
             IReadOnlyList<uint> Open() { Assert.True(prepared.Game.DispatchNativeKnowledgeCommand(new InputEvent(0x020000a0u, 0, 0))); return Field<IReadOnlyList<uint>>("_knowledgeCards"); }
             // 유닛 카드마다 (TYPE 번호, 모든 줄이 활성인지)를 읽는다. 앞의 네 장은 원소 머리다.
             List<(uint Type, bool Enabled)> Units(IReadOnlyList<uint> cards) => [.. cards.Skip(4).Select(token => (MenuGumpNode)main.Tree.Node(token)!)
@@ -230,6 +236,7 @@ public sealed class MissionSelectionKeyGameTests
         var prepared = ((EditorTempRoot Temp, ClientHostGame Game, HostSession Battle))prepare.Invoke(null, null)!;
         using (prepared.Temp)
         {
+            // 게임의 비공개 인스턴스 멤버에 접근할 때 쓰는 리플렉션 조건이다.
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             var local = (ClientLocalStateGlobals)typeof(ClientHostGame).GetField("_localState", flags)!.GetValue(prepared.Game)!;
             ConfigInterface config = ((HostStartupScene)typeof(ClientHostGame).GetField("_startup", flags)!.GetValue(prepared.Game)!).Configuration;

@@ -11,6 +11,7 @@ namespace Netstorm.Client.Tests;
 [Collection("ErrorLogSerial")]
 public sealed class HostFortPreparedIdentityTests
 {
+    /// <summary>4x2 화면으로 입력과 프레임 구동기만 갖춘 최소 게임 객체를 만든다.</summary>
     private static ClientHostGame MinimalGame()
     {
         var screen = new Screen(4, 2);
@@ -19,6 +20,7 @@ public sealed class HostFortPreparedIdentityTests
         return new ClientHostGame(driver, options);
     }
 
+    /// <summary>이름을 UTF-8 널 종료 문자열로 버퍼 앞에 써 넣는다.</summary>
     private static void WriteName(System.Span<byte> buffer, string name)
     {
         byte[] bytes = Encoding.UTF8.GetBytes(name + '\0');

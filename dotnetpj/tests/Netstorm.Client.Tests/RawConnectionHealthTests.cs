@@ -1,5 +1,6 @@
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawConnectionHealthTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>연결 건강 감시(cpp RawConnectionHealth)의 하트비트 간격과 무응답 판정을 고정한다. 2026-12-20 2.349에서 추가했다.</summary>
@@ -8,11 +9,17 @@ public sealed class RawConnectionHealthTests
     /// <summary>한 번의 감시에 필요한 현재 값과 효과 기록이다.</summary>
     private sealed class Scene
     {
+        /// <summary>연결 상태 검사에 넘기는 현재 단계 값이다.</summary>
         public uint Phase = 14;
+        /// <summary>서버 쪽인지 나타내는 값이다.</summary>
         public bool Server = true;
+        /// <summary>게임 종료 시각과 현재 실제 시각(초)이다.</summary>
         public double End, Wall = 100;
+        /// <summary>플레이어 9명의 180바이트 기록이다.</summary>
         public readonly byte[] Players = new byte[9 * 180];
+        /// <summary>연결별 마지막 프레임 번호와 시각(초) 값이다.</summary>
         public readonly uint[] Frames = new uint[22], Seconds = new uint[22];
+        /// <summary>호출된 장치의 순서를 적는 기록이다.</summary>
         public readonly List<string> Log = [];
 
         /// <summary>현재 값으로 감시를 한 번 실행한다.</summary>

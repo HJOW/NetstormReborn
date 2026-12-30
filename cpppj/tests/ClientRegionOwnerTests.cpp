@@ -1054,6 +1054,7 @@ TEST_CASE(ClientFrameRegular_DiscNativeIntegerBoundaryGolden) {
 }
 
 namespace { // 감시 연결의 입력은 실제 슬롯의 WORD만 바꾸며 인접 상대 번호를 보존한다.
+// 풀 객체의 지정 오프셋에 WORD 값을 little endian으로 쓴다.
 void DependWord(SidPool& pool,Sid sid,std::size_t offset,std::uint16_t value) {
     auto raw=pool.AllocatedBytes(sid);raw[offset]=static_cast<std::uint8_t>(value);raw[offset+1]=static_cast<std::uint8_t>(value>>8); // 원문 비정렬 WORD 쓰기다.
 }
@@ -1126,15 +1127,18 @@ TEST_CASE(ClientDependOwner_NativeWorldBorrowsSameBodyAndReturnsIt) { // Native 
 }
 
 namespace { // 실제 UI 등록표/지연 삭제를 소유하며 게임·Session·통신을 생성하지 않는다.
+// 실제 UI 등록표와 지연 삭제를 가진 검사 장면이다.
 struct GumpUiScene {
     RegionScene& scene; // 같은 Native 물리/공장/현재 전역이다.
     std::shared_ptr<RawButtonControls> controls; // 실제 등록표/노드/지연 삭제의 선택 pin 대상이다.
     std::shared_ptr<RawSurfaceGumpBindings> binding; // Storage에 약하게 빌린 실제 UI 알림/owner 장치다.
+    // 삭제·투영 등의 훅을 저장소에 연결해 버튼 UI를 만들고 객체 알림 장치를 결합한다.
     explicit GumpUiScene(RegionScene& owner):scene(owner) {
         RawButtonHooks hooks;hooks.deleteForm=[storage=scene.storage](auto form,auto flags) { storage->GumpForms().Destroy(Sid{static_cast<std::uint16_t>(form)},flags); };hooks.project=[storage=scene.storage,gameplay=scene.gameplay](auto object) { return ProjectGumpObject(storage->pool,gameplay->Camera().Snapshot(),object); };
         controls=std::make_shared<RawButtonControls>(OriginalEdition::Patch1078,std::move(hooks));Page();binding=std::make_shared<RawSurfaceGumpBindings>();binding->notice=controls->ObjectNotice();binding->pin=[weak=std::weak_ptr<RawButtonControls>(controls)]()->std::shared_ptr<void> { const auto pin=weak.lock();if (!pin) throw std::logic_error("검사 실제 UI 반납 뒤 pin");return pin; };scene.storage->BindGumpUiRuntime(binding);
     }
     void Page() { const std::array<GumpControl,1> items{{{7,{10,20,85,40},false,true,false}}};const std::array<std::string,8> labels{{"","","","","","","","Menu"}};controls->SetControls(items,labels,640,480,RawButtonAssets{90,0,20,16,{7,255,13}}); } // 기존 실제 돌 버튼으로 비영 등록 ID를 만든다.
+    // UI 토큰에 해당하는 등록 ID를 찾아 돌려주며 없으면 예외를 던진다.
     std::uint32_t Owner(std::uint32_t token) const {
         for (std::uint32_t id=1;id<1000;++id) if (controls->RegisteredGump(id)==token) return id; // 실제 현재 등록 표에서만 ID를 얻는다.
         throw std::logic_error("검사 실제 UI 등록 없음");
@@ -1191,22 +1195,25 @@ TEST_CASE(ClientGumpOwner_ParentDeletionReachesRealUiAndReleasesForm) { // 실�
     RegionScene scene;GumpUiScene ui(scene);auto& body=scene.storage->GumpForms();const auto parent=scene.Asset(0x5092d0U),form=body.Create(2);const auto token=ui.controls->ControlGump(7),id=ui.Owner(token);body.SetOwner(form,id);body.Attach(form,parent,0x10U);const auto free=scene.storage->pool.FreeCount();CHECK(scene.storage->DestroyAsset(parent,0x10U));ui.controls->CleanupGumps();CHECK(ui.controls->RegisteredGump(id)==0 && scene.storage->pool.FreeCount()==free+2 && (scene.storage->pool.Slot(form)[11]&3U)==3U);
 }
 TEST_CASE(ClientGumpOwner_ActualFloatingMenuUsesCurrentTypeAndUiFormReentry) { // 실제 Reference→owner/Attach→부모 삭제 통지→UI Kill의 Form 재삭제를 같은 본체에서 수행한다.
-    RegionScene scene;const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);FontStore fonts(assets.files,"Arial");fonts.SetUserCacheDirectory(std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"extracted/cpp-resume-1222/font-cache"); // 새 글꼴 캐시는 보호 원본 밖의 이번 단위 임시 폴더에만 쓴다.
+    RegionScene scene;const auto& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078);FontStore fonts(assets.files,"Arial");fonts.SetUserCacheDirectory(std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"extracted/cpp-resume-1222/font-cache"); // 새 글꼴 캐시는 보호 원본 밖의 검사용 임시 폴더에만 쓴다.
     GumpUiScene ui(scene);RawMenuHooks hooks;hooks.command=RegionForbidden<void,std::uint32_t,std::uint32_t,std::uint32_t>();hooks.readInt=[](auto,std::int32_t&) {};hooks.sound=RegionForbidden<void,std::string_view>();hooks.poll=RegionForbidden<InputEvent,std::uint32_t>();hooks.cursor=RegionForbidden<void,std::uint32_t>();hooks.objectForms=[&]()->GumpFormHost& { return scene.storage->GumpForms(); };hooks.gameSeconds=[] { return 0.0; };auto& menus=ui.controls->EnableMenus(assets.game,fonts,std::move(hooks));
     scene.storage->types[7]=scene.storage->types[3];scene.storage->containedGumpType=7;const auto parent=scene.Asset(0x5092d0U);const auto popup=menus.ShowSp(100,10,20,parent.value);const Sid form{static_cast<std::uint16_t>(RegionRead(scene.storage->pool.Slot(parent),6)&0xffffU)};CHECK(popup && form.value && scene.storage->pool.Slot(form)[10]==7 && scene.storage->GumpForms().Owner(form)>0);const auto free=scene.storage->pool.FreeCount();scene.storage->GumpForms().Notify(form);CHECK((scene.storage->pool.Slot(form)[11]&3U)==3U && scene.storage->pool.FreeCount()==free+1);ui.controls->CleanupGumps();CHECK(scene.storage->BaseDestroy().PreDepth()==0 && scene.storage->BaseDestroy().PostDepth()==0);
 }
 
 
 namespace { // 통신/Session 없이 실제 Client 전역과 Content 본문을 같은 수명으로 조립한다.
+// Content 본문을 실제 Client 전역과 같은 수명으로 조립하는 검사 장면이다.
 struct ContentOwnerScene {
     RegionScene scene; // 실제 Pool/TYPE/Factory/Reward/난수/선택의 기존 owner다.
     std::uint32_t cancels{},notices{},sounds{}; // 선택된 비MP 장치 호출만 관찰한다.
     std::function<void()> onCancel,onNotice; // 동기 효과 뒤 현재값 재조회를 검사한다.
+    // 커서 취소·알림·음향 호출 횟수를 세는 Content 장치를 현재 전역에 연결한다.
     ContentOwnerScene() {
         ContentLifetimeHooks effects;effects.cancelCursor=[this] { ++cancels;if (onCancel) onCancel(); };effects.localNotice=[this](auto code) { ++notices;CHECK(code==scene.storage->ContentState().notice);if (onNotice) onNotice(); };
         effects.remoteNotice=RegionForbidden<void,std::uint32_t>("Content 검사 원격 송신 금지");effects.sound=[this](auto,auto) { ++sounds; };
         scene.storage->BindContentDevices({std::shared_ptr<const std::uint32_t>(scene.gameplay,&scene.gameplay->cursor.preview),std::shared_ptr<const std::uint32_t>(scene.gameplay,&scene.gameplay->player.battleOwner),std::shared_ptr<const std::uint32_t>(scene.gameplay,&scene.gameplay->finder.containedType),std::move(effects)});
     } // 연결은 실제 cursor/Player/SP/난수를 초기화하지 않는다.
+    // Content 객체에 Form을 만들어 종류와 플래그를 입력하고 부모에 부착해 그 SID를 돌려준다.
     Sid Form(Sid parent,std::uint16_t kind=75,std::uint16_t flags=0x134) {
         const auto form=scene.storage->Factory().Create(scene.storage->ContentType(),2);DependWord(scene.storage->pool,form,18,kind);DependWord(scene.storage->pool,form,20,flags);scene.storage->ContentForms().Attach(form,parent,0x10U);return form;
     } // 실제 현재 생성자→필드 입력→정렬 부착을 사용하고 송신은 명시 flags10으로 선택하지 않는다.
@@ -1271,8 +1278,10 @@ TEST_CASE(ClientContentOwner_NativeWorldBorrowsSameBodyAndReturnsIt) { // World 
 
 
 namespace { // 실제 같은 원본 자산/공장/프레임과 Client 장기 owner를 사용한다.
+// 폭탄 객체 검사에 쓰는 실제 자산과 Client를 담은 장면이다.
 struct BombOwnerScene {
     RegionScene scene; // 기존 실제 Native Pool/TYPE/표시/장치와 현재 권한을 소유한다.
+    // 폭탄 객체를 생성해 위치와 프레임 레벨을 정하고 SID를 돌려준다.
     Sid Bomb(std::uint32_t table=0x502370U) {
         const auto sid=scene.Asset(table);scene.Position(sid);scene.storage->Frame().StoreLevel(sid);return sid;
     } // 실제 생성자와 현재 좌표/프레임 공간을 준비하며 Pop/송신은 실행하지 않는다.
@@ -1354,6 +1363,7 @@ TEST_CASE(ClientBombOwner_TargetSearchUsesActualAllocatedArrayAndReleasesOnThrow
 
 
 namespace { //각 검사는 실제 Native 풀/자산을 보유하고 선택한 하위 호출만 관찰한다.
+// 치유 효과 검사에 쓰는 장면으로 선택한 하위 호출만 관찰한다.
 struct HealOwnerScene {
     BombOwnerScene bomb; //같은 실제 Client 본체/Pool/TYPE/장치를 보유한다.
     Sid parent{bomb.Bomb(0x502448U)},target{bomb.scene.Asset(0x5092d0U)}; //실제 힐 생성자와 별도의 실제 대상 슬롯이다.
@@ -1779,6 +1789,7 @@ TEST_CASE(ClientFactoryOwner_PostPopUsesCurrentTimerRoleAndActualHost) { //일�
 }
 
 namespace { // 현재 지형/설정 owner만 연결하며 새 월드/옵션 값을 만들지 않는다.
+// 현재 지형 비트맵과 테마 모드를 저장소의 거주 구역 장치에 연결한다.
 void BindResidenceOwnerDevices(RegionScene& scene) { BindFactoryOwnerDevices(scene);scene.storage->BindResidenceDevices(std::shared_ptr<const TerrainBitmapState>(scene.gameplay,&scene.gameplay->TerrainBitmaps()),[weak=std::weak_ptr<ClientConstructionGlobals>(scene.owner)] { const auto current=weak.lock();if (!current) throw std::logic_error("검사 현재 테마 owner 반납");return current->CurrentThemeMode(); }); }
 }
 TEST_CASE(ClientResidenceOwner_NoWorldHostUsesActualNibbleFrameAndRandom) { // 같은 실제 Host의 사건0이 같은 난수와 프레임/주민을 변경한다.

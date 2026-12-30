@@ -1,6 +1,7 @@
 // 메인 프로세스의 cfg 변환과 편집 목록 모델을 별도 CommonJS로 묶는다. Node API/DOM 장치는 넣지 않는다.
 // 사용: npm run build:host. renderer 빌드의 clean 뒤 실행하며 app/dist의 다른 파일은 지우지 않는다.
 'use strict';
+// 경로 처리를 위한 Node 모듈이다.
 const path = require('node:path');
 const fs = require('node:fs'); // 신뢰 실행 원문은 renderer와 같은 불변 CPP 자산을 빌드 때만 읽는다.
 const { createRequire } = require('node:module');

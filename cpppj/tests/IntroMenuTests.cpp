@@ -51,6 +51,7 @@ TEST_CASE(IntroMenu_MissingLanguageUsesEnglishMovie) {
     files={folder+"englishintro2x.smk",folder+"germanintro2x.smk"};
     for (const auto* language:{"korean","japanese","french","spanish","KOREAN"}) CHECK(ResolveIntroMovie(folder+language+"intro2x.smk",probe)==folder+"englishintro2x.smk"); // 원본 영상이 없는 네 언어와 대문자 이름이다.
     CHECK(ResolveIntroMovie("koreanintro2x.smk",[](auto name) { return name=="englishintro2x.smk" ? 3U : 0U; })=="englishintro2x.smk");
+    // 교체 대상이 아닌 이름은 경로를 그대로 돌려주는지 확인한다.
     calls.clear();for (const auto* name:{"englishintro2x.smk","germanintro2x.smk","intro2x.smk","other.smk",""}) CHECK(ResolveIntroMovie(folder+name,probe)==folder+name);
     CHECK(calls.empty()); // 바꿀 대상이 아니면 파일도 조회하지 않는다.
     files={folder+"englishintro2x.smk",folder+"koreanintro2x.smk"};CHECK(ResolveIntroMovie(folder+"koreanintro2x.smk",probe)==folder+"koreanintro2x.smk");

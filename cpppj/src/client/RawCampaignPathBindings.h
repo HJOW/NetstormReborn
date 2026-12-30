@@ -9,6 +9,7 @@
 #include "o/RawPriestHalt.h"
 #include "o/RawPriestArrival.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignPathEffects, RawCampaignPathBindings 형식이 있다.
 namespace netstorm::client {
 // 실제 자산 조회와 아직 별도로 연결해야 하는 큰 하위 효과의 명시 경계다.
 struct RawCampaignPathEffects {
@@ -41,7 +42,9 @@ public:
         o::RawPathSearchState& searchState,RawCampaignPathEffects effects);
     // 부착 경로 callback이 이 객체를 참조한다. 외부에서 ClearProcesses 뒤 이 객체를 해제한다.
     ~RawCampaignPathBindings();
+    // 경로 콜백이 이 객체를 참조하므로 복사 생성을 금지한다.
     RawCampaignPathBindings(const RawCampaignPathBindings&)=delete;
+    // 경로 콜백이 이 객체를 참조하므로 복사 대입을 금지한다.
     RawCampaignPathBindings& operator=(const RawCampaignPathBindings&)=delete;
     // 실제158/사제VT 명령만 기존 Start→Init→BFS→Prepare→Host54→부모 통지로 실행한다.
     // 원본 실패 후 재귀가 성공해도 바깥 반환은nullptr일 수 있으므로 현재 경로는 다시 조회한다.
@@ -67,6 +70,7 @@ public:
         std::function<void(std::int32_t)> transport,o::ProcessFormTransmission other={}) const;
     // 외부 도착/프로토콜 모듈이 다른 월드 경로를 연결하지 않게 실제 풀을 제공한다.
     o::RawPathStart& Starter() const; // 의식 이동도 같은 원본 Start/BFS/Prepare/Host를 직접 재사용한다.
+    // 경로 시작에 쓰는 SID 객체 풀을 돌려준다.
     const o::SidPool& Pool() const;
     // PATCH cdecl 함수 주소의 고정 클래스를 생성한다. 미지원은nullptr이며 Init/Attach/Frame은 하지 않는다.
     // 반환 객체는 이 연결부보다 먼저 해제하고, 실제 할당 실패는 caller가 원문 NULL 경계로 처리한다.

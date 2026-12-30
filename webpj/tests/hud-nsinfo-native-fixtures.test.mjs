@@ -14,7 +14,9 @@ const NODE_ADDRESS = 0x01000100; const NODE_STRIDE = 0x200; const NODE_COUNT = 8
 class NsExplicitStop extends Error {}
 // float32 와 비트 사이의 공용 보기이다.
 const f32 = new Float32Array(1); const u32 = new Uint32Array(f32.buffer);
+// float 비트 보기 도우미로, float 값과 32비트 패턴을 서로 바꾼다.
 const bitsOf = (value) => { f32[0] = value; return u32[0]; }; const floatOf = (bits) => { u32[0] = bits >>> 0; return f32[0]; };
+// 원문 입력의 숫자 문자열을 부호 없는 32비트 값으로 읽는다.
 const nsNumber = (text) => Number(BigInt.asUintN(32, BigInt(text)));
 // 원문 주소와 1 기반 안정 토큰 사이의 변환이다(0 은 0).
 function nsToken(address) {
@@ -22,15 +24,18 @@ function nsToken(address) {
     if (address < NODE_ADDRESS || (address - NODE_ADDRESS) % NODE_STRIDE || (address - NODE_ADDRESS) / NODE_STRIDE >= NODE_COUNT) throw new Error('NSInfo 원문 주소');
     return (address - NODE_ADDRESS) / NODE_STRIDE + 1;
 }
+// 1기반 안정 토큰을 원문 노드 주소로 바꾼다.
 const nsAddress = (token) => (token ? NODE_ADDRESS + (token - 1) * NODE_STRIDE : 0);
 // 원문 입력 필드 이름과 raw offset 이다(입력 효과에서 허용한 필드만).
 const EFFECT_OFFSETS = { flags: 4, baseWidth: 0x3c, baseHeight: 0x40, scale: 0x38, background: 0xa0 };
 
 // 앞 6열만 읽어 원문 실행과 같은 장치/현재 전역 입력을 만든다.
 class NsScene {
+    // 관측 행의 노드 바이트와 24개 전역으로 NSInfo 부착 장면을 만든다.
     constructor(row) {
         const bytes = Uint8Array.from(Buffer.from(row[2], 'hex')); assert.equal(bytes.length, NODE_COUNT * RAW_SIZE);
         this.ns = new HudNsInfoNode(); this.bases = Array.from({ length: NODE_COUNT - 1 }, () => new GumpCreateNode()); this.preserved = new Array(NODE_COUNT); this.calls = new Map(); this.trace = '';
+        // 원문 바이트를 노드별 0x11c 크기로 잘라 복원한다.
         for (let i = 0; i < NODE_COUNT; i += 1) this.decode(i, bytes.subarray(i * RAW_SIZE, (i + 1) * RAW_SIZE));
         const fields = row[3].split(':'); assert.equal(fields.length, 24); this.globals = fields.map(nsNumber);
         this.effects = row[5] === '-' ? [] : row[5].split(';').map((field) => field.split('/'));
@@ -65,11 +70,13 @@ class NsScene {
     event(name, values = []) {
         this.trace += `${this.trace ? ';' : ''}${name}${values.map((value) => `:${value >>> 0}`).join('')}`;
         const count = (this.calls.get(name) ?? 0) + 1; this.calls.set(name, count); const trigger = `${name}${count}`; let stop = false;
+        // 호출 번호에 걸린 외부 효과를 적용하고 중단 지시를 표시한다.
         for (const effect of this.effects) { if (effect[0] !== trigger) continue; this.effect(effect); if (effect[1] === 'control' && effect[2] === 'stop' && effect[3] === '1') stop = true; }
         if (stop) throw new NsExplicitStop();
     }
     // 장치의 기본 Attach 상태 쓰기(표시 해제 비트·위치·부모)와 같은 최소 외부 계약이다.
     attach(name, token, x, y, parent, mode) { const node = this.base(token); node.flags = (node.flags & ~8) >>> 0; node.x = x; node.y = y; if (parent) node.parent = parent; this.event(name, [token, bitsOf(x), bitsOf(y), parent, mode]); }
+    // NSInfo 부착이 쓰는 노드, 부착, Push 장치를 돌려준다.
     hooks() {
         return {
             node: (token) => (token === 1 ? this.ns : null), base: (token) => this.base(token),
@@ -80,6 +87,7 @@ class NsScene {
     }
     // 읽지 않은 영역을 포함한 모든 현재 노드를 원문 주소 순서로 관측한다.
     nodes() { let output = ''; for (let i = 0; i < NODE_COUNT; i += 1) output += Buffer.from(this.encode(i)).toString('hex'); return output; }
+    // 전역 값을 콜론으로 이은 문자열로 직렬화한다.
     globalsText() { return this.globals.map((value) => value >>> 0).join(':'); }
 }
 
@@ -87,6 +95,7 @@ test('HudNsInfo 원본 10.78 310행: 일반 부착의 8노드 raw·전역·호�
     const table = fs.readFileSync(new URL('../../cpppj/tests/fixtures/hud-nsinfo-attach-x86.tsv', import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('name\t')).map((line) => line.split('\t'));
     assert.equal(table.length, 310);
     const failures = []; let stops = 0;
+    // 부착 관측 310행마다 실행해 노드 바이트, 전역, 호출 순서를 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 14, `행 ${index}`);
         const scene = new NsScene(row); const parts = row[4].split(':'); assert.equal(parts.length, 4); let completed = true;

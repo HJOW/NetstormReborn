@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from analyze_campaign_runtime4 import ROOT, digest, test_count
 
-# 이번 단위의 정상 입력·assert 입력·이전 회귀는 서로 구분해 기록한다.
+# 이 분석의 정상 입력·assert 입력·이전 회귀는 서로 구분해 기록한다.
 REPORT = ROOT / 'cpppj/run6.json'
 MODULES = {'geysermined': (2304, 8), 'priestdamage': (3424, 0)}
 # 최종 집중 로그에 실제 등록된 검사 수다.
@@ -77,8 +77,10 @@ def generate():
     # 이 실행에 등록된 구현·검사·바이너리도 같은 스냅샷에 고정한다.
     for name in ('RawFrameChoose', 'RawRegionPaint', 'RawGeyserMined', 'RawPriestDamage', 'RawDamageableBurning'):
         paths.extend([ROOT / f'cpppj/src/o/{name}.cpp', ROOT / f'cpppj/src/o/{name}.h'])
+    # 이 단위의 검사 소스 파일들을 근거 파일 목록에 넣는다.
     for name in ('GeyserMinedTests', 'PriestDamageTests', 'RegionPaintTests'):
         paths.append(ROOT / f'cpppj/tests/{name}.cpp')
+    # 빌드된 두 실행 파일을 근거 파일 목록에 넣는다.
     for name in ('netstorm_tests.exe', 'Netstorm.exe'):
         paths.append(ROOT / f'cpppj/build/bin/Release/{name}')
     paths.extend([ROOT / 'cpppj/src/o/CMakeLists.txt', ROOT / 'cpppj/tests/CMakeLists.txt'])

@@ -29,6 +29,7 @@ struct TemporaryScene {
     std::uint32_t current{0x601000},changes{}; // Native와 같은 토큰/현재 manager 변경 입력이다.
     bool patch{};std::map<std::uint32_t,std::vector<std::uint8_t>> memory;std::string trace; // 같은 실제 물리와 관측 요청이다.
     TemporaryChatFormatHooks hooks; // 위 저장소보다 먼저 소멸하는 실제 경계 뷰다.
+    // 두 메모리 관리자에 기존 접두 문자열을 넣고 임시 채팅 서식 훅의 읽기·제출을 연결한다.
     TemporaryScene(bool edition,std::uint32_t action):changes(action),patch(edition),memory{{0x601000,std::vector<std::uint8_t>(256,0xab)},{0x602000,std::vector<std::uint8_t>(256,0xcd)}} {
         const auto offset=patch ? 0x14U : 0x10U;const std::string first="saved-prefix",second="second-prefix";std::copy(first.begin(),first.end(),memory.at(0x601000).begin()+offset);memory.at(0x601000)[offset+first.size()]=0;std::copy(second.begin(),second.end(),memory.at(0x602000).begin()+offset);memory.at(0x602000)[offset+second.size()]=0;
         hooks.memory=[this](auto token) { return std::span<std::uint8_t>(memory.at(token)); };

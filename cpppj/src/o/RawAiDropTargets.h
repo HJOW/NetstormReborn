@@ -3,6 +3,7 @@
 #include "o/RawAiBuildSearch.h"
 #include "o/RawSquidNeighbors.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiDropTargetGlobals, AiDropTargetHooks, RawAiDropTargets 형식이 있다.
 namespace netstorm::o {
 // 원본 현재 TYPE 전역을 같은 저장소에서 빌린다.
 struct AiDropTargetGlobals {

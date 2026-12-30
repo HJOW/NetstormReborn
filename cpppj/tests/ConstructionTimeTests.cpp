@@ -3,6 +3,7 @@
 #include "ConstructionNoticeSupport.h"
 #include "o/RawConstructionProcess.h"
 
+// 이 파일 안에서만 쓰는 도우미다: Input, TimeScene.
 namespace {
 using namespace netstorm::test::construction;
 // 독립 원본 fixture의 입력 열 순서다. 시각 결과를 여기서 계산하지 않는다.

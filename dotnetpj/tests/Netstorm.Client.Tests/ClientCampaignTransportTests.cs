@@ -9,6 +9,7 @@ using Netstorm.Core.Display;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientCampaignTransportTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 수송 팩토리의 실제 설치·후크·재결합·Publish를 확인한다.
@@ -238,6 +239,7 @@ public sealed class ClientCampaignTransportTests
         var scene = new Scene(); scene.Game.PlayerRecords.Initialize((_, _) => { });
         Assert.True(scene.Challenge.Prepare()); scene.Surface.Storage.OwnerMode.Challenge = true;
         var calls = new List<string>();
+        // 전투 타입 요청 시 label을 기록하고 예외를 던지는 장치를 만든다.
         ClientMetaBattleCreateHooks Hooks(string label) => new()
         {
             Challenge = scene.Challenge, Log = _ => { },
@@ -355,6 +357,7 @@ public sealed class ClientCampaignTransportTests
         Assert.Throws<ArgumentOutOfRangeException>(() => scene.Make((CompositeTransportRole)99));
         Assert.Throws<ArgumentOutOfRangeException>(() => new CompositeMissionTransport((CompositeTransportRole)99, new byte[1620], () => false, hooks, scene.Connections.Registry, new object()));
 
+        // 편집기와 LAN 호스트·참가자 역할의 수송을 차례로 만들어 확인한다.
         foreach (var role in new[] { CompositeTransportRole.Editor, CompositeTransportRole.LanHost, CompositeTransportRole.LanClient })
         {
             using var transport = scene.Make(role);

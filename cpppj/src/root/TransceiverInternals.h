@@ -11,6 +11,7 @@
 #include <utility>
 
 namespace netstorm::root { // 공개 게임 상태와 분리된 실제 R 전송 물리다.
+// 전송 연결 하나의 패킷 연결과 소켓을 고정 주소에 보관하는 노드이다.
 struct TransceiverTransport::Node {
     o::PacketConnection connection;std::unique_ptr<SocketDevice> socket; // 실제 패킷/OS 수명을 한 안정된 주소에서 보관한다.
     std::vector<std::uint8_t> input,write; // 처음만 ff로 채우는 실제 읽기/쓰기 할당이다. 쓰기 재할당은 읽기 물리를 바꾸지 않는다.
@@ -19,6 +20,7 @@ struct TransceiverTransport::Node {
     std::int32_t writeLimit{100000}; // 원문+70의 최초100000이다.0은 이 관문을 끈다.
     bool listener{},destroying{},destroyed{},retired{}; // 가상 수신 종류와 소멸/논리 반납/물리 수거를 구분한다.
 };
+// 전송 콜백이 재진입해도 대여 상태를 유지하는 호출 보호 객체이다.
 struct TransceiverTransport::CallGuard {
     TransceiverTransport& owner; // callback이 재진입해도 같은 외곽 호출 대여를 빌린다.
     explicit CallGuard(TransceiverTransport& value):owner(value) { ++owner.activeCalls_; } // 노드 물리의 반납을 미룬다.

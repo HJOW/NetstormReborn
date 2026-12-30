@@ -7,8 +7,11 @@ import { stripChatFormatSlots } from '../www/ui/raw-chat-format.js';
 
 // 바이트 문자열을 NUL 포함 바이트 배열로 바꾸고, 바이트 배열의 NUL 앞 문자열을 읽는 보조 함수다.
 const bytes = (value) => Uint8Array.from([...Array.from(value, (char) => char.charCodeAt(0) & 0xff), 0]);
+// 바이트 배열의 at 위치부터 NUL 앞까지를 한 바이트 한 글자의 문자열로 읽어 돌려준다.
 const textAt = (array, at = 0) => { let value = ''; for (let index = at; array[index]; index += 1) value += String.fromCharCode(array[index]); return value; };
+// 32비트 값을 at 위치에 little endian 네 바이트로 쓴다.
 const putDword = (array, at, value) => { for (let index = 0; index < 4; index += 1) array[at + index] = Math.floor(value / 2 ** (8 * index)) & 0xff; };
+// 문자열을 at 위치에 바이트로 복사하고 끝에 NUL 을 붙인다.
 const putText = (array, at, value) => { for (let index = 0; index < value.length; index += 1) array[at + index] = value.charCodeAt(index); array[at + value.length] = 0; };
 
 // 기록 틀이다. manager 1(2712바이트), 수신자 2(count/+4/+8 배열 토큰/+12 직접 표시), 배열 3(subscriber 4개 칸)이다. back 서식 "B:"(+0x14), front 서식 "F:"(+0x50), 현재 이름 Bob, subscriber 7 이다.
@@ -34,6 +37,7 @@ test('formatChatMessage 기본: back 서식 → 이름("%s> ") → front 서식 
 test('formatChatMessage 아이콘: manager +16 의 8/0x40/0x80 은 D36/D37/D39 를 이어 붙이고 0x20 은 D41 을 처음부터 덮어쓰며, +12 비영이면 수신자 1명은 D38 아니면 D40 을 붙인다', () => {
     const cases = [[8, 1, 0, '~[Iicon.D36]B:Bob> F:x'], [0x40, 1, 0, '~[Iicon.D37]B:Bob> F:x'], [0x80, 1, 0, '~[Iicon.D39]B:Bob> F:x'], [0xc8, 1, 0, '~[Iicon.D36]~[Iicon.D37]~[Iicon.D39]B:Bob> F:x'],
         [0x20, 1, 0, '~[Iicon.D41]B:Bob> F:x'], [0x28, 1, 0, '~[Iicon.D41]B:Bob> F:x'], [0, 1, 1, '~[Iicon.D38]B:Bob> F:x'], [0, 2, 1, '~[Iicon.D40]B:Bob> F:x'], [0, 0, 1, '~[Iicon.D40]B:Bob> F:x'], [0x10, 1, 0, 'B:Bob> F:x']];
+    // flags·수신자 수·직접 표시 조합마다 본문에 붙는 아이콘 접두가 기대 문자열과 같은지 확인한다.
     for (const [flags, count, managerDirect, expected] of cases) { const r = rig({ flags, count, managerDirect }); formatChatMessage(1, 2, bytes('x'), null, r.work, r.globals, r.hooks); assert.equal(textAt(r.manager, CHAT_MESSAGE_OFFSET), expected, `${flags}/${count}/${managerDirect}`); }
 });
 
@@ -61,7 +65,9 @@ test('formatChatMessage 이름/본문: 빈 현재 이름은 ++Nameless++, 이름
 test('formatChatMessage 훅 대체와 오류: 이름/제거 훅은 대체할 수 있고(명시 null 은 Error), 작업 버퍼/물리가 부족하거나 필수 장치가 없으면 도달한 위치에서 거부한다', () => {
     const custom = rig(); const seen = []; custom.hooks.formatName = (destination, pattern, name, other) => { seen.push([pattern, name, other]); writeChatNameFormat(destination, '%s ', name, other); }; custom.hooks.stripSlots = (output) => { seen.push(['strip', textAt(output)]); };
     formatChatMessage(1, 2, bytes('a~1'), '%s> ', custom.work, custom.globals, custom.hooks); assert.deepEqual(seen, [['%s> ', 'Bob', ''], ['strip', 'B:Bob F:a~1']]); assert.equal(textAt(custom.manager, CHAT_MESSAGE_OFFSET), 'B:Bob F:a~1');
+    // 이름 서식과 슬롯 제거 장치를 null 로 두면 본문 조합이 거부하는지 확인한다.
     for (const name of ['formatName', 'stripSlots']) { const r = rig(); r.hooks[name] = null; assert.throws(() => formatChatMessage(1, 2, bytes('a'), null, r.work, r.globals, r.hooks), { name: 'Error', message: /실제 장치 미연결/ }, name); }
+    // memory·currentName·deliver 장치를 하나씩 지우고 미연결 오류를 확인한다.
     for (const name of ['memory', 'currentName', 'deliver']) { const r = rig(); delete r.hooks[name]; assert.throws(() => formatChatMessage(1, 2, bytes('a'), null, r.work, r.globals, r.hooks), /실제 장치 미연결/, name); }
     const small = rig(); assert.throws(() => formatChatMessage(1, 2, bytes('a'), null, new Uint8Array(255), small.globals, small.hooks), { name: 'RangeError', message: /256BYTE/ });
     const thin = rig(); thin.hooks.memory = (token) => (token === 1 ? new Uint8Array(0x298) : new Uint8Array(16)); assert.throws(() => formatChatMessage(1, 2, bytes('a'), null, thin.work, thin.globals, thin.hooks), { name: 'RangeError', message: /manager 물리 부족/ });
@@ -77,6 +83,7 @@ test('writeChatNameFormat: 세 고정 서식만 NUL 포함으로 쓰고 이름 �
     writeChatNameFormat(out, '%s> ', 'A%sB', 'ignored'); assert.equal(textAt(out), 'A%sB> '); assert.equal(out[6], 0); assert.equal(out[7], 0x55);
     writeChatNameFormat(out, '%s ', 'N', ''); assert.equal(textAt(out), 'N '); writeChatNameFormat(out, '%s (to %s)> ', 'N', 'T%s'); assert.equal(textAt(out), 'N (to T%s)> ');
     writeChatNameFormat(out, '%s> \0junk', 'N\0x', 'o'); assert.equal(textAt(out), 'N> '); writeChatNameFormat(out, '%s (to %s)> ', 'N', 'Zed\0x'); assert.equal(textAt(out), 'N (to Zed)> ');
+    // 지원하지 않는 이름 서식 문자열은 모두 오류로 거부하는지 확인한다.
     for (const pattern of ['%s>', '%s', '', '%d> ', '%s (to %s)>']) assert.throws(() => writeChatNameFormat(out, pattern, 'n', 'o'), { name: 'Error', message: /미지원 원문 서식/ }, pattern);
     assert.throws(() => writeChatNameFormat(new Uint8Array(3), '%s> ', 'Bob', ''), { name: 'RangeError', message: /복사의 실제 물리 부족/ }); assert.doesNotThrow(() => writeChatNameFormat(new Uint8Array(5), '%s ', 'Bob', '')); assert.throws(() => writeChatNameFormat(new Uint8Array(4), '%s ', 'Bob', ''), RangeError);
 });

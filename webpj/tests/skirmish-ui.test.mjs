@@ -37,6 +37,7 @@ function fakeStorage() { const map = new Map(); return { map, getItem: (key) => 
 const menuLabels = (app) => app._mainMenu.dialog.menu.items.map((item) => item.label);
 // 현재 창의 체크 상태를 실제 메뉴 항목에서 읽는다.
 const checkedLabels = (app) => app._mainMenu.dialog.menu.items.filter((item) => item.kind === 'checked' && item.checked).map((item) => item.label);
+// 현재 대화 창의 버튼 라벨 목록을 돌려준다.
 const buttonLabels = (app) => app._mainMenu.dialog.buttons.map((button) => button.label);
 
 test('제품 본문: 스커미시를 켠 판본만 Campaign 목록에 Skirmish 항목을 첫 버튼 앞에 한 번 넣는다', () => {

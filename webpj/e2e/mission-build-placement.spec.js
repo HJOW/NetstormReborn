@@ -23,6 +23,7 @@ async function clickLabel(page, label) {
 async function startMission(page, group, mission) {
   await page.addInitScript(() => {
     localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0 } }));
+    // Tutorial 여섯 개를 완료 상태로 저장해 캠페인 잠금을 푼다.
     const done = {}; for (const name of ['Tutorial1', 'Tutorial2', 'Tutorial3', 'Tutorial4', 'Tutorial5', 'Tutorial6']) done[`Done${name}`] = '1'; localStorage.setItem('netstorm.progress', JSON.stringify({ version: 1, values: done }));
   });
   await page.setViewportSize(VIEWPORTS[ASPECT]); await page.goto(`/?aspect=${ASPECT}`);
@@ -38,6 +39,7 @@ async function startMission(page, group, mission) {
 // 열려 있는 안내 창을 마지막(주) 단추로 닫고, 창이 없고 게임 시계가 흐를 때까지 반복한다. 안내 창 사이의 짧은 빈 순간(다음 창이 곧 열림)에 끝나지 않도록
 // 창이 없어도 시계가 멈춰 있으면 기다린다. 화면비에 따라 프레임 타이밍이 달라 한 번 훑는 방식은 16:9 에서 멈춘 채 끝났다. (2026-11-21 WB04-E1143)
 async function closeDialogs(page) {
+  // 안내 창이 없고 시계가 흐를 때까지 최대 40번 반복해 닫는다.
   for (let index = 0; index < 40; index += 1) {
     const state = await page.evaluate(() => ({ button: window.netstorm._mainMenu.dialog?.buttons?.at(-1)?.label ?? null, paused: window.netstorm._gameClock.paused() }));
     if (state.button !== null) { await clickLabel(page, state.button); await page.waitForTimeout(500); continue; }
@@ -51,12 +53,15 @@ async function closeDialogs(page) {
 async function pickBuilding(page, path) {
   const priest = await page.evaluate(() => {
     const app = window.netstorm, world = app._campaignWorld, session = world.session(), sid = session.findPriestParticipation(session.localOwner()), hits = [];
+    // 화면을 훑어 사제가 적중하는 좌표를 모두 모은다.
     for (let y = 10; y < 760; y += 3) for (let x = 90; x < 1020; x += 3) if (world.pick(x, y, 0) === sid) hits.push([x, y]);
     const rect = app.canvas.getBoundingClientRect(), hit = hits[Math.floor(hits.length / 2)];
     return { sid, x: rect.left + hit[0] * rect.width / app._layout.logicalWidth, y: rect.top + hit[1] * rect.height / app._layout.logicalHeight };
   });
   await page.mouse.move(priest.x, priest.y); await page.mouse.click(priest.x, priest.y, { button: 'right', delay: 60 });
+  // 사제의 객체 메뉴가 열릴 때까지 기다린다.
   await page.waitForFunction((sid) => { const root = window.netstorm._clientGump; for (let token = root.root().child; token; token = root.node(token).next) if (root.node(token).command === 26 && root.node(token).object === sid) return true; return false; }, priest.sid, { timeout: 10000 });
+  // 열린 사제 객체 메뉴의 토큰을 읽어 온다.
   let menu = await page.evaluate((sid) => { const root = window.netstorm._clientGump; for (let token = root.root().child; token; token = root.node(token).next) if (root.node(token).command === 26 && root.node(token).object === sid) return token; return 0; }, priest.sid);
   // 메뉴의 한 행을 실제 마우스로 누르고 하위 메뉴가 있으면 펼쳐질 때까지 기다린다.
   const clickRow = async (token, index) => {
@@ -71,6 +76,7 @@ async function pickBuilding(page, path) {
   };
   // 첫 행은 항상 Construct, 이어서 종류별 경로를 따라간다.
   menu = await clickRow(menu, 0); expect(menu, '건설 메뉴').toBeTruthy();
+  // 지정한 경로의 행을 차례로 눌러 건설할 건물을 고른다.
   for (let depth = 0; depth < path.length; depth += 1) { const child = await clickRow(menu, path[depth]); if (depth < path.length - 1) { expect(child, '하위 메뉴').toBeTruthy(); menu = child; } }
   await page.waitForFunction(() => window.netstorm._campaignWorld.session().cursorDropSettings().preview !== 0, null, { timeout: 10000 });
   const type = await page.evaluate(() => window.netstorm._campaignWorld.session().cursorDropSettings().type); expect(type, '쥔 건물 종류').toBeGreaterThan(0);
@@ -117,6 +123,7 @@ async function placeAndBuild(page, name, { priest, type }, outputPath) {
   let spot = null, box = null;
   // 사제 둘레를 안쪽 고리부터 30도 간격으로 훑는다(제단처럼 신전 가까이에서만 유효한 건물도 찾도록 반지름 280까지).
   const rings = [[0, 0]]; for (let radius = 40; radius <= 280; radius += 30) for (let angle = 0; angle < 360; angle += 30) rings.push([Math.round(radius * Math.cos(angle * Math.PI / 180)), Math.round(radius * 0.75 * Math.sin(angle * Math.PI / 180))]);
+  // 사제 주변 후보를 차례로 시험해 배치 가능한 자리를 찾는다.
   for (const [dx, dy] of rings) {
     const x = priest.x + dx, y = priest.y + dy; if (x < 100 || x > 1000 || y < 30 || y > 740) continue;
     await page.mouse.move(x, y); await page.waitForTimeout(120);
@@ -162,16 +169,20 @@ test('The War Begins!: 사제가 제단을 짓는 위치 지정이 마우스를 
     const app = window.netstorm, world = app._campaignWorld, session = world.session(), types = app._gameAssets.types();
     const mine = (name) => session.world().objects().find(({ object }) => object.owner === 1 && types[object.type - 70]?.assetName === name);
     const dais = mine('dais'), altar = mine('altar'); if (!dais || !altar) return null;
+    // 화면을 훑어 받침(dais)이 적중하는 좌표를 모은다.
     const hits = []; for (let y = 10; y < 760; y += 2) for (let x = 90; x < 1020; x += 2) if (world.pick(x, y, 0) === dais.sid) hits.push([x, y]);
     const rect = app.canvas.getBoundingClientRect(), hit = hits[Math.floor(hits.length / 2)];
     return { altar: altar.sid, x: rect.left + hit[0] * rect.width / app._layout.logicalWidth, y: rect.top + hit[1] * rect.height / app._layout.logicalHeight };
   });
   expect(target, '완성된 제단과 받침').toBeTruthy();
   await page.mouse.move(target.x, target.y); await page.mouse.click(target.x, target.y, { button: 'right', delay: 60 });
+  // 제단의 객체 메뉴가 열릴 때까지 기다린다.
   await page.waitForFunction((sid) => { const root = window.netstorm._clientGump; for (let token = root.root().child; token; token = root.node(token).next) if (root.node(token).command === 26 && root.node(token).object === sid) return true; return false; }, target.altar, { timeout: 10000 });
   // 메뉴의 회수(Salvage, 명령 0x0200005d) 행을 실제로 누르면 제단과 받침이 모두 사라진다. (2026-11-21 WB04-E1139)
   const row = await page.evaluate((sid) => { const root = window.netstorm._clientGump, rect = window.netstorm.canvas.getBoundingClientRect();
+    // 루트 자식 중 제단의 객체 메뉴를 찾는다.
     for (let token = root.root().child; token; token = root.node(token).next) { const node = root.node(token); if (node.command !== 26 || node.object !== sid) continue; const bounds = root.collection().bounds(token);
+      // 메뉴에서 회수 명령 행을 찾아 누를 화면 좌표를 계산한다.
       for (let index = 0; index < node.itemCount; index += 1) if (node.items[index].command === 0x0200005d) return { x: rect.left + (bounds.left + 12) * rect.width / window.netstorm._layout.logicalWidth, y: rect.top + (bounds.top + node.offsets[index] + node.heights[index] / 2) * rect.height / window.netstorm._layout.logicalHeight }; }
     return null; }, target.altar);
   expect(row, '회수 행').toBeTruthy(); await page.mouse.move(row.x, row.y); await page.mouse.click(row.x, row.y, { delay: 60 });
@@ -187,12 +198,15 @@ test('The War Begins!: 비활성 Temple 행에도 하위 메뉴 표식이 어두
   await startMission(page, 'Struggle For Freedom', 'TheWarBegins');
   const priest = await page.evaluate(() => {
     const app = window.netstorm, world = app._campaignWorld, session = world.session(), sid = session.findPriestParticipation(session.localOwner()), hits = [];
+    // 화면을 훑어 사제가 적중하는 좌표를 모두 모은다.
     for (let y = 10; y < 760; y += 3) for (let x = 90; x < 1020; x += 3) if (world.pick(x, y, 0) === sid) hits.push([x, y]);
     const rect = app.canvas.getBoundingClientRect(), hit = hits[Math.floor(hits.length / 2)];
     return { sid, x: rect.left + hit[0] * rect.width / app._layout.logicalWidth, y: rect.top + hit[1] * rect.height / app._layout.logicalHeight };
   });
   await page.mouse.click(priest.x, priest.y, { button: 'right', delay: 60 });
+  // 사제의 객체 메뉴가 열릴 때까지 기다린다.
   await page.waitForFunction((sid) => { const root = window.netstorm._clientGump; for (let token = root.root().child; token; token = root.node(token).next) if (root.node(token).command === 26 && root.node(token).object === sid) return true; return false; }, priest.sid, { timeout: 10000 });
+  // 사제의 객체 메뉴 토큰을 읽어 온다.
   const root = await page.evaluate((sid) => { const r = window.netstorm._clientGump; for (let token = r.root().child; token; token = r.node(token).next) if (r.node(token).command === 26 && r.node(token).object === sid) return token; return 0; }, priest.sid);
   const row = await page.evaluate((token) => { const app = window.netstorm, r = app._clientGump, node = r.node(token), bounds = r.collection().bounds(token), rect = app.canvas.getBoundingClientRect();
     return { x: rect.left + (bounds.left + 8) * rect.width / app._layout.logicalWidth, y: rect.top + (bounds.top + node.offsets[0] + node.heights[0] / 2) * rect.height / app._layout.logicalHeight, child: node.items[0].childId ? r.createState().entries[node.items[0].childId] : 0 }; }, root);
@@ -204,6 +218,7 @@ test('The War Begins!: 비활성 Temple 행에도 하위 메뉴 표식이 어두
     const app = window.netstorm, r = app._clientGump, node = r.node(child), bounds = r.collection().bounds(child), surface = app._surface;
     const dim = app._clientPaletteScreen.colors().named.find((color) => color.red === 47 && color.green === 24 && color.blue === 17).index & 255;
     const top = Math.round(bounds.top + node.offsets[0]), bottom = Math.round(top + node.heights[0]); let minX = 1e9, maxX = -1;
+    // Temple 행의 픽셀을 훑어 어두운 색의 가로 범위를 잰다.
     for (let y = top; y < bottom; y += 1) for (let x = Math.round(bounds.left); x < Math.round(bounds.right); x += 1) { if (surface.pixels[y * surface.width + x] === dim) { if (x < minX) minX = x; if (x > maxX) maxX = x; } }
     return maxX - minX;
   }, row.child);
@@ -222,9 +237,11 @@ test('The War Begins!: HUD 다리 조각을 집어 놓는 위치 지정이 마�
   const type = await page.evaluate(() => window.netstorm._campaignWorld.session().cursorDropSettings().type); expect(type, '쥔 조각 종류').toBeGreaterThan(0);
   // 신전 둘레를 안쪽 고리부터 훑어 유효한 자리를 찾는다.
   const temple = await page.evaluate(() => { const app = window.netstorm, world = app._campaignWorld, session = world.session(), types = app._gameAssets.types(), found = session.world().objects().find(({ object }) => object.owner === 1 && types[object.type - 70]?.assetName === 'rainVortex'); const hits = [];
+    // 화면을 훑어 신전이 적중하는 좌표를 모으고 가운데 점을 고른다.
     for (let y = 10; y < 760; y += 3) for (let x = 90; x < 1020; x += 3) if (world.pick(x, y, 0) === found.sid) hits.push([x, y]); const rect = app.canvas.getBoundingClientRect(), hit = hits[Math.floor(hits.length / 2)]; return { x: rect.left + hit[0], y: rect.top + hit[1] }; });
   const legal = () => page.evaluate(() => Boolean(window.netstorm._campaignWorld.session().cursorDropSettings().legal));
   let spot = null;
+  // 신전 주변을 안쪽 반지름부터 훑어 다리를 놓을 수 있는 자리를 찾는다.
   for (let radius = 40; radius <= 320 && !spot; radius += 20) for (let angle = 0; angle < 360 && !spot; angle += 20) {
     const x = temple.x + Math.round(radius * Math.cos(angle * Math.PI / 180)), y = temple.y + Math.round(radius * 0.75 * Math.sin(angle * Math.PI / 180)); if (x < 100 || x > 1000 || y < 30 || y > 740) continue;
     await page.mouse.move(x, y); await page.waitForTimeout(90); if (await legal()) spot = { x, y };

@@ -6,11 +6,13 @@ using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostPriestWorldLiveTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // H-1f1b21b4 Session 50행 등록 자동 호출을 검사한다. 2026-12-02 H-1f1b21b4에서 추가됐다.
 public sealed partial class HostPriestWorldLiveTests
 {
+    /// <summary>4x2 화면으로 세션 패킷 시험용 최소 게임 객체를 만든다.</summary>
     private static ClientHostGame MinimalSessionPacketGame()
     {
         var screen = new Screen(4, 2);
@@ -94,9 +96,11 @@ public sealed partial class HostPriestWorldLiveTests
         {
             uint[] rows = [0x77, 0x79, 0x6f, 0x31, 0x32, 0x33, 0x34, 0x35, 0x30, 0x6a, 0x2c, 0x3a, 0x39, 0x86, 0x3b, 0x3c, 0x38, 0x73, 0x74, 0x53, 0x62, 0x4a, 0x4b, 0x2d, 0x2e, 0x65, 0x7e, 0x7a, 0x70, 0x5b, 0x40, 0x4f, 0x50, 0x60, 0x61, 0x5c, 0x5f, 0x7d, 0x6b, 0x6d, 0x75, 0x76, 0x3e, 0x3f, 0x37, 0x54, 0x51, 0x2f, 0x6c, 0x58];
             Assert.Equal(50, rows.Distinct().Count());
+            // 등록 대상 메시지 50개가 모두 대여 상태인지 확인한다.
             foreach (uint type in rows) Assert.True(dispatch.Registration(type).Leased);
             Assert.Same(baseline, dispatch.SnapshotReceiver(0x32)); Assert.False(dispatch.Registration(0x41).Leased);
             lease.Detach();
+            // 대여를 반납한 뒤 모든 메시지 행이 풀렸는지 확인한다.
             foreach (uint type in rows) Assert.False(dispatch.Registration(type).Leased);
             Assert.Same(baseline, dispatch.SnapshotReceiver(0x32));
             Assert.Equal(0x00453d70u, dispatch.SnapshotReceiver(0x58)!.NativeEntry);

@@ -8,7 +8,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawProductionDeck, RawProductionDeckStorage, RawIndicateTechnology 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: LinkCall.
 namespace {
 // 원본Deck의활성개수/가중합/남은수/seed/openDWORD필드다.
 constexpr std::size_t kCount=0x14c,kChance=0x150,kRemaining=0x154,kSeed=0x158,kOpen=0x15c;

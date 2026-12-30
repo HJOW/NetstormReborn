@@ -2,6 +2,7 @@
 using System.Runtime.Versioning;
 using Netstorm.Client.Host;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostPriestWorldLiveTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // H-1f3a4a 실패 접두를 검사한다. 2026-12-07 H-1f3a4a에서 추가됐다.

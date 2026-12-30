@@ -26,6 +26,7 @@ const KIND = Object.freeze({ Base: ObjectTraceFieldKind.Base, Form: ObjectTraceF
 
 // 원문 도구와 같은 입력 슬롯/이름/콜백 변경을 구성하고 기대 계산은 하지 않는다. (2026-11-10 WB04-E230)
 class FieldsScene {
+    // 관측 열에 맞춰 슬롯, 타입 이름, 콜백 변경을 준비한다.
     constructor(columns) {
         this.pool = new SidPool(24000, { server: true }); // 원본 50 BYTE 의 물리 풀이다.
         this.types = Array.from({ length: 188 }, () => ({ name: '' })); // 현재 전체 TYPE 이름 표이다.
@@ -63,6 +64,7 @@ class FieldsScene {
 
 test('객체 trace 필드: 원본 10.78 308행(Base 와 Form·Process·Depend·Content)의 모든 서식 바이트와 파생 필드 재조회 시점이 같다', { skip: !rows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 객체 trace 필드 관측 행마다 서식 출력이 원본과 같은지 확인한다.
     for (const columns of rows) {
         assert.equal(columns.length, 7);
         const scene = new FieldsScene(columns);
@@ -91,6 +93,7 @@ test('객체 trace 필드 계약: 잘못된 TYPE·미정의 CRT 서식·임시 �
 test('객체 trace 필드 계약: Content 이름 서식은 단일 %s/%% 와 폭·정밀도·왼쪽 정렬만 받고 다른 플래그와 범위 밖 SID/TYPE 는 거부한다', () => {
     // Content TYPE 82 슬롯: 이름은 types[82] 의 서식, 수량/flags 는 0 이다. 첫 로그 뒤 읽는 파생 필드만 본다.
     const raw = '000000000000000000002e000000000000005200000000000000000000000000000000000000000000000000000000000000';
+    // 지정 이름 서식으로 Content 객체를 trace해 두 번째 로그 바이트를 문자열로 돌려준다.
     const contentLine = (format) => {
         const scene = new FieldsScene(['Content', '123', '0', '0', '41', raw]);
         scene.types[82].name = format;

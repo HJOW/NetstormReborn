@@ -12,6 +12,7 @@
 #include <string>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Scene.
 namespace {
 // 분석 도구와 같은 합성 풀 크기·객체 번호·타입 번호·목록 저장 칸 수다. 실제 게임 월드 배치를 뜻하지 않는다.
 constexpr std::uint32_t kCapacity = 24000, kObjectType = 82, kListSlots = 6, kOwners = 9;
@@ -53,6 +54,7 @@ std::uint32_t Adler(std::span<const std::uint8_t> bytes) {
     // 표준 소수다. 슬롯은 짧아 매 바이트마다 나머지를 취해도 된다.
     constexpr std::uint64_t prime = 65521;
     std::uint64_t a = 1, b = 0;
+    // 바이트열의 Adler-32 두 누적값을 계산한다.
     for (auto byte : bytes) { a = (a + byte) % prime; b = (b + a) % prime; }
     return static_cast<std::uint32_t>((b << 16) | a);
 }
@@ -68,13 +70,16 @@ struct Scene {
     SquidOwnerMode mode;
     // owners: 소유자. 입력 구성 또는 실행 결과 대조에 사용한다.
     std::map<std::uint32_t, std::unique_ptr<SquidOwner>> owners;
+    // 판본별 풀을 만들고 SID 5~70을 할당해 합성 번호 50을 쓸 수 있게 한다.
     explicit Scene(OriginalEdition which) : edition(which), pool(which, kCapacity, false) {
         // 클라이언트 영역의 앞 슬롯들을 할당해 합성 번호 50을 준비한다.
         for (int i = 5; i <= 70; ++i) CHECK(pool.Allocate(2).value == i);
     }
+    // 장면이 10.78 판본인지 돌려준다.
     bool Patch() const { return edition == OriginalEdition::Patch1078; }
     // 판본별 소유자·extra 필드 위치다.
     std::size_t OwnerOffset() const { return Patch() ? 0x22 : 0x20; }
+    // 판본에 따른 extra 필드의 오프셋을 돌려준다.
     std::size_t ExtraOffset() const { return Patch() ? 0x28 : 0x23; }
     // 타입 표는 SquidOwner가 복사하므로 genus 값마다 하나씩 만들어 재사용한다.
     SquidOwner& For(std::uint32_t genus) {
@@ -125,6 +130,7 @@ void ReplayEdition(const std::string& name, std::size_t minimum,bool bound=false
         const auto lists = Split(row[10], '|');
         CHECK(lists.size() == kOwners);
         std::vector<std::vector<std::uint32_t>> stale(kOwners);
+        // 소유자마다 fixture의 factory 목록 용량과 항목을 장부에 채운다.
         for (std::uint32_t owner = 0; owner < kOwners && owner < lists.size(); ++owner) {
             const auto parts = Split(lists[owner], ':');
             const auto entries = Split(parts.at(2), ',');
@@ -143,6 +149,7 @@ void ReplayEdition(const std::string& name, std::size_t minimum,bool bound=false
         scene.For(Number(row[5])).Set(kTarget, Number(row[9]));
         // 결과: 소유자 바이트, 소유자마다 "개수:저장 칸 전체", 슬롯 Adler-32.
         std::string actual;
+        // 소유자별 factory 목록을 개수와 저장 칸 전체로 직렬화한다.
         for (std::uint32_t owner = 0; owner < kOwners; ++owner) {
             const auto& list = scene.bookkeeping.ownerFactories[owner];
             if (owner) actual += '|';

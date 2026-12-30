@@ -7,7 +7,9 @@ const frame = (page) => page.evaluate(() => {
   const app = window.netstorm, canvas = app.canvas, context = canvas.getContext('2d'), scale = canvas.width / app._layout.logicalWidth;
   const left = Math.round((app._layout.logicalWidth - 640) / 2 * scale), top = Math.round((app._layout.logicalHeight - 480) / 2 * scale);
   const inside = context.getImageData(left, top, Math.round(640 * scale), Math.round(480 * scale)).data, margin = context.getImageData(0, 0, Math.max(1, left - 2), canvas.height).data;
+  // 그림 영역의 픽셀을 일정 간격으로 뽑아 색 종류를 모은다.
   const colors = new Set(); for (let index = 0; index < inside.length; index += 4 * 7) colors.add(inside[index] << 16 | inside[index + 1] << 8 | inside[index + 2]);
+  // 왼쪽 여백 픽셀을 훑어 모두 검은색에 가까운지 확인한다.
   let dark = true; for (let index = 0; index < margin.length; index += 4) if (margin[index] + margin[index + 1] + margin[index + 2] > 12) { dark = false; break; }
   return { state: app.state, colors: colors.size, marginDark: dark };
 });

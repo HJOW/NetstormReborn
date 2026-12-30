@@ -26,13 +26,18 @@ function throws(action) {
     return false;
 }
 
+// 모든 필드가 0인 새 타입 정보를 만든다.
 const freshType = () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0, group: 0, hotspotX: 0, hotspotY: 0 });
+// 사거리, 테마, 방향 프레임이 비어 있는 새 대상 정보를 만든다.
 const freshTarget = () => ({ range: 0, theme: 0, directionFrames: [0, 0, 0, 0], heightExtension: 0 });
+// 아직 읽지 않은 상태의 빈 도형(shape) 정보를 만든다.
 const freshShape = () => ({ loaded: false, frameCount: 0, frames: [] });
+// 9x9 동맹 표를 모두 false로 만든다.
 const freshAllies = () => Array.from({ length: 9 }, () => new Array(9).fill(false));
 
 // 고정 주소의 현재 raw/TYPE/배율/동맹을 같은 실제 분배기에 공급하는 검사 입력이다. (2026-11-08 WB04-E86)
 class FenceFixture {
+    // 포획 시험에 쓰는 풀·해시·타입 표·동맹 표를 준비한다.
     constructor() {
         this.pool = new SidPool(24000);
         this.hash = new SquidHash();

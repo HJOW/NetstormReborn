@@ -38,6 +38,7 @@ const LANGUAGE_FILE_PATTERN = /^d\/[^/]+\.korean$/i;
 // 반환: { translate(원문) → 번역문, unicode(UnicodeFontProvider), translations(XlatTable), languageFiles(경로 → 바이트 Map, `d/*.korean`) }. 필요한 파일이 없으면 오류를 던진다.
 // 사용: const korean = await buildKoreanSupport(files, { createRasterizer }); buildMenuResources(menuFiles, korean). (2026-10-31 WB03-N)
 export async function buildKoreanSupport(files, { createRasterizer }) {
+    // 내려받은 파일 표에서 필수 자산의 바이트를 꺼내며 없으면 오류를 낸다.
     const need = (path) => {
         const bytes = files.get(path);
         if (!bytes) throw new Error(`필수 자산이 없습니다: ${path}`);

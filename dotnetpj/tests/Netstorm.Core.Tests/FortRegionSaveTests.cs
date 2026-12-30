@@ -2,6 +2,7 @@ using System.Globalization;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortRegionSaveTests, RegionStop, RegionDevices 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -120,16 +121,19 @@ public sealed class FortRegionSaveTests
             Scope = uint.Parse(row[4], CultureInfo.InvariantCulture);
             Owner = uint.Parse(row[5], CultureInfo.InvariantCulture);
             Region = int.Parse(row[6], CultureInfo.InvariantCulture);
+            // 16진 문자열을 두 글자씩 읽어 지역 바이트를 만든다.
             for (int index = 0; index < row[7].Length; index += 2)
             {
                 Regions.Add(Convert.ToByte(row[7].Substring(index, 2), 16));
             }
+            // 지역별 판정 값을 읽는다.
             foreach (string value in RegionFields(row[8], ','))
             {
                 Decisions.Add(uint.Parse(value, CultureInfo.InvariantCulture));
             }
             if (row[9] != "-")
             {
+                // 도중에 적용할 효과 기록을 읽어 둔다.
                 foreach (string effect in RegionFields(row[9], ';'))
                 {
                     Effects.Add(RegionFields(effect, '/'));

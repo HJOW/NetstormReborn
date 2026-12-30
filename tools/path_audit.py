@@ -60,9 +60,12 @@ def inspect(candidates=None):
 if __name__ == '__main__':
     # GitHub Windows처럼 출력 인코딩이 cp1252여도 한글 결과를 쓰다가 멈추지 않게 한다. 2026-12-27 CM-CI-1
     sys.stdout.reconfigure(encoding='utf-8', errors='backslashreplace')
+    # --verify 옵션을 받는 명령줄 해석기를 만든다.
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--candidate', action='append', default=[])
+    # 명령줄을 해석해 감사와 생성 중 하나를 고를 인수를 얻는다.
     arguments = parser.parse_args()
+    # 후보 경로까지 검사한 수, 최대 길이, 위반 목록을 받는다.
     count, maximum, problems = inspect(arguments.candidate)
     # 각 위반의 실제 경로와 기준을 출력해 생성 전에 이름을 교정할 수 있게 한다.
     for name, message in problems:

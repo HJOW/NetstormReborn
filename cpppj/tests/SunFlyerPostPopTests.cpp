@@ -4,6 +4,7 @@
 #include <cstdio>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: SunScene.
 namespace {
 // 원본 관측에서 따로 보존한 부모/홈/그림자/보조 객체 번호다.
 constexpr std::array<std::uint16_t,5> kIds{50,60,61,70,71};

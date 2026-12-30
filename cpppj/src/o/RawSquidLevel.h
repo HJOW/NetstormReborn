@@ -5,6 +5,7 @@
 #include <functional>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidLevelAssertion, RawSquidLevel 형식이 있다.
 namespace netstorm::o {
 // 원본 setter는 범위 진단 후에도 BYTE 저장을 계속한다.
 enum class SquidLevelAssertion { OutOfRange }; // 실제 signed n<0 또는 n>=8의 진단이다.

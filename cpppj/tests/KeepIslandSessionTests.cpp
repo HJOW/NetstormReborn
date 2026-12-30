@@ -26,6 +26,7 @@ struct Island {
     std::array<std::uint8_t,4> you{'Y','o','u',0};std::unique_ptr<RawCampaignSession> session;double now{};std::uint64_t frame{}; // 번역 입력, 세션, 게임 시각과 프레임이다.
     // waves를 주면 그 묶음들만 나온다. difficulty는 0(아주 쉬움)~4다.
     explicit Island(std::string_view name,std::vector<std::vector<KeepIslandGroup>> waves={},int difficulty=2) {
+        // 스테이지 자료를 읽고 지정한 이름의 웨이브를 주어진 묶음으로 바꾼다.
         data=std::make_shared<KeepIslandData>(*ParseKeepIslandStages(ReadFileBytes(Root()/"assets/keep-your-island/stages.json")));for (auto& stage:data->stages) if (stage.id==name && !waves.empty()) stage.waves=waves;
         plan={data,data->Find(name),difficulty};names.Initialize();RawCampaignSessionServices s;s.unixSeconds=[] { return 946684800; };s.soundNames=&names;s.cameraCommit=netstorm::test::camera::CommitScreenless;
         s.ai.keepIsland=[this] { return &plan; };s.ai.bridgeScratchBytes=[](auto bytes) { std::fill(bytes.begin(),bytes.end(),std::uint8_t{}); };s.ai.names.language=[] { return 1U; };s.ai.names.translate=s.ai.names.substitute=[](std::string_view text) { return std::string(text); };
@@ -61,10 +62,12 @@ TEST_CASE(KeepIslandSession_StartLayouts) {
     for (int number=1;number<=6;++number) { // 스테이지마다 새 세션이다.
         Island run("KeepIsland"+std::to_string(number));auto& world=run.World();const auto& stage=*run.plan.stage;const auto core=run.session->Core();CHECK(run.HitPoints(world.Temple())==5000 && run.Raw(world.Temple())[34]==1);
         for (const auto* name:{"sunFactory","windFactory","rainFactory","thunderFactory"}) { const auto found=run.Find(run.Type(name));CHECK(found.size()==1);CHECK((run.Raw(found[0])[11]>>5)==(std::string_view(name)=="sunFactory" ? 2 : 0)); } // 썬 워크샾만 레벨 III(저장값 2)으로 시작한다.
+        // 간헐천의 개수와 남은 동력의 합이 스테이지 자료와 같은지 확인한다.
         const auto geysers=run.Find(122);int power=0,wanted=0;for (const auto sid:geysers) power+=run.Raw(sid)[12]|(run.Raw(sid)[13]<<8);for (const auto& [x,y,value]:stage.geysers) wanted+=value;CHECK(geysers.size()==stage.geysers.size() && power==wanted && run.Find(157).size()==stage.geysers.size()*9);
         const auto cells=KeepIslandCells(stage.paths);CHECK(world.BridgeCount()>0 && run.Find(82).size()==world.BridgeCount());for (const auto& [x,y]:cells) CHECK((core.spots[static_cast<std::size_t>(y)*256+static_cast<std::size_t>(x)]&6)!=0); // 모든 경로 칸은 섬이거나 다리다.
         // 다리 조각마다 그림의 열린 방향이 이웃한 다리·섬의 방향과 정확히 같아야 이음새 없이 이어져 보인다. (CP1597: 사용자 제보)
         const auto solid=[&](int x,int y) { return (core.spots[static_cast<std::size_t>(y)*256+static_cast<std::size_t>(x)]&6)!=0; };int wrong=0;
+        // 각 다리 객체의 좌표와 프레임 코드를 읽어 연결 방향을 비교한다.
         for (const auto sid:run.Find(82)) { const auto raw=run.Raw(sid);const int x=static_cast<int>(KeepIslandSlot::Real(raw,KeepIslandSlot::kX)),y=static_cast<int>(KeepIslandSlot::Real(raw,KeepIslandSlot::kY));const auto code=core.frames[82].Codes()[raw[36]];
             const int open=(solid(x,y-1) ? 1 : 0)|(solid(x+1,y) ? 2 : 0)|(solid(x,y+1) ? 4 : 0)|(solid(x-1,y) ? 8 : 0);if (TerrainBuilder::Connection(static_cast<char>(code.side))!=open || !(code.flags&0x40)) ++wrong; }
         CHECK(wrong==0);
@@ -82,16 +85,21 @@ TEST_CASE(KeepIslandSession_EveryEnemyArrives) {
 }
 // 공중 적은 가려진 구역의 같은 높이에서 좌우로 흩어져 나와 모두 신전에 닿는다. 숫자는 네 판본이 같다. (2026-12-30 CP1598)
 TEST_CASE(KeepIslandSession_AirEnemiesSpread) {
+    // 공중 적의 좌우 어긋남이 -14~14 전 범위에 고르게 나오는지 확인하고 처음 기대 순서를 정한다.
     const std::vector<int> wanted{0,-11,7,-4,14,3,-8,9,-2,-13,5,-6};std::set<int> all;for (int index=0;index<290;++index) all.insert(KeepIslandAirOffset(index,14));CHECK(all.size()==29 && *all.begin()==-14 && *all.rbegin()==14);
     for (const auto* unit:{"sunFlyer","sunBalloon"}) { // 직접 나는 훨리기그와 원본 이동을 쓰는 벌룬이다.
         Island run("KeepIsland1",Single(unit,12,1));std::map<std::uint16_t,std::size_t> seen;std::vector<std::pair<float,float>> starts;run.World().StartNow();
+        // 150초 동안 진행하며 적이 처음 나타난 좌표를 순서대로 기록한다.
         run.Step(150,[&] { for (const auto sid:run.World().Enemies()) if (seen.emplace(sid.value,starts.size()).second) starts.emplace_back(KeepIslandSlot::Real(run.Raw(sid),KeepIslandSlot::kX),KeepIslandSlot::Real(run.Raw(sid),KeepIslandSlot::kY));return !run.sections.empty(); });
+        // 첫 적 기준의 가로 오프셋을 모으고 모두 같은 높이에서 나왔는지 확인한다.
         std::vector<int> offsets;bool level=true;const auto top=static_cast<float>(run.plan.stage->hiddenRows-8);for (const auto& [x,y]:starts) { offsets.push_back(static_cast<int>(std::lround(x-starts.front().first)));level=level && y>=top && y<top+1; }
         CHECK(offsets==wanted && level && run.sections==std::vector<std::string>{"Succeeded"});CHECK(run.HitPoints(run.World().Temple())==5000-12*static_cast<int>(run.data->units.at(unit).damage));
     }
     // 갈래마다 따로 세므로 번갈아 나와도 한 갈래의 순서는 그대로고, 둘째 갈래는 셋째 값에서 시작한다.
     auto waves=Single("sunBalloon",4,1);waves[0].push_back(waves[0][0]);waves[0][1].path=1;Island run("KeepIsland4",waves);std::map<std::uint16_t,int> columns;const float foot=(static_cast<float>(run.session->Core().types[run.Type("sunBalloon")].footX)-1)/2;run.World().StartNow();
+    // 두 갈래의 적이 처음 나타난 열을 갈래 기준 좌표와의 차이로 기록한다.
     run.Step(12,[&] { for (const auto sid:run.World().Enemies()) columns.try_emplace(sid.value,static_cast<int>(std::lround(KeepIslandSlot::Real(run.Raw(sid),KeepIslandSlot::kX)-foot)));return columns.size()==8; });
+    // 두 갈래 각각의 기대 시작 열을 흩어짐 오프셋으로 만든다.
     std::multiset<int> seen,expected;for (const auto& [sid,x]:columns) seen.insert(x);for (std::size_t index=0;index<4;++index) for (std::size_t path=0;path<2;++path) expected.insert(run.plan.stage->paths[path].front()[0]+wanted[index+path*2]);CHECK(seen==expected);
 }
 // 신전이 무너지면 바로 지고 게임이 멈춘다. 전투로 없앤 적은 가치의 25%를 준다. 적의 HP만 난이도와 웨이브를 따른다.
@@ -100,12 +108,15 @@ TEST_CASE(KeepIslandSession_LossRewardAndDifficulty) {
     const auto wave=Single("bulf").front();std::vector<int> seen;Island run("KeepIsland1",{wave,wave,wave});
     for (int index=0;index<3;++index) { run.World().StartNow();run.Step(0.2);const auto enemies=run.World().Enemies();CHECK(enemies.size()==1);seen.push_back(run.HitPoints(enemies[0]));run.session->World().Destroy(enemies[0],0);run.Step(0.4); } // 웨이브마다 6%씩 는다.
     CHECK((seen==std::vector<int>{800,848,896}) && run.session->Sp(1)==375 && run.World().Waves().Kills()==3);
+    // 난이도 다섯 단계마다 첫 적의 HP를 모아 비교한다.
     std::vector<int> levels;for (int difficulty=0;difficulty<5;++difficulty) { Island one("KeepIsland1",Single("bulf"),difficulty);one.World().StartNow();one.Step(0.2);levels.push_back(one.HitPoints(one.World().Enemies().at(0))); }CHECK((levels==std::vector<int>{480,640,800,1000,1200}));
 }
 // 최상위 다리는 지우라는 요청을 거부하고 더스트 데빌이 지나가도 등급이 낮아지지 않는다. 가려진 구역 안의 적은 피해를 받지 않는다.
 TEST_CASE(KeepIslandSession_BridgesAndHiddenEnemies) {
+    // 시작 시점의 다리 프레임을 저장해 나중에 변화가 없는지 비교한다.
     Island run("KeepIsland1",Single("bulf"));const auto bridges=run.Find(82);std::vector<std::uint8_t> frames;for (const auto sid:bridges) frames.push_back(run.Raw(sid)[36]);
     CHECK(!run.session->World().Destroy(bridges.front(),0) && run.World().Look(bridges.front())->Flat() && !run.World().Look(run.World().Temple()));static_cast<void>(run.Place("windAviary",136,150));run.World().StartNow();run.Step(0.2);
+    // 진행한 뒤에도 모든 다리의 프레임이 그대로인지 확인한다.
     const auto enemy=run.World().Enemies().at(0);CHECK(run.World().Protects(enemy));run.Step(60);bool same=true;for (std::size_t index=0;index<bridges.size();++index) same=same && run.Raw(bridges[index])[36]==frames[index];CHECK(same && run.Find(82).size()==bridges.size());
 }
 // 가격은 메뉴와 덱이 읽는 두 곳이 모두 800이고, 떠나면 원래 400으로 돌아가며 카메라 제한도 풀린다.

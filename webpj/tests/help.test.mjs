@@ -61,8 +61,10 @@ function rgbAt(pixels, width, x, y) {
 // 선 그리기: 수평·수직은 양 끝 포함, 대각선은 0.32 분수 위상(시작 0.5)으로 부축을 옮기며 클립 밖은 찍지 않는다. (2026-10-30 WB03-G)
 test('VFX 선: 수평·수직 양 끝 포함 · 대각선 분수 위상 · 클립', () => {
     const surface = new IndexedSurface(16, 16);
+    // 16x16 표면에서 색이 칠해진 픽셀 좌표를 모두 돌려주는 도우미이다.
     const lit = () => {
         const out = [];
+        // 표면의 모든 픽셀을 훑어 0이 아닌 좌표를 모은다.
         for (let y = 0; y < 16; y += 1) for (let x = 0; x < 16; x += 1) if (surface.pixels[y * 16 + x]) out.push([x, y]);
         return out;
     };
@@ -268,6 +270,7 @@ test('HTML 링크·그림·조건 태그 규칙', () => {
     // 조건: 키 값이 0 이 아니면 참이고 거짓이면 짝이 맞는 닫는 태그까지 숨긴다. `!` 는 부정, `??` 는 문자열 같음, g/ge/l/le 는 숫자 비교(오른쪽 < 왼쪽 순서에 주의).
     const values = { a: '1', b: '0', s: 'hello', n: '5', m: '7' };
     const substitute = (text) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
+    // 조건 태그 하나를 적용해 본문이 계속 표시되는지 알려 준다.
     const run = (condition) => {
         const state = createParserState();
         state.shown = 1;
@@ -360,8 +363,10 @@ test('도움말 창 배치: 창 · 본문 칸 · 스크롤바 · 버튼 좌표',
 function findLink(window, destination) {
     const body = window.body;
     const bounds = body.bounds();
+    // 본문의 줄마다 조각을 훑어 링크 위치를 찾는다.
     for (const line of body.softLines) {
         let width = 0;
+        // 줄의 조각을 차례로 재며 목적지와 일치하는 링크 조각의 위치를 찾는다.
         for (const fragment of line.fragments) {
             const size = body.fonts.measure(fragment.bytes, fragment.context);
             if (fragment.tag && window.links.resolve(fragment.tag) === destination) {
@@ -533,6 +538,7 @@ test('원본 스크린샷 대조: F1 도움말 창 · 본문 글자 · 스크롤
     const { window } = newHelp({ width, height });
     window.draw(surface);
     const shot = decodePng(SCREENSHOT);
+    // 원본 스크린샷의 지정 좌표 RGB 값을 돌려준다.
     const shotRgb = (x, y) => {
         const index = (y * shot.width + x) * 3;
         return [shot.rgb[index], shot.rgb[index + 1], shot.rgb[index + 2]];
@@ -540,9 +546,11 @@ test('원본 스크린샷 대조: F1 도움말 창 · 본문 글자 · 스크롤
     const diff = (a, b) => (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2])) / 3;
     // 원점: 창과 겹치지 않는 아래쪽 타이틀 그림으로 정한다(다음 후보와 크게 차이 나야 한다).
     const candidates = [];
+    // 원점 후보마다 타이틀 그림 영역의 평균 색 차이를 구한다.
     for (let oy = 25; oy <= 40; oy += 1) for (let ox = 0; ox <= 12; ox += 1) {
         let sum = 0;
         let count = 0;
+        // 타이틀 영역을 2픽셀 간격으로 표본 추출해 색 차이를 더한다.
         for (let y = 420; y < 560; y += 2) for (let x = 250; x < 600; x += 2) {
             sum += diff(rgbAt(bare, width, x, y), shotRgb(x + ox, y + oy));
             count += 1;
@@ -556,6 +564,7 @@ test('원본 스크린샷 대조: F1 도움말 창 · 본문 글자 · 스크롤
     const region = (rect, dx = 0, dy = 0) => {
         let sum = 0;
         let count = 0;
+        // 사각형 안의 모든 픽셀에서 원본과의 색 차이를 더한다.
         for (let y = rect.top; y < rect.bottom; y += 1) for (let x = rect.left; x < rect.right; x += 1) {
             sum += diff(rgbAt(surface.pixels, width, x, y), shotRgb(x + ox + dx, y + oy + dy));
             count += 1;
@@ -576,6 +585,7 @@ test('원본 스크린샷 대조: F1 도움말 창 · 본문 글자 · 스크롤
     assert.ok(bodyMean < 1, `본문 평균 차이 ${bodyMean}`);
     assert.ok(sliderMean < 3, `스크롤바 평균 차이 ${sliderMean}`);
     assert.ok(buttonMean < 1, `버튼 평균 차이 ${buttonMean}`);
+    // 비교 영역을 한 칸씩 어긋나게 해 겹침이 떨어지는지 확인한다.
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         assert.ok(region(textRect, dx, dy) > bodyMean * 20 + 5, `본문 이웃 위치(${dx},${dy}) 차이가 충분히 크지 않습니다`);
         assert.ok(region(sliderRect, dx, dy) > sliderMean * 4, `스크롤바 이웃 위치(${dx},${dy}) 차이가 충분히 크지 않습니다`);
@@ -583,6 +593,7 @@ test('원본 스크린샷 대조: F1 도움말 창 · 본문 글자 · 스크롤
     // 본문의 밝은 글자(제목·본문·링크) 마스크가 같다.
     let both = 0;
     let either = 0;
+    // 본문 영역의 밝은 픽셀(글자)이 두 그림에서 겹치는 정도를 센다.
     for (let y = textRect.top; y < textRect.bottom; y += 1) for (let x = textRect.left; x < textRect.right; x += 1) {
         const mine = rgbAt(surface.pixels, width, x, y);
         const original = shotRgb(x + ox, y + oy);
@@ -596,6 +607,7 @@ test('원본 스크린샷 대조: F1 도움말 창 · 본문 글자 · 스크롤
     for (const rect of [{ left: slider.left, top: slider.top - 9, right: slider.right, bottom: slider.top }, { left: slider.left, top: slider.bottom, right: slider.right, bottom: slider.bottom + 9 }]) {
         let same = 0;
         let union = 0;
+        // 사각형 안의 모든 픽셀에서 원본과의 색 차이를 더한다.
         for (let y = rect.top; y < rect.bottom; y += 1) for (let x = rect.left; x < rect.right; x += 1) {
             const mine = rgbAt(surface.pixels, width, x, y);
             const original = shotRgb(x + ox, y + oy);
@@ -646,6 +658,7 @@ test('본문 그림: fortGump 아이콘 해석 · 줄 안 배치 · 그리기 ·
     const top = 20 + ascent - icon.hotspotY + icon.hotspotY + icon.image.top;
     let opaque = 0;
     let wrong = 0;
+    // 아이콘의 불투명 픽셀이 표면에 그대로 그려졌는지 세어 확인한다.
     for (let y = 0; y < icon.image.height; y += 1) for (let x = 0; x < icon.image.width; x += 1) {
         if (!icon.image.opacity[y * icon.image.width + x]) continue;
         opaque += 1;

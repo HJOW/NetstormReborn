@@ -14,7 +14,9 @@ import { displayByteLength, splitKnowledgeName, CHEAT_ALL_TECHNOLOGY_COMMAND, SH
 
 // 원본 관측 fixture 이다. 없으면 해당 검사를 건너뛴다. (2026-11-15 WB04-E537)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 지식 창의 원본 관측 행이다.
 const stormRows = fixture('knowledge-menu-x86.tsv');
+// 월드 지식 창의 원본 관측 행이다.
 const worldRows = fixture('knowledge-world-menu-x86.tsv');
 
 // 부호 입력도 원문 하위 DWORD 로 읽는다. (2026-11-15 WB04-E537)

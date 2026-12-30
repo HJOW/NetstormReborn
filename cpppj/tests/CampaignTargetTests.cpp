@@ -4,6 +4,7 @@
 #include "o/RawGunProcess.h"
 #include "RawSceneSupport.h"
 
+// 이 파일 안에서만 쓰는 도우미다: CampaignNotifyObserver.
 namespace {
 // 현재 실제 GunProcess Form에서 같은 Host 객체를 찾는다.
 GunProcess& CampaignGun(InstallScene& scene) {

@@ -5,6 +5,7 @@
 #include <functional>
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ExistingEditorAfterCheckpointEffects 형식이 있다.
 namespace netstorm::client {
 // 실제 Client/Gump/음향/palette/섬 목록의 도달한 소비자만 요구한다.
 struct ExistingEditorAfterCheckpointEffects {

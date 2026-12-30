@@ -4,14 +4,17 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostUberRootTests, Scene 형식이 있다.
 namespace Netstorm.Tests;
 
 // 같은 실제 트리/메뉴에 전체 HUD 부모 공장을 묶는다.
 // 2026-11-26 1.074에서 R5-4a용으로 추가했다.
 public sealed class HostUberRootTests
 {
+    /// <summary>HUD 배치 시험에 필요한 Gump 트리, 메뉴 상태, 도크 전역을 담는 장면이다.</summary>
     private sealed class Scene
     {
+        /// <summary>Uber 루트 시험에 쓸 640x480 Gump 트리를 만든다.</summary>
         public Scene()
         {
             var fixture = new GumpFontFixture("gumptext");
@@ -21,13 +24,18 @@ public sealed class HostUberRootTests
             Globals = new HudDockGlobals(Tree.Create, Tree.TreeState, new UIntBox(), new UIntBox());
         }
 
+        /// <summary>HUD 구성 요소가 붙는 Gump 트리다.</summary>
         public GumpButtonTree Tree { get; }
+        /// <summary>메뉴의 열림 상태를 보관한다.</summary>
         public MenuGumpState Menus { get; }
+        /// <summary>HUD 도크의 전역 상태 값이다.</summary>
         public HudDockGlobals Globals { get; }
     }
 
+    /// <summary>아무 설정 없는 Gump 노드를 하나 할당해 토큰을 돌려준다.</summary>
     private static uint PlainNode(Scene scene) => scene.Tree.AllocateNode(new GumpCreateNode());
 
+    /// <summary>호출 순서를 기록하는 가짜 Uber 루트 생성자와 장치를 만든다.</summary>
     private static (HostUberRootFactories Factories, HostUberRootDevices Devices, List<string> Calls) Stubs(Scene scene)
     {
         var calls = new List<string>();

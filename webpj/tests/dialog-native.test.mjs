@@ -32,6 +32,7 @@ const externalTrace = (source) => source.split(';').filter((item) => !item.start
 
 test('DialogExitCommand 원본 204행: regex 캡처 뒤 해석된 필드·문자열 고리 진행·소멸 예약 순서가 두 정밀도에서 모두 일치한다', () => {
     const table = rows('dialog-exit-command-x86.tsv'); assert.equal(table.length, 204); let index = 0;
+    // 종료 명령 관측 204행을 차례로 재현해 대조한다.
     for (const row of table) {
         assert.equal(row.length, 8, `행 ${index}`); const command = decode(row[0]); const argument = decode(row[1]); const configZero = Number(row[2]) !== 0; const state = new DialogExitCommandState(); const trace = []; let ring = 0; let queued = 0;
         const hooks = {
@@ -50,6 +51,7 @@ test('DialogExitCommand 원본 204행: regex 캡처 뒤 해석된 필드·문자
 
 test('IssueCommands 원본 122행: 초기 등록 네 호출과 flash/cheatorama 의 NULL/부호/32비트 감김·인용·78BYTE 토큰·중복 등록·효과 순서가 일치한다', () => {
     const table = fs.readFileSync(new URL('../../cpppj/tests/fixtures/issue-commands-x86.tsv', import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line && !line.startsWith('#')).map((line) => line.split('\t')); assert.equal(table.length, 122);
+    // IssueCommands 관측 122행의 초기 등록과 명령 처리를 재현한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 6, `행 ${index}`); const [operation, hex, before, returned, after, expected] = row; const bytes = hex === '-' || hex === '~' ? '' : decode(hex); const cheat = { value: Number(before) >>> 0 }; const events = [];
         if (operation === 'Init') registerIssueCommands((name, callback, flag) => { events.push(`R,${textHex(name)},${callback},${flag}`); });

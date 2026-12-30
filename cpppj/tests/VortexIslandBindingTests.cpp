@@ -5,6 +5,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: LiveIslandScene.
 namespace {
 // 실제목록을 공유하는 Count 전용장면이다. 외부효과를 호출하면 입력계약 위반으로 실패한다.
 struct LiveIslandScene {
@@ -35,6 +36,7 @@ struct LiveIslandScene {
         :pool(edition,kCapacity,false),spots(65536),types(edition==OriginalEdition::Patch1078 ? 188U : 171U),
         islands(pool,hash,records,modes,residences,revision,changed,{
             [](Sid,std::uint32_t) { throw std::logic_error("Count의거주 구역owner 호출"); },
+            // Count만 하는 경로에서 섬 관리의 진단이 불리면 예외를 던지게 한다.
             [](IslandRuntimeAssertion) { throw std::logic_error("Count의missing 진단 호출"); }}),
         ascend(pool,hash,spots,types,islands,random,state,AscendHooks()) {}
 };

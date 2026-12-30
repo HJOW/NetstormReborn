@@ -4,6 +4,7 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BridgeDrawState, RawBridgeDraw 형식이 있다.
 namespace netstorm::o {
 // 실제5453ac의 기본0이다. 개발용 숫자 표시를 지원할 때도 같은 현재 값을 공유한다.
 struct BridgeDrawState {

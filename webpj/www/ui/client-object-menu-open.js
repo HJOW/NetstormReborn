@@ -18,6 +18,7 @@ const VARIANTS = new Set([0x0041c210, 0x00422000, 0x00462390, 0x00462550, 0x0048
 export class ClientObjectMenuOpen {
     // 현재 World, 원본 열기 몸체, 효과음, 공통 객체 작성기다.
     #world; #opener; #sound; #objects;
+    // 공통 객체 메뉴 열기에 필요한 장치를 확인하고 원본 열기 몸체를 만든다.
     constructor(world, writer, summary, objects, devices) {
         if (!world?.session || !writer || !summary?.summary || typeof objects?.open !== 'function' || typeof objects?.openDamageable !== 'function' || !devices ||
             ['beginFancy', 'currentWidth', 'attachObject'].some((name) => typeof writer[name] !== 'function') ||

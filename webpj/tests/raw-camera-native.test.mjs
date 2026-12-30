@@ -20,12 +20,14 @@ function rows(name) { return fs.readFileSync(new URL(`../../cpppj/tests/fixtures
 const bytesOf = (hex) => Uint8Array.from(Buffer.from(hex, 'hex')); const hexOf = (bytes) => Buffer.from(bytes).toString('hex');
 // 원문 비트를 단정도로 읽는다.
 const floatOf = (bits) => { const view = new DataView(new ArrayBuffer(4)); view.setUint32(0, bits >>> 0, true); return view.getFloat32(0, true); };
+// float 값의 32비트 패턴을 돌려준다.
 const bitsOf = (value) => { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); };
 // view 의 현재 픽셀 원점을 쓴다.
 const setPixels = (view, x, y) => { view.data.setInt32(28, x, true); view.data.setInt32(32, y, true); };
 
 test('CameraCenter 원본 140행: 497f20 은 목표 X/Y 와 변환 번호만 쓰고 현재 view/snapshot/분모는 보존한다', () => {
     const table = rows('camera-center-x86.tsv'); assert.equal(table.length, 140);
+    // 중심 요청 관측 140행을 재생해 목표와 변환 번호를 확인한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 10, `행 ${index}`); const camera = new ClientCameraGlobals();
         // Renderer 160BYTE 중 현재 view 64BYTE 와 +48..5b 의 한계/목표/배율 20BYTE 를 같은 자료형으로 복원한다.
@@ -56,6 +58,7 @@ function replayPan(input) {
 
 test('CameraPan 원본 259행: 실제 관문/중심 거리/현재 목표와 callback 뒤 재조회가 모두 일치한다', () => {
     const table = rows('camera-pan-x86.tsv'); assert.equal(table.length, 259);
+    // 카메라 이동 관측 259행을 재생해 결과와 호출 기록을 비교한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 27, `행 ${index}`); const result = replayPan(row.slice(0, 20).map(Number));
         assert.deepEqual(result.actual, row.slice(20, 26).map(Number), `행 ${index}`); assert.equal(result.events, row[26], `행 ${index}`); assert.deepEqual(result.snapshot, { x: 777, y: 888 }, `행 ${index}`);
@@ -72,6 +75,7 @@ test('CameraPan 선택 장치: 비활성/뗌 입력의 이동 전용 큐 선택�
 
 test('EdgeScroll 원본 135행: 입력 21열과 방향/시간/목표/전체 전역 및 호출 순서가 모두 일치한다', () => {
     const table = rows('edge-scroll-x86.tsv'); assert.equal(table.length, 135);
+    // 가장자리 스크롤 관측 135행을 재생해 결과를 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 27, `행 ${index}`); const n = row.map((cell, column) => (column === 1 || column === 14 || column === 22 || column === 23 || column === 24 || column >= 26 ? cell : Number(cell)));
         const sinceBits = BigInt(row[1]); const view = new DataView(new ArrayBuffer(8)); view.setBigUint64(0, sinceBits, true); const state = { initializationFlags: n[0] >>> 0, since: view.getFloat64(0, true) };
@@ -118,6 +122,7 @@ test('CameraView_WorldSetterAssertionRequeriesCurrentFieldsAfterAllStores: X 진
 
 test('CameraView_PlacementCostRequeriesSharedPixelsAfterDirtyEffect: 먼저 보낸 dirty 효과가 원점을 바꾸면 비용 사각형은 같은 snapshot 의 변경 후 현재값을 읽는다', () => {
     const camera = new ClientCameraGlobals(); camera.initializeNativeRenderer(1024, 768, 256, { value: 0 }, { value: 0 }); const snapshot = camera.snapshot(); snapshot.setWorld(5, 5);
+    // SID 5~100을 확보해 비용 사각형 시험용 풀을 채운다.
     const pool = new SidPool(24000, { server: false }); for (let sid = 5; sid <= 100; sid += 1) assert.equal(pool.allocate(2), sid);
     const types = Array.from({ length: 188 }, () => ({ flags1: 0, flags2: 0, footX: 0, footY: 0 })); types[82].footX = 1;
     const drop = new CursorDropState(); drop.x = 10; drop.y = 10; drop.costFlags = 0x40; drop.cursorWidth = 6; const life = new CursorLifecycleState(); life.abstractType = 82; life.previews[0] = 50; life.costHeight = 8;

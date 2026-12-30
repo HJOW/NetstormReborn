@@ -29,6 +29,7 @@ struct SaveNameScene {
     RawButtonControls buttons{OriginalEdition::Patch1078,{[] { return 0.0; }}};RawMenuControls* menus{}; // 같은 공통 등록표/수명이다.
     EditorFiles work{std::filesystem::temp_directory_path()/"netstorm-save-name-ui",{assets.root}}; // 원본 밖의 검사 작업 namespace다.
     std::array<std::uint8_t,20> header{};std::string saved,told;std::uint32_t pathCalls{}; // 실제 장치 callback의 관측이다.
+    // 팔레트와 메뉴, 저장 이름 대화상자에 필요한 장치를 창 없이 준비한다.
     SaveNameScene() {
         for (std::size_t i=0;i<logical.size();++i) { const auto c=assets.game.Palette().Color(static_cast<std::uint8_t>(i));logical[i]=c.red|(std::uint32_t(c.green)<<8)|(std::uint32_t(c.blue)<<16); } // 현재 논리 팔레트의 원문 채널 순서다.
         palette=BuildPaletteColorTable(logical);RawMenuHooks hooks;hooks.command=[](auto,auto,auto) {};hooks.readInt=[](auto,std::int32_t& out) { out=0; };hooks.sound=[](auto) {};hooks.poll=[](auto) { return InputEvent{InputCode::kRelease,0,0}; };hooks.cursor=[](auto) {};

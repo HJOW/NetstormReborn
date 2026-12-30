@@ -35,6 +35,7 @@ void InitializeGeometry(ChallengeGeometry& geometry) {
     geometry.origin={static_cast<float>(static_cast<long double>(center)+kXOffset),center};geometry.width=static_cast<std::int32_t>(static_cast<long double>(center)*2.0L+26.0L);geometry.height=static_cast<std::int32_t>(static_cast<long double>(center)*2.0L);geometry.initialized=1;
 }
 }
+// challenge 바이트의 머리, 참가자, 전투, 연결 영역만 0으로 초기화한다.
 void ResetChallengeState(std::span<std::uint8_t> bytes) {
     if (bytes.size()!=kRootChallengeBytes) throw std::invalid_argument("R CCh 초기화의 실제2b80BYTE 필요");
     std::fill_n(bytes.begin(),8,std::uint8_t{});std::fill_n(bytes.begin()+kChallengeParticipantOffset,kChallengeParticipantCount*kChallengeParticipantBytes,std::uint8_t{});

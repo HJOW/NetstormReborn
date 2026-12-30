@@ -1,6 +1,7 @@
 // 월드 지도 길게 누르기 사실 조회를 담는다.
 using Netstorm.Client.Display;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 RawWorldLongPress 형식이 있다.
 namespace Netstorm.Client.Input;
 
 // cpppj UberGump::LongPressAt의 월드 갈래(미션 MapView·입력 모드·Pick)만 읽는다.

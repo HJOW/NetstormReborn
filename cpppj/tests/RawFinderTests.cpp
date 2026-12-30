@@ -10,11 +10,13 @@
 #include <string>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Scene.
 namespace {
 // 독립 기계어 출력의 판본/정밀도/행 수다. 잘린 파일은 실패한다.
 constexpr std::size_t kFindRows=1752,kPreRows=12,kPostRows=12;
 // 합성 등록 상태의 풀 크기/번호. 실제 월드의 생성·등록 순서는 별도다.
 constexpr std::uint32_t kCapacity=24000;
+// 합성 등록 장면에서 객체로 쓰는 고정 SID 목록이다.
 constexpr std::array<Sid,6> kIds{{{50},{60},{61},{62},{63},{64}}};
 // 빈 마지막 필드까지 보존하는 fixture 구분자 판독이다.
 std::vector<std::string> Split(std::string_view text,char separator) {
@@ -144,6 +146,7 @@ std::string Events(const std::vector<std::string>& events) {
 template<class F> bool Throws(F action) { try { action();return false; } catch (const std::exception&) { return true; } }
 }
 
+// 원본 기계어가 남긴 탐색 커서와 동적 입력 결과를 두 판본에서 대조한다.
 TEST_CASE(RawFinder_OriginalMachineCursorAndDynamicInputs) {
     Scene patch(OriginalEdition::Patch1078),cd(OriginalEdition::Cd1072);std::size_t count=0;
     // 저장된 기계어 출력의 모든 행을 두 판본에 대응시킨다. 추가 10.37도 CD 배치로 검사한다.
@@ -171,6 +174,7 @@ TEST_CASE(RawFinder_OriginalMachineCursorAndDynamicInputs) {
     CHECK(count==kFindRows);
 }
 
+// 실제 탐색 결과를 다리 삭제 전 훅에 연결해 검사한다.
 TEST_CASE(RawFinder_ActualPreDestroyTraversal) {
     std::size_t count=0;
     // 일반 탐색 결과를 별도 합성 목록으로 대신하지 않고 다리 삭제 전 훅에 연결한다.
@@ -186,6 +190,7 @@ TEST_CASE(RawFinder_ActualPreDestroyTraversal) {
     CHECK(count==kPreRows);
 }
 
+// 삭제 후 walker 순회에서 이전 낙하 콜백의 타입 변경이 반영되는지 검사한다.
 TEST_CASE(RawFinder_ActualPostDestroyDynamicWalkerTraversal) {
     std::size_t count=0;
     // 같은 버킷의 반대 순서에서도 이전 낙하 콜백의 타입 변경을 다음 판단에 반영한다.
@@ -201,6 +206,7 @@ TEST_CASE(RawFinder_ActualPostDestroyDynamicWalkerTraversal) {
     CHECK(count==kPostRows);
 }
 
+// 시작 전 호출, 손상 체인, 지원하지 않는 플래그를 거부하는지 검사한다.
 TEST_CASE(RawFinder_RejectsUnstartedBrokenChainAndUnsupportedFlags) {
     Scene scene(OriginalEdition::Patch1078);scene.Lifecycle(false,false);
     RawSquidFinder finder(scene.pool,scene.hash,scene.types);
@@ -210,6 +216,7 @@ TEST_CASE(RawFinder_RejectsUnstartedBrokenChainAndUnsupportedFlags) {
     scene.hash.Cell(0,20,21)=65535;CHECK(Throws([&] { finder.Begin({20,21,20,21}); }));
 }
 
+// 다음 번호를 필터보다 먼저 저장하고 살아 있는 후보를 방문하는지 검사한다.
 TEST_CASE(RawFinder_FilterUsesCachedNextAndLiveCandidates) {
     Scene scene(OriginalEdition::Patch1078);scene.Lifecycle(false,false);
     // 다음 번호는 필터보다 먼저 저장되므로 필터가 현재 next를 지워도 뒤 후보를 방문한다.
@@ -225,6 +232,7 @@ TEST_CASE(RawFinder_FilterUsesCachedNextAndLiveCandidates) {
     scene.hash.Cell(0,21,21)=62;CHECK(finder.Next().value==62);
 }
 
+// 좌표 탐색이 판본별 배치를 따르고 풀을 바꾸지 않는지 검사한다.
 TEST_CASE(RawFinder_CoordinateEditionAndReadOnlyPoolContract) {
     Scene patch(OriginalEdition::Patch1078),cd(OriginalEdition::Cd1072);
     // 정상 조회는 raw 풀과 버킷을 바꾸지 않는다. C# 게임/실제 GUI와 무관한 계약이다.

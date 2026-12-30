@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 EditorCatalogWorkspace 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>
@@ -115,6 +116,7 @@ public sealed class EditorCatalogWorkspace : IDisposable
         if (HasWildcard(name) && Directory.Exists(SourcePath(folder))) _files.EnsureDirectory(folder);
         // 점 두 후보를 제외한 실제 원본 항목과 이번에 실제 복사할 파일 수를 먼저 센다.
         var keys = new List<string>();
+        // 디스크에서 패턴에 맞는 실제 파일의 키를 모은다.
         foreach (string path in _source.MatchDisk(pattern))
         {
             string leaf = Path.GetFileName(path.Replace('\\', '/'));
@@ -122,6 +124,7 @@ public sealed class EditorCatalogWorkspace : IDisposable
             keys.Add(Key(path));
         }
         bool needs = false; int total = 0;
+        // 복사가 필요한 항목이 있는지 확인하고 실제로 복사할 파일 수를 센다.
         foreach (string key in keys)
         {
             if (_ledger.State(key) != 2) needs = true;

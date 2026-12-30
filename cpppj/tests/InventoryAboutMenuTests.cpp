@@ -5,6 +5,7 @@
 #include "o/RawGameAuxState.h" // 실제 Client와 같은 현재 TYPE 번호 owner를 메뉴 콜백에 빌린다.
 using namespace netstorm::client;
 using namespace netstorm::test::gumpraw;
+// 이 파일 안에서만 쓰는 도우미다: AboutScene.
 namespace {
 constexpr std::uint32_t kMenu=0x12402000; // 독립 원본의 명시 메뉴/부모 경계 토큰이다.
 // 비용/SP 입력과 기존4af010만 공급하며 새 About 계산의 기대값은 주입하지 않는다.

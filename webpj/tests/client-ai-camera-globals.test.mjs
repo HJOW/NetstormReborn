@@ -18,6 +18,7 @@ const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'camera
 
 // 16진 문자열 ↔ 바이트 변환이다. (2026-11-12 WB04-E333)
 const hex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+// 16진 문자열을 바이트 배열로 바꾼다.
 const unhex = (text) => Uint8Array.from(text.match(/../g), (pair) => Number.parseInt(pair, 16));
 
 // 상자 두 개(worldRedraw/mapRevision)를 만든다. (2026-11-12 WB04-E333)
@@ -41,6 +42,7 @@ test('AI 진단 전역: 초기값과 안정된 참조', () => {
 // 주소 식별자는 정확히 일치하는 일곱 개만 현재 저장소에 연결하고 쓰기는 DWORD 폭이며 checking 은 signed 폭이다. 마지막 오류 상세는 그대로 보존된다.
 test('AI 진단 전역: 주소 일치·폭·보존', () => {
     const ai = new ClientAiDebugGlobals();
+    // 연결되지 않은 주소들은 AI 진단 전역 조회가 거부되는지 확인한다.
     for (const address of [0, 0x52f3c8, 0x52f3e8, 0x5e4794, 0x52f3cd]) {
         assert.throws(() => ai.word(address), RangeError);
         assert.throws(() => ai.read(address), /주소 미연결/);

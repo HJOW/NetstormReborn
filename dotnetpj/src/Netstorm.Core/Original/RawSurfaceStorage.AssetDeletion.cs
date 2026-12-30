@@ -1,7 +1,7 @@
 // 현재 자산의 실제 VT+14/+18/+34를 같은 장기 삭제 부모에 연결한다.
 // cpppj/src/client/RawSurfaceAssetDeletion.cpp 의 표·BindRegionLifecycle/NotifyAssetDependency 와
 // RawSurfaceWorld.h 의 EmitDefaultAssetEffect 장기 본체를 이식한다.
-// 0.573에서 추가됐다. (R4-1 잔여 중 파생 전용 삭제 라우팅 골격, 개별 몸체 연결은 다음 단위)
+// 0.573에서 추가됐다. (R4-1 잔여 중 파생 전용 삭제 라우팅 골격)
 namespace Netstorm.Core.Original;
 
 /// <summary>현재 raw 슬롯의 VT DWORD와 원본 VT+14/+18/+34 진입점 묶음이다.</summary>

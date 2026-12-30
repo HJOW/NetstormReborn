@@ -1,6 +1,7 @@
 // 원본 CanonDecoder 생성자의 타입 전역·패턴 번호 선택을 공통 반복자에 연결한다 (cpppj o/CanonTypeDecoder.h/.cpp 및 o/CanonTypePatterns.inc, 2026-11-07 F2c-12 이식).
 using System;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CanonTypeQuery, CanonTypeDecoder 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>

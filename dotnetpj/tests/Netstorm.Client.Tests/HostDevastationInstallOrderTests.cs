@@ -2,6 +2,7 @@ using System.Runtime.Versioning;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostPriestWorldLiveTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // H-1f3a4a2 빈 목록 설치 확인: 4a1 식별 결과가 없으므로 원문 순서 설치와 1.855 실패 접두 유지를 검사한다.

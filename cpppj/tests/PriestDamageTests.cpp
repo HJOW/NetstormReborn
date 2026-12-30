@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DamageScene.
 namespace {
 // 저장된원본관찰만읽으며복원구현으로기대값을생성하지않는다.
 const std::vector<std::vector<std::string>>& DamageRows() { static const auto rows=LoadFixture(NETSTORM_PRIESTDAMAGE_FIXTURE).rows;return rows; }
@@ -30,7 +31,9 @@ struct DamageScene {
     DamageableBurningState burningState;
     // row/events/output: 독립현재입력과외부경계순서/보정결과buffer다.
     const std::vector<std::string>* row{};
+    // 실행 중 발생한 경계 호출의 인자와 순서를 담는 기록이다.
     std::vector<std::string> events;
+    // 검사에서 관찰하는 4바이트 출력 저장소이다.
     std::array<std::uint8_t,4> output{};
     // patch: 현재판본의raw저장폭을선택한다.
     bool patch;

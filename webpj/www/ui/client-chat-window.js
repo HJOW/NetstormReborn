@@ -76,6 +76,7 @@ export class ClientChatWindow {
     }
     // 지금 출력 중인 입력창 출력 장치이다(출력 밖에서 불리면 거부).
     #output = null;
+    // 현재 출력 표면을 돌려주며 출력 중이 아니면 오류를 낸다.
     #active() { if (!this.#output) throw new Error('채팅 창의 현재 출력 표면 누락'); return this.#output; }
     // 입력 가능한 수신자 접두인지 장치에 묻는다(없으면 수신자 없음).
     #recipient(text) { return typeof this.#devices.recipient === 'function' ? Boolean(this.#devices.recipient(text)) : false; }
@@ -176,7 +177,7 @@ export class ClientChatWindow {
         };
     }
     // 입력줄 제출의 단독 미션 처리이다(원본 `SendChat` → 본문 분배): 대상 접두(`이름:`)를 뗀 본문이 비어 있으면 입력줄을 숨기고, 그 밖의 본문은 현재 채팅 manager 가 없어 보내지 않는다(원본 say 는 manager 가 없으면 0).
-    // 점 명령(`.clear` 등)·수신자 해석·실제 송신은 아직 연결하지 않았다. (2026-11-22 WB04-E1170)
+    // 점 명령(`.clear` 등)·수신자 해석·실제 송신은 여기서 하지 않고, devices.sendChat 이 있으면 그쪽이 맡는다. (2026-11-22 WB04-E1170)
     #submitLocal(text) {
         const line = String(text).split(NEWLINE, 1)[0], colon = line.indexOf(':'), body = (colon >= 0 ? line.slice(colon + 1) : line).trim();
         if (body === '') this.setInput(false);
@@ -203,6 +204,7 @@ export class ClientChatWindow {
     current() { return this.#parts.globals.window.current >>> 0; }
     // HUD 채팅 구분선 전환의 도우미 표시(원본 `SetHelperVisible`)와 입력줄 표시(`SetInputVisible`)이다. 아직 만들어지지 않았으면 아무것도 하지 않는다. (2026-11-22 WB04-E1169)
     setVisible(visible) { const token = this.current(); if (token) { this.#geometry.setHelperVisible(token, visible ? 1 : 0); this.#devices.changed(); } }
+    // 채팅 입력줄의 표시 여부를 바꾸고 화면 갱신을 알린다.
     setInput(visible) { const token = this.current(); if (token) { this.#geometry.setInputVisible(token, visible ? 1 : 0); this.#devices.changed(); } }
     // 입력줄 열기의 부모 사건이다(원본 `OpenChatInput` 의 Bubble: 채팅 구분선 전환 사건 0x02000088, 둘째 인자 1 = 보이기). 구분선이 화면 아래에 숨어 있으면 올라온다. (2026-11-22 WB04-E1170)
     open() { const token = this.current(); if (token) { this.#root.events().bubble(token, 0x02000088, 0, 1); this.#devices.changed(); } }

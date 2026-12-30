@@ -145,7 +145,7 @@ public sealed partial class HostSession
     }
 
     /// <summary>현재 owner1..8의 실제 brain에 시설 관리를 실행한다. brain 부재는 효과 없이 거짓이다.</summary>
-    /// <remarks>근거: cpppj RawCampaignSession.cpp의 ManageAiFactories다. 전체 매 프레임 순서는 후속에서 연결한다.</remarks>
+    /// <remarks>근거: cpppj RawCampaignSession.cpp의 ManageAiFactories다.</remarks>
     public bool ManageAiFactories(uint owner)
     {
         if (owner < 1 || owner > 8)

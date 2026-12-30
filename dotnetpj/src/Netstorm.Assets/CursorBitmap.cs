@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 CursorBitmap 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>원본 RT_CURSOR의 단색 비트맵. SDL의 색·마스크 비트로 투명·배경 반전을 그대로 보존한다.</summary>

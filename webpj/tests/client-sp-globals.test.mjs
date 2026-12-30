@@ -264,6 +264,7 @@ test('ClientTimeSource 고정 모드 기본값과 끄기: 원점 1000000·2000-0
     for (let frame = 0; frame < 3; frame += 1) source.advanceFixed();
     assert.equal(source.milliseconds(), 1000120);
     assert.equal(source.unixSeconds(), 946684800);
+    // 고정 시각을 22프레임 앞당겨 초가 하나 넘어가게 한다.
     for (let frame = 0; frame < 22; frame += 1) source.advanceFixed();
     assert.equal(source.unixSeconds(), 946684801);
     // 끄면 경과와 설정이 처음으로 돌아가고 호스트 시계를 읽는다.
@@ -280,6 +281,7 @@ test('ClientTimeSource 고정 모드 기본값과 끄기: 원점 1000000·2000-0
 test('ClientTimeSource time32 범위: 호스트/고정 초가 0 미만이거나 2^31-1 을 넘으면 거부한다', () => {
     let seconds = 0;
     const source = new ClientTimeSource({ hostUnixSeconds: () => seconds });
+    // 32비트 부호 있는 양의 범위 밖 초 값은 거부되는지 확인한다.
     for (const [value, ok] of [[0, true], [2147483647, true], [-1, false], [2147483648, false], [Number.NaN, false]]) {
         seconds = value;
         if (ok) assert.equal(source.unixSeconds(), value);

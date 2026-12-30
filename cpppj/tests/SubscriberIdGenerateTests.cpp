@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: IdStop, IdDevices.
 namespace {
 // 원문fixture의입력과독립관측열을가공없이나눈다.
 std::vector<std::string> IdFields(std::string_view source,char delimiter) {

@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CollectDrawEntries, DispatchDrawEntries 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Required.
 namespace {
 // 연결된 종류의 그리기 경계가 빠졌다면 빈 함수를 호출하기 전에 계약 오류를 알려 준다.
 template<class Hook> const Hook& Required(const Hook& hook) {

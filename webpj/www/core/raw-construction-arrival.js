@@ -31,9 +31,13 @@ const HOOK_NAMES = Object.freeze(['start', 'removeContained', 'destroy']);
 // duration(005325c0: float32, 기본 0.6)·sharedStreakProcessType(실제 Session 이 표시 생성/부착과 같은 전역을 빌려주는 함수)이다.
 // 사용: 월드마다 하나를 두고 RawConstructionArrival 에 넘긴다. 도착 판정보다 오래 살아야 하며 값은 사용 위치마다 다시 읽는다. (2026-11-08 WB04-E133)
 export class ConstructionArrivalState {
+    // 도착 판정에서 진단 검사를 켤지 정하는 값이다.
     checking = 0;
+    // 도착할 때 만드는 줄기(streak) 효과의 프로세스 타입 번호이다.
     streakProcessType = 12;
+    // 건설 도착 효과가 지속되는 시간(0.6, 단정도)이다.
     duration = Math.fround(0.6);
+    // 공유 저장소의 streak 프로세스 타입을 빌려 읽는 값이며 없으면 null 이다.
     sharedStreakProcessType = null;
 
     // checking 을 현재 DWORD 로 읽는다(함수면 호출, bool 은 0/1). 소비 위치마다 부른다. (2026-11-08 WB04-E133)
@@ -50,7 +54,9 @@ export class ConstructionArrivalState {
 
 // 정렬과 무관한 리틀엔디언 DWORD 를 단정도 float 로 읽는다. (2026-11-08 WB04-E133)
 const view = new DataView(new ArrayBuffer(4));
+// 정렬되지 않은 4바이트를 float 좌표로 읽으며 NaN 비트를 보존한다.
 function coordinate(raw, offset) {
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }
@@ -72,16 +78,22 @@ function cellOf(raw, offset) {
 // hooks 의 start(sid, duration)·removeContained(sid, type)·destroy(sid, flags)는 필수이고 생성 때 하나라도 없으면 첫 효과 전에 거부한다.
 // 사용: const arrival = new RawConstructionArrival(pool, hash, types, state, hooks); const code = arrival.arrive(builderSid); // 1001 또는 1002. (2026-11-08 WB04-E133)
 export class RawConstructionArrival {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 주변 대상을 검색할 때 쓰는 해시 지도이다.
     #hash;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 판본·타입 표 크기·필수 하위 효과를 확인한다. (2026-11-08 WB04-E133)
     constructor(pool, hash, types, state, hooks) {
         if (pool?.edition !== 'patch1078') throw new TypeError('건설 도착은 10.78 SidPool 만 받습니다.');
         if (!Array.isArray(types) || types.length !== TYPE_COUNT || !state) throw new TypeError('건설 도착 자료/효과 연결 오류');
+        // 필수 훅 이름마다 실제 함수가 연결되어 있는지 확인한다.
         for (const name of HOOK_NAMES) {
             if (typeof hooks?.[name] !== 'function') throw new TypeError('건설 도착 자료/효과 연결 오류');
         }

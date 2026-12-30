@@ -7,7 +7,9 @@
 #include <string>
 #include <unordered_set>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 StyleText 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: NamedCommandColor.
 namespace {
 // 문자열 길이 -1과 토큰 최댓값의 DWORD 비트다. 0은 null/자동 토큰 발급 소진 상태다.
 constexpr std::uint32_t kDwordMaximum=0xffffffffU;

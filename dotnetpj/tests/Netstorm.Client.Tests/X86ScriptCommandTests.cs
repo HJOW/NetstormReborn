@@ -3,6 +3,7 @@ using Netstorm.Client.Input;
 using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86ScriptCommandTests 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>
@@ -19,6 +20,7 @@ public sealed class X86ScriptCommandTests
     {
         // A-Z만 소문자로 바꾼다
         var output = new StringBuilder(text.Length);
+        // 문자열의 A~Z만 소문자로 바꿔 이어 붙인다.
         foreach (char c in text)
         {
             output.Append(c >= 'A' && c <= 'Z' ? (char)(c + ('a' - 'A')) : c);
@@ -154,6 +156,7 @@ public sealed class X86ScriptCommandTests
         }
         // 'L' 글자 수가 진단 호출 수다
         int logCount = 0;
+        // 관측 문자열의 'L' 글자를 세어 진단 호출 수를 구한다.
         foreach (char c in row[8])
         {
             if (c == 'L')

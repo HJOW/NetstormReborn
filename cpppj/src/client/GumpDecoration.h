@@ -4,6 +4,7 @@
 #include "client/GumpLifetime.h"
 #include "client/GumpFrame.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpDecorationNode, GumpDecorationState, GumpDecorationType 등 형식이 있다.
 namespace netstorm::client {
 // 원본 +b8 캐시 SHP/+bc 장식 타입/+c0 첫 모서리 프레임이다. 배경 타입/프레임과 독립적으로 보존한다.
 struct GumpDecorationNode: GumpBackgroundNode { /* cornerShape: 모서리 장식에 사용하는 셰이프 식별자. */ /* cornerType: 모서리 장식의 타입 번호. */ /* cornerFrame: 모서리 장식의 프레임 번호. */ std::uint32_t cornerShape{},cornerType{},cornerFrame{}; };
@@ -42,6 +43,7 @@ public:
 private:
     // 같은 기본/파생 저장소인지 검사한다. 부모도 기본 Gump의 현재 visible/parent 필드를 직접 읽는다.
     GumpDecorationNode& Node(std::uint32_t token) const;
+    // token에 해당하는 공통 Gump 생성 노드를 돌려준다.
     GumpCreateNode& Base(std::uint32_t token) const;
     // 모서리 호출마다 현재 캐시 SHP/첫 프레임을 재조회한다. 위치는 Draw가 저장한 값이다.
     void Corner(std::uint32_t token,std::uint32_t offset,ScreenPoint position) const;

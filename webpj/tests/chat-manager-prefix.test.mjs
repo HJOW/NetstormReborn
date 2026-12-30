@@ -28,6 +28,7 @@ class ChatStop {}
 
 // 부모 기대를 계산하지 않고 같은 현재 전역·실제 할당과 명시 하위 효과만 제공한다. (2026-11-10 WB04-E229)
 class ChatDevice {
+    // 입력 13개로 두 manager 와 버퍼, 출력 영역을 준비한다.
     constructor(values) {
         assert.equal(values.length, 13);
         this.managers = [new Uint8Array(CHAT_MANAGER_BYTES), new Uint8Array(CHAT_MANAGER_BYTES)]; // 모든 미작성 필드까지 관측하는 실제 manager 물리이다.
@@ -194,6 +195,7 @@ class ChatDevice {
 test('Chat manager 랭크 prefix: 원본 10.78 644행(정상 524·fault 94·중단 26)의 상태·출력·두 manager 전체 물리·내부 버퍼·trace 가 모두 같다', { skip: !rows && '원본 fixture 없음' }, () => {
     let count = 0;
     const statuses = { normal: 0, fault: 0, stop: 0 };
+    // 관측 행마다 채팅 manager 장치를 실행해 정상·오류·중단 상태를 대조한다.
     for (const values of rows) {
         assert.equal(values.length, 11);
         assert.ok(values[0] === '639' || values[0] === '895');

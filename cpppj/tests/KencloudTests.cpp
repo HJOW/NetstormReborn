@@ -15,6 +15,7 @@
 #include <string_view>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: Stop, Device.
 namespace {
 using namespace netstorm::o;
 constexpr std::uint32_t kState=0x5697f0,kStateBytes=0x2018,kBytes=0x40000; //인접전역과세512×512BYTE전체물리를비교한다.
@@ -101,6 +102,7 @@ struct Device {
     }
     // 도달한실제할당주소부터남은물리를빌린다.one-past는길이0이동을위해유효하다.
     std::span<std::uint8_t> Memory(std::uint32_t address) {
+        // 주소가 속한 등록 버퍼를 찾아 그 위치부터의 남은 영역을 돌려준다.
         for (std::size_t index=0;index<kBuffers.size();++index) if (address>=kBuffers[index]&&address-kBuffers[index]<=kBytes) return std::span(buffers[index]).subspan(address-kBuffers[index]);
         throw std::out_of_range("검사미등록물리주소");
     }

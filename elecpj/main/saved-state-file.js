@@ -1,6 +1,8 @@
 // 사용자 Saves/!state.dat 한 파일의 실제 순차 읽기/쓰기/삭제만 제공한다. 경로 입력·Node 핸들은 renderer에 주지 않는다.
 'use strict';
+// 기록 파일을 읽고 쓰는 Node 파일 시스템 모듈이다.
 const fs = require('node:fs');
+// 경로 처리를 위한 Node 모듈이다.
 const path = require('node:path');
 
 // Native reader의 가장 큰 단일 요청은 이름256BYTE다.

@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFenceNeighbors 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: FenceDword, FenceValid, FenceInclude 등.
 namespace {
 // 0052f83c/0052f85c의 실제 여덟 방향이다. 이웃 검색은 짝수 방향만 사용한다.
 constexpr std::array<int,8> kFenceDx{0,1,1,1,0,-1,-1,-1},kFenceDy{-1,-1,0,1,1,1,0,-1};

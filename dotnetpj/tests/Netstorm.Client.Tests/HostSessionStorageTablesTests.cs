@@ -2,10 +2,11 @@ using Netstorm.Assets;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionStorageTablesTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 미션 저장소 표 설치(공장 일원화 바탕)가 세션 표와 같은 독립 사본을 두는지 검사한다.
-// 0.596에서 추가됐다. (R4-1 잔여 중 공장·실행기 일원화)
+// 0.596에서 추가됐다. (R4-1: 공장·실행기 일원화)
 public sealed class HostSessionStorageTablesTests
 {
     /// <summary>실제 자료로 미션 표 3종을 읽는다.</summary>

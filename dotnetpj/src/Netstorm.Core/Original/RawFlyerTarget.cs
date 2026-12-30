@@ -44,9 +44,9 @@ public sealed class FlyerTargetHooks
     public Func<FlyerProcessFields, double>? ReturnDelay { get; set; }
     /// <summary>훨리기그의 최초 표적 결정 명령2다.</summary>
     public Action<ushort, uint>? Command { get; set; }
-    /// <summary>함수 값만 복사하고 효과를 실행하지 않는다.</summary>
     /// <summary>비행 유닛의 사거리 배율이다. null이면 종류별 값 그대로다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
     public Func<int, double>? Scale { get; set; }
+    /// <summary>이 장치 묶음의 얕은 복사본을 만든다.</summary>
     internal FlyerTargetHooks Copy() => (FlyerTargetHooks)MemberwiseClone();
 }
 /// <summary>현재 raw 필드·의존 체인과 원문 엄격한 거리/첫 동률 선택 본체다.</summary>

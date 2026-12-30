@@ -71,6 +71,7 @@ public sealed partial class ClientHostGame
         _skirmishSettings = settings;
         string scriptPath = config.PathSpec("missionSpec", SkirmishSetup.MissionName), fortPath = config.PathSpec("fortSpec", SkirmishSetup.MissionName);
         byte[] script = SkirmishSetup.EncodeScript(launch.Script, language);
+        // 스커미시 대본과 빈 요새 경로는 메모리 내용을, 나머지는 실제 파일을 돌려준다.
         byte[]? Read(string path) => string.Equals(path, scriptPath, StringComparison.OrdinalIgnoreCase) ? script
             : string.Equals(path, fortPath, StringComparison.OrdinalIgnoreCase) ? empty : startup.Files.TryReadAllBytes(path);
         _menuInput?.ShowTell("Blank");

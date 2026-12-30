@@ -15,6 +15,7 @@
 #include <set>
 #include <sstream>
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: NsScene.
 namespace {
 // 실제 Client 소유자를 만들며 Run/창/오디오 장치를 실행하지 않는다.
 ClientOptions NsOptions() { ClientOptions value;value.gameDirectory=::netstorm::test::PatchRoot();value.noAudio=true;return value; }

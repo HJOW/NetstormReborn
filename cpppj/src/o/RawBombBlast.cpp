@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBombBlast 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 constexpr std::uint32_t kBlastTable=0x502370,kSurface=4,kDais=0x400000,kHasHp=0x10,kAllowedGenus=0x80074200; // 실제 가상 표와 자격에서 읽는 원본 비트다.
 constexpr std::uint32_t kProtected=0x40,kSurfaceDestroy=0x100048,kGrowingDestroy=0x8100008; // 보호 프레임과 두 삭제 분기의 실제 flags다.

@@ -10,6 +10,7 @@
 #include <string_view>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: Stop, Device.
 namespace {
 using namespace netstorm::client;
 constexpr std::uint32_t kSurface=0x12001000,kOther=0x12002000,kPixels=0x12005000; // 격리 원문과 동일한 명시 장치 토큰이다.

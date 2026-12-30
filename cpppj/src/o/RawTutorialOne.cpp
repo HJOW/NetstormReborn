@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawTutorialOne 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: ReadPlayer.
 namespace {
 constexpr std::uint32_t kCommandMask=0x03ffffff; // 원본이 이벤트의 modifier/release 상위 비트를 제거하는 마스크다.
 constexpr std::uint32_t kBridgeGenus=4; // 원본 제작 수를 합산할 다리 부류다.

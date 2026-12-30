@@ -22,6 +22,7 @@ const number = (text) => Number(text) >>> 0;
 const hex = (text) => Buffer.from(text, 'latin1').toString('hex');
 // 명시 입력의 낮은 바이트부터 정해진 폭만 쓴다. (2026-11-15 WB04-E540)
 function put(raw, offset, value, width = 4) {
+    // raw 의 offset 위치에 값의 낮은 바이트부터 width 개를 쓴다.
     for (let index = 0; index < width; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 // 번역/printf 는 이 검사의 명시 외부 경계이다. 원본 고정 서식의 %s/%d 만 처리한다. (2026-11-15 WB04-E540)
@@ -91,6 +92,7 @@ class MenuScene {
     // 같은 실제 Technology 종속 체인으로 독립 theme 비트 입력을 표현한다(각 원소마다 flags4 의 기술 Form 한 개를 체인에 넣는다).
     themes(mask) {
         put(this.pool.allocated(20), 6, 21, 2);
+        // 테마 객체 4개의 슬롯을 만들어 형제 링크로 잇는다.
         for (let index = 0; index < 4; index += 1) {
             const sid = 21 + index;
             const raw = this.pool.allocated(sid);
@@ -226,6 +228,7 @@ test('사제 메뉴 계약: 번역 결과는 첫 NUL 까지·255바이트까지�
     nulScene.hooks.format = (key, args) => (key === 'Construct Building\n' ? 'AB\0CD' : baseFormat(key, args));
     nulScene.menu().open(50);
     assert.ok(nulScene.trace.startsWith(`F;T,${hex('AB')};V;`), nulScene.trace.slice(0, 40));
+    // 번역 문자열 길이를 지정해 사제 메뉴를 여는 함수이다.
     const limit = (length) => {
         const scene = new MenuScene();
         const base = scene.hooks.format;

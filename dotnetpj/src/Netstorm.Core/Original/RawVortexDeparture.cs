@@ -2,6 +2,7 @@
 using System.Buffers.Binary;
 using System.Text;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 VortexDepartureHooks, RawVortexDeparture 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 신전 섬 상승 모듈을 담는 네임스페이스다. 2026-12-02 H-1f1b21b2에서 추가됐다.
@@ -42,7 +43,7 @@ public sealed class VortexDepartureHooks
     /// <summary>원문 전역 음향의 여섯 인자를 실제 장치에 전달한다. 2026-12-02 H-1f1b21b2에서 추가됐다.</summary>
     public Action<string>? Sound { get; set; }
     /// <summary>상승 후보 판정이다. 원문 RawVortexAscend.Candidate를 대신하며 같은 섬·허용 genus·owner를 확인한다. 2026-12-02 H-1f1b21b2에서 추가됐다.</summary>
-    /// <remarks>DN 적용에서는 Ascend 본체 이식 전 같은 후보 계약을 후크로 빌린다. R6에서 실제 Ascend로 교체한다.</remarks>
+    /// <remarks>DN은 같은 후보 계약을 후크로 받는다.</remarks>
     public Func<Sid, int, uint, bool>? Candidate { get; set; }
 }
 
@@ -138,13 +139,16 @@ public sealed class RawVortexDeparture
     {
         if (record.Length < 6) throw new ArgumentOutOfRangeException(nameof(record), "신전 상승 섬 기록 6바이트 부족");
         if (_islands.Exists(island) == 0) Need(_hooks.Assertion)("islandList.exists(islandId)", "\\Ns\\O\\Chunkmap.cpp", 0x139);
+        // 모든 청크를 훑어 지정한 섬에 속한 것을 찾는다.
         for (int cy = 0; cy < _chunks.YLength(); ++cy)
+            // 한 행의 청크를 돌며 섬 번호가 같은지 확인한다.
             for (int cx = 0; cx < _chunks.XLength(); ++cx)
             {
                 ref ChunkEntry entry = ref _chunks.At(cx, cy);
                 if (unchecked((sbyte)entry.Island) == island)
                 {
                     if (entry.Record is null || entry.Record.Length < 6) entry.Record = new byte[6];
+                    // 6바이트 섬 기록을 청크 항목에 복사한다.
                     for (int i = 0; i < 6; ++i) entry.Record[i] = record[i];
                 }
             }
@@ -172,14 +176,17 @@ public sealed class RawVortexDeparture
     {
         ushort[] surface = _hash.Entries(0).ToArray();
         int x = 0, y = 0;
+        // 지도 범위 안의 표면 SID를 돌려주며 밖이면 빈 SID다.
         Sid At(int px, int py)
         {
             if (px < 0 || px > 255 || py < 0 || py > 255) return default;
             return new Sid(surface[py * 256 + px]);
         }
+        // 섬에 속한 다음 표면 객체를 찾아 돌려준다.
         Sid Next()
         {
             Sid current = default;
+            // 지도 칸을 이어서 훑어 섬에 속한 객체가 나올 때까지 진행한다.
             do
             {
                 if (y >= 256) break;
@@ -191,6 +198,7 @@ public sealed class RawVortexDeparture
             } while (current.Value == 0 && y < 256);
             return current;
         }
+        // 섬의 표면 객체를 하나씩 받아 종류별로 정리한다.
         for (Sid current = Next(); current.Value != 0; current = Next())
         {
             uint genus = Genus(current);
@@ -198,6 +206,7 @@ public sealed class RawVortexDeparture
             {
                 if ((genus & 2u) == 0) continue;
                 (int Dx, int Dy)[] offsets = [(-1, 0), (1, 0), (0, -1), (0, 1)];
+                // 네 방향 이웃 중 해당 종류의 객체를 없앤다.
                 foreach (var offset in offsets)
                 {
                     Sid candidate = At(x + offset.Dx, y + offset.Dy);
@@ -231,11 +240,13 @@ public sealed class RawVortexDeparture
             if ((record[1] & 4u) == 0)
             {
                 record[1] = (byte)((record[1] & 0xf7u) | 2u);
+                // 비어 있는 영토 기록 칸을 찾아 섬 기록을 복사한다.
                 for (int i = 0; i < 20; ++i) { if ((records[i * 6 + 1] & 1u) == 0) { Array.Copy(record, 0, records, i * 6, 6); break; } }
             }
             else
             {
                 record[1] = unchecked((byte)(record[1] & 0xfbu));
+                // 영토 기록 20칸에서 0x4 표시를 모두 끈다.
                 for (int i = 0; i < 20; ++i) if ((records[i * 6 + 1] & 4u) != 0) records[i * 6 + 1] = unchecked((byte)(records[i * 6 + 1] & 0xfbu));
             }
             Need(_hooks.WriteTerritory)(owner, records);
@@ -248,6 +259,7 @@ public sealed class RawVortexDeparture
         ChunkRect bounds = _chunks.Bounds(island);
         RawSquidFinder finder = new(_pool, _hash, _types);
         int current = finder.Begin(new SquidSearchArea(bounds.Left * 16, bounds.Top * 16, bounds.Right * 16, bounds.Bottom * 16 + 4));
+        // 섬 영역의 객체를 탐색해 제거 대상인 것을 없앤다.
         while (current != 0)
         {
             int sid = current; current = finder.Next();

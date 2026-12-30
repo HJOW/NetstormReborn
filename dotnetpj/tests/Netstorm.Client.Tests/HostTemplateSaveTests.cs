@@ -3,6 +3,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostTemplateSaveTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // non-mine Notify의 실제 DataManager 저장 부모 결선을 검증한다.
@@ -68,6 +69,7 @@ public sealed class HostTemplateSaveTests
         FortTemplate written = FortTemplate.ReadSections(saved);
         FortTemplate current = session.Templates.Template(1);
         Assert.Equal(current.Sections.Count, written.Sections.Count);
+        // 저장된 템플릿의 모든 구획 내용이 현재 값과 같은지 비교한다.
         for (int index = 0; index < current.Sections.Count; index++)
             Assert.Equal(current.Sections[index].Span.ToArray(), written.Sections[index].Span.ToArray());
         // 두 번째 Notify도 같은 부모로 저장한다.

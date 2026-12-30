@@ -4,7 +4,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 WriteBombTimerPacket, ReadBombTimerPacket, FinalizeBombTimerPacket 등 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Read, Write.
 namespace {
 // 선택한 큰 경계가 없으면 빈 성공 대신 실제 누락을 보고한다.
 template<class F> const F& Need(const F& hook) {
@@ -23,6 +25,7 @@ void Write(std::span<std::uint8_t> packet,std::size_t offset,std::uint64_t value
     for (std::size_t i=0;i<width;++i) packet[offset+i]=static_cast<std::uint8_t>(value>>(8*i)); // 하위 바이트부터 원본 폭만 기록한다.
 }
 }
+// 폭탄 타이머의 대상 목록과 상태를 패킷 버퍼에 기록하고 실제 길이를 돌려준다.
 std::uint32_t WriteBombTimerPacket(const BombEffectTimerFields& fields,Sid form,Sid parent,std::span<std::uint8_t> packet,std::uint32_t declaredLength,std::uint8_t protocol,std::uint8_t message) {
     const auto count=static_cast<std::uint16_t>(fields.members.size()); // 원본은 count DWORD의 하위WORD만 전송한다.
     const auto length=22U+2U*count; // 실제 반환 길이와 현재 헤더의 선언 길이는 별도 값이다.
@@ -32,6 +35,7 @@ std::uint32_t WriteBombTimerPacket(const BombEffectTimerFields& fields,Sid form,
     for (std::size_t i=0;i<count;++i) Write(packet,22+2*i,fields.members[i],2); // SID는 이 경계에서만 WORD로 잘라 쓰며 중복/순서를 유지한다.
     return length;
 }
+// 패킷에서 폭탄 타이머의 flags, 대상 목록, 종료 시각을 읽어 필드에 반영한다.
 void ReadBombTimerPacket(BombEffectTimerFields& fields,std::span<const std::uint8_t> packet) {
     if (fields.capacity>0x7fffffffU || fields.members.size()>0x7fffffffU) throw std::invalid_argument("상태 타이머의 손상된 signed 목록 범위");
     fields.flags=static_cast<std::uint32_t>(Read(packet,18,4));
@@ -40,10 +44,12 @@ void ReadBombTimerPacket(BombEffectTimerFields& fields,std::span<const std::uint
     }
     fields.endTime=std::bit_cast<double>(Read(packet,8,8));
 }
+// 송신용 패킷이면 대상 수로 선언 길이를 마지막에 써넣는다.
 void FinalizeBombTimerPacket(std::span<std::uint8_t> packet,bool writing) {
     if (!writing) return;const auto count=Read(packet,16,2);if (count==65535) throw std::logic_error("원본 상태 타이머 대상 수 진단bda");
     Write(packet,2,(count+11U)*2U,2);
 }
+// 대상 목록을 순서대로 타입 검사해 폭탄 타이머의 부모가 될 객체의 SID를 고른다.
 Sid BombTimerParent(const SidPool& pool,std::span<const RiftTypeRecord> types,std::span<const std::uint32_t> members) {
     if (pool.Edition()!=OriginalEdition::Patch1078 || types.size()!=188) throw std::invalid_argument("상태 타이머 부모의 PATCH 풀/188TYPE 필요");
     for (const auto member:members) { // 순서대로 현재 TYPE를 읽으며 free/dead/void를 추가로 제외하지 않는다.
@@ -53,6 +59,7 @@ Sid BombTimerParent(const SidPool& pool,std::span<const RiftTypeRecord> types,st
     }
     return {};
 }
+// 수신한 폭탄 타이머 패킷의 대상 SID를 검사하고 훅을 통해 상태 타이머에 반영한다.
 void ReceiveBombTimerPacket(const SidPool& pool,const std::uint32_t& boss,const std::uint32_t& processType,std::span<const std::uint8_t> packet,const BombTimerReceiveHooks& hooks) {
     if (pool.Edition()!=OriginalEdition::Patch1078) throw std::invalid_argument("상태 타이머 수신의 PATCH 풀 필요");
     if (boss) Need(hooks.assertion)(0xcc);

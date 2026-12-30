@@ -4,6 +4,7 @@
 #include "client/RawCursorPreviews.h"
 #include <set>
 
+// 시험들이 함께 쓰는 도우미의 네임스페이스다. 이 파일에는 Column, PreviewScene 형식이 있다.
 namespace netstorm::test::cursorpreview {
 using namespace netstorm::test::rawscene;
 using namespace netstorm::client;

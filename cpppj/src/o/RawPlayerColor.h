@@ -5,6 +5,7 @@
 #include <functional>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ChangePlayerColor 함수가 있다.
 namespace netstorm::o {
 // 현재 표를 먼저 쓰고 원본 iterator처럼 SID2부터 free만 건너뛴다. 프레임 효과 뒤 현재 슬롯/표를 다시 읽는다.
 inline void ChangePlayerColor(SidPool& pool,BridgeConnectState& state,std::uint32_t owner,std::uint32_t color,

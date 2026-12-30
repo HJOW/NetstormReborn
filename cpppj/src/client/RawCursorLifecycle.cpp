@@ -5,7 +5,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCursorLifecycle 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, Word, Truncate 등.
 namespace {
 // PE005325cc의 다섯 배치 거부 문구이며 번역 후 실제 일반 글자 측정기로 넘긴다.
 constexpr std::array<std::string_view,5> kWarnings{"Priest can't get here.","Must be placed over constructing artifact",

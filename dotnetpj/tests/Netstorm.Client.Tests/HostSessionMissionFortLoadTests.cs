@@ -6,12 +6,13 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionMissionFortLoadTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R6 SL-9 (d) 미션 Fort 로그인 뒤 게임 모듈 적재를 검사하는 클래스다.
 // 2026-12-08 1.922에서 추가했다.
 // 근거: cpppj src/client/RawCampaignSession.cpp의 RawCampaignSession::Load다.
-// 아홉 본체는 호출자가 공급하며 여기서는 원문 순서·계약·공개를 고정한다. 각 본체 실장은 다음 묶음에서 잇는다.
+// 아홉 본체는 호출자가 공급하며 여기서는 원문 순서·계약·공개를 고정한다.
 public sealed class HostSessionMissionFortLoadTests
 {
     /// <summary>같은 장기 Client 장치와 Zone 설치 장치를 묶는다.</summary>

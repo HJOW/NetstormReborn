@@ -9,8 +9,11 @@ import test from 'node:test';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
+// CommonJS 모듈을 불러오기 위한 require 함수이다.
 const require = createRequire(import.meta.url);
+// 시험 대상인 단독 서버 스크립트의 절대 경로이다.
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'server', 'netstorm-server.cjs');
+// 단독 서버 스크립트의 인자 해석 함수와 기본 게임·브로드캐스트 포트이다.
 const { parseArguments, DEFAULT_PORT, DEFAULT_BROADCAST_PORT } = require(SCRIPT);
 
 test('인자 해석: 기본 6800/8998, 포트 범위·중복·모르는 인자는 거부한다', () => {

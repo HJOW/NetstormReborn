@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawLightningLifetime 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // unavailable의 raw 주소 의미를0 실패와 합치지 않고 생존 검사 뒤에만 확보한다.
 LightningCreateResult CreateLightning(const SidPool& pool,Sid parent,Sid target,std::optional<std::string> sound,
@@ -21,6 +22,7 @@ LightningVisualProcess* CreateLightningAtScreen(Sid parent,std::array<std::int32
     const auto add=[](std::int32_t value,std::int32_t camera) { return std::bit_cast<std::int32_t>(std::bit_cast<std::uint32_t>(value)+std::bit_cast<std::uint32_t>(camera)); }; // 원본add의32비트감김이다.
     from={add(from[0],cameraX),add(from[1],cameraY)};to={add(to[0],cameraX),add(to[1],cameraY)};return create(parent,from,to,life,"shortZap.wav");
 }
+// 이 파일 안에서만 쓰는 도우미다: Distance.
 namespace {
 // 보호10.78의 실제 process19·120입자·stride24·공유 색 객체/경로 확보량이다.
 constexpr std::uint32_t kProcessType=19,kParticleCount=120,kParticleBytes=24,kPaletteBytes=8,kPathBytes=64;

@@ -3,6 +3,7 @@
 #include "o/RawCheckingFlag.h" // 같은 현재 진단 DWORD의 비영 뷰를 저장한다.
 #include "o/RawPathRuntime.h"
 #include "o/RawSquidFinder.h"
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CarrierEscapeState, CarrierEscapeHooks, RawCarrierEscape 형식이 있다.
 namespace netstorm::o {
 //52f83c부터 연속한17DWORD다. x의9번째와 y의첫번째는 같은 물리 항목이다.
 struct CarrierEscapeState {

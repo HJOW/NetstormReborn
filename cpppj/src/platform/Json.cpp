@@ -125,6 +125,7 @@ struct Parser {
         if (ch == '{') { // 객체: 키 문자열, 콜론, 값을 쉼표로 이어 읽는다.
             ++at; Json object = Json::MakeObject();
             if (Take('}')) return object;
+            // 닫는 중괄호가 나올 때까지 키와 값 쌍을 읽어 객체에 넣는다.
             while (true) {
                 auto key = String(); if (!key || !Take(':')) return std::nullopt;
                 auto value = Value(depth + 1); if (!value) return std::nullopt;
@@ -137,6 +138,7 @@ struct Parser {
         if (ch == '[') { // 배열: 값을 쉼표로 이어 읽는다.
             ++at; Json array = Json::MakeArray();
             if (Take(']')) return array;
+            // 닫는 대괄호가 나올 때까지 값을 읽어 배열에 넣는다.
             while (true) {
                 auto value = Value(depth + 1); if (!value) return std::nullopt;
                 array.Push(std::move(*value));
@@ -188,6 +190,7 @@ double Json::AsDouble(double fallback) const {
     if (kind_ == Kind::Integer) return static_cast<double>(integer_);
     return fallback;
 }
+// 객체의 key 멤버를 돌려준다. 객체가 아니거나 없으면 null 값이다.
 const Json& Json::operator[](std::string_view key) const {
     if (kind_ != Kind::Object) return kNullJson;
     const auto found = object_.find(std::string(key));

@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawDudeBehavior 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Cell, Need.
 namespace {
 constexpr float kCellBias=0.9999F; // 실제500edc를 float 입력에 double 정밀도로 더한 뒤 절삭한다.
 constexpr std::uint32_t kIdle=0x5101,kWalk=0x5102,kReturn=0x5103,kDrop=0x5104,kFall=0x5105,kBlocked=0x5106,kNotice=0x5107; // 원본 task WORD 값이다.

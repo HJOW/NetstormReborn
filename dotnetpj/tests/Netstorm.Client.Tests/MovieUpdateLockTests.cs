@@ -1,5 +1,6 @@
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 MovieUpdateLockTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 영화 갱신 잠금 깊이의 가감과 잠금 판정을 검증한다.

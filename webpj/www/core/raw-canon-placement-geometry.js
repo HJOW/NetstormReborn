@@ -33,9 +33,13 @@ export function canonCollisionArea(x, y, footX, footY) {
 // 일반 타입·패턴 배치의 모양 순회 계층이다. pool(10.78 SidPool)·types(188칸)·frames(타입별 { frames, defaultFrame })·state({ patternTypes[8], decoderDiagnostics })의 수명은 호출자가 보장한다.
 // 사용: new RawCanonPlacementGeometry(pool, types, frames, state).inspect({ type, argument, direction, x, y, explicitFrame }, scan, hooks). (2026-11-09 WB04-E146)
 export class RawCanonPlacementGeometry {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
 
     // 모든 타입 번호와 실제 프레임 메타 자료를 같은 판본으로 받는다. (2026-11-09 WB04-E146)

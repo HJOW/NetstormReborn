@@ -31,6 +31,7 @@ function read(raw, at) {
 
 // 지정한 DWORD 만 써 +c 패딩과 만료 시각을 보존한다. (2026-11-10 WB04-E241)
 function put(raw, at, value) {
+    // value 를 DWORD 4바이트만 써 뒤의 패딩과 만료 시각을 보존한다.
     for (let index = 0; index < 4; index += 1) raw[at + index] = (value >>> (8 * index)) & 0xff;
 }
 
@@ -79,8 +80,11 @@ function sumBits(duration, now) {
 
 // 내용물 미리보기 프로세스의 생성·실행·통지·소멸 몸체이다. (2026-11-10 WB04-E241)
 export class RawContentPreviewProcess {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 시계/타입/풀은 로직보다 오래 살아야 한다. 10.78 풀이 아니면 거부한다.
@@ -130,7 +134,9 @@ export class RawContentPreviewProcess {
 
 // 같은 Kernel 과 ProcessForm 수명에 원문 24바이트를 연결하는 프로세스 래퍼이다. 실제 생성은 construct 의 attach 경계가 수행한다. (2026-11-10 WB04-E241)
 export class ContentPreviewProcess extends SquidProcess {
+    // 만료 처리와 대상 목록을 실행하는 주문 효과 로직이다.
     #logic;
+    // 이 프로세스의 Kernel 57 현재 필드 저장소이다.
     #fields;
 
     // 생성자가 이미 계산한 필드를 보관한다.

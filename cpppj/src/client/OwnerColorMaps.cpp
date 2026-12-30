@@ -5,7 +5,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 OriginalOwnerColorCandidates, SpecialOwnerColorSources, BuildStandardOwnerColorMaps 등 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: kCandidates.
 namespace {
 // 보호10.78 PE의005319e8..00531b07 원문이다. 첫8개0은 색0 후보이며 변환표0 자체는 항등이다.
 constexpr std::array<std::uint32_t,72> kCandidates{

@@ -1,6 +1,7 @@
 // 공유 주변음의 기한·종류·분기 진행을 실제 기계어 기대값으로 대조한다.
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawAmbientSoundTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 주변음을 검사하는 클래스다. 2026-11-19 0.633에서 R4-4 정기 처리용으로 추가했다.

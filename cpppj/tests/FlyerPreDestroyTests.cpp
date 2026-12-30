@@ -3,6 +3,7 @@
 #include "o/RawFlyerPreDestroy.h"
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Decode.
 namespace {
 // 원문이 읽는 부모/두 대상/높은 WORD 슬롯이다.
 constexpr std::array<std::uint16_t,4> kIds{50,60,61,32767};

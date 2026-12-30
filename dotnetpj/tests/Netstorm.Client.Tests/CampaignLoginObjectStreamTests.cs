@@ -18,6 +18,7 @@ using Netstorm.Core.Simulation;
 using Netstorm.Net;
 using MissionScript = Netstorm.Client.Mission.MissionScript;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CampaignLoginObjectStreamTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>실제 세션 경로의 미션 Fort 로그인 객체 stream 결선을 검사한다.</summary>
@@ -164,6 +165,7 @@ public sealed class CampaignLoginObjectStreamTests
     /// <remarks>cpppj <c>CheckReloadTerrain483</c>의 DN 상당이다. State·Subscriber 기록은 로그인과 무관하게 바뀌므로 뺀다.</remarks>
     private static void CheckReloadTerrain483(FortTemplate actual, FortTemplate expected)
     {
+        // 상태·구독자를 뺀 요새 구역을 하나씩 비교한다.
         foreach (string name in FortTemplate.SectionNames)
         {
             if (name == "State" || name == "Subscriber")
@@ -185,10 +187,12 @@ public sealed class CampaignLoginObjectStreamTests
     {
         int matched = 0;
         missing = [];
+        // chaff의 청크를 돌며 기록이 세계에 놓였는지 센다.
         for (int chunk = 0; chunk < chaff.Chunks.Count; chunk++)
         {
             int originX = chunk % 16 * 16;
             int originY = chunk / 16 * 16;
+            // 청크의 객체 기록을 돌며 섬과 빈 기록은 건너뛴다.
             foreach (Netstorm.Core.Original.FortObject record in chaff.Chunks[chunk].Objects)
             {
                 if (record.Type == 0 || (uint)record.Type == islandType)
@@ -199,6 +203,7 @@ public sealed class CampaignLoginObjectStreamTests
                 float x = originX + record.CellX;
                 float y = originY + record.CellY;
                 bool found = false;
+                // 같은 타입의 객체가 풀에 있는지 슬롯을 찾는다.
                 for (int sid = 1; sid < session.Pool.Capacity && !found; sid++)
                 {
                     ReadOnlySpan<byte> raw = session.Pool.Slot(sid);
@@ -245,6 +250,7 @@ public sealed class CampaignLoginObjectStreamTests
         int expected = 145;
         Assert.Equal(expected, CountPlacedChaffRaw(parsed));
 
+        // 두 가지 physical 조건으로 다시 적재하는 시험을 반복한다.
         foreach (bool physical in new[] { false, true })
         {
             using var scene = new Scene();
@@ -391,6 +397,7 @@ public sealed class CampaignLoginObjectStreamTests
         session.ConnectDaisPostPopWorld(_ => 0, _ => false, _ => { });
         session.LoadFortObjects(fort, 1u);
 
+        // 할당되어 있고 지정한 타입인 SID를 모두 돌려준다.
         int[] Live(byte type) => Enumerable.Range(RawSidPool.FirstOrdinary, session.Pool.Capacity - RawSidPool.FirstOrdinary)
             .Where(sid => session.Pool.Slot(sid)[RawSidPool.TypeOffset] == type && (session.Pool.Slot(sid)[RawSidPool.StateOffset] & RawSidPool.FreeBit) == 0).ToArray();
         int dais = Assert.Single(Live(165));
@@ -419,6 +426,7 @@ public sealed class CampaignLoginObjectStreamTests
         int at = FindSectionPayload(bad, "Chaff");
         bad[at + 1] = 0;
 
+        // 두 가지 physical 조건으로 다시 적재하는 시험을 반복한다.
         foreach (bool physical in new[] { false, true })
         {
             using var scene = new Scene();
@@ -507,6 +515,7 @@ public sealed class CampaignLoginObjectStreamTests
         var table = MissionFortLoad.LoadTypeTable(assets);
         FortTemplate parsed = FortTemplate.Parse(bytes, table);
 
+        // 요새 내용이 같은 경우와 다른 경우를 차례로 시험한다.
         foreach (bool different in new[] { false, true })
         {
             using var scene = new Scene();
@@ -724,6 +733,7 @@ public sealed class CampaignLoginObjectStreamTests
         // 섹션 헤더(Length WORD + payload) 구조로 파일 앞에서부터 건너뛴다. 앞 2바이트는 플래그다.
         // 길이 WORD 자체를 포함한 길이를 더한다(원문 SectionStream 위치와 같은 규약).
         int at = 2;
+        // 표준 구역을 순서대로 건너뛰어 찾는 구역의 위치를 구한다.
         foreach (string section in FortTemplate.SectionNames)
         {
             int length = BinaryPrimitives.ReadUInt16LittleEndian(image.AsSpan(at, 2));
@@ -744,8 +754,10 @@ public sealed class CampaignLoginObjectStreamTests
     private static int CountPlacedChaffRaw(FortTemplate fort)
     {
         int count = 0;
+        // chaff의 청크를 돌며 배치 대상 객체를 센다.
         for (int chunk = 0; chunk < fort.Chaff.Chunks.Count; chunk++)
         {
+            // 청크에서 섬과 빈 기록이 아닌 객체를 센다.
             foreach (Netstorm.Core.Original.FortObject record in fort.Chaff.Chunks[chunk].Objects)
             {
                 if (record.Type != 0 && (uint)record.Type != 94u)

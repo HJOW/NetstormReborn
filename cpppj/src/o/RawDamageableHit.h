@@ -4,6 +4,7 @@
 #include "o/RawPriestDamage.h"
 #include "o/RawSquidHitPoints.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DamageableHitState, DamageableHitHooks, RawDamageableHit 등 형식이 있다.
 namespace netstorm::o {
 // 실제 NoDamage/레벨 상태와 일반 피격의 서버·경고·사망 전역이다.
 struct DamageableHitState {

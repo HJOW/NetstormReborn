@@ -3,6 +3,7 @@
 #include "o/Xlat.h"
 #include <algorithm>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 XlatTable 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 파일 전체 CR 제거 후 줄 첫 글자만 검사한다. 미완성 마지막 블록은 저장하지 않는다.
 XlatTable::XlatTable(std::string text) {

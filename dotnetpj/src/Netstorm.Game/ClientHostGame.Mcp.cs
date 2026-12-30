@@ -7,6 +7,7 @@ using Netstorm.Client.Display;
 // (2026-12-24 DN 2.424 DN-MCP-01에서 추가)
 namespace Netstorm.Client.Host;
 
+/// <summary>게임 창을 담당하는 부분 클래스다.</summary>
 public sealed partial class ClientHostGame
 {
     /// <summary>MCP 도구의 상태·보고·배치 후보 조회를 같은 게임 장치에 연결한다.</summary>
@@ -21,6 +22,7 @@ public sealed partial class ClientHostGame
         public JsonObject StatusExtras()
         {
             var state = game._localState.State;
+            // 상태 블록의 첫 32비트 값을 읽는다.
             uint First(ReadOnlyMemory<byte> block) => BinaryPrimitives.ReadUInt32LittleEndian(block.Span);
             var status = new JsonObject
             {
@@ -43,6 +45,7 @@ public sealed partial class ClientHostGame
             {
                 // 세션 덤프에 이어지지 않는 편집 월드도 cpppj 보고서의 raw_object처럼 객체 번호·TYPE·소유자·프레임을 싣는다. 2026-12-27 DN 2.484
                 var objects = new System.Text.StringBuilder(head);
+                // 일반 슬롯을 돌며 살아 있는 객체를 보고서 줄로 덧붙인다.
                 for (int sid = 5; sid < loaded.Pool.Capacity; sid++)
                 {
                     ReadOnlySpan<byte> raw = loaded.Pool.Slot(sid);
@@ -77,6 +80,7 @@ public sealed partial class ClientHostGame
         int centerX = (int)Math.Floor(drop.X + 0.5), centerY = (int)Math.Floor(drop.Y + 0.5), width = _driver.Screen.Width, height = _driver.Screen.Height;
         var cells = new List<(int X, int Y, int Distance)>();
         // 중심 둘레의 정사각 범위를 모은다(지도 1~255 칸만).
+        // 중심에서 반지름 안의 지도 칸을 거리와 함께 후보로 모은다.
         for (int dy = -radius; dy <= radius; dy++) for (int dx = -radius; dx <= radius; dx++)
         {
             int x = centerX + dx, y = centerY + dy; if (x >= 1 && x <= 255 && y >= 1 && y <= 255) cells.Add((x, y, dx * dx + dy * dy));

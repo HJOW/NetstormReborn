@@ -32,18 +32,22 @@ const Y_AT = 18;
 // 비정렬 원문 WORD/DWORD 를 낮은 바이트부터 합친다. (2026-11-08 WB04-E91)
 function read(raw, at, width = 4) {
     let value = 0;
+    // raw 의 at 위치에서 width 바이트를 리틀 엔디언 정수로 읽는다.
     for (let index = 0; index < width; index += 1) value += raw[at + index] * 2 ** (8 * index);
     return value >>> 0;
 }
 
 // 직접 프레임 쓰기는 SquidFrame 의 추가 표시 효과를 호출하지 않는다. (2026-11-08 WB04-E91)
 function put(raw, at, value) {
+    // value 의 4바이트를 낮은 자리부터 raw 의 at 위치에 쓴다.
     for (let index = 0; index < 4; index += 1) raw[at + index] = (value >>> (index * 8)) & 0xff;
 }
 
 // 비정렬 float 좌표를 읽는다(NaN payload 보존). (2026-11-08 WB04-E91)
 const view = new DataView(new ArrayBuffer(4));
+// 정렬되지 않은 4바이트를 float 좌표로 읽으며 NaN 비트를 보존한다.
 function coordinate(raw, offset) {
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }
@@ -60,6 +64,7 @@ function clamp(value) {
     return 255 < lower ? 255 : lower;
 }
 
+// 골렘의 내용물 표시·시전 기한·회피·낙하 사건을 정기 처리하는 클래스이다.
 export class RawCarrierRegular {
     // Carrier/내용물/새 미리보기의 동일 raw 풀, 현재 내용물 genus 를 읽는 188 TYPE, 같은 번호의 기본 프레임/casttime, 현재 권한 getter, 실제 큰 생성/부착/가상 효과와 기본 Handle 이다.
     #pool;

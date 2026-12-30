@@ -234,6 +234,7 @@ test('경계 보강: 새 노드 기본값·생성 인자 검증·짝수 크기·
     const fresh = new ScrollingTextGumpNode(); assert.deepEqual([fresh.slider, fresh.buffer, fresh.scroll, fresh.scrollRequest, fresh.bottomPadding, fresh.textFlags, fresh.ownsBuffer, fresh.unwritten, fresh.reserved, fresh.layoutWidth, fresh.dragY, fresh.metadata, fresh.callback], [0, 0, 0, -1, 0, 0, 0, 0, [0, 0], 0, 0, 0, 0]);
     // 다중 줄 처리기는 세 조회 경계를 모두 요구하고, 연결 버퍼는 세 조건을 각각 거부한다.
     const s = scene(); const base = { node: (t) => s.nodes.get(t), baseNode: (t) => s.nodes.get(t), buffer: () => ({ state: s.bufferState, handler: s.handler }) };
+    // 다중 줄 처리기의 조회 경계를 하나씩 빼면 생성이 거부되는지 확인한다.
     for (const missing of ['node', 'baseNode', 'buffer']) { const hooks = { ...base }; delete hooks[missing]; assert.throws(() => new ScrollingTextGump(s.create, s.collection, s.clip, s.fragments, s.style, hooks), /공유 저장소/, missing); }
     for (const bad of [{ state: null, handler: s.handler }, { state: s.bufferState, handler: null }, { state: new StyleTextBufferState(), handler: s.handler }, null]) { const t = new ScrollingTextGump(s.create, s.collection, s.clip, s.fragments, s.style, { ...base, buffer: () => bad }); assert.throws(() => t.ensureLayout(3), /연결 버퍼 없음/); }
     // 한 줄 크기는 짝수/홀수 모두 그대로 저장한다.

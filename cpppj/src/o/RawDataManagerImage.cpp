@@ -5,7 +5,9 @@
 #include <array>
 #include <bit>
 #include <stdexcept>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AdvanceDataManagerMark, ReadDataManagerImage, ReadTemplateFileSignature 등 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Assert 등.
 namespace {
 // 비정렬DWORD의 현재 네 바이트를 읽는다.
 std::uint32_t Read(std::span<const std::uint8_t> bytes,std::size_t at) {

@@ -1,6 +1,7 @@
 using Netstorm.Client.Display;
 using Netstorm.Client.Input;
 
+// 캠페인 미션을 준비하고 진행하는 네임스페이스다. 이 파일에는 FinalEndingContext, FinalCampaignEnding 형식이 있다.
 namespace Netstorm.Client.Mission;
 
 /// <summary>최종 캠페인 엔딩을 무장할지 판정할 때 읽는 이번 실행의 실제 미션 문맥이다.</summary>

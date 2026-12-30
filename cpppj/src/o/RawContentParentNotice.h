@@ -2,6 +2,7 @@
 #pragma once
 #include "o/ContentFormHost.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawContentParentNotice 형식이 있다.
 namespace netstorm::o {
 // 공통 빈 몸체와 파생 효과를 구분한다. 파생 callback은 실제 같은 월드의 구현을 공급해야 한다.
 class RawContentParentNotice {

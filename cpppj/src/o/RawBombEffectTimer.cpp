@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBombEffectTimer, BombEffectTimerProcess 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 // 선택되지 않은 큰 호출은 요구하지 않으며 선택된 누락은 명시 오류로 남긴다.
 template<class Function> const Function& Need(const Function& function) {

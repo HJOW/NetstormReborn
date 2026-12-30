@@ -9,6 +9,7 @@ constexpr std::size_t kInitialized=17,kPreviousMode=18; // index와16행 뒤의 
 template<class F> const F& Need(const F& function) { if (!function) throw std::logic_error("Renderer 앞단의 선택된 현재 장치 미연결");return function; } //실제로 도달한 하위만 요구한다.
 std::int32_t Signed(std::uint32_t value) { return std::bit_cast<std::int32_t>(value); } //signed CMP/IDIV를 현재 DWORD 비트로 실행한다.
 std::int32_t Add(std::int32_t value,std::int32_t delta) { return Signed(static_cast<std::uint32_t>(value)+static_cast<std::uint32_t>(delta)); } //ADD/LEA의 하위32비트 결과다.
+// 현재 행 표에서 index에 해당하는 값을 signed로 읽으며 범위를 벗어나면 예외이다.
 std::int32_t Row(RendererPreludeState state,std::int32_t index) {
     const auto physical=static_cast<std::int64_t>(index)+1;
     if (physical<0 || physical>=static_cast<std::int64_t>(state.scan.size())) throw std::out_of_range("Renderer 행 표의 현재 인접 물리 범위");
@@ -16,6 +17,7 @@ std::int32_t Row(RendererPreludeState state,std::int32_t index) {
 } //index-1/16/17의 실제 인접 alias는 허용하며 임의로16칸에 정규화하지 않는다.
 ScreenRect Full(const RendererPreludeGlobals& g) { return {0,0,g.width.Read(),g.height.Read()}; } //호출 직전 현재 화면 크기다.
 ScreenRect View(const RendererPreludeGlobals& g) { return {g.left.Read(),g.top.Read(),g.right.Read(),g.bottom.Read()}; } //행 조회 뒤 바뀐 현재 지도 clip도 반영한다.
+// 화면 높이를 기준으로 배경 행 표의 초기 위치와 값을 채운다.
 void InitializeRows(RendererPreludeState state,std::uint32_t height) {
     state.scan[kInitialized]|=1U;
     state.scan[2]=height-30U;state.scan[4]=height-150U;state.scan[6]=height-60U;state.scan[8]=height-180U;

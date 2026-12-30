@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IsSunAviaryCapture, SunAviaryCaptureMainFrame, DrawSunAviaryCapture 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Validate.
 namespace {
 constexpr std::uint8_t kType=72; // 원본 TYPE 로딩 순서의 훨리베이스 번호다.
 constexpr std::uint32_t kTable=0x509930U; // 원본 생성자와 홈 통지가 공유하는 실제 가상 표다.

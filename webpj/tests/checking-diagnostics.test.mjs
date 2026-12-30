@@ -34,6 +34,7 @@ test('checking Form 검사: 원본 10.78 288행(자산 부모·free/void 자식�
     const c = pool.allocated(child);
     const d = pool.allocated(last);
     let rows = 0;
+    // Form 검사 관측 행마다 객체 필드를 재현해 진단 결과를 대조한다.
     for (const fields of formRows) {
         const v = numbers(fields[0]);
         assert.equal(v.length, 7);
@@ -112,6 +113,7 @@ test('총 noIsland 소유자 진단: 원본 10.78 192행(진단 횟수·진단 �
     put(b, 4, last, 2);
     put(c, 4, 0, 2);
     let rows = 0;
+    // 소유자 진단 관측 행마다 입력을 재현해 결과를 대조한다.
     for (const fields of ownerRows) {
         const v = numbers(fields[0]);
         assert.ok(v.length === 5 && fields.length === 6);
@@ -181,6 +183,7 @@ test('총 noIsland 소유자 진단 계약: checking 이 꺼져 있으면 finder
 });
 
 test('총 noIsland 소유자 진단 계약: 발자국 오른쪽·아래는 상한 편향으로 한 칸 넓게 읽어 그 칸의 후보도 진단하고 왼쪽·위는 편향 없이 자른다', () => {
+    // 지정한 좌표와 발자국으로 noIsland 소유자 진단을 실행하는 도우미이다.
     const run = (x, y, footprint) => {
         const pool = new SidPool(24000);
         const hash = new SquidHash();

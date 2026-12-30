@@ -11,6 +11,7 @@
 #include <vector>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: ChatScene.
 namespace {
 constexpr std::size_t kColumns=20,kNativeRows=3960; // 독립1,980입력의 두 x87 정밀도 관측 수다.
 using ChatRow=std::array<std::string,kColumns>; // 앞14열 입력/뒤6열 실제 관측을 보존한다.

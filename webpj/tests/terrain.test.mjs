@@ -49,6 +49,7 @@ function sha256(bytes) {
 
 // 청크 지역 난수: 시드 0 은 0x0bad0bad 로 바꾸고 다음 상태는 `상태 × 0x10003 + 3` 의 32비트 값, 출력은 상위 16비트를 limit 로 나눈 나머지이다. BigInt 로 독립 계산해 대조한다. (2026-11-01 WB03-W)
 test('LocalRandom: BigInt 독립 계산과 같다', () => {
+    // 청크 지역 난수를 BigInt 로 독립 계산해 limits 별 출력 목록을 돌려주는 기준 구현이다.
     const reference = (seed, limits) => {
         let state = BigInt(seed) & 0xffffffffn;
         const out = [];
@@ -95,6 +96,7 @@ test('connectionMask·orientationLetter: 문서 표와 서로 역', () => {
     assert.equal([...Array(16).keys()].map(orientationLetter).join(''), 'PNOILJFBMHKEGDCA');
     // 비트는 하위 4비트만 본다.
     assert.equal(orientationLetter(16 + 15), 'A');
+    // 범위 밖 글자·빈 문자열·다른 자료형을 connectionMask 가 모두 거부하는지 확인한다.
     for (const bad of ['@', 'Q', 'a', '', 'AB', 1, null, undefined]) assert.throws(() => connectionMask(bad), /Invalid terrain side/, String(bad));
     assert.equal(NEIGHBOR_CELLS.length, 8);
     // 이웃은 북부터 시계 방향이고 짝수 번호는 직선이다.
@@ -137,6 +139,7 @@ test('buildIslandMask: 중심 덩어리·통로·두 번째 청크의 10 × 10�
         const top = cy * 16;
         // 핵심 덩어리: 중심에서 (-1..+2) 4 × 4칸.
         for (let y = top + centerY - 1; y < top + centerY + 3; y += 1) {
+            // 중심의 4×4 핵심 덩어리 칸이 모두 영역 2로 칠해졌는지 확인한다.
             for (let x = left + centerX - 1; x < left + centerX + 3; x += 1) assert.equal(at(x, y), 2, `청크 ${cx},${cy} 핵심 ${x},${y}`);
         }
         // 통로: 연결 비트(북 1·동 2·남 4·서 8)가 가리키는 쪽으로 청크 가장자리까지이다. 원본은 사각형 하나를 채운다 —
@@ -147,9 +150,11 @@ test('buildIslandMask: 중심 덩어리·통로·두 번째 청크의 10 × 10�
         const x1 = left + ((bits & 2) !== 0 ? 16 : centerX + 2);
         const y0 = top + ((bits & 1) !== 0 ? 0 : centerY);
         const y1 = top + ((bits & 4) !== 0 ? 16 : centerY + 2);
+        // 연결 비트로 정한 통로 사각형의 모든 칸이 영역 2인지 확인한다.
         for (let y = y0; y < y1; y += 1) for (let x = x0; x < x1; x += 1) assert.equal(at(x, y), 2, `${side} 통로 ${x},${y}`);
         // 영역 안 두 번째 청크(i === 1, y·x 순서로 (2,1))는 (3..12) 10 × 10칸이 모두 채워진다.
         if (i === 1) {
+            // 두 번째 청크의 가운데 10×10 칸이 모두 채워졌는지 확인한다.
             for (let y = top + 3; y < top + 13; y += 1) for (let x = left + 3; x < left + 13; x += 1) assert.equal(at(x, y), 2, `두 번째 청크 ${x},${y}`);
         }
     });
@@ -160,6 +165,7 @@ test('buildIslandMask: 중심 덩어리·통로·두 번째 청크의 10 × 10�
 // 빈 마스크를 만들고, 영역 번호 owner 의 칸을 [x, y] 목록으로 채운다. (2026-11-01 WB03-W)
 function drawn(owner, cells) {
     const land = new Uint8Array(WORLD_CELLS * WORLD_CELLS).fill(EMPTY_TERRAIN);
+    // 주어진 칸 목록에 owner 를 칠해 시험용 지형 마스크를 만든다.
     for (const [x, y] of cells) land[y * WORLD_CELLS + x] = owner;
     return land;
 }
@@ -172,6 +178,7 @@ function around(cx, cy, directions) {
 // 틈 보정의 채움 조건: 여덟 이웃에서 같은 영역이 5칸 넘게 이어지고 그 순간의 방향 번호가 홀수일 때만 채운다. 북~남서 6칸(방향 5, 홀수)은 채우고, 북~남 5칸(방향 4, 짝수)·북~남동 4칸은 채우지 않는다.
 // 북서에서 북·북동·동·남동으로 한 바퀴 돌아 이어지는 5칸(방향 11)도 채운다. (2026-11-01 WB03-W)
 test('fillMaskGaps: 5칸 넘는 연속·홀수 방향·한 바퀴 이어짐', () => {
+    // 이웃 칸만 칠한 지형에 fillMaskGaps 를 적용하고 중심 (100,100)의 결과를 돌려준다.
     const filled = (cells, owner = 3) => {
         const land = drawn(owner, cells);
         fillMaskGaps(land);
@@ -189,8 +196,10 @@ test('fillMaskGaps: 5칸 넘는 연속·홀수 방향·한 바퀴 이어짐', ()
 // 소유자가 바뀌면 그 이웃은 새 연속에 세지 않고 연속이 끊긴다(원본 그대로): 북·북동·동은 영역 3, 남동~북서 다섯 칸은 영역 4 인데 남동이 세어지지 않아 채우지 않는다.
 // 동쪽이 비어 있으면 남동부터 새로 시작해 다섯 칸(방향 7)이 되어 영역 4 로 채운다. (2026-11-01 WB03-W)
 test('fillMaskGaps: 소유자가 바뀌는 이웃은 새 연속에 세지 않는다', () => {
+    // 두 소유자의 이웃을 칠하고 틈 메우기를 한 뒤 중심 칸의 값을 돌려준다.
     const run = (first, second) => {
         const land = drawn(3, first);
+        // 두 번째 칸 목록을 소유자 4로 덧칠한다.
         for (const [x, y] of second) land[y * WORLD_CELLS + x] = 4;
         fillMaskGaps(land);
         return land[100 * WORLD_CELLS + 100];
@@ -202,6 +211,7 @@ test('fillMaskGaps: 소유자가 바뀌는 이웃은 새 연속에 세지 않는
 // 월드 가장자리: 처리 범위는 (1..254)이다. 위쪽 y=1, 왼쪽 x=1, 오른쪽 x=254, 아래쪽 y=254 의 빈 칸도 채우고, 가장자리 줄(0, 255)은 채우지 않는다. (2026-11-01 WB03-W)
 test('fillMaskGaps: 월드 가장자리 칸의 처리 범위', () => {
     const six = [0, 1, 2, 3, 4, 5];
+    // 월드 가장자리 근처 좌표마다 여섯 이웃을 칠해 중심이 채워지는지 확인한다.
     for (const [x, y] of [[100, 1], [1, 100], [254, 100], [100, 254], [1, 1], [254, 254]]) {
         const land = drawn(3, around(x, y, six));
         fillMaskGaps(land);
@@ -246,12 +256,14 @@ test('buildIslandMask: 성장은 연속 실패 1000회에서 끝난다(trace)', 
     }
     let exhausted = 0;
     let completed = 0;
+    // 원본 요새 파일마다 본섬 마스크를 만들며 청크 성장 기록을 검사한다.
     for (const { source, bytes } of forts) {
         const layout = layoutFort(parseFort(bytes, types), frameCodes);
         const trace = {};
         buildIslandMask(layout.map, layout.islands, trace);
         const growth = trace.growth ?? [];
         assert.equal(growth.length, layout.regions.reduce((sum, region) => sum + region.chunks.length, 0), `${source}: 청크 수`);
+        // 청크 성장 기록마다 시도를 소진한 경우와 목표를 채운 경우를 나눠 검사한다.
         for (const entry of growth) {
             if (entry.remaining > 0) {
                 exhausted += 1;
@@ -304,6 +316,7 @@ test('공식 맵 둘: 문서의 마스크 SHA-256 과 영역별 칸 수', () => 
         ['\\d\\savetheisland.fort', '68e699f55ad34041f316f4466f6c33d2edb6807833a648462a64ebbc2c505cc8', { 0: 1384, 7: 698 }],
         ['\\d\\thewarbegins.fort', 'b24af563875ef935aa1053d521a6abf8490c4ddea840ac1845b43223fd0436d1', { 0: 954, 1: 551 }],
     ];
+    // 지정 요새 파일마다 마스크 해시와 영역별 칸 수가 기대값과 같은지 확인한다.
     for (const [name, hash, counts] of cases) {
         const layout = layoutFort(parseFort(archive.read(name), types), frameCodes);
         const mask = buildIslandMask(layout.map, layout.islands);

@@ -17,6 +17,7 @@
 #include <filesystem>
 
 namespace netstorm::o { class ConfigInterface; } // 내장 설명도 현재 Client의 같은 설정 등록부를 빌린다.
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawMenuExternalGumps, RawMenuTree, RawMenuHooks 등 형식이 있다.
 namespace netstorm::client {
 class GameAssets; // 메인 메뉴 지식 창의 유닛 에너지 정의를 제공한다.
 class RawCampaignSession; // 현재 지식 창도 같은 세션의 실제 기술/제외/생산 상태를 빌린다.
@@ -104,6 +105,7 @@ public:
     ~RawMenuControls();
     RawMenuControls(const RawMenuControls&)=delete; // 고정 주소를 참조하는 훅을 복사하지 않는다.
     RawMenuControls& operator=(const RawMenuControls&)=delete; // 같은 저장소/처리기를 유지한다.
+    // 외부 UI의 수집과 입력 처리를 공통 Gump 트리에 연결한다.
     void SetExternalGumps(RawMenuExternalGumps hooks);
     void SetExternalGumps(std::uint32_t slot,RawMenuExternalGumps hooks); // 독립 월드 UI가 같은 수집/정렬/클립을 공유하며 슬롯별로 수명을 반납한다.
     std::uint32_t RegisterExternalGumps(RawMenuExternalGumps hooks); // 고정 슬롯과 별개인 단조 증가 소유 토큰을 발급한다. 새/이전 HUD의 동시 출력을 허용한다.
@@ -188,6 +190,7 @@ public:
     // 떠 있는 메시지 창(맨 위가 첫째)과 펼친 메뉴를 값으로 돌려준다. 읽기만 하며 상태를 바꾸지 않는다.
     // argument는 명령의 둘째 인자를 언어와 무관한 글자로 바꾼다(글자가 아니면 빈 값). 사용: UberGump의 MCP 조회. 2026-12-29 CP-MCP-1·4에서 추가했다.
     platform::Json DescribeWindows(const std::function<std::string(std::uint32_t,std::uint32_t)>& argument) const;
+    // 보이는 메뉴의 항목 목록을 JSON으로 조회하며 argument로 명령 인자를 글자로 바꾼다.
     platform::Json DescribeMenus(const std::function<std::string(std::uint32_t,std::uint32_t)>& argument) const;
     bool HtmlWindowsOpen() const; // 실제 부착된 전체 HTML 부모의 visible/dead를 현재 저장소에서 읽는다. Kill 뒤 인스턴스 수와 구별한다.
     std::uint32_t HtmlMenuColumns() const; // 검사 보고에서 현재 최상위 모달 HTML에 실제 부착된 직계 메뉴 열을 센다. Fit이 소비한 메타 카운터와 구별한다.
@@ -212,15 +215,23 @@ public:
     // 현재 파생 저장소로 끌기/문자 입력 제외와 오른쪽 태그 적중 여부를 조회한다.
     bool LongPressExcluded(std::uint32_t token) const;
     bool LongPressRightTag(std::uint32_t token,ScreenPoint point) const; // 오른쪽 태그 조각 위에서만 참이다.
+    // token에 해당하는 돌 버튼 노드를 돌려준다.
     StoneButtonGumpNode* Button(std::uint32_t token) const;
+    // token에 해당하는 배경 노드를 돌려준다.
     GumpBackgroundNode* Background(std::uint32_t token) const;
     // 공통 트리가 호출하는 실제 파생 가상 동작이다. 기본 노드에는 위임하지 않는다.
     void Attach(std::uint32_t token,float x,float y,std::uint32_t parent,std::uint32_t mode) const;
+    // token 노드의 실제 파생 처리기에 사건을 넘기고 결과를 돌려준다.
     std::uint32_t Handle(std::uint32_t token,std::uint32_t event,std::uint32_t first,std::uint32_t second) const;
+    // token 노드와 자식들에게 사건을 방송한다.
     void Broadcast(std::uint32_t token,std::uint32_t event,std::uint32_t first,std::uint32_t second) const;
+    // token 노드의 주기 idle 동작을 실행한다.
     void Idle(std::uint32_t token) const;
+    // token 노드의 다시 그리기를 요청하며 erase면 지우고 그린다.
     void Redraw(std::uint32_t token,bool erase) const;
+    // token 노드를 파생 종류에 맞는 scalar 삭제로 없앤다.
     void DeleteScalar(std::uint32_t token,std::uint32_t flags) const;
+    // token 노드의 저장 자원을 반납한다.
     void Release(std::uint32_t token);
     // 이전 sticky 메뉴를 닫고 실제 controlled 생성/작성/부착을 실행한다. builder는 루트 메뉴를 한 칸 남겨야 한다.
     void Open(ScreenPoint point,const std::function<void(const MenuGumpWidgets&,const MenuGumpControls&,const MenuGump&)>& builder);
@@ -246,7 +257,9 @@ public:
     void WithDrawing(std::span<std::uint8_t> pixels,int pitch,int height,const PaletteColorTable& palette,const GumpShadeMaps& maps,ScreenRect clip,const std::function<void(const DrawingToken&)>& body); //현재 장치를 한 번 대여하고 통합 목록의 UI 항목만 같은 원문 분배기에 보낸다.
     // 검사/자동 입력은 실제 저장 항목과 배치를 읽는다. label은 스타일 명령을 포함한 원문 바이트다.
     std::optional<ScreenPoint> Point(std::string_view label) const;
+    // 현재 메뉴에 배치된 조작 요소 목록을 돌려준다.
     std::vector<GumpControl> Controls() const;
+    // 열려 있는 메뉴가 있는지 돌려준다.
     bool HasMenus() const;
     std::uint32_t MenuInstances() const; //00593024의 같은 현재 MenuGump 인스턴스 전체DWORD다.
     // 같은 controlled/Gump/StyleText에 실제 전체 지식 카드를 작성하고 원본 네 줄에 부착한다.
@@ -267,6 +280,7 @@ public:
     void CleanupFrame();
     // 모든 부모가 visible인 실제 메뉴/자식 안인지 읽는다. 하위 메뉴를 루트 사각형으로 자르지 않는다.
     bool Contains(ScreenPoint point) const;
+    // 현재 메뉴 상태를 검사용 보고 문자열로 만든다.
     std::string Report() const;
 private:
     KnowledgeMenuHooks KnowledgeWriter(KnowledgeMenuState& state,std::span<const o::RiftTypeRecord> types,std::function<std::string(std::string_view)> translate,std::uint32_t language); // 미션과 메인 메뉴가 함께 쓰는 카드 작성 장치다(2026-12-30 CP1593).

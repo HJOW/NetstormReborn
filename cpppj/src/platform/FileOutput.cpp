@@ -3,6 +3,7 @@
 #include <fstream>
 #include <stdexcept>
 
+// Windows와 파일·로그·모드처럼 게임 밖 장치를 다루는 네임스페이스다. 이 파일에는 WriteFileBytes 함수가 있다.
 namespace netstorm::platform {
 // 줄바꿈 변환 없이 쓴다.
 void WriteFileBytes(const std::filesystem::path& path, std::span<const std::uint8_t> bytes) {

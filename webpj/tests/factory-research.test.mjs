@@ -30,6 +30,7 @@ const textHex = (text) => Buffer.from(text, 'utf8').toString('hex');
 
 // 원본 실행기의 검색/슬롯/생성/송신 경계에 공급한 명시 입력이다(cpppj ResearchScene). (2026-11-10 WB04-E217)
 class ResearchScene {
+    // 활성화 시험에 쓰는 서버 풀·타입 표·로컬 소유자·입력을 준비한다.
     constructor() {
         this.pool = new SidPool(24000, { server: true });
         this.types = Array.from({ length: 188 }, () => ({ flags2: 0 }));
@@ -91,6 +92,7 @@ test('Factory 연구: 58h 실제 분배와 준비 순서', () => {
 
 test('Factory 연구: 원본 10.78 216입력의 반환·dirty·호출 순서와 16바이트 송신이 같다', { skip: !rows && '원본 fixture 없음' }, () => {
     const counts = { Learn: 0, Input: 0, Receive: 0, Notice: 0 };
+    // 원본 관측 216건을 종류별로 재생해 반환값, dirty 표시, 호출 순서, 송신 바이트를 대조한다.
     for (const row of rows) {
         const scene = new ResearchScene();
         let result = 0;

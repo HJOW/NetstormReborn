@@ -7,6 +7,7 @@
 using namespace netstorm::test::rawscene;
 using namespace netstorm::client;
 namespace { // 실제 표시 계산과 진단 장치를 분리해 원문 순서를 기록한다.
+// 표시 계산의 요청을 받는 검사용 sink이며 현재 진단 상태를 소유한다.
 struct DisplayLiveSink final:SquidDisplaySink {
     ClientAiDebugGlobals owner; // 현재 checking과 nullable 오류 상세의 장기 owner다.
     std::vector<RiftTypeRecord>& types;std::vector<SquidDisplayShape>& shapes; // 표시기와 같은 현재 배열을 직접 빌린다.
@@ -22,6 +23,7 @@ struct DisplayLiveSink final:SquidDisplaySink {
 struct DisplayLiveScene { // 실제 공통88과 서로 다른 두 타입/프레임의 최소 물리 입력이다.
     std::vector<RiftTypeRecord> types=::netstorm::test::MakeFormTypeInputs(188);std::vector<SquidDisplayShape> shapes=std::vector<SquidDisplayShape>(188);std::array<std::uint8_t,50> raw{}; // 같은 표시 부모가 직접 읽는다.
     DisplayLiveSink sink{types,shapes};SquidDisplay display{OriginalEdition::Patch1078,types,shapes,sink,{0,0,65536,{0,0,640,480}}}; // 모형 표시 계산을 만들지 않고 실제 표시기를 호출한다.
+    // 두 타입과 모양, 객체 raw를 입력해 현재 값 재조회를 검사할 장면을 만든다.
     DisplayLiveScene() {
         types[70].name="oldType";types[71].name="newType";shapes[70].loaded=shapes[71].loaded=true;shapes[70].frameCount=1;shapes[71].frameCount=3;shapes[70].frames.resize(1);shapes[71].frames.resize(3);shapes[71].frames[0].width=10;shapes[71].frames[0].height=12;shapes[71].frames[2].width=20;shapes[71].frames[2].height=6;
         Put(raw,0,0x501dd0);raw[10]=70;raw[40]=1;sink.owner.Checking()=1;

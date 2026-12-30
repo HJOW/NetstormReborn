@@ -32,6 +32,7 @@ for (const item of CASES) {
     if (item.guide) {
       await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog?.content?.styleText), null, { timeout: 15000 });
       const guide = await page.evaluate(() => String(window.netstorm._mainMenu.dialog.content.styleText));
+      // 언어별 안내 문구 조각이 모두 들어 있는지 확인한다.
       for (const part of item.guide) expect(guide).toContain(part);
       expect(guide).not.toContain(item.oldGuide);
     }

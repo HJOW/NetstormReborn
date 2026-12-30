@@ -6,6 +6,7 @@
 #include "client/GumpTree.h"
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MenuGumpInputState, MenuGumpInputHooks, MenuGumpInput 형식이 있다.
 namespace netstorm::client {
 // +20 command의 signed 메뉴 식별 바이트와 동적 하위 메뉴 요청/닫힘 사건 전역이다. 실제 초기화 값을 공급한다.
 struct MenuGumpInputState { /* alignment: 항목의 좌우·상하 정렬을 선택하는 값. */ std::int8_t alignment{26};/* requestEvent: 메뉴 동작을 요청하는 이벤트 ID. */ /* closedEvent: 창이 닫혔음을 알리는 이벤트 ID. */ std::uint32_t requestEvent{},closedEvent{}; };
@@ -54,8 +55,11 @@ public:
 private:
     // 실제 도달한 기본/메뉴/40칸 항목/등록 ID만 확인한다. 원본 배열 밖 접근은 호스트 예외다.
     GumpCreateNode& Base(std::uint32_t token) const;
+    // token에 해당하는 파생 메뉴 노드를 돌려준다.
     MenuGumpNode& Node(std::uint32_t token) const;
+    // token 메뉴의 index번째 항목을 돌려주며 범위를 벗어나면 예외이다.
     MenuGumpItem& Item(std::uint32_t token,std::int32_t index) const;
+    // id에 해당하는 하위 메뉴 토큰을 돌려준다.
     std::uint32_t Child(std::uint32_t id) const;
     // CD의 unsigned float 비트 하한과 패치의 ordered 하한, 두 판본의 strict 상한을 유지한다.
     bool Contains(std::uint32_t token,std::array<float,2> local) const;
@@ -65,7 +69,9 @@ private:
     void CloseChildren(std::uint32_t token,bool clearSelection,std::vector<std::uint32_t>& active) const;
     // 가상 재그리기 요청과 전체 DWORD 항목 인자 선택, 원본 음향 이름 재생을 수행한다.
     void Redraw(std::uint32_t token) const;
+    // 메뉴 항목의 명령에 넘길 DWORD 인자를 flags에 따라 골라 돌려준다.
     std::uint32_t Parameter(std::uint32_t token,std::int32_t index,std::uint32_t flags) const;
+    // 지정한 이름의 메뉴 효과음을 재생한다.
     void Sound(std::string_view name) const;
     // create_: 등록 표 +0이 실제 루트다. 외부에서 표를 바꿀 때 collection.root도 같은 토큰으로 맞춰야 한다 (GumpCreateState).
     GumpCreateState& create_;

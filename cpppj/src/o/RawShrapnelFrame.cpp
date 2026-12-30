@@ -8,7 +8,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawShrapnelFrame 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Ftol, Float, Validate.
 namespace {
 // PE의 실제 binary32 CRT 단위와 붕괴 최소 수명/폭이다.
 constexpr float kCrtUnit=std::bit_cast<float>(0x38000100U),kCollapseMinimum=std::bit_cast<float>(0x3dcccccdU);

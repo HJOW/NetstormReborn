@@ -4,6 +4,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionDiscTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // Disc 정기 세션 분배를 검사하는 클래스다. 2026-11-23 0.893에서 R4-4 Disc 정기용으로 추가했다.

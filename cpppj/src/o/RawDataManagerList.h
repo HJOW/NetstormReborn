@@ -1,6 +1,7 @@
 // 같은 manager head/current와 섹션 next를 사용하는10.78 추가/제거 본문이다.
 #pragma once
 #include "o/RawDataManagerLifetime.h"
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DataManagerListHooks 형식이 있다.
 namespace netstorm::o {
 // 조회는 같은 실제 노드이며 압축/소멸/반납은 현재 소유자의 실제 소비자다.
 struct DataManagerListHooks {

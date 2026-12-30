@@ -4,6 +4,7 @@
 using System.Buffers.Binary;
 using System.Text;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HudNsInfoMetaLayoutTests, Scene 형식이 있다.
 namespace Netstorm.Client.Gump;
 
 /// <summary>같은 실제 CS/노드와 호출을 기록하는 전체 본문 배치의 계약이다.</summary>
@@ -77,6 +78,7 @@ public sealed class HudNsInfoMetaLayoutTests
             Root.Battle = 6;
             Root.BaseWidth = 400;
             Root.BaseHeight = 300;
+            // 루트의 플레이어 패널 8칸에 노드 토큰을 채운다.
             for (int index = 0; index < 8; index++)
             {
                 Root.Players[index] = (uint)(10 + index);
@@ -91,6 +93,7 @@ public sealed class HudNsInfoMetaLayoutTests
             Battle.BaseWidth = 400;
             Battle.BaseHeight = 50;
             Battle.Scale = 1;
+            // 플레이어 패널 8개의 크기와 배율을 설정한다.
             for (int index = 0; index < 8; index++)
             {
                 Panels[index].BaseWidth = 400;
@@ -217,6 +220,7 @@ public sealed class HudNsInfoMetaLayoutTests
         Assert.Equal(3u, scene.Panels[0].Player);
         Assert.Equal(4u, scene.Panels[1].Player);
         Assert.Equal(5u, scene.Panels[2].Player);
+        // 쓰지 않는 패널 3~7번이 플레이어 없이 숨겨졌는지 확인한다.
         for (int index = 3; index < 8; index++)
         {
             Assert.Equal(0u, scene.Panels[index].Player);

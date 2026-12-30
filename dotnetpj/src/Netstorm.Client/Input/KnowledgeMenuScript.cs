@@ -19,10 +19,11 @@ public static class KnowledgeMenuScript
     /// <summary>원문 이름 전체를 ASCII 소문자로 바꾼다.</summary>
     /// <param name="name">조회할 이름이다.</param>
     /// <returns>소문자로 바꾼 이름이다.</returns>
-    /// <remarks>사용법은 이름 조회 때 호출한다. 세 기술 명령도 원본 ASCII 이름 비교를 공유한다. 카드 배치 본체는 후속 단위에서 잇는다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    /// <remarks>사용법은 이름 조회 때 호출한다. 세 기술 명령도 원본 ASCII 이름 비교를 공유한다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
     private static string LowerAll(string name)
     {
         char[] lowered = new char[name.Length];
+        // 명령 이름의 ASCII 대문자를 소문자로 바꾼 글자 배열을 만든다.
         for (int index = 0; index < name.Length; index++)
         {
             char value = name[index];

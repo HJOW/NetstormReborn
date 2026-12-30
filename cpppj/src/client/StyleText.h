@@ -6,6 +6,7 @@
 #include <string_view>
 #include <vector>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 StyleTextFragmentKind, StyleTextFragment, StyleTextState 등 형식이 있다.
 namespace netstorm::client {
 // Text는 소유 문자열, External은 그림 등 파생 조각, Base는 소멸 후 기본 가상 표의 빈 동작이다.
 enum class StyleTextFragmentKind { Text, External, Base };
@@ -117,5 +118,6 @@ void BindStyleTextFonts(StyleTextHooks& hooks,const GumpText& text,const GumpTex
 void BindStyleTextPalette(StyleTextHooks& hooks,const PaletteColorTable& palette);
 // 같은 메뉴 항목의 styled head를 Clear/Parse/두 번 측정에 연결한다. lookup과 처리기는 안정되어야 한다.
 struct MenuGumpLayoutHooks;
+// 메뉴 배치 훅에 StyleText를 연결해 같은 메뉴 항목의 꾸밈 글 머리를 Clear, Parse, 두 번의 측정에 쓰게 한다.
 void BindMenuLayoutStyleText(MenuGumpLayoutHooks& hooks,const StyleText& text);
 }

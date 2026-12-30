@@ -44,6 +44,7 @@ def inspect(directory):
             if row[1] == '2' and row[0] in ('thunderCannon', 'sunAviary', 'priest'):
                 minimum[str(sid)] = min(minimum.get(str(sid), int(row[12])), int(row[12]))
             if row[1] == '1':
+                # 대포, 골렘, 주문 객체 수를 종류별로 센다.
                 for key, kind in (('cannons', 'sunCannon'), ('golems', 'sunWalker'), ('spells', 'bombSpecialOne')):
                     counts[key] += row[0] == kind
         # 서로 다른 보고의 최대값을 합쳐 동시 생성으로 주장하지 않는다.
@@ -64,6 +65,7 @@ def verify():
     record = json.loads(REPORT.read_text('utf-8'))
     # 현재 소스와 과거 실행 증거를 각각 원래 저장한 해시와 비교한다.
     for group in ('sources', 'evidence'):
+        # 현재 소스와 과거 증거의 SHA를 저장 값과 비교한다.
         for name, expected in record[group].items():
             assert sha(ROOT/name) == expected, name
     # 화면 입력 재생은 별도 상태 보고를 다시 읽어 확인한다.

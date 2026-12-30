@@ -1,3 +1,4 @@
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 ShapeRect, ShapeFrame, ShapeBlock 등 형식이 있다.
 namespace Netstorm.Client.Display;
 
 /// <summary>
@@ -134,6 +135,7 @@ public sealed class ShapeDatabase
         var frameOffsets = new List<int>();
         // 이어지는 블록 헤더를 순서대로 읽어 타입 인덱스를 보존한다
         int position = 0;
+        // 셰이프 블록 헤더를 끝까지 순서대로 읽어 타입별 블록을 색인한다.
         while (position <= _bytes.Length && _bytes.Length - position >= 4 && U32(position) == ShapeMagic)
         {
             uint count = U32(position + 4);
@@ -187,6 +189,7 @@ public sealed class ShapeDatabase
                     throw new InvalidDataException("셰이프 프레임이 블록 머리와 겹칩니다");
                 }
                 int next = unique.Count;
+                // 정렬된 고유 오프셋에서 현재 프레임보다 뒤인 첫 위치를 찾는다.
                 for (int i = 0; i < unique.Count; i++)
                 {
                     if (unique[i] > frame.Offset)
@@ -409,6 +412,7 @@ public static class VfxDraw
         // 화면과 pane에 모두 들어가는 행만 처리한다
         for (long row = Math.Max(frameTop, top); row <= Math.Min(frameBottom, bottom); row++)
         {
+            // 잘라내기와 겹치는 프레임 열을 돌며 불투명 픽셀을 화면에 쓴다.
             for (long column = Math.Max(frameLeft, left); column <= Math.Min(frameRight, right); column++)
             {
                 int input = (int)(row - frameTop) * image.Width + (int)(column - frameLeft);

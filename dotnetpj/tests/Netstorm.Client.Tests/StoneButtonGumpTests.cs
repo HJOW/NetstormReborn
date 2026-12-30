@@ -5,7 +5,7 @@ using Netstorm.Core.Original;
 
 namespace Netstorm.Tests; // 실제 돌 버튼 라벨/글꼴/배경/입력/수명 통합 검사다.
 
-/// <summary>cpppj/tests/GumpTextTests.cpp의 돌 버튼 계약을 같은 C# 저장소에 연결한다. 공통 CRT 정렬/분배는 R5에서 잇는다.</summary>
+/// <summary>cpppj/tests/GumpTextTests.cpp의 돌 버튼 계약을 같은 C# 저장소에 연결한다.</summary>
 public sealed class StoneButtonGumpTests
 {
     /// <summary>원본 WriteStonePixelFont 입력의 한 픽셀A·측정/출력 폭2·실제 메트릭14/11/3을 캐시로 공급한다.</summary>

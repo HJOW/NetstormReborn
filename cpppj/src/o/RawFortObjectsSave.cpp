@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <string>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SaveFortObjects 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Read, Put 등.
 namespace {
 // 선택되지 않은 하위는 요구하지 않고 도달한 미연결 경계만 명시 실패시킨다.
 template<class Function> const Function& Need(const Function& function) { if (!function) throw std::logic_error("Objects 저장 부모의 실제 경계 미연결");return function; }

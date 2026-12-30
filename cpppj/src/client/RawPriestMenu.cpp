@@ -4,7 +4,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawPriestMenu 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Required, Read.
 namespace {
 // 원본 Player 기록 크기·개수와 메뉴/금액 포맷버퍼 한도다.
 constexpr std::size_t kPlayerBytes=0xb4,kPlayers=9,kFormatBytes=256;
@@ -111,6 +113,7 @@ void RawPriestMenu::Open(o::Sid priest) const {
     const auto templeLabel=Format("%sTemple",{std::string(templePresent ? "~x" : "")});const auto templeMenu=Required(hooks_.takeMenu)();Required(hooks_.submenu)(templeLabel,templeMenu,!templePresent);
     // 원본의 || 단락평가 순서와 workshop 모드의 뒤늦은 조회를 유지한다.
     bool workshopAllowed=false;
+    // 워크샾 목록을 돌며 하나라도 건설이 허용되는지 확인한다.
     for (std::size_t index=0;index<state_.workshops.size();++index) if (Required(hooks_.allowed)(state_.workshops[index])) { workshopAllowed=true;break; }
     if (workshopAllowed && (WorkshopMode() || state_.special || Editor())) {
         Required(hooks_.beginVertical)();

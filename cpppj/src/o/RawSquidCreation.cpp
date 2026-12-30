@@ -4,6 +4,7 @@
 #include <stdexcept>
 
 namespace netstorm::o { // 호스트 포인터를 원본32비트 주소로 역참조하지 않는다.
+// 타입과 flags에 맞는 생성자를 골라 원시 객체를 만들고 SID 번호를 돌려준다.
 std::uint32_t CreateRawSquid(OriginalEdition edition,std::uint32_t type,std::uint32_t flags,const RawSquidCreationHooks& hooks) {
     const bool patch=edition==OriginalEdition::Patch1078;
     const auto diagnose=[&](std::string_view expression,std::uint32_t line) { // 선택된 진단만 장치를 요구하며 호출 중 재연결에도 수명을 유지한다.

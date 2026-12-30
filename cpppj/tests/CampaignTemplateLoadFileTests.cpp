@@ -7,6 +7,7 @@
 #include <stdexcept>
 using namespace netstorm::client;
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: StreamValue.
 namespace {
 // 실제20BYTE 헤더의 현재 DWORD만 조회한다.
 std::uint32_t Value(std::span<const std::uint8_t> bytes,std::size_t at=0) {

@@ -20,9 +20,13 @@ struct AudioCaptureStats {
 // 프로세스 루프백 캡처 하나다. Start부터 Stop까지 별도 스레드가 WAV를 쓴다.
 class ProcessAudioCapture {
 public:
+    // 녹음하지 않는 상태의 캡처 객체를 만든다.
     ProcessAudioCapture();
+    // 녹음 중이면 중지하고 자원을 정리한다.
     ~ProcessAudioCapture();
+    // 캡처 스레드를 소유하므로 복사 생성을 금지한다.
     ProcessAudioCapture(const ProcessAudioCapture&) = delete;
+    // 캡처 스레드의 중복 소유를 막기 위해 대입을 금지한다.
     ProcessAudioCapture& operator=(const ProcessAudioCapture&) = delete;
     // processId 프로세스 트리의 출력을 wavPath(44.1kHz 16비트 스테레오 PCM)에 녹음한다. 실패하면 false이며 error에 이유를 쓴다.
     // 소리가 없는 구간은 시간축을 맞추도록 무음으로 채운다.

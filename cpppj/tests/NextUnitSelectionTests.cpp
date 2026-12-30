@@ -37,6 +37,7 @@ TEST_CASE(NextUnitSelection_IndependentNative) {
 }
 //실제 Select와 ToggleMultiple을 연결하고 정지 중 첫 선택 거부 뒤에도 가운데 이동을 수행함을 확인한다.
 TEST_CASE(NextUnitSelection_ActualSelectionAndPauseOrder) {
+    // 여덟 유닛의 상태를 준비해 다음 이동 유닛 선택과 화면 중앙 맞춤을 확인한다.
     NextScene scene;std::vector<std::uint32_t> input(30);input[2]=1;for (std::uint32_t sid=0;sid<8;++sid) { input[6+sid*3]=sid<2 ? 1 : 0;input[7+sid*3]=1;input[8+sid*3]=0x10000; }scene.Prepare(input);ClientUserSelectionGlobals globals;globals.selected=2;bool paused{};std::vector<std::uint32_t> centered;
     UserSelectionHooks hooks;hooks.paused=[&] { return paused ? 1U : 0U; };hooks.enabled=[&] { return globals.enabled; };hooks.blocked=[] { return 0U; };hooks.localOwner=[] { return 1U; };hooks.editor=[] { return 0U; };hooks.dais=[] { return 165U; };hooks.dump=[](Sid) {};hooks.rangeType=[](auto) { return 0U; };hooks.content=[](Sid) { return Sid{}; };hooks.moving=[](Sid) { return 0U; };hooks.movementPreview=[](Sid) {};hooks.highlight=[&](auto mode) { globals.mode=mode; };hooks.sound=[](auto,auto,auto,auto) {};
     hooks.selectNotice=[&](Sid sid,auto value) { auto& extra=scene.Raw(sid.value)[40];extra=static_cast<std::uint8_t>((extra&~4U)|((value&1U)<<2)); };hooks.refresh=[](Sid) {};hooks.appendMultiple=[&](auto sid) { globals.AppendMultiple(sid); };hooks.removeMultiple=[&](auto sid) { globals.RemoveMultiple(sid); };hooks.writeEnabled=[&](auto value) { globals.enabled=value; };RawUserSelection selection(scene.pool,scene.types,globals.SelectionState(),hooks);

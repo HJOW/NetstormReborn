@@ -3,6 +3,7 @@
 #include "o/TerrainBuilder.h"
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ChooseTerrainFrame 함수가 있다.
 namespace netstorm::o {
 // 기존 RawRegionPaint::Choose의 본문을 보존하며 난수 참조만 함수 인자로 받는다.
 std::int32_t ChooseTerrainFrame(const RiftTypeFrames& frames,FrameCode code,std::int32_t theme,GameRandom& random) {

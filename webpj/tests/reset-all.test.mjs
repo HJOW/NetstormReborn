@@ -43,6 +43,7 @@ test('Reset All 메뉴는 설정 전송 두 행 앞에서 확인 창 Tell 을 �
 // 확인 창 섹션은 제품 설정 객체(Patch1101)에 있고 확정·취소 단추를 가진다(cpppj ProductPresentation 의 [ResetAll] 과 같은 구성).
 test('Reset All 확인 창은 세 언어의 모드 삭제 안내와 확정·취소 단추를 가진다', () => {
     const english = productCreditsText('english'), korean = productCreditsText('korean'), japanese = productCreditsText('japanese');
+    // 세 언어 안내 글에 ResetAll 섹션과 확정·취소 대상이 있는지 확인한다.
     for (const text of [english, korean, japanese]) {
         assert.ok(text.includes('\n[ResetAll]\n'), '[ResetAll] 섹션');
         assert.ok(text.includes(`,Tell,${PRODUCT_RESET_ALL_CONFIRMED_TARGET}\n`), '확정 단추 대상');

@@ -17,12 +17,16 @@ import {
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E26)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 표면 소유자의 원본 관측 행이다.
 const regionRows = fixture('region-owner-x86.tsv');
+// SID 건전성 검사의 원본 관측 행이다.
 const robustRows = fixture('sid-robust-parent-x86.tsv');
+// 정적 SID 목록 표의 원본 관측 행이다.
 const listRows = fixture('state-sid-lists-x86.tsv');
 
 // 원문 DWORD 를 읽고(감김) 부호 있는 값으로 되돌린다. 큰 십진 입력도 BigInt 로 정확히 감는다. (2026-11-08 WB04-E26)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 숫자 문자열을 부호 있는 32비트 값으로 읽는다.
 const signed = (text) => Number(BigInt.asIntN(32, BigInt(text)));
 // 도달한 하위 실패를 잡는다. (2026-11-08 WB04-E26)
 const failed = (action) => { try { action(); } catch { return true; } return false; };
@@ -86,8 +90,10 @@ test('SidRobust: 원본10.78 1012행(두 부모·모든 실패 비트·번호 �
     const OLD_ROBUST = 0xaaaa5555;
     const OLD_TYPE = 0x55bbdd66;
     const POOL = 0x14010000;
+    // 진단 실패를 다른 예외와 구별하기 위한 오류 형이다.
     class AssertionFailure extends Error {}
     let count = 0;
+    // 건전성 검사 관측 행을 하나씩 재현해 대조한다.
     for (const row of robustRows) {
         assert.equal(row.length, 18);
         count += 1;
@@ -226,6 +232,7 @@ test('StateSidLists: 원본10.78 66행(등록·해제·개수 정리의 표/헤�
     const bytesOf = (hex) => Uint8Array.from(Buffer.from(hex, 'hex'));
     let rows = 0;
     let resetRows = 0;
+    // SID 목록 관측 행을 재현해 표와 머리 바이트를 대조한다.
     for (const row of listRows) {
         assert.equal(row.length, 10);
         const table = bytesOf(row[4]);

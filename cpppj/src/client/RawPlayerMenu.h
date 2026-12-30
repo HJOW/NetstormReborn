@@ -2,6 +2,7 @@
 #pragma once
 #include "client/RawObjectMenu.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 PlayerMenuAssertion, PlayerMenuState, PlayerMenuHooks 등 형식이 있다.
 namespace netstorm::client {
 std::string FormatPlayerMenuText(std::string_view pattern,std::span<const PriestMenuArgument> values); //원문고정%s/%d/%%와256BYTE서식을같은두메뉴공장이공유한다.번역은호출자가실행한다.
 // 원본이 진단 후 계속하는 사제 번호/메타맵 번호 조회다.
@@ -46,19 +47,29 @@ public:
 private:
     // 현재 실제 모드/로컬/subscriber를 같은 Identity 전역 getter로 읽는다.
     bool Battle() const;bool Mission() const;bool Meta() const;bool Editor() const;
+    // 현재 참가자 번호, 로컬 소유자, 참가자의 소유자 번호를 조회한다.
     std::uint32_t MySubscriber() const;std::uint32_t LocalOwner() const;std::uint32_t Owner(std::uint32_t subscriber) const;
     // 원본 기록/WORD/DWORD/이름과 사제/플레이어 번호 조회를 보존한다.
     std::span<const std::uint8_t> Player(std::uint32_t owner) const;
+    // index번째 플레이어 메타 기록의 바이트 뷰를 돌려준다.
     std::span<const std::uint8_t> Metadata(std::uint32_t index) const;
+    // bytes의 offset에서 width 바이트를 리틀 엔디언 값으로 읽는다.
     static std::uint32_t Read(std::span<const std::uint8_t> bytes,std::size_t offset,std::size_t width=4);
+    // 고정 용량 칸에서 NUL까지의 문자열 뷰를 돌려준다.
     static std::string_view Text(std::span<const std::uint8_t> bytes,std::size_t offset,std::size_t capacity);
+    // 소유자의 플레이어 번호를 돌려준다.
     std::uint32_t Number(std::uint32_t owner) const;
+    // 소유자의 사제가 죽었는지, 붙잡혔는지를 각각 돌려준다.
     bool Dead(std::uint32_t owner) const;bool Captured(std::uint32_t owner) const;
     // 현재 금액/편집 상태와 고정 서식·정적 버퍼 수명을 보존한다.
     bool CanAfford(float amount) const;
+    // 번역 키의 서식 문자열에 인자를 채워 돌려준다.
     std::string Format(std::string_view key,std::initializer_list<PriestMenuArgument> args={}) const;
+    // 주어진 서식 패턴에 인자를 채워 돌려준다.
     std::string Print(std::string_view pattern,std::initializer_list<PriestMenuArgument> args={}) const;
+    // 고정 크기 버퍼에 문자열을 복사해 저장한다.
     static void Store(std::span<char> target,std::string_view text);
+    // 지정한 참가자와 소유자에게 돈을 보내는 처리를 실행한다.
     void SendMoney(std::uint32_t subscriber,std::uint32_t owner) const;
     const o::RawPlayerIdentity& identity_; // 같은 실제 조회/기록/전역이다.
     std::span<const std::uint32_t> alliances_; // 방향별81DWORD다.
@@ -69,5 +80,6 @@ private:
 };
 // 같은 메뉴 스택/정수 명령을 연결한다. 실제 현재 문자열은 TextParameter로 소비한다.
 void BindPlayerMenuControls(PlayerMenuHooks& hooks,const MenuGumpWidgets& widgets,const MenuGumpControls& controls,const MenuGump& menus);
+// 객체 메뉴의 플레이어 관련 호출을 플레이어 메뉴에 연결한다.
 void BindObjectPlayerMenu(ObjectMenuHooks& hooks,const RawPlayerMenu& players);
 }

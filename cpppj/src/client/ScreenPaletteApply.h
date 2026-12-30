@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <functional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ScreenPaletteApplyHooks 형식이 있다.
 namespace netstorm::client {
 // 실제 Screen이 제공하는 하위 장치다. GDI 자연 생략과 미복원 DirectDraw 오류는 각 하위가 결정한다.
 struct ScreenPaletteApplyHooks {

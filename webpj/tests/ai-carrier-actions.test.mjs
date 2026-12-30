@@ -367,6 +367,7 @@ test('AI 운반 행동 생성자: 본체 소유자/PATCH188/현재 전역 조회
     assert.ok(throws(() => new RawAiCarrierActions(undefined, input.pool, input.types, globals, input.hooks)));
     assert.ok(throws(() => new RawAiCarrierActions(input.memory, {}, input.types, globals, input.hooks)));
     assert.ok(throws(() => new RawAiCarrierActions(input.memory, input.pool, input.types.slice(1), globals, input.hooks)));
+    // 필수 전역을 하나씩 빼도 생성자가 거부하는지 확인한다.
     for (const name of ['now', 'boss', 'checking']) assert.ok(throws(() => new RawAiCarrierActions(input.memory, input.pool, input.types, { ...globals, [name]: undefined }, input.hooks)));
     assert.equal(input.make().pool, input.pool);
     assert.ok(throws(() => input.make().act(input.memory.allocate(16))));

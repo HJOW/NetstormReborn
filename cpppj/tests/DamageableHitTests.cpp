@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: HitScene.
 namespace {
 // 복원 계산으로 기대값을 만들지 않고 저장한 원본 관찰만 읽는다.
 const std::vector<std::vector<std::string>>& HitRows() { static const auto rows=LoadFixture(NETSTORM_DAMAGEABLEHIT_FIXTURE).rows;return rows; }
@@ -26,7 +27,9 @@ struct HitScene {
     DamageableBurningState burningState;
     // row/events/patch: 독립 입력과 현재 판본의 관찰 순서다.
     const std::vector<std::string>* row{};
+    // 실행 중 발생한 경계 호출의 인자와 순서를 담는 기록이다.
     std::vector<std::string> events;
+    // 검사 대상 판본이 10.78 패치인지 나타낸다.
     bool patch;
     // 동일 원본 SID50/60/70까지 실제 풀에 확보한다.
     explicit HitScene(OriginalEdition edition):pool(edition,kCapacity,false),types(edition==OriginalEdition::Patch1078 ? 188 : 171),store(random,[] { return 1U; }),patch(edition==OriginalEdition::Patch1078) {

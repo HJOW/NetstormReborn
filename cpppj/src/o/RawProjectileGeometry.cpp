@@ -6,7 +6,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawProjectileGeometry 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Clamp.
 namespace {
 // 실제10.78 방향 helper의 근사 원주/직각/역원주 double 비트다.
 constexpr double kTwoPi=std::bit_cast<double>(std::uint64_t{0x401921f9f01b866e}),

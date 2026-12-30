@@ -76,12 +76,19 @@ function need(hook) {
 
 // 더스트 데빌 로직이다. (2026-11-13 WB04-E358)
 export class RawWindFlyer {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 주변 대상을 검색할 때 쓰는 해시 지도이다.
     #hash;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 비행체 소리에 연결된 프레임 정보이다.
     #soundFrames;
+    // 더스트 데빌의 소리에 쓰는 activeSound 토큰 자료이다.
     #activeSounds;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // PATCH 와 188칸 TYPE/소리 장부 표·현재 전역 조회기를 확인한다. TYPE 표는 살아 있는 참조이다. (2026-11-13 WB04-E358)

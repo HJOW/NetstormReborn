@@ -2,21 +2,33 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.Json;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 AutomaticRecordingState, AutomaticRecording 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>CLI 재호출 사이에도 살아 있는 자동 녹화 프로세스와 출력 파일의 상태.</summary>
 public sealed record AutomaticRecordingState
 {
+    /// <summary>녹화 상태가 속한 분석 세션의 식별자이다.</summary>
     public string SessionId { get; init; } = "";
+    /// <summary>같은 세션 안에서 녹화 실행 한 번을 구별하는 식별자이다.</summary>
     public string RunId { get; init; } = "";
+    /// <summary>녹화의 목표 초당 프레임 수이다.</summary>
     public int Fps { get; init; }
+    /// <summary>녹화 대상 게임 프로세스의 ID이다.</summary>
     public int ProcessId { get; init; }
+    /// <summary>대상 프로세스의 시작 시각(UTC 틱)이며 PID 재사용을 구별하는 데 쓴다.</summary>
     public long ProcessStartedUtcTicks { get; init; }
+    /// <summary>녹화 대상 게임 실행 파일의 경로이다.</summary>
     public string ProcessPath { get; init; } = "";
+    /// <summary>녹화의 현재 진행 상태 문자열이며 처음에는 starting이다.</summary>
     public string State { get; init; } = "starting";
+    /// <summary>지금까지 기록한 프레임 수이다.</summary>
     public int Frames { get; init; }
+    /// <summary>녹화를 시작한 뒤 흐른 시간(밀리초)이다.</summary>
     public double ElapsedMs { get; init; }
+    /// <summary>녹화가 실패했을 때의 오류 내용이며 정상이면 null이다.</summary>
     public string? Error { get; init; }
+    /// <summary>이 상태를 마지막으로 갱신한 UTC 시각이다.</summary>
     public DateTimeOffset UpdatedUtc { get; init; } = DateTimeOffset.UtcNow;
 }
 

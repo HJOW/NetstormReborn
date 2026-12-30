@@ -28,13 +28,16 @@ function scene(t, options = {}) {
     t.after(() => { client.dispose(); fs.rmSync(root, { recursive: true, force: true }); });
     return { root, native, client, calls };
 }
+// 지정 소유자와 이름을 가진 976바이트 Native 저장 이미지를 만드는 함수이다.
 function nativeImage(owner = 1, name = ' fort') {
     const bytes = new Uint8Array(976), view = new DataView(bytes.buffer);
     view.setUint32(0, 0x0a004e, true); view.setUint32(260, owner, true);
     bytes.set(new TextEncoder().encode(name).subarray(0, 200), 4);
+    // 8명의 플레이어 번호를 86바이트 간격의 기록에 쓴다.
     for (let player = 1; player <= 8; player += 1) view.setUint32(272 + (player - 1) * 86, player, true);
     return bytes;
 }
+// 주어진 ID들로 동결 MOD 구성 사본을 만드는 함수이다.
 function frozen(names = ['a']) {
     const packages = names.map((id, index) => {
         const manifest = { id, version: `1.0.${index}`, apiVersion: MOD_API_VERSION };
@@ -43,9 +46,11 @@ function frozen(names = ['a']) {
     });
     return freezeModLanSnapshot(packages, { api: 'trusted-api', math: 'trusted-math' });
 }
+// 경로·MOD 구성·전투 ID를 담은 복구 캡슐을 만드는 함수이다.
 function capsuleFor(fixed, routes = [[1, 80]], battleId = 42, seed = 5, faultedIds = []) {
     return encodeLanRecoveryCapsule({ routes: new LanBattleRoutes(routes), frozen: fixed, battleId, seed, faultedIds });
 }
+// 지정 종류의 복구 기록을 조립해 파일에 쓰는 함수이다.
 function writeRecord(native, kind, capsule, image) {
     const record = { kind, nonce: new Uint8Array(16).map((_, index) => index + 1), nativeBytes: kind === 0 ? 0 : 976, nativeHash: kind === 0 ? new Uint8Array(32) : lanRecoveryDigest(image ?? nativeImage()), capsule };
     writeLanRecoveryRecord(native, record);

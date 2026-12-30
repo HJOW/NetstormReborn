@@ -13,10 +13,13 @@ import { GUMP_DRAW_CLIP, GumpDrawState, GumpClipScope, setGumpDrawClip, GumpDraw
 const NODES = 0x15000000; const STRIDE = 128; const rows = readRows(path.join(REPO_ROOT, 'cpppj/tests/fixtures/gumpdraw-x86.tsv'));
 // signed 화면 영역과 두 상태를 원문 열 순서로 읽고 쓴다.
 const rect = (s) => { const [left, top, right, bottom] = s.split(',').map(Number); return { left, top, right, bottom }; };
+// 사각형의 네 값을 쉼표로 이어 쓴다.
 const coordinates = (r) => [r.left, r.top, r.right, r.bottom].join(',');
+// 화면 클립과 VFX 클립 사각형을 쉼표로 이어 쓴다.
 const snapshot = (s) => `${coordinates(s.clip)},${coordinates(s.vfxClip)}`;
 // 명시 선 입력과 IndexedImage 입력의 표기만 간단히 한다.
 const line = (x1, y1, x2, y2, color) => ({ first: { x: x1, y: y1 }, last: { x: x2, y: y2 }, color });
+// 크기와 색 번호, 불투명도 배열로 시험용 그림을 만든다.
 const image = (width, height, indices, opacity) => ({ width, height, indices: Uint8Array.from(indices), opacity: Uint8Array.from(opacity) });
 
 // 같은 노드 저장소를 실제 Collection/Draw에 공급하고 투영 효과만 명시 입력으로 둔다.

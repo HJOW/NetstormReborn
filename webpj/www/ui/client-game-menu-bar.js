@@ -11,8 +11,10 @@ import { RawUberRootLookup } from './raw-uber-root-lookup.js';
 export class ClientGameMenuBar {
     // 현재 Gump 루트·메뉴 작성기·장치와 같은 막대 상태·serial 조회기다.
     #root; #menu; #devices; #state; #lookup; #labels = new Map();
+    // 루트·메뉴·장치를 확인하고 게임 메뉴막대 상태를 준비한다.
     constructor(root, menu, devices) {
         if (!root || !menu || !devices) throw new TypeError('게임 메뉴막대의 실제 루트·메뉴·장치 필요');
+        // 게임 메뉴막대가 요구하는 장치 함수가 모두 있는지 확인한다.
         for (const name of ['global', 'translate', 'config', 'demo', 'player', 'refreshPriest', 'playerMenu', 'enabled', 'storeText', 'about', 'technicalHelp', 'width']) {
             if (typeof devices[name] !== 'function') throw new TypeError(`게임 메뉴막대 장치 누락: ${name}`);
         }
@@ -33,8 +35,11 @@ export class ClientGameMenuBar {
         this.#menu.bindGameMenus(bar, menus, devices.storeText);
         // 작성기에 쓰는 항목 라벨을 메뉴 토큰별로 기록한다(가로/세로/장식 시작이 새 목록을 쌓고 take 가 그 목록을 토큰에 묶는다).
         this.#labels.clear(); const stack = [];
+        // 막대와 하위 메뉴의 작성 훅을 감싸 항목 라벨을 기록하게 한다.
         for (const hooks of [bar, menus]) {
+            // 새 목록을 시작하는 훅을 감싸 빈 라벨 목록을 하나 쌓는다.
             for (const name of ['horizontal', 'vertical', 'fancy']) if (hooks[name]) { const original = hooks[name]; hooks[name] = (...args) => { stack.push([]); return original(...args); }; }
+            // 항목·체크·하위 메뉴 훅을 감싸 쓰이는 라벨을 현재 목록에 기록한다.
             for (const [name, index] of [['item', 0], ['checked', 1], ['submenu', 0]]) { const original = hooks[name]; hooks[name] = (...args) => { if (name !== 'item' || args[3] !== 0) stack.at(-1)?.push(String(args[index])); return original(...args); }; }
             if (hooks.separator) { const original = hooks.separator; hooks.separator = (...args) => { const rows = stack.at(-1); if (rows?.length && rows.at(-1) !== '') rows.push(''); return original(...args); }; }
             const take = hooks.take; hooks.take = (...args) => { const rows = stack.pop(), token = take(...args); if (rows && token) this.#labels.set(token, rows); return token; };

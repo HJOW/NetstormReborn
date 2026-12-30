@@ -207,6 +207,7 @@ export class RawPathStart {
         if (carrier) return;
         // 두 사건 각각을 처음부터 다시 검색하므로 삭제 callback 이 추가한 같은 사건도 원본처럼 처리한다.
         for (const event of PRIEST_EVENTS) {
+            // 사제의 해당 사건 프로세스가 남지 않을 때까지 다시 찾아 삭제한다.
             for (let regular = this.#host.findEvent(parent, event); regular; regular = this.#host.findEvent(parent, event)) this.#host.kill(regular, 0);
         }
         this.#frame.set(parent, this.#hooks.metadata(parent).defaultFrame, 0);

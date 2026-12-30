@@ -61,6 +61,7 @@ def read_block(path, start_marker, count):
     """파일에서 start_marker 로 시작하는 배열 선언 다음의 패턴 줄 count 개를 읽는다."""
     with open(path, encoding="utf-8") as stream:
         lines = stream.read().splitlines()
+    # 파일 줄을 훑어 start_marker 로 시작하는 패턴 선언을 찾는다.
     for index, line in enumerate(lines):
         if line.startswith(start_marker):
             patterns = []
@@ -137,6 +138,7 @@ def render(tables):
     return "\n".join(out)
 
 
+# --check 옵션에 따라 생성 결과를 파일과 비교하거나 새로 쓴다.
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     parser.add_argument("--check", action="store_true", help="파일을 쓰지 않고 현재 파일과 같은지만 확인한다")

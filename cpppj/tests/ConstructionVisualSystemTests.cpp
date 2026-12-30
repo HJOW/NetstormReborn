@@ -7,6 +7,7 @@
 #include "client/ConstructionVisualRenderer.h"
 
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: World.
 namespace {
 // 통합 장면은 합성 타입 하나에 최대 HP 100을 공급한다. 실제 타입/SHP 로더 검사가 아니다.
 std::vector<RiftTypeRecord> Types(OriginalEdition edition) {

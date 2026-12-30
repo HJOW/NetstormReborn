@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConfigTextOps, ConfigText, ConfigRegistry 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
@@ -768,6 +769,7 @@ public sealed class Config : IDisposable
         bool removed = false;
         // 같은 키가 여러 줄이면 모두 지운다
         int? found;
+        // 지정한 키의 줄이 없어질 때까지 반복해 지운다.
         while ((found = ConfigText.FindKeyIn(_text, key)) != null)
         {
             _text = _text.Remove(found.Value, NextLine(_text, found.Value) - found.Value);
@@ -931,6 +933,7 @@ public sealed class Config : IDisposable
         int pos = 0;
         // 찾은 줄의 다음 위치에서 이어서 찾는다
         int? next;
+        // 설정 본문의 구역 이름을 모두 찾아 세미콜론으로 잇는다.
         while ((next = FindSection(_text, pos, header, out string? name)) != null)
         {
             result += name;

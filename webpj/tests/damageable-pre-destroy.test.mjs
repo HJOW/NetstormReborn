@@ -30,6 +30,7 @@ const number = (text) => Number(BigInt(text) & 0xffffffffn);
 
 // cpppj `DamageableScene`: 같은 풀·상태·처리기를 조립해 입력과 결과를 대조한다. 풀 번호 5~63 을 확보하고 부모(50)와 내용물 후보(60..63)를 입력 슬롯으로 쓴다. (2026-11-10 WB04-E251)
 class Scene {
+    // 삭제 전처리 시험에 쓰는 풀·상태·지면 표를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.finderState = new ContainedFinderState();
@@ -191,12 +192,14 @@ test('damageable-pre-destroy: 하위 효과 누락·잘못된 SID/상태/TYPE/�
     const base = new RawDamageablePreDestroy(scene.pool, scene.spots, scene.finderState, scene.state, scene.hooks());
     assert.throws(() => new RawDamageablePreDestroy(scene.pool, scene.spots, scene.finderState, scene.state, { ...scene.hooks(), sound: null }), TypeError);
     assert.throws(() => new RawDamageablePreDestroy(scene.pool, scene.spots.subarray(0, 1), scene.finderState, scene.state, scene.hooks()), TypeError);
+    // 잘못된 대상의 전처리가 거부되고 효과와 슬롯이 그대로인지 확인한다.
     const reject = (sid) => {
         const before = scene.slotsText();
         assert.throws(() => base.preDestroy(sid, 0x300000), `SID ${sid}`);
         assert.deepEqual(scene.events, []);
         assert.equal(scene.slotsText(), before);
     };
+    // SID 0, 1, 풀 크기는 처리 대상으로 받지 않는지 확인한다.
     for (const sid of [0, 1, CAPACITY]) reject(sid);
     scene.slots[0][11] = 1;
     reject(SOURCE);

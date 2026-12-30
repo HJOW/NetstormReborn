@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawMissionAiSettings 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Check, Read, Put 등.
 namespace {
 constexpr std::string_view kDefaultTech="sunWalker;windBattery;sunCannon;sunBalloon;sunBlocker;sunArcher;windArcher"; // 00501000의 NUL 포함75바이트다.
 constexpr std::array<std::string_view,13> kAbilities{{"FOCUS_ON_THINGS_THAT_ATTACK_BUILDINGS","BUILD_BLOCKERS_WHEN_BUILDINGS_HARMED","ATTACH_TO_ENEMY_ISLAND","STOP_COLLECTING_FROM_DANGEROUS_GEYSERS","COLLECT_STORM_POWER","ENCIRCLE_ENEMY_ISLAND","CONCENTRATE_FIRE","REPEAT_SUCCESSFUL_DROPS","CAPTURE_ENEMY_PRIEST","BUILD_DAIS","SACRIFICE_ENEMY_PRIEST","USE_PRIEST_TO_COLLECT","BUILD_BRIDGES"}}; // 0052f3fc의 실제 포인터 순서다.

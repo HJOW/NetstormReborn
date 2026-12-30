@@ -2,6 +2,7 @@
 using Netstorm.Core.Bridges;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawBridgeDecayTests, Calls 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 붕괴 몸체 모듈을 검증하는 테스트 클래스다. 2026-11-07 F2d 붕괴 몸체 이식에서 추가됐다.
@@ -10,10 +11,15 @@ public sealed class RawBridgeDecayTests
     /// <summary>효과 호출을 기록한다. 2026-11-07 F2d 붕괴 몸체 이식에서 추가됐다.</summary>
     private sealed class Calls
     {
+        /// <summary>삭제 요청이 온 SID와 플래그를 기록한다.</summary>
         public List<(int Sid, uint Flags)> Destroy { get; } = [];
+        /// <summary>표면 알림이 온 SID를 기록한다.</summary>
         public List<int> NotifySurface { get; } = [];
+        /// <summary>갱신 요청이 온 SID를 기록한다.</summary>
         public List<int> Refresh { get; } = [];
+        /// <summary>운반자 처리가 호출된 SID를 기록한다.</summary>
         public List<int> Carriers { get; } = [];
+        /// <summary>금 가는 소리를 낸 SID를 기록한다.</summary>
         public List<int> CrackSound { get; } = [];
     }
 
@@ -233,6 +239,7 @@ public sealed class RawBridgeDecayTests
     private static uint Read(ReadOnlySpan<byte> raw, int offset, int width)
     {
         uint value = 0u;
+        // width바이트를 낮은 자리부터 합쳐 값을 읽는다.
         for (int i = 0; i < width; i++)
         {
             value |= (uint)raw[offset + i] << (8 * i);
@@ -244,6 +251,7 @@ public sealed class RawBridgeDecayTests
     /// <summary>슬롯 바이트를 리틀 엔디언으로 쓰는 검사 보조다. 2026-11-07 F2d 붕괴 몸체 이식에서 추가됐다.</summary>
     private static void WriteSlot(Span<byte> raw, int offset, uint value, int width)
     {
+        // 값의 낮은 바이트부터 width바이트를 쓴다.
         for (int i = 0; i < width; i++)
         {
             raw[offset + i] = (byte)(value >> (8 * i));

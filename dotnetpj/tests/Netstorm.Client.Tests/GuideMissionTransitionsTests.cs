@@ -2,6 +2,7 @@ using System.Text;
 using Netstorm.Client.Input;
 using Netstorm.Client.Mission;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 GuideMissionTransitionsTests, Scene 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>원본 Guide의 미션 수명과 입력 분배를 독립 x86 기대값과 대조한다.</summary>
@@ -50,6 +51,7 @@ public sealed class GuideMissionTransitionsTests
         public string Run()
         {
             GuideMissionTransitionHooks hooks = Hooks();
+            // 보관해 둔 이름과 입력으로 재적재 정보를 만들어 미션을 다시 시작한다.
             void Restart() => GuideMissionTransitions.Restart(GuideMissionTransitions.CaptureReload(_name, _input[2], _input[3]), hooks);
             string result = "void";
             if (_input[0] == 0) GuideMissionTransitions.Begin(_beginName, hooks);

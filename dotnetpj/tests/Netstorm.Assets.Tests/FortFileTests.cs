@@ -1,3 +1,4 @@
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortFileTests 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>.fort 해석 테스트 (docs/formats/fort.md 의 확인 결과와 일치해야 한다)</summary>

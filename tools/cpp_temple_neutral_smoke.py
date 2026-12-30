@@ -34,6 +34,7 @@ def main():
     assert source.is_dir() and all(source!=p.resolve() and p.resolve() not in source.parents for p in (ROOT/'originals',ROOT/'originalCD'));output.mkdir(parents=True,exist_ok=False);data=output/'data';shutil.copytree(source,data)
     steps=[]
     for frame in range(12,100,8):  #초기실제브리핑의확인버튼만누른뒤모든플레이입력을중지한다.
+        # 안내 버튼이 보이면 누르는 조건부 단계를 넣는다.
         for label in BUTTONS:
             condition=r'phase\t[13]\n&&(?:control\t'+re.escape(label)+r'\t|raw_html_button[^\n]*\t'+re.escape(label)+r'\n)';steps.append((frame,'when',condition+';;click;;'+label))
     for frame in (5,100,*range(200,2401,100)):  #자연전투중상태를관측하고같은카메라의화면을저장한다.

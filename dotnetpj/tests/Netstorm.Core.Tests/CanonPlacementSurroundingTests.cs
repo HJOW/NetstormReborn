@@ -3,6 +3,7 @@ using System.Globalization;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CanonPlacementSurroundingTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // RawCanonPlacementSurrounding의 표면 순회·주변 권한을 검증하는 테스트 클래스다. 2026-11-18 0.610에서 R4-2 농지 잔여의 MayPlace 실결선용으로 추가했다.

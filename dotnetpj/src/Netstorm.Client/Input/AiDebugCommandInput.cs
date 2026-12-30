@@ -15,12 +15,13 @@ public static class AiDebugCommandInput
     /// <summary>원문 이름표의 첫 NUL 앞부분만 ASCII 소문자로 바꾼다.</summary>
     /// <param name="name">조회할 이름이다.</param>
     /// <returns>소문자로 바꾼 앞부분이다.</returns>
-    /// <remarks>사용법은 이름 조회 때 호출한다. 상태 적용·분배 본체는 후속 단위에서 잇는다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
+    /// <remarks>사용법은 이름 조회 때 호출한다. 2026-12-07 H-1f3a3c에서 추가됐다.</remarks>
     private static string LowerHead(string name)
     {
         int end = name.IndexOf('\0');
         string head = end < 0 ? name : name.Substring(0, end);
         char[] lowered = new char[head.Length];
+        // 명령 이름의 첫 부분을 ASCII 소문자로 바꾼다.
         for (int index = 0; index < head.Length; index++)
         {
             char value = head[index];
@@ -82,6 +83,7 @@ public static class AiDebugCommandInput
         }
 
         uint value = 0;
+        // 4바이트를 리틀 엔디언으로 합쳐 32비트 값을 만든다.
         for (int index = 0; index < 4; index++)
         {
             value |= (uint)bytes[offset + index] << (8 * index);
@@ -111,6 +113,7 @@ public static class AiDebugCommandInput
             {
                 byte[] body = NeedAiInput(state.Body)(token);
                 uint value = AiInputWord(body, 0xb00) == 0 ? 1u : 0u;
+                // 바꾼 보고 플래그 값을 본문의 0xb00 위치에 4바이트로 쓴다.
                 for (int index = 0; index < 4; index++)
                 {
                     body[0xb00 + index] = unchecked((byte)(value >> (8 * index)));

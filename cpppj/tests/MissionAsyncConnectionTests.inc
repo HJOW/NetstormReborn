@@ -2,6 +2,7 @@
 #include "o/RawMissionFrameGate.h"
 
 namespace { // 같은 실제 상태/표면/요청과 명시 UI·시계 장치를 각 World 수명에 보관한다.
+// 상태 Tick, 패킷, 완료 설치를 나눠 확인하는 비동기 연결 검사 장면이다.
 struct MissionAsyncScene {
     const netstorm::test::dudespawn::DudeAssets& assets{netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078)}; // 보호 TYPE/SHP/fort를 읽기만 한다.
     LocalStateSessionDevices devices; // 기존 실제 로컬 프로토콜의 외부 시계/음향/UI 경계다.

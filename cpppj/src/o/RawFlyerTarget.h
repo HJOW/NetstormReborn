@@ -4,6 +4,7 @@
 #include "o/RawFlyerProcess.h"
 #include "o/RawSquidFinder.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FlyerTargetGlobals, FlyerTargetHooks, RawFlyerTarget 형식이 있다.
 namespace netstorm::o {
 // 원본이 매번 읽는 권한·진단·시각과 내장 타입 경계다.
 struct FlyerTargetGlobals {

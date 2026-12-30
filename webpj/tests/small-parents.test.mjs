@@ -17,18 +17,25 @@ import { normalizeBoardAngle } from '../www/core/raw-board-angle.js';
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E15)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 제단 해방 부모의 원본 관측 행이다.
 const altarRows = fixture('altar-release-parent-hardware-x86.tsv');
+// 다리 낙하 진단 부모의 원본 관측 행이다.
 const fallRows = fixture('bridge-fall-parent-x86.tsv');
+// 사제 회복 HP 의 원본 관측 행이다.
 const regenAll = fixture('priest-regen-hit-points-current-x86.tsv');
+// Boardcoord 각도의 원본 관측 행이다.
 const angleAll = fixture('board-angle-hardware-x86.tsv');
 
 // 입력 DWORD 를 32비트로 감아 읽고 바이트를 소문자 hex 로 표시한다. (2026-11-08 WB04-E15)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 바이트 배열을 소문자 16진 문자열로 바꾼다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 문자열을 Latin-1 바이트로 본 16진 문자열로 바꾼다.
 const textHex = (text) => Buffer.from(text, 'latin1').toString('hex');
 
 // 같은 제단 50 BYTE 와 두 현재 방향/검색/범위/프레임 입력을 한 호출 동안 유지하는 장면이다(cpppj AltarReleaseScene). (2026-11-08 WB04-E15)
 class AltarReleaseScene {
+    // 관측 행에서 방향·검사·탐색 값을 읽어 제단 해방 장면을 만든다.
     constructor(row) {
         this.first = Number(row[1]) | 0;
         this.second = Number(row[2]) | 0;
@@ -100,6 +107,7 @@ class AltarReleaseScene {
 // 첫/두 번째 방향·현재 checking/범위·저장 SID·현재 P 프레임과 가상 요청을 실제 CPU 와 비교한다.
 test('제단 해방 부모: 원본10.78 1596행(방향·checking·범위·프레임·가상 요청)', { skip: !altarRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 제단 해방 관측 1596행을 실행해 결과를 대조한다.
     for (const row of altarRows) {
         assert.equal(row.length, 14);
         const actual = new AltarReleaseScene(row).run();
@@ -200,6 +208,7 @@ test('다리 낙하 부모: 원본10.78 200행(현재 checking·genus 진단·�
     const POOL = 0x12000000;
     const COORDS = [[0x80000000, 0x41780000], [0x42fa8000, 0xc0600000], [0x7fc12345, 0x7f800000]];
     let rows = 0;
+    // 다리 낙하 진단 관측 행을 하나씩 재생한다.
     for (const row of fallRows) {
         assert.equal(row.length, 4);
         const p = row[0].split(',').map(number);
@@ -232,6 +241,7 @@ test('다리 낙하 부모: 원본10.78 200행(현재 checking·genus 진단·�
 test('사제 회복 HP: 원본10.78 originals 행(Getter·번호·HP 반복 읽기 순서)', { skip: !regenAll && '원본 fixture 없음' }, () => {
     const rows = regenAll.filter((row) => row[0] === 'originals');
     let count = 0;
+    // 사제 회복 HP 관측의 originals 행을 하나씩 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 6);
         const input = row[1].split(',');
@@ -288,6 +298,7 @@ test('Boardcoord 각도: 원본10.78 originals 행(실제 fmod·현재 checking�
     const rows = angleAll.filter((row) => row[0] === 'originals');
     const doubleHex = (value) => { const view = new DataView(new ArrayBuffer(8)); view.setFloat64(0, value, true); return hex(new Uint8Array(view.buffer)); };
     let count = 0;
+    // 각도 관측 행마다 검사 값과 동작을 재생해 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 8);
         let checking = number(row[3]);

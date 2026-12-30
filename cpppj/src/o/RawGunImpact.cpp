@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawGunImpact 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: ReadImpact, WriteInitialFrame.
 namespace {
 // 실제 anim 가상 표와 생성 한도는 원본 PE 값이며 호스트 함수 포인터로 쓰지 않는다.
 constexpr std::uint32_t kPatchAnimTable=0x509758,kCdAnimTable=0x503b30;

@@ -43,6 +43,7 @@ const TEMPLATE_LINES = Object.freeze({
     [PLAYER_TEMPLATE_STATE_ASSERTION.missingStateTemplate]: 0x1fc,
     [PLAYER_TEMPLATE_STATE_ASSERTION.missingNotifyTemplate]: 0x1c7,
 });
+// Regular 처리기의 알 수 없는 분기 진단에 기록되는 줄 번호이다.
 const REGULAR_UNKNOWN_LINE = 0x41d;
 
 // 예외가 나는지 본다. (2026-11-08 WB04-E55)

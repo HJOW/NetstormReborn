@@ -10,6 +10,7 @@
 #include <string>
 
 using namespace netstorm::client; //같은 원문 입력과 실제 카메라 목표 형식을 검사한다.
+// 원문 259개 관측으로 카메라 이동의 관문, 거리, 목표를 대조한다.
 TEST_CASE(CameraPan_Original259AndCurrentCallbacks) {
     std::ifstream file(NETSTORM_CAMERA_PAN_FIXTURE);CHECK(file.good());std::string line;std::size_t count{};
     while (std::getline(file,line)) { //각 원문 관측은 별개 전역/Renderer/스택 입력이다.
@@ -34,6 +35,7 @@ TEST_CASE(CameraPan_Original259AndCurrentCallbacks) {
     }
     CHECK(count==259);
 }
+// 선택한 장치만 호출하고 연결이 없으면 실패하는지 검사한다.
 TEST_CASE(CameraPan_OnlySelectedDevicesAndInactiveQueueSelection) {
     CameraPanGlobals current{1,0,0,1024,768,128,26,896,680};std::string events;CameraPanHooks hooks;
     hooks.poll=[&](auto code) { events+='P';return InputEvent{code|InputCode::kRelease,0,0}; };hooks.globals=[&] { return current; };

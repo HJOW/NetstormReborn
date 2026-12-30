@@ -11,6 +11,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: BridgeForbidden, BridgeAssets, BridgePoints 등.
 namespace {
 // 선택하지 않은 의식/장치/도착 효과를 실행 가능한 빈 효과로 바꾸지 않는다.
 template<class Result,class... Arguments> std::function<Result(Arguments...)> BridgeForbidden() {
@@ -61,10 +62,12 @@ TEST_CASE(rawDaisBridge_native_actual_path_start_prepare_depth_and_host) {
         insert(Sid{5},158,9.2F,9.3F,1);insert(Sid{60},165,11.75F,11.25F,1);insert(Sid{61},164,11.75F,11.25F,1);Put(pool.AllocatedBytes(Sid{60}),0,patch ? kPatchDaisVtable : kCdDaisVtable);Put(pool.AllocatedBytes(Sid{60}),patch ? 36 : 34,3+11*number("stage"),patch ? 4 : 1);std::uint16_t next=100;
         // 입력 표면을 실제 hash0/Graph3/spot6에 넣는다. 경로는 기존 실제 BFS가 만든다.
         for (int y=9;y<20;++y) {
+            // 9~19 범위의 사각 영역에 표면 객체를 놓고 spot 값을 6으로 채워 이동 가능한 지면을 만든다.
             for (int x=9;x<20;++x) { const Sid sid{next++};insert(sid,83,static_cast<float>(x),static_cast<float>(y),0);pool.AllocatedBytes(sid)[patch ? 30 : 28]=3;spots[y*256+x]=6; }
         }
         // blocked 입력은 표면 머리만 지우며 사제/제단/포획 자격 조건을 유지한다.
         if (number("blocked")) for (int y=0;y<256;++y) for (int x=0;x<256;++x) hash.Cell(0,x,y)=0;
+        // 사제와 제단 등 세 객체의 소유자를 같은 플레이어 1로 맞춘다.
         for (const auto sid:{5U,60U,61U}) pool.AllocatedBytes(Sid{static_cast<std::uint16_t>(sid)})[patch ? 34 : 32]=1;
         Put(pool.AllocatedBytes(Sid{5}),26,200,patch ? 4 : 2);Put(pool.AllocatedBytes(Sid{60}),6,63,2);auto captured=pool.AllocatedBytes(Sid{63});Put(captured,0,kVtable);captured[10]=6;Put(captured,12,2,2);Put(captured,18,158,2);Put(captured,20,32,2);
         SquidPop pop(pool,hash,spots);SquidUnpop unpop(pool,hash,spots);RawSquidDestroy destroy(pool,unpop,types);Kernel kernel(32);SquidProcessState clock;clock.now=123.125;clock.boss=boss;RawPathProcessState pathState{clock};SquidPostPopState book;SquidPostPop post(pool,types,book);SquidDestroyHooks deletion;

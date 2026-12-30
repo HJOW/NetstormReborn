@@ -3,6 +3,7 @@
 #include "o/SidPool.h"
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawRegionOwner 형식이 있다.
 namespace netstorm::o {
 // PATCH0046f710/0046f770과 CD004bddb0/004bde10의 원본 표면/좌표 조회다.
 class RawRegionOwner {

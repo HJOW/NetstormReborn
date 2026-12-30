@@ -6,6 +6,7 @@
 #include <array>
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidFrameHooks, SquidFrame 형식이 있다.
 namespace netstorm::o {
 // 프레임 지정이 받는 flags다. 0은 +0x88, 0x2000은 +0x8c 가상 표시 갱신을 쓴다. 그 밖의 값은 원본 assert다.
 inline constexpr std::uint32_t kFrameUpdateAlternate = 0x2000;

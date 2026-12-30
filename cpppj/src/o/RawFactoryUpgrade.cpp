@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFactoryUpgrade 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Read.
 namespace {
 constexpr float kPictureOffset=0.0010000000474974513F; //PE00509144의 실제 y 오프셋이다.
 // 필요한 하위만 호출 지점에서 요구하고 앞선 원문 쓰기는 유지한다.

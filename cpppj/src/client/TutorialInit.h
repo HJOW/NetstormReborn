@@ -9,6 +9,7 @@
 
 namespace netstorm::o { class ConfigInterface; class RiftTypeTable; } // 튜토리얼 문구가 빌리는 현재 설정/실제 TYPE 표의 선언이다.
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 TutorialInitState, TutorialInitGlobals, TutorialInitHooks 형식이 있다.
 namespace netstorm::client {
 // 실제 windArcher 비용을 global.crossbowCost에 공개해 세 언어의 안내 문구 치환에 사용한다.
 void BindTutorialUnitCosts(o::ConfigInterface& configuration,const o::RiftTypeTable& types);

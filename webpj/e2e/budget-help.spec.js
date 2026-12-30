@@ -16,6 +16,7 @@ test('스톰 파워 실제 우클릭은 원본처럼 About 팝업을 열고 도�
   // 시작 그림과 실제 미션 안내 단추를 같은 고정 시계로 진행한다.
   while (await page.evaluate(() => window.netstorm.state !== 'mainMenu')) await page.evaluate(() => window.netstorm.stepFixedFrames(1));
   await page.evaluate(() => window.netstorm.stepFixedFrames(1)); await page.evaluate(() => window.netstorm._beginCampaignFromDialog('Tutorial1')); await page.evaluate(() => window.netstorm.stepFixedFrames(120));
+  // More나 OK 단추가 남아 있으면 눌러 시작 안내를 닫는다.
   for (let index = 0; index < 4; index += 1) {
     const point = await page.evaluate(() => window.netstorm._mainMenu.controlPoint('MORE') ?? window.netstorm._mainMenu.controlPoint('OK'));
     if (!point) break; await page.mouse.click(point.x, point.y); await page.evaluate(() => window.netstorm.stepFixedFrames(5));

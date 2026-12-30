@@ -12,6 +12,7 @@ import { bytesOf, cstr, rig as entryRig } from './text-entry-gump-support.mjs';
 
 // 현재 전역 표(주소 → 값)의 기본값이다.
 const C = (value) => 0x02000000 | value; // 명령 사건 값은 명령 비트(0x02000000)를 포함한다.
+// 시험이 쓰는 원본 전역 주소와 그 기본값의 표이다.
 const GLOBALS = { 0x540424: 0x80, 0x5acd24: 0x77, 0x5b5dc0: 0x10, 0x5b5e60: 0x22, 0x5b5dd4: 0x33, 0x5b5dd8: 0x44, 0x541348: 3, 0x542b24: C(0x5001), 0x5427a8: C(0x5002), 0x5429f0: C(0x5003), 0x5427d8: C(0x5004), 0x542794: C(0x5005), 0x542af8: C(0x5006), 0x54298c: C(0x5007),
     0x542914: C(0x5008), 0x548714: 0x5009, 0x5428ac: C(0x500a), 0x542b08: C(0x500b), 0x542b0c: C(0x500c), 0x594fc8: 0, 0x594fbc: 0, 0x5cae94: 11, 0x5cae98: 12, 0x563e38: 13 };
 
@@ -41,6 +42,7 @@ function make({ globals = {}, config = {}, frames = [[7, 8, 16, 17], [10], []] }
         atBottom: (token) => { log.push(['atBottom', token]); return Boolean(hooks.bottom); }, appendLog: (token, value) => log.push(['appendLog', token, value]),
         baseHandle: (...args) => { log.push(['baseHandle', ...args]); return 0x1234; }, bubble: (...args) => log.push(['bubble', ...args]),
         recipient: (name) => { log.push(['recipient', name]); return hooks.valid ? hooks.valid(name) : ['Ann', 'Bob', 'Bob Ann', 'Ann Bob', 'Bob Ann Cat', 'Ann Cat', ''].includes(name.trimEnd()); }, sendChat: (manager, value) => log.push(['sendChat', manager, value]),
+        // Subscriber 를 읽어 기록하고 지정한 이름을 레코드에 써 넣는 이름 조회 대역이다.
         resolve: (record) => { const subscriber = record[4] + record[5] * 256 + record[6] * 65536 + record[7] * 16777216; log.push(['resolve', subscriber, record.length, record[52] + record[53] * 256, record[8]]); const name = hooks.names?.[subscriber]; if (hooks.rawName) { record.set(hooks.rawName, 8); return true; } if (!name) return false; for (let index = 0; index < name.length; index += 1) record[8 + index] = name.charCodeAt(index); record[8 + name.length] = 0; return true; },
         log: (level, format, value) => log.push(['log', level, format, value]), config: (key) => { menu.push(`config:${key}`); return cfg[key] ?? 0; },
         menuBegin: () => menu.push('begin'), menuFinalize: () => menu.push('finalize'), menuTitle: (value) => menu.push(`title:${value}`),
@@ -51,7 +53,9 @@ function make({ globals = {}, config = {}, frames = [[7, 8, 16, 17], [10], []] }
 }
 // 구성까지 끝낸 틱 틀이다(로그/메뉴 기록은 비운다). 구성한 root 토큰은 600 번 이후다.
 function built(options) { const r = make(options); r.token = r.window.create(); r.log.length = 0; r.menu.length = 0; return r; }
+// 채팅 창 입력줄의 내용을 지정 문자열로 바꾼다.
 const setInput = (r, value) => { r.entry.gump.setText(r.nodes.get(r.token).console, bytesOf(value)); };
+// 채팅 창 입력 버퍼의 문자열을 읽어 돌려준다.
 const inputText = (r) => cstr(r.entry.storage.find(r.nodes.get(r.token).console === undefined ? 0 : r.nodes.get(r.nodes.get(r.token).console).buffer).data());
 
 test('ChatWindowState: 새 상태의 current/등록/초기화는 0 이고 세 자동완성 목록은 비어 있다', () => {
@@ -94,6 +98,7 @@ test('construct 실패 경로: 자식 할당 0 은 하위 생성을 건너뛰고
     // 배경/helper 할당 0 은 하위 생성만 건너뛰고(부착 훅은 0 토큰을 그대로 받는다) 구성은 계속된다.
     const noBackground = make(); noBackground.hooks.failAllocate = 0xb8; noBackground.window.create(); assert.equal(noBackground.nodes.get(600).background, 0); assert.equal(noBackground.log.some((entry) => entry[0] === 'constructBackground'), false);
     const noHelper = make(); noHelper.hooks.failAllocate = 0x170; noHelper.window.create(); assert.equal(noHelper.nodes.get(600).helper, 0); assert.equal(noHelper.log.some((entry) => entry[0] === 'constructHelper'), false);
+    // 필수 장치를 하나씩 없애고 창 생성이 연결 누락 오류를 내는지 확인한다.
     for (const name of ['constructBase', 'translate', 'measure', 'replaceBuffer', 'sharedBuffer', 'setSlider', 'global', 'allocate']) { const r = make(); delete r.hooks[name]; assert.throws(() => r.window.create(), { name: 'Error', message: /연결 누락/ }, name); }
     const noEntry = make(); noEntry.hooks.entry = null; assert.throws(() => noEntry.window.create(), /실제 TextEntry 본체 없음/);
 });
@@ -131,6 +136,7 @@ test('handle 일반 사건: 스크롤 키는 로그에 요청하고 좌우 버�
     const run = (event) => { r.log.length = 0; const result = r.window.handle(r.token, event, 7, 8); return [result, r.log.map((entry) => entry.join(':'))]; };
     assert.deepEqual(run(0x240000), [1, [`requestScroll:${text}:0`]]); assert.deepEqual(run(0x230000), [1, [`requestBottom:${text}`]]);
     assert.deepEqual(run(0x210000), [1, [`relativeScroll:${text}:-100`]]); assert.deepEqual(run(0x220000), [1, [`relativeScroll:${text}:100`]]); assert.deepEqual(run(0x260000), [1, [`relativeScroll:${text}:-5`]]); assert.deepEqual(run(0x280000), [1, [`relativeScroll:${text}:5`]]);
+    // 사건마다 0x04210000 만 상대 스크롤로, 나머지는 기본 처리로 넘어가는지 확인한다.
     for (const event of [0x10000, 0x20000, 0x80240000, 0x80230000, 0x270000, 0x41, 0x04210000]) assert.deepEqual(run(event)[1].map((line) => line.split(':')[0]), event === 0x04210000 ? [`relativeScroll`] : ['baseHandle'], event.toString(16));
     assert.equal(run(0x240001)[0], 0x1234); assert.deepEqual(run(0x41)[1], [`baseHandle:${r.token}:65:7:8`]);
 });
@@ -197,6 +203,7 @@ test('도우미 메뉴 그룹: 21개 단위(색/배경)와 23개 단위(아이�
     const COMMAND = 0x02000000; const helper = r.nodes.get(r.nodes.get(r.token).helper); r.window.handle(r.token, COMMAND | 0x5002, helper.serial, 0); const subs = r.menu.filter((line) => line.startsWith('sub:')).map((line) => line.split('|')[0]);
     assert.deepEqual(subs.slice(0, 6), ['sub:<Colors 0 to 21>', 'sub:<Colors 22 to 23>', 'sub:<Text Colors>', 'sub:<BGColors 1 to 4294967295>', 'sub:<Background Colors>', 'sub:<Icons 1 to 23>']); assert.deepEqual(subs.slice(6, 8), ['sub:<Icons 24 to 28>', 'sub:<Icons>']);
     assert.equal(r.menu.filter((line) => line.startsWith('item:c')).length, 24); assert.equal(r.menu.filter((line) => line.startsWith('item:i')).length, 29); assert.equal(r.menu.includes('item:c24~c24|20481|c24'), false);
+    // 목록이 빈 경우 도우미 메뉴 작성이 범위 오류를 내는지 확인한다.
     for (const list of ['colors', 'backgrounds', 'icons']) { const q = built(); q.state[list] = []; assert.throws(() => q.window.handle(q.token, COMMAND | 0x5002, q.nodes.get(q.nodes.get(q.token).helper).serial, 0), { name: 'Error', message: /빈 자동완성 벡터 범위/ }, list); }
     const single = built(); single.state.colors = ['only']; single.window.handle(single.token, COMMAND | 0x5002, single.nodes.get(single.nodes.get(single.token).helper).serial, 0); assert.ok(single.menu.includes('sub:<Colors 1 to 4294967295>|802'.replace('|802', '|802')) || single.menu.some((line) => line.startsWith('sub:<Colors 1 to 4294967295>')));
 });
@@ -234,6 +241,7 @@ test('입력 복사 128 한도와 접두 128 한도: 127바이트까지 허용�
 
 test('changeRecipient 경계: 작업 0/1 은 진단 없이 처리하고 0 번째 위치의 이름은 다시 더하지 않으며 빈 접두의 ":" 입력은 유효 검사를 하고 본문의 첫 ":" 를 지운다', () => {
     const r = built(); const text = () => cstr(r.entry.storage.find(r.nodes.get(r.nodes.get(r.token).console).buffer).data());
+    // 작업 0과 1에서 대상 변경이 진단을 내지 않는지 확인한다.
     for (const operation of [0, 1]) { setInput(r, 'Ann:hi'); r.log.length = 0; r.window.changeRecipient(r.token, 'Ann', operation); assert.equal(r.log.some((entry) => entry[0] === 'assertion'), false, String(operation)); }
     setInput(r, 'Ann Bob:hi'); r.window.changeRecipient(r.token, 'Ann', 0); assert.equal(text(), 'Ann Bob:hi'); setInput(r, ':x'); r.log.length = 0; r.window.changeRecipient(r.token, 'Ann', 0); assert.equal(text(), 'Ann :x'); assert.deepEqual(r.log.filter((entry) => entry[0] === 'recipient'), [['recipient', '']]);
     setInput(r, ':x'); r.log.length = 0; assert.equal(r.window.containsRecipient(r.token, 'Ann'), false); assert.deepEqual(r.log.filter((entry) => entry[0] === 'recipient'), [['recipient', '']]);

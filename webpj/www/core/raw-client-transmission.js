@@ -1,5 +1,5 @@
 // Native Client 장기 3장치(방송·대상 판정·대상 mutable 송신)를 실제 Player 기록·연결표·Source 수명에 연결한다.
-// cpppj `client/ClientMain.cpp` Patch1078 분기 `BindTransmissionDevices` 세 함수(487~497행)를 옮긴 것으로, 첫 Factory/Host/World 앞 제품 설치는 후속 단위에서 잇는다.
+// cpppj `client/ClientMain.cpp` Patch1078 분기 `BindTransmissionDevices` 세 함수(487~497행)를 옮긴 것으로, 제품에서는 product-native-client-devices.js 가 만들어 첫 Factory/Host/World 앞에서 설치한다.
 // 최초 1..8 Player의 현재 활성 비트(`records[owner*180+0x50]&1`)·현재 연결 token·로컬 제외(battleOwner)·실제 Source 수명을 같은 버퍼로 확인한 뒤
 // 같은 버퍼를 SendDirect(방송)·SendMutableNative(대상)로 보낸다. 임의 성공/flag 보정·지연 검사 우회·임의 payload 성공으로 대체하지 않는다.
 // 이 모듈은 DOM 을 쓰지 않는다. (2026-12-09 WB04-E1836: EL-9e1c3b3b2b1c1~c3 Client 장기3장치 이식으로 추가)
@@ -13,6 +13,7 @@
 // 같은 버퍼로 대상별 가상+4를 부르는 실제 방송이다. (2026-12-09 WB04-E1836)
 function makeBroadcast({ records, battleOwner, registry, packetSources }) {
     return (packet) => {
+        // 로그인한 플레이어 1~8 의 연결(transceiver)에 패킷을 차례로 방송한다.
         for (let owner = 1; owner < 9; owner += 1) {
             const offset = owner * 180 + 0x50;
             if (offset >= records.length) throw new RangeError('Squid방송의현재Player물리범위');

@@ -8,6 +8,7 @@
 #include "o/RawCannonFire.h"
 #include <memory>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignArcherEffects, RawCampaignArcherBindings 형식이 있다.
 namespace netstorm::client {
 // 음향·배리어 코너와 아직 외부에 있는 파생 효과는 실제 소비자가 공급한다.
 struct RawCampaignArcherEffects {
@@ -40,7 +41,9 @@ public:
     o::ProcessFormTransmission Transmission(std::function<void(std::span<const std::uint8_t>)> send,o::ProcessFormTransmission fallback={});
     // 후속 실제 전투/검사가 같은 생성/프레임 처리기를 재사용한다.
     const o::RawArcherAnimation& Animation() const;
+    // 연결된 미사일 처리기를 돌려준다.
     const o::RawMissile& Missile() const;
+    // 연결부가 쓰는 SID 객체 풀을 돌려준다.
     const o::SidPool& Pool() const;
 private:
     struct Impl; // 같은 Core와 실제 처리기를 고정 주소에 소유하는 내부 자료다.

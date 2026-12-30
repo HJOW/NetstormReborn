@@ -6,6 +6,7 @@
 using namespace netstorm::client;
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Input, ObjectScene.
 namespace {
 // fixture14개 입력 열의 원본 의미다. 부호 있는 환불도 저장은DWORD비트다.
 enum Input { Owner,Local,RawType,PassedType,Modes,Deny,CurrentFlags,PassedFlags,Cost,Refund,Count,Items,Hp,Mutation };

@@ -1,5 +1,6 @@
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 ProductPresentation, EuropeanText 형식이 있다.
 namespace Netstorm.Client;
 
 /// <summary>
@@ -108,7 +109,7 @@ public static class ProductPresentation
     /// <param name="original">원본 Credits 본문이다.</param>
     /// <param name="language">현재 원문 언어 번호다. 0·1 영어, 5 일본어, 7 한국어이며 그 밖은 영어와 같다.</param>
     /// <returns>확장된 본문이다.</returns>
-    /// <remarks>2026-11-11 0.358에서 cpppj HEAD의 언어·스커미시 분기를 반영했다. 난이도·스커미시 화면 자체는 R8 해당 차수에서 잇는다.</remarks>
+    /// <remarks>2026-11-11 0.358에서 cpppj HEAD의 언어·스커미시 분기를 반영했다.</remarks>
     public static string TellBody(string target, string original, uint language = 0)
     {
         ArgumentNullException.ThrowIfNull(target);

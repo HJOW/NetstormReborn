@@ -9,6 +9,7 @@
 // 실제 내장 물리와 현재 카메라·갱신 상자·분모 호출을 한 행으로 기록한다.
 static void Output(const char* label,const netstorm::client::NativeCameraRig& rig,const netstorm::client::MetaProjectionCamera& camera,std::uint32_t refresh,std::uint32_t rebuild,const std::vector<int>& denominators) {
     std::cout<<label<<'\t'<<std::bit_cast<std::uint32_t>(camera.height)<<'\t'<<camera.animating<<'\t'<<refresh<<'\t'<<rebuild<<'\t';
+    // 분모 목록이 비면 '-'를, 아니면 기록한 분모들을 쉼표로 이어 출력한다.
     if(denominators.empty())std::cout<<'-';else for(auto value:denominators)std::cout<<value<<',';std::cout<<'\t';
     for(auto byte:rig.Fields())std::printf("%02x",static_cast<unsigned>(byte));std::cout<<'\n'; // 패딩을 포함한 0x70 물리를 보존한다.
 }

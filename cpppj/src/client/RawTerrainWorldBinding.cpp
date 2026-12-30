@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MakeTerrainStampWorldHooks 함수가 있다.
 namespace netstorm::client {
 // 첫 생성 이전에 외부 지역 조회/진단을 확인하고 같은 Core의 실제 소비자만 설치한다.
 o::TerrainStampHooks MakeTerrainStampWorldHooks(RawSurfaceWorld& world,const o::TerrainStampState& state,

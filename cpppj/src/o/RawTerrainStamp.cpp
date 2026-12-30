@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawTerrainStamp 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: SignedFlags, Character.
 namespace {
 // 원본 factory 결과의 Pop flags이며 위치0입력/프로세스 생성 의미를 보존한다.
 constexpr std::uint32_t kPopFlags=0x02000061U;

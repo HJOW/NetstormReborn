@@ -6,6 +6,7 @@
 #include <cmath>
 #include <sstream>
 
+// 이 파일 안에서만 쓰는 도우미다: SpriteScene.
 namespace {
 using namespace netstorm::test::construction;
 using namespace netstorm::client;

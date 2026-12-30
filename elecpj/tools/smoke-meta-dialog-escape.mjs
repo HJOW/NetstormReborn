@@ -14,6 +14,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), r
 const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'meta-dialog-escape-' + Date.now()));
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// 앱과 단계 기록을 담는 보고서다.
 const report = { apps: [], stages: [] };
 
 // 메인 메뉴/창 단추의 실제 화면 위치를 마우스로 누른다.
@@ -53,6 +54,7 @@ async function enter(name, gamePort) {
 async function ringCenter(app, battle) {
     return app.page.evaluate(battle => {
         const game = window.netstorm, cs = game.platform.extensions.invoke('network.client', () => null, game).client().challengeGlobals(), world = game._campaignWorld, pool = world.session().core().pool, view = world.mapView(), found = new Map();
+        // 지도 화면을 4픽셀 격자로 훑어 전투 링 객체를 전투 번호별로 모은다.
         for (let y = view.top; y < view.bottom; y += 4) for (let x = view.left; x < view.right; x += 4) {
             const sid = world.pick(x, y); if (!sid) continue; const raw = pool.slot(sid); if (raw[10] !== cs.battleType) continue;
             const id = raw[0xc] | raw[0xd] << 8; if (!found.has(id)) found.set(id, sid);
@@ -77,15 +79,19 @@ const dialogState = app => app.page.evaluate(() => {
 async function record(app, name) { const state = await dialogState(app); report.stages.push({ name, ...state }); await app.page.screenshot({ path: path.join(output, `${name}.png`) }); return state; }
 
 try {
+    // 지정 게임 포트로 방장 앱을 메타에 입장시키고 3초 기다린다.
     const host = await enter('Host', 6799); await host.page.waitForTimeout(3000);
     // 입장 직후에는 카메라가 자기 섬으로 옮겨 가므로 같은 링의 위치가 두 번 연속 같을 때까지 다시 읽는다.
     let ring = await ringCenter(host);
+    // 카메라가 멈춰 링 위치가 두 번 연속 같아질 때까지 최대 20번 다시 읽는다.
     for (let index = 0; index < 20; index += 1) { await host.page.waitForTimeout(1000); const next = await ringCenter(host); const same = ring && next && ring.battle === next.battle && ring.x === next.x && ring.y === next.y; ring = next; if (same) break; }
     report.ring = ring; assert.ok(ring, '링');
     await host.page.mouse.click(ring.x - 80, ring.y + 5, { delay: 80 });
     // 항해가 끝나 참가자 기록에 전투 번호가 잡힐 때까지 기다린다(앉지 않았으면 떠나기 안내가 열리지 않는다).
     await host.page.waitForFunction(() => { const game = window.netstorm, cs = game.platform.extensions.invoke('network.client', () => null, game).client().challengeGlobals(), record = cs.participant(game._clientGameplay.player.battleOwner); return new DataView(record.buffer, record.byteOffset, record.byteLength).getUint32(0xa4, true) !== 0; }, null, { timeout: 60000 });
+    // 좌석에 앉은 뒤 카메라 이동을 기다려 링 위치를 갱신한다.
     await host.page.waitForTimeout(4000); const current = await ringCenter(host, ring.battle); report.seatedRing = current; ring = current ?? ring;
+    // 좌석에 앉은 상태를 기록한다.
     const seated = await record(host, '1-seated');
     // 좌석에 앉은 채 지도 빈 곳을 누르면 떠나기 확인 창이 열린다.
     const spot = { x: ring.x + 5, y: ring.y + 130 }; report.spot = spot; // 링 아래의 빈 바다다.
@@ -104,6 +110,7 @@ try {
     try { await report.apps[0]?.page?.screenshot({ path: path.join(output, 'failure.png') }); } catch (shot) { report.shotError = String(shot); }
 }
 finally {
+    // 앱마다 닫으며 종료 코드와 닫기 시간을 남긴다.
     for (const app of report.apps) { if (app.electron) { const process = app.electron.process(), started = Date.now(); try { await app.electron.close(); } catch (error) { app.closeError = String(error); } app.exitCode = process.exitCode; app.closeMs = Date.now() - started; } delete app.electron; delete app.page; }
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8');
     console.log(JSON.stringify({ failure: report.failure?.split('\n')[0] ?? null, exits: report.apps.map(app => app.exitCode), closeMs: report.apps.map(app => app.closeMs) }));

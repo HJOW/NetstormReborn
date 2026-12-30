@@ -37,6 +37,7 @@ internal sealed class MenuRawSupport
     {
         string[] parts = text.Split(';'); Assert.Equal(3, parts.Length);
         // 토큰 순서/실제 바이트만 등록한다.
+        // 직렬화된 메뉴 노드 3개를 복원해 토큰별로 등록한다.
         for (int i = 0; i < 3; i++) { byte[] raw = X86Fixture.Bytes(parts[i]); if (packed) { Assert.Equal(Fields.Length * 4, raw.Length); byte[] full = new byte[2960]; for (int j = 0; j < Fields.Length; j++) Put(full, Fields[j], Get(raw, j * 4)); raw = full; } _templates.Add(Tokens[i], raw); var n = new MenuGumpNode(); Decode(raw, n); Nodes.Add(Tokens[i], n); }
     }
     /// <summary>실제 현재 필드와 입력의 미작성 바이트를 같은 원본 배치에 기록한다.</summary>
@@ -54,6 +55,7 @@ internal sealed class MenuRawSupport
     {
         var result = new List<string>();
         // 원본 토큰 순서로만 기록한다.
+        // 토큰 순서대로 노드의 원시 바이트를 16진 문자열로 모은다.
         foreach (uint token in Tokens) { byte[] raw = Raw(token); if (packed) { byte[] select = new byte[Fields.Length * 4]; for (int i = 0; i < Fields.Length; i++) Put(select, i * 4, Get(raw, Fields[i])); raw = select; } result.Add(Convert.ToHexStringLower(raw)); } return string.Join(';', result);
     }
     /// <summary>콜백 입력의 명시 DWORD 패치만 현재 안정된 객체와 미작성 바이트에 반영한다.</summary>
@@ -66,6 +68,7 @@ internal sealed class MenuRawSupport
         foreach (uint token in Tokens)
         {
             // 각 실제 BYTE를 표준 다항식으로만 누적한다.
+            // 토큰의 현재 바이트를 비트 단위로 처리해 CRC32를 갱신한다.
             foreach (byte value in Raw(token)) { crc ^= value; for (int bit = 0; bit < 8; bit++) crc = (crc >> 1) ^ ((crc & 1) != 0 ? 0xedb88320U : 0); }
         }
         return ~crc;

@@ -28,11 +28,13 @@ const formTypeInputs = () => Array.from({ length: 188 }, (_, number) => ({ cost:
 
 // 부착 통지만 관찰하는 프로세스이다. 실행 몸체는 이 전송 검사에서 호출하지 않는다. (2026-11-08 WB04-D5c)
 class TransmittedProcess extends SquidProcess {
+    // 사건 기록 배열을 받는 빈 프로세스를 만든다.
     constructor(events) {
         super();
         this.events = events;
     }
 
+    // 프레임 실행에서는 아무것도 하지 않는다.
     runFrame() {}
 
     // WriteData/송신/부모 체인 Pop 뒤 한 번 호출되는 실제 가상 통지이다.
@@ -41,6 +43,7 @@ class TransmittedProcess extends SquidProcess {
 
 // 같은 SID/Kernel 에서 지정 슬롯과 신규 슬롯을 대조하는 장면이다. size 는 writer 가 돌려줄 int32 이다. (2026-11-08 WB04-D5c)
 class TransmitScene {
+    // 서버 여부와 writer가 돌려줄 크기를 정해 송신 장면을 만든다.
     constructor(server, size) {
         const types = formTypeInputs();
         this.pool = new SidPool(CAPACITY, { server });
@@ -66,6 +69,7 @@ class TransmitScene {
 // 전송/억제 flags·부모 이웃·새/지정 Form·양수/음수 WriteData 를 모두 재생한다.
 test('SquidProcessHost: 원본10.78 ProcessForm 서버 부착/갱신의 WriteData·송신 순서', { skip: !rows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 서버 부착·갱신 관측 행마다 송신 순서를 원본과 비교한다.
     for (const row of rows) {
         assert.equal(row.length, 10);
         const input = row[2].split(',').map(Number);

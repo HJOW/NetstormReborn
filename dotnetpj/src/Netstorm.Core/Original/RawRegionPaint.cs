@@ -75,7 +75,7 @@ public sealed class RegionPaintHooks
 /// 00470900/0046fe40/004703b0 및 CD 004bd2d0/004bd0b0의 도장 몸체다.
 /// 근거: cpppj <c>o/RawRegionPaint.h/.cpp</c>.
 /// </summary>
-/// <remarks>2026-11-18 0.618에서 R4-2 지역 칠하기 결선용으로 추가했다. 실제 농지 호출·사용자 건설 통합은 R4-6·R6에서 검증한다.</remarks>
+/// <remarks>2026-11-18 0.618에서 R4-2 지역 칠하기 결선용으로 추가했다.</remarks>
 public sealed class RawRegionPaint
 {
     /// <summary>원본 네 방향은 북·동·남·서이며 비트는 1·2·4·8이다.</summary>

@@ -4,6 +4,7 @@
 // 2026-11-11 멀티플레이 사전 구현에서 추가했다. 지시대로 검사는 건너뛴다.
 using Netstorm.Core.Original;
 
+// 멀티플레이 연결과 패킷의 네임스페이스다. 이 파일에는 BattlePacketWriter, RawBattleBroadcast 형식이 있다.
 namespace Netstorm.Net;
 
 // 전투 방송 범주를 담는 네임스페이스다. 2026-11-11 멀티플레이 사전 구현에서 추가됐다.
@@ -60,6 +61,7 @@ public static class BattlePacketWriter
         // 호출자 +4·+8·+12·+16 순서 그대로 DWORD를 둔다. 2026-11-11 멀티플레이 사전 구현에서 추가됐다.
         for (int field = 0; field < payload.Length; ++field)
         {
+            // 32비트 항목 하나를 리틀 엔디언 4바이트로 패킷에 쓴다.
             for (int index = 0; index < 4; ++index)
             {
                 packet[4 + field * 4 + index] = unchecked((byte)(payload[field] >> (index * 8)));

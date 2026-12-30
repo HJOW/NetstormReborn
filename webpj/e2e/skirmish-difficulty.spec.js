@@ -19,6 +19,7 @@ async function clickLabel(page, label) {
 // AI(소유자 2)가 지은 다리 조각·다리 연결부·섬·빈 섬 조각의 합이다. 지형 바닥(`isle`)은 지도마다 크게 달라 세지 않는다.
 const built = (page) => page.evaluate(() => {
   const app = window.netstorm, types = app._gameAssets.types(); let total = 0;
+  // 월드 객체 중 소유자 2의 다리와 섬 조각 수를 센다.
   for (const { object } of app._campaignWorld.session().world().objects()) {
     if (object.owner !== 2) continue;
     const name = types[object.type - 70]?.assetName; if (name === 'bridge' || name === 'bridgeConnector' || name === 'island' || name === 'noIsland') total += 1;

@@ -4,7 +4,7 @@
 //    내부 거부·소유자 거부·이전 거부와 128슬롯 raw·표면 지도·관계 표 Adler-32 가 같다(자료 불변성 포함). 실제 E148 지형의 `begin`/`finish` 를 거쳐 원본 지면 누적 뒤 관계 모듈에 도달한다.
 //    `originalCD`·`original1037` 행은 다른 판본이라 사용하지 않는다.
 //  - 계약: 필수 자료·풀·크기 거부, 없는 지역/개수 밖 지역/sentinel 의 지연 읽기 거부, 비유한 좌표 거부(항상 허용 genus 는 좌표를 읽지 않음), 표시 차단 초기화 마스크, 표 밖 소유자 진단.
-//  - 이월: C++ 의 일반/패턴 완전 파이프라인 통합 시험(`canon_relations_normal_complete_pipeline`·`pattern_complete_pipeline`)은 충돌/미리보기/주변/배치 접두 모듈 이식 뒤 그 단위의 통합 시험에서 다룬다.
+//  - 이월: C++ 의 일반/패턴 완전 파이프라인 통합 시험(`canon_relations_normal_complete_pipeline`·`pattern_complete_pipeline`)은 canon-placement-integration.test.mjs 가 맡는다.
 // 실제 게임·브라우저 실행이 아니다. (2026-11-09 WB04-E150: 일반 배치 최종 관계 이식과 함께 추가)
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -36,6 +36,7 @@ function throws(action) {
 
 // 새 타입 표와 프레임 표이다. (2026-11-09 WB04-E150)
 const makeTypes = () => Array.from({ length: TYPE_COUNT }, () => ({ flags1: 0, flags2: 0, footX: 0, footY: 0, group: 0 }));
+// TYPE 마다 빈 프레임 목록과 기본 프레임 0을 가진 프레임 표를 만든다.
 const makeFrames = () => Array.from({ length: TYPE_COUNT }, () => ({ frames: [], defaultFrame: 0 }));
 
 test('일반 배치 최종 관계: 원본 10.78 관측 2307행의 최종 허용·거부값·자료 불변성이 같다', { skip: rows.length === 0 }, () => {

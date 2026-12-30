@@ -3,6 +3,7 @@
 #include "o/RawSquidTransmission.h"
 
 namespace netstorm::o { // 송수신의0054d8e4 owner 캐시는 장기 전역 한 개다.
+// 압축 객체 수신에서 기본 타입 등을 조회하는 외부 함수 묶음이다.
 struct SquidCompressedReceiveHooks {
     std::function<std::uint32_t()> defaultType; // 생성자 위치에서 읽는 현재005411a0이다.
     std::function<const RiftTypeRecord&(std::uint32_t)> type; //4번 필드 뒤 현재 TYPE를 선택한다.

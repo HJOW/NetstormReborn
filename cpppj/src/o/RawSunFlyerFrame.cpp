@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawSunFlyerFrame 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: RawRead, RawWrite, Read 등.
 namespace {
 // 원본 outer 기준의 선택 필드 위치다. 기존112바이트와 꼬리24바이트를 하나의 원문으로 다룬다.
 constexpr std::size_t kBomb=96,kDropTime=104,kNextDrop=112,kNextFrame=120,kSavedX=128,kSavedY=132;

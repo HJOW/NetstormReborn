@@ -17,6 +17,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Scenario, DisplaySink.
 namespace {
 // 실제 타입 번호와 공통 raw 필드의 위치다.
 constexpr std::uint32_t kBridge=82,kIsland=94,kStalag=95,kConnector=155,kSurface=157;
@@ -324,6 +325,7 @@ TEST_CASE(surface_lifecycle_rejects_missing_hooks_and_preserves_common_dispatch)
     CHECK(baseCalls==3 && hooks.selected()==Sid{9} && formCalls==1);
 }
 
+// 시험들이 함께 쓰는 도우미의 네임스페이스다. 이 파일에는 InspectSurfaceLifecycle 함수가 있다.
 namespace netstorm::test {
 // CTest의 합성 입력과 같은 통합 검사에 읽기 전용 원본 자산을 공급한다.
 void InspectSurfaceLifecycle(const std::filesystem::path& root,o::OriginalEdition edition) {

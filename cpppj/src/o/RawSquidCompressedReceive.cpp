@@ -10,6 +10,7 @@ template<class F> F NeedCompressed(const F& function) { if (!function) throw std
 std::uint32_t CompressedRead(std::span<const std::uint8_t> bytes,std::size_t offset,std::size_t width) { std::uint32_t value{};for (std::size_t i=0;i<width;++i) value|=std::uint32_t(bytes[offset+i])<<(i*8);return value; } // 반복은 같은 비정렬 필드만 읽는다.
 void CompressedPut(std::span<std::uint8_t> bytes,std::size_t offset,std::uint32_t value,std::size_t width) { for (std::size_t i=0;i<width;++i) bytes[offset+i]=static_cast<std::uint8_t>(value>>(i*8)); } // 반복은 인접 기본값을 보존한다.
 }
+// 압축 객체 패킷을 마스크에 따라 해제해 공통 35바이트 객체 이미지를 만든다.
 std::array<std::uint8_t,35> DecodeCompressedSquid(std::span<const std::uint8_t> packet,RawSquidTransmissionState& state,const SquidCompressedReceiveHooks& hooks) {
     if (packet.size()<9) throw std::out_of_range("압축 객체의9BYTE 머리 부족");const auto count=packet[8];if (count>64 || packet.size()<std::size_t(count)+9) throw std::out_of_range("압축 객체의 실제64BYTE 지역 복사 범위");
     std::array<std::uint8_t,64> data{};std::copy_n(packet.begin()+9,count,data.begin());const auto mask=CompressedRead(packet,6,2);std::size_t index{};

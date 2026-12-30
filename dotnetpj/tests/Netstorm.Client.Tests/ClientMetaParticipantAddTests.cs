@@ -1,13 +1,13 @@
 // 0x20 메타 참가자 추가의 원문 관찰·선택·생성·버전·좌표 분기를 대조한다.
 // cpppj/src/client/NativeMetaParticipantCreate.cpp 의 ObserveNativeMetaParticipantAdd와
 // cpppj/src/client/ClientCampaignTransport.cpp 의 ReceiveClientMetaParticipantAdd를 대조한다.
-// 생성 본체(ConstructNativeMetaParticipant)는 후속 결선에서 잇는다.
 // 0.960에서 R4-6 메타 참가자 묶음용으로 추가됐다.
 using System.Buffers.Binary;
 using Netstorm.Client.Player;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientMetaParticipantAddTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 0x20 메타 참가자 추가의 실제 CS·장치 호출을 기록한다.
@@ -301,6 +301,7 @@ public sealed class ClientMetaParticipantAddTests
         BinaryPrimitives.WriteUInt32LittleEndian(scene.Challenge.Participant(1).Span.Slice(0xa4, 4), 2);
         BinaryPrimitives.WriteUInt32LittleEndian(scene.Challenge.Participant(1).Span.Slice(0xa8, 4), 5);
         BinaryPrimitives.WriteUInt32LittleEndian(scene.Challenge.Participant(1).Span.Slice(4, 4), 0x111);
+        // 참가자의 Core 바이트 10개를 구별되는 값으로 채운다.
         for (int index = 0; index < 10; index++)
         {
             scene.Challenge.Participant(1).Span[0x54 + index] = (byte)(index + 1);

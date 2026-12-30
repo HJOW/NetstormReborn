@@ -1,6 +1,7 @@
 // Mana.cpp의 실제 공급원 수집·요구 문자 대응·배치 허용값을 단일 월드에 적용한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawEnergySupplyLimits, EnergySupplyState, EnergySupplyReads 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 004fcb80의 push1e로 생성되는 실제 lastSource 용량이다.
@@ -109,6 +110,7 @@ public sealed class RawEnergySupply
     /// <returns>연결된 +a0 주소다.</returns>
     public static uint EnergyProviderEntry(uint vtable)
     {
+        // 현재 VT에 해당하는 에너지 공급 함수 주소를 찾는다.
         foreach (uint[] entry in ProviderEntries) if (entry[0] == vtable) return entry[1];
         throw new InvalidOperationException("에너지공급의현재가상표미복원");
     }
@@ -167,7 +169,7 @@ public sealed class RawEnergySupply
     /// <param name="state">공급 판정의 현재 원문 전역이다.</param>
     /// <param name="hooks">TYPE 문자열/검증한 가상 진입점의 실제 조회다.</param>
     /// <param name="reads">이미 Session이 소유한 현재 전역 조회다.</param>
-    /// <remarks>2026-11-26 1.054에서 SL-3a 전체 EnergySupply용으로 추가했다. 근거: cpppj o/RawEnergySupply.h·cpp다. 선택 목록·동맹·반경의 세션 결선은 같은 단위에서 잇는다.</remarks>
+    /// <remarks>2026-11-26 1.054에서 SL-3a 전체 EnergySupply용으로 추가했다. 근거: cpppj o/RawEnergySupply.h·cpp다.</remarks>
     public RawEnergySupply(RawSidPool pool, IReadOnlyList<OriginalTypeRecord> types, RawPostPopList providers,
         RawPostPopList selected, IReadOnlyList<uint> alliances, int mapLimit,
         EnergySupplyState state, EnergySupplyHooks hooks, EnergySupplyReads? reads = null)
@@ -247,6 +249,7 @@ public sealed class RawEnergySupply
         _reads.LifetimeCheck?.Invoke();
         float[] bounds = Bounds(type, x, y);
         float centerX = (float)(((double)bounds[0] + bounds[2]) * 0.5), centerY = (float)(((double)bounds[1] + bounds[3]) * 0.5);
+        // 45도 방향 성분을 구할 때 곱하는 1/√2 값이다.
         const float diagonal = 0.7071067690849304f;
         float size = (float)((double)(bounds[2] - bounds[0]) * diagonal); float square = size * size;
         uint flags = Type(type).Flags2; uint[] counts = new uint[8]; _selected.Count = 0;
@@ -349,6 +352,7 @@ public sealed class RawEnergySupply
         _reads.LifetimeCheck?.Invoke();
         if (unchecked((int)_selected.Count) <= 0) return 0;
         Span<uint> entries = _selected.Storage;
+        // 선택 목록에서 0이 아닌 첫 항목을 꺼내고 그 자리를 비운다.
         for (uint index = 0; index < _selected.Count; index++)
         {
             ref uint value = ref entries[(int)index];
@@ -366,6 +370,7 @@ public sealed class RawEnergySupply
         _reads.LifetimeCheck?.Invoke();
         ArgumentNullException.ThrowIfNull(demand);
         uint[] kept = new uint[RawEnergySupplyLimits.SortKept]; int keptCount = 0;
+        // 정렬 중 발견한 이상 상태를 진단 장치에 알린다.
         void Report(EnergySortDiagnostic diagnostic)
         {
             if (_hooks.SortDiagnostic is null) throw new InvalidOperationException("에너지정렬원본진단");

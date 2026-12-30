@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 HelpTextRun, HelpDocument, HelpNavigation 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>도움말의 본문 조각. 링크·삽화와 색을 유지하며 중첩 굵은 태그는 Bold로 별도 보존한다.</summary>

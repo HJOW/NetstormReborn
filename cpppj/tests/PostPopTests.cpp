@@ -16,6 +16,7 @@
 #include <stdexcept>
 
 using namespace netstorm;
+// 이 파일 안에서만 쓰는 도우미다: Sink.
 namespace {
 // client SID 영역의 원본 경계를 포함하는 최소 검증 풀 크기다. 작은 임의 풀은 SidPool 계약상 유효하지 않다.
 constexpr std::uint32_t kBridgePoolCapacity=24000;

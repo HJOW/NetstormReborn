@@ -4,7 +4,9 @@
 #include <limits>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GameAssets 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Equal.
 namespace {
 // 사용자 입력 이름을 원본 ASCII 식별자 규칙으로 비교한다.
 bool Equal(std::string_view left, std::string_view right) {

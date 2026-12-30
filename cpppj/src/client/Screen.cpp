@@ -29,6 +29,7 @@
 #include <windows.h>
 #include <dwmapi.h>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 Screen 형식이 있다.
 namespace netstorm::client {
 // 두 배 출력 시간을 잴 때 쓰는 시각이다.
 using EnhancedClock=std::chrono::steady_clock;
@@ -42,6 +43,7 @@ struct Screen::FrameOutputState {
     std::array<std::uint64_t,3> counts{}; // 원본 준비·중간 표시·현재 표시의 호출 횟수다.
     std::chrono::steady_clock::time_point immediateSource{}; // 루프 밖 타이틀/팔레트 출력의 직전 실제 시각이다.
 };
+// 이 파일 안에서만 쓰는 도우미다: DibHeader.
 namespace {
 // 원본 표면의 복사 방식 기본값(+0x7c = 0xcc0020, SRCCOPY).
 constexpr DWORD kCopyRasterOperation = SRCCOPY;
@@ -107,11 +109,11 @@ std::uint32_t FindPaletteColor(std::span<const std::uint32_t,256> logical,std::i
 // 원본 004a13d0. 원본은 맞지 않는 조건마다 "Illegal screen mode: …" 로그를 남기고 개수를 센다.
 bool ScreenModeIsLegal(std::uint32_t flags, bool directDrawInstalled) {
     int problems = 0;
-    if (!directDrawInstalled && (flags & ScreenMode::kFullScreen) != 0) ++problems;                        // DirectDraw without being installed
-    if ((flags & ScreenMode::kFlipping) != 0 && (flags & ScreenMode::kFullScreen) == 0) ++problems;       // flipping without DirectDraw
-    if ((flags & ScreenMode::kParallax) != 0 && (flags & ScreenMode::kClouds) == 0) ++problems;           // parallax without clouds
-    if ((flags & ScreenMode::kAnimating) != 0 && (flags & ScreenMode::kClouds) == 0) ++problems;          // animating without clouds
-    if ((flags & (ScreenMode::kFullScreen | ScreenMode::kBackBufferDib)) == 0) ++problems;                // no DirectDraw and no DIB
+    if (!directDrawInstalled && (flags & ScreenMode::kFullScreen) != 0) ++problems;                        // 설치되지 않은 DirectDraw를 요청
+    if ((flags & ScreenMode::kFlipping) != 0 && (flags & ScreenMode::kFullScreen) == 0) ++problems;       // DirectDraw 없이 플리핑
+    if ((flags & ScreenMode::kParallax) != 0 && (flags & ScreenMode::kClouds) == 0) ++problems;           // 구름 없이 시차 효과
+    if ((flags & ScreenMode::kAnimating) != 0 && (flags & ScreenMode::kClouds) == 0) ++problems;          // 구름 없이 애니메이션
+    if ((flags & (ScreenMode::kFullScreen | ScreenMode::kBackBufferDib)) == 0) ++problems;                // DirectDraw도 DIB도 없음
     return problems == 0;
 }
 // 네 좌표를 각각 경계 안으로 넣는다.

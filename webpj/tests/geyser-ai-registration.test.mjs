@@ -28,6 +28,7 @@ function throws(action) {
 // 같은 저장소를 참조하는 등록 객체에 현재 입력 AI 포인터들을 배치한다(원본 Player0..8 의 실제 AI 필드만 초기화, padding 은 A5). (2026-11-08 WB04-E78)
 function preparePlayers(players, input) {
     players.fill(0xa5);
+    // 9명 플레이어의 AI 칸을 모두 0으로 지운다.
     for (let owner = 0; owner < 9; owner += 1) put(players, owner * STRIDE + AI, 0);
     put(players, AI, input[2]);
     if (input[3]) {

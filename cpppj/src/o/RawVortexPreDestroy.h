@@ -2,6 +2,7 @@
 #pragma once
 #include "o/SquidPostPop.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 VortexPreDestroyHooks, RawVortexPreDestroy 형식이 있다.
 namespace netstorm::o {
 // 같은 원본 신전/섬/지역/공통 Damageable의 실제 소비자다.
 struct VortexPreDestroyHooks {

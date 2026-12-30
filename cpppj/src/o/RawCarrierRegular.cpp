@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCarrierRegular 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Need 등.
 namespace {
 constexpr std::array<std::uint32_t,6> kCarrierRegularVtables{0x503d80U,0x503e50U,0x503f20U,0x503ff0U,0x5040c0U,0x50e568U}; // 보호 PE의 실제+5c=42a750 여섯 VT다.
 // 비정렬 원문 WORD/DWORD만 낮은 바이트부터 합친다.

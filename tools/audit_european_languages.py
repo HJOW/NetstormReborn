@@ -27,6 +27,7 @@ def main():
         provenance = json.loads((ROOT / 'assets/lang' / language / 'provenance.json').read_text(encoding='utf-8'))
         hashes = {item['file']: item['sha256'] for item in provenance['files']}
         assert len(files) == 43, language
+        # 언어 파일마다 명령 구조, 인코딩 가능 여부, 출처 해시를 확인한다.
         for path in files:
             body = path.read_text(encoding='utf-8-sig')
             assert signatures(body, path.stem) == signatures(english[path.stem], path.stem), str(path)

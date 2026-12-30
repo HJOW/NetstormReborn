@@ -120,6 +120,7 @@ def main():
     protected = [ROOT / "AGENTS.md", ROOT / "originals", ROOT / "originalCD", package_root]  # 원본·설치본과 실제 사용자 저장소를 분리한다.
     before = hashes(protected)
     results = []  # 실패해도 이후 예제를 수행하며 각 최초 결과를 남긴다.
+    # moddev 예제를 하나씩 실제 설치본에서 실행해 결과를 모은다.
     for index, example in enumerate(sorted((ROOT / "moddev/examples").glob("*.nsmod.json"))):
         if args.example and example.name != args.example + ".nsmod.json":
             continue

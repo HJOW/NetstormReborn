@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <unordered_set>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ObjectCollection 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Read.
 namespace {
 // 타입의 abstract/그림자와 walker 분류 비트, 월드 경계 여유 및 그림자 표시 y 보정이다.
 constexpr std::uint32_t kAbstract=0x400000,kShadow=0x40000,kWalker=0x10000;

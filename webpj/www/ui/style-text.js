@@ -136,6 +136,7 @@ function cutAtNul(text) {
 // 대괄호 명령 안쪽 문자열에서 공백(스페이스)만 건너뛴다. 원본 정규식의 ' *' 이다. (2026-10-28 WB03-D)
 function skipSpaces(text, position) {
     let at = position;
+    // 공백이 아닌 첫 글자까지 위치를 옮긴다.
     while (at < text.length && text[at] === ' ') at += 1;
     return at;
 }
@@ -148,6 +149,7 @@ function isTokenChar(char) {
 // 토큰의 가장 긴 끝 위치를 찾는다. (2026-10-28 WB03-D)
 function tokenEnd(text, position) {
     let at = position;
+    // 토큰에 넣을 수 있는 글자가 이어지는 끝 위치를 찾는다.
     while (at < text.length && isTokenChar(text[at])) at += 1;
     return at;
 }
@@ -177,6 +179,7 @@ function matchBracket(text, command) {
         const begin = skipSpaces(text, mark + 1);
         if (command === 'T') {
             let end = begin;
+            // 숫자가 이어지는 구간의 끝을 찾는다.
             while (end < text.length && text[end] >= '0' && text[end] <= '9') end += 1;
             if (end > begin) return { first: text.slice(begin, end), second: '' };
         } else if (command === 'I' || command === 'E' || command === 'W') {

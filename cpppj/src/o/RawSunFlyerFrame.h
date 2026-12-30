@@ -3,6 +3,7 @@
 #include "o/RawFlyerProcess.h"
 #include "o/SquidDisplay.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SunFlyerFrameType, SunFlyerFrameGlobals, SunFlyerFrameHooks 등 형식이 있다.
 namespace netstorm::o {
 // 실제 폭탄 TYPE의 세 프레임 필드와 소리 토큰이다. B 끝은 원본+174 값 그대로다.
 struct SunFlyerFrameType {

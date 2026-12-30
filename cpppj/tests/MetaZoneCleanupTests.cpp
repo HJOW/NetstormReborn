@@ -10,6 +10,7 @@
 #include <string_view>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: MetaStop, MetaDevice.
 namespace {
 using namespace netstorm::o;
 // 원시 TSV·입력 칼럼을 빈 칸까지 같은 순서로 읽는다.

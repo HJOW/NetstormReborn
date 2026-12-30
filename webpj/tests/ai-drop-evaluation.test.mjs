@@ -20,7 +20,9 @@ function throws(action) {
     return false;
 }
 
+// 값을 float32 정밀도로 바꾸는 Math.fround의 짧은 이름이다.
 const F = Math.fround;
+// 좌표 평가 시험의 입력으로 쓰는 float32 정밀도의 기준점이다.
 const P = { x: F(20.25), y: F(30.75) };
 
 // 같은 본체/실제 부족 좌표 backing/실제 표적 평가를 연결한 명시 입력 장면이다. (2026-11-09 WB04-E173)

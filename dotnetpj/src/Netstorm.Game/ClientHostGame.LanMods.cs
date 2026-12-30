@@ -5,6 +5,7 @@ using Netstorm.Net;
 // 근거: cpppj src/client/UberLan.inc·UberGump.cpp의 modLanBattle_ 처리다. 2026-12-25 DN 2.457(MOD-5b2·5b3)에서 추가했다.
 namespace Netstorm.Client.Host;
 
+/// <summary>게임 창을 담당하는 부분 클래스다.</summary>
 public sealed partial class ClientHostGame
 {
     /// <summary>대기실을 열 때 고정한 모드다. 모드를 쓸 수 없는 실행이면 null이다.</summary>

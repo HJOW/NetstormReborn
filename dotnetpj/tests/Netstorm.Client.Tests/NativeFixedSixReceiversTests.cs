@@ -4,27 +4,33 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 NativeFixedSixReceiversTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // H-1f1b21b2 여섯 수신의 라우팅과 원문 분기를 검사한다. 2026-12-02 H-1f1b21b2에서 추가됐다.
 public sealed class NativeFixedSixReceiversTests
 {
+    /// <summary>게임 전역 상태와 그것을 공유하는 표면 저장소를 만든다.</summary>
     private static (ClientGameplayGlobals Game, RawSurfaceStorage Storage) Scene()
     {
         var game = new ClientGameplayGlobals();
         return (game, new RawSurfaceStorage(OriginalEdition.Patch1078, game.Authority, game.GameAux));
     }
 
+    /// <summary>원본 타입 개수만큼 빈 타입 레코드 목록을 만든다.</summary>
     private static List<OriginalTypeRecord> Types188() => Enumerable.Range(0, OriginalConstructors.TypeCount).Select(_ => new OriginalTypeRecord()).ToList();
 
+    /// <summary>공유 전역 상태와 객체 풀을 쓰는 시험 세션을 만든다.</summary>
     private static HostSession Session(ClientGameplayGlobals game, RawSurfaceStorage storage, int capacity = 256)
     {
         return new HostSession(new Kernel(), new GameRandom(1), new CrtRandom(2), poolCapacity: capacity, sharedGameplay: game, pool: storage.Pool);
     }
 
+    /// <summary>객체 슬롯의 지정 오프셋에 값을 리틀 엔디언으로 width바이트 쓴다.</summary>
     private static void WriteSlot(RawSidPool pool, int sid, int offset, uint value, int width = 4)
     {
         Span<byte> raw = pool.AllocatedBytes(sid);
+        // 값의 낮은 바이트부터 width바이트를 차례로 쓴다.
         for (int i = 0; i < width; ++i) raw[offset + i] = (byte)(value >> (i * 8));
     }
 

@@ -4,6 +4,7 @@
 #include "o/RawConstructionProcess.h"
 #include "o/RawSquidFinder.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructionArrivalState, ConstructionArrivalHooks, RawConstructionArrival 형식이 있다.
 namespace netstorm::o {
 // 도착 판정 뒤에도 현재 값을 읽는 원본 전역이다. PathProcess의 시각/단계 상태와 구별한다.
 struct ConstructionArrivalState {

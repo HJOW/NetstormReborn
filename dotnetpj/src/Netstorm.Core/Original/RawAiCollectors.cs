@@ -1,6 +1,7 @@
 // 원본 공통 AI의 수집자 확보00415a10과 자기 영역 후보 배치00415920을 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiCollectorsGlobals, AiCollectorsHooks, RawAiCollectors 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 수집자 모듈을 담는 네임스페이스다. 2026-11-19 0.655에서 R4-5 AI 수집용으로 추가했다.

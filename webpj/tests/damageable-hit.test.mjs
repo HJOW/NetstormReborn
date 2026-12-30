@@ -52,6 +52,7 @@ function doubleBytes(value) {
 
 // 같은 raw/레벨/장부/HP/경고와 명시 하위 경계를 갖는 독립 장면이다(cpppj HitScene). (2026-11-09 WB04-E210)
 class HitScene {
+    // 일반 자산 피격 시험용 풀·장부·HP 상태를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.types = [];
@@ -236,6 +237,7 @@ test('DamageableHit: 계약 — 섬+다리 genus(6) 지면의 섬 번호는 +8 W
     // 경고 마감 0 과 실제 시각 5 초에서 주 섬 번호가 −1 이면 경고하고 0 이면 하지 않는다(지면 WORD 는 0).
     const fiveBits = new DataView(new ArrayBuffer(8));
     fiveBits.setFloat64(0, 5, true);
+    // 저장값 부호와 경고 여부의 두 조합을 차례로 재현한다.
     for (const [primary, warned] of [['-1', true], ['0', false]]) {
         const scene = new HitScene();
         const row = [...rows[0]];

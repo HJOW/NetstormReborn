@@ -10,6 +10,7 @@ function finder(candidates, options = {}) {
     const log = []; let index = 0;
     const hooks = { project: (x, y) => { log.push(['project', x, y]); return [x * 2, y * 2]; }, begin: (point) => { log.push(['begin', point]); index = 0; return candidates[index++] ?? 0; },
         trace: (token) => { log.push(['trace', token]); options.onTrace?.(token); }, next: () => { log.push(['next']); return candidates[index++] ?? 0; } };
+    // omit에 적힌 장치를 지워 미연결 상황을 만든다.
     for (const key of options.omit ?? []) delete hooks[key]; return { log, hooks };
 }
 
@@ -31,6 +32,7 @@ test('traceSpecialPointer: 가상 70 이 현재 finder 를 바꿔도 보관한 �
 
 // TYPE 레코드(flags1/maxHitPoints)와 전역(checking/quarter/priest/dais)을 가진 현재 표다.
 const record = (maxHitPoints, flags1 = 0x10) => ({ flags1, maxHitPoints });
+// 지정 값(기본 0)을 돌려주는 전역 getter 묶음을 만든다.
 const globalsOf = (values = {}) => ({ checking: () => values.checking ?? 0, quarter: () => values.quarter ?? 0, priest: () => values.priest ?? 0, dais: () => values.dais ?? 0 });
 
 test('makeCurrentTypeHitPoints: 번호의 TYPE 최대 HP 를 반환하고 사제 TYPE 이고 1/4 HP 전역이면 0 방향 절삭한 1/4 이다', () => {

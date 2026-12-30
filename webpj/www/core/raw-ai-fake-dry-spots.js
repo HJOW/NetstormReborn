@@ -32,6 +32,7 @@ function read(raw, at) {
 // 지정 DWORD 의 네 바이트만 기록한다(주변 미정 바이트 보존). (2026-11-09 WB04-E172)
 function put(raw, at, value) {
     if (at < 0 || at > raw.length || raw.length - at < 4) throw new RangeError('AI 가짜좌표 DWORD 쓰기 범위');
+    // value 의 4바이트를 낮은 자리부터 raw 의 at 위치에 쓴다.
     for (let index = 0; index < 4; index += 1) raw[at + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -50,6 +51,7 @@ function floatBits(value) {
     view.setFloat32(0, value, true);
     return view.getUint32(0, true);
 }
+// 32비트 비트 패턴을 단정도 float 값으로 바꿔 돌려준다.
 function bitsFloat(bits) {
     const view = new DataView(new ArrayBuffer(4));
     view.setUint32(0, bits >>> 0, true);
@@ -64,15 +66,20 @@ function need(hook) {
 
 // 가짜 부족 좌표 갱신기이다. 실제 본체/목록만 읽고 선택된 하위 뒤 현재 필드를 다시 조회한다. (2026-11-09 WB04-E172)
 export class RawAiFakeDrySpots {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 생성 중 지도 탐색이나 목록 효과를 수행하지 않는다. (2026-11-09 WB04-E172)
     constructor(memory, pool, globals, hooks) {
         if (!memory || typeof memory.bytes !== 'function') throw new TypeError('AI 가짜좌표 본체 소유자 누락');
         if (pool?.edition !== 'patch1078') throw new TypeError('AI 가짜좌표의 같은 PATCH 풀 누락');
+        // 마나 반경·지도 한계·디버그 전역 조회기가 모두 있는지 확인한다.
         for (const name of ['manaRadius', 'mapLimit', 'debug']) {
             if (typeof globals?.[name] !== 'function') throw new TypeError(`AI 가짜좌표 현재 전역 조회기 누락: ${name}`);
         }

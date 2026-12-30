@@ -29,6 +29,7 @@ function scene({ titleWidth = 140, omit = [], screen = [640, 480], accepts = 1, 
         baseHandle: (token, event, first, second) => { calls.push(['baseHandle', token, event, first, second]); return 7; },
         translate: (text) => { calls.push(['translate', text]); return text; },
     };
+    // 지정한 장치를 훅에서 빼 미연결 상황을 만든다.
     for (const name of omit) delete hooks[name];
     return { dialog: new ChatFormatDialog(state, hooks), calls, nodes, hooks, state };
 }
@@ -49,6 +50,7 @@ test('서식 창 Front: 가로 표시는 입력창을 붙이기 전, 제목은 f
 });
 
 test('서식 창: 원문 필드·글자 제한·초기 문자열·입력창 크기', () => {
+    // Back·Front 서식 창의 원문 필드와 글자 제한이 각각 맞는지 확인한다.
     for (const front of [false, true]) {
         const { dialog, calls, nodes } = scene(); const token = dialog.show(front, 'hello ~g'), root = nodes.get(token), entry = nodes.get(root.entry);
         assert.equal(root.vtable, front ? CHAT_FORMAT_FRONT_VTABLE : CHAT_FORMAT_BACK_VTABLE); assert.equal(CHAT_FORMAT_BACK_VTABLE, 0x517dd0); assert.equal(CHAT_FORMAT_FRONT_VTABLE, 0x517e38);
@@ -94,6 +96,7 @@ test('서식 창: OK·Enter 확정은 accept 가 참일 때만 닫고 Cancel 은
 });
 
 test('서식 창: 실제 장치가 없으면 그 자리에서 거부한다', () => {
+    // 필수 장치를 하나씩 없애고 서식 창 열기가 거부되는지 확인한다.
     for (const name of ['horizontal', 'textEntry', 'attach', 'title', 'fitTitle']) assert.throws(() => scene({ omit: [name] }).dialog.show(false, ''), /미연결|not a function/u, name);
 });
 

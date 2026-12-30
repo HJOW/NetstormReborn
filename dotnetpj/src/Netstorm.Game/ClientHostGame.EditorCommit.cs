@@ -2,6 +2,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ClientHostGame 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // State 공통 확정과 Editor 수신 등록의 제품 Game 부모다. 2026-12-02 H-1f1c2에서 추가됐다.

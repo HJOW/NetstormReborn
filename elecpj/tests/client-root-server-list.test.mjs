@@ -34,6 +34,7 @@ test('실제 preload/현재 Client 파일명 고리·NUL/LF·상위BYTE 왕복�
 });
 
 test('출처/연산/경로/비BYTE/크기 거부는 파일 장치 선택 전에 실패하고 실제 읽기 오류는 fallback으로 숨기지 않는다',(t)=>{
+    // 거부해야 할 서버 목록 요청들을 하나씩 보내 확인한다.
     const s=fixture(t);let selections=0;const file=new ClientRootServerListFile(s.user,s.data),handler=makeClientRootServerListHandler({getFile:()=>{selections++;return file;},isTrustedSender:(event)=>event.trusted});for(const [trusted,args] of [[false,[{op:'load'}]],[true,[]],[true,[{op:'read',path:'x'}]],[true,[{op:'load',path:'x'}]],[true,[{op:'save',rows:['가']}]], [true,[{op:'save',rows:['x'.repeat(MAX_ROOT_SERVER_BYTES)]}]]]){const event={trusted};handler(event,...args);assert.equal(event.returnValue.ok,false);}assert.equal(selections,0);assert.equal(fs.existsSync(s.user),false);const error=Object.assign(new Error('실제 권한 거부'),{code:'EACCES'}),broken=new ClientRootServerListFile(s.user,s.data,{io:{...fs,lstatSync:(name)=>{if(name===s.saved)throw error;return fs.lstatSync(name);}}});assert.throws(()=>broken.load(),(value)=>value===error);const p=preload(makeClientRootServerListHandler({getFile:()=>broken,isTrustedSender:()=>true}));assert.throws(()=>p.host.rootServers.load(),/실제 권한 거부/u);
 });
 

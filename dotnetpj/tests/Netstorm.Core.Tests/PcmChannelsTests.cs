@@ -1,6 +1,7 @@
 using Netstorm.Core.Audio;
 using Netstorm.Core.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 PcmChannelsTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>실제 스테레오 교환과 옵션 저장 호환성을 검증한다.</summary>

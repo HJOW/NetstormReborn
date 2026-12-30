@@ -7,6 +7,7 @@
 #include <stdexcept>
 #include <string_view>
 namespace netstorm::client { // 독립 검사에서만 시각 호출 위치를 고정한다.
+// 시각 호출 횟수를 17로 고정해 돌려주는 시험용 정의이다.
 std::uint64_t PeekObservedTimeCalls() { return 17; }
 }
 // 반환 바이트를 표준 출력에 남겨 정상 종료 뒤 관측 파일과 비교한다.

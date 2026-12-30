@@ -15,22 +15,32 @@ import { selectPriestByKey, selectNextMovingUnit } from '../www/core/selection-s
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E22)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 건설 위치 이력 키의 원본 관측 행이다.
 const historyRows = fixture('construction-history-key-x86.tsv');
+// 최근 손실 위치 키의 원본 관측 행이다.
 const lostRows = fixture('lost-position-key-x86.tsv');
+// 사제 선택 키의 원본 관측 행이다.
 const priestRows = fixture('priest-selection-shortcut-x86.tsv');
+// 다음 이동 유닛 선택의 원본 관측 행이다.
 const nextRows = fixture('next-unit-selection-x86.tsv');
+// 10진 문자열을 부호 없는 32비트 수로 바꾼다.
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 바이트 배열을 16진 문자열로 바꿔 돌려준다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// float 값을 원시 비트 정수로 바꾼다.
 const bits = (value) => floatToBits(value);
 
 // 원문 40 BYTE hex 로 다섯 좌표를 원시 비트 그대로 준비하고 되돌린다. (2026-11-08 WB04-E22)
 function readHistoryPoints(history, text) {
     assert.equal(text.length, 80);
     const bytes = Uint8Array.from(Buffer.from(text, 'hex'));
+    // 40바이트 입력에서 좌표 다섯 쌍을 이력에 읽어 들인다.
     for (let index = 0; index < 5; index += 1) history.points[index] = { x: bitsToFloat(get(bytes, index * 8)), y: bitsToFloat(get(bytes, index * 8 + 4)) };
 }
+// 이력의 좌표 다섯 쌍을 40바이트 16진 문자열로 만든다.
 function historyPoints(history) {
     const bytes = new Uint8Array(40);
+    // 좌표 다섯 쌍의 x·y 비트를 차례로 버퍼에 쓴다.
     for (let index = 0; index < 5; index += 1) { put(bytes, index * 8, bits(history.points[index].x)); put(bytes, index * 8 + 4, bits(history.points[index].y)); }
     return hex(bytes);
 }
@@ -38,6 +48,7 @@ function historyPoints(history) {
 // 같은 형식의 전체 입력을 방문하며 제품 함수 안에 기대 결과를 복제하지 않는다.
 test('건설 위치 Tab 키: 원본10.78 511행(초기화 3 + Tab 508, 전체 40 BYTE 이력·순번·호출)', { skip: !historyRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 관측 511행의 초기화와 Tab 입력을 재생해 이력을 대조한다.
     for (const row of historyRows) {
         assert.equal(row.length, 16);
         const history = createConstructionHistory();
@@ -73,6 +84,7 @@ test('건설 위치 Tab 키: 지연 관문과 첫 칸 복귀의 부분 효과', 
     const history = createConstructionHistory();
     history.index = 0xffffffff;
     const cells = () => 256;
+    // 뗌·명령·다른 키 코드는 처리하지 않는지 확인한다.
     for (const code of [(InputCode.release | 9) >>> 0, (InputCode.command | 9) >>> 0, 0x90000, 0x43]) assert.equal(dispatchConstructionHistoryKey({ code, x: 0, y: 0 }, history, cells, {}), false);
     assert.equal(dispatchConstructionHistoryKey({ code: 9, x: 0, y: 0 }, history, cells, { paused: () => true }), true);
     assert.equal(history.index, 0xffffffff);
@@ -91,6 +103,7 @@ test('손실 위치 U 키: 원본10.78 1022행(모달·정지·두 축 경계·�
     let modalRows = 0;
     let otherRows = 0;
     let outsideRows = 0;
+    // 손실 위치 키 관측 행을 원시 비트 그대로 재생해 대조한다.
     for (const row of lostRows) {
         assert.equal(row.length, 18);
         const event = number(row[0]);
@@ -135,6 +148,7 @@ test('손실 위치 U 키: 현재 참조와 지연 경계', () => {
     let x = -10000;
     let y = -10000;
     let cells = 1;
+    // 손실 위치 키가 아닌 사건은 처리하지 않는지 확인한다.
     for (const event of [(InputCode.release | 0x55) >>> 0, (InputCode.command | 0x55) >>> 0, 0x550000, 0x56]) assert.equal(dispatchLostPositionKey({ code: event, x: 0, y: 0 }, () => x, () => y, () => cells, {}), false);
     assert.throws(() => dispatchLostPositionKey({ code: 0x55, x: 0, y: 0 }, () => x, () => y, () => cells, {}), /정지 판정 미연결/);
     let calls = 0;
@@ -148,6 +162,7 @@ test('손실 위치 U 키: 현재 참조와 지연 경계', () => {
 // 조회 전 기본 선택 캡처·후속 현재 카운터/owner 읽기를 포함해 원문 220개 입력을 대조한다.
 test('사제 선택 P/R 키: 원본10.78 220행(조회 전 캡처·장기 카운터·일반 큐)', { skip: !priestRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 사제 선택 관측 220행을 재생해 결과를 대조한다.
     for (const fields of priestRows) {
         assert.equal(fields.length, 3);
         const row = fields[0].split(',').map(number);
@@ -200,6 +215,7 @@ test('다음 유닛 N 키: 원본10.78 410행(첫 선택·가운데·정지·후
     const pool = new SidPool(24000, { server: true });
     const types = Array.from({ length: 188 }, () => ({ flags2: 0 }));
     let count = 0;
+    // 다음 이동 유닛 선택 관측 행을 하나씩 재생한다.
     for (const fields of nextRows) {
         assert.equal(fields.length, 3);
         const row = fields[0].split(',').map(number);
@@ -232,6 +248,7 @@ test('다음 유닛 N 키: 원본10.78 410행(첫 선택·가운데·정지·후
         };
         selectNextMovingUnit(pool, types, scene, row[1], hooks);
         const current = [scene.selected, scene.local];
+        // SID 0..7 의 상태 바이트와 타입 flags2 를 결과에 모은다.
         for (let sid = 0; sid < 8; sid += 1) { current.push(pool.slot(sid)[11]); current.push(types[100 + sid].flags2); }
         const expected = fields[2].split(',').map(number);
         assert.equal(trace.join(';') || '-', fields[1], `행 ${count} 호출 ${fields[0]}`);

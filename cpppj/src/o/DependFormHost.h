@@ -3,6 +3,7 @@
 #include "o/SquidForms.h"
 #include "o/RawSquidDestroy.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DependFormPair, DependFormHost 형식이 있다.
 namespace netstorm::o {
 class SquidFactory; // 실제 World의 공통 생성/현재 생성자 표를 짧게 빌리는 전방 선언이다.
 // watched 부모가 삭제될 때 watcher 부모의 가상 +0x34(watched,form)를 호출하는 경계다.
@@ -34,6 +35,7 @@ public:
     SquidDestroyHooks Hooks() const;
     // 실제 감시 클래스 VT 판정과 공유 풀 조회를 연결기/진단에 제공한다. free는 별도로 확인한다.
     bool IsDependForm(Sid form) const;
+    // 감시 Form 처리에 사용하는 SID 풀을 돌려준다.
     const SidPool& Pool() const;
 private:
     std::function<void(Sid,std::uint32_t)> virtualDestroy_; // Native 상대 삭제는 현재 클래스의 가상+10을 다시 선택하며 독립 typed 계약은 기존 검사/삭제를 유지한다.
@@ -47,6 +49,7 @@ private:
     void Form(Sid form) const;
     // getter/store 폭을 WORD로 제한하여 다른 payload를 보존한다.
     Sid Word(Sid sid,std::size_t offset) const;
+    // 객체 슬롯의 offset 위치에 SID 16비트 값만 써서 다른 payload를 보존한다.
     void Put(Sid sid,std::size_t offset,Sid value) const;
     // watcher/watched 유효 번호와 원본의 금지 타입·같은 객체 조건을 확인한다.
     void Parents(Sid watcher,Sid watched) const;

@@ -3,6 +3,7 @@
 #include "o/SquidOwner.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestOwnerState, PriestOwnerHooks, RawPriestOwner 형식이 있다.
 namespace netstorm::o {
 // 실제 priest 타입과 가상 표 기록값이다. 주소를 호스트에서 역참조하지 않는다.
 inline constexpr std::uint32_t kPriestType=158,kPatchPriestVtable=0x0050f210,kCdPriestVtable=0x005003e0;

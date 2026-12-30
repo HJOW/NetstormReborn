@@ -18,6 +18,7 @@ import { ModGameHost } from '../../webpj/www/modding/mod-game-host.js';
 import { ModManager } from '../../webpj/www/modding/mod-manager.js';
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
+// CommonJS 모듈인 LAN 소켓 세션, 저장 상태 파일, acorn 파서를 불러온다.
 const require = createRequire(import.meta.url), { LanSocketSession } = require('../main/lan-socket-session.js'), { SavedStateFile } = require('../main/saved-state-file.js'), { parse } = require('../../webpj/node_modules/acorn');
 // Node MessageChannel 사건의 data만 Electron과 같은 외형으로 전달한다.
 function mainPort(port) { const listeners = new Map(); return { on: (name, fn) => { const wrapped = name === 'message' ? (data) => fn({ data }) : fn; listeners.set(fn, wrapped); port.on(name, wrapped); }, off: (name, fn) => port.off(name, listeners.get(fn)), start: () => port.start(), postMessage: (value) => port.postMessage(value), close: () => port.close() }; }
@@ -39,6 +40,7 @@ function scene(t, subscriber = 12345) {
     const listeners = new Map(), view = { crypto: globalThis.crypto, location: { origin: 'netstorm-app://game' }, addEventListener: (name, listener) => { if (!listeners.has(name)) listeners.set(name, new Set()); listeners.get(name).add(listener); }, removeEventListener: (name, listener) => listeners.get(name)?.delete(listener), requestAnimationFrame: (callback) => setImmediate(() => callback(performance.now())) };
     app._root.ownerDocument.defaultView = view;
     Object.assign(app._layout, { left: 0, top: 0, cssWidth: 1280, cssHeight: 720 });
+    // 게임이 LAN 포트를 열면 MessageChannel과 메인 세션을 잇는 대역을 설치한다.
     host.lan.open = async token => { const { port1, port2 } = new MessageChannel(); sessions.push(new LanSocketSession(mainPort(port1))); for (const listener of listeners.get('message') ?? []) listener({ source: view, origin: view.location.origin, data: { type: 'netstorm:lan-port', token }, ports: [port2] }); };
     finish = async () => { await Promise.all(sessions.map(session => session.dispose())); };
     app._gameData.set('startupStateCheck', 0); app._gameData.set('registeredSubId', subscriber); app._gameData.set('newFort', 'Default'); app._gameData.set('handle', 'StateSix'); app._clientLocal.state().phase[0] = 3;
@@ -49,6 +51,7 @@ function scene(t, subscriber = 12345) {
 // 실제 메뉴 Connect 선택/Host/Start와 OS ACK를 통해 자동 Poll의 Promise를 받는다.
 async function startFromMenu(s) {
     const app = s.app; app._runScriptCommand({ name: 'Connect', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 입력'), app); s.poll(); acceptPlayerName(app, 'GeneralOwner');
+    // 로비 포트와 다른 게임 포트를 고를 때까지 다시 고른다.
     const lobbyPort = await chooseLobbyPort(); let gamePort; do { gamePort = await chooseLobbyPort(); } while (gamePort === lobbyPort);
     app._gameData.setInt('lanLobbyPort', lobbyPort); app._gameData.setInt('gameServerPort', gamePort); app._clientGameplay.gameServerPort().value = gamePort;
     app._runScriptCommand({ name: 'Connect', argument: '1' }); app._runCampaignInputFrame();
@@ -66,11 +69,13 @@ test('전투 저장 hooks는 Native 976바이트와 완료 기록을 함께 게�
         app._state = AppState.MAIN_MENU;
         await startFromMenu(s); app._gameData.setInt('minBattlePlayers', 1);
         app._clientInputQueue.pushCommand(0x020000f5, 0, 0); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 강제 시작'), app);
+        // 로컬 접속이 준비될 때까지 최대 400번 접속 상태와 타이머를 진행시킨다.
         for (let count = 0; count < 400 && !app._campaignWorld.session().localConnectionReady(); count += 1) { app._gameClock.captureFrame(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); await new Promise(resolve => setTimeout(resolve, 10)); }
         assert.equal(app._campaignWorld.session().localConnectionReady(), true);
         assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 완료'), app), true);
         const file = s.host.savedState.path();
         try { fs.rmSync(file); } catch { void 0; }
+        // 이전 실행에서 남은 복구 기록 파일들을 지운다.
         for (const suffix of ['.lan', '.lan.next', '.lan.prev']) try { fs.rmSync(file + suffix); } catch { void 0; }
         const local = app._clientLocal;
         local.reconnectSaveEnd().value = 0;
@@ -105,6 +110,7 @@ test('쓰기 실패는 pending 기록을 보존하고 완료 게시를 건너뛴
         app._state = AppState.MAIN_MENU;
         await startFromMenu(s); app._gameData.setInt('minBattlePlayers', 1);
         app._clientInputQueue.pushCommand(0x020000f5, 0, 0); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 강제 시작'), app);
+        // 로컬 접속이 준비될 때까지 최대 400번 접속 상태와 타이머를 진행시킨다.
         for (let count = 0; count < 400 && !app._campaignWorld.session().localConnectionReady(); count += 1) { app._gameClock.captureFrame(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); await new Promise(resolve => setTimeout(resolve, 10)); }
         assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 완료'), app), true);
         const file = s.host.savedState.path();

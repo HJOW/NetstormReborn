@@ -14,6 +14,7 @@ $target = Join-Path $fixtureRoot 'Install'
 if (-not (Test-Path -LiteralPath $target -PathType Container)) { throw '설치 복사본이 없습니다.' }
 # 링크를 통한 원본 ACL 변경을 막기 위해 하위 항목 전체를 확인한다.
 $entries = @(Get-Item -LiteralPath $target) + @(Get-ChildItem -LiteralPath $target -Force -Recurse)
+# 설치 복사본에 링크가 섞이지 않았는지 확인한다. 링크가 있으면 권한 변경이 밖으로 번질 수 있다.
 foreach ($entry in $entries) {
     if (($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw '설치 복사본에 링크가 있습니다.' }
 }

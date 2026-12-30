@@ -41,6 +41,7 @@ function need(hook) {
 // 현재 DWORD 프레임만 쓰며 이 대입에서는 표시 갱신을 추가하지 않는다(네 바이트 전체 대입). (2026-11-08 WB04-E109)
 function writeFrame(pool, sid, value) {
     const raw = pool.allocated(sid);
+    // sid 객체의 프레임 DWORD 를 4바이트로 나눠 쓴다.
     for (let index = 0; index < 4; index += 1) raw[FRAME_AT + index] = (value >>> (index * 8)) & 0xff;
 }
 

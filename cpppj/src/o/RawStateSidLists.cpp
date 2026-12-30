@@ -20,14 +20,17 @@ void RemoveStateSidList(SquidPostPopList& list,std::uint32_t sid) {
     }
     list.count-=removed;
 }
+// 목록 헤더를 등록 표의 첫 빈 칸에 넣는다.
 void RegisterStateSidList(std::span<std::uint32_t> headers,std::uint32_t header) {
     RequireRegistry(headers);
     for (std::size_t index=0;index<kStateSidRegistryCapacity;++index) { if (!headers[index]) { headers[index]=header;return; } } //첫 빈 칸에서 즉시 반환한다.
 }
+// 등록 표에서 해당 목록 헤더를 모두 지운다.
 void UnregisterStateSidList(std::span<std::uint32_t> headers,std::uint32_t header) {
     RequireRegistry(headers);
     for (std::size_t index=0;index<kStateSidRegistryCapacity;++index) { if (headers[index]==header) headers[index]=0; } //첫 일치에서 끝내지 않는다.
 }
+// 등록된 목록마다 개수를 초기화하는 함수를 부른다.
 void ResetRegisteredStateSidLists(std::span<const std::uint32_t> headers,const std::function<void(std::uint32_t)>& resetCount) {
     RequireRegistry(headers);
     for (std::size_t index=0;index<kStateSidRegistryCapacity;++index) { //앞선 실제 count store가 뒤 포인터를 바꾸면 다음 조회에 반영한다.

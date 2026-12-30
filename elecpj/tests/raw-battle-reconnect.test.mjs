@@ -7,6 +7,7 @@ import { reconnectBattle } from '../src/network/raw-battle-reconnect.js';
 function players(rows = {}) {
     const bytes = new Uint8Array(9 * 180);
     const view = new DataView(bytes.buffer);
+    // 소유자별 행의 subscriber, 플래그, 주소를 180바이트 간격 참가자 기록에 써 넣는다.
     for (const [ownerText, row] of Object.entries(rows)) {
         const owner = Number(ownerText);
         view.setUint32(owner * 180 + 0x2c, row.subscriber ?? 0, true);
@@ -19,6 +20,7 @@ function players(rows = {}) {
     }
     return bytes;
 }
+// 현재 이름과 이전 이름을 각각 64바이트 NUL 종료 버퍼로 만든다.
 function names(handle = 'handle', previous = 'previous') {
     const encode = (text) => { const bytes = new Uint8Array(64); const encoded = new TextEncoder().encode(text); bytes.set(encoded.subarray(0, 63)); return bytes; };
     return { handle: encode(handle), previousHandle: encode(previous) };

@@ -1,5 +1,6 @@
 using static Netstorm.Core.Original.RawStorageBytes;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TemplateSectionNameFormat, TemplateSectionNamesHooks, RawTemplateSectionNames 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>Terr 서식 한 줄(NUL 포함 출력)을 만든다(004a89c0, local256, "Terr%02d", index의 같은 출력). 반환 뒤 현재 전역 표를 다시 조회한다.</summary>

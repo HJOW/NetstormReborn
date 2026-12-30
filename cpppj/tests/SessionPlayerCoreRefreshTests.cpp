@@ -17,6 +17,7 @@
 #include <string>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: CoreRefreshSessionDevices.
 namespace {
 using namespace netstorm::o;
 using CameraViewWords=std::array<std::uint32_t,16>; // padding 없는 실제16DWORD 복사의 검사 관측형이다.

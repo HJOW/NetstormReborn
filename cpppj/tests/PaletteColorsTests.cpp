@@ -12,6 +12,7 @@
 #include <vector>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: ReferenceDc.
 namespace {
 // 검사 중 참조 메모리 DC를 소유한다. Screen보다 오래 살아 있어 선택 객체를 정상 해제하게 한다.
 struct ReferenceDc {

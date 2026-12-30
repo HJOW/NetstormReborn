@@ -181,6 +181,7 @@ class CleanupScene {
     checkSlots(expected, where) {
         const images = expected.split(';');
         assert.equal(images.length, 7, where);
+        // SID 5~11 슬롯의 앞 4바이트를 뺀 내용이 기대 이미지와 같은지 확인한다.
         for (let sid = 5; sid <= 11; sid += 1) {
             const actual = hex(this.pool.slot(sid));
             assert.ok(actual.length === images[sid - 5].length && actual.substring(8) === images[sid - 5].substring(8), `${where} 슬롯 ${sid}`);

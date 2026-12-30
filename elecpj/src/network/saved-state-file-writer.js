@@ -28,6 +28,7 @@ function makeWriteObservation(observer) {
             const total = bytes.length;
             if (total > Number.MAX_SAFE_INTEGER - report.requestedBytes) { report.captureHealthy = false; return; }
             report.requestedBytes += total;
+            // 기록하려는 바이트를 관측 이미지에 덧붙인다.
             keepHealthy(report, () => { for (const byte of bytes) report.image.push(byte); });
         },
         wrote(bytes, written) { if (observing) report.allWritesComplete = report.allWritesComplete && written === bytes.length; },
@@ -48,6 +49,7 @@ function makeWriteObservation(observer) {
         },
     };
 }
+// 저장 상태 파일을 쓰는 훅들을 만든다.
 export function makeSavedStateFileWriteHooks(fileNames, device, currentFort, selection = {}) {
     let token = null; // 현재 실제 writer 대여이며 OS descriptor는 메인 밖으로 전달되지 않는다.
     const observer = selection?.observer ?? null;

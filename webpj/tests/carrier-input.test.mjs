@@ -22,7 +22,9 @@ function throws(action) {
     return false;
 }
 
+// 바이트 배열을 16진 문자열로 바꿔 돌려준다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 실수를 float32 비트 패턴으로 바꿔 돌려준다.
 const bits = (value) => floatToBits(value);
 
 // 독립 입력과 현재 저장소만 구성하고 분기 기대값은 fixture 에서 읽는 장면이다. (2026-11-08 WB04-E97)

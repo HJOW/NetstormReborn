@@ -8,6 +8,7 @@
 using namespace netstorm::client;
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: MenuScene.
 namespace {
 // 실제PE의메뉴타입순서와fixture mask대응이다.
 constexpr std::array<std::uint32_t,10> kOrder{123,124,125,85,86,87,88,126,165,164};

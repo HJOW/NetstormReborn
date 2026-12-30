@@ -74,9 +74,11 @@ def run(number, out, limit, extra):
 
 
 if __name__ == '__main__':
+    # 실행할 미션 번호 목록과 실패 수의 초기값이다.
     numbers = [int(value) for value in (sys.argv[2] if len(sys.argv) > 2 else '1,2,3,4,5').split(',')]; failed = 0
     # 고른 미션을 차례로 돌린다.
     for number in numbers:
+        # 미션 한 개를 실행해 승리 프레임과 종료 코드를 받고 실패를 센다.
         won, code, again = run(number, sys.argv[1], int(sys.argv[3]) if len(sys.argv) > 3 else 60000, sys.argv[4:]); failed += not won or code != 0 or again != 0
         print(f'1-{number} {MISSIONS[number]}:', f'{won}프레임에 승리' if won else '승리하지 못함', '종료 코드', code, again, flush=True)
     sys.exit(failed != 0)

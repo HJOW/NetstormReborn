@@ -17,6 +17,7 @@
 namespace netstorm::root { // 실제 장치 호출은 Run/Step가 선택된 경우에만 수행한다.
 namespace { // 선택된 상위 장치와 현재 실행 모듈의 실제 wide 경로다.
 template<class Function> const Function& Need(const Function& function) { if (!function) throw std::logic_error("R 메인 루프의 선택된 실제 상위 장치 미연결");return function; } // 빈 초기화/목록/보조 객체를 성공으로 대신하지 않는다.
+// 현재 실행 파일이 있는 폴더 경로를 돌려준다.
 std::string ModuleDirectory() {
     std::vector<wchar_t> buffer(260);
     for (;;) { // Windows10의 긴 경로도 실제 반환 크기로 확장하며 현재 실행 파일의 폴더를 구한다.

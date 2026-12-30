@@ -5,6 +5,7 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestHitPointMode, RawPriestState 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 실제 Player 기록의 판본별 신전 DWORD를 읽는다. SID의 유효성·상태·하위 WORD를 별도로 검사하지 않는다.
 bool PriestHitPointMode::RecoveryAllowed(std::uint32_t owner,OriginalEdition edition) const {
@@ -17,6 +18,7 @@ bool PriestHitPointMode::RecoveryAllowed(std::uint32_t owner,OriginalEdition edi
     for (std::size_t index=0;index<4;++index) temple|=static_cast<std::uint32_t>(playerRecords[offset+index])<<(8*index);
     return temple!=0;
 }
+// 이 파일 안에서만 쓰는 도우미다: Read, Cell.
 namespace {
 // raw 타입/상태/좌표/HP의 두 판본 공통 위치다.
 constexpr std::size_t kType=10,kState=11,kX=14,kY=18,kHp=26;

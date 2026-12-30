@@ -16,13 +16,16 @@ async function start(options = {}) {
     step();
     return { ...game, menu, step, open: () => { game.click('Help'); step(); game.click('Knowledge'); step(); return menu.dialog; } };
 }
+// 사각형 중앙을 클릭 위치 문자열로 바꾼다.
 const middle = ({ left, top, right, bottom }) => `screen:${Math.trunc((left + right) / 2)},${Math.trunc((top + bottom) / 2)}`;
 
 test('지식 창은 미션 없이 25종을 모두 활성으로 보이고 화면 안에 놓으며, 닫으면 메뉴 화면이 처음과 같다', async () => {
+    // 화면 크기마다 지식 창을 열어 카드 배치와 닫은 뒤 복원을 확인한다.
     for (const screen of [{ width: 1024, height: 768 }, { width: 1280, height: 720 }]) {
         const game = await start({ screen }), before = Buffer.from(game.app._surface.pixels), tokens = [...game.app._clientGump.createState().entries];
         const dialog = game.open(); assert.ok(dialog instanceof MainMenuKnowledge); const cards = dialog.cards();
         assert.equal(cards.length, 25); assert.ok(cards.every((card) => card.enabled)); assert.equal(new Set(cards.map((card) => card.type)).size, 25);
+        // 카드 25개가 모두 화면 안에 있는지 확인한다.
         for (const { bounds, name } of cards) assert.ok(bounds.left >= 0 && bounds.top >= 0 && bounds.right <= screen.width && bounds.bottom <= screen.height, name);
         assert.ok(!Buffer.from(game.app._surface.pixels).equals(before), '카드를 그렸다');
         assert.deepEqual([...game.app._clientGump.createState().entries], tokens, '미션과 공유하는 트리는 그대로다');
@@ -47,6 +50,7 @@ test('원소 머리를 눌러도 창이 유지되고, 뒤의 메뉴 버튼 자�
     const game = await start(), spots = game.menu.buttons.map((button) => middle(button.bounds())), commands = []; const original = game.app._onMenuCommand.bind(game.app);
     const dialog = game.open(), heading = dialog.root().collection().bounds(dialog.tokens()[0]); game.click(middle(heading)); game.step(); assert.equal(game.menu.dialog, dialog); game.key('esc');
     game.app._onMenuCommand = (command, label, point) => { commands.push(label); return original(command, label, point); };
+    // 각 위치를 클릭해도 메뉴 명령이 실행되지 않는지 확인한다.
     for (const spot of spots) { game.open(); commands.length = 0; game.click(spot); game.step(); assert.deepEqual(commands, []); game.menu.setDialog(null); }
    
 });

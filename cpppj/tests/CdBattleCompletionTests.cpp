@@ -6,6 +6,7 @@
 #include <vector>
 
 namespace { // 원문 물리와 현재 장치를 제공하는 비전투 입력이다.
+// CD 판 메뉴의 Player 진단에 쓰는 비전투 입력과 상태 저장소를 담는다.
 struct CdMenuFrame {
     std::array<std::uint8_t,1548> players{}; // CD 원문의 실제9×172BYTE다.
     std::array<std::uint8_t,8> options{}; // 메뉴에서 읽지 않는 실제 CD 옵션8BYTE다.
@@ -15,6 +16,7 @@ struct CdMenuFrame {
     double login{},capture{},draw{},seconds{}; // 현재 시계와 기한이며 메뉴에서 변경되면 안 된다.
     std::uint8_t settle{}; // 전투 종료 안정화 계수도 메뉴에서 바꾸면 안 된다.
     void Put(std::uint32_t player,std::uint32_t offset,std::uint32_t value) { // CD 실제 행 안의 DWORD만 검사 입력으로 쓴다.
+        // 지정한 플레이어 행의 오프셋에 DWORD 값을 little endian으로 써 넣는다.
         for (std::uint32_t byte=0;byte<4;++byte) players[player*172+offset+byte]=static_cast<std::uint8_t>(value>>(8*byte));
     }
     void Run(const netstorm::o::BattleCompletionHooks& playerHooks,const netstorm::o::BattleCompletionFrameHooks& frameHooks) { // 제품에 같은 두 현재 저장소 뷰를 전달한다.

@@ -59,6 +59,7 @@ test('showEmbeddedTell: 장치 누락은 도달한 위치에서만 Error 이고 
 
 // 공개 자료의 실제 GameData 를 연다(영어 아카이브 + 한국어 tell).
 const FILES = readDataMap([ARCHIVE_PATH, SETUP_PATH, 'd/tell.korean']);
+// 영어 아카이브와 한국어 tell 자료를 읽은 목록에서 지정 언어의 GameData를 만든다.
 const open = (language) => GameData.build({ files: FILES, language });
 
 test('showEmbeddedTellInConfig: 실제 영어 tell 파일을 임시 Config("tell") 로 매번 읽어 섹션을 설치하고 임시 Config 는 UI 생성 전에 등록부에서 내린다', () => {

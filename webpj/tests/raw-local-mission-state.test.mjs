@@ -48,6 +48,7 @@ class StateScene {
         this.trace = [];
         // 원문 다섯 블록의 인접 필드를 서로 구별한다.
         for (let block = 0; block < 5; block += 1) {
+            // 블록의 36개 DWORD 를 블록 번호와 위치로 구별되는 값으로 채운다.
             for (let index = 0; index < 36; index += 1) this.blocks[block][index] = block * 1000 + index;
         }
         const input = this.blocks[kind === 'Poll' ? 4 : 3];
@@ -307,7 +308,9 @@ function withHooks(scene, override) {
 
 // 큰 부모 상태(1/2/3/6/19~42)는 공통 확정 전에 실제 부모를 한 번 호출하고, 부모가 Commit 이면 old/phase/current 를 확정하며 ReturnWithoutCommit 이면 아무것도 확정하지 않는다. 그 밖의 번호는 진단한다. (2026-11-11 WB04-E320)
 test('로컬 미션 상태: 큰 부모 상태의 확정/early return 과 미복원 상태 진단', () => {
+    // 큰 부모 상태 번호마다 확정과 조기 반환 동작을 확인한다.
     for (const state of [1, 2, 3, 6, 19, 30, 42]) {
+        // 부모가 Commit 과 ReturnWithoutCommit 을 돌려주는 두 경우를 검사한다.
         for (const result of [LocalMissionParentResult.Commit, LocalMissionParentResult.ReturnWithoutCommit]) {
             const scene = new StateScene('Run', state, 0, 0);
             const calls = [];
@@ -358,6 +361,7 @@ test('로컬 미션 상태: State15 서버 인수와 4·12·14·16 직행', () =
     withHooks(missing, { takeServer: undefined });
     assert.throws(() => missing.body.run(), /State15 실제 서버 인수 부모 미연결/);
     assert.equal(missing.blocks[1][0], 1000);
+    // 직접 처리되는 상태 4·12·14·16 은 상태 확정만 하는지 확인한다.
     for (const state of [4, 12, 14, 16]) {
         const direct = new StateScene('Run', state, 0, 0);
         direct.body.run();
@@ -368,6 +372,7 @@ test('로컬 미션 상태: State15 서버 인수와 4·12·14·16 직행', () =
 
 // 일반 전투 State7(미션 후처리가 아님): 서버면 밀도, 채널 0x40/0x80 을 순서대로 지우고 연결 안내를 띄우며, simulconnect 는 listener 를 미션 갱신 뒤 Zone 설치 앞에서 부른다. (2026-11-11 WB04-E320)
 test('로컬 미션 상태: 일반 전투 State7 의 밀도·Chat·연결 안내와 listener', () => {
+    // 서버 여부·flags·simulconnect 를 정해 전투 State7 을 실행하는 함수이다.
     const effects = (server, flags = 0, simul = false) => {
         const scene = new StateScene('Run', 7, flags, 0);
         scene.simul = simul;
@@ -411,6 +416,7 @@ test('로컬 미션 상태: 일반 전투 State7 의 밀도·Chat·연결 안내
 
 // 일반 연결 안내: 8 은 연결 만료 예약이 없을 때 벽시각 + 30 을 예약하고 일반 전투면 연결/재접속 안내를, 9 는 남은 초(부호 있는 절삭)를 보인다. (2026-11-11 WB04-E320)
 test('로컬 미션 상태: State8·9 의 연결 안내와 남은 초', () => {
+    // 저장 여부에 따라 연결 안내가 Connecting 과 Reconnecting 으로 갈리는지 확인한다.
     for (const [saved, name] of [[false, 'Connecting'], [true, 'Reconnecting']]) {
         const scene = new StateScene('Run', 8, 1024, 0);
         scene.post = false;
@@ -531,6 +537,7 @@ test('로컬 미션 상태: 요청 덮어쓰기 진단과 Run 재진입', () => 
 
 // State13 Template 작은 필드: 주소 종류 6 이면 12 번에서 포트를 읽고, 게임 시각은 0 쪽 절삭 하위 DWORD(NaN·범위 밖은 0), 갱신 횟수는 16비트에서 감기며 Core/주소 크기가 틀리면 거부한다. (2026-11-11 WB04-E320)
 test('로컬 미션 상태: State13 의 Core 작은 필드와 입력 크기', () => {
+    // flags 와 추가 준비를 적용해 State13 을 한 번 실행하고 장면을 돌려준다.
     const run = (flags, setup = () => {}) => {
         const scene = new StateScene('Run', 13, flags, 0);
         setup(scene);
@@ -651,6 +658,7 @@ test('로컬 미션 상태: 로그 소비자 누락과 호스트 몸체 계약',
 
 // State7 의 세부 경계: CD 확인 값은 부호 없는 DWORD, Zone 설치는 현재 블록 값, 맵 처리기 등록 시점에 Zone 핸들은 이미 0. (2026-11-11 WB04-E320)
 test('로컬 미션 상태: State7 의 CD 값·Zone 핸들 조회 시점', () => {
+    // CD 확인이 돌려준 값이 부호 없는 DWORD seed 로 저장되는지 확인한다.
     for (const [returned, expected] of [[0xfffffffe, 0xfffffffe], [-1, 0xffffffff], [123, 123]]) {
         const scene = new StateScene('Run', 7, 4, 0);
         withHooks(scene, { cdPresent: () => returned }).run();

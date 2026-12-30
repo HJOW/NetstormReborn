@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawIslandRuntime.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawIslandQueries 형식이 있다.
 namespace netstorm::o {
 // 패치0046f380/0046f3f0/0046f430와 CD004bdaa0/004bdb10/004bdb60의 읽기 전용 검색이다.
 class RawIslandQueries {

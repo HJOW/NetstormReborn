@@ -27,6 +27,7 @@ public sealed class ClientStateWorldGlobalsTests
         c.FortCoreSeed.Value = 0xabcd7654; g.Write16!(0x5c89b4, 0x1234); Assert.Equal(0xabcd1234u, c.FortCoreSeed.Value); g.Write16(0x5c89b4, 0); Assert.Equal(0xabcd0000u, c.FortCoreSeed.Value);
         (uint Address, Func<double> Read)[] wide = [(0x565e68, () => c.SongEnd.Value), (0x5950b8, () => c.Gameplay.GameAux.GeyserDeadline), (0x5950c0, () => c.Gameplay.GameAux.CleanupDeadline), (0x5950c8, () => c.Gameplay.GameAux.SecondaryGeyserDeadline), (0x595358, () => c.Gameplay.GameAux.ScheduledDrawDeadline), (0x5c85f0, () => c.Local.LoginEnd.Value), (0x5c85f8, () => c.Local.ConnectEnd.Value), (0x5c8610, () => c.Local.ReconnectSaveEnd.Value), (0x5c8618, () => c.Local.CaptureEnd.Value)];
         // NaN payload와 부호 있는0을 원문64비트로 보존한다.
+        // 64비트 필드마다 특수 비트값이 그대로 보존되는지 확인한다.
         foreach (var field in wide) foreach (ulong bits in new ulong[] { 0x8000000000000000, 0x7ff8000012345678, 0 }) { g.Write64Bits!(field.Address, bits); Assert.Equal(bits, BitConverter.DoubleToUInt64Bits(field.Read())); }
     }
 

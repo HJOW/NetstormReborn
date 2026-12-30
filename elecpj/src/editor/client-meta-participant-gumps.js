@@ -23,6 +23,7 @@ export class ClientMetaParticipantGumps {
  // 등록된 직접 소유 노드를 순서대로 Kill하고 미등록 부분 할당을 반납한다.
  dispose(){if(this.#disposed)return;const root=this.#root,life=root.lifetime(),entries=root.createState().entries;
   for(let id=1;id<entries.length;id+=1){const token=entries[id],node=this.#owned.has(token)?root.node(token):null;if(node&&!(node.flags&0x10000))life.kill(token);} // 원문은 등록 순서로 예약 후 함께 정리한다.
+  // 예약 삭제를 수행한 뒤 남은 소유 이름표를 등록표에서 버린다.
   life.cleanup();for(const token of this.#owned){const node=root.node(token);if(!node)continue;if(entries[node.id]===token)throw new Error('메타 Gump 정리 뒤 등록 객체가 남음');root.discardUnregistered(token);}this.#owned.clear();this.#disposed=true;
  }
 }

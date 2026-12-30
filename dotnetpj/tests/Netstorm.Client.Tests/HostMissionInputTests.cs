@@ -7,6 +7,7 @@ using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostMissionInputTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>호스트 프레임이 실제 입력 큐와 Guide 분배기를 같은 순서로 사용하는지 검사한다.</summary>

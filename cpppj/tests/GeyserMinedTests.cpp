@@ -8,6 +8,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: MinedBytes, MinedEvents.
 namespace {
 // fixture 16진수 이미지의 byte를 같은 raw 폭으로 읽는다.
 std::vector<std::uint8_t> MinedBytes(const std::string& text) {

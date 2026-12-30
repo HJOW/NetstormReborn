@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FarmScene.
 namespace {
 // 독립native입력의지면범위/시작SID와생성SID·원본vtable입력이다.
 constexpr int kFarmFirst=60,kFarmLast=132,kFarmSide=kFarmLast-kFarmFirst+1;
@@ -40,6 +41,7 @@ struct FarmScene {
     // 원본영역보다큰pool과필수runtime경계를유지한다.
     explicit FarmScene(OriginalEdition edition):pool(edition,32768,false),types(edition==OriginalEdition::Patch1078 ? 188U : 171U),frames(types.size(),RiftTypeFrames({})),
         islands(pool,hash,records,modes,residences,revision,changed,{[](Sid,std::uint32_t) { throw std::runtime_error("군집예상밖거주 구역owner"); },
+            // 판본별 타입 표와 섬 관리 객체를 만들며 예상 밖의 거주 구역·진단 호출은 예외로 막는다.
             [](IslandRuntimeAssertion) { throw std::runtime_error("군집예상밖IslandRuntime진단"); }}),patch(edition==OriginalEdition::Patch1078) {}
     // native합성입력슬롯을구성한다. 게임allocator행동의대조로계수하지않는다.
     std::span<std::uint8_t> Raw(Sid sid) { return {const_cast<std::uint8_t*>(pool.Slot(sid).data()),pool.Layout().stride}; }

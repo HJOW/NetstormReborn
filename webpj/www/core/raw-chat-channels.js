@@ -25,8 +25,11 @@ const FORBIDDEN = '\xa0%.?=()[]~"`;: ';
 
 // 채팅 기록 100개를 빌려 실제 Add/Clear/Reset 효과를 쓴다. 사용: new RawChatChannels(records(4800 BYTE), () => 현재 자기 subscriber, 관찰 콜백(선택)). (2026-11-08 WB04-E6)
 export class RawChatChannels {
+    // 채팅 기록 100개가 담긴 4800바이트 저장소이다.
     #records;
+    // 현재 자기 subscriber 번호를 돌려주는 조회 함수이다.
     #mySubscriber;
+    // 채널 변경을 관찰할 때 호출하는 선택적 콜백이다.
     #observe;
 
     // 저장소 크기와 현재 subscriber 조회가 없으면 어떤 기록도 건드리기 전에 거부한다. 생성자는 기록을 초기화하지 않는다.
@@ -125,6 +128,7 @@ export class RawChatChannels {
             else {
                 // Unknown 7글자 + DWORD hex 8글자 + NUL 의 원본 sprintf 결과를 앞 16 BYTE 에 쓴다.
                 const unknown = `Unknown${target.toString(16).padStart(8, '0')}`;
+                // 이름을 알 수 없는 대상은 Unknown+16진 번호 문자열을 기록에 써 넣는다.
                 for (let position = 0; position < unknown.length; position += 1) record[position] = unknown.charCodeAt(position);
                 record[unknown.length] = 0;
             }

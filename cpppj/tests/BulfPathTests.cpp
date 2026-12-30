@@ -5,6 +5,7 @@
 #include <iostream>
 using namespace netstorm::test::rawscene;
 
+// 이 파일 안에서만 쓰는 도우미다: BulfEvent, BulfFrames.
 namespace {
 // 원본과 같은 구분자로 외부 효과의 모든 DWORD를 보존한다.
 void BulfEvent(std::string& output,std::string_view name,std::initializer_list<std::uint32_t> values={}) {

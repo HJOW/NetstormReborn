@@ -8,7 +8,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignAssetBindings 형식이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Read, Truncate, RejectMissing.
 namespace {
 // 일반 세계의 noIsland 번호이며 애니메이션은 현재 장기 TYPE를 사용한다.
 constexpr std::uint32_t kNoIsland=127;
@@ -59,6 +61,7 @@ struct RawCampaignAssetBindings::Impl {
         o::GameRandom& rng,o::RawIslandRuntime& list,std::span<std::uint8_t> records,
         o::PlayerWorldState& playerGlobals,RawCampaignAssetGlobals current,RawCampaignAssetEffects hooks)
         :world(input),core(input.Core()),damageable(carrier),assets(state),random(rng),islands(list),players(records),playerState(playerGlobals),globals(current),effects(std::move(hooks)),
+        // 객체 풀을 참조해 간헐천, 내용물, 프레임 진행 모듈을 생성하는 초기화 목록의 끝이다.
         geyser(core.pool.Edition(),players),contained(core.pool,[this](o::Sid sid,std::uint32_t flags) { world.Destroy(sid,flags); }),advance(core.pool,core.frames,core.frame) {
         const auto count=core.pool.Edition()==o::OriginalEdition::Patch1078 ? 188U : 171U;
         if (&damageable.Pool()!=&core.pool || &islands.Pool()!=&core.pool || core.types.size()!=count || core.frames.size()!=count || core.shapes.size()!=count || globals.elements.size()!=count || players.size()!=9*(core.pool.Edition()==o::OriginalEdition::Patch1078 ? 0xb4U : 0xacU)) throw std::invalid_argument("캠페인 자산 현재 Core/TYPE/Player 저장소 불일치");

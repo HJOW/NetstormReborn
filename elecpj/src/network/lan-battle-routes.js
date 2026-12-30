@@ -2,6 +2,7 @@
 // 넓은 입력을 검사한 뒤에만 WORD 포트로 게시하며 같은 포트의 다른 ID는 허용한다.
 export class LanBattleRoutes {
     #entries; // 생성 시 고정한 ID 오름차순 목록이며 caller의 입력 저장소와 공유하지 않는다.
+    // 광고 경로 쌍을 검증하고 ID순으로 정렬해 고정한다.
     constructor(input){
         if(!Array.isArray(input)||input.length>8)throw new TypeError('LAN 광고 경로 최대8명');const entries=input.map((pair)=>{if(!Array.isArray(pair)||pair.length!==2||!Number.isInteger(pair[0])||pair[0]<1||pair[0]>0xffffffff||!Number.isInteger(pair[1])||pair[1]<1||pair[1]>65535)throw new TypeError('LAN 광고 subscriber/포트 범위');return Object.freeze({subscriber:pair[0],port:pair[1]});});
         entries.sort((first,second)=>first.subscriber-second.subscriber);for(let index=1;index<entries.length;index++)if(entries[index-1].subscriber===entries[index].subscriber)throw new TypeError('LAN 광고 subscriber 중복'); // 정렬된 인접 ID만 비교한다.

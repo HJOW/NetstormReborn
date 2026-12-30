@@ -4,7 +4,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestRegen 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Vtable, Add.
 namespace {
 // 패치 추적 순환 상한과 측정 비교의 원본 float 리터럴이다.
 constexpr std::int32_t kSequenceLimit=9600;

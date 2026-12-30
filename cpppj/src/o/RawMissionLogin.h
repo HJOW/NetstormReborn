@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MissionLoginGlobals, MissionLoginHooks, RawMissionLogin 형식이 있다.
 namespace netstorm::o {
 // 로그인과 실제 Session/타이머가 공유하는 현재 전역 참조다. 별도 Ready 성공 사본은 없다.
 struct MissionLoginGlobals {
@@ -86,11 +87,15 @@ public:
 private:
     // 현재9기록의 비정렬 필드를 원본 폭대로 읽고 쓴다.
     std::uint32_t Read(std::uint32_t owner,std::size_t offset,std::size_t width=4) const;
+    // 지정한 플레이어 기록의 offset에 값을 써넣는다.
     void Put(std::uint32_t owner,std::size_t offset,std::uint32_t value) const;
     // 실제 fixed/variable 패킷 helper와 현재 Player 데이터 전송 순서다.
     std::vector<std::uint8_t> Reply(std::int32_t owner,std::uint8_t accepted) const;
+    // 해당 플레이어에게 로그인 시작 패킷을 보낸다.
     void SendBegin(std::uint32_t owner) const;
+    // 해당 플레이어에게 스톰 파워(SP) 값을 보낸다.
     void SendSp(std::uint32_t owner) const;
+    // 플레이어와 subscriber의 참가를 처리한다.
     void Joined(std::uint32_t owner,std::uint32_t subscriber) const;
     std::span<std::uint8_t> players_; // 실제1620바이트의 단일 Player9 저장소다.
     RawPlayerParticipation& participation_; // 실제 flags3/연결 재배치/거부·해제 몸체다.

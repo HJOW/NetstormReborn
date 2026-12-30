@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 TechPermissions, MissionStart 형식이 있다.
 namespace Netstorm.Core.Rules;
 
 /// <summary>
@@ -233,8 +234,11 @@ public sealed record MissionStart(string? Title, string? LoadFort, int? StartSto
     /// <param name="header">키 → 원문 값 (없으면 null)</param>
     public static MissionStart FromHeader(Func<string, string?> header)
     {
+        // 머리말 값을 공백과 따옴표를 벗겨 돌려주며 없으면 null이다.
         string? Text(string key) => header(key) is { } raw ? raw.Trim().Trim('"').Trim() : null;
+        // 머리말 값을 정수로 읽으며 실패하면 null이다.
         int? Number(string key) => int.TryParse(Text(key), out int value) ? value : null;
+        // 머리말 값이 0이 아닌 정수이면 참이다.
         bool Flag(string key) => Number(key) is { } value && value != 0;
         string[] knowledge = (Text("myTech") ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var allies = new Dictionary<int, string>();

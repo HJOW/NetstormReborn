@@ -5,6 +5,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ManagerBytes.
 namespace {
 constexpr std::uint32_t kNodes=0x12101000,kBuffers=0x12200000; // 독립 원문에 사용한 불투명 입력 주소다.
 constexpr std::size_t kStride=76,kNodeCount=5; // 각60BYTE 노드의 양쪽8BYTE와 노드 수다.

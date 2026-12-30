@@ -6,6 +6,7 @@ import { objectMenuSlots } from '../render/object-menu-slots.js';
 export class ClientFactoryMenuOpen {
     // 현재 World와 실제 메뉴 열기 및 음향이다.
     #world; #opener; #sound;
+    // Factory 메뉴 열기에 필요한 장치를 확인하고 원본 객체 메뉴 열기 몸체를 만든다.
     constructor(world, writer, summary, factory, sound) {
         if (!world?.session || !writer || !summary?.summary || !factory?.open || typeof sound !== 'function' ||
             ['beginFancy', 'attachObject'].some((name) => typeof writer[name] !== 'function')) throw new TypeError('Factory 메뉴 열기의 실제 World·Client 장치 누락');

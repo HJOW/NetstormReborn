@@ -5,6 +5,7 @@
 function need(hook) { if (typeof hook !== 'function') throw new Error('HTML 전체 Fit 실제 장치 미연결'); return hook; }
 // 원문 signedDWORD 덧셈/뺄셈의 낮은32비트다.
 const add = (a, b) => (a + b) | 0;
+// 원문처럼 32비트 부호 있는 정수로 감기는 뺄셈이다.
 const sub = (a, b) => (a - b) | 0;
 // 원문_ftol의 signed64 절삭 뒤 낮은DWORD다. 비정상/범위밖 결과의 낮은DWORD는0이다.
 function ftol(value) { if (!Number.isFinite(value) || value < -9223372036854775808 || value >= 9223372036854775808) return 0; return Number(BigInt.asIntN(32, BigInt(Math.trunc(value)))); }

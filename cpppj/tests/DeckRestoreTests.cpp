@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: RestoreStop, RestoreDevices.
 namespace {
 // 마지막빈필드까지그대로분리한다.
 std::vector<std::string> RestoreFields(std::string_view text,char delimiter) { std::vector<std::string> fields;std::size_t start{};for (;;) { const auto next=text.find(delimiter,start);fields.emplace_back(text.substr(start,next==text.npos ? text.npos : next-start));if (next==text.npos) return fields;start=next+1; } } //fixture원시열만읽는다.

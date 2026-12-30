@@ -1,14 +1,17 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawCameraHomeTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 원문 초기 카메라 선택/중심 이동을 대조한다.
 // 2026-11-26 1.076에서 R5-4c용으로 추가했다.
 public sealed class RawCameraHomeTests
 {
+    /// <summary>HUD 배치 시험에 필요한 Gump 트리, 메뉴 상태, 도크 전역을 담는 장면이다.</summary>
     private sealed class Scene
     {
+        /// <summary>카메라 홈 시험용 객체 풀과 타입 표를 만든다.</summary>
         public Scene()
         {
             Pool = new RawSidPool(24000);
@@ -22,10 +25,13 @@ public sealed class RawCameraHomeTests
             };
         }
 
+        /// <summary>시험 객체를 담는 객체 풀이다.</summary>
         public RawSidPool Pool { get; }
+        /// <summary>시험에 쓰는 타입 표다.</summary>
         public List<OriginalTypeRecord> Types { get; }
     }
 
+    /// <summary>타입, 소유자, 좌표, 상태를 가진 객체를 슬롯에 쓴다.</summary>
     private static void Put(Scene scene, int sid, uint type, uint owner, float x, float y, byte state = 0)
     {
         Span<byte> raw = scene.Pool.RawSlot(sid);
@@ -38,6 +44,7 @@ public sealed class RawCameraHomeTests
         BinaryPrimitives.WriteUInt16LittleEndian(raw[4..], 0);
     }
 
+    /// <summary>지정 소유자의 1024x768 전투 중 카메라 상태를 만든다.</summary>
     private static CameraHomeState Battle(uint localPlayer = 1) => new() { LocalPlayer = localPlayer, Battle = true, Width = 1024, Height = 768 };
 
     /// <summary>생성자 범위를 먼저 검사한다.</summary>

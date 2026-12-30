@@ -3,6 +3,7 @@
 #include "o/SquidPostPop.h"
 #include <string>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 EnergySupplyState, EnergySupplyReads, EnergySortDiagnostic 등 형식이 있다.
 namespace netstorm::o {
 inline constexpr std::size_t kEnergySourceCapacity=30; // 004fcb80의 push1e로 생성되는 실제 lastSource 용량이다.
 inline constexpr std::size_t kEnergyProviderCapacity=256; // 004fcb60의 push100→592f80→44fb20이 확보하는 공급 장부 용량이다.

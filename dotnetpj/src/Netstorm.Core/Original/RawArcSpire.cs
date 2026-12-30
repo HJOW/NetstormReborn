@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ArcSpireHooks, RawArcSpire, RawArcSpirePostPop 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>아크 스파이어의 현재 공간 조회·연쇄 빔·피해·프레임·Damageable 실제 장치다.</summary>

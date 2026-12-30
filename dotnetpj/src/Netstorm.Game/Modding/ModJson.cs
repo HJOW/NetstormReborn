@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.Text;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ModJsonKind, ModJson, Reader 형식이 있다.
 namespace Netstorm.Client.Host.Modding;
 
 /// <summary>JSON 값의 종류다. 정수 표기와 실수 표기를 구분해 보존한다.</summary>
@@ -222,6 +223,7 @@ public sealed class ModJson
             return _at == text.Length ? value : null;
         }
         /// <summary>토큰 사이 공백을 건너뛴다.</summary>
+        // 공백과 줄바꿈 글자를 지나 읽기 위치를 옮긴다.
         private void Whitespace() { while (_at < text.Length && text[_at] is ' ' or '\t' or '\n' or '\r') _at++; }
         /// <summary>공백 뒤의 기대 글자 하나를 소비한다.</summary>
         private bool Take(char expected)

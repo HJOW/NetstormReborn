@@ -13,11 +13,14 @@ import json
 import os
 from datetime import date
 
+# 저장소 루트 디렉터리이다.
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# 분류 대상이 되는 전체 조사 결과 JSON 경로이다.
 INVENTORY = os.path.join(ROOT, "docs", "dotnet-audit-2358-inventory.json")
+# 분류 결과를 저장할 JSON 파일 경로이다.
 OUTPUT = os.path.join(ROOT, "docs", "dotnet-audit-2364-classification.json")
 
-# DN-AUDIT-3-01에서 PORT_MAP.tsv에 새로 추가한 21행이다.
+# PORT_MAP.tsv에 새로 추가한 21행이다. (DN-AUDIT-3-01)
 ADDED_ROWS = [
     ("cpppj/src/client/DifficultyUnlockPersistence.cpp", "Netstorm.Client/DifficultyRules.cs", "port"),
     ("cpppj/src/client/DifficultyUnlockPersistence.h", "Netstorm.Client/DifficultyRules.cs", "port"),
@@ -74,12 +77,15 @@ CLIENT_DIAGNOSTIC = {
     "PacketExecutionDiagnostics.cpp", "RawAiDebugMenu.cpp", "RawCaptureSequence.cpp",
     "RendererDiagnostics.cpp", "ObjectDumpDisk.cpp", "RawObjectDump.cpp", "ClientAllocationFailure.cpp",
 }
+# 클라이언트의 자산·설정 파일 입출력으로 분류하는 cpppj 파일 이름들이다.
 CLIENT_ASSET_IO = {
     "ConfigFileRead.cpp", "ClientOptionsDisk.cpp", "FontCacheFile.cpp", "FontFaceEncoding.cpp",
     "NativeFontCacheFile.cpp", "IndexedBitmapFile.cpp", "RawIndexedBitmap.cpp", "NativeShapeFile.cpp",
     "StartupFiles.cpp", "TypeFileRead.cpp", "XlatFileRead.cpp", "Gump.cpp", "GameAssets.cpp", "ReadOnlyFileMap.cpp",
 }
+# 그래픽 보조 기능으로 분류하는 클라이언트 파일 이름들이다.
 CLIENT_GRAPHICS_SUPPORT = {"FsrConstants.cpp", "ScreenModeTransition.cpp", "ScreenMouseKey.cpp"}
+# 제품에 연결되지 않은 클라이언트 파일과 그에 관련된 작업 ID·설명의 표이다.
 CLIENT_UNCONNECTED_EXTRA_IDS = {
     "PauseKeyInput.cpp": "DN-BRKEY-1-02(일부 키 코드와 관련)",
     "RawSurfaceDecoration.cpp": "DN-AUDIT-3-02/미연결 후보",
@@ -101,7 +107,9 @@ CLIENT_UNCONNECTED_EXTRA_IDS = {
     "FortSubscriberClient.cpp": "거주 구역 후속",
     "NativeFortPreparation.cpp": "저장/준비 흐름 후속",
 }
+# 자산 입출력 사유(O)로 분류하는 cpppj 파일 이름들이다.
 O_ASSET_IO = {"Islandbuilder.cpp", "RawConfigFileLoad.cpp", "RawXlat.cpp", "Xlat.cpp", "StartupArchiveFiles.cpp", "Win32FileError.cpp"}
+# 개별 작업 ID가 지정된 파일 이름과 ID의 표이다.
 O_NAMED_IDS = {
     "RawVortexAscend.cpp": "DN-MP-11",
     "RawBridgeDecay.cpp": "다리 소멸 후속",
@@ -118,6 +126,7 @@ O_NAMED_IDS = {
 
 def classify_csharp(path: str) -> tuple[str, str]:
     """C# 미등록 파일 하나를 분류한다."""
+    # 분류 규칙을 순서대로 적용해 처음 맞는 분류와 사유를 돌려준다.
     for category, reason, predicate in CSHARP_RULES:
         if predicate(path):
             return category, reason
@@ -169,12 +178,14 @@ def main() -> None:
         inventory = json.load(stream)
     cs = []
     cs_counts = collections.Counter()
+    # 미등록 C# 파일을 분류하며 분류별 개수를 센다.
     for path in inventory["unmapped_csharp"]:
         category, reason = classify_csharp(path)
         cs.append({"path": path, "category": category, "reason": reason})
         cs_counts[category] += 1
     cpp = []
     cpp_counts = collections.Counter()
+    # 미등록 cpppj 파일을 분류하며 분류별 개수를 센다.
     for path in inventory["unmapped_cpp"]:
         category, reason = classify_cpp(path)
         cpp.append({"path": path, "category": category, "reason": reason})

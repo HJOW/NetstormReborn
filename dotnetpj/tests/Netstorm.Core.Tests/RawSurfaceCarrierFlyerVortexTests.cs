@@ -1,6 +1,7 @@
 // Native 장기 운반체·비행체 전처리와 신전 삭제 전처리의 결선과 분배 선택을 검사한다.
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawSurfaceCarrierFlyerVortexTests, StubSource 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>운반체·비행체·신전 전처리 장치·본체 재사용과 효과 분배의 선택 계약을 확인한다.</summary>

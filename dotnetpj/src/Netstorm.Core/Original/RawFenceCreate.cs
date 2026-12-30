@@ -394,6 +394,7 @@ public sealed class RawFenceShieldCreate
 
         // 원본 100회 상한의 실제 float Pop 지점이다. 끝점은 한 번 포함하고 그 뒤 종료한다.
         var result = new System.Collections.Generic.List<float[]>();
+        // 시작점에서 끝점까지의 표식 위치를 최대 100개 만든다.
         for (uint remaining = 100; remaining != 0; remaining--)
         {
             result.Add([x, y]);

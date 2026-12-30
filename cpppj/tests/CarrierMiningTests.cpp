@@ -2,6 +2,7 @@
 #include "RawSceneSupport.h"
 #include "o/RawCarrierMining.h"
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: MiningNumbers.
 namespace {
 // 원본의 헤더/지면 WORD/송신 효과 입력을 읽는다.
 std::vector<std::uint32_t> MiningNumbers(std::string_view text) {

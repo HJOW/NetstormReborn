@@ -76,7 +76,9 @@
 #include <stdexcept>
 #include <tuple>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawMenuControls 형식이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: MenuReportText, Find.
 namespace {
 // 원본 글꼴 바이트를 UTF-8 표시 문자열로 복원한 뒤 TSV의 줄/칸 경계만 정리한다.
 std::string MenuReportText(std::string_view bytes) {
@@ -1455,6 +1457,7 @@ platform::Json RawMenuControls::DescribeWindows(const std::function<std::string(
         auto window=platform::Json::MakeObject();auto buttons=platform::Json::MakeArray(),inputs=platform::Json::MakeArray();std::string text;std::vector<std::tuple<int,int,std::string>> captions;
         const auto* html=Find(s.htmlRoots,root);const auto* help=Find(s.helpWindows,root);std::vector<std::uint32_t> pending{root};std::size_t visited{};
         const auto append=[&s,&text](const auto& hardLines) { // 줄마다 글자 조각을 이어 붙이고 줄바꿈을 넣는다.
+            // 줄의 글자 조각을 이어 붙여 읽을 수 있는 문장을 만들고 줄마다 본문에 더한다.
             for (const auto head:hardLines) { std::string line;for (auto part=head;part;part=s.fragments.fragments.at(part).next) { const auto& bytes=s.fragments.fragments.at(part).text;line.append(bytes.begin(),std::find(bytes.begin(),bytes.end(),'\0')); }line=MenuReportText(line);if (!text.empty()) text+='\n';text+=line; }
         };
         // 부모에서 자식으로 내려가며 단추·메뉴·본문·입력 칸을 찾는다.
@@ -1477,6 +1480,7 @@ platform::Json RawMenuControls::DescribeWindows(const std::function<std::string(
                 captions.emplace_back(at.y,at.x,MenuReportText(line));
             }
             if (s.textEntries && s.textEntries->Node(token)) { auto entry=platform::Json::MakeObject();AgentPoint(entry,s.common.collection.Bounds(token));inputs.Push(std::move(entry)); }
+            // 현재 노드의 자식 토큰을 모아 다음에 방문할 대기 목록에 형제 순서대로 넣는다.
             std::vector<std::uint32_t> children;for (auto child=node->child;child;child=s.common.node(child)->next) children.push_back(child);
             pending.insert(pending.end(),children.rbegin(),children.rend()); // 원래 형제 순서로 읽는다.
         }
@@ -1498,11 +1502,13 @@ platform::Json RawMenuControls::DescribeWindows(const std::function<std::string(
     }
     return output;
 }
+// 화면에 보이는 메뉴와 그 항목을 JSON 배열로 만들어 돌려준다.
 platform::Json RawMenuControls::DescribeMenus(const std::function<std::string(std::uint32_t,std::uint32_t)>& argument) const {
     auto& s=*impl_;auto output=platform::Json::MakeArray();
     // 보이는 메뉴만 토큰 순서로 넣는다. 토큰은 만든 순서라서 하위 메뉴가 뒤에 온다.
     for (const auto& [token,node]:s.menus) {
         bool visible=node->parent!=0; // 닫혔거나 숨긴 조상이 있으면 거짓이다.
+        // 메뉴와 조상 노드를 거슬러 올라가며 숨김이나 닫힘이 있으면 제외한다.
         for (auto current=token;visible && current;current=s.common.node(current)->parent) { const auto flags=s.common.node(current)->flags;if (!(flags&1U) || (flags&0x10000U)) visible=false; }
         if (!visible) continue;
         auto items=platform::Json::MakeArray();DescribeMenuItems(token,items,argument);

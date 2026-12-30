@@ -14,6 +14,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), r
 const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'meta-thunder-' + Date.now())), user = path.join(output, 'UserData');
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// 오류, 외부 요청, 로그, 단계 기록과 앱 핸들이다.
 const report = { errors: [], external: [], logs: [], stages: [] }; let application;
 
 // 메인 메뉴 단추의 실제 화면 위치를 마우스로 누른다.
@@ -31,6 +32,7 @@ async function observe(page, name) {
 try {
     new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0, language: 1 } }));
     application = await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
+    // 첫 창을 받아 기본 제한 시간을 90초로 늘린다.
     const page = await application.firstWindow(); page.setDefaultTimeout(90000);
     page.on('pageerror', error => report.errors.push(error.stack ?? error.message));
     page.on('console', message => { if (message.type() === 'error') report.errors.push(message.text()); else if (/State |Netstorm/u.test(message.text())) report.logs.push(message.text().slice(0, 200)); });
@@ -75,6 +77,7 @@ try {
     await page.waitForFunction(() => window.__metaThunder.length > 0);
     report.thunder = await page.evaluate(() => window.__metaThunder);
     assert.equal(report.thunder.length, 1);
+    // 관측한 번개 효과 기록의 첫 항목이다.
     const flash = report.thunder[0];
     assert.equal(flash.brightness, 64); assert.equal(flash.challenge, true);
     assert.ok(flash.pid > 0); assert.ok(flash.form > 0); assert.ok(flash.parent > 0);
@@ -86,6 +89,7 @@ try {
     assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []);
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; }
 finally {
+    // 앱을 닫고 종료 코드를 보고서에 남긴다.
     if (application) { const process = application.process(); await application.close(); report.exitCode = process.exitCode; }
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8');
     console.log(JSON.stringify({ exitCode: report.exitCode, stages: report.stages, thunder: report.thunder, retired: report.retired, errors: report.errors.slice(0, 8), failure: report.failure ?? null }, null, 2));

@@ -3,6 +3,7 @@
 #include "o/RiftType.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RainVortexDrawHooks 형식이 있다.
 namespace netstorm::o {
 // 픽셀 출력과 실제 templeAscend.wav 재생을 받는 클라이언트 경계다.
 struct RainVortexDrawHooks {

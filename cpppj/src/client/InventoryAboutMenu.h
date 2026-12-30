@@ -2,6 +2,7 @@
 #pragma once
 #include "client/InventoryItemGump.h"
 #include <optional>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 InventoryAboutState, InventoryAboutHooks, InventoryAboutMenu 형식이 있다.
 namespace netstorm::client {
 // 원본 종류/명령 전역이다. 내용물 클래스와 표시 종류를 구별한다.
 struct InventoryAboutState {

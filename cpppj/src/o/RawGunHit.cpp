@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawGunHit 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Truncate, Packed.
 namespace {
 // WORD bit0은 건물 출력 상태이며 나머지15비트는1/8초 시각이다.
 constexpr std::uint32_t kTimeMask=0x7fff,kFlyerOrBalloon=0x120000;

@@ -113,11 +113,17 @@ function samePoint(first, second) {
 
 // 비행 제어 로직이다. (2026-11-13 WB04-E355)
 export class RawFlyerFrame {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 비행체 프레임 계산에 쓰는 TYPE별 상세 자료이다.
     #details;
+    // 비행체 소리에 연결된 프레임 정보이다.
     #soundFrames;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // PATCH 와 188칸 TYPE/보충 표/장부를 확인하고 TYPE·보충 표는 만들 때 사본을 보관한다. (2026-11-13 WB04-E355)

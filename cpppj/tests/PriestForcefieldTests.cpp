@@ -5,9 +5,11 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ForcefieldScene.
 namespace {
 // 실제 PE별 조회/삭제 준비 행 수와 합성 raw 입력 번호다.
 constexpr std::size_t kRowsPerEdition=2976;
+// 조회·삭제 준비 검사에서 입력으로 쓰는 합성 SID 목록이다.
 constexpr std::array<Sid,7> kIds{{{50},{60},{61},{62},{63},{64},{65}}};
 // Python/원본 없이 저장된 독립 출력만 읽는다.
 const auto& Fixture() { static const auto data=LoadFixture(NETSTORM_PRIESTFORCEFIELD_FIXTURE);return data; }

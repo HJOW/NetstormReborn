@@ -1,7 +1,7 @@
 // Native 장기 Content 장치와 정렬(Form) 본체를 같은 저장소 수명에 연결한다.
 // cpppj/src/client/RawSurfaceContent.cpp 의 BindContentDevices/BindContentRuntime 와
 // RawSurfaceWorld.h 의 ContentType/ContentState/ContentForms/NoticeContent 장기 본문을 이식한다.
-// 0.570에서 추가됐다. (R4-1 잔여 중 Content 장치·정렬 결합, ContentLifetime/Reward 연결은 다음 단위)
+// 0.570에서 추가됐다. (R4-1 잔여 중 Content 장치·정렬 결합)
 namespace Netstorm.Core.Original;
 
 /// <summary>같은 실제 현재 전역과 Client 장치를 장기 본체보다 오래 보관하는 Content 장치 묶음이다.</summary>

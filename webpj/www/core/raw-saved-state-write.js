@@ -24,6 +24,7 @@ export function writeSavedState(globals,hooks){
         dword(0xa004e);const name=new Uint8Array(256);copy(name,call(hooks.currentFort));write(name);
         const owner=call(globals.localOwner)>>>0;globals.restoreOwner.value=owner;dword(owner);globals.restoreSubscriber.value=call(globals.mySubscriber)>>>0;copy(globals.previousHandle,call(globals.handle));
         dword(truncate(call(hooks.wallSeconds)));dword(truncate(Math.fround(call(hooks.localSp))));let serverCount=0;
+        // 플레이어 1~8 의 기록을 저장 형식으로 쓰면서 서버 플래그 수를 센다.
         for(let player=1;player<9;player++){
             const records=call(globals.players);if(!(records instanceof Uint8Array)||records.length!==1620)throw new RangeError('저장상태 writer 실제9 Player 누락');const row=physical(records,player*180,180);
             dword(player);dword(read(row,0x2c));write(physical(row,12,30));write(physical(row,0x30,30));dword(read(row,0x50));dword(read(row,0x58));write(physical(row,0x6c,10));if(row[0x50]&8)serverCount++;
@@ -53,6 +54,7 @@ export function observeSavedStateWrite(hooks,body){
 
 // 이 파일의 CRT 열기 직전 guard만 만들 수 있는 취소다. 일반 Native 예외와 혼동하지 않는다. (CPP SavedStateGuardCancelled)
 export class SavedStateGuardCancelled extends Error {
+    // 취소 사유 메시지와 guard 취소 표시를 가진 오류를 만든다.
     constructor(message='저장상태 쓰기 전 guard 취소'){super(message);this.name='SavedStateGuardCancelled';this.savedStateGuardCancelled=true;}
 }
 // guard 취소인지 판정한다. 같은 모듈 인스턴스가 아니면 표시로 판정한다.

@@ -2,6 +2,7 @@ using Netstorm.Assets;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 MissionFortLoadResult, MissionFortLoad 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 미션을 골라 요새 원문을 읽고 이식된 판독기로 푼 실제 적재 결과다.
@@ -34,6 +35,7 @@ public static class MissionFortLoad
     public static RiftTypeTable LoadTypeTable(GameFileSystem files)
     {
         ArgumentNullException.ThrowIfNull(files);
+        // 타입 읽기 순서의 기준이 되는 게임 판본(10.78)이다.
         const OriginalEdition edition = OriginalEdition.Patch1078;
         IReadOnlyList<string> order = RiftTypeLoadOrder.Get(edition);
         var sources = new RiftTypeSource[order.Count];

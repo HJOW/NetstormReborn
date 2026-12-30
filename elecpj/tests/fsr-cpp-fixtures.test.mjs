@@ -8,6 +8,7 @@ import fs from 'node:fs';
 const hash = data => crypto.createHash('sha256').update(data).digest('hex');
 // 소스의 CRLF/LF는 같은 내용으로 보되 RGBA 바이트에는 적용하지 않는다.
 const sourceHash = text => hash(Buffer.from(text.replace(/\r\n/gu, '\n'), 'utf8'));
+// C++ FSR 비교 자료의 폴더와 그 manifest이다.
 const directory = new URL('./fixtures/fsr-cpp-2111/', import.meta.url), manifest = JSON.parse(fs.readFileSync(new URL('manifest.json', directory), 'utf8'));
 
 test('C++ FSR 기준 그림은 기록된 소스·크기·방향과 색을 보존한다', () => {

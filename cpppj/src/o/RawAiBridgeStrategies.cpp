@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiBridgeStrategies 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Write, Signed 등.
 namespace {
 constexpr float kPointBias=0.99999F; //0041d7a0의00502310 실제float상수다.
 // 비정렬DWORD의주변을읽지않는다.

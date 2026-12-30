@@ -263,6 +263,7 @@ public sealed class RawCursorMana
         if (D(fields, 0xd0) != 0 && D(fields, 0xd0) < _clock.Now) Put(fields, 0x94, 1);
         if (U(fields, 0x98) != 0)
         {
+            // 커서 마나 사각의 item번째 위상 값을 돌려준다.
             float Phase(int item)
             {
                 // 위상7칸 범위를 확인한다.
@@ -381,6 +382,7 @@ public sealed class RawCursorMana
         // 현재 목록과 현재 signed 개수를 유지하며0/free/dead는 원본처럼 건너뛴다.
         ArgumentNullException.ThrowIfNull(fields);
         if (_cursor.CursorGump == token) _cursor.CursorGump = 0;
+        // 커서 마나가 만든 표식 객체 중 살아 있는 것을 모두 없앤다.
         for (int index = 0; index < I(fields, 0x84); index++)
         {
             int sid = Marker(fields, index);

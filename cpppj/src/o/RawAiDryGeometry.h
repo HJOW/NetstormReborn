@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawAiBuildSearch.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiDryGeometryGlobals, AiDryGeometryHooks, RawAiDryGeometry 형식이 있다.
 namespace netstorm::o {
 //0041cfc0:두 float 좌표 차이의 제곱합/제곱근을 중간 float 저장 없이 반환한다.
 double AiPointDistance(RawPathPoint first,RawPathPoint second);

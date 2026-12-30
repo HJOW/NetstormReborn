@@ -58,6 +58,7 @@ class Oracle(MemoryOracle):
         current,pending,configured,mission,self.recognized,self.mutation=case
         self.events,self.names,self.completed=[],0,False
         self.mu.mem_write(STACK-0x1000,bytes(0x1100))
+        # 현재, 대기, 설정 이름 문자열을 각 버퍼에 써 넣는다.
         for pointer,text in ((CURRENT,current),(PENDING,pending),(CONFIGURED,configured)):
             self.mu.mem_write(pointer,text.encode('ascii')+b'\0')  # 원문 기대 결과와 독립인 고정 입력이다.
         self.put(0x55b490,CURRENT)
@@ -83,10 +84,12 @@ def main():
     observed=[oracle.run(case) for case in cases]
     assert observed==[oracle.run(case) for case in cases]
     with (out/'editor-default-name-x86.jsonl').open('x',encoding='utf-8',newline='\n') as stream:
+        # 입력과 관측 결과를 한 줄씩 JSON으로 기록한다.
         for case,result in zip(cases,observed):
             stream.write(json.dumps(dict(input=case,**result),separators=(',',':'))+'\n')  # 실제 호출과 끝 C문자열만 보존한다.
     with (out/'editor-default-name-x86.tsv').open('x',encoding='utf-8',newline='\n') as stream:
         stream.write('# current/pending/configured/mission/recognized/mutation / finalCurrent/mission/events\n')
+        # 이름은 16진수로 바꿔 결과와 함께 TSV 한 줄로 쓴다.
         for case,result in zip(cases,observed):
             encoded=[text.encode('ascii').hex() or '-' for text in case[:3]]
             stream.write('\t'.join(map(str,(*encoded,*case[3:],result['current'],result['mission'],result['events'])))+'\n')

@@ -8,6 +8,7 @@
 #include "RawSceneSupport.h"
 #include <cstdio>
 
+// 이 파일 안에서만 쓰는 도우미다: Input, ProcessScene, RealScene.
 namespace {
 using namespace netstorm::test::construction;
 // 실행기 입력 열의 순서다. 기대 계산에 사용하지 않고 장면 자료와 경계 응답만 공급한다.
@@ -36,10 +37,13 @@ struct ProcessScene {
         patch(edition==OriginalEdition::Patch1078) {}
     // 판본별 소유자/extra(abstract) 바이트와 HP 폭이다.
     std::size_t OwnerOffset() const { return patch ? 34 : 32; }
+    // 판본에 따른 extra(abstract) 바이트의 오프셋을 돌려준다.
     std::size_t ExtraOffset() const { return patch ? 40 : 35; }
+    // 판본에 따른 HP 필드의 바이트 폭을 돌려준다.
     std::size_t HpWidth() const { return patch ? 4 : 2; }
     // 이 행의 부모 번호와 그 raw 슬롯이다.
     Sid ParentSid() const { return Sid{static_cast<std::uint16_t>(input[Parent])}; }
+    // 이번 행의 부모 객체가 쓰는 raw 슬롯을 돌려준다.
     std::span<std::uint8_t> Raw() { return InputRaw(pool,ParentSid()); }
     // 실제 호출 인자들을 실행기와 같은 10진 문자열로 기록한다.
     void Event(char letter,std::initializer_list<std::uint32_t> values) {
@@ -192,6 +196,7 @@ struct RealScene {
     ConstructionProcessState state;/* events: 발생한 이벤트 또는 이벤트 처리기. 입력 구성 또는 실행 결과 대조에 사용한다. */ std::vector<std::string> events;/* parent: 부착·통지 대상인 부모 객체 또는 부모 SID. 입력 구성 또는 실행 결과 대조에 사용한다. */ Sid parent{};
     // 서버 권한 풀에서 부모를 서버 번호로 확보한다. SP 저장소는 보상 모듈 생성 조건만 채운다.
     explicit RealScene(OriginalEdition edition):patch(edition==OriginalEdition::Patch1078),pool(edition,kCapacity,true),types(RealTypes(patch)),
+        // 서버 권한 풀에 부모를 확보하고 소유자·위치·현재 시각을 넣어 실제 모듈 연결 장면을 만든다.
         unpop(pool,hash,spots),destroy(pool,unpop,types),host(pool,types,kernel,destroy,clock),store(rng,[] { return 1U; }),reward(pool,types,books,rewardState,patch ? &store : nullptr) {
         parent=pool.Allocate(0);CHECK(parent.value>=pool.Layout().serverFirst);
         auto raw=pool.AllocatedBytes(parent);raw[10]=100;raw[11]=0;raw[patch ? 34 : 32]=1;raw[patch ? 40 : 35]=1;

@@ -109,6 +109,7 @@ public sealed partial class HostPriestWorldLiveTests
     {
         var pool = new RawSidPool(32768);
         var frames = new List<RiftTypeFrames>();
+        // 타입 188개의 프레임 표를 만들며 70번 타입에만 프레임 코드를 하나 넣는다.
         for (int index = 0; index < 188; index++)
         {
             frames.Add(new RiftTypeFrames(index == 70 ? [new RiftFrameCode((byte)'I', (byte)'A', 0, 0)] : []));

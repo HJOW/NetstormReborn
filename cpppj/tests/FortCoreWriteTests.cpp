@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: CoreWriteStop, CoreWriteDevices.
 namespace {
 // 원래빈칸과숫자열의순서를보존해fixture를분리한다.
 std::vector<std::string> CoreWriteFields(std::string_view text,char separator) {
@@ -56,6 +57,7 @@ struct CoreWriteDevices {
         if (action=="stop") throw CoreWriteStop{};
         if (action.starts_with("manager")) manager=std::stoul(action.substr(7));else if (action.starts_with("post")) post=std::stoul(action.substr(4));else if (action.starts_with("meta")) metamap=std::stoul(action.substr(4));else if (action.starts_with("editor")) editor=std::stoul(action.substr(6));else if (action.starts_with("owner")) owner=std::stoul(action.substr(5));else if (action=="playerB") active=2;
         else if (action=="core") {
+            // 경계 이름 끝의 숫자를 지워 호출 종류만 남긴다.
             std::string kind(boundary);while (!kind.empty() && kind.back()>='0' && kind.back()<='9') kind.pop_back();
             for (auto& block:players) { //옛물리/현재물리를모두원문입력과같은값으로명시변경한다.
                 for (std::size_t index=0;index<9;++index) { //각기록은서로다른10BYTE입력이다.

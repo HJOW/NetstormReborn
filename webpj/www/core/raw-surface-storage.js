@@ -218,6 +218,7 @@ export class SurfaceUse {
     // 반납하면 null 이 되는 대여 소유 저장소이다.
     #storage;
 
+    // 발급 토큰을 확인하고 대여 대상 저장소를 보관한다.
     constructor(token, storage) {
         if (token !== TOKEN) throw new TypeError('대여는 RawSurfaceStorage.acquire 만 발급합니다.');
         this.#storage = storage;
@@ -532,6 +533,7 @@ export class RawSurfaceStorage {
         return this.#lease;
     }
 
+    // 저장소의 현재 대여(lease) 값을 설정한다.
     _setLease(value) {
         this.#lease = value;
     }
@@ -551,6 +553,7 @@ export class RawSurfaceStorage {
         return this.#gameAux.geyserType;
     }
 
+    // Client 공유 전역의 간헐천 TYPE 번호를 설정한다.
     set geyserType(value) {
         this.#gameAux.geyserType = value;
     }
@@ -734,6 +737,7 @@ export class RawSurfaceStorage {
         return true;
     }
 
+    // 미리 확보해 둔 자원 Regular 객체를 꺼내 사건과 값으로 초기화한다.
     #constructResourceRegular(sid, event, payload) {
         if (!this.#resourceRegular) throw new Error('장기자원Regular의실제확보메모리누락');
         const reserved = this.#resourceRegular;
@@ -1887,6 +1891,7 @@ export class RawSurfaceStorage {
         if (!this.#resourceNuggetRegular) {
             // 현재 A 구간 프레임 수를 TYPE 번호별로 원문 순서대로 모은다. 프레임 표는 저장소 수명 동안 바뀌지 않는다.
             const aFrameCounts = new Int32Array(this.frames.length);
+            // TYPE 번호마다 A 구간 프레임 수를 모아 둔다.
             for (let type = 0; type < aFrameCounts.length; type += 1) aFrameCounts[type] = this.frames[type].run('A').count;
             this.#resourceNuggetRegular = new RawNuggetRegular(this.pool, aFrameCounts, this.spots, () => this.#authority.boss, {
                 setFrame: (sid, frame, flags) => this.frame.set(sid, frame, flags),
@@ -1919,6 +1924,7 @@ export class RawSurfaceStorage {
         if (!this.usesNativeTransmissionDevices() || !this.#source || typeof this.#source.types !== 'function') throw new Error('장기 Bomb의 같은 실제 TYPE 자산 owner 미연결');
         if (!this.#bombCastTimes) {
             const times = new Int32Array(this.types.length);
+            // 자산 정의의 casttime 을 검사해 TYPE별 시전 시간 표에 담는다.
             for (const asset of this.#source.types()) {
                 const cast = typeNumber(asset.definition, 'casttime') ?? 0;
                 const type = asset.block + 70;
@@ -2091,6 +2097,7 @@ export class RawSurfaceStorage {
                     const y = view.getFloat32(18, true);
                     let best = Math.fround(9999);
                     let result = 0;
+                    // 소유자의 거주 구역 목록을 훑어 가장 가까운 곳을 고른다.
                     for (const number of this.sidLists.residences.items()) {
                         if (!number || number >= this.pool.capacity) throw new RangeError('Dude notice 거주 구역 SID 오류');
                         const candidate = this.pool.slot(number);
@@ -2144,6 +2151,7 @@ export class RawSurfaceStorage {
         if (!this.usesNativeTransmissionDevices() || !this.#source || typeof this.#source.types !== 'function' || typeof sound !== 'function' || !names || typeof names.lookup !== 'function' || (this.#attackSoundNames && this.#attackSoundNames !== names)) throw new TypeError('장기 공격 소리의 실제 이름표/장치 불일치');
         if (!this.#attackSoundNames) {
             const tokens = new Uint32Array(this.types.length);
+            // 자산 정의의 activeSound 이름을 TYPE별 소리 토큰으로 바꿔 담는다.
             for (const asset of this.#source.types()) {
                 const name = typeString(asset.definition, 'activeSound');
                 tokens[asset.block + 70] = name ? names.lookup(name) : 0;
@@ -2267,6 +2275,7 @@ export class RawSurfaceStorage {
         const finder = new RawSquidFinder(this.pool, this.hash, this.types);
         const daisType = this.#gameAux.daisType >>> 0;
         const owner = raw[34];
+        // 주변 3×3 영역에서 같은 소유자의 다이스를 찾아 SID 를 돌려준다.
         for (let sid = finder.begin({ left: x - 1, top: y - 1, right: x + 1, bottom: y + 1 }); sid !== 0; sid = finder.next()) {
             const candidate = this.pool.slot(sid);
             if (candidate[10] === daisType && candidate[34] === owner) return sid;
@@ -2663,6 +2672,7 @@ export class RawSurfaceStorage {
                 damageRate: (parent) => this.types[this.pool.slot(parent)[10]].damagePerSecond,
                 // 좌표 검색은 SID 기준 findTypeAt이 아니라 점 기준 findTypeAtPoint를 쓴다(y 좌표를 TYPE으로 읽던 결함, 2026-12-22 E2931).
                 find: (x, y, type) => RawDaisDeletion.findTypeAtPoint(this.pool, this.hash, this.types, x, y, type),
+                // 영역 안 객체를 finder 로 순회하며 consume 함수에 넘긴다.
                 iterate: (area, consume) => { const finder = new RawSquidFinder(this.pool, this.hash, this.types); for (let current = finder.begin(area, 1); current; current = finder.next()) consume(current); },
                 beam: (source, target) => { this.#attackCall('beam', source, target); },
                 damage: (target, amount, owner, source) => { this.#attackCall('damage', target, amount, owner, source); },
@@ -2720,6 +2730,7 @@ export class RawSurfaceStorage {
                 range: (parent) => this.types[this.pool.slot(parent)[10]].range,
                 // 좌표 검색은 SID 기준 findTypeAt이 아니라 점 기준 findTypeAtPoint를 쓴다(y 좌표를 TYPE으로 읽던 결함, 2026-12-22 E2931).
                 find: (x, y, type) => RawDaisDeletion.findTypeAtPoint(this.pool, this.hash, this.types, x, y, type),
+                // 영역 안 객체를 finder 로 순회하며 consume 함수에 넘긴다.
                 iterate: (area, consume) => { const finder = new RawSquidFinder(this.pool, this.hash, this.types); for (let current = finder.begin(area, 1); current; current = finder.next()) consume(current); },
                 reserveRegular: () => this.#reserveAttackRegular(),
                 regular: (parent, event, payload) => { this.#constructAttackRegular(parent, event, payload); },
@@ -2862,6 +2873,7 @@ export class RawSurfaceStorage {
         if (!this.usesNativeTransmissionDevices() || this.pool.edition !== 'patch1078' || !this.#source || this.types.length !== 188) throw new Error('장기 Bomb의 같은 실제 spawns TYPE owner 미연결');
         if (!this.#bombSpawns) this.#bombSpawns = new Int32Array(this.types.length);
         if (!this.#bombSpawnsLoaded) {
+            // 자산 정의의 spawns 수를 검사해 TYPE별 표에 담는다.
             for (const asset of this.#source.types()) {
                 const count = typeNumber(asset.definition, 'spawns') ?? 0;
                 const type = asset.block + 70;
@@ -3072,6 +3084,7 @@ export class RawSurfaceStorage {
     get manaRegular() {
         if (!this.usesNativeTransmissionDevices()) throw new Error('Fountain의 실제 Native 정기 장치 미연결');
         if (!this.#manaRegular) {
+            // 분수(Fountain) 처리에 필요한 현재 카메라 투영을 확인해 돌려준다.
             const camera = () => {
                 const current = this.#manaDevices?.camera;
                 if (!current) throw new Error('Fountain의 현재 카메라 투영 미연결');
@@ -3814,6 +3827,7 @@ export class RawSurfaceStorage {
         this.chunks.xLength = fresh.xLength;
         this.chunks.yLength = fresh.yLength;
         this.chunks.mode = 1;
+        // 새로 만든 chunk 값을 기존 chunk 항목에 하나씩 복사한다.
         for (let index = 0; index < this.chunks.entries.length; index += 1) {
             const entry = this.chunks.entries[index];
             const blank = fresh.entries[index];

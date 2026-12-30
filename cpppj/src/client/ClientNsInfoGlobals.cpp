@@ -7,6 +7,7 @@
 #include <cstring>
 #include <sstream>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientNsInfoGlobals 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // 현재 보호 파일은 짧은 두 행이다. 미복원 긴 원본 line-reader 경계를 임의 분할하지 않는다.
 void ClientNsInfoGlobals::LoadServerNames(std::span<const std::uint8_t> file) {

@@ -6,7 +6,7 @@
 //   state 의 읽기 전용 필드: server·boss·missionPost·savedGame·metamap·inBattle·editor·outpost·phase·loginEnd·currentHandle(NUL 종료 이름)·hidden(battleOptions+0x3e 의 9BYTE 같은 메모리).
 //   쓰기 필드: player({ playerKnown, battleOwner, templateOwner })·beginSeed·battleSeed(또는 sharedBattleSeed `{ value }` int32 상자)·revision·optionValue·begin·clockStamp·baseClock·currentState·currentAux·pendingState·sourceTicks·coreDataActive·captureEnd(double)·currentCoreData(Uint8Array 또는 null)·cachedCoreData(10)·zoneAddress(6)·battleOptions(87).
 // 기준선 뒤 cpppj 변경(46d64b2a7·3f942573d·aa91f53b1·ede61f05d·eeae45c69, 3.6절 ②): 67h 옵션 수신의 공통 State 부모(`receiveStateBattleOptions`, 대응표 밖 신규 파일 RawStateBattleOptions 의 동작)·송신 observer(`observeMissionClientPacket`)·고정 진입값 직접 수신(`receiveFixed`)을 반영했다.
-//   Native Login 고정 수신기를 분배기에 대여하는 분기는 E306 의 ③(고정 Native 수신기)와 같은 묶음이라 옮기지 않는다. 8종 중 Ready(boss 서버 경로)가 부르는 `sendReady` 의 본체는 RawMissionLogin(다음 단위들)이다.
+//   Native Login 고정 수신기를 분배기에 대여하는 분기는 E306 의 ③(고정 Native 수신기)와 같은 묶음이라 옮기지 않는다. 8종 중 Ready(boss 서버 경로)가 부르는 `sendReady` 의 본체는 RawMissionLogin 에 있다.
 // CD(10.72)는 옮기지 않았다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-11 WB04-E314: 4-C RawMissionClientPackets 이식)
 
 // 실제 Player 기록 폭과 개수(10.78)이다. (2026-11-11 WB04-E314)
@@ -251,6 +251,7 @@ export class RawMissionClientPackets {
             if (this.players[owner * STRIDE + 0x30] === 0x2a) {
                 const address = need(hooks.peerAddress)(sender);
                 const bytes = new Uint8Array(address.length + 1);
+                // 상대 주소 문자열을 NUL 로 끝나는 바이트 배열로 옮긴다.
                 for (let index = 0; index < address.length; index += 1) bytes[index] = address.charCodeAt(index) & 0xff;
                 this.copy(owner, 0x30, bytes);
             }

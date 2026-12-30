@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <functional>
 #include <span>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MemStreamAssertion, MemStreamHooks 형식이 있다.
 namespace netstorm::o {
 // 진단 뒤에도 원본 본문이 계속하는 두 조건을 구별한다.
 enum class MemStreamAssertion { ExistingData,WriteCapacity };

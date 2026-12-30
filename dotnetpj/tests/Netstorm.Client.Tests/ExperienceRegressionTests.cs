@@ -71,6 +71,7 @@ public sealed class ExperienceRegressionTests
         byte[] source = overlap ? expected : filled;
         // 원본의 왼쪽 위에서 13×5를 세 칸 오른쪽·한 행 아래로 4바이트씩 옮긴 기준을 만든다.
         for (int row = 0; row < 5; row++)
+            // 한 행의 13바이트를 4바이트 단위, 남으면 1바이트 단위로 옮겨 기대 결과를 만든다.
             for (int column = 0; column < 13;)
             {
                 int bytes = 13 - column >= 4 ? 4 : 1;

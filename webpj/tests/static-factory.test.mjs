@@ -13,17 +13,20 @@ import { RawFactoryInput, createFactoryInputState } from '../www/core/raw-factor
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E18)
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'static-string-runtime-x86.tsv'));
+// 10진 문자열을 부호 없는 32비트 수로 바꾼다.
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
 
 // Native 주소는 명시 입력 물리의 식별자로만 쓰는 두 8192 BYTE 영역과 외부 서식 입력 주소이다. (2026-11-08 WB04-E18)
 const ARENA1 = 0x12010000;
 const ARENA2 = 0x12020000;
 const SOURCE = 0x12400000;
+// 문자열 고리의 중단 지점을 표현하는 오류 형이다.
 class StaticStop extends Error {}
 
 // Native 기록과 같은 할당/offset 식별자로 주소를 정규화한다. (2026-11-08 WB04-E18)
 function normalized(address) {
     if (!address) return '0';
+    // 주소가 두 영역 중 어느 곳인지 확인해 영역 번호와 offset 으로 바꾼다.
     for (let index = 0; index < 2; index += 1) {
         const base = index ? ARENA2 : ARENA1;
         if (address >= base && address - base < 8192) return `${index + 1}+${address - base}`;
@@ -34,6 +37,7 @@ function normalized(address) {
 // 제품 전에 고정한 원본 204관측의 전체 물리/현재 전역/부분 중단을 대조한다.
 test('임시 문자열 고리: 원본10.78 204행(두 8192 BYTE 영역·전역·부분 중단)', { skip: !rows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 문자열 고리 관측 204행을 재생해 대조한다.
     for (const fields of rows) {
         assert.equal(fields.length, 8);
         const parameters = fields[0].split(',');
@@ -42,6 +46,7 @@ test('임시 문자열 고리: 원본10.78 204행(두 8192 BYTE 영역·전역·
         const change = parameters[8];
         // 미작성 입력 전체도 원문과 같다.
         const arenas = [new Uint8Array(8192), new Uint8Array(8192)];
+        // 두 8192바이트 영역을 seed 로 정한 값으로 채운다.
         for (let block = 0; block < 2; block += 1) for (let offset = 0; offset < 8192; offset += 1) arenas[block][offset] = (seed + block * 71 + offset * 13) & 0xff;
         let size = capacity;
         let base = initial ? ARENA1 : 0;
@@ -56,6 +61,7 @@ test('임시 문자열 고리: 원본10.78 204행(두 8192 BYTE 영역·전역·
             get current() { return current; }, set current(value) { current = value; },
             get last() { return last; }, set last(value) { last = value; },
         };
+        // 주소와 폭이 두 영역 안이면 해당 바이트 보기를 돌려주는 함수이다.
         const memory = (address, bytes) => {
             // 선택 접근의 전체 폭만 실제 범위 검사한다.
             for (let block = 0; block < 2; block += 1) {
@@ -108,6 +114,7 @@ test('임시 문자열 고리: 원본10.78 204행(두 8192 BYTE 영역·전역·
 
 // 실제 raw Factory 와 명시 비용/SP/예약·UI 경계를 구성하는 장면이다(cpppj FactoryInputScene). (2026-11-08 WB04-E18)
 class FactoryInputScene {
+    // 서버 풀에 Factory 객체 하나를 갖춘 입력 장면을 만든다.
     constructor() {
         this.pool = new SidPool(32768, { server: true });
         this.factory = this.pool.allocate(2);
@@ -134,6 +141,7 @@ class FactoryInputScene {
         };
     }
 
+    // 현재 상태와 훅으로 RawFactoryInput 을 새로 만든다.
     make() { return new RawFactoryInput(this.pool, this.state, this.hooks); }
 
     // 상위 수정키가 있는 같은 실제 업그레이드 명령이다.

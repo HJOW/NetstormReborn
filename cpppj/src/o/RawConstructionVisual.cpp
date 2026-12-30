@@ -10,7 +10,9 @@
 #include <utility>
 #include <unordered_set>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawConstructionVisual 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, ValidatePatch.
 namespace {
 // 원본 객체/색 표/입자 확보 크기와 최소 입자 수·불투명 비율의 분모다.
 constexpr std::uint32_t kObjectBytes=0x88,kPaletteBytes=8,kParticleBytes=12,kMinParticles=500,kPixelRatio=6;

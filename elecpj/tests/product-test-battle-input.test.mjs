@@ -13,6 +13,7 @@ import { ModGameHost } from '../../webpj/www/modding/mod-game-host.js';
 import { ModManager } from '../../webpj/www/modding/mod-manager.js';
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
+// CommonJS 모듈인 LAN 소켓 세션과 acorn 파서를 불러온다.
 const require = createRequire(import.meta.url), { LanSocketSession } = require('../main/lan-socket-session.js'), { parse } = require('../../webpj/node_modules/acorn');
 // Node MessagePort 사건의 data만 Electron과 같은 외형으로 전달한다.
 function mainPort(port) { const listeners = new Map(); return { on: (name, fn) => { const wrapped = name === 'message' ? (data) => fn({ data }) : fn; listeners.set(fn, wrapped); port.on(name, wrapped); }, off: (name, fn) => port.off(name, listeners.get(fn)), start: () => port.start(), postMessage: (value) => port.postMessage(value), close: () => port.close() }; }
@@ -126,10 +127,12 @@ test('제품 ViewMeta 유효 서버는 실제 목록 검증 뒤 World 없는 Des
 async function soloBattleWorld(t, holder) {
     const s = multiplayerFortScene(t), app = s.app, sessions = [];
     app._mods = manager(t, app);
+    // host의 LAN 포트 열기를 MessageChannel과 LanSocketSession으로 대신해 port를 renderer에 전달한다.
     s.host.lan.open = async (token) => { const { port1, port2 } = new MessageChannel(); sessions.push(new LanSocketSession(mainPort(port1))); for (const listener of s.listeners.get('message') ?? []) listener({ source: app._view(), origin: app._view().location.origin, data: { type: 'netstorm:lan-port', token }, ports: [port2] }); };
     holder.push({ finish: async () => { await s.finish(); await Promise.all(sessions.map((session) => session.dispose())); } });
     app._gameData.set('registeredSubId', 12345); app._gameData.set('lastMultiplayerFort', 'GeneralStart');
     app._runScriptCommand({ name: 'Connect', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 입력'), app); s.poll(); acceptPlayerName(app, 'GeneralOwner');
+    // 로비 포트와 다른 게임 포트를 고를 때까지 다시 고른다.
     const lobbyPort = await chooseLobbyPort(); let gamePort; do { gamePort = await chooseLobbyPort(); } while (gamePort === lobbyPort);
     app._gameData.setInt('lanLobbyPort', lobbyPort); app._gameData.setInt('gameServerPort', gamePort); app._clientGameplay.gameServerPort().value = gamePort;
     await s.network.lanLobby().start(true, false); await s.network.lanLobby().start(true, true);

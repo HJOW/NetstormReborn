@@ -4,6 +4,7 @@
 #include <filesystem>
 using namespace netstorm::test::rawscene;
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: Column, ActionScene.
 namespace {
 // 고정 fixture의14개 독립 입력 열이다.
 enum Column:std::size_t { Operation,Depth,Argument,Direction,Gump,Group,Selected,Special,Activate,Create,Sound,Remove,Select,Range };

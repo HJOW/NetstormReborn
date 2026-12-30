@@ -25,16 +25,22 @@ export class MonitorTimeState {
     #monitor = 0;
     #alert = 0;
 
+    // 시간 알림 상태의 초기화 값을 돌려준다.
     get initialized() { return this.#initialized; }
 
+    // 초기화 값을 부호 없는 32비트로 저장한다.
     set initialized(next) { this.#initialized = next >>> 0; }
 
+    // 시간 알림의 monitor 값을 돌려준다.
     get monitor() { return this.#monitor; }
 
+    // monitor 값을 부호 있는 32비트로 저장한다.
     set monitor(next) { this.#monitor = next | 0; }
 
+    // 시간 알림의 alert 값을 돌려준다.
     get alert() { return this.#alert; }
 
+    // alert 값을 부호 있는 32비트로 저장한다.
     set alert(next) { this.#alert = next | 0; }
 }
 

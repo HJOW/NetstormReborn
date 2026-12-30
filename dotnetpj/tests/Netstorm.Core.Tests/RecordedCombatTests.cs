@@ -3,6 +3,7 @@ using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RecordedCombatTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>TEST01 녹화와 원본 정적 분석에서 확인한 캐논·아이스 타워·썬 바리케이트 규칙을 검사한다.</summary>
@@ -217,6 +218,7 @@ public sealed class RecordedCombatTests
         // 모든 원소 공급을 충분히 둬 방위 전달만 검사한다. 소유 섬·점유·비용 검사는 실제 배치 경로를 거친다.
         for (int element = 0; element < 4; element++)
         {
+            // 원소마다 에너지 공급원 네 개를 놓는다.
             for (int number = 0; number < 4; number++)
                 session.Map.AddSource(new EnergySource(100 + element * 4 + number, (Element)element, 43, 29, 1));
         }

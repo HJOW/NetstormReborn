@@ -86,6 +86,7 @@ function sceneOf(inputs, codes, spotText) {
     }));
     // 오른쪽 아래 기준점의 발자국 전체에 번호를 적는다(원본에 넣은 입력 규약과 같다).
     for (const input of inputs) {
+        // 객체의 발자국이 덮는 지도 칸마다 객체 번호를 적는다.
         for (let y = input.y - input.height + 1; y <= input.y; y += 1) for (let x = input.x - input.width + 1; x <= input.x; x += 1) map[y * 256 + x] = input.id;
     }
     // 지정한 spot 비트만 넣는다.
@@ -95,15 +96,18 @@ function sceneOf(inputs, codes, spotText) {
 
 // 기대값의 정수 열에 저장한 배정도 비트를 복원하고, 배정도를 비트로 되돌린다. (2026-11-08 WB04-E44)
 const view = new DataView(new ArrayBuffer(8));
+// 64비트 정수 패턴을 가진 문자열을 배정도 실수로 복원한다.
 function bits(text) {
     view.setBigUint64(0, BigInt(text));
     return view.getFloat64(0);
 }
+// 배정도 실수를 64비트 정수 패턴으로 바꿔 돌려준다.
 function doubleBits(value) {
     view.setFloat64(0, value);
     return view.getBigUint64(0);
 }
 
+// 주어진 동작이 예외를 던지면 참을 돌려준다.
 const throwsOf = (operation) => {
     try { operation(); } catch { return true; }
     return false;

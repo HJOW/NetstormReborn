@@ -76,6 +76,7 @@ export function buildTerrainScene(fort, table, options = {}) {
     const entries = [];
     // 표시 범위는 칸 좌표의 양 끝 포함이다. 초기 카메라를 위한 개발용 자료이며 게임 맵 경계가 아니다.
     const bounds = { left: WORLD_CELLS, top: WORLD_CELLS, right: -1, bottom: -1 };
+    // 출력 항목을 목록에 더하고 표시 범위를 넓힌다.
     const add = (kind, asset, frame, x, y, color) => {
         entries.push(Object.freeze({ kind, type: asset.number, frame, x, y, depth: asset.depth, ownerColor: colorNumber(color) }));
         bounds.left = Math.min(bounds.left, x);

@@ -43,6 +43,7 @@ public sealed class ProductionInventoryTreeTests
             Tree.Lifetime.Cleanup(); Assert.Empty(Tree.OwnedNodes(owner));
         }
         /// <summary>같은 실제 자식 우선 Kill이다.</summary>
+        // 노드의 자식을 남김없이 Kill 한다.
         public void Clear(uint token) { while (Tree.Node(token)!.Child != 0) Tree.Lifetime.Kill(Tree.Node(token)!.Child); }
         /// <summary>기존 HTML 소유 자식만 정리한다.</summary>
         public void Dispose() => Html.CloseAll();

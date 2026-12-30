@@ -161,6 +161,7 @@ public sealed class HostNsInfoWindowsTests
         // 원본 팔레트의 전체 호출 순서를 그대로 구성한다.
         for (int i = 0; i < 58; i++) colors.Named.Add(new NamedPaletteColor(0, 0, 0, (uint)(200 + i)));
         Assert.True(HostNsInfoExternalRead.TryRead(0x5411c8, 92, colors, out uint type)); Assert.Equal(92u, type);
+        // 원본 주소마다 팔레트 색 읽기가 성공해 기대한 값을 돌려주는지 확인한다.
         foreach (var pair in new (uint Address, uint Value)[] { (0x5bec3c, 108), (0x5bec2c, 107), (0x5b5e58, 101), (0x59afd8, 105), (0x5c78d0, 236) })
         {
             Assert.True(HostNsInfoExternalRead.TryRead(pair.Address, 92, colors, out uint value)); Assert.Equal(pair.Value, value);
@@ -171,6 +172,7 @@ public sealed class HostNsInfoWindowsTests
             Assert.True(HostNsInfoExternalRead.TryRead(0x5accfc + i * 4, 92, colors, out uint background)); Assert.Equal(242u + i, background);
             Assert.True(HostNsInfoExternalRead.TryRead(0x5c78b0 + i * 4, 92, colors, out uint name)); Assert.Equal(250u + i, name);
         }
+        // 이름 색이 아닌 주소와 그 앞뒤 주소는 읽기에 실패하는지 확인한다.
         foreach (uint address in new uint[] { 0x5accf8, 0x5accfd, 0x5acd1c, 0x5c78af, 0x5c78b1, 0x5c78d4 })
             Assert.False(HostNsInfoExternalRead.TryRead(address, 92, colors, out _));
     }

@@ -14,7 +14,7 @@ public sealed class RawConstructionShortfallTests
     public void ChargeMatches292OriginalObservations()
     {
         int count = 0;
-        // 미이식 Place 관측은 직접 비용 부족 본체의 관측 수에 포함하지 않는다.
+        // Place 관측은 직접 비용 부족 본체의 관측 수에 포함하지 않는다.
         foreach (string[] row in Rows("constructionplace-x86.tsv").Where(row => row[0] == "Charge"))
         {
             uint[] v = row[2].Split(',').Select(U).ToArray(); var types = Types(); types[v[0]].Cost = F(v[6].ToString());

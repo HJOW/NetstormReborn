@@ -1,5 +1,6 @@
 using System.Text;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RetiredSiteTextTests 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>NetstormHQ 안내를 걷어 내는 읽기 거름을 원본 영어 자료와 번역본으로 검사한다. 2026-12-23 DN 2.401.</summary>
@@ -27,6 +28,7 @@ public sealed class RetiredSiteTextTests
     [InlineData("spanish")]
     public void TranslatedText_HasNoRetiredSite(string language)
     {
+        // 도움말과 안내 파일을 차례로 읽어 폐쇄된 사이트 문구가 지워지는지 확인한다.
         foreach (string name in new[] { "help", "tell" })
         {
             byte[] source = File.ReadAllBytes(Path.Combine(RepositoryRoot(), "assets", "lang", language, "d", name + "." + language));
@@ -76,9 +78,11 @@ public sealed class RetiredSiteTextTests
     [Fact]
     public void LastTipWithoutNewlineAndUntouchedTips()
     {
+        // 영어 안내 파일로 보고 사이트 문구 제거를 적용한다.
         static string Run(string source) => Encoding.Latin1.GetString(RetiredSiteText.Apply("d/tell.english", Encoding.Latin1.GetBytes(source)));
         Assert.Equal("[TipList]\nTip0=\"One\"\nTip1=\"Done!<$Config,tipNumber=0>\"\nTip2=\"Done!<$Config,tipNumber=0>\"",
             Run("[TipList]\nTip0=\"Visit NetstormHQ\"\nTip1=\"One\"\nTip2=\"Done! See netstormhq.<$Config,tipNumber=0>\""));
+        // 바뀌지 않아야 하는 팁 본문이다.
         const string kept = "tip0=\"One\" \r\ntip1=\"Done!<$Config,tipNumber=0>\"\r\n";
         Assert.Equal(kept, Run(kept));
     }

@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 EditorWorkspacePaths 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>cpppj 편집 작업본의 형제 루트와 원본 설정 경로의 전체 상대 매핑을 계산한다.</summary>
@@ -57,6 +58,7 @@ public sealed class EditorWorkspacePaths
         }
         else
         {
+            // 경로 앞의 현재 폴더 표기를 모두 걷어낸다.
             while (path.StartsWith("." + Path.DirectorySeparatorChar, StringComparison.Ordinal)) path = path[2..];
             relative = path.TrimStart(Path.DirectorySeparatorChar);
         }

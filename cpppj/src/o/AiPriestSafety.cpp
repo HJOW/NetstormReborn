@@ -6,7 +6,9 @@
 #include <string>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiPriestGuard 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Distance, Need, OnLine.
 namespace {
 // 방향 0..7의 가로·세로 걸음이다(0은 위, 시계 방향). 원본 사격 방향 표와 같다.
 constexpr std::array<int, 8> kStepX{0, 1, 1, 1, 0, -1, -1, -1}, kStepY{-1, -1, 0, 1, 1, 1, 0, -1};
@@ -22,6 +24,7 @@ template<class Function> const Function& Need(const Function& function) { if (!f
 bool OnLine(double along, double across, double reach, double halfWidth) { return along >= -halfWidth && along <= reach && std::abs(across) <= halfWidth; }
 }
 
+// 사제 위험 판단에 쓰는 기본 가중치를 한 번만 만들어 돌려준다.
 const AiPriestSafetyWeights& DefaultAiPriestSafetyWeights() { static const AiPriestSafetyWeights weights; return weights; }
 
 // 까닭마다 정해 둔 시간을 돌려준다.

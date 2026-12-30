@@ -25,6 +25,7 @@ function need(device) {
 // 비정렬 좌표의 IEEE float 를 네 바이트에서 읽는다. (2026-11-08 WB04-E60)
 function floatAt(raw, offset) {
     const view = new DataView(new ArrayBuffer(4));
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }

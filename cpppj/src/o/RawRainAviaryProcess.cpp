@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RainAviaryProcessFields, RawRainAviaryProcess, RainAviaryProcess 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Need 등.
 namespace {
 constexpr std::size_t kDirty=8,kTime=16,kStage=24,kForm=36,kParent=40; // outer와 inner의 실제 필드 오프셋이다.
 constexpr double kFrameDelay=0.20000000298023224,kLaunchDelay=3.0; // PE005066e0/00501448의 실제 double 상수다.

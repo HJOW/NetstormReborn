@@ -1,6 +1,7 @@
 // 원본 생성자VT의 객체메뉴 작성/열기 주소를 별개로 조회한다.
 #pragma once
 #include <cstdint>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ObjectMenuSlot 형식이 있다.
 namespace netstorm::client {
 // 원본 생성자 VT와 서로 다른 두 가상 슬롯을 한 조회 결과로 보관한다.
 struct ObjectMenuSlot {

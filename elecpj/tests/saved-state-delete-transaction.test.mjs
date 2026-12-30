@@ -24,6 +24,7 @@ import { readModPackage } from '../../webpj/www/modding/mod-package.js';
 import { observeSavedStateWrite } from '../../webpj/www/core/raw-saved-state-write.js';
 import { cleanupNetstormStateWorld } from '../../webpj/www/core/netstorm-state-world.js';
 import { LanRecoveryHostService, makeLanRecoveryHandler } from '../src/host/lan-recovery-service.js';
+// CommonJS 모듈인 LAN 소켓 세션, 저장 상태 파일, acorn 파서를 불러온다.
 const require = createRequire(import.meta.url), { LanSocketSession } = require('../main/lan-socket-session.js'), { SavedStateFile } = require('../main/saved-state-file.js'), { parse } = require('../../webpj/node_modules/acorn');
 // Node MessageChannel 사건의 data만 Electron과 같은 외형으로 전달한다.
 function mainPort(port) { const listeners = new Map(); return { on: (name, fn) => { const wrapped = name === 'message' ? (data) => fn({ data }) : fn; listeners.set(fn, wrapped); port.on(name, wrapped); }, off: (name, fn) => { const wrapped = listeners.get(fn); if (wrapped) { port.off(name, wrapped); listeners.delete(fn); } }, start: () => port.start(), postMessage: (value) => port.postMessage(value), close: () => port.close() }; }
@@ -38,18 +39,22 @@ function tempNative(t) {
     t.after(() => { fs.rmSync(root, { recursive: true, force: true }); });
     return { root, native };
 }
+// 저장 파일 이름을 다루는 새 RawFileName 객체를 만든다.
 function fileNames() { return new RawFileName(); }
 // 같은 부모의 미완료 artifact까지 포함한 복구 파일 목록이다.
 function artifacts(native) {
     return [native, native + '.lan', native + '.lan.next', native + '.lan.prev'].filter((file) => fs.existsSync(file));
 }
+// 지정 소유자와 이름을 가진 976바이트 Native 저장 이미지를 만드는 함수이다.
 function nativeImage(owner = 1, name = ' fort') {
     const bytes = new Uint8Array(976), view = new DataView(bytes.buffer);
     view.setUint32(0, 0x0a004e, true); view.setUint32(260, owner, true);
     bytes.set(new TextEncoder().encode(name).subarray(0, 200), 4);
+    // 8명의 플레이어 번호를 86바이트 간격의 기록에 쓴다.
     for (let player = 1; player <= 8; player += 1) view.setUint32(272 + (player - 1) * 86, player, true);
     return bytes;
 }
+// 저장 파일의 경로 조회와 삭제만 하는 장치를 만들며, 파일이 없으면 -1을 돌려준다.
 function removeDevice(native) {
     return {
         path: () => native,
@@ -107,6 +112,7 @@ function scene(t, subscriber = 12345, remote = false) {
     let finish;
     t.after(() => { try { savedState.dispose(); } catch { void 0; } finish?.(); });
     const recoveryLeases = []; // 제품 일반 시작이 만든 실제 lease를 보관해 늦은 게시 권한을 관찰한다.
+    // 만든 lease를 모아 두는 LAN 복구 객체를 생성해 돌려준다.
     const createLanRecovery = () => {
         const recovery = new ClientLanRecovery({ nativeFile: savedState.path() }), newSession = recovery.newSession.bind(recovery);
         recovery.newSession = (...args) => { const lease = newSession(...args); if (lease) recoveryLeases.push(lease); return lease; };
@@ -126,6 +132,7 @@ function scene(t, subscriber = 12345, remote = false) {
     Object.assign(app._layout, { left: 0, top: 0, cssWidth: 1280, cssHeight: 720 }); app._root.clientWidth = 1280; app._root.ownerDocument.createElement = () => ({ style: {}, setAttribute: () => {}, addEventListener: () => {}, removeEventListener: () => {}, getBoundingClientRect: () => ({ width: 70 }), remove: () => {} }); app._root.appendChild = () => {};
     const listeners = new Map(), view = { crypto: globalThis.crypto, location: { origin: 'netstorm-app://game' }, addEventListener: (name, listener) => { if (!listeners.has(name)) listeners.set(name, new Set()); listeners.get(name).add(listener); }, removeEventListener: (name, listener) => listeners.get(name)?.delete(listener), requestAnimationFrame: (callback) => setImmediate(() => callback(performance.now())) };
     app._root.ownerDocument.defaultView = view;
+    // 게임이 LAN 포트를 열면 MessageChannel과 메인 세션을 잇는 대역을 설치한다.
     host.lan.open = async token => { const { port1, port2 } = new MessageChannel(); sessions.push(new LanSocketSession(mainPort(port1))); for (const listener of listeners.get('message') ?? []) listener({ source: view, origin: view.location.origin, data: { type: 'netstorm:lan-port', token }, ports: [port2] }); };
     finish = async () => { await Promise.all(sessions.map(session => session.dispose())); };
     app._gameData.set('startupStateCheck', 0); app._gameData.set('registeredSubId', subscriber); app._gameData.set('newFort', 'Default'); app._gameData.set('handle', 'StateSix'); app._clientLocal.state().phase[0] = 3;
@@ -163,6 +170,7 @@ test('출하 복구 IPC의 Session 실패를 Legacy 파일 쓰기로 우회하�
 // 실제 메뉴 Connect 선택/Host/Start와 OS ACK를 통해 자동 Poll의 Promise를 받는다.
 async function startFromMenu(s) {
     const app = s.app; app._runScriptCommand({ name: 'Connect', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 입력'), app); s.poll(); acceptPlayerName(app, 'GeneralOwner');
+    // 로비 포트와 다른 게임 포트를 고를 때까지 다시 고른다.
     const lobbyPort = await chooseLobbyPort(); let gamePort; do { gamePort = await chooseLobbyPort(); } while (gamePort === lobbyPort);
     app._gameData.setInt('lanLobbyPort', lobbyPort); app._gameData.setInt('gameServerPort', gamePort); app._clientGameplay.gameServerPort().value = gamePort;
     app._runScriptCommand({ name: 'Connect', argument: '1' }); app._runCampaignInputFrame();
@@ -180,10 +188,12 @@ test('제품 전투 저장 뒤 삭제 거래는 Native와 기록을 함께 지�
         app._state = AppState.MAIN_MENU;
         await startFromMenu(s); app._gameData.setInt('minBattlePlayers', 1);
         app._clientInputQueue.pushCommand(0x020000f5, 0, 0); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 강제 시작'), app);
+        // 로컬 접속이 준비될 때까지 최대 400번 접속 상태와 타이머를 진행시킨다.
         for (let count = 0; count < 400 && !app._campaignWorld.session().localConnectionReady(); count += 1) { app._gameClock.captureFrame(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); await new Promise(resolve => setTimeout(resolve, 10)); }
         assert.equal(app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 완료'), app), true);
         const file = s.host.savedState.path();
         try { fs.rmSync(file); } catch { void 0; }
+        // 이전 실행에서 남은 복구 기록 파일들을 지운다.
         for (const suffix of ['.lan', '.lan.next', '.lan.prev']) try { fs.rmSync(file + suffix); } catch { void 0; }
         app._clientLocal.reconnectSaveEnd().value = 0;
         app._runCampaignKernelFrame();

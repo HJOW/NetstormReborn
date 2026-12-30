@@ -24,15 +24,21 @@ function read(bytes, at) {
 // 지갑 DWORD 만 바꾸고 다른 AI 본체 바이트를 보존한다. (2026-11-09 WB04-E166)
 function put(bytes, at, value) {
     if (at < 0 || bytes.length - at < 4) throw new RangeError('AI 지갑 DWORD 쓰기 범위');
+    // value 의 4바이트를 낮은 자리부터 bytes 의 at 위치에 저장한다.
     for (let index = 0; index < 4; index += 1) bytes[at + index] = (value >>> (index * 8)) & 0xff;
 }
 
 // AI 지갑 처리기이다. 값형 지갑 사본 없이 같은 Player 9기록의 +0xb0 과 같은 0xb08 본체를 사용한다. (2026-11-09 WB04-E166)
 export class RawAiWallet {
+    // AI 본체 바이트를 보관하는 소유 메모리이다.
     #memory = null;
+    // 필요할 때 AI 본체를 확보해 돌려주는 획득 함수이다.
     #acquire = null;
+    // AI 핸들과 잔액을 담은 Player 9행 기록 저장소이다.
     #players = null;
+    // Player 기록의 현재 base 를 다시 빌려 오는 읽기 함수이다.
     #playersRead = null;
+    // 지갑 조회에 쓰는 읽기 전용 접근 묶음이다.
     #reads;
 
     // 모드/Player/본체 연결과 두 현재 조회기를 확인한다. 정적 Player 는 생성 때 크기를 확인하고 함수 Player 는 사용 위치에서 확인한다. (2026-11-09 WB04-E166)

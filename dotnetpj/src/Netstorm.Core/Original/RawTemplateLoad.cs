@@ -1,5 +1,6 @@
 using static Netstorm.Core.Original.RawStorageBytes;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TemplateLoadHooks, RawTemplateLoad 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>원본 하위 호출의 효과를 같은 헤더/manager 소유자에 연결한다(원본 <c>TemplateLoadHooks</c>). 선택하지 않은 경계는 요구하지 않는다.</summary>

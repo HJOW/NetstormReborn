@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text;
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 ChatChannelCall, RawChatChannels 형식이 있다.
 namespace Netstorm.Client.Chat;
 
 // Chat 채널 모듈을 담는 네임스페이스다. 2026-11-07 F2d Player 이식에서 추가됐다.
@@ -288,6 +289,7 @@ public sealed class RawChatChannels
     {
         _observe?.Invoke(ChatChannelCall.NameChanged, subscriber);
         int length = 0;
+        // 레코드의 이름 칸에서 NUL 전까지의 길이를 센다.
         while (length < NameBytes && record[length] != 0)
         {
             ++length;

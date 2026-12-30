@@ -22,7 +22,9 @@ public sealed class HtmlWindowFactoryTests
     {
         string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
         var startup = new HostStartupScene(data); var scene = new HtmlWindowFactoryScene();
+        // 문자열을 Windows-1252 바이트를 Latin1 문자로 담은 원시 형태로 바꾼다.
         string Raw(string value) => Encoding.Latin1.GetString(OriginalText.EncodeWindows1252(value));
+        // 원시 Latin1 형태의 문자열을 Windows-1252 글자로 되돌린다.
         string Text(string value) => OriginalText.DecodeWindows1252(Encoding.Latin1.GetBytes(value));
         scene.Hooks.Substitute = (raw, _) => Raw(startup.Configuration.SubstituteLocal(Text(raw)));
         scene.Hooks.Fallback = () => Raw(startup.Configuration.Configuration.Get("OkButton") ?? throw new InvalidOperationException("OkButton 누락"));

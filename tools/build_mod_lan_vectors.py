@@ -60,6 +60,7 @@ def main():
         invalid.append({'name': name, 'wireHex': encode(identities, bytes.fromhex(cases[1]['runtimeSha256']), contract).hex()})
     # 길이 접두어가 유효한 잘못된 문자열을 만들어 해시 검사만으로 통과시키지 않는다.
     for field, values in [('id', ['Upper', 'a..b', 'a-', 'a\n', 'a' * 65]), ('version', ['01.0.0', '1.0', '1.0.0\n', '1.0.0.0', '1' * 33])]:
+        # 잘못된 형식의 id와 version 값마다 실패해야 할 벡터를 만든다.
         for value in values:
             identity = dict(cases[1]['identities'][0])
             identity[field] = value

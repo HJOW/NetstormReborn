@@ -2,6 +2,7 @@
 #include "client/ProductionShortcuts.h"
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 QueueProductionShortcut 함수가 있다.
 namespace netstorm::client {
 // 선택된 문자 키만 외부 명령 조회/예약을 요구한다. 커서 회전·Drop은 별도 원본 구간이다.
 bool QueueProductionShortcut(InputEvent event,bool paused,const ProductionShortcutHooks& hooks) {

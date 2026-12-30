@@ -58,6 +58,7 @@ struct Parent {
 //보호 원본과 분리된 임시 디렉터리만 실제 OS 파일 검사에 사용한다.
 struct TemporaryDirectory {
     std::filesystem::path path; //각 검사에서 유일하게 생성하는 이름이다.
+    // 시각을 붙인 고유 임시 폴더를 만든다.
     TemporaryDirectory() { path=std::filesystem::temp_directory_path()/("netstorm-help-list-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));std::filesystem::create_directories(path); }
     ~TemporaryDirectory() { std::error_code error;std::filesystem::remove_all(path,error); } //생성한 동일 임시 경로만 반납하며 제품/보호 자료는 수정하지 않는다.
 };

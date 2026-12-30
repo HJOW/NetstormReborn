@@ -1,7 +1,6 @@
 // 원본 소스: ClientMain.cpp (클라이언트 폴더) — 프로그램 진입점(WinMain), 창 프로시저, 메인 루프.
-//
 // 원본 WinMain(FUN_00438dc0)의 순서를 따라 창·설정·화면 장치를 만들고 루프를 돈다.
-// 아직 옮기지 않은 초기화 단계와 루프 단계는 ClientMain.cpp에 원본 순서대로 적어 두었다.
+// 이 파일에서 하지 않는 초기화 단계와 루프 단계는 ClientMain.cpp에 원본 순서대로 적어 두었다.
 // 분석 문서: docs/exe/main-loop.md, docs/exe/cpp-screen-reconstruction.md
 #pragma once
 #include "client/RegisteredMessages.h" // 같은 Client의 등록 ID/도구 상태를 월드와 분리해 보유한다.
@@ -31,6 +30,7 @@ namespace netstorm::o { class RawXlat; } //10.78 다중 번역 장부의 Client 
 
 namespace netstorm::o { class RawFortBadgesGlobals; } // Client 수명의 원본 Badges 장부를 고정 주소로 소유한다.
 namespace netstorm::o { class PacketRegistrationTable; } //복제/지연관찰이읽는현재실제Client표의owner다.
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ClientOptions, Client 형식이 있다.
 namespace netstorm::client {
 struct StartupFileLocations; // 최초Native파일초기화의선택경로와설정Load까지유지할검색수명이다.
 class UberGump;
@@ -113,9 +113,13 @@ class Client {
     friend class ClientTitleBitmaps; // 실제startup bitmap owner가현재Screen/File/시계만빌린다.
     friend class ClientRendererFrame; //실제 프레임은 현재 Screen/초기 크기/전역 장치를 사본 없이 빌린다.
 public:
+    // 실행 옵션을 받아 게임 클라이언트를 만든다.
     explicit Client(ClientOptions options);
+    // 클라이언트가 소유한 창, 장치, 게임 자원을 정리한다.
     ~Client();
+    // 창과 장치를 소유하므로 클라이언트의 복사 생성을 금지한다.
     Client(const Client&) = delete;
+    // 창과 장치를 소유하므로 클라이언트의 복사 대입을 금지한다.
     Client& operator=(const Client&) = delete;
 
     // 원본 WinMain(FUN_00438dc0): 초기화하고 WM_QUIT까지 루프를 돈다. 반환값은 종료 코드다.
@@ -201,16 +205,19 @@ public:
     // 매 입력 프레임에서 보류 문맥·포인터·물리 뗌과 단조 벽시계 기한을 확인한다.
     void UpdateLongPress();
 
+    // 그리기 대상인 현재 화면 객체를 돌려준다.
     Screen& GetScreen();
     void RunInitialTitleBitmaps(); // 실제State42의GIF/표시/입력대기/반납부모다.
     void LoadPaletteFile(std::string_view path,std::uint32_t clear); //GamePalSpec완성경로를DataDir재결합없이같은Screen에전달한다.
     void RebuildColorSortMaps(); //43c010의고정초기RGB/현재빨강9표만생성하며소비자갱신과구별한다.
     void RefreshPaletteConsumers(); //기존AudioTints/커서/월드/UI소비자를이후maps경계에서갱신한다.
+    // 키보드·마우스 사건이 쌓이는 입력 큐를 돌려준다.
     InputQueue& Input();
     // IME와 MCP text가 공유하는 일반 입력 경계다. 미지원 UTF-8은 예외, 큐 공간 부족은 무효과 false다.
     bool QueueCommittedText(std::string_view utf8,std::int32_t x=0,std::int32_t y=0);
     // Unicode 클립보드가 실제 게임 창을 소유자로 사용하도록 핸들만 빌린다.
     NativeHandle InputWindowHandle() const { return window_; }
+    // 게임 설정을 읽고 쓰는 설정 인터페이스를 돌려준다.
     o::ConfigInterface& Configuration();
     // 원본0054db30의 Client 수명 DWORD를 빌린다. 저장할 때 설정을 다시 조회하지 않는다.
     const std::uint32_t& ReadOnlyForts() const;
@@ -230,6 +237,7 @@ public:
     void DetectIntroAvailability(); //00435de0의 현재 introMovie/파일 존재 조회로 Intro 표시값을 갱신한다. 시작 detect intro에서 한 번 호출한다.
     const std::shared_ptr<ClientCdGlobals>& CdGlobals() const; // CDDir/난수와 별개인 실제00558dd4의 현재 캐시 소유자다.
     const std::shared_ptr<ClientConnectionActivityGlobals>& ConnectionActivityGlobals() const; // 같은 실제 활동 표/Zone DWORD의 고정 주소를 Session에 빌린다.
+    // 연결표와 로컬 양끝 장치를 담은 Client 수명의 전역을 돌려준다.
     const std::shared_ptr<ClientConnectionGlobals>& ConnectionGlobals() const;
     void PublishNativePacketTable(std::shared_ptr<o::PacketRegistrationTable> table); //실제기본등록부모가현재표만공개하며receiver를여기서재분배하지않는다.
     const std::shared_ptr<o::PacketRegistrationTable>& NativePacketTable() const; //선택된observer호출지점에현재실제표를빌리고필요한caller가값으로보유한다. //같은 Native 정리 표이며 기존 전송의 실제 등록 연결은 별도다.
@@ -245,6 +253,7 @@ public:
     const std::shared_ptr<ClientChatManagerGlobals>& ChatManagerGlobals() const; //실제 manager 소유자를 빌리며 조회로 공통 startup을 실행하지 않는다.
     const std::shared_ptr<ClientStaticStrings>& StaticStrings() const; // 같은 고리의 실제 수명을 빌리며 조회 자체는 예약/할당하지 않는다.
     const std::shared_ptr<ClientDotCommandGlobals>& DotCommandGlobals() const; //최초 say를 보존하는 같은 장기 등록 표를 빌린다.
+    // 게임 자산 파일을 찾고 읽는 원본식 가상 파일 시스템을 돌려준다.
     const o::BaseFileSystem& Files() const;
     std::optional<std::filesystem::path> ResolveKoreanBuiltinFile(std::string_view name) const; // 현재VFS의정확파일뒤에공식한국어번들을찾으며사용자/영어경로는빈값이다.
     std::optional<std::vector<std::uint8_t>> ReadLocalizedGameFile(std::string_view name) const; // Config값형reader도같은본문선택을쓰되BOM/AI설정은기존해독부모에넘긴다.
@@ -257,7 +266,9 @@ public:
     void DisposeLanRecovery(); // Reset All/종료 뒤의 writer/검증 사본을 반납한다.
     std::filesystem::path UserSavedStateFile() const { return options_.userData ? options_.userData->SavedStateFile() : std::filesystem::path{}; } // 5차: !state.dat의 사용자 홈 위치이며 정책이 꺼져 있으면 빈 경로다.
     const std::filesystem::path& GameDirectory() const { return options_.gameDirectory; } //편집 작업본을 읽기 전용 게임 자산의 형제 디렉터리에 배치할 실제 입력 경로다.
+    // 적재해 둔 게임 자산 모음을 돌려준다.
     const GameAssets& Assets() const;
+    // 게임의 프로세스와 객체를 돌리는 Kernel을 돌려준다.
     o::Kernel& GetKernel();
     std::uint32_t RegisteredToolActive() const { return registeredMessages_.toolActive; } //435ad0의 현재 도구 표식이며 게임 루프를 멈추지 않는다.
     void NotifyRegisteredTool(); //435ae0의 HWND_BROADCAST/400h 송신이며 실제 메뉴 호출자는 후속 연결한다.
@@ -287,9 +298,12 @@ public:
     const std::shared_ptr<RawSurfaceStorage>& SurfaceStorageIfInitialized() const { return surfaceStorage_; } // 초기 정리 연결은 미초기화 NULL도 순수 조회한다. 기존 SurfaceStorage의 필수 초기화 검사는 유지한다.
     // 복원한 그리기·글꼴·커서 기반. 초기화 뒤에만 쓴다.
     void InitializeNativeRendererView(); // 실제 Native Renderer 초기화 위치에서만64BYTE 이미지/목표/갱신을 구성한다.
+    // 복원한 그리기를 담당하는 Renderer를 돌려주며 초기화 뒤에만 쓴다.
     Renderer& GetRenderer();
     std::string_view TestBridgePatterns() const { return options_.testBridgePatterns; } // 테스트 전용 지정 순서다. 비어 있으면 원본 동작이며 원본 분석 결과가 아니다.
+    // 게임 글꼴을 보관하는 저장소를 돌려준다.
     FontStore& Fonts();
+    // 현재 마우스 커서 객체를 돌려준다.
     Cursor& GetCursor();
     // 그린 프레임·출력 사각형 횟수. 초기화 도중 창을 닫았으면 두 값 모두 0이다.
     std::pair<std::uint64_t, std::uint64_t> RenderCounts() const;
@@ -320,6 +334,7 @@ public:
     void InterpretMonitorOptions(); // 현재 monitor/alert를 원문 ReadInt 순서로 갱신하고 기한을 초기화하지 않는다.
     void UpdateMonitorTime(); //Wind 뒤 현재 벽시각/달력/이름/Config/Chat 부모를 연결한다.
     void UpdateAmbientSound(); //004180f0의 실제 같은 State기한/난수/음향/현재 모달/화면 요청을 연결한다.
+    // 보정과 정지를 반영하지 않은 벽시계 기준의 경과 초를 돌려준다.
     double WallSeconds() const;
     double GameSeconds() const; // 현재 보정·정지 상태를 적용한00460cd0을 새 OS 밀리초로 조회하며 프레임 캐시와 구별한다.
     // 창이 활성인가(원본 DAT_0054dc50).
@@ -357,6 +372,7 @@ private:
     void PresentScene(bool captureFrame); //Draw/Finish 뒤 일반 Frame만 수집한다. 로딩 즉시 출력은 수집하지 않는다.
     // 원본 FUN_00436020 / FUN_00436190: 키·글자 사건을 큐에 넣는다.
     void KeyEvent(NativeHandle window, unsigned message, std::uintptr_t wParam, std::intptr_t lParam);
+    // 글자 입력 창 메시지를 받아 문자 사건으로 입력 큐에 넣는다.
     void CharacterEvent(NativeHandle window, std::uintptr_t wParam,std::intptr_t lParam);
     // ANSI 창에서도 IMM의 UTF-16 확정 결과를 직접 가져온다. 미완성 조합은 OS 기본 UI에 남긴다.
     void ImeResultEvent(NativeHandle window);

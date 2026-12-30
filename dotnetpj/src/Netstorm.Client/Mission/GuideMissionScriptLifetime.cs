@@ -1,5 +1,6 @@
 using Netstorm.Core.Original;
 
+// 캠페인 미션을 준비하고 진행하는 네임스페이스다. 이 파일에는 GuideMissionScriptLifetime 형식이 있다.
 namespace Netstorm.Client.Mission;
 
 /// <summary>Guide의 미션 스크립트 생성과 반납을 Native 모드 및 전역 설정과 같은 순서로 수행한다.

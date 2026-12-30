@@ -1,6 +1,7 @@
 // AI의 간헐천 선택·신전 귀환과 포획 운반자/끊긴 간헐천 목록을 같은 본체에서 처리한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiResourceChoiceHooks, RawAiResourceChoice 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 자원 선택 모듈을 담는 네임스페이스다. 2026-11-26 R4-5b 자원 선택 이식에서 추가됐다.

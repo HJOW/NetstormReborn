@@ -5,6 +5,7 @@
 #include "o/RawSquidFinder.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PathCleanupState, PathCleanupHooks, RawPathCleanup 형식이 있다.
 namespace netstorm::o {
 class RawCarrierPreDestroy; // 기존 contained WORD 조건 조회를 재사용한다.
 class RawPlayerPlacementAnchor; // 기존 실제 raw GraphFor를 재사용한다.
@@ -46,7 +47,9 @@ public:
 private:
     // 판본별 슬롯의 현재 genus·owner·extra를 읽는다. helper의 free 상태를 자동으로 걸러내지 않는다.
     std::uint32_t Genus(Sid sid) const;
+    // 객체의 현재 소유자 바이트를 읽는다.
     std::uint8_t Owner(Sid sid) const;
+    // 객체의 현재 extra 바이트를 읽는다.
     std::uint8_t Extra(Sid sid) const;
     // 원본 float+거의올림 bias의 __ftol 하위 DWORD를 보존한다.
     static std::int32_t Cell(float coordinate,bool biased);

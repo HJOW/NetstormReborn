@@ -4,14 +4,17 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostMissionHudTests, Scene 형식이 있다.
 namespace Netstorm.Tests;
 
 // 미션 HUD 구분선 세 개를 만들고 도크 배치로 실제 지도 영역을 정한다.
 // 2026-11-26 1.075에서 R5-4b용으로 추가했다.
 public sealed class HostMissionHudTests
 {
+    /// <summary>HUD 배치 시험에 필요한 Gump 트리, 메뉴 상태, 도크 전역을 담는 장면이다.</summary>
     private sealed class Scene
     {
+        /// <summary>지정한 화면 크기로 Gump 트리와 관련 상태를 만든다.</summary>
         public Scene(int width = 640, int height = 480)
         {
             var fixture = new GumpFontFixture("gumptext");
@@ -21,11 +24,15 @@ public sealed class HostMissionHudTests
             Globals = new HudDockGlobals(Tree.Create, Tree.TreeState, new UIntBox(), new UIntBox());
         }
 
+        /// <summary>HUD 구성 요소가 붙는 Gump 트리다.</summary>
         public GumpButtonTree Tree { get; }
+        /// <summary>메뉴의 열림 상태를 보관한다.</summary>
         public MenuGumpState Menus { get; }
+        /// <summary>HUD 도크의 전역 상태 값이다.</summary>
         public HudDockGlobals Globals { get; }
     }
 
+    /// <summary>주어진 세로선·미니맵·채팅 값으로 도크를 구성하고 호출 기록을 함께 돌려준다.</summary>
     private static (HudDividerGump Dividers, HudDock Dock, List<string> Calls) Arrange(Scene scene, uint vertical, uint minimap, uint chat)
     {
         var calls = new List<string>();

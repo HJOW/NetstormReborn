@@ -24,7 +24,7 @@ public sealed partial class HostSession
     /// <summary>같은 세션 Pool/TYPE/선택 owner로 실제 선택 객체를 만들고 살아 있는 연결로 등록한다.</summary>
     /// <param name="types">같은 세션의 현재 188TYPE 표다. 사본이나 다른 판본으로 바꾸지 않는다.</param>
     /// <param name="state">같은 장기 선택 owner의 상태다. 다른 선택 owner는 거부한다.</param>
-    /// <param name="hooks">호출자가 묶은 실제 장치다. 월드 장치는 R6에서 잇는다.</param>
+    /// <param name="hooks">호출자가 묶은 실제 장치다.</param>
     /// <remarks>2026-11-25 0.994에서 RU-4c용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 6305행의 MakeUserSelection. 새 선택이 살아 있는 연결을 교체하며 이전 선택은 직접 호출만 유지한다.</remarks>
     public RawUserSelection MakeUserSelection(IReadOnlyList<OriginalTypeRecord> types, UserSelectionState state, UserSelectionHooks hooks)
     {

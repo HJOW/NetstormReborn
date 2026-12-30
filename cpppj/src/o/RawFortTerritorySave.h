@@ -3,6 +3,7 @@
 #include "o/ChunkMap.h"
 #include "o/RawMemStream.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortTerritorySaveAssertion, FortTerritorySaveHooks 형식이 있다.
 namespace netstorm::o {
 // 저장 부모가 실제 선택하는 두 진단 경계다. 복귀 뒤 현재 필드를 다시 읽는다.
 enum class FortTerritorySaveAssertion { MissingManager,WriteCapacity };

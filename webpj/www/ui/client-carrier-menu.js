@@ -5,6 +5,7 @@ import { formatPlayerMenuText } from '../core/raw-player-menu.js';
 export class ClientCarrierMenu {
     // 같은 Session의 원본 운반체 작성기다.
     #menu;
+    // Session의 운반 메뉴 작성기를 현재 Client의 메뉴 작성 장치에 연결해 만든다.
     constructor(session, writer, objects, translate) {
         if (!session?.makeCarrierMenu || !writer?.header || !writer?.entry || !objects?.openDamageable || typeof translate !== 'function') throw new TypeError('운반 메뉴의 실제 Session·작성 장치 누락');
         this.#menu = session.makeCarrierMenu({ description: (type) => translate(session.core().types[type].description),

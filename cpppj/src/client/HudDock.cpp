@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 std, HudDock, HudDividerGump 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Truncate, Add, Subtract 등.
 namespace {
 // 실제10.78 divider 가상 표와 HUD 명령의 원시 값이다.
 constexpr std::uint32_t kDividerVtable=0x00514fd8,kMoved=0x0200003a,kResized=0x02000046,

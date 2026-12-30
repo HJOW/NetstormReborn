@@ -1,3 +1,4 @@
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 IslandState, PlacementProblem, IslandOwnership 등 형식이 있다.
 namespace Netstorm.Core.Rules;
 
 /// <summary>한 플레이어 입장에서 본 섬(영역)의 상태 (docs/gameplay/island-ownership.md).</summary>

@@ -1,6 +1,7 @@
 // 원본 네 다리 전략의 공통 관문·목록 이동·현재 목표·확장 순서를 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiBridgeStrategyGlobals, AiBridgeStrategyLog, AiBridgeStrategyHooks 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 다리 전략 모듈을 담는 네임스페이스다. 2026-11-25 R4-5b 다리 전략 이식에서 추가됐다.

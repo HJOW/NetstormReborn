@@ -4,7 +4,9 @@
 #include <algorithm>
 #include <bit>
 #include <stdexcept>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AllocateMemStream, CopyMemStream, WriteMemStream 등 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Physical 등.
 namespace {
 // 인접 바이트에 영향 없이 비정렬DWORD를 읽는다.
 std::uint32_t Read(std::span<const std::uint8_t> bytes,std::size_t at) {

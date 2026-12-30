@@ -3,6 +3,7 @@
 #include "o/SidPool.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidRegionAssert 형식이 있다.
 namespace netstorm::o {
 // 패치판의 두 원본 assert 원인이다. 진단 뒤 원본처럼 region 쓰기를 생략한다.
 enum class SquidRegionAssert {

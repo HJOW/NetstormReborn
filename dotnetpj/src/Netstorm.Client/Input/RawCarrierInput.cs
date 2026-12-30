@@ -311,6 +311,7 @@ public sealed class RawCarrierInput
     private static uint Read(ReadOnlySpan<byte> raw, int at, int width = 4)
     {
         uint value = 0;
+        // width바이트를 리틀 엔디언으로 합쳐 값을 만든다.
         for (int i = 0; i < width; i++)
         {
             value |= (uint)raw[at + i] << (8 * i);

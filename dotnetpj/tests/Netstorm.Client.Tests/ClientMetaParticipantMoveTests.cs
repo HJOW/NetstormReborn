@@ -7,6 +7,7 @@ using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientMetaParticipantMoveTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 0x22 메타 참가자 이동의 실제 CS·장치 호출을 기록한다.

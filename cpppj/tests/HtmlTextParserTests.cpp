@@ -9,6 +9,7 @@
 #include <algorithm>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: Unhex, Columns.
 namespace {
 // fixture의 UTF-8 문서 표현을 원본 byte 문자열로 바꾼다. 기대 변환 자체는 계산하지 않는다.
 std::string Unhex(const std::string& text) {

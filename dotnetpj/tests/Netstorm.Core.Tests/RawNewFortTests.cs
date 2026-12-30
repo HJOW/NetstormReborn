@@ -2,6 +2,7 @@ using Netstorm.Core.Original;
 using Netstorm.Tests;
 using static Netstorm.Core.Tests.RawStorageTestSupport;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawNewFortTests, Replay 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -303,7 +304,9 @@ public sealed class RawNewFortTests
             }
             int allocationIndex = 0;
             string trace = "";
+            // 호출 기록을 세미콜론으로 이어 붙인다.
             void Record(string value) => trace += (trace.Length != 0 ? ";" : "") + value;
+            // 토큰에 해당하는 관리자 버퍼를 돌려준다.
             byte[] Manager(uint token)
             {
                 int found = Array.IndexOf(Allocations, token);

@@ -1,5 +1,6 @@
 using System.Text;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 TaffArchiveTests 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>TAFF 아카이브·XOR 인코딩 테스트 (docs/formats/taff.md 의 확인 결과와 일치해야 한다)</summary>

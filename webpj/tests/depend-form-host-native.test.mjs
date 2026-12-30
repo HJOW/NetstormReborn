@@ -17,6 +17,7 @@ function scene() {
     const watcher = pool.allocate(2); const watched = pool.allocate(2); pool.physical(watcher)[10] = 100; pool.physical(watched)[10] = 101;
     return { pool, host, watcher, watched, events };
 }
+// 원문 소스 경로 \Ns\O\Squid.cpp 를 역슬래시 문자 코드로 만든 문자열이다.
 const file = String.fromCharCode(92) + 'Ns' + String.fromCharCode(92) + 'O' + String.fromCharCode(92) + 'Squid.cpp';
 
 test('DependFormHost Native: 제거의 인자 이상 다섯 진단은 표시한 뒤 계속하고 FormFinder 시작 진단을 부른다', () => {

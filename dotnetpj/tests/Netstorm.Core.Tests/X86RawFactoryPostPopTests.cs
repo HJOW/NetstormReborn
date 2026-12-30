@@ -3,6 +3,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawFactoryPostPopTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 원본 기계어의 Factory/아웃포스트 가상 후처리를 실제 풀·해시·프레임과 대조한다. 2026-11-19 0.624에서 R4-2 공장 정기 트리거용으로 추가했다.
@@ -333,6 +334,7 @@ public sealed class X86RawFactoryPostPopTests
 
             string[] expected = row.Skip(2).ToArray();
             string[] output = scene.Output();
+            // 기대 칸마다 재생 출력과 비교해 어긋난 판본·입력·칸을 알려 준다.
             for (int k = 0; k < expected.Length; ++k)
             {
                 Assert.True(output[k] == expected[k], $"공장 후처리 {edition} 입력 {row[1]} 칸 {k} 불일치: 출력 {output[k]} / 기대 {expected[k]}");
@@ -565,6 +567,7 @@ public sealed class X86RawFactoryPostPopTests
             codes.Add(new RiftFrameCode((byte)'A', (byte)'A', (byte)index, (byte)0));
         }
 
+        // HA 계열의 다리 프레임 코드 열 개를 변형 번호 순서로 채운다.
         for (byte index = 0; index < 10; ++index)
         {
             codes.Add(new RiftFrameCode((byte)'H', (byte)'A', index, (byte)0));
@@ -835,6 +838,7 @@ public sealed class X86RawFactoryPostPopTests
                 Assert.Equal(0u, bookkeeping.Depth);
                 string[] expected = row.Skip(2).ToArray();
                 string[] output = scene.Output();
+                // 기대한 모든 출력 칸이 실제 장면 출력과 같은지 확인한다.
                 for (int k = 0; k < expected.Length; ++k)
                 {
                     Assert.True(output[k] == expected[k], $"공장 후처리 {row[0]} 입력 {row[1]} 칸 {k} 불일치: 출력 {output[k]} / 기대 {expected[k]}");

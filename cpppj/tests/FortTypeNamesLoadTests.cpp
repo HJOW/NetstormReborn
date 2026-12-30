@@ -10,6 +10,7 @@
 #include <vector>
 using namespace netstorm::o;
 
+// 이 파일 안에서만 쓰는 도우미다: TypesStop, TypesDevices.
 namespace {
 constexpr std::size_t kTypeNamesBufferBytes=1088; //최대255hash와pos경계를별도로관측하는물리범위다.
 constexpr std::array<std::uint32_t,2> kTypeNamesBuffers{0x12001000,0x12002000}; //원문명시data주소를보존하는토큰이다.

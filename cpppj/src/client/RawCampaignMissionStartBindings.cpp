@@ -9,6 +9,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignMissionStartBindings 형식의 함수 본문이 있다.
 namespace netstorm::client {
 namespace { // 난이도 시작 자금에서 제외할 공식 튜토리얼 이름만 판정한다.
 // 공식 튜토리얼 1~6은 학습용 자금을 고정한다. 일반 미션·비슷한 이름의 사용자 맵은 제외하지 않는다.

@@ -3,6 +3,7 @@
 #include "client/RawObjectMenu.h"
 #include "o/RawContainedLookup.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CarrierMenuState, CarrierMenuHooks, RawCarrierMenu 형식이 있다.
 namespace netstorm::client {
 // 다른 메뉴/월드와 같은 현재 전역을 참조한다. 로컬 번호·모드·맵 크기·CD SP 사본은 만들지 않는다.
 struct CarrierMenuState {
@@ -45,8 +46,11 @@ private:
     bool Editor() const; // 현재 getter 또는 기존 편집 참조를 읽는다.
     // 현재 물리 슬롯/TYPE/WORD/소유자만 읽고 원본에 없는 free/dead 필터는 추가하지 않는다.
     std::span<const std::uint8_t> Raw(o::Sid sid) const;
+    // type 번호에 해당하는 현재 TYPE 기록을 돌려준다.
     const o::RiftTypeRecord& Type(std::uint32_t type) const;
+    // sid 객체의 소유자 번호를 돌려준다.
     std::uint32_t Owner(o::Sid sid) const;
+    // 원시 객체 바이트의 offset 위치에서 DWORD를 읽는다.
     static std::uint32_t Word(std::span<const std::uint8_t> raw,std::size_t offset);
     // 원본 고정 서식과256바이트 버퍼/NUL 종료를 유지한다.
     std::string Format(std::string_view key,std::initializer_list<PriestMenuArgument> arguments={}) const;
@@ -62,7 +66,9 @@ private:
 };
 // 실제 controlled 작성/기본 객체 사슬/사제 기본 호출을 연결한다. 임시 별도 메뉴는 생성하지 않는다.
 void BindCarrierMenuControls(CarrierMenuHooks& hooks,const MenuGumpControls& controls);
+// 운반물 메뉴의 기본 객체 메뉴 호출을 실제 객체 메뉴에 연결한다.
 void BindCarrierMenuBase(CarrierMenuHooks& hooks,const RawObjectMenu& objects);
+// 사제 메뉴의 운반물 항목을 운반물 메뉴에 연결한다.
 void BindPriestMenuCarrier(PriestMenuHooks& hooks,const RawCarrierMenu& carrier);
 // 같은 Pool의 기존 사제/Host/종속/비용을 연결한다. 위치/분산 SP/번역/기본 메뉴는 유지한다.
 void BindCarrierMenuWorld(CarrierMenuHooks& hooks,const o::SidPool& pool,const o::RawPriestState& priest,

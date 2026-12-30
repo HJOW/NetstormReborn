@@ -6,6 +6,7 @@
 #include <string>
 #include <vector>
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: BindRuntimeMetadata.
 namespace {
 // 실제 해석기와 원본80칸 문자열 고리를 현재 페이지 메타 처리에 연결한다.
 void BindRuntimeMetadata(DialogMetadataHooks& metadata,ScriptStringRing& strings,std::vector<std::string>& order,

@@ -40,6 +40,7 @@ async function run() {
     for (let done = 0; done < limit; done += 500) {
       await page.evaluate(count => {
         const app = window.netstorm, probe = window.walletProbe;
+        // 지정 프레임만큼 진행하며 매 프레임 AI 지갑과 시설 단계를 관찰한다.
         for (let step = 0; step < count; step += 1) {
           app.stepFixedFrames(1); probe.frame += 1;
           if (app.state !== 'playing' && !app._campaignWorld?.session?.()) continue;

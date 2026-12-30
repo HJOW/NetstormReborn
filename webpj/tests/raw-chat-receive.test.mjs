@@ -8,6 +8,7 @@ import { dispatchChatPacket, receiveChatPacket } from '../www/ui/raw-chat-receiv
 function packet({ version = 3, flags = 1, sender = 5, name = 'Al', body = 'hi', tail = 0, nameLength = null, bodyLength = null } = {}) {
     const nameBytes = [...Array.from(name, (char) => char.charCodeAt(0)), 0]; const bodyBytes = [...Array.from(body, (char) => char.charCodeAt(0)), ...Array(tail).fill(0x7a)]; const length = bodyLength ?? bodyBytes.length + 1;
     const data = new Uint8Array(15 + nameBytes.length + bodyBytes.length + 1); data[0] = version; data[1] = 0x12; data[5] = flags; data[14] = 1;
+    // 발신자 번호를 패킷 +6 위치에 little endian 4바이트로 채운다.
     for (let index = 0; index < 4; index += 1) data[6 + index] = Math.floor(sender / 2 ** (8 * index)) & 0xff;
     const size = nameLength ?? nameBytes.length; data[10] = size & 0xff; data[11] = (size >> 8) & 0xff; data[12] = length & 0xff; data[13] = (length >> 8) & 0xff;
     data.set(nameBytes, 15); data.set(bodyBytes, 15 + nameBytes.length); data[data.length - 1] = 0x21; return data; // 마지막 칸은 NUL 이 아닌 값으로 두어 수신이 NUL 을 쓰는지 본다.
@@ -24,7 +25,9 @@ function rig({ globals = {}, options = {}, ignored = false, owner = 0 } = {}) {
     };
     return { hooks, log, table };
 }
+// 기록에서 읽기·설정 조회류를 빼고 눈에 보이는 효과 호출만 남긴다.
 const effects = (log) => log.filter((entry) => !['read', 'config', 'owner', 'ignored'].includes(entry[0]));
+// 수신 메시지를 덧붙일 때 append 에 넘어갈 것으로 기대하는 문맥 값 8개이다.
 const CONTEXT = [0, 5, 0x33, 0, 0, 0, 1, 1];
 
 test('경고 로그: 버전이 3 을 넘으면 새 형식, 형식 하위 4비트가 1 이 아니면 비ASCII 로 알리고 즉시 끝낸다', () => {
@@ -51,6 +54,7 @@ test('비전투(594fbc=0): 알림을 깨우고, 자기가 아닌 발신자이고
 
 test('시스템 뉴스: 상위 비트와 발신자 0 이면 뉴스(400,30)로 보내고, 이름이 있고 첫 BYTE 가 1 이면 시각이 현재보다 클 때만 갱신 후 보낸다', () => {
     const plain = rig(); receiveChatPacket(0x99, packet({ flags: 0x81, sender: 0, name: '', body: 'hello' }), plain.hooks); assert.deepEqual(effects(plain.log), [['news', 'hello', 400, 30]]);
+    // 이름 첫 BYTE 자리와 4바이트 시각을 넣은 시스템 뉴스 패킷을 만든다.
     const stamped = (stamp) => { const data = packet({ flags: 0x81, sender: 0, name: 'Z\x01\x00\x00\x00\x00\x00', body: 'news' }); data[15] = 0x5a; data[16] = 1; data[17] = 0; for (let index = 0; index < 4; index += 1) data[19 + index] = Math.floor(stamp / 2 ** (8 * index)) & 0xff; return data; };
     // 이름 길이가 1 을 넘고 첫 BYTE 가 1 이어야 시각을 본다(여기서는 첫 BYTE 가 'Z' 라서 시각 검사가 없다).
     const noStamp = rig(); receiveChatPacket(0x99, stamped(50), noStamp.hooks); assert.deepEqual(effects(noStamp.log), [['news', 'news', 400, 30]]);
@@ -65,6 +69,7 @@ test('전투(594fbc≠0) 필터: 열 개 옵션을 원문 순서로 모두 읽�
     const keys = ['ShowBattle', 'ShowEveryone', 'ShowAllies', 'ShowObserver', 'ShowWisper', 'ShowMyAllies', 'ShowMyEmenys', 'ShowMyNeutrals', 'ShowChatWindow', 'PlaySoundMessage'];
     const hidden = rig({ globals: { 0x594fbc: 1, 0x548710: 0 } }); receiveChatPacket(0x99, packet({ body: '123text' }), hidden.hooks); assert.deepEqual(hidden.log.filter((entry) => entry[0] === 'config').map((entry) => entry[1]), keys); assert.deepEqual(effects(hidden.log), []);
     const masks = [[8, 'ShowBattle'], [32, 'ShowEveryone'], [64, 'ShowAllies'], [128, 'ShowObserver'], [256, 'ShowWisper']];
+    // 전투 채널 마스크 비트마다 대응 표시 옵션이 켜지면 출력하고 꺼지면 숨기는지 확인한다.
     for (const [mask, key] of masks) {
         const on = rig({ globals: { 0x594fbc: 1, 0x548710: mask }, options: { [key]: 1, ShowMyEmenys: 1, ShowChatWindow: 1, PlaySoundMessage: 1 } }); receiveChatPacket(0x99, packet({ body: '123text' }), on.hooks);
         assert.deepEqual(effects(on.log), [['wake', 0x77], ['sound', 'newChatMessage.wav'], ['append', 0x99, 'text\n', CONTEXT], ['show']], key);
@@ -100,6 +105,7 @@ test('dispatchChatPacket: 현재 Chat(548740)이 0 이면 다른 장치를 건�
 
 test('필수 장치: 도달한 위치의 장치가 없을 때만 Error 이고 미도달 장치는 요구하지 않는다', () => {
     const base = packet({ sender: 5, body: 'hi' });
+    // 수신 경로에 필요한 장치를 하나씩 지우고 미연결 오류를 확인한다.
     for (const name of ['read', 'ignored', 'wake', 'sound', 'append', 'show']) { const r = rig(); delete r.hooks[name]; assert.throws(() => receiveChatPacket(0x99, Uint8Array.from(base), r.hooks), { name: 'Error', message: /실제 장치 미연결/ }, name); }
     const noLog = rig(); delete noLog.hooks.log; delete noLog.hooks.config; delete noLog.hooks.owner; delete noLog.hooks.news; delete noLog.hooks.setNewsTime; receiveChatPacket(0x99, Uint8Array.from(base), noLog.hooks);
     const lacking = rig({ globals: { 0x594fbc: 1 } }); delete lacking.hooks.config; assert.throws(() => receiveChatPacket(0x99, Uint8Array.from(base), lacking.hooks), /실제 장치 미연결/);
@@ -108,6 +114,7 @@ test('필수 장치: 도달한 위치의 장치가 없을 때만 Error 이고 �
 });
 
 test('경계: 짧은 패킷의 읽기 범위, 비뉴스 flags 와 발신자 0, 이름 길이 1 의 시각 검사 제외, 시각 검사의 첫 BYTE 폭', () => {
+    // 머리보다 짧은 패킷 길이들은 수신이 RangeError 로 거부하는지 확인한다.
     for (const length of [5, 11, 13, 14]) assert.throws(() => receiveChatPacket(0x99, new Uint8Array(length).map((value, index) => (index === 5 ? 1 : value)), rig().hooks), RangeError, String(length));
     // flags 1(뉴스 비트 없음)과 발신자 0 은 뉴스가 아니다: 무시 조회를 거쳐 일반 수신으로 간다.
     const normal = rig(); receiveChatPacket(0x99, packet({ flags: 1, sender: 0, body: 'zero' }), normal.hooks); assert.equal(normal.log.some((entry) => entry[0] === 'ignored'), true); assert.equal(effects(normal.log).some((entry) => entry[0] === 'news'), false);
@@ -122,6 +129,7 @@ test('경계: 짧은 패킷의 읽기 범위, 비뉴스 flags 와 발신자 0, �
 
 test('경계: 전투 채널 마스크의 정확한 비트와 이웃 값, 숨김 메시지의 부작용 없음, 관계 재조회(같은 주소의 둘째 읽기)', () => {
     const opts = { ShowBattle: 1, ShowEveryone: 1, ShowAllies: 1, ShowObserver: 1, ShowWisper: 1, ShowMyEmenys: 1, ShowChatWindow: 1, PlaySoundMessage: 1 };
+    // 표시 대상이 아닌 마스크 비트만 있으면 아무 효과도 내지 않는지 확인한다.
     for (const mask of [0, 1, 2, 4, 16, 512, 1024]) { const r = rig({ globals: { 0x594fbc: 1, 0x548710: mask }, options: opts }); receiveChatPacket(0x99, packet({ body: '123x' }), r.hooks); assert.deepEqual(effects(r.log), [], String(mask)); }
     for (const mask of [8, 32, 64, 128, 256, 8 | 1, 32 | 1, 64 | 1, 128 | 1, 256 | 1]) { const r = rig({ globals: { 0x594fbc: 1, 0x548710: mask }, options: opts }); receiveChatPacket(0x99, packet({ body: '123x' }), r.hooks); assert.equal(effects(r.log).some((entry) => entry[0] === 'append'), true, String(mask)); }
     // 마스크 비트가 켜져도 해당 옵션이 꺼져 있으면(다른 옵션이 켜져 있어도) 숨긴다.

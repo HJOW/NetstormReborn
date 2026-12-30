@@ -15,6 +15,7 @@ test('RawUserHighlight 원본 10.78 178행: 강조 모드·마우스 TYPE 초기
     assert.equal(table.length, 178);
     // 입력/출력 열은 쉼표로 나눈 부호 없는 십진수이다(부호 있는 입력의 상위 비트를 버리지 않는다).
     const numbers = (text) => text.split(',').map(Number);
+    // 관측 행마다 새 상태를 만들어 사용자 강조 초기화 결과를 원본과 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 3, `행 ${index}`);
         const input = numbers(row[0]); assert.equal(input.length, 10);
@@ -40,6 +41,7 @@ test('RawUserHighlight 원본 10.78 178행: 강조 모드·마우스 TYPE 초기
 test('CurrentTypeHitPoints 원본 10.78 행: 현재 전역·저장된 물리 TYPE 의 HP 진단/사제 1/4 읽기와 진단 복귀 뒤 표 이동이 일치한다', () => {
     const all = rows('rifttype-hit-points-x86.tsv'); const table = all.filter((row) => row[0] === 'originals'); const failures = []; let count = 0;
     assert.ok(table.length > 500 && table.length < all.length);
+    // originals 관측 행마다 현재 TYPE HP getter 의 결과를 확인한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 6, `행 ${index}`);
         const input = row[1].split(','); assert.equal(input.length, 9);
@@ -71,6 +73,7 @@ test('CurrentTypeHitPoints 번호 범위와 표 조회 미연결: 188 이상·�
     const physical = Array.from({ length: 190 }, () => ({ flags1: 0, maxHitPoints: 7 }));
     const reader = makeCurrentTypeHitPoints(() => physical.slice(1, 189), { checking: () => 0, quarter: () => false, priest: () => 74, dais: () => 165 }, () => assert.fail('진단 금지'));
     assert.equal(reader(187), 7); assert.equal(reader(0), 7);
+    // 표 범위를 벗어난 TYPE 번호는 RangeError 인지 확인한다.
     for (const bad of [188, 189, 0xffffffff, -1]) assert.throws(() => reader(bad), { name: 'RangeError' }, String(bad));
     // 장치가 없는 getter 는 만들 수 있지만 읽을 때 거부한다(현재 표는 생성 때 캐시하지 않는다).
     const missing = makeCurrentTypeHitPoints(undefined, { checking: () => 0, quarter: () => false, priest: () => 74, dais: () => 165 }, () => {});

@@ -8,6 +8,7 @@
 #include <stdexcept>
 
 using namespace netstorm;
+// 이 파일 안에서만 쓰는 도우미다: SplitForms, FormBytes, FormRecords 등.
 namespace {
 // TSV의 각 열 및 슬롯 구분자를 원래 입력 순서대로 읽는다.
 std::vector<std::string> SplitForms(const std::string& text,char delimiter) {

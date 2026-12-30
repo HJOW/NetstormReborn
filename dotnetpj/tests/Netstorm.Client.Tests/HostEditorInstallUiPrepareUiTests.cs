@@ -5,6 +5,7 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostPriestWorldLiveTests, PrepareUiCursorScene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // prepareUi의 새 세 단계가 원본 순서대로 호출되고 명시 실패 없이 도는지 확인한다.
@@ -137,6 +138,7 @@ public sealed partial class HostPriestWorldLiveTests
     /// <summary>여섯 준비 경계의 순서를 기록한다.</summary>
     private static HostEditorUiPreparationHooks PrepareUiDevicesStub(PrepareUiCursorScene scene)
     {
+        // UI 준비가 끝나기 전 상태인지 확인하고 단계 이름을 기록한다.
         void Step(string name)
         {
             Assert.False(scene.Session.EditorUiInstalling);

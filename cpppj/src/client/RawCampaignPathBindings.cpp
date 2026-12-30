@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignPathBindings 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Vtable.
 namespace {
 constexpr std::uint32_t kActualPriestProcess=54; // 기존 RawPathStart가 복원한 사제 이동 ProcessForm 타입 번호다.
 // 정렬되지 않은 raw vtable DWORD를 실제 판본 주소 기록값으로 읽는다.

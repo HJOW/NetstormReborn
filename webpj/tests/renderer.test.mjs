@@ -14,6 +14,7 @@ import { compareDrawOrder } from '../www/render/draw-sort.js';
 import { DirtyRegions } from '../www/render/dirty-regions.js';
 import { Renderer, drawIndexedImage, sortRenderSprites } from '../www/render/renderer.js';
 
+// 부호 있는 32비트 정수의 최댓값이다.
 const INT_MAX = 2147483647;
 
 // 한 픽셀 VFX 프레임 데이터베이스이다. 불투명 색 0 과 255 도 검사할 수 있다(cpppj PixelShape). (2026-11-13 WB04-E391)
@@ -57,6 +58,7 @@ test('Renderer_ColorMapsAndShadows: 0/255 불투명·소스 변환·그림자의
     const image = { width: 3, height: 1, indices: Uint8Array.of(0, 255, 100), opacity: Uint8Array.of(255, 0, 255) };
     const pixels = new Uint8Array(8).fill(7);
     const map = new Uint8Array(256);
+    // 색 번호를 뒤집는 변환 표를 만든다.
     for (let color = 0; color < 256; color += 1) map[color] = 255 - color;
     drawIndexedImage(pixels, 4, 2, image, 1, 0, { left: 0, top: 0, right: 4, bottom: 2 }, map);
     assert.deepEqual(Array.from(pixels), [7, 255, 7, 155, 7, 7, 7, 7]);
@@ -181,6 +183,7 @@ test('Renderer_ActualMenuOverlayCurrentClipAndCursorOrder: 메뉴 출력은 선�
         bounds: { left: 2, top: 2, right: 6, bottom: 6 },
         draw: (target, pitch, height, clip) => {
             clips.push({ ...clip });
+            // clip 사각형의 각 줄을 지정한 색으로 채운다.
             for (let y = clip.top; y < clip.bottom; y += 1) target.fill(color, y * pitch + clip.left, y * pitch + clip.right);
         },
     });
@@ -262,6 +265,7 @@ test('sortRenderSprites: 깊이 내림차순, y·x 오름차순으로 제자리 
     for (const count of [0, 1, 2, 8, 9, 40, 200]) {
         const items = Array.from({ length: count }, (_, index) => labelled(index, (index * 7) % 11, (index * 5) % 13, ((index * 3) % 9) - 4));
         sortRenderSprites(items);
+        // 정렬 결과가 깊이 내림차순, y·x 오름차순인지 확인한다.
         for (let index = 1; index < items.length; index += 1) {
             const previous = items[index - 1].order;
             const current = items[index].order;
@@ -361,6 +365,7 @@ test('Renderer 글자: 그림자·외곽선·본문 패스를 현재 clip 안에
     const glyph = { present: true, drawAdvance: 8, image: { width: 1, height: 1, left: 0, top: 0, indices: Uint8Array.of(100), opacity: Uint8Array.of(255) } };
     const font = { glyph: () => glyph };
     const text = (extra = {}) => ({ font, bytes: Uint8Array.of(65), x: 4, y: 4, color: 200, shadowColor: 50, shadowOffset: { x: 1, y: 1 }, shadow: false, outline: false, clip: null, ...extra });
+    // 주어진 글자 항목과 clip 으로 그려 화면을 얻는 함수이다.
     const draw = (items, clip) => {
         const renderer = new Renderer(16, 16);
         const pixels = new Uint8Array(256);
@@ -404,6 +409,7 @@ test('Renderer 합성: SHP 스프라이트의 후속 그림·색 변환·그림�
     const renderer = new Renderer(8, 8);
     const pixels = new Uint8Array(64).fill(9);
     const map = new Uint8Array(256);
+    // 색 번호에 100 을 더하는 변환 표를 만든다.
     for (let color = 0; color < 256; color += 1) map[color] = (color + 100) & 255;
     // 색 변환: 그림 색 10 → 110.
     renderer.setScene([sprite(back, 2, 2, 0, { colors: map })]);
@@ -459,7 +465,9 @@ test('Renderer 배경·선택 표시: 원점에 놓이고 변경 영역만 복�
     renderer.invalidate({ left: 2, top: 2, right: 5, bottom: 4 });
     renderer.draw(pixels, 8, 99);
     renderer.present(() => {});
+    // 지정 사각형 안만 그림 값이고 밖은 77 인지 확인한다.
     for (let y = 0; y < 8; y += 1) {
+        // 한 줄의 픽셀을 사각형 안팎 기대값과 비교한다.
         for (let x = 0; x < 8; x += 1) assert.equal(pixels[y * 8 + x], x >= 2 && x < 5 && y >= 2 && y < 4 ? y * 8 + x + 1 : 77, `${x},${y}`);
     }
     // 배경이 없으면 배경색으로 지우되 불투명(4) 영역은 지우지 않는다.
@@ -481,6 +489,7 @@ test('Renderer 배경·선택 표시: 원점에 놓이고 변경 영역만 복�
     over.setOverlay(gradient((index) => index % 2 === 0));
     over.draw(pixels, 8, 3);
     over.present(() => {});
+    // 선택 표시가 짝수 칸에만 덮였는지 확인한다.
     for (let index = 0; index < 64; index += 1) assert.equal(pixels[index], index % 2 === 0 ? index + 1 : 3, `선택 표시 ${index}`);
 });
 
@@ -616,6 +625,7 @@ test('Renderer 배경·선택 표시 검증: 폭·높이·색 번호 길이·불
         make({ opacity: new Uint8Array(65) }),
         make({ width: 8, height: 8, indices: new Uint8Array(64), opacity: new Uint8Array(0) }),
     ];
+    // 크기가 맞지 않는 그림은 배경과 선택 표시 설정에서 거부하는지 확인한다.
     for (const bad of cases) {
         assert.throws(() => renderer.setBackground(bad), /Invalid renderer background/);
         assert.throws(() => renderer.setOverlay(bad), /Invalid renderer overlay/);
@@ -662,6 +672,7 @@ test('Renderer 글자와 장면 갱신: 글자 이동·삭제는 전체 갱신�
 });
 
 test('Renderer.draw 의 선택 표시와 world: 월드 장치가 있어도 UI 전용(4) 영역이 아니면 선택 표시를 그리고 UI 전용 영역이면 건너뛴다', () => {
+    // 선택 표시를 설정한 렌더러로 한 번 그린 장면을 만든다.
     const make = () => {
         const renderer = new Renderer(8, 8);
         renderer.setOverlay(gradient((index) => index % 2 === 0));
@@ -744,6 +755,7 @@ test('Renderer.sceneImage 선택 표시 위치: 배경과 번호가 다른 선�
     const opaque = new Set([0, 9, 63]);
     renderer.setOverlay({ ...gradient((index) => opaque.has(index)), indices: Uint8Array.from({ length: 64 }, (_, index) => index + 100) });
     const image = renderer.sceneImage();
+    // 선택 표시가 불투명한 칸만 덮었는지 확인한다.
     for (let index = 0; index < 64; index += 1) assert.equal(image.indices[index], opaque.has(index) ? index + 100 : index + 1, `칸 ${index}`);
 });
 
@@ -838,6 +850,7 @@ test('RendererPresentation_ScrollKeepsInteriorAndPresentsFull: 이동 뒤 노출
         background: () => {},
         // 실제 노출 띠 바깥의 스크롤 결과는 그대로 둔다.
         submit: (surface, pitch, height, rect) => {
+            // 요청 사각형의 각 줄을 값 9 로 채워 배경 제출을 흉내 낸다.
             for (let y = rect.top; y < rect.bottom; y += 1) surface.fill(9, y * pitch + rect.left, y * pitch + rect.right);
         },
     };

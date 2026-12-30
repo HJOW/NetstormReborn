@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { GumpPointerBoundaryState, prepareGumpPointerBoundary, prepareGumpPointerBoundaryWithQueue } from '../www/ui/gump-pointer-boundary.js';
 import { InputCode, InputQueue } from '../www/core/input-queue.js';
 
+// 검사에서 쓰는 왼쪽·오른쪽 버튼, 바깥, 뗌 입력 코드의 짧은 이름이다.
 const L = InputCode.leftButton; const R = InputCode.rightButton; const OUT = InputCode.outside; const REL = InputCode.release;
 // 요청 code 별 현재 OS 상태를 표로 공급하고 폴링 순서를 기록한다.
 function rig(table, options = {}) {
@@ -12,7 +13,9 @@ function rig(table, options = {}) {
     const hooks = { poll: (code) => { log.push(code); const value = table[code]; return typeof value === 'function' ? value() : { ...value }; }, queue: (event) => { queued.push({ ...event }); options.onQueue?.(event); } };
     return { log, queued, hooks };
 }
+// 지정 코드와 좌표의 포인터 사건을 만든다.
 const pointer = (code, x = 10, y = 20) => ({ code: code >>> 0, x, y });
+// 포인터 사건과 컨트롤 사건을 폴링할 때 쓰는 요청 코드 값이다.
 const POINTER = 0x00120000; const CONTROL = 0x00110000;
 
 test('상태: PE 초기값은 inside 1·초기화 비트 0·기록 0이다', () => {

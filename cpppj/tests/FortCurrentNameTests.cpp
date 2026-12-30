@@ -10,6 +10,7 @@
 #include <vector>
 using namespace netstorm::o;
 
+// 이 파일 안에서만 쓰는 도우미다: NameStop, NameDevices.
 namespace {
 constexpr std::array<std::uint32_t,3> kManagerTokens{0,0x12001000,0x12002000}; //원문가상manager주소를직접보존하는명시토큰이다.
 // fixture의빈마지막trace칸까지순서대로분리한다.

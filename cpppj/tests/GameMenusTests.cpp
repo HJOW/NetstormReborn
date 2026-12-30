@@ -6,6 +6,7 @@
 #include "o/OriginalText.h" // 언어 이름을 제품과 같은 표시 바이트로 바꾼다.
 #include <map>
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: GameMenusScene, CompatibilityMenuScene, PlayerListMenuScene.
 namespace {
 // 모드/설정/큰게임helper/GUI만명시입력으로제공한다. 메뉴분기는제품이실행한다.
 struct GameMenusScene {
@@ -194,6 +195,7 @@ namespace { // 옵션 메뉴의 FSR 해상도·안티앨리어싱 선택과 FSR 
 // 기존 Options 장면에 FSR 해상도 두 행(표시 크기 3840x2160)과 안티앨리어싱 토글을 켠다.
 struct PostProcessMenuScene:GameMenusScene {
     inline static constexpr std::array<std::array<std::uint32_t,2>,2> kFsr{{{2560,1440},{3840,2160}}}; // 7차 FSR 해상도다.
+    // 주어진 입력으로 후처리 옵션 메뉴 검사 장면을 만든다.
     explicit PostProcessMenuScene(std::string_view values):GameMenusScene(values) {}
     // 안티앨리어싱은 꺼짐을 주며 자동 결정된 FSR 값을 메뉴가 조회하면 실패한다.
     GameMenusHooks Hooks() {

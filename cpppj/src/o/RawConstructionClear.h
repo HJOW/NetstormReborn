@@ -6,6 +6,7 @@
 #include "o/RawPriestPlacementGeometry.h"
 #include "o/RawSquidFinder.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructionClearState, ConstructionClearRequest, ConstructionClearHooks 등 형식이 있다.
 namespace netstorm::o {
 // 정리가 읽는 전역이다. 주소는 패치 / CD 순서다.
 struct ConstructionClearState {

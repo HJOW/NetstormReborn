@@ -24,6 +24,7 @@ export function threeTerrainCacheInput() {
 
 // 직접 실행에서만 복원 관측기의 원래 입력을 표준 출력한다.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    // C++ 관측기에 넘길 지형 첫 호출 입력 행들이다.
     const rows = threeTerrainCacheInput();
     // 원본 프레임은 합성 지도가 만들어내지 않으므로 입력에 섞지 않는다.
     for (const row of rows) process.stdout.write([row.sample, row.owner, row.crt, row.game, row.x, row.y].join('\t') + '\n');

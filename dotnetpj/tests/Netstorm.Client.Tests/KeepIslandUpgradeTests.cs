@@ -92,6 +92,7 @@ public sealed class KeepIslandUpgradeTests
     [Fact]
     public void MenuRowAppearsOnlyWhenTheUnitCanGrow()
     {
+        // 업그레이드 가능 상태의 이유에 따라 만들어지는 메뉴 행을 돌려준다.
         (int Cost, bool Affordable, string Target)? Row(KeepIslandUpgradeReason reason) => KeepIslandText.UpgradeItem(15001, new KeepIslandUpgradeState(1, 2, 400, reason));
         Assert.Equal((400, true, "Patch1101.KeepIslandUpgrade(15001)"), Row(KeepIslandUpgradeReason.Ready)); Assert.Equal((400, false, "Patch1101.KeepIslandUpgrade(15001)"), Row(KeepIslandUpgradeReason.Money));
         Assert.Null(Row(KeepIslandUpgradeReason.Busy)); Assert.Null(Row(KeepIslandUpgradeReason.Max)); Assert.Null(KeepIslandText.UpgradeItem(15001, null));

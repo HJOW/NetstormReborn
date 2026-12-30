@@ -7,6 +7,7 @@
 #include <string>
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 FortSelectionGlobals, FortSelectionHooks 형식이 있다.
 namespace netstorm::client {
 inline constexpr std::uint32_t kAskEditFortCommand=0x020000c9U; // 원본 명령 표의 AskEditFort다. 인자를 사용하지 않는다.
 inline constexpr std::uint32_t kScrollMapListCommand=0x02000134U; // 5차 새 명령: 맵 목록 메뉴의 이전/다음 창 이동 행이다. 인자는 이동할 행 수의 10진 문자열이며 원본에는 없다.

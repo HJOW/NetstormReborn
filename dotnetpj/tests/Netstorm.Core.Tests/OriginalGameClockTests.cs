@@ -2,6 +2,7 @@ using System.Globalization;
 using Netstorm.Core.Display;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 OriginalGameClockTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>원본 PE의 실제 시각 비트와 연속 중첩 정지 상태를 기본 x87 모드에서 대조한다.</summary>

@@ -11,6 +11,7 @@ function need(fn) { if (typeof fn !== 'function') throw new TypeError('Markup �
 function ftol(value) { if (!Number.isFinite(value) || value < -9223372036854775808 || value >= 9223372036854775808) return 0; return Number(BigInt.asIntN(32, BigInt(Math.trunc(value)))); }
 // 원문 signed WORD와 DWORD 합의 하위 비트다.
 const word = (value) => value << 16 >> 16;
+// 두 값의 합에서 하위 32비트만 남긴다.
 const add = (first, second) => (first + second) | 0;
 // 무자산 Lookup도 실제 여섯 WORD0을 반환한다.
 const emptyFrame = () => ({ width: 0, height: 0, hotspotX: 0, hotspotY: 0, extraX: 0, extraY: 0 });

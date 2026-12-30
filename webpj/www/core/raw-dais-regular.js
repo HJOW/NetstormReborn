@@ -122,6 +122,7 @@ export class DaisRegularState {
     // 현재 로컬 플레이어 번호이다(실제 장기 상자가 있으면 그 값을 읽고 쓴다).
     get localOwner() { return this.#sharedLocalOwner ? this.#sharedLocalOwner.value >>> 0 : this.#localOwner; }
 
+    // 로컬 소유자 번호를 공유 상자 또는 지역 값에 저장한다.
     set localOwner(value) {
         if (this.#sharedLocalOwner) this.#sharedLocalOwner.value = value >>> 0;
         else this.#localOwner = value >>> 0;
@@ -507,6 +508,7 @@ export class RawDaisRegular {
         if (!(process instanceof RawPathProcess)) throw new Error('Dais 현재 Path form 실제 프로세스 누락');
         // Host.fromForm 과 같은 현재 Form +0x12 DWORD 번호를 저장해 진단 중 경로 삭제를 확인한다.
         const pid = read(pool.slot(form), 18);
+        // 프로세스가 아직 등록되어 있는지 확인하고 물러남 이동 깊이를 읽는다.
         const current = () => {
             if (!this.#host.isRegistered(pid, process)) throw new Error('Dais 이동 깊이 진단 중 실제 경로 수명 종료');
             return process.runtime.moveAwayDepth;

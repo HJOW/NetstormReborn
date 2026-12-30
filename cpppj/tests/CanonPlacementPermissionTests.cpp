@@ -2,6 +2,7 @@
 #include "RawSceneSupport.h"
 #include "o/RawCanonPlacementPermission.h"
 
+// 이 파일 안에서만 쓰는 도우미다: Fixture, Replay.
 namespace {
 using namespace netstorm::test::rawscene;
 // 세 PE의 관찰 행과 합성 후보 타입 번호다.

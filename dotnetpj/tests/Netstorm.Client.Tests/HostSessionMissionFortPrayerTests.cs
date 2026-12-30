@@ -2,12 +2,13 @@ using Netstorm.Assets;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionMissionFortPrayerTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R6 SL-9 (d) 적재 PriestPrayer 본체의 기도 속성 연결을 검사하는 클래스다.
 // 2026-12-08 1.937에서 추가했다.
 // 근거: cpppj src/client/RawCampaignPrayer.inc의 ConnectPriestPrayer 기도 속성 표다.
-// 자산 정의 기반 188TYPE 표 조립·한 번 조립 계약·묶음 확인을 고정한다. 전송·의식 실행은 R6에서 잇는다.
+// 자산 정의 기반 188TYPE 표 조립·한 번 조립 계약·묶음 확인을 고정한다.
 public sealed class HostSessionMissionFortPrayerTests
 {
     /// <summary>실제 자료에서 기도 속성 표를 읽을 정의 목록을 만든다.</summary>
@@ -47,6 +48,7 @@ public sealed class HostSessionMissionFortPrayerTests
     {
         var session = new HostSession(new Kernel(), new GameRandom(1u), new CrtRandom());
         var definitions = new List<RiftTypeDefinition>();
+        // 허용 개수를 넘도록 타입 정의 119개를 만든다.
         for (int i = 0; i < 119; ++i)
         {
             definitions.Add(new RiftTypeDefinition());

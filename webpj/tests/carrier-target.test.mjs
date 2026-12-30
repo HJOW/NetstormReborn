@@ -24,8 +24,11 @@ function throws(action) {
     return false;
 }
 
+// 바이트 배열을 16진 문자열로 바꿔 돌려준다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 실수의 float32 비트 패턴을 구한다.
 const bits = (value) => floatToBits(value);
+// 쉼표로 구분된 수들을 부호 없는 32비트 수 배열로 바꾼다.
 const numbers = (text) => text.split(',').map((value) => Number(BigInt.asUintN(32, BigInt(value))));
 
 // JS Number 는 signaling NaN 의 quiet 비트를 보존하지 못한다(원본은 실패점 복사 때 0x7f800001 을 그대로 두고 JS 는 0x7fc00001 이 된다).

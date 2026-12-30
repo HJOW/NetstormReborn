@@ -6,6 +6,7 @@
 #include "o/RawCarrierPostPop.h"
 #include <memory>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 NormalTerrainBranch, NormalTerrainRequest, TerrainFarmPostpassAssertion 등 형식이 있다.
 namespace netstorm::client {
 // 호출자가 실제 상위 분기를 확인한 결과다. 군도와 미복원 부모는 정상 지형으로 대체하지 않는다.
 enum class NormalTerrainBranch {
@@ -67,8 +68,11 @@ public:
         NormalTerrainDiagnostics diagnostics);
     // 내부 군집 훅이 이 소비자가 소유한 단일 배치의 주소를 빌리므로 복사/이동을 금지한다.
     RawNormalTerrainWorldBinding(const RawNormalTerrainWorldBinding&)=delete;
+    // 내부 훅이 객체의 배치 주소를 빌리므로 복사 대입을 금지한다.
     RawNormalTerrainWorldBinding& operator=(const RawNormalTerrainWorldBinding&)=delete;
+    // 내부 훅이 객체의 배치 주소를 빌리므로 이동 생성을 금지한다.
     RawNormalTerrainWorldBinding(RawNormalTerrainWorldBinding&&)=delete;
+    // 내부 훅이 객체의 배치 주소를 빌리므로 이동 대입을 금지한다.
     RawNormalTerrainWorldBinding& operator=(RawNormalTerrainWorldBinding&&)=delete;
     // Context→성장→MarkEdges→Stamp→Normalize→context 해제→현재 섬별 군집의 순서다.
     // 마지막 초기 지면 SID는 관찰 편의용이며 군집 반환값1을 새 SID로 해석하지 않는다.

@@ -2,6 +2,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawSquidFormsTests, Column 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -193,6 +194,7 @@ public sealed class X86RawSquidFormsTests
                 (uint)pool.Tail(false),
                 X86Fixture.Adler32(pool.Bytes),
             ];
+            // 실제 값을 원문 fixture의 해당 열과 하나씩 비교한다.
             for (int index = 0; index < actual.Length; index++)
             {
                 Assert.Equal(X86Fixture.UInt(row[(int)Column.Capacity + index]), actual[index]);

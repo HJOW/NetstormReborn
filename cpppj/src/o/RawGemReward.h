@@ -1,6 +1,7 @@
 // 오벨리스크의 현재 QA 보상 또는 실제 가중 Deck 추첨을 생성·배치·삭제에 연결한다.
 #pragma once
 #include "o/RawDeckDraw.h"
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GemRewardState, GemRewardHooks, RawGemReward 형식이 있다.
 namespace netstorm::o {
 // 효과 뒤 다시 읽는 원본 타입 개수와 오벨리스크 타입이다.
 struct GemRewardState {

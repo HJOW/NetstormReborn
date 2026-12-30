@@ -1,6 +1,7 @@
 // 실제 AI 다리 탐색의 나선 24칸과 연결점 후보 6개를 같은 현재 월드에서 준비한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiBridgeCandidateTypes, RawAiBridgeCandidates 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 다리 후보 모듈을 담는 네임스페이스다. 2026-11-25 R4-5b 다리 후보 이식에서 추가됐다.

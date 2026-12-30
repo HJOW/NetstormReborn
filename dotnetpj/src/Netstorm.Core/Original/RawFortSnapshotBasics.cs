@@ -1,5 +1,6 @@
 using Netstorm.Core.Simulation;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortSnapshotAssertion, FortSnapshotWriter, FortSnapshotBasicsHooks 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
@@ -152,6 +153,7 @@ public static class RawFortSnapshotBasics
             {
                 throw new ArgumentOutOfRangeException(nameof(stream), position, "Fort snapshot 실제 일반 버퍼 범위");
             }
+            // 값을 width바이트의 리틀 엔디언으로 스냅샷 버퍼에 쓴다.
             for (uint index = 0; index < width; index++)
             {
                 buffer[(int)(position + index)] = (byte)(value >> ((int)index * 8));

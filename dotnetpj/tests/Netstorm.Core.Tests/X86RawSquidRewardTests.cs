@@ -2,6 +2,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawSquidRewardTests, Column 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -206,6 +207,7 @@ public sealed class X86RawSquidRewardTests
                 LocalOwner = (byte)X86Fixture.UInt(row[(int)Column.LocalOwner]),
             };
             uint aiMask = X86Fixture.UInt(row[(int)Column.AiMask]);
+            // AI 마스크의 비트에 따라 소유자별 AI 연결 여부를 설정한다.
             for (int owner = 0; owner < RawPostPopState.OwnerCount; owner++)
             {
                 bookkeeping.AiAttached[owner] = ((aiMask >> owner) & 1) != 0;
@@ -225,6 +227,7 @@ public sealed class X86RawSquidRewardTests
             state.DebugAsserts = (flags & 0x40) != 0;
             long[] wallets = Longs(row[(int)Column.AiWallets]);
             Assert.Equal(RawPostPopState.OwnerCount, wallets.Length);
+            // 입력 행의 AI 지갑 값을 보상 상태에 옮긴다.
             for (int owner = 0; owner < wallets.Length; owner++)
             {
                 state.AiWallet[owner] = Signed(wallets[owner]);
@@ -235,6 +238,7 @@ public sealed class X86RawSquidRewardTests
             uint fill = X86Fixture.UInt(row[(int)Column.Fill]);
             var rng = new GameRandom(0);
             var store = new RawSpStore(rng, () => seed, fill);
+            // 소유자별 SP 시작값을 저장소에 넣는다.
             for (uint owner = 0; owner < RawSpStore.Owners; owner++)
             {
                 store.Set(owner, sp[owner]);
@@ -267,12 +271,14 @@ public sealed class X86RawSquidRewardTests
             Assert.Equal(X86Fixture.UInt(row[(int)Column.ExpectedGeyser]), unchecked((uint)state.GeyserPool));
             long[] expectedWallets = Longs(row[(int)Column.ExpectedWallets]);
             Assert.Equal(RawPostPopState.OwnerCount, expectedWallets.Length);
+            // 보상 처리 뒤 AI 지갑이 원문 결과와 같은지 확인한다.
             for (int owner = 0; owner < expectedWallets.Length; owner++)
             {
                 Assert.Equal(unchecked((uint)Signed(expectedWallets[owner])), unchecked((uint)state.AiWallet[owner]));
             }
             uint[] expectedSp = Longs(row[(int)Column.ExpectedSp]).Select(Bits).ToArray();
             Assert.Equal(RawSpStore.Owners, expectedSp.Length);
+            // 보상 처리 뒤 소유자별 SP가 원문 결과와 같은지 확인한다.
             for (uint owner = 0; owner < RawSpStore.Owners; owner++)
             {
                 Assert.Equal(expectedSp[owner], store.Get(owner));

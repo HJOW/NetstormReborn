@@ -155,7 +155,7 @@ public sealed partial class HostPriestWorldLiveTests
         using var audio = new HostMissionAudio(new HostStartupScene(data), () => 1);
         audio.PushMute();
         RawPriestWorldEffects effects = audio.BindPriest(session); string? notice = null;
-        // 아직 이식하지 않은 UI 출력만 단위 관측기로 받으며 보호막/소리 몸체는 제품과 동일하다.
+        // UI 출력만 단위 관측기로 받으며 보호막/소리 몸체는 제품과 동일하다.
         effects.Shield.Translate = key => key; effects.Shield.Tell = text => notice = text;
         session.BuildPriestWorldDevices(effects); int priest = PlacePriest(session, types);
         session.PriestWorld.SetHitPoints(priest, session.Reward.MaxHitPoints(priest) / 2 - 1);

@@ -36,14 +36,21 @@ export function dumpHash(source) {
 
 // 직접 실행했을 때만 수집한다(스펙이 이 모듈의 상수·함수를 가져다 쓸 수 있게 한다). (2026-11-24 WB04-E1313)
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    // 수집할 미션 이름으로, 인자가 없으면 전체 시작 미션을 쓴다.
     const requested = process.argv.slice(2), names = requested.length ? requested : START_MISSIONS;
+    // 미션 시작 해시를 쓰는 JSON 파일 경로이다.
     const outPath = path.join(REPO, BASELINE, 'mission-starts', 'hashes.json');
+    // 설정과 고정 프레임 시간을 가져올 tutorial1 입력 단계표이다.
     const plan = JSON.parse(fs.readFileSync(path.join(REPO, BASELINE, 'tutorial1-l3', 'steps.json'), 'utf8'));
+    // 기존 해시 파일 내용이며, 없으면 빈 미션 목록이다.
     const previous = fs.existsSync(outPath) ? JSON.parse(fs.readFileSync(outPath, 'utf8')) : { missions: {} };
+    // 기존 미션 해시의 사본으로, 새로 수집한 값을 덮어쓴다.
     const missions = { ...previous.missions };
     // 미션마다 같은 설정으로 돌려 덤프 해시를 모은다.
     for (const name of names) {
+        // 정해진 프레임마다 Session 덤프를 요청하는 단계 목록이다.
         const steps = START_FRAMES.map((frame) => [frame, 'session-dump', `s${frame}`]);
+        // cpppj 기준선을 해당 미션으로 실행한 결과이다.
         const result = runCppScenario({ exe: EXE, gameDir: path.join(REPO, 'assets', 'game-data'), shared: { settings: plan.settings, fixedFrameMs: plan.fixedFrameMs, mission: name }, scenario: { id: 'start', steps, frames: Math.max(...START_FRAMES) + 1 } });
         missions[name] = Object.fromEntries(START_FRAMES.map((frame) => [frame, dumpHash(result.dumps[`s${frame}`].tsv)]));
         console.log(name, Object.values(missions[name]).map((hash) => hash.slice(0, 8)).join(' '));

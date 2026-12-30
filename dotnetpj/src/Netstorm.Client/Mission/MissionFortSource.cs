@@ -1,3 +1,4 @@
+// 캠페인 미션을 준비하고 진행하는 네임스페이스다. 이 파일에는 MissionFortSourceImage, MissionFortFileReader, MissionFortFileSelection 등 형식이 있다.
 namespace Netstorm.Client.Mission;
 
 /// <summary>

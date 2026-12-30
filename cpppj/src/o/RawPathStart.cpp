@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPathStart 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read.
 namespace {
 constexpr float kMaximumDestination=254.0F,kHalfCell=0.5F,kCellBias=0.9999F; // 실제 목적지 clamp·스냅·기존 경로 시작 보정값이다.
 constexpr std::uint32_t kFailureGenus=0x8c044200,kTeleportProcess=23,kPriestProcess=54; // 무효 경로 정리 genus와 실제 복원된 두 경로 클래스다.
@@ -123,6 +125,7 @@ void RawPathStart::NotifyStarted(Sid parent,RawPathPoint destination,RawPathProc
     if (process.MovementType()==38 || process.MovementType()==40 || process.MovementType()==41 || process.MovementType()==42) return; // 세 Carrier의427750 공통+44 뒤 +40은4437f0이다.
     // 두 사건 각각을 처음부터 다시 검색하므로 삭제 callback이 추가한 같은 사건도 원본처럼 처리한다.
     for (const auto event:{0x25cU,0x25dU}) {
+        // 지정한 사건(0x25c, 0x25d)이 남지 않을 때까지 다시 검색해 삭제한다.
         while (auto* regular=host_.FindEvent(parent,event)) host_.Kill(*regular,0);
     }
     frame_.Set(parent,hooks_.metadata(parent).defaultFrame,0);

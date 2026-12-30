@@ -142,6 +142,7 @@ export class Kernel {
         if (select !== null && typeof select !== 'function') throw new TypeError('Kernel 최종 반납 선택자는 함수여야 합니다.');
         // 이번 호출의 선택 계약은 도중 장치가 바뀌어도 유지한다.
         const selected = select;
+        // 소유한 프로세스가 더 지워지지 않을 때까지 슬롯 번호 순서로 반복해 종료 정리한다.
         for (;;) {
             let removed = false;
             // 원본 Clear 의 증가 순서를 먼저 유지한다.

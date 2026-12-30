@@ -10,6 +10,7 @@ from pathlib import Path
 from cpp_smoke_files import preserve_game_settings
 from cpp_renderer_smoke import snapshots
 
+# 저장소 최상위 폴더 경로이다.
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -23,6 +24,7 @@ def protection():
 def observations(path):
     """실제 보고의 시간·전투 옵션·반환 내용물을 프레임별로 읽는다."""
     result, current = [], None
+    # 상태 보고를 줄마다 읽어 frame 줄에서 새 항목을 시작한다.
     for line in path.read_text('utf-8').splitlines():
         fields = line.split('\t')
         if fields[0] == 'frame':
@@ -73,6 +75,7 @@ def main():
     steps = [(frame+200, operation, value) for frame, operation, value in steps]
     # 비동기 Guide/로그인이 실제 브리핑을 연 뒤에만 현재 표시 버튼을 누른다.
     for frame in range(12, 197, 8):
+        # 안내 버튼 이름마다 조건이 맞을 때 누르는 단계를 넣는다.
         for label in ('MORE', 'More', 'OK', 'Ok', 'ok', 'Play Mission'):
             condition = r'phase\t[13]\n&&(?:control\t'+re.escape(label)+r'\t|raw_html_button[^\n]*\t'+re.escape(label)+r'\n)'
             steps.append((frame, 'when', condition+';;click;;'+label))

@@ -3,7 +3,7 @@
 // 사용: const menus = new RawGameMenus(hooks); menus.game(); menus.view(); menus.options(); menus.players(); — 각 호출은 같은 controlled 메뉴 스택에서 자신의 완성 토큰을 꺼내 돌려준다.
 //   bindGameMenusControls(hooks, widgets, controls, menus, storeText) — 이미 옮긴 가로/세로/항목/구분선 작성기를 hooks 에 연결한다.
 // hooks = { global(주소) → DWORD(각 원문 조회 시점의 현재 값; 명령 전역 주소는 명령 ID), translate(키) → 문자열, config(키) → 정수, demo() → boolean, player(owner) → 180BYTE,
-//   enabled(명령 ID) → boolean(선택, 앱이 아직 연결하지 않은 명령은 비활성으로 보인다), configEnabled(설정 키) → boolean(선택, 아직 연결하지 않은 설정 키는 비활성), item(라벨, 명령, 인자, include, enabled), checked(체크, 라벨, 명령, 인자, enabled), submenu(라벨, 자식, enabled, check),
+//   enabled(명령 ID) → boolean(선택, 앱이 연결하지 않은 명령은 비활성으로 보인다), configEnabled(설정 키) → boolean(선택, 연결하지 않은 설정 키는 비활성), item(라벨, 명령, 인자, include, enabled), checked(체크, 라벨, 명령, 인자, enabled), submenu(라벨, 자식, enabled, check),
 //   vertical(), fancy(), separator(), title(문구), take(), current(), node(토큰), attachCurrent(x, y, 부모), playerMenu(subscriber) → 토큰, refreshPriest(owner) }(도달한 경계만 요구).
 // 선택적 canQuit()은 실제 호스트 종료 제공자의 연결 여부다. 없거나 false면 기존 웹 목록을 유지한다.
 // 원본 전역 주소는 원문 조건을 추적하기 위한 식별자이며 호스트 포인터로 읽지 않는다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-20 WB04-E1084: ESC 게임 메뉴막대의 하위 메뉴로 추가)
@@ -26,12 +26,13 @@ const cString = (value) => { const end = String(value).indexOf('\0'); return end
 export class RawGameMenus {
     // 현재 게임·메뉴 작성기 경계를 보관한다.
     #hooks;
+    // 게임 메뉴가 사용할 훅 묶음을 확인해 보관한다.
     constructor(hooks) { if (!hooks) throw new TypeError('게임 메뉴의 실제 경계 필요'); this.#hooks = hooks; }
     // 원문 독립 전역 값을 조회한다.
     #global(address) { return need(this.#hooks.global, '게임 메뉴의 현재 전역 조회 연결 누락')(address) >>> 0; }
     // 현재 번역 결과를 소유한다.
     #text(key) { return cString(need(this.#hooks.translate, '게임 메뉴의 실제 번역 연결 누락')(key)); }
-    // 앱이 아직 연결하지 않은 명령 ID 는 비활성으로 보이게 한다(연결 여부를 모르는 호출자는 항상 활성이다).
+    // 앱이 연결하지 않은 명령 ID 는 비활성으로 보이게 한다(연결 여부를 모르는 호출자는 항상 활성이다).
     #wired(code, enabled) { return Boolean(enabled) && (typeof this.#hooks.enabled !== 'function' || this.#hooks.enabled(code >>> 0)); }
     // 번역 뒤 명령 전역을 읽어 일반 항목을 쓴다(원본은 번역을 마친 뒤 명령 전역을 읽는다).
     #item(key, address, parameter = 0, include = 1, enabled = 1) {
@@ -46,7 +47,7 @@ export class RawGameMenus {
     // 설정 반전 문자열과 번역 뒤 다시 읽는 체크 값은 원본의 두 별개 조회다. 인자는 `키=0|1` 이며 설정 명령(0x6d)으로 간다.
     #toggle(key, label, enabledAddress = 0) {
         const hooks = this.#hooks, parameter = `${key}${need(hooks.config, '게임 메뉴의 설정 조회 연결 누락')(key) ? '=0' : '=1'}`, text = this.#text(label);
-        // 앱이 아직 연결하지 않은 설정 키(configEnabled 가 false)는 비활성으로 보인다.
+        // 앱이 연결하지 않은 설정 키(configEnabled 가 false)는 비활성으로 보인다.
         const enabled = (enabledAddress ? this.#global(enabledAddress) : 1) && (typeof hooks.configEnabled !== 'function' || hooks.configEnabled(key)), code = this.#global(C.config), checked = hooks.config(key);
         need(hooks.checked, '게임 메뉴의 실제 체크 항목 작성 연결 누락')(checked ? 1 : 0, text, code, parameter, this.#wired(code, enabled) ? 1 : 0);
     }
@@ -105,6 +106,7 @@ export class RawGameMenus {
         // 언어(Language) 하위 메뉴다. 항목 이름은 각 언어 자신의 표기이며 선택은 Tell 대상 `Patch1101.SetLanguage(n)` 으로 가서 앱이 설정에 쓰고 다시 불러 적용한다(cpppj 6차 한국어). 장치가 없으면 만들지 않는다. (2026-11-20 WB04-E1095)
         if (typeof hooks.languages === 'function') {
             hooks.vertical();
+            // 지원 언어마다 선택 명령을 가진 체크 항목을 추가한다.
             for (const choice of hooks.languages()) this.#check(choice.checked, choice.label, C.tell, `Patch1101.SetLanguage(${choice.number})`);
             need(hooks.submenu, '게임 메뉴의 하위 작성 연결 누락')(this.#text('Language'), hooks.take(), 1, 0);
         }
@@ -114,6 +116,7 @@ export class RawGameMenus {
             const levels = hooks.difficulties(); // 미션 문맥이 빈 목록을 주면 제목/하위 메뉴도 만들지 않는다.
             if (!levels.length) return;
             hooks.vertical();
+            // 난이도 단계마다 선택 명령을 가진 체크 항목을 추가한다.
             for (const level of levels) this.#check(level.checked, this.#text(level.label), C.tell, `Patch1101.SetDifficulty(${level.number})`);
             need(hooks.submenu, '게임 메뉴의 하위 작성 연결 누락')(this.#text('Difficulty'), hooks.take(), 1, 0);
         };
@@ -130,6 +133,7 @@ export class RawGameMenus {
         // 각 음량 하위는 현재 전역을 매 행 조회하고 제목 번역 뒤 현재 장치 활성을 읽는다.
         for (let channel = 0; channel < 2; channel += 1) {
             hooks.vertical();
+            // 음량 1부터 5까지의 체크 항목을 만들고 현재 값에 표시한다.
             for (let volume = 1; volume <= 5; volume += 1) { const label = this.#text(`Volume ${volume}`); this.#check(this.#global(channel ? G.musicVolume : G.soundVolume) === volume, label, channel ? C.musicVolume : C.soundVolume, volume); }
             const label = this.#text(channel ? 'Music Volume' : 'Sound Effect Volume'), child = hooks.take();
             need(hooks.submenu, '게임 메뉴의 하위 작성 연결 누락')(label, child, this.#global(G.soundDevice) ? 1 : 0, 0);
@@ -152,6 +156,7 @@ export class RawGameMenus {
         const hooks = this.#hooks; if (this.#global(G.challenge)) return 0;
         if (fancy) { need(hooks.fancy, '게임 메뉴의 장식 작성 연결 누락')(); need(hooks.title, '게임 메뉴의 제목 작성 연결 누락')(this.#text('Player List\n')); } else need(hooks.vertical, '게임 메뉴의 세로 작성 연결 누락')();
         const word = (player, offset) => (player[offset] | (player[offset + 1] << 8) | (player[offset + 2] << 16) | (player[offset + 3] << 24)) >>> 0;
+        // 소유자 번호 1부터 8까지의 Player를 돌며 참여 중인 사람을 목록에 넣는다.
         for (let owner = 1; owner <= 8; owner += 1) {
             const player = need(hooks.player, '게임 메뉴의 현재 Player 조회 연결 누락')(owner); if (player.length < 180) throw new RangeError('메뉴의 현재 Player 180BYTE 범위');
             if (!word(player, 0x2c)) continue;

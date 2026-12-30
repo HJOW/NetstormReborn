@@ -2,6 +2,7 @@
 #include "o/RawPriestSacrificeRequest.h"
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestSacrificeRequest 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 패치10.78의 실제 원문만 검증했으므로 CD를 추정 실행하지 않는다.
 RawPriestSacrificeRequest::RawPriestSacrificeRequest(const SidPool& pool,const std::uint32_t& nuggetType,const std::uint32_t& localOwner,PriestSacrificeRequestHooks hooks)

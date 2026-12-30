@@ -5,6 +5,7 @@
 #include <iostream>
 using namespace netstorm::test::rawscene;
 
+// 이 파일 안에서만 쓰는 도우미다: ArcEvent, ArcCandidates.
 namespace {
 // 명시 효과의 모든 DWORD 인자를 원본과 같은 순서로 기록한다.
 void ArcEvent(std::string& output,std::string_view name,std::initializer_list<std::uint32_t> values={}) {

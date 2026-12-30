@@ -9,6 +9,7 @@
 #include <sstream>
 #include <stdexcept>
 
+// 이 파일 안에서만 쓰는 도우미다: PixelShape, ParseEntries, Throws.
 namespace {
 // 단순한 한 픽셀 VFX 프레임. 불투명 색 0과 255도 검사할 수 있다.
 std::vector<std::uint8_t> PixelShape(std::uint8_t color) {

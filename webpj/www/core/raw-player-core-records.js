@@ -15,12 +15,14 @@ export const PLAYER_CORE_RECORD_BYTES = 144;
 // 단일 원문 store 의 전체 물리 폭을 확인한 뒤 같은 폭만 쓴다(낮은 바이트부터). 이웃 필드와 padding 은 보존한다. (2026-11-08 WB04-E3)
 function store(bytes, offset, width, value) {
     if (offset > bytes.length || width > bytes.length - offset) throw new RangeError('Core 장부의 실제 store 물리 범위');
+    // value 를 width 바이트 리틀 엔디언으로 장부에 저장한다.
     for (let byte = 0; byte < width; byte += 1) bytes[offset + byte] = (value >>> (byte * 8)) & 0xff;
 }
 
 // 호출 인자로 이미 복제된 10 BYTE 의 DWORD/WORD 를 원문 레지스터 값으로 읽는다. (2026-11-08 WB04-E3)
 function value(core, offset, width) {
     let result = 0;
+    // core 의 width 바이트를 낮은 자리부터 모아 정수를 만든다.
     for (let byte = 0; byte < width; byte += 1) result |= core[offset + byte] << (byte * 8);
     return result >>> 0;
 }
@@ -43,6 +45,7 @@ export function initializePlayerCore(core) {
 // 사용: initializePlayerCoreRecords({ bytes: records, origin: 0 }). (2026-11-08 WB04-E3)
 export function initializePlayerCoreRecords(records) {
     let offset = records.origin >>> 0;
+    // 9개의 Core 기록을 차례로 초기화하고 앞 DWORD 를 0 으로 둔다.
     for (let record = 0; record < PLAYER_CORE_RECORD_COUNT; record += 1) {
         initializePlayerCore(at(records.bytes, offset + 4));
         store(records.bytes, offset, 4, 0);

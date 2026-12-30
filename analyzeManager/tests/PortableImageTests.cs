@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 PortableImageTests 형식이 있다.
 namespace Netstorm.AnalyzeManager.Tests;
 
 /// <summary>운영체제 그림 API 없이 쓰는 PNG·캔버스 도우미(리눅스 관찰표 경로)를 검사한다.</summary>
@@ -11,7 +12,9 @@ public sealed class PortableImageTests
     [Fact]
     public void EncodeRgbPng_RoundTripsPixelsAndSize()
     {
+        // PNG 왕복 시험에 쓰는 그림의 가로 픽셀 수이다.
         const int width = 7;
+        // PNG 왕복 시험에 쓰는 그림의 세로 픽셀 수이다.
         const int height = 3;
         var rgb = new byte[width * height * 3];
         // 위치마다 다른 값을 넣어 행·열 뒤바뀜을 잡는다
@@ -49,6 +52,7 @@ public sealed class PortableImageTests
         // (2..3, 0..1) 만 칠해진다
         for (int y = 0; y < 4; y++)
         {
+            // 4x4 화면의 각 픽셀을 돌며 잘려 들어간 영역만 값이 쓰였는지 확인한다.
             for (int x = 0; x < 4; x++)
             {
                 byte expected = x >= 2 && y <= 1 ? (byte)9 : (byte)0;

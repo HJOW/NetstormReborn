@@ -1,5 +1,6 @@
 using System.Drawing;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 GuidedInputMessage, GuidedInput 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>녹화할 Windows 입력 메시지 번호. 원시 번호와 읽기 쉬운 조작 이름을 함께 보존한다.</summary>
@@ -49,23 +50,41 @@ public sealed record GuidedInput(string Type, string Action)
     /// <summary>프로그램이 생성한 마우스 입력 플래그.</summary>
     private const uint InjectedMouseFlag = 0x01;
 
+    /// <summary>기록한 입력의 Windows 메시지 번호이다.</summary>
     public int? Message { get; init; }
+    /// <summary>키 입력의 Windows 가상 키 코드이다.</summary>
     public uint? VirtualKey { get; init; }
+    /// <summary>키 입력의 하드웨어 스캔 코드이다.</summary>
     public uint? ScanCode { get; init; }
+    /// <summary>키 입력을 사람이 읽을 수 있는 이름으로 나타낸 값이다.</summary>
     public string? Key { get; init; }
+    /// <summary>후크가 넘겨준 입력 플래그 원본 값이다.</summary>
     public uint? Flags { get; init; }
+    /// <summary>후크 구조체에 담긴 입력 발생 시각(밀리초)이다.</summary>
     public uint? HookTimeMs { get; init; }
+    /// <summary>프로그램이 만들어 넣은 입력인지 나타낸다.</summary>
     public bool? Injected { get; init; }
+    /// <summary>확장 키(오른쪽 Ctrl, 방향키 등)인지 나타낸다.</summary>
     public bool? Extended { get; init; }
+    /// <summary>입력 당시 Alt 키가 눌려 있었는지 나타낸다.</summary>
     public bool? AltDown { get; init; }
+    /// <summary>마우스 입력에서 눌리거나 떼어진 단추 이름이다.</summary>
     public string? Button { get; init; }
+    /// <summary>게임 창 안쪽 기준의 마우스 x 좌표이다.</summary>
     public int? X { get; init; }
+    /// <summary>게임 창 안쪽 기준의 마우스 y 좌표이다.</summary>
     public int? Y { get; init; }
+    /// <summary>화면 전체 기준의 마우스 x 좌표이다.</summary>
     public int? ScreenX { get; init; }
+    /// <summary>화면 전체 기준의 마우스 y 좌표이다.</summary>
     public int? ScreenY { get; init; }
+    /// <summary>마우스 위치가 게임 창 안쪽에 있었는지 나타낸다.</summary>
     public bool? Inside { get; init; }
+    /// <summary>마우스 휠이 돌아간 양이다.</summary>
     public short? Wheel { get; init; }
+    /// <summary>휠을 돌린 축(세로 또는 가로)의 이름이다.</summary>
     public string? WheelAxis { get; init; }
+    /// <summary>입력 당시의 게임 창 정보이며 좌표를 해석하는 기준이다.</summary>
     public GameWindow? Window { get; init; }
 
     /// <summary>지원하는 키 메시지에 키 이름과 누름·해제 구분을 붙인다. 자동 반복 누름도 그대로 기록한다.</summary>

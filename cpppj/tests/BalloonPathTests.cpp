@@ -4,6 +4,7 @@
 #include "o/RawBalloonBody.h"
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Event, Raw, External.
 namespace {
 // 원문 외부 효과의 모든 인자를 같은 순서로 기록한다.
 void Event(std::string& events,std::string name,std::initializer_list<std::uint32_t> values={}) {

@@ -13,6 +13,7 @@ test('CPP 실제 Session writer32사례와 전체 원문/출처를 보존하며 
     assert.equal(rows.length,32);assert.equal(meta.cases,32);assert.equal(meta.stderr,'');assert.equal(sha(raw),meta.sha256);assert.equal(sha(archive),meta.archiveSha256);assert.deepEqual(rows.map(row=>row.id),Array.from({length:32},(_,id)=>id));
     for(const [name,hash] of Object.entries(meta.sources)){assert.match(hash,/^[a-f0-9]{64}$/u);if(name.startsWith('elecpj/'))assert.equal(sha(fs.readFileSync(new URL('../../'+name,import.meta.url))),hash,name);} // CPP 해시는 관측 빌드 출처이며 JS 관측/입력은 현재 BYTE로 대조한다.
 });
+// 관측 행마다 재접속 저장 writer 비교 시험을 만든다.
 for(const row of rows)test('CPP 실제 재접속 writer '+row.id,()=>{
     assert.deepEqual(replayGeneralReconnectWrite(row),{input:row.input,result:row.result,error:row.error,events:row.events});
 }); // State720/Player1620·Core/이름/복구·난수/SP/진단과976BYTE 또는 부분 파일을 마스킹 없이 비교한다.

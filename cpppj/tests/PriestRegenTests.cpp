@@ -7,6 +7,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: RegenScene.
 namespace {
 // 원본/Python/Ghidra 없이 읽는 독립 기계어 관찰이다.
 const auto& Fixture() { static const auto data=LoadFixture(NETSTORM_PRIESTREGEN_FIXTURE);return data.rows; }

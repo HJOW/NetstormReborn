@@ -17,6 +17,7 @@ public static class TutorialObjectiveWrap
         // 각 반복은 적어도 한 완전한 표시 문자 또는 개행을 소비한다.
         while (begin < bytes.Length)
         {
+            // 줄 앞의 공백을 건너뛴다.
             while (begin < bytes.Length && bytes[begin] == (byte)' ') begin++;
             if (begin == bytes.Length) break;
             int end = begin, lastSpace = -1;

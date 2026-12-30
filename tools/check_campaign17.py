@@ -116,7 +116,7 @@ def finalize():
 def verify():
     """고정한 모든 현재 파일의 바이트를 읽기 전용으로 검증한다."""
     history()
-    data = json.loads(REPORT.read_text(encoding='utf-8'))  # 이번 단위의 최종 원문 기록이다.
+    data = json.loads(REPORT.read_text(encoding='utf-8'))  # 이 감사의 최종 원문 기록이다.
     # 기록한 소스·원본 관찰·로그·빌드 전체 SHA를 확인한다.
     for name, expected in data['files'].items():
         assert sha(ROOT / name) == expected, name

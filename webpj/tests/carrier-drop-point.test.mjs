@@ -23,7 +23,9 @@ function throws(action) {
 
 // 입력 열 위치이다. (2026-11-08 WB04-E95)
 const C = { op: 0, x: 1, y: 2, owner: 3, typeFlags: 4, footX: 5, footY: 6, centerX: 7, centerY: 8, limit: 9, invalidX: 10, invalidY: 11, success: 12, result: 13, mutation: 14, argument: 15, queryFlags: 16, queryOwner: 17 };
+// 바이트 배열을 16진 문자열로 바꿔 돌려준다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 실수를 float32 비트 패턴 DWORD 로 바꿔 돌려준다.
 const bits = (value) => floatToBits(value);
 
 // 원본 관측과 같은 입력 저장소와 명시 경계 효과만 소유하는 장면이다. (2026-11-08 WB04-E95)

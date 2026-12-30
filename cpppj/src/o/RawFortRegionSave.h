@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortRegionSaveHooks 형식이 있다.
 namespace netstorm::o {
 // 원본 두 순회가 사용하는 실제 청크 지도·영역 판정·한 청크 저장 경계다.
 struct FortRegionSaveHooks {

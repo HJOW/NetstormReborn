@@ -11,6 +11,7 @@
 #include <vector>
 using namespace netstorm::o;
 
+// 이 파일 안에서만 쓰는 도우미다: RecoverStop, RecoverDevices.
 namespace {
 constexpr std::array<std::uint32_t,3> kRecoverManagers{0U,0x12001000U,0x12002000U}; //native입력0/11/22의실제manager주소토큰이다.
 constexpr std::array<std::uint32_t,3> kRecoverStreams{0x12003000U,0x12003020U,0x12003040U}; //Create반환stream2와manager.current0/1을구별한다.

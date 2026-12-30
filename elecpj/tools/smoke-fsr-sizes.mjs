@@ -15,13 +15,16 @@ const require = createRequire(path.join(root, 'package.json')), webRequire = cre
 const { _electron: electron } = webRequire('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'fsr-sizes-' + Date.now()));
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// 격리된 사용자 폴더, 결과 보고서, 앱·서버 핸들을 준비한다.
 const user = path.join(output, 'UserData'), report = { errors: [], external: [], result: null }; let application, server;
 try {
+    // 시험용 HTTP 서버가 내려줄 FSR 소스 두 개를 경로별로 읽어 둔다.
     const sources = new Map(['/fsr-upscaler.js', '/fsr-headers.generated.js'].map(name => [name, fs.readFileSync(path.join(root, 'src', 'platform', name.slice(1)))]));
     server = http.createServer((request, response) => { const source = sources.get(request.url); if (source) { response.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8' }); response.end(source); } else { response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); response.end('<!doctype html><title>FSR 크기 검사</title>'); } });
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
     application = await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
+    // 첫 창 페이지를 얻어 조작 제한 시간을 90초로 늘린다.
     const game = await application.firstWindow(); game.setDefaultTimeout(90000);
     game.on('pageerror', error => report.errors.push(error.stack ?? error.message)); game.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
     await enterMainMenu(game); await game.evaluate(() => window.netstorm._applyDisplaySize(1280, 720));
@@ -36,7 +39,9 @@ try {
     // 앱 보안 출처와 분리된 sandbox 렌더러에서 같은 Electron GPU를 사용한다.
     const pending = application.waitForEvent('window');
     await application.evaluate(({ BrowserWindow }, url) => { const window = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } }); window.loadURL(url); }, `http://127.0.0.1:${server.address().port}/`);
+    // 숨김 창의 페이지를 받아 로딩을 기다리고 오류를 보고서에 모은다.
     const page = await pending; await page.waitForLoadState('load'); page.on('pageerror', error => report.errors.push(error.stack ?? error.message));
+    // 새 창에서 메뉴 화면을 FSR 장치로 여러 해상도에 확대해 결과를 가져온다.
     const result = await page.evaluate(async data => {
         const { createFsrUpscaler } = await import('/fsr-upscaler.js'), device = createFsrUpscaler(document);
         if (!device) throw new Error('Electron WebGL2 미지원');
@@ -57,6 +62,7 @@ try {
     // 출력 이미지와 수치 기록을 분리한다.
     for (const row of result.rows) { if (row.png) { fs.writeFileSync(path.join(output, 'menu-fsr-3840x2160.png'), Buffer.from(row.png.split(',', 2)[1], 'base64')); delete row.png; } else delete row.png; }
     report.result = result; assert.deepEqual(result.source, [1280, 720]);
+    // 각 해상도 결과가 허용 상태이고 불투명 픽셀이며 측정값이 3개인지 확인한다.
     for (const row of result.rows) { assert.equal(row.allowed, true); assert.equal(row.pixel[3], 255); assert.equal(row.elapsedMs.length, 3); }
     assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []);
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; }

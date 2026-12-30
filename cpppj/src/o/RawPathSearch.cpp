@@ -6,7 +6,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPathSearch 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Inside, Increment 등.
 namespace {
 // 북쪽부터 시계 방향인 원본 단위 좌표다. 큐에는 두 BYTE로 저장한다.
 constexpr std::array<int,8> kDirectionX{0,1,1,1,0,-1,-1,-1},kDirectionY{-1,-1,0,1,1,1,0,-1};

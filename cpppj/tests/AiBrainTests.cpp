@@ -5,6 +5,7 @@
 #include <set>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: BrainScene.
 namespace {
 constexpr std::uint32_t kBrainBase=0x13000000; //실제소유메모리fixture의첫opaque32핸들이다.
 // 선택되지않은Player생성/삭제부모서비스는빈성공을공급하지않는다.

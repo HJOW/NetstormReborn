@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: MarkerRead, MarkerInt.
 namespace {
 constexpr float kMarkerCeilBias=0.9999f; //0041d7a0이 x87에서 더한 뒤 절삭하는 원본float 상수다.
 // 지정한 WORD/DWORD 폭만 little endian으로 읽는다.

@@ -6,6 +6,7 @@ using Netstorm.Core.Display;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionMissionFortBuilderTests, SpellAssets 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R6 SL-9 (d) 적재 Builder 본체를 검사하는 클래스다.
@@ -259,6 +260,7 @@ public sealed class HostSessionMissionFortBuilderTests
     private static int CountDryMarkers(HostSession session)
     {
         int found = 0;
+        // 객체 풀을 훑어 소유 값 93인 104번 타입 표식의 수를 센다.
         for (int sid = 1; sid < session.Pool.Capacity; sid++)
         {
             ReadOnlySpan<byte> raw = session.Pool.Slot(sid);
@@ -275,7 +277,7 @@ public sealed class HostSessionMissionFortBuilderTests
     /// <summary>가짜 부족 표식 정리는 같은 풀의 표식을 실제 삭제로 지운다.</summary>
     /// <remarks>2026-12-13 2.042에서 R4-4 잔여 연결 가짜 표식 월드 수명 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2992~2993행의 탐색·가짜 조립이다.
-    /// Mark로 남긴 표식이 ClearMarkers 뒤에 풀에서 사라짐을 고정한다. 삭제 분배는 적재 장면에서 잇는다.</remarks>
+    /// Mark로 남긴 표식이 ClearMarkers 뒤에 풀에서 사라짐을 고정한다.</remarks>
     [Fact]
     public void BuilderFakeDryClearMarkersRemovesMarkedSids()
     {
@@ -316,6 +318,7 @@ public sealed class HostSessionMissionFortBuilderTests
         BinaryPrimitives.WriteSingleLittleEndian(rraw[18..], 128f);
         session.TerrainPostPop.PostPopVirtual(rune, 2);
         bool started = false;
+        // 커널의 프로세스를 훑어 룬에 대한 건설 프로세스가 시작됐는지 찾는다.
         for (uint pid = 1; pid <= session.Kernel.Capacity(); pid++)
         {
             if (session.Kernel.Get(pid) is ConstructionProcess process && process.Parent() == rune && process.BelongsTo(session.WorldConstructionProgress))

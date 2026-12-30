@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawTutorialLater 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read.
 namespace {
 constexpr std::uint32_t kEventMask=0x03ffffff; // 명령 종류 비교에서만 제거하는 원본 modifier 비트다.
 constexpr double kSelectionDelay=5.0; // 실제 ROM005071e0의 double 선택 안내 지연이다.

@@ -45,6 +45,7 @@ test('CPP44사례의 전체 관측과 직접 몸체/접근 공개 도구 해시�
     assert.equal(rows.length,44);assert.equal(metadata.cases,44);assert.equal(sha(data),metadata.sha256);assert.match(metadata.exposureHeaderSha256,/^[a-f0-9]{64}$/u);assert.deepEqual(rows.map((row)=>row.id),Array.from({length:44},(_,index)=>index));
     for(const [name,hash] of Object.entries(metadata.sources)){assert.match(hash,/^[a-f0-9]{64}$/u);if(name.startsWith('elecpj/'))assert.equal(sha(fs.readFileSync(new URL('../../'+name,import.meta.url))),hash,name);} // CPP 해시는 실행 빌드 출처이며 다른 OS의 원문 개행 차이를 제품 변경으로 세지 않는다.
 });
+// 관측 행마다 Login State7 후반 비교 시험을 만든다.
 for(const row of rows)test('CPP 실제 일반 Login State7 후반 '+row.id,()=>{
     assert.deepEqual(runGeneralBattleBegin(row.id),{input:row.input,result:row.result,error:row.error,events:row.events});
 }); // State720/Player1620/동맹324/Core·이름·옵션·표본2240BYTE와 token/장치·부분 실패를 마스킹 없이 비교한다.

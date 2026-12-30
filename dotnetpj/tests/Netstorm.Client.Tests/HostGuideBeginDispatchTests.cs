@@ -10,6 +10,7 @@ using Netstorm.Client.Mission;
 using Netstorm.Client.Player;
 using Netstorm.Client.Scripting;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostGuideBeginDispatchTests, GuideScene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 실제 Game의 메뉴 입력 분배가 Guide Begin을 원문 순서로 잇는지 확인한다.
@@ -42,7 +43,9 @@ public sealed class HostGuideBeginDispatchTests
             Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
             startup.Draw(screen);
             Game = new ClientHostGame(new HostFrameDriver(screen, Input), HostOptions.Parse([]), startup);
+            // 게임의 비공개 필드를 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!;
+            // 게임의 비공개 필드에 값을 넣는다.
             void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Game, value);
             Strings = Field<ScriptStringRing>("_scriptStrings");
             var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });

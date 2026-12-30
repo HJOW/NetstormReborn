@@ -3,6 +3,7 @@
 #include "client/HtmlTextParser.h"
 #include "o/ConfigInterface.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 HtmlConditionEffectHooks, HtmlConditionEffect 형식이 있다.
 namespace netstorm::client {
 // 값은 매 실제 평가 시점에 다시 치환한다. 두 피연산자를 미리 snapshot하지 않는다.
 struct HtmlConditionEffectHooks {

@@ -25,6 +25,7 @@ const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'previe
 // native fixture 의 raw 객체와 호스트 풀 SID 5 를 연결하는 DWORD 기준이다. (2026-11-13 WB04-E387)
 const TOKEN_BASE = 0x16000200 - 5 * 50;
 const ENTRY = 16;
+// 16진 문자열을 바이트 배열로 바꾸며 `-`는 빈 배열이다.
 const unhex = (text) => (text === '-' ? new Uint8Array(0) : Uint8Array.from(Buffer.from(text, 'hex')));
 // 16바이트 항목(토큰·tail)을 만든다. (2026-11-13 WB04-E387)
 function entry(token, tail, kind = 4) {
@@ -34,6 +35,7 @@ function entry(token, tail, kind = 4) {
     bytes[15] = tail;
     return bytes;
 }
+// 인자로 받은 동작을 실행해 예외가 나면 true, 아니면 false를 돌려준다.
 const throwsOf = (action) => { try { action(); } catch { return true; } return false; };
 
 // 한 관측 행을 재생해 호출 순서와 raw 보존 여부를 돌려준다. (2026-11-13 WB04-E387)
@@ -51,6 +53,7 @@ function replay(pool, row, shared = false) {
     s.labels = unhex(row[3]);
     // 원본 signed char 프레임 표와 측정된 문구 크기 입력이다.
     for (let i = 0; i < 256; i += 1) s.labelFrames[i] = ((i << 24) >> 24) >>> 0;
+    // 문구 다섯 개의 폭과 높이를 측정 입력 값으로 채운다.
     for (let i = 0; i < 5; i += 1) { s.messageWidths[i] = 21 + i * 13; s.messageHeights[i] = 9 + i * 7; }
     const types = Array.from({ length: 74 }, () => ({ footX: 0, footY: 0, hotspotX: 0, hotspotY: 0, flags2: 0 }));
     Object.assign(types[70], { footX: v[29] | 0, footY: v[30] | 0, hotspotX: v[31] | 0, hotspotY: v[32] | 0, flags2: v[33] });
@@ -86,6 +89,7 @@ test('커서 미리보기 그리기: 원본 10.78 관측 477행의 분기·현�
     const originals = rows.filter((row) => row[0] === 'originals');
     assert.equal(originals.length, 477);
     const pool = new SidPool(24000, { server: false });
+    // originals 그리기 관측 행마다 결과와 raw 보존을 확인한다.
     for (const row of originals) {
         const { observed, same } = replay(pool, row);
         assert.equal(observed, row[5], `PreviewDraw ${row[1]}`);
@@ -183,6 +187,7 @@ test('커서 미리보기 그리기: 체크 무늬는 잘린 위치에서도 절
     hooks.rectangle({ left: 1, top: 1, right: 7, bottom: 7 }, 189, true);
     // clip 안의 모든 픽셀에서 native (~y^x)&1 의 행별 위상을 확인한다.
     for (let y = 0; y < 8; y += 1) {
+        // 한 행의 모든 픽셀이 체크 무늬 위상에 맞게 칠해졌는지 확인한다.
         for (let x = 0; x < 8; x += 1) assert.equal(pixels[y * 8 + x], x >= 2 && x < 6 && y >= 2 && y < 6 && ((x ^ y) & 1) ? 189 : 9, `(${x},${y})`);
     }
     const before = Uint8Array.from(pixels);
@@ -245,6 +250,7 @@ test('커서 미리보기 그리기 계약: 자산 바인딩은 로딩 타입의
     assert.equal(binding(0xfffffffe), price);
     const bridge = assets.find('bridge');
     assert.deepEqual(binding(assets.typeNumber(bridge)), { database: assets.shapes, block: bridge.block });
+    // 자산이 아닌 타입 번호는 binding이 거부하는지 확인한다.
     for (const bad of [69, 70 + 116, 0]) assert.throws(() => binding(bad), /asset type/, String(bad));
     const w = scene();
     assert.throws(() => new PreviewDraw(w.pool, [], w.c, w.s, {}, TOKEN_BASE), /tables\/token range/);
@@ -254,6 +260,7 @@ test('커서 미리보기 그리기 계약: 자산 바인딩은 로딩 타입의
     w.s.labelType = 123;
     w.s.spacing = 6;
     w.s.labels = Uint8Array.from([0x41, 0x7a, 0x80, 0x00, 0x42]);
+    // 글자 코드 256개를 같은 프레임 번호로 대응시킨다.
     for (let i = 0; i < 256; i += 1) w.s.labelFrames[i] = i;
     const log = [];
     const hooks = { setColors: () => {}, shape: (r) => { log.push([r.type, r.frame, r.position.x, r.position.y, r.mode]); }, rectangle: () => {}, text: () => {} };
@@ -305,6 +312,7 @@ test('커서 미리보기 그리기 계약: 토큰·SID·타입 오류의 문구
     // 화면 WORD 는 부호 있는 16비트이다: 0xfff0 → −16, 0x8000 → −32768, 0x7fff → 32767. x/y 는 서로 다른 필드다.
     const seen = [];
     const probe = new PreviewDraw(w.pool, w.types, w.c, w.s, { shape: (r) => { seen.push([r.position.x, r.position.y]); }, rectangle: () => {} }, TOKEN_BASE);
+    // WORD 좌표를 부호 있는 값으로 읽는지 경계 값으로 확인한다.
     for (const [wordX, wordY, expectedX, expectedY] of [[0xfff0, 0x0010, -16, 16], [0x8000, 0x7fff, -32768, 32767], [0x00ff, 0xff00, 255, -256]]) {
         const raw = w.pool.physical(5);
         put(raw, 22, wordX, 2);
@@ -321,7 +329,9 @@ test('커서 미리보기 그리기 계약: 토큰·SID·타입 오류의 문구
         new PreviewDraw(w.pool, w.types, w.c, w.s, { shape: () => {}, rectangle: () => { count += 1; } }, TOKEN_BASE).draw(entry(0x16000200, 0));
         return count;
     };
+    // 윤곽이 그려져야 하는 flags2 값들을 확인한다.
     for (const flags2 of [0, 1, 2, 8, 0x200000, 0x800000]) assert.equal(outlines(flags2), 1, `flags2 ${flags2.toString(16)}`);
+    // 윤곽을 그리지 않는 flags2 값들을 확인한다.
     for (const flags2 of [4, 0x100000, 0x100004, 5, 0x100001]) assert.equal(outlines(flags2), 0, `flags2 ${flags2.toString(16)}`);
     // 프레임은 raw 의 4바이트 DWORD 이다(상위 바이트까지).
     put(w.pool.physical(5), 36, 0x01020304, 4);
@@ -332,6 +342,7 @@ test('커서 미리보기 그리기 계약: 토큰·SID·타입 오류의 문구
 
 test('커서 미리보기 그리기 계약: 소유자 변환표 길이·공유 표 우선·양수 플레이어 조건, 격자 footprint 경계(10 허용, 11 거부), 호출 플래그 비트 마스크', () => {
     const w = scene();
+    // 지정 상태로 그려 색 설정과 모양 모드 호출 순서를 기록해 돌려주는 함수이다.
     const modes = (state, mutate = () => {}) => {
         mutate(w.s);
         const log = [];
@@ -344,6 +355,7 @@ test('커서 미리보기 그리기 계약: 소유자 변환표 길이·공유 �
     // 변환표가 있고 로컬 플레이어가 양수면 소유자 색 문맥 + 현재 색, 0/음수면 원색이다.
     w.c.localPlayer = 2;
     assert.deepEqual(modes(w.s), ['M1', 'ScurrentColors']);
+    // 플레이어 번호가 양수가 아니면 색 변환 없이 일반 그리기인지 확인한다.
     for (const player of [0, 0xffffffff, 0x80000000]) { w.c.localPlayer = player; assert.deepEqual(modes(w.s), ['Splain'], `player ${player}`); }
     w.c.localPlayer = 1;
     assert.deepEqual(modes(w.s), ['M1', 'ScurrentColors']);
@@ -365,6 +377,7 @@ test('커서 미리보기 그리기 계약: 소유자 변환표 길이·공유 �
     w.s.noOutlineType = 90;
     w.s.gridOption = 1;
     w.s.grid.fill(1);
+    // 지정 발자국 크기의 격자를 그려 사각형 호출 수를 세는 함수이다.
     const grid = (footX, footY) => {
         w.types[70].footX = footX;
         w.types[70].footY = footY;
@@ -382,6 +395,7 @@ test('커서 미리보기 그리기 계약: 소유자 변환표 길이·공유 �
     w.s.blocked = 1;
     w.s.powered = 1;
     w.s.reachable = 1;
+    // 지정 flags로 그려 출력되는 문구 번호 목록을 돌려주는 함수이다.
     const texts = (flags) => {
         w.s.flags = flags;
         const indexes = [];
@@ -422,6 +436,7 @@ test('커서 미리보기 그리기 계약: 픽셀 출력 경계 — 표면·cli
     const binding = makePreviewAssetShapes(assets, 0xfffffffe, null);
     assert.equal(binding(70).block, 0);
     assert.equal(binding(185).block, 115);
+    // 타입 범위 밖 번호는 binding이 거부하는지 확인한다.
     for (const bad of [69, 186]) assert.throws(() => binding(bad), /asset type/, String(bad));
 });
 
@@ -495,6 +510,7 @@ test('커서 미리보기 그리기 계약: 색 문맥 번호, 격자 좌표 비
 
 test('커서 미리보기 그리기 계약: 윤곽 사각형은 clip 안의 테두리 픽셀만 정확히 칠하고 체크 무늬는 절대 위상이다', () => {
     const clip = { left: 1, top: 1, right: 7, bottom: 7 };
+    // 지정 사각형의 윤곽을 그린 8×8 픽셀을 돌려주는 함수이다.
     const outline = (rect) => {
         const pixels = new Uint8Array(64).fill(9);
         new PreviewPixelTarget(pixels, 8, 8, clip, null, null, null).hooks().rectangle(rect, 77, false);
@@ -503,7 +519,9 @@ test('커서 미리보기 그리기 계약: 윤곽 사각형은 clip 안의 테�
     // 독립 정의: 사각형이 비어 있지 않을 때 테두리는 [left..right-1]×[top..bottom-1] 의 가장자리 칸이며 clip 밖은 칠하지 않는다.
     const expected = (rect) => {
         const out = new Uint8Array(64).fill(9);
+        // clip 행을 돌며 기대 테두리 픽셀을 만든다.
         for (let y = clip.top; y < clip.bottom; y += 1) {
+            // 각 픽셀이 사각형 테두리이면 기대 색을 넣는다.
             for (let x = clip.left; x < clip.right; x += 1) {
                 const inside = x >= rect.left && x <= rect.right - 1 && y >= rect.top && y <= rect.bottom - 1;
                 if (inside && (x === rect.left || x === rect.right - 1 || y === rect.top || y === rect.bottom - 1)) out[y * 8 + x] = 77;
@@ -511,6 +529,7 @@ test('커서 미리보기 그리기 계약: 윤곽 사각형은 clip 안의 테�
         }
         return out;
     };
+    // clip 안팎에 걸친 여러 사각형의 윤곽이 기대와 같은지 확인한다.
     for (const rect of [
         { left: 2, top: 2, right: 6, bottom: 5 }, { left: 1, top: 1, right: 7, bottom: 7 }, { left: 0, top: 0, right: 8, bottom: 8 }, { left: 4, top: 1, right: 12, bottom: 4 },
         { left: 1, top: 5, right: 4, bottom: 10 }, { left: -3, top: 2, right: 3, bottom: 5 }, { left: 2, top: -4, right: 5, bottom: 3 }, { left: 3, top: 3, right: 4, bottom: 4 },
@@ -536,6 +555,7 @@ test('커서 미리보기 그리기 계약: 방향 글자 경계 — 0x60 은 �
     w.s.labelType = 123;
     w.s.spacing = 6;
     w.s.labels = Uint8Array.from([0x60, 0x61, 0x7f]);
+    // 글자 코드와 같은 번호의 프레임 표를 만든다.
     for (let i = 0; i < 256; i += 1) w.s.labelFrames[i] = i;
     const frames = [];
     new PreviewDraw(w.pool, w.types, w.c, w.s, { setColors: () => {}, shape: (r) => { frames.push(r.frame); }, rectangle: () => {}, text: () => {} }, TOKEN_BASE).draw(entry(0x16000200, 2));

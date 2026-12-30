@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 LoadFortContents 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: ContentsLoadFrame.
 namespace {
 constexpr std::uint32_t kContentsQA=0x1000U,kContentsQB=0x2000U,kContentsContainer=0x20000U; //첫TYPE.flags1에서캡처하는세원본비트다.
 // 도달한누락장치만거부하며빈목록의미선택TYPE/Create는요구하지않는다.

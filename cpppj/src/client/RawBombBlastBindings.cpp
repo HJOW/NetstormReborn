@@ -4,6 +4,7 @@
 #include "o/RawBridgeEvents.h"
 #include <bit>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DrawDevastationAdditional, MakeCampaignBombBlastHooks 함수가 있다.
 namespace netstorm::client {
 //같은41e3d0 추가 그림을 쓰는 현재16VT를 전달하며 트리즌도 같은 원문 그림을 사용한다.
 void DrawDevastationAdditional(const o::SidPool& pool,o::Sid sid,std::int32_t x,std::int32_t y,const std::function<void(std::uint32_t,std::int32_t,std::int32_t,std::int32_t)>& draw) {

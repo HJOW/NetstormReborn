@@ -31,6 +31,7 @@ const assets=realCaptureAssets(),metrics=assets.database.squidMetrics(2,0),palet
 assert.deepEqual([metrics.width,metrics.height,metrics.hotspotX,metrics.hotspotY],[49,55,47,59]);
 // Native 원문 수명과 색수는 한 칸 뒤DWORD를 실제로 선택한다.
 for(let i=0;i<watches.length;i++){
+ // 관측·입자·건설 기록의 같은 순번 항목이다.
  const w=watches[i],p=particles[i],c=constructions[i];
  assert.equal(w.column+w.originX,947);assert.equal(w.row+w.originY,689);assert.equal(w.row*c.width+w.column,w.linearPixel);
  assert.deepEqual([w.linearPixel,w.output,c.output832,c.paletteCount,c.readableDwords,c.adjacentDword],[1978,0,255,11,12,0]);
@@ -51,11 +52,16 @@ const shadow=buildSpriteColorMaps(palette).shadow,colors=buildLightningPalette(p
 assert.equal(colors.length,11);assert.equal(OBSERVED_ADJACENT_DWORD,1);assert.deepEqual([shadow[0],shadow[1],shadow[11]],[0,11,11]);
 // 명시 외부 메모리 입력만 달리한다. 일반 색11개나 제품 기본값은 수정하지 않는다.
 for(const adjacent of [0,1]){
+ // 인접 DWORD 값을 지정해 입자 팔레트 메모리를 만든다.
  const memory=new ParticlePaletteMemory(adjacent);memory.assign(colors);
+ // 팔레트 색을 넘겨 만든 건설 프레임 객체이다.
  const frame=new RawConstructionFrame(null,null,null,{count:memory.count,entries:memory.snapshot()},null,{maxHitPoints(){},invalidate(){},draw(){},kill(){}});
+ // 입자 수명으로 고른 색이며 인접 값과 같아야 한다.
  const input=frame.color(f32(particles[0].lifeBits),f32(particles[0].maximumBits));assert.equal(input,adjacent);
+ // 대상 화소 한 곳에 색 번호를 찍은 1024×768 화면이다.
  const pixels=new Uint8Array(1024*768);pixels[689*1024+947]=input;
  drawTranslatedVfxImage(pixels,1024,768,assets.database.decode(35,1),assets.database.frame(35,1),{x:954,y:703},0x10000,0x10000,{left:947,top:689,right:948,bottom:690},shadow);
+ // 그림자 변환 뒤의 색 번호와 RGB 값이다.
  const index=pixels[689*1024+947],rgb=[palette[index]&255,(palette[index]>>>8)&255,(palette[index]>>>16)&255];cases.push({adjacent,input,index,rgb});
  assert.deepEqual(rgb,adjacent===0?[0,0,0]:[45,25,19]);
 }
@@ -63,6 +69,7 @@ for(const adjacent of [0,1]){
 const pngs=[path.join(ROOT,'webpj/tests/fixtures/cpppj/product-1370-ai/campaign1-1-ai-l3/ai8000.png'),path.join(ROOT,'docs/webpj-e1373-evidence/ai8000.web.png')];
 // 두 관측 PNG를 각 메모리 입력의 결과와 비교한다.
 for(let i=0;i<pngs.length;i++){
+ // 관측 PNG 와 화소(947,689)의 바이트 위치이다.
  const image=readPng(fs.readFileSync(pngs[i])),at=(689*image.width+947)*3;assert.deepEqual(Array.from(image.rgb.subarray(at,at+3)),cases[i].rgb);
 }
 console.log(JSON.stringify({frame:8000,screen:[947,689],capturePixel:1978,particleLife:f32(particles[0].lifeBits),maximum:2,paletteCount:11,actualAdjacent:0,writes:writes.map(row=>[row.before,row.after]),cases,productChanged:false},null,2));

@@ -81,6 +81,7 @@ public sealed class MetaImageListWidgetTests
         // 빈 실제shape를 빌려 선택픽셀과 그림출력을 구별한다.
         for (int i = 0; i < 21; i++) s.List.Add(30, Scene.Image(true), (uint)i); s.Node.Selection = 6; var clip = new ScreenRect(24, 20, 30, 30); GumpDraw.SetGumpDrawClip(s.Common.Clip, clip); s.Common.Pixels.Span.Fill(0x5a); uint observed = 0; var fill = s.Hooks.Fill; s.Hooks.Fill = (r, c) => { observed = c; fill!(r, c); }; s.Common.Draw.Draw(30);
         // 출력은 원문 선택사각형[23,19..33,33)과 공유클립의 교집합이다.
+        // 선택 표시가 클립 안의 체크무늬 픽셀만 바꿨는지 화면 전체를 확인한다.
         for (int y = 0; y < 128; y++) for (int x = 0; x < 64; x++) { byte expected = x >= 24 && x < 30 && y >= 20 && y < 30 && ((x ^ y) & 1) != 0 ? (byte)43 : (byte)0x5a; Assert.Equal(expected, s.Common.Pixels.Span[y * 64 + x]); } Assert.Equal(s.Green, observed); Assert.Equal((7, 7), ((int)s.Common.Guarded[0], (int)s.Common.Guarded[^1])); Assert.Equal(clip, s.Common.Clip.Clip);
     }
     /// <summary>삭제는지연Kill·접두부압축만하고끝중복칸/선택을남기며목록소멸은빌린Image를반납하지않는다.</summary>

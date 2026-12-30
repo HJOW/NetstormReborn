@@ -5,6 +5,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Input, Entry, IdentityScene.
 namespace {
 // fixture13개 독립 입력 열이다.
 enum Input { Modes,Table,Local,Subscriber,Address,Name,QueryOwner,QuerySub,QueryAddress,QueryName,Argument,RawOwner,InitMode };

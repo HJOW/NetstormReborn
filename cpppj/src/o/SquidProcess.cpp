@@ -13,7 +13,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidProcess, RegularProcess, SquidProcessHost 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: RuntimeCall.
 namespace {
 // 공통 raw 필드: 종속 체인의 다음(+4)·머리(+6), 타입(+10), 상태(+11).
 constexpr std::size_t kNext=4,kHead=6,kType=10,kState=11;
@@ -54,6 +56,7 @@ RegularProcess::RegularProcess(std::uint32_t event,float payload):event_(event),
 // 부착하지 않은 프로세스는 Kernel에 없으므로 실행되지 않는다.
 void RegularProcess::RunFrame() { if (auto* host=Host()) host->RunRegular(*this); }
 std::uint32_t RegularProcess::Event() const { return event_; }
+// 이 Regular 이벤트에 저장된 payload 값을 돌려준다.
 float RegularProcess::Payload() const { return payload_; }
 std::uint32_t RegularProcess::Count() const { return count_; }
 double RegularProcess::Time() const { return time_; }
@@ -132,6 +135,7 @@ bool SquidProcessHost::HasOnlyRegularProcesses() const {
     }return true;
 }
 std::uint32_t SquidProcessHost::ProcessTypeEnd() const { return pool_.Edition()==OriginalEdition::Patch1078 ? state_.ProcessTypeEnd() : kCdProcessEnd; } // PATCH는 같은 현재0054116c의 signed 상한 비트를 반환한다.
+// 판본에 맞는 Form 가상 표 기록값을 돌려준다.
 std::uint32_t SquidProcessHost::FormVtable() const { return pool_.Edition()==OriginalEdition::Patch1078 ? kPatchFormVtable : kCdFormVtable; }
 std::uint16_t SquidProcessHost::Word(Sid sid,std::size_t offset) const {
     const auto raw=pool_.Slot(sid);
@@ -384,6 +388,7 @@ void SquidProcessHost::RunRegular(RegularProcess& process) {
 RegularProcess* ScheduleBridgeFall(SquidProcessHost& host,Sid bridge,float x,float y) {
     return host.AddRegular(bridge,kBridgeFallEvent,RawBridgeLifecycle::DelayedFallPayload(x,y));
 }
+// 다리에 낙하 예약 이벤트가 걸려 있는지 확인한다.
 bool HasScheduledBridgeFall(const SquidProcessHost& host,Sid bridge) { return host.FindEvent(bridge,kBridgeFallEvent)!=nullptr; }
 SquidDestroyHooks SquidProcessHost::Hooks() {
     SquidDestroyHooks hooks;

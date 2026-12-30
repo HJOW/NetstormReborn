@@ -2,6 +2,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 LocalMissionZoneInstallTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // Zone 설치의 Player 기록·현재 상태·전역·효과 순서를 검증하는 테스트 클래스다. 2026-11-12 R4 실제 호스트·월드 조립(0.402)에서 추가됐다.

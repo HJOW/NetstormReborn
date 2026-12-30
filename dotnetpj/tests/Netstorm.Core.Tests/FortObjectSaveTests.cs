@@ -4,6 +4,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortObjectSaveTests, ObjectStop, ObjectDevices 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -88,6 +89,7 @@ public sealed class FortObjectSaveTests
     /// <param name="bytes">표시할 바이트다.</param>
     private static string ObjectHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder text = new();
         // 전체 관측 범위의 각 BYTE를 빠짐없이 출력한다
@@ -226,6 +228,7 @@ public sealed class FortObjectSaveTests
             // 앞쪽 입력 효과만 순서대로 읽고 결과 열은 참조하지 않는다
             if (row[at + 3] != "-")
             {
+                // 스트림에 적용할 효과 기록을 읽는다.
                 foreach (string effect in row[at + 3].Split(';'))
                 {
                     string[] fields = effect.Split('/');
@@ -272,6 +275,7 @@ public sealed class FortObjectSaveTests
             // 후보 개수에는 실제 65536 반환 1 감김 입력도 포함한다
             if (row[4] != "-")
             {
+                // 관측 행의 객체 순서를 읽는다.
                 foreach (string value in row[4].Split(','))
                 {
                     Sequence.Add(ObjectNumber(value));
@@ -280,6 +284,7 @@ public sealed class FortObjectSaveTests
             // 반환표에 적힌 하위 장치만 공급하고 나머지는 기본 반환 1이다
             if (row[5] != "-")
             {
+                // 객체별 필드 기록을 읽는다.
                 foreach (string text in row[5].Split(';'))
                 {
                     string[] fields = text.Split(':');

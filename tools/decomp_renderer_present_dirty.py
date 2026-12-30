@@ -40,9 +40,11 @@ class Oracle(MemoryOracle):
         self.events, self.at_update, self.completed = [], [], False
         self.mu.mem_write(POOL, bytes(0x900))
         self.mu.mem_write(STACK-0x1000, bytes(0x1100))
+        # 화면 크기, 디버그, 카메라, 배경, 첫·둘째 flags를 원문 전역과 객체 위치에 써 넣는다.
         for address, value in ((0x5c78f0, width), (0x5c78f4, height), (0x59a8a8, debug), (0x59a8b0, 7),
                 (POOL+0x5c, camera), (POOL+0x60, background), (POOL+0x64, count), (POOL+0x6a8, first_flags), (POOL+0x6ac, second_flags)):
             self.put(address, value)  # 기대값 계산 없이 명시 입력만 공급한다.
+        # Renderer의 요청 표 두 항목에 해당하는 여덟 DWORD를 차례로 채운다.
         for index, value in enumerate((2, 3, 7, 8, 20, 30, 40, 50)):
             self.put(POOL+0x68+index*4, value)  # 두 표 항목은 서로 겹치지 않는다.
         self.put(STACK, STOP)
@@ -70,10 +72,12 @@ def main():
     replay = [oracle.run(case) for case in cases]
     assert first == replay
     with (out/'renderer-present-dirty-x86.jsonl').open('x', encoding='utf-8', newline='\n') as stream:
+        # 입력과 원문 관측 결과를 짝지어 JSONL 한 줄씩 저장한다.
         for case, result in zip(cases, first):
             stream.write(json.dumps(dict(input=case, **result), separators=(',', ':'))+'\n')  # 원문 호출/저장 그대로다.
     with (out/'renderer-present-dirty-x86.tsv').open('x', encoding='utf-8', newline='\n') as stream:
         stream.write('# 화면WH/두 요청/debug/count/첫째둘째flags / 최종9DWORD / 실제 호출\n')
+        # 입력값, 최종 DWORD, 호출 사건을 TSV 한 줄씩 저장한다.
         for case, result in zip(cases, first):
             stream.write('\t'.join(map(str, (*case, *result['final'], result['events'])))+'\n')  # C++도 같은 최초 관측을 읽는다.
     report = dict(unit=648, host=platform.node(), lastFullDecompileHost='HJOW-Athlon', lastFullDecompileDate='2026-10-23',

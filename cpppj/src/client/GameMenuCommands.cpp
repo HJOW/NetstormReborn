@@ -25,7 +25,9 @@
 #include "o/OriginalText.h"
 #include <array>
 #include <utility>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GameMenuCommandValue, GameMenuScriptCode, IsGameMenuCommand 등 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다.
 namespace {
 // 00542xxx는원문주소식별자다. 런타임호스트포인터로역참조하지않는다.
 constexpr std::array<std::pair<std::uint32_t,std::uint32_t>,64> kCommands{{

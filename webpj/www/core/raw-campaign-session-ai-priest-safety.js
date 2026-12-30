@@ -60,6 +60,7 @@ export function sendAiPriestToSite(o, token, actor, point) {
 }
 // 채집 이동과 채집 대상 허용이다. 골렘 등 사제가 아닌 운반체는 그대로 움직인다. (2026-12-29 E3064)
 export function collectWithAiPriest(o, token, actor, target) { const center = o.core.neighbors.center(target); aiPriestGuard(o).collect(token, actor, center[0], center[1], () => o.aiMovement.toTarget(token, actor, target, 0)); }
+// 개선 AI 의 사제 안전 판단으로 대상 위치의 채집을 허용하는지 돌려준다.
 export function allowAiPriestCollect(o, token, actor, target) { const center = o.core.neighbors.center(target); return aiPriestGuard(o).allows(token, actor, center[0], center[1]); }
 // 사제가 피할 시설을 바로 다시 읽는다. 게임 상태는 바꾸지 않는다. 기존 전략이거나 AI가 없으면 거짓이다. (2026-12-29 E3064)
 export function refreshAiPriestSafety(o, owner) { const token = o.participation.brain(owner), plan = token && o.aiImproved ? o.aiImproved.priest(token) : null; if (!plan) return false; updateAiPriestPlan(plan, aiImprovedSnapshot(o, token)); return true; }

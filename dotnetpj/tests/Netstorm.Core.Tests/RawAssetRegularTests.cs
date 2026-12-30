@@ -2,6 +2,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawAssetRegularTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 자산 정기를 검사하는 클래스다. 2026-12-13 2.023에서 R4-4 Damageable 전체 몸체용으로 추가했다.

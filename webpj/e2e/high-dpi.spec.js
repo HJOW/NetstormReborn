@@ -196,6 +196,7 @@ for (const dpr of [1.25, 2]) test.describe(`한국어 고DPI ${dpr}`, () => {
         // 원본 줄 끝 공백의 전진 폭을 제외한 실제 내용 폭을 검사한다.
         const widths = dialog.body.softLines.map((line) => {
           const last = line.fragments.at(-1), bytes = last?.bytes; if (!bytes) return line.width;
+          // 줄 끝의 공백을 제외한 길이를 구한다.
           let end = bytes.length; while (end > 0 && bytes[end - 1] === 32) end -= 1;
           return line.width - (end < bytes.length ? app._resources.fonts.measure(bytes.subarray(end), last.context).width : 0);
         });

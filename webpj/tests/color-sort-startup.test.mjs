@@ -30,6 +30,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 명시 하위 callback 의 중단을 물리 오류와 구별하는 표식이다. (2026-11-08 WB04-E77)
 class Stop extends Error {
+    // 하위 callback 의 중단 원인을 담는 시험용 오류를 만든다.
     constructor(cause) { super(cause); this.cause2 = cause; }
 }
 

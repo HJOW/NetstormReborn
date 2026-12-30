@@ -3,7 +3,9 @@
 #include <algorithm>
 #include <new>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 HtmlBodyGump 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, Width, Height.
 namespace {
 // 선택한 실제 효과가 없으면 미연결 경계를 드러낸다.
 template<class F> const F& Need(const F& value) { if (!value) throw std::logic_error("HTML 부모 실제 처리기 누락");return value; }

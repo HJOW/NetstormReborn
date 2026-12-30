@@ -1,6 +1,7 @@
 // 실제 수집자의 수집/포획/귀환/경로 취소와 필요한 원본 genus 조회/다이스 접근점을 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiContainedGenus, AiCarrierActionGlobals, AiCarrierActionHooks 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 운송 행동 모듈을 담는 네임스페이스다. 2026-11-25 R4-5b 운반 행동 이식에서 추가됐다.

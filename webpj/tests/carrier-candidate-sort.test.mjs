@@ -27,6 +27,7 @@ function loadPool(pool, pattern) {
     // 슬롯 하나씩 물리 바이트를 채운다.
     for (let sid = 0; sid < CAPACITY; sid += 1) {
         const raw = pool.physical(sid);
+        // 슬롯의 50바이트를 무늬 번호에 따른 값이나 0 으로 채운다.
         for (let offset = 0; offset < 50; offset += 1) raw[offset] = pattern ? (sid * 50 + offset) * 37 + sid * 11 + pattern * 19 & 0xff : 0;
     }
 }

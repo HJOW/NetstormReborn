@@ -5,6 +5,7 @@ import { formatPlayerMenuText } from '../core/raw-player-menu.js';
 export class ClientPriestMenu {
     // 원본 사제 메뉴는 현재 자금·기술·커서와 전달된 실제 UI 작성기를 사용한다.
     #menu;
+    // Session의 사제 건설 메뉴를 현재 Client 작성기와 번역에 연결해 만든다.
     constructor(session, writer, devices) {
         if (!session?.makePriestMenu || !session?.core || !writer || !devices ||
             ['beginFancy', 'beginVertical', 'title', 'takeCurrent', 'submenu', 'entry', 'separator'].some((name) => typeof writer[name] !== 'function') ||

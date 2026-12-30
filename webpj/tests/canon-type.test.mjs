@@ -38,6 +38,7 @@ function inputFrames(profile) {
     if (profile !== 2) {
         // 방향 글자 A~P 마다 번호 0~10 의 프레임 코드를 만든다.
         for (let side = 65; side <= 80; side += 1) {
+            // 각 방향 글자에 번호 0~10 의 프레임 코드를 추가한다.
             for (let number = 0; number <= 10; number += 1) codes.push({ side, variant: 80, number, flags: 0 });
         }
     }
@@ -111,6 +112,7 @@ test('타입 디코더: 생성된 패턴 표가 cpppj 표 선언과 같은 글�
         [SUPPORT_PATTERNS, read('CanonTypePatterns.inc', 'constexpr std::array<CanonPattern,1> kSupportPatterns'), 1],
         [BATTLE_PATTERNS, read('CanonTypePatterns.inc', 'constexpr std::array<CanonPattern,1> kBattlePatterns'), 1],
     ];
+    // 패턴 표마다 항목 수와 내용이 cpppj 원문과 같은지 확인한다.
     for (const [actual, source, count] of cases) {
         assert.equal(actual.length, count);
         assert.deepEqual(actual.map((pattern) => ({ ...pattern })), source);
@@ -150,6 +152,7 @@ test('타입 디코더: 특수 패턴 그룹·전역 선행 비교·범위 밖 �
 test('다리 추첨: 누적 가중치와 signed 나머지를 `<=` 로 비교한다', () => {
     // 가중치는 0, 30, 10, 4, 50 … 이라 누적은 0, 30, 40, 44, 94 … 이다.
     const cases = [[0, 0], [1, 1], [30, 1], [31, 2], [40, 2], [41, 3], [44, 3], [45, 4], [287, 0], [288, 1], [-1, 0], [-5, 0], [-287, 0], [-288, 0]];
+    // 난수 값마다 누적 가중치로 고른 다리 패턴 번호가 기대와 같은지 확인한다.
     for (const [random, expected] of cases) assert.equal(selectBridgePattern(random), expected, `random ${random}`);
     // 나머지의 최댓값 286 은 마지막 항목에서 끝난다.
     assert.equal(selectBridgePattern(286), 25);

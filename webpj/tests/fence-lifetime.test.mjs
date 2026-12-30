@@ -28,6 +28,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 실제 계산 대신 원문에 공급한 외부 이웃/효과 입력만 준비하는 장면이다. (2026-11-08 WB04-E74)
 class FenceScene {
+    // 서버가 아닌 SID 풀과 입력, 호출 추적을 갖춘 펜스 수명 검사 장면을 만든다.
     constructor() {
         this.pool = new SidPool(24000, { server: false });
         this.input = [];
@@ -115,6 +116,7 @@ class FenceScene {
     // 전체 다섯 슬롯을 원문 순서 그대로 반환한다.
     snapshot() {
         let text = '';
+        // 50~54번 슬롯 전체를 16진 문자열로 이어 붙여 상태를 직렬화한다.
         for (let sid = 50; sid <= 54; sid += 1) text += hex(this.pool.slot(sid));
         return text;
     }

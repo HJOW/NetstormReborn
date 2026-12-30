@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <unordered_set>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ButtonGump 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: kDisabled, kNotify, kFirstDelay 등.
 namespace {
 // 버튼 플래그: 비활성/토글/즉시/점멸 pulse/팝업 유지다. Gump 통지와 팝업/삭제 비트는 별개다.
 constexpr std::uint32_t kDisabled=1,kToggle=2,kInstant=4,kPulse=0x10,kKeepPopups=0x20;

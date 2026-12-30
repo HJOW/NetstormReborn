@@ -6,7 +6,9 @@
 #include <utility>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBombEffect 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Bytes, CostLow.
 namespace {
 constexpr double kSigned64Limit=9223372036854775808.0; // 원본_ftol의 유효 signed64 변환 범위 상한이다.
 // 실제 선택한 하위의 누락을 무동작 성공으로 처리하지 않는다.

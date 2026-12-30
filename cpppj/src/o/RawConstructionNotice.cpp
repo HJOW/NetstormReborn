@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawConstructionNotice 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Coordinate, Snap.
 namespace {
 // raw 타입·상태·좌표와 판본별 소유자 필드 위치다.
 constexpr std::size_t kType=10,kState=11,kX=14,kY=18,kPatchOwner=34,kCdOwner=32;

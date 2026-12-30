@@ -10,7 +10,7 @@ using Netstorm.Core.Original;
 
 namespace Netstorm.Client.Tests; // 배포판 사용자 제보(옵션 번역·다리 단축키·메뉴 ESC·사제 메뉴 위치)의 회귀를 검증한다.
 
-/// <summary>2026-12-20 사용자 제보와 0.15 후속 요청에 대한 제품 경로 회귀 시험이다.</summary>
+/// <summary>제보된 메뉴·입력·설정 결함이 제품 경로에서 다시 나타나지 않는지 검사한다.</summary>
 /// <remarks>DN-OPTTR-1·DN-BRKEY-1·DN-OBJPOS-1·DN-ESC-1을 실제 메뉴·입력·설정 장치에서 확인한다. 2026-12-22에 추가했다.</remarks>
 [Collection("ErrorLogSerial")]
 public sealed class HostReportedDefectTests
@@ -105,6 +105,7 @@ public sealed class HostReportedDefectTests
             return ExtendedText.DecodeDisplayText(item.Label.AsSpan(0, length < 0 ? item.Label.Length : length));
         }
         var bytes = new List<byte>(); uint token = item.Styled; int visited = 0;
+        // 메뉴 항목의 스타일 조각 연결 목록을 따라가며 글 바이트를 모은다.
         while (token != 0)
         {
             if (++visited > 256 || !text.Fragments.Fragments.TryGetValue(token, out StyleTextFragment? fragment)) throw new InvalidOperationException("메뉴 스타일 조각 체인 오류");
@@ -123,6 +124,7 @@ public sealed class HostReportedDefectTests
         int[] submenus = [1, 2, 3, 4, 10, 11, 18];
         using var plain = new PopupScene(null);
         string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data);
+        // 지원 언어마다 번역 표를 읽어 팝업 메뉴 표기를 검사한다.
         foreach (string language in languages)
         {
             byte[]? raw = plain.Startup.Files.TryReadAllBytes("d/xlat." + language);
@@ -131,15 +133,18 @@ public sealed class HostReportedDefectTests
             using var translated = new PopupScene(table.Translate);
             MenuGumpNode plainColumn = plain.OpenColumn(), translatedColumn = translated.OpenColumn();
             Assert.Equal(23u, plainColumn.ItemCount);
+            // Options 열의 모든 항목이 번역 표대로 표시되는지 확인한다.
             for (int index = 0; index < (int)plainColumn.ItemCount; index++)
             {
                 string source = ItemText(plain.Text, plainColumn.Items[index]);
                 string actual = ItemText(translated.Text, translatedColumn.Items[index]);
                 Assert.Equal(ExtendedText.DecodeDisplayText(ExtendedText.EncodeDisplayText(table.Translate(source))), actual);
             }
+            // 하위 메뉴를 가진 부모 항목마다 열어 번역을 검사한다.
             foreach (int parent in submenus)
             {
                 MenuGumpNode plainChild = plain.OpenParent(parent), translatedChild = translated.OpenParent(parent);
+                // 하위 메뉴의 모든 항목을 영어판과 번역판으로 비교한다.
                 for (int index = 0; index < (int)plainChild.ItemCount; index++)
                 {
                     string source = ItemText(plain.Text, plainChild.Items[index]);
@@ -158,6 +163,7 @@ public sealed class HostReportedDefectTests
                 // 색·기울임 표시(~i·~.)는 StyleText 파서가 소비하므로 표시 문구만 비교한다.
                 string expected = ExtendedText.DecodeDisplayText(ExtendedText.EncodeDisplayText(table.Translate(helpKeys[index])));
                 var plainText = new StringBuilder();
+                // 기대 문자열에서 ~로 시작하는 서식 코드 두 글자를 빼고 본문만 남긴다.
                 for (int at = 0; at < expected.Length; at++)
                 {
                     if (expected[at] == '~' && at + 1 < expected.Length) { at++; continue; }
@@ -208,8 +214,10 @@ public sealed class HostReportedDefectTests
         var queue = new InputQueue();
         using var game = new ClientHostGame(new HostFrameDriver(screen, queue), HostOptions.Parse([]), startup);
         var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
+        // 게임의 비공개 인스턴스 멤버에 접근할 때 쓰는 리플렉션 조건이다.
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         typeof(ClientHostGame).GetField("_mainMenu", flags)!.SetValue(game, menu);
+        // 게임의 비공개 메서드를 이름으로 호출해 결과를 돌려준다.
         T Invoke<T>(string name, params object[] arguments) => (T)typeof(ClientHostGame).GetMethod(name, flags)!.Invoke(game, arguments)!;
         var gameplay = (ClientGameplayGlobals)typeof(ClientHostGame).GetField("_gameplay", flags)!.GetValue(game)!;
         // 생산 단축키는 현재 명령을 FIFO에 예약한다.

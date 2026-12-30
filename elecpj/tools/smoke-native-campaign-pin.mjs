@@ -13,6 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), r
 const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'campaign-pin-' + Date.now()));
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// 새 결과 폴더의 사용자 자료 경로와, 오류·외부 요청·결과 기록, 앱 핸들이다.
 const user = path.join(output, 'UserData'), report = { errors: [], external: [], result: null }; let application, page;
 
 // 실제 브리핑의 Play Mission 버튼을 좌표로 누른다.
@@ -22,6 +23,7 @@ async function clickLabel(label) {
 }
 
 try {
+    // 첫 안내와 팁, 자동 데모, 소리를 끈 설정을 미리 써서 측정 조건을 고정한다.
     const store = new OptionsFileStore(user); store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { language: 1, welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
     application = await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
     page = await application.firstWindow(); page.setDefaultTimeout(120000);
@@ -29,6 +31,7 @@ try {
     page.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
     await page.goto('netstorm-app://game/index.html?fixed=25&mute&lang=en&aspect=4:3'); await enterMainMenu(page);
     await page.evaluate(async () => { await window.netstorm._prepareCampaignAudio(); await window.netstorm.stepFixedFrames(1); window.netstorm._beginCampaignFromDialog('TheWarBegins'); });
+    // 브리핑 창까지 도달했는지 나타낸다.
     let briefing = false;
     // 자연 브리핑이 열릴 때까지 고정된 실제 프레임을 실행한다.
     for (let frame = 0; frame < 1200; frame += 1) {

@@ -1,3 +1,4 @@
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 PlayerColors 형식이 있다.
 namespace Netstorm.Core.Rules;
 
 /// <summary>

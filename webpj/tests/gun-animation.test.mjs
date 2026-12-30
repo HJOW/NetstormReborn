@@ -17,7 +17,9 @@ import {
 // 원본 관측 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-08 WB04-E113)
 const allRows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'gunanimation-x86.tsv'));
 const rows = allRows ? allRows.filter((row) => row[0] === 'originals') : [];
+// 바이트 배열을 16진 문자열로 바꿔 관측값과 비교할 수 있게 한다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// float 값의 32비트 패턴을 부호 없는 정수로 돌려준다.
 const bits = (value) => {
     const view = new DataView(new ArrayBuffer(4));
     view.setFloat32(0, value, true);
@@ -72,6 +74,7 @@ function makeScene() {
         const kind = Number(row[1]);
         const index = kind === 3 ? 1 : kind;
         const bytes = scene.fields.bytes;
+        // 필드 저장소를 위치마다 다른 값으로 채워 덮어쓰기를 검출할 수 있게 한다.
         for (let at = 0; at < bytes.length; at += 1) bytes[at] = (at * 13 + 7) & 0xff;
         const outer = [0x50b260, 0x50b318, 0x50b2c8];
         const inner = [0x50b258, 0x50b310, 0x50b2c4];

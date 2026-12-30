@@ -78,6 +78,7 @@
 #include <optional>
 
 namespace netstorm::o { struct AssetRegularState;class RawFlare;class RawDudeRegular;class RawDudeBehavior;class RawDudeTask;struct TerrainBitmapState;class RawBuriedPostPop;class RawBuriedRegular; } //장기본문의완전형식은Storage구현에서만필요하다.
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawSurfaceRewardDevices, RawSurfaceLifetimeBindings, RawSurfaceDependBindings 등 형식이 있다.
 namespace netstorm::client {
 class GameAssets; // 실제 Client가 먼저 읽은 자산의 정체성을 물리 저장소와 공유한다.
 class ClientPlayerRecords; // 현재 Player 배열을 조회할 때만 수명을 pin하는 실제 장기 owner다.
@@ -802,7 +803,9 @@ public:
     // 실제 Client는 같은 전역 Kernel을 빌리고 독립 월드만 자체 Kernel을 소유한다. 빌린 Kernel은 월드보다 오래 살아야 한다.
     // 빌린 경우 호출자는 모듈 반납 전에 현재 대여의 최종 정리를 마쳐야 한다. 전체 Kernel 소멸은 장기 Storage가 소유한다.
     ~RawSurfaceWorld();
+    // 표면 월드는 모듈과 주소를 공유하므로 복사 생성을 금지한다.
     RawSurfaceWorld(const RawSurfaceWorld&)=delete;
+    // 표면 월드는 모듈과 주소를 공유하므로 복사 대입을 금지한다.
     RawSurfaceWorld& operator=(const RawSurfaceWorld&)=delete;
     // 본섬→행 우선 noIsland→다리 순으로 일반 Pop을 실행하고 마지막에 전체 Graph를 재구성한다.
     void Load(std::span<const SurfaceSeed> seeds);
@@ -829,13 +832,17 @@ public:
     o::SquidDestroyLifecycle& CommonDeletion();
     // 원본 Fort 순서대로 Create/필드 저장/Pop하는 로더의 시작과 종료다. 종료 시 Graph를 재구성한다.
     void BeginLoad();
+    // 객체 로딩을 끝내고 Graph를 재구성한다.
     void FinishLoad();
     // 실제 캠페인 부모가 Graph(false)를 이미 실행한 뒤 로딩 상태만 종료한다. Graph/풀/해시를 재구성하지 않는다.
     void FinishLoadAfterGraph();
     // 로더와 실제 명령이 사용하는 같은 가상 생성·SHP 공간 등록·해제·재등록이다.
     o::Sid Create(std::uint32_t type,std::uint32_t flags=0);
+    // 객체를 지정 좌표에 배치해 공간에 등록한다.
     void Pop(o::Sid sid,float x,float y,std::uint32_t flags);
+    // 객체를 공간 등록에서 해제한다.
     void Unpop(o::Sid sid,std::uint32_t flags);
+    // 객체의 공간 등록을 현재 상태로 다시 한다.
     void Repop(o::Sid sid,std::uint32_t flags);
     void AttachBaseAsset(o::Sid sid,o::Sid parent,std::uint32_t flags); //004ad330의 진단 복귀/좌표/내용물 UI→공통 부착을 같은 World에서 실행한다.
     // 외부 연결 모듈을 해제하기 전에 예약 객체를 먼저 정리한다. 월드 자료는 유지한다.

@@ -4,6 +4,7 @@
 #include "client/ScrollingTextGumpMarkup.h"
 #include "o/ConfigInterface.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MenuGumpControlHooks, MenuGumpControls 형식이 있다.
 namespace netstorm::client {
 // 같은 기본/메뉴 객체와 원본 ReadInt(key,&value) 경계다. 반환값은 쓰지 않으며 누락 설정은 전달 초기값 0을 유지한다.
 // 설정 조회는 현재 controlled 칸을 바꿀 수 있으므로 실제 Append 직전에 칸을 다시 읽는다.
@@ -48,12 +49,17 @@ public:
 private:
     // 원본이 실제 조회하는 기본/메뉴/항목/등록 ID만 검사한다. 없는 조회와 원본 배열 밖은 호스트 예외다.
     GumpCreateNode& Base(std::uint32_t token) const;
+    // token에 해당하는 파생 메뉴 노드를 돌려준다.
     MenuGumpNode& Node(std::uint32_t token) const;
+    // token 메뉴의 index번째 항목을 돌려주며 범위를 벗어나면 예외이다.
     MenuGumpItem& Item(std::uint32_t token,std::int32_t index) const;
+    // id로 등록된 Gump의 토큰을 돌려준다.
     std::uint32_t Registered(std::uint32_t id) const;
     // 현재 조회/판본을 읽고 Patch의 assert 계약과 CD의 null 현재 메뉴 생략을 구분한다.
     bool Patch() const;
+    // 현재 메뉴 토큰을 돌려주며 메뉴가 있어야 하는 호출에서 쓴다.
     std::uint32_t CurrentRequired() const;
+    // CD 판본 전용 동작이 다른 판본에서 불리면 거부한다.
     void RequireCd() const;
     // 현재 설정에서 전경→배경 순서로 읽는다. 앞선 조회가 바꾼 상태를 다음 조회/현재 칸에서 반영한다.
     std::array<std::int32_t,2> Colors(std::string_view foreground,std::string_view background) const;

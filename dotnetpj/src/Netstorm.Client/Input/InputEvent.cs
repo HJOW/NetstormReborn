@@ -1,3 +1,4 @@
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 InputCode, InputEvent, InputQueue 형식이 있다.
 namespace Netstorm.Client.Input;
 
 /// <summary>
@@ -97,6 +98,7 @@ public sealed class InputQueue
     {
         // 단일 확정 본문의 일부만 들어가거나 네 바이트 토큰이 잘리는 상태를 만들지 않는다.
         if (events.Length > FreeSlots()) return false;
+        // 확인을 마친 사건들을 순서대로 큐에 넣는다.
         foreach (InputEvent item in events) Push(item.Code, item.X, item.Y);
         return true;
     }

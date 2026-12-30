@@ -87,6 +87,7 @@ TEST_CASE(RendererPresentation_ActualCameraCommitSharesDirtyAndRequest) {
     camera.InitializeNativeRenderer(20,10,256,worldRedraw,revision);worldRedraw=0;
     renderer.Draw(pixels,20);renderer.Present([](ScreenRect) {});
     for (int y=0;y<10;++y) { // 이동 전 각 열을 구별해 내부 픽셀의 실제 이동을 확인한다.
+        // 카메라 이동 전 화면을 열마다 다른 값으로 채운다.
         for (int x=0;x<20;++x) pixels[static_cast<std::size_t>(y)*20+x]=static_cast<std::uint8_t>(x);
     }
     camera.Target().pixels={2,0};const std::uint32_t flags=2;const std::int32_t denominator=128,width=20,height=10;

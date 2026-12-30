@@ -58,6 +58,7 @@ struct EditorCatalogWorkspace::Impl {
     Impl(std::shared_ptr<EditorFiles> work,EditorCatalogSourceDevices devices):files(std::move(work)),source(std::move(devices)),sourceRoot(Actual(source.root)),metadata(source.metadataRoot.empty() ? files->SiblingNamespace("-state"):files->ExplicitNamespace(source.metadataRoot)) { //생성은 root만 검증하고 장부/잠금은 첫 I/O까지 열지 않는다.
         if (Inside(sourceRoot,files->RootPath()) || Inside(files->RootPath(),sourceRoot)) throw std::invalid_argument("편집 source/work root 중첩");
     }
+    // 편집 작업 폴더의 OS 잠금 핸들을 반납한다.
     ~Impl() {
 #ifdef _WIN32
         if (lock!=INVALID_HANDLE_VALUE) CloseHandle(lock); //이미 완료된 장부는 보존하고 OS 잠금만 반납한다.
@@ -113,6 +114,7 @@ struct EditorCatalogWorkspace::Impl {
     }
     // 배치 중 쌓인 메모리 장부를 한 번 durable로 쓴다. 쓸 것이 없으면 아무 일도 하지 않는다.
     void FlushBatch() { if (!batchDirty) return;Persist(entries);batchDirty=false; }
+    // 파일 하나의 처리 상태를 장부에 적으며 배치 중이 아니면 즉시 디스크에 저장한다.
     void State(const std::string& key,std::uint8_t state) {
         if (batchDepth) { entries[o::AsciiLower(key)]=state;batchDirty=true;return; } //배치 중에는 메모리 장부만 갱신한다.
         auto next=entries;next[o::AsciiLower(key)]=state;Persist(std::move(next)); //항목마다 즉시 durable로 쓰는 기존 경로이며 직렬화는 Persist가 공유한다.

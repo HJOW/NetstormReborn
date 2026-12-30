@@ -2,6 +2,7 @@
 #pragma once
 #include "o/SquidOwner.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 VortexOwnerHooks, RawVortexOwner 형식이 있다.
 namespace netstorm::o {
 bool HandlesRawVortexOwner(const SidPool& pool,Sid sid); //실제두판본VT+74를공통Native가상분배와같은표로식별한다.
 // 원본 신전 소유자 몸체가 호출하는 실제 하위 경계다.
@@ -28,6 +29,7 @@ public:
     void Set(Sid sid,std::uint32_t owner) const;
     // 다른 월드의 분배기를 연결하지 않도록 같은 Pool과 Player 주소를 제공한다.
     const SidPool& Pool() const;
+    // 현재 Player 기록 바이트를 복사 없이 돌려준다.
     std::span<std::uint8_t> Records() const;
 private:
     // 초기 신전 또는 복사DWORD의 현재 Player 저장 주소다.

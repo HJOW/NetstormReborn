@@ -197,6 +197,7 @@ public static class ClientMetaParticipantName
 
         // strcpy처럼 같은 BYTE를 읽고 바로 쓴 뒤 NUL을 검사하며 길이/송신자 선행 필터를 추가하지 않는다.
         int offset = 0;
+        // 패킷의 이름 바이트를 NUL을 만날 때까지 하나씩 읽어 레코드에 복사한다.
         for (;;)
         {
             uint value = Read(bytes, 8 + offset, 1);

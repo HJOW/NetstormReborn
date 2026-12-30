@@ -2,6 +2,7 @@
 #pragma once
 #include "o/SquidFrame.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFrameAdvance 형식이 있다.
 namespace netstorm::o {
 // 현재 프레임의 글자별 첫 번호/개수로 진행한다. 프레임 표와 지정기는 이 객체보다 오래 살아야 한다.
 // 원본: 004afc90 / CD 004acce0. 일반 사제 Pop의 지원 여부는 바꾸지 않는다.

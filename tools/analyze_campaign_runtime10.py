@@ -10,7 +10,7 @@ from pathlib import Path
 from analyze_campaign_runtime4 import ROOT, digest, test_count
 from analyze_campaign_runtime6 import read_log, audit_files
 
-REPORT = ROOT / 'cpppj/run10.json'  # 이번 단위의 실제 최종 바이트/실행 결과다.
+REPORT = ROOT / 'cpppj/run10.json'  # 이 도구의 실제 최종 바이트/실행 결과다.
 MODULES = {'gunimpact': 2274, 'squiddefense': 48}  # 새 정상 원본 입력이며 재사용 지형/Count를 더하지 않는다.
 FILTERS = {'GunImpact_': 4, 'SquidDefense_': 4, 'NormalTerrainWorldBinding_': 3, 'VortexIslandBinding_': 2,
            'VortexAscend_': 3, 'carrier_predestroy_': 4, 'TerrainStamp_': 3, 'TerrainContext_': 2,
@@ -101,7 +101,9 @@ def verify():
 
 # 기본실행은 실제 최종근거 생성이며 --verify는 기록한 현재바이트 감사다.
 if __name__ == '__main__':
+    # --verify 옵션을 받는 명령줄 해석기를 만든다.
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--verify', action='store_true')
+    # 명령줄을 해석해 감사와 생성 중 하나를 고를 인수를 얻는다.
     arguments = parser.parse_args()
     verify() if arguments.verify else generate()

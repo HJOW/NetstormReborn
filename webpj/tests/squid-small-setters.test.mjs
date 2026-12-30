@@ -22,6 +22,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 // 입력 SID 50까지 로컬 할당한 풀이다. (2026-11-08 WB04-E2)
 function poolWithTarget(server = true) {
     const pool = new SidPool(32768, { server });
+    // SID 5~50을 차례로 확보해 대상 객체 슬롯을 만든다.
     for (let sid = 5; sid <= 50; sid += 1) assert.equal(pool.allocate(2), sid);
     return pool;
 }
@@ -29,6 +30,7 @@ function poolWithTarget(server = true) {
 // 새 독립 PE 관찰 입력을 같은 현재 슬롯의 전체 BYTE 와 직접 대조한다: 행은 [판본, state, group, n, 진단 변경, has, level, assertions, 전체 슬롯]이다.
 test('RawSquidLevel: 원본10.78 레벨 has/get/set 행(진단 복귀와 전체 슬롯)', { skip: !levelRows && '원본 fixture 없음' }, () => {
     let cases = 0;
+    // 레벨 관측 행마다 풀을 만들어 재생한다.
     for (const row of levelRows) {
         assert.equal(row.length, 9);
         const pool = poolWithTarget();

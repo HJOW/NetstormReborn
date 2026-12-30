@@ -5,6 +5,7 @@
 #include <numeric>
 using namespace netstorm::o;
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: LifetimeRows, Join, Draw 등.
 namespace {
 // 원본 출력 열은 결과 비교에만 사용하며 제품 계산에 공급하지 않는다.
 const auto& LifetimeRows() { static const auto rows=LoadFixture(NETSTORM_BURNING_LIFETIME_DRAW_FIXTURE).rows;return rows; }
@@ -63,6 +64,7 @@ void Replay(std::string_view kind,std::size_t expectedCount) {
 TEST_CASE(BurningLifetimeDraw_Native579PixelCases) { Replay("D",579); } // 수명/좌표/clip과 실제 쓰기순서다.
 TEST_CASE(BurningLifetimeDraw_Native64DestructorCases) { Replay("X",64); } // 선택 버퍼/flags의 해제 순서다.
 TEST_CASE(BurningLifetimeDraw_Native12ColdConstructorCases) { Replay("C",12); } // 최초 색표와 실제 시작/끝 RGB다.
+// 화염 표시의 프레임 실행 관문 128개 입력을 원본 결과와 대조한다.
 TEST_CASE(BurningLifetimeDraw_Native128FrameGates) {
     std::size_t count{};
     for (const auto& row:LoadFixture(NETSTORM_RENDER_FRAME_GATE_FIXTURE).rows) { CHECK(row.size()==3);CHECK(RenderProcessFrameDue(std::stoi(row[0]),Number(row[1]))==(row[2]=="1"));++count; } // signed slot과 현재DWORD frame의 원본 반환이다.

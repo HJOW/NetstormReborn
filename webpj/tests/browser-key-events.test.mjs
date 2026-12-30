@@ -27,6 +27,7 @@ test('브라우저 문자 키: 영문·1252·제어 문자와 조합 제외', ()
     assert.equal(queueBrowserCharacterEvent(queue, { code: 'KeyA', key: 'a', ctrlKey: true }, pointer), true);
     assert.equal(queue.pop(false).code, 0x10000001);
     assert.equal(queueBrowserCharacterEvent(queue, { code: 'KeyE', key: '€' }, pointer), true); assert.equal(queue.pop(false).code, 0x80);
+    // 비문자 키마다 원본 가상 키 코드의 사건이 큐에 쌓이는지 확인한다.
     for (const [key, value] of [['Backspace', 8], ['Tab', 9], ['Enter', 13], ['Escape', 27]]) {
         assert.equal(queueBrowserCharacterEvent(queue, { key }, pointer), true); assert.equal(queue.pop(false).code, value);
     }

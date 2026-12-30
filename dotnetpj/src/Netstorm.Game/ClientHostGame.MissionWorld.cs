@@ -5,6 +5,7 @@ using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ClientHostGame 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 메뉴 경로 미션 진입의 실제 Game 전환 소비·State7 부모다. 2026-12-07 H-3a1에서 추가했다.
@@ -117,8 +118,8 @@ public sealed partial class ClientHostGame
     /// `UberGump::LoadMissionWorld`의 10.78 분기(`PrepareLocalConnectionForState`=`Begin(true)`,
     /// cpppj `RawCampaignSession.cpp:4183`)를 잇는다. 같은 미션 대본의 선택자로 묶음을 붙인 뒤 첫 읽기로
     /// 보관하고 `Begin(true)`로 시작한 뒤 같은 Guide 요청을 소비해 Zone을 설치해 단계 8에 둔다.
-    /// 접속(`Connect`)·송수신(`Pump`)·상태 처리(`Process`/`Poll`)와 상태 13 제품 묶음 조립은
-    /// 자연 Tick과 SL-9d2b(조립)·SL-9d3에서 잇는다. 완료 설치 게이트는 SL-9d2c에서 잇는다.
+    /// 접속(`Connect`)·송수신(`Pump`)·상태 처리(`Process`/`Poll`), 상태 13 제품 묶음 조립, 완료 설치 게이트는
+    /// 여기서 하지 않고 자연 Tick 쪽에서 한다.
     /// 미션 반납 뒤에는 세션 반납이 같은 대여를 끊는다.
     /// </remarks>
     public void StartOwnedNativeMissionFortLoginForState()
@@ -224,8 +225,7 @@ public sealed partial class ClientHostGame
     /// <remarks>
     /// 사용법은 단계 3에서 한 번 부른다. 원문 `StartMissionWorld`(`start->Start()`, 004c2b20) 중 본체 설치와
     /// 겹치지 않는 개시 효과만 잇는다. SP/기술/AI/카메라는 `BuildMissionSession` 설치가 이미 수행했다.
-    /// 로딩 공개(진행 창 정리·구간 종료)와 시작 완료 표식(`Started=1`)·순번 전진을 수행한다. 단계 4의 실제
-    /// 프레임(튜토리얼 진행)은 R6에서 잇는다. 비튜토리얼 전투 미션의 즉시 개시는 H-3a3에서 잇는다.
+    /// 로딩 공개(진행 창 정리·구간 종료)와 시작 완료 표식(`Started=1`)·순번 전진을 수행한다. 단계 4의 실제 프레임(튜토리얼 진행)과 비튜토리얼 전투 미션의 즉시 개시는 여기서 하지 않는다.
     /// </remarks>
     public void StartOwnedNativeMission()
     {
@@ -236,6 +236,7 @@ public sealed partial class ClientHostGame
             throw new InvalidOperationException("미션 Start 전 실제 월드 미설치");
         MissionStartGlobals start = owner.StartGlobals;
         runtime.State.FieldC0 = runtime.State.FieldC4 = 0;
+        // 미션 대본에서 설정 키의 값을 읽는다.
         string? Get(string key) => script.Get(key);
         start.DenySalvage = Netstorm.Assets.ConfigNumbers.ParseLong(Get("denySalvage"));
         start.DenyAscend = Netstorm.Assets.ConfigNumbers.ParseLong(Get("denyAscend"));
@@ -247,7 +248,7 @@ public sealed partial class ClientHostGame
         MissionTimeSchedule.Initialize(script, runtime, start);
         // 같은 시작 상태를 쓰는 공통 프레임은 Guide 미션에만 설치한다.
         if (runtime.Guided) BindNativeTutorialFrame(runtime, script);
-        // 로딩 공개: 진행 창을 닫고 미션 장면을 연다. 브리핑 표시는 R6에서 잇는다.
+        // 로딩 공개: 진행 창을 닫고 미션 장면을 연다.
         CloseNativeLoadingAtGate();
         runtime.Gate.StartSeconds = _clientClock.Frame.Value.Game;
         runtime.Gate.Started = 1;

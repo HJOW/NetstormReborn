@@ -1,6 +1,7 @@
 using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawRendererViewportTests 형식이 있다.
 namespace Netstorm.Tests;
 
 // 같은 dirty·지도 사각형의 월드 환산과 지형 행 제한을 현재 분수 카메라로 계산한다.

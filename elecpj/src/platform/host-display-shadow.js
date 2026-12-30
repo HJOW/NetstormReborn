@@ -51,6 +51,7 @@ export class HostDisplayShadow {
         const parent = root.createBase(62, 0, 0, 1, INERT); root.attach(parent, 0, 0, rootToken, 0);
         // 인트로 영상이 있으면 CPP 메뉴도 Intro 단추를 하나 더 만든다. (2026-12-26 E3035)
         const buttons = STONE_BUTTONS + (this.#app.platform?.extensions?.invoke?.('intro.available', () => false, this.#app) ? 1 : 0);
+        // 돌 단추 수만큼 단추와 배경 노드를 메뉴 아래에 만든다.
         for (let index = 0; index < buttons; index += 1) {
             const stone = root.createBase(0, 0, 0, 1, INERT); root.attach(stone, 0, 0, parent, 1);
             const background = root.createBase(0, STONE_BACKGROUND.width, STONE_BACKGROUND.height, 1, INERT); root.attach(background, 0, 0, stone, 1);

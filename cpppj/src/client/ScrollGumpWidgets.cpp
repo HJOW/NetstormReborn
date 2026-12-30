@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ScrollGumpWidgets 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Add, Subtract, Alignment 등.
 namespace {
 // 실제 파생 가상 표와 new 요청 크기다. 주소는 근거 식별자이며 호스트 함수 포인터로 사용하지 않는다.
 constexpr std::uint32_t kSlider=0x5116f8,kCdSlider=0x500c78,kArrow=0x5116a8,kCdArrow=0x500c28,kThumb=0x511668,kCdThumb=0x500be8;
@@ -15,6 +17,7 @@ constexpr std::uint32_t kTrackFlags=0x03ec0000,kHandleFlags=0x03e00000,kThumbFla
 constexpr std::int32_t kDefaultSize=40,kInitialMaximum=100,kInitialPage=10,kInitialPosition=50;
 // 원본 정수 크기/좌표 산술은 하위 DWORD만 유지한다.
 std::int32_t Add(std::int32_t a,std::int32_t b) { return std::bit_cast<std::int32_t>(std::uint32_t(a)+std::uint32_t(b)); }
+// x86처럼 32비트에서 감기는 정수 뺄셈 결과를 돌려준다.
 std::int32_t Subtract(std::int32_t a,std::int32_t b) { return std::bit_cast<std::int32_t>(std::uint32_t(a)-std::uint32_t(b)); }
 // signed BYTE 정렬의 확장 결과를 원본 DWORD 비트로 보관한다.
 std::uint32_t Alignment(std::int8_t value) { return static_cast<std::uint32_t>(static_cast<std::int32_t>(value)); }

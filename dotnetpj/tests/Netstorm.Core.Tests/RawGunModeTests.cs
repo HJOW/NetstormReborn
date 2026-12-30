@@ -20,7 +20,7 @@ public sealed class RawGunModeTests
         // 원문 관측 SID50을 그대로 확보한다.
         for (int sid = 5; sid <= 50; sid++) Assert.Equal(sid, pool.Allocate(SidAllocation.Client));
         RiftTypeFrames[] frames = Enumerable.Range(0, patch ? 188 : 171).Select(_ => new RiftTypeFrames([])).ToArray(); var mode = new RawGunMode(pool, frames, new() { Value = 140 }); int count = 0;
-        // 같은 fixture의 H/S는 별도 미이식 본문이므로 M의480개만 센다.
+        // 같은 fixture의 H/S는 별도 본문이므로 M의480개만 센다.
         foreach (string line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "X86/campaign-frame-x86.tsv")))
         {
             if (line.Length == 0 || line.StartsWith('#')) continue; string[] row = line.Split('\t'); if (row[0] != (patch ? "originals" : "originalCD") || row[1] != "M") continue; uint[] input = row[2].Split(',').Select(N).ToArray(); byte[] image = Convert.FromHexString(row[3]); image.CopyTo(pool.RawSlot(50)); frames[input[0]] = new(Enumerable.Repeat(new RiftFrameCode((byte)input[3], (byte)'A', 0, 0), 48)); uint result = mode.Get(50); Assert.Equal(N(row[4]), result); Assert.Equal(row[6], Convert.ToHexString(pool.Slot(50)[..image.Length]).ToLowerInvariant()); Assert.Equal("-", row[7]); count++;

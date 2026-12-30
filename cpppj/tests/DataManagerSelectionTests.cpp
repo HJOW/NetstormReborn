@@ -6,6 +6,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: SelectionBytes.
 namespace {
 constexpr std::uint32_t kNodes=0x12100100; // 최초 원문에 사용한 불투명 노드 주소다.
 constexpr std::size_t kStride=76; // 실제60BYTE와 양쪽 보호8BYTE의 한 입력 폭이다.

@@ -1,4 +1,4 @@
-// EL-9-03 후보: 초기화나 월드 대여 없이 현재 SID 풀과 공간 물리만 읽는다.
+// 초기화나 월드 대여 없이 현재 SID 풀과 공간 물리만 읽는다. (EL-9-03)
 #pragma once
 #include <cstdint>
 #include <span>

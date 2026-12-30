@@ -4,6 +4,7 @@
 #include "o/RawGraph.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BuriedPostPopHooks, RawBuriedPostPop 형식이 있다.
 namespace netstorm::o {
 inline constexpr std::uint32_t kBuriedInitialBridgeType=82; // 독립 구성의 원본 초기 Bridge 번호다. 실제 월드는 현재 DWORD를 별도로 빌린다.
 // 실제 난수 선택/개별 할당/Regular 생성/공통 후처리의 외부 몸체다.

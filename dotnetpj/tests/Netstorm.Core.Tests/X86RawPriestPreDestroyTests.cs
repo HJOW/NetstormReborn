@@ -2,6 +2,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawPriestPreDestroyTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -72,10 +73,10 @@ public sealed class X86RawPriestPreDestroyTests
         /// <summary>검사 대상 사제 사전 파괴 몸체.</summary>
         public readonly RawPriestPreDestroy Body;
 
-        /// <summary>클라이언트 풀을 만들고 사제 50 까지 실제 할당한다.</summary>
         /// <summary>현재 판본의 실제 extra 위치다.</summary>
         private int ExtraPosition => Pool.Edition == OriginalEdition.Patch1078 ? ExtraOffset : 35;
 
+        /// <summary>지정한 판본의 객체 풀을 만들고 시험 대상 번호까지 확보해 사제 파괴 전처리 장면을 준비한다.</summary>
         public Scene(OriginalEdition edition = OriginalEdition.Patch1078, bool native = false)
         {
             Pool = new RawSidPool(Capacity, false, edition: edition);

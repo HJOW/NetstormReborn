@@ -2,6 +2,7 @@
 using Netstorm.Core.Display;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawSquidDisplaySinkTests, TestSink 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 표시 진단을 검증하는 테스트 클래스다. 2026-11-07 F2d 표시 진단 이식에서 추가됐다.

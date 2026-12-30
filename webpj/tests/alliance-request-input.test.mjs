@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AllianceRequestState, handleAllianceRequestInput } from '../www/core/raw-player-participation.js';
 
+// 동맹 요청 입력 처리기에 넣는 요청·해제·확인·무승부 명령 코드와 버튼 뗌 비트이다.
 const REQUEST = 0x020000fb, BREAK = 0x020000fa, CONFIRM = 0x0200007e, DRAW = 0x020000db, RELEASE = 0x80000000;
 // 9×180 Player 기록에 이름을 쓴다(이름은 +12, 32바이트).
 function players(names = {}) { const bytes = new Uint8Array(9 * 180); for (const [owner, name] of Object.entries(names)) bytes.set([...name].map((c) => c.charCodeAt(0)), Number(owner) * 180 + 12); return bytes; }
@@ -19,6 +20,7 @@ test('네 명령이 아니면 거부하고 뗌은 효과 없이 소비하며 수
 
 test('해제·확인·무승부는 제한 없이 packet 을 보내고 무승부 대상은 항상 1 이다', () => {
     const state = new AllianceRequestState(), { log, hooks } = devices({ now: 0 });
+    // 해제 명령을 다섯 번 연달아 보내 요청 제한 창의 영향을 받지 않는지 확인할 입력을 만든다.
     for (let index = 0; index < 5; index += 1) handleAllianceRequestInput(BREAK, 2, state, players(), hooks);
     handleAllianceRequestInput(CONFIRM, 4, state, players(), hooks); handleAllianceRequestInput(DRAW, 7, state, players(), hooks);
     assert.equal(log.sent.length, 7); assert.deepEqual(log.sent[0], [1, 0x79, 6, 0, 1, 2]); assert.deepEqual(log.sent[5], [1, 0x78, 6, 0, 1, 4]); assert.deepEqual(log.sent[6], [1, 0x6f, 6, 0, 1, 1]);

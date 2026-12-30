@@ -10,7 +10,9 @@
 #include <stdexcept>
 #include <string>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpClipScope, GumpDraw, GumpPixelTarget 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Previous.
 namespace {
 // 원본 right/bottom -1은 signed overflow 없이 하위 DWORD를 보존한다.
 int Previous(int value) { return std::bit_cast<std::int32_t>(std::uint32_t(value)-1U); }

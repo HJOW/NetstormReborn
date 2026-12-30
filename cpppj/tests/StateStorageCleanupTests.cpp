@@ -95,6 +95,7 @@ TEST_CASE(StateStorageCleanup_ActualClientMetaFirstAndRepeatedEmptyPath) {
 
 // 먼저 고정한 전체 버퍼의 Adler32이며 C++ 정리 결과로 기대값을 계산하지 않는다.
 namespace { // 같은 검사 파일 안에서만 독립 CPU 관측의 버퍼 체크섬을 읽는다.
+// 바이트열의 Adler-32 체크섬을 돌려준다.
 std::uint32_t FlatResetAdler(std::span<const std::uint8_t> bytes) {
     std::uint32_t first=1,second=0; //zlib과 같은 두 누적값이며 주소·호스트 정렬과 무관하다.
     for (const auto byte:bytes) { first=(first+byte)%65521U;second=(second+first)%65521U; } //입력 순서의 모든 바이트를 한 번씩 포함한다.

@@ -4,6 +4,7 @@
 #include "o/OriginalText.h"
 #include <algorithm>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 KnowledgeScriptCode, ShowKnowledgeMenu, ShowWorldKnowledgeMenu 등 함수가 있다.
 namespace netstorm::client {
 // 이름 비교는 기존 원본 ASCII 규칙을 사용한다.
 std::uint32_t KnowledgeScriptCode(std::string_view name) {
@@ -11,6 +12,7 @@ std::uint32_t KnowledgeScriptCode(std::string_view name) {
     if (lower=="showtecsidemenu") return kShowTecSideMenuCommand;if (lower=="showtecmenu2") return kShowTecMenu2Command; //실제5434a8/b0의등록이름만추가하며기존F6는바꾸지않는다.
     return lower=="gettechnology" ? kGetTechnologyCommand : lower=="showtechnology" ? kShowTechnologyCommand : lower=="cheatalltechnology" ? kCheatAllTechnologyCommand : 0xffffffffU;
 }
+// 이 파일 안에서만 쓰는 도우미다: KnowledgeEffect, KnowledgeText.
 namespace {
 // 선택된 실제 효과의 누락을 빈 성공으로 숨기지 않는다.
 template<class F> const F& KnowledgeEffect(const F& effect) { if (!effect) throw std::logic_error("지식 창의 실제 게임/GUI 효과 연결 누락");return effect; }

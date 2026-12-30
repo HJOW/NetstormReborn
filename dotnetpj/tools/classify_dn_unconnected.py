@@ -13,8 +13,11 @@ import json
 import os
 from datetime import date
 
+# 저장소 루트 디렉터리이다.
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# 분류 대상이 되는 전체 조사 결과 JSON 경로이다.
 INVENTORY = os.path.join(ROOT, "docs", "dotnet-audit-2358-inventory.json")
+# 분류 결과를 저장할 JSON 파일 경로이다.
 OUTPUT = os.path.join(ROOT, "docs", "dotnet-audit-2364-unconnected.json")
 
 # 파일별 분류: (분류, 연결 ID, 사유)
@@ -162,6 +165,7 @@ def main() -> None:
     category_counts = collections.Counter()
     kind_counts = collections.Counter()
     file_counts = collections.Counter()
+    # 미연결 표시를 파일별 규칙으로 분류하며 규칙 없는 파일은 거부한다.
     for item in inventory["r_tagged_unconnected"]:
         file = item["file"]
         if file not in FILE_RULES:

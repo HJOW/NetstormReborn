@@ -4,6 +4,7 @@
 #include <stdexcept>
 
 namespace netstorm::client { //원본10.78의004d98e2..004d990d와 같은 일반 입력 분기다.
+// U 키를 눌렀을 때 최근에 잃은 유닛 위치로 카메라를 옮기는 입력 처리기이다.
 bool DispatchLostPositionKey(InputEvent event,const float& lostX,const float& lostY,const std::int32_t& worldCells,const LostPositionKeyHooks& hooks) {
     const auto key=event.code&0x03ffffffU; //문자 사건과 일반 명령/가상 키를 구별하며 outside는 원문의 키 마스크처럼 제거한다.
     if ((event.code&InputCode::kRelease) || (key!='U' && key!='u')) return false;

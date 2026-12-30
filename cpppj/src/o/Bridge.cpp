@@ -9,7 +9,9 @@
 #include <limits>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 Bridge, BridgeDecayScan 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: CellCoordinate.
 namespace {
 // 0052f8dc / CD 0051c3d0: 북부터 시계 방향인 8방향을 연결 비트로 바꾼다.
 constexpr int kDirectionBits[]{1,2,2,4,4,8,8,1};
@@ -129,6 +131,7 @@ BridgeLifeChange Bridge::ReduceLife(std::uint16_t word, int reduction, bool serv
     change.carriers = !remove && remaining <= kBridgeCarrierLife;
     return change;
 }
+// 이 파일 안에서만 쓰는 도우미다: FrameNumber, FrameSide, Ftol.
 namespace {
 // 원본 프레임 번호는 signed char로 읽는다(movsx).
 int FrameNumber(const RiftTypeFrames& frames, int frame) {
@@ -187,6 +190,7 @@ bool Bridge::DestroyProceeds(const BridgeDecayMode& mode, std::uint8_t extra, st
     }
     return true;
 }
+// 이 파일 안에서만 쓰는 도우미다: DestroyBridge.
 namespace {
 // vtable +0x10(다리 destroy 재정의 004220f0): 막히지 않으면 기본 destroy가 먼저 dead 비트를 켠다.
 // 그래프 254인 칸은 재정의가 NULL 레코드를 읽는 조건에서 거짓을 돌려준다(원본 예외 지점).
@@ -279,6 +283,7 @@ BridgeDecayCell Bridge::DecayCell(const SurfaceFinder& surfaces, const RiftTypeF
     if (!walk.canDecay) { result.outcome = BridgeDecayOutcome::Blocked; return result; }
     // 0이 아닌 수명의 최솟값. 원본은 같은 값도 다시 대입한다(결과는 같다).
     int lowest = std::numeric_limits<int>::max();
+    // 방문한 다리 칸들을 돌며 0이 아닌 수명 값 중 가장 작은 값을 찾는다.
     for (const auto id : walk.visited) {
         const int life = (find(id).word & kBridgeLifeMask) >> 3;
         if (life != 0 && life <= lowest) lowest = life;

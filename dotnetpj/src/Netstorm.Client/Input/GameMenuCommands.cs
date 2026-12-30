@@ -239,6 +239,7 @@ public static class GameMenuCommands
     private static string LowerName(string name)
     {
         char[] lowered = new char[name.Length];
+        // 명령 이름의 ASCII 대문자를 소문자로 바꾼 글자 배열을 만든다.
         for (int index = 0; index < name.Length; index++)
         {
             char value = name[index];

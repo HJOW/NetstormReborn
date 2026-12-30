@@ -7,6 +7,7 @@
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: Write, RainFrames, CheckRainDraw 등.
 namespace {
 // 검사 입력만 지정 폭의 little endian으로 채운다. 기대 출력은 원본 fixture에서 읽는다.
 void Write(std::span<std::uint8_t> raw,std::size_t offset,std::uint32_t value,std::size_t width=4) {

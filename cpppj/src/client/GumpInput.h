@@ -2,6 +2,7 @@
 #pragma once
 #include "client/GumpEvents.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpInputState, GumpInputHooks, GumpInput 형식이 있다.
 namespace netstorm::client {
 // overlay 처리기는 호출자의 사건 대신 원본의 별도 사건 코드 전역을 사용한다.
 struct GumpInputState { /* overlayEvent: 오버레이 이벤트. */ std::uint32_t overlayEvent{}; };

@@ -8,7 +8,9 @@
 #include <stdexcept>
 #include <utility> // 이동 뒤의 view와 머리 범위를 명시적으로 비운다.
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ShapeFrame, ShapeDatabase 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: ShapeSources, Entry.
 namespace {
 // VFX 1.10 셰이프 블록의 리틀 엔디언 매직.
 constexpr std::uint32_t kShapeMagic = 0x30312e31;

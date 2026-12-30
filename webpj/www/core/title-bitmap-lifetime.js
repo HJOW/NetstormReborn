@@ -14,6 +14,7 @@
 
 // WM_QUIT 정상 종료 제어 예외이다. (2026-11-15 WB04-E533)
 export class TitleBitmapQuit extends Error {
+    // WM_QUIT 종료 예외의 메시지와 이름을 설정한다.
     constructor() {
         super('Title bitmap WM_QUIT');
         this.name = 'TitleBitmapQuit';
@@ -44,6 +45,7 @@ function display(globals, hooks, width, height, index) {
 // ms 의 signed FILD 와 원문 0.001 곱을 유지한다. 기한 도달은 pump/input 을 더 호출하지 않는다. (2026-11-15 WB04-E533)
 export function waitTitleBitmap(milliseconds, hooks) {
     const end = (milliseconds | 0) * 0.001 + need(hooks.wall)();
+    // 지정 시간이 지나거나 입력이 올 때까지 메시지를 처리하며 기다린다.
     for (;;) {
         if (end <= need(hooks.wall)()) return false;
         need(hooks.pump)();
@@ -97,6 +99,7 @@ export function runTitleBitmaps(globals, hooks) {
     // free callback 뒤 매 반복의 현재 SCREEN 값을 읽고 마지막 값을 fill 에 쓴다. 원문은 반납한 표 포인터를 0 으로 재작성하지 않는다.
     let screenWidth = 0;
     let screenHeight = 0;
+    // 이미 만든 제목 그림을 모두 해제하며 화면 크기를 기록한다.
     for (let index = 0; index < globals.bitmaps.length; index += 1) {
         if (globals.bitmaps[index]) need(hooks.release)(globals.bitmaps[index] >>> 0);
         screenWidth = globals.width;

@@ -67,6 +67,7 @@ test('곡 길이 표: 모든 곡이 공개 자산 파일 머리의 data 크기·
     for (const name of files) {
         // RIFF/WAVE 청크를 읽어 fmt(채널·빈도·비트)와 data 크기를 얻는다.
         const bytes = fs.readFileSync(path.join(directory, name)); let offset = 12, channels = 0, rate = 0, bits = 0, length = -1;
+        // RIFF 청크를 차례로 훑어 fmt 와 data 정보를 찾는다.
         while (offset + 8 <= bytes.length) {
             const id = bytes.toString('latin1', offset, offset + 4), size = bytes.readUInt32LE(offset + 4);
             if (id === 'fmt ') { channels = bytes.readUInt16LE(offset + 10); rate = bytes.readUInt32LE(offset + 12); bits = bytes.readUInt16LE(offset + 22); }
@@ -145,6 +146,7 @@ test('재생기가 닫힌 뒤에는 받은 곡도 틀지 않는다', async () =>
 
 test('곡 받기가 실패하면 오류와 곡 이름을 알리고 게임은 계속한다', async () => {
     const f = fixture({ values: [0] }); f.driver.begin();
+    // 거부된 적재가 처리되도록 마이크로태스크를 다섯 번 넘긴다.
     f.waiting.get('rain22.mus').reject(new Error('받기 실패')); for (let index = 0; index < 5; index += 1) await Promise.resolve();
     assert.deepEqual(f.errors, [['받기 실패', 'rain22.mus']]); assert.deepEqual(f.audio.played, []); assert.equal(f.driver.active, true);
     // 미리 받기 실패도 알리기만 한다. 곡이 바뀔 때 다시 받는다.
@@ -159,6 +161,7 @@ test('음악이 이미 해독돼 있으면 받지 않고 바로 틀며 다음 �
 test('필수 장치가 하나라도 없으면 거부한다', () => {
     const base = { audio: { music: new Map(), playMusic: () => true }, prepare: () => Promise.resolve(), release: () => {}, wallSeconds: () => 0, random: { next: () => 0 } };
     assert.doesNotThrow(() => new SceneMusicDriver(base));
+    // 필수 장치가 하나라도 없으면 생성자가 거부하는지 확인한다.
     for (const name of ['audio', 'prepare', 'release', 'wallSeconds', 'random']) assert.throws(() => new SceneMusicDriver({ ...base, [name]: undefined }), /장치 누락/u, name);
     assert.throws(() => new SceneMusicDriver({ ...base, audio: { music: [], playMusic: () => true } }), /장치 누락/u);
     assert.throws(() => new SceneMusicDriver({ ...base, weatherSound: 1 }), /장치 누락/u); assert.throws(() => new SceneMusicDriver(), /장치 누락/u);
@@ -187,6 +190,7 @@ test('request: 승리 곡은 결과 상태가 아니면 무시하고 미션 장�
 
 // 원본 MusicChannelDuration 은 주 채널이 파일을 연 적이 없거나 닫았으면 0 을 돌려주고 감독은 길이 0 을 180초 뒤 재확인으로 처리한다. 소리·음악 옵션을 끈 동안의 곡 기한은 곡 길이 표(원소 곡 200초 넘음)가 아니라 180초이다. (2026-11-23 WB04-E1258)
 test('곡 기한: 음악이나 소리를 끈 동안은 곡 길이 대신 180초 뒤에 다음 곡으로 넘어간다', async () => {
+    // 음악·소리 옵션을 정해 구동기를 시작하고 첫 곡을 준비시킨다.
     const setup = async ({ musicEnabled, soundEnabled }) => {
         // 난수 0 → 색인 0 → next() 가 색인을 올려 1 → rain22.mus 이다.
         const f = fixture({ values: [0] }); f.audio.musicEnabled = musicEnabled; f.audio.soundEnabled = soundEnabled;

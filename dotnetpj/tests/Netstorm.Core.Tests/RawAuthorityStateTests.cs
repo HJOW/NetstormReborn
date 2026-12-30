@@ -1,6 +1,7 @@
 // 실제 서버/권한 두 논리 전역의 초기값·독립성·관문 쓰기를 검증한다.
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawAuthorityStateTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // RawAuthorityState를 검증하는 테스트 클래스다. 2026-11-07 F2d 서피스 월드 권한 이식에서 추가됐다.

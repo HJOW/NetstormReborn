@@ -7,6 +7,7 @@
 #include <span>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SavedStateReadGlobals, SavedStateReadHooks 형식이 있다.
 namespace netstorm::o {
 inline constexpr std::size_t kSavedStateReadScratchBytes=0x188; //steadySP+10부터의명시392BYTE이며미정stack도호출자가초기입력으로공급한다.
 // 현재Client/Session의실제출력전역을선택위치에서빌린다.이모듈은같은이름의새전역을소유하지않는다.

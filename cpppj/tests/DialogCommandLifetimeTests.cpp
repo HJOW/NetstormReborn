@@ -5,6 +5,7 @@
 #include <stdexcept>
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: kParent.
 namespace {
 constexpr std::uint32_t kParent=0x12401000U; // 독립 PE 관측이 현재 부모에 부여한 명시 토큰이다.
 }

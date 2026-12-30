@@ -59,6 +59,7 @@ export function keepIslandRoute(points) {
 // 모든 경로가 지나는 칸을 'x,y' 집합으로 돌려준다(갈래가 합쳐지는 칸은 한 번만 든다).
 export function keepIslandCells(paths) {
     const cells = new Set();
+    // 각 경로의 꺾임점 사이를 한 칸씩 따라가며 지나는 칸 좌표를 모두 모은다.
     for (const points of paths) for (let index = 1; index < points.length; index += 1) {
         const [fromX, fromY] = points[index - 1], [toX, toY] = points[index], stepX = Math.sign(toX - fromX), stepY = Math.sign(toY - fromY);
         // 구간의 시작 칸부터 끝 칸까지 한 칸씩 넣는다.
@@ -77,6 +78,7 @@ export class KeepIslandWorld {
     // 이 판에서만 바꾼 TYPE 기록과 원래 가격이다. 떠날 때 되돌린다. (2026-12-30 E3070)
     #costs = [];
 
+    // 세션 소유자와 배치 계획을 받아 보관하고 적 생성 통지를 연결한 웨이브 진행기를 만든다.
     constructor(owner, plan) {
         this.#owner = owner; this.#plan = plan;
         this.#waves = new KeepIslandWaves(plan.stage, plan.data.rules, { spawn: (enemy) => { this.#spawn(enemy); } });
@@ -170,9 +172,11 @@ export class KeepIslandWorld {
 
     // 슬롯 읽기/쓰기 보기이다.
     #view(sid) { const raw = this.#owner.core.pool.slot(sid); return new DataView(raw.buffer, raw.byteOffset, raw.byteLength); }
+    // 할당된 객체 슬롯을 고쳐 쓰기 위한 DataView 를 만들어 돌려준다.
     #write(sid) { const raw = this.#owner.core.pool.allocated(sid); return new DataView(raw.buffer, raw.byteOffset, raw.byteLength); }
     // 유닛 이름의 TYPE 번호와 발자국 높이이다.
     #type(name) { const type = this.#owner.assets.game.typeTable.find(name); if (!(type > 0)) throw new Error(`Twisted Tide 의 모르는 유닛: ${name}`); return type; }
+    // TYPE 의 발자국 높이(footY)를 돌려주며 값이 없으면 1 로 본다.
     #height(type) { return this.#owner.core.types[type]?.footY ?? 1; }
     // 섬이 아닌 자리의 간헐천 밑에 받침 바위(3×3 받침과 그 아래로 늘어진 바위)를 놓는다. 일반 미션의 RawLocalGeyser.populate 와 같은 순서와 요청이다.
     // 이것이 없으면 간헐천의 아랫부분이 평평하게 잘려 보인다. (2026-12-29 E3061 사용자 제보로 추가)

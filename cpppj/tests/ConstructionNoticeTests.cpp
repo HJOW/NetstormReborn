@@ -4,6 +4,7 @@
 #include "client/ConstructionHistoryKey.h"
 #include <sstream>
 
+// 이 파일 안에서만 쓰는 도우미다: NoticeScene.
 namespace {
 using namespace netstorm::test::construction;
 // 각 PE의 독립 관찰 행 수와 합성 사제 타입 번호다.

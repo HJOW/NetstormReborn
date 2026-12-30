@@ -5,6 +5,7 @@
 #include <functional>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortSpWriteHooks 형식이 있다.
 namespace netstorm::o {
 // 원문의512회Next(32)와인라인stream쓰기장치를빌리며난수/버퍼를별도로소유하지않는다.
 struct FortSpWriteHooks {

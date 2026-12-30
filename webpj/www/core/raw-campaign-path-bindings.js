@@ -198,6 +198,7 @@ export class RawCampaignPathBindings {
     }
     // 같은 Start/Pool을 후속 의식 및 운반 모듈에 빌린다.
     get starter() { return this.#starter; }
+    // 경로 시작과 후속 모듈이 함께 쓰는 객체 풀을 돌려준다.
     get pool() { return this.#core.pool; }
 
     // free Form만 원문의 실제 생성자/decoder/가상 Attach로 복원한다. live Form은 진단 뒤 반환한다.

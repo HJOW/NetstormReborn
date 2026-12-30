@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCarrierDrop 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Bytes, Put 등.
 namespace {
 // 선택된 실제 하위가 없으면 그 호출 위치에서 오류를 보고한다.
 template<class F> const F& Need(const F& hook) { if (!hook) throw std::logic_error("Cast/Drop 실제 하위 미연결");return hook; }

@@ -5,6 +5,7 @@
 #include <memory>
 #include <span>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 FortTypeConversionStorage, Allocation 형식이 있다.
 namespace netstorm::client {
 inline constexpr std::uint32_t kFortTypeConversionBytes=255; // 원본004bd800의 실제 operator new 요청 폭이다.
 // 포인터를 DWORD로 자르지 않고 비영 토큰을 같은 실제 할당 주소에 대응시킨다.

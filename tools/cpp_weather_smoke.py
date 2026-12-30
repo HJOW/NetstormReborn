@@ -35,6 +35,7 @@ def fixture_root(source):
     # 실제 클론 초기화에 필요한 자산/글꼴/소리만 복사한다. 원본 실행 파일은 리소스 읽기용이며 실행하지 않는다.
     for name in ('d','sound','music'):
         shutil.copytree(source/name,destination/name)
+    # 검사용 사본에 실행 파일과 아카이브를 복사한다.
     for name in ('Netstorm.exe','netstorm.tarc'):
         shutil.copy2(source/name,destination/name)
     base=read_data(source,'d',TaffArchive(str(source/'netstorm.tarc')),'gifcloud.col')

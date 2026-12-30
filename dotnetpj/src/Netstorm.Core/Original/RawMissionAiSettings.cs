@@ -132,6 +132,7 @@ public sealed class RawMissionAiSettings
     {
         Check(raw);
         string prefix = "ai" + (owner > 0 ? owner.ToString(CultureInfo.InvariantCulture) : "");
+        // 플레이어 접두어를 붙인 AI 설정 키의 값을 읽는다.
         string Get(string key) => _hooks.Get!(prefix + key);
         string value = Get("Name"); if (value.Length != 0) Copy(raw, 0, value);
         value = Get("Tech"); if (value.Length != 0) Copy(raw, 0x1e, value);

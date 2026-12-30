@@ -3,12 +3,14 @@
 #include "RawSceneSupport.h"
 #include <algorithm>
 
+// 시험들이 함께 쓰는 도우미의 네임스페이스다. 이 파일에는 Bits, Float, InputFrames 등 함수가 있다.
 namespace netstorm::test::construction {
 using namespace netstorm::test::rawscene;
 // 기계어 실행기가 쓰는 타입 번호와 타입 flags1의 HP 보유 비트다.
 inline constexpr std::uint32_t kTypePlain=100,kTypeBridge=82,kTypeIsland=94,kTypeNoIsland=157,kTypeAltar=164,kHasHp=0x10;
 // float 입력/출력을 비트 그대로 비교한다.
 inline std::uint32_t Bits(float value) { return std::bit_cast<std::uint32_t>(value); }
+// 비트 패턴을 그대로 float 값으로 해석해 돌려준다.
 inline float Float(std::uint32_t bits) { return std::bit_cast<float>(bits); }
 // 실행기의 frame_codes와 같은 프레임 코드 표 입력이다. 0=기본, 1=역순, 2=부호 있는 플래그, 3=품질 프레임 없음.
 inline RiftTypeFrames InputFrames(std::uint32_t profile) {

@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 HudNsInfoCreate 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: NsNeed, NsNode, NsKind.
 namespace {
 constexpr std::uint32_t kNsVtable=0x0050d074,kPlayerVtable=0x0050cd64,kBattleVtable=0x0050ce00,kButtonVtable=0x005038e8; // 보호PE의실제종류표다.
 constexpr std::uint32_t kMasterText=0x0050cd3c,kStartText=0x0050cd2c; // 번역입력의원문문자열토큰이다.

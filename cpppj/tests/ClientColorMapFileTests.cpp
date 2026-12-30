@@ -21,7 +21,7 @@ std::filesystem::path Work() { // 중단 자료를 덮지 않고 매검사 새 �
     const auto path=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"extracted/cpp-resume-967/io"/std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())/u8"캐시😀";
     std::filesystem::create_directories(path);return path;
 }
-void Write(const std::filesystem::path& path,std::span<const std::uint8_t> bytes) { // 이미 만든 이번 작업 폴더의 파일만 작성한다.
+void Write(const std::filesystem::path& path,std::span<const std::uint8_t> bytes) { // 이미 만든 검사 작업 폴더의 파일만 작성한다.
     std::ofstream out(path,std::ios::binary);out.write(reinterpret_cast<const char*>(bytes.data()),static_cast<std::streamsize>(bytes.size()));if (!out) throw std::runtime_error("색표 검사 파일 작성 실패");
 }
 std::vector<std::uint8_t> Read(const std::filesystem::path& path) { // 캐시 파일의 정확한 원시 바이트를 재적재한다.

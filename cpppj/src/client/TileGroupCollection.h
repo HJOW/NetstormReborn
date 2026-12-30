@@ -4,6 +4,7 @@
 #include "o/SidPool.h"
 #include "o/SquidHash.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 TileGroupCollectionState, TileGroupCollection 형식이 있다.
 namespace netstorm::client {
 // 원본 포인터의 호스트 독립 토큰 기준이다. 객체는 base+SID*stride, 묶음은 base+행번호*8이다.
 // 두 영역은 호출자가 겹치지 않게 정한다. 높이는 10.78의 행 개수 assert 상한 계산에 쓰인다.

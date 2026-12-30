@@ -3,7 +3,9 @@
 #include <cstddef>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ReleaseFortPaletteCloudCache, SetFortPaletteCloudName, MarkFortPaletteDirty 등 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: CopyNameForward.
 namespace {
 // 전체 길이를 미리 계산하지 않고 한 BYTE씩 읽고 써서 겹치는 버퍼와 물리 중단 전 효과를 보존한다.
 void CopyNameForward(std::span<std::uint8_t> target,std::span<const std::uint8_t> source) {

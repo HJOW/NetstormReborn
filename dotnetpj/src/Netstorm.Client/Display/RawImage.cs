@@ -1,8 +1,9 @@
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 TerrainBitmapInput, RawImage 형식이 있다.
 namespace Netstorm.Client.Display;
 
 /// <summary>
 /// 원본 Image가 소비하는 행 우선 비트맵 입력(폭·높이·픽셀).
-/// 근거: cpppj/src/o/RawTerrainBitmap.h 의 TerrainBitmapImage. R4에서 공용 지형 비트맵으로 재배선할 때까지 이 파일이 소유한다. (R2d-1, 2026-10-28)
+/// 근거: cpppj/src/o/RawTerrainBitmap.h 의 TerrainBitmapImage. 이 파일이 소유한다. (R2d-1, 2026-10-28)
 /// </summary>
 /// <param name="Width">비트맵 폭.</param>
 /// <param name="Height">비트맵 높이.</param>
@@ -231,6 +232,7 @@ public sealed class RawImage
             {
                 int count = Math.Min(cursor - first, 127);
                 output.Add((byte)(count * 2 + 1));
+                // 그대로 구간의 색 번호를 count개 차례로 출력한다.
                 for (int i = 0; i < count; i++)
                 {
                     output.Add(row[first + i]);

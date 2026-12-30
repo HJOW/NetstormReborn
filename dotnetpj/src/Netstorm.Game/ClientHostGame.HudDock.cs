@@ -1,6 +1,7 @@
 using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ClientHostGame 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // RU-4b 같은 지도 owner의 HUD 전역을 만든다. 0.993에서 추가됐다.

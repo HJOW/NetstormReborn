@@ -20,11 +20,13 @@ const decode = (text) => (text === '-' ? new Uint8Array(0) : Uint8Array.from(tex
 
 // 비정렬 리틀엔디언 DWORD 와 float/double 입력 비트를 계산 없이 읽는다. (2026-11-09 WB04-E186)
 const get = (bytes, offset) => (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
+// 지정 위치의 DWORD 비트를 float32 실수로 읽는다.
 function float(bytes, offset) {
     const view = new DataView(new ArrayBuffer(4));
     view.setUint32(0, get(bytes, offset), true);
     return view.getFloat32(0, true);
 }
+// 지정 위치의 8바이트를 배정도 실수로 읽는다.
 function double(bytes, offset) {
     const view = new DataView(new ArrayBuffer(8));
     view.setUint32(0, get(bytes, offset), true);
@@ -38,9 +40,12 @@ const floatBits = (value) => {
     view.setFloat32(0, value, true);
     return view.getUint32(0, true);
 };
+// 값을 little endian 4바이트로 배열 끝에 덧붙인다.
 function append(bytes, value) {
+    // 낮은 바이트부터 4바이트를 차례로 덧붙인다.
     for (let index = 0; index < 4; index += 1) bytes.push((value >>> (index * 8)) & 0xff);
 }
+// 배정도 실수를 8바이트로 배열 끝에 덧붙인다.
 function appendDouble(bytes, value) {
     const view = new DataView(new ArrayBuffer(8));
     view.setFloat64(0, value, true);
@@ -51,6 +56,7 @@ function appendDouble(bytes, value) {
 // 입자 전체를 실제 24BYTE 순서로 직렬화한다(미사용 입자와 음수 수명도 비교). (2026-11-09 WB04-E186)
 function particleBytes(particles) {
     const bytes = [];
+    // 입자마다 위치, 세기, 흔들림 값 등을 원본 배치 순서로 직렬화한다.
     for (const p of particles.values) {
         append(bytes, floatBits(p.x));
         append(bytes, floatBits(p.y));
@@ -66,6 +72,7 @@ function particleBytes(particles) {
 function fieldBytes(fields) {
     const bytes = [];
     const rect = fields.registration;
+    // 등록 사각형의 네 좌표를 float 비트로 바꿔 차례로 이어 붙인다.
     for (const value of [rect.left, rect.top, rect.right, rect.bottom]) append(bytes, floatBits(value));
     append(bytes, fields.particles.values.length);
     append(bytes, fields.particles.total >>> 0);
@@ -83,6 +90,7 @@ function fieldBytes(fields) {
 // 두 바이트 배열의 첫 불일치를 행/필드와 함께 보고한다. (2026-11-09 WB04-E186)
 function compare(actual, expected, row, field) {
     assert.equal(actual.length, expected.length, `빔 프레임 행 ${row} ${field} 폭`);
+    // 바이트를 하나씩 비교해 빔 프레임의 다른 위치를 알린다.
     for (let index = 0; index < actual.length; index += 1) assert.equal(actual[index], expected[index], `빔 프레임 행 ${row} ${field} 바이트 ${index}`);
 }
 
@@ -158,12 +166,14 @@ test('번개 출력: 굵기 경계·포인터 방향·카메라 float 저장/절
 test('번개 프레임 생성자/입력: 경계 미연결·다른 판본·입자 저장소/부모 범위 오류를 거부한다', () => {
     const throwsOf = (action) => { try { action(); } catch { return true; } return false; };
     const pool = new SidPool(24000, { server: false });
+    // SID 풀에서 5~50번을 미리 할당해 검사할 슬롯 번호를 채운다.
     for (let sid = 5; sid <= 50; sid += 1) pool.allocate(2);
     const random = new GameRandom(1);
     const path = new RawLightningPath(pool, random, { scaleX: 16, scaleY: 11, vanderType: 148, tallType: 149, manOWarType: 144 }, () => [0, 0]);
     const state = { now: 0, pixelScaleX: 1, pixelScaleY: 1, rate: 1, cameraX: 0, cameraY: 0 };
     const hooks = { invalidate: () => {}, line: () => {}, sound: () => {}, removeForm: () => {} };
     assert.ok(throwsOf(() => new RawLightningFrame({}, random, path, state, hooks)));
+    // 훅을 하나씩 빼고 프레임 생성자가 각각 예외를 내는지 확인한다.
     for (const name of Object.keys(hooks)) assert.ok(throwsOf(() => new RawLightningFrame(pool, random, path, state, { ...hooks, [name]: undefined })));
     const frame = new RawLightningFrame(pool, random, path, state, hooks);
     const fields = createLightningFrameFields();

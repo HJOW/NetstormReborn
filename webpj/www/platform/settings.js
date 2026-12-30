@@ -145,6 +145,7 @@ export class Settings {
 
     // 모든 값을 기본값으로 되돌린다(저장하지 않음). (2026-10-29 WB03-F)
     _reset() {
+        // 모든 설정 항목의 값을 정의된 기본값으로 바꾼다.
         for (const [key, definition] of Object.entries(SETTING_DEFINITIONS)) this.values[key] = definition.fallback;
     }
 

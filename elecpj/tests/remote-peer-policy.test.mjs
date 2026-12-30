@@ -23,10 +23,15 @@ import { MissionNetwork } from '../src/network/mission-network.js';
 import { ElectronCompositeMissionTransport } from '../src/network/composite-mission-transport.js';
 import { RawConnectionRegistry } from '../../webpj/www/core/raw-connection-registry.js';
 
+// CommonJS 모듈을 불러오기 위한 require 함수이다.
 const require = createRequire(import.meta.url);
+// 소켓 장치 클래스와 상대 주소 허용 판정 함수이다.
 const { RootSocketDevice, peerAddressAllowed } = require('../main/root-socket-device.js');
+// main 프로세스의 LAN 소켓 세션 클래스이다.
 const { LanSocketSession } = require('../main/lan-socket-session.js');
+// main 프로세스의 로컬 Root 서버 서비스 클래스이다.
 const { LocalRootService } = require('../main/local-root-service.js');
+// 단독 서버 스크립트의 명령 인수 해석 함수이다.
 const { parseArguments } = require('../server/netstorm-server.cjs');
 
 // 문서용 예약 공인 주소다(RFC 5737). 실제 상대가 없다.
@@ -63,8 +68,11 @@ const effects = () => ({ now: () => 1, record: () => {}, terminate: (node) => { 
 test('주소 판정: 기본은 LAN 다섯 범위만, 원격 허용은 유니캐스트 IPv4까지이며 두 구현이 같다', () => {
     // main 소켓과 순수 서버 모듈이 각자 가진 판정을 같은 표로 대조한다.
     for (const allowed of [peerAddressAllowed, isRootPeerAllowed]) {
+        // 사설·루프백·링크 로컬 주소는 켬/끔 모두 허용되는지 확인한다.
         for (const lan of [[127, 0, 0, 1], [10, 0, 0, 17], [172, 16, 0, 1], [172, 31, 255, 1], [192, 168, 0, 94], [169, 254, 1, 2]]) { assert.equal(allowed(peer(...lan), false), true, lan.join('.')); assert.equal(allowed(peer(...lan), true), true, lan.join('.')); }
+        // 공인 주소는 설정을 켠 경우에만 허용되는지 확인한다.
         for (const remote of [[203, 0, 113, 20], [198, 51, 100, 2], [172, 15, 0, 1], [172, 32, 0, 1], [1, 0, 0, 1], [223, 255, 255, 254]]) { assert.equal(allowed(peer(...remote), false), false, remote.join('.')); assert.equal(allowed(peer(...remote), true), true, remote.join('.')); }
+        // 0.0.0.0, 멀티캐스트, 브로드캐스트 주소는 설정과 관계없이 거부되는지 확인한다.
         for (const never of [[0, 0, 0, 0], [224, 0, 0, 1], [240, 0, 0, 1], [255, 255, 255, 255]]) { assert.equal(allowed(peer(...never), false), false, never.join('.')); assert.equal(allowed(peer(...never), true), false, never.join('.')); }
         const ipv6 = peer(203, 0, 113, 20); ipv6[0] = 23; assert.equal(allowed(ipv6, true), false);
     }

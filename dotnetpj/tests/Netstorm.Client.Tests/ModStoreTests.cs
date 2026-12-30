@@ -4,6 +4,7 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Host.Modding;
 using static Netstorm.Client.Tests.ModTestSupport;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ModStoreTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>cpppj <c>ModStoreTests.cpp</c>의 경우를 한글 경로의 임시 폴더에서 돌린다.</summary>

@@ -29,7 +29,7 @@ public sealed partial class HostSession
     /// <param name="types">같은 실제 TYPE 표다. 이미지 타입 개수에 쓴다.</param>
     /// <param name="file">실제 권한·쓰기 장치다.</param>
     /// <param name="readOnlyForts">저장 억제 DWORD다. 비어 있으면 0이다.</param>
-    /// <remarks>2026-11-26 1.057에서 SL-4 non-mine Notify용으로 추가했다. 근거: cpppj o/RawPlayerTemplateState.cpp 4bd540(Notify)의 실제 DataManager 파일 저장(0044d8d0/CD44cc40)이다. isMine 자연 반환·억제·숨김 관문은 본체가 수행하며 편집기 저장은 R9에서 잇는다.</remarks>
+    /// <remarks>2026-11-26 1.057에서 SL-4 non-mine Notify용으로 추가했다. 근거: cpppj o/RawPlayerTemplateState.cpp 4bd540(Notify)의 실제 DataManager 파일 저장(0044d8d0/CD44cc40)이다. isMine 자연 반환·억제·숨김 관문은 본체가 수행한다.</remarks>
     public void BuildTemplateSaveDevices(IReadOnlyList<OriginalTypeRecord> types, TemplateFileWriteHooks file, Func<uint>? readOnlyForts = null)
     {
         ArgumentNullException.ThrowIfNull(types); ArgumentNullException.ThrowIfNull(file);

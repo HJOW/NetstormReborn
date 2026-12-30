@@ -3,6 +3,7 @@
 #include "o/RawContainedFinder.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ProductionSyncState, ProductionSyncHooks, RawProductionSync 형식이 있다.
 namespace netstorm::o {
 // 실제 원본 전역을 같은 장기 저장소에서 읽는다.
 struct ProductionSyncState {

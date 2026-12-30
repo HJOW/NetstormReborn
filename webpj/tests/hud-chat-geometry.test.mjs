@@ -8,8 +8,10 @@ import { InputCode } from '../www/core/input-queue.js';
 
 // 기록 틀이다. root 1, 배경 2, 본문 글 3, 도우미 4, 입력줄 5(보임). root 800×300·왼쪽 여백 10, 입력줄 높이 20, 도우미 BYTE 1, 입력줄 위치 (7,8), root 위치 (3,4)다.
 function rig({ visible = true, helper = 1 } = {}) {
+    // 채팅 root와 자식 노드 네 개, 호출 기록을 준비한다.
     const log = []; const root = new HudChatNode(); const nodes = new Map([[1, root]]); for (const token of [2, 3, 4, 5]) nodes.set(token, new GumpCreateNode());
     root.background = 2; root.text = 3; root.helper = 4; root.console = 5; root.baseWidth = 800; root.baseHeight = 300; root.leftPadding = 10; root.helperVisible = helper; root.x = 3; root.y = 4;
+    // 입력줄의 크기, 위치, 표시 여부를 정하고 자식 노드의 배율을 1로 만든다.
     nodes.get(5).baseHeight = 20; nodes.get(5).x = 7; nodes.get(5).y = 8; nodes.get(5).flags = visible ? 1 : 0; for (const token of [2, 3, 4, 5]) nodes.get(token).scale = 1;
     const state = { current: 1, challenge: 0 };
     const hooks = {
@@ -63,6 +65,7 @@ test('attach 재조회: Push 콜백이 root 의 자식/여백을 바꾸면 이�
 });
 
 test('attach 오류: 장치 누락은 도달한 위치에서 TypeError, 저장소/자식 없음은 Error 이며 이미 부른 효과는 취소되지 않는다', () => {
+    // 장치를 하나씩 빼면 도달한 지점에서 TypeError가 나고 앞선 효과는 남는지 확인한다.
     for (const [name, last] of [['baseAttach', null], ['push', 'baseAttach'], ['attach', 'push'], ['bottomIndex', 'attach'], ['requestBottom', 'push'], ]) {
         const r = rig(); delete r.hooks[name]; const geometry = new HudChatGeometry(r.hooks); assert.throws(() => geometry.attach(1, 0, 0, 0, 0), { name: 'TypeError' }, name); if (last) assert.equal(r.log.at(-1)[0], last, name);
     }
@@ -72,6 +75,7 @@ test('attach 오류: 장치 누락은 도달한 위치에서 TypeError, 저장�
 });
 
 test('setHelperVisible: 0 이 아닌 값은 BYTE 1, 0 은 0 이며 재부착/크기 변경 없이 root 만 확인한다', () => {
+    // 여러 값에서 도우미 표시 BYTE가 0 또는 1로 저장되는지 확인한다.
     const r = rig({ helper: 0 }); for (const [value, expected] of [[5, 1], [0, 0], [0x80000000, 1], [1, 1], [-1, 1]]) { r.geometry.setHelperVisible(1, value); assert.equal(r.root.helperVisible, expected, String(value)); }
     assert.deepEqual(r.log, []); assert.throws(() => r.geometry.setHelperVisible(0, 1), /공유 root 없음/); assert.throws(() => r.geometry.setHelperVisible(7, 1), /공유 root 없음/);
 });

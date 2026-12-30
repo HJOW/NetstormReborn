@@ -1,5 +1,6 @@
 using Netstorm.Client.Host;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ResetAllSettingsTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 15차 Reset All의 파일 범위를 임시 폴더에서 검사한다. 근거: cpppj tests의 netstorm_reset_all_tests 사례. 2026-12-19 2.289에서 추가했다.

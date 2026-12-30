@@ -26,6 +26,7 @@ export class KeepIslandUpgrades {
     // 세션 소유자, 자료의 규칙({ maxLevel, percent, costPercent, rangePercent, rangeMaxLevel, seconds, excluded }), 월드의 판정, 레벨(SID → 2 이상), 진행 중(SID → { until, picture }), 제외 TYPE 이다.
     #owner; #rules; #hooks; #levels = new Map(); #running = new Map(); #excluded; #bound = false;
 
+    // 소유자와 업그레이드 규칙·연결 장치를 받고 업그레이드할 수 없는 유닛 TYPE 집합을 만든다.
     constructor(owner, rules, hooks) {
         this.#owner = owner; this.#rules = rules; this.#hooks = hooks;
         this.#excluded = new Set(rules.excluded.map((name) => owner.assets.game.typeTable.find(name)));
@@ -47,6 +48,7 @@ export class KeepIslandUpgrades {
     dispose() {
         if (!this.#bound) return; this.#bound = false;
         const o = this.#owner; o.hp?.bindHitPointScale(null); o.unitScale = null; o.unitRange = null; if (o.state?.missileState) o.state.missileState.damageScale = null;
+        // 사격·미사일·피격·투사체 계산에 걸어 둔 배율 조회기를 모두 해제한다.
         for (const target of [o.state?.gunTargetState, o.state?.missileState, o.gunHit, o.projectileGeometry]) if (target) target.scale = null;
         if (o.energyState) o.energyState.reach = null;
         if (o.state?.gunBlockerState && this.#radius) [o.state.gunBlockerState.archerRange, o.state.gunBlockerState.cannonRange] = this.#radius;

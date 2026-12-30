@@ -46,6 +46,7 @@ function image() {
 }
 // 같은 writer를 재사용해 정상 저장/거절 뒤 재시도를 실제 관찰 부모로 실행한다.
 function hooks(s, lease) { return lease.hooks({ fileNames: new RawFileName(), device: s.file, currentFort: () => Uint8Array.of(0) }).hooks; }
+// lease가 만든 저장 관찰 hooks를 돌려준다.
 function save(writer) {
     observeSavedStateWrite(writer, () => { writer.open(2, 1); const bytes = image(); for (let offset = 0; offset < bytes.length; offset += 256) writer.write(bytes.subarray(offset, offset + 256), -1); writer.close(); }); // 기존 FILE의 작은 순차 요청 상한을 지킨다.
 }

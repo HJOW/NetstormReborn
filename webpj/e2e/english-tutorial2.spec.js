@@ -45,7 +45,9 @@ test('영어 Tutorial2를 시작부터 완료 창과 Tutorial3 시작까지 진�
     const slot = session.core().pool.slot(sid), raw = new DataView(slot.buffer, slot.byteOffset, slot.byteLength), point = app._clientGameplay.camera().snapshot().project(raw.getFloat32(14, true), raw.getFloat32(18, true)), rect = app.canvas.getBoundingClientRect();
     return { sid, x: rect.left + (point.x - 16) * rect.width / app._layout.logicalWidth, y: rect.top + (point.y - 11) * rect.height / app._layout.logicalHeight }; });
   await page.mouse.click(priest.x, priest.y, { button: 'right', delay: 60 });
+  // 사제의 객체 메뉴가 열릴 때까지 기다린다.
   await page.waitForFunction(() => { const app = window.netstorm, root = app._clientGump; for (let token = root.root().child; token; token = root.node(token).next) if (root.node(token).command === 26 && root.node(token).object) return true; return false; }, null, { timeout: 10000 });
+  // 열린 사제 객체 메뉴의 토큰을 읽어 온다.
   const rootMenu = await page.evaluate(() => { const root = window.netstorm._clientGump; for (let token = root.root().child; token; token = root.node(token).next) if (root.node(token).command === 26 && root.node(token).object) return token; return 0; });
   expect(await page.evaluate((token) => window.netstorm._clientGump.node(token).object, rootMenu)).toBe(priest.sid);
   await page.screenshot({ path: test.info().outputPath('english-priest-menu.png') });
@@ -68,6 +70,7 @@ test('영어 Tutorial2를 시작부터 완료 창과 Tutorial3 시작까지 진�
   expect(preview).toEqual({ type: 123, costFlags: 0x160 });
   // 실제 마우스로 섬의 유효한 자리를 찾은 뒤 신전을 내려놓는다.
   let target = null;
+  // 사제 주변 후보를 차례로 시험해 신전을 놓을 수 있는 자리를 찾는다.
   for (const [dx, dy] of [[60, 20], [-60, 20], [65, -35], [-65, -35], [35, 70], [-35, 70], [100, 35], [-100, 35]]) {
     await page.mouse.move(priest.x + dx, priest.y + dy); await page.waitForTimeout(100);
     if (await page.evaluate(() => Boolean(window.netstorm._campaignWorld.session().cursorDropSettings().legal))) { target = { x: priest.x + dx, y: priest.y + dy }; break; }
@@ -93,12 +96,15 @@ test('영어 Tutorial2를 시작부터 완료 창과 Tutorial3 시작까지 진�
     if (!hit) throw new Error('완공 뒤 사제의 적중 픽셀 없음');
     return { sid, x: rect.left + hit.x * rect.width / app._layout.logicalWidth, y: rect.top + hit.y * rect.height / app._layout.logicalHeight }; });
   await page.mouse.click(movedPriest.x, movedPriest.y, { button: 'right', delay: 60 });
+  // 옮겨 간 사제의 객체 메뉴가 다시 열릴 때까지 기다린다.
   await page.waitForFunction(() => { const root = window.netstorm._clientGump; for (let token = root.root().child; token; token = root.node(token).next) if (root.node(token).command === 26 && root.node(token).object) return true; return false; }, null, { timeout: 10000 });
+  // 다시 열린 사제 메뉴의 토큰을 읽어 온다.
   const nextRoot = await page.evaluate(() => { const root = window.netstorm._clientGump; for (let token = root.root().child; token; token = root.node(token).next) if (root.node(token).command === 26 && root.node(token).object) return token; return 0; });
   const nextConstruct = await clickMenuRow(nextRoot, 0), workshops = await clickMenuRow(nextConstruct, 1); expect(workshops).toBeTruthy();
   await clickMenuRow(workshops, 0);
   await page.waitForFunction(() => window.netstorm._campaignWorld.session().cursorDropSettings().type === 85, null, { timeout: 10000 });
   let workshopTarget = null;
+  // 사제 주변 후보를 시험해 워크샾을 놓을 수 있는 자리를 찾는다.
   for (const [dx, dy] of [[60, 20], [-60, 20], [65, -35], [-65, -35], [35, 70], [-35, 70], [100, 35], [-100, 35], [0, 90], [0, -90]]) {
     await page.mouse.move(movedPriest.x + dx, movedPriest.y + dy); await page.waitForTimeout(100);
     if (await page.evaluate(() => Boolean(window.netstorm._campaignWorld.session().cursorDropSettings().legal))) { workshopTarget = { x: movedPriest.x + dx, y: movedPriest.y + dy }; break; }
@@ -118,7 +124,9 @@ test('영어 Tutorial2를 시작부터 완료 창과 Tutorial3 시작까지 진�
     if (!hit) throw new Error('완공된 워크샾의 적중 픽셀 없음');
     return { sid: found.sid, x: rect.left + hit.x * rect.width / app._layout.logicalWidth, y: rect.top + hit.y * rect.height / app._layout.logicalHeight }; });
   await page.mouse.click(workshop.x, workshop.y, { button: 'right', delay: 60 });
+  // 워크샾의 객체 메뉴가 열릴 때까지 기다린다.
   await page.waitForFunction((sid) => { const root = window.netstorm._clientGump; for (let token = root.root().child; token; token = root.node(token).next) if (root.node(token).command === 26 && root.node(token).object === sid) return true; return false; }, workshop.sid, { timeout: 10000 });
+  // 열린 워크샾 메뉴의 토큰을 읽어 온다.
   const factoryRoot = await page.evaluate((sid) => { const root = window.netstorm._clientGump; for (let token = root.root().child; token; token = root.node(token).next) if (root.node(token).command === 26 && root.node(token).object === sid) return token; return 0; }, workshop.sid);
   await page.screenshot({ path: test.info().outputPath('english-tutorial2-factory-menu.png') });
   const knowledge = await clickMenuRow(factoryRoot, 1); expect(knowledge).toBeTruthy();
@@ -129,6 +137,7 @@ test('영어 Tutorial2를 시작부터 완료 창과 Tutorial3 시작까지 진�
   // 자연 완공 후 지도 위쪽에는 이동한 비용 글자의 잔상이 남지 않는다. 전체 다시 그리기 전후의 같은 영역 해시가 일치해야 한다.
   // (2026-11-20 WB04-E1082: 실제 Uber HUD 도킹으로 상단 28줄이 임시 검은 바탕이 아니라 지도가 되어 검사 방식을 바꿨다)
   const topHash = () => page.evaluate(() => { const screen = window.netstorm._clientPaletteScreen, pixels = screen.lock(); let hash = 2166136261;
+    // 화면 위 60줄의 픽셀을 해시해 값으로 돌려준다.
     try { for (let y = 0; y < 60; y += 1) for (let x = 100; x < screen.width; x += 1) hash = Math.imul(hash ^ pixels[y * screen.pitch + x], 16777619) >>> 0; return hash; }
     finally { screen.unlock(); } });
   const shownTop = await topHash(); await page.evaluate(() => window.netstorm._clientRenderer.invalidateAll()); await page.waitForTimeout(400);
@@ -142,6 +151,7 @@ test('영어 Tutorial2를 시작부터 완료 창과 Tutorial3 시작까지 진�
     const base = await page.evaluate(() => { const app = window.netstorm, session = app._campaignWorld.session(), sid = session.findPriestParticipation(session.localOwner()), slot = session.core().pool.slot(sid), raw = new DataView(slot.buffer, slot.byteOffset, slot.byteLength);
       const point = app._clientGameplay.camera().snapshot().project(raw.getFloat32(14, true), raw.getFloat32(18, true)), rect = app.canvas.getBoundingClientRect();
       return { x: rect.left + point.x * rect.width / app._layout.logicalWidth, y: rect.top + point.y * rect.height / app._layout.logicalHeight }; });
+    // 기준점 주변 오프셋을 시험해 커서를 놓을 수 있는 화면 위치를 찾는다.
     for (const [dx, dy] of offsets) {
       await page.mouse.move(base.x + dx, base.y + dy); await page.waitForTimeout(100);
       if (await page.evaluate(() => Boolean(window.netstorm._campaignWorld.session().cursorDropSettings().legal))) return { x: base.x + dx, y: base.y + dy };
@@ -176,6 +186,7 @@ test('영어 Tutorial2를 시작부터 완료 창과 Tutorial3 시작까지 진�
   await clickLast(page); await page.waitForFunction(() => !window.netstorm._gameClock.paused() && !window.netstorm._mainMenu.dialog, null, { timeout: 15000 });
   const temple = await page.evaluate(() => { const app = window.netstorm, session = app._campaignWorld.session(), found = session.world().objects().find(({object}) => object.type === 123 && object.owner === 1);
     const slot = session.core().pool.slot(found.sid), raw = new DataView(slot.buffer, slot.byteOffset, slot.byteLength), point = app._clientGameplay.camera().snapshot().project(raw.getFloat32(14, true), raw.getFloat32(18, true)), rect = app.canvas.getBoundingClientRect(); let hit = null;
+    // 신전 화면 위치 주변을 2픽셀 간격으로 훑어 적중 픽셀을 찾는다.
     for (let y = Math.trunc(point.y) - 100; y <= Math.trunc(point.y) + 30 && !hit; y += 2) for (let x = Math.trunc(point.x) - 100; x <= Math.trunc(point.x) + 30; x += 2) { if (app._campaignWorld.pick(x, y, 0) === found.sid) { hit = { x, y }; break; } }
     if (!hit) throw new Error('완공된 신전의 적중 픽셀 없음');
     return { sid: found.sid, x: rect.left + hit.x * rect.width / app._layout.logicalWidth, y: rect.top + hit.y * rect.height / app._layout.logicalHeight }; });
@@ -194,12 +205,15 @@ test('영어 Tutorial2를 시작부터 완료 창과 Tutorial3 시작까지 진�
   await clickLast(page); await page.waitForFunction(() => !window.netstorm._gameClock.paused() && !window.netstorm._mainMenu.dialog, null, { timeout: 15000 });
   const archer = await page.evaluate(() => { const app = window.netstorm, session = app._campaignWorld.session(), found = session.world().objects().find(({object}) => object.type === 71 && object.owner === 1);
     const slot = session.core().pool.slot(found.sid), raw = new DataView(slot.buffer, slot.byteOffset, slot.byteLength), point = app._clientGameplay.camera().snapshot().project(raw.getFloat32(14, true), raw.getFloat32(18, true)), rect = app.canvas.getBoundingClientRect(); let hit = null;
+    // 발사기 주변 픽셀을 훑어 클릭이 적중하는 위치를 찾는다.
     for (let y = Math.trunc(point.y) - 60; y <= Math.trunc(point.y) + 20 && !hit; y += 1) for (let x = Math.trunc(point.x) - 60; x <= Math.trunc(point.x) + 20; x += 1) { if (app._campaignWorld.pick(x, y, 0) === found.sid) { hit = { x, y }; break; } }
     if (!hit) throw new Error('발사기의 적중 픽셀 없음'); return { sid: found.sid, x: rect.left + hit.x * rect.width / app._layout.logicalWidth, y: rect.top + hit.y * rect.height / app._layout.logicalHeight }; });
   await page.mouse.click(archer.x, archer.y, { button: 'right', delay: 60 }); await page.waitForTimeout(800);
   // 공통 객체 메뉴에는 회수(Salvage) 행이 있다. 원본 회수 명령(0x0200005d)을 가진 행을 눌러 발사기를 회수한다.
   await page.waitForFunction(() => { const root = window.netstorm._clientGump; for (let t = root.root().child; t; t = root.node(t).next) if (root.node(t).command === 26 && root.node(t).object) return true; return false; }, null, { timeout: 10000 });
+  // 열린 발사기 객체 메뉴의 토큰을 읽어 온다.
   const archerMenu = await page.evaluate(() => { const root = window.netstorm._clientGump; for (let t = root.root().child; t; t = root.node(t).next) if (root.node(t).command === 26 && root.node(t).object) return t; return 0; });
+  // 메뉴 항목 중 회수 명령을 가진 행 번호를 찾는다.
   const salvageRow = await page.evaluate((token) => { const node = window.netstorm._clientGump.node(token); for (let index = 0; index < node.itemCount; index += 1) if ((node.items[index].command >>> 0) === 0x0200005d) return index; return -1; }, archerMenu);
   expect(salvageRow).toBeGreaterThanOrEqual(0); expect(await page.evaluate((token) => window.netstorm._clientGump.node(token).object, archerMenu)).toBe(archer.sid);
   await page.screenshot({ path: test.info().outputPath('english-tutorial2-archer-menu.png') });

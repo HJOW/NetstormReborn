@@ -11,6 +11,7 @@
 #include <vector>
 
 namespace netstorm::o { // 원문 바이트 파서와 번역 장부이며 UTF-8 변환은 호출자가 수행한다.
+// 번역 파일 버퍼와 언어별 키 값을 보관하는 번역 장부 클래스이다.
 class RawXlat {
 public:
     void Load(std::uint32_t which,std::span<const std::uint8_t> bytes); //004de710의 파일 읽기 뒤 마지막BYTE/CR/레코드 병합이다.

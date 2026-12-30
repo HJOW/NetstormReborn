@@ -2,11 +2,12 @@
 // 물리 왼쪽 누름을 보류 판정에 따라 즉시 전달하거나 길게 누르기로 바꾸고,
 // 폴링·캡처·가장자리 스크롤이 큐와 같은 상태를 보도록 왼쪽 폴링을 가린다.
 // 근거: cpppj/src/client/ClientMain.cpp 의 UpdateLongPress·EmitLongPress·ValidateLongPress·
-// FilterPoll 경로(CP1452, 계약 2.6절). 대상 조회(QueryFacts)는 2c·3·R6에서 잇는다.
+// FilterPoll 경로(CP1452, 계약 2.6절).
 // 2026-12-07 DN-LPRC-2b용으로 추가했다.
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostLongPressPump 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>

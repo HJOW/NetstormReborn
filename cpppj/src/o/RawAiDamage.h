@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawAiBrain.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiDamageLog, AiDamageHooks, RawAiDamage 형식이 있다.
 namespace netstorm::o {
 // 실제004105b0 호출의 서식 인수다. 로그 출력 여부는 현재 brain+b00을 읽는 소비자가 결정한다.
 struct AiDamageLog {

@@ -4,6 +4,7 @@
 #include "ConstructionSupport.h"
 using namespace netstorm::o;
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: WorldRegistrationInput.
 namespace {
 // 실제 backing에 명시 입력을 쓰며 원본 실행 관측 fixture나 게임 대체 AI로 사용하지 않는다.
 struct WorldRegistrationInput {

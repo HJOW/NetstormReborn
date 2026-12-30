@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignOwnership 형식이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Truncate.
 namespace {
 // getter는 편향 없는 원본 float 절삭을 사용한다. 투표 snap은 기존 어댑터가 따로 수행한다.
 int Truncate(float value) {

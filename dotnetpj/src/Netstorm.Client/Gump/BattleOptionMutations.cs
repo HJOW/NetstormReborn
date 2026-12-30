@@ -143,6 +143,7 @@ public static class BattleOptionMutations
     public static uint BattleTypeExcluded(ReadOnlySpan<byte> options, uint type)
     {
         int count = Byte(options, 0x16);
+        // 제외 목록에 해당 타입이 있는지 차례로 검사한다.
         for (int index = 0; index < count; index++)
         {
             if ((uint)Byte(options, index + 0x17) == type)

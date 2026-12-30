@@ -1,3 +1,4 @@
+// 창과 단추 같은 화면 요소의 네임스페이스다. 이 파일에는 MoveDialog 형식이 있다.
 namespace Netstorm.Client.Gump;
 
 /// <summary>대본 명령 &lt;$MoveDialog,위치&gt;(원문 004c8df0)로 현재 모달 창을 화면 가장자리로 옮긴다. cpppj/src/client/MoveDialog.cpp를 이식했다.</summary>

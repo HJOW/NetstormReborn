@@ -62,6 +62,7 @@ class SidOracle:
             # 새 헤드리스 디컴파일의 실제 불연속 몸체 범위만 사용한다.
             for row in csv.DictReader(fp,delimiter='\t'):
                 self.facts.append(row)
+                # 함수의 주소 조각을 해석해 실행 허용 범위에 넣는다.
                 for part in row['ranges'].split(';'):
                     lo,hi=(int(value,16) for value in part.split('-'))
                     self.allowed.append((lo,hi+1))
@@ -106,6 +107,7 @@ class SidOracle:
         # 실제 할당 금지/전투 소진 복구 플래그는 PE의 0 기본값을 유지한다.
         for address,value in [(glob[0],POOL),(glob[6],capacity),(glob[8],int(server))]:
             self.mu.mem_write(address,struct.pack('<I',value))
+        # 원본의 로그 버퍼를 160바이트씩 0으로 지운다.
         for address in self.spec['logs']:
             self.mu.mem_write(address,bytes(160))
 
@@ -150,7 +152,9 @@ def generate():
     for edition,spec in SPECS.items():
         oracle=SidOracle(edition)
         rng=random.Random(SEED)
+        # 풀 용량 네 가지를 돌며 SID 시나리오를 만든다.
         for capacity in (spec['predictable']+2,spec['predictable']+256,32768,65535):
+            # 용량마다 클라이언트와 서버 두 모드의 시나리오를 시작한다.
             for server in (False,True):
                 rows.append(f'Begin\t{edition}\t{capacity}\t{int(server)}')
                 counts['scenarios']+=1
@@ -219,6 +223,7 @@ def verify():
         path=ROOT/('originals/Netstorm.exe' if edition=='originals' else 'originalCD/NETSTORM.EXE')
         assert hashlib.sha256(path.read_bytes()).hexdigest()==item['binary_sha256']
         assert item['assert_reports']==0
+    # 보고서에 적힌 원본 소스 파일의 SHA를 확인한다.
     for path,sha in report['source_sha256'].items():
         assert hashlib.sha256((ROOT/path).read_bytes()).hexdigest()==sha,path
     counts=collections.Counter()
@@ -242,7 +247,9 @@ def verify():
 
 # 명시적인 직접 실행에서만 기대값을 생성하거나 검사한다.
 if __name__=='__main__':
+    # --verify 옵션을 받는 명령줄 해석기를 만든다.
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--verify',action='store_true')
+    # --verify 여부를 담은 명령줄 인수를 얻는다.
     args=parser.parse_args()
     verify() if args.verify else generate()

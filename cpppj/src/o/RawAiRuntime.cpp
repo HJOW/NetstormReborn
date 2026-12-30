@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiRuntime 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Write, Need.
 namespace {
 constexpr std::size_t kPlayerBytes=180,kPlayers=9,kBrain=0xb0; //원본Playerstride/개수/현재본문필드다.
 constexpr double kSlowFrame=0.1; //00501960의실제QWORD실행시간기준이다.

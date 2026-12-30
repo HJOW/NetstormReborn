@@ -1,6 +1,7 @@
 // 저장/지형 어댑터에서 넘기는 초기 위치와 표면 객체 스냅샷·표시 콜백을 공유한다.
 using Netstorm.Core.Display;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SurfaceSeed, SurfaceSnapshot, SurfaceDisplayHooks 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 서피스 시드 모듈을 담는 네임스페이스다. 2026-11-07 F2d 서피스 월드 자료형 이식에서 추가됐다.

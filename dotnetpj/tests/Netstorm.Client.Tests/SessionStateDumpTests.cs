@@ -2,6 +2,7 @@ using Netstorm.Client.Automation;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 SessionStateDumpTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>실제 Session 상태 덤프의 판번호 1 형식과 world 0 파일 쓰기를 검사한다. 창을 열지 않는다.
@@ -102,6 +103,7 @@ public sealed class SessionStateDumpTests
     {
         var session = new HostSession(new Kernel(), new GameRandom(), new CrtRandom());
         Assert.Equal(HostSession.MissionPoolCapacity, session.Pool.Capacity);
+        // 현재 세션 상태를 world1 덤프 문자열로 만든다.
         string PoolText() => SessionStateDump.FormatWorld1(
             "originals", 90, 4622156887561024307, session.Game.State(), session.Crt.State(),
             session.Kernel.Size(), session.Kernel.Capacity(), null, session.DumpPool(),
@@ -222,12 +224,15 @@ public sealed class SessionStateDumpTests
     [Fact]
     public void OptionalAiRowReadsRawBodyWithoutChangingOtherRows()
     {
+        // AI 본체를 가리키는 가짜 주소 토큰이다.
         const uint token = 0x20000000u;
         var session = new HostSession(new Kernel(), new GameRandom(), new CrtRandom());
         var body = new byte[0xb08];
+        // AI 본체 버퍼의 지정 오프셋에 DWORD를 쓴다.
         void Put(int offset, uint value) => System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(body.AsSpan(offset), value);
         System.Buffers.Binary.BinaryPrimitives.WriteUInt32LittleEndian(session.PlayerRecords.AsSpan(180 + 0xb0), token);
         Put(0x260, 1); Put(0x258, 1); Put(0x25c, 1); Put(0x264, 2); Put(0x248, 0x1234); Put(0x2d8, 0xfffffff6u); Put(0x5a8, 0x11223344u); Put(0x5ac, 0x55667788u);
+        // AI 행 목록을 포함해 현재 상태를 덤프한다.
         string Dump(params SessionDumpAi[] ais) => SessionStateDump.FormatWorld1("originals", 1, 0, 0, 0, 0, 39999, null, session.DumpPool(),
             session.DumpPlayers(), session.DumpSp(), session.DumpGraph(), session.DumpTotals(), session.DumpTotalMade(), null, ais);
         string plain = Dump(), text = Dump(new SessionDumpAi(1, token, body));

@@ -161,6 +161,7 @@ function replay() {
                 let victims = [];
                 if (mode === 1 || mode === 6) victims = [70];
                 else if (mode === 2) victims = [50, 60, 61, 70, 71, 72, 73, 74, 75];
+                // 모드 3에서는 SID 70부터 113까지를 모두 대상 목록에 넣는다.
                 else if (mode === 3) for (let sid = 70; sid < 114; sid += 1) victims.push(sid);
                 else if (mode === 4) victims = [70 + phase];
                 else if (mode === 5) victims = [70, 70, 70, 71, 72];
@@ -270,6 +271,7 @@ function contract(overrides = {}) {
         setFrame: (...args) => calls.push(['frame', ...args]),
         ...overrides.hooks,
     };
+    // SID 50과 60의 슬롯에 시험용 TYPE 145 객체를 만든다.
     for (const sid of [50, 60]) {
         const raw = pool.physical(sid);
         raw.fill(0);
@@ -336,6 +338,7 @@ test('acid-fence: 사제는 피해 1000, 그 밖은 11바이트 명령을 송신
     });
     c.types[145].flags2 = 0;
     c.types[133].flags2 = 0x50100;
+    // SID 61과 62의 슬롯에 시험용 TYPE 133 객체를 만든다.
     for (const sid of [61, 62]) {
         const raw = c.pool.physical(sid);
         raw.fill(0);

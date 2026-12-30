@@ -6,6 +6,7 @@
 #include <variant>
 #include <optional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GameMenuLanguage, GameMenuNextWave, GameMenusHooks 등 형식이 있다.
 namespace netstorm::client {
 // 숫자DWORD와 NUL 종료 원문 문자열 인자를 구별한다. 실제 고리는 GUI 바인더가 공급한다.
 using GameMenuParameter=std::variant<std::uint32_t,std::string>;

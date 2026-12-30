@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ProjectGumpObject, MakeGumpFormNotice, ReleaseGumpObject 등 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Sid.
 namespace {
 // 원본의 long SID를 WORD로 조용히 절단하지 않고 실제 번호 표현 범위를 먼저 확인한다.
 o::Sid Sid(std::uint32_t value) {

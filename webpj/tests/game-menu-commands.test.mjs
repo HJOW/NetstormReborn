@@ -17,13 +17,15 @@ import { CAPTURE_COMMAND, CREATE_HELP_LIST_COMMAND, RECHECK_CD_COMMAND, gameMenu
 
 // 원본 관측 fixture 이다. 없으면 해당 검사를 건너뛴다. (2026-11-15 WB04-E538)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 원본 PE에서 뽑은 명령 이름 표 관측 행이다.
 const peRows = fixture('html-solo-command-names-pe.tsv');
+// 지식·월드 명령 이름의 원본 관측 행이다.
 const nameRows = fixture('knowledge-world-names-x86.tsv');
 // 이름이 없을 때 원본이 돌려주는 값이다. (2026-11-15 WB04-E538)
 const NOT_FOUND = 0xffffffff;
 // 원본 PE 43개 중 이 표가 전역 주소로 직접 아는 수(23)와 이름으로 아는 수(29)이다. 나머지 이름 12개(아래 UNOWNED, E1126 에서 송금 두 이름이 이 표로 옮겨짐)는 UberGump DialogScriptCode 의 다른 해석기가 소유한다. (2026-11-15 WB04-E538)
 const BY_ADDRESS = 23;
-const BY_NAME = 31; // E1126: 송금 이름표(SendBucks·SendAllBucks)를 이 해석기에 더해 29 → 31
+const BY_NAME = 31; // 송금 이름표(SendBucks·SendAllBucks)를 이 해석기에 더해 29 → 31 (E1126)
 // 이 표가 모르는(UberGump 의 Tell·Config·MissionBegin·SetOwner 등 다른 해석기가 소유하는) 원본 이름 14개이다. (2026-11-15 WB04-E538)
 const UNOWNED = ['Config', 'DoNothing', 'MissionAbort', 'MissionBegin', 'MissionRestart', 'MoveDialog', 'Salvage', 'SetOwner', 'StartDemo', 'Tell', 'ViewSpot', 'Warning'];
 
@@ -49,6 +51,7 @@ test('게임 메뉴 표: 원본 PE 43개 이름표의 전역 주소와 이름이
         // 원본 ASCII 이름의 양쪽 대소문자와 교대 표기를 만든다.
         const variants = [row[0], row[0].toLowerCase(), row[0].toUpperCase(), Array.from(row[0], (ch, index) => (index & 1 ? ch.toLowerCase() : ch.toUpperCase())).join('')];
         let resolved = 0;
+        // 대소문자를 바꾼 이름 네 가지를 조회해 등록된 것은 같은 코드인지 확인한다.
         for (const name of variants) {
             const code = resolve(name);
             if (code !== NOT_FOUND) { assert.equal(code, expected, `${name}`); resolved += 1; }
@@ -108,7 +111,9 @@ test('게임 메뉴 표 소스 교차 확인: cpppj kCommands 64쌍(첫 쌍 규�
     const cpp = fs.readFileSync(CPP_FILE, 'utf8');
     // 모든 client 헤더의 `kXxxCommand=0x...U` 기호 상수를 모은다(한 줄에 여러 개 선언 포함).
     const symbols = new Map();
+    // client 헤더마다 kXxxCommand 상수를 모아 기호 값 표를 만든다.
     for (const file of fs.readdirSync(CPP_DIR).filter((name) => name.endsWith('.h'))) {
+        // 헤더 본문의 kXxxCommand 선언을 모두 찾아 이름과 값을 등록한다.
         for (const match of fs.readFileSync(path.join(CPP_DIR, file), 'utf8').matchAll(/\b(k\w+Command)\s*=\s*(0x[0-9a-fA-F]+)U/g)) symbols.set(match[1], parseInt(match[2], 16) >>> 0);
     }
     const value = (token) => (token.startsWith('0x') ? parseInt(token, 16) >>> 0 : symbols.get(token));
@@ -117,6 +122,7 @@ test('게임 메뉴 표 소스 교차 확인: cpppj kCommands 64쌍(첫 쌍 규�
     const pairs = [...body.matchAll(/\{\s*(0x[0-9a-fA-F]+)U\s*,\s*(0x[0-9a-fA-F]+|k\w+)U?\s*\}/g)].map((match) => [parseInt(match[1], 16) >>> 0, value(match[2]), match[2]]);
     assert.equal(pairs.length, 64);
     const first = new Map();
+    // 표의 주소별 첫 명령을 기록하고 모두 게임 메뉴 명령인지 확인한다.
     for (const [address, command, token] of pairs) {
         assert.ok(command !== undefined, `기호 상수 해석 실패 ${token}`);
         if (!first.has(address)) first.set(address, command);
@@ -124,11 +130,14 @@ test('게임 메뉴 표 소스 교차 확인: cpppj kCommands 64쌍(첫 쌍 규�
     }
     // 특수 주소 4개(함수 앞부분)는 먼저 처리되므로 표의 첫 쌍 규칙과 별개이다.
     const special = new Map([[0x00542a40, 0x020000d3], [0x0054279c, symbols.get('kChangePalCommand')], [0x0054291c, symbols.get('kChangePriorityCommand')], [0x00542a10, symbols.get('kSetFortTypeCommand')]]);
+    // 특수 주소 4개가 각각 기대 명령 값으로 변환되는지 확인한다.
     for (const [address, command] of special) assert.equal(gameMenuCommandValue(address), command, address.toString(16));
+    // 특수 주소가 아닌 주소는 표의 첫 명령 값을 돌려주는지 확인한다.
     for (const [address, command] of first) if (!special.has(address)) assert.equal(gameMenuCommandValue(address), command, address.toString(16));
     // 이름 if-사슬(`key=="x") return V;`)이다. 앞선 입력 모듈이 가로채는 이름이 있어도 값은 같아야 한다(같은 순서의 조회이므로).
     const names = [...cpp.matchAll(/if \(key=="([a-z0-9]+)"\) return (0x[0-9a-fA-F]+|k\w+)U?;/g)];
     assert.equal(names.length, 51);
+    // cpppj의 이름 조회 사슬에 있는 이름마다 같은 코드를 돌려주는지 확인한다.
     for (const [, name, token] of names) {
         const expected = value(token);
         assert.ok(expected !== undefined, `기호 상수 해석 실패 ${token}`);
@@ -183,6 +192,7 @@ test('게임 메뉴 이름 조회 계약: 입력 모듈 이름표가 먼저이�
 });
 
 test('게임 메뉴 허용표 계약: 설정/유틸리티/주소표 값과 세 기본 전역 명령만 true 이다', () => {
+    // 허용해야 할 명령 코드가 모두 게임 메뉴 명령으로 판정되는지 확인한다.
     for (const code of [0x02000029, 0x0200008a, 0x020000c7, 0x0200001c, 0x0200005a, 0x020000da, 0x02000006, 0x020000aa, 0x02000049, 0x02000002, 0x020000e4, 0x02000001, 0x020000f1]) {
         assert.equal(isGameMenuCommand(code), true, code.toString(16));
     }
@@ -218,5 +228,6 @@ test('ESC/F9 키 판정: ESC 는 전체 코드 비교(수정키 무시)이고 F9
 test('버튼 명령 이름: 송금 여섯 이름이 대소문자 무시로 원본 명령 번호가 된다', async () => {
     const { gameMenuScriptCode } = await import('../www/core/game-menu-commands.js');
     const expected = { Send300Bucks: 0x02000120, Send700Bucks: 0x02000108, SendBucks: 0x020000ec, SendXBucks: 0x02000100, SendAllBucks2: 0x0200012b, SendAllBucks: 0x02000118 };
+    // 송금 명령 이름이 대소문자와 관계없이 기대 코드로 해석되는지 확인한다.
     for (const [name, code] of Object.entries(expected)) { assert.equal(gameMenuScriptCode(name), code, name); assert.equal(gameMenuScriptCode(name.toUpperCase()), code, name); }
 });

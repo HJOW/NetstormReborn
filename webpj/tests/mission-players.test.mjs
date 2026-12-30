@@ -14,6 +14,7 @@ import { readData } from './helpers.mjs';
 // 타입 레코드 188개를 만든다: 이름 없는 기본 레코드에 번호별 필드를 덮어쓴다(group 기본 10 = NO_GROUP). (2026-11-11 WB04-E321)
 function makeTypes(overrides = {}) {
     const records = Array.from({ length: 188 }, (_, number) => ({ number, name: '', fromAsset: false, group: 10 }));
+    // 타입 번호별 덮어쓸 필드를 시험용 타입 레코드에 적용한다.
     for (const [number, fields] of Object.entries(overrides)) Object.assign(records[Number(number)], fields);
     return { records };
 }
@@ -46,6 +47,7 @@ function scriptOf(values, calls = []) {
     };
 }
 
+// 지식 목록과 덱이 비어 있는 시험용 Fort이다.
 // 빈 Fort 이다. (2026-11-11 WB04-E321)
 const EMPTY_FORT = { technology: { items: [], complete: true }, deck: [] };
 
@@ -60,6 +62,7 @@ test('미션 플레이어: 머리 값이 없을 때의 기본 상태와 조회 �
     assert.deepEqual({ ...players.players[0] }, {
         number: 0, color: 0, active: false, computer: false, stormPower: 0, name: '', startingTech: '', ability: '', allies: 0, knowledge: [], storedTechnology: { items: [], complete: true }, storedDeck: [],
     });
+    // 플레이어 1~8의 번호, 색, 컴퓨터 여부, 동맹 등 기본값을 확인한다.
     for (let owner = 1; owner <= 8; owner += 1) {
         const player = players.players[owner];
         assert.deepEqual([player.number, player.color, player.computer, player.allies], [owner, owner, owner !== 1, 1 << owner], `플레이어 ${owner}`);
@@ -72,6 +75,7 @@ test('미션 플레이어: 머리 값이 없을 때의 기본 상태와 조회 �
     // 조회 순서: 전역 값 4개 → 사람(이름 없음) → 2번은 번호 있는 키 뒤에 번호 없는 구식 키 → 3~8번.
     const expected = ['denySalvage', 'denyAscend', 'aiOff', 'techAllowed', 'myStartMoney', 'myTech', 'ai1Ability', 'ai1Color', 'myAllyList'];
     expected.push('ai2Name', 'aiName', 'ai2StartMoney', 'aiStartMoney', 'ai2Tech', 'aiTech', 'ai2Ability', 'aiAbility', 'ai2Color', 'aiColor', 'ai2AllyList', 'aiAllyList');
+    // 3~8번 AI의 설정 조회 이름을 예상 호출 순서에 덧붙인다.
     for (let owner = 3; owner <= 8; owner += 1) expected.push(...['Name', 'StartMoney', 'Tech', 'Ability', 'Color', 'AllyList'].map((suffix) => `ai${owner}${suffix}`));
     assert.deepEqual(calls, expected);
 });
@@ -85,6 +89,7 @@ test('미션 플레이어: 숫자 머리 값의 strtod 판독', () => {
         // 관측값과 경계값의 double 반올림을 문자열→Number 변환으로 명시한다.
         ['5\u0000 6', 5], ['\u0000 5', 0], ['0.1', 0.1], ['123456789012345678901234567890', Number('123456789012345678901234567890')],
     ];
+    // 문자열마다 C 방식 실수 변환 결과가 기대값과 같은지 확인한다.
     for (const [text, expected] of table) assert.equal(cStringToDouble(text), expected, JSON.stringify(text));
     // NaN 은 nan 과 nan(...) 둘 다 읽고 부호는 상관없다. 음의 0 도 보존한다.
     for (const text of ['nan', 'NaN', 'nan(abc_1)', '-nan', ' +NAN']) assert.ok(Number.isNaN(cStringToDouble(text)), text);
@@ -147,6 +152,7 @@ test('미션 플레이어: 동맹 목록과 대칭화', () => {
     assert.equal(players.allied(1, 2) && players.allied(2, 1) && players.allied(1, 3) && players.allied(1, 4) && players.allied(5, 6) && players.allied(6, 5), true);
     // 자기 자신은 동맹이고 중립·범위 밖·정수가 아닌 번호는 아니다.
     assert.equal(players.allied(3, 3), true);
+    // 중립·범위 밖·정수가 아닌 번호 쌍은 동맹이 아님을 확인한다.
     for (const [first, second] of [[0, 1], [1, 0], [0, 0], [9, 1], [1, 9], [-1, 2], [1.5, 2], [2, Number.NaN], [1, '2']]) assert.equal(players.allied(first, second), false, `${first},${second}`);
     // 9 번 이상의 비트는 (8 비트 범위의) 동맹 마스크에 들어가지 않는다.
     assert.ok(players.players.slice(1).every((player) => player.allies < 1 << 9));

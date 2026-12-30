@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawLightningFrame.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 LightningLifetimeState, LightningLifetimeHooks, LightningRelease 등 형식이 있다.
 namespace netstorm::o {
 // 원본0055a758의 공유 색 객체다. 다른 효과의0055a750과 구별한다.
 struct LightningLifetimeState {

@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidForms 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kTypes, kPatchVtables, kCdVtables 등.
 namespace {
 // 네 내장 Form 타입과 실제 생성자가 기록하는 가상 표의 판본별 값이다.
 constexpr std::array<std::uint32_t,4> kTypes{1,2,3,6};

@@ -16,6 +16,7 @@ import {applyConnectionRegistryInput} from './connection-registry-input.mjs';
 const stateMarker='netstorm_local_state\t1\n',registryMarker='netstorm_connection_registry\t1\n';
 const states=fs.readFileSync(new URL('./fixtures/local-state-cpp-20261215.tsv',import.meta.url),'utf8').split(stateMarker).slice(1).map(part=>stateMarker+part);
 const registries=fs.readFileSync(new URL('./fixtures/connection-registry-cpp-20261215.tsv',import.meta.url),'utf8').split(registryMarker).slice(1).map(part=>registryMarker+part);
+// 탭·줄바꿈 형식의 덤프 글로 행 배열을 되돌리는 함수이다.
 const encode=rows=>rows.map(row=>row.join('\t')).join('\n')+'\n';
 
 // 같은 실제 owner를 두 번 읽으며 없는 관측과 잘못된 결선을 구별한다.

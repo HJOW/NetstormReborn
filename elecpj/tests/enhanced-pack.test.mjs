@@ -9,6 +9,7 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { parseEnhancedShapePack, decodeEnhancedShape } from '../src/platform/enhanced-pack.js';
 
+// 시험 대상인 묶음 검증 함수이다.
 const { verifyEnhancedPack } = createRequire(import.meta.url)('../main/enhanced-pack-verify.js');
 
 // 명세 3.2절의 NSEP 파일을 만든다. frames: [{ block, frame, xmin, ymin, width, height, payload:number[] }].
@@ -73,6 +74,7 @@ test('향상 묶음 검증: 원천·출력 SHA가 맞으면 사용하고, 하나
 
 test('향상 묶음 검증: 묶음 밖 경로·절대 경로·역슬래시 출력 경로를 거부한다', (t) => {
     const s = packScene(t);
+    // 잘못된 출력 경로를 하나씩 넣어 거부되는지 확인한다.
     for (const bad of ['../escape.nsep', '/abs.nsep', 'C:/x.nsep', 'a\\b.nsep', 'a/./b']) {
         s.write({ ...s.manifest, outputs: [{ ...s.manifest.outputs[0], path: bad }] });
         assert.equal(verifyEnhancedPack(s.pack, s.game).reason, 'invalidOutput', bad);

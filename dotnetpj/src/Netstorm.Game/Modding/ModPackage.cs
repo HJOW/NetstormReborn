@@ -1,6 +1,7 @@
 // 공통 모드 패키지를 실제 구문 분석기로 검증한다. 검증 중에 사용자 모듈은 실행하지 않는다.
 using System.Text;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ModPackageResult, ModPackageValidator 형식이 있다.
 namespace Netstorm.Client.Host.Modding;
 
 /// <summary>검증한 패키지 또는 실패 이유다. 실패에는 부분 패키지를 남기지 않는다.</summary>

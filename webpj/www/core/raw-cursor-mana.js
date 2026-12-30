@@ -31,12 +31,19 @@ export function createCursorManaFields() { return { bytes: new Uint8Array(CURSOR
 
 // 필드 접근자들이다(비정렬 little endian, float/double 비트 패턴 유지). (2026-11-15 WB04-E549)
 const view = (fields) => new DataView(fields.bytes.buffer, fields.bytes.byteOffset, fields.bytes.byteLength);
+// 필드의 offset 위치를 부호 없는 32비트 정수로 읽는다.
 const U = (fields, offset) => view(fields).getUint32(offset, true);
+// 필드의 offset 위치를 부호 있는 32비트 정수로 읽는다.
 const I = (fields, offset) => view(fields).getInt32(offset, true);
+// 필드의 offset 위치를 단정도 float 로 읽는다.
 const F = (fields, offset) => view(fields).getFloat32(offset, true);
+// 필드의 offset 위치를 배정도 double 로 읽는다.
 const D = (fields, offset) => view(fields).getFloat64(offset, true);
+// 필드의 offset 위치에 부호 없는 32비트 값을 쓴다.
 const put = (fields, offset, value) => view(fields).setUint32(offset, value >>> 0, true);
+// 필드의 offset 위치에 단정도 float 값을 쓴다.
 const putF = (fields, offset, value) => view(fields).setFloat32(offset, value, true);
+// 필드의 offset 위치에 배정도 double 값을 쓴다.
 const putD = (fields, offset, value) => view(fields).setFloat64(offset, value, true);
 // raw 객체의 단정도 좌표를 비정렬 읽기한다. (2026-11-15 WB04-E549)
 const rawFloat = (raw, offset) => new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getFloat32(offset, true);
@@ -196,6 +203,7 @@ export class RawCursorMana {
         const delta = Math.fround(this.clock.now - D(fields, 0xc0));
         if (D(fields, 0xd0) !== 0 && D(fields, 0xd0) < this.clock.now) put(fields, 0x94, 1);
         if (U(fields, 0x98)) {
+            // 0~6 범위의 사각 위상 값을 필드에서 읽는다.
             const phase = (item) => {
                 if (item < 0 || item >= 7) throw new RangeError('커서 마나 사각 위상 범위 오류');
                 return F(fields, 0x9c + 4 * item);
@@ -288,6 +296,7 @@ export class RawCursorMana {
     // 00473b90: 원본은 커서 토큰을 먼저 지워 중첩 삭제에서 같은 프로세스를 재취득하지 않게 한다. 현재 목록과 현재 signed 개수를 유지하며 0/free/dead 는 원본처럼 건너뛴다.
     destroy(fields, token) {
         if ((this.cursor.cursorGump >>> 0) === (token >>> 0)) this.cursor.cursorGump = 0;
+        // 표시에 만든 마커 객체 중 살아 있는 것을 모두 삭제한다.
         for (let index = 0; index < I(fields, 0x84); index += 1) {
             const sid = this.marker(fields, index);
             if (sid && !(this.raw(sid)[11] & 3)) need(this.hooks.destroy)(sid, 0);

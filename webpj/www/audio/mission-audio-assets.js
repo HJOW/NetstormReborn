@@ -43,6 +43,7 @@ export class MissionAudioAssets {
         const key = soundKey(name, '.wav'), dot = key.lastIndexOf('.'), stem = key.slice(0, dot), extension = key.slice(dot);
         // 같은 우선순위 안에서는 매니페스트의 원래 등록 순서를 유지한다.
         for (const directory of [this.#language, '']) {
+            // 번호 접미사가 붙은 이름을 먼저 찾고 그다음 접두 이름으로 찾는다.
             for (const prefix of [`${stem}-`, stem]) {
                 const found = this.#soundEntries.find((item) => item.directory === directory && item.name.startsWith(prefix) && item.name.endsWith(extension));
                 if (found) return { entry: found.entry, attenuation: soundFileAttenuation(found.entry.path) };
@@ -88,6 +89,7 @@ export class MissionAudioAssets {
         let next = 0, done = 0, failure = null; onProgress?.(done, names.length);
         // 작업자는 실패를 공유하여 이미 시작된 요청만 마치고 새 요청을 시작하지 않는다.
         const worker = async () => {
+            // 실패가 없는 동안 남은 효과음을 차례로 불러오고 진행률을 알린다.
             while (!failure && next < names.length) {
                 const name = names[next++];
                 try { await this.loadSound(name); done += 1; onProgress?.(done, names.length); }

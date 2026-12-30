@@ -6,12 +6,13 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionMissionFortZoneTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R6 SL-9 (c) 미션 Fort 로그인 Zone 설치를 검사하는 클래스다.
 // 2026-12-08 1.919에서 추가했다.
 // 근거: cpppj src/client/RawCampaignSessionLogin.inc의 Login::InstallZone과 요청 소비다.
-// 실제 수송 Serve·실제 Zone 설치·실제 요청 소비를 같은 제품 장치로 잇고 단계 전진은 (d)에서 잇는다.
+// 실제 수송 Serve·실제 Zone 설치·실제 요청 소비를 같은 제품 장치로 잇는다.
 public sealed class HostSessionMissionFortZoneTests
 {
     /// <summary>같은 장기 Client 장치와 실제 수송·Zone 설치 장치를 묶는다.</summary>

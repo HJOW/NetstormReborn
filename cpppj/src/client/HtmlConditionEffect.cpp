@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 HtmlConditionEffect 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Byte, Is.
 namespace {
 constexpr std::size_t kConditionOutputCapacity=100; // 원본 Config 치환 helper에 전달하는 임시 버퍼 크기다.
 // NUL 뒤/호스트 범위 밖의 가상0을 읽어 짧거나 미완성인 조건도 같은 분기를 고른다.

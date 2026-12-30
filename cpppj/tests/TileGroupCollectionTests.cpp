@@ -4,6 +4,7 @@
 #include "client/DrawSort.h"
 #include <cstring>
 
+// 이 파일 안에서만 쓰는 도우미다: Bytes, Replay, Place.
 namespace {
 using namespace netstorm::test::construction;
 using namespace netstorm::client;

@@ -724,7 +724,9 @@ function Get-GameItems {
     # 저장소 데이터에 없는 서버 목록(!rootservers.dat)처럼 사본 폴더에만 있는 파일도 넣는다.
     if ($useMapCopies) {
         $present = New-Object 'System.Collections.Generic.HashSet[string]' ([System.StringComparer]::OrdinalIgnoreCase)
+        # 이미 담은 항목의 이름을 모아 같은 파일을 두 번 넣지 않게 한다.
         foreach ($item in $items) { [void]$present.Add($item.Entry) }
+        # 아직 담지 않은 원본 지도 사본을 이름 순서로 배포 항목에 더한다.
         foreach ($copy in ([System.IO.Directory]::GetFiles($OriginalMapCopies) | Sort-Object)) {
             $relative = 'd/' + [System.IO.Path]::GetFileName($copy)
             if (-not (Test-GameExcluded -Relative $relative) -and $present.Add($prefix + '/' + $relative)) { Add-FileItem -Items $items -Entry ($prefix + '/' + $relative) -Source $copy }
@@ -737,6 +739,7 @@ function Get-GameItems {
     }
     # 선택 원천에 일반 TYPE가 없으면 클론 실행 데이터의 TYPE 리소스를 동봉한다. 다른 유닛도 같은 폴더에서 관리한다.
     $cloneTypeRoot = Join-Path $RepoRoot 'assets/game-data/d'
+    # 따로 관리하는 TYPE 정의 파일 가운데 아직 없는 것을 배포 항목에 더한다.
     foreach ($typeFile in [System.IO.Directory]::EnumerateFiles($cloneTypeRoot, '*.type', [System.IO.SearchOption]::TopDirectoryOnly)) {
         $typeEntry = $prefix + '/d/' + [System.IO.Path]::GetFileName($typeFile) # VFS가 아카이브보다 먼저 찾는 실제 파일 이름이다.
         if (-not ($items | Where-Object { $_.Entry -ieq $typeEntry })) {
@@ -747,6 +750,7 @@ function Get-GameItems {
     # 21차 캠페인 "Twisted Tide"의 스테이지 자료와 여섯 언어의 대본을 게임 데이터의 d 폴더에 넣는다. 언어별 공식 본문 43개와 따로 센다. (2026-12-30 CP1595 신규)
     $keepIslandRoot = Join-Path $RepoRoot 'assets/keep-your-island'
     Add-FileItem -Items $items -Entry ($prefix + '/d/keepIslandStages.json') -Source (Join-Path $keepIslandRoot 'stages.json')
+    # Twisted Tide 캠페인의 언어마다 대본 7개가 모두 있는지 확인하고 담는다.
     foreach ($keepIslandLanguage in @('english', 'korean', 'japanese', 'german', 'french', 'spanish')) {
         $keepIslandScripts = @(Get-ChildItem -LiteralPath (Join-Path $keepIslandRoot $keepIslandLanguage) -File | Where-Object { $_.Name -match ('^KeepIsland[1-6]?\.' + $keepIslandLanguage + '$') } | Sort-Object Name)
         if ($keepIslandScripts.Count -ne 7) { throw "Twisted Tide의 $keepIslandLanguage 대본 7개가 필요합니다: $($keepIslandScripts.Count)" }
@@ -1054,6 +1058,7 @@ try {
         if (Test-Path -LiteralPath $smackerDll -PathType Leaf) {
             Add-FileItem -Items $items -Entry ($PackageRootName + '/NetstormSmacker.dll') -Source $smackerDll
             $smackerSource = Join-Path $PSScriptRoot 'third_party/libsmacker'
+            # libsmacker의 소스와 라이선스, 출처 자료를 배포판에 담는다.
             foreach ($sourceName in @('smacker.c', 'smacker.h', 'smk_malloc.h', 'COPYING', 'README', 'CMakeLists.txt', 'README.ko.md', 'provenance.json')) {
                 Add-FileItem -Items $items -Entry ($PackageRootName + '/third-party/libsmacker/' + $sourceName) -Source (Join-Path $smackerSource $sourceName)
             } # 상류 소스/라이선스와 독립 재빌드 자료를 빠짐없이 넣는다.
@@ -1068,6 +1073,7 @@ try {
     }
     # 7차 FSR 1.0: 실행 파일에 AMD 공식 셰이더 헤더가 들어 있으므로 MIT 라이선스와 출처 자료를 third-party\fsr1 에 함께 둔다. (2026-11-06 신규)
     $fsrSource = Join-Path $PSScriptRoot 'third_party/fsr1'
+    # FSR 1.0의 라이선스와 셰이더 원본을 배포판에 담는다.
     foreach ($fsrName in @('LICENSE.txt', 'README.ko.md', 'ffx_a.h', 'ffx_fsr1.h')) {
         $fsrFile = Join-Path $fsrSource $fsrName
         if (-not (Test-Path -LiteralPath $fsrFile -PathType Leaf)) { throw "FSR 1.0 자료를 찾을 수 없습니다: ${fsrFile}" }
@@ -1076,6 +1082,7 @@ try {
     # 14차 QuickJS: 실행 파일에 QuickJS-ng 엔진이 정적으로 들어 있으므로 MIT 라이선스와 출처 자료를 third-party\quickjs-ng 에 함께 둔다.
     # 엔진 소스 전체는 넣지 않는다(MIT는 저작권·허가 고지 동봉만 요구). 출처 커밋과 파일별 SHA-256은 provenance.json에 있다. (2026-11-11 신규)
     $quickJsSource = Join-Path $PSScriptRoot 'third_party/quickjs-ng'
+    # QuickJS-ng의 라이선스와 출처 자료를 배포판에 담는다.
     foreach ($quickJsName in @('LICENSE', 'README.ko.md', 'provenance.json')) {
         $quickJsFile = Join-Path $quickJsSource $quickJsName
         if (-not (Test-Path -LiteralPath $quickJsFile -PathType Leaf)) { throw "QuickJS-ng 자료를 찾을 수 없습니다: ${quickJsFile}" }

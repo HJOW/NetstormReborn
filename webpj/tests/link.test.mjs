@@ -143,6 +143,7 @@ test('실제 도움말 링크: 모든 주제의 분류가 이전 판정과 같�
     // 주제마다 링크 목적지를 모아 새 분류와 이전 분류를 비교한다.
     for (const topic of topics) {
         const result = renderHelpTopic({ helpText, topic, substitute: (text) => data.substitute(text) });
+        // 주제의 링크 목적지마다 분류 결과가 이전 규칙과 같은지 확인하고 종류별로 센다.
         for (const destination of result.links.destinations) {
             const kind = classifyHelpLink(destination);
             assert.equal(kind, previous(destination), `${topic}: ${destination}`);
@@ -177,8 +178,10 @@ function findLink(window, destination) {
     // 줄 나눔이 오래됐으면(맞춤 뒤 폭만 바뀐 경우) 다시 나눈 표시 줄로 찾는다.
     body.ensureLayout();
     const bounds = body.bounds();
+    // 본문의 줄마다 조각을 훑어 링크 위치를 찾는다.
     for (const line of body.softLines) {
         let width = 0;
+        // 줄의 조각 중 목적지와 일치하는 링크의 클릭 좌표를 찾는다.
         for (const fragment of line.fragments) {
             if (fragment.tag && window.links.resolve(fragment.tag) === destination) {
                 const x = bounds.left + width + 2;
@@ -208,6 +211,7 @@ test('Tell 링크: 실제 섹션의 링크 목적지와 누름', () => {
         const { window, events } = newTell(name);
         assert.deepEqual(window.links.destinations, destinations, name);
         assert.deepEqual(destinations.map((destination) => classifyHelpLink(destination)), kinds, name);
+        // 링크 목적지마다 눌렀다 떼서 그 목적지 사건이 발생하는지 확인한다.
         for (const destination of new Set(destinations)) {
             const point = findLink(window, destination);
             assert.equal(window.pointerDown(point.x, point.y), true, name);
@@ -392,6 +396,7 @@ test('Tell 스크롤바: 스크롤된 그리기 · 짧은 본문은 끌기가 �
     // 본문 영역과 스크롤바 영역의 색 번호를 복사한다.
     const snapshot = () => {
         const copy = [];
+        // 본문 영역의 픽셀을 줄 단위로 복사한다.
         for (let y = bounds.top; y < bounds.bottom; y += 1) copy.push(Array.from(surface.pixels.subarray(y * surface.width + bounds.left, y * surface.width + bounds.right)));
         return copy;
     };

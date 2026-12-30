@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: BoundaryStop, FinishFixture.
 namespace {
 using namespace netstorm::o;
 constexpr std::array<std::uint32_t,2> kPools{0x12001000,0x12001000+16000}; // 원문격리입력과같은두독립Pool기준값이다.

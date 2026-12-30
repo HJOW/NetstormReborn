@@ -3,8 +3,10 @@
 #include "o/RawBurningLifetimeDraw.h"
 #include "o/RenderProcessSystem.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BurningVisualProcess, BurningSystemHooks, BurningVisualSystem 등 형식이 있다.
 namespace netstorm::o {
 class BurningVisualSystem; // 같은 장기 상태와 단일 소유권을 유지하는 실제 시스템이다.
+// Burning14 화염 표시를 Kernel에서 구동하는 프로세스 클래스이다.
 class BurningVisualProcess final:public SquidProcess {
 public:
     explicit BurningVisualProcess(BurningVisualSystem& system); // 파생 초기화는 Add가 실제 부착 후 완료한다.
@@ -20,6 +22,7 @@ private:
     BurningFrameFields frame_; // 생성자가 미정으로 남긴 두float는 실제 timer 호출 뒤에만 소비한다.
     bool ready_{}; // 생성 중 Kernel/Draw/삭제 통지는 미완료 파생 필드를 읽지 않는다.
 };
+// 화염 표시 시스템이 외부에서 받는 표시 훅과 반납 관찰 콜백을 모은 것이다.
 struct BurningSystemHooks {
     BurningVisualHooks visual; // 실제 확보/첫 팔레트 경계다.
     BurningFrameHooks frame; // 같은 원본 SHP 캡처/소리 정지다.
@@ -28,6 +31,7 @@ struct BurningSystemHooks {
     std::function<void(std::int32_t,std::int32_t,std::uint8_t)> pixel; // 실제8비트 표면 한 픽셀이다.
     std::function<void(BurningRelease)> release; // 반납 관찰이며 저장소 자체는 vector/Kernel이 소유한다.
 };
+// 화염 표시 프로세스의 생성, 소유, 표시 등록을 관리하는 시스템이다.
 class BurningVisualSystem {
 public:
     BurningVisualSystem(RenderProcessSystem& rendering,GameRandom& random,std::span<const RiftTypeRecord> types,
@@ -40,6 +44,7 @@ public:
     std::size_t Size() const; // 다른 표시 종류와 구별한 실제14 수다.
 private:
     friend class BurningVisualProcess;
+    // 화염 표시의 화면 갱신 영역을 훅의 dirty 소비자에게 전달하는 표시 수신기이다.
     struct Sink final:SquidDisplaySink {
         const BurningSystemHooks& hooks; // 시스템이 소유한 같은 현재 dirty 소비자다.
         explicit Sink(const BurningSystemHooks& supplied):hooks(supplied) {} // 외부 실제 출력 경계를 빌린다.

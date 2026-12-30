@@ -9,7 +9,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPathCleanup 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kHelperGenus, kFinderBias, kFtolLimit.
 namespace {
 constexpr std::uint32_t kHelperGenus=0x404200,kReturnPlaceGenus=0x200,kNuggetMask=0x20; // 원본 helper 부류·귀환 장소 부류·contained mask다.
 constexpr float kFinderBias=0.9999899864196777F; // 0041d7a0/CD00440a80의 실제 float bias다.

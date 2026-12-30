@@ -62,6 +62,7 @@ namespace netstorm::o { struct AiWalletMemoryAccess; class RawCarrierSteal; clas
 namespace netstorm::o { class RawConnectionRegistry; } //실제 Client와 로컬 양끝이 빌리는 같은 연결표다.
 namespace netstorm::o { class BombEffectTimerProcess; } // 기본 생성 결과의 실제 클래스이며 호출자는 사용 전에 본문 헤더를 포함한다.
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CampaignObjectMenuUi, RawCampaignObjectMenus, CampaignMissionOutcomeUi 등 형식이 있다.
 namespace netstorm::client {
 class LanRecoverySession; // 실제 Native 파일 거래/반납 세대이며 같은 Session의 hooks가 공유한다.
 
@@ -194,6 +195,7 @@ struct CampaignCameraCommitContext {
 struct ClientBuildReplayGlobals; // 같은 Client의 현재 재생 playing과 객체를 장기 소유권으로 빌린다.
 struct ClientNsInfoGlobals; // 같은 Client의 현재 서버 선택/시작 목록이며 새 접속이나 서버 조회를 만들지 않는다.
 class ClientChallengeGlobals; // 실제 CS 포인터/기록과 공통 배치 좌표의 Client 소유자다.
+// 캠페인 세션이 Client에서 빌려 쓰는 외부 장치와 전역을 모은 구조체이다.
 struct RawCampaignSessionServices {
     std::shared_ptr<ClientNsInfoGlobals> nsInfoGlobals; // Descend의 현재0054db4c를 신전 큐/State19 요청이 같은 주소에서 읽는다.
     std::shared_ptr<ClientChallengeGlobals> challengeGlobals; // 메타 이후 로그인 응답도 같은005467d8을 현재 참조로 빌린다.
@@ -355,6 +357,7 @@ public:
     //현재연결상태/실제수신패킷은진단전용읽기다. 별도성공flag를만들지않는다.
     std::uint32_t LocalConnectionPhase() const;
     std::string LoginStartReport() const; // 시작 표식/타이머/복구 허용·송신 대여 표와 실제 연결 표를 읽기만 하는 진단이다.
+    // 로컬 로그인 연결로 보낸 패킷 버퍼를 읽기 전용으로 돌려준다.
     std::span<const std::uint8_t> LocalConnectionPackets() const;
     // 커서가 작성한 원본 건설 요청도 같은 실제 로컬 로그인 전송에 보낸다.
     void SendLocalPacket(std::int32_t target,std::span<const std::uint8_t> packet);
@@ -664,6 +667,7 @@ public:
     // 설치 뒤 실제 수명/위치/미리보기/내려놓기/로컬 예측을 소유한 단일 커서를 빌린다.
     bool HasCursorRuntimeForState() const; // loaded성공과구별하여실제C++커서실행기존재만조회한다.
     void CancelCursorForState(); // 실제실행기가있을때외곽game.prepare없이00446e70만실행하며미설치는거부한다.
+    // 설치된 커서 실행기를 돌려준다.
     RawCampaignCursor& Cursor();
     // 현재 맵 경계·마나 반경/대체점과 타입 전역을 같은 프로세스 몸체에 공급한다.
     CursorManaGlobals& CursorManaSettings();
@@ -703,6 +707,7 @@ public:
     const o::RawCarrierChoice& CarrierChoice() const; // 현재 실제 Player/목록/Graph/BFS의 귀환·간헐천 선택기를 빌린다.
     // 화면/명령은 같은 현재 raw 월드와 HP를 읽는다.
     void BindRuntimePin(std::function<std::shared_ptr<void>()> pin); //같은 실제 외곽 owner를 World/현재 건설 효과에 함께 공개하거나 최종 소멸에서 반납한다.
+    // 로드한 캠페인의 raw 표면 월드를 돌려준다.
     RawSurfaceWorld& World();
     // 같은 월드의 현재 Pool/장부/Host 참조를 빌린다.
     RawWorldCore Core();

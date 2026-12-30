@@ -5,6 +5,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 AiImprovedStrategyTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>20차 개선 AI의 순수 전략 계산과 연결 계층을 cpppj 시험과 같은 입력·기대값으로 검사한다.</summary>
@@ -87,6 +88,7 @@ public sealed class AiImprovedStrategyTests
 
         // 일반 동맹 AI는 아주 쉬움에서만 개선 전략이다(2026-12-27 2.487 AGENTS.md 11차 변경).
         Assert.Equal(AiPolicy.Improved20, Pick(AiDifficultyLevel.VeryEasy, false));
+        // 아주 쉬움이 아닌 난이도에서는 동맹 AI가 원본 전략인지 확인한다.
         foreach (AiDifficultyLevel level in new[] { AiDifficultyLevel.Easy, AiDifficultyLevel.Normal, AiDifficultyLevel.Hard, AiDifficultyLevel.VeryHard })
         {
             Assert.Equal(AiPolicy.Legacy1078, Pick(level, false));
@@ -126,10 +128,10 @@ public sealed class AiImprovedStrategyTests
         Assert.Equal(AiTargetKind.Temple, AiImprovedStrategy.ClassifyAiTarget(0x00000230u));   // windVortex(신전)
         Assert.Equal(AiTargetKind.Priest, AiImprovedStrategy.ClassifyAiTarget(0x00210000u));   // priest는 walker 비트도 가진다.
         Assert.Equal(AiTargetKind.Altar, AiImprovedStrategy.ClassifyAiTarget(0x80000000u));
-        Assert.Equal(AiTargetKind.Carrier, AiImprovedStrategy.ClassifyAiTarget(0x00010000u));  // walker
-        Assert.Equal(AiTargetKind.Carrier, AiImprovedStrategy.ClassifyAiTarget(0x00020000u));  // balloon
-        Assert.Equal(AiTargetKind.Supply, AiImprovedStrategy.ClassifyAiTarget(0x00040810u));   // windBattery
-        Assert.Equal(AiTargetKind.Blocker, AiImprovedStrategy.ClassifyAiTarget(0x04040010u));  // sunBlocker
+        Assert.Equal(AiTargetKind.Carrier, AiImprovedStrategy.ClassifyAiTarget(0x00010000u));  // 걷는 유닛
+        Assert.Equal(AiTargetKind.Carrier, AiImprovedStrategy.ClassifyAiTarget(0x00020000u));  // 벌룬
+        Assert.Equal(AiTargetKind.Supply, AiImprovedStrategy.ClassifyAiTarget(0x00040810u));   // 윈드 배터리
+        Assert.Equal(AiTargetKind.Blocker, AiImprovedStrategy.ClassifyAiTarget(0x04040010u));  // 썬 블로커
         Assert.Equal(AiTargetKind.Generic, AiImprovedStrategy.ClassifyAiTarget(0x00040010u));
         Assert.Equal(AiTargetKind.Gun, AiImprovedStrategy.ClassifyAiTarget(0x00040010u, 3));   // sunAviary: group 3(aviary)을 알면 사격 시설이다.
         // 새집만 화력 대용값을 쓴다.

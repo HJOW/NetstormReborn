@@ -13,6 +13,7 @@
 #include <string>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Scene.
 namespace {
 // 세 실제 PE·두 x87 정밀도에 대한 고정 행 수와 실제 준비 풀 크기다.
 constexpr std::size_t kDestroyRows=1800,kBridgeRows=192;

@@ -5,6 +5,7 @@
 #include "o/RawSquidUnpopParent.h"
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidUnpop 형식이 있다.
 namespace netstorm::o {
 class RawGraph;
 class SquidDisplay;
@@ -46,7 +47,7 @@ private:
     SquidDisplay* display_{}; // 제거 전 위치의 변경 표를 공통 표시 경로로 전달한다.
     const RawBuildingSpace* building_{}; // 건물 옆면의 실제 BYTE 해제/진단 몸체다.
     SquidUnpopDiagnostics diagnostics_; // 패치의 현재 checking/원문 진단과 전체 TYPE 표다.
-    std::function<void(Sid)> containedUnpop_; // 아직 연결되지 않은 종단은 선택 시 명시 실패한다.
+    std::function<void(Sid)> containedUnpop_; // 연결되지 않은 종단은 선택 시 명시 실패한다.
     const RawMetadisplayDirty* metadisplay_{}; // spot/체인 제거 전에 같은 raw 좌표를 등록하는 미니맵 큐다.
 };
 }

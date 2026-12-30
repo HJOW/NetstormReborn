@@ -11,6 +11,7 @@
 #include <map>
 using namespace netstorm::client;
 using namespace netstorm::test::gumpraw;
+// 이 파일 안에서만 쓰는 도우미다: WindowFixtureScene.
 namespace {
 constexpr std::uint32_t kPool=0x12000000,kWindow=kPool+0x40000,kDecoration=kPool+0x41000,kInner=kPool+0x42000,kPictureBg=kPool+0x43000,kBodyBg=kPool+0x44000,kBody=kPool+0x45000,kLearn=kPool+0x4a000,kBack=kPool+0x4b000,kCancel=kPool+0x4c000,kInfo=kPool+0x4d000,kPicture=kPool+0x4e000,kScroll=kPool+0x4f000,kTable=kPool+0x51000,kWindowHelpSource=0x13000000; // 독립 원문이 사용한 의미별 호스트 식별값이다.
 constexpr std::array<std::uint32_t,12> kNodes{kWindow,kDecoration,kInner,kPictureBg,kBodyBg,kBody,kLearn,kBack,kCancel,kInfo,kPicture,kScroll}; // 원문 raw 비교 순서다.

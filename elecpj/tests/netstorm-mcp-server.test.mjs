@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 // 원본 서버의 고정 포트 중 비어 있는 로컬 포트 하나만 시험에 사용한다.
 async function listen(server) {
+    // 허용된 로컬 포트를 차례로 시도해 비어 있는 포트에 서버를 열고 그 번호를 돌려준다.
     for (const port of [9222, 9223, 9224, 9225, 9229, 9230]) {
         try { await new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '127.0.0.1', () => { server.removeListener('error', reject); resolve(); }); }); return port; }
         catch (error) { if (error.code !== 'EADDRINUSE') throw error; }

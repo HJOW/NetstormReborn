@@ -11,6 +11,7 @@ async function call(page,name,input={}){
 async function ready(page){
  await passTitleScreens(page);
  await page.waitForFunction(()=>window.netstorm?.state==='clickToStart',null,{timeout:120000});await page.locator('canvas').click();await page.evaluate(()=>window.netstorm._prepareCampaignAudio());
+ // 메인 메뉴가 될 때까지 고정 시각 프레임을 하나씩 진행한다.
  while(await page.evaluate(()=>window.netstorm.state!=='mainMenu'))await page.evaluate(()=>window.netstorm.stepFixedFrames(1));await page.evaluate(()=>window.netstorm.stepFixedFrames(1));
 }
 // 실제 UI의 조작점을 읽되 클릭 자체는 공개 WebMCP 입력 도구에만 맡긴다.

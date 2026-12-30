@@ -5,6 +5,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 ClientMetaBattleDescriptionReceiver 형식이 있다.
 namespace Netstorm.Client;
 
 // 0x71 전투 설명 수신의 같은 장기 분배 설치 부모다. 실제 세션·메뉴·전송 장치를 선조회하지 않는다.

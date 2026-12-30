@@ -9,6 +9,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 YouTubeAnalyzer, ProcessOutput, StreamInfo 등 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>
@@ -851,6 +852,7 @@ public sealed record VideoInfo(string Id, string Title, string Channel, string U
     /// <param name="info">yt-dlp 정보 JSON</param>
     public static VideoInfo From(JsonNode info)
     {
+        // 영상 정보 JSON에서 문자열 값을 꺼내며 없거나 문자열이 아니면 빈 문자열을 돌려준다.
         string Text(string key) => info[key] is JsonValue value && value.TryGetValue(out string? text) ? text ?? "" : "";
         var warnings = new List<string>();
         string live = Text("live_status");

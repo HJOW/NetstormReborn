@@ -4,6 +4,7 @@ using Netstorm.Assets;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 GroundTypeTableTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 지면 타입 테이블이 실제 자산 바이트와 같은지 고정하는 클래스다. 2026-11-18 0.616에서 R4-2 지면 프레임 원인 좁히기용으로 추가했다.

@@ -4,6 +4,7 @@
 #include "o/SquidPostPop.h"
 #include "o/SquidReward.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidDeletionEffect, SquidDeletionEvent, SquidDeletionState 등 형식이 있다.
 namespace netstorm::o {
 // UI 전체·삭제 보상/SP·실제 소리 출력은 명시적인 외부 효과로 연결한다.
 enum class SquidDeletionEffect { ClearSelection,Refund,UnitLostSound };
@@ -58,6 +59,7 @@ public:
         SquidDeletionState& state,RawSquidDestroy& destroy,SquidDeletionHooks hooks,RawGraph* graph=nullptr,SquidReward* reward=nullptr);
     // 독립 typed/CD는 손상 목록·미연결 효과를 사전검사한다. 실제 PATCH는 원문에 없는 선행 효과 없이 반환한다.
     void ValidatePre(Sid sid,std::uint32_t flags) const;
+    // 삭제 후처리(postDestroy)를 하기 전에 손상된 목록과 미연결 효과를 검사한다.
     void ValidatePost(Sid sid,std::uint32_t flags) const;
     // 004b0950 ↔ CD 004add20. 끝에서 기존 공통 삭제 어댑터의 pre 깊이를 감소시킨다.
     void PreDestroy(Sid sid,std::uint32_t flags);
@@ -70,9 +72,13 @@ private:
     // 매 효과 사이에 현재 raw 타입/상태를 다시 읽는다. 호스트에서 원본 vtable을 호출하지 않는다.
     std::span<const std::uint8_t> Object(Sid sid) const;
     std::span<const RiftTypeRecord> CurrentTypes() const; // 실제 PATCH는 같은 World의 현재 TYPE를 빌리고 미연결/CD는 기존 생성 시 사본을 사용한다.
+    // 지정한 객체의 타입 속성 기록을 돌려준다.
     const RiftTypeRecord& Type(Sid sid) const;
+    // 객체를 소유한 플레이어 번호를 돌려준다.
     std::uint8_t Owner(Sid sid) const;
+    // 객체가 통계와 비용에 반영되는 일반 객체인지 확인한다.
     bool Ordinary(Sid sid) const;
+    // 삭제 때 분실 안내를 해야 하는지 객체와 flags로 판단한다.
     bool LostNotice(Sid sid,std::uint32_t flags) const;
     std::uint32_t LocalOwner() const; // 실제 Native는 장기 Client getter를 사용하고 독립 typed는 기존 장부 BYTE를 쓴다.
     // encoded 비용은 postPop과 같은 인코딩 접두 결과를 해독하고 DWORD 감김을 보존한다.

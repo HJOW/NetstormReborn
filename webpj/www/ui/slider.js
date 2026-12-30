@@ -36,7 +36,9 @@ export const SliderStep = Object.freeze({ DOWN: 1, UP: 2, PAGE_DOWN: 3, PAGE_UP:
 
 // 32비트 정수 덧셈·뺄셈·곱셈(감김 유지)이다. 원본 x86 의 DWORD 연산과 같다. (2026-10-30 WB03-G)
 const add = (a, b) => (a + b) | 0;
+// 원본처럼 32비트 부호 있는 정수로 감기는 뺄셈이다.
 const sub = (a, b) => (a - b) | 0;
+// 원본처럼 결과의 하위 32비트만 남기는 곱셈이다.
 const mul = (a, b) => Math.imul(a, b);
 
 // 원본 CRT _ftol 처럼 0 방향으로 잘라 32비트 정수로 만든다. 비유한 값은 0 이다. (2026-10-30 WB03-G)
@@ -51,6 +53,7 @@ const f32 = Math.fround;
 // 입력은 pointerDown/pointerMove/pointerUp/cancel 에 화면 정수 좌표를 넘기고 update(초)로 반복 이동을 진행한다.
 // onStep(번호)는 부모가 단계·쪽 이동을 처리했으면 true 를 돌려준다. onChange()는 끌기로 위치가 바뀐 뒤 불린다. onSound('button')은 화살표를 누를 때 불린다. (2026-10-30 WB03-G)
 export class VerticalSlider {
+    // 크기와 단계·변경·소리·시계 콜백을 받아 세로 스크롤바를 만든다.
     constructor({ width = SLIDER_WIDTH, height = 100, onStep = null, onChange = null, onSound = null, now = () => 0 } = {}) {
         // 배율 적용 전 폭·높이(원본 +0x3c·+0x40)다.
         this.baseWidth = f32(width);
@@ -131,6 +134,7 @@ export class VerticalSlider {
         this.x = f32(x);
         this.y = f32(y);
         const thickness = ftol(this.baseWidth);
+        // 화살표 버튼 하나의 크기와 세로 위치를 잡아 주는 함수다.
         const arrow = (button, localY) => {
             button.baseWidth = this.baseWidth;
             button.width = f32(this.baseWidth * button.scale);
@@ -191,6 +195,7 @@ export class VerticalSlider {
     // 왼쪽 버튼 누름을 처리한다. 화살표면 눌린 모양과 button 효과음, 홈이면 손잡이 위·아래는 쪽 이동, 손잡이는 끌기 시작이다. 처리했으면 true. (2026-10-30 WB03-G)
     pointerDown(x, y) {
         if (!this.visible) return false;
+        // 두 화살표 버튼 중 눌린 것을 찾아 반복 시한을 초기화하고 소리를 낸다.
         for (const button of [this.decrement, this.increment]) {
             if (button.pointerDown(x, y)) {
                 this._resetDeadlines(button);
@@ -210,6 +215,7 @@ export class VerticalSlider {
     // 포인터 이동을 처리한다. 붙잡힌 화살표의 눌린 모양을 갱신하고(바뀌면 반복 기한을 다시 잡음), 손잡이를 끄는 중이면 위치를 옮긴다. 그림이 바뀌었으면 true. (2026-10-30 WB03-G)
     pointerMove(x, y) {
         let changed = false;
+        // 두 화살표 버튼에 포인터 이동을 전달해 상태 변화를 반영한다.
         for (const button of [this.decrement, this.increment]) {
             if (button.broadcast(x, y)) {
                 this._resetDeadlines(button);
@@ -231,6 +237,7 @@ export class VerticalSlider {
     // 왼쪽 버튼 뗌을 처리한다. 붙잡힌 화살표를 안쪽에서 뗐으면 한 단계 이동하고, 끌기를 끝낸다. 그림이 바뀌었으면 true. (2026-10-30 WB03-G)
     pointerUp(x, y) {
         let changed = false;
+        // 화살표에서 포인터를 떼면 해당 방향의 단계 이동을 요청한다.
         for (const [button, code] of [[this.decrement, SliderStep.UP], [this.increment, SliderStep.DOWN]]) {
             const wasCaptured = button.captured;
             if (button.pointerUp(x, y)) this._requestStep(code);
@@ -257,6 +264,7 @@ export class VerticalSlider {
     // 시간 경과를 알린다(원본 Idle). 눌린 채 첫 기한(0.4초)이 지난 화살표는 반복 기한(0.05초)마다 한 단계씩 이동한다. 이동했으면 true. (2026-10-30 WB03-G)
     update() {
         let moved = false;
+        // 화살표에서 포인터를 떼면 해당 방향의 단계 이동을 요청한다.
         for (const [button, code] of [[this.decrement, SliderStep.UP], [this.increment, SliderStep.DOWN]]) {
             if (!button.captured || button.pressed === 0) continue;
             const deadline = this.deadlines.get(button);
@@ -274,6 +282,7 @@ export class VerticalSlider {
     // resources: 돌 버튼과 같은 { texture, textureMetrics, shadeMaps, buttonPalette, textContexts, font }. (2026-10-30 WB03-G)
     draw(surface, resources) {
         if (!this.visible) return;
+        // 위·아래 화살표 버튼을 그리고 그 위에 방향 모양을 그린다.
         for (const [button, direction] of [[this.decrement, DIRECTION_UP], [this.increment, DIRECTION_DOWN]]) {
             button.draw(surface, resources);
             const rect = button.bounds();

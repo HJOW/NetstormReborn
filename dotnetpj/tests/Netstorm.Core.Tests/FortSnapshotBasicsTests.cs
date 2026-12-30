@@ -4,6 +4,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortSnapshotBasicsTests, SnapshotStop, SnapshotDevices 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -62,6 +63,7 @@ public sealed class FortSnapshotBasicsTests
     /// <param name="bytes">표시할 바이트다.</param>
     private static string SnapshotHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder text = new();
         // 바이트마다 두 글자로 기록한다
@@ -288,8 +290,10 @@ public sealed class FortSnapshotBasicsTests
             devices.State[17] = (byte)uint.Parse(row[5], CultureInfo.InvariantCulture);
             devices.TypeCount = int.Parse(row[6], CultureInfo.InvariantCulture);
             SnapshotPut(devices.Deck, 0x14c, unchecked((uint)int.Parse(row[7], CultureInfo.InvariantCulture)));
+            // 덱 항목 66개를 채운다.
             for (int index = 0; index < 66; index++)
             {
+                // 항목의 5바이트를 위치마다 다른 값으로 채운다.
                 for (int offset = 0; offset < 5; offset++)
                 {
                     devices.Deck[index * 5 + offset] = (byte)(index * 19 + offset * 37 + 3);

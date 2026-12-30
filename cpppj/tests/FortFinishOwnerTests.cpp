@@ -2,10 +2,12 @@
 #include "ConstructionSupport.h"
 #include "o/RawFortFinishOwner.h"
 
+// 이 파일 안에서만 쓰는 도우미다: FinishField, FinishNode, FortFinishScene.
 namespace {
 using namespace netstorm::test::construction;
 // 고유 fixture 입력 순서와 각 PE의 저장 행 수다. 기존 rawscene 이름과 섞이지 않게 전용 이름을 쓴다.
 enum FinishField : std::size_t { FOwner,FMode,FFort,FSpecial,FRegion,FList,FTimeLow,FTimeHigh,FRect,FSuccessAt,FPeriod,FSeed,FType,FQuantity,FForce,FMutation };
+// 저장된 fixture의 행 수이다.
 constexpr std::size_t kFinishCases=719;
 // 일반 CTest는 보존된 기대값만 읽으며 PE/Python/게임을 실행하지 않는다.
 const auto& FinishFixture() { static const auto rows=LoadFixture(NETSTORM_FORTFINISHOWNER_FIXTURE).rows;return rows; }

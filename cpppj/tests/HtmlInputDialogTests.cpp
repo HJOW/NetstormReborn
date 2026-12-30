@@ -16,6 +16,7 @@ std::string InputDecode(std::string_view text) { //fixture의BYTE문자열을그
 }
 std::string InputHex(std::string_view text) { return text.empty() ? std::string{} : Hex({reinterpret_cast<const std::uint8_t*>(text.data()),text.size()}); } //trace의빈인자는빈hex로유지한다.
 std::vector<std::uint32_t> InputNumbers(std::string_view text) { //snapshot의DWORD를원문순서로읽는다.
+    // 콤마로 나눈 DWORD 값들을 순서대로 읽어 돌려준다.
     std::vector<std::uint32_t> result;std::istringstream stream{std::string(text)};std::string field;while (std::getline(stream,field,',')) result.push_back(static_cast<std::uint32_t>(std::stoul(field)));return result;
 }
 struct InputConstruction { //부모와같은실제기본필드를명시UI경계에공급한다.게임/멀티플레이상태는없다.

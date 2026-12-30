@@ -62,6 +62,7 @@ const hidden = (flags) => (flags & ~1) >>> 0;
 export class HudNsInfoCreate {
     // 현재 NSInfo 전역 상자와 훅 묶음이다(선택하지 않은 하위 효과는 요구하지 않는다).
     #current; #hooks;
+    // NSInfo 전역 상자와 훅 묶음을 보관한다.
     constructor(current, hooks) { this.#current = current; this.#hooks = hooks; }
 
     // 같은 등록표의 현재 기본 노드를 요구한다(null/다른 저장소는 실제 접근 위치에서 거부).

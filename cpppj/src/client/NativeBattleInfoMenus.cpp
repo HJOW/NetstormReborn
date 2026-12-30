@@ -13,6 +13,7 @@ template<class F> const F& Need(const F& hook) { if (!hook) throw std::logic_err
 std::string Format(std::string_view pattern,std::string_view value) { std::array<char,256> text;const std::string format(pattern),argument(value);const auto size=std::snprintf(text.data(),text.size(),format.c_str(),argument.c_str());if (size<0 || static_cast<std::size_t>(size)>=text.size()) throw std::out_of_range("BattleInfo 메뉴의 실제256BYTE 서식 범위");return {text.data(),static_cast<std::size_t>(size)}; } // 제목/설명을 고정%s 인자로 복사하고 실제256BYTE 한도를 유지한다.
 // 각 행은 choice→current→명령→choice 재조회 순서이며 비교는 임시string의 주소/내용으로 바꾸지 않는다.
 void Choices(std::span<const std::uint8_t> options,std::int32_t index,std::int32_t maximum,const NativeBattleInfoMenuHooks& h) {
+    // 0부터 최댓값까지 옵션 선택지를 메뉴 행으로 추가한다.
     for (std::int32_t selected=0;selected<=maximum;++selected) {
         const auto first=Need(h.choice)(index,static_cast<std::uint32_t>(selected));const auto current=Need(h.value)(options,index);const bool enabled=first.identity!=current.identity;const auto parameter=(static_cast<std::uint32_t>(index)<<16)|static_cast<std::uint32_t>(selected);const auto command=Need(h.read)(0x542b7c);const auto text=Need(h.choice)(index,static_cast<std::uint32_t>(selected));Need(h.item)(text.text,command,parameter,enabled);
     } //포함 최댓값까지 원문 정수 순서로 모든 선택 행을 추가한다.

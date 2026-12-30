@@ -35,6 +35,7 @@ struct RewardCurrentScene {
     void Bind() { reward->BindCurrentTypes(types);priest->BindCurrentTypes(types); }
 };
 }
+// 최대 HP는 현재 표를 읽고 PATCH 비용은 로딩 캐시를 유지하는지 검사한다.
 TEST_CASE(RewardCurrentTypes_MaximumReadsCurrentTableAndPatchCostKeepsLoadedCache) {
     RewardCurrentScene scene;scene.Bind();const auto before=Hex(scene.pool.Slot(kSource));const auto seed=scene.random.State();
     CHECK(scene.reward->TypeHitPoints(158)==200 && scene.reward->TypeCostUnits(158)==80);
@@ -43,6 +44,7 @@ TEST_CASE(RewardCurrentTypes_MaximumReadsCurrentTableAndPatchCostKeepsLoadedCach
     scene.mode.priestQuarterHp=true;CHECK(scene.reward->MaxHitPoints(kSource)==150);
     CHECK(Hex(scene.pool.Slot(kSource))==before && scene.random.State()==seed && scene.reward->VirtualCountCalls()==0);
 }
+// HP 보유 판정과 제단 최대 HP가 같은 현재 타입 표를 쓰는지 검사한다.
 TEST_CASE(RewardCurrentTypes_CurrentHpFlagsAndDaisMaximumUseSameTable) {
     RewardCurrentScene scene;scene.Bind();CHECK(scene.reward->HasHitPoints(kSource));
     scene.types[158].flags1=0;CHECK(!scene.reward->HasHitPoints(kSource));
@@ -50,6 +52,7 @@ TEST_CASE(RewardCurrentTypes_CurrentHpFlagsAndDaisMaximumUseSameTable) {
     scene.pool.AllocatedBytes(kSource)[40]=1;CHECK(scene.reward->HasHitPoints(kSource) && scene.reward->MaxHitPoints(kSource)==400);
     scene.types[164].maxHitPoints=900;CHECK(scene.reward->MaxHitPoints(kSource)==900);
 }
+// 사제 genus와 HP 절반 경계가 현재 타입 표를 읽는지 검사한다.
 TEST_CASE(RewardCurrentTypes_PriestGenusAndHalfHpBoundaryReadCurrentTable) {
     RewardCurrentScene scene;scene.Bind();CHECK(!scene.priest->GroundImmobile(kSource));
     scene.types[158].maxHitPoints=400;CHECK(scene.priest->GroundImmobile(kSource));
@@ -57,6 +60,7 @@ TEST_CASE(RewardCurrentTypes_PriestGenusAndHalfHpBoundaryReadCurrentTable) {
     scene.types[158].flags2=0x200000;CHECK(scene.priest->GroundImmobile(kSource));
     scene.types[158].maxHitPoints=200;CHECK(!scene.priest->GroundImmobile(kSource));
 }
+// 독립 구성과 분리한 결합은 생성 때의 사본을 유지하는지 검사한다.
 TEST_CASE(RewardCurrentTypes_IndependentAndDetachedBindingsKeepConstructionSnapshot) {
     // PATCH와 CD의 기본 독립 구성 모두 기존 생성 시 사본을 유지한다.
     for (const auto edition:{OriginalEdition::Patch1078,OriginalEdition::Cd1072}) {
@@ -69,6 +73,7 @@ TEST_CASE(RewardCurrentTypes_IndependentAndDetachedBindingsKeepConstructionSnaps
         }
     }
 }
+// 잘못된 길이의 결합은 이전 대여를 유지하고 거부되는지 검사한다.
 TEST_CASE(RewardCurrentTypes_InvalidBindingsPreservePreviousBorrowAndBounds) {
     RewardCurrentScene patch;patch.Bind();patch.types[158].maxHitPoints=400;
     CHECK(Throws([&] { patch.reward->BindCurrentTypes(std::span<const RiftTypeRecord>(patch.types).first(187)); }));

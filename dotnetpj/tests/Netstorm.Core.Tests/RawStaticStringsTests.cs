@@ -32,6 +32,7 @@ public sealed class RawStaticStringsTests
                 Allocate = size => { uint result = Next; Next += size + 16; Stores[result] = new byte[size + 16]; return result; },
                 Memory = (address, size) =>
                 {
+                    // 주소 범위를 포함하는 저장 블록을 찾아 해당 구간을 돌려준다.
                     foreach (KeyValuePair<uint, byte[]> entry in Stores)
                     {
                         if (address >= entry.Key && unchecked(address - entry.Key) + size <= (uint)entry.Value.Length)

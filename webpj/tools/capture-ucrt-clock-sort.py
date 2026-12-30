@@ -12,6 +12,7 @@ from pathlib import Path
 
 # C++ Poll의 offset·왕복 시각 double 쌍과 같은 물리 배치다.
 class ClockPair(ctypes.Structure):
+    # C++ 쌍과 같은 배치를 위한 offset·rtt 두 double 필드 선언이다.
     _fields_ = [("offset", ctypes.c_double), ("rtt", ctypes.c_double)]
 
 

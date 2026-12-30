@@ -2,6 +2,7 @@
 #pragma once
 #include "o/SidPool.h"
 #include <functional>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BombActivationHooks, RawBombActivation 형식이 있다.
 namespace netstorm::o {
 // 실제 경제/예약 효과는 같은 Session에 연결하며 도달하지 않은 경계는 요구하지 않는다.
 struct BombActivationHooks {

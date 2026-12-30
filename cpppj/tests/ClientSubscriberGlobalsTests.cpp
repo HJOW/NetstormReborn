@@ -13,6 +13,7 @@
 #include <type_traits>
 #include <utility>
 
+// 이 파일 안에서만 쓰는 도우미다: SubscriberSessionDevices, SubscriberBeginCheckpoint.
 namespace {
 using namespace netstorm::client;
 // 기존 실제 Client 생성자 검사처럼 보호 자산 읽기만 허용한다.
@@ -24,6 +25,7 @@ ClientOptions SubscriberClientOptions() {
 struct SubscriberSessionDevices {
     SoundList names{OriginalEdition::Patch1078}; // Session보다 오래 사는 실제 소리 이름표다.
     std::array<std::uint8_t,4> you{'Y','o','u',0}; // 번역 효과의 NUL 포함 명시 입력이다.
+    // 주어진 Subscriber 전역과 검사용 시각·할당·설정 입력으로 Session 서비스를 만든다.
     RawCampaignSessionServices Make(std::shared_ptr<ClientSubscriberGlobals> owner={}) {
         names.Initialize();RawCampaignSessionServices result;result.subscriberGlobals=std::move(owner);result.soundNames=&names; // 생략시 기존 독립 fallback을 선택한다.
         result.unixSeconds=[] { return 946684800; };

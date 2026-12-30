@@ -70,31 +70,41 @@ try {
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.evaluate(() => window.netstorm.platform.storage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
     await page.goto('netstorm-app://game/index.html?lang=english&aspect=16:9'); await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.locator('canvas').click(); await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
     await clickLabel('Edit'); await page.waitForFunction(() => window.netstorm._mainMenu.dialog?.menu?.items?.some((item) => item.command?.name?.toLowerCase() === 'readfort'));
+    // 편집 목록에서 TEST01을 골랐는지 나타낸다.
     let selected = false;
     for (let index = 0; index < 30 && !selected; index++) { // 실제50행 목록의 다음 단추로 TEST01을 찾는다.
+        // 현재 목록 페이지에서 TEST01 행과 다음 단추의 표시 글자를 읽는다.
         const current = await page.evaluate(() => { const menu = window.netstorm._mainMenu.dialog.menu, text = (item) => item?.fragments.map((part) => String.fromCharCode(...part.bytes)).join(''); return { target: text(menu.items.find((item) => item.command?.name?.toLowerCase() === 'readfort' && item.command.argument.toLowerCase() === 'test01')), next: text(menu.items.find((item) => item.command?.name?.toLowerCase() === 'scrollmaplist' && Number(item.command.argument) > 0)) }; });
         if (current.target) { await clickLabel(current.target); selected = true; } else { assert.ok(current.next); await clickLabel(current.next); }
     }
     assert.equal(selected, true); await page.waitForFunction(() => { const app = window.netstorm; return app._campaignWorld?.session().loaded && app._clientLocal.state().phase[0] === 4; });
+    // 현재 맵의 english 파일 경로가 시험 폴더 안인지 확인하고 편집 전 내용을 저장해 둔다.
     const source = await page.evaluate(() => { const app = window.netstorm; return window.netstormHost.editorFiles.resolve(app._gameData.pathSpec('missionSpec', app._clientFort.current())); }); assert.ok(source.startsWith(dataRoot + path.sep)); const before = fs.readFileSync(source); fs.writeFileSync(path.join(output, 'before.english'), before);
     await openScenario(); await page.screenshot({ path: path.join(output, 'Scenario.png') }); await scenarioRow(commands.Page, 1); await fill(...values[0]); await fill(...values[1]);
     await scenarioRow(commands.Page, 0); await scenarioRow(commands.Page, 12); await fill(...values[2]); await fill(...values[3]); await fill(...values[5]); await fill(...values[6]); await fill(...values[7]); await scenarioRow(commands.Page, 0); await scenarioRow(commands.Page, 3); await fill(...values[4]);
     await scenarioRow(commands.Page, 0); await page.screenshot({ path: path.join(output, 'Changed.png') }); await scenarioRow(commands.Save); await page.waitForFunction(() => window.netstorm._clientGump.lifetimeState().currentDialog === 0);
+    // 저장된 시나리오를 다시 해석해 자금·기술·AI 이름·동맹·본문이 입력값과 같은지 확인한다.
     const saved = fs.readFileSync(source), model = new EditorScenarioModel(ScenarioDocument.fromBytes(saved)); assert.equal(model.player().startingMoney, 9876); assert.equal(model.player().technology.effective, values[1][1]); assert.equal(model.ai(2).fields.get('Name').effective, values[2][1]); assert.equal(model.ai(2).allyMask & 10, 10); assert.equal(model.document().section('A.').replace(/\r\n/gu, '\n'), values[4][1]);
+    // cpppj 검사 도구에 넘길 편집 동작 목록을 파일로 만든다.
     const actions = path.join(output, 'actions.tsv'), native = path.join(output, 'native.tsv'); fs.writeFileSync(actions, [...values.map(([field, value]) => ['apply', field, Buffer.from(value).toString('hex')].join('\t')), 'save\t1\t'].join('\n') + '\n');
+    // cpppj 도구로 같은 편집을 저장해 Electron 저장 바이트와 일치하는지 확인한다.
     execFileSync(oracle, [path.join(output, 'before.english'), native, actions, 'english', '1'], { windowsHide: true, timeout: 30000 }); const expected = fs.readFileSync(native, 'utf8').split(/\r?\n/u).filter((line) => line.startsWith('state\t')).at(-1).split('\t').at(-1); assert.deepEqual(saved, Buffer.from(expected, 'hex'));
     await openScenario(); await scenarioRow(commands.Page, 1); await scenarioRow(commands.Edit, 4); await page.waitForFunction(() => { const app = window.netstorm; return Boolean(app._clientGump.node(app._clientGump.lifetimeState().currentDialog)?.entry); }); await page.screenshot({ path: path.join(output, 'Reopened-money.png') }); await page.keyboard.press('Escape');
+    // 창을 닫은 뒤 파일이 그대로이고 네이티브 입력과 IME 요소가 해제됐는지 확인한다.
     assert.deepEqual(fs.readFileSync(source), saved); const restored = await page.evaluate(() => ({ native: window.netstorm._clientNativeInputEnabled, ime: Boolean(window.netstorm._clientImeElement) })); assert.deepEqual(restored, { native: false, ime: false });
     report.stages.push({ name: 'TEST01', source, beforeSha256: scenarioDigest(before), savedSha256: scenarioDigest(saved), nativeEqual: true, values: values.map(([field]) => field), inputRestored: restored, node: await page.evaluate(() => ({ process: typeof window.process, require: typeof window.require })) });
     // 실제 Game 메뉴로만 전투를 시작하고 새 Guide/Session의 SP·기술·AI 본체/동맹을 읽는다. 상태/완료값은 주입하지 않는다.
     const previous = await page.evaluateHandle(() => window.netstorm._campaignWorld);
     await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
+    // 게임 메뉴를 열어 첫 행(Game) 하위 메뉴를 펼친다.
     const bar = await page.evaluate(() => window.netstorm._campaignProduction.ui.gameMenu().token()), game = await clickMenuRow(bar, 0);
     await page.waitForFunction((token) => { const node = window.netstorm._clientGump.node(token); return node && !node.expanding; }, game);
+    // Game 하위 메뉴에서 Test Battle 행을 찾아 누른다.
     const testRow = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token).indexOf('Test Battle'), game); assert.ok(testRow >= 0); await clickMenuRow(game, testRow);
     await page.waitForFunction(() => { const app = window.netstorm; return app._clientGuide.current()?.runtime.mode64 === 1 && !app._clientGameplay.world.editor && app._campaignWorld?.session().loaded && app._clientLocal.state().phase[0] === 14; });
     assert.equal(await page.evaluate((old) => window.netstorm._campaignWorld !== old, previous), true); await previous.dispose(); await page.screenshot({ path: path.join(output, 'Test-Battle-Briefing.png') });
     await clickLabel('Go!'); await page.waitForFunction(() => window.netstorm._clientGuide.current()?.runtime.state.sequence === 4 && !window.netstorm._mainMenu.dialog);
+    // 섬을 배치한 뒤의 World 객체를 종류별로 세어 관측한다.
     const observed = await page.evaluate(() => {
         const app = window.netstorm, session = app._campaignWorld.session(), script = app._clientGuide.current().script, token = session.participation().brain(2), raw = session.aiMemory().bytes(token), view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength), players = session.playerRecords(), records = new DataView(players.buffer, players.byteOffset, players.byteLength);
         // 실제600BYTE 설정을 복사한 AI 본체의 문자열·수치와 Player 방향 동맹표를 관측한다.
@@ -104,6 +114,7 @@ try {
     });
     assert.equal(observed.initialMoney, 9876); assert.equal(observed.money, 9876); assert.deepEqual(observed.playerTechnology, [['sunWalker', true], ['windBattery', true], ['sunCannon', false]]);
     assert.ok(observed.ai.token); assert.deepEqual(observed.ai.nameBytes, Array.from(displayTextCodec.encode(values[2][1]))); assert.equal(observed.ai.technology, values[6][1]); assert.equal(observed.ai.startingMoney, 3210); assert.equal(observed.ai.timeBetweenMoves, 99); assert.equal(observed.ai.allyMask & 14, 14);
+    // 전투가 90프레임 진행해도 시나리오 파일이 바뀌지 않는지 보고 결과와 화면을 남긴다.
     const first = observed.frame; await page.waitForFunction((first) => window.netstorm._gameClock.time().number >= first + 90, first); assert.deepEqual(fs.readFileSync(source), saved); report.stages.push({ name: 'TestBattleEditedValues', ...observed, naturalFrames: 90 }); await page.screenshot({ path: path.join(output, 'Test-Battle-Started.png') });
     assert.deepEqual(report.errors, []); assert.deepEqual(report.consoleErrors, []); assert.deepEqual(report.requests.filter((url) => /^https?:/iu.test(url)), []); console.log(JSON.stringify(report.stages));
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; if (page && !page.isClosed()) await page.screenshot({ path: path.join(output, 'failure.png') }).catch(() => {}); console.error(report.failure); }

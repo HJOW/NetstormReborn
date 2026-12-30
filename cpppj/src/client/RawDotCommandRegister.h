@@ -4,6 +4,7 @@
 #include <functional>
 #include <span>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DotCommandRegisterHooks 형식이 있다.
 namespace netstorm::client {
 inline constexpr std::uint32_t kDotCommandStateBytes=0xa08; // 이름2048/함수256/표시260/count4BYTE의 원문 인접 물리 폭이다.
 inline constexpr std::uint32_t kDotCommandNamesToken=0x00531b30; // 실제 host 포인터가 아닌 원문 이름표의 주소 식별자다.

@@ -6,6 +6,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CreateBytes, CreateName.
 namespace {
 constexpr std::uint32_t kNodes=0x12100100,kBuffers=0x12200100,kLarge=0x12210000; // 최초 관측의 불투명 포인터이며 호스트 주소로 사용하지 않는다.
 constexpr std::size_t kNodeStart=56,kNodeStride=76,kBufferStart=436,kBufferStride=80,kLargeStart=916,kNamesStart=17316; // 전체17380BYTE에 있는 실제 자료의 위치다.

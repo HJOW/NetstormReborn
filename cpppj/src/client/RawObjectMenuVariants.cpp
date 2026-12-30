@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawObjectMenuVariants 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 // 보호 PE의 실제 초기 명령 DWORD이며 호스트 함수 주소가 아니다.
 constexpr std::array<std::pair<std::uint32_t,std::uint32_t>,9> kCommands{{

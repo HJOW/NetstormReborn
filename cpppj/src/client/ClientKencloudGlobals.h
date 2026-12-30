@@ -11,6 +11,7 @@ namespace netstorm::o { class BaseFileSystem;class ConfigInterface; } // 실제 
 namespace netstorm::client { // 구름 계산은 기존 원문 본체를 사용하고 메모리/파일/설정만 연결한다.
 class Renderer; // 존재 토큰과 같은 실제 객체의 수명을 연결하며 소유하지 않는다.
 class Screen; // 실제 현재 clip/잠금/DIB 장치를 표시 부모가 동기로 빌린다.
+// 구름 효과의 전역, 주소 공간, 팔레트 이름을 화면과 세션보다 오래 소유한다.
 class ClientKencloudGlobals {
 public:
     enum class Option:std::size_t { Cloudiness,Speed,Fury,Spacer,Recenter,SeedCount,LowColor,HighColor }; // 원문의 현재 여덟 DWORD를 순서대로 식별한다.

@@ -4,9 +4,11 @@ import {SECTION_NAMES} from '../../webpj/www/assets/fort.js';
 import {NativeFortNotify} from '../src/network/native-fort-notify.js';
 // 물리 DWORD의 낮은 BYTE부터 입력하거나 읽는다.
 const put=(bytes,at,value)=>new DataView(bytes.buffer,bytes.byteOffset+at,4).setUint32(0,value,true);
+// 지정 위치의 little endian DWORD 하나를 읽는다.
 const read=(bytes,at)=>new DataView(bytes.buffer,bytes.byteOffset+at,4).getUint32(0,true);
 // 원문 파일명은 UTF-8 BYTE 문자열이고 출력은 전체 BYTE를 보존한다.
 const raw=(name)=>Buffer.from(name,'utf8').toString('latin1');
+// 바이트 배열을 16진 문자열로 바꾸며 비어 있으면 '-'를 돌려준다.
 const hex=(bytes)=>bytes.length?Buffer.from(bytes).toString('hex'):'-';
 // 현재 입력과 외부 callback 변화만 설치하며 통지/이미지/저장 본문은 제품을 실행한다.
 export function nativeFortNotifyCase(name) {

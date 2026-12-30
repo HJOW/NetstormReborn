@@ -17,8 +17,11 @@ const FIELD_NAMES = ['vtable', 'flags', 'command', 'secondaryDepth', 'scale', 'b
 const MUTATION_NAMES = ['vtable', 'flags', 'kind', 'depth', 'scale', 'bw', 'bh', 'width', 'height', 'x', 'y', 'count', 'body', 'update', 'rw', 'rh', 'columns', 'aux', 'timeLo', 'timeHi', 'timeout', 'timeoutArg', 'exit', 'exitArg'];
 // 동일 비트의 float32/float64를 산술 변환 없이 읽고 쓰는 검사 도구다.
 function fromFloatBits(value) { const view = new DataView(new ArrayBuffer(4)); view.setUint32(0, value, true); return view.getFloat32(0, true); }
+// float 값의 32비트 패턴을 돌려준다.
 function floatBits(value) { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); }
+// 64비트 패턴을 double 값으로 해석한다.
 function fromDoubleBits(value) { const view = new DataView(new ArrayBuffer(8)); view.setBigUint64(0, BigInt(value), true); return view.getFloat64(0, true); }
+// double 값의 64비트 패턴을 BigInt로 돌려준다.
 function doubleBits(value) { const view = new DataView(new ArrayBuffer(8)); view.setFloat64(0, value, true); return view.getBigUint64(0, true); }
 // 명시DWORD입력을 같은 노드에 적용하며 출력 기대값은 읽지 않는다.
 function setFields(node, values) {
@@ -35,7 +38,9 @@ function fields(node) {
 function fnv(bytes) { let hash = 14695981039346656037n; for (const byte of bytes) hash = BigInt.asUintN(64, (hash ^ BigInt(byte)) * 1099511628211n); return hash.toString(); }
 // 실제DWORD목록과 바이트문자열의 직렬화다.
 const numbers = (value) => value.split(':').map(Number);
+// 값 배열을 콜론으로 이어 쓴다.
 const pack = (values) => values.join(':');
+// latin1 문자열을 16진 표기로 바꾼다.
 const hex = (value) => Buffer.from(value, 'latin1').toString('hex');
 
 // cpppj HtmlWindowGumpTests와 같은 명시 하위 장치/중단/재진입 변이를 제공한다.

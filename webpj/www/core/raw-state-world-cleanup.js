@@ -55,10 +55,12 @@ const DEADLINE_SECONDS = 10.0;
 
 // 실수 비트 변환용 공유 뷰이다. (2026-11-10 WB04-E228)
 const floatView = new DataView(new ArrayBuffer(8));
+// 32비트 비트 패턴을 단정도 float 값으로 해석한다.
 function floatFromBits(bits) {
     floatView.setUint32(0, bits >>> 0, true);
     return floatView.getFloat32(0, true);
 }
+// double 값을 64비트 비트 패턴(BigInt)으로 바꾼다.
 function doubleBits(value) {
     floatView.setFloat64(0, value, true);
     return floatView.getBigUint64(0, true);

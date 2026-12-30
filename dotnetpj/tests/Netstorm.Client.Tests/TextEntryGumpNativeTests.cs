@@ -146,6 +146,7 @@ public sealed class TextEntryGumpNativeTests
         {
             SetFields(row[2].Split(':').Select(U).ToArray()); uint[] a = row[3].Split(':').Select(U).ToArray(); Assert.Equal(10, a.Length); State.Vtable = a[0]; State.Offsets = a[1]; State.OffsetCapacity = unchecked((int)a[2]); State.LineCount = unchecked((int)a[3]); State.Dirty = a[4]; State.SelectionBegin = unchecked((int)a[5]); State.SelectionEnd = unchecked((int)a[6]); State.Length = unchecked((int)a[7]); State.Capacity = unchecked((int)a[8]); State.Data = a[9];
             // 기존 입력의 전체 물리 바이트만 설치하고 기대 관측은 사용하지 않는다.
+            // 입력 행의 물리 메모리 블록을 설치한다.
             if (row[4] != "-") foreach (string item in row[4].Split(';')) { string[] p = item.Split(':'); Blocks.Add(U(p[0]), new() { Nominal = U(p[1]), Live = U(p[2]), Bytes = Convert.FromHexString(p[3]) }); }
             _next = (uint)Blocks.Count; _fill = (byte)U(row[12]); Text = [.. Convert.FromHexString(row[6]), 0]; _excluded = [.. Convert.FromHexString(row[7]), 0]; _clipboard = Convert.FromHexString(row[8]); _times = row[9].Split(':').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray(); _completion = row[10] == "~" ? null : Convert.FromHexString(row[10]); _recipient = row[11] == "1";
             // 각 Slider의 명시 입력 초기 상태.부모/트리는 이 fixture 장치 범위 밖이다.

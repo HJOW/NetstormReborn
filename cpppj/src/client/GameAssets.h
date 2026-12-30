@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 TypeAsset, GameAssets 형식이 있다.
 namespace netstorm::client {
 // 타입 정의와 그 타입이 사용하는 셰이프 블록이다.
 struct TypeAsset {
@@ -27,6 +28,7 @@ public:
     // 팔레트 경로는 설정(`GamePalSpec`에 `battlePal` 등을 넣은 값)으로 계산해 넘길 수 있다.
     using TypeDefinitionRead=std::function<o::RiftTypeDefinition(std::string_view)>; // 실제 Native만 명시하는 동기 TYPE 로더이며 기본값은 기존 snapshot Parse다.
     using ShapeDatabaseRead=std::function<ShapeDatabase()>; // 실제 Native만 같은 map/view 수명을 인계하며 CLI/CD 기본값은 기존 값형 reader다.
+    // 원본 파일 시스템과 판본에 맞춰 타입·모양·팔레트 자산을 적재한다.
     GameAssets(const o::BaseFileSystem& files, o::OriginalEdition edition,
         std::string_view palettePath = kDefaultPalettePath,TypeDefinitionRead readType={},ShapeDatabaseRead readShapes={});
     // 원본 로딩 순서를 보존한 자산 목록.

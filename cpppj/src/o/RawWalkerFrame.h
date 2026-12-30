@@ -3,6 +3,7 @@
 #include "o/RawPathRuntime.h"
 #include <memory>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 WalkerFrameHooks 형식이 있다.
 namespace netstorm::o {
 // Step/지면/도착/공간의 기존 실제 몸체를 호출하는 경계다.
 struct WalkerFrameHooks {

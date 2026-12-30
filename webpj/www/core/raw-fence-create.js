@@ -31,6 +31,7 @@ function need(callback) {
 
 // 원본 지정 폭의 비정렬 필드만 쓴다(낮은 바이트부터). (2026-11-08 WB04-E83)
 function put(raw, offset, value, width = 4) {
+    // value 를 낮은 바이트부터 width 개 나눠 raw 에 저장한다.
     for (let index = 0; index < width; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -50,12 +51,14 @@ function markerStep(points) {
 
 // 모든 외부 좌표는 실제 Pop 계약과 같은 유한 입력이어야 한다. (2026-11-08 WB04-E83)
 function requireFinite(points) {
+    // 모든 좌표가 유한한 수인지 확인하고 아니면 오류를 낸다.
     for (const coordinate of points) if (!Number.isFinite(coordinate)) throw new RangeError('펜스 생성의 비유한 좌표');
 }
 
 // 보드 안쪽 [1, 255] 로 들어오는 corner 를 clamp 한다. (2026-11-08 WB04-E83)
 const clamp = (value) => (value < 1 ? 1 : 255 < value ? 255 : value);
 
+// 바리케이드 내부 표식(fencemark)을 생성하는 클래스이다.
 export class RawFenceMarkerCreate {
     // 같은 PATCH 풀·현재 중심 조회(RawGunTarget)·현재 fencemark 타입 getter·실제 생성/표시 소비자이다.
     #pool;
@@ -120,6 +123,7 @@ export class RawFenceMarkerCreate {
     }
 }
 
+// 바리케이드의 포스 필드 화면 객체를 생성하는 클래스이다.
 export class RawFenceShieldCreate {
     // 생성 포스 필드의 현재 extra/TYPE/프레임을 읽는 풀, 현재 TYPE 의 J/K 첫 프레임 표(188), 현재 fenceShield 타입 getter, 실제 생성/소유자/Pop 소비자이다.
     #pool;

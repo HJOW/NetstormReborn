@@ -12,6 +12,7 @@ const row = (type, description, id = 0) => ({ type, description, id, available: 
 const flagsOf = (...values) => values.map((flags2) => ({ flags2 }));
 
 test('compare 우선 분류: 우선 비트가 한쪽에만 있으면 즉시 결정하고(앞쪽만 -1, 뒤쪽만 1) 앞선 비트가 뒤 비트보다 우선하며 둘 다 있으면 설명으로 간다', () => {
+    // 우선 비트가 한쪽에만 있으면 설명과 관계없이 순서가 정해지는지 확인한다.
     for (const bit of BITS) {
         const types = flagsOf(bit, 0); assert.equal(compareKnowledgeRecords(row(0, 'zzz'), row(1, 'aaa'), types), -1, bit.toString(16)); assert.equal(compareKnowledgeRecords(row(1, 'aaa'), row(0, 'zzz'), types), 1, bit.toString(16));
     }
@@ -57,10 +58,12 @@ test('정렬 큰 구간: 9개 동률은 분할 뒤 그대로이고(손 모의 �
 
 test('정렬 성질: 임의 길이/동률 입력의 결과는 비교 기준 오름차순이고 같은 항목의 순열이며 항목 객체를 복사하지 않는다', () => {
     const types = flagsOf(0, 0x800, 0x8000000, 0x20000); let seed = 12345; const random = () => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return seed / 2 ** 32; };
+    // 여러 길이의 입력으로 정렬 결과가 순열이며 오름차순이고 결정적인지 확인한다.
     for (const size of [0, 1, 2, 7, 8, 9, 10, 16, 17, 31, 64, 129, 400]) {
         const entries = Array.from({ length: size }, (_, index) => row(Math.floor(random() * 4), ['Ann', 'ann', 'Bob', 'Cat', 'cat', 'zed', 'A', ''][Math.floor(random() * 8)], index));
         const before = [...entries]; sortKnowledgeRecords(entries, types);
         assert.deepEqual(entries.map((entry) => entry.id).sort((a, b) => a - b), before.map((entry) => entry.id).sort((a, b) => a - b), `permutation ${size}`); entries.forEach((entry) => assert.ok(before.includes(entry)));
+        // 이웃한 두 항목마다 비교 결과가 오름차순인지 확인한다.
         for (let index = 1; index < entries.length; index += 1) assert.ok(compareKnowledgeRecords(entries[index - 1], entries[index], types) <= 0, `order ${size}@${index}`);
         const again = [...before]; sortKnowledgeRecords(again, types); assert.deepEqual(again.map((entry) => entry.id), entries.map((entry) => entry.id), `deterministic ${size}`); // 같은 입력은 같은 결과(동률 순서 포함)다.
     }
@@ -73,23 +76,32 @@ test('정렬 오류: TYPE 범위 오류는 비교 시점에 RangeError 로 전�
 // 독립 기준: MS CRT qsort 를 인덱스 형태의 재귀로 다시 쓴 기준 구현이다(작은 구간 선택 정렬·중앙 피벗 3점 정렬·동률 제거·두 부분 재귀). 구간 처리 순서는 결과 배열에 영향이 없다.
 function crtReference(entries, types) {
     const compare = (a, b) => compareKnowledgeRecords(entries[a], entries[b], types); const swap = (a, b) => { if (a !== b) [entries[a], entries[b]] = [entries[b], entries[a]]; };
+    // CRT qsort의 분할 방식을 따라 구간을 정렬하는 기준 구현의 재귀 함수이다.
     const recurse = (lowStart, high) => {
         let low = lowStart;
+        // 큰 쪽 구간은 반복으로 이어 처리하고 작은 쪽은 재귀한다.
         for (;;) {
             const size = high - low + 1;
+            // 8개 이하 구간은 가장 큰 항목을 뒤로 보내는 선택 정렬로 마친다.
             if (size <= 8) { let top = high; while (top > low) { let maximum = low; for (let p = low + 1; p <= top; p += 1) if (compare(p, maximum) > 0) maximum = p; swap(maximum, top); top -= 1; } return; }
             let middle = low + Math.floor(size / 2);
             if (compare(low, middle) > 0) swap(low, middle); if (compare(low, high) > 0) swap(low, high); if (compare(middle, high) > 0) swap(middle, high);
             let loval = low; let hival = high;
+            // 좌우에서 중간값을 기준으로 항목을 찾아 맞바꾸는 분할 반복이다.
             for (;;) {
+                // 왼쪽 커서를 중간 앞에서 중간값보다 큰 항목까지 전진시킨다.
                 if (middle > loval) { do { loval += 1; } while (loval < middle && compare(loval, middle) <= 0); }
+                // 중간을 지난 뒤에도 중간값보다 큰 항목까지 왼쪽 커서를 전진시킨다.
                 if (middle <= loval) { do { loval += 1; } while (loval <= high && compare(loval, middle) <= 0); }
+                // 오른쪽 커서를 중간값 이하인 항목까지 뒤로 옮긴다.
                 do { hival -= 1; } while (hival > middle && compare(hival, middle) > 0);
                 if (hival < loval) break;
                 swap(loval, hival); if (middle === hival) middle = loval;
             }
             hival += 1;
+            // 중간값과 같은 항목을 건너뛰어 왼쪽 구간의 끝을 줄인다.
             if (middle < hival) { do { hival -= 1; } while (hival > middle && compare(hival, middle) === 0); }
+            // 중간 아래에서도 같은 값을 건너뛰어 왼쪽 구간의 끝을 정한다.
             if (middle >= hival) { do { hival -= 1; } while (hival > low && compare(hival, middle) === 0); }
             if (low < hival) recurse(low, hival);
             if (loval < high) low = loval; else return;
@@ -100,6 +112,7 @@ function crtReference(entries, types) {
 
 test('정렬 기준 대조: 동률이 많은 임의 입력에서 구현 결과(동률 순서 포함)가 독립 기준 구현과 항목마다 같다', () => {
     const types = flagsOf(0, 0x800, 0x20000); let seed = 987654321; const random = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 2 ** 32; };
+    // 동률이 많은 임의 입력 600번을 구현과 기준 구현에 넣어 순서까지 비교한다.
     for (let trial = 0; trial < 600; trial += 1) {
         const size = Math.floor(random() * 120); const kinds = 1 + Math.floor(random() * 6);
         const entries = Array.from({ length: size }, (_, index) => row(Math.floor(random() * 3), String.fromCharCode(65 + Math.floor(random() * kinds)), index));

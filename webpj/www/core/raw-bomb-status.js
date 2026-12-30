@@ -42,9 +42,13 @@ function read(raw, offset, width = 4) {
 
 // 상태 주문 실행기이다. 사용: new RawBombStatus(pool, types, state, { refresh, unpop, repop, fence, flare }). state = { altar, outpost, priest, fence, flare, alliances }. (2026-11-08 WB04-E53)
 export class RawBombStatus {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // PATCH 풀/188TYPE 와 현재 전역의 수명을 빌린다. (2026-11-08 WB04-E53)

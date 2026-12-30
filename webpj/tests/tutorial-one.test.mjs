@@ -21,12 +21,14 @@ const inputCount = (index, kind) => Math.imul(index + 1, 0x1020304 + kind * 17) 
 // 같은 실제 표의 전체 1024 BYTE 를 원본 fixture 와 비교할 문자열로 만든다. (2026-11-10 WB04-E237)
 function tableHex(table) {
     const bytes = new Uint8Array(table.length * 4);
+    // 표의 각 값을 4바이트씩 직렬화한다.
     for (let index = 0; index < table.length; index += 1) put(bytes, index * 4, table[index], 4);
     return Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('');
 }
 // fixture 의 원본 float32 바이트(8 hex)를 반올림하지 않고 읽는다. (2026-11-10 WB04-E237)
 function inputFloat(text) {
     const view = new DataView(new ArrayBuffer(4));
+    // 8자리 16진 문자열의 4바이트를 버퍼에 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, parseInt(text.slice(index * 2, index * 2 + 2), 16));
     return view.getFloat32(0, true);
 }
@@ -36,6 +38,7 @@ const int32 = (text) => Number(BigInt.asIntN(32, BigInt(text)));
 const typeTable = () => Array.from({ length: 188 }, (_, index) => ({ flags2: (1 << (index % 6)) >>> 0 }));
 // 장부의 세 표와 허용 표를 독립 입력값으로 채운다. (2026-11-10 WB04-E237)
 function fillTables(storage, restrictions) {
+    // 세 집계 표와 허용 표의 256칸을 독립 입력 값으로 채운다.
     for (let index = 0; index < 256; index += 1) {
         storage.localCounts[index] = inputCount(index, 0);
         storage.localSecondaryCounts[index] = inputCount(index, 1);
@@ -46,6 +49,7 @@ function fillTables(storage, restrictions) {
 
 test('Totalmade: 원본 10.78 52행(허용 표·집계 표 여덟 연산)의 반환값·진단 횟수·네 표 전체가 모두 같다', { skip: !rows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // Totalmade 관측 행마다 장부를 구성해 연산 결과를 원본과 대조한다.
     for (const row of totals) {
         assert.equal(row.length, 11);
         const state = new SquidPostPopState();
@@ -84,6 +88,7 @@ test('Totalmade: 원본 10.78 52행(허용 표·집계 표 여덟 연산)의 반
 
 test('Totalmade: 실제 reset 행을 세션 없는 helper 와 공유 장부 두 경로에 각각 재생해도 같고 제어/목록/미사용 독립 배열은 건드리지 않는다', { skip: !rows && '원본 fixture 없음' }, () => {
     let resets = 0;
+    // 관측 행 중 reset 연산(종류 3)만 골라 두 경로에서 재생한다.
     for (const row of totals) {
         if (Number(row[2]) !== 3) continue;
         const input = new RawTotalMadeStorage();
@@ -125,6 +130,7 @@ test('Totalmade: 실제 reset 행을 세션 없는 helper 와 공유 장부 두 
 
 test('Early1 단계 판정기: 원본 10.78 266행의 단락 평가·반환·다중 Graph·SP 포함 경계·NaN 과 호출 순서가 모두 같다', { skip: !rows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // Early1 관측 266행마다 상태를 구성해 판정 결과와 호출 순서를 대조한다.
     for (const row of stages) {
         assert.equal(row.length, 9);
         const state = { stage: Number(BigInt.asIntN(32, BigInt(row[1]))), localPlayer: 1, battleShown: Number(row[4]), homeCommand: 0x730000, reclaimCommand: 0x123456 };
@@ -253,6 +259,7 @@ test('Totalmade·Early1 계약: 허용 표 쓰기 범위·잘못된 타입 진�
     const hooks = { builtForGenus: () => 0, graphFor: () => 0, money: () => 0, advance: () => {}, spawnGeysers: () => {} };
     const stateOne = { stage: 0x44, localPlayer: 9, battleShown: 0, homeCommand: 0, reclaimCommand: 0 };
     assert.throws(() => new RawTutorialOne(stateOne, new Uint8Array(10), geysers, hooks), TypeError);
+    // 훅을 하나씩 빼면 RawTutorialOne 생성이 TypeError 인지 확인한다.
     for (const name of Object.keys(hooks)) assert.throws(() => new RawTutorialOne(stateOne, new Uint8Array(9 * 0xb4), geysers, { ...hooks, [name]: undefined }), TypeError, name);
     assert.throws(() => new RawTutorialOne(stateOne, new Uint8Array(9 * 0xb4), geysers, hooks).handle(0), RangeError);
 });

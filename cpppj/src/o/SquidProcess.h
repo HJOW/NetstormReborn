@@ -9,6 +9,7 @@
 #include <memory>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidProcess, RegularProcess, SquidProcessState 등 형식이 있다.
 namespace netstorm::o {
 struct RawSquidTransmissionState; // ProcessForm이 현재 Client의 수신 허용/공유 Regular 헤더를 빌린다.
 class SquidProcessHost;
@@ -19,10 +20,13 @@ class SquidProcess : public BaseProcess {
 public:
     // 부모의 종속 체인에 들어 있는 form과 부착 대상 객체다. 부착 전에는 0이다.
     Sid Form() const;
+    // Form이 부착된 대상 객체의 SID를 돌려준다.
     Sid Parent() const;
     // form 삭제 직전(vtable +0xc), 부모 삭제 중(vtable +0x10), 부착 직후(vtable +0x14)의 가상 통지다. 원본 base는 빈 함수다.
     virtual void OnFormDestroy(std::uint32_t flags);
+    // 부모 객체가 삭제되는 중에 불리는 가상 통지이다.
     virtual void OnParentDying(Sid parent);
+    // Form이 부착된 직후에 불리는 가상 통지이다.
     virtual void OnAttached();
     // ProcessForm 가상34가 같은 Kernel 객체의 실제 내장 notify1c에 전달하는 event/info/value다.
     // 복원하지 않은 파생 통지는 선택 시 예외로 거부한다.
@@ -54,8 +58,11 @@ public:
     void RunFrame() override;
     // 원본 +0x18 이벤트 번호, +0x1c payload(재예약 뒤에는 직전 반환값), +0x20 호출 횟수, +0x10 다음 실행 시각이다.
     std::uint32_t Event() const;
+    // Regular 이벤트의 현재 payload 값을 돌려준다. 재예약 뒤에는 직전 반환값이다.
     float Payload() const;
+    // Regular 이벤트가 지금까지 호출된 횟수를 돌려준다.
     std::uint32_t Count() const;
+    // Regular 이벤트의 다음 실행 시각을 돌려준다.
     double Time() const;
     // Dude task 변경의 event/count0/다음double시각 직접쓰기를 같은 기존 Regular 객체에 적용한다.
     void ResetTask(std::uint32_t event,double time);
@@ -196,6 +203,7 @@ public:
     SquidDestroyHooks Hooks();
     // 판본의 프로세스 타입 번호 범위 끝(패치 63, CD 62)과 form의 실제 가상 표 기록값이다.
     std::uint32_t ProcessTypeEnd() const;
+    // form의 판본별 실제 가상 표 기록값을 돌려준다.
     std::uint32_t FormVtable() const;
     std::uint32_t AnimationProcessType(bool fire) const { return fire ? state_.FireAnimationType() : state_.RotateAnimationType(); } // 실제 공장들이 같은 장기35/36을 각 부착 위치에서 조회한다.
 private:
@@ -215,6 +223,7 @@ private:
     void FormParentDying(Sid form,Sid parent);
     // Regular 실행 몸체. 판본별 abstract 처리와 처리기 반환값 분기를 구별한다.
     void RunRegular(RegularProcess& process);
+    // 부모에 붙은 Regular 프로세스 중 match 조건에 맞는 것을 찾아 돌려준다.
     template<class Predicate> RegularProcess* Find(Sid parent,Predicate match) const;
     std::shared_ptr<ProcessHostRuntimeBindings> Runtime() const; // 실제 선택된 현재 World 대여를 요구한다.
     RawSquidDestroy& Destroy() const; // 소비 위치마다 현재 공통 삭제 몸체를 조회한다.

@@ -30,6 +30,7 @@ function read(bytes, offset) {
 
 // 원본 DWORD 의 낮은 바이트부터 쓴다(현재 필드 밖의 표식 바이트는 보존). (2026-11-08 WB04-E4)
 function put(bytes, offset, value) {
+    // value 의 4바이트를 낮은 자리부터 써 뒤쪽 표식 바이트를 보존한다.
     for (let index = 0; index < 4; index += 1) bytes[offset + index] = (value >>> (8 * index)) & 0xff;
 }
 
@@ -37,6 +38,7 @@ function put(bytes, offset, value) {
 function text(bytes, offset, capacity) {
     if (offset + capacity > bytes.length) throw new RangeError('Player 식별자 문자열 범위 오류');
     let end = offset;
+    // 용량 안에서 NUL 종료 위치를 찾는다.
     while (end < offset + capacity && bytes[end] !== 0) end += 1;
     if (end === offset + capacity) throw new RangeError('Player 식별자 NUL 없는 문자열');
     return String.fromCharCode(...bytes.subarray(offset, end));
@@ -47,6 +49,7 @@ function setName(record, name) {
     const nul = name.indexOf('\0');
     const value = nul < 0 ? name : name.slice(0, nul);
     if (value.length > NAME_BYTES) throw new RangeError('Player 식별자 40바이트 이름 초과');
+    // 이름 문자를 Player 기록의 이름 칸에 1바이트씩 복사한다.
     for (let index = 0; index < value.length; index += 1) record[NAME + index] = value.charCodeAt(index) & 0xff;
     record[NAME + value.length] = 0;
 }
@@ -55,6 +58,7 @@ function setName(record, name) {
 function equal(first, second) {
     if (first.length !== second.length) return false;
     const fold = (code) => (code >= 65 && code <= 90 ? code + 32 : code);
+    // ASCII 대소문자를 무시하고 두 문자열을 한 글자씩 비교한다.
     for (let index = 0; index < first.length; index += 1) if (fold(first.charCodeAt(index)) !== fold(second.charCodeAt(index))) return false;
     return true;
 }
@@ -63,9 +67,13 @@ function equal(first, second) {
 // players 는 9×180 BYTE, meta 는 40×460 BYTE(미연결이면 빈 배열이며 metamap 모드 진입 시 거부), chat 은 100×48 BYTE 이다.
 // 사용: const identity = new RawPlayerIdentity(players, meta, chat, reads); identity.nameForOwner(2). (2026-11-08 WB04-E4)
 export class RawPlayerIdentity {
+    // AI 를 붙일 대상 플레이어 기록 저장소이다.
     #players;
+    // Player 식별에 쓰는 메타 기록(subscriber·주소·이름) 저장소이다.
     #meta;
+    // Player 검색에 함께 쓰는 채팅 기록 저장소이다.
     #chat;
+    // 지갑 조회에 쓰는 읽기 전용 접근 묶음이다.
     #reads;
 
     // 저장소 크기는 생성 시 확인하고 실제 레코드 검색/효과는 호출 때 실행한다.
@@ -201,5 +209,6 @@ export class RawPlayerIdentity {
         return records;
     }
 
+    // 현재 전역 값을 읽는 조회 함수 묶음을 돌려준다.
     get currentInputs() { return this.#reads; }
 }

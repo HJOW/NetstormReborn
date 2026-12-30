@@ -1,5 +1,6 @@
 using System.Diagnostics;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostFixedTime, HostTimeSource 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>고정 시각 모드의 설정이다. 프레임 밀리초가 0이면 꺼진 상태다.

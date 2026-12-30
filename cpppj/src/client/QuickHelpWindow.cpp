@@ -5,7 +5,9 @@
 #include <cmath>
 #include <new>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 QuickHelpWindow 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, CText, Truncate 등.
 namespace {
 // 선택한 실제 하위 몸체가 없으면 빈 성공으로 숨기지 않는다.
 template<class F> const F& Need(const F& effect) { if (!effect) throw std::logic_error("Quick Help 전용 창 실제 효과 누락");return effect; }

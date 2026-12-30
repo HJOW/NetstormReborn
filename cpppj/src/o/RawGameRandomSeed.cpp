@@ -2,7 +2,9 @@
 #include "o/RawGameRandomSeed.h"
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawGameRandomSeed 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kFixedSeed, kWarmup.
 namespace {
 // 원본 고정 시드와 실제 MSVC CRT의 상태 대입 상수다.
 constexpr std::uint32_t kFixedSeed=0x38d535,kCrtMultiplier=0x343fd,kCrtIncrement=0x269ec3;

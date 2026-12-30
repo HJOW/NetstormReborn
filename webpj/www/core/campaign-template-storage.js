@@ -43,6 +43,7 @@ function read(bytes, at) {
 
 // 지정 DWORD 의 네 BYTE 에만 쓴다(인접 필드 보존). (2026-11-12 WB04-E345)
 function put(bytes, at, value) {
+    // 값을 리틀 엔디언 네 바이트로 나누어 쓴다.
     for (let index = 0; index < 4; index += 1) bytes[at + index] = (value >>> (index * 8)) & 255;
 }
 
@@ -949,10 +950,12 @@ export class CampaignTemplateStorage {
 
     // 현재 중첩 로딩 깊이는 같은 직렬화 전역에 직접 읽고 쓴다.
     get loadingDepth() { return this.#serializationGlobals.loadingDepth; }
+    // 직렬화 전역의 로딩 중첩 깊이를 바꾼다.
     set loadingDepth(value) { this.#serializationGlobals.loadingDepth = value; }
 
     // 같은 DWORD 의 현재 값이다. 조회/Storage 생성자에서 공유값을 재초기화하지 않는다. (2026-11-12 WB04-E345)
     get serializationVersion() { return this.#serializationGlobals.version; }
+    // 직렬화 전역의 버전 DWORD를 바꾼다.
     set serializationVersion(value) { this.#serializationGlobals.version = value; }
 
     // 실제 Client level29 로그 장치를 빌린다. 지역 송신 이미지의 덤프가 같은 공유 formatter/FILE/Chat 을 쓴다. (2026-11-12 WB04-E345)

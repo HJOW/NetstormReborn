@@ -3,6 +3,7 @@ using System.Globalization;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawGameClockTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 게임 시계를 검증하는 테스트 클래스다. 2026-11-07 F2d 게임 시계 이식에서 추가됐다.
@@ -158,8 +159,10 @@ public sealed class RawGameClockTests
     [Fact]
     public void ResetPreservesWrappedOriginAndNonzeroFrameHistory()
     {
+        // DWORD 되감김이 일어나도록 고른 시계 시작 값(ms)이다.
         const uint origin = 0xfffffe00u;
         var clock = new GameClock(origin);
+        // 시작 값에 경과 시간을 더한 tick 값을 돌려준다.
         uint At(uint elapsed) => unchecked(origin + elapsed);
         FrameTime first = clock.Capture(At(1000u));
         Assert.Equal(1.0, first.Game);
@@ -194,6 +197,7 @@ public sealed class RawGameClockTests
     [Fact]
     public void EpochBaseSecondsShiftWallAndGameBeforeDwordWrap()
     {
+        // epoch 기준 초, 시작 tick, 현재 tick이다.
         const uint epoch = 0x32c85780u, origin = 1000u, now = 2000u;
         uint expected = unchecked((now - origin) + epoch * 1000U);
         double seconds = (double)(expected / 1000u) + (double)(expected % 1000u) * 0.001;

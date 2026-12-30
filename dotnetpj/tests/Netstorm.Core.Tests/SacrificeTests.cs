@@ -3,6 +3,7 @@ using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 SacrificeTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>수송 사제 포획·제단 의식·구출 이벤트의 시간과 결정론을 검사한다.</summary>
@@ -250,6 +251,7 @@ public sealed class SacrificeTests
         GameEntity carrier = Entity(session, ObjectKind.Transport, 1);
         GameEntity altar = Entity(session, ObjectKind.Altar, 1);
         session.Submit(new CapturePriestCommand(1, carrier.Id, captive.Id, altar.Id));
+        // 의식이 시작될 때까지 최대 90초 분량의 틱을 진행한다.
         for (int tick = 0; tick < session.TicksPerSecond * 90 && session.Rituals.Count == 0; tick++)
         {
             session.RunTicks(1);
@@ -572,10 +574,12 @@ public sealed class SacrificeTests
             // 축 제한 없는 적 궁수를 의식 사제(66,30) 바로 동쪽에 둔다 (의식 사제 기절 검사용)
             objects.Add(Object(types, "sunarcher", 2, 70, 30));
         }
+        // X 좌표 50을 경계로 영토 번호를 돌려준다.
         int? TerritoryAt(int x, int _) => x < 50 ? 2 : 1;
         // 미션 동맹은 원본 순서대로(사제가 있는 AI 소유자의 방향별 행) 구성하고 맵과 세션이 같은 표를 읽게 한다.
         PlayerParticipation? participation = mission == null ? null : MissionParticipation.Create(mission, 1, objects
             .Where(o => ObjectKinds.Of(o.Object.Type) == ObjectKind.Priest).Select(o => o.Object.LoadOwner));
+        // 참여 정보의 동맹 관계를 쓰고 없으면 자기 자신만 동맹이다.
         bool Allied(int first, int second) => participation?.Allies(first, second) ?? first == second;
         var map = new BattleMap(objects, TerritoryAt, allied: Allied);
         var bridges = new BridgeGrid((_, _) => true);

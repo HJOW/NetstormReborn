@@ -1,3 +1,4 @@
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 PlayerIgnoreInput 형식이 있다.
 namespace Netstorm.Client.Input;
 
 // 실제 10.78 참가자 하위의 채팅 무시 토글을 현재 무시 목록에 연결한다.

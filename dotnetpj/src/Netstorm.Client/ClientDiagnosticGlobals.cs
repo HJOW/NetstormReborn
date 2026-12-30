@@ -1,13 +1,13 @@
 // Client 진단 전역과 실제 필터·FILE·공유 버퍼·Chat 연결을 둔다.
 using Netstorm.Client.Chat;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 ClientTraceGlobals, ClientDiagnosticLog 형식이 있다.
 namespace Netstorm.Client;
 
 // 진단 전역을 담는 네임스페이스다. 2026-11-25 R4-7c3 진단 전체 Client 연결에서 추가됐다.
 
 // 선택 trace와 개발자 F7 덤프가 공유하는 Client 수명의 원문 진단 전역이다.
 // cpppj client/ClientDiagnostics.h의 ClientTraceGlobals에서 로그·깊이·억제·Chat 연결만 옮겼다.
-// 건설 기록·재생(빌드 기록 FILE·재생 객체)은 메뉴·시각·recorder 장치와 함께 후속 단위에서 잇는다.
 // 2026-11-25 R4-7c3 진단 전체 Client 연결에서 추가됐다.
 public sealed class ClientTraceGlobals
 {

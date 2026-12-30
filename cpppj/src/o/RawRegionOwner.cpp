@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawRegionOwner 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kSnapBias, kSide.
 namespace {
 constexpr float kSnapBias=0.99999F; // PATCH00502310/CD005017a0의 원본 snap 편향이다.
 constexpr std::int32_t kSide=256; // 두 원본 표면 WORD 지도의 한 변이다.

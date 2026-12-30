@@ -3,6 +3,7 @@
 #include "o/RawDissolveFrame.h"
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Decode, Append, Float 등.
 namespace {
 constexpr std::int32_t kWidth=64,kHeight=48,kPitch=68; //원문 장치의 폭/높이/padding 포함 행 폭이다.
 // 빈 토큰 또는 원본 hex의 바이트만 읽으며 기대값을 재계산하지 않는다.

@@ -57,10 +57,15 @@ export class RawCampaignMotionBindings {
 
     // 후속 모듈도 같은 실제 이동/도착/정리/지면 몸체를 빌린다.
     get paths() { return this.#paths; }
+    // 운반체(Carrier) 도착 처리 모듈을 빌려 준다.
     get carrierArrival() { return this.#carrier; }
+    // 이동이 끝난 뒤의 정리(cleanup) 모듈을 빌려 준다.
     get cleanup() { return this.#cleanup; }
+    // 사제 도착 처리 모듈을 빌려 준다.
     get priestArrival() { return this.#arrival; }
+    // 지면 처리 모듈을 빌려 주는 접근자이다.
     get terrain() { return this.#terrain; }
+    // core 의 객체 풀을 빌려 주며 경로 후속 모듈이 함께 쓴다.
     get pool() { return this.#core.pool; }
     // empty 주기 wrapper도 원문의 같은 공통 부모 Halt를 재사용한다.
     commonHalt(parent) { return this.#halt.commonHalt(parent); }

@@ -13,6 +13,7 @@ import { createNewEditorFortManager, decodeEditorManagerName } from '../src/edit
 const require = createRequire(import.meta.url), { EditorFiles } = require('../main/editor-files.js');
 // 같은 헤더의 지정 DWORD만 관측/입력한다.
 const get = (bytes, at) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(at, true);
+// 지정 위치에 DWORD를 리틀 엔디언으로 쓰는 검사 도구이다.
 const put = (bytes, at, value) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(at, value, true);
 
 // 원본/사용자 폴더를 건드리지 않는 이번 검사 전용 루트다. 생성한 같은 절대 leaf만 정리한다.

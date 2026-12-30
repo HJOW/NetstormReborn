@@ -286,6 +286,7 @@ public static class CursorPreviewRender
     {
         int left = Math.Max(0, clip.Left), top = Math.Max(0, clip.Top), right = Math.Min(pitch, clip.Right), bottom = Math.Min(height, clip.Bottom);
         int last = rect.Right - 1, low = rect.Bottom - 1;
+        // 잘라내기 범위 안의 점에만 윤곽선 색을 찍는다.
         void Plot(int x, int y)
         {
             if (x >= left && x < right && y >= top && y < bottom) pixels[y * pitch + x] = color;

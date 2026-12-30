@@ -11,7 +11,9 @@
 #include <stdexcept>
 #include <utility> //현재view장치의함수소유권만이동한다.
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidDisplay 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: VortexInsets, Read, Coordinate 등.
 namespace {
 // 표시 레이어와 extra의 선택/표식 비트다.
 constexpr std::uint32_t kDoubleFrames=0x440000,kShadow=0x40000,kMarker=0x10;

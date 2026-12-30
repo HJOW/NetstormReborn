@@ -1,8 +1,9 @@
 // 장기 펜스 이웃 검색·연결 개수의 선택 계약을 검사한다.
 // cpppj/src/o/RawFenceNeighbors.h·cpp 와 client/RawSurfaceFence.cpp 의 FenceNeighbors 장기 본체를 대조한다.
-// 0.588에서 추가됐다. (R4-1 잔여 중 개별 삭제 몸체 Fence 이웃)
+// 0.588에서 추가됐다. (R4-1: 개별 삭제 몸체 Fence 이웃)
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawSurfaceFenceNeighborsTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>펜스 방향 검색·최근접 선택·동맹·연결 개수의 선택 계약을 확인한다.</summary>
@@ -27,6 +28,7 @@ public sealed class RawSurfaceFenceNeighborsTests
     {
         // 188개 타입 번호 각각에 빈 타입 레코드를 채운다.
         var types = new Netstorm.Core.Original.OriginalTypeRecord[188];
+        // 타입 188개를 점유 크기 1x1 레코드로 채운다.
         for (int index = 0; index < types.Length; index++)
         {
             types[index] = new Netstorm.Core.Original.OriginalTypeRecord { FootX = 1, FootY = 1 };

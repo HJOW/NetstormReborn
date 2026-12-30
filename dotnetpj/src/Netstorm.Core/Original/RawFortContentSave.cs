@@ -1,5 +1,6 @@
 using Netstorm.Core.Simulation;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortContentSaveAssertion, FortContentSaveCursor, FortContentSaveType 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
@@ -231,6 +232,7 @@ public static class RawFortContentSave
             {
                 throw new ArgumentOutOfRangeException(nameof(stream), position, "Fort 내용물 저장의 실제 출력 범위");
             }
+            // 값을 width바이트의 리틀 엔디언으로 저장 버퍼에 덧붙인다.
             for (uint index = 0; index < width; index++)
             {
                 appendBuffer[(int)position + (int)index] = (byte)(value >> ((int)index * 8));

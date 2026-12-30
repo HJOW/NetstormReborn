@@ -11,6 +11,7 @@
 #include <stdexcept>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Float, Fixture, Throws.
 namespace {
 // x86에 입력한 단정도 비트를 그대로 C++ 입력으로 복원한다.
 float Float(const std::string& value) { return std::bit_cast<float>(static_cast<std::uint32_t>(std::stoul(value))); }

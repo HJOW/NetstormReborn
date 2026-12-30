@@ -7,7 +7,9 @@ import { GumpCollection } from '../www/render/gump-collection.js';
 import { GumpDrawState, setGumpDrawClip } from '../www/render/gump-draw.js';
 import { layoutScene, only } from './menu-gump-support.mjs';
 
+// 메뉴 출력 시험에서 쓰는 항목 플래그(글자, 체크, 선택, 구분선, 자식, 굵게, 비활성 등) 값이다.
 const TEXT = 0x10000; const CHECKED = 4; const SELECTED = 8; const SEPARATOR = 0x10; const CHILD = 0x20; const BOLD = 0x40; const DISABLED = 0x200; const STYLED = 0x400; const DYNAMIC = 0x800;
+// 세로 배치·COMPACT 메뉴 플래그와 강조·구분선 출력에 쓰는 배경 플래그 값이다.
 const VERTICAL = 0x80000; const COMPACT = 0x1000000; const HIGHLIGHT = 0x2100000; const SEPARATOR_SECOND = 0x2080000;
 // 화면 전체 클립(640×480)이다. 메뉴 경계와 교차해 임시 클립이 된다.
 const SCREEN = { left: 0, top: 0, right: 640, bottom: 480 };
@@ -18,6 +20,7 @@ function drawScene(options = {}) {
     s.nodes.get(1).x = 0; s.nodes.get(1).y = 0;
     Object.assign(menuNode, { parent: 1, x: 100, y: 50, width: 80, height: 60, menuFlags: VERTICAL, itemCount: 3, targetWidth: 60, targetHeight: 26, itemWidth: 60, type: 3, frame: 4 });
     menuNode.offsets.set([0, 6, 15]); menuNode.heights.set([6, 9, 11]); menuNode.margins.set([15, 8, 2, 5]); menuNode.textContext.set([5, 6, 7, 8, 9, 10, 11, 12]);
+    // 메뉴 항목 3개를 글자 플래그로 두고 item0~item2 라벨을 채운다.
     for (let i = 0; i < 3; i += 1) { menuNode.items[i].flags = TEXT; menuNode.items[i].label.set(Buffer.from(`item${i}`, 'latin1')); }
     const collection = options.collection ?? new GumpCollection(s.create.collection, { node: s.hooks.node }); const clip = new GumpDrawState(); setGumpDrawClip(clip, SCREEN);
     const state = new MenuGumpDrawState(); Object.assign(state, { foreground: 21, disabled: 22, backgroundType: 31, backgroundFrame: 32, markerType: 41 });
@@ -27,6 +30,7 @@ function drawScene(options = {}) {
         drawGump: (target, token, bytes, offset, defaultContext, context) => s.log.push(['glyphs', token, Array.from(bytes), { ...offset }, Array.from(defaultContext), context]) };
     const style = { draw: (head, point, override) => s.log.push(['style', head, { ...point }, override]) };
     const hooks = { node: s.hooks.node, base: s.hooks.baseNode, marker: (type, point) => s.log.push(['marker', type, { ...point }]) };
+    // 옵션에서 지정한 훅을 제거해 경계 누락 상황을 만든다.
     for (const key of options.omit ?? []) delete hooks[key];
     const draw = new MenuGumpDraw(s.create, clip, state, collection, background, text, style, s.layout, hooks);
     return { ...s, draw, clip, state, drawHooks: hooks, collection, background, text, style, snapshot };
@@ -38,6 +42,7 @@ const MENU_CLIP = { left: 100, top: 50, right: 180, bottom: 110 };
 
 test('생성자/노드 검증: 두 조회 경계가 필수이고 기본/파생 주소가 같은 노드만 허용한다', () => {
     const s = drawScene();
+    // node·base 조회 중 하나가 빠지면 MenuGumpDraw 생성자가 오류를 내는지 확인한다.
     for (const missing of ['node', 'base']) { const hooks = { ...s.drawHooks }; delete hooks[missing]; assert.throws(() => new MenuGumpDraw(s.create, s.clip, s.state, s.collection, s.background, s.text, s.style, s.layout, hooks), /메뉴 출력 공유 저장소 필요/, missing); }
     const split = new MenuGumpDraw(s.create, s.clip, s.state, s.collection, s.background, s.text, s.style, s.layout, { ...s.drawHooks, base: () => ({}) });
     assert.throws(() => split.draw(2), /메뉴 출력 공유 노드 없음/); assert.deepEqual(s.clip.clip, SCREEN);
@@ -145,6 +150,7 @@ test('기본값/짝수 항목 수: 전역 기본값은 모두 0 이고 항목 �
 });
 
 test('draw: 명령 비트(bit0)만 있는 항목은 체크/선택/구분선/굵게/비활성/스타일/자식이 아니고, 선택+bit0 는 강조한다', () => {
+    // 앞 세 항목에 글자와 명령 비트만 두어 명령 비트가 출력 장식에 영향을 주지 않는지 준비한다.
     const s = drawScene(); for (const item of s.menuNode.items.slice(0, 3)) item.flags = TEXT | 1; s.menuNode.items[1].flags = TEXT | 1 | SELECTED; s.menuNode.menuFlags = VERTICAL | 1; s.draw.draw(2);
     assert.deepEqual(rows(s.log, 'marker'), []); assert.deepEqual(rows(s.log, 'style'), []); assert.deepEqual(rows(s.log, 'glyphs'), []);
     assert.deepEqual(rows(s.log, 'background').map((row) => row[1]), [HIGHLIGHT]); assert.deepEqual(rows(s.log, 'background')[0][0], { left: 102, top: 58, right: 178, bottom: 63 });

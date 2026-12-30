@@ -5,7 +5,9 @@
 #include <cstdio>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 KeepIslandWaves 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 웨이브의 적 묶음을 등장 시각 순서의 개별 적 목록으로 펼친다.
 std::vector<KeepIslandSpawn> KeepIslandSpawnList(std::span<const KeepIslandGroup> groups,const KeepIslandSpawnRules& rules) {
     std::vector<KeepIslandSpawn> list;
     for (const auto& group:groups) for (int index=0;index<group.count;++index) list.push_back({group.delay+index*group.gap,group.unit,group.tier,group.path}); // 묶음마다 첫 적은 delay초에, 다음 적은 gap초 간격이다.
@@ -19,7 +21,9 @@ std::vector<KeepIslandSpawn> KeepIslandSpawnList(std::span<const KeepIslandGroup
     }
     return list;
 }
+// 웨이브 번호에 percent 증가율을 적용한 적 HP 배율을 돌려준다.
 double KeepIslandWaveHp(int wave,double percent) { return (100+wave*percent)/100; }
+// 초를 올림해 분:초 문자열로 만든다.
 std::string KeepIslandClock(double seconds) { const auto whole=static_cast<long long>(std::max(0.0,std::ceil(seconds)));char text[32];std::snprintf(text,sizeof(text),"%lld:%02lld",whole/60,whole%60);return text; }
 KeepIslandWaves::KeepIslandWaves(const KeepIslandStage& stage,const KeepIslandRules& rules,std::function<void(const KeepIslandSpawn&)> spawn):stage_(stage),rules_(rules),spawn_(std::move(spawn)),countdown_(rules.firstCountdown) { if (!spawn_) throw std::invalid_argument("웨이브 진행의 출현 장치 누락"); }
 bool KeepIslandWaves::StartNow() { if (phase_!=KeepIslandPhase::Countdown) return false;countdown_=0;Begin();return true; }

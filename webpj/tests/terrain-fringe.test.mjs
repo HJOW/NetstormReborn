@@ -68,6 +68,7 @@ function syntheticTable(dataset, fringe) {
     const flagCycle = [0, 2, 0x80, 1];
     // 한 글자 쌍에 같은 코드 8개를 더한다.
     const append = (side, variant) => {
+        // 주어진 방향·변형 글자 쌍의 코드 8개를 넣으며, fringe 면 flags 를 네 값으로 돌려 쓴다.
         for (let i = 0; i < 8; i += 1) codes.push({ side, variant, flags: fringe ? flagCycle[i % 4] : 1 });
     };
     if (dataset === 0) {
@@ -109,6 +110,7 @@ test('원본 실행 fixture: 첫 도장(Stamp) 780개 중 패치 180줄 가운�
         // 원본 raw 슬롯 문자열을 같은 순서(지면 → 절벽, y 바깥·x 안쪽)로 만든다: 번호:타입:프레임:소유자:지역:x 비트:y 비트.
         let sid = 40;
         const slots = [];
+        // stamp 한 칸을 y, x 순으로 정렬해 돌며 SID·프레임·지형 값·좌표를 기대 슬롯 문자열로 쌓는다.
         for (const [x, y] of stamped.slice().sort((a, b) => a[1] - b[1] || a[0] - b[0])) {
             const index = y * WORLD_CELLS + x;
             slots.push(`${sid}:97:${frames[index]}:0:${land[index]}:${floatBits(x)}:${floatBits(y)}`);
@@ -264,6 +266,7 @@ test('원본 isle.type: fringe 플래그가 있는 클러스터 목록과 각 �
 
 // 원본 `.fort` 465개의 { source, mask } 이다(처음 부를 때 한 번만 만들고 재사용한다). 저장소 자산이 없으면 null 이다. (2026-11-02 WB03-Y)
 let maskCache;
+// 원본 .fort 전체의 본섬 마스크와 출처 목록을 한 번만 만들어 캐시해 돌려준다. 자산이 없으면 null 이다.
 function allMasks() {
     if (maskCache === undefined) {
         const forts = loadOriginalForts(archive);
@@ -287,6 +290,7 @@ test('원본 .fort 465개: 절벽은 fringe 플래그가 있는 지면 칸에만
     for (const { mask } of masks) {
         const stamper = createFringeStamper(isleFrames, fringeFrames);
         const frames = buildTerrainFrames(mask, isleFrames, { onStamp: stamper.onStamp });
+        // 프레임 배열 전체를 돌며 지형 프레임이 있는 칸과 없는 칸의 절벽 stamp 결과를 확인한다.
         for (let index = 0; index < frames.length; index += 1) {
             if (frames[index] === -1) {
                 assert.equal(stamper.cells[index], -1);
@@ -313,6 +317,7 @@ test('원본 .fort 465개: 절벽은 fringe 플래그가 있는 지면 칸에만
 
 test('절벽 생성은 같은 난수 상태에서 항상 같다(반복성)', () => {
     const land = maskOf(Array.from({ length: 12 }, (_, i) => [60 + (i % 4), 70 + Math.trunc(i / 4), 3]));
+    // 새 stamper 로 지형과 절벽을 만들어 프레임·절벽 칸 배열을 돌려준다. 두 번 실행해 반복성을 비교한다.
     const run = () => {
         const stamper = createFringeStamper(isleFrames, fringeFrames);
         const frames = buildTerrainFrames(land, isleFrames, { onStamp: stamper.onStamp });

@@ -44,6 +44,7 @@ test('자연 상태 분배기의 State19는 Connect가 만든 Fort/Core로 메�
         assert.equal(app._campaignDisplayActive(), true);
         ui.progress = () => {}; app._canvas = {}; app._render = () => {}; app._startFrameLoop = () => {};
         let stamp = 0;
+        // 메타 World가 설치된 뒤 5프레임을 더 진행한다.
         for (let index = 0; index < 5; index += 1) { app._onFrame(stamp += 25); await new Promise(resolve => setImmediate(resolve)); }
         assert.equal(app._campaignWorld, observed.world);
         assert.equal(app._errorReport ?? null, null);
@@ -51,6 +52,7 @@ test('자연 상태 분배기의 State19는 Connect가 만든 Fort/Core로 메�
         retireNetstormStateWorld(app);
         assert.equal(app._campaignWorld ?? null, null);
         assert.equal(app._campaignUserInput ?? null, null);
+        // World를 반납한 뒤에도 2프레임이 문제없이 진행되는지 돌려 본다.
         for (let index = 0; index < 2; index += 1) { app._onFrame(stamp += 25); await new Promise(resolve => setImmediate(resolve)); }
     } finally {
         await network?.dispose(); channel.dispose(); await hostSession.dispose(); await scene.finish();
@@ -94,7 +96,9 @@ test('전투 하강이 예약한 next19는 제품 프레임에서 자연 상태 
         const local = app._clientLocal, next = local.state().next;
         next[0] = 19; next[0x44 / 4] = 0xffffffff; // 원문 RequestFortDescend의 로컬 LAN 선택(-1) 결과다.
         let stamp = 0;
+        // 메타 World가 설치될 때까지 최대 40프레임을 진행한다.
         for (let index = 0; index < 40 && !app._campaignWorld; index += 1) { app._onFrame(stamp += 25); await new Promise(resolve => setImmediate(resolve)); }
+        // 메타 World가 설치된 뒤 5프레임을 더 진행한다.
         for (let index = 0; index < 5; index += 1) { app._onFrame(stamp += 25); await new Promise(resolve => setImmediate(resolve)); }
         assert.ok(app._campaignWorld, '자연 진입의 메타 World');
         assert.equal(app._surfaceStorage.ownerMode.challenge, true);

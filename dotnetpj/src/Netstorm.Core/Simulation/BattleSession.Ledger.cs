@@ -2,6 +2,7 @@ using Netstorm.Assets;
 using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 BattleSession 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>공통 postPop 통계(원본 Totalmade 장부)에 객체를 등록하고 삭제 때 내리는 세션 연결.</summary>
@@ -71,6 +72,7 @@ public sealed partial class BattleSession
         foreach (uint[] table in tables)
         {
             hash.Add(-1);
+            // 값이 0이 아닌 타입의 번호와 수를 체크섬에 섞는다.
             for (int type = 0; type < table.Length; type++)
             {
                 if (table[type] == 0) continue;

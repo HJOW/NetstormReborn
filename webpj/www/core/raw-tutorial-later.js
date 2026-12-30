@@ -19,6 +19,7 @@ const REQUIRED_HOOKS = Object.freeze(['findPriest', 'graphFor', 'productionConta
 const readDword = (bytes, offset) => (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
 // DWORD 비트를 단정도 수로 읽는다. (2026-11-10 WB04-E239)
 const view = new DataView(new ArrayBuffer(4));
+// 32비트 비트 패턴을 단정도 float 값으로 해석한다.
 function floatOf(bits) { view.setUint32(0, bits >>> 0, true); return view.getFloat32(0, true); }
 
 // PATCH 004c3f00/004c40f0/004c42b0/004c45e0 의 전체 단계 분기이다. (2026-11-10 WB04-E239)

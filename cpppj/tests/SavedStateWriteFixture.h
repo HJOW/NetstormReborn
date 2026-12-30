@@ -56,6 +56,7 @@ struct ObservationFixture {
     std::uint32_t restoreOwner=0,restoreSubscriber=0; // 원문 부분 전역 갱신을 검사할 출력이다.
     bool missionPost=false,known=true; // 파일 전에 반환하는 원문 두 관문이다.
     double loginEnd=0; // 마지막 저장 DWORD의 현재 로그인 상태다.
+    // 설치 옵션의 Client를 만들고 저장에 쓰일 이름과 플레이어별 입력을 채운다.
     ObservationFixture() {
         std::filesystem::create_directories(user.Saves());client::ClientOptions options;options.gameDirectory=user.Root()/"install";options.noAudio=true;options.userData=user;instance=std::make_unique<client::Client>(std::move(options));
         const std::string fort="ObservationFort",name="Observer";

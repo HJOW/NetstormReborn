@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: PriestCurrentScene, PriestTailParts.
 namespace {
 // 사제 접두/후반을 같은 풀·현재 TYPE DWORD·현재 목록으로 조립하는 작은 장면이다. 검사마다 새로 만든다.
 struct PriestCurrentScene {
@@ -26,6 +27,7 @@ struct PriestCurrentScene {
     // 사제 VT/TYPE158·소유자1·원래 소유자1·좌표(20.75,21.9)·HP600의 관찰 슬롯을 만든다.
     explicit PriestCurrentScene(OriginalEdition edition=OriginalEdition::Patch1078)
         :patch(edition==OriginalEdition::Patch1078),pool(edition,kCapacity,false),store(random,[] { return 1U; }),
+        // 판본별 풀·타입·SP·HP 모듈을 만들고 관찰할 SID까지 할당해 사제 검사 장면을 준비한다.
         types(patch ? 188 : 171),frames(types.size(),RiftTypeFrames({{'A',80,1,0}})),spots(65536) {
         for (std::uint16_t id=5;id<=kSource.value;++id) CHECK(pool.Allocate(2)==Sid{id}); // 실제 할당 정책으로 관찰 SID까지 확보한다.
         Type(kPriestType,200);Type(82,600);hpState.sharedPriestType=&priestType; // 1/4 비교도 같은 현재 DWORD를 읽는다.

@@ -7,6 +7,7 @@
 #include <vector>
 
 namespace { // fixture 해독만 수행하며 경로 기대값을 계산하지 않는 검사 도구다.
+// fixture의 16진 문자열을 NUL을 포함한 원시 바이트 문자열로 푼다.
 std::string FileNameBytes(std::string_view hex) {
     std::string result;if (hex=="-") return result;
     for (std::size_t index=0;index<hex.size();index+=2) result+=static_cast<char>(std::stoul(std::string(hex.substr(index,2)),nullptr,16)); // 원문 입력의 NUL/상위 바이트도 유지한다.

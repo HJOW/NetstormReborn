@@ -4,6 +4,7 @@
 
 namespace netstorm::client { // 기본 UI나 임의 진단 활성화 없이 현재 플래그만 읽는다.
 enum class RendererDiagnosticKind { Hash,Fire,Spot,Board }; // 436450의 원문 네 독립 후단이다.
+// 후단 진단이 화면 출력과 현재 배열 조회에 쓰는 콜백 묶음이다.
 struct RendererDiagnosticHooks {
     DrawWaterHooks screen; // 원문 clip/rectangle/전체viewport출력은768의 같은 장치를 사용한다.
     std::function<void(std::array<std::int32_t,2>,std::array<std::int32_t,2>,std::uint32_t)> line; //4a23b0의 전체clip/잠금/VFX 선이다.

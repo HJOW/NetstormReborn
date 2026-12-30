@@ -5,6 +5,7 @@
 #include <string>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiImprovedDirector 형식의 함수 본문이 있다.
 namespace netstorm::o {
 namespace { // 이 파일에서만 쓰는 도우미다.
 // 개선 전략이 실제로 도달한 경계의 누락을 빈 성공으로 바꾸지 않는다.

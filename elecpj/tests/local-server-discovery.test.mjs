@@ -71,6 +71,7 @@ function runSearchFrames({serverWindow=false,seconds=14}={}){
     let wall=1000,broadcasts=[],expiries=[],windowChecks=0;
     const hooks={wall:()=>wall,open:()=>{},progress:()=>{},palette:()=>{},broadcast:(packet)=>broadcasts.push({at:wall,hex:hex(packet)}),serverWindowExists:()=>{windowChecks++;return serverWindow;}};
     startLocalServerSearch(state,globals,random,hooks);
+    // 60fps로 지정 초만큼 서버 검색을 진행하며 State 37(만료)이 되면 시각을 기록하고 멈춘다.
     for(let frame=0;frame<seconds*60;frame++){wall+=1/60;state.immediate[0]=0;continueLocalServerSearch(state,globals,random,hooks);if(state.immediate[0]===37){expiries.push(wall);break;}}
     return{broadcasts,expiries,windowChecks,searchEnd:globals.searchEnd,start:1000};
 }
@@ -80,6 +81,7 @@ test('서버가 없으면 첫 송신 뒤 0.5~0.6초 간격으로 재송신하고
     assert.equal(result.expiries.length,1);assert.ok(Math.abs(result.expiries[0]-(result.start+5))<=1/60+1e-9,'만료는 시작 5초(한 프레임 이내)');
     assert.ok(result.broadcasts.length>=9&&result.broadcasts.length<=11,'5초 동안 첫 송신 포함 약 9~11회: '+result.broadcasts.length);
     assert.equal(new Set(result.broadcasts.map(row=>row.hex)).size,1); // 같은 토큰의 같은 패킷만 반복한다.
+    // 연속한 송신 사이의 간격이 0.5~0.6초(프레임 오차 포함)인지 확인한다.
     for(let index=1;index<result.broadcasts.length;index++){const gap=result.broadcasts[index].at-result.broadcasts[index-1].at;assert.ok(gap>=0.5-1e-9&&gap<=0.6+1/60+1e-9,'재송신 간격 '+gap);}
     assert.equal(result.windowChecks,1);
 });

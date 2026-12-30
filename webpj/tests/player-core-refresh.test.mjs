@@ -25,6 +25,7 @@ class RefreshStop extends Error {}
 
 // 현재 Native 입력만 소유하고 부모의 max/Core 갱신 기대를 장치에서 계산하지 않는 장치이다. (2026-11-08 WB04-E3)
 class RefreshDevice {
+    // Core 세 벌과 풀 두 벌 등 갱신 함수의 입력 저장소를 만든다.
     constructor(values) {
         assert.equal(values.length, 14);
         // 현재 A/B/lastKnown 의 같은 전체 물리, Pool 변경 전후의 두 실제 raw 표, Native 명시 Player 물리 64KiB 이다(앞 1620 BYTE 가 9기록, 범위 밖 owner 256 도 실제 0 물리를 읽음).
@@ -58,12 +59,14 @@ class RefreshDevice {
         // Native 주소 차이에서 나온 패턴도 입력 그대로 재현한다.
         for (let block = 0; block < 3; block += 1) {
             const bias = block === 0 ? 0 : block === 1 ? 29 : -33786073;
+            // Core 블록의 16바이트를 블록별 편차를 준 패턴으로 채운다.
             for (let byte = 0; byte < 16; byte += 1) this.cores[block][byte] = (41 + bias + byte * 11) & 0xff;
             this.cores[block][5] = (block === 0 ? floor : floor + 17) & 0xff;
         }
         // 두 Pool 의 같은 필드를 원문 입력과 같이 쓴다.
         for (let block = 0; block < 2; block += 1) {
             const pool = this.pools[block];
+            // 풀마다 객체 8개의 vtable, 타입, free/dead 비트를 써 넣는다.
             for (let index = 0; index < 8; index += 1) {
                 const offset = index * 50;
                 put(pool, offset, 0x12080000);
@@ -88,6 +91,7 @@ class RefreshDevice {
     // 같은 입력 물리 주소로만 현재 Core 를 정규화한다(BYTE 내용으로 주소를 추정하지 않음).
     pointer() {
         if (this.current === null) return '0';
+        // 현재 Core 뷰가 A, B, C 중 어느 것인지 찾아 돌려준다.
         for (let index = 0; index < 3; index += 1) {
             if (this.current.buffer === this.cores[index].buffer && this.current.byteOffset === this.cores[index].byteOffset) return 'ABC'[index];
         }
@@ -160,6 +164,7 @@ class RefreshDevice {
         const cursor = { current: 0, next: get(this.pools[this.poolIndex], parent * 50 + 6, 2) };
         // 실제 현재 Pool 과 containedType 을 후보마다 읽는 하위 fixture 장치이다.
         const advance = () => {
+            // 다음 후보로 커서를 옮기며 조건에 맞는 객체가 나올 때까지 반복한다.
             for (;;) {
                 cursor.current = cursor.next;
                 if (!cursor.current) {
@@ -230,10 +235,13 @@ class RefreshDevice {
     // 현재 전역/모든 Core 와 Pool/trace 를 원시 기대 칸과 같은 순서로 출력한다.
     state() { return `${this.poolIndex},${this.capacity},${this.owner},${this.playerType},${this.containedType},${this.known},${this.metamap}`; }
 
+    // Core 세 벌을 이어 붙인 16진 문자열을 돌려준다.
     coresHex() { return this.cores.map(hex).join(''); }
 
+    // 풀 두 벌을 이어 붙인 16진 문자열을 돌려준다.
     poolsHex() { return this.pools.map(hex).join(''); }
 
+    // 기록된 외부 효과를 `;`로 이어 돌려주고 없으면 `-`를 돌려준다.
     traceText() { return this.trace.length ? this.trace.join(';') : '-'; }
 }
 
@@ -242,6 +250,7 @@ test('refreshPlayerCore: 독립 PE 618개 지원 관측(Core·Pool 전체와 하
     let row = 0;
     let compared = 0;
     let excluded = 0;
+    // 갱신 관측 행을 차례로 재생하며 fault 행은 제외하고 센다.
     for (const values of refreshRows) {
         row += 1;
         assert.equal(values.length, 9);
@@ -302,6 +311,7 @@ test('refreshPlayerCore: guard 지원 16행과 부분 store 4행 분리', { skip
     let rows = 0;
     let compared = 0;
     let excluded = 0;
+    // 가드 관측 행마다 길이와 종류를 읽어 경계 조건을 재생한다.
     for (const values of guardRows) {
         const args = values[1].split(',');
         const length = Number(args[0]);
@@ -316,8 +326,10 @@ test('refreshPlayerCore: guard 지원 16행과 부분 store 4행 분리', { skip
         const tails = [new Uint8Array(16), new Uint8Array(16)];
         const pool = new Uint8Array(400);
         const trace = [];
+        // 풀 끝 꼬리 두 벌을 경계 검사용 바이트 패턴으로 채운다.
         for (let block = 0; block < 2; block += 1) {
             tails[block].fill(0x5a + block);
+            // 꼬리 버퍼의 마지막 length 바이트만 유효 패턴으로 쓴다.
             for (let byte = 0; byte < length; byte += 1) tails[block][16 - length + byte] = (0x31 + block * 29 + byte * 11) & 0xff;
         }
         const hooks = {

@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFlyerPreDestroy 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 미복원 판본/하위 누락은 효과 전에 거부한다.
 RawFlyerPreDestroy::RawFlyerPreDestroy(const SidPool& pool,FlyerPreDestroyHooks hooks):pool_(pool),hooks_(std::move(hooks)) {

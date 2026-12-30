@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawShrapnelLifetime 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Float.
 namespace {
 // 보호10.78의 실제 객체 크기/프로세스/더미 타입/flags다.
 constexpr std::uint32_t kObjectBytes=104,kProcess=16,kDummy=110,kCreateFlags=2,kAttachFlags=16;

@@ -17,7 +17,7 @@ public sealed record HostSessionMissionFortServices
     public required MissionFortFileSelector FileSelect { get; init; }
 
     /// <summary>실제 파일의 권한·거부·진단 경계다.</summary>
-    /// <remarks>2026-12-08 1.917에서 추가했다. 선택·읽기 단계에서는 연결만 보관하고 호출하지 않으며 설치 단계(b~d)에서 잇는다.</remarks>
+    /// <remarks>2026-12-08 1.917에서 추가했다. 선택·읽기 단계에서는 연결만 보관하고 호출하지 않는다.</remarks>
     public required TemplateFileLoadHooks FileLoad { get; init; }
 }
 
@@ -82,8 +82,7 @@ public sealed partial class HostSession
     /// <param name="logicalFort">선택할 논리 요새 이름이다.</param>
     /// <returns>같은 읽기의 파일 이미지와 실제 경로다.</returns>
     /// <remarks>2026-12-08 1.917에서 추가했다. 선택은 파일을 열지 않고 읽기는 실제 선택 source에서만 일어난다.
-    /// 부재·빈 이미지·외부 I/O 예외는 그대로 전파하며 Template 저장소와 세션 상태를 바꾸지 않는다(무상태).
-    /// Template 설치와 이후 로그인 단계는 R6 (b~d)에서 잇는다.</remarks>
+    /// 부재·빈 이미지·외부 I/O 예외는 그대로 전파하며 Template 저장소와 세션 상태를 바꾸지 않는다(무상태).</remarks>
     public MissionFortSourceImage PrepareMissionFortImage(string logicalFort)
     {
         // 묶음을 빌리지 않은 세션의 첫 읽기를 거부한다

@@ -16,11 +16,14 @@ const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'squid-
 // 호스트 패딩을 읽지 않고 실제 SID/type 두 DWORD 를 순서대로 직렬화한다(각 20쌍의 낮은 바이트부터). (2026-11-08 WB04-E37)
 function records(pool, client) {
     const bytes = [];
+    // 삭제 기록을 하나씩 바이트로 직렬화한다.
     for (const record of pool.deletions(client)) {
+        // 기록의 SID 와 타입을 4바이트씩 덧붙인다.
         for (const value of [record.sid, record.type]) for (let byte = 0; byte < 4; byte += 1) bytes.push((value >>> (byte * 8)) & 0xff);
     }
     return Uint8Array.from(bytes);
 }
+// 바이트 배열을 16진 문자열로 바꾼다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 원본과 같은 실제 할당·반납으로 양쪽 20개 삭제 기록을 채운다. (2026-11-08 WB04-E37)
@@ -28,6 +31,7 @@ function fillHistory(pool) {
     // client 와 other 의 실제 서로 다른 번호 영역을 사용한다.
     for (const flags of [2, 0]) {
         const allocated = [];
+        // flags 별로 객체 20개를 할당해 삭제 기록을 채울 준비를 한다.
         for (let index = 0; index < 20; index += 1) {
             const sid = pool.allocate(flags);
             const raw = pool.allocated(sid);
@@ -51,6 +55,7 @@ function snapshot(pool) {
 // 부모 12관측 중 10.78 행을 재생한다: 0/음수 인자와 두 x87 정밀도가 모두 같은 값을 기대한다.
 test('SquidPoolReset: 원본10.78 부모 관측(Pool·기록 80DWORD·실패점 Y/X 전체)', { skip: !rows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 관측 행 중 originals 행을 재생해 풀 정리 결과를 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 21);
         // 원본 10.78 PE 행만 쓴다. CD 10.72(originalCD)는 범위 밖이다.

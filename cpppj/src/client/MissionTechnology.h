@@ -4,6 +4,7 @@
 #include "o/RawTotalMade.h"
 #include <functional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MissionTechnologyHooks 형식이 있다.
 namespace netstorm::client {
 // 00482eb0이 도달하는 현재 목록 조회·실제 이름 검색·두 허용 쓰기의 경계다.
 struct MissionTechnologyHooks {

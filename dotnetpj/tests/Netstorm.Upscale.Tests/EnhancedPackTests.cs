@@ -2,6 +2,7 @@ using Netstorm.Assets;
 using Netstorm.Assets.Enhanced;
 using Netstorm.Upscale;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 EnhancedPackTests 형식이 있다.
 namespace Netstorm.Upscale.Tests;
 
 /// <summary>색 번호 RLE·NSEP·PNG 형식 왕복과 실제 게임 데이터의 배율 1 묶음 검사다. (2.385, DN-UPTOOL-2)</summary>
@@ -15,11 +16,13 @@ public class EnhancedPackTests
         // 여러 크기의 그림을 만들어 왕복한다.
         foreach (int width in new[] { 1, 7, 128, 300, 600 })
         {
+            // RLE 왕복 시험에 쓰는 그림의 높이(픽셀)이다.
             const int height = 9;
             var indices = new byte[width * height];
             var opaque = new bool[indices.Length];
             // 행 0 은 비우고, 행 1 은 전부 같은 색, 나머지는 무작위 구간이다.
             for (int y = 1; y < height; y++)
+                // 첫 행을 뺀 화소에 단색 행과 무작위 투명·색 구간을 채운다.
                 for (int x = 0; x < width; x++)
                 {
                     bool solid = y == 1 || random.Next(8) != 0 || x >= 280;
@@ -81,6 +84,7 @@ public class EnhancedPackTests
     public void DisplayPaletteFixesFirstAndLastColors()
     {
         byte[] file = new byte[0x400];
+        // 4바이트마다 둘째 값만 0으로 두어 자홍색 팔레트 파일을 만든다.
         for (int i = 0; i < file.Length; i++) file[i] = i % 4 == 1 ? (byte)0 : (byte)250;
         Palette palette = SourceAssets.DisplayPalette(file);
         Assert.Equal((0, 0, 0), (palette[0].R, palette[0].G, palette[0].B)); Assert.Equal((255, 255, 255), (palette[255].R, palette[255].G, palette[255].B));
@@ -91,8 +95,11 @@ public class EnhancedPackTests
     [Fact]
     public void AdoptedMethodsExcludeTerrainPortraitsAndSingleColors()
     {
+        // 지정 크기의 단색 또는 여러 색 시험 그림을 만드는 지역 함수이다.
         IndexedImage Image(int width, int height, bool mixed) => new(width, height, [.. Enumerable.Range(0, width * height).Select(i => mixed ? (byte)(i % 3) : (byte)7)], [.. Enumerable.Repeat(true, width * height)]);
+        // 타입 이름에 해당하는 블록 번호를 돌려주는 지역 함수이다.
         ushort Block(string name) => (ushort)TypeLoadOrder.Names.ToList().IndexOf(name);
+        // 해당 타입의 그림에 AI 업스케일을 쓰는지 알려 주는 지역 함수이다.
         bool Ai(string name, IndexedImage image) => ShapeMethods.UsesAi(new SourcePicture(Block(name), 0, 0, 0, image));
         Assert.True(Ai("rainCannon", Image(40, 30, true)));
         Assert.False(Ai("rainCannon", Image(40, 30, false))); Assert.False(Ai("rainCannon", Image(152, 122, true))); Assert.False(Ai("rainCannon", Image(153, 122, true)));

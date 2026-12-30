@@ -35,6 +35,7 @@ function external(text) {
     return parts.length === 0 ? '-' : parts.join(';');
 }
 
+// TYPE 188칸의 값을 모두 0 으로 채운 새 타입 표를 만든다.
 const freshTypes = () => Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0 }));
 
 test('BalloonBody: 원본 10.78 489입력(그림자 233+고도 256)의 그림자 생성/Pop/표시 깊이/삭제 효과 순서·전체 150바이트 raw·현재 boss/프레임 수가 같다', { skip: (!bodyRows || !heightRows) && '원본 fixture 없음' }, () => {

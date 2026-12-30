@@ -14,6 +14,7 @@ using Netstorm.Core.Simulation;
 using Netstorm.Net;
 using MissionScript = Netstorm.Client.Mission.MissionScript;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CampaignMissionFortPathTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R4-7c3b 미룬 세션 검사 중 미션 Fort 경로 대조다. cpppj tests/CampaignMissionFortPathTests.inc의
@@ -192,6 +193,7 @@ public sealed class CampaignMissionFortPathTests
     /// <param name="expected">같은 파일에서 직접 파싱한 기대 Template다.</param>
     private static void CheckReloadTerrain483(FortTemplate actual, FortTemplate expected)
     {
+        // 상태·구독자를 뺀 요새 구역을 하나씩 비교한다.
         foreach (string name in FortTemplate.SectionNames)
         {
             if (name == "State" || name == "Subscriber")

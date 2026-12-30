@@ -3,6 +3,7 @@
 #include "o/RawSquidFinder.h"
 #include <array>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFenceLine 형식이 있다.
 namespace netstorm::o {
 // 원본 연결선의 정수 검색점과 현재 fencemark 프레임만 처리한다.
 class RawFenceLine {

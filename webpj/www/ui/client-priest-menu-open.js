@@ -6,6 +6,7 @@ import { objectMenuSlots } from '../render/object-menu-slots.js';
 export class ClientPriestMenuOpen {
     // 현재 World와 실제 원본 메뉴 열기 몸체다.
     #world; #opener; #sound;
+    // 사제 메뉴 열기에 필요한 장치를 확인하고 원본 열기 몸체를 만든다.
     constructor(world, writer, summary, priest, devices) {
         if (!world?.session || !world?.openSelectionMenu || !writer || !summary?.summary || !priest?.open || !devices ||
             ['beginFancy', 'currentWidth', 'attachObject'].some((name) => typeof writer[name] !== 'function') ||

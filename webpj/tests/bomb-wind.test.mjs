@@ -15,13 +15,18 @@ import { stepAmbientWind, createAmbientWindState } from '../www/core/raw-ambient
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E17)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 주문 활성화 수신의 원본 관측 행이며 fixture 가 없으면 null 이다.
 const bombRows = fixture('bomb-activation-x86.tsv');
+// 주변 바람 갱신의 원본 관측 행 전체이다.
 const windAll = fixture('ambient-wind-hardware-x86.tsv');
+// 10진 문자열을 부호 없는 32비트 수로 바꾼다.
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 바이트 배열을 원본 관측과 비교할 16진 문자열로 바꾼다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 원본의 선언 경제/생성 입력만 공급하며 수신 관문은 제품이 실행하는 장면이다(cpppj ActivationScene). (2026-11-08 WB04-E17)
 class ActivationScene {
+    // 활성화 시험에 쓰는 서버 풀·타입 표·로컬 소유자·입력을 준비한다.
     constructor() {
         this.pool = new SidPool(24000, { server: true });
         this.types = Array.from({ length: 188 }, () => ({ flags2: 0 }));
@@ -30,8 +35,10 @@ class ActivationScene {
         this.trace = [];
     }
 
+    // 활성화 대상인 50번 슬롯의 원시 바이트를 돌려준다.
     raw() { return this.pool.physical(50); }
 
+    // 호출된 장치 이름과 인수를 사건 목록에 기록한다.
     event(name, values) { this.trace.push(`${name}${values.map((value) => `:${value >>> 0}`).join('')}`); }
 
     // 기대값을 계산하지 않고 raw/현재 전역을 초기화한다.
@@ -49,6 +56,7 @@ class ActivationScene {
         this.types[169].flags2 = 0;
     }
 
+    // 비용 조회·차감·진단 등 활성화 수신의 외부 장치를 입력값으로 흉내 낸다.
     hooks() {
         return {
             cost: (type) => { assert.equal(type, 168); return this.input[3] | 0; },
@@ -64,6 +72,7 @@ class ActivationScene {
 test('주문 활성화: 원본10.78 434행(원격 비용·진단·할당·예약·부모 50 BYTE)', { skip: !bombRows && '원본 fixture 없음' }, () => {
     const scene = new ActivationScene();
     let count = 0;
+    // 활성화 관측 행마다 장면을 준비해 같은 패킷을 수신시키고 결과를 대조한다.
     for (const row of bombRows) {
         assert.equal(row.length, 5);
         scene.prepare(row[0]);
@@ -98,6 +107,7 @@ test('주문 활성화: 패킷 길이와 지연 경계', () => {
 test('공유 바람: 원본10.78 originals 행(장기 감쇠·난수 소비·각도 정규화)', { skip: !windAll && '원본 fixture 없음' }, () => {
     const rows = windAll.filter((row) => row[0] === 'originals');
     let count = 0;
+    // 원본 바람 관측 행마다 같은 상태와 난수 시드를 만들어 갱신 결과를 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 14);
         const state = { x: bitsToFloat(number(row[4])), y: bitsToFloat(number(row[5])), angle: bitsToFloat(number(row[6])) };

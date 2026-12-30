@@ -10,7 +10,7 @@ import capstone
 import pefile
 
 ROOT = Path(__file__).resolve().parents[1]  # 같은 저장소의 원문/소스/빌드 읽기 기준이다.
-REPORT = ROOT / 'cpppj/ai-drop-targets-static-20261022.json'  # 이번 단위의 신규 기록이다.
+REPORT = ROOT / 'cpppj/ai-drop-targets-static-20261022.json'  # 이 감사의 기록이다.
 ENTRIES = (0x412770, 0x4128f0, 0x412950, 0x48ece0, 0x4ac200, 0x4ac950,
            0x4ac550, 0x49acf0, 0x4acb80, 0x4adcb0, 0x46b6f0, 0x469590,
            0x41ce90, 0x4adea0, 0x4e49c0, 0x412a70)  # 새4개/기존 실제 하위11개/다음 별도 검색wrapper1개다.

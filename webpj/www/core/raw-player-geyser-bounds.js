@@ -87,6 +87,7 @@ export class RawPlayerGeyserBounds {
 
     // 상위 바인딩이 같은 풀/청크 지도를 연결했는지 확인할 때 쓴다(사본이 아니다).
     get pool() { return this.#pool; }
+    // 같은 청크 지도를 쓰는지 확인할 수 있도록 원본 객체를 돌려준다.
     get map() { return this.#chunks; }
 
     // 00432430: 지도 전체를 원본 순서로 보고 첫 일치에서만 record 6 BYTE 를 복사한다.

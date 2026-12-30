@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 std, RawNuggetReplenish 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Signed, Cell.
 namespace {
 // DWORD 연산 뒤 signed 해석만 수행한다.
 std::int32_t Signed(std::uint32_t value) { return std::bit_cast<std::int32_t>(value); }

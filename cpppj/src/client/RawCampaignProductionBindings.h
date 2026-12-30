@@ -4,6 +4,7 @@
 #include "o/RawProductionDeck.h"
 #include "o/RawTotalMade.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CampaignProductionState, CampaignProductionEffects, RawCampaignProductionBindings 형식이 있다.
 namespace netstorm::client {
 // 실제생산재계산의현재전역을참조한다.호출자가별도판정값을복사하지않는다.
 struct CampaignProductionState {
@@ -30,6 +31,7 @@ public:
     void IndicateTechnology(std::uint32_t type) const;
     // 현재templateOwner또는명시owner의기존Deck을원문순서대로재계산하고같은토큰을반환한다.
     std::uint32_t RefreshCurrent() const;
+    // 지정한 소유자의 생산 Deck을 다시 계산하고 그 토큰을 돌려준다.
     std::uint32_t Refresh(std::uint32_t owner) const;
     // Factory의실제+b4/00453f60→가상+80/004ad0f0→+2다.미복원가상표는거부한다.
     std::int32_t FactoryCapacity(o::Sid factory) const;

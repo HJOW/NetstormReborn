@@ -9,11 +9,17 @@ import { parseHtml, createParserGlobals } from '../www/ui/html-text.js';
 
 // 명시BYTE/float/double와전체버퍼의독립관측이다.
 const unpack = (value) => Buffer.from(value, 'hex').toString('latin1');
+// latin1 문자열을 16진 표기로 바꾼다.
 const hex = (value) => Buffer.from(value, 'latin1').toString('hex');
+// 32비트 패턴을 float 값으로 해석한다.
 function fromBits(value) { const view = new DataView(new ArrayBuffer(4)); view.setUint32(0, value, true); return view.getFloat32(0, true); }
+// float 값의 32비트 패턴을 돌려준다.
 function bits(value) { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); }
+// double 값의 64비트 패턴을 10진 문자열로 돌려준다.
 function doubleBits(value) { const view = new DataView(new ArrayBuffer(8)); view.setFloat64(0, value, true); return view.getBigUint64(0, true).toString(); }
+// 버퍼 전체의 FNV-1a 64비트 지문을 10진 문자열로 계산한다.
 function fnv(buffer) { let value = 14695981039346656037n; for (const byte of buffer) value = BigInt.asUintN(64, (value ^ BigInt(byte)) * 1099511628211n); return value.toString(); }
+// 첫 NUL 앞까지를 latin1 문자열로 돌려주며 NUL이 없으면 실패한다.
 function text(buffer) { const end = buffer.indexOf(0); assert.ok(end >= 0); return Buffer.from(buffer.subarray(0, end)).toString('latin1'); }
 
 // 원문과동일한하위생성/파서/메타장치입력만제공하며기대출력을계산하지않는다.

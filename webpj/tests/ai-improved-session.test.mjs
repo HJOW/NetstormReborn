@@ -152,6 +152,7 @@ test('개선 AI Session: 기존 전략 AI는 프레임을 돌려도 계획이 �
 // 20차 사제 안전의 실제 결선이다(cpppj CampaignTestPlay_ActualPriestAvoidsEnemyFire와 같은 네 조합). 신전과 워크샾이 있는 실제 장면에서 원본 탐색이 고른 자리 옆에 적 시설을 세운다.
 // 기존 전략은 시설이 있어도 가고, 개선 전략은 시설이 있을 때만 가지 않고 신전 곁에 머문다. (2026-12-29 E3064)
 test('개선 AI Session: 개선 전략의 사제만 적 시설의 사거리에 건설하러 가지 않고 신전 곁에 머문다', () => {
+    // 기존·개선 전략과 적 무장 여부의 네 조합으로 AI 사제의 건설 이동이 어떻게 갈리는지 검사한다.
     for (const improved of [false, true]) for (const armed of [false, true]) {
         const scene = quietScene(() => aiProductionScene({ aiServices: { difficulty: () => (improved ? 3 : 0) } })), { session, core } = scene, name = `improved=${improved} armed=${armed}`;
         try {

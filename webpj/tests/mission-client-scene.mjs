@@ -10,11 +10,14 @@ import { RawMissionLogin } from '../www/core/raw-mission-login.js';
 
 // 바이트를 소문자 16진 문자열로, 문자열(이진)을 바이트열로 바꾼다. (2026-11-11 WB04-E314)
 export const hex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+// 공백 없는 16진 문자열을 바이트 배열로 바꿔 돌려준다.
 export const hexBytes = (text) => Uint8Array.from(text.match(/../g) ?? [], (pair) => Number.parseInt(pair, 16));
+// 문자열의 각 문자를 1바이트로 보고 16진 문자열로 바꾼다.
 export const textHex = (text) => hex(Array.from(text, (char) => char.charCodeAt(0)));
 
 // little endian DWORD 를 쓴다. (2026-11-11 WB04-E314)
 export function put(bytes, offset, value) {
+    // 낮은 바이트부터 4바이트를 차례로 써 넣는다.
     for (let index = 0; index < 4; index += 1) bytes[offset + index] = (value >>> (8 * index)) & 0xff;
 }
 
@@ -217,6 +220,7 @@ export class ClientPacketScene {
         const core = this.core;
         let identity = 0;
         if (core && core.length) identity = core === this.cached ? 0xfffffffe : core.byteOffset - this.players.byteOffset + 1;
+        // double 값의 64비트 패턴을 BigInt로 돌려준다.
         const doubleBits = (value) => {
             const view = new DataView(new ArrayBuffer(8));
             view.setFloat64(0, value, true);
@@ -237,6 +241,7 @@ export class ClientPacketScene {
     // 같은 실제 분산 SP 저장소의 9 소유자 현재 비트를 읽는다. (2026-11-11 WB04-E314)
     spText() {
         const raw = new Uint8Array(36);
+        // 플레이어 0~8의 SP를 DWORD 배열로 직렬화한다.
         for (let owner = 0; owner < 9; owner += 1) put(raw, owner * 4, this.sp.get(owner));
         return hex(raw);
     }
@@ -244,6 +249,7 @@ export class ClientPacketScene {
     // 방향별 81DWORD 를 원본 little endian 바이트로 직렬화한다. (2026-11-11 WB04-E314)
     alliesText() {
         const raw = new Uint8Array(324);
+        // 동맹 표 81칸을 순서대로 DWORD 바이트에 쓴다.
         for (let index = 0; index < 81; index += 1) put(raw, index * 4, this.allies[index]);
         return hex(raw);
     }

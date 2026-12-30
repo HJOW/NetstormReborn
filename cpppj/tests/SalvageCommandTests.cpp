@@ -3,6 +3,7 @@
 #include "o/RawSalvageCommand.h"
 #include <iostream>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: SalvageScene.
 namespace {
 // 원본 입력DWORD를 부호/float 변환 없이 읽는다.
 std::vector<std::uint32_t> Numbers(std::string_view text) {

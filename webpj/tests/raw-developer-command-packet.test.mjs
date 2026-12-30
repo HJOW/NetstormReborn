@@ -14,7 +14,9 @@ function makePacket(body, length = body.length + 1, size = 8 + body.length + 1) 
     packet[1] = 0x31;
     packet[2] = 0x11;
     packet[3] = 0x22;
+    // 본문 길이를 패킷 +4 위치에 little endian 4바이트로 쓴다.
     for (let index = 0; index < 4; index += 1) packet[4 + index] = (length >>> (index * 8)) & 0xff;
+    // 본문 문자열의 바이트를 패킷 8 위치부터 복사한다.
     for (let index = 0; index < body.length; index += 1) packet[8 + index] = body.charCodeAt(index);
     packet[8 + body.length] = 0;
     return packet;

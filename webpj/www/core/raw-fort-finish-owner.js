@@ -122,6 +122,7 @@ export class RawFortFinishOwner {
         const width = truncate(area.right - area.left);
         let result = 0;
         let remaining = quantity >>> 0;
+        // 영역 안 무작위 위치를 정해진 횟수까지 시도하며 객체를 배치한다.
         for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
             const dy = nextRandom(random, height);
             const dx = nextRandom(random, width);

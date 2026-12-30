@@ -43,6 +43,7 @@ COARSE_KEEP = 12
 
 def shape_folder(type_name):
     """타입 이름으로 내보낸 셰이프 폴더를 찾는다 (대소문자 무시)."""
+    # 내보낸 셰이프 폴더 중 타입 이름이 같은 것을 찾는다.
     for path in glob.glob(os.path.join(SHAPES_DIR, "*_*")):
         if os.path.basename(path).split("_", 1)[1].lower() == type_name.lower():
             return path
@@ -97,6 +98,7 @@ def score(frame, sprite, anchor, radius=SEARCH_RADIUS):
     best = (1e9, 0, 0)
     # 기준점에서 radius 픽셀 안의 모든 위치를 시험한다
     for dy in range(-radius, radius + 1):
+        # 가로 방향으로 반경 안의 오프셋을 시험한다.
         for dx in range(-radius, radius + 1):
             x0 = int(round(anchor[0] + ox)) + dx
             y0 = int(round(anchor[1] + oy)) + dy

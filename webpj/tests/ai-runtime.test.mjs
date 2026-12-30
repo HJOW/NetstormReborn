@@ -178,6 +178,7 @@ test('AI 런타임: 본체 검증은 어떤 효과보다 먼저이며 누락 하
 
 test('AI 런타임: 느린 프레임은 현재 timing 전역이 켜져 있고 0.1초를 엄격히 넘을 때만 알린다', () => {
     const base = rows.find((row) => Number(row[1]) === 1 && Number(row[8]) !== 0);
+    // timing 전역과 프레임 경과 시간을 지정해 AI 런타임 장면을 실행하는 도우미이다.
     const run = (timing, elapsed) => {
         const scene = new RuntimeScene(base);
         scene.timing = timing;
@@ -221,6 +222,7 @@ test('AI 런타임 생성자: 실제 9 Player/본체 소유자/현재 전역 조
     const globals = { battle: () => true, timing: () => 0, dryLog: () => 0 };
     assert.ok(throws(() => new RawAiRuntime(scene.memory, new Uint8Array(1619), globals, scene.hooks)));
     assert.ok(throws(() => new RawAiRuntime(undefined, scene.players, globals, scene.hooks)));
+    // 필수 전역 battle·timing·dryLog 중 하나라도 없으면 생성자가 거부하는지 확인한다.
     for (const name of ['battle', 'timing', 'dryLog']) assert.ok(throws(() => new RawAiRuntime(scene.memory, scene.players, { ...globals, [name]: undefined }, scene.hooks)));
     assert.ok(!throws(() => new RawAiRuntime(scene.memory, scene.players, globals, {})));
 });

@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiPriestActions 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Signed 등.
 namespace {
 constexpr float kSnapBias=0.99999F,kDaisDistance=2.0F; //PE00502310/00501444의원본float보정과다이스거리경계다.
 constexpr double kBuildDelay=20.0,kSearchDelay=3.0,kSalvageDelay=10.0; //PE005012d8/00501448/00501450의원본double기한이다.

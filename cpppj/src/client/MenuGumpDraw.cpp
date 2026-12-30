@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MenuGumpDraw 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Ftol, Add.
 namespace {
 // 항목의 체크/선택/구분선/자식/굵게/비활성/스타일 문자열/동적 자식 비트다.
 constexpr std::uint32_t kChecked=4,kSelected=8,kSeparator=0x10,kChild=0x20,kBold=0x40,kDisabled=0x200,kStyled=0x400,kDynamic=0x800;

@@ -6,6 +6,7 @@
 namespace netstorm::o { class RawGameAuxState; } // 실제 세 TYPE DWORD의 장기 소유자를 전방 선언한다.
 
 namespace netstorm::client { // 실행 모듈을 복제하지 않고 실제 공통 Host의 수명만 소유한다.
+// ProcessState, Host, Kernel의 장기 수명을 소유하는 클래스이다.
 class RawProcessHostStorage {
 public:
     class ClearPass;class Returned; // 실제 단일 Clear 정상 반환과 대여 반납을 구별하는 이동 전용 증빙이다.

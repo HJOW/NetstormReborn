@@ -1,6 +1,7 @@
 // 월드 런타임 훅의 기본값·전달·복사를 검증한다.
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawWorldRuntimeHooksTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 월드 런타임 훅을 검증하는 테스트 클래스다. 2026-11-07 F2d 월드 런타임 훅 이식에서 추가됐다.

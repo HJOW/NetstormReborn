@@ -3,6 +3,7 @@
 #include "o/RawMissile.h"
 #include "o/RawAssetRegular.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GunImpactState, GunImpactHooks, RawGunImpact 형식이 있다.
 namespace netstorm::o {
 // 원본 시각 효과 생성기가 읽는 두 억제 전역과 실제 anim 타입 번호다.
 struct GunImpactState {

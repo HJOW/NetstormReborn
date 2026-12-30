@@ -17,12 +17,16 @@ const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'decora
 
 // float 단정도 값의 비트를 읽고 쓰는 변환기이다. (2026-11-15 WB04-E527)
 const view = new DataView(new ArrayBuffer(4));
+// 실수를 float32 비트 패턴으로 바꾼다.
 const floatToBits = (value) => { view.setFloat32(0, value, true); return view.getUint32(0, true); };
+// float32 비트 패턴을 실수로 되돌린다.
 const bitsToFloat = (bits) => { view.setUint32(0, bits >>> 0, true); return view.getFloat32(0, true); };
+// 바이트 배열을 16진 문자열로 바꾼다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 부모 50 의 같은 물리 슬롯에 원본 입력 바이트를 채우고 선택된 효과를 기록하는 장면이다(cpppj DecorationScene). (2026-11-15 WB04-E527)
 class DecorationScene {
+    // 장식 정기 처리 시험용 풀을 만들고 부모 SID 50까지 할당한다.
     constructor() {
         this.pool = new SidPool(24000, { server: true });
         // 부모 SID 50 까지 실제 할당해 같은 물리 슬롯을 쓴다.

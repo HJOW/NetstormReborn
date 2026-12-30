@@ -49,6 +49,7 @@ function actualWorld() {
     const pool = new SidPool(CAPACITY, { server: false });
     const types = formTypeInputs();
     types[128].group = 1;
+    // 총·투사체·표적 타입의 발자국을 1×1 로 설정한다.
     for (const number of [80, 128, 71]) { types[number].footX = 1; types[number].footY = 1; }
     const hash = new SquidHash();
     const spots = new Uint8Array(65536);

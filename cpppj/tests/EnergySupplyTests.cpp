@@ -4,6 +4,7 @@
 #include "o/RawAiDrySpots.h"
 #include <fstream>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: EnergyScene.
 namespace {
 // 입력 DWORD를 signed로 재해석하기 전에 원래 비트 그대로 읽는다.
 std::vector<std::uint32_t> EnergyNumbers(std::string_view text) { std::vector<std::uint32_t> result;for (const auto& value:Split(text,',')) result.push_back(Number(value));return result; }

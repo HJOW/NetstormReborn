@@ -5,6 +5,7 @@
 #include <array>
 #include <memory>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PacketConnection, CanonicalPacketReceiver, PacketRegistration 등 형식이 있다.
 namespace netstorm::o {
 class PacketRegistrationTable;class PacketRegistrationLease; // backend별 hooks와 별개로 공유할 실제 등록표/Session 대여다.
 class RawPacketDelayQueue;struct PacketDelayGlobals; // 실제 소켓 노드의 지연 FIFO와 Client 장기 분포/시계/난수 장치다.

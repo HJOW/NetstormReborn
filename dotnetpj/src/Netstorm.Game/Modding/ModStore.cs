@@ -5,6 +5,7 @@ using System.Runtime.Versioning;
 using System.Text;
 using Microsoft.Win32.SafeHandles;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ModStoreException, ModStoreEntry, ModStore 등 형식이 있다.
 namespace Netstorm.Client.Host.Modding;
 
 /// <summary>모드를 저장하거나 읽지 못한 이유다. 관리 화면에 그대로 보인다.</summary>
@@ -172,6 +173,7 @@ public sealed class ModStore(UserDataRoot user, ModPackageValidator validator) :
         var pending = new Stack<string>([root]);
         // 링크를 따라가지 않고 모든 항목의 속성을 본다.
         while (pending.TryPop(out string? path))
+            // 폴더의 모든 항목을 돌며 링크가 있으면 거부한다.
             foreach (FileSystemInfo entry in new DirectoryInfo(path).EnumerateFileSystemInfos("*", new EnumerationOptions { AttributesToSkip = 0, IgnoreInaccessible = false }))
             {
                 if ((entry.Attributes & FileAttributes.ReparsePoint) != 0) throw new ModStoreException("모드 폴더 안에 링크가 있습니다: " + entry.FullName);

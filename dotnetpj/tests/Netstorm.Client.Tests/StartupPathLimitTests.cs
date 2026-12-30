@@ -1,5 +1,6 @@
 using Netstorm.Client.Host;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 StartupPathLimitTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>시작 경로 길이 확인의 경계와 한글 바이트 계산을 검사한다. 2026-12-25 DN 2.465에서 추가했다.</summary>

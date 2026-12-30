@@ -6,6 +6,7 @@
 using namespace netstorm::o;
 using namespace netstorm::zacket;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: TransportEffects.
 namespace {
 // 원본 비정렬 DWORD만 같은 현재 기록에 쓴다.
 void TransportPut(std::span<std::uint8_t> bytes,std::size_t offset,std::uint32_t value) {

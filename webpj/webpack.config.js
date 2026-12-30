@@ -6,7 +6,9 @@
 // (2026-11-24 WB04-E1293: 사용자 지시로 스크립트 전체를 번들 하나로 묶어 크기를 확인하려고 추가. 크기 한도는 tools/check-bundle-size.js)
 'use strict';
 
+// 출력 경로를 만드는 Node의 path 모듈이다.
 const path = require('path');
+// 번들 코드를 압축하는 webpack의 Terser 플러그인이다.
 const TerserPlugin = require('terser-webpack-plugin');
 // 운영/개발 모드와 webpack API 호출에서 출력 정리 전에 전체 lint를 기다리는 관문이다.
 const { ESLintBeforeBuildPlugin } = require('./tools/eslint-before-build.js');

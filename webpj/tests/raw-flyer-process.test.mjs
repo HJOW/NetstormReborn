@@ -40,6 +40,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 원문과 같은 현재 입력을 설치하고 효과의 인수/명시 변경 입력만 기록하는 장면이다(cpppj FlyerScene). (2026-11-13 WB04-E352)
 class FlyerScene {
+    // 비행 프로세스 검사용 SID 풀과 타입·상세 표를 만들고 입력을 설치한다.
     constructor(kind, input) {
         this.kind = kind;
         this.pool = new SidPool(24000, { server: false });
@@ -60,6 +61,7 @@ class FlyerScene {
             if (sid === 71) break;
             if (!sid || sid > 71) throw new Error('비행 검사 SID 준비 오류');
         }
+        // 검사에 쓸 SID 들의 슬롯을 0xA5 로 채운 뒤 가상 표와 연결 값을 설치한다.
         for (const value of IDS) {
             const raw = this.pool.allocated(value);
             raw.fill(0xa5);
@@ -274,6 +276,7 @@ test('Flyer: 원본 10.78 상태 writer 1,024행 — 모든 dirty/부모/force �
 
 // 훨리기그 전용 생성/홈/소리/그림자 후처리의 원본 입력을 설치하고 외부 경계의 인수/변경만 기록하는 장면이다(cpppj SunScene). (2026-11-13 WB04-E353)
 class SunScene {
+    // 훨리기그 생성 뒤처리 검사용 풀·타입·상세 표와 프로세스 필드를 만든다.
     constructor(input) {
         this.pool = new SidPool(24000, { server: false });
         this.types = Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0 }));
@@ -420,6 +423,7 @@ class SunScene {
     }
 }
 
+// 훨리기그 post-pop 의 원본 관측 행이다.
 const sunRows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'sun-flyer-postpop-x86.tsv'));
 
 test('Flyer 훨리기그: 원본 10.78 후처리 391행 — 훨리기그 전용 생성/홈/소리/그림자가 필드 136바이트·객체·전역·부착 직전·호출 순서까지 같다', { skip: !sunRows && '원본 fixture 없음' }, () => {
@@ -477,18 +481,22 @@ function logicOf({ server = true, now = 100.25, checking = 0, hooks = {} } = {})
 // 필드의 8바이트 double 을 읽거나 쓴다. (2026-11-13 WB04-E352)
 function doubleAt(fields, at) {
     const view = new DataView(new ArrayBuffer(8));
+    // 필드의 at 위치 8바이트를 임시 버퍼에 복사해 double 로 읽을 준비를 한다.
     for (let index = 0; index < 8; index += 1) view.setUint8(index, fields.bytes[at + index]);
     return view.getFloat64(0, true);
 }
+// double 값을 little endian 8바이트로 바꿔 필드의 at 위치에 쓴다.
 function writeDouble(fields, at, value) {
     const view = new DataView(new ArrayBuffer(8));
     view.setFloat64(0, value, true);
+    // double 의 8바이트를 필드의 at 위치부터 차례로 복사한다.
     for (let index = 0; index < 8; index += 1) fields.bytes[at + index] = view.getUint8(index);
 }
 
 test('Flyer: 수신용 기본 생성자는 theme 별 전용 표/타이머만 쓰고 padding·홈·위치·속도는 보존한다', () => {
     // [theme, 외부 VT, inner VT, 타이머 96 이 0, 타이머 104 가 0, 훨리기그 꼬리 앞 16바이트가 0]
     const cases = [[0, 0x509f98, 0x509f78, true, false, false], [1, 0x509f60, 0x509f40, true, true, false], [2, 0x509f24, 0x509f04, false, true, true], [7, 0x509f24, 0x509f04, false, true, true]];
+    // theme 별 사례마다 수신용 초기화가 쓰는 가상 표와 타이머 영역을 확인한다.
     for (const [theme, outer, inner, timer96, timer104, tail] of cases) {
         const fields = filled(0);
         RawFlyerProcess.initializeReceived(fields, theme);
@@ -518,6 +526,7 @@ test('Flyer: 수신 복사는 dirty 비트 순서대로 부모 DWORD·WORD·DWOR
     put(packet, 9, 0x11223344);
     put(packet, 13, 0xbeef, 2);
     put(packet, 15, 0xcafe, 2);
+    // 패킷 17바이트 이후를 위치별로 다른 값으로 채워 복사 위치를 구별한다.
     for (let index = 17; index < packet.length; index += 1) packet[index] = index;
     assert.equal(RawFlyerProcess.readData(fields, packet), 0x11223344);
     assert.deepEqual([get(fields.bytes, 10, 2), get(fields.bytes, 12, 2)], [0xbeef, 0xcafe]);
@@ -540,6 +549,7 @@ test('Flyer: 수신 복사는 dirty 비트 순서대로 부모 DWORD·WORD·DWOR
     assert.equal(get(partial.bytes, 10, 2), 0x4242);
     assert.throws(() => RawFlyerProcess.readData(filled(), new Uint8Array(8)), /9BYTE 머리 부족/);
     assert.throws(() => RawFlyerProcess.readData(filled(0x1234), small), /observer 미연결/);
+    // 지연 닫힘 대상 가상 표들에서 9바이트 패킷의 readData 가 0 을 돌려주는지 확인한다.
     for (const table of [0x509cc8, 0x509f24, 0x509f60, 0x509f98]) assert.equal(RawFlyerProcess.readData(filled(table), new Uint8Array(9)), 0);
 });
 
@@ -552,6 +562,7 @@ test('Flyer: 해제 표식은 inner VT 와 Form/부모 DWORD 전체를 −12345 
 });
 
 test('Flyer: returnDelay 는 현재 outer 가상 표로 1e7/60/25 초를 고르고 미등록 표는 거부한다', () => {
+    // 가상 표마다 returnDelay 가 돌려주는 초 값을 확인한다.
     for (const [table, delay] of [[0x509cc8, 10000000], [0x509f60, 10000000], [0x509f24, 60], [0x509f98, 25]]) assert.equal(RawFlyerProcess.returnDelay(filled(table)), delay);
     assert.throws(() => RawFlyerProcess.returnDelay(filled(0x1234)), /outer\+c 실제 leaf 미연결/);
 });
@@ -609,6 +620,7 @@ test('Flyer: 종료는 서버가 아니면 진단 0x41d 뒤(정상 복귀) 파�
 
 test('Flyer: 홈 조회/연결 — TYPE 범위·genus 진단·dead 상태·Form 없음의 checking 진단·누락 훅을 원문 순서로 처리한다', () => {
     const pool = new SidPool(24000, { server: false });
+    // 홈 조회에 쓸 SID 5..60 을 풀에서 확보한다.
     for (let sid = 5; sid <= 60; sid += 1) pool.allocate(2);
     pool.allocated(50)[10] = 144;
     const types = Array.from({ length: 188 }, () => ({ flags1: 0, flags2: 0x100000 }));
@@ -712,6 +724,7 @@ test('Flyer 후처리: 더스트 데빌·훨리기그 전용 분기 — Regular 
     // 전용 표 0x50a050(더스트 데빌)·0x50a1e8(훨리기그)는 서로 다른 최초 Pop 효과를 가진다.
     const make = ({ table, server = true, hasRegular = false, allocateWind = true }) => {
         const scene = new FlyerScene('B', ['0', '1', '0']);
+        // 검사 대상 SID 전부에 시험할 가상 표를 써넣는다.
         for (const sid of IDS) put(scene.pool.allocated(sid), 0, table);
         scene.server = server;
         const log = [];
@@ -765,12 +778,14 @@ test('Flyer 후처리: 더스트 데빌·훨리기그 전용 분기 — Regular 
 test('Flyer: free 상태(비트 1)의 비행체도 홈 조회 없이 0 이다', () => {
     const { pool, logic } = (() => {
         const pool = new SidPool(24000, { server: false });
+        // SID 5..50 을 확보해 홈 조회 대상 50 을 준비한다.
         for (let sid = 5; sid <= 50; sid += 1) pool.allocate(2);
         pool.allocated(50)[10] = 144;
         const types = Array.from({ length: 188 }, () => ({ flags1: 0, flags2: 0x100000 }));
         const logic = new RawFlyerProcess(pool, types, { server: () => true, now: () => 1, processType: () => 31 }, { findProcess: () => assert.fail('조회하지 않는다') });
         return { pool, logic };
     })();
+    // 슬롯 상태 1·2·3 에서는 홈 조회가 0 을 돌려주는지 확인한다.
     for (const state of [1, 2, 3]) {
         pool.physical(50)[11] = state;
         assert.equal(logic.home(50), 0, `상태 ${state}`);
@@ -828,6 +843,7 @@ test('FlyerProcess: writePacket 은 쓰기 전에 현재 Host Form/부모를 필
 
 test('Flyer 후처리: 더스트 데빌 Regular 는 event 0·페이로드 0.25 로 만들고 더스트 데빌은 맨 오 워 프로세스를 만들지 않으며, 그림자 프레임은 Unpop 전에 쓰고 그림자 좌표는 두 오프셋을 각각 더하고 입력 표의 사본을 쓴다', () => {
     const scene = new FlyerScene('B', ['0', '1', '0']);
+    // 검사 대상 SID 전부에 더스트 데빌 가상 표를 써넣는다.
     for (const sid of IDS) put(scene.pool.allocated(sid), 0, 0x50a050);
     const log = [];
     const hooks = { ...scene.postHooks(), hasRegular: () => false, allocateWindRegular: () => true, createWindRegular: (sid, event, payload) => log.push(`wind:${sid},${event},${payload}`) };

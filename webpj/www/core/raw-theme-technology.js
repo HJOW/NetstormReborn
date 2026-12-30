@@ -6,10 +6,12 @@
 // 현재 타입/기술 부모/contained 경계로 테마 기술을 지급하는 처리기이다.
 //  hooks = { typeCount() → signed, typeAt(i) → { group, theme }, currentTechnology() → SID, findContained(parent, mask, type, index) → SID/0, createContained(parent, type, 0, 4, 0x10, 0) }. (2026-11-08 WB04-E13)
 export class RawThemeTechnology {
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 누락된 실제 경계를 빈 성공으로 대체하지 않는다.
     constructor(hooks) {
+        // 테마 기술 지급에 필요한 다섯 훅이 모두 함수인지 확인한다.
         for (const name of ['typeCount', 'typeAt', 'currentTechnology', 'findContained', 'createContained']) {
             if (typeof hooks?.[name] !== 'function') throw new TypeError('테마 기술은 현재 타입/현재 부모/실제 contained 경계가 모두 필요합니다');
         }

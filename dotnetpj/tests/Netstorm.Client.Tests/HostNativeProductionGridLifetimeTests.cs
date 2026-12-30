@@ -39,6 +39,7 @@ public sealed partial class HostPriestWorldLiveTests
             Translate = value => value, Substitute = value => value, HelpWord = () => "Help",
             Sound = sounds.Add, Changed = () => changes++,
         };
+        // 현재 항목의 생산 설명 메뉴를 열고 그 루트 토큰을 돌려준다.
         uint Open() => HostProductionAbout.Open(session, assets.Definitions, menus, item, new(30, 40), _ => { moneyChecks++; return true; }, devices);
         Assert.Throws<InvalidOperationException>(() => Open()); Assert.Equal(0, moneyChecks);
         // 실제 완전 적재를 대신하지 않으며 이 독립 검사에서만 관문을 연다.

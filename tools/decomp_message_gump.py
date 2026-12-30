@@ -109,6 +109,7 @@ class Oracle(MemoryOracle):
         elif address == 0x4bb310:
             assert ecx == NODE and args[:2] == (0, 0)
             self.event('Fit', *args[:2])
+            # 측정 결과에 해당하는 크기 네 필드를 노드에 써 넣는다.
             for offset, value in ((0x3c, 51.25), (0x40, 13.5), (0x44, 51.25), (0x48, 13.5)):
                 self.put(NODE+offset, fbits(value))  # 명시 측정 장치가 현재 크기를 갱신한다.
             self.ret(purge=8)
@@ -129,6 +130,7 @@ class Oracle(MemoryOracle):
             UC_X86_REG_EDI:0x3456789a, UC_X86_REG_EBP:0x456789ab}
         for register, value in saved.items():  # 실제 thiscall 비휘발 레지스터를 서로 다르게 둔다.
             mu.reg_write(register, value)
+        # 호출 전 레지스터·플래그·x87 상태를 정해진 값으로 설정한다.
         for register, value in ((UC_X86_REG_ECX,NODE),(UC_X86_REG_EAX,0),
             (UC_X86_REG_ESP,STACK),(UC_X86_REG_EFLAGS,2),(UC_X86_REG_FPCW,precision),
             (UC_X86_REG_FPSW,0),(UC_X86_REG_FPTAG,0xffff)):

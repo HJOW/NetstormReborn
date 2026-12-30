@@ -6,6 +6,7 @@
 
 namespace netstorm::client { //실제 장기 Client 참조를 소비하는 Native 큰 부모다.
 namespace { //원문에서 선택한 장치만 도달 위치에서 요구한다.
+// 콜백이 비어 있으면 예외를 던지고 있으면 그대로 돌려준다.
 template<class F> const F& Need(const F& function) { if (!function) throw std::logic_error("Native State3 선택 장치 미연결");return function; }
 // 원문의 strcpy처럼 NUL까지만 쓰며 뒤의 기존 BYTE를 지우지 않는다.
 void Background(std::span<char> target,std::string_view name) {

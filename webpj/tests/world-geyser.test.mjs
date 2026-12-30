@@ -23,8 +23,11 @@ function throws(action) {
     return false;
 }
 
+// 바이트 배열을 16진 문자열로 바꾼다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 실수의 float32 비트 패턴을 구하는 함수의 짧은 이름이다.
 const bits = floatToBits;
+// 10진 문자열을 부호 없는 32비트 수로 줄인다.
 const num = (text) => Number(BigInt.asUintN(32, BigInt(text)));
 
 // 사각형을 원문 16바이트 little endian 문자열로 보존한다. (2026-11-08 WB04-E107)

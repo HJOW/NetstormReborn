@@ -90,6 +90,7 @@ const newRecord = () => ({ surfaces: 0, inUse: 0, reserved: 0 });
 // 월드보다 오래 보관하는 두 실제 배열이다: 기록 255행(reserved 와 틈 3행 포함)과 이전 flood 의 흔적을 남기는 4096 DWORD 스택이다.
 // 원문의 별도 heap 두 개를 한 연속 객체로 가장하지 않는다. (2026-11-08 WB04-E40)
 export class RawGraphStorage {
+    // Graph 기록 표와 flood 탐색용 스택을 만든다.
     constructor() {
         this.records = Array.from({ length: GRAPH_TABLE_SIZE }, newRecord);
         this.stack = new Uint32Array(GRAPH_FLOOD_SIZE);
@@ -111,8 +112,11 @@ export function resetRawGraphTable(storage) {
 
 // 사전 계산 중 `nextPool` 복사본에 쓰기 위해 풀 바이트를 복사해 두는 최소 풀이다(원문 `auto nextPool=pool_` 와 같은 값 사본). (2026-11-08 WB04-E40)
 class GraphPoolSnapshot {
+    // 객체 풀에서 복사해 둔 바이트 사본이다.
     #bytes;
+    // 객체 한 칸의 바이트 크기(stride)이다.
     #stride;
+    // 사본이 담는 객체 슬롯 수이다.
     #capacity;
 
     // 슬롯 폭은 원본 풀과 같고, 복사본은 원본 풀을 건드리지 않는다.
@@ -122,6 +126,7 @@ class GraphPoolSnapshot {
         this.#bytes = pool.bytes();
     }
 
+    // 사본 풀의 객체 슬롯 수를 돌려준다.
     get capacity() { return this.#capacity; }
 
     // RawSquidFinder 가 요구하는 판본 식별자이다(원본 풀과 같은 10.78).
@@ -141,18 +146,31 @@ class GraphPoolSnapshot {
 //    recovery: GRAPH_RECOVERY.fullPool 이면 Add/Detach/Pop 이 전체 풀을 검사하고 번호 소진 때 전체 재구성을 허용한다.
 // (2026-11-08 WB04-E40)
 export class RawGraph {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 주변 대상을 검색할 때 쓰는 해시 지도이다.
     #hash;
+    // 애시드 울타리가 지도 칸의 점유 상태를 조회하는 저장소이다.
     #spots;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 현재 TYPE 표를 따로 연결할 때 쓰는 값이며 없으면 null 이다.
     #currentTypes = null;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // Graph 기록 표와 탐색 스택 저장소이다.
     #storage;
+    // Graph 작업이 실패하거나 부족할 때의 복구를 맡는 협력자이다.
     #recovery;
+    // 객체를 뗄 때 Graph 처리를 할지 알려 주는 함수이며 기본은 항상 참이다.
     #detachEnabled = () => true;
+    // 분리 뒤 재구성을 대신 처리하는 선택적 함수이다.
     #detachRebuild = null;
+    // Graph 처리에서 시각을 읽는 선택적 시계이다.
     #clock = null;
+    // Graph 처리 중 진단을 보고하는 장치 묶음이다.
     #diagnostics = {};
+    // 처리 과정을 추적하는 선택적 기록기이다.
     #trace = null;
 
     // 타입/프레임 표는 값으로 복사해 호출자의 수명과 분리한다. 크기와 입력 표/스택의 길이를 검사한다.
@@ -706,6 +724,7 @@ export class RawGraph {
     // 현재 낮은 빈 행을 선택하며 소진한 경우에만 전체 재구성을 수행한다. recover 가 거짓이면 소진 때 멈춘다.
     #executeAllocate(recover) {
         const records = this.#storage.records;
+        // Graph 기록 중 처음 비어 있는 번호를 찾고 없으면 -1 을 돌려준다.
         const findFree = () => {
             // 정상 번호 251개에서 처음 비어 있는 행을 찾는다.
             for (let index = 0; index < GRAPH_COUNT; index += 1) if (!records[index].inUse) return index;

@@ -97,6 +97,7 @@ test('bomb-effect-timer: 목록 갱신·만료 해제·효과 뒤 현재 기한/
         });
         if (!effects) effects = '-';
         let packed = `${fields.endBits},${fields.flags}`;
+        // 타이머에 담긴 대상 목록의 번호를 기한·플래그 뒤에 이어 적는다.
         for (const member of fields.members) packed += `,${member}`;
         const slots = [1, 60, 127].map((sid) => hex(pool.slot(sid))).join('');
         assert.equal(effects, row[1], `상태 효과 타이머 행 ${count}:${row[0]} 효과`);
@@ -178,6 +179,7 @@ test('bomb-timer-packet: 생성·누적 읽기·writer·신규 수신·부모 �
         let result = '-';
         // 원문 입력의 WORD 패킷을 별도로 준비한다.
         for (let index = 0; index < input.length; index += 1) put(packet, 22 + 2 * index, input[index], 2);
+        // 효과 사건 문자열을 세미콜론으로 구분해 이어 붙인다.
         const event = (value) => {
             if (effects) effects += ';';
             effects += value;
@@ -311,6 +313,7 @@ test('bomb-effect-timer: 호스트가 없는 프로세스는 만료 때 자기 �
 //  옛 WORD 매개변수처럼 먼저 16비트로 자르면 0x10001 이 4 로 올려지지만, 실제로는 하위 WORD 1 이 그대로 쓰인다.
 test('bomb-timer-packet: 선언 길이는 DWORD 로 비교하고 하위 WORD 만 쓴다', () => {
     const fields = new BombEffectTimerFields();
+    // 선언 길이를 주어 타이머 패킷을 쓰고 헤더에 기록된 길이 WORD 를 돌려준다.
     const header = (declared) => {
         const packet = new Uint8Array(22);
         writeBombTimerPacket(fields, 50, 60, packet, declared);

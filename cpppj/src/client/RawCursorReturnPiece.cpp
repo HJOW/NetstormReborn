@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCursorReturnPiece 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: CheckPool.
 namespace {
 // 세 소멸 시간과 요새 모드의 단정도 원본 비트다. 원본 배열은 로컬 스택에 놓인다.
 constexpr std::array<float,3> kLifetimes{10.0F,5.0F,1.0F};
@@ -43,14 +45,17 @@ void RawCursorReturnPiece::Return(std::uint32_t flags,std::uint32_t source,std::
     }
 }
 const o::SidPool& RawCursorReturnPiece::Pool() const { return contained_.Pool(); }
+// 반환 조각의 소멸 타이머를 ProcessHost의 Regular 예약에 연결한다.
 CursorReturnPieceHooks MakeCursorReturnPieceHooks(const o::SidPool& pool,o::SquidProcessHost& host,CursorReturnPieceHooks hooks) {
     if (&host.Pool()!=&pool) throw std::invalid_argument("조각 반환/프로세스 SID 풀이 다릅니다");
     hooks.createTimer=[&host](o::Sid sid,std::uint32_t event,float duration) { host.AddRegular(sid,event,duration); };
     return hooks;
 }
+// 로컬 건설 훅의 조각 반환을 생산 칸 반환 본체에 연결한다.
 o::ConstructionLocalHooks MakeReturnPieceHooks(const o::SidPool& pool,RawCursorReturnPiece& body,o::ConstructionLocalHooks hooks) {
     CheckPool(pool,body);hooks.returnPiece=[&body](std::uint32_t flags,std::uint32_t source,std::uint32_t quality) { body.Return(flags,source,quality); };return hooks;
 }
+// 커서 내려놓기 훅의 조각 반환을 생산 칸 반환 본체에 연결한다.
 CursorDropHooks MakeReturnPieceHooks(const o::SidPool& pool,RawCursorReturnPiece& body,CursorDropHooks hooks) {
     CheckPool(pool,body);hooks.returnPiece=[&body](std::uint32_t flags,std::uint32_t source,std::uint32_t quality) { body.Return(flags,source,quality); };return hooks;
 }

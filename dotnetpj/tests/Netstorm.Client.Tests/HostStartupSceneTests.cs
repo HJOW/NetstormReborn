@@ -6,6 +6,7 @@ using Netstorm.Client.Input;
 using Netstorm.Client.Automation;
 using Netstorm.Client.Scripting;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostStartupSceneTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>실제 배포 자산의 설정·팔레트·메뉴 GIF가 논리 화면에 연결되는지 검사한다.</summary>
@@ -183,6 +184,7 @@ public sealed class HostStartupSceneTests
             bool changed = false;
             // 각 버튼의 표시 영역만 비교하며 다른 버튼의 변경은 세지 않는다.
             for (int row = y; row < y + 19 && !changed; row++)
+                // 버튼 영역의 가로 75픽셀을 비교해 그려진 변화가 있는지 찾는다.
                 for (int col = x; col < x + 75; col++)
                     if (before[row * screen.Pitch + col] != screen.Pixels[row * screen.Pitch + col]) { changed = true; break; }
             Assert.True(changed, $"버튼 {index} 출력이 없다");
@@ -275,6 +277,7 @@ public sealed class HostStartupSceneTests
         });
         var queue = new InputQueue(); var strings = new ScriptStringRing();
         var owner = new HostHtmlWindows(menu, queue, () => 1, _ => { });
+        // 원시 명령 문자열을 대화창 명령으로 해석해 입력 큐에 넣는다.
         void QueueCommand(string raw) => ScriptCommand.QueueScriptCommand(raw, queue, strings,
             new ScriptCommandHooks { Lookup = DialogScriptCommands.Lookup, Unknown = _ => throw new InvalidOperationException() });
         owner.BindParser(startup, QueueCommand);
@@ -852,6 +855,7 @@ public sealed class HostStartupSceneTests
         Assert.True(plain.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(plain);
         // 대화창 베벨(x≈384) 바깥·버튼 행 안의 각 픽셀을 순회한다.
         for (int y = 340; y < 348; y++)
+            // 대화창 바깥 버튼 행의 픽셀이 버튼 없는 타이틀 화면과 같은지 확인한다.
             for (int x = 356; x < 380; x++)
                 Assert.Equal(plain.Pixels[y * plain.Pitch + x], screen.Pixels[y * screen.Pitch + x]);
         // 대화창 안의 돌 버튼(Cancel)은 그대로 그린다. 같은 좌표의 타이틀 픽셀과 달라야 한다.
@@ -906,6 +910,7 @@ public sealed class HostStartupSceneTests
         router.NotifyPointer(new(0, x, y)); queue.Push(InputCode.LeftButton, x, y); Assert.False(driver.ProcessInput()); router.Tick(); router.FinishFrame();
         var child = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>(), node => node is MenuGumpNode candidate && ((GumpCreateNode)candidate).Flags == 0 ? false : (((GumpCreateNode)node).Flags & 1U) != 0 && node.ItemCount == 5 && node.Items[0].Command == command);
         int checkedCount = 0;
+        // 음량 하위 메뉴의 다섯 항목 가운데 기대한 하나만 체크됐는지 확인한다.
         for (int i = 0; i < 5; i++)
         {
             bool check = (child.Items[i].Flags & 4u) != 0;

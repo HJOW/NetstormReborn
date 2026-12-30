@@ -3,13 +3,14 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Display;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionMissionFortBuildingTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R6 SL-9 (d) 적재 Building 본체의 세션 장치 연결을 검사하는 클래스다.
 // 2026-12-08 1.935에서 추가했다.
 // 근거: cpppj src/client/RawCampaignSession.cpp의 ConnectBuilding이다.
 // 사제 월드·연소·피해·건설 표시·진행·일반 피해·공통 명령의 순서 연결과 한 번 조립 계약을 고정한다.
-// 캡처 전용 색표·원격 전송·낙하 표시는 다음 묶음에서 잇는다.
+// 캡처 전용 색표·원격 전송·낙하 표시는 이 검사에서 다루지 않는다.
 public sealed class HostSessionMissionFortBuildingTests
 {
     /// <summary>실제 자료로 미션 건설 장면을 만든다. 지형·요새·섬·그래프·바인딩·월드 프레임·플레이어 월드를 연결한다.</summary>

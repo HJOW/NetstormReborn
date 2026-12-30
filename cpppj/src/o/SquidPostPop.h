@@ -8,6 +8,7 @@
 #include <functional>
 #include <memory> //현재Session파생의실제전체owner를호출동안만보유한다.
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidPostPopList, CurrentBinding, RawTotalMadeStorage 등 형식이 있다.
 namespace netstorm::o {
 class RawPriestPostPopTail;
 class RawForcefieldPostPop;
@@ -143,6 +144,7 @@ public:
     bool HandlesCarrierSteal(Sid sid) const; // 등록과같은42abb0을쓰는두VT를검사한다.
     void SetBombPostPop(const RawBombPostPop* postPop); // 같은 풀의 주문 효과 접두를 등록하며 nullptr은 반납한다.
     bool HandlesBomb(Sid sid) const; // 세 실제 가상 표와 등록된 접두를 확인한다.
+    // Carrier postPop 처리기를 등록한다.
     void SetCarrierPostPop(const RawCarrierPostPop* postPop);
     // 가상 표가 직접 Carrier 후처리를 사용하며 그 전체 몸체가 연결됐는가.
     bool HandlesCarrier(Sid sid) const;

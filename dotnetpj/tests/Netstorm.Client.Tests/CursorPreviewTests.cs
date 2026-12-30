@@ -24,6 +24,7 @@ public sealed partial class CursorPreviewTests
         var result = new List<RiftFrameCode>();
         // 원문 순서로 기본·약화·강화 코드를 이어 붙인다.
         foreach (int mask in new[] { 0, 32, 64 })
+            // 프레임 코드에 강조 비트를 더해 결과 목록에 담는다.
             foreach (var code in profile != 0 ? special : plain) result.Add(code with { Flags = unchecked((byte)(code.Flags | mask)) });
         return new(result);
     }

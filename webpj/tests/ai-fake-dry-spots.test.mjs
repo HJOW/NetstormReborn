@@ -273,6 +273,7 @@ test('AI 가짜 부족좌표 생성자: 본체 소유자/같은 PATCH 풀/현재
     const globals = { manaRadius: () => 22, mapLimit: () => 256, debug: () => 0 };
     assert.ok(throws(() => new RawAiFakeDrySpots(undefined, input.pool, globals, input.hooks)));
     assert.ok(throws(() => new RawAiFakeDrySpots(input.memory, {}, globals, input.hooks)));
+    // 필수 전역 manaRadius·mapLimit·debug 중 하나라도 없으면 생성자가 거부하는지 확인한다.
     for (const name of ['manaRadius', 'mapLimit', 'debug']) assert.ok(throws(() => new RawAiFakeDrySpots(input.memory, input.pool, { ...globals, [name]: undefined }, input.hooks)));
     const made = new RawAiFakeDrySpots(input.memory, input.pool, globals, undefined);
     assert.equal(made.pool, input.pool);

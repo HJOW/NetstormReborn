@@ -1,6 +1,7 @@
 // Client 수명의 현재 CoreData 포인터 슬롯·활성 값·lastKnown 10바이트와 현재 Player뷰를 소유한다.
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 ClientCoreDataGlobals, BorrowedGlobals 형식이 있다.
 namespace Netstorm.Client.Player;
 
 // Client CoreData 전역을 담는 네임스페이스다. 2026-11-07 F2d Player 이식에서 추가됐다.

@@ -1,3 +1,4 @@
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 FortEdgeFarmTile, FortEdgeFarmPreview 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>원본에서 지면 프레임을 이어받아 흰 가장자리 장식으로 바뀐 칸.</summary>

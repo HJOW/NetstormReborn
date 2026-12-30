@@ -29,6 +29,7 @@ async function clickRow(page, token, index) {
 
 // 안내 창이 3초 동안 새로 열리지 않을 때까지 마지막 단추를 눌러 닫는다.
 async function closeDialogs(page) {
+  // 안내 창이 연속 여섯 번 확인에서 없을 때까지 닫는다.
   for (let quiet = 0; quiet < 6;) {
     const label = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons?.at(-1)?.label ?? null);
     if (label === null) { quiet += 1; await page.waitForTimeout(500); continue; }
@@ -48,6 +49,7 @@ async function openSendAll(page) {
   const rival = await clickRow(page, players, (await rowsOf(page, players)).filter((row) => row.child)[1].index); expect(rival, '상대 Player 하위 메뉴').toBeTruthy();
   // 상대 메뉴의 하위 메뉴 가운데 300 보내기(0x02000120) 항목을 가진 것이 Send Money 다.
   let send = -1;
+  // 하위 메뉴를 열어 보며 300 보내기 항목이 있는 행을 찾는다.
   for (const row of (await rowsOf(page, rival)).filter((item) => item.child)) {
     if ((await rowsOf(page, row.child)).some((item) => item.command === 0x02000120)) { send = row.index; break; }
   }
@@ -63,6 +65,7 @@ async function openSendAll(page) {
 async function enter(page, language, skirmish) {
   await page.addInitScript((value) => {
     localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0, autoDemo: 0, language: value } }));
+    // Tutorial 여섯 개를 완료 상태로 만들 진행 값을 채운다.
     const done = {}; for (let index = 1; index <= 6; index += 1) done[`DoneTutorial${index}`] = '1'; localStorage.setItem('netstorm.progress', JSON.stringify({ version: 1, values: done }));
   }, language === 'ko' ? 2 : 0);
   await page.setViewportSize({ width: 1024, height: 768 }); await page.goto(`/debug.html?mute&aspect=4:3&lang=${language}`);

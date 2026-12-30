@@ -2,6 +2,7 @@
 using Netstorm.Core.Display;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawSurfaceWorldTests, NonListTypes 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 서피스 월드 껍데기를 검증하는 테스트 클래스다. 2026-11-07 F2d 서피스 월드 껍데기 이식에서 추가됐다.
@@ -284,7 +285,7 @@ public sealed class RawSurfaceWorldTests
     [Fact]
     public void GraphNullForNon188Types()
     {
-        // CD 171개 TYPE의 그래프 연결은 후속 단위에서 잇는다.
+        // CD 171개 TYPE 월드는 그래프를 연결하지 않아 null이다.
         var types171 = Enumerable.Range(0, 171).Select(_ => new OriginalTypeRecord()).ToList();
         var world = new RawSurfaceWorld(OriginalEdition.Cd1072, types171, 97u);
         Assert.Null(world.Graph());
@@ -399,7 +400,7 @@ public sealed class RawSurfaceWorldTests
     [Fact]
     public void BindDeletionRejectsNon188Types()
     {
-        // CD 171개 TYPE의 삭제 연결은 후속 단위에서 잇는다.
+        // CD 171개 TYPE 월드는 삭제를 연결할 수 없어 예외를 던진다.
         var types171 = Enumerable.Range(0, 171).Select(_ => new OriginalTypeRecord()).ToList();
         var world = new RawSurfaceWorld(OriginalEdition.Cd1072, types171, 97u);
         Assert.Throws<InvalidOperationException>(() => world.BindDeletion(() => 0, DeletionHooks()));
@@ -643,6 +644,7 @@ public sealed class RawSurfaceWorldTests
     private static uint ReadSlot(ReadOnlySpan<byte> raw, int offset, int width)
     {
         uint value = 0u;
+        // width바이트를 낮은 자리부터 합쳐 값을 읽는다.
         for (int i = 0; i < width; i++)
         {
             value |= (uint)raw[offset + i] << (8 * i);
@@ -893,7 +895,7 @@ public sealed class RawSurfaceWorldTests
     [Fact]
     public void CreateRejectsNon188World()
     {
-        // CD 171개 TYPE의 공장 연결은 후속 단위에서 잇는다.
+        // CD 171개 TYPE 월드는 공장이 연결되지 않아 생성이 예외를 던진다.
         var types171 = Enumerable.Range(0, 171).Select(_ => new OriginalTypeRecord()).ToList();
         var world = new RawSurfaceWorld(OriginalEdition.Cd1072, types171, 97u);
         Assert.Throws<InvalidOperationException>(() => world.Create(6u, 0u));
@@ -903,7 +905,7 @@ public sealed class RawSurfaceWorldTests
     [Fact]
     public void SetSupportOwnerRejectsNon188World()
     {
-        // CD 171개 TYPE의 표면 연결은 후속 단위에서 잇는다.
+        // CD 171개 TYPE 월드는 표면이 연결되지 않아 예외를 던진다.
         var types171 = Enumerable.Range(0, 171).Select(_ => new OriginalTypeRecord()).ToList();
         var world = new RawSurfaceWorld(OriginalEdition.Cd1072, types171, 97u);
         Assert.Throws<InvalidOperationException>(() => world.SetSupportOwner(10f, 10f, 3u));
@@ -913,7 +915,7 @@ public sealed class RawSurfaceWorldTests
     [Fact]
     public void SetSupportOwnerRejectsMismatchedFrames()
     {
-        // 껍데기 호출의 표면 연결은 전체 조립 단위에서 잇는다.
+        // 전체를 조립하지 않은 껍데기 월드의 표면 호출은 예외를 던진다.
         var world = new RawSurfaceWorld(OriginalEdition.Patch1078, Types188(), 97u);
         Assert.Throws<InvalidOperationException>(() => world.SetSupportOwner(10f, 10f, 3u));
     }
@@ -965,8 +967,10 @@ public sealed class RawSurfaceWorldTests
         supportRaw[RawSidPool.StateOffset] = 0;
         supportRaw[RawSidPool.TypeOffset] = (byte)OriginalConstructors.FirstAssetType;
         Span<ushort> heads = world.Storage().Hash.MutableEntries(0);
+        // 3x3 지지 영역의 X 칸을 돈다.
         for (int cx = 8; cx <= 10; cx++)
         {
+            // 3x3 영역에서 (10,10)을 뺀 칸에 지지 객체를 놓는다.
             for (int cy = 8; cy <= 10; cy++)
             {
                 if (cx != 10 || cy != 10)
@@ -1021,8 +1025,10 @@ public sealed class RawSurfaceWorldTests
         WriteSlot(supportRaw, 14, BitConverter.SingleToUInt32Bits(10f), 4);
         WriteSlot(supportRaw, 18, BitConverter.SingleToUInt32Bits(10f), 4);
         Span<ushort> heads = world.Storage().Hash.MutableEntries(0);
+        // 3x3 지지 영역의 X 칸을 돈다.
         for (int cx = 8; cx <= 10; cx++)
         {
+            // 3x3 영역에서 (10,10)을 뺀 칸에 지지 객체를 놓는다.
             for (int cy = 8; cy <= 10; cy++)
             {
                 if (cx != 10 || cy != 10)
@@ -1174,7 +1180,7 @@ public sealed class RawSurfaceWorldTests
     [Fact]
     public void PopRejectsNon188World()
     {
-        // CD 171개 TYPE의 배치 연결은 후속 단위에서 잇는다.
+        // CD 171개 TYPE 월드는 배치가 연결되지 않아 예외를 던진다.
         var types171 = Enumerable.Range(0, 171).Select(_ => new OriginalTypeRecord()).ToList();
         var world = new RawSurfaceWorld(OriginalEdition.Cd1072, types171, 97u);
         Assert.Throws<InvalidOperationException>(() => world.Pop(5, 10f, 10f));
@@ -1185,7 +1191,7 @@ public sealed class RawSurfaceWorldTests
     [Fact]
     public void PopRejectsMissingDisplay()
     {
-        // 셰이프 표 없는 껍데기 월드의 배치는 후속 단위에서 잇는다.
+        // 셰이프 표 없는 껍데기 월드의 배치는 예외를 던진다.
         var world = new RawSurfaceWorld(OriginalEdition.Patch1078, Types188(), 97u);
         Assert.Throws<InvalidOperationException>(() => world.Pop(5, 10f, 10f));
     }
@@ -1260,7 +1266,7 @@ public sealed class RawSurfaceWorldTests
     [Fact]
     public void ConnectRejectsNon188World()
     {
-        // CD 171개 TYPE의 연결 조회는 후속 단위에서 잇는다.
+        // CD 171개 TYPE 월드는 연결 조회가 예외를 던진다.
         var types171 = Enumerable.Range(0, 171).Select(_ => new OriginalTypeRecord()).ToList();
         var world = new RawSurfaceWorld(OriginalEdition.Cd1072, types171, 97u);
         Assert.Throws<InvalidOperationException>(() => world.BridgeConnections());
@@ -1300,12 +1306,14 @@ public sealed class RawSurfaceWorldTests
     {
         var types = Types188();
         var frames = Frames188();
+        // 타입 82, 97, 157에 프레임 코드 하나씩을 넣는다.
         foreach (int type in new int[] { 82, 97, 157 })
         {
             frames[type] = new RiftTypeFrames([new RiftFrameCode((byte)'A', (byte)'P', 0, 0)]);
         }
 
         var shapes = Enumerable.Range(0, OriginalConstructors.TypeCount).Select(_ => new SquidDisplayShape()).ToList();
+        // 타입 82, 97, 157에 표시 프레임을 넣어 적재된 것으로 표시한다.
         foreach (int type in new int[] { 82, 97, 157 })
         {
             shapes[type].FrameCount = 1;
@@ -1395,7 +1403,7 @@ public sealed class RawSurfaceWorldTests
     [Fact]
     public void DestroyRejectsNon188World()
     {
-        // CD 171개 TYPE의 삭제 분배 연결은 후속 단위에서 잇는다.
+        // CD 171개 TYPE 월드는 삭제 분배가 연결되지 않아 예외를 던진다.
         var types171 = Enumerable.Range(0, 171).Select(_ => new OriginalTypeRecord()).ToList();
         var world = new RawSurfaceWorld(OriginalEdition.Cd1072, types171, 97u);
         Assert.Throws<InvalidOperationException>(() => world.Destroy(5));
@@ -1618,7 +1626,7 @@ public sealed class RawSurfaceWorldTests
     [Fact]
     public void UnpopRejectsNon188World()
     {
-        // CD 171개 TYPE의 해제 연결은 후속 단위에서 잇는다.
+        // CD 171개 TYPE 월드는 해제가 연결되지 않아 예외를 던진다.
         var types171 = Enumerable.Range(0, 171).Select(_ => new OriginalTypeRecord()).ToList();
         var world = new RawSurfaceWorld(OriginalEdition.Cd1072, types171, 97u);
         Assert.Throws<InvalidOperationException>(() => world.Unpop(5, 0u));

@@ -1,6 +1,7 @@
 // 애시드 145의 11바이트 포획 명령 생성과 48bfe0 로컬/원격 수신을 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AcidZapState, AcidZapHooks, RawAcidZap 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 애시드 포획 모듈을 담는 네임스페이스다. 2026-12-02 H-1f1b21b2에서 추가됐다.

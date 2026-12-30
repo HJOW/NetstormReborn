@@ -7,6 +7,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: VortexScene.
 namespace {
 // 기록 번호와 실제 두 가상 표는 원본 실행기의 동일 입력이다.
 constexpr std::uint32_t kVortexPatch=0x519860,kVortexCd=0x501de0;
@@ -58,7 +59,9 @@ struct VortexScene {
     }
     // 실제 판본별 raw 필드 위치다.
     std::size_t OwnerOffset() const { return patch ? 34U : 32U; }
+    // 판본에 따른 extra 필드의 위치를 돌려준다.
     std::size_t ExtraOffset() const { return patch ? 40U : 35U; }
+    // 지정 플레이어 기록 안의 신전 필드 위치를 돌려준다.
     std::size_t Temple(std::size_t player) const { return player*(patch ? 0xb4U : 0xacU)+(patch ? 0x7cU : 0x74U); }
     // 원본과 같은 명시 외부 효과 변경을 공급하며 신전 몸체 결과는 계산하지 않는다.
     VortexOwnerHooks Hooks() {

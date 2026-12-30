@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiFactoryProduction 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Signed 등.
 namespace {
 constexpr std::uint32_t kUpgradeBudget=1199; //원본 지갑>0x4af의 업그레이드 후보 관문이다.
 // 비정렬 little endian DWORD를 물리 범위 안에서 읽는다.

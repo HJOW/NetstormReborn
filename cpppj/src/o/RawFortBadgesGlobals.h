@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFortBadgesGlobals 형식이 있다.
 namespace netstorm::o {
 inline constexpr std::size_t kFortBadgesRecordCount=28,kFortBadgesRecordBytes=220; // 10.78의실제기록수와원본stride다.
 inline constexpr std::size_t kFortBadgesGlobalsBytes=kFortBadgesRecordCount*kFortBadgesRecordBytes; // type/ASCII자료/padding/count를포함한전체6160BYTE다.

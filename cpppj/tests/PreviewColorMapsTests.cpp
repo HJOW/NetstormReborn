@@ -5,6 +5,7 @@
 #include "o/RawColorSortPrimary.h"
 using namespace netstorm::client;
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: ColorBytes.
 namespace {
 // 원본 관측의 실제 바이트 순서를 유지해 읽는다.
 std::vector<std::uint8_t> ColorBytes(const std::string& hex) {

@@ -8,6 +8,7 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignArcherBindings 형식이 있다.
 namespace netstorm::client {
 namespace { // 수신과 송신이 동일한 실제 객체 접두를 빌리며 필드 사본을 만들지 않는다.
 std::span<std::uint8_t> AnimationFields(o::SquidProcess* process) { // 원문 공통 outer+20을 가진 현재 다섯 C++ 클래스만 선택한다.

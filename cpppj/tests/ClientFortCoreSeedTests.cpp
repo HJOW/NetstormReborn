@@ -14,6 +14,7 @@
 #include <vector>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: CoreSeedClientOptions, CoreSeedDword.
 namespace {
 // Run없이실제Client의장기소유자만구성하며창/옵션저장/게임을시작하지않는다.
 ClientOptions CoreSeedClientOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();return options; }

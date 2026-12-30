@@ -4,6 +4,7 @@
 #include "RawSceneSupport.h"
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: GroundScene.
 namespace {
 // 실제 서버 슬롯/네 단계 해시/기존 Gun과 현재 진단 전역을 함께 준비한다.
 struct GroundScene {

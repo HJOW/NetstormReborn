@@ -3,6 +3,7 @@
 #include "o/RawFortWorldLoad.h"
 
 namespace netstorm::o { // 파일 수신/State 전환은 소유하지 않고 같은 섬/지형/객체 부모만 호출한다.
+// 전투 섬 배치 부모가 진단 등 외부 동작에 접근할 때 쓰는 함수 묶음이다.
 struct BattleIslandHooks {
     std::function<void(std::uint32_t)> assertion; // owner0의 Islandbuilder.cpp:0x10f 진단이며 복귀하면 계속한다.
     std::function<void(std::uint32_t,std::span<std::uint8_t,120>)> territory; //004bd660의 현재 Template Territory 읽기다.

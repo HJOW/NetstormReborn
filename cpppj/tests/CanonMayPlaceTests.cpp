@@ -3,6 +3,7 @@
 #include "o/RawCanonPlacementPipeline.h"
 #include <type_traits>
 
+// 이 파일 안에서만 쓰는 도우미다: Fixture, Replay.
 namespace {
 using namespace netstorm::test::rawscene;
 // 독립 관찰의 판본별 행 수와 checksum 대상 슬롯 수다.

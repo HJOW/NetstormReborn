@@ -5,6 +5,7 @@
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
 
+// 이 파일 안에서만 쓰는 도우미다: ListScene, File.
 namespace {
 // 빈 문자열 표식과 원래 좁은 문자열 BYTE를 복원한다.
 std::string Decode(std::string_view value) {

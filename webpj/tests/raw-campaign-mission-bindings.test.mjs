@@ -81,6 +81,7 @@ function makeStartScene(overrides = {}) {
 }
 
 test('RawCampaignMissionStartBindings: 필수 소비자 누락·미로딩 Script·테스트 자동 플레이 입력은 거부한다', () => {
+    // 필수 효과 함수가 하나라도 없으면 바인딩 생성이 TypeError를 내는지 확인한다.
     for (const name of ['settingsBytes', 'gameSeconds', 'refreshSp', 'refreshCommandGump', 'randomGeysers', 'resetCamera']) {
         const scene = makeStartScene({ effects: { [name]: undefined } });
         assert.throws(() => scene.make(), TypeError, name);
@@ -219,6 +220,7 @@ test('RawCampaignTutorialOneBindings: 안내/UI 연결이 없으면 거부하고
     const closing = makeTutorialScene();
     closing.effects.closeTransient = undefined;
     assert.throws(() => closing.make(), TypeError);
+    // 데모이거나 번호가 범위 밖인 옵션들에서 전용 판정을 부르지 않는지 확인한다.
     for (const options of [{ demo: 1, number: 1 }, { number: 0 }, { number: 7 }]) {
         const scene = makeTutorialScene(options);
         const bindings = scene.make();

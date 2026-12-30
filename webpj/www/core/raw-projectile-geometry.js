@@ -11,9 +11,13 @@
 
 // 실제 10.78 방향 helper 의 근사 원주/직각/역원주 double 비트이다. (2026-11-08 WB04-E85)
 const bits = new DataView(new ArrayBuffer(8));
+// 64비트 비트 패턴을 double 값으로 해석한다.
 const fromBits = (value) => { bits.setBigUint64(0, value, true); return bits.getFloat64(0, true); };
+// 원본이 쓰는 원주율 두 배(2π)의 근삿값이다.
 const TWO_PI = fromBits(0x401921f9f01b866en);
+// 원본이 쓰는 직각(π/2)의 근삿값이다.
 const HALF_PI = fromBits(0x3ff921f9f01b866en);
+// 원본이 쓰는 2π 의 역수 근삿값이다.
 const INVERSE_TWO_PI = fromBits(0x3fc45f318e7adaf5n);
 // 발사 가능 프레임 0..3 과 24..27 의 실제 cardinal 방향이다. (2026-11-08 WB04-E85)
 const SUN_CANNON_FRAME_DIRECTIONS = Object.freeze([4, 0, 6, 2]);
@@ -33,7 +37,9 @@ function read(raw, offset) {
 
 // 비정렬 float 좌표를 읽는다(NaN payload 보존). (2026-11-08 WB04-E85)
 const view = new DataView(new ArrayBuffer(4));
+// 정렬되지 않은 4바이트를 float 좌표로 읽으며 NaN 비트를 보존한다.
 function coordinate(raw, offset) {
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }
@@ -41,6 +47,7 @@ function coordinate(raw, offset) {
 // 원본 Rect min/max 는 들어오는 corner 만 1..255 에 clamp 한다. (2026-11-08 WB04-E85)
 const clamp = (value) => (value < 1 ? 1 : 255 < value ? 255 : value);
 
+// 발사기 포구 위치와 표적의 크기·사각형을 조회하는 클래스이다.
 export class RawProjectileGeometry {
     // 같은 풀·TYPE 발자국 표·SHP/기본 프레임 입력·현재 픽셀 배율·(선택) 현재 방향 getter 이다.
     #pool;
@@ -54,6 +61,7 @@ export class RawProjectileGeometry {
     // 쏘는 유닛의 사거리 배율 함수이다. null 이면 종류별 값 그대로다. 21차 캠페인만 연결한다. (2026-12-29 E3066)
     scale = null;
 
+    // 픽셀 배율과 자료 크기를 검증하고 포구·표적 기하 계산에 쓸 값을 보관한다.
     constructor(pool, types, geometry, scaleX = 16, scaleY = 11, gunMode = null) {
         const x = fround(scaleX);
         const y = fround(scaleY);

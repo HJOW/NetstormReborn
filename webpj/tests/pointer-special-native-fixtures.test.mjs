@@ -9,6 +9,7 @@ import { traceSpecialPointer } from '../www/ui/special-pointer-trace.js';
 
 // 좌클릭 입력 코드(InputCode.kLeftButton)와 float32 비트 보기이다.
 const LEFT_BUTTON = 0x1; const f32 = new Float32Array(1); const u32 = new Uint32Array(f32.buffer);
+// float 값의 32비트 패턴을 돌려준다.
 const bitsOf = (value) => { f32[0] = value; return u32[0]; };
 
 test('SpecialPointerTrace 원본 10.78 36행: 조건 단락·빈 후보·중복 후보의 역투영/첫 후보/가상 70/다음 후보 순서가 일치한다', () => {
@@ -16,6 +17,7 @@ test('SpecialPointerTrace 원본 10.78 36행: 조건 단락·빈 후보·중복 
     assert.equal(table.length, 36);
     // 후보 목록 세 가지: 비어 있음/하나/중복 포함 셋이다.
     const candidates = [[], [50], [50, 51, 50]]; const failures = [];
+    // 진단 관측 행마다 후보 목록을 골라 호출 순서를 비교한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 6, `행 ${index}`);
         const trace = []; let position = 0; const list = candidates[Number(row[2])];

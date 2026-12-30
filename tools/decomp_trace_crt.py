@@ -11,12 +11,14 @@ FORMAT, OUTPUT, STRINGS = HEAP+0x1000, HEAP+0x2000, HEAP+0x4000
 
 class TraceCrtOracle(SummaryOracle):
     """시작 시의 실제 CRT 부동소수 dispatch 설치만 실행하고 sprintf 전체 몸체를 보존한다."""
+    # CRT 부동소수 dispatch 설치까지 마친 sprintf 관측기를 준비한다.
     def __init__(self):
         super().__init__()
         self.executed = set()  # 실제 관측에 사용한 모든 원문 명령 주소다.
         self.crt_writes = set()  # _cinit 안의 dispatch 설치가 바꾼 실제 여섯 DWORD다.
         with (ROOT/'extracted/refined/originals/functions.tsv').open(encoding='utf-8') as stream:
             for row in csv.DictReader(stream, delimiter='\t'):  # 정밀 디컴파일의 실제 몸체만 실행한다.
+                # 생성자의 주소 조각을 허용 바이트 지도에 표시한다.
                 for part in row['ranges'].split(';'):
                     low, high = (int(value, 16) for value in part.split('-'))
                     self.allowed[low-self.base:high+1-self.base] = b'\x01'*(high+1-low)

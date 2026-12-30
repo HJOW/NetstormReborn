@@ -1,5 +1,6 @@
 using System.Text.Json;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 FreeplayRecordingIndex, RecordingPart 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>세 녹화 방식의 분할 파일과 시각 보조 파일을 AI가 찾을 수 있게 기록한다.</summary>

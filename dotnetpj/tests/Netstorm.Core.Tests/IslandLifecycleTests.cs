@@ -4,6 +4,7 @@ using Netstorm.Assets;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 IslandLifecycleTests, LifecycleScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // RawIslandLifecycle의 훅 검증·추상 건너뜀·걷는 유닛 분배를 검증하는 테스트 클래스다. 2026-11-07 R4 지형·섬 생성 2차 이식에서 추가됐다.
@@ -186,6 +187,7 @@ public sealed class IslandLifecycleTests
     /// <returns>16개 코드 목록이다.</returns>
     private static List<FrameCode> Frames(int variant)
     {
+        // 프레임 변형을 만들 때 쓰는 연결 글자 순서다.
         const string letters = "JKALMNOJKLBJPPCD";
         List<FrameCode> codes = [];
         // 변형별 경화 비트는 원본 도구와 같은 입력인 반복문이다.

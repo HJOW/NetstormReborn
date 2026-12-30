@@ -19,7 +19,7 @@ public sealed class BridgeDecayScanState
     public double Next { get; set; }
 }
 
-// Session보다 오래 사는 실제 저장소의 진단·바람·대여 껍데기와 풀·물리 생성이다. 장기 ProcessHost·풀 할당 진단 배선·자산 소스는 후속 단위에서 잇는다. 2026-11-07 F2d 서피스 저장소 껍데기 이식에서 추가됐다.
+// Session보다 오래 사는 실제 저장소의 진단·바람·대여 껍데기와 풀·물리 생성이다. 2026-11-07 F2d 서피스 저장소 껍데기 이식에서 추가됐다.
 public sealed partial class RawSurfaceStorage
 {
     /// <summary>기존 실제 월드의 SID 풀 크기이며 다음 대여에서 재확보하지 않는다. 2026-11-07 F2d 서피스 저장소 껍데기 이식에서 추가됐다.</summary>
@@ -136,7 +136,7 @@ public sealed partial class RawSurfaceStorage
     /// <summary>실제 Pool·TYPE 뒤에 두어 그 참조보다 먼저 최종 반납하는 장기 호스트 owner다. 2026-11-07 F2d 프로세스 호스트 저장소 껍데기 이식에서 추가됐다.</summary>
     private RawProcessHostStorage? _processes;
 
-    /// <summary>참조 배열을 원본 자산에서 최초 한 번만 복사해 이후 주소를 고정한다. 풀 할당 진단 배선·장기 ProcessHost·자산 소스는 후속 단위에서 잇는다. 2026-11-07 F2d 서피스 저장소 껍데기 이식에서 추가됐다.</summary>
+    /// <summary>참조 배열을 원본 자산에서 최초 한 번만 복사해 이후 주소를 고정한다. 2026-11-07 F2d 서피스 저장소 껍데기 이식에서 추가됐다.</summary>
     /// <param name="edition">바람 잡음 순서와 스캔 초기값이 읽는 판본이다.</param>
     /// <param name="authority">빌릴 실제 권한 owner다. null이면 자체 owner를 만든다.</param>
     /// <param name="gameAux">빌릴 실제 게임 보조 owner다. null이면 자체 owner를 만든다.</param>

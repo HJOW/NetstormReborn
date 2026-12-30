@@ -65,6 +65,7 @@ function recordsFromBytes(bytes) {
 
 // 188개 기본 타입 표(발자국 1×1)와 빈 프레임 표를 만든다. (2026-11-08 WB04-E40)
 const makeTypes = () => Array.from({ length: 188 }, () => ({ flags1: 0, flags2: 0, footX: 1, footY: 1 }));
+// 188개 타입의 빈 프레임 목록을 만든다.
 const makeFrames = () => Array.from({ length: 188 }, () => []);
 
 // 제자리 변경 보조: 진단 콜백이 같은 행을 고치는 원문 동작을 흉내 낸다. (2026-11-08 WB04-E40)
@@ -105,6 +106,7 @@ const POSITIONS = [[20, 20], [19, 20], [21, 20], [22, 20], [20, 21], [20, 19]];
 
 // 현재 checking 이 켜졌는지 보는 호출 기록 장치이다. (2026-11-08 WB04-E40)
 class SceneBase {
+    // 실제 SID 풀, 해시, 타입을 갖춘 EvilRay 표시 검사 장면을 만든다.
     constructor() {
         this.pool = new SidPool(32768, { server: true });
         this.hash = new SquidHash();
@@ -135,6 +137,7 @@ class SceneBase {
 
 // 진단/로그 재진입 장면(graph-live-checking-x86.tsv 의 한 행). 원문 입력만 조립하며 기대값은 fixture 에서 읽는다. (2026-11-08 WB04-E40)
 class LiveGraphScene extends SceneBase {
+    // 관측 행의 장면·검사·동작 값을 읽어 실시간 그래프 진단 장면을 조립한다.
     constructor(row) {
         super();
         this.scene = row[1];
@@ -240,6 +243,7 @@ function replayLiveRows(name) {
 
 // 삭제 장면(graph-detach-live-x86.tsv 의 한 행): 현재 정책/진단/로그/시계 복귀와 값 원천을 확인하는 입력이다. (2026-11-08 WB04-E40)
 class DetachLiveScene extends SceneBase {
+    // 관측 행에서 검사·동작 값을 읽어 그래프 삭제 장면을 조립한다.
     constructor(row) {
         super();
         this.checking = Number(row[2]);
@@ -427,6 +431,7 @@ test('graph-reference-checking: Remove 의 signed WORD·전체 checking·식/파
         let checking = Number(row[4]);
         const action = Number(row[5]);
         const events = [];
+        // 진단 호출을 기록하고 동작 번호에 따라 검사 값이나 레코드를 바꾸는 함수이다.
         const assertion = (expression, file, line) => {
             events.push(`${line}:${expression}:${file}`);
             if (action === 1) checking = 0;
@@ -589,6 +594,7 @@ function replayGraphRows(name, { globalFixture = false, recovery = GRAPH_RECOVER
             if (globalFixture) {
                 // 이 fixture 는 free 슬롯도 입력한다. 다음 Setup 은 같은 풀/번호를 새로 준비한다.
                 pool = new SidPool(32768, { server: false });
+                // 새 풀에서 같은 SID 번호가 순서대로 나오도록 다시 할당한다.
                 for (const id of ids) assert.equal(pool.allocate(2), id);
             }
             const nodes = parseRows(row[1]);
@@ -993,6 +999,7 @@ test('postDestroy 의 임시 사본은 검증 성공/후반 체인 실패 모두
 
 // 영역 통지 시험용 장면: 표면 둘(20,20)(21,20)과 발자국 2칸 비표면 원천이다. (2026-11-08 WB04-E40)
 class RegionScene {
+    // 실제 SID 풀, 해시, 타입을 갖춘 EvilRay 표시 검사 장면을 만든다.
     constructor() {
         this.pool = new SidPool(32768, { server: true });
         this.hash = new SquidHash();
@@ -1083,6 +1090,7 @@ test('공간/타입 연결 검증과 Free 번호 범위, 프레임 조회는 원
     assert.throws(() => scene.graph.validateTypes(changed.slice(1)));
     scene.graph.validateFree(0);
     scene.graph.validateFree(254);
+    // 범위 밖 그래프 번호의 validateFree 는 RangeError 를 던지는지 확인한다.
     for (const bad of [251, 253, 255]) assert.throws(() => scene.graph.validateFree(bad), RangeError);
     // 254 는 sentinel 도 읽지 않고 반환하며, 유효 번호는 앞 두 WORD 만 지운다.
     scene.storage.records[254].surfaces = 0;

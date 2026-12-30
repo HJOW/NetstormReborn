@@ -1,5 +1,6 @@
 using System.Globalization;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 LoadedMission, GameResources 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>언어 대체 결과를 포함하는 미션 스크립트. Path는 가상 파일 시스템 경로다.</summary>
@@ -57,6 +58,7 @@ public sealed class GameResources
         Settings.Push(new ConfigText(DefaultSettings));
         // 원본은 같은 설정 객체에 파일을 이어 붙인다. 먼저 읽은 options의 값이 우선한다.
         var texts = new List<string>();
+        // options.cfg와 setup.cfg를 차례로 읽어 있는 파일의 내용을 모은다.
         foreach (string path in new[] { "d/options.cfg", "d/setup.cfg" })
         {
             byte[]? data = Files.TryReadAllBytes(path);
@@ -117,6 +119,7 @@ public sealed class GameResources
             _scriptValuesLayerPushed = false;
         }
         _scriptValues.Clear();
+        // 갱신한 키와 값을 스크립트 값 사전에 다시 채운다.
         foreach ((string key, string value) in updated)
         {
             _scriptValues.Add(key, value);

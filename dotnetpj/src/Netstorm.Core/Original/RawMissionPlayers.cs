@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MissionPlayer, MissionPlayers 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 미션의 플레이어 한 명이다. 번호·색·활성·지식과 저장 기술·덱을 둔다.
@@ -86,6 +87,7 @@ public sealed class MissionPlayers
         // 부호와 숫자·소수점·지수 형태를 앞에서부터 읽는다.
         if (position < value.Length && value[position] is '-' or '+') position++;
         bool dot = false;
+        // 숫자와 첫 소수점까지 읽어 실수의 가수 부분을 지난다.
         while (position < value.Length && (char.IsAsciiDigit(value[position]) || (!dot && value[position] == '.')))
         {
             if (value[position] == '.') dot = true;
@@ -96,6 +98,7 @@ public sealed class MissionPlayers
             int tail = position + 1;
             if (tail < value.Length && value[tail] is '-' or '+') tail++;
             int digits = tail;
+            // 지수의 숫자가 있으면 그 끝까지 위치를 옮긴다.
             while (digits < value.Length && char.IsAsciiDigit(value[digits])) digits++;
             if (digits > tail) position = digits;
         }
@@ -201,7 +204,7 @@ public sealed class MissionPlayers
                 if (ally > 0 && ally <= PlayerCount) player.Allies |= unchecked((ushort)(1u << ally));
             }
         }
-        // 저장된 기술/덱은 시작 지식과 별도로 보존한다. 생산 덱의 재구성은 다음 단계다.
+        // 저장된 기술/덱은 시작 지식과 별도로 보존한다. 생산 덱의 재구성은 여기서 하지 않는다.
         result.Players[1].StoredTechnology = fort.Technology;
         result.Players[1].StoredDeck = fort.Deck;
         // 경로 조회에서도 동맹을 대칭으로 사용한다.

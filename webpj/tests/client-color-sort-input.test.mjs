@@ -149,6 +149,7 @@ test('ClientColorSortPrimary: 전용 소유자 표는 기존 결과를 유지하
     storeLightness(primary, 7, 0.75);
     // 모든 소유자가 1..8 의 명시 후보를 쓴다: 동률 없이 후보 7(shade 6)만 저장 L 과 일치한다.
     const candidates = new Array(72).fill(0);
+    // 소유자마다 shade 순서대로 1~8 후보를 넣는다.
     for (let row = 1; row < 9; row += 1) for (let shade = 0; shade < 8; shade += 1) candidates[row * 8 + shade] = shade + 1;
     const raw = buildSpecialOwnerColorMapsFromLightness(lightOf(), 111, candidates);
     const legacy = buildSpecialOwnerColorMaps(logical, 111, candidates);
@@ -198,6 +199,7 @@ test('ClientColorSortInput: 아홉 표 배열 길이와 첫 표·명도 표·항
     const normalize = 1.0 / 255.0;
     const rgb = Array.from(logical, (value) => [(value & 255) * normalize, ((value >>> 8) & 255) * normalize, ((value >>> 16) & 255) * normalize]);
     const light = rgb.map(([red, green, blue]) => (Math.max(red, green, blue) + Math.min(red, green, blue)) * 0.5);
+    // 256색마다 목표 밝기 색에 가장 가까운 번호를 찾아 기대값을 만든다.
     for (let index = 0; index < 256; index += 1) {
         const target = rgb[index].map((value) => value * 1.600000023841858);
         let best = 1e6;

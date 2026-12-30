@@ -107,6 +107,7 @@ def main():
             if role == "host":
                 time.sleep(1)
         deadline = time.monotonic() + 120  # 자기 자식만 유한 시간 대기한다.
+        # host와 bot 프로세스가 끝날 때까지 유한 시간 감시한다.
         while any(processes[role].poll() is None for role in ("host", "bot")):
             if time.monotonic() > deadline:
                 raise TimeoutError("메타 종료 시험 시간 초과")

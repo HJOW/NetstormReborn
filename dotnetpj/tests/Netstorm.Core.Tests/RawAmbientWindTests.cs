@@ -1,6 +1,7 @@
 // 공유 바람 세 float의 초기값·독립성·쓰기를 검증한다.
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawAmbientWindTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // AmbientWindState를 검증하는 테스트 클래스다. 2026-11-07 F2d 서피스 월드 바람 이식에서 추가됐다.

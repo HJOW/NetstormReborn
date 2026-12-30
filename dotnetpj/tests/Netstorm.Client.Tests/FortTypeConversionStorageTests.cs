@@ -1,5 +1,6 @@
 using Netstorm.Client.Host;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortTypeConversionStorageTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>
@@ -118,6 +119,7 @@ public sealed class FortTypeConversionStorageTests
     public void UnknownAndFreedTokensRejected()
     {
         FortTypeConversionStorage owner = new();
+        // 저장소가 발급한 적이 없는 토큰으로 쓰는 값이다.
         const uint unknown = uint.MaxValue;
         Assert.True(ConversionRejects<ArgumentOutOfRangeException>(() => owner.Bytes(0)));
         Assert.True(ConversionRejects<ArgumentOutOfRangeException>(() => owner.Bytes(unknown)));
@@ -192,6 +194,7 @@ public sealed class FortTypeConversionStorageTests
             Assert.True(ConversionRejects<ArgumentException>(() => owner.Allocate(size)));
             Assert.Equal(existing, owner.Current());
             Assert.True(owner.Bytes(existing).SequenceEqual(snapshot));
+            // 크기가 틀린 요청 뒤에도 살아 있는 블록의 모든 바이트가 그대로인지 확인한다.
             foreach (byte value in owner.Bytes(existing).ToArray())
             {
                 Assert.Equal(0xd3, value);

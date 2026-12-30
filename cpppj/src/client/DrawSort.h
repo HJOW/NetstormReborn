@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawRenderCollection.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 SortDrawEntries, SortRenderSprites 함수가 있다.
 namespace netstorm::client {
 struct RenderSprite;
 // 원본 목록의 전체 16바이트 항목을 제자리 정렬한다. 키는 signed 깊이 내림차순/y·x 오름차순이다.

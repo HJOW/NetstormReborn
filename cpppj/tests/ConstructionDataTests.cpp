@@ -4,11 +4,14 @@
 #include "o/RawConstructionData.h"
 #include "o/RawPacketDispatch.h"
 
+// 이 파일 안에서만 쓰는 도우미다: Input, DataScene.
 namespace {
 using namespace netstorm::test::construction;
 // 원본 관찰의 입력 DWORD 순서와 판본별 행 수, 저장소의 소리 표식이다.
 enum Input : std::size_t { Dirty,Form,Parent,Force,Include,StartLow,StartHigh,EndLow,EndHigh,Additional,Protocol,Message,Free,Pid,Present,Mutate,Type,Pattern };
+// 원본에서 관찰한 판본별 fixture 행 수이다.
 constexpr std::size_t kRows=1780;
+// 검사에서 소리를 식별하는 저장소 표식 값이다.
 constexpr std::uint32_t kSound=0x15000040;
 // 클라이언트에 도착한 서버 삭제 통지가 사용하는 원본 권한 flag다.
 constexpr std::uint32_t kServerDelete=8;

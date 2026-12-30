@@ -32,6 +32,7 @@ function read(raw, at) {
 // 지정한 폭만 쓰고 미정 padding 은 보존한다(수 또는 BigInt, BYTE/WORD/DWORD/DOUBLE 폭). (2026-11-09 WB04-E185)
 function put(raw, at, value, width = 4) {
     let remaining = BigInt.asUintN(64, BigInt(value));
+    // value 를 BigInt 로 바꿔 낮은 바이트부터 width 개 쓴다.
     for (let index = 0; index < width; index += 1) {
         raw[at + index] = Number(remaining & 0xffn);
         remaining >>= 8n;
@@ -45,6 +46,7 @@ function readTime(fields, at) {
     view.setUint32(4, read(fields.bytes, at + 4), true);
     return view.getFloat64(0, true);
 }
+// double 시각을 8바이트 필드에 비트 그대로 쓴다.
 function writeTime(fields, at, value) {
     const view = new DataView(new ArrayBuffer(8));
     view.setFloat64(0, value, true);
@@ -56,6 +58,7 @@ function setState(fields, value) {
     fields.bytes[DIRTY] |= 4;
     put(fields.bytes, STAGE, value);
 }
+// 플라이어 필드를 쓰고 해당 dirty 비트(0x20)를 켠다.
 function setFlyer(fields, value) {
     fields.bytes[DIRTY] |= 0x20;
     put(fields.bytes, FLYER, value);
@@ -63,6 +66,7 @@ function setFlyer(fields, value) {
 
 // 현재 inner 부모/임시 플라이어의 하위 WORD 이다. (2026-11-09 WB04-E185)
 const parentOf = (fields) => read(fields.bytes, PARENT) & 0xffff;
+// 필드에서 임시 플라이어 SID(하위 WORD)를 읽는다.
 const flyerOf = (fields) => read(fields.bytes, FLYER) & 0xffff;
 
 // 원문 float 위치를 읽는다. (2026-11-09 WB04-E185)
@@ -96,13 +100,17 @@ export function findAttachedProcess(pool, parent, type) {
 
 // 데빌메이커 생산/후처리 몸체이다. (2026-11-09 WB04-E185)
 export class RawWindAviaryProcess {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 같은 PATCH 풀과 현재 전역/하위 효과를 빌린다. 다른 판본 ABI 는 허용하지 않는다. (2026-11-09 WB04-E185)
     constructor(pool, globals, hooks) {
         if (pool?.edition !== 'patch1078') throw new TypeError('데빌메이커는 PATCH만 복원했습니다');
+        // 데빌메이커에 필요한 전역 조회 함수가 모두 있는지 확인한다.
         for (const name of ['fort', 'friendlyFire', 'server', 'boss', 'editor', 'checking', 'now', 'processType', 'flyerType', 'aviaryType']) {
             if (typeof globals?.[name] !== 'function') throw new TypeError(`데빌메이커 현재 전역 조회기 누락: ${name}`);
         }
@@ -278,7 +286,9 @@ export class RawWindAviaryProcess {
 
 // 원본 inner+38 의 실제 Kernel 소유권과 80바이트를 한 객체에 둔다. (2026-11-09 WB04-E185)
 export class WindAviaryProcess extends SquidProcess {
+    // 만료 처리와 대상 목록을 실행하는 주문 효과 로직이다.
     #logic;
+    // 이 프로세스의 Kernel 57 현재 필드 저장소이다.
     #fields;
 
     // 초기화한 80바이트를 소유한다. (2026-11-09 WB04-E185)

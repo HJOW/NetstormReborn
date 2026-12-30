@@ -23,29 +23,36 @@ const CAPACITY = 24000;
 
 // 빈 배열 표시까지 보존하는 원본 hex 판독과 소문자 hex 출력이다. (2026-11-09 WB04-E191)
 const decode = (text) => (text === '-' ? new Uint8Array(0) : Uint8Array.from(text.match(/../g) ?? [], (pair) => parseInt(pair, 16)));
+// 바이트 배열을 두 자리 소문자 16진 문자열로 바꾼다.
 const encode = (bytes) => Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('');
 
 // 리틀엔디언 DWORD 와 float/double 입력 비트를 계산 없이 읽는다. (2026-11-09 WB04-E191)
 const get = (bytes, offset) => (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
+// 지정 위치의 DWORD 비트를 float32 실수로 읽는다.
 function float(bytes, offset) {
     const view = new DataView(new ArrayBuffer(4));
     view.setUint32(0, get(bytes, offset), true);
     return view.getFloat32(0, true);
 }
+// 지정 위치의 8바이트를 배정도 실수로 읽는다.
 function double(bytes, offset) {
     const view = new DataView(new ArrayBuffer(8));
     view.setUint32(0, get(bytes, offset), true);
     view.setUint32(4, get(bytes, offset + 4), true);
     return view.getFloat64(0, true);
 }
+// float 값의 32비트 패턴을 부호 없는 정수로 돌려준다.
 const bits = (value) => {
     const view = new DataView(new ArrayBuffer(4));
     view.setFloat32(0, value, true);
     return view.getUint32(0, true);
 };
+// 값을 little endian 4바이트로 배열 끝에 덧붙인다.
 function append(bytes, value) {
+    // 낮은 바이트부터 4바이트를 차례로 덧붙인다.
     for (let index = 0; index < 4; index += 1) bytes.push((value >>> (index * 8)) & 0xff);
 }
+// 배정도 실수를 8바이트로 배열 끝에 덧붙인다.
 function appendDouble(bytes, value) {
     const view = new DataView(new ArrayBuffer(8));
     view.setFloat64(0, value, true);
@@ -57,16 +64,22 @@ function appendDouble(bytes, value) {
 function fieldsHex(fields) {
     const r = fields.registration;
     const bytes = [];
+    // 등록 정보의 Form 과 부모 값을 DWORD 로 덧붙인다.
     for (const value of [r.form, r.parent]) append(bytes, value >>> 0);
+    // 등록 사각형 네 변을 float 비트로 덧붙인다.
     for (const value of [r.left, r.top, r.right, r.bottom]) append(bytes, bits(value));
+    // 슬롯·그리기 순서·용량·합계를 DWORD 로 덧붙인다.
     for (const value of [r.slot, r.zOrder, fields.capacity, fields.total]) append(bytes, value >>> 0);
     appendDouble(bytes, fields.lastTime);
     appendDouble(bytes, fields.elapsed);
     append(bytes, bits(fields.delta));
     append(bytes, bits(fields.scaledDelta));
     append(bytes, fields.first ? 1 : 0);
+    // 기한과 바람 x·y 를 float 비트로 덧붙인다.
     for (const value of [fields.due, fields.windX, fields.windY]) append(bytes, bits(value));
+    // 기준점과 남은 값을 DWORD 로 덧붙인다.
     for (const value of [fields.hotspotX, fields.hotspotY, fields.remaining]) append(bytes, value >>> 0);
+    // 수명·속도·퍼짐·주기·잡음을 float 비트로 덧붙인다.
     for (const value of [fields.maximumLife, fields.velocity, fields.spread, fields.period, fields.noise]) append(bytes, bits(value));
     assert.equal(bytes.length, 112);
     return encode(bytes);
@@ -77,6 +90,7 @@ function particleHex(particles) {
     const bytes = [];
     // 실제 남은 배열 전체를 비교한다.
     for (const particle of particles) {
+        // 입자의 float 필드 다섯 개를 비트 패턴으로 바꿔 차례로 이어 붙인다.
         for (const value of [particle.x, particle.y, particle.velocityX, particle.velocityY, particle.life]) append(bytes, bits(value));
         append(bytes, particle.spare >>> 0);
     }
@@ -155,7 +169,9 @@ function run(pool, row) {
         }
     });
     const frame = new RawSmokeFrame(pool, random, state, palette, {
+        // 무효화 사각형 네 값과 0 을 DWORD 로 기록한다.
         invalidate: (rect) => { for (const value of [rect.left, rect.top, rect.right, rect.bottom, 0]) append(dirty, value >>> 0); },
+        // 선분 좌표와 색을 DWORD 로 기록한다.
         line: (rect) => { for (const value of [rect.x1, rect.y1, rect.x2, rect.y2, rect.color]) append(lines, value >>> 0); },
         kill: (flags) => events.push(`K:${flags}`)
     });
@@ -190,6 +206,7 @@ function run(pool, row) {
     // 원문 공유 표의 읽을 수 있는 전체 메모리를 비교한다.
     const colorBytes = [];
     append(colorBytes, palette.count >>> 0);
+    // 색 목록을 DWORD 바이트로 덧붙인다.
     for (const value of colors) append(colorBytes, value >>> 0);
     const result = [fieldsHex(fields), particleHex(fields.particles), encode(colorBytes), String(random.state), dirty.length ? encode(dirty) : '-', lines.length ? encode(lines) : '-'];
     if (constructed) {

@@ -9,11 +9,13 @@ import { scrollScreenPixels } from '../www/render/screen.js';
 
 // 원문 DWORD 입력 비트와 단정도 비트 변환이다.
 const bits = (value) => { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); };
+// DWORD 비트를 float 값으로 바꿔 돌려준다.
 const fromBits = (value) => { const view = new DataView(new ArrayBuffer(4)); view.setUint32(0, value >>> 0, true); return view.getFloat32(0, true); };
 // 현재 DWORD 배열을 원문과 같은 손실 없는 콜론 구분자로 출력한다(signed 입력도 하위 32비트).
 const words = (values) => Array.from(values, (value) => value >>> 0).join(':');
 // 64BYTE view 의 16DWORD 를 읽고 쓴다.
 const viewWords = (view) => Array.from({ length: 16 }, (_, index) => view.data.getUint32(index * 4, true));
+// view의 DWORD들을 배열 값으로 덮어쓴다.
 const setViewWords = (view, values) => { values.forEach((value, index) => view.data.setUint32(index * 4, value >>> 0, true)); };
 
 // 실제 초기 입력은 독립 Native 관찰의 기본 장면과 같은 값이다.
@@ -21,6 +23,7 @@ const defaultInput = () => [100, 200, 100, 200, 65536, 65536, 65536, 16, 11, 32,
 
 // 입력·현재 상태와 명시 효과 경계를 같은 실제 자료형으로 준비한다. 줌/이동/확장 결과는 만들지 않는다.
 class CommitScene {
+    // 입력 값으로 카메라 view와 dirty, 사건 기록을 준비하는 장면을 만든다.
     constructor(input) {
         const number = (index) => input[index] >>> 0; const integer = (index) => input[index] | 0;
         this.camera = new ClientCameraGlobals(); this.dirty = []; this.events = []; this.mutated = new Array(7).fill(false);
@@ -76,6 +79,7 @@ function rows(name) { return fs.readFileSync(new URL(`../../cpppj/tests/fixtures
 
 test('카메라 적용 원본 106행: 두 64BYTE·목표/전체 dirty·현재 표/전역·외부 호출이 모두 일치한다', () => {
     const table = rows('camera-commit-x86.tsv'); assert.equal(table.length, 106);
+    // 카메라 적용 관측 106행을 하나씩 재생해 결과를 비교한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 34, `행 ${index}`); const input = row.slice(0, 28).map(Number); const scene = new CommitScene(input);
         commitCameraTarget(scene.state(), scene.globals, scene.hooks()); const seen = scene.observed();
@@ -85,6 +89,7 @@ test('카메라 적용 원본 106행: 두 64BYTE·목표/전체 dirty·현재 �
 
 test('카메라 즉시 이동 원본 168행: 433aa0 부모/목표 쓰기 뒤 실제 497960 의 전체 현재 상태·효과·순서가 일치한다', () => {
     const table = rows('camera-immediate-x86.tsv'); assert.equal(table.length, 168);
+    // 즉시 이동 관측 168행을 재생해 최종 상태와 호출 순서를 비교한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 39, `행 ${index}`); const input = row.slice(0, 28).map(Number); const [x, y, revisionBefore] = row.slice(28, 31).map(Number); const expected = row.slice(31); const scene = new CommitScene(input);
         const revision = { value: revisionBefore }; let entry = '';
@@ -130,6 +135,7 @@ test('즉시 카메라: 실제 497960 장치가 없으면 원문 선행 쓰기�
 // 관측 fixture 가 닿지 않는 경계를 독립 입력으로 고정한다(변형 확인에서 생존한 지점): 시차 분모 -1/INT_MIN, 한 칸 이동 띠, DWORD 감김으로 음수가 되는 노출 띠, viewport 경계, 화면 플래그 비트, 모든 항목이 이동하는 표. (2026-11-15 WB04-E463)
 // 기본 장면에서 현재 view 위치/목표/전역만 바꾸고 외부 효과 기록을 돌려준다.
 function run(mutate) { const scene = new CommitScene(defaultInput()); mutate?.(scene); commitCameraTarget(scene.state(), scene.globals, scene.hooks()); return scene; }
+// 기록된 사건 중 지정 글자로 시작하는 것만 골라 돌려준다.
 const pick = (scene, letter) => scene.events.filter((event) => event.startsWith(`${letter}:`) || event === letter);
 
 test('카메라 적용: 시차 분모 -1 은 정상 나눗셈이고 INT_MIN/-1 만 원문 IDIV 오류로 거부한다', () => {
@@ -163,6 +169,7 @@ test('카메라 적용: viewport 가장자리 화면 이동 조각은 x>0 과 he
 
 test('카메라 적용: 화면 플래그는 시차(16)와 DIB(2) 비트만 읽고 다른 비트는 무시한다', () => {
     const moved = (flags) => run((s) => { s.globals.screenFlags = flags; s.globals.denominator = 15; s.camera.target().pixels[0] = 130; });
+    // 시차·DIB 비트가 없는 플래그들은 시차 이동이 없는지 확인한다.
     for (const flags of [0, 1, 4, 8, 0x20]) assert.deepEqual([pick(moved(flags), 'P'), pick(moved(flags), 'B')], [[], []], `flags ${flags}`);
     assert.equal(pick(moved(17), 'P').length, 1); assert.equal(pick(moved(16), 'P').length, 1); assert.equal(pick(moved(0x30), 'P').length, 1);
     // DIB(2)가 켜지면 시차 이동 대신 이동이 있을 때만 전체 viewport 를 변경 영역으로 더한다(18, 19 모두).
@@ -171,6 +178,7 @@ test('카메라 적용: 화면 플래그는 시차(16)와 DIB(2) 비트만 읽�
 });
 
 test('카메라 적용: 이동하는 모든 항목이 이동량만큼 옮겨지고 플래그 1 은 보존·2 는 이동 전후 합집합이다', () => {
+    // dirty 항목을 넣은 장면에서 이동량만큼 사각형이 옮겨지는지 확인한다.
     const scene = run((s) => { s.camera.target().pixels[0] = 110; s.camera.target().pixels[1] = 195; s.dirty.length = 0; for (let index = 0; index < 5; index += 1) s.dirty.push({ rect: { left: 50 + index, top: 60, right: 80 + index, bottom: 90 }, flags: 0 }); s.dirty.push({ rect: { left: 1, top: 2, right: 3, bottom: 4 }, flags: 1 }, { rect: { left: 50, top: 60, right: 80, bottom: 90 }, flags: 2 }, { rect: { left: 50, top: 60, right: 80, bottom: 90 }, flags: 6 }); });
     // dx=10, dy=-5. 기본 장면의 dirty 를 비우고 더한 8개만 남는다.
     const rects = scene.dirty.map((entry) => [entry.rect.left, entry.rect.top, entry.rect.right, entry.rect.bottom, entry.flags]);

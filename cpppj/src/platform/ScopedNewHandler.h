@@ -3,6 +3,7 @@
 #include <new>
 
 namespace netstorm::platform { // OS 메모리 고갈을 강제하지 않고 표준 런타임의 등록 수명만 감싼다.
+// new_handler를 바꿔 등록하고 범위를 벗어나면 이전 값으로 되돌리는 RAII 클래스이다.
 class ScopedNewHandler final {
 public:
     explicit ScopedNewHandler(std::new_handler handler) noexcept:previous_(std::set_new_handler(handler)) {} // 지정된 현재 handler를 설치하고 이전 handler를 소유한다.

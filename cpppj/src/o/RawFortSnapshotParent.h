@@ -4,6 +4,7 @@
 #include <functional>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortSnapshotParentAssertion, FortSnapshotParentGlobals, FortSnapshotParentHooks 형식이 있다.
 namespace netstorm::o {
 // 같은 Template.cpp 진단의 실제 행 번호다. 진단이 복귀하면 원문 위치에서 계속한다.
 enum class FortSnapshotParentAssertion : std::uint32_t {

@@ -18,6 +18,7 @@ function invalid(message) { throw new TypeError('LAN 복구 캡슐 계약 위반
 function digestBytes(body) {
     const hex = modLanSha256(body); // 공통 SHA256의 정상64자리 결과다.
     const result = new Uint8Array(32);
+    // SHA-256 16진 문자열을 32바이트 배열로 바꾼다.
     for (let index = 0; index < 32; index += 1) result[index] = parseInt(hex.slice(index * 2, index * 2 + 2), 16);
     return result;
 }
@@ -27,11 +28,13 @@ class Writer {
     put(value) { if (value.length > LAN_RECOVERY_CAPSULE_MAX_BYTES - 32 - this.bytes.length) invalid('크기 상한 초과'); for (const byte of value) this.bytes.push(byte); } // 마지막 digest32BYTE의 공간을 남긴다.
     number(value) { if (!Number.isInteger(value) || value < 0 || value > 0xffffffff) invalid('DWORD 범위 오류'); for (let shift = 0; shift < 32; shift += 8) this.bytes.push((value >>> shift) & 255); } // 정확한 little endian DWORD다.
     text(value, limit) { if (typeof value !== 'string') invalid('UTF-8 문자열 필요'); const bytes = new TextEncoder().encode(value); if (bytes.length > limit) invalid('복구 문자열 크기 상한'); this.number(bytes.length); this.put(bytes); } // NUL/문자 수가 아닌 UTF-8 BYTE 길이다.
+    // 본문 뒤에 요약값을 붙인 캡슐 바이트를 만든다.
     finish(body) { const digest = digestBytes(body); const result = new Uint8Array(body.length + 32); result.set(body); result.set(digest, body.length); return result; }
 }
 // digest를 제외한 검증 입력을 빌리며 길이를 확인하기 전에는 할당하지 않는다.
 class Reader {
     bytes; at = 0; // 호출자가 소유한 상한 이내 본문이다.
+    // 캡슐 본문을 처음부터 읽도록 보관한다.
     constructor(bytes) { this.bytes = bytes; }
     take(count) { if (count > this.bytes.length - this.at) invalid('잘린 복구 캡슐'); const value = this.bytes.subarray(this.at, this.at + count); this.at += count; return value; } // 남은 범위 안의 값만 반환한다.
     number() { const part = this.take(4); return (part[0] | (part[1] << 8) | (part[2] << 16) | (part[3] << 24)) >>> 0; } // 부호/정렬과 독립적으로 조립한다.
@@ -69,12 +72,14 @@ export function encodeLanRecoveryCapsule(input = {}) {
     out.number(wire.length); out.put(wire);
     const packages = sortedPackages(frozen); // 입장 선언과 같은 ASCII id 순서다.
     out.number(packages.length);
+    // 정렬한 MOD 패키지의 정규화 원문을 차례로 기록한다.
     for (const entry of packages) {
         if (typeof entry.normalized !== 'string') invalid('정규화 원문 필요');
         out.text(entry.normalized, MOD_LIMITS.maxPackageBytes);
     } // WB의 정규화 바이트를 재직렬화하지 않는다.
     faults.sort(); // 고정 구성의 정렬 부분집합이다.
     out.number(faults.length);
+    // 오류가 난 MOD의 ID를 차례로 기록한다.
     for (const id of faults) out.text(id, FAULT_ID_LIMIT);
     return out.finish(Uint8Array.from(out.bytes));
 }
@@ -83,6 +88,7 @@ export function encodeLanRecoveryCapsule(input = {}) {
 export function decodeLanRecoveryCapsule(bytes, { validatePackage = null, trusted = null } = {}) {
     if (!(bytes instanceof Uint8Array) || bytes.length < 32 || bytes.length > LAN_RECOVERY_CAPSULE_MAX_BYTES) invalid('복구 캡슐 크기 오류');
     const body = bytes.subarray(0, bytes.length - 32), digest = digestBytes(body);
+    // 캡슐 끝의 요약값을 본문 해시와 바이트 단위로 대조한다.
     for (let index = 0; index < 32; index += 1) if (digest[index] !== bytes[bytes.length - 32 + index]) invalid('복구 캡슐 digest 불일치');
     const input = new Reader(body);
     const magic = input.take(MAGIC.length);
@@ -91,6 +97,7 @@ export function decodeLanRecoveryCapsule(bytes, { validatePackage = null, truste
     const hasMods = input.count(1), seed = input.number();
     const routeCount = input.count(8); if (!routeCount) invalid('복구 경로 누락');
     const routes = []; let previousRoute = 0; // 정렬/중복은 축소 변환 전에 검사한다.
+    // 구독자 ID와 포트 쌍을 읽으며 오름차순인지 검사한다.
     for (let index = 0; index < routeCount; index += 1) {
         const subscriber = input.number(), port = input.number();
         if (!subscriber || subscriber <= previousRoute) invalid('비정규 복구 경로');
@@ -106,6 +113,7 @@ export function decodeLanRecoveryCapsule(bytes, { validatePackage = null, truste
         validator = validatePackage;
     }
     const packages = []; // 전체 성공 뒤에만 공개할 정적 재검증 원문이다.
+    // 패키지 원문을 검증기로 다시 검사해 정규 형태인지 확인한다.
     for (let index = 0; index < count; index += 1) {
         const normalized = input.text(MOD_LIMITS.maxPackageBytes);
         const result = validator(normalized);
@@ -115,6 +123,7 @@ export function decodeLanRecoveryCapsule(bytes, { validatePackage = null, truste
     } // entry/default/최상위 guest 코드는 평가하지 않는다.
     const faultCount = input.count(MOD_LIMITS.maxInstalledMods);
     const faultedIds = []; let previousFault = ''; // 중복을 set에 넣어 숨기기 전에 정규 순서를 확인한다.
+    // 오류 MOD ID를 읽으며 정렬 순서와 중복을 검사한다.
     for (let index = 0; index < faultCount; index += 1) {
         const id = input.text(FAULT_ID_LIMIT);
         if (!id || (previousFault && id <= previousFault)) invalid('비정규 복구 오류 ID');

@@ -5,6 +5,7 @@ import { FloatingSpGump, FloatingSpGumpNode } from './floating-sp-gump.js';
 export class ClientFloatingSp {
     // 원본 작성기와 현재 살아 있는 파생 노드다.
     #root; #floating; #owned = new Set();
+    // 루트, 글자 장치, 시계를 받아 비용 표시 Gump를 조립한다.
     constructor(root, text, now, changed) {
         if (!root || !text || typeof now !== 'function' || typeof changed !== 'function') throw new TypeError('비용 표시의 실제 Client·시계 누락');
         this.#root = root;

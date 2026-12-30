@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Column, CampaignDamageScene.
 namespace {
 // 원본 도구 KEYS의 순서이며 마지막 Group은 검사 분류다.
 enum Column : std::size_t {

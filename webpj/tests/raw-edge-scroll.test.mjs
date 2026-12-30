@@ -6,6 +6,7 @@ import { InputCode } from '../www/core/input-queue.js';
 import { processEdgeScroll, requestCameraDelta } from '../www/core/raw-edge-scroll.js';
 import { CameraView } from '../www/render/camera-view.js';
 
+// 가장자리 스크롤 입력에 쓰는 키 해제 비트와 Shift 비트 값이다.
 const RELEASE = InputCode.release; const SHIFT = 0x00100000;
 // 기본 입력: 화면 1024×768, 포인터 중앙, 속도 20, 시각 10.
 const base = { enabled: 1, dialog: 0, menuSerial: 5, borderX: 0, borderY: 0, width: 1024, height: 768, x: 512, y: 384, speed: 20, wall: 10 };
@@ -16,6 +17,7 @@ function rig({ left = RELEASE, shift = RELEASE, menu = 0, popup = false, flags, 
     const hooks = { poll: (code) => { log.push(['poll', code]); return { code: code === InputCode.leftButton ? left : shift, x: 0, y: 0 }; }, menu: (serial) => { log.push(['menu', serial]); return menu; }, blockingPopup: () => { log.push(['popup']); return popup; }, closePopups: () => log.push(['close']), request: (dx, dy) => log.push(['request', dx, dy]) };
     return { log, state, hooks };
 }
+// 기본 입력에 덮어쓸 값을 합쳐 가장자리 스크롤을 한 번 처리한다.
 const run = (r, input = {}) => processEdgeScroll(r.state, { ...base, ...input }, r.hooks);
 
 test('초기화: 비트 4 가 없으면 켜고 시각을 0 으로 지우며 다른 비트는 보존하고, 있으면 시각을 지우지 않는다', () => {

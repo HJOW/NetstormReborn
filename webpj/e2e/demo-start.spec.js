@@ -70,6 +70,7 @@ test('Demo 목록의 데모를 시작하면 데모 표시로 월드가 진행된
 test('메인 메뉴 무활동 감시는 Auto-Demo 가 켜진 때만 데모를 자동 시작한다', async ({ page }) => {
   test.setTimeout(180000);
   const errors = []; page.on('pageerror', (error) => errors.push(error.message));
+  // autoDemo 값을 저장하고 메인 메뉴까지 여는 함수다.
   const open = async (autoDemo) => {
     await page.addInitScript((value) => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0, autoDemo: value } })), autoDemo);
     await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/?aspect=4:3');
@@ -109,6 +110,7 @@ for (const [index, name] of [[1, 'GuardMyBack'], [2, 'DissolvedAlliance']]) {
     await clickLabel(page, label);
     await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 90000 });
     expect(await page.evaluate(() => ({ demo: window.netstorm._clientGuide.current().runtime.gate.demo, name: window.netstorm._lastCampaignMission.name }))).toEqual({ demo: 1, name });
+    // 데모 시작 뒤 떠 있는 안내 창을 차례로 닫는다.
     for (let step = 0; step < 8; step += 1) {
       const button = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons.at(-1)?.label ?? null);
       if (button === null) break; await clickLabel(page, button);

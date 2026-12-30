@@ -156,6 +156,7 @@ class FenceRegularScene {
 // 원본 fixture 의 범위별 모든 결과 비트를 비교한다. (2026-11-08 WB04-E89)
 function compare(kind, expected) {
     let count = 0;
+    // 지정한 종류의 관측 행만 골라 장면을 실행하고 결과를 원본과 대조한다.
     for (const row of regularRows.filter((candidate) => candidate[0] === kind)) {
         assert.equal(row.length, 5);
         const scene = new FenceRegularScene(row[1]);

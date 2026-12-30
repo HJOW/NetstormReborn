@@ -10,6 +10,7 @@ export const HTML_BODY_CAPACITY = 8192;
 function need(hook) { if (typeof hook !== 'function') throw new Error('HTML 부모 실제 처리기 누락'); return hook; }
 // x87 의 현재 계산값으로 기본/배율 크기를 각각 저장한다(값을 먼저 float 로 좁히지 않고 배율과 곱한 배정도 값을 float32 로 저장).
 function setWidth(node, value) { node.baseWidth = Math.fround(value); node.width = Math.fround(value * node.scale); }
+// 기본 높이를 float32로 저장하고 배율을 곱한 값을 실제 높이로 저장한다.
 function setHeight(node, value) { node.baseHeight = Math.fround(value); node.height = Math.fround(value * node.scale); }
 
 // 표시 노드: 공통 기본 필드 위에 +a0 의 현재 다중 줄 자식 토큰과 본문/링크 8192BYTE 두 영역을 가진다.
@@ -22,6 +23,7 @@ export class HtmlBodyGumpNode extends GumpCreateNode {
 
 // 생성 시 읽는 현재 화면 크기(531860/64, signed)·종류 BYTE(54042f, signed)·다중 줄 기본 색(5b5dc8)이다.
 export class HtmlBodyGumpState {
+    // 화면 크기, 글꼴 종류, 기본 글자색을 상태에 담는다.
     constructor(screenWidth = 0, screenHeight = 0, kind = 20, color = 0) { this.screenWidth = screenWidth; this.screenHeight = screenHeight; this.kind = kind; this.color = color; }
 }
 
@@ -30,6 +32,7 @@ export class HtmlBodyGumpState {
 export class HtmlBodyGump {
     // 현재 화면/식별/색 전역과 기존 실제 생성/StyleText/트리/수명 경계다(호출보다 오래 유지).
     #state; #hooks;
+    // 강조 모드에 필요한 장기 전역과 외부 소비자를 받아 보관한다.
     constructor(state, hooks) { this.#state = state; this.#hooks = hooks; }
 
     // 실제 파생 저장소가 없으면 원본 포인터 접근의 호스트 계약 위반이다.
@@ -70,6 +73,7 @@ export class HtmlBodyGump {
     setHtml(token, source, parse) {
         this.#node(token).body[0] = 0; this.#node(token).links[0] = 0; need(parse)(source, this.#node(token).body, this.#node(token).links);
         const bytes = this.#node(token).body; const end = bytes.indexOf(0); if (end < 0) throw new RangeError('내장 TELL 본문의 실제8192BYTE NUL 범위 초과');
+        // 변환된 본문 버퍼의 NUL 앞까지를 문자열로 옮긴다.
         let text = ''; for (let index = 0; index < end; index += 1) text += String.fromCharCode(bytes[index]);
         this.setText(token, text);
     }

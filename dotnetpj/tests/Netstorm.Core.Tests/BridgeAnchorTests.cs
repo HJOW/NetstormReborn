@@ -1,6 +1,7 @@
 using Netstorm.Assets;
 using Netstorm.Core.Bridges;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 BridgeAnchorTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>초목이 있는 섬 가장자리에서는 다리를 시작할 수 없다는 규칙 테스트 (사용자 확인 2026-09-30)</summary>
@@ -50,6 +51,7 @@ public sealed class BridgeAnchorTests
         // 섬 가장자리 칸마다 바깥 네 방향에 한 칸 조각을 대 보고, 초목 칸이면 모두 불가, 아니면 하나 이상 가능해야 한다
         (int Dx, int Dy, int Rotation)[] outward = [(0, -1, 0), (1, 0, 1), (0, 1, 0), (-1, 0, 1)];
         int vegetated = 0, clear = 0;
+        // 섬의 칸마다 바깥으로 난 면을 찾아 식생이 다리 시작을 막는지 확인한다.
         foreach ((int x, int y) in island)
         {
             var sides = outward.Where(o => !island.Contains((x + o.Dx, y + o.Dy))).ToArray();

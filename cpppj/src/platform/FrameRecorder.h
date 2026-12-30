@@ -32,9 +32,13 @@ struct FrameRecorderResult {
 // 프레임 녹화기다. Start→Offer(매 게임 프레임)→Stop 순서로 쓴다. Offer/Start/Stop은 게임 스레드에서만 부른다.
 class FrameRecorder {
 public:
+    // 녹화하지 않는 상태의 녹화기를 만든다.
     FrameRecorder();
+    // 녹화 중이면 중지하고 작업 스레드를 정리한다.
     ~FrameRecorder();
+    // 작업 스레드와 대기열을 소유하므로 복사 생성을 금지한다.
     FrameRecorder(const FrameRecorder&) = delete;
+    // 작업 스레드의 중복 소유를 막기 위해 대입을 금지한다.
     FrameRecorder& operator=(const FrameRecorder&) = delete;
     // 폴더를 만들고 작업 스레드를 시작한다. 이미 녹화 중이거나 폴더를 만들 수 없으면 false이며 error에 이유를 쓴다.
     bool Start(const FrameRecorderOptions& options, std::string& error);

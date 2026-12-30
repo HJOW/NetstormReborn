@@ -1,5 +1,6 @@
 using System.Text;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 GuidedVideo 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>MJPEG AVI를 재생 가능한 크기별 파일로 저장하고 프레임 시각을 CSV로 남긴다.</summary>
@@ -7,18 +8,31 @@ public sealed class GuidedVideo : IDisposable
 {
     /// <summary>마지막 프레임과 헤더를 갱신할 여유를 둔 분할 크기.</summary>
     public const long SegmentLimitBytes = 48_000_000;
+    /// <summary>이번 녹화의 영상, 음성, 입력 파일을 저장할 폴더 경로이다.</summary>
     private readonly string _directory;
+    /// <summary>녹화 영상의 가로 픽셀 수이다.</summary>
     private readonly int _width;
+    /// <summary>녹화 영상의 세로 픽셀 수이다.</summary>
     private readonly int _height;
+    /// <summary>일정표가 맞추려는 초당 프레임 수이다.</summary>
     private readonly int _fps;
+    /// <summary>영상 조각 파일 하나가 넘지 않도록 하는 바이트 상한이다.</summary>
     private readonly long _segmentLimitBytes;
+    /// <summary>현재 쓰고 있는 AVI 조각 파일의 스트림이다.</summary>
     private FileStream? _stream;
+    /// <summary>AVI 청크를 이진으로 쓰는 작성기이다.</summary>
     private BinaryWriter? _writer;
+    /// <summary>프레임마다의 캡처 시각을 남기는 텍스트 파일 작성기이다.</summary>
     private StreamWriter? _times;
+    /// <summary>현재 쓰는 영상 조각 파일의 번호이다.</summary>
     private int _segment;
+    /// <summary>현재 조각 파일에 쓴 프레임 수이다.</summary>
     private int _frames;
+    /// <summary>AVI 주 헤더의 전체 프레임 수를 나중에 고쳐 쓸 파일 위치이다.</summary>
     private long _totalFramesPosition;
+    /// <summary>AVI 스트림 헤더의 길이 값을 나중에 고쳐 쓸 파일 위치이다.</summary>
     private long _streamFramesPosition;
+    /// <summary>movi 목록의 크기를 나중에 고쳐 쓸 파일 위치이다.</summary>
     private long _moviSizePosition;
 
     /// <summary>기존 녹화 번호 다음부터 시작해 재실행 시 앞선 파일을 보존한다.</summary>

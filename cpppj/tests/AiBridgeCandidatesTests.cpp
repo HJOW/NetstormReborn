@@ -6,6 +6,7 @@
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
 
+// 이 파일 안에서만 쓰는 도우미다: CandidateScene.
 namespace {
 // 원본에 공급한 지도/TYPE/슬롯 입력만 만들고 후보 결과는 제품 몸체가 계산한다.
 struct CandidateScene {

@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <utility> // 실제 장기 소유권을 복제 상태 없이 시계 대여에 이동한다.
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GameClock 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 원본 DAT_0050a668: 밀리초 나머지를 초로 환산하는 배율.
 constexpr double kMillisecondSeconds = 0.001;

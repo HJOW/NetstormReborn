@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using System.Text;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawAiDropEvaluationTests, EvaluationScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // AI 배치 평가를 검사하는 클래스다. 2026-11-25 R4-5b 배치 평가 이식에서 추가됐다.

@@ -5,13 +5,17 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ScrollGump 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Add, Subtract, Multiply 등.
 namespace {
 // 원본 flags의 void/프레임 통지와 scrollFlags의 방향, 사건 코드의 하위 분류 마스크다.
 constexpr std::uint32_t kVoid=8,kBroadcast=0x100,kHorizontal=1,kEventMask=0x03ffffff;
 // 원본 정수 ADD/SUB/IMUL의 하위 DWORD를 signed로 해석한다. C++ signed overflow를 사용하지 않는다.
 std::int32_t Add(std::int32_t a,std::int32_t b) { return std::bit_cast<std::int32_t>(std::uint32_t(a)+std::uint32_t(b)); }
+// x86처럼 32비트에서 감기는 정수 뺄셈 결과를 돌려준다.
 std::int32_t Subtract(std::int32_t a,std::int32_t b) { return std::bit_cast<std::int32_t>(std::uint32_t(a)-std::uint32_t(b)); }
+// x86처럼 32비트에서 감기는 정수 곱셈 결과를 돌려준다.
 std::int32_t Multiply(std::int32_t a,std::int32_t b) { return std::bit_cast<std::int32_t>(std::uint32_t(a)*std::uint32_t(b)); }
 // 원본 _ftol은 signed 64비트 절삭 뒤 하위 DWORD를 반환한다. 무효 변환 결과의 하위 DWORD는 0이다.
 std::int32_t Ftol(double value) {

@@ -104,6 +104,7 @@ test('연결 활동: 두 표 사이의 Zone DWORD 와 이웃 칸은 보존', () 
     const memory = new Uint32Array(22 + 2 + 22 + 1);
     const frames = memory.subarray(0, 22);
     const wallSeconds = memory.subarray(24, 46);
+    // 22개 연결 칸의 프레임과 벽시각 메모리를 서로 구별되는 값으로 채운다.
     for (let index = 0; index < 22; index += 1) {
         frames[index] = 0x1000 + index;
         wallSeconds[index] = 0x2000 + index;

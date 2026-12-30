@@ -21,11 +21,13 @@ function read(raw, at) {
     if (at < 0 || at > raw.length || raw.length - at < 4) throw new RangeError('AI 운반 행동 DWORD 범위');
     return (raw[at] | (raw[at + 1] << 8) | (raw[at + 2] << 16) | (raw[at + 3] << 24)) >>> 0;
 }
+// raw 의 at 위치에서 2바이트를 리틀 엔디언 WORD 로 읽는다.
 const word = (raw, at) => raw[at] | (raw[at + 1] << 8);
 
 // 원본 DWORD 의 네 BYTE 만 쓴다(주변 원문 보존). (2026-11-09 WB04-E181)
 function write(raw, at, value) {
     if (at < 0 || at > raw.length || raw.length - at < 4) throw new RangeError('AI 운반 행동 쓰기 범위');
+    // value 의 4바이트를 낮은 자리부터 raw 의 at 위치에 쓴다.
     for (let index = 0; index < 4; index += 1) raw[at + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -81,16 +83,22 @@ export function daisApproachPoint(pool, types, checking, invalid, assertion, dai
 
 // AI 수집자 행동 처리기이다. 생성은 어떤 원본 행동/장치 효과도 실행하지 않는다. (2026-11-09 WB04-E181)
 export class RawAiCarrierActions {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 같은 PATCH188 저장소와 실제 하위를 빌린다. (2026-11-09 WB04-E181)
     constructor(memory, pool, types, globals, hooks) {
         if (!memory || typeof memory.bytes !== 'function') throw new TypeError('AI 운반 행동 본체 소유자 누락');
         if (pool?.edition !== 'patch1078' || !Array.isArray(types) || types.length !== 188) throw new TypeError('AI 운반 행동 같은PATCH188 누락');
+        // 운반 행동이 읽는 시각·boss·checking 전역 조회기가 모두 있는지 확인한다.
         for (const name of ['now', 'boss', 'checking']) {
             if (typeof globals?.[name] !== 'function') throw new TypeError(`AI 운반 행동 현재 전역 조회기 누락: ${name}`);
         }
@@ -113,7 +121,9 @@ export class RawAiCarrierActions {
 
     // 현재 본체의 값을 읽고(필드 쓰기는 지정된 DWORD 만 바꿈) 목록 count 를 signed 로 조회한다. (2026-11-09 WB04-E181)
     #field(token, at) { return read(this.#body(token), at); }
+    // AI 본체의 at 위치에 value 를 부호 없는 DWORD 로 쓴다.
     #setField(token, at, value) { write(this.#body(token), at, value >>> 0); }
+    // 본체 안 목록의 항목 수(목록 위치+8)를 부호 있는 값으로 읽는다.
     #count(token, list) { return signed(this.#field(token, list + 8)); }
 
     // 현재 포인터를 사용하되 손상된 음수 주소 산술은 명시 거부한다. (2026-11-09 WB04-E181)
@@ -124,6 +134,7 @@ export class RawAiCarrierActions {
 
     // 현재 active 목록만 검사하며 일치하지 않으면 원문을 전혀 쓰지 않는다. (2026-11-09 WB04-E181)
     #contains(token, list, value) {
+        // 현재 목록 항목을 차례로 검사해 value 가 들어 있으면 true 를 돌려준다.
         for (let index = 0; index < this.#count(token, list); index += 1) if (this.#item(token, list, index) === value) return true;
         return false;
     }
@@ -140,6 +151,7 @@ export class RawAiCarrierActions {
     // 모든 중복을 안정 제거하고 비활성 꼬리를 보존한다(원본 순서로 현재 목록을 압축). (2026-11-09 WB04-E181)
     #remove(token, list, value) {
         let removed = 0;
+        // value 와 같은 항목을 빼고 뒤 항목을 앞으로 당겨 목록을 압축한다.
         for (let index = 0; index < this.#count(token, list); index += 1) {
             const current = this.#item(token, list, index);
             if (current === value) removed += 1;

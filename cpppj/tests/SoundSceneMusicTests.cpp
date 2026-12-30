@@ -10,6 +10,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Feed, SceneWorld.
 namespace {
 // 판본별 입력 수(잠금 96 + 요청 1,377 + 다음 504 + 프레임 288 + 시작 576 + 날씨 32 + 흐름 240)와 한 행의 칸 수다.
 constexpr std::size_t kCases=3113,kColumns=14;
@@ -163,6 +164,7 @@ TEST_CASE(SceneMusic_ReplaysCd) { Replay("originalCD"); }
 // 추가 10.37 PE도 독립 관찰로 대조한다.
 TEST_CASE(SceneMusic_ReplaysExtra1037) { Replay("original1037"); }
 
+// 이 파일 안에서만 쓰는 도우미다: RealStack.
 namespace {
 // 실제 곡 선택·기본 채널·효과음 재생 계층에 이은 시험 스택이다. 파일 열기/버퍼 생성/장치 호출만 모의한다.
 struct RealStack {
@@ -177,6 +179,7 @@ struct RealStack {
     static constexpr std::uint32_t kLength=18874800;
     // 장치 경계와 모의 파일을 연결해 한 스택을 만든다.
     RealStack():device(MakeDevice()),player(list,sound,device),channel(OriginalEdition::Patch1078,primary,MakeChannel()),music(OriginalEdition::Patch1078,sound,player,channel),
+        // 모의 장치와 파일 위에 음향·플레이어·채널·음악 선택을 실제 계층대로 연결한다.
         selection(names,music,{{"music"},{"backup"}},MakeOpen(),MakeBuffers()) {
         sound.initialized=sound.device=sound.enabled=sound.musicInitialized=true;state.tints=kTints;list.Initialize();
     }

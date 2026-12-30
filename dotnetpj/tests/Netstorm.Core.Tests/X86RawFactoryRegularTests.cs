@@ -3,6 +3,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawFactoryRegularTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // Factory의 독립 원문656입력과 현재 조회/0범위 예외 선행 난수를 대조한다. 2026-11-19 0.628에서 R4-2 공장 프레임·정기 집계 후속용으로 추가했다.

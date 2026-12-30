@@ -3,6 +3,7 @@ using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 UnitProductionTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>생산 기점·원소 공급원·늦은 도착·기능 활성화·길 소멸·환불·결정성을 합성 지도에서 검증한다.</summary>

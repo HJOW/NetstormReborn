@@ -5,6 +5,7 @@
 // 0.571에서 ContentLifetime 결합을 추가했다.
 using Netstorm.Core.Bridges;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawSurfaceProcessDevices, RawSurfaceStorage 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>실제 Client의 현재 선택/선택 해제 부모만 장기 수명으로 빌리는 묶음이다.</summary>
@@ -200,7 +201,7 @@ public sealed partial class RawSurfaceStorage
         }
 
         uint method = pre ? entry.Pre : entry.Post;
-        // 공통 삭제 몸체는 장기 본체를 공유한다. 나머지는 다음 단위에서 잇는다.
+        // 공통 삭제 몸체는 장기 본체를 공유한다.
         if (method == 0x004b0950u)
         {
             CommonDeletion().PreDestroy(@event.Sid, @event.Flags);

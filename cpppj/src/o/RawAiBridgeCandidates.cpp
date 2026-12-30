@@ -5,7 +5,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiBridgeCandidates 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Signed, Truncate, Absolute 등.
 namespace {
 constexpr std::uint32_t kBudget=24,kCapacity=6,kCandidates=0x648; //원본 호출 예산·후보 용량·Brain+5f0+58의 실제 배열 시작이다.
 // DWORD의 signed 비교/산술 시프트를 호스트 signed overflow 없이 수행한다.

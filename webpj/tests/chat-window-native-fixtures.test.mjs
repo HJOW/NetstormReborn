@@ -23,10 +23,12 @@ function chatEntryInput(row) {
 
 // 같은 실제 TextEntry 상태와 외부 공통 Gump/메뉴 장치를 연결한다.
 class ChatScene extends EntryScene {
+    // 관측 행으로 채팅 root 와 자식 노드, 상태를 가진 장면을 만든다.
     constructor(row) {
         super(chatEntryInput(row));
         this.root = new HudChatNode(); this.helper = new GumpBackgroundNode(); this.background = new GumpBackgroundNode(); this.scrolling = new ScrollingTextGumpNode();
         this.chatState = new ChatWindowState(); this.menuNumber = 0; this.resolved = null;
+        // 네 노드에 채팅 가상 표와 기본 플래그·배율을 설정한다.
         for (const node of [this.root, this.helper, this.background, this.scrolling]) { node.vtable = CHAT_VTABLE; node.flags = 1; node.scale = 1; }
         this.root.baseWidth = Math.fround(signed(entryNumber(row[2]))); this.root.baseHeight = Math.fround(signed(entryNumber(row[3])));
         this.root.console = ENTRY_NODE; this.root.text = CHAT_SCROLL; this.root.helper = CHAT_HELPER; this.root.background = CHAT_BACKGROUND;
@@ -76,6 +78,7 @@ class ChatScene extends EntryScene {
             recipient: (label) => { e('recipient', [chatHex(label)]); return this.recipientFlag; }, sendChat: (manager, label) => e('sendChat', [manager >>> 0, chatHex(label)]),
             resolve: (record) => {
                 const subscriber = (record[4] | (record[5] << 8) | (record[6] << 16) | (record[7] << 24)) >>> 0; e('resolve', [subscriber]);
+                // 조회 결과 이름이 지정돼 있으면 기록의 이름 자리에 NUL 과 함께 써 넣는다.
                 if (this.resolved !== null) { for (let index = 0; index < this.resolved.length; index += 1) record[8 + index] = this.resolved.charCodeAt(index); record[8 + this.resolved.length] = 0; }
                 return this.resolved !== null;
             },
@@ -94,6 +97,7 @@ test('ChatWindow 원본 10.78 180행: 생성/Create/정규화/사건 처리/도�
     const table = fs.readFileSync(new URL('../../cpppj/tests/fixtures/chat-window-x86.tsv', import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('name\t')).map((line) => line.split('\t'));
     assert.equal(table.length, 180);
     const failures = [];
+    // 채팅 창 관측 180행을 작업 종류별로 재현해 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 31, `행 ${index}`);
         const scene = new ChatScene(row); const operation = row[1]; let result = 0;
@@ -109,6 +113,7 @@ test('ChatWindow 원본 10.78 180행: 생성/Create/정규화/사건 처리/도�
         if (packed(scene.rootFields()) !== row[21]) problems.push('root');
         if (packed(scene.nodeFields()) !== row[22]) problems.push('console');
         if (packed([scene.scrolling.buffer, scene.scrolling.ownsBuffer, scene.scrolling.textFlags, scene.scrolling.callback].map((value) => value >>> 0)) !== row[23]) problems.push('scroll');
+        // 입력 접두 바이트를 NUL 앞까지 문자열로 모은다.
         let prefix = ''; for (const byte of scene.root.inputPrefix) { if (!byte) break; prefix += String.fromCharCode(byte); }
         if (chatHex(prefix) !== row[24]) problems.push('prefix');
         if (chatHex(scene.buffer.text()) !== row[25]) problems.push('input');

@@ -3,6 +3,7 @@
 #include "o/Template.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 Player, MissionPlayers 형식이 있다.
 namespace netstorm::o {
 // 원본 소유자 번호는 1~8이며 0은 중립이다.
 inline constexpr int kPlayerCount = 8;

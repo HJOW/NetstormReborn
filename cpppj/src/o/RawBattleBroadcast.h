@@ -5,6 +5,7 @@
 #include <array>
 #include <functional>
 #include <span>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBattleBroadcast 형식이 있다.
 namespace netstorm::o {
 // 연결 객체의 가상+4에 전달할 현재 전체 packet 바이트다. 빈 함수는 NULL 연결이다.
 using BattlePacketSend=std::function<void(std::span<const std::uint8_t>)>;
@@ -25,6 +26,7 @@ public:
         BattlePacketPeers& peers,const std::uint32_t& localOwner,const bool& server,BattleBroadcastAssertion assertion={});
     //변환된BYTE/임시DWORD를현재전역참조로보관하는수명오류를컴파일단계에서거부한다.
     RawBattleBroadcast(OriginalEdition,std::span<const std::uint8_t>,BattlePacketPeers&,std::uint32_t&&,const bool&,BattleBroadcastAssertion={})=delete;
+    // 임시 값을 장기 참조로 보관하는 수명 오류를 막기 위해 const 임시 인자 생성자를 삭제한다.
     RawBattleBroadcast(OriginalEdition,std::span<const std::uint8_t>,BattlePacketPeers&,const std::uint32_t&&,const bool&,BattleBroadcastAssertion={})=delete;
     // PATCH004e2e30/CD004c0420: 현재 접속한1..8의 NULL 아닌 연결 중 로컬을 제외한다.
     void Send(std::span<const std::uint8_t> packet) const;

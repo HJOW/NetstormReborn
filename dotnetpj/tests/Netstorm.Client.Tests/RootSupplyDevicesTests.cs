@@ -6,6 +6,7 @@
 using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RootSupplyDevicesTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>같은 실제 설정·화면·장치를 빌리는 Root 공급값의 계약이다.</summary>

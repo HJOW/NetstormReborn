@@ -22,6 +22,7 @@ function read(raw, offset) {
 // 지정 DWORD 만 쓰고 나머지 본체를 유지한다. (2026-11-09 WB04-E166)
 function put(raw, offset, value) {
     if (offset < 0 || offset > raw.length || raw.length - offset < 4) throw new RangeError('AI 경제 DWORD 쓰기 범위');
+    // value 의 4바이트를 낮은 자리부터 raw 의 offset 위치에 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -44,9 +45,13 @@ function bitsToDouble(low, high) {
 
 // 같은 지갑의 DWORD 감김·signed 비교·QWORD 기한·최종 float 저장을 유지하는 AI 경제 처리기이다. (2026-11-09 WB04-E166)
 export class RawAiEconomy {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // AI 경제 정리에서 스톰파워를 처리하는 협력자이다.
     #sp;
+    // 재시도 기한을 계산할 때 쓰는 현재 게임 시각 조회기이다.
     #now;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 같은 실제 저장소와 현재 시각 조회기를 빌린다. 생성은 원본 지갑/SP/타이머에 효과를 주지 않는다. (2026-11-09 WB04-E166)

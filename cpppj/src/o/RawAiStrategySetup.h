@@ -6,6 +6,7 @@
 #include "o/RawPlayerWorld.h"
 #include "o/SpStore.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiStrategySetupGlobals, AiStrategySetupHooks, RawAiStrategySetup 형식이 있다.
 namespace netstorm::o {
 // 실제 원본 전역의 현재 저장소를 빌린다. 생성 시점의 값을 복제하지 않는다.
 struct AiStrategySetupGlobals {

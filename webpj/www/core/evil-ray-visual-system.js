@@ -20,6 +20,7 @@ const LOCAL_KILL = 0x10;
 
 // 실제 client Form 에 부착되는 원본 EvilRay 프로세스이다. bridge 는 시스템이 만든 내부 연결이다. (2026-11-09 WB04-E198)
 export class EvilRayVisualProcess extends SquidProcess {
+    // 프로세스의 실행·그리기·반납을 시스템에 전달하는 연결이다.
     #bridge;
 
     // 원문 파생 초기화는 공통 부착 뒤 수행한다. (2026-11-09 WB04-E198)
@@ -51,10 +52,15 @@ export class EvilRayVisualProcess extends SquidProcess {
 
 // 같은 공통 목록·Host 와 EvilRay 생성/프레임/소멸을 묶는 시스템이다. 표시 시스템/전역/색 뷰/장치는 이 객체보다 오래 살아야 한다. (2026-11-09 WB04-E198)
 export class EvilRayVisualSystem {
+    // 다른 효과와 함께 쓰는 공통 표시 목록이다.
     #rendering;
+    // 분해 프레임 계산에 쓰는 현재 화면·프레임 상태이다.
     #frame;
+    // EvilRay 프레임 몸체에 함께 쓰는 색상 정보를 담는다.
     #colors;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
+    // EvilRay 의 생성과 소멸 수명을 처리하는 몸체 객체이다.
     #lifetime;
     // 토큰 → 프로세스(소유권은 pending·Kernel·부모 0 보관 목록 중 하나)이다.
     #processes = new Map();
@@ -195,6 +201,7 @@ export class EvilRayVisualSystem {
 
     // 조회 항목은 각 실제 소멸이 지우므로 현재 첫 항목을 다시 읽는다. 부모 0 의 등록도 입자/목록부터 반납한다(C++ 소멸자). (2026-11-09 WB04-E198)
     dispose() {
+        // 남은 EvilRay 프로세스가 없을 때까지 부모 없는 것부터 파괴하고 나머지는 Kernel 로 종료한다.
         while (this.#processes.size) {
             if (this.#unattached.length) this.#unattached.pop().destroy();
             else this.#rendering.host.kill(this.#processes.values().next().value, LOCAL_KILL);

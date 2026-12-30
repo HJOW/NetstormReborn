@@ -6,6 +6,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientConnectionEndedReceiverTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 2번 연결 종료의 실제 게임·연결·활성·기록·효과 호출을 기록한다.

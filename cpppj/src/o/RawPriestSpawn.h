@@ -3,6 +3,7 @@
 #include "o/RawCheckingFlag.h" // 원문 checking의 현재 DWORD 뷰와 독립 입력을 구별한다.
 #include "o/RawDamageableRelease.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestPlacementQuery, PriestSpawnState, PriestSpawnHooks 등 형식이 있다.
 namespace netstorm::o {
 // 사제 배치 검사 검사에 전달하는 입력 값이다.
 struct PriestPlacementQuery {

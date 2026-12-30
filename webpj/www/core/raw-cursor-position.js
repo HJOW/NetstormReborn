@@ -37,6 +37,7 @@ function floatToBits(value) {
 
 // 정수 화면 산술의 DWORD 감김을 유지한다. (2026-11-15 WB04-E548)
 const add = (left, right) => (left + right) | 0;
+// 화면 좌표 뺄셈을 DWORD 감김을 유지한 채 계산한다.
 const sub = (left, right) => (left - right) | 0;
 
 // 실제 _ftol 하위 DWORD 의 signed 해석이다. indefinite 의 하위 DWORD 는 0 이다. (2026-11-15 WB04-E548)

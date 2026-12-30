@@ -8,7 +8,7 @@ const { oracleFolder, loadOracle, runL3 } = require('./l3-common');
 // 오라클 폴더이다.
 const ORACLE = oracleFolder('tutorial2-l3');
 
-// E1336의 마나 그림 보충/별칭 교정으로 바뀌는 안내·생산 메뉴 영역과 정확한 차이 수다. 영역 밖은0픽셀을 요구한다.
+// 마나 그림 보충/별칭 교정으로 바뀌는 안내·생산 메뉴 영역과 정확한 차이 수다(E1336). 영역 밖은0픽셀을 요구한다.
 const SCREEN_REGIONS = {
   c2600: [{ rect: [311, 241, 800, 528], pixels: 14351, reason: 'E1336 Production 안내의 마나 그림 보충·줄 배치' }],
   k2730: [{ rect: [768, 297, 992, 401], pixels: 7402, reason: 'E1336 발사기 생산 슬롯 그림 보충·팝업 폭' }],

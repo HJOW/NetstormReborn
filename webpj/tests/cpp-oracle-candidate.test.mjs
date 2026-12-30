@@ -34,9 +34,12 @@ test('제품 1313 후보 오라클의 입력·자료·8장면 해시와 역사�
         const result = meta.results[scenario.id];
         assert.ok(result, `${scenario.id}: 수집 기록`);
         assert.deepEqual(Object.keys(result.snapshots).sort(), scenario.steps.filter(([, operation]) => operation === 'snapshot').map(([, , name]) => name).sort());
+        // 저장된 스냅샷 그림의 해시가 기록과 같은지 확인한다.
         for (const snapshot of Object.values(result.snapshots)) assert.equal(digest(path.join(ORACLE, snapshot.png)), snapshot.pngSha256);
         assert.equal(digest(path.join(ORACLE, result.report.file), true), result.report.sha256);
+        // 시나리오의 예상 차이 항목을 차례로 확인한다.
         for (const expected of Object.values(scenario.expected ?? {})) {
+            // 예상 차이 영역마다 사유와 사각형, 픽셀 수가 있는지 확인한다.
             for (const region of expected.regions ?? []) assert.ok(region.reason && region.rect.length === 4 && Number.isInteger(region.pixels));
         }
         problems.push(...judge(await compareScenario(ORACLE, scenarios, scenario, { historicalTitleSize: true })));

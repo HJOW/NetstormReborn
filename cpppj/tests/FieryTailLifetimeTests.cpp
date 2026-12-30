@@ -11,6 +11,7 @@
 #include <string_view>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Split, Hex, Put 등.
 namespace {
 // 기본/비교 정밀도에 각각 존재하는 독립 입력 수다.
 constexpr std::size_t kLifetimeCases=31;

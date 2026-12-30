@@ -22,6 +22,7 @@ export function makeAssembledScene(t) {
     runtime=createRootChallengeRuntime(state,transport,store,{}, {},clock,random,challengeHooks);const challenge=store.create();put(store.bytes(challenge),0,1);put(store.bytes(challenge),0x2b7c,0xa5a5a5a5);state.challenges[1]=challenge;state.challengeStateCount=2;state.modeFlags=4;runtime.installPacketObservers();transport.installTerminationReceiver();const battle=runtime.battle(challenge,1);put(battle,0,1);put(battle,4,1);battle.set([1,2,3,4,5,6],8);put(battle,0x10,0x43000000);put(battle,0x14,0x43000000);put(battle,0x18,0xffffffff);put(battle,0x1c,256);
     // CPP와 같은 비연속 자리0/3·긴32BYTE/UTF-8 이름·버전 입력이다.
     for(let member=1;member<=2;member++){const player=runtime.player(challenge,member);put(player,0,member);put(player,4,member===1?0xfffffffe:43);putRootText(player,0x26,member===1?'ABCDEFGHIJKLMNOPQRSTUVWXYZ123456':'한글');put(player,0x64,member===1?0x17:3);put(player,0xa4,1);put(player,0xa8,member===1?0:3);put(player,0xb0,10,2);put(player,0xb2,71,2);put(player,0xb4,78,2);put(battle,0x20+(member===1?0:3)*4,member);}
+    // 종료 때 저장소, 전송, 소켓을 반납하도록 예약하고 장면 구성 요소를 돌려준다.
     t.after(async()=>{store.dispose();transport.dispose();for(const socket of devices)socket.close();await Promise.all(devices.map((socket)=>socket.waitClosed()));});return{state,events,devices,clock,random,hooks,transport,store,runtime,challengeHooks,challenge,battle};
 }
 // 실제12BYTE 준비 요청을 작성한다. 원문 packet 생성자와 같은 입력이다.

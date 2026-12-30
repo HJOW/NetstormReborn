@@ -4,6 +4,7 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PollSavedStateWrite, WriteSavedState 함수가 있다.
 namespace netstorm::o {
 namespace { // 비정렬 BYTE 물리와 호스트 계약만 처리한다.
 template<class F> const F& Need(const F& effect) { if (!effect) throw std::logic_error("저장상태 writer 실제 장치 미연결");return effect; } // 선택된 외부 효과만 요구한다.

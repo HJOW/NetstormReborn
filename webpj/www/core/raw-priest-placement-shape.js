@@ -11,12 +11,19 @@ const TYPE_COUNT = 188;
 
 // 사제 비패턴 픽셀 범위 계층이다. 참조의 수명은 호출자가 보장하며 값은 호출 때마다 다시 읽는다. (2026-11-09 WB04-E156)
 export class RawPriestPlacementShape {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // TYPE 별 배치 모양 자료를 조회하는 표이다.
     #shapes;
+    // TYPE 별 프레임의 hotspot 위치를 조회하는 표이다.
     #hotspots;
+    // 픽셀 범위 계산에 쓰는 기하 전역 상태이다.
     #geometryState;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
 
     // 같은 타입 번호 체계로 프레임 표·SHP·기준점을 받는다. 공통 getter 의 구성 검사도 같은 시점에 한다. (2026-11-09 WB04-E156)

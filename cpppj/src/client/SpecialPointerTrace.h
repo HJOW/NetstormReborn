@@ -5,6 +5,7 @@
 #include <functional>
 
 namespace netstorm::client { //투영/탐색/진단 하위는 같은 현재 월드에서 빌린다.
+// 특수 좌클릭의 지점 순회가 쓰는 투영, 탐색, 진단 콜백 묶음이다.
 struct SpecialPointerTraceHooks {
     std::function<std::array<float,2>(std::int32_t,std::int32_t)> project; //4971e0의 사건좌표 역투영이며 폴링좌표로 바꾸지 않는다.
     std::function<std::uint32_t(std::array<float,2>)> begin; //4202f0의 단일 지점 탐색이며 처음 후보를 반환한다.

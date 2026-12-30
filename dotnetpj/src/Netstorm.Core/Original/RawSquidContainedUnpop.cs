@@ -230,6 +230,7 @@ public sealed class RawSquidContainedUnpop
         // Form 탐색기의 반환 next를 따라간다.
         int next = LinkWord(_pool.Slot(sid), 6);
         var seen = new HashSet<ushort>();
+        // 종속 객체의 next 연결을 따라가며 순환을 검사한다.
         while (next != 0)
         {
             int current = next;

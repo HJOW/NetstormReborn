@@ -3,6 +3,7 @@ using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // AI 다리 후보·검색·계획·전략 본체를 실제 세션 장치에 연결한다.

@@ -32,6 +32,7 @@ public sealed class RawObjectHitTests
         foreach (string[] row in rows)
         {
             string[] values = row[0].Split(','); Assert.Equal(17, values.Length);
+            // 관측 행의 index번째 값을 정수로 읽는다.
             int Number(int index) => int.Parse(values[index]);
             Span<byte> raw = pool.AllocatedBytes(50); raw.Clear(); raw[10] = 80; raw[40] = unchecked((byte)Number(7));
             BinaryPrimitives.WriteUInt32LittleEndian(raw.Slice(14, 4), uint.Parse(values[0])); BinaryPrimitives.WriteUInt32LittleEndian(raw.Slice(18, 4), uint.Parse(values[1]));

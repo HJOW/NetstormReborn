@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawAiBrain.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiObjectLogKind, AiObjectLog, AiObjectNoticeHooks 등 형식이 있다.
 namespace netstorm::o {
 // 원본의 세 로그 요청을 실제 표시 장치에 전달하는 종류다.
 enum class AiObjectLogKind { Built,MadeGeyserIneligible,CannotExcludeGeyser }; // 건설/간헐천 제외 성공/제외 후보 없음의 원문 분기다.

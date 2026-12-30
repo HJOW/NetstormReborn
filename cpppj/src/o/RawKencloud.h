@@ -7,6 +7,7 @@
 #include <span>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 KencloudGlobals, KencloudFileScratch, KencloudFileHooks 등 형식이 있다.
 namespace netstorm::o {
 // 원문 전역을 현재 소유자의 실제 DWORD 참조/물리 표로 빌린다. 객체 자체가 난수나 캐시를 새로 소유하지 않는다.
 struct KencloudGlobals {

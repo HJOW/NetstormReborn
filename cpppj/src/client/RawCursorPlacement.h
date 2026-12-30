@@ -4,6 +4,7 @@
 #include "o/CanonTypeDecoder.h"
 #include "o/RawCanonPlacementPipeline.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CursorPlacementState, CursorCanonCell, CursorPlacementHooks 등 형식이 있다.
 namespace netstorm::client {
 class Renderer; // 갱신 사각형을 실제8비트 표면에 전달하는 기존 출력기다.
 // 내려놓기/수명 상태와 겹치지 않는 원본 커서 전역만 보관한다.

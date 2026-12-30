@@ -4,6 +4,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 DaisActualDevicesTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // R4-4 Dais 실제 장치(로컬 SP·0x307 부착)의 세션 결선을 검증한다. 0.996에서 추가됐다.

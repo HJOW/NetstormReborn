@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortSaveCoordinate, SaveFortObject, SaveFortChunk 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Read, Put 등.
 namespace {
 constexpr double kInt64Boundary=9223372036854775808.0; // 원본 __ftol의 signed64 불확정값 경계다.
 // 실제 선택한 장치가 없으면 앞선 부분 쓰기를 보존한 채 중단한다.

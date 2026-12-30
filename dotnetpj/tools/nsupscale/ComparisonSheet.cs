@@ -1,5 +1,6 @@
 using Netstorm.Assets;
 
+// 화면 확대 필터의 네임스페이스다. 이 파일에는 ComparisonSheet 형식이 있다.
 namespace Netstorm.Upscale;
 
 /// <summary>
@@ -101,6 +102,7 @@ public static class ComparisonSheet
         int width = tile.Width * TileRepeat;
         // 칸마다 타일의 반복 위치를 복사한다.
         for (int y = 0; y < tile.Height * TileRepeat; y++)
+            // 타일을 가로세로로 반복해 칸을 채운다.
             for (int x = 0; x < width; x++)
                 Array.Copy(tile.Data, (y % tile.Height * tile.Width + x % tile.Width) * 4, data, (y * width + x) * 4, 4);
         return new RgbaImage(width, tile.Height * TileRepeat, data);
@@ -113,6 +115,7 @@ public static class ComparisonSheet
         var data = new byte[width * image.Height * Zoom * 4];
         // 칸마다 원본 칸을 복사한다.
         for (int y = 0; y < image.Height * Zoom; y++)
+            // 원본 화소를 Zoom배로 확대해 복사한다.
             for (int x = 0; x < width; x++)
                 Array.Copy(image.Data, (y / Zoom * image.Width + x / Zoom) * 4, data, (y * width + x) * 4, 4);
         return new RgbaImage(width, image.Height * Zoom, data);
@@ -166,6 +169,7 @@ public static class ComparisonSheet
         foreach (List<RgbaImage> row in rows)
         {
             int left = Margin;
+            // 한 행의 그림들을 왼쪽부터 여백을 두고 배치한다.
             for (int c = 0; c < row.Count; c++)
             {
                 Draw(canvas, width, row[c], left, top);
@@ -179,7 +183,9 @@ public static class ComparisonSheet
     /// <summary>불투명 칸만 캔버스에 복사한다.</summary>
     private static void Draw(byte[] canvas, int canvasWidth, RgbaImage image, int left, int top)
     {
+        // 붙일 그림의 모든 행을 캔버스에 옮긴다.
         for (int y = 0; y < image.Height; y++)
+            // 투명하지 않은 화소만 캔버스의 지정 위치에 복사한다.
             for (int x = 0; x < image.Width; x++)
             {
                 int from = (y * image.Width + x) * 4;

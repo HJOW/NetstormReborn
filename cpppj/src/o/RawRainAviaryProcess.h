@@ -6,6 +6,7 @@
 #include <optional>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RainAviaryProcessFields, RainAviaryProcessGlobals, RainAviaryProcessHooks 등 형식이 있다.
 namespace netstorm::o {
 class GameRandom; // 같은 게임의 원본 난수 스트림을 홈 통지에서 직접 소비한다.
 // 생성자가 쓰지 않는 padding과 비서버 상태도 caller 입력으로 보존한다.

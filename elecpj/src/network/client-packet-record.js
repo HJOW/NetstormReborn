@@ -7,6 +7,7 @@ export class ClientPacketRecord {
     constructor(frame,host) { if(!frame||typeof frame!=='object'||['open','write','close'].some((name)=>typeof host?.[name]!=='function'))throw new TypeError('Client 기록의 실제 프레임/파일 장치 누락');this.#frame=frame;this.#host=host; }
     // 요청의 같은 DWORD를 읽고 쓰며 FILE 열림과 동기화하지 않는다.
     get requested() { return this.#requested; }
+    // 기록 요청 값을 부호 없는 32비트로 저장한다.
     set requested(value) { this.#requested=value>>>0; }
     // 원문은 먼저 이전 FILE을 닫고 enabled1을 쓴 뒤 파일명/열기 실패를 관측한다.
     open(name) { this.close();this.#enabled=1;if(typeof name!=='string')throw new TypeError('Client 기록 파일명 문자열 필요');this.#id??=globalThis.crypto.randomUUID();this.#file=Boolean(this.#host.open(this.#id,name)); }

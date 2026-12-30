@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestHalt 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read.
 namespace {
 constexpr float kGroundBias=0.9999F,kSnapBias=0.9999899864196777F; // 지면 조회와 공간 복귀 helper의 서로 다른 원본 float 상수다.
 constexpr std::uint32_t kMoving=10,kStopped=11,kChanged=12; // 부모 Halt의 실제 반환값이다.

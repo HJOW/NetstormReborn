@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiDryGeometry 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Ftol, Need.
 namespace {
 constexpr float kCellBias=0.9999F; //00500edc의 float 비트3f7ff972이며 사제의0.99999와 구분한다.
 constexpr double kHalf=0.5; //00500ee4의 중점 상수다.합 뒤 float 저장 전에 곱한다.

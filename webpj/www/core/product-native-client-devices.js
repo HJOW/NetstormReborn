@@ -32,7 +32,7 @@ export const PRODUCT_NATIVE_ALREADY_INSTALLED = 'already-installed';
 // 제품 저장소에 Native 장치를 설치했을 때의 결과 이름이다. (2026-12-09 WB04-E1839)
 export const PRODUCT_NATIVE_INSTALLED = 'installed';
 
-// Session·건설 결선이 아직 없어 호출되면 던지는 미이식 오류를 만든다. (2026-12-09 WB04-E1839)
+// Session·건설 결선이 없는 제품 장치가 호출되면 던질 오류를 만든다. (2026-12-09 WB04-E1839)
 function productNotWired(name) {
     return new Error(`제품 ${name} 장치의 실제 Session·건설 결선 미이식(EL-9e1c3b3b2b3b 후속)`);
 }
@@ -109,6 +109,7 @@ export function buildProductNativeClientDevices(app, storage, allocationBytes = 
                 if (storage.ownerMode.challenge || code < 1) return;
                 const rows = players.records(), at = code * PRODUCT_PLAYER_STRIDE + 0xb0;
                 if (at > rows.length || 4 > rows.length - at) throw new RangeError('공통AI통지의현재Player물리범위');
+                // 플레이어 기록에서 4바이트를 낮은 자리부터 합쳐 AI 두뇌 핸들을 읽는다.
                 let brain = 0; for (let byte = 0; byte < 4; byte += 1) brain |= rows[at + byte] << (byte * 8);
                 if (!brain) return;
                 const session = gameplay.requireSession(), pin = gameplay.pinCurrentRuntime(session);

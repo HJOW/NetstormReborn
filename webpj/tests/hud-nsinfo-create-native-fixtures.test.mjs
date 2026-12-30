@@ -17,22 +17,28 @@ const ROWS = 170; const COLUMNS = 18;
 class CreateStop extends Error {}
 // 십진 입력의 하위 32비트와 float32 비트 보기, 16진 변환이다.
 const number = (text) => Number(BigInt.asUintN(32, BigInt(text)));
+// float 값의 32비트 패턴을 얻는 보기 버퍼와 함수이다.
 const f32 = new Float32Array(1); const u32 = new Uint32Array(f32.buffer); const bitsOf = (value) => { f32[0] = value; return u32[0]; };
+// 16진 문자열('-'는 빈 값)을 바이트 배열로 바꾼다.
 const unhex = (text) => Uint8Array.from(Buffer.from(text === '-' ? '' : text, 'hex')); const hexOf = (bytes) => Buffer.from(bytes).toString('hex'); const textHex = (value) => Buffer.from(value, 'latin1').toString('hex');
 // 비정렬 DWORD 를 읽고 쓴다(범위 밖은 오류).
 function load(bytes, offset) { if (offset + 4 > bytes.length) throw new RangeError('NSInfo 장치 읽기'); return (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0; }
+// 범위를 검사한 뒤 값을 리틀엔디언 DWORD로 쓴다.
 function store(bytes, offset, value) { if (offset + 4 > bytes.length) throw new RangeError('NSInfo 장치 쓰기'); for (let i = 0; i < 4; i += 1) bytes[offset + i] = (value >>> (8 * i)) & 0xff; }
 
 // 한 원문 할당의 raw 바이트와 형별 파생 저장소를 같이 소유한다(원문 new 요청 폭 포함).
 class CreateRecord {
+    // 할당 폭과 채움값으로 raw 바이트와 형별 노드 저장소를 함께 만든다.
     constructor(size, fill) { this.size = size; this.kind = 'base'; this.raw = new Uint8Array(0x180).fill(fill & 0xff); this.base = new GumpCreateNode(); this.ns = new HudNsInfoNode(); this.player = new HudPlayerInfoNode(); this.battle = new HudBattleInfoNode(); this.button = new HudPlayerButtonNode(); this.textFlags = 0; this.buttonFlags = 0; }
     // 현재 종류의 기본 노드이다.
     node() { return this.kind === 'ns' ? this.ns : this.kind === 'player' ? this.player : this.kind === 'battle' ? this.battle : this.kind === 'button' ? this.button : this.base; }
     // 독립 raw 의 현재 필드만 실제 형별 저장소에 반영한다.
     import() {
         const r = this.raw; const b = this.node(); b.vtable = load(r, 0); b.flags = load(r, 4); b.command = load(r, 0x20); this.textFlags = load(r, 0xd0); this.buttonFlags = load(r, 0xac);
+        // 종류가 ns이면 raw의 오프셋에서 NSInfo 필드를 읽어 노드에 반영한다.
         if (this.kind === 'ns') { const n = this.ns; n.background = load(r, 0xa0); for (let i = 0; i < 8; i += 1) n.players[i] = load(r, 0xa4 + i * 4); n.roster = load(r, 0xc4); n.title = load(r, 0xc8); n.upperDivider = load(r, 0xcc); n.lowerDivider = load(r, 0xd0); n.battle = load(r, 0xd4); }
         if (this.kind === 'player') { const p = this.player; p.text = load(r, 0xa0); p.master = load(r, 0xa4); p.button = load(r, 0xa8); p.start = load(r, 0xac); p.player = load(r, 0xb0); p.buttonType = load(r, 0xb4); p.reserved = load(r, 0xb8); }
+        // 종류가 battle이면 전투 정보 필드와 설정 22쌍을 raw에서 읽어 온다.
         if (this.kind === 'battle') { const t = this.battle; t.title = load(r, 0xa0); t.summary = load(r, 0xa4); t.body = load(r, 0xa8); t.battle = load(r, 0xac); t.changed = load(r, 0xb0); for (let i = 0; i < 22; i += 1) { t.settings[i][0] = load(r, 0xb4 + i * 8); t.settings[i][1] = load(r, 0xb8 + i * 8); } t.bytes.set(r.subarray(0x164, 0x168)); t.mode = load(r, 0x168); }
         if (this.kind === 'button') { const u = this.button; u.buttonFlags = load(r, 0xac); u.untouchedC0 = load(r, 0xc0); u.entry = load(r, 0xc4); }
     }
@@ -40,8 +46,10 @@ class CreateRecord {
     export() {
         const r = this.raw; const b = this.node(); store(r, 0, b.vtable); store(r, 4, b.flags); store(r, 0x20, b.command);
         if (this.kind === 'base') { store(r, 0xd0, this.textFlags); store(r, 0xac, this.buttonFlags); }
+        // 종류가 ns이면 NSInfo 노드 필드를 raw 오프셋에 다시 쓴다.
         if (this.kind === 'ns') { const n = this.ns; store(r, 0xa0, n.background); for (let i = 0; i < 8; i += 1) store(r, 0xa4 + i * 4, n.players[i]); store(r, 0xc4, n.roster); store(r, 0xc8, n.title); store(r, 0xcc, n.upperDivider); store(r, 0xd0, n.lowerDivider); store(r, 0xd4, n.battle); }
         if (this.kind === 'player') { const p = this.player; store(r, 0xa0, p.text); store(r, 0xa4, p.master); store(r, 0xa8, p.button); store(r, 0xac, p.start); store(r, 0xb0, p.player); store(r, 0xb4, p.buttonType); store(r, 0xb8, p.reserved); }
+        // 종류가 battle이면 전투 정보 필드와 설정 22쌍을 raw에 다시 쓴다.
         if (this.kind === 'battle') { const t = this.battle; store(r, 0xa0, t.title); store(r, 0xa4, t.summary); store(r, 0xa8, t.body); store(r, 0xac, t.battle); store(r, 0xb0, t.changed); for (let i = 0; i < 22; i += 1) { store(r, 0xb4 + i * 8, t.settings[i][0]); store(r, 0xb8 + i * 8, t.settings[i][1]); } r.set(t.bytes, 0x164); store(r, 0x168, t.mode); }
         if (this.kind === 'button') { const u = this.button; store(r, 0xac, u.buttonFlags); store(r, 0xc0, u.untouchedC0); store(r, 0xc4, u.entry); }
     }
@@ -49,6 +57,7 @@ class CreateRecord {
 
 // 앞 10열의 자료만으로 하위 장치와 현재 자료를 공급하는 장면이다.
 class CreateScene {
+    // 관측 행의 앞 10열로 전역, 서식 입력, 서버 이름 등 생성 장면을 만든다.
     constructor(row) {
         this.records = new Map(); this.strings = new Map(); this.trace = ''; this.calls = new Map(); this.allocationCalls = 0; this.formatted = '';
         this.fill = number(row[3]); this.typeResult = number(row[4]);
@@ -58,8 +67,11 @@ class CreateScene {
         this.stops = new Set(row[8] === '-' ? [] : row[8].split(';')); this.failures = new Set(row[9] === '-' ? [] : row[9].split(':').map(number));
         if (row[1] !== 'hidden') this.add(row[1] === 'ns' ? 0xd8 : row[1] === 'player' ? 0xbc : row[1] === 'battle' ? 0x16c : 0xc8);
     }
+    // 원본 전역 주소를 전역 배열의 번호로 바꾸며 없으면 오류를 낸다.
     global(address) { const index = GLOBALS.indexOf(address); if (index < 0) throw new RangeError('NSInfo 전역 주소'); return index; }
+    // 모든 기록의 노드 필드를 raw 바이트에 반영한다.
     exportAll() { for (const record of this.records.values()) record.export(); }
+    // 모든 기록의 raw 바이트를 노드 필드로 다시 읽어 들인다.
     importAll() { for (const record of this.records.values()) record.import(); }
     // 새 원문 할당 블록을 초기 물리 패턴으로 추가한다.
     add(size) { const token = NODES + this.records.size * 0x200; const record = new CreateRecord(size, this.fill); this.records.set(token, record); record.import(); return token; }
@@ -81,6 +93,7 @@ class CreateScene {
     event(name, values = []) {
         this.exportAll(); this.trace += `${this.trace ? ';' : ''}${name}${values.map((value) => `:${value}`).join('')}`;
         const count = (this.calls.get(name) ?? 0) + 1; this.calls.set(name, count); const trigger = `${name}${count}`;
+        // 이번 호출 번호에 걸린 외부 효과를 순서대로 적용한다.
         for (const e of this.effects) if (e[0] === trigger) this.effect(number(e[1]), number(e[2]));
         this.importAll(); if (this.stops.has(trigger)) throw new CreateStop();
     }
@@ -89,6 +102,7 @@ class CreateScene {
     // 실제 번역 토큰과 전체 512바이트 장치를 만든다.
     translate(source) {
         const key = this.string(source); const value = key === '~w~E%s\nPlayers in Zone %d\n' ? this.formatInput : `T:${key}`;
+        // 번역 결과를 새 문자열 버퍼에 만들어 토큰을 돌려준다.
         const token = STRINGS + this.strings.size * 0x200; const bytes = new Uint8Array(0x200).fill(this.fill & 0xff); for (let i = 0; i < value.length; i += 1) bytes[i] = value.charCodeAt(i) & 0xff; bytes[value.length] = 0; this.strings.set(token, bytes);
         this.event('translate', [textHex(key), token]); return token;
     }
@@ -119,7 +133,9 @@ class CreateScene {
             baseAttach: (token, x, y, parent, mode) => e('baseAttach', [token, bitsOf(x), bitsOf(y), parent, mode]),
             translate: (source) => this.translate(source), type: (source) => { e('type', [source, this.typeResult]); return this.typeResult; },
             serverName: () => {
+                // 서버 번호가 없으면 번역 문구를 서버 이름 버퍼에 복사한다.
                 if (this.globals[this.global(0x54db4c)] === 0xffffffff) { const text = this.string(this.translate(0x50d068)); for (let i = 0; i < text.length; i += 1) this.server[i] = text.charCodeAt(i); this.server[text.length] = 0; }
+                // 서버 번호가 있으면 입력 서버 이름을 복사하고 remote 호출을 기록한다.
                 else { for (let i = 0; i < this.serverInput.length; i += 1) this.server[i] = this.serverInput.charCodeAt(i); this.server[this.serverInput.length] = 0; e('remote', [this.globals[this.global(0x54db4c)], 0, 0, SERVER, 80, 0]); }
                 return SERVER;
             },
@@ -144,6 +160,7 @@ test('HudNsInfoCreate 원본 10.78 170행: 다섯 생성의 할당 블록 전체
     const table = fs.readFileSync(new URL('../../cpppj/tests/fixtures/hud-nsinfo-create-x86.tsv', import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('#')).map((line) => line.split('\t'));
     assert.equal(table.length, ROWS);
     const failures = []; let partial = 0; let full = 0;
+    // 관측 행마다 NSInfo 생성 장면을 실행해 결과와 부분 중단을 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, COLUMNS, `행 ${index}`);
         const scene = new CreateScene(row); const currentIndex = scene.global(0x593150); let body = null;

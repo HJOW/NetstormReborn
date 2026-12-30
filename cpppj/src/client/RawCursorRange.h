@@ -3,6 +3,7 @@
 #include "client/RawCursorMana.h"
 #include "o/RawGunTarget.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CursorRangeFields, CursorRangeGlobals, CursorRangeHooks 등 형식이 있다.
 namespace netstorm::client {
 // 원본 new(0x200)의 필드다.100SID 목록과 패딩도 독립 관찰에서 보존한다.
 struct CursorRangeFields {

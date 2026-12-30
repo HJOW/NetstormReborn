@@ -2,6 +2,7 @@ using System.Globalization;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortDeckLoadTests, DeckDevices, DeckStop 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -82,6 +83,7 @@ public sealed class FortDeckLoadTests
         public DeckDevices(string[] fields)
         {
             Slot = int.Parse(fields[0], CultureInfo.InvariantCulture);
+            // 관측 행의 입력 값을 읽어 담는다.
             for (int index = 1; index < Values.Length; index++)
             {
                 Values[index] = uint.Parse(fields[index], CultureInfo.InvariantCulture);
@@ -108,6 +110,7 @@ public sealed class FortDeckLoadTests
                 }
                 else if (Values[8] == 3)
                 {
+                    // 타입 0~254를 모두 목록에 넣는다.
                     for (int type = 0; type < 255; type++)
                     {
                         types.Add((byte)type);
@@ -121,6 +124,7 @@ public sealed class FortDeckLoadTests
                 {
                     // callback의 pos 512 입력도 같은 물리 버퍼 안에 놓는다
                     Buffers[index][position] = (byte)types.Count;
+                    // 타입마다 4바이트 덱 항목을 버퍼에 써 넣는다.
                     for (int item = 0; item < types.Count; item++)
                     {
                         int at = position + 1 + item * 4;
@@ -131,8 +135,10 @@ public sealed class FortDeckLoadTests
                     }
                 }
             }
+            // 두 타입 변환표를 채운다.
             for (int table = 0; table < Tables.Length; table++)
             {
+                // 경계 값 0, 1, 245를 따로 지정해 변환표를 채운다.
                 for (int type = 0; type < 255; type++)
                 {
                     Tables[table][type] = type == 0 ? (byte)9 : type == 1 ? (byte)0 : type == 245 ? (byte)5 : (byte)(table == 0 ? type : type * 7 + 9); // 0·245·246 경계의 명시 변환 입력이다
@@ -318,6 +324,7 @@ public sealed class FortDeckLoadTests
         public static uint DeckU(ReadOnlySpan<byte> raw, int offset)
         {
             uint value = 0;
+            // 4바이트를 낮은 자리부터 합쳐 DWORD를 만든다.
             for (int index = 0; index < 4; index++)
             {
                 value |= (uint)raw[offset + index] << (index * 8);
@@ -331,6 +338,7 @@ public sealed class FortDeckLoadTests
         /// <param name="value">쓸 값이다.</param>
         public static void WriteU32(Span<byte> raw, int offset, uint value)
         {
+            // DWORD를 4바이트 리틀 엔디언으로 쓴다.
             for (int index = 0; index < 4; index++)
             {
                 raw[offset + index] = (byte)(value >> (index * 8));
@@ -406,8 +414,10 @@ public sealed class FortDeckLoadTests
             Assert.Equal(uint.Parse(state[4], CultureInfo.InvariantCulture), devices.Conversion);
             string[] streams = DeckFields(row[4], ',');
             Assert.Equal(8, streams.Length);
+            // 두 스트림의 상태를 차례로 비교한다.
             for (int stream = 0; stream < 2; stream++)
             {
+                // 스트림의 네 필드를 관측 값과 비교한다.
                 for (int field = 0; field < 4; field++)
                 {
                     Assert.Equal(uint.Parse(streams[stream * 4 + field], CultureInfo.InvariantCulture), DeckDevices.DeckU(devices.Streams[stream], field * 4)); // 현재 data·pos·end·capacity도 비교한다

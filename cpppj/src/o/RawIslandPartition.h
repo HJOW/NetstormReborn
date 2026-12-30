@@ -3,6 +3,7 @@
 #include "o/RawIslandRuntime.h"
 
 namespace netstorm::o { // 원문0046f7d0/0046ed50/0046ec00의 현재 표면/프레임/지역을 사용한다.
+// 중앙섬 군도의 지면 연결을 섬 목록의 독립 지역으로 나누는 클래스이다.
 class RawIslandPartition {
 public:
     RawIslandPartition(const SidPool& pool,std::span<const std::uint16_t> surfaces,std::span<const RiftTypeFrames> frames,const std::uint32_t& terrainType,RawIslandRuntime& islands,std::uint32_t& worldRedraw,std::function<std::uint32_t(Sid)> getRegion,std::function<void(Sid,std::uint32_t)> setRegion); // 모든 현재 자료/장치는 Split이 끝날 때까지 유효해야 한다.

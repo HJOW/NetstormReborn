@@ -12,6 +12,7 @@ public static class WindowsCrtClock
     /// <summary>실제 선택 위치에서만 호출하며 게임 정지/검사 고정 시각으로 대체하지 않는다.</summary>
     private static readonly DateTime Started = System.Diagnostics.Process.GetCurrentProcess().StartTime;
 
+    /// <summary>프로세스 시작 뒤 지난 밀리초를 돌려준다.</summary>
     public static uint Read()
     {
         // Windows의 clock()처럼 프로세스가 시작된 뒤 흐른 시간의 밀리초다. 2026-12-27 R10-10(2.489)

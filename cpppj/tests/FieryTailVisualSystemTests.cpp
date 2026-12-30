@@ -6,6 +6,7 @@
 #include "client/ConstructionVisualRenderer.h"
 
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: VisualScene.
 namespace {
 // 인접 DWORD는 실제 게임 heap의 관찰값이 아닌 이 통합 검사의 명시 입력이다.
 constexpr std::uint32_t kExplicitAdjacent=0xabcdef01;

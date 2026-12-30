@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CppFixtureEntry, CppFixtureManifest 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>SHA-256 목록(cpp-fixture-manifest.tsv)의 한 줄. 파일 이름·SHA-256·주석 제외 행 수·출처·사용 프로젝트다.</summary>

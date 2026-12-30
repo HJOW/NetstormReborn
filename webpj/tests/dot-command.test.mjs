@@ -7,10 +7,15 @@ import { DOT_COMMAND_EMPTY_TOKEN, DOT_COMMAND_NAMES_TOKEN, DOT_COMMAND_STATE_BYT
 import { ClientDotCommandGlobals } from '../www/ui/dot-command-globals.js';
 import { DotCommandDispatchState, dispatchDotCommand } from '../www/ui/dot-command-dispatch.js';
 
+// Latin-1 문자열 끝에 NUL 을 붙인 바이트 배열을 만든다.
 const bytes = (text) => Uint8Array.from([...Buffer.from(text, 'latin1'), 0]);
+// 바이트 배열에서 little endian DWORD 를 읽는다.
 const dword = (state, offset) => (state[offset] | (state[offset + 1] << 8) | (state[offset + 2] << 16) | (state[offset + 3] << 24)) >>> 0;
+// DWORD 를 낮은 바이트부터 4바이트로 쓴다.
 const setDword = (state, offset, value) => { for (let index = 0; index < 4; index += 1) state[offset + index] = (value >>> (index * 8)) & 0xff; };
+// 명령 표의 32바이트 슬롯에서 NUL 앞까지의 이름을 읽는다.
 const nameOf = (state, slot) => { let text = ''; for (let at = slot * 32; state[at]; at += 1) text += String.fromCharCode(state[at]); return text; };
+// 인자 배열을 NUL 앞까지의 문자열로 바꾼다.
 const argText = (argument) => { let text = ''; for (const value of argument) { if (!value) break; text += String.fromCharCode(value); } return text; };
 
 test('copyDotCommandName: count 바이트를 순방향으로 복사하다 NUL 을 만나면 0 으로 채우고, 목적/원본 물리 범위를 넘으면 RangeError 다', () => {
@@ -60,7 +65,9 @@ function dispatchRig(results = {}) {
     const hooks = { invoke: (callback, argument) => { log.push(['invoke', callback.toString(16), argText(argument), argument.length]); return results[callback] ?? 0; }, error: (name, code) => log.push(['error', name, code]) };
     return { globals, log, hooks, table: globals.bytes(), state: globals.dispatchState() };
 }
+// 문자열을 바이트 입력으로 바꿔 점 명령을 분배한다.
 const run = (r, text) => dispatchCall(r, bytes(text));
+// 장면의 명령 표와 상태, 훅으로 점 명령 분배를 호출한다.
 const dispatchCall = (r, input) => dispatchDotCommand(r.table, r.state, input, r.hooks);
 
 test('dispatch: 빈 입력은 호출 없이 1 이고 세미콜론으로 이어진 명령을 차례로(앞 공백 포함 인자·NUL 포함 길이로) 분배하며 이름은 ASCII 대소문자를 무시한다', () => {
@@ -126,9 +133,12 @@ test('경계(전역): 비영 바이트는 PE 정적 이미지의 열 바이트�
 
 test('경계(분배): 이름 비교는 A/Z 를 접고 @/[ 는 접지 않으며 모든 글자를 비교하고, 검색 실패는 separatorOffset 을 -1 로 남기며 선행 공백 1/3칸도 건너뛴다', () => {
     const r = dispatchRig(); r.globals.register(bytes('Alpha'), 0x3331, 1); r.globals.register(bytes('Zeta'), 0x3332, 1); r.globals.register(bytes('[x'), 0x3333, 1); r.globals.register(bytes('@y'), 0x3334, 1);
+    // 대소문자와 기호 이름 입력이 각각 올바른 콜백으로 가는지 확인한다.
     for (const [input, callback] of [['.alpha', '3331'], ['.ALPHA', '3331'], ['.zeta', '3332'], ['.ZETA', '3332'], ['.[x', '3333'], ['.@y', '3334']]) { r.log.length = 0; run(r, input); assert.equal(r.log[0][1], callback, input); }
+    // 등록 이름과 한 글자라도 다른 입력은 기본 콜백으로 가는지 확인한다.
     for (const input of ['.{x', '.`y', '.xelp', '.hxlp', '.helq', '.hel']) { r.log.length = 0; run(r, input); assert.equal(r.log[0][1], '42f1e0', input); }
     run(r, '.help$x'); assert.equal(r.state.separatorOffset, -1); run(r, 'nothing'); assert.equal(r.state.separatorOffset, -1);
+    // 선행 공백과 탭이 있어도 help 명령이 실행되는지 확인한다.
     for (const input of [' .help', '   .help', '\t.help']) { r.log.length = 0; run(r, input); assert.equal(r.log[0][1], '1111', JSON.stringify(input)); }
 });
 

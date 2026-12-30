@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <span>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpShadeMaps 형식이 있다.
 namespace netstorm::client {
 // 0043c010/CD 00496530의 두 RGB 명암 표다. 소스 팔레트 번호를 목표 팔레트 번호로 변환한다.
 struct GumpShadeMaps {

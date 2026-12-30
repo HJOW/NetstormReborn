@@ -10,7 +10,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAssetPostPop 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: PostPopTable.
 namespace {
 template<class F> F AssetNeed(const F& function) { if (!function) throw std::logic_error("자산 후처리의 선택된 실제 장치 미연결");return function; } // 도달한 장치만 요구하며 콜백 중 callable의 수명을 유지한다.
 std::span<std::uint8_t> AssetSlot(SidPool& pool,Sid sid) { const auto raw=pool.Slot(sid);return {const_cast<std::uint8_t*>(raw.data()),raw.size()}; } // 현재 free/contained와 무관하게 원문의 같은 물리 슬롯을 쓰며 SID 범위는 Slot이 확인한다.
@@ -81,6 +83,7 @@ void AppendUniqueAssetList(SquidPostPopList& list,Sid sid) {
 }
 // CRT ftol의 유한 signed64 범위에서 low DWORD를 반환한다.
 std::uint32_t NativeTruncate(float value) { const double wide=value;return !std::isfinite(wide) || wide<-9223372036854775808.0 || wide>=9223372036854775808.0 ? 0U:static_cast<std::uint32_t>(static_cast<std::int64_t>(wide)); } //원문_ftol의signed64와indefinite하위DWORD를보존하며typed의예외를바꾸지않는다.
+// float를 0 방향으로 절삭해 하위 32비트를 돌려준다. 정수 범위를 벗어나면 예외를 던진다.
 std::uint32_t Truncate(float value) {
     const auto wide=static_cast<double>(value);
     if (!std::isfinite(wide) || wide<-9223372036854775808.0 || wide>=9223372036854775808.0)

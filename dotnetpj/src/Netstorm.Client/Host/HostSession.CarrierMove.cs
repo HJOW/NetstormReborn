@@ -1,5 +1,6 @@
 // 고정 0x40 운반체 이동 수신을 같은 실제 풀/TYPE/fort에 연결한다.
 using Netstorm.Core.Original;
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 0x40 장치 수명이다. 2026-12-02 H-1f1b21b2에서 추가됐다.

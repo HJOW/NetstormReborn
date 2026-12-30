@@ -42,6 +42,7 @@ function replay({ initialEditor = 1, known = 1, owner = 1, spBits = 0, seed = 0x
     let editor = initialEditor, localOwner = 1, otherSelected = false, randomIndex = 0; // 원본 callback이 바꾸는 현재 전역이다.
     const currentHandle = () => otherSelected ? other : handle;
     const globals = { subscriber: 123, coreActive: 0x12345678, coreSeed: seed, handle: currentHandle, editor: () => editor, playerKnown: () => known, localOwner: () => localOwner, templateOwner: () => owner };
+    // 호출 이름을 기록하고, mutation 값에 따라 특정 호출 시점에 현재 선택·편집·소유자 값을 바꾼다.
     const event = (name) => {
         trace.push(name); const key = name.split(':')[0], count = (counts.get(key) ?? 0) + 1; counts.set(key, count);
         if (mutation === 1 && key === 'translate') otherSelected = true;

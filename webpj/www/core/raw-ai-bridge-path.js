@@ -42,6 +42,7 @@ function floatBits(value) {
     view.setFloat32(0, value, true);
     return view.getUint32(0, true);
 }
+// 32비트 비트 패턴을 단정도 float 값으로 바꿔 돌려준다.
 function bitsFloat(bits) {
     const view = new DataView(new ArrayBuffer(4));
     view.setUint32(0, bits >>> 0, true);
@@ -56,10 +57,15 @@ function need(hook) {
 
 // 다리 경로 단계 처리기이다. 생성자에서는 탐색/게임 장치 효과를 실행하지 않는다. (2026-11-09 WB04-E177)
 export class RawAiBridgePath {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 다리 경로의 다음 칸과 배치 가능 여부를 찾는 내용물 탐색기이다.
     #finder;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // PATCH 풀과 현재 원본 저장소/전역 조회기를 빌린다. (2026-11-09 WB04-E177)
@@ -67,6 +73,7 @@ export class RawAiBridgePath {
         if (!memory || typeof memory.bytes !== 'function') throw new TypeError('AI 다리 경로 본체 소유자 누락');
         if (pool?.edition !== 'patch1078') throw new TypeError('AI 다리 경로 PATCH 풀 누락');
         if (!finder) throw new TypeError('AI 다리 경로 내용물 권한 상태 누락');
+        // 다리 경로가 읽는 시각·지도 한계·표식 TYPE 조회기가 모두 있는지 확인한다.
         for (const name of ['now', 'mapLimit', 'bridgeType', 'logKind', 'startMarker', 'endMarker', 'targetMarker']) {
             if (typeof globals?.[name] !== 'function') throw new TypeError(`AI 다리 경로 현재 전역 조회기 누락: ${name}`);
         }

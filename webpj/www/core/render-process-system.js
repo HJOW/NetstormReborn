@@ -36,9 +36,13 @@ export function renderProcessRemovalBounds(fields, cameraX, cameraY) {
 
 // 효과별 콜백의 조회 수명을 원본 단일 표시 목록과 수집기에 연결하는 공통 표시 저장소이다. (2026-11-09 WB04-E192)
 export class RenderProcessSystem {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 프로세스를 부착하고 삭제하는 Host이다.
     #host;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 연소 표시를 등록하는 표시 목록 저장소이다.
     #registry;
     // 비영 토큰 → { fields, attach, draw, ready } 이다(객체 수명은 호출자가 유지).
     #bindings = new Map();
@@ -91,6 +95,7 @@ export class RenderProcessSystem {
 
     // 출력 중 신규 등록으로 목록이 확장될 수 있으므로 매 차례 현재 슬롯을 다시 읽는다(종류별 분리 없는 하나의 원본 순서). (2026-11-09 WB04-E192)
     draw() {
+        // 등록된 표시 토큰을 슬롯 순서대로 하나씩 출력한다.
         for (let slot = 0; slot < this.#registry.slots.length; slot += 1) this.drawToken(this.#registry.slots[slot]);
     }
 
@@ -125,6 +130,8 @@ export class RenderProcessSystem {
 
     // 효과가 같은 월드·Host·좌표 배율을 쓰는지 검증할 참조이다. (2026-11-09 WB04-E192)
     get pool() { return this.#pool; }
+    // 효과가 쓰는 Host 참조를 돌려준다.
     get host() { return this.#host; }
+    // 표시 상태(state) 참조를 돌려준다.
     get state() { return this.#state; }
 }

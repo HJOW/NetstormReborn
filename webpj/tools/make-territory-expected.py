@@ -49,6 +49,7 @@ def describe(name, data, catalog, patterns):
     side_of = {}    # (x, y) → 방향 글자
     # 레코드를 번호순으로 놓는다. 나중에 놓은 영역이 겹친 청크를 차지한다.
     if len(territory) >= TERRITORY_COUNT * RECORD_BYTES:
+        # 영역 번호순으로 레코드를 읽어 유효한 영역을 배치한다.
         for index in range(TERRITORY_COUNT):
             shape_byte, flags, position = territory[index * RECORD_BYTES:index * RECORD_BYTES + 3]
             if not (flags & 1) or (flags & 2):
@@ -68,8 +69,10 @@ def describe(name, data, catalog, patterns):
     # Chaff: 청크 i 는 월드 청크 (i % 16, i ÷ 16) 이다.
     chaff = named.get("Chaff", b"")
     if len(chaff) > 1:
+        # Chaff 청크를 순서대로 돌며 청크 번호로 월드 위치를 구한다.
         for index, chunk in enumerate(fortpy.read_chunks(chaff, conv, catalog)[1]):
             cx, cy = index % MAP_SIDE, index // MAP_SIDE
+            # 청크의 오브젝트를 월드 좌표와 타입 이름 문자열로 넣는다.
             for obj in chunk:
                 objects.append("%d,%d|%s" % (cx * CELLS + obj.cell[0], cy * CELLS + obj.cell[1], obj.type_name))
     # 영역마다 한 줄: 레코드 값, 저장된 청크 레코드 수, 놓인 청크(y 바깥, x 안쪽).
@@ -88,6 +91,7 @@ def describe(name, data, catalog, patterns):
             "".join("%d,%d%s;" % (x, y, side_of[(x, y)]) for x, y in chunks)))
         # 저장된 청크 레코드 k 는 놓인 k 번째 청크의 것이다.
         for (cx, cy), chunk in zip(chunks, stored):
+            # 저장된 청크의 오브젝트를 놓인 청크 좌표 기준으로 넣는다.
             for obj in chunk:
                 objects.append("%d,%d|%s" % (cx * CELLS + obj.cell[0], cy * CELLS + obj.cell[1], obj.type_name))
     digest = hashlib.sha256(("\n".join(objects) + "\n").encode("ascii")).hexdigest()

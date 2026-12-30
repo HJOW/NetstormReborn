@@ -17,13 +17,18 @@ import { RawCarrierMining } from '../www/core/raw-carrier-mining.js';
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E14)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 플라이어 삭제 전처리의 원본 관측 행이다.
 const flyerRows = fixture('flyer-predestroy-x86.tsv');
+// 펜스 타입 부모의 원본 관측 행이다.
 const fenceRows = fixture('fence-type-parent-x86.tsv');
+// 사제 희생 요청의 원본 관측 행이다.
 const priestRows = fixture('priest-sacrifice-request-x86.tsv');
+// 캐리어 채취 통지의 원본 관측 행이다.
 const miningRows = fixture('carrier-mining-x86.tsv');
 
 // 입력 DWORD 를 32비트로 감아 읽고 바이트를 소문자 hex 로 표시한다. (2026-11-08 WB04-E14)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 바이트 배열을 소문자 16진 문자열로 바꾼다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 대상 주소를 DWORD 로 읽지 않고 현재 WORD 만 가상 삭제한 뒤 같은 flags 로 하위를 호출한다.
@@ -31,6 +36,7 @@ test('플라이어 삭제 전처리: 원본10.78 96행(WORD 대상·재진입·�
     const pool = new SidPool(32768, { server: false });
     const ids = [50, 60, 61, 32767];
     let count = 0;
+    // 플라이어 삭제 관측 행마다 대상·flags·변이 입력을 재생한다.
     for (const row of flyerRows) {
         assert.equal(row.length, 5);
         const child = number(row[0]) & 0xffff;
@@ -72,6 +78,7 @@ test('플라이어 삭제 전처리: 원본10.78 96행(WORD 대상·재진입·�
 // 두 부모의 정상 반환/진단 중단과 복귀 뒤 raw/전역 변경을 432행 전체와 비교한다.
 test('펜스 타입 부모: 원본10.78 432행(진단·복귀 뒤 raw/전역 재판정)', { skip: !fenceRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 펜스 타입 관측 432행의 진단과 재판정을 대조한다.
     for (const row of fenceRows) {
         assert.equal(row.length, 6);
         const input = row[0].split(',').map(number);
@@ -139,6 +146,7 @@ test('펜스 타입 부모: 선택된 경계와 DWORD 타입 폭', () => {
 test('사제 희생 요청: 원본10.78 128행(호출 순서·현재 owner 재독·반환)', { skip: !priestRows && '원본 fixture 없음' }, () => {
     const pool = new SidPool(24000, { server: true });
     let count = 0;
+    // 사제 희생 요청 관측 행을 하나씩 재생해 대조한다.
     for (const row of priestRows) {
         assert.equal(row.length, 6);
         const values = row[0].split(',').map(number);
@@ -179,6 +187,7 @@ test('사제 희생 요청: 원본10.78 128행(호출 순서·현재 owner 재�
 test('캐리어 채취 통지: 원본10.78 864행(6 BYTE 작성·송신 전후 같은 버퍼·현재 지면)', { skip: !miningRows && '원본 fixture 없음' }, () => {
     const pool = new SidPool(24000);
     let count = 0;
+    // 캐리어 채취 관측 행을 하나씩 재생해 대조한다.
     for (const row of miningRows) {
         assert.equal(row.length, 7);
         const c = row[0].split(',').map(number);

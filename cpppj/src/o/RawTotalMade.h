@@ -2,6 +2,7 @@
 #pragma once
 #include "o/SquidPostPop.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TotalMadeAssertion, RawTotalMade 형식이 있다.
 namespace netstorm::o {
 //004c2450/CD0040ba90의 같은 세 표 앞255DWORD만 local/누적/global 순서로 지운다. TYPE/허용 표/장부 목록/마지막 칸은 쓰지 않는다.
 void ResetTotalMadeCounts(RawTotalMadeStorage& storage);

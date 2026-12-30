@@ -22,16 +22,20 @@ import zlib
 class McpClient:
     """한 줄 한 메시지 stdio MCP 클라이언트다."""
 
+    # 서버 프로세스를 띄우고 stderr를 비우는 스레드를 시작한다.
     def __init__(self, command, env):
         self.process = subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env)
         self.next_id = 1
         self.stderr_lines = []
         threading.Thread(target=self._drain_stderr, daemon=True).start()
 
+    # 서버의 stderr를 계속 읽어 줄 단위로 모아 둔다.
     def _drain_stderr(self):
+        # 서버가 끝날 때까지 stderr 줄을 읽는다.
         for line in self.process.stderr:
             self.stderr_lines.append(line.decode("utf-8", "replace").rstrip())
 
+    # 번호를 붙인 JSON-RPC 요청을 보내고 응답을 돌려준다.
     def request(self, method, params=None):
         message = {"jsonrpc": "2.0", "id": self.next_id, "method": method}
         if params is not None:
@@ -46,6 +50,7 @@ class McpClient:
         assert reply.get("id") == message["id"], reply
         return reply
 
+    # 응답이 없는 JSON-RPC 알림을 서버에 보낸다.
     def notify(self, method, params=None):
         message = {"jsonrpc": "2.0", "method": method}
         if params is not None:
@@ -53,6 +58,7 @@ class McpClient:
         self.process.stdin.write((json.dumps(message) + "\n").encode("utf-8"))
         self.process.stdin.flush()
 
+    # MCP 도구를 호출하고 결과 객체를 돌려준다.
     def call(self, tool, **arguments):
         reply = self.request("tools/call", {"name": tool, "arguments": arguments})
         assert "result" in reply, reply
@@ -63,6 +69,7 @@ def decode_png_size(data):
     """PNG 머리와 모든 청크 CRC를 검사하고 (폭, 높이, 색 종류)를 돌려준다."""
     assert data[:8] == b"\x89PNG\r\n\x1a\n", "PNG 서명 오류"
     at, size, idat = 8, None, b""
+    # PNG 청크를 차례로 읽으며 CRC를 확인한다.
     while at < len(data):
         length, kind = struct.unpack(">I4s", data[at:at + 8])
         body = data[at + 8:at + 8 + length]
@@ -80,6 +87,7 @@ def decode_png_size(data):
     return width, height, color
 
 
+# 인자로 받은 실행 파일과 게임 폴더로 녹화 스모크 검사를 실행한다.
 def main():
     if len(sys.argv) < 3:
         print(__doc__)

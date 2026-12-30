@@ -94,6 +94,7 @@ public sealed class DestroyCreateAtTests
             using JsonDocument document = JsonDocument.Parse(row[0]); JsonElement input = document.RootElement;
             uint bossMode = input[1].GetUInt32(), hp = input[2].GetUInt32(), terrain = input[3].GetUInt32(), mutation = input[4].GetUInt32(), nullObject = input[5].GetUInt32(), maximum = 0;
             bool boss = bossMode == 1; byte[] raw = new byte[50]; raw.AsSpan().Fill(0xcd); var trace = new List<string>(); string outcome = "ok";
+            // 객체 바이트의 지정 오프셋에 DWORD를 쓴다.
             void Word(int offset, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(raw.AsSpan(offset), value);
             try
             {
@@ -156,6 +157,7 @@ public sealed class DestroyCreateAtTests
         for (int index = 0; index < 16; index++)
         {
             int side = reverse ? 15 - index : index;
+            // 방향에 따라 1~3개의 프레임 코드를 추가한다.
             for (int number = 0; number < 1 + side % 3; number++) codes.Add(new((byte)('A' + side), (byte)'A', (byte)number, 0));
         }
 

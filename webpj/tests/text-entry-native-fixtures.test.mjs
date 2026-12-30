@@ -23,12 +23,14 @@ const editNumber = (text) => Number(BigInt.asUintN(32, BigInt(text)));
 
 // 한 입력 행의 현재 상태·메모리·장치·관측 기록이다. 기대 관측으로 장치를 만들지 않는다.
 class EditScene {
+    // 관측 표의 입력 한 행에서 버퍼 상태·메모리·장치 응답을 복원한다.
     constructor(row) {
         this.state = new TextEntryBufferState(); this.blocks = new Map(); this.calls = new Map(); this.trace = ''; this.clipboardOutput = new Uint8Array(0);
         this.text = Uint8Array.from([...unhex(row[5]), 0]); this.excluded = Uint8Array.from([...unhex(row[6]), 0]); this.clipboardInput = unhex(row[7]);
         this.fill = editNumber(row[10]) & 0xff; this.output = new Uint8Array(2048).fill(0x6d); this.selection = Int32Array.of(0x11223344, 0x55667788);
         const fields = row[2].split(':'); assert.equal(fields.length, 10);
         this.setFields(fields.map(editNumber));
+        // 입력에 적힌 메모리 블록 네 필드를 읽어 블록 표에 등록한다.
         if (row[3] !== '-') for (const item of row[3].split(';')) { const parts = item.split(':'); assert.equal(parts.length, 4); this.blocks.set(editNumber(parts[0]), { nominal: editNumber(parts[1]), live: editNumber(parts[2]), bytes: unhex(parts[3]) }); }
         this.nextBlock = this.blocks.size;
         this.failures = new Set(row[8] === '-' ? [] : row[8].split(','));
@@ -98,6 +100,7 @@ test('TextEntryBuffer 원본 10.78 570행: 13개 진입의 현재 10DWORD·할�
     const table = fs.readFileSync(new URL('../../cpppj/tests/fixtures/text-entry-buffer-x86.tsv', import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('name\t')).map((line) => line.split('\t'));
     assert.equal(table.length, 570);
     const failures = []; let stopped = 0;
+    // 관측 표의 모든 행을 재생해 원본 결과와 다른 행을 모은다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, ROW_COLUMNS, `행 ${index}`);
         const scene = new EditScene(row); const args = row[4] === '-' ? [] : row[4].split(':').map(editNumber);

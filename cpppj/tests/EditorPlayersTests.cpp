@@ -10,6 +10,7 @@
 #include <vector>
 using namespace netstorm::o;
 
+// 이 파일 안에서만 쓰는 도우미다: EditorStop, EditorDevices.
 namespace {
 constexpr std::size_t kEditorPlayerBytes=9*180; //두현재Player표각각의실제전체물리범위다.
 // fixture의마지막빈필드까지보존한다.

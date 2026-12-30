@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawObjectMenu 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Required.
 namespace {
 // 미연결 실제 효과를 빈 메뉴나 성공으로 바꾸지 않는다.
 template<class Function> const Function& Required(const Function& function) {

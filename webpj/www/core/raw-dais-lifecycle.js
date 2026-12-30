@@ -73,6 +73,7 @@ export class DaisLifecycleState {
     // 현재 게임 시각이다(실제 장기 상자가 있으면 그 값을 읽고 쓴다).
     get gameTime() { return this.#sharedGameTime ? Number(this.#sharedGameTime.value) : this.#gameTime; }
 
+    // 게임 시각을 공유 상자가 있으면 거기에, 없으면 지역 값에 저장한다.
     set gameTime(value) {
         if (this.#sharedGameTime) this.#sharedGameTime.value = Number(value);
         else this.#gameTime = Number(value);

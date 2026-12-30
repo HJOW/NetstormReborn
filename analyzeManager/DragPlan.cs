@@ -1,3 +1,4 @@
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 DragStep, DragPlan 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>드래그 중 커서가 가야 할 한 지점과, 그 지점으로 가기 전에 기다릴 시간.</summary>

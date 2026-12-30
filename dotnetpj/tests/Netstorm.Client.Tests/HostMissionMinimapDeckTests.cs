@@ -6,6 +6,7 @@ using Netstorm.Client.Gump;
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostMissionMinimapDeckTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>미니맵의 실제 HUD 왼쪽 아래 부착·지형 갱신·그리기를 같은 트리에서 대조한다.</summary>

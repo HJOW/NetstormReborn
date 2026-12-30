@@ -14,6 +14,7 @@ import threading
 
 from mcp_cpp_smoke import McpClient
 
+# 저장소 최상위 폴더 경로이다.
 ROOT = Path(__file__).resolve().parents[1]
 # 미션 시작 안내만 닫는 단추다. 승패나 다음 미션 단추는 고르지 않는다.
 SAFE_BUTTONS = ('MORE', 'More', 'OK', 'Ok', 'ok', 'Play Mission')
@@ -42,6 +43,7 @@ def main():
     def rows():
         """현재 보고의 행을 이름별로 모은다."""
         result = {}
+        # 보고 텍스트의 줄을 탭으로 나눠 첫 열 이름별로 쌓는다.
         for line in call('netstorm_report')['content'][0]['text'].splitlines():
             fields = line.split('\t'); result.setdefault(fields[0], []).append(fields[1:])
         return result
@@ -53,6 +55,7 @@ def main():
     def units():
         """보이는 유닛 카드를 {번호: 흐림 여부}로 돌려준다."""
         result = {}
+        # 메뉴 항목 중 보이는 유닛 생산 명령만 골라 흐림 여부를 합친다.
         for _, _, flags, command, parameter, visible, *_ in rows().get('raw_menu_item', []):
             if visible == '1' and int(command) == 0x02000017 and 0 < int(parameter) < 256:
                 result[int(parameter)] = result.get(int(parameter), False) or bool(int(flags) & 0x200)

@@ -6,7 +6,9 @@
 #include <string>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GameMenuActions 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Required, Read.
 namespace {
 // 이번에분리한실제원문명령만조회하며MenuJustClosed는부모Gump에남긴다.
 constexpr std::array<GameMenuActionCommand,12> kActions{GameMenuActionCommand::QuitApp,GameMenuActionCommand::RequestQuitApp,

@@ -3,14 +3,18 @@
 //       주소 응답은 pack.directory(검증 전에는 null)를 resolveRequestFile 의 enhanced 폴더로 넘긴다.
 // 사용 여부(options.cfg 의 enhancedAssets)는 다른 화면 설정과 함께 display-ipc.js 가 맡는다. (2026-12-25 E3015 EL-14-02·03 에서 추가)
 'use strict';
+// 기록 파일을 읽고 쓰는 Node 파일 시스템 모듈이다.
 const fs = require('node:fs');
+// 경로 처리를 위한 Node 모듈이다.
 const path = require('node:path');
+// 향상 에셋 묶음의 manifest를 검증하는 함수이다.
 const { verifyEnhancedPack } = require('./enhanced-pack-verify.js');
 
 // 묶음 폴더 하나의 검증 결과를 앱 수명 동안 보유한다. (2026-12-25 E3015)
 class EnhancedPack {
     // 묶음·게임 자료 폴더, 실패 기록 함수, 마지막 검증 결과다.
     #directory; #data; #record; #result = null;
+    // 묶음 폴더, 게임 자료 폴더, 실패 기록 함수를 보관한다.
     constructor({ directory, data, record = () => {} }) { this.#directory = directory; this.#data = data; this.#record = record; }
     // 검증을 통과했을 때만 폴더를 돌려준다. 주소 응답이 이 값을 매 요청 읽는다.
     get directory() { return this.#result?.usable ? this.#directory : null; }

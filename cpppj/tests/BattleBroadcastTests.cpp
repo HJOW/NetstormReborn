@@ -4,6 +4,7 @@
 #include <sstream>
 #include <filesystem>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CheckBroadcast.
 namespace {
 // 원본 가상 송신은 명시 관찰 경계이며 같은 packet 인자와 후보 순서를 기록한다.
 void CheckBroadcast(OriginalEdition edition) {

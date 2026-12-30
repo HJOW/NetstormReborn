@@ -1,4 +1,4 @@
-// State 정리의 Native 주소를 같은 Client 장기 전역에 연결한다. 미이식 주소는 명시적으로 거부한다.
+// State 정리의 Native 주소를 같은 Client 장기 전역에 연결한다. 연결하지 않은 주소는 명시적으로 거부한다.
 // 사용: bindClientStateWorldGlobals({ gameplay, local, activity, storage, currentStorage }).read32(address) / write32(address, value).
 
 // 원문 bool 필드는 임의 DWORD를 0/1로 조용히 바꾸지 않는다.
@@ -72,7 +72,7 @@ export function bindClientStateWorldGlobals(context) {
     // 22칸 프레임 표의 정렬된 원문 주소만 인덱스로 변환한다.
     const frameIndex = (address) => address >= 0x5c84e8 && address < 0x5c8540 && (address - 0x5c84e8) % 4 === 0 ? (address - 0x5c84e8) / 4 : -1;
     return {
-        // 알려진 주소만 읽고 인접 표나 아직 이식하지 않은 소유자는 읽지 않는다.
+        // 알려진 주소만 읽고 인접 표나 연결하지 않은 소유자는 읽지 않는다.
         read32(address) {
             const frame = frameIndex(address); if (frame >= 0) return activity.frames()[frame] >>> 0;
             if (boxes.has(address)) return boxes.get(address)().value >>> 0;

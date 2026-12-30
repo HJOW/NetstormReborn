@@ -1,6 +1,7 @@
 using Netstorm.Core.Simulation;
 using Netstorm.Assets;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 PlacementCheck, BattleMap 형식이 있다.
 namespace Netstorm.Core.Rules;
 
 /// <summary>배치 판정 결과.</summary>

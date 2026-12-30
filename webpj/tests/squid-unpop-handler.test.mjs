@@ -70,6 +70,7 @@ function guardScene() {
     const initial = pool.bytes();
     const originalSpots = spots.slice();
     const stride = pool.layout.stride;
+    // 모든 슬롯·해시·spot 지도를 초기 상태로 되돌리는 함수이다.
     const reset = () => {
         // 모든 물리 슬롯을 초기 바이트로 되돌린다.
         for (let index = 0; index < pool.capacity; index += 1) pool.physical(index).set(initial.subarray(index * stride, (index + 1) * stride));

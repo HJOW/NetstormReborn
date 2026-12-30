@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 VideoSegment, YouTubeVideo 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>영상 안에서 게임 화면이 아닌 구간 하나 (업로더 챕터·SponsorBlock 등).</summary>

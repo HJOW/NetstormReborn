@@ -30,6 +30,7 @@ function scene(t,mode) {
     const hooks={log:mode===11?null:(level,text)=>{events.push('log\t'+level+'\t'+hex(Buffer.from(text)));if(text==='Incoming remote command connection\n')incoming++;},assertion:mode===12?null:(expression,file,line)=>events.push('assert\t'+line+'\t'+hex(Buffer.from(expression))+'\t'+hex(Buffer.from(file)))};server=new RootRemoteCommandServer(factory,hooks);
     // 각 callback은 현재 실제 세션 주소와 전체 행을 관찰하며 교체 뒤에도 이전 함수가 복귀한다.
     const event=(name,kind,session,line)=>{let index=0;while(index<4&&server.session(index)!==session)index++;events.push(name+kind+':'+index+':'+hex(line));if(kind===EVENT.Started)session.print('hi>');return !(mode===4&&kind===EVENT.Started)&&!(mode===6&&kind===EVENT.Line);},b=(...args)=>event('B',...args),a=(kind,session,line)=>{if(kind===EVENT.Started&&mode===5)server.handler(b);return event('A',kind,session,line);};server.handler(a);
+    // 종료 때 원격 서버와 모든 소켓을 반납하고 닫힘을 기다리도록 예약한다.
     t.after(async()=>{await server.dispose();for(const device of devices)device.close();await Promise.all(devices.map((device)=>device.waitClosed()));});
     // 첫 현재 빈칸에 실제 accepted 소유권이 게시될 때까지 원문 Poll을 순서대로 호출한다.
     const connect=async()=>{const listener=listeners.at(-1),address=listener.localAddress(),peer=new RootSocketDevice(),wanted=incoming+1;devices.push(peer);peers.push(peer);assert.equal(await peer.connectStream(new RootAddressCodec().parse('tcp,127.0.0.1:'+((address[2]<<8)|address[3])+',c')),true);await until(async()=>{await server.poll();return incoming>=wanted;});};

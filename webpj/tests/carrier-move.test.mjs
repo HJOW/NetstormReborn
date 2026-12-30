@@ -22,7 +22,9 @@ function throws(action) {
     return false;
 }
 
+// 바이트 배열을 16진 문자열로 바꿔 돌려준다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 실수를 float32 비트 패턴으로 바꾼다.
 const bits = (value) => floatToBits(value);
 
 // 큰 외부 하위의 명시 입력/변경만 재생하고 제품이 분기·패킷·현재 읽기를 수행하는 장면이다. (2026-11-08 WB04-E99)

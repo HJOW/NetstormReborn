@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using System.IO.Compression;
 using System.Text;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 PortableImage 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>
@@ -163,6 +164,7 @@ public static class PortableImage
                 // 점 하나를 scale × scale 사각형으로 칠한다
                 for (int dy = 0; dy < scale; dy++)
                 {
+                    // 글자 픽셀 하나를 배율 크기의 사각형으로 가로 방향으로 채우며 화면 밖은 건너뛴다.
                     for (int dx = 0; dx < scale; dx++)
                     {
                         int tx = px + dx;

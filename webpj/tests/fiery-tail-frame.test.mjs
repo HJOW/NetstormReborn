@@ -19,11 +19,13 @@ const decode = (text) => (text === '-' ? new Uint8Array(0) : Uint8Array.from(tex
 
 // 비정렬 리틀엔디언 DWORD 와 float/double 입력 비트를 계산 없이 읽는다. (2026-11-09 WB04-E187)
 const get = (bytes, offset) => (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
+// 지정 위치의 DWORD 비트를 float32 실수로 읽는다.
 function float(bytes, offset) {
     const view = new DataView(new ArrayBuffer(4));
     view.setUint32(0, get(bytes, offset), true);
     return view.getFloat32(0, true);
 }
+// 지정 위치의 8바이트를 배정도 실수로 읽는다.
 function double(bytes, offset) {
     const view = new DataView(new ArrayBuffer(8));
     view.setUint32(0, get(bytes, offset), true);
@@ -37,9 +39,12 @@ const floatBits = (value) => {
     view.setFloat32(0, value, true);
     return view.getUint32(0, true);
 };
+// 값을 little endian 4바이트로 배열 끝에 덧붙인다.
 function append(bytes, value) {
+    // 낮은 바이트부터 4바이트를 차례로 덧붙인다.
     for (let index = 0; index < 4; index += 1) bytes.push((value >>> (index * 8)) & 0xff);
 }
+// 배정도 실수를 8바이트로 배열 끝에 덧붙인다.
 function appendDouble(bytes, value) {
     const view = new DataView(new ArrayBuffer(8));
     view.setFloat64(0, value, true);
@@ -51,6 +56,7 @@ function appendDouble(bytes, value) {
 function fieldBytes(fields) {
     const bytes = [];
     const rect = fields.registration;
+    // 등록 사각형의 네 좌표를 float 비트로 바꿔 차례로 이어 붙인다.
     for (const value of [rect.left, rect.top, rect.right, rect.bottom]) append(bytes, floatBits(value));
     append(bytes, fields.particles.length);
     append(bytes, fields.total >>> 0);
@@ -69,6 +75,7 @@ function fieldBytes(fields) {
 // 용량 전체 입자(사용 꼬리 밖의 active 입자와 쓰지 않는 필드 포함)를 실제 24바이트 순서로 직렬화한다. (2026-11-09 WB04-E187)
 function particleBytes(particles) {
     const bytes = [];
+    // 입자마다 위치와 속도 등의 값을 원본 배치 순서의 바이트로 직렬화한다.
     for (const p of particles) {
         append(bytes, floatBits(p.x));
         append(bytes, floatBits(p.y));
@@ -83,6 +90,7 @@ function particleBytes(particles) {
 // 두 바이트 배열의 첫 불일치를 행/필드와 함께 보고한다. (2026-11-09 WB04-E187)
 function compare(actual, expected, row, field) {
     assert.equal(actual.length, expected.length, `불꽃 꼬리 프레임 행 ${row} ${field} 폭`);
+    // 바이트를 하나씩 비교해 다른 위치를 행과 필드 이름으로 알린다.
     for (let index = 0; index < actual.length; index += 1) assert.equal(actual[index], expected[index], `불꽃 꼬리 프레임 행 ${row} ${field} 바이트 ${index}`);
 }
 
@@ -137,6 +145,7 @@ test('불꽃 꼬리 프레임/출력: 기본 027f 65입력의 최초 10입자·�
         const state = { now: double(globals, 0), pixelScaleX: float(globals, 8), pixelScaleY: float(globals, 12), rate: float(globals, 16), cameraX: float(globals, 20), cameraY: float(globals, 24), diagnostic: get(globals, 36) | 0 };
         // 조회 가능한 인접 DWORD 도 원본 입력에서만 공급한다.
         const readable = [];
+        // 색 표의 둘째 DWORD부터를 인접 메모리 읽기용 값 목록으로 모은다.
         for (let offset = 4; offset < colors.length; offset += 4) readable.push(get(colors, offset));
         const palette = { count: get(colors, 0) | 0, readable };
         const random = new GameRandom(Number(row[7]));
@@ -152,6 +161,7 @@ test('불꽃 꼬리 프레임/출력: 기본 027f 65입력의 최초 10입자·�
         compare(particleBytes(fields.particles), decode(row[9]), current, '용량 전체 입자');
         // 진단 분기가 바꿀 수 있는 색수만 현재 값으로 직렬화한다.
         const paletteAfter = Uint8Array.from(colors);
+        // 실행 뒤의 색 개수를 색 표 앞 4바이트에 리틀엔디언으로 반영한다.
         for (let index = 0; index < 4; index += 1) paletteAfter[index] = (palette.count >>> (index * 8)) & 0xff;
         compare(paletteAfter, decode(row[10]), current, '색 표');
         assert.equal(random.state, Number(row[11]), `불꽃 꼬리 프레임 행 ${current} 난수`);
@@ -184,6 +194,7 @@ test('불꽃 꼬리 선 색: 초기 수명이 색수 다음 DWORD 를 읽으며 
 
 test('불꽃 꼬리 프레임 생성자/입력: 경계 미연결·다른 판본·입자 수/부모 SID/head 오류를 상태 변경 전에 거부한다', () => {
     const pool = new SidPool(24000, { server: false });
+    // SID 풀에서 5~50번을 미리 할당해 검사할 슬롯 번호를 채운다.
     for (let sid = 5; sid <= 50; sid += 1) pool.allocate(2);
     const random = new GameRandom(1);
     const state = { now: 0, pixelScaleX: 16, pixelScaleY: 11, rate: 1, cameraX: 0, cameraY: 0, diagnostic: 0 };
@@ -191,6 +202,7 @@ test('불꽃 꼬리 프레임 생성자/입력: 경계 미연결·다른 판본�
     const hooks = { invalidate: () => {}, line: () => {} };
     assert.ok(throwsOf(() => new RawFieryTailFrame({}, random, state, palette, hooks)));
     assert.ok(throwsOf(() => new RawFieryTailFrame(pool, {}, state, palette, hooks)));
+    // 훅을 하나씩 빼고 생성자가 각각 예외를 내는지 확인한다.
     for (const name of Object.keys(hooks)) assert.ok(throwsOf(() => new RawFieryTailFrame(pool, random, state, palette, { ...hooks, [name]: undefined })));
     const frame = new RawFieryTailFrame(pool, random, state, palette, hooks);
     const fields = createFieryTailFrameFields();

@@ -16,6 +16,7 @@ const output = path.resolve(process.argv[2] || path.join(root, 'out', `productio
 // 캠페인 1-1 선택 시 시작·대기만 확인하고 시험 덱은 넣지 않는다.
 const campaign = process.argv.includes('--campaign-start');
 const report = { output, stages: [], errors: [], consoleErrors: [], requests: [] };
+// 검사 중 실행한 Electron 앱과 페이지의 참조다.
 let application, page;
 fs.mkdirSync(output, { recursive: true });
 
@@ -86,10 +87,12 @@ try {
     // 같은 실제 게임 시계가 5초 진행되는 동안 별도 승패 입력 없이 기다린다.
     const startSeconds = await page.evaluate(() => window.netstorm._gameClock.gameSeconds());
     await page.waitForFunction((start) => window.netstorm._gameClock.gameSeconds() >= start + 5, startSeconds, { timeout: 30000 });
+    // 다리 생산 칸에 지금 있는 조각의 슬롯 값을 읽으며, 비어 있으면 null이다.
     const bridgeSlot = await page.evaluate(() => { const app = window.netstorm, root = app._clientGump, token = root.node(app._campaignProduction.ui.node().bridge).child;
         return token ? app._campaignWorld.session().core().pool.slot(root.node(token).content)[23] : null; });
     if (bridgeSlot !== null) report.stages.push({ stage: 'NaturalBridgeTake', slot: bridgeSlot, ...(await takeAndReturn(bridgeSlot, 'bridge')) });
     else report.stages.push({ stage: 'NaturalBridgeEmpty' });
+    // 시험용 덱을 넣기 전의 자연 상태 덱을 읽어 단계 기록에 남긴다.
     const natural = await snapshot(); report.stages.push({ stage: 'NaturalDeck', ...natural });
     // 자연 항목이 있으면 시험 덱을 넣기 전에 실제 취득과 반납을 확인한다.
     if (natural.items.some((item) => item.stock > 0)) report.stages.push({ stage: 'NaturalTake', ...(await takeAndReturn(natural.items.find((item) => item.stock > 0).slot)) });
@@ -102,6 +105,7 @@ try {
             for (const type of [71, 72, 75, 76, 77, 78, 79, 111, 113, 114, 115, 116, 117, 118, 119, 120, 122, 128, 129, 131, 133, 135, 136, 137, 139, 140, 141, 142, 143, 145, 146, 147, 148, 149, 154, 156, 158, 168, 171, 172, 173, 175, 178, 179, 180, 181, 182, 183].slice(0, count)) deck.append(token, type, 1);
             app._campaignProduction.ui.handleHudMode(1); app._campaignProduction.ui.refresh(3);
         }, count);
+        // 덱 상태를 읽고 창 비율과 항목 수로 기대 열 수를 계산한다.
         const state = await snapshot(), originalColumns = Math.max(1, Math.ceil(state.baseWidth / state.baseHeight * Math.fround(Math.sqrt(Math.fround(count))))), columns = count > 24 ? Math.max(2, originalColumns) : originalColumns;
         assert.equal(state.items.length, count); assert.equal(state.cellWidth, Math.fround(state.width / columns));
         // 슬롯별 실제 위치가 선택한 열 수와 일치하는지 검사한다.

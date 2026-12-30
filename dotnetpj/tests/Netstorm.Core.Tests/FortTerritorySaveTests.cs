@@ -3,6 +3,7 @@ using System.Text;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortTerritorySaveTests, TerritoryStop, TerritoryDevices 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -65,6 +66,7 @@ public sealed class FortTerritorySaveTests
     /// <param name="bytes">바꿀 바이트다.</param>
     private static string Hex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder result = new();
         // 바이트당 두 자리를 기록한다
@@ -314,6 +316,7 @@ public sealed class FortTerritorySaveTests
             // 명시 후보표만 파싱한다
             if (row[12] != "-")
             {
+                // 행의 지역별 두 값 기록을 읽는다.
                 foreach (string record in Split(row[12], ';'))
                 {
                     List<string> fields = Split(record, ':');
@@ -326,6 +329,7 @@ public sealed class FortTerritorySaveTests
             // 기존 입력·순서 효과를 그대로 보관한다
             if (row[14] != "-")
             {
+                // 도중에 적용할 효과 기록을 읽어 둔다.
                 foreach (string record in Split(row[14], ';'))
                 {
                     Effects.Add([.. Split(record, '/')]);
@@ -417,6 +421,7 @@ public sealed class FortTerritorySaveTests
             // signed 입력을 원시 비트로 바꾸고 필드 사이의 padding·Temple은 0으로 둔다
             if (row[6] != "-")
             {
+                // 관측 행의 기록을 32바이트 간격의 레코드로 써 넣는다.
                 foreach (string record in Split(row[6], ';'))
                 {
                     List<string> fields = Split(record, ':');
@@ -461,6 +466,7 @@ public sealed class FortTerritorySaveTests
                 // 명시 난수 반환과 raw 효과만 공급한다
                 if (row[4] != "-")
                 {
+                    // 난수 호출 효과 기록을 차례로 처리한다.
                     foreach (string effect in Split(row[4], ';'))
                     {
                         List<string> fields = Split(effect, '/');
@@ -501,8 +507,7 @@ public sealed class FortTerritorySaveTests
 
     /// <summary>
     /// 같은 ChunkMap의 y·x 첫 일치와 signed 섬 바이트, seed의 장치 누락 때 부분 효과를 확인한다.
-    /// 저장소 수명 부분은 Client 저장소 검사에서 잇는다.
-    /// </summary>
+    /// 저장소 수명 부분은 Client 저장소 검사에서 다룬다.</summary>
     [Fact]
     public void MapRecordAndSeedBoundaries()
     {

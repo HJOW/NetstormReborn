@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <functional>
 #include <string_view> //현재Tell의동기문자열경계를빌린다.
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 BindCampaignUserInputServices 함수가 있다.
 namespace netstorm::client {
 class Client; //현재 게임 시계/정지/장치의 실제 소유자다.
 class GameWorld; //같은 Session과 UI 선택 저장소를 소유한다.

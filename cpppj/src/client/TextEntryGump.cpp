@@ -10,7 +10,9 @@
 #include <utility>
 #include <vector>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 TextEntryGump 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Add, Sub, Ftol 등.
 namespace {
 constexpr std::uint32_t kEntryVtable=0x508e10,kConsoleVtable=0x506a6c,kVisible=1,kVoid=8,kDead=0x10000; // 원본10.78의 표와 기본 Gump 비트다.
 constexpr std::uint32_t kCodeMask=0x03ffffff,kCommand=0x02000000,kRelease=0x80000000,kShift=0x20000000,kControl=0x10000000; // 원본 문자 입력 관문이다.

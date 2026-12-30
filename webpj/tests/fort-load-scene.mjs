@@ -11,8 +11,10 @@ export const F = Object.freeze(Object.fromEntries(['stored', 'type', 'position',
     'contents', 'frame', 'qa', 'qb', 'bridgeFrame', 'legacy', 'factory', 'chaffMode', 'slot'].map((name, index) => [name, index])));
 // 실제 원본 기록의50바이트 슬롯과 동일한 little endian 쓰기/float 비트 관측이다.
 export function put(raw, offset, value, width = 4) {
+    // 값의 하위 바이트부터 width 바이트를 raw 슬롯에 리틀엔디언으로 쓴다.
     for (let byte = 0; byte < width; byte += 1) raw[offset + byte] = (value >>> (byte * 8)) & 255;
 }
+// float 값의 32비트 패턴을 부호 없는 정수로 돌려준다.
 export function bits(value) { const data = Buffer.alloc(4); data.writeFloatLE(value); return data.readUInt32LE(); }
 
 // fixture 입력의 P/P, P/A, P/모든 변형, 없는 후보,256개 상한을 시험하는 프레임 표이다.

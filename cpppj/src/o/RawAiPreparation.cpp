@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiPreparation 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Need 등.
 namespace {
 constexpr std::uint32_t kPlayerSlots=9; // 원본 Player0~8의 물리 기록 수다.
 constexpr std::size_t kPlayerBytes=180; // 패치판 Player 한 기록의 실제 BYTE 수다.

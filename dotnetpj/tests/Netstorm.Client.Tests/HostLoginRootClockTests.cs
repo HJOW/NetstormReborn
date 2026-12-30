@@ -4,6 +4,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostLoginRootClockTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // SL-1 전체 로그인·Root 등록·Clock의 제품 순서를 세션에서 고정한다.
@@ -32,6 +33,7 @@ public sealed class HostLoginRootClockTests
         zone[14] = 1;
         int zoneSlot = LocalMissionZone.ZoneHead;
         zone[zoneSlot] = 0;
+        // 값 1을 4바이트 리틀 엔디언으로 구역 버퍼에 써 넣는다.
         for (int index = 0; index < 4; ++index)
             zone[zoneSlot + 1 + index] = unchecked((byte)(1u >> (8 * index)));
         byte[] zoneHandle = System.Text.Encoding.Latin1.GetBytes(handle);

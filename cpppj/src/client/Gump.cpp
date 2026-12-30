@@ -1,6 +1,7 @@
 // 왼쪽 버튼 이외의 누름은 돌 버튼을 실행하지 않는다. 호버는 목록 행에만 있다.
 #include "client/Gump.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpControlInput 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // 이전 화면에서 누른 상태가 새 화면의 같은 번호를 실행하지 않도록 초기화한다.
 void GumpControlInput::SetControls(std::vector<GumpControl> controls) { controls_ = std::move(controls); Cancel(); }

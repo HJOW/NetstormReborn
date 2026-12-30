@@ -16,6 +16,7 @@ const TYPE_COUNT = 188;
 // 정렬되지 않은 좌표를 원본 비트 그대로 읽는다. (2026-11-08 WB04-E65)
 function readFloat(raw, offset) {
     const view = new DataView(new ArrayBuffer(4));
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }

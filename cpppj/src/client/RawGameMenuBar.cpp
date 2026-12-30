@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawGameMenuBar 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 // 도달한 명시 의존만 요구하여 실제 미복원 하위를 빈 메뉴로 숨기지 않는다.
 template<class T> const T& Need(const T& value,const char* text) {

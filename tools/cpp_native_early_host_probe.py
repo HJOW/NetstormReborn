@@ -117,6 +117,7 @@ def complete_battle(output,tasks,data,port):
     """장애 없는 대조군은 실제 Begin 승인 뒤 정상 복구 파일이 생성되는지 확인한다."""
     result={'checkpoints':{}};deadline=time.monotonic()+100
     while time.monotonic()<deadline and len(result['checkpoints'])<2: # 종료 시점의 연결 상실과 분리해 살아 있는 양끝의 완성된 파일을 관측한다.
+        # 두 역할 중 아직 체크포인트가 없는 쪽의 로그와 상태 파일을 확인한다.
         for role in ('host','bot'):
             if role in result['checkpoints']:continue
             report,frame=last_report(output/role);login=fields(report,'raw_fort_login');core=fields(report,'raw_fort_core')

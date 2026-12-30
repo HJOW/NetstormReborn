@@ -3,6 +3,7 @@
 #include "o/RawMemStream.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortObjectsSaveAssertion, FortObjectsSaveGlobals, FortObjectsSaveHooks 형식이 있다.
 namespace netstorm::o {
 // 원본 Template.cpp957/958 및 MemStream36행의 진단 후 계속 지점을 구별한다.
 enum class FortObjectsSaveAssertion { MissingTemplate,NotMine,WriteCapacity }; // 진단 뒤 현재 저장소의 변경을 허용한다.

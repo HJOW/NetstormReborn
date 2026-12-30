@@ -3,6 +3,7 @@
 // 2026-11-11 F3 채팅 이름 자동완성 본체 이식에서 추가됐다.
 using Netstorm.Client.Chat;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ChatNameCompletionTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 이름 자동완성 본체의 채널 수집·순환·경계를 검증한다. 2026-11-11 F3 채팅 이름 자동완성 본체 이식에서 추가됐다.

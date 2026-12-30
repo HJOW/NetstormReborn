@@ -1,6 +1,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 AddRandomParentTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -35,6 +36,7 @@ public sealed class AddRandomParentTests
     /// <param name="value">쓸 DWORD 값이다.</param>
     private static void Put(byte[] bytes, int at, uint value)
     {
+        // 값을 4바이트 리틀 엔디언으로 지정 위치에 쓴다.
         for (int i = 0; i < 4; i++)
         {
             bytes[at + i] = (byte)(value >> (i * 8));
@@ -72,6 +74,7 @@ public sealed class AddRandomParentTests
             double time = BitConverter.UInt64BitsToDouble(((ulong)high << 32) | low);
             byte[] islands = AddIslands();
             System.Text.StringBuilder trace = new();
+            // 호출 기록을 세미콜론으로 이어 붙인다.
             void AddTrace(string entry)
             {
                 if (trace.Length > 0)

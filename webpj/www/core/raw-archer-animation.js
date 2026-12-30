@@ -71,6 +71,7 @@ function readFloat(bytes, offset) {
     floatView.setUint32(0, read(bytes, offset), true);
     return floatView.getFloat32(0, true);
 }
+// value 를 단정도 비트 그대로 bytes 의 offset 위치에 쓴다.
 function writeFloat(bytes, offset, value) {
     floatView.setFloat32(0, value, true);
     put(bytes, offset, floatView.getUint32(0, true));
@@ -100,9 +101,13 @@ export class ArcherAnimationFields {
 
     // 실제 공통 SID 와 시각 읽기이다. (2026-11-08 WB04-E115)
     get form() { return read(this.bytes, FORM, 2); }
+    // 아처 상태에서 부모 객체의 SID 를 읽는다.
     get parent() { return read(this.bytes, PARENT, 2); }
+    // 아처의 발사 포대 Form SID 를 읽는다.
     get gunForm() { return read(this.bytes, GUN, 2); }
+    // 아처가 현재 겨누는 대상 SID 를 읽는다.
     get target() { return read(this.bytes, TARGET, 2); }
+    // 아처 상태에 배정밀도(double)로 저장된 시각을 읽는다.
     get time() {
         doubleView.setUint32(0, read(this.bytes, TIME), true);
         doubleView.setUint32(4, read(this.bytes, TIME + 4), true);
@@ -161,6 +166,7 @@ export class RawArcherAnimation {
 
     // 동일 풀/현재 아처 TYPE 를 어댑터에 제공한다. (2026-11-08 WB04-E115)
     get pool() { return this.#pool; }
+    // 어댑터가 쓸 수 있도록 현재 아처 TYPE 값을 돌려준다.
     get type() { return this.#state.currentTypeValue; }
 
     // 원본 공통 ctor 접두만 초기화한다(실제 Host 부착 직후 fire 면 initializeFire 를 수행). (2026-11-08 WB04-E115)

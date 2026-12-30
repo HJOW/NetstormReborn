@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GunTargetState, RawGunTarget 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 실제 세션은 같은 Player+54를 다시 읽고, 독립 native 입력은 기존 배열을 사용한다.
 std::uint32_t GunTargetState::AllyMask(std::uint32_t owner) const {
@@ -17,6 +18,7 @@ std::uint32_t GunTargetState::PlayerFlags(std::uint32_t owner) const {
     if (owner>=playerFlags.size()) throw std::out_of_range("Gun 현재 참여 소유자 범위 오류");
     return playerFlagsRead ? playerFlagsRead(owner) : playerFlags[owner];
 }
+// 이 파일 안에서만 쓰는 도우미다: Read, Coordinate, Direction 등.
 namespace {
 // 짝수 방향의 ray 이동 표이며 원본 0052f83c/0052f85c와 CD 0051c330/0051c350이다.
 constexpr std::array<int,8> kDx{0,1,1,1,0,-1,-1,-1},kDy{-1,-1,0,1,1,1,0,-1};

@@ -27,6 +27,7 @@ public sealed class RawPlayerNotificationTests
     [Fact]
     public void NativePendingResultsMatch()
     {
+        // 십진 문자열을 읽어 DWORD로 바꾼다.
         static uint Number(string text) => unchecked((uint)long.Parse(text, CultureInfo.InvariantCulture));
         int cases = 0;
         // 각 행은 새 Player 기록으로 시작하는 독립 입력이다.
@@ -35,11 +36,15 @@ public sealed class RawPlayerNotificationTests
             string[] f = line.Split('\t'); Assert.Equal(14, f.Length);
             byte[] players = new byte[9 * 180];
             for (int index = 0; index < players.Length; index++) players[index] = unchecked((byte)(index * 37 + 11)); // 이웃 기록 보존까지 보려는 무늬다.
+            // 플레이어 버퍼의 지정 오프셋에 DWORD를 쓴다.
             void Store(int offset, uint value) => BinaryPrimitives.WriteUInt32LittleEndian(players.AsSpan(offset), value);
+            // 플레이어 버퍼의 지정 오프셋 DWORD를 읽는다.
             uint Load(int offset) => BinaryPrimitives.ReadUInt32LittleEndian(players.AsSpan(offset));
             Store(180 + 0xa0, Number(f[3])); Store(180 + 0x9c, Number(f[4])); players[180 + 0x71] = (byte)Number(f[5]);
             uint owner = 1, events = 0; var trace = new List<string>();
+            // 사건을 기록하고 지정한 번째에서 중단 예외를 던진다.
             void Event(string text) { trace.Add(text); if (++events == Number(f[8])) throw new Stop(); }
+            // 지정 시점이면 소유자와 기록 값을 바꿔 도중 변경을 흉내 낸다.
             void Mutate(uint point) { if (Number(f[9]) == point) { owner = 2; Store(180 + 0xa0, 125); } }
             bool completed = true;
             try

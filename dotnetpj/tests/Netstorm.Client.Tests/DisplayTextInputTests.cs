@@ -1,6 +1,7 @@
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 DisplayTextInputTests 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>
@@ -29,6 +30,7 @@ public sealed class DisplayTextInputTests
         Assert.Equal("한글", DisplayTextInput.DisplayTextToUtf16(Display("한글")));
         // 각 입력은 전체 검증에서 거부한다
         string[] rejected = ["A\0B", "A\nB", "A" + ((char)0x7f) + "B", "A😀"];
+        // NUL, 줄바꿈, 지원하지 않는 글자가 든 입력이 거부되는지 확인한다.
         foreach (string invalid in rejected)
         {
             Assert.Throws<ArgumentException>(() => DisplayTextInput.MakeCommittedTextEvents(invalid));

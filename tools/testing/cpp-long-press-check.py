@@ -70,6 +70,7 @@ def prepare_data(folder):
     data = folder / 'data'
     shutil.copytree(ROOT / 'assets/game-data', data)
     sources = {}  # 자산 준비본의 옛 TEST02와 현재 원본 맵을 혼동하지 않을 해시다.
+    # TEST02 맵과 대본을 원본에서 복사하고 SHA를 기록한다.
     for name in ('TEST02.fort', 'TEST02.english'):
         source = ROOT / 'originals/d' / name
         shutil.copyfile(source, data / 'd' / name)
@@ -116,6 +117,7 @@ class NativeGame:
 
     def bootstrap(self):
         """검사 PID의 시작 스플래시만 기존 전용 도구로 넘긴다."""
+        # 검사가 끝나지 않은 동안 게임 창을 찾아 클릭해 시작 화면을 넘긴다.
         while not self.done.wait(1):
             handle = visible_window(self.client.process.pid)
             if handle:
@@ -183,6 +185,7 @@ class NativeGame:
 
     def enter(self):
         """표시된 브리핑의 실제 버튼을 누르고 정상 미션 상태까지 기다린다."""
+        # 최대 20번 보고를 읽어 미션이 시작될 때까지 브리핑 버튼을 누른다.
         for index in range(20):
             text = self.report('entry-' + str(index))
             if value(text, 'phase') == ['4'] and value(text, 'paused') == ['0']:
@@ -196,6 +199,7 @@ class NativeGame:
 
     def camera_point(self, kind, cell=None):
         """현재 보고의 실제 월드/카메라 좌표로 후보를 계산하고 화면 밖 대상은 일반 방향키로 가져온다."""
+        # 대상이 화면에 보일 때까지 최대 4번 위치를 계산하고 카메라를 옮긴다.
         for index in range(4):
             text = self.report('locate-' + kind + '-' + str(index))
             camera = [int(item) for item in value(text, 'camera')]
@@ -220,6 +224,7 @@ class NativeGame:
         point = self.camera_point(kind, cell)
         signature = None
         candidates = [(0, 0), (0, -16), (16, 0), (-16, 0), (0, 16), (16, -16), (-16, -16), (0, -32)]  # 투명 중심인 그림도 실제 불투명 점을 찾는다.
+        # 후보 좌표를 차례로 오른쪽 클릭해 객체 메뉴가 열리는 점을 찾는다.
         for index, (dx, dy) in enumerate(candidates):
             x, y = point[0] + dx, point[1] + dy
             self.click(x, y, right=True)
@@ -374,6 +379,7 @@ def run_cases(out, data, mission, cases, editor=False):
             assert value(text, 'raw_world_modes') == ['1', '1'] and value(text, 'page') == ['editor']
         else:
             game.enter()
+        # 사례마다 대상 객체의 두 조작 결과를 비교해 모은다.
         for case in cases:
             results.append(game.compare_object(*case))
     except Exception as failure:

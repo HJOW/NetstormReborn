@@ -5,6 +5,7 @@
 #include "o/RawCheckingFlag.h"
 
 namespace netstorm::client { // 현재 CS·권한·finder 전역은 실제 Client 주소를 빌린다.
+// 메타 섬의 큰 그림과 연결된 Gump 갱신에 필요한 전역 참조 묶음이다.
 struct NativeMetaSpriteRefreshGlobals {
     ClientChallengeGlobals& challenge; //현재 전투/참가자 TYPE의 같은 장기 DWORD 소유자다.
     const std::uint32_t& excludedType;const std::uint32_t& processTypeEnd; //00541074/0054116c의 현재 전체DWORD다.

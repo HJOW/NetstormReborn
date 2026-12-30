@@ -87,6 +87,7 @@ export class TaffArchive {
             const offset = view.getUint32(record, true);
             const size = view.getUint32(record + 4, true);
             let end = record + 8;
+            // 널 바이트를 만날 때까지 항목 이름의 끝을 찾는다.
             while (end < bytes.length && bytes[end] !== 0) end += 1;
             if (end >= bytes.length) throw new Error(`TAFF: ${i}번 이름이 끝나지 않습니다.`);
             const name = String.fromCharCode(...bytes.subarray(record + 8, end));

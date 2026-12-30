@@ -9,6 +9,7 @@
 #include <stdexcept>
 
 namespace netstorm::client { // 실제 원문 부모의 경로 수명을 같은 장기 소유자에 연결한다.
+// 원문 순서의 후보 경로에서 setup.cfg를 찾아 게임 자료가 있는 경로를 만들어 돌려준다. 첫 성공에서 멈춘다.
 std::string LocateStartupData(std::string_view gameRoot,o::RawFileName& names,const StartupFileProbe& probe) {
     if (!probe) throw std::invalid_argument("Startup의 실제 파일 존재 조회 장치 없음");
     constexpr std::array<std::string_view,6> paths{{".\\",".\\d\\","..\\d\\","..\\..\\d\\","..\\","..\\..\\"}}; //0053256c의원문순서이며성공뒤다른후보를찾지않는다.

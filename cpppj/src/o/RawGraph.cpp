@@ -8,7 +8,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawGraph 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, RegionCoordinate, Coordinate.
 namespace {
 // 두 판본에서 같은 상태 비트다. 전역 순회는 void/contained도 읽지만 그런 해시 머리는 거부한다.
 constexpr std::uint8_t kFree=1,kDead=2,kVoid=4,kContained=8,kBuried=8;

@@ -13,6 +13,7 @@ from dn_ally_ai_run import answer
 ALTARS = ('dais', 'altar')  # 제단 받침과 제단의 유닛 이름이다.
 
 
+# 게임의 현재 화면 객체 정보를 MCP로 받아 JSON으로 돌려주는 함수이다.
 def view(game, **args): return json.loads(game.call('netstorm_view', limit=1000, **args))
 
 
@@ -21,6 +22,7 @@ def center(game, x, y):
     game.click(max(2, min(77, round(x * 80 / 256))), max(692, min(765, 690 + round(y * 78 / 256))), wait=4); game.pointer(560, 380, wait=2)
 
 
+# 아군 AI로 미션을 진행하며 잡은 사제의 제단 희생 명령을 시험하고 문제 목록을 돌려준다.
 def main(out, limit):
     problems, clicks, frame, ready = [], [], 0, False
     with Game('dn', out, mission='TheWarBegins', lang='korean', extra=('--test-ally-ai', '--fixed-frame-ms', '25')) as game:
@@ -55,4 +57,5 @@ def main(out, limit):
 
 
 if __name__ == '__main__':
+    # 검사를 실행해 문제를 출력하고 있으면 실패 코드로 끝낸다.
     found = main(sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 60000); print('문제', found); sys.exit(bool(found))

@@ -7,6 +7,7 @@
 #include "o/SquidProcess.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BridgeEventState, BridgeEventHooks, RawBridgeEvents 형식이 있다.
 namespace netstorm::o {
 class RawSquidNeighbors;
 // 이벤트 0x2691: 권한이 있으면 다리 칸이 스스로 destroy한다. (0x2692 = kBridgeFallEvent는 지연 낙하다.)
@@ -59,6 +60,7 @@ public:
 private:
     // 판본별 프레임 번호 필드를 읽고 쓴다. 패치는 +0x24 DWORD, CD는 +0x22 바이트다.
     std::int32_t Frame(Sid sid) const;
+    // 객체의 판본별 프레임 번호 필드에 값을 써넣는다.
     void SetFrame(Sid sid, std::uint32_t frame) const;
     // 004ac220 ↔ CD 004abb00: +0xc 단어를 쓰고 다리 타입이면 표면 알림을 부른다.
     void SetWord(Sid sid, std::uint16_t word) const;

@@ -14,12 +14,18 @@ import { launchPackagedTest } from './packaged-test-session.mjs';
 // 기본 AI 설정 바이트는 제품과 같은 초기화기로 만들며 사용자와 적 설정은 바꾸지 않는다.
 const settings = new Uint8Array(MISSION_AI_SETTINGS_SIZE);
 new RawMissionAiSettings({ stuffRefreshRate: 3, startingSp: 2500 }, { get: () => '' }).initialize(settings);
+// elecpj 최상위 폴더 경로다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// elecpj와 webpj 각각의 패키지 기준 require 함수다.
 const require = createRequire(path.join(root, 'package.json')), webRequire = createRequire(path.join(root, '../webpj/package.json'));
+// webpj의 Playwright에서 Electron 실행기를 가져오고 옵션 저장소를 불러온다.
 const { _electron: electron } = webRequire('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
+// 결과 폴더이며 인자가 없으면 시각이 붙은 새 경로를 쓴다.
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'ally-campaign-' + Date.now()));
+// short는 짧은 확인, victory는 자연 승리와 저장까지 확인하는 검사 모드다.
 const mode = process.argv[3] || 'short'; if (!['short', 'victory'].includes(mode)) throw new Error('지원하지 않는 검사 모드입니다.');
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// 격리된 사용자 폴더, 선택적 배포판 경로, 결과 보고서를 준비한다.
 const user = path.join(output, 'UserData'), packageDirectory = process.env.NETSTORM_TEST_PACKAGE || '', report = { mode, packageDirectory: packageDirectory || null, errors: [], external: [], result: null }; let application;
 
 // 지정된 배포판 또는 개발 실행을 같은 격리 사용자 경로로 연다.
@@ -34,8 +40,10 @@ async function clickLabel(page, label) {
 }
 
 try {
+    // 첫 안내와 팁, 자동 데모, 소리를 끈 설정을 미리 써서 측정 조건을 고정한다.
     const store = new OptionsFileStore(user); store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { language: 1, welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
     application = await launch();
+    // 첫 창을 받아 긴 게임 진행을 견디도록 제한 시간을 늘린다.
     const page = await application.firstWindow(); page.setDefaultTimeout(120000);
     page.on('pageerror', error => report.errors.push(error.stack ?? error.message)); page.on('console', message => { if (message.type() === 'error') report.errors.push(message.text()); });
     page.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
@@ -70,11 +78,14 @@ try {
     await page.evaluate(() => window.netstorm._beginCampaignFromDialog('TheWarBegins'));
     // 비동기 World 준비와 실제 브리핑 표시를 원래 고정 프레임으로 진행한다.
     let briefing = false;
+    // 브리핑의 Play Mission 단추가 뜰 때까지 고정 프레임을 진행한다.
     for (let frame = 0; frame < 1200; frame++) {
+        // 한 프레임 진행하고 브리핑 단추가 떴는지 확인한다.
         const ready = await page.evaluate(async () => { await window.netstorm.stepFixedFrames(1); return window.netstorm._mainMenu.dialog?.buttons?.some(button => button.label === 'Play Mission') ?? false; });
         if (ready) { briefing = true; break; }
     }
     assert.equal(briefing, true, '1-1 브리핑 준비'); await clickLabel(page, 'Play Mission');
+    // 아군 AI 활성화 때 남긴 관측값을 읽는다.
     const activation = await page.evaluate(() => window.netstormAllyObservation);
     assert.ok(activation?.token); assert.equal(activation.brain, activation.token); assert.deepEqual(activation.after, activation.before);
     if (mode === 'short') {
@@ -83,10 +94,12 @@ try {
     } else {
         // 최종 Canvas 표시만 미루며 실제 게임의 모든 프레임은 그대로 실행한다.
         await page.evaluate(() => { const app = window.netstorm; window.allyOriginalPresent = app._presenter.present; app._presenter.present = () => {}; });
+        // 승리 창을 보았는지 나타낸다.
         let victory = false;
         // 승리 창을 관찰할 때까지 100프레임씩 실제 게임을 진행한다.
         for (let frame = 100; frame <= 60000; frame += 100) {
             await page.evaluate(() => window.netstorm.stepFixedFrames(100));
+            // 게임 시간과 현재 대화창 단추 라벨을 읽는다.
             const state = await page.evaluate(() => ({ time: window.netstorm._gameClock.gameSeconds(), buttons: window.netstorm._mainMenu.dialog?.buttons?.map(button => button.label) ?? [] }));
             if (frame % 2000 === 0 || state.buttons.includes('Next Mission')) { report.last = { frame, ...state }; fs.writeFileSync(path.join(output, 'progress.json'), JSON.stringify(report.last, null, 2), 'utf8'); console.log(JSON.stringify(report.last)); }
             if (report.errors.length) throw new Error('게임 프레임 오류: ' + report.errors[0]);
@@ -97,6 +110,7 @@ try {
         assert.equal(victory, true, '60000프레임 안에 자연 승리 창이 표시되지 않았습니다.');
         // 승리 직후 native 설정 파일의 진행값을 직접 읽고 사본을 보존한다.
         report.saved = store.getItem('netstorm.progress');
+        // 저장된 진행 JSON에서 1-1 완료 키의 값을 대소문자 무시로 찾는다.
         const completed = text => Object.entries(JSON.parse(text ?? '{}').values ?? {}).find(([key]) => key.toLowerCase() === 'donethewarbegins')?.[1];
         assert.notEqual(String(completed(report.beforeProgress)), '1'); assert.equal(String(completed(report.saved)), '1');
         fs.copyFileSync(path.join(user, 'Saves', 'options.cfg'), path.join(output, 'victory-options.cfg'), fs.constants.COPYFILE_EXCL);
@@ -104,6 +118,7 @@ try {
         // 실제 프로세스를 닫고 같은 사용자 파일로 다시 시작한다.
         await application.close(); application = null;
         application = await launch();
+        // 다시 켠 앱의 첫 창을 받아 저장 유지 여부를 확인할 준비를 한다.
         const reopened = await application.firstWindow(); reopened.setDefaultTimeout(120000);
         reopened.on('pageerror', error => report.errors.push(error.stack ?? error.message)); reopened.on('console', message => { if (message.type() === 'error') report.errors.push(message.text()); });
         reopened.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });

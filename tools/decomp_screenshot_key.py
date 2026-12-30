@@ -11,7 +11,7 @@ from unicorn.x86_const import UC_X86_REG_ESP
 
 # 기존 관측기는 보호 PE와 Guide/Gump/일반 F7의 실제 본체를 제공한다.
 ROOT = Path(__file__).resolve().parents[1]  # 보호 입력과 새 산출물의 저장소 루트다.
-OUTPUT = ROOT / 'extracted/cpp-screenshot-key-548'  # 이번 단위의 원시 관측 폴더다.
+OUTPUT = ROOT / 'extracted/cpp-screenshot-key-548'  # 원시 관측 폴더다.
 FIXTURE = ROOT / 'cpppj/tests/fixtures/screenshot-key-x86.tsv'  # 제품과 무관하게 먼저 동결하는 새 입력/관측이다.
 EXTRA = (0x4db140, 0x4db206)  # 번호 선택과 실제 화면 저장 호출의 원문 범위다.
 # 앞14열은 입력이고 나머지는 실제 원문 관측이다.

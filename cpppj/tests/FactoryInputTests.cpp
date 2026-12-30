@@ -4,6 +4,7 @@
 #include <limits>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FactoryInputScene.
 namespace {
 // 실제 raw Factory와 명시 비용/SP/예약·UI 경계를 구성한다.
 struct FactoryInputScene {

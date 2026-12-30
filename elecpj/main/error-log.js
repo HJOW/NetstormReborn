@@ -1,7 +1,9 @@
 // C++ ErrorLog와 같은 지연 파일 생성·최근 활동 기록을 가진 메인 프로세스 공통 로그다.
 // 사용: new ErrorLog({root}).note(...)/record(...). WARNING 이상에서 logs/yyyyMMddHHmmss.log를 만들고 동기 반영한다.
 'use strict';
+// 기록 파일을 읽고 쓰는 Node 파일 시스템 모듈이다.
 const fs = require('node:fs');
+// 경로 처리를 위한 Node 모듈이다.
 const path = require('node:path');
 
 // 오류 직전의 메모리 활동과 직렬화 크기를 제한한다. 원인/스택은 일반 문자열보다 넉넉히 보존한다.

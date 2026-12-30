@@ -54,12 +54,14 @@ export function selectNextMovingUnit(pool, types, state, add, hooks) {
     // 0040eb40 과 같은 선행 증가/free 건너뛰기이다.
     const advance = (start) => {
         let sid = start + 1;
+        // 해제된 슬롯을 건너뛰고 다음 살아 있는 슬롯을 찾는다.
         while (sid < end && (raw(sid)[11] & 1)) sid += 1;
         return sid;
     };
     // 소유자 BYTE 와 캡처한 전체 DWORD 를 비교하고 실패 시에만 다음 슬롯으로 간다.
     const find = (start) => {
         let sid = start;
+        // owner 의 이동 가능 유닛을 만날 때까지 다음 슬롯으로 간다.
         while (sid && sid < pool.capacity) {
             if (raw(sid)[34] === owner && mobile(sid)) return sid;
             sid = advance(sid);

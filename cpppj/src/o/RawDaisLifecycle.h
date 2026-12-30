@@ -3,6 +3,7 @@
 #include "o/RawAltarSacrifice.h"
 #include "o/RawCarrierPostPop.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DaisPlayerSlots, DaisLifecycleState, DaisLifecycleHooks 등 형식이 있다.
 namespace netstorm::o {
 // 실제 Player의 두 SID 쌍이다. 하나만 일치할 때 다른 쌍을 지우지 않는다.
 struct DaisPlayerSlots {

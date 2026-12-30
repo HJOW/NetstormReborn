@@ -4,6 +4,7 @@
 #include "o/RawConstructionConfirm.h"
 #include "o/RawCanonPlacementPipeline.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructionRequestState, ConstructionRequestHooks, RawConstructionRequest 형식이 있다.
 namespace netstorm::o {
 // 요청이 읽는 전역이다. 공통 배치 모듈의 editor/localPlayer/패턴 번호와 같은 값을 공급한다.
 struct ConstructionRequestState {

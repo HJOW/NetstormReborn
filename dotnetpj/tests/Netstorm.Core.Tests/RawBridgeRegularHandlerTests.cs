@@ -2,6 +2,7 @@
 using Netstorm.Core.Bridges;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawBridgeRegularHandlerTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 연결 처리기 모듈을 검증하는 테스트 클래스다. 2026-11-07 F2d 호스트 대여 이식에서 추가됐다.
@@ -14,6 +15,7 @@ public sealed class RawBridgeRegularHandlerTests
         Span<byte> raw = pool.AllocatedBytes(sid);
         raw[RawSidPool.StateOffset] = 0;
         raw[RawSidPool.TypeOffset] = 82;
+        // 슬롯 앞 4바이트에 가상 표 주소를 쓴다.
         for (int i = 0; i < 4; i++)
         {
             raw[i] = (byte)(table >> (8 * i));

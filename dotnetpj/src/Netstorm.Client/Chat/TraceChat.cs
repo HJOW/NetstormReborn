@@ -3,6 +3,7 @@
 // 2026-11-11 F3 추적 채팅 본체 이식에서 추가됐다.
 using System.Text;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 TraceChatHooks, TraceChatBody 형식이 있다.
 namespace Netstorm.Client.Chat;
 
 // 추적 채팅 범주를 담는 네임스페이스다. 2026-11-11 F3 추적 채팅 본체 이식에서 추가됐다.

@@ -50,6 +50,7 @@ def verify_original():
         assert {index for index, pair in enumerate(zip(before, after)) if pair[0] != pair[1]} <= writable
         assert 0 <= int(row[3]) <= 0xffffffff
         if row[4] != '-':
+            # 효과 사건의 상태 이미지 길이가 796인지 확인한다.
             for event in row[4].split(';'):
                 assert len(bytes.fromhex(event.split(',')[2])) == 796
     return native

@@ -3,6 +3,7 @@ using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FlyerTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>원본 타입을 사용하는 작은 지도에서 출격·공격·귀환·점유·결정론 경계를 확인한다.</summary>

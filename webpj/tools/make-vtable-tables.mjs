@@ -65,6 +65,7 @@ export const CAMPAIGN_DAMAGE_HIT_ENTRIES = Object.freeze([
 ${rows(hit)}
 ].map((entry) => Object.freeze(entry)));
 
+// 피해를 방어하는 가상 함수(+9c)의 vtable별 주소 목록이다.
 export const CAMPAIGN_DAMAGE_DEFENSE_ENTRIES = Object.freeze([
 ${rows(defense)}
 ].map((entry) => Object.freeze(entry)));
@@ -85,13 +86,16 @@ export function renderAll() {
 const normal = (text) => text.replace(/\r\n/g, '\n');
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    // 명령줄 인자로, --write 또는 --check 동작을 고른다.
     const mode = process.argv[2];
+    // .inc 자료에서 생성한 두 모듈의 원문이다.
     const generated = renderAll();
     if (mode === '--write') {
         fs.writeFileSync(ENERGY_MODULE, generated.energy);
         fs.writeFileSync(DAMAGE_MODULE, generated.damage);
         console.log('가상 표 자료 모듈 두 개를 다시 만들었다.');
     } else if (mode === '--check') {
+        // 두 모듈 파일이 모두 있고 줄바꿈 정규화 후 생성 결과와 같은지 여부이다.
         const same = [[ENERGY_MODULE, generated.energy], [DAMAGE_MODULE, generated.damage]].every(([file, text]) => fs.existsSync(file) && normal(fs.readFileSync(file, 'utf8')) === text);
         console.log(same ? '가상 표 자료 모듈이 .inc 와 같다.' : '가상 표 자료 모듈이 .inc 와 다르다(--write 로 다시 만든다).');
         process.exit(same ? 0 : 1);

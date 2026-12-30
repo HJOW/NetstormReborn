@@ -47,6 +47,7 @@ function need(callback) { if (typeof callback !== 'function') throw new Error('�
 const flagsOf = (raw) => raw[20] | (raw[21] << 8);
 // 플래그를 unsigned DWORD 로 유지한다.
 const setFlag = (node, mask) => { node.flags = (node.flags | mask) >>> 0; };
+// 노드의 표시 플래그에서 지정한 비트를 끈다.
 const clearFlag = (node, mask) => { node.flags = (node.flags & ~mask) >>> 0; };
 
 // 내용물 격자/항목의 생성·배치·통지 처리기이다. 모든 노드/현재 전역/공통 생성기는 이 처리기와 호출보다 오래 살아야 한다. (2026-11-15 WB04-E472)

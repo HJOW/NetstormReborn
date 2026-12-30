@@ -33,6 +33,7 @@ const ASSERTION_NAMES = ['B', 'C', 'T', 'M'];
 // 패딩까지 명시한 28개 220 BYTE 입력 표이다(첫 중복·마지막 unsigned 타입을 원본 입력과 같게 준비한다). (2026-11-10 WB04-E226)
 function badgeInput(profile) {
     const bytes = new Uint8Array(6160).fill(0xa5);
+    // 28개 배지 기록에 타입 번호와 수량을 채우며 프로필에 따라 중복·끝 표식을 넣는다.
     for (let index = 0; index < 28; index += 1) {
         let type = 70 + index;
         if (profile && (index === 1 || index === 8)) type = 80;
@@ -47,6 +48,7 @@ function badgeRle(bytes) {
     const parts = [];
     for (let start = 0; start < bytes.length;) { // 패딩이나 상위 수량 BYTE 도 하나도 생략하지 않는다.
         let end = start + 1;
+        // 같은 값이 이어지는 구간의 끝을 찾아 RLE 길이를 센다.
         while (end < bytes.length && bytes[end] === bytes[start]) end += 1;
         parts.push(`${end - start}:${bytes[start].toString(16).padStart(2, '0')}`);
         start = end;
@@ -60,6 +62,7 @@ const dword = (bytes, at) => (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] 
 const word = (pool, sid, offset) => pool.slot(sid)[offset] | (pool.slot(sid)[offset + 1] << 8);
 // RawFortBadgesSave 의 읽기 규칙과 같은 현재 수량 조회이다(처음 일치한 기록의 count, 없으면 0). (2026-11-10 WB04-E226)
 function readBadgeCount(records, type) {
+    // 타입이 처음 일치하는 배지 기록의 count를 돌려주고 없으면 0을 돌려준다.
     for (let index = 0; index < 28; index += 1) if (dword(records, index * 220) === type >>> 0) return dword(records, index * 220 + 216);
     return 0;
 }
@@ -71,6 +74,7 @@ function throws(action) {
 
 // 한 native 입력의 명시 하위 경계와 현재 장부/깊이를 갖는 장면이다. 기대 장부/분기를 계산하지 않고 원본 입력만 초기화한다. (2026-11-10 WB04-E226)
 class ReplayScene {
+    // SID 풀과 입력 12칸으로 배지 장부와 하위 경계를 갖춘 재생 장면을 만든다.
     constructor(pool, fields) {
         this.pool = pool;
         this.input = fields.split(',').map(Number);
@@ -119,6 +123,7 @@ test('Fort 메타 로더: 원본 10.78 470입력의 장부 전체·stream·깊�
     let checked = 0;
     let normal = 0;
     let diagnosed = 0;
+    // 관측 행마다 장면에서 로더를 실행해 결과와 호출 순서를 대조한다.
     for (const row of observations) {
         assert.equal(row.length, 10);
         const scene = new ReplayScene(pool, row[1]);
@@ -305,6 +310,7 @@ test('Fort 메타 로더 계약: E225 Badges 전역 장부의 같은 배열을 �
     meta.loadBadges({ bytes: new Uint8Array(0), position: 0, end: 0, present: false });
     meta.loadBadges({ bytes: Uint8Array.from([1, 71, 8]), position: 0, end: 3, present: true });
     assert.ok(readBadgeCount(records, 71) === 8 && readBadgeCount(records, 0) === 9 && readBadgeCount(records, 72) === 256);
+    // 각 기록에서 count가 아닌 바이트가 원본 그대로인지 확인한다.
     for (let index = 0; index < records.length; index += 1) if (index % 220 < 216) assert.equal(records[index], original[index], `index ${index}`);
     owner.resetCounts();
     assert.ok(readBadgeCount(records, 71) === 0 && readBadgeCount(records, 72) === 0 && readBadgeCount(records, 0) === 0);

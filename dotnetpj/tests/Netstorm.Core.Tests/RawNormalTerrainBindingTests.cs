@@ -2,6 +2,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawNormalTerrainBindingTests, PlaceSpy, StampWorldSpy 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 지형 바인딩 계약을 검증하는 테스트 클래스다. 2026-11-07 F2d 지형 바인딩 계약 이식에서 추가됐다.
@@ -83,6 +84,7 @@ public sealed class RawNormalTerrainBindingTests
         // 회전표의 변형 열이 항상 'P'이므로 방향 A~P·변형 'P'·번호 0~10을 모두 넣으면 빈 칸이 아닌 모든 셀과 만난다
         for (byte side = (byte)'A'; side <= (byte)'P'; side++)
         {
+            // 각 면 글자마다 번호 0~10의 프레임 코드를 만든다.
             for (byte number = 0; number <= 10; number++)
             {
                 codes.Add(new RiftFrameCode(side, (byte)'P', number, 0));
@@ -100,6 +102,7 @@ public sealed class RawNormalTerrainBindingTests
         // 줄 우선 Width×Height 격자만 순회한다
         for (int y = 0; y < pattern.Height; y++)
         {
+            // 무늬의 칸을 돌며 빈칸이 아닌 것을 센다.
             for (int x = 0; x < pattern.Width; x++)
             {
                 if ((char)pattern.Cells[y * pattern.Width + x][1] != '.')
@@ -150,6 +153,7 @@ public sealed class RawNormalTerrainBindingTests
             // 같은 입력의 독립 디코더 순회와도 같다
             var decoder = new CanonDecoder(frames[0], patterns[index], (head >> 6) * 2, 0f, 0f, null, OriginalEdition.Patch1078, null);
             uint manual = 0u;
+            // 디코더를 끝까지 진행하며 칸 수를 직접 센다.
             for (; decoder.Valid(); decoder.Advance())
             {
                 ++manual;
@@ -744,6 +748,7 @@ public sealed class RawNormalTerrainBindingTests
         Assert.NotEmpty(firstSpy.Calls);
         // 도장이 월드에 생성을 요청했고 후처리가 배치를 불렀다.
         Assert.NotEqual(0, firstWorld.Creates);
+        // 두 실행의 호출 기록이 항목마다 같은지 확인한다.
         for (int index = 0; index < secondSpy.Calls.Count; ++index)
             Assert.Equal(secondSpy.Calls[index], firstSpy.Calls[index]);
     }
@@ -752,6 +757,7 @@ public sealed class RawNormalTerrainBindingTests
     [Fact]
     public void GenerateOriginalRunsNormalBranch()
     {
+        // 같은 초기 장면에서 생성을 한 번 실행해 SID와 배치 수를 돌려준다.
         static (int Sid, int Places) RunOnce()
         {
             (ChunkMap chunks, RawIslandRuntime islands, TerrainContextGlobals globals, FortRandomPlacementState placement, TerrainStampState stamp,

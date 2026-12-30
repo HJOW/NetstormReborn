@@ -2,6 +2,7 @@ using Netstorm.Assets;
 using Netstorm.Core.Rules;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 MissionStartTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>미션 머리 값 → 시작 조건 (시작 Storm Power·지식·기술 허용) 테스트</summary>

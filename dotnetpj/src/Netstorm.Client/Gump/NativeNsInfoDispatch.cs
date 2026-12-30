@@ -29,7 +29,7 @@ public sealed class NativeNsInfoDispatchHooks
     public Func<uint, uint, uint, uint, uint>? Base { get; set; }
 }
 
-// 세 파생의 토큰 분배 뼈대다. 후크 합성(정렬표·CS·메뉴·송신)은 생산 결선에서 잇는다.
+// 세 파생의 토큰 분배 뼈대다.
 public static class NativeNsInfoDispatch
 {
     /// <summary>선택되지 않은 소유 판정·처리기를 요구하지 않고 미연결은 명시 실패한다. 0.919에서 추가됐다.</summary>

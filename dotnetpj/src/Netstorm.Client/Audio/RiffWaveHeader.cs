@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 RiffWaveHeader 형식이 있다.
 namespace Netstorm.Client.Audio;
 
 /// <summary>WAVE 파일의 형식 18바이트와 표본 구간이다.</summary>

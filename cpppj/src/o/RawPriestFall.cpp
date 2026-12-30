@@ -6,7 +6,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestFall 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read.
 namespace {
 // raw 좌표와 원본 프레임 필드 위치다. CD 프레임은 BYTE다.
 constexpr std::size_t kX=14,kY=18,kPatchFrame=36,kCdFrame=34;

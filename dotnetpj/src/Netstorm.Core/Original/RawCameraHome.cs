@@ -2,6 +2,7 @@
 using System.Buffers.Binary;
 using Netstorm.Assets;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CameraHomeState, CameraHomeHooks, ViewSpotPoint 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>원문 resetCamera와 camera.setCenter가 읽는 현재 모드·화면·갱신 전역이다.</summary>

@@ -5,7 +5,9 @@
 #include <unordered_set>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawContainedLookup 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Link.
 namespace {
 // 두 판본이 공유하는 next/head WORD·타입 BYTE·상태 BYTE 위치와 dead 비트다.
 constexpr std::size_t kNext=4,kHead=6,kType=10,kState=11;

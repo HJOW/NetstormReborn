@@ -26,8 +26,11 @@ async function clickLabel(page, label) {
     return at && { x: rect.left + at.x * rect.width / app._mainMenu.width, y: rect.top + at.y * rect.height / app._mainMenu.height }; }, label);
   expect(point, label).toBeTruthy(); await page.mouse.click(point.x, point.y, { delay: 60 });
 }
+// 메인 메뉴 버튼의 글자 목록을 읽어 온다.
 const labels = (page) => page.evaluate(() => window.netstorm._mainMenu.buttons.map((button) => button.text));
+// 요청을 가로채 지정한 JavaScript 본문으로 응답하는 처리기를 만든다.
 const script = (body) => (route) => route.fulfill({ contentType: 'text/javascript; charset=utf-8', body });
+// homepage.js를 바꾸지 않았을 때의 메인 메뉴 버튼 글자 목록이다.
 const DEFAULT = ['Campaign', 'Demo', 'Help', 'Credits', 'Options'];
 
 test('기본 템플릿은 메뉴를 바꾸지 않는다', async ({ page }) => {
@@ -35,6 +38,7 @@ test('기본 템플릿은 메뉴를 바꾸지 않는다', async ({ page }) => {
   expect(await page.evaluate(() => typeof window.netstormHomepage?.setup)).toBe('function'); expect(await labels(page)).toEqual(DEFAULT); expect(errors).toEqual({ page: [], console: [] });
 });
 
+// 번들 페이지와 디버그 페이지 각각의 검사를 만든다.
 for (const [name, url] of [['번들', '/?aspect=4:3&lang=english'], ['디버그 페이지', '/debug.html?aspect=4:3&lang=english']]) {
   test(`${name}: 버튼을 추가하고 기존 클릭을 바꾼다`, async ({ page }) => {
     const errors = await start(page, { reply: script(SCRIPT), url });

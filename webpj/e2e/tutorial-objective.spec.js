@@ -45,6 +45,7 @@ const MODES = {
   '16:9': { width: 1280, height: 720 }, // 논리 화면의 상한이다. 더 큰 창에서는 논리 크기가 창과 같아지지 않는다. (2026-12-29 E3057)
   '16:10': { width: 1280, height: 800 },
 };
+// 영어·한국어와 화면비 조합마다 안내 화면 검사를 만든다.
 for (const language of ['english', 'korean']) for (const [aspect, viewport] of Object.entries(MODES)) {
   test(`튜토리얼 안내 화면: ${language} ${aspect} 도움말·지식·입력·리사이즈`, async ({ page }) => {
     test.setTimeout(180000);
@@ -55,6 +56,7 @@ for (const language of ['english', 'korean']) for (const [aspect, viewport] of O
     if (language === 'korean') expect(current.text).toMatch(/다리/);
     const initial = await labelsAndInput(page); expect(initial.labels.length).toBeGreaterThan(0);
     const tokens = initial.labels.map((label) => label.token);
+    // 안내 글자가 지도 여백 안에 있고 입력을 가로채지 않는지 확인한다.
     for (const label of initial.labels) {
       expect(label.bounds.left).toBeGreaterThanOrEqual(initial.view.left + 8); expect(label.bounds.right).toBeLessThanOrEqual(initial.view.right - 7);
       expect(tokens).not.toContain(label.picked); expect(tokens).not.toContain(label.help); expect(tokens).not.toContain(label.top);
@@ -117,6 +119,7 @@ for (const language of ['english', 'korean']) {
         const root = new ClientGumpRoot(width, height, () => 0, () => {}), view = { left: 85, top: 0, right: width, bottom: height };
         const owner = new TutorialObjectiveGump(root, app._resources.fonts); let maximumLines = 0, maximumUnwrappedWidth = 0, ink = 0;
         try {
+          // 번역 키마다 실제 글꼴 폭을 재고 안내 글자를 만든다.
           for (const key of keys) {
             const translated = app._resources.translate(key), bytes = app._resources.fonts.encode(translated), font = app._resources.fonts.measureFont({ font: 0, style: 0 }, bytes);
             // 줄바꿈 함수와 독립적으로 현재 글리프 전진 폭을 합산한다. 한국어 문구가 한 줄에 들어오면 강제로 두 줄을 요구하지 않는다.
@@ -127,6 +130,7 @@ for (const language of ['english', 'korean']) {
             maximumLines = Math.max(maximumLines, tokens.length);
             const state = new GumpDrawState(), output = new Uint8Array(width * height).fill(157); setGumpDrawClip(state, { left: 0, top: 0, right: width, bottom: height });
             const target = new GumpPixelTarget(output, width, height, state);
+            // 안내 줄 토큰마다 범위와 입력 통과를 확인하고 그린다.
             for (const token of tokens) {
               const bounds = root.collection().bounds(token), point = { x: Math.floor((bounds.left + bounds.right) / 2), y: Math.floor((bounds.top + bounds.bottom) / 2) };
               if (bounds.left < view.left + 8 || bounds.right > width - 7 || bounds.bottom > height - 7 || bounds.right - bounds.left > 443) throw new Error(`실제 번역 글꼴 줄 범위 초과: ${key}`);
@@ -142,6 +146,7 @@ for (const language of ['english', 'korean']) {
       return { modes, sameGame: before === app.sessionDump() };
     });
     expect(result.sameGame).toBe(true);
+    // 화면 크기별 결과가 39개 키를 모두 그렸는지 확인한다.
     for (const mode of result.modes) { expect(mode.keys).toBe(39); expect(mode.maximumLines).toBeGreaterThanOrEqual(1); expect(mode.ink).toBeGreaterThan(10000); }
     await test.info().attach(`${language}-39-keys.json`, { body: JSON.stringify(result, null, 2), contentType: 'application/json' });
     console.log('실제 글꼴39키', language, JSON.stringify(result));

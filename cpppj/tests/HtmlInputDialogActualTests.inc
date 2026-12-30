@@ -1,6 +1,7 @@
 //실제HTML메타→동일편집/모달→후속Tell과기존공통수명을검사한다.멀티플레이는실행하지않는다.
 #include "client/HtmlWindowMetadata.h"
 
+// HTML 메타의 Input 지시가 입력창을 열고 이어지는 Tell로 연결되는지 검사한다.
 TEST_CASE(HtmlInputDialog_MetadataActualTextAndTell) {
     SaveNameScene scene;SaveFortNameDialogContext context;context.editor.now=[] { return 0.0; };context.translate=[](auto text) { return std::string(text); };std::string told;context.tell=[&](auto section) { told=section; };HtmlWindowGumpNode node{};HtmlWindowMetadataHooks hooks;std::uint32_t token{},closed{};
     hooks.node=[&](auto root) { CHECK(root==1);return &node; };hooks.clearButtons=[](auto) {};hooks.commands.lookup=[](auto command) { CHECK(command=="1");return 0U; };hooks.commands.unknown=[](auto) {};hooks.storeText=[](auto) { return 77U; };

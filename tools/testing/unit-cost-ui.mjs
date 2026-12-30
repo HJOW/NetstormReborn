@@ -73,6 +73,7 @@ export async function runUnitCostUi(page, { url, type, amount, screenshot, onHel
         return { sid, x: rect.left + hit[0] * rect.width / app._layout.logicalWidth, y: rect.top + hit[1] * rect.height / app._layout.logicalHeight };
     });
     await page.mouse.click(factory.x, factory.y, { button: 'right' }); await tick(page, 15);
+    // 객체 메뉴 목록에서 해당 공장의 메뉴 토큰을 찾아 온다.
     const menu = await page.evaluate(sid => { const root = window.netstorm._clientGump; for (let token = root.root().child; token; token = root.node(token).next) if (root.node(token).command === 26 && root.node(token).object === sid) return token; return 0; }, factory.sid);
     assert.ok(menu, '실제 공장 우클릭 메뉴');
     const knowledge = await clickRow(page, menu, 1);

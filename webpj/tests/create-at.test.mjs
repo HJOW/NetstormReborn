@@ -15,7 +15,9 @@ const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'create
 
 // 원본 바이트 16진을 쓴다. 비정렬 리틀엔디언 DWORD 를 작은 합성 객체에 저장한다. (2026-11-08 WB04-E31)
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 지정 위치에 DWORD 를 little endian 4바이트로 쓴다.
 const word = (raw, offset, value) => { for (let byte = 0; byte < 4; byte += 1) raw[offset + byte] = (value >>> (byte * 8)) & 0xff; };
+// 값을 부호 없는 32비트 정수로 바꾼다.
 const bits = (value) => value >>> 0;
 
 // 기계어 0049b060 이 받는 것과 같은 독립 프레임 코드 입력에서 만든 글자별 첫 프레임/개수 표이다(방향 순서/개수는 명시 입력이며 첫 프레임 기대값이 아니다). (2026-11-08 WB04-E31)
@@ -26,6 +28,7 @@ function createAtFrames(reverse) {
     // 16개 방향 글자마다 1 + 글자%3 개의 프레임을 순서대로 놓는다.
     for (let order = 0; order < 16; order += 1) {
         const side = reverse ? 15 - order : order;
+        // 방향마다 1~3개의 프레임을 배정하며 첫 번호와 개수를 센다.
         for (let number = 0; number < 1 + (side % 3); number += 1) {
             if (first[side] === -1) first[side] = index;
             count[side] += 1;
@@ -45,6 +48,7 @@ function createAtFrames(reverse) {
 // 첫 열만 제품 입력으로 쓰며 나머지는 최초 원문 관측이다.
 test('CreateAt 부모: 원본10.78 580행(권한·세 양수 관문·지면 소유자·HP·프레임·float32 Pop·전체 50바이트)', { skip: !rows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // CreateAt 관측 580행을 JSON 입력으로 풀어 차례로 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 4);
         // 입력 JSON: [원래 문자열(NUL 포함), Boss, HP, 지면, owner 효과, NULL].

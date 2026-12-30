@@ -27,6 +27,7 @@ const JITTER_SCALE = (() => {
     return view.getFloat32(0, true);
 })();
 
+// 번개 생성 wrapper 로 표적이 유효할 때만 빔 프로세스를 만든다.
 // 00472700/00472690 wrapper 이다. (2026-11-09 WB04-E186)
 export function createLightning(pool, parent, target, sound, create) {
     if (pool?.edition !== 'patch1078' || target >= pool.capacity) throw new TypeError('빔 wrapper 판본/표적 오류');
@@ -53,10 +54,15 @@ function pathDistance(fields) {
 
 // 빔 생성/소멸 몸체이다. 현재 판본/같은 풀/필수 확보 경계를 등록 전에 확인한다. (2026-11-09 WB04-E186)
 export class RawLightningLifetime {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 연소 표시를 등록하는 표시 목록 저장소이다.
     #registry;
+    // 번개 줄기의 입자 경로를 담당하는 협력자이다.
     #path;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 생성 때 같은 PATCH 월드와 확보 경계를 확인한다. (2026-11-09 WB04-E186)

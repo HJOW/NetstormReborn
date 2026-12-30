@@ -10,7 +10,9 @@ export class ClientMinimap {
     #root; #control; #token = 0; #helpText = ''; #helpWord = '';
     // 같은 Client 수명의 공유 장치를 빌린다. 월드 연결은 별도 bindWorld가 맡는다.
     constructor(root, devices) {
+        // 미니맵이 쓰는 저장소·dirty 표·전역 장치가 있는지 확인한다.
         for (const name of ['storage', 'dirty', 'globals']) if (!devices?.[name]) throw new TypeError(`미니맵 조립 장치 누락: ${name}`);
+        // 미니맵이 호출할 장치 함수가 모두 있는지 확인한다.
         for (const name of ['view', 'center', 'move', 'inputMode', 'poll', 'baseHandle', 'changed']) if (typeof devices[name] !== 'function') throw new TypeError(`미니맵 조립 장치 누락: ${name}`);
         if (!root) throw new TypeError('미니맵의 실제 Gump 루트 필요');
         this.#root = root;

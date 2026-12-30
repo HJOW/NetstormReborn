@@ -2,6 +2,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Gump;
 using Netstorm.Client.Input;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 GumpButtonTreeTests 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>한 실제 Gump 트리에서 여러 버튼의 입력·캡처·등록·자식 삭제를 확인한다.</summary>

@@ -49,6 +49,7 @@ function snapshot(registry, fields) {
 
 // 실제 목록·입력 raw 자료와 외부 사건을 소유하는 장면이다. (2026-11-08 WB04-E129)
 class LifetimeScene {
+    // 표시 목록과 입력 자료, 사건 기록을 가진 수명 시험 장면을 초기화한다.
     constructor() {
         this.pool = new SidPool(32768, { server: false });
         this.input = [];

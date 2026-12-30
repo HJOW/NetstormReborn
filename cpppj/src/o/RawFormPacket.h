@@ -4,6 +4,7 @@
 #include <functional>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FormPacketHeader, FormPacketHeaders, FormDeletionStamp 등 형식이 있다.
 namespace netstorm::o {
 // 원본 등록 표에서 writer가 호출마다 읽는 헤더 필드다. length는 반환 크기와 별개다.
 struct FormPacketHeader {

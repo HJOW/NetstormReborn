@@ -22,6 +22,7 @@ public sealed class GameMenuCameraWorldViewTests
             HostSession session = prepared.Battle;
             var surface = (ClientSurfaceGlobals)typeof(ClientHostGame).GetField("_surfaceGlobals", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(prepared.Game)!;
             int type = Enumerable.Range(0, Math.Min(256, surface.Storage.Types.Count)).First(i => (surface.Storage.Types[i].Flags2 & 0x30000) == 0);
+            // 카메라 홈 명령 시험에서 객체를 직접 써넣는 SID 번호다.
             const int sid = 1; Span<byte> raw = session.Pool.PhysicalMemory.Span.Slice(sid * RawSidPool.Stride, RawSidPool.Stride);
             raw[10] = (byte)type; raw[11] = 0; BinaryPrimitives.WriteSingleLittleEndian(raw[14..], 120f); BinaryPrimitives.WriteSingleLittleEndian(raw[18..], 110f);
             session.MissionPlayer.PlayerKnown = 1; session.MissionPlayer.BattleOwner = 1;

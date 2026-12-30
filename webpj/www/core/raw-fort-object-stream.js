@@ -41,8 +41,10 @@ function dword(bytes, at) {
     if (at > bytes.length || bytes.length - at < 4) throw new RangeError('Fort Objects stream DWORD 물리범위');
     return (bytes[at] | (bytes[at + 1] << 8) | (bytes[at + 2] << 16) | (bytes[at + 3] << 24)) >>> 0;
 }
+// 범위를 확인한 뒤 DWORD 를 bytes 에 리틀 엔디언으로 쓴다.
 function putDword(bytes, at, value) {
     if (at > bytes.length || bytes.length - at < 4) throw new RangeError('Fort Objects DWORD 쓰기 물리범위');
+    // value 의 4바이트를 낮은 자리부터 bytes 에 저장한다.
     for (let byte = 0; byte < 4; byte += 1) bytes[at + byte] = (value >>> (8 * byte)) & 255;
 }
 
@@ -193,6 +195,7 @@ export function chunkStream(loader, stream, x, y, owner, input) {
     const originY = (y << 4) | 0;
     if (streamByte(stream, input) !== 99) need(input.assertion)(FORT_OBJECT_STREAM_ASSERTION.chunkMarker);
     const count = streamWord(stream, input, false);
+    // chunk 에 든 객체 수만큼 객체 스트림을 읽어 처리한다.
     for (let index = 0; index < count; index += 1) objectStream(loader, stream, originX, originY, owner, input);
 }
 

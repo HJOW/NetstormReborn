@@ -266,6 +266,7 @@ public static class WindowsBitmapFont
     internal static BitmapFont BuildCache(int height, int ascent, Func<byte, byte[], (int Before, int Body, int After)> draw)
     {
         var cache = new List<byte>(new byte[BitmapFont.PayloadStart]);
+        // 글꼴 캐시 머리에 식별 서명 바이트를 쓴다.
         for (int i = 0; i < BitmapFont.Signature.Length; i++) cache[i] = BitmapFont.Signature[i];
         Put(cache, 16, 1); Put(cache, 32, 256); Put(cache, 20, (uint)height); Put(cache, 24, (uint)ascent); Put(cache, 28, (uint)(height - ascent));
         byte[] pixels = new byte[CanvasWidth * CanvasHeight];

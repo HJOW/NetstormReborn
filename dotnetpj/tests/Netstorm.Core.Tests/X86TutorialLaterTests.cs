@@ -47,6 +47,7 @@ public sealed class X86TutorialLaterTests
     private static void Put(RawSidPool pool, int sid, int offset, uint value, int width)
     {
         Span<byte> span = pool.PhysicalMemory.Span;
+        // 값을 낮은 바이트부터 지정 폭만큼 객체 슬롯의 필드에 쓴다.
         for (int i = 0; i < width; i++) span[sid * pool.SlotStride + offset + i] = unchecked((byte)(value >> (8 * i)));
     }
 
@@ -112,6 +113,7 @@ public sealed class X86TutorialLaterTests
             });
             var mission = new MissionStartState { FieldC0 = (uint)input[23], FieldC4 = (uint)input[24] };
             var options = new byte[] { 3, 4, 5, 6, 7, 8, 9, 10 };
+            // 사거리·배치·수납·기술·탈취·승천 효과를 구분하는 가짜 주소 상수들이다.
             const uint range = 0x1230001, placed = 0x1230002, contained = 0x1230003, technology = 0x1230004, capture = 0x1230005, ascend = 0x1230006;
             var body = new TutorialLater(pool, types, players, made, frame, mission, new()
             {

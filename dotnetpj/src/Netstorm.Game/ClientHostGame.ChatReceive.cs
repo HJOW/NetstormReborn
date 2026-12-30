@@ -1,6 +1,7 @@
 // 같은 Root의 실제 채팅 창·관계표·설정·음향과 뉴스 생성기를 수신에 연결한다.
 using Netstorm.Net;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ClientHostGame 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>UberHud.inc의 실제 UI 수신 소비자와 Root 수명 결선이다.</summary>
@@ -33,7 +34,7 @@ public sealed partial class ClientHostGame
     public void ReceiveNativePacketChat(Memory<byte> packet) => (_nativeChatReceive ?? throw new InvalidOperationException("실제 Root Chat 수신 미설치")).Receive(packet);
     /// <summary>R11 송수신 펌프가 소비하는 실제 패킷 분배기다.</summary>
     public RawPacketDispatch PacketDispatch => _packetDispatch ?? throw new InvalidOperationException("패킷 분배기 미설치");
-    /// <summary>공통 패킷 분배기에 41h·로그인·설정·버전·기술·변수 묶음을 설치한다. 전송 설치는 R4-6, 실제 송수신 펌프는 R11에서 잇는다.</summary>
+    /// <summary>공통 패킷 분배기에 41h·로그인·설정·버전·기술·변수 묶음을 설치한다.</summary>
     /// <remarks>2026-11-23 0.897·0.898에서 R4-6 전송·수신 묶음용으로 추가했다. 근거: R4-6 남음의 "공통 41h가 Root.ReceiveNativePacketChat을 부르는 전송 설치"와 "NativeLoginPacketReceivers의 실제 MonoGame Root 설치 호출"이다. 0.970에서 실제 기록 조회·열기를 묶어 1a/1b의 기록 갈래를 Root에 연결했고, 0.973에서 실제 설정 조회·진단 로그를 묶어 0x1d의 진단·버전 갈래를 Root에 연결했으며, 0.974에서 실제 송신 기록·Player 조회·지연 분포를 묶어 수송 팩토리와 같은 후크 모양으로 맞췄고, 0.981에서 실제 NSInfo 서버 목록·저장을 묶어 0x0f의 서버 목록 갈래를 Root에 연결했으며, 0.990에서 실제 메뉴 Tell을 묶어 0x0f·0x1d의 버전 안내 갈래를 Root에 연결했다(Tell 없음은 진단만 남긴다. 1.732에서 챌린지 응답 Run을 같은 Game State 부모에 연결). 종료·닫기·반납은 수송이 없어 명시 거부한다.</remarks>
     private void InstallClientPacketDispatch()
     {

@@ -3,6 +3,7 @@
 #include "o/RawCheckingFlag.h" // 779의같은현재DWORD뷰를Graph효과/재귀뒤재조회한다.
 #include "o/RawConstructionNotice.h"
 #include <functional>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBoardApproach 형식이 있다.
 namespace netstorm::o {
 // 10.78의41db70/41d400을 복원한다. Graph 번호254도 원본처럼 일반 동등 비교에 포함한다.
 class RawBoardApproach {

@@ -16,6 +16,7 @@
 #include <stdexcept>
 
 using namespace netstorm;
+// 이 파일 안에서만 쓰는 도우미다: Sink.
 namespace {
 // TSV 열과 hex 슬롯 목록은 구분자를 보존하여 읽는다.
 std::vector<std::string> Split(const std::string& text,char delimiter) {

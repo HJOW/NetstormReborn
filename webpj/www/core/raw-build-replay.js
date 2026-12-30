@@ -22,9 +22,13 @@ export class BuildReplayEvent {
     get name() { return this.raw.subarray(0, 20); }
     // 같은 원문 단정도 X/Y와 signed 인자/회전·지연이다. 쓰기는 해당 필드만 바꾼다.
     get x() { return this.#view.getFloat32(20, true); } set x(value) { this.#view.setFloat32(20, value, true); }
+    // 건설 재생 항목의 y 좌표를 단정도 float 로 읽고 쓴다.
     get y() { return this.#view.getFloat32(24, true); } set y(value) { this.#view.setFloat32(24, value, true); }
+    // 건설 재생 항목의 정수 인자를 읽고 쓴다.
     get argument() { return this.#view.getInt32(28, true); } set argument(value) { this.#view.setInt32(28, value, true); }
+    // 건설 재생 항목의 회전값을 부호 있는 정수로 읽고 쓴다.
     get rotation() { return this.#view.getInt32(32, true); } set rotation(value) { this.#view.setInt32(32, value, true); }
+    // 건설 재생 항목의 지연 시간을 단정도 float 로 읽고 쓴다.
     get delay() { return this.#view.getFloat32(36, true); } set delay(value) { this.#view.setFloat32(36, value, true); }
     // bit_cast가 필요한 현재 좌표/인자 DWORD를 산술 float 변환 없이 읽는다.
     bits(offset) { return this.#view.getUint32(offset, true); }
@@ -45,7 +49,9 @@ export class BuildReplayState {
     get raw() { return this.#raw; } get events() { return this.#events; }
     // 원문 double 시각과 unsigned32 저장/읽기다. signed 비교는 Run의 실제 위치에서만 한다.
     get previousTime() { return this.#view.getFloat64(EVENTS_BYTES, true); } set previousTime(value) { this.#view.setFloat64(EVENTS_BYTES, value, true); }
+    // 재생 기록에서 현재 처리 위치(current)를 부호 없는 정수로 읽고 쓴다.
     get current() { return this.#view.getUint32(EVENTS_BYTES + 8, true); } set current(value) { this.#view.setUint32(EVENTS_BYTES + 8, value, true); }
+    // 재생 기록에 담긴 항목 수를 부호 없는 정수로 읽고 쓴다.
     get count() { return this.#view.getUint32(EVENTS_BYTES + 12, true); } set count(value) { this.#view.setUint32(EVENTS_BYTES + 12, value, true); }
 }
 
@@ -113,6 +119,7 @@ class BuildReplayScanner {
     space() { while (this.position < this.bytes.length && replaySpace(this.bytes[this.position])) this.position += 1; }
     // 지정한 리터럴을 순서대로 소비하며 처음 다른 바이트에서 멈춘다.
     literal(text) {
+        // text 의 글자를 순서대로 소비하며 다른 바이트가 나오면 false 를 돌려준다.
         for (const char of text) { if (this.bytes[this.position] !== char.charCodeAt(0)) return false; this.position += 1; }
         return true;
     }
@@ -143,6 +150,7 @@ class BuildReplayScanner {
     event(event) {
         this.space(); if (this.position >= this.bytes.length) return -1;
         let size = 0;
+        // 공백 전까지 사건 이름을 최대 19바이트 읽어 저장한다.
         while (size < 19 && this.position < this.bytes.length && !replaySpace(this.bytes[this.position])) { event.name[size] = this.bytes[this.position]; size += 1; this.position += 1; }
         event.name[size] = 0;
         if (this.position < this.bytes.length && !replaySpace(this.bytes[this.position])) throw new RangeError('건설 재생 이름의 원문20BYTE 범위 초과');

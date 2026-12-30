@@ -98,6 +98,7 @@ public static class RawPlayerCoreRefresh
         Write(Need(hooks.Core)().Span, 6u, 4u, 0u);
         uint parent = Need(hooks.TechnologyParent)();
         PlayerCoreRefreshCursor cursor = Need(hooks.Begin)(parent);
+        // 기술 객체의 내용물을 커서로 끝까지 순회하며 Core 기술 비트를 갱신한다.
         for (;;)
         {
             uint candidate = Need(cursor.Current)();
@@ -128,6 +129,7 @@ public static class RawPlayerCoreRefresh
         int maximum = 1;
         Advance(ref index, cachedEnd, Need(hooks.Pool)());
         PlayerCoreRefreshPool pool = Need(hooks.Pool)();
+        // 객체 풀을 끝까지 훑어 자기 소유의 다이스를 찾는다.
         for (;;)
         {
             uint offset = unchecked((uint)index * Stride);
@@ -266,6 +268,7 @@ public static class RawPlayerCoreRefresh
     private static void Advance(ref int index, int cachedEnd, PlayerCoreRefreshPool pool)
     {
         index = Signed(unchecked((uint)index + 1u));
+        // 빈 슬롯을 건너뛰어 다음 사용 중인 번호에서 멈춘다.
         while (index < cachedEnd)
         {
             if ((Read(pool.Bytes, unchecked((uint)index * Stride + FlagsOffset), 1u) & 1u) == 0u)

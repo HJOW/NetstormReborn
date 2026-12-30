@@ -4,6 +4,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ContextValues, ContextWindow.
 namespace {
 // 현재 고유입력의 완전한 DWORD 목록만 문자열로 바꾼다. 기대 결과를 계산하지 않는다.
 template<class Values> std::string ContextValues(const Values& values) {

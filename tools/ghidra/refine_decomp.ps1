@@ -38,6 +38,7 @@ if ($Edition -eq 'originalCD') {
 # 결과 폴더와 프로젝트 폴더 (Git 제외 경로)
 $OutDir = Join-Path $Root "extracted\refined\$Edition"
 $ProjectDir = Join-Path $OutDir 'ghidra'
+# 결과와 프로젝트 폴더가 없으면 만든다.
 foreach ($dir in @($OutDir, $ProjectDir)) {
     if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
 }
@@ -60,6 +61,7 @@ if ($ApplyHints) {
 } else {
     $Stale = @($RawC, $FunctionsTsv, $ConventionsTsv, $HintsTsv, $MissingTsv, $GapsTsv, $SwitchesTsv)
 }
+# 이전 실행의 결과 파일을 지워 옛 결과를 새 결과로 착각하지 않게 한다.
 foreach ($file in $Stale) {
     if (Test-Path -LiteralPath $file) { Remove-Item -LiteralPath $file -Force }
 }
@@ -76,6 +78,7 @@ $Headless = Join-Path $GhidraDir 'support\analyzeHeadless.bat'
 # Ghidra 설정과 캐시는 Git 제외 경로에 둔다 (run_decomp.ps1 과 같음)
 $SettingsDir = Join-Path $Root 'extracted\ghidra-settings'
 $CacheDir = Join-Path $Root 'extracted\ghidra-cache'
+# Ghidra의 설정과 캐시 폴더가 없으면 만든다.
 foreach ($dir in @($SettingsDir, $CacheDir)) {
     if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir | Out-Null }
 }
@@ -102,6 +105,7 @@ $Steps += , @('DumpFunctions.java', $FunctionsTsv)
 
 # 단계 목록을 analyzeHeadless 인자로 펼친다
 $PostArgs = @()
+# 실행할 스크립트를 Ghidra의 인자로 순서대로 붙인다.
 foreach ($step in $Steps) {
     $PostArgs += '-postScript'
     $PostArgs += $step
@@ -123,6 +127,7 @@ try {
     $env:XDG_CACHE_HOME = $PreviousCacheHome
 }
 if ($ExitCode -ne 0) { throw "Ghidra 정밀 디컴파일 실패 (종료 코드 $ExitCode): $Binary" }
+# 결과 파일 셋이 모두 만들어졌고 비어 있지 않은지 확인한다.
 foreach ($file in @($RawC, $FunctionsTsv, $ConventionsTsv)) {
     if (-not (Test-Path -LiteralPath $file) -or (Get-Item -LiteralPath $file).Length -eq 0) {
         throw "결과 파일이 생성되지 않았습니다: $file"

@@ -10,6 +10,7 @@
 #include <string>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Split, Hex, Input 등.
 namespace {
 // 원본 관찰 도구와 같은 풀 크기이며 합성 부모의 가상 표 기록값은 역참조하지 않는다.
 constexpr std::uint32_t kCapacity=32768;

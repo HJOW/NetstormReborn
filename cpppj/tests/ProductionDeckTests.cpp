@@ -11,6 +11,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ProductionScene.
 namespace {
 // 원본격리관찰기의opaque주소다.호스트포인터로해석하지않는다.
 constexpr std::uint32_t kDeckToken=0x11100000;

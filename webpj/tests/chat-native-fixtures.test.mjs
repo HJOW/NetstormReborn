@@ -15,6 +15,7 @@ import { PLAYER_IDENTITY_RECORD_SIZE } from '../www/core/raw-player-identity.js'
 function rows(name) { return fs.readFileSync(new URL(`../../cpppj/tests/fixtures/${name}`, import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0).slice(1).map((line) => line.split('\t')); }
 // 바이트 배열을 소문자 hex 로, 바이트 문자열(1 문자 = 1 바이트)을 hex 로 기록해 제어문자/미작성 꼬리까지 비교한다.
 const hexBytes = (bytes) => Buffer.from(bytes).toString('hex');
+// 1문자를 1바이트로 본 문자열을 16진 문자열로 바꾼다.
 const hexText = (text) => Buffer.from(text, 'latin1').toString('hex');
 // 원문 입력 hex 를 UTF8 변환 없이 좁은 바이트 문자열로 되돌린다("-" 는 빈 문자열).
 const input = (hex) => (hex === '-' ? '' : Buffer.from(hex, 'hex').toString('latin1'));
@@ -27,11 +28,13 @@ class FormatStop extends Error { constructor(reason) { super(reason); this.reaso
 test('RawChatFormat 원본 10.78 372행: 정규식 캡처·슬롯 제거·두 manager 쓰기·설정 키와 선택 중단의 전체 부분 효과가 manager 메모리·캡처·호출 순서까지 일치한다', () => {
     const table = rows('chat-format-x86.tsv'); const failures = [];
     assert.equal(table.length, 372);
+    // 서식 관측 행마다 입력과 모드를 재현해 결과를 대조한다.
     for (const [index, fields] of table.entries()) {
         assert.equal(fields.length, 10, `행 ${index}`);
         const front = fields[0] === '1'; const source = input(fields[1]); const mode = fields[2];
         // 같은 두 비영 원문 입력만 구성한다.
         const first = new Uint8Array(2712); const second = new Uint8Array(2712);
+        // 두 manager 메모리를 서로 다른 0 아닌 무늬로 채운다.
         for (let i = 0; i < first.length; i += 1) { first[i] = (0xa5 + i * 17) & 255; second[i] = (0xb0 + i * 17) & 255; }
         const capture = new Uint8Array(CHAT_FORMAT_CAPTURE_BYTES).fill(0xd3); const globals = { current: mode.startsWith('assert') ? 0 : FIRST, subscriber: 100 }; const trace = [];
         const alias = (token) => { if (!token) return 0; if (token === FIRST) return 1; if (token === SECOND) return 2; throw new Error('서식 검사 manager 토큰 오류'); };
@@ -42,6 +45,7 @@ test('RawChatFormat 원본 10.78 372행: 정규식 캡처·슬롯 제거·두 ma
             stripSlots: (bytes) => { trace.push(`strip:${hexBytes(bytes)}`); stripChatFormatSlots(bytes); },
             copyFormat: (token, offset, text, count) => {
                 trace.push(`copy:${alias(token)}:${offset}:${count}`); copyChatManagerFormat(memory(token).subarray(offset), text, count);
+                // 서식을 복사한 뒤 모드에 따라 현재 manager 와 캡처를 바꾸거나 중단하는 장치이다.
                 if (mode === 'copySwitch') { globals.current = SECOND; globals.subscriber = 0xffffffff; const next = '~gNEXT'; for (let i = 0; i < next.length; i += 1) capture[i] = next.charCodeAt(i); capture[next.length] = 0; }
                 if (mode === 'stopCopy') throw new FormatStop('copy');
             },
@@ -69,6 +73,7 @@ function store(bytes, at, text) { for (let i = 0; i < text.length; i += 1) bytes
 test('RawChatMessage 원본 10.78 524행: 서식·wrap·say 세 호출 부모의 전체 manager/입력/지역 이름 바이트와 현재 이름·구독자 읽기·선택 중단이 호출 순서까지 일치한다', () => {
     const table = rows('chat-message-x86.tsv'); const failures = [];
     assert.equal(table.length, 524);
+    // 채팅 메시지 관측 524행을 차례로 재현해 대조한다.
     for (const [index, f] of table.entries()) {
         assert.equal(f.length, 20, `행 ${index}`);
         const kind = f[0]; const spec = Number(f[1]); const mask = Number(f[2]); const direct = Number(f[3]); const count = Number(f[4]); const receiver = f[5] === '1' ? SECOND : FIRST; const source = input(f[6]); const name = input(f[7]); const mode = f[8]; const lookup = f[9] === '1';
@@ -114,11 +119,13 @@ test('RawChatMessage 원본 10.78 524행: 서식·wrap·say 세 호출 부모의
 const PACKET_MANAGER = 0x12001000; const PACKET_RECIPIENTS = 0x12004000;
 // 원문 입력의 비정렬 BYTE/WORD/DWORD 를 같은 little endian 으로 쓰고(폭 밖 BYTE 는 보존) 읽는다.
 function putWidth(bytes, at, value, width = 4) { for (let i = 0; i < width; i += 1) bytes[at + i] = (value >>> (i * 8)) & 0xff; }
+// 바이트 배열의 지정 위치에서 width 바이트를 little endian 부호 없는 수로 읽는다.
 function readWidth(bytes, at, width = 4) { let result = 0; for (let i = 0; i < width; i += 1) result += bytes[at + i] * 2 ** (i * 8); return result; }
 
 test('RawChatPacket 원본 10.78 256행: 단독 9/fallback 송신 부모와 송수신 observer 의 전체 manager·수신자 물리·현재 전역·부분 효과가 호출 순서까지 일치한다', () => {
     const table = rows('chat-packet-x86.tsv'); const failures = [];
     assert.equal(table.length, 256);
+    // 채팅 패킷 관측 256행을 차례로 재현해 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 18, `행 ${index}`);
         const direct = Number(row[2]); const mask = Number(row[3]); const count = Number(row[4]); const mode = row[8];
@@ -137,6 +144,7 @@ test('RawChatPacket 원본 10.78 256행: 단독 9/fallback 송신 부모와 송�
             addRecipient: (target, added) => {
                 assert.equal(target, PACKET_MANAGER); trace.push(`add:${added}`); if (mode === 'stopAdd') throw new FormatStop('add');
                 const current = readWidth(manager, 0); putWidth(recipients, current * 4, added); putWidth(manager, 0, current + 1);
+                // addSwitch 모드에서는 수신자 추가 도중 전역·manager·이름을 바꿔 현재 값을 다시 읽는지 본다.
                 if (mode === 'addSwitch') { subscriber = 7; battle = 1 - battle; putWidth(manager, 16, 128); putWidth(manager, 12, 1); for (let i = 0; i < 8; i += 1) name[i] = 'Modified'.charCodeAt(i); name[8] = 0; }
             },
             send: (target, bytes) => { assert.equal(target, 9); packet = Uint8Array.from(bytes); trace.push(`send:9:${hexBytes(bytes)}`); if (mode === 'stopSend') throw new FormatStop('send'); },
@@ -167,12 +175,14 @@ function contextHex(context) { assert.equal(context.length, 8); const bytes = ne
 test('RawChatReceive 원본 10.78 238행: 버전/ASCII·무시·채널/관계 옵션·현재값 변경·선택 중단이 전체 패킷 바이트와 호출 순서까지 일치한다', () => {
     const table = rows('chat-receive-x86.tsv'); const failures = [];
     assert.equal(table.length, 238);
+    // 채팅 수신 관측 238행을 차례로 재현해 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 18, `행 ${index}`);
         const number = (at) => Number(row[at]); let battle = number(3); let subscriber = 100; let color = 44;
         const mask = number(4); const sender = number(5); const flags = number(6); const allied = number(7); const neutral = number(8); const ignored = number(9) !== 0; const mode = row[10];
         const source = Uint8Array.from(Buffer.from(row[11], 'hex')); const name = 'Sender'; const packet = new Uint8Array(256).fill(0xd3); const trace = [];
         putWidth(packet, 0, number(1), 1); putWidth(packet, 1, 0x41, 1); putWidth(packet, 2, 15 + name.length + 1 + source.length + 4, 2); putWidth(packet, 5, number(2), 1); putWidth(packet, 6, sender); putWidth(packet, 10, 7, 2);
+        // 수신 패킷에 본문 길이와 보낸 이 이름, 본문, 꼬리 DWORD 를 써 넣는다.
         putWidth(packet, 12, source.length, 2); putWidth(packet, 14, 1, 1); for (let i = 0; i < name.length; i += 1) packet[15 + i] = name.charCodeAt(i); packet[21] = 0; packet.set(source, 22); putWidth(packet, 22 + source.length, 100);
         const hooks = {
             read: (at) => {
@@ -207,6 +217,7 @@ class SubmitStop extends Error { constructor(where) { super(where); this.where =
 // 기록은 최초 원문 입력과 같은 세 장면만 구성한다(scene 0 은 빈 행, 1 은 6행, 2 는 확장을 요구하는 100행).
 function submitRecords(scene) {
     const rowsBytes = new Uint8Array(4800); const subscribers = [11, 22, 11, 0, 33, 44]; const flags = [0x20, 0x40, 0x28, 0xff, 0x80, 0xa0];
+    // 장면 종류에 따라 채팅 기록의 점유·플래그·Subscriber 를 채운다.
     for (let i = 0; i < 100; i += 1) { if (!scene || (scene === 1 && i >= 6)) continue; rowsBytes[i * 48 + 40] = scene === 2 ? 0x20 : flags[i]; putWidth(rowsBytes, i * 48 + 44, scene === 2 ? i + 11 : subscribers[i]); }
     return rowsBytes;
 }
@@ -216,6 +227,7 @@ function cText(bytes) { const end = bytes.indexOf(0); if (end < 0) throw new Err
 test('RawChatSubmit 원본 10.78 383행: 제출/수신자 추가의 전체 manager·이전/새 수신자 배열·식별자 지역·본문 작업 공간과 호출 순서·선택 중단이 모두 일치한다', () => {
     const table = rows('chat-submit-x86.tsv'); const failures = []; let stops = 0;
     assert.equal(table.length, 383);
+    // 채팅 제출 관측 383행을 차례로 재현해 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 16, `행 ${index}`);
         const scene = Number(row[2]); const mode = Number(row[3]); const initialCount = Number(row[4]); const capacity = Number(row[5]); const subscriber = Number(row[6]);
@@ -223,6 +235,7 @@ test('RawChatSubmit 원본 10.78 383행: 제출/수신자 추가의 전체 manag
         // 부모가 안 쓰는 꼬리까지 원문 명시 입력으로 정의한다.
         for (let i = 0; i < manager.length; i += 1) manager[i] = (165 + i * 17) & 255;
         putWidth(manager, 0, initialCount); putWidth(manager, 4, capacity); putWidth(manager, 8, SUBMIT_BUFFER); putWidth(manager, 12, 7); putWidth(manager, 16, 0xaabbccdd);
+        // manager 물리 전체를 0 아닌 무늬로 채운다.
         const old = new Uint8Array(capacity * 4); memory.set(SUBMIT_BUFFER, old); for (let i = 0; i < capacity; i += 1) putWidth(old, i * 4, 100 + i);
         const records = submitRecords(scene); const source = row[1] === '-' ? '' : Buffer.from(row[1], 'hex').toString('latin1'); const identity = new Uint8Array(PLAYER_IDENTITY_RECORD_SIZE).fill(0xa5); const work = Uint8Array.from(Buffer.from(row[13] === '-' ? '' : row[13], 'hex'));
         if (row[11] !== '-') identity.set(Buffer.from(row[11], 'hex'));
@@ -234,6 +247,7 @@ test('RawChatSubmit 원본 10.78 383행: 제출/수신자 추가의 전체 manag
             assertion: (number) => { trace.push(`A:${number}`); throw new SubmitStop('assertion'); },
             resolve: (record) => {
                 const name = cText(record.subarray(8)); trace.push(`R:${hexText(name)}`); resolves += 1; if (mode === 5 && resolves === 2) throw new SubmitStop('resolve');
+                // Unknown 이름을 ALLIES 로 바꾸는 등 모드에 따라 이름 조회 결과를 흉내 낸다.
                 if (mode === 3 && name === 'Unknown') { const replacement = 'ALLIES'; for (let i = 0; i < replacement.length; i += 1) record[8 + i] = replacement.charCodeAt(i); record[8 + replacement.length] = 0; }
                 const accepted = mode === 2 || (mode !== 1 && (name === 'Alice' || name === 'Bob')); if (accepted) putWidth(record, 4, name === 'Bob' ? 22 : 11); return accepted;
             },

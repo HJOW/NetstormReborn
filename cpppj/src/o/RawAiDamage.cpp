@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiDamage 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Coordinate.
 namespace {
 constexpr std::size_t kGuard=0x360,kHate=0x36c,kVery=0x378,kTracked=0x384; // 실제 네 pointer/capacity/count 기록이다.
 // 비정렬 little endian DWORD만 읽는다.

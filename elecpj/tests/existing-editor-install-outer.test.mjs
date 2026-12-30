@@ -6,10 +6,15 @@ import { installExistingEditorFile, installExistingEditorFort, installEditorFort
 
 // 고정 물리 BYTE의 독립 관측 장치이며 NUL 뒤 데이터도 비교한다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 지정 위치에 DWORD를 리틀 엔디언으로 쓰는 검사 도구이다.
 const put = (bytes, at, value) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(at, value, true);
+// 지정 위치의 DWORD를 읽는 함수이다.
 const get = (bytes, at) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(at, true);
+// NUL 앞까지의 이름 바이트를 돌려주는 함수이다.
 const name = (bytes) => bytes.subarray(0, bytes.indexOf(0));
+// NUL로 끝나는 이름을 버퍼에 쓰는 함수이다.
 const writeName = (bytes, text) => bytes.set(Buffer.from(text + '\0', 'latin1'));
+// ASCII 대문자를 소문자로 접은 문자열을 만드는 함수이다.
 const fold = (bytes) => Buffer.from(bytes).toString('latin1').replace(/[A-Z]/gu, (value) => value.toLowerCase());
 
 // 기대 열 없이 초기 입력과 실제 하위의 외부 효과만 제공한다.

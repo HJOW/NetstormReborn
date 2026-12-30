@@ -72,9 +72,13 @@ export class BombEffectTimerFields {
 
 // 420a40/41e100 의 전체 Frame 몸체이다. 사용: new RawBombEffectTimer(pool, types, () => now, { unpop, repop, refresh, fence }). (2026-11-08 WB04-E52)
 export class RawBombEffectTimer {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 재시도 기한을 계산할 때 쓰는 현재 게임 시각 조회기이다.
     #now;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 같은 PATCH 풀/188TYPE/게임 시계를 빌린다. (2026-11-08 WB04-E52)
@@ -149,7 +153,9 @@ export class RawBombEffectTimer {
 
 // Kernel 57 의 실제 현재 필드와 ProcessForm 수명을 함께 소유하는 프로세스이다. (2026-11-08 WB04-E52)
 export class BombEffectTimerProcess extends SquidProcess {
+    // 만료 처리와 대상 목록을 실행하는 주문 효과 로직이다.
     #logic;
+    // 이 프로세스의 Kernel 57 현재 필드 저장소이다.
     #fields;
 
     // 00420ad0/00420960 의 Init 없는 cdecl 생성이다. 현재 시각/부모를 읽거나 호스트에 부착하지 않는다. 사용: new BombEffectTimerProcess(pool, types, now, hooks, initialFlags). (2026-11-08 WB04-E52)

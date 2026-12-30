@@ -11,6 +11,7 @@
 #include <string_view>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortContent, FortContentList, FortObject 등 형식이 있다.
 namespace netstorm::o {
 // 내용물 목록의 한 항목(원본 FUN_004bd130 ↔ CD 00426dd0).
 struct FortContent {
@@ -47,6 +48,7 @@ struct FortObject {
 
     // 청크 안의 칸 좌표.
     int CellX() const { return position >> 4; }
+    // 청크 안 칸 좌표의 Y(position의 하위 4비트)를 돌려준다.
     int CellY() const { return position & 0xf; }
     // 원본이 소유자 바이트를 쓰는 값: 0이거나 8보다 크면 1.
     std::optional<int> NormalizedOwner() const;

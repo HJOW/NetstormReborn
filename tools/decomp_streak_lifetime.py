@@ -17,7 +17,9 @@ class StreakOracle(LifetimeOracle):
         super().__init__()
         with (ROOT/'extracted/refined/originals/functions.tsv').open(encoding='utf8') as stream:
             facts={int(row['entry'],16):row for row in csv.DictReader(stream,delimiter='\t')}
+        # 생성자 두 함수의 불연속 구간을 실행 허용 범위에 더한다.
         for entry in (0x458680,0x458480):
+            # 함수의 주소 조각을 하나씩 끝 주소 다음까지의 허용 구간으로 바꾼다.
             for part in facts[entry]['ranges'].split(';'):
                 low,high=(int(value,16) for value in part.split('-'))
                 self.allowed.append((low,high+1))
@@ -62,9 +64,12 @@ class StreakOracle(LifetimeOracle):
 def main():
     """두 x87 정밀도와 부모/부착 중 변경을 교차하고 기존 fixture는 변경하지 않는다."""
     rows=[]
+    # 부모 SID가 없는 경우(0)와 있는 경우(50)를 돈다.
     for parent in (0,50):
+        # 실행 중 값을 바꾸는 경우와 바꾸지 않는 경우를 교차한다.
         for mutate in (0,1):
             pair=[]
+            # 두 x87 정밀도에서 각각 새 에뮬레이터로 관찰한다.
             for control in (0x027f,0x037f):
                 oracle=StreakOracle()
                 observed=oracle.observe(parent,mutate,control)

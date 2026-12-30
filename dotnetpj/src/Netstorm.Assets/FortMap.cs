@@ -1,5 +1,6 @@
 using System.Text.Json;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 FortTerritory, FortMapObject, FortTerrainChunk 등 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>Territory의 6바이트 레코드. 미확정 필드는 원본 값을 보존한다.</summary>

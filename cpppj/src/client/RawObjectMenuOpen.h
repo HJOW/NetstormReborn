@@ -3,6 +3,7 @@
 #include "client/InputEvent.h"
 #include "client/RawObjectMenu.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ObjectMenuOpenHooks, RawObjectMenuOpen 형식이 있다.
 namespace netstorm::client {
 // 메뉴 생성·제목·실제 파생+a8·좌표 변환은 같은 Client/Session의 몸체를 공급한다.
 struct ObjectMenuOpenHooks {

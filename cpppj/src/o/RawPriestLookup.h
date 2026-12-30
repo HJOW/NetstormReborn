@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawPriestPostPop.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestLookup 형식이 있다.
 namespace netstorm::o {
 // 004921f0 / CD 0040d940: 목록 순서와 DWORD 소유자 인자를 그대로 보존하는 조회다.
 class RawPriestLookup {

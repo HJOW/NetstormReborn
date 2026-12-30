@@ -44,6 +44,7 @@ public sealed class HostHtmlMenus
         ArgumentNullException.ThrowIfNull(startup); ArgumentNullException.ThrowIfNull(screen); ArgumentNullException.ThrowIfNull(redraw);
         if (!text.BelongsTo(windows)) throw new ArgumentException("다른 HTML 창의 본문 장치", nameof(text));
         _tree = menu.Tree; _windows = windows;
+        // 토큰 노드를 부모 노드의 지정 위치에 붙인다.
         void Attach(uint token, float x, float y, uint parent, uint mode) => _tree.TreeHooks.Attach!(token, x, y, parent, mode);
         var hooks = new MenuGumpHooks { Node = token => _tree.Node(token) as MenuGumpNode, BaseNode = _tree.Node,
             Push = _tree.Tree.Push, Pop = token => { var node = _tree.Node(token) ?? throw new InvalidOperationException("메뉴 노드 없음"); Attach(token, node.X, node.Y, 0, 0); },

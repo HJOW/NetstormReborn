@@ -18,6 +18,7 @@ const LOCAL_KILL = 0x10;
 
 // 실제 client Form 에 부착되는 원본 냉각 연기 프로세스이다. bridge 는 시스템이 만든 내부 연결이다. (2026-11-09 WB04-E192)
 export class SmokeVisualProcess extends SquidProcess {
+    // 프로세스의 실행·그리기·반납을 시스템에 전달하는 연결이다.
     #bridge;
 
     // 실제 생성/부착/초기화는 시스템의 생성 경로가 순서대로 수행한다. (2026-11-09 WB04-E192)
@@ -46,11 +47,17 @@ export class SmokeVisualProcess extends SquidProcess {
 
 // 같은 원본 registry/Host/Kernel·난수와 연기 생성/프레임/소멸을 묶는 시스템이다. (2026-11-09 WB04-E192)
 export class SmokeVisualSystem {
+    // 다른 효과와 함께 쓰는 공통 표시 목록이다.
     #rendering;
+    // 불길 생성과 갱신에 쓰는 난수기이다.
     #random;
+    // 분해 프레임 계산에 쓰는 현재 화면·프레임 상태이다.
     #frame;
+    // 불길 입자를 그릴 때 쓰는 색표이다.
     #palette;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
+    // EvilRay 의 생성과 소멸 수명을 처리하는 몸체 객체이다.
     #lifetime;
     // 토큰 → 프로세스(소유권은 pending·Kernel·부모 0 보관 목록 중 하나)이다.
     #processes = new Map();

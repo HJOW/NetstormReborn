@@ -22,6 +22,7 @@ const CAPACITY = 24000;
 
 // fixture 파일 경로와 전체 행이다. (2026-11-08 WB04-E45)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 다리 붕괴 관측 fixture 전체 행이다.
 const decayRows = fixture('bridgedecay-x86.tsv');
 
 // 기대값의 Frames 행(실제 bridge.type 프레임 코드)을 코드 배열로 읽는다. (2026-11-08 WB04-E45)
@@ -38,6 +39,7 @@ function framesOf(table) {
 
 // "a,b,c;d,e,f" 형식의 정수 묶음, 입력 객체 13개 정수 필드이다. (2026-11-08 WB04-E45)
 const tuples = (text) => (text === '-' || text === '' ? [] : text.split(';').map((entry) => entry.split(',').map(Number)));
+// 정수 묶음 문자열을 다리 입력 객체 배열로 바꿔 돌려준다.
 const inputsOf = (text) => tuples(text).map((v) => ({ id: v[0], x: v[1], y: v[2], width: v[3], height: v[4], flags1: v[5] >>> 0, flags2: v[6] >>> 0, kind: v[7], frame: v[8], state: v[9], extra: v[10], graph: v[11], word: v[12] }));
 
 // 진단 문자열 바이트를 16진수로 직렬화한다. (2026-11-08 WB04-E45)
@@ -48,6 +50,7 @@ const sharedPool = new SidPool(CAPACITY, { server: true });
 
 // 기존 실제 PE의 외부 효과 경계를 동일하게 유지한 raw 입력 장면이다: 입력 순서대로 70부터 타입을 설치한다. (2026-11-08 WB04-E45)
 class RawDecayScene {
+    // 입력 객체와 프레임 코드로 raw 붕괴 장면을 만든다.
     constructor(inputs, codes, recordText, spotText, mode) {
         this.inputs = inputs;
         this.pool = sharedPool;
@@ -240,11 +243,14 @@ function scanScene(pool, types) {
     }
 }
 
+// double과 64비트 패턴 변환에 쓰는 8바이트 버퍼 뷰이다.
 const bitsView = new DataView(new ArrayBuffer(8));
+// 십진 문자열 64비트 패턴을 double로 바꿔 돌려준다.
 const doubleOf = (text) => {
     bitsView.setBigUint64(0, BigInt(text));
     return bitsView.getFloat64(0);
 };
+// double 값의 64비트 패턴을 BigInt로 돌려준다.
 const bitsOf = (value) => {
     bitsView.setFloat64(0, value);
     return bitsView.getBigUint64(0);

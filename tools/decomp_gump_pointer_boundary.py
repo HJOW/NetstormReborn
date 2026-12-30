@@ -32,6 +32,7 @@ def encode(value):
 def inputs():
     """결과 계산 없이 언어·정적 초기화·안팎·네 버튼 상태 비트의 입력을 교차한다."""
     values=[]
+    # 언어·플래그·안팎·버튼 비트 조합마다 포인터 사건 입력을 만든다.
     for language,flags,inside,outside,bits in itertools.product((0,3,7),(0,1,2,3,0x80000003),(0,1,0xffffffff),(0,1),range(32)):
         secondary_states=(0,1) if language==3 else (0,)
         for secondary_release in secondary_states:  # 언어3의 Ctrl 조합만 두 상태를 관측한다.
@@ -108,6 +109,7 @@ class Oracle(MemoryOracle):
             self.mu.emu_start(0x452f90,STOP,count=1000)
             assert self.mu.reg_read(UC_X86_REG_EIP)==STOP and self.mu.reg_read(UC_X86_REG_ESP)==STACK+4
         self.record=True;self.mu.mem_write(STACK,bytes(0x100))
+        # 선택 구간에 진입하기 전의 레지스터·플래그·FPU 상태를 설정한다.
         for register,value in ((UC_X86_REG_EAX,0),(UC_X86_REG_EBX,0),(UC_X86_REG_ECX,0),(UC_X86_REG_EDX,0),
             (UC_X86_REG_ESI,0),(UC_X86_REG_EDI,0),(UC_X86_REG_EBP,0),(UC_X86_REG_ESP,STACK),
             (UC_X86_REG_EFLAGS,2),(UC_X86_REG_FPCW,precision),(UC_X86_REG_FPSW,0),(UC_X86_REG_FPTAG,0xffff)):
@@ -126,6 +128,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--verify',action='store_true');args=parser.parse_args()
     if args.verify:
         report=json.loads(REPORT.read_text(encoding='utf-8'))
+        # 기록된 원문 파일의 SHA가 현재와 같은지 검사한다.
         for name,wanted in report['sha256'].items():assert digest(ROOT/name)==wanted,name
         assert report['rows']==len(inputs());print('포인터 앞단 원문 해시 확인',report['rows']);return
     oracle,rows=Oracle(),[]

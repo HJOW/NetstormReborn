@@ -36,6 +36,7 @@ function throwsOf(action) {
 
 // 같은 raw 풀/공통 삭제/Kernel/Host 에서 다른 표시와 빔을 함께 쓰는 장면이다(cpppj LightningScene). (2026-11-09 WB04-E196)
 class LightningScene {
+    // 실제 SID 풀, 해시, 타입을 갖춘 EvilRay 표시 검사 장면을 만든다.
     constructor() {
         this.pool = new SidPool(32768, { server: true });
         this.hash = new SquidHash();

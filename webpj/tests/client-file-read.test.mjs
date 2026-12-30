@@ -83,12 +83,14 @@ test('GIF 파일: 치수와 색 번호를 같은 입력에서 읽고 크기 0·L
 function fontFile({ signature = 'BitmapFontData\x1a\0', version = 1, charset = 256 } = {}) {
     const bytes = new Uint8Array(4132);
     const view = new DataView(bytes.buffer);
+    // 글꼴 캐시 파일 앞 16바이트에 서명 문자열을 쓴다.
     for (let index = 0; index < 16; index += 1) bytes[index] = signature.charCodeAt(index);
     view.setUint32(16, version, true);
     view.setInt32(20, 14, true);
     view.setInt32(24, 11, true);
     view.setInt32(28, 3, true);
     view.setUint32(32, charset, true);
+    // 256글자의 폭 관련 표 세 개를 채운다.
     for (let code = 0; code < 256; code += 1) {
         view.setInt32(36 + code * 4, 5, true);
         view.setInt32(36 + 1024 + code * 4, -2, true);
@@ -101,6 +103,7 @@ function fontFile({ signature = 'BitmapFontData\x1a\0', version = 1, charset = 2
 test('글꼴 캐시 파일: 서명·버전·글자 수 판정이 원문 reader 시나리오와 같다', () => {
     // 고정 관측의 reader(쓰기 아님) 행에서 시나리오별 반환값(1 읽음/0 안 읽음)을 모은다. 시나리오: 7 글자 수 255, 8 버전 2, 9 첫 글자 X, 10 마지막 서명 바이트 255.
     const returned = new Map();
+    // 관측의 읽기 행에서 시나리오별 반환값을 모은다.
     for (const row of readRows('font-cache-file-x86.tsv')) {
         const [writing, , , scenario] = row[0].split(',').map(Number);
         if (writing !== 0 || scenario < 7 || scenario > 10 || row[1] !== 'ok') continue;

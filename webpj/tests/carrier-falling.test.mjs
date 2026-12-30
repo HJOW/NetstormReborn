@@ -37,6 +37,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 큰 가상 효과만 명시하며 부모의 좌표/분기/캡처 계산은 제품 몸체가 수행하는 장면이다. (2026-11-08 WB04-E73)
 class CarrierFallingScene {
+    // 낙하 시험에 쓰는 서버 풀·타입 표·프레임·지면 표를 준비한다.
     constructor() {
         this.pool = new SidPool(24000, { server: true });
         this.types = Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0 }));
@@ -99,6 +100,7 @@ class CarrierFallingScene {
         // 조회 좌표와 독립인 hash0 입력 패턴이다. 같은 입력이면 다시 채우지 않는다.
         const key = `${input[15]},${input[16]}`;
         if (this.surfaceKey !== key) {
+            // 입력 값에 따라 지면 표 전체를 빈칸과 번호가 섞인 무늬, 단일 값, 0 중 하나로 채운다.
             for (let index = 0; index < this.surface.length; index += 1) this.surface[index] = input[16] ? (index % 7 === 0 ? 0 : 60 + (index % 2)) : input[15] ? 60 : 0;
             this.surfaceKey = key;
         }

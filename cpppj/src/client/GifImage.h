@@ -2,6 +2,7 @@
 #pragma once
 #include "client/VFXDraw.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 DecodeGif, DecodeBackgroundGif, FitGifToHeight 함수가 있다.
 namespace netstorm::client {
 // GIF87a/89a의 첫 이미지·LZW·인터레이스를 해독한다. 원본처럼 화면 팔레트를 그대로 사용한다.
 IndexedImage DecodeGif(std::span<const std::uint8_t> bytes);

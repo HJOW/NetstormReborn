@@ -47,14 +47,18 @@ async function observe(stage) {
 
 try {
     new OptionsFileStore(user).setItem('netstorm.settings',JSON.stringify({version:1,values:{welcomeGiven:1,tellTips:0,autoDemo:0,sound:0,music:0,language:1}}));
+    // DevTools 접속 주소를 전달할 Promise와 격리된 실행 환경을 준비한다.
     let resolveEndpoint,rejectEndpoint;const endpoint=new Promise((resolve,reject)=>{resolveEndpoint=resolve;rejectEndpoint=reject;}),env={...process.env,NETSTORM_USER_DATA:user};delete env.NODE_OPTIONS;
     child=spawn(executable,['--remote-debugging-port=0','--user-data-dir='+path.join(output,'ChromiumProfile'),...(packaged?[]:[root])],{env,windowsHide:hiddenLaunch,stdio:['ignore','pipe','pipe']});
+    // Chromium 준비가 60초를 넘기면 실패시키는 타이머다.
     const timer=setTimeout(()=>rejectEndpoint(new Error('편집 검사 Chromium 준비 기한 초과')),60000);exited=new Promise((resolve)=>child.once('exit',(code,signal)=>{clearTimeout(timer);rejectEndpoint(new Error('편집 앱 조기 종료:'+code));resolve({code,signal});}));child.once('error',rejectEndpoint);child.stdout.on('data',(bytes)=>{stdout=(stdout+bytes).slice(-32768);});child.stderr.on('data',(bytes)=>{stderr=(stderr+bytes).slice(-32768);const match=stderr.match(/DevTools listening on (ws:\/\/[^\s]+)\r?\n/u);if(match){clearTimeout(timer);resolveEndpoint(match[1]);}});
+    // DevTools 프로토콜로 앱에 붙어 첫 페이지와 컨텍스트를 얻는다.
     browser=await chromium.connectOverCDP(await endpoint);const context=browser.contexts()[0];page=context.pages()[0]||await context.waitForEvent('page');page.setDefaultTimeout(90000);page.on('pageerror',(error)=>report.errors.push(error.stack??error.message));page.on('console',(message)=>{if(message.type()==='error')report.consoleErrors.push(message.text());});
     await enterMainMenu(page);if(process.platform==='win32'){report.windowAtMenu=await readNativeTestWindow(child);assert.ok(report.windowAtMenu.running);if(!hiddenLaunch)assert.notEqual(report.windowAtMenu.handle,'0','실제 표시한 시험 창');}await edit();await observe('first-edit');
     await page.evaluate(()=>window.netstorm._runScriptCommand({name:'SaveGoMain',argument:0}));await page.waitForFunction(()=>window.netstorm.state==='mainMenu'&&!window.netstorm._campaignWorld);
     report.knowledge=await checkMainMenuKnowledge(page,path.join(output,'knowledge-after-edit.png'));
     await page.evaluate(()=>{const app=window.netstorm;window.__editorBefore={app,local:app._clientLocal,connections:app._clientConnections,players:app._clientPlayers};const root=app._root;app.destroy();app.init(root);});await page.waitForFunction(()=>window.netstorm.state==='clickToStart');await enterMainMenu(page);
+    // 앱을 파괴하고 다시 만든 뒤의 객체들이 새것인지 비교할 값을 읽는다.
     const identity=await page.evaluate(()=>{const app=window.netstorm,old=window.__editorBefore;return{sameApp:old.app===app,newLocal:old.local!==app._clientLocal,newRegistry:old.connections!==app._clientConnections,newPlayers:old.players!==app._clientPlayers,oldBindings:old.connections.bindings.size};});assert.deepEqual(identity,{sameApp:true,newLocal:true,newRegistry:true,newPlayers:true,oldBindings:0});report.stages.push({stage:'same-app-reinitialized',...identity});
     await edit();await observe('second-edit');
     // 활성 World의 직접 destroy/init도 실제 정리 순서로 검증한다.
@@ -65,6 +69,7 @@ try {
     if(process.env.NETSTORM_EDITOR_TRACE==='1')await page.evaluate(()=>window.netstormHost.log({level:'warning',scope:'test.editor-lifecycle',message:'편집 수명 시험의 실제 종료 전 메인 활동 저장'}));
     const quitAt=performance.now(),detach=process.env.NETSTORM_EDITOR_DETACH==='1'; // 분리 시험은 실제 quit 호출만 예약하며 원래30초 총기한을 늘리지 않는다.
     if(detach){await page.evaluate((delay)=>{window.setTimeout(()=>{void window.netstorm.quit();},delay);},DETACHED_QUIT_DELAY);await browser.close();browser=null;report.detachedWindow=await readNativeTestWindow(child);report.disconnectMs=performance.now()-quitAt;assert.ok(report.detachedWindow.running&&report.detachedWindow.handle!=='0');assert.ok(report.disconnectMs<DETACHED_QUIT_DELAY,'실제 quit 실행 전 CDP 분리/창 생존 확인');report.quitResult='scheduled-after-disconnect';}
+    // 아직 종료 전이면 quit을 호출하고, 앱이 제한 시간 안에 종료 코드 0으로 끝나는지 확인한다.
     else report.quitResult=await page.evaluate(()=>window.netstorm.quit()).catch((error)=>{if(!/closed|destroyed/u.test(error.message))throw error;return'closed';});let quitTimer;const exit=await Promise.race([exited,new Promise((resolve,reject)=>{quitTimer=setTimeout(()=>reject(new Error('편집 앱 정상 종료 기한 초과')),detach?Math.max(1,30000-(performance.now()-quitAt)):30000);})]).finally(()=>clearTimeout(quitTimer));report.quitMs=performance.now()-quitAt;assert.equal(exit.code,0);report.stages.push({stage:'name-modal-quit',exit});assert.deepEqual(report.errors,[]);assert.deepEqual(report.consoleErrors,[]);report.ok=true;
 }catch(error){report.error=error.stack??String(error);report.pageClosed=page?.isClosed();process.exitCode=1;if(page&&!page.isClosed())await page.screenshot({path:path.join(output,'failure.png')}).catch(()=>{});
     // 창 반납 뒤 종료 시간 초과만 추가 관측한다. CDP 연결만 끊고 원래 실패/30초 기준은 유지한다.

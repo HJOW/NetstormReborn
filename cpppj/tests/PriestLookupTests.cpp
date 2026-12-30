@@ -3,6 +3,7 @@
 #include "o/RawConstructionSelection.h"
 #include "o/RawPriestPreDestroy.h"
 
+// 이 파일 안에서만 쓰는 도우미다: Fixture, Node, Replay 등.
 namespace {
 using namespace netstorm::test::construction;
 // 각 PE에서 얻은 전체 조회의 독립 관찰 행 수와 입력 슬롯 개수다.

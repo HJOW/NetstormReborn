@@ -14,9 +14,13 @@ import { dispatchSelectionKeyInput, dispatchAiUtilityCommandInput, aiUtilityComm
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E23)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 선택 키 부모의 원본 관측 행이며 fixture 가 없으면 null 이다.
 const selectionRows = fixture('selection-key-input-x86.tsv');
+// AI·간헐천 일반 명령의 원본 관측 행이다.
 const aiRows = fixture('ai-utility-commands-x86.tsv');
+// 편집 객체 취득의 원본 관측 행이다.
 const pickupRows = fixture('cursor-object-pickup-x86.tsv');
+// 10진 문자열을 부호 없는 32비트 수로 바꾼다.
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
 
 // 메뉴 명령 주소→값 표의 세 항목이다(cpppj GameMenuCommands.cpp). (2026-11-08 WB04-E23)
@@ -25,6 +29,7 @@ const MENU_COMMANDS = new Map([[0x00542974, 0x020000a0], [0x005429ac, 0x020000ae
 // 정지/Shift/Control/Alt 와 대소문자·F4/F5 의 모든 원문 480행을 방문한다.
 test('선택 키 부모: 원본10.78 480행(정지·수정키·대소문자·F4/F5/F6)', { skip: !selectionRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 선택 키 관측 행마다 입력을 재현해 호출 순서를 대조한다.
     for (const fields of selectionRows) {
         assert.equal(fields.length, 2);
         const row = fields[0].split(',').map(number);
@@ -49,8 +54,10 @@ test('선택 키 부모: 원본10.78 480행(정지·수정키·대소문자·F4/
 // 뗌/명령 사건은 키로 오인하지 않으며 정지나 F4 수정키 거부는 실제 선택/카메라를 요구하지 않는다.
 test('선택 키 부모: 지연 관문과 정확한 코드', () => {
     const hooks = {};
+    // 뗌·명령·왼쪽 버튼 등 선택 키가 아닌 코드는 처리하지 않는지 확인한다.
     for (const code of [(InputCode.release | 0x4e) >>> 0, (InputCode.command | 0x48) >>> 0, (InputCode.leftButton | 0x50) >>> 0, 0x56]) assert.equal(dispatchSelectionKeyInput({ code, x: 0, y: 0 }, hooks), false);
     hooks.paused = () => true;
+    // 정지 상태에서는 해당 키들이 소비되는지 확인한다.
     for (const code of [0x4e, 0x52, 0x740000]) assert.equal(dispatchSelectionKeyInput({ code, x: 0, y: 0 }, hooks), true);
     hooks.paused = () => false;
     assert.equal(dispatchSelectionKeyInput({ code: (0x730000 | InputCode.control) >>> 0, x: 0, y: 0 }, hooks), true);
@@ -61,6 +68,7 @@ test('선택 키 부모: 지연 관문과 정확한 코드', () => {
 // 실제 선택된 call 과 param2 전체 DWORD 를 modifier/outside/release 마다 비교한다.
 test('AI/간헐천 일반 명령: 원본10.78 72행(선택된 부모·param2 전체 DWORD·뗌)', { skip: !aiRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // AI·간헐천 명령 관측 행마다 분배 결과를 대조한다.
     for (const row of aiRows) {
         assert.equal(row.length, 4);
         let trace = '';
@@ -86,6 +94,7 @@ test('AI/간헐천 일반 명령: 소비 범위·누락·실패와 이름표', (
 // 기대값은 독립 CPU fixture 에서만 읽는다.
 test('편집 객체 취득: 원본10.78 96행(TYPE/WORD/flags/Unpop 변경/생성 0)', { skip: !pickupRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 편집 객체 취득 관측 행마다 객체를 재현해 결과를 대조한다.
     for (const row of pickupRows) {
         assert.equal(row.length, 7);
         const pool = new SidPool(24000);

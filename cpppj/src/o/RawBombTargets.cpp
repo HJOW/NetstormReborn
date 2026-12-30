@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBombTargets 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Truncate, Snap 등.
 namespace {
 constexpr float kSnapBias=0.9999899864196777F; // 실제502310의 원본 float 상수다. 다른 탐색기의0.9999와 구별한다.
 constexpr double kSigned64Limit=9223372036854775808.0; // 원본_ftol의 유효 signed64 상한이다.

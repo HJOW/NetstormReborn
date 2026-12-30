@@ -15,9 +15,11 @@ async function clickLabel(page, label) {
 // 채팅 기록 100개 중 Subscriber(+44)가 0 이 아닌 기록 수와 시간 동기화 세 DWORD 이다.
 const occupied = (page) => page.evaluate(() => {
   const records = window.netstorm._clientChatRecords; let count = 0;
+  // 채널 기록 100개 중 점유 값이 0이 아닌 것을 센다.
   for (let index = 0; index < 100; index += 1) { const at = index * 48 + 44; if (((records[at] | (records[at + 1] << 8) | (records[at + 2] << 16) | (records[at + 3] << 24)) >>> 0) !== 0) count += 1; }
   return count;
 });
+// 시간 동기화의 연결, 응답 모드, 게임 틱 값을 읽어 온다.
 const synchronization = (page) => page.evaluate(() => { const state = window.netstorm._clientLocal.clockSynchronization(); return [state.connection, state.replyMode, state.gameTicks]; });
 
 test('스커미시 미션을 떠나면 점유된 채팅 채널 기록과 시간 동기화가 처음 상태로 돌아간다', async ({ page }) => {

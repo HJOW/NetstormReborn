@@ -3,7 +3,9 @@
 #include "client/RawCarrierDropPoint.h"
 #include <bit>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCarrierInput 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 // 도달한 미연결 효과만 그 지점에서 거부한다.
 template<class F> const F& Need(const F& hook) { if (!hook) throw std::logic_error("운반체 실제 사용자입력 하위 미연결");return hook; }

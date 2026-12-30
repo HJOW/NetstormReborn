@@ -67,8 +67,11 @@ public sealed partial class ClientHostGame
         var startup = _startup ?? throw new InvalidOperationException("섬 추가 창의 실제 시작 자산 없음");
         _editorIslandTypes ??= new TypeCatalog(startup.Files);
         _editorIslandShapes ??= new ShapeDatabase(AssetTables.ShapeImage);
+        // 현재 템플릿 소유자 번호를 돌려준다.
         uint Owner() => _gameplay.Player.TemplateOwner;
+        // 섬 그림에 쓸 녹색의 팔레트 값을 돌려준다.
         uint Green() => _driver.Screen.Colors().Basic[2];
+        // 지정한 지도와 소유자의 편집기 섬 그림을 만든다.
         TerrainBitmapImage Render(ChunkMap map, uint owner) => session.BuildEditorIslandImage(map, owner, _editorIslandTypes, _editorIslandShapes, Green);
         return new HostEditorIslandDevices
         {

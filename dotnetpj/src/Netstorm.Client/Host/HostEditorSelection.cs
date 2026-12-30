@@ -5,6 +5,7 @@ using Netstorm.Client.Mission;
 using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostEditorSelection 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>
@@ -13,8 +14,11 @@ namespace Netstorm.Client.Host;
 /// </summary>
 public sealed class HostEditorSelection : IDisposable
 {
+    /// <summary>편집 선택이 사용하는 시작 장면이다.</summary>
     private readonly HostStartupScene _startup;
+    /// <summary>명령 문자열을 만들 때 쓰는 순환 문자열 버퍼다.</summary>
     private readonly ScriptStringRing _strings;
+    /// <summary>지정한 이름의 안내 명령을 실행하는 동작이다.</summary>
     private readonly Action<string> _tell;
     /// <summary>같은 Client의 선택 전역과 향후 State 실행 블록이다.</summary>
     public FortSelectionGlobals State { get; }

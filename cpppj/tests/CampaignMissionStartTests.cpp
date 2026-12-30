@@ -14,6 +14,7 @@
 #include <map>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: StartExternal, StartMissionInput.
 namespace {
 // 실제게임계산을대신하지않는장치/시간/설정외부입력과요청기록이다.
 struct StartExternal {
@@ -239,6 +240,7 @@ TEST_CASE(CampaignMissionStart_RequiredEffectFailurePreservesOriginalPartialWrit
     effects.settingsBytes={};CHECK(Throws([&] { RawCampaignMissionStartBindings missing(session,script,gate,state,globals,ai,effects); }));
 }
 
+// 이 파일 안에서만 쓰는 도우미다: StartProtectedDemo.
 namespace {
 // 실제 데모 미션의 같은 Session/Script/게이트를 시작한다. GUI 명령 분배 자체의 검사는 별도다.
 void StartProtectedDemo(std::string_view name) {
@@ -289,6 +291,7 @@ TEST_CASE(CampaignDemoStart_GuardMyBack) { StartProtectedDemo("GuardMyBack"); }
 // 세 소유자와 배신 동맹 설정이 있는 세 번째 원본 데모다.
 TEST_CASE(CampaignDemoStart_DissolvedAlliance) { StartProtectedDemo("DissolvedAlliance"); }
 
+// 이 파일 안에서만 쓰는 도우미다: RunProtectedKernelFrames.
 namespace {
 // 원본 자원을 바꾸지 않고 실제 Start 뒤 같은 Session의 Kernel을10초 진행한다. Guide/GUI 경로 검사는 별도다.
 void RunProtectedKernelFrames(std::string_view name,bool demo) {
@@ -527,6 +530,7 @@ TEST_CASE(CampaignCrossbow_ActualNaturalDamageBeforeAiStart) {
     CHECK(session.AiMemory().Allocations().empty() && core.bookkeeping.depth==0);
     std::fprintf(stderr,"실제 Start 전 화살 자연 피격: frame%u source%u target%u HP%d→%d projectile%u Form%u\n",collisionFrame,firing.value,victim.value,before,after,projectile.value,missileForm.value);
 }
+// 이 파일 안에서만 쓰는 도우미다: CheckStartedDemoAiReaction.
 namespace {
 // 실제 StartDemo의 자연 피격에서 명시 감시 목록 입력의 유무를 구별한다.
 void CheckStartedDemoAiReaction(bool tracked) {

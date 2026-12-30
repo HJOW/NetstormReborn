@@ -41,6 +41,7 @@ function setActivity(scene, id, wall, frame) {
 }
 
 test('연결 확인 상태(29/33)에서 연결 11 이 없으면 아무 효과 없이 반환한다', () => {
+    // 연결 확인 상태 29 와 33 각각에서 연결 11 이 없으면 효과 없이 끝나는지 확인한다.
     for (const state of [29, 33]) {
         const scene = makeScene({ hooks: { connectionExists: (index) => { scene.trace.push(`exists,${index}`); return false; } } });
         scene.phase[0] = state;
@@ -57,6 +58,7 @@ test('연결 확인 상태(29/33)에서 연결 11 이 없으면 아무 효과 �
 });
 
 test('진행 상태(14)가 아니면 연결 확인 없이 다음 활동 끝을 벽시각+1.0 으로 둔다', () => {
+    // 진행 상태 14 가 아닌 상태들에서 연결 확인 없이 벽시각만 읽는지 확인한다.
     for (const state of [0, 13, 15, 28, 30, 32, 34]) {
         const scene = makeScene();
         scene.phase[0] = state;
@@ -97,8 +99,10 @@ test('활동 송신: 끝이 지났을 때만 송신하고 송신 뒤 서버 권�
 });
 
 test('서버: Player 1..8 의 현재 flags 1·15초 초과·활동 프레임·로컬 owner 아님·전투 종료 아님일 때만 종류 2 안내를 낸다', () => {
+    // 서버이고 Player 1..8 이 접속·활동한 기준 장면을 만든다.
     const base = () => {
         const scene = makeScene({ globals: { server: { value: true }, heartbeatEnd: { value: 5000 } } });
+        // Player 1..8 의 접속 flags 를 켜고 활동 시각 0, 프레임 7 을 기록한다.
         for (let player = 1; player < 9; player += 1) { scene.players[player * 180 + 0x50] = 1; setActivity(scene, player, 0, 7); }
         return scene;
     };
@@ -115,6 +119,7 @@ test('서버: Player 1..8 의 현재 flags 1·15초 초과·활동 프레임·�
         ['경과 15초', (scene) => { setActivity(scene, 4, 85, 7); }],
         ['활동 프레임 0', (scene) => { setActivity(scene, 4, 0, 0); }]
     ];
+    // 안내 조건을 하나씩 깨는 경우마다 Player 4 의 상태 안내가 나오지 않는지 확인한다.
     for (const [label, mutate] of cases) {
         const scene = base();
         mutate(scene);
@@ -145,6 +150,7 @@ test('서버: Player 1..8 의 현재 flags 1·15초 초과·활동 프레임·�
 
 test('서버 Player 물리: 현재 9행이 아니면 첫 반복에서 거부한다', () => {
     const scene = makeScene({ globals: { server: { value: true }, heartbeatEnd: { value: 5000 } } });
+    // Player 표가 9행 크기가 아니면 RangeError 로 거부하는지 확인한다.
     for (const size of [0, 9 * 180 - 1, 9 * 180 + 1]) {
         scene.globals.players = () => new Uint8Array(size);
         assert.throws(() => pollConnectionHealth(scene.globals, scene.hooks), RangeError);
@@ -212,6 +218,7 @@ test('자동 서버 이전: 연결 9 가 없거나(20초 초과·프레임 차 2
         [79, 5000, false],
         [79, 5001, true]
     ];
+    // 벽시각과 프레임 간격의 경계 조합마다 저장 안내가 나는지 기대값과 비교한다.
     for (const [wall, frame, expected] of gapCases) {
         const scene = base();
         setActivity(scene, 9, wall, frame);
@@ -235,6 +242,7 @@ test('캡처 순서: 활동 송신 뒤 현재 owner 와 프레임 벽시각을 �
     assert.equal(scene.trace.some((entry) => entry.startsWith('status')), false);
     // 로컬 owner 는 프레임 벽시각과 같은 시점에 한 번 캡처한다(반복 중 바뀌어도 첫 값을 쓴다).
     const owner = makeScene({ globals: { server: { value: true }, heartbeatEnd: { value: 5000 } } });
+    // 로컬 owner 캡처 시험을 위해 Player 1..8 을 모두 접속·활동 상태로 둔다.
     for (let player = 1; player < 9; player += 1) { owner.players[player * 180 + 0x50] = 1; setActivity(owner, player, 0, 7); }
     owner.hooks.battleFinished = () => { owner.globals.localOwner.value = 4; return false; };
     pollConnectionHealth(owner.globals, owner.hooks);
@@ -274,6 +282,7 @@ test('선택된 장치만 요구하고 누락은 명시 오류이며 자연 반�
 
 test('읽기 전용 전역은 상자·함수·단순 값으로 받는다', () => {
     const scene = makeScene({ globals: { server: () => true, localOwner: 2, autoRestart: () => 1, heartbeatEnd: { value: 5000 } } });
+    // Player 1..8 의 접속 flags 를 켜고 활동 시각 0, 프레임 7 을 기록한다.
     for (let player = 1; player < 9; player += 1) { scene.players[player * 180 + 0x50] = 1; setActivity(scene, player, 0, 7); }
     pollConnectionHealth(scene.globals, scene.hooks);
     assert.equal(scene.trace.includes('status,2,2'), false);
@@ -294,6 +303,7 @@ test('읽기 전용 전역의 함수 형태는 반환값을 읽고 연결 9 조�
     assert.equal(noAuto.trace.includes('save'), false);
     // 로컬 owner 함수의 값이 서버 순회의 제외 대상이다.
     const owner = makeScene({ globals: { server: () => true, localOwner: () => 3, heartbeatEnd: { value: 5000 } } });
+    // 로컬 owner 캡처 시험을 위해 Player 1..8 을 모두 접속·활동 상태로 둔다.
     for (let player = 1; player < 9; player += 1) { owner.players[player * 180 + 0x50] = 1; setActivity(owner, player, 0, 7); }
     pollConnectionHealth(owner.globals, owner.hooks);
     assert.equal(owner.trace.includes('status,2,3'), false);

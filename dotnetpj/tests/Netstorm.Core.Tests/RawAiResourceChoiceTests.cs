@@ -2,6 +2,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawAiResourceChoiceTests, AiResourceScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // AI 자원 선택을 검사하는 클래스다. 2026-11-26 R4-5b 자원 선택 이식에서 추가됐다.

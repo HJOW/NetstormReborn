@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiObjectNotice 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Signed 등.
 namespace {
 constexpr double kGuardDistanceSquared=180.5,kLostCarrierDelay=30.0; //00501700/00501708의 실제 QWORD다.
 // 원본 비정렬 DWORD를 현재 바이트에서 읽는다.

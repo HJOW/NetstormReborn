@@ -7,6 +7,7 @@ namespace netstorm::o { // 게임 정지와 별개로 연결 활동의 실제 �
 namespace { // 선택된 외부 장치와 실제 Player 바이트 범위만 확인한다.
 template<class F> const F& Need(const F& effect) { if (!effect) throw std::logic_error("연결 감시 실제 장치 미연결");return effect; } // 자연 반환 가지에서는 사용하지 않는 장치를 요구하지 않는다.
 }
+// 프레임마다 연결 상태를 확인해 heartbeat를 보내고 활동 지연을 감시한다. 더 진행하지 않으면 false를 돌려준다.
 bool PollConnectionHealth(ConnectionHealthGlobals g,const ConnectionHealthHooks& h) {
     if ((g.phase[0]==29 || g.phase[0]==33) && !Need(h.connectionExists)(11)) return false;
     if (g.phase[0]!=14) { g.heartbeatEnd=Need(h.wallSeconds)()+1.0;return false; }

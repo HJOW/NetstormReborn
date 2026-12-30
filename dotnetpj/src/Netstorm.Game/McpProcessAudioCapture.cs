@@ -75,6 +75,7 @@ public sealed class McpProcessAudioCapture : IMcpAudioCapture
         {
             // AUDIOCLIENT_ACTIVATION_PARAMS(프로세스 루프백, 대상 트리 포함)와 VT_BLOB PROPVARIANT를 만든다.
             parameters = Marshal.AllocHGlobal(12); Marshal.WriteInt32(parameters, 0, 1); Marshal.WriteInt32(parameters, 4, processId); Marshal.WriteInt32(parameters, 8, 0);
+            // PROPVARIANT 메모리 24바이트를 0으로 채우고 활성화 인수를 넣는다.
             variant = Marshal.AllocHGlobal(24); for (int i = 0; i < 24; i += 4) Marshal.WriteInt32(variant, i, 0); Marshal.WriteInt16(variant, 0, 65); Marshal.WriteInt32(variant, 8, 12); Marshal.WriteIntPtr(variant, 16, parameters);
             var handler = new ActivationHandler(); Guid audioClient = typeof(IAudioClient).GUID;
             int hr = ActivateAudioInterfaceAsync("VAD\\Process_Loopback", ref audioClient, variant, handler, out IActivateAudioInterfaceAsyncOperation operation);
@@ -92,6 +93,7 @@ public sealed class McpProcessAudioCapture : IMcpAudioCapture
             long start = Qpc100ns(); _started = true; _ready.Set();
             long written = 0, silence = 0, nonZero = 0; byte[] zeros = new byte[4096 * BlockAlign];
             // 무음 프레임을 채워 시간축을 맞춘다.
+            // 시간축에 맞추려고 지정한 프레임 수만큼 무음을 쓴다.
             void Pad(long frames) { frames = Math.Min(frames, MaxSilence); while (frames > 0) { int step = (int)Math.Min(frames, 4096); writer!.Write(zeros, 0, step * BlockAlign); frames -= step; written += step; silence += step; } }
             WaitHandle[] waits = [_stop, bufferEvent]; bool stop = false;
             // 중지 신호까지 패킷을 받아 쓴다.

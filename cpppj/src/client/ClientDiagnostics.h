@@ -27,8 +27,10 @@ void QueryDeveloperDirectDraw(const std::function<void(std::string_view)>& log);
 bool DispatchBuildRecordKey(Client& client,InputEvent event);
 // 같은 실제 기록 파일에 RL 라벨 또는 배치 정보 한 행을 쓰며 현재 cursor.recording 관문은 호출자가 유지한다.
 void RecordDeveloperBuildLabel(Client& client,std::string_view label);
+// 현재 recorder가 맞는 배치 한 건을 건설 기록 파일에 남긴다.
 void RecordDeveloperBuildPlacement(Client& client,std::uint32_t token,std::string_view type,float x,float y,std::uint32_t argument,std::uint32_t rotation);
 struct ClientBuildReplayGlobals; // 실제 재생 전역은 Client 초기화 때 한 번만 만들고 Session에 같은 소유자를 빌린다.
+// 추적 플래그와 건설 기록 파일을 Client 수명 동안 보관하는 진단 전역 구조체이다.
 struct ClientTraceGlobals {
     std::uint32_t heapTrace{},heapAllocated{}; //0054dab0/00557dfc의 BSS0이며 Session 교체와 무관한 원문 프레임 진단이다. 빈437f0에 호스트 힙 집계를 추가하지 않는다.
     std::shared_ptr<FILE> buildRecord; //495860의 실제 기록 stream이며 Client 반납 때 fclose하고 Session 교체에서 유지한다.

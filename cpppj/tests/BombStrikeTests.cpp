@@ -5,6 +5,7 @@
 #include <iostream>
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: StrikeScene.
 namespace {
 constexpr std::array<std::uint32_t,4> kStrikeTables{0x502908,0x5029d0,0x502aa8,0x502b70}; // 독립 실행기가 보호PE에서 확인한 실제 표다.
 constexpr std::uint32_t kStrikeTarget=0x501dd0,kStrikeAlt=0x20000800; // 현재 피해/삭제 가상 경계를 구별하는 원문 토큰이다.

@@ -13,7 +13,7 @@ const TEXTS = Object.freeze({
     japanese: { load: '設定を読み込む', copy: '設定をコピー', note: '設定とキャンペーン進行状況 (JSON)', apply: '適用', cancel: 'キャンセル', close: '閉じる', copied: 'クリップボードにコピーしました。', failed: '設定を読み込めません。JSONの形式と値を確認してください。', copyFailed: 'テキストを選択してCtrl+Cでコピーしてください。', storage: '設定を保存できません。現在のゲームは維持されます。' },
 });
 
-// Optionsの行と実際の画面が同じ表示文言を使う。
+// Options의 행과 실제 화면이 같은 표시 문구를 쓴다.
 export function settingsTransferTexts(language) { return TEXTS[language] ?? TEXTS.english; }
 
 // 종료는 한 번만 실행하고 사건 처리기와 DOM을 함께 반납한다.

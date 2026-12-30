@@ -32,6 +32,7 @@ function throws(action) {
 
 // 바이트 배열을 소문자 16진 문자열로 바꾸고 되돌린다. (2026-11-09 WB04-E178)
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 16진 문자열을 두 글자씩 끊어 바이트 배열로 바꾸는 함수다.
 const bytesOf = (text) => Uint8Array.from(text.match(/../g) ?? [], (pair) => parseInt(pair, 16));
 
 // 점을 호출 순서 비교용 원문 DWORD 쌍으로 나타낸다(NaN 비트 보존 필드가 있으면 그 값). (2026-11-09 WB04-E178)
@@ -213,6 +214,7 @@ test('AI 다리 전략 생성자: 본체 소유자/PATCH 188 월드/난수/현�
     assert.ok(throws(make(scene.memory, {}, scene.types, scene.random, globals)));
     assert.ok(throws(make(scene.memory, scene.pool, scene.types.slice(1), scene.random, globals)));
     assert.ok(throws(make(scene.memory, scene.pool, scene.types, {}, globals)));
+    // 필수 전역을 하나씩 빼도 생성이 거부되는지 확인한다.
     for (const name of ['now', 'mapLimit', 'geyserLog']) assert.ok(throws(make(scene.memory, scene.pool, scene.types, scene.random, { ...globals, [name]: undefined })));
     assert.equal(scene.make().pool, scene.pool);
     assert.ok(throws(() => scene.make().update(scene.memory.allocate(16))));

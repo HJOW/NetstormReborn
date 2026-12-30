@@ -5,6 +5,7 @@
 #include <functional>
 #include <map>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SpatialEdition, SpatialObject, SpatialDependencies 등 형식이 있다.
 namespace netstorm::o {
 // 중복 spot에 대한 원본 두 판본의 서로 다른 경로를 명시적으로 선택한다.
 enum class SpatialEdition { Patch1078, CD1072 };
@@ -74,7 +75,9 @@ public:
     SpatialChange Unpop(std::uint16_t id,std::uint32_t flags=0);
     // 외부에서 체인/상태를 직접 바꾸지 못하게 등록 객체와 지도를 읽기 전용으로 제공한다.
     const SpatialObject& Object(std::uint16_t id) const;
+    // 객체가 등록된 4단계 공간 해시를 돌려준다.
     const SquidHash& Hash() const;
+    // 칸별 점유와 통행 비트를 담은 spot 지도를 읽기 전용으로 돌려준다.
     std::span<const std::uint8_t> Spots() const;
     // 실제 등록한 0단계 머리/spot을 기존 표면 탐색기에 전달한다. 이동 중 소수 좌표는 거부한다.
     SurfaceFinder Surfaces() const;

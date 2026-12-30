@@ -4,6 +4,7 @@
 #include "client/VFXDraw.h"
 #include <optional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 Cursor 형식이 있다.
 namespace netstorm::client {
 // 원본 005423a8/CD 00516c60의 19항목 표. 0은 아직 모양을 정하지 않은 상태다.
 inline constexpr std::array<std::uint16_t, 19> kCursorResources{0, 113, 110, 111, 108, 107, 109, 115, 116, 131, 117, 130, 129, 132, 133, 134, 136, 141, 148};

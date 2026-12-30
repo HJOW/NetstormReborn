@@ -12,12 +12,15 @@ import sys,time,subprocess,os
 from pathlib import Path
 sys.path.insert(0,'tools')
 import cpp_lan_opponent as O, cpp_dn_lan_mods as M
+# 가로채기 전의 원래 subprocess.Popen이다.
 real=subprocess.Popen
 class P(real):
     """두 게임의 창 크기만 800×600으로 바꿔 실행한다."""
+    # 실행 인수의 화면 크기를 800×600으로 바꿔 원래 Popen을 호출한다.
     def __init__(s,a,*k,**w):
         if isinstance(a,list): a=[x.replace('SCREENW=1024;SCREENH=768','SCREENW=800;SCREENH=600') if isinstance(x,str) else x for x in a]
         super().__init__(a,*k,**w)
+# subprocess.Popen을 화면 크기를 바꾸는 클래스로 교체한다.
 subprocess.Popen=P
 def prepare(self):
     """cpppj를 이름 입력·개인 Fort·LAN 대기실까지 진행한다."""
@@ -27,9 +30,13 @@ def prepare(self):
     self.observe("fort")
     if getattr(M,'FORT',None): M.FORT(self)
     self.action("click","screen:40,579"); self.action("click","Host Local Battle" if self.role=="host" else "Join Local Battle",12)
+# 상대 봇의 prepare를 LAN 전투 화면으로 들어가는 함수로 바꾼다.
 O.Peer.prepare=prepare
+# 결과 폴더를 새로 만들며, 이미 있으면 실패한다.
 out=Path(sys.argv[1]).resolve(); out.mkdir(parents=True)
+# 셋째 인수가 dn이면 dotnetpj 쪽이 방장이 된다.
 dn_host=len(sys.argv)>3 and sys.argv[3]=='dn'
+# 두 게임을 같은 LAN 전투에 넣고 조작 객체를 받는다.
 cpp,dn=M.enter(out,dn_host,None,None)
 try:
     exec(open(sys.argv[2],encoding='utf8').read())

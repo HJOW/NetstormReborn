@@ -8,6 +8,7 @@
 #include "o/RawCheckingFlag.h" // 같은 생성/Zone DWORD를 bool 사본 없이 현재 비영 관문으로 읽는다.
 #include <deque>
 
+// 패킷 연결 객체의 네임스페이스다. 이 파일에는 LocalMissionPacket, LocalMissionLoginView, LocalMissionZoneGlobals 등 형식이 있다.
 namespace netstorm::zacket {
 // 원본 예약 전체와 observer가 확정한 선언 길이를 함께 보관한다.
 struct LocalMissionPacket {
@@ -99,13 +100,16 @@ public:
     void RebindHooks(o::PacketDispatchHooks hooks); //같은 내부 listener/두 끝/버퍼/depth/등록표를 유지하고 현재 World 장치만 바꾼다.
     // 원본 두 끝의 현재 sender/flags/depth를 실제 상위 로그인/종료 소비자에게 제공한다.
     o::PacketConnection& Client();
+    // 로컬 미션 연결의 서버 쪽 끝을 돌려준다.
     o::PacketConnection& Server();
     // RawBattleBroadcast가 같은 연결 객체의 가상 송신을 사용하도록 현재 해당 owner의 소비자를 만든다.
     o::BattlePacketSend Peer(std::uint32_t owner);
     // 실제 endpoint의 존재/현재 재배치 번호와 송수신 바이트 수를 검증한다.
     bool IsOpen() const;
     bool HasClientConnection() const; //004e2b10(9)의 실제 객체 존재이며 서버 열림/연결flags2와 별개다.
+    // 이 로컬 전송의 소유 플레이어 번호를 돌려준다.
     std::uint32_t Owner() const;
+    // 대기열에 쌓인 프레임 수를 돌려준다.
     std::size_t QueuedFrames() const;
 private:
     bool SendPacket(std::int32_t destination,std::span<const std::uint8_t> packet,std::span<std::uint8_t> writable,o::PacketConnection* direct=nullptr); // 번호 writer는 Player gate를 적용하며 가상 this는 같은 고정 끝을 직접 선택한다.

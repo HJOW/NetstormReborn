@@ -17,6 +17,7 @@ const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'object
 const encoded = (text) => Buffer.from(text, 'latin1').toString('hex');
 // 비정렬 값을 낮은 바이트부터 쓴다. (2026-11-15 WB04-E542)
 function put(raw, offset, value, width = 4) {
+    // raw 의 offset 위치에 값의 낮은 바이트부터 width 개를 쓴다.
     for (let index = 0; index < width; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -29,6 +30,7 @@ class VariantScene {
         // 각 원문 필드의 부호를 유지한다.
         this.input = values.split(',').map((text) => Number(text));
         assert.equal(this.input.length, 11);
+        // 검사에서 쓸 SID 5..50 을 차례로 할당한다.
         for (let number = 5; number <= 50; number += 1) assert.equal(this.pool.allocate(2), number);
         const raw = this.raw();
         put(raw, 10, this.input[2] >>> 0, 1);
@@ -108,6 +110,7 @@ test('파생 객체 메뉴: 원본 10.78 1,024입력의 여덟 +a8 본체 전체
 test('파생 객체 메뉴 계약: 명령 ID 표 9쌍과 허용 판정·미등록 본체/미연결 경계/풀 판본 거부', () => {
     const table = [[0x542ad4, 0x030000f8], [0x542b5c, 0x02000125], [0x542b60, 0x02000126], [0x542b64, 0x02000127], [0x542a2c, 0x030000ce],
         [0x5427ac, 0x0200002d], [0x5428c8, 0x03000074], [0x542754, 0x02000017], [0x542974, 0x020000a0]];
+    // 원본 명령 주소별 명령 코드 표를 돌며 변환 값과 판별 결과를 확인한다.
     for (const [address, code] of table) {
         assert.equal(objectMenuVariantCommandValue(address), code, address.toString(16));
         assert.equal(isObjectMenuVariantCommand(code), true, code.toString(16));

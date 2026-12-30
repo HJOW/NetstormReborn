@@ -33,7 +33,9 @@ const hex = (bytes) => (bytes.length === 0 ? '-' : Array.from(bytes, (byte) => b
 
 // little endian DWORD/WORD 를 읽고 쓴다. (2026-11-11 WB04-E317)
 const get = (bytes, offset, width = 4) => { let value = 0; for (let index = 0; index < width; index += 1) value |= bytes[offset + index] << (8 * index); return value >>> 0; };
+// bytes 의 offset 위치에 32비트 값을 little endian 으로 쓴다.
 function put(bytes, offset, value) {
+    // 낮은 바이트부터 4바이트를 차례로 써 넣는다.
     for (let index = 0; index < 4; index += 1) bytes[offset + index] = (value >>> (8 * index)) & 0xff;
 }
 
@@ -43,11 +45,13 @@ function fortInput(profile, seed, count, flag) {
     if (profile >= 100) {
         fort = parseFort(archive.read(`\\d\\${FORT_NAMES[profile - 100]}.fort`), types);
         if (seed & 1) {
+            // seed가 홀수면 섹션을 13개까지 채우고 13번째 섹션에 표식 바이트를 넣는다.
             while (fort.sections.length < 13) fort.sections.push(new Uint8Array(0));
             fort.sections[12] = Uint8Array.of(0xa0, profile & 255, seed & 255, 0, 0xfe);
         }
     } else {
         fort = { sections: [], flag: 0 };
+        // 프로필에 따른 크기와 바이트 패턴으로 시험용 섹션을 만들어 쌓는다.
         for (let index = 0; index < count; index += 1) {
             const size = profile === 0 ? 0 : profile === 1 ? (index * 7 + seed) % 17 : profile === 2 && index === 34 ? 32696 : profile === 3 && index === 34 ? 32695 : 0;
             // BYTE 패턴은 각 현재 stream 의 독립 입력이다.

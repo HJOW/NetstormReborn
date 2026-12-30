@@ -13,7 +13,9 @@
 #include <cstdio>
 #include <stdexcept>
 
+// 실행 파일의 명령줄과 도구 실행을 맡는 네임스페이스다. 이 파일에는 InspectFrameBinding, InspectPriestAssets, InspectCanonPixelShapes 등 함수가 있다.
 namespace netstorm::app {
+// 이 파일 안에서만 쓰는 도우미다: Sink.
 namespace {
 // 실제 Renderer에 전달된 유효 영역 수를 함께 세는 관찰 어댑터다.
 class Sink final:public o::SquidDisplaySink {

@@ -4,6 +4,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 PlayerPlacementAnchorTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // RawPlayerPlacementAnchor의 collector·그래프·거리 선택을 검증하는 테스트 클래스다. 2026-11-18 0.610에서 R4-2 농지 잔여의 MayPlace 실결선용으로 추가했다.
@@ -162,6 +163,7 @@ public sealed class PlayerPlacementAnchorTests
             // 첫 128슬롯의 물리 바이트를 원본 checksum과 같은 순서로 모으는 반복문이다. CD는 앞 36바이트 packing이다.
             int slotBytes = patch ? 50 : 36;
             byte[] rawBytes = new byte[Slots * slotBytes];
+            // 모든 SID 슬롯의 원시 바이트를 한 배열로 모은다.
             for (int sid = 0; sid < Slots; ++sid)
             {
                 pool.Slot(sid).Slice(0, slotBytes).CopyTo(rawBytes.AsSpan(sid * slotBytes, slotBytes));

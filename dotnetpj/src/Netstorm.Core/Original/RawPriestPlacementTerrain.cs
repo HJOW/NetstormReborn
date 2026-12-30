@@ -1,6 +1,7 @@
 // 일반 사제 배치의 후보별 다리·섬·지역 배열과 모양 종료 효과를 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestPlacementTerrainState, RawPriestPlacementTerrain 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 사제 배치 지형 모듈을 담는 네임스페이스다. 2026-11-07 R4 지형·섬 생성 2차 이식에서 추가됐다.

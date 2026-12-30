@@ -7,11 +7,13 @@
 #include <string>
 
 namespace netstorm::o { // 실제 Client의 현재 저장소와 외부 UDP/창/팔레트 장치를 빌린다.
+// 로컬 서버 검색이 빌려 쓰는 검색 토큰, 기한 등의 참조 묶음이다.
 struct LocalServerDiscoveryGlobals {
     std::uint32_t& token; //005c85a8의 현재 검색 토큰이며 부호 있는 동시 검색 비교에도 같은32비트를 쓴다.
     double& searchEnd; //005c8600의 현재 검색 만료 기한이며 다른 검색자의 요청은 wall+12로 갱신한다.
     double& retryEnd; //005c8608의 별도 재송신 기한이며 검색 만료와 합치지 않는다.
 };
+// 로컬 서버 검색에 필요한 시각, 송신, 창, 팔레트 함수 묶음이다.
 struct LocalServerDiscoveryHooks {
     std::function<double()> wall; //00460d70의 실제 벽시각이며 호출 위치마다 새로 읽는다.
     std::function<void()> open; //004e2bd0의 실제 UDP12 열기이며 생성 성공을 합성하지 않는다.
@@ -26,6 +28,7 @@ void BroadcastLocalServerDiscovery(LocalServerDiscoveryGlobals globals,const Loc
 void BeginLocalServerDiscovery(LocalServerDiscoveryGlobals globals,CrtRandom& random,const LocalServerDiscoveryHooks& hooks); //004b4050의열기→wall×1000 srand→네 번 rand의lowBYTE→현재 토큰 저장→첫 송신 순서다.
 void StartLocalServerSearch(LocalMissionStateStorage state,LocalServerDiscoveryGlobals globals,CrtRandom& random,const LocalServerDiscoveryHooks& hooks); //State34의안내→첫 검색→5초 기한→0.500~0.599초 재송신→팔레트→immediate[0]직접35 순서다.
 void ContinueLocalServerSearch(LocalMissionStateStorage state,LocalServerDiscoveryGlobals globals,CrtRandom& random,const LocalServerDiscoveryHooks& hooks); //State35의재송신/만료/서버 창 확인/즉시37와다음35를 보존한다.
+// 로컬 서버 검색의 응답을 받을 때 필요한 외부 함수 묶음이다.
 struct LocalServerDiscoveryReceiveHooks {
     std::function<double()> wall; //경쟁 검색의 지연 선택에서만 호출하는 현재 벽시각이다.
     std::function<std::string(std::uint32_t)> peerAddress; //현재 sender의실제20BYTE 주소를004e0a30(1,0,0)처럼 IP:port로 읽는다.

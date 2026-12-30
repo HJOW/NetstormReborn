@@ -1,3 +1,4 @@
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PriestHitPointMode, PriestHitPointHooks, RawPriestState 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
@@ -300,6 +301,7 @@ public sealed class RawPriestState
         if (CurrentHitPoints(sid) < _maxHitPoints(sid) / 2)
         {
             Span<byte> target = _pool.AllocatedBytes(sid);
+            // X·Y 좌표가 유한한 지도 범위 안인지 검사한다.
             foreach (int offset in new[] { XOffset, YOffset })
             {
                 float coordinate = BitConverter.UInt32BitsToSingle(Read(target, offset));

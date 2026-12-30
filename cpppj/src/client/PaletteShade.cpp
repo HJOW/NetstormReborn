@@ -2,7 +2,9 @@
 #include <algorithm>
 #include <cmath>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 BuildGumpShadeMaps 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: kNormalize, kBright.
 namespace {
 // 원본 ColorSort 생성자에 저장된 double 정규화 계수다. 각 RGB 곱은 double로 저장한 뒤 사용한다.
 constexpr double kNormalize=1.0/255.0;

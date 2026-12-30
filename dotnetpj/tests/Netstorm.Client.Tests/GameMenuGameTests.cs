@@ -131,6 +131,7 @@ public sealed class GameMenuGameTests
     [Fact]
     public void EditMenuAddsScenarioOnlyWhenRequested()
     {
+        // 편집 메뉴 장면에 넘기는 쉼표 구분 입력 값 묶음이다.
         const string input = "1,0,0,0,0,0,0,0,0,0,1,1024,768,0,1,3,4,0,0,0";
         Assert.DoesNotContain("5363656e6172696f2e2e2e", new Scene(input).RunEdit());
         Assert.Contains("I,5363656e6172696f2e2e2e,123,n0,1,1,0", new Scene(input).RunEdit(123));

@@ -24,14 +24,18 @@ const floatBits = (value) => {
     view.setFloat32(0, value, true);
     return view.getUint32(0, true);
 };
+// 32비트 패턴을 float 값으로 되돌린다.
 const floatFromBits = (bits) => {
     const view = new DataView(new ArrayBuffer(4));
     view.setUint32(0, bits >>> 0, true);
     return view.getFloat32(0, true);
 };
+// 값을 little endian 4바이트로 배열 끝에 덧붙인다.
 function append(bytes, value) {
+    // 낮은 바이트부터 4바이트를 차례로 덧붙인다.
     for (let index = 0; index < 4; index += 1) bytes.push((value >>> (index * 8)) & 0xff);
 }
+// 배정도 실수를 8바이트로 배열 끝에 덧붙인다.
 function appendDouble(bytes, value) {
     const view = new DataView(new ArrayBuffer(8));
     view.setFloat64(0, value, true);
@@ -68,6 +72,7 @@ const slotText = (registry) => (registry.slots.length ? registry.slots.join(',')
 // 두 바이트 배열이 같은지 행/필드와 함께 확인한다. (2026-11-09 WB04-E190)
 function compare(actual, expected, row, field) {
     assert.equal(actual.length, expected.length, `EvilRay 수명 행 ${row} ${field} 폭`);
+    // 바이트를 하나씩 비교해 처음 다른 위치와 실제·원본 값을 알리며 실패시킨다.
     for (let index = 0; index < actual.length; index += 1) {
         if (actual[index] !== expected[index]) assert.fail(`EvilRay 수명 행 ${row} ${field} 바이트 ${index} 실제 ${actual[index]} 원본 ${expected[index]}`);
     }
@@ -132,6 +137,7 @@ test('EvilRay 수명: 기본 027f 12행의 생성 필드·공유 3색·등록·�
         for (const particle of fields.particles) assert.ok(particle.x === 0 && particle.y === 0 && particle.velocityX === 0 && particle.velocityY === 0 && particle.life === 0 && particle.spare === 0);
         // 인접 DWORD 를 추가하지 않고 실제 3색만 비교한다.
         const colorBytes = [];
+        // 공유 색 3개를 DWORD 바이트로 이어 붙여 원본 색 표와 비교할 수 있게 한다.
         for (const color of colors) append(colorBytes, color);
         compare(Uint8Array.from(colorBytes), decode(row[10]), current, '공유 3색');
         events.length = 0;

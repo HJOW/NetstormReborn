@@ -37,6 +37,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 새 타입 표와 프레임 표이다. (2026-11-09 WB04-E154)
 const makeTypes = () => Array.from({ length: TYPE_COUNT }, () => ({ flags1: 0, flags2: 0, footX: 0, footY: 0, group: 0, maxHitPoints: 0 }));
+// TYPE 마다 빈 프레임 목록과 기본 프레임 0을 가진 프레임 표를 만든다.
 const makeFrames = () => Array.from({ length: TYPE_COUNT }, () => ({ frames: [], defaultFrame: 0 }));
 
 // 한 가지 입력 구성(풀·해시·표·상태·파이프라인)을 만든다. (2026-11-09 WB04-E154)
@@ -70,6 +71,7 @@ test('일반 배치 파이프라인: 원본 10.78 전체 MayPlace 관측 144행�
     // 같은 슬롯/타입/목록/공간 자료를 원본 입력 순서로 재생한다.
     for (const row of rows) {
         assert.equal(row.length, 26);
+        // 행마다 앞 입력이 남지 않도록 모든 풀 슬롯을 0 으로 지운다.
         for (let sid = 0; sid < SLOTS; sid += 1) pool.physical(sid).fill(0);
         hash.reset();
         islands.fill(0);
@@ -156,6 +158,7 @@ test('일반 배치 파이프라인: 원본 10.78 전체 MayPlace 관측 144행�
             // 각 머리 WORD 의 물리 바이트를 보존한다.
             for (const head of hash.entries(level)) hashBytes.push(head & 0xff, head >> 8);
         }
+        // 모든 풀 슬롯의 바이트를 한 버퍼에 이어 담는다.
         for (let sid2 = 0; sid2 < SLOTS; sid2 += 1) raw.set(pool.physical(sid2), sid2 * STRIDE);
         const where = row.slice(0, 19).join(' ');
         assert.equal(allowed, Number(row[19]) !== 0, where);

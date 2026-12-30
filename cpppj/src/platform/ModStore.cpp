@@ -55,6 +55,7 @@ struct LockedRoot {
     std::unique_ptr<Handle> lock; // 다른 실행 창의 쓰기를 동시에 허용하지 않는다.
     std::vector<std::unique_ptr<Handle>> pins; // 다른 창에 잠금을 내주기 전에 부모 고정을 먼저 반납한다.
     std::unique_ptr<Handle> modsPin; // 전체 초기화에서만 명시 반납하는 Mods 부모 고정이다.
+    // 사용자 루트와 저장 폴더를 만들어 고정하고 mods.lock 파일로 모드 저장소를 잠근다.
     explicit LockedRoot(const UserDataRoot& user) {
         std::error_code error; std::filesystem::create_directories(user.Root(), error); if (error) throw std::runtime_error("모드 사용자 루트 생성 실패: " + error.message());
         pins.push_back(Pin(user.Root())); EnsureChild(user.Saves()); pins.push_back(Pin(user.Saves()));

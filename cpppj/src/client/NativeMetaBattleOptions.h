@@ -5,6 +5,7 @@
 #include <string_view>
 
 namespace netstorm::client { // 원문의sender/phase/known추가관문없이실제선택필드만읽는다.
+// 67h 전투 옵션 수신이 쓰는 참가자 조회와 음향·표시 콜백 묶음이다.
 struct NativeMetaBattleOptionsHooks {
     std::function<std::uint32_t()> owner; //0040da40의같은현재540c70이며길이관문뒤에만읽는다.
     std::function<void(std::string_view)> log; //원문수준9의진단문자열이며번역을추가하지않는다.

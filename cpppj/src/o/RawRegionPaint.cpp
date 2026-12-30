@@ -8,7 +8,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawRegionPaint 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Coordinate.
 namespace {
 // 지형 좌표와 두 판본의 프레임/소유자 raw 오프셋이다.
 constexpr std::size_t kX=14,kY=18,kPatchFrame=36,kCdFrame=34,kPatchOwner=34,kCdOwner=32;

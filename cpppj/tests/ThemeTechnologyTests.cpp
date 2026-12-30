@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: ThemeScene.
 namespace {
 // 마지막 빈 칸도 보존하는 fixture 구분자 읽기다.
 std::vector<std::string> ThemeSplit(const std::string& text,char separator) {

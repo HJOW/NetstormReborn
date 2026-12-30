@@ -19,6 +19,7 @@ using Netstorm.Core.Simulation;
 using Netstorm.Net;
 using MissionScript = Netstorm.Client.Mission.MissionScript;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CampaignMissionReloadSourceTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>실제 세션 경로의 미션 Fort 재적재 source 결선을 검사한다.</summary>
@@ -165,6 +166,7 @@ public sealed class CampaignMissionReloadSourceTests
     /// <remarks>cpppj <c>CheckReloadTerrain483</c>의 DN 상당이다. State·Subscriber 기록은 로그인과 무관하게 바뀌므로 뺀다.</remarks>
     private static void CheckReloadTerrain483(FortTemplate actual, FortTemplate expected)
     {
+        // 상태·구독자를 뺀 요새 구역을 하나씩 비교한다.
         foreach (string name in FortTemplate.SectionNames)
         {
             if (name == "State" || name == "Subscriber")
@@ -227,6 +229,7 @@ public sealed class CampaignMissionReloadSourceTests
         var assets = GameFileSystem.Open(directory!);
         var table = MissionFortLoad.LoadTypeTable(assets);
 
+        // 설정을 다른 경로로 돌리는 경우와 그대로인 경우를 시험한다.
         foreach (bool redirect in new[] { false, true })
         {
             using var scene = new ReloadSourceScene(assets, redirect ? "redirect" : "same");
@@ -332,7 +335,7 @@ public sealed class CampaignMissionReloadSourceTests
     /// <remarks>cpppj <c>CampaignMissionReloadSource_SessionOwnsReaderAfterScriptAndEditorOwnersRelease</c>의 DN 상당이다.
     /// DN 작업 장면은 참조 계산 작업 공간을 두지 않으므로(파일·장부는 장면 수명) 대본 반납 뒤 선택자 소유권을 고정한다.
     /// 선택자 폐쇄가 설정·원본·임시 파일을 붙잡고 있어 대본 없이도 같은 fortSpec으로 두 번 읽고 14까지 간다.
-    /// 작업 공간 잠금 반납(원문 weak 만료 갈래)은 DN에 대응 표면이 없어 이번 단위에서 잇지 않는다(R11).</remarks>
+    /// 작업 공간 잠금 반납(원문 weak 만료 갈래)은 DN에 대응 표면이 없어 검사하지 않는다.</remarks>
     [Fact]
     public void SessionOwnsReaderAfterScriptAndEditorOwnersRelease()
     {
@@ -440,6 +443,7 @@ public sealed class CampaignMissionReloadSourceTests
         Assert.NotNull(directory);
         var assets = GameFileSystem.Open(directory!);
 
+        // 파일 없음, 빈 파일, 예외의 세 경우를 차례로 시험한다.
         for (uint mode = 0; mode < 3; mode++)
         {
             int calls = 0;

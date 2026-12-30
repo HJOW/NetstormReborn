@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PlayerContentNoticeRead, PlayerContentNoticeState, PlayerContentNoticeHooks 등 형식이 있다.
 namespace netstorm::o {
 // 원본 전역의 현재 값을 읽는 불변 연결이다. 직접 lvalue 참조 또는 실제 getter만 받고 값을 저장하지 않는다.
 template<class T> class PlayerContentNoticeRead {

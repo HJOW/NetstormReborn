@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+// CPP가 출력한 메타 master 관측 행들이다.
 const rows=fs.readFileSync(new URL('./fixtures/meta-master-cpp-20261217.tsv',import.meta.url),'utf8').trim().split(/\r?\n/u);
 import {ClientChallengeGlobals} from '../src/network/client-challenge-globals.js';
 import {findMetaBattleMaster,metaLoginReason} from '../src/network/native-meta-master.js';

@@ -78,6 +78,7 @@ function frameSum(frames, raw) {
 
 // 원문 outer 의 112바이트 + 훨리기그 꼬리 24바이트 이미지이다. 생성 전 호출자의 padding 을 그대로 소유한다. (2026-11-13 WB04-E352)
 export class FlyerProcessFields {
+    // 비행 프로세스의 112바이트 필드와 훨리기그 꼬리 24바이트를 0 으로 만든다.
     constructor() {
         // 기본 outer0/inner+30 과 맨 오 워 추가 필드까지 같은 112바이트이다.
         this.bytes = new Uint8Array(0x70);
@@ -105,9 +106,13 @@ export function specializeWind(fields) {
 
 // 같은 풀의 실제 공통 프로세스 생성/전송과 홈 갱신만 담당한다. (2026-11-13 WB04-E352)
 export class RawFlyerProcess {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // PATCH 자료의 수명/크기를 확인한다. types 는 같은 현재 TYPE 표(flags2)이며 이 처리기보다 오래 살아야 한다. (2026-11-13 WB04-E352)
@@ -201,6 +206,7 @@ export class RawFlyerProcess {
             const table = read(fields.bytes, 0);
             if (table !== BASE_TABLE && table !== SUN_TABLE && table !== RAIN_TABLE && table !== WIND_TABLE) throw new Error('비행 데이터의 현재 가상0 observer 미연결');
         };
+        // 다음에 읽을 dirty 필드가 패킷 길이 안에 있는지 확인한다.
         const require = (width) => {
             if (offset > packet.length || width > packet.length - offset) throw new RangeError('비행 수신의 선택된 dirty 필드 부족');
         };
@@ -279,6 +285,7 @@ export class RawFlyerProcess {
     command(fields, command) {
         const now = this.#globals.now();
         if (command === 1) {
+            // 필드 104 위치의 8바이트를 임시 버퍼에 복사해 double 시각으로 읽는다.
             for (let index = 0; index < 8; index += 1) SCRATCH.setUint8(index, fields.bytes[104 + index]);
             const remaining = (SCRATCH.getFloat64(0, true) - now) + 15;
             // PE 의 비순서 비교도 60 을 선택하며 음수 하한은 없다.
@@ -335,7 +342,9 @@ export class RawFlyerProcess {
 
 // 현재 필드의 단일 소유권을 실제 Kernel/Host 와 연결한다. (2026-11-13 WB04-E352)
 export class FlyerProcess extends SquidProcess {
+    // 만료 처리와 대상 목록을 실행하는 주문 효과 로직이다.
     #logic;
+    // 이 프로세스의 Kernel 57 현재 필드 저장소이다.
     #fields;
 
     // 생성 이전 호출자 바이트를 소유한다. (2026-11-13 WB04-E352)
@@ -372,10 +381,15 @@ export class FlyerProcess extends SquidProcess {
 
 // 실제 맨 오 워 144/훨리기그 73 의 두 전용 PostPop 과 더스트 데빌, 공통 45e6b0 을 등록한다. (2026-11-13 WB04-E352)
 export class RawFlyerPostPop {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 비행체 프레임 계산에 쓰는 TYPE별 상세 자료이다.
     #details;
+    // 이 쪽이 서버 역할인지 판정하는 값이다.
     #server;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // pool 은 같은 PATCH 풀, types 는 188칸 TYPE(flags1), details 는 같은 번호의 { speed(float 비트), frames, impactSound, activeSound }, server 는 처리 중 바뀔 수 있는 현재 서버를 읽는 함수이다. (2026-11-13 WB04-E352)

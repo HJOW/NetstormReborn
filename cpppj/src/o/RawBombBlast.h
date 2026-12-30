@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawBombTargets.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BombBlastState, BombBlastHooks, RawBombBlast 형식이 있다.
 namespace netstorm::o {
 // 외부 효과 뒤 읽는 값은 같은 세션의 현재 상태로 유지한다.
 struct BombBlastState {

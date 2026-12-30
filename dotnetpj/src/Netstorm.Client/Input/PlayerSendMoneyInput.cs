@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 PlayerSendMoneyHooks, PlayerSendMoneyInput 형식이 있다.
 namespace Netstorm.Client.Input;
 
 // 실제 10.78 참가자 하위의 송금 여섯 명령을 현재 SP·AI 지갑·로컬 송신에 연결한다.
@@ -120,10 +121,12 @@ public static class PlayerSendMoneyInput
     {
         ArgumentNullException.ThrowIfNull(text);
         int position = 0;
+        // 문자열 앞의 공백과 제어 공백 문자를 건너뛴다.
         while (position < text.Length && (text[position] == ' ' || text[position] is >= '\t' and <= '\r')) position++;
         bool negative = false;
         if (position < text.Length && text[position] is '-' or '+') negative = text[position++] == '-';
         uint total = 0;
+        // 이어지는 숫자를 누적해 32비트로 감기는 정수를 만든다.
         for (; position < text.Length && text[position] is >= '0' and <= '9'; position++)
             total = unchecked(total * 10u + (uint)(text[position] - '0'));
         return unchecked((int)(negative ? 0u - total : total));
@@ -161,6 +164,7 @@ public static class PlayerSendMoneyInput
             byte[] packet = [1, 0x6c, 11, 0, unchecked((byte)target), unchecked((byte)Need(hooks.Local)()), 0, 0, 0, 0, 0];
             // 원본 비정렬 signed 금액을 낮은 BYTE부터 쓴다.
             uint value = unchecked((uint)amount);
+            // 송금액을 낮은 바이트부터 패킷의 7번 위치에 쓴다.
             for (int index = 0; index < 4; index++) packet[7 + index] = unchecked((byte)(value >> (8 * index)));
             Need(hooks.Send)(packet);
         }

@@ -65,9 +65,13 @@ struct McpPending {
 // stdio MCP 서버다. 읽기 스레드는 메시지를 해석하고, 게임 스레드가 프레임 훅에서 도구를 실행한다.
 class McpServer {
 public:
+    // MCP 서버 객체를 만든다. 통신은 Start 호출 뒤에 시작한다.
     McpServer();
+    // MCP 서버와 stdin 읽기 스레드를 정리한다.
     ~McpServer();
+    // 읽기 스레드와 요청 큐를 가진 객체이므로 복사 생성을 금지한다.
     McpServer(const McpServer&) = delete;
+    // 읽기 스레드와 요청 큐를 가진 객체이므로 복사 대입을 금지한다.
     McpServer& operator=(const McpServer&) = delete;
     // stdout을 MCP 전용으로 분리(CRT stdout은 stderr로 우회)하고 stdin 읽기 스레드를 시작한다. 한 번만 호출한다.
     void Start();

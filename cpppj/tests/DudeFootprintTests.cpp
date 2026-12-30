@@ -5,6 +5,7 @@
 #include "client/RawPriestWorldBindings.h"
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ZeroScene.
 namespace {
 // 실제 원본 finder+4..+60의 모든 DWORD를 같은 순서로 기록한다.
 std::string Cursor(const RawSquidFinder& finder) {

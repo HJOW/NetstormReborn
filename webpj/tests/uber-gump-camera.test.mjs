@@ -44,8 +44,11 @@ test('장치 계약: 장치 한 묶음이 부족하면 만들기 전에 TypeErro
     const full = scene().host;
     assert.throws(() => new UberGumpCamera({}), TypeError);
     assert.throws(() => new UberGumpCamera(null), TypeError);
+    // client 의 필수 항목을 하나씩 빼면 생성자가 TypeError 인지 확인한다.
     for (const name of ['configuration', 'screen', 'renderer', 'gameplay', 'localState', 'time', 'active', 'poll', 'cursor']) assert.throws(() => new UberGumpCamera({ ...full, client: { ...full.client, [name]: undefined } }), TypeError, name);
+    // buttons·world·gameMenuState 를 하나씩 빼면 TypeError 인지 확인한다.
     for (const name of ['buttons', 'world', 'gameMenuState']) assert.throws(() => new UberGumpCamera({ ...full, [name]: undefined }), TypeError, name);
+    // pointerBoundary·worldRedraw·rebuild 훅이 null 이면 TypeError 인지 확인한다.
     for (const name of ['pointerBoundary', 'worldRedraw', 'rebuild']) assert.throws(() => new UberGumpCamera({ ...full, [name]: null }), TypeError, name);
     const camera = new UberGumpCamera(full);
     assert.equal(camera.edgeScrollEnabled, 1); assert.equal(camera.edgeScrollSpeed, 20); assert.equal(camera.edgeScrollSince, 0);
@@ -137,6 +140,7 @@ test('카메라 적용: 미설치 World 의 잠금 깊이 0 과 해제 결과 0 
 });
 
 test('카메라 적용: 소프트웨어 마우스는 비트가 있을 때만 핫스폿을 뺀 현재 마우스로 커서를 강제 갱신하고 비활성 앱은 그림이 없다', () => {
+    // 앱 활성·비활성 두 경우의 소프트웨어 커서 갱신을 검사한다.
     for (const active of [true, false]) {
         const s = scene({ pixels: [100, 200], flags: ScreenMode.softwareMouse, active }); const calls = [];
         s.renderer.setSoftwareCursor = (...args) => { calls.push(args); }; s.camera.target().pixels.set([130, 220]);

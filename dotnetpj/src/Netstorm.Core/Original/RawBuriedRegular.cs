@@ -1,6 +1,7 @@
 // 오벨리스크의 실제 buried Handle004622f0을 같은 풀/프레임/공유 난수에 연결한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBuriedRegular 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 매몰 정기 모듈을 담는 네임스페이스다. 2026-11-19 0.659에서 R4-4 정기 처리용으로 추가했다.

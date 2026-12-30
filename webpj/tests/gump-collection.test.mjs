@@ -23,6 +23,7 @@ const throwsOf = (action) => { try { action(); } catch { return true; } return f
 
 // 입력 노드와 명시 월드 투영 응답을 가진 호스트 저장소이다. (2026-11-13 WB04-E395)
 class GumpScene {
+    // 노드, 투영 응답, 상태, 호출 순서를 담는 Gump 수집 검사 장면을 만든다.
     constructor() {
         // 토큰 → 노드, 투영 응답(SID → [x, y, 바꿀 노드, 새 next]), 상태, 투영 호출 순서이다.
         this.nodes = new Map();
@@ -84,6 +85,7 @@ test('GumpCollection_PatchNative: 원본 10.78 관측 389행의 위치/경계/�
         scene.state = { root: config[0], overrideHead: config[1] };
         // 투영의 정수점/변경할 next 는 완성 응답 입력이다.
         if (row[5] !== '-') {
+            // 행에 적힌 SID별 투영 응답을 장면의 anchors에 등록한다.
             for (const item of row[5].split(';')) {
                 const values = item.split(',').map(Number);
                 scene.anchors.set(values[0], values.slice(1));

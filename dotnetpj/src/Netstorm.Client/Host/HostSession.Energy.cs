@@ -1,6 +1,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Client.Mission;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 같은 세션 풀·TYPE·공급 목록·동맹에서 배치 에너지 판정을 실행한다.
@@ -22,9 +23,9 @@ public sealed partial class HostSession
 
     /// <summary>같은 세션 풀·공급 목록·동맹으로 배치 에너지 본체를 연결한다.</summary>
     /// <param name="types">같은 실제 TYPE 표다. 188개여야 한다.</param>
-    /// <param name="requirement">현재 TYPE의 실제 mana 바이트다. TYPE+a0 보호 AST 원천은 R6에서 잇는다.</param>
+    /// <param name="requirement">현재 TYPE의 실제 mana 바이트다.</param>
     /// <param name="providerEntry">현재 가상 표의 실제+a0 주소다. 비어 있으면 실제 83표 분배를 쓴다.</param>
-    /// <remarks>2026-11-26 1.055에서 SL-3b 에너지 결선용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 1322행의 energySupply 조립이다. 공급 목록·동맹·반경은 실제 세션 값이며 요구 문자열 원천과 호출자 결선은 R6 배치·AI에서 잇는다.</remarks>
+    /// <remarks>2026-11-26 1.055에서 SL-3b 에너지 결선용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 1322행의 energySupply 조립이다. 공급 목록·동맹·반경은 실제 세션 값이며 요구 문자열은 호출자가 공급한다.</remarks>
     public void BuildEnergyDevices(IReadOnlyList<OriginalTypeRecord> types, Func<uint, string> requirement, Func<uint, uint>? providerEntry = null)
     {
         ArgumentNullException.ThrowIfNull(types); ArgumentNullException.ThrowIfNull(requirement);

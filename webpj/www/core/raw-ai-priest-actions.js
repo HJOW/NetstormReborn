@@ -31,6 +31,7 @@ function read(raw, at) {
 // 지정 DWORD 만 쓰고 주변 원문을 보존한다. (2026-11-09 WB04-E171)
 function put(raw, at, value) {
     if (at < 0 || at > raw.length || raw.length - at < 4) throw new RangeError('AI 사제 행동 쓰기 범위');
+    // value 의 4바이트를 낮은 자리부터 raw 의 at 위치에 쓴다.
     for (let index = 0; index < 4; index += 1) raw[at + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -49,6 +50,7 @@ function floatBits(value) {
     view.setFloat32(0, value, true);
     return view.getUint32(0, true);
 }
+// 32비트 비트 패턴을 단정도 float 값으로 바꿔 돌려준다.
 function bitsFloat(bits) {
     const view = new DataView(new ArrayBuffer(4));
     view.setUint32(0, bits >>> 0, true);
@@ -91,15 +93,20 @@ export function aiAltarContainsEnemy(pool, dais, enemy, altarType, find) {
 
 // 사제 행동 처리기이다. 같은 0xb08/실제 pool 과 선택된 행동 하위에서 수행하며 자동 프레임 순서는 별도이다. (2026-11-09 WB04-E171)
 export class RawAiPriestActions {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 같은 PATCH 풀/실제 본체와 현재 전역 조회기를 빌린다. 생성은 게임 행동/장치를 호출하지 않는다. (2026-11-09 WB04-E171)
     constructor(memory, pool, globals, hooks) {
         if (!memory || typeof memory.bytes !== 'function') throw new TypeError('AI 사제 행동 본체 소유자 누락');
         if (pool?.edition !== 'patch1078') throw new TypeError('AI 사제 행동 같은PATCH풀 누락');
+        // 사제 행동에 필요한 시각·지도 한계·제단 TYPE 조회기를 확인한다.
         for (const name of ['now', 'mapLimit', 'daisType']) {
             if (typeof globals?.[name] !== 'function') throw new TypeError(`AI 사제 행동 현재 전역 조회기 누락: ${name}`);
         }

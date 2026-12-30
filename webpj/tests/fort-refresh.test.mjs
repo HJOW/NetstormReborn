@@ -32,6 +32,7 @@ function encode(fort) {
     }
     const bytes = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
     let at = 0;
+    // 조각 배열들을 순서대로 하나의 바이트 배열에 복사한다.
     for (const part of parts) {
         bytes.set(part, at);
         at += part.length;
@@ -73,6 +74,7 @@ test('refreshFortObjectRecords: 원시 TypeNames/Chaff/Terr 를 바꾸면 처음
         const target = copyOf(rich[pair].fort);
         const donor = rich[pair + 1].fort;
         const keep = { technology: target.technology, deck: target.deck, subscriber: target.subscriber, money: target.money, territory: target.territory, sections: target.sections };
+        // 다른 Fort의 TypeNames, Chaff, Terr00 섹션을 대상에 옮겨 넣는다.
         for (const name of ['TypeNames', 'Chaff', 'Terr00']) target.sections[INDEX[name]] = donor.sections[INDEX[name]];
         refreshFortObjectRecords(target, types);
         const expected = parseFort(encode(target), types);
@@ -125,6 +127,7 @@ test('refreshFortObjectRecords: 손상된 영역 섹션은 앞선 chaff·영역�
 test('refreshFortObjectRecords: 갱신한 변환표가 객체 해석에 쓰인다(두 저장 번호의 해시 교환)', { skip: forts ? false : 'assets/game-data 없음' }, () => {
     // 변환표가 있고 chaff 에 약식이 아닌 저장 번호의 객체가 있는 Fort 를 고른다.
     let chosen = null;
+    // 변환표가 있고 약식이 아닌 저장 번호 객체를 가진 원본 Fort를 찾는다.
     for (const { bytes } of forts) {
         const fort = parseFort(bytes, types);
         if (!fort.hasTypeConversion || fort.typeHashes.length < 3) continue;

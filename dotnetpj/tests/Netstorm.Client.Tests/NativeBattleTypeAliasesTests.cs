@@ -2,6 +2,7 @@ using Netstorm.Client.Gump;
 using Netstorm.Core.Original;
 using Xunit;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 NativeBattleTypeAliasesTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>전투 방 유닛 제외 메뉴의 TYPE 별칭 조회를 검사한다. 2026-12-23 RU-3a에서 추가했다.</summary>

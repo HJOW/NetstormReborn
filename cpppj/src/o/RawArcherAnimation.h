@@ -3,6 +3,7 @@
 #include "o/RawBoardAngle.h"
 #include "o/RawMissile.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ArcherAnimationFields, ArcherTypeData, ArcherAnimationState 등 형식이 있다.
 namespace netstorm::o {
 // 캐논의64바이트객체와구별하는원본SunArcher Fire의0x58바이트이미지다.
 struct ArcherAnimationFields {
@@ -10,9 +11,13 @@ struct ArcherAnimationFields {
     std::array<std::uint8_t,0x58> bytes{};
     // 실제공통SID와각상태를읽는다.
     Sid Form() const;
+    // SunArcher의 부착 부모 SID를 읽어 돌려준다.
     Sid Parent() const;
+    // SunArcher의 발사기 Form SID를 읽어 돌려준다.
     Sid GunForm() const;
+    // SunArcher가 현재 겨누는 표적의 SID를 읽어 돌려준다.
     Sid Target() const;
+    // SunArcher에 저장된 현재 예약 시각을 돌려준다.
     double Time() const;
 };
 // 원본타입+0x110/+0x114의방향수/방향프레임자료다.미공급0은조회실패다.
@@ -63,16 +68,22 @@ public:
     bool Launch(ArcherAnimationFields& fields) const;
     // 실제helper의각도선택/초기각/현재Fire프레임/공통각도기하를독립대조에공개한다.
     static std::int32_t NearestDirection(float angle,OriginalEdition edition);
+    // 방향 프레임 번호에 대응하는 초기 회전각을 돌려준다.
     static float InitialAngle(std::int32_t frame);
+    // 회전각과 sprung 여부로 발사에 쓸 프레임 번호를 고른다.
     static std::int32_t FireFrame(float angle,bool sprung);
+    // from에서 to를 향하는 각도를 도 단위로 계산한다.
     static double Degrees(std::array<float,2> from,std::array<float,2> to);
+    // from에서 to를 향하는 방향각을 판본별 방식으로 float 값으로 계산한다.
     static float DirectionAngle(std::array<float,2> from,std::array<float,2> to,OriginalEdition edition,const BoardAngleDiagnostics& diagnostics={});
     // 실제월드adapter의동일풀/원본타입검사다.
     const SidPool& Pool() const;
+    // 이 몸체가 처리하는 객체 타입 번호를 돌려준다.
     std::uint32_t Type() const;
 private:
     // 현재raw피격자/부모의범위와실제frame폭을검사한다.
     std::span<const std::uint8_t> Parent(const ArcherAnimationFields& fields) const;
+    // 부모 객체의 현재 프레임 번호를 읽는다.
     std::int32_t Frame(Sid parent) const;
     // 동일공간Unpop→현재frame쓰기→Repop(0x40)을수행한다.
     void SetFrame(Sid parent,std::int32_t frame) const;
@@ -95,13 +106,16 @@ public:
     ArcherAnimation(const RawArcherAnimation& logic,ArcherAnimationFields fields,bool fire);
     // 같은Kernel이원본시각/부착필드를현재이미지에연결한다.
     void RunFrame() override;
+    // Kernel이 프로세스를 부착했을 때 원본 시각과 부착 필드를 현재 이미지에 반영한다.
     void OnAttached() override;
     // 원본생성후각초기화와독립관찰에사용한다.
     ArcherAnimationFields& Fields();
 private:
     // logic/fields/fire: 이객체보다오래살아야하는처리기와소유이미지/종류다.
     const RawArcherAnimation& logic_;
+    // 이 프로세스가 소유한 SunArcher 애니메이션의 현재 raw 필드이다.
     ArcherAnimationFields fields_;
+    // 이 프로세스가 발사 동작으로 만들어졌는지를 나타내는 표시이다.
     bool fire_{};
 };
 // 실제Gun 완료와새파생Animation Kill을같은Host에연결한다.

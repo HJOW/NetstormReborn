@@ -152,6 +152,7 @@ detect_pkg_manager() {
 
 # 패키지 목록을 한 번만 갱신한다 (apt 만 명시적 갱신 필요, 나머지는 설치 시 자동 갱신)
 PKG_REFRESHED=0
+# 패키지 목록을 한 번만 새로 받는다. 이미 받았으면 바로 성공으로 끝난다.
 pkg_refresh() {
     [ "$PKG_REFRESHED" -eq 1 ] && return 0
     if [ "$PKG_MANAGER" = apt ]; then run_root apt-get update || return 1; fi
@@ -269,13 +270,16 @@ check_base() {
     for c in curl unzip tar; do has_cmd "$c" || missing=1; done
     [ "$missing" -eq 0 ] && echo 'curl, unzip, tar'
 }
+# 다운로드와 압축 해제에 쓰는 기본 도구를 설치한다.
 install_base() {
     pkg_install 'curl unzip tar ca-certificates' 'curl unzip tar ca-certificates' \
                 'curl unzip tar ca-certificates' 'curl unzip tar ca-certificates'
 }
 
 # --- Git ---
+# Git의 버전을 출력한다. 없으면 실패를 돌려준다.
 check_git() { has_cmd git && first_line git --version; }
+# Git을 배포판 패키지로 설치한다.
 install_git() { pkg_install 'git' 'git' 'git' 'git'; }
 
 # --- 게임 빌드·실행 라이브러리: .NET 이 쓰는 ICU·OpenSSL, MonoGame DesktopGL 이 쓰는 OpenGL ---
@@ -283,6 +287,7 @@ install_git() { pkg_install 'git' 'git' 'git' 'git'; }
 check_runtime_libs() {
     has_lib 'libicuuc\.so' && has_lib 'libssl\.so' && has_lib 'libGL\.so\.1' && echo 'ICU, OpenSSL, OpenGL'
 }
+# .NET과 MonoGame이 실행 중에 찾는 공용 라이브러리를 설치한다.
 install_runtime_libs() {
     pkg_install 'libicu-dev libssl-dev zlib1g libgl1' \
                 'libicu openssl-libs zlib mesa-libGL' \
@@ -291,7 +296,9 @@ install_runtime_libs() {
 }
 
 # --- .NET SDK ---
+# 필요한 주 버전의 .NET SDK를 찾아 버전을 출력한다. 없으면 실패를 돌려준다.
 check_dotnet() { local v; v=$(get_dotnet_sdk "$REQUIRED_DOTNET_MAJOR"); [ -n "$v" ] && echo "SDK $v"; }
+# Microsoft의 설치 스크립트를 받아 .NET SDK를 사용자 폴더에 설치한다.
 install_dotnet() {
     local script
     script=$(mktemp) || return 1
@@ -312,18 +319,21 @@ check_monogame() {
     # DesktopGL 템플릿(짧은 이름 mgdesktopgl)이 목록에 있는지 확인
     dotnet new list mgdesktopgl 2>/dev/null | grep -q mgdesktopgl && echo '설치됨 (mgdesktopgl)'
 }
+# MonoGame 프로젝트 템플릿을 dotnet에 등록한다.
 install_monogame() {
     has_cmd dotnet || { err '.NET SDK 가 없습니다. .NET SDK 항목을 먼저 설치하세요.'; return 1; }
     dotnet new install "$MONOGAME_TEMPLATE_PACKAGE"
 }
 
 # --- Python 3 ---
+# Python 3과 pip을 쓸 수 있는지 확인하고 버전을 출력한다.
 check_python() {
     has_cmd python3 || return 0
     local line; line=$(first_line python3 --version)
     # "Python 3.13.1" 형식에서 주.부 버전을 뽑아 최소 버전과 비교
     if [[ $line =~ Python\ ([0-9]+\.[0-9]+) ]] && version_ge "${BASH_REMATCH[1]}" "$MIN_PYTHON_VERSION"; then echo "$line"; fi
 }
+# Python 3과 pip을 배포판 패키지로 설치한다.
 install_python() {
     pkg_install 'python3 python3-pip python3-venv' 'python3 python3-pip' 'python python-pip' 'python3 python3-pip'
 }
@@ -340,6 +350,7 @@ missing_python_packages() {
 
 # --- Python 패키지 ---
 check_pypkgs() { has_cmd python3 && [ -z "$(missing_python_packages)" ] && echo '모두 설치됨'; }
+# 분석 도구가 쓰는 Python 패키지를 설치한다. 배포판 패키지를 먼저 쓰고 없으면 pip을 쓴다.
 install_pypkgs() {
     has_cmd python3 || { err 'Python 이 없습니다. Python 3 항목을 먼저 설치하세요.'; return 1; }
     # 배포판 패키지를 먼저 시도한다 (PEP 668 로 시스템 Python 에 pip 설치가 막힌 배포판이 많음)
@@ -355,10 +366,13 @@ install_pypkgs() {
 
 # --- C++ 빌드 도구 ---
 check_cxx() { has_cmd g++ && has_cmd make && first_line g++ --version; }
+# C/C++ 컴파일러와 make를 설치한다.
 install_cxx() { pkg_install 'build-essential' 'gcc gcc-c++ make' 'base-devel' 'gcc gcc-c++ make'; }
 
 # --- CMake ---
+# CMake의 버전을 출력한다. 없으면 실패를 돌려준다.
 check_cmake() { has_cmd cmake && first_line cmake --version; }
+# CMake를 배포판 패키지로 설치한다.
 install_cmake() { pkg_install 'cmake' 'cmake' 'cmake' 'cmake'; }
 
 # --- Ninja (배포판에 따라 명령 이름이 ninja-build 인 경우도 있음) ---
@@ -366,6 +380,7 @@ check_ninja() {
     if has_cmd ninja; then echo "ninja $(first_line ninja --version)"
     elif has_cmd ninja-build; then echo "ninja-build $(first_line ninja-build --version)"; fi
 }
+# Ninja 빌드 도구를 배포판 패키지로 설치한다.
 install_ninja() { pkg_install 'ninja-build' 'ninja-build' 'ninja' 'ninja'; }
 
 # --- JDK (Ghidra 는 JRE 가 아닌 JDK 가 필요하므로 javac 로 확인) ---
@@ -379,13 +394,16 @@ check_jdk() {
     if [ "$major" = 1 ]; then major=$(echo "$ver" | cut -d. -f2); fi
     if [[ $major =~ ^[0-9]+$ ]] && [ "$major" -ge "$MIN_JDK_MAJOR" ]; then echo "$line"; fi
 }
+# Ghidra 실행에 필요한 버전의 JDK를 설치한다.
 install_jdk() {
     pkg_install "openjdk-$MIN_JDK_MAJOR-jdk" "java-$MIN_JDK_MAJOR-openjdk-devel" \
                 "jdk$MIN_JDK_MAJOR-openjdk" "java-$MIN_JDK_MAJOR-openjdk-devel"
 }
 
 # --- Ghidra ---
+# 설치된 Ghidra의 폴더를 출력한다. 없으면 실패를 돌려준다.
 check_ghidra() { get_ghidra_dir; }
+# Ghidra의 최신 배포본을 GitHub에서 받아 도구 폴더에 푼다.
 install_ghidra() {
     local json url tag tmp dir
     # 패키지 관리자 미제공 → GitHub 최신 릴리스 zip 을 받아 압축 해제
@@ -471,6 +489,7 @@ configure_rea_ghidra() {
 
 # --- Wine: 원본 Netstorm.exe(32bit) 실행·동적 분석 ---
 check_wine() { has_cmd wine && first_line wine --version; }
+# 32비트 Windows 프로그램을 돌릴 Wine을 설치한다.
 install_wine() {
     if [ "$PKG_MANAGER" = apt ]; then
         # 32bit exe 실행에 필요한 i386 아키텍처를 추가하고 패키지 목록을 다시 받는다
@@ -494,13 +513,16 @@ check_safedir() {
         if [ "$d" = "$PROJECT_ROOT" ] || [ "$d" = '*' ]; then echo "$d"; return 0; fi
     done < <(git config --global --get-all safe.directory 2>/dev/null)
 }
+# 이 저장소를 Git의 안전한 폴더로 등록한다. 소유자가 다른 폴더에서 Git이 거부하는 것을 막는다.
 install_safedir() {
     has_cmd git || { err 'Git 이 없습니다. Git 항목을 먼저 설치하세요.'; return 1; }
     git config --global --add safe.directory "$PROJECT_ROOT"
 }
 
 # --- vcpkg ---
+# 설치된 vcpkg의 폴더를 출력한다. 없으면 실패를 돌려준다.
 check_vcpkg() { get_vcpkg_dir; }
+# vcpkg를 GitHub에서 받아 도구 폴더에 준비한다.
 install_vcpkg() {
     has_cmd git || { err 'Git 이 없습니다. Git 항목을 먼저 설치하세요.'; return 1; }
     local dir="$TOOLS_DIR/vcpkg"
@@ -525,6 +547,7 @@ check_vscode() {
     done
     echo '모두 설치됨'
 }
+# 저장소 작업에 쓰는 VS Code 확장을 설치한다.
 install_vscode() {
     has_cmd code || { err 'VS Code 가 없습니다. https://code.visualstudio.com 에서 먼저 설치하세요.'; return 1; }
     local ext
@@ -533,7 +556,9 @@ install_vscode() {
 }
 
 # --- yt-dlp ---
+# yt-dlp의 버전을 출력한다. 없으면 실패를 돌려준다.
 check_ytdlp() { has_cmd yt-dlp && echo "yt-dlp $(first_line yt-dlp --version)"; }
+# yt-dlp의 공식 최신 실행 파일을 사용자 실행 폴더에 받는다.
 install_ytdlp() {
     has_cmd python3 || { err 'Python 이 없습니다. Python 3 항목을 먼저 설치하세요.'; return 1; }
     # 배포판 패키지는 오래되어 YouTube 변경을 못 따라가는 경우가 많아 공식 최신 실행 파일을 받는다
@@ -597,6 +622,7 @@ install_deno() {
 check_ytanalyzer() {
     [ -x "$PROJECT_ROOT/$YOUTUBE_ANALYZER_EXE" ] && echo "$YOUTUBE_ANALYZER_EXE"
 }
+# 유튜브 영상 분석 도구를 Release로 빌드한다.
 install_ytanalyzer() {
     has_cmd dotnet || { err '.NET SDK 가 없습니다. .NET SDK 항목을 먼저 설치하세요.'; return 1; }
     dotnet build "$PROJECT_ROOT/$YOUTUBE_ANALYZER_PROJECT" -c Release -p:NuGetAudit=false

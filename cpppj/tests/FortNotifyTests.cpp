@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: NotifyStop, NotifyDevices.
 namespace {
 constexpr std::uint32_t kNotifyManager11=0x12000100U,kNotifyManager22=0x12000200U; // 최초 격리 입력의 실제 manager 포인터 비트다.
 // 마지막 빈 칸도 유지하는 fixture 필드 분리다.

@@ -7,13 +7,17 @@ import { PLAYER_IDENTITY_RECORD_SIZE } from '../www/core/raw-player-identity.js'
 
 // 바이트 문자열 보조 함수다.
 const ascii = (value) => Uint8Array.from(Array.from(value, (char) => char.charCodeAt(0) & 0xff));
+// bytes 의 at 위치에서 little endian 32비트 값을 부호 없이 읽는다.
 const getDword = (bytes, at) => bytes[at] + bytes[at + 1] * 256 + bytes[at + 2] * 65536 + bytes[at + 3] * 16777216;
+// 바이트 배열에 DWORD 를 little endian 으로 쓴다.
 const putDword = (bytes, at, value) => { for (let index = 0; index < 4; index += 1) bytes[at + index] = Math.floor(value / 2 ** (8 * index)) & 0xff; };
+// 바이트 배열의 at 위치부터 NUL 전까지를 문자열로 읽어 돌려준다.
 const textAt = (bytes, at = 0) => { let value = ''; for (let index = at; bytes[index]; index += 1) value += String.fromCharCode(bytes[index]); return value; };
 
 // 기록 틀이다. manager 토큰 1(+0 count/+4 capacity/+8 배열 토큰 3/+12 직접 표시/+16 마스크), 처음 배열 3(용량 capacity 칸). 식별 장치는 이름→subscriber 표다. Chat 기록 100×48 은 rows 로 만든다.
 function rig({ count = 0, capacity = 4, subscribers = {}, rows = [] } = {}) {
     const log = []; const manager = new Uint8Array(32); const memory = new Map([[1, manager], [3, new Uint8Array(1024)]]); putDword(manager, 0, count); putDword(manager, 4, capacity); putDword(manager, 8, 3);
+    // 미리 지정한 Chat 기록 행을 48바이트 간격으로 flags 와 subscriber 를 채워 만든다.
     let next = 100; const records = new Uint8Array(4800); for (const [index, row] of rows.entries()) { records[index * 48 + 40] = row.flags & 0xff; putDword(records, index * 48 + 44, row.subscriber); }
     const hooks = {
         fields: [],
@@ -26,6 +30,7 @@ function rig({ count = 0, capacity = 4, subscribers = {}, rows = [] } = {}) {
     };
     return { hooks, manager, memory, log, records, work: new Uint8Array(CHAT_SUBMIT_WORK_BYTES + 10).fill(0x55), identity: new Uint8Array(PLAYER_IDENTITY_RECORD_SIZE).fill(0x44) };
 }
+// manager 의 현재 count 만큼 수신자 배열에서 subscriber 값을 읽어 배열로 돌려준다.
 const list = (manager, memory) => Array.from({ length: getDword(manager, 0) }, (_, index) => getDword(memory.get(getDword(manager, 8)), index * 4));
 
 test('addChatRecipient: 중복은 추가하지 않고, 빈 칸이 있으면 현재 count 위치에 쓰고 count 를 늘린다(signed count 로 비교)', () => {
@@ -99,6 +104,7 @@ test('submitChatInput 이름 절단: 이름은 40바이트까지만 지역에 �
 test('submitChatInput 본문 캡처와 오류: 본문/접두는 2048바이트까지, 작업 공간이 4097 미만이면 RangeError, 필수 장치는 도달한 위치에서만 Error 다', () => {
     const r = rig({ subscribers: { a: 1 } }); submitChatInput(1, ascii(`a: ${'z'.repeat(3000)}`), r.identity, r.work, r.hooks); assert.equal(textAt(r.work).length, 2049); assert.equal(r.work[2048], 0x61); assert.equal(r.work[2049], 0); // 접두 캡처가 본문 상한 NUL 을 덮어쓰는 원문 효과다.
     assert.throws(() => submitChatInput(1, ascii('hi'), r.identity, new Uint8Array(4096), r.hooks), { name: 'RangeError', message: /두 인접 캡처 물리 부족/ }); assert.doesNotThrow(() => submitChatInput(1, ascii('hi'), rig().identity, new Uint8Array(4097), rig().hooks));
+    // dispatch 장치를 지우면 입력 제출이 미연결 오류를 내는지 확인한다.
     for (const name of ['dispatch']) { const q = rig(); delete q.hooks[name]; assert.throws(() => submitChatInput(1, ascii('hi'), q.identity, q.work, q.hooks), /실제 선택 장치 미연결/, name); }
     const noVisible = rig(); delete noVisible.hooks.inputVisible; assert.throws(() => submitChatInput(1, ascii(''), noVisible.identity, noVisible.work, noVisible.hooks), /실제 선택 장치 미연결/); const noResolve = rig(); delete noResolve.hooks.resolve; submitChatInput(1, ascii('hi'), noResolve.identity, noResolve.work, noResolve.hooks);
     const lacking = rig(); delete lacking.hooks.resolve; assert.throws(() => submitChatInput(1, ascii('a: b'), lacking.identity, lacking.work, lacking.hooks), /실제 선택 장치 미연결/);
@@ -141,7 +147,9 @@ test('addChatRecipient 경계: count 1 의 첫 칸 중복, count 뒤 남은 값�
     const first = rig({ count: 1 }); putDword(first.memory.get(3), 0, 11); addChatRecipient(1, 11, first.hooks); assert.equal(getDword(first.manager, 0), 1);
     const stale = rig({ count: 2, capacity: 8 }); putDword(stale.memory.get(3), 0, 1); putDword(stale.memory.get(3), 4, 2); putDword(stale.memory.get(3), 8, 9); addChatRecipient(1, 9, stale.hooks); assert.deepEqual(list(stale.manager, stale.memory), [1, 2, 9]);
     const nogrow = rig({ count: 2, capacity: 3 }); addChatRecipient(1, 5, nogrow.hooks); assert.deepEqual(nogrow.log, []); assert.equal(getDword(nogrow.manager, 4), 3);
+    // 용량이 꽉 찬 배열에 기존 수신자 세 명을 채운 뒤 추가하면 넓혀서 덧붙이는지 확인한다.
     const three = rig({ count: 3, capacity: 3 }); for (const [index, value] of [7, 8, 9].entries()) putDword(three.memory.get(3), index * 4, value); addChatRecipient(1, 10, three.hooks); assert.deepEqual(list(three.manager, three.memory), [7, 8, 9, 10]);
+    // count 가 capacity 보다 큰 배열에 세 값을 채워 재할당 때 복사되는 범위를 살핀다.
     const small = rig({ count: 3, capacity: 2 }); for (const [index, value] of [7, 8, 77].entries()) putDword(small.memory.get(3), index * 4, value); addChatRecipient(1, 9, small.hooks);
     const fresh = small.memory.get(getDword(small.manager, 8)); assert.deepEqual([getDword(fresh, 0), getDword(fresh, 4), getDword(fresh, 8), getDword(fresh, 12)], [7, 8, 0, 9]); assert.deepEqual([getDword(small.manager, 0), getDword(small.manager, 4)], [4, 34]);
 });

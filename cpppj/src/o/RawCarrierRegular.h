@@ -3,6 +3,7 @@
 #include "o/SquidProcess.h"
 #include <array>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CarrierRegularType, CarrierRegularHooks, RawCarrierRegular 형식이 있다.
 namespace netstorm::o {
 // 기존 TYPE 표에서 아직 일반 레코드에 노출하지 않은 두 필드다.
 struct CarrierRegularType {

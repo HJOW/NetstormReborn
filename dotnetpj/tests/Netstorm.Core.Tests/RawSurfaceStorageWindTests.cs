@@ -1,6 +1,7 @@
 // 미션 저장소의 매 프레임 주변 바람 진행을 검사하는 네임스페이스다.
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawSurfaceStorageWindTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 미션 저장소 바람 진행을 검사하는 클래스다. 2026-11-19 0.632에서 R4-4 정기 처리용으로 추가했다.

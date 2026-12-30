@@ -3,6 +3,7 @@ using Netstorm.Client.Input;
 using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ScriptCommandConfigTests 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>
@@ -59,6 +60,7 @@ public sealed class ScriptCommandConfigTests
         var strings = new ScriptStringRing();
         var queue = new InputQueue();
         var hooks = new ScriptCommandHooks { Lookup = name => name.Equals("Config", StringComparison.OrdinalIgnoreCase) ? ScriptCommand.ScriptConfig : ScriptCommand.ScriptWarning };
+        // 본문을 해석해 표시되는 명령만 큐에 넣고 남은 본문을 돌려준다.
         string Parse(string source) => new HtmlTextParser(new HtmlTextParserState(), new HtmlTextParserGlobals(), new HtmlTextParserHooks
         {
             Command = (_, raw) => ScriptCommand.QueueScriptCommand(raw, queue, strings, hooks),

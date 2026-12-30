@@ -3,7 +3,7 @@ using Netstorm.Core.Original;
 // 고정 Carrier/건설 F가 호출 시점의 실제 Session 본문을 직접 선택하는 실제 Host 부분이다.
 // cpppj/src/client/NativeCarrierPacketReceivers.cpp 와 NativeConstructionPacketReceivers.cpp 의
 // ReceiveFixedCarrierPacket/ReceiveFixedConstructionPacket 호출 자리를 이식한다.
-// 각 본체는 월드·RU-5 후속에서 잇는다. 0.963에서 R4-6 전송·수신 묶음용으로 추가됐다.
+// 0.963에서 R4-6 전송·수신 묶음용으로 추가됐다.
 namespace Netstorm.Client.Host;
 
 /// <summary>고정F가 같은 Carrier/건설 본체를 직접 선택하는 실제 Host 부분이다.</summary>
@@ -17,7 +17,7 @@ public sealed partial class HostSession
     {
         // 연결된 각 본체는 자기 World 수명과 입력을 확인한다.
         _ = sender; _ = packet;
-        // 검토한 15행만 받으며 각 본체는 후속에서 잇는다.
+        // 검토한 15행만 받는다.
         switch (entry)
         {
             case 0x0041e320:
@@ -61,7 +61,7 @@ public sealed partial class HostSession
     {
         // 연결된 각 본체는 자기 World 수명과 입력을 확인한다.
         _ = sender; _ = packet;
-        // 검토한 8행만 받으며 각 본체는 후속에서 잇는다.
+        // 검토한 8행만 받는다.
         switch (entry)
         {
             case 0x004332c0:

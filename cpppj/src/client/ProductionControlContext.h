@@ -5,8 +5,10 @@
 #include "client/RawSurfaceWorld.h"
 #include <array>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ProductionControlContext 형식이 있다.
 namespace netstorm::client {
 class ClientSpGlobals;class OwnerColorTableState; // 예산과 현재 색표는 World 유무와 무관한 실제 Client owner다.
+// 생산 UI가 쓰는 저장소, 전역, 플레이어, 초기 옵션을 묶은 구조체이다.
 struct ProductionControlContext {
     std::shared_ptr<RawSurfaceStorage> storage; // 실제 Client Pool/TYPE/공간의 고정 물리다.
     std::shared_ptr<ClientGameplayGlobals> gameplay; // 실제 현재 Player/커서/검색/editor이며 Session 없는 생성도 이를 읽는다.

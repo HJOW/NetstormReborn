@@ -11,16 +11,21 @@ import { ScrollingTextGumpNode } from '../www/ui/text-gump.js';
 
 // 탭 구분 fixture 의 주석/머리글을 건너뛴 행 목록이다. 빈 열도 보존한다.
 function rows(name) { return fs.readFileSync(new URL(`../../cpppj/tests/fixtures/${name}`, import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('#') && !line.startsWith('name\t')).map((line) => line.split('\t')); }
+// 바이트 배열을 16진 문자열로 바꾼다.
 const hexBytes = (bytes) => Buffer.from(bytes).toString('hex');
+// 값을 float32 로 저장한 비트 패턴 DWORD 를 돌려준다.
 const floatBits = (value) => { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); };
+// DWORD 비트 패턴을 float32 실수로 되돌린다.
 const floatValue = (bits) => { const view = new DataView(new ArrayBuffer(4)); view.setUint32(0, bits >>> 0, true); return view.getFloat32(0, true); };
 // 8 DWORD 문맥을 원문 little endian 32 BYTE 의 hex 로 바꾼다.
 function contextHex(context) { const bytes = new Uint8Array(32); for (let i = 0; i < 8; i += 1) for (let b = 0; b < 4; b += 1) bytes[i * 4 + b] = (context[i] >>> (b * 8)) & 0xff; return hexBytes(bytes); }
+// 채팅 로그 추가를 시험이 지정한 지점에서 중단시키는 오류이다.
 class ChatAppendStop extends Error {}
 
 test('TraceChat 원본 10.78 37행: 현재 색/포인터 관문과 부모/두 자식의 문맥·alias·변경·부분 중단이 호출 순서까지 일치한다', () => {
     const table = rows('trace-chat-x86.tsv'); const failures = [];
     assert.equal(table.length, 37);
+    // trace 에서 채팅으로 전달하는 관측 37행을 차례로 재현해 대조한다.
     for (const [index, fields] of table.entries()) {
         assert.equal(fields.length, 14, `행 ${index}`);
         const root = new HudChatNode(); const first = new ScrollingTextGumpNode(); const second = new ScrollingTextGumpNode(); const globals = new ChatWindowState(); const supplied = new Uint32Array(8);
@@ -28,12 +33,14 @@ test('TraceChat 원본 10.78 37행: 현재 색/포인터 관문과 부모/두 �
         for (let i = 0; i < 8; i += 1) { root.textContext[i] = 100 + i; first.textContext[i] = 200 + i; second.textContext[i] = 300 + i; supplied[i] = 400 + i; }
         root.text = 10; let status = 'normal'; const events = [];
         const token = (value) => { assert.ok(value === 10 || value === 20); return value === 10 ? '1' : '2'; };
+        // 호출 종류와 두 문맥을 사건으로 남기고 지정된 경우 중단하거나 상태를 바꾼다.
         const event = (kind, child, text = '') => {
             const node = child === 10 ? first : second; let row = `${kind}:${token(child)}:${contextHex(root.textContext)}:${contextHex(node.textContext)}`;
             if (kind === 'parse') { const nul = text.indexOf('\0'); row += `:${Buffer.from(nul < 0 ? text : text.slice(0, nul), 'latin1').toString('hex')}`; }
             events.push(row);
             if (fields[6] === `stop-${kind}`) { status = 'stop'; throw new ChatAppendStop(); }
             if (fields[6] === `${kind}-child`) root.text = 20;
+            // context 변경이 지정되면 부모와 첫 자식의 문자 문맥을 바꿔 쓴다.
             if (fields[6] === `${kind}-context`) for (let i = 0; i < 8; i += 1) { root.textContext[i] = 700 + i; first.textContext[i] = 800 + i; }
         };
         const hooks = {
@@ -90,6 +97,7 @@ class GeometryScene {
 test('HudChatGeometry 원본 10.78 3,960행: 부착·도우미 표시·입력줄 표시의 다섯 노드 크기/표시와 공개 가상/텍스트 요청 순서가 두 정밀도 모두 일치한다', () => {
     const table = rows('hud-chat-geometry-x86.tsv'); const failures = [];
     assert.equal(table.length, 3960);
+    // 채팅 창 기하 관측 3,960행을 차례로 재현해 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 20, `행 ${index}`); const problems = [];
         if (!(row[14] === '1' && row[18] === '0' && Number(row[19]) > 0)) problems.push('range');

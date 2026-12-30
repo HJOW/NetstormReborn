@@ -13,6 +13,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: ImpactCountProcess, ImpactDisplaySink, ImpactScene.
 namespace {
 // 기대값은 저장된 실제 원본 출력만 읽는다.
 const std::vector<std::vector<std::string>>& ImpactRows() { static const auto rows=LoadFixture(NETSTORM_GUNIMPACT_FIXTURE).rows;return rows; }

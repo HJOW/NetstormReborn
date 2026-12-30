@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFactoryInput 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 // 선택되지 않은 하위는 요구하지 않으며 누락된 효과를 빈 성공으로 바꾸지 않는다.
 template<class Function> const Function& Need(const Function& function) { if (!function) throw std::logic_error("Factory 실제 입력 하위 미연결");return function; }

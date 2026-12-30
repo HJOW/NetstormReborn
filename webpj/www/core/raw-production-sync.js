@@ -20,6 +20,7 @@ const SEEN_SIZE = 255;
 // 비정렬 원문의 필요한 폭만 읽는다. 인접한 다른 필드를 섞지 않는다. (2026-11-10 WB04-E216)
 function read(raw, offset, width = 4) {
     let value = 0;
+    // 지정한 폭의 바이트를 낮은 자리부터 합쳐 정수 값을 만든다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value;
 }
@@ -34,6 +35,7 @@ function count(deck) {
 
 // 실제 44f4d0 처럼 첫 type BYTE 일치 항목의 signed power 만 반환한다(없으면 null). 같은 종류가 중복되어도 첫 물리 항목만 쓴다. (2026-11-10 WB04-E216)
 function power(deck, kind) {
+    // 종류가 같은 첫 항목의 부호 있는 power 값을 돌려주며 없으면 null 이다.
     for (let index = 0; index < count(deck); index += 1) {
         const offset = index * PRODUCTION_ENTRY_BYTES;
         if (deck[offset] === kind) return (deck[offset + 2] << 24) >> 24;

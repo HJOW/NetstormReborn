@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using Microsoft.Xna.Framework.Input;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 SdlClipboard, GetText, SetText 등 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>게임 창을 만든 SDL의 클립보드 글 읽기·쓰기다. Windows·리눅스·맥에서 같다.</summary>

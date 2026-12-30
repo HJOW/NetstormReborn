@@ -32,6 +32,7 @@ void RawDecayPut(std::span<std::uint8_t> raw,std::size_t offset,std::uint32_t va
 }
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Input, Scene.
 namespace {
 // 기대값 파일의 행 종류별 개수(bridgedecay.json의 cases와 같다). 파일이 잘리면 검사가 실패한다.
 constexpr std::size_t kCellRows = 4241, kLifeRows = 3264, kDestroyRows = 1152, kCrackRows = 348, kNormalRows = 174,
@@ -202,6 +203,7 @@ struct Scene {
     std::vector<std::uint16_t> map = std::vector<std::uint16_t>(kWorldCells * kWorldCells);
     // spots: 칸별 점유·통행 비트를 읽는 spot 지도. 입력 구성 또는 실행 결과 대조에 사용한다.
     std::vector<std::uint8_t> spots = std::vector<std::uint8_t>(kWorldCells * kWorldCells);
+    // 입력 목록과 프레임 코드로 객체를 배치한 다리 붕괴 시험 장면을 만든다.
     Scene(const std::vector<Input>& inputs, const RiftTypeFrames& frames, const std::string& spotText) {
         const auto codes = frames.Codes();
         // 다리는 실제 프레임 코드, 섬은 사방 연결 코드 하나를 쓴다.
@@ -408,12 +410,14 @@ TEST_CASE(BridgeDecay_GuardsInvalidGraphRingAndInputs) {
     const auto codes = frames.Codes();
     // 방향 글자의 번호 1 프레임을 찾는다(입력 구성용).
     const auto frameOf = [&](char side) {
+        // 지정한 방향 글자이면서 번호가 1인 프레임의 인덱스를 찾는다.
         for (std::size_t i = 0; i < codes.size(); ++i) if (codes[i].side == side && codes[i].number == 1) return static_cast<int>(i);
         throw std::runtime_error("Missing frame");
     };
     std::vector<Input> inputs;
     // 2×2 접합 고리: F(동·남) G(남·서) / I(북·동) H(북·서).
     const std::pair<char, std::pair<int, int>> ring[]{{'F', {100, 100}}, {'G', {101, 100}}, {'I', {100, 101}}, {'H', {101, 101}}};
+    // 2×2 접합 고리를 이루는 다리 네 칸의 입력을 만든다.
     for (std::size_t i = 0; i < 4; ++i)
         inputs.push_back({static_cast<std::uint16_t>(200 + i), ring[i].second.first, ring[i].second.second, 1, 1, TypeFlag1::kSurface,
             TypeFlag2::kBridge, 0, frameOf(ring[i].first), 0, 0, 1, static_cast<std::uint16_t>(3 << 3)});
@@ -443,6 +447,7 @@ TEST_CASE(BridgeDecay_GuardsInvalidGraphRingAndInputs) {
 }
 
 namespace { //기존 실제 PE의 외부 효과 경계를 동일하게 유지한 raw 입력 장면이다.
+// PATCH 풀 위에 다리 붕괴를 재현하는 raw 입력 장면이다.
 struct RawDecayScene {
     SidPool pool{OriginalEdition::Patch1078,24000}; //실제 PATCH 풀의 물리 슬롯이다.
     std::vector<RiftTypeRecord> types=std::vector<RiftTypeRecord>(188); //입력 순서대로70부터 TYPE를 설치한다.

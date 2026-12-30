@@ -44,6 +44,7 @@ def find_bash():
     return None
 
 
+# 시험에서 Linux 셸 스크립트를 실행할 bash 경로이다.
 BASH = find_bash()
 
 
@@ -63,6 +64,7 @@ class MacPackageScriptTests(unittest.TestCase):
         self.script = project / "package-mac-arm64.sh"
         self.stubs = self.root / "stubs"
         self.stubs.mkdir()
+        # 대역 도구 스크립트를 stubs 폴더에 실행 권한과 함께 만든다.
         for name, body in STUBS.items():
             stub = self.stubs / name
             stub.write_bytes(("#!/usr/bin/env bash\n" + body + "\n").encode("utf-8"))
@@ -85,6 +87,7 @@ class MacPackageScriptTests(unittest.TestCase):
 
     def test_empty_input_cancels_without_building(self):
         """빈 입력과 공백 입력은 빌드 없이 종료코드0으로 취소한다."""
+        # 빈 입력, 공백, EOF 입력마다 빌드 호출 없이 취소하는지 확인한다.
         for stdin in ("\n", "   \n", ""):
             result = self.run_script(stdin=stdin)
             self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))

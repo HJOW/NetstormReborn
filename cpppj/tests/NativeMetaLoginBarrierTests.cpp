@@ -23,6 +23,7 @@ struct BarrierTcp { // 독립 OS peer가 전송한 바이트를 실제 제품 �
     WSADATA wsa{};SOCKET peer{INVALID_SOCKET}; // 이 검사만 소유하는 Winsock 참조와 peer다.
     std::array<std::uint8_t,1620> players{};bool server{};unsigned received{},observed{},recorded{}; // 송수신 owner보다 오래 사는 현재 입력과 경계 계수다.
     std::unique_ptr<client::LocalTcpTransport> wire; // 실제 listener/accepted 노드를 소유한다.
+    // Winsock을 시작해 패킷 훅을 연결한 TCP 수신측을 빈 임시 포트에 연다.
     BarrierTcp() {
         if (WSAStartup(MAKEWORD(2,2),&wsa)) throw std::runtime_error("검사 Winsock 시작 실패");
         o::PacketDispatchHooks hooks;hooks.now=[] { return 1U; };hooks.record=[this](auto&,auto,auto) { ++recorded; };hooks.terminate=[](auto& connection) { connection.flags|=0x40U; };hooks.close=[](auto&) {};hooks.release=[](auto&) {};
@@ -48,6 +49,7 @@ TEST_CASE(NativeMetaLoginBarrier_CompleteFlatAggregateOnly) { // 잘못된 길�
     BarrierCs scene;std::array<std::uint8_t,12> frame{0xff,4,12,0,1,0x44,4,0,1,0x27,4,0};CHECK(client::PauseNativeMetaLoginFrame(scene.state,2,8,frame));frame[10]=5;CHECK(!client::PauseNativeMetaLoginFrame(scene.state,2,8,frame));frame[10]=4;frame[5]=4;CHECK(!client::PauseNativeMetaLoginFrame(scene.state,2,8,frame));frame[5]=0x44;frame[9]=0x45;CHECK(!client::PauseNativeMetaLoginFrame(scene.state,2,8,frame));
 }
 TEST_CASE(NativeMetaLoginBarrier_TcpPreservesBytesAndDefersEffectsExactlyOnce) { // 허용될 때까지 observer/기록/수신을 모두 보류한 뒤 같은8BYTE를 한 번 전달한다.
+    // 수신 장벽이 있는 동안 보류한 8바이트가 해제 뒤 정확히 한 번 전달되는지 확인한다.
     BarrierTcp scene;bool waiting=true;scene.wire->SetReceiveBarrier([&](const auto&,auto) { return waiting; });scene.Send();for (unsigned i=0;i<5;++i) scene.wire->Poll();CHECK(scene.received==0 && scene.observed==0 && scene.recorded==0);waiting=false;scene.UntilReceived();CHECK(scene.received==1 && scene.observed==1 && scene.recorded==1);scene.wire->Poll();CHECK(scene.received==1);
 }
 TEST_CASE(NativeMetaLoginBarrier_TcpExpiresWithoutRenewingOrFakingSuccess) { // 상태가 영원히 바뀌지 않아도 원래 분배기가 실제 프레임을 처리해야 한다.

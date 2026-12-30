@@ -6,6 +6,7 @@
 #include <span>
 #include <vector>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpControl, GumpControlInput 형식이 있다.
 namespace netstorm::client {
 // Gump 입력 대상의 식별자·사각형·동작 상태이다.
 struct GumpControl { /* id: 대상을 구별하는 식별 번호. */ int id{}; /* rect: 출력·적중·배치 검사에 사용할 사각형. */ ScreenRect rect{}; /* menu: 메뉴 여부. */ /* enabled: 해당 동작을 입력·실행할 수 있는지. */ /* instant: 버튼 해제 대기 없이 누름 즉시 동작할지. */ bool menu{}, enabled{true}, instant{}; };

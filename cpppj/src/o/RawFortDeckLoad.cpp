@@ -3,7 +3,9 @@
 #include <array>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 LoadFortDeck, UnwindFortDeckLoad 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: NeedDeckLoad, ReadDeckLoad, PutDeckLoad 등.
 namespace {
 // 도달한미연결장치만거부하여앞선Select/초기화/직접읽기의부분효과를보존한다.
 template<class Function> const Function& NeedDeckLoad(const Function& function) { if (!function) throw std::logic_error("Fort Deck 로드의 실제 경계 미연결");return function; }

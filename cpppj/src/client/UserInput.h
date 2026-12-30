@@ -3,6 +3,7 @@
 #include "client/GameWorld.h"
 #include "client/InputEvent.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 UserInput 형식이 있다.
 namespace netstorm::client {
 class Client;
 // 플레이 입력을 선택·카메라·명령 동작으로 전달하는 처리기이다.

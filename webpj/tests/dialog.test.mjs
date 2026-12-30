@@ -174,6 +174,7 @@ test('다중 줄 본문: 줄 나눔과 크기 맞춤', () => {
     assert.equal(exact.softLines.length, 1);
     // 스크롤 줄 수 한도: 128번째 줄이 들어오면 맨 앞 완료 줄을 버린다.
     const many = new ScrollingText(fonts, createTextContext(BASE_CONTEXT));
+    // 200줄을 넣어 줄 수 한도를 넘기면 오래된 줄이 버려지게 한다.
     for (let index = 0; index < 200; index += 1) many.append(new TextEncoder().encode(`line ${index}\n`), createTextContext(BASE_CONTEXT));
     assert.equal(many.hardLines.length, 127);
     assert.equal(text(many.hardLines[0][0].bytes), 'line 73');
@@ -193,6 +194,7 @@ function renderDialog(name, width = 1024, height = 768, { original = false } = {
     assert.ok(result.window, `${name} 대화상자를 만들지 못했습니다`);
     result.window.draw(surface);
     const rgb = new Uint8Array(width * height * 3);
+    // 팔레트 번호 화면의 모든 픽셀을 RGB 로 바꾼다.
     for (let index = 0; index < width * height; index += 1) rgb.set(resources.palette.rgb.subarray(surface.pixels[index] * 3, surface.pixels[index] * 3 + 3), index * 3);
     return { data, surface, window: result.window, rgb, width, height };
 }
@@ -285,6 +287,7 @@ test('Tell 파일 목록(웹 기본): User Made Campaigns 와 그 앞 구분선�
 
 // 객체를 빼서 구분선만 남는 자리 정리: 맨 앞, 맨 뒤, 연달아 놓인 구분선을 지운다(하나도 안 뺀 목록은 원본 그대로 둔다). (2026-10-30 WB03-I)
 test('Tell 파일 목록: 뺀 뒤 앞·뒤·연속 구분선을 정리한다', () => {
+    // 지정 항목을 뺀 파일 목록을 구분선과 인자 이름의 배열로 만든다.
     const kinds = (excluded) => {
         const data = newData();
         return expandFileList(data, '@' + data.get('guideSpec'), 'Tell', '{cur.file}.overview', { excluded }).map((item) => (item.kind === 'separator' ? '-' : item.command.argument.replace('offical', '').replace('.overview', '')));
@@ -367,6 +370,7 @@ function regionDiff(rendered, shot, rect, originX, originY) {
     let count = 0;
     // 영역의 모든 픽셀을 비교한다.
     for (let y = top; y < bottom; y += 1) {
+        // 영역의 가로 픽셀마다 원본과 렌더 결과의 RGB 차이를 누적한다.
         for (let x = left; x < right; x += 1) {
             const s = ((y + originY) * shot.width + x + originX) * 3;
             const d = (y * rendered.width + x) * 3;
@@ -398,6 +402,7 @@ function renderOverview(name, progress, width = 1024, height = 768) {
     assert.ok(result.window, `${name} 대화상자를 만들지 못했습니다`);
     result.window.draw(surface);
     const rgb = new Uint8Array(width * height * 3);
+    // 팔레트 번호 화면의 모든 픽셀을 RGB 로 바꾼다.
     for (let index = 0; index < width * height; index += 1) rgb.set(resources.palette.rgb.subarray(surface.pixels[index] * 3, surface.pixels[index] * 3 + 3), index * 3);
     return { data, window: result.window, rgb, width, height };
 }
@@ -416,6 +421,7 @@ function whiteMask(rendered, rect) {
     const mask = new Set();
     // 영역의 모든 픽셀에서 흰 글자를 모은다.
     for (let y = rect.top; y < rect.bottom; y += 1) {
+        // 흰 글자로 보이는 밝은 픽셀의 상대 좌표를 모은다.
         for (let x = rect.left; x < rect.right; x += 1) {
             const offset = (y * rendered.width + x) * 3;
             if (Math.min(rendered.rgb[offset], rendered.rgb[offset + 1], rendered.rgb[offset + 2]) >= 215) mask.add(`${x - rect.left},${y - rect.top}`);
@@ -452,6 +458,7 @@ test('웹 Campaign(6행): 본문과 앞 6행의 글자 모양이 원본 8행 배
     assert.deepEqual([...maskWeb].sort(), [...maskOriginal].sort());
     // 이 비교가 위치에 민감함을 보인다: 원본 영역을 가로·세로로 한 칸 어긋나게 잡으면 겹침이 약 59~66% 로 떨어진다(획이 2픽셀 굵기라 0 이 되지는 않는다).
     const base = inset(originalRegion, 2);
+    // 비교 영역을 한 칸씩 어긋나게 해 겹침이 떨어지는지 확인한다.
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
         const moved = whiteMask(original, { left: base.left + dx, top: base.top + dy, right: base.right + dx, bottom: base.bottom + dy });
         const overlap = [...moved].filter((key) => maskWeb.has(key)).length / maskWeb.size;
@@ -504,6 +511,7 @@ test('캠페인 하위 목록: 원본 스크린샷 5장과 위치·글자 일치
         const scores = [];
         // 클라이언트 원점 후보를 훑어 목록 영역 차이가 가장 작은 원점을 찾는다.
         for (let originY = 28; originY <= 40; originY += 1) {
+            // 가로 원점 후보마다 목록 영역의 차이를 계산한다.
             for (let originX = 0; originX <= 10; originX += 1) scores.push({ originX, originY, score: regionDiff(rendered, shot, area(menu), originX, originY) });
         }
         scores.sort((a, b) => a.score - b.score);
@@ -519,7 +527,9 @@ test('캠페인 하위 목록: 원본 스크린샷 5장과 위치·글자 일치
         // 목록 영역의 흰 글자 마스크가 같다(체크 표시·잠금과 무관하게 활성 행 글자 위치·모양 일치). 모든 행이 잠긴 화면은 흰 글자가 거의 없어 건너뛴다.
         let both = 0;
         let either = 0;
+        // 메뉴 영역의 행을 돌며 흰 픽셀의 겹침을 센다.
         for (let y = menu.top; y < menu.bottom; y += 1) {
+            // 행의 각 픽셀이 원본과 렌더 결과에서 흰색인지 비교한다.
             for (let x = menu.left; x < menu.right; x += 1) {
                 const inShot = isWhite(shot.rgb, ((y + best.originY) * shot.width + x + best.originX) * 3);
                 const inRendered = isWhite(rendered.rgb, (y * rendered.width + x) * 3);
@@ -549,6 +559,7 @@ test('원본 스크린샷 대조: Credits·Demo·Campaign 목록·본문·버튼
         const scores = [];
         // 클라이언트 원점 후보를 훑어 본문·목록 영역 차이가 가장 작은 원점을 찾는다.
         for (let originY = 28; originY <= 40; originY += 1) {
+            // 가로 원점 후보마다 본문·목록 영역 차이를 계산한다.
             for (let originX = 0; originX <= 10; originX += 1) scores.push({ originX, originY, score: regionDiff(rendered, shot, info.menu, originX, originY) });
         }
         scores.sort((a, b) => a.score - b.score);

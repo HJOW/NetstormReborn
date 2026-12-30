@@ -7,6 +7,7 @@
 #include <utility>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TerrainBuilder, GroundCell, CellPoint 등 형식이 있다.
 namespace netstorm::o {
 // 원본 월드의 한 변은 16청크 × 16칸이다.
 inline constexpr int kWorldCells = kChunkMapSide * kCellsPerChunk;

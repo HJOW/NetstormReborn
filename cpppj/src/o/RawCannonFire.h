@@ -3,6 +3,7 @@
 #include "o/RawGunAnimation.h"
 #include "o/RawPriestPlacementGeometry.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CannonFireKind, CannonBeamHooks, CannonFireState 등 형식이 있다.
 namespace netstorm::o {
 // 실제 가상 단계표/생성자와 투사체 getter를 선택하는 복원 종류다.
 enum class CannonFireKind { Sun,Thunder,Vander };
@@ -45,6 +46,7 @@ public:
     bool Launch(GunAnimationFields& fields) const;
     // 같은 풀/TYPE의 실제 factory 계약을 확인하는 읽기 전용 조회다.
     const SidPool& Pool() const;
+    // 이 발사 몸체가 처리하는 객체 타입 번호를 돌려준다.
     std::uint32_t Type() const;
 private:
     // 현재 부모 번호와 복원한 TYPE를 검사한다.
@@ -67,6 +69,7 @@ public:
     CannonFire(const RawCannonFire& logic,GunAnimationFields fields);
     // Kernel 틱과 실제 Form/Parent 부착을 원본 필드에 반영한다.
     void RunFrame() override;
+    // Kernel이 프로세스를 부착했을 때 Form과 부모 부착을 원본 필드에 반영한다.
     void OnAttached() override;
     // 현재 raw 필드는 후속 관찰/전송에도 같은 객체다.
     GunAnimationFields& Fields();

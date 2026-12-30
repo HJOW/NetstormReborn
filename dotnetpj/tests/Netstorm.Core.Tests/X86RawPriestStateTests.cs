@@ -1,5 +1,6 @@
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawPriestStateTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -21,9 +22,11 @@ public sealed class X86RawPriestStateTests
         Assert.False(mode.GetRecoveryAllowed(2));
         Assert.Throws<ArgumentOutOfRangeException>(() => mode.GetRecoveryAllowed(9));
         var records = new byte[9 * 0xb4];
+        // 플레이어 기록 배열의 지정 소유자 칸에 신전 번호를 써 넣는 지역 함수이다.
         void Put(int owner, uint temple)
         {
             int offset = owner * 0xb4 + 0x7c;
+            // 신전 번호 4바이트를 낮은 바이트부터 기록한다.
             for (int i = 0; i < 4; i++)
             {
                 records[offset + i] = (byte)(temple >> (8 * i));

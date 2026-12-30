@@ -5,6 +5,7 @@
 #include "o/FieryTailVisualSystem.h"
 
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: LightningScene.
 namespace {
 // 이 통합 검사의 명시 HP 보유 부모 타입이다. 실제 TYPE/SHP 원문 대조와 구별한다.
 std::vector<RiftTypeRecord> Types() {

@@ -7,6 +7,7 @@
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
 
+// 이 파일 안에서만 쓰는 도우미다: InfoScene.
 namespace {
 // 바이트문자열을호스트인코딩변환없이원문hex로직렬화한다.
 std::string InfoHex(std::string_view value) { return Hex({reinterpret_cast<const std::uint8_t*>(value.data()),value.size()}); }

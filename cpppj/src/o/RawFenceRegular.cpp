@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFenceRegular 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: ReadFenceRegular, WriteFenceRegular, NeedFenceRegular.
 namespace {
 constexpr std::uint32_t kFenceHandleTable=0x00509470; //10.78 썬 바리케이드의 실제 가상 표다.
 constexpr std::uint32_t kEmptyX87Result=0xffc00000U; //실제496cb0이 사건3의 빈 x87 반환을 FST32할 때 생성하는 음수 indefinite NaN이다.

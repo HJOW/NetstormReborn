@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawOutpostLifecycle.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 OwnershipAffectedRegion, RegionOwnershipState, RegionOwnershipPaint 등 형식이 있다.
 namespace netstorm::o {
 class RawCanonPlacementTerrain;
 // 소유권 영향받은 영향을 받는 지역 정보이다.

@@ -20,7 +20,9 @@ const source = (relative) => fs.readFileSync(path.join(REPO_ROOT, 'webpj', relat
 // 사제 수 번역은 단수/복수 모두 한국어로 표시하고 영어 복수 접미사를 출력하지 않는다.
 test('미션 사제 수와 채팅 도우미의 키워드·번호 범위가 한국어이다', () => {
     const format = new Uint8Array(Buffer.from(korean.translate('%d Priest%s') + '\0', 'utf8'));
+    // 사제 수 0, 1, 2, 8에서 한국어 서식 결과를 확인한다.
     for (const count of [0, 1, 2, 8]) assert.equal(Buffer.from(formatFortPriestCount(format, count)).toString('utf8').split('\0', 1)[0], `사제 ${count}명`);
+    // 채팅 도우미 키워드마다 한글 번역이 있는지 확인한다.
     for (const key of ['Mimic', 'Sound', 'Icon', 'Emboss Offset', 'Colors %d to %d', 'BGColors %d to %d', 'Icons %d to %d', 'Mods']) assert.match(korean.translate(key), /[가-힣]/u, key);
 });
 // JS 문자열 리터럴 본문의 \n·\t·\\·\' 이스케이프를 푼다.
@@ -35,6 +37,7 @@ const arrayLiterals = (text, name) => {
 test('커서 배치 경고 다섯 문구가 모두 한국어 번역표에 있다', () => {
     const warnings = arrayLiterals(source('www/core/raw-cursor-lifecycle.js'), 'const WARNINGS');
     assert.equal(warnings.length, 5);
+    // 커서 경고 문구가 번역표에 있고 cpppj 번역과 같은지 확인한다.
     for (const key of warnings) { assert.equal(korean.has(key), true, key); assert.equal(korean.translate(key), cpppj.translate(key), `cpppj 와 같은 번역 ${key}`); }
     assert.equal(korean.translate("Priest can't get here."), '사제가 이곳에 올 수 없습니다.');
 });
@@ -43,6 +46,7 @@ test('생산 힌트 두 문구가 한국어 번역표에 있고 색 서식을 �
     const text = source('www/ui/production-hint-gump.js');
     const keys = [/const EMPTY_TEXT = '((?:\\.|[^'\\])*)'/u, /const POOR_TEXT = '((?:\\.|[^'\\])*)'/u].map((pattern) => unescape(pattern.exec(text)[1]));
     assert.deepEqual(keys, ['~0~w~ENone in inventory', '~0~w~ENot enough Storm Power to build this']);
+    // 생산 힌트 두 문구가 색 서식을 유지한 채 번역되는지 확인한다.
     for (const key of keys) { assert.equal(korean.has(key), true, key); assert.match(korean.translate(key), /^~0~w~E[가-힣]/u, key); assert.equal(korean.translate(key), cpppj.translate(key)); }
 });
 
@@ -56,6 +60,7 @@ test('객체 정보의 포획 가능·연결되지 않음 줄이 줄바꿈까지
 test('Players 메뉴의 Send 다섯 줄이 모두 한국어이고 색 서식과 금액이 서식 함수로 이어진다', () => {
     const labels = arrayLiterals(source('www/core/raw-player-menu.js'), 'const labels');
     assert.equal(labels.length, 5);
+    // 플레이어 메뉴 송금 라벨이 모두 한국어 번역표에 있는지 확인한다.
     for (const key of labels) assert.equal(korean.has(key), true, key);
     // 실제 서식 함수로 만든 줄이다: 살 수 있으면 색 없이, 못 사면 빨강(~r)이 금액 앞에 붙는다.
     const rows = labels.map((key) => formatPlayerMenuText(korean.translate(key), ['~r']));
@@ -82,11 +87,13 @@ test('채팅 도우미 메뉴가 번역 호출로 받는 고정 라벨이 모두
     const keys = new Set();
     // 이 라벨들에는 이스케이프된 따옴표가 없어 `[^']*` 로 충분하다.
     for (const pattern of [/\btr\('([^']*)'\)/gu, /translatedItem\('([^']*)'/gu, /\bsub\('([^']*)'\)/gu, /toggle\('[^']*', '([^']*)'\)/gu, /grouped\([^,]+, \d+, '[^']*', '([^']*)'\)/gu, /\['(~[A-Za-z*.][^']*)', '~[^']*'\]/gu]) {
+        // 패턴에 걸리는 문구 리터럴을 모두 번역 키로 모은다.
         for (const match of body.matchAll(pattern)) keys.add(unescape(match[1]));
     }
     // 명령 이름(.front 등)은 번역 호출을 거치지만 영어 그대로 둔다(번역표에 넣지 않는다). 범위 라벨은 코드가 문자열을 이어 붙여 만들어 키가 될 수 없다.
     for (const command of ['.front', '.back', '.format']) keys.delete(command);
     assert.ok(keys.size >= 55, `고정 라벨 ${keys.size}개`);
+    // 모은 라벨이 모두 번역표에 있는지 확인한다.
     for (const key of keys) assert.equal(korean.has(key), true, `번역표에 없음: ${JSON.stringify(key)}`);
     // 서식 접두(~B·~r 등)와 끝 공백이 번역문에도 그대로 이어진다.
     assert.equal(korean.translate('~BBold'), '~B굵게'); assert.equal(korean.translate('~rRed'), '~r빨강'); assert.equal(korean.translate('Chat Effects '), '채팅 효과 ');

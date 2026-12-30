@@ -1,6 +1,7 @@
 // 원본 10.78 및 CD 10.72 CanonDecoder 패턴 표·회전 보폭 표 복원 데이터다 (cpppj o/CanonDecoderTables.inc, 2026-11-07 F2c-12 이식).
 namespace Netstorm.Core.Original;
 
+/// <summary>다리 배치 모양을 해독하는 부분 클래스다.</summary>
 public sealed partial class CanonDecoder
 {
     /// <summary>패치 0x5300f0 영역 패턴 68개 표다 (2026-11-07 F2c-12 이식).</summary>

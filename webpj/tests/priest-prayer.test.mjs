@@ -28,6 +28,7 @@ function throws(action) {
 // 바이트 배열을 소문자 hex 로 만든다. (2026-11-08 WB04-E66)
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
+// prayTime과 기본 프레임이 0인 188칸 타입 표를 만든다.
 // 188칸 { prayTime, defaultFrame } 표이다. (2026-11-08 WB04-E66)
 const prayerTypes = () => Array.from({ length: 188 }, () => ({ prayTime: 0, defaultFrame: 0 }));
 

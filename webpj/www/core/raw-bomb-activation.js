@@ -20,9 +20,13 @@ function need(hook) {
 // pool 은 주문 객체의 물리 50 BYTE 슬롯을 가진 10.78 SidPool, types 는 188칸 TYPE 표({ flags2 }), localOwner() 는 현재 540c70 DWORD getter,
 // hooks = { cost(type) → 정수, subtract(owner, float), assertion(줄), allocate(bytes) → bool, construct(event, parent, delay) } 이다. (2026-11-08 WB04-E17)
 export class RawBombActivation {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 이 컴퓨터 플레이어의 소유자 번호를 알려 주는 조회값이다.
     #localOwner;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 외부 효과를 실행하지 않고 현재 저장소/전역만 빌린다.

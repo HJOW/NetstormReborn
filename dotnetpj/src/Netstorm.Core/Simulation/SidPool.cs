@@ -1,3 +1,4 @@
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 SidAllocation, SidDeletion, SidPool 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>오브젝트 번호를 어느 영역에서 할당할지 (원본 할당 함수의 flags 인자)</summary>

@@ -1,6 +1,7 @@
 using Netstorm.Client.Automation;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSessionDump 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>미션 월드가 없을 때의 world 0 상태 덤프를 파일에 쓰는 호스트 장치다.
@@ -62,7 +63,7 @@ public sealed class HostSessionDump
 
     /// <summary>미션 세션을 연결하거나 끊는다. 세션의 Kernel·난수와 덤프 장치는 같은 객체를 써야 한다.</summary>
     /// <param name="session">연결할 세션. null이면 world 0으로 돌아간다.</param>
-    /// <remarks>2026-11-12 0.392에서 world 1 덤프를 위해 추가했다. 미션 시작 흐름 연결은 다음 단위다.
+    /// <remarks>2026-11-12 0.392에서 world 1 덤프를 위해 추가했다.
     /// 2026-11-19 0.631에서 미션 시계 결선용으로 고쳤다. 세션이 있으면 게임 시각에 세션의 실제 미션 시각(ProcessTime)을 쓴다.
     /// 근거: cpppj SessionStateDump.cpp의 client.Time().game이며 DN의 미션 경로에 같은 역할의 시계가 없어 0만 나가고 있었다(timeline-0631에서 frame 90 시각 0.0 확인).</remarks>
     public void BindSession(HostSession? session) => _session = session;

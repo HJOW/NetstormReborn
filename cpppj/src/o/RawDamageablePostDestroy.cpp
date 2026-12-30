@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawDamageablePostDestroy 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Write, Truncate 등.
 namespace {
 // 원본 공통 raw 필드와 HP 피해/다리 후처리 마스크다.
 constexpr std::size_t kType=10,kState=11,kWord=12,kX=14,kY=18;

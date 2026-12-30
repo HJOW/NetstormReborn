@@ -2,11 +2,13 @@ using System.Diagnostics;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 AnalysisEngine 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>게임 조작·변화 관찰·문서 생성을 같은 경로로 수행하는 분석 엔진.</summary>
 public sealed class AnalysisEngine
 {
+    /// <summary>세션과 분석 기록을 읽고 쓰는 저장소이다.</summary>
     public SessionStore Store { get; }
 
     /// <summary>원본 게임 대신 YouTube 영상을 읽는 도구 (게임 실행·데스크톱 잠금과 무관)</summary>

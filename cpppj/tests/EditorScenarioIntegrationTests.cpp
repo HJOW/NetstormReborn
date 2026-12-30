@@ -99,6 +99,7 @@ TEST_CASE(EditorScenarioIntegration_CommandGateAcceptsOnlyExtensionRange) {
     for (auto code=kEditorScenarioOpen;code<=kEditorScenarioInherit;++code) CHECK(IsEditorScenarioCommand(code)); // 열기부터 상속까지 연속 여섯 명령이다.
     CHECK(!IsEditorScenarioCommand(0x0300e106U));
 }
+// 시나리오 편집 명령을 지정했을 때만 Edit 메뉴에 확장 항목이 추가되는지 검사한다.
 TEST_CASE(EditorScenarioIntegration_EditMenuExtensionIsExplicit) {
     GameMenusHooks hooks;std::vector<std::pair<std::string,std::uint32_t>> rows;std::uint32_t next{};
     hooks.vertical=[] {};hooks.global=[](auto address) { return address; };hooks.translate=[](auto value) { return std::string(value); };hooks.take=[&] { return ++next; };hooks.submenu=[](auto,auto,auto,auto) {};

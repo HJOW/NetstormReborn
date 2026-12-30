@@ -60,6 +60,7 @@ test('루트가 교체되면 그림자 노드도 함께 반납되고 다음 메�
 });
 
 test('실제 Gump 등록부가 없거나 대역이면 아무것도 만들지 않는다', () => {
+    // Gump 등록부가 없거나 대역인 앱에서 아무 노드도 만들지 않는지 확인한다.
     for (const app of [{}, { _clientGump: {} }]) {
         const shadow = hostDisplayShadow(app);
         assert.equal(shadow.composeMainMenu(), 0); assert.equal(shadow.openIntroMovie(), 0); assert.equal(shadow.openBackgroundGif(Uint8Array.from([1])), 0);

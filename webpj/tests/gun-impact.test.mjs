@@ -98,6 +98,7 @@ function regularState(event, payload) {
 
 // 독립 입력 raw/프레임 표와 원본의 동일한 공간/생성 관찰 경계를 소유한다(cpppj ImpactScene). (2026-11-13 WB04-E363)
 class ImpactScene {
+    // 건설 사제 이동 시험용 풀·타입·메타 자료·전역 상태를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.types = formTypeInputs();
@@ -368,6 +369,7 @@ test('GunImpact clamp: 하한 1·상한 255 로 제한하고 NaN 은 보존하�
     const cases = [[0.999, 1, 1, 1], [1, 255, 1, 255], [255.5, -3, 255, 1], [-0, Infinity, 1, 255], [-Infinity, 300, 1, 255], [100.25, 7.5, 100.25, 7.5],
         // 1 과 2 사이는 그대로 두고, 255 와 256 사이는 255 로 내린다(두 축 독립).
         [1.5, 1.25, 1.5, 1.25], [1.75, 1.999, 1.75, 1.999], [3, 255.5, 3, 255], [255.75, 255.25, 255, 255], [256, 256, 255, 255]];
+    // 경계 좌표 사례마다 clamp 결과가 축별로 기대와 같은지 확인한다.
     for (const [x, y, expectedX, expectedY] of cases) assert.deepEqual(RawGunImpact.clamp(x, y), [expectedX, expectedY], `${x},${y}`);
     const nan = RawGunImpact.clamp(NaN, NaN);
     assert.ok(Number.isNaN(nan[0]) && Number.isNaN(nan[1]));
@@ -415,6 +417,7 @@ test('GunImpact visual: 억제(NaN·비영 double·비영 DWORD)와 Kernel 한�
 });
 
 test('GunImpact visual: 제한한 좌표와 인자로 anim 을 만들고 첫 프레임(빈 구간은 −1)을 DWORD 로 쓴 뒤 Pop(flags 0)·Regular(변형·간격)를 부르며 다른 바이트는 보존한다', () => {
+    // 변형 번호별로 첫 프레임과 Pop, Regular 호출 결과를 확인한다.
     for (const [variant, first] of [[0, -1], [1, 5], [2, 10], [3, 15], [4, -1], [7, 35]]) {
         const scene = contractScene();
         const raw = Uint8Array.from(scene.pool.slot(SOURCE));
@@ -486,6 +489,7 @@ test('GunImpact handle: 현재 TYPE 의 글자 구간 안의 signed count 만 �
         assert.equal(logic.handle(SOURCE, 3, count, 0.5), 0.5);
         assert.equal(get(scene.pool.slot(SOURCE), 36, 4), 15 + count);
     }
+    // 범위 밖 count 값들에서 -1을 돌려주고 진단만 남기는지 확인한다.
     for (const count of [3, 4, 0xffffffff, 0x80000000]) {
         scene.events.length = 0;
         const frame = get(scene.pool.slot(SOURCE), 36, 4);

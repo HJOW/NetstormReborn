@@ -22,6 +22,7 @@ async function clickLabel(page, label) {
 // 줄바꿈과 탭이 든 덤프 텍스트에서 지정한 종류의 행 표(번호 → 마지막 칸)를 읽는다.
 function rowsOf(text, kind) {
   const rows = new Map();
+  // 덤프에서 지정 종류의 행을 번호와 내용의 표로 모은다.
   for (const line of text.split('\n')) { const cells = line.split('\t'); if (cells[0] === kind) rows.set(Number(cells[1]), cells[2]); }
   return rows;
 }
@@ -50,6 +51,7 @@ test('Tutorial1 시작 직후 Session 덤프가 cpppj 기준선과 알려진 시
   // 시작 안내(`startingProgress`)는 영역 {85,0,W,H} 이고, 로그인 진행 문구(`progress`)는 그 시점의 Gump 지도 영역(HUD 도킹 전 전체 화면)이다. 어느 쪽이든 창은 자기 영역 가운데에 있어야 하고 시작 안내는 한 번 이상 있어야 한다.
   const loading = await page.evaluate(() => window.__loadingShown);
   expect(loading.some((entry) => entry.left === 85)).toBe(true);
+  // 기록한 모든 로딩 글자가 창의 가로 중앙에 놓였는지 확인한다.
   for (const entry of loading) expect(Math.abs(entry.x - (entry.left + (entry.right - entry.left - entry.width) / 2))).toBeLessThan(1);
   const web = (await page.evaluate(() => window.netstorm.sessionDump())).replaceAll('\r\n', '\n');
   const reference = fs.readFileSync(path.join(__dirname, '..', 'tests', 'fixtures', 'cpppj', 'candidate-225553df', 'tutorial1', 'oracle', 'tutorial1', 'load.tsv'), 'utf8').replaceAll('\r\n', '\n');
@@ -64,6 +66,7 @@ test('Tutorial1 시작 직후 Session 덤프가 cpppj 기준선과 알려진 시
   expect(webSp[1]).toBe(referenceSp[1]); expect(webSp.slice(4)).toEqual(referenceSp.slice(4));
   // Player 기록 9개: 앞 4바이트와 Player 1 의 +0x68·+0x69 만 다르다.
   const referencePlayers = rowsOf(reference, 'player'), webPlayers = rowsOf(web, 'player'), playerProblems = [];
+  // Player 기록을 2자리 16진수(1바이트)씩 비교해 허용 밖 차이를 모은다.
   for (const [number, hex] of referencePlayers) for (let index = 0; index < hex.length; index += 2) {
     const offset = index / 2;
     if (hex.slice(index, index + 2) === webPlayers.get(number).slice(index, index + 2) || offset < 4 || (number === 1 && (offset === 104 || offset === 105))) continue;
@@ -72,16 +75,19 @@ test('Tutorial1 시작 직후 Session 덤프가 cpppj 기준선과 알려진 시
   expect(playerProblems).toEqual([]);
   // 슬롯 원문: 허용 바이트 밖의 차이와 허용 SID 밖의 누락·추가가 없다.
   const expectedSlots = rowsOf(reference, 'slot'), actualSlots = rowsOf(web, 'slot'), ambient = new Set([0, 15, 16, 17]), problems = [];
+  // 기준선의 슬롯마다 웹 덤프와 비교한다.
   for (const [sid, hex] of expectedSlots) {
     const other = actualSlots.get(sid);
     if (ambient.has(sid)) continue;
     if (other === undefined) { problems.push(`누락 ${sid}`); continue; }
+    // 슬롯 원문을 바이트 단위로 비교해 허용 위치 밖의 차이를 모은다.
     for (let index = 0; index < hex.length; index += 2) {
       const offset = index / 2; if (hex.slice(index, index + 2) === other.slice(index, index + 2)) continue;
       if ((offset >= 36 && offset < 40) || offset === 33 || offset === 31 || offset === 4 || offset === 5 || (sid === 15001 && offset === 42)) continue;
       problems.push(`${sid}+${offset} ${hex.slice(index, index + 2)} → ${other.slice(index, index + 2)}`);
     }
   }
+  // 기준선에 없는 SID가 웹 덤프에 있으면 문제로 기록한다.
   for (const sid of actualSlots.keys()) if (!expectedSlots.has(sid)) problems.push(`추가 ${sid}`);
   expect(problems).toEqual([]);
   // 기준선과 같은 월드 규모이다(슬롯 수는 앰비언트 객체 몇 개 차이만 허용).

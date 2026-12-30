@@ -70,6 +70,7 @@ test('RNG는 Python 독립 golden과 같고 모드 사이에서 섞이지 않는
     for (const vector of golden.vectors) {
         assert.equal(modRandomSeed(vector.sessionSeed, vector.modId), vector.initialState);
         const a = new ModRuntime(vector), b = new ModRuntime(vector), results = [];
+        // 같은 시드의 첫 모드가 난수 표본을 뽑아 결과를 모으게 등록한다.
         a.register((api) => { for (const item of vector.samples) results.push(api.randomInt(item.limit)); });
         b.register((api) => { assert.deepEqual(vector.samples.map((item) => api.randomInt(item.limit)), results); });
         assert.deepEqual(results, vector.samples.map((item) => item.value));
@@ -78,6 +79,7 @@ test('RNG는 Python 독립 golden과 같고 모드 사이에서 섞이지 않는
 
 test('난수의 잘못된 인수는 상태를 전진시키지 않는다', () => {
     const a = new ModRuntime({ modId: 'test.random' }), b = new ModRuntime({ modId: 'test.random' }); let actual;
+    // 잘못된 상한들은 invalidArgument 오류를 내는지 확인한 뒤 정상 난수를 뽑는다.
     a.register((api) => { for (const limit of [0, -1, 1.5, 0x100000000, NaN]) assert.throws(() => api.randomInt(limit), code('invalidArgument')); actual = api.randomInt(100); });
     b.register((api) => assert.equal(api.randomInt(100), actual));
 });
@@ -115,6 +117,7 @@ test('처리한 명령/로그 한도 오류는 정상 앞 요청을 유지한다
 
 test('구독 한도를 처리해도 다음 정상 사건이 실행된다', () => {
     const runtime = new ModRuntime({ modId: 'test.handler-quota' }); let called = 0;
+    // tick 구독 32개를 등록하고 33번째가 quotaExceeded로 거부되는지 확인한다.
     runtime.register((api) => { for (let index = 0; index < 32; index += 1) api.on('tick', () => { called += 1; }); assert.throws(() => api.on('tick', () => {}), code('quotaExceeded')); });
     runtime.dispatch(event(), snapshot()); runtime.dispatch(event('tick', 2, 1), snapshot(1)); assert.equal(called, 32);
 });
@@ -198,8 +201,11 @@ test('DN에 전달할 고정 JS 수학 격자가 double 비트·부호0·비유�
 test('두 요청 사건의 16개 결과를 한 번에 받고 다음 출력은 여전히8개로 제한한다', () => {
     const runtime = new ModRuntime({ modId: 'test.result-bound' }); let count = 0;
     runtime.register((api) => {
+        // sessionStart에서 사제 선택 명령 8개를 요청한다.
         api.on('sessionStart', () => { for (let index = 0; index < 8; index += 1) api.commands.selectPriest(); });
+        // tick에서 다음 유닛 명령 8개를 요청한다.
         api.on('tick', () => { for (let index = 0; index < 8; index += 1) api.commands.nextUnit(); });
+        // commandResult에서 결과 수를 기록하고 8개 요청 뒤 추가 요청이 거부되는지 확인한다.
         api.on('commandResult', (event) => { count = event.results.length; for (let index = 0; index < 8; index += 1) api.commands.selectPriest(); assert.throws(() => api.commands.selectPriest(), code('quotaExceeded')); });
     });
     runtime.dispatch(event(), snapshot()); runtime.dispatch(event('tick', 2, 1), snapshot(1));

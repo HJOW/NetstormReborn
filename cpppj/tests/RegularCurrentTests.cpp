@@ -7,6 +7,7 @@
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
 namespace { // 실제 Kernel/풀/Host만 사용하며 게임/전투 Frame은 실행하지 않는다.
+// 실제 Kernel과 Host만으로 Regular 조회를 검사하는 장면이다.
 struct RegularCurrentScene {
     SidPool pool{OriginalEdition::Patch1078,24000,false}; // 로컬 Form 번호를 실제 client 영역에서 할당한다.
     std::vector<RiftTypeRecord> types=::netstorm::test::MakeFormTypeInputs(188); // 현재 부착의 물리 TYPE 표다.
@@ -21,6 +22,7 @@ TEST_CASE(RegularCurrent_Native1232FinderReturnsRespectFullDwordAndSignedProcess
     RegularCurrentScene scene;std::array<RegularProcess*,3> processes{};const std::array<std::uint32_t,3> events{0x5101,0x5102,0x5203}; // 실제 부모 목록의 앞 순서와 사건이다.
     for (int index=2;index>=0;--index) processes[index]=scene.host.AddRegular(kSource,events[index],0.05F); // 머리 삽입이므로 역순으로 만들어 Native1→2→3과 같은 순서를 얻는다.
     const auto fixture=LoadFixture((std::filesystem::path(__FILE__).parent_path()/"fixtures/regular-current-find-x86.tsv").string().c_str());std::size_t count=0; // 행 누락과 예상 반환을 대조한다.
+    // finder 입력 행마다 타입 BYTE를 바꿔 가며 조회 결과를 대조한다.
     for (const auto& row:fixture.rows) {
         CHECK(row.size()==9);if (row.size()!=9) return;scene.state.regularType=Number(row[1]);scene.state.sharedRegularType=Number(row[2]);scene.state.processTypeEnd=Number(row[3]);
         for (std::size_t index=0;index<processes.size();++index) scene.Raw(processes[index]->Form())[10]=static_cast<std::uint8_t>(Number(row[4+index])); // 실제 연결/PID는 보존하고 TYPE BYTE만 교차한다.
@@ -30,6 +32,7 @@ TEST_CASE(RegularCurrent_Native1232FinderReturnsRespectFullDwordAndSignedProcess
 }
 TEST_CASE(RegularCurrent_Native32ConstructorAttachmentsAndSharedDiagnosticReturn) { // 64원문 중 부착 장치 시각 변경이 없는32행의 실제 C++ 부착/후단 필드를 비교한다.
     const auto fixture=LoadFixture((std::filesystem::path(__FILE__).parent_path()/"fixtures/regular-current-constructor-x86.tsv").string().c_str());std::size_t count=0,externalTime=0; // Native 외부 부착 장치가 시각을 바꾸는32행은 별도 관찰로 유지한다.
+    // 부착 장치가 시각을 바꾸지 않는 생성자 행만 재생해 비교한다.
     for (const auto& row:fixture.rows) {
         CHECK(row.size()==10);if (row.size()!=10) return;if (Number(row[4])) { ++externalTime;continue; }RegularCurrentScene scene;scene.state.now=17.5;scene.state.regularType=scene.state.sharedRegularType=Number(row[1]);scene.state.postPopDepth=Number(row[2]);std::uint32_t diagnostics=0;
         scene.state.assertion=[&](auto expression,auto file,auto line) { CHECK(expression=="basePostPop == 0" && file==R"(\Ns\O\Regular.cpp)" && line==0x70);++diagnostics;if (Number(row[3])) scene.state.sharedRegularType=48; }; // 진단이 정상 복귀한 뒤의 번호 선택을 확인한다.

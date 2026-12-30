@@ -7,6 +7,7 @@
 #include <new>
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: EffectScene.
 namespace {
 constexpr std::uint32_t kEffectVtable=0x502370,kAlternateVtable=0x20000800; // 원본 실행기의 실제 표와 격리 교체 표 토큰이다.
 constexpr std::array<std::uint16_t,10> kEffectSlots{0,50,51,52,60,61,62,63,64,65}; // 독립 원문이 전체 바이트를 보존한 물리 슬롯이다.

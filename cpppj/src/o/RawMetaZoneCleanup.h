@@ -5,6 +5,7 @@
 #include <functional>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MetaZoneCleanupGlobals, MetaZoneCleanupHooks, MetaZoneMarkerHooks 형식이 있다.
 namespace netstorm::o {
 inline constexpr std::uint32_t kMetaZoneCleanupCount=51; // 원문 index0..50이며 실제 자식 호출을 생략하지 않는다.
 inline constexpr std::size_t kMetaZoneCleanupStride=144,kMetaZoneCleanupBytes=7344; //00546908의51×144BYTE다. State 다섯 블록과 다른 표다.

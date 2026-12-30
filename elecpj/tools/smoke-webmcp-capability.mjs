@@ -17,6 +17,7 @@ const output = path.resolve(process.argv[2] || path.join(root, 'out', 'webmcp-ca
 const headerApplication = process.env.NETSTORM_WEBMCP_HEADER_APP ? path.resolve(process.env.NETSTORM_WEBMCP_HEADER_APP) : null;
 if (fs.existsSync(output)) throw new Error('새 WebMCP 관측 폴더가 필요합니다.');
 fs.mkdirSync(output, { recursive: true });
+// 설정별 WebMCP 지원 관찰 결과를 담는 보고서이다.
 const report = { output, configurations: [], ok: false };
 // 명시적으로 켠 기능과 기본값을 각각 별도 프로세스·사용자 자료에서 확인한다.
 const variants = [
@@ -31,10 +32,13 @@ const variants = [
 try {
     // 각 실험은 이전 창을 종료한 다음에만 새 앱을 실행한다.
     for (const variant of variants.filter(item => !process.env.NETSTORM_WEBMCP_CASE || item.name === process.env.NETSTORM_WEBMCP_CASE)) {
+        // 이번 실행 설정의 결과 폴더와 오류, 도구 목록 기록이다.
         const directory = path.join(output, variant.name), state = { name: variant.name, args: variant.args, errors: [], consoleErrors: [], external: [], tools: [] };
+        // 설정별 폴더를 만들고 기록을 보고서에 넣은 뒤 앱 핸들을 선언한다.
         fs.mkdirSync(directory); report.configurations.push(state); let application;
         try {
             application = await electron.launch({ executablePath, args: [...variant.args, variant.app ?? root], env: { ...process.env, NETSTORM_USER_DATA: path.join(directory, 'UserData') }, timeout: 30000 });
+            // 첫 창을 받아 기본 제한 시간을 90초로 늘린다.
             const page = await application.firstWindow(); page.setDefaultTimeout(90000);
             page.on('pageerror', error => state.errors.push(error.stack ?? error.message));
             page.on('console', message => { if (message.type() === 'error') state.consoleErrors.push(message.text()); });
@@ -42,6 +46,7 @@ try {
             state.versions = await application.evaluate(() => ({ electron: process.versions.electron, chrome: process.versions.chrome }));
             await enterMainMenu(page);
             state.page = await page.evaluate(() => ({ secure: window.isSecureContext, originAgentCluster: window.originAgentCluster, scheme: location.protocol, documentContext: typeof document.modelContext, registerTool: typeof document.modelContext?.registerTool, navigatorContext: typeof navigator.modelContext, host: Boolean(window.netstorm._agentHost), bridge: window.netstorm._agentBridge?.supported ?? null, node: typeof window.process, require: typeof window.require }));
+            // CDP 세션을 열어 WebMCP 도구 등록 알림을 받아 모은다.
             const cdp = await page.context().newCDPSession(page); cdp.on('WebMCP.toolsAdded', event => state.tools.push(...event.tools.map(tool => ({ name: tool.name, frameId: tool.frameId }))));
             try { await cdp.send('WebMCP.enable'); state.cdpEnabled = true; await page.waitForTimeout(500); }
             catch (error) { state.cdpEnabled = false; state.cdpError = error.message; }

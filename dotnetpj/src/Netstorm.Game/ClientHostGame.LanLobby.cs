@@ -11,6 +11,7 @@ using Netstorm.Net;
 // 2026-12-23 DN 2.397에서 추가했다.
 namespace Netstorm.Client.Host;
 
+/// <summary>게임 창을 담당하는 부분 클래스다.</summary>
 public sealed partial class ClientHostGame
 {
     /// <summary>열어 둔 LAN 대기실이다. 없으면 null이다.</summary>

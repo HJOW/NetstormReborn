@@ -34,11 +34,14 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // double 의 하위/상위 DWORD 와 그 역변환이다(NaN payload 보존). (2026-11-08 WB04-E72)
 const dview = new DataView(new ArrayBuffer(8));
+// 배정도 실수를 하위·상위 DWORD 두 개로 나눠 돌려준다.
 const doubleWords = (value) => { dview.setFloat64(0, value, true); return [dview.getUint32(0, true), dview.getUint32(4, true)]; };
+// 하위·상위 DWORD 두 개를 합쳐 배정도 실수로 되돌린다.
 const wordsDouble = (low, high) => { dview.setUint32(0, low, true); dview.setUint32(4, high, true); return dview.getFloat64(0, true); };
 
 // 원문과 같은 큰 외부 효과만 공급하며 내부 task 는 실제 RawCarrierTask 를 실행하는 장면이다. (2026-11-08 WB04-E72)
 class CarrierStartScene {
+    // 낙하 시작 시험에 쓰는 서버 풀·Player 기록·입력 행·시각을 준비한다.
     constructor() {
         this.pool = new SidPool(24000, { server: true });
         this.players = new Uint8Array(128 * 0xb4);

@@ -4,6 +4,7 @@
 #include "client/MenuGumpWidgets.h"
 #include <functional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GameMenuBarValue, GameMenuBarChild, GameMenuBarState 등 형식이 있다.
 namespace netstorm::client {
 // 부모가 각 접근 시점에 다시 읽는 서로 다른 원본 전역이다.
 enum class GameMenuBarValue { Editor,Battle,Cheat,Mission,Width,Left,Root };

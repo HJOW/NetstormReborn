@@ -9,8 +9,9 @@ import { createMissionFrameGateState } from '../www/core/raw-mission-frame-gate.
 import { XlatTable } from '../www/assets/xlat.js';
 import { Netstorm } from '../www/netstorm.js';
 
-// CP1371 카탈로그는 웹 표의 누락·오타를 검출하는 별도 기준 자료다.
+// 원문 목표 카탈로그는 웹 표의 누락·오타를 검출하는 별도 기준 자료다. (CP1371)
 const catalog = fs.readFileSync(path.join(REPO_ROOT, 'cpppj/src/client/TutorialObjectiveCatalog.inc'), 'utf8');
+// .inc 에서 뽑은 튜토리얼 번호·단계·영어 안내 문구 목록이다.
 const expected = [...catalog.matchAll(/\{(\d),'(.)',"([^"]+)"\}/g)].map((match) => ({ tutorial: Number(match[1]), stage: match[2].charCodeAt(0), english: match[3] }));
 
 // 원본 표시 생략은 고정 시각을 명시한 검사에서만 가능하고 기본 고정 실행도 새 안내를 표시한다.
@@ -43,6 +44,7 @@ test('튜토리얼 안내: 실제 예약·타이머와 범위 제외가 진행 �
     //40단계의 양수/음수/NaN 타이머는 CP의 !=0 분기를 그대로 따라야 한다.
     for (const entry of expected) {
         const timed = (entry.tutorial === 2 && ['F', 'H'].includes(String.fromCharCode(entry.stage))) || (entry.tutorial === 5 && entry.stage === 67);
+        // 타이머 값마다 안내 키가 기대와 같고 게이트가 바뀌지 않는지 확인한다.
         for (const timerSeconds of [0, -0, 4.5, -1, NaN]) {
             const gate = Object.freeze({ ...createMissionFrameGateState(), started: 1, tutorialNumber: entry.tutorial, stage: entry.stage, lockFrames: 0, timerSeconds });
             assert.equal(tutorialObjectiveKey(`Tutorial${entry.tutorial}`, gate), timed && timerSeconds !== 0 ? TUTORIAL_WAITING : entry.english);
@@ -52,6 +54,7 @@ test('튜토리얼 안내: 실제 예약·타이머와 범위 제외가 진행 �
     const gate = Object.freeze({ ...createMissionFrameGateState(), started: 1, tutorialNumber: 1, lockFrames: 0 });
     // 공식 이름과 번호가 맞지 않거나 데모·편집·완료 상태면 문구를 내지 않는다.
     for (const mission of ['Campaign1', 'Tutorial2', 'Tutorial01', 'Tutorial1 ', 'Skirmish']) assert.equal(tutorialObjectiveKey(mission, gate), '');
+    // 시작 전·데모·범위 밖 번호나 단계이면 안내 키가 비는지 확인한다.
     for (const patch of [{ started: 0 }, { demo: 1 }, { tutorialNumber: 0 }, { tutorialNumber: 7 }, { stage: 71 }, { stage: 64 }]) assert.equal(tutorialObjectiveKey('Tutorial1', Object.freeze({ ...gate, ...patch })), '');
     assert.equal(tutorialObjectiveKey('Tutorial1', gate, 1), '');
     assert.throws(() => tutorialObjectiveKey('Tutorial1', null), /실제 gate/);

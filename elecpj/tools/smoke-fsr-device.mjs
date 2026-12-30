@@ -14,6 +14,7 @@ const require = createRequire(path.join(root, 'package.json')), webRequire = cre
 const { _electron: electron } = webRequire('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'fsr-device-' + Date.now()));
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// 격리된 사용자 폴더, 결과 보고서, 앱·서버 핸들을 준비한다.
 const user = path.join(output, 'UserData'), report = { errors: [], external: [], results: {} }; let application, server;
 try {
     // 로컬 시험 전용 서버는 두 모듈과 빈 화면만 제공한다.
@@ -22,12 +23,15 @@ try {
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
     new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
     application = await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
+    // 첫 창 페이지를 얻어 페이지 오류를 보고서에 모은다.
     const game = await application.firstWindow(); game.on('pageerror', error => report.errors.push(error.stack ?? error.message));
     game.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); }); await enterMainMenu(game);
     // 실제 앱과 같은 Electron의 별도 격리 렌더러에서 로컬 시험 모듈을 불러온다.
     const pending = application.waitForEvent('window');
     await application.evaluate(({ BrowserWindow }, url) => { const window = new BrowserWindow({ show: false, webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false } }); window.loadURL(url); }, `http://127.0.0.1:${server.address().port}/`);
+    // 숨김 창의 페이지를 받아 로딩을 기다리고 오류를 보고서에 모은다.
     const page = await pending; await page.waitForLoadState('load'); page.on('pageerror', error => report.errors.push(error.stack ?? error.message));
+    // 새 창에서 FSR 확대기를 실행해 결과 픽셀을 가져온다.
     const images = await page.evaluate(async () => {
         const { createFsrUpscaler } = await import('/fsr-upscaler.js');
         const device = createFsrUpscaler(document); if (!device) throw new Error('Electron WebGL2 미지원');
@@ -52,8 +56,10 @@ try {
     });
     // 기준과 모든 바이트를 비교하고 원본 출력도 별도 폴더에 기록한다.
     for (const [name, values] of Object.entries(images)) {
+        // WebGL2 결과 바이트와 CPP 기준 픽셀 파일의 바이트이다.
         const actual = Buffer.from(values), expected = fs.readFileSync(path.join(root, 'tests', 'fixtures', 'fsr-cpp-2111', name + '.rgba'));
         if (actual.length !== expected.length) throw new Error('픽셀 수 불일치: ' + name);
+        // 채널 오차의 합과 최댓값을 누적한다.
         let sum = 0, max = 0;
         // 각 채널의 최대·평균 오차를 계산한다.
         for (let i = 0; i < actual.length; i++) { const difference = Math.abs(actual[i] - expected[i]); sum += difference; max = Math.max(max, difference); }

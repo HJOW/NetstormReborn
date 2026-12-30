@@ -30,6 +30,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 원본과 같은 큰 외부 효과 입력만 공급하고 분기/임시 dead/종속 선택은 제품이 수행하는 장면이다. (2026-11-08 WB04-E73)
 class CarrierPickupScene {
+    // 낙하 시험에 쓰는 서버 풀·타입 표·프레임·지면 표를 준비한다.
     constructor() {
         this.pool = new SidPool(24000, { server: true });
         this.types = Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0 }));

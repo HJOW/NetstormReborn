@@ -3,6 +3,7 @@
 #include "o/RawCarrierMove.h"
 #include <iostream>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: MoveScene.
 namespace {
 // 원문 입력26DWORD를 비트 변환 없이 읽는다.
 std::vector<std::uint32_t> MoveNumbers(std::string_view text) { std::vector<std::uint32_t> values;

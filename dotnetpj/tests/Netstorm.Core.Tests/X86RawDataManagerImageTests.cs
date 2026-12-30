@@ -3,6 +3,7 @@ using Netstorm.Core.Original;
 using Netstorm.Tests;
 using static Netstorm.Core.Tests.RawStorageTestSupport;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawDataManagerImageTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -42,6 +43,7 @@ public sealed class X86RawDataManagerImageTests
 
             // 같은 manager 12바이트와 MarkStream 20바이트다
             Span<byte> Manager() => bytes.AsSpan(8, 12);
+            // 버퍼 안의 Source 스트림 20바이트 영역을 돌려준다.
             Span<byte> Source() => bytes.AsSpan(36, 20);
             // 같은 60바이트 노드다
             Span<byte> Node(uint pointer)
@@ -224,6 +226,7 @@ public sealed class X86RawDataManagerImageTests
         // FE 이외의 값과 signed 음수는 원본의 서로 다른 비교를 통과한다
         foreach (byte flag in new byte[] { 0, 0xfe, 0xff })
         {
+            // 음수, 255, 256개의 경계 개수를 시험한다.
             foreach (int count in new[] { -1, 255, 256 })
             {
                 byte[] bytes = new byte[292];

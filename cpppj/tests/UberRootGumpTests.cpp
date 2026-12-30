@@ -10,6 +10,7 @@
 
 using namespace netstorm::client;
 using namespace netstorm::test::gumpraw;
+// 이 파일 안에서만 쓰는 도우미다: ExplicitStop, Slot, UberScene 등.
 namespace {
 constexpr std::uint32_t kNodes=0x1100000,kStride=0x200,kTable=0x1000000,kTitle=0x565e70,kFormat=0x1003100; // Native의 고정 명시 주소다.
 constexpr std::uint32_t kCount=0x565dc8,kSerial=0x540418,kRegistry=0x563e38; // 같은 현재 Gump 원시 전역이다.
@@ -136,6 +137,7 @@ struct UberScene {
     }
     // 실제1000칸의 연속값만 압축한다.
     std::string Registry() const {
+        // 등록표 1000칸을 '반복 수:값' 형태로 압축해 직렬화한다.
         std::string out;for (std::size_t i=0;i<create.entries.size();) { auto end=i+1;while (end<create.entries.size() && create.entries[end]==create.entries[i]) ++end;if (!out.empty()) out+=';';out+=std::to_string(end-i)+':'+std::to_string(create.entries[i]);i=end; }return out;
     }
     // 실제 파생 필드/미작성 guard 전체를 기록한다.

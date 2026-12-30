@@ -14,6 +14,7 @@
 #include <string_view>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: CacheStop, CacheOther, CacheDevice.
 namespace {
 using namespace netstorm::o;
 // 마지막 빈 trace도 유지하는 원시 TSV 분리다.

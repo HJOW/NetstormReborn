@@ -30,6 +30,7 @@ function throws(action) {
 
 // 원문과 같은 현재 raw 부모/경로/전역을 한 호출 동안 유지하는 장면이다. 입력은 행에서만 공급하고 결과는 fixture 에서 읽는다. (2026-11-09 WB04-E144)
 class Scene {
+    // 관측 행으로 풀, 경로 상태, 결과 값 등 Halt 입력 장면을 만든다.
     constructor(row) {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.runtime = new RawPathRuntime();

@@ -7,6 +7,7 @@
 #include "o/RenderProcessSystem.h"
 #include <unordered_map>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConstructionVisualProcess, ConstructionVisualSystem 형식이 있다.
 namespace netstorm::o {
 class ConstructionVisualSystem;
 // Kernel이 소유하는 건설 표시 프로세스다. 생성 중에는 실행/출력을 건너뛴다.
@@ -22,6 +23,7 @@ public:
     void Draw() const;
     // 관찰용 프레임/등록 필드다. 삭제 뒤 반환 참조를 사용해서는 안 된다.
     const ConstructionFrameFields& Fields() const;
+    // Kernel과 표시 목록에 등록된 상태를 담은 필드를 읽기 전용으로 돌려준다.
     const RenderProcessFields& Registration() const;
 private:
     friend class ConstructionVisualSystem;
@@ -47,6 +49,7 @@ public:
     ~ConstructionVisualSystem();
     // 저장한 콜백과 프로세스의 참조가 주소를 사용하므로 system을 복사/이동하지 않는다.
     ConstructionVisualSystem(const ConstructionVisualSystem&)=delete;
+    // 저장한 콜백이 system 주소를 사용하므로 대입을 금지한다.
     ConstructionVisualSystem& operator=(const ConstructionVisualSystem&)=delete;
     // 생성 중 목록 등록→실제 client form 부착→캡처/입자 초기화 순서다. 경계에서 중첩 Add는 거부한다.
     // 실패하면 생성 중인 form/Kernel/표시 등록을 정리한다. 반환 포인터는 자기 종료/부모 삭제 때 무효다.
@@ -61,6 +64,7 @@ public:
     void DrawToken(std::uint32_t token) const;
     // 목록의 구멍과 현재 소유 프로세스 수를 읽는다. Slots의 span은 Add의 확장 때 무효다.
     std::span<const std::uint32_t> Slots() const;
+    // 현재 살아 있는 건설 표시 프로세스의 수를 돌려준다.
     std::size_t Size() const;
     // 같은 월드의 건설 시작에 연결할 때 풀을 확인한다.
     const SidPool& Pool() const;

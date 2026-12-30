@@ -8,6 +8,7 @@ import { InputCode } from '../www/core/input-queue.js';
 
 // 사건 ID 네 개(임의 값)와 실제 기본 생성으로 등록한 Slider(10)·화살표(11,12)·손잡이(13) 장면이다. 트리/사건/입력/수집기는 호출을 기록하는 대역이다.
 const EVENTS = { clickEvent: 0x1000, repeatEvent: 0x1001, stepEvent: 0x1002, changeEvent: 0x1003 };
+// Slider·화살표·손잡이를 기본 생성한 시험 장면을 만든다.
 function scene(options = {}) {
     const create = new GumpCreateState(); create.screenWidth = 640; create.screenHeight = 480;
     const nodes = new Map([[1, new GumpCreateNode()], [10, new ScrollGumpNode()], [11, new GumpCreateNode()], [12, new GumpCreateNode()], [13, new ScrollGumpThumbNode()]]); const lookup = (token) => nodes.get(token);
@@ -19,14 +20,17 @@ function scene(options = {}) {
     const tree = { attach: (...args) => log.push(['tree', ...args]) }; const events = { bubble: (...args) => { log.push(['bubble', ...args]); return bubbleResults.length ? bubbleResults.shift() : 0; } };
     const input = { capture: (token) => log.push(['capture', token]) }; const collection = { bounds: (token) => { log.push(['bounds', token]); return { ...bounds, right: bounds.left + 9, bottom: bounds.top + 82 }; } };
     const hooks = { node: lookup, thumbNode: lookup, baseNode: lookup, push: (token) => log.push(['push', token]), attach: (...args) => log.push(['attach', ...args]), redraw: (token, erase) => log.push(['redraw', token, erase]), poll: (code) => { log.push(['poll', code]); return { code: poll.code, x: 0, y: 0 }; } };
+    // options.omit 에 적힌 장치를 지운다.
     for (const key of options.omit ?? []) delete hooks[key];
     const gump = new ScrollGump(create, state, tree, collection, events, input, hooks);
     return { create, nodes, factory, slider, thumb: nodes.get(13), dec: nodes.get(11), inc: nodes.get(12), log, state, bubbleResults, poll, bounds, tree, events, input, collection, hooks, gump };
 }
+// 기록에서 지정한 이름의 호출만 고른다.
 const only = (log, name) => log.filter((entry) => entry[0] === name);
 
 test('생성자/노드 검증: 세 조회 경계가 필수이고 기본/파생 주소가 같은 노드만 허용한다', () => {
     const s = scene(); const build = (hooks) => new ScrollGump(s.create, s.state, s.tree, s.collection, s.events, s.input, hooks);
+    // 세 조회 장치 중 하나라도 없으면 생성자가 거부하는지 확인한다.
     for (const missing of ['node', 'thumbNode', 'baseNode']) { const hooks = { ...s.hooks }; delete hooks[missing]; assert.throws(() => build(hooks), /공유 저장소/, missing); }
     assert.throws(() => s.gump.setPosition(99, 0), /공유 노드 없음/); assert.throws(() => s.gump.position(0), /공유 노드 없음/);
     const split = build({ ...s.hooks, baseNode: (token) => (token === 10 ? new ScrollGumpNode() : s.nodes.get(token)) }); assert.throws(() => split.setPosition(10, 0), /공유 노드 없음/);
@@ -175,7 +179,7 @@ test('bindScrollGump: Slider/손잡이 토큰만 파생 처리기로 분배하�
 
 test('bindScrollingTextSlider: 다중 줄 TextGump 의 네 Slider 경계가 실제 범위/페이지/위치/현재 값 구현을 읽고 쓴다', () => {
     const s = scene(); const hooks = {}; bindScrollingTextSlider(hooks, s.gump);
-    // E423 setScroll 과 같은 호출 순서: range(0,30) → page(25) → position(12→제한 5) → 현재 값.
+    // setScroll 과 같은 호출 순서(E423): range(0,30) → page(25) → position(12→제한 5) → 현재 값.
     s.slider.minimum = 0; s.slider.maximum = 999; s.slider.page = 0; s.slider.position = 0;
     hooks.sliderRange(10, 0, 30); assert.deepEqual([s.slider.minimum, s.slider.maximum], [0, 30]); hooks.sliderPage(10, 25); assert.equal(s.slider.page, 25); hooks.sliderSetPosition(10, 12); assert.equal(hooks.sliderPosition(10), 5);
     // 범위가 1 이고 page 가 0 이면 위치는 0 이다.

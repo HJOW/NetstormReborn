@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortCompatibilityTests 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>기존 맵에 없는 버전 0·손상 길이·소유자·타입 변환 경계의 회귀 검사.</summary>

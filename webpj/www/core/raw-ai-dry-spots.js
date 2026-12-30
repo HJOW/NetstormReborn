@@ -29,6 +29,7 @@ function read(raw, offset) {
 // 지정 네 바이트만 쓰고 주변/미사용 꼬리를 보존한다. (2026-11-09 WB04-E170)
 function put(raw, offset, value) {
     if (offset < 0 || offset > raw.length || raw.length - offset < 4) throw new RangeError('AI DrySpot DWORD 쓰기 범위');
+    // value 의 4바이트를 낮은 자리부터 raw 의 offset 위치에 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -41,6 +42,7 @@ function floatBits(value) {
     view.setFloat32(0, value, true);
     return view.getUint32(0, true);
 }
+// 32비트 비트 패턴을 단정도 float 값으로 바꿔 돌려준다.
 function bitsFloat(bits) {
     const view = new DataView(new ArrayBuffer(4));
     view.setUint32(0, bits >>> 0, true);
@@ -55,8 +57,11 @@ function need(hook) {
 
 // 부족 좌표 목록 처리기이다. 별도 좌표 사본 없이 같은 소유 backing 을 쓴다. (2026-11-09 WB04-E170)
 export class RawAiDrySpots {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 생성 시 게임 판단/목록 할당을 수행하지 않는다. 같은 PATCH 풀만 받는다. (2026-11-09 WB04-E170)

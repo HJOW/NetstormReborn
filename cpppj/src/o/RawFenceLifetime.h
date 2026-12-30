@@ -4,6 +4,7 @@
 #include <array>
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FenceLifetimeHooks, RawFenceLifetime 형식이 있다.
 namespace netstorm::o {
 // 실제 현재 이웃/연결선/Pop/Regular/Damageable 몸체를 제공하는 효과 경계다.
 struct FenceLifetimeHooks {

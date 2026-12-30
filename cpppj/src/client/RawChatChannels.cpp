@@ -8,7 +8,9 @@
 #include <string>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawChatChannels 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: kNameBytes, kForbidden.
 namespace {
 constexpr std::size_t kNameBytes=40,kFlags=0x28,kSubscriber=0x2c; // 실제 이름 물리 폭·BYTE 플래그·DWORD 식별자 위치다.
 constexpr std::string_view kForbidden="\xa0%.?=()[]~\"`;: "; // 0042b0e0이 첫 두 BYTE를 고친 뒤 실제 strchr에 전달하는 표다.

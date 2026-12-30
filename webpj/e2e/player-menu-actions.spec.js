@@ -13,9 +13,11 @@ async function clickLabel(page, label) {
 }
 // 입력 큐에 명령을 올리고 한 프레임쯤 기다린다. 큐 머리가 남아 있으면 먹통 상태이다.
 const push = async (page, code, x, y) => { await page.evaluate(({ code, x, y }) => window.netstorm._clientInputQueue.pushCommand(code, x, y), { code, x, y }); await page.waitForTimeout(500); };
+// 입력 큐 머리에 남은 명령 코드를 읽으며 비었으면 null이다.
 const queueHead = (page) => page.evaluate(() => window.netstorm._clientInputQueue.peek()?.code ?? null);
 // 현재 로컬 SP(float)와 AI 지갑 잔액이다.
 const money = (page) => page.evaluate(() => window.netstorm._campaignWorld.session().moneyInputHooks().money());
+// 지정 소유자 AI의 지갑 잔액을 읽어 온다.
 const wallet = (page, owner) => page.evaluate((who) => window.netstorm._campaignWorld.session().aiMoney?.(who) ?? null, owner);
 
 test('Players 메뉴 동작: 송금·모두 보내기·동맹 요청이 큐를 막지 않고 적용된다', async ({ page }) => {

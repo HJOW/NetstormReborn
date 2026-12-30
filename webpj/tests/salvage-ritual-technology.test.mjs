@@ -20,12 +20,16 @@ const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'salvag
 
 // 원문 DWORD 읽기(감김), 바이트 16진, 리틀엔디언 WORD/DWORD 쓰기·읽기이다. (2026-11-08 WB04-E35)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 바이트 배열을 16진 문자열로 바꾼다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// raw 의 at 위치에 값을 width 바이트 little endian 으로 쓴다.
 const put = (raw, at, value, width = 4) => { for (let index = 0; index < width; index += 1) raw[at + index] = (value >>> (8 * index)) & 0xff; };
+// raw 의 at 위치에서 32비트 little endian 값을 읽는다.
 const get = (raw, at) => (raw[at] | (raw[at + 1] << 8) | (raw[at + 2] << 16) | (raw[at + 3] << 24)) >>> 0;
 
 // 실제 계산을 대체하지 않고 큰 세계 효과에 공급한 명시 입력만 재생하는 장면이다(cpppj SalvageScene). (2026-11-08 WB04-E35)
 class SalvageScene {
+    // 서버 풀과 타입·전역 상태를 갖춘 회수 검사 장면을 만든다.
     constructor() {
         this.pool = new SidPool(24000, { server: true });
         this.types = Array.from({ length: 188 }, () => ({ cost: 0 }));
@@ -44,6 +48,7 @@ class SalvageScene {
     event(name, args = []) {
         if (this.trace) this.trace += ';';
         this.trace += name;
+        // 효과 이름 뒤에 인수들을 콜론으로 이어 기록한다.
         for (const value of args) this.trace += `:${value}`;
     }
 
@@ -134,6 +139,7 @@ test('Salvage: 원본10.78 3458행(요청 1971·송신 400·수신 1087의 호�
     const scene = new SalvageScene();
     const operations = [0, 0, 0];
     let count = 0;
+    // 관측 행마다 회수 명령을 실행해 호출과 상태를 대조한다.
     for (const row of rows) {
         assert.equal(row.length, 11);
         scene.prepare(row[0].split(',').map(number));

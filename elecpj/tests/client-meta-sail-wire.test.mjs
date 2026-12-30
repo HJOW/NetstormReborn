@@ -8,6 +8,7 @@ import {ClientMetaParticipantGumps} from '../src/editor/client-meta-participant-
 import {receiveClientMetaParticipantAdd} from '../src/network/client-meta-participant-add.js';
 import {LanSocketPort} from '../src/network/lan-socket-port.js';
 import {MetaConnectionRuntime} from '../src/network/meta-connection-runtime.js';
+// CommonJS 모듈인 LAN 소켓 세션과 Root 소켓 장치를 불러온다.
 const require=createRequire(import.meta.url),{LanSocketSession}=require('../main/lan-socket-session.js'),{RootSocketDevice}=require('../main/root-socket-device.js');
 // MessagePort event 형식만 Electron main과 맞춘다.
 function mainPort(port){const listeners=new Map();return{on:(name,callback)=>{const wrapped=name==='message'?data=>callback({data}):callback;listeners.set(callback,wrapped);port.on(name,wrapped);},off:(name,callback)=>port.off(name,listeners.get(callback)),start:()=>port.start(),postMessage:value=>port.postMessage(value),close:()=>port.close()};}

@@ -9,6 +9,7 @@
 
 namespace netstorm::root { //c:\ns\r\r.cpp와R전용Zacket의현재전역을복원한다.
 inline constexpr std::uint32_t kDiagReceive=1,kRootMode=2,kChallengeMode=4,kLocalMode=8,kDiagTransmit=16; //00477950/00477e10의실제비트다.오래된모드출력문구의번호로대체하지않는다.
+// R 서버의 일반 연결, 대기 연결, Challenge 번호 상태를 보관하는 클래스이다.
 class ConnectionState final {
 public:
     ConnectionState()=default; //새R프로세스의BSS0과별도data초기값pendingCount1을한번구성한다.
@@ -22,6 +23,7 @@ public:
     std::int32_t challengeStateCount{}; //004d21e0의현재signed개수이며LAN모드해석은1로쓴뒤마지막증가로2를만든다.
     bool allowRemoteConnections{}; // 11.01의 명시 rootAllowRemoteConnections 설정이다. 원문 모드 비트/직렬화와 별개이며 기본은 LAN 전용이다.
 };
+// 연결 처리에 필요한 진단과 닫기 등의 외부 함수 묶음이다.
 struct ConnectionHooks {
     std::function<void(std::string_view,std::string_view,std::uint32_t)> assertion; //선택된원문표현식/파일/줄진단이며진단복귀뒤쓰기도보존한다.
     std::function<void(std::uint32_t)> close; //R00484820의같은실제노드닫힘/깊이지연반납장치다.

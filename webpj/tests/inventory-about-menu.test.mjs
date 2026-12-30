@@ -28,6 +28,7 @@ test('InventoryAboutState 기본값: 회수 제외 122·제단 164·다이스 16
 });
 
 test('생성자: 10.78 풀과 모든 필수 훅이 있어야 하고 없으면 TypeError 이다', () => {
+    // 필수 훅을 하나씩 빼면 생성자가 TypeError를 내는지 확인한다.
     const r = rig(); for (const name of Object.keys(r.hooks)) { const hooks = { ...r.hooks }; delete hooks[name]; assert.throws(() => new InventoryAboutMenu(r.pool, r.state, hooks), { name: 'TypeError', message: /실제 경계 연결/ }, name); }
     assert.throws(() => new InventoryAboutMenu({ edition: 'cd1072' }, r.state, r.hooks), TypeError); assert.throws(() => new InventoryAboutMenu(r.pool, r.state, undefined), TypeError); assert.equal(Object.keys(r.hooks).length, 16);
 });

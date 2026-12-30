@@ -46,7 +46,9 @@ def main(restore=False):
 
 # 기본은 로컬 속성 설치이며 --restore는 커밋된 이력의 줄바꿈만 복원한다.
 if __name__ == '__main__':
+    # --verify 옵션을 받는 명령줄 해석기를 만든다.
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--restore', action='store_true')
+    # 명령줄을 해석해 감사와 생성 중 하나를 고를 인수를 얻는다.
     arguments = parser.parse_args()
     main(restore=arguments.restore)

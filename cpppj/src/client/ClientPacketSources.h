@@ -8,6 +8,7 @@
 
 namespace netstorm::client { //대기 중 World/Session/Source를 강하게 잡지 않는 호스트 연결 장부다.
 class MetaConnectionRuntime;class EditorLocalTransport; //실제 Meta와 기존 Editor의 물리 소유자다.
+// 배송하는 동안 전투 통신 장치와 그 network의 수명을 붙들어 두는 구조체이다.
 struct NativeBattleSource {
     MissionNetwork network; //같은 TCP/UDP/Composite와 그 실제 network 수명을 배송 동안만 인계한다.
     std::shared_ptr<MetaConnectionRuntime> meta; //있는 경우에만 실제 Meta callback owner를 별도로 식별한다.
@@ -32,6 +33,7 @@ public:
     void Shutdown(const std::function<void()>& closeNodes); //App최종Node반납뒤실제Source/listener를동기정리한다.Native상태정리부모에는사용하지않는다.
     std::optional<NativeBattleSource> Resolve(const o::PacketConnection& connection) const; //sender/phase 대신 실제 동일 node 주소가 속한 device만 선택한다.
 private:
+    // 연결에 속한 실제 장치를 weak 포인터로 기억하는 경로 항목이다.
     struct Route {
         std::weak_ptr<void> device; //오래된 경로를 정리할 수 있는 실제 device의 weak 정체성이다.
         std::function<void()> shutdown; //실제같은Meta/Composite/Editor를닫는App장치이며weak로만보관한다.

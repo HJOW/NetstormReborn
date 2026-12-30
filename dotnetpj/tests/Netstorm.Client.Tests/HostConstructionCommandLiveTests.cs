@@ -132,6 +132,7 @@ public sealed partial class HostPriestWorldLiveTests
         // 같은 타워를 네 면에서 겨눈 지상 공격자를 빈 칸에 차려 고른 면만 막는지 본다.
         float x = BitConverter.ToSingle(session.Pool.Slot(sid)[14..]), y = BitConverter.ToSingle(session.Pool.Slot(sid)[18..]);
         int source = session.Pool.Capacity - 1; Assert.Equal(0, session.Pool.Slot(source)[10]);
+        // 공급원을 네 방향에 차례로 놓아 윈드 타워의 보호 방향 선택을 검사한다.
         foreach (int incoming in new[] { 0, 2, 4, 6 })
         {
             Span<byte> raw = session.Pool.PhysicalMemory.Span.Slice(source * session.Pool.SlotStride, session.Pool.SlotStride); raw[10] = 133;

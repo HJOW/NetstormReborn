@@ -12,7 +12,9 @@
 #include <stdexcept>
 
 namespace netstorm::client { //장기 Client 물리의 주소와 실제 효과 실행기의 수명을 구별한다.
+// 장기 전역의 시계 동기화 값을 초기 상태로 되돌린다.
 void ResetClientClockSynchronization(ClientLocalStateGlobals& globals) { o::ResetClockSynchronization(globals.ClockSynchronization()); }
+// 장기 전역의 zone 상태를 초기 상태로 되돌린다.
 void ResetClientStateZone(ClientLocalStateGlobals& globals) { o::ResetStateZone(globals.Zone()); }
 //현재 실제 World 대여가 끝난 저장소만 받아 Native Pool 위치에서 부모 전체를 실행한다.
 void ResetClientSquidPool(Client& client,RawSurfaceStorage& storage,int capacity) {
@@ -42,6 +44,7 @@ void ResetClientStateWorldStorage(Client& client,RawSurfaceStorage& storage,o::S
     default:throw std::invalid_argument("State 물리 정리의 미지원 실제 Effect");
     }
 }
+// 현재 Client와 저장소 소유자가 맞는지 확인한 뒤 메타 구역 기록을 비운다.
 void ClearClientMetaZoneRecords(Client& client,RawSurfaceStorage& storage) {
     const auto& current=client.SurfaceStorageIfInitialized(); //미초기화 조회가 새 물리나 Session을 만들지 않는다.
     if (storage.pool.Edition()!=o::OriginalEdition::Patch1078 || storage.Authority()!=client.GameplayGlobals()->Authority() || storage.GameAux()!=client.GameplayGlobals()->GameAux() || (current && current.get()!=&storage))

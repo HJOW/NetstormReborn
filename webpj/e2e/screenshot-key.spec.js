@@ -23,6 +23,7 @@ async function startTutorial(page) {
   expect(first).toBeTruthy(); await clickLabel(page, first);
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 50000 });
   await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog), null, { timeout: 15000 });
+  // 떠 있는 안내 창의 마지막 단추를 눌러 창을 차례로 닫는다.
   for (let index = 0; index < 8; index += 1) {
     const label = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons.at(-1)?.label ?? null);
     if (label === null) break; await clickLabel(page, label);

@@ -1,4 +1,4 @@
-// 실제 Node socket을 주입해 R 전송 owner의 생성/공개/실패/이전/반납을 검사한다. Receive/Send는 다음 단위다.
+// 실제 Node socket을 주입해 R 전송 owner의 생성/공개/실패/이전/반납을 검사한다. Receive/Send는 다루지 않는다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -15,6 +15,7 @@ function scene(t,extra={}) {
     const connections=createRootConnectionState(),network=createRootNetworkState(),devices=[],events=[];let stamp=100;
     const hooks={now:()=>500,captureNow:()=>stamp++,record:(...args)=>events.push(['record',...args]),assertion:(...args)=>events.push(['assert',...args]),log:(...args)=>events.push(['log',...args]),...extra};
     const owner=new RootTransceiverTransport(connections,network,hooks,{createSocket:()=>{const socket=new RootSocketDevice();devices.push(socket);return socket;}});
+    // 종료 때 전송 owner와 만든 소켓을 모두 반납하고 닫힘을 기다리도록 예약한다.
     t.after(async()=>{owner.dispose();for(const socket of devices)socket.close();await Promise.all(devices.map((socket)=>socket.waitClosed()));});return{owner,connections,network,devices,events};
 }
 // 실제 wildcard 소켓의 선택 포트로만 루프백 목적지를 만든다.

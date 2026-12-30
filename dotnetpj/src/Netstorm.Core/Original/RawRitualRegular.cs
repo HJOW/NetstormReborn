@@ -1,4 +1,4 @@
-// Rune·다이스·제단 정기의 분기 본문을 같은 실제 부모/현재 장치에서 공유한다. 제단(Altar) 분기는 별도 fixture에서 잇는다.
+// Rune·다이스·제단 정기의 분기 본문을 같은 실제 부모/현재 장치에서 공유한다. 제단(Altar) 분기는 RunAltarRegular가 맡는다.
 namespace Netstorm.Core.Original;
 
 /// <summary>RawRitualRegular.h의 304에서 선택한 현재 검색/진행/가상 삭제만 요구한다.</summary>
@@ -79,7 +79,7 @@ public sealed class AltarRegularHooks
     internal AltarRegularHooks Copy() => (AltarRegularHooks)MemberwiseClone();
 }
 
-/// <summary>RawRitualRegular.cpp의 304/305/306/307 분기다. 제단 분기는 후속 fixture에서 잇는다.</summary>
+/// <summary>RawRitualRegular.cpp의 304/305/306/307 분기다. 제단 분기는 RunAltarRegular가 맡는다.</summary>
 public static class RawRitualRegular
 {
     /// <summary>도달한 장치만 요구하며 호출 중 자신의 연결 교체에도 수명을 유지한다.</summary>
@@ -122,9 +122,13 @@ public static class RawRitualRegular
     public static float RunAltarRegular(RawSidPool pool, IReadOnlyList<RiftTypeFrames> frames, int altar, uint @event, uint count, float payload, AltarSacrificeState state, AltarRegularHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(pool); ArgumentNullException.ThrowIfNull(frames); ArgumentNullException.ThrowIfNull(state); ArgumentNullException.ThrowIfNull(hooks);
+        // 제단 의식이 끝난 뒤 다음 정기까지의 대기 시간(초)이다.
         const float finishedDelay = 3.0F;
+        // 사제가 버둥거리는 동안의 정기 간격 값이다.
         const float strugglePayload = 0.08F;
+        // 희생으로 객체를 없앨 때 넘기는 삭제 플래그다.
         const uint sacrificeDestroy = 0x400000u;
+        // 게임의 최대 플레이어 수다.
         const uint playerCount = 8u;
         string[] chains = ["chainRattle23.wav", "chainRattle24.wav", "chainRattle25.wav", "chainRattle26.wav", "chainRattle27.wav"];
         string[] struggles = ["priestStruggleFade01.wav", "priestStruggleFade02.wav", "priestStruggleFade03.wav"];

@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawGunTarget.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ProjectileGeometryType, RawProjectileGeometry 형식이 있다.
 namespace netstorm::o {
 class RawGunMode; // 같은 풀의 실제 현재 프레임 방향 getter를 참조하며 별도 방향 캐시는 만들지 않는다.
 // TYPE 기본 프레임과 SHP 추가 헤더의 마지막 두 signed WORD다.

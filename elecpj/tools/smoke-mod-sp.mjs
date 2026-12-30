@@ -39,6 +39,7 @@ try {
         }
         browser = await chromium.launch(); page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     } else {
+        // elecpj에 설치된 Electron 실행 파일 경로다.
         const executablePath = createRequire(path.join(root, 'package.json'))('electron');
         application = await electron.launch({ executablePath, args: [root], env: { ...process.env, NETSTORM_USER_DATA: path.join(output, 'UserData') }, timeout: 60000 });
         page = await application.firstWindow();
@@ -48,6 +49,7 @@ try {
     page.on('console', message => { if (message.type() === 'error') report.consoleErrors.push(message.text()); if (message.type() === 'warning') report.warnings.push(message.text()); if (message.text().startsWith('[CSP] ')) report.cspViolations.push(message.text()); if (message.text().includes('[mod:')) report.logs.push(message.text()); });
     // 최상위와 모드 프레임에 실제 CSP 위반이 발생하면 그 지시어와 차단 주소를 기록한다.
     await page.addInitScript(() => window.addEventListener('securitypolicyviolation', event => console.warn('[CSP] ' + event.effectiveDirective + ' ' + event.blockedURI)));
+    // 웹 모드면 로컬 debug.html, 아니면 앱 내부 주소를 연다.
     const base = web ? 'http://localhost:9803/debug.html' : 'netstorm-app://game/index.html';
     await page.goto(`${base}?mute&lang=en&aspect=4:3&title=0`);
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart');
@@ -60,6 +62,7 @@ try {
     await page.evaluate(() => window.netstorm._beginCampaignFromDialog('TheWarBegins'));
     // 로딩 Cancel은 보존하고 브리핑/첫 안내만 실제 클릭한다.
     for (let attempt = 0; attempt < 180; attempt += 1) {
+        // 떠 있는 대화창의 마지막 단추 라벨을 읽는다.
         const label = await page.evaluate(() => window.netstorm._mainMenu?.dialog?.buttons?.at(-1)?.label ?? null);
         if (label && !/^(Cancel|취소)$/u.test(label)) await clickLabel(label);
         if (await page.evaluate(() => window.netstorm._campaignWorld?.session().localConnectionReady() && window.netstorm._gameClock.gameSeconds() > 5 && !window.netstorm._mainMenu?.dialog)) break;
@@ -68,7 +71,9 @@ try {
     }
     // 분산 SP 저장소와 AI 본체·공용 난수의 즉시 조회 전후를 비교한다.
     for (const [raw, expected] of [[-600.5, 0], [775.75, 775], [-0, 0], [5000, 5000], [4294967296, 4294967295], [0.75, 0]]) {
+        // 값을 넣기 전까지 쌓인 sp-start 로그 수이며 새 로그를 구별하는 기준이다.
         const starts = report.logs.filter(value => value.includes('sp-start:')).length;
+        // 스톰파워 값을 게임 안에 써 넣고 그 전후의 조회 결과를 표본으로 가져온다.
         const sample = await page.evaluate(async value => {
             const app = window.netstorm, session = app._campaignWorld.session(), mods = app._mods;
             app._gameClock.pushGamePause();
@@ -87,6 +92,7 @@ try {
         if (!empty) {
             // 새 sessionStart 로그가 해당 사본을 받았는지 검사한다.
             for (let attempt = 0; attempt < 100 && report.logs.filter(value => value.includes('sp-start:')).length <= starts; attempt += 1) await page.waitForTimeout(50);
+            // 지금까지 받은 sp-start 로그 전체를 모아 새 사본 값이 있는지 확인한다.
             const values = report.logs.filter(value => value.includes('sp-start:'));
             assert.ok(values.length > starts); assert.ok(values.slice(starts).some(value => value.endsWith('sp-start:' + expected)));
         }
@@ -100,6 +106,7 @@ try {
         // 음수 실제 읽기의 횟수만 기록하며 지갑/판정값을 바꾸지 않는다.
         session.sp = function (owner) { const value = read.call(this, owner); if (owner === 2 && value < 0) window.modSpNegativeReads += 1; return value; };
     });
+    // 장시간 관찰을 시작하는 시점의 게임 시간(초)이다.
     const started = await page.evaluate(() => window.netstorm._gameClock.gameSeconds());
     // 125게임초 동안 정상 프레임/Worker가 계속 진행되는지 짧은 대기로 관찰한다.
     for (let interval = 0; interval < 5; interval += 1) {

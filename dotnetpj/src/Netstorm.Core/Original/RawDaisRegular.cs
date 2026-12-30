@@ -62,6 +62,7 @@ public sealed class RawDaisRegular
     private static uint Read(ReadOnlySpan<byte> raw, int offset, int width = 4)
     {
         uint value = 0;
+        // width바이트를 리틀 엔디언으로 합쳐 값을 만든다.
         for (int index = 0; index < width; index++) value |= (uint)raw[offset + index] << (8 * index);
         return value;
     }
@@ -158,6 +159,7 @@ public sealed class RawDaisRegular
         if (type >= (uint)_types.Count) throw new ArgumentOutOfRangeException(nameof(sid), "Dais 현재 타입 범위");
         int x = Integer(point.X), y = Integer(point.Y);
         var finder = new RawSquidFinder(_pool, _hash, _types);
+        // 좌표의 칸에서 지정한 타입의 객체를 찾는다.
         for (int current = finder.Begin(new(x, y, x, y), (_types[(int)type].Flags2 & 6) == 0 ? 1u : 0u); current != 0; current = finder.Next())
             if (_pool.Slot(current)[10] == type) return current;
         return 0;
@@ -291,6 +293,7 @@ public sealed class RawDaisRegular
         bool patch = _pool.Edition == OriginalEdition.Patch1078;
         if (patch && _state.Debug && (genus & 0x200000) == 0) Assert("priest.getGenus() & gPRIEST", ".\\Dais.cpp", 0x140);
         if ((genus & 0x200000) == 0 || Owner(priest) != Owner(dais)) return false;
+        // 제단에 잡혀 있는 객체를 돌며 사제를 찾는다.
         while (captured != 0)
         {
             ReadOnlySpan<byte> raw = _pool.Slot(captured);
@@ -314,6 +317,7 @@ public sealed class RawDaisRegular
         if (process is null) throw new InvalidOperationException("Dais 현재 Path form 실제 프로세스 누락");
         uint pid = Read(_pool.Slot(form), 18);
         if (!_host.IsRegistered(pid, process)) throw new InvalidOperationException("Dais 이동 깊이 진단 중 실제 경로 수명 종료");
+        // 이동 프로세스가 아직 살아 있는지 확인한 뒤 현재 이동 깊이를 돌려준다.
         int current()
         {
             if (!_host.IsRegistered(pid, process)) throw new InvalidOperationException("Dais 이동 깊이 진단 중 실제 경로 수명 종료");
@@ -394,6 +398,7 @@ public sealed class RawDaisRegular
             if (_pool.Edition == OriginalEdition.Patch1078)
             {
                 Span<byte> destination = _state.PlayerResultSlot(owner); uint currentCount = Count(dais);
+                // 담긴 수를 리틀 엔디언 4바이트로 결과 칸에 쓴다.
                 for (int index = 0; index < 4; index++) destination[index] = (byte)(currentCount >> (8 * index));
             }
             else { uint currentCount = Count(dais); _state.SetPlayerResult(owner, currentCount); }
@@ -413,6 +418,7 @@ public sealed class RawDaisRegular
             if (!_state.Rune.CurrentSuppressDuration()) GrantCapturedType(type, Owner(dais));
             Player(Owner(dais)); _state.SetPlayerResult(Owner(dais), type);
         }
+        // 모든 플레이어의 소유자 상태를 갱신한다.
         for (uint owner = 1; owner <= PlayerCount; owner++) Need(_hooks.RefreshOwner)(owner);
         if (!_state.Rune.CurrentSuppressDuration())
         {
@@ -424,6 +430,7 @@ public sealed class RawDaisRegular
         if (Owner(dais) == _state.LocalOwner)
         {
             Need(_hooks.AddLocalSp)(5000); bool deadOpponent = false; Player(_state.LocalOwner);
+            // 사제를 잃은 비동맹 상대가 있는지 확인한다.
             for (uint owner = 1; owner <= PlayerCount; owner++)
                 if (!Need(_hooks.PriestExists)(owner) && Alliance(_state.LocalOwner, owner) != 0) deadOpponent = true;
             if (deadOpponent) Need(_hooks.Chat)(new DaisChat { Kind = DaisChatKind.Stormpower });

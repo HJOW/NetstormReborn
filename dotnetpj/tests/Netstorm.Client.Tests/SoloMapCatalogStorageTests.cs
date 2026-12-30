@@ -2,6 +2,7 @@ using Netstorm.Assets;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 SoloMapCatalogStorageTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>
@@ -483,6 +484,7 @@ public sealed class SoloMapCatalogStorageTests
         SoloMapCatalog catalog = new(files, Config("d/{local.1}.fort"), Effects(() => "", () => { }));
         Assert.Equal(0, catalog.List.Refresh(2));
         int reads = 0;
+        // 모든 요새 파일을 읽어 상태 구획의 종류 바이트를 확인한다.
         foreach (string path in files.MatchFinder("d/*.fort"))
         {
             List<byte[]> sections = FileSections(files.ReadAllBytes(path));

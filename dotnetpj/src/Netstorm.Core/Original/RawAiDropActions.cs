@@ -1,6 +1,7 @@
 // AI의 현재 배치 TYPE/예산 스캔과 생산/기한/사제 관문을 실제 후보 배치 행동으로 연결한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiDropActionLog, AiDropActionNotice, AiDropActionGlobals 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 배치 행동 모듈을 담는 네임스페이스다. 2026-11-25 R4-5b 배치 행동 이식에서 추가됐다.

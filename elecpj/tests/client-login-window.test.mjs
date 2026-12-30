@@ -72,6 +72,7 @@ test('한국어 표시 BYTE와 긴 본문 가상 Fit은 실제 글꼴·줄바꿈
     const pixels = new Uint8Array(app._layout.logicalWidth * app._layout.logicalHeight).fill(90), state = new GumpDrawState(), target = new GumpPixelTarget(pixels, app._layout.logicalWidth, app._layout.logicalHeight, state); setGumpDrawClip(state, { left: 0, top: 0, right: app._layout.logicalWidth, bottom: app._layout.logicalHeight });
     // 같은 창 아래 보이는 실제 노드만 깊이 순서로 출력한다.
     const visible = child => { for (let current = child; current; current = root.node(current).parent) { const entry = root.node(current); if (!(entry.flags & 1) || entry.flags & 0x10000) return false; if (current === token) return true; } return false; };
+    // 보이는 Gump 노드를 깊이 순서로 그려 픽셀이 바뀌는지 확인한다.
     const tokens = root.createState().entries.filter(child => child && visible(child)).sort((a, b) => root.node(b).depth - root.node(a).depth); for (const child of tokens) root.draw(child, state, target); assert.ok(pixels.some(byte => byte !== 90)); owner.dispose(); assert.equal(app._clientHtml.window.instances, 0); assert.throws(() => owner.show('After dispose'), /반납/u);
 });
 
@@ -120,5 +121,6 @@ test('재접속 제품 장치는 현재 SP float·표시 이름·살아 있는 N
 
 // CPP1551: 전투 결과 창의 Continue(`GoMultiplayer,1`)는 옵션 Connect와 같은 0x020000c4이며 대소문자를 가리지 않는다. (2026-12-24 E2993, EL-CP1551-1)
 test('GoMultiplayer는 Connect와 같은 명령 번호다(CPP1551)', () => {
+    // 대소문자가 다른 명령 이름이 모두 같은 번호가 되는지 확인한다.
     for (const name of ['GoMultiplayer', 'gomultiplayer', 'GOMULTIPLAYER', 'Connect']) assert.equal(clientHtmlScriptCode(name), 0x020000c4, name);
 });

@@ -46,6 +46,7 @@ public sealed partial class HostProductionWindows
             if ((mode.Fort || mode.Battle || mode.Challenge) && !mode.Challenge && Technology() != 0) { _ = _context.Gameplay.RequireSession(); if (Need(_devices.UpdateContents)()) _devices.Changed(); }
             uint parent = Technology(); if (parent == 0 || (!mode.Fort && !mode.Battle) || mode.Challenge) return;
             // 부모가 달라진 실제 격자만 원문 순서로 Push/Bind/재부착한다.
+            // 부모 기술이 바뀐 다리·순간이동 격자를 다시 묶어 붙인다.
             if (_context.Gameplay.World.Editor == 0) foreach (uint current in new[] { _root.BridgeGrid, _root.TeleportGrid }) if (Node(current)!.Object != parent) { _tree.Tree.Push(current); BindForm(current, parent); var grid = Node(current)!; Owned(() => _grid.AttachGrid(current, grid.X, grid.Y, 0, 0)); }
             if (_maintenance is null) { _ = _context.Gameplay.RequireSession(); _maintenance = Need(_devices.Maintenance)(_root.Panel, Refresh); } _maintenance.Run();
         }
@@ -60,6 +61,7 @@ public sealed partial class HostProductionWindows
     /// <summary>현재 자기 노드만 선택하는 weak 가상 슬롯/외부 그림을 등록한다.</summary>
     private void Bind()
     {
+        // 트리의 부착·사건·입력 처리를 이 창의 처리기가 먼저 받도록 연결한다.
         _releaseBase = Need(_tree.LifetimeHooks.Release); var weak = new WeakReference<HostProductionWindows>(this); HostProductionWindows? Resolve(uint token) => weak.TryGetTarget(out var owner) && !owner._disposed && owner.Node(token) is not null ? owner : null;
         var attach = _tree.TreeHooks.Attach; var events = _tree.EventHooks.Handle; var input = _tree.InputHooks.Handle; var idle = _tree.FrameHooks.Idle; var deleted = _tree.LifetimeHooks.DeletingDestructor; var broadcast = _tree.FrameHooks.Broadcast; var release = _releaseBase;
         _tree.TreeHooks.Attach = (token, x, y, parent, mode) => { if (Resolve(token) is { } owner) owner.Attach(token, x, y, parent, mode); else Need(attach)(token, x, y, parent, mode); };

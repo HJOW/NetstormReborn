@@ -3,6 +3,7 @@ using Netstorm.Core.Original;
 using Netstorm.Tests;
 using static Netstorm.Core.Tests.RawStorageTestSupport;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86RawDataManagerFileSaveTests, InitializeReplay, DumpScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -399,6 +400,7 @@ public sealed class X86RawDataManagerFileSaveTests
         {
             Assert.Equal(11, row.Length);
             InitializeReplay scene = new(Number(row[0]), Number(row[1]), Number(row[3]));
+            // 지정 횟수만큼 초기화를 반복 호출한다.
             for (uint call = 0; call < Number(row[2]); call++)
             {
                 scene.Initialize();
@@ -427,6 +429,7 @@ public sealed class X86RawDataManagerFileSaveTests
             bool completed = true;
             try
             {
+                // 지정 횟수만큼 구획 이름 작성을 반복 호출한다.
                 for (uint call = 0; call < Number(row[2]); call++)
                 {
                     scene.Names();

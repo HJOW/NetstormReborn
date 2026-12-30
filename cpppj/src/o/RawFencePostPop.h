@@ -5,6 +5,7 @@
 #include <array>
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FencePostPopHooks, RawFencePostPop 형식이 있다.
 namespace netstorm::o {
 // 00457560의 하위 몸체다. 선택된 효과는 반드시 연결하며 빈 성공으로 대체하지 않는다.
 struct FencePostPopHooks {

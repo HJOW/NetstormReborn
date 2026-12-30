@@ -1,6 +1,7 @@
 // ClientBoard의 일반 자산/그림자 수집을 실제 SID/해시/타입/물리 SHP 헤더로 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawObjectCollection 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>일반 자산/효과 슬롯의 실제 수집기다. 같은 수집기 안에서는 원본 단계/y/x/next 순서를 유지한다.</summary>

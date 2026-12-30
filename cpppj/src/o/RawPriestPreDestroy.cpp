@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestPreDestroy 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Vtable.
 namespace {
 // 실제 사제 타입/상태와 추상·매장 extra 비트다.
 constexpr std::uint8_t kPriestTypeNumber=158,kInvalidState=9,kSkipPrefix=9;

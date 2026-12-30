@@ -2,7 +2,9 @@
 #pragma once
 #include "o/RawCarrierPreDestroy.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DamageableSound, DamageableSoundEvent, DamageablePreDestroyState 등 형식이 있다.
 namespace netstorm::o {
+// 피해를 받는 객체가 내는 소리의 종류(붕괴, 폭발, 사제 해방)이다.
 enum class DamageableSound { Collapse,Explosion,PriestFree };
 // 피해가능객체 소리 발생한 동작의 대상과 인자를 기록하는 이벤트이다.
 struct DamageableSoundEvent {
@@ -33,6 +35,7 @@ public:
         const DamageablePreDestroyState& state,DamageablePreDestroyHooks hooks);
     // 자산 상태/타입과 연결된 공통 경계를 효과 전에 검사한다.
     void EnableNativeBody(); // 실제 PATCH 장기 owner만 원문 위치의 검사/효과를 선택하며 typed 선검사를 추가하지 않는다.
+    // 삭제 전 처리를 하기 전에 자산 상태, 타입, 연결된 경계를 검사한다.
     void Validate(Sid sid,std::uint32_t flags) const;
     // 0044b4b0 / CD 004615e0. extra&9는 첫 진입에서만 검사하고 공통 body는 항상 호출한다.
     void PreDestroy(Sid sid,std::uint32_t flags) const;

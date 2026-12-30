@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: DotStop.
 namespace {
 using namespace netstorm::client;
 constexpr std::uint32_t kDotCountOffset=0xa04; //원문count의같은인접표오프셋이다.

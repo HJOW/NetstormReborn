@@ -1,5 +1,6 @@
 // 격리 SDK의 실제 설치된 전이 의존성 라이선스/NOTICE를 배포 자산에 복사한다. npm lock 버전을 함께 기록한다.
 'use strict';
+// 라이선스 파일을 읽고 복사하는 파일·경로 모듈이다.
 const fs = require('node:fs'), path = require('node:path');
 // 코드 생성이나 패키지 실행 없이 package.json과 라이선스 원문만 읽는다.
 const root = path.resolve(__dirname, '..'), output = path.join(root, 'www/licenses/mod-worker'), seen = new Set(), records = [];
@@ -24,6 +25,7 @@ function visit(directory) {
     // 패키지 자체 lib만 순회하고 node_modules나 개발 의존성의 원문은 중복 수집하지 않는다.
     function collectHeaders(current) {
         if (!fs.existsSync(current)) return;
+        // 폴더를 재귀로 돌며 JS 파일 머리의 라이선스 주석을 중복 없이 모은다.
         for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
             const full = path.join(current, entry.name);
             if (entry.isDirectory()) collectHeaders(full);

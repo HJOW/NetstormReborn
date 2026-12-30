@@ -4,6 +4,7 @@
 #include "o/SquidProcess.h"
 #include <unordered_map>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RenderProcessSystem, Binding 형식이 있다.
 namespace netstorm::o {
 // PATCH00487960: 영역 각 변을 먼저 정수화한 뒤 카메라/여유를 적용하는 Form 삭제 통지다.
 // 일반 프레임의 dirty 계산과 달리 초기 정수화 및 중간 float 저장 경계를 보존한다.
@@ -38,7 +39,9 @@ public:
     const RenderProcessFields* Lookup(std::uint32_t token) const;
     // 효과가 같은 월드·Host·좌표 배율을 사용하는지 검증할 참조다.
     SidPool& Pool() const;
+    // 이 효과가 사용하는 Host를 돌려준다.
     SquidProcessHost& Host() const;
+    // 효과가 공유하는 건설 표시 상태를 돌려준다.
     ConstructionVisualState& State() const;
 private:
     // 원본 registry의 attach만 현재 토큰에 등록한 실제 Host 콜백으로 바꾼다.

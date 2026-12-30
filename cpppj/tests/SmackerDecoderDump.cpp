@@ -20,6 +20,7 @@ public:
     }
     ~Digest() { if (hash_) BCryptDestroyHash(hash_);if (algorithm_) BCryptCloseAlgorithmProvider(algorithm_,0); } // 해시 뒤 provider 순서로 반납한다.
     void Feed(std::span<const std::uint8_t> bytes) { if (!bytes.empty()) Check(BCryptHashData(hash_,const_cast<PUCHAR>(bytes.data()),static_cast<ULONG>(bytes.size()),0)); } // 현재 바이트만 이어 넣는다.
+    // 누적한 입력의 SHA-256을 소문자 16진 문자열로 돌려준다.
     std::string Finish() { std::array<std::uint8_t,32> result{};Check(BCryptFinishHash(hash_,result.data(),static_cast<ULONG>(result.size()),0));constexpr std::string_view digits="0123456789abcdef";std::string text;
         for (const auto byte:result) { text+=digits[byte>>4];text+=digits[byte&15]; }return text; // SHA256의 원래32BYTE를 소문자 hex로 보존한다.
     }

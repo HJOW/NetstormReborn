@@ -2,6 +2,7 @@
 #pragma once
 #include "o/SquidProcess.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DudeTaskState, DudeTaskHooks, RawDudeTask 형식이 있다.
 namespace netstorm::o {
 // 같은 월드의 시계와 task WORD 뒤 표면 통지에 쓰는 원본 타입 전역이다.
 struct DudeTaskState {

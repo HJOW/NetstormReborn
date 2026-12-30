@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <string>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ScrollingTextGumpMarkup 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // 실제 버퍼/그림 처리기는 같은 상태를 참조한다. 여기서는 새 버퍼나 표시 조각을 소유하지 않는다.
 ScrollingTextGumpMarkup::ScrollingTextGumpMarkup(const ScrollingTextGump& text,const StyleText& style,const Markup& pictures,

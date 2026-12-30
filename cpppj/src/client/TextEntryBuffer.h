@@ -6,6 +6,7 @@
 #include <span>
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 TextEntryBufferState, TextEntryBufferHooks, TextEntryBuffer 형식이 있다.
 namespace netstorm::client {
 // 원본 열DWORD다. 메모리 토큰은 같은 가상주소 공간의 DWORD 주소이며 내부오프셋 합산을 허용한다.
 struct TextEntryBufferState {
@@ -44,6 +45,7 @@ public:
     bool EnsureLines() const;
     //00451950/451960: EnsureLines반환과별개로현재count/유효행길이를읽는다.
     std::int32_t LineCount() const;
+    // 지정한 줄의 길이를 돌려준다. EnsureLines의 반환값과 별개로 현재 유효 행의 값을 읽는다.
     std::int32_t LineLength(std::int32_t line) const;
     //00451990: 줄본문과NUL·선택구간쌍을쓴다.범위/용량거부는ffffffff이며출력을보존한다.
     std::uint32_t CopyLine(std::int32_t line,std::span<char> output,std::array<std::int32_t,2>& selection) const;
@@ -67,6 +69,7 @@ private:
     std::span<std::uint8_t> Memory(std::uint32_t address,std::size_t count) const;
     // 같은현재주소에서정렬되지않은DWORD를읽고쓴다.
     std::uint32_t Read(std::uint32_t address) const;
+    // 현재 주소에 정렬되지 않은 DWORD를 써넣는다.
     void Write(std::uint32_t address,std::uint32_t value) const;
     // 현재주소부터NUL앞의LF첫위치이며없으면0이다.
     std::uint32_t FindNewline(std::uint32_t address) const;

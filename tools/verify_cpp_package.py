@@ -69,6 +69,7 @@ def sha256_file(path):
     """파일을 청크로 읽어 SHA-256 16진 문자열(소문자)을 반환한다."""
     digest = hashlib.sha256()
     with open(path, 'rb') as stream:
+        # 파일을 1MiB씩 읽어 해시에 넣는다.
         for block in iter(lambda: stream.read(1 << 20), b''):
             digest.update(block)
     return digest.hexdigest()
@@ -112,6 +113,7 @@ def resolve_source(relative):
             candidates.append(ROOT / 'cpppj' / 'assets' / rest)
         if rest in ('Admin.server', 'Update.server', 'Guild.server'):  # 원천에 없으면 클론 호환 페이지를 동봉한다.
             candidates.append(ROOT / 'cpppj' / 'assets' / 'server' / rest)
+        # 후보 경로 중 실제로 있는 첫 파일을 원천으로 고른다.
         for candidate in candidates:
             if candidate.is_file():
                 return candidate
@@ -151,6 +153,7 @@ def expected_mod_generated(relative):
     if relative in ('docs/modding/mod-development.ko.md', 'docs/modding/mod-development.en.md'):
         source = ROOT / relative
         text = source.read_bytes().decode('utf-8-sig')
+        # 문서의 링크를 배포 대상 경로로 바꾸는 치환 함수이다.
         def replace(match):
             label, target = match.groups()  # 표시 문구는 유지하고 실제 배포 대상 링크만 변환한다.
             if target in GUIDE_LINKS:
@@ -186,6 +189,7 @@ def main():
         REPOSITORY_DATA = b'original 10.78 files from "assets\\game-data"' in archive.read(prefix + 'BUILD_INFO.txt')
         report['repositoryData'] = REPOSITORY_DATA
         present = set()
+        # ZIP의 모든 항목을 돌며 원천과 대조한다.
         for info in archive.infolist():
             if info.is_dir():
                 report['directories'] += 1
@@ -222,6 +226,7 @@ def main():
         report['missingRequired'] = [name for name in REQUIRED if name not in present and not (REPOSITORY_DATA and name == 'game/Netstorm.exe')]  # 저장소에는 원본 실행 파일이 없고 제품 자체 리소스가 대신한다.
         # 글꼴 내장 검사: exe 안의 글꼴 시그니처 개수다(TrueType 시그니처는 우연 일치가 많아 TTC/WOFF2/OTF만 센다).
         exe = archive.read(prefix + 'Netstorm.exe')
+        # 실행 파일 안의 글꼴 시그니처 개수를 센다.
         for signature, label in FONT_SIGNATURES.items():
             if label == 'TrueType':
                 continue
@@ -230,6 +235,7 @@ def main():
                 report['fontSignaturesInExe'].append(f'{label}:{count}')
         # BUILD_INFO의 SHA-256과 실제 바이트를 대조한다.
         info_text = archive.read(prefix + 'BUILD_INFO.txt').decode('utf-8-sig', 'replace')
+        # 두 실행 파일의 SHA-256이 BUILD_INFO에 적혀 있는지 확인한다.
         for name in ('Netstorm.exe', 'R.exe'):
             actual = sha256_bytes(archive.read(prefix + name)).lower()
             recorded = actual in info_text.lower()

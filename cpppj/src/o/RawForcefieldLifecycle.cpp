@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawForcefieldPostPop, RawForcefieldRegular 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Cell, ValidateObject 등.
 namespace {
 // 실제 PE의 두 주기 상수 비트를 단정도로 보존한다.
 constexpr float kFrameInterval=std::bit_cast<float>(0x3da3d70aU),kCheckInterval=std::bit_cast<float>(0x3c23d70aU);

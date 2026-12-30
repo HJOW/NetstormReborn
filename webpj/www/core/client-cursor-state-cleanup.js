@@ -1,5 +1,5 @@
 // Session 없는 첫 메뉴도 같은 커서 데이터에서 Cancel→Activate→Prepare를 실행한다(cpppj client/ClientCursorStateCleanup.cpp/.h).
-// makeClientCursorPrepareHooks는 CampaignCursorClientEffects의 해당 공개 API만 앞당긴다. 나머지 GUI/번역/입력 연결은 후속 단위다.
+// makeClientCursorPrepareHooks는 CampaignCursorClientEffects의 해당 공개 API만 앞당긴다.
 // client 최소 계약: gameplayGlobals() → { camera()→ClientCameraGlobals, cursorGlobals()→ClientCursorGlobals, cursor }, getRenderer()→Renderer.
 // surface 최소 계약: {pool, types, hash.view(0)}. 장치는 호출 때 현재 소유자에서 조회하며 이전 Renderer/Session을 보관하지 않는다.
 // 이 모듈은 DOM을 쓰지 않는다. (2026-11-14 WB04-E402: 원문 취소와 첫 메뉴 표시 준비 연결)

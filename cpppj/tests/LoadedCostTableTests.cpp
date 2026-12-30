@@ -28,11 +28,13 @@ struct LoadedCostScene {
     void Run(SquidPostPop& post) { ++book.depth;post.PostPopBase(source,0x2000001); }
 };
 }
+// PATCH의 로딩 비용 캐시는 현재 NaN에 영향받지 않고 등록 플래그는 현재 값을 읽는지 검사한다.
 TEST_CASE(LoadedCostTable_PatchSnapshotSurvivesCurrentNanAndReadsCurrentRegistrationFlags) {
     LoadedCostScene scene;SquidPostPop post(scene.pool,scene.live,scene.book);post.BindCurrentTypes(scene.live);scene.book.providers.entries.resize(1);
     scene.live[74].cost=std::numeric_limits<float>::quiet_NaN();scene.live[74].flags1|=0x10000000U;scene.Run(post);
     CHECK(scene.book.TotalCost()==3 && scene.book.providers.Count()==1 && scene.book.GlobalCounts()[74]==1 && scene.book.depth==0);
 }
+// 등록과 보상이 같은 로딩 비용을 쓰고 현재 HP는 바꾸지 않는지 검사한다.
 TEST_CASE(LoadedCostTable_PostAndRewardShareLoadedCostsWithoutChangingCurrentHp) {
     LoadedCostScene scene;SquidPostPop post(scene.pool,scene.live,scene.book);SquidReward reward(scene.pool,scene.live,scene.book,scene.mode,&scene.store);
     post.BindCurrentTypes(scene.live);post.BindLoadedCosts(scene.loaded);reward.BindCurrentTypes(scene.live);reward.BindLoadedCosts(scene.loaded);
@@ -40,6 +42,7 @@ TEST_CASE(LoadedCostTable_PostAndRewardShareLoadedCostsWithoutChangingCurrentHp)
     CHECK(scene.book.TotalCost()==7 && reward.TypeCostUnits(74)==7 && reward.MaxHitPoints(scene.source)==400);
     scene.pool.AllocatedBytes(scene.source)[10]=75;scene.live[75].cost=777;scene.Run(post);CHECK(scene.book.TotalCost()==18 && reward.TypeCostUnits(75)==11);
 }
+// 실행기를 새로 만들어도 변경된 float이 아닌 로딩 표 비용을 쓰는지 검사한다.
 TEST_CASE(LoadedCostTable_NewExecutorsKeepOriginalLoaderInsteadOfMutatedFloat) {
     LoadedCostScene scene;
     // 두 실행기를 순서대로 새로 만들어도 같은 불변 로딩 표가 비용 원천이다.
@@ -50,6 +53,7 @@ TEST_CASE(LoadedCostTable_NewExecutorsKeepOriginalLoaderInsteadOfMutatedFloat) {
     }
     CHECK(scene.book.TotalCost()==14 && scene.book.depth==0);
 }
+// 잘못된 재결합은 이전 캐시를 유지하고 빈 값은 소유 사본으로 되돌리는지 검사한다.
 TEST_CASE(LoadedCostTable_InvalidRebindKeepsPreviousCacheAndEmptyRestoresOwnedSnapshot) {
     LoadedCostScene scene;SquidPostPop post(scene.pool,scene.live,scene.book);SquidReward reward(scene.pool,scene.live,scene.book,scene.mode,&scene.store);
     post.BindLoadedCosts(scene.loaded);reward.BindLoadedCosts(scene.loaded);const auto wrong=std::span<const RiftTypeRecord>(scene.loaded).first(187);

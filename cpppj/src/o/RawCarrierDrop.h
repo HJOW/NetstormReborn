@@ -5,6 +5,7 @@
 #include "o/RawFormPacket.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CarrierDropState, CarrierDropHooks, RawCarrierDrop 형식이 있다.
 namespace netstorm::o {
 // 실제 Session 전역이며 외부 효과 뒤 다시 읽는 값은 참조 상태에 남긴다.
 struct CarrierDropState {

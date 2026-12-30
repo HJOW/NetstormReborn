@@ -18,7 +18,9 @@
 #define NOMINMAX
 #include <windows.h>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 BitmapFont, FontStore 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: FontGdi.
 namespace {
 // 16바이트 서명, 머리의 다섯 정수, 네 개의 256항목 표.
 constexpr std::string_view kSignature{"BitmapFontData\x1a\0", 16};

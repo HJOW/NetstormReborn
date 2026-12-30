@@ -4,7 +4,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAcidZap 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put.
 namespace {
 constexpr std::uint32_t kPriest=0x200000,kDestroyFlags=0x400048; //사제 제외 genus와 원본 포획 삭제 플래그다.
 // 비정렬 little endian 필드의 지정 폭만 읽는다.

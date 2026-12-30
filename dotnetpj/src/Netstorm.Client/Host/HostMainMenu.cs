@@ -5,6 +5,7 @@ using Netstorm.Client.Automation;
 using Netstorm.Client.Gump;
 using Netstorm.Client.Input;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 MainMenuAction, HostMainMenu 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>메인 메뉴에서 상위 명령 소비자로 전달할 원본 명령과 인자다.</summary>
@@ -227,6 +228,7 @@ public sealed class HostMainMenu : IUiControlLocator
             uint dialog = _tree.LifeState.Dialogs[_tree.LifeState.DialogCount - 1];
             if (_tree.Node(dialog) is HtmlWindowGumpNode html)
             {
+                // HTML 창의 컨트롤 중 라벨이 같은 돌 단추를 찾는다.
                 for (uint i = 0; i < html.ControlCount; i++)
                 {
                     uint child = html.Controls[i].Child;

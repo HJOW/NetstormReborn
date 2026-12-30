@@ -21,6 +21,7 @@ import { RawFactoryPostPop, FactoryPostPopTypes, makeFactoryPostPopHooks } from 
 // 원본 관측 10.78 행이다. 없으면 해당 검사를 건너뛴다. (2026-11-08 WB04-E61)
 const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'factorypostpop-x86.tsv'))?.filter((row) => row[0] === 'originals') ?? null;
 
+// 검사에서 관찰 대상으로 삼는 Factory 객체의 SID 번호이다.
 // 관찰 SID 이다. (2026-11-08 WB04-E61)
 const SOURCE = 50;
 
@@ -40,6 +41,7 @@ const factoryCodes = () => [['A', 0], ['A', 1], ['B', 0], ['B', 1], ['B', 2], ['
 // 같은 풀·해시·프레임과 callback 입력을 묶은 검사 장면이다. native 의 client 번호 50/60/61 을 확보하며 미션 초기화 자체를 검증하지는 않는다. (2026-11-08 WB04-E61)
 function factoryScene() {
     const pool = new SidPool(24000, { server: false });
+    // SID 풀에서 5~61번을 할당해 장면이 쓰는 슬롯 번호를 확보한다.
     for (let sid = 5; sid <= 61; sid += 1) assert.equal(pool.allocate(2), sid);
     const types = Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0, flags2: 0, footX: 1, footY: 1, maxHitPoints: 0, zOrder: 0 }));
     const frames = types.map(() => new FrameCodeTable(factoryCodes()));
@@ -186,6 +188,7 @@ function runPost(input, { flags, mutate = () => {}, numbers, hooksEdit, damageab
 }
 
 test('FactoryParentCurrent: 최초가 아니고 프레임이 유효하면 예약·프레임·중복·지역 장치를 요구하지 않는다', () => {
+    // 최초 후처리가 아니고 프레임이 유효하면 훅이 없어도 통과함을 보려고 모든 훅을 지운 장면을 만든다.
     const t = runPost([0, 85, 0, 0, 0, 0, 0, 0, 0, 0, 0], { flags: 0, hooksEdit: (hooks) => { for (const key of Object.keys(hooks)) hooks[key] = undefined; } });
     t.base.setBody('factory', t.factory);
     t.base.postPopVirtual(SOURCE, 0);
@@ -280,6 +283,7 @@ test('FactoryParentCurrent: 두 가상 개수 호출이 각각 현재 TYPE 을 �
         flags: 0,
         mutate: (scene) => {
             const codes = [0, 1, 2].map(() => ({ side: 0x41, variant: 0x41, flags: 0 }));
+            // side 'H' 프레임 코드 10개를 flags 번호를 달아 목록 뒤에 덧붙인다.
             for (let index = 0; index < 10; index += 1) codes.push({ side: 0x48, variant: 0x41, flags: index });
             scene.frames[87] = new FrameCodeTable(codes);
         },

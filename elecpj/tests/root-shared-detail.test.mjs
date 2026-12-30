@@ -14,6 +14,7 @@ const {RootTextFileInput}=createRequire(import.meta.url)('../main/root-shared-fi
 const fixture=fs.readFileSync(new URL('./fixtures/root-shared-detail-cpp-20261204.tsv',import.meta.url)),metadata=JSON.parse(fs.readFileSync(new URL('./fixtures/root-shared-detail-cpp-20261204.json',import.meta.url),'utf8')),rows=fixture.toString('utf8').replace(/\r?\n$/u,'').split(/\r?\n/u).map((row)=>row.split('\t')),hex=(value)=>Buffer.from(value).toString('hex');
 // 자기 소유 임시 파일만 만들고 실제 logical get 소비량을 관측한다.
 function streams(t) {
+    // 바이트를 임시 파일에 써 읽기 stream을 만들고 읽은 양을 관측하며, 종료 때 임시 디렉터리를 지운다.
     const root=fs.mkdtempSync(path.join(os.tmpdir(),'netstorm-shared-detail-'));let serial=0;const inputs=[];t.after(()=>{for(const input of inputs)input.close();const absolute=path.resolve(root);if(!absolute.startsWith(path.resolve(os.tmpdir())+path.sep)||!path.basename(absolute).startsWith('netstorm-shared-detail-'))throw new Error('검사 추출 임시 루트 정리 경계');fs.rmSync(absolute,{recursive:true,force:true});});
     // CPP istringstream은 텍스트 변환 없는 논리 BYTE다. 같은 실제 파일의 raw 모드를 사용한다.
     return(bytes)=>{const file=path.join(root,String(serial++));fs.writeFileSync(file,bytes);const input=new RootTextFileInput(file,fs,'linux'),get=input.get.bind(input);let consumed=0;input.get=()=>{const byte=get();if(byte!==null)consumed++;return byte;};inputs.push(input);return{input,position:()=>consumed};};

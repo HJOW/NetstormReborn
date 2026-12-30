@@ -5,6 +5,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: BurningRows, BurningJoin, RunBurning 등.
 namespace {
 // 원본 입력/출력은 독립된 저장 fixture에서만 읽는다.
 const auto& BurningRows() { static const auto rows=LoadFixture(NETSTORM_BURNINGPROCESS_FIXTURE).rows;return rows; }

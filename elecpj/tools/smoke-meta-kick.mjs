@@ -13,6 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), r
 const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'meta-two-' + Date.now()));
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// 앱과 단계 기록을 담는 보고서다.
 const report = { apps: [], stages: [] };
 
 // 메인 메뉴/창 단추의 실제 화면 위치를 마우스로 누른다.
@@ -25,6 +26,7 @@ async function click(app, label) {
 async function observe(app, name) {
     const row = await app.page.evaluate(() => {
         const game = window.netstorm, state = game._clientLocal.state(), client = game.platform.extensions.invoke('network.client', () => null, game)?.client(), cs = client?.challengeGlobals(), participants = [];
+        // 참가자 칸 40개를 돌며 사용 중인 참가자의 이름·전투·좌석·플래그를 읽는다.
         if (cs?.current) for (let index = 0; index < 40; index += 1) { const record = cs.participant(index), view = new DataView(record.buffer, record.byteOffset, record.byteLength); if (!(record[0x64] & 1)) continue; const end = record.indexOf(0, 0x26); participants.push({ index, name: String.fromCharCode(...record.subarray(0x26, end)), battle: view.getUint32(0xa4, true), seat: view.getUint32(0xa8, true), flags: view.getUint32(0x64, true), address: Array.from(record.subarray(0x1a0, 0x1a0 + 44)) }); }
         return { phase: state.phase[0], current: state.current[0], next: state.next[0], challenge: Boolean(game._surfaceStorage?.ownerMode.challenge), owner: game._clientGameplay.player.battleOwner, participants, dialog: game._mainMenu.dialog ? game._mainMenu.dialog.buttons?.map(button => button.label) ?? ['input'] : null };
     });
@@ -55,6 +57,7 @@ async function enter(name, gamePort) {
 async function ringCenter(app, battle) {
     return app.page.evaluate(battle => {
         const game = window.netstorm, cs = game.platform.extensions.invoke('network.client', () => null, game).client().challengeGlobals(), world = game._campaignWorld, pool = world.session().core().pool, view = world.mapView(), found = new Map();
+        // 지도 화면을 4픽셀 격자로 훑어 전투 링 객체를 전투 번호별로 모은다.
         for (let y = view.top; y < view.bottom; y += 4) for (let x = view.left; x < view.right; x += 4) {
             const sid = world.pick(x, y); if (!sid) continue; const raw = pool.slot(sid); if (raw[10] !== cs.battleType) continue;
             const id = raw[0xc] | raw[0xd] << 8; if (!found.has(id)) found.set(id, sid);
@@ -66,6 +69,7 @@ async function ringCenter(app, battle) {
     }, battle);
 }
 
+// 방장과 참가자 앱 핸들이다.
 let host, peer;
 try {
     host = await enter('Host', 6799); await observe(host, 'entered');
@@ -76,16 +80,19 @@ try {
     // 같은 링의 서로 다른 좌석에 참가한다.
     const hostRing = await ringCenter(host); report.hostRing = hostRing; assert.ok(hostRing, 'Host 링');
     await host.page.mouse.click(hostRing.x - 80, hostRing.y + 5, { delay: 80 }); await host.page.waitForTimeout(6000); await observe(host, 'host-join'); await observe(peer, 'peer-sees-host');
+    // 참가자 화면에서 방장과 같은 전투의 링 위치를 찾는다.
     const peerRing = await ringCenter(peer, hostRing.battle); report.peerRing = peerRing; assert.ok(peerRing, 'Peer 화면의 같은 전투 링');
     await peer.page.mouse.click(peerRing.x + 80, peerRing.y + 5, { delay: 80 }); await peer.page.waitForTimeout(8000); await observe(peer, 'peer-join'); await observe(host, 'host-sees-peer');
     // 방장이 참가자 이름을 오른쪽 클릭해 추방 확인(Yes/No)에서 Yes를 고른다.
     const row = app => app.page.evaluate(() => { const game = window.netstorm, root = game._clientGump, rect = game.canvas.getBoundingClientRect(); for (const token of root.createState().entries) { if (!token) continue; const node = root.node(token); if (!(node?.items && (node.flags & 1) && node.offsets)) continue; const bounds = root.collection().bounds(token); return { count: node.itemCount, x: rect.left + (bounds.left + bounds.right) / 2 * rect.width / game._layout.logicalWidth, y: rect.top + (bounds.top + node.offsets[0] + node.heights[0] / 2) * rect.height / game._layout.logicalHeight }; } return null; });
     await host.page.mouse.click(78, 86, { button: 'right', delay: 120 }); await host.page.waitForTimeout(1500); await host.page.screenshot({ path: path.join(output, 'Host-kick-question.png') });
+    // 열린 메뉴에서 추방 확인 Yes 행 위치를 구해 확인한다.
     const yes = await row(host); report.kickMenu = yes; assert.ok(yes, '추방 확인');
     await host.page.mouse.click(yes.x, yes.y, { delay: 80 }); await host.page.waitForTimeout(5000); await observe(host, 'kicked'); await observe(peer, 'peer-kicked');
     assert.deepEqual(report.stages.find(row => row.app === 'Host' && row.name === 'kicked').participants.map(p => `${p.name}:${p.battle}`), ['Host:7', 'Peer:0']);
     // 추방된 Peer가 같은 링 좌석에 다시 앉으면 서버가 금지 목록으로 거절(25h 상태 1)하고 "You have been kicked off!" 객체 안내가 떠야 한다(EL-9-27, 2026-12-23 E2971).
     await peer.page.evaluate(() => { const ui = window.netstorm._campaignProduction.ui, original = ui.showObjectHint.bind(ui); window.__hints = []; ui.showObjectHint = (...args) => { window.__hints.push(args.map(value => typeof value === 'object' ? JSON.stringify(value) : String(value))); return original(...args); }; }); // 안내 호출 기록만 더한다.
+    // 추방된 참가자가 다시 누를 같은 링의 위치를 찾는다.
     const again = await ringCenter(peer, hostRing.battle); report.rejoinRing = again; assert.ok(again, '재참가할 같은 링');
     await peer.page.mouse.click(again.x + 80, again.y + 5, { delay: 80 }); for (const ms of [700, 1500]) { await peer.page.waitForTimeout(ms === 700 ? 700 : 800); await peer.page.screenshot({ path: path.join(output, `Peer-rejoin-${ms}.png`) }); } await peer.page.waitForTimeout(3500); await observe(peer, 'rejoin'); await observe(host, 'host-after-rejoin'); // 안내는 잠시 뒤 사라지므로 클릭 직후 두 번 찍는다.
     report.rejoinHints = await peer.page.evaluate(() => window.__hints.slice());
@@ -93,6 +100,7 @@ try {
     report.done = true;
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; }
 finally {
+    // 앱마다 닫아 종료 코드를 남기고 핸들을 지운다.
     for (const app of report.apps) { if (app.electron) { const process = app.electron.process(); try { await app.electron.close(); } catch (error) { app.closeError = String(error); } app.exitCode = process.exitCode; } delete app.electron; delete app.page; }
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8');
     console.log(JSON.stringify({ kickMenu: report.kickMenu, rejoinHints: report.rejoinHints, failure: report.failure ?? null, errors: report.apps.flatMap(app => app.errors.map(error => error.slice(0, 600))).slice(0, 6), stages: report.stages.map(row => `${row.app}:${row.name}:${row.phase}:${row.participants.map(p => `${p.name}(${p.battle}/${p.seat})`).join(',')}:${row.dialog}`) }, null, 2));

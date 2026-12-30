@@ -29,6 +29,7 @@ test('MessageBoardState: 첫 칸은 첫 호출 표식 0xffffffff 이고 나머�
 
 test('생성자: 조회/삭제/생성(또는 텍스트 생성)/폭/부착 중 하나라도 없으면 TypeError 다', () => {
     const good = rig().hooks;
+    // 필수 훅을 하나씩 뺀 객체로 MessageBoard 생성이 TypeError를 내는지 확인한다.
     for (const name of ['lookup', 'kill', 'width', 'attach']) { const hooks = { ...good }; delete hooks[name]; assert.throws(() => new MessageBoard(new MessageBoardState(), hooks), { name: 'TypeError', message: /연결 누락/ }, name); }
     const none = { ...good }; delete none.create; assert.throws(() => new MessageBoard(new MessageBoardState(), none), TypeError); assert.throws(() => new MessageBoard(new MessageBoardState(), undefined), TypeError);
     assert.ok(new MessageBoard(new MessageBoardState(), { ...none, createText: () => null }));
@@ -70,21 +71,26 @@ test('삭제(enabled=false): 일치 레코드를 삭제 요청하고 그 칸을 
 });
 
 test('Warning(종류 17): 같은 필드가 일치해도 검색을 멈추지 않아 계속 새로 만들고, 삭제 요청은 일치로 보지 않는다', () => {
+    // 경고 종류 메시지를 세 번 표시해 같은 내용이어도 매번 새 serial이 쌓이게 한다.
     const r = rig(); for (let index = 0; index < 3; index += 1) r.board.show(17, 2, true, 7, 'warn'); assert.deepEqual(Array.from(r.state.serials).slice(0, 4), [1100, 1101, 1102, 0]);
     r.log.length = 0; r.board.show(17, 2, false, 7, ''); assert.equal(r.log.some((entry) => entry[0] === 'kill'), false); assert.deepEqual(Array.from(r.state.serials).slice(0, 3), [1100, 1101, 1102]);
 });
 
 test('억제: 억제 중이면 종류 11/16 만 통과하고 나머지는 표 초기화/조회 전에 반환하며, 억제 훅이 있으면 매 호출 현재 값을 읽는다', () => {
     const r = rig(); r.state.suppressed = true; r.board.show(3, 0, true, 0, 'x'); assert.deepEqual(r.log, []); assert.equal(r.state.serials[0], 0xffffffff);
+    // 억제 중에도 통과하는 종류 11·16은 메시지가 생성되는지 확인한다.
     for (const kind of [11, 16]) { const q = rig(); q.state.suppressed = true; q.board.show(kind, 0, true, 0, 'x'); assert.equal(q.log.some((entry) => entry[0] === 'create'), true, String(kind)); }
+    // 억제 대상 종류들은 억제 중에 아무 호출도 남기지 않는지 확인한다.
     for (const kind of [10, 12, 15, 17]) { const q = rig(); q.state.suppressed = true; q.board.show(kind, 0, true, 0, 'x'); assert.deepEqual(q.log, [], String(kind)); }
     let value = true; let calls = 0; const hooked = rig({ suppressedHook: () => { calls += 1; return value; } }); hooked.board.show(3, 0, true, 0, 'x'); assert.deepEqual(hooked.log, []); value = false; hooked.board.show(3, 0, true, 0, 'x'); assert.equal(calls, 2);
     assert.equal(hooked.log.some((entry) => entry[0] === 'create'), true); const override = rig({ suppressedHook: () => false }); override.state.suppressed = true; override.board.show(3, 0, true, 0, 'x'); assert.equal(override.log.some((entry) => entry[0] === 'create'), true);
 });
 
 test('가득 참: 20칸이 모두 차면 새 메시지를 생성하지 않는다', () => {
+    // 서로 다른 메시지 20개를 표시해 메시지 표를 가득 채운다.
     const r = rig(); for (let index = 0; index < 20; index += 1) r.board.show(index, 0, true, 0, 'x'); assert.equal(Array.from(r.state.serials).filter((value) => value).length, 20);
     r.log.length = 0; r.board.show(99, 0, true, 0, 'full'); assert.deepEqual(r.log.map((entry) => entry[0]), Array(20).fill('lookup')); assert.equal(r.state.serials[19] !== 0, true);
+    // 19칸만 채운 뒤 마지막 한 칸에 표시되는 위치를 확인할 준비를 한다.
     const last = rig(); for (let index = 0; index < 19; index += 1) last.board.show(index, 0, true, 0, 'x'); last.board.show(77, 0, true, 0, 'last'); assert.deepEqual(last.log.at(-1), ['attach', 119, 724, 228]);
 });
 

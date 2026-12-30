@@ -7,7 +7,9 @@
 #include <string_view>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: NsExplicitStop, NsScene.
 namespace {
+// Gump 원본 검사 도구의 네임스페이스 별칭이다.
 namespace raw=netstorm::test::gumpraw;
 constexpr std::uint32_t kNsNodeAddress=0x01000100,kNsNodeStride=0x200; // 격리원문 포인터를 검사토큰과 구별한다.
 constexpr std::size_t kNsNodeCount=8,kNsRawSize=0x11c,kNsRows=310; // 기존격리장치의 보존영역까지 전부 비교한다.

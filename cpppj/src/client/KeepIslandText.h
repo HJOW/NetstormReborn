@@ -5,6 +5,7 @@
 #include "client/KeepIslandWaves.h"
 #include "client/RawObjectMenu.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 KeepIslandTexts 형식이 있다.
 namespace netstorm::client {
 inline constexpr std::string_view kKeepIslandNextWaveTarget="Patch1101.KeepIslandNextWave"; // Game 메뉴의 "다음 웨이브 바로 시작" 행이 보내는 Tell 대상이다.
 struct KeepIslandTexts { std::string wave,countdown,enemies,nextWave; }; // 목록 대본에서 읽은 네 문구 틀이다.

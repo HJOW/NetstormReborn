@@ -24,6 +24,7 @@ constexpr std::uint32_t kOpaque=0xff000000U; // 불투명 알파다.
 std::string Sha256(std::span<const std::uint8_t> bytes) { return platform::modding::ModLanSha256({reinterpret_cast<const char*>(bytes.data()),bytes.size()}); }
 // 리틀 엔디언 WORD·DWORD다. 범위는 호출자가 검사한다.
 std::uint32_t Word(std::span<const std::uint8_t> bytes,std::size_t at) { return bytes[at]|(std::uint32_t(bytes[at+1])<<8); }
+// at 위치의 리틀 엔디언 4바이트를 DWORD로 읽는다.
 std::uint32_t Dword(std::span<const std::uint8_t> bytes,std::size_t at) { return Word(bytes,at)|(Word(bytes,at+2)<<16); }
 // 경로 구분자와 대소문자를 묶음 목록의 표기로 맞춘다.
 std::string Key(std::string_view path) {
@@ -43,6 +44,7 @@ std::unique_ptr<EnhancedShape> Decode(std::span<const std::uint8_t> payload,int 
     shape->indices.resize(static_cast<std::size_t>(width)*height);shape->opacity.resize(shape->indices.size());std::size_t at=0;
     const auto next=[&] { if (at>=payload.size()) throw std::runtime_error("향상 그림 자료가 잘렸다");return payload[at++]; }; // 끝을 넘으면 손상이다.
     for (int y=0;y<height;++y) { // 행마다 끝 토큰까지 읽는다.
+        // 한 행의 RLE 토큰을 끝 표시가 나올 때까지 읽어 화소를 푼다.
         for (int x=0;;) {
             const auto token=next();if (token==0) break;
             if (token==1) { x+=next();continue; }
@@ -56,6 +58,7 @@ std::unique_ptr<EnhancedShape> Decode(std::span<const std::uint8_t> payload,int 
 }
 // 한 축의 출력 칸마다 섞을 두 입력 칸과 두 번째 칸의 가중치(0~256)다.
 struct Sample { int first{},second{};std::uint32_t weight{}; };
+// 크기를 바꿀 때 출력 칸마다 섞을 두 입력 칸과 가중치를 계산한다.
 std::vector<Sample> Axis(int source,int target) {
     std::vector<Sample> result(static_cast<std::size_t>(target));
     for (int i=0;i<target;++i) { // 출력 칸 중심의 입력 위치를 256분의 1 단위로 구한다.
@@ -70,11 +73,13 @@ std::vector<std::uint8_t> Dither(const EnhancedPicture& picture,std::span<const 
     std::vector<int> current(static_cast<std::size_t>(width+2)*3),next(current.size()); // 두 행에 남은 차이(16분의 1 단위)이며 양 끝에 한 칸씩 여유를 둔다.
     const auto channel=[](std::uint32_t color,int index) { return static_cast<int>(color>>(index*8)&255U); }; // 채널끼리는 서로 영향을 주지 않는다.
     for (int y=0;y<height;++y) { // 차이는 오른쪽과 다음 행으로만 간다.
+        // 한 행의 화소를 왼쪽부터 돌며 누적 오차를 더해 팔레트 색을 고른다.
         for (int x=0;x<width;++x) {
             const auto cell=static_cast<std::size_t>(y)*width+x,slot=static_cast<std::size_t>(x+1)*3;std::array<int,3> wanted{};
             for (int c=0;c<3;++c) wanted[c]=channel(colors[cell],c)*16+current[slot+c]; // 앞 칸들이 남긴 차이를 더한다.
             int best=INT_MAX;std::uint8_t chosen=used.front();
             for (const auto index:used) { // 쓸 수 있는 번호 중 가장 가까운 색을 고른다.
+                // 후보 색과 원하는 색의 세 채널 제곱 거리를 구해 가장 가까운 번호를 찾는다.
                 int distance=0;for (int c=0;c<3;++c) { const int difference=wanted[c]-channel(palette[index],c)*16;distance+=difference*difference; }
                 if (distance<best) { best=distance;chosen=index; }
             }
@@ -103,6 +108,7 @@ std::span<const std::uint32_t> EnhancedPicture::Scaled(int width,int height) {
     std::vector<std::uint32_t> output(static_cast<std::size_t>(width)*height);const auto columns=Axis(width_,width),rows=Axis(height_,height);
     std::for_each(std::execution::par,rows.begin(),rows.end(),[&](const Sample& row) { // 출력 행끼리는 서로 읽지 않는다.
         const auto y=static_cast<std::size_t>(&row-rows.data());const auto down=row.weight;
+        // 출력 행의 각 화소를 주위 네 입력 화소를 가중 혼합해 만든다.
         for (int x=0;x<width;++x) {
             const auto& [left,right,across]=columns[static_cast<std::size_t>(x)];const auto at=[&](int line,int column) { return colors_[static_cast<std::size_t>(line)*width_+column]; };
             const auto a=at(row.first,left),b=at(row.first,right),c=at(row.second,left),d=at(row.second,right);auto& target=output[y*width+x];
@@ -149,6 +155,7 @@ const EnhancedShape* EnhancedShapes::Find(const IndexedImage& image) {
     return images.emplace(key,std::move(shape)).first->second.get();
 }
 
+// 묶음 폴더, 원본 읽기 장치, GIF 목록, 모양 자료를 받아 향상된 에셋 객체를 만든다.
 EnhancedAssets::EnhancedAssets(std::filesystem::path directory,Source source,std::map<std::string,Gif> gifs,std::unique_ptr<EnhancedShapes> shapes):directory_(std::move(directory)),source_(std::move(source)),gifs_(std::move(gifs)),shapes_(std::move(shapes)) {}
 std::filesystem::path EnhancedAssets::Directory(const std::filesystem::path& gameDirectory) {
     wchar_t* chosen{};std::size_t length{};_wdupenv_s(&chosen,&length,L"NETSTORM_ENHANCED_DIR");const std::unique_ptr<wchar_t,decltype(&std::free)> owned(chosen,&std::free); // 검사용으로 다른 묶음을 지정한다.
@@ -164,6 +171,7 @@ std::shared_ptr<EnhancedAssets> EnhancedAssets::Load(const std::filesystem::path
         const auto manifest=platform::Json::Parse({reinterpret_cast<const char*>(text->data()),text->size()});if (!manifest || !manifest->IsObject()) { reason="묶음 목록 손상";return nullptr; }
         if ((*manifest)["formatVersion"].AsInt()!=1 || (*manifest)["scale"].AsInt()!=kEnhancedScale) { reason="지원하지 않는 묶음 형식이나 배율";return nullptr; }
         std::map<std::string,std::string> sources; // 원천 경로의 해시다.
+        // 목록 파일의 원천 항목을 돌며 경로별 원본 SHA-256을 모은다.
         for (const auto& item:(*manifest)["sources"].Items()) sources.emplace(Key(item["path"].AsString()),item["sha256"].AsString());
         const auto& outputs=(*manifest)["outputs"].Items();std::vector<std::vector<std::uint8_t>> files(outputs.size());std::vector<std::string> problems(outputs.size());
         std::vector<std::size_t> order(outputs.size());std::iota(order.begin(),order.end(),std::size_t{});
@@ -199,6 +207,7 @@ EnhancedPicture* EnhancedAssets::Picture(std::string_view path) {
         const auto palette=source_(gif->palette),file=ReadFile(directory_/gif->output);
         if (palette && file) {
             const GamePalette colors(*palette);std::vector<std::uint32_t> table(256);
+            // 팔레트의 1~254번 색을 BGR 순서의 32비트 값으로 표에 담는다.
             for (int index=1;index<255;++index) { const auto color=colors.Color(static_cast<std::uint8_t>(index));table[index]=color.blue|(std::uint32_t(color.green)<<8)|(std::uint32_t(color.red)<<16); }
             table[255]=0x00ffffffU; // 게임 화면처럼 0번은 검정, 255번은 흰색으로 본다.
             auto image=platform::DecodePngRgba(*file);

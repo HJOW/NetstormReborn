@@ -10,6 +10,7 @@
 #include <string_view>
 
 namespace netstorm::client { // 메타 서비스 객체와 지형 TYPE Outpost를 구별하는 원문 소유자다.
+// CS 포인터 슬롯과 그 할당, 공통 배치 좌표를 Client 수명 동안 소유한다.
 class ClientChallengeGlobals {
 public:
     ClientChallengeGlobals()=default; // 새 Client의 CS/좌표 BSS0만 만들고 실제 객체는 Native 진입 때 확보한다.

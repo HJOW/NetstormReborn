@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeSet;
 
+// 모든 함수의 주소 범위, 호출자, 피호출자를 표로 내보내는 Ghidra 스크립트다.
 public class DumpFunctions extends GhidraScript {
 
     // 한 칸에 적는 주소 목록의 최대 개수 (호출자가 수백 개인 함수의 줄이 지나치게 길어지지 않게 한다)
@@ -64,6 +65,7 @@ public class DumpFunctions extends GhidraScript {
 
                 // 함수 몸체의 주소 범위 목록 ("시작-끝;시작-끝")
                 List<String> ranges = new ArrayList<>();
+                // 함수 본문의 주소 조각을 "시작-끝" 글로 모은다.
                 for (AddressRange r : body) {
                     ranges.add(Long.toHexString(r.getMinAddress().getOffset()) + "-"
                             + Long.toHexString(r.getMaxAddress().getOffset()));
@@ -74,6 +76,7 @@ public class DumpFunctions extends GhidraScript {
                 TreeSet<Long> dataFrom = new TreeSet<>();
                 TreeSet<Long> jumpFrom = new TreeSet<>();
                 ReferenceIterator refs = currentProgram.getReferenceManager().getReferencesTo(f.getEntryPoint());
+                // 함수로 들어오는 참조를 돌며 호출자와 자료 참조를 나눈다.
                 while (refs.hasNext()) {
                     Reference ref = refs.next();
                     RefType t = ref.getReferenceType();
@@ -92,6 +95,7 @@ public class DumpFunctions extends GhidraScript {
                 TreeSet<Long> indirect = new TreeSet<>();
                 boolean hasRet = false;
                 InstructionIterator it = currentProgram.getListing().getInstructions(body, true);
+                // 함수의 명령을 돌며 RET 종류와 피호출 함수를 모은다.
                 while (it.hasNext()) {
                     Instruction ins = it.next();
                     String m = ins.getMnemonicString();

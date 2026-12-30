@@ -16,17 +16,23 @@ import { changePlayerColor } from '../www/core/raw-player-color.js';
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E13)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 새 기술 획득의 원본 관측 행이다.
 const newRows = fixture('new-technology-x86.tsv');
+// 테마 기술 지급의 원본 관측 행이다.
 const themeRows = fixture('theme-technology-x86.tsv');
+// 소유자 색 변경의 원본 관측 행이다.
 const colorRows = fixture('player-color-x86.tsv');
 
 // 원시 바이트(이진 문자열)를 소문자 hex 로 표현하거나 hex 를 이진 문자열로 읽는다('-' 는 빈 문자열). (2026-11-08 WB04-E13)
 const hexOf = (value) => Array.from(value, (char) => char.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+// 16진 문자열을 이진 문자열로 읽으며 '-' 는 빈 문자열이다.
 const bytesOf = (text) => (text === '-' ? '' : text.match(/../g)?.map((pair) => String.fromCharCode(parseInt(pair, 16))).join('') ?? '');
+// 10진 문자열을 부호 없는 32비트 수로 바꾼다.
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
 
 // 원문 경계의 독립 응답만 주고 제품 함수가 순서·조건을 선택하게 하는 기술 획득 장면이다(cpppj Probe). (2026-11-08 WB04-E13)
 class NewTechnologyProbe {
+    // 탐색 결과·설명 글·중단 지점을 받아 장면 상태를 둔다.
     constructor(found, caption, stop) {
         this.found = found; this.caption = caption; this.stop = stop;
         this.parents = 0; this.events = 0; this.trace = []; this.config = new Map();
@@ -35,6 +41,7 @@ class NewTechnologyProbe {
     // 효과보다 먼저 callback 진입을 기록하고 지정한 번째 진입에서 중단한다.
     event(value, Stop) { this.trace.push(value); this.events += 1; if (this.stop && this.events === this.stop) throw new Stop(); }
 
+    // 기술 획득 본체에 연결할 외부 장치 묶음을 만든다.
     hooks(Stop) {
         return {
             technologyParent: () => { const value = [10, 20, 30][this.parents < 3 ? this.parents : 2]; this.parents += 1; this.event(`G,${value}`, Stop); return value; },
@@ -53,8 +60,10 @@ class NewTechnologyProbe {
 
 // 같은 최초 입력과 명시 중단으로 원문에서 동결한 45개 전체 순서/두 Config 결과를 비교한다.
 test('기술 획득: 원본10.78 45행(현재 부모·중복 기술·중단 뒤 두 Config 부분 효과)', { skip: !newRows && '원본 fixture 없음' }, () => {
+    // 선택 free 중단을 시험용 예외로 구별하기 위한 오류 형이다.
     class Stop extends Error {}
     let count = 0;
+    // 새 기술 관측 행마다 새 장치로 재생해 대조한다.
     for (const fields of newRows) {
         assert.equal(fields.length, 8);
         // 각 원문 관측에 새 장치를 제공해 앞 사례의 상태를 섞지 않는다.
@@ -76,6 +85,7 @@ test('기술 획득: 원본10.78 45행(현재 부모·중복 기술·중단 뒤 
 
 // 선택된 저장 장치 누락은 기술 추가까지의 부분 효과를 유지하며 설정/안내 성공으로 바꾸지 않는다.
 test('기술 획득: snapshot 누락은 앞선 효과를 남긴다', () => {
+    // 선택 free 중단을 시험용 예외로 구별하기 위한 오류 형이다.
     class Stop extends Error {}
     const probe = new NewTechnologyProbe(0, 'Sun Cannon', 0);
     const hooks = probe.hooks(Stop);
@@ -87,6 +97,7 @@ test('기술 획득: snapshot 누락은 앞선 효과를 남긴다', () => {
 
 // 입력 타입 개수·기록·존재 여부를 명시하고 외부 반응만 공급하는 테마 기술 장면이다(cpppj ThemeScene). (2026-11-08 WB04-E13)
 class ThemeScene {
+    // 쉼표 입력 6개를 읽어 테마 기술 장면을 만든다.
     constructor(text) {
         const values = text.split(',');
         assert.equal(values.length, 6);
@@ -101,6 +112,7 @@ class ThemeScene {
         this.types = Array.from({ length: 32 }, (_, index) => ThemeScene.typeInput(index, this.input[2]));
         // 명시 하위 존재 여부는 본체의 필터와 무관하게 모든 부모/타입에서 준비한다.
         for (let owner = 50; owner < 53; owner += 1) {
+            // 부모 50..52 의 타입 32개 중 조건에 맞는 곳에 객체를 둔다.
             for (let type = 0; type < 32; type += 1) if (this.input[3] && (owner + type) % 3 === 0) this.contained.set(`${owner},${type}`, 1000 + owner * 32 + type);
         }
     }
@@ -113,6 +125,7 @@ class ThemeScene {
         return { group: index % 4 === 2 ? 10 : index % 3, theme: themes[index % 8] };
     }
 
+    // 추적 기록에 값을 하나 덧붙인다.
     add(value) { this.trace.push(value); }
 
     // 현재 부모를 세 명시 부모 사이에서 한 칸 전진한다.
@@ -127,6 +140,7 @@ class ThemeScene {
         this.countChanged = true;
     }
 
+    // 테마 기술 본체에 연결할 외부 장치 묶음을 만든다.
     hooks() {
         return {
             typeCount: () => { this.add(`N,${this.count}`); return this.count; },
@@ -165,6 +179,7 @@ class ThemeScene {
 test('테마 기술: 원본10.78 1200행(필터·현재 개수/부모 재조회·생성 기록)', { skip: !themeRows && '원본 fixture 없음' }, () => {
     const unique = new Set();
     let count = 0;
+    // 중복 없는 테마 기술 입력을 하나씩 재생한다.
     for (const fields of themeRows) {
         assert.equal(fields.length, 5);
         assert.ok(!unique.has(fields[0]), '고유 입력');
@@ -183,6 +198,7 @@ test('테마 기술: 원본10.78 1200행(필터·현재 개수/부모 재조회�
 
 // 실제 하위 경계를 누락했을 때 아무 동작도 하지 않은 성공으로 숨기지 않는다.
 test('테마 기술: 다섯 경계 모두 필수이다', () => {
+    // 다섯 장치 중 하나라도 없으면 생성자가 TypeError 를 내는지 확인한다.
     for (const name of ['typeCount', 'typeAt', 'currentTechnology', 'findContained', 'createContained']) {
         const hooks = new ThemeScene('0,1,2,0,0,0').hooks();
         delete hooks[name];
@@ -194,6 +210,7 @@ test('테마 기술: 다섯 경계 모두 필수이다', () => {
 test('소유자 색 변경: 원본10.78 216행(색 표 36 BYTE·풀 800 BYTE 창·프레임 요청 순서)', { skip: !colorRows && '원본 fixture 없음' }, () => {
     assert.equal(colorRows[0][0], 'input');
     let count = 0;
+    // 머리글 뒤의 색 변경 관측 행을 하나씩 재생한다.
     for (const row of colorRows.slice(1)) {
         assert.equal(row.length, 4);
         const input = row[0].split(',');
@@ -208,6 +225,7 @@ test('소유자 색 변경: 원본10.78 216행(색 표 36 BYTE·풀 800 BYTE 창
             const sid = pool.allocate(2);
             assert.equal(sid, index);
             const raw = pool.allocated(sid);
+            // 객체 바이트를 색인·위치·layout 값으로 채운다.
             for (let byte = 0; byte < raw.length; byte += 1) raw[byte] = (index * 13 + byte * 29 + layout * 17) & 0xff;
             raw[10] = [94, 95, 82, 96][(index + layout) % 4];
             raw[11] = [0, 1, 2, 4, 128, 34][(index + layout) % 6];

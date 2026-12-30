@@ -8,6 +8,7 @@
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
 using namespace netstorm::test::dudespawn;
+// 이 파일 안에서만 쓰는 도우미다: PlayerReplayScene.
 namespace {
 // 기대 상태는 실행 뒤에만 읽으며 현재 입력에는 독립 fixture의 첫 두 열만 사용한다.
 const auto& PlayerRows() { static const auto rows=LoadFixture(NETSTORM_PLAYER_WORLD_FIXTURE).rows;return rows; }
@@ -57,6 +58,7 @@ struct PlayerReplayScene {
     explicit PlayerReplayScene(const std::vector<std::string>& row):input(Split(row[1],',')),pool(row[0]=="originals" ? OriginalEdition::Patch1078 : OriginalEdition::Cd1072,32768,true),assets(Assets(pool.Edition())),
         display(pool.Edition(),assets.types,assets.shapes,sink,{0,0,65536,{0,0,1024,768}}),unpop(pool,hash,spots,&display),post(pool,assets.types,book),pop(pool,hash,spots,&display,&post),factory(pool,assets.types,false,&unpop),
         owner(pool,assets.types,book,mode),neighbors(pool,hash,spots,assets.types,assets.frames),finder(pool,neighbors,bridge,PlayerFindHooks()),destroy(pool,unpop,assets.types),kernel(pool.Edition()==OriginalEdition::Patch1078 ? kProcessCapacity : kCdProcessCapacity),
+        // 표시·Pop·finder·Kernel 등 실제 모듈을 연결하고 fixture 입력으로 상태를 설정한다.
         host(pool,assets.types,kernel,destroy,clock,[](Sid,std::uint32_t,std::uint32_t,float)->float { MissingPlayerEffect(); }),records(9*(pool.Edition()==OriginalEdition::Patch1078 ? 0xb4U : 0xacU)) {
         CHECK(input.size()==10);state={Number(input[4]),Number(input[2]),Number(input[3]),152,Number(input[5])!=0,Number(input[6])!=0};mode.fort=state.fortMode;mode.battle=!state.fortMode;
         CHECK(assets.types[152].footX==1 && assets.types[152].footY==1 && assets.types[152].maxHitPoints==0 && assets.shapes[152].frameCount==2);
@@ -99,6 +101,7 @@ void ReplayPlayer(std::string_view edition) {
     std::size_t count=0;int failures=0;
     // 기대 출력은 Run 후에만 비교하며 입력 쪽으로 복사하지 않는다.
     for (const auto& row:PlayerRows()) { if (row[0]!=edition) continue;CHECK(row.size()==22);PlayerReplayScene scene(row);const auto output=scene.Run();const auto expected=std::vector<std::string>(row.begin()+2,row.end());CHECK(output==expected);
+        // 기대 출력과 다른 열을 출력하고 실패 행이 5개가 되면 중단한다.
         if (output!=expected) { for (std::size_t index=0;index<output.size();++index) if (output[index]!=expected[index]) std::printf("%s Player 행%zu 열%zu 기대%s / 실제%s\n",row[0].c_str(),count,index,expected[index].c_str(),output[index].c_str());if (++failures>=5) break; }++count;
     }
     CHECK(failures==0 && count==840);
@@ -127,6 +130,7 @@ TEST_CASE(PlayerWorld_SameSurfaceCoreRecordsAndInitialRegular) {
 }
 
 namespace { // 실제9기록/물리 슬롯/공통 부모에 선택 효과만 연결한다.
+// 9개 Player 기록과 현재 물리 슬롯에 선택 효과만 연결하는 검사 장면이다.
 struct PlayerCurrentScene {
     SidPool pool{OriginalEdition::Patch1078,24000,true};std::vector<RiftTypeRecord> types=::netstorm::test::MakeFormTypeInputs(188); // 현재 PATCH 물리 슬롯과 공통 타입 표다.
     SquidPostPopState book;SquidPostPop base{pool,types,book}; // 같은 공통 부모와 실제 중첩 깊이다.

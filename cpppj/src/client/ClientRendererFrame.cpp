@@ -38,12 +38,14 @@
 namespace netstorm::client { // 같은 현재 저장소를 원문 호출 위치에서 다시 조회한다.
 namespace { // Native signed 덧셈과 단정도 저장/clip만 공통 처리한다.
 std::int32_t Add(std::int32_t value,std::uint32_t delta) { return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(value)+delta); } //화면+16/+11의 실제32비트 감김이다.
+// 화면 픽셀 사각형을 카메라 원점 기준의 월드 좌표 사각형으로 바꾼다.
 o::RenderWorldRect WorldRect(ScreenRect rect,const RawCameraViewState& view) {
     constexpr float xScale=0.0625F,yScale=std::bit_cast<float>(0x3dba2e8cU); //보호503b54/504194의 실제1/16·단정도1/11이다.
     const auto x=[&](auto pixel) { return static_cast<float>(static_cast<double>(Add(pixel,16))*xScale+std::bit_cast<float>(view.worldBits[0])); }; //FILD/FMUL/FADD 뒤 FSTP32다.
     const auto y=[&](auto pixel) { return static_cast<float>(static_cast<double>(Add(pixel,11))*yScale+std::bit_cast<float>(view.worldBits[1])); }; //현재 snapshot의 분수 원점을 보존한다.
     return {x(rect.left),y(rect.top),x(rect.right),y(rect.bottom)};
 } //499758 이후의 가시 월드 계산이며 픽셀 원점에서 분수값을 재구성하지 않는다.
+// 월드 사각형의 네 좌표를 각각 지도 경계 안으로 제한해 돌려준다.
 o::RenderWorldRect ClipWorld(o::RenderWorldRect rect,o::RenderWorldRect bounds) {
     const auto clamp=[](float value,float low,float high) { return std::max(low,std::min(value,high)); }; //4970c0의 각 좌표 제한 순서다.
     return {clamp(rect.left,bounds.left,bounds.right),clamp(rect.top,bounds.top,bounds.bottom),clamp(rect.right,bounds.left,bounds.right),clamp(rect.bottom,bounds.top,bounds.bottom)};
@@ -89,7 +91,7 @@ NativeMetaSceneHooks ClientRendererFrame::MetaDevices() {
         auto bytes=raw(number);bytes[12]=static_cast<std::uint8_t>(kind);bytes[13]=static_cast<std::uint8_t>(kind>>8);const auto storage=client_.SurfaceStorage();if (bytes[10]==storage->links.bridgeType) storage->Building().NotifySurface(sid(number));
     }; //004ac220은소유자BYTE가아닌QA WORD와조건부현재다리통지다.
     hooks.display.paintOwner=[this,sid](auto number,auto owner) { client_.SurfaceStorage()->SetAssetOwner(sid(number),owner); }; //공통owner직접호출로좁히지않고동일현재가상owner분배를공유한다.
-    hooks.display.destroy=[this,sid](auto number,auto flags) { auto& session=client_.gameplayGlobals_->RequireSession();const auto runtimePin=client_.gameplayGlobals_->PinCurrentRuntime(session);static_cast<void>(session.World().Destroy(sid(number),flags)); }; //실제 Destroy 파생이 선택된 하위만 현재 전체 Runtime을 호출 끝까지 보유한다. NoWorld 삭제 부모는 별도 잔여다.
+    hooks.display.destroy=[this,sid](auto number,auto flags) { auto& session=client_.gameplayGlobals_->RequireSession();const auto runtimePin=client_.gameplayGlobals_->PinCurrentRuntime(session);static_cast<void>(session.World().Destroy(sid(number),flags)); }; //실제 Destroy 파생이 선택된 하위만 현재 전체 Runtime을 호출 끝까지 보유한다.
     hooks.display.move=[this,sid](auto number,float x,float y,auto flags) { static_cast<void>(client_.SurfaceStorage()->PopAsset(sid(number),x,y,flags)); }; //현재TYPE/SHP·전송/후처리·실제runtime pin은1175의장기Pop부모가선택한다.
     hooks.display.translate=[this](auto text) { const auto encoded=o::EncodeDisplayText(client_.Translate(text));return std::string(encoded.begin(),encoded.end()); }; //안내는실제현재언어와같은글꼴바이트로한번변환한다.
     hooks.display.assertion=[this](auto expression,auto file,auto line) { client_.SurfaceStorage()->AssertDisplay(expression,file,line); };
@@ -307,6 +309,7 @@ void ClientRendererFrame::DrawPathMarker(float x,float y,std::uint32_t color) {
 void ClientRendererFrame::PresentCursorClear() { if (!client_.screen_) throw std::logic_error("커서 갱신의 현재 Screen 미설치");client_.screen_->PresentPaletteClear(); }
 // 실제 현재 Frame 장치가 동일 Screen의 private Native 출력 경계를 소유한다.
 void Client::DrawNativePathMarker(float x,float y,std::uint32_t color) { if (!rendererFrame_) throw std::logic_error("이동 진단 표시의 실제 Renderer owner 미설치");rendererFrame_->DrawPathMarker(x,y,color); } // M7.4(1271).
+// 커서를 지운 화면 영역을 현재 Renderer로 내보내며 Renderer가 없으면 예외를 던진다.
 void Client::PresentNativeCursorClear() { if (!rendererFrame_) throw std::logic_error("커서 갱신의 실제 Renderer owner 미설치");rendererFrame_->PresentCursorClear(); } // M7.4(1271).
 void Client::HighlightDeveloperPoint(float x,float y) { if (!rendererFrame_) throw std::logic_error("개발자 강조의 실제 Renderer owner 미설치");rendererFrame_->HighlightDeveloperPoint(x,y); }
 

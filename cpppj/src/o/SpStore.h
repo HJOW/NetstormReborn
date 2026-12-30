@@ -7,6 +7,7 @@
 #include <span>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GameRandom, ScrambledSpStore 형식이 있다.
 namespace netstorm::o {
 // 원본 FUN_004558c0: 상태 0이면 0x0bad0bad로 바꾼 뒤 상태*0x10003+3의 상위 16비트를 limit로 나눈 나머지를 쓴다.
 // 이 전역 상태(패치 00532710)는 SP 저장소 갱신처럼 게임 로직 밖의 호출에서도 소비된다.
@@ -36,8 +37,11 @@ public:
     ScrambledSpStore(GameRandom& rng,std::function<std::uint32_t()> reseed,std::function<void(std::span<std::uint8_t>)> allocation); // 실제32개 operator_new(36)의 입력을 순서대로 제공한다. 부분 실패를 전체 초기화로 발행하지 않는다.
     // 실제 첫 배열 포인터/외부 추적 상태의 주소를 빌리므로 저장소의 복사/이동을 금지한다.
     ScrambledSpStore(const ScrambledSpStore&)=delete;
+    // 외부가 내부 배열 주소를 빌리므로 복사 대입을 금지한다.
     ScrambledSpStore& operator=(const ScrambledSpStore&)=delete;
+    // 빌려 준 주소가 무효가 되지 않도록 이동 생성을 금지한다.
     ScrambledSpStore(ScrambledSpStore&&)=delete;
+    // 빌려 준 주소가 무효가 되지 않도록 이동 대입을 금지한다.
     ScrambledSpStore& operator=(ScrambledSpStore&&)=delete;
     // 0054d4e0을 이미 소유한 외부 사제 상태를 첫 Initialize 전에 연결한다. 값 복사/프레임 동기화는 하지 않는다.
     void BindTrackingOffset(std::int32_t& tracking);
@@ -55,6 +59,7 @@ public:
     void Rotate();
     // 진단용 비트 위치 기준과 배열 내용이다. 배열 k의 owner번째 DWORD가 pools[k*9+owner]다.
     std::uint32_t Offset() const;
+    // SP 저장소의 비트 배열을 진단용으로 읽기 전용으로 돌려준다.
     const std::array<std::uint32_t,kBits*kOwners>& Pools() const;
     // 실제0040ec50/0040edb0/00491680이 읽는00568af8의 안정 참조다. 값 반환 Offset과 구별한다.
     const std::uint32_t& OffsetCurrent() const;

@@ -7,11 +7,13 @@ import {runMetaLoginStateAsync} from '../src/network/meta-login-state.js';
 
 // 정상 입력은 앞자리 0을 지운 host와 포트(생략 시 기본 포트)로 정규화한다.
 test('유니캐스트 IPv4와 선택 포트를 정규화한다',()=>{
+    // 정상 주소 입력마다 정규화된 host와 port를 확인한다.
     for(const [text,host,port] of [['127.0.0.1:24780','127.0.0.1',24780],['  010.000.001.002\t','10.0.1.2',6800],['223.255.255.255:65535','223.255.255.255',65535]])
         assert.deepEqual(parseMultiplayerServerAddress(text,6800),{host,port});
 });
 // 이름·옥텟 범위·비유니캐스트·포트 범위·빈 값은 거부한다.
 test('잘못된 주소를 거부한다',()=>{
+    // 잘못된 주소 문자열이 모두 예외를 내는지 확인한다.
     for(const text of ['','example.com','1.2.3','1.2.3.4.5','256.1.1.1','0.1.2.3','224.0.0.1','1.2.3.4:0','1.2.3.4:70000','1.2.3.4:','1.2.3.4:+80','1. 2.3.4'])
         assert.throws(()=>parseMultiplayerServerAddress(text,6800),RangeError,text);
     assert.throws(()=>parseMultiplayerServerAddress('10.0.0.1',0),RangeError);
@@ -28,6 +30,7 @@ test('직접 접속 상태의 기한과 안내는 한 번만 동작한다',()=>{
 });
 // 36은 직접 접속이면 서버 접촉 문구를, 아니면 원문 발견 문구를 쓴다.
 test('36 진행 문구는 직접 접속에서만 바뀐다',()=>{
+    // 직접 접속 여부 두 경우의 36번 상태 진행 문구와 접속 순서를 확인한다.
     for(const direct of [true,false]){
         const state={current:new Uint32Array(36),next:new Uint32Array(36),immediate:new Uint32Array(36)},calls=[];state.current[0]=36;
         const d=new DirectMetaServer();d.select({host:'203.0.113.9',port:24780});d.writeFound(state.current,6800);
@@ -37,6 +40,7 @@ test('36 진행 문구는 직접 접속에서만 바뀐다',()=>{
 });
 // 20 문구와 26 실패 다음 State는 직접 접속에서만 바뀐다.
 test('20·26 실패는 직접 접속에서 주소 안내와 20 복귀를 쓴다',async()=>{
+    // 직접 접속 여부에 따른 20·26 실패 안내와 다음 State를 확인한다.
     for(const direct of [true,false]){
         const fail={current:new Uint32Array(36),next:new Uint32Array(36)},calls=[];fail.current[0]=20;
         await runMetaLoginStateAsync(fail,20,{direct:()=>direct,progress:(text)=>calls.push(text)},()=>{});

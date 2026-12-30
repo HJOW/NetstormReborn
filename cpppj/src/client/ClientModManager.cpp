@@ -91,13 +91,17 @@ std::pair<std::string, std::string> Request(std::string_view target) {
 }
 } // namespace
 
+// 10.78이고 사용자 폴더가 있으며 모드가 강제로 꺼지지 않아 모드 관리가 가능한지 돌려준다.
 bool ModManagementAllowed(const Client& client) { return client.Edition() == o::OriginalEdition::Patch1078 && client.UserData() && !client.ModsForcedOff() && !FixedClientTimeEnabled(); }
+// 지정한 언어의 모드 관리 메뉴 제목을 돌려준다.
 std::string ModManagementLabel(std::uint32_t language) { return std::string(Text(language).title); }
+// 모드 실행 자료가 없을 때 보여 줄 언어별 안내 창 본문을 만든다.
 std::string ModManagementUnavailableBody(std::uint32_t language) {
     const auto text=Text(language); // 원문 오류 상세는 로그에 남기고 사용자에게 설치 자료 복구를 안내한다.
     const auto message=language==7 ? "모드 실행 자료가 없습니다. 배포 파일을 다시 압축 해제해 주세요." : language==5 ? "Modの実行ファイルがありません。配布ファイルを展開し直してください。" : language==3 ? "Mod-Dateien fehlen. Bitte das Spielarchiv erneut entpacken." : language==2 ? "Fichiers de mods manquants. Extrayez à nouveau l’archive du jeu." : language==4 ? "Faltan archivos de mods. Extraiga de nuevo el archivo del juego." : "Mod runtime assets are missing. Extract the game archive again.";
     return "<h2>"+std::string(text.title)+"</h2>\n<p>"+Literal(message)+"\n$Button="+std::string(text.close)+",Tell,Blank\n";
 }
+// 설정 초기화 때 모드 자료도 지워진다는 언어별 안내 문장을 돌려준다.
 std::string ModResetNotice(std::uint32_t language) {
     switch (language) {
     case 7: return "설치한 모드 원문과 활성 설정, 모드 오류 기록도 삭제합니다.";
@@ -108,7 +112,9 @@ std::string ModResetNotice(std::uint32_t language) {
     default: return "Installed mod sources, enable settings and mod errors will also be deleted.";
     }
 }
+// 메뉴 대상 문자열이 모드 관리 화면을 가리키는지 돌려준다.
 bool IsModManagementTarget(std::string_view target) { return target == "Patch1101.Mods" || target.starts_with("Patch1101.Mods("); }
+// 실행 파일 옆(개발 빌드는 소스 트리)에서 모드 API와 구문 분석기 원문을 읽어 온다.
 ClientModSources LoadClientModSources() {
     const auto directory = platform::CurrentExecutableFile().parent_path(); auto assets = directory / "modding" / "v0"; auto parser = assets / "acorn.mjs";
     if (!std::filesystem::exists(assets / "mod-api.js")) {
@@ -122,6 +128,7 @@ ClientModSources LoadClientModSources() {
     ClientModSources sources; sources.validation = {ReadTrusted(assets / "mod-api.js"), ReadTrusted(assets / "mod-package.js"), ReadTrusted(parser)};
     sources.runtime = {sources.validation.api, ReadTrusted(assets / "mod-math.js")}; return sources;
 }
+// 파일 선택 창으로 설치할 모드 파일을 고르게 하며 그동안 게임을 일시정지한다.
 std::optional<std::filesystem::path> PickClientModFile(Client& client) {
     struct Pause { Client& client; explicit Pause(Client& value) : client(value) { client.PushGamePause(); } ~Pause() { client.PopGamePause(); } }; // OS 선택 대기 시간을 게임 시계에서 제외한다.
     Pause pause(client); std::vector<wchar_t> filename(32768); OPENFILENAMEW dialog{}; // 긴 한글 파일 이름도 선택할 수 있는 값 버퍼다.

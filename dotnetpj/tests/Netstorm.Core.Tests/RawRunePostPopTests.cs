@@ -27,6 +27,7 @@ public sealed class RawRunePostPopTests
         /// <summary>같은 풀에 Rune166을 배치한다.</summary>
         internal Scene()
         {
+            // SID 5~53을 차례로 할당한다.
             for (int sid = 5; sid <= 53; sid++) Assert.Equal(sid, Pool.Allocate(SidAllocation.Client));
             Base = new RawPostPop(Pool, Types, new RawPostPopState { Suppressed = true });
             Body = new RawRunePostPop(Pool, Hash, Types, State, Base, new());
@@ -177,6 +178,7 @@ public sealed class RawRunePostPopTests
     public void MatchesAllNativeRunePostPopRows()
     {
         int rows = 0;
+        // 관측 행마다 입력을 복원해 룬 배치 후처리를 대조한다.
         foreach (string[] row in FixtureRows("runepostpop-x86.tsv"))
         {
             Assert.Equal(7, row.Length); uint[] input = row[1].Split(',').Select(N).ToArray(); Assert.Equal(8, input.Length);
@@ -185,9 +187,12 @@ public sealed class RawRunePostPopTests
             var pool = new RawSidPool(24000, false, edition: patch ? OriginalEdition.Patch1078 : OriginalEdition.Cd1072);
             int count = patch ? 188 : 171;
             OriginalTypeRecord[] types = Enumerable.Range(0, count).Select(_ => new OriginalTypeRecord()).ToArray();
+            // SID 5~8을 차례로 할당한다.
             for (uint number = 5; number <= 8; number++) Assert.Equal((int)number, pool.Allocate(SidAllocation.Client));
+            // 할당한 슬롯의 내용을 0으로 비운다.
             for (int clear = 5; clear <= 8; clear++) pool.RawSlot(clear).Clear();
             var hash = new RawSquidHash(); var state = new RunePostPopState(); var effects = new List<string>();
+            // 타입, 좌표, 상태를 가진 객체를 만들어 배치한다.
             void Place(int sid, uint type, float x, float y, uint currentExtra, uint rawState, int foot)
             {
                 Span<byte> raw = pool.RawSlot(sid); raw.Clear(); BinaryPrimitives.WriteUInt32LittleEndian(raw, 0x11010000);
@@ -199,7 +204,7 @@ public sealed class RawRunePostPopTests
             Place(8, 166, 40.75F, 41.25F, extra == 0 ? 0u : extra == 1 ? 1u : 8u, 0, 1);
             if (profile != 0) Place(6, 165, profile == 7 ? 80.75F : profile == 6 ? 42.75F : 40.75F, profile == 7 ? 81.25F : profile == 6 ? 43.25F : 41.25F, profile == 3 ? 8u : profile == 5 ? 1u : 0u, profile == 4 ? 2u : 0u, profile == 6 ? 3 : 1);
             if (profile != 8) Place(7, 164, profile == 9 ? 80.75F : 40.75F, profile == 9 ? 81.25F : 41.25F, 0, 0, 1);
-            // 공통 후처리 몸체는 거의 모든 표 항목을 읽으므로 패치 188표로 묶는다. 실제 CD 171표 대조는 후속에서 잇는다.
+            // 공통 후처리 몸체는 거의 모든 표 항목을 읽으므로 패치 188표로 묶는다.
             var base188 = Enumerable.Range(0, 188).Select(_ => new OriginalTypeRecord()).ToArray();
             var book = new RawPostPopState(); var native = new RawPostPop(pool, base188, book);
             var body = new RawRunePostPop(pool, hash, types, state, native, new RunePostPopHooks
@@ -222,6 +227,7 @@ public sealed class RawRunePostPopTests
             Assert.Equal(row[4], string.Join(';', effects));
             Assert.Equal(row[6] != "0", state.SuppressDuration);
             string[] images = row[5].Split(';'); Assert.Equal(3, images.Length);
+            // 결과 슬롯 6~8의 바이트를 대조한다.
             foreach (ushort number in new ushort[] { 6, 7, 8 })
             {
                 string image = Convert.ToHexString(pool.Slot(number)).ToLowerInvariant();

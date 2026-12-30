@@ -3,6 +3,7 @@
 #include "o/SquidOwner.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPlayerDamageNotice 형식이 있다.
 namespace netstorm::o {
 // 원본 AI 주소는 호스트 포인터가 아닌 opaque32 식별자로 실제 AI 몸체에 전달한다.
 using PlayerAiDamage=std::function<void(std::uint32_t,Sid,Sid)>;

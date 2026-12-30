@@ -3,6 +3,7 @@
 #include "o/RawBurningSources.h"
 #include "o/SquidDisplay.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BurningFrameFields, BurningFrameState, BurningFrameHooks 등 형식이 있다.
 namespace netstorm::o {
 // 생성자가 초기화하지 않는 두 float는 프레임 helper가 처음 쓸 때만 갱신한다.
 struct BurningFrameFields {

@@ -3,7 +3,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FieryTailVisualProcess, FieryTailVisualSystem 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kClientKill.
 namespace {
 // client Form의 실제 로컬 삭제 권한이다.
 constexpr std::uint32_t kClientKill=0x10;

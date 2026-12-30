@@ -53,6 +53,7 @@ function queryOnlyCarrierHooks() {
 
 // 매 행 새 입력을 만들되 제품 모듈과 현재 타입 참조는 같은 인스턴스로 유지하는 장면이다. (2026-11-08 WB04-E68)
 class ParticipationScene {
+    // 자산 정기 처리 시험에 쓰는 풀·해시·타입·프레임 표를 준비한다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.hash = new SquidHash();

@@ -27,6 +27,7 @@ function snapshot(directory) {
     // 제품의 OS 열거는 바꾸지 않고 진단 사본만 정렬한다.
     function visit(current) {
         if (!fs.existsSync(current)) return;
+        // 폴더를 재귀로 돌며 파일의 상대 경로, 크기, 해시를 모은다.
         for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
             const file = path.join(current, entry.name);
             if (entry.isDirectory()) visit(file);
@@ -38,6 +39,7 @@ function snapshot(directory) {
 // 디렉터리를 이동하기 전에 두 실제 절대 경로가 이번 출력 폴더 안에 있는지 확인한다.
 function moveBaseline(name) {
     const source = path.resolve(dataRoot, name), destination = path.resolve(output, 'Baseline', name);
+    // 옮길 원본과 대상이 결과 폴더 안에 있는지 확인한다.
     for (const file of [source, destination]) { const relative = path.relative(output, file); assert.ok(relative && relative !== '..' && !relative.startsWith('..' + path.sep) && !path.isAbsolute(relative)); }
     fs.mkdirSync(path.dirname(destination), { recursive: true }); fs.renameSync(source, destination);
 }
@@ -87,12 +89,15 @@ async function observe(label) {
 const protectedBefore = { originals: snapshot(path.join(repository, 'originals')), cd: snapshot(path.join(repository, 'originalCD')), fixtures: snapshot(path.join(repository, 'cpppj/tests/fixtures')), agents: fs.readFileSync(path.join(repository, 'AGENTS.md'), 'utf8') };
 try {
     await launch();
+    // 목록 요청에 쓸 임무 포함 여부, 사용자 이름, 손상 표시 서식을 게임에서 읽는다.
     const request = await page.evaluate(() => { const app = window.netstorm; return { includeMissions: Number(app._gameData.get('mayEditMissions') ?? 0) !== 0, userName: String(app._gameData.get('handle') ?? ''), corruptFormat: app._resources.translate('%s (~rCORRUPT~.)') }; });
     // 실제 표시 본문도 번역된 두 줄을 유지해야 한다. 원시 LF가 HTML 공백으로 접히는 회귀를 잡는다.
     const message = await page.evaluate(() => window.netstorm._resources.translate('Loading') + '\n' + window.netstorm._resources.translate('Please Wait'));
     // 이전 코드가 같은 절대 source/work identity에서 만든 원본 결과를 별도로 보관한다.
     const baseline = new EditorCatalogDevice({ sourceRoot, workRoot: path.join(dataRoot, 'CustomMaps'), metadataRoot: path.join(dataRoot, 'Editor') });
+    // 같은 조건에서 만든 기준 목록 결과를 담는다.
     let expected; try { expected = baseline.list(request); } finally { baseline.dispose(); }
+    // 기준 생성 뒤의 맵 파일 스냅숏과 장부 바이트를 보관한다.
     const expectedFiles = snapshot(path.join(dataRoot, 'CustomMaps')), expectedLedger = fs.readFileSync(path.join(dataRoot, 'Editor/electron-catalog-v1.json'));
     moveBaseline('CustomMaps'); moveBaseline('Editor');
     if (injectError) await application.evaluate(() => {
@@ -107,16 +112,21 @@ try {
         await page.waitForFunction(() => window.netstormImportFrames.at(-1)?.percent === 100 && !window.netstorm._menuLoadingWindow);
         assert.ok(report.consoleErrors.some((text) => text.includes('의도한 이관 장부 쓰기 실패'))); report.expectedFailure = true;
     } else {
+        // 첫 진입의 목록 행이 기준과 같은지 확인한다.
         const first = await observe('first'); assert.deepEqual(first.rows, expected.rows);
         assert.ok(first.frames[0].text.includes(message + ' (0%)'), '실제 두 줄 안내 본문');
         assert.equal(first.frames[0].percent, 0); assert.equal(first.frames.at(-1).percent, 100);
         assert.equal(new Set(first.frames.map((frame) => frame.frame)).size, 1); assert.ok(first.frames.every((frame) => frame.buttons === 0));
+        // 복사할 파일 수와 기대하는 진행률 목록의 시작값이다.
         const copyCount = expectedFiles.length, expectedProgress = [0];
+        // 4개 파일마다 한 번씩 표시될 진행률을 만든다.
         for (let completed = 4; completed < copyCount; completed += 4) expectedProgress.push(Math.floor(completed * 100 / copyCount));
         expectedProgress.push(100); assert.deepEqual(first.frames.map((frame) => frame.percent), expectedProgress);
         await clickLabel(language === 'korean' ? '취소' : 'Cancel'); await clickEdit();
+        // 같은 앱에서 다시 들어간 목록과 진행 표시 횟수를 확인한다.
         const second = await observe('second'); assert.deepEqual(second.rows, expected.rows); assert.equal(second.frames.length, first.frames.length);
         await application.close(); application = null; await launch(); await clickEdit();
+        // 재시작 뒤에는 복사 진행 표시 없이 같은 목록이 나오는지 확인한다.
         const restart = await observe('restart'); assert.deepEqual(restart.rows, expected.rows); assert.equal(restart.frames.length, 0);
         assert.deepEqual(snapshot(path.join(dataRoot, 'CustomMaps')), expectedFiles); assert.deepEqual(fs.readFileSync(path.join(dataRoot, 'Editor/electron-catalog-v1.json')), expectedLedger);
         assert.deepEqual(report.consoleErrors, []);

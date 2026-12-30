@@ -31,6 +31,7 @@ const decode = (text) => Uint8Array.from(text.match(/../g) ?? [], (pair) => pars
 // 지정 DWORD/QWORD 를 원문 little endian 으로 끝에 붙인다(지정 폭만 저장해 signed 상위 확장을 막는다). (2026-11-09 WB04-E186)
 function append(bytes, value, width = 4) {
     let remaining = BigInt.asUintN(64, BigInt(value));
+    // 값의 하위 바이트부터 width 바이트를 배열에 붙인다.
     for (let index = 0; index < width; index += 1) {
         bytes.push(Number(remaining & 0xffn));
         remaining >>= 8n;
@@ -43,6 +44,7 @@ const floatBits = (value) => {
     view.setFloat32(0, value, true);
     return view.getUint32(0, true);
 };
+// double 값의 64비트 패턴을 BigInt로 돌려준다.
 const doubleBits = (value) => {
     const view = new DataView(new ArrayBuffer(8));
     view.setFloat64(0, value, true);
@@ -55,6 +57,7 @@ function fieldBytes(fields, allocated) {
     const reg = fields.registration;
     append(bytes, reg.form >>> 0);
     append(bytes, reg.parent >>> 0);
+    // 등록 영역의 네 좌표를 float 비트로 바꿔 차례로 붙인다.
     for (const value of [reg.left, reg.top, reg.right, reg.bottom]) append(bytes, floatBits(value));
     append(bytes, reg.slot >>> 0);
     append(bytes, reg.zOrder >>> 0);
@@ -79,6 +82,7 @@ const slotsOf = (registry) => (registry.slots.length ? registry.slots.join(',') 
 // 두 바이트 배열의 첫 불일치 위치를 입력 번호와 함께 보고한다. (2026-11-09 WB04-E186)
 function compare(actual, expected, row, field) {
     assert.equal(actual.length, expected.length, `빔 수명 행 ${row} ${field} 폭`);
+    // 바이트를 하나씩 비교해 빔 수명의 다른 위치를 알린다.
     for (let index = 0; index < actual.length; index += 1) assert.equal(actual[index], expected[index], `빔 수명 행 ${row} ${field} 바이트 ${index}`);
 }
 
@@ -188,6 +192,7 @@ test('번개 수명: 기본 027f 55입력의 생성·공유 색 표·경로/입�
 
 test('번개 wrapper: dead/void 표적은 raw 주소 SID 로 구별하고 생존 표적만 생성하며 화면 카메라는 32비트로 감긴다', () => {
     const pool = new SidPool(24000, { server: false });
+    // 표적 검사에 쓸 52번까지의 슬롯을 할당한다.
     for (let sid = 5; sid <= 52; sid += 1) pool.allocate(2);
     pool.allocated(51)[11] = 2;
     pool.allocated(52)[11] = 0;
@@ -207,6 +212,7 @@ test('번개 wrapper: dead/void 표적은 raw 주소 SID 로 구별하고 생존
 
 test('번개 직접 좌표 생성: life 가 0 일 때만 경로 기본 수명을 보존하고 생성자는 경계/다른 풀을 거부한다', () => {
     const pool = new SidPool(24000, { server: false });
+    // 직접 좌표 생성 검사에 쓸 50번까지의 슬롯을 할당한다.
     for (let sid = 5; sid <= 50; sid += 1) pool.allocate(2);
     pool.allocated(50).fill(0);
     pool.allocated(50)[6] = 1;

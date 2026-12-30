@@ -9,6 +9,7 @@ using Netstorm.Core.Original;
 // 이름과 응답 형식은 docs/mcp-dialog-play-contract-20261229.md이며 cpppj CP1591이 기준이다. (2026-12-29 DN 2.502 DN-MCP-05~07에서 추가)
 namespace Netstorm.Client.Host;
 
+/// <summary>게임 창을 담당하는 부분 클래스다.</summary>
 public sealed partial class ClientHostGame
 {
     /// <summary>마지막으로 연 지식 화면의 카드 토큰이다. 살아 있는 카드가 있으면 지식 화면이 열려 있다.</summary>
@@ -100,6 +101,7 @@ public sealed partial class ClientHostGame
             {
                 uint command = stone.Command, parameter = 0; string label = McpText(stone.Label);
                 // 부모 HTML 창이 가진 실제 명령을 쓴다.
+                // HTML 창의 컨트롤에서 이 단추를 찾아 실제 명령과 인수를 가져온다.
                 if (html is not null) for (int row = 0; row < html.ControlCount && row < html.Controls.Length; row++) if (html.Controls[row].Child == token) { command = html.Controls[row].Command; parameter = html.Controls[row].Parameter; }
                 string key = html is not null ? McpKey(command, parameter)
                     : help is not null ? (token == help.BackButton ? "back" : token == help.LearnButton ? (help.LearnType != 0 ? "sacrifice" : "ok") : token == help.CancelButton ? "cancel" : "")
@@ -110,10 +112,13 @@ public sealed partial class ClientHostGame
             if (current is MenuGumpNode) McpMenuItems(tree, token, buttons);
             uint buffer = current is ScrollingTextGumpNode body ? body.Buffer : 0;
             // 메뉴의 제목은 본문이 아니므로 뺀다.
+            // 창 본문의 줄을 하나씩 글자 목록에 옮긴다.
             if (buffer != 0 && tree.Node(current.Parent) is not MenuGumpNode) foreach (uint head in _htmlText!.Buffers.Binding(buffer).State.HardLines) lines.Add(McpFragments(head).TrimEnd());
             if (current is TextGumpNode { Head: not 0 } caption && tree.Node(current.Parent) is not MenuGumpNode) { ScreenPoint at = tree.Collection.Position(token); captions.Add((at.Y, at.X, McpFragments(caption.Head).TrimEnd())); } // 이름 입력 창과 접속 창의 한 줄 글자다.
             if (current is TextEntryGumpNode) inputs.Add(McpPoint(new JsonObject(), tree.Collection.Bounds(token)));
+            // 노드의 자식들을 연결 순서대로 모은다.
             var children = new List<uint>(); for (uint child = current.Child; child != 0; child = tree.Node(child)!.Next) children.Add(child);
+            // 먼저 연결된 자식부터 처리되도록 거꾸로 스택에 넣는다.
             for (int index = children.Count - 1; index >= 0; index--) pending.Push(children[index]);
         }
         lines.InsertRange(0, captions.Order().Select(caption => caption.Text)); // 한 줄 글자는 만든 순서가 거꾸로라서 화면 위에서 아래로 놓는다.
@@ -237,8 +242,11 @@ public sealed partial class ClientHostGame
     private JsonArray McpObjects(HostSession session, JsonObject arguments, Dictionary<string, string> cache, ScreenRect view, out bool truncated)
     {
         var output = new JsonArray(); truncated = false; var types = _surfaceGlobals.Storage.Types; uint local = session.MissionPlayer.BattleOwner, bridge = _surfaceGlobals.Storage.Links.BridgeType; bool paused = _clientClock.Clock.IsPaused();
+        // 인수에서 문자열 값을 읽으며 없으면 빈 문자열이다.
         string Word(string name) => arguments[name] is JsonValue value && value.TryGetValue(out string? text) ? text : "";
+        // 인수에서 참·거짓 값을 읽으며 없으면 거짓이다.
         bool Flag(string name) => arguments[name] is JsonValue value && value.TryGetValue(out bool flag) && flag;
+        // area 인수의 경계 값을 읽으며 없으면 fallback을 쓴다.
         double Edge(string name, double fallback) => arguments["area"]?[name] is JsonValue value && double.TryParse(value.ToJsonString(), System.Globalization.CultureInfo.InvariantCulture, out double number) ? number : fallback;
         long wantedOwner = Automation.McpProtocol.Number(arguments["owner"], -1); string wantedType = Word("type"), wantedRelation = Word("relation"); bool terrain = Flag("terrain"), visibleOnly = Flag("on_screen");
         int limit = (int)Math.Clamp(Automation.McpProtocol.Number(arguments["limit"], 200), 1, 1000); double left = Edge("left", 0), top = Edge("top", 0), right = Edge("right", 256), bottom = Edge("bottom", 256);

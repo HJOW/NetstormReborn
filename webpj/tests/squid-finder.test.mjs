@@ -23,7 +23,9 @@ function readRows(file) {
     return fs.readFileSync(file, 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && line[0] !== '#').map((line) => line.split('\t'));
 }
 
+// 공간 해시의 원본 관측 행이다.
 const hashRows = readRows(HASH_FIXTURE);
+// 사각형 탐색기의 원본 관측 행이다.
 const finderRows = readRows(FINDER_FIXTURE);
 
 // x86 에 넣은 단정도 비트를 JS 수로 되돌린다. (2026-11-05 WB04-B)
@@ -111,6 +113,7 @@ test('SquidHash: 단계 독립·초기화와 범위 밖 거부', () => {
     assert.equal(hash.cell(0, 0, 0), 1);
     hash.reset();
     assert.equal(hash.selected, 3);
+    // 초기화 뒤 네 단계의 해시 머리가 모두 0 인지 확인한다.
     for (let level = 0; level < 4; level += 1) assert.ok(hash.entries(level).every((value) => value === 0));
     // 정수 절삭: 20.25 는 20, 단계2 는 4칸씩.
     assert.equal(SquidHash.bucketIndex(0, 20.25, 20.25), 20 * 256 + 20);
@@ -282,6 +285,7 @@ test('RawSquidFinder: 풀·해시를 바꾸지 않고 0 좌표 후보를 건너�
     for (let sid = finder.begin({ left: 20, top: 21, right: 20, bottom: 21 }); sid !== 0; sid = finder.next()) found.push(sid);
     assert.ok(found.includes(50) && found.length >= 2, found.join(','));
     assert.deepEqual(scene.pool.bytes(), before);
+    // 탐색 뒤 해시 머리가 바뀌지 않았는지 단계별로 확인한다.
     for (let level = 0; level < 4; level += 1) assert.deepEqual(scene.hash.entries(level), heads[level]);
     // 상태 사본을 바꿔도 탐색기는 그대로다.
     const state = finder.state;

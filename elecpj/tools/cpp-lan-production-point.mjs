@@ -11,6 +11,7 @@ export function findCppLanProductionPoint(root, pool, image, type) {
         const raw = pool.slot(node.content); if ((raw[18] | (raw[19] << 8)) !== type) continue;
         const bounds = root.collection().bounds(token), width = bounds.right - bounds.left, height = bounds.bottom - bounds.top;
         const hit = (x, y) => { // 같은 자식 이미지의 불투명 화소만 검사한다.
+            // 자식 Gump 가운데 이미지 노드의 불투명 화소에 좌표가 닿는지 확인한다.
             for (let child = node.child; child; child = root.node(child).next) if (root.node(child) instanceof ImageGumpNode && image.hit(child, x, y)) return true;
             return false;
         };

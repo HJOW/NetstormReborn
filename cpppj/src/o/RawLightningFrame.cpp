@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawLightningFrame 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Ftol, Float, Include 등.
 namespace {
 // 실제 타이머 최대 조각/시간 배율과 공통 난수의 간격이다.
 constexpr double kMaximumStep=.5*.1,kDeltaScale=10,kRandomUnit=1.0/65536.0;

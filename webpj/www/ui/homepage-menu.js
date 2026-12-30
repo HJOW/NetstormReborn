@@ -38,6 +38,7 @@ function copyItems(items, where, depth = 1) {
 }
 // 문구가 문자열이나 { 언어: 문구 } 인지 확인하고 사본을 만든다. (2026-12-30 WB04-E3073: addButton 에서 분리)
 function checkLabel(label, where) { if (typeof label !== 'string' && (label === null || typeof label !== 'object')) throw new TypeError(`${where}: label 은 문자열이나 { 언어: 문구 } 여야 합니다.`); }
+// 문구가 문자열이면 그대로, 언어별 객체면 얕은 사본을 돌려준다.
 function copyLabel(label) { return typeof label === 'string' ? label : { ...label }; }
 
 // 클릭을 바꿀 수 있는 원본 버튼 이름들이다. 판본에 따라 보이지 않는 버튼도 이름은 받는다. (2026-12-30 WB04-E3071)
@@ -58,6 +59,7 @@ export class HomepageMenu {
     // homepage.js 에 넘기는 기능 묶음이다. 앱 내부는 노출하지 않는다.
     #menu;
 
+    // 버튼 목록·언어 조회·변경 알림을 받아 homepage.js에 줄 메뉴 객체를 만든다.
     constructor({ source, language, changed = () => {} }) {
         if (typeof source !== 'function' || typeof language !== 'function' || typeof changed !== 'function') throw new TypeError('homepage.js 연결에 필요한 함수가 없습니다.');
         this.#source = source; this.#language = language; this.#changed = changed;

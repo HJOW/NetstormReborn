@@ -7,7 +7,7 @@ namespace Netstorm.Client;
 // 같은 Client 수명의 실제 재생 객체와 재생 관문 공유다. 2026-12-02 H-1f1b21d에서 추가됐다.
 public sealed partial class ClientConstructionGlobals
 {
-    /// <summary>현재 재생 위치다. 파일 판독 엔진은 후속 단위에서 잇는다. 2026-12-02 H-1f1b21d에서 추가됐다.</summary>
+    /// <summary>현재 재생 위치다. 2026-12-02 H-1f1b21d에서 추가됐다.</summary>
     public BuildReplayState ReplayState { get; } = new();
 
     /// <summary>실제 재생 객체 수명이다. 파일 엔진이 로드 뒤에 켠다. 2026-12-02 H-1f1b21d에서 추가됐다.</summary>

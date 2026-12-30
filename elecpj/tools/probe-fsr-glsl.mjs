@@ -13,11 +13,15 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), r
 const { chromium, _electron: electron } = require('playwright'), output = path.resolve(process.argv[2] || path.join(root, 'out', 'fsr-glsl-' + Date.now())), mode = process.argv[3] || 'chromium';
 if (!['chromium', 'electron'].includes(mode)) throw new Error('지원하지 않는 FSR 검사 환경입니다.');
 if (fs.existsSync(output)) throw new Error('새 FSR 조사 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// AMD FSR 1.0 헤더 두 파일의 내용을 읽는다.
 const files = ['ffx_a.h', 'ffx_fsr1.h'], headers = files.map(name => fs.readFileSync(path.join(root, '..', 'cpppj', 'third_party', 'fsr1', name), 'utf8'));
+// 헤더 해시와 컴파일 결과를 담는 보고서와 브라우저·앱 참조다.
 const report = { output, mode, errors: [], external: [], sources: files.map((name, index) => ({ name, sha256: crypto.createHash('sha256').update(headers[index]).digest('hex') })), result: null }; let browser, application;
 try {
+    // Electron 창 또는 브라우저 가운데 픽셀 비교에 쓸 페이지이다.
     let page;
     if (mode === 'electron') {
+        // Electron 모드에서 실행 파일과 옵션 저장소, 격리된 사용자 폴더를 준비한다.
         const electronRequire = createRequire(path.join(root, 'package.json')), executablePath = electronRequire('electron'), { OptionsFileStore } = electronRequire('./main/options-file-store.js'), user = path.join(output, 'UserData');
         new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
         application = await electron.launch({ executablePath, args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 }); page = await application.firstWindow();

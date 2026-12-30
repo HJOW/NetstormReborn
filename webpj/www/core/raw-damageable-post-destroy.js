@@ -61,6 +61,7 @@ const AREA_BIAS = Math.fround(0.99999);
 // signed64 CRT 절삭의 표현 범위(±2^63)이다. (2026-11-10 WB04-E253)
 const CRT_LIMIT = 9223372036854775808;
 
+// 삭제 후처리에 반드시 연결해야 하는 훅 이름 목록이다.
 const REQUIRED_HOOKS = Object.freeze(['dropDude', 'dropIsland', 'regular', 'hasBridgeFall', 'notifySurface', 'displayUpdate', 'destroy', 'base']);
 
 // 정렬되지 않은 raw 리틀엔디언 값을 읽는다(부호 없음). (2026-11-10 WB04-E253)
@@ -79,6 +80,7 @@ function write(raw, offset, value, width) {
 
 // raw 좌표 float 를 비트 그대로 읽는다. (2026-11-10 WB04-E253)
 const floatView = new DataView(new ArrayBuffer(4));
+// raw 의 offset 위치 좌표 float 를 비트 그대로 읽는다.
 function coordinate(raw, offset) {
     floatView.setUint32(0, read(raw, offset), true);
     return floatView.getFloat32(0, true);
@@ -162,6 +164,7 @@ export class DamageablePostDestroyState {
     get currentDamageEvent() { return (this.#event ? this.#event.value : this.damageEvent) >>> 0; }
 }
 
+// Damageable 삭제 후처리의 드롭·섬 정리·다리 약화를 수행하는 클래스이다.
 export class RawDamageablePostDestroy {
     // 단일 SID 풀, 일반 finder 의 해시, TYPE 표, 프레임 코드 표, HP 몸체, 발자국 중심 몸체, 현재 전역, 하위 효과이다.
     #pool;

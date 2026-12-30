@@ -28,6 +28,7 @@ VTABLE=HEAP+0x18000  # 실제 가상 CALL이 읽는 명시 표다.
 ROBUST=HEAP+0x19000  # 명시 가상60 경계 주소다.
 LEVEL=HEAP+0x19010  # 명시 가상80 경계 주소다.
 RETURN=HEAP+0x1F000  # 최상위 RET의 격리 종료점이다.
+# 명시 스택에서 함수를 직접 호출할 때의 초기 ESP 주소이다.
 STACK=0x2100000  # 독립 cdecl 진입 ESP다.
 POOL_GLOBAL=0x5C8464  # 본체가 다시 읽는 원본 Pool 기준 포인터다.
 LIMIT_GLOBAL=0x5C847C  # 청크가 후보마다 읽는 현재 Pool 개수다.

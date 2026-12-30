@@ -6,6 +6,7 @@
 #include <span>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortTerritoryWriteHooks, FortTerritoryRecoverHooks 형식이 있다.
 namespace netstorm::o {
 // 전체20개×6BYTE Territory를고정길이로빌려원본120BYTE읽기/쓰기를보존한다.
 using FortTerritoryRecords=std::span<const std::uint8_t,120>;

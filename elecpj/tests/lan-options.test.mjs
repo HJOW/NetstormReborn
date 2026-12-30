@@ -7,6 +7,7 @@ import { createNetworkClientExtensions } from '../src/platform/network-client.js
 
 // 코덱의 인코더에 의존하지 않는 고정 XOR 입력이다. (2026-12-22 EL-9-40)
 const nativeBytes = (text) => { const key = Buffer.from('mydoghasfleas'); return Uint8Array.from(Buffer.from(text, 'utf8'), (byte, index) => byte ^ key[index % key.length]); };
+// options.cfg 바이트를 코덱으로 읽어 netstorm.lan 항목의 값 객체를 돌려준다.
 const read = (bytes) => JSON.parse(codec.readOptions(bytes, 'netstorm.lan')).values;
 
 test('LAN 키를 읽고 범위 밖 포트와 빈 주소는 뺀다', () => {

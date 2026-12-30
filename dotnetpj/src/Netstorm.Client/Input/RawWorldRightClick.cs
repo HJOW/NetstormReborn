@@ -44,7 +44,7 @@ public static class RawWorldRightClick
     /// <param name="input">공통 GUI와 활성 커서가 소비하지 않은 현재 입력이다.</param>
     /// <param name="hooks">같은 실제 Session의 현재 장치다.</param>
     /// <returns>객체 메뉴용 SID 또는 0이다. 0도 우클릭을 소비했음을 뜻하며 호출자는 다른 월드로 넘기지 않는다.</returns>
-    /// <remarks>입력 모드가 0이 아니면 강조 0과 선택 (0,0,0)을 수행하고 메뉴를 열지 않는다. 취득이 있으면 편집 모드에서만 선택 (SID,0,0)과 따라가기를 수행하고 SID를 돌려준다. 비어 있으면 도전이 아니거나 PlayerKnown이 0일 때 선택 (0,0,0)을 수행한다. 객체 메뉴 열기 자체는 R6-G5c2에서 잇는다.</remarks>
+    /// <remarks>입력 모드가 0이 아니면 강조 0과 선택 (0,0,0)을 수행하고 메뉴를 열지 않는다. 취득이 있으면 편집 모드에서만 선택 (SID,0,0)과 따라가기를 수행하고 SID를 돌려준다. 비어 있으면 도전이 아니거나 PlayerKnown이 0일 때 선택 (0,0,0)을 수행한다. 객체 메뉴는 여기서 열지 않고 SID만 돌려준다.</remarks>
     public static uint Dispatch(InputEvent input, RawWorldRightClickHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(hooks);

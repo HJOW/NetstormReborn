@@ -8,6 +8,7 @@
 #include <sstream>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: Fields.
 namespace {
 // 실제 호스트가 같은 원본 헤더·팔레트를 입력/자식 배경/출력에 함께 공급하는 작은 검사 자산이다.
 constexpr RawButtonAssets kAssets{90,0,20,16,{7,255,13}};

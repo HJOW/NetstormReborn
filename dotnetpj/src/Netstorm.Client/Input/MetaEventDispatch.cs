@@ -2,6 +2,7 @@
 using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 MetaEventHooks, MetaEventDispatch 형식이 있다.
 namespace Netstorm.Client.Input;
 
 // 원문 ClientMetaPointerInput::Event의 분기 순서와 같은 현재 장치 묶음이다.

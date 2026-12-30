@@ -56,11 +56,17 @@ function addUnique(list, sid) {
 // 원본이 직접 읽는 타입 번호이다: 첫 타이머 Factory(DAT005411ac, 썬 워크샾 85), 둘째 타이머(005411b4, 87), 상태 프레임 보정 제외 TYPE(00541250, 126). 실제 Client 의 현재 DWORD 를 getter 로 빌릴 수 있고,
 //   없으면 생성 때의 값 사본을 쓴다. 전체 DWORD 비교를 유지하고 BYTE 로 정규화하지 않는다. (2026-11-08 WB04-E61)
 export class FactoryPostPopTypes {
+    // 첫 번째 타이머를 거는 Factory 의 TYPE 번호이다.
     firstTimerFactory = 85;
+    // 두 번째 타이머를 거는 TYPE 번호이다.
     secondTimer = 87;
+    // 상태 프레임을 고정해 지정하는 TYPE 번호이다.
     fixedFrame = 126;
+    // 첫 타이머 TYPE 의 현재 값을 읽는 조회기이며 없으면 null 이다.
     currentFirstTimer = null;
+    // 두 번째 타이머 TYPE 의 현재 값을 읽는 조회기이며 없으면 null 이다.
     currentSecondTimer = null;
+    // 고정 프레임 TYPE 의 현재 값을 읽는 조회기이며 없으면 null 이다.
     currentFixedFrame = null;
 
     // 첫 예약 뒤에도 다시 읽는 첫 타이머 TYPE 이다. (2026-11-08 WB04-E61)

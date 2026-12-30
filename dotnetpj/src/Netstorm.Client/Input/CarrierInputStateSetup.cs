@@ -1,6 +1,7 @@
 // 운반체 입력의 현재 사제·골렘 TYPE과 내려놓기 지도 한계를 같은 실제 표에 연결한다.
 using Netstorm.Core.Original;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 CarrierInputStateSetup 형식이 있다.
 namespace Netstorm.Client.Input;
 
 // 원문 MakeCarrierInput 앞부분의 상태 결정을 같은 TYPE 번호 체계에 연결한다.
@@ -19,6 +20,7 @@ public static class CarrierInputStateSetup
     {
         ArgumentNullException.ThrowIfNull(types);
         ArgumentNullException.ThrowIfNull(name);
+        // 타입 표에서 이름이나 자산 이름이 같은 타입 번호를 찾는다.
         for (int index = 0; index < types.Count; index++)
         {
             OriginalTypeRecord record = types[index];

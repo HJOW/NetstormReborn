@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 #include <string_view>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GameMenuCommandValue, HtmlScriptCommandValue, GameMenuScriptCode 등 함수가 있다.
 namespace netstorm::client {
 std::optional<std::uint32_t> GameMenuCommandValue(std::uint32_t address); // 확인한원본전역주소만현재제품의동일명령ID로해석한다.
 std::uint32_t HtmlScriptCommandValue(std::string_view name); // 실제 Client HTML의 같은 이름 조회기를 읽기 제공한다. 게임/문자열 고리/큐는 실행하지 않는다.

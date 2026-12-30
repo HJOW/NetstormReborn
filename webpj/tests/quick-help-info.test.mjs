@@ -10,6 +10,7 @@ import { renderHelpTopic } from '../www/ui/help-topic.js';
 test('도움말 마나 그림: 원본 관측 24행과 일치한다', () => {
     const fixture = fs.readFileSync(new URL('../../cpppj/tests/fixtures/quick-help-html-x86.tsv', import.meta.url), 'utf8');
     const rows = fixture.split(/\r?\n/).filter((line) => line.startsWith('M\t')); assert.equal(rows.length, 24);
+    // 마나 그림 관측 행마다 생성한 태그 바이트를 원본과 비교한다.
     for (const row of rows) {
         const [, input, expected] = row.split('\t'), [mana, highlight] = JSON.parse(input);
         assert.equal(Buffer.from(manaPictureText(mana, highlight), 'latin1').toString('hex'), expected, input);
@@ -30,6 +31,7 @@ test('도움말 TYPE 정보: 원본 관측의 현재 필드와 HTML이 일치한
     const fixture = fs.readFileSync(new URL('../../cpppj/tests/fixtures/quick-help-html-x86.tsv', import.meta.url), 'utf8');
     const rows = fixture.split(/\r?\n/).filter((line) => line.startsWith('D\t') && line.includes('<a name=\\"unitType\\"><info>'));
     assert.equal(rows.length, 16);
+    // unitType 도움말 관측 행마다 프로필별 타입 값을 만들어 결과를 대조한다.
     for (const row of rows) {
         const [, input, expected] = row.split('\t'), [, , profile] = JSON.parse(input), value = (x) => profile === 8 ? NaN : profile === 5 ? -x : profile === 3 || profile === 4 ? 0 : x;
         const type = { theme: profile % 6, flags1: profile === 7 ? 0 : 0x10, flags2: profile === 3 ? 0x100 : 0,

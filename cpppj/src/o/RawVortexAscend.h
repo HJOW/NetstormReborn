@@ -3,6 +3,7 @@
 #include "o/RawSquidFinder.h"
 #include "o/SpStore.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 VortexAscendIsland, VortexAscendState, VortexAscendHooks 등 형식이 있다.
 namespace netstorm::o {
 // 실제3204바이트 IslandList를 복사 없이 읽는 소비자용 전방 선언이다.
 class RawIslandRuntime;

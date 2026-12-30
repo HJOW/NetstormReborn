@@ -2,6 +2,7 @@
 #pragma once
 #include "client/RawCursorPreviews.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CursorPositionHooks, RawCursorPosition 형식이 있다.
 namespace netstorm::client {
 // 좌표 갱신 뒤 실제 수명/미리보기/하드웨어 커서로 전달하는 효과다.
 struct CursorPositionHooks {

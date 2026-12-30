@@ -3,6 +3,7 @@ using Netstorm.Client;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 MissingFortNoticeTests 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>맵 파일이 없는 미션을 종료 대신 안내로 바꾸는 판정과 본문을 검사한다. 2026-12-25 DN 2.451에서 추가했다.</summary>
@@ -11,6 +12,7 @@ public sealed class MissingFortNoticeTests
     /// <summary>대본만 있는 미션, 맵까지 있는 미션, 다른 맵을 쓰는 미션을 가진 가짜 파일로 설정을 연다.</summary>
     private static ConfigInterface Open()
     {
+        // 문자열을 Latin1 바이트로 바꿔 돌려준다.
         static byte[] Bytes(string text) => Encoding.Latin1.GetBytes(text);
         var files = new Dictionary<string, byte[]>(StringComparer.Ordinal)
         {

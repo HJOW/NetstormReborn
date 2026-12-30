@@ -486,7 +486,7 @@ export class RawCampaignSessionOwners {
     // Player/SP와 후속 진단 결선이 정상 복귀했는지다. Session/World Load 완료를 뜻하지 않는다.
     get playersReady() { return this.#playersReady; }
 
-    // Player/SP와 진단 뒤 원문1152..1186을 한 번 연결한다. 이후 Islands/Sound 등 전체 생성자는 부모의 잔여다.
+    // Player/SP와 진단 뒤 원문1152..1186을 한 번 연결한다. 이후 Islands/Sound 등 전체 생성자는 부모가 맡는다.
     connectPlayerTablesAndPackets() {
         if (this.#disposed) throw new Error('반납한 Session Player 테이블 결선');
         this.tables.bind();
@@ -696,7 +696,7 @@ export class RawCampaignSessionOwners {
         this.regularModules ??= new RawCampaignSessionRegular(this); this.regularModules.bind();
     }
 
-    // 전체 Regular 뒤 실제 Process 송신 합성과 다리/깊이 후단을 같은 훅에 연결한다. World 게시는 다음 단계다.
+    // 전체 Regular 뒤 실제 Process 송신 합성과 다리/깊이 후단을 같은 훅에 연결한다. World 게시는 여기서 하지 않는다.
     connectWorldTransmission() {
         if (this.#disposed) throw new Error('반납한 Session 송신 결선');
         this.transmissionModules ??= new RawCampaignSessionTransmission(this); this.transmissionModules.bind();

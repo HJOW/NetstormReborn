@@ -63,6 +63,7 @@ test('캠페인 커서 Client: 한국어 경고 문구의 측정 폭과 그리�
     const fonts = new FontSet(new Map(ALL_FONT_PATHS.map((name) => [name, readData(name)])), { unicode });
     const effects = makeCampaignCursorClientEffects({ fonts: () => fonts }, {}, {}), words = Uint32Array.of(2, 0, 17, 0, 0, 9, 1, 1), text = new GumpText(fonts);
     const warnings = ["Priest can't get here.", 'Must be placed over constructing artifact', 'Cannot place here', 'Energy not satisfied', 'Only on Controlled Island'];
+    // 커서 경고 문구마다 한국어 번역이 있고 측정 크기가 실제 글자 폭과 같은지 확인한다.
     for (const key of warnings) {
         const translated = korean.translate(key); assert.notEqual(translated, key, `${key} 한국어 번역`);
         const drawn = text.measure(fonts.encode(`${translated}\0`), decodeGumpTextContext(words)), measured = effects.lifecycle.measure(translated, words);

@@ -18,14 +18,20 @@ import { rawBulwarkHit } from '../www/core/raw-bulwark-hit.js';
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E11)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 시계 동기 초기화의 원본 관측 행이다.
 const syncRows = fixture('clock-sync-reset-x86.tsv');
+// State Zone 초기화의 원본 관측 행이다.
 const zoneRows = fixture('state-zone-reset-x86.tsv');
+// State 다리 초기화의 원본 관측 행이다.
 const bridgeRows = fixture('state-bridge-reset-x86.tsv');
+// 의식 갱신의 원본 관측 행이다.
 const ritualRows = fixture('ritual-refresh-x86.tsv');
+// 불워크 피해 관문의 원본 관측 행이다.
 const bulwarkRows = fixture('bulwark-hit-x86.tsv');
 
 // 소문자 hex 로 표시하거나 hex 를 바이트로 읽는다. (2026-11-08 WB04-E11)
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 16진 문자열을 바이트 배열로 읽는다.
 const unhex = (text) => new Uint8Array(Buffer.from(text, 'hex'));
 
 // 96 BYTE hex 를 24 DWORD 저장소로 읽고 되돌린다. (2026-11-08 WB04-E11)
@@ -33,11 +39,14 @@ function syncWords(text) {
     assert.equal(text.length, 192);
     const bytes = unhex(text);
     const words = new Uint32Array(24);
+    // 96바이트를 24개 DWORD 로 읽는다.
     for (let index = 0; index < 24; index += 1) words[index] = get(bytes, index * 4);
     return words;
 }
+// 24개 DWORD 를 96바이트 16진 문자열로 만든다.
 function syncHex(words) {
     const bytes = new Uint8Array(96);
+    // DWORD 24개를 차례로 버퍼에 쓴다.
     for (let index = 0; index < 24; index += 1) put(bytes, index * 4, words[index]);
     return hex(bytes);
 }
@@ -59,6 +68,7 @@ test('시간 동기화 초기화: 원본10.78 64행(96 BYTE 두 영역 전체)',
     let rows = 0;
     let first = 0;
     let repeated = 0;
+    // 시계 동기 관측 행을 제어어별 같은 저장소로 재생한다.
     for (const fields of syncRows) {
         assert.equal(fields.length, 13);
         const current = `${fields[0]}:${fields[1]}`;
@@ -80,6 +90,7 @@ test('시간 동기화 초기화: 빌린 DWORD 만 쓰고 이웃을 보존한다
     const globals = { get connection() { return words[1]; }, set connection(v) { words[1] = v; }, get replyMode() { return words[5]; }, set replyMode(v) { words[5] = v; }, get gameTicks() { return words[9]; }, set gameTicks(v) { words[9] = v; } };
     assert.deepEqual(words, before, '바인딩만으로는 쓰지 않는다');
     resetClockSynchronization(globals);
+    // 동기 초기화가 1·5·9 번만 0 으로 만들었는지 확인한다.
     for (let word = 0; word < words.length; word += 1) assert.equal(words[word], (word === 1 || word === 5 || word === 9) ? 0 : before[word]);
     // 같은 owner 의 현재 값이 바뀌어도 이전 참조를 재사용한다.
     words[1] = 0xffffffff; words[5] = 0x80000000; words[9] = 0x12345678; words[2] = 99;
@@ -90,6 +101,7 @@ test('시간 동기화 초기화: 빌린 DWORD 만 쓰고 이웃을 보존한다
 // 원문 9 BYTE 가 남기는 전체 24 BYTE 와 두 store 의 폭은 최초 PE 10관측에서만 읽는다.
 test('State Zone 초기화: 원본10.78 10행과 정확한 6 BYTE', { skip: !zoneRows && '원본 fixture 없음' }, () => {
     let rows = 0;
+    // Zone 초기화 관측 10행을 재생해 6바이트 쓰기를 대조한다.
     for (const row of zoneRows) {
         assert.equal(row.length, 11);
         const bytes = new Uint8Array(24);
@@ -110,6 +122,7 @@ test('State Zone 초기화: 원본10.78 10행과 정확한 6 BYTE', { skip: !zon
         try { resetStateZone(bytes.subarray(0, length)); } catch (error) { rejected = error instanceof RangeError; }
         assert.equal(rejected, length < 6, `길이 ${length}`);
         const changed = length < 4 ? 0 : length < 6 ? 4 : 6;
+        // 길이에 따라 앞 0·4·6바이트만 0 이 되었는지 확인한다.
         for (let byte = 0; byte < bytes.length; byte += 1) assert.equal(bytes[byte], byte < changed ? 0 : 0xa5, `길이 ${length} 바이트 ${byte}`);
     }
 });
@@ -118,6 +131,7 @@ test('State Zone 초기화: 원본10.78 10행과 정확한 6 BYTE', { skip: !zon
 test('State 다리 초기화: 원본10.78 64행(색 9칸·붕괴 스캔 212 BYTE)', { skip: !bridgeRows && '원본 fixture 없음' }, () => {
     const view = (bytes) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     let rows = 0;
+    // 다리 초기화 관측 행의 212바이트를 대조한다.
     for (const fields of bridgeRows) {
         assert.equal(fields.length, 8);
         const before = unhex(fields[3]);
@@ -131,6 +145,7 @@ test('State 다리 초기화: 원본10.78 64행(색 9칸·붕괴 스캔 212 BYTE
             for (let owner = 0; owner < 9; owner += 1) colors[owner] = get(before, 16 + owner * 4) | 0;
             resetStateOwnerColors(colors);
             assert.equal(stores.length, 9);
+            // 소유자 9명의 색 값과 저장 주소·폭을 확인한다.
             for (let owner = 0; owner < 9; owner += 1) {
                 put(actual, 16 + owner * 4, colors[owner] >>> 0);
                 const store = stores[owner].split(':');
@@ -144,6 +159,7 @@ test('State 다리 초기화: 원본10.78 64행(색 9칸·붕괴 스캔 212 BYTE
             view(actual).setFloat64(140, state.next, true);
             const addresses = [0x52f96c, 0x52f970, 0x5453a8, 0x5453b8];
             assert.equal(stores.length, addresses.length);
+            // 저장 기록 네 건의 주소와 폭을 확인한다.
             for (let index = 0; index < addresses.length; index += 1) {
                 const store = stores[index].split(':');
                 assert.ok(store.length === 3 && Number(store[0]) === addresses[index] && Number(store[1]) === (index === 3 ? 8 : 4));
@@ -167,8 +183,10 @@ test('State 다리 초기화: 색 표 물리 경계와 열째 칸 보존', () =>
 
 // 상위 희생을 실행하지 않고 로컬 완료 분기 54개 원문 관측의 순서/부분 효과를 비교한다.
 test('의식 뒤 로컬 갱신: 원본10.78 54행(두 현재 owner·세 자식·부분 효과)', { skip: !ritualRows && '원본 fixture 없음' }, () => {
+    // 선택 free 중단을 시험용 예외로 구별하기 위한 오류 형이다.
     class Stop extends Error {}
     let count = 0;
+    // 의식 갱신 관측 행마다 중단 지점을 바꿔 재생한다.
     for (const fields of ritualRows) {
         assert.equal(fields.length, 9);
         // 원문 자식의 독립 반환/현재 owner 변경만 공급한다.
@@ -207,6 +225,7 @@ test('의식 뒤 로컬 갱신: 선택된 장치 누락은 앞선 효과를 남�
 // 비행 속성/공격자 0/생존 필터 부재와 일반 피해의 인수·반환 폭을 확인한다.
 test('불워크 피해 관문: 원본10.78 492행(효과·두 슬롯·전체 반환)', { skip: !bulwarkRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 불워크 피해 관측 492행을 재생해 대조한다.
     for (const row of bulwarkRows) {
         assert.equal(row.length, 4);
         // 부호 비트도 DWORD 로 보존한다.

@@ -10,6 +10,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: SelfDeletingProcess.
 namespace {
 // 두 PE 관찰의 같은 풀 크기와 판본별 사례 수다.
 constexpr std::uint32_t kPoolCapacity=32768,kCasesPerEdition=198;

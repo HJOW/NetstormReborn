@@ -25,8 +25,11 @@ const rows = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'object
 const OBJECT_POOL = 0x15030000;
 const CAPACITY = 64;
 const ENTRY = 16;
+// 버퍼 뷰의 바이트 범위를 16진 문자열로 바꿔 돌려준다.
 const hex = (bytes) => Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('hex');
+// 16진 문자열을 바이트 배열로 되돌린다.
 const unhex = (text) => Uint8Array.from(Buffer.from(text, 'hex'));
+// 인자로 받은 동작을 실행해 예외가 나면 true, 아니면 false를 돌려준다.
 const throwsOf = (action) => { try { action(); } catch { return true; } return false; };
 
 // 한 관측 행을 재생해 불일치 설명 목록을 돌려준다. (2026-11-13 WB04-E389)
@@ -80,6 +83,7 @@ function replay(pool, hash, row) {
     check('guards', hex(guarded.subarray(0, ENTRY)) + hex(guarded.subarray((CAPACITY + 1) * ENTRY)), row[10]);
     check('selected', hash.selected, 2);
     check('pool', Buffer.compare(before, whole), 0);
+    // 네 단계 격자 항목 저장소가 해시 상태와 바이트 단위로 같은지 확인한다.
     for (let level = 0; level < 4; level += 1) check(`grid${level}`, Buffer.compare(Buffer.from(grids[level].buffer), Buffer.from(hash.entries(level).buffer)), 0);
     // 사용 항목의 포인터 대리 토큰은 모두 같은 raw 풀 번호로 돌아간다.
     for (let index = 0; index < count; index += 1) {
@@ -94,6 +98,7 @@ test('일반 자산 수집기: 원본 10.78 관측 477행의 본체/그림자·�
     assert.equal(originals.length, 477);
     const pool = new SidPool(24000, { server: false });
     const hash = new SquidHash();
+    // originals 관측 행마다 수집기를 재생해 불일치가 없는지 확인한다.
     for (const row of originals) assert.deepEqual(replay(pool, hash, row), [], `ObjectCollection ${row[1]}`);
 });
 
@@ -171,6 +176,7 @@ test('일반 자산 수집기: 손상 체인/타입/프레임과 대리 토큰�
     w.hash.setCell(3, 1, 1, 5);
     // 토큰 되돌리기와 생성 검증.
     assert.equal(collector.object(250), 5);
+    // 범위 밖 토큰은 object 조회가 RangeError를 내는지 확인한다.
     for (const bad of [0, 251, 24000 * 50]) assert.throws(() => collector.object(bad), RangeError, String(bad));
     assert.throws(() => new ObjectCollection(w.hash, w.pool, w.types, [], 0), /type\/shape tables/);
     assert.throws(() => new ObjectCollection(w.hash, w.pool, [], [], 0), /type\/shape tables/);
@@ -244,6 +250,7 @@ test('일반 자산 수집기 계약: 그림자 y 보정·walker y 보정·abstr
     assert.equal(data.getInt16(12, true), -128);
     // abstract 타입은 프레임이 논리 프레임 수 이상이면 tail 4 이다(논리 2, 프레임 2·3 은 물리 4 안).
     w.types[1].flags1 = 0x400000;
+    // 프레임 번호별로 추상 타입 항목의 tail 값이 0 또는 4인지 확인한다.
     for (const [frame, tail] of [[0, 0], [1, 0], [2, 4], [3, 4]]) {
         put(w.pool.physical(5), 36, frame, 4);
         out.fill(0);

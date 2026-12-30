@@ -1,5 +1,6 @@
 using Netstorm.Core.Audio;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 MusicDirectorTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>배경음악 선택 규칙 (docs/exe/music.md) 테스트</summary>
@@ -37,8 +38,7 @@ public sealed class MusicDirectorTests
     }
 
     /// <summary>
-    /// 2026-09-30 녹화 재현: 첫 곡 rain22(난수 색인 0 의 다음) → 곡 길이마다 thu22(천둥 효과음 동반) → sun22 → wind22.
-    /// </summary>
+    /// 첫 곡 rain22(난수 색인 0 의 다음) → 곡 길이마다 thu22(천둥 효과음 동반) → sun22 → wind22 순서를 재현한다. (2026-09-30 녹화)</summary>
     [Fact]
     public void Battle_CyclesElementTracksBackToBack()
     {

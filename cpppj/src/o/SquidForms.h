@@ -6,6 +6,7 @@
 #include <functional>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FormUnpopHooks, SquidForms 형식이 있다.
 namespace netstorm::o {
 // ContentForm이 살아 있는 부모에서 빠진 뒤 가상 +0x24(form,2)를 요청하는 경계다.
 using FormRemovalNotice=std::function<void(Sid parent,Sid form)>;
@@ -35,13 +36,14 @@ public:
     void Attach(Sid form,Sid parent,std::uint32_t flags=0) const;
     // 이미 종속 체인을 만든 Form의 void 해제/서버 전송을 수행한다. 기본 postPop은 외부 효과 없이 깊이를 반납한다.
     void Pop(Sid form,std::uint32_t flags) const;
-    // 정렬 Content 등 기존 호출자의 명시 선행 검증이다. 공통 Pop 부모는 이를 사용하지 않으며 해당 호출자 guard는 별도 잔여다.
+    // 정렬 Content 등 기존 호출자의 명시 선행 검증이다. 공통 Pop 부모는 이를 사용하지 않는다.
     std::uint32_t ValidatePop(Sid form,std::uint32_t flags) const;
     // 004ae140/CD 004af270: 세 진단 복귀→void 설정→현재 부모 free 관문→공통 종속 분리 순서다.
     // 타입으로 VT를 추정하지 않으며 현재 번호의 ContentForm 부모 알림은 분리 종단이 선택한다.
     void Unpop(Sid form) const;
     // Form의 +0x10 부모 WORD와 +0xe 이전 WORD를 읽는다. free 또는 미복원 가상 표는 거부한다.
     Sid Parent(Sid form) const;
+    // Form의 +0xe 이전 WORD를 읽어 돌려준다. free 또는 미복원 가상 표는 거부한다.
     Sid Previous(Sid form) const;
     // 다른 모듈과 같은 풀/판본을 공유하는지 확인할 때 사용한다.
     const SidPool& Pool() const;

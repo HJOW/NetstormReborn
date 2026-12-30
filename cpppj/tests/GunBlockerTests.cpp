@@ -6,6 +6,7 @@
 #include <filesystem>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: GunBlockerScene.
 namespace {
 constexpr std::array<std::uint16_t,5> kGuns{15050,15051,15052,15053,15054}; // 독립 입력의 기존 총 번호다.
 constexpr std::array<std::array<float,2>,5> kPositions{{{49,20},{49,80},{20,49},{80,49},{49,45}}}; // 네 캐논 ray와 가까운 발사기의 원점이다.

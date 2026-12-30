@@ -61,6 +61,7 @@ std::string RemoveSiteTips(const std::string& text) {
     return result;
 }
 }
+// 도움말 파일의 중단된 사이트 안내를 교정한 바이트를 돌려주며 대상이 아니면 비어 있다.
 std::optional<std::vector<std::uint8_t>> RewriteRetiredSiteBytes(std::string_view path,std::span<const std::uint8_t> bytes) {
     const std::string name(path.substr(0,path.find('\0')));std::smatch target; // 파일을 열거나 쓰지 않는 논리 경로다.
     if (!std::regex_search(name,target,kTarget)) return {};

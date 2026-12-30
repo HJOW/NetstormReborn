@@ -48,6 +48,7 @@ const regenTypes = () => Array.from({ length: 188 }, (_, number) => ({ cost: 0, 
 
 // 같은 풀·상태·처리기를 조립해 입력과 결과를 대조하는 장면이다. (2026-11-08 WB04-E69)
 class RegenScene {
+    // 풀, 난수, SP 저장소 등 회복 처리에 필요한 장면을 조립한다.
     constructor() {
         this.pool = new SidPool(24000, { server: false });
         this.random = new GameRandom();
@@ -86,6 +87,7 @@ class RegenScene {
 
     // 가상 공간 진입 시 HP/좌표를 읽는 U/R 호출 기록이며 외부 raw 변화는 V 에만 공급한다.
     space() {
+        // 가상 공간 진입·복귀 때 HP와 좌표를 읽어 기록하는 함수이다.
         const record = (marker, sid, flags) => {
             const raw = this.pool.slot(sid);
             this.event(`${marker}:${sid}:${flags}:${this.priest.currentHitPoints(sid)}:${get(raw, 14)}:${get(raw, 18)}`);
@@ -310,6 +312,7 @@ test('PriestRegen: 실제 생성자와 Regular/Kernel 을 연결해 HP 회복과
 // 회복 추적 시험이 쓰는 변형 행이다(원본 첫 입력에서 지정한 칸만 바꾼다). (2026-11-08 WB04-E69)
 function variant(base, changes) {
     const row = [...base];
+    // 기준 행의 지정 열만 바꾼 입력 행을 만든다.
     for (const [index, value] of Object.entries(changes)) row[Number(index)] = value;
     return row;
 }

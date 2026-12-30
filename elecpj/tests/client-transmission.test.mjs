@@ -4,8 +4,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeClientTransmissionDevices } from '../../webpj/www/core/raw-client-transmission.js';
 
+// 지정 소유자를 활성 플레이어로 표시하는 함수이다.
 const ACTIVE = (records, owner) => { records[owner * 180 + 0x50] = 1; };
 
+// 전송 시험용 기록·연결표·관측 장치를 갖춘 장면을 만드는 함수이다.
 function scene() {
     const s = { trace: '', records: new Uint8Array(9 * 180), battleOwner: 1, transceivers: [], nodes: {}, sources: {}, sent: [] };
     s.registry = {

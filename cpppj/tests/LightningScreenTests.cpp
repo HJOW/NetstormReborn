@@ -8,6 +8,7 @@
 #include "o/RawSquidDestroy.h"
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Decode, Append, Fields 등.
 namespace {
 // fixture의 실제 입력/출력 비트만 읽는다.
 std::vector<std::uint8_t> Decode(std::string_view text) {
@@ -71,11 +72,13 @@ TEST_CASE(LightningScreen_NativeBodies) {
         // 부착에따른현재부모/깊이변경은큰효과입력이다.
         for (const auto value:{std::array<std::uint32_t,3>{0,149,255},{50,148,args[5]},{51,144,127},{52,149,0}}) { auto raw=std::span<std::uint8_t>(const_cast<std::uint8_t*>(pool.Slot(Sid{static_cast<std::uint16_t>(value[0])}).data()),50);std::fill(raw.begin(),raw.end(),std::uint8_t{});raw[6]=1;raw[10]=static_cast<std::uint8_t>(value[1]);raw[35]=static_cast<std::uint8_t>(value[2]); }
         std::vector<std::uint32_t> initial; // 원문의초기공통목록만입력한다.
+        // 공통 표시 목록의 초기 항목을 만들며 지정 위치만 0으로 둔다.
         for (std::uint32_t i=0;i<args[2];++i) initial.push_back(i==args[3] ? 0U : 100U+i);
         std::string events;const auto event=[&](std::string value) { if (!events.empty()) events+=';';events+=value; }; // 실제효과순서다.
         RenderRegistryHooks registryHooks;registryHooks.reserve=[&](std::uint32_t bytes) { event("N:"+std::to_string(bytes));return true; };registryHooks.releaseArray=[&] { event("F:R"); };
         registryHooks.attach=[&](RenderProcessFields& fields,std::uint32_t type,Sid parent,std::uint32_t flags) { event("B:"+std::to_string(type)+":"+std::to_string(parent.value)+":0:"+std::to_string(flags)+":"+std::to_string(fields.slot)+":"+std::to_string(fields.zOrder));fields.form=7;fields.parent=args[6]==2 ? 51 : parent.value;if (args[6]==1) const_cast<std::uint8_t*>(pool.Slot(parent).data())[35]=128; };
         RawRenderRegistry registry(pool,std::move(registryHooks),std::move(initial));GameRandom random(1);LightningPathState pathState;RawLightningPath path(pool,random,pathState,[](Sid)->std::array<float,2> { throw std::logic_error("직접좌표빔이중심/SID를조회하면오류"); });LightningLifetimeState state{args[1] ? 1U : 0U};std::vector<std::uint32_t> colors; // 현재단일팔레트다.
+        // 인자에 따라 팔레트 색 번호 31~41을 목록에 넣는다.
         if (args[1]) for (std::uint32_t color=31;color<42;++color) colors.push_back(color);
         const auto rgbx=Decode(row[1]);std::array<std::uint32_t,256> palette{};CHECK(rgbx.size()==1024);
         // 원문RGBX 입력만읽는다.

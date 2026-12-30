@@ -4,6 +4,7 @@
 #include <limits>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: AiPriestScene.
 namespace {
 // 실제 본체와 슬롯에 명시 입력을 넣고 선택된 하위 호출만 관찰한다.
 struct AiPriestScene {

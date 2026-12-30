@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GenerateSubscriberId, BindSubscriberIdCrtRandom 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: NeedSubscriberId.
 namespace {
 constexpr std::uint32_t kSubscriberWarmup=100,kSubscriberAttempts=16,kSubscriberBits=32,kSubscriberMask=0x07ffffffU,kSubscriberMinimum=64; //원본버림/재시도/생성폭/최종27비트/허용최솟값관문이다.
 constexpr std::string_view kSubscriberExpired="Expired retry count in generateSubId()\n"; //004bc9db의정확한로그본문이다.

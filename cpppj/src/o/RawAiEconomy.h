@@ -3,6 +3,7 @@
 #include "o/RawAiBrain.h"
 #include "o/SpStore.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiEconomyHooks, RawAiEconomy 형식이 있다.
 namespace netstorm::o {
 // 원본이 각 분기에서 현재 다시 조회하는 미션/사제 상태다.
 struct AiEconomyHooks {

@@ -114,6 +114,7 @@ test('LightningPath: 원본 10.78 재귀 가지·난수 두 번 소비·완료 �
 
 test('LightningPath: 소유자/용량/배율/판본 오류를 거부하고 직접 좌표 생성자를 확인한다', () => {
     const pool = new SidPool(24000, { server: false });
+    // SID 풀에서 5~51번이 순서대로 할당되는지 확인하며 채운다.
     for (let sid = 5; sid <= 51; sid += 1) assert.equal(pool.allocate(2), sid);
     const state = { scaleX: 16, scaleY: 11, vanderType: 148, tallType: 149, manOWarType: 144 };
     const center = () => [10, 10];

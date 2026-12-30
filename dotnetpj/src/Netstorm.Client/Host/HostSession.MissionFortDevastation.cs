@@ -31,7 +31,7 @@ public sealed partial class HostSession
     /// <param name="hooks">같은 실제 펜스 진단·플레어 위치 음향 장치다. 호출자가 실제 Game 장치를 공급한다.</param>
     /// <remarks>2026-12-08 1.939에서 추가했다. 근거: cpppj `src/client/RawCampaignDevastation.inc`의
     /// `ConnectDevastation` 가운데 상태·활성화 본체와 `HostBombStatusLiveTests`의 Native 장면 결선이다.
-    /// 상태·활성화(1.939)·정기·효과·치유(1.940)·트리즌·Meltdown(1.941) 뒤에 잇고, 소환·바람 주문은 비행 후처리 사슬과 함께 다음 묶음에서 잇는다.</remarks>
+    /// 상태·활성화(1.939)·정기·효과·치유(1.940)·트리즌·Meltdown(1.941) 뒤에 잇는다.</remarks>
     public void BuildMissionFortDevastationStatusDevices(MissionFortDevastationStatusHooks hooks)
     {
         // 묶음 장치가 없으면 상태·활성화 본체를 연결하지 않는다
@@ -51,7 +51,7 @@ public sealed partial class HostSession
     /// <remarks>2026-12-08 1.940에서 추가했다. 근거: cpppj `src/client/RawCampaignDevastation.inc`의
     /// `ConnectDevastation` 가운데 정기 본체(130~144행)·효과 본체(145~160행)·치유 본체(93~100행)와
     /// `HostBombStatusLiveTests`·`HostBombStrikeLiveTests`의 Native 장면 결선이다.
-    /// 상태·활성화(1.939) 뒤에 잇고, 트리즌·Meltdown(1.941)·소환·바람 주문은 비행 후처리 사슬과 함께 다음 묶음에서 잇는다.</remarks>
+    /// 상태·활성화(1.939) 뒤에 잇는다.</remarks>
     public void BuildMissionFortDevastationEffectDevices(MissionFortDevastationEffectHooks hooks)
     {
         // 묶음 인자가 없으면 정기·효과·치유 본체를 연결하지 않는다
@@ -71,8 +71,7 @@ public sealed partial class HostSession
     /// <param name="hooks">같은 실제 Meltdown 위치 음향 장치다. 호출자가 실제 Game 장치를 공급한다.</param>
     /// <remarks>2026-12-08 1.941에서 추가했다. 근거: cpppj `src/client/RawCampaignDevastation.inc`의
     /// `ConnectDevastation` 가운데 트리즌 본체(83~92행)와 `ConnectMeltdown`(162행)이다.
-    /// 효과(1.940) 뒤에 잇고, 요청 송신은 실제 LAN 연결이 닿는 R11에서 잇는다.
-    /// 타격(1.942)·비행 기반(1.943) 뒤에 잇고, 소환·바람 주문은 비행 후처리 사슬과 함께 다음 묶음에서 잇는다.</remarks>
+    /// 효과(1.940) 뒤에 잇는다.</remarks>
     public void BuildMissionFortDevastationTailDevices(MissionFortDevastationTailHooks hooks)
     {
         // 묶음 인자가 없으면 트리즌·Meltdown 본체를 연결하지 않는다
@@ -92,7 +91,7 @@ public sealed partial class HostSession
     /// <remarks>2026-12-08 1.942에서 추가했다. 근거: cpppj `src/client/RawCampaignDevastation.inc`의
     /// `ConnectDevastation` 가운데 타격 본체(101~112행)와 `HostBombStrikeLiveTests`의 Native 장면 결선이다.
     /// 꼬리(1.941) 뒤에 잇는다. 원문은 타격을 표적보다 먼저 두지만, DN은 장치 의존(공장·가상98 피해·번개 표시)으로 묶어
-    /// 한 줄기 사슬로 잇는다. 비행 기반(1.943) 뒤에 잇고, 소환·바람 주문은 비행 후처리 사슬과 함께 다음 묶음에서 잇는다.</remarks>
+    /// 한 줄기 사슬로 잇는다.</remarks>
     public void BuildMissionFortDevastationStrikeDevices(MissionFortDevastationStrikeHooks hooks)
     {
         // 묶음 인자가 없으면 번개·타격 본체를 연결하지 않는다
@@ -237,8 +236,7 @@ public sealed class MissionFortDevastationStrikeHooks
 /// <summary>미션 로그인 체인 뒤 `Load`의 Devastation 본체 가운데 트리즌·Meltdown을 잇는 호출자 묶음이다.</summary>
 /// <remarks>2026-12-08 1.941에서 R6 SL-9 (d) 적재 Devastation 꼬리 본체용으로 추가했다.
 /// 근거: cpppj `src/client/RawCampaignDevastation.inc`의 트리즌·Meltdown 본체다.
-/// 호출자가 실제 Meltdown 위치 음향 장치를 공급하며, 세션은 원문 순서로 실제 본체를 연결한다.
-/// 요청 송신은 실제 LAN 연결이 닿는 R11에서 잇는다.</remarks>
+/// 호출자가 실제 Meltdown 위치 음향 장치를 공급하며, 세션은 원문 순서로 실제 본체를 연결한다.</remarks>
 public sealed class MissionFortDevastationTailHooks
 {
     /// <summary>실제 Meltdown 위치 음향이다. 효과 발화 위치에서 같은 장치를 빌린다.</summary>

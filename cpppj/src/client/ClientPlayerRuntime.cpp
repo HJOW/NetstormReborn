@@ -8,6 +8,7 @@
 #include <stdexcept>
 
 namespace netstorm::client { // 공통 시작과 전체 State 정리의 다른 효과를 구별한다.
+// 공통 시작 때 전체 Player 기록과 factory, 방향별 동맹을 판본에 맞게 초기화한다.
 void InitializeClientPlayerRecords(Client& client) {
     if (client.GameplayGlobals()->player.playerKnown!=0) throw std::logic_error("공통 Player 시작의 실제 known0 관문");
     if (client.Edition()==o::OriginalEdition::Cd1072) {

@@ -46,6 +46,7 @@ class HostStorageNotifyProcess final:public SquidProcess {
 public:
     HostStorageNotifyProcess(Kernel& kernel,std::function<void(std::uint32_t,std::uint32_t,std::uint32_t)> action):kernel_(&kernel),action_(std::move(action)) {} // 실제 같은 Kernel과 통지 관찰기만 빌린다.
     void RunFrame() override {} // 통지 검사에서 별도 게임 효과를 만들지 않는다.
+    // 통지를 받으면 자신을 Kernel에서 지운 뒤 관찰 함수를 부른다.
     void Notify(std::uint32_t event,std::uint32_t info,std::uint32_t value) override {
         auto action=action_;auto* kernel=kernel_;const auto id=Pid();kernel->Remove(id);action(event,info,value); // 자기 삭제 뒤 멤버에 접근하지 않고 외곽 가상 호출의 대여만 관측한다.
     }

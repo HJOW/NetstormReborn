@@ -6,6 +6,7 @@
 #include <string_view>
 
 namespace netstorm::client { //같은Client의현재파일명고리/파일출처/외부실행장치를빌린다.
+// State37의 로컬 서버 실행에 필요한 장치 콜백 묶음이다.
 struct NativeLocalServerLaunchHooks {
     std::function<void()> progress; //현재Becoming local TCP/IP server안내를표시하는장치다.
     std::function<void()> closeDiscovery; //004e2d20의현재12/13을닫는실제장치다.

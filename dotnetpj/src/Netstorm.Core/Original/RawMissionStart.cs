@@ -1,6 +1,7 @@
 using Netstorm.Assets;
 using Netstorm.Core.Simulation;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 MissionStartState, MissionStartAux, MissionStartGlobals 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>원본 Tutorial 미션 시작의 프레임 게이트 외 필드다.</summary>

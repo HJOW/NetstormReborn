@@ -5,6 +5,7 @@
 #include <cstdio>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: AviaryScene.
 namespace {
 constexpr std::array<std::uint16_t,5> kAviaryIds{50,51,60,70,71}; // 두 부모/플라이어/종속 Form 입력이다.
 constexpr std::uint32_t kAviaryInputVtable=0x1240f000; // native 관찰의 owner/Pop 외부 가상 표 기록값이다.

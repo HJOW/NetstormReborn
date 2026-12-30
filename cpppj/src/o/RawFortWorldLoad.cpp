@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFortWorldLoad 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 동일World/Runtime/원본전역과필수child경계를부모효과전에확인한다.
 RawFortWorldLoad::RawFortWorldLoad(const SidPool& pool,ChunkMap& world,RawIslandRuntime& islands,

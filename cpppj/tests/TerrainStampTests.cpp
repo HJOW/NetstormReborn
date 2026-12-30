@@ -8,6 +8,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: TerrainStampScene.
 namespace {
 // 원본 함수에 넣은 실제 타입 번호와 factory가 반환하기 시작하는 공간 번호다.
 constexpr std::uint32_t kTerrainIsle=97,kTerrainEdge=98,kTerrainFringe=102,kTerrainOther=94;
@@ -31,6 +32,7 @@ RiftTypeFrames TerrainCodes(std::uint32_t dataset,bool fringe) {
     if (dataset==0) {
         // 물리 코드의 side외부/variant내부 순서도 실제 테이블과 동일하다.
         for (std::uint8_t side='A';side<='P';++side)
+            // 각 side에 variant A~P를 모두 추가한다.
             for (std::uint8_t variant='A';variant<='P';++variant) append(side,variant);
     } else for (const auto side:std::array<std::uint8_t,5>{'A','C','F','J','P'}) append(side,'A'); // sparse코드의 원본 입력 순서다.
     return RiftTypeFrames(std::move(codes));

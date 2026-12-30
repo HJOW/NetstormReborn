@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawAiWorldRegistration 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, Distance 등.
 namespace {
 constexpr std::uint32_t kDelayedLimit=300; //00415720의 실제0x4b0 임시 목록 용량이다.
 // 원본 비정렬 DWORD를 실제 backing 범위에서 읽는다.

@@ -42,6 +42,7 @@ struct RegistryKey { // 성공한 RegOpenKeyA의 단일 핸들을 현재 함수 
     ~RegistryKey() { RegCloseKey(handle); } // 원문 누락 반납을 현대 호스트에서 보완하며 조회 결과는 바꾸지 않는다.
 };
 }
+// 원문 방식으로 경로를 해석해 레지스트리 문자열 값을 읽는다. 형식이 맞지 않으면 값이 없다.
 std::optional<std::string> ReadLegacyRegistryValue(std::string_view path,const std::function<void()>& invalidRoot) {
     path=path.substr(0,path.find('\0'));const auto page=GetACP(); // Config는 UTF-8이지만 실제 A API의 코드 페이지는 프로세스 manifest/OS에 따른다.
     auto bytes=RegistryNarrow(RegistryWide(path,CP_UTF8),page);if (bytes.size()>=kRegistryPathBytes) throw std::length_error("원문 레지스트리 경로의 실제1024BYTE 범위");

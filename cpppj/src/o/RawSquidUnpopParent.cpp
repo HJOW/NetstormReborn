@@ -16,6 +16,7 @@ float UnpopFloat(std::span<const std::uint8_t> raw,std::size_t offset) { std::ui
 int UnpopCell(float value) { if (!std::isfinite(value) || value<0 || value>=256) throw std::out_of_range("Unpop 지도 좌표");return static_cast<int>(value); } // 원문의 양수 지도 절삭을 소비 시점에 검증한다.
 void UnpopAssert(const SquidUnpopParentHooks& hooks,bool patch,std::string_view expression,std::uint32_t line) { NeedUnpop(hooks.assertion)(expression,patch ? "\\Ns\\O\\Squid.cpp" : "\\ns\\o\\Squid.cpp",line); } // 판본별 경로를 보존하고 돌아온 뒤 원문 순서로 계속한다.
 }
+// Squid의 공통 Unpop을 진단을 거쳐 수행하며 해시와 지도에서 객체를 뺀다.
 void RunSquidUnpopParent(SidPool& pool,SquidHash& hash,std::span<std::uint8_t> spots,Sid sid,std::uint32_t flags,RawCheckingFlag checking,const SquidUnpopParentHooks& hooks) {
     const bool patch=pool.Edition()==OriginalEdition::Patch1078;const std::size_t extra=patch ? 40U : 35U; // CD의 다른 슬롯 폭/extra와 접두 진단을 같은 몸체에서 선택한다.
     auto raw=UnpopRaw(pool,sid);if (raw[10]<70) UnpopAssert(hooks,patch,"!isForm()",patch ? 0x5d8 : 0x5bf);

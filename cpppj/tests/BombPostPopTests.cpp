@@ -10,6 +10,7 @@ using namespace netstorm::test::rawscene;
 TEST_CASE(BombPostPop_Native432PrefixesAndCommonDepth) { // 원문 두 정밀도가 같은432행을 실제 분배로 재생한다.
     SidPool pool(OriginalEdition::Patch1078,24000);std::vector<RiftTypeRecord> types(188);SquidPostPopState state;state.suppressed=true;SquidPostPop base(pool,types,state);GameRandom random; // 억제된 공통 장부는 깊이만 줄이며 다른 효과를 합성하지 않는다.
     const auto fixture=LoadFixture((std::filesystem::path(__FILE__).parent_path()/"fixtures/bomb-postpop-x86.tsv").string().c_str());std::size_t count=0; // Native행 누락을 확인한다.
+    // fixture의 각 행으로 폭탄 postPop의 예약 인자와 분배를 실행해 원본 관측과 대조한다.
     for (const auto& row:fixture.rows) {
         CHECK(row.size()==7);if (row.size()!=7) return;const auto kind=Number(row[0]),flags=Number(row[1]);const bool found=Number(row[2])!=0,allocated=Number(row[3])!=0;random.SetState(Number(row[4]));std::vector<std::string> events; // 원문과 같은 입력/콜백 호출열이다.
         BombPostPopHooks hooks;hooks.hasRegular=[&](Sid parent,std::uint32_t event) { events.push_back("find:"+std::to_string(parent.value)+":"+std::to_string(event));return found; };hooks.reserveRegular=[&] { events.push_back("alloc:40");return allocated; };hooks.addRegular=[&](Sid parent,std::uint32_t event,float delay) { events.push_back("regular:"+std::to_string(event)+":"+std::to_string(parent.value)+":"+std::to_string(std::bit_cast<std::uint32_t>(delay))); };
@@ -27,5 +28,6 @@ TEST_CASE(BombPostPop_LazySelectedDevicesAndSavedVtable) { // 하위 실패 앞�
 }
 TEST_CASE(BombPostPop_Reserved187UsesSameCarrierPostPopAddress) { // 포획/수신/주기 없이 두 VT의 같은+20 분배만 검사한다.
     SidPool pool(OriginalEdition::Patch1078,24000);SquidHash hash;std::vector<RiftTypeRecord> types(188);std::array<std::uint32_t,81> allies{};bool boss=true;std::uint32_t editor=0,owner=1,carrierType=156,priestType=158,counter=0;FormPacketHeader header;RawCarrierSteal steal(pool,hash,types,boss,editor,owner,allies,carrierType,priestType,header,counter,{}); // 다른 크랩 동작에는 진입하지 않는다.
+    // 두 가상 표(503f20, 503ff0)는 carrier steal이 처리하고 503d80은 처리하지 않는지 확인한다.
     const auto slot=pool.Slot(kSource);auto raw=std::span(const_cast<std::uint8_t*>(slot.data()),slot.size());for (const auto table:{0x503f20U,0x503ff0U}) { Put(raw,0,table);CHECK(steal.Handles(kSource)); }Put(raw,0,0x503d80U);CHECK(!steal.Handles(kSource));
 }

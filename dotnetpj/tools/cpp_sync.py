@@ -68,10 +68,15 @@ GENERATORS = (
 class Entry:
     """목록의 한 줄. 파일 이름·SHA-256(소문자 16진수)·주석 제외 행 수·출처·사용 프로젝트를 담는다."""
 
+    # 기대값 파일 이름이다.
     file: str
+    # 파일 내용의 SHA-256 해시(소문자 16진수)이다.
     sha256: str
+    # 주석을 뺀 데이터 행 수이다.
     rows: int
+    # 기대값을 만든 출처이다.
     origin: str
+    # 이 파일을 사용하는 프로젝트이다.
     consumer: str
 
 
@@ -171,6 +176,7 @@ def report() -> int:
 
     # 생성한 C# 자료가 cpppj 원본 목록과 아직 같은지 각 생성기의 --check 로 확인한다.
     print(f"\n[생성 자료 {len(GENERATORS)}개]")
+    # 생성기마다 --check를 실행해 생성 자료가 원본 목록과 같은지 확인한다.
     for generator in GENERATORS:
         done = subprocess.run([sys.executable, "-X", "utf8", str(Path(__file__).with_name(generator)), "--check"],
                               capture_output=True, text=True, encoding="utf-8", errors="replace")
@@ -282,9 +288,13 @@ def update(reflect: str | None, adds: list[str]) -> int:
 class PortRow:
     """포트 맵의 한 줄. cpppj 소스·C# 파일(dotnetpj/src 기준)·이식 기준 커밋·상태를 담는다."""
 
+    # 대응하는 cpppj 소스 파일이다.
     cpp: str
+    # dotnetpj/src 기준의 C# 파일 경로이다.
     csharp: str
+    # C# 코드가 따라간 cpppj 기준 커밋이다.
     base: str
+    # 대응 행의 진행 상태 값이다.
     status: str
 
 
@@ -364,6 +374,10 @@ def ports_init() -> int:
     return 0
 
 
+# 주석만 바꾼 커밋의 제목에 붙이는 표시다. 코드가 같으므로 재대조 신호로 세지 않는다. webpj/tools/port-map.mjs도 같은 표시를 쓴다. (2026-12-30: 소스 점검의 주석 보완 커밋)
+COMMENT_ONLY = "[주석만]"
+
+
 def ports_report() -> int:
     """포트 맵을 읽어 이식 뒤 cpppj 소스가 바뀐 쌍과 사라진 파일을 보고한다. 파일이 사라졌거나 C# 이 없으면 1 을 돌려준다."""
     floor, rows = load_ports()
@@ -386,7 +400,7 @@ def ports_report() -> int:
             print(f"  오류 {r.cpp} -> {r.csharp}: {', '.join(problems)}")
             continue
         log = git("log", "--oneline", "--no-decorate", f"{r.base}..HEAD", "--", r.cpp)
-        count = len([x for x in (log or "").splitlines() if x])
+        count = len([x for x in (log or "").splitlines() if x and COMMENT_ONLY not in x])
         if count:
             stale.append((r, count))
     print(f"\n[기준 이후 cpppj 소스가 바뀐 쌍 {len(stale)}개 / 전체 {len(rows)}개] (재대조 필요 신호이며 불일치의 증거는 아니다)")

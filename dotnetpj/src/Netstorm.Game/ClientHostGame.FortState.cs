@@ -44,7 +44,7 @@ public sealed partial class ClientHostGame
 
     /// <summary>State 번호를 실제 부모 종류로 가른다. 메타 진입과 접속 상태를 실제 부모로 가른다.</summary>
     /// <param name="selected">요청된 State 번호다.</param>
-    /// <remarks>원문 UberGump::ParentState 분기와 같은 순서를 고정한다. Editor·BattleReturn 본체 연결은 후속 단위에서 잇는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    /// <remarks>원문 UberGump::ParentState 분기와 같은 순서를 고정한다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
     public static NativeFortParentKind ClassifyNativeFortParent(uint selected) => selected switch
     {
         >= 39 and <= 42 => NativeFortParentKind.Intro,
@@ -143,7 +143,7 @@ public sealed partial class ClientHostGame
     /// <summary>State1/2의 실제 Editor 외곽 진입점을 준비한다. 공통 prefix 뒤 실제 Session 조립으로 이어간다.</summary>
     /// <param name="selected">요청된 State 번호다. 1/2만 받는다.</param>
     /// <returns>계속 진행할 실제 미션 Session이다. 호출자가 checkpoint·후반 UI·최종 공개로 잇는다.</returns>
-    /// <remarks>사용법은 State1/2 부모에서 호출한다. 원문 InstallExistingEditorState의 선택 계약·공통 prefix·Session 조립 순서와 같다. 파일·월드·꼬리·확정·수신·공개는 후속 단위에서 잇는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    /// <remarks>사용법은 State1/2 부모에서 호출한다. 원문 InstallExistingEditorState의 선택 계약·공통 prefix·Session 조립 순서와 같다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
     public HostSession InstallNativeExistingEditorState(uint selected)
     {
         if (selected != 1 && selected != 2) throw new InvalidOperationException("실제 Edit State1/2 외곽 계약");
@@ -253,7 +253,7 @@ public sealed partial class ClientHostGame
     /// <summary>State6의 실제 일반 복귀 외곽을 준비한다. 보관 결과·출처와 일반 Fort 재설치를 같은 큰 부모에 연결한다.</summary>
     /// <param name="selected">요청된 State 번호다. 6만 받는다.</param>
     /// <returns>정상 복귀하면 Commit이며 미션 조기 반환은 checkpoint가 정한다.</returns>
-    /// <remarks>사용법은 State6 부모에서 호출한다. 원문 `InstallBattleReturnNativeState`의 선택 계약·비편집 prefix·Session 조립·준비 설치 순서와 같다. 옵션 공장·보관 결과·출처·후반 tail 본체는 후속 단위에서 잇는다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
+    /// <remarks>사용법은 State6 부모에서 호출한다. 원문 `InstallBattleReturnNativeState`의 선택 계약·비편집 prefix·Session 조립·준비 설치 순서와 같다. 2026-12-02 H-1f2에서 추가됐다.</remarks>
     public LocalMissionParentResult InstallNativeBattleReturnState(uint selected)
     {
         if (selected != 6) throw new InvalidOperationException("일반 복귀 State6의 실제 외곽 계약");

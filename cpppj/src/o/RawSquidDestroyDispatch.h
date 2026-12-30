@@ -4,6 +4,7 @@
 #include "o/RawSquidDestroy.h"
 #include "o/RawSquidNeighbors.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawSquidDestroyDispatch 형식이 있다.
 namespace netstorm::o {
 struct RawAuthorityState; //현재 서버/권한의 장기 소유자는 이 가상 분배기보다 오래 살아야 한다.
 // 원본 vtable +0x10의 다리 삭제 재정의를 공통 destroy 앞에 연결한다.

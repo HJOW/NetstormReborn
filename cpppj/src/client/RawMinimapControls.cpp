@@ -6,7 +6,9 @@
 #include <sstream>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawMinimapControls 형식이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: RequireStorage.
 namespace {
 // 원문 미니맵 파생 가상표이며 출력 수명 토큰과 구별한다.
 constexpr std::uint32_t kMinimapVtable=0x0050d51c;
@@ -30,6 +32,7 @@ struct RawMinimapControls::Impl {
         dirty(storage->pool,state,{[this] { SyncSize();if (RebuildMinimap(geometry,hooks.view())) { common.RedrawBase(token,false);modified=true; } }, //480270은 crop 계산 뒤 현재 미니맵의 기본+8(0) 영역만 요청한다.
             [this](auto x,auto y) { colors.challenge=storage->ownerMode.challenge;colors.frame=state.frames;raster.DrawCell(state.bitmap,x,y);modified=true; }}) {
         if (!hooks.view || !hooks.center || !hooks.move || !hooks.inputMode || !hooks.poll) throw std::invalid_argument("실제 미니맵 장치 연결 누락");
+        // 미니맵 그리기 처리를 외부 Gump로 메뉴 트리에 등록한다.
         drawRegistration=menus.RegisterExternalGumps({{},[this](auto value) { return value && value==token; },[this](auto,auto& target,auto&,auto&) { Draw(target); }});
     }
     // 노드의 실제 현재 크기를 기하 몸체에 전달하며 별도 UI 크기를 누적하지 않는다.

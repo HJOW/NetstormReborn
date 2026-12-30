@@ -20,6 +20,7 @@ test('독립 원본1024행의 실제 CRT 상태·연속 반환·현재 플래그
     const stop = Symbol('명시 장치 중단'); // 정상 실패 DWORD와 외부 중단을 구별한다.
     for (const line of rows) { // 기대 결과는 기존 fixture 출력 열에서만 읽는다.
         const row = line.split('\t'), fields = row[1].split(','), input = fields.slice(0, 7).map(Number), mutation = fields[7], random = new CrtRandom(input[2]), globals = { initialized: input[1] }, trace = [], results = []; let calls = 0, status = 'normal';
+        // mutation에 적힌 경계에 도달하면 중단, 초기화 값 변경, 난수 소비 같은 개입을 실행한다.
         const mutate = (boundary) => {
             const split = mutation.indexOf('-'); if (split < 0) return; const trigger = mutation.slice(0, split), action = mutation.slice(split + 1), base = boundary.replace(/\d+$/u, ''); if (trigger !== boundary && trigger !== base) return;
             if (action === 'stop') throw stop;

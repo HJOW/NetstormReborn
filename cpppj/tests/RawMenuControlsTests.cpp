@@ -30,6 +30,7 @@
 
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: MenuClient.
 namespace {
 // 보호 자료는 읽기만 하며 실제 공통 Gump 처리기에 자산/글꼴을 공급한다.
 struct MenuClient {
@@ -433,6 +434,7 @@ TEST_CASE(RawMenuControls_MissionLoadingUsesSharedTreeAndCancel) {
     CHECK(client.buttons.SerialGump(serial)!=0);const auto point=client.menus->Point("Cancel");CHECK(point.has_value());
     // 본문 상대 깊이와 초기 부착을 검사하여 잘못된 정렬·void·중복 부착을 함께 잡는다.
     const auto parent=client.buttons.SerialGump(serial);std::size_t textChildren{};
+    // 메뉴 노드의 자식을 순회하며 부모·플래그와 글자 자식 상태를 확인한다.
     for (auto child=client.menus->Node(parent)->child;child;child=client.menus->Node(child)->next) {
         const auto* node=client.menus->Node(child);CHECK(node->parent==parent && !(node->flags&8));
         if (node->vtable==0x51454cU && !(node->flags&0x10000U)) { ++textChildren;CHECK(node->secondaryDepth==0xffffffffU && node->alignFlags==0); }

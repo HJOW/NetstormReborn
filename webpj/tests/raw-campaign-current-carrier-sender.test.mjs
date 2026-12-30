@@ -1,4 +1,4 @@
-// CP1467과 같은 실제 세 모듈의 송신 결선만 검사하며 이동 결과나 프로토콜 성공을 주입하지 않는다.
+// 실제 세 모듈의 송신 결선만 검사하며 이동 결과나 프로토콜 성공을 주입하지 않는다. (CP1467)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { campaignOwners } from './campaign-session-support.mjs';

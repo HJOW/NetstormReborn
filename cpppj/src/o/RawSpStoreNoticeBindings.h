@@ -3,6 +3,7 @@
 #include "o/RawPlayerContentNotice.h"
 #include "o/SpStore.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SpStoreNoticeBindings 형식이 있다.
 namespace netstorm::o {
 // 네 읽기는 값을 보관하지 않고 호출할 때마다 같은 저장소의 원본 필드를 조회한다.
 struct SpStoreNoticeBindings {

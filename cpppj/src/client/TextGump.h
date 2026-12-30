@@ -4,6 +4,7 @@
 #include "client/GumpLifetime.h"
 #include "client/StyleTextBuffer.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 TextGumpNode, TextGumpState, TextGumpHooks 등 형식이 있다.
 namespace netstorm::client {
 // 원본 TextGump +a0의 소유 체인이다. 기본 생성/표시/수명 저장소와 같은 객체여야 한다.
 struct TextGumpNode: GumpCreateNode { /* head: 연결 목록에서 순회를 시작할 머리 번호. */ std::uint32_t head{}; };
@@ -146,7 +147,9 @@ public:
 private:
     // 동일 기본/파생 저장소와 살아 있는 연결 버퍼를 실제 사용 시 조회한다.
     ScrollingTextGumpNode& Node(std::uint32_t token) const;
+    // 토큰에 해당하는 생성 기본 노드를 살아 있는 저장소에서 조회해 돌려준다.
     GumpCreateNode& BaseNode(std::uint32_t token) const;
+    // 토큰의 글 표시기에 현재 연결된 글 버퍼를 조회해 돌려준다.
     TextGumpBufferBinding Buffer(std::uint32_t token) const;
     // 두 dirty 저장의 판본별 순서를 유지한다. Layout 자체는 dirty를 지우지 않는다.
     void ClearDirty(std::uint32_t token) const;
@@ -156,6 +159,7 @@ private:
     void Redraw(std::uint32_t token) const;
     // 저장소의 현재 줄/조각을 조회하며 소멸·미등록 토큰을 거부한다. 줄 0은 센티널이다.
     StyleTextBufferLine& Line(StyleTextBufferState& storage,std::uint32_t line) const;
+    // 조각 번호에 해당하는 현재 StyleText 조각을 찾아 참조로 돌려준다.
     StyleTextFragment& Fragment(std::uint32_t fragment) const;
     // y+height가 scroll보다 작은 줄만 건너뛴다. 센티널/순환으로 끝나지 않는 잘못된 목록은 거부한다.
     std::uint32_t FirstVisible(std::uint32_t token,StyleTextBufferState& storage) const;

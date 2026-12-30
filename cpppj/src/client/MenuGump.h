@@ -3,6 +3,7 @@
 #include "client/GumpBackgroundCreate.h"
 #include "client/GumpFrame.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MenuGumpItem, MenuGumpNode, MenuGumpState 등 형식이 있다.
 namespace netstorm::client {
 // 원본 메뉴 항목 한도와 controlled 메뉴 표 길이다. 스택 0번은 예약 칸이다.
 inline constexpr std::size_t kMenuItemCapacity=40,kControlledMenuCapacity=20;
@@ -74,6 +75,7 @@ public:
     MenuGump(GumpCreateState& create,MenuGumpState& state,const GumpLifetime& lifetime,MenuGumpHooks hooks);
     // 00475f20/00475fb0: 부모 크기를 쓰고 fancy이면 현재 장식 Push→크기 재계산→Attach 순서다.
     void SetWidth(std::uint32_t token,float width) const;
+    // 메뉴 높이를 설정하며 장식이 있으면 다시 맞춰 부착한다.
     void SetHeight(std::uint32_t token,float height) const;
     // 00476050: 현재 fancy 자식에 먼저 요청하고 기본 Gump의 재그리기 요청을 호출한다.
     void Redraw(std::uint32_t token,bool erase) const;
@@ -85,6 +87,7 @@ public:
     void Idle(std::uint32_t token) const;
     // 00475c40/00475c50: 현재 표 토큰 및 현재 메뉴의 DWORD 항목 수를 읽는다.
     std::uint32_t Current() const;
+    // 현재 메뉴에 담긴 항목 수를 돌려준다.
     std::uint32_t ItemCount() const;
     // 00475c00: 현재 토큰을 꺼내고 칸을 지우며 판본별 index 쓰기 순서를 유지한다.
     // 예약 칸 꺼내기/표 범위 밖 접근은 원본 assert/무효 포인터 계약 밖이므로 변경 전에 거부한다.
@@ -96,8 +99,11 @@ public:
 private:
     // 도달한 노드/기본 노드/스택 칸만 검사한다. 예외 전에 실행된 원본 쓰기는 보존한다.
     MenuGumpNode& Node(std::uint32_t token) const;
+    // token에 해당하는 기본 Gump 생성 노드를 돌려준다.
     GumpCreateNode& BaseNode(std::uint32_t token) const;
+    // 현재 메뉴 스택의 위치 번호를 돌려준다.
     std::size_t Index() const;
+    // 현재 메뉴 스택 칸을 지우고 위치를 내린다.
     void DropCurrent() const;
     // 장식의 현재 제목 높이를 CRT 64비트 절삭 후 하위 signed DWORD로 변환해 재부착한다.
     void AttachFancy(std::uint32_t token) const;

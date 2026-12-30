@@ -9,6 +9,7 @@ import {compareCppJoinedLocalConnections} from '../tools/cpp-joined-local-connec
 // 두 독립 프로브의 명시 입력이며 실제 LAN에서 함께 수집한 값은 아니다.
 const stateMarker='netstorm_local_state\t1\n',registryMarker='netstorm_connection_registry\t1\n';
 const stateFile=fs.readFileSync(new URL('./fixtures/local-state-cpp-20261215.tsv',import.meta.url),'utf8'),registryFile=fs.readFileSync(new URL('./fixtures/connection-registry-cpp-20261215.tsv',import.meta.url),'utf8');
+// 탭·줄바꿈 형식의 덤프 글로 행 배열을 되돌리는 함수이다.
 const encode=rows=>rows.map(row=>row.join('\t')).join('\n')+'\n';
 
 // 동일 물리 속 실제 연결만 해석하고 buffer 미관측을 숨기지 않는다.

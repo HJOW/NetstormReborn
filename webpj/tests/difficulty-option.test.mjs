@@ -7,6 +7,7 @@ import { Settings } from '../www/platform/settings.js';
 
 test('난이도 선택지: 설정이 없거나 범위 밖이면 보통에 체크하고 1·3 은 쉬움·어려움에 체크한다', () => {
     const checked = (value) => difficultyChoices(value).filter((choice) => choice.checked).map((choice) => choice.label);
+    // 설정이 없거나 범위 밖인 값은 모두 보통에 체크되는지 확인한다.
     for (const value of [0, undefined, null, 2, 4, 99, -1]) assert.deepEqual(checked(value), ['Normal'], String(value));
     assert.deepEqual(checked(1), ['Easy']); assert.deepEqual(checked(3), ['Hard']);
     assert.deepEqual(difficultyChoices(0).map((choice) => [choice.label, choice.number]), [['Easy', 1], ['Normal', 2], ['Hard', 3]]);
@@ -14,6 +15,7 @@ test('난이도 선택지: 설정이 없거나 범위 밖이면 보통에 체크
 
 test('Tell 대상: 1~5 의 숫자 하나만 받고 대소문자는 무시하며 그 밖은 null 이다', () => {
     assert.equal(parseDifficultyTarget('Patch1101.SetDifficulty(1)'), 1); assert.equal(parseDifficultyTarget('patch1101.setdifficulty(3)'), 3); assert.equal(parseDifficultyTarget('PATCH1101.SETDIFFICULTY(2)'), 2); assert.equal(parseDifficultyTarget('Patch1101.SetDifficulty(4)'), 4); assert.equal(parseDifficultyTarget('Patch1101.SetDifficulty(5)'), 5);
+    // 형식에 맞지 않는 Tell 대상은 null 인지 확인한다.
     for (const bad of ['Patch1101.SetDifficulty(0)', 'Patch1101.SetDifficulty(6)', 'Patch1101.SetDifficulty(01)', 'Patch1101.SetDifficulty(-1)', 'Patch1101.SetDifficulty(2', 'Patch1101.SetDifficulty( 2)', 'Patch1101.SetLanguage(1)', '', null, undefined]) assert.equal(parseDifficultyTarget(bad), null, String(bad));
 });
 

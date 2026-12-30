@@ -13,6 +13,7 @@ import { buildFieryTailPalette, buildParticleGradient, mergeParticleGradients } 
 
 // 실제 PE 관측 fixture 이다(헤더 `#` 행 제외, CRLF 허용, 빈 마지막 열 보존). (2026-11-09 WB04-E186)
 const FIXTURES = path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures');
+// fixture 파일에서 빈 줄과 '#' 줄을 뺀 행을 탭으로 나눠 돌려준다.
 function rowsOf(name) {
     return fs.readFileSync(path.join(FIXTURES, name), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && line[0] !== '#').map((line) => line.split('\t'));
 }
@@ -23,6 +24,7 @@ const bytesOf = (text) => Uint8Array.from(text.match(/../g) ?? [], (pair) => par
 // 비정렬 4/8바이트 값을 호스트 구조체로 덮어씌우지 않고 읽는다(BigInt). (2026-11-09 WB04-E186)
 function number(bytes, offset, width) {
     let result = 0n;
+    // 바이트를 little endian 순서로 합쳐 BigInt 정수를 만든다.
     for (let index = 0; index < width; index += 1) result |= BigInt(bytes[offset + index]) << BigInt(index * 8);
     return result;
 }

@@ -20,6 +20,7 @@ export function parseCppIncomeAllocationTable(input, { timeTape, frameTable } = 
         if (row.sequence !== rows.length + 1 || (rows.length && row.offset < rows.at(-1).offset) || (row.phase > 2 && !(row.phase === 0xffffffff && row.frame === 0)) || !/^[0-9a-f]{16}$/u.test(row.data)) throw new Error('수입 할당 관측 순서/위치/입력 오류');
         if (frameTable) {
             const boundaries = frameTable.rows; let low = 0, high = boundaries.length; // 같은 시각 위치의 마지막 프레임 경계를 찾는다.
+            // 이진 탐색으로 행 위치 이하의 마지막 프레임 경계를 찾는다.
             while (low < high) { const middle = Math.floor((low + high) / 2); if (boundaries[middle].offset <= row.offset) low = middle + 1; else high = middle; }
             const boundary = boundaries[low - 1];
             if (boundary ? boundary.frame !== row.frame || boundary.phase !== row.phase : row.frame !== 0 || row.phase !== 0xffffffff) throw new Error('수입 할당 관측의 같은 실행 프레임 불일치');

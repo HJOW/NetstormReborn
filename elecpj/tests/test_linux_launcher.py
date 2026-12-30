@@ -31,6 +31,7 @@ def find_bash():
     return None
 
 
+# 시험에서 Linux 셸 스크립트를 실행할 bash 경로이다.
 BASH = find_bash()
 
 

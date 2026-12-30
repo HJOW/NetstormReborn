@@ -12,6 +12,7 @@
 #include <type_traits>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: PrimaryObservationStop.
 namespace {
 using namespace netstorm::o;
 // 원문 fixture의 마지막 빈 칸도 버리지 않는 구분자 파서다.

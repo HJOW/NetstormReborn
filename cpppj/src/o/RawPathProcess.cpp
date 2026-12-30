@@ -13,9 +13,11 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPathProcess 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 부착 전/중의 공유 버퍼 작성도 생성 당시의 같은 SID 풀만 사용한다.
 const SidPool& RawPathProcess::Pool() const { return pool_; }
+// 이 파일 안에서만 쓰는 도우미다: Read, Cell.
 namespace {
 // 원본 좌표 거의 올림 배율과 사제 프레임의 각도 주기다.
 constexpr float kCellBias=0.9999F;

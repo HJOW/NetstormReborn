@@ -13,6 +13,7 @@ function need(hook) { if (typeof hook !== 'function') throw new Error('Chat 수�
 // 실제 물리 안의 BYTE/WORD/DWORD 를 낮은 BYTE 부터 읽는다(지정 폭 밖은 읽지 않고 범위 밖은 RangeError).
 function read(bytes, at, width = 4) {
     if (at > bytes.length || width > bytes.length - at) throw new RangeError('Chat 수신 필드의 실제 물리 부족');
+    // 지정 폭의 바이트를 little endian 부호 없는 정수로 합친다.
     let value = 0; for (let index = 0; index < width; index += 1) value += bytes[at + index] * 2 ** (8 * index);
     return value;
 }
@@ -31,6 +32,7 @@ function bodyOffset(packet) {
 function text(bytes, at) {
     if (at > bytes.length) throw new RangeError('Chat 수신 문자열 시작 범위');
     const end = bytes.indexOf(0, at); if (end < 0) throw new RangeError('Chat 수신 문자열의 실제 NUL 없음');
+    // 시작 위치부터 NUL 앞까지의 바이트를 문자열로 만든다.
     let value = ''; for (let index = at; index < end; index += 1) value += String.fromCharCode(bytes[index]);
     return value;
 }

@@ -1,6 +1,7 @@
 using Netstorm.Assets;
 using Netstorm.Core.Rules;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 KnowledgeCatalogTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>지식 창 카드 격자 규칙 테스트 (원본 플레이 녹화 화면과 대조)</summary>

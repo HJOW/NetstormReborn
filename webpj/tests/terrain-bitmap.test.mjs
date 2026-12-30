@@ -20,7 +20,9 @@ import { RawTerrainBitmap, TerrainBitmapState } from '../www/core/raw-terrain-bi
 
 // 원본 관측 파일 행(머리글 제외)이다. 파일이 없으면 null 이라 해당 검사를 건너뛴다. (2026-11-11 WB04-E293)
 const rowsOf = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name))?.filter((row) => row[0] !== 'name') ?? null;
+// 섬 bitmap 의 원본 관측 행이다.
 const BITMAP_ROWS = rowsOf('island-bitmap-x86.tsv');
+// 섬 bitmap 부모 처리의 원본 관측 행이다.
 const PARENT_ROWS = rowsOf('island-bitmap-parent-x86.tsv');
 
 // 바이트의 소문자 16진 문자열이다(빈 출력은 fixture 처럼 '-'). (2026-11-11 WB04-E293)
@@ -134,6 +136,7 @@ test('지형 bitmap 은 청크 지도에서 성장·경계까지 합성한 Nativ
 // 작은 texture 를 쓰는 보조 조회 장치이다. pixels 는 200 stride 이며 칸 값은 (x + 10 × y + base) 이다. (2026-11-11 WB04-E293)
 function smallTexture(width, height, base) {
     const pixels = new Uint8Array(40000);
+    // 200×200 화소를 x + 10y + base 값의 하위 8비트로 채워 위치를 구별할 수 있는 작은 texture 를 만든다.
     for (let y = 0; y < 200; y += 1) for (let x = 0; x < 200; x += 1) pixels[y * 200 + x] = (x + 10 * y + base) & 0xff;
     return { width, height, pixels };
 }
@@ -148,7 +151,9 @@ test('지형 bitmap 의 지면 texture 는 폭-1/높이-1 주기로 분류된 �
     state.classified[0x78] = 7;
     const body = new RawTerrainBitmap(state, { value: 97 }, { texture: (type) => (type === 97 ? smallTexture(3, 4, 5) : smallTexture(2, 2, 0)) });
     const image = body.render(codes, 6, 5, new GameRandom(1));
+    // 6×5 결과의 모든 화소를 훑어 덮인 칸은 texture 반복 주기의 값, 나머지는 0인지 확인한다.
     for (let y = 0; y < 5; y += 1) {
+        // 한 줄의 x 6칸마다 분류 여부를 따져 기대 화소 값과 비교한다.
         for (let x = 0; x < 6; x += 1) {
             const covered = !(x % 2 === 0 && y % 2 === 1);
             assert.equal(image.pixels[y * 6 + x], covered ? ((x % 2) + 10 * (y % 3) + 5) & 0xff : 0, `${x},${y}`);

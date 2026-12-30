@@ -26,6 +26,7 @@ function readDword(raw, offset) {
 
 // 원본이 쓴 DWORD 폭만 바꾸고 이웃 필드와 padding 을 보존한다. (2026-11-08 WB04-E60)
 function writeDword(raw, offset, value) {
+    // value 의 4바이트만 써 이웃 필드와 padding 을 보존한다.
     for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (8 * index)) & 0xff;
 }
 

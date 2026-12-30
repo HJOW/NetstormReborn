@@ -11,6 +11,7 @@
 #include <memory>
 #include <string>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawButtonAssets, RawButtonHooks, RawButtonInputResult 등 형식이 있다.
 namespace netstorm::client {
 class RawCampaignSession; // 생산 패널과 같은 현재 실제 월드다.
 struct RawProductionHooks; // 현재 생산 UI 장치 효과다.
@@ -70,7 +71,9 @@ public:
     explicit RawButtonControls(o::OriginalEdition edition,RawButtonHooks hooks={},std::uint32_t* sharedFullRefresh=nullptr);
     // 참조하는 처리기를 먼저 해제하고 마지막에 노드 저장소를 해제한다.
     ~RawButtonControls();
+    // 노드 저장소와 처리기를 소유하므로 복사 생성을 금지한다.
     RawButtonControls(const RawButtonControls&)=delete;
+    // 노드 저장소와 처리기를 소유하므로 복사 대입을 금지한다.
     RawButtonControls& operator=(const RawButtonControls&)=delete;
     // 기본은 기존 자식을 Kill/Cleanup한다. preserveWorldUi는 돌 버튼만 교체한다. deferCleanup은 보존 모드에서 실제 HTML의 후반 소멸을 유지한다.
     void SetControls(std::span<const GumpControl> controls,std::span<const std::string> labels,

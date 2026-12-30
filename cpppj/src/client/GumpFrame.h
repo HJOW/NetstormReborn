@@ -2,6 +2,7 @@
 #pragma once
 #include "client/GumpLifetime.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpFrameHooks, GumpFrame 형식이 있다.
 namespace netstorm::client {
 // node는 처리 동안 안정된 노드를 제공한다. 세 가상 콜백은 같은 표/링크/플래그를 변경할 수 있다.
 // redraw는 가상 +8의 재그리기 요청이며 실제 픽셀 Draw와 별개다. 객체 해제는 지연 삭제 단계에서 수행한다.

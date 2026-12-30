@@ -172,6 +172,7 @@ public sealed class RawTerrainContext
     public void SetBounds(ChunkRect bounds)
     {
         _chunks = bounds;
+        // 청크 좌표를 16배해 칸 좌표로 바꾼다.
         static int Cells(int value) => unchecked((int)((uint)value << 4));
         _map.Bounds[0] = Cells(bounds.Left);
         _map.Bounds[1] = Cells(bounds.Top);

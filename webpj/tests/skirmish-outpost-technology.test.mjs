@@ -16,5 +16,6 @@ function parse(text){const list=new PlayerTechnologyList();for(let i=0;i<100;i++
 test('스커미시 Outpost: 실제 group10은 일반 all에서 제외되고 각 참가자의 시작 목록에만 명시된다',()=>{
  assert.equal(assets.types[126].group,10);assert.equal(parse('all').includes(126),false);
  const settings=createSkirmishSettings();settings.aiCount=3;const launch=buildSkirmishLaunch(settings,1);
+ // 플레이어와 AI 기술 목록마다 Outpost 타입이 한 번씩 있는지 확인한다.
  for(const key of ['myTech','ai2Tech','ai3Tech','ai4Tech']){const match=launch.script.match(new RegExp('^'+key+'="([^"\\n]+)"','m'));assert.ok(match,key);const types=parse(match[1]);assert.equal(types.filter(t=>t===126).length,1,key);assert.ok(types.length<=40);}
 });

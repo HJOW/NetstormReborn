@@ -1,6 +1,7 @@
 // 원본 AI 전체행동·개별프레임·Player1..8 자동방문/삭제 수명을 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiRuntimeGlobals, AiRuntimeHooks, RawAiRuntime 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 전체 프레임 모듈을 담는 네임스페이스다. 2026-11-19 0.647에서 R4-5 AI 런타임 결선용으로 추가했다.

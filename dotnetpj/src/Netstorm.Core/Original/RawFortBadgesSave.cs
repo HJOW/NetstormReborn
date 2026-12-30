@@ -1,5 +1,6 @@
 using static Netstorm.Core.Original.RawStorageBytes;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortBadgeSaveShape, FortBadgesSaveAssertion, FortBadgesSaveHooks 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
@@ -215,6 +216,7 @@ public static class RawFortBadgesSave
             }
             WriteByte(NeedBadges(memory.Buffer)(data), position, 0);
         });
+        // 타입마다 배지 수를 읽어 있는 것만 저장 버퍼에 쓴다.
         for (uint type = 0; type < 255; type++)
         {
             uint count = NeedBadges(hooks.Count)(type);

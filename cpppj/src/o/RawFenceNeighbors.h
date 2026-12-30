@@ -3,6 +3,7 @@
 #include "o/RawSquidFinder.h"
 #include <array>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFenceNeighbors 형식이 있다.
 namespace netstorm::o {
 // 이웃 검색의 TYPE 사거리와 방향별9×9 동맹은 현재 원본 저장소를 빌린다.
 class RawFenceNeighbors {

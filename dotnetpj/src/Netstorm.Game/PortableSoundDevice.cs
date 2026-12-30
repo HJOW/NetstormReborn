@@ -2,6 +2,7 @@ using System.Buffers.Binary;
 using Netstorm.Assets;
 using Netstorm.Client.Audio;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 PortableSoundDevice, PortableMusicFileStore, PortableMusicRuntime 등 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>DirectSound가 없는 운영체제에서 같은 버퍼 번호·반환값 계약을 소프트웨어 믹서와 SDL 출력으로 제공한다.</summary>
@@ -175,6 +176,7 @@ public sealed class PortableSoundDevice : IMissionSoundDevice
         {
             // 소리 스레드를 먼저 끝낸 뒤 버퍼를 지운다.
             _output?.Dispose(); _output = null;
+            // 남아 있는 음성 버퍼를 믹서에서 모두 반납한다.
             foreach (var voice in _buffers.Values) _mixer.Release(voice);
             _buffers.Clear();
             // 목록의 이름·음량·감쇠는 두고 버퍼 번호만 지운다.
@@ -275,6 +277,7 @@ public sealed class PortableMusicFileStore : IMusicFileStore
     /// <summary>열린 파일을 모두 닫는다.</summary>
     public void Dispose()
     {
+        // 열린 음악 파일을 모두 닫고 장치를 폐기 상태로 만든다.
         lock (_gate) { if (_disposed) return; _disposed = true; foreach (var file in _files.Values) file.Dispose(); _files.Clear(); }
     }
 }

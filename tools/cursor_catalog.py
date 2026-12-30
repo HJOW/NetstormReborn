@@ -46,6 +46,7 @@ def parse_cursor(path: Path):
     # XOR 비트맵은 아래 줄부터 저장되어 있다
     for y in range(height):
         row = header[offset + y * row_bytes: offset + (y + 1) * row_bytes]
+        # 한 행의 픽셀을 비트 깊이에 맞게 팔레트 색으로 푼다.
         for x in range(width):
             if bpp == 1:
                 color = palette[(row[x // 8] >> (7 - x % 8)) & 1]
@@ -64,6 +65,7 @@ def parse_cursor(path: Path):
     # AND 마스크도 아래 줄부터 저장되어 있다
     for y in range(height):
         row = header[offset + y * mask_bytes: offset + (y + 1) * mask_bytes]
+        # 마스크 행의 비트를 위아래를 뒤집어 읽어 채운다.
         for x in range(width):
             mask[height - 1 - y, x] = (row[x // 8] >> (7 - x % 8)) & 1
     return (hot_x, hot_y), width, height, xor, mask
@@ -86,6 +88,7 @@ def render_on_black(width, height, xor, mask):
     out = np.zeros((height, width, 3), dtype=int)
     # 모든 픽셀을 훑는다
     for y in range(height):
+        # 행의 픽셀마다 마스크와 XOR 값으로 검은 바탕 위 색을 정한다.
         for x in range(width):
             if mask[y, x] == 0:
                 out[y, x] = xor[y, x]
@@ -109,6 +112,7 @@ def cmd_catalog(args):
         pixels = picture.load()
         # 마스크 0 인 곳은 색, 반전 픽셀은 분홍으로 표시한다
         for y in range(height):
+            # 행의 각 열을 돌며 마스크가 0인 곳은 XOR 색을, 반전 픽셀은 분홍색을 칠한다.
             for x in range(width):
                 if mask[y, x] == 0:
                     pixels[x, y] = tuple(int(v) for v in xor[y, x]) + (255,)

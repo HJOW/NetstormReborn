@@ -3,14 +3,14 @@ using System.Text;
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortSubscriberWriteTests, SubWriteStop, SubWriteScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
 /// Fort Subscriber 저장(<see cref="RawFortSubscriberWrite"/>)을 독립 원본 입력과 대조한다.
 /// cpppj <c>FortSubscriberWriteTests</c>의 첫 번째 TEST_CASE(90행 전수 재생)만 옮겼다. (F2c-6, 2026-11-03)
 /// 두 번째 TEST_CASE(실제 저장소)는 Client 저장소를 쓰므로 Core가 아니라
-/// <c>Netstorm.Client.Tests.FortSubscriberWriteStorageTests</c>에서 잇는다.
-/// </summary>
+/// <c>Netstorm.Client.Tests.FortSubscriberWriteStorageTests</c>에서 다룬다.</summary>
 public sealed class FortSubscriberWriteTests
 {
     /// <summary>원본 관측과 같은 두 물리 버퍼 토큰이다. 호스트 주소가 아니다.</summary>
@@ -75,6 +75,7 @@ public sealed class FortSubscriberWriteTests
         {
             value = (value ^ item) * 0x100000001b3ul;
         }
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder result = new(16, 16);
         // 상위 nibble부터 고정 16글자로 표시한다
@@ -89,6 +90,7 @@ public sealed class FortSubscriberWriteTests
     /// <param name="bytes">표시할 바이트다.</param>
     private static string SubWriteHex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder result = new();
         // 실제 순서의 각 바이트만 표시한다
@@ -156,6 +158,7 @@ public sealed class FortSubscriberWriteTests
             {
                 throw new ArgumentException("Subscriber 저장 입력 열 수 오류", nameof(text));
             }
+            // 관측 행의 앞 필드를 입력 값으로 읽는다.
             for (int index = 0; index < Input.Length; index++)
             {
                 Input[index] = uint.Parse(fields[index], CultureInfo.InvariantCulture);
@@ -178,6 +181,7 @@ public sealed class FortSubscriberWriteTests
             {
                 // 길이 WORD 감김의 실제 전체 입력을 유지한다
                 uint length = Input[4] == 4 ? 255u : Input[4] == 5 ? 256u : 65536u;
+                // 이름 버퍼를 지정 길이만큼 반복되는 대문자로 채운다.
                 for (uint index = 0; index < length; index++)
                 {
                     Names[0][index] = (byte)(65 + index % 23);
@@ -265,6 +269,7 @@ public sealed class FortSubscriberWriteTests
             MemStreamHooks hooks = new();
             hooks.Buffer = pointer =>
             {
+                // 포인터에 해당하는 출력 버퍼를 찾는다.
                 for (int index = 0; index < SubWriteBuffers.Length; index++)
                 {
                     if (pointer == SubWriteBuffers[index])
@@ -348,6 +353,7 @@ public sealed class FortSubscriberWriteTests
             foreach (byte[] selected in Stream)
             {
                 uint pointer = SubWriteGet(selected, 0);
+                // 스트림의 네 필드를 읽되 첫 버퍼 포인터는 식별 번호로 바꾼다.
                 for (int index = 0; index < 4; index++)
                 {
                     uint field = index == 0 ? (pointer == SubWriteBuffers[0] ? 1u : pointer == SubWriteBuffers[1] ? 2u : 0u) : SubWriteGet(selected, index * 4);

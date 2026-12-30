@@ -12,6 +12,7 @@ void InstallClientMissionSendObservers(Client& client,o::RawPacketDispatch& disp
 bool CheckClientMetaVersion(Client& client,const std::function<void(std::string_view)>& tell,std::uint32_t major,std::uint32_t minor);
 //4b2c00/4b2cc0의실제현재CS/전역송신·재배치를장기Client본문으로공유한다.
 void NotifyClientMetaMaster(Client& client);
+// 보낸 이의 메타 게임 로그인 패킷을 현재 Client 상태로 처리한다.
 void ReceiveClientMetaGameLogin(Client& client,std::uint32_t sender,std::span<const std::uint8_t> packet);
 void InstallClientMetaGameLoginReceiver(Client& client,o::RawPacketDispatch& dispatch); //7ch의고정F와원문metadata를모든Client기본표에설치한다.
 //0fh의 기존 순수 본문과 실제 선택된 marker 삭제를 현재 Client 장기 데이터로 공유한다.

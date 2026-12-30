@@ -12,6 +12,7 @@ using namespace netstorm::test::rawscene;
 constexpr std::uintptr_t kReadFile=0x12200000U,kReadKey=0x12300000U,kNewReadKey=kReadKey+0x4000U; // 관측기의 서로 겹치지 않는 실제 입력 토큰이다.
 std::int32_t ReadSigned(std::uint32_t value) { return std::bit_cast<std::int32_t>(value); } // 원문 signed long으로 비트를 해석한다.
 std::vector<std::uint8_t> ReadUnhex(std::string_view text) { // 입력의 전체 BYTE와 첫 NUL 뒤의 데이터도 보존한다.
+    // 16진수 두 글자씩을 바이트로 바꿔 벡터를 만든다.
     std::vector<std::uint8_t> bytes;for (std::size_t index=0;index<text.size();index+=2) bytes.push_back(static_cast<std::uint8_t>(std::stoul(std::string(text.substr(index,2)),nullptr,16)));return bytes;
 }
 std::string ReadHex(std::span<const std::uint8_t> bytes) { return bytes.empty()?"-":Hex(bytes); } // 빈 원시 물리만 fixture의 대시로 표시한다.

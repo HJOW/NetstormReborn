@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBombActivation 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 // 실제 선택된 하위 누락을 무동작 성공으로 처리하지 않는다.
 template<class F> const F& Need(const F& hook) { if (!hook) throw std::logic_error("주문 활성화 실제 하위 미연결");return hook; }

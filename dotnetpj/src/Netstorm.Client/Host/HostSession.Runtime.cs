@@ -1,6 +1,7 @@
 // 실제 현재 Runtime의 실행 대여와 전체 월드 반납 관문을 세션에 연결한다.
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>장기 Gameplay의 현재 owner를 선택하는 세션 부분이다.</summary>

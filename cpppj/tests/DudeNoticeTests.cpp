@@ -8,6 +8,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DudeScene.
 namespace {
 // 원본의독립출력은저장된fixture에서만읽는다.
 const std::vector<std::vector<std::string>>& DudeRows() { static const auto rows=LoadFixture(NETSTORM_DUDENOTICE_FIXTURE).rows;return rows; }

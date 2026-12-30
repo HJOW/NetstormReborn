@@ -2,6 +2,7 @@ using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // AI 배치 선택·스캔·배치 본체를 실제 세션 장치에 연결한다.
@@ -83,7 +84,7 @@ public sealed partial class HostSession
     /// <param name="destroy">같은 실제 파괴 효과다.</param>
     /// <remarks>2026-12-10 1.963에서 R6-live2 배치 본체 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 2985~2998행의 dropScan·dropTargets 제외 선택·스캔·배치 조립이다.
-    /// 송신은 2026-12-13 2.008에서 같은 세션 배치 송신 바인딩에 이었고 실제 건설 본체는 후속에서 잇는다. 로컬 배치는 같은 실제 커서 로컬 건설에 잇는다.
+    /// 송신은 2026-12-13 2.008에서 같은 세션 배치 송신 바인딩에 이었다. 로컬 배치는 같은 실제 커서 로컬 건설에 잇는다.
     /// 2026-12-10 1.967에서 R6-live4c 스캔 빈자리 결선으로 빈자리 검사를 실제 배치 탐색에 연결했다.
     /// 2026-12-10 1.968에서 R6-live4c2 스캔 후보 평가 결선으로 후보 승인을 실제 배치 평가에 연결했다.
     /// 2026-12-10 1.969에서 R6-live4c3 가짜 부족 결선으로 가짜 갱신을 실제 가짜 부족 본체에 연결했다.</remarks>

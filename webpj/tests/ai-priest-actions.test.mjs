@@ -455,6 +455,7 @@ test('AI 사제 행동 생성자: 본체 소유자/같은 PATCH 풀/현재 전�
     const globals = { now: () => 0, mapLimit: () => 256, daisType: () => 165 };
     assert.ok(throws(() => new RawAiPriestActions(undefined, scene.pool, globals, scene.hooks)));
     assert.ok(throws(() => new RawAiPriestActions(scene.memory, {}, globals, scene.hooks)));
+    // 필수 전역 now·mapLimit·daisType 중 하나라도 없으면 생성자가 거부하는지 확인한다.
     for (const name of ['now', 'mapLimit', 'daisType']) assert.ok(throws(() => new RawAiPriestActions(scene.memory, scene.pool, { ...globals, [name]: undefined }, scene.hooks)));
     new RawAiPriestActions(scene.memory, scene.pool, globals, undefined);
     assert.equal(scene.trace.length, 0);

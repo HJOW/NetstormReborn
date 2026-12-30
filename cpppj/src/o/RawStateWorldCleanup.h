@@ -5,6 +5,7 @@
 #include <functional>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 StateWorldCleanupEffect, StateWorldCleanupGlobals, StateWorldCleanupHooks 형식이 있다.
 namespace netstorm::o {
 // 원문의 무인자/고정this 자식을 식별한다. enum값은Native주소이며host함수포인터로역참조하지않는다.
 enum class StateWorldCleanupEffect : std::uint32_t {

@@ -10,6 +10,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: MissileScene.
 namespace {
 // 실제 PE 관찰을 저장한 fixture를 읽는다. 기대값을 C++에서 계산하지 않는다.
 const std::vector<std::vector<std::string>>& Rows() { static const auto rows=LoadFixture(NETSTORM_GUNMISSILE_FIXTURE).rows;return rows; }

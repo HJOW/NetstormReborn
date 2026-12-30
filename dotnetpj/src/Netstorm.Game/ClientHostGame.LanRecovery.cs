@@ -5,6 +5,7 @@ using Netstorm.Net;
 // 근거: cpppj src/client/ClientLanRecovery.cpp·UberReconnect.inc다. 2026-12-25 DN 2.458(MOD-5b4)에서 추가했다.
 namespace Netstorm.Client.Host;
 
+/// <summary>게임 창을 담당하는 부분 클래스다.</summary>
 public sealed partial class ClientHostGame
 {
     /// <summary>한 LAN 전투가 끝날 때까지 지키는 값이다.</summary>

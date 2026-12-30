@@ -12,7 +12,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+# 저장소 루트 디렉터리를 가리키는 경로이다.
 ROOT = Path(__file__).resolve().parents[2]
+# 판본별 게임 실행 파일 경로이며 환경 변수로 바꿀 수 있다.
 EXE = {'dn': Path(os.environ.get('EXP_DN_EXE', ROOT / 'dotnetpj/src/Netstorm.Game/bin/Release/net10.0/Netstorm.exe')),
        'cp': Path(os.environ.get('EXP_CPP_EXE', ROOT / 'cpppj/build/bin/Release/Netstorm.exe'))}
 START = 130  # 시작 대화를 닫은 뒤 장면을 시작하는 프레임이다.
@@ -39,6 +41,7 @@ def hover(frame, *spots, stay=40):
     return [(frame + index * stay, 'pointer', '0,' + spot) for index, spot in enumerate(spots)]
 
 
+# 장면 정의에서 시작 단계 목록을 짧게 가리키는 별칭이다.
 S = START
 # 「전쟁의 시작」의 처음 화면에서 읽은 자리다.
 PRIEST, TEMPLE, GEYSER, ISLET, WORKSHOP, GROUND, SKY = '520,383', '385,430', '634,345', '586,530', '867,745', '720,340', '500,650'
@@ -115,6 +118,7 @@ def sounds(folder):
 def compare(out, scene):
     """찍은 화면과 소리를 견줘 한 장면의 결과를 찍는다."""
     base = Path(out) / scene; worst = []; total = 0
+    # 이전 실행에서 남은 차이 그림을 지운다.
     for old in base.glob('diff-*.png'): old.unlink()
     # 같은 프레임의 두 그림을 화소 단위로 견준다.
     for left in sorted((base / 'dn').glob('*.bmp')):
@@ -135,13 +139,18 @@ def compare(out, scene):
     print(f'   소리 DN {len(dn)}건, cpppj {len(cp)}건', '같음' if dn == cp else '다름')
     if dn != cp:
         import difflib
+        # 두 판본의 소리 기록이 다르면 차이 줄을 앞에서 14개까지 출력한다.
         for line in [l for l in difflib.unified_diff(['\t'.join(r) for r in cp], ['\t'.join(r) for r in dn], 'cpppj', 'DN', lineterm='', n=0) if not l.startswith('@@')][:14]: print('     ', line)
 
 
 if __name__ == '__main__':
+    # 출력 폴더와 장면 목록을 받는 명령줄 해석기이다.
     parser = argparse.ArgumentParser(); parser.add_argument('out'); parser.add_argument('scenes', nargs='?', default=','.join(SCENES))
     parser.add_argument('--lang', default='korean'); parser.add_argument('--only')
+    # 해석한 명령줄 옵션 값이다.
     options = parser.parse_args()
+    # 고른 장면마다 실행과 비교를 한다.
     for name in options.scenes.split(','):
+        # 한 장면을 지정한 판본 또는 두 판본 모두에서 실행한다.
         for side in ([options.only] if options.only else ['dn', 'cp']): run(side, options.out, name, options.lang)
         compare(options.out, name); sys.stdout.flush()

@@ -21,6 +21,7 @@ class CoreStop extends Error {}
 
 // 실제 원시 입력과 동일 배열/슬롯만 제공하며 부모 제어 흐름의 기대를 계산하지 않는다. 이 객체 자체가 globals 이다(원문 전역을 속성으로 직접 빌림). (2026-11-08 WB04-E3)
 class CoreDevice {
+    // CoreData 시험에 쓸 Player 바이트와 캐시 등 원시 저장소를 준비한다.
     constructor(values) {
         assert.equal(values.length, 10);
         // 실제 9×180 BYTE 이며 선택한 +6c 도 같은 물리이다. 캐시 10 BYTE, 짧은 실제 source 의 별도 물리이다.
@@ -47,7 +48,9 @@ class CoreDevice {
         this.mutation = values[9];
         // 전체 Player 미작성 BYTE 도 비교하고 부분 캐시 쓰기와 외부 source 를 구별한다.
         for (let byte = 0; byte < this.playerBytes.length; byte += 1) this.playerBytes[byte] = (seed + byte * 17) & 0xff;
+        // 캐시 10바이트를 seed 기반 패턴으로 채운다.
         for (let byte = 0; byte < this.cached.length; byte += 1) this.cached[byte] = (seed + byte * 11 + 23) & 0xff;
+        // 외부 source 바이트를 별도 seed 패턴으로 채운다.
         for (let byte = 0; byte < this.external.length; byte += 1) this.external[byte] = (seed + byte * 7 + 49) & 0xff;
         if (kind === 1) this.current = this.players.subarray(0xb4 + 0x6c, 0xb4 + 0x6c + 10);
         else if (kind === 2) this.current = this.players.subarray(8 * 0xb4 + 0x6c, 8 * 0xb4 + 0x6c + 10);
@@ -61,6 +64,7 @@ class CoreDevice {
         if (value === null) return '0';
         if (samePointer(value, this.cached)) return 'CACHED';
         if (samePointer(value, this.external)) return 'EXTERNAL';
+        // 포인터가 9개 Player 중 어느 CoreData 위치인지 찾아 이름을 돌려준다.
         for (let owner = 0; owner < 9; owner += 1) {
             const base = this.playerBytes.subarray(owner * 0xb4 + 0x6c);
             if (samePointer(value, base)) return `PLAYER${owner}`;
@@ -106,6 +110,7 @@ class CoreDevice {
 test('Player CoreData: 독립 PE 804관측(포인터·캐시·부분 쓰기·가변 alias)', { skip: !rows && '원본 fixture 없음' }, () => {
     const statuses = {};
     let count = 0;
+    // 관측 행마다 채팅 manager 장치를 실행해 정상·오류·중단 상태를 대조한다.
     for (const values of rows) {
         assert.equal(values.length, 11);
         assert.ok(values[0] === '639' || values[0] === '895');

@@ -4,6 +4,7 @@ using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 미션 시작의 실제 AI 생성 효과를 세션 소유 메모리·기록에 연결한다.
@@ -127,7 +128,7 @@ public sealed partial class HostSession
     /// <param name="types">같은 실제 TYPE 표다. 패치판 188개여야 한다.</param>
     /// <param name="definitions">같은 순서의 실제 자산 정의다. 에너지 조회에 116개가 필요하다.</param>
     /// <param name="initialUpdate">실제 초기 갱신 효과다. null이면 실제 기술·목록 몸체로 잇는다. null인데 실제 표 조회도 없으면 명시 거부한다.</param>
-    /// <param name="destroyTemple">실제 신전 제거 효과다. null이면 명시 거부한다. 월드 삭제 결선은 다음 단위다.</param>
+    /// <param name="destroyTemple">실제 신전 제거 효과다. null이면 명시 거부한다.</param>
     /// <param name="difficulty">11차 난이도 조회다. null이면 보통으로 둔다. 호스트는 ResolveMissionAiDifficulty를 통해 동맹을 확인한다.</param>
     /// <param name="changeNotify">실제 색 변경 뒤의 외부 통지다. null이면 표 쓰기만 한다.</param>
     /// <param name="typeTable">실제 기술 이름 조회용 표다. null이면 live 초기 갱신을 만들지 않고 명시 거부한다. 주입한 초기 갱신을 쓸 때는 필요 없다.</param>
@@ -320,7 +321,7 @@ public sealed partial class HostSession
             SetOwner = (sid, owner) => Pool.AllocatedBytes(sid)[LiveAiPlayerOwnerOffset] = unchecked((byte)owner),
             Pop = (sid, _, _, _) =>
             {
-                // 실제 기술 부모 SID를 같은 Player 기록 +0x9c에 둔다. 공간 등록·표시는 흐름의 live 부모에서 잇는다.
+                // 실제 기술 부모 SID를 같은 Player 기록 +0x9c에 둔다. 공간 등록·표시는 흐름의 live 부모가 맡는다.
                 uint owner = Pool.AllocatedBytes(sid)[LiveAiPlayerOwnerOffset];
                 BinaryPrimitives.WriteUInt32LittleEndian(PlayerRecords.AsSpan((int)owner * PlayerRecordStride + 0x9c, 4), unchecked((uint)sid));
             },

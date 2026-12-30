@@ -45,23 +45,29 @@ public sealed unsafe class FidelityFxUpscaler : IDisposable
 
     /// <summary>모든 구조체의 머리다. 종류 번호와 다음 확장 구조체 주소다.</summary>
     [StructLayout(LayoutKind.Sequential)]
+    /// <summary>FidelityFX 구조체의 종류 번호와 확장 구조체 주소를 담는 머리다.</summary>
     private struct Header { public ulong Type; public void* Next; }
 
     /// <summary>업스케일러 만들기 구조체다.</summary>
     [StructLayout(LayoutKind.Sequential)]
     private struct CreateDescription
     {
+        /// <summary>컨텍스트 생성 설명의 공통 머리다.</summary>
         public Header Header;
+        /// <summary>생성 플래그와 렌더 해상도, 출력 해상도다.</summary>
         public uint Flags, RenderWidth, RenderHeight, OutputWidth, OutputHeight;
+        /// <summary>FidelityFX 진단 메시지를 받는 콜백 주소다.</summary>
         public void* Message;
     }
 
     /// <summary>그래픽 장치 연결 구조체다. DirectX 12는 첫 주소만, Vulkan은 장치·물리 장치·함수 조회 주소를 쓴다.</summary>
     [StructLayout(LayoutKind.Sequential)]
+    /// <summary>DirectX 12나 Vulkan 장치를 SDK에 넘기는 구조체다.</summary>
     private struct BackendDescription { public Header Header; public nint Device, PhysicalDevice, ProcAddress; }
 
     /// <summary>텍스처 하나의 주소·설명·현재 상태다.</summary>
     [StructLayout(LayoutKind.Sequential)]
+    /// <summary>SDK에 넘기는 텍스처의 주소, 형식, 크기, 용도, 상태다.</summary>
     private struct Resource { public nint Handle; public uint Type, Format, Width, Height, Depth, MipCount, Flags, Usage, State; }
 
     /// <summary>색을 지터만큼 옮겨 다시 표본화하는 Catmull-Rom 식이다. Vulkan(GLSL)과 DirectX 12(HLSL)가 이름만 바꿔 함께 쓴다.</summary>
@@ -99,15 +105,25 @@ public sealed unsafe class FidelityFxUpscaler : IDisposable
     [StructLayout(LayoutKind.Sequential)]
     private struct DispatchDescription
     {
+        /// <summary>컨텍스트 생성 설명의 공통 머리다.</summary>
         public Header Header;
+        /// <summary>업스케일 명령을 기록할 명령 목록이다.</summary>
         public nint CommandList;
+        /// <summary>색, 깊이, 이동 벡터, 노출, 반응 마스크, 출력 텍스처다.</summary>
         public Resource Color, Depth, Motion, Exposure, Reactive, Transparency, Output;
+        /// <summary>표본 흔들림과 이동 벡터의 배율이다.</summary>
         public float JitterX, JitterY, MotionScaleX, MotionScaleY;
+        /// <summary>입력 렌더 해상도와 출력 해상도다.</summary>
         public uint RenderWidth, RenderHeight, OutputWidth, OutputHeight;
+        /// <summary>선명화를 켤지 정하는 값이다.</summary>
         public byte EnableSharpening;
+        /// <summary>선명도, 프레임 시간(밀리초), 사전 노출 값이다.</summary>
         public float Sharpness, FrameMilliseconds, PreExposure;
+        /// <summary>이전 프레임 누적을 버릴지 나타낸다.</summary>
         public byte Reset;
+        /// <summary>카메라 근거리·원거리 평면, 시야각, 미터 환산 계수다.</summary>
         public float CameraNear, CameraFar, CameraFov, ViewToMeters;
+        /// <summary>업스케일 실행 옵션 플래그다.</summary>
         public uint Flags;
     }
 

@@ -23,12 +23,19 @@ const PLAYER_ACTIVE_OFFSET = 0x50;
 // 원본 연결 객체에서 단일 분배가 읽고 쓰는 값이다(호스트 소켓 포인터 대신 명시적인 참조를 전달한다). flags(+0x34) 0x40 이면 닫힘, sender(+0x40)는 처리기의 첫 인자,
 // received(+0x44)/heartbeat(+0x48)는 일반/타입 6 패킷의 마지막 수신 시각, depth(+0x8c)는 즉시 콜백 중 증가하는 중첩 깊이, delayed(+0x7c)는 지연 큐 표시, address(+0x4c..5f)는 20BYTE 주소이다. (2026-11-11 WB04-E306)
 export class PacketConnection {
+    // 이 연결의 상태 플래그 값이다.
     flags = 0;
+    // 이 연결의 상대를 나타내는 송신자 번호이다.
     sender = 0;
+    // 일반 패킷을 마지막으로 받은 시각이다.
     received = 0;
+    // 타입 6(heartbeat) 패킷을 마지막으로 받은 시각이다.
     heartbeat = 0;
+    // 즉시 수신 콜백 안에서 증가하는 중첩 깊이이다.
     depth = 0;
+    // 이 연결이 지연 큐에 올라 있는지 나타낸다.
     delayed = false;
+    // 상대 주소를 담는 20바이트 저장소이다.
     address = new Uint8Array(20);
 
     // 필드를 한꺼번에 지정해 만든다(생략한 필드는 0). (2026-11-11 WB04-E306)

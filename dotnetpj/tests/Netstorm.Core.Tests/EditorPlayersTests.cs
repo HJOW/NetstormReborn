@@ -64,6 +64,7 @@ public sealed class EditorPlayersTests
             }
             string[] english = ["Human Player", "Player", "Computer #%d"], other = ["Jöueur", "Moi", "Bot [%d]"];
             // CP1252 범위의 원시 번역을 UTF8 표시 문자열과 섞지 않는다.
+            // 언어에 맞는 플레이어 이름 세 개를 널 종료 Latin1 바이트로 만든다.
             for (int index = 0; index < 3; index++) _translations[index] = Encoding.Latin1.GetBytes((_language == 0 ? english[index] : _language == 1 ? "" : other[index]) + '\0');
         }
         /// <summary>같은 물리의 지정4BYTE에만 명시 외부 효과를 쓴다.</summary>

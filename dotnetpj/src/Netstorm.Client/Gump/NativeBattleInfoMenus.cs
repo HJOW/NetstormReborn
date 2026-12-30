@@ -3,6 +3,7 @@
 // 0.917에서 RU-3 NSInfo HUD 묶음용으로 추가됐다.
 using Netstorm.Core.Original;
 
+// 창과 단추 같은 화면 요소의 네임스페이스다. 이 파일에는 BattleOptionMenuText, NativeBattleInfoMenuHooks, NativeBattleInfoMenus 형식이 있다.
 namespace Netstorm.Client.Gump;
 
 // 현재 원본 글꼴 바이트의 선택 문자열과 같은 실제 선택/번역 포인터의 논리 정체성이다.
@@ -67,7 +68,7 @@ public sealed class NativeBattleInfoMenuHooks
     public Func<uint, string>? Description { get; set; }
 }
 
-// BattleInfo의 정렬·전체·개별 메뉴 자식을 같은 controlled 스택에 작성한다. 제외·제거 메뉴는 후속 단위에서 잇는다.
+// BattleInfo의 정렬·전체·개별 메뉴 자식을 같은 controlled 스택에 작성한다.
 public static class NativeBattleInfoMenus
 {
     /// <summary>선택한 원문 위치에서만 장치를 요구한다. 0.917에서 추가됐다.</summary>
@@ -89,6 +90,7 @@ public static class NativeBattleInfoMenus
     private static void Choices(ReadOnlyMemory<byte> options, int index, int maximum, NativeBattleInfoMenuHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(hooks);
+        // 0부터 최댓값까지 선택지를 돌며 현재 값과 다른 항목만 고를 수 있게 메뉴에 넣는다.
         for (int selected = 0; selected <= maximum; selected++)
         {
             BattleOptionMenuText first = Need(hooks.Choice)(index, unchecked((uint)selected));
@@ -181,6 +183,7 @@ public static class NativeBattleInfoMenus
             }
 
             bool excluded = false;
+            // 타입이 제외 전역 목록에 있는지 확인한다.
             foreach (uint address in excludedGlobals)
             {
                 if (type == Need(hooks.Read)(address))
@@ -245,6 +248,7 @@ public static class NativeBattleInfoMenus
             }
 
             Need(hooks.BeginVertical)();
+            // 묶음의 지식 기록마다 설명을 이름으로 한 메뉴 항목을 만든다.
             foreach (KnowledgeRecord record in groups[group])
             {
                 string description = Need(hooks.Description)(record.Type);

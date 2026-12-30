@@ -23,6 +23,7 @@ struct MoviePcmOutput::Impl { // 완료되지 않은 WAVEHDR와 PCM은 OS가 반
         track.rate=wave.nSamplesPerSec;track.bytesPerSecond=wave.nAvgBytesPerSec;
     }
     void Reap(Track& track) { // 재생 완료한 앞 청크만 실제 장치에서 해제한다.
+        // 재생이 끝난 앞쪽 PCM 청크를 장치에서 해제하고 목록에서 뺀다.
         while (!track.blocks.empty() && (track.blocks.front()->header.dwFlags&WHDR_DONE)) { auto& block=*track.blocks.front();if (waveOutUnprepareHeader(track.device,&block.header,sizeof(WAVEHDR))!=MMSYSERR_NOERROR) break;track.blocks.pop_front(); }
     }
     void Close(Track& track) { // Reset이 모든 예약을 반환한 뒤에만 WAVEHDR/PCM을 반납한다.

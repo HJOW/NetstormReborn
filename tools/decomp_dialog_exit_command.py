@@ -13,6 +13,7 @@ from unicorn.x86_const import (UC_X86_REG_EAX,UC_X86_REG_EBX,UC_X86_REG_ECX,UC_X
     UC_X86_REG_FPCW,UC_X86_REG_FPSW,UC_X86_REG_FPTAG,UC_X86_REG_EFLAGS)
 
 NODE, CLOCK = TEXT+0x1000, TEXT+0x5000  # 실제HTML부모와명시벽시각의격리주소다.
+# OnExit의 resolve와 대입 명령 구간의 시작·끝 주소이다.
 RESOLVE, RESOLVED, ASSIGN, ASSIGNED = 0x4c85d2,0x4c863e,0x4c8a50,0x4c8b77  # EAX→EDI저장까지포함하는실제c83b0선택경로다.
 DESTROY = 0x4cf1c0  # 실제HTML부모소멸전체의입구다.
 FIXTURE = ROOT/'cpppj/tests/fixtures/dialog-exit-command-x86.tsv'  # 제품코드전에동결하는새독립원문이다.
@@ -37,6 +38,7 @@ class Oracle(ScriptOracle):
         with (ROOT/'extracted/refined/originals/functions.tsv').open(encoding='utf-8') as stream:
             facts={int(row['entry'],16):row for row in csv.DictReader(stream,delimiter='\t')}
         for entry in (DESTROY,0x4e66de):  # 실제소멸전체와메타atol진입의불연속범위다.
+            # 함수의 주소 조각을 하나씩 끝 주소 다음까지의 허용 구간으로 바꾼다.
             for part in facts[entry]['ranges'].split(';'):
                 low,high=(int(value,16) for value in part.split('-'))
                 self.allowed.append((low,high+1))
@@ -84,6 +86,7 @@ class Oracle(ScriptOracle):
 
     def registers(self,precision):
         """분리구간에도이전호출의일반/x87상태를남기지않는다."""
+        # 일반 레지스터와 x87 상태를 정해진 값으로 다시 설정한다.
         for register,value in ((UC_X86_REG_EAX,0),(UC_X86_REG_EBX,NODE),(UC_X86_REG_ECX,0),
             (UC_X86_REG_EDX,0),(UC_X86_REG_ESI,STACK+0x5c),(UC_X86_REG_EDI,0),
             (UC_X86_REG_EBP,0),(UC_X86_REG_ESP,STACK),(UC_X86_REG_EFLAGS,2),
@@ -113,6 +116,7 @@ class Oracle(ScriptOracle):
         ring=self.words(0x5cab28,1)[0]
         # 실제전체소멸의thiscall정상반환·비휘발레지스터·SEH를독립확인한다.
         saved={UC_X86_REG_EBX:0x12345678,UC_X86_REG_ESI:0x23456789,UC_X86_REG_EDI:0x3456789a,UC_X86_REG_EBP:0x456789ab}
+        # 소멸 함수가 보존해야 하는 레지스터에 표식 값을 넣는다.
         for register,value in saved.items():
             self.mu.reg_write(register,value)  # 원문소멸이보존해야하는입력이다.
         self.mu.reg_write(UC_X86_REG_ESP,STACK)
@@ -135,6 +139,7 @@ def main():
     args=parser.parse_args()
     if args.verify:
         report=json.loads(REPORT.read_text('utf-8'))
+        # 보고서의 SHA가 현재 파일 바이트와 같은지 확인한다.
         for path,wanted in report['sha256'].items():
             assert digest(ROOT/path)==wanted,path  # 기대값을재계산하지않는파일바이트검사다.
         assert report['rows']==len(inputs())

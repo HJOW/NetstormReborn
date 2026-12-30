@@ -5,6 +5,7 @@
 #include <functional>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SalvageCommandState, SalvageCommandHooks, RawSalvageCommand 형식이 있다.
 namespace netstorm::o {
 // 현재 미션/Player/제단 전역은 복제하지 않고 같은 저장소를 계속 참조한다.
 struct SalvageCommandState {

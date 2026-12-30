@@ -1,5 +1,6 @@
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RiftTypeTableTests, TestTypes 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -51,6 +52,7 @@ public sealed class RiftTypeTableTests
             }
             // 로딩 순서의 이름과 정의를 짝짓는다
             IReadOnlyList<string> order = RiftTypeLoadOrder.Get(edition);
+            // 로딩 순서의 이름마다 정의를 짝지어 넣는다.
             for (int index = 0; index < order.Count; index++)
             {
                 Sources.Add(new RiftTypeSource(order[index], _definitions[index]));
@@ -276,6 +278,7 @@ public sealed class RiftTypeTableTests
     {
         TestTypes source = new(OriginalEdition.Patch1078);
         RiftTypeTable table = source.Table(OriginalEdition.Patch1078);
+        // 이름으로 타입 레코드를 찾는다.
         OriginalTypeRecord Type(string name) => table.Types[table.Find(name)];
         // 내장·빈 타입도 후처리를 거쳐 mayDropOnIsle이 켜진다
         Assert.True(table.Types[0].Flags1 == TypeFlag1.MayDropOnIsle && table.Types[0].Flags2 == 0);
@@ -317,6 +320,7 @@ public sealed class RiftTypeTableTests
     [Fact]
     public void PropertyBoundaries()
     {
+        // 주어진 속성 본문을 첫 타입에 넣은 타입 표를 만든다.
         RiftTypeTable Table(string body, OriginalEdition edition = OriginalEdition.Patch1078)
         {
             RiftTypeDefinition definition = RiftTypeDefinition.Parse("typename test " + body + " A00:default:\"a.gif\"#0;");
@@ -324,6 +328,7 @@ public sealed class RiftTypeTableTests
             IReadOnlyList<string> order = RiftTypeLoadOrder.Get(edition);
             return new RiftTypeTable(edition, order.Select((name, index) => new RiftTypeSource(name, index == 0 ? definition : empty)).ToArray());
         }
+        // 속성 본문으로 만든 첫 자산 타입 레코드를 돌려준다.
         OriginalTypeRecord First(string body) => Table(body).Types[RiftTypeTable.FirstAssetTypeNumber];
         // 깊이: 이름의 부분 문자열(표 순서의 첫 일치)과 오프셋, 숫자 값
         Assert.Equal(-127, First("{ zorder=\"zoNONE\"; }").ZOrder);

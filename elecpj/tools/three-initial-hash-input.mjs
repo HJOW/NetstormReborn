@@ -1,4 +1,4 @@
-// E2005의 실제 세 Client 관측에서 서버 객체의 다른 공간 해시 링크와 각 끝점 원본 비트를 추출한다.
+// 실제 세 Client 관측(E2005)에서 서버 객체의 다른 공간 해시 링크와 각 끝점 원본 비트를 추출한다.
 // 사용: node elecpj/tools/three-initial-hash-input.mjs > 입력.tsv. 순서는 두 관측, 세 쌍, SID 오름차순이다.
 import fs from 'node:fs';
 import { gunzipSync } from 'node:zlib';

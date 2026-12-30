@@ -6,7 +6,9 @@
 #include <bit> // 원문 predictableCount의 signed 로그 비트를 보존한다.
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawMissionServerPackets 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Get, Put 등.
 namespace {
 constexpr std::size_t kStride=180,kCount=9,kPlayerPacketReserve=100; // 실제 Player와 송신 스택 예약 폭이다.
 // 선택된 실제 경계가 없으면 이전 부분 효과를 보존한 채 오류를 반환한다.

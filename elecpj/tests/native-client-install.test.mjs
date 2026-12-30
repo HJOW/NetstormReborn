@@ -12,16 +12,21 @@ import { ClientSpGlobals } from '../../webpj/www/core/client-sp-globals.js';
 import { GameRandom } from '../../webpj/www/core/random.js';
 import { installNativeClientDevices, NATIVE_CLIENT_INSTALL_ORDER } from '../../webpj/www/core/native-client-device-install.js';
 
+// 시험에 쓰는 실제 게임 자산 표와 데이터베이스이다.
 const real = realCaptureAssets();
+// 자산 삭제를 시험할 GameAssets 객체이다.
 const assets = new GameAssets(real.table, real.database);
 
+// 자산의 타입 표와 프레임 코드로 새 RawSurfaceStorage를 만든다.
 function makeStorage() {
     const types = buildTypeRecords(assets.typeTable.definitions);
     const frames = types.map(() => new FrameCodeTable([]));
+    // 실제 자산의 타입마다 프레임 코드 표를 해당 블록 칸에 채운다.
     for (const type of assets.types()) frames[70 + type.block] = FrameCodeTable.fromDefinition(type.definition);
     return new RawSurfaceStorage(types, frames, real.shapes, { source: assets });
 }
 
+// Native Client 설치에 넘길 시험용 장치들을 만들고 호출을 log에 기록한다.
 function makeDevices(log) {
     const randomGlobals = new ClientRandomGlobals(), spGlobals = new ClientSpGlobals(randomGlobals, () => 321);
     const gameRandom = new GameRandom(1, 2);
@@ -59,6 +64,7 @@ test('Native Client 최초 설치는 CPP 분기와 같은 순서로 묶는다', 
         const order = [];
         const originals = new Map();
         const names = ['bindGraphTrace', 'bindPostPopDevices', 'bindTransmissionDevices', 'bindPlayerRegularState', 'bindResourceDevices', 'bindProcessDevices', 'bindFlareDevices', 'bindManaDevices', 'bindRewardDevices', 'bindDeletionDevices', 'bindDamageableDevices', 'bindDaisFinish', 'bindSavedGame', 'bindContentDevices', 'bindContentCommand', 'bindCarrierReplenishment', 'bindBuriedResource', 'bindFenceAlliances', 'bindPlayerRecords', 'bindResidenceDevices', 'bindVortexDevices', 'bindRegionLifecycle', 'bindAttackSound', 'bindAllocationDiagnostics'];
+        // 설치에 쓰이는 bind 메서드를 감싸 호출 순서를 order에 기록한다.
         for (const name of names) {
             const original = storage[name].bind(storage);
             originals.set(name, original);
@@ -67,6 +73,7 @@ test('Native Client 최초 설치는 CPP 분기와 같은 순서로 묶는다', 
         try {
             installNativeClientDevices(storage, makeDevices([]));
         } finally {
+            // 감쌌던 저장소의 bind 메서드를 원래 함수로 되돌린다.
             for (const [name, original] of originals) storage[name] = original;
         }
         assert.deepEqual(order, [...NATIVE_CLIENT_INSTALL_ORDER]);

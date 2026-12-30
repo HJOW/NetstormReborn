@@ -33,6 +33,7 @@ test('일반 외곽 생성자는 실제 현재7/Player/Core/표면을 빌리며 
 });
 
 test('63BYTE 이름과 복구의 빈 이름·상위 DWORD 표식은 NUL 뒤 기존 BYTE를 보존한다',(t)=>{
+    // 긴 이름, 빈 복구 이름, 비ASCII 바이트 이름을 차례로 시험한다.
     for(const input of [{name:'A'.repeat(63)},{name:'',reconnect:true,mark:0x80000000},{name:Uint8Array.of(0xc1,0xe9,0,99)}]){
         const s=scene(t,{...input,change:(c)=>c.subscribers.handle().fill(0x55)}),o=s.owner,length=typeof input.name==='string'?input.name.length:2;
         assert.equal(o.handle[length],0);if(length<63)assert.equal(o.handle[length+1],0x55);if(input.name instanceof Uint8Array)assert.deepEqual(o.handle.subarray(0,2),Uint8Array.of(0xc1,0xe9));assert.equal(o.playerState.playerKnown,1);
@@ -40,6 +41,7 @@ test('63BYTE 이름과 복구의 빈 이름·상위 DWORD 표식은 NUL 뒤 기�
 });
 
 test('잘못된 일반 모드·파일 선택·복구/이름·Core는 실제 생성 실패 뒤 준비 대여를 반납한다',(t)=>{
+    // 생성이 거부돼야 하는 조건을 하나씩 만들어 예외를 확인한다.
     for(const change of [(c)=>{c.local.state().current[0]=6;},(c)=>{c.storage.ownerMode.fort=true;},(c)=>{c.storage.links.mission=true;},(c)=>{c.gameplay.world.editor=1;},(c)=>{c.gameplay.world.missionPost=true;},(_c,r)=>{r.handle='';},(_c,r)=>{r.handle='A'.repeat(64);},(_c,r)=>{r.handle='a\0b';},(_c,r)=>{r.reconnect=true;},(c)=>{c.coreData.current=c.coreData.cached();}]){
         assert.throws(()=>scene(t,{change}),/일반 (World|전투)/);
     } // 실제 RawCampaignSession 생성자의 실패 경로를 사용한다. 소유자 반납은 공통 장면의 종료 검사도 확인한다.
@@ -62,6 +64,7 @@ test('CPP24사례와 전체 공개 관측/재생 출처 해시가 보존된다',
     assert.equal(rows.length,24);assert.equal(names.length,24);assert.equal(metadata.cases,24);assert.equal(sha(data),metadata.sha256);assert.deepEqual(rows.map((row)=>row.id),Array.from({length:24},(_,index)=>index));assert.ok(metadata.sources['cpppj/src/client/RawCampaignSession.cpp']);
     for(const [name,hash] of Object.entries(metadata.sources)){assert.match(hash,/^[a-f0-9]{64}$/u);if(name.startsWith('elecpj/'))assert.equal(sha(fs.readFileSync(new URL('../../'+name,import.meta.url))),hash,name);} // CPP/라이브러리 해시는 관측 빌드의 출처다. 다른 OS의 CPP CRLF/LF를 제품 차이로 세지 않는다.
 });
+// 관측 행마다 일반 World 설치 비교 시험을 만든다.
 for(const row of rows)test('CPP 일반 World '+row.id+': '+names[row.id],()=>{
     assert.deepEqual(replayGeneralBattleWorld(row),{created:row.created,result:row.result,error:row.error,events:row.events});
 }); // 전체 State720/Player1620/동맹324/이름64/헤더180/Core장부·캐시/모드·난수·SP/풀·생성·대여와 실패/외부 효과를 마스킹 없이 비교한다.
@@ -84,6 +87,7 @@ for (const phase of [29, 33, 6]) {
 // NULL 외의 포인터와 장기 상태 일부만 맞춘 조합은 정상 메타 이탈로 가장하지 못한다.
 for (const phase of [29, 33]) {
     test(`준비 Core: phase${phase}의 잘못 남긴 포인터/Active/known/owner/Player를 거부한다`, t => {
+        // 잘못 남은 준비 상태를 하나씩 만들어 거부되는지 확인한다.
         for (const change of [
             c => { c.coreData.current = c.players.records().subarray(288, 298); },
             c => { c.coreData.current = c.coreData.cached(); },

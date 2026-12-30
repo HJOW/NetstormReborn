@@ -31,7 +31,9 @@ function throws(action, kind = Error) {
 
 // double 의 64비트 패턴을 10진 문자열로 읽고 쓰는 공용 DataView 이다. (2026-11-09 WB04-E208)
 const view = new DataView(new ArrayBuffer(8));
+// double 값을 64비트 패턴의 10진 문자열로 바꿔 돌려준다.
 const doubleToBits = (value) => { view.setFloat64(0, value, true); return view.getBigUint64(0, true).toString(); };
+// 10진 문자열의 64비트 패턴을 배정도 실수로 바꿔 돌려준다.
 const bitsToDouble = (text) => { view.setBigUint64(0, BigInt(text), true); return view.getFloat64(0, true); };
 
 // 실제 보호 Dude 생성 장면에 부모 입력·Regular Host·난수·진입점 몸체를 더한 장면이다(cpppj DropScene). (2026-11-09 WB04-E208)

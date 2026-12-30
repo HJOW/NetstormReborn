@@ -45,6 +45,7 @@ const byPosition = (first, second) => first.bounds.top - second.bounds.top || fi
 // ScrollingText 본문을 줄마다 [{ text, tag }] 로 바꾼다. 이어지는 같은 링크 조각은 하나로 합치고 빈 줄은 뺀다. 그림 조각은 글자가 없다.
 export function textLines(body, decode) {
     const lines = [];
+    // 본문의 확정된 줄과 아직 끝나지 않은 줄을 차례로 읽어 글자 줄로 바꾼다.
     for (const fragments of [...body.hardLines, body.pending]) {
         const runs = [];
         // 같은 줄 안에서 서식만 바뀐 조각을 이어 붙인다.
@@ -59,6 +60,7 @@ export function textLines(body, decode) {
 
 // 투명한 HTML 층 하나를 소유한다. 화면이 바뀔 때만 요소를 다시 만들고 초점을 이어 준다.
 export class AccessibleMenu {
+    // 장치 묶음, 문서, 캔버스, HTML 층의 요소들과 사건 해제 제어기를 담는다.
     #devices; #document; #canvas; #layer; #content; #status; #abort = new AbortController();
     // 고대비 모드 조회와 지금 켜져 있는지, 원래 문서 언어다.
     #contrast; #forced = false; #savedLanguage;
@@ -71,7 +73,9 @@ export class AccessibleMenu {
     // 도움말 본문의 링크 요소와 본문 안 사각형, 마지막 스크롤 위치다.
     #links = []; #scroll = -1;
 
+    // 필요한 장치 함수를 확인하고 캔버스 위에 접근성용 HTML 층을 만든다.
     constructor(devices) {
+        // 접근성 층이 요구하는 장치 함수가 모두 있는지 확인한다.
         for (const name of ['view', 'decode', 'opensMenu', 'keyDown', 'keyUp', 'gesture']) if (typeof devices?.[name] !== 'function') throw new TypeError(`접근성 층의 장치가 없습니다: ${name}`);
         const doc = this.#document = devices.root.ownerDocument, signal = this.#abort.signal; this.#devices = devices; this.#canvas = devices.canvas;
         this.#savedLanguage = doc.documentElement.getAttribute('lang');
@@ -87,6 +91,7 @@ export class AccessibleMenu {
 
     // 층 요소와, 초점이 이 층 안에 있는지다.
     get element() { return this.#layer; }
+    // 문서의 초점이 접근성 층의 내용 영역 안에 있는지 돌려준다.
     get focused() { return this.#content.contains(this.#document.activeElement); }
 
     // 화면이 바뀌었으면 요소를 다시 만들고, 본문이 스크롤됐으면 링크 자리만 옮긴다.
@@ -140,6 +145,7 @@ export class AccessibleMenu {
     #buildMenu(menu, popup, texts, width, height) {
         this.#content.append(this.#make('h1', { textContent: 'NetStorm' }, READER_ONLY));
         const group = this.#make('nav', { 'aria-label': texts.menu }), buttons = menu.buttons.map((button) => ({ button, bounds: button.bounds() })).sort(byPosition); let openerText = texts.menu;
+        // 화면 순서로 정렬한 메인 메뉴 버튼마다 투명한 HTML 버튼을 만든다.
         for (const { button, bounds } of buttons) {
             const key = `button:${button.label}`, opens = this.#devices.opensMenu(button.command), expanded = opens && popup?.name === button.command.target;
             if (expanded) { this.#opener = key; openerText = button.text; }
@@ -179,11 +185,13 @@ export class AccessibleMenu {
         // 본문 줄마다 문단을 만들고 첫 줄은 제목으로 쓴다. 유닛 정보 칸이 있으면 본문 앞에 넣는다.
         const append = (body, linked) => { for (const runs of textLines(body, decode)) {
             const line = this.#make(heading ? 'h2' : 'p', {}, { margin: '0 0 4px', font: 'inherit' }); heading = false;
+            // 한 줄의 조각을 차례로 붙이되 링크 자리가 있는 조각은 링크 요소로 만든다.
             for (const run of runs) line.append(linked && run.tag && rects.has(run.tag) ? this.#link(menu, dialog, run, rects.get(run.tag), used, frame) : this.#document.createTextNode(run.text));
             text.append(line);
         } };
         append(dialog.body, true); if (dialog.information) { heading = false; const saved = [...text.childNodes]; text.replaceChildren(); append(dialog.information, false); text.append(...saved); }
         const title = text.querySelector('h2')?.textContent.trim(); text.setAttribute('aria-label', title || texts.help); box.append(text);
+        // 대화상자의 Back과 OK 버튼에 대응하는 HTML 버튼을 만든다.
         for (const [key, button] of [['back', dialog.backButton], ['ok', dialog.okButton]]) box.append(this.#button(key, button.text, button.bounds(), width, height, () => { dialog.press(key); menu.dirty = true; }));
         this.#content.append(box); this.#placeLinks(dialog.body);
     }
@@ -202,6 +210,7 @@ export class AccessibleMenu {
     // 링크 버튼을 현재 스크롤 위치의 그림과 같은 자리에 놓는다.
     #placeLinks(body) {
         this.#scroll = body.scroll;
+        // 등록한 모든 링크를 본문 스크롤 값을 뺀 위치로 다시 놓는다.
         for (const { link, rect, width, height } of this.#links) Object.assign(link.style, this.#place({ left: rect.left, right: rect.right, top: rect.top - body.scroll, bottom: rect.bottom - body.scroll }, width, height));
     }
 
@@ -209,6 +218,7 @@ export class AccessibleMenu {
     #buildKnowledge(dialog, texts, width, height) {
         const box = this.#make('div', { role: 'dialog', 'aria-modal': 'true', 'aria-label': texts.knowledge }), press = (key, bounds) => () => { this.#card = key; dialog.pointerDown(Math.trunc((bounds.left + bounds.right) / 2), Math.trunc((bounds.top + bounds.bottom) / 2)); };
         const cards = [...dialog.themes().map(({ name, bounds }, index) => ({ key: `theme:${index}`, name, bounds })), ...dialog.cards().map((card) => ({ key: `type:${card.type}`, name: card.name, bounds: card.bounds }))].sort(byPosition);
+        // 원소 머리와 유닛 카드마다 누를 수 있는 HTML 버튼을 만든다.
         for (const { key, name, bounds } of cards) box.append(this.#button(key, name, bounds, width, height, press(key, bounds)));
         const close = this.#button('close', texts.close, { left: width / 2 - 50, right: width / 2 + 50, top: 8, bottom: 36 }, width, height, () => { this.#card = ''; dialog.close(); });
         close.addEventListener('focus', () => Object.assign(close.style, { color: '#fff', background: '#222' })); close.addEventListener('blur', () => Object.assign(close.style, { color: 'transparent', background: 'none' }));
@@ -218,6 +228,7 @@ export class AccessibleMenu {
     // 요소 하나를 만든다. attributes 의 textContent·type·tabIndex 는 속성이 아니라 요소의 값으로 넣는다.
     #make(tag, attributes = {}, style = {}) {
         const element = this.#document.createElement(tag); Object.assign(element.style, style);
+        // 속성 목록을 돌며 일부는 요소 속성으로, 나머지는 HTML 속성으로 설정한다.
         for (const [name, value] of Object.entries(attributes)) if (['textContent', 'type', 'tabIndex'].includes(name)) element[name] = value; else element.setAttribute(name, value);
         return element;
     }
@@ -241,6 +252,7 @@ export class AccessibleMenu {
     // 초점이 들어온 요소를 기억하고 테두리를 그린다. 스크롤 밖의 링크면 먼저 보이게 한다.
     #onFocus(element) {
         this.#ring(element, true); this.#devices.gesture();
+        // 초점을 받은 요소의 키를 찾아 기억하고, 표시 후속 처리가 있으면 실행해 화면을 갱신한다.
         for (const [key, entry] of this.#elements) if (entry.element === element) { this.#focusKey = key; entry.shown?.(); if (entry.shown) this.update(); return; }
     }
 

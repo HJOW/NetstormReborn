@@ -3,6 +3,7 @@
 #include "client/SoundMusic.h"
 #include <exception>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MusicRuntimeState, MusicRuntimeHooks, MusicRuntime 형식이 있다.
 namespace netstorm::client {
 // 원본 500ms 갱신 주기와 종료 때의 5000ms 대기/최대 두 번 중단 요청이다.
 inline constexpr std::uint32_t kMusicUpdateMilliseconds=500,kMusicShutdownMilliseconds=5000,kMusicWaitTimeout=0x102;
@@ -46,6 +47,7 @@ public:
     ~MusicRuntime();
     // worker callback이 this를 참조하므로 복제/이동하지 않는다.
     MusicRuntime(const MusicRuntime&)=delete;
+    // 작업 스레드 콜백이 this를 참조하므로 복사 대입을 금지한다.
     MusicRuntime& operator=(const MusicRuntime&)=delete;
     // 이미 준비됐으면 아무 일도 하지 않는다. 소리 준비 전에도 두 채널의 알려진 필드를 초기화하지만 worker는 만들지 않는다.
     void Initialize();

@@ -11,6 +11,7 @@ import struct
 import sys
 from pathlib import Path
 
+# 저장소 루트 디렉터리 경로이다.
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 # Player 기록 180바이트 안의 brain 토큰(+0xb0)·첫 지역(+0x78) 위치다.
@@ -24,6 +25,7 @@ RECORD_BYTES = 180
 def read_rows(path):
     """덤프 TSV를 (종류, 키)별 필드 목록으로 읽는다. 손상된 행은 거부한다."""
     rows = {}
+    # 덤프의 각 행을 탭으로 나눠 (종류, 키)별로 모은다.
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         columns = line.split("\t")
         if columns == ["end"]:
@@ -62,6 +64,7 @@ def compare_route(cpp_path, dn_path):
     brain_diff = {}
     brain_tokens = {}
     player_offsets = {}
+    # 소유자마다 두 판본의 플레이어 기록을 읽어 brain 토큰과 차이를 모은다.
     for owner in owners:
         left, right = player_raw(cpp, owner), player_raw(dn, owner)
         if left is not None:
@@ -74,10 +77,12 @@ def compare_route(cpp_path, dn_path):
             continue
         if brain_token(left) != brain_token(right):
             brain_diff[owner] = (brain_token(left), brain_token(right))
+        # 두 판본의 플레이어 기록에서 값이 다른 위치를 소유자별로 모은다.
         for index, (first, second) in enumerate(zip(left, right)):
             if first != second:
                 player_offsets.setdefault(index, []).append(int(owner))
     sp_diff = {}
+    # 소유자별 SP를 견줘 다른 값만 기록한다.
     for owner in sorted(set(cpp.get("sp", {})) | set(dn.get("sp", {})), key=int):
         left, right = cpp.get("sp", {}).get(owner), dn.get("sp", {}).get(owner)
         if left != right:
@@ -100,6 +105,7 @@ def summarize(collection):
     routes = sorted(path.name for path in Path(collection).iterdir() if path.is_dir())
     per_route, totals = {}, {"routes": 0, "brain_diff_owners": 0, "sp_diff_owners": 0,
                              "player_diff_cells": 0, "random_diff_routes": 0}
+    # 경로마다 두 판본의 90프레임 덤프를 비교해 차이를 집계한다.
     for route in routes:
         cpp_path = Path(collection) / route / "cpp" / "f090.tsv"
         dn_path = Path(collection) / route / "dn" / "f090.tsv"
@@ -124,6 +130,7 @@ def main(argv=None):
     parser.add_argument("--json", default=None)
     args = parser.parse_args(argv)
     summary = summarize(args.collection)
+    # 경로별 비교 결과를 한 줄씩 출력하고 덤프가 없으면 MISSING으로 표시한다.
     for route, compared in summary["per_route"].items():
         if compared.get("missing"):
             print(f"{route} MISSING")

@@ -59,6 +59,7 @@ public sealed class PortableDeviceTests
     public void MixerPlaysLoopsAndAppliesVolumeAndPan()
     {
         var mixer = new SoftwareSoundMixer(100); byte[] data = new byte[8];
+        // 16비트 PCM 표본 4개를 같은 값 16000으로 채운다.
         for (int i = 0; i < 4; i++) BinaryPrimitives.WriteInt16LittleEndian(data.AsSpan(i * 2), 16000);
         SoftwareSoundMixer.Voice voice = Assert.IsType<SoftwareSoundMixer.Voice>(mixer.Create(Format(1, 100, 16), data)); short[] output = new short[12];
         mixer.Mix(output); Assert.All(output, value => Assert.Equal(0, value)); Assert.Equal(0u, mixer.Status(voice));

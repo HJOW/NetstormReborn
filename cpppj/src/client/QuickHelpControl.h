@@ -8,6 +8,7 @@
 #include <string_view>
 #include <vector>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 QuickHelpPopupState, QuickHelpHistory, QuickHelpOpenState 등 형식이 있다.
 namespace netstorm::client {
 // 005ca938/940이다. 모든 팝업과 Help Back이 같은 마지막 명령/80바이트를 사용한다.
 struct QuickHelpPopupState {

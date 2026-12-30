@@ -3,6 +3,7 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 IntroDetectTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 시작 detect intro의 현재 경로·파일 존재 판정을 대조한다.
@@ -53,8 +54,10 @@ public sealed class IntroDetectTests
     [Fact]
     public void MissingLanguageUsesEnglishMovie()
     {
+        // 언어별 인트로 영상 경로를 만드는 시험용 MOVIE 폴더 경로다.
         const string folder = "C:\\게임/MOVIE\\";
         List<string> files = [folder + "englishintro2x.smk", folder + "germanintro2x.smk"], calls = [];
+        // 조회한 파일 이름을 기록하고 가상 파일 목록에 있는지 돌려준다.
         bool Exists(string name) { calls.Add(name); return files.Contains(name); }
         // 원본 영상이 없는 네 언어와 대문자 이름이다.
         foreach (string language in new[] { "korean", "japanese", "french", "spanish", "KOREAN" })

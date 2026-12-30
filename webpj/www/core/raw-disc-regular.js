@@ -39,8 +39,11 @@ function remainder(value, divisor) {
 
 // 썬 디스크 가상 Handle 의 방향별 반복 처리기이다(글자별 프레임 구간 처리기와 구별). (2026-11-13 WB04-E364)
 export class RawDiscRegular {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 디스크의 다음 프레임을 지정하는 설정기이다.
     #setter;
 
     // PATCH 풀·같은 풀의 지정기·188칸 TYPE 표를 확인한다. (2026-11-13 WB04-E364)

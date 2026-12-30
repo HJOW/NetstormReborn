@@ -9,6 +9,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: AssetRegularScene.
 namespace {
 // 복원한 부모의 실제 가상 표 기록값이다. 호스트 포인터로 호출하지 않는다.
 constexpr std::array<std::uint32_t,3> kPatchTables{0x50f540,0x50da88,0x5196f0},kCdTables{0x501b90,0x500760,0x501d28};
@@ -47,6 +48,7 @@ struct AssetRegularScene {
                 Update(sid,flags);
                 if (input[24]==4) Put(pool.AllocatedBytes(kSource),patch ? 36 : 34,7,patch ? 4 : 1);
             },[](Sid,std::uint32_t) { throw std::logic_error("합성 입력은 해시 단계1을 유지해야 합니다"); },
+            // 재Pop 경계에 도달하면 시험 실패 예외를 던지는 콜백을 넘긴다.
             [](Sid,float,float,std::uint32_t) { throw std::logic_error("합성 입력은 재Pop 경계에 도달하지 않습니다"); }}),
         advance(pool,frames,setter) {
         // native fixture의 단일 풀 번호를 확보한다.
@@ -182,6 +184,7 @@ TEST_CASE(AssetRegular_RejectsMissingEffectsAndForeignPool) {
     catch (const std::invalid_argument&) { failed=true; }CHECK(failed);
 }
 
+// 이 파일 안에서만 쓰는 도우미다: ReplayResidenceCoordinates.
 namespace {
 // 별도 원본 관찰의 축 교차/경계 좌표를 같은 실제 Handle/Finder/난수 저장소에서 대조한다.
 void ReplayResidenceCoordinates(std::string_view edition) {

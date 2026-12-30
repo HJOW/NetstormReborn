@@ -48,6 +48,7 @@ const signed = (value) => value | 0;
 // 비정렬 네 BYTE 를 낮은 BYTE 부터 unsigned 로 읽는다. (2026-11-15 WB04-E560)
 function readDword(bytes, offset) {
     let value = 0;
+    // bytes 의 offset 위치 4바이트를 리틀 엔디언 DWORD 로 합친다.
     for (let index = 0; index < 4; index += 1) value = (value | (bytes[offset + index] << (index * 8))) >>> 0;
     return value;
 }
@@ -62,6 +63,7 @@ function currentPlayers(globals) {
 // 0048f4e0: 구독자가 있는 Player 1..8 모두가 flags 0x22 중 하나를 가졌는지 본다. 한 행이 틀려도 8행을 모두 순회하며 행마다 현재 base 를 다시 읽는다. (2026-11-15 WB04-E560)
 function allLogged(globals) {
     let result = true;
+    // 구독 중인 플레이어가 모두 로그인 상태인지 검사한다.
     for (let owner = 1; owner < PLAYER_COUNT; owner += 1) {
         const rows = currentPlayers(globals);
         const base = owner * PLAYER_STRIDE;
@@ -138,12 +140,14 @@ export function runBattleResourceFrame(globals, hooks) {
             const center = signed(corner + 1);
             // 현재 TYPE 와 실제 flags1 finder 로 아홉 구역을 먼저 센다.
             const counts = new Array(CELL_COUNT + 1).fill(0);
+            // 아홉 구역 각각에 현재 있는 간헐천 수를 센다.
             for (let cell = 1; cell <= CELL_COUNT; cell += 1) {
                 const rectangle = need(hooks.partition)(cell);
                 counts[cell] = signed(need(hooks.count)(rectangle));
             }
             // 후보는 원문 1..9 순서이며 목표보다 적은 구역이다.
             const choices = [];
+            // 간헐천 수가 구역 목표에 못 미치는 구역을 보충 후보로 모은다.
             for (let cell = 1; cell <= CELL_COUNT; cell += 1) if (counts[cell] < target(cell, corner, center)) choices.push(cell);
             if (choices.length) {
                 // 후보가 하나면 난수를 쓰지 않고, 둘 이상이면 실제 공유 난수를 한 번 소비한다.

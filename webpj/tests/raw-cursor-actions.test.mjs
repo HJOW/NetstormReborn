@@ -20,6 +20,7 @@ const numbers = (value) => value.split(',').map((field) => Number(field) >>> 0);
 
 // 원본 실행기와 같은 명시 효과 입력만 갖는 현재 커서 장면이다. (2026-11-15 WB04-E547)
 class ActionScene {
+    // 커서 동작 검사에 필요한 타입 표와 드롭·수명 상태를 준비한다.
     constructor() {
         this.types = Array.from({ length: 188 }, () => ({ group: 0 }));
         this.drop = new CursorDropState();

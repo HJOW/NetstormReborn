@@ -27,6 +27,7 @@ public sealed class McpProtocolTests
     {
         JsonObject? list = McpProtocol.Handle(JsonNode.Parse("""{"jsonrpc":"2.0","id":2,"method":"tools/list"}"""), _ => { });
         var names = list!["result"]!["tools"]!.AsArray().Select(tool => tool!["name"]!.GetValue<string>()).ToHashSet();
+        // 도구 목록 응답에 필요한 MCP 도구 이름이 모두 있는지 확인한다.
         foreach (string name in new[] { "netstorm_status", "netstorm_report", "netstorm_screenshot", "netstorm_input", "netstorm_wait_frames", "netstorm_record_start", "netstorm_record_stop", "netstorm_quit", "netstorm_watch_bridge", "netstorm_dialog", "netstorm_dialog_click", "netstorm_view", "netstorm_placement_candidates" }) Assert.Contains(name, names);
         Assert.Equal(McpProtocol.ToolNames.Order(), names.Order()); var queued = new List<McpToolCall>();
         Assert.Null(McpProtocol.Handle(JsonNode.Parse("""{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"netstorm_input","arguments":{"actions":[{"op":"esc"}]}}}"""), queued.Add));

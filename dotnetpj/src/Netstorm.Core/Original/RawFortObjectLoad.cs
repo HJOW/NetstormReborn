@@ -1,6 +1,7 @@
 using System.Globalization;
 using Netstorm.Core.Simulation;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortObjectLoadState, FortObjectLoadHooks, FortObjectStreamHooks 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
@@ -148,11 +149,6 @@ public sealed class FortObjectLoadHooks
 }
 
 /// <summary>
-/// 값형 Fort 해석의 데이터만 사용하며 결과는 실제 SID·표시·함수 수다(cpppj <c>o/RawFortObjectLoad</c>).
-/// 모든 경계는 types·frames·state·pool·hash·random과 같은 객체보다 오래 살아야 한다.
-/// </summary>
-/// <remarks>2026-11-03 F2c-2에서 추가했다. 스트림 적재(ObjectStream·LoadStream 계열)는 F2c-3에서 잇는다.</remarks>
-/// <summary>
 /// 같은 월드 모듈의 준비·깊이 경계를 전달하는 실제 Objects 스트림 장치다(cpppj <c>o/RawFortObjectStream.h</c>의 <c>FortObjectStreamHooks</c>).
 /// 원본 DWORD 토큰은 실제 MemStream을 쓰며 생성 해석 목록을 만들지 않는다.
 /// </summary>
@@ -190,6 +186,7 @@ public sealed class FortObjectStreamHooks
     public Action<uint>? Assertion { get; set; }
 }
 
+/// <summary>저장된 요새의 객체들을 월드에 읽어 들이는 클래스다.</summary>
 public sealed class RawFortObjectLoad
 {
     /// <summary>공통 raw 읽기 WORD·HP와 기본 프레임 위치다.</summary>
@@ -896,6 +893,7 @@ public sealed class RawFortObjectLoad
         {
             return type;
         }
+        // 변환 버퍼에서 저장 타입 번호에 해당하는 값을 읽는다.
         uint Read(uint pointer)
         {
             ReadOnlySpan<byte> bytes = NeedStream(hooks.ConversionBuffer)(pointer);

@@ -1,3 +1,4 @@
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 PlayerParticipationAssertion, PlayerParticipationState, PlayerParticipationReads 등 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>원본이 진단만 남기고 계속 진행하는 두 assertion 의 종류.</summary>

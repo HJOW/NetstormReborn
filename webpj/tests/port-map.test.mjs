@@ -103,6 +103,7 @@ test('이식 대응표: 후보 신규 단위 경로별 분류', () => {
     for (const key of ['client/ClientMetaSpriteRefresh', 'client/NativeMetaSpriteRefresh']) overridden.set(key, 'exclude-mp');
     // 인트로 영상(CD 전용) 다섯 단위는 사용자 결정(E1202)으로 웹 빌드에서 제외한다.
     for (const key of ['client/RawMovieControls', 'client/MoviePlayback', 'client/MoviePcmOutput', 'client/MovieLifecycle', 'client/SmackerDecoder']) overridden.set(key, 'exclude-host');
+    // 분류 대상마다 덮어쓴 값 또는 기대 분류와 일치하는지 확인한다.
     for (const [key, expected] of classified) assert.equal(classify(key)?.class, overridden.get(key) ?? expected, key);
     assert.deepEqual(['client/NativeFortSaveVirtual', 'client/ClientMetaSpriteRefresh', 'client/NativeMetaSpriteRefresh', 'client/SkirmishSetup', 'client/UberReconnect', 'client/ClientTimeSource'].map((key) => classify(key)?.class), ['port', 'exclude-mp', 'exclude-mp', 'port', 'port', 'adapt']);
     // 두 기준선을 읽을 수 있으면 목록이 추가 단위 전체와 정확히 같은지 확인한다.

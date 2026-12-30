@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawFormPacket.h"
 #include <functional>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 CarrierMiningHooks, RawCarrierMining 형식이 있다.
 namespace netstorm::o {
 // 원본429800 안의 두 실제 큰 효과이며 순서를 뒤집지 않는다.
 struct CarrierMiningHooks {

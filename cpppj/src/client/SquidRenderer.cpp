@@ -4,6 +4,7 @@
 #include <bit>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 SquidRenderer 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // 변경 표의 소유권은 기존 Renderer에 둔다.
 SquidRenderer::SquidRenderer(Renderer& renderer):renderer_(renderer) {}

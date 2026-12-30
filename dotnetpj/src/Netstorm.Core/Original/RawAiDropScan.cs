@@ -1,6 +1,7 @@
 // 실제 표면 지도와 다리 J/K 주변 후보에서 AI 배치 스캔/30개 선택 목록을 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiDropScanGlobals, AiDropScanConsider, AiDropScanHooks 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 배치 스캔 모듈을 담는 네임스페이스다. 2026-11-25 R4-5b 배치 스캔 이식에서 추가됐다.

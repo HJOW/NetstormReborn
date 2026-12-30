@@ -5,6 +5,7 @@
 #include <array>
 #include <functional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ScriptStringSlot, ScriptStringRing, ScriptCommandHooks 형식이 있다.
 namespace netstorm::client {
 // 실제 원본 명령 표의 두 항목이다. 문자열 이름 조회는 별도로 공급한다.
 inline constexpr std::uint32_t kScriptConfig=0x0200006d,kScriptWarning=0x02000102; // PATCH 원본 명령 표의 Config/Warning 코드다.

@@ -10,13 +10,16 @@ import { fileURLToPath } from 'node:url';
 import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
 import { checkMainMenuKnowledge } from './main-menu-knowledge-check.mjs';
 
+// 이 도구의 상위 폴더(elecpj)와 그 패키지 기준의 require 함수를 준비한다.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), require = createRequire(path.join(root, 'package.json'));
+// Playwright의 Electron 구동기와 옵션 저장소 클래스를 불러온다.
 const { _electron: electron } = createRequire(path.join(root, '..', 'webpj', 'package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 // 원본 설정 파일의 언어 순서다(1 영어부터).
 const LANGUAGES = ['english', 'korean', 'japanese', 'german', 'french', 'spanish'];
 const output = path.resolve(process.argv[2] || ''), language = process.argv[3] || 'korean', [width, height] = (process.argv[4] || '1024x768').split('x').map(Number), user = path.join(output, 'UserData'), packaged = process.env.NETSTORM_KNOWLEDGE_EXECUTABLE;
 assert.ok(process.argv[2] && !fs.existsSync(output) && LANGUAGES.includes(language), '새 결과 폴더와 지원 언어를 지정하십시오.'); fs.mkdirSync(output, { recursive: true });
 const store = new OptionsFileStore(user); store.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { language: LANGUAGES.indexOf(language) + 1, welcomeGiven: 1, tellTips: 1, tipNumber: 0, autoDemo: 0, sound: 0, music: 0 } })); store.setDisplay(width, height, width > 1280); // 1280 초과 출력은 업스케일링을 함께 켠다.
+// 언어·해상도·배포 여부와 오류를 담는 보고서와 앱·화면 변수다.
 const report = { output, language, size: [width, height], packaged: Boolean(packaged), errors: [], ok: false }; let application, page;
 try {
     application = await electron.launch({ executablePath: packaged ? path.resolve(packaged) : require('electron'), args: packaged ? [] : [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });

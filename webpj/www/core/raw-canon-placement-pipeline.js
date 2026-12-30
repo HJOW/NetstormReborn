@@ -34,7 +34,9 @@ export function createCanonPlacementPipelineState() {
 
 // 일반 타입/패턴 배치의 전체 MayPlace 파이프라인이다. 내부 훅이 모듈을 참조하므로 한 번 만든 객체를 그대로 쓴다. (2026-11-09 WB04-E154)
 export class RawCanonPlacementPipeline {
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 배치 판정의 중심 단계를 담당하는 모듈이다.
     #placement;
 
     // 모든 자료/장부/상태는 호출자가 소유한다. 현재 표면은 해시의 0단계 배열을 직접 공유한다. (2026-11-09 WB04-E154)

@@ -5,7 +5,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawFenceTarget 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Valid, Include 등.
 namespace {
 // 원본 BoardCoord의 invalid와 현재 hash 최댓값 경계의 float 상수다.
 constexpr std::array<float,2> kInvalid{-10000,-10000};

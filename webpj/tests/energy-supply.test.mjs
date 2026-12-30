@@ -13,15 +13,22 @@ import { RawEnergySupply, energyProviderEntry } from '../www/core/raw-energy-sup
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E29)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// 원본의 에너지 공급 관측 행이다. 파일이 없으면 검사를 건너뛴다.
 const supplyRows = fixture('energy-supply-x86.tsv');
+// 원본의 에너지 공급원 정렬 관측 행이다.
 const sortRows = fixture('energy-sort-x86.tsv');
+// 에너지 공급원의 83개 가상 함수 표 관측 행이다.
 const vtableRows = fixture('energy-provider-vtables.tsv');
 
 // 원문 DWORD 비트 읽기와 변환 도구이다. 문자열은 '-' 가 빈 값이며 나머지는 원본 바이트의 16진이다. (2026-11-08 WB04-E29)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 쉼표로 나열된 값을 각각 DWORD 숫자로 바꿔 배열로 돌려준다.
 const numbers = (text) => text.split(',').map(number);
+// 값을 부호 있는 32비트 정수로 바꾼다.
 const int32 = (value) => value | 0;
+// 16진 문자열을 원문 바이트 문자열로 바꾸며 '-'는 빈 문자열이다.
 const hexToText = (hex) => (hex === '-' ? '' : Buffer.from(hex, 'hex').toString('latin1'));
+// 문자열을 latin1 바이트의 16진 표기로 바꾸며 빈 문자열은 '-'로 쓴다.
 const encode = (text) => (text === '' ? '-' : Buffer.from(text, 'latin1').toString('hex'));
 // 슬롯 바이트에 리틀엔디언 DWORD 를 쓴다. (2026-11-08 WB04-E29)
 const put = (bytes, offset, value) => { for (let index = 0; index < 4; index += 1) bytes[offset + index] = (value >>> (8 * index)) & 0xff; };
@@ -30,6 +37,7 @@ const dwordsHex = (values) => { const bytes = new Uint8Array(120); values.forEac
 
 // 실제 raw 풀/TYPE 와 명시 입력의 같은 참조를 실행하는 검사 장면이다(cpppj EnergyScene). (2026-11-08 WB04-E29)
 class EnergyScene {
+    // 실제 raw 풀과 188개 타입, 공급원·선택 목록을 갖춘 에너지 공급 검사 장면을 만든다.
     constructor() {
         this.pool = new SidPool(24000, { server: false });
         this.types = Array.from({ length: 188 }, () => ({ footX: 0, footY: 0, flags2: 0, theme: 0 }));
@@ -128,6 +136,7 @@ class EnergyScene {
 test('EnergySupply: 원본10.78 1058행(대응·수집·평가·덮개·소비의 반환/문구/잔여/목록)', { skip: !supplyRows && '원본 fixture 없음' }, () => {
     const scene = new EnergyScene();
     let rows = 0;
+    // 공급 관측 행마다 장면을 준비해 실행하고 원본 결과와 대조한다.
     for (const cells of supplyRows) {
         assert.equal(cells.length, 15);
         scene.prepare(numbers(cells[0]), hexToText(cells[1]), hexToText(cells[2]));
@@ -181,6 +190,7 @@ test('EnergySupply: 실제 공급 가상 표 83개', { skip: !vtableRows && '원
 
 // 실제 Pool 과 같은 선택 저장소에 원문 입력만 공급하는 정렬 검사 장면이다(cpppj SortScene). (2026-11-08 WB04-E29)
 class SortScene {
+    // 실제 raw 풀과 188개 타입, 공급원·선택 목록을 갖춘 에너지 공급 검사 장면을 만든다.
     constructor() {
         this.pool = new SidPool(24000, { server: false });
         this.types = Array.from({ length: 188 }, () => ({ footX: 0, footY: 0, flags2: 0, theme: 0 }));
@@ -191,6 +201,7 @@ class SortScene {
         this.state = { radiusSquared: 484, editor: 0, special: 0, mission: 0, userCheat: 0, ignore: 0, allied: 1 };
         this.storage = new Array(30).fill(0);
         this.diagnostics = '';
+        // SID 풀에서 5~50번 슬롯을 미리 할당해 번호를 확인한다.
         for (let sid = 5; sid <= 50; sid += 1) assert.equal(this.pool.allocate(2), sid);
     }
 
@@ -250,6 +261,7 @@ class SortScene {
 test('EnergySort: 원본10.78 567행(정렬 직후·꼬리·연속 소비·반복 진단)', { skip: !sortRows && '원본 fixture 없음' }, () => {
     const scene = new SortScene();
     let count = 0;
+    // 정렬 관측 행마다 입력을 공급해 실행하고 원본의 정렬 결과와 대조한다.
     for (const row of sortRows) {
         assert.equal(row.length, 12);
         scene.prepare(numbers(row[0]), hexToText(row[1]));

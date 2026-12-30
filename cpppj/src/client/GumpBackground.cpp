@@ -4,7 +4,9 @@
 #include <limits>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 PlanGumpTexture, PlanGumpBackground, DrawGumpBackground 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Add, Sub, Mul 등.
 namespace {
 // x86 DWORD 계산의 감김을 보존하되 C++ signed overflow를 만들지 않는다.
 std::int32_t Add(std::int32_t a,std::int32_t b) { return std::bit_cast<std::int32_t>(std::uint32_t(a)+std::uint32_t(b)); }

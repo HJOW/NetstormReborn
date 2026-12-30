@@ -5,7 +5,9 @@
 #include <string>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawMissionOutcome 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Hp.
 namespace {
 // Player 활성 mask와 raw Squid의 사망/HP/좌표 위치다. void/free는 이 조건 검사에서 사용하지 않는다.
 constexpr std::uint8_t kActive=0x22,kDead=2;

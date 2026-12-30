@@ -1,5 +1,6 @@
 using Netstorm.Core.Simulation;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortObjectSaveGlobal, FortObjectSaveAssertion, FortObjectSaveWriter 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
@@ -267,7 +268,9 @@ public static class RawFortObjectSave
     public static uint SaveFortObject(uint stream, uint sid, int originX, int originY, FortObjectSaveHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(hooks);
+        // 저장할 객체의 현재 Form 바이트를 가져온다.
         ReadOnlySpan<byte> raw() => Need(hooks.Form)(sid);
+        // 저장에 필요한 전역 값을 가져온다.
         uint global(FortObjectSaveGlobal key) => Need(hooks.Global)(key);
         int x = FortSaveCoordinate(BitConverter.UInt32BitsToSingle(Read(raw(), 14)));
         int y = FortSaveCoordinate(BitConverter.UInt32BitsToSingle(Read(raw(), 18)));

@@ -4,6 +4,7 @@
 #include "o/SquidFactory.h"
 #include <limits>
 
+// 이 파일 안에서만 쓰는 도우미다: Fixture, InputSlot, Replay.
 namespace {
 using namespace netstorm::test::rawscene;
 // 새 fixture의 판본별 행 수와 실제 사제 생성자 타입 번호다.

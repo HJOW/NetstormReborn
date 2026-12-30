@@ -13,6 +13,7 @@ using Netstorm.Client.Scripting;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientSessionTransportBindingGameTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 세션별 수송 바인딩의 원본 분기를 실제 Game 경로로 고정한다.
@@ -31,6 +32,7 @@ public sealed class ClientSessionTransportBindingGameTests
         var screen = new Screen(1024, 768);
         Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
         startup.Draw(screen);
+        // 메뉴 검색 시험에 쓰는 요새 이름이다.
         const string fortName = "BC1Menu";
         temp.Seed("d/" + fortName + ".fort", startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!);
         var input = new InputQueue();
@@ -41,8 +43,11 @@ public sealed class ClientSessionTransportBindingGameTests
             game.NativeOptions.Window.LogicalHeight = 768;
             game.NativeOptions.Window.PresentWidth = 1024;
             game.NativeOptions.Window.PresentHeight = 768;
+            // 게임의 비공개 필드를 리플렉션으로 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
+            // 게임의 비공개 필드에 값을 넣는다.
             void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(game, value);
+            // 게임의 비공개 초기화 메서드를 이름으로 부른다.
             void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(game, null);
             Init("PrepareNativeAssetTables");
             HostMenuInput? holder = null;

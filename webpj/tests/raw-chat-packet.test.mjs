@@ -6,6 +6,7 @@ import { observeChatPacket, sendChatPacket } from '../www/ui/raw-chat-packet.js'
 
 // 바이트 문자열과 DWORD 쓰기 보조 함수다.
 const ascii = (value) => Uint8Array.from(Array.from(value, (char) => char.charCodeAt(0) & 0xff));
+// 32비트 값을 at 위치에 little endian 네 바이트로 쓴다.
 const putDword = (array, at, value) => { for (let index = 0; index < 4; index += 1) array[at + index] = Math.floor(value / 2 ** (8 * index)) & 0xff; };
 
 // 기록 틀이다. manager 1(+12 직접 표시/+16 flags), 수신자 2(+0 count/+8 배열 토큰), 배열 3 이다. 전역: subscriber 7, 52edf6=0x12, 544c5c=0x1234.
@@ -21,6 +22,7 @@ function rig({ count = 1, array = [7], flags = 0, direct = 0, globals = {}, name
     };
     return { hooks, manager, recipients, list, log, table, state };
 }
+// 기록된 장치 호출 중 패킷 송신(send) 항목만 골라 돌려준다.
 const sends = (log) => log.filter((entry) => entry[0] === 'send');
 
 test('sendChatPacket 비전투: 15바이트 헤더·이름·본문·수신자 배열을 정확한 바이트로 만들어 채널 1 로 보낸다(미작성 +4 는 0xff)', () => {
@@ -31,6 +33,7 @@ test('sendChatPacket 비전투: 15바이트 헤더·이름·본문·수신자 �
 
 test('sendChatPacket 채널 선택: 594fb8 → 1, 아니면 메타맵 → 11, 아니면 전투 → 9, 모두 0 이면 오류 로그 뒤 영 주소와 지역 수신이며 전역은 순서대로 읽는다', () => {
     const cases = [[{ 0x594fb8: 1, 0x594fc8: 1, 0x594fbc: 1 }, 1], [{ 0x594fc8: 1, 0x594fbc: 1 }, 11], [{ 0x594fc8: 1 }, 11], [{ 0x594fbc: 1 }, 9]];
+    // 전역 표시 조합마다 sendChatPacket 이 고르는 송신 채널이 기대값과 같은지 확인한다.
     for (const [globals, channel] of cases) { const r = rig({ globals }); sendChatPacket(1, 2, ascii('x\0'), r.hooks); assert.deepEqual(sends(r.log).map((entry) => entry[1]), [channel], JSON.stringify(globals)); }
     const r = rig(); sendChatPacket(1, 2, ascii('x'), r.hooks); const tail = r.log.filter((entry) => ['log', 'zero', 'local', 'send'].includes(entry[0]));
     assert.deepEqual(tail.map((entry) => entry[0]), ['log', 'zero', 'local']); assert.deepEqual(tail[0], ['log', 9, 'ERROR: No transceiver on which to chat!\n']); assert.equal(tail[2][1].length, 15 + 4 + 1 + 4);
@@ -39,6 +42,7 @@ test('sendChatPacket 채널 선택: 594fb8 → 1, 아니면 메타맵 → 11, �
 
 test('sendChatPacket 전투 본문: flags(+16, 직접 대상이면 |0x100)를 세 자리 이상 십진 앞 0 패딩으로 본문(첫 NUL 앞) 앞에 붙인다', () => {
     const cases = [[5, 0, '005'], [0x105, 0, '261'], [5, 1, '261'], [0x1234, 0, '4660'], [0xffffffff, 0, '0-1'], [0, 0, '000']];
+    // flags 와 직접 대상 조합마다 전투 본문 앞에 붙는 십진 접두를 송신 패킷에서 확인한다.
     for (const [flags, direct, prefix] of cases) { const r = rig({ flags, direct, globals: { 0x594fbc: 1, 0x594fb8: 1 } }); sendChatPacket(1, 2, Uint8Array.from([0x68, 0x69, 0, 0x7a]), r.hooks);
         const packet = sends(r.log)[0][2]; const messageLength = packet[12] | (packet[13] << 8); assert.equal(String.fromCharCode(...packet.slice(19, 19 + messageLength)), `${prefix}hi`, prefix); }
     // 비전투는 본문 전체(NUL 포함)를 그대로 복사한다.
@@ -72,10 +76,12 @@ test('sendChatPacket 한도: 본문 0xffff 까지 허용하고 넘으면 RangeEr
 });
 
 test('sendChatPacket 필수 장치: 도달한 위치에서만 Error 이고 채널 하나가 있으면 로그/영 주소/지역 수신은 필요 없다', () => {
+    // memory·currentName·read 장치를 하나씩 빼면 송신이 미연결 오류를 내는지 확인한다.
     for (const name of ['memory', 'currentName', 'read']) { const r = rig(); delete r.hooks[name]; assert.throws(() => sendChatPacket(1, 2, ascii('x'), r.hooks), { name: 'Error', message: /실제 장치 미연결/ }, name); }
     const addless = rig({ array: [5] }); delete addless.hooks.addRecipient; assert.throws(() => sendChatPacket(1, 2, ascii('x'), addless.hooks), /실제 장치 미연결/);
     const sendless = rig({ globals: { 0x594fb8: 1 } }); delete sendless.hooks.send; assert.throws(() => sendChatPacket(1, 2, ascii('x'), sendless.hooks), /실제 장치 미연결/);
     const ok = rig({ globals: { 0x594fb8: 1 } }); delete ok.hooks.log; delete ok.hooks.zeroAddress; delete ok.hooks.localReceive; sendChatPacket(1, 2, ascii('x'), ok.hooks);
+    // log·zeroAddress·localReceive 는 송신 채널이 없는 경로에서 꼭 필요함을 확인한다.
     for (const name of ['log', 'zeroAddress', 'localReceive']) { const r = rig(); delete r.hooks[name]; assert.throws(() => sendChatPacket(1, 2, ascii('x'), r.hooks), /실제 장치 미연결/, name); }
 });
 
@@ -90,7 +96,9 @@ test('observeChatPacket: 송신이 0 이면 아무것도 하지 않고, 아니�
 });
 
 test('경계: 전투 직접 대상 비트 0x100 정확 값, 길이 WORD 의 최소 4', () => {
+    // 직접 대상 flags 마다 본문 접두에 0x100 비트가 더해지는지 확인한다.
     for (const [flags, expected] of [[0, '256'], [2, '258'], [0x101, '257']]) { const r = rig({ flags, direct: 1, globals: { 0x594fbc: 1, 0x594fb8: 1 } }); sendChatPacket(1, 2, Uint8Array.from([0x68, 0]), r.hooks); const packet = sends(r.log)[0][2]; assert.equal(String.fromCharCode(...packet.slice(19, 19 + (packet[12] | (packet[13] << 8)))), expected + 'h', String(flags)); }
+    // 이름 크기 설정값에 따라 패킷 +2 길이 WORD 가 최소 4 와 16비트 폭으로 정해지는지 확인한다.
     for (const [value, word] of [[0, 4], [2, 4], [4, 4], [5, 5], [0x1ffff, 0xffff]]) { const r = rig({ globals: { 0x594fb8: 1, 0x544c5c: value } }); sendChatPacket(1, 2, ascii('x'), r.hooks); const packet = sends(r.log)[0][2]; assert.equal(packet[2] | (packet[3] << 8), word, String(value)); }
 });
 

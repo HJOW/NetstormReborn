@@ -5,6 +5,7 @@
 #include <optional>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidDestroyEffect, SquidDestroyEvent, SquidDestroyHooks 등 형식이 있다.
 namespace netstorm::o {
 // 가상 삭제 훅과 외부 효과는 호스트 콜백이다. 원본 vtable 주소를 실행하지 않는다.
 enum class SquidDestroyEffect { PreDestroy,ReleaseDependent,DestroyDependent,Transmit,ClearSelection,PostDestroy };
@@ -54,9 +55,11 @@ public:
     void Destroy(Sid sid,std::uint32_t flags,const SquidDestroyHooks& hooks);
     // 공통 pre/postDestroy의 마지막 깊이 감소를 연결하는 지점이다. 그 외 효과까지 수행하지 않는다.
     void CompletePreDestroy();
+    // 공통 postDestroy의 마지막 깊이를 감소시킨다.
     void CompletePostDestroy();
     // 원본의 curDestroy/curPostDestroy 카운터를 검증/후속 연결에 공개한다.
     std::uint32_t PreDepth() const;
+    // 현재 postDestroy 중첩 깊이를 돌려준다.
     std::uint32_t PostDepth() const;
     // 공통 훅이 같은 raw 풀을 처리하는지 생성 단계에서 확인한다.
     const SidPool& Pool() const;

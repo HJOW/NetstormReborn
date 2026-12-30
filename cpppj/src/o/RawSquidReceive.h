@@ -6,11 +6,13 @@
 #include <string_view>
 
 namespace netstorm::o { //00433c30의 같은 장기 전역/현재 가상 자식을 빌린다.
+// 객체 수신 처리가 읽고 쓰는 검증 SID와 경고 기록의 참조 묶음이다.
 struct SquidReceiveState {
     std::uint32_t& verifySid; //0054d4d8이 비영이면 쓰기 대신 다섯 항목만 검증한다.
     std::uint32_t& typeWas; //0054d4e4는 Take 전 TYPE를 받고 정상 Pop 뒤0이 된다.
     std::span<std::uint32_t> noMakeWarnings; //0054d4e8의 실제 타입별255DWORD다.
 };
+// 객체 수신에서 생성 등에 쓰는 외부 함수 묶음이다.
 struct SquidReceiveHooks {
     std::function<Sid(std::uint32_t,Sid)> take; // 같은 Factory.Take의 해제/생성자/가상 후처리다.
     std::function<void(Sid,std::uint16_t)> word; //004ac220의 WORD 저장/현재 다리 통지다.

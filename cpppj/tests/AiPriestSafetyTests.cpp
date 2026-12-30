@@ -43,6 +43,7 @@ TEST_CASE(AiPriestSafety_ThreatFollowsRangeAndArc) {
     CHECK(!AiPriestInFire(cross, 107, 107, W()) && !AiPriestInFire(cross, 114, 100, W())); // 대각선과 사거리 밖은 쏘지 못한다.
     // 놓인 방향 0..6(위·오른쪽·아래·왼쪽)마다 앞만 위험하고 뒤와 옆은 안전하다.
     const double front[4][2]{{100, 90}, {110, 100}, {100, 110}, {90, 100}};
+    // 발사기가 놓인 네 방향마다 네 지점을 검사해 정면만 위험한지 확인한다.
     for (int side = 0; side < 4; ++side) { const auto line = Gun(100, 100, 8, 12, AiGunArc::Line, side * 2); for (int other = 0; other < 4; ++other) CHECK(AiPriestInFire(line, front[other][0], front[other][1], W()) == (side == other)); }
     const auto cone = Gun(100, 100, 8, 12, AiGunArc::Cone, 1); CHECK(AiPriestInFire(cone, 106, 94, W()) && !AiPriestInFire(cone, 94, 106, W()) && !AiPriestInFire(cone, 110, 100, W()) && AiPriestInFire(cone, 99, 100, W())); // 오른쪽 위를 본다. 바로 옆은 방향과 관계없다.
 }

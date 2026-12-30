@@ -5,6 +5,7 @@
 #include <span>
 #include <vector>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ParticleGradientEntry, ParticleGradient 형식이 있다.
 namespace netstorm::o {
 // 원본 팔레트와 색 정렬 배열의 고정 원소 수다.
 inline constexpr std::size_t kParticlePaletteColors=256;

@@ -109,7 +109,7 @@ test('SquidDisplay: 원본 10.78 활성 표시의 변경 표·경계·Pop/Unpop 
     let vtable = 0;
     let patch = false;
     const counts = { begins: 0, updates: 0, bounds: 0, pops: 0, unpops: 0 };
-    // Begin/Type/View/Slot 은 원본 로더를 완료했다고 주장하지 않는 명시적 준비 입력이다.
+    // Begin/Type/View/Slot 은 원본 로더를 거치지 않는 명시적 준비 입력이다.
     for (const row of displayRows) {
         if (row[0] === 'Begin') {
             patch = row[1] === 'originals';
@@ -318,6 +318,7 @@ test('SquidDisplay: 카메라/viewport 변경 거부와 변경 표 병합·넘�
     const dirty = new DirtyRegions(640, 480);
     dirty.add({ left: 700, top: 0, right: 710, bottom: 10 });
     assert.equal(dirty.entries.length, 0);
+    // 용량보다 하나 많은 사각형을 넣어 전체 다시 그리기로 바뀌는지 본다.
     for (let index = 0; index < DIRTY_CAPACITY + 1; index += 1) dirty.add({ left: (index % 10) * 60, top: Math.floor(index / 10) * 40, right: (index % 10) * 60 + 4, bottom: Math.floor(index / 10) * 40 + 4 });
     assert.ok(dirty.entries.length === DIRTY_CAPACITY && dirty.fullRedraw);
     dirty.clear();

@@ -48,6 +48,7 @@ test('서버 Local/Bind는 실제 반환 순서의 Up LAN만 선택하고 실패
     const adapters=[{up:false,addresses:[{family:4,bytes:Uint8Array.of(10,0,0,1)}]},{up:true,addresses:[{family:6,bytes:new Uint8Array(16)},{family:4,bytes:Uint8Array.of(8,8,8,8)},{family:4,bytes:Uint8Array.of(169,254,10,11)},{family:4,bytes:Uint8Array.of(192,168,0,7)}]}],codec=new RootAddressCodec({adapters:()=>adapters}),address=new Uint8Array(20).fill(0xa5);
     assert.equal(codec.local(address),true); assert.deepEqual(address,Uint8Array.of(2,0,0,0,169,254,10,11,0,0,0,0,0,0,0,0,0,0,0,0)); const login={},challenge={}; codec.bind(login,challenge); assert.deepEqual(login.localAddress(),address); assert.equal(challenge.localAddress(address),undefined);
     const text=challenge.addressText(address,true); // Bind는 고리 뷰 대신 즉시 소유 문자열을 반환한다.
+    // 주소 서식을 여러 번 호출해 앞서 받은 문자열이 덮이지 않는지 확인할 준비를 한다.
     for(let index=0;index<6;index++)codec.format(address,false);
     assert.equal(text,'169.254.10.11:0'); adapters.length=0; address.fill(0xa5); assert.equal(codec.local(address),false); assert.deepEqual(address,Uint8Array.of(0,0,...Array(18).fill(0xa5))); assert.throws(()=>new RootAddressCodec().local(address),/미연결/u);
 });

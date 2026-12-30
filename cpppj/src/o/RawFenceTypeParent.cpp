@@ -3,6 +3,7 @@
 #include <stdexcept>
 
 namespace netstorm::o { // 원문 두 부모의 동일한 분기/효과 순서를 공유한다.
+// 진단 검사를 거쳐 펜스의 현재 타입에 따라 재구성 또는 새로 고침 작업을 수행한다.
 void RunFenceTypeParent(std::span<const std::uint8_t> raw,Sid sid,const std::uint32_t& currentType,
     RawCheckingFlag checking,FenceTypeOperation operation,const FenceTypeParentHooks& hooks) {
     if (raw.size()!=50 || (operation!=FenceTypeOperation::Rebuild && operation!=FenceTypeOperation::Refresh)) throw std::invalid_argument("펜스 타입 부모의 물리 슬롯/작업 오류");

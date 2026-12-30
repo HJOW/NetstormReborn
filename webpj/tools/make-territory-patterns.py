@@ -99,6 +99,7 @@ def render(patterns):
     return "\n".join(out)
 
 
+# --check 옵션에 따라 생성 결과를 파일과 비교하거나 새로 쓴다.
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     parser.add_argument("--check", action="store_true", help="파일을 쓰지 않고 현재 파일과 같은지만 확인한다")

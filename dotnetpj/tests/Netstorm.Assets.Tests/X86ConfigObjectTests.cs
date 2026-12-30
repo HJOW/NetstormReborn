@@ -1,6 +1,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86ConfigObjectTests, OracleStack 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>
@@ -26,6 +27,7 @@ public sealed class X86ConfigObjectTests
     {
         // ASCII 대문자만 소문자로 바꾼다
         char[] chars = text.ToCharArray();
+        // ASCII 대문자를 소문자로 바꾼다.
         for (int i = 0; i < chars.Length; i++)
         {
             if (chars[i] >= 'A' && chars[i] <= 'Z')
@@ -191,6 +193,7 @@ public sealed class X86ConfigObjectTests
             stack.Objects[self].Set(Unhex(row[fields]), Unhex(row[fields + 1])));
         // 변경 표시는 고른 타깃 객체에만 켜진다
         int target = X86Fixture.Int(row[fields + 3]);
+        // 고른 객체만 변경 표시가 켜졌는지 객체마다 확인한다.
         for (int i = 0; i < stack.Objects.Count; i++)
         {
             Assert.Equal(i == target, stack.Objects[i].Changed);

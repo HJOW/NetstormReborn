@@ -1,5 +1,6 @@
 // 기존MessageGumpTests의같은192BYTE직렬화로Warning전체생성자와명시외부효과를대조한다.
 namespace { //원문기대값은fixture에서만읽고입력문자열/시간만공급한다.
+// Warning 메시지 생성자를 검사하는 장면으로 서식 입력과 벽시각을 담는다.
 struct WarningMessageScene759:MessageScene {
     std::uint32_t source{},language{};double wall{}; //원문포인터/서식입력번호와벽시각의독립입력이다.
     std::array<std::optional<std::string>,5> inputs{std::string("Warning"),std::string(),std::string("A\0tail",6),std::string("~B~E~yWarning")+std::bit_cast<char>(std::uint8_t{0xff}),std::nullopt}; //NULL과빈문자열을서로다른ABI입력으로유지한다.
@@ -19,6 +20,7 @@ struct WarningMessageScene759:MessageScene {
 // 실제문자열CRT까지실행한50원문입력의192BYTE/순서/NULL/첫NUL/서식결과를대조한다.
 TEST_CASE(MessageGump_WarningNative50) {
     std::size_t count{}; //5본문×5서식×2벽시각의실제독립행이다.
+    // Warning 메시지 fixture 50행을 차례로 재생한다.
     for (const auto& row:netstorm::test::rawscene::LoadFixture(NETSTORM_WARNING_MESSAGE_FIXTURE).rows) {
         CHECK(row.size()==5);if (row.size()!=5) return;WarningMessageScene759 scene;scene.source=Number(row[0]);scene.language=Number(row[1]);
         const auto bytes=Bytes(row[2]);CHECK(bytes.size()==8);if (bytes.size()!=8) return;std::array<std::uint8_t,8> wall;std::copy(bytes.begin(),bytes.end(),wall.begin());scene.wall=std::bit_cast<double>(wall);

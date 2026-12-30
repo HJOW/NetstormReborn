@@ -26,8 +26,11 @@ function throws(action) {
 
 // 64비트/32비트 부동소수 패턴을 읽고 쓰는 공용 DataView 이다(NaN payload 보존). (2026-11-08 WB04-E77)
 const view = new DataView(new ArrayBuffer(8));
+// 10진 문자열의 64비트 패턴을 배정도 실수로 바꿔 돌려준다.
 const bitsToDouble = (text) => { view.setBigUint64(0, BigInt(text), true); return view.getFloat64(0, true); };
+// 배정도 실수의 64비트 패턴을 10진 문자열로 돌려준다.
 const doubleBits = (value) => { view.setFloat64(0, value, true); return view.getBigUint64(0, true).toString(); };
+// 값을 float32 로 저장한 32비트 패턴을 10진 문자열로 돌려준다.
 const floatBits = (value) => { view.setFloat32(0, value, true); return String(view.getUint32(0, true)); };
 
 // 한 행을 재생해 실제 Client 순서(소리 부모 → 같은 난수의 바람)로 실행한 최종 상태를 직렬화한다. 기대값은 계산하지 않는다. (2026-11-08 WB04-E77)
@@ -54,6 +57,7 @@ function replay(row) {
         get forced() { return forced; },
         set forced(value) { forced = value; }
     };
+    // 읽을 때마다 가상 시각을 증가량만큼 앞당기고 호출 기록을 남기는 시계이다.
     const wallSeconds = () => {
         const now = wall;
         wall += increment;

@@ -32,6 +32,7 @@ export class MetaImageGumpNode extends GumpCreateNode {
 export class MetaImageGump {
     // 실제 기본 생성자/등록표와 훅 묶음이다.
     #factory; #hooks;
+    // 기본 생성자와 훅 묶음을 보관한다.
     constructor(factory, hooks) { this.#factory = factory; this.#hooks = hooks; }
 
     // 각 효과가 현재 저장소를 다시 조회하므로 기본 부착 중의 Image 교체도 보인다. 없는 파생은 RangeError 다.

@@ -1,5 +1,6 @@
 // 같은 실제 메뉴/트리/비트맵을 사용해 미니맵의 기본 영역과 부분 출력을 확인한다.
 namespace { // 장치의 명시 카메라 입력과 현재 실제 UI 노드를 함께 보관한다.
+// 미니맵 부분 갱신 검사에 카메라 입력과 UI 노드를 보관하는 장면이다.
 struct MinimapDirtyScene {
     std::uint32_t fullRefresh{}; // 실제 Client의 공유 전체 갱신 DWORD를 UI보다 먼저 생성하고 나중에 반납한다.
     MenuClient client; // 실제 보호 자산/폰트/공통 Gump와 외부 영역 수신기다.

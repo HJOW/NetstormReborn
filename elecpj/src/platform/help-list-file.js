@@ -3,6 +3,7 @@
 // 한 IPC의 상한이며 경로·파일명은 메인 프로세스만 알고 있다.
 const WRITE_CHUNK_BYTES = 65536;
 
+// 조각 목록 파일을 쓰는 지역 writer를 만든다.
 export function createHelpListWriter(host) {
     const device = host?.pieceList;
     if (!device || !['open', 'write', 'close'].every(name => typeof device[name] === 'function')) throw new TypeError('조각 목록의 실제 파일 호스트 필요');

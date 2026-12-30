@@ -27,6 +27,7 @@ class Oracle(MemoryOracle):
         if address == 0x4e545a:
             self.events.append('O:'+self.string(args[0]).hex()+':'+self.string(args[1]).decode('ascii'))
             if self.scenario == 1:
+                # fopen 중에 객체 필드 세 곳이 바뀌는 상황을 만든다.
                 for offset, value in ((4,255),(8,19),(12,23)):
                     self.put(POOL+offset,value)  # fopen 중 바뀐 필드와 함수 뒤 store를 구별한다.
             result = PLAYERS if self.mask & (1 << self.opens) else 0
@@ -94,6 +95,7 @@ class Oracle(MemoryOracle):
         self.events,self.completed,self.opens,self.allocated,self.scratch = [],False,0,0,None
         self.initial_key = key
         self.mu.mem_write(STACK-0x10000,bytes(0x10100))
+        # 객체의 여섯 입력 필드를 4바이트씩 써 넣는다.
         for index,value in enumerate((file,flags,base,length,key,key_length)):
             self.put(POOL+index*4,value)  # 최종 상태는 계산하지 않고 입력 필드만 공급한다.
         self.mu.mem_write(TEXT,bytes((index*7+53)&255 for index in range(size)))
@@ -105,6 +107,7 @@ class Oracle(MemoryOracle):
         self.mu.mem_write(TYPES+128,b'vwxyz')
         arguments = dict(construct=[],disk=[NAME,mode,create],subfile=[NAME,offset,33],key=[0 if source=='null' else SOURCE],read=[TEXT,size,offset])[self.operation]
         self.put(STACK,STOP)
+        # 선택한 함수의 thiscall 인자를 스택에 놓는다.
         for index,value in enumerate(arguments):
             self.put(STACK+4+index*4,value)  # 원문 thiscall의 실제 인자 순서다.
         self.mu.reg_write(UC_X86_REG_ESP,STACK)
@@ -142,10 +145,12 @@ def main():
     results=[oracle.run(case) for case in inputs]
     assert results==[oracle.run(case) for case in inputs]
     with (out/'basefile-read-key-x86.jsonl').open('x',encoding='utf-8',newline='\n') as stream:
+        # 사례와 결과를 JSON Lines 파일에 한 줄씩 쓴다.
         for case,result in zip(inputs,results):
             stream.write(json.dumps(dict(input=case,**result),separators=(',',':'))+'\n')  # 부분 읽기 뒤 버퍼 전체도 원시 그대로 기록한다.
     with (out/'basefile-read-key-x86.tsv').open('x',encoding='utf-8',newline='\n') as stream:
         stream.write('# op/file/flags/base/length/key/keyLength/position/available/offset/size/source/mode/create/mask/scenario / result/final6/position/events/destination/scratch/allocation/source32\n')
+        # 사례와 결과를 TSV 파일 행으로 기록한다.
         for case,result in zip(inputs,results):
             stream.write('\t'.join(map(str,(*case,'-' if result['result'] is None else result['result'],','.join(map(str,result['final'])),result['position'],result['events'],result['destination'],result['scratch'],result['allocation'],result['source'])))+'\n')
     report=dict(unit=652,host=platform.node(),lastFullDecompileHost='HJOW-Athlon',lastFullDecompileDate='2026-10-23',cases=len(inputs),observations=len(inputs)*2,differences=0,executableSha256=hashlib.sha256((ROOT/'originals/Netstorm.exe').read_bytes()).hexdigest(),scope='5개 원문/실제 스택 probe. CRT/할당/진단은 명시 경계. 게임/GUI/통신 실행 없음.')

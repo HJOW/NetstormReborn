@@ -2,6 +2,7 @@
 using Netstorm.Core.Bridges;
 using System.Globalization;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBridgeDecayHooks, RawBridgeDecay, DecayWalk 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 붕괴 몸체 모듈을 담는 네임스페이스다. 2026-11-07 F2d 붕괴 몸체 이식에서 추가됐다.
@@ -188,6 +189,7 @@ public sealed class RawBridgeDecay
         }
 
         int lowest = int.MaxValue;
+        // 방문한 다리 칸 가운데 0이 아닌 가장 작은 남은 수명을 찾는다.
         foreach (int number in walk.Visited)
         {
             int life = (int)((Read(_pool.Slot(number), 12, 2) & 0x78u) >> 3);
@@ -210,6 +212,7 @@ public sealed class RawBridgeDecay
         }
 
         int target = none ? 7 : lowest - 1;
+        // 방문한 다리 칸의 수명을 목표 값으로 낮춘다.
         foreach (int number in walk.Visited)
         {
             ReadOnlySpan<byte> current = _pool.Slot(number);
@@ -301,6 +304,7 @@ public sealed class RawBridgeDecay
     {
         var result = new List<int>();
         var walk = new RawCanonSurfaceWalk(_pool, _types, _frames, _surface, _spots, sid);
+        // 표면을 따라 이어진 이웃 객체를 모두 모은다.
         for (int neighbor = walk.Current(); neighbor != 0; neighbor = walk.Next())
         {
             result.Add(neighbor);
@@ -317,6 +321,7 @@ public sealed class RawBridgeDecay
         var result = new DecayWalk();
         result.Visited.Add(root);
         var active = new List<int>();
+        // root에서 이어진 다리를 깊이 우선으로 방문하고 순환이나 과도한 깊이를 걸러 낸다.
         void Visit(int sid, int depth, int parent)
         {
             if (depth >= 256 || active.Contains(sid))
@@ -327,6 +332,7 @@ public sealed class RawBridgeDecay
             }
 
             active.Add(sid);
+            // 이웃 객체를 돌며 다리 연결을 계속 따라간다.
             foreach (int neighbor in Neighbors(sid))
             {
                 ReadOnlySpan<byte> raw = _pool.Slot(neighbor);
@@ -405,6 +411,7 @@ public sealed class RawBridgeDecay
     {
         // 지정한 필드 폭의 낮은 바이트부터 조립한다.
         uint value = 0u;
+        // width바이트를 리틀 엔디언으로 합쳐 값을 만든다.
         for (int i = 0; i < width; i++)
         {
             value |= (uint)raw[offset + i] << (8 * i);

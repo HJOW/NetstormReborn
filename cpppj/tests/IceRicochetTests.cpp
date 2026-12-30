@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: IceColumn, IceRicochetScene.
 namespace {
 // 원문 도구 KEYS와 같은 독립 입력 열이다.
 enum IceColumn : std::size_t { Kind,Seed,OriginX,OriginY,X,Y,Range,Target,Speed,Nodes,Mutation,Output };

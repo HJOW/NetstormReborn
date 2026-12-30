@@ -7,6 +7,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DispatchScene.
 namespace {
 // 실제 다리 타입과 raw free/void 비트다. 프레임은 보통 0·hard 1의 합성 입력이다.
 constexpr std::uint32_t kBridge=82;

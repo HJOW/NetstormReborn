@@ -2,6 +2,7 @@
 #include "client/InventoryAboutMenu.h"
 #include <bit>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 InventoryAboutMenu 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // 이 처리기는10.78 전용이며 실제 경계가 누락된 빈 성공을 허용하지 않는다.
 InventoryAboutMenu::InventoryAboutMenu(const o::SidPool& pool,InventoryAboutState& state,InventoryAboutHooks hooks):pool_(pool),state_(state),hooks_(std::move(hooks)) {

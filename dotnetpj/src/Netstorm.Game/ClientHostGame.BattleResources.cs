@@ -3,6 +3,7 @@ using Netstorm.Core.Original;
 // cpppj ClientMain의 PollBattleResources 호출(원문 439b34) 자리의 결선이다. 2026-12-25 DN 2.470
 namespace Netstorm.Client.Host;
 
+/// <summary>게임 창을 담당하는 부분 클래스다.</summary>
 public sealed partial class ClientHostGame
 {
     /// <summary>마법 결정·주기 SP 수입·간헐천 보충의 기한을 확인하고 만료된 일을 처리한다.</summary>

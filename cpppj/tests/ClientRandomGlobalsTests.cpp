@@ -18,6 +18,7 @@
 #include <vector>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: RandomSessionDevices.
 namespace {
 // Run 없이 실제 Client의 소유권만 생성하므로 창/화면/음향 장치의 초기화는 실행하지 않는다.
 ClientOptions RandomClientOptions() {

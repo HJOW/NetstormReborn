@@ -1,6 +1,7 @@
 // 미션 입장 카메라를 내 사제·월드 가운데로 옮긴다.
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 실제 지도 영역의 저장·Commit·Present·Pan을 같은 세션 카메라에서 실행한다.

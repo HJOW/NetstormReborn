@@ -87,13 +87,13 @@ export class RawBattleCompletion {
         return subscribers > 1 && (offlineFlagged === alive || nonWatching === offlineNonWatching || offlineTeam === subscribers - 1);
     }
 
-    // 0044ac30: 現在の診断・待機・無勝負・結果確定を原本順に処理する。
+    // 0044ac30: 현재의 진단·대기·무승부·결과 확정을 원본 순서대로 처리한다.
     frame(frame, hooks = {}) {
         const g = this.globals, h = this.hooks;
         const expressions = ['p->firstTempleSid == p->debugFirstTempleSid', 'p->inProcessTempleSid == p->debugInProcessTempleSid', 'p->firstAltarSid == p->debugFirstAltarSid', 'p->inProcessAltarSid == p->debugInProcessAltarSid'];
-        // メニューやミ션でも、各 Player の四組を現在値で診断する。
+        // 메뉴나 미션에서도 각 Player의 네 쌍을 현재값으로 진단한다.
         for (let owner = 1; owner < 9; owner += 1) {
-            // 診断から復帰したら次の組を現在の Player から読み直す。
+            // 진단에서 돌아오면 다음 쌍을 현재 Player에서 다시 읽는다.
             for (let pair = 0; pair < expressions.length; pair += 1) if (this.read(owner, 0x7c + pair * 8) !== this.read(owner, 0x80 + pair * 8)) need(hooks.assertion)(expressions[pair], '.\\Dais.cpp', 0x69e + pair);
         }
         if (!g.battle || g.missionPost || !need(h.serverConnection)() || frame.phase !== 14) return;
@@ -105,7 +105,7 @@ export class RawBattleCompletion {
             finished = true;
             if (frame.server) {
                 let logged = 0;
-                // チーム終了時だけ現在ログイン済みの行を数える。
+                // 팀 종료 때에만 현재 로그인한 행을 센다.
                 for (let owner = 1; owner < 9; owner += 1) if (this.read(owner, 0x2c) && (this.read(owner, 0x50) & 1)) logged += 1;
                 if (logged > 1) finished = false;
             }
@@ -120,7 +120,7 @@ export class RawBattleCompletion {
         }
         if (need(hooks.currentDialog)()) return;
         if (this.teamFinished()) {
-            // 現在の各 Player 記録で無勝負ビットだけを外す。
+            // 현재의 각 Player 기록에서 무승부 비트만 끈다.
             for (let owner = 1; owner < 9; owner += 1) {
                 const players = h.currentPlayers ? h.currentPlayers() : frame.players;
                 if (!(players instanceof Uint8Array) || players.length !== 9 * 180) throw new RangeError('Draw 해제의 현재 Player9 물리 범위');

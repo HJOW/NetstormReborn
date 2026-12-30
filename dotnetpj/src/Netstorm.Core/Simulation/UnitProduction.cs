@@ -1,5 +1,6 @@
 using Netstorm.Core.Rules;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 UnitProduction, ProductionDelivery 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>생산 기점의 스톰 파워와 공급원의 원소 에너지를 기다리는 유닛 생산 상태.</summary>

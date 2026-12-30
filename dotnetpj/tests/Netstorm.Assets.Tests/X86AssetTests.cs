@@ -1,5 +1,6 @@
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86AssetTests 형식이 있다.
 namespace Netstorm.Assets.Tests;
 
 /// <summary>원본 실행 파일이 없는 CI에서도 설정·프레임 검색의 x86 결과를 검사한다.</summary>

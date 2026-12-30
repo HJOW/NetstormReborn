@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GunAnimationFields, RawGunAnimation, GunAnimation 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Put, PutTime 등.
 namespace {
 // 원본 outer Baseprocess와 내장 dirty 데이터의 byte offset이다.
 constexpr std::size_t kForm=4,kParent=8,kPosition=12,kCenter=20,kInner=32,kDirty=40,kGun=42,kTarget=44,kTime=48,kRest=56;
@@ -87,9 +89,11 @@ std::uint16_t WriteGunAnimationProcessData(std::span<std::uint8_t> outer,std::sp
 // 원본 필드 이미지의 직접 조회다.
 Sid GunAnimationFields::Form() const { return Sid{static_cast<std::uint16_t>(Read(bytes,kForm))}; }
 Sid GunAnimationFields::Parent() const { return Sid{static_cast<std::uint16_t>(Read(bytes,kParent))}; }
+// GunProcess가 부착된 발사기 Form의 SID를 읽는다.
 Sid GunAnimationFields::GunForm() const { return Sid{static_cast<std::uint16_t>(Read(bytes,kGun,2))}; }
 Sid GunAnimationFields::Target() const { return Sid{static_cast<std::uint16_t>(Read(bytes,kTarget,2))}; }
 double GunAnimationFields::Time() const { return std::bit_cast<double>(static_cast<std::uint64_t>(Read(bytes,kTime))|(static_cast<std::uint64_t>(Read(bytes,kTime+4))<<32)); }
+// 발사기가 평소에 향하는 방향 값을 읽는다.
 std::int32_t GunAnimationFields::RestDirection() const { return std::bit_cast<std::int32_t>(Read(bytes,kRest)); }
 // 같은 판본의 타입 표만 받아 실제 현재 HP/group을 사용한다.
 RawGunAnimation::RawGunAnimation(SidPool& pool,std::span<const RiftTypeRecord> types,GunAnimationState& state,GunAnimationHooks hooks)

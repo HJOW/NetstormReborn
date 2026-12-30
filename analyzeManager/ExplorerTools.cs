@@ -2,12 +2,14 @@ using System.ComponentModel;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 ExplorerTools 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>AI 클라이언트에 공개하는 좁은 도구 집합. CLI와 같은 분석 엔진을 호출한다. YouTube 도구는 <see cref="YouTubeTools"/>에 있다.</summary>
 [McpServerToolType]
 public sealed class ExplorerTools
 {
+    /// <summary>도구 호출을 실제로 처리하는 분석 엔진이다.</summary>
     private readonly AnalysisEngine _engine;
 
     /// <summary>서버가 관리하는 엔진을 연결한다.</summary>

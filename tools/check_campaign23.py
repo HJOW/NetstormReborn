@@ -71,6 +71,7 @@ def finalize():
         chosen=[r for r in rows if r[0]==edition]
         assert len(chosen)==data['samples']==data['returns']==48 and data['assertions']==0
         assert len({tuple(r[:5]) for r in chosen})==48
+        # 관찰 기록의 내보내기 파일 SHA를 확인한다.
         for name,value in data['exports'].items():assert sha(ROOT/name)==value,name
     paths=set(saved['files'])|set(NEW_SOURCE)|{
         'tools/check_campaign23.py','tools/decomp_campaign_hit.py','tools/decomp_priestdamage_oracle.py',
@@ -83,14 +84,17 @@ def finalize():
     for data in native['editions'].values():paths.update(data['exports'])
     # 현재 전체 C++/fixture를 고정하며 이전 전체 이력은 재귀 복사하지 않는다.
     for folder in ('cpppj/src','cpppj/tests'):
+        # 현재 C++ 소스와 fixture, CMakeLists 경로를 모두 모은다.
         for path in (ROOT/folder).rglob('*'):
             if path.is_file() and (path.suffix in ('.cpp','.h','.inc','.tsv') or path.name=='CMakeLists.txt'):
                 paths.add(path.relative_to(ROOT).as_posix())
     # 이번 직접 이력/로그/lookup 및 stage 분석 스크립트만 고정한다.
     for pattern in ('cpppj/hist/run23*/**/*','extracted/run23-*.log','extracted/run23_*.py'):
+        # 이번 이력, 로그, 분석 스크립트 파일을 대상에 넣는다.
         for path in ROOT.glob(pattern):
             if path.is_file():paths.add(path.relative_to(ROOT).as_posix())
     changes={}  # 직접 영향 전체 전후 원문 대응이다.
+    # 직접 영향 파일의 전후 SHA와 diff를 기록한다.
     for name,value in saved['files'].items():
         before=(HISTORY/name).read_bytes().decode('utf-8');after=(ROOT/name).read_bytes().decode('utf-8')
         changes[name]=dict(beforeSha=value,afterSha=sha(ROOT/name),diff=''.join(difflib.unified_diff(before.splitlines(keepends=True),after.splitlines(keepends=True),fromfile=name,tofile=name)))

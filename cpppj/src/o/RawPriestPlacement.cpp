@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestPlacement 형식의 함수 본문이 있다.
 namespace netstorm::o {
 // 판본별 타입 개수와 필요한 두 경계를 확인한다.
 RawPriestPlacement::RawPriestPlacement(const SidPool& pool,std::span<const RiftTypeRecord> types,

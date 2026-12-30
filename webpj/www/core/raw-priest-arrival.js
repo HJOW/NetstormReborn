@@ -29,6 +29,7 @@ export function priestArrivalSuppressedNow(state) { return typeof state.sharedSu
 // 원본 비정렬 raw 값을 지정 폭으로 읽는다(지정 필드 밖의 stale 바이트는 섞지 않는다). (2026-11-09 WB04-E162)
 function read(raw, offset, width) {
     let value = 0;
+    // 지정한 폭의 바이트를 낮은 자리부터 합쳐 정수 값을 만든다.
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value;
 }
@@ -48,15 +49,25 @@ function coordinate(value) {
 
 // 사제 도착 wrapper 이다. 참조된 월드/metadata/상태/하위 효과는 이 객체보다 오래 살아야 한다. (2026-11-09 WB04-E162)
 export class RawPriestArrival {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 사제 TYPE 을 가려 내기 위한 조회값이다.
     #priest;
+    // 도착한 사제의 HP 회복을 처리하는 협력자이다.
     #hitPoints;
+    // 도착 칸의 지면을 검사하는 협력자이다.
     #terrain;
+    // AI 가 자기 영역을 조회하는 섬 정보 저장소이다.
     #islands;
+    // 객체가 차지하는 발자국 영역을 조회하는 협력자이다.
     #footprint;
+    // 배치 때 실제 객체를 만드는 생성 협력자이다.
     #create;
+    // 운반체 내용물의 이동과 분리를 처리하는 협력자이다.
     #carrier;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 최초 조회 전에 실제 같은 월드/필수 가상 경계를 확인한다. (2026-11-09 WB04-E162)
@@ -83,6 +94,7 @@ export class RawPriestArrival {
 
     // 현재 raw float 두 개와 owner BYTE 만 읽는다(효과 뒤 다시 읽는다). (2026-11-09 WB04-E162)
     #position(sid) { const raw = this.#pool.slot(sid); return { x: floatAt(raw, 14), y: floatAt(raw, 18) }; }
+    // sid 객체의 소유자 바이트를 읽는다.
     #owner(sid) { return this.#pool.slot(sid)[OWNER]; }
 
     // 실제 loading 부터 검사하며 패치 wrapper 도 같은 세 입력(loading·중립 owner 0·억제)을 읽는다. (2026-11-09 WB04-E162)

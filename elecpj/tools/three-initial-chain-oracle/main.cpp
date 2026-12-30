@@ -15,6 +15,7 @@
 // 제품 C++ 원본 복원 형식이다.
 namespace o = netstorm::o;
 
+// 이 파일 안에서만 쓰는 도우미다: TraversalComplete, Capture.
 namespace {
 // 순회 뒤 선택 조회에서 중단해 실제 삭제·공간 변경은 실행하지 않는다.
 struct TraversalComplete {};
@@ -57,6 +58,7 @@ void Run(const Capture& input) {
     o::SidPool pool(o::OriginalEdition::Patch1078, 32768);
     // 두 자유 목록에서 실제 SID가 순차 확보됐는지 확인한다.
     for (unsigned sid = 5; sid <= maxClient; ++sid) if (pool.Allocate(2).value != sid) throw std::runtime_error("Client SID 확보 순서 오류");
+    // 서버 SID 범위를 순서대로 할당하며 기대한 번호가 나오는지 확인한다.
     for (unsigned sid = serverFirst; sid <= maxServer; ++sid) if (pool.Allocate().value != sid) throw std::runtime_error("서버 SID 확보 순서 오류");
     // 순회 전에 보존된 원래 슬롯만 같은 실제 주소에 기록한다.
     for (const auto& [sid, raw] : input.rows) {

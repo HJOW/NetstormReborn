@@ -4,6 +4,7 @@
 using System.Text;
 using Netstorm.Assets;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawUberMessageProbeTests, Scene 형식이 있다.
 namespace Netstorm.Client.Gump;
 
 /// <summary>같은 등록표·파일·문자열 owner를 빌리는 메시지 공장 프로브의 계약이다.</summary>

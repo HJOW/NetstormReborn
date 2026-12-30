@@ -9,6 +9,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 namespace { // 실제선택부모를사용하고큰외부효과만명시관측한다.
+// 마우스 선택 재검사를 실제 선택 부모로 재생하는 장면이다.
 struct RecheckScene {
     SidPool pool{OriginalEdition::Patch1078,24000,false}; //통신을사용하지않는실제풀이다.
     Sid first{pool.Allocate(2)},second{pool.Allocate(2)}; //검색결과와제단재지정결과를구별한다.

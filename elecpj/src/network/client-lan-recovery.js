@@ -8,6 +8,7 @@ import { LAN_RECOVERY_READ_KINDS, lanRecoveryFailureBody } from './lan-recovery-
 
 export { LAN_RECOVERY_READ_KINDS, lanRecoveryFailureBody };
 
+// LAN 복구 기록을 읽고 유효성을 판정해 준비 상태를 관리하는 클라이언트 클래스이다.
 export class ClientLanRecovery {
     #store = null; #validatePackage; #trusted; #readLegacy; #readImage; #modsForcedOff; #fixedTimeEnabled; #onFailure; // 실제 호스트의 선택적 오류 로그 장치다.
     #inspectLegacy; #inspectImage; // 안내 조회의 독립 출력 장치이며 누락을 Apply로 우회하지 않는다.
@@ -53,6 +54,7 @@ export class ClientLanRecovery {
                 const restored = decodeLanRecoveryCapsule(record.capsule, this.#kind === 'LanMods' ? { validatePackage: this.#validatePackage, trusted: this.#trusted } : {});
                 if (expectedBattleId) {
                     if (restored.battleId !== expectedBattleId || Boolean(expected) !== (restored.frozen.packages.length !== 0) || !expectedRoutes || expectedRoutes.entries().length !== restored.routes.entries().length) throw new Error('현재 LAN 전투/복구 불일치');
+                    // 저장된 경로마다 현재 포트가 같은지 확인하고 다르면 거절한다.
                     for (const route of expectedRoutes.entries()) if (restored.routes.find(route.subscriber) !== route.port) throw new Error('현재 LAN 경로/복구 불일치');
                 }
                 if (expected) {
@@ -66,14 +68,22 @@ export class ClientLanRecovery {
             return inspect ? this.#inspectImage(record.nativeImage) : this.#readImage(record.nativeImage);
         } catch (error) { this.reject(error?.message ?? '복구 읽기의 비표준 예외'); return 0; }
     }
+    // 읽어 둔 복구 정보를 돌려준다.
     get prepared() { return this.#prepared; }
+    // 복구 판정의 종류를 돌려준다.
     get kind() { return this.#kind; }
+    // 복구가 거절됐는지 알려 준다.
     rejected() { return this.#rejected; }
+    // 복구 기록이 없는 상태인지 알려 준다.
     absent() { return this.#kind === 'Absent'; }
     // 거절 사유를 진단과 호스트 로그에 남기며 UI에는 기존 일회성 안내를 유지한다.
     reject(reason) { this.#prepared = null; this.#kind = 'Blocked'; this.#rejected = true; this.#reported = false; this.#failure = String(reason); this.#reportFailure('MOD recovery', this.#failure); }
+    // 준비해 둔 복구 정보만 버린다.
     clearPrepared() { this.#prepared = null; }
+    // 아직 알리지 않은 거절 사유를 한 번만 꺼내 준다.
     takeFailure() { if (this.#disposed || !this.#rejected || this.#reported) return undefined; this.#reported = true; return this.#failure; }
+    // 복구 상태와 실패 사유를 담은 진단 객체를 돌려준다.
     diagnostics() { return { kind: LAN_RECOVERY_READ_KINDS[this.#kind], rejected: this.#rejected, disposed: this.#disposed, prepared: this.#prepared !== null, failure: this.#failure, saveFailure: this.#store ? this.#store.lastFailure() : '' }; }
+    // 준비 상태를 버리고 저장소를 한 번만 반납한다.
     dispose() { if (this.#disposed) return; this.#disposed = true; this.#prepared = null; if (this.#store) this.#store.dispose(); }
 }

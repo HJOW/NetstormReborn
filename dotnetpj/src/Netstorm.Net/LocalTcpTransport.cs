@@ -2,12 +2,12 @@ using System.Net;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 
+// 멀티플레이 연결과 패킷의 네임스페이스다. 이 파일에는 LocalTcpTransport, Node 형식이 있다.
 namespace Netstorm.Net;
 
-// 로컬 LAN의 TCP 리스너·수락 노드·클라이언트 22칸을 같은 실제 연결 표 없이 .NET 소켓으로 미리 둔다.
-// 실제 Login/UI 분배·연결 등록표·송신 기록은 세션·호스트 연결 때 잇는다.
+// 로컬 LAN의 TCP 리스너·수락 노드·클라이언트 22칸을 같은 실제 연결 표 없이 .NET 소켓으로 둔다.
 // 근거: cpppj/src/client/LocalTcpTransport.h·LocalTcpTransport.cpp. (2026-11-10 멀티플레이 사전 구현에서 추가했다)
-/// <summary>로컬 LAN TCP 전송의 사전 구현이다. 검사 없이 cpppj 소스만 참고해 먼저 만들며 실제 분배·등록 연결은 세션에서 잇는다.
+/// <summary>로컬 LAN TCP 전송이다. 실제 분배·등록 연결은 세션 쪽에서 맡는다.
 /// 첫 IPv4가 LAN 범위 밖인 이름과 외부 IP 접속을 거부한다.</summary>
 public sealed class LocalTcpTransport : IDisposable
 {
@@ -684,6 +684,7 @@ public sealed class LocalTcpTransport : IDisposable
     /// <summary>닫힌 리스너와 모든 닫힘 노드를 닫는다. 다른 끝·등록 공유는 건드리지 않는다.</summary>
     public void CloseAll()
     {
+        // 소유한 연결 노드 중 정리되지 않은 것에 닫기 표시를 한다.
         foreach (Node node in _ownedNodes)
             if (!node.Retired) node.Closed = true;
         // 같은 실제 소유 노드의 닫기만 요청한다.
@@ -959,6 +960,7 @@ public sealed class LocalTcpTransport : IDisposable
         _polling = true;
         try
         {
+            // 수신 시작 전에 닫을 수 있게 된 노드를 정리한다.
             foreach (Node node in _ownedNodes)
                 CloseReady(node);
         }
@@ -1095,6 +1097,7 @@ public sealed class LocalTcpTransport : IDisposable
             if (node.Input.Count < required)
             {
                 int before = node.Input.Count;
+                // 필요한 길이까지 입력 버퍼를 0으로 늘린다.
                 for (int index = before; index < required; ++index)
                     node.Input.Add(0);
                 int count;
@@ -1402,6 +1405,7 @@ public sealed class LocalTcpTransport : IDisposable
             // 재배치 반복 뒤 현재 노드를 다시 고른다.
             for (int id = 0; id < TransceiverSlots; ++id)
             {
+                // 한 연결에서 더 처리할 것이 없을 때까지 반복해 수신한다.
                 for (; ; )
                 {
                     (int consumed, bool again) = ReceiveOne(id);

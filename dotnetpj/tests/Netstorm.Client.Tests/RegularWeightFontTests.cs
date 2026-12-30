@@ -50,6 +50,7 @@ public sealed class RegularWeightFontTests
         // 원본과 같은 순서로 18개 유효 조합을 모두 만든다.
         foreach (int slot in new[] { 0, 1, 2, 3, 4, 5, 6 })
         {
+            // 글꼴 스타일마다 보통 굵기로 글꼴을 만들어 생성 요청을 기록한다.
             foreach (FontStyle style in new[] { FontStyle.Normal, FontStyle.Italic, FontStyle.Bold, FontStyle.Underline, FontStyle.Strikeout })
             {
                 if (!FontStore.Available(slot, style)) continue;

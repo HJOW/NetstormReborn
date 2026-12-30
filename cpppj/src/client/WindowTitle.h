@@ -5,6 +5,7 @@
 #include <string>
 #include <string_view>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 WindowTitleState, WindowTitleHooks 형식이 있다.
 namespace netstorm::client {
 // 원본 제목 함수가 읽는 현재 요새/모드/Template 상태다. 호출 중에도 원본 저장소의 현재 값을 사용한다.
 struct WindowTitleState {

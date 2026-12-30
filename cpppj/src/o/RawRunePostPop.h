@@ -3,6 +3,7 @@
 #include "o/RawSquidFinder.h"
 #include "o/SquidPostPop.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RunePostPopState, RunePostPopHooks, RawRunePostPop 형식이 있다.
 namespace netstorm::o {
 class RawConstructionProcess; // 기존 실제건설 시작/프로세스 몸체를 재사용한다.
 class SquidProcessHost; // 같은Kernel에 실제로컬304 Regular를 부착한다.

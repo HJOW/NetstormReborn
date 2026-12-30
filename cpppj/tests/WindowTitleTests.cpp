@@ -4,6 +4,7 @@
 #include "o/ConfigInterface.h"
 #include <sstream>
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: CheckWindowTitle.
 namespace {
 // 현재 판본의 독립 native fixture를 전체 재생한다. 기대 분기는 계산하지 않는다.
 void CheckWindowTitle(std::string_view edition) {

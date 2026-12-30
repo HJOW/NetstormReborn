@@ -1,5 +1,6 @@
 using Netstorm.Core.Simulation;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TutorialMissionReleaseGlobals, RawTutorialMissionRelease 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>Guide 수명과 공유하는 현재 미션 번호다.</summary>

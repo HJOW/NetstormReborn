@@ -13,11 +13,15 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), r
 const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'editor-mp-filter-' + Date.now()));
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.');
+// 격리된 사용자 폴더와 커스텀 맵 D 폴더 경로를 만든다.
 const user = path.join(output, 'UserData'), directory = path.join(user, 'CustomMaps', 'd'); fs.mkdirSync(directory, { recursive: true });
+// 멀티플레이 분류를 확인할 생성된 멀티 Fort 고정 자료를 읽는다.
 const source = fs.readFileSync(path.join(root, 'tests/fixtures/nb14-generated-multiplayer.fort'));
+// Fort의 상태 구역 시작 위치를 계산해 17번째 바이트가 0인지 확인한다.
 const state = 2 + source.readUInt16LE(2) + 2; assert.equal(source[state + 17], 0);
 fs.writeFileSync(path.join(directory, 'NB14Multiplayer.fort'), source, { flag: 'wx' });
 new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
+// 오류, 외부 접속, 결과를 모으는 보고서와 앱·페이지 참조다.
 const report = { errors: [], external: [], result: null }; let application, page;
 
 // 실제 메뉴 단추의 논리 좌표를 마우스로 누른다.

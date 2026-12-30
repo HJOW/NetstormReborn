@@ -1,7 +1,7 @@
 // 대본 AddRandom 부모(고정 범위·시각 seed·현재 소유자 섬 검색)와 DestroyAt(위치 해석·점 검색·삭제 루프)를 원본 10.78 관측으로 대조한다(WB04-E30, cpppj AddRandomCommandTests(부모)·DestroyAtTests 이식).
 //  - add-random-parent-x86.tsv 720행: 실제 seed/기본 범위/섬 검색의 전체 인자. destroy-at-parse-x86.tsv 16행: 토큰 구분자·따옴표·길이 제한·NUL·atol과 다섯 출력. destroy-at-parent-x86.tsv 804행: 권한/점 정수화/필터 루프와 장치 효과 뒤 늦은 읽기·전체 raw.
 //  - 계약: 선택되지 않은 하위와 이미 실행된 벽시각 효과, 권한 진단 복귀, 도달한 장치만 요구.
-// 대본 큐(QueueScriptCommand)·일반 입력 분배(E21 이식 완료)와 실제 월드 삭제/배치 몸체 연결은 해당 단위에서 대조한다. (2026-11-08 WB04-E30: AddRandom·DestroyAt 부모 이식과 함께 추가)
+// 대본 큐(QueueScriptCommand)·일반 입력 분배(E21 이식 완료)와 실제 월드 삭제/배치 몸체 연결은 이 파일에서 대조하지 않는다. (2026-11-08 WB04-E30: AddRandom·DestroyAt 부모 이식과 함께 추가)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -12,20 +12,28 @@ import { destroyObjectsAt, parseDestroyAtLocation } from '../www/core/raw-destro
 
 // 원본 관측 행이다. 파일이 없으면 검사를 건너뛴다. (2026-11-08 WB04-E30)
 const fixture = (name) => readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', name));
+// AddRandom 부모 동작의 원본 관측 행이다.
 const addRows = fixture('add-random-parent-x86.tsv');
+// DestroyAt 위치 해석의 원본 관측 행이다.
 const parseRows = fixture('destroy-at-parse-x86.tsv');
+// DestroyAt 부모 동작의 원본 관측 행이다.
 const parentRows = fixture('destroy-at-parent-x86.tsv');
 
 // 원문 DWORD 읽기(감김), 부호 있는 십진 읽기, 원본 바이트 16진 복원이다. '-' 는 빈 문자열이다. (2026-11-08 WB04-E30)
 const number = (text) => Number(BigInt(text) & 0xffffffffn);
+// 십진 문자열을 32비트 부호 있는 정수로 읽는 함수다.
 const signedInt = (text) => Number(BigInt.asIntN(32, BigInt(text)));
+// 16진 문자열을 원문 바이트 문자열로 바꾸며 '-'는 빈 문자열이다.
 const hexToText = (hex) => (hex === '-' ? '' : Buffer.from(hex, 'hex').toString('latin1'));
+// 바이트 문자열을 16진 문자열로 바꾸는 함수다.
 const textToHex = (text) => Buffer.from(text, 'latin1').toString('hex');
+// 값을 부호 없는 32비트 비트 값으로 바꾸는 함수다.
 const bits = (value) => value >>> 0;
 
 // 원문 입력의 세 섬 기록을 정확한 바이트/DWORD 위치에 설치한다(개수 3, 항목 32바이트: +4 존재, +8 현재 owner, +12 지역, +13 원래 owner). (2026-11-08 WB04-E30)
 function islandsImage() {
     const bytes = new Uint8Array(3204);
+    // 32비트 값을 little endian 4바이트로 쓰는 함수다.
     const put = (at, value) => { for (let index = 0; index < 4; index += 1) bytes[at + index] = (value >>> (8 * index)) & 0xff; };
     put(0, 3);
     const owners = [2, 1, 0];
@@ -43,6 +51,7 @@ function islandsImage() {
 // 기대 seed/범위/지역을 다시 계산하지 않고 호출 결과와 비교한다.
 test('AddRandom 부모: 원본10.78 720행(시각 seed·기본 범위 16..240·현재 소유자 섬)', { skip: !addRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 관측 행마다 AddRandom을 실행해 원본 결과와 대조한다.
     for (const row of addRows) {
         if (row[0] === 'type') continue;
         assert.equal(row.length, 9);
@@ -110,6 +119,7 @@ test('AddRandom: 시각 seed·섬 검색 규칙', () => {
 // 문자열만 제품에 주고 뒤의 정수/호출은 독립 기대값으로 읽는다.
 test('DestroyAt 위치 해석: 원본10.78 16행(토큰 구분자·따옴표·길이·NUL·atol 다섯 출력)', { skip: !parseRows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // 관측 행마다 위치 해석 결과를 원본과 대조한다.
     for (const row of parseRows) {
         if (row[0] === 'text') continue;
         assert.equal(row.length, 7);
@@ -136,6 +146,7 @@ function destroyPool() {
     // 원문 장치의 같은 50바이트 raw 입력을 설치한다(가상 표는 호스트 포인터가 아닌 격리 장치 식별자).
     for (let sid = 1; sid < 4; sid += 1) {
         const table = 0x12001000;
+        // 객체의 가상 표 주소를 4바이트로 슬롯 앞에 쓴다.
         for (let byte = 0; byte < 4; byte += 1) bytes[sid * 50 + byte] = (table >>> (byte * 8)) & 0xff;
         bytes[sid * 50 + 10] = 99 + sid;
         bytes[sid * 50 + 11] = sid;
@@ -149,6 +160,7 @@ test('DestroyAt 부모: 원본10.78 804행(권한·점 정수화·필터 루프�
     let count = 0;
     // 명시 finder 의 입력 순서이며 실제 필터 정답을 계산하지 않는다.
     const orders = [[1, 2, 3, 0], [0], [4, 1, 0], [1, 4, 2, 0]];
+    // 부모 관측 행마다 DestroyAt 동작을 원본과 대조한다.
     for (const row of parentRows) {
         if (row[0] === 'x') continue;
         assert.equal(row.length, 10);

@@ -38,11 +38,13 @@ public sealed class StormPowerRefreshTests
                 nodes[i] = new() { Flags = Read(bytes, at + 4), Serial = Read(bytes, at + 0x2c), Depth = Read(bytes, at + 0x30), X = BitConverter.UInt32BitsToSingle(Read(bytes, at + 0x4c)), Y = BitConverter.UInt32BitsToSingle(Read(bytes, at + 0x50)) };
             }
             uint serial = uint.Parse(row[4]); var calls = new List<string>();
+            // 토큰이 가리키는 노드를 돌려주며 잘못된 토큰이면 예외를 던진다.
             GumpCreateNode Node(uint token)
             {
                 if (token < NodeBase || (token - NodeBase) % 192 != 0 || (token - NodeBase) / 192 >= nodes.Length) throw new ArgumentOutOfRangeException(nameof(token));
                 return nodes[(token - NodeBase) / 192];
             }
+            // 부착 또는 분리 호출을 기록하고 지정된 상태 변경을 적용한다.
             void Effect(bool attach, uint token, uint x = 0, uint y = 0, uint parent = 0, uint mode = 0)
             {
                 calls.Add(attach ? $"A:{token}:{x}:{y}:{parent}:{mode}" : $"P:{token}");

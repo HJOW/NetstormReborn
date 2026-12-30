@@ -19,7 +19,9 @@ const hex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2,
 
 // little endian DWORD 를 읽고 쓴다. (2026-11-11 WB04-E316)
 const get = (bytes, offset) => (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
+// bytes 의 offset 위치에 32비트 값을 little endian 으로 쓴다.
 function put(bytes, offset, value) {
+    // 낮은 바이트부터 4바이트를 차례로 써 넣는다.
     for (let index = 0; index < 4; index += 1) bytes[offset + index] = (value >>> (8 * index)) & 0xff;
 }
 
@@ -49,6 +51,7 @@ function settingsChange(words, field, step, seed) {
 // 현재 7DWORD 를 payload 번호 순서의 little endian 바이트로 표시한다. (2026-11-11 WB04-E316)
 function settingsHex(words) {
     const bytes = new Uint8Array(28);
+    // 주어진 DWORD 들을 설정 패킷 28바이트 버퍼에 쓴다.
     for (let index = 0; index < words.length; index += 1) put(bytes, index * 4, words[index]);
     return hex(bytes);
 }
@@ -87,6 +90,7 @@ test('미션 설정 패킷: 원본 관측 164행의 packet·설정·효과 순�
         for (let index = 0; index < packet.length; index += 1) packet[index] = (index * 37 + 11) & 0xff;
         // 수신의 기대결과가 아니라 원본에 전달한 현재 packet 입력이다(송신 행은 packet 을 0 으로 시작).
         if (fields[0] === 'S') packet.fill(0);
+        // 송신이 아닌 행은 현재 설정 값을 패킷 본문에 미리 써 둔다.
         else for (let index = 0; index < current.length; index += 1) put(packet, 4 + index * 4, current[index]);
         if (fields[0] === 'R') {
             // 수신 전 현재 전역은 packet 과 독립된 stale DWORD 이다.
@@ -103,8 +107,10 @@ test('미션 설정 패킷: 원본 관측 164행의 packet·설정·효과 순�
             else {
                 // callback 이 바꾸는 나머지 현재 payload 를 원문 span 에서 읽어 바꾼 뒤 같은 원문에 되쓴다.
                 const words = new Uint32Array(7);
+                // 패킷 본문의 DWORD 7개를 읽어 임시 배열에 담는다.
                 for (let index = 0; index < words.length; index += 1) words[index] = get(packet, 4 + index * 4);
                 settingsChange(words, field, step, seed);
+                // 바꾼 DWORD 7개를 패킷 본문에 되쓴다.
                 for (let index = 0; index < words.length; index += 1) put(packet, 4 + index * 4, words[index]);
             }
         };
@@ -174,6 +180,7 @@ test('미션 설정 패킷: 비로그인 7DWORD 직접 등록과 수신', () => 
     packet[0] = 1;
     packet[1] = 0x32;
     packet[2] = 32;
+    // 설정 패킷 본문에 서로 구별되는 DWORD 7개를 쓴다.
     for (let index = 0; index < 7; index += 1) put(packet, 4 + index * 4, (0x80000000 + index) >>> 0);
     assert.equal(scene.dispatch.dispatch(new PacketConnection({ sender: 3 }), packet), true);
     assert.deepEqual(Array.from(current), [0x80000000, 0x80000001, 0x80000002, 0x80000003, 0x80000004, 0x80000005, 0x80000006]);

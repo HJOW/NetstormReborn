@@ -18,8 +18,11 @@ import { realCaptureAssets } from './capture-assets-support.mjs';
 import { loadOriginalForts, readData } from './helpers.mjs';
 import assert from 'node:assert/strict';
 
+// 실제 캡처 자산의 표와 자료, 팔레트로 만든 게임 자산이다.
 const data = realCaptureAssets(), game = new GameAssets(data.table, data.database, GamePalette.parse(readData('d/GIFCLOUD.COL')));
+// 미션 요새를 꺼내 읽을 원본 아카이브이다.
 const archive = new TaffArchive(readData(ARCHIVE_PATH));
+// 원본 요새 목록에서 찾은 The War Begins 항목이다.
 const entry = loadOriginalForts(archive).find((candidate) => /thewarbegins.fort$/iu.test(candidate.source));
 // 예상하지 않은 외부 장치는 호출된 자리에서 중단한다.
 const forbidden = (name) => () => { throw new Error(`외부 장치 미연결: ${name}`); };
@@ -58,6 +61,7 @@ export function scene() {
 // 조회 전후로 비교할 게임 상태다: 객체 풀 전체 바이트(재고·미리보기 객체 포함)·게임/CRT 난수·커서 Drop·배치 상태의 값 필드·송신 수.
 export function stateDigest(s) {
     const hash = createHash('sha256'), pool = s.core.pool;
+    // 풀의 모든 슬롯 바이트를 해시에 더한다.
     for (let sid = 0; sid < pool.capacity; sid++) hash.update(pool.slot(sid));
     const fields = (value) => Object.fromEntries(Object.entries(value).filter(([key, field]) => key !== 'sharedScreenOrigin' && (typeof field !== 'object' || ArrayBuffer.isView(field))).map(([key, field]) => [key, ArrayBuffer.isView(field) ? Array.from(field) : field]));
     return { pool: hash.digest('hex'), random: (() => { const random = s.session.randomGlobals(); assert.ok(random.game && random.crt, '실제 난수 owner'); return JSON.stringify([random.game.state, random.crt.state, random.gameMode]); })(), drop: fields(s.drop), placement: fields(s.cursor.placement), packets: s.sent.length };
@@ -83,6 +87,7 @@ export function holdBridge(s) {
 }
 // 실제 커서 판정으로 처음 허용되는 화면점을 찾아 그 위에 마우스를 둔다(조회의 중심). 없으면 null 이다.
 export function moveToFirstLegal(s) {
+    // 화면을 훑어 처음으로 배치가 허용되는 지점에 마우스를 놓는다.
     for (let y = 40; y < 740; y += 11) for (let x = 100; x < 1000; x += 16) { s.cursor.update(x, y); if (s.drop.legal) { s.mouse.x = x; s.mouse.y = y; return { x, y }; } }
     return null;
 }
@@ -93,6 +98,7 @@ export function holdWindTower(s) {
     // 공급원 둘을 지면의 첫 허용 칸에 실제 Pop으로 둔다.
     for (const [type, theme] of [[76, 0], [75, 2]]) {
         let placed = false;
+        // 지도 칸을 훑어 배치 가능한 첫 위치에 공급원 객체를 놓는다.
         for (let y = 20; y < 236 && !placed; y++) for (let x = 20; x < 236 && !placed; x++) {
             if (!s.session.mayPlaceConstruction({ type, argument: 0, x, y, flags: 0, owner: 1, mode: 0 })) continue;
             const sid = s.session.world().create(type, theme); s.core.owner.set(sid, 1); s.session.world().pop(sid, x, y, 0); placed = true;

@@ -10,12 +10,16 @@ import { RawSurfaceStorage } from '../../webpj/www/core/raw-surface-storage.js';
 import { RawBombRegular } from '../../webpj/www/core/raw-bomb-regular.js';
 import { typeNumber } from '../../webpj/www/assets/type-table.js';
 
+// 시험에 쓰는 실제 게임 자산 표와 데이터베이스이다.
 const real = realCaptureAssets();
+// 자산 삭제를 시험할 GameAssets 객체이다.
 const assets = new GameAssets(real.table, real.database);
 
+// 타입 표와 프레임 코드로 RawSurfaceStorage를 만들며 native로 Native 장치 설치 여부를 고른다.
 function makeStorage(native = true) {
     const types = buildTypeRecords(assets.typeTable.definitions);
     const frames = types.map(() => new FrameCodeTable([]));
+    // 실제 자산의 타입마다 프레임 코드 표를 해당 블록 칸에 채운다.
     for (const type of assets.types()) frames[70 + type.block] = FrameCodeTable.fromDefinition(type.definition);
     const storage = new RawSurfaceStorage(types, frames, real.shapes, { source: assets });
     if (native) storage.bindTransmissionDevices({ broadcast: () => {}, connected: () => false, send: () => {} });
@@ -29,6 +33,7 @@ test('장기 Bomb spawns는 최초 로드 뒤 같은 Int32Array를 공유한다'
         assert.ok(first instanceof Int32Array);
         assert.equal(first.length, 188);
         assert.equal(storage.bombSpawns(), first);
+        // 타입마다 spawns 값이 폭탄 개수 표의 해당 자리에 들어 있는지 확인한다.
         for (const asset of assets.types()) {
             assert.equal(first[70 + asset.block], Math.trunc(typeNumber(asset.definition, 'spawns') ?? 0));
         }

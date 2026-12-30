@@ -4,6 +4,7 @@ using System.Net.Sockets;
 using Netstorm.Client.Host.Modding;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ModLanTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>공통 <c>shared/modding/lan-v1</c> 자료와 DN 구현을 견준다.</summary>
@@ -143,6 +144,7 @@ public sealed class ModLanTests
         while (!done())
         {
             Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), string.Join(" / ", lobbies.Select(lobby => lobby.Error)));
+            // 대기실 객체를 모두 한 번씩 폴링해 통신을 진행한다.
             foreach (LanBattleLobby lobby in lobbies) lobby.Poll();
             Thread.Sleep(2);
         }
@@ -152,6 +154,7 @@ public sealed class ModLanTests
     public void LobbiesAgreeOrReportTheDifference()
     {
         uint port = FreePort();
+        // 지정한 모드 구성으로 LAN 전투 대기실을 만든다.
         LanBattleLobby Create(ModLanSnapshot mods) => new(() => Environment.TickCount64 / 1000.0, () => new byte[9 * 180], mods.Config);
         using var host = Create(Snapshot());
         host.Host(11, "Alpha"u8, port, 6799, BattleId);

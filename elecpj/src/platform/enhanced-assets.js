@@ -41,6 +41,7 @@ export class EnhancedPicture {
         // 가로·세로 가중치는 각각 0~256이다.
         for (let y = 0; y < height; y += 1) {
             const top = rows.first[y] * this.width, bottom = rows.second[y] * this.width, down = rows.weight[y];
+            // 가로 칸마다 이웃 네 색을 섞어 늘린 그림을 만든다.
             for (let x = 0; x < width; x += 1) {
                 const left = columns.first[x], right = columns.second[x], across = columns.weight[x], a = colors[top + left], b = colors[top + right], c = colors[bottom + left], d = colors[bottom + right];
                 // 투명 칸의 색은 의미가 없으므로 경계에서는 가까운 한 칸만 쓴다.
@@ -69,6 +70,7 @@ export async function ditherCells(picture, indices, pause = () => Promise.resolv
     // 위에서 아래로 처리하며 차이는 오른쪽과 다음 행으로만 간다.
     for (let y = 0; y < height; y += 1) {
         if (y % DITHER_ROWS === 0) await pause();
+        // 한 행의 화소를 오차를 반영해 팔레트 색으로 바꾼다.
         for (let x = 0; x < width; x += 1) {
             const color = colors[y * width + x], slot = (x + 1) * 3, r = (color & 255) * 16 + current[slot], g = (color >>> 8 & 255) * 16 + current[slot + 1], b = (color >>> 16 & 255) * 16 + current[slot + 2];
             let best = Infinity, chosen = 0;

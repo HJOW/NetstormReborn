@@ -34,6 +34,7 @@ public static class McpProtocol
     /// <summary>도구 하나의 설명자다.</summary>
     private static JsonObject Tool(string name, string description, JsonObject properties, params string[] required)
     {
+        // 필수 인수 이름들을 JSON 배열에 담는다.
         var requiredArray = new JsonArray(); foreach (string item in required) requiredArray.Add(item);
         return new() { ["name"] = name, ["description"] = description, ["inputSchema"] = new JsonObject { ["type"] = "object", ["properties"] = properties, ["required"] = requiredArray } };
     }
@@ -64,7 +65,7 @@ public static class McpProtocol
             Tool("netstorm_wait_frames", "지정한 프레임 수만큼 게임이 진행되길 기다린 뒤 상태를 돌려준다.", new JsonObject { ["frames"] = Property("integer", "기다릴 프레임 수(1..36000)."), ["screenshot"] = Property("boolean", "true이면 화면 PNG를 함께 돌려준다.") }, "frames"),
             Tool("netstorm_record_start", "화면 프레임(인덱스 PNG 순번 파일)과 게임 소리(WAV)를 사용자 Captures 폴더에 녹화하기 시작한다.", new JsonObject { ["fps"] = Property("integer", "영상 캡처 속도(1..60, 기본 15)."), ["audio"] = Property("boolean", "true이면 게임 소리를 audio.wav로 함께 녹음한다(기본 true)."), ["name"] = Property("string", "폴더 이름(영문/숫자/-/_). 생략하면 recording-날짜시각.") }),
             Tool("netstorm_record_stop", "녹화를 끝내고 폴더/프레임 수/소리 통계를 돌려준다. manifest.json과 frames.ffconcat도 만든다.", new JsonObject { ["mux"] = Property("boolean", "true이고 ffmpeg가 있으면 영상과 소리를 recording.mp4로 합친다.") }),
-            // 2026-12-29 DN 2.502(DN-MCP-05~07): AI가 화면 그림 없이 창을 닫고 플레이하기 위한 조회·클릭 도구다. 네 판본의 이름과 응답이 같다.
+            // AI가 화면 그림 없이 창을 닫고 플레이하기 위한 조회·클릭 도구다. 네 판본의 이름과 응답이 같다. (2026-12-29 DN 2.502, DN-MCP-05~07)
             Tool("netstorm_dialog", "떠 있는 메시지 창을 위에서부터 돌려준다. open(창이 있는지), pausesGame(그 창 때문에 게임이 멈췄는지), gamePaused, dialogs[]의 id·title·text·buttons[](index, label, key, enabled)를 담는다. key는 언어와 무관하다. 게임 상태를 바꾸지 않는다.", []),
             Tool("netstorm_dialog_click", "메시지 창의 단추 하나를 사람과 같은 마우스 입력으로 누른다. 맞는 단추가 없으면 누르지 않고 오류와 현재 창을 돌려준다.", new JsonObject
             {
@@ -117,6 +118,7 @@ public static class McpProtocol
         if (dialog["dialogs"] is not JsonArray { Count: > 0 } windows) return "떠 있는 창이 없습니다";
         JsonNode? window = arguments.ContainsKey("id") ? windows.FirstOrDefault(candidate => Number(candidate?["id"], -1) == Number(arguments["id"], -2)) : windows[0];
         if (window is null) return "그 번호의 창이 없습니다";
+        // JSON 노드가 문자열이면 그 값을, 아니면 빈 문자열을 돌려준다.
         string Text(JsonNode? node) => node is JsonValue value && value.TryGetValue(out string? text) ? text : "";
         JsonNode? chosen = null;
         // 조건에 맞는 단추를 찾는다. 같은 이름이 둘이면 어느 것인지 알 수 없으므로 누르지 않는다.

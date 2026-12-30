@@ -4,6 +4,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionAiRuntimeTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // AI 런타임 세션 결선(준비·전략·통지·등록·전체 프레임 장치와 PrepareAi·InitializeAi)을 검사하는 클래스다.
@@ -461,6 +462,7 @@ public sealed class HostSessionAiRuntimeTests
         int technology = EmptySlot(session, 1);
         Put(session.PlayerRecords, 2 * 180 + 0x9c, unchecked((uint)technology));
         int gun = -1;
+        // Flags2에 제외 비트가 없는 타입을 발사기 시험 대상으로 찾는다.
         for (int index = 0; index < types.Count; index++)
         {
             if ((types[index].Flags2 & 0x70000u) == 0 && (types[index].Flags2 & 0x4200u) == 0 && (types[index].Flags2 & 0x800u) == 0)
@@ -567,6 +569,7 @@ public sealed class HostSessionAiRuntimeTests
         var startup = new HostStartupScene(data);
         HostMotionEffects effects = session.BuildMotionRootEffects(MissionFortLoad.LoadTypeDefinitions(startup.Files));
         int geyserType = -1;
+        // 간헐천 플래그를 가진 타입 번호를 찾는다.
         for (int index = 0; index < types.Count; index++)
         {
             if ((types[index].Flags2 & 0x10000000u) != 0)
@@ -959,6 +962,7 @@ public sealed class HostSessionAiRuntimeTests
         (HostSession session, IReadOnlyList<OriginalTypeRecord> types) = BuildScene();
         uint brain = PrepareBrain(session, 2);
         int gun = -1;
+        // 그룹 0 또는 1이면서 제외 플래그가 없는 발사 유닛 타입을 찾는다.
         for (int index = 0; index < types.Count; index++)
         {
             if ((types[index].Group == 0 || types[index].Group == 1)
@@ -1374,8 +1378,7 @@ public sealed class HostSessionAiRuntimeTests
     /// <summary>회수 요청은 실제 회수 명령을 거쳐 전송 패킷을 만든다.</summary>
     /// <remarks>2026-12-10 1.984에서 R6-live4c17 회수 결선용으로 추가했다.
     /// 근거: cpppj <c>src/client/RawCampaignSession.cpp</c> 3014행의 priest salvage 조립과
-    /// <c>src/client/RawCampaignSession.cpp</c> 5683행의 RequestSalvage다.
-    /// 사제 행동 경로의 회수 도달(대상 이동 본체 뒤)은 R6 후속에서 잇는다.</remarks>
+    /// <c>src/client/RawCampaignSession.cpp</c> 5683행의 RequestSalvage다.</remarks>
     [Fact]
     public void SalvageRequestSendsPacket()
     {
@@ -1726,6 +1729,7 @@ public sealed class HostSessionAiRuntimeTests
         session.Pool.AllocatedBytes(temple)[10] = 40;
         session.Pool.AllocatedBytes(temple)[34] = 0;
         session.Pool.AllocatedBytes(temple)[30] = 5;
+        // AI 섬 표에 소유자 1의 섬 네 개를 등록한다.
         for (int i = 0; i < 4; i++)
         {
             session.AiIslands.Add(1, unchecked((byte)i));
@@ -1756,6 +1760,7 @@ public sealed class HostSessionAiRuntimeTests
         types[40].Flags1 |= 0x800u;
         types[40].Theme = 7;
         session.GameAux.TempleProductTypeBox.Value = 60u;
+        // AI 섬 표에 소유자 1의 섬 네 개를 등록한다.
         for (int i = 0; i < 4; i++)
         {
             session.AiIslands.Add(1, unchecked((byte)i));

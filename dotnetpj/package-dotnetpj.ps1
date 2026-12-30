@@ -252,6 +252,7 @@ function Invoke-GamePublish {
     if (-not [string]::IsNullOrWhiteSpace($MovieSourceDirectory)) {
         # PowerShell 현재 위치 기준 실제 폴더와 필수 두 파일을 먼저 확인한다.
         $movieRoot = (Resolve-Path -LiteralPath $MovieSourceDirectory).ProviderPath
+        # 인트로 영상 두 개가 모두 있는지 확인한다.
         foreach ($movieName in @('englishintro2x.smk', 'germanintro2x.smk')) {
             if (-not (Test-Path -LiteralPath (Join-Path $movieRoot $movieName) -PathType Leaf)) { throw "영상 원천에 필수 파일이 없습니다: ${movieName}" }
         }
@@ -445,6 +446,7 @@ function Get-ThirdPartyNotices {
     # 글꼴 고지문을 그대로 옮긴다.
     foreach ($line in $FontNoticeLines) { $lines.Add($line) }
     $lines.Add('')
+    # shaderc 고지문을 라이선스 안내에 한 줄씩 옮긴다.
     foreach ($line in $ShadercNoticeLines) { $lines.Add($line) }
     $lines.Add('')
     $lines.Add('[FidelityFX SDK]')
@@ -822,6 +824,7 @@ try {
 
     # 재빌드 로컬 서버와 그 Visual C++ 런타임을 실행 파일 옆에 둔다. 게임은 이 위치의 R.exe 로 서버를 연다.
     if (-not $WithoutServer) {
+        # 로컬 서버 R.exe와 함께 필요한 파일을 배포 항목에 더한다.
         foreach ($serverItem in (Get-ServerItems -Source $ServerExe)) {
             Add-FileItem -Items $items -Entry ($PackageRootName + '/' + $serverItem.Name) -Source $serverItem.Source
         }

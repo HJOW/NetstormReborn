@@ -32,8 +32,10 @@ def inventory():
     for folder in (ROOT / 'cpppj/recovery-history', ROOT / 'cpppj/hist', ROOT / 'tools', ROOT / 'docs'):
         if not folder.exists():
             continue
+        # 폴더 아래 모든 파일을 재귀적으로 훑는다.
         for current, directories, files in os.walk(folder):
             directories[:] = [name for name in directories if name not in {'.git', '__pycache__', 'node_modules'}]
+            # 폴더의 파일 경로를 대응표만 빼고 모은다.
             for name in files:
                 path = Path(current) / name
                 if path != MAP:
@@ -59,6 +61,7 @@ def aliases(paths):
     # 중첩된 이력에서도 동일한 이전 디렉토리 이름은 동일한 짧은 이름으로 바꾼다.
     for path in paths:
         parts = path.relative_to(ROOT).parts
+        # recovery-history 바로 아래 폴더 이름을 18자 이내로 줄일 대응을 만든다.
         for index, part in enumerate(parts[:-1]):
             if part == 'recovery-history' and index + 1 < len(parts) - 1:
                 previous = parts[index + 1]
@@ -129,6 +132,7 @@ def plan():
     # 보고서/manifest의 서로 다른 SHA 참조를 원래 원문에서 다시 계산해 누적 치환을 피한다.
     for iteration in range(80):
         output, following = {}, dict(changed)
+        # 파일마다 바뀐 SHA를 참조에 반영해 새 본문과 SHA를 만든다.
         for previous, (text, encode, references) in templates.items():
             current = HASH.sub(lambda match: changed.get(match.group().lower(), match.group()), text) if references.intersection(changed) else text
             body = encode(current)
@@ -146,6 +150,7 @@ def plan():
             print('전체 SHA 참조 계산', iteration + 1, '단계', len(changed), '개', flush=True)
     else:
         raise RuntimeError('SHA 참조가 수렴하지 않아 원문을 변경하지 않습니다')
+    # 각 항목의 변경 후 SHA를 확정한다.
     for previous, entry in entries.items():
         entry['after'] = digest(output[previous]) if previous in output else entry['before']
     tracked = set(subprocess.check_output(['git', 'ls-files', '-z'], cwd=ROOT).decode('utf-8').split('\0'))
@@ -199,9 +204,11 @@ def verify():
 
 # 기본은 읽기 전용 계획이며 명시 --apply에서만 검증된 이동을 수행한다.
 if __name__ == '__main__':
+    # --verify 옵션을 받는 명령줄 해석기를 만든다.
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--apply', action='store_true')
     parser.add_argument('--verify', action='store_true')
+    # 명령줄을 해석해 감사와 생성 중 하나를 고를 인수를 얻는다.
     arguments = parser.parse_args()
     if arguments.verify:
         verify()

@@ -22,12 +22,14 @@ const SOUND_NAME = 'dissolve.wav';
 
 // 정렬되지 않은 필드 읽기와 float 읽기이다. (2026-11-08 WB04-E48)
 const floatView = new DataView(new ArrayBuffer(4));
+// raw 의 offset 부터 width 바이트를 리틀 엔디언 부호 없는 정수로 읽는다.
 function read(raw, offset, width = 4) {
     let value = 0;
     // 필드 폭의 바이트만 낮은 쪽부터 합친다(주변 raw 는 읽지 않는다).
     for (let index = 0; index < width; index += 1) value += raw[offset + index] * 2 ** (8 * index);
     return value >>> 0;
 }
+// raw 의 4바이트 비트 패턴을 단정도 float 값으로 해석해 돌려준다.
 function floatOf(raw, offset) {
     floatView.setUint32(0, read(raw, offset), true);
     return floatView.getFloat32(0, true);
@@ -42,10 +44,15 @@ function currentRole(state, sharedName, valueName) {
 // 애시드 포획 실행기이다. 사용: new RawAcidZap(pool, types, { altar, growingIceTower }, { message, protocol, length }, { sound, dissolve, destroy }). 상태/헤더는 현재 객체를 그대로 읽는다.
 // (2026-11-08 WB04-E48)
 export class RawAcidZap {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 11바이트 애시드 포획 명령을 작성할 때 쓰는 패킷 헤더이다.
     #header;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 효과 경계 누락은 소리나 메모리 생성 전에 확인한다.

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortWorldLoadAssertion, FortWorldLoadHooks, RawFortWorldLoad 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
@@ -12,7 +13,7 @@ public enum FortWorldLoadAssertion
     /// <summary>Territory를 읽기 전 현재 Template의 첫 DWORD가 0이다 (2026-11-07 F2c-12 이식).</summary>
     MissingTerritoryTemplate,
 
-    /// <summary>120BYTE 읽은 뒤 signed position &gt; end다 (2026-11-07 F2c-12 이식).</summary>
+    /// <summary>지역 120바이트를 읽고 난 위치가 끝을 넘었음을 나타낸다. (2026-11-07 F2c-12 이식)</summary>
     TerritoryPastEnd,
 }
 

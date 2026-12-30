@@ -4,6 +4,7 @@
 #include "client/Renderer.h"
 #include <functional>
 namespace netstorm::o { struct RenderCollectionEntry; } //공통16바이트 표시 항목은 참조로 빌리며 이 헤더에서 새 정의를 만들지 않는다.
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignFactoryDisplay 형식이 있다.
 namespace netstorm::client {
 class KeepIslandDistortion;class GameAssets;class OwnerColorTableState; // 실제 자산과 장기 현재 소유자 색표를 따로 빌린다.
 // 실제 건물의 본체/추가 그림과 비행/벌룬 그림자를 같은 원본 수집/일반Draw에 분배한다.

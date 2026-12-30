@@ -24,8 +24,11 @@ import { rawWindTowerDefense } from '../www/core/raw-special-damage.js';
 import { realCaptureAssets } from './capture-assets-support.mjs';
 import { loadOriginalForts, readData } from './helpers.mjs';
 
+// 실제 캡처 자산의 표와 자료, 팔레트로 만든 게임 자산이다.
 const data = realCaptureAssets(), game = new GameAssets(data.table, data.database, GamePalette.parse(readData('d/GIFCLOUD.COL')));
+// 미션 요새를 꺼내 읽을 원본 아카이브이다.
 const archive = new TaffArchive(readData(ARCHIVE_PATH));
+// 원본 요새 목록에서 찾은 The War Begins 항목이다.
 const entry = loadOriginalForts(archive).find((candidate) => /thewarbegins.fort$/iu.test(candidate.source));
 // 예상하지 않은 외부 장치는 호출된 자리에서 중단한다.
 const forbidden = (name) => () => { throw new Error(`외부 장치 미연결: ${name}`); };
@@ -54,6 +57,7 @@ function addReadyConstructionInput(fort, types, factory, ready) {
         const version = byte();
         const convert = (stored) => (stored >= 0xf6 ? types.bridgeType : (fort.hasTypeConversion ? fort.typeConversion[stored] : stored));
         const quantities = (flags) => { if (flags & TypeFlag1.saveQA) byte(); if (flags & TypeFlag1.saveQB) word(); };
+        // 저장 스트림의 부모 내용물을 재귀로 읽어 넘기며 끝 위치를 찾는 도우미이다.
         const contents = (parent, selected) => {
             const countAt = position, count = byte();
             // 기존 형제/하위 내용물을 소비해 끝 위치를 찾는다.
@@ -188,6 +192,7 @@ for (const direction of [0, 2, 4, 6]) {
             cursor.take(form, 0x41);
             // 허용되는 실제 칸을 찾아 마우스를 옮긴다(cpppj CursorPlacementPoint).
             const placement = cursor.placement; let point = null;
+            // 건설 가능한 지도 칸을 훑어 첫 배치 지점을 찾는다.
             for (let y = 4; y < 248 && !point; y += 1) for (let x = 4; x < 248 && !point; x += 1) {
                 if (!session.energySupply().evaluate('', x, y, drop.type, drop.localPlayer).value) continue;
                 if (!session.mayPlaceConstruction({ type: drop.type, argument: drop.argument, x, y, flags: drop.direction, owner: drop.localPlayer, mode: 1 })) continue;

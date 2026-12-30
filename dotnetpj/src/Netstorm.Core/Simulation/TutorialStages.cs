@@ -1,6 +1,7 @@
 using Netstorm.Assets;
 using Netstorm.Core.Rules;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 TutorialStages 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>
@@ -258,7 +259,7 @@ public sealed class TutorialStages
                 if (_advancedInJudgement) return;
                 if (TryAdvance(session)) _advancedInJudgement = true;
             },
-            // 간헐천은 세션 생성 때 이미 만들어 두었다(원본은 단계 C 에서 생성). D05 후속에서 원본 생성 위치로 옮긴다.
+            // 간헐천은 세션 생성 때 이미 만들어 두었다(원본은 단계 C 에서 생성).
             SpawnGeysers = () => { },
             TempleOf = owner => session.Entities.FirstOrDefault(e => e.Kind == ObjectKind.Temple && e.Owner == (int)owner)?.Id is int id ? (uint)id : 0,
         });

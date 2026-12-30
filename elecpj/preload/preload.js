@@ -5,6 +5,7 @@
 // (2026-12-01 WB04-E1506: elecpj 구조 신설 때 추가)
 'use strict';
 
+// 렌더러에 안전한 API를 공개하고 메인과 통신하는 Electron 객체이다.
 const { contextBridge, ipcRenderer } = require('electron');
 
 // main/main.js 의 같은 이름 상수와 짝을 이루는 IPC 통로 이름이다. sandbox preload 는 다른 로컬 파일을 require 할 수 없어 값을 따로 적고 검사로 대조한다. (2026-12-01 WB04-E1506)

@@ -161,6 +161,7 @@ public sealed class HostLongPressUiTests
         Assert.True(queue.Empty);
         pump.Tick(100 + 1.5, queue);
         var converted = new List<InputEvent>();
+        // 입력 큐를 비우며 변환된 이벤트를 모두 모은다.
         while (!queue.Empty) converted.Add(queue.Pop(false));
         Assert.Equal(2, converted.Count);
         Assert.Equal(InputCode.RightButton, converted[0].Code);
@@ -282,6 +283,7 @@ public sealed class HostLongPressUiTests
         Assert.True(queue.Empty);
         pump.Tick(50 + 1.5, queue);
         var converted = new List<InputEvent>();
+        // 입력 큐를 비우며 변환된 이벤트를 모두 모은다.
         while (!queue.Empty) converted.Add(queue.Pop(false));
         Assert.Equal(2, converted.Count);
         Assert.Equal(InputCode.RightButton, converted[0].Code);
@@ -301,6 +303,7 @@ public sealed class HostLongPressUiTests
         var runner = new UiScriptRunner(UiScript.Parse(["1\tclick\tscreen:100,200"]), queue, screen);
         runner.BeforeInput(1);
         var events = new List<InputEvent>();
+        // 큐에 남은 이벤트를 모두 꺼내 왼쪽 클릭이 변환되지 않았는지 확인한다.
         while (!queue.Empty) events.Add(queue.Pop(false));
         Assert.Equal(2, events.Count);
         Assert.Equal(new InputEvent(InputCode.LeftButton, 100, 200), events[0]);

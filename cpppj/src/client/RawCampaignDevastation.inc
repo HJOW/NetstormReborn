@@ -135,6 +135,7 @@ void ConnectDevastation() {
     regular.targets=[this](Sid parent,std::span<std::uint32_t> storage) { BombTargetList result{storage,static_cast<std::int32_t>(storage.size()),0};devastationTargets->Find(parent,result);return static_cast<std::uint32_t>(result.count); };
     // 원본은 실제 연결의 송신 observer에서만 길이를 확정한다. NULL 연결만 있으면 선언 길이는 그대로다.
     regular.broadcast=[this](std::span<std::uint8_t> packet) {
+        // 접속한 다른 참가자가 있으면 폭발 효과 패킷의 송신 길이를 확정한다.
         for (std::uint32_t owner=1;owner<9;++owner) if ((players[owner*180+0x50]&1U) && services.battlePeers[owner] && owner!=playerState.battleOwner) { FinalizeBombEffectPacket(packet,true);break; }
         const auto length=std::uint32_t(packet[2])|(std::uint32_t(packet[3])<<8);if (length>packet.size()) throw std::out_of_range("Devastation 실제 송신 범위");broadcast->Send(packet.first(length));
     };
@@ -145,6 +146,7 @@ void ConnectDevastation() {
     BombEffectHooks effect;
     // 425f50은 현재 첫493을 매번 다시 찾는다. 다른 사건이나 내용물 Form을 임의 삭제하지 않는다.
     effect.stopCast=[this](Sid carrier) {
+        // 대상에 남은 시전(0x493) 프로세스가 없어질 때까지 하나씩 종료한다.
         while (auto* cast=core.processes.FindEvent(carrier,0x493)) {
             const auto pid=core.kernel.Find(*cast);core.processes.Kill(*cast,0);if (core.processes.IsRegistered(pid,cast)) throw std::logic_error("Devastation 시전 종료의 실제 권한/삭제 실패");
         }

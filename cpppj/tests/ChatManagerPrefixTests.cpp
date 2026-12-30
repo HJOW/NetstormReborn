@@ -13,6 +13,7 @@
 #include <string_view>
 #include <vector>
 
+// 이 파일 안에서만 쓰는 도우미다: ChatStop, ChatDevice.
 namespace {
 using namespace netstorm::o;
 constexpr std::array<std::uint32_t,2> kManagers{0x12001000,0x12004000}; // 격리 PE의 실제 두 manager 할당 토큰이다.

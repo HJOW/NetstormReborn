@@ -12,6 +12,7 @@
 #include <tuple>
 
 namespace netstorm::o { class RawGameAuxState; } // 선택 TYPE 전역의 실제 장기 owner를 선언하며 여기서 값을 복사하지 않는다.
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawMovementProcessTypes, RawPriestWorldCore, RawPriestWorldState 등 형식이 있다.
 namespace netstorm::client {
 // 00488fe0/CD 0047d020의 현재 타입/프로세스 전역이다. 초기 번호는 두 보호 PE의 DWORD와 같다.
 // gameplay에서 전역을 바꿔도 다음 조회가 이 상태를 다시 읽는다.
@@ -142,7 +143,9 @@ public:
     RawPriestWorldBindings(RawPriestWorldCore core,RawPriestWorldState& state,RawPriestWorldEffects effects);
     // postPop 등록을 해제한다. 외부 Kernel은 이 객체를 해제하기 전에 비워야 한다.
     ~RawPriestWorldBindings();
+    // 복원 모듈과 등록한 훅의 주소를 보관하므로 복사 생성을 금지한다.
     RawPriestWorldBindings(const RawPriestWorldBindings&)=delete;
+    // 복원 모듈과 등록한 훅의 주소를 보관하므로 복사 대입을 금지한다.
     RawPriestWorldBindings& operator=(const RawPriestWorldBindings&)=delete;
     // 생성의 순환 참조를 풀어 실제 Regular/Form/Kernel 예약 경로를 연결한다. 재연결은 거부한다.
     void BindProcesses(o::SquidProcessHost& host);
@@ -168,6 +171,7 @@ public:
     void SetHitPoints(o::Sid sid,std::int32_t value) const;
     // Carrier의 +0xcc 지면 검사와 사제 +0xc8 낙하 몸체를 사용한다.
     bool CheckCarrier(o::Sid sid) const;
+    // 보행 객체의 지면을 확인해 낙하 처리를 하고 결과를 돌려준다.
     bool FallWalker(o::Sid sid) const;
     // 현재 자산 타입/balloon genus/판본 우선순위로 실제 이동 프로세스 번호를 선택한다.
     std::uint32_t MovementProcessType(std::uint32_t type) const;
@@ -175,6 +179,7 @@ public:
     void DamageableRefresh(o::Sid sid) const;
     // 사제 0x25a/0x25b와 보호막 사건 1/2를 실제 타입으로 분배한다. 기타 사건만 fallback에 넘긴다.
     float UniqueRegular(o::Sid sid,std::uint32_t event,std::uint32_t count,float payload) const; // 기존 회복/추락의 같은 현재 몸체를 직접 실행한다.
+    // Regular 사건을 사제와 보호막 처리로 분배하는 처리기를 만든다.
     o::RegularHandler RegularHandler(o::RegularHandler fallback={}) const;
     // 사제 preDestroy만 실제 목록/보호막/Carrier로 분배하며 나머지 공통/폼 훅은 보존한다.
     o::SquidDestroyHooks DestroyHooks(o::SquidDestroyHooks fallback) const;
@@ -182,11 +187,13 @@ public:
     const o::RawPriestSpawn& Spawn() const;
     // 사제 조회·선택·움직임 및 MissionOutcome이 읽는 단일 상태/목록을 제공한다.
     const o::RawPriestState& PriestState() const;
+    // 사제 보호막 처리 모듈을 돌려준다.
     const o::RawPriestForcefield& Forcefield() const;
     // 이동/도착/cleanup이 사제 삭제와 같은 현재 contained 상태·조회 몸체를 재사용한다.
     const o::RawCarrierPreDestroy& Carrier() const;
     // Halt가 사제 PostPop과 같은 현재 spot/낙하 몸체를 조회한다.
     const o::RawCarrierCheck& CarrierCheck() const;
+    // 사제 PostPop이 관리하는 사제 상태 목록을 돌려준다.
     o::PriestPostPopState& Priests() const;
 private:
     struct Impl;

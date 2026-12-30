@@ -32,6 +32,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 현재 물리 raw/점유 지도/난수와 명시 하위 효과만 공급하는 장면이다. (2026-11-08 WB04-E72)
 class NuggetScene {
+    // 풀, 개수표, 점유 지도 등 너겟 Regular에 필요한 저장소를 준비한다.
     constructor() {
         this.pool = new SidPool(24000, { server: true });
         this.counts = new Array(188).fill(0);
@@ -72,6 +73,7 @@ class NuggetScene {
         // 원문과 같은 고정 패턴/xor 또는 균일 BYTE 입력이다. 같은 입력(패턴 여부, xor)이면 다시 채우지 않는다.
         const key = input[14] * 0x100000000 + input[6];
         if (this.spotKey !== key) {
+            // 입력에 따른 패턴으로 점유 지도 65536칸을 채운다.
             for (let index = 0; index < this.spots.length; index += 1) this.spots[index] = (((input[14] ? ((index * 17) ^ ((index >> 8) * 93)) : 0) ^ input[6]) & 0xff);
             this.spotKey = key;
         }

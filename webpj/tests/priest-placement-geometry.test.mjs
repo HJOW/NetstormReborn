@@ -2,7 +2,7 @@
 //  - 원본 관측: priestgeometry-x86.tsv 의 `originals` 2304행 — 실제 비패턴 decoder(프레임 코드 개수·기본 프레임·인자·부호 DWORD 회전(홀수 포함)·좌표·명시 프레임·발자국)의 생성 직후 상태(프레임·유효·좌표 비트·미리보기 범위)와
 //    모양별 finder 사각형, 한 칸 진행 뒤 상태(프레임·유효·좌표 비트·끝 범위)가 같다. `originalCD`·`original1037` 행은 다른 판본이라 사용하지 않는다.
 //  - 계약: 지역 경계 호출 순서(begin → scan → end → finish)와 현재 발자국/기본 프레임 변경에 대한 값 캡처, 빈 모양의 begin/finish, 첫 거부 뒤 후속 생략, 비패턴 genus·패턴 전역·비유한 좌표·누락 자료·다른 풀·0 발자국 거부.
-//  - 이월: C++ 의 비패턴 모양/미리보기 범위 → finder → 사제 생성자 통합 시험(`priest_geometry_preview_collision_spawn_factory`)은 사제 미리보기/충돌/지형 이식 뒤 통합 단위에서 다룬다.
+//  - 이월: C++ 의 비패턴 모양/미리보기 범위 → finder → 사제 생성자 통합 시험(`priest_geometry_preview_collision_spawn_factory`)은 이 파일에서 다루지 않는다.
 // 실제 게임·브라우저 실행이 아니다. (2026-11-09 WB04-E156: 사제 배치 기하 이식과 함께 추가)
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -35,6 +35,7 @@ const area = (value) => (Array.isArray(value) ? value : [value.left, value.top, 
 
 // 새 타입 표와 프레임 표이다. (2026-11-09 WB04-E156)
 const makeTypes = () => Array.from({ length: TYPE_COUNT }, () => ({ flags1: 0, flags2: 0, footX: 0, footY: 0, group: 0, maxHitPoints: 0 }));
+// TYPE 마다 빈 프레임 목록과 기본 프레임 0을 가진 프레임 표를 만든다.
 const makeFrames = () => Array.from({ length: TYPE_COUNT }, () => ({ frames: [], defaultFrame: 0 }));
 
 // 지역 몸체를 명시적으로 허용하는 입력 경계이다. 실제 지형 구현으로 해석하지 않는다. (2026-11-09 WB04-E156)

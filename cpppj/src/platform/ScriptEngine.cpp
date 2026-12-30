@@ -23,6 +23,7 @@
 #pragma warning(pop)
 #endif
 
+// Windows와 파일·로그·모드처럼 게임 밖 장치를 다루는 네임스페이스다. 이 파일에는 ScriptEngine 형식이 있다.
 namespace netstorm::platform {
 namespace { // 이 파일 안에서만 쓰는 엔진 도우미와 자체 검사 정의다.
 

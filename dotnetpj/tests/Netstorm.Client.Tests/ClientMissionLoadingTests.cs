@@ -10,6 +10,7 @@ public sealed class ClientMissionLoadingTests
     [Fact]
     public void BuildsConditionalCancelAndKeepsByteBoundaries()
     {
+        // 취소 문구 요청 횟수를 세고 NUL이 섞인 문자열을 돌려준다.
         int calls = 0; string Cancel() { calls++; return "Cancel\0ignored"; }
         Assert.Equal("Loading\n$ButtonInstant=Cancel,LeaveBattle,3", ClientMissionLoading.BuildBody("Loading", Cancel));
         Assert.Equal(1, calls); Assert.Equal("~.Loading\n", ClientMissionLoading.BuildBody("~.Loading", null));

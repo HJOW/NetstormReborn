@@ -4,7 +4,7 @@ using Netstorm.Net;
 namespace Netstorm.Client;
 
 /// <summary>Session 밖에서 같은 실제 Registry와 현재 LocalState 수명을 유지한다.</summary>
-/// <remarks>PacketDelays의 실제 분포/장치는 이 소유자가 들고 큐 설치(Prepare) 연결과 wall/random 묶음은 R11 Poll에서 잇는다.</remarks>
+/// <remarks>PacketDelays의 실제 분포/장치는 이 소유자가 들고 큐 설치(Prepare) 연결과 wall/random 묶음은 이 클래스가 처리하지 않는다.</remarks>
 public sealed class ClientConnectionGlobals
 {
     /// <summary>현재 동기화DWORD의 실제 장기 소유자다.</summary>

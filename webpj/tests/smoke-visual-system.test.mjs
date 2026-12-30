@@ -41,6 +41,7 @@ function throwsOf(action) {
 
 // 단일 실제 풀/Host 와 같은 공통 표시 저장소를 가진 연기 조립 장면이다(cpppj SmokeVisualScene). (2026-11-09 WB04-E192)
 class SmokeVisualScene {
+    // 실제 SID 풀, 해시, 타입을 갖춘 EvilRay 표시 검사 장면을 만든다.
     constructor() {
         this.pool = new SidPool(32768, { server: true });
         this.hash = new SquidHash();
@@ -252,6 +253,7 @@ test('공통 표시 저장소: 00487960 Form 삭제 영역 기본 027f 48입력�
     const removalRows = fs.readFileSync(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'render-removal-x86.tsv'), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && line[0] !== '#').map((line) => line.split('\t'));
     const decode = (text) => Uint8Array.from(text.match(/../g) ?? [], (pair) => parseInt(pair, 16));
     const word = (bytes, offset) => (bytes[offset] | (bytes[offset + 1] << 8) | (bytes[offset + 2] << 16) | (bytes[offset + 3] << 24)) >>> 0;
+    // 바이트 offset 의 DWORD 비트를 float 로 해석해 읽는다.
     const single = (bytes, offset) => {
         const view = new DataView(new ArrayBuffer(4));
         view.setUint32(0, word(bytes, offset), true);

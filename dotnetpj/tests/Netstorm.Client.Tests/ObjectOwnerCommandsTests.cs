@@ -30,6 +30,7 @@ public sealed class ObjectOwnerCommandsTests
         /// <summary>후보 슬롯을 미리 확보한다.</summary>
         public Scene()
         {
+            // SID 5~12를 차례로 할당해 시험 객체 자리를 확보한다.
             for (int sid = 5; sid <= 12; sid++) Assert.Equal(sid, Pool.Allocate(SidAllocation.Client));
         }
 

@@ -1,5 +1,6 @@
 // 실제 시작 감지와 이후 설정/State가 같은 언어 소유자를 빌린다.
 using Netstorm.Client.Display;
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ClientHostGame 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>현재 언어 번호와 용어표 수명을 콘텐츠/Session 교체에서 유지한다.</summary>

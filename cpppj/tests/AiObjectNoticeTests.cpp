@@ -3,6 +3,7 @@
 #include "RawSceneSupport.h"
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: NoticeInput.
 namespace {
 // 결과를 계산하지 않고 실제 등록 메모리에 명시 입력을 배치하는 검사 도구다.
 struct NoticeInput {

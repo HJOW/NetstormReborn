@@ -5,6 +5,7 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostPriestWorldLiveTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // H-1f1b21c1 실제 선택 객체를 검사한다. 2026-12-02 H-1f1b21c1에서 추가됐다.
@@ -35,6 +36,7 @@ public sealed partial class HostPriestWorldLiveTests
             Assert.Throws<ArgumentException>(() => game.EnsureNativeUserSelection(foreign, [], storage));
             // 다른 물리 풀을 거부한다.
             var types = new List<OriginalTypeRecord>();
+            // 기본 타입 레코드 188개를 채운다.
             for (int index = 0; index < 188; index++) types.Add(new OriginalTypeRecord());
             Assert.Throws<ArgumentException>(() => game.EnsureNativeUserSelection(foreign, types, storage));
             // Runtime에 공개되지 않은 Session을 거부한다.
@@ -59,6 +61,7 @@ public sealed partial class HostPriestWorldLiveTests
         var session = new HostSession(new Kernel(), new GameRandom(3), new CrtRandom(4), sharedGameplay: gameplay, pool: storage.Pool);
         using var runtime = HostMissionRuntime.Create(session, storage);
         var types = new List<OriginalTypeRecord>();
+        // 기본 타입 레코드 188개를 채운다.
         for (int index = 0; index < 188; index++) types.Add(new OriginalTypeRecord());
         session.ReleasePlayerRecordViews();
         Assert.Throws<ObjectDisposedException>(() => game.EnsureNativeUserSelection(session, types, storage));

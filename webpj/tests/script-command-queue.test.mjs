@@ -167,6 +167,7 @@ test('웹 계약: 입력 큐가 가득 차면 새 명령 사건을 버리고 기
     // 39개까지 담긴다.
     for (let index = 0; index < 45; index += 1) queueScriptCommand(`c,${index}`, queue, strings, hooks);
     assert.equal(queue.size, 39);
+    // 큐에 남은 명령 39개가 넣은 순서대로 나오는지 확인한다.
     for (let index = 0; index < 39; index += 1) assert.equal(queue.pop(false).x, index);
     assert.equal(queue.empty, true);
 });

@@ -39,6 +39,7 @@ export function addTechnologyTypes(input, typeUse) {
         if (!value) return;
         // 이번 입력이 선택할 현재 목록 위치이다(정상 255종+NUL 을 넘는 손상 상태는 index 256 읽기에서 오류가 된다).
         let index = 0;
+        // 사용 목록에서 같은 값이나 끝(0)이 나오는 위치를 찾는다.
         for (;;) {
             const current = byteAt(typeUse, index);
             if (!current || current === value) break;

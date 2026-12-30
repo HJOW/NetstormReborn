@@ -43,6 +43,7 @@ def load_events(folder, start, end):
     events = []
     # 입력 로그 파일마다 한 줄씩 읽는다
     for path in sorted(folder.glob("input-*.jsonl")):
+        # 입력 로그의 줄마다 JSON을 읽어 누름·뗌 사건을 뽑는다.
         for line in path.read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
@@ -112,6 +113,7 @@ def main():
     # 사건마다 한 줄 + 소리 후보 줄을 출력한다
     for when, text in load_events(folder, args.start, args.end):
         print(f"{when:8.3f}s {text}")
+        # 사건 주변 소리를 원본 효과음과 대조해 일치한 소리를 지연 시간과 함께 출력한다.
         for delay, name, ncc in probe(signal, offset, when, templates, args.threshold):
             print(f"           └ 사건 {delay:+5d}ms  {name:<22s} ncc {ncc:.3f}")
 

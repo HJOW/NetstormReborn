@@ -4,6 +4,7 @@
 #include <cmath>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: PreparationInput.
 namespace {
 // 실제 등록된 메모리에 합성 입력을 넣으며 원본 실행 관측값이나 게임 대체 AI로 쓰지 않는다.
 struct PreparationInput {

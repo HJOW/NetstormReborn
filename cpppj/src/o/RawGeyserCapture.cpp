@@ -2,7 +2,9 @@
 #include "o/RawGeyserCapture.h"
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IsGeyserCapture, DrawGeyserCapture 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read.
 namespace {
 constexpr std::uint8_t kType=122; // 보호10.78 TYPE 로딩 순서의 간헐천 번호다.
 constexpr std::uint32_t kTable=0x50da88U; // 실제4857a0 생성자가 슬롯에 설치하는 가상 표다.

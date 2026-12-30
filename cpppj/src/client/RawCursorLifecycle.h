@@ -6,6 +6,7 @@
 #include "o/RawCheckingFlag.h"
 #include <optional>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CursorLifecycleState, CursorCostImage, CursorLifecycleHooks 등 형식이 있다.
 namespace netstorm::client {
 class GameAssets; // 실제 자산 저장소의 선언이며 헤더에서 게임 자산을 중복 소유하지 않는다.
 // 내려놓기와 겹치는 전역은 CursorDropState에서 빌린다. 이 구조체에는 나머지 원본 전역만 둔다.
@@ -69,6 +70,7 @@ public:
 private:
     // 도달한 raw 번호와 TYPE 논리 포인터의 범위를 확인한다.
     std::span<const std::uint8_t> Raw(o::Sid sid) const;
+    // 현재 커서가 가리키는 TYPE 기록을 돌려준다.
     const o::RiftTypeRecord& Type() const;
     o::SidPool& pool_; // 취득/취소가 실제로 바꾸는 단일 SID 풀이다.
     std::span<const o::RiftTypeRecord> types_; // 메뉴·건설·내려놓기와 같은 현재188TYPE다.

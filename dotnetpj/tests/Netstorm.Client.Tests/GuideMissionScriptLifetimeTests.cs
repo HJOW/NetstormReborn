@@ -2,6 +2,7 @@ using System.Text;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 GuideMissionScriptLifetimeTests, Owner 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>Guide의 스크립트 소유·모드·설정 알림 순서를 실제 Config로 검사한다.</summary>

@@ -35,6 +35,7 @@ test('L3 Tutorial4: E1 진입까지의 단계표와 보존 오라클이 있다',
   expect(steps.filter(([, op]) => op === 'snapshot').map(([, , label]) => label)).toEqual(SHOTS);
   // 각 체크포인트의 독립 수집 파일 존재를 확인한다.
   for (const label of DUMPS) expect(fs.existsSync(path.join(ORACLE, `${label}.tsv`)), label).toBe(true);
+  // 화면 체크포인트의 그림 파일이 모두 있는지 확인한다.
   for (const label of SHOTS) expect(fs.existsSync(path.join(ORACLE, `${label}.png`)), label).toBe(true);
 });
 
@@ -44,7 +45,7 @@ test('L3 Tutorial4: 생산 등록과 단계 B 안내까지 화면·덤프가 cpp
   const { plan } = loadOracle(ORACLE);
   await runL3({
     browser, plan: { ...plan, steps: plan.steps.filter(([frame]) => frame <= 345) }, oracleDir: ORACLE,
-    // E1336의 CD 마나 그림 보충으로 생산 슬롯 그림이 생겨 메뉴 폭이 바뀐다. 그 밖은 기존 기준선과 같아야 한다.
+    // CD 마나 그림 보충으로 생산 슬롯 그림이 생겨 메뉴 폭이 바뀐다. 그 밖은 기존 기준선과 같아야 한다. (E1336)
     screenRegions: { a220: [{ rect: [802, 392, 1024, 513], pixels: 8656, reason: 'E1336 생산 슬롯 마나 그림 보충과 메뉴 재배치' }] },
   });
 });

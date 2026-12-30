@@ -31,6 +31,7 @@ void CheckingPut(std::span<std::uint8_t> raw,std::size_t offset,std::uint32_t va
 template<class F> bool CheckingFails(F operation) { try { operation(); }catch (const std::exception&) { return true; }return false; } // 호스트 물리 범위/순환은 가짜 성공 대신 명시 실패한다.
 }
 
+// checking 플래그가 bool 대신 현재 DWORD 값 전체를 실시간으로 읽는지 검사한다.
 TEST_CASE(CheckingConsumers_CurrentFullDwordViews) {
     std::int32_t owner{};RawCheckingFlag first;first.Bind(owner);const auto copy=first;
     bool enabled{};RawCheckingFlag oldBoolean{enabled};std::uint32_t word=29;RawCheckingFlag native{word};
@@ -40,6 +41,7 @@ TEST_CASE(CheckingConsumers_CurrentFullDwordViews) {
     enabled=true;word=99;CHECK(oldBoolean && native.Read()==99);enabled=false;word=0;CHECK(!oldBoolean && !native);
 }
 
+// 임시값이나 rvalue로 만든 checking 플래그가 값을 안전하게 보관하는지 검사한다.
 TEST_CASE(CheckingConsumers_TemporaryAndParentViewLifetime) {
     RawCheckingFlag literal{true},signedLiteral{std::int32_t{-1}},wordLiteral{std::uint32_t{29}};
     CHECK(literal.Read()==1 && signedLiteral.Read()==0xffffffffU && wordLiteral.Read()==29);
@@ -52,6 +54,7 @@ TEST_CASE(CheckingConsumers_TemporaryAndParentViewLifetime) {
     owner=-1;CHECK(stable.Read()==0xffffffffU);
 }
 
+// checking 플래그가 Client마다 분리되고 다시 빌려도 같은 저장소를 보는지 검사한다.
 TEST_CASE(CheckingConsumers_ClientOwnerAndFinderReborrow) {
     netstorm::client::ClientGameplayGlobals first,second;auto* identity=&first.AiDebug().Checking();
     first.WriteDebugWord(0x5e4794,99);CHECK(first.finder.checkingDead.Read()==99 && !second.finder.checkingDead);
@@ -61,6 +64,7 @@ TEST_CASE(CheckingConsumers_ClientOwnerAndFinderReborrow) {
     CHECK(&first.AiDebug().Checking()==identity && first.ReadDebugWord(0x5e4794)==0xffffffffU && !second.AiDebug().Checking());
 }
 
+// 원문 관측 fixture의 정상 Form 체인으로 객체 Form 진단 결과를 재생한다.
 TEST_CASE(CheckingConsumers_NativeFormsDiagnostic) {
     auto input=CheckingFixture("checking-forms-x86.tsv");CHECK(bool(input));std::string line;std::size_t rows{};
     SidPool pool(OriginalEdition::Patch1078,24000);const auto parent=pool.Allocate(),child=pool.Allocate(),last=pool.Allocate();
@@ -74,6 +78,7 @@ TEST_CASE(CheckingConsumers_NativeFormsDiagnostic) {
     CHECK(rows==288);
 }
 
+// Form 진단이 dead 상태 2는 허용하고 순환하거나 범위를 벗어난 번호는 거부하는지 검사한다.
 TEST_CASE(CheckingConsumers_FormsHostPhysicalBoundaries) {
     SidPool pool(OriginalEdition::Patch1078,24000);const auto parent=pool.Allocate(),child=pool.Allocate();auto p=pool.AllocatedBytes(parent),c=pool.AllocatedBytes(child);
     p[10]=70;p[11]=0;CheckingPut(p,6,child.value,2);c[10]=6;c[11]=2;CheckingPut(c,4,0,2);CHECK(CheckRawObjectForms(pool,parent)); // dead2의 Form은 원문이 허용한다.
@@ -81,6 +86,7 @@ TEST_CASE(CheckingConsumers_FormsHostPhysicalBoundaries) {
     CheckingPut(c,4,65534,2);CHECK(CheckingFails([&] { static_cast<void>(CheckRawObjectForms(pool,parent)); }));
 }
 
+// 섬 소유자 진단의 앞부분을 원문 관측 fixture와 대조한다.
 TEST_CASE(CheckingConsumers_NativeIslandOwnerDiagnosticPrefix) {
     auto input=CheckingFixture("checking-island-owner-x86.tsv");CHECK(bool(input));std::string line;std::size_t rows{};
     SidPool pool(OriginalEdition::Patch1078,24000);const auto parent=pool.Allocate(),first=pool.Allocate(),second=pool.Allocate(),last=pool.Allocate();

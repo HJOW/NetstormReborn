@@ -23,16 +23,22 @@ function need(hook) {
 
 // 지정한 비정렬 WORD 를 인접 바이트와 섞지 않고 읽고 쓴다. (2026-11-08 WB04-E35)
 const word = (raw, at) => raw[at] | (raw[at + 1] << 8);
+// raw 의 at 위치에 16비트 WORD 를 두 바이트로 쓴다.
 function putWord(raw, at, value) {
     raw[at] = value & 0xff;
     raw[at + 1] = (value >>> 8) & 0xff;
 }
 
+// 건물 회수(Salvage) 요청·삭제 송신·수신을 처리하는 클래스이다.
 // pool(10.78), types(188개 { cost }), state, hooks 이다. (2026-11-08 WB04-E35)
 export class RawSalvageCommand {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // CD 판의 별도 수신/회수 본문을 10.78 과 같다고 추정하지 않는다.

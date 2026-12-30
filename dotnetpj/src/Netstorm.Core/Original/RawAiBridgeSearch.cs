@@ -1,6 +1,7 @@
 // 원본 AI 다리의 실제 모양·점유·끝점 평가와 호출당 8개 후보 검색을 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiBridgePlacement, RawAiBridgeSearch 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 다리 검색 모듈을 담는 네임스페이스다. 2026-11-25 R4-5b 다리 검색 이식에서 추가됐다.

@@ -9,6 +9,7 @@
 #include <string_view>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Split, Digit, Hex 등.
 namespace {
 // 기본/비교 정밀도에서 각각 관찰한 고유 입력 수다.
 constexpr std::size_t kFieryNativeCases=65;

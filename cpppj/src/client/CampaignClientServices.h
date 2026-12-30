@@ -2,6 +2,7 @@
 #pragma once
 #include "client/RawCampaignSession.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CampaignClientUi 형식이 있다.
 namespace netstorm::client {
 class Client;
 class RawButtonControls;

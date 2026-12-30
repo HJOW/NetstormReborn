@@ -49,6 +49,7 @@ test('실제 합법 드롭은 같은 섬/풀에 지형·거주 구역·사제를
         assert.ok(chosen); assert.equal(body.drop(preview, chosen), true); assert.equal(owner.islands.count, count + 1); assert.equal(chosen[1] & 2, 0);
         const actual = fortTerritoryIslandRecord(owner.chunks, count), territory = new Uint8Array(120); owner.runtime.readTerritory(1, territory); assert.ok(actual[1] & 8); assert.equal(territory.length, 120); assert.deepEqual(territory.slice(count * 6, count * 6 + 6), actual);
         let residence = false, priest = false; // 단순 개수 대신 새 섬의 실제 TYPE/위치를 확인한다.
+        // SID를 모두 훑어 새 섬에 거주 건물과 사제 타입 객체가 놓였는지 확인한다.
         for (let sid = 2; sid < owner.core.pool.capacity; sid += 1) {
             const raw = owner.core.pool.physical(sid); if ((raw[11] & 1) || ![89, 158].includes(raw[10])) continue;
             const [x, y] = owner.core.neighbors.center(sid); if (owner.chunks.at(Math.trunc(x / 16), Math.trunc(y / 16)).island !== count) continue;

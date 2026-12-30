@@ -29,6 +29,7 @@ function nativeInput() {
     const raw = Buffer.from(row[3], 'hex');
     return { red: Number(row[2]), logical: Uint32Array.from({ length: 256 }, (_, index) => raw.readUInt32LE(index * 4)), expected: row[6].split(':').map(bytes) };
 }
+// 색표 파일 시험에 쓰는 원본 관측 입력을 한 번 읽어 둔다.
 const native = nativeInput();
 
 // 명시 파일 순서만 적용하며 각 표의 내용은 다시 계산하지 않는다. (2026-11-13 WB04-E375)
@@ -57,6 +58,7 @@ test('ClientColorMapFile: 캐시 miss 가 원문 9표를 계산해 남기고 새
     assert.deepEqual(files.read(PATH), expected);
     // 최초 PE 의 8색을 각 물리 행에 대조한다(hit 와 무관한 부모 접두 전체 4096바이트).
     for (let row = 0; row < 8; row += 1) {
+        // 첫 여덟 소유자 행의 256색에서 단색·강조 색표 값을 확인한다.
         for (let color = 0; color < 256; color += 1) {
             assert.equal(first.ownerSolid[row * 256 + color], OWNER_COLORS[row]);
             assert.equal(first.ownerHighlight[row * 256 + color], first.primary.lightness(color) > 0.800000011920929 ? OWNER_COLORS[row] : color);
@@ -100,6 +102,7 @@ test('ClientColorMapFile: 짧은 실제 읽기는 첫 목적 표 접두만 바�
 });
 
 test('ClientColorMapFile: 쓸 수 없는 저장소는 계산한 표와 소유자 등록을 남기고 열 수 없음으로 실패하며 성공 파일을 합성하지 않는다', { skip: !native && '원본 fixture 없음' }, () => {
+    // 디렉터리가 없거나 쓸 수 없는 저장소 두 경우의 실패를 확인한다.
     for (const files of [new MemoryColorMapFiles({ directories: ['cache'] }), new MemoryColorMapFiles({ writable: false })]) {
         const owner = capture(new ClientColorSortInput());
         let calls = 0;

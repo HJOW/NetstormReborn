@@ -31,6 +31,7 @@ export class ClientChallengeGlobals {
     #live() { if(this.#disposed)throw new Error('반납한 Client CS owner'); }
     // 같은 현재DWORD만 읽고 쓰며 별도 성공/준비 비트는 만들지 않는다.
     get current() { this.#live();return this.#current; }
+    // 현재 DWORD를 부호 없는 32비트 값으로 저장한다.
     set current(value) { this.#live();this.#current=value>>>0; }
     // CS 객체를 다시 만들거나 Reset해도 같은 물리 좌표를 반환한다.
     geometry() { this.#live();return this.#geometry; }
@@ -38,21 +39,27 @@ export class ClientChallengeGlobals {
     projection() { this.#live();return this.#projection; }
     // 현재 배치 모드는 고정 링과 공통 CS 반경을 선택한다.
     get geometryMode() { this.#live();return this.#scalars[0]; }
+    // 고정 링과 반경 선택에 쓰는 배치 모드를 저장한다.
     set geometryMode(value) { this.#live();this.#scalars[0]=value>>>0; }
     // 원격 존의 현재 그림 TYPE이며 조회가 초기161로 되돌리지 않는다.
     get zoneGlyphType() { this.#live();return this.#scalars[1]; }
+    // 원격 존 그림의 TYPE 번호를 저장한다.
     set zoneGlyphType(value) { this.#live();this.#scalars[1]=value>>>0; }
     // 참가자 그림/카메라 검색이 공유하는 현재 TYPE다.
     get participantType() { this.#live();return this.#scalars[2]; }
+    // 참가자 그림과 카메라 검색에 쓰는 TYPE 번호를 저장한다.
     set participantType(value) { this.#live();this.#scalars[2]=value>>>0; }
     // 전투섬 그림의 TYPE는 참가자/존과 독립이다.
     get battleType() { this.#live();return this.#scalars[3]; }
+    // 전투섬 그림의 TYPE 번호를 저장한다.
     set battleType(value) { this.#live();this.#scalars[3]=value>>>0; }
     // 섬 Rig의 현재 TYPE52이며 CS Reset에서도 변경값을 보존한다.
     get islandAnimatorType() { this.#live();return this.#scalars[4]; }
+    // 섬 Rig에 쓰는 TYPE 번호를 저장한다.
     set islandAnimatorType(value) { this.#live();this.#scalars[4]=value>>>0; }
     // 카메라 Rig의 별도 현재 TYPE53을 같은 Client 수명에 저장한다.
     get cameraAnimatorType() { this.#live();return this.#scalars[5]; }
+    // 카메라 Rig에 쓰는 TYPE 번호를 저장한다.
     set cameraAnimatorType(value) { this.#live();this.#scalars[5]=value>>>0; }
     // 진단이 정상 복귀하면 현재 물리를 다시 사용하며 Client 최종 반납 뒤 쓰기는 막는다.
     #assert(assertion,expression,line) { if(typeof assertion!=='function')throw new Error('CS 원문 Ch.cpp 진단 장치 미연결');assertion(expression,line);this.#live(); }

@@ -4,6 +4,7 @@ using Netstorm.Client.Host;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 MissionFortLoadTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>호스트 미션 요새 적재가 실제 자료를 이식된 판독기로 푸는지 검사한다.
@@ -37,6 +38,7 @@ public sealed class MissionFortLoadTests
         // 모든 청크의 칸을 순서대로 세며 빈 레코드(타입 0)는 제외한다.
         foreach (Netstorm.Core.Original.FortChunk chunk in section.Chunks)
         {
+            // 청크의 객체 기록을 돌며 타입 이름별 개수를 센다.
             foreach (Netstorm.Core.Original.FortObject record in chunk.Objects)
             {
                 if (record.Type == 0) continue;

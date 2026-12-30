@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IsExtendedTextDigit, EncodeExtendedCodePoint, DecodeExtendedSequence 등 함수가 있다.
 namespace netstorm::o {
 // 원본 0x80~0x9f의 Windows-1252 코드 포인트. 정의되지 않은 바이트는 제어 문자를 보존한다.
 constexpr std::array<std::uint32_t, 32> kWindows1252 = {
@@ -34,8 +35,10 @@ int DigitValue(std::uint8_t byte) {
 }
 }
 
+// 바이트가 확장 문자 시퀀스에서 쓰는 자릿수 문자인지 확인한다.
 bool IsExtendedTextDigit(std::uint8_t byte) { return DigitValue(byte) >= 0; }
 
+// 확장 범위의 유니코드 코드 포인트를 고정 길이 확장 바이트열로 바꾼다. 범위 밖이면 값이 없다.
 std::optional<std::array<std::uint8_t, kExtendedTextLength>> EncodeExtendedCodePoint(std::uint32_t codePoint) {
     std::uint32_t base = 0; // 이전 구간들이 차지한 인덱스 수다.
     for (const auto& range : kExtendedRanges) { // 구간을 순서대로 훑어 코드 포인트의 인덱스를 구한다.
@@ -55,6 +58,7 @@ std::optional<std::array<std::uint8_t, kExtendedTextLength>> EncodeExtendedCodeP
     return std::nullopt;
 }
 
+// position 위치의 확장 바이트열을 유니코드 코드 포인트로 되돌린다. 형식이 아니면 값이 없다.
 std::optional<std::uint32_t> DecodeExtendedSequence(std::span<const std::uint8_t> bytes, std::size_t position) {
     if (position + kExtendedTextLength > bytes.size() || bytes[position] != kExtendedTextLead) return std::nullopt;
     const int high = DigitValue(bytes[position + 1]), middle = DigitValue(bytes[position + 2]), low = DigitValue(bytes[position + 3]);

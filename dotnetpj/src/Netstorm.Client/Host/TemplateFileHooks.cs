@@ -1,3 +1,4 @@
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 TemplateFileWrite, TemplateFileWriteHooks, TemplateFileLoadHooks 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>
@@ -14,7 +15,7 @@ public delegate void TemplateFileWrite(string name, ReadOnlySpan<byte> bytes);
 /// </summary>
 /// <param name="Permissions">현재 이름의 CRT 권한 요청(원문 0x180)을 실제 쓰기 경계에 넘긴다.</param>
 /// <param name="Write">저장 부모가 정한 현재 이름에 같은 이미지 원문을 쓴다.</param>
-/// <remarks>2026-11-01 0.127에서 추가했다. Template 저장소 본체(<c>CampaignTemplateStorage</c>)는 아직 옮기지 않았으므로 이 형식만 먼저 둔다.</remarks>
+/// <remarks>2026-11-01 0.127에서 추가했다.</remarks>
 public sealed record TemplateFileWriteHooks(Action<string, uint> Permissions, TemplateFileWrite Write);
 
 /// <summary>

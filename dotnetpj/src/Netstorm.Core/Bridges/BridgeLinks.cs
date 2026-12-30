@@ -1,3 +1,4 @@
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 BridgeLinks, BridgeDirections 형식이 있다.
 namespace Netstorm.Core.Bridges;
 
 /// <summary>다리 칸이 이어지는 방향 (원본 연결 비트: 북 1, 동 2, 남 4, 서 8)</summary>

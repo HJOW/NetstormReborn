@@ -20,6 +20,7 @@ function throws(action) {
 // 배열 두 개의 원소가 모두 같은지 본다. (2026-11-09 WB04-E180)
 const same = (left, right) => left.length === right.length && left.every((value, index) => value === right[index]);
 
+// 값을 float32 정밀도로 바꾸는 Math.fround의 짧은 이름이다.
 const F = Math.fround;
 
 // 실제 backing 에 명시 입력을 쓰며 원본 실행 관측 fixture 나 게임 대체 AI 로 사용하지 않는다. (2026-11-09 WB04-E180)
@@ -88,6 +89,7 @@ class WorldRegistrationInput {
     // 현재 활성 목록을 읽는 관찰이며 예상 결과를 계산하지 않는다. (2026-11-09 WB04-E180)
     list(at) {
         const result = [];
+        // 게임 안 배열의 현재 개수만큼 DWORD 항목을 읽어 JS 배열에 담는다.
         for (let index = 0; index < this.field(at + 8); index += 1) result.push(get(this.memory.bytes(this.field(at)), index * 4));
         return result;
     }

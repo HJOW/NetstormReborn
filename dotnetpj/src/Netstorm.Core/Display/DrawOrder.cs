@@ -1,3 +1,4 @@
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 DrawOrder 형식이 있다.
 namespace Netstorm.Core.Display;
 
 /// <summary>오브젝트 하나의 그리기 순서 키</summary>

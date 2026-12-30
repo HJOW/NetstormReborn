@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using Netstorm.Core.Original;
 
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 IScreenOutput, Screen 형식이 있다.
 namespace Netstorm.Client.Display;
 
 /// <summary>
@@ -205,6 +206,7 @@ public sealed partial class Screen
     {
         // 같은 저장 물리의 색 번호를 그대로 유지한다.
         Span<ScreenColor> saved = SavedPaletteColors;
+        // 저장 팔레트의 색을 읽은 팔레트 값으로 갱신하되 예약 바이트가 없으면 기존 값을 둔다.
         for (int i = 0; i < saved.Length; i++)
         {
             PaletteColor color = palette.Color((byte)i);
@@ -345,7 +347,9 @@ public sealed partial class Screen
     /// <param name="sourceRect">원본 사각형.</param>
     public void BlitBuffer(int x, int y, ReadOnlySpan<byte> source, int sourcePitch, ScreenRect sourceRect)
     {
+        // 32비트 넘침을 그대로 두고 두 정수를 더한다.
         static int Add(int a, int b) => unchecked(a + b);
+        // 32비트 넘침을 그대로 두고 a에서 b를 뺀다.
         static int Subtract(int a, int b) => unchecked(a - b);
         ScreenRect clip = ScreenGeometry.ClipScreenRect(_clip, new ScreenRect(0, 0, Width, Height));
         ScreenRect target = ScreenGeometry.ClipScreenRect(

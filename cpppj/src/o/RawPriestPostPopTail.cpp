@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestPostPopTail 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Cell, TailNeed.
 namespace {
 // raw 좌표·프레임 위치와 지면의 거의 올림 배율이다(00500edc / CD 0050038c).
 constexpr std::size_t kX=14,kY=18,kPatchFrame=36,kCdFrame=34;

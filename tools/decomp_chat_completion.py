@@ -72,6 +72,7 @@ def records(kind):
         for index in range(100):  #전체 물리 행의 마지막 슬롯까지 후보 순서를 확인한다.
             name=f'user{index:03}'.encode();output[index*48:index*48+len(name)]=name;struct.pack_into('<I',output,index*48+44,1)
     elif kind=='sparse':
+        # 띄엄띄엄한 자리에 이름과 모드를 넣어 빈 곳이 있는 목록을 만든다.
         for index,name,mode in ((0,b'Alice',1),(1,b'Ghost',0),(3,b'Alfred',2),(5,b'Bob',1),(40,b'',1),(70,b'aLICE',0xffffffff),(99,b'alpha',1)):
             output[index*48:index*48+len(name)]=name;struct.pack_into('<I',output,index*48+44,mode)  #빈이름도비영Subscriber면후보가된다.
     elif kind=='boundary':
@@ -85,11 +86,14 @@ def cases():
     """상태 초기화와 여러 NULL 순환·번역·현재 기록 변경의 입력만 만든다."""
     rows=[]
     for kind in ('empty','sparse','many','boundary','forty'):  #모든 종류에서 새 query/정방향/역방향 감김을 순서대로 실행한다.
+        # 검색어와 길이를 바꿔 가며 연속 자동완성 순서를 만든다.
         for query,length in ((b'',0),(b'a',1),(b'AL',2),(b'Unknown',7),(b'X'*127,127)):
             sequence=((None,0,0),(query,length,0),(None,0,0),(None,0,1),(None,0,1),(None,0,0))
+            # 새 검색, 정방향, 역방향 단계를 차례로 입력 행으로 만든다.
             for step,(word,size,backward) in enumerate(sequence):
                 rows.append(dict(name=f'{kind}-{length}-{step}',reset=int(step==0),records=records(kind if step<3 else 'empty'),mode=0,query='~' if word is None else encoded(word),length=size,backward=backward))  #NULL순환은기록변경후에도기존후보를쓴다.
     for mode in range(1,6):  #별칭·중복·번역빈값·127/128BYTE 번역 복사를 확인한다.
+        # 번역 모드에서 여러 검색 단계를 순서대로 만든다.
         for step,(word,size,backward) in enumerate(((b'',0,1),(None,0,1),(None,0,0),(b'd',1,0),(None,0,0),(b'Z'*128,128,0),(None,0,1))):
             rows.append(dict(name=f'translate-{mode}-{step}',reset=int(step==0),records=records('sparse'),mode=mode,query='~' if word is None else encoded(word),length=size,backward=backward))
     for step,word in enumerate((b'ABCDEFGH',b'AB',b'',b'\xc0')):  #짧게다시입력할때strncpy뒤의미작성접두꼬리를보존한다.

@@ -11,6 +11,7 @@
 #include <vector>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: MoneyStop, MoneyDevices.
 namespace {
 constexpr std::array<std::uint32_t,2> kMoneyStreams{0x14000100U,0x14000120U}; // 독립PE의두16BYTE stream토큰이다.
 constexpr std::array<std::uint32_t,2> kMoneyBuffers{0x14001000U,0x14001100U}; // 독립PE의두물리64BYTE 버퍼토큰이다.

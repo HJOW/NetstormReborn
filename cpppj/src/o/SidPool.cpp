@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SidPool 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kNext, kFirst, kFree 등.
 namespace {
 // 원본 raw 슬롯의 next·타입·상태 바이트 위치는 두 판본에서 같다.
 constexpr std::size_t kNext=4,kType=10,kState=11;

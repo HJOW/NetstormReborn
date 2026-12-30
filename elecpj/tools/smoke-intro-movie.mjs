@@ -16,9 +16,12 @@ const { _electron: electron } = createRequire(path.join(root, '../webpj/package.
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'intro-' + Date.now())), user = path.join(output, 'UserData'), language = process.argv[3] || 'english', full = process.argv.includes('full'), packaged = process.env.NETSTORM_TEST_EXE || '';
 const size = process.argv.find(value => /^\d+x\d+$/u.test(value)), number = { english: 1, korean: 2, japanese: 3, german: 4, french: 5, spanish: 6 }[language]; if (!number) throw new Error('지원하지 않는 검사 언어입니다.');
 if (fs.existsSync(output)) throw new Error('새 인트로 검사 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// 격리된 사용자 폴더에 언어와 첫 인트로 재생 설정을 저장한다.
 const options = new OptionsFileStore(user); options.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { language: number, welcomeGiven: 1, tellTips: 0, autoDemo: 1 } }));
+// 화면 크기 인자가 있으면 해상도를 설정하고 1280을 넘으면 업스케일링도 켠다.
 if (size) { const [width, height] = size.split('x').map(Number); options.setDisplay(width, height, true); if (width > 1280) options.setUpscale(true); }
 
+// 검사 조건과 오류, 재생 표본을 담는 보고서와 앱 핸들이다.
 const report = { output, language, full, packaged, size: size || '', errors: [], consoleErrors: [], external: [], result: { samples: [], exits: [] } }; let application;
 // 앱을 띄우고 '클릭하여 시작'까지 기다린다. 자동화 실행도 첫 인트로를 틀게 한다.
 async function launch() {
@@ -28,9 +31,13 @@ async function launch() {
     // 시작 그림은 클릭으로 건너뛰지 않고 자연히 지나가게 둔다.
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); return page;
 }
+// 인트로 확장 기능의 현재 재생 상태를 읽는 함수다.
 const status = page => page.evaluate(() => window.netstorm.platform.extensions.invoke('intro.status', () => null, window.netstorm));
+// 재생 프레임이 지정 값 이상이 될 때까지 기다리는 함수다.
 const reach = (page, frame) => page.waitForFunction(value => (window.netstorm.platform.extensions.invoke('intro.status', () => null, window.netstorm)?.frame ?? -1) >= value, frame);
+// 인트로가 끝나고 메인 메뉴가 될 때까지 기다리는 함수다.
 const ended = page => page.waitForFunction(() => !window.netstorm.platform.extensions.invoke('intro.active', () => false, window.netstorm) && window.netstorm.state === 'mainMenu');
+// 장식용을 제외한 게임 캔버스를 가리키는 함수다.
 const canvas = page => page.locator('canvas:not([aria-hidden="true"])').first();
 // 표시 프레임과 소리 재생 시각을 대조할 때 실제 영어 파일의 프레임 간격을 쓴다.
 const frameSeconds = new SmackerDecoder(fs.readFileSync(path.resolve(root, '../cpppj/assets/MOVIE/englishintro2x.smk'))).info.frameSeconds;
@@ -82,15 +89,19 @@ async function clickButton(page, slot) {
     const point = await page.evaluate(index => { const app = window.netstorm, button = app._mainMenu.slots[index], box = button.bounds(), rect = app.canvas.getBoundingClientRect(), x = box.left !== undefined ? (box.left + box.right) / 2 : box.x + box.width / 2, y = box.top !== undefined ? (box.top + box.bottom) / 2 : box.y + box.height / 2; return { x: rect.left + x * rect.width / app._mainMenu.width, y: rect.top + y * rect.height / app._mainMenu.height }; }, slot);
     await page.mouse.click(point.x, point.y);
 }
+// 메인 메뉴 슬롯의 단추 이름들을 읽는 함수다.
 const labels = page => page.evaluate(() => window.netstorm._mainMenu.slots.map(slot => slot?.label ?? null));
 
 try {
+    // 앱을 띄워 '클릭하여 시작'을 누르고 누른 시각을 기록한다.
     let page = await launch(); const clicked = Date.now(); await canvas(page).click();
     {
         // 현지 영상이 없는 네 언어는 영어 대체 영상에 자막을 그린다.
         await reach(page, 0); assert.equal((await status(page)).name, (language === 'german' ? 'german' : 'english') + 'intro2x.smk'); report.result.openMs = Date.now() - clicked; assert.equal(options.getIntroSeen(), true); await reach(page, 22); await checkCaption(page);
         await reach(page, 106); await checkCaption(page);
+        // 106프레임 이후의 재생 상태와 시각을 첫 표본으로 잡고 4초 기다린다.
         const first = await status(page), at = Date.now(); await page.screenshot({ path: path.join(output, 'intro.png') }); await page.waitForTimeout(4000);
+        // 4초 뒤 표본에서 재생 위치가 실제 경과 시간만큼 진행했는지 소리 시계로 확인한다.
         const second = await status(page), elapsed = (Date.now() - at) / 1000; report.result.play = { first, second, elapsed, moved: second.position - first.position }; assert.equal(second.clock, 'audio'); assert.ok(Math.abs(second.position - first.position - elapsed) < 0.35, '소리 시계와 실제 시간');
         assert.equal(await page.evaluate(() => window.netstorm.state), 'clickToStart'); assert.equal(await page.evaluate(() => window.netstorm._audio.musicMuteDepth), 1);
         await reach(page, 280); await checkCaption(page);
@@ -107,6 +118,7 @@ try {
         await ended(page); assert.deepEqual(await labels(page), ['Campaign', 'Multiplayer', 'Demo', 'Help', 'Edit', 'Intro', 'Credits', 'Options', 'Quit']);
         await page.mouse.move(3, 3); await page.waitForTimeout(2500); assert.equal(await page.evaluate(() => Boolean(window.netstorm._campaignWorld)), false, '영상 뒤 데모가 바로 시작되지 않음'); await page.screenshot({ path: path.join(output, 'menu.png') });
         assert.deepEqual(await page.evaluate(() => [window.netstorm._audio.musicMuteDepth, window.netstorm._audio.currentMusic !== null, window.netstorm._gameClock.paused()]), [0, true, false]);
+        // 메뉴의 Intro 단추로 다시 재생해 22프레임에서 오른쪽 클릭 건너뛰기를 확인한다.
         await clickButton(page, 5); await reach(page, 22); await checkCaption(page); const again = await status(page); assert.equal(again.phase, 'playing'); await page.mouse.click(400, 300, { button: 'right' }); await ended(page);
         await page.waitForTimeout(300); await clickButton(page, 7); await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.popup)); await page.screenshot({ path: path.join(output, 'menu-options.png') }); // 끝낸 뒤 메뉴가 입력을 받는다.
     }

@@ -7,6 +7,7 @@ import { ClientGameplayGlobals } from '../../webpj/www/core/client-gameplay-glob
 
 // 현재 원시DWORD와 명시 초기입력만 다루는 검사 장치다.
 const read = (bytes, offset) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(offset, true);
+// 덱 검사에서 지정 위치에 DWORD를 쓰는 함수이다.
 const put = (bytes, offset, value) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(offset, value, true);
 
 // 입력 열에서 실제 외부응답·MemStream16BYTE·물리버퍼·변환표를 만들고 기대 열은 읽지 않는다.

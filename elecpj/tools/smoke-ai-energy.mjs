@@ -16,6 +16,7 @@ const output = path.resolve(process.argv.slice(2).find(value => !value.startsWit
 const require = createRequire(path.join(root, '../webpj/package.json'));
 const { chromium, _electron: electron } = require('playwright');
 const report = { web, errors: [], consoleErrors: [], output, trace: [] };
+// Electron 앱 또는 브라우저, 개발 서버, 페이지의 참조다.
 let application, browser, server, page;
 fs.mkdirSync(output, { recursive: true });
 try {
@@ -28,6 +29,7 @@ try {
         }
         browser = await chromium.launch(); page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
     } else {
+        // elecpj에 설치된 Electron 실행 파일 경로다.
         const executablePath = createRequire(path.join(root, 'package.json'))('electron');
         application = await electron.launch({ executablePath, args: [root], env: { ...process.env, NETSTORM_USER_DATA: path.join(output, 'UserData') }, timeout: 60000 });
         page = await application.firstWindow();
@@ -35,6 +37,7 @@ try {
     page.setDefaultTimeout(120000);
     page.on('pageerror', error => report.errors.push(error.stack ?? error.message));
     page.on('console', message => { if (message.type() === 'error') report.consoleErrors.push(message.text()); });
+    // 웹 모드면 로컬 debug.html, 아니면 앱 내부 주소를 연다.
     const base = web ? 'http://localhost:9803/debug.html' : 'netstorm-app://game/index.html';
     await page.goto(`${base}?fixed=25&mute&lang=en&aspect=4:3`);
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart');
@@ -58,11 +61,14 @@ try {
     });
     // 실제 로그인과 안내 단추를 처리해 시작 장벽을 통과한다.
     for (let attempt = 0; attempt < 1200; attempt += 1) {
+        // 한 프레임 진행한 뒤 캠페인 화면과 시작 관문이 열려 게임 시간이 흐르는지 확인한다.
         const ready = await page.evaluate(async () => { const app = window.netstorm; await app.stepFixedFrames(1); return app._campaignDisplayActive() && app._clientGuide.current()?.runtime.gate.started === 1 && !app._clientGuide.current()?.runtime.gate.scriptPaused && !app._gameClock.paused() && app._gameClock.gameSeconds() > 1; });
+        // 떠 있는 대화창의 마지막 단추 라벨을 읽는다.
         const label = await page.evaluate(() => window.netstorm._mainMenu?.dialog?.buttons?.at(-1)?.label ?? null);
         if (attempt < 10 || (label && !/^(Cancel|취소)$/u.test(label))) report.trace.push(await page.evaluate(() => ({ state: window.netstorm.state, gate: window.netstorm._clientGuide.current()?.runtime.gate, buttons: window.netstorm._mainMenu?.dialog?.buttons?.map(button => button.label) })));
         // 로그인 진행 창의 Cancel은 누르지 않고 실제 브리핑만 닫는다.
         if (label && !/^(Cancel|취소)$/u.test(label)) {
+            // 단추의 논리 좌표를 캔버스 화면 좌표로 바꾼다.
             const point = await page.evaluate(text => { const app = window.netstorm, p = app._mainMenu.controlPoint(text), r = app.canvas.getBoundingClientRect(); return { x: r.left + p.x * r.width / app._layout.logicalWidth, y: r.top + p.y * r.height / app._layout.logicalHeight }; }, label);
             await page.mouse.click(point.x, point.y);
         }

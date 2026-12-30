@@ -5,6 +5,7 @@
 #include <span>
 
 namespace netstorm::o { class RawColorSortPrimary; } // 저장명도에직접접근하는실제raw소유자다.
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 OriginalOwnerColorCandidates, SpecialOwnerColorSources, BuildStandardOwnerColorMaps 등 함수가 있다.
 namespace netstorm::client {
 // owner 색 번호0..8 각각의 현재256색 변환표다.0번은 항등이다.
 using OwnerColorMaps=std::array<std::array<std::uint8_t,256>,9>;

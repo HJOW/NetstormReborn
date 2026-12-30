@@ -14,9 +14,11 @@ import { lifecycleScene, LifecycleBodyEnd, STRIDE, GRANT_AT, PAIR_AT, HOME_AT } 
 
 // 기본 입력은 관측의 가장 단순한 다이스 최초 Pop 행이다(owner 1, 로컬 1, 저장 개수 1, 권한/억제/로딩 없음). (2026-11-13 WB04-E369)
 const BASE = { boss: 0, dead: 0, first: 5, flags: 0, frame: 3, initial: 0, loading: 0, local: 1, mode: 'dpp', owner: 1, profile: 0, reserve: 1, runeExtra: 0, saved: 1, second: 5, suppress: 0 };
+// 기본 입력에 patch 를 덮어 수명 시험 장면을 만든다.
 const scene = (patch = {}, bound = false, options = {}) => lifecycleScene({ ...BASE, ...patch }, bound, options);
 // 마지막 공통 경계(LifecycleBodyEnd)에서 멈추는 호출을 실행하고 효과 목록을 돌려준다. (2026-11-13 WB04-E369)
 const ends = (s, fn) => { assert.throws(fn, LifecycleBodyEnd); return s.effects; };
+// 실수의 float32 비트 패턴을 구하는 함수의 짧은 이름이다.
 const bits = floatToBits;
 
 test('DaisLifecycle 생성: 같은 풀의 여섯 협력 몸체와 188칸 표만 받고 효과 훅은 생성 때 요구하지 않는다', () => {
@@ -267,10 +269,12 @@ test('DaisLifecycle 다이스 Pop: flags 2 는 두 번째 쌍, flags 1 은 첫 �
 
 test('DaisLifecycle 다이스 Pop: 한 바이트를 넘는 다이스 SID 도 SID 쌍 네 칸의 DWORD 폭으로 등록하고 독립 배열은 16비트로 저장한다', () => {
     const wide = 291;
+    // 큰 SID 의 슬롯에 다이스를 옮겨 Pop 후처리를 실행한 장면을 돌려준다.
     const run = (bound) => {
         const s = scene({ initial: 1, local: 99, owner: 3, first: 77, second: 78 }, bound);
         // 291 번 슬롯을 실제 free list 에서 확보해 다이스 5 의 이미지를 그대로 옮긴다.
         let sid = 0;
+        // 원하는 번호가 나올 때까지 슬롯을 할당한다.
         while (sid !== wide) sid = s.world.pool.allocate(2);
         s.world.pool.allocated(wide).set(s.world.pool.slot(5));
         assert.throws(() => s.lifecycle.postPop(wide, 3), LifecycleBodyEnd);
@@ -335,6 +339,7 @@ test('DaisLifecycle 다이스 Pop: 권한이 있으면 로딩 중 단계 첫 프
 });
 
 test('DaisLifecycle 다이스 Pop: 로컬 owner 가 로딩 밖에서 홈 섬 밖 제단을 올리면 조건을 순서대로 확인하고 경고한다', () => {
+    // 지정 조건으로 다이스 Pop 을 실행해 효과 목록을 돌려준다.
     const warn = (patch, bound = false, hooks = {}) => {
         const s = scene({ flags: 1, initial: 1, boss: 0, ...patch }, bound, { lifecycleHooks: hooks });
         return ends(s, () => s.lifecycle.postPop(5, 1));
@@ -369,6 +374,7 @@ test('DaisLifecycle 다이스 Pop: 로컬 owner 가 로딩 밖에서 홈 섬 밖
 });
 
 test('DaisLifecycle 제단 Pop: flags 1 일 때만 로컬 21 을 예약하고 성공하면 현재 저항 지연 초(float32)로 부착한 뒤 공통 후처리로 끝난다', () => {
+    // 지정 조건과 flags 로 제단 Pop 후처리를 실행한다.
     const altar = (patch, flags, options = {}) => {
         const s = scene({ mode: 'app', ...patch }, false, options);
         s.altarState.struggleSeconds = patch.seconds ?? 3.0;
@@ -413,6 +419,7 @@ test('DaisLifecycle 제단 전처리: 다이스에는 거부하고 훅 destroy �
 
 test('DaisLifecycle 삭제 후처리: 현재 owner 와 정확히 일치하는 SID 쌍만 두 번째 쌍 → 첫 쌍 순서로 지우고 전체 Damageable 후처리로 flags 를 그대로 넘긴다', () => {
     const independent = (s, owner) => { const p = s.lifecycleState.players[owner]; return [p.first, p.firstMirror, p.second, p.secondMirror]; };
+    // 독립 배열과 묶은 기록 두 방식에서 삭제 후처리를 실행해 비교한다.
     const runBoth = (patch, check) => {
         // 독립 배열과 묶은 기록 양쪽에서 같은 결과여야 한다.
         const a = scene({ mode: 'dpost', ...patch }, false);
@@ -457,6 +464,7 @@ test('DaisLifecycle 삭제 후처리: 현재 owner 와 정확히 일치하는 SI
 });
 
 test('DaisLifecycle 훅 요구: 도달한 훅이 없으면 효과 전에 같은 문구로 실패하고 도달하지 않은 훅은 요구하지 않는다', () => {
+    // 지정 훅이 없을 때 오류와 그 전까지의 효과를 확인하는 도우미이다.
     const missing = (patch, hookName, fn, effectsAfter) => {
         const s = scene(patch, false, { lifecycleHooks: { [hookName]: undefined } });
         assert.throws(() => fn(s), { name: 'Error', message: /다이스 수명의 선택된 실제 장치 미연결/u }, hookName);

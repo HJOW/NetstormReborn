@@ -130,6 +130,7 @@ function referenceDraw(pixels, pitch, height, image, rect, position, scaleX, sca
     for (let y = visibleTop; y < visibleBottom; y += 1n) {
         const v = u32((startY << 16n) + 0x8000n + stepY * (y - top));
         const sourceRow = Number(v >> 16n) * image.width;
+        // 보이는 x 범위를 돌며 16.16 고정소수점 u 좌표로 원본 화소를 골라 옮긴다.
         for (let x = visibleLeft; x < visibleRight; x += 1n) {
             const u = u32((startX << 16n) + 0x8000n + stepX * (x - left));
             const input = sourceRow + Number(u >> 16n);
@@ -242,6 +243,7 @@ test('VfxTransform: 독립 BigInt 참조 모델과 무작위 입력(음수 배�
             };
             // 그림 칸마다 clip 안이고 불투명이면 색(변환표 적용)을 칠한다.
             for (let iy = 0; iy < image.height; iy += 1) {
+                // 그림의 열마다 화면 위치가 클립 안이고 불투명한 화소만 기대 화면에 칠한다.
                 for (let ix = 0; ix < image.width; ix += 1) {
                     const x = px + ix;
                     const y = py + iy;
@@ -443,12 +445,14 @@ test('VfxTransform: 음수 배율은 축을 반전하고 배율 0 은 세로가 
 
 test('VfxTransform: scaleCoordinate 는 독립 BigInt 몫과 같고 음수는 아래 정수로 내린다', () => {
     const random = makeRandom(7);
+    // scaleCoordinate 결과가 BigInt 참조 값과 같은지 확인한다.
     const check = (coordinate, scale) => {
         assert.equal(scaleCoordinate(coordinate, scale), Number(referenceScale(coordinate, scale)), `c=${coordinate} s=${scale}`);
     };
     // 가장자리 값.
     const coordinates = [-32768, -32767, -1, 0, 1, 2, 31, 32767];
     const scales = [-2147483648, -0x20000, -0x10001, -0x10000, -0xffff, -1, 0, 1, 0x7fff, 0x8000, 0x8001, 0xffff, 0x10000, 0x10001, 0x18000, 0x20000, 2147483647];
+    // 가장자리 좌표와 배율의 모든 조합을 검사한다.
     for (const coordinate of coordinates) for (const scale of scales) check(coordinate, scale);
     // 무작위 값.
     for (let round = 0; round < 20000; round += 1) check(random(65536) - 32768, (random(4294967296) | 0));
@@ -463,7 +467,9 @@ test('VfxTransform: textureStep 은 0 방향 절삭 몫이다', () => {
     const random = makeRandom(11);
     // 독립 BigInt 몫(0 방향)과 대조한다.
     const check = (delta, span) => assert.equal(textureStep(delta, span), Number(BigInt(delta) * 65536n / BigInt(span)), `d=${delta} s=${span}`);
+    // 경계 delta 와 span 의 모든 조합에서 textureStep 을 검사한다.
     for (const delta of [-32767, -31, -1, 1, 7, 31, 32767]) for (const span of [1, 2, 3, 5, 31, 32, 255, 32766, 32767]) check(delta, span);
+    // 0이 아닌 무작위 delta 와 span 5만 회로 textureStep 을 검사한다.
     for (let round = 0; round < 50000; round += 1) {
         const delta = random(65535) - 32767;
         if (delta !== 0) check(delta, 1 + random(32767));
@@ -516,6 +522,7 @@ test('VfxTransform: WORD 경계값은 처리하고 네 끝점 중 하나만 벗�
     const draw = (image, frame, position, scale = 0x8000) => drawScaledVfxImage(new Uint8Array(64), 8, 8, image, frame, position, scale, scale, clip);
     // 프레임 WORD 경계값: 가로/세로 각각 −32768 과 32767 이 허용된다(폭·높이 1 그림이라 한 행 생략으로 끝난다).
     const corner = (left, top) => plainShape(1, 1, left, top);
+    // 프레임 원점의 16비트 경계값이 오류 없이 처리되는지 확인한다.
     for (const [left, top] of [[32767, 0], [-32768, 0], [0, 32767], [0, -32768]]) {
         const shape = corner(left, top);
         draw(shape.image, shape.frame, { x: 0, y: 0 });

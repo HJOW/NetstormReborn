@@ -10,6 +10,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: PriestScene.
 namespace {
 // 각 실제 PE에서 얻은 관찰 수다. Python/원본 없이 CTest에서 읽는다.
 constexpr std::size_t kRowsPerEdition=2184;

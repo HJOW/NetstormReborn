@@ -28,6 +28,7 @@ test('후보 선택: 후보가 8개 미만인 코드는 모든 원소에서 전�
     const random = new GameRandom(1);
     // 후보가 부족한 코드는 모든 원소(0..3)에서 그 코드의 후보(0..4) 안이다.
     for (let theme = 0; theme < 4; theme += 1) {
+        // 원소마다 40번 뽑아 선택 결과가 후보 범위 0~4 안인지 확인한다.
         for (let round = 0; round < 40; round += 1) {
             const chosen = chooseTerrainFrame(frames, 'B', 'A', theme, random);
             assert.ok(chosen >= 0 && chosen < 5, `theme ${theme}`);
@@ -42,8 +43,10 @@ test('후보 선택: 후보가 8개 미만인 코드는 모든 원소에서 전�
 
 // 난수 소비를 대역으로 고정한다: 빈 원소 범위는 theme -1 과 같이 후보 수 한계로 정확히 한 번, 경계(후보 8개)에서는 원소 범위를 쓴다. (2026-11-11 WB04-E294)
 test('후보 선택: 빈 원소 범위는 후보 수로 한 번, 8개부터는 원소 범위로 한 번 난수를 쓴다', () => {
+    // 후보가 1~7개일 때 난수를 후보 수 한계로 한 번만 쓰는지 확인한다.
     for (const count of [1, 2, 3, 4, 5, 6, 7]) {
         const frames = tableOf(Array.from({ length: count }, () => 'BA'));
+        // 네 원소 모두에서 후보 선택 결과와 난수 호출을 확인한다.
         for (let theme = 0; theme < 4; theme += 1) {
             const random = script(count - 1);
             assert.equal(chooseTerrainFrame(frames, 'B', 'A', theme, random), count - 1, `후보 ${count} 원소 ${theme}`);
@@ -52,6 +55,7 @@ test('후보 선택: 빈 원소 범위는 후보 수로 한 번, 8개부터는 �
     }
     // 후보 8개: 분위 크기 2 → 원소 t 의 범위 [2t + 1, 2t + 2) 라 next(1) 하나이며 low 번째 후보이다.
     const eight = tableOf(Array.from({ length: 8 }, () => 'BA'));
+    // 후보 8개에서 원소별 범위의 첫 후보가 뽑히는지 확인한다.
     for (let theme = 0; theme < 4; theme += 1) {
         const random = script(0);
         assert.equal(chooseTerrainFrame(eight, 'B', 'A', theme, random), 2 * theme + 1, `원소 ${theme}`);

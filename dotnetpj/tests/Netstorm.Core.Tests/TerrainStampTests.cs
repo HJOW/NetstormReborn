@@ -97,6 +97,7 @@ public sealed class TerrainStampTests
             return new RiftTypeFrames(codes);
         }
 
+        // 같은 면 코드에 변형 8개의 프레임 후보를 추가한다.
         static void Append(List<RiftFrameCode> list, bool isFringe, byte side, byte variant)
         {
             ReadOnlySpan<byte> flags = stackalloc byte[] { 0, 2, 0x80, 1 };

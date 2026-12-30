@@ -4,6 +4,7 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientMetaBattleMasterTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 004b2c60 master 조회의 실제 CS 기록을 준비한다.
@@ -32,6 +33,7 @@ public sealed class ClientMetaBattleMasterTests
         public void CandidatesOf(uint battle, params uint[] candidates)
         {
             Span<byte> span = Challenge.Battle(battle).Span;
+            // 후보 번호를 전투 블록의 참가자 칸에 최대 8개 쓴다.
             for (int slot = 0; slot < candidates.Length && slot < 8; slot++)
             {
                 BinaryPrimitives.WriteUInt32LittleEndian(span.Slice(0x38 + slot * 4, 4), candidates[slot]);

@@ -4,6 +4,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 FortTypeConversionStorage 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // 같은 Client 전역의 수정 가능한 참조다.
 std::uint32_t& FortTypeConversionStorage::Current() { return current_; }

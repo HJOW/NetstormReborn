@@ -3,6 +3,7 @@
 #include "o/RawGunProcess.h"
 #include <array>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 GunAnimationKind, GunAnimationReceiveKind, GunAnimationFields 등 형식이 있다.
 namespace netstorm::o {
 // 캠페인 1-1의 썬 캐논이 사용하는 원본 파생 애니메이션 종류다.
 enum class GunAnimationKind { SunRotate,SunFire,SunRest };
@@ -22,10 +23,15 @@ struct GunAnimationFields {
     std::array<std::uint8_t,0x40> bytes{};
     // 실제 Baseprocess Form/Parent와 내장 gunForm/target/시각/원위치 방향을 읽는다.
     Sid Form() const;
+    // SunArcher의 부착 부모 SID를 읽어 돌려준다.
     Sid Parent() const;
+    // SunArcher의 발사기 Form SID를 읽어 돌려준다.
     Sid GunForm() const;
+    // 발사 표적의 SID를 읽어 돌려준다.
     Sid Target() const;
+    // GunAnimation에 저장된 현재 예약 시각을 돌려준다.
     double Time() const;
+    // 발사 뒤 돌아갈 원위치 방향 번호를 돌려준다.
     std::int32_t RestDirection() const;
 };
 // 실제 Missile 생성자가 받는 12개 인자다. descriptor 복원과 투사체 월드 생성을 구분한다.
@@ -88,6 +94,7 @@ public:
     static std::uint16_t WritePacket(GunAnimationFields& fields,std::span<std::uint8_t> packet,bool includeParent,bool force=false,std::uint8_t protocol=1);
     // 현재 풀과 부모 타입을 어댑터의 같은 월드 계약에 제공한다.
     const SidPool& Pool() const;
+    // 썬 캐논 타입 번호를 돌려준다.
     std::uint32_t SunCannonType() const;
 private:
     // 원본 DWORD/BYTE 프레임과 부모 raw를 읽고 유효 계약을 검사한다.
@@ -114,11 +121,13 @@ public:
     GunAnimation(const RawGunAnimation& logic,GunAnimationFields fields,GunAnimationKind kind);
     // 실제 Kernel 가상 frame과 부착 통지를 처리한다.
     void RunFrame() override;
+    // Kernel이 프로세스를 부착했을 때의 통지를 처리해 원본 필드에 반영한다.
     void OnAttached() override;
     // 월드 전송기가 같은 raw 상태로 packet을 작성한다.
     std::uint16_t WritePacket(std::span<std::uint8_t> packet,bool parentChanged,bool force=false);
     // 검사/현재 월드 사건이 같은 필드를 조회한다.
     GunAnimationFields& Fields();
+    // 현재 raw 객체 필드를 읽기 전용으로 돌려준다.
     const GunAnimationFields& Fields() const;
 private:
     // logic_: 객체보다 오래 사는 실제 프레임 처리기다.

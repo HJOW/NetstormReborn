@@ -8,6 +8,7 @@
 #include <utility>
 
 namespace netstorm::client { // 이 본문은 OS/음향/Renderer 장치를 실행하지 않는다.
+// 이 파일 안에서만 쓰는 도우미다: Diagnose.
 namespace {
 // 진단은 모든 선행 store 뒤 현재 view를 다시 읽으며 X 다음 Y 순서로 실행한다.
 void Diagnose(RawCameraViewState& view,const CameraViewAssertion& assertion,std::uint32_t firstLine) {

@@ -6,6 +6,7 @@
 #include "client/RawCursorPosition.h"
 #include "client/RawCursorReturnPiece.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CampaignCursorEffects, CampaignCursorGame, CursorProbeResult 등 형식이 있다.
 namespace netstorm::client {
 class RawCampaignCursorDisplay; // 같은 커서의 실제 수집/Draw/픽셀 출력 수명이다.
 // UI/장치/송신만 외부에서 받는다. 실제 계산/생성/삭제 콜백은 내부에서 덮어쓴다.

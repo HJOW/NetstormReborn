@@ -69,6 +69,7 @@ public static class RawProcessAttach
         ReadOnlySpan<byte> raw = pool.Slot(form);
         // 첫 진단 전에 읽은 부모 변경 판정을 유지한다
         bool changed = (ushort)(raw[16] | (raw[17] << 8)) != parent;
+        // 판본에 맞는 원문 파일명과 줄 번호로 BaseProcess 진단을 알린다.
         void Diagnose(string expression, uint patchLine, uint cdLine) =>
             Need(hooks.Assertion)(expression, patch ? "\\Ns\\O\\Squid.cpp" : "\\ns\\o\\Squid.cpp", patch ? patchLine : cdLine);
         if (changed && (flags & 0x80u) == 0u)

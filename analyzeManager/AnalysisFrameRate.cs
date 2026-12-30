@@ -1,5 +1,6 @@
 using System.Globalization;
 
+// 원본 게임 분석 도구의 네임스페이스다. 이 파일에는 AnalysisFrameRate, FrameSchedule 형식이 있다.
 namespace Netstorm.AnalyzeManager;
 
 /// <summary>자동 분석과 두 사용자 녹화 모드가 공유하는 초당 캡처 수.</summary>
@@ -27,8 +28,11 @@ public static class AnalysisFrameRate
 /// <summary>누적 시각으로 30/60FPS 간격을 계산하며 늦어진 프레임을 몰아서 캡처하지 않는다.</summary>
 public sealed class FrameSchedule
 {
+    /// <summary>한 프레임 간격을 Stopwatch 틱으로 나타낸 값이다.</summary>
     private readonly long _intervalTicks;
+    /// <summary>일정표가 맞추려는 초당 프레임 수이다.</summary>
     private readonly int _fps;
+    /// <summary>다음에 캡처할 프레임의 순번이며 1부터 센다.</summary>
     private long _nextFrame = 1;
 
     /// <summary>명시적인 pollMs가 있으면 기존 사용자 간격을 사용하고, 없으면 FPS를 따른다.</summary>

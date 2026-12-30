@@ -12,7 +12,7 @@
     },
     {
       "module": "webpj/www/core/campaign-game-world.js",
-      "sha256": "a381b8f9dd4ce6a7ff36c86e15c7eaff0f9edae3fad47fd2fbf7049b67228d27"
+      "sha256": "6f594a6c531590c12a4cd634ad2da5788bbf481b65eacfe888d2306e75fc2d99"
     },
     {
       "module": "webpj/www/core/campaign-transport-services.js",
@@ -24,7 +24,7 @@
     },
     {
       "module": "webpj/www/core/client-campaign-transport.js",
-      "sha256": "33d7b43cf48666377876ffc23050fd2419ca75de59ab90f9a1aad8562d7fe033"
+      "sha256": "c4c91c287f8cdad7e269e17c6553039f0d804ffc0934e33458c6c173186dade2"
     },
     {
       "module": "webpj/www/core/client-chat-runtime.js",
@@ -36,11 +36,11 @@
     },
     {
       "module": "webpj/www/core/client-local-state-globals.js",
-      "sha256": "8135256a804354a062d199915a8dfb2b3bb7d3fcfd709b4b8323cf8f6f31deac"
+      "sha256": "63029f6bbb0a723300422673a85d7a4fc35f478271e0fbfb41875e445de3a56c"
     },
     {
       "module": "webpj/www/core/composite-mission-transport.js",
-      "sha256": "d2901c199a468f2b5cac8159f3a32eea9f7d2df6680074d8ee25f3c0247ace54"
+      "sha256": "660fa0eabdae1d5929398cf8d292cdf75f138e7b837f2cc5bd0c54a845749a32"
     },
     {
       "module": "webpj/www/core/local-mission-transport.js",
@@ -56,7 +56,7 @@
     },
     {
       "module": "webpj/www/core/native-main-menu-state.js",
-      "sha256": "d6bad0fdab968e054f3649c6c29ef0908c54691574038c45cb559a5eefa4e0fb"
+      "sha256": "36d91b79643cd64a23a0a305aae6eea623aeec324b245f1c97c691f982d91048"
     },
     {
       "module": "webpj/www/core/packet-registration-table.js",
@@ -68,7 +68,7 @@
     },
     {
       "module": "webpj/www/core/raw-battle-island.js",
-      "sha256": "26fb0ecfb72b0e4f0ecb260bdd1d18213e213d2241fca1aa834dae8127ebc51c"
+      "sha256": "96086fa435f9281298e56315b6f980e8eaf1e53f3a57789b442d8cbaa76ba3b6"
     },
     {
       "module": "webpj/www/core/raw-campaign-cursor.js",
@@ -84,7 +84,7 @@
     },
     {
       "module": "webpj/www/core/raw-campaign-session-login-front.js",
-      "sha256": "10767a8648affa264d00ae745e7cd2833c450f513fec22e196c7a60d23e4ff55"
+      "sha256": "0e5e17a5d0adb01e1a62488e955b7fb40bef79e086abd58347ac1572461941bf"
     },
     {
       "module": "webpj/www/core/raw-campaign-session-state.js",
@@ -96,7 +96,7 @@
     },
     {
       "module": "webpj/www/core/raw-clock-synchronization.js",
-      "sha256": "d6e81c7c0cd5c0bcadcd55b65bc06179890fa14a708642616e761f16454e4537"
+      "sha256": "2300d6c48f1b35a5a69227653e39f5c5097189ea6180307b4e90c049698d9af4"
     },
     {
       "module": "webpj/www/core/raw-connection-registry.js",
@@ -104,7 +104,7 @@
     },
     {
       "module": "webpj/www/core/raw-cursor-position.js",
-      "sha256": "47e09ad959fec390ef07346a9cc13382dd7c9ebef5dfabc07b87c653e2f44e51"
+      "sha256": "77fb72ae1a0343523294c80cc6ffe675ef111e291ce11e81d8cf4a507ae02ebd"
     },
     {
       "module": "webpj/www/core/raw-forcefield-lifecycle.js",
@@ -112,7 +112,7 @@
     },
     {
       "module": "webpj/www/core/raw-fort-meta-load.js",
-      "sha256": "649df302e2d3df882986cf8e312825c2db9bfc2f07226da0a9e2e6ae83063b44"
+      "sha256": "ee535c45e1dda08a21a146819244246386aae1e2bf023b1fc894c9d37b0fa41e"
     },
     {
       "module": "webpj/www/core/raw-fort-territory-write.js",
@@ -124,15 +124,15 @@
     },
     {
       "module": "webpj/www/core/raw-island-builder.js",
-      "sha256": "3f2d3bb1105a440dc4814df79c62c2b468881c4c4fed52a572f485a34a44835a"
+      "sha256": "ecd6ba9843660c6a4c7a6d3a7adcf3d64bcac220e69f3f68c367e5f46a6ac4d1"
     },
     {
       "module": "webpj/www/core/raw-island-population.js",
-      "sha256": "a817767ffb23b6e280cba5ec7bbccfa90fa9e73297ae268a51917135a7f316ab"
+      "sha256": "656495865ea614b322676b00b2a05f8ca4541ec8f263520865c8f0d345e801e9"
     },
     {
       "module": "webpj/www/core/raw-monitor-time.js",
-      "sha256": "180366230833518e726adce460ead505fe99226031d26c1b6227c02a4ee06a36"
+      "sha256": "348e80b732437c10db7ba3a7e59b6bc7859158d194451632e956c4850c3c6636"
     },
     {
       "module": "webpj/www/core/raw-object-menu-open.js",
@@ -156,7 +156,7 @@
     },
     {
       "module": "webpj/www/core/raw-region-ownership.js",
-      "sha256": "ba5dca66c5f525875c91d7b5a17f12606b98fb3aa8daa08139300f39e9484b6c"
+      "sha256": "6288ed09cd3ae1695fbcae590592748b0ddb88e644ad0b94a48fed6a6ce371d7"
     },
     {
       "module": "webpj/www/core/raw-ritual-choice.js",
@@ -172,7 +172,7 @@
     },
     {
       "module": "webpj/www/netstorm.js",
-      "sha256": "f410e285182a8848e256f0015cfea5ab5480ee726100aa7a5309cccc9b9b0a63"
+      "sha256": "46df6ffd997c01d13ecfc44c89a19b4e8eb43b70766900aecff3751608862add"
     },
     {
       "module": "webpj/www/render/raw-campaign-particles.js",
@@ -180,19 +180,19 @@
     },
     {
       "module": "webpj/www/ui/client-game-menu-bar.js",
-      "sha256": "ba050eb41a8cd4b4854fd86cefa8bd54a7437ffc6d1c5b8e9eb64b0de20bd3de"
+      "sha256": "903470003f3ad0d9842cd72b575662ce1e0c67017ac134d9e8232bcdf735b6f8"
     },
     {
       "module": "webpj/www/ui/client-uber-hud.js",
-      "sha256": "010b3e83eaaadc887140a4faf1aaec46c921a341c02dfe80ae8d7bd5a38bee5c"
+      "sha256": "e2e9bf20c673730e98de5db5bab91129e9ff1e54b29669ee4be2995c886bf527"
     },
     {
       "module": "webpj/www/ui/html-text-parser.js",
-      "sha256": "b6449b2cc997f71a485e157ac5588a18488cc9b92c7de1d4acd121c68ee572f6"
+      "sha256": "98aa00793bcfebcedf0728d1f697e4e180b5dc7606bf05333a77932f4f201f3e"
     },
     {
       "module": "webpj/www/ui/main-menu.js",
-      "sha256": "be8532dac6e9660d931cbcf89544d61da7fedf1fc5cfef600fb6ff2483340937"
+      "sha256": "5a4b4c9bc91e14793b8ac483a265f644afec24efe8595783df0092226bf7754c"
     },
     {
       "module": "webpj/www/ui/message-gump.js",
@@ -200,19 +200,19 @@
     },
     {
       "module": "webpj/www/ui/option-menus.js",
-      "sha256": "d80ad23d1cf43389247a517c156bf7a8e7ac5e1d1d043f2301c8fb34c096099d"
+      "sha256": "d83d1f7cc119a61660ff7e0df77081fdaa06cef642b87e80ea0608d97488230b"
     },
     {
       "module": "webpj/www/ui/raw-chat-relay.js",
-      "sha256": "3b169c8b51b301384933285f1a08b74ca121949de41eef63a767a15ed8aabc54"
+      "sha256": "61341cf2dcd48088de47f1308d388b732b4aa29ce9e66d575fa1c016141e600c"
     },
     {
       "module": "webpj/www/ui/raw-game-menus.js",
-      "sha256": "271a9f4b91d0ec5e350cd818b4b0b43a1c281eaad314af29cd4f1e91b2bec279"
+      "sha256": "292a6ccfb5815776ba78830777688b2501a72b50adf9335445af74da62f1f158"
     },
     {
       "module": "webpj/www/ui/save-fort-name-dialog.js",
-      "sha256": "7b741e618e6bf97e4180cfd1001a81ae76e004df69300a8253e8207bc2a8c996"
+      "sha256": "63f96843b3d6ba34c1e0509fb2112726f5d0ba1d410c72f19b0971569f4359b3"
     },
     {
       "module": "webpj/www/ui/tell-lists.js",
@@ -220,7 +220,7 @@
     },
     {
       "module": "webpj/www/ui/tell-section.js",
-      "sha256": "1d349c91574ff819c1e8ef6394fcd5095e9537b82f7c428ead7eba3d0eee5b26"
+      "sha256": "ddb4e060af1d1fdb38b6188a634ae90b63e3863ba0dccfcf8efa2b46a3e3b6b5"
     },
     {
       "module": "webpj/www/ui/tell-window.js",
@@ -265,7 +265,7 @@
     },
     {
       "module": "webpj/www/core/campaign-game-world.js",
-      "line": 300,
+      "line": 301,
       "expression": "new Error('웹 제외 편집 좌클릭 미연결')"
     },
     {
@@ -345,17 +345,17 @@
     },
     {
       "module": "webpj/www/core/raw-clock-synchronization.js",
-      "line": 213,
+      "line": 219,
       "expression": "new Error('현재 내부 연결과 다른 시간 응답 주소는 웹 범위 밖')"
     },
     {
       "module": "webpj/www/netstorm.js",
-      "line": 2108,
+      "line": 2113,
       "expression": "new Error('웹 제외 메타맵 참가자 이름 미연결')"
     },
     {
       "module": "webpj/www/ui/client-game-menu-bar.js",
-      "line": 87,
+      "line": 92,
       "expression": "new Error('웹 범위 밖: 게임 메뉴막대의 Edit·Cheat 하위')"
     },
     {
@@ -365,7 +365,7 @@
     },
     {
       "module": "webpj/www/ui/raw-game-menus.js",
-      "line": 56,
+      "line": 57,
       "expression": "new Error('웹 범위 밖: Editor 의 Game 메뉴')"
     }
   ]

@@ -8,7 +8,9 @@
 #include <mmsystem.h>
 #endif
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 EnableFixedClientTime, DisableFixedClientTimeForTests, FixedClientTimeEnabled 등 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: FixedClientTimeState.
 namespace {
 // 프로세스 하나의 고정 시각 상태다. 실행 파일은 Client를 하나만 만들므로 전역으로 둔다. (2026-11-09 추가)
 struct FixedClientTimeState {
@@ -19,6 +21,7 @@ struct FixedClientTimeState {
 FixedClientTimeState& State() { static FixedClientTimeState state;return state; }
 }
 
+// 검사용 고정 시각 모드를 켠다. 프레임 길이와 시작 시각이 잘못되거나 두 번 켜면 예외를 던진다.
 void EnableFixedClientTime(FixedClientTime setting) {
     if (setting.frameMilliseconds==0 || setting.frameMilliseconds>60000) throw std::invalid_argument("고정 시각 프레임 밀리초는 1~60000");
     if (setting.unixSeconds<0) throw std::invalid_argument("고정 시각 유닉스 초는 0 이상");
@@ -26,10 +29,13 @@ void EnableFixedClientTime(FixedClientTime setting) {
     State()=FixedClientTimeState{setting,0};
 }
 
+// 시험에서 고정 시각 모드를 꺼 기본 OS 시계로 되돌린다.
 void DisableFixedClientTimeForTests() { State()=FixedClientTimeState{}; }
 
+// 고정 시각 모드가 켜져 있는지 돌려준다.
 bool FixedClientTimeEnabled() { return State().setting.frameMilliseconds!=0; }
 
+// 게임이 쓰는 밀리초 시각을 돌려주며 고정 모드면 누적 시간으로 계산한다.
 std::uint32_t ClientMilliseconds() {
     const auto& state=State();
     if (state.setting.frameMilliseconds) return static_cast<std::uint32_t>(state.setting.originMilliseconds+state.elapsed); // 원본 timeGetTime과 같은 unsigned 32비트 감김이다.
@@ -40,6 +46,7 @@ std::uint32_t ClientMilliseconds() {
 #endif
 }
 
+// 게임이 쓰는 유닉스 초를 돌려주며 32비트 범위를 벗어나면 예외를 던진다.
 std::int32_t ClientUnixSeconds() {
     const auto& state=State();
     const auto now=state.setting.frameMilliseconds ? static_cast<long long>(state.setting.unixSeconds)+static_cast<long long>(state.elapsed/1000U) : static_cast<long long>(std::time(nullptr));
@@ -47,5 +54,6 @@ std::int32_t ClientUnixSeconds() {
     return static_cast<std::int32_t>(now);
 }
 
+// 고정 시각 모드에서 시계를 한 프레임 길이만큼 앞으로 옮긴다.
 void AdvanceFixedClientTime() { auto& state=State();if (state.setting.frameMilliseconds) state.elapsed+=state.setting.frameMilliseconds; }
 }

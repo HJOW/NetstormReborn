@@ -1,5 +1,6 @@
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortNotifyTests, NotifyStop, NotifyDevices 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -75,6 +76,7 @@ public sealed class FortNotifyTests
     /// <returns>16진수 문자열이다.</returns>
     private static string NotifyHex(byte[] bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         System.Text.StringBuilder result = new(bytes.Length * 2);
         // 미사용 꼬리까지 비교한다
@@ -207,6 +209,7 @@ public sealed class FortNotifyTests
             for (int index = 0; index < 2; index++)
             {
                 Array.Fill(Managers[index], (byte)0xa5);
+                // 관리자 버퍼의 12번 위치부터 이름과 널 문자를 쓴다.
                 for (int slot = 0; slot <= Names[index].Length; slot++)
                 {
                     Managers[index][12 + slot] = slot == Names[index].Length ? (byte)0 : (byte)Names[index][slot];

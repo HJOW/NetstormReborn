@@ -13,6 +13,7 @@ template<class F> const F& Need(const F& hook) { if (!hook) throw std::logic_err
 std::string Decode(std::string_view bytes) { return o::DecodeDisplayText({reinterpret_cast<const std::uint8_t*>(bytes.data()),bytes.size()}); } // 설정의 UTF-8 경계에서만 원본 바이트를 변환한다.
 std::string Encode(std::string_view text) { const auto bytes=o::EncodeDisplayText(text);return {bytes.begin(),bytes.end()}; } // 현재 Config의 UTF-8 치환 결과만 원본 좁은 문자열로 되돌린다.
 }
+// 이름에 해당하는 Tell 섹션 본문을 찾아 돌려준다. 이름이 바뀌면 이전 이름을 prior 훅에 먼저 알린다.
 std::optional<std::string> FindTellSection(TellSectionState& state,std::string_view name,const TellSectionHooks& hooks) {
     const std::string local(name.substr(0,name.find('\0'))); // 콜백이 원래 입력 저장소를 바꿔도 원문 지역256BYTE 복사본은 유지한다.
     if (local.size()>=state.current.size()) throw std::length_error("Tell 이름의 원본256BYTE 지역 범위 초과");
@@ -23,6 +24,7 @@ std::optional<std::string> FindTellSection(TellSectionState& state,std::string_v
     if (auto body=Need(hooks.mission)(local)) return body;
     return Need(hooks.fallback)(local);
 }
+// 설정 객체와 미션 조회 함수를 훅으로 묶어 Tell 섹션 본문을 찾아 돌려준다.
 std::optional<std::string> FindTellSectionInConfig(TellSectionState& state,std::string_view name,o::ConfigInterface& config,
     std::function<std::optional<std::string>(std::string_view)> mission) {
     TellSectionHooks hooks;hooks.prior=[&](auto previous) { config.Set("global.priorTell",Decode(previous)); }; // 실제 global 객체에 기존 원문 이름을 기록한다.

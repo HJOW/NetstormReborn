@@ -30,6 +30,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 
 // 원본 실행기와 동일한 입력만 설치하고 결과를 계산하지 않는 장면이다(cpppj WindFlyerScene). (2026-11-13 WB04-E358)
 class WindFlyerScene {
+    // SID 풀·해시·타입·SHP 표를 만들고 입력을 설치한다.
     constructor(kind, input) {
         this.pool = new SidPool(24000, { server: false });
         this.hash = new SquidHash();
@@ -170,6 +171,7 @@ test('WindFlyer: 생성자는 PATCH 풀·188칸 TYPE/소리 표·현재 전역 �
     assert.throws(build(scene.pool, scene.types, scene.stamps.subarray(1), scene.sounds, globals()), /PATCH188/);
     assert.throws(build(scene.pool, scene.types, scene.stamps, scene.sounds.subarray(1), globals()), /PATCH188/);
     assert.throws(build(scene.pool, scene.types, scene.stamps, scene.sounds, null), TypeError);
+    // 필수 전역 getter 를 하나씩 지우면 이름이 담긴 TypeError 가 나는지 확인한다.
     for (const name of ['now', 'boss', 'frame']) {
         const given = globals();
         delete given[name];
@@ -201,13 +203,16 @@ test('WindFlyer: 생성자는 PATCH 풀·188칸 TYPE/소리 표·현재 전역 �
 test('WindFlyer 칸 계산: 위치는 거의 올림(+0.9999899864196777)→정수 절삭→float 저장→절삭으로 칸이 되고 비유한·범위 밖은 칸 0 이다', () => {
     // 일반 finder 가 처음 조회하는 표면 단계 칸이 곧 계산한 칸이다: 조회를 감시하는 해시로 읽는다.
     class SpyHash extends SquidHash {
+        // 처음 조회한 표면 단계 칸 좌표를 담는다.
         first = null;
 
+        // 0 단계의 첫 조회 좌표를 기록한 뒤 원래 조회를 수행한다.
         cell(level, x, y) {
             if (level === 0 && this.first === null) this.first = [x, y];
             return super.cell(level, x, y);
         }
     }
+    // 지정한 x·y 위치에서 감시용 해시로 검색을 실행해 첫 조회 칸을 돌려주는 함수이다.
     const find = (x, y) => {
         const scene = new WindFlyerScene('D', ['0', '1', '0.25', '0', '3', '0', '0']);
         scene.hash = new SpyHash();
@@ -276,6 +281,7 @@ test('WindFlyer 범위 공격: 후보는 최대 10개이고 flags2 비트 4 후�
 });
 
 test('WindFlyer 주기 처리: 80 미만은 공격(주기 0.25 가 아니면 진단 0x19e), 80 이상은 boss 만 삭제하고 40 의 배수에서 한 프레임에 한 번만 소리를 낸다', () => {
+    // 개수·boss·주기 등을 정해 주기 처리 장면을 만든다.
     const handle = (count, { boss = true, period = 0.25, frame = 77, stamp = 0 } = {}) => {
         const scene = new WindFlyerScene('R', [String(count), '1', String(period), String(stamp), '3', '0', '0']);
         scene.boss = boss;
@@ -315,6 +321,7 @@ test('WindFlyer 주기 처리: 80 미만은 공격(주기 0.25 가 아니면 진
 });
 
 test('WindFlyer 애니메이션: 부모의 종속 head 가 비어 있을 때만 읽을 때마다 진단 0xa4 를 내고, 글자 수 0 과 INT_MIN / −1 은 idiv 무효 경로로 거부한다', () => {
+    // 추가 준비를 적용해 애니메이션을 실행하고 결과와 오류를 모은다.
     const run = (setup) => {
         const scene = new WindFlyerScene('A', ['100.25', '100', '13', '0', '22']);
         setup(scene);
@@ -386,6 +393,7 @@ test('WindFlyer 보강: 피해량 범위(±2^63 근처의 낮은 DWORD)·피해 
     assert.ok(!wide.trace.some((line) => line.endsWith(',63') || line.startsWith('May,63')));
     // flags2 비트 4 후보만 12개이면 약화는 10번에서 멈춘다(10개 한도는 두 경로 모두에 적용).
     const weak = new WindFlyerScene('D', ['0', '1', '0.25', '0', '3', '0', '0']);
+    // 약화 후보 슬롯 12개를 만들어 10개 한도를 확인한다.
     for (let index = 0; index < 12; index += 1) {
         const raw = weak.pool.physical(100 + index);
         raw.fill(0);

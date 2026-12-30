@@ -2,7 +2,7 @@
 //  - 원본 관측 islandbuilder-x86.tsv 의 10.78(originals) 행(Place·PlaceAll): 입력 14칸(월드/임시 지도·owner·territory·기존 count·builder 경계 4필드·ignorePosition·프레임 프로필·청크 16×16·start/end)과 6 BYTE 레코드(또는 20레코드)에서
 //    반환 지역·대상 지도 256청크 12 BYTE 전체(섬 번호/방향 글자/레코드 6 BYTE/순번)·임시 지도일 때 월드 지도 불변·3204 BYTE 섬 목록 전체(count 밖 padding 포함)·진단 순서(B·E·F·R·M)와 진단 횟수를 대조한다.
 //  - 계약: 형식/필수 진단/물리 Terr 범위를 효과 전에 거부하고 정상 empty 범위는 원본 진단 뒤 반환하며, 실제 Builder 가 패턴을 쓰기 전에 현재 Canon 진단을 읽는다.
-//  - 웹 범위 밖: 실제 월드 후속 성장 소비자(IslandBuilder_LiveWorldChunkRuntimeAndGrowthConsumer, RawTerrainGrowth 미이식)는 그 모듈을 옮길 때 대조한다. CD 10.72 행(OddDirection·BoundsNotFound)도 범위 밖이다.
+//  - 웹 범위 밖: 실제 월드 후속 성장 소비자(IslandBuilder_LiveWorldChunkRuntimeAndGrowthConsumer, RawTerrainGrowth 연결)는 이 파일에서 대조하지 않는다. CD 10.72 행(OddDirection·BoundsNotFound)도 범위 밖이다.
 // 실제 게임·브라우저 실행이 아니다. (2026-11-10 WB04-E222: 섬 Builder 이식과 함께 추가)
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -35,6 +35,7 @@ function builderFrames(profile) {
     let codes = [];
     // 빈 profile 2 외에는 모든 방향의 원본 패턴 variation 번호를 공급한다.
     for (let side = 65; side <= 80; side += 1) {
+        // 한 방향에 variation 번호 0~10의 프레임 코드를 만든다.
         for (let number = 0; number < 11; number += 1) if (profile !== 2) codes.push({ side, variant: 80, number, flags: 0 });
     }
     if (profile === 1) codes.reverse();
@@ -53,6 +54,7 @@ function hexBytes(text) {
 // 같은 길이 block RLE 를 풀며(존재/owner/bounds 를 계산해 대신하지 않음) 전체 물리 길이로 복원한다. (2026-11-10 WB04-E222)
 function blocks(text, width, count) {
     const bytes = [];
+    // RLE 구간마다 블록 바이트와 반복 횟수를 읽어 펼친다.
     for (const run of text.split(';')) {
         const fields = run.split(':');
         assert.equal(fields.length, 2);
@@ -60,6 +62,7 @@ function blocks(text, width, count) {
         assert.equal(block.length, width);
         const repeat = Number(fields[1]);
         assert.ok(repeat <= (count * width - bytes.length) / width, 'RLE 초과');
+        // 블록을 반복 횟수만큼 이어 붙인다.
         for (let index = 0; index < repeat; index += 1) bytes.push(...block);
     }
     assert.equal(bytes.length, count * width);
@@ -69,7 +72,9 @@ function blocks(text, width, count) {
 // 현재 ChunkMap 의 물리 256개 X 열 우선 record 를 원본 12 BYTE 로 직렬화한다. (2026-11-10 WB04-E222)
 function chunkBytes(map) {
     const bytes = new Uint8Array(CHUNKS * 12);
+    // 16x16 청크를 훑어 칸마다 12바이트로 직렬화한다.
     for (let x = 0; x < 16; x += 1) {
+        // 한 열의 16칸을 원본 배치 위치에 써 넣는다.
         for (let y = 0; y < 16; y += 1) {
             const entry = map.at(x, y);
             const offset = (x * 16 + y) * 12;
@@ -84,6 +89,7 @@ function chunkBytes(map) {
 
 // fixture 의 builder 전역/현재 저장소를 준비하며 종료 출력은 native 에서만 읽는다(cpppj BuilderReplayScene). (2026-11-10 WB04-E222)
 class BuilderScene {
+    // 삭제 후처리 재생에 쓰는 풀·해시·타입·프레임 표를 준비한다.
     constructor() {
         this.pool = new SidPool(32768, { server: false });
         this.hash = new SquidHash();
@@ -113,7 +119,9 @@ class BuilderScene {
         this.assertions = 0;
         // 네이티브 초기 chunk 12 BYTE 의 모든 필드를 current getter 에 준비한다.
         for (let x = 0; x < 16; x += 1) {
+            // 두 지도의 16x16 칸을 네이티브 초기 상태로 만든다.
             for (let y = 0; y < 16; y += 1) {
+                // 한 열의 칸마다 초기 섬 번호와 방향 값을 설정한다.
                 for (const map of [this.world, this.custom]) {
                     const entry = map.at(x, y);
                     entry.island = 127;

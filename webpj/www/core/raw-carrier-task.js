@@ -14,6 +14,7 @@ const FLOAT_SIGN = 0x80000000;
 
 // 원본 new(0x28) 확보 실패(NULL 쓰기 경로)를 가리키는 오류이다. 정상 예약으로 바꾸지 않는다. (2026-11-08 WB04-E72)
 export class CarrierTaskAllocationError extends Error {
+    // task 확보 실패를 알리는 메시지와 오류 이름을 설정한다.
     constructor() {
         super('캐리어 task 확보 실패(NULL 쓰기 경로)');
         this.name = 'CarrierTaskAllocationError';
@@ -28,8 +29,11 @@ function need(hook) {
 
 // double 의 64비트 패턴을 BigInt 로 읽고 되돌리는 공용 DataView 이다. (2026-11-08 WB04-E72)
 const view = new DataView(new ArrayBuffer(8));
+// double 값을 64비트 비트 패턴(BigInt)으로 바꾼다.
 const doubleBits = (value) => { view.setFloat64(0, value, true); return view.getBigUint64(0, true); };
+// 64비트 비트 패턴을 double 값으로 되돌린다.
 const bitsDouble = (bits) => { view.setBigUint64(0, bits, true); return view.getFloat64(0, true); };
+// float 값을 단정도 IEEE 754 비트 패턴(uint32)으로 바꿔 돌려준다.
 const floatBits = (value) => { view.setFloat32(0, value, true); return view.getUint32(0, true); };
 
 // 실제 FLD(float 지연)/FADD(double 현재 시각)의 NaN payload/부호 선택과 quiet 변환을 보존한다. (2026-11-08 WB04-E72)

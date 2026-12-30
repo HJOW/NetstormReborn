@@ -31,6 +31,7 @@ function Assert-Success([string]$What) {
 
 # 1단계: 판본마다 임포트·분석·복구·호출 규약 지정·내보내기
 if (-not $SkipStage1) {
+    # 요청한 판본마다 1단계 정제를 실행한다.
     foreach ($edition in $Editions) {
         Write-Host "== 1단계: $edition"
         & powershell -ExecutionPolicy Bypass -File $Refine -Edition $edition

@@ -18,7 +18,9 @@ function dumpHash(text) {
   return crypto.createHash('sha256').update(kept.join('\n'), 'utf8').digest('hex');
 }
 
+// 환경 변수로 지정한 검사 대상 미션 이름 목록이며 비면 전체다.
 const only = (process.env.NETSTORM_L3_ONLY ?? '').split(',').map((value) => value.trim()).filter(Boolean);
+// 기준 해시가 있는 미션 중 이번에 검사할 이름 목록이다.
 const names = Object.keys(HASHES.missions).filter((name) => only.length === 0 || only.includes(name));
 
 test.describe('전 미션 시작 상태', () => {
@@ -26,8 +28,10 @@ test.describe('전 미션 시작 상태', () => {
   test('오라클이 모든 시작 프레임을 가진다', () => {
     expect(HASHES.cpppjCommit).toBe('225553df'); expect(HASHES.frames).toEqual([5, 30, 120]);
     expect(Object.keys(HASHES.missions).length).toBeGreaterThanOrEqual(31);
+    // 모든 미션의 기준 해시가 같은 프레임 번호를 가졌는지 확인한다.
     for (const [name, frames] of Object.entries(HASHES.missions)) expect(Object.keys(frames).map(Number), name).toEqual(HASHES.frames);
   });
+  // 대상 미션마다 시작 상태 덤프 검사를 만든다.
   for (const name of names) {
     test(`${name}: 시작 5·30·120프레임 덤프가 cpppj 와 같다`, async ({ browser }) => {
       test.setTimeout(240000);
@@ -38,17 +42,20 @@ test.describe('전 미션 시작 상태', () => {
       await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 });
       await page.locator('canvas').click();
       await page.evaluate(() => window.netstorm._prepareCampaignAudio());
+      // 시작 화면을 누른 뒤 메인 메뉴가 될 때까지 프레임을 하나씩 진행한다.
       while ((await page.evaluate(() => window.netstorm.state)) !== 'mainMenu') await page.evaluate(() => window.netstorm.stepFixedFrames(1));
       await page.evaluate(() => window.netstorm.stepFixedFrames(1));
       await page.evaluate((mission) => window.netstorm._beginCampaignFromDialog(mission), name);
       // 주 루프 프레임 번호 n(메뉴 1프레임 포함)을 1씩 올리며 지정 프레임마다 덤프를 해시한다.
       const actual = {};
+      // 마지막 기준 프레임까지 진행하며 지정 프레임의 덤프 해시를 모은다.
       for (let n = 1; n <= HASHES.frames.at(-1); n += 1) {
         if (HASHES.frames.includes(n)) actual[n] = dumpHash(await page.evaluate(() => window.netstorm.sessionDump()));
         if (n < HASHES.frames.at(-1)) await page.evaluate(() => window.netstorm.stepFixedFrames(1));
       }
       await context.close();
       expect(errors).toEqual([]);
+      // 기준 프레임마다 덤프 해시가 cpppj 값과 같은지 확인한다.
       for (const frame of HASHES.frames) expect(actual[frame], `${name} ${frame}프레임 덤프 해시`).toBe(HASHES.missions[name][frame]);
     });
   }

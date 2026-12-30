@@ -48,6 +48,7 @@ struct MemoryFile {
     bool live{},opened{},failStreaming{}; //현재 수명과 명시 첫 한BYTE stream 실패다.
     std::uint32_t closes{},destructs{},writes{},smallWrites{}; //정상/실패 경로의 실제 효과 횟수다.
     std::string bytes;const std::uint8_t* identity{}; //동일 지역24BYTE 주소와 기록한 원시 바이트다.
+    // 파일 생성·열기·쓰기·닫기 순서를 검사하며 기록하는 메모리 파일 훅을 돌려준다.
     QuickHelpListFileHooks Hooks() { QuickHelpListFileHooks h;
         h.construct=[this](auto file) { CHECK(!live);live=true;identity=file.data(); };
         h.open=[this](auto file,auto name,auto mode,auto create) { CHECK(live && file.data()==identity && name=="NetStormPieceList.html" && mode==1 && create==1);opened=true; };

@@ -43,6 +43,7 @@ public:
 private:
     friend class PacketRegistrationTable; // 표만 snapshot/활성 상태를 처음 만들 수 있다.
     struct CallbackPin; // Session 전체와 이 대여를 함께 유지하고 실행 수를 반납한다.
+    // 등록 표와 현재 Session 소유자를 받아 패킷 등록 대여를 시작한다. 표의 snapshot은 PacketRegistrationTable만 만든다.
     PacketRegistrationLease(std::shared_ptr<PacketRegistrationTable> table,const std::shared_ptr<void>& owner);
     std::shared_ptr<PacketRegistrationTable> table_; // 표가 backend/Session보다 먼저 사라지지 않는 owner다.
     std::weak_ptr<void> owner_; // 현재 Session/World 전체의 실제 수명이며 단순 raw this 표식이 아니다.

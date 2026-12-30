@@ -15,11 +15,13 @@
 namespace netstorm::app { // 소유 격리 프로필의 실제 Native 두 참가자만 허용한다.
 namespace { // 원문 폭의 현재 Player/좌표 읽기와 격리 경계만 검사한다.
 std::uint32_t Read(std::span<const std::uint8_t> bytes,std::size_t at,std::size_t width=4) { if (at>bytes.size() || width>bytes.size()-at) throw std::out_of_range("희생 준비의 현재 물리 범위");std::uint32_t value{};for (std::size_t i=0;i<width;++i) value|=std::uint32_t(bytes[at+i])<<(8*i);return value; } // 필요한 실제 BYTE만 조립한다.
+// 격리한 NETSTORM_USER_DATA 프로필에서 실행 중인지 검사하고 아니면 예외를 던져 사용자 저장을 보호한다.
 void RequireEvidenceProfile() {
     const auto text=std::getenv("NETSTORM_USER_DATA");if (!text || !*text) throw std::logic_error("희생 준비에는 격리 NETSTORM_USER_DATA가 필요합니다");const auto root=(std::filesystem::path(__FILE__).parent_path().parent_path().parent_path().parent_path()/"extracted").lexically_normal();const auto profile=std::filesystem::absolute(platform::PathFromUtf8(text)).lexically_normal();const auto relative=profile.lexically_relative(root);
     if (relative.empty() || relative.is_absolute() || *relative.begin()=="..") throw std::logic_error("희생 준비는 이 작업 루트 extracted 내부 프로필만 허용합니다");
 } // 실제 사용자 저장 폴더와 배포본의 일반 실행에서는 준비 작업을 거부한다.
 }
+// 살아 있는 LAN 주최 전투에서 조건을 검사한 뒤 다른 참가자를 대상으로 희생 의식 직전 상태를 만든다.
 std::string PrepareLanRankSacrifice(client::Client& client) {
     RequireEvidenceProfile();const auto game=client.GameplayGlobals();auto& session=game->RequireSession();const auto pin=game->PinCurrentRuntime(session);const auto state=client.LocalStateGlobals()->State();auto core=session.Core();
     if (!game->Server() || !game->Boss() || game->world.missionPost || !core.ownerMode.battle || core.ownerMode.challenge || state.phase[0]!=14) throw std::logic_error("희생 준비는 설치를 마친 실제 LAN 주최 전투14에서만 허용합니다");

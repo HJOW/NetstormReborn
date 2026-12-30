@@ -46,7 +46,7 @@ public sealed class BattleLeaveTests
     /// <summary>실제 분배기와 연결 종료 장치를 제공한다.</summary>
     private static PacketDispatchHooks Hooks() => new() { Now = () => 100, Record = (_, _, _) => { }, Terminate = _ => { }, Close = _ => { }, Release = _ => { } };
 
-    /// <summary>원본 헤더3/수신7/next3의 모든 바이트를 비교한다. 큰 메뉴 부모3행은 해당 부모에서 잇는다.</summary>
+    /// <summary>원본 헤더3/수신7/next3의 모든 바이트를 비교한다. 큰 메뉴 부모 3행은 여기서 비교하지 않는다.</summary>
     [Fact]
     public void OriginalPacketReceiveAndSingleRequestThirteenInputsMatchAllBytes()
     {
@@ -86,6 +86,7 @@ public sealed class BattleLeaveTests
         foreach (string[] row in rows)
         {
             Assert.Equal(10, row.Length); var scene = new Scene { Editor = row[0] == "editor" ? 1u : 0u, Known = row[0] == "mission" ? 1u : 0u, Battle = row[0] == "mission" }; int paths = 0; string cause = "normal"; var trace = new List<string>();
+            // 경계 지점을 기록하고 지정한 지점이면 예외로 중단한다.
             void Boundary(string name) { trace.Add(scene.Snapshot(name)); if (name == row[2]) throw new Stop(name); }
             try { RawBattleLeave.PrepareLeave(X86Fixture.Int(row[1]), scene.Leave(), () => { paths++; Boundary("path" + paths); Boundary("delete" + paths); }); } catch (Stop stop) { cause = stop.Message; }
             Assert.Equal(row[3], cause); Assert.Equal(X86Fixture.UInt(row[4]), scene.Local.ScriptBreak.Value); Assert.Equal(X86Fixture.UInt(row[5]), scene.Local.SourceType.Value); Assert.Equal(X86Fixture.UInt(row[6]), scene.Local.AbortPending.Value); Assert.Equal(X86Fixture.UInt(row[7]), scene.Outcome.Value); Assert.Equal(row[8], scene.Bytes()); Assert.Equal(row[9], trace.Count == 0 ? "-" : string.Join(';', trace));

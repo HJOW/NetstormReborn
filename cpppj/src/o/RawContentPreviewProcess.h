@@ -3,6 +3,7 @@
 #include "o/SquidProcess.h"
 #include <array>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ContentPreviewFields, ContentPreviewHooks, RawContentPreviewProcess 등 형식이 있다.
 namespace netstorm::o {
 // 428700의 원문 24바이트다. 실제 호스트 포인터 대신 원본 VT 주소와 DWORD를 보관한다.
 struct ContentPreviewFields {

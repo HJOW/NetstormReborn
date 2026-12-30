@@ -5,7 +5,9 @@ import assert from 'node:assert/strict';
 import { RawImage } from '../www/ui/raw-image.js';
 import { ShapeDatabase } from '../www/assets/shapes.js';
 
+// 폭·높이·픽셀로 RawImage 를 만들어 shape 로 변환하는 보조 함수이다.
 const make = (width, height, pixels, crop = false) => { const image = new RawImage(); image.convert({ width, height, pixels: Uint8Array.from(pixels) }, crop); return image; };
+// 좌표를 받아 1.10 shape 의 40바이트 머리 기대값을 만든다.
 const header = (heightMinus, widthMinus, left, top, right, bottom) => [0x31, 0x2e, 0x31, 0x30, 1, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, heightMinus & 255, heightMinus >> 8 & 255, widthMinus & 255, widthMinus >> 8 & 255, heightMinus & 255, heightMinus >> 8 & 255, widthMinus & 255, widthMinus >> 8 & 255,
     ...[left - widthMinus, top - heightMinus, right - widthMinus, bottom - heightMinus].flatMap((value) => [value & 255, value >> 8 & 255, value >> 16 & 255, value >>> 24])];
 
@@ -45,10 +47,12 @@ test('인코딩 토큰: 255 단위 skip·127 단위 repeat/literal·세 번 같�
 
 test('ShapeDatabase 되풀이 해독: 인코딩한 불투명 사각형이 원래 픽셀/투명 위치와 같다', () => {
     const width = 6; const height = 5; const pixels = new Array(width * height).fill(0);
+    // 지정한 좌표들에 팔레트 색을 찍어 6×5 시험 그림을 만든다.
     for (const [x, y, value] of [[1, 1, 3], [2, 1, 3], [3, 1, 3], [4, 1, 9], [0, 2, 8], [5, 2, 8], [2, 3, 4], [3, 3, 2], [1, 4, 6]]) pixels[y * width + x] = value;
     const image = make(width, height, pixels, false); const database = new ShapeDatabase(Uint8Array.from(image.shape())); const decoded = database.decode(0, 0);
     // 불투명 상자는 x 0..5·y 1..4 → 6×4. 해독 행렬과 원본 행렬의 해당 구간이 같다.
     assert.deepEqual([decoded.width, decoded.height], [6, 4]);
+    // 해독한 모든 픽셀의 투명도와 색 번호를 원본 그림과 대조한다.
     for (let y = 0; y < decoded.height; y += 1) for (let x = 0; x < decoded.width; x += 1) {
         const source = pixels[(y + 1) * width + x]; const index = y * decoded.width + x;
         assert.equal(decoded.opacity[index], source ? 255 : 0, `${x},${y}`); if (source) assert.equal(decoded.indices[index], source, `${x},${y}`);
@@ -67,6 +71,7 @@ test('copyFrom/destroy: 깊은 복사·소멸은 폭/높이/버퍼를 지우되 
 });
 
 test('convert 입력 검사: 폭/높이가 양수가 아니거나 픽셀 수가 맞지 않으면 TypeError 이고 입력 배열은 바꾸지 않는다', () => {
+    // 크기가 맞지 않는 비트맵들은 convert 가 TypeError 로 거부하는지 확인한다.
     for (const bitmap of [{ width: 0, height: 2, pixels: new Uint8Array(0) }, { width: 2, height: 0, pixels: new Uint8Array(0) }, { width: -2, height: -1, pixels: new Uint8Array(2) }, { width: 2, height: 2, pixels: new Uint8Array(3) }, { width: 2, height: 2, pixels: new Uint8Array(5) }]) assert.throws(() => new RawImage().convert(bitmap, true), { name: 'TypeError', message: /bitmap 크기 오류/ });
     const input = Uint8Array.from([0, 3, 3, 0]); new RawImage().convert({ width: 2, height: 2, pixels: input }, true); assert.deepEqual(Array.from(input), [0, 3, 3, 0]);
 });

@@ -63,6 +63,7 @@ function doubleBits(value) {
 // 현재 입력 프레임/첫 표/핫스폿은 기존 원본과 같은 합성 자산이다(158 사제·164 제단·165 다이스·166 룬, 표면 83). 출력 목표/경로는 계산하지 않는다. (2026-11-13 WB04-E367)
 function bridgeAssets(types, frames, shapes) {
     const patterns = [[158, `AEKLMNOP${'P'.repeat(24)}`], [164, `${'A'.repeat(3)}${'O'.repeat(4)}${'M'.repeat(3)}${'L'.repeat(3)}${'P'.repeat(3)}`], [165, 'A'.repeat(180)], [166, 'A'.repeat(6)]];
+    // 타입마다 발자국·HP·프레임 패턴을 설정한다.
     for (const [type, pattern] of patterns) {
         types[type].footX = types[type].footY = type === 165 ? 3 : 1;
         types[type].maxHitPoints = 200;
@@ -140,6 +141,7 @@ test('DaisRegular.bridgeCommand: 원본 10.78 daisbridge 320행 — 같은 풀�
         let next = 100;
         // 입력 표면을 실제 hash0/Graph3/spot6 에 넣는다. 경로는 기존 실제 BFS 가 만든다.
         for (let y = 9; y < 20; y += 1) {
+            // 시험 영역의 각 칸에 표면 객체를 만들어 넣는다.
             for (let x = 9; x < 20; x += 1) {
                 const sid = next;
                 next += 1;
@@ -150,6 +152,7 @@ test('DaisRegular.bridgeCommand: 원본 10.78 daisbridge 320행 — 같은 풀�
         }
         // blocked 입력은 표면 머리만 지우며 사제/제단/포획 자격 조건을 유지한다.
         if (input.blocked) for (let y = 0; y < 256; y += 1) for (let x = 0; x < 256; x += 1) hash.setCell(0, x, y, 0);
+        // 세 객체의 소유자를 1로 설정한다.
         for (const sid of [5, 60, 61]) pool.allocated(sid)[34] = 1;
         put(pool.allocated(5), 26, 200, 4);
         put(pool.allocated(60), 6, 63, 2);

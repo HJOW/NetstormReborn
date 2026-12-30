@@ -19,6 +19,7 @@ test('daisSacrificeTell은 원문 Tell 이름과 색을 쓴다', () => {
 
 // 인수 0은 rank·접두·기술 재구성·NewRank·snapshot·복구 저장 순서, 비영 인수는 rank·접두만, 최대 rank에서는 올리지 않는다.
 test('advanceLocalRank는 원문 순서와 최대값 제한을 따른다', () => {
+    // 주어진 인수·랭크·최대 랭크로 advanceLocalRank 를 실행하고 호출 순서와 결과 랭크를 모은다.
     const run = (argument, rank, maximum) => {
         const core = new Uint8Array(10); core[4] = rank; const calls = [];
         advanceLocalRank(argument, { core: () => core, maximumRank: () => maximum, refreshRank: () => calls.push('rank'), clearTechnology: () => calls.push('clear'),

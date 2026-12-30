@@ -18,6 +18,7 @@ function rig() { const fragments = new StyleTextState(); const state = new Marku
 const owner = () => styleTextField({ head: 0 }, 'head');
 // 원문 기본32BYTE 문맥과 NUL 문자열 입력이다.
 const words = (values = []) => Uint32Array.from(Array.from({ length: 8 }, (_, i) => values[i] ?? 0));
+// 문자열에 NUL을 붙여 latin1 바이트 배열로 바꿔 돌려준다.
 const bytes = (text) => Uint8Array.from(Buffer.from(text + '\0', 'latin1'));
 
 test('Markup 공통 토큰·metadata/배율·mapped BYTE·복제/소멸/반납과 두 번째 표 실패 복구', () => {
@@ -33,6 +34,7 @@ test('Markup 무자산/타입·프레임 범위는0 WORD를 반환하고 미선�
     const fragments = new StyleTextState(); const state = new MarkupState(); const markup = new Markup(fragments, state); const token = markup.newPicture(0, 0); markup.setMapped(token, 255); assert.deepEqual(markup.lookup(token), { type: 0, shape: 0, frame: { width: 0, height: 0, hotspotX: 0, hotspotY: 0, extraX: 0, extraY: 0 } }); assert.deepEqual(markup.measure(token), [0, 0]); markup.draw(token, { x: 0, y: 0 }); const s = rig();
     // 원문 signed 타입/프레임과 전체 현재 타입 수를 구별한다.
     for (const type of [0, 0xffffffff, 10, 100]) { s.picture.type = type; assert.equal(s.markup.lookup(s.token).shape, 0); } s.picture.type = 5; s.hooks.type = () => null; assert.equal(s.markup.lookup(s.token).shape, 0); s.hooks.type = () => s.view; s.view.shape = 0; assert.equal(s.markup.lookup(s.token).shape, 0); s.view.shape = 500;
+    // 범위 밖 프레임 번호들은 조회 결과의 shape가 0임을 확인한다.
     for (const frame of [0xffffffff, 4, 100]) { s.picture.frame = frame; assert.equal(s.markup.lookup(s.token).shape, 0); } s.picture.frame = 1; delete s.hooks.frame; assert.throws(() => s.markup.lookup(s.token), /경계/); assert.throws(() => markup.setMapped(0, 1), /저장소/);
 });
 

@@ -22,6 +22,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), r
 const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { chromium } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'meta-start-' + Date.now()));
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// 앱과 단계 기록을 담는 보고서다.
 const report = { apps: [], stages: [] };
 // 두 컴퓨터 확인의 방장 연결 주소·IP·서버 포트다. remoteCdp가 없으면 기존처럼 이 PC에서 두 앱을 띄운다.
 const remoteCdp = process.env.NETSTORM_META_HOST_CDP || null, remoteAddress = process.env.NETSTORM_META_HOST_ADDRESS || null, rootPort = Number(process.env.NETSTORM_META_ROOT_PORT) || 18980;
@@ -40,6 +41,7 @@ async function click(app, label) {
 async function observe(app, name) {
     const row = await app.page.evaluate(() => {
         const game = window.netstorm, state = game._clientLocal.state(), client = game.platform.extensions.invoke('network.client', () => null, game)?.client(), cs = client?.challengeGlobals(), participants = [];
+        // 참가자 칸 40개를 돌며 사용 중인 참가자의 이름·전투·좌석·플래그를 읽는다.
         if (cs?.current) for (let index = 0; index < 40; index += 1) { const record = cs.participant(index), view = new DataView(record.buffer, record.byteOffset, record.byteLength); if (!(record[0x64] & 1)) continue; const end = record.indexOf(0, 0x26); participants.push({ index, name: String.fromCharCode(...record.subarray(0x26, end)), battle: view.getUint32(0xa4, true), seat: view.getUint32(0xa8, true), flags: view.getUint32(0x64, true), address: Array.from(record.subarray(0x1a0, 0x1a0 + 44)) }); }
         return { phase: state.phase[0], current: state.current[0], next: state.next[0], challenge: Boolean(game._surfaceStorage?.ownerMode.challenge), owner: game._clientGameplay.player.battleOwner, participants, dialog: game._mainMenu.dialog ? game._mainMenu.dialog.buttons?.map(button => button.label) ?? ['input'] : null };
     });
@@ -80,6 +82,7 @@ async function enter(name, gamePort, reopen = false) { // reopen이면 강제 �
 async function ringCenter(app, battle) {
     return app.page.evaluate(battle => {
         const game = window.netstorm, cs = game.platform.extensions.invoke('network.client', () => null, game).client().challengeGlobals(), world = game._campaignWorld, pool = world.session().core().pool, view = world.mapView(), found = new Map();
+        // 지도 화면을 4픽셀 격자로 훑어 전투 링 객체를 전투 번호별로 모은다.
         for (let y = view.top; y < view.bottom; y += 4) for (let x = view.left; x < view.right; x += 4) {
             const sid = world.pick(x, y); if (!sid) continue; const raw = pool.slot(sid); if (raw[10] !== cs.battleType) continue;
             const id = raw[0xc] | raw[0xd] << 8; if (!found.has(id)) found.set(id, sid);
@@ -132,6 +135,7 @@ async function rejoin(app) {
 
 // 입장 직후에는 카메라가 천천히 움직이므로 링 위치가 1초 동안 그대로일 때의 값을 돌려준다.
 async function settledRing(app, battle) {
+    // 링 위치가 1초 사이에 거의 그대로일 때까지 최대 40번 다시 읽는다.
     let ring = null; for (let count = 0; count < 40; count += 1) { const next = await ringCenter(app, battle); if (ring && next && Math.hypot(ring.x - next.x, ring.y - next.y) < 0.5) break; ring = next; await app.page.waitForTimeout(1000); }
     return ring;
 }
@@ -173,12 +177,14 @@ async function recover(old) { // electron.process()는 겉껍질일 수 있어 �
     execFileSync('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true }); old.killed = true; await new Promise(resolve => setTimeout(resolve, 3000)); report.recoverSockets.killed = execFileSync('netstat', ['-ano'], { encoding: 'utf8', windowsHide: true }).split(/\r?\n/u).filter(line => /:6799\s/u.test(line)).map(line => line.trim().replace(/\s+/gu, ' '));
     const app = await enter('Peer', 0, true); await click(app, 'Multiplayer'); await app.page.waitForFunction(() => window.netstorm._mainMenu.dialog?.buttons?.some(button => button.command.name === 'StateReconnect')); await observe(app, 'recover-ask'); await click(app, 'Yes');
     const history = []; let state; // 복구 상태의 변화만 남긴다.
+    // 복구 전투에 같은 소유자로 들어갈 때까지 상태 변화를 기록하며 최대 600번 확인한다.
     for (let count = 0; count < 600; count += 1) { state = await battleState(app); if (JSON.stringify(history.at(-1)) !== JSON.stringify(state)) history.push(state); if (state.phase === 14 && !state.next && state.loaded && state.battle && state.owner === before.owner) break; await app.page.waitForTimeout(200); }
     report.recoverHistory = history; await observe(app, 'recovered'); assert.equal(state.phase, 14, '복구한 전투'); assert.equal(state.owner, before.owner, '복구한 owner');
     await app.page.waitForTimeout(12000); report.recoverSockets.recovered = ownSockets(app); report.recoverHeld = [await battleState(host), await battleState(app)]; await observe(app, 'recovered-held'); await observe(host, 'host-after-recover');
     assert.ok(report.recoverHeld.every(value => value.phase === 14 && value.loaded), '복구 뒤 12초 유지'); return app;
 }
 
+// 방장과 참가자 앱 핸들이다.
 let host, peer;
 try {
     if (process.env.NETSTORM_META_EXTERNAL_PEER) { host = await hostExternal(process.env.NETSTORM_META_EXTERNAL_PEER); assert.deepEqual(host.errors, []); assert.deepEqual(host.external, []); }
@@ -187,17 +193,20 @@ try {
     // 같은 링의 서로 다른 좌석에 앉는다(smoke-meta-two와 같은 좌석 위치).
     const hostRing = await ringCenter(host); report.hostRing = hostRing; assert.ok(hostRing, 'Host 링');
     await host.page.mouse.click(hostRing.x - 80, hostRing.y + 5, { delay: 80 }); await host.page.waitForTimeout(6000); await observe(host, 'host-join');
+    // 참가자 화면에서 방장과 같은 링의 위치를 찾는다.
     const peerRing = await ringCenter(peer, hostRing.battle); report.peerRing = peerRing; assert.ok(peerRing, 'Peer 화면의 같은 링');
     await peer.page.mouse.click(peerRing.x + 80, peerRing.y + 5, { delay: 80 }); await peer.page.waitForTimeout(8000); await observe(peer, 'peer-join'); await observe(host, 'host-sees-peer');
     // 참가자→방장 게임 포트 접속(연결 9)이 실제로 열렸는지 OS 소켓으로 남긴다(게임 포트 6799·6999 관련 TCP 행).
     report.gameSockets = execFileSync('netstat', ['-ano', '-p', 'TCP'], { encoding: 'utf8', windowsHide: true }).split(/\r?\n/u).filter(line => /:(6799|6999)\s/u.test(line)).map(line => line.trim());
     // 두 앱 모두 자기 행의 준비 단추를 누른다.
     for (const app of [peer, host]) {
+        // 자기 PlayerInfo 패널의 준비 단추를 확인한다.
         const panel = await ownPanel(app); report[app.name + 'PanelBefore'] = panel; assert.ok(panel?.ready, app.name + ' 자기 PlayerInfo 준비 단추');
         await app.page.mouse.click(panel.ready.x, panel.ready.y, { delay: 80 }); await app.page.waitForTimeout(3000); await observe(app, 'ready');
         report[app.name + 'PanelReady'] = await ownPanel(app);
     }
     if (process.env.NETSTORM_META_TYPING === '1') { report.typing = {}; // 보내지 않은 글자를 남긴 채 시작한다.
+        // 두 앱에서 채팅 입력줄을 열고 보내지 않은 글자를 남긴 채 확인한다.
         for (const app of [peer, host]) { await app.page.bringToFront().catch(() => {}); await app.page.keyboard.press('Enter'); await app.page.waitForTimeout(700); await app.page.keyboard.type('nativepending', { delay: 60 }); await app.page.waitForTimeout(700); report.typing[app.name] = await typed(app); await observe(app, 'typing'); assert.ok(report.typing[app.name].visible && String(report.typing[app.name].text).includes('nativepending'), app.name + ' 시작 전 입력'); }
     }
     await host.page.waitForTimeout(3000);
@@ -207,15 +216,18 @@ try {
     await host.page.mouse.click(start.start.x, start.start.y, { delay: 80 });
     // 두 앱이 같은 전투에 들어갈 때까지 기다린다.
     const deadline = Date.now() + 180000; let states;
+    // 두 앱이 모두 전투에 들어갈 때까지 1초 간격으로 최대 180초 확인한다.
     while (Date.now() < deadline) { states = [await battleState(host), await battleState(peer)]; if (states.every(value => value.phase === 14 && value.loaded && value.battle)) break; await host.page.waitForTimeout(1000); }
     report.battle = states; await observe(host, 'battle'); await observe(peer, 'battle');
     assert.ok(states.every(value => value.phase === 14 && value.loaded && value.battle), '두 앱 전투 진입');
     assert.notEqual(states[0].owner, states[1].owner, '서로 다른 전투 owner');
+    // 전투 진입 뒤 입력줄이 닫히고 글자가 비었는지 확인한다.
     if (report.typing) { await host.page.waitForTimeout(5000); report.typingAfter = { Host: await typed(host), Peer: await typed(peer) }; await observe(host, 'typing-after'); await observe(peer, 'typing-after'); for (const row of Object.values(report.typingAfter)) assert.ok(!row.visible && !row.text, '전투의 입력줄 닫힘·비움'); }
     if (process.env.NETSTORM_META_RECOVER === '1') { await host.page.waitForTimeout(12000); peer = await recover(peer); }
     if (process.env.NETSTORM_META_RETURN === '1') {
         await host.page.waitForTimeout(12000); report.held = [await battleSummary(host), await battleSummary(peer)]; await observe(host, 'held'); await observe(peer, 'held');
         await leave(peer); await host.page.waitForTimeout(3000); await leave(host);
+        // 두 앱이 메타로 다시 들어오고 참가자 목록을 확인한다.
         await rejoin(host); const again = await rejoin(peer); await host.page.waitForTimeout(3000); await observe(host, 'meta-both');
         assert.deepEqual(again.participants.map(item => item.name).sort(), ['Host', 'Peer'], '두 앱이 같은 메타로 복귀');
     }
@@ -223,6 +235,7 @@ try {
     }
 } catch (error) { report.failure = error.stack ?? String(error); process.exitCode = 1; }
 finally {
+    // 남은 앱과 브라우저 창을 닫고 종료 코드를 남긴다. 강제 종료한 앱은 건너뛴다.
     for (const app of report.apps) { if (app.killed) { app.exitCode = 'killed'; continue; } if (app.electron) { const process = app.electron.process(); try { await app.electron.close(); } catch (error) { app.closeError = String(error); } app.exitCode = process.exitCode; } if (app.browser) { try { await app.page.evaluate(() => window.close()); await new Promise(resolve => setTimeout(resolve, 3000)); } catch (error) { app.closeError = String(error); } await app.browser.close().catch(() => {}); } delete app.browser; delete app.electron; delete app.page; }
     if (report.recoverSockets) { await new Promise(resolve => setTimeout(resolve, 3000)); report.recoverSockets.afterExit = execFileSync('netstat', ['-ano'], { encoding: 'utf8', windowsHide: true }).split(/\r?\n/u).filter(line => /:(6799|1898\d)\s/u.test(line)).map(line => line.trim().replace(/\s+/gu, ' ')); } // 종료 뒤 남은 게임·서버 포트다.
     fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2), 'utf8');

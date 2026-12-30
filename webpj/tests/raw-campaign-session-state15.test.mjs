@@ -120,7 +120,9 @@ test('State15 서버 인수: 반납한 Login 앞단은 거부한다', () => {
 // 외곽 Session 수준의 거부 경로다. 미설치 Session은 Login 없이 서버 인수를 쓰지 않고, 반납 뒤에는 공개 호출도 거부한다.
 // 시험 외곽 Session 한 벌이다. 미선택 파일·소리 효과는 호출 지점에서 오류로 남긴다(raw-campaign-session.test.mjs 와 같은 준비).
 const captureData = realCaptureAssets(), captureGame = new GameAssets(captureData.table, captureData.database, GamePalette.parse(readData('d/GIFCLOUD.COL')));
+// 선택되지 않아야 할 효과가 불리면 오류를 내는 함수이다.
 function unusedEffect() { throw new Error('서버 인수 거부 검사에서 선택하지 않은 효과'); }
+// 빈 섹션 Fort로 아직 로드하지 않은 Session을 만든다.
 function unloadedSession() {
     const fort = { sections: Array.from({ length: 35 }, () => new Uint8Array(0)) };
     return new RawCampaignSession(captureGame, { read: unusedEffect }, fort, 'thewarbegins', {

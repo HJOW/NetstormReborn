@@ -16,6 +16,7 @@ const TYPE_COUNT = 188;
 
 // 사제 포스필드 처리 중 조회하는 상태이다: 보호막 TYPE 번호(005412f4, 기본 167). 생성과 조회가 같은 현재 값을 공유한다. (2026-11-08 WB04-E63)
 export class PriestForcefieldState {
+    // 사제 보호막(forcefield)의 TYPE 번호이다.
     type = 167;
 }
 

@@ -23,6 +23,7 @@ test('highlight: 같은 모드는 효과도 마우스 TYPE 초기화도 없이 �
 });
 
 test('highlight 모드별 효과: 1~3 은 커서 3, 4 는 커서 2, 그 밖(0·6 이상)은 커서 1 이다', () => {
+    // 강조 모드별로 설정되는 커서 번호가 기대값과 같은지 확인한다.
     for (const [mode, cursor] of [[1, 3], [2, 3], [3, 3], [4, 2], [0, 1], [6, 1], [99, 1], [0xffffffff, 1]]) { const r = rig({ mode: 50 }); r.gump.highlight(mode); assert.deepEqual(r.log, [['cursor', cursor, mode, 0]], String(mode)); assert.equal(r.state.mouseType, 0); }
     const zeroFromOther = rig({ mode: 5 }); zeroFromOther.gump.highlight(0); assert.deepEqual(zeroFromOther.log.map((entry) => entry[1]), [1]);
 });

@@ -1,3 +1,4 @@
+// 게임 클라이언트(세션·메뉴·대전)의 네임스페이스다. 이 파일에는 PaletteFlashRange, PaletteFlashState, PaletteFlashHooks 등 형식이 있다.
 namespace Netstorm.Client.Display;
 
 /// <summary>
@@ -156,6 +157,7 @@ public sealed class PaletteFlash
         // 지연된 프레임에서는 남은 단계를 한꺼번에 진행하되 last에 interval을 반복 더하는 원본 반올림 순서를 유지한다
         while (_state.Interval < elapsed && _state.Steps > 0)
         {
+            // 번개에 쓰는 색들을 한 단계씩 원래 색에 가깝게 되돌린다.
             for (uint i = 0; i < _state.Count; i++)
             {
                 ScreenColor color = _state.Current[i];

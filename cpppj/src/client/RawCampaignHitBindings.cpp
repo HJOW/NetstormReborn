@@ -7,7 +7,9 @@
 #include "o/RawPathAnimation.h" //448b70의현재방향11/12 관문은 같은 실제 프레임 표를 사용한다.
 #include <bit>
 #include <stdexcept>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignHitBindings 형식이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: HitTable, AltarHit.
 namespace {
 #include "o/CampaignDamageVtables.inc"
 // 현재 raw 가상 표의 little endian DWORD만 읽는다.
@@ -162,6 +164,7 @@ o::SquidAssetDestroy RawCampaignHitBindings::Destroy(o::SquidAssetDestroy fallba
 }
 // 후속 실제 소비자는 같은 모듈/저장소를 재사용한다.
 const o::RawPriestDamage& RawCampaignHitBindings::PriestDamage() const { return *impl_->priestDamage; }
+// 연결된 총격 명중 처리 모듈을 돌려준다.
 const o::RawGunImpact& RawCampaignHitBindings::Impact() const { return *impl_->impact; }
 const o::RawDudeNotice& RawCampaignHitBindings::Dudes() const { return *impl_->dudes; }
 const o::RawDamageableBurning& RawCampaignHitBindings::Burning() const { return *impl_->burning; }

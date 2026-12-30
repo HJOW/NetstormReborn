@@ -4,6 +4,7 @@
 #include <map>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FactoryAiInput.
 namespace {
 // 같은 본체/목록/기술·생산 내용물과 명시 하위 효과를 준비한다.
 struct FactoryAiInput {

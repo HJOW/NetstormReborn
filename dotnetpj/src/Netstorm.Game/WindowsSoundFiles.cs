@@ -122,6 +122,7 @@ public static class WindowsSoundFiles
             // 첫 '-' 뒤의 정수다. 설치 폴더 이름의 '-'에 흔들리지 않도록 파일 이름만 본다. 2026-12-27 R10-02(2.489)
             string name = Path.GetFileName(path); int dash = name.IndexOf('-'); if (dash <= 0) return 0;
             int end = dash + 1; if (end < name.Length && name[end] is '-' or '+') end++;
+            // 파일 이름의 '-' 뒤에 이어지는 숫자 끝을 찾는다.
             while (end < name.Length && char.IsAsciiDigit(name[end])) end++;
             return int.TryParse(name.AsSpan(dash + 1, end - dash - 1), System.Globalization.NumberStyles.AllowLeadingSign, System.Globalization.CultureInfo.InvariantCulture, out int parsed) ? parsed : 0;
         }

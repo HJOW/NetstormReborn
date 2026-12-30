@@ -11,6 +11,7 @@ std::uint32_t Read(std::span<const std::uint8_t> bytes,std::size_t at,std::size_
     return value;
 }
 }
+// 수신 프레임이 집합이면 안의 패킷을 차례로, 아니면 그대로 분배한다. 연결 상태가 끝나면 false를 돌려준다.
 bool DispatchPacketFrame(RawPacketDispatch& dispatch,PacketConnection& connection,std::span<const std::uint8_t> frame,const PacketDispatchHooks& hooks) {
     if (frame.size()>=kHeader && IsRetiredCdValidationPacket(frame[1])) return !(connection.flags&0x40U); // 단일 검증 요청은 등록 여부와 무관하게 파일/응답 처리 전에 무시한다.
     if (frame.size()<4 || frame[1]!=4) return dispatch.Dispatch(connection,frame);if (connection.flags&0x40U) return false;

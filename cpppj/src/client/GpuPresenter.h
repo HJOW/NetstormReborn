@@ -15,6 +15,7 @@ struct GpuPresentOptions {
 };
 // 클라이언트 영역 안에서 논리 프레임이 놓일 사각형이다(레터박스 바깥은 검정).
 struct GpuOutputRect { int left{}, top{}, right{}, bottom{}; };
+// 팔레트 프레임을 Direct3D 11로 후처리해 창에 표시하는 출력기 클래스이다.
 class GpuPresenter {
 public:
     // window(HWND)에 스왑 체인을 만든다. 하드웨어 장치를 먼저, 안 되면 소프트웨어(WARP)를 쓴다.
@@ -22,8 +23,11 @@ public:
     static std::unique_ptr<GpuPresenter> Create(void* window, std::string& error);
     // 장치만 만들어 보고 가능 여부를 돌려준다(스왑 체인/셰이더 없음). FSR 해상도를 선택 목록에 보일지 정할 때 쓴다.
     static bool Probe(std::string* adapterName = nullptr);
+    // GPU 출력기와 그 Direct3D 자원을 정리한다.
     ~GpuPresenter();
+    // 장치와 스왑 체인을 소유하므로 복사 생성을 금지한다.
     GpuPresenter(const GpuPresenter&) = delete;
+    // 장치와 스왑 체인을 소유하므로 복사 대입을 금지한다.
     GpuPresenter& operator=(const GpuPresenter&) = delete;
     // 논리 프레임(pixels: width×height 8비트 팔레트 번호, pitch는 줄 간격)과 256색 팔레트(0x00RRGGBB가 아닌 B,G,R,X 바이트 순 RGBQUAD)를
     // output 사각형에 표시한다. 클라이언트 영역이 바뀌었으면 스왑 체인 크기도 맞춘다. 성공하면 참이다.
@@ -37,10 +41,12 @@ public:
     // 마지막 실패 이유(성공하면 빈 문자열)다.
     const std::string& LastError() const;
 private:
+    // 외부에서 직접 만들지 못하게 한 기본 생성자이다.
     GpuPresenter();
     // 색 표본 유무에 따라 인덱스/직접 색 입력만 구별하고 최종 후처리·표시는 같은 몸체로 처리한다.
     bool PresentFrame(const std::uint8_t* pixels,int pitch,int width,int height,const std::uint32_t* palette256,GpuOutputRect output,const GpuPresentOptions& options,bool directColor);
     struct Impl;
+    // Direct3D 자원을 감춘 내부 구현 객체이다.
     std::unique_ptr<Impl> impl_;
 };
 }

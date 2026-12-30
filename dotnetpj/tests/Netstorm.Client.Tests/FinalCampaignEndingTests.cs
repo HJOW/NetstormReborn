@@ -2,6 +2,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Input;
 using Netstorm.Client.Mission;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FinalCampaignEndingTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 11.01 최종 캠페인 엔딩의 무장·확인·종료·화면 맞춤 계약을 검사한다.

@@ -20,6 +20,7 @@ const rows = fs.existsSync(fixturePath) ? fs.readFileSync(fixturePath, 'utf8').s
 // 첫 fixture 입력의 변형은 후속 합성 경계 검사에만 사용한다.
 function basic(overrides = {}) {
     const v = [100, 100, 227, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 32, 0, 23, 129, 65533, 17, 3, 4, 1, 1];
+    // overrides에 적힌 이름의 입력 열만 바꿔 시험 입력을 만든다.
     for (const [name, value] of Object.entries(overrides)) v[F[name]] = value;
     return harness(v);
 }

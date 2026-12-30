@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 std, RawFlare 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need, Integer, Clamp.
 namespace {
 constexpr std::uint32_t kFlareVtable=0x005096a0U; // 원본106 생성자의 실제 가상 표다.
 constexpr float kYScale=0.09090909361839294F; // 원본504194의float 비트3dba2e8c다.

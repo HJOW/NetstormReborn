@@ -3,6 +3,7 @@
 #include "client/GumpCollection.h"
 #include "client/GumpVisual.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 GumpDrawState, GumpClipScope, GumpDrawHooks 등 형식이 있다.
 namespace netstorm::client {
 struct MenuTitleImage; // 표시 전용 RGB 타이틀이다.
 // Gump flags +4의 이 비트만 임시 클립을 만든다. 배경 자식의 별도 비트와 구분한다.
@@ -20,6 +21,7 @@ public:
     ~GumpClipScope();
     // 하나의 보호 객체만 해당 클립을 복구하도록 복사 생성/대입을 금지한다.
     GumpClipScope(const GumpClipScope&)=delete;
+    // 클립을 두 번 복구하지 않도록 복사 대입을 금지한다.
     GumpClipScope& operator=(const GumpClipScope&)=delete;
 private:
     // state_: 원본 half-open 화면 전역과 양 끝 포함 VFX 전역이다. Draw/투영 경계가 현재 값을 바꿀 수 있다 (GumpDrawState).

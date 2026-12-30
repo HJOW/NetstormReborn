@@ -29,6 +29,7 @@ function writeLength(bytes, offset, length) {
 
 // 직렬화 결과이다: storage 는 32768 바이트 0 초기화 후 현재 섹션을 쓴 단일 배열, end 는 원본 stream+8 의 논리 끝이다. (2026-11-10 WB04-E277)
 export class FortImageData {
+    // 직렬화한 버퍼와 그 논리 끝 위치를 담는다.
     constructor(storage, end) {
         this.storage = storage;
         this.end = end;

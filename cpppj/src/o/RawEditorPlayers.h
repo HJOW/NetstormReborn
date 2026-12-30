@@ -4,6 +4,7 @@
 #include "o/SidPool.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 EditorPlayersHooks 형식이 있다.
 namespace netstorm::o {
 // 이름/현재저장소/실제생성만명시경계로연결하며본문이필드쓰기·타입필터·순서를소유한다.
 struct EditorPlayersHooks {

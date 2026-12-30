@@ -159,13 +159,17 @@ export class RawPriestWorldBindings {
     }
     // 지연 연결이 필요한 실제 선택 지점에서만 누락을 보고한다. (2026-11-16 WB04-E563)
     #requireHost() { if (!this.#host) throw new Error('사제 월드 ProcessHost 미연결'); return this.#host; }
+    // Damageable 삭제 몸체가 연결되어 있는지 확인하고 돌려준다.
     #requireDamageable() { if (!this.#damageable) throw new Error('사제 월드 Damageable 삭제 몸체 미연결'); return this.#damageable; }
+    // 배치 검사 몸체가 연결되어 있는지 확인하고 돌려준다.
     #requirePlacement() { if (!this.#placement) throw new Error('사제 월드 배치 검사 몸체 미연결'); return this.#placement; }
     // 현재 조회 결과가 주소 범위 안이면 같은 가상 삭제를 요청한다. (2026-11-16 WB04-E563)
     #clearShield(sid) { const field = this.#lookup.find(sid); if (field > 0 && field < this.pool.capacity) this.#effects.destroy(field, 0); }
     // 순환 참조 세 칸은 같은 풀의 최초 연결만 허용한다. (2026-11-16 WB04-E563)
     bindProcesses(host) { if (host?.pool !== this.pool || this.#host) throw new TypeError('사제 ProcessHost 풀/중복 연결 오류'); this.#host = host; }
+    // 같은 풀의 Damageable 몸체를 한 번만 연결한다.
     bindDamageable(body) { if (body?.pool !== this.pool || this.#damageable) throw new TypeError('사제 Damageable 풀/중복 연결 오류'); this.#damageable = body; }
+    // 같은 풀의 배치 검사 몸체를 한 번만 연결한다.
     bindPlacement(body) { if (body?.pool !== this.pool || this.#placement) throw new TypeError('사제 Placement 풀/중복 연결 오류'); this.#placement = body; }
     // 첫 틱 전에 세 지연 연결을 검사한다. (2026-11-16 WB04-E563)
     validateReady() { this.#requireHost(); this.#requireDamageable(); this.#requirePlacement(); }
@@ -212,6 +216,7 @@ export class RawPriestWorldBindings {
     setHitPoints(sid, value) { this.#priest.setHitPoints(sid, value, this.#state.hitPoints, this.#effects); }
     // Carrier 지면 검사와 현재 사제 낙하 가상 몸체를 공유한다. (2026-11-16 WB04-E563)
     checkCarrier(sid) { return this.#check.check(sid); }
+    // 보행 객체의 낙하를 사제용 낙하 처리와 함께 실행한다.
     fallWalker(sid) { return makePriestFallWalker(this.pool, this.#fall, this.#effects.otherWalkerFall)(sid); }
     // 원문 우선순위로 현재 이동 역할 전역을 읽는다. (2026-11-16 WB04-E563)
     movementProcessType(type) { return selectMovementProcessType(this.#core.types, this.#state.movement, type); }
@@ -250,11 +255,17 @@ export class RawPriestWorldBindings {
     destroyHooks(fallback) { return makePriestPreDestroyHooks(this.pool, this.#priestPre, fallback); }
     // 후속 소비자가 같은 실제 몸체와 목록을 재사용하는 접근자다. (2026-11-16 WB04-E563)
     get spawn() { return this.#spawn; }
+    // 사제 상태 처리 모듈을 돌려주는 접근자이다.
     get priestState() { return this.#priest; }
+    // 보호막(forcefield) 조회 모듈을 돌려주는 접근자이다.
     get forcefield() { return this.#lookup; }
+    // 운반체(Carrier) 전처리 모듈을 돌려주는 접근자이다.
     get carrier() { return this.#carrierPre; }
+    // 운반체 지면 검사 모듈을 돌려주는 접근자이다.
     get carrierCheck() { return this.#check; }
+    // 현재 사제 목록을 돌려주는 접근자이다.
     get priests() { return this.#state.priests; }
+    // core 의 객체 풀을 빌려 주는 접근자이다.
     get pool() { return this.#core.pool; }
     // Kernel 정리 뒤 외부 등록과 Session Player 대여를 반납한다. 전역 상태 자체를 초기화하지 않는다. (2026-11-16 WB04-E563)
     dispose() { this.#core.postPop.setBody('priest', null); this.#core.postPop.setBody('forcefield', null); this.#state.hitPoints.playerRecords = new Uint8Array(0); }

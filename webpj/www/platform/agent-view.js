@@ -104,6 +104,7 @@ function shown(node) { return Boolean(node?.parent) && (node.flags & VISIBLE) !=
 // 메시지 창(TellWindow)을 읽는다. 단추는 원본처럼 화면 오른쪽 것부터, 목록 줄은 그 뒤에 온다.
 function tellWindow(app, window) {
     const buttons = [], lines = [...window.body.hardLines, ...(window.body.pending.length ? [window.body.pending] : [])].map((line) => fragmentsText(app, line)), inputs = [];
+    // 창의 버튼을 저장 역순으로 훑어 번호·글자·명령 키·좌표를 가진 목록을 만든다.
     for (const button of [...window.buttons].reverse()) buttons.push(withPoint({ index: buttons.length, kind: 'button', label: button.text, key: scriptKey(button.command), enabled: true }, button.bounds()));
     if (typeof window.menu?.visibleColumns === 'function') for (const column of window.menu.visibleColumns()) listItems(app, column.list, buttons, column); // 호스트가 만든 여러 열 목록이다.
     else if (window.menu?.items) listItems(app, window.menu, buttons);
@@ -136,10 +137,12 @@ function gumpWindow(app, root, token, active) {
         if (part instanceof MenuGumpNode) menuItems(app, current, buttons);
         if (part instanceof TextGumpNode && part.head && !(root.node(part.parent) instanceof MenuGumpNode)) { const at = root.collection().position(current); captions.push({ x: at.x, y: at.y, text: styledTextBytes(part, 'head').map((codes) => decodeText(app, codes)).join('') }); }
         if (part instanceof TextEntryGumpNode) inputs.push(withPoint({}, root.collection().bounds(current)));
+        // 현재 Gump 노드의 형제 연결을 따라 자식 토큰을 모두 모은다.
         const children = []; for (let child = part.child; child; child = root.node(child).next) children.push(child);
         pending.push(...children.reverse());
     }
     captions.sort((left, right) => left.y - right.y || left.x - right.x); // 한 줄 글자는 화면 위에서 아래로 놓는다.
+    // 창이 활성 상태가 아니면 모은 버튼을 모두 누를 수 없음으로 표시한다.
     const text = joinLines(captions.map((caption) => caption.text)); if (!active) for (const button of buttons) button.enabled = false;
     return { id: node.serial >>> 0, kind: save ? 'saveName' : 'window', modal: true, title: text.split('\n')[0], text, buttons, inputs };
 }
@@ -148,6 +151,7 @@ function gumpWindow(app, root, token, active) {
 // 카드 밖을 누르면 닫힌다. 화면 끝은 틀이라 안쪽에서 카드와 겹치지 않는 첫 높이를 고른다. Esc 는 미션에서 위쪽 메뉴를 함께 열어 정지가 남으므로 쓰지 않는다.
 function knowledgeWindow(app, root, cards, id) {
     const x = app._layout.logicalWidth - 120; let y = app._layout.logicalHeight - 120;
+    // 화면 오른쪽 아래에서 위로 올라가며 카드와 겹치지 않는 닫기 누름 위치를 찾는다.
     for (let at = y; at > 48; at -= 16) if (!cards.some((token) => { const r = root.collection().bounds(token); return x >= r.left && x < r.right && at >= r.top && at < r.bottom; })) { y = at; break; }
     return { id, kind: 'knowledge', modal: false, title: '', text: '', buttons: [{ index: 0, kind: 'outside', label: '', key: 'close', enabled: true, x, y }], inputs: [] };
 }

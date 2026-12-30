@@ -14,7 +14,9 @@ const MENU = 0x12402000; const CONTENT_SID = 50;
 function rows(name) { return fs.readFileSync(new URL(`../../cpppj/tests/fixtures/${name}`, import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('#')).map((line) => line.split('\t')); }
 // 십진 입력의 하위 32비트와 float32 비트 보기이다.
 const number = (text) => Number(BigInt.asUintN(32, BigInt(text)));
+// float 값의 32비트 패턴을 얻기 위한 보기 버퍼이다.
 const f32 = new Float32Array(1); const u32 = new Uint32Array(f32.buffer);
+// float 비트 보기 도우미로, float 값과 32비트 패턴을 서로 바꾼다.
 const bitsOf = (value) => { f32[0] = value; return u32[0]; }; const floatOf = (bits) => { u32[0] = bits >>> 0; return f32[0]; };
 // 바이트 문자열의 소문자 16진이다.
 const textHex = (value) => Buffer.from(value, 'latin1').toString('hex');
@@ -23,6 +25,7 @@ const putWord = (raw, offset, value) => { raw[offset] = value & 0xff; raw[offset
 
 // 비용/SP 입력과 기존 4af010 만 공급하는 장면이다(C++ AboutScene). 입력 열(클래스 선택 시 앞에 클래스 하나)을 같은 내용물 슬롯과 정수 비용/SP 로 설치한다.
 class AboutScene {
+    // 관측 입력으로 SID 풀의 내용물 슬롯과 비용, 자금 등 정보 메뉴 장면을 만든다.
     constructor(input, withClass) {
         const shift = withClass ? 1 : 0; this.pool = new SidPool(24000, { server: true }); this.state = new InventoryAboutState(); this.trace = [];
         const raw = this.pool.physical(CONTENT_SID); raw.fill(0); raw[10] = withClass ? number(input[0]) & 0xff : 0; putWord(raw, 18, number(input[shift])); putWord(raw, 20, number(input[shift + 1]));
@@ -32,6 +35,7 @@ class AboutScene {
         this.inventory = new InventoryItemGump(this.pool, { localOwner: 1, editor: this.editor, stock: 0, disabled: 0, last: 0, bridge: 82, x: 16, y: 11, background: 0, backgroundFrame: 0 },
             { costUnits: () => this.cost, money: (who) => { this.add(`Money,${who >>> 0}`); return this.money; } });
     }
+    // 호출 기록에 한 줄을 덧붙인다.
     add(text) { this.trace.push(text); }
     // 명시 메뉴/서식 경계만 기록하고 판단은 제품 코드에 맡긴다.
     hooks() {
@@ -52,6 +56,7 @@ class AboutScene {
 // 한 fixture 의 모든 행을 재생하고 불일치 행 이름을 모은다.
 function replay(name, withClass, expected) {
     const table = rows(name); assert.equal(table.length, expected); const failures = [];
+    // 관측 행마다 정보 메뉴를 열어 반환값과 호출 순서를 대조한다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, 2, `행 ${index}`);
         const scene = new AboutScene(row[0].split(','), withClass); const menu = new InventoryAboutMenu(scene.pool, scene.state, scene.hooks());

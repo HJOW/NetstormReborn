@@ -10,6 +10,7 @@ import { decodeCanonType } from './raw-canon-type.js';
 const CELL_BIAS = Math.fround(0.9999);
 // 현재 DWORD 산술을 signed 결과로 해석한다.
 const add = (left, right) => (left + right) | 0;
+// 32비트 부호 있는 뺄셈 결과를 넘침 감김까지 그대로 돌려준다.
 const sub = (left, right) => (left - right) | 0;
 // 선택된 경계만 요구하고 누락을 성공으로 바꾸지 않는다.
 function need(callback) { if (typeof callback !== 'function') throw new Error('커서 위치 의존 동작 누락'); return callback; }
@@ -29,6 +30,7 @@ export class CursorPlacementState {
 
     // 비용 표시 소비 위치에서 현재 카메라 원점을 읽는다.
     screenOriginX() { return (this.sharedScreenOrigin ? this.sharedScreenOrigin[0] : this.screenOrigin.x) | 0; }
+    // 비용 표시에 쓸 현재 카메라 원점의 y 좌표를 읽는다.
     screenOriginY() { return (this.sharedScreenOrigin ? this.sharedScreenOrigin[1] : this.screenOrigin.y) | 0; }
 }
 

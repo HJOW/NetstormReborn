@@ -17,6 +17,7 @@ const bytesOf = (hex) => Buffer.from(hex, 'hex').toString('latin1');
 // AST 문자열 입력은 명시 대체 경계이며 후처리 기대값은 실제 기계어에서만 읽는다.
 test('TypeRequiredEnergy: 원본10.78 2352행(level·문자표 NUL·제외/group10·명시 문자열)', { skip: !rows && '원본 fixture 없음' }, () => {
     let count = 0;
+    // group 헤더 행을 뺀 관측 행마다 타입의 요구 에너지를 검사한다.
     for (const row of rows) {
         if (row[0] === 'group') continue;
         assert.equal(row.length, 6);

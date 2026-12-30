@@ -63,6 +63,7 @@ function readFloat(bytes, offset) {
 // 비정렬 double 필드를 읽는다. (2026-11-13 WB04-E350)
 function readDouble(bytes, offset) {
     if (!Number.isInteger(offset) || offset < 0 || offset + 8 > bytes.length) throw new RangeError('Path WriteData 이미지 범위');
+    // 읽을 8바이트를 임시 DataView 에 옮겨 double 로 해석할 준비를 한다.
     for (let index = 0; index < 8; index += 1) SCRATCH.setUint8(index, bytes[offset + index]);
     return SCRATCH.getFloat64(0, true);
 }
@@ -411,6 +412,7 @@ export function makePathFormTransmission(pool, types, header, buffer, transport,
     // 반환된 writer 와 버퍼 조회가 마지막 실제 파생 선택을 공유한다.
     const selected = { path: false };
     const data = new RawPathData();
+    // 대상이 경로 프로세스인지 기록하고 Native 작성기가 있으면 그것으로 데이터를 쓴다.
     const writeData = (process, parentChanged) => {
         selected.path = process instanceof RawPathProcess;
         if (selected.path) {

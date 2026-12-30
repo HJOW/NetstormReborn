@@ -3,6 +3,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientMetaPointerInputTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 같은 실제 역투영·FIFO·강조 갈고리를 빌리는 메타 포인터 Poll·모드6 집중 검사다.
@@ -161,6 +162,7 @@ public sealed class ClientMetaPointerInputTests
         Assert.Equal(11u, commits[0].Number);
         Assert.Equal(13u, commits[1].Number);
         Assert.Equal(9u, commits[2].Number);
+        // 확정된 이동 지점이 모두 같은 좌표인지 확인한다.
         foreach ((uint _, RawPathPoint point) in commits)
         {
             Assert.Equal(200f, point.X);

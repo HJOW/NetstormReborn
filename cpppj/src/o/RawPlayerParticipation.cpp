@@ -4,7 +4,9 @@
 #include <string> // 원문 고정 Tell 서식의 현재 이름/색/번호만 조합한다.
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPlayerParticipation 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: BrainCall.
 namespace {
 // PATCH 원본 Player 폭/개수와 통신·동맹·brain 필드 위치다.
 constexpr std::size_t kStride=0xb4,kCount=9,kFlags=0x50,kAllies=0x54,kBrain=0xb0,kSubscriber=0x2c;

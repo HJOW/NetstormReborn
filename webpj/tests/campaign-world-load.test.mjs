@@ -34,13 +34,16 @@ const ROWS = readRows(path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'campai
 
 // 16진 문자열과 `원본:횟수;…` 반복 블록을 BYTE 배열로 복원한다(padding 도 생략하지 않음). (2026-11-11 WB04-E287)
 const hexBytes = (hex) => Uint8Array.from(hex.match(/../g) ?? [], (pair) => Number.parseInt(pair, 16));
+// 바이트 배열의 각 값을 두 자리 16진수로 바꿔 이어 붙인 문자열을 돌려준다.
 const bytesHex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+// `;`로 나뉜 `16진:반복수` 구간을 펼쳐 하나의 바이트 배열로 만든다.
 function blocks(text) {
     const out = [];
     // 관찰 run 의 실제 BYTE 와 반복 수만 사용한다.
     for (const run of text.split(';')) {
         const [raw, count] = run.split(':');
         const bytes = hexBytes(raw);
+        // 반복 횟수만큼 바이트 묶음을 출력에 덧붙인다.
         for (let index = 0; index < Number(count); index += 1) out.push(...bytes);
     }
     return Uint8Array.from(out);
@@ -49,6 +52,7 @@ function blocks(text) {
 // 원본과 같은 176개 P 변형 및 중복 첫 코드의 명시 입력이다. (2026-11-11 WB04-E287)
 function pieceFrames() {
     const codes = [];
+    // 방향 글자 A~P 와 번호 0~10 의 모든 조합으로 프레임 코드를 만든다.
     for (let side = 65; side <= 80; side += 1) for (let number = 0; number < 11; number += 1) codes.push({ side, variant: 80, number, flags: 0 });
     codes.push({ ...codes[0] });
     return codes;
@@ -57,7 +61,9 @@ function pieceFrames() {
 // 현재 청크의 모든 BYTE 를 원본 X 열 우선 순서로 직렬화한다. (2026-11-11 WB04-E287)
 function chunkBytes(chunks) {
     const bytes = new Uint8Array(256 * 12);
+    // 16×16 chunk 지도를 열 단위로 돌며 12바이트 항목으로 직렬화한다.
     for (let x = 0; x < 16; x += 1) {
+        // 현재 열의 chunk 항목마다 섬 번호와 변 글자 등을 바이트에 쓴다.
         for (let y = 0; y < 16; y += 1) {
             const entry = chunks.at(x, y);
             const offset = (x * 16 + y) * 12;
@@ -82,6 +88,7 @@ function throws(action) {
 
 // 보호 WarBegins Fort 의 Territory 120BYTE 이다(입력 profile 3). 처음 필요할 때 한 번만 읽는다. (2026-11-11 WB04-E287)
 let warBegins = null;
+// 보호 War Begins 요새의 Territory 120바이트를 처음 필요할 때 읽어 돌려준다.
 function warBeginsTerritory() {
     if (warBegins) return warBegins;
     const archive = new TaffArchive(readData(ARCHIVE_PATH));
@@ -95,6 +102,7 @@ const missing = () => { throw new Error('actual 캠페인 부모 관찰 범위 �
 
 // 입력 한 행의 실제 풀/Factory/Player/Runtime/지도를 소유한다(기대 출력 없이 입력과 원본 전체 저장소만 준비). (2026-11-11 WB04-E287)
 class CampaignScene {
+    // 입력 한 행으로 실제 풀·Factory·Player·지도를 가진 캠페인 장면을 만든다.
     constructor(fields) {
         this.input = fields.split(',').map(Number);
         assert.equal(this.input.length, 10);
@@ -133,6 +141,7 @@ class CampaignScene {
         this.templates = Array.from({ length: 9 }, (_, slot) => ({ flag: slot }));
         // 같은 지도 전체의 stale record/ordinal 을 원본과 동일하게 준비한다.
         for (let x = 0; x < 16; x += 1) {
+            // 지도의 모든 chunk 기록을 원본 입력과 같은 이전 값으로 채운다.
             for (let y = 0; y < 16; y += 1) {
                 const entry = this.chunks.at(x, y);
                 entry.island = 127;
@@ -181,6 +190,7 @@ class CampaignScene {
 
     // 기존 실제 120 getter 만 재사용하며 generic 부모의 다른 child 는 실행하지 않는다. (2026-11-11 WB04-E287)
     territoryHooks() {
+        // Territory 조회에 쓰는 훅 묶음을 만든다. Template 칸 번호는 0~8 만 허용한다.
         const slot = (index) => {
             if (!(index >= 0 && index < 9)) throw new RangeError('Template 칸 범위');
             return index;
@@ -275,6 +285,7 @@ test('캠페인 월드 적재: 원본 10.78 65입력의 전체 현재 BYTE·두 
         put(full, 0, Number(island[0]));
         expected[11] = bytesHex(Uint8Array.from([...full, ...blocks(island[1])]));
         const names = ['mySubscriber', 'Template180', 'Handle64', 'Player9', 'templateOwner', 'battleOwner', 'editor', 'position', 'end', 'depth', 'chunks', 'islands', 'events', 'asserts'];
+        // 관측 항목 14개를 하나씩 원본 기대값과 비교한다.
         for (let index = 0; index < output.length; index += 1) assert.equal(output[index], expected[index], `행 ${count + 1} ${names[index]}: ${row[1]}`);
         count += 1;
     }
@@ -311,6 +322,7 @@ test('캠페인 월드 적재 계약: 전역 묶음·구성 거부·9기록 밖 
     const build = (overrides = {}, args = {}) => new RawCampaignWorldLoad(scene.chunks, scene.islands, args.frames ?? scene.frames, scene.piece, scene.noRegion, territory, scene.player,
         args.globals ?? scene.globals, args.headers ?? scene.headers, args.handle ?? scene.handle, { ...base, ...overrides });
     assert.doesNotThrow(() => build());
+    // 생성 인수를 하나씩 없앤 경우 모두 거부되는지 확인한다.
     for (const name of Object.keys(base)) assert.ok(throws(() => build({ [name]: undefined })), name);
     assert.ok(throws(() => build({}, { headers: new Uint8Array(179) })));
     assert.ok(throws(() => build({}, { handle: new Uint8Array(0) })));

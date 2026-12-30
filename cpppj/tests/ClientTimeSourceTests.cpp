@@ -6,6 +6,7 @@
 #include <stdexcept>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: Throws.
 namespace {
 // 호출이 표준 예외로 거부되는지 확인한다(다른 시험 파일과 같은 지역 도우미). (2026-11-09 추가)
 template<class F> bool Throws(F action) { try { action();return false; } catch (const std::exception&) { return true; } }

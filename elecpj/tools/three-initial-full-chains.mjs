@@ -64,6 +64,7 @@ export function threeInitialChainTsv(groups = threeInitialFullChains()) {
         const rows = new Map();
         // 같은 슬롯이 여러 목록에 나타나면 다른 값을 조용히 덮지 않는다.
         for (const chain of group.chains) {
+            // 체인의 머리와 자식을 모두 돌며 SID별 원시 바이트를 모으고 충돌을 검사한다.
             for (const item of [{ sid: chain.root, raw: chain.raw }, ...chain.children]) {
                 if (rows.has(item.sid) && rows.get(item.sid) !== item.raw) throw new Error('초기 종속 슬롯 중복 불일치');
                 rows.set(item.sid, item.raw);

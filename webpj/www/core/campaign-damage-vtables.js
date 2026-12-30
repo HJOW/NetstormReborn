@@ -89,6 +89,7 @@ export const CAMPAIGN_DAMAGE_HIT_ENTRIES = Object.freeze([
     { vtable: 0x00519918, address: 0x004dba40 },
 ].map((entry) => Object.freeze(entry)));
 
+// 피해를 방어하는 가상 함수(+9c)의 vtable별 주소 목록이다.
 export const CAMPAIGN_DAMAGE_DEFENSE_ENTRIES = Object.freeze([
     { vtable: 0x00501dd0, address: 0x0043d9b0 },
     { vtable: 0x00501ea0, address: 0x0043d9b0 },

@@ -46,6 +46,7 @@ TEST_CASE(KoreanBitmap_ProvidedRegularAndBoldKeepExactNativePixels) {
     CHECK(std::count(glyph->pixels.begin(), glyph->pixels.end(), 1) == 42);
     CHECK(std::count(bold->pixels.begin(), bold->pixels.end(), 1) == 66 && bold->advance == 12);
     for (std::size_t y = 0; y < regular.size(); ++y) // 기대 행은 제품의 디코더로 생성하지 않은 고정 관측값이다.
+        // 글자의 모든 픽셀을 고정 관측 모양과 대조한다.
         for (std::size_t x = 0; x < regular[y].size(); ++x) CHECK(glyph->pixels[y * 11 + x] == (regular[y][x] == '#'));
     CHECK(EmbeddedBitmapFont::Load(FontRepo() / "fonts" / kKoreanFontRegularFile) == first);
     const auto blank = first->Glyph(0x3000); // image2의 빈 전각 공백도 유효한 12픽셀 전진 폭을 가진다.

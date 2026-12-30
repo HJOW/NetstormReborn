@@ -23,6 +23,7 @@ function throws(action) {
     return false;
 }
 
+// 실수를 float32 비트 패턴으로 바꿔 돌려준다.
 const bits = (value) => floatToBits(value);
 
 // 원래 source 목록의 구멍/중복/역순 입력이다. (2026-11-08 WB04-E102)
@@ -86,7 +87,9 @@ function makeScene() {
         scene.state.comparePaths = row[9] !== 0;
         scene.state.baselineBits = row[16];
         scene.state.currentMetricBits = 0x12345678;
+        // 모든 TYPE 의 플래그를 0 으로 지운다.
         for (const type of scene.types) { type.flags1 = 0; type.flags2 = 0; }
+        // 모든 TYPE 의 이동 값 쌍을 0 으로 지운다.
         for (const pair of scene.movement) { pair[0] = 0; pair[1] = 0; }
         scene.movement[133] = [bitsToFloat(row[7]), bitsToFloat(row[8])];
         scene.movement[137] = [2, 180];
@@ -112,6 +115,7 @@ function makeScene() {
             put(slot, 18, bits(y));
             put(slot, 8, (sid * 31 + 111) & 65535, 2);
         }
+        // 귀환지·간헐천·후보의 세 목록을 관측 행의 값과 개수로 채운다.
         for (const list of [scene.returns, scene.geysers, scene.candidates]) {
             list.entries = Array.from({ length: row[3] }, (_, index) => choiceValue(row, index));
             list.count = row[2];

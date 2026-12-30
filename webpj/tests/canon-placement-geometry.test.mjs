@@ -34,6 +34,7 @@ function inputFrames(profile) {
     if (profile !== 2) {
         // 정상 방향 A..P 와 원본 셀의 번호 영역을 모두 공급한다(번호 10 도 포함).
         for (let side = 65; side <= 80; side += 1) {
+            // 각 방향 글자에 번호 0~10 의 프레임 코드를 추가한다.
             for (let number = 0; number <= 10; number += 1) codes.push({ side, variant: 80, number, flags: 0 });
         }
     }

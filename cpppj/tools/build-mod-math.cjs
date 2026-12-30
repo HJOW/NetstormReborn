@@ -1,5 +1,6 @@
 // WB의 고정 JS 수학/lock 전이를 네이티브 QuickJS용 단일 ES 모듈과 라이선스 자료로 묶는다.
 'use strict';
+// 파일 입출력, 경로 처리, 해시 계산에 쓰는 Node 기본 모듈이다.
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 // 같은 저장소의 WB 고정 의존성을 사용하며 다운로드나 npm 설치를 수행하지 않는다.
 const repo = path.resolve(__dirname, '../..'), web = path.join(repo, 'webpj'), output = path.join(repo, 'cpppj/assets/modding/v0');

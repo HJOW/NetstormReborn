@@ -1,6 +1,7 @@
 // 원문 바깥 루프의 실제 슬롯 방문과 각 칸의 예외 경계를 현재 풀에 연결한다.
 using Netstorm.Core.Bridges;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBridgeDecayScan 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // 스캔 실행기 모듈을 담는 네임스페이스다. 2026-11-07 F2d 붕괴 스캔 이식에서 추가됐다.
@@ -80,6 +81,7 @@ public sealed class RawBridgeDecayScan
             remaining = Budget(time.Value.Delta / _period() * range);
         }
 
+        // 이번 프레임 할당량만큼 슬롯을 이어서 방문해 다리 수명을 처리한다.
         while (remaining > 0 && _state.Cursor <= _state.Last)
         {
             --remaining;

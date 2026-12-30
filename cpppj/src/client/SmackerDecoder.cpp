@@ -48,6 +48,7 @@ struct SmackerDecoder::Impl { // 원문 버퍼를 유지해 상류 구현의 입
 };
 // 공개 객체는 초기화가 완료된 단일 구현만 받는다.
 SmackerDecoder::SmackerDecoder(std::unique_ptr<Impl> impl):impl_(std::move(impl)) {}
+// 디코더의 내부 구현을 해제한다.
 SmackerDecoder::~SmackerDecoder()=default;
 // 상류의32비트 입력 길이를 넘는 경우 자르지 않고 실패한다.
 std::unique_ptr<SmackerDecoder> SmackerDecoder::Open(std::vector<std::uint8_t> encoded,std::filesystem::path decoderDll) {

@@ -5,6 +5,7 @@
 #include "client/GumpVisual.h"
 #include "client/InputEvent.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ButtonGumpKind, ButtonGumpNode, ButtonGumpState 등 형식이 있다.
 namespace netstorm::client {
 // 기본 버튼과 돌 버튼의 값/누름 가상 함수 구현을 선택한다. 다른 파생 클래스는 훅으로 공급한다.
 enum class ButtonGumpKind { Base,Stone };
@@ -76,9 +77,11 @@ public:
     // 00424960/00424980과 돌 버튼 00425150/00425200: DWORD 값을 보존하고 redraw(false)를 호출한다.
     // 돌 버튼의 두 상태 OR가 바뀌면 현재 배경 kPressed를 갱신하고 배경에도 redraw(false)를 요청한다.
     void SetValue(std::uint32_t token,std::uint32_t value) const;
+    // 단추의 눌림 상태 값을 바꾼다. 배경 갱신과 부모 통지는 상태 쓰기 순서를 따른다.
     void SetPressed(std::uint32_t token,std::uint32_t value) const;
     // 00425470/004254a0: 비활성 비트(값 1)를 반전하거나 점멸 DWORD를 지정한다. 점멸 지정은 redraw하지 않는다.
     void SetEnabled(std::uint32_t token,bool enabled) const;
+    // 단추의 점멸 값을 지정하며 다시 그리기는 하지 않는다.
     void SetBlink(std::uint32_t token,std::uint32_t value) const;
     // 00424c90: buttonFlags bit 0x10과 실제 idle 등록을 같이 바꾼다. 누름 상태는 별도로 유지한다.
     void SetPulse(std::uint32_t token,bool enabled) const;
@@ -95,18 +98,27 @@ public:
 private:
     // 도달한 토큰/경계만 검사하며 콜백의 쓰기는 예외가 나도 되돌리지 않는다.
     ButtonGumpNode& Node(std::uint32_t token) const;
+    // token에 해당하는 Gump 생성 저장소의 공통 노드를 돌려준다.
     GumpCreateNode& BaseNode(std::uint32_t token) const;
+    // 단추의 점멸과 지연 동작에 쓰는 현재 시각을 돌려준다.
     double Now() const;
+    // token 단추의 화면을 다시 그리도록 요청한다.
     void Redraw(std::uint32_t token) const;
     // 선택적 파생 가상 훅이 없으면 위 공개 상태 함수를 호출한다.
     void Value(std::uint32_t token,std::uint32_t value) const;
+    // 파생 가상 훅이 있으면 그 쪽으로, 없으면 SetPressed로 눌림 상태를 바꾼다.
     void Pressed(std::uint32_t token,std::uint32_t value) const;
+    // 파생 가상 훅이 있으면 그 쪽으로, 없으면 SetPulse로 맥동 상태를 바꾼다.
     void Pulse(std::uint32_t token,std::uint32_t value) const;
+    // 파생 가상 훅이 있으면 그 쪽으로, 없으면 SetBlink로 점멸 상태를 바꾼다.
     void Blink(std::uint32_t token,std::uint32_t value) const;
     // 상태 쓰기/부모 통지/최상위 팝업 Kill의 원본 순서와 현재 필드 재조회를 유지한다.
     void WriteState(std::uint32_t token,std::uint32_t value,bool pressed) const;
+    // 단추의 상태 변화 사건과 값을 부모에게 통지한다.
     void Notify(std::uint32_t token,std::uint32_t event,std::uint32_t value) const;
+    // token 단추의 지연·반복 기한을 처음 상태로 되돌린다.
     void ResetDeadlines(std::uint32_t token) const;
+    // 열려 있는 최상위 팝업들을 모두 닫는다.
     void ClosePopups() const;
     // create_: 등록 표 +0이 실제 루트다. 외부에서 표를 바꿀 때 collection.root도 같은 토큰으로 맞춰야 한다 (GumpCreateState).
     GumpCreateState& create_;

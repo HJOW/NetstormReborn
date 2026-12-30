@@ -5,6 +5,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 ClientMetaBattleCreateTests, Scene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 0x23 메타 전투 생성의 실제 CS·공장·표시 호출을 기록한다.

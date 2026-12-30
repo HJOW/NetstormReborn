@@ -60,6 +60,7 @@ TEST_CASE(ThunderProcess_MetaParticipantObjectOwnsRealForm) {
     CHECK(scene.core.kernel.Get(id)==nullptr && scene.destructs==1 && (scene.core.pool.Slot(form)[11]&1));
 }
 
+// 실제 Form에 붙은 번개가 연결되고 자연 종료하는지와 요약 출력을 검사한다.
 TEST_CASE(ThunderProcess_RealFormNaturalEndAndSummary) {
     ThunderScene scene;const auto parent=scene.Parent();auto* process=scene.Attach(parent);CHECK(process!=nullptr);if (!process) return;
     const auto form=process->Form();const auto id=scene.core.kernel.Find(*process);CHECK(id!=0 && scene.reads==2);CHECK(process->Parent()==parent);CHECK(scene.core.pool.Slot(form)[10]==55);
@@ -75,12 +76,14 @@ TEST_CASE(ThunderProcess_RealFormNaturalEndAndSummary) {
     CHECK(scene.core.pool.Slot(form)[11]&1);CHECK(scene.Head(parent).value==0);
 }
 
+// 번개를 취소하면 화면 복구와 파괴가 한 번만 일어나는지 검사한다.
 TEST_CASE(ThunderProcess_RealFormCancelRestoresCurrentScreenOnce) {
     ThunderScene scene;scene.full=true;const auto parent=scene.Parent();auto* process=scene.Attach(parent);CHECK(process!=nullptr);if (!process) return;
     const auto form=process->Form();scene.core.kernel.RunFrame();CHECK(scene.applies==1 && scene.restores==0);
     scene.core.processes.Kill(*process,0x10);CHECK(scene.destructs==1 && scene.restores==1);CHECK(scene.core.kernel.Size()==0);CHECK(scene.core.pool.Slot(form)[11]&1);CHECK(scene.Head(parent).value==0);
 }
 
+// 부모가 삭제되면 번개 프로세스와 Form도 함께 반납되는지 검사한다.
 TEST_CASE(ThunderProcess_ParentDestroyReleasesSameProcess) {
     ThunderScene scene;scene.full=true;const auto parent=scene.Parent();auto* process=scene.Attach(parent);CHECK(process!=nullptr);if (!process) return;
     const auto form=process->Form();const auto id=scene.core.kernel.Find(*process);scene.core.destroy.Destroy(parent,0x10,scene.core.processes.Hooks());

@@ -2,6 +2,7 @@
 using Netstorm.Client.Gump;
 using Netstorm.Core.Original;
 
+// 키보드와 마우스 입력을 다루는 네임스페이스다. 이 파일에는 WorldObjectMenuParameter, Number, Text 등 형식이 있다.
 namespace Netstorm.Client.Input;
 
 /// <summary>원문 명령 인자는 정수 또는 수명이 있는 문자열이다. PE 포인터를 호스트 주소로 해석하지 않는다.</summary>

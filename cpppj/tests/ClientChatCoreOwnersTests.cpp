@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: ChatCoreClientOptions.
 namespace {
 // 기존headlessClient검사와같이보호archive를읽기만하며창/장치/옵션파일쓰기를실행하지않는다.
 ClientOptions ChatCoreClientOptions() { ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();return options; }

@@ -2,6 +2,7 @@ using Netstorm.Assets;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawPriestDamageTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -44,6 +45,7 @@ public sealed class RawPriestDamageTests
         /// <summary>장면을 만든다. 클라이언트 번호 5~50 을 확보한다.</summary>
         public Scene()
         {
+            // SID 5~50을 차례로 할당한다.
             for (int id = 5; id <= 50; id++)
             {
                 Assert.Equal(id, Pool.Allocate(SidAllocation.Client));
@@ -53,6 +55,7 @@ public sealed class RawPriestDamageTests
             {
                 Types[i] = new OriginalTypeRecord();
             }
+            // 타입마다 프레임 코드 하나를 넣는다.
             for (int i = 0; i < Frames.Length; i++)
             {
                 Frames[i] = [new FrameCode('A', default, 0, FrameCodeFlags.None)];
@@ -154,6 +157,7 @@ public sealed class RawPriestDamageTests
         // 가상 표가 다르면 거부한다
         scene.Pool.RawSlot(Source)[0] = 0x11;
         Assert.Throws<InvalidOperationException>(() => hpState.SetHitPoints(Source, 150, scene.Mode, new PriestHitPointHooks()));
+        // 사제 가상 표 주소를 슬롯 앞 4바이트에 쓴다.
         for (int i = 0; i < 4; i++)
         {
             scene.Pool.RawSlot(Source)[i] = (byte)(PatchPriestVtable >> (8 * i));

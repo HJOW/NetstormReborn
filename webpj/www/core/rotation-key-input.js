@@ -9,6 +9,7 @@ const KEY_MASK = 0x03ffffff;
 const UPPER_C = 0x43;
 const LOWER_C = 0x63;
 
+// C/c 키를 누르면 회전 방향을 반전하는 입력을 처리하고 소비 여부를 돌려준다.
 // event = { code, x, y }, rotation = { mode }, hooks = { paused() → bool, configure(문자열) }. (2026-11-08 WB04-E20)
 export function dispatchRotationKeyInput(event, rotation, hooks) {
     const key = (event.code & KEY_MASK) >>> 0;

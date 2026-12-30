@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
+// 저장된 게임 폴더 조회와 사용자 데이터 루트 결정 함수이다.
 const { readKnownSavedGames, resolveUserDataRoot } = createRequire(import.meta.url)('../main/user-data-root.js');
 
 test('Windows 재정의·알려진 폴더·프로필·LocalAppData 순서를 보존한다', () => {

@@ -236,6 +236,7 @@ test('원본 자산: 116타입의 모든 레이어와 지면 SHP 기준점/소�
     for (let type = 70; type < 186; type += 1) {
         const view = table.view(type);
         const count = shapes.blocks[view.block].frames.length;
+        // 블록의 모든 실제 프레임이 (방향, 애니메이션) 계산으로 같은 번호가 되는지 확인한다.
         for (let index = 0; index < count; index += 1) {
             assert.equal(physicalShapeFrame(table, shapes, type, index % view.frameCount, Math.floor(index / view.frameCount)), index);
         }
@@ -257,7 +258,9 @@ test('원본 자산: 116타입의 모든 레이어와 지면 SHP 기준점/소�
     const expected = new Uint8Array(surface.pixels.length).fill(7);
     let covered = 0;
     let remapped = 0;
+    // 그림의 행마다 불투명 화소의 화면 결과를 확인한다.
     for (let y = 0; y < image.height; y += 1) {
+        // 행의 화소를 훑어 불투명한 곳의 출력 위치를 검사한다.
         for (let x = 0; x < image.width; x += 1) {
             const input = y * image.width + x;
             if (!image.opacity[input]) continue;

@@ -2,6 +2,7 @@
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawResidenceRegularTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 거주 구역 정기를 검사하는 클래스다. 2026-11-19 0.635에서 R4-4 정기 처리용으로 추가했다.
@@ -141,7 +142,7 @@ public sealed class RawResidenceRegularTests
         Assert.Equal(33, BitConverter.ToInt32(pool.Slot(sid).Slice(36, 4)));
     }
 
-    /// <summary>사건 2는 R6 주민 생성에서 잇는다. 2026-11-19 0.635에서 추가했다.</summary>
+    /// <summary>사건 2는 주민(Dude) 생성 장치가 있어야 실행된다. 2026-11-19 0.635에서 추가했다.</summary>
     [Fact]
     public void EventTwoNeedsDudeRuntime()
     {

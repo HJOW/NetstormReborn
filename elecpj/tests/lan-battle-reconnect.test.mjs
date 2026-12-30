@@ -37,6 +37,7 @@ import { checkStartupState } from '../src/editor/startup-state-check.js';
 import { makeNetstormStartupUi } from '../src/editor/netstorm-startup-ui.js';
 import { requestLanBattleReconnect, pollLanBattleReconnect } from '../src/network/netstorm-lan-reconnect.js';
 import { lobbyPeerText } from '../src/network/lan-lobby-wire.js'; // 실제 제어 연결의 typed 주소를 원문 저장 문자열로 표시한다.
+// CommonJS 모듈인 LAN 세션, 저장 파일, Root 소켓 장치와 파서를 불러온다.
 const require = createRequire(import.meta.url), { LanSocketSession } = require('../main/lan-socket-session.js'), { SavedStateFile } = require('../main/saved-state-file.js'), { RootSocketDevice } = require('../main/root-socket-device.js'), { parse } = require('../../webpj/node_modules/acorn');
 // Node MessageChannel 사건의 data만 Electron과 같은 외형으로 전달한다.
 function mainPort(port, observe = null) { const listeners = new Map(); return { on: (name, fn) => { const wrapped = name === 'message' ? (data) => { observe?.(data); fn({ data }); } : fn; listeners.set(fn, wrapped); port.on(name, wrapped); }, off: (name, fn) => { const wrapped = listeners.get(fn); if (wrapped) { port.off(name, wrapped); listeners.delete(fn); } }, start: () => port.start(), postMessage: (value) => port.postMessage(value), close: () => port.close() }; }
@@ -77,6 +78,7 @@ function scene(t, subscriber = 12345, options = {}) {
     Object.assign(app._layout, { left: 0, top: 0, cssWidth: 1280, cssHeight: 720 }); app._root.clientWidth = 1280; app._root.ownerDocument.createElement = () => ({ style: {}, setAttribute: () => {}, addEventListener: () => {}, removeEventListener: () => {}, getBoundingClientRect: () => ({ width: 70 }), remove: () => {} }); app._root.appendChild = () => {};
     const listeners = new Map(), view = { crypto: globalThis.crypto, location: { origin: 'netstorm-app://game' }, addEventListener: (name, listener) => { if (!listeners.has(name)) listeners.set(name, new Set()); listeners.get(name).add(listener); }, removeEventListener: (name, listener) => listeners.get(name)?.delete(listener), requestAnimationFrame: (callback) => setImmediate(() => callback(performance.now())) };
     app._root.ownerDocument.defaultView = view;
+    // LAN 포트 열기를 MessageChannel 세션에 잇고 LAN 작업 종류를 기록한다.
     host.lan.open = async token => { const { port1, port2 } = new MessageChannel(); sessions.push(new LanSocketSession(mainPort(port1, data => { if (['listen', 'listenClient', 'connect', 'beginConnect', 'udpOpen', 'close'].includes(data?.op)) lanOperations.push(data.op); }))); for (const listener of listeners.get('message') ?? []) listener({ source: view, origin: view.location.origin, data: { type: 'netstorm:lan-port', token }, ports: [port2] }); };
     finish = async () => { await Promise.all(sessions.map(session => session.dispose())); };
     app._gameData.set('startupStateCheck', 0); app._gameData.set('registeredSubId', subscriber); app._gameData.set('newFort', 'Default'); app._gameData.set('handle', 'StateSix'); app._clientLocal.state().phase[0] = 3;
@@ -138,6 +140,7 @@ function traceThreeTerrainRandom(t, scenes, scope) {
 async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleForts = false, clientCount = 2) {
     const scenes = [], usedPorts = new Set(); // 각 제품 Client의 저장 경로와 실제 listener 포트를 분리한다.
     const generationScope = { current: null, unassigned: [] }, randomTrace = process.env.NETSTORM_THREE_INITIAL_TRACE_TERRAIN === '1' ? traceThreeTerrainRandom(t, scenes, generationScope) : null;
+    // 요청한 수만큼 제품 Client 장면을 만든다.
     for (let index = 0; index < clientCount; index++) {
         const side = await scene(t, 12345 + index, index === 0 && clientCount === 2 ? {} : { nativeClientDevices: true });
         if (process.env.NETSTORM_THREE_INITIAL_TRACE_CLOCK === '1') side.initialClock = observeThreeClock(side);
@@ -282,15 +285,21 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
             }
         }
         let lobbyPort, gamePort; // 실제 listener끼리 포트가 겹치지 않도록 선택한다.
+        // 아직 쓰지 않은 로비 포트를 고른다.
         do { lobbyPort = await chooseLobbyPort(); } while (usedPorts.has(lobbyPort));
+        // 로비 포트와 겹치지 않는 미사용 게임 포트를 고른다.
         do { gamePort = await chooseLobbyPort(); } while (gamePort === lobbyPort || usedPorts.has(gamePort));
         usedPorts.add(lobbyPort); usedPorts.add(gamePort);
         s.app._gameData.setInt('lanLobbyPort', lobbyPort); s.app._gameData.setInt('gameServerPort', gamePort); s.app._clientGameplay.gameServerPort().value = gamePort;
     }
+    // 나머지 Client가 호스트의 로비 포트와 로컬 주소를 쓰도록 설정한다.
     for (const side of scenes.slice(1)) { side.app._gameData.setInt('lanLobbyPort', host.app._gameData.readInt('lanLobbyPort', 6800).value); side.app._gameData.set('lanServerAddress', '127.0.0.1'); }
+    // 첫 Client는 Host, 나머지는 Join 메뉴를 선택한다.
     for (const [index, s] of scenes.entries()) { s.app._state = AppState.MAIN_MENU; s.app._runScriptCommand({ name: 'Connect', argument: '1' }); s.app._runCampaignInputFrame(); s.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: String(index === 0 ? 2 : 3) }); s.app._runCampaignInputFrame(); }
+    // 모든 Client의 대기실 참가자 수가 채워질 때까지 진행한다.
     await untilLobby(async () => { for (const s of scenes) { s.app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); } return scenes.every(s => s.network.lanLobby().current()?.participants().length === clientCount); });
     host.app._mainMenu.dialog.onCommand({ name: 'Connect', argument: '5' }); host.app._runCampaignInputFrame();
+    // 모든 Client에 전투 인계가 대기할 때까지 진행한다.
     await untilLobby(async () => { for (const s of scenes) { s.app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); } return scenes.every(s => s.network.pendingLanBattle()); });
     if (lobbyOnly) return { host, peer, remote, scenes, generationScope };
     if (process.env.NETSTORM_THREE_INITIAL_TRACE === '1') {
@@ -305,6 +314,7 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
             side.restoreRegularTrace = () => { delete host.attachRegular; }; // 현재 장면이 소유한 관측만 반납한다.
         }
     }
+    // 장면마다 프레임 Poll을 한 번 돌린다.
     for (const side of scenes) await side.poll();
     const fortOwners = new Set(); // 실제 수신기가 정상 처리한 참가자 Fort만 기록한다.
     if (settleForts) {
@@ -315,9 +325,12 @@ async function twoBattle(t, peerOnlyReady = false, lobbyOnly = false, settleFort
             return result;
         };
     }
+    // 참가자의 최소 전투 인원 설정을 1로 낮춘다.
     for (const side of scenes.slice(1)) side.app._gameData.setInt('minBattlePlayers', 1);
     let stableSince = 0, signature = ''; // 실제 큐가 비고 상태가 일정한 시간을 관찰한다.
+    // 접속이 준비되고 상태가 안정될 때까지 최대 600프레임을 진행한다.
     for (let frame = 0; frame < 600; frame += 1) {
+        // 모든 Client의 접속 Poll·Pump와 로그인 타이머를 한 번씩 돌린다.
         for (const s of scenes) { s.app._gameClock.captureFrame(); await s.poll(); const session = s.app._campaignWorld.session(); await session.pollLocalConnectionStateAsync(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); }
         const ready = peer.app._campaignWorld.session().localConnectionReady() && (peerOnlyReady || scenes.every(side => side.app._campaignWorld.session().localConnectionReady()));
         if (!settleForts && ready) break;
@@ -365,6 +378,7 @@ async function prepareThreeInitial(host, scenes) {
     for (const s of scenes) assert.equal(s.app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 HUD 공개'), s.app), true); // 각 실제 Ready 뒤에만 현재 입력/HUD를 공개한다.
     host.app._clientInputQueue.pushCommand(0x020000f5, 0, 0); host.app._runCampaignInputFrame(); // 실제 일반 전투의 ForceStart 입력을 통해 초기 로그인 대기를 끝낸다.
     for (let frame = 0; frame < 600; frame++) { // 실제 Begin 방송·일반 전투 초기화·사제/카메라·저장을 모든 Client에서 끝낸다.
+        // 로그인이 끝날 때까지 Client들의 프레임과 정리 작업을 반복 진행한다.
         for (const s of scenes) { s.app._gameClock.captureFrame(); await s.poll(); const session = s.app._campaignWorld.session(); await session.pollLocalConnectionStateAsync(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); s.app._clientGump.lifetime().cleanup(); s.app._clientGump.idle(); }
         if (scenes.every(s => s.app._clientLocal.loginEnd().value === 0)) break;
         await new Promise(resolve => setTimeout(resolve, 10));
@@ -373,13 +387,16 @@ async function prepareThreeInitial(host, scenes) {
     // 공유 서버 SID의 원본 TYPE·소유자·좌표 비트만 순서대로 비교한다. 나머지 BYTE의 일치는 주장하지 않는다.
     const projection = side => {
         const session = side.app._campaignWorld.session(), rows = allocatedWorldSnapshot(session).rows, hash = createHash('sha256'), values = new Uint8Array(13), view = new DataView(values.buffer); let count = 0;
+        // 서버 구간 객체의 타입·좌표 등을 해시해 월드 요약을 만든다.
         for (const [sid, raw] of rows) { if (sid < session.core().pool.layout.serverFirst) continue; const data = new DataView(raw.buffer, raw.byteOffset, raw.byteLength); view.setUint16(0, sid, true); values[2] = raw[10]; values[3] = raw[34]; view.setUint32(4, data.getUint32(14, true), true); view.setUint32(8, data.getUint32(18, true), true); values[12] = 0; hash.update(values); count++; }
         return [count, hash.digest('hex')];
     };
     let stableSince = 0, stableKey = '', observed = null;
     for (let frame = 0; frame < 600; frame += 1) { // 실제 프레임을 진행하며 큐와 공유 상태를 안정될 때까지 관측한다.
+        // 공유 상태가 일치하고 지연 큐가 빌 때까지 최대 600프레임을 관측한다.
         for (const side of scenes) { const app = side.app; app._gameClock.captureFrame(); await side.poll(); const session = app._campaignWorld.session(); await session.pollLocalConnectionStateAsync(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); app._clientGump.lifetime().cleanup(); app._clientGump.idle(); }
         const projections = scenes.map(projection), links = [];
+        // 생존 Client마다 자신과 호스트 쪽의 연결 객체를 모은다.
         for (const side of survivors) { const owner = side.app._clientGameplay.player.battleOwner; links.push(side.app._campaignWorld.session().sharedConnectionTransport().connection(9), host.app._campaignWorld.session().sharedConnectionTransport().connection(owner)); }
         const queues = links.map(link => link?.delayQueue?.pending() ?? null), key = JSON.stringify(projections), same = projections.every(value => JSON.stringify(value) === JSON.stringify(projections[0])); observed = { projections, queues };
         if (!same || queues.some(value => value !== 0) || key !== stableKey) { stableKey = key; stableSince = 0; }
@@ -427,6 +444,7 @@ test('세 Client 초기 전투: 공유 서버 객체와 실제 지연 큐가 안
             fs.writeFileSync(output, gzipSync(Buffer.from(JSON.stringify({ format: 1, clients, ...(process.env.NETSTORM_THREE_BATTLE_TERRAIN_TRACE === '1' ? { unassignedGenerations: generationScope.unassigned } : {}) }))), { flag: 'wx' });
         }
     }
+    // 장면을 만든 순서의 반대로 돌며 일반 추적 장치를 되돌리고 각 장면을 반납한다.
     finally { for (const side of scenes.slice().reverse()) { side.restoreRegularTrace?.(); await side.finish(); } }
 });
 
@@ -532,6 +550,7 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
         }
         // 원래 후속 프레임에서 SP 수신 본문과 모든 압축 객체의 실제 배송 완료를 기다린다.
         for (let frame = 0; frame < 300 && !reconnectRestoreDeliveryComplete(sent, received, spPackets); frame++) {
+            // 살아남은 Client마다 시계를 갱신하고 Poll, 지연 큐 전달, 로그인 타이머를 한 프레임씩 진행한다.
             for (const side of survivors) { const app = side.app; app._gameClock.captureFrame(); await side.poll(); const session = app._campaignWorld.session(); await session.pollLocalConnectionStateAsync(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); }
             await new Promise(resolve => setTimeout(resolve, 10));
         }
@@ -548,8 +567,10 @@ test('세 Client 원격 입장: 실제 호스트 종료 뒤 선출과 새 World�
         }
 
         const active = []; // 종료 전 실제 listener가 점유한 포트가 있는지 확인한다.
+        // 포트마다 TCP 열기를 시험해 점유 여부를 모으고, 열리지 않으면 주소 사용 중(10048) 오류인지 확인한다.
         for (const port of ports) { const result = await probeTcpPort(port); active.push(result); if (!result.open) assert.equal(result.error, 10048); }
         assert.ok(active.some(result => !result.open), JSON.stringify({ ports, active }));
+    // 장면을 만든 역순으로 모두 반납해 소켓이 닫히게 한다.
     } finally { for (const side of scenes.slice().reverse()) await side.finish(); }
     // 모든 실제 Client 반납이 끝난 뒤 같은 OS 포트를 재바인드하여 실제 해제를 확인한다.
     for (const port of ports) assert.deepEqual(await probeTcpPort(port), { open: true, error: 0 }, '반납되지 않은 TCP 포트: ' + port);
@@ -562,6 +583,7 @@ test('저장 없는 시작 질문 읽기는 거절로 끝나고 상태를 되돌
     const s = await scene(t), app = s.app;
     try {
         const file = s.host.savedState.path();
+        // 저장 파일 옆의 LAN 복구 보조 파일들을 지우며, 없어서 나는 오류는 무시한다.
         for (const suffix of ['', '.lan', '.lan.next', '.lan.prev']) try { fs.rmSync(file + suffix); } catch { void 0; }
         const before = app._clientLocal.state().current.slice();
         const out = requestLanBattleReconnect({ app, network: s.network, world: null, savedState: { fileNames: new RawFileName(), device: s.host.savedState }, devices: { closeAll: () => {}, takeServerRun: () => assert.fail('단독 없음 인계') } });
@@ -609,6 +631,7 @@ test('살아 있는 전투는 끊김 없이 인계를 요청하지 않는다', a
         app._state = AppState.MAIN_MENU;
         app._runScriptCommand({ name: 'Connect', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 입력'), app); s.poll();
         acceptPlayerName(app, 'GeneralOwner');
+        // 로비 포트와 다른 게임 포트를 고를 때까지 다시 고른다.
         const lobbyPort = await chooseLobbyPort(); let gamePort; do { gamePort = await chooseLobbyPort(); } while (gamePort === lobbyPort);
         app._gameData.setInt('lanLobbyPort', lobbyPort); app._gameData.setInt('gameServerPort', gamePort); app._clientGameplay.gameServerPort().value = gamePort;
         await s.network.lanLobby().start(true, false); await s.network.lanLobby().start(true, true);
@@ -681,17 +704,20 @@ test('World 없이 인계하면 cold 거절로 끝나고 상태를 되돌린다'
         app._state = AppState.MAIN_MENU;
         app._runScriptCommand({ name: 'Connect', argument: '0' }); app.platform.extensions.invoke('input.frame', () => assert.fail('실제 입력'), app); s.poll();
         acceptPlayerName(app, 'GeneralOwner');
+        // 로비 포트와 다른 게임 포트를 고를 때까지 다시 고른다.
         const lobbyPort = await chooseLobbyPort(); let gamePort; do { gamePort = await chooseLobbyPort(); } while (gamePort === lobbyPort);
         app._gameData.setInt('lanLobbyPort', lobbyPort); app._gameData.setInt('gameServerPort', gamePort); app._clientGameplay.gameServerPort().value = gamePort;
         await s.network.lanLobby().start(true, false); await s.network.lanLobby().start(true, true);
         await untilLobby(async () => { app._gameClock.captureFrame(); await s.network.pollState();await s.network.pumpState(); return s.network.lanLobby().battleRequest(); });
         await s.poll();
         app._gameData.setInt('minBattlePlayers', 1);
+        // 로컬 접속이 준비될 때까지 최대 400번 접속 상태와 타이머를 진행시킨다.
         for (let count = 0; count < 400 && !app._campaignWorld.session().localConnectionReady(); count += 1) { app._gameClock.captureFrame(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); await new Promise(resolve => setTimeout(resolve, 10)); }
         assert.equal(app._campaignWorld.session().localConnectionReady(), true);
         app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('전투 완료 API'), app);
         const file = s.host.savedState.path();
         try { fs.rmSync(file); } catch { void 0; }
+        // 이전 실행에서 남은 복구 기록 파일들을 지운다.
         for (const suffix of ['.lan', '.lan.next', '.lan.prev']) try { fs.rmSync(file + suffix); } catch { void 0; }
         app._clientLocal.reconnectSaveEnd().value = 0;
         app._runCampaignKernelFrame();
@@ -991,10 +1017,12 @@ test('제품 시간 수신: 실제 두 Client의 장기5번과 TCP 표본 응답
     const { host, peer } = await twoBattle(t), samples = peer.app._clientLocal.clockSamples();
     try {
         for (let frame = 0; frame < 400 && samples.received === 0; frame++) { // Ready 뒤 로그인 타이머를 새로 돌리지 않고 실제 Poll·시간 송신/응답만 진행한다.
+            // 표본을 받을 때까지 최대 400프레임 동안 양쪽의 Poll과 내부 큐 전달을 진행한다.
             for (const s of [host, peer]) { s.app._gameClock.captureFrame(); await s.poll(); const session = s.app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); }
             await new Promise(resolve => setTimeout(resolve, 10));
         }
         assert.ok(samples.sent > 0); assert.ok(samples.received > 0); assert.ok(samples.samples.some(bytes => new DataView(bytes.buffer).getFloat64(24, true) !== 0));
+        // 양쪽의 0x5 수신 표에 원본 주소의 스냅숏 수신 함수가 등록됐는지 확인한다.
         for (const s of [host, peer]) { const table = s.app._campaignWorld.session().sharedConnectionTransport().dispatch; assert.equal(table.snapshotReceiver(5).nativeEntry, 0x004c1f60); }
     } finally { await peer.finish(); await host.finish(); }
 });
@@ -1008,6 +1036,7 @@ test('제품 건설 수신: 실제 받침 확정은 고정3fh로 상대에게 �
         const before = received(), original = supports(host); assert.equal(host.app._campaignWorld.session().confirmSupport(100,100), true); // 실제 Session 건설 본문이9개 서버 객체를 확정하고 통지를 송신한다.
         const expected = supports(host); assert.equal(expected.length, original.length + 9);
         for (let frame = 0; frame < 400; frame++) { // 실제 Native Poll·TCP/내부/지연 큐만 진행하며 로그인 Begin은 별도 후속 검사에 남긴다.
+            // 상대가 받침 목록을 모두 받을 때까지 최대 400프레임 동안 양쪽 Poll과 큐를 진행한다.
             for (const s of scenes) { const app = s.app; app._gameClock.captureFrame(); await s.poll(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); }
             if (received() > before && supports(peer).length === expected.length) break;
             await new Promise(resolve => setTimeout(resolve, 10));
@@ -1027,10 +1056,12 @@ test('제품 초기 전투: 안정된 두 Client는 고정3fh와 간헐천·공�
         for (const s of scenes) assert.equal(s.app.platform.extensions.invoke('battle.finishConnection', () => assert.fail('실제 HUD 공개'), s.app), true); // 실제 Ready 뒤의 정상 입력/HUD 수명이다.
         host.app._clientInputQueue.pushCommand(0x020000f5, 0, 0); host.app._runCampaignInputFrame();
         for (let frame = 0; frame < 600; frame++) { // 같은 실제 입력/Begin 뒤 Native Poll·패킷·로그인 타이머와 Gump 기한을 진행한다.
+            // 로그인이 끝나고 패킷과 간헐천이 도착할 때까지 최대 600프레임 동안 양쪽 접속, 타이머, Gump를 진행한다.
             for (const s of scenes) { const app = s.app; app._gameClock.captureFrame(); await s.poll(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); app._clientGump.lifetime().cleanup(); app._clientGump.idle(); }
             if (scenes.every(s => s.app._clientLocal.loginEnd().value === 0) && received() > 0 && geysers() > 0) break;
             await new Promise(resolve => setTimeout(resolve, 10));
         }
+        // 양쪽이 로그인 종료, phase 14, 접속 준비 상태에 도달했는지 확인한다.
         for (const s of scenes) { assert.equal(s.app._clientLocal.loginEnd().value, 0); assert.equal(s.app._clientLocal.state().phase[0], 14); assert.equal(s.app._campaignWorld.session().localConnectionReady(), true); }
         assert.ok(received() > 0); assert.ok(geysers() > 0);
         // 실제 양끝 지연 FIFO가 연속으로 비는 구간까지 정상 프레임을 진행한다.
@@ -1042,7 +1073,9 @@ test('제품 초기 전투: 안정된 두 Client는 고정3fh와 간헐천·공�
             return [peerLink.delayQueue.pending(), hostLink.delayQueue.pending()];
         };
         let emptyFrames = 0, queues = null;
+        // 양쪽 지연 큐가 연속 5프레임 비워질 때까지 최대 400프레임 진행한다.
         for (let frame = 0; frame < 400; frame += 1) {
+            // 두 장면의 Poll, 큐 전달, 로그인 타이머, Gump 정리를 한 프레임씩 진행한다.
             for (const side of scenes) { const app = side.app; app._gameClock.captureFrame(); await side.poll(); const session = app._campaignWorld.session(); session.pollLocalConnectionState(); session.pumpLocalConnection(); session.runConnectionLoginTimer(); app._clientGump.lifetime().cleanup(); app._clientGump.idle(); }
             queues = queueSizes(); emptyFrames = queues?.every(value => value === 0) ? emptyFrames + 1 : 0;
             if (frame >= 20 && emptyFrames >= 5) break;
@@ -1052,6 +1085,7 @@ test('제품 초기 전투: 안정된 두 Client는 고정3fh와 간헐천·공�
         // 서버 SID의 TYPE·소유자·좌표를 같은 물리 비트로 비교하며 로컬 표시 객체는 이 비교에 넣지 않는다.
         const sharedObjects = side => {
             const session = side.app._campaignWorld.session(), first = session.core().pool.layout.serverFirst, result = new Map();
+            // 전체 World 스냅숏에서 서버 대역 SID의 객체만 골라 타입, 소유자, 좌표를 모은다.
             for (const [sid, raw] of allocatedWorldSnapshot(session).rows) {
                 if (sid < first) continue; const view = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
                 result.set(sid, [raw[10], raw[34], view.getUint32(14, true), view.getUint32(18, true)]);

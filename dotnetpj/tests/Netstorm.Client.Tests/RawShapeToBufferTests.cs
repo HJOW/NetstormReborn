@@ -1,13 +1,13 @@
 using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawShapeToBufferTests 형식이 있다.
 namespace Netstorm.Tests;
 
 /// <summary>
 /// 실제 ShapeToBuffer 메모리 캡처(<see cref="RawShapeToBuffer"/>) 계약을 고정한다.
 /// 근거: cpppj/src/client/RawShapeToBuffer.cpp. 합성 SHP·TYPE·raw 슬롯으로 분기를 검증하며,
-/// 실자료(세션 자산) L1 대조는 R4에서 잇는다. (R2d-2, 2026-10-29)
-/// </summary>
+/// 실자료(세션 자산) L1 대조는 포함하지 않는다. (R2d-2, 2026-10-29)</summary>
 public sealed class RawShapeToBufferTests
 {
     /// <summary>장기 토큰의 내용 변경과 현재 배열 교체가 다음 실제 mapped 캡처에 즉시 반영된다.</summary>

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+// 시험 대상인 파일 기반 키-값 저장소이다.
 const { FileKeyValueStore } = createRequire(import.meta.url)('../main/key-value-store.js');
 
 // 이 검사가 독점 생성한 임시 폴더만 정리한다. 재귀 삭제 전 절대 경로가 검사 접두어 안인지 확인한다.

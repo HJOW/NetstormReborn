@@ -5,6 +5,7 @@
 #include <limits>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: AiSearchScene.
 namespace {
 // 같은실제본체/TYPE/spot과명시벽시각/배치효과를준비한다.
 struct AiSearchScene {

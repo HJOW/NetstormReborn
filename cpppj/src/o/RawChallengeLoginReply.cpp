@@ -11,6 +11,7 @@ std::uint32_t Read(std::span<const std::uint8_t> packet,std::size_t at,std::size
     std::uint32_t value{};for (std::size_t byte=0;byte<width;++byte) value|=std::uint32_t(packet[at+byte])<<(8*byte);return value; //낮은BYTE부터 조합한다.
 }
 }
+// 챌린지 로그인 응답을 읽어 Subscriber와 상태를 갱신하고, 버전이 거부되면 상태 12로 바꾼 뒤 바로 실행한다.
 void ReceiveChallengeLoginReply(std::span<const std::uint8_t> packet,LocalMissionStateStorage state,std::uint32_t& subscriber,const ChallengeLoginReplyHooks& h) {
     Need(h.log)("Received ZChalLoginReply, code="+std::to_string(Read(packet,12,1))+"\n");subscriber=Read(packet,8,4);state.current[0x38/4]=Read(packet,12,1);state.current[0]=28;
     if (!Need(h.version)(Read(packet,4,2),Read(packet,6,2))) { state.current[0]=12;state.current[0x38/4]=0; }

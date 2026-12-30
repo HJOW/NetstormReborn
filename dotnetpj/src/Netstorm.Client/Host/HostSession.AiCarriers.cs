@@ -1,5 +1,6 @@
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // AI 운반 행동을 같은 실제 본체/풀/TYPE/현재 전역에 연결한다.
@@ -20,7 +21,7 @@ public sealed partial class HostSession
     /// <remarks>2026-11-25 R4-5b 운반 호출자용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 2964~2968행의 carriers 갈고리 조립과 2939행의 frameHooks다.
     /// 2026-12-10 1.972에서 R6-live4c6 자원 선택 결선으로 비행 조회·포획 등록·수집·재분류를 실제 자원 선택에 연결했다.
     /// 2026-12-10 1.975에서 R6-live4c8 이동 결선으로 경로 조회·귀환·정지를 실제 이동에 연결했다.
-    /// 2026-12-10 1.976에서 R6-live4c9 참여 상태 결선으로 참여 상태를 실제 적 사제 판정에 연결했다. 좌표·대상 이동과 carrierDrop의 실제 하위는 R6에서 잇는다.
+    /// 2026-12-10 1.976에서 R6-live4c9 참여 상태 결선으로 참여 상태를 실제 적 사제 판정에 연결했다.
     /// 2026-12-10 1.979에서 R6-live4c12 이동 결선으로 좌표·대상 이동을 실제 이동에 연결했다.
     /// 2026-12-10 1.981에서 R6-live4c14 목표 조회 결선으로 이동 목표 조회를 실제 경로 TargetA/B에 연결했다.
     /// 2026-12-10 1.992에서 R6-live4c25 하역 요청 결선으로 비서버 포획 하역을 실제 집기 요청에 연결했다.</remarks>
@@ -94,7 +95,7 @@ public sealed partial class HostSession
     /// <summary>현재 owner1..8의 실제 brain에서 운반 행동을 수행한다. brain이 없으면 0이 아닌 거짓이다.</summary>
     /// <param name="owner">운반할 AI 소유자다.</param>
     /// <returns>brain이 있어 행동을 실행하면 참이다.</returns>
-    /// <remarks>근거: cpppj RawCampaignSession.cpp 4930행의 ManageAiCarriers다. 매 프레임 호출은 R4-5e 틱 결선에서 잇는다.</remarks>
+    /// <remarks>근거: cpppj RawCampaignSession.cpp 4930행의 ManageAiCarriers다.</remarks>
     public bool ManageAiCarriers(uint owner)
     {
         if (owner < 1 || owner > 8)

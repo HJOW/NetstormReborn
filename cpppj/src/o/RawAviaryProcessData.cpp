@@ -4,6 +4,7 @@
 #include <stdexcept>
 
 namespace netstorm::o { // 두48BYTE 클래스의 공통 접두만 처리한다.
+// 수신 패킷의 dirty 비트에 따라 아비어리 프로세스 필드를 선택적으로 복사하고 부모 번호 등 수신 값을 돌려준다.
 std::uint32_t ReadAviaryProcessData(std::span<std::uint8_t> fields,std::span<const std::uint8_t> packet) {
     if (packet.size()<9) throw std::out_of_range("아비어리 수신의 실제 접두 물리 범위");
     const auto dirty=packet[8];std::uint32_t parent{};std::size_t offset=9;

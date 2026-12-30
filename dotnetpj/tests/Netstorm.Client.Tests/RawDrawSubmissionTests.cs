@@ -1,15 +1,18 @@
 using Netstorm.Client.Display;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawDrawSubmissionTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 한 유효 dirty 안에서 UI→건설→묶음→객체→미리보기 순차 병합과 kind 0~4 분배를 대조한다.
 // 2026-11-26 1.065에서 R5-2c용으로 추가했다.
 public sealed class RawDrawSubmissionTests
 {
+    /// <summary>64x64 화면과 주어진 플래그로 그리기 수집 요청을 만든다.</summary>
     private static RawDrawCollectionRequest Request(uint flags = 0) => new(
         new(0, 0, 64, 64), new(0, 0, 16, 16), new(0, 0, 32, 32), flags, 70);
 
+    /// <summary>지정 X 좌표, 종류, 토큰을 가진 그리기 항목을 만든다.</summary>
     private static RenderCollectionEntry Entry(float x, byte kind, uint token) => new(x, 1, token, 3, kind, 0);
 
     /// <summary>연결된 수집기를 원문 순서로 병합하고 묶음은 kind 1로 둔다.</summary>

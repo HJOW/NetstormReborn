@@ -1,5 +1,6 @@
 using Netstorm.Client.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FrameInterpolationTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>표시 전용 중간 그림의 색·위치·장면 수명을 검사한다.</summary>

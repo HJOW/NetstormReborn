@@ -6,7 +6,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 KeepIslandDistortion 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Round, Low, High.
 namespace {
 constexpr double kWaveRow=0.35,kWaveSpeed=5; // 줄마다 어긋나는 위상과 초당 위상 변화다.
 constexpr std::uint32_t kTransparent=255; // 변환 그리기가 투명으로 다루는 색 번호다.
@@ -15,6 +17,7 @@ int Round(double value) { return static_cast<int>(std::floor(value+0.5)); } // �
 int Low(double value) { return static_cast<int>(std::floor(value)); } // 왼쪽·위 끝의 화소다.
 int High(double value) { return static_cast<int>(std::ceil(value)); } // 오른쪽·아래 끝의 화소다.
 }
+// 색 번호마다 팔레트 색에 적의 색조를 섞어 가장 가까운 색으로 바꾸는 표를 만든다.
 ColorMap KeepIslandTintMap(std::span<const std::uint32_t,256> logical,const KeepIslandLook& look) {
     ColorMap map{};
     // 색 번호마다 세 성분을 섞어 같은 팔레트에서 다시 찾는다.

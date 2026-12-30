@@ -90,6 +90,7 @@ def main():
     oracle,rows=Oracle(),[];inputs=list(itertools.product(sources(),range(5)))  # 명시입력문자열과Config경계프로필이다.
     for index,(source,profile) in enumerate(inputs):  # 각입력의두정밀도전체출력을비교한다.
         previous=None
+        # 같은 입력을 두 정밀도 제어값으로 실행해 출력을 대조한다.
         for control in CONTROLS:
             try:
                 observed=oracle.run(source,profile,control)

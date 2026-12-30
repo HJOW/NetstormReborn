@@ -304,6 +304,7 @@ test('AI 수집자 생성자: 본체 소유자/PATCH 풀/TYPE 표/난수/현재 
     assert.ok(throws(make(input.memory, {}, input.types, input.random, globals)));
     assert.ok(throws(make(input.memory, input.pool, [], input.random, globals)));
     assert.ok(throws(make(input.memory, input.pool, input.types, {}, globals)));
+    // 필수 전역을 하나씩 빼도 생성이 거부되는지 확인한다.
     for (const name of ['now', 'localOwner']) assert.ok(throws(make(input.memory, input.pool, input.types, input.random, { ...globals, [name]: undefined })));
     assert.equal(input.make().pool, input.pool);
 });

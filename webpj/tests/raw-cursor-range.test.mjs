@@ -42,6 +42,7 @@ const int16 = (value) => (value << 16) >> 16;
 
 // 외부 가상 경계와 TYPE/총 자료만 독립 입력으로 공급하고 생성/이동/이벤트/삭제의 분기는 실제 모듈 몸체가 계산하는 장면이다(cpppj RangeScene). (2026-11-15 WB04-E550)
 class RangeScene {
+    // SID 풀, 해시, 섬 저장소와 모드 상태를 갖춘 섬 검색 장면을 만든다.
     constructor() {
         this.pool = new SidPool(24000, { server: false });
         this.hash = new SquidHash();
@@ -213,6 +214,7 @@ class RangeScene {
     // 원문과 같은 단일/연속 호출을 실행한다.
     run(logic) {
         const input = this.input;
+        // 사정거리 프로세스를 한 프레임 실행하고 삭제 요청과 상태를 기록한다.
         const frame = () => {
             logic.frame(this.fields, () => { this.event('K', [0]); this.killed = true; logic.destroy(this.fields, 1); });
             this.snapshot();
@@ -242,6 +244,7 @@ class RangeScene {
     // 가상 표 토큰을 포함한 전체 102개 raw 슬롯의 결과다.
     rawSnapshot() {
         let result = '';
+        // SID 50..149 와 250·251 의 슬롯 바이트를 16진 문자열로 이어 붙인다.
         for (let sid = 50; sid <= 251; sid += 1) if (sid < 150 || sid >= 250) result += hex(this.pool.slot(sid));
         return result;
     }
@@ -305,6 +308,7 @@ function sceneWith(overrides = {}) {
     const scene = new RangeScene();
     const values = numbers(rows.find((fields) => fields[0] !== 'input58')[0]).slice();
     values[19] = 0;
+    // 기본 입력 중 지정한 색인의 값만 덮어써 장면 조건을 바꾼다.
     for (const [index, value] of Object.entries(overrides)) values[Number(index)] = value >>> 0;
     scene.prepare(values);
     return scene;
@@ -391,11 +395,13 @@ test('RawCursorRange: 생성 계약(대체점·목록 넘침·Attach 쓰기·TYP
     let scene = sceneWith();
     scene.coordinates.invalidPoint = 2.5;
     scene.logic().construct(scene.fields, 250, 0, scene.attach());
+    // 원형 범위 표시 8개가 범위 밖 대체 좌표에 만들어졌는지 확인한다.
     for (let sid = 50; sid < 58; sid += 1) assert.ok(scene.trace.includes(`V:${sid}:${inv}:${inv}:0`), `원형 ${sid}`);
     // 직선(group 1): 네 방향 모두 허용되어 방향당 2개(사거리 10 × 0.2)씩 만든다.
     scene = sceneWith({ 1: 1 });
     scene.coordinates.invalidPoint = 2.5;
     scene.logic().construct(scene.fields, 250, 0, scene.attach());
+    // 직선 범위 표시 8개가 범위 밖 대체 좌표에 만들어졌는지 확인한다.
     for (let sid = 50; sid < 58; sid += 1) assert.ok(scene.trace.includes(`V:${sid}:${inv}:${inv}:0`), `직선 ${sid}`);
     assert.equal(get(scene.fields.bytes, 0x1ac), 8);
     // 가상 위치 효과가 개수를 200 으로 올려도 100칸을 넘기 전에 거부하며 표시 객체는 정확히 100개만 만든다.
@@ -525,12 +531,14 @@ test('RawCursorRange: 직선 프레임의 float 중간 저장 순서·가시 경
     const directions = [[0, -1], [1, 0], [0, 1], [-1, 0]];
     let expected = 'P:250';
     const animations = [];
+    // 네 방향마다 기대 사건 문자열을 직접 계산해 이어 붙인다.
     for (let side = 0; side < 4; side += 1) {
         const originX = f(x + -3 / 16);
         const originY = f(y + 5 / 11);
         const beginX = f(originX - type.hotspotX / 16);
         const beginY = f(originY - type.hotspotY / 11);
         expected += `;F:250:${side * 2};H:100:0:${side}`;
+        // 한 방향의 표시 3칸 중 가시 거리 안인 칸의 기대 사건을 계산한다.
         for (let item = 0; item < 3; item += 1) {
             const product = item * step;
             if (!(product < visible)) continue;
@@ -542,6 +550,7 @@ test('RawCursorRange: 직선 프레임의 float 중간 저장 순서·가시 경
         }
     }
     assert.equal(scene.trace, expected);
+    // 만들어진 표시 객체의 애니메이션 값이 기대값과 같은지 확인한다.
     for (const [sid, animation] of animations) assert.equal(get(scene.raw(sid), 36, 4), animation);
     // 곱이 가시 거리와 정확히 같은 칸은 그려지지 않는다(간격 5, 성장 10 × 0.5초 = 5).
     scene = sceneWith({ 36: 0, 8: 2, 34: floatToBits(10), 39: floatToBits(10) });
@@ -593,12 +602,14 @@ function raysCase(input) {
     const phase = f(grown % step);
     const directions = [[0, -1], [1, 0], [0, 1], [-1, 0]];
     let expected = 'P:250';
+    // 직선 네 방향을 돌며 주어진 입력의 기대 사건 문자열을 만든다.
     for (let side = 0; side < 4; side += 1) {
         const originX = f(p.x + p.offX / p.scaleX);
         const originY = f(p.y + p.offY / p.scaleY);
         const beginX = f(originX - p.hotX / p.scaleX);
         const beginY = f(originY - p.hotY / p.scaleY);
         expected += `;F:250:${side * 2};H:100:0:${side}`;
+        // 한 방향의 칸 수만큼 돌며 가시 거리 안 칸의 기대 사건을 계산한다.
         for (let item = 0; item < p.count; item += 1) {
             const product = item * step;
             if (!(product < visible)) continue;
@@ -624,6 +635,7 @@ test('RawCursorRange: 직선 프레임의 단계별 단정도 저장(간격·위
         { range: 17, count: 5, growth: 13, now: 100, created: 98.541, x: Math.fround(62.5977), y: Math.fround(72.0419), scaleX: 13, scaleY: 17 },
         { range: 10, count: 6, growth: Math.fround(17.2), now: 100, created: 99.226, x: Math.fround(64.8243), y: Math.fround(73.7921), scaleX: 13, scaleY: 13 }
     ];
+    // 여러 사거리·시각·좌표 입력에서 방향별 표시 결과를 기대 문자열과 대조한다.
     for (const input of cases) {
         const { scene, expected } = raysCase(input);
         assert.equal(scene.trace, expected, JSON.stringify(input));
@@ -717,6 +729,7 @@ test('CursorRangeProcess: 실제 Host/Kernel 부착·프레임·통지·종료·
     s.cursor.cursorGump = token;
     process.notify(3, 0, 0);
     assert.equal(get(process.fields.bytes, 0x1b8), 1);
+    // 통지 뒤 최대 6프레임을 진행해 프로세스가 스스로 사라질 때까지 실행한다.
     for (let step = 0; step < 6 && s.kernel.get(token); step += 1) { s.state.now += 0.05; process.runFrame(); }
     assert.deepEqual(kills, [0]);
     assert.equal(s.kernel.get(token), null);

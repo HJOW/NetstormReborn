@@ -13,6 +13,7 @@
 #include <thread>
 #include <vector>
 using namespace netstorm::platform;
+// 이 파일 안에서만 쓰는 도우미다: TempLogs.
 namespace {
 // 검사마다 새 임시 폴더를 만들고 소멸 때 지운다. 로그는 이 폴더 아래 logs에만 쓰인다.
 struct TempLogs {
@@ -146,6 +147,7 @@ TEST_CASE(ErrorLog_ConcurrentRecordsStayWholeLines) {
     std::vector<std::thread> threads;
     // 네 스레드가 각각 100줄을 쓰는 반복이다.
     for (int t = 0; t < 4; ++t) threads.emplace_back([t] { for (int j = 0; j < 100; ++j) ErrorLog::Record(LogLevel::kError, "스레드", "T" + std::to_string(t) + "-" + std::to_string(j) + " 본문끝"); });
+    // 네 로그 스레드가 모두 끝나기를 기다린다.
     for (auto& thread : threads) thread.join();
     const auto text = temp.Read();
     int found = 0;

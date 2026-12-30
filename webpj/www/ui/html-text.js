@@ -13,6 +13,7 @@ const OUTPUT_CAPACITY = 8192;
 
 // 미공급 효과를 건너뛰는 기존 앱 경로의 빈 효과와 빈 문자열 효과다. (2026-11-14 WB04-E460)
 const NO_EFFECT = () => {};
+// 글자 효과가 공급되지 않았을 때 쓰는 빈 문자열 반환 함수다.
 const EMPTY_TEXT = () => '';
 
 // 대화상자에 만들 수 있는 최대 버튼 수이다(원본 +0x20c4 의 20행 표). (2026-10-28 WB03-D)
@@ -75,6 +76,7 @@ export function parseHtml(source, state, globals, hooks = {}, capacity = OUTPUT_
 // 번호는 1부터이며 0 은 링크 아님(닫는 태그)이다. 사용: const links = new LinkTable(); parseHtml(text, state, globals, { link: (s, raw, closing) => links.text(raw, closing) });
 // 원본은 번호로 저장소 바이트 위치를 쓰지만 번호 값 자체에는 의미가 없다. (2026-10-30 WB03-G: 도움말 창 링크용으로 추가)
 export class LinkTable {
+    // 링크 목적지를 담을 빈 표를 만든다.
     constructor() {
         // 등록한 목적지 문자열이다. 번호 n 의 목적지는 destinations[n - 1] 이다.
         this.destinations = [];
@@ -114,6 +116,7 @@ export { htmlPictureText, htmlPictureTextRepaired };
 export function readRawTextToken(source, start, delimiters) {
     const input = source.includes('\0') ? source.slice(0, source.indexOf('\0')) : source;
     let offset = start;
+    // 토큰 앞의 공백과 탭을 건너뛴다.
     while (offset < input.length && (input[offset] === ' ' || input[offset] === '\t')) offset += 1;
     let text = '';
     let quoted = false;
@@ -131,6 +134,7 @@ export function readRawTextToken(source, start, delimiters) {
         offset += 1;
         remaining -= 1;
     }
+    // 토큰 끝의 공백과 탭을 한 글자만 남을 때까지 잘라 낸다.
     while (text.length > 1 && (text.endsWith(' ') || text.endsWith('\t'))) text = text.slice(0, -1);
     return { text, next: offset };
 }
@@ -289,6 +293,7 @@ export function extractDirectives(source, hooks = {}) {
         // 일치 시작부터 다음 LF·`$`·끝 앞까지 지운다(`$` 로 시작하면 그 글자는 건너뛰고 센다).
         const start = match.index;
         let end = start + (text[start] === '$' ? 1 : 0);
+        // 지시문 시작에서 줄바꿈이나 $ 앞까지 진행해 지시문의 끝을 찾는다.
         while (end < text.length && text[end] !== '\n' && text[end] !== '$') end += 1;
         if (end < text.length && text[end] === '\n') end += 1;
         text = text.slice(0, start) + text.slice(end);

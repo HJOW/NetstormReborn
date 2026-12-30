@@ -26,6 +26,7 @@ const SIGNED64_LIMIT = 9223372036854775808;
 
 // 정렬되지 않은 float 4바이트를 읽는다. (2026-11-08 WB04-E54)
 const floatView = new DataView(new ArrayBuffer(4));
+// 좌표처럼 저장된 4바이트를 float 값으로 읽어 돌려준다.
 function readFloat(raw, offset) {
     floatView.setUint32(0, (raw[offset] | (raw[offset + 1] << 8) | (raw[offset + 2] << 16) | (raw[offset + 3] << 24)) >>> 0, true);
     return floatView.getFloat32(0, true);
@@ -56,11 +57,17 @@ function need(hook) {
 // 주문 대상 검색 실행기이다. ranges를 생략한 5인자 생성자는 현재 TYPE의 range를 매번 읽는다.
 // 사용: new RawBombTargets(pool, hash, types, state, hooks) 또는 명시 ranges를 넣는 6인자 형태다. (WB04-E54·E681)
 export class RawBombTargets {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 주변 대상을 검색할 때 쓰는 해시 지도이다.
     #hash;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 주문별 효과 반경을 조회하는 표이다.
     #ranges;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 같은 현재 TYPE 또는 명시 반경 표를 빌리며 훅은 생성 시점의 사본을 쓴다.

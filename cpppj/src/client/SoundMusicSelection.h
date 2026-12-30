@@ -2,6 +2,7 @@
 #pragma once
 #include "client/SoundMusic.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MusicSelectionState, MusicSelection 형식이 있다.
 namespace netstorm::client {
 // 원본 현재 곡 이름의 256바이트 저장 공간이다. strncpy는 첫 255바이트만 쓰고 마지막 바이트를 보존한다.
 class MusicSelectionState {
@@ -28,6 +29,7 @@ public:
     MusicSelection(MusicSelectionState& state,SoundMusic& music,MusicDirectories directories,MusicOpenHooks files,MusicBufferHooks buffers);
     // 저장한 fallback 콜백의 this 주소를 유지하므로 복제/이동하지 않는다.
     MusicSelection(const MusicSelection&)=delete;
+    // fallback 콜백이 this를 참조하므로 복사 대입을 금지한다.
     MusicSelection& operator=(const MusicSelection&)=delete;
     // 전역 음악 옵션으로 선택한다. 원본 공개 래퍼와 demo 재선택이 사용하는 경로다.
     void Select(const char* name);

@@ -31,6 +31,7 @@ test('Session GemReward: 할당/벽시각은 함수 값 사본이고 mismatch는
     const calls = []; const o = scene({ production: { allocationBytes: (raw) => { calls.push(['fill', raw.length]); raw.fill(0x5a); } }, sound: { wallSeconds: () => 123 } }); try { const h = o.gemModules.rewardHooks; o.services.production.allocationBytes = forbidden; o.services.sound.wallSeconds = forbidden; const raw = new Uint8Array(4); h.fill(raw); assert.deepEqual([...raw], [90, 90, 90, 90]); assert.equal(h.deck.wallSeconds(), 123); o.services.player.log = (...args) => calls.push(['log', ...args]); h.deck.mismatch(0xfffffffe, 0xffffffff); assert.deepEqual(calls, [['fill', 4], ['log', 0x1d, 'Deck chance mismatch. -2!=-1\n']]); // 표시 진단 장치가 없으면 진단 지점에서 명시 실패하고, 장치를 연결하면 원문 식·파일·행을 표시한 뒤 정상 복귀한다(E1207).
     assert.throws(() => h.assertion(0xf6), /진단 장치 미연결/);
     const events = []; o.world.storage.bindDisplayDiagnostics({ value: '' }, (...args) => events.push(args));
+    // gem과 deck 진단을 차례로 호출해 문구와 줄 번호를 기록한다.
     h.assertion(0xf6); h.assertion(0x104); h.assertion(0x10a); h.deck.assertion(0xe5); for (let kind = 0; kind < 6; kind += 1) h.deckAssertion(kind);
     const gem = '\\Ns\\O\\Gem.cpp', deck = '\\Ns\\O\\Deck.cpp';
     assert.deepEqual(events, [['0', gem, 0xf6], ['type', gem, 0x104], ['buriedSquid.getType() == buriedType && !buriedSquid.isFree()', gem, 0x10a], ['isOpen()', deck, 0xe5],

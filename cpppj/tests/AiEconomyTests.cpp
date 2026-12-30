@@ -4,6 +4,7 @@
 #include <limits>
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: EconomyInput.
 namespace {
 // 원본 본체와 실제 난수/분산SP를 하나의 검사 장면에 연결한다.
 struct EconomyInput {

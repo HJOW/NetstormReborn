@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawPriestPlacementShape.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawCanonPixelShape 형식이 있다.
 namespace netstorm::o {
 // 사제와 같은 SHP/기준점 자료를 사용하되 타입별 패턴 전체를 지원한다.
 class RawCanonPixelShape {

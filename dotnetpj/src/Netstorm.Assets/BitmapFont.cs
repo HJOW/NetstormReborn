@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 BitmapGlyph, BitmapFont 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>비트맵 글꼴의 글리프 하나: 세 가지 전진 폭과 해독된 모양.</summary>

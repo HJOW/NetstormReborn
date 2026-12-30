@@ -15,7 +15,7 @@ public sealed class AiCommandStateHooks
 }
 
 /// <summary>원문 직접 기록기의 현재 Player/본체와 보존 바이트를 같은 순서로 실행한다.</summary>
-/// <remarks>2026-11-19 0.637에서 R4-5 AI 초기화용으로 추가했다. 근거: cpppj src/o/RawAiCommandState.h/.cpp의 CrankAiMoney·SetAiParameter다. 생성자·초기 갱신·258 완료 판정(R4-5 잔여)과 달리 게임 난수를 소비하지 않는다.</remarks>
+/// <remarks>2026-11-19 0.637에서 R4-5 AI 초기화용으로 추가했다. 근거: cpppj src/o/RawAiCommandState.h/.cpp의 CrankAiMoney·SetAiParameter다. 생성자·초기 갱신·258 완료 판정과 달리 게임 난수를 소비하지 않는다.</remarks>
 public static class RawAiCommandState
 {
     /// <summary>원문 Player 한 기록의 바이트 수다.</summary>

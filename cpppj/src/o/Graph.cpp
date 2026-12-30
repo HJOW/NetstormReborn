@@ -5,7 +5,9 @@
 #include <limits>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 Graph 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Word.
 namespace {
 // 원본 WORD 증가/감소의 low 16비트와 signed 해석을 보존한다.
 std::int16_t Word(std::int32_t value) { return std::bit_cast<std::int16_t>(static_cast<std::uint16_t>(value)); }

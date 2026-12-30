@@ -1,5 +1,6 @@
 using Netstorm.Client.Audio;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 IMissionSoundDevice, IMusicFileStore, IMoviePcmOutput 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>미션 음향이 쓰는 효과음·음악 버퍼 장치의 공통 계약이다.</summary>

@@ -75,6 +75,7 @@ def main():
         cases.append(dict(zip(FIELDS,(4,0,1,0,0,0,1,1,0,0,1,width,height,0,1,0x1FE,4,0,0xFF,0))))
     for index,case in enumerate(cases):  # 모든행은같은보호원문을두정밀도로실행한다.
         previous=None
+        # 두 정밀도로 실행하며 실패하면 사례 번호와 입력을 붙여 다시 던진다.
         for control in CONTROLS:
             try:
                 observed=oracle.run(case,control)

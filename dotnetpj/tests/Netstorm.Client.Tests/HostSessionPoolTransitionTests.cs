@@ -3,11 +3,12 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionPoolTransitionTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 개발 호스트 미션 흐름의 저장소 풀 전환이 덤프를 바꾸지 않는지 검사한다.
 // 실제 자료로 thewarbegins live 장면(지형+요새 객체)을 조립해 풀 바이트를 대조한다.
-// 0.595에서 추가됐다. (R4-1 잔여 중 HostSession 별도 풀 제거)
+// 0.595에서 추가됐다. (R4-1: HostSession 별도 풀 제거)
 public sealed class HostSessionPoolTransitionTests
 {
     /// <summary>실제 자료로 live 장면을 조립한다. 빌린 풀·공장·공간·건물을 쓴다.</summary>
@@ -110,6 +111,7 @@ public sealed class HostSessionPoolTransitionTests
         // 저장소 표의 ZOrder를 전부 올려 생성 바이트가 달라지게 한다.
         var storage = new RawSurfaceStorage(OriginalEdition.Patch1078);
         ClientHostGame.InstallMissionStorageTables(storage, mission.Types, mission.WorldFrames, mission.Shapes);
+        // 저장소의 모든 타입 레코드의 ZOrder를 1씩 바꿔 공급 표가 쓰이는지 구별한다.
         foreach (OriginalTypeRecord record in storage.Types)
         {
             record.ZOrder += 1;

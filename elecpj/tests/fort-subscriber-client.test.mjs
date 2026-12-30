@@ -21,7 +21,9 @@ const { EditorFiles } = createRequire(import.meta.url)('../main/editor-files.js'
 const manifest = JSON.parse(fs.readFileSync(path.join(DATA_ROOT, 'manifest.json'), 'utf8')), files = readDataMap(manifest.files.filter((entry) => entry.bundle === 'menu').map((entry) => entry.path));
 // 원본 BYTE 경로와 실제 섹션의 독립 관측이다.
 const rawName = (value) => Buffer.from(value, 'utf8').toString('latin1');
+// 지정 위치에 DWORD를 리틀 엔디언으로 쓰는 검사 도구이다.
 const put = (bytes, at, value) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).setUint32(at, value, true);
+// 패킷에서 구독자 ID와 이름을 읽어 내는 함수이다.
 function subscriber(bytes) { const length = bytes.readUInt16LE(2), raw = bytes.subarray(4, 2 + length); return { id: raw.readUInt32LE(0), name: raw.subarray(6, 6 + raw.readUInt16LE(4)).toString('latin1') }; }
 
 // 사용 후 자기 임시 leaf만 정리하며 실제 원본/사용자 파일은 수정하지 않는다. Session/World는 생성하지 않는다.

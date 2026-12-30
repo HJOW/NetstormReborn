@@ -3,6 +3,7 @@
 #include "o/RawCarrierContentNotice.h"
 
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: Column, NoticeScene.
 namespace {
 // 원문 고정 입력21열의 의미다.
 enum Column : std::size_t { Saved,Loading,Blocked,Owner,Local,Kind,Flags,Dead,Word20,Reason,X,Y,Allocate,Create,Genus,TypeAt,Effect,Sound,Mutation,CameraX,CameraY };

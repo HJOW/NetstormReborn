@@ -49,6 +49,7 @@ io.copyFileSync = (source, target, ...args) => {
 };
 // 목록 장치와 같은 workspace를 공유하며 enumerate 시간과 호출 횟수만 덧붙인다.
 const roots = { sourceRoot, workRoot: path.join(output, 'UserData/CustomMaps'), metadataRoot: path.join(output, 'UserData/Editor'), protectedRoots: [path.join(root, 'originalCD')] };
+// 열거 실행 기록을 모을 배열과 현재 열어 둔 목록 장치를 담는 변수다.
 let enumerations = [], device;
 // 재시작에서는 새 장치가 같은 durable 장부를 읽도록 기존 장치를 반납한다.
 function open() {
@@ -69,6 +70,7 @@ function list(label) {
 const sourceBefore = snapshot(sourceRoot), report = { sourceRoot, hostRoot, output, platform: process.platform, node: process.version, runs: [] };
 try {
     device = open(); report.runs.push(list('first'));
+    // 첫 목록 직후의 작업 파일 상태와 장부 바이트를 남겨 재진입·재시작 뒤와 비교한다.
     const files = snapshot(roots.workRoot), ledger = ledgerBytes();
     report.runs.push(list('second')); device.dispose(); device = open(); report.runs.push(list('restart'));
     // 완료된 장부는 재진입/재시작 시 복사도 목록 순서 변경도 만들지 않아야 한다.

@@ -4,7 +4,7 @@ using Netstorm.Core.Original;
 
 namespace Netstorm.Tests; // 원본 글리프 사건 전수와 실제 픽셀/현재 문맥을 검사한다.
 
-/// <summary>cpppj/tests/GumpGlyphTests.cpp의 원본 재생과 독립 픽셀 계약이다. Renderer 통합은 R5에서 잇는다.</summary>
+/// <summary>cpppj/tests/GumpGlyphTests.cpp의 원본 재생과 독립 픽셀 계약이다.</summary>
 public sealed class GumpGlyphTests
 {
     /// <summary>판본별256행의 실제 선택 글꼴·BYTE 색·DWORD 좌표·순서/빈 표/폭/가상 위임을 대조한다.</summary>

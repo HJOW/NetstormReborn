@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestRitualActions 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: kRitualFollowEvent, kRitualFollowPayload.
 namespace {
 constexpr std::uint32_t kRitualFollowEvent=0x25c,kLastRitualTableStage=5; // 후속604 사건과 K..P 첫 프레임 표의 마지막 단계다.
 constexpr float kRitualFollowPayload=0.01F; // 원본604 SharedRegular payload의 float 비트3c23d70a다.

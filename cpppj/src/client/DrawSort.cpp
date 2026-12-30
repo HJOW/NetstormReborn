@@ -7,7 +7,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 SortDrawEntries, SortRenderSprites 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Range.
 namespace {
 // 원본은 8항목 이하를 shortsort로 처리하고 큰 쪽 구간을 30칸 스택에 보관한다.
 constexpr std::ptrdiff_t kSmall=8;

@@ -11,6 +11,7 @@ test('TextEntryGump/Console 원본 10.78 2,292행: 13개 진입의 노드 48필�
     const table = fs.readFileSync(new URL('../../cpppj/tests/fixtures/text-entry-gump-x86.tsv', import.meta.url), 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && !line.startsWith('name\t')).map((line) => line.split('\t'));
     assert.equal(table.length, 2292);
     const failures = [];
+    // 관측 표의 모든 행을 장면으로 재생해 원본과 다른 결과를 모은다.
     for (const [index, row] of table.entries()) {
         assert.equal(row.length, ROW_COLUMNS, `행 ${index}`);
         const scene = new EntryScene(row); const args = row[5] === '-' ? [] : row[5].split(':').map(entryNumber); const operation = row[1]; let result = 0;
@@ -56,6 +57,7 @@ test('TextEntryGump handle: Tab/ESC/위/아래 키는 처리하지 않고 반환
     // 본문이 있고(length>0) 읽기 전용이 아닌 handle 행의 입력 열을 틀로 쓴다(관측 열은 쓰지 않는다).
     const template = table.find((row) => row[1] === 'handle' && Number(row[3].split(':')[7]) > 0 && Number(row[2].split(':')[27]) === 0);
     assert.ok(template);
+    // Tab·Esc·방향 코드마다 handle 이 0을 돌려주고 버퍼와 노드를 바꾸지 않는지 확인한다.
     for (const code of [9, 27, 0x260000, 0x280000]) {
         const row = [...template]; row[5] = `${code}:0:0`;
         const scene = new EntryScene(row); const before = scene.bufferFields().join(':'); const nodeBefore = scene.nodeFields().join(':');

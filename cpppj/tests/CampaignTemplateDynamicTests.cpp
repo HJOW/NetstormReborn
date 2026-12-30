@@ -7,6 +7,7 @@
 using namespace netstorm::client;
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: StreamObservation.
 namespace {
 // 기존35개 빈 파일 섹션을 최초 입력으로 만들며 실행 중 Temp를 고정 Terr handle로 대신하지 않는다.
 FortTemplate EmptyFort() { FortTemplate fort;fort.sections.resize(FortTemplate::kSectionCount);return fort; }

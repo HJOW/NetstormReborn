@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 CampaignItem, CampaignPage, CampaignMenu 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>캠페인 선택창 목록의 한 줄.</summary>
@@ -70,6 +71,7 @@ public static partial class CampaignMenu
         // 목록을 만드는 명령($Menu·$Checked)을 스크립트에 적힌 순서대로 줄로 바꾼다.
         foreach (MissionCommand command in prepared.Commands)
         {
+            // 명령의 index번째 인수를 앞뒤 공백 없이 돌려주며, 없으면 빈 문자열이다.
             string Field(int index) => index < command.Fields.Count ? command.Fields[index].Trim() : "";
             if (command.Name.Equals("Menu", StringComparison.OrdinalIgnoreCase))
             {

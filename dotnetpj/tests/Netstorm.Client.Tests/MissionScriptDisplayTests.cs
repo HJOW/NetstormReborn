@@ -2,6 +2,7 @@ using System.Text;
 using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 MissionScriptDisplayTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>

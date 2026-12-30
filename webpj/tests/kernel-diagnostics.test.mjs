@@ -11,14 +11,17 @@ import { BaseProcess, Kernel } from '../www/core/kernel.js';
 
 // 소멸/프레임 호출을 외부에서 기록하는 관찰용 프로세스이다. (2026-11-08 WB04-D5c)
 class Observed extends BaseProcess {
+    // 소멸과 프레임 때 부를 콜백을 받는 관찰용 프로세스를 만든다.
     constructor(destroy = null, frame = null) {
         super();
         this.onDestroy = destroy;
         this.onFrame = frame;
     }
 
+    // 프레임 호출을 외부 콜백에 알린다.
     runFrame() { this.onFrame?.(); }
 
+    // 소멸 호출을 외부 콜백에 알린다.
     destroy() { this.onDestroy?.(); }
 }
 
@@ -37,6 +40,7 @@ const DETAIL = 'Out of processes. A process count trace has been dumped\nto proc
 
 // 빈 슬롯 삭제: 단언은 정확히 한 번, 모드별(정상 복귀/단언 중 슬롯 채움/단언 예외)로 현재 슬롯을 다시 읽는다. 물리 범위 밖은 단언 전에 거부한다.
 test('Kernel 진단: 빈 슬롯 삭제는 단언 뒤 현재 슬롯을 다시 읽는다', () => {
+    // 세 가지 진단 모드마다 빈 슬롯 삭제의 단언과 슬롯 재조회를 확인한다.
     for (const mode of [0, 1, 2]) {
         const kernel = new Kernel(2);
         let assertions = 0;
@@ -67,6 +71,7 @@ test('Kernel 진단: 빈 슬롯 삭제는 단언 뒤 현재 슬롯을 다시 읽
 
 // 소진 등록: 요약(S)→상세(D)→단언(A) 순서와 문구, 진단 중 빈 슬롯이 생겨도 캡처한 슬롯 0 에 등록한다.
 test('Kernel 진단: 소진은 현재 장치를 차례로 부르고 캡처한 슬롯 0 에 등록한다', () => {
+    // 단언 중 빈 슬롯이 생기는 경우와 아닌 경우 모두 캡처한 슬롯 0에 등록되는지 확인한다.
     for (const freeDuringAssertion of [false, true]) {
         let destroyed = 0;
         const kernel = new Kernel(1);
@@ -109,6 +114,7 @@ test('Kernel 진단: 소진은 현재 장치를 차례로 부르고 캡처한 �
 
 // 소진 진단 실패: 요약/상세/단언 중 어디서 던지든 그 앞 효과만 남고 새 프로세스는 슬롯에 기록되지 않는다. 장치가 없으면 첫 장치 위치에서 거부한다.
 test('Kernel 진단: 소진 진단 실패는 선택된 부분 효과만 남긴다', () => {
+    // 요약, 상세, 단언 중 어디서 실패하든 앞선 효과만 남는지 확인한다.
     for (const stop of [0, 1, 2]) {
         let destroyed = 0;
         const kernel = new Kernel(1);

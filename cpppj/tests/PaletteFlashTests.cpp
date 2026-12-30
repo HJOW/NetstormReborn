@@ -13,6 +13,7 @@
 #include <stdexcept>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: ReadDouble, ColorHex, ReadColors 등.
 namespace {
 // fixture의 double 바이트를 little-endian으로 복원한다. NaN/무한대도 원본 저장 값을 유지한다.
 double ReadDouble(const std::string& hex) {

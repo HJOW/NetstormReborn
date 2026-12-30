@@ -11,6 +11,7 @@
 #include <string>
 #include <vector>
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: ObjectsStop, ObjectsDevices.
 namespace {
 constexpr std::uint32_t kObjectsBufferBase=0x12008000U; // 최초x86입력의가상버퍼주소이며호스트포인터로역참조하지않는다.
 // 마지막 빈 칸도 유지하는 독립 fixture의 필드 분리다.

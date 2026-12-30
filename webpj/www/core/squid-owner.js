@@ -7,8 +7,11 @@ import { setCommonSquidOwner } from './raw-common-owner.js';
 
 // 소유자 지정이 읽는 원본 모드 전역이다(10.78 주소): 요새(편집) 00594fb8, 전투 00594fbc(둘 중 하나가 켜져 있어야 작업장 목록을 고침), challenge 00594fc8(켜져 있으면 유효한 소유자 번호가 1~39). (2026-11-08 WB04-E2)
 export class SquidOwnerMode {
+    // 요새(편집) 모드인지 나타낸다.
     fort = false;
+    // 현재 전투 모드인지 나타내는 값이다.
     battle = false;
+    // challenge 모드인지 나타내며 켜지면 소유자 번호가 1~39 까지 유효하다.
     challenge = false;
 }
 

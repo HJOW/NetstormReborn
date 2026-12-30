@@ -28,6 +28,7 @@ function read(raw, offset) {
 // 현재 지정 DWORD 만 바꾸고 인접 필드를 보존한다. (2026-11-09 WB04-E182)
 function write(raw, offset, value) {
     if (offset < 0 || offset > raw.length || raw.length - offset < 4) throw new RangeError('AI 전략 준비 DWORD 쓰기 범위');
+    // value 의 4바이트를 낮은 자리부터 raw 의 offset 위치에 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -40,6 +41,7 @@ function bitsFloat(bits) {
     view.setUint32(0, bits >>> 0, true);
     return view.getFloat32(0, true);
 }
+// float 값의 단정도 비트 패턴을 부호 없는 32비트 정수로 돌려준다.
 function floatBits(value) {
     const view = new DataView(new ArrayBuffer(4));
     view.setFloat32(0, value, true);
@@ -54,16 +56,27 @@ function need(hook, message) {
 
 // AI 전략 준비 처리기이다. 생성은 실제 전략 실행 없이 같은 저장소의 연결만 확인한다. (2026-11-09 WB04-E182)
 export class RawAiStrategySetup {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // AI 를 붙일 플레이어 기록 저장소이다.
     #player;
+    // 첫 전략 준비에서 AI 본체의 준비 단계를 실행하는 협력자이다.
     #preparation;
+    // 다리 경로의 다음 칸과 배치 가능 여부를 찾는 내용물 탐색기이다.
     #finder;
+    // 배치 때 실제 객체를 만드는 생성 협력자이다.
     #create;
+    // 생산 시설 등을 찾을 때 finder 가 공유하는 상태 저장소이다.
     #finderState;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 불길 생성과 갱신에 쓰는 난수기이다.
     #random;
+    // AI 가 동맹 관계를 조회하는 저장소이다.
     #allies;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 같은 PATCH 풀과 Player/동맹 물리 계약을 확인한다. (2026-11-09 WB04-E182)
@@ -75,6 +88,7 @@ export class RawAiStrategySetup {
             throw new TypeError('AI 전략 준비 같은 PATCH/Player9/동맹81/TYPE 계약 누락');
         }
         if (typeof random?.next !== 'function') throw new TypeError('AI 전략 준비 공용 난수 누락');
+        // 전략 준비에 필요한 소유자·지역·신전 생산품 등 전역 조회기를 확인한다.
         for (const name of ['localOwner', 'noRegion', 'templeProduct', 'bridgeType', 'mapLimit', 'now']) {
             if (typeof globals?.[name] !== 'function') throw new TypeError(`AI 전략 준비 현재 전역 조회기 누락: ${name}`);
         }
@@ -103,6 +117,7 @@ export class RawAiStrategySetup {
 
     // 현재 본체 DWORD 를 읽고 선택된 DWORD 만 쓴다. (2026-11-09 WB04-E182)
     #field(token, offset) { return read(this.#body(token), offset); }
+    // AI 본체의 offset 위치 DWORD 하나만 value 로 갱신한다.
     #setField(token, offset, value) { write(this.#body(token), offset, value >>> 0); }
 
     // 축소 이전에 실제 풀 경계를 검사하며 0 도 원본 getter 입력으로 보존한다. (2026-11-09 WB04-E182)

@@ -3,7 +3,7 @@
 //    섬 지도 유무/배열 씨앗 6종/sentinel/초기 지면 완성 조합으로 실제 PE 에서 실행해 결과(반환값·다리 겹침·받침 전용·지면 완성·권한·지면 허용)와 144바이트 지역 배열, 후보 raw 슬롯 전체가 같다.
 //    `originalCD`·`original1037` 행은 다른 판본이라 사용하지 않는다.
 //  - 계약: 무권한 모양에서만 주변 권한 조회, 빈 모양(디코더)이 이전 배열을 유지한 채 최종 경계를 받음, 필수 경계·자료 크기·풀·순회 순서 거부, 0 발자국과 다리 우선 지면 누적, 발자국 13/비유한 좌표/표 밖 타입 거부.
-//  - 이월: C++ 의 실제 받침 decoder/미리보기/finder 연결 시험(`canon_terrain_pattern_preview_finder_and_permission_lifetime`)은 충돌/미리보기/배치 접두 모듈 이식 뒤 그 단위의 통합 시험에서 다룬다.
+//  - 이월: C++ 의 실제 받침 decoder/미리보기/finder 연결 시험(`canon_terrain_pattern_preview_finder_and_permission_lifetime`)은 canon-placement-integration.test.mjs 가 맡는다.
 // 실제 게임·브라우저 실행이 아니다. (2026-11-09 WB04-E148: 일반 배치 지형 이식과 함께 추가)
 import test from 'node:test';
 import assert from 'node:assert/strict';

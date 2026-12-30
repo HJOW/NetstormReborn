@@ -10,6 +10,7 @@
 using namespace netstorm::o;
 using namespace netstorm::client;
 using namespace netstorm::test::construction;
+// 이 파일 안에서만 쓰는 도우미다: LifetimeAssets.
 namespace {
 constexpr std::uint32_t kPlayerNoticeCases=88; // 현재독립원본출력의고유입력수다.
 // 실제현재전역을전체DWORD/WORD목록으로기록한다.

@@ -24,6 +24,7 @@ function read(raw, offset) {
 // 지정 필드만 쓰고 나머지 본체는 유지한다. (2026-11-09 WB04-E175)
 function put(raw, offset, value) {
     if (offset < 0 || offset > raw.length || raw.length - offset < 4) throw new RangeError('AI 배치 DWORD 쓰기 범위');
+    // value 의 4바이트를 낮은 자리부터 raw 의 offset 위치에 차례로 쓴다.
     for (let index = 0; index < 4; index += 1) raw[offset + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -48,11 +49,17 @@ function need(hook, message) {
 
 // AI 배치 실행기이다. 실제 내용물과 본체 지갑만 변경하며 별도 SP 차감이나 임시 전략을 만들지 않는다. (2026-11-09 WB04-E175)
 export class RawAiDeployment {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 배치 때 실제 객체를 만드는 생성 협력자이다.
     #create;
+    // AI 생성자가 읽는 원본 전역 값 조회기이다.
     #globals;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 실제 게임 계산을 시작하지 않고 공유 저장소의 물리 계약만 확인한다. (2026-11-09 WB04-E175)

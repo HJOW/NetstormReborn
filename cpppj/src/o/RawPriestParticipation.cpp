@@ -5,7 +5,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestParticipation 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Cell.
 namespace {
 // 원본 풀 순회에서 사용하는 상태/타입/원소유자와 좌표 필드 위치다.
 constexpr std::size_t kType=10,kStatus=11,kOriginalOwner=12,kX=14,kY=18;

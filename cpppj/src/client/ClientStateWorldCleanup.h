@@ -5,6 +5,7 @@
 
 namespace netstorm::client { // 게임 자식은 내부 실제 owner에 연결하고 외부 UI/미복원 선택 경계만 명시 장치로 받는다.
 class ClientGameplayGlobals; // 같은 Client의 Session 대여와 커서 전역을 State 정리 위치에서 조회한다.
+// State 전체 정리에 필요한 외부 UI와 선택 장치 콜백을 모은 구조체이다.
 struct ClientStateWorldDevices {
     std::function<void()> cancelInitialCursor; //Session 없는 첫 메뉴의 같은 Cursor Cancel/Prepare와 현재 Renderer를 연결한다.
     std::function<void()> killGumps,cleanupGumps,replaceUber; //같은 공통 등록표의 기존 Kill/Cleanup/전체 HUD 공장이다.

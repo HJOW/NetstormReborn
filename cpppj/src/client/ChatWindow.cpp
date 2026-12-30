@@ -8,7 +8,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ChatWindow 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Need, Z, Terminated 등.
 namespace {
 constexpr std::uint32_t kChatVtable=0x504a94,kVisible=1,kCodeMask=0x03ffffff,kCommand=0x02000000,kRelease=0x80000000; // 실제10.78 표/기본 비트다.
 // 도달한 장치를 빈 성공으로 바꾸지 않는다.
@@ -177,6 +179,7 @@ void ChatWindow::HelperMenu(std::uint32_t token) const {
     for (const auto& [label,value]:styles) translatedItem(label,0x542b24,value);sub("Styles");begin(); // 개별 기본 스타일 문자열을 입력에 삽입한다.
     constexpr std::array<std::pair<std::string_view,std::string_view>,20> colors{{{"~kBlack","~k"},{"~xBrown","~x"},{"~qDark Tan","~q"},{"~jLight Tan","~j"},{"~rRed","~r"},{"~gGreen","~g"},{"~uLight Green","~u"},{"~dTeal","~d"},{"~bBlue","~b"},{"~lLight Blue","~l"},{"~mMagenta","~m"},{"~sDark Magenta","~s"},{"~pPink","~p"},{"~yYellow","~y"},{"~iLight Yellow","~i"},{"~oOrange","~o"},{"~aLight Orange","~a"},{"~wWhite","~w"},{"~tSilver","~t"},{"~nReset Color","~n"}}}; // 실제20개 미리 정의된 색 문자열이다.
     for (const auto& [label,value]:colors) translatedItem(label,0x542b24,value);sub("Prefabricated Colors");begin(); // 임의 RGB 팔레트 이름으로 재계산하지 않는다.
+    // .front, .back, .format 서식 태그 세 개를 메뉴 항목으로 차례로 추가한다.
     for (const auto value:{".front",".back",".format"}) translatedItem(value,0x542b24,value);sub("Commands");sub("Insert");translatedItem("Copy",0x542b24,"copy");translatedItem("Paste",0x542b24,"paste");Need(hooks_.menuFinalize)();Need(hooks_.menuOpen)(Global(0x5cae94),Global(0x5cae98),Global(0x563e38));
 }
 }

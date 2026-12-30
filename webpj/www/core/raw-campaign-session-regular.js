@@ -43,6 +43,7 @@ export class RawCampaignSessionRegular {
             throw new Error('다른 사제 고유 정기 사건');
         };
         this.playerHooks = hooks.playerRegular; this.priestHooks = hooks.priestRegular;
+        // 객체의 정기 사건을 제단·플레이어 등 담당 Regular 처리기에 나눠 보낸다.
         const inner = (sid, event, count, payload) => {
             this.#live();
             if (o.daisRegular && o.daisRegular.handles(sid)) { o.runtimeModules.prepareRitual(); return o.daisRegular.handle(sid, event, count, payload); }
@@ -79,6 +80,7 @@ export class RawCampaignSessionRegular {
         this.decorationHooks = decoration;
         const refresh = (sid) => c.display.update(c.pool.slot(sid), 0); // 힐/그라비티의 같은 현재 표시 갱신이다.
         const destroy = (sid, flags) => { o.world.destroy(sid, flags); }; // 특수 주문도 현재 World에서 삭제한다.
+        // 가상 표를 보고 특수 주문 등의 정기 사건을 실행하는 외곽 분배 함수이다.
         const regular = (sid, event, count, payload) => {
             this.#live();
             try {
@@ -91,7 +93,7 @@ export class RawCampaignSessionRegular {
                 if (o.devastationRegular && connectedCampaignBombTable(table(c.pool.slot(sid)))) { o.runtimeModules.prepareDevastation(); return o.devastationRegular.handle(sid, event, count, payload); }
                 return actual(sid, event, count, payload);
             } catch (error) {
-                // CP1377의 현재 객체/프레임 문맥을 추가 기록하고 기존 stderr 대응 행과 원래 예외도 보존한다.
+                // 현재 객체/프레임 문맥을 추가 기록하고 기존 stderr 대응 행과 원래 예외도 보존한다. (CP1377)
                 logRegularFailure(c.pool, sid, event, count, payload);
                 // C++ fprintf처럼 로그 장치 자체의 실패가 원래 게임 예외를 덮지 못한다.
                 try { const type = sid >= 0 && sid < c.pool.capacity ? c.pool.slot(sid)[10] : 0xffff; console.error('실제 Regular 실패 SID' + (sid >>> 0) + ' TYPE' + type + ' event' + (event >>> 0) + ' count' + (count >>> 0) + ' payload' + floatBits(payload).toString(16).padStart(8, '0')); } catch { /* 로그 장치 오류는 원래 게임 예외보다 우선하지 않는다. */ }

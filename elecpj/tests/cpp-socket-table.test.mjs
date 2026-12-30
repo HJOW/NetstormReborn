@@ -7,7 +7,7 @@ import {gunzipSync} from 'node:zlib';
 import {readCppLanSocketInput} from '../tools/cpp-lan-socket-input.mjs';
 import {parseCppSocketTable} from '../tools/cpp-socket-table.mjs';
 
-// E2199와 구분한 새 실제 세 창 자료만 읽는다. 게임/소켓/시계는 실행하지 않는다.
+// 새 실제 세 창 자료만 읽는다(E2199 자료와 구분한다). 게임/소켓/시계는 실행하지 않는다.
 const folder=fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-e2226/',import.meta.url)),input=readCppLanSocketInput(folder);
 // 변형 거부 검사의 바탕도 같은 원시 파일이며 fixture 자체는 수정하지 않는다.
 const peerText=gunzipSync(fs.readFileSync(new URL('./fixtures/cpp-lan-socket-input-e2226/peer.sockets.tsv.gz',import.meta.url))).toString('utf8');

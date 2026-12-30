@@ -50,6 +50,7 @@ test('스커미시 Players 하위 메뉴: 채팅·정보 항목 없이 Find Prie
   // Players(네 번째) 메뉴의 행 목록이다. 행마다 그 Player 의 하위 메뉴(원본 Player 메뉴)가 열린다.
   const token = await ensureBar(page); const players = await clickRow(page, token, 3); expect(players, 'Players 하위 메뉴').toBeTruthy();
   const rows = await labelsOf(page, players); expect(rows).toEqual(['You', 'Computer #1', 'Computer #2', 'Computer #3']);
+  // Player 행마다 하위 메뉴를 열어 명령 구성을 확인한다.
   for (let index = 0; index < rows.length; index += 1) {
     const bar = await ensureBar(page); const list = await clickRow(page, bar, 3), child = await clickRow(page, list, index); expect(child, `${rows[index]} 하위 메뉴`).toBeTruthy();
     const items = await itemsOf(page, child), commands = items.map((item) => item.command);

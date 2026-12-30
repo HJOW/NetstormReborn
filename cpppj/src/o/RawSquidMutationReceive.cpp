@@ -19,6 +19,7 @@ std::uint32_t RemoteDeletionCount(std::span<const std::uint8_t> packet) {
     return std::uint32_t(packet[4])|(std::uint32_t(packet[5])<<8)|(std::uint32_t(packet[6])<<16)|(std::uint32_t(packet[7])<<24);
 }
 }
+// 내용물 객체 수신 패킷으로 객체를 만들어 필드를 채우고 부모에 부착한다.
 void ReceiveContentSquid(SidPool& pool,std::span<const std::uint8_t> packet,const SquidMutationHooks& hooks) {
     if (pool.Edition()!=OriginalEdition::Patch1078 || packet.size()<18) throw std::invalid_argument("내용물 수신의 PATCH18BYTE 계약");const Sid incoming{MutationWord(packet,4)};const auto old=pool.Slot(incoming)[11];
     const auto object=NeedMutation(hooks.take)(NeedMutation(hooks.contentType)(),incoming);NeedMutation(hooks.word)(object,MutationWord(packet,6));
@@ -27,6 +28,7 @@ void ReceiveContentSquid(SidPool& pool,std::span<const std::uint8_t> packet,cons
     if ((received&0x10U) || (old&1U)) { flags=NeedMutation(hooks.firstPop)(object)|8U;raw[11]&=0xefU; }
     NeedMutation(hooks.attach)(object,Sid{MutationWord(packet,14)},flags);
 }
+// 삭제 통지 패킷을 받아 객체 이름을 기록하고 삭제를 처리한다.
 void ReceiveDeletedSquid(const SidPool& pool,std::span<const std::uint8_t> packet,const SquidMutationHooks& hooks) {
     if (pool.Edition()!=OriginalEdition::Patch1078 || packet.size()<8) throw std::invalid_argument("삭제 수신의 PATCH8BYTE 계약");const Sid object{MutationWord(packet,4)};const auto raw=pool.Slot(object);
     if (NeedMutation(hooks.boss)()) NeedMutation(hooks.assertion)("!boss",".\\Clientboard.cpp",0x260);

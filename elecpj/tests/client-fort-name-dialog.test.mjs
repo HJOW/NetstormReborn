@@ -31,6 +31,7 @@ function draw(s) {
     setGumpDrawClip(state, { left: 0, top: 0, right: width, bottom: height });
     // 숨긴 스크롤바의 자식은 자체 visible이어도 제출하지 않는다. 같은 실제 부모 체인의 표시 수명을 읽는다.
     const visible = (token) => {
+        // 노드와 모든 부모가 보이고 삭제 예약이 없는지 확인한다.
         for (let current = token; current; current = s.root.node(current).parent) if (!(s.root.node(current).flags & 1) || (s.root.node(current).flags & 0x10000)) return false;
         return true;
     };

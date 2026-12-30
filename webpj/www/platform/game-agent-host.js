@@ -8,6 +8,7 @@ const BUTTONS=Object.freeze({left:{button:0,mask:1},middle:{button:1,mask:4},rig
 const KEY_CODES=Object.freeze({Shift:'ShiftLeft',Control:'ControlLeft',Alt:'AltLeft',' ':'Space'});
 // 선택 보조 키는 모두 불리언으로 검증하고 DOM 이름으로 바꾼다.
 function modifiers(input){
+ // shift·control·alt 값이 있으면 모두 불리언인지 확인한다.
  for(const key of ['shift','control','alt'])if(input[key]!==undefined&&typeof input[key]!=='boolean')throw new TypeError('보조 키 값은 불리언이어야 합니다.');
  return{shiftKey:Boolean(input.shift),ctrlKey:Boolean(input.control),altKey:Boolean(input.alt)};
 }

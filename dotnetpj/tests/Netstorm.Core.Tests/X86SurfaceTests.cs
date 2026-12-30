@@ -2,6 +2,7 @@ using Netstorm.Assets;
 using Netstorm.Core.Bridges;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 X86SurfaceTests, Scene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -76,6 +77,7 @@ public sealed class X86SurfaceTests
                 {
                     continue;
                 }
+                // 열의 ';' 구분 항목을 좌표와 값으로 나눠 해당 월드 칸에 반영한다.
                 foreach (string entry in row[column].Split(';'))
                 {
                     int[] f = entry.Split(',').Select(X86Fixture.Int).ToArray();
@@ -237,6 +239,7 @@ public sealed class X86SurfaceTests
         Assert.ThrowsAny<ArgumentException>(() => BridgeSurfaceRules.Connects(plain, TypeFlagBits.Bridge, plain, TypeFlagBits.Bridge, 8));
         // 첫 글자가 그 방향으로 닫혀 있으면 원문처럼 두 번째 글자를 읽지 않는다. 열려 있을 때만 빈 글자를 거부한다. (2.294)
         var missing = new FrameCode('\0', '\0', 1, FrameCodeFlags.None);
+        // 두 연결 글자가 같은 다리 프레임 코드를 만드는 지역 함수이다.
         static FrameCode Both(char letter) => new(letter, letter, 1, FrameCodeFlags.None);
         // 방향 0(북)에서 어떤 상대 글자와도 이어지지 않는 첫 글자와, 이어지는 상대가 있는 첫 글자를 고른다.
         bool Opens(char letter) => Enumerable.Range('A', 16).Any(second => BridgeSurfaceRules.Connects(Both(letter), TypeFlagBits.Bridge, Both((char)second), TypeFlagBits.Bridge, 0));

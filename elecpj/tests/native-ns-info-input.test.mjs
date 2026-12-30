@@ -21,6 +21,7 @@ function observe(mode,event,second){
 test('독립 C++ NSInfo 루트 입력 열세 사례의 호출과 패킷이 같다',()=>{
  const bytes=fs.readFileSync(new URL('./fixtures/ns-info-input-cpp-20261216.tsv',import.meta.url)),meta=JSON.parse(fs.readFileSync(new URL('./fixtures/ns-info-input-cpp-20261216.tsv.json',import.meta.url),'utf8'));
  assert.equal(createHash('sha256').update(bytes).digest('hex'),meta.sha256);const lines=bytes.toString('utf8').trim().split(/\r?\n/u);assert.equal(lines.length,meta.observations);assert.equal(lines.length,13);
+ // 관측 행마다 같은 입력으로 다시 실행해 여섯 열의 호출 순서와 패킷 바이트를 비교한다.
  for(const line of lines){const columns=line.split('\t');assert.equal(columns.length,6);assert.deepEqual(observe(columns[0],Number(columns[1]),Number(columns[2])),columns);}
 });
 

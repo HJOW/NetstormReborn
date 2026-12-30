@@ -30,6 +30,7 @@ test('캠페인 31개 미션을 미션마다 길게 진행해도 오류가 없�
   const errors = []; page.on('pageerror', (error) => errors.push(error.stack ?? error.message)); page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.addInitScript((names) => {
     localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0, autoDemo: 0 } }));
+    // 모든 미션 이름을 완료 상태로 기록해 잠금을 푼다.
     const done = {}; for (const name of names) done[`Done${name}`] = '1'; localStorage.setItem('netstorm.progress', JSON.stringify({ version: 1, values: done }));
   }, MISSIONS);
   await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/?aspect=4:3');
@@ -38,12 +39,14 @@ test('캠페인 31개 미션을 미션마다 길게 진행해도 오류가 없�
   // 게임 시계 정지·재개 호출을 호출 위치와 함께 기록한다. 시계가 멈춘 채 다음 미션이 시작되는 누수를 찾는 용도이다. (2026-11-21 WB04-E1132)
   await page.evaluate(() => {
     const clock = window.netstorm._gameClock; window.__pauseLog = []; window.__currentMission = '';
+    // 게임 시계의 일시정지 함수를 감싸 호출을 기록한다.
     for (const name of ['pushGamePause', 'popGamePause']) {
       const original = clock[name].bind(clock);
       clock[name] = () => { window.__pauseLog.push({ name, mission: window.__currentMission, game: clock.gameSeconds(), stack: new Error().stack.split('\n').slice(2, 6).map((line) => line.trim().replace(/\(.*\//, '(')).join(' < ') }); return original(); };
     }
   });
   const ran = [];
+  // 캠페인 묶음마다 미션 목록을 열어 소속 미션을 차례로 검사한다.
   for (const [group, count] of GROUPS) {
     await page.evaluate(() => window.netstorm._leaveCampaignMission()); await page.waitForTimeout(300);
     await clickLabel(page, 'Campaign'); await clickLabel(page, group);
@@ -61,6 +64,7 @@ test('캠페인 31개 미션을 미션마다 길게 진행해도 오류가 없�
       expect(await page.evaluate(() => ({ script: window.netstorm._clientGuide.current()?.script?.name?.toLowerCase(), demo: window.netstorm._clientGuide.current()?.runtime.gate.demo })), mission.name).toEqual({ script: mission.name.toLowerCase(), demo: 0 });
       // 진행하는 동안 1초마다 안내·쪽지 창이 떠 있으면 마지막 단추로 닫는다(시계를 멈추는 창이 뜨는 미션이 있다).
       const before = await page.evaluate(() => window.netstorm._gameClock.gameSeconds());
+      // 정해진 초 동안 1초마다 확인해 떠 있는 안내 창을 닫는다.
       for (let tick = 0; tick < SECONDS; tick += 1) {
         await page.waitForTimeout(1000);
         const label = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons?.at(-1)?.label ?? null);

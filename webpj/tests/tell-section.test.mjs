@@ -19,12 +19,14 @@ const currentName = (state) => { const end = state.current.indexOf(0); return Bu
 // 전체 256BYTE 의 순서를 기록하는 독립 FNV-1a 32비트 지문이다(원문 투영과 같은 계산).
 function fingerprint(state) {
     let value = 2166136261;
+    // 현재 이름 바이트를 FNV-1a 방식으로 해시한다.
     for (const byte of state.current) value = Math.imul(value ^ byte, 16777619) >>> 0;
     return value.toString(16).padStart(8, '0');
 }
 
 // 원문 관측과 같은 입력/하위 장치만 준비한다: 현재 상태와 선택 장치의 존재 여부(mask)만 입력하고 호출 기록을 남긴다.
 class SelectionScene {
+    // Tell 섹션 상태·선택 mask·가용 여부·호출 기록을 담는다.
     state = createTellSectionState(); mask = 0; available = false; trace = [];
     // 선택된 실제 하위 효과의 순서를 기록한다.
     event(text) { this.trace.push(text); }
@@ -33,8 +35,10 @@ class SelectionScene {
     // 같은 원문 입력과 현재 256BYTE 로 공개 제품 함수를 실행해 독립 투영 문자열을 돌려준다.
     run(target, prior, flags) {
         this.mask = flags; this.available = (flags & 4) !== 0; this.trace = [];
+        // 이름 영역을 0x5A 로 채운 뒤 이전 이름과 NUL 을 써넣는다.
         this.state.current.fill(0x5a); for (let index = 0; index < prior.length; index += 1) this.state.current[index] = prior.charCodeAt(index); this.state.current[prior.length] = 0;
         const hooks = {
+            // prior 호출을 기록하고 mask 64 이면 가용 여부와 현재 이름을 바꾼다.
             prior: (name) => { this.event(`P,${hex(name)}`); if (this.mask & 64) { this.available = !this.available; for (const [index, character] of [...'changed'].entries()) this.state.current[index] = character.charCodeAt(0); this.state.current[7] = 0; } },
             named: (prefix, section) => { this.event(`N,${hex(prefix)},${hex(section)}`); return this.body((this.mask & 3) === 3, 'named'); },
             mission: (name) => { if (!this.available) return null; this.event(`M,${hex(name)}`); return this.body((this.mask & 8) !== 0, 'mission'); },
@@ -148,6 +152,7 @@ test('TellSection 설정 경계: 이름/이전 이름은 Windows-1252 BYTE 로 �
 });
 
 test('TellSection 전체 공장: 지역 param 은 조회와 공장 동안 등록되고 mode/폭높이 0 과 serial DWORD 를 전달한다', () => {
+    // mode 값마다 지역 param 등록과 전달 인자를 확인한다.
     for (const mode of [0, 1, 0xffffffff]) {
         const data = openConfig('missionSpec=d/{local.1}.english\nwidth=800\n'); const outer = new Config(data.registry, 'param'); outer.assign('1=outer\n');
         const book = new Config(data.registry, 'book'); book.assign('[entry]\n{param.1}\n[END]\n'); const objects = data.registry.objects.length; const state = createTellSectionState(); const calls = [];

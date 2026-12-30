@@ -86,7 +86,9 @@ export class ConstructionNoticeState {
 
 // 비정렬 단정도 float 를 읽는다. (2026-11-08 WB04-E134)
 const view = new DataView(new ArrayBuffer(4));
+// 정렬되지 않은 4바이트를 float 좌표로 읽으며 NaN 비트를 보존한다.
 function coordinate(raw, offset) {
+    // 좌표의 4바이트를 임시 DataView 로 하나씩 옮긴다.
     for (let index = 0; index < 4; index += 1) view.setUint8(index, raw[offset + index]);
     return view.getFloat32(0, true);
 }
@@ -101,15 +103,20 @@ function snap(value) {
 // 건설 배치 통지 처리기이다. pool(10.78 SidPool)·types(현재 타입 표 188칸)·state·hooks 는 이 객체보다 오래 살아야 하며 복사하지 않는다. 필수 효과가 하나라도 없으면 첫 효과 전에 거부한다.
 // 사용: const notice = new RawConstructionNotice(pool, types, state, hooks); notice.handle(값형 통지) 또는 notice.actualHandle(패킷 바이트). (2026-11-08 WB04-E134)
 export class RawConstructionNotice {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // Graph 번호별 사용 여부와 표면 수를 담는 상태 저장소이다.
     #state;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 판본·타입 표 크기·필수 하위 효과를 확인한다. (2026-11-08 WB04-E134)
     constructor(pool, types, state, hooks) {
         if (pool?.edition !== 'patch1078') throw new TypeError('건설 배치 통지는 10.78 SidPool 만 받습니다.');
         if (!Array.isArray(types) || types.length !== TYPE_COUNT || !state) throw new TypeError('건설 배치 통지의 효과 연결 오류');
+        // 건설 배치 통지에 필요한 훅이 모두 연결되었는지 확인한다.
         for (const name of HOOK_NAMES) {
             if (typeof hooks?.[name] !== 'function') throw new TypeError('건설 배치 통지의 효과 연결 오류');
         }

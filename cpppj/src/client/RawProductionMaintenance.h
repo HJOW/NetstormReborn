@@ -5,6 +5,7 @@
 #include <vector>
 #include <optional>
 #include <string_view>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 ProductionMaintenanceGlobals, ProductionMaintenancePanel, ProductionMaintenanceReads 등 형식이 있다.
 namespace netstorm::client {
 // 원본 전역의 수명은 개별 CombatGump와 미션보다 길다.
 struct ProductionMaintenanceGlobals {

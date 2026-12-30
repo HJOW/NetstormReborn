@@ -3,6 +3,7 @@
 #include "client/KnowledgeSort.h"
 #include "client/MenuGump.h"
 #include <variant>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 KnowledgeMenuKind, KnowledgeMenuState, KnowledgeMenuHooks 형식이 있다.
 namespace netstorm::client {
 inline constexpr std::uint32_t kShowTechnologyCommand=0x020000a0U; // 보호00542974의 실제 스크립트/사제/F6 명령이다.
 inline constexpr std::uint32_t kShowTecSideMenuCommand=0x02000132U,kShowTecMenu2Command=0x02000133U; //00542b84/88의 원문 Storm/World선택·World카드 명령이다.

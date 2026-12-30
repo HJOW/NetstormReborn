@@ -5,6 +5,7 @@
 #include "o/CanonDecoder.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawIslandBuilderState, RawIslandBuilderAssertion, RawIslandBuilder 형식이 있다.
 namespace netstorm::o {
 // 실제 builder의 현재 청크 bounds와 원래 배치 소유자 필드다.
 struct RawIslandBuilderState {
@@ -44,6 +45,7 @@ private:
     ChunkEntry& ChunkAt(std::int32_t x,std::int32_t y) const;
     // target_/world_: 원본 this+0의 배치 지도와 실제 world 전역 지도다.
     ChunkMap& target_;
+    // 실제 월드 전역 청크 지도를 읽기 전용으로 참조한다.
     const ChunkMap& world_;
     // islands_: count/Exists/current owner/원래 owner/Bounds를 실제3204BYTE에 기록한다.
     RawIslandRuntime& islands_;

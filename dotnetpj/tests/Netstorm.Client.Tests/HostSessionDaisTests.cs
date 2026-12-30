@@ -4,6 +4,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSessionDaisTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // Dais 정기 세션 분배를 검사하는 클래스다. 2026-11-23 0.895에서 R4-4 Dais 정기용으로 추가했다.
@@ -732,7 +733,7 @@ public sealed class HostSessionDaisTests
     /// <remarks>2026-12-13 2.022에서 R4-4남음2 Dais 제단 합성용으로 추가하고 2.027에서 Unpop 표시 검증, 2.029에서 사제 Pop 분배까지 이었다.
     /// 근거: cpppj src/client/RawCampaignRitual.inc 20~30행의 temple 0단계 의식 조립이다.
     /// 사제 후처리 몸체(접두·Carrier·상태·후반)의 실제 분배로 이어짐을 고정한다.
-    /// 낙하·보호막 실제 종단은 사제 사슬(남음1 사제 월드) 뒤에 잇는다. 2026-12-13 2.041에서 Dais 후반 낙하를 같은 사제 월드에 이어 낙하 관문이 사제 월드 관문으로 이동했다.</remarks>
+    /// 2026-12-13 2.041에서 Dais 후반 낙하를 같은 사제 월드에 이어 낙하 관문이 사제 월드 관문으로 이동했다.</remarks>
     [Fact]
     public void TempleRitualModeZeroReachesPriestFallGate()
     {
@@ -769,7 +770,7 @@ public sealed class HostSessionDaisTests
     /// <summary>Dais Damageable 피해 사건은 지면 충돌 본체를 거쳐 피해 분배 본체에서 멈춘다.</summary>
     /// <remarks>2026-12-13 2.025에서 R4-4 잔여 연결 Dais Damageable 결선용으로 추가하고 2.034에서 지면 충돌 본체 결선으로, 2.037에서 HP 분배 결선으로 전진했다.
     /// 근거: cpppj src/client/RawCampaignRitual.inc 116행의 dais damageable 조립과 RawCampaignSession.cpp 1557행·1558~31행의 지면·HP 조립이다.
-    /// 피해 연쇄가 지면 충돌 본체와 HP 분배 갈고리를 지나 실제 피해 분배 본체 관문에 도달함을 고정한다. 분배 본체 설치는 적재 장면(건설·피해 사슬)에서 잇는다.</remarks>
+    /// 피해 연쇄가 지면 충돌 본체와 HP 분배 갈고리를 지나 실제 피해 분배 본체 관문에 도달함을 고정한다.</remarks>
     [Fact]
     public void DaisDamageableDamageEventNeedsDamageBindings()
     {
@@ -799,7 +800,7 @@ public sealed class HostSessionDaisTests
     /// <summary>Dais Damageable 건설 사건은 abstract 표시가 있으면 건설 진행 본체에서 멈춘다.</summary>
     /// <remarks>2026-12-13 2.038에서 R4-4 잔여 연결 Dais 자산 부착 조회·건설 시작 결선용으로 추가했다.
     /// 근거: cpppj src/client/RawCampaignAssetBindings.cpp 169행의 findAttached 조립과 RawCampaignSession.cpp 33~35행의 startConstruction 조립이다.
-    /// 부착 조회(내용물 종속 사슬)가 비어 건설 시작까지 이어지고 진행 본체 관문에서 멈춤을 고정한다. 진행 본체 설치는 적재 장면에서 잇는다.</remarks>
+    /// 부착 조회(내용물 종속 사슬)가 비어 건설 시작까지 이어지고 진행 본체 관문에서 멈춤을 고정한다.</remarks>
     [Fact]
     public void DaisDamageableConstructionEventNeedsConstructionProgress()
     {
@@ -899,6 +900,7 @@ public sealed class HostSessionDaisTests
     public void DaisPriestExistsUsesMissionDead()
     {
         HostSession session = BuildSurfaceSession();
+        // 플레이어 번호 0~8 모두 처음에는 사제가 죽은 상태로 판정되는지 확인한다.
         for (uint owner = 0; owner <= 8; owner++)
         {
             Assert.True(session.MissionPriestDead(owner));
@@ -911,7 +913,7 @@ public sealed class HostSessionDaisTests
     /// <summary>룬 후처리는 같은 owner Dais를 찾으면 건설 진행 본체에서 멈춘다.</summary>
     /// <remarks>2026-12-13 2.039에서 R4-4 잔여 연결 룬 건설 시작 결선용으로 추가했다.
     /// 근거: cpppj src/client/RawCampaignRitual.inc 93행의 rune startConstruction 조립이다.
-    /// flags 2의 룬 후처리 가상 분배가 소유 Dais 조회·건설 시간(제단 없어 10초)을 거쳐 진행 본체 관문에서 멈춤을 고정한다. 진행 본체 설치는 적재 장면에서 잇는다.
+    /// flags 2의 룬 후처리 가상 분배가 소유 Dais 조회·건설 시간(제단 없어 10초)을 거쳐 진행 본체 관문에서 멈춤을 고정한다.
     /// Dais는 후처리 분배 대상이 아니라 Pop으로 등록할 수 없으므로, 찾기가 읽는 공간 해시에만 RawSquidPopParent.Run의 버킷 연결과 같은 방식으로 직접 등록한다.</remarks>
     [Fact]
     public void DaisRunePostPopNeedsConstructionProgress()

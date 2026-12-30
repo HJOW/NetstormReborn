@@ -1,5 +1,6 @@
 using Netstorm.Client.Host;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FidelityFxUpscalerTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>FSR 3.1을 쓸 크기인지와 화면마다 옮길 표본 위치를 확인한다. 실제 확대는 창에서 확인한다.</summary>

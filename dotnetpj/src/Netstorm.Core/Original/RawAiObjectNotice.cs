@@ -1,6 +1,7 @@
 // 원본004166e0/00414de0의 같은 Player→AI 생성·삭제 목록 갱신이다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiObjectLogKind, AiObjectLog, AiObjectNoticeHooks 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 생성·삭제 통지 모듈을 담는 네임스페이스다. 2026-11-19 0.648에서 R4-5 AI 통지용으로 추가했다.

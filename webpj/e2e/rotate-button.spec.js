@@ -24,6 +24,7 @@ async function startTutorial(page) {
   await tapLabel(page, first);
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 50000 });
   await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog), null, { timeout: 15000 });
+  // 떠 있는 안내 창의 마지막 단추를 탭해 차례로 닫는다.
   for (let index = 0; index < 8; index += 1) {
     const label = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons.at(-1)?.label ?? null);
     if (label === null) break; await tapLabel(page, label);
@@ -75,10 +76,13 @@ test('회전한 다리를 탭으로 배치하면 버튼이 사라진다', async 
   await takeBridge(page);
   // 놓을 수 있는 화면 위치를 커서의 같은 판정으로 페이지 안에서 찾는다. 회전 방향마다 맞는 곳이 달라 최대 네 방향을 시도한다.
   let spot = null;
+  // 자리를 찾을 때까지 다리를 최대 네 방향 돌려 가며 시도한다.
   for (let turn = 0; turn < 4 && !spot; turn += 1) {
     spot = await page.evaluate(() => {
       const app = window.netstorm, session = app._campaignWorld.session(), rect = app.canvas.getBoundingClientRect();
+      // 화면 세로 위치를 8픽셀 간격으로 훑는다.
       for (let y = 40; y < app._layout.logicalHeight - 100; y += 8) {
+        // 같은 행을 가로로 훑어 배치 가능한 첫 위치를 찾는다.
         for (let x = 110; x < app._layout.logicalWidth - 100; x += 8) {
           session.cursor().update(x, y);
           if (session.cursorDropSettings().legal) return { sx: x, sy: y, x: rect.left + x * rect.width / app._layout.logicalWidth, y: rect.top + y * rect.height / app._layout.logicalHeight };

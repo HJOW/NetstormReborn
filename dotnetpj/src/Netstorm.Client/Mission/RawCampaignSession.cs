@@ -1,6 +1,7 @@
 // 실제 캠페인 초기화/전투/이동의 상태와 모듈 수명을 클라이언트 세션 하나에 보관하는 껍데기를 공유한다.
 using Netstorm.Core.Original;
 
+// 캠페인 미션을 준비하고 진행하는 네임스페이스다. 이 파일에는 AiAdvanceBridgeEffect, RawCampaignSession 형식이 있다.
 namespace Netstorm.Client.Mission;
 
 // 캠페인 세션 모듈을 담는 네임스페이스다. 2026-11-10 F3 세션 껍데기 이식에서 추가됐다.
@@ -12,7 +13,7 @@ namespace Netstorm.Client.Mission;
 /// <returns>다리 경로를 전진했으면 참, 준비된 brain이 없으면 거짓이다.</returns>
 public delegate bool AiAdvanceBridgeEffect(uint owner, RawPathPoint target, ref RawPathPoint endpoint);
 
-// 초기 객체 생성부터 Kernel 해제까지 동일 주소에서 실제 모듈과 상태를 소유하는 세션 껍데기다. Fort 적재·AI·메뉴·연결 본체 조립은 후속 단위에서 잇는다. 2026-11-10 F3 세션 껍데기 이식에서 추가됐다.
+// 초기 객체 생성부터 Kernel 해제까지 동일 주소에서 실제 모듈과 상태를 소유하는 세션 껍데기다. Fort 적재·AI·메뉴·연결 본체는 여기에 없으며, 묶은 효과가 없으면 미연결 오류로 멈춘다. 2026-11-10 F3 세션 껍데기 이식에서 추가됐다.
 public sealed class RawCampaignSession
 {
     /// <summary>월드가 따르는 원본 판본이다. 슬롯 오프셋이 다른 모듈이 이 값으로 갈라진다. 2026-11-10 F3 세션 껍데기 이식에서 추가됐다.</summary>
@@ -96,7 +97,7 @@ public sealed class RawCampaignSession
     /// <summary>같은 실제 AI 지갑의 잔액 조회 효과다. 세션 조립 때 실제 AI 지갑 몸체를 묶으며 그 전까지는 비어 있다. 2026-11-11 F3 AI 자금 조회 본체에서 추가됐다.</summary>
     private Func<uint, int>? _aiMoney;
 
-    /// <summary>같은 자산·저장소·월드로 세션 껍데기를 만든다. Fort 적재 본체는 후속 단위에서 잇는다.</summary>
+    /// <summary>같은 자산·저장소·월드로 세션 껍데기를 만든다. Fort 적재 본체는 여기에 없다.</summary>
     /// <param name="edition">월드가 따르는 원본 판본이다.</param>
     /// <param name="types">같은 전역 TYPE 표다. 비어 있으면 안 된다.</param>
     /// <param name="frames">같은 장기 프레임 표다. TYPE와 개수가 같아야 한다.</param>
@@ -247,7 +248,7 @@ public sealed class RawCampaignSession
     /// <summary>실제 부모 설치를 한 번 실행한다. 껍데기에서는 Fort 적재 미연결로 멈춘다. 2026-11-10 F3 세션 껍데기 이식에서 추가됐다.</summary>
     public void Load()
     {
-        // 원본 RawCampaignSession::Load의 Fort 적재 본체는 후속 단위에서 잇는다(결정 6 — 성공을 합성하지 않는다).
+        // 원본 RawCampaignSession::Load의 Fort 적재 본체는 여기에 없으므로 명시 오류로 멈춘다(결정 6 — 성공을 합성하지 않는다).
         throw new InvalidOperationException("실제 미션 Fort 적재 미연결");
     }
 
@@ -281,7 +282,7 @@ public sealed class RawCampaignSession
             throw new InvalidOperationException("캠페인 세션의 미적재 프레임 준비입니다.");
         }
 
-        // 원본 세션 준비의 AI·입자·소리·정지 분기는 후속 단위에서 잇는다(결정 6 — 월드 시각만 둔다).
+        // 원본 세션 준비의 AI·입자·소리·정지 분기는 여기서 처리하지 않는다(결정 6 — 월드 시각만 둔다).
         _world.PrepareFrame(time);
     }
 
@@ -295,7 +296,7 @@ public sealed class RawCampaignSession
             throw new InvalidOperationException("캠페인 세션의 미적재 프레임 실행입니다.");
         }
 
-        // 원본 세션 실행의 AI·건설 효과 분기는 후속 단위에서 잇는다(결정 6 — 월드 스캔·준비·커널만 둔다).
+        // 원본 세션 실행의 AI·건설 효과 분기는 여기서 처리하지 않는다(결정 6 — 월드 스캔·준비·커널만 둔다).
         _world.RunFrame(time, paused);
     }
 
@@ -326,7 +327,7 @@ public sealed class RawCampaignSession
             throw new InvalidOperationException("캠페인 세션의 미적재 건설 시작입니다.");
         }
 
-        // 원본 RawCampaignSession::StartConstruction의 설치·빌더 관문을 직역한다. 준비 시각 대입(PrepareBuilding)은 실제 빌더 몸체 쪽에서 잇는다(결정 6 — 성공을 합성하지 않는다).
+        // 원본 RawCampaignSession::StartConstruction의 설치·빌더 관문을 직역한다. 준비 시각 대입(PrepareBuilding)은 실제 빌더 몸체가 맡는다(결정 6 — 성공을 합성하지 않는다).
         if (_constructionStart is null)
         {
             throw new InvalidOperationException("실제 건설 시작 미연결");
@@ -347,7 +348,7 @@ public sealed class RawCampaignSession
     /// <returns>묶었으면 참이다.</returns>
     public bool HasAiCreate() => _aiCreate is not null;
 
-    /// <summary>원본 Stage3 1..8 방문 순서의 AI 생성을 후속 AI 몸체와 공유한다. 묶은 실제 AI 효과가 없으면 본체 미연결로 멈춘다. 적재 전에는 적재 관문에서 먼저 멈춘다. 600바이트 검사는 실제 AI 몸체 쪽에서 잇는다. 2026-11-10 F3 AI 생성 본체에서 추가됐다.</summary>
+    /// <summary>원본 Stage3 1..8 방문 순서의 AI 생성을 묶은 AI 몸체와 공유한다. 묶은 실제 AI 효과가 없으면 본체 미연결로 멈춘다. 적재 전에는 적재 관문에서 먼저 멈춘다. 600바이트 검사는 실제 AI 몸체가 한다. 2026-11-10 F3 AI 생성 본체에서 추가됐다.</summary>
     /// <param name="owner">AI를 만들 소유자 번호다. 원본 1..8 범위를 받는다.</param>
     /// <param name="settings">600바이트 AI 설정이다. 호출자가 소유하며 세션은 빌려서 넘긴다.</param>
     /// <returns>만든 brain 토큰이다.</returns>
@@ -364,7 +365,7 @@ public sealed class RawCampaignSession
             throw new InvalidOperationException("캠페인 세션의 미적재 AI 생성입니다.");
         }
 
-        // 원본 RawCampaignSession::CreateAi의 적재·owner 관문을 직역한다. 설치·600바이트 본체는 실제 AI 몸체 쪽에서 잇는다(결정 6 — 성공을 합성하지 않는다).
+        // 원본 RawCampaignSession::CreateAi의 적재·owner 관문을 직역한다. 설치·600바이트 본체는 실제 AI 몸체가 맡는다(결정 6 — 성공을 합성하지 않는다).
         if (_aiCreate is null)
         {
             throw new InvalidOperationException("실제 AI 생성 미연결");
@@ -400,7 +401,7 @@ public sealed class RawCampaignSession
             throw new InvalidOperationException("캠페인 세션의 미적재 AI 준비입니다.");
         }
 
-        // 원본 RawCampaignSession::PrepareAi의 적재·owner 관문과 brain 없음 거짓 경로를 직역한다. 실제 준비 몸체는 후속 단위에서 잇는다(결정 6 — 성공을 합성하지 않는다).
+        // 원본 RawCampaignSession::PrepareAi의 적재·owner 관문과 brain 없음 거짓 경로를 직역한다. 실제 준비는 묶은 효과가 맡는다(결정 6 — 성공을 합성하지 않는다).
         if (_aiPrepare is null)
         {
             throw new InvalidOperationException("실제 AI 준비 미연결");
@@ -421,7 +422,7 @@ public sealed class RawCampaignSession
     /// <returns>묶었으면 참이다.</returns>
     public bool HasAiInitialize() => _aiInitialize is not null;
 
-    /// <summary>원본 00414af0의 초기 전략을 후속 AI 몸체와 공유한다. 준비된 brain이 없으면 거짓을 돌려준다. 묶은 실제 AI 효과가 없으면 본체 미연결로 멈춘다. 적재 전에는 적재 관문에서 먼저 멈춘다. 258 완료 판정은 실제 AI 몸체 쪽에서 잇는다. 2026-11-10 F3 AI 초기화 본체에서 추가됐다.</summary>
+    /// <summary>원본 00414af0의 초기 전략을 묶은 AI 몸체와 공유한다. 준비된 brain이 없으면 거짓을 돌려준다. 묶은 실제 AI 효과가 없으면 본체 미연결로 멈춘다. 적재 전에는 적재 관문에서 먼저 멈춘다. 258 완료 판정은 실제 AI 몸체가 한다. 2026-11-10 F3 AI 초기화 본체에서 추가됐다.</summary>
     /// <param name="owner">AI를 초기화할 소유자 번호다. 원본 1..8 범위를 받는다.</param>
     /// <returns>258 완료면 참, 준비된 brain이 없으면 거짓이다.</returns>
     public bool InitializeAi(uint owner)
@@ -436,7 +437,7 @@ public sealed class RawCampaignSession
             throw new InvalidOperationException("캠페인 세션의 미적재 AI 초기화입니다.");
         }
 
-        // 원본 RawCampaignSession::InitializeAi의 적재·owner 관문과 brain 없음 거짓 경로를 직역한다. 실제 초기화 몸체는 후속 단위에서 잇는다(결정 6 — 성공을 합성하지 않는다).
+        // 원본 RawCampaignSession::InitializeAi의 적재·owner 관문과 brain 없음 거짓 경로를 직역한다. 실제 초기화는 묶은 효과가 맡는다(결정 6 — 성공을 합성하지 않는다).
         if (_aiInitialize is null)
         {
             throw new InvalidOperationException("실제 AI 초기화 미연결");
@@ -457,7 +458,7 @@ public sealed class RawCampaignSession
     /// <returns>묶었으면 참이다.</returns>
     public bool HasAiRefreshBridges() => _aiRefreshBridges is not null;
 
-    /// <summary>원본 0040fcb0의 다리 전략 갱신을 후속 AI 몸체와 공유한다. 준비된 brain이 없으면 거짓을 돌려준다. 묶은 실제 AI 효과가 없으면 본체 미연결로 멈춘다. 적재 전에는 적재 관문에서 먼저 멈춘다. Technology 부모 SID 범위 검사는 실제 AI 몸체 쪽에서 잇는다. 2026-11-11 F3 AI 다리 갱신 본체에서 추가됐다.</summary>
+    /// <summary>원본 0040fcb0의 다리 전략 갱신을 묶은 AI 몸체와 공유한다. 준비된 brain이 없으면 거짓을 돌려준다. 묶은 실제 AI 효과가 없으면 본체 미연결로 멈춘다. 적재 전에는 적재 관문에서 먼저 멈춘다. Technology 부모 SID 범위 검사는 실제 AI 몸체가 한다. 2026-11-11 F3 AI 다리 갱신 본체에서 추가됐다.</summary>
     /// <param name="owner">다리를 갱신할 소유자 번호다. 원본 1..8 범위를 받는다.</param>
     /// <returns>다리 전략을 갱신했으면 참, 준비된 brain이 없으면 거짓이다.</returns>
     public bool RefreshAiBridges(uint owner)
@@ -472,7 +473,7 @@ public sealed class RawCampaignSession
             throw new InvalidOperationException("캠페인 세션의 미적재 AI 다리 갱신입니다.");
         }
 
-        // 원본 RawCampaignSession::RefreshAiBridges의 적재·owner 관문과 brain 없음 거짓 경로를 직역한다. 실제 전략 AI 몸체는 후속 단위에서 잇는다(결정 6 — 성공을 합성하지 않는다).
+        // 원본 RawCampaignSession::RefreshAiBridges의 적재·owner 관문과 brain 없음 거짓 경로를 직역한다. 실제 전략 AI는 묶은 효과가 맡는다(결정 6 — 성공을 합성하지 않는다).
         if (_aiRefreshBridges is null)
         {
             throw new InvalidOperationException("실제 AI 다리 갱신 미연결");
@@ -493,7 +494,7 @@ public sealed class RawCampaignSession
     /// <returns>묶었으면 참이다.</returns>
     public bool HasAiAdvanceBridge() => _aiAdvanceBridge is not null;
 
-    /// <summary>원본 다리 경로 전진을 후속 AI 몸체와 공유한다. 준비된 brain이 없으면 거짓을 돌려준다. 묶은 실제 AI 효과가 없으면 본체 미연결로 멈춘다. 적재 전에는 적재 관문에서 먼저 멈춘다. 끝점 버퍼 고치기와 경로 본체는 실제 AI 몸체 쪽에서 잇는다. 2026-11-11 F3 AI 다리 경로 전진 본체에서 추가됐다.</summary>
+    /// <summary>원본 다리 경로 전진을 묶은 AI 몸체와 공유한다. 준비된 brain이 없으면 거짓을 돌려준다. 묶은 실제 AI 효과가 없으면 본체 미연결로 멈춘다. 적재 전에는 적재 관문에서 먼저 멈춘다. 끝점 버퍼 고치기와 경로 본체는 실제 AI 몸체가 맡는다. 2026-11-11 F3 AI 다리 경로 전진 본체에서 추가됐다.</summary>
     /// <param name="owner">다리 경로를 전진할 소유자 번호다. 원본 1..8 범위를 받는다.</param>
     /// <param name="target">전진할 목표 점이다. 호출자가 소유하며 세션은 빌려서 넘긴다.</param>
     /// <param name="endpoint">실제 몸체가 고쳐 쓰는 끝점 버퍼다. 호출자가 소유한다.</param>
@@ -510,7 +511,7 @@ public sealed class RawCampaignSession
             throw new InvalidOperationException("캠페인 세션의 미적재 AI 다리 경로 전진입니다.");
         }
 
-        // 원본 RawCampaignSession::AdvanceAiBridge의 적재·owner 관문과 brain 없음 거짓 경로를 직역한다. 실제 전략 AI 몸체는 후속 단위에서 잇는다(결정 6 — 성공을 합성하지 않는다).
+        // 원본 RawCampaignSession::AdvanceAiBridge의 적재·owner 관문과 brain 없음 거짓 경로를 직역한다. 실제 전략 AI는 묶은 효과가 맡는다(결정 6 — 성공을 합성하지 않는다).
         if (_aiAdvanceBridge is null)
         {
             throw new InvalidOperationException("실제 AI 다리 경로 전진 미연결");
@@ -531,7 +532,7 @@ public sealed class RawCampaignSession
     /// <returns>묶었으면 참이다.</returns>
     public bool HasSetObjectOwner() => _setObjectOwner is not null;
 
-    /// <summary>원본 일반 입력의 객체 owner 지정을 후속 소유권 몸체와 공유한다. 묶은 실제 소유권 효과가 없으면 본체 미연결로 멈춘다. 적재 전에는 적재 관문에서 먼저 멈춘다. 실제 소유권 본체는 후속 단위에서 잇는다. 2026-11-11 F3 객체 소유자 지정 본체에서 추가됐다.</summary>
+    /// <summary>원본 일반 입력의 객체 owner 지정을 묶은 소유권 몸체와 공유한다. 묶은 실제 소유권 효과가 없으면 본체 미연결로 멈춘다. 적재 전에는 적재 관문에서 먼저 멈춘다. 2026-11-11 F3 객체 소유자 지정 본체에서 추가됐다.</summary>
     /// <param name="sid">지정할 객체 슬롯 번호다. 원본 SID 값을 그대로 받는다.</param>
     /// <param name="owner">지정할 소유자 번호다.</param>
     public void SetObjectOwner(int sid, uint owner)
@@ -541,7 +542,7 @@ public sealed class RawCampaignSession
             throw new InvalidOperationException("캠페인 세션의 미적재 객체 소유자 지정입니다.");
         }
 
-        // 원본 RawCampaignSession::SetObjectOwner의 적재 관문을 직역한다. 실제 소유권 몸체는 후속 단위에서 잇는다(결정 6 — 성공을 합성하지 않는다).
+        // 원본 RawCampaignSession::SetObjectOwner의 적재 관문을 직역한다. 실제 소유권 지정은 묶은 효과가 맡는다(결정 6 — 성공을 합성하지 않는다).
         if (_setObjectOwner is null)
         {
             throw new InvalidOperationException("실제 객체 소유자 지정 미연결");
@@ -562,7 +563,7 @@ public sealed class RawCampaignSession
     /// <returns>묶었으면 참이다.</returns>
     public bool HasAiMoney() => _aiMoney is not null;
 
-    /// <summary>원본 세션의 AI 자금 읽기를 후속 AI 몸체와 공유한다. 묶은 실제 AI 효과가 없으면 본체 미연결로 멈춘다. 적재 전에는 적재 관문에서 먼저 멈춘다. 실제 지갑 잔액 본체는 후속 단위에서 잇는다. 2026-11-11 F3 AI 자금 조회 본체에서 추가됐다.</summary>
+    /// <summary>원본 세션의 AI 자금 읽기를 묶은 AI 몸체와 공유한다. 묶은 실제 AI 효과가 없으면 본체 미연결로 멈춘다. 적재 전에는 적재 관문에서 먼저 멈춘다. 2026-11-11 F3 AI 자금 조회 본체에서 추가됐다.</summary>
     /// <param name="owner">자금을 읽을 소유자 번호다.</param>
     /// <returns>해당 소유자의 AI 자금 signed 잔액이다.</returns>
     public int AiMoney(uint owner)
@@ -572,7 +573,7 @@ public sealed class RawCampaignSession
             throw new InvalidOperationException("캠페인 세션의 미적재 AI 자금 조회입니다.");
         }
 
-        // 원본 RawCampaignSession::AiMoney의 적재 관문을 직역한다. 실제 지갑 잔액 본체는 후속 단위에서 잇는다(결정 6 — 성공을 합성하지 않는다).
+        // 원본 RawCampaignSession::AiMoney의 적재 관문을 직역한다. 실제 지갑 잔액은 묶은 효과가 맡는다(결정 6 — 성공을 합성하지 않는다).
         if (_aiMoney is null)
         {
             throw new InvalidOperationException("실제 AI 자금 미연결");
@@ -597,7 +598,7 @@ public sealed class RawCampaignSession
             throw new InvalidOperationException("캠페인 세션의 미적재 생성 명령입니다.");
         }
 
-        // 원본 0044c660의 파서·지면·가상 소유자·HP·Pop 본체는 Fort 본체·규칙 단위에서 잇는다. 묶은 효과가 없으면 성공을 합성하지 않는다(결정 6).
+        // 원본 0044c660의 파서·지면·가상 소유자·HP·Pop 본체는 묶은 효과가 맡는다. 묶은 효과가 없으면 성공을 합성하지 않는다(결정 6).
         if (_createAt is null)
         {
             throw new InvalidOperationException("실제 위치 생성 미연결");
@@ -616,7 +617,7 @@ public sealed class RawCampaignSession
             throw new InvalidOperationException("캠페인 세션의 미적재 삭제 명령입니다.");
         }
 
-        // 원본 0044c790의 점검·타입·소유자 필터·가상 삭제 본체는 Fort 본체·규칙 단위에서 잇는다. 묶은 효과가 없으면 성공을 합성하지 않는다(결정 6).
+        // 원본 0044c790의 점검·타입·소유자 필터·가상 삭제 본체는 묶은 효과가 맡는다. 묶은 효과가 없으면 성공을 합성하지 않는다(결정 6).
         if (_destroyAt is null)
         {
             throw new InvalidOperationException("실제 위치 삭제 미연결");
@@ -668,7 +669,7 @@ public sealed class RawCampaignSession
             throw new InvalidOperationException("캠페인 세션의 미적재 지형 갱신입니다.");
         }
 
-        // 원본 ownership의 실제 투표·지형 갱신 본체는 Fort 본체 단위에서 잇는다. 묶은 효과가 없으면 성공을 합성하지 않는다(결정 6).
+        // 원본 ownership의 실제 투표·지형 갱신 본체는 묶은 효과가 맡는다. 묶은 효과가 없으면 성공을 합성하지 않는다(결정 6).
         if (_reloadTheam is null)
         {
             throw new InvalidOperationException("실제 지형 갱신 미연결");
@@ -709,7 +710,7 @@ public sealed class RawCampaignSession
             throw new InvalidOperationException("캠페인 세션의 미적재 무작위 배치입니다.");
         }
 
-        // 원본 무작위 배치의 실제 범위·지역 난수·완전 배치 본체는 Fort 본체 단위에서 잇는다. 묶은 효과가 없으면 성공을 합성하지 않는다(결정 6).
+        // 원본 무작위 배치의 실제 범위·지역 난수·완전 배치 본체는 묶은 효과가 맡는다. 묶은 효과가 없으면 성공을 합성하지 않는다(결정 6).
         if (_addRandomObjects is null)
         {
             throw new InvalidOperationException("실제 무작위 배치 미연결");
@@ -740,7 +741,7 @@ public sealed class RawCampaignSession
             throw new InvalidOperationException("캠페인 세션의 미적재 생산 동기화입니다.");
         }
 
-        // 원본 43ec00의 실제 Deck 동기화 본체는 Fort 본체 단위에서 잇는다. 묶은 효과가 없으면 성공을 합성하지 않는다(결정 6).
+        // 원본 43ec00의 실제 Deck 동기화 본체는 묶은 효과가 맡는다. 묶은 효과가 없으면 성공을 합성하지 않는다(결정 6).
         if (_synchronizeProduction is null)
         {
             throw new InvalidOperationException("실제 생산 동기화 미연결");
@@ -783,7 +784,7 @@ public sealed class RawCampaignSession
             throw new InvalidOperationException("캠페인 세션의 미적재 메타메뉴 조회입니다.");
         }
 
-        // 원본 별칭의 실제 사제·장식·지형·간헐천·비행선 TYPE 조회 본체는 Fort 본체 단위에서 잇는다. 묶은 효과가 없으면 성공을 합성하지 않는다(결정 6).
+        // 원본 별칭의 실제 사제·장식·지형·간헐천·비행선 TYPE 조회 본체는 묶은 효과가 맡는다. 묶은 효과가 없으면 성공을 합성하지 않는다(결정 6).
         if (_metaMenuType is null)
         {
             throw new InvalidOperationException("실제 메타메뉴 별칭 미연결");
@@ -964,7 +965,7 @@ public sealed class RawCampaignSession
             throw new InvalidOperationException("캠페인 세션의 미적재 로컬 송신입니다.");
         }
 
-        // 원본 세션 송신의 Login 분기는 실제 Login 몸체 쪽에서 잇는다. 에디터 분기는 같은 물리 큐에 그대로 쓴다(결정 6 — 성공을 합성하지 않는다).
+        // 원본 세션 송신의 Login 분기는 여기서 처리하지 않는다. 에디터 분기는 같은 물리 큐에 그대로 쓴다(결정 6 — 성공을 합성하지 않는다).
         if (_editorSend is not null)
         {
             _ = _editorSend(target, packet);
@@ -982,7 +983,7 @@ public sealed class RawCampaignSession
             throw new InvalidOperationException("캠페인 세션의 미적재 로컬 펌프입니다.");
         }
 
-        // 원본 세션 펌프의 Login 분기는 실제 Login 몸체 쪽에서 잇는다. 에디터 분기는 같은 unbuffered 큐만 폴링한다(결정 6 — 성공을 합성하지 않는다).
+        // 원본 세션 펌프의 Login 분기는 여기서 처리하지 않는다. 에디터 분기는 같은 unbuffered 큐만 폴링한다(결정 6 — 성공을 합성하지 않는다).
         if (_editorPoll is not null)
         {
             _ = _editorPoll();
@@ -1026,7 +1027,7 @@ public sealed class RawCampaignSession
     {
         ArgumentNullException.ThrowIfNull(packet);
 
-        // 원본 RawCampaignSession::SendMutableLocalPacket은 적재 관문 없이 SendChatMutable로 넘긴다. 실제 Chat 몸체는 후속 단위에서 잇는다(결정 6 — 성공을 합성하지 않는다).
+        // 원본 RawCampaignSession::SendMutableLocalPacket은 적재 관문 없이 SendChatMutable로 넘긴다. 실제 Chat 송신은 묶은 효과가 맡는다(결정 6 — 성공을 합성하지 않는다).
         if (_sendChatMutable is null)
         {
             throw new InvalidOperationException("실제 Chat 가변 송신 미연결");

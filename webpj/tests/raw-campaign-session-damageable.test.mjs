@@ -105,6 +105,7 @@ test('Session Damageable: Dude 부모/정기 진단은 원문 DudeAssert 와 같
     const o = scene(); try {
         const m = o.damageableModules; const file = '.' + String.fromCharCode(92) + 'Dude.cpp';
         assert.throws(() => m.behaviorHooks.assertion(0xde), /진단 장치 미연결/); const shown = []; o.world.storage.bindDisplayDiagnostics({ value: '' }, (...args) => shown.push(args));
+        // 진단 줄 번호마다 behavior와 regular 진단을 호출한다.
         for (const line of [0xde, 0x127, 0x9c, 0x153]) { m.behaviorHooks.assertion(line); m.regularHooks.assertion(line); }
         const expected = [['!s.isDead() && !s.isFree()', 0xde], ['walkSid', 0x127], ['task == taskFALL', 0x9c], ['0', 0x153]].flatMap(([expression, line]) => [[expression, file, line], [expression, file, line]]);
         assert.deepEqual(shown, expected);

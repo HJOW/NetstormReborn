@@ -1,8 +1,9 @@
 // 펜스 수명 본체와 장기 저장소 결선·삭제 분배 선택을 검사한다.
 // cpppj/src/o/RawFenceLifetime.cpp 와 client/RawSurfaceFence.cpp 의 FenceLifetime 장기 본체를 대조한다.
-// 0.587에서 추가됐다. (R4-1 잔여 중 개별 삭제 몸체 Fence 우선)
+// 0.587에서 추가됐다. (R4-1: 개별 삭제 몸체 Fence 우선)
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawSurfaceFenceLifetimeTests, StubSource 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>펜스 이웃 스냅샷·정리·재생성·삭제 분배의 선택 계약을 확인한다.</summary>

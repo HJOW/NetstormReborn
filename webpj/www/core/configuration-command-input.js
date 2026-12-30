@@ -45,6 +45,7 @@ export function configurationCommandScriptCode(name) {
 // 상위 사건 플래그를 제외한 26비트 명령 전체가 세 명령 중 하나인지이다. (2026-11-08 WB04-E27)
 export function isConfigurationCommand(code) {
     const value = (code & KEY_MASK) >>> 0;
+    // 등록된 설정 명령 코드 중 일치하는 것이 있는지 찾는다.
     for (const command of COMMAND_NAMES.values()) if (value === command) return true;
     return false;
 }

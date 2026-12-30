@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Netstorm.Assets;
 
+// 화면 확대 필터의 네임스페이스다. 이 파일에는 RgbaImage, AiUpscaler 형식이 있다.
 namespace Netstorm.Upscale;
 
 /// <summary>AI 확대에 넣고 받는 RGBA 그림이다. (2.386, DN-UPTOOL-3)</summary>
@@ -94,6 +95,7 @@ public sealed class AiUpscaler
             RedirectStandardError = true,
             RedirectStandardOutput = true,
         };
+        // 업스케일러 실행에 필요한 인자를 하나씩 인자 목록에 넣는다.
         foreach (string argument in new[] { "-i", input, "-o", output, "-n", ModelName, "-m", _models, "-f", "png" }) start.ArgumentList.Add(argument);
         using Process process = Process.Start(start) ?? throw new IOException("AI 실행 파일을 시작하지 못했습니다.");
         Task<string> log = process.StandardError.ReadToEndAsync();
@@ -113,6 +115,7 @@ public sealed class AiUpscaler
         var data = new byte[width * height * 4];
         // 칸마다 가장 가까운 원본 칸을 복사한다.
         for (int y = 0; y < height; y++)
+            // 넓힌 그림의 칸마다 가장 가까운 원본 RGBA를 복사한다.
             for (int x = 0; x < width; x++)
                 Array.Copy(image.Data, (Math.Min(y, image.Height - 1) * image.Width + Math.Min(x, image.Width - 1)) * 4, data, (y * width + x) * 4, 4);
         return new RgbaImage(width, height, data);
@@ -125,6 +128,7 @@ public sealed class AiUpscaler
         // 출력 칸마다 네 칸을 평균한다.
         for (int y = 0; y < height; y++)
         {
+            // 반으로 줄인 그림의 칸을 돌며 2×2 원본 화소를 합친다.
             for (int x = 0; x < width; x++)
             {
                 int from = (y * 2 * image.Width + x * 2) * 4, to = (y * width + x) * 4;
@@ -168,8 +172,10 @@ public sealed class AiUpscaler
     private static void Spread(byte[] data, bool[] filled, int width, int height)
     {
         bool[] before = (bool[])filled.Clone();
+        // 채워진 상태의 사본을 기준으로 모든 행을 살펴 색을 한 칸 번진다.
         for (int y = 0; y < height; y++)
         {
+            // 아직 비어 있는 칸은 이미 채워진 이웃의 색을 가져온다.
             for (int x = 0; x < width; x++)
             {
                 int i = y * width + x;
@@ -194,6 +200,7 @@ public sealed class AiUpscaler
         // 불투명 출력 칸마다 후보 중 RGB 거리가 가장 가까운 색 번호를 고른다.
         for (int y = 0; y < shape.Height; y++)
         {
+            // 불투명 화소마다 원본 색에 맞는 팔레트 번호를 다시 고른다.
             for (int x = 0; x < shape.Width; x++)
             {
                 int target = y * shape.Width + x;
@@ -203,6 +210,7 @@ public sealed class AiUpscaler
                 // 원본 칸 둘레의 불투명 색을 후보로 본다.
                 for (int dy = -1; dy <= 1; dy++)
                 {
+                    // 대응하는 원본 화소의 좌우 이웃에서 후보 색을 찾는다.
                     for (int dx = -1; dx <= 1; dx++)
                     {
                         int sx = Math.Clamp(x / 2 + dx, 0, source.Width - 1), sy = Math.Clamp(y / 2 + dy, 0, source.Height - 1);

@@ -3,6 +3,7 @@
 #include "o/RawMemStream.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 FortBadgesSaveAssertion, FortBadgesSaveHooks 형식이 있다.
 namespace netstorm::o {
 inline constexpr std::size_t kFortBadgeRecordCount=28; // 00593160..00594970의 실제 기록 수다.
 inline constexpr std::size_t kFortBadgeRecordStride=220; // type와count 사이212BYTE를 포함하는 실제 기록 폭이다.

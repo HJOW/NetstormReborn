@@ -5,6 +5,7 @@
 #include "client/RawCursorReturnPiece.h"
 #include <filesystem>
 
+// 이 파일 안에서만 쓰는 도우미다: Column, DropScene.
 namespace {
 using namespace netstorm::test::construction;
 using namespace netstorm::client;

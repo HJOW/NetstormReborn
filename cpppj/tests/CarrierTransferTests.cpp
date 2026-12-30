@@ -3,6 +3,7 @@
 #include "o/RawCarrierTransfer.h"
 #include <iostream>
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: CarrierTransferScene.
 namespace {
 // 새 독립 원문의 입력 DWORD를 부호 변환 없이 읽는다.
 std::vector<std::uint32_t> TransferNumbers(std::string_view text) { std::vector<std::uint32_t> result;

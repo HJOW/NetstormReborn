@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCursorDrop 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Ftol, Word.
 namespace {
 // 원본 Form의 플래그 WORD 위치다. 품질 위치는 판본마다 다르다.
 constexpr std::size_t kFlags=20;
@@ -92,6 +94,7 @@ void RawCursorDrop::Drop() {
     state_.preview={};hooks_.activatePreview(1);
 }
 const o::SidPool& RawCursorDrop::Pool() const { return pool_; }
+// 로컬 배치와 SP 증감, 효과음을 같은 풀에 연결한 커서 내려놓기 훅을 만든다.
 CursorDropHooks MakeCursorDropHooks(const o::SidPool& pool,o::RawConstructionLocal& local,o::SquidReward& reward,
     SoundPlayer& sound,const CursorDropState& state,CursorDropHooks hooks) {
     if (&pool!=&local.Pool() || &pool!=&reward.Pool()) throw std::invalid_argument("커서/로컬 배치/보상 SID 풀 연결 오류");

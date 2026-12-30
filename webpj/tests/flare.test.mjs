@@ -18,7 +18,9 @@ import { RawFlare } from '../www/core/raw-flare.js';
 const fixtures = path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures');
 const flareRows = readRows(path.join(fixtures, 'flare-x86.tsv'));
 const bombRows = readRows(path.join(fixtures, 'bomb-status-flare-x86.tsv'));
+// 바이트 배열을 16진 문자열로 바꿔 원본 관측값과 비교할 수 있게 한다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');
+// 실수의 float32 비트 패턴을 구하는 함수의 짧은 이름이다.
 const bits = floatToBits;
 
 // 예외가 나는지 본다. (2026-11-08 WB04-E110)

@@ -14,6 +14,7 @@ std::string BoardParentBits(std::span<const float> values) { // 원문float의�
 struct BoardParentFailure {}; // 선택된실제진단장치가명시적으로실패하는입력이다.
 }
 
+// checking 값을 첫 후보 뒤에 바꿔 가며 접근점 탐색의 호출과 부분 쓰기를 원본 관측과 대조한다.
 TEST_CASE(BoardCheckingParent_Native288CurrentOwnerAndResume) {
     const auto path=std::filesystem::path(__FILE__).parent_path()/"fixtures/board-checking-parent-x86.tsv";std::size_t rows{};
     for (const auto& row:LoadFixture(path.string().c_str()).rows) { // 새원문관측288개만사용하고기존696fixture는바꾸지않는다.
@@ -33,6 +34,7 @@ TEST_CASE(BoardCheckingParent_Native288CurrentOwnerAndResume) {
     CHECK(rows==288);
 }
 
+// Client 전역의 checking 값을 접근점 탐색 도중 바꾸면 진단이 새 값을 다시 읽는지 검사한다.
 TEST_CASE(BoardCheckingParent_ClientDwordRecheckedAfterActualBoundary) {
     netstorm::client::ClientGameplayGlobals globals;auto* identity=&globals.AiDebug().Checking();std::array<float,4> rectangle{20,20,24,24};std::uint32_t calls{},assertions{};
     RawBoardApproach approach([&](float,float) {
@@ -43,6 +45,7 @@ TEST_CASE(BoardCheckingParent_ClientDwordRecheckedAfterActualBoundary) {
     CHECK(globals.ReadDebugWord(0x5e4794)==0); // 진단장치가쓴0을뒤에서강제로99로복구하지않는다.
 }
 
+// checking이 0이면 미연결 진단 장치를 요구하지 않고, 비영이면 요구하는지 검사한다.
 TEST_CASE(BoardCheckingParent_UnselectedAndMissingDiagnosticBoundaries) {
     std::uint32_t checking{},calls{};std::array<float,4> rectangle{20,20,24,24};
     const auto graph=[&](float,float) { if (calls++==0) return 1U;rectangle={10,10,30,30};return 2U; };
@@ -52,6 +55,7 @@ TEST_CASE(BoardCheckingParent_UnselectedAndMissingDiagnosticBoundaries) {
     CHECK((failed && calls==2 && rectangle==std::array<float,4>{10,10,30,30})); // 선택된실제미연결은Graph효과뒤그자리에서명시실패한다.
 }
 
+// 진단이 실패하면 그때까지 바뀐 값만 남고 후속 처리를 하지 않는지 검사한다.
 TEST_CASE(BoardCheckingParent_DiagnosticFailurePreservesCurrentCallerPrefix) {
     std::int32_t checking=99;std::array<float,4> rectangle{20,20,24,24};std::uint32_t calls{};
     RawBoardApproach approach([&](float,float) { if (calls++==0) return 1U;rectangle={10,10,30,30};return 2U; },[&] { checking=-1;throw BoardParentFailure{}; });

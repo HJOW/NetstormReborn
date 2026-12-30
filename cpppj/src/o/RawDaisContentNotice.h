@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawDaisRegular.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DaisContentNoticeState, DaisContentNoticeHooks, RawDaisContentNotice 형식이 있다.
 namespace netstorm::o {
 // 최초 내용물 알림이 매 분기 읽는 원본 전역이다. 희생 완료의 voiceCue와 다른 cue다.
 struct DaisContentNoticeState {

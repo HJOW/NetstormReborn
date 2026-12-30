@@ -78,6 +78,7 @@ def main():
         assert result.returncode == 0, metadata
         observed = states(report)
         worlds = {}  # 실제 cpppj reader가 설치한 객체를 두 설치에서 독립 관측한다.
+        # 첫 열기와 재열기 두 상태를 돌며 편집 실행 상태와 다리 수를 확인한다.
         for label in ('opened', 'reopened'):
             state = observed[label]
             assert state['editor_runtime'][:3] == ['1', '1', '1'], state.get('editor_runtime')

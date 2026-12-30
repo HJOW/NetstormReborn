@@ -1,6 +1,7 @@
 // 운반체 입력 갈고리의 범위·시기·난수·음향 이름 판정이 원문과 같은지 창 없이 검증한다.
 using Netstorm.Client.Input;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 CarrierInputGuardsTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 같은 원문 상수·순서를 빌리는 운반체 가드 집중 검사다.

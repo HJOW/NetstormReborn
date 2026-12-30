@@ -72,11 +72,15 @@ public sealed partial class HostSession
         };
         // 실제 표적·방향·피해 본체가 준비된 제품 미션에서는 RawCampaignGunQueries와 같은 현재 Session 장치를 쓴다.
         void Refresh(ushort sid) { if (_worldGunHit is null) FixedPacketNeed(input.RefreshRange)(sid); else _worldGunHit.SetTime(sid, PlayerProcessClock.Now); }
+        // 포의 표적 선택 방식을 돌려주며 월드 장치가 없으면 입력으로 받은 장치에 묻는다.
         uint Mode(ushort sid, byte owner) => _worldGunMode is null ? FixedPacketNeed(input.TargetingMode)(sid, owner) : _worldGunMode.Get(sid);
+        // 위치, 타입, 방향, 소유자에 맞는 표적 SID를 찾는다.
         ushort Find(float x, float y, uint type, uint direction, byte owner) => _worldGunTarget is null
             ? FixedPacketNeed(input.FindTarget)(x, y, type, direction, owner) : _worldGunTarget.FindTarget(x, y, type, unchecked((int)direction), owner);
+        // 발사 문맥으로 지정한 표적을 지금 쏠 수 있는지 판정한다.
         bool Shoot(uint[] context, ushort target) => _worldGunTarget is null ? FixedPacketNeed(input.Shoot)(context, target)
             : _worldGunTarget.MayFire(GunTargetQuery.FromWords(context), target);
+        // 포가 올라선 섬의 소유자가 올바른지 검사하며 지형 장치가 없으면 입력 장치에 맡긴다.
         void Validate(ushort sid)
         {
             if (_terrainHash is null || _terrainPopTypes is null || (_islandNeighbors is null && _surfaceStorage is null))
@@ -87,9 +91,12 @@ public sealed partial class HostSession
                 (_islandNeighbors ?? _surfaceStorage!.NeighborsExecutor()).Footprint(sid), state.Checking, BridgeState.NoIslandType,
                 line => throw new InvalidOperationException($"Gunprocess.cpp noIsland 원문 진단 줄={line}"));
         }
+        // 객체의 Form 연결이 정상인지 검사하고 이상하면 진단 장치를 부른다.
         void Check(ushort sid) { if (!RawCheckingDiagnostics.CheckRawObjectForms(Pool, sid)) { if (input.CheckForms is null) FixedPacketNeed(input.CheckForms)(sid); else input.CheckForms(sid); } }
+        // 포 발사 판정에 쓰는 문맥 값들을 만들어 돌려준다.
         uint[] Context(ushort sid) => _worldGunMode is null || _worldGunTarget is null ? FixedPacketNeed(input.ShotContext)(sid)
             : RawCampaignGunQueries.ShotContext(Pool, _worldGunMode, _worldGunTarget, sid);
+        // 포의 발사 간격을 돌려주며 간격 표가 없으면 입력 장치에 묻는다.
         double Interval(ushort sid) => _worldGunFiringIntervals is null ? FixedPacketNeed(input.FiringInterval)(sid)
             : RawCampaignGunQueries.FiringInterval(Pool, _worldGunFiringIntervals, sid);
         _gunCombatShotContext = input.ShotContext ?? Context;

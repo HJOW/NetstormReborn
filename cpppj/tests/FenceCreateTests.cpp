@@ -7,6 +7,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: FenceCreateScene.
 namespace {
 constexpr std::uint32_t kCreateVtable=0x124f0000; //격리 원본 실행기의 명시 가상 경계 주소 기록값이다.
 //실제 TYPE 구간 계산기로 A가변/J8/K8의 입력 표를 만든다.

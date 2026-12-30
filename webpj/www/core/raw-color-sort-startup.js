@@ -14,6 +14,7 @@ const GRAY = (() => {
     view.setBigUint64(0, 0x3fcb9b9b9b9b9b9cn, true);
     return view.getFloat64(0, true);
 })();
+// 색띠 그라디언트 계산에 쓰는 폭 상수이다.
 const GRADIENT_WIDTH = 2.4;
 // 색띠 시작/끝 RGB 와 종료 때 쓰는 개수, 세 할당 폭, 검색 파생 vtable, 정렬 인자(개수·폭·비교기), 진단 줄 번호이다. (2026-11-08 WB04-E77)
 const GRADIENT_FROM = Object.freeze([GRAY, GRAY, GRAY]);

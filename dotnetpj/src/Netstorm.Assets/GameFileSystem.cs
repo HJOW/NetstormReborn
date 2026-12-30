@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 GameFileSource, GameFileSystem 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>파일을 찾은 위치</summary>
@@ -68,6 +69,7 @@ public sealed partial class GameFileSystem
         int primaryCount = 0;
         string?[] directories = string.Equals(baseDirectory, secondaryDirectory, StringComparison.Ordinal)
             ? [baseDirectory] : [baseDirectory, secondaryDirectory];
+        // 기본 폴더와 보조 폴더 가운데 실제로 있는 곳을 차례로 연다.
         foreach (string? dir in directories)
         {
             if (dir == null || !Directory.Exists(dir))
@@ -210,6 +212,7 @@ public sealed partial class GameFileSystem
         // 아카이브 엔트리 중 같은 폴더에 있고 이름이 맞는 것을 찾는다
         foreach (TaffArchive archive in Archives)
         {
+            // 아카이브의 항목을 돌며 폴더와 파일 이름을 나눠 검색 조건과 맞춘다.
             foreach (TaffEntry entry in archive.Entries)
             {
                 string entryPath = NormalizePath(entry.Name);
@@ -243,7 +246,9 @@ public sealed partial class GameFileSystem
     /// <param name="pattern">폴더에 와일드카드가 없는 원본 경로 패턴.</param>
     public IReadOnlyList<string> MatchFinder(string pattern)
     {
+        // ASCII 대문자만 소문자로 바꿔 대소문자 구분 없는 비교용 문자열을 만든다.
         static string Fold(string value) => string.Concat(value.Select(c => c is >= 'A' and <= 'Z' ? (char)(c + 32) : c));
+        // 역슬래시를 슬래시로 바꾸고 앞쪽의 상대 경로 접두부를 걷어낸 경로를 돌려준다.
         static string Normalized(string value)
         {
             string path = value.Replace('\\', '/');
@@ -257,6 +262,7 @@ public sealed partial class GameFileSystem
         string normalized = Normalized(raw); int slash = normalized.LastIndexOf('/');
         string folder = slash >= 0 ? normalized[..slash] : "", mask = normalized[(slash + 1)..];
         string originalFolder = slash >= 0 ? raw[..slash] : "";
+        // 파일 이름이 별표·물음표가 든 마스크와 ASCII 대소문자 구분 없이 일치하는지 확인한다.
         bool Matches(string value)
         {
             string name = Fold(value); int n = 0, m = 0, star = -1, retry = 0;
@@ -273,11 +279,13 @@ public sealed partial class GameFileSystem
             return m == mask.Length;
         }
         var result = new List<string>(); var seen = new HashSet<string>(StringComparer.Ordinal);
+        // 이름을 역슬래시 경로로 맞춰, 아직 넣지 않은 이름이면 결과 목록에 추가한다.
         void Append(string value)
         {
             string name = "\\" + value.Replace('/', '\\').TrimStart('\\');
             if (seen.Add(Fold(name))) result.Add(name);
         }
+        // 디스크 root 아래의 검색 폴더에서 마스크에 맞는 파일을 결과에 더한다.
         void Disk(string root)
         {
             if (raw.IndexOfAny(['*', '?']) < 0) { Append(raw); return; }
@@ -290,9 +298,11 @@ public sealed partial class GameFileSystem
                 if (Matches(name)) Append(originalFolder.Length == 0 ? name : originalFolder + "/" + name);
             }
         }
+        // first부터 last 전까지의 아카이브에서 폴더와 마스크가 맞는 항목을 결과에 더한다.
         void Archive(int first, int last)
         {
             // 등록한 아카이브와 각 색인의 현재 순서를 유지한다.
+            // 아카이브를 등록 순서대로 돌며 같은 폴더이고 마스크에 맞는 항목 이름을 모은다.
             for (int i = first; i < last; i++) foreach (TaffEntry entry in Archives[i].Entries)
             {
                 string path = Normalized(entry.Name); int at = path.LastIndexOf('/');

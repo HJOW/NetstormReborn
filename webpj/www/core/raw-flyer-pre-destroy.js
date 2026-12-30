@@ -4,7 +4,9 @@
 
 // 같은 10.78 풀과 현재 월드의 하위 destroy(sid, flags)·damageable(sid, flags)를 연결한다. 모든 참조는 객체보다 오래 살아야 한다. (2026-11-08 WB04-E14)
 export class RawFlyerPreDestroy {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 미복원 판본/하위 누락은 효과 전에 거부한다.

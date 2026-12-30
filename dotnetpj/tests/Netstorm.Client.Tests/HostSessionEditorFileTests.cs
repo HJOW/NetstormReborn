@@ -58,7 +58,7 @@ public sealed class HostSessionEditorFileTests
         }
         finally { session.ReleasePlayerRecordViews(); }
     }
-    /// <summary>登録設定が異なると実際ReadIntだけがIDを変更し、時刻/CRT生成を選択しない。</summary>
+    /// <summary>설정의 구독자 ID를 읽어 적용할 때 난수와 시각을 쓰지 않는지 검사한다.</summary>
     [Fact]
     public void RegistrationUsesActualConfigReadWithoutConsumingCrt()
     {

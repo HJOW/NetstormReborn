@@ -3,6 +3,7 @@
 #include "o/SidPool.h"
 #include <functional>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPathPoint, RawPathLayout, RawPathSample 등 형식이 있다.
 namespace netstorm::o {
 // 경로에 저장되는 두 float 좌표다. 런타임의 double 좌표와 섞지 않는다.
 struct RawPathPoint { /* x: X 좌표. */ /* y: Y 좌표. */ float x{},y{}; };
@@ -55,11 +56,15 @@ public:
     static double DirectionDelta(std::int32_t previous,std::int32_t next);
     // 경로 개수·현재 단계와 각도/종료를 외부 실제 Process에 제공한다.
     std::int32_t Count() const;
+    // 현재 진행 중인 꼭짓점 번호를 돌려준다.
     std::int32_t Current() const;
+    // 경로의 현재 이동 각도를 돌려준다.
     float Angle() const;
+    // 경로 이동이 끝났는지 알려 준다.
     bool Finished() const;
     // Init/도착의 실제 필드 쓰기다. ResetCurrent는 finished/angle을 초기화하지 않는다.
     void ResetCurrent();
+    // 경로의 종료 플래그를 설정한다.
     void SetFinished(bool value);
     // 현재 deathWatch DWORD의 관찰 토큰이다. 원문32비트 지역 주소 자체와 구별한다.
     std::uint32_t DeathWatchToken() const;
@@ -69,11 +74,15 @@ public:
     void RestoreStep(std::int32_t current,float angle,bool finished=false);
     // 경로의 현재 방향·시각·좌표를 실제 애니메이션/건설 시각 조정에 제공한다.
     std::int32_t Direction(std::int32_t index) const;
+    // 지정한 꼭짓점의 도달 시각을 돌려준다.
     double Time(std::int32_t index) const;
+    // 지정한 꼭짓점의 좌표를 돌려준다.
     RawPathPoint Point(std::int32_t index) const;
     // 부모 가상 도착에 넘기는 두 raw 대상 번호다. 종류/소유자를 새로 해석하지 않는다.
     std::uint32_t TargetA() const;
+    // 도착 때 넘기는 두 번째 대상 번호를 돌려준다.
     std::uint32_t TargetB() const;
+    // 도착 때 넘길 두 대상 번호를 설정한다.
     void SetTargets(std::uint32_t first,std::uint32_t second);
     // 시작 상위 몸체의 명령 DWORD 세 개와 패치 전용 목적지 두 float를 실제 끝 필드에 쓴다.
     void SetCommandFields(std::uint32_t helper,std::uint32_t tailWord,std::uint32_t tailByte,RawPathPoint destination);
@@ -94,6 +103,7 @@ private:
     friend class RawPathData; // 실제 네트워크 decoder만 같은 raw 배열/부분 쓰기와 진단 순서를 직접 복원한다.
     // 정렬되지 않은 little endian 필드의 읽기/쓰기를 한곳에서 처리한다.
     std::uint64_t Read(std::size_t offset,std::size_t width=4) const;
+    // 경로 저장소의 offset에 지정 폭의 값을 little endian으로 써넣는다.
     void Write(std::size_t offset,std::uint64_t value,std::size_t width=4);
     // 꼭짓점 조회의 원본 assert 범위를 호스트 예외로 진단한다.
     void Check(std::int32_t index) const;

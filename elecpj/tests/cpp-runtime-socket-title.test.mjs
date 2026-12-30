@@ -16,7 +16,7 @@ import { planCppLanFrameOrder } from '../tools/cpp-lan-frame-order.mjs'; // 실�
 import { replayCppRuntimeTitle } from '../tools/cpp-runtime-title-replay.mjs';
 import { replayCppRuntimeMenuFrame, replayCppRuntimeFortFrame } from '../tools/cpp-runtime-menu-frame.mjs';
 
-// E2226은 새 사용자 폴더/원문 setup의 복구 확인 기본1을 쓴다. E2199 이관 cfg의0·전투 뒤 checkpoint를 시작 입력으로 바꾸지 않는다.
+// 캡처 E2226은 새 사용자 폴더/원문 setup의 복구 확인 기본1을 쓴다. E2199 이관 cfg의0·전투 뒤 checkpoint를 시작 입력으로 바꾸지 않는다.
 const input = readCppLanSocketInput(fileURLToPath(new URL('./fixtures/cpp-lan-socket-input-e2226', import.meta.url)));
 const actions = {clients:input.clients}; // 같은 실행의 실제 문자/확인 동작 프레임이다.
 
@@ -33,6 +33,7 @@ test('실제 세 LAN 앱은 E2226 기록 IO로 세 명단/Start 직전까지 C++
     try {
         await withCppRuntimeClockSources(async scope => {
             const clients = [], replays = new Map(); // 실제 세 앱과 각자의 공급원/Native 부모를 함께 살려 역할이 바뀌어도 시계를 재결속하지 않는다.
+            // 복구 확인 기본값 1로 각 Client의 장면을 시작한다.
             for (const client of input.clients) {
                 let phase = 0; const scene = cppRuntimeLanScene(lifetime, client, { ports: input.result.ports, startupStateCheck: 1, socketReplay(channel, { app, tape }) { const source = new CppSocketTapeSource(client.socketTable, () => ({ frame: app._gameClock.time().number, phase, offset: tape.position().consumed })), replay = new CppSocketReplayDevices(source); replay.bind(channel); replays.set(client.role,{source,replay}); return replay; } });
                 const result = await scope.start(client, {
@@ -43,6 +44,7 @@ test('실제 세 LAN 앱은 E2226 기록 IO로 세 명단/Start 직전까지 C++
             }
             // 생성 순서 host/peer/remote와 다른 순서로 제목과 프레임을 진행해 마지막 생성자의 테이프가 섞이지 않게 검사한다.
             const order = [clients[2], clients[0], clients[1]];
+            // 생성 순서와 다른 순서로 각 앱의 제목 화면을 재생한다.
             for (const current of order) {
                 const { app, tape, state, client } = current;
                 assert.equal(state.poll(), true); assert.equal(netstormNativeTitle(app).waiting(), true);
@@ -53,6 +55,7 @@ test('실제 세 LAN 앱은 E2226 기록 IO로 세 명단/Start 직전까지 C++
                 assert.ok(title.presentations[3].every(value => value === 0)); assert.equal(state.poll(), true);
             }
             for (let at = 0; at <= 6; at += 3) { // 세 앱 각각 첫 메뉴2·다음 State4·유지 프레임4를 같은 실제 Native 부모로 실행한다.
+                // 세 앱의 메뉴 프레임을 섞은 순서로 진행하며 경계를 대조한다.
                 for (const current of order) {
                     const { app, tape, state, client } = current, rows = client.frameTable.rows;
                     if (at) state.poll(); // 다음4는 원래 공통 확정이며 이후 next0의 Poll은 실제 아무 작업 없이 반환한다.
@@ -120,6 +123,7 @@ test('실제 세 LAN 앱은 E2226 기록 IO로 세 명단/Start 직전까지 C++
                 app._gameClock.captureFrame(); tape.frameBoundary(0); assertBoundary(app, tape, rows[at + 3]);
             }
             for (let frame = 6; frame <= 69; frame++) { // TCP 개시 전에는 세 역할의 이름/Connect 입력을 같은 독립 접두로 대조한다.
+                // TCP 개시 전 프레임 6~69를 세 역할에서 차례로 재생한다.
                 for (const current of order) await fortFrame(current, frame);
             }
             const plan = planCppLanFrameOrder(input, { firstFrame: 70, stopRole: 'host', stopFrame: 1668 }); // 같은 E2226 실행의 실제 OS 입력으로 세 명단/Start 직전까지 검증하며 후반 Start는 범위 밖이다.

@@ -5,6 +5,7 @@
 
 namespace netstorm::root { // 로컬 full participant와 Root mirror의 생성자 의미를 합친다.
 using namespace challenge_detail; // 같은 비정렬 필드/첫NUL 복사 경계를 사용한다.
+// 참가자 188바이트 레코드에 ID, 이름, 식별 정보 등 생성 값을 써넣는다.
 void InitializeParticipant(std::span<std::uint8_t> player,std::uint32_t id,std::uint32_t subscriber,std::optional<std::string_view> name,std::span<const std::uint8_t,6> identity,std::span<const std::uint8_t,10> core,std::span<const std::uint8_t,8> position,std::uint32_t flags) {
     if (player.size()!=kChallengeParticipantBytes) throw std::out_of_range("R 참가자 생성자의 실제188BYTE 필요");Put(player,0,id);Put(player,4,subscriber);
     if (!name) player[0x26]=0;

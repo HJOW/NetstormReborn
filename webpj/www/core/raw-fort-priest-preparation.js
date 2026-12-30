@@ -123,6 +123,7 @@ export class RawFortPriestPreparation {
                 }
                 // 0040ea00 처럼 모든 같은 번호를 안정적으로 제거한다.
                 let remaining = 0;
+                // 목록에서 선택한 번호를 모두 빼고 나머지를 순서대로 앞으로 모은다.
                 for (let at = 0; at < count; at += 1) {
                     if (entries[at] !== selected) {
                         entries[remaining] = entries[at];

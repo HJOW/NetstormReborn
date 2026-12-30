@@ -1,5 +1,6 @@
 using System.Globalization;
 
+// 게임 파일을 읽고 해석하는 네임스페이스다. 이 파일에는 InlinePicture 형식이 있다.
 namespace Netstorm.Assets;
 
 /// <summary>
@@ -37,6 +38,7 @@ public static class InlinePicture
             return index < frames.Codes.Count ? index : frames.DefaultFrame;
         // 글자 1~2개 뒤에 번호가 오는 클러스터 이름 표기 (D1 → 방향 D, 번호 1)
         int letters = 0;
+        // 프레임 이름 앞의 ASCII 글자 수를 세어 번호가 시작하는 위치를 찾는다.
         while (letters < frameName.Length && char.IsAsciiLetter(frameName[letters])) letters++;
         if (letters is 1 or 2 && int.TryParse(frameName[letters..], NumberStyles.None, CultureInfo.InvariantCulture, out int code))
         {

@@ -15,6 +15,7 @@ function need(hook) { if (typeof hook !== 'function') throw new Error('Chat 패�
 // 명시 물리 안의 실제 BYTE/WORD/DWORD 만 낮은 BYTE 부터 읽는다(폭 밖의 인접 BYTE 는 읽지 않는다, 범위 밖은 RangeError).
 function read(bytes, at, width = 4) {
     if (at > bytes.length || width > bytes.length - at) throw new RangeError('Chat 패킷 읽기의 실제 물리 부족');
+    // 지정 폭의 바이트를 little endian 부호 없는 정수로 합친다.
     let value = 0; for (let index = 0; index < width; index += 1) value += bytes[at + index] * 2 ** (index * 8);
     return value;
 }
@@ -22,12 +23,14 @@ function read(bytes, at, width = 4) {
 // 주변 꼬리를 유지하며 지정 원문 폭만 쓴다(WORD/BYTE 절단도 이 store 에서 발생한다, 범위 밖은 RangeError).
 function put(bytes, at, value, width = 4) {
     if (at > bytes.length || width > bytes.length - at) throw new RangeError('Chat 패킷 쓰기의 실제 물리 부족');
+    // 값을 지정 폭만큼 little endian 바이트로 나눠 쓴다.
     for (let index = 0; index < width; index += 1) bytes[at + index] = Math.floor(value / 2 ** (index * 8)) & 0xff;
 }
 
 // 첫 NUL 까지의 현재 바이트를 바이트 문자열로 읽는다(NUL 이 없으면 RangeError).
 function text(bytes) {
     const end = bytes.indexOf(0); if (end < 0) throw new RangeError('Chat 패킷 문자열의 실제 NUL 없음');
+    // NUL 앞까지의 본문 바이트를 문자열로 옮긴다.
     let value = ''; for (let index = 0; index < end; index += 1) value += String.fromCharCode(bytes[index]);
     return value;
 }
@@ -50,6 +53,7 @@ export function sendChatPacket(manager, recipients, body, hooks) {
         battleText += text(body); if (global(BATTLE)) transformed = true;
     }
     const actualName = empty ? NAMELESS : text(name); const nameSize = actualName.length + 1;
+    // 변환한 본문을 쓸 때는 그 문자열을 바이트 배열로 바꾼다.
     let message = body; if (transformed) { message = new Uint8Array(battleText.length); for (let index = 0; index < battleText.length; index += 1) message[index] = battleText.charCodeAt(index) & 0xff; }
     const count = read(object, 0); const recipientsSize = count * 4;
     if (nameSize > 0x7fff || message.length > 0xffff || recipientsSize > memory(read(object, 8)).length) throw new RangeError('Chat 패킷의 실제 이름/본문/수신자 복사 범위 부족');

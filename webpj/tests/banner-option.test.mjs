@@ -84,6 +84,7 @@ test('OwnerColorTableState: 최초 등록 전 설정 해석은 무시되고 초�
     assert.equal(owner.enabled, 1);
     // 일반 표(다리 82 포함)와 전용 표(111·141·137)는 만들어지고 배너 표(94·97·85·71·128)는 없다.
     for (const type of [82, 111, 141, 137]) assert.notEqual(tokens[type], 0, `타입 ${type}`);
+    // 배너 표 대상 타입에는 색표 토큰이 생기지 않았는지 확인한다.
     for (const type of [94, 97, 85, 71, 128]) assert.equal(tokens[type], 0, `타입 ${type}`);
     // 배너를 끄면(0) 지면 97·받침 윗면 94 표가 생기고 다시 그리기가 한 번 늘어난다.
     owner.setEnabled(0, redraw);
@@ -147,6 +148,7 @@ test('OwnerColorTableState: 전용 표는 primary 가 저장한 명도를 읽고
     assert.equal(owner.color(111, 1).length, 256);
     // 일반 띠 표는 228..245 만 바꾸고 나머지는 항등이다.
     const standard = owner.color(158, 3);
+    // 일반 띠 색표의 228번 미만 색은 항등 변환인지 확인한다.
     for (let index = 0; index < 228; index += 1) assert.equal(standard[index], index);
     assert.ok(standard.slice(228, 246).some((value, offset) => value !== 228 + offset));
     // 지원하지 않는 전용 소스·잘못된 오프셋은 같은 훅 계약에서 거부한다(내부 훅은 setEnabled 경로로만 닿으므로 함수로 직접 검사).

@@ -2,6 +2,7 @@
 #pragma once
 #include <cstdint>
 #include <span>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 SavedStateReadPurpose 형식이 있다.
 namespace netstorm::client {
 class Client; // 현재 Player/이름/Core/State 소유자가 동기 읽기보다 오래 살아야 한다.
 enum class SavedStateReadPurpose { Apply,Inspect }; // Apply는 실제 재접속에 반영하고 Inspect는 독립 출력에서 원래 반환값만 조회한다.

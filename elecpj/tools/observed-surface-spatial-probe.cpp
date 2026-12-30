@@ -1,4 +1,4 @@
-// EL-9-03 후보: 창 없이 실제 C++ 풀·해시의 초기/변경 관측을 만든다.
+// 창 없이 실제 C++ 풀·해시의 초기/변경 관측을 만든다. (EL-9-03)
 #include "observed-surface-spatial.h"
 #include "o/SidPool.h"
 #include "o/SquidHash.h"

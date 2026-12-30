@@ -1,7 +1,7 @@
 // 0042dc90 채팅 중계와 41h 등록을 기준선 1f00a25a의 RawChatRelay.cpp/.h에서 옮긴다.
 // 사용: relayChatPacket(sender, mutablePacket, { value: mask }, hooks). 주소→현재 전투 접두→서버 자기 수신자→로컬 수신 순서다.
 // mask는 ClientChatWindowGlobals.receivedMask를 접근자로 빌려야 한다. 다른 subscriber로의 LAN 중계는 hooks.player·channel·connected·send를 준 호출자(LAN 전투)만 하며, 주지 않으면 웹 제외 오류다(2026-12-23 E2955).
-// 기준선 뒤 canonical 장기 수신기 재등록은 분배표 소유자와 함께 4-D에서 연결한다. (2026-11-14 WB04-E449)
+// 이 모듈은 canonical 장기 수신기를 다시 등록하지 않는다. (2026-11-14 WB04-E449)
 import { observeChatPacket } from './raw-chat-packet.js';
 
 // 선택된 실제 효과만 요구한다. 미선택 장치는 요구하지 않는다.

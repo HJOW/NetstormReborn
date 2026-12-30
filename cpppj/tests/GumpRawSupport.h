@@ -3,6 +3,7 @@
 #include "ConstructionSupport.h"
 #include "client/GumpCreate.h"
 
+// 시험들이 함께 쓰는 도우미의 네임스페이스다. 이 파일에는 Bytes, Decode, Encode 함수가 있다.
 namespace netstorm::test::gumpraw {
 using namespace netstorm::test::construction;
 using namespace netstorm::client;

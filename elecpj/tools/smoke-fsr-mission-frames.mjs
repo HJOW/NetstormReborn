@@ -13,6 +13,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), r
 const { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');
 const output = path.resolve(process.argv[2] || path.join(root, 'out', 'fsr-frames-' + Date.now())), user = path.join(output, 'UserData');
 if (fs.existsSync(output)) throw new Error('새 결과 폴더가 필요합니다.'); fs.mkdirSync(output, { recursive: true });
+// 오류·외부 요청·측정 행을 담는 보고서와 앱 핸들이다.
 const report = { errors: [], external: [], rows: [] }; let application;
 
 // 현재 대화상자의 실제 버튼을 누른다.
@@ -43,6 +44,7 @@ async function selectResolution(page, width, height, enabled) {
 try {
     new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { language: 1, welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
     application = await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: user }, timeout: 60000 });
+    // 첫 창을 받아 긴 게임 진행을 견디도록 제한 시간을 늘린다.
     const page = await application.firstWindow(); page.setDefaultTimeout(120000);
     page.on('pageerror', error => report.errors.push(error.stack ?? error.message)); page.on('console', message => { if (message.type() === 'error') report.errors.push(message.text()); });
     page.on('request', request => { if (/^https?:/iu.test(request.url())) report.external.push(request.url()); });
@@ -55,6 +57,7 @@ try {
         await selectResolution(page, width, height, enabled);
         await page.evaluate(() => { const app = window.netstorm, presenter = app._presenter, output = presenter.output, original = presenter.present, originalOutput = output.present; window.fsrFrameTrace = { start: performance.now(), gameStart: app._gameClock.gameSeconds(), times: [], durations: [], handled: 0, original, originalOutput }; output.present = function (...args) { const handled = originalOutput.apply(this, args); if (handled) window.fsrFrameTrace.handled++; return handled; }; presenter.present = function (...args) { const start = performance.now(); try { return original.apply(this, args); } finally { const trace = window.fsrFrameTrace; trace.times.push(start); trace.durations.push(performance.now() - start); } }; });
         await page.waitForTimeout(5000);
+        // 표시 호출 간격과 게임 시각을 모으고 가로챈 함수를 원래대로 되돌린다.
         const row = await page.evaluate(() => { const app = window.netstorm, trace = window.fsrFrameTrace, elapsedMs = performance.now() - trace.start; app._presenter.present = trace.original; app._presenter.output.present = trace.originalOutput; const intervals = trace.times.slice(1).map((time, index) => time - trace.times[index]); return { elapsedMs, gameStart: trace.gameStart, gameEnd: app._gameClock.gameSeconds(), calls: trace.times.length, handled: trace.handled, callsPerSecond: trace.times.length * 1000 / elapsedMs, maxIntervalMs: intervals.length ? Math.max(...intervals) : null, maxPresentMs: trace.durations.length ? Math.max(...trace.durations) : null, selected: app._presenter.output.selected, state: app._presenter.output.state, sameWorld: window.fsrObservedWorld === app._campaignWorld, sameSession: window.fsrObservedSession === app._campaignWorld.session(), canvas: [app._layout.canvasWidth, app._layout.canvasHeight] }; });
         assert.ok(row.calls > 0); assert.equal(row.handled > 0, enabled); assert.ok(row.gameEnd > row.gameStart, '미션 게임 시각 진행'); assert.equal(row.selected, enabled); if (enabled) assert.equal(row.state, 'supported'); assert.equal(row.sameWorld, true); assert.equal(row.sameSession, true); report.rows.push({ width, height, ...row });
     }

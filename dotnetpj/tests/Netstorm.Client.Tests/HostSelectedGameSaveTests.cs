@@ -12,6 +12,7 @@ using Netstorm.Client.Input;
 using Netstorm.Client.Player;
 using Netstorm.Client.Scripting;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostSelectedGameSaveTests, SaveScene 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 실제 Game의 선택 저장(SaveGoMain→SnapshotNativeCurrent)이 설치본이 아닌 사용자 루트에만 쓰는지 확인한다.
@@ -44,8 +45,11 @@ public sealed class HostSelectedGameSaveTests
             Assert.True(screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet));
             startup.Draw(screen);
             Game = new ClientHostGame(new HostFrameDriver(screen, Input), HostOptions.Parse([]), startup);
+            // 게임의 비공개 필드를 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!;
+            // 게임의 비공개 필드에 값을 넣는다.
             void Set(string name, object value) => typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(Game, value);
+            // 게임의 비공개 초기화 메서드를 이름으로 부른다.
             void Init(string name) => typeof(ClientHostGame).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(Game, null);
             Init("PrepareNativeAssetTables");
             var menu = new HostMainMenu(startup, screen, new() { Now = () => 1, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 });
@@ -110,6 +114,7 @@ public sealed class HostSelectedGameSaveTests
         /// <summary>실제 Fort 파일을 격리 설치본에 시드한다.</summary>
         public void SeedFort(string fortName)
         {
+            // 게임의 비공개 필드를 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!;
             var startup = Field<HostStartupScene>("_startup");
             Temp.Seed("d/" + fortName + ".fort", startup.Files.TryReadAllBytes("d/" + fortName + ".fort")!);
@@ -118,6 +123,7 @@ public sealed class HostSelectedGameSaveTests
         /// <summary>실제 Fort 대기·현재 이름을 둔다.</summary>
         public void NameFort(string current, string pending)
         {
+            // 게임의 비공개 필드를 읽는다.
             T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(Game)!;
             var resources = Field<ClientStateResources>("_stateResources");
             Encoding.ASCII.GetBytes(current + "\0").CopyTo(resources.FortNames.CurrentBytes());
@@ -160,6 +166,7 @@ public sealed class HostSelectedGameSaveTests
         scene.SeedFort("BC1Menu");
         scene.NameFort("BC1Menu", "BC1Menu");
         var game = scene.Game;
+        // 게임의 비공개 필드를 리플렉션으로 읽는다.
         T Field<T>(string name) where T : class => (T)typeof(ClientHostGame).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(game)!;
         var local = Field<ClientLocalStateGlobals>("_localState");
         var dataRoot = Field<HostStartupScene>("_startup").Files.BaseDirectory!;

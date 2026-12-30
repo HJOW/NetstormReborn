@@ -91,6 +91,7 @@ test('TypeParser: 실제 자산 116개의 클러스터 그림 참조 수는 레�
     let clusters = 0;
     // 모든 자산의 모든 클러스터가 그림 참조를 하나 이상 가지고 개수가 imageCount 와 같다.
     for (const definition of table.definitions) {
+        // 자산의 클러스터마다 그림 참조 수와 형식이 맞는지 확인한다.
         for (const cluster of definition.clusters) {
             assert.ok(cluster.images.length >= 1 && cluster.images.length === cluster.imageCount);
             assert.ok(cluster.images.every((image) => typeof image.file === 'string' && Number.isInteger(image.number)));

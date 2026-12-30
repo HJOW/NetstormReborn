@@ -9,6 +9,7 @@
 #include <stdexcept>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: Grid, Types.
 namespace {
 // 이동 검사 범위에만 지면을 놓아 허공 우회가 생기지 않게 한다.
 std::unique_ptr<GroundGrid> Grid() {

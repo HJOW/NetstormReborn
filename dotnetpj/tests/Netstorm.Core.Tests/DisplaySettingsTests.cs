@@ -1,5 +1,6 @@
 using Netstorm.Core.Display;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 DisplaySettingsTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>표시 설정 저장·복구 테스트 (원본의 전체화면 저장 후 재실행 오류를 재현하지 않기 위한 안전장치 포함)</summary>

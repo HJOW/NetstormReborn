@@ -1,6 +1,7 @@
 using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 BattleSession, HarvestPhase, PriestHarvestTask 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>사제·수송 유닛이 간헐천에서 결정을 가져와 신전에 전달하는 수집 경제.</summary>

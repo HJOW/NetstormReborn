@@ -26,7 +26,9 @@ function readRows(file) {
     return fs.readFileSync(file, 'utf8').split(/\r?\n/).filter((line) => line.length > 0 && line[0] !== '#').map((line) => line.split('\t'));
 }
 
+// 난수 시드 초기화의 원본 관측 행이다.
 const seedRows = readRows(SEED_FIXTURE);
+// 게임 시계의 원본 관측 행이다.
 const clockRows = readRows(CLOCK_FIXTURE);
 
 // double 반환값을 원본 출력처럼 리틀엔디언 8바이트 16진 문자열로 바꾼다(허용 오차로 차이를 숨기지 않는다). (2026-11-05 WB04-C1)
@@ -105,6 +107,7 @@ test('GameRandomSeed: 공급자 누락·예외 때 모드 복원·고정 시드'
     new GameRandomSeed(globals, () => { throw new Error('부르지 않아야 함'); }).initialize();
     // 고정 시드로 시작한 CRT 는 104번 전진했다.
     const crt = new CrtRandom(FIXED_RANDOM_SEED);
+    // 비교용 CRT 난수를 103번 진행시킨다.
     for (let index = 0; index < 103; index += 1) crt.next();
     assert.equal(globals.crt.state, crt.state);
 });

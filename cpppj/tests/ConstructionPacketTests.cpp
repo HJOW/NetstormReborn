@@ -7,6 +7,7 @@
 #include <sstream>
 #include <stdexcept>
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: PacketFields, PacketBytes, PacketNumber.
 namespace {
 // 마지막빈필드도보존하며선택한한구분자로만나눈다.
 std::vector<std::string> PacketFields(std::string_view line,char delimiter) {

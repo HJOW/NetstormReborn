@@ -9,6 +9,7 @@
 #include <string_view>
 
 using namespace netstorm::client;
+// 이 파일 안에서만 쓰는 도우미다: ExplicitStop, DockScene.
 namespace {
 using namespace netstorm::test::gumpraw;
 constexpr std::uint32_t kNodeAddress=0x01000100,kNodeStride=0x200; // 원문의 격리 포인터를 검사 토큰과 구별한다.

@@ -156,6 +156,7 @@ def main():
     oracle,rows=Oracle(),[];inputs=cases()  # 실제실행기와독립입력이다.
     for index,case in enumerate(inputs):  # 두정밀도반환/전체호출순서를비교한다.
         previous=None
+        # 두 정밀도로 실행하며 실패하면 사례 번호와 입력을 붙여 다시 던진다.
         for control in CONTROLS:
             try:
                 observed=oracle.run(case,control)

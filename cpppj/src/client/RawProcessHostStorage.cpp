@@ -7,6 +7,7 @@
 
 namespace netstorm::client { // Client와 독립 Storage가 동일한 장기 Host 경로를 사용한다.
 namespace { // 실제 Kernel.Clear의 가상 소멸 효과가 진행되는 한정 호출 수명이다.
+// Kernel.Clear가 끝날 때까지 현재 Runtime 대여를 붙드는 구조체이다.
 struct ClearCall {
     std::shared_ptr<o::ProcessHostRuntimeBindings> runtime; // 같은 대여를 실제 Clear 정상/예외 복귀까지 소유한다.
     std::shared_ptr<void> owner; //SID소진가상삭제/실제Clear가빌린전체owner의수명을반환까지유지한다.

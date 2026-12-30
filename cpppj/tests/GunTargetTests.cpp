@@ -7,6 +7,7 @@
 #include "client/SquidRenderer.h"
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: GunTargetScene.
 namespace {
 // fixture의 같은 source Pop 좌표와 현재 중심이다. 판단 결과를 만드는 상수는 아니다.
 constexpr float kSourceX=50.75f,kSourceY=52.5f,kCenterX=50.25f,kCenterY=52.0f;
@@ -147,6 +148,7 @@ TEST_CASE(rawGunTarget_native_all) { ReplayGunTarget(false); }
 // 같은 native 입력으로 현재 Player 읽기를 검증하며 신규 원본 관찰 수로 합산하지 않는다.
 TEST_CASE(rawGunTarget_current_player_reads) { ReplayGunTarget(true); }
 
+// 결합이나 효과 장치가 빠지면 사정선 검사가 실패하는지 검사한다.
 TEST_CASE(rawGunTarget_bindings_and_missing_effect) {
     GunTargetScene scene(true);const std::array<std::uint32_t,18> input{4,128,0,0,std::bit_cast<std::uint32_t>(10.5f),std::bit_cast<std::uint32_t>(55.75f),std::bit_cast<std::uint32_t>(52.5f),0,0x10,0,2,2,0,0,1,0,1,15050};scene.Prepare(input);
     RawGunTarget missing(scene.pool,scene.hash,scene.types,scene.targetTypes,scene.shapes,scene.state);
@@ -159,6 +161,7 @@ TEST_CASE(rawGunTarget_bindings_and_missing_effect) {
     scene.state.playerFlags[1]=0x20;scene.events.clear();logic.CannonRay(query,0);CHECK(scene.events.empty());
 }
 
+// 실제 포의 프레임에서 발사 판정이 이루어지는지 검사한다.
 TEST_CASE(rawGunTarget_actual_gun_frame_fire) {
     GunTargetScene scene(true);const std::array<std::uint32_t,18> input{3,128,0,0,std::bit_cast<std::uint32_t>(10.5f),std::bit_cast<std::uint32_t>(55.75f),std::bit_cast<std::uint32_t>(52.5f),0,0x10,0,2,2,0,0,3,0,0,15050};scene.Prepare(input);
     const Sid parent{15000};auto raw=scene.pool.AllocatedBytes(parent);std::fill(raw.begin(),raw.end(),std::uint8_t{});raw[10]=128;raw[34]=1;

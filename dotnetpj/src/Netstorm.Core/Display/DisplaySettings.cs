@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 DisplaySettings 형식이 있다.
 namespace Netstorm.Core.Display;
 
 /// <summary>
@@ -88,7 +89,7 @@ public sealed class DisplaySettings
     public bool SpeakerSwap { get; set; }
 
     /// <summary>
-    /// 원본 Options "Auto-Demo" 켜짐 상태 (2026-10-01 녹화 시작 시 켜짐). 클론은 값만 저장하며 자동 데모 재생은 아직 없다.
+    /// 원본 Options "Auto-Demo" 켜짐 상태 (2026-10-01 녹화 시작 시 켜짐). 이 속성은 값만 보관하며, 자동 데모 재생은 클라이언트 지역 상태의 AutoDemo 값을 읽는다.
     /// </summary>
     public bool AutoDemo { get; set; } = true;
 

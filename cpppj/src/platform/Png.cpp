@@ -12,6 +12,7 @@ const std::array<std::uint32_t, 256>& CrcTable() {
         std::array<std::uint32_t, 256> result{};
         for (std::uint32_t index = 0; index < 256; ++index) { // 한 바이트 값의 8비트 시프트를 누적한다.
             std::uint32_t value = index;
+            // 한 바이트의 8비트를 다항식으로 누적해 CRC 표의 값을 만든다.
             for (int bit = 0; bit < 8; ++bit) value = (value & 1U) ? (0xedb88320U ^ (value >> 1)) : (value >> 1);
             result[index] = value;
         }
@@ -55,17 +56,20 @@ void PutLiteralLength(BitWriter& writer, unsigned symbol) {
 }
 }
 
+// 자료의 CRC-32를 계산한다. seed로 이어서 계산할 수 있다.
 std::uint32_t Crc32(std::span<const std::uint8_t> data, std::uint32_t seed) {
     std::uint32_t value = ~seed;
     for (const auto byte : data) value = CrcTable()[(value ^ byte) & 0xffU] ^ (value >> 8); // 바이트마다 표를 한 번 조회한다.
     return ~value;
 }
+// 자료의 Adler-32 검사값을 계산한다.
 std::uint32_t Adler32(std::span<const std::uint8_t> data) {
     std::uint32_t a = 1, b = 0;
     for (const auto byte : data) { a = (a + byte) % 65521U; b = (b + a) % 65521U; } // 두 합을 모듈로 65521로 누적한다.
     return (b << 16) | a;
 }
 
+// 자료를 고정 Huffman과 LZ77로 압축해 zlib 형식으로 돌려준다.
 std::vector<std::uint8_t> ZlibCompress(std::span<const std::uint8_t> data) {
     std::vector<std::uint8_t> out;
     out.reserve(data.size() / 4 + 64);
@@ -93,16 +97,19 @@ std::vector<std::uint8_t> ZlibCompress(std::span<const std::uint8_t> data) {
             }
         }
         const auto advance = [&](std::size_t count) { // count개 위치를 해시 사슬에 등록하고 앞으로 간다.
+            // count개 위치를 해시 사슬에 등록하며 읽기 위치를 앞으로 옮긴다.
             for (std::size_t step = 0; step < count; ++step, ++at) {
                 if (at + kMinMatch <= data.size()) { const auto key = hash(at); previous[at] = head[key]; head[key] = static_cast<std::int32_t>(at); }
             }
         };
         if (bestLength >= kMinMatch) {
             unsigned code = 0; // 길이 부호 번호(0..28)다.
+            // 일치 길이에 해당하는 길이 부호 번호를 찾는다.
             while (code + 1 < kLengthBase.size() && kLengthBase[code + 1] <= bestLength) ++code;
             PutLiteralLength(writer, 257 + code);
             if (kLengthExtra[code]) writer.Put(static_cast<std::uint32_t>(bestLength - kLengthBase[code]), kLengthExtra[code]);
             unsigned distanceCode = 0; // 거리 부호 번호(0..29)다.
+            // 일치 거리에 해당하는 거리 부호 번호를 찾는다.
             while (distanceCode + 1 < kDistanceBase.size() && kDistanceBase[distanceCode + 1] <= bestDistance) ++distanceCode;
             writer.PutCode(distanceCode, 5);
             if (kDistanceExtra[distanceCode]) writer.Put(static_cast<std::uint32_t>(bestDistance - kDistanceBase[distanceCode]), kDistanceExtra[distanceCode]);
@@ -148,6 +155,7 @@ std::vector<std::uint8_t> Assemble(std::uint32_t width, std::uint32_t height, st
 }
 }
 
+// 팔레트 인덱스 이미지를 PNG 바이트로 인코딩한다.
 std::vector<std::uint8_t> EncodePngIndexed(std::uint32_t width, std::uint32_t height, std::uint32_t pitch,
                                            std::span<const std::uint8_t> pixels, std::span<const std::uint8_t, 768> palette) {
     if (!width || !height || pitch < width || static_cast<std::uint64_t>(pitch) * (height - 1) + width > pixels.size()) throw std::invalid_argument("PNG 인덱스 이미지 크기 범위");
@@ -160,6 +168,7 @@ std::vector<std::uint8_t> EncodePngIndexed(std::uint32_t width, std::uint32_t he
     }
     return Assemble(width, height, 3, palette, raw);
 }
+// RGBA 픽셀 이미지를 PNG 바이트로 인코딩한다.
 std::vector<std::uint8_t> EncodePngRgba(std::uint32_t width, std::uint32_t height, std::span<const std::uint8_t> rgba) {
     if (!width || !height || static_cast<std::uint64_t>(width) * height * 4 > rgba.size()) throw std::invalid_argument("PNG RGBA 이미지 크기 범위");
     std::vector<std::uint8_t> raw;
@@ -185,6 +194,7 @@ struct BitReader {
 // 부호 길이로 만든 정규 Huffman 표다.
 struct Huffman {
     std::array<std::uint16_t, 16> counts{}; std::vector<std::uint16_t> symbols; // 길이별 부호 수와 부호 순서의 심볼이다.
+    // 부호 길이 목록으로 Huffman 복호 표를 만든다. 부호가 넘치면 손상 예외를 던진다.
     explicit Huffman(std::span<const std::uint8_t> lengths) : symbols(lengths.size()) {
         for (const auto length : lengths) ++counts[length]; // 길이마다 센다.
         counts[0] = 0; int left = 1;
@@ -207,6 +217,7 @@ struct Huffman {
 // 큰 끝부터인 32비트를 읽는다.
 std::uint32_t Be32(std::span<const std::uint8_t> bytes, std::size_t at) { return static_cast<std::uint32_t>(bytes[at]) << 24 | static_cast<std::uint32_t>(bytes[at + 1]) << 16 | static_cast<std::uint32_t>(bytes[at + 2]) << 8 | bytes[at + 3]; }
 }
+// zlib 자료를 최대 limit 바이트까지 해제해 돌려준다.
 std::vector<std::uint8_t> ZlibDecompress(std::span<const std::uint8_t> data, std::size_t limit) {
     if (data.size() < 6 || (data[0] & 15) != 8 || (data[0] * 256 + data[1]) % 31 != 0 || (data[1] & 32)) throw std::runtime_error("zlib 머리 손상");
     BitReader input{data.subspan(2, data.size() - 6)}; std::vector<std::uint8_t> out;
@@ -247,6 +258,7 @@ std::vector<std::uint8_t> ZlibDecompress(std::span<const std::uint8_t> data, std
     if (Adler32(out) != Be32(data, data.size() - 4)) throw std::runtime_error("zlib 검사합이 다르다");
     return out;
 }
+// PNG를 해석해 RGBA 픽셀 이미지로 돌려준다.
 PngPixels DecodePngRgba(std::span<const std::uint8_t> png) {
     constexpr std::array<std::uint8_t, 8> signature{0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a};
     if (png.size() < 8 || !std::equal(signature.begin(), signature.end(), png.begin())) throw std::runtime_error("PNG 서명이 아니다");

@@ -6,7 +6,9 @@
 #include <unordered_set>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawPriestDamage 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Multiply, Difference, Read.
 namespace {
 // 원본HP/frame/종속체인 필드의 실제byte위치다.
 constexpr std::size_t kHealth=26,kHead=6,kNext=4;

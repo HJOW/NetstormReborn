@@ -1,18 +1,19 @@
 using System.Text.RegularExpressions;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TypeFlag1, TypeFlag2, RiftTypeSource 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>타입 플래그 1(원본 타입 구조체 +0xe8, "typeFlags")의 비트 가운데 저장 형식과 분류에 쓰이는 것이다. 이름은 .type의 플래그 단어와 원본 assert 문자열을 따른다.</summary>
 /// <remarks>2026-11-02 F1에서 추가했다(cpppj <c>TypeFlag1</c>).</remarks>
 public static class TypeFlag1
 {
-    /// <summary><c>default_hotspot</c>.</summary>
+    /// <summary>타입 속성 default_hotspot을 나타내는 플래그 비트다.</summary>
     public const uint DefaultHotspot = 0x1;
 
     /// <summary><c>mayDropOnIsle</c>. 후처리가 rim이 아니면 켠다.</summary>
     public const uint MayDropOnIsle = 0x2;
 
-    /// <summary><c>mayDropOnRim</c>.</summary>
+    /// <summary>타입 속성 mayDropOnRim을 나타내는 플래그 비트다.</summary>
     public const uint MayDropOnRim = 0x4;
 
     /// <summary><c>maxHitPoints</c> 속성이 있으면 켜진다.</summary>
@@ -56,7 +57,7 @@ public static class TypeFlag2
     /// <summary>소용돌이(신전).</summary>
     public const uint Vortex = 0x200;
 
-    /// <summary>group = battery(5).</summary>
+    /// <summary>타입이 배터리 그룹임을 나타내는 플래그 비트다.</summary>
     public const uint GroupBattery = 0x800;
 
     /// <summary>묻힌 자원.</summary>
@@ -74,10 +75,10 @@ public static class TypeFlag2
     /// <summary>포대 자리.</summary>
     public const uint Emplacement = 0x40000;
 
-    /// <summary>group = blocker(2).</summary>
+    /// <summary>타입이 블로커 그룹임을 나타내는 플래그 비트다.</summary>
     public const uint GroupBlocker = 0x4000000;
 
-    /// <summary>group = archer(0)·cannon(1).</summary>
+    /// <summary>타입이 궁수 또는 대포 그룹임을 나타내는 플래그 비트다.</summary>
     public const uint GroupArcherOrCannon = 0x8000000;
 
     /// <summary>소유 플레이어 1바이트를 저장하는 타입(패치 DAT_00542644).</summary>
@@ -191,7 +192,7 @@ public sealed class RiftTypeTable
         new("focus", 0, 0, true), new("guy", 0, 0x400, true), new("geyser", 0, 0x10000000, true),
         new("flyer", 0, 0x100000, false), new("residence", 0, 0x40000000, true), new("fringe", 0, 0x1000, false),
         new("priest", 0, 0x200000, false), new("dais", 0, 0x400000, false), new("altar", 0, 0x80000000, false),
-        // `predictable`은 +0x1e8에 99를 OR 한다. 그 필드는 아직 옮기지 않아 비트 없이 둔다(cpppj와 같다)
+        // `predictable`은 +0x1e8에 99를 OR 한다. 그 필드는 두지 않으므로 비트 없이 둔다(cpppj와 같다)
         new("predictable", 0, 0, false),
     ];
 
@@ -509,6 +510,7 @@ public sealed class RiftTypeTable
         {
             double? number = property.Number;
             string? text = property.Text;
+            // 속성 이름이 같은지 ASCII 대소문자 구분 없이 비교한다.
             bool Is(string name) => RiftTypeDefinition.AsciiEqual(property.Name, name);
             if (Is("maxHitPoints"))
             {

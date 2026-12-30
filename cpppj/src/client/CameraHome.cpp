@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 CameraHome 형식의 함수 본문이 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Coordinate.
 namespace {
 // resetCamera가 선택하는 사제 genus와 free/dead 공통 상태 비트다.
 constexpr std::uint32_t kPriestGenus=0x200000U;

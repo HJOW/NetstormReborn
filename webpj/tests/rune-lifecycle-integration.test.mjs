@@ -30,6 +30,7 @@ const forbidden = () => assert.fail('이 룬 입력에서 선택되지 않는 �
 test('CPP1515 룬 통합: 실제 생성→Pop→건설 Form 완료→Unpop/Repop→304 예약과 PATCH 전송 두 건이 연결된다', () => {
     // 실제 188개 생성자 메타데이터를 유지하고 세 자산의 명시 HP/크기/분류만 바꾼다.
     const types = realPlayerAssets().types.map((record) => ({ ...record }));
+    // 룬 타입 164·165·166 의 크기·분류·HP 를 시험 값으로 바꾼다.
     for (const type of [164, 165, 166]) {
         Object.assign(types[type], { footX: 1, footY: 1, flags1: 16, flags2: 0, maxHitPoints: 200 });
     }
@@ -65,6 +66,7 @@ test('CPP1515 룬 통합: 실제 생성→Pop→건설 Form 완료→Unpop/Repop
     put(pool.allocated(altar), 12, 1, 2);
     put(pool.allocated(rune), 26, 0);
     pool.allocated(rune)[40] |= 1;
+    // 다이스와 제단 슬롯을 지정 좌표의 정상 상태로 만들고 해시에 등록한다.
     for (const sid of [dais, altar]) {
         const raw = pool.allocated(sid);
         raw[11] = 0;

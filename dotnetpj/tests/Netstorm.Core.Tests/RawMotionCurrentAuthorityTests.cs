@@ -1,5 +1,6 @@
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawMotionCurrentAuthorityTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 운반체·사제 이동의 현재 권한·모드 대조를 고정한다. 2026-12-16 DN-CP1467~1471에서 추가했다.

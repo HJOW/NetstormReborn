@@ -17,6 +17,7 @@ void ReceivePut(std::span<std::uint8_t> bytes,std::size_t offset,std::uint32_t v
 std::span<std::uint8_t> ReceiveRaw(SidPool& pool,Sid sid) { const auto raw=pool.Slot(sid);return {const_cast<std::uint8_t*>(raw.data()),raw.size()}; } // 예약/free 여부를 선행 필터로 추가하지 않는다.
 std::uint16_t ReceiveCoordinate(double value) { if (!std::isfinite(value) || value<-2147483648.0 || value>=2147483648.0) throw std::out_of_range("객체 수신 좌표의 실제 정수 범위");return static_cast<std::uint16_t>(static_cast<std::int32_t>(value)); } // 유효 표시 좌표의 ftol 하위WORD를 쓴다.
 }
+// 패킷의 객체 정보를 풀의 슬롯에 쓰거나 검증 모드면 비교만 한다.
 void ReceiveRawSquid(SidPool& pool,std::span<const std::uint8_t> packet,SquidReceiveState state,const SquidReceiveHooks& hooks) {
     if (pool.Edition()!=OriginalEdition::Patch1078 || packet.size()<35) throw std::invalid_argument("객체 수신의 PATCH35BYTE 물리 계약");
     const Sid incoming{static_cast<std::uint16_t>(ReceiveRead(packet,4,2))};

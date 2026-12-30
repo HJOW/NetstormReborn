@@ -9,7 +9,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawIceRicochet 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: ReadIce, IceFloat, IcePoint 등.
 namespace {
 constexpr float kSnapBias=0.99999F,kInverseTurn=1.0F/360.0F; // 실제00502310과0050b534의 binary32 상수다.
 constexpr std::uint32_t kAirborne=0x120000; // 원문 후보의 두 비행 플래그다.
@@ -22,6 +24,7 @@ std::uint32_t ReadIce(std::span<const std::uint8_t> raw,std::size_t at) {
 }
 // 원본 float 저장값과 좌표 쌍을 비트 그대로 읽는다.
 float IceFloat(std::span<const std::uint8_t> raw,std::size_t at) { return std::bit_cast<float>(ReadIce(raw,at)); }
+// raw 슬롯에서 x, y float 좌표 쌍을 읽는다.
 std::array<float,2> IcePoint(std::span<const std::uint8_t> raw,std::size_t at) { return {IceFloat(raw,at),IceFloat(raw,at+4)}; }
 //00468e70은 정확히360인 값을 유지하며 음수 보정에서 float 역수를 사용한다.
 float NormalizeIce(float angle) {

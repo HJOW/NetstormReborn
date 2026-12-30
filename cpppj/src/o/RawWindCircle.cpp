@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 WindCirclePoint, WindCirclePosition 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Read, Type.
 namespace {
 constexpr double kPi=3.141593; // 원본502328의 double이다.
 constexpr float kDegreeScale=0.0055555556900799274F; // 원본502320의 float이다.
@@ -19,12 +21,14 @@ const RiftTypeRecord& Type(const SidPool& pool,std::span<const RiftTypeRecord> t
     const auto kind=pool.Slot(sid)[10];if (kind>=types.size()) throw std::out_of_range("Wind 원주 현재 TYPE 범위");return types[kind];
 }
 }
+// 중심 (x, y)에서 반지름 count인 원주의 index번째 다음 점 좌표를 계산한다.
 std::array<float,2> WindCirclePoint(float x,float y,std::int32_t count,std::int32_t index) {
     if (!count) throw std::invalid_argument("Wind 원주 개수0 나눗셈");
     const auto next=std::bit_cast<std::int32_t>(std::bit_cast<std::uint32_t>(index)+1U); // 원본 add의 하위DWORD 감김이다.
     const auto angle=static_cast<double>(360/count)*static_cast<double>(next)*kPi*static_cast<double>(kDegreeScale);
     return {static_cast<float>(std::cos(angle)*static_cast<double>(count)+x),static_cast<float>(std::sin(angle)*static_cast<double>(count)+y)};
 }
+// 부모 객체 중심을 기준으로 소환 비행체의 원주상 현재 위치를 계산한다.
 std::array<float,2> WindCirclePosition(const SidPool& pool,std::span<const RiftTypeRecord> types,Sid parent,Sid flyer,const WindAviaryProcessFields& fields,const WindCircleHeaderRead& readHeader) {
     if (pool.Edition()!=OriginalEdition::Patch1078 || types.size()!=188 || !readHeader) throw std::invalid_argument("Wind 원주 PATCH/188TYPE/현재 헤더 필요");
     const auto header=readHeader(flyer,pool.Slot(flyer)[40]&1U,13); // owner 콜백 뒤 현재 생성 비행체를 조회한다.

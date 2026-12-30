@@ -4,6 +4,7 @@
 #include "o/SquidPostPop.h"
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidOwnerDiagnostics, SquidOwnerMode, SquidOwner 형식이 있다.
 namespace netstorm::o {
 struct SquidOwnerDiagnostics { // 같은 World의 TYPE와 Client 진단을 선택 위치에서 빌린다.
     std::span<const RiftTypeRecord> types; // 빈 경우 독립 입력의 기존 생성 시 사본을 사용한다.

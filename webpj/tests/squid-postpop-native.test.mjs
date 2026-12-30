@@ -112,6 +112,7 @@ test('SquidPostPop(Native): 기본 장치는 셋 모두 필요하고 현재 Sess
 
 test('SquidPostPop(Native): 기본 자원 분배와 Dude·보호막 파생 우선순위 및 미설치를 구분한다', () => {
     const tables = [FACTORY_TABLE, 0x509210, BURIED_TABLE, ASSET_TABLE, CARRIER_TABLE, DAMAGEABLE_TABLE, 0x508cc8, 0x502c38, 0x502cf0, 0x502db0, 0x507770, 0x5040c0, 0x504198, 0x50e888, 0x509470];
+    // 기본 자원 분배 장치가 선택되는 가상 표들을 차례로 검사한다.
     for (const table of tables) {
         const s = scene(table);
         const calls = [];
@@ -221,7 +222,7 @@ test('SquidPostPopList: 같은 실제 저장소/행 정체성의 기존 getter �
     assert.equal(probe.hasCurrentBinding(), true);
 });
 
-// ---- 3-A~3-C 에서 옮긴 몸체의 연결 (2026-11-10 WB04-E258) ----
+// ---- 파생 몸체 연결 검사 (3-A~3-C, 2026-11-10 WB04-E258) ----
 
 test('SquidPostPop: buried 몸체를 연결하면 buried 가상 표는 QA·예약 뒤 공통 몸체를 한 번만 부른다', () => {
     const s = scene(BURIED_TABLE);
@@ -256,6 +257,7 @@ test('SquidPostPop: buried 몸체를 연결하면 buried 가상 표는 QA·예�
 });
 
 test('SquidPostPop: 크리스탈 크랩 포획 몸체를 연결하면 크랩 가상 표 둘은 예약 뒤 Damageable 공통 장부를 한 번 부른다', () => {
+    // 크랩 가상 표 두 개에서 포획 몸체 연결 결과를 확인한다.
     for (const table of [0x503f20, 0x503ff0]) {
         const s = scene(table);
         const trace = [];

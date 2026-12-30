@@ -4,6 +4,7 @@ using System.Buffers.Binary;
 using Netstorm.Core.Original;
 using Netstorm.Net;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 VortexWorldHooks, HostSession 형식이 있다.
 namespace Netstorm.Client.Host;
 
 /// <summary>신전 상승이 게임 계층에서 빌리는 이름·안내·음향·상태 장치다. 2026-12-23 DN 2.400에서 추가했다.</summary>

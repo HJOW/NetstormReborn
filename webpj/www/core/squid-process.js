@@ -23,6 +23,7 @@ import { BRIDGE_FALL_EVENT, RawBridgeLifecycle } from './bridge-lifecycle.js';
 
 // 공통 raw 필드 위치이다: 종속 체인의 다음(+4)·머리(+6)·TYPE(+10)·상태(+11)·장르 BYTE(+40)·Form 의 Kernel 번호 DWORD(+18, 비정렬). (2026-11-08 WB04-D5c)
 const NEXT = 4, HEAD = 6, TYPE = 10, STATE = 11, GENUS = 40, FORM_PID = 18;
+// 객체 상태 바이트의 해제(free)·사망(dead)·void 비트 값이다.
 // 상태 비트: free·dead·void·contained. (2026-11-08 WB04-D5c)
 const FREE = 1, DEAD = 2, VOID = 4;
 // 타입 번호: 프로세스 타입의 첫 번호, form 으로 취급하는 마지막 번호(finder 상한). (2026-11-08 WB04-D5c)
@@ -255,10 +256,12 @@ export class SquidProcessState {
 
     // 게임 시각이다(double). 빌린 getter 가 있으면 그 현재 값을 읽는다.
     get now() { return this.#clock ? this.#clock() : this.#now; }
+    // 게임 시각(double)을 직접 설정한다.
     set now(value) { this.#now = value; }
 
     // 권한 플래그이다. 꺼져 있으면 서버 번호 form 은 flag 0x10 없이 지우지 않는다.
     get boss() { return this.#authority ? this.#authority.boss : this.#boss; }
+    // 권한(boss) 플래그를 장기 소유자 또는 지역 값에 설정한다.
     set boss(value) {
         if (this.#authority) this.#authority.boss = Boolean(value);
         else this.#boss = Boolean(value);
@@ -266,6 +269,7 @@ export class SquidProcessState {
 
     // ProcessForm 통지가 매번 읽는 서버 전역이다.
     get server() { return this.#authority ? this.#authority.server : this.#server; }
+    // 서버 플래그를 장기 소유자 또는 지역 값에 설정한다.
     set server(value) {
         if (this.#authority) this.#authority.server = Boolean(value);
         else this.#server = Boolean(value);
@@ -273,6 +277,7 @@ export class SquidProcessState {
 
     // geyser TYPE 이다: 0.5초보다 먼 Regular 예약을 현재 시각으로 당긴다.
     get pollType() { return this.#aux ? this.#aux.geyserType >>> 0 : this.#pollType; }
+    // 간헐천 TYPE(폴링 대상) 번호를 설정한다.
     set pollType(value) {
         if (this.#aux) this.#aux.geyserType = value;
         else this.#pollType = value >>> 0;
@@ -280,6 +285,7 @@ export class SquidProcessState {
 
     // 일반 Regular TYPE 이다(현재 전체 DWORD).
     get regularType() { return this.#aux ? this.#aux.regularProcessType >>> 0 : this.#regularType; }
+    // 일반 Regular 프로세스 TYPE 번호를 설정한다.
     set regularType(value) {
         if (this.#aux) this.#aux.regularProcessType = value;
         else this.#regularType = value >>> 0;
@@ -287,6 +293,7 @@ export class SquidProcessState {
 
     // 공유 Regular TYPE 이다(생성/조회가 같은 번호).
     get sharedRegularType() { return this.#aux ? this.#aux.sharedRegularProcessType >>> 0 : this.#sharedRegularType; }
+    // 공유 Regular 프로세스 TYPE 번호를 설정한다.
     set sharedRegularType(value) {
         if (this.#aux) this.#aux.sharedRegularProcessType = value;
         else this.#sharedRegularType = value >>> 0;
@@ -294,6 +301,7 @@ export class SquidProcessState {
 
     // 프로세스 TYPE 상한(10.78, signed 비교)이다. 읽기 전에 signed 변환이나 정규화를 하지 않는다.
     get processTypeEnd() { return this.#aux ? this.#aux.processTypeEnd >>> 0 : this.#processTypeEnd; }
+    // 프로세스 TYPE 상한 값을 설정한다.
     set processTypeEnd(value) {
         if (this.#aux) this.#aux.processTypeEnd = value;
         else this.#processTypeEnd = value >>> 0;
@@ -301,6 +309,7 @@ export class SquidProcessState {
 
     // ProcessForm TYPE 이다(각 생성/Take 위치마다 현재 전체 번호를 읽는다).
     get processFormType() { return this.#aux ? this.#aux.processFormType >>> 0 : this.#processFormType; }
+    // ProcessForm TYPE 번호를 설정한다.
     set processFormType(value) {
         if (this.#aux) this.#aux.processFormType = value;
         else this.#processFormType = value >>> 0;
@@ -309,6 +318,7 @@ export class SquidProcessState {
     // 발사 애니메이션 프로세스 TYPE 이다(일반 생성/조회와 전체 수신이 같은 현재 번호를 쓴다). 빌린 장기 소유자에 그 칸(fireAnimationProcessType)이 있으면 현재 값을 읽는다.
     // (2026-11-15 WB04-E561: cpppj SquidProcessState.FireAnimationType)
     get fireAnimationType() { return this.#aux && 'fireAnimationProcessType' in this.#aux ? this.#aux.fireAnimationProcessType >>> 0 : this.#fireAnimationType; }
+    // 발사 애니메이션 프로세스 TYPE 번호를 설정한다.
     set fireAnimationType(value) {
         if (this.#aux && 'fireAnimationProcessType' in this.#aux) this.#aux.fireAnimationProcessType = value;
         else this.#fireAnimationType = value >>> 0;
@@ -316,6 +326,7 @@ export class SquidProcessState {
 
     // 회전 애니메이션 프로세스 TYPE 이다(발사와 별개인 DWORD 를 복사 없이 읽는다). (2026-11-15 WB04-E561: cpppj SquidProcessState.RotateAnimationType)
     get rotateAnimationType() { return this.#aux && 'rotateAnimationProcessType' in this.#aux ? this.#aux.rotateAnimationProcessType >>> 0 : this.#rotateAnimationType; }
+    // 회전 애니메이션 프로세스 TYPE 번호를 설정한다.
     set rotateAnimationType(value) {
         if (this.#aux && 'rotateAnimationProcessType' in this.#aux) this.#aux.rotateAnimationProcessType = value;
         else this.#rotateAnimationType = value >>> 0;
@@ -496,6 +507,7 @@ export class SquidProcessHost {
 
     // 인자 계산 뒤 현재 번호를 읽고 실제 선택 장치(World 공장 / 직접 공장 / 독립 공장)만 요구한다. 지정 슬롯이면 Take 하고 그 SID 를, 아니면 Create(client flag 면 flags 2)한다.
     #createOrTakeForm(flags, form) {
+        // 선택한 공장으로 지정 슬롯을 Take 하거나 새 ProcessForm 을 만든다.
         const apply = (factory) => {
             if (factory.pool !== this.#pool) throw new TypeError('ProcessForm 공장의 실제 Pool 불일치');
             const type = this.#state.processFormType;
@@ -528,6 +540,7 @@ export class SquidProcessHost {
 
     // 현재 호스트의 잔류가 모두 Regular 인지 본다(단일 현재 표를 읽으며 다른 호스트/Client 프로세스는 자기 소유로 판정하지 않는다).
     hasOnlyRegularProcesses() {
+        // 이 호스트의 남은 프로세스가 모두 Regular 인지 검사한다.
         for (let id = 1; id <= this.#kernel.capacity; id += 1) {
             const process = this.#kernel.get(id);
             if (process && this.owns(process) && !(process instanceof RegularProcess)) return false;
@@ -760,6 +773,7 @@ export class SquidProcessHost {
             // 부모는 첫 getter 에서 저장하고 Form 필드는 각 가상 진입 전에 다시 읽는다.
             const parent = commonContainedParent(this.#pool, process.form);
             const raw = this.#pool.slot(parent);
+            // 선택된 진단 장치를 확인하고 식과 줄 번호를 보고한다.
             const assertion = (expression, line) => {
                 const device = this.#assertionDevice();
                 if (typeof device !== 'function') throw new Error('Form 갱신의 선택된 원문 진단 장치 미연결');

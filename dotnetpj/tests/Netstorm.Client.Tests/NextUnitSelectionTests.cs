@@ -27,6 +27,7 @@ public sealed class NextUnitSelectionTests
         /// <summary>앞의 클라이언트 번호부터 후보를 순서대로 확보한다.</summary>
         public Scene()
         {
+            // SID 5~12를 차례로 할당해 시험 객체 자리를 확보한다.
             for (int sid = 5; sid <= 12; sid++) Assert.Equal(sid, Pool.Allocate(SidAllocation.Client));
         }
 
@@ -68,6 +69,7 @@ public sealed class NextUnitSelectionTests
     {
         var scene = new Scene();
         scene.Types[1].Flags2 = 0x30000; scene.Types[2].Flags2 = 0x30000;
+        // SID 6~11에 다른 소유자의 객체를 놓아 후보가 아니게 한다.
         scene.Put(5, 1, 1, false); for (int sid = 6; sid <= 11; sid++) scene.Put(sid, 1, 2, false);
         scene.Put(12, 1, 1, false);
         uint selected = 12;
@@ -118,6 +120,7 @@ public sealed class NextUnitSelectionTests
     {
         var scene = new Scene();
         scene.Types[1].Flags2 = 0x30000;
+        // 모든 객체를 다른 소유자 것으로 놓아 후보를 없앤다.
         for (int sid = 5; sid <= 12; sid++) scene.Put(sid, 1, 2, false);
         uint selected = 0;
         NextUnitSelection.SelectNextMovingUnit(scene.Pool, scene.Types, ref selected, 0, scene.Hooks());

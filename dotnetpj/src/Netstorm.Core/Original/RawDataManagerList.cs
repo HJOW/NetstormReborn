@@ -1,5 +1,6 @@
 using static Netstorm.Core.Original.RawStorageBytes;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DataManagerListHooks, RawDataManagerList 형식이 있다.
 namespace Netstorm.Core.Original;
 
 /// <summary>
@@ -77,6 +78,7 @@ public static class RawDataManagerList
         {
             // 원본처럼 현재 next를 따라 마지막 노드를 찾는다
             uint next;
+            // next 링크를 따라 목록의 마지막 노드를 찾는다.
             while ((next = Read(Node(hooks, tail), NodeNext)) != 0)
             {
                 tail = next;

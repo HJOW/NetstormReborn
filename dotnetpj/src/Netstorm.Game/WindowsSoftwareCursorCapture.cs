@@ -76,11 +76,13 @@ public static class WindowsSoftwareCursorCapture
     /// <remarks>검정·흰색은 가장 가까운 팔레트 번호로 바꾸고, 반전 픽셀은 배경색을 뒤집어 찾는다. 2026-12-27 R10-02(2.489)에서 추가했다.</remarks>
     private static (IndexedImage Image, ScreenPoint Hotspot) Portable(CursorBitmap cursor, ReadOnlySpan<ScreenColor> palette)
     {
+        // 커서의 투명 배경을 나타내는 팔레트 번호다.
         const byte background = 103;
         // 세 색 차이의 제곱합이 가장 작은 첫 번호를 찾는다.
         static byte Nearest(ReadOnlySpan<ScreenColor> colors, int red, int green, int blue)
         {
             int best = 0, distance = int.MaxValue;
+            // 팔레트 전체에서 색 거리가 가장 가까운 번호를 찾는다.
             for (int i = 0; i < colors.Length; i++)
             {
                 int r = colors[i].Red - red, g = colors[i].Green - green, b = colors[i].Blue - blue, d = r * r + g * g + b * b;
@@ -97,6 +99,7 @@ public static class WindowsSoftwareCursorCapture
             int bit = 0x80 >> i % 8; bool data = (cursor.Data[i / 8] & bit) != 0, mask = (cursor.Mask[i / 8] & bit) != 0;
             pixels[i] = mask ? data ? black : white : data ? inverted : background;
         }
+        // 배경색과 같은 픽셀은 투명, 나머지는 불투명으로 표시한다.
         for (int i = 0; i < pixels.Length; i++) opacity[i] = pixels[i] == pixels[0] ? (byte)0 : (byte)255;
         return (new IndexedImage { Width = 32, Height = 32, Indices = pixels, Opacity = opacity }, new ScreenPoint(cursor.HotX, cursor.HotY));
     }

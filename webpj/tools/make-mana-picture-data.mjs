@@ -20,6 +20,7 @@ function readInc() {
     // 줄마다 16진 바이트만 모은다.
     for (const line of text.split(/\r?\n/)) {
         if (line.trimStart().startsWith('//')) continue;
+        // 줄에 있는 0xNN 값을 모두 찾아 바이트 목록에 넣는다.
         for (const match of line.matchAll(/0x([0-9a-fA-F]{2})/g)) values.push(parseInt(match[1], 16));
     }
     return Buffer.from(values);
@@ -36,9 +37,12 @@ ${base64}
 `;
 }
 
+// .inc 에서 읽은 마나 그림 바이트이다.
 const bytes = readInc();
+// 바이트로 생성한 웹 모듈의 기대 원문이다.
 const expected = buildModule(bytes);
 if (process.argv.includes('--check')) {
+    // 현재 대상 모듈의 내용이며, 파일이 없으면 빈 문자열이다.
     const current = fs.existsSync(target) ? fs.readFileSync(target, 'utf8') : '';
     if (current !== expected) { console.error('[webpj mana] mana-picture-data.js 가 ManaPictureData.inc 와 다릅니다.'); process.exit(1); }
     console.log(`[webpj mana] 일치(${bytes.length}바이트)`);

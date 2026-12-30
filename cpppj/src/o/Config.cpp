@@ -10,7 +10,9 @@
 #include <algorithm>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ConfigText, ConfigRegistry, Config 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: IsLineGap, IsBlank, AsciiUpper 등.
 namespace {
 // 원본 00440a00의 키·기본값 수집 한도(패치판 지역 버퍼 0x2000바이트, CD판은 0x1000).
 constexpr std::size_t kLongestSymbol = 0x2000;

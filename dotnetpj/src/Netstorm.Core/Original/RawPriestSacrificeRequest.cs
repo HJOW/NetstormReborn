@@ -3,7 +3,7 @@
 namespace Netstorm.Core.Original;
 
 // AI 사제 희생 요청 모듈을 담는 네임스페이스다. 2026-12-10 R6-live4c18 희생 요청 본체 이식에서 추가됐다.
-// 근거: cpppj o/RawPriestSacrificeRequest.h/.cpp의 RawPriestSacrificeRequest다. 세션 결선은 R6 후속에서 잇는다.
+// 근거: cpppj o/RawPriestSacrificeRequest.h/.cpp의 RawPriestSacrificeRequest다.
 
 // 실제 Dais 자격 판정과 너겟 제거·의식 명령·음악 요청을 같은 풀에서 수행한다.
 // 근거: cpppj o/RawPriestSacrificeRequest.h의 PriestSacrificeRequestHooks다. 2026-12-10 R6-live4c18 희생 요청 본체 이식에서 추가됐다.

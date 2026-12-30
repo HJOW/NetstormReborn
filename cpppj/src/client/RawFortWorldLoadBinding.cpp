@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <utility>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MakeFortWorldLoadBinding 함수가 있다.
 namespace netstorm::client {
 // 누락효과나서로다른풀을부모실행전에거부하며모든선택경계의수명을호출자가보장한다.
 o::FortWorldLoadHooks MakeFortWorldLoadBinding(RawSurfaceWorld& world,RawNormalTerrainWorldBinding& normal,

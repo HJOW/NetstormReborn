@@ -4,6 +4,7 @@
 #include <string>
 
 namespace netstorm::client { // 현재 전체 DWORD와 실제 설정 callback만 빌린다.
+// C 키를 눌러 회전 방향 설정을 뒤집고 저장하며 소비 여부를 돌려준다.
 bool DispatchRotationKeyInput(InputEvent event,std::uint32_t& rotationMode,const RotationKeyInputHooks& hooks) {
     const auto key=event.code&0x03ffffffU; // 원문과 같은 수정키 제거이며 명령 비트는 그대로 남긴다.
     if ((event.code&InputCode::kRelease) || (key!='C' && key!='c')) return false;

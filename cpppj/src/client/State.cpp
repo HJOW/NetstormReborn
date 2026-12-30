@@ -2,6 +2,7 @@
 #include "client/State.h"
 #include <stdexcept>
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 State 형식의 함수 본문이 있다.
 namespace netstorm::client {
 // 이미 대기 중인 전환이 있으면 한 번의 입력 묶음이 여러 화면을 건너뛰지 않는다.
 void State::Post(DialogAction action) { if (pending_.empty()) { pending_.push_back(std::move(action));if (++pendingSequence_==0) ++pendingSequence_; } } // 빈 큐의 새 항목만 구별하며 unsigned 감김에서도0은 빈 입력으로 남긴다.

@@ -24,7 +24,10 @@ export class MissileFields {
 
     // 실제 Baseprocess 의 Form SID, 표시 자산 부모, 발사 자산, 피해 표적 SID 이다. (2026-11-08 WB04-E124)
     get form() { return sid(this.bytes, FORM); }
+    // 투사체 표시 자산의 부모 SID 를 읽는다.
     get parent() { return sid(this.bytes, PARENT); }
+    // 투사체를 발사한 자산의 SID 를 읽는다.
     get firing() { return sid(this.bytes, FIRING); }
+    // 투사체의 피해 표적 SID 를 읽는다.
     get target() { return sid(this.bytes, TARGET); }
 }

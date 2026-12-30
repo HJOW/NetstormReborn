@@ -6,7 +6,9 @@ import { MinimapGeometryState, clampMinimapAttachment, dragMinimap, minimapGeome
 
 // float32 비트와 보기 만들기다. 기본 보기: 지도 영역 (0,0)-(1024,768), 칸 배율 16×11 → 보이는 칸 수 [32, 34].
 const bits = (value) => { const view = new DataView(new ArrayBuffer(4)); view.setFloat32(0, value, true); return view.getUint32(0, true); };
+// 카메라 좌표를 float 비트로 바꿔 1024×768 기본 미니맵 보기를 만든다.
 const viewOf = (cameraX, cameraY, fields = {}) => minimapGeometryView({ camera: [bits(cameraX), bits(cameraY)], viewport: { left: 0, top: 0, right: 1024, bottom: 768 }, ...fields });
+// 기본 MinimapGeometryState에 지정한 필드를 덮어쓴 상태를 만든다.
 const stateOf = (fields = {}) => Object.assign(new MinimapGeometryState(), fields);
 
 test('MinimapGeometryState/minimapGeometryView 기본값: 크기 128, crop 0, 눌림 0 이고 보기의 칸 배율은 16×11 이다', () => {
@@ -30,6 +32,7 @@ test('rebuild 경계: 0..(128-크기)로 제한하고 카메라 float 는 0 방�
     const nan = stateOf({ width: 64, height: 64 }); rebuildMinimap(nan, minimapGeometryView({ camera: [0x7fc00000, 0x7fc00000], viewport: { left: 0, top: 0, right: 1024, bottom: 768 } })); assert.deepEqual([nan.cropX, nan.cropY], [0, 0]);
     // 크기가 128 이면 제한 범위가 0 뿐이다. 크기 100 은 0..28.
     const full = stateOf(); rebuildMinimap(full, viewOf(100, 60)); assert.deepEqual([full.cropX, full.cropY], [0, 0]); const wide = stateOf({ width: 100, height: 100 }); rebuildMinimap(wide, viewOf(1000, 1000)); assert.deepEqual([wide.cropX, wide.cropY], [28, 28]);
+    // 칸 배율이 0 이하인 보기에서는 rebuildMinimap이 TypeError를 내는지 확인한다.
     for (const fields of [{ pixelsX: 0 }, { pixelsX: -1 }, { pixelsY: 0 }, { pixelsY: -5 }]) assert.throws(() => rebuildMinimap(stateOf(), viewOf(0, 0, fields)), { name: 'TypeError', message: /칸 배율/ }, JSON.stringify(fields));
     // 큰 카메라 값(2^31)의 절삭은 하위 DWORD(-2^31)이고 중심은 0 방향 나눗셈이다.
     const huge = stateOf({ width: 64, height: 64 }); rebuildMinimap(huge, viewOf(2147483648, 0)); assert.equal(huge.cropX, 0);

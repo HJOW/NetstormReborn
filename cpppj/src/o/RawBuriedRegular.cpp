@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBuriedRegular 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: ReadBuried.
 namespace {
 constexpr std::uint32_t kBuriedHandleTable=0x0050a748; // 10.78 생성자가 기록하는 실제 오벨리스크 가상 표다.
 // 정렬되지 않은 네 바이트만 little endian DWORD로 결합한다.

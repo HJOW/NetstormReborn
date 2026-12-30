@@ -7,6 +7,7 @@
 #include <string_view>
 #include <memory> //장기공장은현재World의짧은가상장치를약하게만빌린다.
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 SquidFactoryDiagnostics, SquidFactoryRuntimeBindings, SquidFactory 형식이 있다.
 namespace netstorm::o {
 class SquidUnpop;
 struct SquidFactoryDiagnostics { // 같은 World/Session의 현재 TYPE와 정상 복귀 가능한 원문 진단을 빌린다.

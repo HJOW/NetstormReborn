@@ -1,6 +1,7 @@
 using Netstorm.Assets;
 using Netstorm.Core.Rules;
 
+// 화면과 장치에 매이지 않는 공용 코드의 네임스페이스다. 이 파일에는 BuildingRestriction, BattleSession, RouteProbe 형식이 있다.
 namespace Netstorm.Core.Simulation;
 
 /// <summary>
@@ -220,6 +221,7 @@ public sealed partial class BattleSession
         Map.Sids.ReleaseWorld(site.Id);
         // 이 공사장을 가리키던 선택과 이동 작업을 정리한다
         foreach (PlayerState viewer in _players.Values.Where(p => p.SelectedEntityId == site.Id)) ClearSelection(viewer);
+        // 취소한 공사장으로 가던 건설 이동 작업을 모두 없앤다.
         foreach (UnitMoveTask task in _moveTasks.Values.Where(t => t.TargetId == site.Id && t.Purpose == UnitMovePurpose.ConstructBuilding).ToArray())
         {
             _moveTasks.Remove(task.MoverId);

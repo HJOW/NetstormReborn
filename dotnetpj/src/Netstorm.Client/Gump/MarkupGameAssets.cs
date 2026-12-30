@@ -44,6 +44,7 @@ public sealed class MarkupGameAssets
     private readonly int _manaIndex = -1;
     private readonly ShapeDatabase? _manaShapes;
 
+    /// <summary>타입 표와 정의, 셰이프를 받아 마크업에서 쓸 게임 자산 연결 표를 만든다.</summary>
     public MarkupGameAssets(RiftTypeTable types, IReadOnlyList<RiftTypeDefinition> definitions, ShapeDatabase shapes)
     {
         _types = types ?? throw new ArgumentNullException(nameof(types)); _definitions = definitions ?? throw new ArgumentNullException(nameof(definitions)); _shapes = shapes ?? throw new ArgumentNullException(nameof(shapes));

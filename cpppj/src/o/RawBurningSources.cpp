@@ -8,7 +8,9 @@
 #include <limits>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBurningSources 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: SourceHitPoints.
 namespace {
 // 원본의 연소점 행 폭·시도 상한·투명색과 고정 source 수명이다.
 constexpr std::int32_t kRowWidth=5,kAttempts=300,kFallback=7;

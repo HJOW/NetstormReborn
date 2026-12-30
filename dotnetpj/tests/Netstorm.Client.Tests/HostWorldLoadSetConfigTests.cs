@@ -1,10 +1,11 @@
 using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostWorldLoadSetConfigTests 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 /// <summary>월드 적재 setConfig 전달이 실제 설정 경계에 NUL 절단·fort 객체 기록으로 연결되는지 검사한다.
-/// 근거: Config.Set(004404e0)의 CutNul과 0.438 확정 계약. 시작 흐름 연결은 다음 단위다. (2026-11-12 0.439에서 추가했다)</summary>
+/// 근거: Config.Set(004404e0)의 CutNul과 0.438 확정 계약. (2026-11-12 0.439에서 추가했다)</summary>
 public sealed class HostWorldLoadSetConfigTests
 {
     /// <summary>전달 효과가 NUL 포함 핸들을 잘라 fort 객체에 쓰고 루트 저장을 촉발하지 않는지 확인한다.</summary>

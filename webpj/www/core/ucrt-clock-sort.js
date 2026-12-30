@@ -47,11 +47,14 @@ function sortRange(samples, start, end) {
     // 기준값보다 큰 왼쪽과 크지 않은 오른쪽을 교환한다.
     for (;;) {
         if (pivot > left) {
+            // 기준 이하인 표본을 건너뛰며 왼쪽 위치를 전진시킨다.
             do { left += 1; } while (left < pivot && compareRoundTrips(samples[left], samples[pivot]) <= 0);
         }
         if (pivot <= left) {
+            // 기준 왼쪽이 끝났으면 끝까지 기준 이하 표본을 계속 건너뛴다.
             do { left += 1; } while (left <= end && compareRoundTrips(samples[left], samples[pivot]) <= 0);
         }
+        // 기준보다 큰 표본을 건너뛰며 오른쪽 위치를 뒤로 옮긴다.
         do { right -= 1; } while (right > pivot && compareRoundTrips(samples[right], samples[pivot]) > 0);
         if (right < left) break;
         swapSamples(samples, left, right);
@@ -60,9 +63,11 @@ function sortRange(samples, start, end) {
     right += 1;
     // 분할 기준과 같은 구간은 재정렬에서 제외한다.
     if (pivot < right) {
+        // 기준과 같은 표본 구간을 오른쪽 끝에서 제외한다.
         do { right -= 1; } while (right > pivot && compareRoundTrips(samples[right], samples[pivot]) === 0);
     }
     if (pivot >= right) {
+        // 오른쪽 끝에서 왼쪽으로 가며 피벗과 왕복 시간이 같은 표본을 건너뛴다.
         do { right -= 1; } while (right > start && compareRoundTrips(samples[right], samples[pivot]) === 0);
     }
     sortRange(samples, start, right);

@@ -3,7 +3,9 @@
 #include <bit>
 #include <stdexcept>
 #include <utility>
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBoardTarget 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: FlagFloat.
 namespace {
 constexpr double kHalf=0.5,kExpand=1.0; // 실제500ee4/5012d0의 중간점 비율과 변 확장 폭이다.
 // 잘못된 방향의 원본 FLD는 flags를 float로 읽으며 signaling NaN을 quiet으로 바꾼다.

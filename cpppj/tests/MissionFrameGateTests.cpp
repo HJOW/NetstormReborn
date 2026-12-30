@@ -12,6 +12,7 @@
 #include <vector>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: MissionFrameEnvironment.
 namespace {
 // 원본 fixture의 고유 입력 개수이며 같은 사례를 다른 검사에서 다시 더하지 않는다.
 constexpr std::size_t kMissionFrameCases=328;

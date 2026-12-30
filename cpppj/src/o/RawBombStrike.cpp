@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBombStrike 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: Need.
 namespace {
 constexpr std::array<std::uint32_t,4> kTables{0x502908,0x5029d0,0x502aa8,0x502b70}; // 실제 네 가상 표의 순서이며 첫 계열은 특별 대상 삭제를 포함한다.
 constexpr std::uint32_t kDais=0x400000,kHasHp=0x10,kAllowed=0x80074200,kFirstAllowed=0x120000; // 원본 자격이 읽는 HP 보유/genus 비트다.

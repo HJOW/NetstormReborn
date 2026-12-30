@@ -2,6 +2,7 @@
 #include "o/RawBulwarkHit.h"
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawBulwarkHit 함수가 있다.
 namespace netstorm::o {
 // 관문통과뒤일반피해의HP/방어/소유자통지/삭제/연소처리를그대로공유한다.
 std::uint32_t RawBulwarkHit(const SidPool& pool,std::span<const RiftTypeRecord> types,Sid victim,

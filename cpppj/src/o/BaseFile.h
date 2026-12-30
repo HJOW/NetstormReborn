@@ -11,6 +11,7 @@
 #include <vector>
 #include "o/RawBaseFileOpenPolicy.h" // 실제 FILE/TAFF 열기 부모가 받는 상태/장치와 읽기전용 메타데이터다.
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 TaffEntry, TaffArchive, BaseFileSystem 형식이 있다.
 namespace netstorm::o {
 class RawFileName; // VFS와 실제 Client의 모든 경로 소비자가 공유할 원문10칸 작성기다.
 // 원본 TAFF 헤더와 설정 파일이 공유하는 XOR 키. 엔트리마다 키 위치는 0부터 시작한다.

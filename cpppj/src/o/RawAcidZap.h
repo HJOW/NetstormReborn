@@ -6,6 +6,7 @@
 #include <functional>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AcidZapState, AcidZapHooks, RawAcidZap 형식이 있다.
 namespace netstorm::o {
 // 수신 시점마다 읽는 원본 두 TYPE 전역이다.
 struct AcidZapState {

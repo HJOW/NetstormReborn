@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: GunScene.
 namespace {
 // fixture 입력은 little endian double의 64비트 그대로 기록한다.
 std::uint64_t Wide(const std::string& value) { return std::stoull(value); }
@@ -46,6 +47,7 @@ struct GunScene {
         CHECK(row.size()==34);events.clear();state={};
         // 원본 new padding과 패킷의 이전 바이트도 모두 보존한다.
         for (std::size_t i=0;i<fields.bytes.size();++i) fields.bytes[i]=static_cast<std::uint8_t>(i*13+7);
+        // 패킷의 이전 바이트가 보존되는지 보려고 구별되는 값으로 채운다.
         for (std::size_t i=0;i<packet.size();++i) packet[i]=static_cast<std::uint8_t>(i*7+3);
         Put(fields.bytes,0,patch ? 0x50b668U : 0x501118U);fields.bytes[8]=static_cast<std::uint8_t>(Number(row[4]));
         const auto time=Wide(row[17]);Put(fields.bytes,16,static_cast<std::uint32_t>(time));Put(fields.bytes,20,static_cast<std::uint32_t>(time>>32));

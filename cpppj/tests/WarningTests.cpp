@@ -14,6 +14,7 @@
 #include <limits>
 using namespace netstorm::client;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: DoubleBits, WarningPalette.
 namespace {
 // Native 입력 노드 주소와 새 생성 경계의 토큰을 같은 의미로 사용한다.
 constexpr std::uint32_t kNodes=0x12000000,kNew=kNodes+0x8000;
@@ -45,6 +46,7 @@ TEST_CASE(Warnings_BoardNative154) {
         for (std::size_t i=0;i<serials.size();++i) state.serials[i]=Number(serials[i]);
         state.suppressed=Number(row[5])!=0;state.screenWidth=1024;
         std::vector<std::pair<MessageBoardRecord,bool>> nodes;
+        // fixture의 메시지 표 항목을 검사 노드 목록으로 만든다.
         if (row[8]!="-") for (const auto& encoded:Split(row[8],';')) {
             const auto fields=Split(encoded,',');CHECK(fields.size()==5);
             nodes.push_back({{kNodes+static_cast<std::uint32_t>((nodes.size()+1)*0x100),Number(fields[0]),static_cast<int>(Number(fields[1])),static_cast<int>(Number(fields[2])),static_cast<int>(Number(fields[3]))},Number(fields[4])!=0});
@@ -90,6 +92,7 @@ TEST_CASE(Warnings_IdleNative90) {
     }
     CHECK(count==90);
 }
+// 이 파일 안에서만 쓰는 도우미다: WarningRow, WarningClient.
 namespace {
 // 공개 실제 Report의 생존 행이다. 표시/검색 결과를 별도 상태로 계산하지 않는다.
 struct WarningRow {

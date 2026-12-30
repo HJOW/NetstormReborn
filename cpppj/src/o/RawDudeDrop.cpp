@@ -4,7 +4,9 @@
 #include <cmath>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawDudeDrop 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: DropCoordinate.
 namespace {
 // 실제 PE의 두지연상수다. 00501784의3333333f 바이트는ASCII333이 아닌0.7f다.
 constexpr float kRandomDelay=0.1f,kPointDelay=0.7f;

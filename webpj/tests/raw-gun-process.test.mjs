@@ -40,6 +40,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 // 188칸 TYPE 입력이다(cpppj MakeFormTypeInputs: 모든 칸 0 + 내장 Form 네 생성자 주소). (2026-11-13 WB04-E359)
 function blankTypes() {
     const types = Array.from({ length: 188 }, () => ({ cost: 0, flags1: 0, flags2: 0, footX: 0, footY: 0, maxHitPoints: 0, group: 0 }));
+    // 총을 만드는 타입 1·2·3·6 에 생성자 주소를 채운다.
     for (const form of [1, 2, 3, 6]) types[form].constructorAddress = typeConstructorAddress(form);
     return types;
 }
@@ -53,6 +54,7 @@ function wideDouble(text) {
 
 // cpppj `GunScene`: 실제 효과 대신 oracle 과 같은 명시 외부 경계를 제공하는 검사 장면이다. 판단은 fixture 의 native 결과가 정한다. (2026-11-13 WB04-E359)
 class GunScene {
+    // 총 프로세스 검사용 SID 풀·타입·필드·패킷 버퍼를 만든다.
     constructor() {
         this.pool = new SidPool(CAPACITY, { server: false });
         this.types = blankTypes();
@@ -104,6 +106,7 @@ class GunScene {
         this.state = GunScene.defaults();
         // 원본 new padding 과 패킷의 이전 바이트도 모두 보존한다.
         for (let index = 0; index < this.fields.bytes.length; index += 1) this.fields.bytes[index] = (index * 13 + 7) & 0xff;
+        // 패킷 버퍼를 위치별 알려진 값으로 채워 안 쓰는 바이트 보존을 확인할 수 있게 한다.
         for (let index = 0; index < this.packet.length; index += 1) this.packet[index] = (index * 7 + 3) & 0xff;
         put(this.fields.bytes, 0, 0x50b668);
         this.fields.bytes[8] = Number(row[4]);
@@ -420,6 +423,7 @@ test('GunProcess 통지: checking 진단 복귀·중단과 지역 단계/표적 
         const control = row[1].split(',');
         assert.deepEqual([input.length, control.length], [29, 3]);
         const legacy = ['originals', ...input];
+        // 입력 열이 34개가 되도록 빈 문자열로 채운다.
         while (legacy.length < 34) legacy.push('');
         scene.prepare(legacy);
         let checking = Number(control[0]);
@@ -646,6 +650,7 @@ test('GunProcessFields: 접근자는 바이트 위치·폭·부호를 그대로 
 });
 
 test('GunProcess 생성: 쓰는 필드는 원문 값이고 쓰지 않는 padding 은 입력 그대로이며 부모 group 0/1 이 아니면 거부한다', () => {
+    // 부모 group 0 과 1 각각에서 생성 시 쓰는 필드를 확인한다.
     for (const group of [0, 1]) {
         const scene = new GunScene();
         scene.prepare(rows[0]);
@@ -672,10 +677,12 @@ test('GunProcess 생성: 쓰는 필드는 원문 값이고 쓰지 않는 padding
     const scene = new GunScene();
     scene.prepare(rows[0]);
     const logic = scene.logic();
+    // 타입 번호 188·255 인 부모는 초기화가 거부하는지 확인한다.
     for (const type of [188, 255]) {
         scene.pool.physical(50)[10] = type;
         assert.throws(() => logic.initialize(scene.fields, 50), (error) => error instanceof RangeError && /부모 타입 오류/.test(error.message));
     }
+    // 0·용량 이상의 부모 SID 로 초기화하면 거부하는지 확인한다.
     for (const parent of [0, CAPACITY, 65535]) {
         assert.throws(() => logic.initialize(scene.fields, parent), (error) => error instanceof TypeError && /부모 SID 오류/.test(error.message));
     }
@@ -701,11 +708,13 @@ test('GunProcess 수신 기본 생성자: 두 VT·dirty·Form/부모·표적·�
 });
 
 test('GunProcess 부모 검사: 부모 SID 0·용량 이상·TYPE 188 이상은 풀 밖 오류로 거부하고 free/dead 부모는 거부하지 않는다', () => {
+    // 잘못된 부모 SID 값에서 frame 이 RangeError 를 내는지 확인한다.
     for (const parent of [0, CAPACITY, 65535]) {
         const scene = stageScene(0);
         put(scene.fields.bytes, 48, parent);
         assert.throws(() => scene.logic().frame(scene.fields), (error) => error instanceof RangeError && /부모 SID 오류/.test(error.message), `부모 ${parent}`);
     }
+    // 부모 타입이 188 이상이면 frame 이 부모 타입 오류를 내는지 확인한다.
     for (const type of [188, 255]) {
         const scene = stageScene(0);
         scene.pool.physical(50)[10] = type;
@@ -728,6 +737,7 @@ test('GunProcess 프레임 관문: group 불일치와 abstract(1)/astral(8) 비�
         put(scene.fields.bytes, 32, 0);
         assert.throws(() => scene.logic().frame(scene.fields), assertText);
     }
+    // 부모 슬롯의 +40 값이 1·8·9 일 때 frame 이 진단 오류를 내는지 확인한다.
     for (const extra of [1, 8, 9]) {
         const scene = stageScene(0);
         scene.pool.physical(50)[40] = extra;
@@ -840,6 +850,7 @@ test('GunProcess 외부 경계 누락: 선택된 경계가 없으면 효과 전�
 });
 
 test('GunProcess 통지: 표적 삭제 뒤 부모 상태 bit1(dead)이 서 있지 않을 때만 한 번 더 재전송한다(상태 0·1·2·3)', () => {
+    // 부모 상태 0..3 마다 표적 삭제 통지 뒤 재전송 횟수를 확인한다.
     for (const [state, repops] of [[0, 2], [1, 2], [2, 1], [3, 1]]) {
         const scene = stageScene(2, 60);
         scene.pool.physical(50)[11] = state;
@@ -882,6 +893,7 @@ test('GunProcess 발사: 풀 밖 표적(WORD 용량)은 유효 표적이 아니�
 
 test('GunProcess 수신 관찰: 읽기 전(beforeRead)·dirty 8·옛 단계 3/6 일 때만 현재 애니메이션을 두 번 조회해 중지한다', () => {
     const cases = [[3, 8, 1, true], [6, 8, 1, true], [3, 8, 0, false], [3, 1, 1, false], [3, 0x10, 1, false], [4, 8, 1, false], [5, 8, 1, false], [0, 8, 1, false], [7, 8, 1, false]];
+    // 단계·dirty·읽기 전 여부 조합마다 애니메이션 중지 여부를 확인한다.
     for (const [stage, dirty, before, kills] of cases) {
         const scene = stageScene(stage);
         scene.animation = 80;
@@ -927,10 +939,14 @@ test('GunProcess 수신 읽기: dirty 비트마다 정확한 폭만 읽고 나�
 });
 
 test('GunProcess writer: 모든 dirty/부모/force 조합에서 정확한 길이·내용을 쓰고 딱 맞는 버퍼는 허용하며 모자라면 아무것도 바꾸지 않는다', () => {
+    // 모든 dirty 비트 조합에 대해 writer 의 출력 길이와 내용을 검사한다.
     for (let dirty = 0; dirty < 0x20; dirty += 1) {
+        // 부모가 없을 때와 있을 때를 각각 검사한다.
         for (const parent of [0, 77]) {
+            // force 여부와 버퍼 여유 크기 조합을 돌며 writer 결과를 확인한다.
             for (const [force, spare] of [[false, 0], [true, 0], [false, 3], [true, 3]]) {
                 const fields = new GunProcessFields();
+                // 프로세스 필드를 위치별 알려진 값으로 채운다.
                 for (let index = 0; index < fields.bytes.length; index += 1) fields.bytes[index] = (index * 11 + 3) & 0xff;
                 fields.bytes[8] = dirty;
                 const snapshot = Uint8Array.from(fields.bytes);
@@ -953,6 +969,7 @@ test('GunProcess writer: 모든 dirty/부모/force 조합에서 정확한 길이
                 assert.deepEqual([...packet.subarray(0, length)], expected, label);
                 assert.deepEqual([...packet.subarray(length)], new Array(spare).fill(0xee), label);
                 assert.equal(fields.dirty, 0, label);
+                // dirty 위치를 뺀 나머지 필드 바이트가 writer 뒤에도 그대로인지 확인한다.
                 for (let index = 0; index < snapshot.length; index += 1) if (index !== 8) assert.equal(fields.bytes[index], snapshot[index], `${label} 바이트 ${index}`);
             }
         }
@@ -960,6 +977,7 @@ test('GunProcess writer: 모든 dirty/부모/force 조합에서 정확한 길이
 });
 
 test('GunProcess writeProcess: 기본 protocol 1·message 0x3a 이고 부모 DWORD 는 includeParent 또는 force 일 때만 현재 inner 부모에서 쓴다', () => {
+    // 부모 SID 와 표적 값을 채운 writeProcess 검사용 필드를 만든다.
     const make = () => {
         const fields = new GunProcessFields();
         put(fields.bytes, 44, 70);
@@ -1005,6 +1023,7 @@ test('GunProcess 래퍼: 부착 직후 처리는 Form/부모를 필드에 쓴 �
     const types = blankTypes();
     types[128].group = 1;
     let parent = 0;
+    // SID 5..50 을 할당해 마지막 번호를 부모로 쓴다.
     for (let id = 5; id <= 50; id += 1) parent = pool.allocate(2);
     const raw = pool.allocated(parent);
     raw.fill(0);
@@ -1024,6 +1043,7 @@ test('GunProcess 래퍼: 부착 직후 처리는 Form/부모를 필드에 쓴 �
     const logic = new RawGunProcess(pool, types, scene.globals(), {});
     try {
         const gun = createGunProcess(host, logic, parent);
+        // 옛 단계와 새 단계 조합마다 총 프로세스의 단계 전이 효과를 확인한다.
         for (const [from, to] of [[3, 2], [6, 5], [4, 4], [0, 0]]) {
             put(gun.fields.bytes, 28, from);
             put(gun.fields.bytes, 44, 0);

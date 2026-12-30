@@ -11,6 +11,7 @@
 #include <string>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: ArrivalScene.
 namespace {
 // 도착 운반 객체의 fixture SID다.
 constexpr Sid kBuilder{50};

@@ -9,6 +9,7 @@
 #include <cstdio>
 #include <vector>
 
+// 시험들이 함께 쓰는 도우미의 네임스페이스다. 이 파일에는 TestCase 형식이 있다.
 namespace netstorm::test {
 
 // 테스트 함수의 형식

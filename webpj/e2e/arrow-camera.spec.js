@@ -21,6 +21,7 @@ async function clickLabel(page, label) {
 async function startWarBegins(page) {
   await page.addInitScript(() => {
     localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0 } }));
+    // Tutorial 여섯 개를 완료 상태로 저장해 캠페인 잠금을 푼다.
     const done = {}; for (const name of ['Tutorial1', 'Tutorial2', 'Tutorial3', 'Tutorial4', 'Tutorial5', 'Tutorial6']) done[`Done${name}`] = '1'; localStorage.setItem('netstorm.progress', JSON.stringify({ version: 1, values: done }));
   });
   await page.setViewportSize(VIEWPORTS[ASPECT]); await page.goto(`/?aspect=${ASPECT}`);
@@ -30,6 +31,7 @@ async function startWarBegins(page) {
   const label = await page.evaluate(() => window.netstorm._mainMenu.dialog.menu.items.find((item) => item.command?.name === 'MissionBegin' && item.command.argument === 'TheWarBegins')?.label);
   await clickLabel(page, label);
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
+  // 떠 있는 브리핑 창의 마지막 단추를 차례로 눌러 닫는다.
   for (let index = 0; index < 10; index += 1) {
     const button = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons?.at(-1)?.label ?? null);
     if (button === null) break; await clickLabel(page, button); await page.waitForTimeout(500);
@@ -68,6 +70,7 @@ test('The War Begins!: 방향키가 32픽셀씩 카메라를 옮기고 입력창
   // ESC 게임 메뉴막대가 열려 있으면 방향키로 카메라가 움직이지 않는다.
   await page.keyboard.press('Escape'); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen(), null, { timeout: 10000 });
   const menuBefore = (await camera(page)).view; // 네 방향이 서로 상쇄되어 가려지지 않도록 키마다 따로 확인한다.
+  // 메뉴가 열린 동안 방향키를 하나씩 눌러 카메라가 움직이지 않는지 확인한다.
   for (const key of ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) { await page.keyboard.press(key); await page.waitForTimeout(400); expect((await camera(page)).view, `열린 메뉴 중 ${key}`).toEqual(menuBefore); }
   await page.keyboard.press('Escape'); await page.waitForFunction(() => !window.netstorm._campaignProduction.ui.gameMenu().isOpen(), null, { timeout: 10000 });
   // 채팅 입력줄이 보이는 동안 방향키는 입력줄이 쓰며 카메라는 움직이지 않는다. (Enter 로 입력줄을 연다)

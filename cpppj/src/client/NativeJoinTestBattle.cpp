@@ -12,6 +12,7 @@
 #include <stdexcept>
 
 namespace netstorm::client { // 원문 서버/State의 같은 실제 장기 주소만 쓴다.
+// 현재 이름이 특정 개발자 계정이면 시험 전투에 바로 참가시킨다.
 void JoinNativeTestBattle(Client& client,const std::function<NativeBattleSource()>& selectSource) {
     const auto subscribers=client.GameplayGlobals()->Subscribers(); // PTR00540ca8의 현재 이름 owner다.
     const int simpson=::_stricmp(reinterpret_cast<const char*>(subscribers->Handle().data()),"zsimpson"); //기대 리터럴의 NUL까지 최대9BYTE라64BYTE 물리 안에서 비교한다.

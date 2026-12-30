@@ -37,6 +37,7 @@ test('송신 observer: 설명 길이 BYTE+10 을 길이 WORD(+2, 낮은 BYTE 먼
     const dispatch = makeDispatch();
     registerStateMetaBattleDescription(dispatch, 0, () => {}, () => { throw new Error('진단이 불리면 안 된다'); });
     const observe = dispatch.registration(0x71).packetObserver;
+    // 설명 번호마다 observer 가 써넣는 낮은·높은 BYTE 를 확인한다.
     for (const [description, low, high] of [[0, 10, 0], [5, 15, 0], [100, 110, 0], [245, 255, 0], [246, 0, 1], [254, 8, 1]]) {
         const packet = makePacket(description);
         observe(packet, true);
@@ -96,6 +97,7 @@ test('observer 의 패킷 물리 범위: 설명 길이 BYTE 가 패킷 밖이면
     const dispatch = makeDispatch();
     registerStateMetaBattleDescription(dispatch, 0, () => {}, () => {});
     const observe = dispatch.registration(0x71).packetObserver;
+    // 너무 짧은 패킷은 RangeError 를 내고 내용이 바뀌지 않는지 확인한다.
     for (const size of [0, 4, 9]) {
         const packet = new Uint8Array(size).fill(0x55);
         assert.throws(() => observe(packet, true), RangeError);

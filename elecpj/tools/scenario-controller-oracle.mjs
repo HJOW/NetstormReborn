@@ -29,19 +29,26 @@ const samples = [
     { id: 'concurrent-change', text: '[Header]\nmyStartMoney=7\n[A.]\nold\n', actions: [['apply', 4, '9'], ['external', 0, '[Header]\nmyStartMoney=99\n'], ['save', 1]] },
     { id: 'concurrent-delete', text: '[Header]\nmyStartMoney=7\n[A.]\nold\n', actions: [['apply', 4, '9'], ['erase', 0], ['save', 1]] },
 ];
+// 원본 자료를 읽는 함수와 사례 결과 목록을 준비하고 출력 폴더를 만든다.
 const original = makeScenarioOriginalReader(), cases = []; fs.mkdirSync(output, { recursive: true });
 for (const sample of samples) { // 실제 Native 결과를 먼저 기록한 뒤 JS의 모든 행을 대조한다.
+    // 사례의 입력 바이트, 실행 전 해시, 작업 폴더를 마련한다.
     const bytes = sample.missing ? null : scenarioSampleBytes(sample, original), before = bytes === null ? null : scenarioDigest(bytes), directory = path.join(output, sample.id); fs.mkdirSync(directory, { recursive: true });
+    // C++ 실행에 넘길 입력, 결과, 동작 파일 경로다.
     const input = path.join(directory, 'input.english'), native = path.join(directory, 'native.tsv'), actions = path.join(directory, 'actions.tsv');
     if (bytes !== null) fs.writeFileSync(input, bytes);
     fs.writeFileSync(actions, (sample.actions ?? []).map(([command, field = 0, value = '']) => [command, field, Buffer.from(value).toString('hex')].join('\t')).join('\n') + (sample.actions?.length ? '\n' : ''));
     execFileSync(executable, [bytes === null ? '-' : input, native, actions, sample.mode ?? 'english', String(sample.owner ?? 1)], { windowsHide: true, timeout: 30000 });
+    // C++ 결과를 정규화하고 같은 입력의 JS 결과를 만들어 비교할 준비를 한다.
     const raw = fs.readFileSync(native, 'utf8'), expected = normalizeScenarioControllerRows(raw), actual = scenarioControllerRows(sample, bytes); fs.writeFileSync(path.join(directory, 'javascript.tsv'), actual);
+    // CPP와 JS 결과가 처음 달라지는 행 번호를 찾아 오류로 알린다.
     if (expected !== actual) { const first = expected.split('\n').findIndex((line, index) => line !== actual.split('\n')[index]); throw new Error(sample.id + ' CPP/JS 불일치 행' + (first + 1) + '\nCPP: ' + expected.split('\n')[first] + '\nJS: ' + actual.split('\n')[first]); }
     if (bytes !== null && (scenarioDigest(bytes) !== before || scenarioDigest(fs.readFileSync(input)) !== before || (sample.original && scenarioDigest(original(sample.original)) !== before))) throw new Error('검사 입력 변경');
     cases.push({ ...sample, inputSha256: before, nativeSha256: scenarioDigest(expected), rows: expected.trimEnd().split('\n').length, nativeErrorRows: raw.replace(/\r\n/gu, '\n').split('\n').filter((line) => /^(?:editerror|pageerror)\t/u.test(line) || (line.startsWith('operation\t') && !line.endsWith('\t-'))) });
 }
+// 대조한 컨트롤러 원천 파일과 그 해시를 담는 객체다.
 const sources = ['cpppj/src/client/EditorScenarioController.cpp', 'cpppj/src/client/EditorScenarioController.h'], sourceSha256 = {};
 for (const source of sources) sourceSha256[source] = scenarioDigest(fs.readFileSync(path.join(repo, source))); // 대조한 실제 컨트롤러의 원문 출처다.
+// 컨트롤러 원천의 마지막 커밋, 실행 파일과 원천 해시, 사례를 담는 fixture다.
 const fixture = { schema: 1, cppBase: execFileSync('git', ['log', '-1', '--format=%H', '--', sources[0]], { cwd: repo, encoding: 'utf8', windowsHide: true }).trim(), oracleSha256: scenarioDigest(fs.readFileSync(executable)), sourceSha256, cases };
 fs.writeFileSync(target, JSON.stringify(fixture, null, 2) + '\n'); console.log(JSON.stringify({ cases: cases.length, rows: cases.reduce((sum, item) => sum + item.rows, 0), fixtureSha256: scenarioDigest(fs.readFileSync(target)) }));

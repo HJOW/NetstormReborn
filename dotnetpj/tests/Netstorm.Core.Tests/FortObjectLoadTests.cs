@@ -4,6 +4,7 @@ using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 using Netstorm.Tests;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FortObjectLoadTests, Field, FortLoadScene 등 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>
@@ -122,6 +123,7 @@ public sealed partial class FortObjectLoadTests
     /// <param name="bytes">표시할 바이트다.</param>
     private static string Hex(ReadOnlySpan<byte> bytes)
     {
+        // 바이트를 16진 글자로 바꿀 때 쓰는 숫자 문자 표다.
         const string digits = "0123456789abcdef";
         StringBuilder result = new();
         // 바이트마다 두 글자다
@@ -334,6 +336,7 @@ public sealed partial class FortObjectLoadTests
             Hp = new RawSquidReward(Pool, ModuleTypes, Books, RewardState, Store);
             if (values[(int)Field.TerrainInput] != 0)
             {
+                // 지형 입력 객체를 놓는 SID 번호다.
                 const int ground = 50;
                 Span<byte> raw = Pool.AllocatedBytes(ground);
                 raw.Fill(0);
@@ -699,6 +702,7 @@ public sealed partial class FortObjectLoadTests
         // 모든 효과 위치의 비영 실제 DWORD를 편집 화면으로 검사한다
         foreach (bool afterContents in new[] { false, true })
         {
+            // 전체 덱 값 0, 최상위 비트, 전체 비트의 세 경우를 시험한다.
             foreach (uint value in new uint[] { 0u, 0x80000000u, 0xffffffffu })
             {
                 uint fullDeck = value != 0 ? 0u : 0xffffffffu;
@@ -838,6 +842,7 @@ public sealed partial class FortObjectLoadTests
                     if (index == 0 || index == 1 || index == 20)
                     {
                         bytes = [2];
+                        // 청크 4개에 같은 객체 기록을 넣는다.
                         for (int chunk = 0; chunk < 4; chunk++)
                         {
                             bytes.AddRange([99, 1, 0, 0x21, (byte)scene.V[(int)Field.Stored], (byte)scene.V[(int)Field.OwnerInput]]);

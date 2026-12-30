@@ -4,6 +4,7 @@
 #include <functional>
 #include <span>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 IsGeyserCapture, DrawGeyserCapture 함수가 있다.
 namespace netstorm::o {
 // 보호10.78의 TYPE122/VT50da88 쌍만 받아 다른 자원 객체를 추정하지 않는다.
 bool IsGeyserCapture(std::span<const std::uint8_t> raw);

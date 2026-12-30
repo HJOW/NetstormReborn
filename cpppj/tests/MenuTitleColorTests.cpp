@@ -11,6 +11,7 @@
 #include <fstream>
 using namespace netstorm::client;
 
+// 실제 타이틀 비트맵의 해독 크기와 색을 검사한다.
 TEST_CASE(MenuTitleColor_RealAssetAndMalformedBitmap) {
     const auto path=std::filesystem::path(__FILE__).parent_path().parent_path().parent_path()/"assets/game-data/d/titleMenu2x.bmp"; // 제품과 같은 자산이다.
     std::ifstream stream(path,std::ios::binary);std::vector<std::uint8_t> bytes{std::istreambuf_iterator<char>(stream),{}}; // 배포 파일의 실제 바이트다.
@@ -22,6 +23,7 @@ TEST_CASE(MenuTitleColor_RealAssetAndMalformedBitmap) {
     bytes[28]=32;bool failed{};try { DecodeMenuTitle(bytes); }catch (const std::runtime_error&) { failed=true; }CHECK(failed);
 }
 
+// 같은 팔레트 번호로 덮어써도 타이틀 RGB가 정확히 가려지는지 검사한다.
 TEST_CASE(MenuTitleColor_ExactOcclusionEvenSamePaletteIndex) {
     std::vector<std::uint8_t> pixels(8*4,7);MenuTitleLayer layer;layer.Bind(pixels,8,4);MenuTitleScope scope(layer); // padding2열이 있는6열 표면이다.
     GumpDrawState state;SetGumpDrawClip(state,{0,0,6,4});GumpPixelTarget target(pixels,8,4,state); // 실제 UI 픽셀 장치다.
@@ -34,6 +36,7 @@ TEST_CASE(MenuTitleColor_ExactOcclusionEvenSamePaletteIndex) {
     layer.Clear({0,0,1,1});result.assign(24,0xff777777);layer.Composite(result,6,4);CHECK(result[0]==0xff777777 && result[1]==0xff123456);
 }
 
+// 타이틀의 가장자리 잘림, 적용 범위, 표면 구별을 검사한다.
 TEST_CASE(MenuTitleColor_CropScopeAndResize) {
     std::vector<std::uint8_t> pixels(4*2),other(4*2);MenuTitleLayer layer;layer.Bind(pixels,4,2); // 같은 치수라도 독립 표면은 구별한다.
     const MenuTitleImage title{6,2,{1,2,3,4,5,6,7,8,9,10,11,12}}; // 양끝 잘림을 색 자체로 판정한다.
@@ -42,6 +45,7 @@ TEST_CASE(MenuTitleColor_CropScopeAndResize) {
     CHECK(result==std::vector<std::uint32_t>({2,3,4,5,8,9,10,11}));layer.Bind(other,4,2);CHECK(!layer.Visible());
 }
 
+// 합성된 프레임에서 커서가 타이틀 색 위에 그려지는지 검사한다.
 TEST_CASE(MenuTitleColor_ComposedFrameKeepsCursorOnTop) {
     FrameInterpolation frames;std::array<std::uint32_t,256> palette{};palette[1]=0x00ffffff; // 커서만 흰색인 별도 팔레트다.
     const std::vector<std::uint8_t> pixels(4,0),cursor{1},opaque{255};const std::vector<std::uint32_t> colors(4,0xff123456); // 임의 RGB 배경이다.
@@ -49,6 +53,7 @@ TEST_CASE(MenuTitleColor_ComposedFrameKeepsCursorOnTop) {
     CHECK(frames.Current()[0]==0xff123456 && frames.Current()[1]==0xffffffff && frames.Midpoint()[2]==0xff123456);
 }
 
+// 녹화기가 팔레트가 아닌 합성 RGB를 보유해 저장하는지 검사한다.
 TEST_CASE(MenuTitleColor_RecorderOwnsComposedRgb) {
     const auto folder=std::filesystem::temp_directory_path()/("netstorm-title-record-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())); // 검사별 독립 녹화 경로다.
     netstorm::platform::FrameRecorder recorder;std::string error; // 실제 비동기 PNG 저장기를 사용한다.

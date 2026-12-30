@@ -20,6 +20,7 @@ public sealed class GifFileReadTests
         Word(width); Word(height); bytes.AddRange([0, 0, 0, 0x2c]); Word(0); Word(0); Word(width); Word(height); bytes.Add(0); bytes.Add(invalid ? (byte)1 : (byte)2);
         var payload = new List<byte>(); uint bits = 0; int shift = 0;
         // 한 코드의 낮은3비트를 추가하고 완성 BYTE만 차례대로 내보낸다.
+        // 3비트 LZW 코드를 비트 버퍼에 이어 붙이고 찬 바이트를 payload에 내보낸다.
         void Code(uint value) { bits |= value << shift; shift += 3; while (shift >= 8) { payload.Add((byte)bits); bits >>= 8; shift -= 8; } }
         // 매 픽셀 앞 clear로 실제 코드 폭3을 고정한다.
         for (uint index = 0; index < width * height; index++) { Code(4); Code(color); }
@@ -41,7 +42,9 @@ public sealed class GifFileReadTests
             uint[] f = row[0].Split(',').Select(value => uint.Parse(value, CultureInfo.InvariantCulture)).ToArray(); uint w = f[0], h = f[1], key = f[3], sub = f[4], scenario = f[6];
             byte[] payload = Input(w, h, (byte)f[2], scenario == 6), stored = payload.ToArray();
             // 키가 있는 명시 입력만 원래 abc 키로 저장 BYTE를 작성한다.
+            // 키가 있는 경우 저장 바이트를 "abc" 키와 XOR 해 암호화한 입력을 만든다.
             if (key != 0) for (int i = 0; i < stored.Length; i++) stored[i] ^= (byte)"abc"[i % 3];
+            // 시험에 쓰는 파일, 키, 입력, 비트맵의 가짜 주소 토큰이다.
             const nuint file = 0x12200000, keyToken = 0x12300100, inputToken = 0x12302000, bitmapToken = 0x12310000;
             var state = new RawBaseFileState { File = file, Flags = 0x65656565, Offset = 0x65656565, Length = 0x65656565, Key = keyToken, KeyLength = 3 };
             var events = new List<string>(); string inputHex = "-", outcome = "ok"; byte[] pixels = Enumerable.Repeat((byte)0xcd, (int)(w * h)).ToArray(); int actualRows = 0, position = 0, used = 0, available = payload.Length - (int)f[5]; int width = unchecked((int)0xdeadbeef), height = 0x12345678;

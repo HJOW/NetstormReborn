@@ -2,6 +2,7 @@
 #pragma once
 #include "o/RawPathRuntime.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 PathRetargetHooks, RawPathRetarget 형식이 있다.
 namespace netstorm::o {
 // 큰 조회·선택·새 이동은 이미 복원한 실제 몸체를 공급한다.
 struct PathRetargetHooks {

@@ -26,6 +26,7 @@ def verify_original():
     # 최초 도구/정밀 범위/원본/전체fixture의 바이트가 바뀌면 실패한다.
     for path, expected in native['hashes'].items():
         assert digest(ROOT / path) == expected, path
+    # 도구, 보고서, fixture가 보존 사본과 같은지 확인한다.
     for path in ('tools/decomp_datamanager_create.py', 'cpppj/datamanager-create-native.json', 'cpppj/tests/fixtures/datamanager-create-x86.tsv'):
         assert digest(ROOT / path) == digest(CAPTURE / Path(path).name), path
     with (ROOT / 'cpppj/tests/fixtures/datamanager-create-x86.tsv').open(encoding='utf-8') as stream:
@@ -40,11 +41,13 @@ def verify_original():
     for index in range(6):
         writable.update(range(444 + index * 80, 508 + index * 80))
     writable.update(range(924, 924 + 0x4000))
+    # 행마다 바뀐 바이트가 허용 위치 안에만 있는지 확인한다.
     for row in rows:
         before, after = decode(row[1]), decode(row[2]);assert len(before) == len(after) == 17380
         assert {index for index, pair in enumerate(zip(before, after)) if pair[0] != pair[1]} <= writable
         assert row[3] == '-' if row[0][0] == 'M' else 0 <= int(row[3]) <= 0xffffffff
         if row[4] != '-':
+            # 효과 사건마다 복원한 상태 이미지의 길이를 확인한다.
             for event in row[4].split(';'):
                 assert len(decode(event.split(',')[2])) == 17380
     return native
@@ -69,6 +72,7 @@ def main():
     native = verify_original();verify_resize();verify_streams();verify_initial_state();verify_binding()
     if '--record' not in sys.argv:
         report = json.loads(REPORT.read_text(encoding='utf-8'))
+        # 보고서에 적힌 파일의 해시를 현재 파일과 대조한다.
         for path, expected in report['hashes'].items():
             assert digest(ROOT / path) == expected, path
         assert not report['cpp_tests_executed'] and not report['game_executed']

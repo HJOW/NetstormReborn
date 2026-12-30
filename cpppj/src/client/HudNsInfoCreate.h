@@ -3,6 +3,7 @@
 #include "client/HudNsInfo.h"
 #include "client/ButtonGump.h"
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 HudPlayerInfoNode, HudBattleInfoNode, HudPlayerButtonNode 등 형식이 있다.
 namespace netstorm::client {
 // PlayerInfo원문0xbc의미작성필드도같은저장소에서보존한다.
 struct HudPlayerInfoNode : GumpCreateNode {
@@ -56,11 +57,15 @@ public:
     std::uint32_t CreateHidden() const;
     // 각각0047c4b0/00479d40/0047afa0/004256d0의부모본체다.
     std::uint32_t Construct(std::uint32_t token) const;
+    // PlayerInfo 창의 부모 본체를 생성하고 그 토큰을 돌려준다.
     std::uint32_t ConstructPlayer(std::uint32_t token) const;
+    // BattleInfo 창의 부모 본체를 생성하고 그 토큰을 돌려준다.
     std::uint32_t ConstructBattle(std::uint32_t token) const;
+    // 지정한 크기의 특수 버튼 부모 본체를 생성하고 토큰을 돌려준다.
     std::uint32_t ConstructButton(std::uint32_t token,std::int32_t width,std::int32_t height) const;
     // 기본Attach후현재meta/playerKnown관문을검사한다.메타전체본문은후속효과다.
     void AttachPlayer(std::uint32_t token,float x,float y,std::uint32_t parent,std::uint32_t mode) const;
+    // BattleInfo 창을 지정 위치와 부모에 부착하고 현재 관문을 확인한다.
     void AttachBattle(std::uint32_t token,float x,float y,std::uint32_t parent,std::uint32_t mode) const;
 private:
     GumpCreateNode& Base(std::uint32_t token) const; // null/다른저장소를실제접근위치에서거부한다.

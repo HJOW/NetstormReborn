@@ -5,7 +5,9 @@
 #include <stdexcept>
 #include <string> // 선택된 원문 진단 줄 번호를 보고한다.
 
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 MakeCampaignGunQueryHooks 함수가 있다.
 namespace netstorm::client {
+// 이 파일 안에서만 쓰는 도우미다: Frame, Position.
 namespace {
 // 정렬되지 않은 패치DWORD/CD BYTE 프레임만 현재 raw 슬롯에서 읽는다.
 std::uint32_t Frame(const o::SidPool& pool,o::Sid sid) {

@@ -2,6 +2,7 @@
 #include "o/RawTextToken.h"
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ReadRawTextToken 함수가 있다.
 namespace netstorm::o {
 // NUL은 입력/구분자 C문자열의 끝이며 span 뒤로 읽지 않는다.
 RawTextToken ReadRawTextToken(std::string_view source,std::size_t offset,std::string_view delimiters) {

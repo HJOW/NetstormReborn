@@ -2,10 +2,11 @@
 using System.Buffers.Binary;
 using Netstorm.Core.Original;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 RawGunBlockerTests, BlockerScene 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 // 장애물 검색 본체를 검사하는 클래스다. 2026-12-10 R6-live4c21 장애물 검색 본체 이식에서 추가됐다.
-// 근거: cpppj o/RawGunBlocker.h/.cpp의 RawGunBlocker다. 세션 결선은 R6 후속에서 잇는다.
+// 근거: cpppj o/RawGunBlocker.h/.cpp의 RawGunBlocker다.
 public sealed class RawGunBlockerTests
 {
     /// <summary>풀·해시·타입·표적·프로세스·후크를 같은 실제 풀로 잇는 장면이다.</summary>

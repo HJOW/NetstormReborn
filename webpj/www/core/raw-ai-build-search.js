@@ -29,6 +29,7 @@ function read(raw, at) {
 // 지정 DWORD 만 바꾸고 주변/미초기화 상태를 보존한다. (2026-11-09 WB04-E169)
 function put(raw, at, value) {
     if (at < 0 || at > raw.length || raw.length - at < 4) throw new RangeError('AI 배치 탐색 쓰기 범위');
+    // value 의 4바이트를 낮은 자리부터 raw 의 at 위치에 쓴다.
     for (let index = 0; index < 4; index += 1) raw[at + index] = (value >>> (index * 8)) & 0xff;
 }
 
@@ -50,6 +51,7 @@ function floatBits(value) {
     view.setFloat32(0, value, true);
     return view.getUint32(0, true);
 }
+// 32비트 비트 패턴을 단정도 float 값으로 바꿔 돌려준다.
 function bitsFloat(bits) {
     const view = new DataView(new ArrayBuffer(4));
     view.setUint32(0, bits >>> 0, true);
@@ -64,10 +66,15 @@ function need(hook) {
 
 // 배치 탐색 처리기이다. 별도 좌표 목록 없이 같은 0xb08 의 574..5a7 과 실제 65536 spot/현재 188 TYPE 를 사용한다. (2026-11-09 WB04-E169)
 export class RawAiBuildSearch {
+    // AI 본체와 목록을 할당하고 해제하는 소유 메모리이다.
     #memory;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리가 지도 칸의 점유 상태를 조회하는 저장소이다.
     #spots;
+    // 배치 탐색이 지도 칸 상태를 읽을 때 쓰는 TYPE 기준값 저장소이다.
     #typeBase;
+    // 화면 갱신, 출력, 소리 정지 등을 맡는 외부 장치 함수 묶음이다.
     #hooks;
 
     // 생성은 시계나 배치 검사를 실행하지 않는다. TYPE 핸들 기준은 비제로이고 187 번 TYPE 까지 32비트 안이어야 한다. (2026-11-09 WB04-E169)

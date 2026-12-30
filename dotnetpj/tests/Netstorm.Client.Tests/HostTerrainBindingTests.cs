@@ -3,6 +3,7 @@ using Netstorm.Client.Host;
 using Netstorm.Core.Original;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 HostTerrainBindingTests, StampCreateSpy 형식이 있다.
 namespace Netstorm.Client.Tests;
 
 // 호스트 세션이 지형 바인딩을 세션 저장소로 조립하고 생성 입력을 묶는지 검사한다.

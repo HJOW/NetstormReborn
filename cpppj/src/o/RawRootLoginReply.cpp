@@ -24,6 +24,7 @@ bool Compact1071(std::span<const std::uint8_t> packet) { // 제공 R의 버전�
     return length==Read(packet,2,2) && length<=packet.size(); // 다른10.71 확장 응답을 compact로 추정하지 않는다.
 }
 }
+// 송신 때 루트 로그인 응답의 길이와 개수 필드가 유효한지 진단한다.
 void ObserveRootLoginReply(std::span<std::uint8_t> packet,std::uint32_t sending,const std::function<void(std::string_view,std::uint32_t)>& assertion) {
     if (!sending) return;
     if (Read(packet,12)==0xffffffffU) Need(assertion)("rootServerLen != (int)-1",0x3ac);
@@ -36,6 +37,7 @@ void ObserveCompatibleRootLoginReply(std::span<std::uint8_t> packet,std::uint32_
     if (sending && packet.size()>=22 && Read(packet,2,2)==packet.size() && Compact1071(packet)) return;
     ObserveRootLoginReply(packet,sending,assertion);
 }
+// 루트 로그인 응답을 읽어 버전을 확인하고 존 목록과 다음 상태를 갱신한다.
 void ReceiveRootLoginReply(std::span<const std::uint8_t> packet,RootLoginReplyGlobals g,const RootLoginReplyHooks& h) {
     if (!Need(h.version)(Read(packet,4,2),Read(packet,6,2))) { g.state.next[0]=12;g.state.next[0x50/4]=0;return; }
     Need(h.clearZones)();Need(h.checksum)(Read(packet,16));

@@ -12,6 +12,7 @@
 #include <vector>
 
 using namespace netstorm::o;
+// 이 파일 안에서만 쓰는 도우미다: RasterScene.
 namespace {
 constexpr std::size_t kBitmapSize=128U*128U,kNativeRows=4722,kColumnCount=16; // 독립 원문의 물리 출력과 두 정밀도 관측 수다.
 constexpr std::uint8_t kInitialPixel=0xA5; // 실제 원문 실행기에 공급한 미수정 bitmap 표식이다.

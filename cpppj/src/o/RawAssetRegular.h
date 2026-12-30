@@ -7,6 +7,7 @@
 #include "o/SpStore.h"
 #include "o/SquidProcess.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AssetRegularState, AssetRegularHooks, VortexRegularDevices 등 형식이 있다.
 namespace netstorm::o {
 // 거주 구역·간헐천·신전 Handle가 읽고 갱신하는 실제 전역이다. 신전 목록은 postPop 저장소 자체를 공유한다.
 struct AssetRegularState {
@@ -77,6 +78,7 @@ public:
     RegularHandler Handler(RegularHandler fallback={}) const;
     // 공통 피해 연쇄/abstract 건설 재시도 분배를 다른 Damageable 파생에서 직접 재사용한다.
     float DamageRegular(Sid sid,std::uint32_t count,bool native=false) const; //Native현재사건값으로이미선택된피해지면/HP접두를typed와같은실제본문으로제공한다.
+    // Damageable의 공통 사건 처리를 다른 파생 처리기에서 직접 재사용하도록 공개한 함수이다.
     float DamageableHandle(Sid sid,std::uint32_t event,std::uint32_t count,float payload) const;
     // 어댑터가 다른 월드의 풀을 섞지 않게 확인한다.
     const SidPool& Pool() const;

@@ -1,5 +1,5 @@
 // cpppj InstallClientStateBattleStartReceivers의 1ah(방장)·1bh(참가자) 전투 시작 수신을 같은 Client의 현재 분배표에 등록한다.
-// 사용: installClientStateBattleStartReceivers(client, dispatch). (2026-12-18 WB04-E2801 추가: 수신기와 State 부모 인계 미이식)
+// 사용: installClientStateBattleStartReceivers(client, dispatch). (2026-12-18 WB04-E2801 추가)
 import {observeBattleStartZone,receiveBattleStartZone} from './raw-state-battle-start.js';
 import {receiveClientBattleStartPeer} from './native-join-test-battle.js';
 

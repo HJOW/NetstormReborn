@@ -34,6 +34,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 // 실제 client 할당으로 관찰 대상 번호를 확보한 장면이다. (2026-11-08 WB04-E63)
 function destroyScene() {
     const pool = new SidPool(24000, { server: false });
+    // SID 5부터 대상 사제까지 풀을 확보한다.
     for (let id = 5; id <= SOURCE; id += 1) assert.equal(pool.allocate(2), id);
     const scene = { pool, state: new PriestPostPopState(), events: '', after: '-', found: 0, validations: 0 };
     // 현재 목록 개수/extra 는 외부 호출 시점마다 새로 읽는다.
@@ -101,6 +102,7 @@ test('PriestPreDestroy: 잘못된 raw/목록/미연결 하위 경계는 목록 �
         assert.ok(throws(() => priest.preDestroy(sid, 0)));
         assert.ok(scene.events === '' && scene.state.priests.count === count && scene.entries() === entries && hex(scene.pool.slot(SOURCE)) === before);
     };
+    // 잘못되거나 범위 밖인 SID는 처리가 거부되는지 확인한다.
     for (const sid of [0, 51, 24000, 65535]) reject(sid);
     const raw = scene.pool.allocated(SOURCE);
     raw[11] = 1;

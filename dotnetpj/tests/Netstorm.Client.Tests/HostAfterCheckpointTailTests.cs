@@ -13,6 +13,7 @@ namespace Netstorm.Client.Tests;
 // H-1f1c1 UI/tail 묶음을 검사한다. 2026-12-02 H-1f1c에서 추가됐다.
 public sealed partial class HostPriestWorldLiveTests
 {
+    /// <summary>4x2 화면으로 입력과 프레임 구동기만 갖춘 최소 게임 객체를 만든다.</summary>
     private static ClientHostGame MinimalGame()
     {
         var screen = new Screen(4, 2);
@@ -41,6 +42,7 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.Contains("미션 Session", islands.Message);
     }
 
+    /// <summary>제품 꼬리 처리 시험에 쓸 장면, 전역 상태, 입력 큐, 호출 기록을 만든다.</summary>
     [SupportedOSPlatform("windows")]
     private static (BombStrikeContext Scene, ClientLocalStateGlobals Globals, InputQueue Input, List<string> Calls) TailScene(uint current)
     {

@@ -1,6 +1,7 @@
 // 원본 사제 AI의 의식/건설/탐색/회수/수집·귀환 전체 행동을 복원한다.
 using System.Buffers.Binary;
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 AiPriestPoints, AiPriestSearchRequest, AiPriestActionGlobals 등 형식이 있다.
 namespace Netstorm.Core.Original;
 
 // AI 사제 행동 모듈을 담는 네임스페이스다. 2026-11-25 R4-5b 사제 행동 이식에서 추가됐다.

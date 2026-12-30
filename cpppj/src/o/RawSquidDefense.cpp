@@ -3,7 +3,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawSquidDefaultDefense, MakeRawSquidDefenseHooks 함수가 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: DefenseTable.
 namespace {
 // 실제 두 판본의 기본 방어 진입 주소다. PE에서5바이트 몸체를 독립 실행해 대조한다.
 constexpr std::uint32_t kPatchDefense=0x43d9b0,kCdDefense=0x4aed90;

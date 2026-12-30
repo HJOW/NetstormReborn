@@ -23,6 +23,7 @@ async function startTutorial(page, size, url) {
   expect(first).toBeTruthy(); await clickLabel(page, first);
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 50000 });
   await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog), null, { timeout: 15000 });
+  // 떠 있는 안내 창의 마지막 단추를 눌러 창을 차례로 닫는다.
   for (let index = 0; index < 8; index += 1) {
     const label = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons.at(-1)?.label ?? null);
     if (label === null) break; await clickLabel(page, label);
@@ -51,6 +52,7 @@ test('4:3 Tutorial1의 좌측 HUD 틀은 원본 위치로 도킹되고 하단 �
     const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob());
     const canvas = new OffscreenCanvas(bitmap.width, bitmap.height), context = canvas.getContext('2d'); context.drawImage(bitmap, 0, 0);
     const original = context.getImageData(4, 32 + 686, 85, 82).data, ours = window.netstorm.canvas.getContext('2d').getImageData(0, 686, 85, 82).data;
+    // 원본 그림과 현재 화면의 사이드바 영역에서 다른 픽셀 수를 센다.
     let count = 0; for (let at = 0; at < original.length; at += 4) if (original[at] !== ours[at] || original[at + 1] !== ours[at + 1] || original[at + 2] !== ours[at + 2]) count += 1;
     return count;
   }, png);
@@ -60,6 +62,7 @@ test('4:3 Tutorial1의 좌측 HUD 틀은 원본 위치로 도킹되고 하단 �
 test('미션 중 창 크기를 16:9·16:10·대형으로 바꿔도 HUD 틀이 같은 도킹을 유지한다', async ({ page }) => {
   const errors = []; page.on('pageerror', (error) => errors.push(error.message));
   await startTutorial(page, { width: 1024, height: 768 }, '/');
+  // 여러 창 크기로 바꿔 가며 사이드바 도킹을 확인한다.
   for (const [size, layout] of [[{ width: 1366, height: 768 }, [1280, 720]], [{ width: 1280, height: 800 }, [1280, 800]], [{ width: 1920, height: 1080 }, [1280, 720]], [{ width: 1280, height: 960 }, [1280, 960]], [{ width: 1280, height: 1024 }, [1280, 1024]], [{ width: 1024, height: 768 }, [1024, 768]]]) {
     await page.setViewportSize(size); await page.waitForFunction(([width, height]) => window.netstorm._layout.logicalWidth === width && window.netstorm._layout.logicalHeight === height, layout);
     await page.waitForTimeout(300);

@@ -6,7 +6,9 @@
 #include <stdexcept>
 #include <utility>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 RawDudeNotice 형식의 함수 본문이 있다.
 namespace netstorm::o {
+// 이 파일 안에서만 쓰는 도우미다: ReadDude, DudeCoordinate.
 namespace {
 // 원본 Dude task WORD와 가까운거주 구역 최초거리 및스냅float 바이어스다.
 constexpr std::uint16_t kNoticeTask=0x5107,kFallTask=0x5105;

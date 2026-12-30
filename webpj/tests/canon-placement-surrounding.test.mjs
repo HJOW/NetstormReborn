@@ -42,6 +42,7 @@ const code = (side, variant, number) => ({ side: side.charCodeAt(0), variant: va
 
 // 새 타입 표와 프레임 표이다. (2026-11-09 WB04-E151)
 const makeTypes = () => Array.from({ length: TYPE_COUNT }, () => ({ flags1: 0, flags2: 0, footX: 0, footY: 0, group: 0, maxHitPoints: 0 }));
+// TYPE 마다 빈 프레임 목록과 기본 프레임 0을 가진 프레임 표를 만든다.
 const makeFrames = () => Array.from({ length: TYPE_COUNT }, () => ({ frames: [], defaultFrame: 0 }));
 
 // 원본의 커서/중복 캐시 순서로 비교 가능한 목록을 만든다: 현재, x, y, right, top, left, bottom, 캐시 수, 캐시 목록. (2026-11-09 WB04-E151)
@@ -81,6 +82,7 @@ test('일반 배치 주변 표면: 원본 10.78 관측 524행의 커서 스냅�
     // 원본 기계어에서 기록한 각 입력의 자료와 조회 상태를 준비한다.
     for (const row of rows) {
         assert.equal(row.length, 28);
+        // 행마다 앞 입력이 남지 않도록 모든 풀 슬롯을 0 으로 지운다.
         for (let sid = 0; sid < SLOTS; sid += 1) pool.physical(sid).fill(0);
         islands.fill(0);
         spots.fill(0);

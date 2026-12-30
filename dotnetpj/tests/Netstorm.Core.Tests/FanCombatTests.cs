@@ -3,6 +3,7 @@ using Netstorm.Core.Bridges;
 using Netstorm.Core.Rules;
 using Netstorm.Core.Simulation;
 
+// 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 FanCombatTests 형식이 있다.
 namespace Netstorm.Core.Tests;
 
 /// <summary>팬게임을 참고하고 원본 전이표·녹화로 교차 확인한 조준 동작과 착탄 결과를 검사한다.</summary>

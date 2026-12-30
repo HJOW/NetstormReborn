@@ -6,7 +6,7 @@ import { createRootConnectionState } from '../src/root/connection-state.js';
 import { RootMainLoop, createRootMainLoopState } from '../src/root/main-loop.js';
 import { requestRootSchedule, bindRootSchedule } from '../src/root/main-schedule.js';
 
-// 실제 장기 시계/연결/요청 전역을 빌린다. 아직 이식하지 않은 전송/Challenge/파일은 명시 외곽 계약으로만 제공한다.
+// 실제 장기 시계/연결/요청 전역을 빌린다. 전송/Challenge/파일은 명시 외곽 계약으로만 제공한다.
 function scene() {
     const clockState = createRootClockState(), clock = new RootClock(clockState, { milliseconds: () => 61000 }), connections = createRootConnectionState(), state = createRootMainLoopState(), events = [], network = { marker: 1 };
     const routing = { broadcastText: (text) => events.push(['broadcast', text]), setLoginBlocked: (value) => events.push(['block', value]) }, files = { checkNews: () => events.push(['news']), checkBlacklist: () => events.push(['blacklist']) },

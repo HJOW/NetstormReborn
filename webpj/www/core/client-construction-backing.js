@@ -164,6 +164,7 @@ export class ClientConstructionDevices {
 
     // 같은 물리와 현재 장치의 준비 여부만 확인한다.
     matches(storage) { return this.#storage === storage; }
+    // 현재 장치가 연결되어 있으면 true를 돌려준다.
     ready() { return this.#devices !== null; }
 
     // 각 원문 선택 위치에서 현재 장치와 함수 사본을 보유하고 원래 결과/예외를 전달한다.

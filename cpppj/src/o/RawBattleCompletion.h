@@ -5,6 +5,7 @@
 #include <span>
 #include <string_view> // 실제 Dais 네 진단 식/파일명을 같은 Client 장치에 전달한다.
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 BattleCompletionGlobals, BattleCompletionHooks, BattleCompletionFrameGlobals 등 형식이 있다.
 namespace netstorm::o {
 struct BattleCompletionGlobals { // 실제9 Player/방향별81동맹/옵션87BYTE를 같은 장기 소유자에서 빌린다.
     std::span<const std::uint8_t> players,options;std::span<const std::uint32_t> alliances; // 각 원문 조회 위치의 실제 물리다.
@@ -28,6 +29,7 @@ struct BattleCompletionFrameHooks { //선택된원문외부효과만기존부모
     std::function<void(std::string_view,std::string_view,std::uint32_t)> assertion; //진단정상복귀뒤부분효과/후속순서를유지한다.
     std::function<void()> deleteSavedState,rejectDraw,queueMainMenu; //4b5880→별도BYTE0→결과→452fe0(MainMenu,1,1)의실제장치다.
 };
+// 일반 전투의 종료 관문을 프레임마다 확인하는 클래스이다.
 class RawBattleCompletion {
 public:
     RawBattleCompletion(BattleCompletionGlobals globals,BattleCompletionHooks hooks); // 잘린 물리만 거부하며 선택되지 않은 장치를 호출하지 않는다.

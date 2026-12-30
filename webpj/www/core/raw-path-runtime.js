@@ -191,6 +191,7 @@ export class RawPathRuntime {
 
     // 부모 가상 도착에 넘기는 두 raw 대상 번호이다. 종류/소유자를 새로 해석하지 않는다. (2026-11-08 WB04-E98)
     get targetA() { return this.#read(PATH_LAYOUT.targetA); }
+    // 부모 도착에 넘기는 두 번째 raw 대상 번호를 돌려준다.
     get targetB() { return this.#read(PATH_LAYOUT.targetB); }
 
     // 두 번호를 원본 DWORD 로 저장한다. (2026-11-08 WB04-E98)

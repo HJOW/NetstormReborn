@@ -103,6 +103,7 @@ test('RawDaisDeletion.altarPre: 삭제 flags 에 0x400000 이 없고 다이스�
     server.world.pool.allocate(0);
     const serverSid = 15000;
     server.world.pool.physical(serverSid).fill(0);
+    // SID 범위에 따라 제단 전처리의 삭제 요청 여부가 맞는지 확인한다.
     for (const [sid, expected] of [[8, true], [serverSid, false], [14999, true], [4, false]]) {
         const s = scene({ boss: false });
         s.place(sid, 40.5, 41.5);
@@ -144,6 +145,7 @@ test('RawDaisDeletion.daisPre: extra 9 관문 안에서만 제단 24 완료(0x40
     const plain = scene({ priest: 0 });
     plain.deletion.daisPre(5, 0);
     assert.deepEqual(plain.log, ['findPriest:5', 'des:7,72', ...orders, 'pre:5,0']);
+    // 사제 SID 값의 범위에 따라 중지 호출 여부가 맞는지 확인한다.
     for (const [priest, stops] of [[6, true], [23999, true], [24000, false], [0, false]]) {
         const s = scene({ priest });
         s.deletion.daisPre(5, 0);
@@ -168,6 +170,7 @@ test('RawDaisDeletion.daisPre: extra 9 관문 안에서만 제단 24 완료(0x40
 
 test('RawDaisDeletion.daisPost: 다이스 owner 의 Player 기록에서 이 SID 를 가리키는 두 칸을 비우고 보조 칸을 채우며 기록은 단계마다 다시 빌린다', () => {
     const RECORD = 0xb4;
+    // owner 의 Player 기록이 다이스를 가리키는 장면을 만드는 도우미이다.
     const make = (owner, firstHit, secondHit, onPlayers) => {
         const records = new Uint8Array(9 * RECORD);
         const s = scene({ records, onPlayers: () => onPlayers?.(s, records) });
@@ -309,6 +312,7 @@ test('RawDaisDeletion.finishForms: 제단의 현재 Form 사슬을 다음 링크
         assert.ok(process);
         return process;
     };
+    // finishForms 를 실행하고 완료 처리된 SID 목록을 돌려준다.
     const run = (s, hooks = {}) => {
         const finished = [];
         RawDaisDeletion.finishForms(s.world.pool, s.world.host, 5, 7, hooks.regular ?? regularType, hooks.shared ?? sharedType, hooks.finish ?? ((sid) => finished.push(sid)));
@@ -371,6 +375,7 @@ test('RawDaisDeletion.finishForms: 제단의 현재 Form 사슬을 다음 링크
     put(lost.world.pool.physical(7), 6, 12, 2);
     assert.throws(() => run(lost), /실제 Kernel 프로세스 누락/);
     const plain = scene();
+    // 특별한 동작이 없는 일반 프로세스이다.
     class Plain extends SquidProcess {
         // 실행할 일이 없는 일반 프로세스이다.
         runFrame() { return 0; }

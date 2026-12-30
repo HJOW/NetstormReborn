@@ -18,10 +18,12 @@ import { RawPriestForcefield, PriestForcefieldState, makePriestForcefieldHooks }
 
 // 원본 관측 파일에서 Scene 입력과 10.78 Find/Pre 행을 읽는다. 없으면 해당 검사를 건너뛴다. (2026-11-08 WB04-E63)
 const file = path.join(REPO_ROOT, 'cpppj', 'tests', 'fixtures', 'priestforcefield-x86.tsv');
+// fixture의 Scene 입력과 10.78 관측 행을 읽어 돌려주며 파일이 없으면 null이다.
 function loadFixture() {
     if (!fs.existsSync(file)) return null;
     const scenes = new Map();
     const rows = [];
+    // 파일의 각 줄을 주석을 빼고 Scene 정의와 관측 행으로 나눠 담는다.
     for (const line of fs.readFileSync(file, 'utf8').split(/\r?\n/)) {
         if (line.length === 0 || line[0] === '#') continue;
         const row = line.split('\t');
@@ -30,6 +32,7 @@ function loadFixture() {
     }
     return { scenes, rows };
 }
+// 프레임 코드 표와 관측 행을 담은 fixture를 한 번 읽어 둔다.
 const fixture = loadFixture();
 
 // 합성 raw 입력 번호(50 이 사제), 판본당 관찰 행 수, 공통 가상 표이다. (2026-11-08 WB04-E63)
@@ -49,6 +52,7 @@ const hex = (bytes) => Buffer.from(bytes).toString('hex');
 // 모든 입력 슬롯을 미리 확보하고 free 상태 표본도 이 원래 메모리 범위에서 준비하는 장면이다. (2026-11-08 WB04-E63)
 function forcefieldScene() {
     const pool = new SidPool(24000, { server: false });
+    // SID 5~65를 차례로 확보해 둔다.
     for (let id = 5; id <= 65; id += 1) assert.equal(pool.allocate(2), id);
     const types = Array.from({ length: 188 }, () => ({ footX: 0, footY: 0, flags1: 0, flags2: 0 }));
     const scene = { pool, hash: new SquidHash(), types, forcefield: new PriestForcefieldState(), priests: new PriestPostPopState(), events: [] };
@@ -81,6 +85,7 @@ function forcefieldScene() {
         assert.equal(fields.length, 8);
         scene.hash.reset();
         scene.events = [];
+        // 장면에 쓰는 객체 슬롯들을 0으로 비운다.
         for (const sid of IDS) pool.physical(sid).fill(0);
         scene.putNode(['50', '158', fields[3], fields[4], fields[0], fields[1], '1', '1', fields[2], '0'], Number(fields[6]) !== 0);
         // 등록 순서만 복원하고 first SID 는 실제 finder 가 결정하게 둔다.

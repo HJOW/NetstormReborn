@@ -3,6 +3,7 @@ using Netstorm.Client.Display;
 using Netstorm.Client.Input;
 using Netstorm.Core.Original;
 
+// 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 ClientHostGame 형식이 있다.
 namespace Netstorm.Client.Host;
 
 // 실제 선택 객체의 Game 소유를 담는 네임스페이스다. 2026-12-02 H-1f1b21c1에서 추가됐다.
@@ -81,9 +82,9 @@ public sealed partial class ClientHostGame
             Editor = () => session.Gameplay.World.Editor,
             // 같은 장기 게임 전역의 현재 받침 TYPE다.
             Dais = () => session.GameAux.DaisTypeBox.Value,
-            // 원문 00541138의 현재 마나 프로세스 번호다. 실제 커서 마나 몸체는 R6에서 잇는다.
+            // 원문 00541138의 현재 마나 프로세스 번호다.
             ManaProcess = static () => 50u,
-            // 원문 0054113c의 현재 사정거리 프로세스 번호다. 실제 커서 사정거리 몸체는 R6에서 잇는다.
+            // 원문 0054113c의 현재 사정거리 프로세스 번호다.
             RangeProcess = static () => 51u,
             // 객체 가상+7c의 실제 선택 통지다.
             SelectNotice = marks.Mark,

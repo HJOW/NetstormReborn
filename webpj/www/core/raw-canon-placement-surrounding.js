@@ -50,20 +50,35 @@ function clamp(value, low, high) { return value < low ? low : (high < value ? hi
 
 // 현재 모양에서 flag 8 표면 지도를 동적으로 순회하는 커서이다. 모양의 float 발자국/중심/프레임 번호는 생성 때 고정하고 지도/raw/코드 표는 next 마다 현재 값을 읽는다. (2026-11-09 WB04-E151)
 export class RawCanonSurfaceWalk {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 칸마다 배치 모양 코드를 읽는 디코더 협력자이다.
     #codes;
+    // AI 가 자기 영역을 조회하는 섬 정보 저장소이다.
     #islands;
+    // 애시드 울타리가 지도 칸의 점유 상태를 조회하는 저장소이다.
     #spots;
+    // 순회를 시작한 배치 객체의 TYPE 번호이다.
     #sourceType = 0;
+    // 순회를 시작한 배치 객체의 프레임 번호이다.
     #sourceFrame = 0;
+    // 순회할 사각 영역의 왼쪽 칸 좌표이다.
     #left = 0;
+    // 순회할 사각 영역의 위쪽 칸 좌표이다.
     #top = 0;
+    // 순회할 사각 영역의 오른쪽 칸 좌표이다.
     #right = 0;
+    // 순회할 사각 영역의 아래쪽 칸 좌표이다.
     #bottom = 0;
+    // 순회 영역의 중심 x 칸 좌표이다.
     #centerX = 0;
+    // 순회 영역의 중심 y 칸 좌표이다.
     #centerY = 0;
+    // 순회가 끝났는지 나타내는 표시이다.
     #ended = false;
+    // 현재 순회 위치와 경계, 지금까지 돌려준 객체를 담는다.
     #state = { x: 0, y: 0, left: 0, top: 0, right: 0, bottom: 0, current: 0, returned: [] };
 
     // 배치 질의의 타입과 디코더 칸에서 모양을 만든다. 지형용 snapped 좌표나 충돌 사각형이 아니라 디코더의 현재 x/y 를 쓴다. (2026-11-09 WB04-E151)
@@ -160,6 +175,7 @@ export class RawCanonSurfaceWalk {
         const state = this.#state;
         state.current = 0;
         if (this.#ended) return 0;
+        // 영역 둘레의 칸을 하나씩 옮겨 가며 다음 표면 객체를 찾는다.
         for (;;) {
             state.x += 1;
             if (state.y === state.top || state.y === state.bottom) {
@@ -194,11 +210,17 @@ export class RawCanonSurfaceWalk {
 
 // 배치 디코더의 현재 모양 주변 권한 계층이다. 지도/타입/프레임 자료는 호출자 소유이며 후보 권한 helper 와 같은 풀을 요구한다. (2026-11-09 WB04-E151)
 export class RawCanonPlacementSurrounding {
+    // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
+    // 타입 정보를 조회하는 타입 표이다.
     #types;
+    // 애시드 울타리 판정에 쓰는 TYPE별 애니메이션 프레임 표이다.
     #frames;
+    // AI 가 자기 영역을 조회하는 섬 정보 저장소이다.
     #islands;
+    // 애시드 울타리가 지도 칸의 점유 상태를 조회하는 저장소이다.
     #spots;
+    // 표면 소유 관계를 판정할 때 쓰는 권한 판정 모듈이다.
     #permission;
 
     // 같은 자료로 만든 권한 helper 를 확인한다. (2026-11-09 WB04-E151)
@@ -220,6 +242,7 @@ export class RawCanonPlacementSurrounding {
         const walk = RawCanonSurfaceWalk.forPlacement(this.#pool, this.#types, this.#frames, this.#islands, this.#spots, query, cell);
         let result = false;
         const owner = ((query.owner << 24) >> 24) >>> 0;
+        // 순회로 얻은 주변 객체 중 하나라도 배치 권한을 주면 true 로 한다.
         for (let candidate = walk.current; candidate !== 0; candidate = walk.next()) {
             if (this.#permission.surrounding(candidate, owner) !== 0) result = true;
         }

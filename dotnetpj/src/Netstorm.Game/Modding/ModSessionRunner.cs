@@ -231,6 +231,7 @@ public sealed class ModSessionRunner : IDisposable
         if (reason is not ("leave" or "restart" or "replace" or "destroy")) throw new ArgumentException("모드 Session 종료 사유 오류", nameof(reason));
         _staged.Clear();
         // 등록만 하고 시작 사건을 받지 못한 모드에는 종료를 알리지 않는다.
+        // 시작 사건을 받은 모드에만 종료 사건을 보낸다.
         if (ActiveCount != 0) WhileHeld(() => { foreach (Item item in _items) if (item.Sequence != 0) Dispatch(item, "sessionEnd", "reason", reason); });
         foreach (Item item in _items) item.Runtime?.Dispose(); // 시작하지 못한 엔진까지 모두 반납한다.
         _items.Clear(); SessionId = ""; _snapshot = new(); _nextTick = 0;

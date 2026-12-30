@@ -13,6 +13,7 @@ from cpp_renderer_smoke import snapshots
 # 이번 검사 전용 출력은 이전 단위36 자료와 분리한다.
 dialog.OUTPUT=ROOT/'extracted/dialog-body-mission-tell'
 dialog.OUTPUT.mkdir(exist_ok=True)
+# 검사 대상이 되는 빌드된 게임 실행 파일 경로이다.
 EXE=ROOT/'cpppj/build/bin/Release/Netstorm.exe'
 
 
@@ -41,8 +42,10 @@ def check(name,more):
     states=dialog.run_scene(EXE,name,steps,mission=name)
     assert states['initial']['page']==['A.']
     assert states['playing']['page']==['mission'] and states['playing']['paused']==['0']
+    # b와 c 입력 뒤 해당 페이지가 열리고 전투 단계에서 정지했는지 확인한다.
     for key,target in [('b','B.'),('c','C.')]:
         assert states[key]['page']==[target] and states[key]['phase']==['1'] and states[key]['paused']==['1']
+    # 닫은 뒤와 경고 때는 미션 페이지로 돌아가고 정지가 풀렸는지 확인한다.
     for key in ['after-b','after-c','warning']:
         assert states[key]['page']==['mission'] and states[key]['paused']==['0']
     assert states['warning_queued']['warning_count'][0]=='0'
@@ -56,8 +59,10 @@ def check(name,more):
 # 두 실제클론이 허용설정을 원상복구하고 다른원본파일도 바꾸지 않았는지 확인한다.
 before=snapshots(ROOT/'originals')
 with preserve_game_settings(ROOT/'originals','d'):
+    # 튜토리얼 1, 2를 게임 설정을 보존하며 차례로 검사해 결과를 모은다.
     report={name:check(name,more) for name,more in [('tutorial1',1),('tutorial2',2)]}
 assert snapshots(ROOT/'originals')==before
+# 원본 폴더가 바뀌지 않았다는 확인 결과를 보고서에 남긴다.
 report['originals_unchanged']=True
 (dialog.OUTPUT/'report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print(json.dumps(report,ensure_ascii=False))

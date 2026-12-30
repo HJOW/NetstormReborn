@@ -17,11 +17,13 @@ ClientOptions NoWorldProductionOptions() { ClientOptions options;options.gameDir
 std::uint32_t NoWorldProductionRead(std::span<const std::uint8_t> bytes,std::size_t offset) { std::uint32_t value{};for (std::size_t byte=0;byte<4;++byte) value|=std::uint32_t(bytes[offset+byte])<<(byte*8);return value; } //인접 필드를 섞지 않는 명시 검사 읽기다.
 void NoWorldProductionPut(std::span<std::uint8_t> bytes,std::size_t offset,std::uint32_t value,std::size_t width=4) { for (std::size_t byte=0;byte<width;++byte) bytes[offset+byte]=static_cast<std::uint8_t>(value>>(byte*8)); } //손상/선택 경계의 실제 raw 입력만 준비한다.
 template<class Operation> std::string NoWorldProductionFailure(Operation operation) { try { operation(); }catch (const std::logic_error& error) { return error.what(); }return {}; } //현재 실제 실패 위치만 비교한다.
+// World 없이 Client만으로 생산 HUD를 실행하는 검사 장면이다.
 struct NoWorldProductionScene {
     const netstorm::test::dudespawn::DudeAssets& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078); //같은 보호 TYPE/SHP/글꼴이다.
     Client client{NoWorldProductionOptions()};FontStore fonts{assets.files,"Arial"}; //가상 장치/World 없이 실제 장기 Player/게임 전역을 소유한다.
     std::shared_ptr<RawSurfaceStorage> storage=MakeRawSurfaceStorage(assets.game,client.GameplayGlobals()->Authority(),client.GameplayGlobals()->GameAux()); //Client 전역과 같은 실제 물리/권한이다.
     std::array<std::uint8_t,87> options{};RawButtonControls buttons{OriginalEdition::Patch1078,{[] { return 100.0; }}};RawProductionControls* panel{}; //실제 공통 트리와 생산 파생 UI다.
+    // Player 기록을 초기화하고 Kernel·메뉴·생산 UI 훅을 연결하며 쓰지 않아야 할 효과는 예외로 막는다.
     NoWorldProductionScene() {
         InitializeClientPlayerRecords(client);storage->Processes().BindDevices(client.ProcessKernelOwner(),client.FrameClockOwner()); //원문 공통 시작의 현재9기록과 같은 실제 Kernel만 연결한다.
         RawMenuHooks menus;menus.command=[](auto,auto,auto) { throw std::logic_error("검사에서 미선택 메뉴 명령"); };menus.readInt=[](auto,std::int32_t& value) { value=0; };menus.sound=[](auto) { throw std::logic_error("검사에서 미선택 메뉴 음향"); };menus.poll=[](auto) { return InputEvent{InputCode::kRelease,0,0}; };menus.cursor=[](auto) { throw std::logic_error("검사에서 미선택 커서 장치"); };menus.gameSeconds=[] { return 0.0; };buttons.EnableMenus(assets.game,fonts,std::move(menus));
@@ -34,6 +36,7 @@ struct NoWorldProductionScene {
 };
 }
 
+// World 없는 HUD 모드 1이 Client의 생산 덱 하나를 만들고 다시 초기화하지 않는지 검사한다.
 TEST_CASE(ClientProductionSync_WorldlessHudModeOneUsesOneActualClientDeck) {
     NoWorldProductionScene scene;const auto base=scene.client.PlayerRecords()->Base();auto memory=scene.client.PlayerRecords()->ProductionDeckMemory();const auto poolBefore=std::vector<std::uint8_t>(scene.storage->pool.Bytes().begin(),scene.storage->pool.Bytes().end());CHECK(scene.Token()==0);
     scene.ModeOne();const auto token=scene.Token();CHECK(token && !scene.storage->Borrowed() && !scene.client.GameplayGlobals()->Borrowed());auto deck=memory->Bytes(token);CHECK(deck.size()==352);
@@ -43,6 +46,7 @@ TEST_CASE(ClientProductionSync_WorldlessHudModeOneUsesOneActualClientDeck) {
     scene.panel->Idle(scene.panel->RootToken());CHECK(scene.client.PlayerRecords()->Base()==base && !scene.client.GameplayGlobals()->Borrowed() && std::ranges::equal(scene.storage->pool.Bytes(),poolBefore)); //기술0의 실제 Idle 관문은 유지 몸체를 요구하지 않는다.
 }
 
+// SID 0 finder의 손상 체인 실패와 덱의 동력 분기 실패가 실제로 드러나는지 검사한다.
 TEST_CASE(ClientProductionSync_WorldlessSidZeroFinderAndSelectedFailureAreReal) {
     NoWorldProductionScene scene;auto game=scene.client.GameplayGlobals();auto raw=std::span<std::uint8_t>(const_cast<std::uint8_t*>(scene.storage->pool.Bytes().data()),scene.storage->pool.Bytes().size()); //기존 raw replay와 같이 예약SID0의 명시 입력만 준비한다.
     NoWorldProductionPut(raw,6,65535,2);CHECK(NoWorldProductionFailure([&] { scene.ModeOne(); })=="contained finder 종속 체인 손상");const auto token=scene.Token();CHECK(token);NoWorldProductionPut(raw,6,0,2); //Deck 확보 뒤 실제 SID0 head를 읽은 실패 순서를 확인한다.
@@ -54,6 +58,7 @@ TEST_CASE(ClientProductionSync_WorldlessSidZeroFinderAndSelectedFailureAreReal) 
     raw[11]&=0xfd;game->finder.checkingDead=false;game->Boss()=true;NoWorldProductionPut(deck,0x14c,0); //명시 실패 입력의 생존 필드를 정상 종료 가능한 상태로 돌린다.
 }
 
+// 생산 덱이 반납된 뒤에 다음 Player 초기화가 이루어지고 다시 만들어지는지 검사한다.
 TEST_CASE(ClientProductionSync_WorldlessDeckFreedBeforeNextActualPlayerInitialization) {
     NoWorldProductionScene scene;scene.ModeOne();const auto token=scene.Token(),base=scene.client.PlayerRecords()->Base();auto memory=scene.client.PlayerRecords()->ProductionDeckMemory();CHECK(token);
     ClientStateRuntimeRetirement retire(scene.client,scene.storage);retire.ClearPlayerLinks();CHECK(scene.Token()==0 && NoWorldProductionFailure([&] { static_cast<void>(memory->Bytes(token)); })=="현재PlayerDeck의실제할당블록누락");
@@ -61,6 +66,7 @@ TEST_CASE(ClientProductionSync_WorldlessDeckFreedBeforeNextActualPlayerInitializ
     InitializeClientPlayerRecords(scene.client);CHECK(scene.client.PlayerRecords()->Base()!=base && scene.client.PlayerRecords()->ProductionDeckMemory()==memory && scene.Token()==0);scene.ModeOne();CHECK(scene.Token() && scene.Token()!=token && NoWorldProductionFailure([&] { static_cast<void>(memory->Bytes(token)); })=="현재PlayerDeck의실제할당블록누락"); //새 Player/Session이 같은 저장소를 되감거나 이전 블록을 되살리지 않는다.
 }
 
+// Runtime을 빌리고 있는 동안에는 World 없는 대체 경로를 쓰지 않는지 검사한다.
 TEST_CASE(ClientProductionSync_BorrowedRuntimeCannotUseWorldlessFallback) {
     NoWorldProductionScene scene;CHECK(scene.Token()==0);
     { auto borrowed=scene.client.GameplayGlobals()->AcquirePrepared();CHECK(NoWorldProductionFailure([&] { scene.ModeOne(); })=="선택한 생산 효과의 현재 게임 Runtime 미연결" && scene.Token()==0); } //미공개/부분 Session 대여를 실제 장기 경로로 우회하지 않는다.

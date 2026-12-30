@@ -4,6 +4,7 @@
 #include <functional>
 #include <string_view>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 StartupStateCheckHooks 형식이 있다.
 namespace netstorm::o {
 // 저장상태 reader와 실제 번역/서식/Tell은 현재 Client/Session 수명의 장치를 직접 빌린다.
 struct StartupStateCheckHooks {

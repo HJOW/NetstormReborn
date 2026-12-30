@@ -90,6 +90,7 @@ export class TextEntryStorage {
         address >>>= 0;
         // upper_bound(address) 직전(주소 이하 중 가장 큰) 블록을 이분 탐색한다.
         let low = 0; let high = this.#addresses.length;
+        // 주소 이하의 가장 큰 블록 위치를 이분 탐색으로 좁힌다.
         while (low < high) {
             const middle = (low + high) >>> 1;
             if (this.#addresses[middle] <= address) low = middle + 1; else high = middle;

@@ -15,10 +15,15 @@ import { EnhancedDrawing, EnhancedPicture, ditherCells } from '../src/platform/e
 import { EnhancedOutput } from '../src/platform/enhanced-output.js';
 import { createUpscaleMenuExtensions } from '../src/platform/upscale-menu.js';
 import { readEnhancedOption, writeEnhancedOption } from '../src/host/options-codec.js';
+// CommonJS 모듈을 불러오기 위한 require 함수이다.
 const require = createRequire(import.meta.url);
+// 시험 대상인 향상 에셋 묶음 관리자와 IPC 처리기 생성 함수이다.
 const { EnhancedPack, makeEnhancedHandlers } = require('../main/enhanced-ipc.js');
+// 게임 자료 루트와 요청 파일 경로를 구하는 함수들이다.
 const { contentRoots, resolveRequestFile } = require('../main/app-paths.js');
+// 묶음 manifest 검증 함수이다.
 const { verifyEnhancedPack } = require('../main/enhanced-pack-verify.js');
+// 저장소 루트 디렉터리의 절대 경로이다.
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 // 색 번호 n 이 0xff000000+n 인 표시 색표다. 결과 색만 보고 번호를 알 수 있다.
@@ -69,6 +74,7 @@ test('화면 이동과 표면 복사는 두 배 층도 같은 거리로 옮긴�
     }
     const s = scene(t, assetsOf(doubled)), wide = new Uint8Array(12 * 6); watchDrawSurface(wide, 12, 6);
     drawIndexedImage(wide, 12, 6, name(s.drawing, solid(2, 2, 9)), 3, 2);
+    // 넓게 그린 행의 앞 8칸을 시험 화면에 옮긴다.
     for (let y = 0; y < 6; y += 1) s.pixels.set(wide.subarray(y * 12, y * 12 + 8), y * 8);
     copyDrawSurface(wide, 12, s.pixels, 8, { left: 0, top: 0, right: 8, bottom: 6 }); s.compose();
     assert.deepEqual(s.cell(4, 3), [110, 111, 114, 115]);
@@ -101,10 +107,12 @@ test('저장소의 실제 묶음은 게임 자료로 검증되고 모든 셰이�
     assert.equal(resolveRequestFile('netstorm-app://game/enhanced/..%2f..%2fREADME.md', { ...roots, enhanced: pack.directory }), null);
     // 목록의 소문자 표기가 실제 파일의 대소문자로 바뀐다.
     assert.equal(result.sources['cursors/rt_cursor_10.bin'], 'cursors/RT_CURSOR_10.bin');
+    // 목록의 파일 표기가 실제 파일 이름과 대소문자까지 같은지 확인한다.
     for (const file of Object.values(result.sources)) assert.ok(fs.readdirSync(path.join(roots.data, path.dirname(file))).includes(path.basename(file)), file);
     const database = new ShapeDatabase(new Uint8Array(fs.readFileSync(path.join(roots.data, 'd', '_shapes.shp'))));
     return import('../src/platform/enhanced-pack.js').then(({ parseEnhancedShapePack, decodeEnhancedShape }) => {
         const shapes = parseEnhancedShapePack(new Uint8Array(fs.readFileSync(path.join(roots.enhanced, 'shapes.nsep')))); assert.ok(shapes.entries.size > 3000);
+        // 묶음의 모든 그림 크기가 원본 프레임의 두 배인지 확인한다.
         for (const { block, frame, width, height } of shapes.entries.values()) { const { rect } = database.frame(block, frame); assert.deepEqual([width, height], [(rect.right - rect.left + 1) * 2, (rect.bottom - rect.top + 1) * 2], `${block}:${frame}`); }
         assert.ok(decodeEnhancedShape(shapes, 0, [...shapes.entries.values()].find(entry => entry.block === 0).frame));
     });
@@ -142,7 +150,9 @@ test('옵션 행은 공용 번역 표와 같은 여섯 언어 문구이고, enha
     const enhanced = { requested: false, available: true, setEnabled: value => { chosen.push(value); return Promise.resolve(true); } };
     const extensions = createUpscaleMenuExtensions(), app = language => ({ _gameData: { language }, _presenter: { output: { state: 'supported', probe: () => true, requested: false, enhanced } } });
     const row = language => extensions['presentation.options'](app(language)).at(-1);
+    // 독일어·프랑스어·스페인어 메뉴 문구가 번역표와 같은지 확인한다.
     for (const language of ['german', 'french', 'spanish']) assert.equal(row(language).label, table[language]['Use Enhanced Assets']);
+    // 한국어·일본어 메뉴 문구가 번역 파일에 있는지 확인한다.
     for (const language of ['korean', 'japanese']) assert.ok(fs.readFileSync(path.join(ROOT, 'assets', 'lang', language, 'xlat.' + language), 'utf8').includes(row(language).label), language);
     assert.deepEqual([row('english').label, row('english').checked, row('english').enabled], ['Use Enhanced Assets', false, true]);
     assert.equal(extensions['presentation.optionTell'](app('english'), row('english').target), true); assert.deepEqual(chosen, [true]);

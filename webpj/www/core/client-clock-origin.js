@@ -1,4 +1,4 @@
-// CP1375 ClientMain의 InitFullTime을 웹 이벤트 루프의 비동기 대기로 연결한다. 게임 프레임/RNG를 실행하지 않는다.
+// ClientMain의 InitFullTime을 웹 이벤트 루프의 비동기 대기로 연결한다. 게임 프레임/RNG를 실행하지 않는다. (CP1375)
 
 // 00461090이time32에서 감산하는 원본 기준 초다. 현재 시간 자체는 ClientTimeSource에서 읽는다.
 export const CLIENT_CLOCK_EPOCH = 0x32c85780;

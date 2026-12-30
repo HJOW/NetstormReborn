@@ -8,6 +8,7 @@
 #include "o/RawDamageableHit.h"
 #include "o/RawSpecialDamage.h"
 #include <memory>
+// 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 RawCampaignHitEffects, RawCampaignHitBindings 형식이 있다.
 namespace netstorm::client {
 // 기존 실제 몸체가 아직 다른 소비자에 맡기는 선택 경계다. 미연결 효과는 도달 시 거부한다.
 struct RawCampaignHitEffects {
@@ -43,10 +44,13 @@ public:
     o::SquidAssetDestroy Destroy(o::SquidAssetDestroy fallback={}) const;
     // 후속 caller도 같은 실제 몸체/풀을 사용한다.
     const o::RawPriestDamage& PriestDamage() const;
+    // 충돌 처리에 연결한 총격 명중 모듈을 돌려준다.
     const o::RawGunImpact& Impact() const;
+    // 주변 Dude의 반응을 알리는 모듈을 돌려준다.
     const o::RawDudeNotice& Dudes() const;
     const o::RawDamageableBurning& Burning() const; // 회복 caller도 같은 현재 효과 판정을 재사용한다.
     const o::RawDamageableHit& GeneralDamage() const; // 같은 실제 일반 HP/죽음/섬 경고 몸체를 빌린다.
+    // 연결부가 쓰는 SID 객체 풀을 돌려준다.
     const o::SidPool& Pool() const;
 private:
     struct Impl; // 모든 내부 callback 대상 주소를 고정하는 실제 모듈 소유자다.

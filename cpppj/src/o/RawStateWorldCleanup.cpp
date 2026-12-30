@@ -4,6 +4,7 @@
 #include <bit>
 #include <stdexcept>
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ResetStatePlayerNoMakeWarnings, ResetStateSpotMap, CleanupStateWorld 함수가 있다.
 namespace netstorm::o {
 // 두 고정 크기는 실제 rep stosd의 ECX이며 짧은 호스트 물리는 쓰기 전에 거부한다.
 void ResetStatePlayerNoMakeWarnings(std::span<std::uint32_t> warnings) {
@@ -15,6 +16,7 @@ void ResetStateSpotMap(std::span<std::uint8_t> spots) {
     if (spots.size()<65536) throw std::invalid_argument("State spot의 실제65536BYTE 누락");
     std::fill_n(spots.begin(),65536,std::uint8_t{});
 }
+// 이 파일 안에서만 쓰는 도우미다: Need, ClearPlayerField.
 namespace {
 // 원문이실제로도달한장치만그위치에서요구한다.
 template<class Function> const Function& Need(const Function& function) { if (!function) throw std::logic_error("State정리의실제선택장치누락");return function; }

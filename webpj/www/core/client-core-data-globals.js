@@ -43,6 +43,7 @@ export class ClientCoreDataGlobals {
     // 활성 DWORD 이다. 쓰기는 DWORD 로 감긴다. (2026-11-12 WB04-E331)
     get active() { return this.#active; }
 
+    // 활성 값을 부호 없는 32비트로 저장한다.
     set active(value) { this.#active = value >>> 0; }
 
     // 같은 고정 lastKnown 10BYTE 를 빌린다(복제 없음). (2026-11-12 WB04-E331)
@@ -54,6 +55,7 @@ export class ClientCoreDataGlobals {
     // 현재 Player 물리 뷰 슬롯이다. 외부 실제 Player 주소를 바꿀 수 있으며 새 base 선택도 같은 슬롯으로 관측한다. (2026-11-12 WB04-E331)
     get players() { return this.#players; }
 
+    // 현재 Player 뷰 슬롯을 교체한다.
     set players(view) { this.#players = view; }
 
     // 원문 metadata(0048f350)를 같은 144BYTE 장부에 쓴다. Session 교체로 장부를 초기화하지 않는다. (2026-11-12 WB04-E331)

@@ -20,7 +20,9 @@ import { DATA_ROOT, readDataMap } from '../../webpj/tests/helpers.mjs';
 const { HelpListFile, HELP_LIST_NAME } = createRequire(import.meta.url)('../main/help-list-file.js');
 const manifest = JSON.parse(fs.readFileSync(path.join(DATA_ROOT, 'manifest.json'), 'utf8'));
 const files = readDataMap(manifest.files.filter(entry => entry.bundle === 'menu').map(entry => entry.path)), resources = buildMenuResources(files);
+// 번역, 치환, 설정 조회 자리에 넘기는 입력을 그대로 돌려주는 함수이다.
 const identity = value => value;
+// 고정한 타입·설명·HP 값으로 빠른 도움말 정보 HTML을 만든다.
 const info = () => buildQuickHelpInfoHtml({ type: () => ({ theme: 1, flags1: 0x10, flags2: 0, classification: 'Class Label', mana: '', range: 23.75, damage: 3.25, cost: 17.75 }),
     description: () => 'Unit Label', hitPoints: () => 101, translate: identity, substitute: identity, config: identity });
 
@@ -37,6 +39,7 @@ function scene(t, source, names = ['Unused', 'Alpha\0ignored']) {
 
 // 독립 원본 관측의 평문/동적정보/CRLF·링크 바이트를 실제 OS 파일과 비교한다.
 const rows = fs.readFileSync(new URL('../../cpppj/tests/fixtures/quick-help-list-html-x86.tsv', import.meta.url), 'utf8').split(/\r?\n/u).filter(line => line && !line.startsWith('#')).map(line => line.split('\t'));
+// 원본 관측 행마다 실제 창과 파일로 목록 HTML을 만들어 바이트를 비교하는 시험을 등록한다.
 for (const [index, row] of rows.entries()) {
     test(`목록 실제 창/파서/파일: 원본 HTML ${index}의 바이트와 정상 반납`, t => {
         const s = scene(t, Buffer.from(row[0], 'hex').toString('latin1')); assert.equal(createQuickHelpList(s.context, s.window), true);

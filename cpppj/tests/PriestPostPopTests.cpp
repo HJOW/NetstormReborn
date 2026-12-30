@@ -7,6 +7,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: PrefixScene.
 namespace {
 // 판본마다 두 x87 정밀도로 얻은 독립 관찰 수다.
 constexpr std::size_t kRowsPerEdition=2392;

@@ -6,6 +6,7 @@
 
 using namespace netstorm::o;
 using namespace netstorm::test::rawscene;
+// 이 파일 안에서만 쓰는 도우미다: StateScene.
 namespace {
 // 원본 없는 CTest에서 저장된 독립 기계어 관찰만 읽는다.
 const std::vector<std::vector<std::string>>& Fixture() {

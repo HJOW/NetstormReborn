@@ -5,6 +5,7 @@
 #include "o/RawPathRuntime.h"
 #include "o/SpStore.h"
 
+// 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 DudeRegularState, DudeRegularHooks, RawDudeRegular 형식이 있다.
 namespace netstorm::o {
 inline constexpr std::size_t kDudePopulationCapacity=30; //4fc9b0→44fb20의 실제 push1e 초기 capacity다.
 // 원본 static initializer의30칸/count0을 빈 Session 목록에 준비한다. 배열의 미사용 heap 값은 게임 상태가 아니다.
