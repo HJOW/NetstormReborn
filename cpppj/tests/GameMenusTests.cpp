@@ -206,6 +206,15 @@ struct PostProcessMenuScene:GameMenusScene {
     std::string Run() { RawGameMenus menus(Hooks());const auto token=menus.Options();CHECK(stack.empty());return std::to_string(token)+'|'+trace; }
 };
 }
+// 향상된 에셋 묶음이 있을 때만 「향상된 에셋 사용」 토글을 보인다. 켜져 있으면 체크하고 누르면 끄는 설정문을 보낸다. (2026-12-30 CP1594)
+TEST_CASE(GameMenus_OptionsEnhancedAssetsToggle) {
+    const auto rows=LoadFixture(NETSTORM_GAME_MENUS_FIXTURE).rows;const auto row=std::find_if(rows.begin(),rows.end(),[](const auto& value) { return Number(Split(value[1],',')[0])==3U; });CHECK(row!=rows.end()); // 첫 Options 부모 행이다.
+    const auto run=[&](bool available,int value) { GameMenusScene scene((*row)[1]);auto hooks=scene.Hooks();hooks.enhancedAssetsOption=available;const auto base=hooks.config;hooks.config=[&,base](std::string_view key) { return key=="enhancedAssets" ? value : base(key); };RawGameMenus menus(hooks);menus.Options();return scene.trace; };
+    const auto E=[](std::string_view text) { return GameMenusScene::Encoded(text); };const auto label=E("Use Enhanced Assets");
+    CHECK(run(false,1).find(label)==std::string::npos);
+    CHECK(run(true,0).find("K,0,"+label+",33554541,s"+E("enhancedAssets=1")+",1,1")!=std::string::npos);
+    CHECK(run(true,1).find("K,1,"+label+",33554541,s"+E("enhancedAssets=0")+",1,1")!=std::string::npos);
+}
 // 후처리 지원 시에만 고해상도와 안티앨리어싱을 보이며 FSR 직접 선택은 지원 여부와 관계없이 없다.
 TEST_CASE(GameMenus_OptionsPostProcessEntriesOnlyWhenEnabled) {
     const auto rows=LoadFixture(NETSTORM_GAME_MENUS_FIXTURE).rows;

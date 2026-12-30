@@ -1,5 +1,6 @@
 // 원본 Game/Edit/View/Options/Players 메뉴부모를현재게임과공통Gump에연결한다.
 #include "client/RawGameMenus.h"
+#include "client/EnhancedAssets.h" // 18차 「향상된 에셋 사용」의 설정 키와 문구다.
 #include "client/ScreenResolutions.h" // 원문 세 행과 명시적으로 추가한 호환 화면비를 구별한다.
 #include <bit>
 #include <cmath>
@@ -153,6 +154,7 @@ std::uint32_t RawGameMenus::Options() const {
     if (Global(0x594fbc) || Global(0x5c85a4)) Toggle("cursorSnapToGrid","Cursor Snap To Grid");
     Toggle("autoDemo","Auto-Demo");Toggle("tellTips","Tell Tips at Startup");
     if (hooks_.postProcessOptions) Toggle("antiAliasing","Anti-Aliasing"); // 안티앨리어싱만 직접 선택하며 FSR은 해상도에 따라 자동으로 켜고 끈다.
+    if (hooks_.enhancedAssetsOption) Toggle(kEnhancedAssetsConfigKey,kEnhancedAssetsOptionLabel); // 18차 「향상된 에셋 사용」이다. 고르면 바로 적용한다.
     if (!hooks_.compatibilityLongPress.empty()) { // 11.01 길게 눌러 오른쪽 클릭: 기본 켜짐이라 설정 누락을 Toggle로 읽지 않고 호출자가 정규화한 값을 Tell 구간(Patch1101.SetLongPress)으로 저장한다.
         for (const auto& item:hooks_.compatibilityLongPress) Check(item.checked ? 1U : 0U,Text(item.label),0x542948,std::string("Patch1101.SetLongPress(")+std::to_string(item.number)+')'); // 현재 켜짐에 체크한다.
         if (!hooks_.compatibilityLongPressTimes.empty()) { // 기준 시간 하위 메뉴다(1.0~3.0초, 현재값에 체크).

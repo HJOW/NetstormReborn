@@ -1,5 +1,6 @@
 // 공개 배포 BMP와 표시용 색/가림 마스크만 처리한다. 원본 GIF/색 번호/게임 상태는 유지한다.
 #include "client/MenuTitleColor.h"
+#include "client/EnhancedLayer.h"
 #include <algorithm>
 #include <bit>
 #include <stdexcept>
@@ -40,12 +41,16 @@ void MenuTitleLayer::Paint(const MenuTitleImage& image,ScreenPoint position,int 
         const auto sy=(std::int64_t(2)*(y-position.y)+1)*image.height/(2*height); // 픽셀 중심의 원본 행이다.
         for (int x=clip.left;x<clip.right;++x) { const auto sx=(std::int64_t(2)*(x-position.x)+1)*image.width/(2*width),at=std::int64_t(y)*pitch_+x;mask_[at]=255;colors_[at]=image.colors[sy*image.width+sx]; } // 원본 RGB는 다시 양자화하지 않는다.
     }
+    const std::span<const std::uint8_t> pixels(pixels_,std::size_t(pitch_)*height_);auto* enhanced=EnhancedLayer::ActiveFor(pixels);if (!enhanced) return; // 두 배 층에는 줄이지 않은 그림을 표시한다. (CP1594)
+    if (!image.doubled) image.doubled=std::make_shared<EnhancedPicture>(image.width,image.height,image.colors,std::vector<std::uint32_t>{});
+    enhanced->DrawPicture(pixels,*image.doubled,position.x,position.y,width,height,clip);
 }
 void MenuTitleLayer::Clear(ScreenRect clip) {
     if (mask_.empty()) return;clip=ClipScreenRect(clip,{0,0,pitch_,height_});
     for (int y=clip.top;y<clip.bottom;++y) if (clip.left<clip.right) std::fill(mask_.begin()+std::size_t(y)*pitch_+clip.left,mask_.begin()+std::size_t(y)*pitch_+clip.right,0); // 변경 영역 밖의 이전 프레임은 보존한다.
 }
 bool MenuTitleLayer::Visible() const { return std::any_of(mask_.begin(),mask_.end(),[](auto value) { return value!=0; }); }
+const std::uint32_t* MenuTitleLayer::Color(int y,int x) const { const auto at=std::size_t(y)*pitch_+x;return at<mask_.size() && mask_[at] ? &colors_[at] : nullptr; }
 void MenuTitleLayer::Composite(std::span<std::uint32_t> colors,int width,int height) const {
     if (mask_.empty()) return;if (width>pitch_ || height!=height_ || colors.size()!=std::size_t(width)*height) throw std::invalid_argument("타이틀 합성 표면 범위 오류");
     for (int y=0;y<height;++y) for (int x=0;x<width;++x) if (mask_[std::size_t(y)*pitch_+x]) colors[std::size_t(y)*width+x]=colors_[std::size_t(y)*pitch_+x]; // 패딩을 제외하고 보이는 색만 대체한다.

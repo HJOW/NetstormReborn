@@ -57,6 +57,8 @@ public:
     void LinesClipped(std::span<const GumpLine> lines,ScreenRect bounds) const;
     // position은 해제한 이미지의 왼쪽 위다. 투명도/선택적 소스 색 치환을 유지한다.
     void Image(const IndexedImage& image,ScreenPoint position,const ColorMap* colors=nullptr) const;
+    // RawBitmap으로 방금 복사한 GIF의 두 배 그림을 표시한다. position은 그림 (0,0)의 화면 좌표, drawn은 복사한 영역이다. 층이 꺼져 있거나 두 배 그림이 없으면 아무것도 하지 않는다.
+    void EnhancedBitmap(const IndexedImage& image,ScreenPoint position,ScreenRect drawn) const;
     void TitleImage(const MenuTitleImage& image,ScreenPoint position,int height) const; // 같은 클립에 RGB를 놓고 뒤 UI의 가림을 추적한다.
     // 소스를 행 경계 제한 없는 평면 바이트 주소로 읽는다. 보이는 할당 밖 읽기만 outside 장치가 필요하다.
     void RawBitmap(std::span<const std::uint8_t> source,std::int32_t stride,std::int64_t sourceBase,

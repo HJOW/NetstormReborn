@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <bit>
 #include <limits>
+#include <map>
+#include <mutex>
 #include <stdexcept>
 #include <utility> // 이동 뒤의 view와 머리 범위를 명시적으로 비운다.
 
@@ -17,6 +19,16 @@ constexpr std::int32_t kSpecialCoordinate = 0x7fff0000;
 // 손상된 파일 때문에 거대한 버퍼를 할당하지 않도록 정한 새 구현의 상한.
 constexpr std::size_t kMaxDecodedPixels = 64 * 1024 * 1024;
 
+// 저장소 번호로 원본 바이트를 찾는 표다. 바이트의 수명은 늘리지 않는다. (2026-12-30 CP1594)
+struct ShapeSources {
+    struct Entry { std::weak_ptr<const void> owner;std::span<const std::uint8_t> bytes; }; // 비소유 수명과 위치다.
+    std::mutex mutex;std::uint32_t last{};std::map<std::uint32_t,Entry> entries; // 표의 보호 잠금과 마지막 번호다.
+    static ShapeSources& Get() { static ShapeSources sources;return sources; } // 프로세스에 하나만 둔다.
+    // 새 저장소에 번호를 준다. 반납된 항목은 이때 치운다.
+    std::uint32_t Add(const std::shared_ptr<const void>& owner,std::span<const std::uint8_t> bytes) {
+        const std::lock_guard guard(mutex);std::erase_if(entries,[](const auto& entry) { return entry.second.owner.expired(); });entries.emplace(++last,Entry{owner,bytes});return last;
+    }
+};
 // 덧셈 오버플로 없이 파일 범위를 확인한다.
 void CheckRange(std::span<const std::uint8_t> bytes, std::size_t offset, std::size_t size) {
     if (offset > bytes.size() || size > bytes.size() - offset)
@@ -52,11 +64,12 @@ ShapeDatabase::ShapeDatabase(std::vector<std::uint8_t> bytes)
 ShapeDatabase::ShapeDatabase(std::span<const std::uint8_t> bytes,std::shared_ptr<const void> owner)
     :byteOwner_(std::move(owner)),bytes_(bytes) { if (!byteOwner_) throw std::invalid_argument("셰이프 view의 수명 소유자 누락");Parse(); } // 물리/파서 실패 시에도 소유 멤버가 backing을 반납한다.
 ShapeDatabase::ShapeDatabase(ShapeDatabase&& other) noexcept
-    :byteOwner_(std::move(other.byteOwner_)),bytes_(std::exchange(other.bytes_,{})),blocks_(std::move(other.blocks_)),headerEnd_(std::exchange(other.headerEnd_,0)) {} // 불변 view와 같은 수명을 함께 옮긴다.
+    :byteOwner_(std::move(other.byteOwner_)),bytes_(std::exchange(other.bytes_,{})),source_(std::exchange(other.source_,0)),blocks_(std::move(other.blocks_)),headerEnd_(std::exchange(other.headerEnd_,0)) {} // 불변 view와 같은 수명을 함께 옮긴다.
 ShapeDatabase& ShapeDatabase::operator=(ShapeDatabase&& other) noexcept { // self 이동에서는 현재 view를 보존한다.
-    if (this!=&other) { byteOwner_=std::move(other.byteOwner_);bytes_=std::exchange(other.bytes_,{});blocks_=std::move(other.blocks_);headerEnd_=std::exchange(other.headerEnd_,0); }return *this;
+    if (this!=&other) { byteOwner_=std::move(other.byteOwner_);bytes_=std::exchange(other.bytes_,{});source_=std::exchange(other.source_,0);blocks_=std::move(other.blocks_);headerEnd_=std::exchange(other.headerEnd_,0); }return *this;
 }
 void ShapeDatabase::Parse() { // 원래 생성자의 검증/프레임 경계 본문이며 backing 종류로 분기하지 않는다.
+    source_ = ShapeSources::Get().Add(byteOwner_,bytes_);
     std::size_t position = 0;
     std::vector<std::size_t> frameOffsets;
     // 이어지는 블록 헤더를 순서대로 읽어 타입 인덱스를 보존한다.
@@ -105,6 +118,10 @@ void ShapeDatabase::Parse() { // 원래 생성자의 검증/프레임 경계 본
 
 // 파일의 블록 순서가 곧 타입의 그래픽 순서다.
 std::span<const ShapeBlock> ShapeDatabase::Blocks() const { return blocks_; }
+ShapeSourceBytes ShapeDatabase::SourceBytes(std::uint32_t source) {
+    auto& sources=ShapeSources::Get();const std::lock_guard guard(sources.mutex);const auto found=sources.entries.find(source);if (found==sources.entries.end()) return {};
+    auto owner=found->second.owner.lock();if (!owner) return {};return {std::move(owner),found->second.bytes};
+}
 std::span<const std::uint8_t> ShapeDatabase::Bytes() const { return bytes_; } // 캐시 저장 중에도 같은 VFX 저장소가 소유한다.
 
 // 런타임 frame table이 가리키는 VFX 레코드 앞의 원본 Squid 전용 헤더다.
@@ -141,6 +158,7 @@ IndexedImage ShapeDatabase::Decode(std::size_t blockIndex, std::size_t frameInde
         throw std::runtime_error("Shape image exceeds decoded pixel limit");
     IndexedImage image;
     image.width = static_cast<std::size_t>(width); image.height = static_cast<std::size_t>(height);
+    image.shapeSource = source_; image.shapeBlock = static_cast<std::uint32_t>(blockIndex); image.shapeFrame = static_cast<std::uint32_t>(frameIndex); // 두 배 그림을 찾을 출처다.
     image.indices.resize(image.width*image.height);
     image.opacity.resize(image.indices.size());
     std::size_t position = frame.offset+kFrameHeaderSize;

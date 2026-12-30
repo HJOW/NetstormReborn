@@ -1,5 +1,6 @@
 // startup 큰부모의현재8칸/표시/반납을실제Client장치에연결한다.
 #include "client/ClientTitleBitmaps.h"
+#include "client/EnhancedLayer.h"
 #include "client/ClientMain.h"
 #include "client/GifFileRead.h"
 #include "client/ClientStaticStrings.h"
@@ -34,7 +35,10 @@ void ClientTitleBitmaps::Copy(const TitleBitmapCopy& copy,bool front) { auto& sc
         if (client_.frameQuality_==1) screen.PresentPaletteClear();else screen.Update({0,0,screen.Width(),screen.Height()});return;
     }
     if (front) screen.Lock();
-    try { screen.BlitBuffer(copy.x,copy.y,image.indices,copy.stride,copy.source); }
+    try { screen.BlitBuffer(copy.x,copy.y,image.indices,copy.stride,copy.source);
+        if (screen.EnhancedEnabled() && !image.picture.empty()) if (auto* picture=screen.Enhanced().Assets()->Picture(image.picture)) // 「향상된 에셋 사용」이면 같은 영역에 두 배 그림도 표시한다. (CP1594)
+            screen.EnhancePicture(*picture,copy.x-copy.source.left,copy.y-copy.source.top,static_cast<int>(image.width),static_cast<int>(image.height),{copy.x,copy.y,copy.x+copy.source.right-copy.source.left,copy.y+copy.source.bottom-copy.source.top});
+    }
     catch (...) { if (front) screen.Unlock();throw; } //현대DIB잠금만반납하며원문전역/이미지/치수는rollback하지않는다.
     if (front) { screen.Unlock();if (client_.frameQuality_==1) screen.PresentPaletteClear();else screen.Update({0,0,screen.Width(),screen.Height()}); } //원문windowedDIB→창복사를현행호환표면으로수행한다.독점DirectDrawfront표면을새로합성하지않는다.
 }

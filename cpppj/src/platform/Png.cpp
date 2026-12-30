@@ -171,4 +171,111 @@ std::vector<std::uint8_t> EncodePngRgba(std::uint32_t width, std::uint32_t heigh
     }
     return Assemble(width, height, 6, {}, raw);
 }
+namespace { // 해독기의 비트 읽기와 Huffman 표다. (2026-12-30 CP1594)
+// 낮은 비트부터 읽는 입력이다. 끝을 넘으면 손상으로 본다.
+struct BitReader {
+    std::span<const std::uint8_t> data; std::size_t at{}; std::uint32_t bits{}; unsigned count{}; // 입력과 위치, 아직 쓰지 않은 비트다.
+    // width비트(0~16)를 읽는다.
+    std::uint32_t Get(unsigned width) {
+        while (count < width) { if (at >= data.size()) throw std::runtime_error("zlib 자료가 잘렸다"); bits |= static_cast<std::uint32_t>(data[at++]) << count; count += 8; } // 모자란 만큼 바이트를 더 읽는다.
+        const auto value = bits & ((1U << width) - 1U); bits >>= width; count -= width; return value;
+    }
+    void Align() { bits = 0; count = 0; } // 바이트 경계로 넘어간다. 한 번에 한 바이트씩만 읽으므로 버리는 비트는 현재 바이트의 나머지뿐이다.
+};
+// 부호 길이로 만든 정규 Huffman 표다.
+struct Huffman {
+    std::array<std::uint16_t, 16> counts{}; std::vector<std::uint16_t> symbols; // 길이별 부호 수와 부호 순서의 심볼이다.
+    explicit Huffman(std::span<const std::uint8_t> lengths) : symbols(lengths.size()) {
+        for (const auto length : lengths) ++counts[length]; // 길이마다 센다.
+        counts[0] = 0; int left = 1;
+        for (unsigned length = 1; length < 16; ++length) { left = left * 2 - counts[length]; if (left < 0) throw std::runtime_error("zlib Huffman 표 손상"); } // 부호가 넘치면 손상이다.
+        std::array<std::uint16_t, 16> offsets{};
+        for (unsigned length = 1; length < 15; ++length) offsets[length + 1] = static_cast<std::uint16_t>(offsets[length] + counts[length]); // 길이별 시작 위치다.
+        for (std::size_t symbol = 0; symbol < lengths.size(); ++symbol) if (lengths[symbol]) symbols[offsets[lengths[symbol]]++] = static_cast<std::uint16_t>(symbol); // 같은 길이는 번호순이다.
+    }
+    // 부호 하나를 읽는다.
+    unsigned Read(BitReader& input) const {
+        int code = 0, first = 0, index = 0;
+        for (unsigned length = 1; length < 16; ++length) { // 한 비트씩 늘려 가며 그 길이의 부호 범위를 확인한다.
+            code |= static_cast<int>(input.Get(1)); const int size = counts[length];
+            if (code - size < first) return symbols[static_cast<std::size_t>(index + code - first)];
+            index += size; first = (first + size) << 1; code <<= 1;
+        }
+        throw std::runtime_error("zlib Huffman 부호 손상");
+    }
+};
+// 큰 끝부터인 32비트를 읽는다.
+std::uint32_t Be32(std::span<const std::uint8_t> bytes, std::size_t at) { return static_cast<std::uint32_t>(bytes[at]) << 24 | static_cast<std::uint32_t>(bytes[at + 1]) << 16 | static_cast<std::uint32_t>(bytes[at + 2]) << 8 | bytes[at + 3]; }
+}
+std::vector<std::uint8_t> ZlibDecompress(std::span<const std::uint8_t> data, std::size_t limit) {
+    if (data.size() < 6 || (data[0] & 15) != 8 || (data[0] * 256 + data[1]) % 31 != 0 || (data[1] & 32)) throw std::runtime_error("zlib 머리 손상");
+    BitReader input{data.subspan(2, data.size() - 6)}; std::vector<std::uint8_t> out;
+    const auto room = [&](std::size_t size) { if (size > limit - out.size()) throw std::runtime_error("zlib 결과가 예상보다 크다"); }; // 손상된 자료의 무제한 할당을 막는다.
+    for (bool last = false; !last;) { // 마지막 표시가 있는 블록까지 푼다.
+        last = input.Get(1) != 0; const auto type = input.Get(2);
+        if (type == 0) { // 압축하지 않은 블록이다.
+            input.Align(); const auto size = input.Get(16); if ((size ^ input.Get(16)) != 0xffffU || size > input.data.size() - input.at) throw std::runtime_error("zlib 저장 블록 손상");
+            room(size); out.insert(out.end(), input.data.begin() + input.at, input.data.begin() + input.at + size); input.at += size; continue;
+        }
+        if (type == 3) throw std::runtime_error("zlib 블록 종류 손상");
+        std::array<std::uint8_t, 320> lengths{}; std::size_t literals = 288, distances = 30;
+        if (type == 1) for (std::size_t i = 0; i < 288; ++i) lengths[i] = i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8; // 고정 표다.
+        if (type == 1) std::fill_n(lengths.begin() + 288, distances, std::uint8_t{5});
+        else { // 부호 길이 자체도 Huffman으로 묶인 동적 표다.
+            constexpr std::array<std::uint8_t, 19> order{16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15}; std::array<std::uint8_t, 19> meta{};
+            literals = input.Get(5) + 257; distances = input.Get(5) + 1; const auto used = input.Get(4) + 4;
+            for (std::size_t i = 0; i < used; ++i) meta[order[i]] = static_cast<std::uint8_t>(input.Get(3)); // 정해진 순서로 온다.
+            const Huffman table(meta);
+            for (std::size_t i = 0; i < literals + distances;) { // 두 표의 길이가 이어져 있다.
+                const auto symbol = table.Read(input); if (symbol < 16) { lengths[i++] = static_cast<std::uint8_t>(symbol); continue; }
+                if (symbol == 16 && !i) throw std::runtime_error("zlib 부호 길이 손상");
+                const auto value = symbol == 16 ? lengths[i - 1] : std::uint8_t{}; const auto repeat = symbol == 16 ? 3 + input.Get(2) : symbol == 17 ? 3 + input.Get(3) : 11 + input.Get(7);
+                if (repeat > literals + distances - i) throw std::runtime_error("zlib 부호 길이 손상");
+                std::fill_n(lengths.begin() + i, repeat, value); i += repeat;
+            }
+        }
+        const Huffman literal(std::span(lengths).first(literals)), distance(std::span(lengths).subspan(literals, distances));
+        for (;;) { // 끝 부호 256까지 글자와 되풀이를 푼다.
+            const auto symbol = literal.Read(input); if (symbol == 256) break;
+            if (symbol < 256) { room(1); out.push_back(static_cast<std::uint8_t>(symbol)); continue; }
+            if (symbol > 285) throw std::runtime_error("zlib 길이 부호 손상");
+            const std::size_t length = kLengthBase[symbol - 257] + input.Get(kLengthExtra[symbol - 257]); const auto code = distance.Read(input); if (code > 29) throw std::runtime_error("zlib 거리 부호 손상");
+            const std::size_t back = kDistanceBase[code] + input.Get(kDistanceExtra[code]); if (back > out.size()) throw std::runtime_error("zlib 거리 손상");
+            room(length); for (std::size_t i = 0; i < length; ++i) out.push_back(out[out.size() - back]); // 겹친 되풀이는 방금 쓴 값을 다시 읽는다.
+        }
+    }
+    if (Adler32(out) != Be32(data, data.size() - 4)) throw std::runtime_error("zlib 검사합이 다르다");
+    return out;
+}
+PngPixels DecodePngRgba(std::span<const std::uint8_t> png) {
+    constexpr std::array<std::uint8_t, 8> signature{0x89, 'P', 'N', 'G', 0x0d, 0x0a, 0x1a, 0x0a};
+    if (png.size() < 8 || !std::equal(signature.begin(), signature.end(), png.begin())) throw std::runtime_error("PNG 서명이 아니다");
+    PngPixels image; std::size_t channels = 4; std::vector<std::uint8_t> packed;
+    for (std::size_t at = 8; at + 12 <= png.size();) { // 청크를 차례로 읽는다.
+        const std::size_t length = Be32(png, at); if (length > png.size() - at - 12) throw std::runtime_error("PNG 청크가 잘렸다");
+        const auto type = Be32(png, at + 4); const auto body = png.subspan(at + 8, length);
+        if (Crc32(png.subspan(at + 4, length + 4)) != Be32(png, at + 8 + length)) throw std::runtime_error("PNG 검사합이 다르다");
+        if (type == 0x49484452U) { // IHDR
+            if (length < 13 || body[8] != 8 || (body[9] != 2 && body[9] != 6) || body[12] != 0) throw std::runtime_error("8비트 RGB·RGBA 비인터레이스 PNG만 읽는다");
+            image.width = Be32(body, 0); image.height = Be32(body, 4); channels = body[9] == 6 ? 4 : 3;
+        } else if (type == 0x49444154U) packed.insert(packed.end(), body.begin(), body.end()); // IDAT
+        else if (type == 0x49454e44U) break; // IEND
+        at += 12 + length;
+    }
+    if (!image.width || !image.height || image.width > 16384 || image.height > 16384) throw std::runtime_error("PNG 크기 오류");
+    const std::size_t stride = image.width * channels, size = (stride + 1) * image.height; auto raw = ZlibDecompress(packed, size); if (raw.size() != size) throw std::runtime_error("PNG 픽셀이 모자란다");
+    image.colors.resize(static_cast<std::size_t>(image.width) * image.height); std::vector<std::uint8_t> above(stride); // 첫 행의 위는 0이다.
+    for (std::uint32_t y = 0; y < image.height; ++y) { // 행마다 필터를 되돌린다.
+        auto* row = raw.data() + y * (stride + 1); const auto filter = *row++; if (filter > 4) throw std::runtime_error("PNG 필터 손상");
+        for (std::size_t i = 0; i < stride; ++i) { // 왼쪽 a, 위 b, 왼쪽 위 c로 예측한 값에 차이를 더한다.
+            const int a = i >= channels ? row[i - channels] : 0, b = above[i], c = i >= channels ? above[i - channels] : 0; int guess = 0;
+            if (filter == 1) guess = a; else if (filter == 2) guess = b; else if (filter == 3) guess = (a + b) / 2;
+            else if (filter == 4) { const int p = a + b - c, pa = p > a ? p - a : a - p, pb = p > b ? p - b : b - p, pc = p > c ? p - c : c - p; guess = pa <= pb && pa <= pc ? a : pb <= pc ? b : c; }
+            row[i] = static_cast<std::uint8_t>(row[i] + guess);
+        }
+        std::copy_n(row, stride, above.begin());
+        for (std::uint32_t x = 0; x < image.width; ++x) { const auto* pixel = row + x * channels; image.colors[static_cast<std::size_t>(y) * image.width + x] = pixel[0] | static_cast<std::uint32_t>(pixel[1]) << 8 | static_cast<std::uint32_t>(pixel[2]) << 16 | static_cast<std::uint32_t>(channels == 4 ? pixel[3] : 255) << 24; } // 채널을 한 색으로 모은다.
+    }
+    return image;
+}
 }

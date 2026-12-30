@@ -6,6 +6,7 @@
 // 범위: 창 모드(DIB 섹션) 경로와 가장 가까운 색 검색·파일 팔레트의 전체 색 표다. 글꼴·커서는 별도 실제 모듈에 연결했다.
 // Windows10/11 호환성: 원본 DirectDraw 전체화면/flip 대신 같은 DIB의 비율 유지 borderless 출력을 사용한다.
 #include "client/Screen.h"
+#include "client/EnhancedLayer.h" // 18차 「향상된 에셋 사용」의 두 배 표시층과 축소기다.
 #include "client/MenuTitleColor.h" // 기본/향상/FSR에 같은 타이틀 RGB를 공급한다.
 #include "client/ScreenPresentation.h"
 #include "client/FrameInterpolation.h" // 원본 DIB와 분리한 표시 전용 중간 그림을 소유한다.
@@ -29,9 +30,12 @@
 #include <dwmapi.h>
 
 namespace netstorm::client {
+// 두 배 출력 시간을 잴 때 쓰는 시각이다.
+using EnhancedClock=std::chrono::steady_clock;
 // Screen의 수명 안에서만 유효한 출력 이력이다. 논리 게임 객체/시계는 보유하지 않는다.
 struct Screen::FrameOutputState {
     bool enhanced{},deferred{},prepared{}; // 향상 선택·부분 출력 묶음·완성 화면 준비 상태다.
+    bool doubled{}; // 준비한 화면에 「향상된 에셋 사용」의 두 배 그림도 있는지다. 출력 프레임 향상과는 다른 옵션이다. (CP1594)
     FrameInterpolation frames; // 원본 두 시각과 그 사이의 표시 전용 BGRA다.
     const IndexedImage* cursor{}; // 현재 Cursor 소유자의 표시용 그림이다. 다음 Prepare 전에 다시 지정한다.
     ScreenPoint cursorPosition{}; // 커서 핫스폿을 뺀 논리 화면 위치다.
@@ -391,7 +395,7 @@ void Screen::Flip() { FlipPaletteClear(); }
 void Screen::Scroll(int x,int y,int width,int height,int dx,int dy) {
     if (!(flags_&ScreenMode::kBackBufferDib)) throw std::logic_error("화면 이동의 현재 DIB 장치 필요");
     if (!dx && !dy) return;auto* pixels=Lock();
-    try { ScrollScreenPixels(std::span<std::uint8_t>(pixels,static_cast<std::size_t>(Pitch())*height_),Pitch(),width_,height_,x,y,width,height,dx,dy); }catch (...) { Unlock();throw; }
+    try { ScrollScreenPixels(std::span<std::uint8_t>(pixels,static_cast<std::size_t>(Pitch())*height_),Pitch(),width_,height_,x,y,width,height,dx,dy);if (EnhancedEnabled()) enhancedLayer_->Scroll(width_,height_,x,y,width,height,dx,dy); }catch (...) { Unlock();throw; }
     Unlock();
 }
 // 실제paletteLoaded의참조를돌려주며별도bool사본을만들지않는다.
@@ -419,12 +423,14 @@ std::uint8_t* Screen::Lock() {
     if (lockDepth_++ == 0) {
         if (!drawSurface_) throw std::runtime_error("drawSurf"); // 원본 assert.
         buffer_ = drawSurface_->Lock();
+        if (enhancedLayer_) outerEnhanced_ = enhancedLayer_->Enter({buffer_, static_cast<std::size_t>(Pitch()) * height_}, Pitch(), height_); // 잠근 동안만 두 배 층에 같은 그리기를 알린다. (CP1594)
     }
     return buffer_;
 }
 // 마지막 잠금이 풀릴 때 표면을 푼다.
 void Screen::Unlock() {
     if (--lockDepth_ == 0) {
+        if (enhancedLayer_) { EnhancedLayer::Exit(outerEnhanced_); outerEnhanced_ = nullptr; }
         drawSurface_->Unlock();
         buffer_ = nullptr;
     }
@@ -441,6 +447,7 @@ void Screen::BlitBuffer(int x,int y,std::span<const std::uint8_t> source,int sou
     if (!buffer_) throw std::logic_error("구름 buffer 복사의 실제 잠금 누락");const auto width=subtract(target.right,target.left),height=subtract(target.bottom,target.top);const auto pitch=Pitch();
     if (width<0 || height<0 || sourcePitch<0) throw std::out_of_range("구름 buffer 복사의 현재 물리 폭");
     const auto first=std::int64_t(add(sourceRect.top,subtract(target.top,y)))*sourcePitch+add(sourceRect.left,subtract(target.left,x)); // 자르기 뒤 원문 source 시작 위치다.
+    if (EnhancedEnabled()) enhancedLayer_->Cover(target); // 두 배 그림이 없는 복사는 논리 색을 그대로 쓴다. 있으면 호출자가 바로 뒤에 덧그린다.
     for (int row=0;row<height;++row) { // 행마다 현재 원시 source와 같은 실제 잠긴 DIB를 사용한다.
         const auto sourceRow=first+std::int64_t(row)*sourcePitch,destinationRow=std::int64_t(target.top+row)*pitch+target.left;
         for (int column=0;column<width;) { // Native의 DWORD 앞으로 복사와 마지막0~3BYTE를 같은 순서로 실행한다.
@@ -454,6 +461,7 @@ void Screen::BlitBuffer(int x,int y,std::span<const std::uint8_t> source,int sou
 void Screen::FillRect(ScreenRect rect, std::uint8_t color) {
     rect = ClipScreenRect(rect, clip_);
     if ((flags_ & ScreenMode::kModeSet) == 0 || !buffer_) return;
+    if (EnhancedEnabled()) enhancedLayer_->Cover(rect);
     const int pitch = Pitch();
     // 위에서 아래로 한 줄씩 채운다.
     for (int y = rect.top; y < rect.bottom; ++y)
@@ -483,6 +491,7 @@ void Screen::Update(ScreenRect rect) {
             PresentFrameOutput(false);return;
         } // 로딩/독립 즉시 출력도 같은 보간 경계를 사용한다.
     }
+    if (EnhancedOutput()) { ComposeEnhanced();PresentEnhanced(enhancedColors_);return; } // 18차: 두 배 층이 켜져 있고 출력이 더 크면 두 배 그림을 표시한다.
     if (titleLayer_ && titleLayer_->Visible() && dibSurface_) { PresentColorFrame(ColorFrame());return; } // 원본 UI 위에 타이틀을 다시 덮지 않고 완성 BGRA를 출력한다.
     if (gpu_ && dibSurface_ && PresentThroughGpu()) return; // 7차: 후처리가 켜져 있으면 변경 영역과 무관하게 완성 프레임 전체를 GPU로 표시한다. 실패하면 아래 GDI 경로로 계속한다.
     if (flags_&ScreenMode::kFullScreen) {
@@ -525,12 +534,20 @@ bool Screen::PrepareFrameOutput() {
     FrameOverlay overlay; // 하드웨어 커서를 향상 표시할 때만 원본 버퍼 밖에 추가한다.
     if (output.cursor) overlay={output.cursor->indices,output.cursor->opacity,static_cast<int>(output.cursor->width),static_cast<int>(output.cursor->height),output.cursorPosition.x,output.cursorPosition.y};
     output.frames.Push({dibSurface_->Pixels(),static_cast<std::size_t>(dibSurface_->Pitch())*height_},dibSurface_->Pitch(),width_,height_,palette,overlay,titleLayer_ && titleLayer_->Visible() ? ColorFrame():std::vector<std::uint32_t>{});
+    output.doubled=EnhancedOutput();
+    if (output.doubled) { // 논리 그림에서 찾은 이동을 두 배 그림에도 적용해 중간 그림을 만든다. (CP1594)
+        enhancedPrevious_.swap(enhancedColors_);ComposeEnhanced();if (output.cursor) enhancedLayer_->DrawCursor(*output.cursor,output.cursorPosition.x,output.cursorPosition.y,palette,width_,height_,enhancedColors_);
+        if (enhancedPrevious_.size()!=enhancedColors_.size()) enhancedPrevious_=enhancedColors_; // 켜거나 크기를 바꾼 직후에는 이전 두 배 그림이 없다.
+        output.frames.ScaledMidpoint(enhancedPrevious_,enhancedColors_,kEnhancedScale,enhancedMidpoint_);
+    }
     output.deferred=false;output.prepared=true;++output.counts[0];return true;
 }
 // 중간/현재 표본의 표시만 수행하며 원본 그리기·dirty 소비·입력 처리는 실행하지 않는다.
 void Screen::PresentFrameOutput(bool midpoint) {
     if (!frameOutput_ || !frameOutput_->enhanced || !frameOutput_->prepared) return;
-    PresentColorFrame(midpoint ? frameOutput_->frames.Midpoint() : frameOutput_->frames.Current());++frameOutput_->counts[midpoint ? 1 : 2];
+    if (frameOutput_->doubled && EnhancedOutput()) PresentEnhanced(midpoint ? enhancedMidpoint_ : enhancedColors_);
+    else PresentColorFrame(midpoint ? frameOutput_->frames.Midpoint() : frameOutput_->frames.Current());
+    ++frameOutput_->counts[midpoint ? 1 : 2];
     if (!midpoint) frameOutput_->prepared=false;
 }
 // 장면 재생성은 누적 표시 횟수와 원본 프레임 진행을 초기화하지 않는다.
@@ -541,12 +558,16 @@ void Screen::SetFrameOutputCursor(const IndexedImage* image,ScreenPoint position
 std::array<std::uint64_t,3> Screen::FrameOutputCounts() const { return frameOutput_ ? frameOutput_->counts : std::array<std::uint64_t,3>{}; }
 // BGRA를 같은 AA/FSR 또는 픽셀 중심 최근접 GDI 경로로 출력한다. 레터박스·입력 역변환은 기존 사각형을 공유한다.
 void Screen::PresentColorFrame(std::span<const std::uint32_t> pixels) {
-    if (pixels.size()!=static_cast<std::size_t>(width_)*height_) throw std::invalid_argument("보간 출력 화면의 실제 색 크기 오류");
+    PresentColors(pixels,width_,height_,gpuFsr_);
+}
+// 입력 크기만 다르고 AA/FSR·레터박스·GDI 확대는 논리 크기 출력과 같은 몸체를 쓴다. (CP1594에서 크기 인자를 나눴다)
+void Screen::PresentColors(std::span<const std::uint32_t> pixels,int sourceWidth,int sourceHeight,bool fsr) {
+    if (pixels.size()!=static_cast<std::size_t>(sourceWidth)*sourceHeight) throw std::invalid_argument("보간 출력 화면의 실제 색 크기 오류");
     const HWND window=static_cast<HWND>(window_);if (!IsWindowVisible(window) || IsIconic(window) || ((flags_&ScreenMode::kFullScreen) && !active_)) return;
     auto output=PresentationRect(); // 기존 논리→표시 비율과 같은 레터박스다.
     if (gpu_) {
-        GpuPresentOptions options;options.fsr=gpuFsr_;options.antiAliasing=gpuAntiAliasing_;
-        if (gpu_->PresentBgra(pixels.data(),width_,height_,{output.left,output.top,output.right,output.bottom},options)) return;
+        GpuPresentOptions options;options.fsr=fsr;options.antiAliasing=gpuAntiAliasing_;
+        if (gpu_->PresentBgra(pixels.data(),sourceWidth,sourceHeight,{output.left,output.top,output.right,output.bottom},options)) return;
         std::fprintf(stderr,"보간 GPU 표시 실패로 GDI 출력으로 되돌린다: %s\n",gpu_->LastError().c_str());gpu_.reset();gpuFsr_=gpuAntiAliasing_=false;
         output=PresentationRect(); // GPU가 사라진 뒤의 입력 역변환과 같은 GDI 사각형을 다시 사용한다.
     }
@@ -555,19 +576,61 @@ void Screen::PresentColorFrame(std::span<const std::uint32_t> pixels) {
     const RECT bars[]={{0,0,client.right,output.top},{0,output.bottom,client.right,client.bottom},{0,output.top,output.left,output.bottom},{output.right,output.top,client.right,output.bottom}};
     for (const auto& bar:bars) if (bar.right>bar.left && bar.bottom>bar.top) ::FillRect(dc,&bar,static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH))); // 논리 화면 밖의 띠만 지운다.
     std::vector<std::uint32_t> scaled;const std::uint32_t* source=pixels.data(); //1:1에서는 추가 화면 복사를 만들지 않는다.
-    if (width!=width_ || height!=height_) {
+    if (width!=sourceWidth || height!=sourceHeight) {
         scaled.resize(static_cast<std::size_t>(width)*height);
         for (int y=0;y<height;++y) { // 기존8비트 확대와 같은 픽셀 중심의 최근접 행이다.
-            const auto sy=std::min(height_-1,static_cast<int>((static_cast<std::int64_t>(y)*2+1)*height_/(static_cast<std::int64_t>(height)*2)));
+            const auto sy=std::min(sourceHeight-1,static_cast<int>((static_cast<std::int64_t>(y)*2+1)*sourceHeight/(static_cast<std::int64_t>(height)*2)));
             for (int x=0;x<width;++x) { // 각 열도 같은 위상으로 표본화하여 부분 출력 이음새를 만들지 않는다.
-                const auto sx=std::min(width_-1,static_cast<int>((static_cast<std::int64_t>(x)*2+1)*width_/(static_cast<std::int64_t>(width)*2)));
-                scaled[static_cast<std::size_t>(y)*width+x]=pixels[static_cast<std::size_t>(sy)*width_+sx];
+                const auto sx=std::min(sourceWidth-1,static_cast<int>((static_cast<std::int64_t>(x)*2+1)*sourceWidth/(static_cast<std::int64_t>(width)*2)));
+                scaled[static_cast<std::size_t>(y)*width+x]=pixels[static_cast<std::size_t>(sy)*sourceWidth+sx];
             }
         }
         source=scaled.data();
     }
     BITMAPINFO bitmap{};bitmap.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bitmap.bmiHeader.biWidth=width;bitmap.bmiHeader.biHeight=-height;bitmap.bmiHeader.biPlanes=1;bitmap.bmiHeader.biBitCount=32;bitmap.bmiHeader.biCompression=BI_RGB;
     SetDIBitsToDevice(dc,output.left,output.top,width,height,0,0,0,height,source,&bitmap,DIB_RGB_COLORS);
+}
+// 18차 「향상된 에셋 사용」의 연결이다. 끄면 두 배 그림의 메모리도 반납한다. (2026-12-30 CP1594)
+void Screen::UseEnhancedAssets(std::shared_ptr<EnhancedAssets> assets) {
+    if (!assets && !enhancedLayer_) return;
+    if (!enhancedLayer_) { enhancedLayer_=std::make_unique<EnhancedLayer>();enhancedResample_=std::make_unique<EnhancedResample>(); }
+    const bool enabled=assets!=nullptr;enhancedLayer_->Use(std::move(assets));if (frameOutput_) frameOutput_->doubled=false;
+    if (!enabled) { enhancedColors_={};enhancedPrevious_={};enhancedMidpoint_={}; }
+}
+EnhancedLayer& Screen::Enhanced() { if (!enhancedLayer_) throw std::logic_error("향상된 에셋 표시층이 꺼져 있다");return *enhancedLayer_; }
+bool Screen::EnhancedEnabled() const { return enhancedLayer_ && enhancedLayer_->Enabled(); }
+bool Screen::EnhancedOutput() const {
+    if (!EnhancedEnabled() || !dibSurface_) return false;
+    const auto output=PresentationRect();return output.right-output.left>width_ && output.bottom-output.top>height_; // 논리 크기 그대로인 창에서는 원본 출력과 같다.
+}
+void Screen::EnhancePicture(EnhancedPicture& picture,int left,int top,int width,int height,ScreenRect drawn) {
+    if (!buffer_) throw std::logic_error("향상 그림의 화면 잠금 누락");
+    Enhanced().DrawPicture({buffer_,static_cast<std::size_t>(Pitch())*height_},picture,left,top,width,height,ClipScreenRect(drawn,clip_));
+}
+void Screen::EnhanceBlit(int x,int y,std::span<const std::uint32_t> cells,std::span<const std::int32_t> origin,int sourcePitch,ScreenRect sourceRect) {
+    if (!buffer_) throw std::logic_error("향상 구름의 화면 잠금 누락");
+    const auto target=ClipScreenRect({x,y,x+sourceRect.right-sourceRect.left,y+sourceRect.bottom-sourceRect.top},ClipScreenRect(clip_,{0,0,width_,height_})); // BlitBuffer가 실제로 쓴 영역과 같다.
+    if (target.left>=target.right || target.top>=target.bottom) return;
+    Enhanced().DrawCells({buffer_,static_cast<std::size_t>(Pitch())*height_},cells,origin,std::int64_t(sourceRect.top+target.top-y)*sourcePitch+sourceRect.left+target.left-x,sourcePitch,target);
+}
+void Screen::ComposeEnhanced() {
+    const auto started=EnhancedClock::now();std::array<std::uint32_t,256> palette{};std::memcpy(palette.data(),current_.data(),sizeof palette); // 그 시각의 화면 팔레트다.
+    enhancedLayer_->Compose({dibSurface_->Pixels(),static_cast<std::size_t>(dibSurface_->Pitch())*height_},dibSurface_->Pitch(),width_,height_,palette,titleLayer_ && titleLayer_->Visible() ? titleLayer_.get() : nullptr,enhancedColors_);
+    enhancedMilliseconds_.push_back(std::chrono::duration<float,std::milli>(EnhancedClock::now()-started).count());
+}
+void Screen::PresentEnhanced(std::span<const std::uint32_t> pixels) {
+    const auto started=EnhancedClock::now();const auto output=PresentationRect();const int width=output.right-output.left,height=output.bottom-output.top;int sourceWidth=width_*kEnhancedScale,sourceHeight=height_*kEnhancedScale;
+    const bool exact=width==sourceWidth && height==sourceHeight; // 2560×1440처럼 정확히 두 배면 만든 그림을 그대로 내보낸다.
+    if (!exact && width<=sourceWidth && height<=sourceHeight) { // 1920×1080처럼 작으면 넓이 평균으로 줄이고, 원본 표시보다 흐려지지 않게 FSR의 선명도 보정은 거친다.
+        pixels=enhancedResample_->Reduce(pixels,sourceWidth,sourceHeight,width,height);sourceWidth=width;sourceHeight=height;
+        if (!enhancedMilliseconds_.empty()) enhancedMilliseconds_.back()+=std::chrono::duration<float,std::milli>(EnhancedClock::now()-started).count();
+    }
+    PresentColors(pixels,sourceWidth,sourceHeight,gpuFsr_ && !exact);
+}
+std::string Screen::EnhancedTiming() const {
+    if (enhancedMilliseconds_.empty()) return {};
+    auto sorted=enhancedMilliseconds_;std::sort(sorted.begin(),sorted.end());const auto at=[&](double rank) { return static_cast<double>(sorted[static_cast<std::size_t>((sorted.size()-1)*rank)]); }; // 순위에 있는 값이다.
+    std::array<char,120> text{};std::snprintf(text.data(),text.size(),"향상된 에셋 합성 %zu회 p50=%.2fms p95=%.2fms",sorted.size(),at(0.5),at(0.95));return text.data();
 }
 // 7차: 현재 완성 논리 프레임(8비트 팔레트 DIB)과 현재 팔레트를 GPU 후처리 출력기에 넘겨 클라이언트 영역에 비율대로 표시한다.
 // 창이 숨김/최소화 상태면 그릴 곳이 없으므로 성공으로 본다. 출력기가 실패하면 이유를 진단 출력으로 남기고 출력기를 꺼서 GDI 경로로 복귀한다.

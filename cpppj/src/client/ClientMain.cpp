@@ -5,6 +5,7 @@
 // 범위: 창 만들기, 설정 읽기, 화면 장치, 메시지·입력 큐, 프레임 제한과 내보내기까지.
 //       Renderer·원본 글꼴/커서·메뉴와 저장 미션의 기본 지형/객체·선택/이동을 연결했다. 건설/전투는 후속이다.
 #include "client/ClientMain.h"
+#include "client/EnhancedLayer.h" // 18차 「향상된 에셋 사용」의 묶음과 두 배 표시층이다.
 #include "client/MenuTitleColor.h" // 실제 Draw에만 RGB 타이틀 계층을 대여한다.
 #include "client/FrameRateOption.h" // 원본 논리 주기와 기본/향상 출력 모드를 구별한다.
 #include "client/ClientTimeSource.h" // OS 밀리초는 단일 공급원에서 읽는다(기본 timeGetTime, 검사 전용 고정 시각 모드). 2026-11-09 추가.
@@ -346,6 +347,7 @@ Client::Client(ClientOptions options)
 }
 // 월드/소리 프로세스→음악·음향→화면→GDI/창 순서로 참조 대상보다 사용자를 먼저 정리한다.
 Client::~Client() {
+    if (screen_) if (const auto timing=screen_->EnhancedTiming();!timing.empty()) std::clog<<timing<<'\n'; // 18차 두 배 출력을 썼으면 합성 시간을 남긴다.
     if (menu_) menu_->DisposeMods(); // 실제 연결/UI/시계 장치보다 먼저 마지막 사건과 VM을 반납한다.
     DisposeLanRecovery(); // MOD 종료 사건 뒤에 저장 게시/늦은 callback을 닫는다.
     nativeStartupComplete_=0; // 호스트 최종 소멸의 부분 반납 뒤 합성 WM_DESTROY가 종료된 메뉴를 다시 정리하지 않게 한다.
@@ -1100,7 +1102,7 @@ void Client::PresentScene(bool captureFrame) {
         if (nativeFrame) rendererFrame_->Finish(); //정상 Draw/잠금 반납 뒤·Present 앞의 같은 원문470ca0이다.
         if (captureFrame) captureSequence_->Frame(); //436450:994b0반환뒤·진단그림/499fe0출력앞이다. owner가현재active를확인한다.
         if (nativeFrame && captureFrame) { rendererFrame_->DrawDiagnosticsBeforeWater();rendererFrame_->DrawWater();rendererFrame_->DrawDiagnosticsAfterWater(); } //원문Hash/Fire/Spot/Water/Board순서를유지한다.
-        if (screen_->Flags()&ScreenMode::kFullScreen) {
+        if ((screen_->Flags()&ScreenMode::kFullScreen) || screen_->EnhancedOutput()) { // 두 배 출력도 변경 영역마다 다시 합성하지 않고 프레임당 한 번 내보낸다. (CP1594)
             bool changed=false;renderer_->Present([&changed](ScreenRect) { changed=true; }); // 원본 dirty 소비/캐시는 그대로 진행한다.
             if (changed) screen_->Update({0,0,screenWidth_,screenHeight_}); // Windows10/11의 비정수 확대는 clip별 GDI 샘플 위상 차이를 피하도록 프레임당 전체 DIB를 한 번 출력한다.
         } else renderer_->Present([this](ScreenRect rect) { screen_->Update(rect); });
@@ -1151,6 +1153,11 @@ void Client::Capture(const std::filesystem::path& path) {
 
 // 검사 전용 OS 클라이언트 캡처다. 논리 DIB를 재확대하지 않고 실제 출력된 픽셀/레터박스를 읽는다.
 void Client::CapturePresentation(const std::filesystem::path& path) {
+    std::vector<std::uint8_t> presented;int presentedWidth{},presentedHeight{}; // GPU 출력은 화면보다 큰 창도 그대로 읽는다. 창 DC 복사는 화면 밖을 읽지 못한다. (2026-12-30 CP1594)
+    if (screen_->ReadPresented(presented,presentedWidth,presentedHeight)) {
+        for (std::size_t i=0;i<presented.size();i+=4) { std::swap(presented[i],presented[i+2]);presented[i+3]=255; } // BGRA를 저장 도구의 RGBA로 바꾼다.
+        platform::WriteBitmap(path,static_cast<std::uint32_t>(presentedWidth),static_cast<std::uint32_t>(presentedHeight),presented);return;
+    }
     RECT client{};GetClientRect(static_cast<HWND>(window_),&client);const int width=client.right,height=client.bottom;if (width<=0 || height<=0) throw std::runtime_error("실제 화면 캡처의 양수 클라이언트 필요");
     struct CaptureSurface { HDC dc{}; /* dc: 실제 창 출력의 복사 대상이다. */ HBITMAP bitmap{}; /* bitmap: 읽을32비트 DIB다. */ HGDIOBJ previous{}; /* previous: 반납 전의 GDI 선택이다. */
         ~CaptureSurface() { if (previous) SelectObject(dc,previous);if (bitmap) DeleteObject(bitmap);if (dc) DeleteDC(dc); } // 캡처 성공/실패 모두 임시 GDI를 반납한다.
@@ -1301,6 +1308,22 @@ bool Client::PostProcessAvailable() {
     }
     return *postProcessAvailable_;
 }
+// 18차 향상된 에셋의 폴더·가용성·적용이다. 묶음이 없거나 손상되면 원본 그림을 쓰고 이유를 로그에 남긴다. (2026-12-30 CP1594)
+std::filesystem::path Client::EnhancedAssetsDirectory() const { return EnhancedAssets::Directory(options_.gameDirectory); }
+bool Client::EnhancedAssetsAvailable() const { return !enhancedFailed_ && EnhancedAssets::Exists(EnhancedAssetsDirectory()); }
+void Client::ApplyEnhancedAssets() {
+    const bool wanted=configuration_.GetInt(std::string(kEnhancedAssetsConfigKey))!=0;
+    if (wanted!=enhancedWanted_) {
+        enhancedWanted_=wanted;enhancedAssets_.reset();
+        if (wanted) {
+            std::string reason;enhancedAssets_=EnhancedAssets::Load(EnhancedAssetsDirectory(),[this](auto path) { return files_.TryRead(path); },reason);enhancedFailed_=!enhancedAssets_;
+            if (enhancedAssets_) platform::ErrorLog::Note("향상된 에셋 사용: 셰이프 "+std::to_string(enhancedAssets_->Shapes().Count())+"개");
+            else platform::ErrorLog::Record(platform::LogLevel::kWarning,"assets","향상된 에셋을 쓸 수 없어 원본 그림을 사용: "+reason);
+        }
+    }
+    const auto* current=screen_->EnhancedEnabled() ? screen_->Enhanced().Assets() : nullptr;if (current==enhancedAssets_.get()) return;
+    screen_->UseEnhancedAssets(enhancedAssets_);if (renderer_) renderer_->InvalidateAll();if (kencloudGlobals_) kencloudGlobals_->WorldRedraw()=1; // 두 배 층은 새로 그린 칸부터 채워진다.
+}
 // 선택된 표시 해상도의 FSR 필요 여부를 저장한다. Config 직접 쓰기는 현재 변경 알림으로 재진입하지 않으며 실제 화면 크기는 재시작까지 유지한다.
 void Client::InterpretFsrOptions() {
     std::int32_t width=presentWidth_>0 ? presentWidth_:screenWidth_,height=presentHeight_>0 ? presentHeight_:screenHeight_; // 설정에 없는 축은 현재 표시 크기를 사용한다.
@@ -1315,6 +1338,7 @@ void Client::ApplyPresentationOptions() {
     frameQuality_=ReadFrameQuality(configuration_);
     InterpretFsrOptions(); // 화면 생성 전에도 옛 수동 FSR 설정을 선택 해상도와 동기화한다.
     if (!screen_) return;
+    ApplyEnhancedAssets();
     screen_->SetFrameQuality(frameQuality_==1); // 추가 표시는 원본 논리 DIB를 읽는 별도 이력에만 연결한다.
     if (cursor_) {
         if (frameQuality_==1) { if (!cursor_->SoftwareImage()) cursor_->BuildSoftware(screen_->Palette());SetCursor(nullptr); } // 향상 커서는 최종 색 복사본 위에만 그린다.

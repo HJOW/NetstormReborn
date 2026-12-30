@@ -6,10 +6,11 @@
 #include <stdexcept>
 
 namespace netstorm::client {
+// 결과에는 GIF 경로를 잇지 않는다. 타이틀의 두 배 그림은 별도의 고해상도 BMP가 맡는다.
 // 세로를 정확히 맞추고 가로는 같은 배율을 반올림한다. 픽셀 중심을 표본으로 삼아 세 판본의 표시를 맞춘다.
 IndexedImage FitGifToHeight(const IndexedImage& image, int height) {
     if (!image.width || !image.height || height<=0) throw std::invalid_argument("타이틀 확대의 유효한 그림/화면 높이 필요");
-    if (image.height==static_cast<std::size_t>(height)) return image;
+    if (image.height==static_cast<std::size_t>(height)) { auto same=image;same.picture.clear();return same; }
     const auto width=std::max<std::size_t>(1,(image.width*static_cast<std::size_t>(height)+image.height/2)/image.height); // 비율 유지 뒤 가장 가까운 정수 폭이다.
     IndexedImage result{width,static_cast<std::size_t>(height),std::vector<std::uint8_t>(width*height),std::vector<std::uint8_t>(width*height)}; // 원본을 바꾸지 않는 표시용 픽셀이다.
     for (std::size_t y=0;y<result.height;++y) { // 출력 행의 중심과 가장 가까운 원본 행을 선택한다.

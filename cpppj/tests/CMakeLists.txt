@@ -4147,6 +4147,10 @@ target_compile_definitions(netstorm_generate_game_menus_fixture PRIVATE "NETSTOR
 target_sources(netstorm_main_popup_tests PRIVATE MenuTitleColorTests.cpp)
 target_sources(netstorm_tests PRIVATE MenuTitleColorTests.cpp)
 
+# 18차 「향상된 에셋 사용」의 묶음 검사와 두 배 표시층이다. (2026-12-30 CP1594)
+target_sources(netstorm_main_popup_tests PRIVATE EnhancedAssetsTests.cpp)
+target_sources(netstorm_tests PRIVATE EnhancedAssetsTests.cpp)
+
 # 실제 Winsock UDP 선bind 공유·역순·TCP 충돌·실패/정상 반납을 창 없이 확인한다.
 target_sources(netstorm_tests PRIVATE RootSocketDeviceTests.cpp)
 add_executable(netstorm_root_socket_tests FocusedTestMain.cpp RootSocketDeviceTests.cpp)

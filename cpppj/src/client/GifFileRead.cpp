@@ -75,6 +75,6 @@ IndexedImage ReadBackgroundGifFileImage(const o::BaseFileSystem& files,std::stri
     hooks.decode=[&](auto token,auto bytes,auto currentWidth,auto currentHeight) { if (token!=1) throw std::out_of_range("GIF bitmap 실제 할당 토큰");auto decoded=DecodeBackgroundGif(bytes);if (decoded.width!=currentWidth || decoded.height!=currentHeight || decoded.indices.size()!=image.indices.size()) throw std::logic_error("GIF 현재 descriptor/decoder 치수 불일치");image=std::move(decoded); }; // 기존 LZW/색 번호/투명도 결과를 그대로 인계한다.
     try { static_cast<void>(ReadBackgroundGifFile(files,name,width,height,hooks)); }
     catch (const std::out_of_range& failure) { throw std::runtime_error(failure.what()); } // 기존 Background 값형 decoder의 runtime_error 계약을 유지하며 치수/선행효과는 되돌리지 않는다. Kencloud의 raw 물리 범위 예외는 이 어댑터를 거치지 않는다.
-    return image;
+    image.picture=name;return image; // 「향상된 에셋 사용」이 같은 파일의 두 배 그림을 찾을 경로다. (CP1594)
 }
 }

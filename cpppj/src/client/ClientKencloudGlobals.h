@@ -49,6 +49,7 @@ private:
     std::map<std::uint32_t,std::vector<std::uint8_t>> blocks_; // 생존 주소의 실제 BYTE만 보관하고 해제 뒤의 조회는 실패한다.
     std::uint32_t nextAddress_{0x36000000U}; // 원문 DWORD 산술에 충분한 간격의 host 주소 토큰이다.
     std::function<void(std::span<std::uint8_t>)> allocation_; // 실제 미작성 할당/지역 입력을 공급하며 게임 계산은 하지 않는다.
+    std::vector<std::int32_t> origin_; // 구름 버퍼의 각 칸이 읽은 그림에서 있던 위치다. 「향상된 에셋 사용」이 이동한 구름의 두 배 그림을 찾는 데만 쓴다. (2026-12-30 CP1594)
     std::vector<std::uint8_t> filePath_,palettePath_; // 각 실제 PathSpec 반환을 부모 동기 호출 동안 안정된 NUL 물리로 보관한다.
     Renderer* renderer_{};std::uint32_t rendererToken_{},nextRendererToken_{0x3b000000U},redraw_{}; // 실제 현재 장치의 비소유 연결과 같은 Native dirty DWORD다.
 };

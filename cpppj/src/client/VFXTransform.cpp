@@ -1,5 +1,6 @@
 // 디컴파일의 다각형 행 순회를 직교 사각형으로 줄이되 정수 변환·끝점·표본 순서를 유지한다.
 #include "client/VFXTransform.h"
+#include "client/EnhancedLayer.h" // 「향상된 에셋 사용」의 두 배 표시층이다.
 #include "client/Renderer.h"
 #include <algorithm>
 #include <bit>
@@ -94,6 +95,8 @@ void DrawVfxImage(std::span<std::uint8_t> pixels,int pitch,int height,
     const auto startX=spanX ? (lastX>firstX ? 0 : sourceX) : (lastY>firstY ? sourceX : 0);
     const auto firstU=Advance(TextureStart(startX),stepX,visible.left-left);
     auto v=Advance(TextureStart(lastY>firstY ? 0 : sourceY),stepY,visible.top-top);
+    auto* enhanced=EnhancedLayer::ActiveFor(pixels); // 켜진 두 배 층도 같은 논리 픽셀 순서로 그린다. (2026-12-30 CP1594)
+    const auto map=enhanced ? enhanced->Map(image,left,top,spanX+1,spanY+1,lastX<firstX,lastY<firstY,colors,translated) : EnhancedMap{};
     // 마지막 y도 포함한다. 잘린 행은 원본 기울기를 누적한 위치에서 시작한다.
     for (int y=visible.top;y<visible.bottom;++y) {
         const auto sourceRow=std::size_t(v>>16)*image.width;
@@ -101,13 +104,14 @@ void DrawVfxImage(std::span<std::uint8_t> pixels,int pitch,int height,
         auto u=firstU;
         // 마지막 x도 포함한다. 일반 소스의 결과255와 translated 마스크의255는 각각 투명이다.
         for (int x=visible.left;x<visible.right;++x) {
-            const auto input=sourceRow+std::size_t(u>>16);
+            const auto input=sourceRow+std::size_t(u>>16);const auto before=pixels[targetRow+std::size_t(x)];bool drawn=false; // 두 배 층에 알릴 이전 색과 쓰기 여부다.
             if (translated && image.opacity[input] && image.indices[input]!=kScratchTransparent) {
-                auto& output=pixels[targetRow+std::size_t(x)];output=(*colors)[output]; //0040351d은 결과255도 불투명 대상으로 저장한다.
+                auto& output=pixels[targetRow+std::size_t(x)];output=(*colors)[output];drawn=true; //0040351d은 결과255도 불투명 대상으로 저장한다.
             } else if (!translated && image.opacity[input]) {
                 const auto ink=colors ? (*colors)[image.indices[input]] : image.indices[input];
-                if (ink!=kScratchTransparent) pixels[targetRow+std::size_t(x)]=ink;
+                if (ink!=kScratchTransparent) { pixels[targetRow+std::size_t(x)]=ink;drawn=true; }
             }
+            if (enhanced) enhanced->DrawMapped(map,x,y,drawn,before,pixels[targetRow+std::size_t(x)]);
             u=Advance(u,stepX,1);
         }
         v=Advance(v,stepY,1);

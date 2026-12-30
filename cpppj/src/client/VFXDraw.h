@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <memory> // 같은 읽기전용 파일 view 또는 값형 vector의 수명을 공유한다.
 #include <span>
+#include <string>
 #include <vector>
 
 namespace netstorm::client {
@@ -41,8 +42,13 @@ struct IndexedImage {
     std::size_t width{}, height{};
     std::vector<std::uint8_t> indices; // 0과 255도 유효한 불투명 색이다.
     std::vector<std::uint8_t> opacity; // 투명 건너뛰기는 색 번호와 분리하여 0/255로 저장한다.
+    // 아래 네 값은 「향상된 에셋 사용」이 같은 그림의 두 배 그림을 찾는 출처다. 픽셀 계산은 읽지 않으며 새로 합성한 그림은 비워 둔다. (2026-12-30 CP1594)
+    std::uint32_t shapeSource{},shapeBlock{},shapeFrame{}; // SHP 저장소 번호(0은 출처 없음)와 블록·프레임이다. 커서는 kEnhancedCursorSource와 그림 번호를 쓴다.
+    std::string picture; // GIF에서 읽었으면 게임 자료 기준 경로다.
 };
 
+// 셰이프 저장소의 원본 바이트를 빌린 것이다. owner가 살아 있는 동안만 bytes를 읽는다.
+struct ShapeSourceBytes { std::shared_ptr<const void> owner;std::span<const std::uint8_t> bytes; };
 // 셰이프 블록과 프레임을 읽어 그림으로 변환하는 저장소이다.
 class ShapeDatabase {
 public:
@@ -63,9 +69,12 @@ public:
     std::array<std::uint8_t,36> SquidHeader(std::size_t block,std::size_t frame) const;
     // RLE를 풀되 투명 픽셀과 팔레트 번호를 각각 보존한다.
     IndexedImage Decode(std::size_t block, std::size_t frame) const;
+    // Decode가 그림에 적은 저장소 번호의 원본 바이트를 찾는다. 이미 반납됐거나 모르는 번호면 owner가 비어 있다. 향상된 에셋이 원천 해시를 확인할 때 쓴다. (2026-12-30 CP1594)
+    static ShapeSourceBytes SourceBytes(std::uint32_t source);
 private:
     std::shared_ptr<const void> byteOwner_; // 값형 vector 또는 실제 파일 map/view의 마지막 수명을 보관한다.
     std::span<const std::uint8_t> bytes_; // 같은 변경 불가능한 backing을 복사 없이 조회한다.
+    std::uint32_t source_{}; // 이 바이트의 저장소 번호다. 복사본은 같은 바이트이므로 같은 번호를 쓴다.
     void Parse(); // 기존 프레임/범위 검증 본문을 모든 backing 입구가 그대로 공유한다.
     // blocks_: 블록.
     std::vector<ShapeBlock> blocks_;

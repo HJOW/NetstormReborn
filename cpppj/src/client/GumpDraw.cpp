@@ -1,5 +1,6 @@
 // Gump는 클립을 복구하지만 VFX 색 문맥이나 하위 객체 상태를 되돌리지 않는다.
 #include "client/GumpDraw.h"
+#include "client/EnhancedLayer.h" // 불투명 UI가 덮은 칸은 두 배 표시층에서도 덮는다. (2026-12-30 CP1594)
 #include "client/MenuTitleColor.h" // 타이틀 위에 실제로 쓴 UI 픽셀만 표시 마스크에서 제거한다.
 #include "client/VFXTransform.h"
 #include "client/VFXLine.h"
@@ -56,6 +57,7 @@ ScreenRect GumpPixelTarget::Clip() const {
 // 선의 양 끝은 포함하며 색 번호는 실제 표면의 BYTE로 자른다.
 void GumpPixelTarget::Lines(std::span<const GumpLine> lines) const {
     const auto mask=MenuTitleMask(pixels_); // 실제 표면의 선택적 RGB 가림 마스크다.
+    auto* enhanced=EnhancedLayer::ActiveFor(pixels_); // 켜진 두 배 층이다.
     // 입력 순서를 유지해 모서리와 겹친 선을 뒤 색이 덮게 한다.
     for (const auto& line:lines) {
         if (line.first.x!=line.last.x && line.first.y!=line.last.y) {
@@ -67,6 +69,7 @@ void GumpPixelTarget::Lines(std::span<const GumpLine> lines) const {
         const auto right=std::min<std::int64_t>(clip.right,std::int64_t(std::max(line.first.x,line.last.x))+1);
         const auto bottom=std::min<std::int64_t>(clip.bottom,std::int64_t(std::max(line.first.y,line.last.y))+1);
         if (left>=right || top>=bottom) continue;
+        if (enhanced) enhanced->Cover({static_cast<int>(left),static_cast<int>(top),static_cast<int>(right),static_cast<int>(bottom)});
         // 유효 행만 팔레트 번호로 채운다. 모든 주소가 실제 표면 범위 안에 있다.
         for (auto y=top;y<bottom;++y) { std::fill(pixels_.begin()+y*pitch_+left,pixels_.begin()+y*pitch_+right,static_cast<std::uint8_t>(line.color));if (!mask.empty()) std::fill(mask.begin()+y*pitch_+left,mask.begin()+y*pitch_+right,0); }
     }
@@ -74,6 +77,11 @@ void GumpPixelTarget::Lines(std::span<const GumpLine> lines) const {
 // 기존 실제 VFX 해제/투명 합성기를 같은 현재 클립에 연결한다.
 void GumpPixelTarget::Image(const IndexedImage& image,ScreenPoint position,const ColorMap* colors) const {
     DrawIndexedImage(pixels_,pitch_,height_,image,position.x,position.y,Clip(),colors);
+}
+// 「향상된 에셋 사용」이 켜져 있으면 방금 RawBitmap으로 복사한 GIF를 두 배 그림으로 표시한다. (2026-12-30 CP1594)
+void GumpPixelTarget::EnhancedBitmap(const IndexedImage& image,ScreenPoint position,ScreenRect drawn) const {
+    auto* enhanced=EnhancedLayer::ActiveFor(pixels_);if (!enhanced || image.picture.empty()) return;
+    if (auto* picture=enhanced->Assets()->Picture(image.picture)) enhanced->DrawPicture(pixels_,*picture,position.x,position.y,static_cast<int>(image.width),static_cast<int>(image.height),ClipScreenRect(drawn,Clip()));
 }
 // 현재 실제 Screen에만 RGB를 적용하며 독립 원문 검사/임시 화면은 기존 GIF를 유지한다.
 void GumpPixelTarget::TitleImage(const MenuTitleImage& image,ScreenPoint position,int height) const { if (auto* layer=ActiveMenuTitle();layer && layer->Matches(pixels_)) layer->Paint(image,position,height,Clip()); }
@@ -93,6 +101,7 @@ void GumpPixelTarget::RawBitmap(std::span<const std::uint8_t> source,std::int32_
     const auto left=std::max<std::int64_t>(clip.left,destination.x),top=std::max<std::int64_t>(clip.top,destination.y);
     const auto right=std::min<std::int64_t>(clip.right,std::int64_t(destination.x)+size.x);
     const auto bottom=std::min<std::int64_t>(clip.bottom,std::int64_t(destination.y)+size.y);
+    if (auto* enhanced=EnhancedLayer::ActiveFor(pixels_);enhanced && left<right && top<bottom) enhanced->Cover({static_cast<int>(left),static_cast<int>(top),static_cast<int>(right),static_cast<int>(bottom)});
     // 보이는 행만 순회하며 원본 stride를 유지한다. 창의 남은 여백은 기존 픽셀을 보존한다.
     for (auto y=top;y<bottom;++y) {
         // 평면 소스의 X가 음수여도 최종 BYTE 주소가 할당 안이면 그대로 읽는다.
@@ -121,6 +130,7 @@ void GumpPixelTarget::Fill(ScreenRect rect,std::uint32_t color,bool checker) con
     const auto mask=MenuTitleMask(pixels_); // 채움의 같은 절대 홀짝/클립을 RGB 가림에도 적용한다.
     const auto visible=ClipScreenRect(rect,Clip());const auto ink=static_cast<std::uint8_t>(color);
     if (visible.left>=visible.right || visible.top>=visible.bottom) return;
+    if (auto* enhanced=EnhancedLayer::ActiveFor(pixels_);enhanced && !checker) enhanced->Cover(visible);
     // 실제 표면 범위 안의 행만 갱신하며 체크 위상은 잘린 좌표의 절대 홀짝을 따른다.
     for (int y=visible.top;y<visible.bottom;++y) {
         const auto row=static_cast<std::size_t>(y)*static_cast<std::size_t>(pitch_);

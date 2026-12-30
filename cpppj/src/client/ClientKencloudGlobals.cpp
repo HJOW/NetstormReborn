@@ -1,5 +1,6 @@
 // 복원된 Kencloud/팔레트 본체에 실제 물리/파일/설정 장치를 연결하고 별도 난수/구름 사본을 만들지 않는다.
 #include "client/ClientKencloudGlobals.h"
+#include "client/EnhancedLayer.h" // 구름의 두 배 그림을 표시한다.
 #include "client/CurrentAllocationBytes.h"
 #include "client/GifImage.h"
 #include "client/GifFileRead.h" // Native GIF 입력은 현재 FILE을 Decode 뒤까지 보유한다.
@@ -10,12 +11,14 @@
 #include <bit>
 #include <cstring>
 #include <limits>
+#include <numeric>
 #include <stdexcept>
 #include <string_view>
 #include <utility>
 
 namespace netstorm::client { // 같은 고정 전역과 현재 할당을 동기 원문 부모에 제공한다.
 namespace { // 경로/치수의 실제 읽기 위치에서만 물리를 검사한다.
+constexpr std::size_t kCells=512U*512U; // 구름 버퍼의 칸 수다.
 std::string_view Text(std::span<const std::uint8_t> bytes) { const auto end=std::find(bytes.begin(),bytes.end(),std::uint8_t{});if (end==bytes.end()) throw std::out_of_range("구름 현재 C문자열 물리 범위");return {reinterpret_cast<const char*>(bytes.data()),static_cast<std::size_t>(end-bytes.begin())}; } // 같은 NUL 입력을 복제하지 않고 빌린다.
 void Path(std::vector<std::uint8_t>& target,const std::string& value) { target.assign(value.begin(),value.end());target.push_back(0); } // PathSpec 반환의 수명을 동기 부모 끝까지 유지한다.
 
@@ -54,8 +57,11 @@ std::uint32_t ClientKencloudGlobals::LoadFile(const o::BaseFileSystem& files,o::
     hooks.release=[this](auto token) { Release(token); };return o::LoadKencloudFile(scratch,hooks); //512판정/잘못된 이미지 반납은 기존 Native 부모가 수행한다.
 }
 o::KencloudHooks ClientKencloudGlobals::Devices(const o::BaseFileSystem& files,o::ConfigInterface& config) { o::KencloudHooks hooks;hooks.loadFile=[&] { return LoadFile(files,config); };hooks.allocate=[this](auto bytes) { return Allocate(bytes); };hooks.memory=[this](auto address) { return Memory(address); };return hooks; } // 같은 동기 호출보다 오래 빌리지 않는다.
-void ClientKencloudGlobals::Build(const o::BaseFileSystem& files,o::ConfigInterface& config,o::GameRandom& random) { o::BuildKencloud(Globals(),random,Devices(files,config)); } // 실제 같은 GameRandom을 직접 소비한다.
-void ClientKencloudGlobals::Step() { o::KencloudHooks hooks;hooks.memory=[this](auto address) { return Memory(address); };o::StepKencloud(Globals(),hooks); } // 행 이동은 별도 난수를 만들지 않는다.
+void ClientKencloudGlobals::Build(const o::BaseFileSystem& files,o::ConfigInterface& config,o::GameRandom& random) { const bool created=!state_[515];o::BuildKencloud(Globals(),random,Devices(files,config));if (created) { origin_.resize(kCells);std::iota(origin_.begin(),origin_.end(),0); } } // 실제 같은 GameRandom을 직접 소비한다.
+void ClientKencloudGlobals::Step() { o::KencloudHooks hooks;hooks.memory=[this](auto address) { return Memory(address); };
+    if (!origin_.empty()) origin_.back()=origin_.front(); // 원문은 행을 밀기 전에 첫 칸을 마지막 칸에 복사한다.
+    hooks.afterMove=[this,cache=state_[515]](auto destination,auto source,auto length) { const auto to=std::int64_t(destination)-cache,from=std::int64_t(source)-cache;if (to>=0 && from>=0 && to+length<=std::int64_t(origin_.size()) && from+length<=std::int64_t(origin_.size())) std::memmove(origin_.data()+to,origin_.data()+from,std::size_t(length)*sizeof(std::int32_t)); }; // 구름과 같은 이동을 위치 표에 적용한다. (CP1594)
+    o::StepKencloud(Globals(),hooks); } // 행 이동은 별도 난수를 만들지 않는다.
 o::KencloudRenderGlobals ClientKencloudGlobals::RenderGlobals() { return {state_,options_[1]}; } // 기존 생성/팔레트와 정확히 같은 물리를 빌린다.
 void ClientKencloudGlobals::Update(const o::BaseFileSystem& files,o::ConfigInterface& config,o::GameRandom& random) { o::KencloudRenderHooks hooks;hooks.build=[&] { Build(files,config,random); };hooks.step=[this] { Step(); };o::UpdateKencloud(RenderGlobals(),hooks); } // 원문 부모의 실제 선택에만 파일/난수를 소비한다.
 void ClientKencloudGlobals::MarkDirty() { o::MarkKencloudDirty(state_); } // 기존 palette/Renderer가 빌린 같은 flags다.
@@ -65,7 +71,9 @@ void ClientKencloudGlobals::Draw(Screen& screen,const std::array<std::uint32_t,6
     o::KencloudRenderHooks hooks;hooks.build=[&] { Build(files,config,random); };hooks.clip=[&] { const auto clip=screen.Clip();return std::array<std::uint32_t,4>{std::uint32_t(clip.left),std::uint32_t(clip.top),std::uint32_t(clip.right),std::uint32_t(clip.bottom)}; }; // 실제 현재 Screen의 같은 네 값이다.
     hooks.setClip=[&](const auto& clip) { screen.SetClip(std::bit_cast<std::int32_t>(clip[0]),std::bit_cast<std::int32_t>(clip[1]),std::bit_cast<std::int32_t>(clip[2]),std::bit_cast<std::int32_t>(clip[3])); };
     hooks.lock=[&](bool special) { if (special) throw std::logic_error("구름 parallax DirectDraw 004a15d0 장치 미복원");screen.Lock(); };hooks.unlock=[&](bool special) { if (special) throw std::logic_error("구름 parallax DirectDraw 004a1650 장치 미복원");screen.Unlock(); }; // 두 장치를 같은 GDI 잠금으로 속이지 않는다.
-    hooks.blit=[&](const auto& args) { const auto signedValue=[](auto value) { return std::bit_cast<std::int32_t>(value); };screen.BlitBuffer(signedValue(args[0]),signedValue(args[1]),Memory(args[2]),signedValue(args[3]),{signedValue(args[4]),signedValue(args[5]),signedValue(args[6]),signedValue(args[7])}); }; // 현재 cache의 같은 생존 BYTE를 복사본 없이 읽는다.
+    hooks.blit=[&](const auto& args) { const auto signedValue=[](auto value) { return std::bit_cast<std::int32_t>(value); };const ScreenRect source{signedValue(args[4]),signedValue(args[5]),signedValue(args[6]),signedValue(args[7])};screen.BlitBuffer(signedValue(args[0]),signedValue(args[1]),Memory(args[2]),signedValue(args[3]),source);
+        if (!screen.EnhancedEnabled() || origin_.empty() || filePath_.size()<2) return; // 「향상된 에셋 사용」이면 파일에서 읽은 구름의 두 배 그림을 함께 표시한다. (CP1594)
+        if (const auto cells=screen.Enhanced().Assets()->Cells(Text(filePath_),kCells);!cells.empty()) screen.EnhanceBlit(signedValue(args[0]),signedValue(args[1]),cells,origin_,signedValue(args[3]),source); }; // 현재 cache의 같은 생존 BYTE를 복사본 없이 읽는다.
     o::DrawKencloud(RenderGlobals(),area,hooks,alternate); // clip/잠금/dirty의 부분 효과와 정상 복구는 원문 부모가 소유한다.
 }
 void ClientKencloudGlobals::Transition(const std::span<const std::uint8_t>& name,const o::BaseFileSystem& files,o::ConfigInterface& config,o::GameRandom& random,o::FortPaletteTransitionHooks devices) {

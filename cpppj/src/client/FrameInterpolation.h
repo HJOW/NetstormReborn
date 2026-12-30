@@ -23,9 +23,14 @@ public:
     // 표시 전용 BGRA의 중간/현재 그림이다. 다음 Push/Reset까지 유효하며 외부 쓰기는 허용하지 않는다.
     std::span<const std::uint32_t> Midpoint() const;
     std::span<const std::uint32_t> Current() const;
+    // 마지막 Push가 찾은 논리 이동을 scale배(짝수) 그림에 적용해 같은 시각의 중간 그림을 만든다. 두 입력은 Push한 두 시각의 scale배 BGRA다. (2026-12-30 CP1594: 향상된 에셋의 두 배 출력용)
+    void ScaledMidpoint(std::span<const std::uint32_t> previous,std::span<const std::uint32_t> current,int scale,std::vector<std::uint32_t>& output) const;
     // 서로 다른 두 유효 입력을 이용해 보간할 수 있는지 확인한다. 정지 그림도 유효한 연속 입력이다.
     bool HasHistory() const;
 private:
+    struct BlockFlow { int forwardX{},forwardY{},backwardX{},backwardY{};bool still{}; }; // 격자 하나의 양방향 이동과 정지 여부다.
+    enum class Method { Copy,Average,Flow }; // 중간 그림을 만든 방법이다: 현재 그림 그대로, 같은 위치 평균, 격자 이동.
+    Method method_{Method::Copy};std::vector<BlockFlow> flows_; // 마지막 Push의 방법과 격자별 이동이다.
     int width_{},height_{}; // 이력 그림의 논리 가로/세로 크기다.
     bool history_{}; // 같은 크기의 이전 입력이 존재하는지 나타낸다.
     std::vector<std::uint32_t> previous_,current_,midpoint_; // 원본 두 시각과 표시 전용 중간 BGRA를 각각 소유한다.

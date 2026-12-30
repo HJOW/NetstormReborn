@@ -440,3 +440,5 @@ target_sources(netstorm PRIVATE BridgeRecoveryDiagnostics.h BridgeRecoveryDiagno
 
 # 메뉴 타이틀의 고해상도 RGB를 기존 UI 가림/출력에 연결한다.
 target_sources(netstorm PRIVATE MenuTitleColor.h MenuTitleColor.cpp)
+# 18차 「향상된 에셋 사용」의 묶음 읽기와 두 배 표시층이다. (2026-12-30 CP1594)
+target_sources(netstorm PRIVATE EnhancedAssets.h EnhancedAssets.cpp EnhancedLayer.h EnhancedLayer.cpp)

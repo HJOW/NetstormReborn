@@ -1,5 +1,6 @@
 // 원본 004a4410 ↔ CD 004266c0, 004a4260 ↔ CD 004264e0. 18개 이미지와 원본 핫스팟을 유지한다.
 #include "client/Cursor.h"
+#include "client/EnhancedAssets.h"
 #include <cstring>
 #include <stdexcept>
 #define WIN32_LEAN_AND_MEAN
@@ -11,6 +12,8 @@ namespace {
 // 원본은 소프트웨어 커서를 32×32 DIB에서 배경 103 위에 그린다.
 constexpr int kCursorSide = 32;
 constexpr std::uint8_t kCursorBackground = 103;
+// 커서 그룹(kCursorResources)마다 하나씩 든 그림(RT_CURSOR) 번호다. 두 배 커서 묶음이 이 번호를 쓴다.
+constexpr std::array<std::uint16_t, 19> kCursorImages{0, 8, 6, 7, 4, 3, 5, 9, 10, 14, 11, 13, 12, 15, 16, 17, 18, 19, 20};
 // 실패 경로에서도 임시 DIB·DC·아이콘 정보를 정리한다.
 struct CursorGdi {
     // dc: GDI 출력에 사용하는 장치 컨텍스트.
@@ -71,6 +74,7 @@ void Cursor::BuildSoftware(std::span<const ScreenColor> palette) {
         image.indices.assign(pixels, pixels + kCursorSide * kCursorSide); image.opacity.resize(image.indices.size());
         // 원본 VFX 캡처가 배경과 같은 색만 투명하게 만든다.
         for (std::size_t p = 0; p < image.indices.size(); ++p) image.opacity[p] = image.indices[p] == pixels[0] ? 0 : 255;
+        image.shapeSource = kEnhancedCursorSource; image.shapeFrame = kCursorImages[i]; // 「향상된 에셋 사용」의 두 배 커서를 찾을 번호다. (2026-12-30 CP1594)
         hotspots_[i] = {static_cast<int>(gdi.icon.xHotspot), static_cast<int>(gdi.icon.yHotspot)};
         images_[i] = std::move(image);
     }

@@ -78,6 +78,7 @@ ScreenPoint InitialWindowPosition(int initWindowPos, int desktopWidth, int deskt
 
 // Win32 핸들(HWND·HDC·HMENU 등)을 헤더에서 <windows.h> 없이 넘기기 위한 형식.
 using NativeHandle = void*;
+class EnhancedAssets;class EnhancedLayer;class EnhancedPicture;class EnhancedResample; // 18차 「향상된 에셋 사용」의 묶음·두 배 표시층·그림·축소기다(client/EnhancedLayer.h).
 class MenuTitleLayer; // 메뉴 RGB와 UI 가림의 표시 전용 소유자다.
 class GpuPresenter; // 7차: 안티앨리어싱/FSR 1.0 후처리용 Direct3D 11 출력기다(client/GpuPresenter.h).
 struct IndexedImage; // 표시 전용 커서 그림은 원본 논리 화면과 분리하여 빌린다.
@@ -145,6 +146,14 @@ public:
     bool SetPostProcess(bool fsr, bool antiAliasing, std::string* error = nullptr);
     void SetPresentSize(int width, int height); // 7차: 창 클라이언트 영역(표시)의 목표 크기다. FSR 해상도에서만 논리 크기와 다르며 0이면 논리 크기를 쓴다. SetMode보다 먼저 호출한다.
     bool PostProcessActive() const; // GPU 후처리 출력기가 켜져 있는지다.
+    // 18차 「향상된 에셋 사용」: 두 배 표시층에 묶음을 켜거나 nullptr로 끈다. 논리 화면은 바뀌지 않으며 다음 그리기부터 두 배 그림이 채워지므로 호출자가 전체를 다시 그리게 한다. (2026-12-30 CP1594)
+    void UseEnhancedAssets(std::shared_ptr<EnhancedAssets> assets);
+    EnhancedLayer& Enhanced(); // 두 배 표시층이다. UseEnhancedAssets로 켠 뒤에만 부른다.
+    bool EnhancedEnabled() const; // 두 배 표시층이 켜져 있는지다.
+    bool EnhancedOutput() const; // 켜져 있고 실제 출력이 논리 화면보다 커서 두 배 그림으로 표시하는지다.
+    void EnhancePicture(EnhancedPicture& picture,int left,int top,int width,int height,ScreenRect drawn); // 잠금 안에서 방금 복사한 RGB 그림의 두 배 그림을 표시한다. width·height는 논리 크기, drawn은 복사한 영역이다.
+    void EnhanceBlit(int x,int y,std::span<const std::uint32_t> cells,std::span<const std::int32_t> origin,int sourcePitch,ScreenRect sourceRect); // BlitBuffer로 방금 복사한 구름의 두 배 그림을 표시한다. 인자는 같은 복사의 값이다.
+    std::string EnhancedTiming() const; // 두 배 출력의 합성 횟수와 중앙값·95백분위 시간이다. 쓴 적이 없으면 빈 문자열이다.
     MenuTitleLayer& TitleLayer(); // 현재 화면과 수명이 같은 RGB 계층이다.
     std::vector<std::uint32_t> ColorFrame() const; // 논리 팔레트와 RGB 타이틀을 합친 BGRA를 캡처/출력에 공용으로 쓴다.
     bool ReadPresented(std::vector<std::uint8_t>& bgra, int& width, int& height) const; // 마지막으로 GPU가 표시한 클라이언트 영역 전체(BGRA)다. 후처리가 꺼져 있으면 거짓이다.
@@ -223,6 +232,9 @@ private:
     struct FrameOutputState; // 전체 화면 보간과 표시 통계의 소유자는 이 Screen이다.
     std::unique_ptr<FrameOutputState> frameOutput_; // 기본 모드에는 만들지 않는 표시 전용 이력이다.
     void PresentColorFrame(std::span<const std::uint32_t> pixels); // BGRA 보간을 같은 GDI/GPU 출력 비율로 표시한다.
+    void PresentColors(std::span<const std::uint32_t> pixels,int sourceWidth,int sourceHeight,bool fsr); // 논리 화면과 크기가 다른 BGRA도 같은 출력 사각형에 표시한다. fsr은 확대·선명도 보정을 거칠지다.
+    void ComposeEnhanced(); // 현재 논리 화면과 두 배 층을 합친다.
+    void PresentEnhanced(std::span<const std::uint32_t> pixels); // 합친 두 배 그림을 출력 크기에 맞춰 표시한다.
     void ApplyHardwareCursorVisibility(); // 논리 숨김 깊이와 향상 표시 커서에 맞춰 OS 표시 횟수만 조정한다.
     void ApplySavedPalette(o::OriginalEdition edition,std::uint32_t clear); // 값형/실제파일 입구가 같은 clear·Apply·색 표 후단을 공유한다.
     void WaitPaletteVerticalBlank(); //004a1fb0의GDI자연반환과미복원DirectDraw경계를구별한다.
@@ -283,6 +295,10 @@ private:
     bool windowedSaved_{},active_{},cursorClipped_{}; // 저장된 창/활성 상태와 이 Screen이 소유한 커서 제한이다.
     bool PresentThroughGpu(); // 7차: 현재 완성 프레임을 GPU 후처리 출력기로 표시한다. 실패하면 출력기를 끄고 거짓이다.
     std::unique_ptr<MenuTitleLayer> titleLayer_; // 원본 DIB를 변경하지 않는 선택적 RGB 계층이다.
+    std::unique_ptr<EnhancedLayer> enhancedLayer_;EnhancedLayer* outerEnhanced_{}; // 18차 두 배 표시층과, 잠그기 전의 바깥 활성 층이다. 처음 켤 때 만든다.
+    std::unique_ptr<EnhancedResample> enhancedResample_; // 1920×1080처럼 두 배보다 작은 출력의 축소기다.
+    std::vector<std::uint32_t> enhancedColors_,enhancedPrevious_,enhancedMidpoint_; // 두 배 크기의 현재·이전·중간 BGRA다.
+    std::vector<float> enhancedMilliseconds_; // 두 배 출력마다 합성에 걸린 시간이다.
     std::unique_ptr<GpuPresenter> gpu_; // 7차: 후처리 출력기이며 꺼져 있으면 비어 있다(기본).
     int presentWidth_{}, presentHeight_{}; // 7차: 창 클라이언트 영역의 목표 크기이며 0이면 논리 크기다.
     bool gpuFsr_{}, gpuAntiAliasing_{}; // 7차: 현재 켠 후처리 종류다.

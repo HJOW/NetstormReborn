@@ -17,4 +17,10 @@ std::vector<std::uint8_t> EncodePngIndexed(std::uint32_t width, std::uint32_t he
                                            std::span<const std::uint8_t> pixels, std::span<const std::uint8_t, 768> palette);
 // RGBA(행 간격 없음) 이미지를 24비트+알파 PNG로 만든다. 실제 창 출력 캡처 등 팔레트가 없는 이미지용이다.
 std::vector<std::uint8_t> EncodePngRgba(std::uint32_t width, std::uint32_t height, std::span<const std::uint8_t> rgba);
+// zlib 스트림을 푼다. 결과가 limit보다 커지거나 스트림이 손상되면 runtime_error다. (2026-12-30 CP1594: 향상된 에셋의 PNG를 읽으려고 추가했다)
+std::vector<std::uint8_t> ZlibDecompress(std::span<const std::uint8_t> data, std::size_t limit);
+// 해독한 그림이다. 색은 R이 최하위 바이트인 RGBA다.
+struct PngPixels { std::uint32_t width{}, height{}; std::vector<std::uint32_t> colors; };
+// 8비트 RGB·RGBA 비인터레이스 PNG를 읽는다. RGB는 불투명으로 본다. 다른 형식이나 손상은 runtime_error다. (2026-12-30 CP1594)
+PngPixels DecodePngRgba(std::span<const std::uint8_t> png);
 }

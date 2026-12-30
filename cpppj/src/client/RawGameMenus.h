@@ -45,6 +45,7 @@ struct GameMenusHooks {
     std::function<std::array<std::uint32_t,2>()> presentSize; // 7차: 현재 표시(목표) 크기다. 있으면 호환/FSR 해상도의 체크를 논리 화면 크기 대신 이 값으로 한다.
     bool resetAllOption{}; // 15차: 메인 메뉴 Options에서만 확인 창을 여는 마지막 Reset All 행을 추가한다. 기본 false는 원문 메뉴를 보존한다.
     std::string modsOptionLabel; // 허용된 실제 Client에만 모드 관리 행을 추가한다. 빈 기본값은 원문 검사를 보존한다.
+    bool enhancedAssetsOption{}; // 18차: 향상된 에셋 묶음이 있으면 Options에 「향상된 에셋 사용」 토글을 추가한다. 기본 false는 원문 메뉴를 보존한다. (2026-12-30 CP1594)
     bool postProcessOptions{}; // 후처리 장치가 있으면 Options에 Anti-Aliasing 토글을 추가한다. FSR은 해상도에서 자동 결정한다.
     std::span<const std::array<std::uint32_t,2>> compatibilityResolutions; // Windows10/11 호환 Client만 원문 세 행 뒤에 추가한다. 기본 빈 목록은 원문 동작/조회 순서를 유지한다.
 };

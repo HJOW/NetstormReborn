@@ -26,7 +26,7 @@ bool FinalCampaignEnding::Input(const InputEvent& event) {
 }
 IndexedImage FinalCampaignEnding::Fit(int width,int height) const {
     if (!active_ || !image_ || width<1 || height<1) throw std::logic_error("최종 엔딩 표시 수명/화면 크기 오류");
-    IndexedImage result;result.width=width;result.height=height;result.indices.resize(std::size_t(width)*height);result.opacity.assign(result.indices.size(),255);
+    IndexedImage result;result.width=width;result.height=height;result.indices.resize(std::size_t(width)*height);result.opacity.assign(result.indices.size(),255);result.picture=image_->picture; // 늘린 그림도 두 배 그림을 찾을 경로를 잇는다.
     for (int y=0;y<height;++y) { // 원본의 모든 행을 화면 높이에 맞추며 마지막 행도 포함한다.
         const auto sourceY=std::size_t(y)*image_->height/height;
         for (int x=0;x<width;++x) result.indices[std::size_t(y)*width+x]=image_->indices[sourceY*image_->width+std::size_t(x)*image_->width/width]; // 가로도 독립 최근접으로 전체 화면을 채운다.

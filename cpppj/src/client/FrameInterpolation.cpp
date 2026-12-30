@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <array>
 #include <cstdlib>
+#include <execution>
+#include <numeric>
 #include <stdexcept>
 #if defined(_M_X64) || defined(__SSE2__)
 #include <emmintrin.h> // x64의 기본 SIMD로 같은 RGB 절대차를 묶어서 계산한다.
@@ -82,10 +84,10 @@ Flow GlobalFlow(std::span<const std::uint32_t> source,std::span<const std::uint3
         return sum;
     };
     Flow best{};auto minimum=cost(best,~0U);if (!minimum) return best;
-    const auto candidate=[&](Flow flow) { const auto value=cost(flow,minimum);if (value<minimum) { minimum=value;best=flow; } }; // 같은 비용에서는 기존 짧은 이동을 유지한다.
+    const auto candidate=[&](Flow flow) { const auto value=cost(flow,minimum);if (value<minimum) { minimum=value;best.x=flow.x;best.y=flow.y; } }; // 같은 비용에서는 기존 짧은 이동을 유지한다. 구조체를 통째로 대입하면 MSVC 19.52가 /O1·/O2에서 아래 4픽셀 간격 탐색의 결과를 잃으므로 축마다 적는다. (2026-12-30 CP1594)
     for (int y=-4;y<=4;++y) for (int x=-4;x<=4;++x) candidate({x,y}); // 작은 프레임 이동은 정확한1픽셀 단위로 탐색한다.
     if (!minimum) return best;
-    for (int y=-32;y<=32;y+=4) for (int x=-32;x<=32;x+=4) candidate({x,y}); // 방향키32픽셀 이동을 포함한 큰 카메라 이동 후보다.
+    for (int y=-8;y<=8;++y) for (int x=-8;x<=8;++x) candidate({x*4,y*4}); // 방향키32픽셀 이동을 포함한 큰 카메라 이동 후보다.
     const auto center=best;
     for (int y=-3;y<=3;++y) for (int x=-3;x<=3;++x) candidate({center.x+x,center.y+y}); // 큰 이동 주변을 같은 정수 픽셀로 다듬는다.
     return best;
@@ -129,16 +131,20 @@ void FrameInterpolation::Push(std::span<const std::uint8_t> pixels,int pitch,int
             indices_[static_cast<std::size_t>(targetY)*width+targetX]=overlay.indices[at]; // 커서가 움직인 경우도 정지 팔레트 효과로 오인하지 않는다.
         }
     }
+    method_=Method::Copy; // 아래에서 다른 방법을 쓰면 바꾼다.
     if (!same) { midpoint_=current_;return; }
     if (previous_==current_) { midpoint_=current_;return; } // 정지 화면은 색·윤곽을 재탐색하지 않고 정확한 원본을 유지한다.
     if (previousIndices_==indices_) {
+        method_=Method::Average;
         for (std::size_t index=0;index<count;++index) midpoint_[index]=Average(previous_[index],current_[index]); // 인덱스 그림이 같으면 실제 팔레트 효과만 보간하며 가짜 이동을 만들지 않는다.
         return;
     }
+    method_=Method::Flow;flows_.clear(); // 격자를 도는 순서대로 이동을 남긴다.
     const auto global=GlobalFlow(previous_,current_,width,height); // 화면 전체의 이동은 후보일 뿐이며 각 실제 블록이 정확히 일치할 때만 사용한다.
     for (int top=0;top<height;top+=kBlock) { // 격자마다 원본 두 그림의 이동을 각각 추정한다.
         for (int left=0;left<width;left+=kBlock) { // 각 행의8픽셀 블록을 실제 크기까지만 방문한다.
             if (Cost(previous_,current_,width,height,left+kBlock/2,top+kBlock/2,{})==0) {
+                flows_.push_back({.still=true});
                 for (int y=top;y<std::min(top+kBlock,height);++y) std::copy_n(current_.begin()+static_cast<std::size_t>(y)*width+left,std::min(kBlock,width-left),midpoint_.begin()+static_cast<std::size_t>(y)*width+left); // 정지 조각은 반 픽셀 표본을 계산하지 않는다.
                 continue;
             }
@@ -148,6 +154,7 @@ void FrameInterpolation::Push(std::span<const std::uint8_t> pixels,int pitch,int
             auto backward=previousUniform && currentUniform ? Flow{}:Cost(current_,previous_,width,height,left+kBlock/2,top+kBlock/2,reverse)==0 ? reverse:FindFlow(current_,previous_,width,height,left+kBlock/2,top+kBlock/2); // 단색끼리는 방향 근거가 없고 실제 윤곽만 양방향 탐색한다.
             if (previousUniform && !currentUniform) forward={-backward.x,-backward.y}; // 새로 드러난 단색 배경의 임의 이동 대신 실제 현재 윤곽을 따른다.
             else if (!previousUniform && currentUniform) backward={-forward.x,-forward.y}; // 반대 방향의 가려짐도 같은 기준으로 처리한다.
+            flows_.push_back({forward.x,forward.y,backward.x,backward.y,false});
             const int right=std::min(left+kBlock,width),bottom=std::min(top+kBlock,height); // 부분 블록의 실제 끝 좌표다.
             if (((forward.x|forward.y|backward.x|backward.y)&1)==0 && left-forward.x/2>=0 && left-backward.x/2>=0 && right-forward.x/2<=width && right-backward.x/2<=width && top-forward.y/2>=0 && top-backward.y/2>=0 && bottom-forward.y/2<=height && bottom-backward.y/2<=height) {
                 for (int y=top;y<bottom;++y) { // 정수 중간 위치는 두 연속 행을 직접 읽으며 같은 색 평균을 낸다.
@@ -165,6 +172,27 @@ void FrameInterpolation::Push(std::span<const std::uint8_t> pixels,int pitch,int
             }
         }
     }
+}
+void FrameInterpolation::ScaledMidpoint(std::span<const std::uint32_t> previous,std::span<const std::uint32_t> current,int scale,std::vector<std::uint32_t>& output) const {
+    const int width=width_*scale,height=height_*scale;const auto count=static_cast<std::size_t>(width)*height;
+    if (scale<2 || scale%2 || !count || current.size()!=count || (method_!=Method::Copy && previous.size()!=count)) throw std::invalid_argument("향상 중간 그림의 크기 오류");
+    output.resize(count);if (method_==Method::Copy) { std::copy(current.begin(),current.end(),output.begin());return; }
+    const int block=kBlock*scale,half=scale/2;const auto columns=static_cast<std::size_t>((width_+kBlock-1)/kBlock);
+    std::vector<int> rows(static_cast<std::size_t>((height_+kBlock-1)/kBlock));std::iota(rows.begin(),rows.end(),0);
+    std::for_each(std::execution::par,rows.begin(),rows.end(),[&](int row) { // 격자 행마다 자기 출력 행만 쓴다.
+        const int top=row*block,bottom=std::min(top+block,height);
+        if (method_==Method::Average) { for (auto at=static_cast<std::size_t>(top)*width;at<static_cast<std::size_t>(bottom)*width;++at) output[at]=Average(previous[at],current[at]);return; } // 팔레트만 바뀐 그림이다.
+        for (std::size_t column=0;column<columns;++column) { // 한 행의 격자를 왼쪽부터 처리한다.
+            const int left=static_cast<int>(column)*block,length=std::min(block,width-left);const auto& flow=flows_[static_cast<std::size_t>(row)*columns+column];
+            const int fx=flow.forwardX*half,fy=flow.forwardY*half,bx=flow.backwardX*half,by=flow.backwardY*half; // 논리 이동의 절반은 짝수 배 그림에서 정수 칸이므로 반 픽셀 표본이 필요 없다.
+            const bool inside=left-fx>=0 && left-bx>=0 && left+length-fx<=width && left+length-bx<=width && top-fy>=0 && top-by>=0 && bottom-fy<=height && bottom-by<=height;
+            for (int y=top;y<bottom;++y) { // 격자의 각 행을 채운다.
+                const auto target=static_cast<std::size_t>(y)*width+left;if (flow.still) { std::copy_n(current.begin()+target,length,output.begin()+target);continue; }
+                if (inside) { const auto* first=previous.data()+static_cast<std::size_t>(y-fy)*width+left-fx;const auto* second=current.data()+static_cast<std::size_t>(y-by)*width+left-bx;for (int x=0;x<length;++x) output[target+x]=Average(first[x],second[x]); } // 화면 안이면 두 행을 바로 읽는다.
+                else for (int x=0;x<length;++x) output[target+x]=Average(Pixel(previous,width,height,left+x-fx,y-fy),Pixel(current,width,height,left+x-bx,y-by)); // 화면 밖은 가장자리 색을 쓴다.
+            }
+        }
+    });
 }
 int FrameInterpolation::Width() const { return width_; } // 같은 입력 그림의 가로 크기다.
 int FrameInterpolation::Height() const { return height_; } // 같은 입력 그림의 세로 크기다.

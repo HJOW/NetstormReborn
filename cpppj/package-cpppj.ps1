@@ -460,6 +460,7 @@ function New-ReadmeText {
         '  examples\modding\    설치 예제와 한국어/영어 실행 안내',
         ('  fonts\              한국어 글꼴({0})과 라이선스' -f $KoreanFontSettings.family),
         '  lang\               한국어·일본어 번역표와 언어별 공식 본문43개. Options > Language에서 언어를 고릅니다.',
+        '  enhanced\           옵션의 「향상된 에셋 사용」을 켰을 때 쓰는 두 배 크기 그림과 출처 고지',
         '  game\               게임 데이터 (원본 Netstorm 10.78)',
         '    netstorm.tarc, d\, sound\, music\, MOVIE\ (영상 원천이 있을 때)',
         '    Admin.server, Update.server, Guild.server  로컬 서버 명령 페이지',
@@ -474,6 +475,10 @@ function New-ReadmeText {
         'FSR 1.0 출력기를 사용할 수 있으면 너비1920, 2560, 3840의 같은 화면비 해상도도 선택할 수 있습니다.',
         '이 해상도에서는 같은 화면비의 너비1280 화면을 확대하며 FSR이 자동으로 켜지고, 너비1280 이하로 돌아가면 꺼집니다(예: 1280x720 -> 1920x1080 / 2560x1440 / 3840x2160).',
         '장치를 쓸 수 없거나 환경변수 NETSTORM_NO_GPU=1이면 이 항목들은 숨겨지고 기존 출력이 유지됩니다.',
+        '',
+        '[향상된 에셋]',
+        '옵션의 「향상된 에셋 사용」을 켜면 너비 1920 이상의 화면이나 전체화면에서 유닛·건물·지형·효과·안내 그림을 두 배 크기 그림으로 표시합니다. 기본은 꺼짐이며 바로 적용됩니다.',
+        '게임 진행과 저장은 바뀌지 않습니다. enhanced 폴더가 없거나 손상되면 원본 그림을 씁니다.',
         '',
         '[출력 프레임]',
         '옵션의 프레임 출력에서 기본(기본값)과 향상을 고릅니다. 숫자 FPS 상한 선택은 제공하지 않습니다.',
@@ -509,6 +514,7 @@ function New-ReadmeText {
         '   German, French and Spanish are also available under Options > Language. Each includes a UTF-8 translation table and all 43 official bodies in lang\. Original Latin bitmap glyphs are used; provenance.json records reused and machine-translated text.',
         '8. Anti-Aliasing is optional and off by default. AMD FidelityFX Super Resolution 1.0 (MIT, see third-party\fsr1\) is enabled automatically by the selected resolution. Native maximum sizes are 1280x720, 1280x800, 1280x960 and 1280x1024 for 16:9, 16:10, 4:3 and 5:4.',
         '   When the FSR output device is available, widths 1920, 2560 and 3840 also appear for each aspect ratio. They automatically enable FSR and upscale from width 1280 at the same aspect ratio (for example, 1280x720 -> 3840x2160).',
+        '   Options > Use Enhanced Assets (off by default) shows double-size artwork from enhanced\ at widths 1920 and above or in fullscreen. It never changes gameplay; if the folder is missing or damaged the original artwork is used.',
         '9. Frame Output offers Basic (default, original 10.78 timing) and Enhanced (interpolated intermediate frames). Numeric FPS selection is removed. Display performance depends on your hardware and refresh rate.',
         '10. Local TCP/IP multiplayer and the rebuilt LAN server R.exe are supported. Physical LAN and complete scenario playthroughs still require user verification. An existing participant ID can restore its saved battle; new IDs cannot join a battle in progress.',
         '11. QuickJS-ng runs optional API 0.1.0 mods in single-player and matching local TCP/IP battles. Game logic and the original input queue remain native; scripts have no file, network or OS access.',
@@ -1066,6 +1072,18 @@ try {
         $quickJsFile = Join-Path $quickJsSource $quickJsName
         if (-not (Test-Path -LiteralPath $quickJsFile -PathType Leaf)) { throw "QuickJS-ng 자료를 찾을 수 없습니다: ${quickJsFile}" }
         Add-FileItem -Items $items -Entry ($PackageRootName + '/third-party/quickjs-ng/' + $quickJsName) -Source $quickJsFile
+    }
+    # 18차 향상된 에셋: 게임은 game 폴더 옆의 enhanced\pack-2x 에서 두 배 그림 묶음을 찾는다. 목록에 적힌 파일이 하나라도 없거나 해시가 다르면 배포를 멈춘다. (2026-12-30 CP1594 신규)
+    $enhancedRoot = Join-Path $RepoRoot 'assets/enhanced'
+    $enhancedManifest = Join-Path $enhancedRoot 'pack-2x/manifest.json'
+    if (-not (Test-Path -LiteralPath $enhancedManifest -PathType Leaf)) { throw "향상된 에셋 묶음을 찾을 수 없습니다: ${enhancedManifest}" }
+    $enhancedOutputs = @((Get-Content -LiteralPath $enhancedManifest -Raw -Encoding UTF8 | ConvertFrom-Json).outputs)
+    Add-FileItem -Items $items -Entry ($PackageRootName + '/enhanced/NOTICE.txt') -Source (Join-Path $enhancedRoot 'NOTICE.txt')
+    Add-FileItem -Items $items -Entry ($PackageRootName + '/enhanced/pack-2x/manifest.json') -Source $enhancedManifest
+    foreach ($enhancedOutput in $enhancedOutputs) { # 셰이프·커서·GIF 파일을 목록 그대로 넣는다.
+        $enhancedFile = Join-Path (Join-Path $enhancedRoot 'pack-2x') $enhancedOutput.path
+        if (-not (Test-Path -LiteralPath $enhancedFile -PathType Leaf) -or (Get-PackageFileHash -FilePath $enhancedFile).Replace('-', '').ToLowerInvariant() -ne $enhancedOutput.sha256) { throw "향상된 에셋 파일이 없거나 목록과 다릅니다: ${enhancedFile}" }
+        Add-FileItem -Items $items -Entry ($PackageRootName + '/enhanced/pack-2x/' + $enhancedOutput.path) -Source $enhancedFile
     }
     Add-ModdingItems -Items $items # MOD 실행 자산/예제와 전체 라이선스는 기본 게임 데이터와 별개로 명시 수집한다.
     # 공통 JSON의 일반/굵은 한국어 글꼴과 라이선스를 exe 옆 fonts/에 넣는다. 글꼴 바이트는 exe에 내장하지 않는다.

@@ -150,6 +150,7 @@ public:
     void ChangeResolution(int width, int height);
     // 안티앨리어싱 설정과 실제 표시 해상도에 맞춰 GPU 후처리를 적용한다. FSR 저장값은 선택 해상도에 맞춰 자동 동기화한다.
     void ApplyPresentationOptions();
+    bool EnhancedAssetsAvailable() const; // 18차 「향상된 에셋 사용」을 고를 수 있는지다. 묶음이 있고 이번 실행에서 검사에 실패한 적이 없어야 한다. (2026-12-30 CP1594)
     // 7차: Direct3D 11 후처리 장치를 쓸 수 있는지다(처음 한 번만 확인한다). 환경변수 NETSTORM_NO_GPU=1이면 항상 거짓이다.
     bool PostProcessAvailable();
     int PresentWidth() const { return presentWidth_; }   // 7차: 창/표시 목표 폭이다. FSR 해상도가 아니면 논리 화면 폭과 같다.
@@ -430,6 +431,10 @@ private:
     std::uint32_t nativeStartupComplete_{},nativeExitGuard_{}; //0054dbb8/005c890c이며 최초 시작 성공과 종료 부모의 중복 방지 상태다.
     std::uint32_t screenModeInitialized_{}; //0054dbb4의 최초 BSS0이며 모드 장치의 첫 성공 뒤1을 유지한다. HWND 유무와 다르다.
     std::unique_ptr<Screen> screen_;
+    std::shared_ptr<EnhancedAssets> enhancedAssets_; // 18차: 켜져 있는 향상 묶음이다. 화면을 다시 만들어도 같은 묶음을 쓴다.
+    bool enhancedWanted_{},enhancedFailed_{}; // 마지막으로 적용한 설정과, 묶음 검사에 실패했는지다.
+    std::filesystem::path EnhancedAssetsDirectory() const; // 게임 자료 폴더 옆의 묶음 폴더다.
+    void ApplyEnhancedAssets(); // options.cfg의 enhancedAssets가 바뀌었거나 화면을 새로 만들었으면 두 배 표시층을 켜거나 끄고 전체를 다시 그리게 한다.
     // assets_: 타입·셰이프·팔레트 자산 또는 해당 자산의 처리 경계.
     std::unique_ptr<GameAssets> assets_;
     std::shared_ptr<RawSurfaceStorage> surfaceStorage_; // 자산 뒤·UI/Session 앞에 확보해 모든 물리 참조보다 오래 유지한다.

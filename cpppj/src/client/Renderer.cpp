@@ -1,5 +1,6 @@
 // 원본 00497580·00497900·00499fe0. 외부 목록 수집/구름/카메라 복사는 원본 Squid·지형 복원 뒤 확장한다.
 #include "client/Renderer.h"
+#include "client/EnhancedLayer.h" // 「향상된 에셋 사용」의 두 배 표시층이다.
 #include "client/MenuTitleColor.h" // 실제 커서/그림의 불투명 픽셀과 dirty 영역을 RGB 가림에도 적용한다.
 #include "client/DrawSort.h"
 #include "client/GumpTextDraw.h"
@@ -79,6 +80,7 @@ void DrawIndexedImage(std::span<std::uint8_t> pixels, int pitch, int height, con
         throw std::invalid_argument("Invalid renderer image");
     if (shadow && !colors) throw std::invalid_argument("Shadow requires destination color map");
     clip = ClipScreenRect(clip, {0, 0, pitch, height});
+    if (auto* enhanced=EnhancedLayer::ActiveFor(pixels)) enhanced->DrawImage(pixels,image,left,top,clip,colors,shadow); // 「향상된 에셋 사용」의 두 배 층은 논리 픽셀을 쓰기 직전에 그린다. (CP1594)
     const auto titleMask=MenuTitleMask(pixels); // 같은 DIB에서만 선택적 색 가림을 갱신한다.
     // 클리핑된 실제 행만 순회한다.
     for (int y = std::max(top, clip.top); static_cast<std::int64_t>(y) < std::min<std::int64_t>(static_cast<std::int64_t>(top) + static_cast<std::int64_t>(image.height), clip.bottom); ++y) {
@@ -253,6 +255,7 @@ std::span<const ScreenRect> Renderer::Draw(std::span<std::uint8_t> pixels, int p
     for (std::size_t i = 0; i < painted_.size(); ++i) {
         const auto clip = painted_[i];
         if (auto* title=ActiveMenuTitle();title && title->Matches(pixels) && !(paintFlags_[i]&kOpaque)) title->Clear(clip); // 배경을 다시 그릴 영역의 이전 RGB만 버린다.
+        auto* enhanced=EnhancedLayer::ActiveFor(pixels);if (enhanced && !(paintFlags_[i]&kOpaque)) enhanced->Forget(clip); // 배경부터 다시 그릴 영역은 두 배 층의 이전 그림도 버린다. (CP1594)
         if (world && (!world->collect || !world->background)) throw std::logic_error("Native Renderer의 현재 지형/배경 장치 누락");
         const auto covered=world ? world->collect(clip,paintFlags_[i]) : 0U; //실제 지형 수집 뒤 커서 kind4 미리보기를 수집한다. 별도487f10 건설 표시와 구별한다.
         if (!world) {
@@ -261,7 +264,11 @@ std::span<const ScreenRect> Renderer::Draw(std::span<std::uint8_t> pixels, int p
                 const auto row=static_cast<std::size_t>(y)*static_cast<std::size_t>(pitch);
                 std::fill(pixels.begin()+row+clip.left,pixels.begin()+row+clip.right,background);
             }
-            if (background_) DrawIndexedImage(pixels,pitch,height_,*background_,0,0,clip);
+            if (enhanced && (paintFlags_[i]&kOpaque)==0) enhanced->Cover(clip); // 단색 바탕은 논리 색을 그대로 쓴다.
+            if (background_) { // 최종 엔딩처럼 GIF에서 온 배경이면 두 배 그림도 표시한다. (CP1594)
+                DrawIndexedImage(pixels,pitch,height_,*background_,0,0,clip);
+                if (enhanced && !background_->picture.empty()) if (auto* picture=enhanced->Assets()->Picture(background_->picture)) enhanced->DrawPicture(pixels,*picture,0,0,static_cast<int>(background_->width),static_cast<int>(background_->height),clip);
+            }
         }
         auto combined=extraCollection_ ? sourceSprites_ : sprites_; // 정적 월드와 dirty별 미리보기를 같은 원본 작업 순서로 병합한다.
         if (extraCollection_ && (!world || !world->submit)) {

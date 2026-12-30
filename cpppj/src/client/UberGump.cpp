@@ -73,6 +73,7 @@
 #include "client/NativeMetaParticipantName.h" //RefreshPlayers도기존CS길드/기술이름서식과지정표시장치를사용한다.
 #include "o/RawPlayerNotification.h" //이름표의기술합계는같은현재TYPE의비트/level을조회한다.
 #include "client/RawGameMenus.h"
+#include "client/EnhancedAssets.h" // 18차 「향상된 에셋 사용」의 설정 키와 문구다.
 #include "client/ScreenResolutions.h" // 메인/ESC가 같은 원본 확인 흐름과 호환 화면비 선택을 사용한다.
 #include "client/GameMenuCommands.h"
 #include "client/AiDebugCommandInput.h" //일반진단두명령은현재Player/장기DWORD를사용한다.
@@ -370,6 +371,7 @@ std::vector<GameMenuLanguage> LongPressTimeChoices(o::ConfigInterface& config) {
 void UberGump::ConnectPostProcessMenu(GameMenusHooks& hooks) {
     if (modding::ModManagementAllowed(client_)) hooks.modsOptionLabel=FontBytes(modding::ModManagementLabel(static_cast<std::uint32_t>(client_.LanguageNumber()))); // 원문 번역 훅이 읽는 글꼴 바이트로 전달하며 GPU 유무와 무관하다.
     hooks.presentSize=[this] { return std::array<std::uint32_t,2>{static_cast<std::uint32_t>(client_.PresentWidth()),static_cast<std::uint32_t>(client_.PresentHeight())}; };
+    hooks.enhancedAssetsOption=client_.EnhancedAssetsAvailable(); // 18차: 묶음이 있을 때만 「향상된 에셋 사용」을 보인다. GPU 유무와 무관하다.
     if (!client_.PostProcessAvailable()) return;
     hooks.fsrResolutions=kFsrScreenResolutionChoices;
     hooks.postProcessOptions=true;
@@ -1575,6 +1577,7 @@ void UberGump::OpenMenu(std::string name) {
         add("Auto-Demo", "Toggle", "autoDemo", config.GetInt("autoDemo") != 0);
         add("Tell Tips at Startup", "Toggle", "tellTips", config.GetInt("tellTips") != 0);
         if (client_.PostProcessAvailable()) add("Anti-Aliasing", "Toggle", "antiAliasing", config.GetInt("antiAliasing") != 0); // FSR은 해상도에서 자동 결정하므로 토글을 표시하지 않는다.
+        if (client_.EnhancedAssetsAvailable()) add(std::string(kEnhancedAssetsOptionLabel), "Toggle", std::string(kEnhancedAssetsConfigKey), config.GetInt(std::string(kEnhancedAssetsConfigKey)) != 0); // 18차 「향상된 에셋 사용」이다.
         add("Pass Server Diagnostic", "", "", false, false);
         if (modding::ModManagementAllowed(client_)) add(modding::ModManagementLabel(static_cast<std::uint32_t>(client_.LanguageNumber())),"Tell","Patch1101.Mods"); // 보조 Options도 같은 관리 화면을 연다.
         if (!world_) add("Reset All","Tell","Patch1101.ResetAll"); // 15차: CD/호스트 보조 메인의 Options에서도 마지막 행은 같은 확인 Tell을 사용한다.
