@@ -6,15 +6,15 @@
 
 | 구분 | 할 일 | 자세히 |
 | --- | --- | --- |
-| **다음 작업(2026-12-30 등록)** | **webpj:** 등록된 두 작업이 끝났다: `homepage.js` 2차 메뉴([E3073](docs/webpj-elecpj-homepage-submenu-3073-20261230.md)), 메인 메뉴·도움말의 웹 접근성([E3074](docs/webpj-menu-accessibility-3074-20261230.md)) — [0.26](#web-menu-a11y). 앞서 등록한 2026-12-30의 메인 메뉴 추가 요구(팁 삭제·"지식"·`homepage.js`)는 E3071·E3072에서 마쳤다. 남은 것은 사용자·장치 확인이다 | [0.25](#main-menu-additions)·[사용자 개입](#user-needed) |
-| 지금 이 PC에서 할 수 있는 일 | **위 작업 말고 자동으로 할 수 있는 새 작업은 없다.** 21차 새 캠페인 [WB-KYIS·EL-KYIS](#keep-your-island)는 E3058에서 마쳤다. [EL-SUB](#el-sub)는 E3047에서 완료했다. 실제 창 종료 지연은 재발할 때 원인을 판별한다(EL-5-01). Linux x64는 [E3041](docs/elecpj-linux-3041-20261228.md)에서 끝나 사람 확인만 남았다. 정기 회귀는 0.1절을 따른다 | [진행 순서](#next) |
+| **다음 작업(2026-12-30 등록)** | **[WB-KYIS-16·EL-KYIS-05 21차 추가 조정](#keep-your-island)**(구현 전. 네 판본 가운데 가장 먼저 한다). 그 앞에 등록된 webpj의 두 작업은 끝났다: `homepage.js` 2차 메뉴([E3073](docs/webpj-elecpj-homepage-submenu-3073-20261230.md)), 메인 메뉴·도움말의 웹 접근성([E3074](docs/webpj-menu-accessibility-3074-20261230.md)) — [0.26](#web-menu-a11y). 앞서 등록한 2026-12-30의 메인 메뉴 추가 요구(팁 삭제·"지식"·`homepage.js`)는 E3071·E3072에서 마쳤다. 남은 것은 사용자·장치 확인이다 | [0.25](#main-menu-additions)·[사용자 개입](#user-needed) |
+| 지금 이 PC에서 할 수 있는 일 | **위 작업 말고 자동으로 할 수 있는 새 작업은 없다.** 21차 새 캠페인 [WB-KYIS·EL-KYIS](#keep-your-island)의 첫 구현은 E3058에서 마쳤다. [EL-SUB](#el-sub)는 E3047에서 완료했다. 실제 창 종료 지연은 재발할 때 원인을 판별한다(EL-5-01). Linux x64는 [E3041](docs/elecpj-linux-3041-20261228.md)에서 끝나 사람 확인만 남았다. 정기 회귀는 0.1절을 따른다 | [진행 순서](#next) |
 | 사용자가 할 일 | 21차 캠페인 체감과 완주([WB-KYIS-07](#keep-your-island)), 웹 직접 플레이(UV-1), Electron 편집·LAN·미션 확인(UV-2), 문장 검수(UV-3), 최종 엔딩(UV-6), 어려움 이상 개선 AI 상대(WB-AI20-02·EL-AI20-02) | [사용자 개입](#user-needed) |
 | 장치가 필요한 일 | 물리 모니터·소리·터치(UV-4), PC 두 대·다른 네트워크·다른 GPU·ARM64·macOS·Linux 실행(UV-5) | [0.13](#verification-bundles) |
 | 보류(지시가 있을 때까지 착수하지 않음) | EL-9-89 채팅 줄 18픽셀, WB-AI20-03(= cpppj CP-AIDEF-1), 16차 | [보류 목록](#on-hold) |
 
 <a id="user-decisions-20261226"></a>
 
-**계속 유효한 2026-12-26 사용자 결정 네 가지**([공통 기록](LEFT_JOBS.md#user-decisions-20261226)). 현행 AGENTS.md는 `32d55af05`(2026-12-29, 21차 이름 변경)이고 그 앞이 `a9fee3170`(21차 유닛 업그레이드 → [WB-KYIS-09](#keep-your-island))이다. `2645d9333`의 변경은 네트워크 조항을 바꾸지 않았다. 원격 접속은 일반 LAN 범위에 대한 구체적 승인 예외로 보존하고, 대기실까지 임의로 확대하지 않는다.
+**계속 유효한 2026-12-26 사용자 결정 네 가지**([공통 기록](LEFT_JOBS.md#user-decisions-20261226)). 현행 AGENTS.md는 `837956303`(2026-12-30, 21차 시작 자금과 Arc Spire 업그레이드 → [WB-KYIS-16](#keep-your-island))이다. 그 앞은 `b35b045a9`(배포판은 `dist`에 생성), `69e76d135`(업그레이드 정책 → WB-KYIS-13), `32d55af05`(2026-12-29, 21차 이름 변경)이고 그 앞이 `a9fee3170`(21차 유닛 업그레이드 → [WB-KYIS-09](#keep-your-island))이다. `2645d9333`의 변경은 네트워크 조항을 바꾸지 않았다. 원격 접속은 일반 LAN 범위에 대한 구체적 승인 예외로 보존하고, 대기실까지 임의로 확대하지 않는다.
 
 1. "elecpj LAN 서버가 다른 네트워크 참가자도 받음." → D-EL-11을 닫고 [EL-RMT-01~08](#el-remote-players)을 등록했다. 구현은 [E3028](docs/elecpj-remote-participants-3028-20261226.md)에서 마쳤고, 대기실은 같은 네트워크만 받기로 확정했다(EL-RMT-08). 실제 다른 네트워크 확인(EL-RMT-07)이 남았다.
 2. "18픽셀 차이 맞추는 건 보류." → [EL-9-89](#el-9d)를 [보류](#on-hold)로 옮겼다.
@@ -78,7 +78,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 - **정기 전체 회귀:** 0.1절 표가 도래하면 아래 단계 사이에 끼운다. 회귀만 한 단위와 주기 정정은 세지 않는다(0.5절).
 - 막히면 사유를 해당 체크에 기록하고 다음 번호로 넘어간다.
 
-**[21차 캠페인 "Twisted Tide"](#keep-your-island)의 구현과 자동 확인은 끝났다(2026-12-29, E3055~E3058).** 남은 것은 사용자의 플레이다. 2026-12-29에 등록한 두 공통 작업([MCP 메시지 창 도구](#mcp-dialog-play), [개선 AI의 사제 안전](#ai-priest-safety))도 끝났다.
+**[21차 캠페인 "Twisted Tide"](#keep-your-island)의 첫 구현과 자동 확인은 끝났다(2026-12-29, E3055~E3058).** 2026-12-30에 등록한 추가 조정(WB-KYIS-16·EL-KYIS-05)을 한 뒤에는 사용자의 플레이가 남는다. 2026-12-29에 등록한 두 공통 작업([MCP 메시지 창 도구](#mcp-dialog-play), [개선 AI의 사제 안전](#ai-priest-safety))도 끝났다.
 
 2026-12-30에 등록한 [메인 메뉴 추가 요구](#main-menu-additions)도 E3071·E3072에서 모두 끝났다.
 
@@ -97,7 +97,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 <a id="next-webpj"></a>
 
-**webpj 재개 기준.** 자동 구현 잔여는 없다. [WB-KYIS](#keep-your-island)는 E3057에서 끝났다. WB-CP1577-01~04·WB-CP1579-01(E3027), WB-PMAP-01(E3029), 정기 전체(E3030)는 끝났다. 다음 회귀는 0.1절 차수에 따른다. 공유 소스를 새로 바꾸면 양쪽 집중/연관 검사·lint/build·대응표·분리/번들 신선도를 함께 확인한다. 사용자 직접 플레이·번역·물리 환경 확인은 아래 묶음에 남긴다.
+**webpj 재개 기준.** 자동 구현 잔여는 [WB-KYIS-16](#keep-your-island) 하나다. 캠페인의 첫 구현은 E3057에서 끝났다. WB-CP1577-01~04·WB-CP1579-01(E3027), WB-PMAP-01(E3029), 정기 전체(E3030)는 끝났다. 다음 회귀는 0.1절 차수에 따른다. 공유 소스를 새로 바꾸면 양쪽 집중/연관 검사·lint/build·대응표·분리/번들 신선도를 함께 확인한다. 사용자 직접 플레이·번역·물리 환경 확인은 아래 묶음에 남긴다.
 
 <a id="on-hold"></a>
 
@@ -349,17 +349,22 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
 **`elecpj/tools/smoke-lan-cross.mjs`의 DN 선택지**(결과는 DN 단위 2.416~2.435): `CROSS_DN_BUILD`·`CROSS_DN_UPGRADE`·`CROSS_DN_SALVAGE`·`CROSS_DN_START_SHOTS`, `CROSS_PRESTART_LOSS`+`CROSS_SEED_FORT`, `CROSS_DN_CARRIER`(벌프 Drop/Pickup), `CROSS_DN_SPELL`(주문 Cast), `CROSS_DN_RECHARGE`, `CROSS_DN_OBJECTS`·`CROSS_DN_MOVE_TYPE`·`CROSS_DN_GOLEM`·`CROSS_DN_GEYSER_SP`(DN 서버 검사 전용), `CROSS_ACID_HOST`(`NETSTORM_LAN_TEST_ACID=1`과 함께), `CROSS_DN_TYPE_AT_START`, `CROSS_DN_TRACE`. 메타 DN 교차 `smoke-meta-dn-cross.mjs`는 `DN_PICKS`(오른쪽 클릭·ESC)·`DN_CASE=sail-error`(추방 → 재착석 25h)를 받는다.
 <a id="keep-your-island"></a>
 
-### 0.22 21차 캠페인 "Twisted Tide"(webpj·elecpj, 2026-12-29 사용자 요청) — 구현 완료, 사용자 플레이 남음
+### 0.22 21차 캠페인 "Twisted Tide"(webpj·elecpj, 2026-12-29 사용자 요청) — 첫 구현 완료, 추가 조정(WB-KYIS-16·EL-KYIS-05)과 사용자 플레이 남음
 
 규칙과 수치는 [공통 계약](docs/keep-your-island-sacred-contract-20261229.md), 공통 자료는 [CM-KYIS](LEFT_JOBS.md#keep-your-island)를 따른다. webpj는 번들 결과물이 늘지 않아 포함하고(사용자 확인), elecpj는 조건 없이 포함한다. 공유 소스는 `webpj/www`에 둔다.
 
-- [x] **WB-KYIS webpj와 공유 소스** — 2026-12-29 [E3055](docs/webpj-keep-your-island-3055-20261229.md). 연결 지점과 고친 문제, 확인 결과가 있다.
+- [ ] **WB-KYIS webpj와 공유 소스** — 2026-12-29 [E3055](docs/webpj-keep-your-island-3055-20261229.md). 연결 지점과 고친 문제, 확인 결과가 있다.
   - [x] **WB-KYIS-01 자료와 캠페인 창.** 공통 자료를 `webpj/www/data`에 넣고 구분선·스테이지 선택·순서 잠금·클리어 표시를 만든다. 완료 기준: 여섯 언어에서 열리고 localStorage 저장과 Reset All이 맞다.
   - [x] **WB-KYIS-02 시작 배치와 가려진 구역.** 신전·워크샾 4기·간헐천·강화 다리를 놓고 사제 없이 시작한다. 위쪽 구역의 카메라·미니맵·건설·사격을 막는다. 완료 기준: 시작 직후 승패가 나지 않고 난이도와 관계없이 2000 SP다.
   - [x] **WB-KYIS-03 웨이브 진행.** 180초·30초 카운트다운, ESC 메뉴의 바로 시작, 승리·패배, 승리 창의 플레이 시간과 파괴 수를 만든다. 완료 기준: 일시 정지와 마지막 웨이브를 포함한 단위 시험이 통과한다.
   - [x] **WB-KYIS-04 적.** 지상은 정해진 경로, 공중은 직선으로 움직인다. 개체별 HP 배율, 신전 피해와 연소 효과, 처치 수입 25%, 왜곡 표시를 만든다. 완료 기준: 플레이어가 다리를 이어도 적의 경로가 같고, 플레이어의 같은 유닛 HP는 변하지 않는다.
   - [x] **WB-KYIS-05 사용 제한과 가격.** 주문·애시드 바리케이드·효과 없는 유닛을 막고 아크 스파이어를 800 SP로 한다. 완료 기준: 다른 캠페인과 스커미시의 가격·목록은 그대로다.
   - [x] **WB-KYIS-06 검증.** 여섯 스테이지를 시험용 시간 단축으로 끝까지 돌린다. 번들 결과물이 하나이고 9.9MB 이하인지, 기존 캠페인 검사가 그대로 통과하는지 확인한다. 결과: 여섯 스테이지 완주·누수 없음, 웹 Node 26 전체 7,615/7,615, 번들 6,252,548바이트.
+  - [ ] **WB-KYIS-16 추가 조정 네 가지(2026-12-30 AGENTS `837956303`과 사용자 요청, webpj·elecpj).** 규칙은 [공통 계약 3.2절](docs/keep-your-island-sacred-contract-20261229.md#balance-3), 완료 기준은 [공통 등록](LEFT_JOBS.md#keep-your-island-balance-3)을 따른다. 선행: CM-KYIS-16(같은 커밋).
+    - [ ] **16-01 시작 자금과 웨이브 HP.** `core/keep-island-setup.js`의 대본 머리말이 난이도에 맞는 자금을 쓰게 하고, `keepIslandWaveHp`에 6번째 웨이브부터의 증가율을 넣는다.
+    - [ ] **16-02 회수 금액.** `core/squid-reward.js`의 `salvageRefund`에 유닛별로 낸 업그레이드 비용을 더하는 선택 장치를 두고 이 캠페인만 연결한다. 메뉴와 지급이 같은 본문을 쓴다. 워크샾은 이미 규칙대로다(썬 워크샾 레벨 III 600, 나머지 250).
+    - [ ] **16-03 Arc Spire.** 메뉴 대상에 넣고 HP와 공격력 배율을 나눈다. `core/raw-campaign-session-arc-spire.js`의 피해와 연결 거리가 업그레이드 배율을 거치게 하고, 두 스파이어 중 높은 레벨을 쓴다.
+    - [ ] **16-04 확인.** 집중 시험, 자료 사본·번들 갱신, 실제 화면 확인. 여섯 스테이지가 오류 없이 진행되는지 본다.
   - [x] **WB-KYIS-15 공중 적의 퍼진 등장(2026-12-30 사용자 요청, webpj·elecpj).** [E3078](docs/keep-island-air-spread-e3078-dn2513-20261230.md) 완료. 폭은 `stages.json`의 `spawn.airSpread`다.
   - [x] **WB-KYIS-14 붉은 다리의 이음새(2026-12-30 사용자 제보, webpj·elecpj).** [E3077](docs/keep-island-bridge-e3077-dn2512-20261230.md) 완료.
   - [x] **WB-KYIS-13 업그레이드 정책 변경(2026-12-30 AGENTS 변경, webpj·elecpj).** [E3076](docs/keep-island-upgrade-e3076-dn2511-20261230.md) 완료. 규칙은 [공통 계약 3.1절](docs/keep-your-island-sacred-contract-20261229.md), 순서는 [공통 기록](LEFT_JOBS.md#keep-your-island-upgrade-2).
@@ -371,8 +376,9 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
     - [x] **09-02 메뉴와 표시.** 오른쪽 클릭과 길게 누르기로 고르고, 워크샾과 같은 어두워짐 효과를 쓴다. 완료 기준: 브라우저에서 공격 시설과 제네레이터를 3레벨까지 올리고, 돈이 모자라거나 진행 중이거나 3레벨이거나 Arc Spire면 고를 수 없다. 전후 그림이 같고 사정거리 표시가 새 값과 맞는다.
   - [x] **WB-KYIS-08 2026-12-29 사용자 조정 반영(webpj·elecpj).** [E3065](docs/webpj-elecpj-keep-island-tuning-3065-20261229.md) 완료. 시작 자금 1000, 먼 간헐천, 경로 2배. 내용과 완료 기준은 [CM-KYIS-04·05](LEFT_JOBS.md#keep-your-island-tuning). WB-AISAFE-1 다음에 한다.
   - [ ] **WB-KYIS-07 체감과 완주** [사용자] — 방어선을 직접 지어 여섯 스테이지를 플레이하고 난이도 흐름과 처치 수입을 본다. 완료 기준: 스테이지별 의견 또는 승인. UV-1.
-- [x] **EL-KYIS elecpj** — 2026-12-29 [E3058](docs/elecpj-keep-your-island-3058-20261229.md).
+- [ ] **EL-KYIS elecpj** — 2026-12-29 [E3058](docs/elecpj-keep-your-island-3058-20261229.md).
   - [x] **EL-KYIS-01 저장과 배포.** 완료 값을 `options.cfg`에 저장하고 자료를 배포판과 `source-package.list`에 넣는다. 완료 기준: cpppj가 같은 `options.cfg`를 저장한 뒤에도 완료 값이 남는지 확인한다.
+  - [ ] **EL-KYIS-05 추가 조정 확인.** elecpj 번들을 새로 만들고 실제 창에서 시작 자금, Arc Spire 업그레이드, 업그레이드한 유닛의 회수 금액을 본다. 선행: WB-KYIS-16.
   - [x] **EL-KYIS-04 새 업그레이드 정책 확인.** [E3076](docs/keep-island-upgrade-e3076-dn2511-20261230.md) 완료. 실제 창에서 10레벨까지 올렸다.
   - [x] **EL-KYIS-03 유닛 업그레이드 확인.** E3066 완료. 완료 기준: 실제 창에서 WB-KYIS-09와 같이 동작하고 MCP 조회에 새 메뉴가 나온다. 선행: WB-KYIS-09.
   - [x] **EL-KYIS-02 실제 창 확인.** 와이드 해상도의 카운트다운 위치와 가려진 구역, 향상된 에셋을 켠 상태의 적 표시, MCP 조작을 확인한다. Windows x64와 Linux x64(E3060) 배포본에서도 통과했다.
