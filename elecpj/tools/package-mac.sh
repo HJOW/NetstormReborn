@@ -15,6 +15,7 @@ if [ "$#" -gt 1 ]; then fail '사용법: package-mac-arm64.sh [저장 ZIP 파일
 # codesign·ditto는 macOS 도구라서 저장 위치를 묻기 전에 실행 환경부터 확인한다.
 if [ "$(uname -s)" != Darwin ]; then fail '맥 배포판은 macOS에서 만들어야 합니다.'; fi
 if [ "$#" -eq 0 ]; then
+    printf '정해 둔 배포판 폴더: %s (clean.bat이 비우는 곳)\n' "$(cd "$(dirname -- "$0")/../.." && pwd)/dist"
     printf '%s' '배포 ZIP 저장 위치와 파일명 (빈 값: 취소): '
     IFS= read -r output || output=''
 else

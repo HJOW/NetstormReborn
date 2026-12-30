@@ -138,6 +138,7 @@ function Copy-DistributionEntry {
 
 try {
     if (-not $DryRun -and [string]::IsNullOrWhiteSpace($OutputDirectory)) {
+        Write-Host ('정해 둔 배포판 폴더: ' + [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\dist')) + ' (clean.bat이 비우는 곳)'); 
         $OutputDirectory = Read-Host '소스코드 배포판을 저장할 디렉토리 경로 (빈 값: 취소)'
         if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
             Write-Host '취소했습니다.'

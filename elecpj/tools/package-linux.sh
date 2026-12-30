@@ -6,6 +6,7 @@ shift
 case "$architecture" in x64|arm64) ;; *) printf '%s\n' '지원하지 않는 아키텍처입니다.' >&2; exit 1 ;; esac
 if [ "$#" -gt 1 ]; then printf '%s\n' '사용법: package-linux-*.sh [저장 ZIP 파일]' >&2; exit 1; fi
 if [ "$#" -eq 0 ]; then
+    printf '정해 둔 배포판 폴더: %s (clean.bat이 비우는 곳)\n' "$(cd "$(dirname -- "$0")/../.." && pwd)/dist"
     printf '%s' '배포 ZIP 저장 위치와 파일명 (빈 값: 취소): '
     IFS= read -r output || output=''
 else

@@ -723,6 +723,7 @@ M8(1327)·일본어 관문(1362)·3차 관문(1568)·선택형/GUI(1481)는 각�
 13. **비교 근거 자료의 Git 보관(2026-12-21 사용자 요청).** 사진·영상·원시 압축은 `extracted/evidence/cpppj/` 등 Git 제외 로컬 경로에 보존하고, Git에는 설명/결과 JSON 등 텍스트만 남긴다. 이미 있는 원시 파일은 삭제하지 않으며 이동 시 크기/SHA-256을 대조한다. `*.zip` 무시 규칙을 `git add -f`로 우회하지 않는다. 커밋 전 새 파일과 미푸시 이력에100MB 초과 blob이 없는지 확인한다. 에셋은 이 비교 근거 정책과 구별하되 GitHub 크기 제한은 그대로 적용한다.
 14. **병행 세션 포트 충돌(2026-12-23 사용자 지시).** 포트 충돌은 제품 결함으로 단정하지 않고 다른 포트로 최대3회 재시도한다. 다른 세션의 프로세스와 서버를 종료하지 않는다.
 15. **타 판본 전달.** 2026-12-23의 "이번 목표 중 다른 인계를 고치지 않는다"는 지시는 그 목표가 끝나 2026-12-26 정리에서 해제했다. 이후에는 11번에 따라 각 인계에 등록한다.
+16. **배포판 폴더와 정리(2026-12-30 사용자 지시).** 배포판은 루트 `dist/`에 만들고 압축 해제 확인도 그 밖의 임시 폴더에서 한 뒤 치운다. 용량 정리는 사용자가 [`clean.bat`](docs/clean-bat.md)으로 한다. 지우면 안 되는 새 근거 자료는 `extracted/evidence/`에 두거나 `tools/clean-outputs.ps1`의 `$Protected`에 더한다. 네 판본 공통이다.
 
 ```powershell
 cmake --build cpppj/build --config Release --target NetstormCpp NetstormRoot --parallel 4 -- /p:UseMultiToolTask=true /p:MultiProcMaxCount=4 /p:EnforceProcessCountAcrossBuilds=true

@@ -71,6 +71,7 @@ try {
         'dotnetpj/Netstorm.sln', 'dotnetpj/build-smacker.ps1', 'analyzeManager/AnalyzeManager.csproj',
         'webpj/package.json', 'webpj/package-lock.json', 'elecpj/package.json', 'elecpj/package-lock.json',
         'assets/Netstorm.ico', 'assets/game-data/netstorm.tarc', 'assets/game-data/d/_shapes.shp',
+        'assets/keep-your-island/stages.json', 'assets/keep-your-island/english/KeepIsland.english',
         'assets/game-data/d/GIFCLOUD.COL', 'fonts/Galmuri11Bitmap-Regular-2.40.4.ttf',
         'fonts/Galmuri11Bitmap-Bold-2.40.4.ttf', 'fonts/Galmuri11-LICENSE.txt',
         'cpppj/third_party/libsmacker/smacker.c', 'cpppj/third_party/quickjs-ng/quickjs.c',

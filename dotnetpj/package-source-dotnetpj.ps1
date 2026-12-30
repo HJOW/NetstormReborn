@@ -30,7 +30,7 @@ $ExcludedExtensions = @('.exe', '.dll', '.pdb', '.so', '.dylib', '.lib', '.obj',
 $ExcludedFiles = @('assets/game-data/d/MyOnlineGame.fort')
 
 # 저장 위치를 받는다. 빈 값은 취소다.
-if (-not $OutputFile) { $OutputFile = Read-Host '소스코드 배포 ZIP을 저장할 파일 경로 (빈 값이면 취소)' }
+if (-not $OutputFile) { Write-Host ('정해 둔 배포판 폴더: ' + [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\dist')) + ' (clean.bat이 비우는 곳)'); $OutputFile = Read-Host '소스코드 배포 ZIP을 저장할 파일 경로 (빈 값이면 취소)' }
 if ([string]::IsNullOrWhiteSpace($OutputFile)) { Write-Host '취소했습니다.'; exit 0 }
 $OutputFile = [Environment]::ExpandEnvironmentVariables($OutputFile.Trim().Trim('"'))
 if (-not [IO.Path]::IsPathRooted($OutputFile)) { $OutputFile = Join-Path (Get-Location).ProviderPath $OutputFile }

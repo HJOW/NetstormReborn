@@ -11,6 +11,7 @@ root=$(dirname -- "$here")
 
 output=${1:-}
 if [ "$#" -lt 1 ]; then
+    printf '정해 둔 배포판 폴더: %s (clean.bat이 비우는 곳)\n' "$(cd "$(dirname -- "$0")/.." && pwd)/dist"
     printf '소스코드 배포 ZIP을 저장할 파일 경로 (빈 값이면 취소): '
     IFS= read -r output || output=''
 fi

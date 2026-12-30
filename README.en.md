@@ -206,6 +206,14 @@ Windows builds also require CMake 3.21 or later and the Visual Studio 2022 or Bu
 
 Builds, publishing and ZIP packages include the English and German intros. The `englishintro2x.smk` and `germanintro2x.smk` files are read from `cpppj/assets/MOVIE` in this repository (or from `assets/game-data/MOVIE` first, if both files are there). To use another source, pass `-p:MovieSourceDirectory="D:\NetstormMedia"` to `dotnet build`, or `-MovieSourceDirectory "D:\NetstormMedia"` to the packaging script. A supplied `-PublishDir` must already contain both movies and the decoder source and license.
 
+## Distribution folder and disk cleanup
+
+Build archives into `dist/` at the repository root (ignored by Git). `clean.bat` frees disk space by deleting that folder's contents, older distributions, and test build outputs. It shows the list and sizes and asks before deleting anything. [Usage (Korean)](docs/clean-bat.md).
+
+```powershell
+.\clean.bat
+```
+
 ## Prerequisites
 
 - Install the **.NET 10 SDK** and check it with `dotnet --version`. `dotnetpj/global.json` accepts the latest feature band of the .NET 10 SDK, 10.0.100 or later.

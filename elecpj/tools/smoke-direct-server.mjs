@@ -94,7 +94,7 @@ try {
     if (mode === 'root') {
         // 게임 자료를 결과 폴더로 복사해 R.exe 서버를 돌릴 작업 폴더를 만든다.
         const data = path.join(output, 'rdata'); fs.cpSync(path.join(root, '..', 'assets', 'game-data'), data, { recursive: true });
-        fs.copyFileSync(process.env.R_EXE || path.join(root, '..', 'extracted', 'dn2437-zip', 'x', 'NetstormReborn-dotnetpj', 'R.exe'), path.join(data, 'R.exe'));
+        fs.copyFileSync(process.env.R_EXE || path.join(root, '..', 'cpppj', 'build', 'bin', 'Release', 'R.exe'), path.join(data, 'R.exe'));
         fs.writeFileSync(path.join(data, 'd', 'user.cfg'), `rootMode=1\nuseIPAsLanProtocol=1\nrootServerBasePort=${port}\nrootServerBroadcastPort=${port + 1}\n`);
         // node 서버의 출력을 받을 로그 파일을 연다.
         const out = fs.openSync(path.join(output, 'server.log'), 'w');

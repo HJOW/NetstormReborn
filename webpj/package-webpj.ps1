@@ -17,7 +17,7 @@ $WebRoot = Join-Path $Project 'www' # 배포 대상 정적 폴더다.
 $TemporaryArchive = $null # 이번 실행이 만든 임시 파일만 실패 시 지운다.
 
 try {
-    if (-not $PSBoundParameters.ContainsKey('OutputFile')) { $OutputFile = Read-Host '배포 ZIP 저장 위치와 파일명 (빈 값: 취소)' }
+    if (-not $PSBoundParameters.ContainsKey('OutputFile')) { Write-Host ('정해 둔 배포판 폴더: ' + [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\dist')) + ' (clean.bat이 비우는 곳)'); $OutputFile = Read-Host '배포 ZIP 저장 위치와 파일명 (빈 값: 취소)' }
     if ([string]::IsNullOrWhiteSpace($OutputFile)) { Write-Output '취소했습니다.'; exit 0 }
     if (-not $PSBoundParameters.ContainsKey('Mode')) { $Mode = Read-Host '배포 범위: 1) 전체  2) 축소(번들하지 않은 js와 debug.html 제외) (빈 값: 취소)' }
     if ([string]::IsNullOrWhiteSpace($Mode)) { Write-Output '취소했습니다.'; exit 0 }

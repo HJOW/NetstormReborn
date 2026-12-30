@@ -221,6 +221,7 @@ function Resolve-ZipPath {
 function Read-ZipPathFromUser {
     Write-Host '배포판 압축파일을 저장할 위치를 파일명까지 입력하세요.'
     Write-Host '  예: D:\dist\NetstormReborn-dotnetpj.zip   (폴더만 입력하면 기본 파일명을 사용합니다)'
+    Write-Host ('  정해 둔 배포판 폴더: ' + [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\dist')) + '   (저장소의 clean.bat 이 비우는 곳입니다)')
     Write-Host '  아무것도 입력하지 않고 Enter 를 누르면 취소합니다.'
     return (Read-Host '저장 위치')
 }

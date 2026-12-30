@@ -206,6 +206,14 @@ Windows 빌드에는 .NET 10 SDK와 함께 CMake 3.21 이상, Visual Studio 2022
 
 영어·독일어 인트로도 빌드/게시/ZIP에 포함합니다. `englishintro2x.smk`·`germanintro2x.smk`는 기본적으로 저장소의 `cpppj/assets/MOVIE`에서 읽습니다(`assets/game-data/MOVIE`에 두 파일을 두면 그쪽을 먼저 씁니다). 다른 원천은 `dotnet build ... -p:MovieSourceDirectory="D:\NetstormMedia"` 또는 배포 스크립트의 `-MovieSourceDirectory "D:\NetstormMedia"`로 지정합니다. 완성된 `-PublishDir`에는 두 영상과 디코더의 대응 소스·라이선스가 있어야 합니다.
 
+## 배포판 폴더와 디스크 정리
+
+배포판은 저장소 루트의 `dist/`에 만듭니다(Git 제외). `clean.bat`은 이 폴더와 예전 배포판, 시험용 빌드 산출물을 지워 용량을 확보합니다. 지우기 전에 목록과 크기를 보이고 확인을 받습니다. [사용법](docs/clean-bat.md).
+
+```powershell
+.\clean.bat
+```
+
 ## 준비
 
 - **.NET 10 SDK**를 설치하고 `dotnet --version`으로 확인합니다. `dotnetpj/global.json`은 10.0.100 이상인 .NET 10 SDK의 최신 기능 버전을 허용합니다.
