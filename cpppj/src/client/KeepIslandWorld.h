@@ -17,6 +17,9 @@ struct KeepIslandSlot {
 };
 struct KeepIslandRoute { std::vector<o::RawPathPoint> points;std::vector<std::int32_t> directions; }; // 이동용 점과 각 점의 방향(0 북·2 동·4 남·6 서)이다.
 KeepIslandRoute BuildKeepIslandRoute(std::span<const KeepIslandCell> cells); // 자료의 경로점을 편다. 꺾이는 곳은 같은 점을 새 방향으로 한 번 더 넣어 제자리에서 돈다.
+// 이웃 연결 비트(1 북·2 동·4 남·8 서)에 맞는 강화된 다리 조각의 프레임 번호다. 원본과 같은 방향 글자 표로 고르고, 강화 조각이 없는 글자(이웃이 하나도 없는 P)는 같은 글자의 첫 조각을 쓴다.
+// 숫자 표를 손으로 옮겨 적었을 때 막다른 끝과 세 갈래 조각이 뒤바뀌어 다리가 붙어만 있는 것처럼 보였다. (2026-12-30 CP1597: 사용자 제보로 바꿈)
+std::uint32_t KeepIslandBridgeFrame(std::span<const o::FrameCode> codes,int mask);
 std::set<KeepIslandCell> KeepIslandCells(const std::vector<std::vector<KeepIslandCell>>& paths); // 모든 갈래가 지나는 칸이다. 합쳐지는 칸은 한 번만 든다.
 // 세션의 실제 장치다. 모두 필요하다.
 struct KeepIslandWorldHooks {

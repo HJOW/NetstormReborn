@@ -7,6 +7,7 @@
 #include "client/RawCampaignSession.h"
 #include "o/BaseFile.h"
 #include "o/RawSquidHitPoints.h"
+#include "o/TerrainBuilder.h"
 #include "TestSupport.h"
 #include "DudeSpawnSupport.h"
 #include <cmath>
@@ -62,6 +63,11 @@ TEST_CASE(KeepIslandSession_StartLayouts) {
         for (const auto* name:{"sunFactory","windFactory","rainFactory","thunderFactory"}) { const auto found=run.Find(run.Type(name));CHECK(found.size()==1);CHECK((run.Raw(found[0])[11]>>5)==(std::string_view(name)=="sunFactory" ? 2 : 0)); } // 썬 워크샾만 레벨 III(저장값 2)으로 시작한다.
         const auto geysers=run.Find(122);int power=0,wanted=0;for (const auto sid:geysers) power+=run.Raw(sid)[12]|(run.Raw(sid)[13]<<8);for (const auto& [x,y,value]:stage.geysers) wanted+=value;CHECK(geysers.size()==stage.geysers.size() && power==wanted && run.Find(157).size()==stage.geysers.size()*9);
         const auto cells=KeepIslandCells(stage.paths);CHECK(world.BridgeCount()>0 && run.Find(82).size()==world.BridgeCount());for (const auto& [x,y]:cells) CHECK((core.spots[static_cast<std::size_t>(y)*256+static_cast<std::size_t>(x)]&6)!=0); // 모든 경로 칸은 섬이거나 다리다.
+        // 다리 조각마다 그림의 열린 방향이 이웃한 다리·섬의 방향과 정확히 같아야 이음새 없이 이어져 보인다. (CP1597: 사용자 제보)
+        const auto solid=[&](int x,int y) { return (core.spots[static_cast<std::size_t>(y)*256+static_cast<std::size_t>(x)]&6)!=0; };int wrong=0;
+        for (const auto sid:run.Find(82)) { const auto raw=run.Raw(sid);const int x=static_cast<int>(KeepIslandSlot::Real(raw,KeepIslandSlot::kX)),y=static_cast<int>(KeepIslandSlot::Real(raw,KeepIslandSlot::kY));const auto code=core.frames[82].Codes()[raw[36]];
+            const int open=(solid(x,y-1) ? 1 : 0)|(solid(x+1,y) ? 2 : 0)|(solid(x,y+1) ? 4 : 0)|(solid(x-1,y) ? 8 : 0);if (TerrainBuilder::Connection(static_cast<char>(code.side))!=open || !(code.flags&0x40)) ++wrong; }
+        CHECK(wrong==0);
         const auto archer=run.Type("sunArcher");CHECK(world.HidesPlacement(archer,static_cast<float>(stage.hiddenRows)) && !world.HidesPlacement(archer,static_cast<float>(stage.hiddenRows+4)) && run.session->CameraGlobals().HiddenTop()==stage.hiddenRows*11);
     }
 }

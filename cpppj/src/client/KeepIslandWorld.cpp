@@ -1,6 +1,7 @@
 // "Twisted Tide" 월드 처리의 본문이다. (2026-12-30 CP1595: 21차 캠페인)
 #include "client/KeepIslandWorld.h"
 #include "o/RawSquidNeighbors.h"
+#include "o/TerrainBuilder.h"
 #include <algorithm>
 #include <bit>
 #include <cmath>
@@ -9,7 +10,7 @@
 namespace netstorm::client {
 namespace {
 constexpr std::uint32_t kBridge=82,kTemple=124,kGeyser=122; // 다리, 레인 신전, 간헐천의 TYPE 번호다.
-constexpr std::array<std::uint32_t,16> kTopBridgeFrames{58,55,49,34,52,40,25,17,0,31,46,22,28,12,7,2}; // 이웃 연결(1 북·2 동·4 남·8 서)로 찾는, 원본 표에서 강화 표시가 있는 다리 프레임이다.
+constexpr std::uint8_t kHardFrame=0x40; // 프레임 코드의 강화 표시다. 최상위 다리는 이 표시가 있는 조각을 쓴다.
 constexpr std::uint8_t kCruiseHeight=44,kGone=3; // 벌룬의 순항 고도와 사라진 상태 비트다.
 constexpr double kBurnSeconds=0.6,kFlyerFrameSeconds=0.08; // 신전에 닿은 적이 타다 사라지는 시간과 직접 나는 비행체의 프레임 간격이다.
 constexpr std::uint32_t kMovePopFlags=0x40; // 이동 중 다시 놓을 때의 표시다.
@@ -28,6 +29,11 @@ KeepIslandRoute BuildKeepIslandRoute(std::span<const KeepIslandCell> cells) {
         const auto direction=o::RawSquidNeighbors::Direction(from.x,from.y,to.x,to.y);route.points.insert(route.points.end(),{from,to});route.directions.insert(route.directions.end(),{direction,direction});
     }
     return route;
+}
+std::uint32_t KeepIslandBridgeFrame(std::span<const o::FrameCode> codes,int mask) {
+    const auto side=static_cast<std::uint8_t>(o::TerrainBuilder::Orientation(mask));auto plain=codes.size();
+    for (std::size_t index=0;index<codes.size();++index) if (codes[index].side==side) { if (codes[index].flags&kHardFrame) return static_cast<std::uint32_t>(index);plain=std::min(plain,index); } // 같은 글자의 조각 가운데 강화된 것을 먼저 고른다.
+    if (plain==codes.size()) throw std::runtime_error("Twisted Tide 다리 조각이 없습니다");return static_cast<std::uint32_t>(plain);
 }
 std::set<KeepIslandCell> KeepIslandCells(const std::vector<std::vector<KeepIslandCell>>& paths) {
     std::set<KeepIslandCell> cells;const auto sign=[](int value) { return value>0 ? 1 : value<0 ? -1 : 0; };
@@ -68,7 +74,7 @@ void KeepIslandWorld::Build() {
     const auto linked=[&](int x,int y) { return cells.contains({x,y}) || hooks_.ground(x,y); }; // 이웃 칸이 최상위 다리나 섬이면 잇는다.
     // 섬 지면이 아닌 칸마다 이웃에 맞는 강화 프레임의 다리를 놓는다.
     std::set<KeepIslandCell> open;for (const auto& cell:cells) if (!hooks_.ground(cell[0],cell[1])) open.insert(cell);
-    for (const auto& [x,y]:open) { const auto mask=(linked(x,y-1) ? 1U : 0U)|(linked(x+1,y) ? 2U : 0U)|(linked(x,y+1) ? 4U : 0U)|(linked(x-1,y) ? 8U : 0U);bridges_.insert(Place(kBridge,x,y,kPlayer,kTopBridgeFrames[mask]).value); }
+    for (const auto& [x,y]:open) { const auto mask=(linked(x,y-1) ? 1U : 0U)|(linked(x+1,y) ? 2U : 0U)|(linked(x,y+1) ? 4U : 0U)|(linked(x-1,y) ? 8U : 0U);bridges_.insert(Place(kBridge,x,y,kPlayer,KeepIslandBridgeFrame(hooks_.frames(kBridge).Codes(),static_cast<int>(mask))).value); }
     hooks_.rebuildGraph();last_=hooks_.now();built_=true;
 }
 void KeepIslandWorld::Frame(double now) {
