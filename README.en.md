@@ -44,7 +44,7 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 | Local TCP/IP multiplayer (including entering a server IP address) | ✅ | ◐ battles and reconnecting against cpppj and elecpj; meta battles between Windows and Linux checked; two physical PCs not checked | — | ◐ battles, reconnecting and cross-play; meta battles between Windows and Linux checked; two physical PCs not checked |
 | Six languages (English, Korean, Japanese, German, French, Spanish) | ✅ | ✅ sentences not yet reviewed | ✅ | ✅ |
 | Five difficulty levels (including unlocking the hidden ones) | ✅ | ✅ unlocking through actual mission results not seen on screen yet | ✅ | ✅ |
-| Wide resolutions, full screen, FSR | ✅ | ✅ physical display and 4K not checked | ✅ fits the window (no settings) | ◐ FSR 1.0 and AA done; other GPUs and multi-monitor not checked |
+| Wide resolutions, full screen, FSR | ✅ FSR 1.0 (FSR 3.1 not yet) | ✅ physical display and 4K not checked | ✅ fits the window (no settings) | ◐ FSR 1.0 and AA done; other GPUs and multi-monitor not checked |
 | Graphics API choice (Vulkan, DirectX 12) | — | ✅ Vulkan (default) and DirectX 12; other GPUs and ARM64 not checked | — | — |
 | User-folder saves, logs, Reset All | ✅ | ✅ | ✅ browser storage | ✅ |
 | Modding with the shared mod API | ✅ QuickJS | ✅ QuickJS | ✅ reference implementation | ✅ |
@@ -54,14 +54,14 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 | At least two production-deck columns (over 24 units) | ✅ | ✅ checked in the editor and LAN; mission deck not checked | ✅ | ✅ |
 | First-run intro movie (English, German; other languages use the English one) | ✅ | ✅ | — | ✅ not yet run on macOS |
 | Final victory ending | ✅ | ✅ natural completion not verified | ✅ | ✅ |
-| Enhanced assets (upscaled graphic assets) | — | ✅ double-size artwork, selectable in Options | — | ✅ shares dotnetpj's assets; not yet run on macOS |
-| New campaign "Twisted Tide" (six tower-defense stages) | — | ✅ difficulty not yet play-tested | ✅ difficulty not yet play-tested | ✅ difficulty not yet play-tested |
+| Enhanced assets (upscaled graphic assets) | ✕ | ✅ double-size artwork, selectable in Options | — | ✅ shares dotnetpj's assets; not yet run on macOS |
+| New campaign "Twisted Tide" (six tower-defense stages) | ✕ | ✅ difficulty not yet play-tested | ✅ difficulty not yet play-tested | ✅ difficulty not yet play-tested |
 | Improved enemy AI (Hard and Very Hard) | ✅ | ✅ | ✅ | ✅ |
 | Local MCP (AI tools can control and capture the game) | ✅ | ✅ | ✅ WebMCP | ✅ WebMCP |
 
 ## Remaining work
 
-- **cpppj:** All permitted automated work is finished. The user's checks remain (natural playthrough, physical LAN, physical screen and sound, translated sentences, playing against the improved AI). Running CD 10.72, Korean glyph sharpness and a long-press substitute for piece rotation are on hold.
+- **cpppj:** The FSR 3.1 option, enhanced assets and the new campaign "Twisted Tide" are planned. The user's checks also remain (natural playthrough, physical LAN, physical screen and sound, translated sentences, playing against the improved AI). Running CD 10.72, Korean glyph sharpness and a long-press substitute for piece rotation are on hold.
 - **dotnetpj:** On Linux x64, menus, missions, battles and opening a LAN room work; the intro movie and mods remain. Running on macOS also remains, and DLSS 4.5 is on hold. FSR 3.1 and FSR 1.0 can be chosen under Options → Upscaling Method. The user's checks also remain (playing missions through, playing the distribution build, translated sentences, a physical LAN).
 - **webpj:** All work that can be done automatically is finished. A new public deployment and the user's checks remain (completion of some missions, translated sentences, physical display and sound, real touch devices).
 - **elecpj:** Nearly all work that can be done automatically is finished. Connections from another network, FSR on other GPUs and multiple monitors, running on macOS and ARM64, and the user's checks of unit and bridge editing and of play remain.

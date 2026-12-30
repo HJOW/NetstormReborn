@@ -4,7 +4,7 @@
 
 AGENTS.md 21차(2026-12-29 추가)와 같은 날 사용자 결정을 합친 구현 기준이다. dotnetpj·webpj·elecpj가 같은 규칙과 같은 자료를 쓴다. 요구 원문은 AGENTS.md를 따르고, 이 문서는 원문에 없는 값과 해석을 정한다.
 
-- **대상:** dotnetpj, webpj, elecpj. **cpppj는 제외한다**(사용자 확인).
+- **대상:** 네 판본 모두. 처음에는 cpppj를 뺐지만 **2026-12-30 사용자 결정으로 cpppj도 대상이 됐다**([CP-KYIS-1~5](../LEFT_JOBS.md#cpp-stage-16-18-21), 미착수). 아래에서 세 판본만 적은 곳도 cpppj에 똑같이 적용한다.
 - **webpj 포함 판단:** AGENTS.md의 "번들된 이후의 소스코드 수가 5개 이상 증가하면 포기" 조건은 번들 결과물 기준이다(사용자 확인). 결과물은 `www/dist/netstorm.bundle.js` 하나이고 이 작업으로 늘지 않으므로 webpj에 포함한다. 번들 크기 한도 9.9MB도 그대로 지킨다(E3050에서 6,232,223바이트).
 - 표의 **[사용자]** 는 사용자가 정한 것, **[기본]** 은 제안해 승인받았거나 구현을 위해 정한 기본값이다.
 
@@ -154,8 +154,8 @@ AGENTS.md 21차에 `a9fee3170`으로 추가된 요구와 같은 날 이어진 �
 - **공통 자료 위치:** `assets/keep-your-island/`. 스테이지 정의(경로, 웨이브, 적 단계, 보상, 간헐천, 난이도 배율)와 여섯 언어 대본을 여기에 둔다. 균형 조정은 이 자료만 고쳐서 한다.
 - **`assets/lang/<언어>/d`에 넣지 않는다.** cpppj 배포 스크립트가 언어별 본문이 정확히 43개인지 검사하고 등록되지 않은 본문을 거부한다(`cpppj/package-cpppj.ps1` 1095행 부근).
 - **형식과 수치:** 형식은 [자료 안내](../assets/keep-your-island/README.md), 웨이브별 HP 합계와 예상 수입은 [수치표](keep-your-island-stage-tables-20261229.md)에 있다. 생산 비용이 없는 적의 가치는 골렘 200, 훨리기그 200, 맨 오 워 400으로 정했다. [기본]
-- **소스 배포 목록:** `dotnetpj/source-package.list`와 `elecpj/source-package.list`에 새 폴더를 더한다.
-- **클리어 기록:** 기존과 같은 `Done<미션 이름>` 값이다. dotnetpj·elecpj는 `options.cfg`, webpj는 localStorage를 쓴다. Windows에서는 cpppj와 같은 `options.cfg`를 쓰므로 cpppj가 이 값을 지우지 않는지 확인한다. Reset All에서는 함께 지운다.
+- **소스 배포 목록:** `dotnetpj/source-package.list`와 `elecpj/source-package.list`에 새 폴더를 더한다. cpppj는 `cpppj/package-cpppj.ps1`과 `tools/package-source.ps1`이 담는 자료에 더한다.
+- **클리어 기록:** 기존과 같은 `Done<미션 이름>` 값이다. cpppj·dotnetpj·elecpj는 `options.cfg`, webpj는 localStorage를 쓴다. Windows에서는 세 판본이 같은 `options.cfg`를 쓰므로 서로의 값을 지우지 않는지 확인한다. Reset All에서는 함께 지운다.
 
 ## 8. 구현 때 확인할 것
 

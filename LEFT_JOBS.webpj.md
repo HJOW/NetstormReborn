@@ -105,7 +105,7 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 
 - **EL-9-89 메타 채팅 줄 단추 아래 18픽셀** — 2026-12-26 사용자 결정으로 보류. 조사 결과는 [C 묶음](#el-9d)에 있다.
 - **WB-AI20-03 방어·초반 경제 개선** — cpppj `CP-AIDEF-1`(2026-12-24 사용자 답 "나중에 결정")을 따른다. 자율로 할 일이 없다. [개선 AI](#cpp-ai20-1571)
-- **16차** — dotnetpj 전용이다. 그중 FSR 3.1은 2026-12-27에 dotnetpj의 확정 작업이 됐고 DLSS는 보류다.
+- **16차** — webpj·elecpj는 대상이 아니다(dotnetpj, 2026-12-30부터 FSR 3.1은 cpppj도). 그중 FSR 3.1은 2026-12-27에 dotnetpj의 확정 작업이 됐고 DLSS는 보류다.
 
 <a id="user-needed"></a>
 
@@ -568,7 +568,7 @@ elecpj의 차수별 적용(AGENTS elecpj 항목)은 [7.1절](#elecpj)에 있다.
 | 13 | 6개 언어 구현·브라우저 검증 완료(E1410·E1412·E1504), 네 언어 LAN 27문구 추가(E2807). 모국어 문장 교정은 3.9절 사람 확인. |
 | 14 | QuickJS 불필요. webpj가 공통 모드 API 기준 구현이다(아래). |
 | 15 | Reset All 확인 창·확정 가드와 모드 저장 키 삭제(E863·E1251·E1480·E1483), JSON 두 행(E1487) 완료. |
-| DN 16~18 | dotnetpj 전용 차수(16 DLSS/FSR 3.1·17 업스케일링 도구)는 웹 대상이 아니다. **18차 향상된 에셋은 AGENTS `d8598ed8a`에 따라 webpj 제외, elecpj 포함([EL-14](#el-14)).** 웹 배포물·번들·`webpj/www/data`·`prepare-assets` 결과에 향상 자산·옵션 행·저장 키·코드가 들어가지 않음을 EL-14-01 분리 검사로 지킨다. 기존 공통 메뉴 타이틀 RGB(CP1442·E1603 `titleMenu2x.bmp`)는 18차 이전 개선이라 웹에서 현행을 유지한다. |
+| DN 16~18 | 16차 DLSS/FSR 3.1과 17차 업스케일링 도구는 웹 대상이 아니다(16차 FSR 3.1과 18차는 2026-12-30부터 cpppj도 대상). **18차 향상된 에셋은 AGENTS `d8598ed8a`에 따라 webpj 제외, elecpj 포함([EL-14](#el-14)).** 웹 배포물·번들·`webpj/www/data`·`prepare-assets` 결과에 향상 자산·옵션 행·저장 키·코드가 들어가지 않음을 EL-14-01 분리 검사로 지킨다. 기존 공통 메뉴 타이틀 RGB(CP1442·E1603 `titleMenu2x.bmp`)는 18차 이전 개선이라 웹에서 현행을 유지한다. |
 | 21 | 새 캠페인 "Twisted Tide". 웹·Electron 모두 포함(2026-12-29 사용자 확인), 착수 전 → [0.22](#keep-your-island) |
 | EL 19 | elecpj 전용 차수(AGENTS `4d40ffaef`): cpppj `R.exe` 대용 단독 Node.js 서버는 웹 대상이 아니다 → [EL-15](#el-15). 스크립트·서버 번들이 webpj 배포물에 들어가지 않음을 EL-15-07로 확인한다. |
 
