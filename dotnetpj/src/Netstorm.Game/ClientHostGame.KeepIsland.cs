@@ -76,10 +76,11 @@ public sealed partial class ClientHostGame
         session.BuildKeepIslandWorld(plan);
         KeepIslandWorld island = session.KeepIsland ?? throw new InvalidOperationException("Twisted Tide 배치 실패");
         RawSurfaceStorage storage = _surfaceGlobals.Storage;
-        // 사제가 없어 원본 규칙은 지도 한가운데를 고르므로 지킬 신전에서 시작한다.
-        ReadOnlySpan<byte> temple = storage.Pool.Slot(island.Temple);
+        // 사제가 없어 원본 규칙은 지도 한가운데를 고르므로 지킬 신전에서 시작한다. 객체를 볼 때의 원본 규칙(cpppj CameraHome::CenterOn)대로
+        // 오른쪽 아래 좌표에서 크기를 모두 뺀 자리를 가운데로 삼는다. 전에는 빼지 않아 신전이 왼쪽 위로 치우쳤다. 2026-12-31 DN 2.516(DN-KYIS-17)
+        ReadOnlySpan<byte> temple = storage.Pool.Slot(island.Temple); OriginalTypeRecord templeType = storage.Types[temple[RawSidPool.TypeOffset]];
         session.CameraWorldRedraw.Value = unchecked(session.CameraWorldRedraw.Value + 1);
-        session.Gameplay.Camera.RequestCenter(BinaryPrimitives.ReadSingleLittleEndian(temple[14..]), BinaryPrimitives.ReadSingleLittleEndian(temple[18..]),
+        session.Gameplay.Camera.RequestCenter(BinaryPrimitives.ReadSingleLittleEndian(temple[14..]) - templeType.FootX, BinaryPrimitives.ReadSingleLittleEndian(temple[18..]) - templeType.FootY,
             _driver.Screen.Width, _driver.Screen.Height, session.LocalState.MetaRebuild);
         var distortion = new KeepIslandDistortion(storage.Pool, storage.Types, storage.Shapes, _worldShapesDb ?? throw new InvalidOperationException("Twisted Tide의 실제 그림 없음"),
             island.Look, () => session.PlayerProcessClock.Now);
