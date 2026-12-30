@@ -32,7 +32,7 @@ struct KeepIslandTier { double hp{1},speed{1},damage{1},value{1};KeepIslandLook 
 // 웨이브의 묶음 하나다.
 struct KeepIslandGroup { std::string unit;int tier{},count{},path{};double gap{},delay{}; }; // 유닛 이름, 단계, 수, 갈래, 간격, 첫 적까지의 초다.
 // 적이 나오는 속도다.
-struct KeepIslandSpawnRules { double pace{1},minGap{};int restEvery{1};double restSeconds{}; }; // 시각 배율, 같은 갈래의 최소 간격, 쉬는 단위(마리)와 그때마다 더 쉬는 초다.
+struct KeepIslandSpawnRules { double pace{1},minGap{};int restEvery{1};double restSeconds{};int airSpread{}; }; // 시각 배율, 같은 갈래의 최소 간격, 쉬는 단위(마리)와 그때마다 더 쉬는 초, 공중 적이 갈래의 시작점에서 좌우로 퍼지는 최대 칸 수다(마지막은 2026-12-30 CP1598에서 추가).
 // 유닛 업그레이드의 규칙이다.
 struct KeepIslandUpgradeRules { int maxLevel{1};double percent{},costPercent{},rangePercent{};int rangeMaxLevel{1};double seconds{};std::vector<std::string> excluded; }; // 최고 레벨, HP·공격력과 가격이 레벨마다 복리로 느는 비율(%), 사거리에 레벨마다 더하는 비율(%)과 그 증가가 멈추는 레벨, 걸리는 게임 초, 제외 유닛이다. (2026-12-30 CP1596: 10레벨 정책)
 // 모든 스테이지가 함께 쓰는 규칙이다.

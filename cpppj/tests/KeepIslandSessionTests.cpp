@@ -80,6 +80,20 @@ TEST_CASE(KeepIslandSession_EveryEnemyArrives) {
         if (run.sections.empty() || !run.told.empty()) std::fprintf(stderr,"%s\n",unit.c_str()); // 어느 종류인지 남긴다.
     }
 }
+// 공중 적은 가려진 구역의 같은 높이에서 좌우로 흩어져 나와 모두 신전에 닿는다. 숫자는 네 판본이 같다. (2026-12-30 CP1598)
+TEST_CASE(KeepIslandSession_AirEnemiesSpread) {
+    const std::vector<int> wanted{0,-11,7,-4,14,3,-8,9,-2,-13,5,-6};std::set<int> all;for (int index=0;index<290;++index) all.insert(KeepIslandAirOffset(index,14));CHECK(all.size()==29 && *all.begin()==-14 && *all.rbegin()==14);
+    for (const auto* unit:{"sunFlyer","sunBalloon"}) { // 직접 나는 훨리기그와 원본 이동을 쓰는 벌룬이다.
+        Island run("KeepIsland1",Single(unit,12,1));std::map<std::uint16_t,std::size_t> seen;std::vector<std::pair<float,float>> starts;run.World().StartNow();
+        run.Step(150,[&] { for (const auto sid:run.World().Enemies()) if (seen.emplace(sid.value,starts.size()).second) starts.emplace_back(KeepIslandSlot::Real(run.Raw(sid),KeepIslandSlot::kX),KeepIslandSlot::Real(run.Raw(sid),KeepIslandSlot::kY));return !run.sections.empty(); });
+        std::vector<int> offsets;bool level=true;const auto top=static_cast<float>(run.plan.stage->hiddenRows-8);for (const auto& [x,y]:starts) { offsets.push_back(static_cast<int>(std::lround(x-starts.front().first)));level=level && y>=top && y<top+1; }
+        CHECK(offsets==wanted && level && run.sections==std::vector<std::string>{"Succeeded"});CHECK(run.HitPoints(run.World().Temple())==5000-12*static_cast<int>(run.data->units.at(unit).damage));
+    }
+    // 갈래마다 따로 세므로 번갈아 나와도 한 갈래의 순서는 그대로고, 둘째 갈래는 셋째 값에서 시작한다.
+    auto waves=Single("sunBalloon",4,1);waves[0].push_back(waves[0][0]);waves[0][1].path=1;Island run("KeepIsland4",waves);std::map<std::uint16_t,int> columns;const float foot=(static_cast<float>(run.session->Core().types[run.Type("sunBalloon")].footX)-1)/2;run.World().StartNow();
+    run.Step(12,[&] { for (const auto sid:run.World().Enemies()) columns.try_emplace(sid.value,static_cast<int>(std::lround(KeepIslandSlot::Real(run.Raw(sid),KeepIslandSlot::kX)-foot)));return columns.size()==8; });
+    std::multiset<int> seen,expected;for (const auto& [sid,x]:columns) seen.insert(x);for (std::size_t index=0;index<4;++index) for (std::size_t path=0;path<2;++path) expected.insert(run.plan.stage->paths[path].front()[0]+wanted[index+path*2]);CHECK(seen==expected);
+}
 // 신전이 무너지면 바로 지고 게임이 멈춘다. 전투로 없앤 적은 가치의 25%를 준다. 적의 HP만 난이도와 웨이브를 따른다.
 TEST_CASE(KeepIslandSession_LossRewardAndDifficulty) {
     { Island run("KeepIsland1",Single("bulf"));SetRawSquidHitPoints(run.session->Core().pool,run.World().Temple(),1);run.World().StartNow();run.Step(120,[&] { return !run.sections.empty(); });CHECK(run.sections==std::vector<std::string>{"Failed"} && run.pauses==1); }

@@ -35,6 +35,7 @@ std::uint32_t KeepIslandBridgeFrame(std::span<const o::FrameCode> codes,int mask
     for (std::size_t index=0;index<codes.size();++index) if (codes[index].side==side) { if (codes[index].flags&kHardFrame) return static_cast<std::uint32_t>(index);plain=std::min(plain,index); } // 같은 글자의 조각 가운데 강화된 것을 먼저 고른다.
     if (plain==codes.size()) throw std::runtime_error("Twisted Tide 다리 조각이 없습니다");return static_cast<std::uint32_t>(plain);
 }
+int KeepIslandAirOffset(int index,int spread) { return static_cast<int>(std::floor(std::fmod(0.5+index*0.618033988749895,1.0)*(2*spread+1)))-spread; }
 std::set<KeepIslandCell> KeepIslandCells(const std::vector<std::vector<KeepIslandCell>>& paths) {
     std::set<KeepIslandCell> cells;const auto sign=[](int value) { return value>0 ? 1 : value<0 ? -1 : 0; };
     // 갈래의 구간마다 시작 칸부터 끝 칸까지 한 칸씩 넣는다.
@@ -89,7 +90,7 @@ void KeepIslandWorld::Spawn(const KeepIslandSpawn& spawn) {
     const auto& cells=stage.paths[static_cast<std::size_t>(spawn.path)];const auto route=BuildKeepIslandRoute(cells);const bool balloon=Balloon(spawn.unit);
     const float footX=(static_cast<float>(record.footX)-1)/2,footY=(static_cast<float>(record.footY)-1)/2; // 공중 유닛은 발자국의 가운데를 맞춘다.
     Enemy enemy;enemy.air=base.air;enemy.walks=!base.air || balloon;enemy.speed=base.speed*tier.speed;enemy.damage=static_cast<std::int32_t>(Round(base.damage*tier.damage));enemy.value=static_cast<std::int32_t>(std::floor(base.value*tier.value));enemy.look=&tier.look;enemy.begin=hooks_.now();
-    enemy.start=base.air ? o::RawPathPoint{static_cast<float>(cells.front()[0])+footX,static_cast<float>(std::max(4,stage.hiddenRows-kAirSpawnRows))} : route.points.front();
+    enemy.start=base.air ? o::RawPathPoint{static_cast<float>(cells.front()[0]+KeepIslandAirOffset(airborne_.try_emplace(spawn.path,spawn.path*2).first->second++,data.rules.spawn.airSpread))+footX,static_cast<float>(std::max(4,stage.hiddenRows-kAirSpawnRows))} : route.points.front();
     enemy.end=base.air ? o::RawPathPoint{static_cast<float>(stage.temple[0])-3.5F+footX,static_cast<float>(stage.temple[1])-3.5F+footY} : route.points.back();
     const auto sid=hooks_.create(type);if (!sid.value) { waves_.EnemyArrived();return; } // 객체 번호가 바닥나면 이 적만 건너뛴다. 남은 수를 되돌려 웨이브가 끝나지 않는 일을 막는다.
     enemies_.insert_or_assign(sid.value,enemy);hooks_.owner(sid,kEnemy);if (balloon) hooks_.pool->AllocatedBytes(sid)[KeepIslandSlot::kHeight]=kCruiseHeight;

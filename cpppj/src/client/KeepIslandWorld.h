@@ -20,6 +20,9 @@ KeepIslandRoute BuildKeepIslandRoute(std::span<const KeepIslandCell> cells); // 
 // 이웃 연결 비트(1 북·2 동·4 남·8 서)에 맞는 강화된 다리 조각의 프레임 번호다. 원본과 같은 방향 글자 표로 고르고, 강화 조각이 없는 글자(이웃이 하나도 없는 P)는 같은 글자의 첫 조각을 쓴다.
 // 숫자 표를 손으로 옮겨 적었을 때 막다른 끝과 세 갈래 조각이 뒤바뀌어 다리가 붙어만 있는 것처럼 보였다. (2026-12-30 CP1597: 사용자 제보로 바꿈)
 std::uint32_t KeepIslandBridgeFrame(std::span<const o::FrameCode> codes,int mask);
+// 갈래마다 따로 세는 순번(0부터)으로 공중 적의 시작 위치를 가로로 옮기는 칸 수(-spread~spread)다. 황금비 순서라 앞뒤 적이 멀리 떨어지고 한쪽에 몰리지 않는다.
+// 난수를 쓰지 않아 네 판본과 다시 하기에서 같은 자리에 나온다. (2026-12-30 CP1598: 한 줄로만 내려오던 것을 사용자 요청으로 퍼뜨림)
+int KeepIslandAirOffset(int index,int spread);
 std::set<KeepIslandCell> KeepIslandCells(const std::vector<std::vector<KeepIslandCell>>& paths); // 모든 갈래가 지나는 칸이다. 합쳐지는 칸은 한 번만 든다.
 // 세션의 실제 장치다. 모두 필요하다.
 struct KeepIslandWorldHooks {
@@ -68,7 +71,8 @@ private:
     // 살아 있는 적 하나다: 직접 나는지·세션의 이동을 쓰는지, 속도, 신전 피해, 가치, 겉모습, 날아가는 시작/끝, 나온 시각, 타서 사라질 시각(음수면 아직 아님)이다.
     struct Enemy { bool air{},walks{};double speed{};std::int32_t damage{},value{};const KeepIslandLook* look{};o::RawPathPoint start{},end{};double begin{},burnUntil{-1}; };
     o::Sid Place(std::uint32_t type,int x,int y,std::uint32_t owner,std::optional<std::uint32_t> frame={},int level=0); // 객체를 만들어 소유자·프레임·레벨을 정하고 놓는다.
-    void Spawn(const KeepIslandSpawn& spawn); // 적 하나를 경로 시작점(지상) 또는 가려진 구역 위쪽(공중)에 내보낸다.
+    void Spawn(const KeepIslandSpawn& spawn); // 적 하나를 경로 시작점(지상) 또는 가려진 구역 위쪽의 좌우로 퍼진 자리(공중)에 내보낸다.
+    std::map<int,int> airborne_; // 갈래마다 다음 공중 적의 순번이다. 가로로 퍼진 시작 위치를 고른다. 갈래끼리 좌우로 똑같이 움직이지 않게 갈래 번호의 두 배에서 시작한다. (2026-12-30 CP1598)
     void Step(o::Sid sid,Enemy& enemy,double now,double seconds); // 적 하나의 프레임이다: 사라진 적 정리, 타는 시간, 얼림, 직접 나는 비행체의 이동.
     void Arrive(o::Sid sid); // 신전에 닿은 적이다. 폭발하고 불이 붙은 채 잠시 뒤 사라지며 신전에 피해를 준다.
     void Gone(o::Sid sid); // 적 하나를 목록에서 빼고 전투로 파괴됐으면 가치의 정해진 비율을 준다.
