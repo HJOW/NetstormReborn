@@ -34,6 +34,11 @@ struct Probe { // Native의 응답과 현재 Config 출력 버퍼만 제공한�
     }
 };
 }
+// 열어도 되는 링크는 웹·메일 주소와 이 컴퓨터의 문서뿐이다. 실행 파일, 네트워크 공유, 상위 폴더, 다른 프로토콜은 거부한다.
+TEST_CASE(HelpLinkPolicy_OnlySafeLinksOpen) {
+    for (const auto* url:{"http://example.com/a","HTTPS://example.com","mailto:a@example.com","file:NetStormPieceList.html","file:///C:/Games/Net Storm/list.HTM","file:C:\\Games\\readme.txt"}) CHECK(IsSafeHelpLink(url)); // 정상 링크다.
+    for (const auto* url:{"","http:","http:calc.exe","https://a b","file:","file:calc.exe","file:C:\\Windows\\System32\\calc.exe","file://server/share/a.html","file:\\\\server\\a.html","file:../a.html","file:a.html\"x","telnet:host","ftp://host/a","javascript:alert(1)","calc.exe"}) CHECK(!IsSafeHelpLink(url)); // 거부할 링크다.
+}
 // 원래 token helper까지 실제 CPU로 실행한91개의 전체 trace/중단을 대조한다.
 TEST_CASE(HelpLinkPolicy_Native91RoutesProtocolCommandsAndPartialEffects) {
     std::ifstream input(NETSTORM_HELP_LINKS_FIXTURE);CHECK(input.good());std::string line;std::size_t count{};

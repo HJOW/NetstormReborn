@@ -44,5 +44,6 @@ TEST_CASE(ExternalHelpClient_WindowsUnicodeLongCommandAndCurrentConfig) {
     ClientOptions options;options.gameDirectory=::netstorm::test::PatchRoot();Client client(std::move(options)); // 창/Run 없이 현재 설정만 만든다.
     client.Configuration().Set("autoOpen","");client.Configuration().Set("probe:",ConfigLiteral(prefix+"%1"));std::string configured;CHECK(client.Configuration().ReadString("probe:",configured) && configured==prefix+"%1"); //원래 Config 문법에서 인용을 보존한 명시 입력이다.
     OpenClientExternalHelp(client,"probe:payload");const auto observed=WaitProof(proof,expected);CHECK(!observed.empty());CHECK(expected.size()>512); // 현재 Config/정책과 실제 자식의 결과다.
+    const auto refused=work/"refused.txt";{ Environment watch(refused);OpenClientExternalHelp(client,'"'+Utf8(helper)+"\" payload:x");OpenClientExternalHelp(client,"other:"+Utf8(helper));OpenClientExternalHelp(client,"file:"+Utf8(helper));std::this_thread::sleep_for(std::chrono::milliseconds(500)); }CHECK(!std::filesystem::exists(refused)); // 설정에 없는 프로토콜과 실행 파일을 가리키는 링크는 아무것도 실행하지 않는다.
     const auto missing=work/"does-not-exist.exe";CHECK(!StartWindowsHelpCommand('"'+Utf8(missing)+"\" payload")); // 원래 OS 실패 반환도 다른 프로그램의 실행으로 바꾸지 않는다.
 }

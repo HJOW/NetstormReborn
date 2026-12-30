@@ -12,6 +12,15 @@ template<class Function> const Function& Need(const Function& function) { // 미
 std::string_view Text(std::string_view value) { return value.substr(0,value.find('\0')); } // 첫NUL 뒤는 원문 CString처럼 소비하지 않는다.
 void Patch(o::OriginalEdition edition) { if (edition!=o::OriginalEdition::Patch1078) throw std::invalid_argument("Help 링크 정책은 실제10.78 경계가 필요합니다"); } //CD 순서는 별도 근거가 필요하다.
 }
+bool IsSafeHelpLink(std::string_view url) {
+    url=url.substr(0,url.find('\0'));const auto lower=o::AsciiLower(url);const auto starts=[&](std::string_view prefix) { return lower.size()>prefix.size() && lower.starts_with(prefix); }; // 접두 뒤에 내용이 있어야 한다.
+    if (std::ranges::any_of(lower,[](char byte) { const auto value=static_cast<unsigned char>(byte);return value<0x20U || value==0x7fU || byte=='"'; })) return false;
+    if (starts("http://") || starts("https://") || starts("mailto:")) return lower.find(' ')==lower.npos;
+    if (!starts("file:")) return false;
+    std::string path(lower.substr(5));std::ranges::replace(path,'\\','/');const auto slashes=path.find_first_not_of('/'); // file:, file:///는 이 컴퓨터이고 빗금 두 개는 다른 컴퓨터의 공유다.
+    if (slashes==path.npos || slashes==2 || slashes>3 || path.find("..")!=path.npos) return false;
+    return path.ends_with(".html") || path.ends_with(".htm") || path.ends_with(".txt");
+}
 // 원본 토큰을78개 입력 바이트에서 제한하므로 콜론의 단순 substr 분할로 대신하지 않는다.
 HelpLinkAddress ParseHelpLinkAddress(std::string_view value) {
     value=Text(value);HelpLinkAddress result;

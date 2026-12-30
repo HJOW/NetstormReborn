@@ -20,6 +20,9 @@ struct ExternalHelpHooks { // 큰 설정/OS 장치는 원래 선택 위치에서
     std::function<bool(std::string_view,std::string&)> readString; //00441300의 현재 값/변경 반환이다. 두 번째 조회도 이전 값을 받는다.
     std::function<void(std::string_view)> launch; //004dd6b0(0,command,0)의 실제 비대기 실행이다.
 };
+// 제품이 열어도 되는 바깥 링크인지다. http·https·mailto 주소와, 이 컴퓨터의 문서(.html·.htm·.txt)를 가리키는 file: 주소만 참이다. 공백·따옴표·제어 문자가 든 http·mailto 주소와 네트워크 공유(\\서버) 파일은 거짓이다.
+// 사용: OpenClientExternalHelp가 Windows에 넘기기 전에 묻는다. 남이 만든 도움말 글의 링크로 임의 프로그램이 실행되던 원본 동작을 막는다. (2026-12-30 CP1599: 소스 점검 S1)
+bool IsSafeHelpLink(std::string_view url);
 HelpLinkAddress ParseHelpLinkAddress(std::string_view value); //기존487620의78입력 바이트/인용/연속 구분자 소비를 공유한다.
 void DispatchHelpLink(o::OriginalEdition edition,std::string_view value,const HelpLinkHooks& hooks); //4a00c0의 cmd 첫4비교/내부 주제/외부 분배다.
 bool ReadHelpProtocolCommand(std::string_view protocol,std::string& output,const ExternalHelpHooks& hooks); //4a0030의 protocol→protocol2와 '{' 재검사를 보존한다.
