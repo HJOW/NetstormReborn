@@ -97,21 +97,21 @@ class Checker:
         """공통 규칙 값을 계약 1·3·4절과 대조한다. (2026-12-29 CM-KYIS-01)"""
         rules = self.data.get("rules", {})
         # 사용자가 정한 고정 값이다. 바꾸려면 계약부터 고쳐야 한다.
-        for key, value in (("startMoney", 1000), ("killRewardPercent", 25), ("hpPerWave", 6), ("firstCountdown", 180), ("nextCountdown", 30), ("allowSpells", False)):
+        for key, value in (("killRewardPercent", 25), ("hpPerWave", 6), ("firstCountdown", 180), ("nextCountdown", 30), ("allowSpells", False)):
             if rules.get(key) != value:
                 self.problem("rules", f"{key} 는 {value} 이어야 합니다: {rules.get(key)!r}")
         scale = rules.get("difficultyHp", [])
         if len(scale) != 5 or any(not isinstance(value, (int, float)) for value in scale) or list(scale) != sorted(scale) or scale[2] != 1:
             self.problem("rules", "difficultyHp 는 아주 쉬움부터 아주 어려움까지 커지는 값 5개이고 보통은 1이어야 합니다.")
-        # 난이도별 시작 자금과 6번째 웨이브부터의 HP 증가율이다. startMoney 는 새 값을 아직 읽지 않는 판본(dotnetpj, cpppj)을 위해 남아 있다. (2026-12-30 CM-KYIS-16)
+        # 난이도별 시작 자금과 6번째 웨이브부터의 HP 증가율이다. (2026-12-30 CM-KYIS-16)
         if rules.get("difficultyMoney") != [3000, 2500, 2000, 1500, 1000]:
             self.problem("rules", f"difficultyMoney 는 아주 쉬움부터 3000, 2500, 2000, 1500, 1000 이어야 합니다: {rules.get('difficultyMoney')!r}")
         if rules.get("hpPerWaveLate") != {"after": 5, "percent": 8}:
             self.problem("rules", f"hpPerWaveLate 는 5번째 웨이브까지 그대로, 그 뒤 8% 여야 합니다: {rules.get('hpPerWaveLate')!r}")
         if rules.get("prices", {}).get("thunderFence") != 800:
             self.problem("rules", "thunderFence 가격은 800이어야 합니다.")
-        # 유닛 업그레이드의 최대 레벨, 증가율, 시간이다. 공격력이 더해지기만 하는 유닛은 linearDamage 에 있고, excluded 는 그 규칙을 모르는 판본을 위해 남아 있다. (2026-12-29 CM-KYIS-07, 2026-12-30 CM-KYIS-16)
-        if rules.get("upgrade") != {"maxLevel": 10, "percent": 20, "costPercent": 20, "rangePercent": 10, "rangeMaxLevel": 3, "seconds": 4, "excluded": ["thunderFence"], "linearDamage": {"thunderFence": 5}}:
+        # 유닛 업그레이드의 최대 레벨, 증가율, 시간이다. 공격력이 더해지기만 하는 유닛은 linearDamage 에 있다. (2026-12-29 CM-KYIS-07, 2026-12-30 CM-KYIS-16)
+        if rules.get("upgrade") != {"maxLevel": 10, "percent": 20, "costPercent": 20, "rangePercent": 10, "rangeMaxLevel": 3, "seconds": 4, "linearDamage": {"thunderFence": 5}}:
             self.problem("rules", f"upgrade 는 최대 레벨 10, 힘·가격 20% 복리, 사거리 10%씩 3레벨까지, 4초, thunderFence 공격력 5%씩이어야 합니다: {rules.get('upgrade')!r}")
         # 처음부터 레벨이 오른 채 놓이는 워크샾이다. (2026-12-29 CM-KYIS-08)
         if rules.get("workshopLevels") != {"sunFactory": 3}:

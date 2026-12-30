@@ -1,7 +1,6 @@
 {
   "format": 1,
   "rules": {
-    "startMoney": 1000,
     "killRewardPercent": 25,
     "hpPerWave": 6,
     "spawn": {"pace": 1.5, "minGap": 0.6, "restEvery": 10, "restSeconds": 1, "airSpread": 14},
@@ -13,7 +12,7 @@
     "prices": {"thunderFence": 800},
     "forbidden": ["rainFence", "rainWalker", "sunAviary", "sunBlocker", "windBlocker", "thunderBlocker", "rainBlocker", "sunFence"],
     "allowSpells": false,
-    "upgrade": {"maxLevel": 10, "percent": 20, "costPercent": 20, "rangePercent": 10, "rangeMaxLevel": 3, "seconds": 4, "excluded": ["thunderFence"], "linearDamage": {"thunderFence": 5}},
+    "upgrade": {"maxLevel": 10, "percent": 20, "costPercent": 20, "rangePercent": 10, "rangeMaxLevel": 3, "seconds": 4, "linearDamage": {"thunderFence": 5}},
     "workshopLevels": {"sunFactory": 3},
     "bridgeLook": {"tint": [92, 8, 20], "mix": 0.86, "scale": 1, "stretch": 1, "wobble": 0}
   },

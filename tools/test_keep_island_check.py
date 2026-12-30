@@ -56,7 +56,6 @@ class KeepIslandCheckTest(unittest.TestCase):
 
     def test_adjusted_values(self):
         """사용자가 조정한 시작 자금·경로 기준 길이·간헐천 거리에서 벗어나면 알린다. (2026-12-29 CM-KYIS-04)"""
-        self.assertIn("startMoney 는 1000", self.edited(lambda data: data["rules"].__setitem__("startMoney", 2000)))
         self.assertIn("difficultyMoney 는", self.edited(lambda data: data["rules"]["difficultyMoney"].__setitem__(2, 1000)))
         self.assertIn("hpPerWaveLate 는", self.edited(lambda data: data["rules"]["hpPerWaveLate"].__setitem__("percent", 6)))
         self.assertIn("1스테이지 경로는 128칸", self.edited(lambda data: data["stages"][0]["paths"][0].__setitem__(0, [132, 73])))

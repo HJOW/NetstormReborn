@@ -1,6 +1,6 @@
 # Twisted Tide 추가 조정 — webpj·elecpj E3080 (2026-12-30)
 
-규칙은 [공통 계약 3.2절](keep-your-island-sacred-contract-20261229.md#balance-3)이다. dotnetpj(DN-KYIS-15)와 cpppj(CP-KYIS-7)에는 아직 넣지 않았다.
+규칙은 [공통 계약 3.2절](keep-your-island-sacred-contract-20261229.md#balance-3)이다. dotnetpj와 cpppj는 [2.514·1601](keep-island-balance-dn2514-cp1601-20261230.md)에서 넣었다.
 
 ## 사용자가 정한 것
 
@@ -22,13 +22,13 @@
 | `core/raw-campaign-session-arc-spire.js`, `core/raw-surface-storage.js` | 위 장치의 두 연결 지점 |
 | `core/squid-reward.js` | 들어간 돈을 더하는 선택 장치 `bindInvested`. 메뉴와 지급이 같은 본문을 쓴다 |
 
-공통 자료에는 새 이름(`difficultyMoney`, `hpPerWaveLate`, `upgrade.linearDamage`)으로 더했다. 옛 값 `startMoney`와 `upgrade.excluded`는 아직 옛 규칙을 쓰는 dotnetpj·cpppj가 읽으므로 CP-KYIS-7까지 남긴다.
+공통 자료에는 새 이름(`difficultyMoney`, `hpPerWaveLate`, `upgrade.linearDamage`)으로 더했다. 옛 값 `startMoney`와 `upgrade.excluded`는 두 판본이 끝난 뒤 지웠다(cpppj 1601과 같은 날).
 
 ## 하면서 찾은 것
 
-- **다시 시작해도 처음 난이도가 남았다.** 난이도를 바꾸고 다시 시작하면 적 HP가 처음 난이도 그대로였다. 시작 자금과 함께 고쳤다. dotnetpj와 cpppj도 같은지 확인해야 한다.
+- **다시 시작해도 처음 난이도가 남았다.** 난이도를 바꾸고 다시 시작하면 적 HP가 처음 난이도 그대로였다. 시작 자금과 함께 고쳤다. dotnetpj와 cpppj에도 같은 결함이 있어 함께 고쳤다.
 - **전류를 내는 곳이 두 군데다.** 화면 없는 시험은 세션 쪽을, 실제 게임은 장기 저장소 쪽(`RawSurfaceStorage`)을 쓴다. 처음에는 세션 쪽만 연결해 단위 시험은 통과하고 실제 창에서만 피해가 늘지 않았다. 다른 판본을 할 때도 실제 실행에서 피해를 재야 한다.
-- **붉은 다리 옆에 플레이어 다리를 이을 자리가 없어졌다(E3077의 영향).** 고치기 전에는 잘못 고른 조각의 옆이 열려 있어 1번 스테이지에서 한두 곳에 이을 수 있었다. 조각을 바로잡은 뒤에는 붉은 다리의 이어지지 않은 면이 모두 닫혀 있다. 섬 가장자리의 배치 후보는 전후가 같다. 계약 2.1절은 이을 수 있다고 적고 있으므로 어떻게 할지 사용자가 정해야 한다(CM-KYIS-17).
+- **붉은 다리 옆에 플레이어 다리를 이을 자리가 없어졌다(E3077의 영향).** 고치기 전에는 잘못 고른 조각의 옆이 열려 있어 1번 스테이지에서 한두 곳에 이을 수 있었다. 조각을 바로잡은 뒤에는 붉은 다리의 이어지지 않은 면이 모두 닫혀 있다. 섬 가장자리의 배치 후보는 전후가 같다. 사용자가 그대로 두기로 정했다(CM-KYIS-17). 계약 2.1절도 고쳤다.
 
 ## 확인
 

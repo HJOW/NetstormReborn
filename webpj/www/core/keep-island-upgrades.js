@@ -26,14 +26,13 @@ export function keepIslandLinearScale(level, percent) { return (100 + (level - 1
 
 // 스테이지 하나의 업그레이드 상태이다.
 export class KeepIslandUpgrades {
-    // 세션 소유자, 자료의 규칙({ maxLevel, percent, costPercent, rangePercent, rangeMaxLevel, seconds, excluded, linearDamage }), 월드의 판정, 레벨(SID → 2 이상), 진행 중(SID → { until, picture }), 제외 TYPE, 공격력을 복리가 아니라 더해서 올리는 TYPE → 비율(%) 이다.
-    #owner; #rules; #hooks; #levels = new Map(); #running = new Map(); #excluded; #linear; #bound = false;
+    // 세션 소유자, 자료의 규칙({ maxLevel, percent, costPercent, rangePercent, rangeMaxLevel, seconds, linearDamage }), 월드의 판정, 레벨(SID → 2 이상), 진행 중(SID → { until, picture }), 공격력을 복리가 아니라 더해서 올리는 TYPE → 비율(%) 이다.
+    #owner; #rules; #hooks; #levels = new Map(); #running = new Map(); #linear; #bound = false;
 
-    // 소유자와 업그레이드 규칙·연결 장치를 받고 업그레이드할 수 없는 유닛 TYPE 집합을 만든다.
+    // 소유자와 업그레이드 규칙·연결 장치를 받고 공격력을 더해서 올리는 유닛의 TYPE 표를 만든다.
     constructor(owner, rules, hooks) {
         this.#owner = owner; this.#rules = rules; this.#hooks = hooks;
         const find = (name) => owner.assets.game.typeTable.find(name); this.#linear = new Map(Object.entries(rules.linearDamage).map(([name, percent]) => [find(name), percent]));
-        this.#excluded = new Set(rules.excluded.map(find).filter((type) => !this.#linear.has(type))); // excluded 의 아크 스파이어는 아직 이 규칙을 모르는 판본을 위해 남은 값이다.
     }
 
     // 값을 읽는 본문들에 배율 장치를 연결한다.
@@ -97,7 +96,7 @@ export class KeepIslandUpgrades {
     state(sid) {
         const o = this.#owner; if (!(sid > 0) || sid >= o.core.pool.capacity) return null;
         const raw = o.core.pool.slot(sid), type = raw[TYPE_AT], record = o.core.types[type];
-        if (raw[OWNER_AT] !== PLAYER || (raw[STATE_AT] & OFF_MAP) || (raw[EXTRA_AT] & (ABSTRACT | PICTURE)) || this.#excluded.has(type) || !this.#hooks.eligible(sid)) return null;
+        if (raw[OWNER_AT] !== PLAYER || (raw[STATE_AT] & OFF_MAP) || (raw[EXTRA_AT] & (ABSTRACT | PICTURE)) || !this.#hooks.eligible(sid)) return null;
         const kind = classifyAiTarget(record.flags2, record.group); if (kind !== AiTargetKind.Gun && kind !== AiTargetKind.Supply) return null;
         const level = this.level(sid), cost = this.#cost(type, level); if (!(cost > 0)) return null;
         const reason = level >= this.#rules.maxLevel ? 'max' : this.busy(sid) ? 'busy' : this.#money() < cost ? 'money' : 'ready';
