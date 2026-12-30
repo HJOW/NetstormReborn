@@ -335,6 +335,7 @@ private:
     void StoreSkirmishSettings(const SkirmishSettings& settings); // 12차: 스커미시 설정을 설정 객체에 쓴다.
     std::string SkirmishOrProductBody(std::string_view target,std::string_view body); // 12차: 스커미시 화면 본문 또는 제품 전용 Tell 본문이다.
     bool PrepareKeepIsland(std::string_view name); // 21차 캠페인: 스테이지의 대본·월드 파일과 시작 계획을 만든다. 자료나 바탕 요새를 읽지 못하면 기록만 남기고 거짓이다. (2026-12-30 CP1595: 21차 캠페인)
+    int KeepIslandDifficulty(); // 지금 설정된 난이도의 자리(0~4)다. 21차 캠페인의 시작 자금과 적 HP에 쓴다. (2026-12-30 CP1601: 21차 조정)
     void UpdateKeepIslandStatus(); // 21차 캠페인의 웨이브 번호와 카운트다운(또는 남은 적)을 지도 위쪽 가운데에 표시한다. 안내 창이나 메뉴가 열려 있으면 지운다.
     const KeepIslandTexts& KeepIslandPhrases(); // 현재 언어의 화면 문구 틀이다. 언어가 바뀌면 다시 읽는다.
     std::shared_ptr<const KeepIslandData> keepIslandData_; // 한 번 읽은 여섯 스테이지의 자료다.

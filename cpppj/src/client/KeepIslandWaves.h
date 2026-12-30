@@ -12,7 +12,7 @@ struct KeepIslandSpawn { double at{};std::string unit;int tier{},path{}; }; // �
 enum class KeepIslandPhase { Countdown,Wave,Won,Lost }; // 다음 웨이브 대기, 출현·전투, 승리, 패배다.
 // 한 웨이브의 묶음을 출현 시각 순서로 편다. 자료의 시각을 pace배로 늘리고 같은 갈래는 minGap초 이상 띄우며 restEvery마리마다 restSeconds초를 더 쉰다. 뒤로 민 시간은 그 뒤의 적 모두에 더한다.
 std::vector<KeepIslandSpawn> KeepIslandSpawnList(std::span<const KeepIslandGroup> groups,const KeepIslandSpawnRules& rules);
-double KeepIslandWaveHp(int wave,double percent); // 0부터 센 웨이브에 나오는 적의 HP 배율이다. 첫 웨이브가 1이다.
+double KeepIslandWaveHp(int wave,const KeepIslandRules& rules); // 0부터 센 웨이브에 나오는 적의 HP 배율이다. 첫 웨이브가 1이고 rules.lateAfter번째를 지나면 더 빨리 는다. (2026-12-30 CP1601: 21차 조정)
 std::string KeepIslandClock(double seconds); // 초를 'M:SS'로 바꾼다. 0초가 되기 전에는 1초로 올려 보인다.
 // 스테이지 하나의 진행 상태다.
 class KeepIslandWaves {

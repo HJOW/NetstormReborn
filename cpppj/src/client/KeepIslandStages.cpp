@@ -29,11 +29,13 @@ std::vector<std::string> Names(const Json& value) { std::vector<std::string> res
 std::vector<std::pair<std::string,int>> Numbers(const Json& value) { std::vector<std::pair<std::string,int>> result;for (const auto& [name,item]:value.Members()) result.emplace_back(name,static_cast<int>(item.AsInt()));return result; }
 // 공통 규칙을 읽는다.
 KeepIslandRules Rules(const Json& value) {
-    KeepIslandRules rules;rules.startMoney=Integer(value,"startMoney");rules.killRewardPercent=Integer(value,"killRewardPercent");rules.hpPerWave=Real(value,"hpPerWave");rules.firstCountdown=Real(value,"firstCountdown");rules.nextCountdown=Real(value,"nextCountdown");
+    KeepIslandRules rules;rules.killRewardPercent=Integer(value,"killRewardPercent");rules.hpPerWave=Real(value,"hpPerWave");rules.firstCountdown=Real(value,"firstCountdown");rules.nextCountdown=Real(value,"nextCountdown");
     const auto& spawn=Member(value,"spawn");rules.spawn={Real(spawn,"pace"),Real(spawn,"minGap"),std::max(1,Integer(spawn,"restEvery")),Real(spawn,"restSeconds"),Integer(spawn,"airSpread")};
-    const auto& upgrade=Member(value,"upgrade");rules.upgrade={Integer(upgrade,"maxLevel"),Real(upgrade,"percent"),Real(upgrade,"costPercent"),Real(upgrade,"rangePercent"),Integer(upgrade,"rangeMaxLevel"),Real(upgrade,"seconds"),Names(Member(upgrade,"excluded"))};
+    const auto& late=Member(value,"hpPerWaveLate");rules.lateAfter=Integer(late,"after");rules.latePercent=Real(late,"percent");
+    const auto& upgrade=Member(value,"upgrade");rules.upgrade={Integer(upgrade,"maxLevel"),Real(upgrade,"percent"),Real(upgrade,"costPercent"),Real(upgrade,"rangePercent"),Integer(upgrade,"rangeMaxLevel"),Real(upgrade,"seconds"),Numbers(Member(upgrade,"linearDamage"))};
     for (const auto& item:Member(value,"difficultyHp").Items()) rules.difficultyHp.push_back(item.AsDouble()); // 다섯 난이도 순서다.
-    if (rules.difficultyHp.size()!=5) throw std::runtime_error("Twisted Tide 난이도 배율은 다섯 개여야 합니다");
+    for (const auto& item:Member(value,"difficultyMoney").Items()) rules.difficultyMoney.push_back(static_cast<int>(item.AsDouble())); // 다섯 난이도 순서다.
+    if (rules.difficultyHp.size()!=5 || rules.difficultyMoney.size()!=5) throw std::runtime_error("Twisted Tide 난이도 배율과 시작 자금은 다섯 개여야 합니다");
     rules.prices=Numbers(Member(value,"prices"));rules.workshopLevels=Numbers(Member(value,"workshopLevels"));rules.forbidden=Names(Member(value,"forbidden"));rules.bridgeLook=Look(Member(value,"bridgeLook"));return rules;
 }
 // 스테이지 하나를 읽고 묶음이 가리키는 종류·단계·갈래가 있는지 확인한다.
@@ -91,8 +93,8 @@ std::string KeepIslandTechnology(std::span<const o::RiftTypeRecord> types,const 
     return result;
 }
 // 시작 자금, 기술, 금지 목록을 담은 미션 Header 섹션 문자열을 만든다.
-std::string BuildKeepIslandHeader(const KeepIslandRules& rules,std::string_view technology) {
-    auto header="[Header]\nmissionType=\"Tutorial\"\nmissionNumber=1\nmyStartMoney="+std::to_string(rules.startMoney)+"\nmyTech=\""+std::string(technology)+"\"\n";
+std::string BuildKeepIslandHeader(const KeepIslandRules& rules,std::string_view technology,int difficulty) {
+    auto header="[Header]\nmissionType=\"Tutorial\"\nmissionNumber=1\nmyStartMoney="+std::to_string(rules.difficultyMoney.at(static_cast<std::size_t>(difficulty)))+"\nmyTech=\""+std::string(technology)+"\"\n";
     if (rules.forbidden.empty()) return header;header+="techAllowed=\"deny";for (const auto& name:rules.forbidden) header+=';'+name;return header+"\"\n"; // 금지 목록이 없으면 줄을 만들지 않는다.
 }
 // Territory 섹션의 첫 기록에 [패턴|회전, 소유자 1, 행/열, 씨앗, 0, 0]을 쓴다.
@@ -108,11 +110,11 @@ std::vector<std::uint8_t> JoinKeepIslandScript(std::string_view header,std::span
     joined.insert(joined.end(),header.begin(),header.end());joined.insert(joined.end(),body.begin()+mark,body.end());return joined;
 }
 // 빈 월드 fort와 머리말을 덧붙인 스크립트를 돌려주는 파일 읽기 함수를 만든다.
-o::ConfigInterface::FileReader MakeKeepIslandFileSource(const KeepIslandStage& stage,std::string header,std::vector<std::uint8_t> emptyWorld,std::string fortPath,o::ConfigInterface::FileReader read) {
+o::ConfigInterface::FileReader MakeKeepIslandFileSource(const KeepIslandStage& stage,std::function<std::string()> header,std::vector<std::uint8_t> emptyWorld,std::string fortPath,o::ConfigInterface::FileReader read) {
     return [header=std::move(header),fort=std::move(emptyWorld),fortKey=PathKey(fortPath),stem="/"+o::AsciiLower(stage.id)+".",read=std::move(read)](std::string_view path)->std::optional<std::vector<std::uint8_t>> {
         const auto wanted=PathKey(path);if (wanted==fortKey) return fort;
         if (wanted.find(stem)==wanted.npos || wanted.ends_with(".fort")) return std::nullopt;const auto body=read(path);
-        return body && !body->empty() ? std::optional(JoinKeepIslandScript(header,*body)) : std::nullopt;
+        return body && !body->empty() ? std::optional(JoinKeepIslandScript(header(),*body)) : std::nullopt;
     };
 }
 }

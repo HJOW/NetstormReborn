@@ -599,6 +599,7 @@ struct RawCampaignSession::Impl {
     MissionAiSettingsState missionAiSettings; // 실제600BYTE 설정 초기화가 읽는 현재 기본 전역이다.
     std::unique_ptr<KeepIslandWorld> keepIsland;std::unique_ptr<KeepIslandUpgrades> keepIslandUpgrades; // 21차 캠페인의 월드 처리와 유닛 업그레이드다. 다른 미션은 nullptr이다. (2026-12-30 CP1595: 21차 캠페인)
     std::vector<std::pair<std::uint32_t,float>> keepIslandCosts; // 이 판에서만 바꾼 TYPE의 원래 가격이다. 떠날 때 되돌린다.
+    std::optional<ArcSpireLink> ArcLink(Sid parent,Sid other) const; // 이어진 두 아크 스파이어의 배율이다. 21차 캠페인이 아니면 값이 없다. (2026-12-30 CP1601: 21차 조정)
     double UnitScale(Sid sid) const; // 유닛 한 기의 최대 HP·피해 배율이다. 21차 캠페인이 아니면 항상 1이다.
     double UnitRange(Sid sid) const; // 유닛 한 기의 사정거리 배율이다. 21차 캠페인이 아니면 항상 1이다. (2026-12-30 CP1596: 10레벨 정책)
     std::unique_ptr<RawRegionOwner> regionOwner; // 동일 Pool/hash0에서 현재 지면 소유자 BYTE를 읽는다.
@@ -2176,6 +2177,7 @@ struct RawCampaignSession::Impl {
         ArcSpireHooks hooks;
         hooks.range=[this](Sid sid) { return static_cast<float>(assets.game.Types()[core.pool.Slot(sid)[10]-70].definition.Number("range").value()); };
         hooks.damageRate=[this](Sid sid) { return hitTypes.at(core.pool.Slot(sid)[10]).damagePerSecond; };
+        hooks.link=[this](Sid parent,Sid other) { return ArcLink(parent,other); };
         hooks.find=[this](float x,float y,std::uint32_t type) { return world.Find(x,y,type); };
         hooks.iterate=[this](SquidSearchArea area,const std::function<void(Sid)>& consume) {
             RawSquidFinder finder(core.pool,core.hash,core.types);

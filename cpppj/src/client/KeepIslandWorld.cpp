@@ -104,7 +104,7 @@ void KeepIslandWorld::Spawn(const KeepIslandSpawn& spawn) {
     enemy.end=base.air ? o::RawPathPoint{static_cast<float>(stage.temple[0])-3.5F+footX,static_cast<float>(stage.temple[1])-3.5F+footY} : route.points.back();
     const auto sid=hooks_.create(type);if (!sid.value) { waves_.EnemyArrived();return; } // 객체 번호가 바닥나면 이 적만 건너뛴다. 남은 수를 되돌려 웨이브가 끝나지 않는 일을 막는다.
     enemies_.insert_or_assign(sid.value,enemy);hooks_.owner(sid,kEnemy);if (balloon) hooks_.pool->AllocatedBytes(sid)[KeepIslandSlot::kHeight]=kCruiseHeight;
-    hooks_.pop(sid,enemy.start.x,enemy.start.y,0);const double hitPoints=base.hp*tier.hp*data.rules.difficultyHp[static_cast<std::size_t>(plan_.difficulty)]*KeepIslandWaveHp(waves_.Wave(),data.rules.hpPerWave);
+    hooks_.pop(sid,enemy.start.x,enemy.start.y,0);const double hitPoints=base.hp*tier.hp*data.rules.difficultyHp[static_cast<std::size_t>(plan_.difficulty)]*KeepIslandWaveHp(waves_.Wave(),data.rules);
     hooks_.hitPoints(sid,std::max(1,static_cast<std::int32_t>(Round(hitPoints))));if (!enemy.walks) return;
     const std::array<o::RawPathPoint,2> straight{enemy.start,enemy.end};hooks_.walk(sid,base.air ? std::span<const o::RawPathPoint>(straight) : std::span<const o::RawPathPoint>(route.points),route.directions,static_cast<float>(enemy.speed),[this,sid] { Arrive(sid); });
 }

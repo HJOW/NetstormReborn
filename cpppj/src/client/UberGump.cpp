@@ -1018,19 +1018,20 @@ bool UberGump::StartSkirmish(const SkirmishSettings& settings) {
     BeginMission(std::string(kSkirmishMissionName));
     return true;
 }
-// 21차 캠페인의 시작 준비다. 대본은 언어 파일에 머리말을 붙인 것이고 월드 fort는 섬 하나만 있는 메모리 파일이며, 난이도는 적의 HP에만 쓰므로 지금 정한다. (2026-12-30 CP1595)
+// 21차 캠페인의 시작 준비다. 대본은 언어 파일에 머리말을 붙인 것이고 월드 fort는 섬 하나만 있는 메모리 파일이며, 난이도는 적의 HP와 시작 자금에 쓰며 다시 시작할 때마다 새로 읽는다. (2026-12-30 CP1595, 같은 날 CP1601에서 시작 자금 추가)
 bool UberGump::PrepareKeepIsland(std::string_view name) {
     auto& config=client_.Configuration();
     try {
         if (!keepIslandData_) { const auto bytes=config.Reader()(kKeepIslandDataPath);if (!bytes) throw std::runtime_error("스테이지 자료를 읽을 수 없습니다");keepIslandData_=ParseKeepIslandStages(*bytes); }
         const auto* stage=keepIslandData_->Find(name);if (!stage) throw std::runtime_error("자료에 없는 스테이지입니다");
         const auto base=config.Reader()(config.PathSpec("fortSpec",std::string(kKeepIslandBaseFort)));auto fort=base ? MakeKeepIslandWorldFort(*base,*stage) : std::vector<std::uint8_t>{};if (fort.empty()) throw std::runtime_error("바탕 요새를 읽을 수 없습니다");
-        const auto header=BuildKeepIslandHeader(keepIslandData_->rules,KeepIslandTechnology(client_.SurfaceStorage()->types,keepIslandData_->rules));
-        keepIslandSource_=MakeKeepIslandFileSource(*stage,header,std::move(fort),config.PathSpec("fortSpec",stage->id),config.Reader());
-        const auto difficulty=AvailableDifficultyValue(static_cast<std::uint32_t>(config.GetInt(std::string(o::kDifficultyConfigKey))),ReadDifficultyUnlocks(config));
-        keepIslandPlan_=std::make_shared<KeepIslandPlan>(KeepIslandPlan{keepIslandData_,stage,KeepIslandDifficultyIndex(difficulty)});return true;
+        auto header=[this,data=keepIslandData_,technology=KeepIslandTechnology(client_.SurfaceStorage()->types,keepIslandData_->rules)] { return BuildKeepIslandHeader(data->rules,technology,KeepIslandDifficulty()); }; // 대본을 읽을 때마다 지금 난이도의 시작 자금을 넣는다.
+        keepIslandSource_=MakeKeepIslandFileSource(*stage,std::move(header),std::move(fort),config.PathSpec("fortSpec",stage->id),config.Reader());
+        keepIslandPlan_=std::make_shared<KeepIslandPlan>(KeepIslandPlan{keepIslandData_,stage,KeepIslandDifficulty()});return true;
     } catch (const std::exception& error) { std::clog<<"Twisted Tide: "<<name<<": "<<error.what()<<".\n";return false; } // 화면은 그대로 둔다.
 }
+// 지금 설정된 난이도의 자리(0 아주 쉬움 ~ 4 아주 어려움)다. 숨겨진 난이도는 고를 수 있을 때만 쓴다. (2026-12-30 CP1601: 21차 조정)
+int UberGump::KeepIslandDifficulty() { auto& config=client_.Configuration();return KeepIslandDifficultyIndex(AvailableDifficultyValue(static_cast<std::uint32_t>(config.GetInt(std::string(o::kDifficultyConfigKey))),ReadDifficultyUnlocks(config))); }
 void UberGump::TestKeepIsland(std::string_view words) { if (!world_ || !world_->Session().KeepIsland()) throw std::logic_error("test-keep-island: 21차 캠페인이 아님");std::cerr<<world_->Session().TestKeepIsland(words)<<std::endl; }
 const KeepIslandTexts& UberGump::KeepIslandPhrases() {
     auto& config=client_.Configuration();const auto path=config.PathSpec("missionSpec",std::string(kKeepIslandList));
@@ -1228,7 +1229,7 @@ void UberGump::LoadMissionWorldBody(std::optional<std::string> requestedFort) {
     auto services=MakeCampaignClientServices(client_,*rawButtons_,{
         [this] { RefreshWindowTitle(); },[this](std::string_view key) { Tell(std::string(key)); },
         [this](std::int32_t kind,std::int32_t player,std::int32_t parameter) { RemoveNativePacketMessage(kind,player,parameter); },[this](auto packet) { ReceiveChatMessage(packet); }}); // 현재 클라이언트의 설정·음향·입력·UI다.
-    services.ai.keepIsland=[this]()->const KeepIslandPlan* { return keepIslandPlan_.get(); }; // 21차 캠페인: 세션이 미션 시작 때 읽는 스테이지 계획이다(다른 미션은 null).
+    services.ai.keepIsland=[this]()->const KeepIslandPlan* { if (keepIslandPlan_) keepIslandPlan_->difficulty=KeepIslandDifficulty();return keepIslandPlan_.get(); }; // 21차 캠페인: 세션이 미션 시작 때 읽는 스테이지 계획이다(다른 미션은 null). 다시 시작할 때도 지금 난이도를 쓴다.
     services.ai.skirmishWorld=[this]()->const SkirmishWorldPlan* { return skirmishWorld_.get(); }; // 12차: 세션이 미션 시작 때 읽는 스커미시 월드 계획이다(일반 미션은 null).
     // 테스트 전용 자동 플레이(명령줄 --test-*)는 캠페인/일반 미션과 스커미시에 적용한다. 편집 Test Battle(mode64)에는 적용하지 않는다.
     // 스커미시에서는 지정한 아군/적 난이도가 스커미시 화면의 AI별 난이도보다 우선한다(지정하지 않은 쪽은 화면 값).

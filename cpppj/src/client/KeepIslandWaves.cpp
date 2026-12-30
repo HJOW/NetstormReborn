@@ -22,7 +22,7 @@ std::vector<KeepIslandSpawn> KeepIslandSpawnList(std::span<const KeepIslandGroup
     return list;
 }
 // 웨이브 번호에 percent 증가율을 적용한 적 HP 배율을 돌려준다.
-double KeepIslandWaveHp(int wave,double percent) { return (100+wave*percent)/100; }
+double KeepIslandWaveHp(int wave,const KeepIslandRules& rules) { return (100+wave*rules.hpPerWave+std::max(0,wave+1-rules.lateAfter)*(rules.latePercent-rules.hpPerWave))/100; }
 // 초를 올림해 분:초 문자열로 만든다.
 std::string KeepIslandClock(double seconds) { const auto whole=static_cast<long long>(std::max(0.0,std::ceil(seconds)));char text[32];std::snprintf(text,sizeof(text),"%lld:%02lld",whole/60,whole%60);return text; }
 KeepIslandWaves::KeepIslandWaves(const KeepIslandStage& stage,const KeepIslandRules& rules,std::function<void(const KeepIslandSpawn&)> spawn):stage_(stage),rules_(rules),spawn_(std::move(spawn)),countdown_(rules.firstCountdown) { if (!spawn_) throw std::invalid_argument("웨이브 진행의 출현 장치 누락"); }

@@ -138,7 +138,7 @@ std::int32_t SquidReward::CostCurve(std::uint32_t type,std::int32_t count) const
     const float product=static_cast<float>(static_cast<double>(static_cast<std::int64_t>(n)+1)*static_cast<double>(TypeRecord(type).cost));
     return Ftol(static_cast<double>(product));
 }
-float SquidReward::SalvageCost(std::uint32_t type,std::int32_t count) const {
+float SquidReward::SalvageCost(std::uint32_t type,std::int32_t count,std::int32_t extra) const {
     if (type>=CurrentTypes().size()) throw std::out_of_range("보상 환불 타입 범위 오류");
     const bool patch=pool_.Edition()==OriginalEdition::Patch1078;
     const auto n=(type==state_.AltarType() || type==state_.DaisType()) ? Wrap(static_cast<std::int64_t>(count)-1) : count;
@@ -150,6 +150,7 @@ float SquidReward::SalvageCost(std::uint32_t type,std::int32_t count) const {
             sum=static_cast<double>(static_cast<float>(TypeCostUnits(type)))*static_cast<double>(n+1);
             if (std::fabs(sum)>=kExactLimit) throw std::out_of_range("보상 비용 곡선 누적 범위 오류");
         }
+        sum+=extra;
         // 합계는 x87 스택에 남은 채 배율을 곱하고 호출자가 float로 저장한다.
         result=static_cast<float>(type!=state_.NuggetType() ? sum*kSalvageScale : sum);
         return result;
@@ -159,7 +160,7 @@ float SquidReward::SalvageCost(std::uint32_t type,std::int32_t count) const {
 }
 std::int32_t SquidReward::SalvageRefund(Sid sid,std::uint32_t type,std::int32_t count) const {
     if (type==state_.AliasType()) return 0;
-    const float cost=SalvageCost(type,count);
+    const float cost=SalvageCost(type,count,state_.invested ? state_.invested(sid) : 0);
     if (!HasHitPoints(sid)) return Ftol(static_cast<double>(cost));
     const bool patch=pool_.Edition()==OriginalEdition::Patch1078;
     const auto raw=Raw(sid);
@@ -239,7 +240,8 @@ SquidRewardResult SquidReward::Refund(Sid sid,std::uint32_t recipient,bool salva
     // CD판의 다른 소유자는 SP 저장소가 없고 정수 지급액이 AI 지갑으로만 간다.
     else if (patch) AddSp(recipient,static_cast<float>(plan.refund));
     else AddWallet(recipient,plan.refund);
-    state_.GeyserPool()=Wrap(static_cast<std::int64_t>(state_.GeyserPool())+Wrap(static_cast<std::int64_t>(plan.cost)-plan.refund));
+    const auto invested=salvage && state_.invested ? state_.invested(sid) : 0; // 업그레이드한 유닛의 환불액은 건설 가격보다 클 수 있으므로 들어간 돈 전체에서 뺀다. (2026-12-30 CP1601: 21차 조정)
+    state_.GeyserPool()=Wrap(static_cast<std::int64_t>(state_.GeyserPool())+Wrap(static_cast<std::int64_t>(plan.cost)+invested-plan.refund));
     return plan;
 }
 }

@@ -28,7 +28,7 @@ std::vector<double> Times(std::vector<KeepIslandGroup> groups,const KeepIslandSp
 
 // 여섯 스테이지의 웨이브 수·적 수·경로가 계약과 같아야 한다. 적 수는 dotnetpj·webpj 확인 도구의 기대 처치 수와 같다.
 TEST_CASE(KeepIsland_StagesMatchContract) {
-    const auto& data=Data();CHECK(data.stages.size()==6 && data.tiers.size()==5 && data.units.size()==9 && data.rules.startMoney==1000 && data.rules.killRewardPercent==25);
+    const auto& data=Data();CHECK(data.stages.size()==6 && data.tiers.size()==5 && data.units.size()==9 && (data.rules.difficultyMoney==std::vector<int>{3000,2500,2000,1500,1000}) && data.rules.killRewardPercent==25);
     constexpr std::array<int,6> kWaves{10,20,40,30,20,40},kEnemies{285,747,1728,1290,501,2322},kPaths{1,1,1,2,1,4};
     for (std::size_t index=0;index<6;++index) { // 스테이지마다 웨이브·적·갈래를 센다.
         // 스테이지의 모든 웨이브에 든 적 수를 합한다.
@@ -58,7 +58,7 @@ TEST_CASE(KeepIsland_WaveProgress) {
     waves.EnemyKilled();waves.Advance(0);CHECK(waves.Phase()==KeepIslandPhase::Wave);waves.EnemyArrived();waves.Advance(0);CHECK(waves.Phase()==KeepIslandPhase::Countdown && waves.Wave()==1 && waves.Countdown()==30 && waves.Kills()==1);
     CHECK(waves.StartNow() && !waves.StartNow());waves.Advance(3);waves.EnemyKilled();waves.EnemyKilled();waves.Advance(0);CHECK(waves.Phase()==KeepIslandPhase::Won && waves.Kills()==3);waves.TempleLost();CHECK(waves.Phase()==KeepIslandPhase::Won);
     KeepIslandWaves lost(stage,rules,[](const auto&) {});lost.StartNow();lost.Advance(1);lost.TempleLost();CHECK(lost.Phase()==KeepIslandPhase::Lost && lost.Finished());lost.EnemyKilled();CHECK(lost.Phase()==KeepIslandPhase::Lost);
-    CHECK_NEAR(KeepIslandWaveHp(0,6),1,1e-9);CHECK_NEAR(KeepIslandWaveHp(2,6),1.12,1e-9);CHECK(KeepIslandClock(754.9)=="12:35" && KeepIslandClock(0)=="0:00" && KeepIslandClock(0.1)=="0:01");
+    constexpr std::array<std::pair<int,double>,8> kHp{{{0,1},{1,1.06},{4,1.24},{5,1.32},{9,1.64},{19,2.44},{29,3.24},{39,4.04}}};for (const auto& [wave,scale]:kHp) CHECK_NEAR(KeepIslandWaveHp(wave,rules),scale,1e-9); /* 다섯째까지 6%씩, 그 뒤로 8%씩 는다. */ CHECK(KeepIslandClock(754.9)=="12:35" && KeepIslandClock(0)=="0:00" && KeepIslandClock(0.1)=="0:01");
 }
 // 꺾이는 점은 두 번 넣어 제자리에서 돌고, 갈래가 겹치는 칸은 한 번만 센다.
 TEST_CASE(KeepIsland_RouteAndCells) {
@@ -68,10 +68,12 @@ TEST_CASE(KeepIsland_RouteAndCells) {
 // 머리말은 BOM 뒤에 들어가고 금지 유닛은 시작 기술과 허용 목록에서 빠진다. 가상 파일은 자기 스테이지의 대본과 월드만 내준다.
 TEST_CASE(KeepIsland_StartFiles) {
     const auto& data=Data();std::vector<netstorm::o::RiftTypeRecord> types(3);types[0].name="bulf";types[0].group=1;types[1].name="rainFence";types[1].group=6;types[2].name="island";
-    const auto header=BuildKeepIslandHeader(data.rules,KeepIslandTechnology(types,data.rules));CHECK(header.find("myTech=\"bulf\"")!=header.npos && header.find("myStartMoney=1000")!=header.npos && header.find("techAllowed=\"deny;")!=header.npos && header.find(";rainFence")!=header.npos);
+    const auto header=BuildKeepIslandHeader(data.rules,KeepIslandTechnology(types,data.rules),2);CHECK(header.find("myTech=\"bulf\"")!=header.npos && header.find("myStartMoney=2000\n")!=header.npos && header.find("techAllowed=\"deny;")!=header.npos && header.find(";rainFence")!=header.npos);
     const std::array<std::uint8_t,4> body{0xef,0xbb,0xbf,'A'};const auto joined=JoinKeepIslandScript("H",body);CHECK((joined==std::vector<std::uint8_t>{0xef,0xbb,0xbf,'H','A'}));
-    const auto source=MakeKeepIslandFileSource(data.stages[0],"H",{1,2},"\\D\\KeepIsland1.fort",[](auto) { return std::optional(std::vector<std::uint8_t>{'B'}); });
+    constexpr std::array<int,5> kMoney{3000,2500,2000,1500,1000};for (int level=0;level<5;++level) CHECK(BuildKeepIslandHeader(data.rules,"",level).find("myStartMoney="+std::to_string(kMoney[static_cast<std::size_t>(level)])+"\n")!=std::string::npos); // 난이도마다 시작 자금이 다르다.
+    std::string mark="H";const auto source=MakeKeepIslandFileSource(data.stages[0],[&mark] { return mark; },{1,2},"\\D\\KeepIsland1.fort",[](auto) { return std::optional(std::vector<std::uint8_t>{'B'}); });
     CHECK((source("d/keepisland1.fort")==std::nullopt) && (*source("\\d\\KEEPISLAND1.FORT")==std::vector<std::uint8_t>{1,2}) && (*source("\\D\\KeepIsland1.korean")==std::vector<std::uint8_t>{'H','B'}) && !source("\\D\\other.korean") && !source("\\D\\KeepIsland2.korean"));
+    mark="N";CHECK((*source("\\D\\KeepIsland1.korean")==std::vector<std::uint8_t>{'N','B'})); // 다시 시작하면 머리말을 새로 만든다. (2026-12-30 CP1601)
 }
 // 섬 기록 하나만 있는 월드 fort다. 원본 바탕 요새가 있을 때만 확인한다.
 TEST_CASE(KeepIsland_WorldFort) {
@@ -110,6 +112,7 @@ TEST_CASE(KeepIsland_UpgradePolicy) {
     CHECK_NEAR(KeepIslandPowerScale(3,rules.percent),1.44,1e-9);CHECK_NEAR(KeepIslandPowerScale(10,rules.percent),5.159780352,1e-9);constexpr std::array<int,9> kPrices{400,480,576,691,829,995,1194,1433,1720}; // 건설 가격 400의 단계별 가격이다.
     for (int level=1;level<10;++level) CHECK(std::floor(400*KeepIslandPowerScale(level,rules.costPercent)+0.5)==kPrices[static_cast<std::size_t>(level-1)]); // 계약에 적은 예와 같다.
     CHECK(KeepIslandRangeScale(1,10,3)==1 && KeepIslandRangeScale(2,10,3)==1.1 && KeepIslandRangeScale(3,10,3)==1.2 && KeepIslandRangeScale(10,10,3)==1.2);
+    CHECK((rules.linearDamage==std::vector<std::pair<std::string,int>>{{"thunderFence",5}}));CHECK_NEAR(KeepIslandLinearScale(2,5),1.05,1e-9);CHECK_NEAR(KeepIslandLinearScale(10,5),1.45,1e-9);CHECK(KeepIslandLinearScale(10,0)==1); // 아크 스파이어의 공격력은 원래 값의 5%씩만 는다. (2026-12-30 CP1601)
 }
 // 색표는 투명 번호를 지키고, 섞는 비율이 1이면 모든 색이 색조에 가장 가까운 색 하나로 모인다.
 TEST_CASE(KeepIsland_TintMap) {

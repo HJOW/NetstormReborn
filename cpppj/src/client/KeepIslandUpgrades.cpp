@@ -18,9 +18,11 @@ constexpr float kPictureOffset=0.0010000000474974513F; // 같은 자리의 그�
 double KeepIslandPowerScale(int level,double percent) { double scale=1;for (int step=1;step<level;++step) scale*=(100+percent)/100;return scale; } // 레벨을 하나 올릴 때마다 한 번 곱한다.
 // 레벨에 따른 사거리 배율을 돌려주며 maxLevel 이후로는 늘지 않는다.
 double KeepIslandRangeScale(int level,double percent,int maxLevel) { return (100+(std::min(level,maxLevel)-1)*percent)/100; }
+// 원래 값에 레벨마다 같은 양을 더한 배율이다.
+double KeepIslandLinearScale(int level,int percent) { return (100+(level-1)*percent)/100.0; }
 KeepIslandUpgrades::KeepIslandUpgrades(const KeepIslandUpgradeRules& rules,KeepIslandUpgradeHooks hooks):rules_(rules),hooks_(std::move(hooks)) {
     if (!hooks_.pool || !hooks_.now || !hooks_.type || !hooks_.record || !hooks_.fixed || !hooks_.cost || !hooks_.money || !hooks_.pay || !hooks_.maxHitPoints || !hooks_.hitPoints || !hooks_.home || !hooks_.picture || !hooks_.owner || !hooks_.pop || !hooks_.construct || !hooks_.destroy || !hooks_.display || !hooks_.completed) throw std::invalid_argument("유닛 업그레이드의 장치 누락");
-    for (const auto& name:rules_.excluded) excluded_.push_back(hooks_.type(name)); // 이름을 한 번만 번호로 바꾼다.
+    for (const auto& [name,percent]:rules_.linearDamage) linear_[hooks_.type(name)]=percent; // 이름을 한 번만 번호로 바꾼다.
 }
 int KeepIslandUpgrades::Level(o::Sid sid) const { const auto found=levels_.find(sid.value);return found==levels_.end() ? 1 : found->second; }
 int KeepIslandUpgrades::EffectiveLevel(o::Sid sid) const {
@@ -37,11 +39,21 @@ double KeepIslandUpgrades::RangeAt(std::uint32_t type,std::uint32_t owner,float 
     }
     return 1;
 }
+o::ArcSpireLink KeepIslandUpgrades::ArcLink(o::Sid parent,o::Sid other) const {
+    const auto level=std::min(Level(parent),Level(other));const auto found=linear_.find(hooks_.pool->Slot(parent)[KeepIslandSlot::kType]);
+    return {RangeAt(level),KeepIslandLinearScale(level,found==linear_.end() ? 0 : found->second)};
+}
+std::int32_t KeepIslandUpgrades::Price(std::uint32_t type,int level) const { return static_cast<std::int32_t>(std::floor(hooks_.cost(type)*KeepIslandPowerScale(level,rules_.costPercent)+0.5)); }
+std::int32_t KeepIslandUpgrades::Invested(o::Sid sid) const {
+    const auto found=levels_.find(sid.value);if (found==levels_.end()) return 0;const auto type=std::uint32_t(hooks_.pool->Slot(sid)[KeepIslandSlot::kType]);std::int32_t sum=0;
+    for (int step=1;step<found->second;++step) sum+=Price(type,step); // 1레벨부터 지금 레벨 바로 앞까지, 레벨마다 냈던 값을 더한다.
+    return sum;
+}
 std::optional<KeepIslandUpgradeState> KeepIslandUpgrades::State(o::Sid sid) const {
     if (!sid.value || sid.value>=hooks_.pool->Capacity()) return {};const auto raw=hooks_.pool->Slot(sid);const auto type=std::uint32_t(raw[KeepIslandSlot::kType]);
-    if (raw[KeepIslandSlot::kOwner]!=KeepIslandWorld::kPlayer || (raw[KeepIslandSlot::kState]&kOffMap) || (raw[KeepIslandSlot::kExtra]&(kAbstract|kPicture)) || type<o::kFirstAssetTypeNumber || std::find(excluded_.begin(),excluded_.end(),type)!=excluded_.end() || hooks_.fixed(sid)) return {};
+    if (raw[KeepIslandSlot::kOwner]!=KeepIslandWorld::kPlayer || (raw[KeepIslandSlot::kState]&kOffMap) || (raw[KeepIslandSlot::kExtra]&(kAbstract|kPicture)) || type<o::kFirstAssetTypeNumber || hooks_.fixed(sid)) return {};
     const auto& record=hooks_.record(type);const auto kind=o::ClassifyAiTarget(record.flags2,record.group);if (kind!=o::AiTargetKind::Gun && kind!=o::AiTargetKind::Supply) return {};
-    const auto level=Level(sid);const auto cost=static_cast<std::int32_t>(std::floor(hooks_.cost(type)*KeepIslandPowerScale(level,rules_.costPercent)+0.5));if (cost<=0) return {}; // 첫 업그레이드는 건설 가격이고 그다음부터 복리로 비싸진다. 소수는 반올림한다.
+    const auto level=Level(sid);const auto cost=Price(type,level);if (cost<=0) return {};
     const auto reason=level>=rules_.maxLevel ? KeepIslandUpgradeReason::Max : Busy(sid) ? KeepIslandUpgradeReason::Busy : hooks_.money()<static_cast<float>(cost) ? KeepIslandUpgradeReason::Money : KeepIslandUpgradeReason::Ready;
     return KeepIslandUpgradeState{level,std::min(level+1,rules_.maxLevel),cost,reason};
 }

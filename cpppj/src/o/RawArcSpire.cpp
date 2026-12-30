@@ -90,27 +90,33 @@ void RawArcSpire::Strike(Sid parent,std::span<const Sid> neighbors,std::int32_t 
         Need(hooks_.beam)(cursor,other);
     }
 }
+// 두 스파이어의 레벨이 다르면 방향마다 피해와 거리가 달라진다. 본보기는 webpj의 core/raw-arc-spire.js다. (2026-12-30 CP1601: 21차 조정)
+bool RawArcSpire::Linked(Sid parent,std::span<const Sid> buffer,std::uint32_t& count,std::int32_t distance,float range,float period,std::int32_t& damage) const {
+    const auto link=hooks_.link ? hooks_.link(parent,buffer[count-1]) : std::nullopt;if (!link) return true;
+    if (distance>=Truncate(range*link->range)) { --count;return false; }
+    damage=Truncate(static_cast<double>(period)*Need(hooks_.damageRate)(parent)*link->damage);return true;
+}
 // 원본은 양의 두 축만 검사하고 첫 양방향 동맹을 찾으면 해당 축을 끝낸다.
 void RawArcSpire::Attack(Sid parent,float period) const {
     const auto damage=Truncate(static_cast<double>(period)*Need(hooks_.damageRate)(parent));
     const auto source=Position(parent);const int x=Truncate(source[0]),y=Truncate(source[1]);
-    const auto range=Truncate(Need(hooks_.range)(parent));
+    const auto reach=Need(hooks_.range)(parent);auto power=damage;const auto own=hooks_.link ? hooks_.link(parent,parent) : std::nullopt;const auto range=own ? Truncate(reach*own->range) : Truncate(reach);
     const int endX=Truncate(std::min(static_cast<double>(source[0])+range,254.0)),endY=Truncate(std::min(static_cast<double>(source[1])+range,254.0));
     std::array<Sid,20> buffer{};std::uint32_t count{};
     if (SpotUnion({x,y,endX-1,y})&1U) {
         for (int at=x+1;at<endX;++at) { //표면 bit1이 있는 칸만 원본 위치 검색을 실행한다.
             if (at<0 || at>=256 || y<0 || y>=256) throw std::out_of_range("아크 스파이어 가로 지도 범위");
-            if ((spots_[static_cast<std::size_t>(y*256+at)]&1U) && Collect(parent,buffer,count,at,y,pool_.Slot(parent)[10])) break;
+            if ((spots_[static_cast<std::size_t>(y*256+at)]&1U) && Collect(parent,buffer,count,at,y,pool_.Slot(parent)[10]) && Linked(parent,buffer,count,at-x,reach,period,power)) break;
         }
     }
-    Strike(parent,std::span(buffer).first(count),damage);count=0;
+    Strike(parent,std::span(buffer).first(count),power);count=0;power=damage;
     if (SpotUnion({x,y,x,endY-1})&1U) {
         for (int at=y+1;at<endY;++at) { //앞선 가로 효과 후에도 현재 같은 지도/부모를 읽는다.
             if (at<0 || at>=256 || x<0 || x>=256) throw std::out_of_range("아크 스파이어 세로 지도 범위");
-            if ((spots_[static_cast<std::size_t>(at*256+x)]&1U) && Collect(parent,buffer,count,x,at,pool_.Slot(parent)[10])) break;
+            if ((spots_[static_cast<std::size_t>(at*256+x)]&1U) && Collect(parent,buffer,count,x,at,pool_.Slot(parent)[10]) && Linked(parent,buffer,count,at-y,reach,period,power)) break;
         }
     }
-    Strike(parent,std::span(buffer).first(count),damage);
+    Strike(parent,std::span(buffer).first(count),power);
 }
 // signed count 증가는 DWORD 감김 뒤 비교하며, event0의 count0은 공격하지 않는다.
 float RawArcSpire::Handle(Sid parent,std::uint32_t event,std::uint32_t count,float period) const {

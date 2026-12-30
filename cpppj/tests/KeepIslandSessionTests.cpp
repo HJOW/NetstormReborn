@@ -124,15 +124,31 @@ TEST_CASE(KeepIslandSession_PriceIsRestored) {
     Island run("KeepIsland1");const auto type=run.Type("thunderFence");CHECK(run.session->HitPoints().TypeCostUnits(type)==800 && run.session->Core().types[type].cost==800);
     run.session->CloseKeepIsland();run.session->CloseKeepIsland();CHECK(run.session->HitPoints().TypeCostUnits(type)==400 && run.session->Core().types[type].cost==400 && run.session->CameraGlobals().HiddenTop()==0);
 }
-// 업그레이드: 값(20%씩 복리)을 치르고 4초 동안 멈췄다가 최대 HP가 20%씩 복리로, 사거리는 10%씩 3레벨까지만 늘고 HP가 가득 찬다. 최고 레벨 10과 Arc Spire·신전은 고를 수 없다.
+// 업그레이드: 값(20%씩 복리)을 치르고 4초 동안 멈췄다가 최대 HP가 20%씩 복리로, 사거리는 10%씩 3레벨까지만 늘고 HP가 가득 찬다. 최고 레벨 10과 신전은 고를 수 없다. 회수 금액에는 끝난 업그레이드에 들어간 돈이 든다.
 TEST_CASE(KeepIslandSession_UnitUpgrade) {
-    Island run("KeepIsland1");auto& upgrades=*run.session->KeepIslandUpgradesState();const auto archer=run.Place("sunArcher",131,172),fence=run.Place("thunderFence",150,170);run.Step(0.2);
-    CHECK(upgrades.State(archer)->reason==KeepIslandUpgradeReason::Money && !upgrades.Request(archer) && !upgrades.State(fence) && !upgrades.State(run.World().Temple()));run.session->SetSp(1,10000);const auto cost=upgrades.State(archer)->cost;const auto maximum=run.session->HitPoints().MaxHitPoints(archer);
+    Island run("KeepIsland1");auto& upgrades=*run.session->KeepIslandUpgradesState();const auto archer=run.Place("sunArcher",131,172);std::int32_t spent=0;run.Step(0.2);
+    CHECK(upgrades.State(archer)->reason==KeepIslandUpgradeReason::Money && !upgrades.Request(archer) && !upgrades.State(run.World().Temple()));run.session->SetSp(1,10000);const auto cost=upgrades.State(archer)->cost;const auto maximum=run.session->HitPoints().MaxHitPoints(archer);
     for (int level=2;level<=10;++level) { // 최고 레벨까지 아홉 번 올린다.
-        const auto price=static_cast<int>(std::floor(cost*std::pow(1.2,level-2)+0.5));CHECK(upgrades.State(archer)->cost==price);
-        SetRawSquidHitPoints(run.session->Core().pool,archer,5);const auto before=run.session->Sp(1);CHECK(upgrades.Request(archer) && upgrades.Busy(archer) && !upgrades.Request(archer) && run.session->Sp(1)==before-price && (run.Raw(archer)[40]&0x20));run.Step(3.8);CHECK(upgrades.Busy(archer));run.Step(0.4);
+        const auto price=static_cast<int>(std::floor(cost*std::pow(1.2,level-2)+0.5));CHECK(upgrades.State(archer)->cost==price && upgrades.Invested(archer)==spent);
+        SetRawSquidHitPoints(run.session->Core().pool,archer,5);const auto before=run.session->Sp(1);CHECK(upgrades.Request(archer) && upgrades.Busy(archer) && !upgrades.Request(archer) && run.session->Sp(1)==before-price && (run.Raw(archer)[40]&0x20));run.Step(3.8);CHECK(upgrades.Busy(archer) && upgrades.Invested(archer)==spent);spent+=price;run.Step(0.4);
         CHECK(!upgrades.Busy(archer) && upgrades.Level(archer)==level && run.HitPoints(archer)==static_cast<int>(std::floor(maximum*std::pow(1.2,level-1)+0.5)) && !(run.Raw(archer)[40]&0x20));
     }
     CHECK(upgrades.State(archer)->reason==KeepIslandUpgradeReason::Max && upgrades.Range(archer)==1.2 && upgrades.RangeAt(run.Type("sunArcher"),1,131,172)==1.2 && upgrades.RangeAt(run.Type("sunArcher"),1,132,172)==1 && upgrades.RangeAt(run.Type("sunArcher"),2,131,172)==1);
-    run.session->World().Destroy(archer,0);CHECK(upgrades.Level(archer)==1); // 같은 번호를 받은 다음 유닛은 레벨 I이다.
+    // 업그레이드한 유닛은 들어간 돈 전체의 25%를 돌려주고, 간헐천에는 나머지가 쌓인다. 절반보다 적게 남으면 돌려주지 않는다. (2026-12-30 CP1601)
+    CHECK(upgrades.Invested(archer)==spent);const auto& hp=run.session->HitPoints();CHECK(hp.Plan(archer,1,true).refund==(cost+spent)/4);
+    run.session->World().Destroy(archer,0);CHECK(upgrades.Level(archer)==1 && upgrades.Invested(archer)==0); // 같은 번호를 받은 다음 유닛은 레벨 I이다.
+}
+// 아크 스파이어: 가운데 기가 가로와 세로로 이어지면 이웃마다 둘 중 낮은 레벨의 피해를 준다. 5%씩만 더해지고 HP는 20%씩 복리다. (2026-12-30 CP1601: AGENTS.md 21차 조정)
+TEST_CASE(KeepIslandSession_ArcSpireUsesLowerLevel) {
+    Island run("KeepIsland1");auto& upgrades=*run.session->KeepIslandUpgradesState();run.session->SetSp(1,1000000);const auto type=run.Type("thunderFence");
+    const auto middle=run.Place("thunderFence",100,200),right=run.Place("thunderFence",112,200),below=run.Place("thunderFence",100,212);const auto maximum=run.session->HitPoints().MaxHitPoints(middle);
+    // 적으로 볼 벌프를 가로와 세로의 가운데에 하나씩 놓는다.
+    const auto victim=[&](float x,float y) { auto& world=run.session->World();const auto sid=world.Create(run.Type("bulf"),0);run.session->SetObjectOwner(sid,2);world.Pop(sid,x,y,0);return sid; };
+    const auto across=victim(106,200),down=victim(100,206);const auto rate=run.session->Core().types[type].damagePerSecond;
+    // 첫 방전(1초치)이 두 적에게 준 피해다.
+    const auto zap=[&] { for (const auto sid:{across,down}) SetRawSquidHitPoints(run.session->Core().pool,sid,800);run.Step(3,[&] { return run.HitPoints(across)<800; });return std::array{800-run.HitPoints(across),800-run.HitPoints(down)}; };
+    const auto raise=[&](Sid sid,int level) { while (upgrades.Level(sid)<level) { CHECK(upgrades.Request(sid));upgrades.Frame(1e9); } }; // 정해진 레벨까지 바로 올린다.
+    const auto expect=[&](double scale) { return static_cast<int>(static_cast<double>(rate)*scale); };const auto first=zap();CHECK(expect(1)>0 && first[0]==expect(1) && first[1]==expect(1));
+    raise(middle,5);const auto alone=zap();CHECK(alone[0]==expect(1) && alone[1]==expect(1));raise(right,3);raise(below,10);const auto both=zap();CHECK(both[0]==expect(1.1) && both[1]==expect(1.2));
+    CHECK(run.session->HitPoints().MaxHitPoints(middle)==static_cast<int>(std::floor(maximum*std::pow(1.2,4)+0.5)));
 }

@@ -73,3 +73,11 @@ TEST_CASE(RewardTypeNumber_GeneralPostSharesCurrentRainExclusionAndOverride) { /
     RawDamageablePostDestroy post(scene.pool,hash,scene.types,frames,*scene.reward,neighbors,state,hooks);scene.owner.RainBlockerType()=70;post.PostDestroy(kSource,0);CHECK(drops==0 && bases==1);
     scene.owner.RainBlockerType()=71;post.PostDestroy(kSource,0);CHECK(drops==1 && bases==2);scene.owner.RainBlockerType()=70;post.PostDestroy(kSource,0x200000);CHECK(drops==2 && bases==3);
 }
+// 회수 금액은 건설 가격에 더 들어간 돈을 더한 값의 25%에 남은 HP 비율을 곱하고, 간헐천에는 돌려주지 않은 나머지가 쌓인다. 21차 캠페인만 연결한다. (2026-12-30 CP1601)
+TEST_CASE(RewardTypeNumber_RefundCountsMoneySpentAfterBuilding) {
+    RewardNumberScene scene;scene.types[70].flags1=0x10;scene.Make();scene.mode.halfHealthMode=true;auto raw=scene.pool.AllocatedBytes(kSource);std::int32_t invested=0;
+    CHECK(scene.reward->MaxHitPoints(kSource)==100);const auto check=[&](std::uint8_t hp,std::int32_t extra,std::int32_t refund) { // 남은 HP와 들어간 돈마다 환불액과 간헐천의 증가를 본다.
+        raw[26]=hp;raw[27]=raw[28]=raw[29]=0;invested=extra;scene.mode.geyserPool=0;CHECK(scene.reward->SalvageRefund(kSource,70,0)==refund);const auto result=scene.reward->Refund(kSource,1,true);CHECK(result.refund==refund && scene.mode.geyserPool==40+extra-refund); };
+    check(100,0,10);scene.mode.invested=[&](Sid sid) { return sid==kSource ? invested : 0; };check(100,0,10);check(100,120,40);check(75,120,30);check(49,120,0);
+    raw[26]=100;scene.mode.geyserPool=0;const auto lost=scene.reward->Refund(kSource,2,false);CHECK(scene.mode.geyserPool==40-lost.refund); // 전투로 잃은 유닛의 보상에는 넣지 않는다.
+}

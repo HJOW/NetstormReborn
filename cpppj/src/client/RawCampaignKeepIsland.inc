@@ -1,5 +1,7 @@
 // 21차 캠페인 "Twisted Tide"의 월드 처리를 같은 실제 세션의 장치에 연결한다. RawCampaignSession.cpp 끝에서 한 번만 포함한다. 계획이 없는 다른 미션은 아무 일도 하지 않는다.
 // (2026-12-30 CP1595: 21차 캠페인)
+std::optional<ArcSpireLink> RawCampaignSession::Impl::ArcLink(Sid parent,Sid other) const { return keepIslandUpgrades ? std::optional(keepIslandUpgrades->ArcLink(parent,other)) : std::nullopt; } // 이어진 두 아크 스파이어의 배율이다. 이 캠페인이 아니면 값이 없다. (2026-12-30 CP1601: 21차 조정)
+// 업그레이드 상태를 반영한 객체의 HP·공격력 배율을 돌려주며 없으면 1이다.
 double RawCampaignSession::Impl::UnitScale(Sid sid) const { return keepIslandUpgrades ? keepIslandUpgrades->Scale(sid) : 1.0; }
 // 업그레이드 상태를 반영한 객체의 사거리 배율을 돌려주며 없으면 1이다.
 double RawCampaignSession::Impl::UnitRange(Sid sid) const { return keepIslandUpgrades ? keepIslandUpgrades->Range(sid) : 1.0; }
@@ -46,6 +48,7 @@ void RawCampaignSession::BuildKeepIslandWorld() {
     s.keepIslandUpgrades=std::make_unique<KeepIslandUpgrades>(rules.upgrade,std::move(work));
     // 값을 읽는 본문들에 유닛별 배율을 알려 준다.
     const auto power=[&s](Sid sid) { return s.UnitScale(sid); };const auto range=[&s](Sid sid) { return s.UnitRange(sid); }; // HP·공격력과 사정거리는 늘어나는 규칙이 다르다.
+    s.rewardState.invested=[&s](Sid sid) { return s.keepIslandUpgrades->Invested(sid); };storage.arcLink=[&s](Sid parent,Sid other) { return s.ArcLink(parent,other); };
     s.rewardState.hitPointScale=power;s.gunHit->BindScale(power);storage.unitScale=power;s.missileState.damageScale=power;s.missileState.scale=range;s.projectileGeometry->BindScale(range);
     s.gunTargetState.scale=[&s](const GunTargetQuery& query) { return s.keepIslandUpgrades->RangeAt(query.type,query.owner,query.x,query.y); };s.energyState.reach=[&s](Sid sid) { return s.keepIslandUpgrades->Reach(sid); };
     // 아처와 캐논을 찾는 검색 반경은 종류별 최대 사거리로 미리 정해져 있어, 가장 높은 레벨까지 닿게 넓힌다.
@@ -54,7 +57,7 @@ void RawCampaignSession::BuildKeepIslandWorld() {
 // 월드를 정리하기 전에 관문을 모두 풀고 가격을 되돌린다. Client와 함께 오래 사는 저장소의 장치가 다음 미션에 남지 않게 하며 여러 번 불러도 된다.
 void RawCampaignSession::CloseKeepIsland() {
     auto& s=*impl_;if (!s.keepIsland) return;auto& storage=*s.world.Storage();s.keepIsland->Close();if (s.keepIslandUpgrades) s.keepIslandUpgrades->Clear();
-    storage.destroyGuard={};storage.unitScale={};s.rewardState.price={};s.rewardState.excluded={};s.rewardState.hitPointScale={};s.damageablePostState.hardened={};s.gunTargetState.excluded={};s.gunTargetState.scale={};
+    storage.destroyGuard={};storage.unitScale={};storage.arcLink={};s.rewardState.price={};s.rewardState.excluded={};s.rewardState.hitPointScale={};s.rewardState.invested={};s.damageablePostState.hardened={};s.gunTargetState.excluded={};s.gunTargetState.scale={};
     s.buildingEffectsState.excluded={};s.missileState.scale={};s.missileState.damageScale={};s.energyState.reach={};if (s.gunHit) s.gunHit->BindScale({});if (s.projectileGeometry) s.projectileGeometry->BindScale({});if (s.services.constructionGlobals) s.services.constructionGlobals->hidden={};
     for (const auto& [number,cost]:s.keepIslandCosts) storage.types.at(number).cost=cost; // 다음 미션은 원래 가격이다.
     s.keepIslandCosts.clear();s.gameplayGlobals->Camera().SetHiddenRows(0);
@@ -63,17 +66,18 @@ void RawCampaignSession::CloseKeepIsland() {
 KeepIslandWorld* RawCampaignSession::KeepIsland() { return impl_->keepIsland.get(); }
 // 현재 Twisted Tide 업그레이드 상태를 돌려주며 없으면 nullptr이다.
 KeepIslandUpgrades* RawCampaignSession::KeepIslandUpgradesState() { return impl_->keepIslandUpgrades.get(); }
-// 검사 전용 명령이다. "kill"은 가려진 구역을 벗어난 적을 포격과 같은 경로로 없애고, "place 이름 x y"는 플레이어의 유닛을 놓고 SP 5,000을 준다.
-// "hurt SID HP"와 "money SID SP"는 현재 HP와 SP를 정하고, "probe SID"는 레벨·HP·사거리·공급 반경을 적는다. 그 밖에는 진행 상태만 적는다. dotnetpj의 같은 이름 명령과 줄 형식이 같다.
+// 검사 전용 명령이다. "kill"은 가려진 구역을 벗어난 적을 포격과 같은 경로로 없애고, "place 이름 x y [소유자]"는 유닛(기본은 플레이어 것)을 놓고 SP 5,000을 준다.
+// "hp SID"는 현재 HP만 적는다. "hurt SID HP"와 "money SID SP"는 현재 HP와 SP를 정하고, "probe SID"는 레벨·HP·사거리·공급 반경을 적는다. 그 밖에는 진행 상태만 적는다. dotnetpj의 같은 이름 명령과 줄 형식이 같다.
 std::string RawCampaignSession::TestKeepIsland(std::string_view words) {
     auto& s=*impl_;std::istringstream input{std::string(words)};std::string verb;input>>verb;auto& pool=s.core.pool;const auto money=[&s] { return std::bit_cast<float>(s.sp.Get(KeepIslandWorld::kPlayer)); };char line[512];
     const auto hitPoints=[&pool](Sid sid) { return std::bit_cast<std::int32_t>(KeepIslandSlot::Word(pool.Slot(sid),26)); }; // 현재 HP다.
     if (verb=="place") {
-        std::string name;float x{},y{};input>>name>>x>>y;const auto type=s.assets.game.TypeTable().Find(name);if (type<=0) throw std::invalid_argument("test-keep-island place의 유닛 이름");
-        const auto sid=s.world.Create(static_cast<std::uint32_t>(type),0);s.ownership->SetOwner(sid,KeepIslandWorld::kPlayer);s.world.Pop(sid,x,y,0);s.hp.AddSp(KeepIslandWorld::kPlayer,5000);return "keep-place\t"+name+"\t"+std::to_string(sid.value);
+        std::string name;float x{},y{};std::uint32_t owner{KeepIslandWorld::kPlayer};input>>name>>x>>y;if (!(input>>owner)) owner=KeepIslandWorld::kPlayer;const auto type=s.assets.game.TypeTable().Find(name);if (type<=0) throw std::invalid_argument("test-keep-island place의 유닛 이름");
+        const auto sid=s.world.Create(static_cast<std::uint32_t>(type),0);s.ownership->SetOwner(sid,owner);s.world.Pop(sid,x,y,0);s.hp.AddSp(KeepIslandWorld::kPlayer,5000);return "keep-place\t"+name+"\t"+std::to_string(sid.value);
     }
-    if (verb=="hurt" || verb=="money" || verb=="probe") {
+    if (verb=="hurt" || verb=="money" || verb=="probe" || verb=="hp") {
         std::uint32_t number{};std::int32_t value{};input>>number>>value;if (!number || number>=pool.Capacity()) throw std::invalid_argument("test-keep-island의 유닛 번호");const Sid sid{static_cast<std::uint16_t>(number)};
+        if (verb=="hp") return "keep-hp\t"+std::to_string(number)+"\t"+std::to_string(hitPoints(sid));
         if (verb=="hurt") { SetRawSquidHitPoints(pool,sid,value);return "keep-hurt\t"+std::to_string(number); }
         if (verb=="money") { s.hp.AddSp(KeepIslandWorld::kPlayer,static_cast<float>(value)-money());return "keep-money\t"+std::to_string(value); }
         const auto raw=pool.Slot(sid);const auto type=std::uint32_t(raw[10]);const auto state=s.keepIslandUpgrades->State(sid);const auto center=s.gunTarget->Center(sid);const auto base=s.gunTypes[type].range;double supply=0,range=0,plain=0;
@@ -88,7 +92,7 @@ std::string RawCampaignSession::TestKeepIsland(std::string_view words) {
             s.gunTargetState.scale=original;
         }
         constexpr std::array<const char*,4> kReasons{"Ready","Max","Busy","Money"};
-        std::snprintf(line,sizeof(line),"keep-probe\t%u\tlevel=%d\treason=%s\tcost=%d\thp=%d\tmax=%d\textra=%02x\tframe=%u\tscale=%.1f\trange=%.1f\tplain=%.1f\tbase=%g\tsupply=%.1f\tsp=%g\tenemy=%u:%d",number,s.keepIslandUpgrades->Level(sid),state ? kReasons[static_cast<std::size_t>(state->reason)] : "",state ? state->cost : 0,hitPoints(sid),s.hp.MaxHitPoints(sid),raw[40],raw[36],s.UnitScale(sid),range,plain,base,supply,money(),enemy.value,enemy.value ? hitPoints(enemy) : 0);
+        std::snprintf(line,sizeof(line),"keep-probe\t%u\tlevel=%d\treason=%s\tcost=%d\thp=%d\tmax=%d\textra=%02x\tframe=%u\tscale=%.1f\trange=%.1f\tplain=%.1f\tbase=%g\tsupply=%.1f\trefund=%d\tsp=%g\tenemy=%u:%d",number,s.keepIslandUpgrades->Level(sid),state ? kReasons[static_cast<std::size_t>(state->reason)] : "",state ? state->cost : 0,hitPoints(sid),s.hp.MaxHitPoints(sid),raw[40],raw[36],s.UnitScale(sid),range,plain,base,supply,s.hp.Plan(sid,1,true).refund,money(),enemy.value,enemy.value ? hitPoints(enemy) : 0);
         return line;
     }
     if (verb=="kill") for (const auto sid:s.keepIsland->Enemies()) if (!s.keepIsland->Protects(sid)) static_cast<void>(s.developerDamage(sid,60000,0,0)); // 피해를 받는 동안 목록이 바뀌므로 사본을 돈다.

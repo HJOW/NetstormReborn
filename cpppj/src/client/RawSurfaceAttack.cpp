@@ -70,6 +70,7 @@ o::RawArcSpire& RawSurfaceStorage::ArcSpire() { // 현재 TYPE+44/+48과 같은 
     if (!arcSpire_) {
         if (!attackAlliancesOwner_) attackAlliancesOwner_=playerRecords_.lock();if (!attackAlliancesOwner_) throw std::logic_error("아크의 실제 고정 동맹 owner 미연결");o::ArcSpireHooks hooks;
         hooks.range=[this](auto parent) { return types.at(pool.Slot(parent)[10]).range; };hooks.damageRate=[this](auto parent) { return types.at(pool.Slot(parent)[10]).damagePerSecond; };
+        hooks.link=[this](auto parent,auto other) { return arcLink ? arcLink(parent,other) : std::nullopt; };
         hooks.find=[this](auto x,auto y,auto type) { return o::RawDaisDeletion::FindTypeAt(pool,hash,types,x,y,type); };
         hooks.iterate=[this](auto area,const auto& consume) { o::RawSquidFinder finder(pool,hash,types);for (auto current=finder.Begin(area,1);current.value;current=finder.Next()) consume(current); }; // 현재 일반 Hash 체인을 원문 순서로 읽는다.
         hooks.beam=[this](auto source,auto target) { AttackCall(attackRuntime_,&RawSurfaceAttackBindings::beam,source,target); };hooks.damage=[this](auto target,auto amount,auto owner,auto source) { AttackCall(attackRuntime_,&RawSurfaceAttackBindings::damage,target,amount,owner,source); };

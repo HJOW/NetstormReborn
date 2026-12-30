@@ -24,3 +24,36 @@
 | 메뉴의 회수를 실제로 누름(배포 ZIP) | 1레벨 아처 50, 3레벨 Arc Spire 640, 2레벨 아처를 3레벨로 올리는 중 100 |
 
 배포 ZIP은 `dist/netstorm-dotnetpj-2.514-win-x64.zip`이다.
+
+## cpppj 1601
+
+| 파일(`cpppj/src`) | 내용 |
+| --- | --- |
+| `client/KeepIslandStages`, `client/KeepIslandWaves` | 새 값 읽기, 난이도별 머리말, 웨이브 HP 식 |
+| `client/KeepIslandUpgrades` | Arc Spire 대상, `ArcLink`, `Invested` |
+| `o/RawArcSpire` | 선택 장치 `link`. 없으면 원본 계산 그대로다 |
+| `client/RawSurfaceAttack.cpp`, `client/RawCampaignSession.cpp` | 위 장치의 두 연결 지점. 화면 없는 시험은 세션 쪽, 실제 게임은 장기 저장소 쪽을 쓴다 |
+| `o/SquidReward` | 선택 장치 `invested` |
+| `client/UberGump.cpp` | 시작할 때와 다시 시작할 때마다 난이도를 새로 읽는다 |
+
+다시 시작해도 처음 난이도가 남던 결함이 cpppj에도 있었고 함께 고쳤다.
+
+| 확인 | 결과 |
+| --- | --- |
+| 기본 전체 시험 | 5,626/5,626·실패 0 |
+| 새 시험 | ㄱ자로 이은 세 기의 방향별 피해(5레벨과 3레벨은 110%, 5레벨과 10레벨은 120%), 10레벨까지 들어간 돈, HP와 들어간 돈에 따른 환불액과 간헐천에 쌓이는 값 |
+| 다시 시작(배포 ZIP) | 보통 2000·첫 적 HP 50, 어려움 1500·63, 쉬움 2500·40 |
+| 일반 실행(실제 시계) | 시작 자금 2000, 메뉴 "업그레이드 비용 800"·"회수 이득 200", 피해 45·45·47 |
+| 메뉴의 회수를 실제로 누름(배포 ZIP) | 50, 640, 진행 중 100. dotnetpj와 같다 |
+
+배포 ZIP은 `dist/netstorm-cpppj-1601-win-x64.zip`이다(2,220항목, 247MB).
+
+## 옛 자료 값 정리
+
+네 판본이 모두 새 이름을 읽으므로 `stages.json`에서 `startMoney`와 `upgrade.excluded`를 지웠다. 자료 안내, 검사기와 그 시험, 웹의 제외 목록 처리, webpj 자료 사본과 webpj·elecpj 번들을 함께 갱신했다. 전체는 webpj 7,671건, elecpj 4,165건, 실패 0이다.
+
+## 사용자 결정과 남은 것
+
+- 붉은 다리에는 지금처럼 플레이어의 다리를 이을 수 없다(CM-KYIS-17, 2026-12-30 사용자 결정).
+- 난이도 체감은 사용자가 플레이해 본다. 후반 난이도는 `stages.json`의 `hpPerWaveLate`로 조절한다.
+- webpj 배포 ZIP은 새로 만들지 않았다. elecpj 배포 ZIP 네 개는 이 조정을 넣어 만든다(사용자 요청).

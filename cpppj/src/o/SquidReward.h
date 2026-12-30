@@ -59,9 +59,10 @@ struct SquidRewardState {
     const bool* sharedFixedSpA{}; // 실제 Client의 bool fort 모드이며 독립 입력은 기존 fixedSpA를 쓴다.
     const std::uint32_t* sharedFixedSpB{}; // 실제 Client의 현재 editor DWORD이며 bool 임시값을 빌리지 않는다.
     bool FixedSpA() const { return sharedFixedSpA ? *sharedFixedSpA : fixedSpA; } // SP 가산 관문의 현재 fort 모드를 조회한다.
-    // 아래 세 장치는 원본에 없는 11.01 추가이며 비어 있으면 원래 계산 그대로다. 21차 캠페인만 연결한다. (2026-12-30 CP1595: 21차 캠페인)
+    // 아래 네 장치는 원본에 없는 11.01 추가이며 비어 있으면 원래 계산 그대로다. 21차 캠페인만 연결한다. (2026-12-30 CP1595: 21차 캠페인)
     std::function<bool(Sid)> excluded; // 참인 객체는 삭제·회수 보상과 간헐천 자원을 만들지 않는다.
     std::function<double(Sid)> hitPointScale; // 그 유닛의 최대 HP에 곱할 배율이다.
+    std::function<std::int32_t(Sid)> invested; // 건설 뒤에 그 유닛에 더 들어간 돈이다. 회수 금액은 건설 가격에 이 값을 더한 돈의 25%다. (2026-12-30 CP1601: 21차 조정)
     std::function<std::int32_t(std::uint32_t,std::int32_t)> price; // TYPE의 원래 정수 가격을 받아 이 월드에서 쓸 가격을 돌려준다.
     bool FixedSpB() const { return sharedFixedSpB ? *sharedFixedSpB!=0 : fixedSpB; } // SP 고정/정책 setter의 현재 editor를 조회한다.
 };
@@ -124,8 +125,8 @@ private:
     std::int32_t Count(Sid sid) const;
     // 0044b220 / CD 004147c0. 판본별 부동소수 순서로 비용 곡선을 계산한 뒤 0방향으로 절삭한다.
     std::int32_t CostCurve(std::uint32_t type,std::int32_t count) const;
-    // 0043cb30 / CD 00414830. 해체 환불용 float 비용이다(nugget 외에는 1/4).
-    float SalvageCost(std::uint32_t type,std::int32_t count) const;
+    // 0043cb30 / CD 00414830. 해체 환불용 float 비용이다(nugget 외에는 1/4). extra는 건설 뒤에 더 들어간 돈이며 원래 규칙에서는 0이다.
+    float SalvageCost(std::uint32_t type,std::int32_t count,std::int32_t extra) const;
     // AI가 부착된 소유자의 지갑(AI 객체 +0x2d8)에 정수 금액을 더한다. SP 가산이 함께 부른다.
     void AddWallet(std::uint32_t owner,std::int32_t amount);
     // 객체 슬롯의 raw 바이트를 읽기 전용으로 돌려준다.
