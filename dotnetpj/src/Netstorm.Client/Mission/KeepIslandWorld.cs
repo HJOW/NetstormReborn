@@ -305,7 +305,17 @@ public sealed class KeepIslandWorld
         _hooks.Owner(sid, owner); _hooks.Pop(sid, cell.X, cell.Y, 0); return sid;
     }
 
-    /// <summary>적 하나를 경로 시작점(지상)이나 가려진 구역(공중)에 내보내고 이동을 시작한다.</summary>
+    /// <summary>공중 적의 시작 위치를 가로로 옮기는 칸 수다.</summary>
+    /// <param name="index">갈래마다 따로 세는 순번이다(0부터).</param>
+    /// <param name="spread">좌우로 퍼지는 최대 칸 수다.</param>
+    /// <returns><c>-spread</c>부터 <c>spread</c>까지의 칸 수다. 황금비 순서라 앞뒤 적이 멀리 떨어지고 한쪽에 몰리지 않는다.</returns>
+    /// <remarks>난수를 쓰지 않아 네 판본과 다시 하기에서 같은 자리에 나온다. 한 줄로만 내려오던 것을 사용자 요청으로 퍼뜨렸다. 2026-12-30 DN 2.513(DN-KYIS-14)에서 추가했다.</remarks>
+    public static int AirOffset(int index, int spread) => (int)Math.Floor((0.5 + index * 0.618033988749895) % 1 * (2 * spread + 1)) - spread;
+
+    /// <summary>갈래마다 다음 공중 적의 순번이다. 가로로 퍼진 시작 위치를 고른다. 갈래끼리 좌우로 똑같이 움직이지 않게 갈래 번호의 두 배에서 시작한다. 2026-12-30 DN 2.513(DN-KYIS-14)에서 추가했다.</summary>
+    private readonly Dictionary<int, int> _airborne = [];
+
+    /// <summary>적 하나를 경로 시작점(지상)이나 가려진 구역의 좌우로 퍼진 자리(공중)에 내보내고 이동을 시작한다.</summary>
     private void Spawn(KeepIslandSpawn spawn)
     {
         KeepIslandStage stage = _plan.Stage; KeepIslandUnit unit = _plan.Data.Units[spawn.Unit]; KeepIslandTier tier = _plan.Data.Tiers[spawn.Tier];
@@ -313,7 +323,8 @@ public sealed class KeepIslandWorld
         (RawPathPoint[] points, int[] directions) = Route(path); double speed = unit.Speed * tier.Speed;
         // 공중 적의 좌표는 발자국의 오른쪽 아래라 절반만큼 옮겨 가운데를 맞춘다.
         float footX = (record.FootX - 1) / 2f, footY = (record.FootY - 1) / 2f;
-        RawPathPoint start = unit.Air ? new(path[0].X + footX, Math.Max(4, stage.HiddenRows - AirSpawnRows)) : points[0];
+        int order = 0; if (unit.Air) { order = _airborne.GetValueOrDefault(spawn.Path, spawn.Path * 2); _airborne[spawn.Path] = order + 1; }
+        RawPathPoint start = unit.Air ? new(path[0].X + AirOffset(order, _plan.Data.Rules.Spawn.AirSpread) + footX, Math.Max(4, stage.HiddenRows - AirSpawnRows)) : points[0];
         RawPathPoint end = unit.Air ? new(stage.Temple.X - 3.5f + footX, stage.Temple.Y - 3.5f + footY) : points[^1];
         int sid = _hooks.Create(type);
         var enemy = new EnemyRecord(unit.Air, speed, Round(unit.Damage * tier.Damage), (int)Math.Floor(unit.Value * tier.Value), tier.Look, start, end, _hooks.Now());

@@ -25,7 +25,8 @@ public sealed record KeepIslandUpgradeRules(int MaxLevel, int Percent, int CostP
 /// <param name="MinGap">같은 갈래의 앞뒤 적을 띄우는 최소 초다.</param>
 /// <param name="RestEvery">이만큼 나올 때마다 쉰다.</param>
 /// <param name="RestSeconds">한 번에 더 쉬는 초다.</param>
-public sealed record KeepIslandSpawnRules(double Pace, double MinGap, int RestEvery, double RestSeconds);
+/// <param name="AirSpread">공중 적이 갈래의 시작점에서 좌우로 퍼지는 최대 칸 수다. 2026-12-30 DN 2.513(DN-KYIS-14)에서 추가했다.</param>
+public sealed record KeepIslandSpawnRules(double Pace, double MinGap, int RestEvery, double RestSeconds, int AirSpread);
 
 /// <summary>모든 스테이지가 함께 쓰는 규칙이다.</summary>
 /// <param name="StartMoney">시작 스톰파워다. 난이도와 관계없다.</param>
@@ -167,7 +168,7 @@ public sealed class KeepIslandStages
                 new(upgrade.GetProperty("maxLevel").GetInt32(), upgrade.GetProperty("percent").GetInt32(), upgrade.GetProperty("costPercent").GetInt32(), upgrade.GetProperty("rangePercent").GetInt32(), upgrade.GetProperty("rangeMaxLevel").GetInt32(), upgrade.GetProperty("seconds").GetDouble(),
                     [.. upgrade.GetProperty("excluded").EnumerateArray().Select(item => item.GetString()!)]),
                 rules.GetProperty("hpPerWave").GetDouble(), Look(rules.GetProperty("bridgeLook")), rules.GetProperty("workshopLevels").EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetInt32(), StringComparer.OrdinalIgnoreCase),
-                new(spawn.GetProperty("pace").GetDouble(), spawn.GetProperty("minGap").GetDouble(), spawn.GetProperty("restEvery").GetInt32(), spawn.GetProperty("restSeconds").GetDouble())),
+                new(spawn.GetProperty("pace").GetDouble(), spawn.GetProperty("minGap").GetDouble(), spawn.GetProperty("restEvery").GetInt32(), spawn.GetProperty("restSeconds").GetDouble(), spawn.GetProperty("airSpread").GetInt32())),
             Units = root.GetProperty("units").EnumerateObject().ToDictionary(item => item.Name, item => Unit(item.Value), StringComparer.OrdinalIgnoreCase),
             Tiers = [.. root.GetProperty("tiers").EnumerateArray().Select(Tier)],
             Stages = [.. root.GetProperty("stages").EnumerateArray().Select(Stage)],

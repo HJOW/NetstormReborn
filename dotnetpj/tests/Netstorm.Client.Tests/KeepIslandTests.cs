@@ -194,6 +194,20 @@ public sealed class KeepIslandTests
         }
     }
 
+    /// <summary>공중 적은 가려진 구역의 같은 높이에서 좌우로 흩어져 나온다. 숫자는 네 판본이 같다. 2026-12-30 DN 2.513(DN-KYIS-14)에서 추가했다.</summary>
+    [Fact]
+    public void AirEnemiesStartSpreadToBothSides()
+    {
+        int[] wanted = [0, -11, 7, -4, 14, 3, -8, 9, -2, -13, 5, -6]; Assert.Equal(wanted, Enumerable.Range(0, 12).Select(index => KeepIslandWorld.AirOffset(index, 14)));
+        int[] all = [.. Enumerable.Range(0, 290).Select(index => KeepIslandWorld.AirOffset(index, 14))]; Assert.Equal((-14, 14, 29), (all.Min(), all.Max(), all.Distinct().Count()));
+        KeepIslandStage stage = WithWaves([Group("sunBalloon", 12, 0)]); var stand = new Stand(stage); stand.World.Waves.StartNow(); stand.Step(30);
+        Assert.Equal(wanted.Select(offset => ((float)(stage.Paths[0][0].X + offset), (float)(stage.HiddenRows - 8))), stand.World.Enemies.Order().Select(sid => (BinaryPrimitives.ReadSingleLittleEndian(stand.Pool.Slot(sid)[14..]), BinaryPrimitives.ReadSingleLittleEndian(stand.Pool.Slot(sid)[18..]))));
+        // 갈래마다 따로 세므로 번갈아 나와도 한 갈래의 순서는 그대로고, 둘째 갈래는 셋째 값에서 시작한다.
+        KeepIslandStage forked = Data.Stages[3] with { Waves = [[Group("sunBalloon", 4, 0), Group("sunBalloon", 4, 0) with { Path = 1 }]] }; stand = new Stand(forked); stand.World.Waves.StartNow(); stand.Step(30);
+        float[] seen = [.. stand.World.Enemies.Select(sid => BinaryPrimitives.ReadSingleLittleEndian(stand.Pool.Slot(sid)[14..])).Order()];
+        Assert.Equal(wanted[..4].Select(offset => (float)(forked.Paths[0][0].X + offset)).Concat(wanted[2..6].Select(offset => (float)(forked.Paths[1][0].X + offset))).Order(), seen);
+    }
+
     /// <summary>강화 다리는 지울 수 없고, 보이는 적은 파괴되면 가치의 25%를 주며, 신전에 닿은 적은 피해만 준다.</summary>
     [Fact]
     public void WorldCountsKillsArrivalsAndRewards()
