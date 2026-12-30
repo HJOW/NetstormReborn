@@ -110,8 +110,9 @@ public sealed partial class ClientHostGame
         return _keepIslandTexts!.Value.Texts.GetValueOrDefault(key, "");
     }
 
-    /// <summary>웨이브 번호와 카운트다운(또는 남은 적)을 지도 위쪽 가운데에 표시한다. 안내 창이나 메뉴가 열려 있으면 지운다.</summary>
-    /// <remarks>튜토리얼 목표 표시와 같은 자리에서 매 프레임 부른다. 값이 같으면 다시 만들지 않는다.</remarks>
+    /// <summary>웨이브 번호와 카운트다운(또는 남은 적)을 지도 위쪽 가운데에 표시한다. 안내 창, 게임 메뉴, 지식 창, 도움말이 열려 있으면 지운다.</summary>
+    /// <remarks>튜토리얼 목표 표시와 같은 자리에서 매 프레임 부른다. 값이 같으면 다시 만들지 않는다.
+    /// 유닛의 오른쪽 클릭 메뉴에서는 cpppj·webpj처럼 남긴다. 2026-12-31 DN 2.515(DN-KYIS-16)에서 메뉴 수 대신 지식 창과 도움말만 보게 바꿨다.</remarks>
     private void UpdateKeepIslandStatus()
     {
         if (_mainMenu is not { } menu) { _keepIslandGump = null; return; }
@@ -119,7 +120,7 @@ public sealed partial class ClientHostGame
         if (island is null) { _minimapGlobals.Colors.HiddenRows = 0; if (_keepIslandGump is null) return; }
         var tree = menu.Tree;
         bool visible = island is not null && _htmlText is not null && _htmlWindows is { State.Instances: 0 } && tree.LifeState is { CurrentDialog: 0, DialogCount: 0 }
-            && !NativeGameMenuOpen() && (_htmlMenus?.State.Instances ?? 0) == 0;
+            && !NativeGameMenuOpen() && !NativeArrowHelpOpen() && !_knowledgeCards.Any(token => McpShown(tree.Node(token)));
         string text = visible ? KeepIslandText.Status(island!.Status, KeepIslandTemplate) : "";
         if (text.Length == 0)
         {
