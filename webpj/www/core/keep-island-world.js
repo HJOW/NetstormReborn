@@ -5,6 +5,7 @@
 // (2026-12-29 E3056: AGENTS.md 21차 캠페인 추가, E3061: 간헐천 받침 바위 추가)
 import { KeepIslandUpgrades } from './keep-island-upgrades.js';
 import { KeepIslandWaves, keepIslandWaveHp } from './keep-island-waves.js';
+import { orientationLetter } from '../assets/terrain-mask.js';
 import { RawSquidNeighbors } from './raw-squid-neighbors.js';
 import { setRawSquidHitPoints } from './raw-squid-word.js';
 
@@ -15,8 +16,8 @@ const ENEMY = 2;
 const BRIDGE = 82;
 const TEMPLE = 124;
 const GEYSER = 122;
-// 강화된(하얀) 다리의 프레임을 이웃 연결 마스크(1 북·2 동·4 남·8 서)로 찾는 표이다. 원본 프레임 표에서 강화 표시(0x40)가 있는 프레임 번호이다.
-const WHITE_BRIDGE_FRAMES = Object.freeze([58, 55, 49, 34, 52, 40, 25, 17, 0, 31, 46, 22, 28, 12, 7, 2]);
+// 프레임 코드의 강화 표시이다. 최상위 다리는 이 표시가 있는 조각을 쓴다.
+const HARD_FRAME = 0x40;
 // 지상 적의 이동 종류와 공중 적 중 벌룬 이동을 쓰는 이름이다. 훨리기그·맨 오 워는 원본 이동이 둥지를 요구해 이 모듈이 직접 옮긴다.
 const GROUND_KINDS = Object.freeze({ sunWalker: { worm: true }, windWalker: { walker: true }, rainWalker: { walker: true }, bulf: { bulf: true } });
 const BALLOONS = Object.freeze(['sunBalloon', 'windBalloon', 'rainBalloon']);
@@ -31,6 +32,18 @@ const AIR_SPAWN_ROWS = 8;
 // 슬롯의 TYPE·상태·수량·좌표·고도·프레임 위치와 사라진 상태 비트이다.
 const TYPE_AT = 10, STATE_AT = 11, QUANTITY_AT = 12, X_AT = 14, Y_AT = 18, HEIGHT_AT = 30, FRAME_AT = 36;
 const GONE = 3;
+
+// 이웃 연결 비트(1 북·2 동·4 남·8 서)에 맞는 강화된 다리 조각의 프레임 번호이다. codes 는 다리 TYPE 의 프레임 코드이다.
+// 원본과 같은 방향 글자 표로 고르고, 강화 조각이 없는 글자(이웃이 하나도 없는 P)는 같은 글자의 첫 조각을 쓴다.
+// 숫자 표를 손으로 옮겨 적었을 때 막다른 끝과 세 갈래 조각이 뒤바뀌어 다리가 붙어만 있는 것처럼 보였다. (2026-12-30 E3077 사용자 제보로 바꿈)
+export function keepIslandBridgeFrame(codes, mask) {
+    const side = orientationLetter(mask).charCodeAt(0), hard = codes.findIndex((code) => code.side === side && (code.flags & HARD_FRAME));
+    return hard >= 0 ? hard : codes.findIndex((code) => code.side === side);
+}
+
+// 갈래마다 따로 세는 순번 index(0부터)로 공중 적의 시작 위치를 가로로 옮기는 칸 수(-spread~spread)이다. 황금비 순서라 앞뒤 적이 멀리 떨어지고 한쪽에 몰리지 않는다.
+// 난수를 쓰지 않아 네 판본과 다시 하기에서 같은 자리에 나온다. (2026-12-30 E3078 사용자 요청: 한 줄로만 내려오던 것을 퍼뜨림)
+export function keepIslandAirOffset(index, spread) { return Math.floor(((0.5 + index * 0.618033988749895) % 1) * (2 * spread + 1)) - spread; }
 
 // 자료의 경로점을 이동용 점과 방향으로 편다. 꺾이는 곳은 같은 점을 새 방향으로 한 번 더 넣어 제자리에서 돈다. (방향 0 북·2 동·4 남·6 서)
 export function keepIslandRoute(points) {
@@ -59,6 +72,7 @@ export class KeepIslandWorld {
     // 세션 소유자, 시작 계획, 웨이브 진행, 살아 있는 적(SID → 기록), 강화 다리 SID, 신전 SID, 지난 프레임 시각이다.
     #owner; #plan; #waves; #enemies = new Map(); #bridges = new Set(); #temple = 0; #last = null;
     // 아직 월드에 나오기 전(생성 중)인 비행 적, 결과 통지 여부, 월드를 정리하는 중인지, 마지막 표시 값이다.
+    #airborne = new Map(); // 갈래마다 다음 공중 적의 순번이다. 가로로 퍼진 시작 위치를 고른다. 갈래끼리 좌우로 똑같이 움직이지 않게 갈래 번호의 두 배에서 시작한다. (2026-12-30 E3078)
     #creating = 0; #reported = false; #shown = { result: 0 }; #closed = false; #status = ''; #upgrades = null; // 마지막은 유닛 업그레이드(E3066)다.
     // 이 판에서만 바꾼 TYPE 기록과 원래 가격이다. 떠날 때 되돌린다. (2026-12-30 E3070)
     #costs = [];
@@ -107,7 +121,7 @@ export class KeepIslandWorld {
         for (const cell of cells) {
             const [x, y] = cell.split(',').map(Number); if (spots[y * 256 + x] & 2) continue;
             const mask = (linked(x, y - 1) ? 1 : 0) | (linked(x + 1, y) ? 2 : 0) | (linked(x, y + 1) ? 4 : 0) | (linked(x - 1, y) ? 8 : 0);
-            this.#bridges.add(this.#place(BRIDGE, x, y, PLAYER, WHITE_BRIDGE_FRAMES[mask]));
+            this.#bridges.add(this.#place(BRIDGE, x, y, PLAYER, keepIslandBridgeFrame(o.core.frames[BRIDGE].codes, mask)));
         }
         o.core.graph.rebuild(true);
         o.hp.bindPrices(new Map(Object.entries(rules.prices).map(([name, price]) => [this.#type(name), price])));
@@ -174,12 +188,13 @@ export class KeepIslandWorld {
         o.ownership.setOwner(sid, owner); o.world.pop(sid, x, y, 0); return sid;
     }
 
-    // 적 하나를 경로 시작점(지상) 또는 가려진 구역 위쪽(공중)에 내보내고 이동을 시작한다.
+    // 적 하나를 경로 시작점(지상) 또는 가려진 구역 위쪽의 좌우로 퍼진 자리(공중)에 내보내고 이동을 시작한다.
     #spawn({ unit, tier, path }) {
         const o = this.#owner, { data, stage, difficulty } = this.#plan, base = data.units[unit], step = data.tiers[tier], type = this.#type(unit), record = o.core.types[type];
         const route = keepIslandRoute(stage.paths[path]), air = base.kind === 'air', speed = base.speed * step.speed;
         const foot = air ? { x: ((record.footX ?? 1) - 1) / 2, y: ((record.footY ?? 1) - 1) / 2 } : { x: 0, y: 0 };
-        const start = air ? { x: stage.paths[path][0][0] + foot.x, y: Math.max(4, stage.hiddenRows - AIR_SPAWN_ROWS) } : route.points[0];
+        const order = air ? this.#airborne.get(path) ?? path * 2 : 0; if (air) this.#airborne.set(path, order + 1);
+        const start = air ? { x: stage.paths[path][0][0] + keepIslandAirOffset(order, data.rules.spawn.airSpread) + foot.x, y: Math.max(4, stage.hiddenRows - AIR_SPAWN_ROWS) } : route.points[0];
         const end = air ? { x: stage.temple[0] - 3.5 + foot.x, y: stage.temple[1] - 3.5 + foot.y } : route.points.at(-1);
         const sid = o.world.create(type, 0); this.#creating = sid;
         const enemy = { unit, air, speed, damage: Math.round(base.damage * step.damage), value: Math.floor(base.value * step.value), look: step.look, start, end, begin: o.core.processState.now, path: null, burnUntil: null };

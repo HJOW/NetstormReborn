@@ -4,7 +4,7 @@
     "startMoney": 1000,
     "killRewardPercent": 25,
     "hpPerWave": 6,
-    "spawn": {"pace": 1.5, "minGap": 0.6, "restEvery": 10, "restSeconds": 1},
+    "spawn": {"pace": 1.5, "minGap": 0.6, "restEvery": 10, "restSeconds": 1, "airSpread": 14},
     "firstCountdown": 180,
     "nextCountdown": 30,
     "difficultyHp": [0.6,0.8,1,1.25,1.5],

@@ -6,7 +6,8 @@ import { game } from './campaign-visual-session-support.mjs';
 import { KeepIslandWaves, keepIslandClock, keepIslandSpawnList } from '../www/core/keep-island-waves.js';
 import { buildKeepIslandHeader, createKeepIslandFileSource, isKeepIslandMissionName, joinKeepIslandScript, keepIslandDifficultyIndex, keepIslandTechnology, makeKeepIslandWorldFort } from '../www/core/keep-island-setup.js';
 import { fillKeepIslandResult, keepIslandStatusText } from '../www/core/keep-island-text.js';
-import { keepIslandCells, keepIslandRoute } from '../www/core/keep-island-world.js';
+import { keepIslandAirOffset, keepIslandCells, keepIslandRoute } from '../www/core/keep-island-world.js';
+import { connectionMask } from '../www/assets/terrain-mask.js';
 import { createFortTypes } from '../www/assets/type-flags.js';
 import { setRawSquidHitPoints } from '../www/core/raw-squid-word.js';
 
@@ -89,6 +90,13 @@ for (const stage of stages.stages) test(`배치: ${stage.id} 의 신전·워크�
         const ground = run.owner.world.storage.spots; assert.equal(found.get(157), stage.geysers.length * 9);
         for (const [x, y] of stage.geysers) for (let cell = 0; cell < 9; cell += 1) assert.ok(ground[(y - Math.trunc(cell / 3)) * 256 + x - cell % 3] & 2, `간헐천 ${x},${y} 의 받침`);
         const spots = run.owner.world.storage.spots, road = [...keepIslandCells(stage.paths)].map((cell) => cell.split(',').map(Number));
+        // 다리 조각마다 그림의 열린 방향이 이웃한 다리·섬의 방향과 정확히 같아야 이음새 없이 이어져 보인다. (2026-12-30 E3077 사용자 제보)
+        const codes = run.owner.core.frames[82].codes, solid = (x, y) => Boolean(spots[y * 256 + x] & 6);
+        for (let sid = 1; sid < run.pool.capacity; sid += 1) {
+            const item = run.at(sid); if ((item.state & 7) || item.type !== type('bridge')) continue; const { x, y, frame } = item;
+            const wanted = (solid(x, y - 1) ? 1 : 0) | (solid(x + 1, y) ? 2 : 0) | (solid(x, y + 1) ? 4 : 0) | (solid(x - 1, y) ? 8 : 0);
+            assert.equal(connectionMask(String.fromCharCode(codes[frame].side)), wanted, `${stage.id} ${x},${y}`); assert.ok(codes[frame].flags & 0x40, '강화된 조각');
+        }
         assert.ok(bridges > 0); assert.ok(road.every(([x, y]) => spots[y * 256 + x] & 6), '모든 경로 칸은 섬이거나 다리이다');
         assert.equal(run.island.hidesPlacement({ type: type('sunArcher'), x: 100, y: stage.hiddenRows }), true); assert.equal(run.island.hidesPlacement({ type: type('sunArcher'), x: 100, y: stage.hiddenRows + 4 }), false);
         assert.equal(run.owner.gameplayGlobals.camera().target().minimumY, stage.hiddenRows * 11);
@@ -103,6 +111,27 @@ for (const unit of Object.keys(stages.units)) test(`적: ${unit} 이 신전에 �
         run.island.startNow(); let moved = false; run.step(120, () => { moved ||= run.island.enemies.length === 2; return run.sections.length > 0; });
         assert.equal(moved, true); assert.deepEqual(run.sections, ['Succeeded']); assert.equal(run.island.waves.kills, 0); assert.equal(run.session.sp(1), 0);
         assert.equal(run.at(run.island.temple).hp, 5000 - 2 * stages.units[unit].damage); assert.deepEqual(run.told, []); assert.deepEqual(run.diagnostics, []);
+    } finally { run.close(); }
+});
+
+test('공중 적: 가려진 구역의 좌우로 퍼진 자리에서 나와 모두 신전에 닿는다', () => {
+    const wanted = [0, -11, 7, -4, 14, 3, -8, 9, -2, -13, 5, -6]; assert.deepEqual(wanted.map((_, index) => keepIslandAirOffset(index, 14)), wanted);
+    const all = Array.from({ length: 290 }, (_, index) => keepIslandAirOffset(index, 14)); assert.deepEqual([Math.min(...all), Math.max(...all), new Set(all).size], [-14, 14, 29]);
+    // 직접 나는 훨리기그와 원본 이동을 쓰는 벌룬을 모두 본다.
+    for (const unit of ['sunFlyer', 'sunBalloon']) {
+        const run = openKeepIsland('KeepIsland1', { stage: single(unit, 12, { gap: 1 }) }), stage = stages.stages[0], first = new Map();
+        try {
+            run.island.startNow(); run.step(150, () => { for (const sid of run.island.enemies) if (!first.has(sid)) first.set(sid, run.at(sid)); return run.sections.length > 0; });
+            const starts = [...first.values()], middle = starts[0].x; assert.deepEqual(starts.map(({ x }) => Math.round(x - middle)), wanted, unit); assert.ok(Math.abs(middle - stage.paths[0][0][0]) <= 4);
+            assert.ok(starts.every(({ y }) => y >= stage.hiddenRows - 8 && y < stage.hiddenRows - 7), '세로 위치는 가려진 구역에 그대로이다');
+            assert.deepEqual(run.sections, ['Succeeded']); assert.equal(run.at(run.island.temple).hp, 5000 - 12 * stages.units[unit].damage); assert.deepEqual(run.diagnostics, []);
+        } finally { run.close(); }
+    }
+    // 갈래마다 따로 세므로 번갈아 나와도 한 갈래의 순서는 그대로이고, 둘째 갈래는 셋째 값에서 시작한다.
+    const group = single('sunBalloon', 4, { gap: 1 }).waves[0][0], run = openKeepIsland('KeepIsland4', { stage: { waves: [[group, { ...group, path: 1 }]] } }), columns = new Map(), foot = ((run.owner.core.types[type('sunBalloon')].footX ?? 1) - 1) / 2;
+    try {
+        run.island.startNow(); run.step(12, () => { for (const sid of run.island.enemies) if (!columns.has(sid)) columns.set(sid, Math.round(run.at(sid).x - foot)); return columns.size === 8; });
+        const order = (left, right) => left - right, lanes = stages.stages[3].paths.flatMap((points, path) => wanted.slice(path * 2, path * 2 + 4).map((offset) => points[0][0] + offset)); assert.deepEqual([...columns.values()].sort(order), lanes.sort(order));
     } finally { run.close(); }
 });
 

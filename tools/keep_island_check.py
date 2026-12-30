@@ -112,8 +112,9 @@ class Checker:
         if rules.get("workshopLevels") != {"sunFactory": 3}:
             self.problem("rules", f"workshopLevels 는 썬 워크샾 3레벨이어야 합니다: {rules.get('workshopLevels')!r}")
         # 적이 나오는 속도: 1.5배로 늦추고, 같은 갈래는 0.6초 이상 띄우고, 10마리마다 1초를 쉰다. (2026-12-30 CM-KYIS-13)
-        if rules.get("spawn") != {"pace": 1.5, "minGap": 0.6, "restEvery": 10, "restSeconds": 1}:
-            self.problem("rules", f"spawn 은 1.5배, 0.6초, 10마리마다 1초여야 합니다: {rules.get('spawn')!r}")
+        # 공중 적은 갈래의 시작점에서 좌우 14칸 안에 흩어져 나온다. (2026-12-30 CM-KYIS-15)
+        if rules.get("spawn") != {"pace": 1.5, "minGap": 0.6, "restEvery": 10, "restSeconds": 1, "airSpread": 14}:
+            self.problem("rules", f"spawn 은 1.5배, 0.6초, 10마리마다 1초, 공중 적 좌우 14칸이어야 합니다: {rules.get('spawn')!r}")
         # 적이 지나는 최상위 다리의 색이다. 크기와 흔들림을 바꾸면 다리가 어긋나 보인다. (2026-12-29 CM-KYIS-11)
         look = rules.get("bridgeLook", {})
         if not self.number("rules.bridgeLook.mix", look.get("mix"), 0.1, 1) or len(look.get("tint", [])) != 3 or (look.get("scale"), look.get("stretch"), look.get("wobble")) != (1, 1, 0):

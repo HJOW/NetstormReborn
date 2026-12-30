@@ -24,7 +24,7 @@ python tools/keep_island_check.py
 
 ## `stages.json`
 
-- **`rules`**: 시작 자금, 처치 수입 비율(%), 웨이브마다 더하는 적 HP(`hpPerWave`: 첫 웨이브 기준 %), 적이 나오는 속도(`spawn`: `waves`의 시각에 곱하는 배율 `pace`, 같은 갈래에서 띄우는 최소 초 `minGap`, `restEvery`마리마다 더 쉬는 `restSeconds`초), 카운트다운(초), 난이도별 적 HP 배율(아주 쉬움부터 아주 어려움까지), 가격 변경, 생산 금지 유닛, 주문 허용 여부, 유닛 업그레이드(`upgrade`: 최대 레벨 `maxLevel`, HP·공격력이 레벨마다 복리로 느는 비율 `percent`, 가격이 복리로 느는 비율 `costPercent`, 사정거리·공급 범위에 더하는 비율 `rangePercent`와 그 증가가 멈추는 레벨 `rangeMaxLevel`, 걸리는 초 `seconds`, 할 수 없는 유닛 `excluded`), 처음부터 올려 두는 워크샾 레벨(`workshopLevels`: 화면에 나오는 레벨), 적이 지나는 최상위 다리의 색(`bridgeLook`: 적의 겉모습과 같은 형식이며 크기와 흔들림은 쓰지 않는다).
+- **`rules`**: 시작 자금, 처치 수입 비율(%), 웨이브마다 더하는 적 HP(`hpPerWave`: 첫 웨이브 기준 %), 적이 나오는 속도(`spawn`: `waves`의 시각에 곱하는 배율 `pace`, 같은 갈래에서 띄우는 최소 초 `minGap`, `restEvery`마리마다 더 쉬는 `restSeconds`초), 공중 적이 갈래의 시작점에서 좌우로 퍼지는 최대 칸 수(`spawn.airSpread`), 카운트다운(초), 난이도별 적 HP 배율(아주 쉬움부터 아주 어려움까지), 가격 변경, 생산 금지 유닛, 주문 허용 여부, 유닛 업그레이드(`upgrade`: 최대 레벨 `maxLevel`, HP·공격력이 레벨마다 복리로 느는 비율 `percent`, 가격이 복리로 느는 비율 `costPercent`, 사정거리·공급 범위에 더하는 비율 `rangePercent`와 그 증가가 멈추는 레벨 `rangeMaxLevel`, 걸리는 초 `seconds`, 할 수 없는 유닛 `excluded`), 처음부터 올려 두는 워크샾 레벨(`workshopLevels`: 화면에 나오는 레벨), 적이 지나는 최상위 다리의 색(`bridgeLook`: 적의 겉모습과 같은 형식이며 크기와 흔들림은 쓰지 않는다).
 - **`units`**: 적 유닛의 HP, 초당 이동 칸 수, 신전 피해, 가치. `kind`는 `ground`(경로를 따라감)나 `air`(신전으로 곧장 날아감)다. `attack`은 나중에 넣을 공격 기능의 자리이며 지금은 항상 `null`이다.
 - **`tiers`**: 강화 단계. 앞의 네 값은 `units` 값에 곱한다. `look`은 화면에서 유닛을 일그러뜨리는 값이다. `tint`(색), `mix`(색을 섞는 비율), `scale`(크기), `stretch`(세로 늘임), `wobble`(좌우 흔들림, 화소).
 - **`stages`**
@@ -35,4 +35,4 @@ python tools/keep_island_check.py
   - `geysers`: `[가로, 세로, 매장량]`.
   - `paths`: 갈래마다 꼭짓점 목록. 첫 점은 적이 나오는 곳, 마지막 점은 신전 바로 앞이다. 이웃한 두 점은 가로나 세로로만 이어진다. 섬 지면이 아닌 칸에는 최상위 다리가 놓인다. `tools/keep_island_paths.py --write`가 다리 조각을 이은 모양으로 만든다.
   - `stubs`: 길 옆에 남는 다리 조각의 팔(칸 목록). 모양일 뿐 적은 지나지 않는다.
-  - `waves`: 웨이브마다 적 묶음 목록. 묶음은 `delay`초 뒤에 시작해 `gap`초 간격으로 `count`마리를 `path`번 갈래에서 내보낸다. 공중 적도 그 갈래의 시작점에서 나온다.
+  - `waves`: 웨이브마다 적 묶음 목록. 묶음은 `delay`초 뒤에 시작해 `gap`초 간격으로 `count`마리를 `path`번 갈래에서 내보낸다. 공중 적은 그 갈래 시작점의 가로 위치에서 좌우 `airSpread`칸 안에 흩어져 나온다.

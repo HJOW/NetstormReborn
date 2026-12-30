@@ -464,6 +464,7 @@ LAN 전투에서 사제를 바치거나 풀어 줄 때 종료되거나 보상이
 - [x] **CM-KYIS-07 업그레이드 자료와 문구.** [E3066](docs/webpj-elecpj-keep-island-upgrade-3066-20261229.md) 완료. 최대 레벨 3, 증가율 20%, 시간 4초, 제외 유닛을 `stages.json`의 공통 규칙에 넣고 메뉴·정보 문구를 여섯 언어에 넣는다. 완료 기준: 검사기가 값과 여섯 언어의 키를 확인하고, 일부러 틀리게 한 시험이 걸러진다. 도움말 세 언어에도 적는다.
 - [x] **CM-KYIS-06 dotnetpj 반영.** 2.504 완료. 완료 기준: CM-KYIS-05와 같다. 새 배포 ZIP에 넣는다.
 - [x] **CM-KYIS-08 적 3배와 썬 워크샾 레벨 III(2026-12-29 사용자 요청).** [E3068·2.507](docs/keep-island-tide-e3068-dn2507-20261229.md) 완료. 적이 많은 웨이브는 세 조로 나누어 내보낸다. 세 판본에 반영했다.
+- [x] **CM-KYIS-15 공중 적의 퍼진 등장(2026-12-30 사용자 요청).** [E3078](docs/keep-island-air-spread-e3078-dn2513-20261230.md) 완료. 폭은 `stages.json`의 `spawn.airSpread`다.
 - [x] **CM-KYIS-14 간헐천 2배(2026-12-30 사용자 요청).** [E3070·2.509](docs/keep-island-fixes-e3070-dn2509-20261230.md) 완료. 개수는 검사기의 `GEYSER_COUNTS`가 본다.
 - [x] **CM-KYIS-13 적의 출현 간격(2026-12-30 사용자 요청).** [E3070·2.509](docs/keep-island-fixes-e3070-dn2509-20261230.md) 완료. 값은 `stages.json`의 `spawn`이다.
 - [x] **CM-KYIS-12 조각을 이은 모양의 경로(2026-12-29 사용자 요청).** [E3069·2.508](docs/keep-island-path-e3069-dn2508-20261229.md) 완료.
