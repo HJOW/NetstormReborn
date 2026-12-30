@@ -111,8 +111,26 @@ public sealed class KeepIslandWorld
     private const int FrameAt = 36;
     /// <summary>빈 칸이거나 삭제 중인 상태 비트다.</summary>
     private const int Gone = 3;
-    /// <summary>강화된(하얀) 다리의 프레임을 이웃 연결 마스크(1 북, 2 동, 4 남, 8 서)로 찾는 표다.</summary>
-    private static readonly byte[] WhiteBridgeFrames = [58, 55, 49, 34, 52, 40, 25, 17, 0, 31, 46, 22, 28, 12, 7, 2];
+    /// <summary>프레임 코드의 강화 표시다. 최상위 다리는 이 표시가 있는 조각을 쓴다.</summary>
+    private const byte HardFrame = 0x40;
+
+    /// <summary>이웃 연결에 맞는 강화된 다리 조각의 프레임 번호다.</summary>
+    /// <param name="codes">다리 TYPE의 프레임 코드다.</param>
+    /// <param name="mask">연결 비트다(1 북, 2 동, 4 남, 8 서).</param>
+    /// <returns>원본과 같은 방향 글자 표로 고른 번호다. 강화 조각이 없는 글자(이웃이 하나도 없는 P)는 같은 글자의 첫 조각이다.</returns>
+    /// <remarks>숫자 표를 손으로 옮겨 적었을 때 막다른 끝과 세 갈래 조각이 뒤바뀌어 다리가 붙어만 있는 것처럼 보였다(사용자 제보). 2026-12-30 DN 2.512(DN-KYIS-13)에서 바꿨다.</remarks>
+    public static byte BridgeFrame(IReadOnlyList<RiftFrameCode> codes, int mask)
+    {
+        ArgumentNullException.ThrowIfNull(codes); byte side = (byte)TerrainBuilder.Orientation(mask); int plain = -1;
+        // 같은 글자의 조각 가운데 강화된 것을 먼저 고른다.
+        for (int index = 0; index < codes.Count; index++)
+        {
+            if (codes[index].Side != side) continue;
+            if ((codes[index].Flags & HardFrame) != 0) return (byte)index;
+            if (plain < 0) plain = index;
+        }
+        return plain >= 0 ? (byte)plain : throw new InvalidOperationException("다리 조각 없음: " + (char)side);
+    }
 
     /// <summary>살아 있는 적 하나의 기록이다.</summary>
     /// <param name="Air">하늘을 나는 적이면 참이다.</param>
@@ -245,7 +263,7 @@ public sealed class KeepIslandWorld
         {
             if (_hooks.Ground(cell.X, cell.Y)) continue;
             int mask = Linked(cell.X, cell.Y - 1, 1) | Linked(cell.X + 1, cell.Y, 2) | Linked(cell.X, cell.Y + 1, 4) | Linked(cell.X - 1, cell.Y, 8);
-            _bridges.Add(Place(BridgeType, cell, Player, WhiteBridgeFrames[mask]));
+            _bridges.Add(Place(BridgeType, cell, Player, BridgeFrame(_hooks.Frames(BridgeType).Codes, mask)));
         }
         _hooks.RebuildGraph(); _last = _hooks.Now();
     }

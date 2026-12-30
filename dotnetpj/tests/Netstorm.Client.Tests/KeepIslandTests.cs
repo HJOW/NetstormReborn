@@ -159,7 +159,7 @@ public sealed class KeepIslandTests
             World = new(new(Data, stage, hitPoints), new()
             {
                 Pool = Pool, Now = () => Now, Type = name => { if (!_names.Contains(name)) _names.Add(name); return 200u + (uint)_names.IndexOf(name); }, Record = _ => record,
-                Frames = _ => throw new InvalidOperationException("직접 나는 비행체를 쓰지 않는 검사"),
+                Frames = type => type == 82 ? BridgeFrames : throw new InvalidOperationException("직접 나는 비행체를 쓰지 않는 검사"),
                 Create = type => { int sid = Pool.Allocate(SidAllocation.Server); Pool.AllocatedBytes(sid)[10] = (byte)type; return sid; },
                 Owner = (_, _) => { }, Level = (sid, level) => Log.Add($"level {_names[Pool.Slot(sid)[10] - 200]} {level}"), Pop = (sid, x, y, _) => { BinaryPrimitives.WriteSingleLittleEndian(Pool.AllocatedBytes(sid)[14..], x); BinaryPrimitives.WriteSingleLittleEndian(Pool.AllocatedBytes(sid)[18..], y); },
                 Unpop = (_, _) => { }, Destroy = sid => { World!.Destroying(sid); Log.Add("destroy"); }, HitPoints = (sid, value) => HitPoints[sid] = value,
@@ -172,6 +172,26 @@ public sealed class KeepIslandTests
         }
         /// <summary>게임 시각을 옮기고 한 프레임을 처리한다.</summary>
         public void Step(double seconds) { Now += seconds; World.Frame(Now); }
+    }
+
+    /// <summary>방향 글자마다 보통 조각 하나와 강화된 조각 하나씩 있는 다리 프레임이다. 짝수 번호가 보통, 홀수 번호가 강화다.</summary>
+    private static readonly RiftTypeFrames BridgeFrames = new(Enumerable.Range(0, 32).Select(index => new RiftFrameCode((byte)('A' + index / 2), (byte)'P', (byte)index, (byte)(index % 2 == 0 ? 0 : 0x40))));
+
+    /// <summary>다리 조각마다 그림의 열린 방향이 이웃한 다리의 방향과 정확히 같다. 다르면 이음새에 막힌 테두리가 보인다. 2026-12-30 DN 2.512(DN-KYIS-13)에서 추가했다.</summary>
+    [Fact]
+    public void BridgePiecesOpenExactlyTowardTheirNeighbours()
+    {
+        // 여섯 스테이지의 모든 경로와 곁가지 칸을 본다.
+        foreach (KeepIslandStage stage in Data.Stages)
+        {
+            var stand = new Stand(stage); HashSet<(int X, int Y)> cells = [.. KeepIslandWorld.Cells(stage.Paths).Concat(stage.Stubs).Select(cell => (cell.X, cell.Y))];
+            foreach (int sid in stand.World.Bridges)
+            {
+                ReadOnlySpan<byte> raw = stand.Pool.Slot(sid); int x = (int)BinaryPrimitives.ReadSingleLittleEndian(raw[14..]), y = (int)BinaryPrimitives.ReadSingleLittleEndian(raw[18..]);
+                RiftFrameCode code = BridgeFrames.Codes[BinaryPrimitives.ReadInt32LittleEndian(raw[36..])]; int wanted = (cells.Contains((x, y - 1)) ? 1 : 0) | (cells.Contains((x + 1, y)) ? 2 : 0) | (cells.Contains((x, y + 1)) ? 4 : 0) | (cells.Contains((x - 1, y)) ? 8 : 0);
+                Assert.Equal((wanted, 0x40), (TerrainBuilder.Connection((char)code.Side), code.Flags));
+            }
+        }
     }
 
     /// <summary>강화 다리는 지울 수 없고, 보이는 적은 파괴되면 가치의 25%를 주며, 신전에 닿은 적은 피해만 준다.</summary>
