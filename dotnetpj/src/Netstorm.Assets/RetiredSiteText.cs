@@ -9,7 +9,7 @@ namespace Netstorm.Assets;
 /// <remarks>
 /// 사용법은 <see cref="GameFileSystem"/>이 읽은 도움말·안내 파일 바이트를 <see cref="Apply"/>에 넘기는 것이다. 원본 파일은 바꾸지 않는다.
 /// 원문(Windows-1252)과 번역본(UTF-8)을 한 규칙으로 다루려고 바이트를 Latin-1 글자로 1:1 대응시켜 고친 뒤 되돌린다.
-/// AGENTS의 NetstormHQ 삭제·기술 지원 주소 요구에 따라 2026-12-23 DN 2.401(DN-HQ-1)에서 추가했다.
+/// AGENTS의 NetstormHQ 삭제·기술 지원 주소 요구에 따라 2026-12-23 DN 2.401(DN-HQ-1)에서 추가했다. 팁은 2.510부터 바꾸지 않고 지운다.
 /// </remarks>
 public static partial class RetiredSiteText
 {
@@ -23,8 +23,9 @@ public static partial class RetiredSiteText
     [GeneratedRegex("^d/(?:help|tell|guide[a-z0-9]*)\\.([a-z]+)$", RegexOptions.IgnoreCase)]
     private static partial Regex TargetPath();
 
-    /// <summary>옛 사이트를 말하는 팁 한 줄이다. 2번 묶음이 본문이다.</summary>
-    [GeneratedRegex("^(tip[0-9]+=\")([^\r\n]*netstormhq[^\r\n]*)(\"[ \t]*)(?=\r?$)", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
+    /// <summary>줄바꿈까지 포함한 팁 한 줄이다. 1번은 머리말, 2번은 번호, 3번은 본문, 4번은 줄바꿈이다.</summary>
+    /// <remarks>2026-12-30 DN 2.510에서 옛 사이트를 말하는 팁만 고르던 것을 모든 팁으로 넓혔다. 뒤 번호를 당겨야 하기 때문이다.</remarks>
+    [GeneratedRegex("^(tip)([0-9]{1,4})=\"([^\r\n]*)\"[ \t]*(\r?\n|\\z)", RegexOptions.IgnoreCase | RegexOptions.Multiline)]
     private static partial Regex Tip();
 
     /// <summary>패치 제작자 사이트 목록 한 줄과 바로 뒤의 줄바꿈 태그다.</summary>
@@ -67,8 +68,7 @@ public static partial class RetiredSiteText
     {
         if (text.Contains("netstormhq", StringComparison.OrdinalIgnoreCase))
         {
-            // 팁은 번호를 유지해야 하므로 줄을 지우지 않고 본문만 바꾼다.
-            text = Tip().Replace(text, match => match.Groups[1].Value + TipText(match.Groups[2].Value, language) + match.Groups[3].Value);
+            text = RemoveSiteTips(text);
             text = PatchSiteItem().Replace(text, "");
             text = SiteItem().Replace(text, "<a href=\"" + SupportUrl + "\">* NetstormReborn (" + SupportUrl + ")</a>");
             text = SiteLink().Replace(text, match => LinkText(match.Groups[1].Value));
@@ -92,13 +92,35 @@ public static partial class RetiredSiteText
         return shown.Contains("netstorm", StringComparison.OrdinalIgnoreCase) ? SupportUrl : shown;
     }
 
-    /// <summary>마지막 팁(번호를 0으로 되돌리는 팁)은 첫 느낌표까지와 명령만 남기고, 다른 팁은 지원 안내 문장으로 바꾼다.</summary>
-    /// <param name="body">원래 팁 본문이다.</param>
-    /// <param name="language">언어 이름이다.</param>
-    private static string TipText(string body, string language)
+    /// <summary>옛 사이트 방문을 권하던 팁을 줄째 지우고 뒤 번호를 하나씩 당긴다.</summary>
+    /// <param name="text">Latin-1로 펼친 안내 본문이다.</param>
+    /// <returns>지울 팁이 없으면 받은 본문과 같다. 이미 고친 본문에 다시 써도 바뀌지 않는다.</returns>
+    /// <remarks>
+    /// 번호 0이 비면 첫 실행부터 "더 이상 팁이 없습니다!"가 나오므로 뒤 팁을 당긴다. 번호를 처음으로 되돌리는 마지막 팁은 옛 번호에도 남긴다.
+    /// 이전 판본이 저장한 그 번호로 시작해도 되돌리기가 실행되게 하기 위해서다. 근거: cpppj RetiredSiteText.cpp의 RemoveSiteTips(CP1593).
+    /// 2026-12-30 DN 2.510(DN-TIP-1)에서 업데이트·기술 지원 팁을 지워 달라는 사용자 요청으로 추가했다. 그 전에는 새 지원 주소 문장으로 바꿨다.
+    /// </remarks>
+    private static string RemoveSiteTips(string text)
+    {
+        int removed = 0; // 지금까지 지운 팁 수다.
+        return Tip().Replace(text, match =>
+        {
+            string body = match.Groups[3].Value, ending = match.Groups[4].Value;
+            int number = int.Parse(match.Groups[2].Value, System.Globalization.CultureInfo.InvariantCulture);
+            bool site = body.Contains("netstormhq", StringComparison.OrdinalIgnoreCase), command = body.Contains("<$", StringComparison.Ordinal);
+            if (site && !command) { removed++; return ""; }
+            if (!site && removed == 0) return match.Value; // 바뀌지 않는 줄은 원래 글자를 지킨다.
+            if (site) body = LastTipText(body);
+            string Write(int value) => match.Groups[1].Value + value.ToString(System.Globalization.CultureInfo.InvariantCulture) + "=\"" + body + "\"" + ending;
+            return Write(number - removed) + (removed != 0 && command ? (ending.Length == 0 ? "\n" : "") + Write(number) : "");
+        });
+    }
+
+    /// <summary>마지막 팁(번호를 0으로 되돌리는 팁)에서 옛 사이트 안내를 지우고 첫 느낌표까지와 명령만 남긴다.</summary>
+    /// <param name="body">되돌리기 명령이 든 원래 팁 본문이다.</param>
+    private static string LastTipText(string body)
     {
         int command = body.IndexOf("<$", StringComparison.Ordinal);
-        if (command < 0) return Latin1(SupportSentence(language));
         // 일본어는 전각 느낌표(UTF-8 3바이트)를 쓴다.
         string wide = Latin1("！");
         int half = body.IndexOf('!', StringComparison.Ordinal), full = body.IndexOf(wide, StringComparison.Ordinal);

@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DN = Path(os.environ.get('EXP_DN_EXE', ROOT / 'dotnetpj/src/Netstorm.Game/bin/Release/net10.0/Netstorm.exe'))  # 압축을 푼 배포본을 볼 때는 EXP_DN_EXE로 바꾼다(2026-12-29 DN 2.496).
 CP = Path(os.environ.get('EXP_CPP_EXE', ROOT / 'cpppj/build/bin/Release/Netstorm.exe'))
+CP_GAME = Path(os.environ.get('EXP_CPP_GAME', ROOT / 'assets/game-data'))  # cpppj 배포본을 볼 때는 그 안의 game 폴더로 바꾼다(2026-12-30 DN 2.510).
 
 
 class Game:
@@ -21,7 +22,7 @@ class Game:
         user = self.out / 'user'; user.mkdir(exist_ok=True)
         self.trace = self.out / 'trace.tsv'
         config = f'SCREENW={size[0]};SCREENH={size[1]};WelcomeGiven=1;tellTips=0;autoDemo=0;intro=1;currentLanguage={lang}'
-        args = [str(DN)] if which == 'dn' else [str(CP), '--run', str(ROOT / 'assets/game-data')]
+        args = [str(DN)] if which == 'dn' else [str(CP), '--run', str(CP_GAME)]
         args += ['--window', '--mcp', '--set', config] + (['--mute-audio'] if mute else [])
         if mission: args += ['--mission', mission] + (['--handle', 'Youpson'] if which == 'dn' else [])
         args += list(extra)

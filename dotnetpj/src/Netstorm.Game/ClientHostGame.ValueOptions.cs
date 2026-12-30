@@ -16,4 +16,26 @@ public sealed partial class ClientHostGame
         _chatWindowGlobals.ReadOptions((_startup ?? throw new InvalidOperationException("채팅 값 옵션의 실제 설정 미설치")).Configuration);
         values.InterpretFortFiles(); values.InterpretScriptMenu(); values.InterpretNetwork();
     }
+
+    /// <summary>설정 변경 알림에 건 메인 메뉴 값 재해석이다. 호스트를 닫을 때 같은 대리자를 뺀다.</summary>
+    private Action? _mainMenuValuesOnChanged;
+
+    /// <summary>설정이 바뀔 때마다 시작 팁 여부·팁 번호·자동 데모를 현재 값으로 다시 읽게 한다.</summary>
+    /// <remarks>
+    /// 사용법: 시작할 때 값을 처음 읽은 뒤 한 번 부른다. 근거: cpppj ClientMain.cpp의 configuration_.onChanged다.
+    /// 이전에는 시작과 화면 전환 때만 읽어서, 마지막 팁의 번호 초기화가 "다음 팁"에 반영되지 않아 계속 "더 이상 팁이 없습니다!"가 나왔고,
+    /// 옵션에서 바꾼 자동 데모도 메인 메뉴에 머무는 동안 적용되지 않았다. 2026-12-30 DN 2.510(DN-TIP-1)에서 고쳤다.
+    /// </remarks>
+    private void BindNativeMainMenuValues()
+    {
+        if (_startup is null || _nativeValueOptions is not { } values) return;
+        _mainMenuValuesOnChanged = values.InterpretMainMenu; _startup.Configuration.OnChanged += _mainMenuValuesOnChanged;
+    }
+
+    /// <summary>설정 변경 알림에서 메인 메뉴 값 재해석을 뺀다.</summary>
+    private void ReleaseNativeMainMenuValues()
+    {
+        if (_startup is not null && _mainMenuValuesOnChanged is not null) _startup.Configuration.OnChanged -= _mainMenuValuesOnChanged;
+        _mainMenuValuesOnChanged = null;
+    }
 }

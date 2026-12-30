@@ -149,10 +149,10 @@ public sealed class HostReportedDefectTests
                     Assert.Equal(ExtendedText.DecodeDisplayText(ExtendedText.EncodeDisplayText(expected)), actual);
                 }
             }
-            // Help 팝업 세 행도 같은 번역표를 거친다.
+            // Help 팝업 네 행도 같은 번역표를 거친다.
             translated.Windows.CloseAll(); translated.Popup.Open("help");
-            MenuGumpNode help = translated.Menu.Tree.Create.Entries.Select(translated.Menu.Tree.Node).OfType<MenuGumpNode>().Single(node => node.ItemCount == 3);
-            string[] helpKeys = ["General Help - ~iF1~.", "Technical Help", "Version"];
+            MenuGumpNode help = translated.Menu.Tree.Create.Entries.Select(translated.Menu.Tree.Node).OfType<MenuGumpNode>().Single(node => node.ItemCount == 4);
+            string[] helpKeys = ["General Help - ~iF1~.", "Knowledge", "Technical Help", "Version"];
             for (int index = 0; index < helpKeys.Length; index++)
             {
                 // 색·기울임 표시(~i·~.)는 StyleText 파서가 소비하므로 표시 문구만 비교한다.

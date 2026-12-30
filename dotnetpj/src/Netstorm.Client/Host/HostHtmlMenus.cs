@@ -216,6 +216,74 @@ public sealed class HostHtmlMenus
         ArgumentNullException.ThrowIfNull(excluded); ArgumentNullException.ThrowIfNull(translate); ArgumentNullException.ThrowIfNull(description);
         ArgumentNullException.ThrowIfNull(mark); ArgumentNullException.ThrowIfNull(changed);
         if (session.MissionPlayer.PlayerKnown == 0 || session.OwnerMode.Challenge) return [];
+        return AttachKnowledge(display => session.ShowKnowledge(state, display, definitions, excluded, kind), translate, description, themeHelp, mark, changed);
+    }
+
+    /// <summary>메인 메뉴에서 미션 없이 같은 Storm 지식 카드를 연다. 보유 정보가 없으므로 모든 유닛을 활성으로 표시한다.</summary>
+    /// <param name="types">시작 때 만든 장기 TYPE 표다.</param>
+    /// <param name="state">현재 화면 크기·언어·신전 기본 생산 타입이다.</param>
+    /// <param name="definitions">실제 TYPE의 자산 정의다.</param>
+    /// <param name="translate">원본 표시 바이트로 번역하는 함수다.</param>
+    /// <param name="description">현재 TYPE의 번역된 표시 바이트 설명이다.</param>
+    /// <param name="themeHelp">화면 수명 동안 유지되는 정적 themeHelp 문자열 토큰이다.</param>
+    /// <param name="mark">같은 실제 마지막 팝업 명령을 기록한다. 도움말의 뒤로 가기가 이 창으로 돌아오는 데 쓴다.</param>
+    /// <param name="changed">같은 화면의 메뉴 변경을 알린다.</param>
+    /// <returns>생성해 루트에 붙인 실제 카드 토큰들이다.</returns>
+    /// <remarks>
+    /// 근거: cpppj RawMenuControls::OpenMainMenuKnowledge(CP1593). cpppj는 메인 메뉴의 부모가 모달이라 첫 카드를 모달로 만들지만,
+    /// dotnetpj의 메인 메뉴 팝업은 모달이 아니므로 카드를 F6처럼 루트에 두고 바깥 누름은 Game의 입력 관문이 막는다.
+    /// 2026-12-30 DN 2.510(DN-KNOW-1)에서 추가했다.
+    /// </remarks>
+    public IReadOnlyList<uint> OpenMainMenuKnowledge(IReadOnlyList<OriginalTypeRecord> types, KnowledgeMenuState state, IReadOnlyList<RiftTypeDefinition> definitions,
+        Func<string, string> translate, Func<uint, string> description, uint themeHelp, Action<uint> mark, Action changed)
+    {
+        ArgumentNullException.ThrowIfNull(types); ArgumentNullException.ThrowIfNull(state); ArgumentNullException.ThrowIfNull(definitions);
+        ArgumentNullException.ThrowIfNull(translate); ArgumentNullException.ThrowIfNull(description); ArgumentNullException.ThrowIfNull(mark); ArgumentNullException.ThrowIfNull(changed);
+        Func<uint, string> energy = Mission.AiTypeRequiredEnergy.BindAiTypeRequiredEnergy(types, definitions);
+        IReadOnlyList<uint> cards = AttachKnowledge(display => RawKnowledgeMenu.ShowKnowledgeMenu(types, state, new KnowledgeMenuHooks
+        {
+            // 월드와 Player가 없으므로 모두 보유, 금지·생산 중 없음으로 답한다. 들고 있는 조각도 없다.
+            Blocked = () => false, Cancel = () => { }, CurrentTechnology = () => 0, Owns = (_, _) => true, Mana = energy, InProduction = _ => false, Excluded = _ => false,
+            Description = display.Description, Translate = display.Translate, Begin = display.Begin, Node = display.Node, Title = display.Title, Separator = display.Separator, Item = display.Item,
+            Attach = display.Attach, Push = display.Push, Pop = display.Pop, Width = display.Width, Height = display.Height, Position = display.Position, Mark = display.Mark,
+        }), translate, description, themeHelp, mark, changed);
+        // 도움말 팝업과 같은 깊이 계약으로 메인 메뉴 버튼보다 앞에 그리고 먼저 입력받게 한다.
+        foreach (uint token in cards) _tree.Tree.AddDepth(token, unchecked((uint)-90 - _tree.Node(token)!.Depth));
+        if (cards.Count != 0) changed();
+        return cards;
+    }
+
+    /// <summary>살아 있는 지식 카드 가운데 하나라도 좌표를 포함하는지 본다.</summary>
+    /// <param name="cards">지식 화면을 열 때 받은 카드 토큰이다.</param>
+    /// <param name="x">논리 화면 가로 좌표다.</param>
+    /// <param name="y">논리 화면 세로 좌표다.</param>
+    /// <returns>열린 카드가 없으면 null, 있으면 좌표가 카드 안인지다.</returns>
+    /// <remarks>2026-12-30 DN 2.510에서 메인 메뉴 지식 창의 바깥 누름을 가리려고 추가했다.</remarks>
+    public bool? KnowledgeContains(IReadOnlyList<uint> cards, int x, int y)
+    {
+        ArgumentNullException.ThrowIfNull(cards); bool open = false;
+        // 닫히는 중이거나 이미 반납한 카드는 세지 않는다.
+        foreach (uint token in cards)
+        {
+            if (_tree.Node(token) is not MenuGumpNode node || node.Parent != MenuRoot || (node.Flags & 0x10000) != 0) continue;
+            open = true; Netstorm.Client.Display.ScreenRect rect = _tree.Collection.Bounds(token);
+            if (x >= rect.Left && x < rect.Right && y >= rect.Top && y < rect.Bottom) return true;
+        }
+        return open ? false : null;
+    }
+
+    /// <summary>미션(F6)과 메인 메뉴가 함께 쓰는 카드 작성 장치를 만들고 완성한 첫 카드를 현재 팝업으로 기록한다.</summary>
+    /// <param name="build">작성 장치로 카드를 모두 만들어 토큰을 돌려주는 함수다.</param>
+    /// <param name="translate">원본 표시 바이트로 번역하는 함수다.</param>
+    /// <param name="description">현재 TYPE의 번역된 표시 바이트 설명이다.</param>
+    /// <param name="themeHelp">정적 themeHelp 문자열 토큰이다.</param>
+    /// <param name="mark">마지막 팝업 명령을 기록한다.</param>
+    /// <param name="changed">메뉴 변경을 알린다.</param>
+    /// <returns>생성한 카드 토큰들이다.</returns>
+    /// <remarks>2026-12-30 DN 2.510에서 <see cref="OpenKnowledge"/>로부터 분리했다. 동작은 바꾸지 않았다.</remarks>
+    private IReadOnlyList<uint> AttachKnowledge(Func<KnowledgeMenuHooks, List<uint>> build, Func<string, string> translate, Func<uint, string> description,
+        uint themeHelp, Action<uint> mark, Action changed)
+    {
         List<uint> cards = []; int created = 0;
         OpenAttached(() =>
         {
@@ -235,7 +303,7 @@ public sealed class HostHtmlMenus
                 Pop = token => { var node = _tree.Node(token) ?? throw new InvalidOperationException("지식 화면 크기 노드 없음"); _tree.TreeHooks.Attach!(token, node.X, node.Y, 0, 0); },
                 Width = Menu.SetWidth, Height = Menu.SetHeight, Position = _tree.Collection.Position, Mark = mark,
             };
-            cards = session.ShowKnowledge(state, display, definitions, excluded, kind);
+            cards = build(display);
             return cards.Count == 0 ? 0 : cards[0];
         }, changed, closeExisting: false);
         return cards;

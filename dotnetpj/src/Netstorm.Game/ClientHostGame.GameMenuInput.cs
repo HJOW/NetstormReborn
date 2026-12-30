@@ -38,6 +38,7 @@ public sealed partial class ClientHostGame
         if (code is not (KnowledgeMenuScript.ShowTechnologyCommand or GameMenuCommands.ShowTecSideMenuCommand or GameMenuCommands.ShowTecMenu2Command)) return false;
         if ((input.Code & InputCode.Release) != 0) return true;
         HostSession? session = _missionSession;
+        if (session is null && code == KnowledgeMenuScript.ShowTechnologyCommand && OpenNativeMainMenuKnowledge()) return true;
         if (_nativeLoadingActive || !NativeGameMenuSessionReady(session)) return true;
         HostSession current = session ?? throw new InvalidOperationException("지식 화면의 실제 Session 없음");
         var menus = _htmlMenus ?? throw new InvalidOperationException("지식 화면의 실제 메뉴 없음");
@@ -62,6 +63,42 @@ public sealed partial class ClientHostGame
             NativeKnowledgeThemeHelpToken, command => _stateResources.Popup.Mark(command), () => _menuDirty = true);
         return true;
     }
+
+    /// <summary>메인 메뉴에서 미션 없이 지식 창을 연다. 모든 유닛을 활성으로 표시한다.</summary>
+    /// <returns>창을 열었으면 참이다. 메인 메뉴가 보이지 않거나 메타맵이면 거짓이다.</returns>
+    /// <remarks>
+    /// 도움말 메뉴의 「지식」 행과 유닛 도움말의 뒤로 가기가 같은 명령으로 부른다. 근거: cpppj UberGump.cpp의 메인 메뉴 지식 분기(CP1593).
+    /// 2026-12-30 DN 2.510(DN-KNOW-1)에서 추가했다.
+    /// </remarks>
+    private bool OpenNativeMainMenuKnowledge()
+    {
+        var storage = _surfaceGlobals.Storage;
+        if (_nativeLoadingActive || _mainMenu is not { IsShowing: true } || storage.OwnerMode.Challenge || _htmlMenus is not { } menus || _startup is not { } startup) return false;
+        menus.SetPalette(_driver.Screen.Colors()); // 미션에서 돌아온 뒤에도 현재 팔레트의 글자색을 쓴다.
+        var state = new KnowledgeMenuState
+        {
+            Width = _driver.Screen.Width, Height = _driver.Screen.Height, TempleProduct = _gameplay.GameAux.TempleProductTypeBox.Value,
+            Language = ClientSurfaceGlobals.RootLanguageNumber(startup.Configuration.Configuration.Get("currentLanguage") ?? "english")
+        };
+        _knowledgeCards = menus.OpenMainMenuKnowledge(storage.Types, state, AssetTables.Definitions, TranslateNativeChatText,
+            type => type < storage.Types.Count ? TranslateNativeChatText(storage.Types[(int)type].Description) : throw new ArgumentOutOfRangeException(nameof(type), "지식 화면 TYPE 범위 오류"),
+            NativeKnowledgeThemeHelpToken, command => _stateResources.Popup.Mark(command), () => _menuDirty = true);
+        return _knowledgeCards.Count != 0;
+    }
+
+    /// <summary>메인 메뉴의 지식 창이 떠 있으면 카드 밖의 누름과 ESC로 닫고 그 입력을 소비한다.</summary>
+    /// <param name="input">다른 화면 입력보다 먼저 받은 사건이다.</param>
+    /// <returns>창을 닫았으면 참이다. 그 누름은 뒤의 메인 메뉴 버튼에 닿지 않는다.</returns>
+    /// <remarks>2026-12-30 DN 2.510(DN-KNOW-2)에서 추가했다. 미션의 F6 창은 전과 같이 일반 바깥 누름 처리를 쓴다.</remarks>
+    private bool DispatchNativeMainMenuKnowledgeClose(InputEvent input)
+    {
+        if (_missionSession is not null || _knowledgeCards.Count == 0 || _htmlMenus is not { } menus) return false;
+        bool escape = GameMenuCommands.IsEscapeKeyPress(input);
+        bool press = (input.Code & InputCode.Release) == 0 && (input.Code & 0x03ffffffu) is InputCode.LeftButton or InputCode.RightButton;
+        if ((!escape && !press) || menus.KnowledgeContains(_knowledgeCards, input.X, input.Y) is not { } inside || (press && inside)) return false;
+        menus.RequestClosePopups(() => _menuDirty = true); return true;
+    }
+
     /// <summary>대본의 GetTechnology 명령으로 현재 미션의 로컬 플레이어에게 기술을 지급한다.</summary>
     /// <param name="input">y에 TYPE 번호를 담은 일반 입력 사건이다.</param>
     /// <returns>명령을 소비했으므로 참이다.</returns>

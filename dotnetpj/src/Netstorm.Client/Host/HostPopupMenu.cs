@@ -365,7 +365,7 @@ public sealed class HostPopupMenu
         _changed();
     }
 
-    /// <summary>Help 팝업의 실제 3행(일반·기술·Version)을 앵커 버튼에 붙인다.
+    /// <summary>Help 팝업의 실제 4행(일반·지식·기술·Version)을 앵커 버튼에 붙인다. 지식은 2026-12-30 DN 2.510(DN-KNOW-2)에서 사용자 요청으로 더했다.
     /// 근거: cpppj/src/client/UberGump.cpp 1211~1229행의 <c>OpenMainMenuPopup(false)</c>.</summary>
     /// <remarks>2026-11-12 0.383에서 L4a menu-help 비교로 옛 1행(About) 자리표시를 실제 구성으로 바꿨다.
     /// 영어는 번역 그대로 쓰며(D4) 한국어·일본어 번역은 R8 6차·13차에서 잇는다.
@@ -379,6 +379,7 @@ public sealed class HostPopupMenu
         _menus.Widgets.BeginVertical();
         uint topic = _strings.Store("F1Help");
         _menus.Controls.AddText(ExtendedText.EncodeDisplayText(TranslateLabel?.Invoke("General Help - ~iF1~.") ?? "General Help - ~iF1~."), 0x02000017U, 0x70000000U | topic);
+        _menus.Controls.AddText(ExtendedText.EncodeDisplayText(TranslateLabel?.Invoke("Knowledge") ?? "Knowledge"), KnowledgeMenuScript.ShowTechnologyCommand, 0);
         _menus.Controls.AddText(ExtendedText.EncodeDisplayText(TranslateLabel?.Invoke("Technical Help") ?? "Technical Help"), 0x02000049U, 0, true, TechnicalHelpAvailable());
         _menus.Controls.AddText(ExtendedText.EncodeDisplayText(TranslateLabel?.Invoke("Version") ?? "Version"), 0x02000095U, _strings.Store("About"));
         uint current = _menus.Menu.TakeCurrent();

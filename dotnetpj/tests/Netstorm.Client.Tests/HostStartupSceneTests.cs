@@ -604,14 +604,15 @@ public sealed class HostStartupSceneTests
         var help = menu.ControlPoint("Help")!.Value;
         menu.Route(new(InputCode.LeftButton, help.X, help.Y)); menu.Route(new(InputCode.LeftButton | InputCode.Release, help.X, help.Y)); router.Tick();
         var column = Assert.Single(menu.Tree.Create.Entries.Select(token => menu.Tree.Node(token)).OfType<MenuGumpNode>());
-        // 실제 Help 팝업 3행이다. cpppj UberGump.cpp 1223~1225행(0.383에서 1행 자리표시를 바꿈).
-        Assert.Equal(3u, column.ItemCount);
+        // 실제 Help 팝업 4행이다. cpppj UberGump.cpp의 OpenMainMenuPopup(0.383에서 1행 자리표시를 바꿈, 2.510에서 지식 행 추가).
+        Assert.Equal(4u, column.ItemCount);
         Assert.Equal(-90, unchecked((int)column.Depth));
         Assert.Equal(0x02000017U, column.Items[0].Command);
-        Assert.Equal(0x02000049U, column.Items[1].Command);
-        Assert.Equal(0x02000095U, column.Items[2].Command);
-        Assert.Equal("About", strings.Resolve(column.Items[2].Parameter));
-        var position = menu.Tree.Collection.Position(menu.Tree.Create.Entries[column.Id]); int x = position.X + 8, y = position.Y + (int)column.Offsets[2] + 3;
+        Assert.Equal(0x020000a0U, column.Items[1].Command);
+        Assert.Equal(0x02000049U, column.Items[2].Command);
+        Assert.Equal(0x02000095U, column.Items[3].Command);
+        Assert.Equal("About", strings.Resolve(column.Items[3].Parameter));
+        var position = menu.Tree.Collection.Position(menu.Tree.Create.Entries[column.Id]); int x = position.X + 8, y = position.Y + (int)column.Offsets[3] + 3;
         router.NotifyPointer(new(0, x, y)); queue.Push(InputCode.LeftButton, x, y); Assert.False(driver.ProcessInput()); router.Tick();
         Assert.Equal("About", System.Text.Encoding.Latin1.GetString(startup.TellState.Current).Split('\0')[0]);
         windows.CloseAll();

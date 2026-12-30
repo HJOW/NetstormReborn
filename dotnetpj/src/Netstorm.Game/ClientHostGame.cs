@@ -208,7 +208,7 @@ public sealed partial class ClientHostGame : Game
         {
             _nativeLanguageOptions = new(_nativeLanguageGlobals, startup.Configuration);
             _nativeValueOptions = new(startup.Configuration, _gameplay, _localState, _connections, _nsInfoGlobals, _stateResources.ReadOnlyForts);
-            InterpretNativeValueOptions();
+            InterpretNativeValueOptions(); BindNativeMainMenuValues();
         }
         _clientClock = new ClientClockGlobals(_localState);
         // cpppj ClientMain 349행의 실제 공통 SP 초기화와 같은 위치다: 클라이언트 시작 때 1회만 reseed+초기화하고 미션 시작 때는 다시 하지 않는다(0.464, 원본 004391ed).
@@ -380,6 +380,7 @@ public sealed partial class ClientHostGame : Game
             _packetRecord?.Dispose();
             _startupColors?.Dispose();
             _monitorOptions?.Dispose();
+            ReleaseNativeMainMenuValues();
             ReleaseExtendedFontLanguage();
             _nativeLanguageOptions?.Dispose();
             _driver.Screen.Output = null;
@@ -658,8 +659,8 @@ public sealed partial class ClientHostGame : Game
         _gumpDrawing.IsMissionActive = () => _missionSession is not null;
         _driver.BindControlLocator(_mainMenu);
         // 최종 캠페인 엔딩은 모든 화면 입력보다 먼저 확인·종료 사건을 받는다. 2.284 DN-END-01이다.
-        // 섬 추가 창은 모달이라 열려 있는 동안 입력을 먼저 받는다.
-        _menuInput.ExclusiveInput = input => DispatchNativeFinalEnding(input) || DispatchNativeEditorIslandInput(input);
+        // 섬 추가 창은 모달이라 열려 있는 동안 입력을 먼저 받는다. 메인 메뉴의 지식 창도 바깥 누름과 ESC를 먼저 받아 뒤의 버튼이 눌리지 않게 한다(2.510).
+        _menuInput.ExclusiveInput = input => DispatchNativeFinalEnding(input) || DispatchNativeEditorIslandInput(input) || DispatchNativeMainMenuKnowledgeClose(input);
         // 15차 Reset All 확정은 사용자 Saves의 명시 파일만 초기화한 뒤 게임을 종료한다. 2.289이다.
         _menuInput.ResetAllConfirmed = ResetAllSettingsAndExit;
         _driver.BindInputHandler(_menuInput.Dispatch);

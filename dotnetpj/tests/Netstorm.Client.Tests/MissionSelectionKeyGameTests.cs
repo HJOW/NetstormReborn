@@ -174,6 +174,78 @@ public sealed class MissionSelectionKeyGameTests
         }
     }
 
+    /// <summary>미션 없는 메인 메뉴의 지식 명령은 모든 유닛을 활성으로 열고, 카드 밖 누름과 ESC만 창을 닫으며 소비한다.</summary>
+    /// <param name="escape">참이면 ESC로, 거짓이면 뒤에 메인 메뉴 버튼이 있는 곳까지 포함한 바깥 누름으로 닫는다.</param>
+    /// <remarks>DN-KNOW-1·2. 2026-12-30 2.510에서 추가했다. 미션을 떠난 상태는 현재 세션 칸을 비워 만든다.</remarks>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MainMenuKnowledgeOpensWithoutSession(bool escape)
+    {
+        MethodInfo prepare = typeof(ClientHostGameAiSessionEntryGameTests).GetMethod("PrepareGeneralBattleSession", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var prepared = ((EditorTempRoot Temp, ClientHostGame Game, HostSession Battle))prepare.Invoke(null, null)!;
+        using (prepared.Temp)
+        using (prepared.Game)
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var main = CompleteLoginUi(prepared.Game, prepared.Battle);
+            T Field<T>(string name) => (T)typeof(ClientHostGame).GetField(name, flags)!.GetValue(prepared.Game)!;
+            var menus = Field<HostHtmlMenus>("_htmlMenus"); var types = Field<ClientSurfaceGlobals>("_surfaceGlobals").Storage.Types;
+            bool Close(InputEvent input) => (bool)typeof(ClientHostGame).GetMethod("DispatchNativeMainMenuKnowledgeClose", flags)!.Invoke(prepared.Game, [input])!;
+            IReadOnlyList<uint> Open() { Assert.True(prepared.Game.DispatchNativeKnowledgeCommand(new InputEvent(0x020000a0u, 0, 0))); return Field<IReadOnlyList<uint>>("_knowledgeCards"); }
+            // 유닛 카드마다 (TYPE 번호, 모든 줄이 활성인지)를 읽는다. 앞의 네 장은 원소 머리다.
+            List<(uint Type, bool Enabled)> Units(IReadOnlyList<uint> cards) => [.. cards.Skip(4).Select(token => (MenuGumpNode)main.Tree.Node(token)!)
+                .Select(node => (node.Items[0].Parameter, node.Items.Take((int)node.ItemCount).All(item => (item.Flags & 0x200) == 0)))];
+            FieldInfo sessionField = typeof(ClientHostGame).GetField("_missionSession", flags)!; object battle = sessionField.GetValue(prepared.Game)!;
+            // 미션 안에서는 전과 같이 보유한 유닛만 밝고, 새 닫기 관문은 끼어들지 않는다.
+            prepared.Battle.MissionPlayer.PlayerKnown = 1; List<(uint Type, bool Enabled)> mission = Units(Open());
+            Assert.Contains(mission, unit => !unit.Enabled); Assert.False(Close(new InputEvent(InputCode.LeftButton, 1, 1)));
+            menus.RequestClosePopups(() => { }); main.Tree.Lifetime.Cleanup();
+            sessionField.SetValue(prepared.Game, null);
+            try
+            {
+                main.ForgetReleasedControls(); main.RestoreReleasedControls(); Assert.True(main.IsShowing); // 미션을 떠날 때처럼 메인 메뉴 버튼을 되살린다.
+                IReadOnlyList<uint> cards = Open(); List<(uint Type, bool Enabled)> units = Units(cards);
+                Assert.Equal(25, units.Count); Assert.All(units, unit => Assert.True(unit.Enabled, types[(int)unit.Type].Name));
+                Assert.Equal(mission.Select(unit => unit.Type).Order(), units.Select(unit => unit.Type).Order());
+                Assert.All(cards, token => Assert.Equal(-90, unchecked((int)main.Tree.Node(token)!.Depth)));
+                // 카드 안의 누름과 모든 뗌은 넘기고, 바깥 누름은 화면 끝까지 소비한다.
+                Netstorm.Client.Display.ScreenRect first = main.Tree.Collection.Bounds(cards[4]); int x = (first.Left + first.Right) / 2, y = (first.Top + first.Bottom) / 2;
+                Assert.False(Close(new InputEvent(InputCode.LeftButton, x, y))); Assert.False(Close(new InputEvent(InputCode.LeftButton | InputCode.Release, 1, 1))); Assert.False(Close(new InputEvent(0x41, 1, 1)));
+                Assert.True(menus.HasOpenPopup()); Assert.True(Close(escape ? new InputEvent(0x1bu, x, y) : new InputEvent(InputCode.LeftButton, 1, 1)));
+                main.Tree.Lifetime.Cleanup(); Assert.False(menus.HasOpenPopup()); Assert.All(cards, token => Assert.Null(main.Tree.Node(token)));
+                Assert.False(Close(new InputEvent(InputCode.LeftButton, 1, 1))); Assert.False(Close(new InputEvent(0x1bu, 0, 0))); // 닫힌 뒤에는 입력을 가로채지 않는다.
+                Assert.Equal(25, Units(Open()).Count); menus.RequestClosePopups(() => { });
+            }
+            finally { sessionField.SetValue(prepared.Game, battle); }
+        }
+    }
+
+    /// <summary>옵션 메뉴나 안내 창이 설정을 바꾸면 자동 데모·시작 팁·팁 번호의 현재 값도 바로 바뀌고, 호스트를 닫으면 더 따라가지 않는다.</summary>
+    /// <remarks>DN-TIP-1. 2026-12-30 2.510: 마지막 팁의 번호 초기화가 "다음 팁" 단추에 반영되지 않던 결함이다.</remarks>
+    [Fact]
+    public void MainMenuValuesFollowConfigurationChanges()
+    {
+        MethodInfo prepare = typeof(ClientHostGameAiSessionEntryGameTests).GetMethod("PrepareGeneralBattleSession", BindingFlags.Static | BindingFlags.NonPublic)!;
+        var prepared = ((EditorTempRoot Temp, ClientHostGame Game, HostSession Battle))prepare.Invoke(null, null)!;
+        using (prepared.Temp)
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var local = (ClientLocalStateGlobals)typeof(ClientHostGame).GetField("_localState", flags)!.GetValue(prepared.Game)!;
+            ConfigInterface config = ((HostStartupScene)typeof(ClientHostGame).GetField("_startup", flags)!.GetValue(prepared.Game)!).Configuration;
+            using (prepared.Game)
+            {
+                config.Set("tipNumber", "39"); config.Set("autoDemo", "1"); config.Set("tellTips", "1");
+                Assert.Equal((39u, 1u, 1u), (local.TipNumber.Value, local.AutoDemo.Value, local.TellTips.Value));
+                config.Set("tipNumber", "0"); config.Set("autoDemo", "0"); config.Set("tellTips", "0"); // 마지막 팁의 초기화 명령과 옵션 끄기다.
+                Assert.Equal((0u, 0u, 0u), (local.TipNumber.Value, local.AutoDemo.Value, local.TellTips.Value));
+                Assert.True(TellTipInput.Dispatch(new InputEvent(TellTipInput.Command, 0, 2), local.TipNumber, (key, value) => config.Set(key, value), _ => { }));
+                Assert.Equal(1u, local.TipNumber.Value); Assert.Equal("1", config.Configuration.Get("tipNumber"));
+            }
+            config.Set("tipNumber", "7"); Assert.Equal(1u, local.TipNumber.Value);
+        }
+    }
+
     /// <summary>미션 중 채팅 패킷은 현재 Session의 수송으로 예외 없이 나간다.</summary>
     /// <remarks>2026-12-23 DN 2.389(DN-ZIP-02). 채팅 Enter가 게임을 종료하던 결함의 재발 확인이다.</remarks>
     [Fact]

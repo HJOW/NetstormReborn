@@ -20,10 +20,10 @@ public sealed partial class StartupTips
 
     /// <summary>
     /// 원본 tip0~tip39 의 한국어 번역 (UTF-8). 원본 영어 문장의 뜻을 그대로 옮기고, 키 이름·메뉴 이름은 원문을 유지한다.
+    /// 업데이트·기술 지원 팁(옛 tip0)을 지우고 번호를 하나씩 당긴 목록이며 38과 39가 같다(2026-12-30 DN 2.510, RetiredSiteText와 같은 번호다).
     /// </summary>
     private static readonly string[] Korean =
     [
-        "업데이트와 기술 지원은 https://github.com/HJOW/NetstormReborn 에서 받을 수 있습니다.",
         "F2 키를 쓰면 다리를 더 쉽게 연결할 수 있습니다.",
         "무엇이든 오른쪽 클릭하면 그에 대한 도움말을 볼 수 있습니다. 게임 창도 마찬가지입니다!",
         "처음에 실패해도 다시 해 보세요! NetStorm을 익히는 유일한 방법은 연습입니다. 몇 년째 플레이하면서도 아직 나아질 여지가 있는 사람들도 있습니다. 열심히 훈련하면 곧 그들을 이길 것입니다!",
@@ -63,12 +63,13 @@ public sealed partial class StartupTips
         "멀티플레이 채팅 창에 다른 플레이어의 이름을 치다가 TAB을 누르면 나머지 이름이 채워집니다.",
         "동맹의 돈이 부족하면 동맹이 가진 유닛을 오른쪽 클릭해 Player에서 Send Money를 누르고 보낼 금액을 고를 수 있습니다.",
         "팁을 모두 보았습니다!",
+        "팁을 모두 보았습니다!", // 옛 마지막 번호 39로 시작해도 처음으로 돌아가도록 한 번 더 둔다.
     ];
 
     /// <summary>팁 번호 → 영어 본문(태그·색 코드를 뺀 표시 문자열)</summary>
     private readonly SortedDictionary<int, string> _english = [];
 
-    /// <summary>보여 주면 팁 번호를 0 으로 되돌리는 팁 번호 (원본 tip39 의 &lt;$Config,tipNumber=0&gt;)</summary>
+    /// <summary>보여 주면 팁 번호를 0 으로 되돌리는 팁 번호 (원본 tip39, 지금은 38과 39 의 &lt;$Config,tipNumber=0&gt;)</summary>
     private readonly SortedSet<int> _resetting = [];
 
     /// <summary>[TipList] 섹션 본문에서 tipN="..." 줄을 읽는다.</summary>

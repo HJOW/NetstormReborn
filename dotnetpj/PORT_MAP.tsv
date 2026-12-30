@@ -1604,7 +1604,7 @@ cpppj/src/client/Renderer.h	Netstorm.Client/Display/Renderer.cs	731c9dee99fdaf98
 cpppj/src/client/Renderer.h	Netstorm.Client/Display/RendererDraw.cs	ca0c01ebfceb9801ef1fcdb272deec4dc311a2db	port
 cpppj/src/client/ResetAllSettings.cpp	Netstorm.Client/Host/ResetAllSettings.cs	452b8a9d4122f8104060daeb6d202a639041b463	port
 cpppj/src/client/ResetAllSettings.h	Netstorm.Client/Host/ResetAllSettings.cs	710b9647b89d10986cb4adccdb104b1731aa87a9	port
-cpppj/src/client/RetiredSiteText.cpp	Netstorm.Assets/RetiredSiteText.cs	f99bf84d71a19be2f1c2bbbea3e26b4b8008c4dd	port
+cpppj/src/client/RetiredSiteText.cpp	Netstorm.Assets/RetiredSiteText.cs	d6125af802f54ef792343a18081355f71e00236f	port
 cpppj/src/client/RetiredSiteText.h	Netstorm.Assets/RetiredSiteText.cs	859f2b2f26f7a0c4271159961ce6ed31b4233940	port
 cpppj/src/client/RootServerEndpoint.cpp	Netstorm.Client/RootServerEndpoint.cs	6bff48b8bdd33350fd809c7a6a1b62eff4b4a8e4	port
 cpppj/src/client/RootServerEndpoint.h	Netstorm.Client/RootServerEndpoint.cs	6bff48b8bdd33350fd809c7a6a1b62eff4b4a8e4	port
