@@ -34,7 +34,7 @@ add_file() {
         *.exe|*.dll|*.pdb|*.so|*.dylib|*.lib|*.obj|*.o|*.pyc|*.zip|*.user|*.suo|*.log|*.dmp) return 0 ;;
     esac
     case $relative in
-        webpj/www/index.html|webpj/www/debug.html|assets/original-maps/d/MyOnlineGame.fort) return 0 ;;
+        webpj/www/index.html|webpj/www/debug.html|webpj/www/app.webmanifest|webpj/www/service-worker.js|webpj/www/icons/*|assets/original-maps/d/MyOnlineGame.fort) return 0 ;;
     esac
     mkdir -p "$stage/$(dirname -- "$relative")"
     cp "$root/$source_path" "$stage/$relative"

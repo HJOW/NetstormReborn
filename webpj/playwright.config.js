@@ -20,6 +20,8 @@ module.exports = defineConfig({
   reporter: [['list'], ['html', { open: 'never', outputFolder: 'playwright-report' }]],
   use: {
     baseURL: `http://localhost:${PORT}`,
+    // 서비스 워커가 요청을 대신 받으면 page.route 로 응답을 바꾸는 시험이 어긋난다. PWA 시험(pwa.spec.js)만 켠다. (2026-12-31 WB04-E3081)
+    serviceWorkers: 'block',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure'
   },

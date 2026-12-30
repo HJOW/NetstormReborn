@@ -179,6 +179,8 @@ export const WEB_ONLY = Object.freeze({
     'www/platform/webmcp-tools.js': 'Document WebMCP의 도구 등록과 Abort 수명을 관리하는 웹 전용 경계(WB04-E1372)',
     'www/ui/rotate-button.js': '우클릭이 어려운 터치 화면에서 집은 다리·유닛을 돌리는 사용자 추가 요구의 DOM 버튼(E2933, webpj·elecpj 전용)',
     'www/render/draw-observer.js': '호스트가 논리 화면의 그리기를 함께 볼 수 있게 하는 관찰 지점(E3015, 관찰자가 없으면 아무 일도 하지 않음)',
+    'www/platform/pwa.js': '서비스 워커 등록과 새 판 적용(원본 없음, 웹 페이지 전용, E3081)',
+    'www/service-worker.js': '오프라인 실행용 서비스 워커. 번들에 묶지 않는 단독 스크립트다(원본 없음, 웹 페이지 전용, E3081)',
     'www/bootstrap.js': 'webpack 번들의 진입 모듈로 Netstorm 을 만들어 시작하고 window.netstorm 을 노출하는 웹 전용 경계(WB04-E1293)',
     'www/platform/error-reporting.js': '브라우저 콘솔에 게임 예외와 실행 문맥을 남기는 웹 전용 경계(WB04-E862)',
     'www/platform/game-platform.js': '웹 기본 기능과 주입된 호스트 기능/글꼴 제공자를 분리하는 플랫폼 경계(E1508, 원본 이식량에 가산하지 않음)',

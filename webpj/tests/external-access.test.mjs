@@ -87,6 +87,22 @@ function allowModWorkerCreation(file, line) {
     return file === 'modding/mod-worker.js' && line.trim() === declaration ? line.replace('new Worker(url)', 'isolatedWorkerCreation') : line;
 }
 
+// PWA(E3081)가 쓰는 정확한 세 줄만 감사에서 뺀다: 서비스 워커 관리자를 얻는 한 줄과, 일본어 글꼴이 이미 쓰는 두 출처의 선언이다.
+// 등록·응답 코드의 다른 줄은 계속 검사하므로 새 바깥 주소나 importScripts 는 그대로 걸린다. (2026-12-31 WB04-E3081)
+const PWA_LINES = Object.freeze({
+    'platform/pwa.js': ['return view.navigator.serviceWorker ?? null;'],
+    'service-worker.js': ["const FONT_STYLE_ORIGIN = 'https://fonts.googleapis.com';", "const FONT_FILE_ORIGIN = 'https://fonts.gstatic.com';"],
+});
+// 허용한 파일의 허용한 줄이면 빈 줄을, 아니면 원래 줄을 돌려준다.
+const allowPwaLine = (file, line) => (PWA_LINES[file]?.includes(line.trim()) ? '' : line);
+
+test('PWA 감사 예외는 정확한 세 줄만 허용한다', () => {
+    const caught = (file, line) => FORBIDDEN.some((pattern) => pattern.test(allowPwaLine(file, line)));
+    // 허용한 줄은 그 파일에서만 통과하고, 코드가 덧붙거나 주소가 바뀌면 걸린다.
+    for (const [file, lines] of Object.entries(PWA_LINES)) for (const line of lines) { assert.equal(caught(file, line), false); assert.equal(caught('assets/other.js', line), true); assert.equal(caught(file, `${line} navigator.sendBeacon(a, b);`), true); }
+    assert.equal(caught('service-worker.js', "const FONT_FILE_ORIGIN = 'https://other.example';"), true); assert.equal(caught('service-worker.js', "importScripts('x.js');"), true);
+});
+
 test('모드 Worker 감사 예외는 같은 Blob 선언 하나만 허용한다', () => {
     const declaration = "const url = URL.createObjectURL(new Blob([event.data.source], { type: 'text/javascript' })), worker = new Worker(url);";
     const caught = (file, line) => FORBIDDEN.some((pattern) => pattern.test(allowModWorkerCreation(file, line)));
@@ -124,14 +140,14 @@ test('외부 접속 소스 감사: 같은출처자산과명시일본어CDN만허
     for (const file of files) {
         codeLines(file).forEach((line, index) => {
             // 모든 런타임 소스의 코드 줄을 훑어 금지 패턴 위반과 fetch·window.open·a 태그 생성 위치를 모은다.
-            for (const pattern of FORBIDDEN) if (pattern.test(allowRetiredSiteText(file, allowModWorkerCreation(file, allowJapaneseFontConstant(file, line))))) violations.push(`${file}:${index + 1}: ${line.trim()}`);
+            for (const pattern of FORBIDDEN) if (pattern.test(allowPwaLine(file, allowRetiredSiteText(file, allowModWorkerCreation(file, allowJapaneseFontConstant(file, line)))))) violations.push(`${file}:${index + 1}: ${line.trim()}`);
             if (/\bfetch\b/i.test(line)) fetchUsers.add(file);
             if (/\bwindow\s*\.\s*open\s*\(/.test(line)) windowOpen.push(file);
             if (/createElement\(\s*['"`]a['"`]\s*\)/.test(line)) anchorUsers.push(file);
         });
     }
     assert.deepEqual(violations, []);
-    assert.deepEqual([...fetchUsers].sort(), ['assets/asset-loader.js', 'modding/mod-worker-source.js', 'netstorm.js']);
+    assert.deepEqual([...fetchUsers].sort(), ['assets/asset-loader.js', 'modding/mod-worker-source.js', 'netstorm.js', 'service-worker.js']);
     // 도움말 창 공장의 `window` 는 HelpWindow 지역 변수이며 window.open(topic) 은 첫 주제 열기이다(브라우저 창 열기 아님).
     assert.deepEqual(windowOpen, ['ui/help-window.js']);
     // 바깥 주소를 여는 앵커 요소(createElement('a'))는 열기 장치 한 파일에서만 만든다(WB03-AD). 다른 곳의 링크 열기·이동은 금지 패턴이 막는다.

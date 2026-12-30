@@ -58,6 +58,7 @@ Play webpj right now ! [https://shuttingstars.pages.dev/etc/netstorm/](https://s
 | New campaign "Twisted Tide" (six tower-defense stages) | ✅ difficulty not yet play-tested | ✅ difficulty not yet play-tested | ✅ difficulty not yet play-tested | ✅ difficulty not yet play-tested |
 | Improved enemy AI (Hard and Very Hard) | ✅ | ✅ | ✅ | ✅ |
 | Local MCP (AI tools can control and capture the game) | ✅ | ✅ | ✅ WebMCP | ✅ WebMCP |
+| Install as an app and play offline (PWA) | — | — | ✅ not yet checked on real mobile devices | — |
 
 ## Remaining work
 
@@ -311,6 +312,8 @@ npm --prefix webpj start
 ```
 
 Run ESLint with `npm --prefix webpj run lint`, production builds with `npm --prefix webpj run build`, and development builds with `npm --prefix webpj run build:dev`. Before generating output, webpack waits for the full ESLint check; errors or warnings stop the build and preserve the existing bundle. Automatic regeneration and direct webpack calls use the same check. See the [configuration and existing-code exception policy](docs/webpj-eslint-20261127.md).
+
+When opened over `https://` or `localhost`, the game can be installed as an app from the browser, and after the first visit it also runs without a network. Mission music is downloaded the first time it is played. `dist/homepage.js` is the only file meant to be edited in a deployed folder ([PWA, Korean](docs/webpj-pwa-3081-20261231.md)).
 
 Choose and save English, Korean, Japanese, German, French or Spanish in Options ▸ Language. Japanese fonts use Google Fonts CDN; failed loading falls back to English. German, French and Spanish use the original bitmap glyphs, so they need no extra fonts or external access ([six languages](docs/webpj-six-languages-20261129.md)). See [Japanese support and validation](docs/webpj-japanese-browser-support-20261127.md) and [external access](docs/webpj-external-access-20261105.md#9-일본어-google-fonts-경계-2026-11-27-wb04-e1412). Options also has mod management (shared mod API v0.1.0, off by default) and rows to copy and import settings/progress as JSON ([mod usage](docs/webpj-mod-options-20261128.md), [JSON](docs/game-user-followups-20261128.md)).
 

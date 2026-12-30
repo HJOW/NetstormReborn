@@ -85,3 +85,15 @@ test('homepage.js 원본과 빌드 사본이 같고 index.html 이 따로 불러
     const built = path.join(ELECPJ_ROOT, 'app', 'dist', 'homepage.js');
     if (fs.existsSync(path.join(ELECPJ_ROOT, 'app', 'dist', 'netstorm-electron.bundle.js'))) assert.ok(fs.readFileSync(built).equals(fs.readFileSync(path.join(ELECPJ_ROOT, 'app', 'homepage.js'))), '빌드 사본이 다릅니다: npm --prefix elecpj run build');
 });
+
+// 서비스 워커와 웹 앱 설정은 웹 페이지 전용이다. elecpj 는 로컬 파일로 도므로 등록 코드가 번들에 들어가거나 앱 주소가 워커를 허용하면 안 된다. (2026-12-31 WB04-E3081)
+test('elecpj 에는 웹 판의 서비스 워커 등록이 들어가지 않는다', () => {
+    // 진입 모듈·화면 문서·메인 프로세스에 웹 전용 진입점과 워커 허용이 없는지 본다.
+    for (const file of ['src/bootstrap-electron.js', 'app/index.html', 'main/main.js']) assert.doesNotMatch(read(file), /webpj\/www\/bootstrap|platform\/pwa|webmanifest|serviceWorker|allowServiceWorkers/u, file);
+    const shared = path.join(ELECPJ_ROOT, '..', 'webpj', 'www');
+    // 공유 소스에서 등록 모듈을 부르는 곳은 웹 진입 모듈 하나뿐이어야 한다.
+    const users = fs.readdirSync(shared, { recursive: true }).map((name) => String(name).replaceAll('\\', '/')).filter((name) => name.endsWith('.js') && !/^(?:data|dist)\//u.test(name) && /from '[^']*platform\/pwa\.js'|from '\.\/pwa\.js'/u.test(fs.readFileSync(path.join(shared, name), 'utf8')));
+    assert.deepEqual(users, ['bootstrap.js']);
+    const bundle = path.join(ELECPJ_ROOT, 'app', 'dist', 'netstorm-electron.bundle.js');
+    if (fs.existsSync(bundle)) assert.ok(!fs.readFileSync(bundle, 'utf8').includes('netstorm:warm'));
+});

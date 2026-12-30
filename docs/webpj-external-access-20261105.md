@@ -123,3 +123,9 @@ CSS와 폰트 대기는 각각30초 상한이며 실패하면 경고 문맥을 c
 운영 페이지는 같은 번들에 데이터로 들어 있는 신뢰 실행기를 사용하며 Worker JS를 별도 요청하지 않는다. Native debug만`modding/mod-worker-source.js`에서 같은 출처`dist/netstorm.bundle.js`를 텍스트로 읽어 봉투를 해독한다. 임의 주소/모드 URL을 받거나 읽은 번들을 평가하는 기능은 없다.
 
 불투명`allow-scripts` iframe 내부에서 자체 Blob URL로 Worker 하나를 만든다. iframe CSP는`worker-src blob:; connect-src 'none'`이며 guest에는 fetch/Worker/DOM/호스트 메시지 장치를 제공하지 않는다. Worker 생성 소스 감사 예외는`modding/mod-worker.js`의 정확한 Blob 생성 선언 한 줄뿐이다. 다른 파일·다른 Worker 인자·같은 줄에 붙인 코드의 거부 검사는 유지한다. 실제 Chromium/Firefox에서 신뢰 시험 Worker의 fetch도 차단되고 로컬 서버 도착0건임을 확인했다([실행기](webpj-mod-worker-isolation-20261128.md)). 구 검증 서버/외부 모드 다운로드는 계속 제공하지 않는다.
+
+## 11. 서비스 워커 (2026-12-31 WB04-E3081)
+
+`service-worker.js`는 같은 폴더의 파일과, 9절의 일본어 스타일시트와 그 안에 적힌 `fonts.gstatic.com` 글꼴만 다시 요청한다. 페이지가 이미 쓰던 주소이며 새 바깥 접속은 없다. 글꼴 요청에는 자격 증명을 보내지 않는다. `file://`·비보안 HTTP·elecpj에서는 등록하지 않는다.
+
+소스 감사는 `platform/pwa.js`의 관리자 조회 한 줄과 `service-worker.js`의 두 글꼴 출처 선언만 예외로 둔다. 다른 주소나 `importScripts`는 계속 거부한다. [PWA 기록](webpj-pwa-3081-20261231.md)

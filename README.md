@@ -58,6 +58,7 @@ webpj 는 바로 즐길 수 있습니다. [https://shuttingstars.pages.dev/etc/n
 | 새 캠페인 "Twisted Tide"(터렛 디펜스 6스테이지) | ✅ 난이도 체감은 사용자 확인 전 | ✅ 난이도 체감은 사용자 확인 전 | ✅ 난이도 체감은 사용자 확인 전 | ✅ 난이도 체감은 사용자 확인 전 |
 | 개선된 적 AI(어려움·아주 어려움) | ✅ | ✅ | ✅ | ✅ |
 | 로컬 MCP(AI 도구로 게임 조작·캡처) | ✅ | ✅ | ✅ WebMCP | ✅ WebMCP |
+| 앱으로 설치·오프라인 실행(PWA) | — | — | ✅ 실제 휴대 기기 확인 전 | — |
 
 ## 남은 일
 
@@ -311,6 +312,8 @@ npm --prefix webpj start
 ```
 
 ESLint 검사는 `npm --prefix webpj run lint`, 운영 번들은 `npm --prefix webpj run build`, 개발 번들은 `npm --prefix webpj run build:dev`로 만듭니다. webpack은 생성 전에 전체 ESLint 검사를 기다리며 오류나 경고가 있으면 기존 번들을 보존하고 실패합니다. 자동 갱신과 직접 webpack 호출에도 같은 검사가 적용됩니다. [설정·기존 코드 예외 관리](docs/webpj-eslint-20261127.md)를 참조합니다.
+
+`https://`나 `localhost`로 열면 브라우저에서 앱으로 설치할 수 있고, 한 번 연 뒤에는 네트워크 없이도 실행됩니다. 미션 음악은 처음 들을 때 받습니다. 배포한 폴더에서 직접 고칠 수 있는 파일은 `dist/homepage.js`뿐입니다([PWA](docs/webpj-pwa-3081-20261231.md)).
 
 웹 언어는 Options ▸ Language에서 English/Korean/Japanese/German/French/Spanish를 고르고 저장할 수 있습니다. 일본어 글꼴은 Google Fonts CDN을 사용하며 적재에 실패하면 영어로 계속합니다. 독일어·프랑스어·스페인어는 원본 비트맵 글리프를 써서 추가 글꼴이나 외부 접속이 없습니다([6개 언어](docs/webpj-six-languages-20261129.md)). [일본어 지원/검증](docs/webpj-japanese-browser-support-20261127.md)·[외부 접속 경계](docs/webpj-external-access-20261105.md#9-일본어-google-fonts-경계-2026-11-27-wb04-e1412). Options에는 모드 관리(공통 모드 API v0.1.0, 기본 꺼짐)와 설정/진행 JSON 복사·불러오기 행이 있습니다([모드 사용법](docs/webpj-mod-options-20261128.md)·[JSON](docs/game-user-followups-20261128.md)).
 

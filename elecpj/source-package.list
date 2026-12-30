@@ -32,7 +32,7 @@ file elecpj/source-package.list
 file elecpj/README.md
 file elecpj/PORT_MAP.tsv
 
-# 공유하는 webpj 게임 소스·에셋과 빌드 설정 (웹 전용 페이지 index.html·debug.html은 스크립트가 뺀다)
+# 공유하는 webpj 게임 소스·에셋과 빌드 설정 (웹 전용 페이지 index.html·debug.html과 PWA 파일은 스크립트가 뺀다)
 dir webpj/www
 file webpj/package.json
 file webpj/package-lock.json

@@ -13,17 +13,19 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 // 번들 경로와 크기 한도 검사 함수이다.
 const { BUNDLE_PATH, checkBundleSize } = require('./check-bundle-size.js');
+// 번들에 맞춰 서비스 워커의 판 번호를 갱신하는 함수이다. (2026-12-31 WB04-E3081)
+const { WORKER_FILE, updateWorker } = require('./make-pwa.js');
 
 // webpj 폴더의 절대 경로이다. (2026-11-24 WB04-E1293)
 const ROOT = path.join(__dirname, '..');
 
-// 폴더 아래 .js 파일의 가장 늦은 수정 시각(ms)을 구한다. data(자료 복사본)·dist(산출물)·node_modules 는 소스가 아니므로 건너뛴다.
+// 폴더 아래 .js 파일의 가장 늦은 수정 시각(ms)을 구한다. data(자료 복사본)·dist(산출물)·node_modules 와 번들에 묶지 않고 번들 뒤에 다시 쓰는 서비스 워커는 건너뛴다.
 function newestSource(directory, newest = 0) {
     // 폴더 항목을 돌며 하위 폴더는 재귀하고 파일은 상대 경로와 해시를 모은다.
     for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
         const full = path.join(directory, entry.name);
         if (entry.isDirectory()) { if (!['data', 'dist', 'node_modules'].includes(entry.name)) newest = newestSource(full, newest); }
-        else if (entry.name.endsWith('.js')) newest = Math.max(newest, fs.statSync(full).mtimeMs);
+        else if (entry.name.endsWith('.js') && entry.name !== WORKER_FILE) newest = Math.max(newest, fs.statSync(full).mtimeMs);
     }
     return newest;
 }
@@ -36,11 +38,11 @@ function bundleIsFresh() {
 }
 
 if (require.main === module) {
-    if (bundleIsFresh()) { console.log('[번들] 최신입니다.'); process.exit(checkBundleSize() ? 0 : 1); }
+    if (bundleIsFresh()) { console.log('[번들] 최신입니다.'); process.exit(updateWorker() && checkBundleSize() ? 0 : 1); }
     console.log('[번들] 없거나 소스보다 오래되어 webpack 으로 다시 만듭니다.');
     // webpack 운영 빌드를 동기 실행한 결과이며 출력은 그대로 보여 준다.
     const run = spawnSync(process.execPath, [path.join(ROOT, 'node_modules', 'webpack', 'bin', 'webpack.js'), '--mode', 'production'], { cwd: ROOT, stdio: 'inherit' });
     if (run.status !== 0) process.exit(run.status ?? 1);
-    process.exit(checkBundleSize() ? 0 : 1);
+    process.exit(updateWorker() && checkBundleSize() ? 0 : 1);
 }
 module.exports = { bundleIsFresh };

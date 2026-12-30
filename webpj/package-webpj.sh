@@ -53,7 +53,7 @@ while IFS= read -r relative; do
     if [ "$slim" = 1 ]; then
         case $relative in
             debug.html) continue ;;
-            dist/*) ;;
+            dist/*|service-worker.js) ;; # 서비스 워커는 번들에 묶이지 않으므로 남긴다. (2026-12-31 E3081)
             *.js|*.mjs) continue ;;
         esac
     fi
@@ -68,7 +68,8 @@ cp "$root/LICENSE" "$stage/LICENSE-Netstorm.txt"
     printf 'NetStorm 11.01 웹 판 (%s 배포본)\n\n' "$label"
     printf '이 폴더를 정적 웹 서버의 문서 루트로 삼고 index.html을 엽니다. 파일을 직접 더블클릭(file://)하면 자료를 읽지 못합니다.\n'
     printf '예: 이 폴더에서  python3 -m http.server 9803  또는  npx http-server -p 9803  을 실행하고 http://localhost:9803/ 을 엽니다.\n'
-    printf '저장과 설정은 브라우저의 localStorage에 남습니다.\n\n'
+    printf '저장과 설정은 브라우저의 localStorage에 남습니다.\n'
+    printf 'https:// 또는 localhost로 열면 앱으로 설치할 수 있고, 한 번 연 뒤에는 네트워크 없이도 실행됩니다. dist/homepage.js 말고 다른 파일은 고치지 마십시오.\n\n'
     printf 'Serve this folder with any static web server and open index.html (file:// does not work).\n'
 } > "$stage/README-배포.txt"
 

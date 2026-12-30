@@ -1,7 +1,7 @@
 ﻿# webpj 배포 ZIP을 만든다(정적 웹 배포용). 담는 것은 webpj/www 전체(또는 축소판)와 허가문·실행 안내뿐이며 elecpj 코드는 들어가지 않는다.
 # 사용법: .\webpj\package-webpj.ps1 [-OutputFile D:\배포\NetstormWeb.zip] [-Mode full|slim]
 # 저장 파일명을 생략하면 입력받고 빈 값이면 취소한다. 범위(전체/축소)를 생략해도 입력받으며 빈 값이면 취소한다.
-# 축소판은 번들(www/dist)에 이미 묶인 낱개 JavaScript와 번들 없는 디버그 페이지 debug.html을 뺀다. 2026-12-23 WB04-E2941(WB-ZIPPKG-1)
+# 축소판은 번들(www/dist)에 이미 묶인 낱개 JavaScript와 번들 없는 디버그 페이지 debug.html을 뺀다. 번들에 묶이지 않는 service-worker.js는 남긴다(2026-12-31 E3081). 2026-12-23 WB04-E2941(WB-ZIPPKG-1)
 #Requires -Version 5.1
 [CmdletBinding()]
 param(
@@ -56,6 +56,7 @@ NetStorm 11.01 웹 판 ($(if ($Slim) { '축소' } else { '전체' }) 배포본)
 이 폴더를 정적 웹 서버의 문서 루트로 삼고 index.html을 엽니다. 파일을 직접 더블클릭(file://)하면 자료를 읽지 못합니다.
 예: 이 폴더에서  python -m http.server 9803  또는  npx http-server -p 9803  을 실행하고 http://localhost:9803/ 을 엽니다.
 저장과 설정은 브라우저의 localStorage에 남습니다.
+https:// 또는 localhost로 열면 앱으로 설치할 수 있고, 한 번 연 뒤에는 네트워크 없이도 실행됩니다. dist/homepage.js 말고 다른 파일은 고치지 마십시오.
 
 Serve this folder with any static web server and open index.html (file:// does not work).
 "@
@@ -69,7 +70,7 @@ Serve this folder with any static web server and open index.html (file:// does n
             foreach ($File in Get-ChildItem -LiteralPath $WebRoot -Recurse -File -Force) {
                 if ($File.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw ('배포 자료에 링크 파일이 있습니다: ' + $File.FullName) }
                 $Relative = $File.FullName.Substring($WebRoot.Length + 1).Replace('\', '/')
-                if ($Slim -and ($Relative -eq 'debug.html' -or (($Relative -like '*.js' -or $Relative -like '*.mjs') -and -not $Relative.StartsWith('dist/')))) { continue }
+                if ($Slim -and ($Relative -eq 'debug.html' -or (($Relative -like '*.js' -or $Relative -like '*.mjs') -and -not $Relative.StartsWith('dist/') -and $Relative -ne 'service-worker.js'))) { continue }
                 [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($Zip, $File.FullName, $Relative, [IO.Compression.CompressionLevel]::Optimal)
                 $Count++
             }

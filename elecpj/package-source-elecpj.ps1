@@ -28,7 +28,7 @@ $ExcludedDirectories = @('node_modules', 'dist', 'out', '__pycache__', 'test-res
 # 담지 않는 실행 파일·빌드 산출물·압축 파일 확장자다.
 $ExcludedExtensions = @('.exe', '.dll', '.pdb', '.so', '.dylib', '.lib', '.obj', '.o', '.pyc', '.zip', '.user', '.suo', '.log', '.dmp')
 # 확장자 밖에서 따로 빼는 파일이다. 웹 판 전용 페이지와, 개발 중 플레이로 생긴 저장 게임이다.
-$ExcludedFiles = @('webpj/www/index.html', 'webpj/www/debug.html', 'assets/original-maps/d/MyOnlineGame.fort')
+$ExcludedFiles = @('webpj/www/index.html', 'webpj/www/debug.html', 'webpj/www/app.webmanifest', 'webpj/www/service-worker.js', 'webpj/www/icons/netstorm-192.png', 'webpj/www/icons/netstorm-512.png', 'webpj/www/icons/netstorm-maskable-512.png', 'webpj/www/icons/netstorm-apple-180.png', 'assets/original-maps/d/MyOnlineGame.fort')
 # 원본 지도 폴더에서 담는 확장자다. 패키징 도구(tools/package.mjs)가 편집용 자료로 읽는 것과 같다.
 $MapExtensions = @('.fort', '.english', '.korean', '.japanese', '.german', '.french', '.spanish')
 
