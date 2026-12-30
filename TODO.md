@@ -18,6 +18,13 @@ AGENTS.md, LEFT_JOBS.webpj.md, LEFT_JOBS.dotnetpj.md 를 읽고, dotnetpj, webpj
 특히 멀티플레이어 구현 및 테스트 시 dotnetpj 와 elecpj 간 호환성에 유의하여야 한다.
 작업 단위 완료될 때마다 해당 인수인계 문서에 반영하고 git 커밋한다.
 
+# 소스코드 점검
+
+AGENTS.md, LEFT_JOBS.md, LEFT_JOBS.webpj.md, LEFT_JOBS.dotnetpj.md 를 읽고, 이 프로젝트 내 모든 소스코드를 점검한다.
+1. 주석 정책에 맞게 달렸는지 확인
+2. 악성 코드 (게임과 관계없는 파일을 수정하거나 삭제, 혹은 게임과 전혀 상관없는 실행 파일이나 명령어를 실행, 혹은 게임과 상관없이 외부로 통신) 존재 여부 확인
+발견 시 먼저 문서화한 후 넘어간다. 모든 소스코드 점검이 끝나면 문서화한 내용을 확인해 수정한다. 이 때 게임의 기능이 망가지지 않도록 유의한다. 수정을 모두 완료하면 전체 회귀 테스트를 진행한다.
+
 # 참고사항
 
 작업 전 AGENTS.md 를 먼저 읽고, LEFT_JOBS.md (cpppj 작업 시), LEFT_JOBS.dotnetpj.md (dotnetpj 작업 시), LEFT_JOBS.webpj.md (webpj, elecpj 작업 시) 내용을 반드시 읽고 진행할 것 !
