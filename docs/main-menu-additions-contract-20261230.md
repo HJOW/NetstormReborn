@@ -1,6 +1,6 @@
 # 메인 메뉴 추가 요구 — 팁 삭제, 도움말의 "지식", homepage.js (공통 계약)
 
-2026-12-30 사용자 요청으로 등록했다. C는 [E3071](webpj-elecpj-homepage-3071-20261230.md)에서 구현했다. 판본별 항목은 [cpppj·공통](../LEFT_JOBS.md#main-menu-additions), [dotnetpj](../LEFT_JOBS.dotnetpj.md#main-menu-additions), [webpj·elecpj](../LEFT_JOBS.webpj.md#main-menu-additions)에 있다.
+2026-12-30 사용자 요청으로 등록했다. C는 [E3071](webpj-elecpj-homepage-3071-20261230.md)에서, A와 B의 cpppj는 [1593](cpp-canon-1593-20261230.md)에서 구현했다. 판본별 항목은 [cpppj·공통](../LEFT_JOBS.md#main-menu-additions), [dotnetpj](../LEFT_JOBS.dotnetpj.md#main-menu-additions), [webpj·elecpj](../LEFT_JOBS.webpj.md#main-menu-additions)에 있다.
 
 | 작업 | cpppj | dotnetpj | webpj | elecpj |
 | --- | --- | --- | --- | --- |
@@ -23,12 +23,12 @@
 **규칙.**
 
 1. `tip0`을 지우고 `tip1`~`tip39`를 `tip0`~`tip38`로 당긴다. 줄만 지우면 번호 0에 팁이 없어, 첫 실행에서 "더 이상 팁이 없습니다!"가 나온다.
-2. 마지막 팁의 번호 초기화 명령(`<$Config,tipNumber=0>`)은 그대로 둔다.
+2. 마지막 팁의 번호 초기화 명령(`<$Config,tipNumber=0>`)은 그대로 둔다. 이 팁은 옛 번호 39에도 한 번 더 둔다. 이전 판본이 저장한 39번으로 시작해도 처음으로 돌아가게 하기 위해서다(1593에서 추가).
 3. 원본·번역 파일은 고치지 않고 읽는 단계에서 처리한다. 이미 고친 내용에 다시 적용해도 결과가 같아야 한다.
 4. 도움말 목차와 기술 지원 화면의 GitHub 주소는 남긴다(AGENTS.md의 기술 지원 안내 요구).
 5. webpj의 원본 비교 모드는 지금처럼 원문을 그대로 쓴다.
 
-**완료 기준.** 여섯 언어에서 팁이 39개이고 지원 주소가 든 팁이 없다. 새 설정으로 시작하면 F2 다리 연결 팁이 먼저 나온다. 이전·다음 팁과 마지막 팁 뒤의 처음으로 돌아가기가 동작한다. 세 구현의 결과가 같다.
+**완료 기준.** 여섯 언어에서 서로 다른 팁이 39개이고(번호는 0~39, 38과 39가 같다) 지원 주소가 든 팁이 없다. 새 설정으로 시작하면 F2 다리 연결 팁이 먼저 나온다. 이전·다음 팁과 마지막 팁 뒤의 처음으로 돌아가기가 동작한다. 세 구현의 결과가 같다.
 
 ## B. 도움말 메뉴의 "지식"
 
@@ -53,7 +53,7 @@
 
 | 판본 | 고칠 곳과 주의할 점 |
 | --- | --- |
-| cpppj | 메뉴 행은 `UberGump::OpenMainMenuPopup`, 창은 `RawMenuControls::OpenKnowledge`다. 지금은 Session이 있어야 열리고, 명령 처리도 `world_`가 있을 때만 연다. 바깥 누름은 `RequestClosePopups`로 이어지지만, 그보다 먼저 메인 메뉴 버튼이 누름을 받을 수 있어 막아야 한다 |
+| cpppj | 메뉴 행은 `UberGump::OpenMainMenuPopup`, 창은 `RawMenuControls::OpenKnowledge`다. 지금은 Session이 있어야 열리고, 명령 처리도 `world_`가 있을 때만 연다. 바깥 누름은 `RequestClosePopups`로 이어지지만, 그보다 먼저 메인 메뉴 버튼이 누름을 받을 수 있어 막아야 한다. 1593에서 카드를 모달 하나로 묶어 해결했다 |
 | dotnetpj | 메뉴 행은 `HostPopupMenu.OpenHelp`, 창은 `HostHtmlMenus.OpenKnowledge`다. `ClientHostGame.DispatchNativeKnowledgeCommand`는 세션이 없으면 아무것도 하지 않는다. 바깥 누름(`OutsidePress`)의 주의점은 cpppj와 같다 |
 | webpj·elecpj | 메뉴 행은 `option-menus.js`의 `buildHelpItems`다. 메인 메뉴는 Gump 루트를 그리지 않고 입력도 넘기지 않는다. 지식 카드를 메인 메뉴의 대화상자로 감싼다(`elecpj/src/editor/netstorm-editor-name-ui.js`가 같은 방식의 예다). 메뉴 글자 장치는 첫 미션 때 만들어지므로 미션 전에도 만들 수 있게 한다. 공유 코드는 `webpj/www`에 둔다 |
 

@@ -1400,6 +1400,7 @@ void UberGump::OpenMainMenuPopup(bool options) {
         widgets.BeginVertical(0);
         const auto topic=scriptStrings_.Store("F1Help");if (topic>0x0fffffffU) throw std::overflow_error("메인 Help 주제 별칭 소진"); // 원본 문자열 포인터를 TYPE<256과 혼동하지 않는 기존 Help 별칭 계약이다.
         controls.AddText(hooks.translate("General Help - ~iF1~."),0x02000017U,0x70000000U|topic,true,true,false);
+        controls.AddText(hooks.translate("Knowledge"),kShowTechnologyCommand,0,true,true,false); // 게임 중 F6과 같은 지식 창이다(2026-12-30 CP1593, 사용자 요청 CP-KNOW-2).
         const auto technical=hooks.translate("Technical Help");controls.AddText(technical,0x02000049U,0,true,ClientTechnicalHelpAvailable(client_),false);
         controls.AddText(hooks.translate("Version"),0x02000095U,scriptStrings_.Store("About"),true,true,false);
         return menu.TakeCurrent();
@@ -1654,6 +1655,8 @@ void UberGump::Event(InputEvent event) {
         && !rawButtons_->Menus()->HasMenus() && (!chatGeometry || !chatGeometry->InputVisible())) {
         static_cast<void>(userInput_->Event(event));return; // 활성 조각의 좌/우 회전·정지·뗌 관문은 같은 기존 세계 입력이 먼저 판정한다.
     }
+    // 메인 메뉴의 지식 창은 ESC로도 닫는다. 카드 밖 누름은 첫 카드의 모달 메뉴가 스스로 처리한다(2026-12-30 CP1593, CP-KNOW-2).
+    if (IsEscapeKeyPress(event) && state_.phase==ClientPhase::MainMenu && !world_ && !rawButtons_->Menus()->HelpOpen() && rawButtons_->Menus()->KnowledgeOpen()) { rawButtons_->Menus()->RequestClosePopups();rebuild_=true;return; }
     bool worldUiRouted=false; // 실제 HTML 모달과 월드 사건은 같은 공통 Gump에서 먼저 한 번만 소비를 판정한다.
     if (popup_.empty() && ((world_ && state_.phase==ClientPhase::Mission) || (editor_ && editor_->metaInput) || rawButtons_->Menus()->HtmlWindowsOpen() || (state_.phase==ClientPhase::MainMenu && rawButtons_->Menus()->HasMenus()))) {
         const auto old=rawButtons_->Pressed();const auto routed=rawButtons_->RouteInput(event);worldUiRouted=true; // nativeGuide뒤466200의현재성공토큰이다.
@@ -1737,6 +1740,11 @@ void UberGump::Event(InputEvent event) {
     if (transitionCode==0x02000017U || transitionCode==0x02000057U) {
         if (!(event.code&InputCode::kRelease)) rawButtons_->Menus()->OpenHelp(std::bit_cast<std::uint32_t>(event.y ? event.y : event.x),transitionCode==0x02000057U ? 0 : 1,0);
         rebuild_=true;return; // Tutorial 소비 뒤 원본 Help/요청의 현재 주제/TYPE 인자를 보존한다.
+    }
+    // 메인 메뉴의 지식 행과 도움말의 뒤로 가기다. 메인 메뉴 부모가 모달이므로 아래 모달 관문보다 앞에서 처리한다. 모든 유닛을 활성으로 표시한다(2026-12-30 CP1593, CP-KNOW-2).
+    if (transitionCode==kShowTechnologyCommand && !world_ && !client_.SurfaceStorage()->ownerMode.challenge && state_.phase==ClientPhase::MainMenu) {
+        if (event.code&InputCode::kRelease) return;const auto storage=client_.SurfaceStorage();rawButtons_->Menus()->SetPalette(client_.GetScreen().Colors()); // 메뉴를 열기 전의 장기 TYPE 표와 현재 팔레트다.
+        static_cast<void>(rawButtons_->Menus()->OpenMainMenuKnowledge(client_.Assets(),storage->types,storage->GameAux()->TempleProductType(),[this](std::string_view key) { return FontBytes(client_.Translate(key)); },static_cast<std::uint32_t>(client_.LanguageNumber())));rebuild_=true;return;
     }
     if (transitionCode==0x02000095U) { if (!(event.code&InputCode::kRelease)) {
         const auto token=std::bit_cast<std::uint32_t>(event.y);const auto literal=objectMenus_ ? objectMenus_->StaticText(token) : std::nullopt; // 정적 원문 포인터와 Script 고리 토큰을 서로의 저장소로 잘못 해석하지 않는다.

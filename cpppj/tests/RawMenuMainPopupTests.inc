@@ -1,5 +1,7 @@
 // 기존 MenuClient의 실제 자산·등록표·입력으로 메인 팝업의 모달/위치/명령/정리를 확인한다.
 #include "client/RawGameMenus.h"
+#include <map>
+#include <sstream>
 
 // Intro가 존재하는 실제9버튼도 둘째 행5개를 따로 가운데에 놓으며 표시/입력의 실제 가족을 유지한다.
 TEST_CASE(RawMenuControls_MainLayoutNineButtonsWithIntro) {
@@ -22,6 +24,32 @@ std::array<GumpControl,8> InstallTestMain(MenuClient& client) { //8버튼의 실
     client.buttons.SetControls(controls,labels,client.screenWidth,client.screenHeight,{static_cast<std::uint32_t>(asset.block+70),static_cast<std::uint32_t>(frame),metrics.width,metrics.height,ButtonColors(client.Palette())},true,false,-83,true);client.buttons.LayoutMainMenuControls(controls);return controls;
 }
 }
+// 메인 메뉴의 지식 창이 미션 없이 모든 유닛을 밝게 만들고, 모달 하나로 묶여 뒤의 버튼을 막으며, 바깥 누름과 항목 선택으로 함께 닫히는지 확인한다. (2026-12-30 CP1593)
+TEST_CASE(RawMenuControls_MainMenuKnowledgeIsOneModalWithEveryUnitAvailable) {
+    for (const auto& size:{std::array<int,2>{1024,768},std::array<int,2>{1280,720}}) { // 4:3과 와이드에서 카드가 화면 안에 들어오는지도 본다.
+        MenuClient client;client.Resize(size[0],size[1]);const auto controls=InstallTestMain(client);const auto parent=client.buttons.MainMenuToken();
+        const auto types=client.assets.TypeTable().Types();const auto open=[&] { return client.menus->OpenMainMenuKnowledge(client.assets,types,133,[](std::string_view key) { return std::string(key); },1); }; // 월드와 Session 없이 연다.
+        CHECK(open() && client.menus->KnowledgeOpen() && client.buttons.DialogCount()==2 && client.buttons.CurrentDialog()!=parent);
+        CHECK(client.menus->PopupState().command==kShowTechnologyCommand);std::size_t units{};const auto command=[](std::uint32_t type) { std::ostringstream name;name<<"menu-command:2000017,"<<std::hex<<type;return name.str(); }; // 도움말의 뒤로 가기가 이 명령을 다시 보낸다.
+        std::map<std::uint32_t,std::size_t> disabled;std::istringstream report(client.menus->Report()); // 유닛 번호마다 흐리게 만든 행의 수다. 보유하지 않은 유닛은 이름 두 줄이 흐려진다.
+        for (std::string line;std::getline(report,line);) if (line.starts_with("raw_menu_item\t")) { std::istringstream row(line.substr(14));std::uint32_t token{},index{},flags{},command{},parameter{};row>>token>>index>>flags>>command>>parameter;if (command==0x02000017U && parameter<types.size()) disabled[parameter]+=(flags&0x200U)!=0; } // 실제 항목 플래그를 읽는다.
+        for (std::uint32_t type=0;type<types.size();++type) { // 목록에 있어야 할 유닛이 모두 있고 흐린 행이 하나도 없다.
+            const bool listed=types[type].group!=10 && !(types[type].flags2&0x200000U) && type!=133 && types[type].theme>=0 && types[type].theme<=3;CHECK(disabled.contains(type)==listed);if (!disabled.contains(type)) continue;
+            const auto point=client.menus->Point(command(type));++units;CHECK(!disabled[type] && point && point->x>=0 && point->x<size[0] && point->y>=0 && point->y<size[1]);
+        }
+        CHECK(units>20);const auto card=client.menus->Point(command(client.assets.TypeTable().Find("sunCannon")));CHECK(card);if (!card) continue;
+        client.commands.clear();client.Click(*card);CHECK(client.commands.size()==1 && client.commands[0][0]==0x02000017U && client.commands[0][2]==client.assets.TypeTable().Find("sunCannon")); // 유닛 도움말 명령이다.
+        client.buttons.CleanupGumps();CHECK(!client.menus->KnowledgeOpen() && !client.menus->HasMenus() && client.buttons.CurrentDialog()==parent);
+        CHECK(open());client.commands.clear();const InputEvent outside{InputCode::kLeftButton,5,size[1]-5};client.poll=outside; // 카드 밖을 누르면 창이 스스로 닫힌다.
+        CHECK(!client.buttons.RouteInput(outside).activated);client.buttons.CleanupGumps();CHECK(!client.menus->KnowledgeOpen() && !client.menus->HasMenus() && client.buttons.CurrentDialog()==parent);
+        CHECK(open());for (const auto& control:controls) { // 지식 창이 떠 있으면 어느 메인 버튼 자리를 눌러도 버튼이 실행되지 않는다.
+            const auto routed=client.buttons.RouteInput({InputCode::kLeftButton,(control.rect.left+control.rect.right)/2,(control.rect.top+control.rect.bottom)/2});CHECK(!routed.activated && client.buttons.MainMenuToken()==parent);
+            client.buttons.RequestClosePopups();client.buttons.CleanupGumps();CHECK(open());
+        }
+        client.buttons.RequestClosePopups();client.buttons.CleanupGumps();CHECK(client.buttons.DialogCount()==1);
+    }
+}
+
 //실제 모달 부모가 Help/HTML 뒤에서 보존되고 일반 버튼의 같은 callback 안에서 자식과 함께 Kill되는지 확인한다.
 TEST_CASE(RawMenuControls_MainParentModalPreserveAndKill) {
     MenuClient client;auto controls=InstallTestMain(client);const auto parent=client.buttons.MainMenuToken(),button=client.buttons.ControlGump(0);CHECK(parent && client.buttons.CurrentDialog()==parent && client.buttons.DialogCount()==1 && client.buttons.GumpDepth(parent)==std::uint32_t(-80));

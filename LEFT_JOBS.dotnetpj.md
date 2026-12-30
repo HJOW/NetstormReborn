@@ -8,7 +8,7 @@
 
 | 구분 | 지금 있는 일 | 자세한 곳 |
 | --- | --- | --- |
-| **다음 작업(2026-12-30 등록)** | **메인 메뉴 추가 요구:** ① 업데이트·기술 지원 팁 삭제(DN-TIP-1), ② 도움말 메뉴의 "지식"(DN-KNOW-1~2). cpppj의 같은 항목이 끝난 뒤 한다. 2026-12-29에 등록한 작업은 모두 끝났다(2.502~2.509) | [작업 항목](#main-menu-additions) |
+| **다음 작업(2026-12-30 등록)** | **메인 메뉴 추가 요구:** ① 업데이트·기술 지원 팁 삭제(DN-TIP-1), ② 도움말 메뉴의 "지식"(DN-KNOW-1~2). cpppj의 같은 항목은 1593에서 끝났으므로 바로 시작할 수 있다. 2026-12-29에 등록한 작업은 모두 끝났다(2.502~2.509) | [작업 항목](#main-menu-additions) |
 | 이 PC에서 바로 할 수 있는 일 | 위 작업 말고 사용자 확인·장치·허락 없이 할 수 있는 새 구현은 없다. 21차 캠페인([DN-KYIS](#keep-your-island))은 2.496에서 끝났다. 정기 전체 회귀([5절](#regression-next))는 시작 시점을 사용자에게 묻는다. Linux 영상·모드 라이브러리(R10-08·09)는 2.506에서 끝났다 | [DN-KYIS](#keep-your-island)·[재대조](#dn-experience)·[FSR 3.1](#dotnet-dlss)·[R10](#r10-detail) |
 | 다른 PC·장치가 필요한 일 | 실제 GPU가 있는 Linux, PC 두 대의 LAN, Apple Silicon Mac, Windows 11/ARM·4K·다른 GPU | [DN-V6](#verify-bundles)·[R10](#r10-detail) |
 | 사용자가 할 일 | 직접 플레이·완주, 전체화면·소리·터치, 번역 문장 검수 | [사용자 개입 목록](#user-needed) |
@@ -57,9 +57,9 @@
 
 **[DN-KYIS 21차 새 캠페인](#keep-your-island)은 유닛 업그레이드까지 2.505에서 끝났다.** 남은 것은 사용자의 플레이다. 개선 AI 사제 안전(2.503)도 끝났다. **다음은 아래 메인 메뉴 추가 요구다.** 그 뒤에는 번호 목록에서 사용자가 고르거나 허락한 항목을 한다.
 
-<a id="main-menu-additions"></a>**메인 메뉴 추가 요구(2026-12-30 사용자 요청, 미착수).** [공통 계약](docs/main-menu-additions-contract-20261230.md)과 [cpppj 항목](LEFT_JOBS.md#main-menu-additions)을 따른다. `homepage.js`는 webpj·elecpj 전용이라 dotnetpj에는 할 일이 없다.
+<a id="main-menu-additions"></a>**메인 메뉴 추가 요구(2026-12-30 사용자 요청, 미착수).** [공통 계약](docs/main-menu-additions-contract-20261230.md)과 [cpppj 항목](LEFT_JOBS.md#main-menu-additions)을 따른다. `homepage.js`는 webpj·elecpj 전용이라 dotnetpj에는 할 일이 없다. 옮기기 전에 [1593 기록](docs/cpp-canon-1593-20261230.md)의 "다른 판본이 알아야 할 것"을 본다.
 
-- [ ] **DN-TIP-1 업데이트·기술 지원 팁 삭제.** `RetiredSiteText.cs`에서 `tip0`을 지우고 뒤 번호를 하나씩 당긴다. 같은 문구가 있는 `StartupTips.cs`와 시험도 맞춘다. 완료 기준: 여섯 언어에서 팁이 39개이고 새 설정의 첫 팁이 F2 다리 연결 팁이다. 결과가 cpppj와 같고, 도움말·기술 지원 화면의 GitHub 주소는 남는다. 선행: CP-TIP-1.
+- [ ] **DN-TIP-1 업데이트·기술 지원 팁 삭제.** `RetiredSiteText.cs`에서 `tip0`을 지우고 뒤 번호를 하나씩 당긴다. 같은 문구가 있는 `StartupTips.cs`와 시험도 맞춘다. 마지막 팁은 옛 번호 39에도 남긴다. 완료 기준: 여섯 언어에서 서로 다른 팁이 39개이고 새 설정의 첫 팁이 F2 다리 연결 팁이다. 결과가 cpppj와 같고, 도움말·기술 지원 화면의 GitHub 주소는 남는다. 선행: CP-TIP-1.
 - [ ] **DN-KNOW-1 미션 없이 여는 지식 창.** `HostHtmlMenus.OpenKnowledge`와 `DispatchNativeKnowledgeCommand`에 세션 없이 여는 경로를 더하고 모든 유닛을 활성으로 표시한다. 완료 기준: 미션에 들어간 적이 없는 상태와 미션에서 돌아온 상태에서 열리고, 미션 안 F6의 결과는 변경 전과 같다. 선행: CP-KNOW-1.
 - [ ] **DN-KNOW-2 도움말 메뉴 연결과 화면 확인.** `HostPopupMenu.OpenHelp`의 "일반 도움말" 바로 아래에 "지식"을 넣는다. 완료 기준: 배포 ZIP의 일반 실행을 cpppj와 나란히 비교해 메뉴와 창이 같다. 바깥 클릭과 ESC로 닫히고 뒤의 메인 메뉴 버튼은 눌리지 않는다. 카드에서 유닛 도움말로 갔다가 돌아온다. 선행: DN-KNOW-1, CP-KNOW-2.
 

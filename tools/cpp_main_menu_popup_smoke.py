@@ -57,8 +57,8 @@ def main():
     for label in ('help','options','optionsToggled','resolution','helpAgain','optionsAgain'):  # 같은 메인 화면에 실제 모달 팝업이 있어야 한다.
         assert observed[label]['phase'] == ['0'] and observed[label]['page'] == ['main'] and observed[label]['current_dialog'] != ['0'], label
     help_items = [row for row in menus['help'] if row[-2] == '1']
-    assert [int(row[3]) for row in help_items] == [0x02000017,0x02000049,0x02000095], help_items
-    assert int(help_items[1][2]) & 0x200, help_items  # 설정되지 않은 Technical Help는 원문처럼 비활성이다.
+    assert [int(row[3]) for row in help_items] == [0x02000017,0x020000a0,0x02000049,0x02000095], help_items  # CP1593부터 일반 도움말 다음에 지식 행이 있다.
+    assert int(help_items[2][2]) & 0x200, help_items  # 설정되지 않은 Technical Help는 원문처럼 비활성이다.
     assert observed['general']['raw_help'][0] != '0', observed['general']
     assert observed['about']['page'] == ['About'], observed['about']
     visible = [row[-1] for row in menus['options'] if row[-2] == '1']

@@ -13,10 +13,12 @@
 #include "o/GumpFormHost.h"
 #include "platform/Json.h" // MCP 창·메뉴 조회 결과다.
 #include <memory>
+#include <span>
 #include <filesystem>
 
 namespace netstorm::o { class ConfigInterface; } // 내장 설명도 현재 Client의 같은 설정 등록부를 빌린다.
 namespace netstorm::client {
+class GameAssets; // 메인 메뉴 지식 창의 유닛 에너지 정의를 제공한다.
 class RawCampaignSession; // 현재 지식 창도 같은 세션의 실제 기술/제외/생산 상태를 빌린다.
 class RawImage;class MetaImageGump;struct MetaImageGumpNode; // 같은 공통 트리의 전용 동적 Image 파생이다.
 class MetaImageList;struct MetaImageListNode; // 실제21개 후보의 목록 파생과 같은 공통 저장소다.
@@ -249,6 +251,9 @@ public:
     std::uint32_t MenuInstances() const; //00593024의 같은 현재 MenuGump 인스턴스 전체DWORD다.
     // 같은 controlled/Gump/StyleText에 실제 전체 지식 카드를 작성하고 원본 네 줄에 부착한다.
     bool OpenKnowledge(RawCampaignSession& session,std::function<std::string(std::string_view)> translate,std::uint32_t language,KnowledgeMenuKind kind=KnowledgeMenuKind::Storm);
+    // 메인 메뉴에서 미션 없이 같은 Storm 지식 카드를 연다. 보유 정보가 없으므로 모든 유닛을 활성으로 표시한다(2026-12-30 CP1593, 사용자 요청 CP-KNOW-1).
+    // 사용: menus.OpenMainMenuKnowledge(assets,types,신전TYPE,번역,언어번호). types는 Client가 메뉴 전에 만든 장기 TYPE 표다. 카드를 만들었으면 참이다.
+    bool OpenMainMenuKnowledge(const GameAssets& assets,std::span<const o::RiftTypeRecord> types,std::uint32_t templeProduct,std::function<std::string(std::string_view)> translate,std::uint32_t language);
     void AppendTechnology(RawCampaignSession& session,std::uint32_t target,std::function<std::string(std::string_view)> translate,std::optional<std::int32_t> theme={}); //실제 HTML의 전체/원소별 기술 목록을 같은 controlled 열에 작성한다.
     void AppendThemeTechnology(RawCampaignSession& session,std::uint32_t target,std::int32_t theme,std::function<std::string(std::string_view)> translate); //기존 HTML의 현재 열에 원문 원소별 기술 행을 추가한다. 별도 지식 창/루트를 열지 않는다.
     // 저장한 카드 토큰의 현재 등록/visible/dead를 직접 읽는다. 별도 열림 bool을 두지 않는다.
@@ -264,6 +269,8 @@ public:
     bool Contains(ScreenPoint point) const;
     std::string Report() const;
 private:
+    KnowledgeMenuHooks KnowledgeWriter(KnowledgeMenuState& state,std::span<const o::RiftTypeRecord> types,std::function<std::string(std::string_view)> translate,std::uint32_t language); // 미션과 메인 메뉴가 함께 쓰는 카드 작성 장치다(2026-12-30 CP1593).
+    bool KeepKnowledge(std::vector<std::uint32_t> tokens); // 작성한 카드를 현재 지식 창으로 기록한다(2026-12-30 CP1593).
     struct Impl; // 안정된 파생 노드/StyleText/버퍼와 현재 Draw 문맥의 소유자다.
     std::unique_ptr<Impl> impl_; // 공통 트리와 Client보다 먼저 해제한다.
 };

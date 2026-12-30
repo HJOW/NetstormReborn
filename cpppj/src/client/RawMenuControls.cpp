@@ -1077,12 +1077,13 @@ std::uint32_t RawMenuControls::OpenMainMenuPopup(std::uint32_t button,bool optio
 }
 // 원본의 sticky 팝업 삭제를 같은 수명 경로로 실행한다.
 void RawMenuControls::Close() { auto& s=*impl_;s.input->ClosePopups();s.common.lifetime.Cleanup();s.common.changed(); }
-// 실제 지식 조회 뒤 첫 controlled 생성 직전에만 기존 팝업을 정리한다. 카드별 생성은 같은 원본 처리기다.
-bool RawMenuControls::OpenKnowledge(RawCampaignSession& session,std::function<std::string(std::string_view)> translate,std::uint32_t language,KnowledgeMenuKind kind) {
-    if (!translate) throw std::invalid_argument("지식 창 실제 번역 경계 누락");auto& s=*impl_;if (!session.PlayerKnown() || session.Core().ownerMode.challenge) return false;
-    KnowledgeMenuState state;state.width=s.common.create.screenWidth;state.height=s.common.create.screenHeight;state.language=language;std::size_t created{};
-    KnowledgeMenuHooks hooks;hooks.translate=translate;hooks.description=[&](std::uint32_t type) { return translate(session.Core().types[type].description); };
-    hooks.begin=[&] { if (!created++) Close();return s.widgets->BeginVertical(0); };hooks.node=[&](std::uint32_t token)->MenuGumpNode& { const auto node=Find(s.menus,token);if (!node) throw std::logic_error("지식 카드 현재 노드 없음");return *node; };
+// 지식 카드의 화면 크기·번역·Gump 작성 장치를 만든다. 미션(F6)과 메인 메뉴가 같은 작성기를 쓰며 게임 조회는 호출자가 채운다(2026-12-30 CP1593에서 OpenKnowledge로부터 분리).
+// 첫 controlled 생성 직전에만 기존 팝업을 정리한다. 카드별 생성은 같은 원본 처리기다.
+KnowledgeMenuHooks RawMenuControls::KnowledgeWriter(KnowledgeMenuState& state,std::span<const o::RiftTypeRecord> types,std::function<std::string(std::string_view)> translate,std::uint32_t language) {
+    if (!translate) throw std::invalid_argument("지식 창 실제 번역 경계 누락");auto& s=*impl_;
+    state.width=s.common.create.screenWidth;state.height=s.common.create.screenHeight;state.language=language;
+    KnowledgeMenuHooks hooks;hooks.translate=translate;hooks.description=[types,translate](std::uint32_t type) { return translate(types[type].description); };
+    hooks.begin=[this,&s,created=std::make_shared<std::size_t>()] { if (!(*created)++) Close();return s.widgets->BeginVertical(0); };hooks.node=[&](std::uint32_t token)->MenuGumpNode& { const auto node=Find(s.menus,token);if (!node) throw std::logic_error("지식 카드 현재 노드 없음");return *node; };
     hooks.title=[&](std::string_view text) { s.controls->AddTitle(text); };hooks.separator=[&] { s.controls->AddSeparator(); };
     hooks.item=[&](std::string_view text,std::uint32_t command,KnowledgeParameter parameter,bool enabled) {
         std::uint32_t value{};
@@ -1094,8 +1095,29 @@ bool RawMenuControls::OpenKnowledge(RawCampaignSession& session,std::function<st
     hooks.push=[&](std::uint32_t token) { s.common.tree.Push(token); };hooks.pop=[&](std::uint32_t token) { const auto node=s.common.node(token);s.common.attach(token,node->x,node->y,0,0); };
     hooks.width=[&](std::uint32_t token,float value) { s.menu->SetWidth(token,value); };hooks.height=[&](std::uint32_t token,float value) { s.menu->SetHeight(token,value); };
     hooks.position=[&](std::uint32_t token) { return s.common.collection.Position(token); };hooks.mark=[&](std::uint32_t command) { s.popupState.Mark(command); };
-    auto tokens=session.ShowKnowledge(state,std::move(hooks),kind);if (s.menuState.index) throw std::logic_error("지식 창 작성 뒤 controlled 스택 잔존");
+    return hooks;
+}
+// 작성한 카드 토큰을 현재 지식 창으로 기록한다. 하나라도 만들었으면 참이다.
+bool RawMenuControls::KeepKnowledge(std::vector<std::uint32_t> tokens) {
+    auto& s=*impl_;if (s.menuState.index) throw std::logic_error("지식 창 작성 뒤 controlled 스택 잔존");
     s.knowledge=std::move(tokens);s.popup=s.knowledge.empty() ? 0 : s.knowledge.front();s.common.changed();return !s.knowledge.empty();
+}
+// 미션의 현재 기술·제외 목록으로 카드를 연다. Player가 알려지지 않았거나 메타맵이면 열지 않는다.
+bool RawMenuControls::OpenKnowledge(RawCampaignSession& session,std::function<std::string(std::string_view)> translate,std::uint32_t language,KnowledgeMenuKind kind) {
+    if (!translate) throw std::invalid_argument("지식 창 실제 번역 경계 누락");if (!session.PlayerKnown() || session.Core().ownerMode.challenge) return false;
+    KnowledgeMenuState state;auto hooks=KnowledgeWriter(state,session.Core().types,std::move(translate),language);return KeepKnowledge(session.ShowKnowledge(state,std::move(hooks),kind));
+}
+// 메인 메뉴에는 월드·Player가 없으므로 모든 유닛을 보유한 것으로 답하고 제외·생산 중은 없다. 커서도 들고 있지 않다.
+bool RawMenuControls::OpenMainMenuKnowledge(const GameAssets& assets,std::span<const o::RiftTypeRecord> types,std::uint32_t templeProduct,std::function<std::string(std::string_view)> translate,std::uint32_t language) {
+    KnowledgeMenuState state;auto hooks=KnowledgeWriter(state,types,std::move(translate),language);state.templeProduct=templeProduct;
+    hooks.blocked=[] { return false; };hooks.cancel=[] {};hooks.currentTechnology=[] { return 0U; };hooks.owns=[](auto,auto) { return true; };
+    hooks.mana=BindAiTypeRequiredEnergy(assets,types);hooks.inProduction=[](auto) { return false; };hooks.excluded=[](auto) { return false; };
+    if (!KeepKnowledge(ShowKnowledgeMenu(types,state,hooks))) return false;
+    // 메인 메뉴의 부모가 모달이라 루트에 따로 붙은 카드는 입력을 받지 못한다. 나머지 카드를 첫 카드의 자식으로 옮기고 첫 카드를 도움말·옵션 팝업처럼 모달로 만든다.
+    // 첫 카드가 팝업 정리 대상이므로 바깥 누름·ESC·항목 선택이 모두 전체 창을 함께 닫고, 닫히면 메인 메뉴가 다시 모달이 된다.
+    auto& s=*impl_;const auto front=s.knowledge.front();const auto left=s.common.node(front)->x,top=s.common.node(front)->y; // 화면 좌표를 첫 카드 기준으로 바꾸는 원점이다.
+    for (const auto token:s.knowledge) if (token!=front) { auto& node=*s.common.node(token);const auto x=node.x-left,y=node.y-top;s.common.tree.Push(token);node.flags&=~0x4000U;s.Attach(token,x,y,front,1); } // 화면 안 맞춤은 첫 부착에서 끝났으므로 다시 하지 않는다.
+    s.common.tree.AddDepth(front,0U-90U-s.common.node(front)->depth);s.SetModal(front,true);s.menus.at(front)->menuFlags|=0x04000000U;s.common.changed();return true; // 카드 밖을 누르면 스스로 닫히는 메뉴 플래그다(도움말 팝업과 같다).
 }
 // 지식 카드는 모두 같은 실제 루트의 팝업이며 다른 팝업이 닫은 뒤 stale 토큰은 열림으로 세지 않는다.
 bool RawMenuControls::KnowledgeOpen() const {
@@ -1422,6 +1444,8 @@ platform::Json RawMenuControls::DescribeWindows(const std::function<std::string(
     const auto shown=[&s](std::uint32_t token) { const auto* node=token ? s.common.node(token) : nullptr;return node && node->parent && (node->flags&1U) && !(node->flags&0x10000U); }; // 붙어 있고 보이며 닫히는 중이 아닌 노드다.
     // 입력을 막는 창을 위에서부터 모은다.
     for (std::uint32_t index=s.common.life.dialogCount;index--;) if (const auto token=s.common.life.dialogs[index];shown(token) && std::find(roots.begin(),roots.end(),token)==roots.end()) roots.push_back(token);
+    // 메인 메뉴의 지식 창은 첫 카드가 모달이다. 아래의 메뉴는 가려져 누를 수 없으므로 지식 창 하나만 알린다(2026-12-30 CP1593).
+    const bool knowledgeModal=!roots.empty() && KnowledgeOpen() && roots.front()==s.knowledge.front();if (knowledgeModal) roots.clear();
     const auto modal=roots.size();
     // 입력을 막지 않는 HTML 창을 뒤에 더한다.
     for (const auto& [token,node]:s.htmlRoots) if (s.htmlConstructed.contains(token) && shown(token) && std::find(roots.begin(),roots.end(),token)==roots.end()) roots.push_back(token);

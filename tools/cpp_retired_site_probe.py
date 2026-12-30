@@ -45,7 +45,7 @@ def main():
             elif current and line.startswith(('raw_html_body\t', 'raw_help_body\t', 'raw_help_link\t')):
                 sections[current].append(line)
         observed = {key: '\n'.join(sections.get(key, [])) for key in ('tip', 'support', 'help')}  # 성공 문구를 주입하지 않는 관측이다.
-        results[language] = dict(exit=run.returncode, displays={key: bool(text) and 'netstormhq' not in text.lower() and 'HJOW/NetstormReborn' in text for key, text in observed.items()})
+        results[language] = dict(exit=run.returncode, displays={key: bool(text) and 'netstormhq' not in text.lower() and ('HJOW' in text) == (key != 'tip') for key, text in observed.items()})  # CP1593부터 팁에는 지원 주소가 없다.
         (output/'result.json').write_text(json.dumps(results, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
         print(language, results[language], flush=True)
     return int(any(row['exit'] or not all(row['displays'].values()) for row in results.values()))
