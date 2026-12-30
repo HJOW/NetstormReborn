@@ -196,6 +196,7 @@ import { KEEP_ISLAND_DATA_PATH, createKeepIslandFileSource, findKeepIslandStage,
 import { KEEP_ISLAND_NEXT_WAVE_TARGET, fillKeepIslandResult, keepIslandStatusText, keepIslandUpgradeItem, parseKeepIslandUpgradeTarget, readKeepIslandTexts } from './core/keep-island-text.js';
 import { createCanvasGlyphRasterizer } from './platform/glyph-rasterizer.js';
 import { MainMenuScreen, drawMainMenuBackground } from './ui/main-menu.js';
+import { AccessibleMenu } from './ui/accessible-menu.js';
 import { MainMenuKnowledge } from './ui/main-menu-knowledge.js'; // 메인 메뉴 도움말의 지식 창이다. (2026-12-30 WB04-E3072)
 import { HOMEPAGE_ITEM_COMMAND, HOMEPAGE_READY_EVENT, HomepageMenu } from './ui/homepage-menu.js'; // 번들 밖 homepage.js 의 메뉴 추가·변경을 잇는다. (2026-12-30 WB04-E3071)
 import { ClientGumpRoot } from './ui/client-gump-root.js';
@@ -643,6 +644,8 @@ export class Netstorm {
             previewMap: options.previewMap ?? (params.has('map') ? params.get('map') || 'savetheisland' : null),
             fillWindow: options.fillWindow ?? true,
             autoFocus: options.autoFocus ?? true,
+            // 메인 메뉴·도움말의 웹 접근성 층(ui/accessible-menu.js)을 켤지 여부이다. 웹 진입 모듈만 켜며 문서의 lang 도 바꾼다. 원본 비교 모드에서는 켜지 않는다. (2026-12-30 WB04-E3074)
+            accessibility: (options.accessibility ?? false) && !(options.originalComparison ?? false),
             maxCanvasPixels: Math.max(1, Math.floor(options.maxCanvasPixels ?? DEFAULT_MAX_CANVAS_PIXELS) || DEFAULT_MAX_CANVAS_PIXELS),
             assetBase: options.assetBase ?? DEFAULT_ASSET_BASE,
             // 자산 일시적 실패 재시도 간격(밀리초) 목록이다. 기본(null)은 AssetLoader 의 기본값이며 빈 배열이면 재시도하지 않는다. 검사가 실패를 바로 확인하려고 줄인다. (2026-11-24 WB04-E1300)
@@ -720,6 +723,8 @@ export class Netstorm {
         this._mods = null; this._modTimeSource = null; this._modValidation = null;
         // 웹 전용 모드 관리 DOM과 그 정지 한 단계는 같은 앱 수명에만 유지한다.
         this._modPanel = null;
+        // 메인 메뉴·도움말의 접근성 층이다. 켜지 않았으면 null 이다. (2026-12-30 WB04-E3074)
+        this._accessibility = null;
         // 메인 메뉴의 설정 JSON 창과, 복원 뒤 초기 화면을 한 번만 건너뛸 표시다.
         this._settingsPanel = null; this._resumeSettingsToMainMenu = false;
         // 실제 앱의 비고정 초기 시계가 UTC초 경계를 준비하는 동안에는 로딩 표시만 갱신한다.
@@ -1014,6 +1019,7 @@ export class Netstorm {
             this._applyCanvasStyle();
             root.appendChild(canvas);
             this._bindEvents();
+            this._connectAccessibility();
             this._applyLayout();
             this._initializeClientRendererView();
             this._initializeAgentTools();
@@ -2819,6 +2825,7 @@ export class Netstorm {
         this._stopFrameLoop();
         this._abort?.abort();
         this._abort = null;
+        this._accessibility?.destroy(); this._accessibility = null;
         this._agentBridge?.dispose(); this._agentBridge = null;
         // 녹화 트랙·Blob 주소는 오디오 문맥을 닫기 시작하기 전에 같은 앱 수명에서 반납한다.
         this._agentHost?.dispose().catch((error) => reportGameError('webmcp-dispose', error, { state: this._state })); this._agentHost = null;
@@ -3198,6 +3205,26 @@ export class Netstorm {
             changed: () => { if (this._mainMenu !== menu) return; menu.setExtraButtons(this._homepage.buttons()); this._displayDirty = true; } });
         this._homepage.load();
         if (typeof view.addEventListener === 'function') this._listen(view, HOMEPAGE_READY_EVENT, () => this._homepage?.load());
+    }
+
+    // 접근성 층을 만든다. 지금 화면이 무엇인지 알려 주고, 층이 쓰지 않는 키는 Canvas 의 키 처리로 받는다. (2026-12-30 WB04-E3074, WB-A11Y-1)
+    _connectAccessibility() {
+        if (!this.options.accessibility) return;
+        this._accessibility = new AccessibleMenu({ root: this._root, canvas: this._canvas, view: () => this._accessibilityView(),
+            decode: (bytes) => (bytes instanceof Uint16Array ? String.fromCharCode(...bytes) : displayTextCodec.decode(bytes)),
+            opensMenu: (command) => command.type === 'menu' || Boolean(this._homepage?.opensMenu(command)),
+            keyDown: (event) => this._onKeyDown(event), keyUp: (event) => this._onKeyUp(event),
+            // 키보드로 메뉴를 살피는 동안 자동 데모가 시작되지 않게 무활동 기한을 다시 잰다.
+            gesture: () => { this._mainMenuActivity.armed = false; this._retryAudioOnGesture(); this._displayDirty = true; } });
+    }
+
+    // 접근성 층이 볼 현재 화면이다. 범위 밖의 안내 창은 notice, 미션은 game, 모드·설정 HTML 창은 other 다. (2026-12-30 WB04-E3074)
+    _accessibilityView() {
+        const layout = this._layout, menu = this._mainMenu, dialog = menu?.dialog ?? null, state = this._state; let kind = 'loading';
+        if (state === AppState.ERROR) kind = 'error'; else if (state === AppState.CLICK_TO_START || state === AppState.TITLE) kind = 'start';
+        else if (state === AppState.TERRAIN_PREVIEW || this._campaignWorld || this._finalEnding.active) kind = 'game';
+        else if (state === AppState.MAIN_MENU && menu) kind = this._modPanel || this._settingsPanel ? 'other' : !dialog ? 'menu' : dialog instanceof HelpWindow ? 'help' : dialog instanceof MainMenuKnowledge ? 'knowledge' : 'notice';
+        return { kind, menu, dialog, language: this._gameData?.language ?? this.options.language, width: layout?.logicalWidth ?? 1, height: layout?.logicalHeight ?? 1, scale: layout?.scale ?? 1 };
     }
 
     // 메인 메뉴에 들어갈 때의 시작 창 흐름이다(원본 State3 부모 004b6fa9 이후의 Tell 순서).
@@ -4082,7 +4109,7 @@ export class Netstorm {
     // 메인 메뉴를 45초 동안 건드리지 않으면 Auto-Demo 옵션이 켜진 경우 DemoStormRages 데모를 시작한다(원본 `004cee80` 무활동 감시). 대화창·펼침 메뉴가 열려 있거나 포인터가 움직이면 기한을 다시 잡고, 미션 중에는 감시를 해제해 돌아올 때 새로 잡는다. (2026-11-20 WB04-E1092)
     _idleMainMenuActivity() {
         const menu = this._mainMenu, settings = this._settings, state = this._mainMenuActivity;
-        if (!menu || !settings || this._campaignDisplayActive()) { state.armed = false; return; }
+        if (!menu || !settings || this._campaignDisplayActive() || this._accessibility?.focused) { state.armed = false; return; }
         const now = () => this.platform.extensions.invoke('mainMenu.activityNow', () => this._frameSeconds, this), here = this._input.pointer;
         if (!state.armed) { state.armed = true; state.deadline = now() + 45; state.pointer = { x: here.x, y: here.y }; }
         let demo = false;
@@ -5154,7 +5181,9 @@ export class Netstorm {
     // 실패한 프레임을 다시 실행하지 않으며 정상 종료·숨김·고정 시각의 예약 규칙은 그대로 따른다. (2026-11-26 사용자 결정, WB04-E1338)
     _runFrameSafely(now) {
         try {
-            return this._onFrame(now);
+            const result = this._onFrame(now);
+            this._accessibility?.update(); // 어느 화면이든 프레임마다 접근성 층을 맞춘다. (2026-12-30 WB04-E3074)
+            return result;
         } catch (error) {
             this._reportFrameError(error, now);
         }

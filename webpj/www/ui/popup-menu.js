@@ -136,19 +136,27 @@ export class PopupMenu {
         const list = this.levels[index].list;
         list.pointerMove(x, y);
         const row = list.selection;
-        if (row < 0) return true;
-        const item = list.items[row];
-        if (item.kind === 'separator') return true;
+        if (row >= 0) this.activate(index, row);
+        return true;
+    }
+
+    // 단계 index 의 row 행을 실행한다: 하위 메뉴 행이면 자식을 열고, 일반 행이면 모두 닫은 뒤 명령을 실행한다. 구분선과 비활성 행은 아무 일도 하지 않는다.
+    // 마우스 누름과 접근성 층의 키보드 누름이 함께 쓴다. (2026-12-30 WB04-E3074: pointerDown 에서 분리)
+    activate(index, row) {
+        const item = this.levels[index]?.list.items[row];
+        if (!item || item.kind === 'separator' || item.disabled) return;
         this.onSound?.('menu');
         if (item.kind === 'submenu') {
             this._openChild(index, row, item);
-            return true;
+            return;
         }
         const command = item.command;
         this.close();
         if (command) this.onCommand?.(command);
-        return true;
     }
+
+    // 단계 index 와 그보다 깊은 단계를 닫는다. 0 이면 모두 닫는다. (2026-12-30 WB04-E3074)
+    closeLevel(index) { if (index < this.levels.length) this.levels.length = Math.max(0, index); }
 
     // 하위 메뉴 행의 자식 목록을 연다. 부모 오른쪽 가장자리에 부모 행의 위쪽을 맞추고(원본 관측: Music Volume 행 위쪽에 Volume 목록이 붙음) 화면 안으로 당긴다. (2026-10-29 WB03-F)
     _openChild(levelIndex, row, item) {

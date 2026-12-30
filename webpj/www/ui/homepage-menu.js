@@ -98,6 +98,9 @@ export class HomepageMenu {
         return true;
     }
 
+    // 이 명령의 버튼이 2차 메뉴를 여는지다. (2026-12-30 WB04-E3074)
+    opensMenu(command) { return command?.type === HOMEPAGE_COMMAND && Boolean(this.#buttons.get(command.target)?.items); }
+
     // 2차 메뉴를 가진 버튼이면 지금 언어와 상태로 만든 펼침 메뉴 항목 정의(ui/popup-menu.js 형식)를, 아니면 null 을 준다.
     popupItems(command) {
         const button = command?.type === HOMEPAGE_COMMAND ? this.#buttons.get(command.target) : null; if (!button?.items) return null;

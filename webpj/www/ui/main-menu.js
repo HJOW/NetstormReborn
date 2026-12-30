@@ -258,11 +258,7 @@ export class MainMenuScreen {
     pointerDown(x, y) {
         // 펼침 메뉴가 열려 있으면 누름을 모두 펼침 메뉴가 받는다(메뉴 밖 누름은 메뉴만 닫고 버튼에는 전달하지 않음). 행 명령은 누르는 즉시 실행된다. (2026-10-29 WB03-F)
         if (this.popup) {
-            const popup = this.popup;
-            popup.pointerDown(x, y);
-            // 명령이 새 대화상자·펼침 메뉴를 열었을 수 있으므로 닫혀 있고 아직 같은 객체이면 비운다.
-            if (this.popup === popup && !popup.isOpen) this.popup = null;
-            this.dirty = true;
+            this._usePopup((popup) => popup.pointerDown(x, y));
             return true;
         }
         // 대화상자가 열려 있으면 입력을 모두 대화상자가 받는다(모달).
@@ -281,6 +277,27 @@ export class MainMenuScreen {
         }
         return false;
     }
+
+    // 펼침 메뉴에 조작 하나를 하고 뒤처리를 한다. 명령이 새 대화상자·펼침 메뉴를 열었을 수 있으므로 닫혀 있고 아직 같은 객체이면 비운다. (2026-12-30 WB04-E3074: pointerDown 에서 분리)
+    _usePopup(action) {
+        const popup = this.popup;
+        if (!popup) return;
+        action(popup);
+        if (this.popup === popup && !popup.isOpen) this.popup = null;
+        this.dirty = true;
+    }
+
+    // 키보드로 버튼 하나를 누른다(접근성 층). 마우스로 눌렀다 뗀 것과 같은 소리와 명령을 낸다. 펼침 메뉴가 열려 있으면 메뉴만 닫고, 대화상자가 열려 있으면 아무 일도 하지 않는다. (2026-12-30 WB04-E3074)
+    activate(button) {
+        if (this.dialog || !this.buttons.includes(button) || this.closePopup()) return;
+        const rect = button.bounds();
+        this.cancel(); this.dirty = true; this.onButtonSound?.();
+        this.onCommand?.(button.command, button.label, ['menu', 'homepage'].includes(button.command.type) ? this.popupAnchor(button) : { x: Math.trunc((rect.left + rect.right) / 2), y: Math.trunc((rect.top + rect.bottom) / 2) });
+    }
+
+    // 키보드로 펼침 메뉴의 한 행을 누르거나, 단계 level 부터 닫는다(접근성 층). (2026-12-30 WB04-E3074)
+    activatePopup(level, row) { this._usePopup((popup) => popup.activate(level, row)); }
+    closePopupLevel(level) { this._usePopup((popup) => popup.closeLevel(level)); }
 
     // 포인터 이동을 처리한다. 붙잡힌 버튼은 포인터가 안에 있을 때만 눌린 모양을 보인다.
     pointerMove(x, y) {

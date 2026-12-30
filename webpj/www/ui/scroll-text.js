@@ -136,6 +136,32 @@ export class ScrollingText {
         this.setScroll(Math.max(add(delta, this.scroll), 0));
     }
 
+    // 본문 안 세로 범위 [top, bottom) 이 보이도록 필요한 만큼만 스크롤한다. 움직였으면 true 이다. 접근성 층이 초점을 받은 링크를 보일 때 쓴다. (2026-12-30 WB04-E3074)
+    showRange(top, bottom) {
+        const before = this.scroll;
+        if (top < before) this.setScroll(Math.floor(top)); else if (bottom > before + this.baseHeight) this.setScroll(Math.ceil(bottom - this.baseHeight));
+        return this.scroll !== before;
+    }
+
+    // 링크 번호마다 본문 안의 사각형 { left, top, right, bottom } 을 구한다(스크롤 전 좌표, 여러 줄에 걸치면 모두를 감싼다). 접근성 층이 쓴다. (2026-12-30 WB04-E3074)
+    tagBounds() {
+        this.ensureLayout();
+        const result = new Map();
+        // 표시 줄의 조각 폭을 누적하며 링크 조각의 자리를 모은다.
+        for (const line of this.softLines) {
+            let left = 0;
+            for (const fragment of line.fragments) {
+                const right = add(left, measureFragment(this.fonts, fragment).width);
+                if (fragment.tag) {
+                    const old = result.get(fragment.tag) ?? { left, top: line.y, right, bottom: line.y };
+                    result.set(fragment.tag, { left: Math.min(old.left, left), top: Math.min(old.top, line.y), right: Math.max(old.right, right), bottom: Math.max(old.bottom, add(line.y, line.height)) });
+                }
+                left = right;
+            }
+        }
+        return result;
+    }
+
     // 스크롤바 단계 요청을 처리한다(원본 본문 Handle 의 stepEvent): 1 = 아래 5, 2 = 위 5, 3 = 한 쪽(본문 높이) 아래, 4 = 한 쪽 위. 처리했으면 true 이다. (2026-10-30 WB03-G)
     handleStep(code) {
         let delta;

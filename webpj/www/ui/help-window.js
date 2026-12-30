@@ -246,6 +246,14 @@ export class HelpWindow {
         }
     }
 
+    // 키보드로 링크를 따라가거나('back'·'ok') 단추를 누른다(접근성 층). 마우스로 눌렀을 때와 같은 소리와 동작을 한다. (2026-12-30 WB04-E3074)
+    followLink(tag) { if (!this.closed) this._followLink(tag); }
+    press(name) {
+        if (this.closed) return;
+        this.onSound?.('button');
+        if (name === 'back') this.back(); else this.closeWindow();
+    }
+
     // 창 크기를 맞춘다(원본 Fit 에 해당하는 자리). 크기는 고정이므로 지역 배치만 다시 계산한다. 메인 메뉴가 화면 크기를 바꿀 때 부른다. (2026-10-30 WB03-G)
     fit() {
         this._layout();

@@ -84,6 +84,9 @@ export class MainMenuKnowledge {
         });
     }
 
+    // 원소 머리 넷(윈드·레인·썬더·썬)의 이름과 화면 사각형이다. 이름은 화면 글자와 같고, 줄여 쓴 영어 THUN. 만 다 적는다. (2026-12-30 WB04-E3074)
+    themes() { return ['WIND', 'RAIN', 'THUN.', 'SUN'].map((heading, index) => ({ name: this.#devices.translate(heading).replace(/^THUN\.$/u, 'THUNDER'), bounds: this.#root.collection().bounds(this.tokens()[index]) })); }
+
     // 화면 좌표가 카드(원소 머리 포함) 안인지 본다.
     contains(x, y) {
         return this.tokens().some((token) => { const rect = this.#root.collection().bounds(token); return x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom; });
