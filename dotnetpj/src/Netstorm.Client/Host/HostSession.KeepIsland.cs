@@ -24,8 +24,10 @@ public sealed partial class HostSession
     private (float Archer, float Cannon) _keepIslandRanges;
     /// <summary>현재 스테이지의 유닛 업그레이드다. 메뉴와 화면이 읽는다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
     public KeepIslandUpgrades? KeepIslandUpgrades => _keepIslandUpgrades;
-    /// <summary>유닛 한 기의 최대 HP·피해·사거리 배율이다. 이 캠페인이 아니면 항상 1이다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
+    /// <summary>유닛 한 기의 최대 HP·피해 배율이다. 이 캠페인이 아니면 항상 1이다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
     private double UnitScale(int sid) => _keepIslandUpgrades?.Scale(sid) ?? 1;
+    /// <summary>유닛 한 기의 사정거리 배율이다. 이 캠페인이 아니면 항상 1이다. 2026-12-30 DN 2.511(DN-KYIS-12)에서 나눴다.</summary>
+    private double UnitRange(int sid) => _keepIslandUpgrades?.Range(sid) ?? 1;
 
     /// <summary>정해진 길만 따라가는 적인지다. 건설이나 건물에서 나온 사람이 자리를 비울 때 이 적의 경로를 지우면 그 자리에 멈춘다(사용자 제보). 2026-12-30 DN 2.509(DN-KYIS-11)에서 추가했다.</summary>
     private bool KeepsFixedPath(int sid) => _keepIsland?.IsEnemy(sid) == true;
@@ -97,12 +99,12 @@ public sealed partial class HostSession
             Display = sid => _terrainDisplay!.Update(Pool.Slot(sid)), Completed = () => _keepIslandCompleted?.Invoke("upgradeComplete.wav"),
         });
         RawSurfaceStorage storage = _surfaceStorage!;
-        RewardState.HitPointScale = storage.RewardState().HitPointScale = UnitScale; guns.Scale = UnitScale; _worldMissileState.Scale = UnitScale; storage.UnitScale = UnitScale;
+        RewardState.HitPointScale = storage.RewardState().HitPointScale = UnitScale; guns.Scale = UnitRange; _worldMissileState.Scale = UnitRange; _worldMissileState.DamageScale = UnitScale; storage.UnitScale = UnitScale;
         if (_worldGunHit is { } hit) hit.Scale = UnitScale;
-        if (_worldProjectileGeometry is { } geometry) geometry.Scale = UnitScale;
+        if (_worldProjectileGeometry is { } geometry) geometry.Scale = UnitRange;
         EnergyState.Reach = sid => _keepIslandUpgrades?.Reach(sid) ?? 1; // 진행 중인 제네레이터는 공급하지 않는다.
         // 아처와 캐논을 찾는 검색 반경은 종류별 최대 사거리로 미리 정해져 있어, 가장 높은 레벨까지 닿게 넓힌다.
-        _ = AiGunBlocker; GunBlockerState ranges = _aiGunBlockerRanges!; float top = (float)_keepIslandUpgrades.TopScale;
+        _ = AiGunBlocker; GunBlockerState ranges = _aiGunBlockerRanges!; float top = (float)_keepIslandUpgrades.TopRange;
         _keepIslandRanges = (ranges.ArcherRange, ranges.CannonRange); ranges.ArcherRange *= top; ranges.CannonRange *= top;
     }
 
@@ -154,7 +156,7 @@ public sealed partial class HostSession
         if (_keepIsland is null) return;
         _keepIsland.Close(); _keepIsland = null; _keepIslandUpgrades?.Close(); _keepIslandUpgrades = null; _keepIslandCompleted = null; _keepIslandSoundAt = null;
         // 배율 장치를 모두 떼어 다음 미션이 원래 값을 읽게 한다.
-        RewardState.HitPointScale = null; EnergyState.Reach = null; _worldMissileState.Scale = null;
+        RewardState.HitPointScale = null; EnergyState.Reach = null; _worldMissileState.Scale = null; _worldMissileState.DamageScale = null;
         if (_worldGunHit is { } hit) hit.Scale = null;
         if (_worldProjectileGeometry is { } geometry) geometry.Scale = null;
         if (_aiGunBlockerRanges is { } ranges) (ranges.ArcherRange, ranges.CannonRange) = _keepIslandRanges;

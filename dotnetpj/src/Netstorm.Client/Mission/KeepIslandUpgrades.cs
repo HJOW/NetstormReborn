@@ -117,31 +117,52 @@ public sealed class KeepIslandUpgrades
         _rules = rules; _hooks = hooks; _excluded = [.. rules.Excluded.Select(type)];
     }
 
-    /// <summary>가장 높은 레벨의 배율이다. 유닛을 찾는 반경을 미리 넓힐 때 쓴다.</summary>
-    public double TopScale => LevelScale(_rules.MaxLevel, _rules.Percent);
+    /// <summary>가장 높은 레벨의 사거리 배율이다. 유닛을 찾는 반경을 미리 넓힐 때 쓴다.</summary>
+    public double TopRange => RangeAt(_rules.MaxLevel);
 
-    /// <summary>레벨의 배율이다. 원래 값의 정해진 비율을 레벨마다 더한다(1, 1.2, 1.4).</summary>
+    /// <summary>레벨마다 복리로 커지는 배율이다(20%면 1, 1.2, 1.44 … 10레벨 약 5.16). HP·공격력과 가격에 쓴다.</summary>
+    /// <param name="level">1부터 센 레벨이다.</param>
+    /// <param name="percent">레벨마다 느는 비율(%)이다.</param>
+    /// <remarks>네 판본의 값이 같도록 거듭제곱 함수 대신 차례로 곱한다. 2026-12-30 DN 2.511(DN-KYIS-12)에서 추가했다.</remarks>
+    public static double PowerScale(int level, int percent)
+    {
+        double scale = 1;
+        // 레벨을 하나 올릴 때마다 한 번 곱한다.
+        for (int step = 1; step < level; step++) scale *= (100 + percent) / 100.0;
+        return scale;
+    }
+
+    /// <summary>원래 값의 정해진 비율을 레벨마다 더하되 정해진 레벨까지만 커지는 배율이다(10%, 3레벨이면 1, 1.1, 1.2 뒤로 계속 1.2). 사정거리와 공급 범위에 쓴다.</summary>
     /// <param name="level">1부터 센 레벨이다.</param>
     /// <param name="percent">레벨마다 더하는 비율(%)이다.</param>
-    public static double LevelScale(int level, int percent) => (100 + (level - 1) * percent) / 100.0;
+    /// <param name="maxLevel">더 커지지 않는 레벨이다.</param>
+    /// <remarks>2026-12-30 DN 2.511(DN-KYIS-12)에서 HP·공격력의 배율과 나눴다.</remarks>
+    public static double RangeScale(int level, int percent, int maxLevel) => (100 + (Math.Min(level, maxLevel) - 1) * percent) / 100.0;
+    /// <summary>자료의 규칙으로 구한, 이 레벨의 사거리 배율이다.</summary>
+    /// <param name="level">1부터 센 레벨이다.</param>
+    private double RangeAt(int level) => RangeScale(level, _rules.RangePercent, _rules.RangeMaxLevel);
 
     /// <summary>이 유닛의 레벨이다. 1부터 센다.</summary>
     public int Level(int sid) => _levels.GetValueOrDefault(sid, 1);
     /// <summary>이 유닛이 업그레이드 중인지다.</summary>
     public bool Busy(int sid) => _running.ContainsKey(sid);
 
-    /// <summary>이 유닛의 최대 HP·피해·사거리에 곱할 배율이다. 비행 유닛은 자기를 내보낸 시설의 배율을 쓴다.</summary>
-    public double Scale(int sid)
+    /// <summary>이 유닛의 최대 HP와 피해에 곱할 배율이다.</summary>
+    public double Scale(int sid) => PowerScale(EffectiveLevel(sid), _rules.Percent);
+    /// <summary>이 유닛의 사정거리에 곱할 배율이다. 2026-12-30 DN 2.511(DN-KYIS-12)에서 <see cref="Scale"/>과 나눴다.</summary>
+    public double Range(int sid) => RangeAt(EffectiveLevel(sid));
+    /// <summary>배율에 쓰는 레벨이다. 비행 유닛은 자기를 내보낸 시설의 레벨을 쓴다.</summary>
+    private int EffectiveLevel(int sid)
     {
         if (_levels.Count == 0 || sid <= 0 || sid >= _hooks.Pool.Capacity) return 1;
-        if (_levels.TryGetValue(sid, out int own)) return LevelScale(own, _rules.Percent);
+        if (_levels.TryGetValue(sid, out int own)) return own;
         ReadOnlySpan<byte> raw = _hooks.Pool.Slot(sid);
         if (raw[OwnerAt] != KeepIslandWorld.Player || (raw[StateAt] & Gone) != 0 || (_hooks.Record(raw[RawSidPool.TypeOffset]).Flags2 & Flyer) == 0) return 1;
-        return _levels.TryGetValue(_hooks.Home(sid), out int home) ? LevelScale(home, _rules.Percent) : 1;
+        return _levels.GetValueOrDefault(_hooks.Home(sid), 1);
     }
 
     /// <summary>제네레이터의 공급 반경에 곱할 배율이다. 업그레이드 중에는 0이라 공급하지 않는다.</summary>
-    public double Reach(int sid) => Busy(sid) ? 0 : Scale(sid);
+    public double Reach(int sid) => Busy(sid) ? 0 : Range(sid);
 
     /// <summary>메뉴에 보일 상태다.</summary>
     /// <param name="sid">메뉴를 연 객체다.</param>
@@ -153,7 +174,8 @@ public sealed class KeepIslandUpgrades
         if (raw[OwnerAt] != KeepIslandWorld.Player || (raw[StateAt] & OffMap) != 0 || (raw[ExtraAt] & (Abstract | Picture)) != 0 || _excluded.Contains(type) || _hooks.Fixed(sid)) return null;
         OriginalTypeRecord record = _hooks.Record(type);
         if (AiImprovedStrategy.ClassifyAiTarget(record.Flags2, record.Group) is not (AiTargetKind.Gun or AiTargetKind.Supply)) return null;
-        int cost = _hooks.Cost(type), level = Level(sid); if (cost <= 0) return null;
+        // 첫 업그레이드는 건설 가격이고 그다음부터 레벨마다 복리로 비싸진다. 소수는 반올림한다. 2026-12-30 DN 2.511(DN-KYIS-12)
+        int level = Level(sid), cost = (int)Math.Floor(_hooks.Cost(type) * PowerScale(level, _rules.CostPercent) + 0.5); if (cost <= 0) return null;
         KeepIslandUpgradeReason reason = level >= _rules.MaxLevel ? KeepIslandUpgradeReason.Max : Busy(sid) ? KeepIslandUpgradeReason.Busy
             : _hooks.Money() < cost ? KeepIslandUpgradeReason.Money : KeepIslandUpgradeReason.Ready;
         return new(level, Math.Min(level + 1, _rules.MaxLevel), cost, reason);

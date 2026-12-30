@@ -2,9 +2,9 @@
 """21차 캠페인의 유닛 업그레이드를 실제 창에서 확인한다. 승리나 패배까지 가지 않는다.
 
 사용: python -X utf8 dotnetpj/tools/dn_keep_island_upgrade.py <새 결과 폴더> [korean|english]. 실행 파일은 EXP_DN_EXE로 고른다.
-  1번 스테이지에 아처·캐논·새집·제네레이터·Arc Spire를 검사 명령으로 놓고, 오른쪽 클릭 메뉴에서 레벨 3까지 올리며 값·시간·HP·사거리·공급 반경과
+  1번 스테이지에 아처·캐논·새집·제네레이터·Arc Spire를 검사 명령으로 놓고, 오른쪽 클릭 메뉴에서 레벨 3까지, 그다음은 명령으로 레벨 10까지 올리며 값·시간·HP·사거리·공급 반경과
   메뉴 행을 본다. 첫 적이 보이는 곳까지 나온 뒤 사거리를 잰다. 화면은 before/menu/run/after 이름으로 남는다. 사용자 폴더는 결과 폴더로 격리한다.
-  2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.
+  2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했고 2026-12-30 DN 2.511(DN-KYIS-12)에서 10레벨·복리 정책으로 바꿨다.
 """
 import json, re, sys
 from pathlib import Path
@@ -48,17 +48,21 @@ def main(out, language):
         game.wait(40); game.shot('placed')
         check(menu(game, units['thunderFence'], words) is None, 'Arc Spire에 업그레이드 행이 있음'); game.shot('menu-thunderFence'); close(game)
         for name in list(units)[:4]:
-            sid = units[name]; start = probe(game, sid); game.shot(f'before-{name}')
+            sid = units[name]; test(game, f'money {sid} 100000'); start = probe(game, sid); game.shot(f'before-{name}')
             for level in (2, 3):
                 test(game, f'hurt {sid} 10'); row = menu(game, sid, words); check(row and row['enabled'], f'{name} 행 {row}')
                 if level == 2: game.shot(f'menu-{name}')
                 if not row: close(game); continue
                 money = float(probe(game, sid)['sp']); price = int(re.search(r'(\d+)', row['label']).group(1)); game.click(row['x'], row['y'], wait=2); now = probe(game, sid)
-                check(money - float(now['sp']) == price == int(start['cost']), f"{name} 값 {money}→{now['sp']} {price}"); check(now['reason'] == 'Busy' and int(now['extra'], 16) & 0x20 and float(now['supply']) == 0, f'{name} 진행 중 {now}')
+                check(money - float(now['sp']) == price == int(int(start['cost']) * 1.2 ** (level - 2) + .5), f"{name} 값 {money}→{now['sp']} {price}"); check(now['reason'] == 'Busy' and int(now['extra'], 16) & 0x20 and float(now['supply']) == 0, f'{name} 진행 중 {now}')
                 game.pointer(500, 90, wait=30); game.shot(f'run{level}a-{name}'); check(menu(game, sid, words) is None, f'{name} 진행 중에 행이 있음'); close(game)
-                game.wait(50); game.shot(f'run{level}b-{name}'); game.wait(110); now = probe(game, sid); scale = 1 + 0.2 * (level - 1)
+                game.wait(50); game.shot(f'run{level}b-{name}'); game.wait(110); now = probe(game, sid); scale, reach = 1.2 ** (level - 1), 1 + 0.1 * (level - 1)
                 check(int(now['level']) == level and now['hp'] == now['max'] and int(now['max']) == int(int(start['max']) * scale + .5) and int(now['extra'], 16) & 0x20 == 0, f'{name} 완료 {now}')
-                if name.endswith('Battery'): check(abs(float(now['supply']) / float(start['supply']) - scale) < .02, f"{name} 공급 {start['supply']}→{now['supply']}"); check(now['frame'] == start['frame'], f'{name} 그림')
+                if name.endswith('Battery'): check(abs(float(now['supply']) / float(start['supply']) - reach) < .02, f"{name} 공급 {start['supply']}→{now['supply']}"); check(now['frame'] == start['frame'], f'{name} 그림')
+            # 4레벨부터는 메뉴와 같은 명령으로 최고 레벨까지 올린다.
+            for level in range(4, 11): game.act(('script-command', f'Tell,Patch1101.KeepIslandUpgrade({sid})'), wait=170)
+            now = probe(game, sid); check((now['level'], now['reason']) == ('10', 'Max') and now['hp'] == now['max'] and abs(int(now['max']) - int(start['max']) * 1.2 ** 9) <= 1, f'{name} 최고 레벨 {now}')
+            if name.endswith('Battery'): check(abs(float(now['supply']) / float(start['supply']) - 1.2) < .02, f"{name} 최고 레벨 공급 {now['supply']}")
             row = menu(game, sid, words); game.shot(f'max-{name}'); check(row is None, f'{name} 최대 레벨에 행이 있음 {row}'); close(game); game.shot(f'after-{name}'); print(name, start, probe(game, sid), flush=True)
         # 첫 적이 가려진 구역을 벗어나면 같은 종류의 업그레이드하지 않은 유닛과 사거리를 견준다.
         plain = {}
@@ -69,7 +73,7 @@ def main(out, language):
             if float(probe(game, plain['sunArcher'])['range']) > 0: break
         for name, sid in plain.items():
             same, now = probe(game, sid), probe(game, units[name]); print(name, '사거리', now['plain'], '→', now['range'], '기본', now['base'], flush=True); grown = float(now['range']) - float(now['plain'])
-            check(same['range'] == same['plain'] != '0.0' and abs(grown - float(now['base']) * .4) < .25, f'{name} 사거리 {same} {now}')  # 표적의 크기만큼은 늘지 않으므로 늘어난 칸 수로 본다.
+            check(same['range'] == same['plain'] != '0.0' and abs(grown - float(now['base']) * .2) < .25, f'{name} 사거리 {same} {now}')  # 표적의 크기만큼은 늘지 않으므로 늘어난 칸 수로 본다.
         # 진행 중인 유닛을 잃어도 이어서 돌아간다.
         # 돈을 가격보다 적게 남겨 빨간 숫자를 보고, 골라도 시작하지 않는지 본다.
         sid = plain['sunCannon']; test(game, f'money {sid} 100'); row = menu(game, sid, words); game.shot('poor'); check(row is not None, '돈이 모자랄 때 행 없음'); game.click(row['x'], row['y'], wait=4) if row else None

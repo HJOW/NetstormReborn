@@ -55,25 +55,26 @@ public sealed class KeepIslandUpgradeTests
         public int HitPoints(int sid) => BinaryPrimitives.ReadInt32LittleEndian(Pool.Slot(sid)[26..]);
     }
 
-    /// <summary>규칙은 AGENTS.md와 사용자 결정의 값이고, 값을 매번 똑같이 치르며 4초 뒤 HP가 가득 찬다.</summary>
+    /// <summary>규칙은 AGENTS.md와 사용자 결정의 값이고, 10레벨까지 가격과 힘은 복리로, 사거리는 3레벨까지만 늘며 4초 뒤 HP가 가득 찬다. 2026-12-30 DN 2.511(DN-KYIS-12)에서 새 정책으로 바꿨다.</summary>
     [Fact]
-    public void UpgradesTwiceForTheSamePrice()
+    public void UpgradesToTenWithCompoundPrice()
     {
-        Assert.Equal((3, 20, 4.0), (Rules.MaxLevel, Rules.Percent, Rules.Seconds)); Assert.Equal(["thunderFence"], Rules.Excluded);
-        Assert.Equal([1, 1.2, 1.4], new[] { 1, 2, 3 }.Select(level => KeepIslandUpgrades.LevelScale(level, Rules.Percent)));
-        var stand = new Stand(); KeepIslandUpgrades upgrades = stand.Upgrades; int sid = stand.Unit(Stand.Gun), other = stand.Unit(Stand.Gun);
-        // 두 번 올린다.
-        foreach ((int level, int hp) in new[] { (2, 600), (3, 700) })
+        Assert.Equal((10, 20, 20, 10, 3, 4.0), (Rules.MaxLevel, Rules.Percent, Rules.CostPercent, Rules.RangePercent, Rules.RangeMaxLevel, Rules.Seconds)); Assert.Equal(["thunderFence"], Rules.Excluded);
+        Assert.Equal([1, 1.2, 1.44, 1.728, 5.16], new[] { 1, 2, 3, 4, 10 }.Select(level => Math.Round(KeepIslandUpgrades.PowerScale(level, Rules.Percent), 3)));
+        Assert.Equal([1, 1.1, 1.2, 1.2, 1.2], new[] { 1, 2, 3, 4, 10 }.Select(level => KeepIslandUpgrades.RangeScale(level, Rules.RangePercent, Rules.RangeMaxLevel)));
+        var stand = new Stand { Money = 8518 }; KeepIslandUpgrades upgrades = stand.Upgrades; int sid = stand.Unit(Stand.Gun), other = stand.Unit(Stand.Gun);
+        // 건설 가격 400과 HP 500에서 시작해 최고 레벨까지 아홉 번 올린다.
+        foreach ((int level, int price, int hp) in new[] { (2, 400, 600), (3, 480, 720), (4, 576, 864), (5, 691, 1036), (6, 829, 1244), (7, 995, 1492), (8, 1194, 1791), (9, 1433, 2149), (10, 1720, 2579) })
         {
             RawSquidHitPoints.Set(stand.Pool, sid, 10); float money = stand.Money; stand.Log.Clear();
-            Assert.Equal(new KeepIslandUpgradeState(level - 1, level, 400, KeepIslandUpgradeReason.Ready), upgrades.State(sid)); Assert.True(upgrades.Request(sid)); Assert.Equal(400, money - stand.Money);
+            Assert.Equal(new KeepIslandUpgradeState(level - 1, level, price, KeepIslandUpgradeReason.Ready), upgrades.State(sid)); Assert.True(upgrades.Request(sid)); Assert.Equal(price, money - stand.Money);
             Assert.Equal(["picture", "pop 10", "construct 4"], stand.Log); Assert.Equal(0x20, stand.Pool.Slot(sid)[40]); Assert.Equal(0, upgrades.Reach(sid)); Assert.Equal(1, upgrades.Reach(other));
             stand.Now += 3.9; upgrades.Frame(stand.Now); Assert.True(upgrades.Busy(sid)); Assert.False(upgrades.Request(sid)); Assert.Equal(10, stand.HitPoints(sid));
             stand.Now += 0.1; upgrades.Frame(stand.Now); Assert.Equal((level, hp, 0), (upgrades.Level(sid), stand.HitPoints(sid), stand.Pool.Slot(sid)[40])); Assert.Equal(["destroy", "display", "sound"], stand.Log[3..]);
         }
-        Assert.Equal(KeepIslandUpgradeReason.Max, upgrades.State(sid)!.Value.Reason); Assert.False(upgrades.Request(sid)); Assert.Equal((1, 1.0), (upgrades.Level(other), upgrades.Scale(other)));
+        Assert.Equal(KeepIslandUpgradeReason.Max, upgrades.State(sid)!.Value.Reason); Assert.False(upgrades.Request(sid)); Assert.Equal((1, 1.0, 1.0), (upgrades.Level(other), upgrades.Scale(other), upgrades.Range(other)));
         Assert.Equal(KeepIslandUpgradeReason.Money, upgrades.State(other)!.Value.Reason); Assert.False(upgrades.Request(other)); Assert.Equal(200, stand.Money);
-        int flyer = stand.Unit(Stand.Whirligig); stand.Nest = other; Assert.Equal(1, upgrades.Scale(flyer)); stand.Nest = sid; Assert.Equal(1.4, upgrades.Scale(flyer)); // 비행 유닛은 둥지의 레벨을 쓴다.
+        int flyer = stand.Unit(Stand.Whirligig); stand.Nest = other; Assert.Equal(1, upgrades.Scale(flyer)); stand.Nest = sid; Assert.Equal((5.16, 1.2), (Math.Round(upgrades.Scale(flyer), 3), upgrades.Range(flyer))); // 비행 유닛은 둥지의 레벨을 쓴다.
     }
 
     /// <summary>Arc Spire·적·짓는 중인 유닛은 대상이 아니고, 도중에 사라진 유닛의 기록과 그림은 남지 않는다.</summary>

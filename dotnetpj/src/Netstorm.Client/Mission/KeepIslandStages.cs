@@ -12,10 +12,13 @@ public readonly record struct KeepIslandCell(int X, int Y);
 
 /// <summary>유닛 업그레이드의 공통 규칙이다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
 /// <param name="MaxLevel">가장 높은 레벨이다. 건설 직후는 1이다.</param>
-/// <param name="Percent">레벨마다 원래 값에 더하는 비율(%)이다.</param>
+/// <param name="Percent">HP와 공격력이 레벨마다 복리로 느는 비율(%)이다.</param>
+/// <param name="CostPercent">가격이 레벨마다 복리로 느는 비율(%)이다. 2026-12-30 DN 2.511(DN-KYIS-12)에서 추가했다.</param>
+/// <param name="RangePercent">사정거리와 공급 범위에 레벨마다 더하는, 원래 값의 비율(%)이다. 2026-12-30 DN 2.511(DN-KYIS-12)에서 추가했다.</param>
+/// <param name="RangeMaxLevel">사정거리와 공급 범위가 이 레벨까지만 는다. 2026-12-30 DN 2.511(DN-KYIS-12)에서 추가했다.</param>
 /// <param name="Seconds">한 번에 걸리는 게임 초다.</param>
 /// <param name="Excluded">업그레이드할 수 없는 유닛의 이름이다.</param>
-public sealed record KeepIslandUpgradeRules(int MaxLevel, int Percent, double Seconds, IReadOnlyList<string> Excluded);
+public sealed record KeepIslandUpgradeRules(int MaxLevel, int Percent, int CostPercent, int RangePercent, int RangeMaxLevel, double Seconds, IReadOnlyList<string> Excluded);
 
 /// <summary>웨이브의 적이 나오는 속도다. 2026-12-30 DN 2.509(DN-KYIS-11)에서 추가했다.</summary>
 /// <param name="Pace">자료의 출현 시각에 곱하는 배율이다.</param>
@@ -161,7 +164,7 @@ public sealed class KeepIslandStages
                 [.. rules.GetProperty("difficultyHp").EnumerateArray().Select(item => item.GetDouble())],
                 rules.GetProperty("prices").EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetInt32(), StringComparer.OrdinalIgnoreCase),
                 [.. rules.GetProperty("forbidden").EnumerateArray().Select(item => item.GetString()!)],
-                new(upgrade.GetProperty("maxLevel").GetInt32(), upgrade.GetProperty("percent").GetInt32(), upgrade.GetProperty("seconds").GetDouble(),
+                new(upgrade.GetProperty("maxLevel").GetInt32(), upgrade.GetProperty("percent").GetInt32(), upgrade.GetProperty("costPercent").GetInt32(), upgrade.GetProperty("rangePercent").GetInt32(), upgrade.GetProperty("rangeMaxLevel").GetInt32(), upgrade.GetProperty("seconds").GetDouble(),
                     [.. upgrade.GetProperty("excluded").EnumerateArray().Select(item => item.GetString()!)]),
                 rules.GetProperty("hpPerWave").GetDouble(), Look(rules.GetProperty("bridgeLook")), rules.GetProperty("workshopLevels").EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetInt32(), StringComparer.OrdinalIgnoreCase),
                 new(spawn.GetProperty("pace").GetDouble(), spawn.GetProperty("minGap").GetDouble(), spawn.GetProperty("restEvery").GetInt32(), spawn.GetProperty("restSeconds").GetDouble())),
