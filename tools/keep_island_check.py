@@ -106,8 +106,8 @@ class Checker:
         if rules.get("prices", {}).get("thunderFence") != 800:
             self.problem("rules", "thunderFence 가격은 800이어야 합니다.")
         # 유닛 업그레이드의 최대 레벨, 증가율, 시간, 제외 유닛이다. (2026-12-29 CM-KYIS-07)
-        if rules.get("upgrade") != {"maxLevel": 3, "percent": 20, "seconds": 4, "excluded": ["thunderFence"]}:
-            self.problem("rules", f"upgrade 는 최대 레벨 3, 20%, 4초, thunderFence 제외여야 합니다: {rules.get('upgrade')!r}")
+        if rules.get("upgrade") != {"maxLevel": 10, "percent": 20, "costPercent": 20, "rangePercent": 10, "rangeMaxLevel": 3, "seconds": 4, "excluded": ["thunderFence"]}:
+            self.problem("rules", f"upgrade 는 최대 레벨 10, 힘·가격 20% 복리, 사거리 10%씩 3레벨까지, 4초, thunderFence 제외여야 합니다: {rules.get('upgrade')!r}")
         # 처음부터 레벨이 오른 채 놓이는 워크샾이다. (2026-12-29 CM-KYIS-08)
         if rules.get("workshopLevels") != {"sunFactory": 3}:
             self.problem("rules", f"workshopLevels 는 썬 워크샾 3레벨이어야 합니다: {rules.get('workshopLevels')!r}")

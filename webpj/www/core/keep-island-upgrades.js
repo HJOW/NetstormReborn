@@ -1,9 +1,9 @@
-// 21차 캠페인 "Twisted Tide" 의 유닛 업그레이드 규칙이다. 플레이어가 지은 공격 시설과 제네레이터를 레벨 3까지 올린다.
+// 21차 캠페인 "Twisted Tide" 의 유닛 업그레이드 규칙이다. 플레이어가 지은 공격 시설과 제네레이터를 레벨 10까지 올린다.
 // 사용: const upgrades = new KeepIslandUpgrades(o, data.rules.upgrade, { eligible(sid) }); upgrades.bind(); 프레임마다 upgrades.frame(게임 초); 삭제 전에 upgrades.removed(sid); 떠날 때 upgrades.dispose().
 //       메뉴는 state(sid) 로 문구와 선택 가능 여부를 정하고 request(sid) 로 시작한다. o 는 RawCampaignSession 의 장기 소유자이다.
-// 공격력·사정거리·에너지 범위는 원래 유닛 종류마다 한 값이다. 여기서는 읽는 본문의 선택 장치(scale)에 그 유닛의 배율만 알려 준다. 다른 미션에는 장치가 없어 원래 계산 그대로다.
+// 공격력·사정거리·에너지 범위는 원래 유닛 종류마다 한 값이다. 여기서는 읽는 본문의 선택 장치에 그 유닛의 힘 배율(HP·공격력, 레벨마다 복리)과 사거리 배율(사정거리·공급 범위, 3레벨까지만 더함)을 따로 알려 준다. 다른 미션에는 장치가 없어 원래 계산 그대로다.
 // 진행 중에는 원본의 마비 비트(extra 0x20)로 멈추고, 워크샾 업그레이드와 같은 예측 그림(추상 객체)과 건설 효과를 겹쳐 어두워졌다가 아래부터 밝아지게 한다. 이 모듈은 DOM 을 쓰지 않는다.
-// (2026-12-29 E3066: AGENTS.md 21차 유닛 업그레이드 추가)
+// (2026-12-29 E3066: AGENTS.md 21차 유닛 업그레이드 추가, 2026-12-30 E3076: 10레벨과 복리 가격으로 정책 변경)
 import { AiTargetKind, classifyAiTarget } from './ai-improved-strategy.js';
 import { setRawSquidHitPoints } from './raw-squid-word.js';
 
@@ -16,12 +16,14 @@ const FLYER = 0x100000;
 // 같은 자리의 그림이 본체 앞에 그려지게 하는 원본의 세로 오프셋이다.
 const PICTURE_OFFSET = Math.fround(0.0010000000474974513);
 
-// 유닛 한 기의 레벨 배율이다. 1레벨 1, 2레벨 1.2, 3레벨 1.4 처럼 원래 값의 정해진 비율을 레벨마다 더한다.
-export function keepIslandLevelScale(level, percent) { return (100 + (level - 1) * percent) / 100; }
+// 레벨마다 percent % 씩 복리로 커지는 배율이다. 1레벨 1, 2레벨 1.2, 3레벨 1.44 … 10레벨 약 5.16 이다. HP·공격력과 가격에 쓴다. 네 판본의 값이 같도록 거듭제곱 함수 대신 차례로 곱한다. (2026-12-30 E3076)
+export function keepIslandPowerScale(level, percent) { let scale = 1; for (let step = 1; step < level; step += 1) scale *= (100 + percent) / 100; return scale; }
+// 원래 값의 percent % 를 레벨마다 더하되 maxLevel 까지만 커지는 배율이다. 10 %, 3레벨이면 1, 1.1, 1.2 뒤로 계속 1.2 이다. 사정거리와 공급 범위에 쓴다. (2026-12-30 E3076)
+export function keepIslandRangeScale(level, percent, maxLevel) { return (100 + (Math.min(level, maxLevel) - 1) * percent) / 100; }
 
 // 스테이지 하나의 업그레이드 상태이다.
 export class KeepIslandUpgrades {
-    // 세션 소유자, 자료의 규칙({ maxLevel, percent, seconds, excluded }), 월드의 판정, 레벨(SID → 2 이상), 진행 중(SID → { until, picture }), 제외 TYPE 이다.
+    // 세션 소유자, 자료의 규칙({ maxLevel, percent, costPercent, rangePercent, rangeMaxLevel, seconds, excluded }), 월드의 판정, 레벨(SID → 2 이상), 진행 중(SID → { until, picture }), 제외 TYPE 이다.
     #owner; #rules; #hooks; #levels = new Map(); #running = new Map(); #excluded; #bound = false;
 
     constructor(owner, rules, hooks) {
@@ -31,11 +33,12 @@ export class KeepIslandUpgrades {
 
     // 값을 읽는 본문들에 배율 장치를 연결한다.
     bind() {
-        const o = this.#owner, scale = (sid) => this.scale(sid); this.#bound = true;
-        o.hp.bindHitPointScale(scale); o.state.gunTargetState.scale = scale; o.state.missileState.scale = scale; o.gunHit.scale = scale; o.projectileGeometry.scale = scale; o.unitScale = scale;
-        o.energyState.reach = (sid) => (this.#running.has(sid) ? 0 : this.scale(sid)); // 진행 중인 제네레이터는 공급하지 않는다.
+        const o = this.#owner, power = (sid) => this.scale(sid), range = (sid) => this.rangeScale(sid); this.#bound = true;
+        o.hp.bindHitPointScale(power); o.gunHit.scale = power; o.state.missileState.damageScale = power; o.unitScale = power;
+        o.state.gunTargetState.scale = range; o.state.missileState.scale = range; o.projectileGeometry.scale = range; o.unitRange = range;
+        o.energyState.reach = (sid) => (this.#running.has(sid) ? 0 : this.rangeScale(sid)); // 진행 중인 제네레이터는 공급하지 않는다.
         // 아처와 캐논을 찾는 검색 반경은 종류별 최대 사거리로 미리 정해져 있어, 가장 높은 레벨까지 닿게 넓힌다.
-        const blocker = o.state.gunBlockerState, top = keepIslandLevelScale(this.#rules.maxLevel, this.#rules.percent);
+        const blocker = o.state.gunBlockerState, top = this.#range(this.#rules.maxLevel);
         this.#radius = [blocker.archerRange, blocker.cannonRange]; blocker.archerRange = Math.fround(blocker.archerRange * top); blocker.cannonRange = Math.fround(blocker.cannonRange * top);
     }
     #radius = null; // bind 가 넓히기 전의 두 검색 반경이다.
@@ -43,7 +46,7 @@ export class KeepIslandUpgrades {
     // 장치를 모두 풀고 진행 중인 그림을 지운다. 여러 번 불러도 된다.
     dispose() {
         if (!this.#bound) return; this.#bound = false;
-        const o = this.#owner; o.hp?.bindHitPointScale(null); o.unitScale = null;
+        const o = this.#owner; o.hp?.bindHitPointScale(null); o.unitScale = null; o.unitRange = null; if (o.state?.missileState) o.state.missileState.damageScale = null;
         for (const target of [o.state?.gunTargetState, o.state?.missileState, o.gunHit, o.projectileGeometry]) if (target) target.scale = null;
         if (o.energyState) o.energyState.reach = null;
         if (o.state?.gunBlockerState && this.#radius) [o.state.gunBlockerState.archerRange, o.state.gunBlockerState.cannonRange] = this.#radius;
@@ -54,13 +57,19 @@ export class KeepIslandUpgrades {
     level(sid) { return this.#levels.get(sid) ?? 1; }
     // 이 유닛이 업그레이드 중인지이다.
     busy(sid) { return this.#running.has(sid); }
-    // 이 유닛에 곱할 배율이다. 비행 유닛은 자기를 내보낸 시설의 배율을 쓴다.
-    scale(sid) {
+    // 이 유닛의 최대 HP 와 공격력에 곱할 배율이다.
+    scale(sid) { return keepIslandPowerScale(this.#effective(sid), this.#rules.percent); }
+    // 이 유닛의 사정거리와 공급 범위에 곱할 배율이다. (2026-12-30 E3076: 힘 배율에서 분리)
+    rangeScale(sid) { return this.#range(this.#effective(sid)); }
+    // 정해진 레벨의 사거리 배율이다.
+    #range(level) { return keepIslandRangeScale(level, this.#rules.rangePercent, this.#rules.rangeMaxLevel); }
+    // 배율에 쓰는 레벨이다. 비행 유닛은 자기를 내보낸 시설의 레벨을 쓴다.
+    #effective(sid) {
         if (!this.#levels.size || !(sid > 0)) return 1;
-        const own = this.#levels.get(sid); if (own) return keepIslandLevelScale(own, this.#rules.percent);
+        const own = this.#levels.get(sid); if (own) return own;
         const o = this.#owner, raw = o.core.pool.slot(sid);
         if (raw[OWNER_AT] !== PLAYER || !(o.core.types[raw[TYPE_AT]]?.flags2 & FLYER) || (raw[STATE_AT] & 3) || !o.flyer) return 1;
-        const home = this.#levels.get(o.flyer.home(sid)); return home ? keepIslandLevelScale(home, this.#rules.percent) : 1;
+        return this.#levels.get(o.flyer.home(sid)) ?? 1;
     }
 
     // 메뉴에 보일 상태이다: 대상이 아니면 null, 아니면 { level, next, cost, reason } 이며 reason 은 'ready'(고를 수 있음)·'max'·'busy'·'money' 이다.
@@ -69,7 +78,8 @@ export class KeepIslandUpgrades {
         const raw = o.core.pool.slot(sid), type = raw[TYPE_AT], record = o.core.types[type];
         if (raw[OWNER_AT] !== PLAYER || (raw[STATE_AT] & OFF_MAP) || (raw[EXTRA_AT] & (ABSTRACT | PICTURE)) || this.#excluded.has(type) || !this.#hooks.eligible(sid)) return null;
         const kind = classifyAiTarget(record.flags2, record.group); if (kind !== AiTargetKind.Gun && kind !== AiTargetKind.Supply) return null;
-        const cost = o.hp.typeCostUnits(type), level = this.level(sid); if (!(cost > 0)) return null;
+        // 첫 업그레이드는 건설 가격이고 그다음부터 레벨마다 복리로 비싸진다. 소수는 반올림한다. (2026-12-30 E3076)
+        const level = this.level(sid), cost = Math.floor(o.hp.typeCostUnits(type) * keepIslandPowerScale(level, this.#rules.costPercent) + 0.5); if (!(cost > 0)) return null;
         const reason = level >= this.#rules.maxLevel ? 'max' : this.busy(sid) ? 'busy' : this.#money() < cost ? 'money' : 'ready';
         return { level, next: Math.min(level + 1, this.#rules.maxLevel), cost, reason };
     }

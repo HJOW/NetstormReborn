@@ -71,6 +71,18 @@ try {
         assert.equal(upper.holding, true); assert.ok(lower.candidates.length > 0); assert.ok(rows.every((row) => row.cellY >= report.start.limit / 11));
         await agent('netstorm_input', { type: 'pointer', action: 'click', x: lower.candidates[0].x, y: lower.candidates[0].y }); await step(page, 40); report.mcp.placed = await bridges() - before; assert.ok(report.mcp.placed > 0); await shot(page, 'mcp-bridge');
     }
+    // 아처 하나를 최고 레벨까지 올리고 단계별 가격과 마지막 배율을 본다. 건설 과정은 이 확인의 대상이 아니다. (2026-12-30 E3076)
+    report.upgrade = await page.evaluate(async () => {
+        const app = window.netstorm, session = app._campaignWorld.session(), upgrades = session.keepIsland().upgrades, before = session.sp(1), prices = []; let base = 0;
+        const sid = session.runScriptBody((owner) => { const made = owner.world.create(app._gameAssets.typeTable.find('sunArcher'), 0); owner.ownership.setOwner(made, 1); owner.world.pop(made, 60, 200, 0); owner.hp.addSp(1, 20000); base = owner.hp.maxHitPoints(made); return made; });
+        // 한 단계는 4초(160프레임)다. 올릴 수 없는 상태가 되면 멈춘다.
+        while (upgrades.state(sid).reason === 'ready') { prices.push(upgrades.state(sid).cost); upgrades.request(sid); await app.stepFixedFrames(170); }
+        return session.runScriptBody((owner) => {
+            const result = { prices, level: upgrades.level(sid), reason: upgrades.state(sid).reason, ratio: Math.round(owner.hp.maxHitPoints(sid) / base * 100) / 100, range: upgrades.rangeScale(sid) };
+            owner.world.destroy(sid, 0); owner.hp.addSp(1, Math.fround(before - session.sp(1))); return result;
+        });
+    });
+    assert.deepEqual(report.upgrade, { prices: [200, 240, 288, 346, 415, 498, 597, 717, 860], level: 10, reason: 'max', ratio: 5.16, range: 1.2 });
     // 첫 웨이브의 적이 보이는 곳까지 나왔을 때의 모습을 향상된 에셋으로 남긴다.
     await page.evaluate(() => window.netstorm._openTell('Patch1101.KeepIslandNextWave')); 
     // 선두가 하얀 다리의 보이는 부분을 12칸 넘게 걸을 때까지 진행한다.

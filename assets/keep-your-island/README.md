@@ -24,7 +24,7 @@ python tools/keep_island_check.py
 
 ## `stages.json`
 
-- **`rules`**: 시작 자금, 처치 수입 비율(%), 웨이브마다 더하는 적 HP(`hpPerWave`: 첫 웨이브 기준 %), 적이 나오는 속도(`spawn`: `waves`의 시각에 곱하는 배율 `pace`, 같은 갈래에서 띄우는 최소 초 `minGap`, `restEvery`마리마다 더 쉬는 `restSeconds`초), 카운트다운(초), 난이도별 적 HP 배율(아주 쉬움부터 아주 어려움까지), 가격 변경, 생산 금지 유닛, 주문 허용 여부, 유닛 업그레이드(`upgrade`: 최대 레벨, 레벨마다 더하는 비율(%), 걸리는 초, 할 수 없는 유닛), 처음부터 올려 두는 워크샾 레벨(`workshopLevels`: 화면에 나오는 레벨), 적이 지나는 최상위 다리의 색(`bridgeLook`: 적의 겉모습과 같은 형식이며 크기와 흔들림은 쓰지 않는다).
+- **`rules`**: 시작 자금, 처치 수입 비율(%), 웨이브마다 더하는 적 HP(`hpPerWave`: 첫 웨이브 기준 %), 적이 나오는 속도(`spawn`: `waves`의 시각에 곱하는 배율 `pace`, 같은 갈래에서 띄우는 최소 초 `minGap`, `restEvery`마리마다 더 쉬는 `restSeconds`초), 카운트다운(초), 난이도별 적 HP 배율(아주 쉬움부터 아주 어려움까지), 가격 변경, 생산 금지 유닛, 주문 허용 여부, 유닛 업그레이드(`upgrade`: 최대 레벨 `maxLevel`, HP·공격력이 레벨마다 복리로 느는 비율 `percent`, 가격이 복리로 느는 비율 `costPercent`, 사정거리·공급 범위에 더하는 비율 `rangePercent`와 그 증가가 멈추는 레벨 `rangeMaxLevel`, 걸리는 초 `seconds`, 할 수 없는 유닛 `excluded`), 처음부터 올려 두는 워크샾 레벨(`workshopLevels`: 화면에 나오는 레벨), 적이 지나는 최상위 다리의 색(`bridgeLook`: 적의 겉모습과 같은 형식이며 크기와 흔들림은 쓰지 않는다).
 - **`units`**: 적 유닛의 HP, 초당 이동 칸 수, 신전 피해, 가치. `kind`는 `ground`(경로를 따라감)나 `air`(신전으로 곧장 날아감)다. `attack`은 나중에 넣을 공격 기능의 자리이며 지금은 항상 `null`이다.
 - **`tiers`**: 강화 단계. 앞의 네 값은 `units` 값에 곱한다. `look`은 화면에서 유닛을 일그러뜨리는 값이다. `tint`(색), `mix`(색을 섞는 비율), `scale`(크기), `stretch`(세로 늘임), `wobble`(좌우 흔들림, 화소).
 - **`stages`**

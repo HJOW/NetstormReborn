@@ -62,7 +62,7 @@ class KeepIslandCheckTest(unittest.TestCase):
 
     def test_upgrade(self):
         """업그레이드 값이 계약과 다르거나 한 언어의 문구가 빠지면 알린다. (2026-12-29 CM-KYIS-07)"""
-        self.assertIn("upgrade 는 최대 레벨 3", self.edited(lambda data: data["rules"]["upgrade"].__setitem__("seconds", 5)))
+        self.assertIn("upgrade 는 최대 레벨 10", self.edited(lambda data: data["rules"]["upgrade"].__setitem__("seconds", 5)))
         path = self.root / "french" / "KeepIsland.french"
         path.write_bytes(path.read_bytes().replace(b"textNextWave", b"textNextWavf"))
         self.assertIn("french/KeepIsland.french", "\n".join(Checker(self.root).run().problems))

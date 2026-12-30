@@ -11,7 +11,7 @@
     "prices": {"thunderFence": 800},
     "forbidden": ["rainFence", "rainWalker", "sunAviary", "sunBlocker", "windBlocker", "thunderBlocker", "rainBlocker", "sunFence"],
     "allowSpells": false,
-    "upgrade": {"maxLevel": 3, "percent": 20, "seconds": 4, "excluded": ["thunderFence"]},
+    "upgrade": {"maxLevel": 10, "percent": 20, "costPercent": 20, "rangePercent": 10, "rangeMaxLevel": 3, "seconds": 4, "excluded": ["thunderFence"]},
     "workshopLevels": {"sunFactory": 3},
     "bridgeLook": {"tint": [92, 8, 20], "mix": 0.86, "scale": 1, "stretch": 1, "wobble": 0}
   },

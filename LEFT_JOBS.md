@@ -540,7 +540,7 @@ LAN 전투에서 사제를 바치거나 풀어 줄 때 종료되거나 보상이
 
 <a id="keep-your-island-upgrade-2"></a>
 
-### 0.31 21차 유닛 업그레이드 정책 변경(2026-12-30 AGENTS 변경) — 미착수
+### 0.31 21차 유닛 업그레이드 정책 변경(2026-12-30 AGENTS 변경) — webpj·elecpj 완료, dotnetpj·cpppj 남음
 
 AGENTS.md `69e76d135`에서 바뀌었다. **순서는 사용자가 정했다: webpj·elecpj를 먼저 하고, 그다음 dotnetpj와 cpppj에 반영한다.** 규칙은 [공통 계약 3.1절](docs/keep-your-island-sacred-contract-20261229.md)에 적는다.
 
@@ -553,8 +553,8 @@ AGENTS.md `69e76d135`에서 바뀌었다. **순서는 사용자가 정했다: we
 
 대상, 4초, HP 회복, Arc Spire 제외는 그대로다.
 
-- [ ] **CM-KYIS-UP2 공통 자료와 계약.** `stages.json`의 업그레이드 규칙, 검사기, 계약을 고친다. 제네레이터 공급 범위와 반올림처럼 원문에 없는 값도 정해 적는다. 완료 기준: 검사기가 새 값을 확인한다.
-- [ ] **WB-KYIS-13·EL-KYIS-04 webpj·elecpj.** 선행: CM-KYIS-UP2.
+- [x] **CM-KYIS-UP2 공통 자료와 계약.** [E3076](docs/keep-island-upgrade-e3076-dn2511-20261230.md) 완료. `stages.json`의 업그레이드 규칙, 검사기, 계약을 고친다. 제네레이터 공급 범위와 반올림처럼 원문에 없는 값도 정해 적는다. 완료 기준: 검사기가 새 값을 확인한다.
+- [x] **WB-KYIS-13·EL-KYIS-04 webpj·elecpj.** [E3076](docs/keep-island-upgrade-e3076-dn2511-20261230.md) 완료. 선행: CM-KYIS-UP2.
 - [ ] **DN-KYIS-12 dotnetpj.** 선행: WB-KYIS-13.
 - [ ] **CP-KYIS-6 cpppj.** 선행: DN-KYIS-12. 완료 기준(세 항목 공통): 10레벨까지의 가격·HP·피해·사거리가 계약과 같고, 메뉴 제목이 X까지 나오며, 다른 미션의 값은 그대로다.
 

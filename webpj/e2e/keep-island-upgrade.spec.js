@@ -1,8 +1,8 @@
-// 21차 캠페인의 유닛 업그레이드를 실제 Chromium 에서 확인한다: 오른쪽 클릭 메뉴, 4초 동안의 어두워짐 효과, 전후 그림, 레벨 3 과 돈 부족일 때의 행. (2026-12-29 E3066)
+// 21차 캠페인의 유닛 업그레이드를 실제 Chromium 에서 확인한다: 오른쪽 클릭 메뉴, 4초 동안의 어두워짐 효과, 전후 그림, 최고 레벨과 돈 부족일 때의 행. (2026-12-29 E3066, 2026-12-30 E3076: 10레벨)
 const { test, expect } = require('@playwright/test');
 const { passTitleScreens } = require('./start-screens');
 
-test('Twisted Tide: 아처와 제네레이터를 메뉴에서 레벨 3까지 업그레이드한다', async ({ page }) => {
+test('Twisted Tide: 아처와 제네레이터를 메뉴에서 업그레이드하고 레벨 10에서 멈춘다', async ({ page }) => {
   test.setTimeout(300000);
   const errors = []; page.on('pageerror', (error) => errors.push(error.message)); page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
   await page.addInitScript(() => localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } })));
@@ -18,7 +18,7 @@ test('Twisted Tide: 아처와 제네레이터를 메뉴에서 레벨 3까지 업
   // 섬 위의 빈 자리에 아처와 제네레이터를 놓고 돈을 맞춘다. 건설 과정은 이 검사의 대상이 아니다.
   const units = await page.evaluate(() => {
     const app = window.netstorm, session = app._campaignWorld.session(), types = app._gameAssets.typeTable;
-    return session.runScriptBody((owner) => { owner.hp.addSp(1, 5000); return [['sunArcher', 131, 172], ['windBattery', 128, 200]].map(([name, x, y]) => { const sid = owner.world.create(types.find(name), 0); owner.ownership.setOwner(sid, 1); owner.world.pop(sid, x, y, 0); return { name, sid }; }); });
+    return session.runScriptBody((owner) => { owner.hp.addSp(1, 30000); return [['sunArcher', 131, 172], ['windBattery', 128, 200]].map(([name, x, y]) => { const sid = owner.world.create(types.find(name), 0); owner.ownership.setOwner(sid, 1); owner.world.pop(sid, x, y, 0); return { name, sid }; }); });
   });
   await page.evaluate(() => window.netstorm._campaignWorld.centerCamera(136, 186)); await step(60);
   await page.evaluate(async () => { const { GameAgentHost } = await import('./platform/game-agent-host.js'); window.agent = new GameAgentHost(window.netstorm); });
@@ -35,6 +35,9 @@ test('Twisted Tide: 아처와 제네레이터를 메뉴에서 레벨 3까지 업
       await press([unit.x, unit.y], 'right'); expect((await state()).menus.at(-1).items.filter((item) => /^Upgrad/u.test(item.label))).toEqual([]); await page.keyboard.press('Escape'); await press([500, 90]); await step(60);
       expect(await page.evaluate((id) => window.netstorm._campaignWorld.session().keepIsland().upgrades.level(id), sid)).toBe(level);
     }
+    // 4레벨부터는 같은 요청을 바로 넣어 최고 레벨까지 올린다.
+    for (let level = 4; level <= 10; level += 1) { expect(await page.evaluate((id) => window.netstorm._campaignWorld.session().keepIsland().upgrades.request(id), sid)).toBe(true); await step(164); }
+    expect(await page.evaluate((id) => window.netstorm._campaignWorld.session().keepIsland().upgrades.level(id), sid)).toBe(10);
     await page.mouse.move(500, 90); await step(4); await page.screenshot({ path: test.info().outputPath(`${name}-after.png`), clip });
     await press([unit.x, unit.y], 'right'); await page.screenshot({ path: test.info().outputPath(`${name}-max.png`) }); const last = (await state()).menus.at(-1); expect(last.items.length).toBeGreaterThan(1); expect(last.items.filter((item) => /^Upgrad/u.test(item.label))).toEqual([]); await press([500, 90]);
   }
