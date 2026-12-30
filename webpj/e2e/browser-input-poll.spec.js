@@ -21,13 +21,26 @@ test('브라우저 포인터 재진입 보정', async ({ page }) => {
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   await page.evaluate(() => window.netstorm._prepareClientPointer(0));
   await page.mouse.down();
-  await canvas.dispatchEvent('pointerleave', { buttons: 1 });
+  // 게임은 주 포인터의 사건만 받는다(2026-12-11 E1910). 만들어 보내는 사건의 isPrimary 기본값은 false 이므로 적어 준다. (2026-12-30 WB04-E3075)
+  await canvas.dispatchEvent('pointerleave', { buttons: 1, isPrimary: true });
   await page.evaluate(() => window.netstorm._prepareClientPointer(0));
   await page.mouse.up();
   const result = await page.evaluate(() => {
     const app = window.netstorm; app._prepareClientPointer(0); return [app._clientInputQueue.pop(false).code, app._clientInputQueue.empty];
   });
   expect(result).toEqual([0x80010000, true]);
+});
+
+// 만든 사건 없이 실제 마우스로 누른 채 Canvas 밖으로 나가 떼고 돌아오면, 놓친 뗌이 재진입 때 한 번만 예약된다. (2026-12-30 WB04-E3075)
+test('실제 마우스로 밖에서 뗀 버튼의 재진입 보정', async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 720 }); await page.goto('/?aspect=4:3'); await page.waitForFunction(() => window.netstorm?.state === 'clickToStart');
+  const bounds = await page.locator('canvas').boundingBox(); expect(bounds.x).toBeGreaterThan(100); // 왼쪽 여백이 Canvas 밖이다.
+  // 포인터 경계를 한 번 처리하고 그때까지 예약된 사건 코드를 모두 꺼낸다.
+  const step = () => page.evaluate(() => { const app = window.netstorm, codes = []; app._prepareClientPointer(0); while (!app._clientInputQueue.empty) codes.push(app._clientInputQueue.pop(false).code); return [app._input.pointer.inside, codes]; });
+  await page.mouse.move(bounds.x + 300, 300); expect(await step()).toEqual([true, []]);
+  await page.mouse.down(); await page.mouse.move(bounds.x - 60, 300); expect(await step()).toEqual([false, []]);
+  await page.mouse.up(); expect(await step()).toEqual([false, []]);
+  await page.mouse.move(bounds.x + 300, 300); expect(await step()).toEqual([true, [0x80010000]]); expect(await step()).toEqual([true, []]);
 });
 
 // 원본 입력을 활성화했을 때 실제 Canvas 버튼 사건이 앱 큐에 들어간다.
