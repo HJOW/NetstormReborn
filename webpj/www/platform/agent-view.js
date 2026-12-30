@@ -13,6 +13,7 @@ import { isPatchTemple } from '../core/raw-temple-draw.js';
 import { isThunderCannonCapture, thunderCannonCaptureMainFrame } from '../core/raw-thunder-cannon-capture.js';
 import { sendMoneyScriptCode } from '../core/send-money-input.js';
 import { HelpWindow } from '../ui/help-window.js';
+import { MainMenuKnowledge } from '../ui/main-menu-knowledge.js'; // 메인 메뉴의 지식 창이다. (2026-12-30 WB04-E3072)
 import { InventoryItemNode } from '../ui/inventory-gump.js';
 import { ImageGumpNode } from '../ui/image-gump.js';
 import { MenuGumpNode } from '../ui/menu-gump.js';
@@ -82,8 +83,9 @@ function listItems(app, list, output, clip = null) {
     });
 }
 // 원본식 메뉴 노드(객체 메뉴·메뉴막대·지식 카드)의 줄을 순서대로 넣는다.
-function menuItems(app, token, output) {
-    const root = app._clientGump, menu = root.node(token), position = root.collection().position(token);
+// root 를 주면 그 트리에서 읽는다(메인 메뉴의 지식 창은 자기 트리를 쓴다, 2026-12-30 WB04-E3072).
+function menuItems(app, token, output, root = app._clientGump) {
+    const menu = root.node(token), position = root.collection().position(token);
     // 실제 항목 수만큼 읽는다.
     for (let index = 0; index < menu.itemCount && index < menu.items.length; index += 1) {
         const item = menu.items[index], label = item.styled ? styledTextBytes(item, 'styled').map((codes) => decodeText(app, codes)).join('') : decodeText(app, item.label); if (!label) continue;
@@ -142,9 +144,18 @@ function gumpWindow(app, root, token, active) {
     return { id: node.serial >>> 0, kind: save ? 'saveName' : 'window', modal: true, title: text.split('\n')[0], text, buttons, inputs };
 }
 
+// 지식 화면을 닫는 단추 하나만 가진 창으로 만든다. 카드 내용은 메뉴 목록에 있다.
+// 카드 밖을 누르면 닫힌다. 화면 끝은 틀이라 안쪽에서 카드와 겹치지 않는 첫 높이를 고른다. Esc 는 미션에서 위쪽 메뉴를 함께 열어 정지가 남으므로 쓰지 않는다.
+function knowledgeWindow(app, root, cards, id) {
+    const x = app._layout.logicalWidth - 120; let y = app._layout.logicalHeight - 120;
+    for (let at = y; at > 48; at -= 16) if (!cards.some((token) => { const r = root.collection().bounds(token); return x >= r.left && x < r.right && at >= r.top && at < r.bottom; })) { y = at; break; }
+    return { id, kind: 'knowledge', modal: false, title: '', text: '', buttons: [{ index: 0, kind: 'outside', label: '', key: 'close', enabled: true, x, y }], inputs: [] };
+}
+
 // 떠 있는 창을 맨 위부터 읽는다. 지식 화면은 닫는 단추 하나만 가진 창으로 넣는다.
 function describeWindows(app) {
     const root = app._clientGump, dialog = app._mainMenu?.dialog ?? null, windows = [];
+    if (dialog instanceof MainMenuKnowledge && !dialog.closed) return [knowledgeWindow(app, dialog.root(), dialog.tokens(), windowId(dialog))]; // 뒤의 메뉴는 가려져 있어 이 창만 알린다.
     if (root) {
         const life = root.lifetimeState();
         // 입력을 막는 트리 창을 위에서부터 모은다.
@@ -157,10 +168,8 @@ function describeWindows(app) {
     }
     const knowledge = app._campaignProduction?.ui?.knowledge?.();
     if (!windows.length && knowledge?.isOpen()) {
-        const cards = knowledge.tokens().filter((token) => shown(root.node(token))), x = app._layout.logicalWidth - 120; let y = app._layout.logicalHeight - 120;
-        // 카드 밖을 누르면 닫힌다. 화면 끝은 틀이라 안쪽에서 카드와 겹치지 않는 첫 높이를 고른다. Esc 는 위쪽 메뉴를 함께 열어 정지가 남으므로 쓰지 않는다.
-        for (let at = y; at > 48; at -= 16) if (!cards.some((token) => { const r = root.collection().bounds(token); return x >= r.left && x < r.right && at >= r.top && at < r.bottom; })) { y = at; break; }
-        windows.push({ id: root.node(cards[0]).serial >>> 0, kind: 'knowledge', modal: false, title: '', text: '', buttons: [{ index: 0, kind: 'outside', label: '', key: 'close', enabled: true, x, y }], inputs: [] });
+        const cards = knowledge.tokens().filter((token) => shown(root.node(token)));
+        windows.push(knowledgeWindow(app, root, cards, root.node(cards[0]).serial >>> 0));
     }
     return windows;
 }
@@ -201,6 +210,8 @@ function describeMenus(app, mainMenu) {
             const items = []; menuItems(app, token, items); menus.push({ object: node.object >>> 0, items });
         }
     }
+    // 메인 메뉴의 지식 창은 자기 트리에 카드를 둔다. (2026-12-30 WB04-E3072)
+    if (menu?.dialog instanceof MainMenuKnowledge) for (const token of menu.dialog.tokens()) { const items = []; menuItems(app, token, items, menu.dialog.root()); menus.push({ object: 0, items }); }
     // 메인 메뉴 위에 펼친 도움말·옵션 메뉴의 단계들이다.
     for (const level of menu?.popup?.levels ?? []) { const items = []; listItems(app, level.list, items); menus.push({ object: 0, items }); }
     if (mainMenu && menu?.buttons.length) menus.push({ object: 0, items: menu.buttons.map((button, index) => withPoint({ index, kind: 'button', label: button.text, key: button.label, enabled: !menu.popup }, button.bounds())) }); // key 는 언어와 무관한 영어 이름이다.

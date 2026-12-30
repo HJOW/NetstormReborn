@@ -11,6 +11,7 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {enterMainMenu} from '../../tools/testing/enter-main-menu.mjs';
 import {readNativeTestWindow} from './native-test-window.mjs';
+import {checkMainMenuKnowledge} from './main-menu-knowledge-check.mjs'; // LAN 선택 화면에서 돌아온 메인 메뉴의 지식 창도 본다. (2026-12-30 E3072)
 
 // elecpj 루트와 같은 자리의 도구·저장 장치를 빌리며 renderer 의 Node 권한은 켜지 않는다.
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),require=createRequire(import.meta.url),{chromium}=createRequire(path.join(root,'../webpj/package.json'))('playwright'),{OptionsFileStore}=require('../main/options-file-store.js');
@@ -93,7 +94,7 @@ try{
         assert.equal(await optionsOpen(page),false,'선택 창 정리');assert.equal(cycle.afterCancel.guide,false);
         // 복귀한 메인 버튼·입력이 실제로 동작하는지 Campaign → Back, Options → ESC 로 확인한다.
         await click(page,campaign);await page.waitForFunction(()=>Boolean(window.netstorm._mainMenu.dialog));await click(page,back);await page.waitForFunction(()=>!window.netstorm._mainMenu.dialog);cycle.campaign=true;
-        await click(page,options);await page.waitForFunction(()=>Boolean(window.netstorm._mainMenu.popup?.isOpen));await page.keyboard.press('Escape');await page.waitForFunction(()=>!window.netstorm._mainMenu.popup?.isOpen);cycle.options=true;
+        await click(page,options);await page.waitForFunction(()=>Boolean(window.netstorm._mainMenu.popup?.isOpen));await page.keyboard.press('Escape');await page.waitForFunction(()=>!window.netstorm._mainMenu.popup?.isOpen);cycle.options=true;if(index===1)cycle.knowledge=await checkMainMenuKnowledge(page,path.join(directory,'knowledge.png'));
     }
 
     // Connect → LAN 선택의 Host → 대기실 Cancel(대기실 반납) → 선택 화면 Cancel 순서로 연결 뒤 취소 경로를 확인한다.
@@ -108,7 +109,7 @@ try{
     await click(page,await label(page,'Cancel'));await page.waitForFunction(()=>!window.netstorm._mainMenu.dialog);
     report.lobbyCancel={optionsOpen:await optionsOpen(page),state:await mainMenuState(page)};
     if(report.lobbyCancel.optionsOpen)await option(page,'cancel');
-    await waitMainMenu(page,'대기실 취소 뒤');report.afterLobby=await mainMenuState(page);await page.screenshot({path:path.join(directory,'after-lobby-menu.png')});
+    await waitMainMenu(page,'대기실 취소 뒤');report.afterLobby=await mainMenuState(page);await page.screenshot({path:path.join(directory,'after-lobby-menu.png')});report.knowledgeAfterLobby=await checkMainMenuKnowledge(page);
     await click(page,campaign);await page.waitForFunction(()=>Boolean(window.netstorm._mainMenu.dialog));await click(page,back);await page.waitForFunction(()=>!window.netstorm._mainMenu.dialog);
     // 프로필·설정은 취소 복귀 때 초기화하지 않는다.
     report.preserved=await page.evaluate(()=>({fort:window.netstorm._gameData.get('lastMultiplayerFort'),server:window.netstorm._gameData.get('lanServerAddress')}));assert.equal(report.preserved.fort,'CancelCheck');assert.equal(report.preserved.server,'127.0.0.1');

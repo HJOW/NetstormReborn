@@ -273,10 +273,11 @@ test('Tell 창 공장: BLANK·지역 인자·param 수명·이전 이름·인라
 // `{@미션.키}` 조회: tell 스크립트의 팁 문구를 읽는다. 없는 번호는 기본 문구가 된다. (2026-10-30 WB03-J)
 test('팁 문구 조회: {@tell.tipN} 이 tell 스크립트의 키를 읽는다', () => {
     const data = newData();
-    assert.match(data.substitute('{@tell.tip3}'), /^If at first you don't succeed/);
-    assert.match(data.substitute('{@tell.tip1}'), /^You can use ~i?F2|F2/);
+    // 지원 팁을 지워 번호가 하나씩 당겨졌다(E3072): F2 가 0, 오른쪽 클릭이 1, 연습 팁이 2 다.
+    assert.match(data.substitute('{@tell.tip2}'), /^If at first you don't succeed/);
+    assert.match(data.substitute('{@tell.tip0}'), /^You can use ~i?F2|F2/);
     assert.equal(data.substitute("{@tell.tip999|You're out of Tips!}"), "You're out of Tips!");
-    data.set('tipNumber', 2);
+    data.set('tipNumber', 1);
     assert.match(data.substitute('{@tell.tip{tipNumber}}'), /right-click/);
 });
 
@@ -289,7 +290,7 @@ test('Tips 창: 번호별 문구와 Prior Tip 단추 조건', () => {
     assert.equal(data.get('tipNumber'), '0');
     assert.deepEqual(labels(data), [['Next Tip', 'TellTip', '2'], ['No More Tips', 'Config', 'tellTips=0'], ['OK', 'TellTip', '3']]);
     assert.match(createTellWindow({ gameData: data, resources, name: 'Tips', screen: SCREEN }).window.content.styleText, /Did You Know\?/);
-    data.set('tipNumber', 3);
+    data.set('tipNumber', 2);
     assert.deepEqual(labels(data).map((button) => button[0]), ['Prior Tip', 'Next Tip', 'No More Tips', 'OK']);
     assert.match(createTellWindow({ gameData: data, resources, name: 'Tips', screen: SCREEN }).window.content.styleText, /If at first you don't succeed/);
     data.set('tipNumber', 4000);

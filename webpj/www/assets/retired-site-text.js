@@ -11,8 +11,8 @@ const WRAPPED_URL = 'https://github.com/<br>HJOW/NetstormReborn';
 
 // 바꿀 대상 파일(도움말·안내·미션 도움말)의 정규화 경로다. 1번 묶음이 언어(확장자)다.
 const TARGET_PATH = /^d\/(?:help|tell|guide[a-z0-9]*)\.([a-z]+)$/i;
-// 옛 사이트를 말하는 팁 한 줄이다. 2번 묶음이 본문이다.
-const TIP = /^(tip[0-9]+=")([^\r\n]*netstormhq[^\r\n]*)("[ \t]*)(?=\r?$)/gim;
+// 줄바꿈을 뗀 팁 한 줄 전체다. 1번은 열쇠 글자, 2번은 번호, 3번은 본문이다. (2026-12-30 E3072)
+const TIP_LINE = /^(tip)([0-9]{1,4})="(.*)"[ \t]*$/i;
 // 패치 제작자 사이트 목록 한 줄과 바로 뒤의 줄바꿈 태그다.
 const PATCH_SITE_ITEM = /^[ \t]*<a href="http:\/\/te\.netstormhq\.com[^"]*">[^\r\n]*<\/a>[ \t]*\r?\n(?:<br>[ \t]*\r?\n)?/gim;
 // 도움말 목차의 옛 사이트 항목(글이 *로 시작)이다.
@@ -58,21 +58,36 @@ function linkText(shown) {
     return shown.toLowerCase().includes('netstorm') ? SUPPORT_URL : shown;
 }
 
-// 마지막 팁(번호를 0으로 되돌리는 팁)은 첫 느낌표까지와 명령만 남기고, 다른 팁은 지원 안내 문장으로 바꾼다.
-function tipText(body, language) {
+// 마지막 팁(번호를 0으로 되돌리는 팁)에서 옛 사이트 안내를 지운다. 첫 느낌표까지와 명령만 남긴다.
+function lastTipText(body) {
     const command = body.indexOf('<$');
-    if (command < 0) return latin1Of(supportSentence(language));
     // 일본어는 전각 느낌표(UTF-8 3바이트)를 쓴다.
     const wide = latin1Of('！'), half = body.indexOf('!'), full = body.indexOf(wide);
     const end = half >= 0 && (full < 0 || half < full) ? half + 1 : full >= 0 ? full + wide.length : 0;
     return body.slice(0, end) + body.slice(command);
 }
 
+// 옛 사이트 방문을 권하던 팁을 줄째 지우고 뒤 번호를 하나씩 당긴다. 번호 0이 비면 첫 실행부터 "팁이 없습니다"가 나오기 때문이다.
+// 번호를 처음으로 되돌리는 마지막 팁은 원래 번호에도 남긴다. 이전 판본이 저장한 그 번호로 시작해도 처음으로 돌아가게 하기 위해서다.
+// (2026-12-30 E3072: 업데이트·기술 지원 팁을 지워 달라는 사용자 요청 WB-TIP-1. cpppj 1593 RemoveSiteTips 와 같은 규칙이며, 그 전에는 새 지원 주소 문장으로 바꿨다)
+function removeSiteTips(text) {
+    let removed = 0;
+    // 줄바꿈을 포함한 한 줄씩 옮긴다.
+    return (text.match(/[^\n]*\n|[^\n]+$/g) ?? []).map((whole) => {
+        const line = whole.replace(/[\r\n]+$/, ''), ending = whole.slice(line.length), match = TIP_LINE.exec(line);
+        if (!match) return whole;
+        const site = match[3].toLowerCase().includes('netstormhq'), command = match[3].includes('<$');
+        if (site && !command) { removed += 1; return ''; }
+        if (!removed && !site) return whole; // 바뀌지 않은 줄은 원래 바이트를 지킨다.
+        const body = site ? lastTipText(match[3]) : match[3], write = (number) => `${match[1]}${number}="${body}"${ending}`;
+        return write(Number(match[2]) - removed) + (removed && command ? (ending ? '' : '\n') + write(Number(match[2])) : '');
+    }).join('');
+}
+
 // Latin-1로 펼친 본문에 팁·목차·링크·기술 지원 순서의 바꾸기를 적용한다.
 function rewrite(text, language) {
     if (text.toLowerCase().includes('netstormhq')) {
-        // 팁은 번호를 유지해야 하므로 줄을 지우지 않고 본문만 바꾼다.
-        text = text.replace(TIP, (match, head, body, tail) => head + tipText(body, language) + tail);
+        text = removeSiteTips(text);
         text = text.replace(PATCH_SITE_ITEM, '');
         text = text.replace(SITE_ITEM, `<a href="${SUPPORT_URL}">* NetstormReborn (${SUPPORT_URL})</a>`);
         text = text.replace(SITE_LINK, (match, shown) => linkText(shown));

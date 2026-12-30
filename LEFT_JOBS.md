@@ -1,10 +1,10 @@
 # LEFT_JOBS — cpppj 현행 상태와 남은 작업
 
-**현재 상태(2026-12-30, CP1593).** 제품·ZIP 1593 / 11.01, 최종 코드 기본 전체 **5,590/5,590·실패 0**([1593](docs/cpp-canon-1593-20261230.md)). 업데이트 팁을 지우고 메인 메뉴 도움말에 "지식"을 넣었다. 난이도 정책 CP-DIFF-4~9와 튜토리얼 자금 예외를 마쳤고 배포 ZIP 2,114항목 전수·압축 해제본 10경로를 확인했다([1590](docs/testing/cpp-difficulty-1590-20261227.md)). 다음 제품 단위는 **1594**이다. 2026-12-30 사용자 결정으로 **16차 FSR 3.1·18차 향상된 에셋·21차 "Twisted Tide"가 cpppj의 [적용 대상](#cpp-stage-16-18-21)이 됐다.** 같은 날 등록한 [메인 메뉴 추가 요구](#main-menu-additions)는 cpppj에서 끝났고 dotnetpj·webpj·elecpj가 남았다. [CM-BSOD-1](#cm-orig-1)은 전체 11회 충돌 0에서 사용자의 추가 관찰 생략 결정으로 종료했다. 마지막 디컴파일 PC는 **HJOW-Athlon**이며 원문 변경·재디컴파일는 없다.
+**현재 상태(2026-12-30, CP1593).** 제품·ZIP 1593 / 11.01, 최종 코드 기본 전체 **5,590/5,590·실패 0**([1593](docs/cpp-canon-1593-20261230.md)). 업데이트 팁을 지우고 메인 메뉴 도움말에 "지식"을 넣었다. 난이도 정책 CP-DIFF-4~9와 튜토리얼 자금 예외를 마쳤고 배포 ZIP 2,114항목 전수·압축 해제본 10경로를 확인했다([1590](docs/testing/cpp-difficulty-1590-20261227.md)). 다음 제품 단위는 **1594**이다. 2026-12-30 사용자 결정으로 **16차 FSR 3.1·18차 향상된 에셋·21차 "Twisted Tide"가 cpppj의 [적용 대상](#cpp-stage-16-18-21)이 됐다.** 같은 날 등록한 [메인 메뉴 추가 요구](#main-menu-additions)는 cpppj와 webpj·elecpj에서 끝났고 dotnetpj가 남았다. [CM-BSOD-1](#cm-orig-1)은 전체 11회 충돌 0에서 사용자의 추가 관찰 생략 결정으로 종료했다. 마지막 디컴파일 PC는 **HJOW-Athlon**이며 원문 변경·재디컴파일는 없다.
 
 | 구분 | 남은 일 |
 | --- | --- |
-| **다음 작업(2026-12-30 등록)** | **[메인 메뉴 추가 요구](#main-menu-additions).** ① 업데이트·기술 지원 팁 삭제와 ② 도움말 메뉴의 "지식"은 네 판본 공통이고, ③ `homepage.js`는 webpj·elecpj만 한다. ③은 E3071, cpppj의 ①·②는 1593에서 끝났다. **남은 것은 dotnetpj(DN-TIP-1, DN-KNOW-1~2)와 webpj·elecpj의 ①·②다.** |
+| **다음 작업(2026-12-30 등록)** | **[메인 메뉴 추가 요구](#main-menu-additions).** ① 업데이트·기술 지원 팁 삭제와 ② 도움말 메뉴의 "지식"은 네 판본 공통이고, ③ `homepage.js`는 webpj·elecpj만 한다. ③은 E3071, cpppj의 ①·②는 1593에서 끝났다. webpj·elecpj의 ①·②도 E3072에서 끝났다. **남은 것은 dotnetpj(DN-TIP-1, DN-KNOW-1~2)다.** |
 | **cpppj 새 적용 대상(2026-12-30 사용자 결정)** | **[16차 FSR 3.1 옵션, 18차 향상된 에셋, 21차 "Twisted Tide"](#cpp-stage-16-18-21).** 미착수. 21차(CP-KYIS-1~5)와 18차(CP-ENH-1~3)를 먼저 하고, **16차(CP-FSR31-1~4)는 다른 작업이 모두 끝난 뒤 맨 마지막에 한다**(사용자 지시). |
 | 앞선 공통 작업(2026-12-29 등록, 완료) | **① [MCP 메시지 창 도구와 AI 플레이용 조회](#mcp-dialog-play), ② [개선 AI의 사제 안전](#ai-priest-safety).** ①은 네 판본 모두 끝났다. ②도 네 판본 모두 끝났다(1592·2.503·E3064). 그다음 **③ [21차 캠페인 조정](#keep-your-island-tuning)**(시작 자금 1000, 먼 간헐천, 경로 2배)와 ④ [21차 유닛 업그레이드](#keep-your-island-upgrade)도 세 판본에서 끝났다(E3066·E3067·2.505). |
 | cpppj·공통 자동 작업 | **21차 [공통 자료 CM-KYIS](#keep-your-island)는 완료(2026-12-29).** [21차 유닛 업그레이드](#keep-your-island-upgrade)도 끝났다. cpppj의 [메인 메뉴 추가 요구](#main-menu-additions)도 1593에서 끝났다. 남은 자동 작업은 위의 [새 적용 대상](#cpp-stage-16-18-21)이다. LAN 기도 종료 결함 [CP-PRAY-1](#cp-pray-1)은 1591에서 고쳤다. CP-DIFF-4~9 완료1590, CM-BSOD-1은 전체 11회 충돌 0·사용자 결정으로 추가 관찰 종료. DN·WB·EL은 각 인계의 재개 순서를 따른다. |
@@ -487,7 +487,7 @@ LAN 전투에서 사제를 바치거나 풀어 줄 때 종료되거나 보상이
 
 <a id="main-menu-additions"></a>
 
-### 0.29 메인 메뉴 추가 요구 — 팁 삭제·도움말의 "지식"·homepage.js(2026-12-30 사용자 요청) — cpppj 완료(1593), homepage.js 완료(E3071), DN과 WB·EL의 ①·② 남음
+### 0.29 메인 메뉴 추가 요구 — 팁 삭제·도움말의 "지식"·homepage.js(2026-12-30 사용자 요청) — cpppj 완료(1593), WB·EL 완료(E3071·E3072), DN 남음
 
 요구, 규칙, 완료 기준은 [공통 계약](docs/main-menu-additions-contract-20261230.md)이 기준이다. 판본별 항목은 [DN-TIP-1·DN-KNOW-1~2](LEFT_JOBS.dotnetpj.md#main-menu-additions)와 [WB·EL 항목](LEFT_JOBS.webpj.md#main-menu-additions)에 있다. `homepage.js`는 webpj·elecpj 전용이라 cpppj와 dotnetpj에는 할 일이 없다.
 

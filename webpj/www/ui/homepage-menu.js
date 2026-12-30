@@ -47,7 +47,7 @@ export class HomepageMenu {
         try { homepage = this.#source() ?? null; } catch (error) { this.#report('설정을 읽지 못했습니다', error); }
         if (homepage === null || homepage === this.#applied) return false;
         this.#applied = homepage;
-        if (typeof homepage.setup === 'function') this.#call('setup', () => homepage.setup(this.#menu));
+        if (typeof homepage.setup === 'function') this.#call('setup 함수', () => homepage.setup(this.#menu));
         return true;
     }
 

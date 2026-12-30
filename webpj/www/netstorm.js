@@ -196,6 +196,7 @@ import { KEEP_ISLAND_DATA_PATH, createKeepIslandFileSource, findKeepIslandStage,
 import { KEEP_ISLAND_NEXT_WAVE_TARGET, fillKeepIslandResult, keepIslandStatusText, keepIslandUpgradeItem, parseKeepIslandUpgradeTarget, readKeepIslandTexts } from './core/keep-island-text.js';
 import { createCanvasGlyphRasterizer } from './platform/glyph-rasterizer.js';
 import { MainMenuScreen, drawMainMenuBackground } from './ui/main-menu.js';
+import { MainMenuKnowledge } from './ui/main-menu-knowledge.js'; // 메인 메뉴 도움말의 지식 창이다. (2026-12-30 WB04-E3072)
 import { HOMEPAGE_READY_EVENT, HomepageMenu } from './ui/homepage-menu.js'; // 번들 밖 homepage.js 의 메뉴 추가·변경을 잇는다. (2026-12-30 WB04-E3071)
 import { ClientGumpRoot } from './ui/client-gump-root.js';
 import { TITLE_SCREEN_COUNT, titleScreenIndexAt, titleScreenOrigin, titleScreenRgba } from './ui/title-screens.js';
@@ -3413,7 +3414,7 @@ export class Netstorm {
         if (!this._mainMenu || !this._resources || !this._settings) return false;
         // 도움말 제공자가 있는 호스트에만 원본 기술 도움말 행을 추가한다.
         const technicalHelpAvailable = this.platform.extensions.invoke('presentation.technicalHelpAvailable', () => false);
-        const items = buildPopupItems(target, this._settings, { translate: this._resources.translate, includeAll: this.options.originalComparison || (target === 'help' && technicalHelpAvailable), technicalHelpAvailable, language: this._gameData?.language ?? this.options.language, resolutions: this._displayResolutions(), screenMode: this._hostScreenMode(), hostOptions: target === 'options' ? this.platform.extensions.invoke('presentation.options', () => [], this) : [] });
+        const items = buildPopupItems(target, this._settings, { translate: this._resources.translate, includeAll: this.options.originalComparison || (target === 'help' && technicalHelpAvailable), technicalHelpAvailable, knowledge: !this.options.originalComparison, language: this._gameData?.language ?? this.options.language, resolutions: this._displayResolutions(), screenMode: this._hostScreenMode(), hostOptions: target === 'options' ? this.platform.extensions.invoke('presentation.options', () => [], this) : [] });
         if (!items) {
             console.warn(`Netstorm: 알 수 없는 펼침 메뉴 '${target}' 입니다.`);
             return false;
@@ -3439,6 +3440,8 @@ export class Netstorm {
         const name = String(command.name).toLowerCase();
         if (name === 'f1help') {
             this._openHelp('F1Help');
+        } else if (name === 'knowledge') {
+            this._openMainMenuKnowledge();
         } else if (name === 'technicalhelp' && this.platform.extensions.invoke('presentation.technicalHelp', () => false, this)) {
             // 실제 제공자가 같은 게임 화면에서 창을 연다.
         } else if (name === 'toggle') {
@@ -3452,6 +3455,23 @@ export class Netstorm {
             console.info(`Netstorm: 펼침 메뉴 명령 '${command.name}' 은(는) 아직 구현되지 않았습니다.`, command);
         }
         this._displayDirty = true;
+    }
+
+    // 메인 메뉴 도움말 ▸ 지식 창을 연다. 게임 중 F6 과 같은 카드이며 모든 유닛을 활성으로 보인다. 유닛을 누르면 그 도움말을 열고, 도움말의 Back 은 이 창으로 돌아온다.
+    // 미션이 있으면 F6 창을 쓰므로 열지 않는다. 열었으면 true 다. (2026-12-30 WB04-E3072, 사용자 요청 WB-KNOW-1·2)
+    _openMainMenuKnowledge() {
+        const menu = this._mainMenu, storage = this._surfaceStorage;
+        if (!menu || this._state !== AppState.MAIN_MENU || this._campaignWorld || !storage || !this._gameAssets || !this._gameData || !this._clientColorSort?.mapsReady) return false;
+        const back = () => this._openMainMenuKnowledge();
+        const dialog = new MainMenuKnowledge({ game: this._gameAssets, data: this._gameData, fonts: this._resources.fonts, paletteScreen: this._clientPaletteScreen, colorSort: this._clientColorSort, types: storage.types,
+            templeProduct: this._clientGameplay.gameAux().templeProductType, checking: () => this._clientGameplay.aiDebug().checking().value }, {
+            screen: { width: menu.width, height: menu.height }, language: () => originalLanguageNumber(this._gameData?.language ?? this.options.language), translate: (value) => this._menuLabel(value),
+            sound: (name) => this._audio?.playSound(name), poll: (code) => this._clientInputPoll.poll(code), now: () => this._gameClock.wallSeconds(), changed: () => { menu.dirty = true; this._displayDirty = true; },
+            onType: (type) => { const display = this._helpTypeDisplay(type); this._openHelp(storage.types[type].name.split('\0', 1)[0] + this._resources.translate('Type'), display.information, display.picture, back); },
+            onTheme: () => { this._openHelp('themeHelp', null, null, back); },
+            onClose: () => { if (menu.dialog === dialog) menu.setDialog(null); },
+        });
+        menu.setDialog(dialog); this._displayDirty = true; return true;
     }
 
     // 확인이 끝난 Reset All 을 실행한다: 게임 소유 저장 항목을 지우고 현재 앱을 정리한 다음 페이지를 다시 불러온다. 확인은 게임 안 Tell 창(`Patch1101.ResetAll`)이 받고
@@ -3882,7 +3902,8 @@ export class Netstorm {
         return this._helpTypeDisplay(found);
     }
 
-    _openHelp(topic, information = null, picture = null) {
+    // back 은 첫 주제에서 Back 으로 닫을 때 직전 팝업 대신 부를 함수다(메인 메뉴 지식 창으로 돌아가기, 2026-12-30 WB04-E3072).
+    _openHelp(topic, information = null, picture = null, back = null) {
         if (!this._mainMenu || !this._gameData || !this._resources) return false;
         const open = this._mainMenu.dialog;
         if (open instanceof HelpWindow && !open.closed) {
@@ -3898,7 +3919,7 @@ export class Netstorm {
             now: () => this._frameSeconds,
             resolveType: (name) => this._resolveHelpType(name),
             // 첫 주제에서 Back 으로 닫으면 직전 팝업 명령(F6 지식 창 등)을 같은 문자열 토큰 인자로 다시 큐에 올린다(원본 QuickHelpControl: popup.command/Argument). (2026-11-22 WB04-E1237)
-            onBackToPopup: () => { const popup = this._clientHelpPopup; if (!popup?.command || !this._clientInputQueue) return; const token = this._clientChatWindows.store(String.fromCharCode(...popup.argumentBytes())); this._clientInputQueue.pushCommand(popup.command, token, token); },
+            onBackToPopup: () => { if (back) { back(); return; } const popup = this._clientHelpPopup; if (!popup?.command || !this._clientInputQueue) return; const token = this._clientChatWindows.store(String.fromCharCode(...popup.argumentBytes())); this._clientInputQueue.pushCommand(popup.command, token, token); },
             onClose: () => {
                 if (this._mainMenu?.dialog === result.window) this._mainMenu.setDialog(null);
                 this._displayDirty = true;
@@ -4901,6 +4922,7 @@ export class Netstorm {
     // 닫는 길은 `Tell,Blank` 단추와 같은 `_onDialogCommand` 라서 창 종료 명령(OnExit)과 Reset All 확인 해제도 그대로 따른다. (2026-11-23 WB04-E1264)
     _escapeCloseTell() {
         const dialog = this._mainMenu?.dialog ?? null;
+        if (dialog instanceof MainMenuKnowledge) { dialog.close(); return true; } // 메인 메뉴의 지식 창도 Esc 로 닫는다. (2026-12-30 WB04-E3072)
         if (!dialog || dialog !== this._tellDialog || this._tellBriefing === true || this._mainMenu?.popup) return false;
         this._onDialogCommand({ name: 'Tell', argument: 'Blank' });
         return true;
@@ -4971,7 +4993,7 @@ export class Netstorm {
                 event.preventDefault();
                 // 원본 OpenQuickHelpWindow(QuickHelpControl.cpp:50~53)는 현재 모달이 도움말이 아니면(Tell·브리핑·확인 창이 열려 있으면) 열지 않고, 열 때 먼저 팝업을 닫는다.
                 // 이전에는 열린 Tell 창을 $OnExit 없이 도움말로 바꿔치웠다. (2026-11-22 WB04-E1235)
-                if (!event.repeat && (!this._mainMenu.dialog || this._mainMenu.dialog instanceof HelpWindow)) { this._mainMenu.closePopup?.(); this._openHelp('F1Help'); }
+                if (!event.repeat && (!this._mainMenu.dialog || this._mainMenu.dialog instanceof HelpWindow || this._mainMenu.dialog instanceof MainMenuKnowledge)) { if (this._mainMenu.dialog instanceof MainMenuKnowledge) this._mainMenu.dialog.close(); this._mainMenu.closePopup?.(); this._openHelp('F1Help'); }
             } else if (this._mainMenu.dialog instanceof HelpWindow && this._mainMenu.dialog.keyDown(event.code)) {
                 this._mainMenu.dirty = true;
             }

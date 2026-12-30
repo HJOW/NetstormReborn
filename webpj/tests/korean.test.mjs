@@ -409,7 +409,7 @@ test('buildPopupItems: translate 로 Options·Help 라벨을 번역하고 구조
     const volume = translated.find((item) => item.kind === 'submenu' && item.label === '효과음 음량');
     assert.deepEqual(volume.items.map((item) => item.label), ['음량 1', '음량 2', '음량 3', '음량 4', '음량 5']);
     assert.deepEqual(volume.items.map((item) => item.checked), plain.find((item) => item.kind === 'submenu' && item.label === 'Sound Effect Volume').items.map((item) => item.checked));
-    assert.deepEqual(buildPopupItems('help', settings, { language: 'korean', translate: korean.translate }).map((item) => item.label), ['일반 도움말 - ~iF1~.', '버전']);
+    assert.deepEqual(buildPopupItems('help', settings, { language: 'korean', translate: korean.translate }).map((item) => item.label), ['일반 도움말 - ~iF1~.', '지식', '버전']);
     // 원문은 바뀌지 않고, 모르는 대상은 null 이며, translate 가 없으면 영어 그대로다.
     assert.equal(plain[0].label, 'Language'); assert.equal(plain.find((item) => item.kind === 'check').label, 'Sound On');
     assert.equal(buildPopupItems('nothing', settings, { language: 'korean', translate: korean.translate }), null);

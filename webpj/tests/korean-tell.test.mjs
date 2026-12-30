@@ -252,7 +252,7 @@ test('GameData: 한국어 Tell 섹션 조회와 섹션 단위 영어 대체', ()
     assert.equal(data.get('OkButton'), '$Button=확인,DoNothing,0');
     assert.equal(data.substitute('{factory}/{vortex}/{priest}'), '워크샾/신전/사제');
     // 팁 조회(`{@tell.tipN}`)는 한국어 TipList 에서 온다.
-    assert.ok(data.substitute('{@tell.tip4}').includes('사제'));
+    assert.ok(data.substitute('{@tell.tip3}').includes('사제')); // 지원 팁을 지워 번호가 하나 당겨졌다(E3072).
     // 영어는 한국어 파일을 쓰지 않고 영어 대체본도 따로 읽지 않는다.
     const english = newData('english');
     assert.ok(english.tellSection('Welcome').includes('Nimbus'));
@@ -350,7 +350,9 @@ test('한국어 Tell 창: 환영·팁·캠페인 문구와 단추 라벨', () =>
     assert.deepEqual(labels(open('Welcome2')), ['초기 미션 플레이', '메인 메뉴']);
     assert.deepEqual(labels(open('Tips', { tipNumber: 4 })), ['이전 팁', '다음 팁', '그만 보기', '확인']);
     assert.deepEqual(labels(open('Tips', { tipNumber: 0 })), ['다음 팁', '그만 보기', '확인']);
-    assert.ok(bodyText(open('Tips', { tipNumber: 4 })).includes('F5'), '팁 4 본문');
+    assert.ok(bodyText(open('Tips', { tipNumber: 3 })).includes('F5'), '팁 3 본문(지원 팁을 지우고 번호를 당겼다, E3072)');
+    assert.ok(bodyText(open('Tips', { tipNumber: 0 })).includes('F2'), '첫 팁은 F2 다리 연결이다');
+    for (const tipNumber of [38, 39]) assert.ok(bodyText(open('Tips', { tipNumber })).includes('더 이상 팁이 없습니다!'), `마지막 팁 ${tipNumber}`);
     assert.ok(bodyText(open('Tips', { tipNumber: 40 })).includes('더 이상 팁이 없습니다!'), '없는 팁 번호의 기본 문구');
     assert.deepEqual(labels(open('Credits')), ['취소']);
     // 세 번째 행은 제품 11.01 Patch Credits 의 한국어 행이다(원본 두 행 뒤). (2026-11-05 WB03-AC)

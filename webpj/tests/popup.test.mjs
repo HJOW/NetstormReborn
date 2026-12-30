@@ -167,7 +167,10 @@ test('펼침 메뉴 항목: 웹 항목과 원본 전체 항목, 켜짐 표시', 
         'Direct Draw / Full Screen', 'Resolution', '---', 'Sound On', 'Play Music', 'Wind Noise', 'Speaker Swap L/R', 'Sound Effect Volume', 'Music Volume', '---',
         'Edge Scroll in Fullscreen', 'Auto-Demo', 'Tell Tips at Startup', 'Pause - ~iShift-F9~.', '---', 'Pass Server Diagnostic ',
     ]);
-    assert.deepEqual(labels(buildHelpItems()), ['General Help - ~iF1~.', 'Version']);
+    assert.deepEqual(labels(buildHelpItems()), ['General Help - ~iF1~.', 'Knowledge', 'Version']);
+    // 기술 도움말이 있는 호스트(elecpj)에서도 지식은 일반 도움말 바로 아래다. 원본 비교용 목록에는 없다. (2026-12-30 E3072)
+    assert.deepEqual(labels(buildHelpItems({ includeAll: true, knowledge: true })), ['General Help - ~iF1~.', 'Knowledge', 'Technical Help', 'Version']);
+    assert.deepEqual(buildHelpItems()[1].command, { name: 'Knowledge', argument: '0' });
     assert.deepEqual(labels(buildHelpItems({ includeAll: true })), ['General Help - ~iF1~.', 'Technical Help', 'Version']);
     assert.equal(buildPopupItems('nothing', settings), null);
     // 켜짐 표시: 기본 설정에서 Speaker Swap 만 꺼져 있다.
@@ -182,7 +185,7 @@ test('펼침 메뉴 항목: 웹 항목과 원본 전체 항목, 켜짐 표시', 
     assert.deepEqual(musicVolume.items.map((item) => [item.label, item.checked]), [['Volume 1', false], ['Volume 2', false], ['Volume 3', false], ['Volume 4', true], ['Volume 5', false]]);
     assert.deepEqual(musicVolume.items[3].command, { name: 'Volume', argument: 'musicVolume=4' });
     assert.deepEqual(soundOn.command, { name: 'Toggle', argument: 'sound' });
-    assert.deepEqual(buildHelpItems()[1].command, { name: 'Tell', argument: 'About' });
+    assert.deepEqual(buildHelpItems()[2].command, { name: 'Tell', argument: 'About' });
 });
 
 // 펼침 메뉴를 열어 돌려준다(명령·효과음 기록 포함). (2026-10-29 WB03-F)

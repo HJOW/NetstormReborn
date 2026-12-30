@@ -10,6 +10,7 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {enterMainMenu} from '../../tools/testing/enter-main-menu.mjs';
 import {readNativeTestWindow} from './native-test-window.mjs';
+import {checkMainMenuKnowledge} from './main-menu-knowledge-check.mjs'; // 편집기에서 돌아온 메인 메뉴의 지식 창도 본다. (2026-12-30 E3072)
 
 // 제품 실행 파일/공개 Chromium 검사 연결만 사용한다. 렌더러 Node 권한은 켜지 않는다.
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),require=createRequire(import.meta.url),{chromium}=createRequire(path.join(root,'../webpj/package.json'))('playwright'),{OptionsFileStore}=require('../main/options-file-store.js');
@@ -52,6 +53,7 @@ try {
     browser=await chromium.connectOverCDP(await endpoint);const context=browser.contexts()[0];page=context.pages()[0]||await context.waitForEvent('page');page.setDefaultTimeout(90000);page.on('pageerror',(error)=>report.errors.push(error.stack??error.message));page.on('console',(message)=>{if(message.type()==='error')report.consoleErrors.push(message.text());});
     await enterMainMenu(page);if(process.platform==='win32'){report.windowAtMenu=await readNativeTestWindow(child);assert.ok(report.windowAtMenu.running);if(!hiddenLaunch)assert.notEqual(report.windowAtMenu.handle,'0','실제 표시한 시험 창');}await edit();await observe('first-edit');
     await page.evaluate(()=>window.netstorm._runScriptCommand({name:'SaveGoMain',argument:0}));await page.waitForFunction(()=>window.netstorm.state==='mainMenu'&&!window.netstorm._campaignWorld);
+    report.knowledge=await checkMainMenuKnowledge(page,path.join(output,'knowledge-after-edit.png'));
     await page.evaluate(()=>{const app=window.netstorm;window.__editorBefore={app,local:app._clientLocal,connections:app._clientConnections,players:app._clientPlayers};const root=app._root;app.destroy();app.init(root);});await page.waitForFunction(()=>window.netstorm.state==='clickToStart');await enterMainMenu(page);
     const identity=await page.evaluate(()=>{const app=window.netstorm,old=window.__editorBefore;return{sameApp:old.app===app,newLocal:old.local!==app._clientLocal,newRegistry:old.connections!==app._clientConnections,newPlayers:old.players!==app._clientPlayers,oldBindings:old.connections.bindings.size};});assert.deepEqual(identity,{sameApp:true,newLocal:true,newRegistry:true,newPlayers:true,oldBindings:0});report.stages.push({stage:'same-app-reinitialized',...identity});
     await edit();await observe('second-edit');

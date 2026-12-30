@@ -1,6 +1,6 @@
 # 메인 메뉴 추가 요구 — 팁 삭제, 도움말의 "지식", homepage.js (공통 계약)
 
-2026-12-30 사용자 요청으로 등록했다. C는 [E3071](webpj-elecpj-homepage-3071-20261230.md)에서, A와 B의 cpppj는 [1593](cpp-canon-1593-20261230.md)에서 구현했다. 판본별 항목은 [cpppj·공통](../LEFT_JOBS.md#main-menu-additions), [dotnetpj](../LEFT_JOBS.dotnetpj.md#main-menu-additions), [webpj·elecpj](../LEFT_JOBS.webpj.md#main-menu-additions)에 있다.
+2026-12-30 사용자 요청으로 등록했다. C는 [E3071](webpj-elecpj-homepage-3071-20261230.md)에서, A와 B는 cpppj [1593](cpp-canon-1593-20261230.md), webpj·elecpj [E3072](webpj-elecpj-main-menu-knowledge-3072-20261230.md)에서 구현했다. dotnetpj의 A와 B가 남았다. 판본별 항목은 [cpppj·공통](../LEFT_JOBS.md#main-menu-additions), [dotnetpj](../LEFT_JOBS.dotnetpj.md#main-menu-additions), [webpj·elecpj](../LEFT_JOBS.webpj.md#main-menu-additions)에 있다.
 
 | 작업 | cpppj | dotnetpj | webpj | elecpj |
 | --- | --- | --- | --- | --- |

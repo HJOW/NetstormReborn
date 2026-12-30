@@ -108,9 +108,10 @@ export function buildOptionsItems(settings, { includeAll = false, language = 'en
 // 메인 메뉴의 Help 목록은 구분선 없이 세 행이 붙어 있다(스크린샷 높이 51 = 3×17). 게임 안 맨 위 메뉴 막대의 About 하위에는 Technical Help 와 Version 사이에 구분선이 있다.
 // technicalHelpAvailable 은 Technical Help 행의 활성 여부이다. 원본은 기술 도움말 프로그램이 설치돼 있을 때만 활성으로 만든다(cpppj ClientTechnicalHelpAvailable).
 // 기본값 true 는 원본 스크린샷(설치본, 활성)과 비교할 때이고, cpppj 오라클과 비교하는 원본 비교 모드는 웹에 그 프로그램이 없으므로 false 를 넘긴다. (2026-11-07 WB02-H)
-export function buildHelpItems({ includeAll = false, technicalHelpAvailable = true } = {}) {
+// knowledge 가 참이면 일반 도움말 바로 아래에 지식(Knowledge) 행을 넣는다. 원본에 없는 행이라 원본 비교용 목록(includeAll)에서는 기본으로 뺀다. 기술 도움말이 있는 호스트는 두 값을 모두 참으로 넘긴다. (2026-12-30 WB04-E3072)
+export function buildHelpItems({ includeAll = false, technicalHelpAvailable = true, knowledge = !includeAll } = {}) {
     return joinGroups([
-        [text('General Help - ~iF1~.', 'F1Help', '0'), ...(includeAll ? [text('Technical Help', 'TechnicalHelp', '0', technicalHelpAvailable)] : []), text('Version', 'Tell', 'About')],
+        [text('General Help - ~iF1~.', 'F1Help', '0'), ...(knowledge ? [text('Knowledge', 'Knowledge', '0')] : []), ...(includeAll ? [text('Technical Help', 'TechnicalHelp', '0', technicalHelpAvailable)] : []), text('Version', 'Tell', 'About')],
     ]);
 }
 
