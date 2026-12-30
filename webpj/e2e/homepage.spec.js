@@ -55,6 +55,22 @@ test('한국어 문구를 쓴다', async ({ page }) => {
   expect(await labels(page)).toContain('소식'); await page.screenshot({ path: 'test-results/homepage-korean.png' });
 });
 
+test('2차 메뉴와 3차 메뉴를 열어 항목을 실행하고 바깥 클릭·ESC 로 닫는다', async ({ page }) => {
+  const body = `window.homepageLog = []; let on = false; window.netstormHomepage = { setup(menu) { menu.addButton({ id: 'community', label: { english: 'Community', korean: '커뮤니티' }, items: [
+    { label: { english: 'Notice', korean: '공지' }, onClick() { window.homepageLog.push('notice'); } }, { separator: true }, { label: '알림', checked: () => on, onClick() { on = !on; } }, { label: '준비 중', enabled: false, onClick() { window.homepageLog.push('disabled'); } },
+    { label: '링크', items: [{ label: '저장소', onClick() { window.homepageLog.push('repo'); } }, { label: '오류', onClick() { throw new Error('item failed'); } }] }] }); } };`;
+  const errors = await start(page, { reply: script(body), url: '/?aspect=4:3&lang=korean' }); await page.waitForFunction(() => window.netstorm._mainMenu.buttons.length === 6);
+  const rows = () => page.evaluate(() => (window.netstorm._mainMenu.popup?.levels ?? []).map((level) => level.list.items.map((item) => [item.kind, item.label, item.checked, item.disabled]))), log = () => page.evaluate(() => window.homepageLog);
+  await clickLabel(page, 'community'); expect(await rows()).toEqual([[['text', '공지', false, false], ['separator', '', false, false], ['checked', '알림', false, false], ['text', '준비 중', false, true], ['submenu', '링크', false, false]]]);
+  await clickLabel(page, '링크'); expect((await rows())[1].map((row) => row[1])).toEqual(['저장소', '오류']); await page.mouse.move(5, 5); await page.screenshot({ path: 'test-results/homepage-submenu.png' });
+  const inside = await page.evaluate(() => window.netstorm._mainMenu.popup.levels.every(({ list }) => { const rect = list.bounds(); return rect.left >= 0 && rect.top >= 0 && rect.right <= 1024 && rect.bottom <= 768; })); expect(inside).toBe(true);
+  await clickLabel(page, '저장소'); expect(await rows()).toEqual([]); expect(await log()).toEqual(['repo']);
+  await clickLabel(page, 'community'); await clickLabel(page, '알림'); await clickLabel(page, 'community'); expect((await rows())[0][2][2]).toBe(true); await clickLabel(page, '공지'); expect(await log()).toEqual(['repo', 'notice']);
+  await clickLabel(page, 'community'); await page.keyboard.press('Escape'); expect(await rows()).toEqual([]); await clickLabel(page, 'community'); await page.mouse.click(8, 760, { delay: 60 }); expect(await rows()).toEqual([]);
+  await clickLabel(page, 'community'); await clickLabel(page, '링크'); await clickLabel(page, '오류'); expect(errors.console).toHaveLength(1); expect(errors.console[0]).toContain("메뉴 '오류'"); expect(errors.page).toEqual([]);
+  await clickLabel(page, 'Help'); expect((await rows())[0]).toHaveLength(3); // 원래 메뉴는 그대로다.
+});
+
 test('메인 메뉴가 먼저 떠도 늦게 도착한 파일을 적용한다', async ({ page }) => {
   let release; const gate = new Promise((resolve) => { release = resolve; });
   await start(page, { reply: async (route) => { await gate; await script(SCRIPT)(route); } });

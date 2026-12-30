@@ -21,6 +21,7 @@ fs.mkdirSync(output, { recursive: true });
 const SCRIPT = `window.homepageLog = []; window.netstormHomepage = { setup(menu) {
     window.homepageLog.push(menu.language, typeof require, typeof process);
     menu.addButton({ id: 'news', label: { english: 'News', korean: '소식' }, row: 2, onClick() { window.homepageLog.push('news'); } });
+    menu.addButton({ id: 'more', label: 'More', items: [{ label: '공지', onClick() { window.homepageLog.push('notice'); } }, { separator: true }, { label: '링크', items: [{ label: '저장소', onClick() { window.homepageLog.push('repo'); } }] }] });
     menu.overrideButton('Credits', () => { window.homepageLog.push('credits'); });
     menu.overrideButton('Help', (runDefault) => { window.homepageLog.push('help'); runDefault(); });
 } };`;
@@ -55,7 +56,9 @@ report.template = await run('template', async ({ state }) => state());
 fs.writeFileSync(homepage, SCRIPT);
 report.changed = await run('changed', async ({ page, click, state }) => {
     await click('news'); await click('Credits'); const afterCredits = await state(); await click('Help'); const afterHelp = await state(); await page.keyboard.press('Escape');
-    return { ...afterHelp, creditsDialog: afterCredits.dialog };
+    // 2차·3차 메뉴를 열어 항목을 실행한다. (2026-12-30 WB04-E3073)
+    await click('more'); await click('링크'); await page.screenshot({ path: path.join(output, 'submenu.png') }); await click('저장소'); await click('more'); await click('공지'); const log = (await state()).log;
+    return { ...afterHelp, log, creditsDialog: afterCredits.dialog };
 });
 // 3. 파일 없음: 이름을 바꿔 두면 404 로그만 남고 메뉴는 기본과 같다.
 fs.renameSync(homepage, homepage + '.removed');
@@ -63,7 +66,7 @@ report.missing = await run('missing', async ({ click, state }) => { const before
 fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2));
 
 assert.deepEqual(report.template.consoleErrors, []); assert.ok(!report.template.labels.includes('news'));
-assert.deepEqual(report.changed.labels, [...report.template.labels, 'news']); assert.deepEqual(report.changed.log, ['korean', 'undefined', 'undefined', 'news', 'credits', 'help']);
+assert.deepEqual(report.changed.labels, [...report.template.labels, 'news', 'more']); assert.deepEqual(report.changed.log, ['korean', 'undefined', 'undefined', 'news', 'credits', 'help', 'repo', 'notice']);
 assert.equal(report.changed.creditsDialog, false); assert.equal(report.changed.popup, true); assert.deepEqual(report.changed.consoleErrors, []);
 assert.deepEqual(report.missing.labels, report.template.labels); assert.equal(report.missing.dialog, true); assert.equal(report.missing.consoleErrors.length, 1); assert.match(report.missing.consoleErrors[0], /404/u);
 for (const [name, value] of Object.entries(report)) assert.deepEqual(value.errors, [], name);

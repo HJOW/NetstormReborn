@@ -3,16 +3,42 @@
 // setup 이 받는 menu:
 //   menu.language → 현재 언어 이름('english'·'korean'·'japanese'·'german'·'french'·'spanish')
 //   menu.addButton({ id, label, row, onClick }) → 버튼을 추가하고 되돌리는 함수를 준다. id 는 고유 이름, label 은 문자열 또는 { 언어: 문구 }, row 는 1(윗줄)·2(아랫줄, 기본), onClick(menu) 은 누를 때 부르는 함수다.
+//     onClick 대신 items 를 주면 옵션·도움말처럼 2차 메뉴가 열린다. 항목은 { label, onClick, checked?, enabled? }, { separator: true }, { label, items }(하위 메뉴)이다.
+//     checked(파란 점)와 enabled 는 값이나 함수이며 메뉴를 열 때마다 읽는다. 한 메뉴에는 40개까지 넣는다. (2026-12-30 WB04-E3073, WB-HOME-3)
 //   menu.overrideButton(이름, 함수) → 기존 버튼의 클릭을 바꾸고 되돌리는 함수를 준다. 이름은 번역과 무관한 영어 라벨이고 함수는 원래 동작을 실행하는 runDefault 를 받는다.
 // 파일이 없거나 아무것도 하지 않으면 메뉴는 전과 같다. homepage.js 의 오류는 콘솔에 남기고 게임은 계속한다. 이 모듈은 DOM 을 쓰지 않는다.
 // (2026-12-30 WB04-E3071: webpj 를 게임 홈페이지로도 쓰려는 사용자 요청 WB-HOME-1 로 추가)
 import { MAIN_MENU_SLOTS } from './main-menu.js';
+import { MENU_ITEM_CAPACITY } from './menu-list.js';
 
 // `homepage.js` 를 불러온 HTML 이 창에 보내는 알림 이름이다. 앱이 먼저 준비된 경우 이 알림을 받고 setup 을 부른다. (2026-12-30 WB04-E3071)
 export const HOMEPAGE_READY_EVENT = 'netstorm-homepage';
 
 // 추가한 버튼의 명령 종류다. 원본 버튼의 type(tell·menu 등)과 겹치지 않는다. (2026-12-30 WB04-E3071)
 export const HOMEPAGE_COMMAND = 'homepage';
+
+// 2차 메뉴 항목의 명령 이름이다. 앱의 펼침 메뉴 명령(Toggle·Tell 등)과 겹치지 않는다. (2026-12-30 WB04-E3073)
+export const HOMEPAGE_ITEM_COMMAND = 'Homepage';
+
+// 하위 메뉴를 겹칠 수 있는 깊이다. 자기 자신을 넣은 목록이 끝없이 이어지는 것을 막는다. (2026-12-30 WB04-E3073)
+const MAX_MENU_DEPTH = 5;
+
+// 2차 메뉴 정의를 검사해 사본을 만든다. where 는 오류 문구에 쓰는 위치다. (2026-12-30 WB04-E3073)
+function copyItems(items, where, depth = 1) {
+    if (!Array.isArray(items) || items.length === 0) throw new TypeError(`${where}: items 는 비어 있지 않은 배열이어야 합니다.`);
+    if (items.length > MENU_ITEM_CAPACITY) throw new RangeError(`${where}: 한 메뉴에는 항목을 ${MENU_ITEM_CAPACITY}개까지 넣을 수 있습니다.`);
+    if (depth > MAX_MENU_DEPTH) throw new RangeError(`${where}: 하위 메뉴는 ${MAX_MENU_DEPTH}단계까지입니다.`);
+    return items.map((item, index) => {
+        const at = `${where} ${index + 1}번째 항목`;
+        if (item?.separator === true) return { separator: true };
+        const { label, onClick, items: children, checked, enabled = true } = item ?? {}; checkLabel(label, at);
+        if ((typeof onClick === 'function') === (children !== undefined)) throw new TypeError(`${at}: onClick 함수와 items 가운데 하나만 있어야 합니다.`);
+        return { label: copyLabel(label), onClick, checked, enabled, items: children === undefined ? null : copyItems(children, at, depth + 1) };
+    });
+}
+// 문구가 문자열이나 { 언어: 문구 } 인지 확인하고 사본을 만든다. (2026-12-30 WB04-E3073: addButton 에서 분리)
+function checkLabel(label, where) { if (typeof label !== 'string' && (label === null || typeof label !== 'object')) throw new TypeError(`${where}: label 은 문자열이나 { 언어: 문구 } 여야 합니다.`); }
+function copyLabel(label) { return typeof label === 'string' ? label : { ...label }; }
 
 // 클릭을 바꿀 수 있는 원본 버튼 이름들이다. 판본에 따라 보이지 않는 버튼도 이름은 받는다. (2026-12-30 WB04-E3071)
 const BUTTON_NAMES = Object.freeze(MAIN_MENU_SLOTS.map((slot) => slot.label));
@@ -27,6 +53,8 @@ export class HomepageMenu {
     #applied = null;
     // 추가한 버튼(고유 이름 → 정의)과 바꾼 클릭(원본 이름 → 함수)이다. 추가한 순서를 지킨다.
     #buttons = new Map(); #overrides = new Map();
+    // 마지막으로 연 2차 메뉴의 항목들이다. 명령의 인자는 이 배열의 번호다.
+    #items = [];
     // homepage.js 에 넘기는 기능 묶음이다. 앱 내부는 노출하지 않는다.
     #menu;
 
@@ -61,7 +89,7 @@ export class HomepageMenu {
     run(command, label, runDefault) {
         if (command?.type === HOMEPAGE_COMMAND) {
             const button = this.#buttons.get(command.target);
-            if (button) this.#call(`버튼 '${command.target}'`, () => button.onClick(this.#menu));
+            if (button?.onClick) this.#call(`버튼 '${command.target}'`, () => button.onClick(this.#menu));
             return true;
         }
         const handler = this.#overrides.get(label);
@@ -70,15 +98,38 @@ export class HomepageMenu {
         return true;
     }
 
+    // 2차 메뉴를 가진 버튼이면 지금 언어와 상태로 만든 펼침 메뉴 항목 정의(ui/popup-menu.js 형식)를, 아니면 null 을 준다.
+    popupItems(command) {
+        const button = command?.type === HOMEPAGE_COMMAND ? this.#buttons.get(command.target) : null; if (!button?.items) return null;
+        this.#items = []; return this.#popup(button.items, button.id);
+    }
+
+    // 펼침 메뉴에서 고른 항목의 함수를 부른다. argument 는 popupItems 가 만든 명령의 인자다.
+    runItem(argument) {
+        const item = this.#items[Number(argument)]; if (item) this.#call(`메뉴 '${this.#text(item.label, '')}'`, () => item.onClick(this.#menu));
+    }
+
+    // 항목 목록 하나를 펼침 메뉴 형식으로 바꾼다. 게임 글자의 서식 기호(~)는 글자 그대로 나오게 겹쳐 쓴다.
+    #popup(items, id) {
+        const state = (value, what) => { if (typeof value !== 'function') return Boolean(value); let result = false; this.#call(what, () => { result = Boolean(value(this.#menu)); }); return result; };
+        return items.map((item) => {
+            if (item.separator) return { kind: 'separator' };
+            const label = this.#text(item.label, id).replace(/~/gu, '~~');
+            if (item.items) return { kind: 'submenu', label, items: this.#popup(item.items, id) };
+            const command = { name: HOMEPAGE_ITEM_COMMAND, argument: String(this.#items.push(item) - 1) }, enabled = state(item.enabled, `메뉴 '${label}'의 enabled`);
+            return item.checked === undefined ? { kind: 'text', label, command, enabled } : { kind: 'check', label, command, enabled, checked: state(item.checked, `메뉴 '${label}'의 checked`) };
+        });
+    }
+
     // 버튼 정의를 검사해 추가한다. 같은 이름이 있으면 거부한다.
     #add(definition) {
-        const { id, label, row = 2, onClick } = definition ?? {};
+        const { id, label, row = 2, onClick, items } = definition ?? {};
         if (typeof id !== 'string' || id.trim() === '') throw new TypeError('addButton: id 는 비어 있지 않은 문자열이어야 합니다.');
         if (this.#buttons.has(id) || BUTTON_NAMES.includes(id)) throw new Error(`addButton: 이미 있는 버튼 이름입니다: ${id}`);
-        if (typeof label !== 'string' && (label === null || typeof label !== 'object')) throw new TypeError(`addButton: '${id}' 의 label 은 문자열이나 { 언어: 문구 } 여야 합니다.`);
+        checkLabel(label, `addButton '${id}'`);
         if (row !== 1 && row !== 2) throw new RangeError(`addButton: '${id}' 의 row 는 1 또는 2 여야 합니다.`);
-        if (typeof onClick !== 'function') throw new TypeError(`addButton: '${id}' 의 onClick 은 함수여야 합니다.`);
-        const button = { id, label: typeof label === 'string' ? label : { ...label }, row, onClick, command: Object.freeze({ type: HOMEPAGE_COMMAND, target: id }) };
+        if (items === undefined ? typeof onClick !== 'function' : onClick !== undefined) throw new TypeError(`addButton: '${id}' 에는 onClick 함수와 items 가운데 하나만 있어야 합니다.`);
+        const button = { id, label: copyLabel(label), row, onClick, items: items === undefined ? null : copyItems(items, `addButton '${id}'`), command: Object.freeze({ type: HOMEPAGE_COMMAND, target: id }) };
         this.#buttons.set(id, button); this.#changed();
         // 되돌리는 함수는 자신이 추가한 버튼만 지운다.
         return () => { if (this.#buttons.get(id) === button) { this.#buttons.delete(id); this.#changed(); } };

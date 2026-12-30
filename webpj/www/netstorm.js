@@ -197,7 +197,7 @@ import { KEEP_ISLAND_NEXT_WAVE_TARGET, fillKeepIslandResult, keepIslandStatusTex
 import { createCanvasGlyphRasterizer } from './platform/glyph-rasterizer.js';
 import { MainMenuScreen, drawMainMenuBackground } from './ui/main-menu.js';
 import { MainMenuKnowledge } from './ui/main-menu-knowledge.js'; // 메인 메뉴 도움말의 지식 창이다. (2026-12-30 WB04-E3072)
-import { HOMEPAGE_READY_EVENT, HomepageMenu } from './ui/homepage-menu.js'; // 번들 밖 homepage.js 의 메뉴 추가·변경을 잇는다. (2026-12-30 WB04-E3071)
+import { HOMEPAGE_ITEM_COMMAND, HOMEPAGE_READY_EVENT, HomepageMenu } from './ui/homepage-menu.js'; // 번들 밖 homepage.js 의 메뉴 추가·변경을 잇는다. (2026-12-30 WB04-E3071)
 import { ClientGumpRoot } from './ui/client-gump-root.js';
 import { TITLE_SCREEN_COUNT, titleScreenIndexAt, titleScreenOrigin, titleScreenRgba } from './ui/title-screens.js';
 import { CHAT_FORMAT_COPY_LIMIT, CHAT_FORMAT_FRONT_VTABLE, chatFormatKey } from './ui/chat-format-dialog.js';
@@ -3229,7 +3229,8 @@ export class Netstorm {
             console.error('Netstorm: onMenuCommand 훅에서 예외가 발생했습니다.', error);
         }
         // homepage.js 가 더한 버튼이나 바꾼 클릭이면 그쪽이 처리한다. 원래 동작은 넘겨받은 함수로 실행하며, 그사이 메뉴를 떠났으면 실행하지 않는다. (2026-12-30 WB04-E3071)
-        const menu = this._mainMenu;
+        const menu = this._mainMenu, items = this._homepage?.popupItems(command) ?? null;
+        if (items) { this._showPopup(command.target, items, point); return; } // homepage.js 의 2차 메뉴다. (2026-12-30 WB04-E3073)
         if (this._homepage?.run(command, label, () => { if (this._mainMenu === menu && this._state === AppState.MAIN_MENU && !this._campaignWorld && !menu.dialog) this._runMenuCommand(command, label, point); })) { this._displayDirty = true; return; }
         this._runMenuCommand(command, label, point);
     }
@@ -3419,6 +3420,11 @@ export class Netstorm {
             console.warn(`Netstorm: 알 수 없는 펼침 메뉴 '${target}' 입니다.`);
             return false;
         }
+        return this._showPopup(target, items, point);
+    }
+
+    // 항목 정의로 펼침 메뉴를 만들어 point 에 연다. 옵션·도움말과 homepage.js 의 2차 메뉴가 함께 쓴다. (2026-12-30 WB04-E3073: _openPopup 에서 분리)
+    _showPopup(target, items, point) {
         const popup = new PopupMenu({
             resources: this._resources,
             screen: { width: this._mainMenu.width, height: this._mainMenu.height },
@@ -3440,6 +3446,8 @@ export class Netstorm {
         const name = String(command.name).toLowerCase();
         if (name === 'f1help') {
             this._openHelp('F1Help');
+        } else if (name === HOMEPAGE_ITEM_COMMAND.toLowerCase()) {
+            this._homepage?.runItem(command.argument);
         } else if (name === 'knowledge') {
             this._openMainMenuKnowledge();
         } else if (name === 'technicalhelp' && this.platform.extensions.invoke('presentation.technicalHelp', () => false, this)) {

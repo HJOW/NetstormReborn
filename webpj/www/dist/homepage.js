@@ -6,6 +6,9 @@
 //       현재 언어 이름이다: 'english', 'korean', 'japanese', 'german', 'french', 'spanish'
 //   menu.addButton({ id, label, row, onClick })
 //       버튼을 추가한다. id 는 겹치지 않는 이름, label 은 문구 또는 { 언어: 문구 }(없는 언어는 영어), row 는 1(윗줄) 또는 2(아랫줄), onClick 은 누를 때 실행할 함수다.
+//   menu.addButton({ id, label, row, items: [ ... ] })
+//       누르면 옵션·도움말처럼 2차 메뉴가 열리는 버튼을 추가한다. 항목은 { label, onClick }, { separator: true }(구분선), { label, items: [ ... ] }(하위 메뉴)다.
+//       항목에 checked(파란 점)와 enabled(누를 수 있는지)를 더할 수 있다. 값이나 함수를 쓰며 메뉴를 열 때마다 읽는다.
 //   menu.overrideButton(이름, 함수)
 //       기존 버튼의 클릭을 바꾼다. 함수가 받는 runDefault 를 부르면 원래 동작을 실행한다.
 //       이름은 언어와 상관없이 영어로 쓴다: Campaign, Demo, Help, Credits, Options
@@ -17,6 +20,7 @@ window.netstormHomepage = {
     setup(menu) {
         // ----- 1. 메인 메뉴 버튼 추가: 여기에 코드를 넣는다 -----
         // 예) menu.addButton({ id: 'news', label: { english: 'News', korean: '소식' }, row: 2, onClick() { window.open('news.html'); } });
+        // 예) menu.addButton({ id: 'community', label: { english: 'Community', korean: '커뮤니티' }, items: [{ label: { english: 'Notice', korean: '공지' }, onClick() { console.info('notice'); } }, { separator: true }, { label: 'Links', items: [{ label: 'GitHub', onClick() { window.open('https://github.com/HJOW/NetstormReborn'); } }] }] });
 
         // ----- 2. 기존 버튼의 클릭 바꾸기: 여기에 코드를 넣는다 -----
         // 예) menu.overrideButton('Credits', (runDefault) => { console.info('Credits'); runDefault(); });

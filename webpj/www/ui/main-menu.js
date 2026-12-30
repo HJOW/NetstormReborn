@@ -313,8 +313,8 @@ export class MainMenuScreen {
             if (button.pointerUp(x, y)) activated = button;
             if (wasCaptured) this.dirty = true;
         }
-        // 세 번째 인자는 펼침 메뉴의 왼쪽 위 기준점이다(menu 명령일 때). 그 밖의 명령에서는 버튼을 뗀 위치이다. (2026-10-29 WB03-F)
-        if (activated) this.onCommand?.(activated.command, activated.label, activated.command.type === 'menu' ? this.popupAnchor(activated) : { x, y });
+        // 세 번째 인자는 펼침 메뉴의 왼쪽 위 기준점이다(menu 명령과 homepage.js 가 더한 버튼일 때, 뒤쪽은 2026-12-30 WB04-E3073). 그 밖의 명령에서는 버튼을 뗀 위치이다. (2026-10-29 WB03-F)
+        if (activated) this.onCommand?.(activated.command, activated.label, ['menu', 'homepage'].includes(activated.command.type) ? this.popupAnchor(activated) : { x, y });
         return activated !== null;
     }
 

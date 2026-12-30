@@ -105,6 +105,34 @@ test('잘못된 사용과 실행 오류는 콘솔에 남고 게임으로 돌아�
     assert.deepEqual(errors.map((text) => /뒤쪽 오류|클릭 오류|비동기 오류/u.exec(text)?.[0]), ['뒤쪽 오류', '클릭 오류', '비동기 오류']);
 });
 
+test('2차 메뉴: 항목·구분선·하위 메뉴·체크·비활성을 지금 언어와 상태로 만들고 고른 항목만 부른다', () => {
+    const clicks = []; let sound = true;
+    const { state, menu } = connect({ setup(api) {
+        api.addButton({ id: 'more', label: 'More', items: [
+            { label: { english: 'Notice', korean: '공지 ~1' }, onClick: (given) => clicks.push(['notice', given.language]) }, { separator: true },
+            { label: 'Sound', checked: () => sound, onClick() { sound = !sound; } }, { label: 'Closed', enabled: () => false, onClick: () => clicks.push('closed') },
+            { label: 'Links', items: [{ label: 'One', onClick: () => clicks.push('one') }, { label: 'Deep', items: [{ label: 'Two', onClick() { throw new Error('항목 오류'); } }] }] },
+        ] });
+        api.addButton({ id: 'plain', label: 'Plain', onClick: () => clicks.push('plain') });
+    } }, 'korean');
+    menu.load(); const [more, plain] = menu.buttons(); let items = menu.popupItems(more.command);
+    assert.deepEqual(items.map(({ kind, label, checked, enabled }) => [kind, label, checked, enabled]), [['text', '공지 ~~1', undefined, true], ['separator', undefined, undefined, undefined], ['check', 'Sound', true, true], ['text', 'Closed', undefined, false], ['submenu', 'Links', undefined, undefined]]);
+    assert.equal(menu.popupItems(plain.command), null); assert.equal(menu.popupItems({ type: 'menu', target: 'help' }), null);
+    menu.runItem(items[0].command.argument); menu.runItem(items[4].items[0].command.argument); menu.runItem(items[2].command.argument); assert.deepEqual(clicks, [['notice', 'korean'], 'one']);
+    state.language = 'english'; items = menu.popupItems(more.command); assert.equal(items[0].label, 'Notice'); assert.equal(items[2].checked, false);
+    return collectErrors(() => { menu.runItem(items[4].items[1].items[0].command.argument); menu.runItem('999'); }).then((errors) => { assert.equal(errors.length, 1); assert.match(errors[0], /메뉴 'Two' .*항목 오류/u); });
+});
+
+test('2차 메뉴의 잘못된 정의는 버튼을 추가하지 않고 위치를 알린다', async () => {
+    const entry = { label: 'A', onClick() {} }, loop = []; loop.push({ label: 'Loop', items: loop });
+    const wrong = [[[], /비어 있지/u], [{}, /배열/u], [[null], /1번째 항목/u], [[entry, { label: 'B' }], /2번째 항목.*하나만/u], [[{ ...entry, items: [entry] }], /하나만/u], [[{ onClick() {} }], /label/u], [Array(41).fill(entry), /40개/u], [loop, /5단계/u]];
+    for (const [items, expected] of wrong) {
+        const { menu } = connect({ setup: (api) => api.addButton({ id: 'x', label: 'X', items }) }), errors = await collectErrors(() => menu.load());
+        assert.equal(errors.length, 1); assert.match(errors[0], expected); assert.deepEqual(menu.buttons(), []);
+    }
+    const { menu } = connect({ setup: (api) => api.addButton({ id: 'x', label: 'X', onClick() {}, items: [entry] }) }); assert.match((await collectErrors(() => menu.load()))[0], /하나만/u);
+});
+
 test('추가한 버튼은 해당 줄 끝에 붙고 눌러 실행되며, 지우면 화면이 처음과 같다', () => {
     const received = [], screen = new MainMenuScreen({ resources, onCommand: (command, label) => received.push([command, label]) });
     const picture = () => { const surface = new IndexedSurface(1024, 768); screen.render(surface); return Buffer.from(surface.pixels); };
@@ -131,9 +159,10 @@ test('기본 템플릿 두 개는 메뉴를 바꾸지 않고 자리만 마련한
         window.netstormHomepage.setup({ language: 'korean', addButton: () => assert.fail('추가하면 안 된다'), overrideButton: () => assert.fail('바꾸면 안 된다') });
         assert.equal((source.match(/여기에 코드를 넣는다 -----/gu) ?? []).length, 2, file);
         // 주석으로 적은 예시 두 줄은 실제로 쓸 수 있는 코드여야 한다.
-        const examples = [...source.matchAll(/\/\/ 예\) (.+)$/gmu)].map((match) => match[1]); assert.equal(examples.length, 2, file);
+        const examples = [...source.matchAll(/\/\/ 예\) (.+)$/gmu)].map((match) => match[1]); assert.equal(examples.length, 3, file);
         const { menu } = connect({ setup: (api) => vm.runInNewContext(examples.join('\n'), { menu: api, window: {}, console: { info() {} } }) }, 'korean');
         menu.load(); assert.equal(menu.buttons()[0].text, '소식'); assert.equal(menu.run({ type: 'tell' }, 'Credits', () => {}), true);
+        assert.equal(menu.popupItems(menu.buttons()[1].command).map((item) => `${item.kind}:${item.label ?? ''}`).join(' '), 'text:공지 separator: submenu:Links', file);
     }
 });
 
