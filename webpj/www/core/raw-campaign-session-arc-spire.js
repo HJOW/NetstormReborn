@@ -35,6 +35,7 @@ export class RawCampaignSessionArcSpire {
             beam: (source, target) => { this.#live(); o.particles.addBeam(source, target, 'shortZap.wav'); }, // 현재 같은 입자/위치 음향 몸체다.
             damage: (victim, amount, owner, attacker) => { this.#live(); if (typeof damage !== 'function') throw new Error('ArcSpire 실제 피해 미연결'); damage(victim, amount | 0, owner & 0xff, attacker); }, // 원문이 복사한 피해 함수와 signed/BYTE 인수다.
             setFrame: (sid, frame, flags) => { this.#live(); c.frame.set(sid, frame, flags); }, // 현재 같은 프레임/표시를 갱신한다.
+            link: (parent, other) => o.arcLink?.(parent, other) ?? null, // 21차 캠페인의 업그레이드만 배율을 돌려준다. (2026-12-30 E3080)
             damageable: (sid, event, count, value) => { this.#live(); return o.assetBindings.regular.damageableHandle(sid, event, count, value); }, // 현재 같은 공통 Regular의 반환을 보존한다.
         };
         this.hooks = hooks; this.state = { get editor() { return o.globals.editor; } };

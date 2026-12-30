@@ -193,6 +193,7 @@ export class RawCampaignSessionOwners {
     noRegion = 127; handle;
     // 현재 자산 처리기/예약 피해와 후속 생성자에서 채울 실제 이동·건설·의식 슬롯이다.
     unitScale = null; // 유닛별 피해 배율 함수이다(sid → 1 이상). 21차 캠페인의 업그레이드만 연결하고 다른 미션은 null 이다. (2026-12-29 E3066)
+    arcLink = null; // 이어진 두 아크 스파이어(부모, 이웃 SID)의 { range, damage } 배율 함수이다. 연결하는 곳은 unitScale 과 같다. (2026-12-30 E3080)
     unitRange = null; // 유닛별 사정거리 배율 함수이다. 연결하는 곳은 unitScale 과 같다. (2026-12-30 E3076)
     keepIsland = null; // 21차 캠페인의 월드 처리이다(다른 미션은 null). (2026-12-29 E3056)
     assetModules = null; developerDamage = null; decorationHit = null; archerCommand = 0x030000b0;

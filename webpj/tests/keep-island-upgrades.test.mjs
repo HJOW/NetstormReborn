@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { openKeepIsland, stages } from './keep-island-support.mjs';
 import { setRawSquidHitPoints } from '../www/core/raw-squid-word.js';
 import { keepIslandCells } from '../www/core/keep-island-world.js';
-import { keepIslandPowerScale, keepIslandRangeScale } from '../www/core/keep-island-upgrades.js';
+import { keepIslandLinearScale, keepIslandPowerScale, keepIslandRangeScale } from '../www/core/keep-island-upgrades.js';
 import { keepIslandUpgradeItem, parseKeepIslandUpgradeTarget } from '../www/core/keep-island-text.js';
 
 // 적이 한 마리만 천천히 나오는 짧은 웨이브이다. HP 가 많아 시험 동안 죽지 않는다.
@@ -37,7 +37,7 @@ test('업그레이드: 공격 시설과 제네레이터만 4초 걸려 10레벨�
     try {
         run.o.hp.addSp(1, 200000);
         // 업그레이드 가능한 유닛마다 배치해 레벨별 가격, HP, 사거리를 확인한다.
-        for (const name of ['sunArcher', 'windArcher', 'thunderArcher', 'sunCannon', 'rainCannon', 'thunderCannon', 'windAviary', 'rainAviary', 'windBattery', 'rainBattery', 'thunderBattery']) {
+        for (const name of ['sunArcher', 'windArcher', 'thunderArcher', 'sunCannon', 'rainCannon', 'thunderCannon', 'windAviary', 'rainAviary', 'windBattery', 'rainBattery', 'thunderBattery', 'thunderFence']) {
             const sid = run.put(name, x, 200), base = run.o.hp.maxHitPoints(sid), cost = run.o.hp.typeCostUnits(run.type(name)), frame = run.pool.slot(sid).slice(36, 40); x += 12;
             // 아처와 제네레이터 하나씩은 끝까지, 나머지는 3레벨까지 올린다. 모두 끝까지 올리면 시험이 네 배로 길어진다.
             const top = name === 'sunArcher' || name === 'windBattery' ? 10 : 3;
@@ -51,8 +51,8 @@ test('업그레이드: 공격 시설과 제네레이터만 4초 걸려 10레벨�
             if (top === 10) { assert.equal(run.upgrades.state(sid).reason, 'max'); assert.equal(run.upgrades.request(sid), false); }
             if (name.endsWith('Battery')) assert.deepEqual(run.pool.slot(sid).slice(36, 40), frame, '전후 그림이 같다');
         }
-        // 펜스, Outpost, 워크샾은 업그레이드 대상이 아닌지 확인한다.
-        for (const name of ['thunderFence', 'outpost', 'sunFactory']) { const sid = run.put(name, x, 200); x += 12; assert.equal(run.upgrades.state(sid), null, name); assert.equal(run.upgrades.request(sid), false); }
+        // Outpost, 워크샾은 업그레이드 대상이 아닌지 확인한다.
+        for (const name of ['outpost', 'sunFactory']) { const sid = run.put(name, x, 200); x += 12; assert.equal(run.upgrades.state(sid), null, name); assert.equal(run.upgrades.request(sid), false); }
         assert.equal(run.upgrades.state(run.island.temple), null); assert.deepEqual(run.diagnostics, []);
     } finally { run.close(); }
 });
@@ -106,5 +106,55 @@ test('업그레이드: 제네레이터의 공급 범위만 넓어지고, 진행 
         const covers = (source, distance) => { const from = run.o.gunTarget.center(source); return run.o.energySupply.covers(source, [0, 0, 0, 0], from[0] + distance, from[1], 0, 0); };
         assert.ok(center[0] > 0 && covers(sid, radius * 0.98) && !covers(sid, radius * 1.02)); run.upgrades.request(sid); run.step(1); assert.ok(!covers(sid, 1), '진행 중에는 공급하지 않는다'); assert.ok(covers(other, 1)); run.step(3.4);
         assert.ok(covers(sid, radius * 1.08) && !covers(sid, radius * 1.12)); run.upgrade(sid); assert.ok(covers(sid, radius * 1.18) && !covers(sid, radius * 1.22)); run.upgrade(sid); assert.ok(covers(sid, radius * 1.18) && !covers(sid, radius * 1.22), '4레벨부터는 넓어지지 않는다'); assert.ok(!covers(other, radius * 1.02), '다른 제네레이터는 그대로다');
+    } finally { run.close(); }
+});
+
+test('회수: 건설과 끝난 업그레이드에 들어간 돈의 25%이고, HP 로 줄며, 진행 중인 값은 워크샾처럼 넣지 않는다', () => {
+    const run = scene();
+    try {
+        run.o.hp.addSp(1, 200000); const sid = run.put('sunArcher', 60, 200), other = run.put('sunArcher', 80, 200), refund = (target) => run.o.hp.plan(target, 1, true).refund, pay = (target) => { run.o.hp.refund(target, 1, true); run.o.world.destroy(target, 0x200000); }, got = [refund(sid)]; // pay 는 회수 명령을 받은 쪽의 본문과 같다.
+        for (let level = 2; level <= 10; level += 1) { run.upgrade(sid); got.push(refund(sid)); } // 레벨마다 회수 금액을 모은다.
+        const cost = run.o.hp.typeCostUnits(run.type('sunArcher')), first = Math.floor(cost / 4); assert.equal(cost, 300); assert.deepEqual(got, [75, 150, 240, 348, 477, 633, 819, 1043, 1312, 1634], '건설 가격 300, 10레벨까지 6,539'); assert.equal(refund(other), first, '같은 종류의 다른 유닛은 그대로다');
+        const full = run.at(sid).hp; setRawSquidHitPoints(run.pool, sid, Math.floor(full * 0.75)); assert.ok(Math.abs(refund(sid) - 1225) <= 1); setRawSquidHitPoints(run.pool, sid, Math.floor(full / 2) - 1); assert.equal(refund(sid), 0, '절반 아래면 0이다');
+        // 진행 중에 회수하면 방금 낸 값은 돌려받지 못한다. 실제 지급액이 계산과 같다.
+        run.upgrades.request(other); run.step(1); assert.equal(refund(other), first); const money = run.sp(), pool = run.o.rewardState.currentGeyserPool(); pay(other); assert.equal(run.sp() - money, first); assert.equal(run.o.rewardState.currentGeyserPool() - pool, cost - first);
+        setRawSquidHitPoints(run.pool, sid, full); const before = run.sp(), kept = run.o.rewardState.currentGeyserPool(); pay(sid); assert.equal(run.sp() - before, 1634); assert.ok(run.o.rewardState.currentGeyserPool() - kept > 0, '간헐천 자원이 줄지 않는다');
+    } finally { run.close(); }
+});
+
+test('회수: 워크샾은 원래대로 레벨만큼의 건설 가격을 기준으로 한다', () => {
+    const run = scene();
+    try {
+        const find = (name) => { for (let sid = 2; sid < run.pool.capacity; sid += 1) if (!(run.pool.slot(sid)[11] & 7) && run.pool.slot(sid)[10] === run.type(name)) return sid; return 0; }, refund = (sid) => run.o.hp.plan(sid, 1, true).refund;
+        assert.deepEqual(['sunFactory', 'windFactory', 'rainFactory', 'thunderFactory'].map((name) => refund(find(name))), [600, 250, 250, 250]);
+    } finally { run.close(); }
+});
+
+test('아크 스파이어: 공격력은 5%씩 더해지고, 이어진 둘 중 낮은 레벨을 방향마다 따로 쓴다', () => {
+    assert.deepEqual([1, 2, 3, 5, 10].map((level) => keepIslandLinearScale(level, 5)), [1, 1.05, 1.1, 1.2, 1.45]);
+    const run = scene();
+    try {
+        run.o.hp.addSp(1, 2000000); const enemyOwner = 2;
+        // 가운데(corner)에서 오른쪽(right)과 아래(below)로 이어지고, 그 사이마다 HP 가 많은 적을 하나씩 세운다.
+        const corner = run.put('thunderFence', 60, 200), right = run.put('thunderFence', 72, 200), below = run.put('thunderFence', 60, 212);
+        const enemy = (x, y) => { const sid = run.o.world.create(run.type('bulf'), 0); run.o.ownership.setOwner(sid, enemyOwner); run.o.world.pop(sid, x, y, 0); setRawSquidHitPoints(run.pool, sid, 1000000); return sid; }, across = enemy(66, 200), down = enemy(60, 206);
+        // 한 번의 방전이 두 방향의 적에게 준 피해다. 두 적의 HP 가 모두 줄어든 첫 순간까지 기다린다.
+        const zap = () => { const start = [run.at(across).hp, run.at(down).hp]; let lost = [0, 0]; run.step(2.5, () => { lost = [start[0] - run.at(across).hp, start[1] - run.at(down).hp]; return lost[0] > 0 && lost[1] > 0; }); return lost; };
+        const raise = (sid, level) => { while (run.upgrades.level(sid) < level) run.upgrade(sid); };
+        assert.deepEqual(zap(), [45, 45]); raise(corner, 5); assert.deepEqual(zap(), [45, 45], '한쪽만 올리면 낮은 쪽을 쓴다');
+        raise(right, 3); assert.deepEqual(zap(), [49, 45], '가로만 3레벨이 된다'); raise(below, 5); assert.deepEqual(zap(), [49, 54], '가로 110%, 세로 120%'); raise(right, 10); raise(below, 10); assert.deepEqual(zap(), [54, 54], '가운데가 5레벨이다');
+        raise(corner, 10); assert.deepEqual(zap(), [65, 65], '10레벨 145%'); assert.equal(run.o.hp.maxHitPoints(corner), Math.round(1000 * 1.2 ** 9), 'HP 는 다른 유닛과 같은 복리다');
+        // 진행 중에는 그 스파이어로 이어지는 방향이 끊긴다. 최고 레벨인 셋 대신 새로 놓은 것으로 본다.
+        const fresh = run.put('thunderFence', 72, 230), pair = run.put('thunderFence', 84, 230), between = enemy(78, 230); run.step(1.5); assert.ok(run.at(between).hp < 1000000); run.upgrades.request(pair); run.step(0.2); const quiet = run.at(between).hp; run.step(3); assert.equal(run.at(between).hp, quiet); run.step(3); assert.ok(run.at(between).hp < quiet); assert.equal(run.upgrades.level(fresh), 1);
+    } finally { run.close(); }
+});
+
+test('아크 스파이어: 이어지는 거리도 둘 중 낮은 레벨을 따라 45·49·54칸 안쪽이다', () => {
+    const run = scene();
+    try {
+        run.o.hp.addSp(1, 2000000); const left = run.put('thunderFence', 20, 200), far = run.put('thunderFence', 68, 200), sid = run.o.world.create(run.type('bulf'), 0); run.o.ownership.setOwner(sid, 2); run.o.world.pop(sid, 40, 200, 0); setRawSquidHitPoints(run.pool, sid, 1000000);
+        const hit = () => { const start = run.at(sid).hp; run.step(2.5); return start - run.at(sid).hp > 0; }; // 48칸 떨어져 있다.
+        assert.equal(hit(), false); run.upgrade(left); assert.equal(hit(), false, '한쪽만 올리면 이어지지 않는다'); run.upgrade(far); assert.equal(hit(), true, '둘 다 2레벨이면 49칸 안쪽이라 이어진다');
+        const storage = run.o.world.storage; assert.equal(typeof storage.arcLink, 'function', '실제 게임은 저장소의 정기를 쓴다'); run.island.dispose(); assert.deepEqual([run.o.arcLink, storage.arcLink], [null, null]); assert.equal(run.o.hp.plan(far, 1, true).refund, 120, '떠나면 원래 가격 400의 25%에 HP 비율(1200/1000)만 곱한다');
     } finally { run.close(); }
 });

@@ -8,7 +8,7 @@
 
 | 구분 | 지금 있는 일 | 자세한 곳 |
 | --- | --- | --- |
-| **다음 작업** | **[DN-KYIS-15 21차 추가 조정](#keep-your-island)**(2026-12-30 등록, 구현 전. 선행: 웹의 WB-KYIS-16). 그 앞에 등록된 작업은 모두 끝났다. 2026-12-30의 메인 메뉴 추가 요구(DN-TIP-1, DN-KNOW-1~2)는 2.510에서, 2026-12-29에 등록한 작업은 2.502~2.509에서 끝났다 | [작업 항목](#main-menu-additions) |
+| **다음 작업** | **[DN-KYIS-15 21차 추가 조정](#keep-your-island)**(2026-12-30 등록, 구현 전. 선행이던 웹의 WB-KYIS-16은 E3080에서 끝났다). 그 앞에 등록된 작업은 모두 끝났다. 2026-12-30의 메인 메뉴 추가 요구(DN-TIP-1, DN-KNOW-1~2)는 2.510에서, 2026-12-29에 등록한 작업은 2.502~2.509에서 끝났다 | [작업 항목](#main-menu-additions) |
 | 이 PC에서 바로 할 수 있는 일 | 위 작업 말고 사용자 확인·장치·허락 없이 할 수 있는 새 구현은 없다. 21차 캠페인([DN-KYIS](#keep-your-island))은 2.496에서 끝났다. 정기 전체 회귀([5절](#regression-next))는 시작 시점을 사용자에게 묻는다. Linux 영상·모드 라이브러리(R10-08·09)는 2.506에서 끝났다 | [DN-KYIS](#keep-your-island)·[재대조](#dn-experience)·[FSR 3.1](#dotnet-dlss)·[R10](#r10-detail) |
 | 다른 PC·장치가 필요한 일 | 실제 GPU가 있는 Linux, PC 두 대의 LAN, Apple Silicon Mac, Windows 11/ARM·4K·다른 GPU | [DN-V6](#verify-bundles)·[R10](#r10-detail) |
 | 사용자가 할 일 | 직접 플레이·완주, 전체화면·소리·터치, 번역 문장 검수 | [사용자 개입 목록](#user-needed) |
@@ -97,9 +97,9 @@
   - [x] **DN-KYIS-04 적.** [2.495](docs/dotnet-keep-your-island-2495-20261229.md)에서 끝냈다. 적 종류별 모양과 수입 25%, 실제 포격 처치를 확인했다.
   - [x] **DN-KYIS-05 사용 제한과 가격.** [2.495](docs/dotnet-keep-your-island-2495-20261229.md)에서 끝냈다. 아크 스파이어 800, 다시 시작해도 800이고 금지 유닛은 목록에 없다.
   - [ ] **DN-KYIS-15 추가 조정 네 가지(2026-12-30 AGENTS `837956303`과 사용자 요청).** 난이도별 시작 자금, Arc Spire 업그레이드, 6번째 웨이브부터 난이도 심화, 업그레이드 비용을 넣은 회수 금액. 규칙은 [공통 계약 3.2절](docs/keep-your-island-sacred-contract-20261229.md#balance-3), 완료 기준은 [공통 등록](LEFT_JOBS.md#keep-your-island-balance-3)을 따른다. 선행: CM-KYIS-16, WB-KYIS-16.
-    - [ ] **15-01 시작 자금과 웨이브 HP.** `Mission/KeepIslandStages.cs`의 `StartMoney`·`Header`와 `WaveHp`를 고친다.
+    - [ ] **15-01 시작 자금과 웨이브 HP.** 다시 시작할 때 처음 난이도가 남는지도 확인한다(웹에 있던 결함). 새 값은 `difficultyMoney`·`hpPerWaveLate`·`upgrade.linearDamage`에 있다. `Mission/KeepIslandStages.cs`의 `StartMoney`·`Header`와 `WaveHp`를 고친다.
     - [ ] **15-02 회수 금액.** `RawSquidReward.SalvageRefund`에 유닛별로 낸 업그레이드 비용을 더하는 선택 장치를 두고 이 캠페인만 연결한다. 워크샾은 이미 규칙대로이므로 바꾸지 않는다.
-    - [ ] **15-03 Arc Spire.** 메뉴 대상에 넣고 HP와 공격력 배율을 나눈다. 전류의 피해와 연결 거리가 업그레이드 배율을 거치게 한다.
+    - [ ] **15-03 Arc Spire.** 메뉴 대상에 넣고 HP와 공격력 배율을 나눈다. 전류의 피해와 연결 거리가 업그레이드 배율을 거치게 하고, 이웃마다 두 레벨 중 낮은 값을 쓴다. 화면 없는 시험과 실제 게임이 다른 전류 본문을 쓸 수 있으므로 실제 실행에서도 피해를 잰다([E3080](docs/keep-island-balance-e3080-20261230.md)의 교훈).
     - [ ] **15-04 확인과 배포.** 관련 시험, 실제 시계로 실행한 창 확인, 새 ZIP을 `dist/`에 만든다. 전체 회귀는 사용자에게 묻는다.
   - [x] **DN-KYIS-14 공중 적의 퍼진 등장(2026-12-30 사용자 요청).** [2.513](docs/keep-island-air-spread-e3078-dn2513-20261230.md) 완료.
   - [x] **DN-KYIS-13 붉은 다리의 이음새(2026-12-30 사용자 제보).** [2.512](docs/keep-island-bridge-e3077-dn2512-20261230.md) 완료.

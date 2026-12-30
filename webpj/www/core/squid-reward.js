@@ -174,6 +174,7 @@ export class SquidReward {
     #creditWallet = null;
     #virtualCalls = 0;
     #prices = null; // 이 월드에서만 쓰는 TYPE 별 가격이다(bindPrices). (2026-12-29 E3056)
+    #invested = null; // 유닛별로 건설 뒤에 더 들어간 돈이다(bindInvested). (2026-12-30 E3080)
     #hitPointScale = null; // 유닛별 최대 HP 배율이다(bindHitPointScale). (2026-12-29 E3066)
     #excluded = null; // 삭제 보상을 주지 않을 객체의 판정이다(bindExclusion). (2026-12-29 E3055)
 
@@ -321,8 +322,8 @@ export class SquidReward {
         return ftol(sum);
     }
 
-    // 0043cb30: 해체 환불용 float 비용이다. 합계를 x87 에 둔 채 너겟 외에는 1/4 을 곱하고 float 로 저장한다.
-    #salvageCost(type, count) {
+    // 0043cb30: 해체 환불용 float 비용이다. extra 는 이 유닛에 건설 뒤에 더 들어간 돈이며 원래 규칙에서는 0이다. 합계를 x87 에 둔 채 너겟 외에는 1/4 을 곱하고 float 로 저장한다.
+    #salvageCost(type, count, extra = 0) {
         if (type >= this.#current().length) throw new RangeError('보상 환불 타입 범위 오류');
         const n = this.#terms(type, count);
         let sum = 0;
@@ -331,13 +332,14 @@ export class SquidReward {
             sum = Math.fround(this.typeCostUnits(type)) * (n + 1);
             if (Math.abs(sum) >= EXACT_LIMIT) throw new RangeError('보상 비용 곡선 누적 범위 오류');
         }
+        sum += extra;
         return Math.fround(type !== this.#state.currentNuggetType() ? sum * SALVAGE_SCALE : sum);
     }
 
     // 0044c240: 메뉴가 보존한 명시 TYPE/가상 개수와 현재 HP 로 환불만 계산한다(SP 지급·새 가상 개수 조회 없음).
     salvageRefund(sid, type, count) {
         if (type === this.#state.currentAliasType()) return 0;
-        const cost = this.#salvageCost(type, count);
+        const cost = this.#salvageCost(type, count, this.#invested?.(sid) ?? 0);
         if (!this.hasHitPoints(sid)) return ftol(cost);
         const raw = this.#raw(sid);
         const hp = (raw[HP] | (raw[HP + 1] << 8) | (raw[HP + 2] << 16) | (raw[HP + 3] << 24)) | 0;
@@ -436,6 +438,12 @@ export class SquidReward {
         this.#hitPointScale = scale;
     }
 
+    // invested(sid) 는 그 유닛에 건설 뒤에 더 들어간 돈(정수)이다. 회수 금액은 건설 가격에 이 값을 더한 돈의 25%다. null 이면 원래 규칙이다. 21차 캠페인의 업그레이드가 쓴다. (2026-12-30 E3080)
+    bindInvested(invested) {
+        if (invested !== null && typeof invested !== 'function') throw new TypeError('들어간 돈 조회는 함수여야 합니다');
+        this.#invested = invested;
+    }
+
     // excluded(sid) 가 true 인 객체는 보상과 간헐천 자원을 만들지 않는다. null 이면 모두 원래 규칙이다. 21차 캠페인의 적은 자료의 가치로 따로 지급하므로 쓴다. (2026-12-29 E3055)
     bindExclusion(excluded) {
         if (excluded !== null && typeof excluded !== 'function') throw new TypeError('보상 제외 판정은 함수여야 합니다');
@@ -450,8 +458,8 @@ export class SquidReward {
         // 로컬 소유자는 0040eec0, 다른 소유자는 0041df80 이며 패치판에서는 같은 SP 가산 몸체다.
         if (recipient === this.#bookkeeping.localOwner) this.addSp(recipient, Math.fround(plan.refund));
         else this.addSp(recipient, Math.fround(plan.refund));
-        const state = this.#state;
-        state.storeGeyserPool((state.currentGeyserPool() + ((plan.cost - plan.refund) | 0)) | 0);
+        const state = this.#state, invested = salvage ? this.#invested?.(sid) ?? 0 : 0; // 업그레이드한 유닛의 환불액은 건설 가격보다 클 수 있으므로 들어간 돈 전체에서 뺀다. (2026-12-30 E3080)
+        state.storeGeyserPool((state.currentGeyserPool() + ((plan.cost + invested - plan.refund) | 0)) | 0);
         return plan;
     }
 }

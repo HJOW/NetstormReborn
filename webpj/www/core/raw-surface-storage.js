@@ -385,6 +385,7 @@ export class RawSurfaceStorage {
     // 다리·아크·애시드·펜스 장기 정기 본문과 공격 정기 확보 메모리이다. (2026-12-08 WB04-E1832)
     #bridgeEvents = null;
     #arcSpire = null;
+    arcLink = null; // 이어진 두 아크 스파이어의 { range, damage } 배율 함수이다. 실제 게임의 전류는 이 저장소의 정기가 내므로 21차 캠페인이 세션과 함께 여기에도 연결하고, 떠날 때 null 로 되돌린다. (2026-12-30 E3080)
     #acidFence = null;
     #attackReservation = null;
     #fenceRegular = null;
@@ -2670,6 +2671,7 @@ export class RawSurfaceStorage {
             const hooks = {
                 range: (parent) => this.types[this.pool.slot(parent)[10]].range,
                 damageRate: (parent) => this.types[this.pool.slot(parent)[10]].damagePerSecond,
+                link: (parent, other) => this.arcLink?.(parent, other) ?? null,
                 // 좌표 검색은 SID 기준 findTypeAt이 아니라 점 기준 findTypeAtPoint를 쓴다(y 좌표를 TYPE으로 읽던 결함, 2026-12-22 E2931).
                 find: (x, y, type) => RawDaisDeletion.findTypeAtPoint(this.pool, this.hash, this.types, x, y, type),
                 // 영역 안 객체를 finder 로 순회하며 consume 함수에 넘긴다.

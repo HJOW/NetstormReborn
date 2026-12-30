@@ -34,7 +34,7 @@ test('Twisted Tide: Arc Spire 는 800이 나가고, 이긴 뒤에도 게임이 �
   const card = (await view()).deck.find((item) => item.type === 'thunderFence'); expect(card.cost).toBe(800); await press(card.x, card.y); let place = null;
   // 후보 위치를 차례로 시험해 Arc Spire를 놓을 수 있는 자리를 찾는다.
   for (const [x, y] of [[600, 220], [700, 300], [560, 160], [500, 500], [600, 600]]) { await move(x, y); place = (await page.evaluate(() => window.agent.placementCandidates({ radius: 9, limit: 50 }))).candidates[0] ?? null; if (place) break; }
-  expect(place).toBeTruthy(); await press(place.x, place.y); await step(20); expect((await view()).stormPower).toBe(200);
+  expect(place).toBeTruthy(); await press(place.x, place.y); await step(20); expect((await view()).stormPower).toBe(1200);
   // 첫 웨이브를 바로 시작하고 두 적이 신전에 닿을 때까지 둔다.
   await page.evaluate(() => window.netstorm._campaignWorld.session().keepIsland().startNow());
   const temple = (await view()).objects.find((item) => item.type === 'rainVortex'); let shots = 0;

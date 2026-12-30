@@ -4108,8 +4108,8 @@ export class Netstorm {
     async _beginKeepIsland(name, loading = null) {
         const generation = this._loadGeneration, bundle = await this._assetLoader.loadBundle(SKIRMISH_BUNDLE);
         if (generation !== this._loadGeneration || !this._clientGuide || this._state !== AppState.MAIN_MENU || (loading && this._missionLoadingWindow !== loading)) return false;
-        const files = this._gameData.files, data = parseKeepIslandStages(files.read(KEEP_ISLAND_DATA_PATH)), stage = findKeepIslandStage(data, name);
-        const source = createKeepIslandFileSource({ data, stage, technology: keepIslandTechnology(createFortTypes(this._gameAssets.typeTable).records, data.rules), emptyWorld: makeKeepIslandWorldFort(bundle.get('d/FWOS9.fort'), stage),
+        const files = this._gameData.files, data = parseKeepIslandStages(files.read(KEEP_ISLAND_DATA_PATH)), stage = findKeepIslandStage(data, name), difficulty = () => this._keepIslandPlan.difficulty; // 계획의 난이도 하나를 시작 자금과 적 HP 가 함께 쓴다.
+        const source = createKeepIslandFileSource({ data, stage, difficulty, technology: keepIslandTechnology(createFortTypes(this._gameAssets.typeTable).records, data.rules), emptyWorld: makeKeepIslandWorldFort(bundle.get('d/FWOS9.fort'), stage),
             pathSpec: (key, value) => this._gameData.pathSpec(key, value), read: (path) => files.read(path) });
         if (this._campaignWorld || this._clientGuide.current()) this._leaveCampaignMission();
         if (loading && this._missionLoadingWindow === loading && !this._mainMenu?.dialog) this._mainMenu.setDialog(loading);
@@ -4241,7 +4241,10 @@ export class Netstorm {
     _restartCampaignMission() {
         const last = this._lastCampaignMission; if (!last || !this._clientGuide) return false;
         this._mods?.end('restart');
-        this._leaveCampaignMission(); this._clientGuide.begin(last.name, last.demo, last.mode, last.source ?? null); return true;
+        this._leaveCampaignMission();
+        // 21차 캠페인은 다시 시작할 때의 난이도로 시작 자금과 적 HP 를 정한다. 전에는 처음 시작할 때의 난이도가 남았다. (2026-12-30 E3080)
+        if (this._keepIslandPlan) this._keepIslandPlan = { ...this._keepIslandPlan, difficulty: keepIslandDifficultyIndex(this._settings?.get('difficulty')) };
+        this._clientGuide.begin(last.name, last.demo, last.mode, last.source ?? null); return true;
     }
 
     // 이미 받은 공개 자산으로 정적 지형을 연다. 플레이어/미션 상태·진행 저장·현재 미션 Config는 바꾸지 않는다.

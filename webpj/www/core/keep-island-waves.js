@@ -23,8 +23,10 @@ export function keepIslandSpawnList(groups, pace) {
     return list;
 }
 
-// 0 부터 센 웨이브에 나오는 적의 HP 배율이다. 첫 웨이브가 1 이고 웨이브마다 percent % 를 더한다. 뒤로 갈수록 자금이 쌓여 쉬워지던 것을 막는다. (2026-12-29 E3068)
-export function keepIslandWaveHp(wave, percent) { return (100 + wave * percent) / 100; }
+// 0 부터 센 웨이브에 나오는 적의 HP 배율이다. 첫 웨이브가 1 이고 웨이브마다 rules.hpPerWave % 를 더한다. rules.hpPerWaveLate.after 번째 웨이브를 지나면 그 값 대신 percent % 를 더한다. 뒤로 갈수록 자금이 쌓여 쉬워지던 것을 막는다. (2026-12-29 E3068, 2026-12-30 E3080: 6번째 웨이브부터 더 많이 더함)
+export function keepIslandWaveHp(wave, rules) {
+    const late = rules.hpPerWaveLate; return (100 + wave * rules.hpPerWave + Math.max(0, wave + 1 - late.after) * (late.percent - rules.hpPerWave)) / 100;
+}
 
 // 남은 초를 'M:SS' 로 바꾼다. 0 초가 되기 전에는 1 초로 올려 보인다.
 export function keepIslandClock(seconds) {

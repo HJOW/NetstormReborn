@@ -68,7 +68,9 @@ export function postPopArcSpire(pool, parent, flags, reserve, regular, damageabl
 
 // 아크 스파이어 실행기이다. 사용: new RawArcSpire(pool, types, frames, spots, alliances, state, hooks).
 // pool 은 10.78 풀, types 는 188개 {flags1, flags2}, frames 는 188개 프레임 코드 배열(길이가 numFrames), spots 는 256×256 표면 바이트, alliances 는 방향 있는 81개 값, state.editor 는 편집 모드 전역(매번 읽음)이다.
-// hooks = { range, damageRate, find, iterate, beam, damage, setFrame, damageable }. (2026-11-08 WB04-E49)
+// hooks = { range, damageRate, find, iterate, beam, damage, setFrame, damageable, link? }.
+// link(부모, 이웃) 은 이 둘이 이어질 때 쓸 { range, damage } 배율이며, 이웃 자리에 부모를 넣으면 부모가 닿을 수 있는 가장 먼 배율이다. 없거나 null 을 돌려주면 원본 그대로다. 21차 캠페인만 연결한다. (2026-12-30 E3080)
+// (2026-11-08 WB04-E49)
 export class RawArcSpire {
     // 표시 프로세스가 객체를 읽는 객체 풀이다.
     #pool;
@@ -142,7 +144,7 @@ export class RawArcSpire {
             buffer[next] = other;
             next += 1;
         }
-        return { found: true, count: next };
+        return { found: true, count: next, other, stored: next !== count };
     }
 
     // 48c410: 적 후보는 먼저 모두 모으며(최대 40), 각 빔/피해 뒤 현재 상태·owner 를 다시 읽는다. neighbors 는 동맹 이웃 SID 목록이다. (2026-11-08 WB04-E49)
@@ -185,38 +187,45 @@ export class RawArcSpire {
         const source = this.#position(parent);
         const x = truncate(source[0]);
         const y = truncate(source[1]);
-        const range = truncate(Math.fround(need(hooks.range)(parent)));
+        const base = Math.fround(need(hooks.range)(parent)), own = hooks.link?.(parent, parent) ?? null;
+        const range = truncate(own ? base * own.range : base);
+        // 찾은 이웃과 이어질 수 있는지와 그 방향의 피해다. 두 스파이어의 레벨이 다르면 방향마다 값이 달라진다. 닿지 않는 이웃은 없는 것으로 본다. (2026-12-30 E3080)
+        const linked = (found, distance) => {
+            const link = found.found && own ? hooks.link(parent, found.other) : null; if (!link) return { ...found, damage };
+            return distance < truncate(base * link.range) ? { ...found, damage: truncate(Math.fround(period) * Math.fround(hooks.damageRate(parent)) * link.damage) } : { found: false, count: found.count - (found.stored ? 1 : 0), damage };
+        };
         const endX = truncate(Math.min(source[0] + range, 254.0));
         const endY = truncate(Math.min(source[1] + range, 254.0));
         const buffer = new Array(BUFFER_CAPACITY).fill(0);
         let count = 0;
+        let power = damage;
         // 가로 축: 표면 비트 1 이 있는 칸만 위치 검색을 실행한다.
         if (this.#spotUnion({ left: x, top: y, right: (endX - 1) | 0, bottom: y }) & SURFACE_BIT) {
             // 부모 오른쪽 칸부터 끝 직전까지 순서대로 훑는다.
             for (let at = x + 1; at < endX; at += 1) {
                 if (at < 0 || at >= MAP_SIDE || y < 0 || y >= MAP_SIDE) throw new RangeError('아크 스파이어 가로 지도 범위');
                 if (this.#spots[y * MAP_SIDE + at] & SURFACE_BIT) {
-                    const found = this.collect(parent, buffer, count, at, y, pool.slot(parent)[TYPE_OFFSET]);
-                    count = found.count;
+                    const found = linked(this.collect(parent, buffer, count, at, y, pool.slot(parent)[TYPE_OFFSET]), at - x);
+                    count = found.count; power = found.damage;
                     if (found.found) break;
                 }
             }
         }
-        this.strike(parent, buffer.slice(0, count), damage);
-        count = 0;
+        this.strike(parent, buffer.slice(0, count), power);
+        count = 0; power = damage;
         // 세로 축: 앞선 가로 효과 뒤에도 현재 같은 지도/부모를 읽는다.
         if (this.#spotUnion({ left: x, top: y, right: x, bottom: (endY - 1) | 0 }) & SURFACE_BIT) {
             // 부모 아래 칸부터 끝 직전까지 순서대로 훑는다.
             for (let at = y + 1; at < endY; at += 1) {
                 if (at < 0 || at >= MAP_SIDE || x < 0 || x >= MAP_SIDE) throw new RangeError('아크 스파이어 세로 지도 범위');
                 if (this.#spots[at * MAP_SIDE + x] & SURFACE_BIT) {
-                    const found = this.collect(parent, buffer, count, x, at, pool.slot(parent)[TYPE_OFFSET]);
-                    count = found.count;
+                    const found = linked(this.collect(parent, buffer, count, x, at, pool.slot(parent)[TYPE_OFFSET]), at - y);
+                    count = found.count; power = found.damage;
                     if (found.found) break;
                 }
             }
         }
-        this.strike(parent, buffer.slice(0, count), damage);
+        this.strike(parent, buffer.slice(0, count), power);
     }
 
     // 48c6e0: signed count 증가는 DWORD 감김 뒤 비교하며, event0 의 count0 은 공격하지 않는다. 반환은 공통 damageable 의 float 이다. (2026-11-08 WB04-E49)

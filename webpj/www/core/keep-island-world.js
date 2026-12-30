@@ -206,7 +206,7 @@ export class KeepIslandWorld {
         o.ownership.setOwner(sid, ENEMY);
         if (BALLOONS.includes(unit)) this.#write(sid).setUint8(HEIGHT_AT, CRUISE_HEIGHT);
         o.world.pop(sid, start.x, start.y, 0);
-        setRawSquidHitPoints(o.core.pool, sid, Math.max(1, Math.round(base.hp * step.hp * data.rules.difficultyHp[difficulty] * keepIslandWaveHp(this.#waves.wave, data.rules.hpPerWave))));
+        setRawSquidHitPoints(o.core.pool, sid, Math.max(1, Math.round(base.hp * step.hp * data.rules.difficultyHp[difficulty] * keepIslandWaveHp(this.#waves.wave, data.rules))));
         const kinds = GROUND_KINDS[unit] ?? (BALLOONS.includes(unit) ? { balloon: true } : null);
         if (kinds) enemy.path = o.motion.paths.startFixed({ parent: sid, kinds, points: air ? [start, end] : route.points, directions: route.directions, speed, onArrive: () => { this.#arrive(sid, enemy); } });
     }

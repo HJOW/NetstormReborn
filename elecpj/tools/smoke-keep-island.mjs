@@ -65,7 +65,7 @@ try {
     // 와이드 화면에서 표시 줄은 지도 가운데 위에 있고, 카메라는 가려진 구역에 닿지 않는다.
     report.start = await page.evaluate(() => { const app = window.netstorm, view = app._campaignWorld.mapView(), camera = app._clientGameplay.camera(); app._campaignWorld.centerCamera(136, 0); app.stepFixedFrames(40);
         return { enhanced: app._presenter.output.enhanced.active, logical: [app._layout.logicalWidth, app._layout.logicalHeight], view, text: app._keepIslandGump.text(), top: camera.snapshot().pixels.y + view.top, limit: app._keepIslandPlan.stage.hiddenRows * 11, sp: app._campaignWorld.session().sp(1) }; });
-    assert.equal(report.start.enhanced, true); assert.equal(report.start.sp, 1000); assert.match(report.start.text, /^웨이브 1\/10\n/u); assert.ok(report.start.top >= report.start.limit); await shot(page, 'top');
+    assert.equal(report.start.enhanced, true); assert.equal(report.start.sp, 2000); assert.match(report.start.text, /^웨이브 1\/10\n/u); assert.ok(report.start.top >= report.start.limit); await shot(page, 'top');
     // 개발 실행에서는 로컬 MCP 가 쓰는 조작으로 다리를 집어 하얀 다리 옆에 놓는다. 후보에는 가려진 구역의 칸이 없어야 한다.
     if (!packaged) {
         // 로컬 MCP 조작 함수를 이름과 입력으로 호출한다.
@@ -73,11 +73,11 @@ try {
         // World의 다리(TYPE 82) 객체 수를 세는 함수로, 배치 전 수를 기준으로 남긴다.
         const bridges = () => page.evaluate(() => window.netstorm._campaignWorld.session().world().objects().filter((row) => row.object.type === 82).length), before = await bridges();
         await agent('netstorm_input', { type: 'pointer', action: 'click', x: 20, y: 43 }); await step(page, 20);
-        // 화면 위쪽(가려진 구역의 바로 아래)과 신전 옆에서 차례로 후보를 찾는다. 하얀 다리의 곧은 칸에는 옆으로 이을 면이 없어 위쪽 후보는 없을 수 있다.
+        // 화면 위쪽(가려진 구역의 바로 아래)과 신전 옆에서 차례로 후보를 찾는다. 붉은 다리는 이어진 방향 말고는 옆이 닫혀 있어 위쪽 후보는 없을 수 있다. (2026-12-30 E3080: 둘째 자리를 섬으로 옮김)
         const at = async (y) => { const x = await page.evaluate(() => { const app = window.netstorm, pixels = app._clientGameplay.camera().snapshot().pixels; return Math.round(app._keepIslandPlan.stage.temple[0] * 16 - pixels.x); });
             await agent('netstorm_input', { type: 'pointer', action: 'move', x, y }); await step(page, 10); return agent('netstorm_placement_candidates', { radius: 24, limit: 200 }); };
         // 가려진 구역 아래와 신전 옆 두 곳에서 다리 배치 후보를 조회한다.
-        const upper = await at(30), lower = await at(330), rows = [...upper.candidates, ...lower.candidates]; report.mcp.candidates = [upper.candidates.length, lower.candidates.length, Math.min(...rows.map((row) => row.cellY))];
+        const upper = await at(30); await page.evaluate(() => { const app = window.netstorm, temple = app._keepIslandPlan.stage.temple; app._campaignWorld.centerCamera(temple[0], temple[1]); app.stepFixedFrames(40); }); const lower = await at(330), rows = [...upper.candidates, ...lower.candidates]; report.mcp.candidates = [upper.candidates.length, lower.candidates.length, Math.min(...rows.map((row) => row.cellY))];
         assert.equal(upper.holding, true); assert.ok(lower.candidates.length > 0); assert.ok(rows.every((row) => row.cellY >= report.start.limit / 11));
         await agent('netstorm_input', { type: 'pointer', action: 'click', x: lower.candidates[0].x, y: lower.candidates[0].y }); await step(page, 40); report.mcp.placed = await bridges() - before; assert.ok(report.mcp.placed > 0); await shot(page, 'mcp-bridge');
     }
@@ -88,11 +88,23 @@ try {
         // 한 단계는 4초(160프레임)다. 올릴 수 없는 상태가 되면 멈춘다.
         while (upgrades.state(sid).reason === 'ready') { prices.push(upgrades.state(sid).cost); upgrades.request(sid); await app.stepFixedFrames(170); }
         return session.runScriptBody((owner) => {
-            const result = { prices, level: upgrades.level(sid), reason: upgrades.state(sid).reason, ratio: Math.round(owner.hp.maxHitPoints(sid) / base * 100) / 100, range: upgrades.rangeScale(sid) };
+            const result = { prices, level: upgrades.level(sid), reason: upgrades.state(sid).reason, ratio: Math.round(owner.hp.maxHitPoints(sid) / base * 100) / 100, range: upgrades.rangeScale(sid), refund: owner.hp.plan(sid, 1, true).refund };
             owner.world.destroy(sid, 0); owner.hp.addSp(1, Math.fround(before - session.sp(1))); return result;
         });
     });
-    assert.deepEqual(report.upgrade, { prices: [200, 240, 288, 346, 415, 498, 597, 717, 860], level: 10, reason: 'max', ratio: 5.16, range: 1.2 });
+    assert.deepEqual(report.upgrade, { prices: [200, 240, 288, 346, 415, 498, 597, 717, 860], level: 10, reason: 'max', ratio: 5.16, range: 1.2, refund: 1090 }); // 건설 200과 업그레이드 4,161을 더한 4,361의 25%다.
+    // 가로로 이어진 아크 스파이어 두 기의 레벨을 다르게 올리며 사이에 선 적이 한 번에 받는 피해를 잰다. 둘 중 낮은 레벨을 따라야 한다. (2026-12-30 E3080)
+    report.arc = await page.evaluate(async () => {
+        const app = window.netstorm, session = app._campaignWorld.session(), upgrades = session.keepIsland().upgrades, types = app._gameAssets.typeTable, before = session.sp(1), hits = [];
+        const [left, right, enemy] = session.runScriptBody((owner) => { owner.hp.addSp(1, 20000); return [['thunderFence', 60, 1], ['thunderFence', 72, 1], ['bulf', 66, 2]].map(([name, x, who]) => { const sid = owner.world.create(types.find(name), 0); owner.ownership.setOwner(sid, who); owner.world.pop(sid, x, 200, 0); return sid; }); });
+        const hp = () => session.runScriptBody((owner) => { const raw = owner.core.pool.slot(enemy); return new DataView(raw.buffer, raw.byteOffset, raw.byteLength).getInt32(26, true); });
+        const zap = async () => { const start = hp(); for (let frame = 0; frame < 120; frame += 1) { await app.stepFixedFrames(1); if (hp() < start) return start - hp(); } return 0; }; // 첫 방전이 준 피해다.
+        const raise = async (sid) => { upgrades.request(sid); await app.stepFixedFrames(170); };
+        hits.push(await zap()); await raise(left); hits.push(await zap()); await raise(right); hits.push(await zap());
+        const refund = session.runScriptBody((owner) => { const value = owner.hp.plan(left, 1, true).refund; for (const sid of [left, right, enemy]) owner.world.destroy(sid, 0); owner.hp.addSp(1, Math.fround(before - session.sp(1))); return value; });
+        return { hits, refund };
+    });
+    assert.deepEqual(report.arc, { hits: [45, 45, 47], refund: 400 });
     // 첫 웨이브의 적이 보이는 곳까지 나왔을 때의 모습을 향상된 에셋으로 남긴다.
     await page.evaluate(() => window.netstorm._openTell('Patch1101.KeepIslandNextWave')); 
     // 선두가 하얀 다리의 보이는 부분을 12칸 넘게 걸을 때까지 진행한다.

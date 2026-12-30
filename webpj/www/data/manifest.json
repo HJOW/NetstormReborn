@@ -444,8 +444,8 @@
       "path": "d/keepIslandStages.json",
       "source": "assets/keep-your-island/stages.json",
       "bundle": "menu",
-      "size": 138641,
-      "sha256": "ae7df4ee791c5bab3093c691977735c5b0651070864d0fc6a98fc4adc577e788",
+      "size": 138778,
+      "sha256": "da0298ebd6f41b82d3d42a4b6a2a65ba3bf4bb53684259953a47dbd065da8f7c",
       "use": "21차 캠페인 Twisted Tide 스테이지 배치·경로·웨이브 공통 자료"
     },
     {

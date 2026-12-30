@@ -49,7 +49,7 @@ test('Twisted Tide: 목록에서 시작해 이기고 다음 스테이지가 열�
   const started = await page.evaluate(() => { const app = window.netstorm, session = app._campaignWorld.session(), types = app._gameAssets.typeTable, allowed = session.runScriptBody((owner) => owner).production; return {
     text: app._keepIslandGump.text(), sp: session.sp(1), banned: ['rainFence', 'rainWalker', 'sunAviary', 'sunBlocker', 'windBlocker', 'thunderBlocker', 'rainBlocker', 'sunFence'].map((name) => allowed.allowed(types.find(name))), open: allowed.allowed(types.find('thunderFence')),
     minimum: app._clientGameplay.camera().target().minimumY, hidden: app._keepIslandPlan.stage.hiddenRows }; });
-  expect(started.text).toMatch(/^Wave 1 of 1\nNext wave in 2:5\d$/u); expect(started.sp).toBe(1000); expect(started.banned).toEqual(Array(8).fill(false)); expect(started.open).toBe(true); expect(started.minimum).toBe(started.hidden * 11);
+  expect(started.text).toMatch(/^Wave 1 of 1\nNext wave in 2:5\d$/u); expect(started.sp).toBe(2000); expect(started.banned).toEqual(Array(8).fill(false)); expect(started.open).toBe(true); expect(started.minimum).toBe(started.hidden * 11);
   // 위로 끝까지 올려도 가려진 구역이 보이지 않는다.
   const top = await page.evaluate(() => { const app = window.netstorm; app._campaignWorld.centerCamera(136, 1); return new Promise((resolve) => setTimeout(() => resolve(app._clientGameplay.camera().snapshot().pixels.y + app._campaignWorld.mapView().top), 1500)); });
   expect(top).toBeGreaterThanOrEqual(started.minimum);
@@ -91,7 +91,7 @@ test('Twisted Tide: 지식 목록에 금지 유닛이 없고, 패배 뒤 다시 
   await clickLabel(page, retry[0]);
   await page.waitForFunction(() => { const app = window.netstorm; return app._campaignDisplayActive() && app._keepIslandStatus?.phase === 'countdown' && app._campaignWorld.session().keepIsland().temple > 0 && app._mainMenu.dialog; }, null, { timeout: 60000 });
   await clickLabel(page, 'Start Mission'); await page.waitForTimeout(1000);
-  expect(await page.evaluate(() => { const app = window.netstorm; return [app._keepIslandStatus.wave, app._campaignWorld.session().sp(1), app._keepIslandGump.text().split('\n').length]; })).toEqual([1, 1000, 2]);
+  expect(await page.evaluate(() => { const app = window.netstorm; return [app._keepIslandStatus.wave, app._campaignWorld.session().sp(1), app._keepIslandGump.text().split('\n').length]; })).toEqual([1, 2000, 2]);
   // 미션을 떠나면 표시 줄이 사라지고 다른 미션에는 이 캠페인의 규칙이 남지 않는다.
   await page.evaluate(() => window.netstorm._onDialogCommand({ name: 'MissionBegin', argument: 'Tutorial1' })); await waitStage(page, 'Tutorial1');
   expect(await page.evaluate(() => { const app = window.netstorm, session = app._campaignWorld.session(); return [app._keepIslandPlan, app._keepIslandGump, session.keepIsland(), app._clientGameplay.camera().target().minimumY]; })).toEqual([null, null, null, 0]);
@@ -113,7 +113,7 @@ test('Twisted Tide: 여섯 스테이지의 시작 자금·간헐천·경로와 �
       const temple = objects.find((item) => item.type === types.find('rainVortex')), geysers = objects.filter((item) => item.type === types.find('geyser'));
       return { sp: session.sp(1), geysers: geysers.map((item) => Math.hypot(item.x - 1 - temple.x + 3.5, item.y - 1 - temple.y + 3.5)), hidden: app._keepIslandPlan.stage.hiddenRows };
     });
-    expect(found.sp).toBe(1000); expect(found.geysers.length).toBe(stage.geysers.length); expect(Math.min(...found.geysers)).toBeGreaterThanOrEqual(48);
+    expect(found.sp).toBe(2000); expect(found.geysers.length).toBe(stage.geysers.length); expect(Math.min(...found.geysers)).toBeGreaterThanOrEqual(48);
     await page.screenshot({ path: test.info().outputPath(stage.id + '-start.png') });
     // 간헐천 하나를 화면에 놓고 찍은 뒤, 카운트다운을 건너뛰어 첫 적이 가려진 구역을 벗어나 다리를 걷는 것까지 본다.
     await page.evaluate(([x, y]) => window.netstorm._campaignWorld.centerCamera(x, y), stage.geysers[0]); await page.waitForTimeout(700); await page.screenshot({ path: test.info().outputPath(stage.id + '-geyser.png') });

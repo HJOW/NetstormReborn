@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openKeepIsland, stages, baseFort, readRepo } from './keep-island-support.mjs';
 import { game } from './campaign-visual-session-support.mjs';
-import { KeepIslandWaves, keepIslandClock, keepIslandSpawnList } from '../www/core/keep-island-waves.js';
+import { KeepIslandWaves, keepIslandClock, keepIslandSpawnList, keepIslandWaveHp } from '../www/core/keep-island-waves.js';
 import { buildKeepIslandHeader, createKeepIslandFileSource, isKeepIslandMissionName, joinKeepIslandScript, keepIslandDifficultyIndex, keepIslandTechnology, makeKeepIslandWorldFort } from '../www/core/keep-island-setup.js';
 import { fillKeepIslandResult, keepIslandStatusText } from '../www/core/keep-island-text.js';
 import { keepIslandAirOffset, keepIslandCells, keepIslandRoute } from '../www/core/keep-island-world.js';
@@ -49,11 +49,12 @@ test('웨이브: 자료보다 1.5배 천천히, 같은 길은 0.6초 이상 띄�
 test('시작 자료: 이름 판정·난이도 자리·머리말·BOM 뒤 결합·섬 하나짜리 월드', () => {
     assert.equal(isKeepIslandMissionName('keepisland6'), true); assert.equal(isKeepIslandMissionName('KeepIsland7'), false);
     assert.deepEqual([4, 1, 2, 3, 5].map(keepIslandDifficultyIndex), [0, 1, 2, 3, 4]);
-    const header = buildKeepIslandHeader(stages.rules, 'windBattery;bulf'); assert.match(header, /myTech="windBattery;bulf"/u); assert.match(header, /myStartMoney=1000/u); assert.match(header, /techAllowed="deny;.*rainFence.*rainWalker/u);
+    const header = buildKeepIslandHeader(stages.rules, 'windBattery;bulf', 2); assert.match(header, /myTech="windBattery;bulf"/u);
+    assert.deepEqual([0, 1, 2, 3, 4].map((place) => Number(/myStartMoney=(\d+)/u.exec(buildKeepIslandHeader(stages.rules, 'bulf', place))[1])), [3000, 2500, 2000, 1500, 1000], '아주 쉬움부터 아주 어려움까지의 시작 자금'); assert.throws(() => buildKeepIslandHeader(stages.rules, 'bulf'), RangeError); assert.match(header, /techAllowed="deny;.*rainFence.*rainWalker/u);
     const joined = joinKeepIslandScript('H', Uint8Array.of(0xef, 0xbb, 0xbf, 65)); assert.deepEqual([...joined], [0xef, 0xbb, 0xbf, 72, 65]);
     const stage = stages.stages[0], world = makeKeepIslandWorldFort(baseFort, stage);
-    const source = createKeepIslandFileSource({ data: stages, stage, technology: 'bulf', emptyWorld: world, pathSpec: (_key, name) => `d\\${name}.fort`, read: () => readRepo('assets/keep-your-island/korean/KeepIsland1.korean') });
-    assert.equal(source('D\\KeepIsland1.fort'), world); assert.equal(source('d\\other.korean'), null); assert.match(new TextDecoder().decode(source('d\\keepisland1.korean')), /\[Header\]/u);
+    const source = createKeepIslandFileSource({ data: stages, stage, technology: 'bulf', difficulty: () => 4, emptyWorld: world, pathSpec: (_key, name) => `d\\${name}.fort`, read: () => readRepo('assets/keep-your-island/korean/KeepIsland1.korean') });
+    assert.equal(source('D\\KeepIsland1.fort'), world); assert.equal(source('d\\other.korean'), null); assert.match(new TextDecoder().decode(source('d\\keepisland1.korean')), /\[Header\][^[]*myStartMoney=1000\n/u);
 });
 
 test('경로: 꺾이는 점을 두 번 넣고 갈래가 겹치는 칸은 한 번만 센다', () => {
@@ -282,4 +283,8 @@ test('규칙: 플레이어의 같은 유닛은 원래 HP 이고, 강화 다리 �
 test('시작 기술: 원본 all 에서 금지 유닛만 빠지고 주문은 들어 있지 않다', () => {
     const names = keepIslandTechnology(createFortTypes(game.typeTable).records, stages.rules).split(';');
     assert.deepEqual(names.map((name) => name.toLowerCase()).sort(), ['bulf', 'priest', 'rainaviary', 'rainballoon', 'rainbattery', 'raincannon', 'sunarcher', 'sunballoon', 'suncannon', 'sunwalker', 'thunderarcher', 'thunderbattery', 'thundercannon', 'thunderfence', 'windarcher', 'windaviary', 'windballoon', 'windbattery', 'windwalker']);
+});
+
+test('웨이브별 HP: 5번째까지는 6%씩, 6번째부터는 8%씩 더한다', () => {
+    assert.deepEqual([1, 2, 5, 6, 10, 20, 30, 40].map((wave) => keepIslandWaveHp(wave - 1, stages.rules)), [1, 1.06, 1.24, 1.32, 1.64, 2.44, 3.24, 4.04]);
 });

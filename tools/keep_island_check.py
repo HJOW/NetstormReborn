@@ -103,11 +103,16 @@ class Checker:
         scale = rules.get("difficultyHp", [])
         if len(scale) != 5 or any(not isinstance(value, (int, float)) for value in scale) or list(scale) != sorted(scale) or scale[2] != 1:
             self.problem("rules", "difficultyHp 는 아주 쉬움부터 아주 어려움까지 커지는 값 5개이고 보통은 1이어야 합니다.")
+        # 난이도별 시작 자금과 6번째 웨이브부터의 HP 증가율이다. startMoney 는 새 값을 아직 읽지 않는 판본(dotnetpj, cpppj)을 위해 남아 있다. (2026-12-30 CM-KYIS-16)
+        if rules.get("difficultyMoney") != [3000, 2500, 2000, 1500, 1000]:
+            self.problem("rules", f"difficultyMoney 는 아주 쉬움부터 3000, 2500, 2000, 1500, 1000 이어야 합니다: {rules.get('difficultyMoney')!r}")
+        if rules.get("hpPerWaveLate") != {"after": 5, "percent": 8}:
+            self.problem("rules", f"hpPerWaveLate 는 5번째 웨이브까지 그대로, 그 뒤 8% 여야 합니다: {rules.get('hpPerWaveLate')!r}")
         if rules.get("prices", {}).get("thunderFence") != 800:
             self.problem("rules", "thunderFence 가격은 800이어야 합니다.")
-        # 유닛 업그레이드의 최대 레벨, 증가율, 시간, 제외 유닛이다. (2026-12-29 CM-KYIS-07)
-        if rules.get("upgrade") != {"maxLevel": 10, "percent": 20, "costPercent": 20, "rangePercent": 10, "rangeMaxLevel": 3, "seconds": 4, "excluded": ["thunderFence"]}:
-            self.problem("rules", f"upgrade 는 최대 레벨 10, 힘·가격 20% 복리, 사거리 10%씩 3레벨까지, 4초, thunderFence 제외여야 합니다: {rules.get('upgrade')!r}")
+        # 유닛 업그레이드의 최대 레벨, 증가율, 시간이다. 공격력이 더해지기만 하는 유닛은 linearDamage 에 있고, excluded 는 그 규칙을 모르는 판본을 위해 남아 있다. (2026-12-29 CM-KYIS-07, 2026-12-30 CM-KYIS-16)
+        if rules.get("upgrade") != {"maxLevel": 10, "percent": 20, "costPercent": 20, "rangePercent": 10, "rangeMaxLevel": 3, "seconds": 4, "excluded": ["thunderFence"], "linearDamage": {"thunderFence": 5}}:
+            self.problem("rules", f"upgrade 는 최대 레벨 10, 힘·가격 20% 복리, 사거리 10%씩 3레벨까지, 4초, thunderFence 공격력 5%씩이어야 합니다: {rules.get('upgrade')!r}")
         # 처음부터 레벨이 오른 채 놓이는 워크샾이다. (2026-12-29 CM-KYIS-08)
         if rules.get("workshopLevels") != {"sunFactory": 3}:
             self.problem("rules", f"workshopLevels 는 썬 워크샾 3레벨이어야 합니다: {rules.get('workshopLevels')!r}")
@@ -373,6 +378,12 @@ def structure(text):
     return shape
 
 
+def wave_hp(rules, wave):
+    """1부터 센 웨이브의 적 HP 배율이다. after 번째까지는 hpPerWave %, 그 뒤로는 percent %를 웨이브마다 더한다. (2026-12-30 CM-KYIS-16)"""
+    late = rules["hpPerWaveLate"]
+    return 1 + (rules["hpPerWave"] * (wave - 1) + max(0, wave - late["after"]) * (late["percent"] - rules["hpPerWave"])) / 100
+
+
 def tables(data):
     """웨이브별 적 수·HP 합계·처치 수입 표를 Markdown 문자열로 만든다. 보통 난이도 기준이다. (2026-12-29 CM-KYIS-02)"""
     units, tiers, percent = data["units"], data["tiers"], data["rules"]["killRewardPercent"]
@@ -389,7 +400,7 @@ def tables(data):
             # 웨이브 안의 같은 유닛·등급 묶음의 수를 합친다.
             for group in groups:
                 merged[(group["unit"], group["tier"])] = merged.get((group["unit"], group["tier"]), 0) + group["count"]
-            hp = sum(round(units[unit]["hp"] * tiers[tier]["hp"] * (1 + data["rules"]["hpPerWave"] * (index - 1) / 100)) * count for (unit, tier), count in merged.items())
+            hp = sum(round(units[unit]["hp"] * tiers[tier]["hp"] * wave_hp(data["rules"], index)) * count for (unit, tier), count in merged.items())
             damage = sum(units[unit]["damage"] * tiers[tier]["damage"] * count for (unit, tier), count in merged.items())
             income = sum(int(units[unit]["value"] * tiers[tier]["value"] * percent / 100) * count for (unit, tier), count in merged.items())
             total += income

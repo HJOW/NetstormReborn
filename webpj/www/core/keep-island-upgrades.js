@@ -3,7 +3,7 @@
 //       메뉴는 state(sid) 로 문구와 선택 가능 여부를 정하고 request(sid) 로 시작한다. o 는 RawCampaignSession 의 장기 소유자이다.
 // 공격력·사정거리·에너지 범위는 원래 유닛 종류마다 한 값이다. 여기서는 읽는 본문의 선택 장치에 그 유닛의 힘 배율(HP·공격력, 레벨마다 복리)과 사거리 배율(사정거리·공급 범위, 3레벨까지만 더함)을 따로 알려 준다. 다른 미션에는 장치가 없어 원래 계산 그대로다.
 // 진행 중에는 원본의 마비 비트(extra 0x20)로 멈추고, 워크샾 업그레이드와 같은 예측 그림(추상 객체)과 건설 효과를 겹쳐 어두워졌다가 아래부터 밝아지게 한다. 이 모듈은 DOM 을 쓰지 않는다.
-// (2026-12-29 E3066: AGENTS.md 21차 유닛 업그레이드 추가, 2026-12-30 E3076: 10레벨과 복리 가격으로 정책 변경)
+// (2026-12-29 E3066: AGENTS.md 21차 유닛 업그레이드 추가, 2026-12-30 E3076: 10레벨과 복리 가격으로 정책 변경, 2026-12-30 E3080: 아크 스파이어와 회수 금액)
 import { AiTargetKind, classifyAiTarget } from './ai-improved-strategy.js';
 import { setRawSquidHitPoints } from './raw-squid-word.js';
 
@@ -21,15 +21,19 @@ export function keepIslandPowerScale(level, percent) { let scale = 1; for (let s
 // 원래 값의 percent % 를 레벨마다 더하되 maxLevel 까지만 커지는 배율이다. 10 %, 3레벨이면 1, 1.1, 1.2 뒤로 계속 1.2 이다. 사정거리와 공급 범위에 쓴다. (2026-12-30 E3076)
 export function keepIslandRangeScale(level, percent, maxLevel) { return (100 + (Math.min(level, maxLevel) - 1) * percent) / 100; }
 
+// 원래 값의 percent % 를 레벨마다 더하는 배율이다(복리 아님). 5 %면 1, 1.05 … 10레벨 1.45 이다. 아크 스파이어의 공격력에 쓴다. (2026-12-30 E3080)
+export function keepIslandLinearScale(level, percent) { return (100 + (level - 1) * percent) / 100; }
+
 // 스테이지 하나의 업그레이드 상태이다.
 export class KeepIslandUpgrades {
-    // 세션 소유자, 자료의 규칙({ maxLevel, percent, costPercent, rangePercent, rangeMaxLevel, seconds, excluded }), 월드의 판정, 레벨(SID → 2 이상), 진행 중(SID → { until, picture }), 제외 TYPE 이다.
-    #owner; #rules; #hooks; #levels = new Map(); #running = new Map(); #excluded; #bound = false;
+    // 세션 소유자, 자료의 규칙({ maxLevel, percent, costPercent, rangePercent, rangeMaxLevel, seconds, excluded, linearDamage }), 월드의 판정, 레벨(SID → 2 이상), 진행 중(SID → { until, picture }), 제외 TYPE, 공격력을 복리가 아니라 더해서 올리는 TYPE → 비율(%) 이다.
+    #owner; #rules; #hooks; #levels = new Map(); #running = new Map(); #excluded; #linear; #bound = false;
 
     // 소유자와 업그레이드 규칙·연결 장치를 받고 업그레이드할 수 없는 유닛 TYPE 집합을 만든다.
     constructor(owner, rules, hooks) {
         this.#owner = owner; this.#rules = rules; this.#hooks = hooks;
-        this.#excluded = new Set(rules.excluded.map((name) => owner.assets.game.typeTable.find(name)));
+        const find = (name) => owner.assets.game.typeTable.find(name); this.#linear = new Map(Object.entries(rules.linearDamage).map(([name, percent]) => [find(name), percent]));
+        this.#excluded = new Set(rules.excluded.map(find).filter((type) => !this.#linear.has(type))); // excluded 의 아크 스파이어는 아직 이 규칙을 모르는 판본을 위해 남은 값이다.
     }
 
     // 값을 읽는 본문들에 배율 장치를 연결한다.
@@ -37,6 +41,7 @@ export class KeepIslandUpgrades {
         const o = this.#owner, power = (sid) => this.scale(sid), range = (sid) => this.rangeScale(sid); this.#bound = true;
         o.hp.bindHitPointScale(power); o.gunHit.scale = power; o.state.missileState.damageScale = power; o.unitScale = power;
         o.state.gunTargetState.scale = range; o.state.missileState.scale = range; o.projectileGeometry.scale = range; o.unitRange = range;
+        const link = (parent, other) => this.#arcLink(parent, other); o.arcLink = link; o.world.storage.arcLink = link; o.hp.bindInvested((sid) => this.invested(sid));
         o.energyState.reach = (sid) => (this.#running.has(sid) ? 0 : this.rangeScale(sid)); // 진행 중인 제네레이터는 공급하지 않는다.
         // 아처와 캐논을 찾는 검색 반경은 종류별 최대 사거리로 미리 정해져 있어, 가장 높은 레벨까지 닿게 넓힌다.
         const blocker = o.state.gunBlockerState, top = this.#range(this.#rules.maxLevel);
@@ -47,7 +52,7 @@ export class KeepIslandUpgrades {
     // 장치를 모두 풀고 진행 중인 그림을 지운다. 여러 번 불러도 된다.
     dispose() {
         if (!this.#bound) return; this.#bound = false;
-        const o = this.#owner; o.hp?.bindHitPointScale(null); o.unitScale = null; o.unitRange = null; if (o.state?.missileState) o.state.missileState.damageScale = null;
+        const o = this.#owner; o.hp?.bindHitPointScale(null); o.hp?.bindInvested(null); o.arcLink = null; if (o.world?.storage) o.world.storage.arcLink = null; o.unitScale = null; o.unitRange = null; if (o.state?.missileState) o.state.missileState.damageScale = null;
         // 사격·미사일·피격·투사체 계산에 걸어 둔 배율 조회기를 모두 해제한다.
         for (const target of [o.state?.gunTargetState, o.state?.missileState, o.gunHit, o.projectileGeometry]) if (target) target.scale = null;
         if (o.energyState) o.energyState.reach = null;
@@ -63,6 +68,20 @@ export class KeepIslandUpgrades {
     scale(sid) { return keepIslandPowerScale(this.#effective(sid), this.#rules.percent); }
     // 이 유닛의 사정거리와 공급 범위에 곱할 배율이다. (2026-12-30 E3076: 힘 배율에서 분리)
     rangeScale(sid) { return this.#range(this.#effective(sid)); }
+    // 이어진 두 아크 스파이어에 쓸 배율이다. 연결 거리와 공격력 모두 둘 중 낮은 레벨을 따르므로, 한 기가 가로와 세로로 이어지면 방향마다 다를 수 있다. (2026-12-30 E3080)
+    #arcLink(parent, other) {
+        const level = Math.min(this.level(parent), this.level(other)), percent = this.#linear.get(this.#owner.core.pool.slot(parent)[TYPE_AT]) ?? 0;
+        return { range: this.#range(level), damage: keepIslandLinearScale(level, percent) };
+    }
+    // 건설 뒤에 이 유닛의 업그레이드에 들어간 돈이다. 워크샾처럼 끝난 업그레이드만 세고 진행 중인 것은 넣지 않는다. (2026-12-30 E3080)
+    invested(sid) {
+        const type = this.#owner.core.pool.slot(sid)[TYPE_AT]; let sum = 0;
+        // 1레벨부터 지금 레벨 바로 앞까지, 레벨마다 냈던 값을 더한다.
+        for (let level = 1; level < this.level(sid); level += 1) sum += this.#cost(type, level);
+        return sum;
+    }
+    // 이 레벨에서 다음 레벨로 올리는 값이다. 첫 업그레이드는 건설 가격이고 그다음부터 레벨마다 복리로 비싸진다. 소수는 반올림한다. (2026-12-30 E3076)
+    #cost(type, level) { return Math.floor(this.#owner.hp.typeCostUnits(type) * keepIslandPowerScale(level, this.#rules.costPercent) + 0.5); }
     // 정해진 레벨의 사거리 배율이다.
     #range(level) { return keepIslandRangeScale(level, this.#rules.rangePercent, this.#rules.rangeMaxLevel); }
     // 배율에 쓰는 레벨이다. 비행 유닛은 자기를 내보낸 시설의 레벨을 쓴다.
@@ -80,8 +99,7 @@ export class KeepIslandUpgrades {
         const raw = o.core.pool.slot(sid), type = raw[TYPE_AT], record = o.core.types[type];
         if (raw[OWNER_AT] !== PLAYER || (raw[STATE_AT] & OFF_MAP) || (raw[EXTRA_AT] & (ABSTRACT | PICTURE)) || this.#excluded.has(type) || !this.#hooks.eligible(sid)) return null;
         const kind = classifyAiTarget(record.flags2, record.group); if (kind !== AiTargetKind.Gun && kind !== AiTargetKind.Supply) return null;
-        // 첫 업그레이드는 건설 가격이고 그다음부터 레벨마다 복리로 비싸진다. 소수는 반올림한다. (2026-12-30 E3076)
-        const level = this.level(sid), cost = Math.floor(o.hp.typeCostUnits(type) * keepIslandPowerScale(level, this.#rules.costPercent) + 0.5); if (!(cost > 0)) return null;
+        const level = this.level(sid), cost = this.#cost(type, level); if (!(cost > 0)) return null;
         const reason = level >= this.#rules.maxLevel ? 'max' : this.busy(sid) ? 'busy' : this.#money() < cost ? 'money' : 'ready';
         return { level, next: Math.min(level + 1, this.#rules.maxLevel), cost, reason };
     }
