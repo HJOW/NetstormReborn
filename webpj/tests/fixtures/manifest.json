@@ -30237,6 +30237,35 @@
       }
     },
     {
+      "id": "scene-world-queries-x86",
+      "path": "cpppj/tests/fixtures/scene-world-queries-x86.tsv",
+      "kind": "original-x86",
+      "edition": "10.78",
+      "required": true,
+      "producer": "dotnetpj가 보호 원본 10.78에서 얻은 독립 관측(docs/dotnet-canon-1214-20261128.md)의 사본",
+      "consumers": [
+        "webpj/tests/scene-music-world.test.mjs"
+      ],
+      "modules": [
+        "webpj/www/audio/scene-music-world.js"
+      ],
+      "unit": "WB04-E3079",
+      "doc": "docs/scene-music-1600-e3079-20261230.md",
+      "cpppjSources": [
+        "cpppj/src/client/SceneMusicWorld.cpp"
+      ],
+      "scope": "장면 음악의 희생 의식 768행과 대기실 216행(대기실은 elecpj/tests/scene-music-waiting-room.test.mjs)",
+      "text": true,
+      "sha256": "4fa3825328ff26ca8338f247b4675ca8803272ab2a75e2dc219b6d0e4a03950e",
+      "bytes": 76791,
+      "lines": 989,
+      "fixtureCommit": "1f6802fae",
+      "webCommit": "worktree",
+      "cpppjBasis": {
+        "cpppj/src/client/SceneMusicWorld.cpp": "1f6802fae"
+      }
+    },
+    {
       "id": "scenemusic-x86",
       "path": "cpppj/tests/fixtures/scenemusic-x86.tsv",
       "kind": "original-x86",

@@ -35,3 +35,10 @@ export function makeNetstormFortMusic(app, requestOverride) {
         },
     };
 }
+
+// 메타 화면에서 곡(대기실의 anticipation.mus)을 요청한다. 메인 메뉴에서 바로 메타로 들어오면 메뉴 곡은 감독 없이 재생되므로, 감독이 없으면 메뉴 감독을 먼저 세운 뒤 요청한다.
+// 소리를 끈 실행처럼 감독을 만들 수 없으면 아무 일도 없다. 전에는 감독이 없을 때 요청을 버려 대기 곡이 나오지 않았다. (2026-12-30 WB04-E3079, CM-AUD-1)
+export function requestNetstormMetaMusic(app, name) {
+    if (!app._sceneMusic) { const retained = createMenuMusic(app); if (!retained) return; retained.beginMenu(); app._sceneMusic = retained; }
+    app._sceneMusic.request(name);
+}

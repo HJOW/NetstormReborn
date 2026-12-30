@@ -11,7 +11,7 @@
 //  - 곡 길이는 파일을 열어 재는 대신 `MUSIC_DATA_BYTES` 표(각 곡 WAV data 청크 크기)로 같은 식에서 구한다. 시험이 실제 파일 머리와 대조한다.
 //  - 곡 선택 난수는 월드 난수열을 건드리지 않도록 호출자가 준 별도 난수를 쓴다(원본은 게임 난수를 한 번 쓴다).
 //  - 다음 원소 곡은 현재 곡이 시작될 때 미리 받아 곡이 바뀔 때 끊김이 없게 하고, 쓰지 않는 곡은 놓아 해독 버퍼가 두 곡(현재·다음)과 메뉴 곡을 넘지 않게 한다.
-//  - 희생 의식 곡(sacrifice.mus)은 request() 로만 받는다(감독의 희생 판정은 항상 거짓). 대기실 곡·원소 팔레트는 다루지 않는다.
+//  - 희생 의식 곡(sacrifice.mus)은 의식을 시작할 때 request() 로 받고, 의식·대기실이 이어지는지는 상태의 현재 조회(`scene-music-world.js`)로 판정한다. 원소 팔레트는 다루지 않는다. (2026-12-30 WB04-E3079)
 // (2026-11-20 WB04-E1119: 미션 중 메인 메뉴 곡이 계속 재생되던 것을 원본의 원소 곡 순환으로 교체)
 import { SceneMusic, SceneMusicState, TRACKS, writeSceneMusicSongEndBits } from './scene-music.js';
 
@@ -49,7 +49,7 @@ export class SceneMusicDriver {
         const previous = CLIENT_SELECTION.get(state); if (previous?.audio === audio) this.#selected = previous.name; // 결과 잠금 중 새 미션 감독이 초기 메뉴 이름으로 우회하지 않게 한다.
         this.#scene = new SceneMusic(this.#state, random, {
             wallSeconds, currentName: () => this.#selected, select: (name) => this.#select(name), duration: () => this.#musicAudible() ? musicSeconds(this.#selected) : 0,
-            // 희생 의식 곡·대기실 곡·팔레트·화면 갱신은 대응 부품이 없어 비어 있고, 번개 섬광은 호출자(Client::StartThunderFlash)에 연결한다. (2026-11-24 WB04-E1329)
+            // 희생 의식·대기실 판정은 상태의 현재 조회가 맡으므로 여기 값은 조회가 없는 독립 실행에서만 쓰인다. 팔레트·화면 갱신은 대응 부품이 없어 비어 있고, 번개 섬광은 호출자(Client::StartThunderFlash)에 연결한다. (2026-11-24 WB04-E1329)
             sacrificing: () => false, waitingRoom: () => false, refresh: () => {}, ascendancyPalette: () => false, loadPalette: () => {}, thunderFlash: () => this.#thunderFlash(),
             weatherSound: (name) => this.#weatherSound(name),
         });

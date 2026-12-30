@@ -21,6 +21,9 @@ export class SceneMusicState {
     index = 3; fanfareEnd = 0; defeatEnd = 0; songEnd = 0;
     // 현재 전투 결과와 Player 상태이며 currentBattle이 있으면 현재 owner를 우선 조회한다.
     resultState = 0; battle = 0; playersReady = 0; localPlayer = 0; currentBattle = null;
+    // 곡을 고를 때마다 현재 월드에서 읽는 선택적 조회다: 플레이어를 아는지, 로컬 플레이어 번호, 그 플레이어의 희생 의식 중인지, 메타 대기실인지.
+    // 비어 있으면 위의 값과 감독의 장치를 쓴다. `scene-music-world.js`의 bindSceneMusicWorld 가 연결한다. (2026-12-30 WB04-E3079)
+    currentPlayersReady = null; currentLocalPlayer = null; currentSacrificing = null; currentWaitingRoom = null;
     // 현재 날씨 색과 네 원소 색 및 팔레트 갱신 표시다.
     tint = 167; tints = new Uint32Array(4); paletteDirty = 0;
 }
@@ -63,14 +66,18 @@ export class SceneMusic {
     // 원소 색인을 먼저 올리고 현재 희생 여부에 따라 다음 곡을 고른다.
     next() {
         const s = this.#state; s.index = (((s.index + 1) | 0) % 4) | 0;
-        if (s.playersReady && this.#hooks.sacrificing(s.localPlayer)) { this.request(SACRIFICE); return; }
+        if (s.currentPlayersReady ? s.currentPlayersReady() : s.playersReady) {
+            const player = s.currentLocalPlayer ? s.currentLocalPlayer() : s.localPlayer;
+            if (s.currentSacrificing ? s.currentSacrificing(player) : this.#hooks.sacrificing(player)) { this.request(SACRIFICE); return; }
+        }
         this.request(at(TRACKS, s.index)); this.applyWeather();
     }
     // 실제 벽시각이 기한에 도달했을 때만 현재 전투·대기 상태를 읽는다.
     frame() {
         const h = this.#hooks; if (!(h.wallSeconds() >= this.#state.songEnd)) return;
         if (this.currentBattle()) { this.next(); return; }
-        if (h.waitingRoom()) { this.request(ANTICIPATION); return; }
+        const waiting = this.#state.currentWaitingRoom;
+        if (waiting ? waiting() : h.waitingRoom()) { this.request(ANTICIPATION); return; }
         this.request(MENU);
     }
     // 전투 여부에 따라 메뉴 또는 공유 게임 난수의 다음 원소 곡을 시작한다.
