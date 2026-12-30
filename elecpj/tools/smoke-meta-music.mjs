@@ -1,5 +1,5 @@
 // 메타 대기실의 음악을 실제 창 하나로 확인한다: 링에 앉으면 anticipation.mus, 곡 기한이 지나도 앉아 있는 동안 그대로, 자리를 떠나면 메뉴 곡이다. (2026-12-30 E3079, CM-AUD-1)
-// 사용: node elecpj/tools/smoke-meta-music.mjs <새 결과 폴더>. 사용자 자료와 서버 존재 자료는 결과 폴더 아래로 격리하고 소리는 Chromium에서 음소거한다.
+// 사용: node elecpj/tools/smoke-meta-music.mjs <새 결과 폴더>. 배포본은 NETSTORM_META_EXECUTABLE에 압축을 푼 실행 파일을 지정한다. 사용자 자료와 서버 존재 자료는 결과 폴더 아래로 격리하고 소리는 Chromium에서 음소거한다.
 // 실제 창을 띄우므로 AGENTS.md의 실행 확인 규칙(예외 호스트는 자율)을 따른다. 창 준비 함수는 smoke-meta-two.mjs와 같다.
 /* global window */
 import assert from 'node:assert/strict';
@@ -42,7 +42,7 @@ async function enter(name, gamePort) {
     const user = path.join(output, name, 'UserData'), app = { name, errors: [], external: [] }; report.apps.push(app);
     new OptionsFileStore(user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 1, music: 1, language: metaLanguage } }));
     const env = { ...process.env, NETSTORM_USER_DATA: user, NETSTORM_ROOT_PRESENCE_DATA: path.join(output, 'RootPresence') }; delete env.NODE_OPTIONS;
-    app.electron = await electron.launch({ executablePath: require('electron'), args: [root, '--mute-audio', '--user-data-dir=' + path.join(output, name, 'Profile')], env, timeout: 60000 });
+    app.electron = await electron.launch({ executablePath: process.env.NETSTORM_META_EXECUTABLE ?? require('electron'), args: [...(process.env.NETSTORM_META_EXECUTABLE ? [] : [root]), '--mute-audio', '--user-data-dir=' + path.join(output, name, 'Profile')], env, timeout: 60000 });
     const page = app.page = await app.electron.firstWindow(); page.setDefaultTimeout(120000);
     page.on('pageerror', error => app.errors.push(error.stack ?? error.message)); page.on('console', message => { if (message.type() === 'error') app.errors.push(message.text()); });
     page.on('request', request => { if (/^https?:/iu.test(request.url())) app.external.push(request.url()); });
