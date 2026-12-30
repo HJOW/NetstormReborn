@@ -81,6 +81,7 @@ struct FlyerPostPopType {
 };
 // 현재 가상 생성/표시/후처리의 실제 큰 경계를 연결한다.
 struct FlyerPostPopHooks {
+    std::function<bool(Sid)> freeFlight; // 참이면 둥지 없이 나는 비행체라 둥지 처리와 비행 프로세스를 만들지 않는다. 21차 캠페인의 적만 쓴다. (2026-12-30 CP1595: 21차 캠페인)
     std::function<bool()> allocateRainProcess; // new70을 먼저 수행한다. 성공 후에만 현재 홈/speed를 읽는다. NULL은 자연 반환이다.
     std::function<void(Sid,Sid,std::uint32_t,float)> createRainProcess; // 확보한 같은 이미지의 기본 생성·부착/맨 오 워 확장이다.
     std::function<Sid(std::uint32_t,std::uint32_t)> create; // 그림자의 같은 TYPE/flags2 생성이다.

@@ -132,18 +132,19 @@ bool RawFlyerPostPop::Handles(Sid sid) const { const auto table=Read(pool_.Slot(
 void RawFlyerPostPop::PostPop(Sid sid,std::uint32_t flags) const {
     if (!Handles(sid)) throw std::invalid_argument("다른 비행 파생 PostPop 미복원");
     const bool sun=Read(pool_.Slot(sid),0)==0x50a1e8U; // 효과가 가상 표를 바꿔도 진입한 전용 몸체를 유지한다.
+    const bool free=hooks_.freeFlight && hooks_.freeFlight(sid); // 21차 캠페인의 적 비행체는 둥지가 없다.
     const bool wind=Read(pool_.Slot(sid),0)==0x50a050U; // 더스트 데빌은생산기가비행프로세스를따로부착한다.
     if (wind && (flags&1U) && !Need(hooks_.hasRegular)(sid,0) && Need(hooks_.allocateWindRegular)()) Need(hooks_.createWindRegular)(sid,0,0.25f);
     if (sun && (flags&1U)) {
         const auto& original=details_.at(pool_.Slot(sid)[10]); // 홈/확보/부착 전에 읽은 TYPE 포인터다.
-        if (server_) {
+        if (server_ && !free) {
             const Sid home{static_cast<std::uint16_t>(Read(pool_.Slot(sid),12,2))}; // 두 가상 공간 효과가 공유하는 최초 홈이다.
             Need(hooks_.unpop)(home,0);Put(pool_.AllocatedBytes(home),36,10);Need(hooks_.repop)(home,0);
             if (Need(hooks_.allocateSunProcess)()) Need(hooks_.createSunProcess)(sid,Sid{static_cast<std::uint16_t>(Read(pool_.Slot(sid),12,2))},original.speed,0.6f);
         }
         if (Need(hooks_.allocateSound)()) Need(hooks_.createSound)(sid,original.impactSound,original.activeSound,1);
     }
-    if (!sun && !wind && (flags&1U) && server_ && Need(hooks_.allocateRainProcess)()) { const auto home=Sid{static_cast<std::uint16_t>(Read(pool_.Slot(sid),12,2))};const auto speed=details_.at(pool_.Slot(sid)[10]).speed;Need(hooks_.createRainProcess)(sid,home,speed,0.5f); }
+    if (!sun && !wind && !free && (flags&1U) && server_ && Need(hooks_.allocateRainProcess)()) { const auto home=Sid{static_cast<std::uint16_t>(Read(pool_.Slot(sid),12,2))};const auto speed=details_.at(pool_.Slot(sid)[10]).speed;Need(hooks_.createRainProcess)(sid,home,speed,0.5f); }
     const auto type=pool_.Slot(sid)[10];const auto& details=details_.at(type); // 프로세스 생성 효과가 끝난 현재 TYPE다.
     if (flags&1U) {
         if (std::bit_cast<std::int32_t>(Read(pool_.Slot(sid),36))<details.frames && (types_.at(type).flags1&0x400000U)) {

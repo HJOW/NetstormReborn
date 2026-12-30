@@ -90,7 +90,7 @@ void RawObjectMenuInfo::Describe(std::uint32_t type,std::uint32_t count,std::uin
 void RawObjectMenuInfo::Summary(o::Sid object) const {
     const auto raw=Raw(object);const auto owner=raw[34],type=raw[10];const auto count=Required(hooks_.count)(object);Describe(type,count,owner,object.value);
     if (Raw(object)[40]&0x10) { const auto pattern=Required(hooks_.translate)("~y~[I%d.*]Invisible!~.\n");Required(hooks_.header)(Print(pattern,{std::bit_cast<std::int32_t>(state_.invisible)})); }
-    if (Raw(object)[40]&0x20) { const auto pattern=Required(hooks_.translate)("~y~[I%d.*]Paralyzed!~.\n");Required(hooks_.header)(Print(pattern,{std::bit_cast<std::int32_t>(state_.paralyzed)})); }
+    if ((Raw(object)[40]&0x20) && !(hooks_.upgrading && hooks_.upgrading(object))) { const auto pattern=Required(hooks_.translate)("~y~[I%d.*]Paralyzed!~.\n");Required(hooks_.header)(Print(pattern,{std::bit_cast<std::int32_t>(state_.paralyzed)})); }
     CaptureStatus(object);
 }
 // 492090이거짓이면현재미션/Player표를읽지않는다. 참이면원본의short-circuit순서다.

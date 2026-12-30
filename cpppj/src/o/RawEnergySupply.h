@@ -12,6 +12,7 @@ std::uint32_t EnergyProviderEntry(std::uint32_t vtable);
 struct EnergySupplyState {
     float radiusSquared{484}; // 공급 가상+a0가 매 호출 읽는 현재 제곱 반경이다.
     std::uint32_t editor{},special{},mission{},userCheat{},ignore{},allied{1}; // 5c85a4/55a480/594fa4/5cab30/592f48/540cb0이다.
+    std::function<double(Sid)> reach; // 공급자마다의 반경 배율이다. 0이면 지금 공급하지 않으며 비어 있으면 원래 반경이다. 21차 캠페인의 업그레이드가 쓴다. (2026-12-30 CP1595: 21차 캠페인)
 };
 // Session이 이미 소유한 전역은 해당 읽기 위치에서 조회한다. 독립 원문 검사만 값형 상태를 사용한다.
 struct EnergySupplyReads {

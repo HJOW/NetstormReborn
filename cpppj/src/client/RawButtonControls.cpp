@@ -531,6 +531,7 @@ RawMinimapControls& RawButtonControls::ConstructMinimap(std::shared_ptr<RawSurfa
     auto value=std::make_unique<RawMinimapControls>(std::move(tree),*s.menus,std::move(storage),s.minimapState,s.minimapGlobals,std::move(hooks));auto& result=*value;s.minimaps.push_back(std::move(value));result.Construct();return result;
 }
 // Pop/Unpop이현재Session의해제된dirty를호출하지않도록노드보다먼저월드를반납하지않는다.
+void RawButtonControls::HideMinimapRows(int rows) { impl_->minimapGlobals.colors.hiddenRows=rows; } // 다음 셀 갱신부터 적용되므로 월드를 만들기 전에 정한다.
 void RawButtonControls::DisableMinimap() { impl_->CloseMinimaps(); }
 
 // Form소유ID는알림시점의등록표에서해석하고기본가상+4의지연Kill만요청한다.

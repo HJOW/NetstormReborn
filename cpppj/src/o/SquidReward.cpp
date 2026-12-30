@@ -85,7 +85,7 @@ std::int32_t SquidReward::TypeCostUnits(std::uint32_t type) const {
     if (type>=costs.size()) throw std::out_of_range("보상 로딩 비용표 번호 범위 오류");
     const double encoded=static_cast<double>(costs[type].cost)+static_cast<double>(type*kCostBias);
     if (encoded<-2147483648.0 || encoded>=2147483648.0) throw std::out_of_range("보상 패치 비용 표 범위 오류");
-    return Wrap(static_cast<std::int64_t>(encoded)-static_cast<std::int64_t>(type)*kCostBias);
+    const auto units=Wrap(static_cast<std::int64_t>(encoded)-static_cast<std::int64_t>(type)*kCostBias);return state_.price ? state_.price(type,units) : units;
 }
 // base vtable +0x80은 004ad0a0이 항상 참이므로 상태 바이트의 상위 3비트다.
 const SidPool& SquidReward::Pool() const { return pool_; }
@@ -111,7 +111,9 @@ bool SquidReward::HasHitPoints(Sid sid) const {
 std::int32_t SquidReward::MaxHitPoints(Sid sid) const {
     const auto raw=Raw(sid);const auto& type=TypeRecord(raw[kType]);
     const std::size_t extra=pool_.Edition()==OriginalEdition::Patch1078 ? 40 : 35;
-    if (!(type.flags2&kDaisKind)) return TypeHitPoints(raw[kType]);
+    if (!(type.flags2&kDaisKind)) {
+        const auto base=TypeHitPoints(raw[kType]);const auto scale=state_.hitPointScale ? state_.hitPointScale(sid) : 1.0;return scale==1.0 ? base : static_cast<std::int32_t>(std::floor(base*scale+0.5)); // 배율은 21차 캠페인의 업그레이드만 준다.
+    }
     // dais 부류는 켜져 있을 때 altar의 HP를 쓰고 꺼져 있으면 0이다.
     return (raw[extra]&1) ? TypeHitPoints(state_.AltarType()) : 0;
 }
@@ -177,6 +179,7 @@ std::int32_t SquidReward::SalvageRefund(Sid sid,std::uint32_t type,std::int32_t 
 SquidRewardResult SquidReward::Plan(Sid sid,std::uint32_t recipient,bool salvage) const {
     const auto raw=Raw(sid);
     if (recipient>kPlayerCount) throw std::out_of_range("보상 수신자 번호는 0~8이어야 합니다");
+    if (state_.excluded && state_.excluded(sid)) return {}; // 21차 캠페인의 적과 최상위 다리다.
     const auto type=static_cast<std::uint32_t>(raw[kType]);
     if (type==state_.AltarType() || (!salvage && type==state_.SilentType())) return {};
     // 첫 TYPE는 가상Count 전에 저장하며 이후 별칭/환불의 현재 조회 순서는 원문 판본대로 구별한다.

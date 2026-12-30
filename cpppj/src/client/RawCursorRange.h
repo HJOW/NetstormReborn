@@ -18,6 +18,7 @@ struct CursorRangeGlobals {
 struct CursorRangeHooks {
     CursorManaHooks world; // 같은 create/detach/unpop/destroy/position/center를 사용하며 WORD/theme는 호출하지 않는다.
     std::function<float(std::uint32_t)> range; // 실제 TYPE+44의 현재 사거리다.
+    std::function<double(o::Sid)> scale; // 표시할 시설의 사거리 배율이다. 비어 있으면 종류별 값이다. 21차 캠페인의 업그레이드가 쓴다. (2026-12-30 CP1595: 21차 캠페인)
     std::function<o::Sid(o::Sid)> firstContent; // 원본 FindContained(parent,1,0,0)이다.
     std::function<std::uint32_t(o::Sid)> mode; // 현재004d4d00의 실제 공격 모드다.
     std::function<bool(const o::GunTargetQuery&,std::int32_t)> cannonDirection; // 실제00469120의8DWORD/지정 방향 판정이다.

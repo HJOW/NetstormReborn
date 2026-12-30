@@ -60,7 +60,7 @@ void TutorialObjectiveGump::Clear(RawMenuControls& menus) {
     nodes_.clear();text_.clear();root_=0;font_=nullptr;
 }
 // 기존 TextGump의 투명 글리프 출력·부분 갱신·등록/삭제를 그대로 사용해 카메라 이동 뒤 잔상을 남기지 않는다.
-void TutorialObjectiveGump::Sync(RawMenuControls& menus,std::uint32_t root,const BitmapFont& font,std::string bytes,ScreenRect viewport,std::uint8_t color,std::uint8_t shadow) {
+void TutorialObjectiveGump::Sync(RawMenuControls& menus,std::uint32_t root,const BitmapFont& font,std::string bytes,ScreenRect viewport,std::uint8_t color,std::uint8_t shadow,bool top) {
     const bool alive=std::all_of(nodes_.begin(),nodes_.end(),[&](const auto& record) { const auto* node=menus.Node(record[0]);return node && node->serial==record[1] && !(node->flags&0x10000U); }); // 부모가 먼저 정리한 노드도 다시 생성할 수 있다.
     if (bytes==text_ && root==root_ && font_==&font && color==color_ && shadow==shadow_ && viewport.left==viewport_.left && viewport.top==viewport_.top && viewport.right==viewport_.right && viewport.bottom==viewport_.bottom && alive) return;
     Clear(menus);
@@ -71,13 +71,13 @@ void TutorialObjectiveGump::Sync(RawMenuControls& menus,std::uint32_t root,const
     if (static_cast<int>(lines.size())*lineHeight>viewport.bottom-viewport.top-2*kMargin) throw std::length_error("튜토리얼 안내가 지도 표시 높이를 초과했습니다");
     text_=std::move(bytes);viewport_=viewport;root_=root;font_=&font;color_=color;shadow_=shadow;
     const std::array<std::uint32_t,8> context{2,0,color,0,0,shadow,1,1}; // 배경 없이 한 픽셀 그림자와 보통체 글리프만 출력한다.
-    int y=viewport.bottom-kMargin-static_cast<int>(lines.size())*lineHeight; // 마지막 줄 아래에 지도 여백을 남긴다.
+    int y=top ? viewport.top+kMargin : viewport.bottom-kMargin-static_cast<int>(lines.size())*lineHeight; // 마지막 줄 아래에 지도 여백을 남긴다.
     for (const auto& line:lines) { // 실제 공통 노드마다 한 줄을 넣어 오른쪽 정렬하고 입력 후보에서는 제외한다.
         const auto token=menus.CreateMetaText(0,0,0,color);auto* node=menus.Node(token);
         nodes_.push_back({token,node->serial});menus.SetDisplayOnly(token,node->serial,true);
         menus.TextBackend().AppendText(token,{line.data(),line.size()},context,static_cast<std::int32_t>(line.size()));
         menus.TextBackend().Fit(token,2,2);
-        menus.Attach(token,static_cast<float>(viewport.right-kMargin-font.Measure(line)-2),static_cast<float>(y),root,1);
+        menus.Attach(token,static_cast<float>(top ? (viewport.left+viewport.right-font.Measure(line))/2 : viewport.right-kMargin-font.Measure(line)-2),static_cast<float>(y),root,1);
         y+=lineHeight;
     }
 }

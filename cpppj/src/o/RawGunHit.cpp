@@ -50,6 +50,7 @@ void RawGunHit::Hit(Sid firing,Sid target,double now) const {
     if (patch && hitTypes_[source[10]].specialFlyerDamage && target.value) {
         if (target.value>=pool_.Capacity()) throw std::out_of_range("Gun hit DPS 표적 SID 오류");const auto victim=pool_.Slot(target);if (victim[10]>=types_.size()) throw std::out_of_range("Gun hit DPS 표적 타입 오류");if (types_[victim[10]].flags2&kFlyerOrBalloon) dps=hitTypes_[source[10]].flyerDamagePerSecond;
     }
+    if (const auto scale=scale_ ? scale_(firing) : 1.0;scale!=1.0) dps=static_cast<float>(dps*scale);
     const auto packed=Packed(now)&kTimeMask;const double elapsed=static_cast<double>(packed>>3)+(packed&7)*0.125-Time(firing);const float storedElapsed=static_cast<float>(elapsed);
     // 두 판본은 x87에 남은 시각차로 곱하고 정확히30초를 넘을 때만3초분으로 바꾼다.
     const double damage=elapsed*static_cast<double>(dps);

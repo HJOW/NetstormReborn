@@ -60,6 +60,7 @@ public:
     o::PlayerPlacementAnchorState& PlacementAnchor(); //같은현재Graph/전체덱/기준점상태를공유한다.
     o::SquidPostPopList& PlacementAdditional(); //같은원문추가후보목록을다른조회기와공유한다.
     o::RawCanonPlacementPipeline& PlacementPipeline(); //현재장기Pool/공간/Canon/상태로완전한배치본체를한번구성한다.
+    std::function<bool(const o::CanonPlacementQuery&)> hidden; // 참이면 아무것도 놓지 못하는 자리다. 21차 캠페인의 가려진 구역만 연결하고 떠날 때 비운다. (2026-12-30 CP1595: 21차 캠페인)
     bool MayPlace(const o::CanonPlacementQuery& query); //실제현재Player/동맹/섬/모드를읽어전체배치판정을실행한다.
     void BindRandom(std::shared_ptr<ClientRandomGlobals> random); //같은실제난수owner만보유하고seed/난수소비를추가하지않는다.
     o::FortRandomPlacementState& RandomPlacementState(); //현재단일배치의TYPE/ownerOverride를모든NativeCaller가공유한다.

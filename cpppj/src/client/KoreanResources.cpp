@@ -150,7 +150,22 @@ std::string KoreanStem(std::string_view path) {
     const auto separator=path.find_last_of("\\/");auto name=o::AsciiLower(path.substr(separator==path.npos ? 0:separator+1));const auto dot=name.find_last_of('.');if (dot!=name.npos) name.resize(dot);return name;
 }
 }
+std::optional<std::filesystem::path> FindKeepIslandFile(const o::BaseFileSystem& files,const std::vector<std::filesystem::path>& roots,std::string_view name) {
+    auto text=o::AsciiLower(name.substr(0,name.find('\0')));std::replace(text.begin(),text.end(),'\\','/');if (text.starts_with('/')) text.erase(0,1);if (!text.starts_with("d/keepisland")) return {};text.erase(0,2);
+    std::filesystem::path relative; // 저장소에서의 자리다.
+    if (text=="keepislandstages.json") relative="stages.json";
+    else {
+        const auto dot=text.find('.');const auto stem=text.substr(0,dot),language=dot==text.npos ? std::string() : text.substr(dot+1); // 목록 대본 하나와 스테이지 여섯 개만 받는다.
+        const bool known=stem=="keepisland" || (stem.size()==11 && stem.back()>='1' && stem.back()<='6');if (!known) return {};
+        for (const auto* item:{"english","korean","japanese","german","french","spanish"}) if (language==item) relative=std::filesystem::path(language)/((stem=="keepisland" ? std::string("KeepIsland") : "KeepIsland"+stem.substr(10))+"."+language); // 파일 이름의 대소문자는 저장소와 같게 만든다.
+        if (relative.empty()) return {};
+    }
+    if (files.ProbeExact(name)) return {}; // 배포판의 게임 데이터가 먼저다.
+    for (const auto& root:roots) { const auto candidate=root/"assets"/"keep-your-island"/relative;std::error_code error;if (std::filesystem::is_regular_file(candidate,error)) return std::filesystem::absolute(candidate).lexically_normal(); } // 가까운 폴더부터 찾는다.
+    return {};
+}
 std::optional<std::filesystem::path> FindBuiltinKoreanFile(const o::BaseFileSystem& files,const std::vector<std::filesystem::path>& roots,std::string_view name) {
+    if (auto island=FindKeepIslandFile(files,roots,name)) return island; // 21차 캠페인의 자료는 언어별 본문 43개와 따로 찾는다.
     const auto leaf=KoreanLeaf(name,false);if (!leaf) return {};
     const auto language=leaf->substr(leaf->find_last_of('.')+1); // 실제 요청 언어로 번들 namespace를 고른다.
     const bool european=language=="german" || language=="french" || language=="spanish"; // 원본 유럽어 아카이브의 시험 자료보다 검증 번들이 우선한다.

@@ -136,6 +136,7 @@ public:
     RawMinimapControls& ConstructMinimap(std::shared_ptr<RawSurfaceStorage> storage,RawMinimapHooks hooks); // 실제공장만호출하며이전표시가살아있어도새부모0노드를만든다.부착/도킹은원문Uber가담당한다.
     RawMinimapControls* Minimap() const; // 살아 있는 실제 미니맵 처리기다.
     void ToggleMinimap(const std::function<std::uint32_t()>& create); //00480810: 현재 표시를 지연Kill/해제하거나 같은 공장으로 새100,100 표시와 전체갱신을 만든다.
+    void HideMinimapRows(int rows); // 미니맵에서 이 칸보다 위쪽을 검게 둔다. 0이면 원래대로다. 21차 캠페인의 가려진 구역에 쓴다. (2026-12-30 CP1595: 21차 캠페인)
     void DisableMinimap(); // 현재Session보다먼저통지/입력/표시참조를반납한다.
     void DisableProduction(); // Session 해제 전에 연결 노드/참조를 반납한다.
     // 실제현재등록표→가상+4의기본/메뉴Kill알림이다. 반환콜백은이UI보다먼저해제한다.

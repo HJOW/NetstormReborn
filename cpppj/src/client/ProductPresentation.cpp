@@ -113,7 +113,11 @@ std::string ProductTellBody(std::string_view target,std::string_view original,st
     if (o::AsciiLower(target)=="ucampaign") { // 12차 스커미시: Campaign 목록에 Skirmish 항목을 더한다(원문 목록과 Back 버튼 사이).
         const std::string entry=std::string("$Menu=")+std::string(korean ? std::string_view("스커미시") : japanese ? std::string_view("スカーミッシュ") : european ? skirmishLabel : std::string_view("Skirmish"))+",Tell,Patch1101.Skirmish\n";
         const auto back=body.find("$Button=");
-        if (body.find("Patch1101.Skirmish")==body.npos) body.insert(back==body.npos ? body.size() : back,entry);
+        if (body.find("Patch1101.Skirmish")==body.npos) {
+            constexpr std::array<std::string_view,8> kNames{"english","english","french","german","spanish","japanese","english","korean"};const std::string name(kNames[language<kNames.size() ? language : 0]); // 목록 대본의 언어 확장자다.
+            const auto island="$Menu=@\\D\\offical5sep."+name+",Tell,{cur.file}.overview\n$Menu=@\\D\\KeepIsland."+name+",Tell,{cur.file}.overview\n"; // 21차 캠페인: 원본 구분선과 새 캠페인을 목록 맨 아래에 놓는다(2026-12-30 CP1595).
+            body.insert(back==body.npos ? body.size() : back,entry+island);
+        }
     }
     if (o::AsciiLower(target)=="credits" && original.find(kProductCreditsTarget)==original.npos)
         body+=korean ? "\n$Menu=NetStorm 11.01 패치 크레딧,Tell,Patch1101.Credits\n" : japanese ? "\n$Menu=NetStorm 11.01 パッチ クレジット,Tell,Patch1101.Credits\n" : european ? "\n$Menu="+std::string(creditsLabel)+",Tell,Patch1101.Credits\n" : "\n$Menu=Netstorm 11.01 Patch Credits,Tell,Patch1101.Credits\n";

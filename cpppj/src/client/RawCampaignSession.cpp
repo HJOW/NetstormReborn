@@ -7,6 +7,8 @@
 #include "o/RawSquidRegion.h" // 같은 TYPE 진단과 raw 지역 WORD의 getter/setter를 공유한다.
 // 기존 원본 몸체의 단일 저장소 조립을 실제 클라이언트 세션이 소유한다.
 #include "client/RawCampaignSession.h"
+#include "client/KeepIslandText.h" // 21차 캠페인의 월드·업그레이드와 메뉴 행이다.
+#include "client/KeepIslandWorld.h"
 #include "client/ContentDeletionReplication.h" // 원격 내용물 삭제 전에 서버의 지급 억제를 복원한다.
 #include "client/LanRecoveryStore.h" // 실제 Native Session 반납은 같은 저장 lease도 닫는다.
 #include "client/SavedStateFileWrite.h" // 원문 저장 시도의 시작/정상/예외 관찰을 같은 실제 파일 장치에 통지한다.
@@ -318,6 +320,7 @@
 #include <algorithm> // 개발자 패널의 원문 행/열 제한을 같은 signed 정수로 적용한다.
 #include <bit>
 #include <cstdio>
+#include <sstream>
 #include <iostream>
 #include <stdexcept>
 #include <cstdlib>
@@ -592,6 +595,9 @@ struct RawCampaignSession::Impl {
     MissionOutcomeState outcomeState; // 미션 종료까지 유지하는43개 사건 잠금이며 입력 배열은 현재 원문 연결로 대체한다.
     MissionStartGlobals missionStart; // 실제 미션 제한은 Client의 장기 DWORD를 빌리며 값형 필드는 독립 primitive의 fallback이다.
     MissionAiSettingsState missionAiSettings; // 실제600BYTE 설정 초기화가 읽는 현재 기본 전역이다.
+    std::unique_ptr<KeepIslandWorld> keepIsland;std::unique_ptr<KeepIslandUpgrades> keepIslandUpgrades; // 21차 캠페인의 월드 처리와 유닛 업그레이드다. 다른 미션은 nullptr이다. (2026-12-30 CP1595: 21차 캠페인)
+    std::vector<std::pair<std::uint32_t,float>> keepIslandCosts; // 이 판에서만 바꾼 TYPE의 원래 가격이다. 떠날 때 되돌린다.
+    double UnitScale(Sid sid) const; // 유닛 한 기의 최대 HP·피해·사거리 배율이다. 21차 캠페인이 아니면 항상 1이다.
     std::unique_ptr<RawRegionOwner> regionOwner; // 동일 Pool/hash0에서 현재 지면 소유자 BYTE를 읽는다.
     std::unique_ptr<RawMissionOutcome> outcome; // 같은 Player9/동맹/사제/HP/영역의 현재 입력을 매 조회 읽는다.
     FortFinishOwnerState localFinishState;FortFinishOwnerState& finishState{world.Storage()->UsesNativeTransmissionDevices() ? services.constructionGlobals->FinishOwnerState():localFinishState}; //Native섬/후처리는장기같은상태를빌리고독립typed는기존지역상태를쓴다.
@@ -1354,6 +1360,7 @@ struct RawCampaignSession::Impl {
         cursorMana=std::make_unique<RawCursorMana>(core.pool,core.types,core.processState,cursorManaGlobals,cursorDrop,std::move(cursorManaHooks));
         CursorRangeHooks rangeHooks;BindCursorManaWorld(rangeHooks.world,world,[this](Sid sid) { return gunTarget->Center(sid); });
         rangeHooks.range=[this](std::uint32_t type) { if (type>=gunTypes.size()) throw std::out_of_range("현재 사정거리 TYPE 범위 오류");return gunTypes[type].range; };
+        rangeHooks.scale=[this](Sid sid) { return UnitScale(sid); }; // 21차 캠페인에서 올린 유닛의 사거리 표시다.
         rangeHooks.firstContent=[this](Sid parent) { return priests->Carrier().FindContained(parent,1,0,0); };
         rangeHooks.mode=[this](Sid parent) { return gunMode->Get(parent); };
         rangeHooks.cannonDirection=[this](const GunTargetQuery& query,std::int32_t direction) { return gunTarget->CannonDirection(query,direction); };
@@ -1393,6 +1400,7 @@ struct RawCampaignSession::Impl {
             [this](std::uint8_t owner,Sid victim,Sid attacker) { playerDamage->Notice(owner,victim,attacker); };
         if (!hitEffects.general.ownerDamageNotice) hitEffects.general.ownerDamageNotice=
             [this](std::uint8_t owner,Sid victim,Sid attacker) { playerDamage->Notice(owner,victim,attacker); };
+        hitEffects.protect=[this](Sid victim) { return keepIsland && keepIsland->Protects(victim); }; // 21차 캠페인의 가려진 구역 안의 적과 최상위 다리다.
         if (!hitEffects.general.realTime) hitEffects.general.realTime=services.sound.wallSeconds;
         if (!hitEffects.general.warningSound) hitEffects.general.warningSound=[this] {
             if (!services.sound.play) throw std::logic_error("실제 섬 피격 전역 음향 소비자 미연결");
@@ -1400,6 +1408,7 @@ struct RawCampaignSession::Impl {
         };
         if (!hitEffects.general.warningText) hitEffects.general.warningText=[this] {
             if (!services.priest.shield.tell) throw std::logic_error("실제 섬 피격 Tell 소비자 미연결");
+            if (keepIsland) return; // 21차 캠페인은 적이 신전에 닿을 때마다 안내 창이 열리지 않게 소리만 낸다.
             services.priest.shield.tell("islandUnderAttack");
         };
         FillMissing(hitEffects.general.realTime);FillMissing(hitEffects.general.warningEvent);
@@ -2245,7 +2254,8 @@ struct RawCampaignSession::Impl {
         hooks.destroy=[this](Sid parent,std::uint32_t flags) { static_cast<void>(world.Destroy(parent,flags)); };
         flyer=std::make_unique<RawFlyerProcess>(core.pool,core.types,FlyerProcessGlobals{core.processState.Server(),core.processState.Now(),flyerProcessType,RawCheckingFlag{gameplayGlobals->AiDebug().Checking()}},std::move(hooks));
         ConnectFlyerFrame(); // 최초 Pop/Kernel보다 먼저 현재 같은 Frame 소비자를 설치한다.
-        FlyerPostPopHooks post;post.allocateRainProcess=[this] {
+        FlyerPostPopHooks post;post.freeFlight=[this](Sid sid) { return keepIsland && keepIsland->IsEnemy(sid); }; // 21차 캠페인의 적 비행체는 둥지가 없다.
+        post.allocateRainProcess=[this] {
             auto* allocation=std::malloc(0x70);if (!allocation) return false;FlyerProcessFields fields;std::memcpy(fields.bytes.data(),allocation,0x70);std::free(allocation);
             if (pendingFlyer) throw std::logic_error("비행 생성자 부착의 예상 밖 재진입");pendingFlyer=std::make_unique<FlyerProcess>(*flyer,std::move(fields));return true;
         };
@@ -2303,7 +2313,7 @@ struct RawCampaignSession::Impl {
     }
     // 원본 제어/프레임·표적 검색을 같은 실제 큰 소비자에 연결하고 미복원 무기는 선택 시 구체적으로 거부한다.
     void ConnectFlyerFrame() {
-        FlyerFrameHooks hooks;hooks.assertion=SessionMissing<void,std::uint32_t>();
+        FlyerFrameHooks hooks;hooks.scale=[this](Sid sid) { return UnitScale(sid); };hooks.assertion=SessionMissing<void,std::uint32_t>();
         hooks.robust=[this](FlyerProcessFields& fields) {
             const auto form=fields.Form(),parent=fields.Parent();if ((form.value && form.value>=core.pool.Capacity()) || (parent.value && parent.value>=core.pool.Capacity())) throw std::logic_error("비행 Baseprocess0041be80의 Form/부모 원본 진단");return true; // 원문은 범위 진단 후1을 반환한다.
         };
@@ -2369,7 +2379,7 @@ struct RawCampaignSession::Impl {
         wind.destroy=[this](Sid sid,std::uint32_t flags) { static_cast<void>(world.Destroy(sid,flags)); };
         wind.sound=[this](float x,float y,std::uint32_t token) { if (!services.sound.playOnceAt) throw std::logic_error("더스트 데빌위치소리미연결");services.sound.playOnceAt(x,y,token,0,0); };
         wind.mayTarget=[this](Sid sid,Sid target) { const auto raw=core.pool.Slot(sid);const auto center=gunTarget->Center(sid);return gunTarget->MayTarget({std::bit_cast<float>(Read(raw,14)),std::bit_cast<float>(Read(raw,18)),center[0],center[1],raw[10],std::bit_cast<std::int32_t>(gunMode->Get(sid)),raw[34],std::bit_cast<std::int32_t>(Read(raw,36))},target); };
-        wind.damageRate=[this](Sid sid,Sid target) { const auto& type=hitTypes.at(core.pool.Slot(sid)[10]);return type.specialFlyerDamage && (core.types[core.pool.Slot(target)[10]].flags2&0x120000U) ? type.flyerDamagePerSecond : type.damagePerSecond; };
+        wind.damageRate=[this](Sid sid,Sid target) { const auto& type=hitTypes.at(core.pool.Slot(sid)[10]);return type.specialFlyerDamage && (core.types[core.pool.Slot(target)[10]].flags2&0x120000U) ? static_cast<float>(type.flyerDamagePerSecond*UnitScale(sid)) : static_cast<float>(type.damagePerSecond*UnitScale(sid)); };
         wind.damage=hits->DamageHooks({}).damage;
         wind.weaken=[this](Sid sid) { PrepareDamageablePost();damageablePost->Weaken(sid); };
         windActiveSounds.resize(core.types.size());
@@ -2381,7 +2391,7 @@ struct RawCampaignSession::Impl {
     }
     // 원본의 일반 finder/의존 watcher/현재 Host 부모/표적 문맥을 동일 월드에 연결한다.
     void ConnectFlyerTarget() {
-        FlyerTargetHooks hooks;hooks.assertion=SessionMissing<void,std::uint32_t>();
+        FlyerTargetHooks hooks;hooks.scale=[this](Sid sid) { return UnitScale(sid); };hooks.assertion=SessionMissing<void,std::uint32_t>();
         hooks.checkForms=[this](Sid sid) { return flyerFrame->CheckForms(sid); };
         hooks.offset=[this](Sid sid) { const auto table=Read(core.pool.Slot(sid),0);if (table==0x50a050U) return std::array<float,2>{0,0};if (table==0x50a1e8) return std::array<float,2>{2,-4};if (table!=0x50a388) throw std::logic_error("다른 플라이어 검색 offset 미복원");return std::array<float,2>{1,0}; }; // Wind45ec30/Sun45eed0/Rain45fa80의실제+cc다.
         hooks.begin=[this](SquidSearchArea area,std::uint32_t flags) { flyerFinder=std::make_unique<RawSquidFinder>(core.pool,core.hash,core.types);return flyerFinder->Begin(area,flags); };
@@ -3010,7 +3020,7 @@ struct RawCampaignSession::Impl {
     }
     // 아군 시작 자금·전략에 쓸 메인 난이도다. 실제 새 미션에서만 공급하고 적·데모·편집·LAN을 먼저 제외한다.
     std::uint32_t FriendlyMissionDifficulty(std::uint32_t owner,std::span<const std::uint8_t> settings) const {
-        const auto local=playerState.battleOwner;
+        const auto local=playerState.battleOwner;if (services.ai.keepIsland && services.ai.keepIsland()) return 0; // 21차 캠페인에서 난이도는 적의 HP에만 쓴다.
         if (!loaded || !services.ai.friendlyDifficulty || globals.editor!=0 || services.installMode==CampaignInstallMode::ExistingEditor || services.installMode==CampaignInstallMode::GeneralBattle || services.installMode==CampaignInstallMode::MetaMap || (services.missionOutcome.demo && services.missionOutcome.demo()!=0) || owner<1 || owner>=9 || local<1 || local>=9) return 0;
         if (owner!=local && o::IsAiEnemyOfLocal(owner,local,Read(players,local*0xb4+0x54),settings)) return 0;
         return services.ai.friendlyDifficulty();
@@ -3779,6 +3789,7 @@ struct RawCampaignSession::Impl {
     }
     // 현재 Player/실제 방향 동맹/Graph와 IslandList를 요청 직전에 원본 소비 위치로 공급한다.
     bool MayPlaceGameplay(const CanonPlacementQuery& query) {
+        if (keepIsland && keepIsland->HidesPlacement(query.type,query.y)) return false; // 21차 캠페인의 가려진 구역에는 아무것도 놓지 못한다.
         if (world.Storage()->UsesNativeTransmissionDevices()) return services.constructionGlobals->MayPlace(query); //현재원문입력과전체본체를World없는같은장기owner에서선택한다.
         if (!gameplayPipeline) throw std::logic_error("게임 요청의 전체 MayPlace 미설치");
         gameplayPlacement.placement.localPlayer=std::bit_cast<std::int32_t>(playerState.battleOwner);gameplayPlacement.permission.editor=globals.editor;
@@ -4112,7 +4123,7 @@ struct RawCampaignSession::Impl {
         transfer.chooseGeyser=effects.carrier.chooseGeyser;transfer.goGeyser=effects.carrier.goGeyser;
         transfer.goHome=effects.carrierGoHome;FillMissing(transfer.goHome);
         transfer.commonHalt=[this](Sid sid) { if (!motion) throw std::logic_error("현재 이동 연결 전 고갈된 캐리어 정지");return motion->CommonHalt(sid); };
-        effects.halt.carrierPickup=[this](Sid sid) { return carrierSteal->Try(sid); };
+        effects.halt.carrierPickup=[this](Sid sid) { return keepIsland && keepIsland->IsEnemy(sid) ? 10U : carrierSteal->Try(sid); }; // 21차 캠페인의 적은 아무것도 줍지 않는다(10은 계속 이동).
         carrierTransfer=std::make_unique<RawCarrierTransfer>(core.pool,core.hash,core.types,assetState.Boss(),globals.editor,playerState.battleOwner,carrierTransferState,std::move(transfer));
         effects.halt.nuggetTransfer=[this](Sid sid) { return carrierTransfer->Transfer(sid); };
         effects.priest.neutralReturn=[this](Sid sid) { RunPriestPanic(sid); };
@@ -4121,7 +4132,7 @@ struct RawCampaignSession::Impl {
             const auto speed=(kind==70 || kind==158) ? dudeSpeeds[kind].speed : static_cast<float>(definition.Number("speed").value());
             return RawPathStartType{speed,static_cast<float>(definition.Number("turningSpeed").value()),definition.specialFrames.defaultFrame};
         };
-        effects.path.crabHalt=[this](Sid sid) { return carrierSteal->Halt(sid); }; // 공통 Halt로 우회하지 않고42ab80을 보존한다.
+        effects.path.crabHalt=[this](Sid sid) { return keepIsland && keepIsland->IsEnemy(sid) ? 10U : carrierSteal->Halt(sid); }; // 공통 Halt로 우회하지 않고42ab80을 보존한다.
         effects.path.dudeHalt=[this](Sid sid) { return dudeBehavior->Halt(sid); };
         effects.path.dudeArrival=[this](Sid sid) { return dudeBehavior->Arrival(sid); };
         effects.path.soundId=[this](Sid sid) {
@@ -4261,6 +4272,7 @@ struct RawCampaignSession::Impl {
 };
 #include "client/RawCampaignEditorIsland.inc" // 설치된 같은 Editor의 실제 Pool/지도에 섬 배치 부모를 연결한다.
 #include "client/RawCampaignSessionLogin.inc"
+#include "client/RawCampaignKeepIsland.inc" // 21차 캠페인의 월드 연결이다. 다른 미션에서는 아무 일도 하지 않는다.
 
 // 동맹 쓰기/전체 분배 뒤 원문 위치에서 실제 안내를 선택하며 typed와 Native가 같은 본문을 공유한다.
 void RawCampaignSession::Impl::ReceiveFixedAlliancePacket(std::uint32_t entry,std::span<const std::uint8_t> packet) {
@@ -4546,6 +4558,7 @@ RawCampaignSession::RawCampaignSession(const GameAssets& assets,const BaseFileSy
 }
 // Impl이 Kernel을 비운 뒤 실제 모듈을 해제한다.
 RawCampaignSession::~RawCampaignSession() {
+    CloseKeepIsland(); // Client와 함께 오래 사는 저장소에 이 캠페인의 장치를 남기지 않는다.
     RetireRecovery(); // 자식/전송 정리에서 옛 저장 callback이 게시하지 못하게 한다.
     BindRuntimePin({}); //최종 소멸의 자기 Kernel/모듈 정리는 직접 수명을 사용하며 World와 건설 효과의 외곽 pin을 함께 반납한다.
     DetachConnectionTransport(); // 전역 분배기의 짧은 수신기를 실제 하위 모듈 해제보다 먼저 반납한다.
@@ -4782,7 +4795,7 @@ void RawCampaignSession::StartConstruction(Sid parent,float duration) {
     impl_->PrepareBuilding(impl_->core.processState.Now());impl_->building->Start(parent,duration);
 }
 // 현재 같은 시각을 공격/소리/AI에 공급하되 Kernel은 호출자의 원문 위치에서 한 번만 실행한다.
-void RawCampaignSession::PrepareFrame(FrameTime time,bool paused) { impl_->flyerPaused=paused;if (impl_->core.processState.sharedNow) time.game=impl_->core.processState.Now();else impl_->core.processState.now=time.game;impl_->PrepareBuilding(time.game);impl_->assetBindings->PrepareFrame(time.game);impl_->combat->PrepareFrame(time);impl_->particles->PrepareFrame(time.game,static_cast<std::uint32_t>(time.number));impl_->soundState.frame=static_cast<std::uint32_t>(time.number);if (!paused) { if (!impl_->aiRuntime) throw std::logic_error("실제 Session 자동 AI 프레임 설치 전 호출");impl_->aiRuntime->Frame(); }impl_->world.PrepareFrame(time); }
+void RawCampaignSession::PrepareFrame(FrameTime time,bool paused) { impl_->flyerPaused=paused;if (impl_->core.processState.sharedNow) time.game=impl_->core.processState.Now();else impl_->core.processState.now=time.game;impl_->PrepareBuilding(time.game);impl_->assetBindings->PrepareFrame(time.game);impl_->combat->PrepareFrame(time);impl_->particles->PrepareFrame(time.game,static_cast<std::uint32_t>(time.number));impl_->soundState.frame=static_cast<std::uint32_t>(time.number);if (!paused) { if (!impl_->aiRuntime) throw std::logic_error("실제 Session 자동 AI 프레임 설치 전 호출");impl_->aiRuntime->Frame(); }impl_->world.PrepareFrame(time);if (!paused && impl_->keepIsland) { impl_->keepIsland->Frame(time.game);impl_->keepIslandUpgrades->Frame(time.game); } } // 21차 캠페인의 적과 웨이브를 Kernel 앞에서 진행한다.
 // 독립 검사/호출자는 기존 준비와 단일 Kernel 실행을 함께 요청한다. 실제 GUI는 두 단계를 분리한다.
 void RawCampaignSession::RunFrame(FrameTime time,bool paused) { impl_->world.ScanBridgeDecay(time,paused);PrepareFrame(time,paused);if (!paused) impl_->core.kernel.RunFrame(); }
 // 해상도/카메라 변경과 동일 위치 효과음의 view를 process11에도 전달한다.
@@ -4801,7 +4814,7 @@ std::vector<RenderSprite> RawCampaignSession::ParticleSprites(ScreenRect clip) c
 const RawCampaignParticles& RawCampaignSession::Particles() const { return *impl_->particles; }
 RawCampaignParticles& RawCampaignSession::Particles() { return *impl_->particles; } //새 표시 상태나 별도 Kernel을 생성하지 않는다.
 // 원본 미션 게이트가 지정한 순서에 호출하며 Session Kernel 프레임에서는 자동 실행하지 않는다.
-void RawCampaignSession::CheckMissionOutcome() { impl_->outcome->Check(); }
+void RawCampaignSession::CheckMissionOutcome() { if (!impl_->keepIsland) impl_->outcome->Check(); } // 21차 캠페인은 사제가 없으므로 원래 조건을 쓰지 않고 KeepIslandWorld가 승패를 정한다.
 // 실제 worldLoad의 loginSubscriber 복사 대상과 같은 장기 전역을 매번 읽는다.
 const std::uint32_t& RawCampaignSession::CurrentSubscriber() const { return impl_->globals.mySubscriber; }
 const std::shared_ptr<ClientCoreDataGlobals>& RawCampaignSession::PlayerCoreGlobals() const { return impl_->coreDataGlobals; } // 같은 현재 슬롯/active/cache 소유자를 관측한다.
@@ -6029,6 +6042,7 @@ void RawCampaignSession::BuildSkirmishWorld() {
 }
 //00486bc0의 현재 자원 전역과 실제 장치를 연결하며 로그인 기한/모드의 원문 관문을 먼저 실행한다.
 void RawCampaignSession::RunBattleResources() {
+    if (impl_->keepIsland) return; // 21차 캠페인의 간헐천은 처음 배치만 쓰고 보충하지 않는다.
     auto& s=*impl_;auto& aux=*s.gameplayGlobals->GameAux();o::WorldGeyserBoundsHooks geometry; //State8 준비 중에도 같은 실제 전역의 자연 반환을 loaded 선행 오류로 바꾸지 않는다.
     geometry.chunkBounds=[&s](auto region) { if (!s.islands->Exists(region)) throw std::logic_error("자원 프레임의 현재 ChunkMap.bounds 섬 존재 진단");return s.chunks.Bounds(region); };geometry.spacing=[&s] { return o::WorldGeyserSpacing(s.battleOptions[6]); };
     o::RawWorldGeyserBounds bounds(s.core.pool.Edition(),{s.globals.missionPost,s.gameplayGlobals->WorldCells(),aux.WorldGeyserMargin()},std::move(geometry));o::BattleResourceFrameHooks hooks;
@@ -6500,6 +6514,7 @@ std::unique_ptr<RawCampaignObjectMenus> RawCampaignSession::MakeObjectMenus(Camp
     chain->player=std::make_unique<RawPlayerMenu>(*chain->identity,current->alliances,current->hiddenPlayers,current->priestState.priests.OwnerState(),inputs.playerState,std::move(player));
     auto object=inputs.object; // GUI/설정/문자열 토큰은 유지하며 게임 계산만 현재 실제 몸체로 교체한다.
     object.hasHitPoints=[current](Sid sid) { return current->hp.HasHitPoints(sid); };
+    object.upgrade=[current](Sid sid) { return current->keepIslandUpgrades ? KeepIslandUpgradeRow(sid,current->keepIslandUpgrades->State(sid)) : std::nullopt; }; // 21차 캠페인의 유닛 업그레이드 행이다.
     object.count=[current](Sid sid) { return current->VirtualCount(sid); }; // 정보·회수·변형도 같은 현재 가상80과 제단 재분배를 사용한다.
     object.salvageRefund=[current](Sid sid,std::uint32_t type,std::uint32_t count) { return current->hp.SalvageRefund(sid,type,std::bit_cast<std::int32_t>(count)); };
     BindObjectMenuIdentity(object,*chain->identity);BindObjectPlayerMenu(object,*chain->player);
@@ -6510,7 +6525,8 @@ std::unique_ptr<RawCampaignObjectMenus> RawCampaignSession::MakeObjectMenus(Camp
         const auto text=value->substr(0,value->find('\0'));if (text.size()>23) throw std::length_error("현재객체메뉴 class23바이트초과");chain->classes[70+asset.block]=text;
     }
     chain->infoState.localOwner=inputs.objectState.localOwnerRead;chain->infoState.editor=[current] { return current->globals.editor; };chain->infoState.missionPost=[current] { return current->globals.missionPost; };
-    auto info=inputs.info;info.count=actualCount;info.ownerName=[chain](std::uint32_t owner) { return chain->identity->NameForOwner(owner); };
+    auto info=inputs.info;info.count=[current,actualCount](Sid sid) { const auto upgrade=current->keepIslandUpgrades ? current->keepIslandUpgrades->State(sid) : std::nullopt;return upgrade ? static_cast<std::uint32_t>(upgrade->level-1) : actualCount(sid); }; // 21차 캠페인에서 올릴 수 있는 유닛은 제목에 그 레벨을 적는다(제목의 번호는 0이 I이다).
+    info.upgrading=[current](Sid sid) { return current->keepIslandUpgrades && current->keepIslandUpgrades->Busy(sid); };info.ownerName=[chain](std::uint32_t owner) { return chain->identity->NameForOwner(owner); };
     info.alliance=[current](std::uint32_t owner,std::uint32_t local) { if (owner>=9 || local>=9) throw std::out_of_range("현재객체메뉴 동맹범위오류");return current->alliances[owner*9+local]; };
     info.groundImmobile=[current](Sid sid) { return current->priests->PriestState().GroundImmobile(sid); };
     info.ownerStatus=[current](std::uint32_t owner) { if (owner>=9) throw std::out_of_range("현재객체메뉴 Player범위오류");return current->players[owner*180+0x50]; };

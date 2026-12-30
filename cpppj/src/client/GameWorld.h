@@ -132,6 +132,9 @@ public:
     // Client 명령/메뉴는 표시와 같은 실제 Session을 빌린다. 이전 값형 어댑터에서의 혼용은 거부한다.
     RawCampaignSession& Session();
     // 원본 미션 Start와 로더가 같은 현재 카메라 선택/표시 갱신을 사용한다.
+    void BuildKeepIslandWorld(); // 21차 캠페인이면 시작 배치를 놓고 적의 겉모습을 연결한다. 다른 미션에서는 아무 일도 하지 않는다. (2026-12-30 CP1595: 21차 캠페인)
+    void InvalidateKeepIsland(const std::function<void(ScreenRect)>& send); // 21차 캠페인의 적이 있던 자리와 있는 자리를 다시 그리게 한다. 화면을 그리기 직전에 부른다.
+    int ObjectMargin(o::Sid sid) const; // 객체 그림이 원래 상자를 넘칠 수 있는 화소 수다. 21차 캠페인의 적이 아니면 0이다.
     void ResetCampaignCamera();
 private:
     // 현재 실제 슬롯에서 읽기 전용 UI 뷰만 갱신하며 별도 게임 상태를 진행하지 않는다.

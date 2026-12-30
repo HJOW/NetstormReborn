@@ -50,6 +50,9 @@ public:
     // 원본134/VT5070c0의23과105/VT509810의39만 실제 분배로 시작한다.
     o::RawPathProcess* StartConstruction(o::RawPathStartRequest request);
     o::RawPathProcess* StartCarrier(o::RawPathStartRequest request); // 검증한133의 실제40 생성/시작/가상 통지를 실행한다.187의42ac60은 별도 경계다.
+    // 탐색 없이 정해진 점만 따라가는 이동을 시작한다. 21차 캠페인의 적에 쓴다. points의 첫 점은 현재 위치, directions는 각 점의 방향(0 북·2 동·4 남·6 서)이고 벌룬은 마지막 점으로 곧장 난다.
+    // speed는 초당 칸 수다. 끝에 닿으면 arrive를 한 번 부르고 경로를 끝낸다. 부착하지 못하면 nullptr이다. (2026-12-30 CP1595: 21차 캠페인)
+    o::RawPathProcess* StartFixed(o::Sid parent,std::span<const o::RawPathPoint> points,std::span<const std::int32_t> directions,float speed,std::function<void()> arrive);
     bool SearchCandidate(o::RawPathRuntime& temporary,o::Sid parent,o::RawPathPoint start,o::RawPathPoint destination,std::uint32_t flags); // 후보 평가가 같은 BFS/작업 전역을 사용한다. Process/Form을 만들지 않는다.
     // 현재 종속 체인의 실제54 Form을 조회하고 같은 Host의 기존 Path 객체를 반환한다.
     o::RawPathProcess* CurrentPath(o::Sid parent) const;
@@ -77,7 +80,7 @@ private:
     std::unique_ptr<o::RawPathProcess> Create(bool priest);
     std::unique_ptr<o::RawPathProcess> CreateType(std::uint32_t type); // 실제23/39/54 생성자를 구분한다.
     // 현재 번호와 별개인 원문 가상 클래스의 같은 실제 효과를 조립한다. true는 한 종류만 허용한다.
-    std::unique_ptr<o::RawPathProcess> CreateVariant(bool priest,bool flying,bool worm,bool balloon,bool dude,bool bulf,bool walker);
+    std::unique_ptr<o::RawPathProcess> CreateVariant(bool priest,bool flying,bool worm,bool balloon,bool dude,bool bulf,bool walker,const std::function<void(o::RawPathProcessHooks&)>& adjust={}); // adjust는 이 경로에만 쓰는 효과를 바꾼다(StartFixed).
     void ValidateConstruction(o::Sid parent) const; // 타입뿐 아니라 현재 정확한 생성자 VT를 함께 확인한다.
     void ValidateCarrier(o::Sid parent) const; // 133/40·135/41·벌룬42의 정확한 부모 VT와 이동 번호를 검사한다.
     RawSurfaceWorld& world_; // 실제 가상 Pop/Unpop/Repop과 유일한 Kernel을 소유한 월드다.

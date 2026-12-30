@@ -87,6 +87,10 @@ void RawGunTarget::Validate(const GunTargetQuery& query) const {
     if (query.type>=types_.size() || query.owner>kPlayerCount || !std::isfinite(query.x) || !std::isfinite(query.y) ||
         !std::isfinite(query.centerX) || !std::isfinite(query.centerY)) throw std::out_of_range("Gun 표적 문맥 범위 오류");
 }
+// 종류마다 한 값인 사거리에 그 시설의 배율을 곱한다. (2026-12-30 CP1595: 21차 캠페인)
+float RawGunTarget::Reach(const GunTargetQuery& query) const {
+    const auto base=targetTypes_[query.type].range;const auto scale=state_.scale ? state_.scale(query) : 1.0;return scale==1.0 ? base : static_cast<float>(base*scale);
+}
 // 서로 다른 두 special 타입은 저장된 방향 표보다 먼저 처리한다.
 std::int32_t RawGunTarget::DirectionFrame(std::uint32_t type,std::int32_t direction) const {
     const int index=direction/2;
@@ -134,8 +138,8 @@ GunTargetRect RawGunTarget::CannonRay(const GunTargetQuery& query,std::int32_t d
     // 원본00469190은 화면 그림 기준점이 아닌 SHP+20/+22 포구를 읽는다.
     float x=static_cast<float>(static_cast<double>(header.muzzleX)/state_.scaleX+query.x),y=static_cast<float>(static_cast<double>(header.muzzleY)/state_.scaleY+query.y);
     x=static_cast<float>(static_cast<double>(-type.hotspotX)/state_.scaleX+x);y=static_cast<float>(static_cast<double>(-type.hotspotY)/state_.scaleY+y);
-    const float endX=static_cast<float>(static_cast<double>(kDx[static_cast<std::size_t>(direction)])*targetTypes_[query.type].range+x);
-    const float endY=static_cast<float>(static_cast<double>(kDy[static_cast<std::size_t>(direction)])*targetTypes_[query.type].range+y);
+    const float range=Reach(query),endX=static_cast<float>(static_cast<double>(kDx[static_cast<std::size_t>(direction)])*range+x);
+    const float endY=static_cast<float>(static_cast<double>(kDy[static_cast<std::size_t>(direction)])*range+y);
     GunTargetRect rect{x,y,x,y};
     float minimumX=endX,minimumY=endY;
     // 두 판본의 min/max helper 모두 별도 incoming endpoint를 clamp한다.
@@ -159,7 +163,7 @@ bool RawGunTarget::ArcherShot(const GunTargetQuery& query,Sid target) const {
     double dy=query.centerY<rect.top ? static_cast<double>(rect.top)-query.centerY : rect.bottom<query.centerY ? static_cast<double>(query.centerY)-rect.bottom : 0;
     if (pool_.Edition()==OriginalEdition::Cd1072) { dx=static_cast<float>(dx);dy=static_cast<float>(dy); }
     double distance=std::sqrt(dx*dx+dy*dy);if (pool_.Edition()==OriginalEdition::Patch1078) distance=static_cast<float>(distance);
-    if (!(distance<targetTypes_[query.type].range)) return false;
+    if (!(distance<Reach(query))) return false;
     if (query.type!=state_.windArcherType) return true;
     const auto center=Center(target);float angle=0;
     if (query.centerX!=center[0] || query.centerY!=center[1]) {
@@ -203,6 +207,7 @@ bool RawGunTarget::MayTarget(const GunTargetQuery& query,Sid target) const {
         if (quantity<=1) return false;
     }
     if (Coordinate(raw,14)==query.x && Coordinate(raw,18)==query.y) return false;
+    if (state_.excluded && state_.excluded(target)) return false; // 21차 캠페인의 가려진 구역 안의 적은 표적이 아니다.
     return MayShoot(query,target);
 }
 // 밴더 타워는 flyer/balloon 외에는 MayTarget 이전에 거부한다.
@@ -219,7 +224,8 @@ std::array<float,2> RawGunTarget::HitPoint(const GunTargetQuery& query,GunTarget
 }
 // 실제 Archer finder는 center±trunc(range) 범위와 flags5를 쓰며 ground에1000을 더한다.
 Sid RawGunTarget::FindArcher(const GunTargetQuery& query) const {
-    const int range=Truncate(targetTypes_[query.type].range),x=Ceiling(query.centerX),y=Ceiling(query.centerY);
+    // 원래 사거리는 버림한다. 배율을 곱한 값은 버리면 늘어난 끝부분을 찾지 못하므로 올림한다. 실제 거리는 뒤에서 정확히 비교한다.
+    const float reach=Reach(query);const int range=reach==targetTypes_[query.type].range ? Truncate(reach) : Ceiling(reach),x=Ceiling(query.centerX),y=Ceiling(query.centerY);
     std::vector<int> heights;heights.reserve(targetTypes_.size());
     // 일반 finder의 실제 타입 확장 높이 입력을 번호순으로 전달한다.
     for (const auto& type:targetTypes_) heights.push_back(type.heightExtension);
@@ -237,7 +243,7 @@ Sid RawGunTarget::FindArcher(const GunTargetQuery& query) const {
 }
 // Cannon은0/2/4/6 ray 범위마다 finder를 새로 시작한다. 같거나 먼 점수는 첫 표적을 유지한다.
 Sid RawGunTarget::FindCannon(const GunTargetQuery& query) const {
-    const auto range=targetTypes_[query.type].range;float best=static_cast<float>(static_cast<double>(range)*range*2.0);Sid result;
+    const auto range=Reach(query);float best=static_cast<float>(static_cast<double>(range)*range*2.0);Sid result;
     std::vector<int> heights;heights.reserve(targetTypes_.size());
     // ray finder도 flags5의 현재 확장 높이를 사용한다.
     for (const auto& type:targetTypes_) heights.push_back(type.heightExtension);

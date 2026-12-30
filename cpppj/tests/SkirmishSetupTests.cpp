@@ -297,11 +297,11 @@ TEST_CASE(FrameQualityOption_ConfigChangesNormalizeBeforeScreenCreation) {
     config.Set("maxFPS","120");CHECK(!config.Configuration().Get("maxFPS"));
 }
 
-// Campaign 목록(UCampaign)에는 Skirmish 항목이 Back 버튼 앞에 한 번만 들어가고 다른 대상은 건드리지 않는다.
+// Campaign 목록(UCampaign)에는 Skirmish 항목이 원래 목록 바로 뒤에 한 번만 들어가고 그 뒤에 구분선과 21차 캠페인이 오며(CP1595) 다른 대상은 건드리지 않는다.
 TEST_CASE(Skirmish_CampaignEntry) {
     const std::string original = "<h2>Campaign</h2>\n$Menu=Early Missions,Tell,x\n$Button=Back,Tell,Blank\n";
     const auto english = ProductTellBody("UCampaign", original, 0);
-    CHECK(Has(english, "$Menu=Skirmish,Tell,Patch1101.Skirmish\n$Button=Back") && english.find("$Menu=Skirmish") == english.rfind("$Menu=Skirmish")); // 한 번만 들어간다.
+    CHECK(Has(english, "$Menu=Skirmish,Tell,Patch1101.Skirmish\n$Menu=@\\D\\offical5sep.english,") && english.find("KeepIsland.english") < english.find("$Button=Back") && english.find("$Menu=Skirmish") == english.rfind("$Menu=Skirmish")); // 한 번만 들어간다.
     CHECK(Has(ProductTellBody("UCampaign", original, 7), "$Menu=스커미시,Tell,Patch1101.Skirmish") && Has(ProductTellBody("ucampaign", original, 5), "$Menu=スカーミッシュ"));
     CHECK(ProductTellBody("Blank", original, 0) == original);
 }

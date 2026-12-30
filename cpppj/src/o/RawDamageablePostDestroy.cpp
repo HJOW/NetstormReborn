@@ -84,6 +84,7 @@ std::uint8_t RawDamageablePostDestroy::FrameFlags(Sid sid) const {
 }
 // 원본 WORD 쓰기/현재 global/공간 callback 이후의 타입·frame 재조회 순서를 유지한다.
 void RawDamageablePostDestroy::Weaken(Sid sid) const {
+    if (state_.hardened && state_.hardened(sid)) return; // 21차 캠페인의 최상위 다리다.
     const auto word=Read(Slot(sid),kWord,2);const auto next=(word&~0x78U)|(((state_.bridgeCrackLife-1U)*8U)&0x78U);
     Write(pool_.AllocatedBytes(sid),kWord,next,2);hooks_.notifySurface(sid);
     const auto raw=Slot(sid);const auto old=Read(raw,pool_.Edition()==OriginalEdition::Patch1078 ? 36U : 34U,

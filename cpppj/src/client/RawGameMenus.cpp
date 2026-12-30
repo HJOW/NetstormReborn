@@ -77,6 +77,7 @@ std::uint32_t RawGameMenus::Game() const {
         }
         if (Global(0x594fc8)) Item("Main Menu",0x542a08,1U);
     }
+    if (hooks_.nextWave) { const auto command=Global(0x542948);Need(hooks_.separator)();Need(hooks_.item)(hooks_.nextWave->label,command,hooks_.nextWave->target,1,hooks_.nextWave->enabled ? 1U : 0U); } // 21차 캠페인의 다음 웨이브 시작 행이다.
     Need(hooks_.separator)();Item("Quit Game",0x542944);return Need(hooks_.take)();
 }
 // Editor행은SaveAs/NewFort 명령의인자1을보존하고다리수준0/1/2를별도하위메뉴로작성한다.

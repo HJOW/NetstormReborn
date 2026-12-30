@@ -116,7 +116,7 @@ std::array<float,2> RawFlyerTarget::Scatter(Sid target,Sid flyer) const {
 void RawFlyerTarget::Find(FlyerProcessFields& fields) const {
     if (!globals_.server) Need(hooks_.assertion)(0x3af);const auto parent=Parent(fields);
     if (!Need(hooks_.checkForms)(parent)) Need(hooks_.assertion)(0x3b7);
-    const auto home=fields.Home();const auto raw=pool_.Slot(parent);const auto range=ranges_[raw[kType]];auto origin=Center(parent);
+    const auto home=fields.Home();const auto raw=pool_.Slot(parent);const auto scale=hooks_.scale ? hooks_.scale(parent) : 1.0;const auto range=scale==1.0 ? ranges_[raw[kType]] : static_cast<float>(ranges_[raw[kType]]*scale);auto origin=Center(parent);
     const auto offset=Need(hooks_.offset)(parent);origin={static_cast<float>(static_cast<double>(origin[0])-offset[0]),static_cast<float>(static_cast<double>(origin[1])-offset[1])};
     if (!Read(raw,42) && !Read(raw,46)) { Put(pool_.AllocatedBytes(parent),42,std::bit_cast<std::uint32_t>(Truncate(origin[0])));Put(pool_.AllocatedBytes(parent),46,std::bit_cast<std::uint32_t>(Truncate(origin[1]))); }
     else origin={static_cast<float>(std::bit_cast<std::int32_t>(Read(raw,42))),static_cast<float>(std::bit_cast<std::int32_t>(Read(raw,46)))};

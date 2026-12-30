@@ -32,6 +32,7 @@ public:
     std::array<std::int32_t,2> Dimensions(Sid target) const;
     // PATCH0049af10/CD00444b50: 기록된 표적 위치의 full foot/확장 높이 사각형이다.
     std::array<float,4> TargetBounds(Sid target,std::array<float,2> position) const;
+    void BindScale(std::function<double(Sid)> scale) { scale_=std::move(scale); } // 쏘는 유닛의 사거리 배율이다. 비우면 종류별 값 그대로다. 21차 캠페인의 업그레이드만 연결한다. (2026-12-30 CP1595: 21차 캠페인)
     const SidPool& Pool() const; // 조립할 때 다른 월드의 자료 혼용을 거부한다.
 private:
     // 현재 유효 SID/TYPE의 raw 슬롯을 조회한다.
@@ -42,6 +43,7 @@ private:
     std::span<const RiftTypeRecord> types_; // 실제 발자국과 레이어 flags다.
     std::span<const ProjectileGeometryType> geometry_; // 같은 TYPE 순서의 SHP/기본 프레임 입력이다.
     float scaleX_,scaleY_; // 같은 원본 BoardCoord.add의 현재 픽셀 배율이다.
+    std::function<double(Sid)> scale_; // BindScale로 받은 배율이다.
     const RawGunMode* gunMode_; // 썬더 사정선에서 같은 현재 raw 프레임 문자를 읽는 장기 모듈이다.
 };
 }

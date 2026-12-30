@@ -77,7 +77,7 @@ std::unique_ptr<o::RawPathProcess> RawCampaignPathBindings::CreateByConstructor(
     }
 }
 // 기존 명령과 직접 cdecl 생성자가 같은 월드/cleanup/halt/arrival 장치를 사용한다.
-std::unique_ptr<o::RawPathProcess> RawCampaignPathBindings::CreateVariant(bool priest,bool flying,bool worm,bool balloon,bool dude,bool bulf,bool walker) {
+std::unique_ptr<o::RawPathProcess> RawCampaignPathBindings::CreateVariant(bool priest,bool flying,bool worm,bool balloon,bool dude,bool bulf,bool walker,const std::function<void(o::RawPathProcessHooks&)>& adjust) {
     o::RawPathProcessHooks hooks;
     hooks.assertion=effects_.assertion; // 같은 현재 Client 장치를 경로의 독립 수명 복귀 부모로 복사한다.
     hooks.unpop=[this](o::Sid sid,std::uint32_t flags) { world_.Unpop(sid,flags); };
@@ -92,6 +92,7 @@ std::unique_ptr<o::RawPathProcess> RawCampaignPathBindings::CreateVariant(bool p
     hooks.cleanup=[this](o::RawPathRuntime& runtime,o::Sid parent,std::uint32_t flags) {
         (void)flags;cleanup_.AfterSpatial(runtime,parent);
     };
+    if (adjust) adjust(hooks); // 정해진 경로만 자기 효과로 바꾼다.
     hooks=o::MakePathSearchHooks(core_.pool,search_,std::move(hooks));
     return std::make_unique<o::RawPathProcess>(core_.pool,core_.hash,core_.types,core_.frames,core_.shapes,core_.spots,processState_,std::move(hooks),priest,flying,worm,balloon,dude,bulf,walker);
 }
@@ -117,6 +118,20 @@ void RawCampaignPathBindings::ValidateCarrier(o::Sid parent) const {
 }
 // 원본 생성/Init/Prepare/Attach와 부모 통지를 생략하지 않는다.
 o::RawPathProcess* RawCampaignPathBindings::StartCarrier(o::RawPathStartRequest request) { ValidateCarrier(request.parent);return start_->Start(request); }
+// 종류마다의 실제 이동 몸체를 쓰되 정지·도착·겹침 정리만 이 적의 것으로 바꾼다.
+o::RawPathProcess* RawCampaignPathBindings::StartFixed(o::Sid parent,std::span<const o::RawPathPoint> points,std::span<const std::int32_t> directions,float speed,std::function<void()> arrive) {
+    constexpr float kTurningSpeed=1800; // 길이 짧게 자주 꺾이므로 모퉁이마다 멈칫거리지 않게 빨리 돈다(90도에 0.05초).
+    if (points.size()<2 || !arrive) throw std::invalid_argument("정해진 경로에는 두 점 이상과 도착 처리가 필요합니다");
+    ValidateCarrier(parent);const auto movement=priests_.MovementProcessType(core_.pool.Slot(parent)[10]);const bool balloon=movement==processState_.balloonProcess;
+    auto process=CreateVariant(false,false,movement==processState_.wormProcess,balloon,false,movement==processState_.bulfProcess,movement==processState_.walkerProcess,[arrive=std::move(arrive)](o::RawPathProcessHooks& hooks) {
+        hooks.halt=[](o::Sid) { return 10U; };hooks.arrival=[arrive](o::Sid,std::uint32_t,std::uint32_t) { arrive();return 1000U; };hooks.clearBlocked=[](o::Sid,o::RawPathPoint,std::uint32_t,std::uint32_t) {};hooks.balloonFlame=[](float,float) {}; // 10은 계속 이동, 1000은 도착 뒤 경로를 끝낸다.
+    });
+    const auto type=effects_.metadata(parent);auto& runtime=process->Runtime();
+    if (balloon) process->InitializePath(parent,points.back(),points.front());else { runtime.SetPath(points,directions);runtime.ResetCurrent(); }
+    runtime.SetFinished(false);runtime.SetTargets(0,0);runtime.SetCommandFields(0,0,0,points.back());
+    process->Prepare(speed,type.speed,type.turningSpeed>kTurningSpeed ? type.turningSpeed : kTurningSpeed);
+    return o::RawPathProcess::Attach(core_.processes,std::move(process),parent,0);
+}
 // Start의 명령 DWORD/배열/Prepare/기존 경로 교체/부모 통지를 그대로 실행한다.
 o::RawPathProcess* RawCampaignPathBindings::StartPriest(o::RawPathStartRequest request) {
     ValidatePriest(request.parent);return start_->Start(request);

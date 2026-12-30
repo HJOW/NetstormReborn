@@ -61,7 +61,8 @@ public:
     bool PriestCaptured(std::uint32_t player) const;
     // 조건 참/잠금0/gate열림일 때만 section→임시 UI 정리→가상 통지→잠금1 순서다. 성공 여부는 section 발견 여부와 별개다.
     // 콜백 안의 재진입을 막지 않는다. 잠금은 콜백이 끝난 뒤 원래 참조에 쓴다.
-    bool Event(std::uint32_t& latch,bool condition,std::string_view name) const;
+    // pause가 거짓이면 안내를 열어도 게임을 멈추지 않는다. 21차 캠페인의 승리 창이 쓴다. (2026-12-30 CP1595: 21차 캠페인)
+    bool Event(std::uint32_t& latch,bool condition,std::string_view name,bool pause=true) const;
     // 플레이어 1~8의 halfTemple/deadTemple/deadPriest/captured/saved 순서 뒤 팀/로컬 실패를 검사한다.
     // 신전 파괴만으로 승리하지 않으며 사제 ownerState와 두 방향 동맹으로 적 팀의 생존을 집계한다.
     void Check() const;

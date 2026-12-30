@@ -272,7 +272,7 @@ struct RawSurfaceWorld::Impl final:o::SquidDisplaySink {
     // 현재 raw 프레임의 SHP 크기로 실제 공간과 파생 postPop을 등록한다.
     void Pop(o::Sid sid,float x,float y,std::uint32_t flags) { const auto result=storage->PopAsset(sid,x,y,flags);if (result!=o::RawPopResult::Unchanged) changed=true; } //원문부분좌표/overlap도기존변경표시의미를유지한다.
     // 가상 삭제가 거부되면 changed를 새로 켜지 않는다.
-    bool Destroy(o::Sid sid,std::uint32_t flags) { const bool result=formDispatch->Destroy(sid,flags);if (result) changed=true;return result; }
+    bool Destroy(o::Sid sid,std::uint32_t flags) { if (storage->destroyGuard && storage->destroyGuard(sid)) return false;const bool result=formDispatch->Destroy(sid,flags);if (result) changed=true;return result; }
     // Native Clear와 구별되는 최종 소유권 반납이며 외부 Kernel의 다른 Host/Client 객체는 보존한다.
     void DrainCurrentProcessesForShutdown() {
         if (processUse) processUse->DrainOwnedForShutdown();

@@ -512,6 +512,8 @@ public:
     std::uint32_t& GeyserType() { return gameAux_->GeyserType(); } // 모든 실제 타입 소비자의 현재 DWORD다.
     const std::uint32_t& GeyserType() const { return gameAux_->GeyserType(); } // 대여/반납으로 타입 주소를 교체하지 않는다.
     const GameAssets* Source() const; // Client 자산 정체성이다. 독립 raw 검사에서는 nullptr이다.
+    std::function<bool(o::Sid)> destroyGuard; // 모든 삭제 앞에서 묻는다. 참이면 지우지 않는다. 비어 있으면 관문이 없다. 21차 캠페인만 연결하고 떠날 때 비운다. (2026-12-30 CP1595: 21차 캠페인)
+    std::function<double(o::Sid)> unitScale; // 비행 공격의 유닛별 피해 배율이다. 비어 있으면 종류별 값이다. 21차 캠페인의 업그레이드만 연결한다.
     std::vector<o::RiftTypeRecord> types; // 같은 수정 가능한 전역 TYPE이며 Session마다 원본 파일로 덮어쓰지 않는다.
     std::vector<o::RiftTypeFrames> frames;std::vector<o::SquidDisplayShape> shapes; // 자산보다 짧고 모든 Session보다 긴 프레임/셰이프 배열이다.
     std::vector<std::vector<o::FrameCode>> codes; // Graph의 동일 프레임 코드 배열이다.

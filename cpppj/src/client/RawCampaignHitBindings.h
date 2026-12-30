@@ -14,6 +14,7 @@ struct RawCampaignHitEffects {
     o::PriestDamageHooks priest; // 현재 defaultFrame/소유자 피해 통지의 실제 외부 경계다.
     o::DamageableBurningHooks burning; // nonzero damageEffect의 실제 생성 및 소리 소비자다.
     o::DudeNoticeHooks dudes; // 실제 Burning0/기존 경로 endpoint/대피 경로 생성 경계다.
+    std::function<bool(o::Sid)> protect; // 참인 객체는 원래 방어 판정보다 먼저 피해를 거부한다. 비어 있으면 원래 판정만 쓴다. (2026-12-30 CP1595: 21차 캠페인)
     o::DamageableHitHooks general; // 실제 가상 방어·현재 소유자 피해 통지·섬 경고 UI/음향 경계다.
     o::VortexDamageHooks vortex; // 같은 실제 건설30/끝 시각/표시의 신전 피해 경계다.
 };

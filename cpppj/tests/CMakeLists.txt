@@ -4242,3 +4242,8 @@ target_sources(netstorm_tests PRIVATE AiImprovedStrategyTests.cpp AiPriestSafety
 add_executable(netstorm_ai_improved_tests FocusedTestMain.cpp AiImprovedStrategyTests.cpp AiPriestSafetyTests.cpp AiDropTargetsTests.cpp AiDropSelectionTests.cpp AiBridgeStrategiesTests.cpp AiDropActionsTests.cpp AiDropScanTests.cpp AiDropEvaluationTests.cpp AiBridgePathTests.cpp AiStrategySetupTests.cpp AiPreparationTests.cpp AiRuntimeTests.cpp)
 target_link_libraries(netstorm_ai_improved_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_ai_improved_tests)
+# 21차 캠페인의 자료·웨이브·문구·겉모습 규칙과 같은 검사만 담은 작은 실행 파일이다. (2026-12-30 CP1595)
+target_sources(netstorm_tests PRIVATE KeepIslandTests.cpp KeepIslandSessionTests.cpp)
+add_executable(netstorm_keep_island_tests EXCLUDE_FROM_ALL FocusedTestMain.cpp KeepIslandTests.cpp KeepIslandSessionTests.cpp)
+target_link_libraries(netstorm_keep_island_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_keep_island_tests)

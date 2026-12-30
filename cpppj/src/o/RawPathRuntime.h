@@ -77,6 +77,7 @@ public:
     void SetTargets(std::uint32_t first,std::uint32_t second);
     // 시작 상위 몸체의 명령 DWORD 세 개와 패치 전용 목적지 두 float를 실제 끝 필드에 쓴다.
     void SetCommandFields(std::uint32_t helper,std::uint32_t tailWord,std::uint32_t tailByte,RawPathPoint destination);
+    void Delay(double seconds); // 모든 꼭짓점 시각을 늦춘다. 얼어 있는 동안 멈춘 만큼 미뤄 녹은 뒤 건너뛰지 않게 한다. 21차 캠페인의 적만 쓴다. (2026-12-30 CP1595: 21차 캠페인)
     // 시작의 연속 꼭짓점 좌표만 덮어쓴다. 시각·방향·개수는 그대로 보존한다.
     void ReplacePoint(std::int32_t index,RawPathPoint point);
     // cleanup이 읽는 helper DWORD다. 도착 명령 대상 두 개와 혼동하지 않는다.

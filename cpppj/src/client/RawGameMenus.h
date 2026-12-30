@@ -11,9 +11,12 @@ namespace netstorm::client {
 using GameMenuParameter=std::variant<std::uint32_t,std::string>;
 // 6차 한국어: 옵션 메뉴 Language 하위 메뉴의 한 항목이다. 표시 이름은 그 언어 자신의 글꼴 바이트이며 number는 원문 SetLanguage 명령의 언어 번호다.
 struct GameMenuLanguage { std::string label; std::uint32_t number; bool checked; };
+// Game 메뉴의 "다음 웨이브 바로 시작" 행이다: 표시 글자, 고르면 여는 Tell 대상, 지금 고를 수 있는지다. (2026-12-30 CP1595: 21차 캠페인)
+struct GameMenuNextWave { std::string label,target;bool enabled{}; };
 // 상위 메뉴가 실제 원문 시점에 조회하는 게임·설정·GUI 의존이다.
 struct GameMenusHooks {
     std::optional<std::uint32_t> scenarioCommand; // 실제 클론 Editor에만 주어지는 Scenario 행이다. 기본 없음이면 원문 메뉴/fixture를 보존한다.
+    std::optional<GameMenuNextWave> nextWave; // 21차 캠페인에서만 채운다. 비어 있으면 원래 Game 메뉴 그대로다.
     std::function<std::uint32_t(std::uint32_t)> global; // 주소로 지정한 원본 전역의 현재DWORD/BYTE다. 별도 캐시 모드로 대체하지 않는다.
     std::function<std::int32_t(std::string_view)> config; //00441090의 현재 GetInt다.
     std::function<void(std::string_view,std::int32_t&)> readInt; //00441270의 누락시기존값을보존하는ReadInt다.

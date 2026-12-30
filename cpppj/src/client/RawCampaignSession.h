@@ -65,6 +65,7 @@ namespace netstorm::o { class BombEffectTimerProcess; } // 기본 생성 결과�
 namespace netstorm::client {
 class LanRecoverySession; // 실제 Native 파일 거래/반납 세대이며 같은 Session의 hooks가 공유한다.
 
+struct KeepIslandPlan;class KeepIslandWorld;class KeepIslandUpgrades; // 21차 캠페인의 시작 계획·월드 처리·유닛 업그레이드다. 정의는 KeepIslandStages.h/KeepIslandWorld.h/KeepIslandUpgrades.h에 있다. (2026-12-30 CP1595: 21차 캠페인)
 struct SkirmishWorldPlan; // 12차: 스커미시 시작 월드 계획(시작 섬 fort/중앙섬 기록)이다. 정의는 SkirmishSetup.h에 있고 여기서는 포인터로만 쓴다.
 class CompositeMissionTransport; // 실제 Session 전체 owner를 빌리는 현재 ID 복합 전송이다.
 struct RitualChoiceInputHooks; //실제 Carrier.cpp의 같은선택제단과전송을일반입력에빌린다.
@@ -150,6 +151,7 @@ struct CampaignAiServices {
     o::RawAiBrainMemory::Fill bridgeScratchBytes; //검색caller의초기8BYTE를별도로공급한다.본문힙할당입력이나임의성공좌표와합치지않는다.
     std::function<std::string()> defaultName; // 현재 defaultAiName 설정의 원본 좁은문자열을 반환한다.
     std::function<const SkirmishWorldPlan*()> skirmishWorld; // 12차: 스커미시 실행 중이면 이번 시작의 월드 계획(없으면 nullptr)이다. 미션 시작 때 MP 전투섬 규칙으로 섬을 만드는 데 쓴다.
+    std::function<const KeepIslandPlan*()> keepIsland; // 21차 캠페인이면 이번 스테이지의 시작 계획이고 다른 미션은 nullptr이다. 미션 시작 때 읽는다. (2026-12-30 CP1595: 21차 캠페인)
     std::function<std::uint32_t()> skirmishPlayers; // 12차: 스커미시 실행 중이면 사람+AI 참가자 수, 아니면 0이다(세계 간헐천 예산에만 쓴다).
     std::function<std::uint32_t(std::uint32_t,bool)> difficulty; // 11차: owner AI의 난이도 설정값(1쉬움/2보통/3어려움, 0=보통)이다. 두 번째 인자는 이 AI가 로컬 플레이어의 적인지 여부다. 없으면 모든 AI가 보통이다.
     std::function<std::uint32_t()> friendlyDifficulty; // 메인 Options의 해금된 난이도다. 스커미시 개별값·시험용 적/아군 주기 지정과 분리해 아군 시작 자금과 일반 동맹 전략에 쓴다.
@@ -571,6 +573,12 @@ public:
     void GenerateWorldGeysers();
     // 12차 스커미시: 서비스가 월드 계획을 주면 MP 시작 규칙(중앙섬 먼저, 참가자별 전투섬을 방향표 링에, 객체 소유자는 참가자)으로 섬을 만든다. 계획이 없으면 아무것도 하지 않는다.
     void BuildSkirmishWorld();
+    // 21차 캠페인: 서비스가 계획을 주면 미션 Start 직전에 신전·워크샾·간헐천·최상위 다리를 놓고 규칙 장치를 연결한다. 다른 미션은 아무 일도 하지 않는다. (2026-12-30 CP1595: 21차 캠페인)
+    void BuildKeepIslandWorld();
+    void CloseKeepIsland(); // 월드 정리 전에 이 캠페인의 관문과 가격을 되돌린다. 여러 번 불러도 되며 다른 미션은 아무 일도 하지 않는다.
+    std::string TestKeepIsland(std::string_view words); // 검사 전용: 여섯 스테이지의 진행과 업그레이드 값을 확인한다. ui-script의 `script-command test-keep-island,인자`로만 오며 상태 한 줄을 돌려준다. (2026-12-30 CP1595)
+    KeepIslandWorld* KeepIsland(); // 현재 스테이지의 처리다. 이 캠페인이 아니면 nullptr이다.
+    KeepIslandUpgrades* KeepIslandUpgradesState(); // 현재 스테이지의 유닛 업그레이드다. 이 캠페인이 아니면 nullptr이다.
     void SetAllBridgeQuality(std::uint32_t quality); //실제 Editor 또는 missionPost에서 전체 다리의 Cracked/Normal/Hard 원문 명령을 실행한다.
     void SetBridgeQuality(std::uint32_t sid,std::uint32_t quality); //일반 입력의 Editor/missionPost 뒤 실제421f20의 Editor/TYPE 관문을 유지해 개별 다리를 바꾼다.
     void CycleBridgeQuality(std::uint32_t sid); //편집 Ctrl 좌클릭이 선택한422640을 같은 풀/현재TYPE/프레임/난수/표시 장치에 전달한다.

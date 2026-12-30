@@ -1,6 +1,6 @@
 # 21차 캠페인 "Twisted Tide" 공통 자료
 
-dotnetpj, webpj, elecpj가 함께 쓰는 자료다. 2026-12-30 사용자 결정으로 cpppj도 쓸 예정이다(아직 연결하지 않음). 규칙은 [공통 계약](../../docs/keep-your-island-sacred-contract-20261229.md)을 따른다. 고친 뒤에는 저장소 루트에서 검사기를 실행한다.
+cpppj, dotnetpj, webpj, elecpj가 함께 쓰는 자료다. 규칙은 [공통 계약](../../docs/keep-your-island-sacred-contract-20261229.md)을 따른다. 고친 뒤에는 저장소 루트에서 검사기를 실행한다.
 
 ```powershell
 python tools/keep_island_check.py

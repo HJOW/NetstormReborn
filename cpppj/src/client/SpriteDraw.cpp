@@ -113,7 +113,7 @@ void SpriteDraw::Draw(const o::RenderCollectionEntry& entry) const {
                 shape(s.markerType,static_cast<std::uint32_t>(SubSprite(s.ownerPalettes[owner],1)),point,SpriteShapeMode::Plain);
             }
         }
-        if (raw[patch ? 40 : 35]&0x20U) {
+        if ((raw[patch ? 40 : 35]&0x20U) && !s.statusHidden) {
             if (s.statusType>=views_.size()) throw std::out_of_range("Sprite Draw status type");
             shape(s.statusType,views_[s.statusType].gumpFrame,{SubSprite(point.x,record.footX/2),SubSprite(point.y,record.footY/2)},SpriteShapeMode::Plain);
         }
@@ -195,7 +195,7 @@ void SpriteDraw::Selection(o::Sid sid,std::uint32_t type,std::uint32_t owner,std
             }
         }
         if (raw[40]&0x10U) { if (s.abstractStatusType>=views_.size()) throw std::out_of_range("Sprite Draw abstract status");bar(0xc3,abstractTime,views_[s.abstractStatusType].duration); }
-        if (raw[40]&0x20U) { if (s.statusType>=views_.size()) throw std::out_of_range("Sprite Draw status duration");bar(0xfe,statusTime,views_[s.statusType].duration); }
+        if ((raw[40]&0x20U) && !s.statusHidden) { if (s.statusType>=views_.size()) throw std::out_of_range("Sprite Draw status duration");bar(0xfe,statusTime,views_[s.statusType].duration); }
     }
     if (raw[10]==s.costType) bar(0xf0,static_cast<int>(ReadSprite(raw,12,2)),TruncateSprite(record.cost));
 }
@@ -247,19 +247,40 @@ SpriteDrawHooks SpritePixelTarget::Hooks(SpriteDrawHooks rules) {
     rules.fill=[this](auto rect,auto color) { Fill(rect,color); };return rules;
 }
 //004dab90의 고정 표는 소스 마스크 아래의 대상 색을 바꾼다. 소유자 RLE의 소스 색 치환과 구별한다.
-void SpritePixelTarget::Shape(SpriteShapeRequest request) {
+void SpritePixelTarget::Shape(SpriteShapeRequest request) { Found found;Resolve(request,found);if (found.image) DrawFound(request,found); }
+void SpritePixelTarget::Resolve(const SpriteShapeRequest& request,Found& found) {
     const auto binding=RequiredSprite(shape_)(request.type);if (!binding.database) throw std::invalid_argument("Sprite Draw shape binding");
     const auto blocks=binding.database->Blocks();if (binding.block>=blocks.size() || request.frame>=blocks[binding.block].frames.size()) throw std::out_of_range("Sprite Draw frame");
     const auto& frame=blocks[binding.block].frames[request.frame];if (frame.IsSpecial()) return;
     const auto key=std::make_tuple(binding.database,binding.block,static_cast<std::size_t>(request.frame));auto image=images_.find(key);
     if (image==images_.end()) image=images_.emplace(key,binding.database->Decode(binding.block,request.frame)).first;
-    std::optional<ColorMap> mapped;const ColorMap* colors=nullptr;
+    found.image=&image->second;found.frame=&frame;auto& mapped=found.mapped;auto& colors=found.colors;
     if (request.mode==SpriteShapeMode::Owner) { if (!current_) throw std::logic_error("Sprite Draw owner colors missing");colors=&*current_; }
     else if (request.mode!=SpriteShapeMode::Plain) { mapped=RequiredSprite(colors_)(request.mode,request.type,0);colors=&*mapped; }
+}
+void SpritePixelTarget::DrawFound(const SpriteShapeRequest& request,const Found& found) {
+    const auto& image=*found.image;const auto& frame=*found.frame;const auto* colors=found.colors;
     if (request.mode!=SpriteShapeMode::Plain && request.mode!=SpriteShapeMode::Owner) {
-        DrawTranslatedVfxImage(pixels_,pitch_,height_,image->second,frame,request.position,request.scaled ? request.scaleX : 65536,request.scaled ? request.scaleY : 65536,clip_,*colors);
-    } else if (request.scaled) DrawScaledVfxImage(pixels_,pitch_,height_,image->second,frame,request.position,request.scaleX,request.scaleY,clip_,colors);
-    else DrawIndexedImage(pixels_,pitch_,height_,image->second,AddSprite(request.position.x,frame.rect.left),AddSprite(request.position.y,frame.rect.top),clip_,colors);
+        DrawTranslatedVfxImage(pixels_,pitch_,height_,image,frame,request.position,request.scaled ? request.scaleX : 65536,request.scaled ? request.scaleY : 65536,clip_,*colors);
+    } else if (request.scaled) DrawScaledVfxImage(pixels_,pitch_,height_,image,frame,request.position,request.scaleX,request.scaleY,clip_,colors);
+    else DrawIndexedImage(pixels_,pitch_,height_,image,AddSprite(request.position.x,frame.rect.left),AddSprite(request.position.y,frame.rect.top),clip_,colors);
+}
+// 띠의 번호를 발밑에서 세어 다시 그리는 영역이 달라도 같은 줄은 같은 만큼 밀린다.
+void SpritePixelTarget::ShapeDistorted(SpriteShapeRequest request,const SpriteDistortion& shape) {
+    constexpr int kStrip=2; // 물결 한 띠의 높이(화소)다.
+    Found found;Resolve(request,found);if (!found.image) return;
+    const bool tinted=request.mode==SpriteShapeMode::Plain || request.mode==SpriteShapeMode::Owner;if (tinted) found.colors=&shape.colors(found.colors);
+    if (shape.flat) { DrawFound(request,found);return; } // 색만 바꾼 원래 그리기다.
+    const auto round=[](double value) { return static_cast<int>(std::floor(value+0.5)); }; // 다른 판본과 같이 0.5를 올린다.
+    const auto& frame=*found.frame;const ScreenPoint position{round(request.position.x+shape.hotspotX*(1-shape.scaleX/65536.0)),round(request.position.y+shape.hotspotY*(1-shape.scaleY/65536.0))};
+    const int top=std::max(clip_.top,static_cast<int>(std::floor(position.y+frame.rect.top*(shape.scaleY/65536.0)))-1),bottom=std::min(clip_.bottom,static_cast<int>(std::ceil(position.y+(frame.rect.bottom+1)*(shape.scaleY/65536.0)))+1),origin=request.position.y+shape.hotspotY;
+    // 보이는 띠마다 따로 자르고 민다.
+    for (int band=static_cast<int>(std::floor((top-origin)/static_cast<double>(kStrip)));origin+band*kStrip<bottom;++band) {
+        const int from=std::max(top,origin+band*kStrip),to=std::min(bottom,origin+(band+1)*kStrip);if (from>=to) continue;
+        const ScreenPoint moved{position.x+shape.sway(band*kStrip),position.y};const ScreenRect strip{clip_.left,from,clip_.right,to};
+        if (tinted) DrawScaledVfxImage(pixels_,pitch_,height_,*found.image,frame,moved,shape.scaleX,shape.scaleY,strip,found.colors);
+        else DrawTranslatedVfxImage(pixels_,pitch_,height_,*found.image,frame,moved,shape.scaleX,shape.scaleY,strip,*found.colors);
+    }
 }
 // 양 끝 포함 직교 선분을 정규화해 자른다. 대각선 입력은 이 Draw의 계약 밖이다.
 void SpritePixelTarget::Line(ScreenPoint first,ScreenPoint last,std::uint32_t color) {

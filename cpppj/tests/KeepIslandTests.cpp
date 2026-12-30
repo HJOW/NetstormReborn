@@ -1,0 +1,107 @@
+// 21차 캠페인 "Twisted Tide"의 자료·웨이브·문구·업그레이드·겉모습 규칙을 게임 실행 없이 검사한다. 같은 자료를 읽는 webpj의 keep-island.test.mjs와 같은 기대값을 쓴다.
+// 실제 월드의 배치·이동·승패는 cpppj/tools/cpp_keep_island_run.py와 dotnetpj의 확인 도구가 본다. (2026-12-30 CP1595)
+#include "TestSupport.h"
+#include "client/KeepIslandDistortion.h"
+#include "client/KeepIslandText.h"
+#include "client/KeepIslandWorld.h"
+#include "client/KoreanResources.h"
+#include "client/ProductPresentation.h"
+#include "o/BaseFile.h"
+#include "o/OriginalText.h"
+#include <cmath>
+#include <filesystem>
+#include <set>
+
+using namespace netstorm::client;
+using netstorm::o::Sid;
+
+namespace { // 이 파일의 검사 도우미다.
+// 저장소 루트를 위쪽 폴더에서 찾는다.
+std::filesystem::path Repository() { for (auto path=std::filesystem::current_path();;path=path.parent_path()) { if (std::filesystem::exists(path/"assets/keep-your-island/stages.json")) return path;if (path==path.parent_path()) return {}; } }
+// 네 판본이 같이 읽는 실제 자료다.
+const KeepIslandData& Data() { static const auto data=ParseKeepIslandStages(netstorm::o::ReadFileBytes(Repository()/"assets/keep-your-island/stages.json"));return *data; }
+// 한 묶음이다. 이름은 시험에 필요 없어 a를 쓴다.
+KeepIslandGroup Group(int count=1,int path=0,double gap=1,double delay=0) { return {"a",0,count,path,gap,delay}; }
+// 소수 셋째 자리로 맞춘 출현 시각이다.
+std::vector<double> Times(std::vector<KeepIslandGroup> groups,const KeepIslandSpawnRules& rules) { std::vector<double> result;for (const auto& item:KeepIslandSpawnList(groups,rules)) result.push_back(std::round(item.at*1000)/1000);return result; }
+}
+
+// 여섯 스테이지의 웨이브 수·적 수·경로가 계약과 같아야 한다. 적 수는 dotnetpj·webpj 확인 도구의 기대 처치 수와 같다.
+TEST_CASE(KeepIsland_StagesMatchContract) {
+    const auto& data=Data();CHECK(data.stages.size()==6 && data.tiers.size()==5 && data.units.size()==9 && data.rules.startMoney==1000 && data.rules.killRewardPercent==25);
+    constexpr std::array<int,6> kWaves{10,20,40,30,20,40},kEnemies{285,747,1728,1290,501,2322},kPaths{1,1,1,2,1,4};
+    for (std::size_t index=0;index<6;++index) { // 스테이지마다 웨이브·적·갈래를 센다.
+        const auto& stage=data.stages[index];int enemies=0;for (const auto& wave:stage.waves) for (const auto& group:wave) enemies+=group.count;
+        CHECK(stage.id=="KeepIsland"+std::to_string(index+1) && static_cast<int>(stage.waves.size())==kWaves[index] && enemies==kEnemies[index] && static_cast<int>(stage.paths.size())==kPaths[index]);
+        CHECK(stage.workshops.size()==4 && stage.workshops.front().first=="sunFactory" && !KeepIslandCells(stage.paths).empty());
+    }
+    CHECK(data.Find("KEEPISLAND3")==&data.stages[2] && !data.Find("KeepIsland7") && IsKeepIslandMissionName("keepisland6") && !IsKeepIslandMissionName("KeepIsland0") && !IsKeepIslandMissionName("KeepIsland"));
+    CHECK(KeepIslandDifficultyIndex(4)==0 && KeepIslandDifficultyIndex(1)==1 && KeepIslandDifficultyIndex(0)==2 && KeepIslandDifficultyIndex(3)==3 && KeepIslandDifficultyIndex(5)==4);
+}
+// 자료의 시각을 1.5배로 늘리고 같은 길은 0.6초 이상 띄우며 10마리마다 1초를 더 쉰다.
+TEST_CASE(KeepIsland_SpawnPacing) {
+    const auto& rules=Data().rules.spawn;const auto list=Times({Group(21)},rules);CHECK(list[0]==0 && list[1]==1.5 && list[9]==13.5 && list[10]==16 && list[19]==29.5 && list[20]==32);
+    CHECK((Times({Group(),Group()},rules)==std::vector<double>{0,0.6}) && (Times({Group(),Group(1,1)},rules)==std::vector<double>{0,0}));
+    // 실제 웨이브 160개에서 수가 그대로이고 같은 길의 간격과 쉬는 시간이 지켜진다.
+    for (const auto& stage:Data().stages) for (const auto& wave:stage.waves) {
+        const auto spawns=KeepIslandSpawnList(wave,rules);std::map<int,double> last;std::size_t count=0;for (const auto& group:wave) count+=static_cast<std::size_t>(group.count);CHECK(spawns.size()==count);
+        for (std::size_t index=0;index<spawns.size();++index) { const auto& item=spawns[index];if (last.contains(item.path)) CHECK(item.at-last[item.path]>0.599);last[item.path]=item.at;if (index) CHECK(item.at-spawns[index-1].at>=(index%10 ? 0 : 0.999)); }
+    }
+}
+// 첫 카운트다운 180초, 다음부터 30초이며 전멸 뒤에만 넘어간다. 신전이 무너지면 바로 지고, 이긴 뒤에는 바뀌지 않는다.
+TEST_CASE(KeepIsland_WaveProgress) {
+    KeepIslandStage stage;stage.waves={{Group(2)},{Group(2)}};const auto& rules=Data().rules;int spawned=0;KeepIslandWaves waves(stage,rules,[&](const auto&) { ++spawned; });
+    CHECK(waves.Countdown()==180);waves.Advance(179);CHECK(waves.Phase()==KeepIslandPhase::Countdown);waves.Advance(1);CHECK(waves.Phase()==KeepIslandPhase::Wave);waves.Advance(5);CHECK(spawned==2 && waves.Remaining()==2);
+    waves.EnemyKilled();waves.Advance(0);CHECK(waves.Phase()==KeepIslandPhase::Wave);waves.EnemyArrived();waves.Advance(0);CHECK(waves.Phase()==KeepIslandPhase::Countdown && waves.Wave()==1 && waves.Countdown()==30 && waves.Kills()==1);
+    CHECK(waves.StartNow() && !waves.StartNow());waves.Advance(3);waves.EnemyKilled();waves.EnemyKilled();waves.Advance(0);CHECK(waves.Phase()==KeepIslandPhase::Won && waves.Kills()==3);waves.TempleLost();CHECK(waves.Phase()==KeepIslandPhase::Won);
+    KeepIslandWaves lost(stage,rules,[](const auto&) {});lost.StartNow();lost.Advance(1);lost.TempleLost();CHECK(lost.Phase()==KeepIslandPhase::Lost && lost.Finished());lost.EnemyKilled();CHECK(lost.Phase()==KeepIslandPhase::Lost);
+    CHECK_NEAR(KeepIslandWaveHp(0,6),1,1e-9);CHECK_NEAR(KeepIslandWaveHp(2,6),1.12,1e-9);CHECK(KeepIslandClock(754.9)=="12:35" && KeepIslandClock(0)=="0:00" && KeepIslandClock(0.1)=="0:01");
+}
+// 꺾이는 점은 두 번 넣어 제자리에서 돌고, 갈래가 겹치는 칸은 한 번만 센다.
+TEST_CASE(KeepIsland_RouteAndCells) {
+    const std::vector<KeepIslandCell> path{{1,1},{1,3},{4,3}};const auto route=BuildKeepIslandRoute(path);CHECK(route.points.size()==4 && route.points[1].y==3 && route.points[2].x==1 && route.points[3].x==4 && (route.directions==std::vector<std::int32_t>{4,4,2,2}));
+    CHECK(KeepIslandCells({{{1,1},{1,3}},{{0,3},{1,3}}}).size()==4);
+}
+// 머리말은 BOM 뒤에 들어가고 금지 유닛은 시작 기술과 허용 목록에서 빠진다. 가상 파일은 자기 스테이지의 대본과 월드만 내준다.
+TEST_CASE(KeepIsland_StartFiles) {
+    const auto& data=Data();std::vector<netstorm::o::RiftTypeRecord> types(3);types[0].name="bulf";types[0].group=1;types[1].name="rainFence";types[1].group=6;types[2].name="island";
+    const auto header=BuildKeepIslandHeader(data.rules,KeepIslandTechnology(types,data.rules));CHECK(header.find("myTech=\"bulf\"")!=header.npos && header.find("myStartMoney=1000")!=header.npos && header.find("techAllowed=\"deny;")!=header.npos && header.find(";rainFence")!=header.npos);
+    const std::array<std::uint8_t,4> body{0xef,0xbb,0xbf,'A'};const auto joined=JoinKeepIslandScript("H",body);CHECK((joined==std::vector<std::uint8_t>{0xef,0xbb,0xbf,'H','A'}));
+    const auto source=MakeKeepIslandFileSource(data.stages[0],"H",{1,2},"\\D\\KeepIsland1.fort",[](auto) { return std::optional(std::vector<std::uint8_t>{'B'}); });
+    CHECK((source("d/keepisland1.fort")==std::nullopt) && (*source("\\d\\KEEPISLAND1.FORT")==std::vector<std::uint8_t>{1,2}) && (*source("\\D\\KeepIsland1.korean")==std::vector<std::uint8_t>{'H','B'}) && !source("\\D\\other.korean") && !source("\\D\\KeepIsland2.korean"));
+}
+// 섬 기록 하나만 있는 월드 fort다. 원본 바탕 요새가 있을 때만 확인한다.
+TEST_CASE(KeepIsland_WorldFort) {
+    const auto path=Repository()/"assets/game-data/d/FWOS9.fort";if (!std::filesystem::exists(path)) return;const auto& stage=Data().stages[0];const auto fort=MakeKeepIslandWorldFort(netstorm::o::ReadFileBytes(path),stage);CHECK(!fort.empty());
+    std::size_t position=2;for (int section=0;section<6;++section) position+=static_cast<std::size_t>(fort[position]|(fort[position+1]<<8)); // Territory 앞을 건너뛴다.
+    CHECK(fort[position+2]==(stage.pattern|(stage.rotation<<6)) && fort[position+3]==1 && fort[position+4]==(((stage.row-1)<<4)|(stage.column-1)) && fort[position+5]==stage.seed && fort[position+8]==0);
+    CHECK(MakeKeepIslandWorldFort({},stage).empty());
+}
+// 표시 줄·승리 창·Tell 대상의 글이다. 여섯 언어의 목록 대본에 네 문구가 모두 있고 스테이지 대본마다 승리 자리표시와 완료 기록이 있다.
+TEST_CASE(KeepIsland_TextInSixLanguages) {
+    netstorm::o::ConfigRegistry registry;const auto root=Repository()/"assets/keep-your-island";
+    for (const std::string language:{"english","korean","japanese","german","french","spanish"}) { // 배포하는 여섯 언어다.
+        const auto texts=ReadKeepIslandTexts(registry,netstorm::o::ReadFileBytes(root/language/("KeepIsland."+language)));CHECK(texts.wave.find("%1")!=texts.wave.npos && texts.wave.find("%2")!=texts.wave.npos && texts.countdown.find("%1")!=texts.countdown.npos && texts.enemies.find("%1")!=texts.enemies.npos && !texts.nextWave.empty());
+        for (int number=1;number<=6;++number) { const auto bytes=netstorm::o::ReadFileBytes(root/language/("KeepIsland"+std::to_string(number)+"."+language));const std::string text(bytes.begin(),bytes.end());CHECK(text.find("%KEEP_TIME%")!=text.npos && text.find("%KEEP_KILLS%")!=text.npos && text.find("Done{mission.fileName}=1")!=text.npos && text.find("[Failed]")!=text.npos); }
+    }
+    const KeepIslandTexts texts{"W %1/%2","C %1","E %1","N"};KeepIslandStage stage;stage.waves={{Group(3)}};KeepIslandWaves waves(stage,Data().rules,[](const auto&) {});CHECK(KeepIslandStatusText(waves,texts)=="W 1/1\nC 3:00");
+    waves.StartNow();waves.Advance(0);CHECK(KeepIslandStatusText(waves,texts)=="W 1/1\nE 3");waves.EnemyKilled();CHECK(FillKeepIslandResult("%KEEP_TIME% %KEEP_KILLS%",waves)=="0:00 1");waves.TempleLost();CHECK(KeepIslandStatusText(waves,texts).empty());
+    CHECK(ParseKeepIslandUpgradeTarget("Patch1101.KeepIslandUpgrade(321)")==Sid{321} && !ParseKeepIslandUpgradeTarget("Patch1101.KeepIslandUpgrade()") && !ParseKeepIslandUpgradeTarget("Patch1101.KeepIslandUpgrade(70000)") && !ParseKeepIslandUpgradeTarget("Patch1101.KeepIslandUpgrade(1)x"));
+    const auto row=KeepIslandUpgradeRow({9},KeepIslandUpgradeState{1,2,500,KeepIslandUpgradeReason::Money});CHECK(row && row->cost==500 && !row->affordable && row->target=="Patch1101.KeepIslandUpgrade(9)" && !KeepIslandUpgradeRow({9},KeepIslandUpgradeState{3,3,500,KeepIslandUpgradeReason::Max}) && !KeepIslandUpgradeRow({9},{}));
+}
+// 캠페인 목록의 맨 아래(Back 앞)에 구분선과 새 캠페인이 언어별 파일로 놓인다.
+TEST_CASE(KeepIsland_CampaignListEntry) {
+    const auto body=ProductTellBody("UCampaign","$Menu=A,Tell,B\n$Button=Back,Tell,Blank\n",7);const auto skirmish=body.find("Patch1101.Skirmish"),line=body.find("offical5sep.korean"),island=body.find("KeepIsland.korean"),back=body.find("$Button=");
+    CHECK(skirmish!=body.npos && skirmish<line && line<island && island<back);CHECK(ProductTellBody("UCampaign","$Button=Back,Tell,Blank\n",3).find("KeepIsland.german")!=body.npos && ProductTellBody("UCampaign","$Button=Back,Tell,Blank\n",0).find("KeepIsland.english")!=body.npos);
+}
+// 개발 실행은 저장소의 자료를 찾고 다른 이름과 상위 폴더는 받지 않는다.
+TEST_CASE(KeepIsland_DevelopmentFiles) {
+    const netstorm::o::BaseFileSystem files(std::filesystem::temp_directory_path());const std::vector<std::filesystem::path> roots{Repository()};
+    CHECK(FindKeepIslandFile(files,roots,"\\D\\KeepIsland3.korean") && FindKeepIslandFile(files,roots,"\\d\\keepisland.English") && FindKeepIslandFile(files,roots,kKeepIslandDataPath));
+    CHECK(!FindKeepIslandFile(files,roots,"\\D\\KeepIsland7.korean") && !FindKeepIslandFile(files,roots,"\\D\\KeepIsland1.fort") && !FindKeepIslandFile(files,roots,"\\D\\KeepIsland/../stages.json") && !FindKeepIslandFile(files,roots,"\\D\\xlat.korean"));
+}
+// 색표는 투명 번호를 지키고, 섞는 비율이 1이면 모든 색이 색조에 가장 가까운 색 하나로 모인다.
+TEST_CASE(KeepIsland_TintMap) {
+    std::array<std::uint32_t,256> logical{};for (std::uint32_t index=0;index<256;++index) logical[index]=index*0x010101U; // 회색 256단계다.
+    KeepIslandLook look;look.tint={100,100,100};look.mix=1;const auto map=KeepIslandTintMap(logical,look);CHECK(map[0]==100 && map[200]==100 && map[255]==255);look.mix=0;CHECK(KeepIslandTintMap(logical,look)[77]==77);CHECK(look.Flat());
+}

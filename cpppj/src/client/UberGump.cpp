@@ -81,6 +81,8 @@
 #include "client/FontFaceEncoding.h" //변경 후 현재31BYTE ACP 이름만 실제 UTF-8 Config 경계에서 변환한다.
 #include "client/ConfigurationCommandInput.h" //원문 모드별 palette와 공유 priority/State 일반 명령을 기존 부모에 연결한다.
 #include "client/RendererDiagnostics.h" //명시특수전역뒤원문7/10/13키의현재DWORD만토글한다.
+#include "client/KeepIslandText.h" // 21차 캠페인의 시작 자료·월드 처리·화면 문구다.
+#include "client/KeepIslandWorld.h"
 #include "client/TutorialObjective.h" // 초기 미션의 다음 단계 조건을 기존 공통 글자 노드에 표시한다.
 #include "client/LanguageRequest.h" //언어 요청/알림도 원문 설정/큐와 이미 수행한 Gump 전달을 공유한다.
 #include "o/AiDifficulty.h" //11차: 옵션 메뉴 Difficulty 하위 메뉴의 단계 값이다.
@@ -330,7 +332,7 @@ std::vector<GameMenuLanguage> LanguageMenuChoices(int current) {
 bool IsSkirmishFortFile(std::string_view path) {
     const auto slash=path.find_last_of("\\/");
     const auto name=path.substr(slash==std::string_view::npos ? 0 : slash+1);
-    return o::AsciiLower(name)=="skirmish.fort";
+    return o::AsciiLower(name)=="skirmish.fort" || (name.size()>5 && o::AsciiLower(name.substr(name.size()-5))==".fort" && IsKeepIslandMissionName(name.substr(0,name.size()-5))); // 21차 캠페인의 월드 fort도 메모리에만 있다.
 }
 // 출력 프레임 하위 메뉴다. 누락·무효 설정은 원본 기준 기본에 체크한다.
 std::vector<GameMenuLanguage> FrameQualityMenuChoices(std::int32_t configured) {
@@ -620,6 +622,7 @@ void UberGump::ReleaseCurrentGuideMission() {
 void UberGump::ClearWorld() {
     client_.GetScreen().ResetFrameOutput(); // 이전 미션/메타 화면의 픽셀 이력을 새 장면에 남기지 않는다.
     if (tutorialObjective_ && rawButtons_ && rawButtons_->Menus()) tutorialObjective_->Clear(*rawButtons_->Menus()); // 미션/루트 반납 전에 자기 글자만 지운다.
+    if (keepIslandStatus_ && rawButtons_ && rawButtons_->Menus()) keepIslandStatus_->Clear(*rawButtons_->Menus()); // 21차 캠페인의 웨이브 표시도 같은 때 지운다.
     CloseScenarioUi(true); // Session을 빌리는 Scenario 모달/보류 문서를 기존 실제 World보다 먼저 반납한다.
     CloseLanLobby();lan_.reset();state_.Cancel("LoadLanBattleWorld"); // Player 주소를 다시 만들기 전에 제어 연결과 이전 일반 시작 요청을 반납한다.
     if ((world_ && world_->Session().ConnectionCallbackActive()) || (editor_ && editor_->metaWorld && editor_->metaWorld->ConnectionCallbackActive())) throw std::logic_error("패킷 콜백 실행 중 전체 World 정리 재진입"); // UI/공유 저장소를 일부 반납하기 전에 전체 정리를 거부한다.
@@ -681,7 +684,7 @@ void UberGump::RetireWorldForState() {
 // 같은34Effect/직접 전역/Runtime 조정기를 실제 공통 UI와 원문 부모 위치에 연결한다.
 void UberGump::CleanupNativeStateWorld(std::uint32_t reason,std::shared_ptr<MetaConnectionRuntime> handoff) {
     if (handoff && (!editor_ || editor_->metaTransport!=handoff)) { const auto current=world_ ? world_->Session().SharedConnectionTransport():nullptr;if (!current || !current->SharesNetwork(handoff->SharedNetwork())) throw std::logic_error("Native State7의 현재 World/메타 인계 owner 불일치"); } //인계후에도같은실제장치인Source만허용하며다른World 콜백보호는아래유지한다.
-    if ((world_ && world_->Session().ConnectionCallbackActive()) || (editor_ && editor_->metaWorld && editor_->metaWorld->ConnectionCallbackActive()) || (editor_ && editor_->metaTransport && editor_->metaTransport->CallbackActive() && editor_->metaTransport!=handoff)) throw std::logic_error("패킷 콜백 실행 중 Native/LAN 정리 금지");CloseLanLobby(); //제어 연결이 빌린 Player 주소를 재할당하기 전에 현재 callback 대여부터 확인한다.
+    if ((world_ && world_->Session().ConnectionCallbackActive()) || (editor_ && editor_->metaWorld && editor_->metaWorld->ConnectionCallbackActive()) || (editor_ && editor_->metaTransport && editor_->metaTransport->CallbackActive() && editor_->metaTransport!=handoff)) throw std::logic_error("패킷 콜백 실행 중 Native/LAN 정리 금지");if (world_) world_->Session().CloseKeepIsland(); /* 21차 캠페인의 삭제 관문과 바꾼 가격을 월드 정리보다 먼저 되돌린다. */ CloseLanLobby(); //제어 연결이 빌린 Player 주소를 재할당하기 전에 현재 callback 대여부터 확인한다.
     ClientStateWorldDevices devices;devices.cancelInitialCursor=[this] { CancelClientCursorForState(client_,*client_.SurfaceStorage()); };
     devices.killGumps=[this] { KillGumpsForState(); };devices.cleanupGumps=[this] { CleanupGumpsForState(); };devices.replaceUber=[this] { ReplaceHudForState(); };devices.refreshSp=[this] { RefreshStormPower(); };
     if (client_.SurfaceStorage()->UsesNativeTransmissionDevices()) {
@@ -929,6 +932,8 @@ bool UberGump::TryTell(std::string target,bool briefing,bool* windowCreated,std:
         const auto selected=ParseDifficultyTarget(target);
         if (world_ || mission_ || !selected || !DifficultyAvailable(*selected,ReadDifficultyUnlocks(client_.Configuration()))) return true; // 게임 중, 잘못된 형식과 잠긴 단계는 설정하지 않는다.
     }
+    if (o::AsciiLower(target)==o::AsciiLower(kKeepIslandNextWaveTarget)) { if (auto* island=world_ ? world_->Session().KeepIsland() : nullptr) static_cast<void>(island->StartNow());return true; } // 21차 캠페인의 "다음 웨이브 바로 시작"이다. 카운트다운이 아니면 아무것도 하지 않는다.
+    if (const auto unit=ParseKeepIslandUpgradeTarget(target)) { if (auto* upgrades=world_ ? world_->Session().KeepIslandUpgradesState() : nullptr) static_cast<void>(upgrades->Request(*unit));return true; } // 21차 캠페인의 유닛 업그레이드다. 메뉴를 연 뒤 상황이 바뀌었으면 아무것도 하지 않는다.
     if (IsLegacyFrameRateTarget(target)) return true; // 폐기한 숫자 FPS 명령은 상태를 바꾸지 않고 소비한다.
     if (const auto quality=ParseFrameQualityTarget(target)) { client_.Configuration().SetInt(std::string(kFrameQualityConfigKey),*quality);client_.ApplyPresentationOptions();return true; } // 기본/향상을 저장하고 출력 경로에 즉시 반영한다.
     if (const auto enabled=ParseLongPressEnabledTarget(target)) { client_.Configuration().SetInt(std::string(kLongPressConfigKey),*enabled);return true; } // 11.01: 길게 눌러 오른쪽 클릭 켜짐/꺼짐을 저장한다. 다음 왼쪽 누름부터 적용한다.
@@ -941,7 +946,8 @@ bool UberGump::TryTell(std::string target,bool briefing,bool* windowCreated,std:
     const auto result=ShowTellInConfig(client_.HtmlWindowGlobals()->tell,FontBytes(target),suppress,client_.Configuration(),
         [this](auto section)->std::optional<std::string> { return mission_ ? mission_->Section(section) : std::nullopt; },
         [this,&target,&modBody](auto body,auto mode,auto width,auto height) { // 원문의 UTF-8 본문을 실제 좁은 HTML 공장에 한 번만 전달한다.
-            return rawButtons_->Menus()->ShowHtmlWindow(LoadingHtmlContext(CurrentMapView()),FontBytes(modBody ? *modBody : SkirmishOrProductBody(target,body)),mode,width,height); // 원문 Fit의 현재 지도 영역과 같은 HTML/메뉴/입력 장치를 사용한다.
+            auto text=modBody ? *modBody : SkirmishOrProductBody(target,body);if (const auto* island=world_ ? world_->Session().KeepIsland() : nullptr) text=FillKeepIslandResult(std::move(text),island->Waves()); // 21차 캠페인의 승리 창에 이번 판의 플레이 시간과 파괴한 적 수를 넣는다.
+            return rawButtons_->Menus()->ShowHtmlWindow(LoadingHtmlContext(CurrentMapView()),FontBytes(text),mode,width,height); // 원문 Fit의 현재 지도 영역과 같은 HTML/메뉴/입력 장치를 사용한다.
         });
     if (!result.found) return false;rebuild_=true;
     if (!result.serial) return true; // 빈 부모/창 생략은 기존 표시 부모나 phase를 교체하지 않는다.
@@ -1007,6 +1013,32 @@ bool UberGump::StartSkirmish(const SkirmishSettings& settings) {
     BeginMission(std::string(kSkirmishMissionName));
     return true;
 }
+// 21차 캠페인의 시작 준비다. 대본은 언어 파일에 머리말을 붙인 것이고 월드 fort는 섬 하나만 있는 메모리 파일이며, 난이도는 적의 HP에만 쓰므로 지금 정한다. (2026-12-30 CP1595)
+bool UberGump::PrepareKeepIsland(std::string_view name) {
+    auto& config=client_.Configuration();
+    try {
+        if (!keepIslandData_) { const auto bytes=config.Reader()(kKeepIslandDataPath);if (!bytes) throw std::runtime_error("스테이지 자료를 읽을 수 없습니다");keepIslandData_=ParseKeepIslandStages(*bytes); }
+        const auto* stage=keepIslandData_->Find(name);if (!stage) throw std::runtime_error("자료에 없는 스테이지입니다");
+        const auto base=config.Reader()(config.PathSpec("fortSpec",std::string(kKeepIslandBaseFort)));auto fort=base ? MakeKeepIslandWorldFort(*base,*stage) : std::vector<std::uint8_t>{};if (fort.empty()) throw std::runtime_error("바탕 요새를 읽을 수 없습니다");
+        const auto header=BuildKeepIslandHeader(keepIslandData_->rules,KeepIslandTechnology(client_.SurfaceStorage()->types,keepIslandData_->rules));
+        keepIslandSource_=MakeKeepIslandFileSource(*stage,header,std::move(fort),config.PathSpec("fortSpec",stage->id),config.Reader());
+        const auto difficulty=AvailableDifficultyValue(static_cast<std::uint32_t>(config.GetInt(std::string(o::kDifficultyConfigKey))),ReadDifficultyUnlocks(config));
+        keepIslandPlan_=std::make_shared<KeepIslandPlan>(KeepIslandPlan{keepIslandData_,stage,KeepIslandDifficultyIndex(difficulty)});return true;
+    } catch (const std::exception& error) { std::clog<<"Twisted Tide: "<<name<<": "<<error.what()<<".\n";return false; } // 화면은 그대로 둔다.
+}
+void UberGump::TestKeepIsland(std::string_view words) { if (!world_ || !world_->Session().KeepIsland()) throw std::logic_error("test-keep-island: 21차 캠페인이 아님");std::cerr<<world_->Session().TestKeepIsland(words)<<std::endl; }
+const KeepIslandTexts& UberGump::KeepIslandPhrases() {
+    auto& config=client_.Configuration();const auto path=config.PathSpec("missionSpec",std::string(kKeepIslandList));
+    if (!keepIslandTexts_ || keepIslandTextPath_!=path) { const auto bytes=config.Reader()(path);keepIslandTexts_=std::make_shared<KeepIslandTexts>(ReadKeepIslandTexts(config.Registry(),bytes ? std::span<const std::uint8_t>(*bytes) : std::span<const std::uint8_t>{}));keepIslandTextPath_=path; } // 파일이 없으면 빈 문구다.
+    return *keepIslandTexts_;
+}
+void UberGump::UpdateKeepIslandStatus() {
+    auto& menus=*rawButtons_->Menus();const auto* island=world_ && !world_->Connecting() ? world_->Session().KeepIsland() : nullptr;std::string text; // 같은 글이면 줄을 다시 만들지 않는다.
+    if (island && state_.phase==ClientPhase::Mission && popup_.empty() && !rawButtons_->CurrentDialog() && !menus.HtmlWindowsOpen() && !menus.KnowledgeOpen() && !menus.HelpOpen() && !GameMenuOpen()) text=KeepIslandStatusText(island->Waves(),KeepIslandPhrases());
+    if (text.empty()) { if (keepIslandStatus_) keepIslandStatus_->Clear(menus);return; }
+    if (!keepIslandStatus_) keepIslandStatus_=std::make_unique<TutorialObjectiveGump>();const auto& colors=client_.GetScreen().Colors();
+    keepIslandStatus_->Sync(menus,rawButtons_->RootToken(),client_.Fonts().Get(0),FontBytes(text),CurrentMapView(),static_cast<std::uint8_t>(colors.basic[7]),static_cast<std::uint8_t>(colors.basic[0]),true);
+}
 // 메인 메뉴로 돌아올 때 미션 설정 객체도 등록 목록에서 제거한다.
 void UberGump::MainMenu() {
     client_.GetRenderer().SetScene({}); client_.GetRenderer().SetBackground(nullptr);
@@ -1053,15 +1085,18 @@ void UberGump::RefreshWindowTitle() {
 }
 // 원본 Begin의 현재 finish/release 뒤 새 빈 미션을 만든다. StartDemo의 직접 지정값도 설치 전에 공급한다.
 void UberGump::BeginMission(std::string name,std::uint32_t demo,std::uint32_t mode) {
+    const bool keepIsland=IsKeepIslandMissionName(name);if (keepIsland && !PrepareKeepIsland(name)) return; // 21차 캠페인은 목록·다음 미션 단추·명령줄 어디에서 시작해도 여기서 자료를 만든다.
     if (mods_) mods_->End("replace"); // 새 Guide 생성 전에 옛 미션의 예약/구독을 닫는다.
     if (const auto parent=rawButtons_->MainMenuToken()) rawButtons_->KillGump(parent); //원본에 없는 --mission 예약은 첫 Native State3보다 앞일 수 있다. 실제 Begin 시 일반 메인 버튼 선택과 같은 부모 Kill을 예약해 Guide의 dialogsClear를 막지 않게 한다.
-    auto source=mission_ ? mission_->FileSource() : o::ConfigInterface::FileReader{};if (IsSkirmishMissionName(name) && skirmishSource_) source=skirmishSource_; /* 12차: 생성 스커미시는 가상 파일을 읽는다. */ auto effects=MissionTransitionEffects();effects.create=[this,demo,mode,source=std::move(source)](std::string_view target) { CreateMission(std::string(target),demo,mode,source); }; //기존 Guide를 해제하기 전에 명시 namespace를 소유 복사하며 다음 공장이 같은 source를 사용한다.
+    auto source=mission_ ? mission_->FileSource() : o::ConfigInterface::FileReader{};if (keepIsland) source=keepIslandSource_;else if (mission_ && IsKeepIslandMissionName(mission_->Name())) source={}; /* 21차 캠페인의 가상 파일은 자기 스테이지에만 쓴다. */ if (IsSkirmishMissionName(name) && skirmishSource_) source=skirmishSource_; /* 12차: 생성 스커미시는 가상 파일을 읽는다. */ auto effects=MissionTransitionEffects();effects.create=[this,demo,mode,source=std::move(source)](std::string_view target) { CreateMission(std::string(target),demo,mode,source); }; //기존 Guide를 해제하기 전에 명시 namespace를 소유 복사하며 다음 공장이 같은 source를 사용한다.
     BeginGuideMission(name,effects);
 }
 // Guide 공장의 현재 Client 소비자다. 이전 미션 해제는 호출자가 원본 순서로 마친 상태여야 한다.
 void UberGump::CreateMission(std::string name,std::uint32_t demo,std::uint32_t mode,o::ConfigInterface::FileReader source) {
     if (mission_ || missionRuntime_) throw std::logic_error("Guide 새 미션 공장 전에 기존 현재가 남아 있음"); //기존 World는 새 Init 뒤 State7의 실제 cleanup 위치까지 살아 있을 수 있다.
     mission_ = CreateGuideMissionScript(client_.Configuration(),name,client_.SurfaceStorage()->links.mission,std::move(source));
+    if (!IsKeepIslandMissionName(name)) keepIslandPlan_.reset(); // 21차 캠페인이 아닌 미션은 이전 스테이지의 계획을 남기지 않는다.
+    rawButtons_->HideMinimapRows(keepIslandPlan_ ? keepIslandPlan_->stage->hiddenRows : 0); // 월드를 만들기 전에 정해 가려진 구역이 미니맵에 한 번도 보이지 않게 한다.
     if (!IsSkirmishMissionName(name)) skirmishWorld_.reset(); // 12차: 스커미시가 아닌 미션은 이전 스커미시의 월드 계획을 남기지 않는다.
     client_.Configuration().SetInt("skirmishRun",IsSkirmishMissionName(name) ? 1 : 0); // 12차: 이 미션이 스커미시면 AI 난이도는 AI별 설정을 쓴다.
     if (!mission_->Loaded()) throw std::runtime_error("Missing mission: " + name);
@@ -1188,6 +1223,7 @@ void UberGump::LoadMissionWorldBody(std::optional<std::string> requestedFort) {
     auto services=MakeCampaignClientServices(client_,*rawButtons_,{
         [this] { RefreshWindowTitle(); },[this](std::string_view key) { Tell(std::string(key)); },
         [this](std::int32_t kind,std::int32_t player,std::int32_t parameter) { RemoveNativePacketMessage(kind,player,parameter); },[this](auto packet) { ReceiveChatMessage(packet); }}); // 현재 클라이언트의 설정·음향·입력·UI다.
+    services.ai.keepIsland=[this]()->const KeepIslandPlan* { return keepIslandPlan_.get(); }; // 21차 캠페인: 세션이 미션 시작 때 읽는 스테이지 계획이다(다른 미션은 null).
     services.ai.skirmishWorld=[this]()->const SkirmishWorldPlan* { return skirmishWorld_.get(); }; // 12차: 세션이 미션 시작 때 읽는 스커미시 월드 계획이다(일반 미션은 null).
     // 테스트 전용 자동 플레이(명령줄 --test-*)는 캠페인/일반 미션과 스커미시에 적용한다. 편집 Test Battle(mode64)에는 적용하지 않는다.
     // 스커미시에서는 지정한 아군/적 난이도가 스커미시 화면의 AI별 난이도보다 우선한다(지정하지 않은 쪽은 화면 값).
@@ -1421,6 +1457,7 @@ void UberGump::OpenGameMenu(bool playerList) {
         BindGameMenusControls(hooks,widgets,controls,menu,[this](auto text) { return scriptStrings_.Store(text); });
         hooks.node=[this](auto token) { return rawButtons_->Menus()->Node(token); };
         hooks=session.BindGameMenus(std::move(hooks));const auto globals=hooks.global;const auto translate=hooks.translate; // 바인더가교체한같은현재소유자의getter를빌린다.
+        if (const auto* island=world_ ? world_->Session().KeepIsland() : nullptr) hooks.nextWave=GameMenuNextWave{FontBytes(KeepIslandPhrases().nextWave),std::string(kKeepIslandNextWaveTarget),island->Waves().Phase()==KeepIslandPhase::Countdown}; // 21차 캠페인의 행이며 카운트다운 중에만 고를 수 있다.
         if (client_.GameplayGlobals()->world.editor) hooks.scenarioCommand=kEditorScenarioOpen; // 일반 전투/캠페인 메뉴에는 노출하지 않는다.
         hooks.compatibilityResolutions=kCompatibilityScreenResolutions; // 원본과 다른Windows10/11 DIB 호환 화면비만 명시 추가하며 기본 원문 검사는 빈 목록을 유지한다.
         hooks.compatibilityLanguages=LanguageMenuChoices(client_.LanguageNumber()); // 6차: 게임 중 옵션 메뉴에도 같은 Language 하위 메뉴를 둔다.
@@ -2206,11 +2243,13 @@ void UberGump::IdleGumps() {
 void UberGump::Frame() {
     if (world_ && world_->TakeChanged()) rebuild_=true;
     if (rebuild_) Compose();
+    if (world_) world_->InvalidateKeepIsland([this](ScreenRect rect) { client_.GetRenderer().Invalidate(rect,0); }); // 21차 캠페인의 일그러진 적을 다시 그리게 한다. 다른 미션에서는 아무 일도 하지 않는다.
     UpdateTutorialObjective(); // 원본 Guide가 바꾼 단계/예약도 월드 그림 변경 여부와 별개로 같은 프레임에 반영한다.
 }
 // 진행 판정이나 타이머는 쓰지 않는다. 현재 표시 가능한 공식 초기 미션의 번역 문구만 제출한다.
 void UberGump::UpdateTutorialObjective() {
     if (!rawButtons_ || !rawButtons_->Menus()) return;
+    UpdateKeepIslandStatus(); // 21차 캠페인의 웨이브 표시도 같은 시점에 갱신한다.
     auto& menus=*rawButtons_->Menus();std::string_view key; // 현재 모달이 닫혔을 때만 지도 위 안내를 선택한다.
     if (client_.Edition()==o::OriginalEdition::Patch1078 && mission_ && missionRuntime_ && missionRuntime_->guided && world_ && !world_->Connecting() && state_.phase==ClientPhase::Mission && popup_.empty() && !rawButtons_->CurrentDialog() && !menus.HtmlWindowsOpen() && !menus.KnowledgeOpen() && !menus.HelpOpen() && !GameMenuOpen())
         key=TutorialObjectiveKey(mission_->Name(),missionRuntime_->gate,missionRuntime_->mode64);
@@ -2646,6 +2685,10 @@ platform::Json UberGump::McpView(const platform::Json& arguments) const {
     view.Set("localOwner",owner).Set("stormPower",owner>=1 && owner<=8 ? Json(static_cast<double>(session.Sp(owner))) : Json{}).Set("camera",Json::MakeObject().Set("x",snapshot.pixels[0]).Set("y",snapshot.pixels[1]))
         .Set("mapRect",Json::MakeObject().Set("left",rect.left).Set("top",rect.top).Set("right",rect.right).Set("bottom",rect.bottom))
         .Set("pointer",Json::MakeObject().Set("x",pointer.x).Set("y",pointer.y).Set("cellX",static_cast<double>(cell[0])).Set("cellY",static_cast<double>(cell[1]))).Set("selected",static_cast<std::uint32_t>(world_->Selected()));
+    if (const auto* island=session.KeepIsland()) { // 21차 캠페인에서만 웨이브 진행을 더한다. countdown은 남은 초이고 웨이브 중에는 0이다. (2026-12-30 CP1595)
+        const auto& waves=island->Waves();static constexpr std::array<const char*,4> stages{"countdown","wave","won","lost"};
+        view.Set("waves",Json::MakeObject().Set("phase",stages.at(static_cast<std::size_t>(waves.Phase()))).Set("wave",std::min(waves.Wave()+1,waves.WaveCount())).Set("total",waves.WaveCount()).Set("countdown",static_cast<int>(std::ceil(waves.Countdown()))).Set("remaining",waves.Remaining()).Set("kills",waves.Kills()));
+    }
     const auto& drop=session.CursorDropSettings();const auto core=session.Core();
     if (!drop.lockDepth && drop.preview && drop.type<core.types.size()) { const auto& type=core.types[drop.type];view.Set("holding",Json::MakeObject().Set("typeId",drop.type).Set("type",type.assetName.empty() ? type.name : type.assetName).Set("name",translate(type.description)).Set("legal",drop.legal!=0)); }
     else view.Set("holding",Json{});

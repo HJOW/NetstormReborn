@@ -1,0 +1,63 @@
+// "Twisted Tide" 유닛 업그레이드의 본문이다. (2026-12-30 CP1595: 21차 캠페인)
+#include "client/KeepIslandUpgrades.h"
+#include "client/KeepIslandWorld.h"
+#include "o/AiImprovedStrategy.h"
+#include <algorithm>
+#include <bit>
+#include <stdexcept>
+
+namespace netstorm::client {
+namespace {
+constexpr std::uint8_t kAbstract=1,kPicture=8,kParalyzed=0x20,kOffMap=7,kGone=3; // 추가 상태의 추상(짓는 중)·예측 그림·마비 비트와 상태의 지도 밖(반납·죽음 포함)·사라짐 비트다.
+constexpr std::uint32_t kFlyer=0x100000; // 비행 유닛의 TYPE 부류다.
+constexpr float kPictureOffset=0.0010000000474974513F; // 같은 자리의 그림이 본체 앞에 그려지게 하는 원본의 세로 오프셋이다.
+}
+double KeepIslandLevelScale(int level,double percent) { return (100+(level-1)*percent)/100; }
+KeepIslandUpgrades::KeepIslandUpgrades(const KeepIslandUpgradeRules& rules,KeepIslandUpgradeHooks hooks):rules_(rules),hooks_(std::move(hooks)) {
+    if (!hooks_.pool || !hooks_.now || !hooks_.type || !hooks_.record || !hooks_.fixed || !hooks_.cost || !hooks_.money || !hooks_.pay || !hooks_.maxHitPoints || !hooks_.hitPoints || !hooks_.home || !hooks_.picture || !hooks_.owner || !hooks_.pop || !hooks_.construct || !hooks_.destroy || !hooks_.display || !hooks_.completed) throw std::invalid_argument("유닛 업그레이드의 장치 누락");
+    for (const auto& name:rules_.excluded) excluded_.push_back(hooks_.type(name)); // 이름을 한 번만 번호로 바꾼다.
+}
+int KeepIslandUpgrades::Level(o::Sid sid) const { const auto found=levels_.find(sid.value);return found==levels_.end() ? 1 : found->second; }
+double KeepIslandUpgrades::Scale(o::Sid sid) const {
+    if (levels_.empty() || !sid.value) return 1;if (const auto own=levels_.find(sid.value);own!=levels_.end()) return KeepIslandLevelScale(own->second,rules_.percent);
+    const auto raw=hooks_.pool->Slot(sid);if (raw[KeepIslandSlot::kOwner]!=KeepIslandWorld::kPlayer || !(hooks_.record(raw[KeepIslandSlot::kType]).flags2&kFlyer) || (raw[KeepIslandSlot::kState]&kGone)) return 1;
+    const auto home=hooks_.home(sid);const auto level=home.value ? levels_.find(home.value) : levels_.end();return level==levels_.end() ? 1 : KeepIslandLevelScale(level->second,rules_.percent);
+}
+// 올린 유닛은 많아야 수십 기라 차례로 찾는다.
+double KeepIslandUpgrades::ScaleAt(std::uint32_t type,std::uint32_t owner,float x,float y) const {
+    if (owner!=KeepIslandWorld::kPlayer) return 1;
+    for (const auto& [number,level]:levels_) {
+        const auto raw=hooks_.pool->Slot({number});if (raw[KeepIslandSlot::kType]==type && !(raw[KeepIslandSlot::kState]&kGone) && KeepIslandSlot::Real(raw,KeepIslandSlot::kX)==x && KeepIslandSlot::Real(raw,KeepIslandSlot::kY)==y) return KeepIslandLevelScale(level,rules_.percent);
+    }
+    return 1;
+}
+std::optional<KeepIslandUpgradeState> KeepIslandUpgrades::State(o::Sid sid) const {
+    if (!sid.value || sid.value>=hooks_.pool->Capacity()) return {};const auto raw=hooks_.pool->Slot(sid);const auto type=std::uint32_t(raw[KeepIslandSlot::kType]);
+    if (raw[KeepIslandSlot::kOwner]!=KeepIslandWorld::kPlayer || (raw[KeepIslandSlot::kState]&kOffMap) || (raw[KeepIslandSlot::kExtra]&(kAbstract|kPicture)) || type<o::kFirstAssetTypeNumber || std::find(excluded_.begin(),excluded_.end(),type)!=excluded_.end() || hooks_.fixed(sid)) return {};
+    const auto& record=hooks_.record(type);const auto kind=o::ClassifyAiTarget(record.flags2,record.group);if (kind!=o::AiTargetKind::Gun && kind!=o::AiTargetKind::Supply) return {};
+    const auto cost=hooks_.cost(type);const auto level=Level(sid);if (cost<=0) return {};
+    const auto reason=level>=rules_.maxLevel ? KeepIslandUpgradeReason::Max : Busy(sid) ? KeepIslandUpgradeReason::Busy : hooks_.money()<static_cast<float>(cost) ? KeepIslandUpgradeReason::Money : KeepIslandUpgradeReason::Ready;
+    return KeepIslandUpgradeState{level,std::min(level+1,rules_.maxLevel),cost,reason};
+}
+bool KeepIslandUpgrades::Request(o::Sid sid) {
+    const auto state=State(sid);if (!state || state->reason!=KeepIslandUpgradeReason::Ready) return false;
+    hooks_.pay(static_cast<float>(state->cost));hooks_.pool->AllocatedBytes(sid)[KeepIslandSlot::kExtra]|=kParalyzed;
+    running_[sid.value]={hooks_.now()+rules_.seconds,Cover(sid)};return true;
+}
+void KeepIslandUpgrades::Frame(double now) { const auto works=running_;for (const auto& [number,work]:works) if (now>=work.until && running_.contains(number)) Finish({number},work); } // 마무리하는 중에 목록이 바뀌므로 사본을 돈다.
+void KeepIslandUpgrades::Removed(o::Sid sid) {
+    const auto found=running_.find(sid.value);const auto picture=found==running_.end() ? o::Sid{} : found->second.picture;running_.erase(sid.value);levels_.erase(sid.value);if (picture.value) Uncover(picture);
+}
+void KeepIslandUpgrades::Finish(o::Sid sid,Work work) {
+    running_.erase(sid.value);Uncover(work.picture);if (hooks_.pool->Slot(sid)[KeepIslandSlot::kState]&kGone) { levels_.erase(sid.value);return; }
+    levels_[sid.value]=Level(sid)+1;hooks_.pool->AllocatedBytes(sid)[KeepIslandSlot::kExtra]&=static_cast<std::uint8_t>(~kParalyzed);
+    hooks_.hitPoints(sid,hooks_.maxHitPoints(sid));hooks_.display(sid);hooks_.completed();
+}
+o::Sid KeepIslandUpgrades::Cover(o::Sid sid) {
+    const auto source=hooks_.pool->Slot(sid);const auto type=std::uint32_t(source[KeepIslandSlot::kType]),owner=std::uint32_t(source[KeepIslandSlot::kOwner]),frame=KeepIslandSlot::Word(source,KeepIslandSlot::kFrame);
+    const float x=KeepIslandSlot::Real(source,KeepIslandSlot::kX),y=KeepIslandSlot::Real(source,KeepIslandSlot::kY)+kPictureOffset;const auto picture=hooks_.picture(type);if (!picture.value) return picture;
+    auto raw=hooks_.pool->AllocatedBytes(picture);KeepIslandSlot::Put(raw,KeepIslandSlot::kFrame,frame);raw[KeepIslandSlot::kExtra]|=kPicture|kAbstract;
+    hooks_.owner(picture,owner);hooks_.pop(picture,x,y);hooks_.construct(picture,static_cast<float>(rules_.seconds));return picture;
+}
+void KeepIslandUpgrades::Uncover(o::Sid picture) { if (picture.value && !(hooks_.pool->Slot(picture)[KeepIslandSlot::kState]&kGone)) hooks_.destroy(picture); }
+}

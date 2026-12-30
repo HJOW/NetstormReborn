@@ -1,6 +1,7 @@
 // 원본433660→498220→Factory +78/+a4를 실제8비트 장면의 동일 정렬 위치에서 실행한다.
 #include "client/ClientColorSortInput.h"
 #include "client/RawCampaignFactoryDisplay.h"
+#include "client/KeepIslandDistortion.h"
 #include "client/RawObjectHit.h"
 #include "client/SpellFrameVisibility.h"
 #include "client/ObjectCollection.h"
@@ -51,6 +52,8 @@ struct RawCampaignFactoryDisplay::Impl {
     o::RawFactoryDraw factory; // 두 실제 가상 표의 기본·추가 프레임 몸체다.
     ObjectCollection collection; // 같은 공간 해시의 원본 단계/깊이/그림자 수집기다.
     std::vector<SpriteTypeView> views; // 현재 SHP 선택 헤더와 기본 Gump 프레임이다.
+    std::unique_ptr<KeepIslandDistortion> distortion;std::function<bool(o::Sid)> upgrading; // 21차 캠페인의 적 겉모습과 업그레이드 중 판정이다. 다른 미션은 비어 있다. (2026-12-30 CP1595: 21차 캠페인)
+    std::array<std::uint32_t,256> logical{}; // 마지막에 받은 논리 팔레트다. 겉모습을 나중에 연결해도 같은 색을 쓴다.
     SpriteDrawState state; // 원본 표시 전역과 현재 카메라/로컬 소유자다.
     std::vector<SpriteStatusProcess> statusSlots; // 첫0번과 현재Kernel 순서를 유지하는 선택용 읽기 전용 뷰다.
     SpriteColorMaps colors; // 실제 파일 팔레트의 세 소스 치환 표다.
@@ -258,7 +261,9 @@ struct RawCampaignFactoryDisplay::Impl {
             }
             return statusSlots;
         };
-        auto hooks=target.Hooks(std::move(rules));
+        auto hooks=target.Hooks(std::move(rules));const auto distorted=distortion ? distortion->Of(sid) : std::nullopt;
+        if (distorted) hooks.shape=[&target,&distorted](const SpriteShapeRequest& request) { target.ShapeDistorted(request,*distorted); }; // 21차 캠페인의 적과 최상위 다리다.
+        state.statusHidden=upgrading && upgrading(sid); // 업그레이드 중인 유닛은 마비 비트로 멈추지만 마비 표시는 그리지 않는다.
         hooks.virtualDraw=[this,shape=hooks.shape,&bridge,&meta](o::Sid object,ScreenPoint point) { Additional(object,point,shape,bridge,meta); }; //같은+a4와 실제 Session/Client의 다리·메타 장치를 공유한다.
         SpriteDraw draw(core.pool,core.types,views,state,std::move(hooks),0);draw.Draw(entry);
     }
@@ -268,6 +273,8 @@ RawCampaignFactoryDisplay::RawCampaignFactoryDisplay(RawWorldCore core,const Gam
 RawCampaignFactoryDisplay::~RawCampaignFactoryDisplay()=default; // procedure가 더 이상 호출되지 않을 때 반납한다.
 bool RawCampaignFactoryDisplay::Hit(o::Sid sid,int x,int y,const std::array<std::int32_t,2>& camera,std::uint32_t localPlayer,const std::function<void(o::Sid,int,int)>& bridgeDraw) const { return impl_->Hit(sid,x,y,camera,localPlayer,bridgeDraw); } // 선택의현재raw와실제추가그림을공유한다.
 bool RawCampaignFactoryDisplay::Handles(o::Sid sid) const { return impl_->Handles(sid); } // 별도 TYPE 이름 휴리스틱을 쓰지 않는다.
+void RawCampaignFactoryDisplay::BindKeepIsland(std::unique_ptr<KeepIslandDistortion> distortion,std::function<bool(o::Sid)> upgrading) { impl_->distortion=std::move(distortion);impl_->upgrading=std::move(upgrading);if (impl_->distortion && impl_->ready) impl_->distortion->SetPalette(impl_->logical); } // 팔레트를 먼저 받았으면 바로 전한다.
+KeepIslandDistortion* RawCampaignFactoryDisplay::Distortion() const { return impl_->distortion.get(); }
 void RawCampaignFactoryDisplay::BindMetaPixels(MetaPixels draw) { if (!draw) throw std::invalid_argument("현재 메타 선택 픽셀 장치 누락");impl_->metaPixels=std::move(draw); } //장치 설치로 그림/선택/프레임을 실행하지 않는다.
 // 통합 목록의 원문 토큰은 같은 풀/stride이며 Draw 직전의 카메라/현재 소유자를 읽는다.
 void RawCampaignFactoryDisplay::DrawEntry(const o::RenderCollectionEntry& entry,std::span<std::uint8_t> pixels,int pitch,int height,ScreenRect clip,const std::array<std::int32_t,2>& camera,std::uint32_t localPlayer,std::uint32_t hideBuildings,const std::function<void(o::Sid,int,int)>& bridge,const std::function<void(o::Sid,int,int)>& meta) {
@@ -283,6 +290,7 @@ void RawCampaignFactoryDisplay::SetPalette(std::span<const ScreenColor> palette,
     if (palette.size()!=256) throw std::invalid_argument("Factory 파일 팔레트256색 계약");std::array<std::uint32_t,256> logical{};
     // 실제 현재 파일 팔레트의 모든 번호를 보존한다.
     for (std::size_t i=0;i<logical.size();++i) logical[i]=std::uint32_t(palette[i].red)|(std::uint32_t(palette[i].green)<<8)|(std::uint32_t(palette[i].blue)<<16)|(std::uint32_t(palette[i].reserved)<<24);
+    impl_->logical=logical;if (impl_->distortion) impl_->distortion->SetPalette(logical);
     const auto named=BuildPaletteColorTable(logical,impl_->assets.Edition());impl_->colors=colorMaps ? SpriteColorMaps{(*colorMaps)[4],(*colorMaps)[6],(*colorMaps)[7]}:BuildSpriteColorMaps(ColorSortLogicalInput(colorSortLogical,logical));impl_->state.barBackground=named.basic[0];
     if (colorMaps) impl_->intenseColors=(*colorMaps)[0];
     else { ClientColorSortInput independent;independent.Capture(ColorSortLogicalInput(colorSortLogical,logical));impl_->intenseColors=independent.Rebuild(named.basic[1])[0]; } // 기존독립표시입력만같은검증된9표계산을사용하며실제Client에별도저장소를만들지않는다.

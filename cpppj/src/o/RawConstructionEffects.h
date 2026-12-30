@@ -10,6 +10,7 @@ struct ConstructionEffectsState {
     std::uint32_t islandType{94},noIslandType{157},stalagType{95},stumpType{96}; // 두 판본의 섬/받침/종유석/그루터기 번호다.
     bool blocked{}; // 0054db84 / CD 0052e92c: 섬 정리 전체를 생략한다.
     bool server{}; // 00540bc0 / CD 00540a28: 섬 정리 메시지를 다른 플레이어에 전파한다.
+    std::function<bool(Sid)> excluded; // 참인 유닛은 밀어내지 않는다. 경로를 다시 받지 못하는 21차 캠페인의 적만 쓴다. (2026-12-30 CP1595: 21차 캠페인)
     const std::uint32_t* sharedBlocked{}; // 실제0054db84 DWORD이며 객체 로딩 깊이005c89b8와 별개다.
     const std::uint32_t *sharedIslandType{},*sharedNoIslandType{},*sharedStalagType{},*sharedStumpType{}; // 현재 섬/표면/종유석/그루터기 TYPE 주소다. 독립 호출은 기존 필드를 사용한다.
     bool Blocked() const { return sharedBlocked ? *sharedBlocked!=0 : blocked; } // 진입 시 현재 억제 DWORD를 한 번 읽는다.

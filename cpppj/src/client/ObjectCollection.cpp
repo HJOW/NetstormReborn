@@ -91,10 +91,12 @@ std::int32_t ObjectCollection::Collect(o::RenderWorldRect view,std::span<o::Rend
                         entry.tail=shadow || ((record.flags1&kAbstract) && frame>=shapes_[type].frameCount) ? 4 : 0;
                         ++count;if (count>=limit) throw std::length_error("Object collection count < limit");
                     };
-                    if (Visible(view,positionX,positionY,Frame(type,frame))) append(false);
+                    const int extra=margin_ ? margin_(sid) : 0; // 보통 0이라 원래 화면 범위를 쓴다.
+                    const auto seen=extra ? o::RenderWorldRect{view.left-extra/16.0f,view.top-extra/11.0f,view.right+extra/16.0f,view.bottom+extra/11.0f} : view;
+                    if (Visible(seen,positionX,positionY,Frame(type,frame))) append(false);
                     if (record.flags1&kShadow) {
                         const auto shadowFrame=std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(frame)+static_cast<std::uint32_t>(shapes_[type].frameCount));
-                        if (Visible(view,positionX,positionY,Frame(type,shadowFrame))) append(true);
+                        if (Visible(seen,positionX,positionY,Frame(type,shadowFrame))) append(true);
                     }
                     sid={static_cast<std::uint16_t>(Read(pool_.Slot(sid),4,2))};
                 }

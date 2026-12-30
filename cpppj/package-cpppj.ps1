@@ -461,7 +461,7 @@ function New-ReadmeText {
         ('  fonts\              한국어 글꼴({0})과 라이선스' -f $KoreanFontSettings.family),
         '  lang\               한국어·일본어 번역표와 언어별 공식 본문43개. Options > Language에서 언어를 고릅니다.',
         '  enhanced\           옵션의 「향상된 에셋 사용」을 켰을 때 쓰는 두 배 크기 그림과 출처 고지',
-        '  game\               게임 데이터 (원본 Netstorm 10.78)',
+        '  game\               게임 데이터 (원본 Netstorm 10.78과 새 캠페인 Twisted Tide의 자료)',
         '    netstorm.tarc, d\, sound\, music\, MOVIE\ (영상 원천이 있을 때)',
         '    Admin.server, Update.server, Guild.server  로컬 서버 명령 페이지',
         '    Netstorm.exe      원본 실행 파일(없을 수도 있습니다). 클론이 아이콘, 커서, 로딩 그림을 읽는 자료로만',
@@ -743,6 +743,14 @@ function Get-GameItems {
             Add-FileItem -Items $items -Entry $typeEntry -Source $typeFile
             Write-Host ('클론 TYPE      : {0} <- {1}' -f $typeEntry, $typeFile)
         }
+    }
+    # 21차 캠페인 "Twisted Tide"의 스테이지 자료와 여섯 언어의 대본을 게임 데이터의 d 폴더에 넣는다. 언어별 공식 본문 43개와 따로 센다. (2026-12-30 CP1595 신규)
+    $keepIslandRoot = Join-Path $RepoRoot 'assets/keep-your-island'
+    Add-FileItem -Items $items -Entry ($prefix + '/d/keepIslandStages.json') -Source (Join-Path $keepIslandRoot 'stages.json')
+    foreach ($keepIslandLanguage in @('english', 'korean', 'japanese', 'german', 'french', 'spanish')) {
+        $keepIslandScripts = @(Get-ChildItem -LiteralPath (Join-Path $keepIslandRoot $keepIslandLanguage) -File | Where-Object { $_.Name -match ('^KeepIsland[1-6]?\.' + $keepIslandLanguage + '$') } | Sort-Object Name)
+        if ($keepIslandScripts.Count -ne 7) { throw "Twisted Tide의 $keepIslandLanguage 대본 7개가 필요합니다: $($keepIslandScripts.Count)" }
+        foreach ($keepIslandScript in $keepIslandScripts) { Add-FileItem -Items $items -Entry ($prefix + '/d/' + $keepIslandScript.Name) -Source $keepIslandScript.FullName } # 목록 대본 하나와 스테이지 여섯 개다.
     }
     return [pscustomobject]@{ Items = $items; Skipped = $skipped }
 }

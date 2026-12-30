@@ -75,6 +75,7 @@ struct SpriteDrawState {
     double now{};
     // processes: 공유 커널에 연결한 객체 프로세스 호스트.
     std::span<const SpriteStatusProcess> processes;
+    bool statusHidden{}; // 참이면 마비 표시와 그 시간 막대를 그리지 않는다. 21차 캠페인의 업그레이드가 마비 비트로 유닛을 멈출 때 쓴다. (2026-12-30 CP1595: 21차 캠페인)
     const std::uint32_t* sharedPatchDiagnostic{}; // 실제005318ec을 그림자 분기에서 읽는다. 독립 fixture의 NULL만 shadowAliasPinned 입력을 쓴다.
 };
 // 한 그림 요청은 색 문맥 변경과 분리되어 전달된다. 그림자는 명시 소스 치환을 사용한다.
@@ -84,6 +85,14 @@ struct SpriteShapeRequest {
     SpriteShapeMode mode{}; // 원색/소유자 소스 치환/고정 대상 변환표의 선택이다.
     bool scaled{}; // true는 원문4daaf0의 회전 없는 VFX 배율 출력으로 분배한다.
     std::int32_t scaleX{65536},scaleY{65536}; // signed16.16 두 축 배율이며 기본은1배다.
+};
+// 21차 캠페인의 적 하나를 이번 프레임에 그리는 모양이다. KeepIslandDistortion이 계산한다. (2026-12-30 CP1595: 21차 캠페인)
+struct SpriteDistortion {
+    std::int32_t scaleX{65536},scaleY{65536}; // 16.16 배율이다.
+    int hotspotX{},hotspotY{}; // TYPE의 기준점(발밑)이다. 배율을 바꿔도 이 점은 움직이지 않는다.
+    std::function<int(int)> sway; // 기준점에서 센 줄 번호를 받아 좌우로 밀 화소 수를 돌려준다.
+    std::function<const ColorMap&(const ColorMap*)> colors; // 원래 색표(없으면 nullptr)를 받아 섞은 색을 얹은 표를 돌려준다.
+    bool flat{}; // 크기와 흔들림 없이 색만 바꾸는지다. 최상위 다리가 그렇다.
 };
 // 출력 경계와 게임 규칙 조회 경계를 구분한다. 필요한 분기의 빠진 경계는 오류다.
 struct SpriteDrawHooks {
@@ -152,9 +161,15 @@ public:
     SpritePixelTarget(std::span<std::uint8_t> pixels,int pitch,int height,ScreenRect clip,
         std::function<PreviewShapeBinding(std::uint32_t)> shape,
         std::function<ColorMap(SpriteShapeMode,std::uint32_t,std::uint32_t)> colors);
+    // 같은 그림 요청을 일그러뜨려 그린다. 발밑 기준점을 고정한 채 배율을 적용하고 가로 띠마다 좌우로 민다. 원색·소유자 그림에만 색을 섞고 그림자와 파괴 표시는 원래 색표를 쓴다. (2026-12-30 CP1595: 21차 캠페인)
+    void ShapeDistorted(SpriteShapeRequest request,const SpriteDistortion& shape);
     // 규칙 조회/가상 Draw를 받은 hooks에 실제 픽셀 출력을 연결한다.
     SpriteDrawHooks Hooks(SpriteDrawHooks rules={});
 private:
+    // 요청의 그림·프레임·색표다. 그리지 않는 특수 프레임이면 image가 nullptr이다. (CP1595에서 두 그리기가 함께 쓰도록 나눴다)
+    struct Found { const IndexedImage* image{};const ShapeFrame* frame{};const ColorMap* colors{};std::optional<ColorMap> mapped; };
+    void Resolve(const SpriteShapeRequest& request,Found& found);
+    void DrawFound(const SpriteShapeRequest& request,const Found& found); // 찾은 그림을 요청의 방식대로 그린다.
     // SHP 투명 픽셀을 유지하면서 원색 또는 명시/현재 색 표로 합성한다.
     void Shape(SpriteShapeRequest request);
     // 양 끝 포함 직교 선을 원래 끝점에서 클립한다.

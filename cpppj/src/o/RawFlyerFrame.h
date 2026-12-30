@@ -41,6 +41,7 @@ struct FlyerFrameHooks {
     std::function<void(Sid,std::uint32_t)> repop; // 현재 가상+4c이다.
     std::function<void(Sid)> movedCell; // 정수 칸이 바뀐 뒤 가상+d4다.
     std::function<bool(Sid)> checkForms; // 004ad730의 현재 종속 진단이다.
+    std::function<double(Sid)> scale; // 비행체의 사거리 배율이다. 비어 있으면 원래 값이다. 21차 캠페인의 업그레이드가 쓴다. (2026-12-30 CP1595: 21차 캠페인)
     std::function<bool(Sid,Sid)> mayTarget; // 0045ae60의 현재 발사 문맥→0046af80이다.
     std::function<std::int32_t(Sid,Sid)> closerCount; // 0045b840(target,부모)의 이미 가까운 플라이어 수다.
     std::function<std::int32_t(Sid)> capacity; // 0045b9c0의 표적당1/3 자리다.

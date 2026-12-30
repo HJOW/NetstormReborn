@@ -74,6 +74,7 @@ struct RawCampaignHitBindings::Impl {
         };
         general=o::MakeRawSquidDefenseHooks(core.pool,kCampaignDamageDefenseEntries,std::move(general));
         general=o::MakeDamageableHitBurningHooks(core.pool,*burning,std::move(general));
+        if (effects.protect) general.rejectDamage=[protect=std::move(effects.protect),original=std::move(general.rejectDamage)](o::Sid victim,o::Sid attacker) { return protect(victim) || original(victim,attacker); }; // 21차 캠페인의 가려진 구역 안의 적과 최상위 다리다.
         generalDamage=std::make_unique<o::RawDamageableHit>(core.pool,core.types,generalState,std::move(general));
         vortex=std::move(effects.vortex);
         vortex.find=[this](o::Sid victim,std::uint32_t type,std::uint32_t index,bool remove) { return contained.Find(victim,type,index,remove); };

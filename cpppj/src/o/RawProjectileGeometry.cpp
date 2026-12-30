@@ -80,7 +80,7 @@ std::array<float,2> RawProjectileGeometry::CannonRayEnd(std::array<float,2> from
     else throw std::logic_error("Cannon rayEnd 미복원 물리 프레임"+std::to_string(frame));
     if (frameDirection!=0 && frameDirection!=2 && frameDirection!=4 && frameDirection!=6) throw std::logic_error("캐논 사정선의 원본 cardinal 방향 진단");
     if (frameDirection!=direction) {
-        const auto range=geometry_[raw[10]].range;
+        const auto scale=scale_ ? scale_(firing) : 1.0;const auto range=scale==1.0 ? geometry_[raw[10]].range : static_cast<float>(geometry_[raw[10]].range*scale);
         if (!std::isfinite(range) || range<-2147483648.0 || range>=2147483648.0)
             throw std::out_of_range("Cannon rayEnd 사정거리 정수 변환 범위 오류");
         const auto distance=static_cast<std::int32_t>(range);

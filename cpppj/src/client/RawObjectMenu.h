@@ -20,6 +20,8 @@ struct ObjectMenuState {
     std::function<std::uint32_t()> localOwnerRead,denySalvageRead; // 실제 세션의 현재 소유자/회수 금지 전역을 각 분기에서 읽는다.
     std::function<bool()> editorRead,specialRead,chargeBlockedRead; // 현재 DWORD/모드를 값형 fixture와 구별하여 직접 조회한다.
 };
+// 유닛 업그레이드 행 하나다: 가격, 돈이 충분한지, 고르면 여는 Tell 대상이다. (2026-12-30 CP1595: 21차 캠페인)
+struct ObjectMenuUpgradeRow { std::int32_t cost{};bool affordable{};std::string target; };
 // 메뉴 계산 밖의 실제 가상 조회·환불·현재 설정·번역·Player 메뉴를 공급한다.
 struct ObjectMenuHooks {
     std::function<bool(o::Sid)> hasHitPoints; // 기존004adc60/CD004aecf0이다.
@@ -27,6 +29,7 @@ struct ObjectMenuHooks {
     std::function<std::int32_t(o::Sid,std::uint32_t,std::uint32_t)> salvageRefund; // 기존0044c240/CD00462610의 현재 타입/개수 인자다.
     std::function<std::string(std::string_view,std::span<const PriestMenuArgument>)> format; // 원본 번역/고정%s/%d 서식이다.
     std::function<std::uint32_t()> itemCount; // 실제 controlled 메뉴의 현재 항목 수다.
+    std::function<std::optional<ObjectMenuUpgradeRow>(o::Sid)> upgrade; // 회수 행 뒤의 유닛 업그레이드 행이다. 비어 있거나 값이 없으면 원래 메뉴 그대로다. 21차 캠페인만 쓴다. (2026-12-30 CP1595: 21차 캠페인)
     std::function<void()> separator; // 실제 controlled 구분선 작성이다.
     std::function<void(std::string_view,std::uint32_t,const ObjectMenuParameter&)> item; // 실제 include1/enabled1/forceColor0 항목 작성이다.
     std::function<void(std::string_view,std::uint32_t)> submenu; // 실제 enabled1/checked0의 Player 하위 메뉴다.

@@ -78,7 +78,7 @@ bool RawConstructionEffects::Displace(float x,float y,std::uint32_t type,std::ui
     RawSquidFinder finder(pool_,hash_,types_);
     // 현재 finder 순서대로 옮긴다. 뒤의 적대 후보에서 false여도 앞선 이동은 유지한다.
     for (Sid current=finder.Begin(area);current.value;current=finder.Next()) {
-        if (!(Genus(current)&(patch ? kPatchDisplace : kCdDisplace))) continue;
+        if (!(Genus(current)&(patch ? kPatchDisplace : kCdDisplace)) || (state_.excluded && state_.excluded(current))) continue;
         bool found=false;int targetX=0,targetY=0;
         if (Genus(current)&kCenterFirst) {
             const int cx=Ftol(static_cast<double>(x)-(record.footX-1)/2),cy=Ftol(static_cast<double>(y)+1);

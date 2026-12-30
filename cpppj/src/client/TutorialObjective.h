@@ -21,7 +21,7 @@ std::vector<std::string> WrapTutorialObjective(std::string_view bytes,int width,
 class TutorialObjectiveGump {
 public:
     // 현재 안내/지도 영역이 바뀔 때만 기존 글자를 지우고 새 줄을 부착한다. menus는 호출 동안 살아 있어야 한다.
-    void Sync(RawMenuControls& menus,std::uint32_t root,const BitmapFont& font,std::string bytes,ScreenRect viewport,std::uint8_t color,std::uint8_t shadow);
+    void Sync(RawMenuControls& menus,std::uint32_t root,const BitmapFont& font,std::string bytes,ScreenRect viewport,std::uint8_t color,std::uint8_t shadow,bool top=false); // top이 참이면 지도 위쪽 가운데에 놓는다(21차 캠페인의 웨이브 표시, 2026-12-30 CP1595).
     // 실제 serial이 일치하는 자기 글자만 Kill하고 표시 식별자를 비운다. 다른 노드의 재사용 번호는 건드리지 않는다.
     void Clear(RawMenuControls& menus);
     // 실제 화면에 제출한 현재 표시 원문을 빌린다. 미션/게임 상태와 별도의 UI 관측용이다.

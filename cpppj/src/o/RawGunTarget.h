@@ -43,6 +43,8 @@ struct GunTargetState {
     std::uint32_t AllyMask(std::uint32_t owner) const;
     // 현재 참여 플래그를 반환한다. AI 부착 뒤에도 초기 사본을 읽지 않는다.
     std::uint32_t PlayerFlags(std::uint32_t owner) const;
+    std::function<bool(Sid)> excluded; // 참인 객체는 표적이 되지 않는다. 21차 캠페인의 가려진 구역 안의 적이 쓰며 다른 미션은 비어 있다. (2026-12-30 CP1595: 21차 캠페인)
+    std::function<double(const GunTargetQuery&)> scale; // 질의한 시설의 사거리에 곱할 배율이다. 비어 있으면 종류별 값 그대로다. 21차 캠페인의 유닛 업그레이드가 쓴다.
     BoardAngleDiagnostics angles; // 실제 관측각 helper와 배리어 계산이 같은 현재 Client 진단을 소비한다.
 };
 // 게임 출력 부수효과를 명시적으로 연결한다. 검색·기하 계산은 훅으로 대체하지 않는다.
@@ -78,6 +80,7 @@ public:
 private:
     // 입력 타입/소유자/유한 좌표와 물리 자료를 원본 정상 호출 계약으로 제한한다.
     void Validate(const GunTargetQuery& query) const;
+    float Reach(const GunTargetQuery& query) const; // 배율까지 곱한 현재 사거리다. 배율 장치가 없거나 1이면 원래 float 값이다.
     // 실제 Archer range 및 Wind 관측각의 포함 경계를 검사한다.
     bool ArcherShot(const GunTargetQuery& query,Sid target) const;
     // 실제 Cannon ray와 현재 확장 발자국의 접촉을 검사한다.

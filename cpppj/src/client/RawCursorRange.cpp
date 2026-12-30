@@ -102,7 +102,7 @@ void RawCursorRange::Construct(CursorRangeFields& fields,o::Sid parent,o::Sid fo
     }
     raw=Raw(parent);const auto currentType=raw[10];if (currentType>=types_.size()) throw std::out_of_range("사정거리 현재 TYPE 범위 오류");std::uint32_t rangeType=currentType;
     if (types_[currentType].flags2&0x30000) { const auto content=Raw(Need(hooks_.firstContent)(parent));rangeType=content[18]|(static_cast<std::uint32_t>(content[19])<<8); }
-    PutF(fields,0x1b0,Need(hooks_.range)(rangeType));PutF(fields,0x1bc,5);Put(fields,0x1a8,std::bit_cast<std::uint32_t>(TimeInteger(static_cast<double>(F(fields,0x1b0))*static_cast<double>(0.20000000298023224f))));
+    const auto baseRange=Need(hooks_.range)(rangeType);const auto scale=hooks_.scale && rangeType==currentType ? hooks_.scale(parent) : 1.0;PutF(fields,0x1b0,scale==1.0 ? baseRange : static_cast<float>(baseRange*scale));PutF(fields,0x1bc,5);Put(fields,0x1a8,std::bit_cast<std::uint32_t>(TimeInteger(static_cast<double>(F(fields,0x1b0))*static_cast<double>(0.20000000298023224f))));
     // 목록100칸만0으로 초기화하고 원본의 다른 padding을 유지한다.
     for (std::size_t index=0;index<100;++index) Put(fields,20+4*index,0);
     Put(fields,0x1ec,(definition.flags2&0x100) ? 1U : 0U);

@@ -12,6 +12,7 @@ struct ObjectMenuInfoState {
 // 제목 작성기와 번역/순수서식/설정치환·현재 게임 조회는 같은 Client/Session의 실제 소비자다.
 struct ObjectMenuInfoHooks {
     std::function<std::uint32_t(o::Sid)> count; // 현재 객체의 실제 가상+80이다.
+    std::function<bool(o::Sid)> upgrading; // 참이면 마비 비트가 있어도 마비라고 적지 않는다. 21차 캠페인의 업그레이드만 연결한다. (2026-12-30 CP1595: 21차 캠페인)
     std::function<std::string(std::uint32_t)> description,ownerName; // 49af80의 번역 설명/484480의owner이름이다.
     std::function<std::string(std::string_view)> translate,substitute; // 4de9a0과441740(1024,0,0,0)이다.
     std::function<std::string(std::string_view,std::span<const PriestMenuArgument>)> print; // 번역을 추가하지 않는4a89c0 고정%s/%d서식이다.

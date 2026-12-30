@@ -20,10 +20,13 @@ void ClientCameraGlobals::UpdateTargetLimits(std::int32_t width,std::int32_t hei
 }
 // 목표 변경은 프레임의 적용 위치까지 기존 현재 Renderer/snapshot 값을 보존한다.
 void ClientCameraGlobals::RequestPixels(std::int32_t x,std::int32_t y) { target_.pixels[0]=x;target_.pixels[1]=y; }
+// 한 칸은 세로 11픽셀이다. (2026-12-30 CP1595: 21차 캠페인)
+void ClientCameraGlobals::SetHiddenRows(std::int32_t rows) { hiddenTop_=(rows>0 ? rows : 0)*11; }
 // PATCH497f20의 음수16/11 곱→FTOL 하위DWORD→NEG/SUB를 따르며 화면 가장자리 제한은 뒤 Present의 별도 경로다.
 void ClientCameraGlobals::RequestCenter(float x,float y,std::int32_t width,std::int32_t height,std::uint32_t& revision) {
     target_.pixels[0]=std::bit_cast<std::int32_t>(0U-static_cast<std::uint32_t>(CameraFtolLow(-16.0*static_cast<double>(x)))-static_cast<std::uint32_t>(width/2));
     target_.pixels[1]=std::bit_cast<std::int32_t>(0U-static_cast<std::uint32_t>(CameraFtolLow(-11.0*static_cast<double>(y)))-static_cast<std::uint32_t>(height/2));
+    if (hiddenTop_ && target_.pixels[1]<hiddenTop_) target_.pixels[1]=hiddenTop_; // 21차 캠페인: 즉시 이동도 가려진 구역을 한 프레임도 보이지 않는다.
     ++revision; // 두 목표store 뒤에만 같은005c85dc를 증가시킨다.10.72의458800은 중간에 증가하므로 이 본체로 공통화하지 않는다.
 }
 // 즉시 중심 이동의 부모를 같은 목표/공유 전역에 적용한다. 미연결 commit도 원문 호출 위치의 선행 쓰기는 보존한다.

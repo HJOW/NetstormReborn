@@ -65,7 +65,8 @@ bool RawEnergySupply::Covers(Sid provider,const std::array<float,4>&,float cente
     const float dx=static_cast<float>((static_cast<double>(Coordinate(raw,14))-type.footX*0.5)-centerX);
     const double dy=(static_cast<double>(Coordinate(raw,18))-type.footY*0.5)-centerY;
     const double distance=dy*dy+static_cast<double>(dx)*dx;
-    return distance<static_cast<double>(state_.radiusSquared)+sizeSquared;
+    const auto reach=state_.reach ? state_.reach(provider) : 1.0;if (!(reach>0)) return false;
+    return distance<static_cast<double>(reach==1.0 ? state_.radiusSquared : static_cast<float>(state_.radiusSquared*reach*reach))+sizeSquared;
 }
 // 공급량은 선택 목록의 용량과 무관하게 집계하며 문자열은0..5 원소만254개까지 출력한다.
 void RawEnergySupply::Collect(std::string& output,float x,float y,std::uint32_t type,std::uint32_t owner,std::int32_t theme) const {

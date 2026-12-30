@@ -5,6 +5,9 @@
 #include "client/ClientColorSortInput.h"
 #include "client/OwnerColorTableState.h"
 #include "client/RawCampaignFactoryDisplay.h"
+#include "client/KeepIslandDistortion.h" // 21차 캠페인의 적 겉모습이다.
+#include "client/KeepIslandUpgrades.h"
+#include "client/KeepIslandWorld.h"
 #include "client/SpellFrameVisibility.h"
 #include "client/RawCampaignCursor.h"
 #include "client/RawCursorPosition.h"
@@ -136,7 +139,19 @@ GameWorld::~GameWorld() { factoryDisplay_.reset();campaign_.reset(); }
 void GameWorld::ResetCampaignCamera() {
     cameraHome_.width=width_;cameraHome_.height=height_;
     campaign_->ResetCamera(cameraHome_,[this](std::int32_t,std::int32_t) { CommitCampaignCamera(); });
+    if (const auto* island=campaign_->KeepIsland();island && island->Temple().value) CenterOnObject(island->Temple().value); // 21차 캠페인은 사제가 없어 원본 규칙이 지도 한가운데를 고른다. 지킬 신전에서 시작한다.
 }
+// 21차 캠페인의 시작 배치를 놓고 적의 일그러진 그리기를 연결한다. 다른 미션에서는 아무 일도 하지 않는다. (2026-12-30 CP1595)
+void GameWorld::BuildKeepIslandWorld() {
+    campaign_->BuildKeepIslandWorld();auto* island=campaign_->KeepIsland();if (!island || !factoryDisplay_) return;const auto core=campaign_->Core();const auto* upgrades=campaign_->KeepIslandUpgradesState();
+    factoryDisplay_->BindKeepIsland(std::make_unique<KeepIslandDistortion>(core.pool,core.types,core.shapes,assets_,[island](o::Sid sid) { return island->Look(sid); },[&state=core.processState] { return state.Now(); }),[upgrades](o::Sid sid) { return upgrades->Busy(sid); });
+}
+// 일그러진 적은 원래 상자를 넘치고 서 있어도 모양이 바뀌므로 지난 자리와 새 자리를 매 프레임 다시 그리게 한다.
+void GameWorld::InvalidateKeepIsland(const std::function<void(ScreenRect)>& send) {
+    auto* distortion=factoryDisplay_ ? factoryDisplay_->Distortion() : nullptr;const auto* island=campaign_ ? campaign_->KeepIsland() : nullptr;if (!distortion || !island) return;
+    const auto& pixels=CameraGlobals().Snapshot().pixels;distortion->Invalidate(send,pixels[0],pixels[1],island->Enemies());
+}
+int GameWorld::ObjectMargin(o::Sid sid) const { const auto* distortion=factoryDisplay_ ? factoryDisplay_->Distortion() : nullptr;return distortion ? distortion->Margin(sid) : 0; }
 // 실제 첫두 world float비트는 픽셀에서 재계산하지 않고 같은 현재 snapshot에서 읽는다.
 MinimapGeometryView GameWorld::MinimapView() const { return {CameraGlobals().Snapshot().worldBits,MapView(),campaign_ ? CameraGlobals().Snapshot().cellPixels[0] : 16,campaign_ ? CameraGlobals().Snapshot().cellPixels[1] : 11}; }
 // 현재 mapRect의 같은 장기 소유자를 연결한 뒤 표시/음향에 즉시 공급한다.

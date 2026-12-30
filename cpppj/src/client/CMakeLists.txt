@@ -442,3 +442,5 @@ target_sources(netstorm PRIVATE BridgeRecoveryDiagnostics.h BridgeRecoveryDiagno
 target_sources(netstorm PRIVATE MenuTitleColor.h MenuTitleColor.cpp)
 # 18차 「향상된 에셋 사용」의 묶음 읽기와 두 배 표시층이다. (2026-12-30 CP1594)
 target_sources(netstorm PRIVATE EnhancedAssets.h EnhancedAssets.cpp EnhancedLayer.h EnhancedLayer.cpp)
+# 21차 캠페인 "Twisted Tide"의 자료·웨이브·월드·업그레이드·문구·겉모습이다. (2026-12-30 CP1595)
+target_sources(netstorm PRIVATE KeepIslandStages.cpp KeepIslandWaves.cpp KeepIslandWorld.cpp KeepIslandUpgrades.cpp KeepIslandText.cpp KeepIslandDistortion.cpp)

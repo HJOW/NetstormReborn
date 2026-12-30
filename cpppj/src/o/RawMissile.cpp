@@ -158,7 +158,7 @@ void RawMissile::Frame(MissileFields& fields,std::shared_ptr<const bool> process
     if (reflected) exhausted=missileTypes_[asset[10]].range+margin<currentDistance; // 현재 발사 자산 위치 대신 저장 원점과 현재 표시 TYPE의 사거리를 쓴다.
     else if (corner) { const auto endCenter=hooks_.center(fields.Firing());exhausted=patch && !groupZero ? Distance(endpoint,endCenter)<currentDistance : static_cast<float>(Distance(endpoint,currentCenter))+margin<Distance(current,endCenter); }
     else {
-        const float range=missileTypes_[firing[10]].range;
+        const auto scale=state_.scale ? state_.scale(fields.Firing()) : 1.0;const float range=scale==1.0 ? missileTypes_[firing[10]].range : static_cast<float>(missileTypes_[firing[10]].range*scale);
         exhausted=patch ? range+margin<currentDistance : range+margin<Distance(current,currentCenter);
     }
     auto last=current;
@@ -197,6 +197,7 @@ void RawMissile::Frame(MissileFields& fields,std::shared_ptr<const bool> process
     else if (patch && (liveFiring || (hit && !corner))) {
         const auto& damageType=missileTypes_[liveFiring ? finishingFiring[10] : state_.RainCannonType()];float damage=static_cast<float>(static_cast<double>(damageType.damagePerSecond)*0.6F);
         if (missileTypes_[finishingFiring[10]].specialFlyerDamage && (types_[target[10]].flags2&0x120000U)) damage=missileTypes_[finishingFiring[10]].flyerDamagePerSecond;
+        if (const auto scale=liveFiring && state_.scale ? state_.scale(fields.Firing()) : 1.0;scale!=1.0) damage=static_cast<float>(damage*scale);
         // 원문의 살아 있는 비총 발사자는 dead2 표적, 반납된 발사자는 살아 있는 표적에만 가상98을 호출한다.
         const bool eligible=fields.Target().value && (liveFiring ? ((target[11]&2)!=0 && !(target[11]&1)) : !(target[11]&3));
         if (eligible) { if (!hooks_.damage) throw std::logic_error("반사 Missile 실제 가상98 피해 미연결");hooks_.damage(fields.Target(),DamageInteger(damage),asset[34],Sid{}); }

@@ -58,6 +58,10 @@ struct SquidRewardState {
     const bool* sharedFixedSpA{}; // 실제 Client의 bool fort 모드이며 독립 입력은 기존 fixedSpA를 쓴다.
     const std::uint32_t* sharedFixedSpB{}; // 실제 Client의 현재 editor DWORD이며 bool 임시값을 빌리지 않는다.
     bool FixedSpA() const { return sharedFixedSpA ? *sharedFixedSpA : fixedSpA; } // SP 가산 관문의 현재 fort 모드를 조회한다.
+    // 아래 세 장치는 원본에 없는 11.01 추가이며 비어 있으면 원래 계산 그대로다. 21차 캠페인만 연결한다. (2026-12-30 CP1595: 21차 캠페인)
+    std::function<bool(Sid)> excluded; // 참인 객체는 삭제·회수 보상과 간헐천 자원을 만들지 않는다.
+    std::function<double(Sid)> hitPointScale; // 그 유닛의 최대 HP에 곱할 배율이다.
+    std::function<std::int32_t(std::uint32_t,std::int32_t)> price; // TYPE의 원래 정수 가격을 받아 이 월드에서 쓸 가격을 돌려준다.
     bool FixedSpB() const { return sharedFixedSpB ? *sharedFixedSpB!=0 : fixedSpB; } // SP 고정/정책 setter의 현재 editor를 조회한다.
 };
 // 객체 보상 외부 동작과 저장소 조회를 연결하는 콜백 묶음이다.

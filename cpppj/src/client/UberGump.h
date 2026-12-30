@@ -28,6 +28,7 @@
 
 namespace netstorm::client {
 namespace modding { class ClientMods;class ClientModManager;class ModLanBattle; } // 실제 Client의 미션 실행기와 다음 설정/실제 LAN 전투 수명이다.
+struct KeepIslandPlan;struct KeepIslandData;struct KeepIslandTexts; // 21차 캠페인의 시작 계획·자료·화면 문구다(정의는 KeepIslandStages.h와 KeepIslandText.h).
 struct SkirmishWorldPlan; // 12차: 스커미시 시작 월드 계획이다(정의는 SkirmishSetup.h).
 class Client;
 struct RawSurfaceGumpBindings; // 실제 현재 UI 등록표와 저장소 pin을 Storage에 약하게 빌린다.
@@ -108,6 +109,7 @@ public:
     void CleanupGumpsForState(); //004662b0 실제 공통 정리와 호스트 페이지 캐시 반납이며 State 확정은 하지 않는다.
     void ApplyHudModeForState(std::uint32_t mode); //00466280의 현재 명령/원문 모드를 자식 우선·숨김 포함으로 분배하며 State/loaded는 쓰지 않는다.
     void ReplaceHudForState(); //004c77c0의 전체 네 자식 공장을 World 생성 전에 구성하며 mode/Player/loaded를 쓰지 않는다.
+    void TestKeepIsland(std::string_view words); // 검사 전용: 현재 스테이지에 검사 명령을 보내고 결과 한 줄을 표준 오류에 적는다. 이 캠페인이 아니면 오류다.
     void CleanupNativeStateWorld(std::uint32_t reason,std::shared_ptr<MetaConnectionRuntime> handoff={}); //004b2df0 전체 부모다. 명시한 같은 메타 owner만 수신 중 인계할 수 있고 다른 World/메타 콜백의 정리 금지는 유지한다.
     // 새 화면 팔레트를 월드 어댑터에도 전달하고 UI/표시를 다시 그린다.
     void PaletteChanged();
@@ -331,6 +333,14 @@ private:
     SkirmishSettings CurrentSkirmishSettings(); // 12차: 설정 객체에서 스커미시 설정을 읽는다.
     void StoreSkirmishSettings(const SkirmishSettings& settings); // 12차: 스커미시 설정을 설정 객체에 쓴다.
     std::string SkirmishOrProductBody(std::string_view target,std::string_view body); // 12차: 스커미시 화면 본문 또는 제품 전용 Tell 본문이다.
+    bool PrepareKeepIsland(std::string_view name); // 21차 캠페인: 스테이지의 대본·월드 파일과 시작 계획을 만든다. 자료나 바탕 요새를 읽지 못하면 기록만 남기고 거짓이다. (2026-12-30 CP1595: 21차 캠페인)
+    void UpdateKeepIslandStatus(); // 21차 캠페인의 웨이브 번호와 카운트다운(또는 남은 적)을 지도 위쪽 가운데에 표시한다. 안내 창이나 메뉴가 열려 있으면 지운다.
+    const KeepIslandTexts& KeepIslandPhrases(); // 현재 언어의 화면 문구 틀이다. 언어가 바뀌면 다시 읽는다.
+    std::shared_ptr<const KeepIslandData> keepIslandData_; // 한 번 읽은 여섯 스테이지의 자료다.
+    std::shared_ptr<KeepIslandPlan> keepIslandPlan_; // 이번 스테이지의 시작 계획이다. 다른 미션에서는 null이다.
+    o::ConfigInterface::FileReader keepIslandSource_; // 이번 스테이지의 대본과 월드 fort를 내주는 가상 파일 reader다.
+    std::shared_ptr<KeepIslandTexts> keepIslandTexts_;std::string keepIslandTextPath_; // 읽어 둔 문구 틀과 그 파일 경로다.
+    std::unique_ptr<TutorialObjectiveGump> keepIslandStatus_; // 웨이브 표시 줄이다.
     std::shared_ptr<SkirmishWorldPlan> skirmishWorld_; // 12차: 이번 스커미시의 월드 계획이다. 세션 서비스가 미션 시작 때 읽고 일반 미션에서는 null이다.
     o::ConfigInterface::FileReader skirmishSource_; // 12차: 생성한 스커미시 대본/fort를 읽는 가상 파일 reader다(시작할 때 채운다).
     std::string lastTellTarget_; // 5차: 마지막으로 실제 창을 만든 Tell 섹션 이름이다. 맵 목록 스크롤이 같은 대화창을 다시 열 때 쓴다.

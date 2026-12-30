@@ -45,7 +45,7 @@ void RawMinimapRaster::Chain(std::span<std::uint8_t> bitmap,std::uint16_t head,b
             const auto flags=types_[raw[10]].flags2; //004ac200의 현재 getter 결과다.
             if ((flags&6)!=0) {
                 const auto x=Coordinate(raw,14),y=Coordinate(raw,18); // 원본은 island에서도 먼저 좌표를 절삭한다.
-                if (flags&4) Pixel(bitmap,x/2,y/2,OwnerColor(raw[34],246));
+                if ((flags&4) && y>=state_.hiddenRows) Pixel(bitmap,x/2,y/2,OwnerColor(raw[34],246));
             }
         } else if (challengeMarks && (raw[10]==state_.battleIslandType || raw[10]==state_.playerIslandType)) {
             const auto x=(Coordinate(raw,14)/2)&~1,y=(Coordinate(raw,18)/2)&~1; // signed /2 뒤 각축 bit0만 지운다.
@@ -64,7 +64,7 @@ void RawMinimapRaster::DrawCell(std::span<std::uint8_t> bitmap,std::int32_t cell
     // 지면은 Y 바깥/X 안쪽으로4×4를 읽어 마지막 지면의 색이 같은 픽셀을 덮게 한다.
     for (auto y=cellY*4;y<cellY*4+4;++y) {
         // 같은 Hash0의 현재 머리만 지면으로 읽으며 next를 따라가지 않는다.
-        for (auto x=cellX*4;x<cellX*4+4;++x) if (const auto sid=hash_.Cell(0,x,y)) {
+        for (auto x=cellX*4;x<cellX*4+4;++x) if (const auto sid=hash_.Cell(0,x,y);sid && y>=state_.hiddenRows) { // 가려진 구역은 처음 칠한 검정으로 남긴다.
             const auto raw=pool_.Slot({sid}); // 실제 지면 WORD가 지시한 현재50BYTE 슬롯이다.
             if (raw[10]==state_.isleType || raw[10]==state_.noIslandType)
                 Pixel(bitmap,x/2,y/2,OwnerColor(raw[34],raw[10]==state_.isleType ? state_.neutralIsle : state_.neutralNoIsland));

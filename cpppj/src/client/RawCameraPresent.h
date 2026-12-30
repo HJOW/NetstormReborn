@@ -10,6 +10,7 @@ struct RawCameraPresentGlobals {
     const std::int32_t& width; // 005c78f0의 현재 논리 화면 폭이다.
     const std::int32_t& height; // 005c78f4의 현재 논리 화면 높이다.
     const std::int32_t& worldCells; // 00531928의 현재 signed 세계 크기이며 Renderer의 두 limit과 별개다.
+    std::int32_t hiddenTop{}; // 카메라 위쪽 끝이 더 올라가지 못하는 픽셀이다. 21차 캠페인의 가려진 구역만 쓰며 평소 0이다. (2026-12-30 CP1595)
 };
 // dirty 출력/clear와4a17e0은 이 본체 앞의 caller가 수행한다.
 struct RawCameraPresentHooks {

@@ -21,6 +21,7 @@ struct FlyerTargetHooks {
     std::function<std::array<float,2>(Sid)> offset; // 현재 부모 가상+cc의 이동 위치 보정이다.
     std::function<Sid(SquidSearchArea,std::uint32_t)> begin; // 실제 일반 finder의 정수 사각형/flags와 첫 후보다.
     std::function<Sid()> next; // 같은 커서의 실제004b1810이다.
+    std::function<double(Sid)> scale; // 비행체의 사거리 배율이다. 비어 있으면 원래 값이다. 21차 캠페인의 업그레이드가 쓴다. (2026-12-30 CP1595: 21차 캠페인)
     std::function<bool(Sid,Sid)> mayTarget; // 현재 부모의8DWORD 문맥과 후보를 실제0046af80에 전달한다.
     std::function<Sid(Sid)> watcher; // 실제004ae510의 상대 의존 Form 부모다.
     std::function<Sid(Sid)> processParent; // 실제004ae2d0의 현재 inner+8 부모다.

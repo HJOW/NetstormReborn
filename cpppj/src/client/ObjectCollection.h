@@ -15,6 +15,7 @@ public:
     // 1~3단계에서 각 SID의 본체/그림자를 별도로 판정한다. 정상 반환 때 해시는 2단계가 된다.
     // limit은 전체 count<limit의 엄격한 assert다. 실패 전 기록/선택 상태는 남을 수 있다.
     std::int32_t Collect(o::RenderWorldRect view,std::span<o::RenderCollectionEntry> output,std::int32_t limit) const;
+    void BindMargin(std::function<int(o::Sid)> margin) { margin_=std::move(margin); } // 그림이 원래 상자를 넘칠 수 있는 화소 수를 돌려주는 함수다. 비우면 원본 판정 그대로다. 21차 캠페인의 일그러진 적이 쓴다. (2026-12-30 CP1595: 21차 캠페인)
     // sprite 경계가 객체 토큰을 같은 풀의 실제 SID로 되돌릴 때 사용한다.
     o::Sid Object(std::uint32_t token) const;
 private:
@@ -32,6 +33,7 @@ private:
     std::span<const o::RiftTypeRecord> types_;
     // shapes_: 프레임의 크기·그림 데이터를 조회하는 셰이프 자료.
     std::span<const o::SquidDisplayShape> shapes_;
+    std::function<int(o::Sid)> margin_; // BindMargin으로 받은 여유다.
     // tokenBase_: 토큰 기본.
     std::uint32_t tokenBase_{};
 };

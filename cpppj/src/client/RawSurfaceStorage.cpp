@@ -432,7 +432,7 @@ o::SquidDisplay& RawSurfaceStorage::Display() {
 // 원문의 실제 공통생성자를 같은 장기물리에 한 번 구성한다. 생성의 선택효과는 기존Factory가 결정한다.
 // 현재삭제대여가있으면기존Client장치의실제Runtime pin을유지하고없으면같은장기VT분배를사용한다.
 bool RawSurfaceStorage::DestroyAsset(o::Sid sid,std::uint32_t flags) {
-    if (UsesNativeTransmissionDevices() && patchDestroyDiagnostics_ && deletionRuntime_.expired()) { const auto result=ProcessFormDispatch().Destroy(sid,flags);if (result) NoteChanged();return result; } //실제Client의PATCH삭제모드만장기본문을사용한다.독립typed장치계약은유지하고물리World잔류가아니라실제삭제대여의생존을기준으로선택한다.
+    if (UsesNativeTransmissionDevices() && patchDestroyDiagnostics_ && deletionRuntime_.expired()) { if (destroyGuard && destroyGuard(sid)) return false;const auto result=ProcessFormDispatch().Destroy(sid,flags);if (result) NoteChanged();return result; } //실제Client의PATCH삭제모드만장기본문을사용한다.독립typed장치계약은유지하고물리World잔류가아니라실제삭제대여의생존을기준으로선택한다.
     const auto destroy=resourceDevices_.destroy; //현재 장치를 호출이 끝날 때까지 보유하며 Session/World를 캡처하지 않는다.
     if (!destroy) throw std::logic_error("장기 자산의 현재 가상 삭제 장치 미연결");
     return destroy(sid,flags);

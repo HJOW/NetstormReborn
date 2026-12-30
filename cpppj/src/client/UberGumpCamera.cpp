@@ -75,7 +75,7 @@ void UberGump::ApplyCameraFrame() {
     auto& gameplay=*client_.GameplayGlobals();auto& camera=gameplay.Camera();auto& screen=client_.GetScreen();
     const auto beforePixels=camera.RendererView().pixels;const auto beforeZoom=camera.RendererView().zoom;const auto width=screen.Width(),height=screen.Height();
     RawCameraPresentHooks present;present.flip=[&screen] { screen.Flip(); };present.commit=[this] { CommitCameraNow(); };
-    PresentCameraTarget(camera.Target(),{gameplay.PatchDiagnostic(),width,height,gameplay.WorldCells()},present);
+    PresentCameraTarget(camera.Target(),{gameplay.PatchDiagnostic(),width,height,gameplay.WorldCells(),camera.HiddenTop()},present);
     if (camera.RendererView().pixels!=beforePixels || camera.RendererView().zoom!=beforeZoom) {
         if (world_) world_->CameraApplied();rebuild_=true; // 프레임 말미의 같은 원점으로 표면/입자/위치 음향을 갱신하고 다음 Compose를 예약한다.
     }

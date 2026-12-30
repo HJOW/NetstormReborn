@@ -36,7 +36,8 @@ std::span<std::uint32_t> RawSurfaceStorage::ActiveSounds() { // 현재 토큰 �
     if (!attackSoundNames_ || activeSounds_.size()!=types.size()) throw std::logic_error("장기 공격 소리의 실제 TYPE 토큰 미연결");return activeSounds_;
 }
 float RawSurfaceStorage::AttackDamageRate(o::Sid source,o::Sid target) const { // 실제4d4d40은 현재 source TYPE를 선택된 반환 지점에서 다시 읽는다.
-    if (types.at(pool.Slot(source)[10]).useAirDamage && (types.at(pool.Slot(target)[10]).flags2&0x120000U)) return types.at(pool.Slot(source)[10]).airDamagePerSecond;return types.at(pool.Slot(source)[10]).damagePerSecond;
+    const auto scaled=[&](float rate) { const auto scale=unitScale ? unitScale(source) : 1.0;return scale==1.0 ? rate : static_cast<float>(rate*scale); }; // 배율은 21차 캠페인의 업그레이드만 준다.
+    if (types.at(pool.Slot(source)[10]).useAirDamage && (types.at(pool.Slot(target)[10]).flags2&0x120000U)) return scaled(types.at(pool.Slot(source)[10]).airDamagePerSecond);return scaled(types.at(pool.Slot(source)[10]).damagePerSecond);
 }
 o::RawWindFlyer& RawSurfaceStorage::WindFlyer() { // 정기/초기화/애니메이션은 같은 풀·시각·권한·음향 장부를 사용한다.
     if (!UsesNativeTransmissionDevices()) throw std::logic_error("더스트 데빌의 장기 Native 장치 미연결");

@@ -10,6 +10,7 @@ struct MinimapRasterState {
     std::uint32_t battleIslandType{109},playerIslandType{108}; // Challenge 모드의 두 2×2 표식 TYPE이다.
     std::uint32_t challenge{},suppressColors{},frame{}; // 현재 모드/색 억제 및 억제 시 색으로 쓰는 프레임 DWORD다.
     std::uint32_t black{},neutralIsle{},neutralNoIsland{},challengeGreen{}; // 원본 검색으로 얻은 검정/두 중립 지면/Challenge 초록이다.
+    std::int32_t hiddenRows{}; // 이 칸보다 위쪽은 검게 둔다. 21차 캠페인의 가려진 구역이며 평소 0이다. (2026-12-30 CP1595: 21차 캠페인)
     std::array<std::uint32_t,8> owners{}; // 소유자1..8의 미니맵 전용 색이며 일반 Player 색 표와 다르다.
 };
 // bitmap은 RawMetadisplayDirtyState의 같은128×128 저장소를 매 호출에 빌린다.

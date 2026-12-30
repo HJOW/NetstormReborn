@@ -102,6 +102,8 @@ void RawPathRuntime::Check(std::int32_t index) const {
 // 배열 접근은 같은 raw 인덱스를 사용한다.
 RawPathPoint RawPathRuntime::Point(std::int32_t index) const { Check(index);return {std::bit_cast<float>(static_cast<std::uint32_t>(Read(0x14+index*8))),std::bit_cast<float>(static_cast<std::uint32_t>(Read(0x18+index*8)))}; }
 // 현재 시각 표의 double을 반환한다.
+// 꼭짓점마다 같은 시간을 더한다.
+void RawPathRuntime::Delay(double seconds) { for (std::int32_t index=0;index<Count();++index) Write(layout_.times+static_cast<std::size_t>(index)*8,std::bit_cast<std::uint64_t>(Time(index)+seconds),8); }
 double RawPathRuntime::Time(std::int32_t index) const { Check(index);return std::bit_cast<double>(Read(layout_.times+index*8,8)); }
 // signed 방향 번호를 반환한다.
 std::int32_t RawPathRuntime::Direction(std::int32_t index) const { Check(index);return std::bit_cast<std::int32_t>(static_cast<std::uint32_t>(Read(layout_.directions+index*4))); }

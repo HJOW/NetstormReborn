@@ -72,6 +72,7 @@ void RawObjectMenu::OpenDamageable(o::Sid sid) const {
         } else {
             const auto count=Required(hooks_.count)(sid);const auto type=Raw(sid)[10];AddSalvage(sid,type,count);
         }
+        if (hooks_.upgrade) if (const auto row=hooks_.upgrade(sid)) Required(hooks_.item)(Format("Upgrade costs %s%d~[IfortGump.3]",{std::string(row->affordable ? "" : "~r"),row->cost}),state_.tellCommand,row->target); // 워크샾의 업그레이드 행과 같은 문구이며 돈이 모자라면 값만 빨갛다.
     }
     Open(sid);
 }

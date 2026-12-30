@@ -34,6 +34,7 @@ public:
     void Hit(Sid firing,Sid target,double now) const;
     // 004d4eb0/CD004432a0: live 표적의 현재 가상 피해 처리기로 전달한다.
     void Apply(Sid firing,Sid target,std::int32_t damage) const;
+    void BindScale(std::function<double(Sid)> scale) { scale_=std::move(scale); } // 발사한 유닛의 피해 배율이다. 비우면 종류별 값 그대로다. 21차 캠페인의 업그레이드만 연결한다. (2026-12-30 CP1595: 21차 캠페인)
     // 동일 월드 연결 여부를 검사한다.
     const SidPool& Pool() const;
 private:
@@ -45,6 +46,7 @@ private:
     std::span<const RiftTypeRecord> types_;
     // hitTypes_: 현재 타입의 실제 DPS 보충 자료다.
     std::span<const GunHitType> hitTypes_;
+    std::function<double(Sid)> scale_; // BindScale로 받은 배율이다.
     // hooks_: 실제 피해/공간 통지 경계다.
     GunHitHooks hooks_;
 };

@@ -191,7 +191,7 @@ std::uint32_t ClientRendererFrame::Collect(ScreenRect clip,std::uint32_t flags) 
     if (storage_!=storage || collectorHeight_!=client_.screenHeight_) {
         objects_.reset();groups_.reset();storage_=storage;collectorHeight_=client_.screenHeight_;
         groups_=std::make_unique<TileGroupCollection>(storage_->hash,storage_->pool,TileGroupCollectionState{collectorHeight_,0,0x80000000U});
-        objects_=std::make_unique<ObjectCollection>(storage_->hash,storage_->pool,storage_->types,storage_->shapes,0);
+        objects_=std::make_unique<ObjectCollection>(storage_->hash,storage_->pool,storage_->types,storage_->shapes,0);objects_->BindMargin([this](o::Sid sid) { const auto* world=client_.menu_->world_.get();return world ? world->ObjectMargin(sid) : 0; }); // 21차 캠페인의 적은 상자보다 크게 그린다.
     }
     const auto& camera=client_.gameplayGlobals_->Camera().Snapshot();const auto& map=client_.menu_->rawButtons_->MapViewRect();
     mapClip_=ClampOriginalScreenRect(clip,map); //445290의 좌표별 제한을 UI 수집 전에 저장하고 같은 배경 호출까지 유지한다.

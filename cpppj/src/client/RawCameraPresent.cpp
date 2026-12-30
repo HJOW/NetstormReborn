@@ -20,6 +20,7 @@ void PresentCameraTarget(RawCameraTargetState& target,const RawCameraPresentGlob
     target.pixels[0]=Limit(target.pixels[0],target.limits[0]);target.pixels[1]=Limit(target.pixels[1],target.limits[1]);
     const auto maximumX=WorldLimit(globals.worldCells,16U,globals.width),maximumY=WorldLimit(globals.worldCells,11U,globals.height); // 현재 zoom의 Renderer limit과 별도로 원문 기본16/11 세계 한계를 적용한다.
     target.pixels[0]=Limit(target.pixels[0],maximumX);target.pixels[1]=Limit(target.pixels[1],maximumY);
+    if (globals.hiddenTop && target.pixels[1]<globals.hiddenTop) target.pixels[1]=globals.hiddenTop; // 21차 캠페인의 가려진 위쪽 구역이다(평소 0).
     Need(hooks.commit)();
 }
 }

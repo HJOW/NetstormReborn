@@ -44,6 +44,7 @@ o::RawCanonPlacementPipeline& ClientConstructionGlobals::PlacementPipeline() {
 // 기존게임Caller가공급하던현재전역을같은owner에서조회하고전체원문파이프라인을실행한다.
 bool ClientConstructionGlobals::MayPlace(const o::CanonPlacementQuery& query) {
     if (!players_) throw std::logic_error("장기 게임 배치의 실제 Player owner 미결합");
+    if (hidden && hidden(query)) return false; // 21차 캠페인의 가려진 위쪽 구역이다.
     auto& state=PlacementState();state.placement.localPlayer=std::bit_cast<std::int32_t>(gameplay_->player.battleOwner);state.permission.editor=gameplay_->world.editor;
     state.permission.graphReady=placementAnchor_.graphReady;state.permission.alliances=players_->Alliances();state.anchor=placementAnchor_;
     state.collision.clientMode=gameplay_->Server() ? 1U:0U;state.collision.ignoredGenus=storage_->GameAux()->ConstructionDisplaceGenus();state.geometry.patternTypes=state_.confirm.CurrentPatternTypes();

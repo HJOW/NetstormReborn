@@ -26,6 +26,8 @@ std::filesystem::path FindJapaneseFontFile(const std::vector<std::filesystem::pa
 namespace netstorm::client { // 클론이 추가한 한국어·일본어 본문을 별도 배포 namespace로 연결한다.
 // 기존 함수 이름은 유지한다. 논리 d/<공식이름>.korean/.japanese의43본문만 찾고 사용자/설치 정확파일을 우선한다.
 std::optional<std::filesystem::path> FindBuiltinKoreanFile(const o::BaseFileSystem& files,const std::vector<std::filesystem::path>& roots,std::string_view name);
+// 21차 캠페인의 자료(d/KeepIsland*.<여섯 언어>, d/keepIslandStages.json)를 찾는다. 배포판은 게임 데이터의 d에 들어 있어 빈 값이고, 개발 실행은 저장소의 assets/keep-your-island를 읽는다. (2026-12-30 CP1595)
+std::optional<std::filesystem::path> FindKeepIslandFile(const o::BaseFileSystem& files,const std::vector<std::filesystem::path>& roots,std::string_view name);
 // 원문영어/사용자경로는같은VFS를읽고명시한국어·일본어본문만BOM그대로반환한다. Config가이후기존해독을소유한다.
 std::optional<std::vector<std::uint8_t>> ReadLocalizedGameFile(const o::BaseFileSystem& files,const std::vector<std::filesystem::path>& roots,std::string_view name);
 // 기존FileFinder순서를유지하면서요청언어의공식번들을추가하고같은stem의영어대체중복을제거한다.

@@ -141,7 +141,7 @@ void RawFlyerFrame::BaseFrame(FlyerProcessFields& fields) const {
     fields.bytes[kDirty]|=0x40;Time(fields,kLast,globals_.now);if (!globals_.server) return;
     if (Target(fields).value) {
         const auto current=fields.Parent();if (!Need(hooks_.checkForms)(current)) Need(hooks_.assertion)(0x4f3);
-        const auto range=details_.at(pool_.Slot(current)[10]).range;const auto target=Target(fields);bool keep=Need(hooks_.mayTarget)(fields.Parent(),Target(fields));
+        const auto base=details_.at(pool_.Slot(current)[10]).range;const auto scale=hooks_.scale ? hooks_.scale(current) : 1.0;const auto range=scale==1.0 ? base : static_cast<float>(base*scale);const auto target=Target(fields);bool keep=Need(hooks_.mayTarget)(fields.Parent(),Target(fields));
         if (keep) { const auto count=Need(hooks_.closerCount)(Target(fields),fields.Parent());keep=count<Need(hooks_.capacity)(Target(fields)); }
         if (keep || Target(fields)==fields.Home()) {
             const auto center=Center(target);const auto source=pool_.Slot(current);const std::array<float,2> delta{static_cast<float>(static_cast<double>(center[0])-std::bit_cast<std::int32_t>(Read(source,42))),static_cast<float>(static_cast<double>(center[1])-std::bit_cast<std::int32_t>(Read(source,46)))};

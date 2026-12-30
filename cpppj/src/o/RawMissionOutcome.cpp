@@ -45,11 +45,11 @@ bool RawMissionOutcome::PriestCaptured(std::uint32_t player) const {
     return (PlayerFlags(player)&kActive) && priests_.OwnerState()[player]==1;
 }
 // bool 조건 외의 원본 DWORD 잠금값은 비제로 전체를 처리 완료로 본다. false 조건은 잠금을 지우지 않는다.
-bool RawMissionOutcome::Event(std::uint32_t& latch,bool condition,std::string_view name) const {
+bool RawMissionOutcome::Event(std::uint32_t& latch,bool condition,std::string_view name,bool pause) const {
     if (!condition || latch) return false;
     const std::string section=(Demo() ? "Demo" : "")+std::string(name);
     if (TellBlocked()) return false;
-    if (hooks_.section(section)) { hooks_.closeTransientGumps();hooks_.onSection(); }
+    if (hooks_.section(section)) { hooks_.closeTransientGumps();if (pause) hooks_.onSection(); }
     latch=1;return true;
 }
 // 원본 DWORD 번호를 먼저 줄이지 않아 손상된 높은 번호가 다른 슬롯을 참조하지 않는다.
