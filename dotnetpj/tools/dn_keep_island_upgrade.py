@@ -4,7 +4,7 @@
 사용: python -X utf8 dotnetpj/tools/dn_keep_island_upgrade.py <새 결과 폴더> [korean|english]. 실행 파일은 EXP_DN_EXE로 고른다.
   1번 스테이지에 아처·캐논·새집·제네레이터·Arc Spire를 검사 명령으로 놓고, 오른쪽 클릭 메뉴에서 레벨 3까지, 그다음은 명령으로 레벨 10까지 올리며 값·시간·HP·사거리·공급 반경과
   메뉴 행을 본다. 첫 적이 보이는 곳까지 나온 뒤 사거리를 잰다. 화면은 before/menu/run/after 이름으로 남는다. 사용자 폴더는 결과 폴더로 격리한다.
-  2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했고 2026-12-30 DN 2.511(DN-KYIS-12)에서 10레벨·복리 정책으로 바꿨다.
+  2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했고 2026-12-30 DN 2.511(DN-KYIS-12)에서 10레벨·복리 정책으로 바꿨다. 같은 날 DN 2.514(DN-KYIS-15)에서 시작 자금, Arc Spire의 피해, 회수 금액을 더했다.
 """
 import json, re, sys
 from pathlib import Path
@@ -42,15 +42,43 @@ def menu(game, sid, words):
 def close(game): game.act(('key', 'escape'), wait=4); game.click(500, 90, wait=4)
 
 
+# 두 아크 스파이어 사이에 선 적이 첫 방전에 잃는 HP를 잰다. 6초(240프레임) 안에 없으면 0이다.
+def zap(game, enemy):
+    read = lambda: (test(game, f'hp {enemy}'), int(lines(game, 'keep-hp')[-1][1]))[1]; start = read()
+    # 방전 간격보다 짧게 끊어 읽어 한 번의 피해만 잡는다.
+    for _ in range(120):
+        now = read()
+        if now < start: return start - now
+    return 0
+
+
+def arc(game):
+    """이어진 두 기의 레벨이 다르면 낮은 쪽으로 피해를 주고, 회수 금액에는 끝난 업그레이드 값만 드는지 본다. 2026-12-30 DN 2.514(DN-KYIS-15)"""
+    problems, units = [], []
+    # 가로로 이은 두 기와 그 사이의 적(소유자 2)을 놓는다.
+    for name, x, owner in (('thunderFence', 100, 1), ('thunderFence', 112, 1), ('bulf', 106, 2)): test(game, f'place {name} {x} 200 {owner}'); units.append(int(lines(game, 'keep-place')[-1][1]))
+    left, right, enemy = units; test(game, f'money {left} 20000'); first = probe(game, left); hits = [zap(game, enemy)]; refunds = [int(first['refund'])]
+    # 왼쪽만 올렸을 때와 둘 다 올렸을 때를 견준다. 진행 중에는 새 비용이 회수 금액에 들지 않는다.
+    for sid in (left, right):
+        game.act(('script-command', f'Tell,Patch1101.KeepIslandUpgrade({sid})'), wait=20); middle = int(probe(game, sid)['refund'])
+        if middle != refunds[0]: problems.append(f'진행 중 회수 금액 {middle}')
+        game.wait(160); hits.append(zap(game, enemy)); refunds.append(int(probe(game, sid)['refund']))
+    print('Arc Spire 피해', hits, '회수', refunds, '시작', first, flush=True)
+    if hits != [45, 45, 47]: problems.append(f'Arc Spire 피해 {hits}')
+    if refunds != [200, 400, 400]: problems.append(f'Arc Spire 회수 {refunds}')
+    test(game, f'hurt {enemy} 1'); return problems
+
+
 # KeepIsland1에서 유닛 업그레이드의 메뉴·가격·능력치 변화를 검사하고 문제를 돌려준다.
 def main(out, language):
     problems = []; check = lambda good, text: good or problems.append(text); words = WORDS[language]
     with Game('dn', out, mission='KeepIsland1', lang=language, extra=('--fixed-frame-ms', str(FRAME))) as game:
-        game.wait(200); answer(game, 60); units = {}
+        game.wait(200); answer(game, 60); units = {}; test(game, 'look'); state = lines(game, 'keep-island')[-1]; print('시작', state, flush=True); check('sp=2000' in state, f'보통 난이도의 시작 자금 {state}')
+        problems += arc(game)  # 다른 포탑이 같은 적을 쏘지 않도록 먼저 잰다.
         # 시험 유닛을 하나씩 배치하고 생성된 객체 번호를 기억한다.
         for name, x, y in UNITS: test(game, f'place {name} {x} {y}'); units[name] = int(lines(game, 'keep-place')[-1][1])
         game.wait(40); game.shot('placed')
-        check(menu(game, units['thunderFence'], words) is None, 'Arc Spire에 업그레이드 행이 있음'); game.shot('menu-thunderFence'); close(game)
+        check(menu(game, units['thunderFence'], words) is not None, 'Arc Spire에 업그레이드 행이 없음'); game.shot('menu-thunderFence'); close(game)
         # 앞의 네 유닛에 자금을 주고 업그레이드를 차례로 시험한다.
         for name in list(units)[:4]:
             sid = units[name]; test(game, f'money {sid} 100000'); start = probe(game, sid); game.shot(f'before-{name}')
@@ -68,6 +96,7 @@ def main(out, language):
             # 4레벨부터는 메뉴와 같은 명령으로 최고 레벨까지 올린다.
             for level in range(4, 11): game.act(('script-command', f'Tell,Patch1101.KeepIslandUpgrade({sid})'), wait=170)
             now = probe(game, sid); check((now['level'], now['reason']) == ('10', 'Max') and now['hp'] == now['max'] and abs(int(now['max']) - int(start['max']) * 1.2 ** 9) <= 1, f'{name} 최고 레벨 {now}')
+            spent = int(start['cost']) + sum(int(int(start['cost']) * 1.2 ** step + .5) for step in range(9)); check(int(now['refund']) == spent // 4, f"{name} 회수 {now['refund']} (들어간 돈 {spent})")
             if name.endswith('Battery'): check(abs(float(now['supply']) / float(start['supply']) - 1.2) < .02, f"{name} 최고 레벨 공급 {now['supply']}")
             row = menu(game, sid, words); game.shot(f'max-{name}'); check(row is None, f'{name} 최대 레벨에 행이 있음 {row}'); close(game); game.shot(f'after-{name}'); print(name, start, probe(game, sid), flush=True)
         # 첫 적이 가려진 구역을 벗어나면 같은 종류의 업그레이드하지 않은 유닛과 사거리를 견준다.

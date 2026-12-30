@@ -100,6 +100,8 @@ public sealed partial class HostSession
         });
         RawSurfaceStorage storage = _surfaceStorage!;
         RewardState.HitPointScale = storage.RewardState().HitPointScale = UnitScale; guns.Scale = UnitRange; _worldMissileState.Scale = UnitRange; _worldMissileState.DamageScale = UnitScale; storage.UnitScale = UnitScale;
+        // 회수 금액에는 업그레이드에 들어간 돈을 넣고, 아크 스파이어의 전류는 이어진 둘 중 낮은 레벨을 쓴다. 2026-12-30 DN 2.514(DN-KYIS-15)
+        RewardState.Invested = storage.RewardState().Invested = sid => _keepIslandUpgrades?.Invested(sid) ?? 0; storage.ArcLink = (parent, other) => _keepIslandUpgrades?.ArcLink(parent, other);
         if (_worldGunHit is { } hit) hit.Scale = UnitScale;
         if (_worldProjectileGeometry is { } geometry) geometry.Scale = UnitRange;
         EnergyState.Reach = sid => _keepIslandUpgrades?.Reach(sid) ?? 1; // 진행 중인 제네레이터는 공급하지 않는다.
@@ -112,11 +114,12 @@ public sealed partial class HostSession
     /// <param name="name">유닛 이름이다.</param>
     /// <param name="x">오른쪽 아래의 가로 칸이다.</param>
     /// <param name="y">오른쪽 아래의 세로 칸이다.</param>
+    /// <param name="owner">소유자다. 2를 주면 아크 스파이어의 피해를 잴 적이 된다. 2026-12-30 DN 2.514(DN-KYIS-15)에서 추가했다.</param>
     /// <returns>놓은 유닛의 SID다.</returns>
-    public int TestPlaceKeepIsland(string name, float x, float y)
+    public int TestPlaceKeepIsland(string name, float x, float y, uint owner = KeepIslandWorld.Player)
     {
         int sid = FixedPacketNeed(_fortFactory).Create(checked((uint)FindTypeByName(FixedPacketNeed(_terrainPopTypes), name)), 0);
-        SetWorldObjectOwner(sid, KeepIslandWorld.Player); PopWorldObject(sid, x, y, 0); FixedPacketNeed(_surfaceStorage).Reward().AddSp(KeepIslandWorld.Player, 5000); return sid;
+        SetWorldObjectOwner(sid, owner); PopWorldObject(sid, x, y, 0); FixedPacketNeed(_surfaceStorage).Reward().AddSp(KeepIslandWorld.Player, 5000); return sid;
     }
 
     /// <summary>업그레이드가 끝났을 때 파일 이름으로 소리를 내는 장치다. 창이 있는 제품만 연결하고, 없으면 소리만 나지 않는다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
@@ -156,11 +159,11 @@ public sealed partial class HostSession
         if (_keepIsland is null) return;
         _keepIsland.Close(); _keepIsland = null; _keepIslandUpgrades?.Close(); _keepIslandUpgrades = null; _keepIslandCompleted = null; _keepIslandSoundAt = null;
         // 배율 장치를 모두 떼어 다음 미션이 원래 값을 읽게 한다.
-        RewardState.HitPointScale = null; EnergyState.Reach = null; _worldMissileState.Scale = null; _worldMissileState.DamageScale = null;
+        RewardState.HitPointScale = null; RewardState.Invested = null; EnergyState.Reach = null; _worldMissileState.Scale = null; _worldMissileState.DamageScale = null;
         if (_worldGunHit is { } hit) hit.Scale = null;
         if (_worldProjectileGeometry is { } geometry) geometry.Scale = null;
         if (_aiGunBlockerRanges is { } ranges) (ranges.ArcherRange, ranges.CannonRange) = _keepIslandRanges;
-        RewardState.Excluded = null; if (_surfaceStorage is { } storage) { storage.RewardState().Excluded = null; storage.RewardState().HitPointScale = null; storage.UnitScale = null; storage.DamageablePost().Hardened = null; }
+        RewardState.Excluded = null; if (_surfaceStorage is { } storage) { storage.RewardState().Excluded = null; storage.RewardState().HitPointScale = null; storage.RewardState().Invested = null; storage.ArcLink = null; storage.UnitScale = null; storage.DamageablePost().Hardened = null; }
         if (_worldGunTargetState is { } guns) { guns.Excluded = null; guns.Scale = null; }
         Gameplay.Camera.SetHiddenRows(0);
     }

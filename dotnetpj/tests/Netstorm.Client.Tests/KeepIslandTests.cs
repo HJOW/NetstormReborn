@@ -33,7 +33,7 @@ public sealed class KeepIslandTests
         Assert.Equal([1, 1, 1, 2, 1, 4], Data.Stages.Select(stage => stage.Paths.Count));
         Assert.Equal([285, 747, 1728, 1290, 501, 2322], Data.Stages.Select(stage => stage.Waves.Sum(wave => wave.Sum(group => group.Count))));
         Assert.Equal([88, 47, 26, 33, 70, 26], Data.Stages.Select(stage => stage.HiddenRows));
-        Assert.Equal((1000, 180.0, 30.0, 25), (Data.Rules.StartMoney, Data.Rules.FirstCountdown, Data.Rules.NextCountdown, Data.Rules.KillRewardPercent));
+        Assert.Equal([3000, 2500, 2000, 1500, 1000], Data.Rules.DifficultyMoney); Assert.Equal((180.0, 30.0, 25), (Data.Rules.FirstCountdown, Data.Rules.NextCountdown, Data.Rules.KillRewardPercent));
         Assert.Equal(["rainFence", "rainWalker", "sunAviary", "sunBlocker", "windBlocker", "thunderBlocker", "rainBlocker", "sunFence"], Data.Rules.Forbidden); // 앞의 둘이 AGENTS.md의 금지 유닛이고 나머지는 계약 문서가 더한 것이다.
         // 모든 묶음이 자료에 있는 유닛·단계·갈래를 가리킨다.
         Assert.All(Data.Stages, stage => Assert.All(stage.Waves.SelectMany(wave => wave), group =>
@@ -41,7 +41,7 @@ public sealed class KeepIslandTests
             Assert.True(Data.Units.ContainsKey(group.Unit)); Assert.InRange(group.Tier, 0, Data.Tiers.Count - 1); Assert.InRange(group.Path, 0, stage.Paths.Count - 1);
         }));
         Assert.Equal([KeyValuePair.Create("sunFactory", 3)], Data.Rules.WorkshopLevels); // 썬 워크샾만 레벨 III으로 시작한다(CM-KYIS-08).
-        Assert.Equal([1, 1.06, 1.54, 2.14, 3.34], new[] { 0, 1, 9, 19, 39 }.Select(Data.Rules.WaveHp)); // 웨이브마다 HP를 6%씩 더한다(CM-KYIS-10).
+        Assert.Equal([1, 1.06, 1.24, 1.32, 1.64, 2.44, 3.24, 4.04], new[] { 0, 1, 4, 5, 9, 19, 29, 39 }.Select(Data.Rules.WaveHp)); // 다섯째까지 6%씩, 그 뒤로 8%씩 더한다(CM-KYIS-10·16).
         Assert.True(KeepIslandStages.IsMission("keepisland6")); Assert.False(KeepIslandStages.IsMission("KeepIsland7")); Assert.False(KeepIslandStages.IsMission(null));
         Assert.Same(Data.Stages[2], Data.Find("KEEPISLAND3"));
     }
@@ -118,10 +118,15 @@ public sealed class KeepIslandTests
         int position = 2; for (int section = 0; section < 6; section++) position += world[position] | world[position + 1] << 8;
         Assert.Equal([(byte)(stage.Island.Pattern | stage.Island.Rotation << 6), 1, (byte)(stage.Island.Row - 1 << 4 | stage.Island.Column - 1), (byte)stage.Island.Seed, 0, 0], world.AsSpan(position + 2, 6).ToArray());
         byte[] script = File.ReadAllBytes(Path.Combine(Assets, "korean", "KeepIsland1.korean"));
-        var read = Data.FileSource(stage, types, world, @"D\KeepIsland1.fort", path => path.EndsWith("korean", StringComparison.Ordinal) ? script : null);
+        AiDifficultyLevel level = AiDifficultyLevel.Normal; var read = Data.FileSource(stage, types, world, @"D\KeepIsland1.fort", path => path.EndsWith("korean", StringComparison.Ordinal) ? script : null, () => level);
         Assert.Same(world, read("d/keepisland1.fort")); Assert.Null(read("d/none.english"));
         string text = Encoding.UTF8.GetString(read(@"d\KeepIsland1.korean")!);
-        Assert.StartsWith("\ufeff[Header]\n", text); Assert.Contains("myStartMoney=1000", text); Assert.Contains("deny;" + string.Join(';', Data.Rules.Forbidden), text); Assert.Contains("[Succeeded]", text);
+        Assert.StartsWith("\ufeff[Header]\n", text); Assert.Contains("myStartMoney=2000\n", text); Assert.Contains("deny;" + string.Join(';', Data.Rules.Forbidden), text); Assert.Contains("[Succeeded]", text);
+        // 다시 읽을 때마다 그때의 난이도에 맞는 시작 자금이 들어간다.
+        foreach ((AiDifficultyLevel next, int money) in new[] { (AiDifficultyLevel.VeryEasy, 3000), (AiDifficultyLevel.Easy, 2500), (AiDifficultyLevel.Hard, 1500), (AiDifficultyLevel.VeryHard, 1000) })
+        {
+            level = next; Assert.Contains($"myStartMoney={money}\n", Encoding.UTF8.GetString(read(@"d\KeepIsland1.korean")!));
+        }
         Assert.Equal([0.6, 0.8, 1.0, 1.25, 1.5], new[] { AiDifficultyLevel.VeryEasy, AiDifficultyLevel.Easy, AiDifficultyLevel.Normal, AiDifficultyLevel.Hard, AiDifficultyLevel.VeryHard }.Select(Data.DifficultyHp));
     }
 

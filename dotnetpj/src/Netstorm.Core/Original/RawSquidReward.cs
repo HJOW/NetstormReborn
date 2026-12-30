@@ -48,6 +48,9 @@ public sealed class SquidRewardState
     /// <summary>유닛별 최대 HP 배율이다. 평소 null이며 그때는 종류별 값 그대로다. 21차 캠페인의 업그레이드만 연결한다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</summary>
     public Func<int, double>? HitPointScale { get; set; }
 
+    /// <summary>건설 뒤에 그 유닛에 더 들어간 돈이다. 회수 금액은 건설 가격에 이 값을 더한 돈의 25%다. 평소 null이며 21차 캠페인의 업그레이드만 연결한다. 2026-12-30 DN 2.514(DN-KYIS-15)에서 추가했다.</summary>
+    public Func<int, int>? Invested { get; set; }
+
     /// <summary>SP 를 고정값으로 만드는 첫 전역(원본 DAT_00594fb8).</summary>
     public bool FixedSpA { get; set; }
 
@@ -507,7 +510,8 @@ public sealed class RawSquidReward
     /// </summary>
     /// <param name="type">타입 번호.</param>
     /// <param name="count">현재 개수.</param>
-    private float SalvageCost(uint type, int count)
+    /// <param name="extra">건설 뒤에 더 들어간 돈이다. 원래 규칙에서는 0이다.</param>
+    private float SalvageCost(uint type, int count, int extra)
     {
         if (type >= _types.Length)
         {
@@ -528,6 +532,7 @@ public sealed class RawSquidReward
                 throw new ArgumentOutOfRangeException(nameof(count), sum, "보상 비용 곡선 누적 범위 오류");
             }
         }
+        sum += extra;
         // 누적값에 배율을 곱한 뒤 결과만 float 로 절삭한다
         return (float)(type != _state.ReadNuggetType() ? sum * SalvageScale : sum);
     }
@@ -544,7 +549,7 @@ public sealed class RawSquidReward
         {
             return 0;
         }
-        float cost = SalvageCost(type, count);
+        float cost = SalvageCost(type, count, _state.Invested?.Invoke(sid) ?? 0);
         if (!HasHitPoints(sid))
         {
             return Ftol((double)cost);
@@ -698,7 +703,9 @@ public sealed class RawSquidReward
         {
             AddSp(recipient, (float)plan.Refund);
         }
-        _state.WriteGeyserPool(Wrap((long)_state.ReadGeyserPool() + plan.Cost - plan.Refund));
+        // 업그레이드한 유닛의 환불액은 건설 가격보다 클 수 있으므로 들어간 돈 전체에서 뺀다. 2026-12-30 DN 2.514(DN-KYIS-15)
+        int invested = salvage ? _state.Invested?.Invoke(sid) ?? 0 : 0;
+        _state.WriteGeyserPool(Wrap((long)_state.ReadGeyserPool() + plan.Cost + invested - plan.Refund));
         return plan;
     }
 }

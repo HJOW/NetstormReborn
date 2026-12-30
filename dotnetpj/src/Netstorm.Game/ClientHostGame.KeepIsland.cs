@@ -12,7 +12,7 @@ namespace Netstorm.Client.Host;
 /// <remarks>본보기는 webpj의 netstorm.js(_startKeepIsland·_updateKeepIslandStatus)다. 2026-12-29 DN 2.495(DN-KYIS-01~04)에서 추가했다.</remarks>
 public sealed partial class ClientHostGame
 {
-    /// <summary>마지막으로 시작한 스테이지의 계획이다. 다시 시작할 때도 같은 계획을 쓴다.</summary>
+    /// <summary>마지막으로 시작한 스테이지의 계획이다. 다시 시작할 때도 같은 계획을 쓰되 난이도는 그때의 값으로 바꾼다.</summary>
     private KeepIslandPlan? _keepIslandPlan;
     /// <summary>한 번 읽은 여섯 스테이지의 자료다.</summary>
     private KeepIslandStages? _keepIslandStages;
@@ -53,9 +53,9 @@ public sealed partial class ClientHostGame
         KeepIslandStages data = _keepIslandStages;
         if (data.Find(name) is not { } stage) { ErrorLog.Note("Twisted Tide: 자료에 없는 스테이지 " + name); return; }
         if (startup.Files.TryReadAllBytes(config.PathSpec("fortSpec", KeepIslandStages.BaseFort)) is not { } fort) { ErrorLog.Note("Twisted Tide: 바탕 요새 없음 " + KeepIslandStages.BaseFort); return; }
-        // 난이도는 적의 체력에만 쓰며 시작할 때 정한다.
+        // 난이도는 적의 체력과 시작 자금에 쓴다. 처음 시작할 때와 다시 시작할 때마다 그때의 값을 읽는다.
         _keepIslandPlan = new(data, stage, data.DifficultyHp(DifficultyRules.CurrentDifficulty(config)));
-        var source = data.FileSource(stage, AssetTables.TypeTable, KeepIslandStages.WorldFort(fort, stage), config.PathSpec("fortSpec", stage.Id), path => startup.Files.TryReadAllBytes(path));
+        var source = data.FileSource(stage, AssetTables.TypeTable, KeepIslandStages.WorldFort(fort, stage), config.PathSpec("fortSpec", stage.Id), path => startup.Files.TryReadAllBytes(path), () => DifficultyRules.CurrentDifficulty(config));
         _menuInput?.ShowTell("Blank");
         owner.Begin(stage.Id, demo: 0, mode: 0, source: source);
         _menuDirty = true;
@@ -70,6 +70,8 @@ public sealed partial class ClientHostGame
         _surfaceGlobals.Construction.Hidden = query => _missionSession?.KeepIsland?.HidesPlacement(query) == true;
         _minimapGlobals.Colors.HiddenRows = 0;
         if (KeepIslandPlanFor(script) is not { } plan) return;
+        // 다시 시작하면 이 자리로 바로 온다. 전에는 처음 시작할 때의 난이도가 남았다. 2026-12-30 DN 2.514(DN-KYIS-15)
+        if (_startup is { } startup) _keepIslandPlan = plan = plan with { HitPoints = plan.Data.DifficultyHp(DifficultyRules.CurrentDifficulty(startup.Configuration)) };
         _minimapGlobals.Colors.HiddenRows = plan.Stage.HiddenRows;
         session.BuildKeepIslandWorld(plan);
         KeepIslandWorld island = session.KeepIsland ?? throw new InvalidOperationException("Twisted Tide 배치 실패");
@@ -148,17 +150,18 @@ public sealed partial class ClientHostGame
 
     /// <summary>검사 전용: 건설 과정 없이 유닛을 놓고 업그레이드한 값을 읽는다. 업그레이드 자체는 제품의 메뉴나 Tell로만 시작한다.</summary>
     /// <param name="session">현재 21차 캠페인의 세션이다.</param>
-    /// <param name="words">"place 이름 x y"는 플레이어의 유닛을 놓고 SP 5,000을 준다. "hurt SID HP"는 현재 HP를, "money SID SP"는 플레이어의 SP를 바꾼다. "probe SID"는 레벨·HP·피해·사거리·공급 반경을 표준 오류에 적는다.</param>
+    /// <param name="words">"place 이름 x y [소유자]"는 유닛(기본은 플레이어 것)을 놓고 SP 5,000을 준다. "hp SID"는 현재 HP만 적는다. "hurt SID HP"는 현재 HP를, "money SID SP"는 플레이어의 SP를 바꾼다. "probe SID"는 레벨·HP·피해·사거리·공급 반경을 표준 오류에 적는다.</param>
     /// <remarks>사거리와 공급 반경은 제품이 쓰는 같은 본문에 0.1칸씩 멀어지는 자리를 물어 잰다. 2026-12-29 DN 2.505(DN-KYIS-08)에서 추가했다.</remarks>
     private void TestKeepIslandUpgrade(HostSession session, string[] words)
     {
         RawSidPool pool = session.Pool; var culture = System.Globalization.CultureInfo.InvariantCulture; int sid;
         if (words[0] == "place")
         {
-            sid = session.TestPlaceKeepIsland(words[1], float.Parse(words[2], culture), float.Parse(words[3], culture));
+            sid = session.TestPlaceKeepIsland(words[1], float.Parse(words[2], culture), float.Parse(words[3], culture), words.Length > 4 ? uint.Parse(words[4], culture) : KeepIslandWorld.Player);
             Console.Error.WriteLine($"keep-place\t{words[1]}\t{sid}"); return;
         }
         sid = int.Parse(words[1], culture);
+        if (words[0] == "hp") { Console.Error.WriteLine($"keep-hp\t{sid}\t{BinaryPrimitives.ReadInt32LittleEndian(pool.Slot(sid)[26..])}"); return; }
         if (words[0] == "hurt") { RawSquidHitPoints.Set(pool, sid, int.Parse(words[2], culture)); return; }
         if (words[0] == "money") { session.Reward.AddSp(1, int.Parse(words[2], culture) - BitConverter.UInt32BitsToSingle(session.Sp.Get(1))); return; }
         KeepIslandUpgrades upgrades = session.KeepIslandUpgrades!; byte[] raw = pool.Slot(sid).ToArray(); KeepIslandUpgradeState? state = upgrades.State(sid);
@@ -178,7 +181,7 @@ public sealed partial class ClientHostGame
                 if (session.WorldGunTarget.FindTarget(x2, y2, raw[10], 6, 1) != 0) plain = step / 13 * 0.1;
             }
         }
-        Console.Error.WriteLine(string.Create(culture, $"keep-probe\t{sid}\tlevel={upgrades.Level(sid)}\treason={state?.Reason}\tcost={state?.Cost}\thp={BinaryPrimitives.ReadInt32LittleEndian(raw.AsSpan(26))}\tmax={session.Reward.MaxHitPoints(sid)}\textra={raw[40]:x2}\tframe={raw[36]}\tscale={upgrades.Scale(sid):0.0}\trange={range:0.0}\tplain={plain:0.0}\tbase={session.WorldGunTargetTypes[raw[10]].Range}\tsupply={supply:0.0}\tsp={BitConverter.UInt32BitsToSingle(session.Sp.Get(1))}\tenemy={enemy}:{(enemy == 0 ? 0 : BinaryPrimitives.ReadInt32LittleEndian(pool.Slot(enemy)[26..]))}"));
+        Console.Error.WriteLine(string.Create(culture, $"keep-probe\t{sid}\tlevel={upgrades.Level(sid)}\treason={state?.Reason}\tcost={state?.Cost}\thp={BinaryPrimitives.ReadInt32LittleEndian(raw.AsSpan(26))}\tmax={session.Reward.MaxHitPoints(sid)}\textra={raw[40]:x2}\tframe={raw[36]}\tscale={upgrades.Scale(sid):0.0}\trange={range:0.0}\tplain={plain:0.0}\tbase={session.WorldGunTargetTypes[raw[10]].Range}\tsupply={supply:0.0}\trefund={session.Reward.Plan(sid, 1, true).Refund}\tsp={BitConverter.UInt32BitsToSingle(session.Sp.Get(1))}\tenemy={enemy}:{(enemy == 0 ? 0 : BinaryPrimitives.ReadInt32LittleEndian(pool.Slot(enemy)[26..]))}"));
     }
 
     /// <summary>Game 메뉴의 "다음 웨이브 바로 시작" 행이다. 이 캠페인이 아니면 null이다. 카운트다운 때만 고를 수 있다.</summary>

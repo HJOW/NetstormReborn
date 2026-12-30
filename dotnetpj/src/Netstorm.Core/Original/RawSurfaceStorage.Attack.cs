@@ -65,6 +65,8 @@ public sealed partial class RawSurfaceStorage
             if (Pool.Slot(sid)[RawSidPool.TypeOffset] == type) return new Sid(unchecked((ushort)sid));
         return new Sid(0);
     }
+    /// <summary>이어진 두 아크 스파이어(부모, 이웃 SID)의 배율이다. 21차 캠페인만 연결하고 떠날 때 null로 되돌린다. 2026-12-30 DN 2.514(DN-KYIS-15)에서 추가했다.</summary>
+    public Func<int, int, ArcSpireLink?>? ArcLink { get; set; }
     /// <summary>현재 TYPE94와 고정 81동맹·지면·빔·피해를 같게 빌리는 아크 스파이어 본체를 조회한다.</summary>
     /// <remarks>2026-12-17 2.222에서 DN-ARC0-3 선행 이식으로 추가했다. 근거는 cpppj RawSurfaceAttack.cpp ArcSpire 조립과 RawSurfaceStorage.cpp 기본 정기 분배다.</remarks>
     public RawArcSpire ArcSpire()
@@ -78,7 +80,7 @@ public sealed partial class RawSurfaceStorage
             {
                 Range = parent => Types[Pool.Slot(parent.Value)[10]].Range,
                 DamageRate = parent => Types[Pool.Slot(parent.Value)[10]].DamagePerSecond,
-                Find = FindTypeAtForArcSpire,
+                Find = FindTypeAtForArcSpire, Link = (parent, other) => ArcLink?.Invoke(parent.Value, other.Value),
                 Iterate = (area, consume) =>
                 {
                     var finder = new RawSquidFinder(Pool, Hash, Types);

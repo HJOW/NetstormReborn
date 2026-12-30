@@ -100,8 +100,8 @@ public sealed class KeepIslandUpgrades
     private readonly KeepIslandUpgradeRules _rules;
     /// <summary>실제 세션의 장치다.</summary>
     private readonly KeepIslandUpgradeHooks _hooks;
-    /// <summary>업그레이드할 수 없는 TYPE이다.</summary>
-    private readonly HashSet<uint> _excluded;
+    /// <summary>공격력을 복리가 아니라 더해서 올리는 TYPE과 그 비율(%)이다. 2026-12-30 DN 2.514(DN-KYIS-15)에서 제외 목록 대신 넣었다.</summary>
+    private readonly Dictionary<uint, int> _linear;
     /// <summary>SID로 찾는 2 이상의 레벨이다.</summary>
     private readonly Dictionary<int, int> _levels = [];
     /// <summary>SID로 찾는 진행 중인 업그레이드다.</summary>
@@ -114,7 +114,7 @@ public sealed class KeepIslandUpgrades
     public KeepIslandUpgrades(KeepIslandUpgradeRules rules, Func<string, uint> type, KeepIslandUpgradeHooks hooks)
     {
         ArgumentNullException.ThrowIfNull(rules); ArgumentNullException.ThrowIfNull(type); ArgumentNullException.ThrowIfNull(hooks);
-        _rules = rules; _hooks = hooks; _excluded = [.. rules.Excluded.Select(type)];
+        _rules = rules; _hooks = hooks; _linear = rules.LinearDamage.ToDictionary(item => type(item.Key), item => item.Value);
     }
 
     /// <summary>가장 높은 레벨의 사거리 배율이다. 유닛을 찾는 반경을 미리 넓힐 때 쓴다.</summary>
@@ -138,6 +138,39 @@ public sealed class KeepIslandUpgrades
     /// <param name="maxLevel">더 커지지 않는 레벨이다.</param>
     /// <remarks>2026-12-30 DN 2.511(DN-KYIS-12)에서 HP·공격력의 배율과 나눴다.</remarks>
     public static double RangeScale(int level, int percent, int maxLevel) => (100 + (Math.Min(level, maxLevel) - 1) * percent) / 100.0;
+    /// <summary>원래 값의 정해진 비율을 레벨마다 더하는 배율이다. 복리가 아니다(5%면 1, 1.05 … 10레벨 1.45). 아크 스파이어의 공격력에 쓴다.</summary>
+    /// <param name="level">1부터 센 레벨이다.</param>
+    /// <param name="percent">레벨마다 더하는 비율(%)이다.</param>
+    /// <remarks>2026-12-30 DN 2.514(DN-KYIS-15)에서 추가했다.</remarks>
+    public static double LinearScale(int level, int percent) => (100 + (level - 1) * percent) / 100.0;
+
+    /// <summary>이어진 두 아크 스파이어에 쓸 배율이다. 연결 거리와 공격력 모두 둘 중 낮은 레벨을 따르므로, 한 기가 가로와 세로로 이어지면 방향마다 다를 수 있다.</summary>
+    /// <param name="parent">전류를 내는 스파이어다.</param>
+    /// <param name="other">이어지는 스파이어다. 부모를 넣으면 부모가 닿을 수 있는 가장 먼 배율이다.</param>
+    /// <remarks>2026-12-30 DN 2.514(DN-KYIS-15)에서 추가했다.</remarks>
+    public ArcSpireLink ArcLink(int parent, int other)
+    {
+        int level = Math.Min(Level(parent), Level(other));
+        return new(RangeAt(level), LinearScale(level, _linear.GetValueOrDefault(_hooks.Pool.Slot(parent)[RawSidPool.TypeOffset])));
+    }
+
+    /// <summary>건설 뒤에 이 유닛의 업그레이드에 들어간 돈이다. 워크샾처럼 끝난 업그레이드만 세고 진행 중인 것은 넣지 않는다.</summary>
+    /// <param name="sid">회수하려는 객체다. 올린 적이 없으면 0이다.</param>
+    /// <remarks>2026-12-30 DN 2.514(DN-KYIS-15)에서 추가했다.</remarks>
+    public int Invested(int sid)
+    {
+        if (!_levels.TryGetValue(sid, out int level)) return 0;
+        uint type = _hooks.Pool.Slot(sid)[RawSidPool.TypeOffset]; int sum = 0;
+        // 1레벨부터 지금 레벨 바로 앞까지, 레벨마다 냈던 값을 더한다.
+        for (int step = 1; step < level; step++) sum += Price(type, step);
+        return sum;
+    }
+
+    /// <summary>이 레벨에서 다음 레벨로 올리는 값이다. 첫 업그레이드는 건설 가격이고 그다음부터 레벨마다 복리로 비싸진다. 소수는 반올림한다. 2026-12-30 DN 2.511(DN-KYIS-12)</summary>
+    /// <param name="type">유닛의 TYPE이다.</param>
+    /// <param name="level">지금 레벨이다.</param>
+    private int Price(uint type, int level) => (int)Math.Floor(_hooks.Cost(type) * PowerScale(level, _rules.CostPercent) + 0.5);
+
     /// <summary>자료의 규칙으로 구한, 이 레벨의 사거리 배율이다.</summary>
     /// <param name="level">1부터 센 레벨이다.</param>
     private double RangeAt(int level) => RangeScale(level, _rules.RangePercent, _rules.RangeMaxLevel);
@@ -166,16 +199,15 @@ public sealed class KeepIslandUpgrades
 
     /// <summary>메뉴에 보일 상태다.</summary>
     /// <param name="sid">메뉴를 연 객체다.</param>
-    /// <returns>업그레이드 대상이 아니면 null이다. 신전·워크샾·아웃포스트·다리와 자료의 제외 유닛은 대상이 아니다.</returns>
+    /// <returns>업그레이드 대상이 아니면 null이다. 신전·워크샾·아웃포스트·다리는 대상이 아니다.</returns>
     public KeepIslandUpgradeState? State(int sid)
     {
         if (sid <= 0 || sid >= _hooks.Pool.Capacity) return null;
         ReadOnlySpan<byte> raw = _hooks.Pool.Slot(sid); uint type = raw[RawSidPool.TypeOffset];
-        if (raw[OwnerAt] != KeepIslandWorld.Player || (raw[StateAt] & OffMap) != 0 || (raw[ExtraAt] & (Abstract | Picture)) != 0 || _excluded.Contains(type) || _hooks.Fixed(sid)) return null;
+        if (raw[OwnerAt] != KeepIslandWorld.Player || (raw[StateAt] & OffMap) != 0 || (raw[ExtraAt] & (Abstract | Picture)) != 0 || _hooks.Fixed(sid)) return null;
         OriginalTypeRecord record = _hooks.Record(type);
         if (AiImprovedStrategy.ClassifyAiTarget(record.Flags2, record.Group) is not (AiTargetKind.Gun or AiTargetKind.Supply)) return null;
-        // 첫 업그레이드는 건설 가격이고 그다음부터 레벨마다 복리로 비싸진다. 소수는 반올림한다. 2026-12-30 DN 2.511(DN-KYIS-12)
-        int level = Level(sid), cost = (int)Math.Floor(_hooks.Cost(type) * PowerScale(level, _rules.CostPercent) + 0.5); if (cost <= 0) return null;
+        int level = Level(sid), cost = Price(type, level); if (cost <= 0) return null;
         KeepIslandUpgradeReason reason = level >= _rules.MaxLevel ? KeepIslandUpgradeReason.Max : Busy(sid) ? KeepIslandUpgradeReason.Busy
             : _hooks.Money() < cost ? KeepIslandUpgradeReason.Money : KeepIslandUpgradeReason.Ready;
         return new(level, Math.Min(level + 1, _rules.MaxLevel), cost, reason);

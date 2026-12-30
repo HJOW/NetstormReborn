@@ -3,6 +3,11 @@ using System.Buffers.Binary;
 // 원본 게임의 규칙과 상태를 옮긴 코드의 네임스페이스다. 이 파일에는 ArcSpireHooks, RawArcSpire, RawArcSpirePostPop 형식이 있다.
 namespace Netstorm.Core.Original;
 
+/// <summary>이어진 두 아크 스파이어에 쓸 배율이다. 2026-12-30 DN 2.514(DN-KYIS-15)에서 추가했다.</summary>
+/// <param name="Range">이어질 수 있는 거리의 배율이다.</param>
+/// <param name="Damage">이 방향으로 주는 피해의 배율이다.</param>
+public readonly record struct ArcSpireLink(double Range, double Damage);
+
 /// <summary>아크 스파이어의 현재 공간 조회·연쇄 빔·피해·프레임·Damageable 실제 장치다.</summary>
 public sealed class ArcSpireHooks
 {
@@ -22,10 +27,12 @@ public sealed class ArcSpireHooks
     public Action<Sid, int, uint>? SetFrame { get; set; }
     /// <summary>44b900의 같은 Regular·공통 피해 처리다.</summary>
     public Func<Sid, uint, uint, float, float>? Damageable { get; set; }
+    /// <summary>부모와 이웃이 이어질 때 쓸 배율이다. 이웃 자리에 부모를 넣으면 부모가 닿을 수 있는 가장 먼 배율이다. 평소 null이며 그때는 원본 계산 그대로다. 21차 캠페인만 연결한다. 2026-12-30 DN 2.514(DN-KYIS-15)에서 추가했다.</summary>
+    public Func<Sid, Sid, ArcSpireLink?>? Link { get; set; }
     /// <summary>함수 사본을 보관하고 같은 월드 장치는 빌린다.</summary>
     public ArcSpireHooks Copy() => new()
     {
-        Range = Range, DamageRate = DamageRate, Find = Find, Iterate = Iterate, Beam = Beam, Damage = Damage, SetFrame = SetFrame, Damageable = Damageable,
+        Range = Range, DamageRate = DamageRate, Find = Find, Iterate = Iterate, Beam = Beam, Damage = Damage, SetFrame = SetFrame, Damageable = Damageable, Link = Link,
     };
 }
 
@@ -154,12 +161,30 @@ public sealed class RawArcSpire
         }
     }
 
+    /// <summary>찾은 이웃과 이어질 수 있는지 보고 그 방향의 피해를 정한다. 두 스파이어의 레벨이 다르면 방향마다 값이 달라진다.</summary>
+    /// <param name="parent">전류를 내는 스파이어다.</param>
+    /// <param name="buffer">방금 찾은 이웃이 마지막에 든 목록이다.</param>
+    /// <param name="count">목록의 수다. 이어질 수 없으면 하나 줄인다.</param>
+    /// <param name="distance">두 스파이어 사이의 칸 수다.</param>
+    /// <param name="range">배율을 곱하기 전의 거리다.</param>
+    /// <param name="period">이번 정기의 초다.</param>
+    /// <param name="damage">이 방향의 피해다. 배율이 없으면 바꾸지 않는다.</param>
+    /// <returns>닿지 않는 이웃이면 거짓이며, 부른 쪽은 없는 것으로 보고 계속 찾는다.</returns>
+    /// <remarks>본보기는 webpj의 core/raw-arc-spire.js attack이다. 2026-12-30 DN 2.514(DN-KYIS-15)에서 추가했다.</remarks>
+    private bool Linked(Sid parent, ReadOnlySpan<Sid> buffer, ref uint count, int distance, float range, float period, ref int damage)
+    {
+        if (_hooks.Link?.Invoke(parent, buffer[(int)count - 1]) is not { } link) return true;
+        if (distance >= Truncate(range * link.Range)) { --count; return false; }
+        damage = Truncate((double)period * Need(_hooks.DamageRate)(parent) * link.Damage); return true;
+    }
+
     /// <summary>원본 +X/+Y 축의 벽과 동맹 대상을 찾아 피해를 적용한다.</summary>
     public void Attack(Sid parent, float period)
     {
         int damage = Truncate((double)period * Need(_hooks.DamageRate)(parent));
         float[] source = Position(parent); int x = Truncate(source[0]), y = Truncate(source[1]);
-        int range = Truncate(Need(_hooks.Range)(parent));
+        float reach = Need(_hooks.Range)(parent); int power = damage;
+        int range = _hooks.Link?.Invoke(parent, parent) is { } own ? Truncate(reach * own.Range) : Truncate(reach);
         int endX = Truncate(Math.Min((double)source[0] + range, 254.0)), endY = Truncate(Math.Min((double)source[1] + range, 254.0));
         var buffer = new Sid[20]; uint count = 0;
         if ((SpotUnion(new SquidSearchArea(x, y, endX - 1, y)) & 1) != 0)
@@ -168,20 +193,20 @@ public sealed class RawArcSpire
             for (int at = x + 1; at < endX; ++at)
             {
                 if (at < 0 || at >= 256 || y < 0 || y >= 256) throw new ArgumentOutOfRangeException(nameof(parent), "아크 스파이어 가로 지형 범위");
-                if ((_spots[y * 256 + at] & 1) != 0 && Collect(parent, buffer, ref count, at, y, _pool.Slot(parent.Value)[10])) break;
+                if ((_spots[y * 256 + at] & 1) != 0 && Collect(parent, buffer, ref count, at, y, _pool.Slot(parent.Value)[10]) && Linked(parent, buffer, ref count, at - x, reach, period, ref power)) break;
             }
         }
-        Strike(parent, buffer.AsSpan(0, (int)count), damage); count = 0;
+        Strike(parent, buffer.AsSpan(0, (int)count), power); count = 0; power = damage;
         if ((SpotUnion(new SquidSearchArea(x, y, x, endY - 1)) & 1) != 0)
         {
             // 세로 가로 경계 위의 현재 같은 지면 부모를 읽는다.
             for (int at = y + 1; at < endY; ++at)
             {
                 if (at < 0 || at >= 256 || x < 0 || x >= 256) throw new ArgumentOutOfRangeException(nameof(parent), "아크 스파이어 세로 지형 범위");
-                if ((_spots[at * 256 + x] & 1) != 0 && Collect(parent, buffer, ref count, x, at, _pool.Slot(parent.Value)[10])) break;
+                if ((_spots[at * 256 + x] & 1) != 0 && Collect(parent, buffer, ref count, x, at, _pool.Slot(parent.Value)[10]) && Linked(parent, buffer, ref count, at - y, reach, period, ref power)) break;
             }
         }
-        Strike(parent, buffer.AsSpan(0, (int)count), damage);
+        Strike(parent, buffer.AsSpan(0, (int)count), power);
     }
 
     /// <summary>사건 0은 공격, 사건 1은 뒤집힌 프레임 전진이며 항상 공통 Damageable로 끝난다.</summary>

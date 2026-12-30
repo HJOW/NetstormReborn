@@ -17,8 +17,8 @@ public readonly record struct KeepIslandCell(int X, int Y);
 /// <param name="RangePercent">사정거리와 공급 범위에 레벨마다 더하는, 원래 값의 비율(%)이다. 2026-12-30 DN 2.511(DN-KYIS-12)에서 추가했다.</param>
 /// <param name="RangeMaxLevel">사정거리와 공급 범위가 이 레벨까지만 는다. 2026-12-30 DN 2.511(DN-KYIS-12)에서 추가했다.</param>
 /// <param name="Seconds">한 번에 걸리는 게임 초다.</param>
-/// <param name="Excluded">업그레이드할 수 없는 유닛의 이름이다.</param>
-public sealed record KeepIslandUpgradeRules(int MaxLevel, int Percent, int CostPercent, int RangePercent, int RangeMaxLevel, double Seconds, IReadOnlyList<string> Excluded);
+/// <param name="LinearDamage">공격력이 복리로 늘지 않고 원래 값의 정해진 비율(%)만 더해지는 유닛이다. 2026-12-30 DN 2.514(DN-KYIS-15)에서 제외 목록 대신 넣었다.</param>
+public sealed record KeepIslandUpgradeRules(int MaxLevel, int Percent, int CostPercent, int RangePercent, int RangeMaxLevel, double Seconds, IReadOnlyDictionary<string, int> LinearDamage);
 
 /// <summary>웨이브의 적이 나오는 속도다. 2026-12-30 DN 2.509(DN-KYIS-11)에서 추가했다.</summary>
 /// <param name="Pace">자료의 출현 시각에 곱하는 배율이다.</param>
@@ -29,7 +29,7 @@ public sealed record KeepIslandUpgradeRules(int MaxLevel, int Percent, int CostP
 public sealed record KeepIslandSpawnRules(double Pace, double MinGap, int RestEvery, double RestSeconds, int AirSpread);
 
 /// <summary>모든 스테이지가 함께 쓰는 규칙이다.</summary>
-/// <param name="StartMoney">시작 스톰파워다. 난이도와 관계없다.</param>
+/// <param name="DifficultyMoney">아주 쉬움부터 아주 어려움까지의 시작 스톰파워다. 2026-12-30 DN 2.514(DN-KYIS-15)에서 난이도마다 나눴다.</param>
 /// <param name="KillRewardPercent">적의 가치 가운데 처치 수입으로 주는 비율(%)이다.</param>
 /// <param name="FirstCountdown">첫 웨이브까지의 초다.</param>
 /// <param name="NextCountdown">다음 웨이브까지의 초다.</param>
@@ -38,16 +38,18 @@ public sealed record KeepIslandSpawnRules(double Pace, double MinGap, int RestEv
 /// <param name="Forbidden">만들 수 없는 유닛의 이름이다.</param>
 /// <param name="Upgrade">유닛 업그레이드의 규칙이다.</param>
 /// <param name="HpPerWave">웨이브가 하나 지날 때마다 적의 HP에 더하는 비율(%)이다. 첫 웨이브의 값이 기준이다.</param>
+/// <param name="LateAfter">이 번째 웨이브를 지나면 늘어나는 비율이 바뀐다. 2026-12-30 DN 2.514(DN-KYIS-15)에서 추가했다.</param>
+/// <param name="LatePercent">그 뒤로 웨이브마다 더하는 비율(%)이다.</param>
 /// <param name="BridgeLook">적이 지나는 최상위 다리의 색이다. 크기와 흔들림은 쓰지 않는다.</param>
 /// <param name="WorkshopLevels">처음부터 올려 두는 워크샾의 이름과 화면에 나오는 레벨이다. 없는 워크샾은 1이다.</param>
 /// <param name="Spawn">적이 나오는 속도다.</param>
-public sealed record KeepIslandRules(int StartMoney, int KillRewardPercent, double FirstCountdown, double NextCountdown,
+public sealed record KeepIslandRules(IReadOnlyList<int> DifficultyMoney, int KillRewardPercent, double FirstCountdown, double NextCountdown,
     IReadOnlyList<double> DifficultyHp, IReadOnlyDictionary<string, int> Prices, IReadOnlyList<string> Forbidden, KeepIslandUpgradeRules Upgrade,
-    double HpPerWave, KeepIslandLook BridgeLook, IReadOnlyDictionary<string, int> WorkshopLevels, KeepIslandSpawnRules Spawn)
+    double HpPerWave, int LateAfter, double LatePercent, KeepIslandLook BridgeLook, IReadOnlyDictionary<string, int> WorkshopLevels, KeepIslandSpawnRules Spawn)
 {
     /// <summary>이 웨이브에 나오는 적의 HP에 곱할 배율이다. 뒤로 갈수록 자금이 쌓여 쉬워지던 것을 막는다. 2026-12-29 DN 2.507(DN-KYIS-09)에서 추가했다.</summary>
     /// <param name="wave">0부터 센 웨이브 번호다.</param>
-    public double WaveHp(int wave) => (100 + wave * HpPerWave) / 100;
+    public double WaveHp(int wave) => (100 + wave * HpPerWave + Math.Max(0, wave + 1 - LateAfter) * (LatePercent - HpPerWave)) / 100;
 }
 
 /// <summary>적 유닛 한 종류의 기본값이다.</summary>
@@ -157,17 +159,17 @@ public sealed class KeepIslandStages
         using var document = JsonDocument.Parse(json);
         JsonElement root = document.RootElement;
         if (root.GetProperty("format").GetInt32() != Format || root.GetProperty("stages").GetArrayLength() == 0) throw new InvalidDataException("Twisted Tide 스테이지 자료 형식 오류");
-        JsonElement rules = root.GetProperty("rules"), upgrade = rules.GetProperty("upgrade"), spawn = rules.GetProperty("spawn");
+        JsonElement rules = root.GetProperty("rules"), upgrade = rules.GetProperty("upgrade"), late = rules.GetProperty("hpPerWaveLate"), spawn = rules.GetProperty("spawn");
         return new()
         {
-            Rules = new(rules.GetProperty("startMoney").GetInt32(), rules.GetProperty("killRewardPercent").GetInt32(),
+            Rules = new([.. rules.GetProperty("difficultyMoney").EnumerateArray().Select(item => item.GetInt32())], rules.GetProperty("killRewardPercent").GetInt32(),
                 rules.GetProperty("firstCountdown").GetDouble(), rules.GetProperty("nextCountdown").GetDouble(),
                 [.. rules.GetProperty("difficultyHp").EnumerateArray().Select(item => item.GetDouble())],
                 rules.GetProperty("prices").EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetInt32(), StringComparer.OrdinalIgnoreCase),
                 [.. rules.GetProperty("forbidden").EnumerateArray().Select(item => item.GetString()!)],
                 new(upgrade.GetProperty("maxLevel").GetInt32(), upgrade.GetProperty("percent").GetInt32(), upgrade.GetProperty("costPercent").GetInt32(), upgrade.GetProperty("rangePercent").GetInt32(), upgrade.GetProperty("rangeMaxLevel").GetInt32(), upgrade.GetProperty("seconds").GetDouble(),
-                    [.. upgrade.GetProperty("excluded").EnumerateArray().Select(item => item.GetString()!)]),
-                rules.GetProperty("hpPerWave").GetDouble(), Look(rules.GetProperty("bridgeLook")), rules.GetProperty("workshopLevels").EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetInt32(), StringComparer.OrdinalIgnoreCase),
+                    upgrade.GetProperty("linearDamage").EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetInt32(), StringComparer.OrdinalIgnoreCase)),
+                rules.GetProperty("hpPerWave").GetDouble(), late.GetProperty("after").GetInt32(), late.GetProperty("percent").GetDouble(), Look(rules.GetProperty("bridgeLook")), rules.GetProperty("workshopLevels").EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetInt32(), StringComparer.OrdinalIgnoreCase),
                 new(spawn.GetProperty("pace").GetDouble(), spawn.GetProperty("minGap").GetDouble(), spawn.GetProperty("restEvery").GetInt32(), spawn.GetProperty("restSeconds").GetDouble(), spawn.GetProperty("airSpread").GetInt32())),
             Units = root.GetProperty("units").EnumerateObject().ToDictionary(item => item.Name, item => Unit(item.Value), StringComparer.OrdinalIgnoreCase),
             Tiers = [.. root.GetProperty("tiers").EnumerateArray().Select(Tier)],
@@ -211,12 +213,15 @@ public sealed class KeepIslandStages
                     group.GetProperty("gap").GetDouble(), group.GetProperty("delay").GetDouble(), group.GetProperty("path").GetInt32()))])]);
     }
 
-    /// <summary>난이도를 HP 배율 자리로 바꾼다. 이 캠페인에서 난이도는 적의 체력에만 쓴다.</summary>
+    /// <summary>난이도를 자료의 자리(0 아주 쉬움 ~ 4 아주 어려움)로 바꾼다. 이 캠페인에서 난이도는 적의 체력과 시작 자금에만 쓴다.</summary>
     /// <param name="level">현재 난이도다.</param>
-    public double DifficultyHp(AiDifficultyLevel level) => Rules.DifficultyHp[level switch
+    private static int Place(AiDifficultyLevel level) => level switch
     {
         AiDifficultyLevel.VeryEasy => 0, AiDifficultyLevel.Easy => 1, AiDifficultyLevel.Hard => 3, AiDifficultyLevel.VeryHard => 4, _ => 2,
-    }];
+    };
+    /// <summary>이 난이도에서 적의 HP에 곱하는 배율이다.</summary>
+    /// <param name="level">현재 난이도다.</param>
+    public double DifficultyHp(AiDifficultyLevel level) => Rules.DifficultyHp[Place(level)];
 
     /// <summary>시작 기술 목록을 만든다. 원본의 all과 같은 종류에서 금지 유닛만 뺀다.</summary>
     /// <param name="types">현재 타입 표다.</param>
@@ -230,7 +235,8 @@ public sealed class KeepIslandStages
 
     /// <summary>언어 대본 앞에 붙일 [Header]를 만든다.</summary>
     /// <param name="technology"><see cref="Technology"/>의 결과다.</param>
-    public string Header(string technology) => "[Header]\nmissionType=\"Tutorial\"\nmissionNumber=1\nmyStartMoney=" + Rules.StartMoney + "\nmyTech=\"" + technology + "\"\n"
+    /// <param name="level">시작 자금을 정하는 난이도다.</param>
+    public string Header(string technology, AiDifficultyLevel level) => "[Header]\nmissionType=\"Tutorial\"\nmissionNumber=1\nmyStartMoney=" + Rules.DifficultyMoney[Place(level)] + "\nmyTech=\"" + technology + "\"\n"
         + (Rules.Forbidden.Count == 0 ? "" : "techAllowed=\"deny;" + string.Join(';', Rules.Forbidden) + "\"\n");
 
     /// <summary>바탕 요새에서 섬 하나만 있는 월드 fort를 만든다.</summary>
@@ -264,18 +270,19 @@ public sealed class KeepIslandStages
     /// <param name="world"><see cref="WorldFort"/>의 결과다.</param>
     /// <param name="fortPath">설정이 만드는 이 스테이지의 fort 경로다.</param>
     /// <param name="read">게임 자료의 파일 읽기다.</param>
+    /// <param name="level">대본을 읽을 때의 난이도다. 다시 시작하면 같은 함수로 다시 묻는다. 2026-12-30 DN 2.514(DN-KYIS-15)에서 추가했다.</param>
     /// <returns>없는 파일이면 null을 돌려주는 읽기 함수다.</returns>
     /// <remarks>미션 중에 언어를 바꾸면 새 언어의 대본 경로로 다시 물으므로 이름만 보고 매번 게임 자료에서 읽는다.</remarks>
-    public Func<string, byte[]?> FileSource(KeepIslandStage stage, RiftTypeTable types, byte[] world, string fortPath, Func<string, byte[]?> read)
+    public Func<string, byte[]?> FileSource(KeepIslandStage stage, RiftTypeTable types, byte[] world, string fortPath, Func<string, byte[]?> read, Func<AiDifficultyLevel> level)
     {
-        ArgumentNullException.ThrowIfNull(stage); ArgumentNullException.ThrowIfNull(world); ArgumentNullException.ThrowIfNull(fortPath); ArgumentNullException.ThrowIfNull(read);
-        string header = Header(Technology(types)), fort = Key(fortPath), stem = "/" + stage.Id.ToLowerInvariant() + ".";
+        ArgumentNullException.ThrowIfNull(level); ArgumentNullException.ThrowIfNull(stage); ArgumentNullException.ThrowIfNull(world); ArgumentNullException.ThrowIfNull(fortPath); ArgumentNullException.ThrowIfNull(read);
+        string technology = Technology(types), fort = Key(fortPath), stem = "/" + stage.Id.ToLowerInvariant() + ".";
         return path =>
         {
             string wanted = Key(path);
             if (wanted == fort) return world;
             byte[]? body = read(path);
-            return body is { Length: > 0 } && wanted.Contains(stem, StringComparison.Ordinal) ? JoinScript(header, body) : body;
+            return body is { Length: > 0 } && wanted.Contains(stem, StringComparison.Ordinal) ? JoinScript(Header(technology, level()), body) : body;
         };
     }
 

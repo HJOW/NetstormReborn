@@ -95,6 +95,27 @@ public sealed class RawArcSpireTests
         Assert.Empty(s.FramesSet);
     }
 
+    /// <summary>배율 장치가 있으면 가로와 세로의 이웃마다 피해와 거리를 따로 정하고, 닿지 않는 이웃은 지나쳐 더 먼 칸을 찾는다. 2026-12-30 DN 2.514(DN-KYIS-15)에서 추가했다.</summary>
+    [Fact]
+    public void LinkChoosesDamageAndRangeForEachNeighbour()
+    {
+        var s = new Scene(); int parent = s.Create(149, 1, 10, 10), right = s.Create(149, 1, 12, 10), below = s.Create(149, 1, 10, 14), enemy = s.Create(133, 2, 11, 10), far = s.Create(149, 1, 18, 10);
+        s.Spots[10 * 256 + 12] = 1; s.Spots[14 * 256 + 10] = 1; s.Spots[10 * 256 + 18] = 1; s.Iterate = (_, consume) => consume(new Sid((ushort)enemy));
+        var links = new Dictionary<int, ArcSpireLink>(); var spire = new RawArcSpire(s.Pool, s.Types, s.Frames, s.Spots, s.Alliances, s.Editor, new ArcSpireHooks
+        {
+            Range = _ => 8, DamageRate = _ => 20, Find = (x, y, _) => new Sid((ushort)(x == 12 ? right : x == 18 ? far : below)), Iterate = (area, consume) => s.Iterate(area, consume),
+            Beam = (source, target) => s.Beams.Add((source, target)), Damage = (target, damage, owner, source) => s.Damages.Add((target, damage, owner, source)), Damageable = (_, _, _, payload) => payload,
+            Link = (_, other) => links.TryGetValue(other.Value, out ArcSpireLink link) ? link : null,
+        });
+        links[parent] = new(1.2, 1.45); links[right] = new(1.1, 1.1); links[below] = new(1.2, 1.45); spire.Attack(new Sid((ushort)parent), 1);
+        Assert.Equal([22, 29], s.Damages.Select(item => item.Damage)); // 가로 110%, 세로 145%다.
+        // 가까운 이웃이 그 레벨로는 닿지 않으면 더 먼 이웃을 찾는다. 8칸의 120%인 9칸 안쪽이라 8칸 떨어진 스파이어와 이어진다.
+        s.Damages.Clear(); s.Beams.Clear(); links[right] = new(0.2, 1); links[far] = new(1.2, 1.2); spire.Attack(new Sid((ushort)parent), 1);
+        Assert.Equal([24, 29], s.Damages.Select(item => item.Damage)); Assert.Equal(new Sid((ushort)far), s.Beams[1].Target);
+        // 장치가 없는 다른 미션에서는 원본 계산 그대로이고, 8칸 떨어진 이웃에는 닿지 않는다.
+        links.Clear(); s.Damages.Clear(); spire.Attack(new Sid((ushort)parent), 1); Assert.Equal([20, 20], s.Damages.Select(item => item.Damage));
+    }
+
     /// <summary>편집 모드에서는 피해는 건너뛰지만 연쇄 빔은 유지한다.</summary>
     [Fact]
     public void EditorSkipsDamageButKeepsBeams()

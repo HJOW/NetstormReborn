@@ -60,4 +60,23 @@ public sealed class UnitScaleTests
         int plain = reward.MaxHitPoints(50); state.HitPointScale = sid => sid == 50 ? 1.4 : 1;
         Assert.True(plain > 0); Assert.Equal(((int)Math.Floor(plain * 1.4 + 0.5), plain), (reward.MaxHitPoints(50), reward.MaxHitPoints(51)));
     }
+
+    /// <summary>회수 금액은 건설 가격에 들어간 돈을 더한 값의 25%에 남은 HP 비율을 곱한 것이고, 간헐천에는 돌려주지 않은 나머지가 쌓인다. 2026-12-30 DN 2.514(DN-KYIS-15)에서 추가했다.</summary>
+    [Fact]
+    public void RefundCountsMoneySpentAfterBuilding()
+    {
+        RawSidPool pool = Pool(); OriginalTypeRecord[] types = Types(); types[128].MaxHitPoints = 1000; types[128].Cost = 400; types[128].Flags1 = 0x10; Span<byte> raw = pool.RawSlot(50); raw[10] = 128; raw[34] = 1;
+        var state = new SquidRewardState(); var reward = new RawSquidReward(pool, types, new RawPostPopState(), state, new RawSpStore(new GameRandom(1), () => 1u)); state.HalfHealthMode = true;
+        int max = reward.MaxHitPoints(50);
+        // 남은 HP와 들어간 돈마다 환불액과 간헐천에 쌓이는 값을 본다.
+        foreach ((int hp, int invested, int refund) in new[] { (max, 0, 100), (max, 880, 320), (max * 3 / 4, 880, 240), (max / 2 - 1, 880, 0) })
+        {
+            BinaryPrimitives.WriteInt32LittleEndian(pool.RawSlot(50)[26..], hp); state.Invested = sid => sid == 50 ? invested : 0; state.GeyserPool = 0;
+            Assert.Equal(refund, reward.SalvageRefund(50, 128, 0)); SquidRewardResult result = reward.Refund(50, 1, true);
+            Assert.Equal((refund, 400 + invested - refund), (result.Refund, state.GeyserPool));
+        }
+        // 전투로 잃은 유닛의 보상에는 들어간 돈을 넣지 않는다.
+        state.GeyserPool = 0; SquidRewardResult lost = reward.Refund(50, 2, false); Assert.Equal(400 - lost.Refund, state.GeyserPool);
+        state.Invested = null; BinaryPrimitives.WriteInt32LittleEndian(pool.RawSlot(50)[26..], max); Assert.Equal(100, reward.SalvageRefund(50, 128, 0));
+    }
 }
