@@ -55,7 +55,8 @@ struct MissileState {
     std::uint32_t rainCannonType{129},iceMissileType{130}; //10.78의 초기 아이스 발사자와 충돌/반사 표시 TYPE다. 기존 값형 초기화 순서는 유지한다.
     std::uint32_t floaterType{146}; //005412a0의 현재 클라우드 플로터 TYPE이며 충돌 뒤에만 비교한다.
     std::int32_t avoidanceCutoff{800}; //00540bbc의 실제 signed DWORD이며 RandomFloat(0,1000)의 x87 반환과 비교한다.
-    std::function<double(Sid)> scale; // 발사한 유닛의 사거리·피해 배율이다. 비어 있으면 종류별 값 그대로다. 21차 캠페인의 업그레이드만 연결한다. (2026-12-30 CP1595: 21차 캠페인)
+    std::function<double(Sid)> damageScale; // 발사한 유닛의 피해 배율이다. 비어 있으면 종류별 값 그대로다. 21차 캠페인의 업그레이드만 연결한다. (2026-12-30 CP1596: 10레벨 정책)
+    std::function<double(Sid)> scale; // 발사한 유닛의 사거리 배율이다. 비어 있으면 종류별 값 그대로다. 21차 캠페인의 업그레이드만 연결한다. (2026-12-30 CP1595: 21차 캠페인)
     const std::uint32_t* sharedSunCannonType{}; // 같은 장기00541258의 현재 역할이다.
     const std::uint32_t* sharedSunArcherType{}; // 같은 장기00541174의 현재 역할이다.
     const std::uint32_t* sharedCrossbowType{}; // 같은 장기00541288을 Gun/패턴과 공유한다.

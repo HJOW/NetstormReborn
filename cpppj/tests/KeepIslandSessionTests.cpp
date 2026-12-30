@@ -93,14 +93,15 @@ TEST_CASE(KeepIslandSession_PriceIsRestored) {
     Island run("KeepIsland1");const auto type=run.Type("thunderFence");CHECK(run.session->HitPoints().TypeCostUnits(type)==800 && run.session->Core().types[type].cost==800);
     run.session->CloseKeepIsland();run.session->CloseKeepIsland();CHECK(run.session->HitPoints().TypeCostUnits(type)==400 && run.session->Core().types[type].cost==400 && run.session->CameraGlobals().HiddenTop()==0);
 }
-// 업그레이드: 값을 치르고 4초 동안 멈췄다가 HP·사거리가 20%씩 늘고 HP가 가득 찬다. 최고 레벨과 Arc Spire·신전은 고를 수 없다.
+// 업그레이드: 값(20%씩 복리)을 치르고 4초 동안 멈췄다가 최대 HP가 20%씩 복리로, 사거리는 10%씩 3레벨까지만 늘고 HP가 가득 찬다. 최고 레벨 10과 Arc Spire·신전은 고를 수 없다.
 TEST_CASE(KeepIslandSession_UnitUpgrade) {
     Island run("KeepIsland1");auto& upgrades=*run.session->KeepIslandUpgradesState();const auto archer=run.Place("sunArcher",131,172),fence=run.Place("thunderFence",150,170);run.Step(0.2);
-    CHECK(upgrades.State(archer)->reason==KeepIslandUpgradeReason::Money && !upgrades.Request(archer) && !upgrades.State(fence) && !upgrades.State(run.World().Temple()));run.session->SetSp(1,1000);const auto cost=upgrades.State(archer)->cost;const auto maximum=run.session->HitPoints().MaxHitPoints(archer);
-    for (int level=2;level<=3;++level) { // 레벨을 두 번 올린다.
-        SetRawSquidHitPoints(run.session->Core().pool,archer,5);const auto before=run.session->Sp(1);CHECK(upgrades.Request(archer) && upgrades.Busy(archer) && !upgrades.Request(archer) && run.session->Sp(1)==before-cost && (run.Raw(archer)[40]&0x20));run.Step(3.8);CHECK(upgrades.Busy(archer));run.Step(0.4);
-        CHECK(!upgrades.Busy(archer) && upgrades.Level(archer)==level && run.HitPoints(archer)==static_cast<int>(std::round(maximum*(1+0.2*(level-1)))) && !(run.Raw(archer)[40]&0x20));
+    CHECK(upgrades.State(archer)->reason==KeepIslandUpgradeReason::Money && !upgrades.Request(archer) && !upgrades.State(fence) && !upgrades.State(run.World().Temple()));run.session->SetSp(1,10000);const auto cost=upgrades.State(archer)->cost;const auto maximum=run.session->HitPoints().MaxHitPoints(archer);
+    for (int level=2;level<=10;++level) { // 최고 레벨까지 아홉 번 올린다.
+        const auto price=static_cast<int>(std::floor(cost*std::pow(1.2,level-2)+0.5));CHECK(upgrades.State(archer)->cost==price);
+        SetRawSquidHitPoints(run.session->Core().pool,archer,5);const auto before=run.session->Sp(1);CHECK(upgrades.Request(archer) && upgrades.Busy(archer) && !upgrades.Request(archer) && run.session->Sp(1)==before-price && (run.Raw(archer)[40]&0x20));run.Step(3.8);CHECK(upgrades.Busy(archer));run.Step(0.4);
+        CHECK(!upgrades.Busy(archer) && upgrades.Level(archer)==level && run.HitPoints(archer)==static_cast<int>(std::floor(maximum*std::pow(1.2,level-1)+0.5)) && !(run.Raw(archer)[40]&0x20));
     }
-    CHECK(upgrades.State(archer)->reason==KeepIslandUpgradeReason::Max && upgrades.ScaleAt(run.Type("sunArcher"),1,131,172)==1.4 && upgrades.ScaleAt(run.Type("sunArcher"),1,132,172)==1 && upgrades.ScaleAt(run.Type("sunArcher"),2,131,172)==1);
+    CHECK(upgrades.State(archer)->reason==KeepIslandUpgradeReason::Max && upgrades.Range(archer)==1.2 && upgrades.RangeAt(run.Type("sunArcher"),1,131,172)==1.2 && upgrades.RangeAt(run.Type("sunArcher"),1,132,172)==1 && upgrades.RangeAt(run.Type("sunArcher"),2,131,172)==1);
     run.session->World().Destroy(archer,0);CHECK(upgrades.Level(archer)==1); // 같은 번호를 받은 다음 유닛은 레벨 I이다.
 }

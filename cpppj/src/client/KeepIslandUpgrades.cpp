@@ -4,6 +4,7 @@
 #include "o/AiImprovedStrategy.h"
 #include <algorithm>
 #include <bit>
+#include <cmath>
 #include <stdexcept>
 
 namespace netstorm::client {
@@ -12,22 +13,23 @@ constexpr std::uint8_t kAbstract=1,kPicture=8,kParalyzed=0x20,kOffMap=7,kGone=3;
 constexpr std::uint32_t kFlyer=0x100000; // 비행 유닛의 TYPE 부류다.
 constexpr float kPictureOffset=0.0010000000474974513F; // 같은 자리의 그림이 본체 앞에 그려지게 하는 원본의 세로 오프셋이다.
 }
-double KeepIslandLevelScale(int level,double percent) { return (100+(level-1)*percent)/100; }
+double KeepIslandPowerScale(int level,double percent) { double scale=1;for (int step=1;step<level;++step) scale*=(100+percent)/100;return scale; } // 레벨을 하나 올릴 때마다 한 번 곱한다.
+double KeepIslandRangeScale(int level,double percent,int maxLevel) { return (100+(std::min(level,maxLevel)-1)*percent)/100; }
 KeepIslandUpgrades::KeepIslandUpgrades(const KeepIslandUpgradeRules& rules,KeepIslandUpgradeHooks hooks):rules_(rules),hooks_(std::move(hooks)) {
     if (!hooks_.pool || !hooks_.now || !hooks_.type || !hooks_.record || !hooks_.fixed || !hooks_.cost || !hooks_.money || !hooks_.pay || !hooks_.maxHitPoints || !hooks_.hitPoints || !hooks_.home || !hooks_.picture || !hooks_.owner || !hooks_.pop || !hooks_.construct || !hooks_.destroy || !hooks_.display || !hooks_.completed) throw std::invalid_argument("유닛 업그레이드의 장치 누락");
     for (const auto& name:rules_.excluded) excluded_.push_back(hooks_.type(name)); // 이름을 한 번만 번호로 바꾼다.
 }
 int KeepIslandUpgrades::Level(o::Sid sid) const { const auto found=levels_.find(sid.value);return found==levels_.end() ? 1 : found->second; }
-double KeepIslandUpgrades::Scale(o::Sid sid) const {
-    if (levels_.empty() || !sid.value) return 1;if (const auto own=levels_.find(sid.value);own!=levels_.end()) return KeepIslandLevelScale(own->second,rules_.percent);
+int KeepIslandUpgrades::EffectiveLevel(o::Sid sid) const {
+    if (levels_.empty() || !sid.value) return 1;if (const auto own=levels_.find(sid.value);own!=levels_.end()) return own->second;
     const auto raw=hooks_.pool->Slot(sid);if (raw[KeepIslandSlot::kOwner]!=KeepIslandWorld::kPlayer || !(hooks_.record(raw[KeepIslandSlot::kType]).flags2&kFlyer) || (raw[KeepIslandSlot::kState]&kGone)) return 1;
-    const auto home=hooks_.home(sid);const auto level=home.value ? levels_.find(home.value) : levels_.end();return level==levels_.end() ? 1 : KeepIslandLevelScale(level->second,rules_.percent);
+    const auto home=hooks_.home(sid);const auto level=home.value ? levels_.find(home.value) : levels_.end();return level==levels_.end() ? 1 : level->second;
 }
 // 올린 유닛은 많아야 수십 기라 차례로 찾는다.
-double KeepIslandUpgrades::ScaleAt(std::uint32_t type,std::uint32_t owner,float x,float y) const {
+double KeepIslandUpgrades::RangeAt(std::uint32_t type,std::uint32_t owner,float x,float y) const {
     if (owner!=KeepIslandWorld::kPlayer) return 1;
     for (const auto& [number,level]:levels_) {
-        const auto raw=hooks_.pool->Slot({number});if (raw[KeepIslandSlot::kType]==type && !(raw[KeepIslandSlot::kState]&kGone) && KeepIslandSlot::Real(raw,KeepIslandSlot::kX)==x && KeepIslandSlot::Real(raw,KeepIslandSlot::kY)==y) return KeepIslandLevelScale(level,rules_.percent);
+        const auto raw=hooks_.pool->Slot({number});if (raw[KeepIslandSlot::kType]==type && !(raw[KeepIslandSlot::kState]&kGone) && KeepIslandSlot::Real(raw,KeepIslandSlot::kX)==x && KeepIslandSlot::Real(raw,KeepIslandSlot::kY)==y) return RangeAt(level);
     }
     return 1;
 }
@@ -35,7 +37,7 @@ std::optional<KeepIslandUpgradeState> KeepIslandUpgrades::State(o::Sid sid) cons
     if (!sid.value || sid.value>=hooks_.pool->Capacity()) return {};const auto raw=hooks_.pool->Slot(sid);const auto type=std::uint32_t(raw[KeepIslandSlot::kType]);
     if (raw[KeepIslandSlot::kOwner]!=KeepIslandWorld::kPlayer || (raw[KeepIslandSlot::kState]&kOffMap) || (raw[KeepIslandSlot::kExtra]&(kAbstract|kPicture)) || type<o::kFirstAssetTypeNumber || std::find(excluded_.begin(),excluded_.end(),type)!=excluded_.end() || hooks_.fixed(sid)) return {};
     const auto& record=hooks_.record(type);const auto kind=o::ClassifyAiTarget(record.flags2,record.group);if (kind!=o::AiTargetKind::Gun && kind!=o::AiTargetKind::Supply) return {};
-    const auto cost=hooks_.cost(type);const auto level=Level(sid);if (cost<=0) return {};
+    const auto level=Level(sid);const auto cost=static_cast<std::int32_t>(std::floor(hooks_.cost(type)*KeepIslandPowerScale(level,rules_.costPercent)+0.5));if (cost<=0) return {}; // 첫 업그레이드는 건설 가격이고 그다음부터 복리로 비싸진다. 소수는 반올림한다.
     const auto reason=level>=rules_.maxLevel ? KeepIslandUpgradeReason::Max : Busy(sid) ? KeepIslandUpgradeReason::Busy : hooks_.money()<static_cast<float>(cost) ? KeepIslandUpgradeReason::Money : KeepIslandUpgradeReason::Ready;
     return KeepIslandUpgradeState{level,std::min(level+1,rules_.maxLevel),cost,reason};
 }

@@ -597,7 +597,8 @@ struct RawCampaignSession::Impl {
     MissionAiSettingsState missionAiSettings; // 실제600BYTE 설정 초기화가 읽는 현재 기본 전역이다.
     std::unique_ptr<KeepIslandWorld> keepIsland;std::unique_ptr<KeepIslandUpgrades> keepIslandUpgrades; // 21차 캠페인의 월드 처리와 유닛 업그레이드다. 다른 미션은 nullptr이다. (2026-12-30 CP1595: 21차 캠페인)
     std::vector<std::pair<std::uint32_t,float>> keepIslandCosts; // 이 판에서만 바꾼 TYPE의 원래 가격이다. 떠날 때 되돌린다.
-    double UnitScale(Sid sid) const; // 유닛 한 기의 최대 HP·피해·사거리 배율이다. 21차 캠페인이 아니면 항상 1이다.
+    double UnitScale(Sid sid) const; // 유닛 한 기의 최대 HP·피해 배율이다. 21차 캠페인이 아니면 항상 1이다.
+    double UnitRange(Sid sid) const; // 유닛 한 기의 사정거리 배율이다. 21차 캠페인이 아니면 항상 1이다. (2026-12-30 CP1596: 10레벨 정책)
     std::unique_ptr<RawRegionOwner> regionOwner; // 동일 Pool/hash0에서 현재 지면 소유자 BYTE를 읽는다.
     std::unique_ptr<RawMissionOutcome> outcome; // 같은 Player9/동맹/사제/HP/영역의 현재 입력을 매 조회 읽는다.
     FortFinishOwnerState localFinishState;FortFinishOwnerState& finishState{world.Storage()->UsesNativeTransmissionDevices() ? services.constructionGlobals->FinishOwnerState():localFinishState}; //Native섬/후처리는장기같은상태를빌리고독립typed는기존지역상태를쓴다.
@@ -1360,7 +1361,7 @@ struct RawCampaignSession::Impl {
         cursorMana=std::make_unique<RawCursorMana>(core.pool,core.types,core.processState,cursorManaGlobals,cursorDrop,std::move(cursorManaHooks));
         CursorRangeHooks rangeHooks;BindCursorManaWorld(rangeHooks.world,world,[this](Sid sid) { return gunTarget->Center(sid); });
         rangeHooks.range=[this](std::uint32_t type) { if (type>=gunTypes.size()) throw std::out_of_range("현재 사정거리 TYPE 범위 오류");return gunTypes[type].range; };
-        rangeHooks.scale=[this](Sid sid) { return UnitScale(sid); }; // 21차 캠페인에서 올린 유닛의 사거리 표시다.
+        rangeHooks.scale=[this](Sid sid) { return UnitRange(sid); }; // 21차 캠페인에서 올린 유닛의 사거리 표시다.
         rangeHooks.firstContent=[this](Sid parent) { return priests->Carrier().FindContained(parent,1,0,0); };
         rangeHooks.mode=[this](Sid parent) { return gunMode->Get(parent); };
         rangeHooks.cannonDirection=[this](const GunTargetQuery& query,std::int32_t direction) { return gunTarget->CannonDirection(query,direction); };
@@ -2313,7 +2314,7 @@ struct RawCampaignSession::Impl {
     }
     // 원본 제어/프레임·표적 검색을 같은 실제 큰 소비자에 연결하고 미복원 무기는 선택 시 구체적으로 거부한다.
     void ConnectFlyerFrame() {
-        FlyerFrameHooks hooks;hooks.scale=[this](Sid sid) { return UnitScale(sid); };hooks.assertion=SessionMissing<void,std::uint32_t>();
+        FlyerFrameHooks hooks;hooks.scale=[this](Sid sid) { return UnitRange(sid); };hooks.assertion=SessionMissing<void,std::uint32_t>();
         hooks.robust=[this](FlyerProcessFields& fields) {
             const auto form=fields.Form(),parent=fields.Parent();if ((form.value && form.value>=core.pool.Capacity()) || (parent.value && parent.value>=core.pool.Capacity())) throw std::logic_error("비행 Baseprocess0041be80의 Form/부모 원본 진단");return true; // 원문은 범위 진단 후1을 반환한다.
         };
@@ -2391,7 +2392,7 @@ struct RawCampaignSession::Impl {
     }
     // 원본의 일반 finder/의존 watcher/현재 Host 부모/표적 문맥을 동일 월드에 연결한다.
     void ConnectFlyerTarget() {
-        FlyerTargetHooks hooks;hooks.scale=[this](Sid sid) { return UnitScale(sid); };hooks.assertion=SessionMissing<void,std::uint32_t>();
+        FlyerTargetHooks hooks;hooks.scale=[this](Sid sid) { return UnitRange(sid); };hooks.assertion=SessionMissing<void,std::uint32_t>();
         hooks.checkForms=[this](Sid sid) { return flyerFrame->CheckForms(sid); };
         hooks.offset=[this](Sid sid) { const auto table=Read(core.pool.Slot(sid),0);if (table==0x50a050U) return std::array<float,2>{0,0};if (table==0x50a1e8) return std::array<float,2>{2,-4};if (table!=0x50a388) throw std::logic_error("다른 플라이어 검색 offset 미복원");return std::array<float,2>{1,0}; }; // Wind45ec30/Sun45eed0/Rain45fa80의실제+cc다.
         hooks.begin=[this](SquidSearchArea area,std::uint32_t flags) { flyerFinder=std::make_unique<RawSquidFinder>(core.pool,core.hash,core.types);return flyerFinder->Begin(area,flags); };

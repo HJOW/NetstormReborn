@@ -30,7 +30,7 @@ std::vector<std::pair<std::string,int>> Numbers(const Json& value) { std::vector
 KeepIslandRules Rules(const Json& value) {
     KeepIslandRules rules;rules.startMoney=Integer(value,"startMoney");rules.killRewardPercent=Integer(value,"killRewardPercent");rules.hpPerWave=Real(value,"hpPerWave");rules.firstCountdown=Real(value,"firstCountdown");rules.nextCountdown=Real(value,"nextCountdown");
     const auto& spawn=Member(value,"spawn");rules.spawn={Real(spawn,"pace"),Real(spawn,"minGap"),std::max(1,Integer(spawn,"restEvery")),Real(spawn,"restSeconds")};
-    const auto& upgrade=Member(value,"upgrade");rules.upgrade={Integer(upgrade,"maxLevel"),Real(upgrade,"percent"),Real(upgrade,"seconds"),Names(Member(upgrade,"excluded"))};
+    const auto& upgrade=Member(value,"upgrade");rules.upgrade={Integer(upgrade,"maxLevel"),Real(upgrade,"percent"),Real(upgrade,"costPercent"),Real(upgrade,"rangePercent"),Integer(upgrade,"rangeMaxLevel"),Real(upgrade,"seconds"),Names(Member(upgrade,"excluded"))};
     for (const auto& item:Member(value,"difficultyHp").Items()) rules.difficultyHp.push_back(item.AsDouble()); // 다섯 난이도 순서다.
     if (rules.difficultyHp.size()!=5) throw std::runtime_error("Twisted Tide 난이도 배율은 다섯 개여야 합니다");
     rules.prices=Numbers(Member(value,"prices"));rules.workshopLevels=Numbers(Member(value,"workshopLevels"));rules.forbidden=Names(Member(value,"forbidden"));rules.bridgeLook=Look(Member(value,"bridgeLook"));return rules;

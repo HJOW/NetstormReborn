@@ -100,6 +100,13 @@ TEST_CASE(KeepIsland_DevelopmentFiles) {
     CHECK(FindKeepIslandFile(files,roots,"\\D\\KeepIsland3.korean") && FindKeepIslandFile(files,roots,"\\d\\keepisland.English") && FindKeepIslandFile(files,roots,kKeepIslandDataPath));
     CHECK(!FindKeepIslandFile(files,roots,"\\D\\KeepIsland7.korean") && !FindKeepIslandFile(files,roots,"\\D\\KeepIsland1.fort") && !FindKeepIslandFile(files,roots,"\\D\\KeepIsland/../stages.json") && !FindKeepIslandFile(files,roots,"\\D\\xlat.korean"));
 }
+// 새 업그레이드 정책의 수치다: 힘과 가격은 20%씩 복리로 10레벨까지, 사거리는 10%씩 3레벨까지만 늘어난다. (2026-12-30 CP1596)
+TEST_CASE(KeepIsland_UpgradePolicy) {
+    const auto& rules=Data().rules.upgrade;CHECK(rules.maxLevel==10 && rules.percent==20 && rules.costPercent==20 && rules.rangePercent==10 && rules.rangeMaxLevel==3 && rules.seconds==4);
+    CHECK_NEAR(KeepIslandPowerScale(3,rules.percent),1.44,1e-9);CHECK_NEAR(KeepIslandPowerScale(10,rules.percent),5.159780352,1e-9);constexpr std::array<int,9> kPrices{400,480,576,691,829,995,1194,1433,1720}; // 건설 가격 400의 단계별 가격이다.
+    for (int level=1;level<10;++level) CHECK(std::floor(400*KeepIslandPowerScale(level,rules.costPercent)+0.5)==kPrices[static_cast<std::size_t>(level-1)]); // 계약에 적은 예와 같다.
+    CHECK(KeepIslandRangeScale(1,10,3)==1 && KeepIslandRangeScale(2,10,3)==1.1 && KeepIslandRangeScale(3,10,3)==1.2 && KeepIslandRangeScale(10,10,3)==1.2);
+}
 // 색표는 투명 번호를 지키고, 섞는 비율이 1이면 모든 색이 색조에 가장 가까운 색 하나로 모인다.
 TEST_CASE(KeepIsland_TintMap) {
     std::array<std::uint32_t,256> logical{};for (std::uint32_t index=0;index<256;++index) logical[index]=index*0x010101U; // 회색 256단계다.

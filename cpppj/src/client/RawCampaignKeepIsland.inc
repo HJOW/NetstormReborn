@@ -1,6 +1,7 @@
 // 21차 캠페인 "Twisted Tide"의 월드 처리를 같은 실제 세션의 장치에 연결한다. RawCampaignSession.cpp 끝에서 한 번만 포함한다. 계획이 없는 다른 미션은 아무 일도 하지 않는다.
 // (2026-12-30 CP1595: 21차 캠페인)
 double RawCampaignSession::Impl::UnitScale(Sid sid) const { return keepIslandUpgrades ? keepIslandUpgrades->Scale(sid) : 1.0; }
+double RawCampaignSession::Impl::UnitRange(Sid sid) const { return keepIslandUpgrades ? keepIslandUpgrades->Range(sid) : 1.0; }
 // 미션 Start 직전에 시작 배치를 놓는다. 장치를 모두 연결한 뒤 배치하므로 처음 놓는 건물도 같은 규칙을 따른다.
 void RawCampaignSession::BuildKeepIslandWorld() {
     auto& s=*impl_;const auto* plan=s.services.ai.keepIsland ? s.services.ai.keepIsland() : nullptr;if (!plan) return;
@@ -42,16 +43,17 @@ void RawCampaignSession::BuildKeepIslandWorld() {
     work.completed=[&s] { if (s.services.sound.play) static_cast<void>(s.services.sound.play(s.soundNames.Lookup("upgradeComplete.wav"),0,0,0,1,0)); };
     s.keepIslandUpgrades=std::make_unique<KeepIslandUpgrades>(rules.upgrade,std::move(work));
     // 값을 읽는 본문들에 유닛별 배율을 알려 준다.
-    const auto scale=[&s](Sid sid) { return s.UnitScale(sid); };s.rewardState.hitPointScale=scale;s.missileState.scale=scale;s.gunHit->BindScale(scale);s.projectileGeometry->BindScale(scale);storage.unitScale=scale;
-    s.gunTargetState.scale=[&s](const GunTargetQuery& query) { return s.keepIslandUpgrades->ScaleAt(query.type,query.owner,query.x,query.y); };s.energyState.reach=[&s](Sid sid) { return s.keepIslandUpgrades->Reach(sid); };
+    const auto power=[&s](Sid sid) { return s.UnitScale(sid); };const auto range=[&s](Sid sid) { return s.UnitRange(sid); }; // HP·공격력과 사정거리는 늘어나는 규칙이 다르다.
+    s.rewardState.hitPointScale=power;s.gunHit->BindScale(power);storage.unitScale=power;s.missileState.damageScale=power;s.missileState.scale=range;s.projectileGeometry->BindScale(range);
+    s.gunTargetState.scale=[&s](const GunTargetQuery& query) { return s.keepIslandUpgrades->RangeAt(query.type,query.owner,query.x,query.y); };s.energyState.reach=[&s](Sid sid) { return s.keepIslandUpgrades->Reach(sid); };
     // 아처와 캐논을 찾는 검색 반경은 종류별 최대 사거리로 미리 정해져 있어, 가장 높은 레벨까지 닿게 넓힌다.
-    const auto top=s.keepIslandUpgrades->TopScale();s.gunBlockerState.archerRange=static_cast<float>(s.gunBlockerState.archerRange*top);s.gunBlockerState.cannonRange=static_cast<float>(s.gunBlockerState.cannonRange*top);
+    const auto top=s.keepIslandUpgrades->TopRange();s.gunBlockerState.archerRange=static_cast<float>(s.gunBlockerState.archerRange*top);s.gunBlockerState.cannonRange=static_cast<float>(s.gunBlockerState.cannonRange*top);
 }
 // 월드를 정리하기 전에 관문을 모두 풀고 가격을 되돌린다. Client와 함께 오래 사는 저장소의 장치가 다음 미션에 남지 않게 하며 여러 번 불러도 된다.
 void RawCampaignSession::CloseKeepIsland() {
     auto& s=*impl_;if (!s.keepIsland) return;auto& storage=*s.world.Storage();s.keepIsland->Close();if (s.keepIslandUpgrades) s.keepIslandUpgrades->Clear();
     storage.destroyGuard={};storage.unitScale={};s.rewardState.price={};s.rewardState.excluded={};s.rewardState.hitPointScale={};s.damageablePostState.hardened={};s.gunTargetState.excluded={};s.gunTargetState.scale={};
-    s.buildingEffectsState.excluded={};s.missileState.scale={};s.energyState.reach={};if (s.gunHit) s.gunHit->BindScale({});if (s.projectileGeometry) s.projectileGeometry->BindScale({});if (s.services.constructionGlobals) s.services.constructionGlobals->hidden={};
+    s.buildingEffectsState.excluded={};s.missileState.scale={};s.missileState.damageScale={};s.energyState.reach={};if (s.gunHit) s.gunHit->BindScale({});if (s.projectileGeometry) s.projectileGeometry->BindScale({});if (s.services.constructionGlobals) s.services.constructionGlobals->hidden={};
     for (const auto& [number,cost]:s.keepIslandCosts) storage.types.at(number).cost=cost; // 다음 미션은 원래 가격이다.
     s.keepIslandCosts.clear();s.gameplayGlobals->Camera().SetHiddenRows(0);
 }
@@ -74,7 +76,7 @@ std::string RawCampaignSession::TestKeepIsland(std::string_view words) {
         for (int step=1;step<=600 && !(base>0);++step) if (const float x=center[0]+step*0.1F;s.energySupply->Covers(sid,{x,center[1],x,center[1]},x,center[1],0,0)) supply=step*0.1; // 공급 반경은 가운데에서 오른쪽으로 가며 마지막으로 닿는 거리다.
         Sid enemy{};for (const auto candidate:s.keepIsland->Enemies()) if (!s.keepIsland->Protects(candidate)) { enemy=candidate;break; } // 가려진 구역을 벗어난 첫 적이다.
         if (base>0 && enemy.value) { // 첫 적을 왼쪽에 둔 자리에서 물어 마지막으로 찾은 거리를 잰다. 캐논은 포구 높이가 맞아야 하므로 세로도 0.5칸씩 옮긴다.
-            const auto left=KeepIslandSlot::Real(pool.Slot(enemy),KeepIslandSlot::kX),top=KeepIslandSlot::Real(pool.Slot(enemy),KeepIslandSlot::kY)+(static_cast<float>(s.core.types[type].footY)-1)/2;const auto original=s.gunTargetState.scale;const auto own=s.UnitScale(sid);
+            const auto left=KeepIslandSlot::Real(pool.Slot(enemy),KeepIslandSlot::kX),top=KeepIslandSlot::Real(pool.Slot(enemy),KeepIslandSlot::kY)+(static_cast<float>(s.core.types[type].footY)-1)/2;const auto original=s.gunTargetState.scale;const auto own=s.UnitRange(sid);
             for (const bool raised:{true,false}) { // 이 유닛의 배율과 종류별 값을 같은 순간에 잰다.
                 s.gunTargetState.scale=[factor=raised ? own : 1.0](const GunTargetQuery&) { return factor; };
                 for (int step=130;step<5200;++step) if (s.gunTarget->FindTarget(left+static_cast<float>(step/13)*0.1F,top+static_cast<float>(step%13-6)*0.5F,type,6,1).value) (raised ? range : plain)=(step/13)*0.1; // 0.1칸씩 멀어진다.
