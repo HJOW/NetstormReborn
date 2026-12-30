@@ -1,5 +1,6 @@
 // webpack 설정이다: 웹 판본의 모든 스크립트(`www/bootstrap.js` 에서 import 로 닿는 ES 모듈 전체)를 번들 하나로 묶는다.
 // 사용(webpj 폴더에서): `npm run build`(운영, 최소화) · `npm run build:dev`(개발, 최소화 없음·소스 맵) · `npm run check-bundle`(크기 한도 검사).
+// 같은 폴더의 `www/dist/homepage.js` 는 번들 대상이 아니다(메인 메뉴를 바꾸는 별도 스크립트, 2026-12-30 WB04-E3071).
 // 산출물은 `www/dist/netstorm.bundle.js` 하나이며 index.html 이 <script defer> 로 불러온다. 게임 자료(`www/data`)·글꼴은 번들에 넣지 않고 지금처럼 같은 출처에서 따로 받는다.
 // 클래스·함수 이름은 최소화해도 보존한다(`keep_classnames`/`keep_fnames`): 시험·진단이 `constructor.name` 등을 읽고 오류 문구가 이름을 쓰기 때문이다.
 // (2026-11-24 WB04-E1293: 사용자 지시로 스크립트 전체를 번들 하나로 묶어 크기를 확인하려고 추가. 크기 한도는 tools/check-bundle-size.js)
@@ -24,7 +25,7 @@ module.exports = (env, argv) => {
         output: {
             path: path.resolve(__dirname, 'www', 'dist'),
             filename: '[name].bundle.js',
-            clean: true, // dist 에는 번들만 있으므로 빌드마다 비운다.
+            clean: { keep: /^homepage\.js$/ }, // 빌드마다 비우되 번들에 넣지 않는 homepage.js 는 사용자가 고치는 파일이라 남긴다. (2026-12-30 WB04-E3071)
             // 검사에 통과한 빌드는 같은 바이트여도 출력 시각을 갱신해 ensure-bundle의 반복 재생성을 막는다.
             compareBeforeEmit: false,
             publicPath: 'auto', // 하위 경로 정적 배포에서도 번들 자신의 주소를 기준으로 한다(번들에는 추가 조각이 없다).

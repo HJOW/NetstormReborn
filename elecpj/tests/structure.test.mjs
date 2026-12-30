@@ -75,3 +75,11 @@ test('webpack 출력은 elecpj/app/dist 에만 쓰고 index.html 이 같은 번�
     assert.equal(resolved.entry['netstorm-electron'], path.join(ELECPJ_ROOT, 'src', 'bootstrap-electron.js'));
     assert.ok(read('app/index.html').includes(`dist/${config.BUNDLE_NAME}`));
 });
+
+// homepage.js 는 번들에 묶지 않고 원본과 같은 바이트로 옆에 두며, 화면 문서가 번들과 따로 불러온다. (2026-12-30 WB04-E3071, EL-HOME-1)
+test('homepage.js 원본과 빌드 사본이 같고 index.html 이 따로 불러온다', () => {
+    const html = read('app/index.html'); assert.ok(html.includes('src="dist/homepage.js" async')); assert.ok(html.includes("'netstorm-homepage'"));
+    assert.ok(!read('src/bootstrap-electron.js').includes('homepage.js'));
+    const built = path.join(ELECPJ_ROOT, 'app', 'dist', 'homepage.js');
+    if (fs.existsSync(path.join(ELECPJ_ROOT, 'app', 'dist', 'netstorm-electron.bundle.js'))) assert.ok(fs.readFileSync(built).equals(fs.readFileSync(path.join(ELECPJ_ROOT, 'app', 'homepage.js'))), '빌드 사본이 다릅니다: npm --prefix elecpj run build');
+});

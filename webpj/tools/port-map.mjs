@@ -158,6 +158,7 @@ export const WEB_ONLY = Object.freeze({
     'www/modding/mod-worker-source.js': '기준선에 없는 단일 번들의 실행기 데이터 해독·Native debug 읽기(E1478)',
     'www/modding/mod-math.js': '기준선에 없는 모드 전용 고정 JS 수학/엔진별 libm 차이 제거(E1480)',
     'www/ui/mod-panel.js': '기준선에 없는 모드 파일 가져오기/명시교체·활성/삭제·오류 관리 DOM(E1483)',
+    'www/ui/homepage-menu.js': '번들 밖 homepage.js의 메인 메뉴 버튼 추가·클릭 변경(원본 없음, webpj·elecpj 전용, E3071)',
     'www/ui/settings-transfer-panel.js': '사용자 추가 요구의 설정 JSON 입력/클립보드 복사 DOM 창(E1487, 웹 전용)',
     'www/core/keep-island-upgrades.js': '21차 캠페인의 유닛 업그레이드. cpppj에는 없는 새 콘텐츠다(E3066)',
     'www/core/ai-priest-safety.js': '20차 개선 AI의 사제 안전 판단. 기준선 뒤에 생긴 cpppj o/AiPriestSafety(CP1592)를 옮긴 것이며 다음 기준선 갱신 때 행으로 바꾼다(E3064)',

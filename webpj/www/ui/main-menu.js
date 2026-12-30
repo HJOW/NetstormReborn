@@ -86,21 +86,23 @@ function placeRow(buttons, screenWidth, y) {
 // 크기 맞춤 → 최대 폭 통일 → 윗줄(0~3번)·아랫줄(4번 이후) 가운데 배치 순서이며, 위치는 float32 로 저장된다.
 // 사용: layoutMainMenuButtons(buttons, font, 1024, 768) 뒤 각 버튼의 bounds() 로 화면 위치를 읽는다. widthReferences는 표시하지 않고 공통 폭만 측정할 기준 버튼이다. (2026-10-23 WB03-M1)
 // fonts(FontSet)는 한국어 라벨을 유니코드 글꼴로 잴 때 필요하다(영어 라벨만 있으면 생략 가능). (2026-10-31 WB03-N)
-export function layoutMainMenuButtons(buttons, font, screenWidth, screenHeight, fonts = null, widthReferences = []) {
+// extras 는 homepage.js 가 더한 버튼 { row, button } 목록이다. 각 줄의 원본 버튼 뒤에 붙고, 문구가 길면 공통 폭도 함께 넓어진다. 비어 있으면 배치는 전과 같다. (2026-12-30 WB04-E3071)
+export function layoutMainMenuButtons(buttons, font, screenWidth, screenHeight, fonts = null, widthReferences = [], extras = []) {
+    const added = (row) => extras.filter((entry) => entry.row === row).map((entry) => entry.button); // 해당 줄에 더한 버튼이다.
     let widest = 0;
     // 실제 버튼과 cpppj 전체 메뉴의 기준 라벨을 같은 글꼴로 재고 가장 넓은 기본 폭을 찾는다.
-    for (const button of [...buttons, ...widthReferences]) {
+    for (const button of [...buttons, ...added(1), ...added(2), ...widthReferences]) {
         if (!button) continue;
         button.fitToText(font, fonts);
         if (widest < button.baseWidth) widest = button.baseWidth;
     }
     // 모든 버튼에 같은 폭을 쓴다(배율 적용 폭도 함께 갱신).
-    for (const button of buttons) if (button) button.setBaseWidth(widest);
+    for (const button of [...buttons, ...added(1), ...added(2)]) if (button) button.setBaseWidth(widest);
     // 원문은 y = 화면높이/3 + 55(윗줄)·+78(아랫줄)이다. 높이 800 이하는 그대로이고, 4차 와이드(높이 800 초과)에서는 같은 식이 버튼을 가운데 타이틀(640×480) 로고 위로 올리므로
     // 그림 기준 같은 위치(((높이-480)/2 + 112) + 55/78)를 쓴다(cpppj RawButtonControls::LayoutMainMenuControls 와 같은 Windows 10/11 와이드 호환 처리). (2026-11-22 WB04-E1224)
     const baseline = screenHeight > WIDE_HEIGHT ? Math.trunc((screenHeight - 480) / 2) + 112 : Math.trunc(screenHeight / 3);
-    placeRow(buttons.slice(0, FIRST_ROW_SLOTS), screenWidth, baseline + FIRST_ROW_OFFSET);
-    placeRow(buttons.slice(FIRST_ROW_SLOTS), screenWidth, baseline + SECOND_ROW_OFFSET);
+    placeRow([...buttons.slice(0, FIRST_ROW_SLOTS), ...added(1)], screenWidth, baseline + FIRST_ROW_OFFSET);
+    placeRow([...buttons.slice(FIRST_ROW_SLOTS), ...added(2)], screenWidth, baseline + SECOND_ROW_OFFSET);
 }
 
 // 타이틀 GIF 의 화면 위치를 구한다. 원본은 float(화면폭/2) - 그림폭×0.5, float(화면높이/2) - 그림높이×0.5 를 쓰고 정수로 절삭한다.
@@ -142,6 +144,8 @@ export class MainMenuScreen {
         this.slots = createMainMenuButtons(MAIN_MENU_SLOTS, includeAllButtons, { translate, encode: (text) => resources.fonts.encode(text), canQuit, canEdit, canMultiplayer, canIntro });
         // cpppj 기본8개 라벨의 폭 측정 전용 버튼이다. 부착·그리기·입력·명령 실행에는 등록하지 않는다.
         this.widthReferenceSlots = createMainMenuButtons(MAIN_MENU_SLOTS, true, { translate, encode: (text) => resources.fonts.encode(text) });
+        // homepage.js 가 더한 버튼 { row, button } 목록이다. 기본은 비어 있다. (2026-12-30 WB04-E3071)
+        this.extras = [];
         // 화면 가로 크기(논리 픽셀)다.
         this.width = 0;
         // 화면 세로 크기(논리 픽셀)다.
@@ -199,9 +203,23 @@ export class MainMenuScreen {
         if (this.dialog?.update(nowSeconds)) this.dirty = true;
     }
 
-    // 실제로 만들어진 버튼 목록(빈 칸 제외)이다.
+    // 실제로 만들어진 버튼 목록(빈 칸 제외)이다. homepage.js 가 더한 버튼은 뒤에 온다.
     get buttons() {
-        return this.slots.filter((button) => button !== null);
+        return [...this.slots.filter((button) => button !== null), ...this.extras.map((entry) => entry.button)];
+    }
+
+    // homepage.js 가 더한 버튼을 바꿔 넣고 이미 배치한 화면이면 다시 배치한다. definitions 는 HomepageMenu.buttons() 의 목록이다. 진행 중인 누름은 실행 없이 취소한다.
+    // 펼침 메뉴와 대화상자는 그대로 둔다. (2026-12-30 WB04-E3071)
+    setExtraButtons(definitions) {
+        this.cancel();
+        this.extras = definitions.map(({ id, text, row, command }) => ({ row, button: new StoneButton({ label: id, command, display: text, encode: (value) => this.resources.fonts.encode(value) }) }));
+        if (this.width > 0) this._layoutButtons();
+        this.dirty = true;
+    }
+
+    // 현재 화면 크기로 원본 버튼과 더한 버튼을 함께 배치한다. (2026-12-30 WB04-E3071: resize 에서 분리)
+    _layoutButtons() {
+        layoutMainMenuButtons(this.slots, this.resources.font, this.width, this.height, this.resources.fonts, this.widthReferenceSlots, this.extras);
     }
 
     // 화면 크기에 맞춰 버튼을 다시 배치한다. 진행 중인 누름은 실행 없이 취소한다.
@@ -213,7 +231,7 @@ export class MainMenuScreen {
         // 화면 크기가 바뀌면 펼침 메뉴의 위치 기준이 사라지므로 닫는다. (2026-10-29 WB03-F)
         if (this.popup) this.popup.resize({ width, height });
         this.popup = null;
-        layoutMainMenuButtons(this.slots, this.resources.font, width, height, this.resources.fonts, this.widthReferenceSlots);
+        this._layoutButtons();
         this._fitDialog();
         this.dirty = true;
     }

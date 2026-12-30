@@ -32,6 +32,11 @@
                 document.body.appendChild(script);
             }
             load();
+            // 메인 메뉴를 바꾸는 별도 스크립트다. 번들과 따로 불러오므로 없거나(404 로그만 남음) 늦어도 게임 시작을 막지 않는다. 도착하면 앱에 알린다. (2026-12-30 WB04-E3071)
+            var homepage = document.createElement('script');
+            homepage.src = 'dist/homepage.js';
+            homepage.onload = function () { window.dispatchEvent(new Event('netstorm-homepage')); };
+            document.body.appendChild(homepage);
         })();
         </script>
     </body>

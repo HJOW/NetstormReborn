@@ -12,5 +12,7 @@
              webpj 의 index.html 과 달리 로컬 파일이라 재시도 로더가 없다. 게임 자료는 같은 출처의 data/ 주소로 메인 프로세스가 내준다.
              CSP의 인라인·eval과 Blob은 격리된 모드 iframe/SES Worker가 상속하므로 필요하다. 외부 연결·객체·폼은 차단한다. -->
         <script src="dist/netstorm-electron.bundle.js" defer></script>
+        <!-- 메인 메뉴를 바꾸는 별도 스크립트다(원본 app/homepage.js). 번들과 따로 불러오므로 없어도 404 로그만 남고 게임은 정상 동작한다. (2026-12-30 WB04-E3071, EL-HOME-1) -->
+        <script src="dist/homepage.js" async onload="window.dispatchEvent(new Event('netstorm-homepage'))"></script>
     </body>
 </html>

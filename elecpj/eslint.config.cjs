@@ -35,4 +35,9 @@ module.exports = [
         files: ['src/**/*.js'],
         languageOptions: { sourceType: 'module', globals: globals.browser },
     },
+    {
+        // 번들 밖에서 일반 스크립트로 실행하는 homepage.js 다. 템플릿의 setup 인자는 아직 쓰지 않는다. (2026-12-30 WB04-E3071)
+        files: ['app/homepage.js'],
+        languageOptions: { sourceType: 'script', globals: globals.browser },
+    },
 ];

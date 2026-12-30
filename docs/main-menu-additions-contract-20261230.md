@@ -1,6 +1,6 @@
 # 메인 메뉴 추가 요구 — 팁 삭제, 도움말의 "지식", homepage.js (공통 계약)
 
-2026-12-30 사용자 요청으로 등록했다. 아직 구현하지 않았다. 판본별 항목은 [cpppj·공통](../LEFT_JOBS.md#main-menu-additions), [dotnetpj](../LEFT_JOBS.dotnetpj.md#main-menu-additions), [webpj·elecpj](../LEFT_JOBS.webpj.md#main-menu-additions)에 있다.
+2026-12-30 사용자 요청으로 등록했다. C는 [E3071](webpj-elecpj-homepage-3071-20261230.md)에서 구현했다. 판본별 항목은 [cpppj·공통](../LEFT_JOBS.md#main-menu-additions), [dotnetpj](../LEFT_JOBS.dotnetpj.md#main-menu-additions), [webpj·elecpj](../LEFT_JOBS.webpj.md#main-menu-additions)에 있다.
 
 | 작업 | cpppj | dotnetpj | webpj | elecpj |
 | --- | --- | --- | --- | --- |
@@ -8,7 +8,7 @@
 | B. 도움말 메뉴의 "지식" | 대상 | 대상 | 대상 | 대상 |
 | C. `homepage.js` | — | — | 대상 | 대상 |
 
-진행 순서는 A → B → C이고, A와 B는 cpppj → dotnetpj → webpj·elecpj 순서로 한다. 아래에서 "사용자"라고 적지 않은 세부는 코드를 읽고 에이전트가 정한 것이다.
+진행 순서는 사용자 지시로 C를 먼저 하고 A → B로 이어 간다. A와 B는 cpppj → dotnetpj → webpj·elecpj 순서로 한다. 아래에서 "사용자"라고 적지 않은 세부는 코드를 읽고 에이전트가 정한 것이다.
 
 ## A. 업데이트·기술 지원 팁 삭제
 
@@ -79,7 +79,7 @@
 
 두 판본의 파일은 따로 둔다. webpj의 홈페이지용 버튼이 elecpj에 그대로 들어가지 않게 하기 위해서다.
 
-**게임이 제공할 기능.** 이름은 구현할 때 확정한다.
+**게임이 제공할 기능.** 이름은 E3071에서 `menu.addButton`·`menu.overrideButton`·`menu.language`로 확정했다.
 
 - 버튼 추가: 고유 이름, 언어별 문구, 윗줄/아랫줄, 누를 때 실행할 함수
 - 기존 버튼의 클릭 바꾸기: 대상 버튼 이름과 함수. 함수는 원래 동작을 부를 수 있다

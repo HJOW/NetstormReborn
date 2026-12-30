@@ -191,6 +191,9 @@ export function verifyPackage(directory, platform, arch) {
     for (const file of [layout.executable, path.join(application, 'main', 'main.js'), path.join(application, 'preload', 'preload.js'), path.join(application, 'app', 'dist', 'netstorm-electron.bundle.js'), path.join(application, 'app', 'dist', 'options-host.cjs'), path.join(application, 'app', 'dist', 'editor-host.cjs'), path.join(application, 'app', 'dist', 'root-host.cjs'), path.join(application, 'app', 'dist', 'recovery-host.cjs'), path.join(layout.resources, 'data', 'manifest.json'), path.join(layout.resources, 'data', 'netstorm.tarc'), path.join(layout.resources, 'editor-maps', 'd', 'TEST01.fort'), path.join(layout.resources, 'editor-maps', 'd', 'TEST01.english'), path.join(layout.fonts, 'Galmuri11.woff2'), path.join(layout.fonts, 'NotoSansJP-VariableFont_wght.ttf'), path.join(directory, 'licenses', 'manifest.json')]) {
         if (!fs.statSync(file).isFile()) throw new Error('배포판 필수 파일이 없습니다: ' + file);
     }
+    // 메인 메뉴를 바꾸는 별도 스크립트다. 원본이 있으면 배포판에도 같은 바이트로 있어야 한다. (2026-12-30 WB04-E3071, EL-HOME-1)
+    const homepage = path.join(ROOT, 'app', 'homepage.js'), packagedHomepage = path.join(application, 'app', 'dist', 'homepage.js');
+    if (fs.existsSync(homepage) && (!fs.existsSync(packagedHomepage) || !fs.readFileSync(packagedHomepage).equals(fs.readFileSync(homepage)))) throw new Error('배포판의 homepage.js가 없거나 원본과 다릅니다.');
     // 개인 프로필 fort는 배포 금지다(CPP1552). 편집 지도 폴더에 들어가면 실패로 알린다. (2026-12-24 E2993, EL-CP1552-1)
     for (const name of fs.existsSync(path.join(layout.resources, 'editor-maps', 'd')) ? fs.readdirSync(path.join(layout.resources, 'editor-maps', 'd')) : []) if (PERSONAL_PROFILE_FORTS.has(name.toLowerCase())) throw new Error('배포판에 개인 프로필 fort가 있습니다: ' + name);
     // 인트로 영상이 빠지거나 잘리면 메뉴의 Intro 단추가 사라지므로 바이트까지 확인한다. (2026-12-26 E3035)

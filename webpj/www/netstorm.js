@@ -196,6 +196,7 @@ import { KEEP_ISLAND_DATA_PATH, createKeepIslandFileSource, findKeepIslandStage,
 import { KEEP_ISLAND_NEXT_WAVE_TARGET, fillKeepIslandResult, keepIslandStatusText, keepIslandUpgradeItem, parseKeepIslandUpgradeTarget, readKeepIslandTexts } from './core/keep-island-text.js';
 import { createCanvasGlyphRasterizer } from './platform/glyph-rasterizer.js';
 import { MainMenuScreen, drawMainMenuBackground } from './ui/main-menu.js';
+import { HOMEPAGE_READY_EVENT, HomepageMenu } from './ui/homepage-menu.js'; // 번들 밖 homepage.js 의 메뉴 추가·변경을 잇는다. (2026-12-30 WB04-E3071)
 import { ClientGumpRoot } from './ui/client-gump-root.js';
 import { TITLE_SCREEN_COUNT, titleScreenIndexAt, titleScreenOrigin, titleScreenRgba } from './ui/title-screens.js';
 import { CHAT_FORMAT_COPY_LIMIT, CHAT_FORMAT_FRONT_VTABLE, chatFormatKey } from './ui/chat-format-dialog.js';
@@ -846,6 +847,8 @@ export class Netstorm {
         this._presenter = null;
         // 메인 메뉴 화면이다. 메인 메뉴에 처음 들어갈 때 만든다.
         this._mainMenu = null;
+        // 번들 밖 homepage.js 가 더한 버튼과 바꾼 클릭이다. 메인 메뉴를 처음 만들 때 연결하며 원본 비교 모드에서는 만들지 않는다. (2026-12-30 WB04-E3071)
+        this._homepage = null;
         // 클릭 전에는 메뉴 객체가 없으므로 원본 자산과 높이별 확대 그림을 별도로 보관한다.
         this._startBackdrop = null;
         // 시작 팁 창을 아직 보여 주지 않은 첫 메인 메뉴인지 여부이다(원본 전역 00542530, 초기 1). 환영 창이 아닌 시작 흐름이 끝나면 꺼진다. init 에서 다시 켠다. (2026-10-30 WB03-J)
@@ -2823,7 +2826,7 @@ export class Netstorm {
         this._mainMenu?.cancel();
         this._closeMissionLoading();
         this.closeMenuLoading();
-        this._mainMenu = null;
+        this._mainMenu = null; this._homepage = null;
         this._startBackdrop = null;
         this._terrainPreview = null;
         this._settings = null;
@@ -3173,6 +3176,7 @@ export class Netstorm {
                 // 메인 메뉴 배경은 팔레트 전환이 만든 Kencloud 구름 캐시이다(원본 DrawKencloud). 캐시가 없으면 메뉴가 구름 GIF 를 깐다. (2026-11-24 WB04-E1298)
                 cloudSource: () => this._clientKencloud?.cacheImage() ?? null,
             });
+            this._connectHomepage();
         }
         this._ensureSurface();
         // 원본 State 3 설치의 정리·메뉴 팔레트 전환(구름 구축)·주변음 기한 재설정을 메뉴 상태로 바꾸기 전에 실행한다. (2026-11-23 WB04-E1280)
@@ -3182,6 +3186,17 @@ export class Netstorm {
         this._displayDirty = true;
         this._playMenuMusic();
         this._runMainMenuStartup();
+    }
+
+    // homepage.js 의 메뉴 추가·변경을 방금 만든 메인 메뉴에 잇는다. 파일이 이미 와 있으면 바로, 늦게 오면 도착 알림을 받고 적용한다. 파일이 없으면 아무 일도 하지 않는다.
+    // 원본 화면과 비교하는 실행에서는 연결하지 않는다. (2026-12-30 WB04-E3071, WB-HOME-1)
+    _connectHomepage() {
+        if (this.options.originalComparison) return;
+        const view = this._view(), menu = this._mainMenu;
+        this._homepage = new HomepageMenu({ source: () => view.netstormHomepage, language: () => this._gameData?.language ?? this.options.language,
+            changed: () => { if (this._mainMenu !== menu) return; menu.setExtraButtons(this._homepage.buttons()); this._displayDirty = true; } });
+        this._homepage.load();
+        if (typeof view.addEventListener === 'function') this._listen(view, HOMEPAGE_READY_EVENT, () => this._homepage?.load());
     }
 
     // 메인 메뉴에 들어갈 때의 시작 창 흐름이다(원본 State3 부모 004b6fa9 이후의 Tell 순서).
@@ -3212,6 +3227,15 @@ export class Netstorm {
         } catch (error) {
             console.error('Netstorm: onMenuCommand 훅에서 예외가 발생했습니다.', error);
         }
+        // homepage.js 가 더한 버튼이나 바꾼 클릭이면 그쪽이 처리한다. 원래 동작은 넘겨받은 함수로 실행하며, 그사이 메뉴를 떠났으면 실행하지 않는다. (2026-12-30 WB04-E3071)
+        const menu = this._mainMenu;
+        if (this._homepage?.run(command, label, () => { if (this._mainMenu === menu && this._state === AppState.MAIN_MENU && !this._campaignWorld && !menu.dialog) this._runMenuCommand(command, label, point); })) { this._displayDirty = true; return; }
+        this._runMenuCommand(command, label, point);
+    }
+
+    // 메인 메뉴 버튼의 원래 동작을 실행한다. (2026-12-30 WB04-E3071: homepage.js 가 부를 수 있게 _onMenuCommand 에서 분리)
+    _runMenuCommand(command, label, point = null) {
+        if (this._hostQuitPending || this._hostResetPending) return;
         // Tell 명령(Campaign·Demo·Credits)은 대화상자를, menu 명령(Help·Options)은 펼침 메뉴를 연다.
         if (command.type === 'tell') {
             this._openTell(command.target);
