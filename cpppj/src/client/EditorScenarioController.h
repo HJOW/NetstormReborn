@@ -40,9 +40,11 @@ private:
     struct Input {
         EditorScenarioEditRequest request; // 입력 창의 제목, 처음 값, 길이다.
         std::function<std::uint32_t(std::string_view)> accept; // 확정한 글자를 반영하고 다음 페이지를 준다.
+        ScenarioText reason{ScenarioText::Invalid}; // 입력을 거부했을 때 보일 문구다.
     };
     std::string Say(ScenarioText text) const; // 화면 언어의 문구다.
     std::string Say(ScenarioText text,std::string_view value) const; // {0}을 채운 화면 언어의 문구다.
+    std::uint32_t Accept(std::uint32_t field,std::string_view value); // 입력을 검사해 반영한다. 거부 이유는 Apply가 화면 언어로 바꾼다.
     void Refresh(); // 고친 문서를 편집 언어로 풀어 설정 화면의 값을 다시 만든다.
     EditorScenarioRow ActionRow(std::string label,std::function<std::uint32_t()> action); // 누르면 action을 실행하는 행이다.
     EditorScenarioRow InputRow(std::string label,Input input); // 누르면 입력 창을 여는 행이다.

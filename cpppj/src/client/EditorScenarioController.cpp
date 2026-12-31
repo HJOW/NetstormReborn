@@ -127,7 +127,7 @@ void EditorScenarioController::ItemPage(std::vector<EditorScenarioRow>& rows,std
     const auto messages=edit_.Messages();const auto target=messages.at(message).items.at(item);const auto page=kItem|(message<<8)|item;const auto base=edit_.Document().defaultLanguage;rows.push_back({ItemLabel(target),0,0,false});
     if (!target.id.empty()) {
         const auto id=target.id;Input input;input.request={id,Say(ScenarioText::EditText)+": "+ScenarioLanguageName(language_),edit_.Text(id,language_),target.command.empty() ? kTextBytes : static_cast<std::int32_t>(kNsmapLabelBytes),target.command.empty()};
-        input.accept=[this,id,page](auto value) { edit_.SetText(id,language_,value);Refresh();return page; };rows.push_back(InputRow(Say(ScenarioText::EditText)+" ("+ScenarioLanguageName(language_)+")",std::move(input)));
+        input.reason=ScenarioText::Rejected;input.accept=[this,id,page](auto value) { edit_.SetText(id,language_,value);Refresh();return page; };rows.push_back(InputRow(Say(ScenarioText::EditText)+" ("+ScenarioLanguageName(language_)+")",std::move(input)));
         if (language_!=base) {
             rows.push_back({Say(ScenarioText::BaseText,ScenarioLanguageName(base)),0,0,false});const auto text=edit_.Text(id,base);std::size_t shown{};
             for (std::size_t at=0;at<text.size() && shown<8;++shown) { const auto end=std::min(text.find('\n',at),text.size());rows.push_back({"  "+Safe(Preview(std::string_view(text).substr(at,end-at),56)),0,0,false});at=end+1; } // 앞의 여덟 줄이면 무엇을 번역하는지 알 수 있다.
@@ -172,12 +172,16 @@ EditorScenarioEditRequest EditorScenarioController::Edit(std::uint32_t field) co
     EditorScenarioEditRequest result;
     if (field>=kInputs) result=inputs_.at(field-kInputs).request;
     else { result.key=Key(field);result.title=result.key+(result.key.starts_with("ai") ? " / "+Say(ScenarioText::EmptyInherits) : "");result.initial=model_.Document().Raw(result.key).value_or("");if (result.key.ends_with("Name")) result.maximum=30;else if (result.key=="title") result.maximum=240; }
-    CheckColumns(o::EncodeDisplayText(result.initial));
-    if (o::EncodeDisplayText(result.initial).size()>=static_cast<std::size_t>(result.maximum)) throw std::length_error("기존 시나리오 값이 이 입력창의 BYTE 상한을 넘습니다. 원문은 보존됩니다"); // 기존 긴 대본을 자동 절단하지 않는다.
+    const auto bytes=o::EncodeDisplayText(result.initial);bool fits=bytes.size()<static_cast<std::size_t>(result.maximum);try { CheckColumns(bytes); }catch (const std::length_error&) { fits=false; }if (!fits) throw std::length_error(Say(ScenarioText::TooLong)); // 기존 긴 대본을 자동 절단하지 않는다.
     return result;
 }
 // 입력은 UTF-8로 해독된 사용자 문자다. 표시토큰/Config escape는 저장 경계가 각각 처리한다.
 std::uint32_t EditorScenarioController::Apply(std::uint32_t field,std::string_view value) {
+    try { return Accept(field,value); }
+    catch (const std::length_error&) { throw std::length_error(Say(ScenarioText::TooLong)); }
+    catch (const std::logic_error&) { throw std::invalid_argument(Say(field>=kInputs ? inputs_.at(field-kInputs).reason : ScenarioText::Invalid)); } // 개발용 설명 대신 화면 언어의 이유를 보인다(2026-12-31 1604).
+}
+std::uint32_t EditorScenarioController::Accept(std::uint32_t field,std::string_view value) {
     const auto request=Edit(field);const auto bytes=o::EncodeDisplayText(value);if (bytes.size()>=static_cast<std::size_t>(request.maximum)) throw std::length_error("시나리오 입력 BYTE 상한 초과");
     CheckColumns(bytes);
     if (field>=kInputs) { const auto accept=inputs_.at(field-kInputs).accept;return accept(value); }

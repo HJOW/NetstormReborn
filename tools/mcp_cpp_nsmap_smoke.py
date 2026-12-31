@@ -178,6 +178,12 @@ def case_edit(options, check):
     game.picture("victory")
     check("승리 메시지의 버튼 두 개", [row for row in game.menu() if row.startswith("버튼:")] == ["버튼: 미션 나가기 [MissionAbort,1]", "버튼: 지식 보기 [ShowTechnology,55]"])
     game.pick("이전")
+    game.pick("메시지 추가")
+    game.pick("시작하고 몇 초 뒤")
+    game.write("45")
+    game.act("click", "확인", 10)
+    check("입력으로 만든 메시지의 화면으로 이어진다", any("45" in row for row in game.menu()) and any(row.startswith("본문:") for row in game.menu()))
+    game.pick("이전")
     game.pick("이전")
     game.pick("언어와 번역")
     game.picture("languages")
@@ -325,8 +331,46 @@ def case_merge(options, check):
     check("정상 종료", game.close() == 0)
 
 
-# 실행할 수 있는 확인의 이름이다. (2026-12-31 CP-NSMAP-3)
-CASES = {"edit": case_edit, "files": case_files, "campaign": case_campaign, "merge": case_merge}
+def content(fort):
+    """비교할 지도 내용이다. 원본 저장은 할 때마다 물체 목록의 순서를 바꾸므로 구역마다 바이트를 정렬하고, 난수가 든 자금·영역·덱 구역은 길이만 본다. (2026-12-31 CP-NSMAP-7)"""
+    parts, at = [], 2
+    # 이름이 있는 구역만 길이를 따라간다.
+    for index in range(35):
+        if at >= len(fort):
+            break
+        length = int.from_bytes(fort[at:at + 2], "little")
+        parts.append(sorted(fort[at + 2:at + length]) if index in (4, 5, 7, 9) or index >= 15 else length)
+        at += length
+    return parts
+
+
+def case_cross(options, check):
+    """다른 판본이 저장한 맵(--maps 폴더)을 열어 다시 저장해도 시나리오·번역·지도 내용이 같은지 본다. (2026-12-31 CP-NSMAP-7)"""
+    maps = options.output.resolve() / "cross" / "user" / "CustomMaps" / "D"
+    maps.mkdir(parents=True)
+    before = {}
+    # 맵만 복사하고 저장 전 내용을 기억한다.
+    for file in sorted(options.maps.glob("*.nsmap")):
+        (maps / file.name).write_bytes(file.read_bytes())
+        before[file.stem] = nsmap.parse(file.read_bytes())
+    game = Game(options, "cross")
+    # 맵마다 열고, 저장하고 나가 파일을 비교한다.
+    for name, old in before.items():
+        game.edit(name)
+        game.editor()
+        game.bar("게임", "메인 메뉴")
+        game.act("click", "예", 40)
+        game.home()
+        new = nsmap.parse((maps / f"{name}.nsmap").read_bytes())
+        check(name + " 지도 내용", content(new.fort) == content(old.fort))
+        new.fort = old.fort
+        check(name + " 시나리오와 번역", nsmap.serialize(new) == nsmap.serialize(old))
+    check("맵이 있다", bool(before))
+    check("정상 종료", game.close() == 0)
+
+
+# 실행할 수 있는 확인의 이름이다. cross는 --maps가 있을 때만 실행한다. (2026-12-31 CP-NSMAP-3)
+CASES = {"edit": case_edit, "files": case_files, "campaign": case_campaign, "merge": case_merge, "cross": case_cross}
 
 
 def main():
@@ -334,6 +378,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--case", choices=CASES)
+    parser.add_argument("--maps", type=Path, help="cross에서 열 맵이 든 폴더")
     parser.add_argument("--exe", type=Path, default=ROOT / "cpppj/build/bin/Release/Netstorm.exe")
     parser.add_argument("--game", type=Path, default=ROOT / "assets/game-data")
     options = parser.parse_args()
@@ -341,7 +386,7 @@ def main():
     if not options.case:
         options.output.mkdir(parents=True, exist_ok=False)
         command = [sys.executable, "-X", "utf8", __file__, "--output", str(options.output), "--exe", str(options.exe), "--game", str(options.game)]
-        running = [subprocess.Popen(command + ["--case", name], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8") for name in CASES]
+        running = [subprocess.Popen(command + ["--case", name], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf-8") for name in CASES if name != "cross"]
         texts = [process.communicate()[0] for process in running]
         print("\n".join(text.strip() for text in texts))
         return int(any(process.returncode for process in running))

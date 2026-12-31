@@ -13,7 +13,7 @@ enum class ScenarioText {
     Briefing,Victory,Defeat,After,PriestDead,PriestCaptured,TempleHalf,TempleDead,Named,Seconds,MessageName, // 메시지 조건이다.
     Continue,OpenMessage,Knowledge,Leave,NextMission,MissionName, // 버튼 동작이다.
     NewBody,Expression,Inherited,EmptyInherits,CommonFirst,AllyHelp,KeyHelp, // 입력 안내다.
-    Rejected,TooLong,Merged,Damaged,Newer,SaveFailed,Changed,NameTaken, // 오류와 알림이다.
+    Rejected,TooLong,Invalid,Merged,Damaged,Newer,SaveFailed,Changed,NameTaken, // 오류와 알림이다.
     Count // 문구 수다.
 };
 std::string ScenarioPhrase(ScenarioText text,std::string_view language); // 그 언어의 문구다. 모르는 언어는 영어로 준다. 언어 이름은 korean처럼 파일 확장자로 쓴다.

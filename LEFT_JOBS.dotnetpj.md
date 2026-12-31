@@ -61,7 +61,7 @@
 
 - [ ] **DN-NSMAP-1 읽기·쓰기·문구 바꾸기와 기존 맵 변환.** 완료 기준: 공통 표본과 원본 433개의 결과가 cpppj와 같다. 선행: CM-NSMAP-1, CP-NSMAP-2.
 - [ ] **DN-NSMAP-2 목록·열기·저장·Test Battle과 사용자 제작 캠페인.** 대상은 `EditorCatalogWorkspace.cs`·`EditorScenarioFiles.cs`·`ClientHostGame`의 편집 경로와 미션 읽기다. 완료 기준: 계약 4절의 동작이 cpppj와 같고, 공식 캠페인·스커미시·Twisted Tide·LAN이 전과 같다. 선행: DN-NSMAP-1, CP-NSMAP-4.
-- [ ] **DN-NSMAP-3 메시지·번역 편집 화면.** 언어 선택, 메시지 목록, 문구 편집, 메시지·버튼 추가와 삭제. 완료 기준: 여섯 언어에서 화면과 저장 결과가 cpppj와 같다. 선행: DN-NSMAP-2, CP-NSMAP-6.
+- [ ] **DN-NSMAP-3 메시지·번역 편집 화면.** 기준은 [1603](docs/cpp-canon-1603-20261231.md)과 [1604](docs/cpp-canon-1604-20261231.md)다. 언어 선택, 메시지 목록, 문구 편집, 메시지·버튼 추가와 삭제. 완료 기준: 여섯 언어에서 화면과 저장 결과가 cpppj와 같다. 선행: DN-NSMAP-2, CP-NSMAP-6.
 - [ ] **DN-NSMAP-4 개발 빌드의 실제 창과 교차 확인.** 완료 기준: 계약 7절의 5·6번을 실제 시계로 확인하고, cpppj와 elecpj가 저장한 맵을 열어 다시 저장해도 내용이 같다. 선행: DN-NSMAP-3.
 - [ ] **DN-NSMAP-5 배포본과 문서.** 세 판본의 구현이 끝난 뒤 함께 만든다. 완료 기준: 압축을 푼 Windows 배포본에서 한국어로 cpppj와 나란히 확인하고, WSL의 Linux x64 배포본에서 만들기·저장·Test Battle을 확인한다. 소스 배포판도 빌드된다. 전체 회귀는 시작 시점을 사용자에게 묻는다. 선행: DN-NSMAP-4, CP-NSMAP-6, EL-NSMAP-4.
 
