@@ -69,6 +69,7 @@
 #include <set>
 #include "o/OriginalText.h"
 #include "o/ConfigInterface.h" //HTML숫자모드의원문atol호출경계를공유한다.
+#include "platform/Utf8Path.h" // 이름 확인에 넘길 한글 경로를 UTF-8로 다룬다.
 #include <algorithm>
 #include <bit>
 #include <sstream>

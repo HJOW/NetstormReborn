@@ -80,6 +80,8 @@ EditorFiles::EditorFiles(std::filesystem::path root,std::vector<std::filesystem:
 }
 void EditorFiles::BindFileNameOwner(std::shared_ptr<o::RawFileName> fileNames) { if (!fileNames) throw std::invalid_argument("편집파일의공유경로소유자누락");fileNames_=std::move(fileNames); } // 다른임시고리를만들지않고같은주소/번호를이어받는다.
 std::shared_ptr<o::RawFileName> EditorFiles::FileNameOwner() const { return fileNames_; } // 조회는고리를전진시키지않는다.
+void EditorFiles::BindMapOverlay(std::shared_ptr<const EditorMapOverlay> overlay) { overlay_=std::move(overlay); } // 22차 nsmap 저장소의 수명 동안만 빌린다.
+std::filesystem::path EditorFiles::Target(const std::filesystem::path& path) const { if (overlay_ && overlay_->target) if (const auto other=overlay_->target(path)) return *other;return path; } // 저장소가 준 경로도 같은 작업 폴더 안의 파일이다.
 // 상대 파일명은 작업 루트 기준이며 폴더 링크를 통해 원본으로 들어가는 경우도 거부한다.
 std::filesystem::path EditorFiles::Checked(const std::filesystem::path& path) const {
     const auto target=Actual(path.is_absolute() ? path : root_/path);if (!Contains(root_,target)) throw std::invalid_argument("편집 파일 쓰기가 현재 작업 디렉터리를 벗어납니다");
@@ -160,6 +162,7 @@ std::vector<std::string> EditorFiles::MatchDisk(std::string_view pattern) const 
 std::optional<std::vector<std::uint8_t>> EditorFiles::TryRead(std::string_view configuredPath) const {
     if (configuredPath.find('\0')!=std::string_view::npos) throw std::invalid_argument("편집 목록 파일명의 NUL 경계 위반");
     const auto requested=PathFromUtf8(configuredPath);const auto path=PathToUtf8(requested.filename()).find_first_of("*?")==std::string::npos ? ResolvePath(configuredPath) : ResolvePath(PathToUtf8(requested.parent_path()))/requested.filename(); //파일명 wildcard를 fopen에 전달하는 원문 실패도 canonical wildcard 조회 없이 보존한다.
+    if (overlay_ && overlay_->read) if (auto bytes=overlay_->read(path)) return bytes; // 편집 중인 nsmap의 지도다.
     return o::BaseFileSystem(root_,{},fileNames_).TryRead(PathToUtf8(path)); // 같은작업root/빈TAFF목록정책을유지하고실제장치/선택경로만공유고리를사용한다.
 }
 // 원래 Prepare의 기존 파일 보존/새 파일 생성 순서를 설정 경로에서도 그대로 사용한다.
@@ -170,12 +173,12 @@ std::filesystem::path EditorFiles::PreparePath(std::string_view configuredPath,s
 }
 // 경로를 가진 파일의 원문분기는 아카이브/보조 경로보다 해당 실제 파일만 fopen한다.
 std::int32_t EditorFiles::Exists(std::string_view fileName) const {
-    const auto path=ResolvePath(fileName);static_cast<void>(o::ReadBaseFileDevice(PathToUtf8(path),*fileNames_));FILE* file=OpenEditorFile(path,false);if (!file) return 0;std::fclose(file);return 5; //41ab10의실제절대장치getter한칸뒤fopen이다.
+    const auto path=Target(ResolvePath(fileName));static_cast<void>(o::ReadBaseFileDevice(PathToUtf8(path),*fileNames_));FILE* file=OpenEditorFile(path,false);if (!file) return 0;std::fclose(file);return 5; //41ab10의실제절대장치getter한칸뒤fopen이다.
 }
 // 실제 작업 파일은 원문 resolver의출처5다. stat의쓰기비트는NTFS readonly속성을반영하고ACL쓰기성공검사는하지않는다.
 bool EditorFiles::ReadOnly(std::string_view fileName,const std::function<void(std::uint32_t)>& assertion) const {
     if (fileName.empty()) { if (!assertion) throw std::logic_error("편집 readonly의원문빈이름진단미연결");assertion(0x480);throw std::invalid_argument("편집 readonly의빈실제경로"); }
-    const auto path=ResolvePath(fileName);static_cast<void>(o::ReadBaseFileDevice(PathToUtf8(path),*fileNames_)); //41af80→41ad10의실제절대파일분기도stat앞에같은장치한칸을사용한다.
+    const auto path=Target(ResolvePath(fileName));static_cast<void>(o::ReadBaseFileDevice(PathToUtf8(path),*fileNames_)); //41af80→41ad10의실제절대파일분기도stat앞에같은장치한칸을사용한다.
 #ifdef _WIN32
     static_assert(_S_IWRITE==0x80); //원문stat mode하위BYTE의부호비트와같은CRT쓰기비트다.
     struct _stat64 status{};const auto result=_wstat64(path.c_str(),&status); //Windows10/11의 한글 경로는 원본 ANSI stat 대신 같은 wide CRT로 조회한다.
@@ -191,7 +194,7 @@ bool EditorFiles::ReadOnly(std::string_view fileName,const std::function<void(st
 }
 // 원문44d8d0은 현재 이름으로 chmod를 직접 호출하므로 장치 경로 고리를 예약하지 않는다. 실패 반환도 쓰기를 중단시키지 않는다.
 void EditorFiles::MakeWritable(std::string_view fileName,std::uint32_t mode) const {
-    if (mode!=0x180U) throw std::invalid_argument("편집 파일 장치의 미지원 원본 권한 모드");const auto path=Checked(PathFromUtf8(fileName));
+    if (mode!=0x180U) throw std::invalid_argument("편집 파일 장치의 미지원 원본 권한 모드");const auto path=Target(Checked(PathFromUtf8(fileName)));
 #ifdef _WIN32
     static_cast<void>(_wchmod(path.c_str(),static_cast<int>(mode))); //원본 권한 비트/실패 정책을 유지하고 Windows10/11의 경로 문자만 wide로 전달한다.
 #else
@@ -205,7 +208,8 @@ void EditorFiles::Write(std::string_view fileName,std::span<const std::uint8_t> 
 }
 // 실제Template저장은기존파일의tail을자르지않고원문BaseFile의mode1/fallback/void쓰기/반납순서를사용한다.
 void EditorFiles::WriteTemplate(std::string_view fileName,std::span<const std::uint8_t> bytes) const {
-    const auto path=Checked(PathFromUtf8(fileName));EditorTemplateWriter writer(path);
+    const auto path=Checked(PathFromUtf8(fileName));if (overlay_ && overlay_->write && overlay_->write(path,bytes)) return; // 편집 중인 맵은 nsmap 저장소가 저장한다.
+    EditorTemplateWriter writer(path);
     static_cast<void>(o::ReadBaseFileDevice(PathToUtf8(path),*fileNames_)); //41bb90→41b4c0은절대경로도같은459900을한번사용한다.r+b실패뒤w+b는같은예약을이어쓴다.
     if (!o::OpenBaseFileDisk(writer.state,PathToUtf8(path),1,1,writer.hooks)) throw std::runtime_error("편집Template작업본파일열기실패"); //0041b4c0의장치경로쓰기실패는예외이며TAFF/보조경로로재조회하지않는다.
     o::WriteBaseFile(writer.state,bytes,-1,writer.hooks); //새r+b/w+b FILE의현재0위치부터요청한이미지한element를쓴다.부모폴더는생성하지않는다.
@@ -216,7 +220,7 @@ TemplateFileWriteHooks EditorFiles::Writer() const {
 }
 // 실제 삭제 직전에 같은 canonical 경로를 다시 검사하며 원본/CD/작업루트 밖 요청은 수행하지 않는다.
 void EditorFiles::Delete(std::string_view fileName) const {
-    const auto path=Checked(PathFromUtf8(fileName)); // 디렉터리 제거와 재귀 삭제는 원문 DeleteFileA 경계에 포함되지 않는다.
+    const auto path=Checked(PathFromUtf8(fileName));if (overlay_ && overlay_->remove && overlay_->remove(path)) return; // 디렉터리 제거와 재귀 삭제는 원문 DeleteFileA 경계에 포함되지 않는다.
     static_cast<void>(o::ReadBaseFileDevice(PathToUtf8(path),*fileNames_)); //41aef0의절대장치판정도삭제성공/실패전에Client의같은한칸을사용한다.
 #ifdef _WIN32
     static_cast<void>(_wunlink(path.c_str())); //Windows10/11의 한글 파일명은 원본 ANSI unlink 대신 같은 wide CRT로 삭제한다.

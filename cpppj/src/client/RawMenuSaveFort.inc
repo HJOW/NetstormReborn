@@ -24,7 +24,7 @@ std::uint32_t AcceptSaveFort(std::uint32_t token) {
     if (context.sendMoney) { std::array<char,256> text{};static_cast<void>(textEntries->Backend().CopyText(root.entry,text));text.back()=0;return context.sendMoney(root.fortMode,std::string_view(text.data())); } //004c9350은 현재 편집 문자열을 읽은 뒤 송금하고1을 반환한다.
     effects.copyText=[this,&root](auto output) { static_cast<void>(textEntries->Backend().CopyText(root.entry,output)); };
     effects.alnum=[](auto value) { return std::isalnum(value); };effects.path=context.fortPath;
-    effects.exists=[&context](auto path) { const auto relative=std::filesystem::path(path).is_absolute() ? std::string(path) : o::NormalizeGamePath(path);std::error_code error;return std::filesystem::exists(context.work->ResolvePath(relative),error) ? 1 : 0; }; // 원문 GetFileAttributesA처럼 디렉터리도 비영이며 작업본 경계는 동일하게 검사한다.
+    effects.exists=[&context](auto path) { if (context.exists) { auto leaf=platform::PathToUtf8(platform::PathFromUtf8(path).stem());return context.exists(leaf) ? 1 : 0; }const auto relative=std::filesystem::path(path).is_absolute() ? std::string(path) : o::NormalizeGamePath(path);std::error_code error;return std::filesystem::exists(context.work->ResolvePath(relative),error) ? 1 : 0; }; // 원문 GetFileAttributesA처럼 디렉터리도 비영이며 작업본 경계는 동일하게 검사한다.
     effects.header=context.header;effects.setName=context.setName;effects.tell=context.tell;effects.readFort=context.readFort;
     try { return ConfirmSaveFortName(root.fortMode,effects); }catch (const std::exception& error) { if (!context.reportError) throw;context.reportError(error.what());return 0; } // 명시 파일 실패는 원본/이전 파일을 보존하고 편집창에서 재시도하게 한다.
 }

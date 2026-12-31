@@ -153,6 +153,11 @@ std::string KoreanStem(std::string_view path) {
     const auto separator=path.find_last_of("\\/");auto name=o::AsciiLower(path.substr(separator==path.npos ? 0:separator+1));const auto dot=name.find_last_of('.');if (dot!=name.npos) name.resize(dot);return name;
 }
 }
+// 공식 대본 목록에서 메뉴와 도움말을 뺀 나머지가 미션이다.
+bool IsOfficialMissionName(std::string_view name) {
+    const auto lower=o::AsciiLower(name.substr(0,name.find('\0')));if (lower.starts_with("keepisland")) return true;for (const auto menu:{"offical","tell","help","config"}) if (lower.starts_with(menu)) return false; // 메뉴 대본은 미션 이름이 아니다.
+    return std::find(kBuiltinKoreanNames.begin(),kBuiltinKoreanNames.end(),lower+".korean")!=kBuiltinKoreanNames.end();
+}
 // Twisted Tide 자료 이름이면 공식 번들에서 실제 파일 경로를 찾아 돌려준다.
 std::optional<std::filesystem::path> FindKeepIslandFile(const o::BaseFileSystem& files,const std::vector<std::filesystem::path>& roots,std::string_view name) {
     auto text=o::AsciiLower(name.substr(0,name.find('\0')));std::replace(text.begin(),text.end(),'\\','/');if (text.starts_with('/')) text.erase(0,1);if (!text.starts_with("d/keepisland")) return {};text.erase(0,2);

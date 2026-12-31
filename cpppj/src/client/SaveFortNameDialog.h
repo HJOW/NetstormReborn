@@ -36,6 +36,7 @@ struct SaveFortNameDialogContext {
     const EditorFiles* work{}; // 보호 원본과 구별된 실제 namespace를 반드시 지정한다.
     RawTextEntryContext editor; // 같은 공통 문자 UI의 벽시계/clipboard 장치다.
     std::function<std::string(std::string_view)> translate,fortPath; // 현재 번역과 fortSpec 선택/PathSpec의 원문 바이트 문자열이다.
+    std::function<bool(std::string_view)> exists; // 이름을 이미 쓰고 있는지 저장소에 묻는다. 비어 있으면 작업 폴더의 `.fort`만 본다(2026-12-31 CP-NSMAP-3).
     std::function<std::span<std::uint8_t>()> header; // 현재 Template owner의 header를 빌린다.
     std::function<void(std::string_view)> setName,tell,readFort; // 전체 이름 부모에는 같은 work 장치를 전달해야 한다.
     std::string currentName; // 생성 시 원문 current 이름을 안정된 NUL 문자열로 보유한다.

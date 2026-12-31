@@ -201,7 +201,9 @@
 #include "client/RawCampaignFactoryDisplay.h" //메타의같은가상표/배율그림도기존공통출력기를사용한다.
 #include "client/EditorSaveGoMain.h" //Yes/No의 실제 저장과 next3 예약을 일반 입력 뒤에 실행한다.
 #include "client/EditorTestBattle.h" //c2의 snapshot/Guide 교체와 편집 복귀 순서를 실제 일반 입력에 연결한다.
-#include "client/EditorScenarioController.h" // Editor의 별도 문서 UI와 같은 workspace/English 보장을 연결한다.
+#include "client/EditorScenarioController.h" // 시나리오 편집 화면과 nsmap 맵 저장소를 연결한다.
+#include "client/KoreanResources.h" // 공식 미션 이름을 구별한다.
+#include "client/EditorScenarioFiles.h" // 편집 중인 설정값을 현재 게임 설정으로 풀어 보인다.
 #include "client/SaveFortNameDialog.h" //실제 TextEntry/두 버튼/전체 Fort 이름 부모를 사용하는 모달이다.
 #include "client/TellTip.h" //같은 현재 팁 번호와 실제 Config/Tell을 일반 입력에서 갱신한다.
 #include "client/TextClipboard.h" //최초 TextEntry 생성 전에 같은 CF_TEXT 장치를 준비한다.
@@ -423,7 +425,9 @@ UberGump::UberGump(Client& client) : client_(client),missionOptions_(client.Game
     const auto catalogFiles=std::make_shared<EditorFiles>(editorRoots.work,editorRoots.protectedRoots,client_.Files().FileNameOwner()); // 생성은보호경로/같은Client경로소유자만연결한다. 목록의Template읽기와실제Editor가같은장치를공유한다.
     EditorCatalogSourceDevices catalogSource;catalogSource.root=client_.GameDirectory();catalogSource.metadataRoot=editorRoots.metadata;catalogSource.archiveOnly=[this](auto path) { return client_.Files().TryReadArchiveOnly(path); }; //실제 기존 등록순서의 TAFF만 읽어 완료키 삭제의 disk 우회를 막는다.
     editorCatalog_=std::make_shared<EditorCatalogWorkspace>(catalogFiles,std::move(catalogSource)); //한 장기 이관 owner를 목록과 실제 Editor 경로 모두에 공유한다.
-    scenarioFiles_=std::make_shared<EditorScenarioFiles>(editorCatalog_,client_.Configuration()); // 생성만으로 sidecar/현재 미션을 읽거나 쓰지 않는다.
+    EditorMapStoreHooks mapHooks;mapHooks.editing=[this] { return client_.GameplayGlobals()->world.editor!=0; };mapHooks.language=[this] { return FileLanguage(); };mapHooks.changed=[this] { mapCatalog_->Invalidate(); };mapHooks.log=[](auto text) { std::clog<<"nsmap: "<<text<<'\n'; };
+    mapHooks.merged=[this](const auto& issues) { std::string languages;for (const auto& issue:issues) { std::clog<<"nsmap merge: "<<issue.language<<' '<<issue.section<<" #"<<issue.occurrence<<' '<<issue.reason<<'\n';const auto name=ScenarioLanguageName(issue.language);if (languages.find(name)==languages.npos) languages+=(languages.empty() ? "" : ", ")+name; }mapNotice_=ScenarioPhrase(ScenarioText::Merged,FileLanguage(),languages); }; // 옮기지 못한 언어를 한 번 알리고 구역은 진단 기록에 남긴다.
+    maps_=std::make_shared<EditorMapStore>(editorCatalog_,client_.Configuration(),std::move(mapHooks));catalogFiles->BindMapOverlay(maps_->Overlay()); // 생성만으로 맵이나 현재 미션을 읽지 않는다.
     SoloMapCatalogEffects mapEffects; // 현재 실제 장치만 제공하며 목록 분류/행 처리는 기존 몸체를 사용한다.
     mapEffects.sectionNames=templateStorage_->SectionNamesOwner(); // 주Template/분류/메타가같은Client이름표와변환상태를빌린다.
     mapEffects.serializationGlobals=serializationGlobals_; // 목록의두임시MapProbe도실제manager생성자의같은전역0쓰기를공유한다.
@@ -433,8 +437,9 @@ UberGump::UberGump(Client& client) : client_(client),missionOptions_(client.Game
     mapEffects.userName=[this] { return world_ ? std::string(world_->Session().CurrentHandle()) : mapUserName_; };
     mapEffects.translate=[this](auto text) { return FontBytes(client_.Translate(o::DecodeDisplayText({reinterpret_cast<const std::uint8_t*>(text.data()),text.size()}))); };
     mapEffects.fileSpecKey=[this] { return mapFileSpec_.Current(); };
-    mapEffects.enumeratePaths=[this](auto pattern) { return editorCatalog_->Enumerate(pattern); }; //최초 loose 이관 뒤 같은 writable 폴더의 실제 OS 순서만 원문 목록에 전달한다.
-    mapEffects.readFile=[this](auto path) { return editorCatalog_->Read(path); }; //분류/메타의 현재 읽기가 같은 durable 삭제 상태를 지키며 원본으로 부활시키지 않는다.
+    const auto editingMaps=[this] { return fortSelectionMode_==2 || client_.GameplayGlobals()->world.editor; }; // 멀티플레이 요새 목록은 기존 `.fort`만 본다.
+    mapEffects.enumeratePaths=[this,editingMaps](auto pattern) { return editingMaps() ? maps_->Enumerate(pattern) : editorCatalog_->Enumerate(pattern); }; // 같은 이름의 nsmap과 기존 맵은 한 줄로 보인다.
+    mapEffects.readFile=[this,editingMaps](auto path) { return editingMaps() ? maps_->ReadForList(path) : editorCatalog_->Read(path); }; // 분류와 상태도 nsmap의 지도를 먼저 읽는다.
     mapCatalog_=std::make_unique<SoloMapCatalog>(client_.Files(),config,std::move(mapEffects));
     if (client_.UserData()) mapCatalog_->Window().limit=std::numeric_limits<std::int32_t>::max(); // 5차: 사용자 홈 정책의 제품은 Edit 목록 개수 제한(원문 50)을 없앤다. 긴 목록은 50행 창으로 스크롤한다.
     title_ = DecodeGif(client_.Files().Read(config.PathSpec("BackgroundGifSpec", "titleMenu")));
@@ -875,6 +880,9 @@ bool UberGump::FortSelectionEvent(const InputEvent& event) {
     const auto command=event.code&0x03ffffffU;
     if (command==kScrollMapListCommand) return ScrollMapList(event); // 5차: 원본에 없는 목록 스크롤 행이며 ReadFort/AskEditFort 분배와 독립이다.
     if (command!=kAskEditFortCommand && command!=kReadFortCommand) return false;
+    if (command==kReadFortCommand && !(event.code&InputCode::kRelease) && fortSelectionMode_) { // 편집할 맵이면 상태를 바꾸기 전에 파일을 열 수 있는지 본다.
+        const std::string name(scriptStrings_.Resolve(std::bit_cast<std::uint32_t>(event.y)));try { maps_->Check(name); }catch (const std::exception& error) { ShowMapNotice(MapErrorText(name,error));return true; }
+    }
     struct CatalogLoadingRetirement { // 목록 작성/HTML 메타 처리 전체 동안 안내를 보유하고 예외에도 같은 안내만 닫는다.
         RawMenuControls* menus{}; // 표시된 경우에만 실제 Client 장기 메뉴 장치를 빌린다.
         EditorCatalogWorkspace* catalog{}; // 로딩 구간의 복사 진행 콜백만 해제하며 기존 이관 장부는 유지한다.
@@ -1050,7 +1058,7 @@ void UberGump::MainMenu() {
     client_.GetRenderer().SetScene({}); client_.GetRenderer().SetBackground(nullptr);
     client_.GetRenderer().SetOverlay(nullptr);
     if (world_ && client_.Assets().Edition()==o::OriginalEdition::Patch1078) CleanupNativeStateWorld(0); //현재 Runtime 이탈은 원문 State3의 같은 전체 cleanup을 먼저 수행한다. Editor 모드0을 호스트에서 합성하지 않는다.
-    ClearWorld(); ReleaseCurrentGuideMission(); fortObjects_ = 0; briefingSections_.clear(); briefingIndex_ = 0;
+    maps_->Close();userMapMission_=false;ClearWorld(); ReleaseCurrentGuideMission(); fortObjects_ = 0; briefingSections_.clear(); briefingIndex_ = 0;
     client_.SurfaceStorage()->ownerMode.fort=true;client_.GameplayGlobals()->player.fortMode=true; // 원문 State3 공통 prefix의00594fb8=1을 같은 물리와 기존 Player 별칭에 전달한다. 전체 State3 부모의 나머지 연결은 별도다.
     state_.phase = ClientPhase::MainMenu; pageName_ = "main"; popup_.clear(); ClearPage(); input_.Cancel();
     client_.Pause(false); RefreshWindowTitle(); RebuildControls();
@@ -1059,9 +1067,11 @@ void UberGump::MainMenu() {
 void UberGump::PublishNativeMainMenuState() {
     const auto native=client_.LocalStateGlobals()->State();
     if (world_ || native.phase[0]!=3 || native.current[0] || native.immediate[0] || native.next[0]!=4) throw std::logic_error("실제 State3 공통 확정 뒤 메인 표시 계약");
+    maps_->Close();userMapMission_=false; // 메인 메뉴에서는 열어 둔 편집 맵이 없다.
     client_.GetRenderer().SetScene({});client_.GetRenderer().SetBackground(nullptr);client_.GetRenderer().SetOverlay(nullptr);popup_.clear();
     if (!rawButtons_->Menus()->HtmlWindowsOpen()) { state_.phase=ClientPhase::MainMenu;pageName_="main";page_={}; } //Welcome/검증 안내/Tips가 열려 있으면 그 실제 Dialog를 유지한다.
     input_.Cancel();RefreshWindowTitle();RebuildControls();
+    FlushMapNotice(); // 편집을 끝내며 저장한 맵의 알림이다.
     if (editor_ && editor_->directMetaFailed) { // 실패 창은 Native 정리가 끝난 메인 메뉴 위에서 한 번만 표시한다.
         editor_->directMetaFailed=false;const auto body="<p>"+LanHtmlText(client_.Translate("Multiplayer server connection failed. Check the address and port."))+"\n$Button="+client_.Translate("OK")+",Tell,Blank\n";
         rawButtons_->Menus()->ShowHtmlWindow(LoadingHtmlContext(CurrentMapView()),FontBytes(body),0,440,0);state_.phase=ClientPhase::Dialog;pageName_="main";RebuildControls();
@@ -1092,9 +1102,11 @@ void UberGump::RefreshWindowTitle() {
 // 원본 Begin의 현재 finish/release 뒤 새 빈 미션을 만든다. StartDemo의 직접 지정값도 설치 전에 공급한다.
 void UberGump::BeginMission(std::string name,std::uint32_t demo,std::uint32_t mode) {
     const bool keepIsland=IsKeepIslandMissionName(name);if (keepIsland && !PrepareKeepIsland(name)) return; // 21차 캠페인은 목록·다음 미션 단추·명령줄 어디에서 시작해도 여기서 자료를 만든다.
+    const bool userMap=!demo && !mode && !keepIsland && !maps_->Active() && !IsSkirmishMissionName(name) && !IsOfficialMissionName(name) && maps_->HasMission(name); // 공식 미션은 같은 이름의 nsmap이 있어도 바꾸지 않는다.
+    if (userMap) { try { maps_->Check(name); }catch (const std::exception& error) { ShowMapNotice(MapErrorText(name,error));return; } } // 손상된 파일이면 지금 화면을 그대로 둔다.
     if (mods_) mods_->End("replace"); // 새 Guide 생성 전에 옛 미션의 예약/구독을 닫는다.
     if (const auto parent=rawButtons_->MainMenuToken()) rawButtons_->KillGump(parent); //원본에 없는 --mission 예약은 첫 Native State3보다 앞일 수 있다. 실제 Begin 시 일반 메인 버튼 선택과 같은 부모 Kill을 예약해 Guide의 dialogsClear를 막지 않게 한다.
-    auto source=mission_ ? mission_->FileSource() : o::ConfigInterface::FileReader{};if (keepIsland) source=keepIslandSource_;else if (mission_ && IsKeepIslandMissionName(mission_->Name())) source={}; /* 21차 캠페인의 가상 파일은 자기 스테이지에만 쓴다. */ if (IsSkirmishMissionName(name) && skirmishSource_) source=skirmishSource_; /* 12차: 생성 스커미시는 가상 파일을 읽는다. */ auto effects=MissionTransitionEffects();effects.create=[this,demo,mode,source=std::move(source)](std::string_view target) { CreateMission(std::string(target),demo,mode,source); }; //기존 Guide를 해제하기 전에 명시 namespace를 소유 복사하며 다음 공장이 같은 source를 사용한다.
+    auto source=mission_ ? mission_->FileSource() : o::ConfigInterface::FileReader{};if (keepIsland) source=keepIslandSource_;else if (mission_ && IsKeepIslandMissionName(mission_->Name())) source={}; /* 21차 캠페인의 가상 파일은 자기 스테이지에만 쓴다. */ if (IsSkirmishMissionName(name) && skirmishSource_) source=skirmishSource_; /* 12차: 생성 스커미시는 가상 파일을 읽는다. */ if (userMapMission_) source={};if (userMap) source=maps_->MissionReader(client_.Configuration().Reader());userMapMission_=userMap; /* 22차: 사용자 제작 캠페인의 nsmap은 자기 미션에만 쓰고 다음 미션은 다시 찾는다. */ auto effects=MissionTransitionEffects();effects.create=[this,demo,mode,source=std::move(source)](std::string_view target) { CreateMission(std::string(target),demo,mode,source); }; //기존 Guide를 해제하기 전에 명시 namespace를 소유 복사하며 다음 공장이 같은 source를 사용한다.
     BeginGuideMission(name,effects);
 }
 // Guide 공장의 현재 Client 소비자다. 이전 미션 해제는 호출자가 원본 순서로 마친 상태여야 한다.
@@ -1262,7 +1274,7 @@ void UberGump::LoadMissionWorldBody(std::optional<std::string> requestedFort) {
         services.missionFortFileSelect=[this,select=std::move(fortFileSelect)](auto) {
             const auto current=client_.FortGlobals()->Current();if (current.empty()) throw std::logic_error("현재 Fort 파일 선택의 원문 빈 이름 진단");
             return select(o::DecodeDisplayText({reinterpret_cast<const std::uint8_t*>(current.data()),current.size()})); //00460680은 각 지역/서버 읽기 시점의 같은 curFort를 재조회하며 최초 요청 이름으로 고정하지 않는다.
-        };services.missionFortLoad.readOnly=[this](auto path) { if (IsSkirmishFortFile(path)) return true; /* 12차: 가상 fort는 항상 읽기 전용이다. */ return client_.Files().ReadOnly(path); };
+        };services.missionFortLoad.readOnly=[this](auto path) { if (IsSkirmishFortFile(path)) return true; /* 12차: 가상 fort는 항상 읽기 전용이다. */ if (const auto stored=NsmapFortReadOnly(path)) return *stored; /* 22차: nsmap만 있는 맵은 `.fort` 파일이 없다. */ return client_.Files().ReadOnly(path); };
         if (!mission_->FileSource()) services.missionFortLoad=BindDataManagerFileRead(std::move(services.missionFortLoad),client_.Files()); //일반10.78만 연결하며 명시Editor 작업본/삭제 장부 namespace는 유지한다.
         services.missionFortLoad.tooManyTypes=[] { throw std::logic_error("미션 Template 파일의 numTypes<256 진단"); };
         services.missionFortLoad.rejectFile=[](auto path) { throw std::runtime_error("미션 Template 잘못된 서명의 원본 삭제 요청: 보호 파일은 삭제하지 않습니다: "+std::string(path)); }; // 원본 삭제 요청을 보호 자산에 자동 적용하지 않는다.
@@ -1818,11 +1830,11 @@ void UberGump::Event(InputEvent event) {
     }
     if (transitionCode==kDialogDoNothing) return; // 원본 명령 자체는 효과가 없으며 HTML 부모는 발화 시 이미 Kill되었다.
     if (transitionCode==kEditorTestBattleCommand) {
-        EditorTestBattleHooks hooks;hooks.snapshot=[this] { if (client_.SurfaceStorage()->UsesNativeTransmissionDevices()) { SnapshotNativeCurrentMap(true);return; }if (!world_) throw std::logic_error("Test Battle의 실제 Editor Session 없음");world_->Session().SaveCurrentMap();PrepareScenarioTest(); }; // Fort snapshot 정상 복귀 뒤에만 보류 시나리오 문서와 사용자 English sidecar를 저장/보장한다(S1, 1277).
+        EditorTestBattleHooks hooks;hooks.snapshot=[this] { SaveEditorMap(); }; // 지도와 시나리오를 nsmap으로 저장한 뒤에만 Guide를 바꾼다.
         hooks.currentFortName=[this] { const auto bytes=client_.FortGlobals()->CurrentBytes();return std::string_view(reinterpret_cast<const char*>(bytes.data()),bytes.size()); }; //늦은 이름 복사는 같은 실제256BYTE의 NUL까지 읽는다.
-        hooks.guide=MissionTransitionEffects();hooks.guide.create=[this,files=scenarioFiles_](auto name) { CreateMission(std::string(name),0,0,[files,map=std::string(name)](auto path) { return files->ReadForMission(map,path); }); }; // Script는 사용자 workspace의 English 대체를 포함해 읽고 Fort/추가 파일은 기존 reader를 쓴다(S1, 1277). //실제 편집 작업본의 동일 namespace를 Script/별칭 Fort/재로드까지 소유한다.
+        hooks.guide=MissionTransitionEffects();hooks.guide.create=[this](auto name) { CreateMission(std::string(name),0,0,maps_->TestReader()); }; // 방금 저장한 파일에서 지도와 대본을 함께 읽고, 이어지는 다른 맵도 같은 사용자 맵 폴더에서 찾는다.
         hooks.pending=FortEditEffects().pending;hooks.requestEdit=[this] { RequestFortEditState(); };
-        try { static_cast<void>(DispatchEditorTestBattle(event,fortSelectionMode_,hooks)); }catch (const EditorScenarioPrepareError& error) { warnings_->Add(FontBytes(error.what())); }rebuild_=true;return; // sidecar 준비 실패는 Guide를 열기 전 snapshot에서만 경고로 처리한다(S1, 1277).
+        try { static_cast<void>(DispatchEditorTestBattle(event,fortSelectionMode_,hooks)); }catch (const EditorScenarioPrepareError& error) { ShowMapNotice(error.what()); }rebuild_=true;return; // sidecar 준비 실패는 Guide를 열기 전 snapshot에서만 경고로 처리한다(S1, 1277).
     }
     if (FortSelectionEvent(event)) return; // Guide와 실제 Gump 입력 뒤 원문 일반 부모의 같은 두 명령을 처리한다.
     if (MultiplayerOptionsEvent(event)) return; // 일반 옵션의 이름/연결 예약도 같은 Guide/Gump 뒤 일반 입력 큐에서 소비한다.
@@ -1866,7 +1878,8 @@ void UberGump::Event(InputEvent event) {
         context.random=[this](auto limit) { return client_.RandomGlobals()->Game().Next(limit); };context.camera=[this](float x,float y) { world_->CenterCamera(x,y); };context.revision=[this] { ++client_.GameplayGlobals()->MapRevision(); };context.pulseRegistered=[this](auto id) { static_cast<void>(rawButtons_->PulseRegisteredIfIdle(id)); };
         rawButtons_->Menus()->ShowEditorIslandWindow(std::move(context));rebuild_=true;
     })) return; // release는 소비만 하고 press는 실제 공장/부착/모달 등록을 수행한다.
-    if (transitionCode==kSaveGoMainCommand && !(event.code&InputCode::kRelease) && event.y && scenario_ && scenario_->Dirty()) { try { scenario_->Save(false); }catch (const std::exception& error) { warnings_->Add(FontBytes(error.what()));return; } } // sidecar 실패 전에 원문 nextState를 바꾸지 않아 보류 문서/현재 Editor를 유지한다.
+    if (transitionCode==kSaveGoMainCommand && !(event.code&InputCode::kRelease) && event.y && maps_->Active()) { try { SaveEditorMap(); }catch (const std::exception& error) { ShowMapNotice(error.what());return; }client_.LocalStateGlobals()->State().next[0]=3;return; } // 알림은 메인 메뉴가 열린 뒤에 보인다.
+    // 저장하지 못하면 편집 화면에 남아 고친 내용을 잃지 않는다.
     if (DispatchEditorSaveGoMain(event,client_.LocalStateGlobals()->State().next[0],[this] { if (client_.SurfaceStorage()->UsesNativeTransmissionDevices()) { SnapshotNativeCurrentMap(true);return; }if (!world_) throw std::logic_error("SaveGoMain의 현재 Session 없음");world_->Session().SaveCurrentMap(); })) return;
     if (transitionCode==0x02000079U) {
         if (!(event.code&InputCode::kRelease)) OpenSaveFortNameDialog(std::bit_cast<std::uint32_t>(event.y));

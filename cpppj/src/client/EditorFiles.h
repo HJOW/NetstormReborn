@@ -15,6 +15,14 @@ namespace netstorm::o { class RawFileName; } // 실제Client와작업파일장�
 // 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 EditorRoots, EditorFiles 형식이 있다.
 namespace netstorm::client {
 struct TemplateFileWriteHooks; //실제 Template 저장 부모가 사용하는 권한/쓰기 경계다.
+// 편집 중인 맵의 `.fort` 경로를 다른 실제 파일로 대신하는 연결이다. 22차 nsmap 저장소가 채운다(2026-12-31 CP-NSMAP-3).
+// 경로는 모두 작업 폴더 안에서 검사한 실제 경로다. 빈 함수는 대신하지 않는다는 뜻이다.
+struct EditorMapOverlay {
+    std::function<std::optional<std::vector<std::uint8_t>>(const std::filesystem::path&)> read; // 대신 읽은 바이트다. 빈 값이면 원래 파일을 읽는다.
+    std::function<std::optional<std::filesystem::path>(const std::filesystem::path&)> target; // 존재와 권한을 볼 실제 파일이다. 빈 값이면 원래 경로를 본다.
+    std::function<bool(const std::filesystem::path&,std::span<const std::uint8_t>)> write; // 대신 저장했거나 무시했으면 참이다.
+    std::function<bool(const std::filesystem::path&)> remove; // 지우지 않아야 하면 참이다.
+};
 // 5차: Editor가 쓰는 작업 루트·장부(metadata) 루트·원본 보호 루트를 한 곳에서 계산한 값이다.
 struct EditorRoots {
     std::filesystem::path work; // 편집 작업본(복사본/새 맵)을 두는 쓰기 가능 루트다. 사용자 홈 정책에서는 Saved Games 아래 Netstorm의 CustomMaps다.
@@ -30,6 +38,7 @@ public:
     EditorFiles(std::filesystem::path root,std::vector<std::filesystem::path> protectedRoots,std::shared_ptr<o::RawFileName> fileNames={}); //원본/CD보호루트를명시하며실제Client는같은경로고리도넘긴다. 독립장치는별도소유자를만든다.
     void BindFileNameOwner(std::shared_ptr<o::RawFileName> fileNames); // Template장치가같은source의고리소유권을파일조회전에연결한다. I/O/고리예약은하지않는다.
     std::shared_ptr<o::RawFileName> FileNameOwner() const; // 현재공유소유자만빌리며파일이나경로버퍼를조회하지않는다.
+    void BindMapOverlay(std::shared_ptr<const EditorMapOverlay> overlay); // 이 장치의 `.fort` 읽기·쓰기를 저장소에 연결한다. 연결하지 않으면 원래 파일을 그대로 쓴다.
     const std::filesystem::path& RootPath() const; //검사된 실제 작업 root를 I/O 장치에만 빌린다. 쓰기 보호 범위를 넓히지 않는다.
     std::filesystem::path RelativePath(std::string_view configuredPath) const; //같은 보호 검사를 통과한 전체 물리 상대 경로를 얻는다. 이름 첫점/파일명으로 축약하지 않는다.
     EditorFiles ExplicitNamespace(const std::filesystem::path& directory) const; // 5차: 사용자 홈의 명시 metadata 폴더를 현재 작업/보호 root를 모두 보호하는 장치로 만든다. 작업 root와 겹치면 거부하며 파일을 쓰지 않는다.
@@ -53,6 +62,8 @@ private:
     std::filesystem::path Checked(const std::filesystem::path& path) const; //현재 실제 경로가 작업 루트 안/모든 원본 루트 밖인지 확인한다.
     std::filesystem::path root_; //실제 정규화한 사용자 편집 작업 디렉터리다.
     std::vector<std::filesystem::path> protected_; //원본/CD와 다른 읽기 전용 자산 디렉터리들의 실제 경로다.
+    std::filesystem::path Target(const std::filesystem::path& path) const; // 존재와 권한을 볼 실제 파일이다. 연결이 대신하지 않으면 받은 경로다.
+    std::shared_ptr<const EditorMapOverlay> overlay_; // 편집 중인 맵을 nsmap으로 대신하는 연결이다. 없으면 비어 있다.
     std::shared_ptr<o::RawFileName> fileNames_; // 실제Template의존재/권한/읽기가같은Client고리의현재번호와물리칸을사용한다.
 };
 }

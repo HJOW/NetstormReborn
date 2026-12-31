@@ -3922,8 +3922,8 @@ target_link_libraries(netstorm_editor_scenario_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_editor_scenario_tests)
 
 # 22차 nsmap 문서의 표본·원본 변환 검사다(창 없는 일반 검사, 2026-12-31 CP-NSMAP-1·2).
-target_sources(netstorm_tests PRIVATE NsmapDocumentTests.cpp)
-add_executable(netstorm_nsmap_tests EXCLUDE_FROM_ALL FocusedTestMain.cpp NsmapDocumentTests.cpp)
+target_sources(netstorm_tests PRIVATE NsmapDocumentTests.cpp NsmapEditTests.cpp EditorMapStoreTests.cpp)
+add_executable(netstorm_nsmap_tests EXCLUDE_FROM_ALL FocusedTestMain.cpp NsmapDocumentTests.cpp NsmapEditTests.cpp EditorMapStoreTests.cpp)
 target_link_libraries(netstorm_nsmap_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_nsmap_tests)
 

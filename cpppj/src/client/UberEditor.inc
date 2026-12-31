@@ -15,7 +15,7 @@ struct UberGump::EditorRuntime {
     std::function<void()> multiplayerOptions; // 일반 State6의 실제 옵션 공장을 빌리며 미연결을 빈 창/성공으로 대체하지 않는다.
     std::function<void()> connectLan; // 실제 로컬 host/join 선택을 같은 일반 입력 소비자에 연결한다.
     std::string directMetaEndpoint;bool directMetaFailed{}; // 사용자 확정 주소는 State19 정리 뒤에도 보존하고 실패 안내는 메인 복귀 때 소비한다.
-    explicit EditorRuntime(Client& value):client(value),files(ResolveEditorRoots(value.GameDirectory(),value.UserData()).work,ResolveEditorRoots(value.GameDirectory(),value.UserData()).protectedRoots) {} //기존에는 자산 디렉터리의 형제 작업본, 5차 사용자 홈 정책에서는 CustomMaps를 작업 루트로, 같은 보호 루트를 선택한다. 생성만으로 파일/게임 상태를 쓰지 않는다.
+    EditorRuntime(Client& value,std::shared_ptr<const EditorMapOverlay> maps):client(value),files(ResolveEditorRoots(value.GameDirectory(),value.UserData()).work,ResolveEditorRoots(value.GameDirectory(),value.UserData()).protectedRoots) { files.BindMapOverlay(std::move(maps)); } //기존에는 자산 디렉터리의 형제 작업본, 5차 사용자 홈 정책에서는 CustomMaps를 작업 루트로, 같은 보호 루트를 선택한다. 생성만으로 파일/게임 상태를 쓰지 않는다.
     //호스트 메인 메뉴/종료에서 Session 수신기를 반납한 뒤 남은 실제 양끝/리스너를 닫는다.
     void Close() { if (metaWorld && metaWorld->ConnectionCallbackActive()) throw std::logic_error("실제 Meta Runtime 배송 중 unique 자식 종료");metaInput.reset();metaDisplay.reset();metaWorld.reset();if (transport) { client.ConnectionGlobals()->CloseAll();transport->CloseListener();transport.reset(); }metaTransport.reset(); } //호스트 종료는 입력/출력기를 먼저 닫은 뒤 실제 메타 Session/노드를 자기 owner로 반납한다.
     //큐/노드 소유권은 기존 전송의 SocketClosed/Track이 처리하고 이 경계는 실제 시각과 진단만 제공한다.
@@ -29,7 +29,7 @@ struct UberGump::EditorRuntime {
 };
 // 실제 파일 조회가 처음 필요할 때만 장기 작업 namespace의 장치를 만든다. World/Player/State 성공은 쓰지 않는다.
 EditorFortFileDevices& UberGump::EnsureEditorFortFiles() {
-    if (!editor_) editor_=std::make_shared<EditorRuntime>(client_);if (editor_->paths) return *editor_->paths;auto& e=*editor_;
+    if (!editor_) editor_=std::make_shared<EditorRuntime>(client_,maps_->Overlay());if (editor_->paths) return *editor_->paths;auto& e=*editor_;
     EditorFortPathEffects paths;paths.currentName=[this] { return client_.FortGlobals()->Current(); };paths.selectFileSpec=[this] { mapFileSpec_.SelectFort(); };paths.fileSpecKey=[this] { return mapFileSpec_.Current(); };
     paths.resolve=[this](auto configured) { return editorCatalog_->Resolve(configured); };paths.prepare=[this](auto configured) { static_cast<void>(editorCatalog_->Prepare(configured)); }; //현재 경로와 lazy 준비 모두 같은 이관 장부/삭제 상태를 공유한다.
     paths.assertion=[](auto line) { std::clog<<"Editor 파일 진단 "<<line<<'\n'; };e.paths=std::make_unique<EditorFortFileDevices>(e.files,client_.Files(),client_.Configuration(),std::move(paths));
@@ -45,20 +45,26 @@ void UberGump::OpenSendMoneyDialog(std::uint32_t target) {
 // 원문 이름 대화창은 현재 작업본과 Template 헤더를 동기 호출 동안 그대로 빌린다.
 void UberGump::OpenSaveFortNameDialog(std::uint32_t fortMode) {
     if (fortMode && (!world_ || !client_.GameplayGlobals()->world.editor)) throw std::logic_error("실제 Editor 밖의 Save as 파일 장치 미연결");
-    if (!editor_) editor_=std::make_shared<EditorRuntime>(client_); // mode0 새 이름 창은 World/State1 이전에도 같은 작업 파일 장치를 빌린다.
+    if (!editor_) editor_=std::make_shared<EditorRuntime>(client_,maps_->Overlay()); // mode0 새 이름 창은 World/State1 이전에도 같은 작업 파일 장치를 빌린다.
     SaveFortNameDialogContext context;context.work=&editor_->files;context.currentName=client_.FortGlobals()->Current();context.editor.now=[this] { return client_.WallSeconds(); };
-    context.reportError=[this](auto error) { warnings_->Add(FontBytes(error)); }; // sidecar 충돌/권한 실패도 일반 이름 입력창을 닫지 않고 표시한다.
+    context.reportError=[this](auto error) { ShowMapNotice(MapErrorText(client_.FortGlobals()->Current(),std::runtime_error(std::string(error)))); }; // 저장 실패도 이름 입력창을 닫지 않고 표시한다.
     BindTextClipboard(context.editor,textClipboard_); //최초 Chat이 이미 만든 공통 문자 UI와 같은 장치를 계속 빌린다.
     context.translate=[this](auto text) { return FontBytes(client_.Translate(o::DecodeOriginalText({reinterpret_cast<const std::uint8_t*>(text.data()),text.size()}))); };
     context.fortPath=[this](auto name) { mapFileSpec_.SelectFort();client_.FortGlobals()->SelectFileSpec();const auto configured=client_.Configuration().PathSpec(mapFileSpec_.Current(),name);return platform::PathToUtf8(editorCatalog_->Resolve(configured)); }; //같은 현재 FileSpec의 source/work 절대 경로도 명시 전체 매핑을 사용한다. Windows10/11 한글 경로는 원본 ANSI 대신 UTF-8다.
     context.header=[this] { const auto owner=client_.GameplayGlobals()->player.templateOwner;auto headers=templateStorage_->Headers();if (owner>=9 || headers.size()<static_cast<std::size_t>(owner+1U)*20U) throw std::out_of_range("Save as의 현재 Template 헤더 범위");return headers.subspan(static_cast<std::size_t>(owner)*20U,20); };
-    context.setName=[this,fortMode](auto name) { if (fortMode && scenarioFiles_) { const auto current=std::string(client_.FortGlobals()->Current());if (scenario_ && scenario_->Map()==current && scenario_->Dirty()) scenario_->Save(true);scenarioFiles_->CopyAs(current,name); }SelectCurrentFortName(name);CloseScenarioUi(true); };context.tell=[this](auto section) { Tell(std::string(section)); }; // 명시 Save as만 sidecar를 복사하며 일반 ReadFort/이름 선택에는 섞지 않는다.
+    context.exists=[this](auto name) { return maps_->Taken(name); }; // 같은 이름의 nsmap이나 기존 맵이 있으면 새 이름으로 쓰지 않는다.
+    context.setName=[this,fortMode](auto name) { // 편집 중의 Save as는 새 nsmap을 만들고 원래 맵은 그대로 둔다.
+        if (!fortMode || !maps_->Active()) { SelectCurrentFortName(name);CloseScenarioUi(true);return; }
+        const auto pending=scenario_ && scenario_->Map()==maps_->Name() ? std::optional(scenario_->Document()) : std::nullopt;const std::string target(name);
+        maps_->SaveAs(target,pending ? &*pending : nullptr,[this,&target] { SelectCurrentFortName(target); });CloseScenarioUi(true);FlushMapNotice();
+    };context.tell=[this](auto section) { Tell(std::string(section)); };
     context.readFort=[this](auto name) { const auto token=std::bit_cast<std::int32_t>(scriptStrings_.Store(name));client_.Input().PushCommand(kReadFortCommand,token,token); }; //원문 mode0은 같은 현재 이름 token을 두 인자에 복제하여 일반 입력 큐에 예약한다.
     rawButtons_->Menus()->ShowSaveFortNameDialog(std::move(context),fortMode,1); //원문 일반 입력은 event.y,1,NULL의 세 인자를 같은 공장에 전달한다.
 }
 //State1과3이 같은 Native 장치의 공통 준비를 원문 순서로 사용하고 선택 Editor 전역만 구별한다.
 void UberGump::PrepareNativeFortState(bool editing) {
     if (!editor_) throw std::logic_error("실제 State1/3 공통 장기 장치 누락");
+    if (!editing) maps_->Close(); // 메인 메뉴와 멀티플레이 요새는 기존 `.fort`를 그대로 쓴다.
     if (editing) PrepareNativeEditorEntry(client_.LocalStateGlobals()->State(),client_.LocalStateGlobals()->SourceType(),htmlGlobals_.background,client_.SurfaceStorage()->ownerMode.battle,[this] { if (!world_) throw std::logic_error("State1의 이전 Battle14 실제 Session 없음");SendBattleLeaveForState(world_->Session()); }); // 공통 출처/첫BYTE/이전 Battle 통지를 cleanup 전에 처리하며 State3의 전용 효과는 반복하지 않는다.
     CleanupNativeStateWorld(0); //실제 연결/AI/Deck/Kernel/Core/풀/HUD를 같은 원문 순서로 반납하고 새 Player를 만든다.
     if (commandGump_) static_cast<void>(rawButtons_->BubbleGump(commandGump_,0x02000088U,0,0)); //0042e440의 현재 Chat 부모 숨김이다.
@@ -107,7 +113,7 @@ o::LocalMissionParentResult UberGump::InstallPreparedFortState(bool prefixHud,st
     checkpoint.fort.setConfig=[this](auto name,auto value) { client_.Configuration().Set(name,o::DecodeOriginalText({reinterpret_cast<const std::uint8_t*>(value.data()),value.size()})); };
     checkpoint.fort.requestMission=[this,&session] { RequestCurrentGuideFort(session);state_.Post({"LoadMissionWorld",{}}); }; // 같은 Guide/State7 요청을 다음 호스트 작업으로 넘기며 편집 설치 꼬리를 실행하지 않는다.
     checkpoint.fort.outside=[](auto branch) { throw std::logic_error("Editor 기존 파일 외의 설치 분기:"+std::to_string(static_cast<int>(branch))); };
-    checkpoint.file.path=[&e] { return e.paths->PrepareCurrent(); };checkpoint.file.exists=[&e](auto path) { return e.paths->Exists(path); };checkpoint.file.title=[this] { RefreshWindowTitle(); }; // 기본 이름/설정 알림 뒤 선택된 실제 파일도 기존 이관 장부로 준비한 다음 존재를 검사한다.
+    checkpoint.file.path=[this,&e] { const auto path=e.paths->PrepareCurrent();if (client_.GameplayGlobals()->world.editor) maps_->Open(client_.FortGlobals()->Current());return path; };checkpoint.file.exists=[&e](auto path) { return e.paths->Exists(path); };checkpoint.file.title=[this] { RefreshWindowTitle(); }; // 기본 이름/설정 알림 뒤 선택된 실제 파일도 기존 이관 장부로 준비한 다음 존재를 검사한다.
     checkpoint.file.assertion=[](auto line) { std::clog<<"Editor Template 진단 "<<line<<'\n'; };checkpoint.file.outside=checkpoint.fort.outside;
     TemplateFileLoadHooks load;load.wrongName=[] { std::clog<<"Editor 파일명 불일치\n"; };load.tooManyTypes=[] { std::clog<<"Editor TYPE 개수 진단\n"; };load.rejectFile=[&e](auto path) { e.files.Delete(path); };checkpoint.load=e.paths->BindLoad(std::move(load));
     checkpoint.invalid.log=[this](auto channel,auto text) { client_.WriteDiagnosticLog(static_cast<std::int32_t>(channel),text); };
@@ -115,7 +121,7 @@ o::LocalMissionParentResult UberGump::InstallPreparedFortState(bool prefixHud,st
     checkpoint.invalid.erase=[&e](auto path) { e.files.Delete(path); }; // 원본 자산이 아닌 같은 작업본만 삭제한다.
     checkpoint.startup=EditorStartupStateHooks(); //State3과 같은 실제 기본 옵션/파일 부재 관문/벽시각 장치를 빌린다.
     if (!session.InstallExistingEditorCheckpoint(checkpoint,client_.ReadOnlyForts(),e.files)) return o::LocalMissionParentResult::ReturnWithoutCommit; // 원문 미션 분기는 공통 State1 확정도 생략한다.
-    if (client_.GameplayGlobals()->world.editor) { try { static_cast<void>(scenarioFiles_->EnsureEnglish(client_.FortGlobals()->Current())); }catch (const std::exception& error) { warnings_->Add(FontBytes(error.what())); } } // 정상 신규/기존 Editor 설치 뒤 사용자 work English만 생성한다. 삭제 표식/손상은 덮지 않는다.
+    if (client_.GameplayGlobals()->world.editor) { try { maps_->FinishOpening(); }catch (const std::exception& error) { ShowMapNotice(MapErrorText(maps_->Name(),error)); } } // 새 맵만 이때 파일이 생긴다. 기존 맵은 저장할 때까지 파일을 만들지 않는다.
     ExistingEditorAfterCheckpointEffects tail;tail.hud=[this](auto command) { rawButtons_->NotifyHudMode(command,1); };tail.wallSeconds=[this] { return client_.WallSeconds(); };
     tail.requestMusic=[this](auto name) { client_.WorldAudio().RequestMusic(name); };tail.fortPalette=[this] { const auto name=client_.Configuration().PathSpec("fortPal");client_.ChangeFortPalette({reinterpret_cast<const std::uint8_t*>(name.c_str()),name.size()+1}); };tail.islandCount=[&session] { return session.IslandCount(); };
     tail.battleOver=std::move(battleOver); // State6 앞단이 보관한 실제 결과/출처와 옵션 공장의 수명을 그대로 전달한다.
@@ -287,7 +293,7 @@ o::LocalMissionParentResult UberGump::InstallIntroNativeState(std::uint32_t sele
 //원문 State 참조와 실제 UI 자식만 같은 분배기에 결합하며 World/Source를 생성하지 않는다.
 void UberGump::EnsureNativeStateDispatcher() {
     auto& local=*client_.LocalStateGlobals();
-    if (!editor_) editor_=std::make_shared<EditorRuntime>(client_);
+    if (!editor_) editor_=std::make_shared<EditorRuntime>(client_,maps_->Overlay());
     if (!editor_->state) { // 새 이름 창에서 먼저 확보한 파일 장치가 있어도 실제 State 분배기는 별도로 처음 한 번 구성한다.
         auto& game=*client_.GameplayGlobals();auto& surface=*client_.SurfaceStorage();
         o::LocalMissionStateHooks hooks;hooks.logState=[](auto value) { std::clog<<"State "<<value<<'\n'; };hooks.parentState=[this](auto selected) { if (selected>=39 && selected<=42) return InstallIntroNativeState(selected);if (selected==19) return InstallMetaNativeState(selected);if (selected>=20 && selected<=38) return InstallMetaConnectionState(selected);if (selected==6) return InstallBattleReturnNativeState(selected);return selected==3 ? InstallMainMenuNativeState(selected) : InstallExistingEditorState(selected); };
@@ -315,6 +321,6 @@ void UberGump::PollEditorState() {
     if ((fort || next==3) && !editor_->committed) {
         world_->CompleteFortInstall(local); //공통 확정 뒤 실제 loaded 공개가 끝나야 호스트 사용자 입력 몸체를 만들 수 있다.
         BindCampaignUserInputServices(client_,*world_,editor_->selectCursor);userInput_=std::make_unique<UserInput>(client_,*world_);
-        editor_->committed=true;if (next!=6 || state_.phase!=ClientPhase::Dialog) { state_.phase=ClientPhase::Mission;pageName_=client_.GameplayGlobals()->world.editor ? "editor" : "mission";page_={};popup_.clear(); }RebuildControls(); // 일반 복귀의 실제 BattleOver Tell이 만든 호스트 모달 상태도 보존한다.
+        editor_->committed=true;if (next!=6 || state_.phase!=ClientPhase::Dialog) { state_.phase=ClientPhase::Mission;pageName_=client_.GameplayGlobals()->world.editor ? "editor" : "mission";page_={};popup_.clear(); }RebuildControls();if (client_.GameplayGlobals()->world.editor) FlushMapNotice(); // 일반 복귀의 실제 BattleOver Tell이 만든 호스트 모달 상태도 보존한다.
     }
 }

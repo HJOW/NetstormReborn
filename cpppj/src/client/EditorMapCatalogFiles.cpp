@@ -177,6 +177,13 @@ std::optional<std::vector<std::uint8_t>> EditorCatalogWorkspace::Read(std::strin
     const auto key=impl_->Key(configuredPath);if (key.find_first_of("*?")==std::string::npos) { impl_->Import(key);if (impl_->entries.contains(o::AsciiLower(key))) return impl_->files->TryRead(key); }if (auto bytes=impl_->files->TryRead(key)) return bytes;
     return impl_->source.archiveOnly ? impl_->source.archiveOnly(key) : std::nullopt; //이관되지 않은 archive-only 내용은 loose 목록/장부에 추가하지 않는다.
 }
+// Read와 달리 게임 폴더의 파일을 사용자 폴더로 옮기지 않는다. 열기만 한 맵이 파일을 만들지 않게 할 때 쓴다.
+std::optional<std::vector<std::uint8_t>> EditorCatalogWorkspace::Peek(std::string_view configuredPath) const {
+    const auto key=impl_->Key(configuredPath);impl_->Load();if (std::filesystem::is_regular_file(impl_->files->ResolvePath(key))) return impl_->files->TryRead(key);
+    if (const auto found=impl_->entries.find(o::AsciiLower(key));found!=impl_->entries.end() && found->second==kCompleted) return std::nullopt; // 사용자가 지운 파일이다.
+    if (const auto source=impl_->SourcePath(key);std::filesystem::is_regular_file(source)) return o::ReadFileBytes(source);
+    return impl_->source.archiveOnly ? impl_->source.archiveOnly(key) : std::nullopt;
+}
 // 없는 원본과 사용자가 지운 완료 항목을 구별한다. source/TAFF를 다시 가져오거나 장부를 바꾸지 않는다.
 bool EditorCatalogWorkspace::Deleted(std::string_view configuredPath) { const auto key=impl_->Key(configuredPath);impl_->Load();const auto found=impl_->entries.find(o::AsciiLower(key));return found!=impl_->entries.end() && found->second==kCompleted && !std::filesystem::exists(impl_->files->ResolvePath(key)); }
 }
