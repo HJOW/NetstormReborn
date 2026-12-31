@@ -571,7 +571,9 @@ void Screen::PresentColorFrame(std::span<const std::uint32_t> pixels) {
 // 입력 크기만 다르고 AA/FSR·레터박스·GDI 확대는 논리 크기 출력과 같은 몸체를 쓴다. (CP1594에서 크기 인자를 나눴다)
 void Screen::PresentColors(std::span<const std::uint32_t> pixels,int sourceWidth,int sourceHeight,bool fsr,const TemporalUpscaleInputs* temporal,float milliseconds) {
     if (pixels.size()!=static_cast<std::size_t>(sourceWidth)*sourceHeight) throw std::invalid_argument("보간 출력 화면의 실제 색 크기 오류");
-    const HWND window=static_cast<HWND>(window_);if (!IsWindowVisible(window) || IsIconic(window) || ((flags_&ScreenMode::kFullScreen) && !active_)) return;
+    const HWND window=static_cast<HWND>(window_);if (!IsWindowVisible(window) || IsIconic(window)) return;
+    const bool covered=(flags_&ScreenMode::kFullScreen) && !active_; // 초점을 잃은 전체화면이다. GDI로는 다른 창 위에 그릴 수 있어 멈추지만, GPU 출력기는 자기 창에만 표시하므로 계속 그린다. 멈추면 다른 모니터를 쓰는 동안 화면이 얼어붙는다. (2026-12-31 CP1607)
+    if (covered && !gpu_) return;
     auto output=PresentationRect(); // 기존 논리→표시 비율과 같은 레터박스다.
     if (gpu_) {
         GpuPresentOptions options;options.fsr=fsr;options.antiAliasing=gpuAntiAliasing_;options.temporal=temporal;options.temporalMilliseconds=milliseconds;
@@ -579,6 +581,7 @@ void Screen::PresentColors(std::span<const std::uint32_t> pixels,int sourceWidth
         if (present()) { gpuRebuilds_=0;return; }
         if (RebuildGpu() && present()) return;
         std::fprintf(stderr,"보간 GPU 표시 실패로 GDI 출력으로 되돌린다: %s\n",gpu_->LastError().c_str());gpu_.reset();gpuFsr_=gpuAntiAliasing_=false;
+        if (covered) return;
         output=PresentationRect(); // GPU가 사라진 뒤의 입력 역변환과 같은 GDI 사각형을 다시 사용한다.
     }
     const int width=output.right-output.left,height=output.bottom-output.top;if (width<=0 || height<=0) return;
