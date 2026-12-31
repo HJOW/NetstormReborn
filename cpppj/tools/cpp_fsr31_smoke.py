@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
-"""「업스케일링 방법」(FSR 3.1 / FSR 1.0)을 실제 창에서 누르며 확인한다(CP-FSR31-3·4).
+"""「업스케일링 방법」(FSR 3.1 / FSR 1.0)을 실제 창에서 누르며 확인한다(CP-FSR31-3~5).
 
 사용(저장소 루트): python -X utf8 cpppj/tools/cpp_fsr31_smoke.py [--exe <실행본>] [--game <게임 자료>] [--out extracted/cp-fsr31] [--time]
   메인 메뉴와 미션 중 Options의 전환, 바로 적용, 저장과 재실행, 세 출력 크기, 함께 쓸 수 없는 옵션, DLL이 없을 때, Reset All을 본다.
-  --time을 주면 확인 대신 세 크기에서 두 방법의 화면당 시간을 잰다. 사용자 폴더는 결과 폴더 안을 쓴다. 실제 창이 뜬다. 2026-12-31 CP1607에서 추가했다.
+  --time을 주면 확인 대신 세 크기에서 두 방법의 화면당 시간을 잰다. 사용자 폴더는 결과 폴더 안을 쓴다. 실제 창이 뜬다. 2026-12-31 CP1607에서 추가했고 2027-01-01 CP1608에서 기본값을 FSR 3.1로 바꿨다.
 """
 import argparse, os, re, shutil, subprocess, sys, time
 from pathlib import Path
@@ -94,15 +94,20 @@ def main():
     if args.time: return measure(args)
     user = args.out / 'user'; user.mkdir()
 
-    # 1. 기본값은 FSR 1.0이다. 메인 메뉴에서 3.1을 고르면 바로 바뀌고, 멈춘 화면은 떨리지 않고, 되돌리면 처음과 같다.
+    # 0. 저장한 적이 없으면 FSR 3.1로 그리고, 기본값을 쓴 것만으로는 설정 파일에 적지 않는다.
+    first = args.out / 'user-default'; first.mkdir(); folder, text, _ = play(args, 'default', [(90, *out('new')), (91, 'report', 'state')], first, 100)
+    assert states(folder)['state'] == ('1', '1', '') and saved(first) is None, (states(folder), saved(first)); default = shot(folder, 'new'); print('첫 실행: 기본 FSR 3.1, 저장값 없음')
+
+    # 1. FSR 1.0을 저장해 둔 사용자는 그대로다. 메인 메뉴에서 3.1을 고르면 바로 바뀌고, 멈춘 화면은 떨리지 않고, 되돌리면 처음과 같다.
     choose = lambda frame, name: [(frame, 'click', 'Options'), (frame + 10, 'click', ROW), (frame + 20, 'click', name)]
     folder, text, _ = play(args, 'menu', [(30, *out('old')), (31, 'report', 'old'), (34, 'click', 'Options'), (44, 'report', 'options'), (46, 'click', ROW), (56, 'report', 'rows'), (57, *out('rows')), (60, 'click', NEW),
-                                          (120, *out('new')), (121, 'report', 'new'), (135, *out('still')), *choose(140, OLD), (190, *out('old2')), (191, 'report', 'old2'), *choose(194, NEW)], user, 230)
+                                          (120, *out('new')), (121, 'report', 'new'), (135, *out('still')), *choose(140, OLD), (190, *out('old2')), (191, 'report', 'old2'), *choose(194, NEW)], user, 230, settings=';upscaler=fsr1')
     seen = states(folder); assert seen['old'][:2] == seen['old2'][:2] == ('0', '0') and seen['new'] == ('1', '1', ''), seen
     report = (folder / 'report.tsv').read_text(encoding='utf-8'); assert all(word in report for word in (ROW, NEW, OLD)), '옵션 행 없음'
     old, new = shot(folder, 'old'), shot(folder, 'new'); difference = np.abs(old - new); assert 0.5 < difference.mean() < 12, difference.mean()
     assert (new == shot(folder, 'still')).all(), '멈춘 화면이 계속 바뀜'; assert (old == shot(folder, 'old2')).all(), '되돌린 화면이 처음과 다름'; assert saved(user) == 'fsr31', saved(user)
-    print(f'메인 메뉴: 기본 FSR 1.0, 바꾸면 바로 적용(평균 차이 {difference.mean():.1f}/255), 멈춘 화면 고정, 되돌리면 처음과 같음, 저장값 fsr31')
+    assert np.abs(default - new).mean() < 1.2, '기본 화면이 고른 화면과 다름'
+    print(f'메인 메뉴: 저장한 FSR 1.0 유지, 바꾸면 바로 적용(평균 차이 {difference.mean():.1f}/255), 멈춘 화면 고정, 되돌리면 처음과 같음, 저장값 fsr31')
 
     # 2. 다시 실행해도 유지된다. 미션 중 Options에서도 바꿀 수 있다.
     folder, text, _ = play(args, 'restart', [(90, *out('new')), (91, 'report', 'new')], user, 100); assert states(folder)['new'] == ('1', '1', '') and np.abs(shot(folder, 'new') - new).mean() < 1.2
@@ -126,14 +131,17 @@ def main():
     bare = args.out / 'no-dll'; bare.mkdir(); shutil.copy2(args.exe, bare)
     for path in args.exe.parent.glob('*.dll'):  # 게임이 쓰는 다른 DLL은 그대로 둔다.
         if path.name.lower() != DLL: shutil.copy2(path, bare)
+    user4 = args.out / 'user-bare-default'; user4.mkdir(); folder, text, _ = play(args, 'missing-default', [(30, *out('old')), (31, 'report', 'state')], user4, 50, exe=bare / args.exe.name)
+    assert states(folder)['state'][:2] == ('0', '0') and saved(user4) is None and (shot(folder, 'old') == old).all(), (states(folder), saved(user4)); print('DLL 없음, 저장값 없음: FSR 1.0으로 표시하고 적지 않음')
+    folder, text, _ = play(args, 'dll-back', [(90, 'report', 'state')], user4, 100); assert states(folder)['state'] == ('1', '1', ''), states(folder); print('DLL이 돌아오면: 기본 FSR 3.1')
     user3 = args.out / 'user-bare'; user3.mkdir()
     folder, text, _ = play(args, 'missing', [(30, *out('old')), (34, 'click', 'Options'), (44, 'report', 'options')], user3, 50, settings=';upscaler=fsr31', exe=bare / args.exe.name)
     assert ROW not in (folder / 'report.tsv').read_text(encoding='utf-8') and saved(user3) == 'fsr1' and (shot(folder, 'old') == old).all(), saved(user3); print('DLL 없음: 행 숨김, FSR 1.0으로 표시하고 저장')
 
     # 6. Reset All 뒤에는 기본값으로 돌아간다.
-    play(args, 'choose', choose(30, NEW), user, 70); assert saved(user) == 'fsr31', saved(user)
+    play(args, 'choose', choose(30, OLD), user, 70); assert saved(user) == 'fsr1', saved(user)
     play(args, 'reset', [(30, 'click', 'Options'), (40, 'click', 'Reset All'), (56, 'click', 'Reset All')], user, 400)
-    folder, text, _ = play(args, 'after-reset', [(40, 'report', 'state')], user, 50); assert states(folder)['state'][:2] == ('0', '0') and saved(user) in (None, 'fsr1'), saved(user); print('Reset All: FSR 1.0으로 돌아감'); print('통과')
+    folder, text, _ = play(args, 'after-reset', [(40, 'report', 'state')], user, 50); assert states(folder)['state'] == ('1', '1', '') and saved(user) is None, (states(folder), saved(user)); print('Reset All: 기본 FSR 3.1로 돌아감'); print('통과')
 
 
 if __name__ == '__main__': main()

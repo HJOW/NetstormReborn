@@ -19,8 +19,8 @@ from nscfg import decode_file  # options.cfg의 난독화를 푼다.
 
 # 옵션 화면에서 누르고 표시 여부를 확인하는 향상된 에셋 옵션 행의 글자다.
 ROW = 'Use Enhanced Assets'
-# 시험용 사용자 폴더의 options.cfg에 써 넣는 기본 설정 문자열이다.
-BASE = 'SCREENW=1920;SCREENH=1080;autoDemo=0;tellTips=0;intro=1;WelcomeGiven=1;currentLanguage=english'
+# 시험용 사용자 폴더의 options.cfg에 써 넣는 기본 설정 문자열이다. 화소까지 견주므로 여러 화면을 모으는 기본값 FSR 3.1 대신 FSR 1.0을 고른다(2027-01-01 CP1608).
+BASE = 'SCREENW=1920;SCREENH=1080;autoDemo=0;tellTips=0;intro=1;WelcomeGiven=1;currentLanguage=english;upscaler=fsr1'
 
 
 def play(args, name, steps, user, frames, extra=(), pack=None):

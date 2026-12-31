@@ -217,14 +217,14 @@ TEST_CASE(GameMenus_OptionsEnhancedAssetsToggle) {
     CHECK(run(true,0).find("K,0,"+label+",33554541,s"+E("enhancedAssets=1")+",1,1")!=std::string::npos);
     CHECK(run(true,1).find("K,1,"+label+",33554541,s"+E("enhancedAssets=0")+",1,1")!=std::string::npos);
 }
-// FSR 3.1을 쓸 수 있을 때만 「업스케일링 방법」 하위 메뉴가 나온다. FSR 1.0이 먼저이고 현재 방법에 체크하며 각 행은 같은 방법을 고르는 명령을 보낸다. (2026-12-31 CP1607)
+// FSR 3.1을 쓸 수 있을 때만 「업스케일링 방법」 하위 메뉴가 나온다. 기본값 FSR 3.1이 먼저이고 현재 방법에 체크하며 각 행은 같은 방법을 고르는 명령을 보낸다. (2026-12-31 CP1607)
 TEST_CASE(GameMenus_OptionsUpscalerSubmenu) {
     const auto rows=LoadFixture(NETSTORM_GAME_MENUS_FIXTURE).rows;const auto row=std::find_if(rows.begin(),rows.end(),[](const auto& value) { return Number(Split(value[1],',')[0])==3U; });CHECK(row!=rows.end()); // 첫 Options 부모 행이다.
     const auto run=[&](std::string label,Upscaler current) { GameMenusScene scene((*row)[1]);auto hooks=scene.Hooks();hooks.upscalerLabel=std::move(label);hooks.upscaler=current;RawGameMenus menus(hooks);menus.Options();return scene.trace; };
     const auto E=[](std::string_view text) { return GameMenusScene::Encoded(text); };const auto line=[&](int check,Upscaler upscaler) { return "K,"+std::to_string(check)+","+E(UpscalerName(upscaler))+",33554581,s"+E(UpscalerTarget(upscaler))+",1,1"; };
     CHECK(run({},Upscaler::Fsr31).find(E("FSR 3.1"))==std::string::npos);
     for (const auto current:kUpscalerChoices) { // 두 방법을 각각 고른 상태의 메뉴를 만든다.
-        const auto trace=run("Upscaling Method",current);const auto first=trace.find(line(current==Upscaler::Fsr1,Upscaler::Fsr1)),second=trace.find(line(current==Upscaler::Fsr31,Upscaler::Fsr31));
+        const auto trace=run("Upscaling Method",current);const auto first=trace.find(line(current==Upscaler::Fsr31,Upscaler::Fsr31)),second=trace.find(line(current==Upscaler::Fsr1,Upscaler::Fsr1));
         CHECK(first!=std::string::npos && second!=std::string::npos && first<second && trace.find(E("Upscaling Method"),second)!=std::string::npos);
     }
 }

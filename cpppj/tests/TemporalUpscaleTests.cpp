@@ -94,10 +94,10 @@ TEST_CASE(Fsr31Upscaler_JitterCoversThePixelEvenly) {
     }
     CHECK(std::abs(sumX/kCount)<=0.03F && std::abs(sumY/kCount)<=0.03F);CHECK(Fsr31Upscaler::JitterAt(1)==(std::array<float,2>{0.0F,1.0F/3-0.5F}));
 }
-// fsr31만 FSR 3.1이고 없거나 모르는 값은 기본값 FSR 1.0이다(AGENTS 16차).
+// fsr1만 FSR 1.0이고 없거나 모르는 값은 기본값 FSR 3.1이다(AGENTS 16차, 2027-01-01 CP1608에 기본값 변경).
 TEST_CASE(UpscalerOption_ParsesStoredValueAndTarget) {
-    CHECK(ParseUpscaler("")==Upscaler::Fsr1 && ParseUpscaler("  ")==Upscaler::Fsr1 && ParseUpscaler("dlss")==Upscaler::Fsr1 && ParseUpscaler("fsr1")==Upscaler::Fsr1);
-    CHECK(ParseUpscaler("fsr31")==Upscaler::Fsr31 && ParseUpscaler(" FSR31 ")==Upscaler::Fsr31);CHECK(kUpscalerChoices.front()==Upscaler::Fsr1);
+    CHECK(ParseUpscaler("")==Upscaler::Fsr31 && ParseUpscaler("  ")==Upscaler::Fsr31 && ParseUpscaler("dlss")==Upscaler::Fsr31 && ParseUpscaler("fsr31")==Upscaler::Fsr31);
+    CHECK(ParseUpscaler("fsr1")==Upscaler::Fsr1 && ParseUpscaler(" FSR1 ")==Upscaler::Fsr1);CHECK(kUpscalerChoices.front()==Upscaler::Fsr31);
     for (const auto upscaler:kUpscalerChoices) { CHECK(ParseUpscalerTarget(UpscalerTarget(upscaler))==upscaler);CHECK(ParseUpscaler(UpscalerConfigValue(upscaler))==upscaler); } // 메뉴 명령과 저장값을 왕복한다.
     CHECK(!ParseUpscalerTarget("Patch1101.SetUpscaler(dlss)") && IsUpscalerTarget("patch1101.setupscaler(dlss)"));CHECK(!ParseUpscalerTarget("Patch1101.SetFrameQuality(1)") && !IsUpscalerTarget("Patch1101.SetFrameQuality(1)"));
     std::set<std::string_view> labels;for (const std::uint32_t language:{0U,2U,3U,4U,5U,7U}) labels.insert(UpscalerMenuLabel(language)); // 여섯 언어의 표기가 비지 않고 서로 달라야 한다.

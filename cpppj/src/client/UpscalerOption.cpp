@@ -8,8 +8,8 @@ namespace netstorm::client {
 namespace { constexpr std::string_view kTargetPrefix="patch1101.setupscaler("; /* 선택 명령의 소문자 접두다. */ }
 Upscaler ParseUpscaler(std::string_view value) {
     constexpr std::string_view kBlank=" \t\r\n"; // 앞뒤에서 버리는 글자다.
-    const auto first=value.find_first_not_of(kBlank);if (first==std::string_view::npos) return Upscaler::Fsr1;
-    return o::AsciiLower(value.substr(first,value.find_last_not_of(kBlank)-first+1))==UpscalerConfigValue(Upscaler::Fsr31) ? Upscaler::Fsr31 : Upscaler::Fsr1;
+    const auto first=value.find_first_not_of(kBlank);if (first==std::string_view::npos) return Upscaler::Fsr31;
+    return o::AsciiLower(value.substr(first,value.find_last_not_of(kBlank)-first+1))==UpscalerConfigValue(Upscaler::Fsr1) ? Upscaler::Fsr1 : Upscaler::Fsr31;
 }
 std::string_view UpscalerConfigValue(Upscaler upscaler) { return upscaler==Upscaler::Fsr31 ? "fsr31" : "fsr1"; }
 std::string_view UpscalerName(Upscaler upscaler) { return upscaler==Upscaler::Fsr31 ? "FSR 3.1" : "FSR 1.0"; }

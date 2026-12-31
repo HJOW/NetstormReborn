@@ -1359,17 +1359,21 @@ void Client::ApplyPresentationOptions() {
     InterpretFsrOptions(); // 화면 생성 전에도 옛 수동 FSR 설정을 선택 해상도와 동기화한다.
     if (!screen_) return;
     ApplyEnhancedAssets();
-    if (SelectedUpscaler()==Upscaler::Fsr31 && !TemporalUpscaleAvailable()) { // 저장된 방법을 지금 쓸 수 없으면 기본값으로 바꿔 저장한다(AGENTS 16차).
-        std::clog<<"FSR 3.1을 쓸 수 없어 업스케일링 방법을 FSR 1.0으로 바꾼다.\n";configuration_.Configuration().Set(std::string(kUpscalerConfigKey),std::string(UpscalerConfigValue(Upscaler::Fsr1)));
+    const bool fsr = IsFsrScreenResolution(presentWidth_, presentHeight_); // 현재 표시 폭이1280 이하이면 저장된 과거 토글과 무관하게 FSR을 끈다.
+    std::string storedUpscaler;configuration_.ReadString(kUpscalerConfigKey,storedUpscaler);bool temporal=SelectedUpscaler()==Upscaler::Fsr31;
+    if (temporal && (fsr || !storedUpscaler.empty()) && !TemporalUpscaleAvailable()) { // 쓸 수 없으면 FSR 1.0으로 그린다. 확대도 저장값도 없으면 장치를 확인할 필요가 없다.
+        temporal=false;
+        if (!storedUpscaler.empty()) { // 저장된 선택만 바꿔 적는다(AGENTS 16차). 고른 적이 없으면 적지 않아, 나중에 쓸 수 있게 되면 기본값 FSR 3.1로 돌아온다. (2027-01-01 CP1608)
+            std::clog<<"FSR 3.1을 쓸 수 없어 업스케일링 방법을 FSR 1.0으로 바꾼다.\n";configuration_.Configuration().Set(std::string(kUpscalerConfigKey),std::string(UpscalerConfigValue(Upscaler::Fsr1)));
+        }
     }
-    screen_->SetTemporalUpscale(SelectedUpscaler()==Upscaler::Fsr31); // 실제로 쓰는 것은 FSR 해상도에서 GPU 출력기가 켜져 있을 때뿐이다.
+    screen_->SetTemporalUpscale(temporal); // 실제로 쓰는 것은 FSR 해상도에서 GPU 출력기가 켜져 있을 때뿐이다.
     screen_->SetFrameQuality(frameQuality_==1); // 추가 표시는 원본 논리 DIB를 읽는 별도 이력에만 연결한다.
     if (cursor_) {
         if (frameQuality_==1) { if (!cursor_->SoftwareImage()) cursor_->BuildSoftware(screen_->Palette());SetCursor(nullptr); } // 향상 커서는 최종 색 복사본 위에만 그린다.
         else cursor_->Apply(); // 기본 복귀는 원본 하드웨어 커서로 돌아간다.
     }
     const bool antiAliasing = configuration_.GetInt("antiAliasing") != 0;
-    const bool fsr = IsFsrScreenResolution(presentWidth_, presentHeight_); // 현재 표시 폭이1280 이하이면 저장된 과거 토글과 무관하게 FSR을 끈다.
     if (!antiAliasing && !fsr) { screen_->SetPostProcess(false, false); return; }
     if (!PostProcessAvailable()) { std::clog << "후처리(안티앨리어싱/FSR) 장치를 쓸 수 없어 기존 GDI 출력을 유지한다.\n"; return; }
     std::string problem;

@@ -159,7 +159,7 @@ public:
     // 7차: Direct3D 11 후처리 장치를 쓸 수 있는지다(처음 한 번만 확인한다). 환경변수 NETSTORM_NO_GPU=1이면 항상 거짓이다.
     bool PostProcessAvailable();
     bool TemporalUpscaleAvailable(); // 16차: FSR 3.1을 쓸 수 있는지다. DLL과 DirectX 12 장치가 있고 이번 화면에서 실패하지 않았어야 한다. 장치 확인은 처음 한 번만 한다. (2026-12-31 CP1607)
-    Upscaler SelectedUpscaler(); // 16차: options.cfg에 저장된 업스케일링 방법이다. 없으면 FSR 1.0이다.
+    Upscaler SelectedUpscaler(); // 16차: options.cfg에 저장된 업스케일링 방법이다. 없으면 기본값 FSR 3.1이며, 지금 쓸 수 있는지는 TemporalUpscaleAvailable로 따로 본다.
     int PresentWidth() const { return presentWidth_; }   // 7차: 창/표시 목표 폭이다. FSR 해상도가 아니면 논리 화면 폭과 같다.
     int PresentHeight() const { return presentHeight_; } // 7차: 창/표시 목표 높이다.
     void ChangeScreenMode(std::uint32_t flags); // 원문 부모의 실제 모드 복구/시작 설정/메타 갱신을 수행한다. 마지막 workingFullScreenFlags는 별도 확인에서만 저장한다.

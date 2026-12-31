@@ -10,12 +10,12 @@
 namespace netstorm::client {
 // 화면을 확대하는 방법이다. 게임이 속도를 보고 스스로 바꾸지 않고 사용자가 옵션에서 고른다(2026-12-28 사용자 지시). (2026-12-31 CP1607)
 enum class Upscaler {
-    Fsr1, // 한 화면만 확대하는 FSR 1.0이다. 기본값이며 느린 그래픽 카드에서도 가볍다.
-    Fsr31, // 여러 화면을 모아 확대하는 FSR 3.1이다. 그래픽 카드를 더 쓴다.
+    Fsr31, // 여러 화면을 모아 확대하는 FSR 3.1이다. 기본값이며 그래픽 카드를 더 쓴다. 쓸 수 없는 환경에서는 FSR 1.0으로 그린다. (기본값은 2027-01-01 CP1608에 AGENTS 16차 변경으로 바꿨다)
+    Fsr1, // 한 화면만 확대하는 FSR 1.0이다. 느린 그래픽 카드에서도 가볍다.
 };
 inline constexpr std::string_view kUpscalerConfigKey="upscaler"; // options.cfg의 키다. 값은 "fsr1" 또는 "fsr31"이며 dotnetpj와 같다.
-inline constexpr std::array<Upscaler,2> kUpscalerChoices{Upscaler::Fsr1,Upscaler::Fsr31}; // 메뉴에 나오는 순서다. 기본값이 먼저 온다.
-Upscaler ParseUpscaler(std::string_view value); // 설정 문자열을 해석한다. 대소문자와 앞뒤 공백은 무시하며 누락·무효 값은 FSR 1.0이다.
+inline constexpr std::array<Upscaler,2> kUpscalerChoices{Upscaler::Fsr31,Upscaler::Fsr1}; // 메뉴에 나오는 순서다. 기본값이 먼저 온다.
+Upscaler ParseUpscaler(std::string_view value); // 설정 문자열을 해석한다. 대소문자와 앞뒤 공백은 무시하며 누락·무효 값은 기본값 FSR 3.1이다. 지금 쓸 수 있는지는 호출자가 따로 확인한다.
 std::string_view UpscalerConfigValue(Upscaler upscaler); // 설정 파일과 명령에 쓰는 값이다.
 std::string_view UpscalerName(Upscaler upscaler); // 고유 이름이라 번역하지 않는 메뉴 표기다.
 std::string UpscalerTarget(Upscaler upscaler); // 메뉴가 보내는 Tell 대상 문자열을 만든다.
