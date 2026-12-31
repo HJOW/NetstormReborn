@@ -10,6 +10,7 @@
 | `valid/이름.saved.nsmap.txt` | 다시 저장했을 때의 바이트. 세 판본이 똑같이 써야 한다 |
 | `invalid/*.nsmap`, `cases.json` | 거부해야 하는 파일과 오류 코드 |
 | `convert/폴더/` | 기존 파일(`map.fort`, `map.<언어>`)과 변환 결과(`expected.nsmap`), 합치지 못한 구역(`expected.issues.json`) |
+| `originals.json` | `assets/game-data/d`의 원본 맵을 변환한 파일의 SHA-256 앞 16자리. 세 판본의 변환 결과가 바이트까지 같은지 본다 |
 
 - `issues` 한 줄은 `[error 또는 warning, 코드, 언어, ID 또는 구역]`이고 글자 순서로 정렬한다.
 - `expected.issues.json` 한 줄은 `[언어, 구역, 몇 번째, 이유]`다. 이유는 `settings`(설정이 다름), `layout`(메시지 구성이 다름), `missing`(그 언어에 없음), `extra`(그 언어에만 있음)다.
@@ -21,4 +22,4 @@
 python tools/nsmap_check.py samples
 ```
 
-규칙을 바꿨을 때만 `--write`를 붙여 기대 결과를 다시 만들고, 바뀐 내용을 확인한 뒤 커밋한다.
+규칙을 바꿨을 때만 `--write`를 붙여 기대 결과를 다시 만들고, 바뀐 내용을 확인한 뒤 커밋한다. `originals.json`은 `python tools/nsmap_check.py originals --write`로 만든다.

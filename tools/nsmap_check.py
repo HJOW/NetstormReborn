@@ -5,7 +5,7 @@
   python tools/nsmap_check.py check 파일.nsmap [...]        파일을 검사한다. 오류가 있으면 종료 코드 1이다.
   python tools/nsmap_check.py expand 파일.nsmap 언어         그 언어의 대본을 풀어 표준 출력에 쓴다(확인용).
   python tools/nsmap_check.py convert 이름.fort 출력.nsmap   옆에 있는 이름.<언어> 파일과 합쳐 새 파일을 만든다.
-  python tools/nsmap_check.py originals [폴더]              원본 맵 전체를 메모리에서 변환했다가 풀어 비교한다.
+  python tools/nsmap_check.py originals [폴더] [--write]    원본 맵 전체를 메모리에서 변환했다가 풀어 비교한다. --write는 지문 목록을 다시 만든다.
   python tools/nsmap_check.py samples [--write]             shared/nsmap 표본을 검사한다. --write는 기대 결과를 다시 만든다.
 
 규칙은 docs/nsmap-contract-20261231.md 를 따른다. 세 판본(cpppj, dotnetpj, elecpj)의 구현과 결과가 같아야 하는 기준 구현이다.
@@ -14,6 +14,7 @@
 import argparse
 import base64
 import binascii
+import hashlib
 import json
 import re
 import sys
@@ -48,6 +49,11 @@ LABELLED = {"Button": "button", "ButtonInstant": "button", "Menu": "menu", "Chec
 NAME_KEY = re.compile(r"[ \t]*(title|ai[1-8]?name)[ \t]*=", re.IGNORECASE)
 # 들여 쓴 줄을 구역 머리로 볼 때의 모양이다. (2026-12-31 CM-NSMAP-1)
 FULL_SECTION = re.compile(r"[ \t]*(\[[^\]\n]*\][ \t]*)+(//[^\n]*)?\Z")
+
+
+def ascii_lower(text):
+    """ASCII 글자만 소문자로 바꾼다. 다른 글자의 규칙은 언어마다 달라 쓰지 않는다. (2026-12-31 CP-NSMAP-1)"""
+    return "".join(chr(ord(char) + 32) if "A" <= char <= "Z" else char for char in text)
 
 
 class NsmapError(Exception):
@@ -283,12 +289,12 @@ def tokenize(text):
         if names is not None:
             flush()
             items.append(("section", line, names))
-            settings = [name.strip(" \t").lower() for name in names] in (["header"], ["options"])
+            settings = [ascii_lower(name.strip(" \t")) for name in names] in (["header"], ["options"])
         elif settings:
             key = NAME_KEY.match(plain)
             span = name_span(plain, key.end()) if key else None
             if span:
-                items.extend([("raw", line[:span[0]], None), ("name", line[span[0]:span[1]], key[1].lower()), ("raw", line[span[1]:], None)])
+                items.extend([("raw", line[:span[0]], None), ("name", line[span[0]:span[1]], ascii_lower(key[1])), ("raw", line[span[1]:], None)])
             else:
                 items.append(("raw", line, None))
         else:
@@ -302,7 +308,7 @@ def slug(names):
     parts = []
     # `[@300]`은 at300, 글자·숫자·밑줄이 아닌 것은 '-'로 쓴다.
     for name in names:
-        name = "".join(chr(ord(char) + 32) if "A" <= char <= "Z" else char for char in name.strip(" \t"))
+        name = ascii_lower(name.strip(" \t"))
         name = "at" + name[1:] if name.startswith("@") else name
         name = re.sub(r"[^a-z0-9_]+", "-", name).strip("-_")
         if name:
@@ -333,7 +339,7 @@ def split(text):
     # 나눈 항목을 차례로 이어 뼈대를 만든다.
     for kind, value, extra in tokenize(text):
         if kind == "section":
-            name = "".join("[" + re.sub(r"[ \t]+", "", item).lower() + "]" for item in extra)
+            name = "".join("[" + ascii_lower(re.sub(r"[ \t]+", "", item)) + "]" for item in extra)
             seen[name] = seen.get(name, 0) + 1
             key = (name, seen[name])
             shapes[key] = [[], []]
@@ -356,10 +362,10 @@ def split(text):
             shapes[key][0].append("T")
         else:
             output.append(value)
-            shape = re.sub(r"[ \t\n]+", "", value).lower()
+            shape = ascii_lower(re.sub(r"[ \t\n]+", "", value))
             if kind == "raw" and settings:
                 # 이름 값의 앞뒤 조각과 주석은 비교하지 않는다.
-                shape = re.sub(r"\s+", "", re.sub(r"//[^\n]*", "", value)).lower()
+                shape = ascii_lower(re.sub(r"[ \t\n\f\v]+", "", re.sub(r"//[^\n]*", "", value)))
                 if shape.strip('"') == "" or re.fullmatch(r'(title|ai[1-8]?name)=+"?', shape):
                     shape = ""
             if shape:
@@ -468,7 +474,7 @@ def inspect(document):
             if kind == "section":
                 if size >= SECTION_BYTES and name not in ("[header]", "[options]"):
                     issues.append(("warning", "longSection", language, name))
-                name, size = "".join("[" + re.sub(r"[ \t]+", "", item).lower() + "]" for item in extra), 0
+                name, size = "".join("[" + ascii_lower(re.sub(r"[ \t]+", "", item)) + "]" for item in extra), 0
             else:
                 size += display_bytes(value)
     return sorted(issues)
@@ -489,10 +495,13 @@ def load_scripts(files):
     return {name: decode_script(files[name].read_bytes()) for name in LANGUAGES if name in files}
 
 
-def verify_originals(folder):
-    """원본 맵을 모두 변환했다가 풀어 비교하고 요약을 출력한다. 다른 것이 있으면 1을 준다. (2026-12-31 CM-NSMAP-1)"""
+def verify_originals(folder, write=False):
+    """원본 맵을 모두 변환했다가 풀어 비교하고 요약을 출력한다. 다른 것이 있으면 1을 준다. (2026-12-31 CM-NSMAP-1)
+
+    변환한 파일의 지문은 shared/nsmap/originals.json과 같아야 한다. write면 그 목록을 다시 만든다.
+    """
     maps = {name: files for name, files in read_folder(folder).items() if "fort" in files}
-    failures, scripted, pairs, whole, parted = [], 0, 0, 0, []
+    failures, scripted, pairs, whole, parted, prints = [], 0, 0, 0, [], {}
     # 맵마다 지도 바이트, 기준 언어 대본, 두 번째 언어의 결과를 본다.
     for name, files in maps.items():
         scripts, fort = load_scripts(files), files["fort"].read_bytes()
@@ -502,6 +511,7 @@ def verify_originals(folder):
         scripted += 1
         document, issues = convert(fort, scripts)
         again = parse(serialize(document))
+        prints[name] = hashlib.sha256(serialize(document)).hexdigest()[:16]
         if again.fort != fort or serialize(again) != serialize(document):
             failures.append((name, "round trip"))
         for language in scripts:
@@ -518,6 +528,11 @@ def verify_originals(folder):
         errors = [item for item in inspect(again) if item[0] == "error"]
         if errors:
             print("  저장 검사 오류", name, errors[:4])
+    target = SAMPLES / "originals.json"
+    if write:
+        target.write_bytes((json.dumps(prints, indent=2, sort_keys=True) + "\n").encode("ascii"))
+    elif folder == ORIGINALS and json.loads(target.read_text(encoding="ascii")) != prints:
+        failures.append(("originals.json", "지문이 다릅니다"))
     print(f"맵 {len(maps)}개, 대본이 있는 맵 {scripted}개, 두 언어 이상 {pairs}개(그대로 합침 {whole}, 일부만 {pairs - whole}), 실패 {len(failures)}")
     for name, where in parted:
         print("  일부만 합침", name, ", ".join(where))
@@ -591,14 +606,16 @@ def main(arguments=None):
     item = commands.add_parser("convert", help="기존 파일을 합친다")
     item.add_argument("fort", type=Path)
     item.add_argument("output", type=Path)
-    commands.add_parser("originals", help="원본 맵 전체를 비교한다").add_argument("folder", nargs="?", type=Path, default=ORIGINALS)
+    item = commands.add_parser("originals", help="원본 맵 전체를 비교한다")
+    item.add_argument("folder", nargs="?", type=Path, default=ORIGINALS)
+    item.add_argument("--write", action="store_true")
     item = commands.add_parser("samples", help="공통 표본을 검사한다")
     item.add_argument("--write", action="store_true")
     item.add_argument("--root", type=Path, default=SAMPLES)
     options = parser.parse_args(arguments)
     try:
         if options.command == "originals":
-            return verify_originals(options.folder)
+            return verify_originals(options.folder, options.write)
         if options.command == "samples":
             return run_samples(options.root, options.write)
         if options.command == "expand":
