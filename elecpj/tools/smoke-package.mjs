@@ -150,31 +150,16 @@ try {
     if (process.env.NETSTORM_TEST_EDITOR_UI === '1') {
         // 실제 메인 메뉴/대화상자의 포인터 입력으로 페이지를 넘긴다. ReadFort/새 편집 세션은 후속 검사의 범위다.
         await clickButton(page, korean ? '편집' : 'Edit');
-        await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog?.menu?.columns));
-        // 편집 맵 목록 창의 행, 열, 위치, 화면 크기 등을 읽어 오는 함수이다.
-        const snapshot = () => page.evaluate(() => { const app = window.netstorm, dialog = app._mainMenu.dialog; return { rows: dialog.menu.items.filter((row) => row.command?.name === 'ReadFort').map((row) => row.command.argument), columns: dialog.menu.columns.map((column) => column.items.length), bounds: { x: dialog.x, y: dialog.y, width: dialog.width, height: dialog.height }, screen: { width: app._layout.logicalWidth, height: app._layout.logicalHeight }, navigation: dialog.menu.items.filter((row) => row.command?.name === 'ScrollMapList').map((row) => ({ label: row.label.replaceAll('~o', ''), delta: row.command.argument })) }; });
-        report.editorUI = { first: await snapshot(), pages: [] }; assert.equal(report.editorUI.first.rows.length, 50); assert.equal(report.editorUI.first.columns.length, 2);
-        await page.screenshot({ path: path.join(output, 'edit-first.png') });
-        // 목록을 페이지로 넘기며 가장 최근에 읽은 화면 상태를 담는다.
-        let current = report.editorUI.first;
-        for (let step = 0; step < 30; step++) { // 수백 행의 마지막 페이지까지 실제 다음 행을 누른다.
-            // 다음 50행으로 가는 이동 행이며, 없으면 마지막 페이지이므로 반복을 끝낸다.
-            const next = current.navigation.find((row) => row.delta === '50'); if (!next) break;
-            await clickButton(page, next.label); await page.waitForFunction((old) => window.netstorm._mainMenu.dialog.menu.items.find((row) => row.command?.name === 'ReadFort').command.argument !== old, current.rows[0]); current = await snapshot(); assert.equal(current.rows.length, 50); report.editorUI.pages.push(current.rows);
-        }
-        assert.ok(report.editorUI.pages.length > 1); assert.equal(current.navigation.some((row) => row.delta === '50'), false); report.editorUI.last = current;
-        await page.screenshot({ path: path.join(output, 'edit-last.png') });
-        await clickButton(page, current.navigation.find((row) => row.delta === '-50').label); await page.waitForFunction((old) => window.netstorm._mainMenu.dialog.menu.items.find((row) => row.command?.name === 'ReadFort').command.argument !== old, current.rows[0]); report.editorUI.previous = await snapshot(); assert.notDeepEqual(report.editorUI.previous.rows, current.rows);
-        await clickButton(page, korean ? '취소' : 'Cancel'); await page.waitForFunction(() => window.netstorm._mainMenu.dialog === null);
-        await clickButton(page, korean ? '편집' : 'Edit'); await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog?.menu)); assert.deepEqual((await snapshot()).rows, report.editorUI.first.rows); await clickButton(page, korean ? '취소' : 'Cancel'); await page.waitForFunction(() => window.netstorm._mainMenu.dialog === null);
+        // 새 목록 창의 자세한 조작은 tools/smoke-map-list.mjs가 맡는다. 여기서는 배포본에서 열리고, 넘어가고, 640x480에서도 화면 안에 들어가는지만 본다. (2027-01-01 EL-MAPLIST-2)
+        const listed = () => page.waitForFunction(() => typeof window.netstorm._mainMenu.dialog?.rowPoint === 'function'), cancel = korean ? '취소' : 'Cancel';
+        // 두 화살표와 취소 버튼의 자리와 화면 크기를 읽는다.
+        const spots = () => page.evaluate((cancel) => { const app = window.netstorm; return { screen: [app._layout.logicalWidth, app._layout.logicalHeight], points: ['Previous Page', 'Next Page', cancel].map((label) => app._mainMenu.dialog.controlPoint(label)) }; }, cancel);
+        await listed(); report.editorUI = { first: await spots() }; await page.screenshot({ path: path.join(output, 'edit-first.png') });
+        await clickButton(page, 'Next Page'); assert.deepEqual(await spots(), report.editorUI.first); await page.screenshot({ path: path.join(output, 'edit-next.png') });
+        await clickButton(page, cancel); await page.waitForFunction(() => window.netstorm._mainMenu.dialog === null);
         await page.evaluate(() => window.netstorm._applyDisplaySize(640, 480)); await page.waitForFunction(() => window.netstorm._layout.logicalWidth === 640);
-        await clickButton(page, korean ? '편집' : 'Edit'); await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog?.menu?.slider));
-        // 640x480 화면의 목록 창을 읽어 창이 화면 안에 들어가는지 확인한다.
-        report.editorUI.small = await snapshot(); const small = report.editorUI.small; assert.ok(small.bounds.y >= 0 && small.bounds.y + small.bounds.height <= small.screen.height);
-        for (let step = 0; step < 20; step++) await page.mouse.wheel(0, 100); // 실제 휠 사건으로 아래 행/페이지 이동 행에 접근한다.
-        await page.waitForFunction(() => { const slider = window.netstorm._mainMenu.dialog.menu.slider; return slider.position === slider.maximum - slider.page; }); await page.screenshot({ path: path.join(output, 'edit-640-scroll.png') });
-        await clickButton(page, small.navigation.find((row) => row.delta === '50').label); await page.waitForFunction((old) => window.netstorm._mainMenu.dialog.menu.items.find((row) => row.command?.name === 'ReadFort').command.argument !== old, small.rows[0]);
-        await clickButton(page, korean ? '취소' : 'Cancel'); await page.waitForFunction(() => window.netstorm._mainMenu.dialog === null); await page.evaluate(() => window.netstorm._applyDisplaySize(1024, 768));
+        await clickButton(page, korean ? '편집' : 'Edit'); await listed(); report.editorUI.small = await spots(); for (const point of report.editorUI.small.points) assert.ok(point.x > 0 && point.x < 640 && point.y > 0 && point.y < 480);
+        await page.screenshot({ path: path.join(output, 'edit-small.png') }); await clickButton(page, cancel); await page.waitForFunction(() => window.netstorm._mainMenu.dialog === null); await page.evaluate(() => window.netstorm._applyDisplaySize(1024, 768));
     }
     report.favicon = await page.evaluate(async () => { const link = document.querySelector('link[rel="icon"]'); if (!link) throw new Error('favicon 연결 없음'); const response = await fetch(link.href); if (!response.ok) throw new Error('favicon 응답 실패'); return { url: link.href, bytes: Array.from(new Uint8Array(await response.arrayBuffer())) }; });
     assert.deepEqual(Buffer.from(report.favicon.bytes), fs.readFileSync(path.join(root, 'app', 'favicon.ico'))); delete report.favicon.bytes;

@@ -16,6 +16,7 @@ import { makeRecoveryReadSavedState } from './startup-recovery-read.js'; // 시�
 import { decodeEditorManagerName } from './new-fort-manager-devices.js';
 import { prepareSessionFortGameplayPlacement } from './session-fort-gameplay-placement.js'; // 일반 Fort의 초기 MayPlace와 UI가 같은 실제 파이프라인을 사용한다.
 
+const PLAYER_NAME_BYTES = 0x20; // Player 기록의 이름 칸(0x0c~0x2b)이 담는 바이트 수다. NUL까지 센다.
 // Native 표시 문자열을 같은 codec/NUL로 작성한다. 파일 경로의 UTF-8과 혼용하지 않는다.
 function textBytes(value) { const bytes = displayTextCodec.encode(String(value)), output = new Uint8Array(bytes.length + 1); output.set(bytes); return output; }
 // 원문 명시 좁은 문자열의 첫 NUL까지만 표시 부호화로 푼다.
@@ -39,9 +40,9 @@ export function makeNetstormEditorServices(app, context, adoptMainMenuFort = fal
         editorIslandGreen: () => app._clientPaletteScreen.colors().basic[2], // 최초 섬 bitmap 분류 때 현재 실제 GREEN 팔레트만 조회한다.
         editorPlayerUi: {
             translate: (value) => textBytes(app._resources.translate(value)),
-            format: (capacity, pattern, number) => {
+            format: (reservation, pattern, number) => {
                 const output = textBytes(textValue(pattern).replace('%d', String(number | 0)));
-                if (output.length > capacity) throw new RangeError('편집 Player 이름의 실제 고정 문자열 범위');
+                if (output.length > PLAYER_NAME_BYTES) throw new RangeError('편집 Player 이름의 실제 고정 문자열 범위'); // reservation은 임시 버퍼의 예약일 뿐 한도가 아니다. 30으로 막아 일본어에서 맵이 열리지 않던 것을 고쳤다. (2027-01-01 E3086)
                 return output;
             },
         },

@@ -19,7 +19,8 @@ const COPY = Object.freeze({
 const LEAVE_EDITOR = '<h2>{H2}편집 모드 나가기</h2>\n<p>{Text}\n지금 이 맵을 저장하시겠습니까?\n\n$Button=예,SaveGoMain,1\n$Button=아니오,SaveGoMain,0\n$Button=취소,DoNothing,0\n';
 
 // 목록의 첫 행/일회 캐시 유지 표식은 한 renderer 수명에만 존재한다. 세션/저장은 별도 편집 장치가 맡는다.
-export function createEditorCatalogExtensions(host) {
+// mapWindow(app, 행)를 주면 메인 메뉴의 Edit 목록을 그 전용 창으로 연다. 멀티플레이 저장 요새 목록과 미션 안에서 대본이 여는 목록은 원래 안내 창을 쓴다. (2027-01-01 EL-MAPLIST-1)
+export function createEditorCatalogExtensions(host, { mapWindow = null } = {}) {
     if (typeof host?.editorCatalog?.list !== 'function') return {};
     let first = 0, keepCache = false, fortMode = false; // 현재 목록이 고른 원문 Fort0/Edit2만 같은 렌더러 수명에 보유한다.
     // 로딩 중의 중복 Edit 요청은 같은 작업을 빌리며 새 이관/목록을 끼워 넣지 않는다.
@@ -37,13 +38,18 @@ export function createEditorCatalogExtensions(host) {
         if (opening) return opening;
         fortMode = Boolean(multiplayer); const target = fortMode ? 'LoadMultiplayer' : 'LoadEditable';
         if (app._clientFort) { app._clientFort.selectionMode().value = fortMode ? 0 : 2; if (fortMode) { app._clientFort.fileSpec().selectFort(); app._clientFort.selectFileSpec(); } }
+        const present = (refresh) => { // 목록을 한 번 읽어 알맞은 창으로 보인다. refresh가 거짓이면 방금 가져온 목록을 다시 쓴다.
+            if (!mapWindow || fortMode || app._campaignWorld) { keepCache = !refresh; return app._openTell(target); }
+            const { rows } = host.editorCatalog.list(request(app, refresh)); if (app._clientFort) { app._clientFort.fileSpec().selectFort(); app._clientFort.selectFileSpec(); } return mapWindow(app, rows);
+        };
         if (fresh) {
             first = 0; keepCache = false;
             if (typeof host.editorCatalog.needsImport === 'function' && host.editorCatalog.needsImport()) {
-                return hold(app, runEditorImport(app, host, request(app, true)).then(() => { keepCache = true; return app._openTell(target); }));
+                return hold(app, runEditorImport(app, host, request(app, true)).then(() => present(false)));
             }
             // 이관이 끝난 뒤에도 Edit 목록은 모든 지도를 다시 읽는 동안 화면이 멈추므로 안내를 먼저 그린다. 멀티플레이 저장 게임 목록은 해당하지 않는다.
-            if (!fortMode && typeof host.editorCatalog.needsImport === 'function') return hold(app, runWithMenuLoading(app, () => app._openTell(target)));
+            if (!fortMode && typeof host.editorCatalog.needsImport === 'function') return hold(app, runWithMenuLoading(app, () => present(true)));
+            return present(true);
         }
         return app._openTell(target);
     };

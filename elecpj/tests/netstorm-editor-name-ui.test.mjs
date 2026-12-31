@@ -52,14 +52,14 @@ test('편집 이름 창의 직접 큐 사건은 길게 누르기 상태와 독�
 test('제품 NewFort 이름 입력과 같은 큐 ReadFort는 다음 Poll에서만 신규 World를 설치한다', (t) => {
     const s = scene(t), { app, extensions } = s;
     app._openTell('LOADLOADFORT'); assert.ok(app._mainMenu.dialog); const originalList = app._mainMenu.dialog; assert.equal(app._clientInputQueue.peek().code, 0x02000079);
-    assert.equal(extensions['input.frame'](app), true); const modal = app._mainMenu.dialog, token = extensions['input.dialog'](app);
+    assert.equal(extensions['input.frame'](app), true); const token = extensions['input.dialog'](app);
     assert.ok(token); assert.equal(app._campaignInputDialogOpen(), token); assert.equal(app._campaignWorld, null);
     app._mainMenu.render(app._surface); assert.ok(app._surface.pixels.some((value) => value !== 0));
     // 큐 최대39칸보다 짧은 실제 입력을 한 프레임에 넣는다.
     for (const letter of 'Modal Fresh') key(app, letter, letter === ' ' ? 'Space' : 'Key' + letter.toUpperCase());
     key(app, 'Enter', 'Enter'); assert.equal(app._clientLocal.state().next[0], 0);
     assert.equal(extensions['input.frame'](app), true); assert.equal(app._clientLocal.state().next[0], 1); assert.equal(app._clientFort.pending(), 'Modal Fresh'); assert.equal(app._campaignWorld, null);
-    assert.equal(extensions['input.dialog'](app), 0); assert.notEqual(app._mainMenu.dialog, modal); assert.equal(app._mainMenu.dialog, originalList);
+    assert.equal(extensions['input.dialog'](app), 0); assert.equal(app._mainMenu.dialog, null); assert.equal(originalList.closed, true); // 이름이 확정되면 뒤의 맵 목록 창도 함께 닫는다. (2027-01-01 EL-MAPLIST-1)
     assert.equal(extensions['state.poll'](app), true); assert.equal(app._campaignWorld.session().loaded, true); assert.equal(app._clientFort.current(), 'Modal Fresh'); assert.ok(s.files.work.exists('d/Modal Fresh.nsmap')); assert.equal(s.files.work.exists('d/Modal Fresh.fort'), false); assert.ok(fs.readdirSync(s.workRoot + '/d').includes('Modal Fresh.nsmap')); // 사용자가 쓴 대소문자를 지킨다.
     assert.equal(extensions['state.poll'](app), true); assert.equal(app._clientLocal.state().phase[0], 4);
 });

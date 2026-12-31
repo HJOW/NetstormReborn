@@ -6,6 +6,7 @@ import { dispatchClientMetaCommand, openClientMetaDescription } from '../network
 import { ScriptStringRing } from '../../../webpj/www/ui/script-command.js'; // 신규 이름과 일반 목록이 같은 원문80칸 문자열을 빌린다.
 import { NetstormEditorState } from '../editor/netstorm-editor-state.js';
 import { NetstormEditorNameUi } from '../editor/netstorm-editor-name-ui.js';
+import { NetstormMapListUi } from '../editor/netstorm-map-list-ui.js'; // 메인 메뉴 Edit의 맵 목록 창이다. (2027-01-01 EL-MAPLIST-1)
 import { EditorGameMenus, EditorTestBattleGameMenus } from '../editor/editor-game-menus.js';
 import { NativeGeneralGameMenus } from '../editor/general-game-menus.js'; // 비미션 Players의 현재 Client 장치다.
 import { SAVE_GO_MAIN } from '../editor/editor-save-go-main.js';
@@ -47,8 +48,8 @@ export const SET_BRIDGE_CRACKED = 0x02000125, SET_BRIDGE_NORMAL = 0x02000126, SE
 
 // 목록만 제공하는 호스트는 기존 목록 기능을 유지한다. 실제 파일/저장 장치가 있는 호스트만 편집 진입을 제공한다.
 export function createEditorExtensions(host) {
-    const catalog = createEditorCatalogExtensions(host);
-    if (typeof host?.editorFiles?.root !== 'function' || typeof host?.savedState?.path !== 'function') return catalog;
+    const complete = typeof host?.editorFiles?.root === 'function' && typeof host?.savedState?.path === 'function', catalog = createEditorCatalogExtensions(host, complete ? { mapWindow: (app, rows) => state(app).mapList.show(rows) } : {});
+    if (!complete) return catalog;
     const states = new WeakMap(); // 앱별 장기 Native owner이며 별도 전역 World/Player를 만들지 않는다.
     const missionCommands = createMissionScriptCommands(); // 앱별 대본 명령 예약 목록이다. (2026-12-25 E3020)
     const capture = createScreenCapture(); // 앱별 WebM 녹화 수명이다. 편집 장치를 만들지 않아도 동작한다.
@@ -58,14 +59,18 @@ export function createEditorExtensions(host) {
         let current = states.get(app);
         if (!current) {
             const store = maps(app), files = store.files, strings=new ScriptStringRing(), native = new NetstormEditorState(app, files, host.savedState, {fortSelectionStrings:strings,maps:store});
-            current = { state: native, nameUi: new NetstormEditorNameUi(app, files, (name) => catalog['editor.readMode']?.() === 0 ? native.requestMultiplayer(name) : native.request(name), { strings, header: () => native.fortNameHeader(), setName: (name) => native.saveAs(name), taken: (path) => store.store.takenPath(path), closed: () => { if (app._clientGameplay?.world.editor) native.flushMapNotice(); } }), audioTask: null, error: null }; states.set(app, current);
+            const mapList = new NetstormMapListUi(app, { open: (name) => { // 상태를 바꾸기 전에 열 수 있는지 본다. 열 수 없으면 목록 위에 이유를 보인다.
+                try { store.store.check(name); } catch (error) { return { opened: false, notice: store.noticeBody(store.errorText(name, error)) }; }
+                return { opened: native.request(name), notice: null };
+            } });
+            current = { state: native, mapList, nameUi: new NetstormEditorNameUi(app, files, (name) => { if (catalog['editor.readMode']?.() === 0) return native.requestMultiplayer(name); const opened = native.request(name); if (opened) mapList.close(); return opened; }, { strings, header: () => native.fortNameHeader(), setName: (name) => native.saveAs(name), taken: (path) => store.store.takenPath(path), closed: () => { if (app._clientGameplay?.world.editor) native.flushMapNotice(); } }), audioTask: null, error: null }; states.set(app, current);
         }
         return current;
     };
     // 최종 Client 종료에서만 기존 소비자를 조회한다. 정리 때문에 새 파일/State를 생성하지 않는다.
     const assertCanDispose = (app) => { const current=states.get(app);current?.state.assertCanDispose();current?.nameUi.assertCanDispose(); };
     // 같은 Root의 모달과 실제 편집 World를 반납한 뒤에만 이전 Client 참조를 장부에서 제거한다.
-    const dispose = (app) => { pageInputs.get(app)?.close(); capture.dispose(app)?.catch?.(error => console.error('녹화 반납 실패:', error));const current=states.get(app);if(!current)return;assertCanDispose(app);current.nameUi.close();current.state.dispose();states.delete(app);mapStores.delete(app); };
+    const dispose = (app) => { pageInputs.get(app)?.close(); capture.dispose(app)?.catch?.(error => console.error('녹화 반납 실패:', error));const current=states.get(app);if(!current)return;assertCanDispose(app);current.nameUi.close();current.mapList.close();current.state.dispose();states.delete(app);mapStores.delete(app); };
     // 뗌은 Native 파일 owner를 만들기 전 소비하며 누름일 때만 실제 장치를 선택한다.
     const deleteCommand = (app, event) => dispatchSavedStateDelete(event, () => state(app).state.deleteSavedState());
     // release/미허용 모드/선택0은 파일·World owner를 만들지 않는다. 선택된 가상 변경만 실제 편집 Session을 요구한다.
@@ -168,7 +173,7 @@ export function createEditorExtensions(host) {
         // 실제 창 검사용 조회다. 편집 상태를 새로 만들지 않는다. (2026-12-31 EL-NSMAP-4)
         'editor.scenarioView': (app, label = null) => states.get(app)?.state.scenarioView(label) ?? (label === null ? [] : null),
         // 같은 입력 단계와 문자/붙여넣기 경계만 빌린다. World/Guide를 만들어 모달을 가장하지 않는다.
-        'input.dialog': (app) => states.get(app)?.state.scenarioDialog() || states.get(app)?.state.multiplayerInputToken() || states.get(app)?.nameUi.current() || pageInputs.get(app)?.current() || 0,
+        'input.dialog': (app) => states.get(app)?.state.scenarioDialog() || states.get(app)?.state.multiplayerInputToken() || states.get(app)?.nameUi.current() || states.get(app)?.mapList.current() || pageInputs.get(app)?.current() || 0,
         'input.frame': (app) => {
             missionCommands.run(app); // 대본이 예약한 명령을 미션 World의 입력 단계 처음에 실행한다. (2026-12-25 E3020)
             const current = states.get(app), queue = app._clientInputQueue; let handled = false;
@@ -183,7 +188,7 @@ export function createEditorExtensions(host) {
                     const event = queue.pop(false); if (((event.code & 0x03ffffff) >>> 0) === CREATE_HELP_LIST_COMMAND) pieceListInput(app, event, () => generatePieceList(app, host))(); else if (((event.code & 0x03ffffff) >>> 0) === SET_OBJECT_OWNER_COMMAND) objectOwnerCommand(app, event); else if ([STATE_RECONNECT, FORCE_SERVER_DEATH].includes((event.code & 0x03ffffff) >>> 0)) state(app).state.generalBattleCommand(event)(); else deleteCommand(app, event); handled = true;
                 }
             }
-            return (pageInputs.get(app)?.frame() ?? false) || (states.get(app)?.nameUi.frame() ?? false) || (states.get(app)?.state.multiplayerFrame() ?? false) || handled;
+            return (pageInputs.get(app)?.frame() ?? false) || (states.get(app)?.nameUi.frame() ?? false) || (states.get(app)?.mapList.frame() ?? false) || (states.get(app)?.state.multiplayerFrame() ?? false) || handled;
         },
         // 메뉴가 월드 입력 도중 예약한 명령은 같은 루프가 꺼낸 뒤 실행한다. 미선택 사건은 기존 부모에 남긴다.
         // cpppj ClientMetaPointerInput의 빈 바다 우클릭 조건(참가 확인·전투 미참가)을 길게 누르기 대상에 쓴다(EL-LPRC-2-01, E2771).

@@ -71,29 +71,13 @@ async function selectEditorResolution(width, height) {
         return Math.abs(rect.width - layout.cssWidth) < 1 && Math.abs(rect.height - layout.cssHeight) < 1; });
 }
 
-// 실제 Edit 목록을 페이지별로 읽고 목표 맵을 마우스로 선택한다. 명령/State를 직접 호출하지 않는다.
+// 실제 Edit 목록의 검색 칸에 이름을 치고 그 맵의 줄을 마우스로 선택한다. 명령/State를 직접 호출하지 않는다.
 async function openMap(name) {
-    await clickLabel('Edit'); let selected = null;
-    // 최초 이관의 비동기 로딩창이 닫히고 실제 목록이 게시된 뒤 행을 읽는다.
-    await page.waitForFunction(() => window.netstorm?._mainMenu.dialog?.menu?.items?.some((item) => item.command?.name?.toLowerCase() === 'readfort'));
-    // 실제50행 목록을 다음 단추로 넘기며 목표 행을 찾는다.
-    for (let index = 0; index < 30; index++) {
-        const current = await page.evaluate((name) => {
-            const app = window.netstorm, menu = app._mainMenu.dialog.menu, items = menu.items;
-            const text = (item) => item?.fragments.map((fragment) => String.fromCharCode(...fragment.bytes)).join(''); // 실제 표시 글자로 단추 좌표를 조회한다.
-            const target = items.find((item) => item.command?.name?.toLowerCase() === 'readfort' && item.command.argument.toLowerCase() === name.toLowerCase());
-            let point = null; // 표시 제목이 같아도 실제 ReadFort 인자가 일치하는 한 행만 누른다.
-            if (target) {
-                menu.controlPoint(text(target)); const column = menu.columns.find((column) => column.items.includes(target)), index = column.items.indexOf(target), bounds = column.bounds(), rect = app.canvas.getBoundingClientRect();
-                point = { x: rect.left + (bounds.left + bounds.right) * 0.5 * rect.width / app._layout.logicalWidth,
-                    y: rect.top + (column.y + (column.offsets[index] + column.heights[index] * 0.5) * column.scale) * rect.height / app._layout.logicalHeight };
-            }
-            return { point,
-                next: text(items.find((item) => item.command?.name?.toLowerCase() === 'scrollmaplist' && Number(item.command.argument) > 0)) };
-        }, name);
-        if (current.point) { selected = current.point; break; } if (!current.next) break; await clickLabel(current.next);
-    }
-    assert.ok(selected, '실제 편집 목록의 ' + name + ' 행'); await page.mouse.click(selected.x, selected.y, { delay: 60 });
+    await clickLabel('Edit');
+    // 최초 이관의 비동기 로딩창이 닫히고 실제 목록이 게시된 뒤 검색 칸에 쓴다.
+    await page.waitForFunction(() => typeof window.netstorm?._mainMenu.dialog?.rowPoint === 'function', null, { timeout: 60000 }); await page.keyboard.type(name);
+    const handle = await page.waitForFunction((name) => { const app = window.netstorm, point = app._mainMenu.dialog?.rowPoint(name), rect = app.canvas.getBoundingClientRect(); return point && { x: rect.left + point.x * rect.width / app._layout.logicalWidth, y: rect.top + point.y * rect.height / app._layout.logicalHeight }; }, name);
+    const selected = await handle.jsonValue(); assert.ok(selected, '실제 편집 목록의 ' + name + ' 행'); await page.mouse.click(selected.x, selected.y, { delay: 60 });
     await page.waitForFunction(() => { const app = window.netstorm; return app._campaignWorld?.session().loaded && app._clientLocal.state().phase[0] === 4; });
     const actual = await page.evaluate(() => window.netstorm._clientFort.current()); console.info('실제 목록 선택', { requested: name, actual }); assert.equal(actual.toLowerCase(), name.toLowerCase()); await observe(name);
 }

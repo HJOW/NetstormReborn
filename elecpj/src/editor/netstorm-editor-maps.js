@@ -36,9 +36,11 @@ export class NetstormEditorMaps {
         if (code === 'changedOutside') return scenarioPhrase('Changed', language); if (code === 'nameTaken') return scenarioPhrase('NameTaken', language);
         return DAMAGED.has(code) ? scenarioPhrase('Damaged', language, file) + ' (' + code + ')' : scenarioPhrase('SaveFailed', language, error.message); // 제작자가 원인을 찾을 수 있게 코드를 함께 보인다.
     }
+    // 맵 파일에 대한 설명을 확인 버튼이 있는 창의 본문으로 만든다. 맵 목록처럼 자기 창 위에 보일 때 쓴다. (2027-01-01 EL-MAPLIST-1)
+    noticeBody(text) { console.info('nsmap notice: ' + text); return '<p>' + noticeHtml(text) + '\n$Button=' + this.#app._resources.translate('OK') + ',Tell,Blank\n'; }
     // 맵 파일에 대한 설명을 확인 버튼이 있는 창으로 보인다. 메인 메뉴와 편집 화면에서 같은 창을 쓴다.
     show(text) {
-        const app = this.#app; console.info('nsmap notice: ' + text); this.#tell('<p>' + noticeHtml(text) + '\n$Button=' + app._resources.translate('OK') + ',Tell,Blank\n'); if (!app._campaignWorld && app._clientGuide) app._clientGuide.pending().phase = ClientPhase.Dialog; app._displayDirty = true;
+        const app = this.#app; this.#tell(this.noticeBody(text)); if (!app._campaignWorld && app._clientGuide) app._clientGuide.pending().phase = ClientPhase.Dialog; app._displayDirty = true;
     }
     // 저장하면서 미뤄 둔 알림이 있으면 창으로 보인다. 화면을 바꾸는 저장에서는 바뀐 화면에서 부른다.
     flush() { const text = this.#notice; this.#notice = ''; if (text) this.show(text); }

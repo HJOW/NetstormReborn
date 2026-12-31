@@ -36,16 +36,10 @@ class Game {
     }
     // 안내 창이나 이름 창의 단추를 누른다.
     button(label) { return this.press((app, label) => app._mainMenu.controlPoint(label), label); }
-    // 편집 목록에서 이름을 찾아 연다. 목록이 길면 다음 쪽으로 넘긴다.
+    // 편집 목록을 열어 이름을 검색 칸에 치고 그 줄을 누른다. 목록이 이미 떠 있으면 검색 칸만 새로 쓴다.
     async edit(name) {
-        if (!await this.page.evaluate(() => window.netstorm._mainMenu.dialog?.menu?.items?.some((item) => item.command?.name?.toLowerCase() === 'readfort'))) { await this.button(this.text('Edit')); await this.wait(() => window.netstorm._mainMenu.dialog?.menu?.items?.some((item) => item.command?.name?.toLowerCase() === 'readfort')); }
-        for (let index = 0; index < 40; index++) { // 전체 목록보다 넉넉한 쪽 수다.
-            const found = await this.page.evaluate((name) => window.netstorm._mainMenu.dialog.menu.items.some((item) => item.command?.name?.toLowerCase() === 'readfort' && item.command.argument.toLowerCase() === name), name.toLowerCase());
-            await this.press((app, name) => { // 색이 든 글자 대신 행의 명령으로 찾아 그 열의 실제 좌표를 준다.
-                for (const list of app._mainMenu.dialog?.menu?.columns ?? []) { const row = list.items.findIndex(({ command }) => name ? command?.name?.toLowerCase() === 'readfort' && command.argument.toLowerCase() === name : command?.name?.toLowerCase() === 'scrollmaplist' && Number(command.argument) > 0), bounds = list.bounds(); if (row >= 0) return { x: (bounds.left + bounds.right) / 2, y: list.y + (list.offsets[row] + list.heights[row] / 2) * list.scale }; } return null;
-            }, found ? name.toLowerCase() : ''); if (found) return;
-        }
-        throw new Error('목록에 없는 맵: ' + name);
+        const listed = () => typeof window.netstorm._mainMenu.dialog?.rowPoint === 'function'; if (!await this.page.evaluate(listed)) { await this.button(this.text('Edit')); await this.wait(listed); }
+        await this.page.keyboard.press('End'); for (let left = await this.page.evaluate(() => window.netstorm._mainMenu.dialog.queryLength()); left > 0; left--) await this.page.keyboard.press('Backspace'); await this.page.keyboard.type(name); await this.press((app, name) => app._mainMenu.dialog.rowPoint(name), name);
     }
     // 메뉴 단추의 화면 글자다.
     text(name) { return this.labels[name] ?? name; }

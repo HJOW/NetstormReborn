@@ -165,6 +165,7 @@ function describeWindows(app) {
         // 입력을 막는 트리 창을 위에서부터 모은다.
         for (let index = life.dialogCount - 1; index >= 0; index -= 1) if (shown(root.node(life.dialogs[index]))) windows.push(gumpWindow(app, root, life.dialogs[index], windows.length === 0));
     }
+    if (typeof dialog?.describeWindow === 'function' && !dialog.closed) { dialog.describeWindow(windows, { listItems: (list, output) => listItems(app, list, output), withPoint, tellWindow: (window) => tellWindow(app, window) }); return windows; } // 화면 트리의 창에 자기 목록과 버튼을 더하는 호스트 창이다. (2027-01-01 EL-MAPLIST-2)
     if (dialog && !dialog.closed) {
         const window = dialog instanceof TellWindow ? tellWindow(app, dialog) : dialog instanceof HelpWindow ? helpWindow(app, dialog) : otherWindow(dialog);
         if (windows.length) for (const button of window.buttons) button.enabled = false; // 위 창에 가려 누를 수 없다.

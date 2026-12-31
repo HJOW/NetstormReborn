@@ -1,6 +1,6 @@
 # 커스텀 맵 목록 창 개편 — 타당성 검토와 공통 계약
 
-2027-01-01 등록. 메인 메뉴 → Edit에서 나오는 맵 목록 창을 바꾼다. 구현 기록은 cpppj [1609](cpp-canon-1609-20270101.md)다. 2027-01-01 사용자가 창 안의 검색 칸 방식으로 세 판본을 차례로 구현하도록 결정했다. 작업 항목은 [cpppj·공통](../LEFT_JOBS.md#editor-map-list), [elecpj](../LEFT_JOBS.webpj.md#editor-map-list), [dotnetpj](../LEFT_JOBS.dotnetpj.md#editor-map-list)에 있다.
+2027-01-01 등록. 메인 메뉴 → Edit에서 나오는 맵 목록 창을 바꾼다. 구현 기록은 cpppj [1609](cpp-canon-1609-20270101.md), elecpj [E3086](elecpj-map-list-3086-20270101.md)이다. 2027-01-01 사용자가 창 안의 검색 칸 방식으로 세 판본을 차례로 구현하도록 결정했다. 작업 항목은 [cpppj·공통](../LEFT_JOBS.md#editor-map-list), [elecpj](../LEFT_JOBS.webpj.md#editor-map-list), [dotnetpj](../LEFT_JOBS.dotnetpj.md#editor-map-list)에 있다.
 
 "사용자"라고 적은 것은 사용자가 정한 내용이다. 나머지는 코드와 실제 화면을 보고 에이전트가 정한 세부이며, 사용자가 다르게 정하면 고친다.
 

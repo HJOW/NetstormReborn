@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { displayTextCodec } from '../../webpj/www/assets/display-text.js';
 import { netstormEditorInstallScene as scene } from './netstorm-editor-install-support.mjs';
 
 test('실제 앱의 기존 TEST01은 보호 원본을 유지하고 같은 이름/Guide/World/파일에 설치한다', (t) => {
@@ -48,5 +49,14 @@ test('늦은 실제 저장 reader 경계 실패는 이미 설치한 World/파일
     const s = scene(t, 'LateReader', 1, ({ controls }) => { controls.savedState.path = () => { throw new Error('고정 사용자 경로 중단'); }; });
     try {
         assert.throws(() => s.install.install(), /고정 사용자 경로 중단/); assert.equal(s.install.checkpoint.state.ready, false); assert.equal(s.install.checkpoint.state.running, false); assert.equal(s.install.checkpoint.world.state.ready, true); assert.equal(s.owner.runtime.ready, true); assert.equal(s.owner.loaded, false); assert.ok(s.files.work.existsReadable('d/LateReader.fort'));
+    } finally { s.world.dispose(); s.app._campaignWorld = null; }
+});
+
+test('일본어의 컴퓨터 이름은 이름 칸 32바이트에 꼭 맞게 들어가 맵이 열린다', (t) => {
+    // 서식의 예약 폭 30을 한도로 보면 일본어에서 어떤 맵도 열리지 않는다. 번역만 바꿔 같은 설치를 확인한다. (2027-01-01 E3086)
+    const s = scene(t, 'TEST01', 0, ({ app }) => { const { translate } = app._resources; app._resources = { ...app._resources, translate: (text) => text === 'Computer #%d' ? 'コンピューター #%d' : translate(text) }; });
+    try {
+        assert.equal(s.install.install(), true); const name = (owner) => { const record = s.app._clientPlayers.records().subarray(owner * 180 + 0xc, owner * 180 + 0x2c); return displayTextCodec.decode(record.subarray(0, record.indexOf(0))); };
+        assert.equal(name(2), 'コンピューター #1'); assert.equal(name(8), 'コンピューター #7');
     } finally { s.world.dispose(); s.app._campaignWorld = null; }
 });
