@@ -6,8 +6,8 @@
 
 | 구분 | 할 일 | 자세히 |
 | --- | --- | --- |
-| **다음 작업(2026-12-30 등록)** | 2026-12-31 요청인 웹 앱(PWA) 설정은 [E3081](docs/webpj-pwa-3081-20261231.md)에서 끝났고(Firefox 확인은 E3082, `homepage.js`가 빠져 실패하던 `smoke.spec.js` 수정은 E3083) 실제 기기 확인(UV-8)만 남았다. 웹 배포 ZIP은 사용자 결정으로 아직 만들지 않았다. [WB-KYIS-16·EL-KYIS-05 21차 추가 조정](#keep-your-island)은 E3080에서 끝났다. 붉은 다리는 사용자가 그대로 두기로 정했다([CM-KYIS-17](LEFT_JOBS.md#keep-your-island-balance-3)). 그 앞에 등록된 webpj의 두 작업은 끝났다: `homepage.js` 2차 메뉴([E3073](docs/webpj-elecpj-homepage-submenu-3073-20261230.md)), 메인 메뉴·도움말의 웹 접근성([E3074](docs/webpj-menu-accessibility-3074-20261230.md)) — [0.26](#web-menu-a11y). 앞서 등록한 2026-12-30의 메인 메뉴 추가 요구(팁 삭제·"지식"·`homepage.js`)는 E3071·E3072에서 마쳤다. 남은 것은 사용자·장치 확인이다 | [0.25](#main-menu-additions)·[사용자 개입](#user-needed) |
-| 지금 이 PC에서 할 수 있는 일 | **위 작업 말고 자동으로 할 수 있는 새 작업은 없다.** 21차 새 캠페인 [WB-KYIS·EL-KYIS](#keep-your-island)의 첫 구현은 E3058에서 마쳤다. [EL-SUB](#el-sub)는 E3047에서 완료했다. 실제 창 종료 지연은 재발할 때 원인을 판별한다(EL-5-01). Linux x64는 [E3041](docs/elecpj-linux-3041-20261228.md)에서 끝나 사람 확인만 남았다. 정기 회귀는 0.1절을 따른다 | [진행 순서](#next) |
+| **다음 작업(2026-12-31 등록)** | **elecpj의 [22차 커스텀 맵 새 포맷 `nsmap`](#nsmap)(EL-NSMAP-1~5).** cpppj·dotnetpj 단위가 먼저다. webpj는 제외다. 2026-12-31 요청인 웹 앱(PWA) 설정은 [E3081](docs/webpj-pwa-3081-20261231.md)에서 끝났고(Firefox 확인은 E3082, `homepage.js`가 빠져 실패하던 `smoke.spec.js` 수정은 E3083) 실제 기기 확인(UV-8)만 남았다. 웹 배포 ZIP은 사용자 결정으로 아직 만들지 않았다. [WB-KYIS-16·EL-KYIS-05 21차 추가 조정](#keep-your-island)은 E3080에서 끝났다. 붉은 다리는 사용자가 그대로 두기로 정했다([CM-KYIS-17](LEFT_JOBS.md#keep-your-island-balance-3)). 그 앞에 등록된 webpj의 두 작업은 끝났다: `homepage.js` 2차 메뉴([E3073](docs/webpj-elecpj-homepage-submenu-3073-20261230.md)), 메인 메뉴·도움말의 웹 접근성([E3074](docs/webpj-menu-accessibility-3074-20261230.md)) — [0.26](#web-menu-a11y). 앞서 등록한 2026-12-30의 메인 메뉴 추가 요구(팁 삭제·"지식"·`homepage.js`)는 E3071·E3072에서 마쳤다. 남은 것은 사용자·장치 확인이다 | [0.25](#main-menu-additions)·[사용자 개입](#user-needed) |
+| 지금 이 PC에서 할 수 있는 일 | **위 작업(앞 판본의 구현 뒤 가능) 말고 자동으로 할 수 있는 새 작업은 없다.** 21차 새 캠페인 [WB-KYIS·EL-KYIS](#keep-your-island)의 첫 구현은 E3058에서 마쳤다. [EL-SUB](#el-sub)는 E3047에서 완료했다. 실제 창 종료 지연은 재발할 때 원인을 판별한다(EL-5-01). Linux x64는 [E3041](docs/elecpj-linux-3041-20261228.md)에서 끝나 사람 확인만 남았다. 정기 회귀는 0.1절을 따른다 | [진행 순서](#next) |
 | 사용자가 할 일 | 21차 캠페인 체감과 완주([WB-KYIS-07](#keep-your-island)), 웹 직접 플레이(UV-1), Electron 편집·LAN·미션 확인(UV-2), 문장 검수(UV-3), 최종 엔딩(UV-6), 어려움 이상 개선 AI 상대(WB-AI20-02·EL-AI20-02) | [사용자 개입](#user-needed) |
 | 장치가 필요한 일 | 물리 모니터·소리·터치(UV-4), PC 두 대·다른 네트워크·다른 GPU·ARM64·macOS·Linux 실행(UV-5) | [0.13](#verification-bundles) |
 | 보류(지시가 있을 때까지 착수하지 않음) | EL-9-89 채팅 줄 18픽셀, WB-AI20-03(= cpppj CP-AIDEF-1), 16차 | [보류 목록](#on-hold) |
@@ -81,6 +81,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 **[21차 캠페인 "Twisted Tide"](#keep-your-island)의 첫 구현과 자동 확인은 끝났다(2026-12-29, E3055~E3058).** 2026-12-30의 추가 조정(WB-KYIS-16·EL-KYIS-05)도 E3080에서 끝나 사용자의 플레이가 남았다. 2026-12-29에 등록한 두 공통 작업([MCP 메시지 창 도구](#mcp-dialog-play), [개선 AI의 사제 안전](#ai-priest-safety))도 끝났다.
 
 2026-12-30에 등록한 [메인 메뉴 추가 요구](#main-menu-additions)도 E3071·E3072에서 모두 끝났다.
+
+2026-12-31에 [22차 커스텀 맵 새 포맷 `nsmap`](#nsmap)을 등록했다. elecpj만 하며 cpppj·dotnetpj 다음이다.
 
 <a id="next-elecpj"></a>
 
@@ -446,6 +448,18 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
 - **작업할 때.** `webpj/www`의 소스나 자료를 고치면 `npm --prefix webpj run build`가 `www/service-worker.js`도 바꾼다. 함께 커밋한다. e2e는 워커를 막고 돌며 `e2e/pwa.spec.js`만 켠다.
 - [ ] **[사용자] UV-8 실제 기기 확인.** 새 웹 배포본을 공개 주소에 올린 뒤 휴대 기기와 PC에서 앱으로 설치하고, 네트워크를 끊어 실행해 본다. Firefox의 오프라인 실행과 갱신은 [E3082](docs/webpj-pwa-3081-20261231.md#firefox)에서 확인했고, Safari는 확인하지 못했다. 선행: 새 웹 배포 ZIP.
 
+<a id="nsmap"></a>
+
+### 0.28 22차 커스텀 맵 새 포맷 `nsmap`(elecpj, 2026-12-31 AGENTS 변경과 사용자 결정) — 미착수, webpj 제외
+
+[공통 계약](docs/nsmap-contract-20261231.md)과 [cpppj 항목](LEFT_JOBS.md#nsmap)을 따른다. 지도와 여섯 언어의 시나리오를 `이름.nsmap` 하나에 담고, 모든 메시지와 번역을 편집하는 화면을 더한다. webpj는 커스텀 맵이 범위 밖이라 할 일이 없다. AGENTS.md의 elecpj 문장은 22차를 "webpj에 있는 기능"과 함께 적었지만 webpj 요구 목록에는 22차가 없어, elecpj만 cpppj 방식으로 하는 것으로 해석했다.
+
+- [ ] **EL-NSMAP-1 읽기·쓰기·문구 바꾸기와 기존 맵 변환.** 전용 코드는 `elecpj/src/editor`에 둔다. 완료 기준: 공통 표본과 원본 433개의 결과가 cpppj와 같다. 선행: CM-NSMAP-1, CP-NSMAP-2.
+- [ ] **EL-NSMAP-2 파일 장치·목록·저장·Test Battle과 사용자 제작 캠페인.** 파일은 메인 프로세스(`elecpj/main`의 편집 작업 공간)가 읽고 쓴다. 완료 기준: 계약 4절의 동작이 cpppj와 같고, 렌더러에 Node.js API가 드러나지 않으며, 공식 캠페인·스커미시·Twisted Tide·LAN이 전과 같다. 선행: EL-NSMAP-1, CP-NSMAP-4.
+- [ ] **EL-NSMAP-3 메시지·번역 편집 화면.** 언어 선택, 메시지 목록, 문구 편집, 메시지·버튼 추가와 삭제. 완료 기준: 여섯 언어에서 화면과 저장 결과가 cpppj와 같다. 선행: EL-NSMAP-2, CP-NSMAP-6.
+- [ ] **EL-NSMAP-4 실제 창과 교차 확인.** 완료 기준: 계약 7절의 5·6번을 확인하고 cpppj·dotnetpj가 저장한 맵을 열어 다시 저장해도 내용이 같다. 공유 소스를 고쳤으면 webpj와 elecpj 검사를 모두 통과하고, webpj 배포물에 `nsmap` 코드가 없다. 선행: EL-NSMAP-3, DN-NSMAP-3.
+- [ ] **EL-NSMAP-5 배포본과 문서.** 세 판본의 구현이 끝난 뒤 함께 만든다. 완료 기준: 압축을 푼 Windows x64와 WSL의 Linux x64 배포본에서 만들기·저장·Test Battle을 확인하고 소스 배포판도 빌드된다. ARM64와 macOS는 장치가 있을 때 확인한다. 선행: EL-NSMAP-4, DN-NSMAP-4.
+
 ## 1. 범위와 유지되는 결정
 
 - **범위.** webpj는 일반 31경로와 데모 3경로를 대상으로 한다. 단독 미션의 같은 프로세스 안 내부 전송·패킷·Login·Zone·서버/클라이언트는 포함한다. LAN TCP·멀티플레이 UI·재접속/메타, 공식 검증 서버, Edit·커스텀 맵·User Made Campaigns, 설치/CD·Quit, 옵션 해상도/전체화면은 웹 범위에서 제외하며, 그중 AGENTS가 정한 것은 elecpj가 맡는다(7절). 스커미시의 MP 시작 규칙과 Outpost는 12차에 포함한다.
@@ -606,6 +620,7 @@ elecpj의 차수별 적용(AGENTS elecpj 항목)은 [7.1절](#elecpj)에 있다.
 | 15 | Reset All 확인 창·확정 가드와 모드 저장 키 삭제(E863·E1251·E1480·E1483), JSON 두 행(E1487) 완료. |
 | DN 16~18 | 16차 DLSS/FSR 3.1과 17차 업스케일링 도구는 웹 대상이 아니다(16차 FSR 3.1과 18차는 2026-12-30부터 cpppj도 대상). **18차 향상된 에셋은 AGENTS `d8598ed8a`에 따라 webpj 제외, elecpj 포함([EL-14](#el-14)).** 웹 배포물·번들·`webpj/www/data`·`prepare-assets` 결과에 향상 자산·옵션 행·저장 키·코드가 들어가지 않음을 EL-14-01 분리 검사로 지킨다. 기존 공통 메뉴 타이틀 RGB(CP1442·E1603 `titleMenu2x.bmp`)는 18차 이전 개선이라 웹에서 현행을 유지한다. |
 | 21 | 새 캠페인 "Twisted Tide". 웹·Electron 모두 포함(2026-12-29 사용자 확인), 착수 전 → [0.22](#keep-your-island) |
+| 22 | 웹 범위 제외(커스텀 맵). elecpj만 한다 → [0.28](#nsmap) |
 | EL 19 | elecpj 전용 차수(AGENTS `4d40ffaef`): cpppj `R.exe` 대용 단독 Node.js 서버는 웹 대상이 아니다 → [EL-15](#el-15). 스크립트·서버 번들이 webpj 배포물에 들어가지 않음을 EL-15-07로 확인한다. |
 
 <a id="mcp-placement"></a>
@@ -752,6 +767,7 @@ webpj 소스를 공유하고 웹에서 뺀 커스텀 맵(Edit)·LAN 멀티플레
 | EL-15 | 19차 단독 Node.js 서버(cpppj `R.exe` 대용, webpj 제외) | 개발·배포 완료(E2987·E3001·E3014), Linux 실행 확인(EL-15-09)도 2026-12-27 완료 |
 | [EL-SUB](#el-sub) | 인트로 번역 자막 | **완료** · E3045~E3047. [검증](docs/elecpj-intro-subtitles-20261228.md) |
 | [EL-KYIS](#keep-your-island) | 21차 새 캠페인(webpj와 공유) | 완료(E3055~E3058), 체감·완주는 사용자 |
+| [EL-NSMAP](#nsmap) | 22차 커스텀 맵 새 포맷(webpj 제외) | 미착수(2026-12-31 등록) |
 
 ### 7.4 단계별 체크
 
