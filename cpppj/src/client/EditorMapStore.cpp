@@ -38,6 +38,8 @@ std::vector<std::span<const std::uint8_t>> Sections(std::span<const std::uint8_t
     for (std::size_t at=2;at+2<=fort.size() && result.size()<kFortSections;) { const auto length=static_cast<std::size_t>(fort[at]|fort[at+1]<<8);if (length<2 || at+length>fort.size()) break;result.push_back(fort.subspan(at+2,length-2));at+=length; } // 이름이 있는 구역만 모은다.
     return result;
 }
+// nsmap을 읽고, 게임이 읽을 이름 있는 구역이 모두 있는지도 본다. 모자라면 손상된 지도다. 형식 검사는 짧은 지도도 받지만 게임은 열 수 없다(2026-12-31 1605).
+NsmapDocument DecodeMap(std::span<const std::uint8_t> bytes) { auto document=DecodeNsmap(bytes);if (Sections(document.fort).size()<kFortSections) throw NsmapError("badMap","지도의 구역이 모자랍니다");return document; }
 // 사용자가 고치는 내용이 달라졌는지 본다. 저장할 때마다 바뀌는 자금 난수·상태·소유자 구역은 보지 않는다.
 bool MapChanged(std::span<const std::uint8_t> left,std::span<const std::uint8_t> right) {
     const auto first=Sections(left),second=Sections(right);if (first.size()!=second.size()) return true;
@@ -92,7 +94,7 @@ std::vector<std::string> EditorMapStore::Enumerate(std::string_view fortPattern)
 // nsmap이 있으면 같은 이름의 기존 지도를 대신 읽지 않는다.
 std::optional<std::vector<std::uint8_t>> EditorMapStore::ReadForList(std::string_view fortPath) {
     if (const auto bytes=workspace_->Peek(WithExtension(fortPath,kExtension))) {
-        try { return DecodeNsmap(*bytes).fort; }catch (const NsmapError& error) { if (hooks_.log) hooks_.log(std::string(fortPath)+": "+error.what());return DamagedFort(); }
+        try { return DecodeMap(*bytes).fort; }catch (const NsmapError& error) { if (hooks_.log) hooks_.log(std::string(fortPath)+": "+error.what());return DamagedFort(); }
     }
     return workspace_->Read(fortPath);
 }
@@ -100,7 +102,7 @@ bool EditorMapStore::HasMission(std::string_view name) const { return workspace_
 bool EditorMapStore::Taken(std::string_view name) const { return HasMission(name) || workspace_->Peek(FortPath(name)).has_value(); }
 void EditorMapStore::Check(std::string_view name) const {
     const auto bytes=workspace_->Peek(WithExtension(FortPath(name),kExtension));if (!bytes) return;
-    try { static_cast<void>(DecodeNsmap(*bytes)); }catch (const NsmapError& error) { if (hooks_.log) hooks_.log(std::string(name)+kExtension.data()+": "+error.what());throw; }
+    try { static_cast<void>(DecodeMap(*bytes)); }catch (const NsmapError& error) { if (hooks_.log) hooks_.log(std::string(name)+kExtension.data()+": "+error.what());throw; }
 }
 // 언어별 파일은 사용자 폴더를 먼저, 없으면 게임 폴더를 본다. 읽기만 하고 복사하지 않는다.
 std::optional<NsmapDocument> EditorMapStore::Legacy(std::string_view name,std::vector<NsmapMergeIssue>& issues) const {
@@ -113,7 +115,7 @@ std::optional<NsmapDocument> EditorMapStore::Legacy(std::string_view name,std::v
 void EditorMapStore::Open(std::string_view name) {
     const auto path=FortPath(name);const auto key=Key(path);if (session_ && session_->opening && session_->key==key) return;
     auto next=std::make_unique<Session>();next->name=name;next->key=key;next->target=WithExtension(path,kExtension);next->disk=workspace_->Read(next->target); // 게임 폴더에 든 nsmap은 이때 사용자 폴더로 한 번 복사된다.
-    if (next->disk) next->document=DecodeNsmap(*next->disk);
+    if (next->disk) next->document=DecodeMap(*next->disk);
     else if (auto legacy=Legacy(name,next->issues)) next->document=std::move(*legacy);
     else { next->fresh=true;const auto script=NormalizeNsmapNewlines(CreateDefaultEditorScenario(name).Text());next->document=ConvertNsmap(DamagedFort(),{{"english",script}}).document;next->document.fort.clear(); } // 지도는 편집 코드가 새로 만들어 보낸다.
     session_=std::move(next);
@@ -166,7 +168,7 @@ o::ConfigInterface::FileReader EditorMapStore::MissionReader(o::ConfigInterface:
         auto key=o::AsciiLower(WithExtension(path,{}));std::replace(key.begin(),key.end(),'\\','/');auto found=cache->find(key);
         if (found==cache->end()) {
             std::shared_ptr<const NsmapDocument> document;
-            if (const auto bytes=workspace->Peek(WithExtension(path,kExtension))) { try { document=std::make_shared<const NsmapDocument>(DecodeNsmap(*bytes)); }catch (const NsmapError& error) { if (log) log(std::string(path)+": "+error.what());throw; } } // 손상된 파일 대신 기존 맵을 쓰지 않는다.
+            if (const auto bytes=workspace->Peek(WithExtension(path,kExtension))) { try { document=std::make_shared<const NsmapDocument>(DecodeMap(*bytes)); }catch (const NsmapError& error) { if (log) log(std::string(path)+": "+error.what());throw; } } // 손상된 파일 대신 기존 맵을 쓰지 않는다.
             found=cache->emplace(key,std::move(document)).first;
         }
         if (!found->second) return fallback ? fallback(path) : std::nullopt;return extension=="fort" ? found->second->fort : NsmapScriptBytes(*found->second,extension);

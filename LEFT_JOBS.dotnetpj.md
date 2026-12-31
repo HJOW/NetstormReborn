@@ -8,7 +8,7 @@
 
 | 구분 | 지금 있는 일 | 자세한 곳 |
 | --- | --- | --- |
-| **다음 작업** | [22차 커스텀 맵 새 포맷 `nsmap`](#nsmap)(DN-NSMAP-1~5). [cpppj 단위](LEFT_JOBS.md#nsmap)가 먼저다. 2.516의 배포 ZIP은 사용자가 요청할 때 만든다. [21차 추가 조정](#keep-your-island)(DN-KYIS-15)은 [2.514](docs/keep-island-balance-dn2514-cp1601-20261230.md)에서 끝났다. 그 앞에 등록된 작업은 모두 끝났다. 2026-12-30의 메인 메뉴 추가 요구(DN-TIP-1, DN-KNOW-1~2)는 2.510에서, 2026-12-29에 등록한 작업은 2.502~2.509에서 끝났다 | [작업 항목](#main-menu-additions) |
+| **다음 작업** | [22차 커스텀 맵 새 포맷 `nsmap`](#nsmap)(DN-NSMAP-1~5). cpppj와 elecpj([E3084](docs/elecpj-nsmap-3084-20261231.md)) 구현이 끝나 바로 시작할 수 있다. 2.516의 배포 ZIP은 사용자가 요청할 때 만든다. [21차 추가 조정](#keep-your-island)(DN-KYIS-15)은 [2.514](docs/keep-island-balance-dn2514-cp1601-20261230.md)에서 끝났다. 그 앞에 등록된 작업은 모두 끝났다. 2026-12-30의 메인 메뉴 추가 요구(DN-TIP-1, DN-KNOW-1~2)는 2.510에서, 2026-12-29에 등록한 작업은 2.502~2.509에서 끝났다 | [작업 항목](#main-menu-additions) |
 | 이 PC에서 바로 할 수 있는 일 | 위 작업 말고 사용자 확인·장치·허락 없이 할 수 있는 새 구현은 없다. 21차 캠페인([DN-KYIS](#keep-your-island))은 2.496에서 끝났다. 정기 전체 회귀([5절](#regression-next))는 시작 시점을 사용자에게 묻는다. Linux 영상·모드 라이브러리(R10-08·09)는 2.506에서 끝났다 | [DN-KYIS](#keep-your-island)·[재대조](#dn-experience)·[FSR 3.1](#dotnet-dlss)·[R10](#r10-detail) |
 | 다른 PC·장치가 필요한 일 | 실제 GPU가 있는 Linux, PC 두 대의 LAN, Apple Silicon Mac, Windows 11/ARM·4K·다른 GPU | [DN-V6](#verify-bundles)·[R10](#r10-detail) |
 | 사용자가 할 일 | 직접 플레이·완주, 전체화면·소리·터치, 번역 문장 검수 | [사용자 개입 목록](#user-needed) |
@@ -61,7 +61,7 @@
 
 - [ ] **DN-NSMAP-1 읽기·쓰기·문구 바꾸기와 기존 맵 변환.** 완료 기준: 공통 표본과 원본 433개의 결과가 cpppj와 같다. 선행: CM-NSMAP-1, CP-NSMAP-2.
 - [ ] **DN-NSMAP-2 목록·열기·저장·Test Battle과 사용자 제작 캠페인.** 대상은 `EditorCatalogWorkspace.cs`·`EditorScenarioFiles.cs`·`ClientHostGame`의 편집 경로와 미션 읽기다. 완료 기준: 계약 4절의 동작이 cpppj와 같고, 공식 캠페인·스커미시·Twisted Tide·LAN이 전과 같다. 선행: DN-NSMAP-1, CP-NSMAP-4.
-- [ ] **DN-NSMAP-3 메시지·번역 편집 화면.** 기준은 [1603](docs/cpp-canon-1603-20261231.md)과 [1604](docs/cpp-canon-1604-20261231.md)다. 언어 선택, 메시지 목록, 문구 편집, 메시지·버튼 추가와 삭제. 완료 기준: 여섯 언어에서 화면과 저장 결과가 cpppj와 같다. 선행: DN-NSMAP-2, CP-NSMAP-6.
+- [ ] **DN-NSMAP-3 메시지·번역 편집 화면.** 기준은 [1603](docs/cpp-canon-1603-20261231.md)·[1604](docs/cpp-canon-1604-20261231.md)다. 구역이 모자란 맵은 [1605](docs/cpp-canon-1605-20261231.md)처럼 거부한다. 언어 선택, 메시지 목록, 문구 편집, 메시지·버튼 추가와 삭제. 완료 기준: 여섯 언어에서 화면과 저장 결과가 cpppj와 같다. 선행: DN-NSMAP-2, CP-NSMAP-6.
 - [ ] **DN-NSMAP-4 개발 빌드의 실제 창과 교차 확인.** 완료 기준: 계약 7절의 5·6번을 실제 시계로 확인하고, cpppj와 elecpj가 저장한 맵을 열어 다시 저장해도 내용이 같다. 선행: DN-NSMAP-3.
 - [ ] **DN-NSMAP-5 배포본과 문서.** 세 판본의 구현이 끝난 뒤 함께 만든다. 완료 기준: 압축을 푼 Windows 배포본에서 한국어로 cpppj와 나란히 확인하고, WSL의 Linux x64 배포본에서 만들기·저장·Test Battle을 확인한다. 소스 배포판도 빌드된다. 전체 회귀는 시작 시점을 사용자에게 묻는다. 선행: DN-NSMAP-4, CP-NSMAP-6, EL-NSMAP-4.
 

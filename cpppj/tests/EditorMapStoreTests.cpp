@@ -83,6 +83,7 @@ TEST_CASE(EditorMapStore_ListPrefersNsmapAndKeepsDamagedRow) {
     CHECK((names==std::vector<std::string>{"AAA","MMM","NEW","ZZZ"}));CHECK(scene.store->ReadForList("\\D\\MMM.fort")==Fort(5) && scene.store->ReadForList("\\D\\AAA.fort")==Fort(1));
     const auto damaged=scene.store->ReadForList("\\D\\ZZZ.fort");CHECK(damaged && *damaged!=Fort(1));CHECK(Refusal([&] { scene.store->Check("ZZZ"); })=="badJson");CHECK(Refusal([&] { scene.store->Open("ZZZ"); })=="badJson" && !scene.store->Active());
     auto text=std::string(bytes.begin(),bytes.end());text.replace(text.find("\"formatVersion\": 1"),18,"\"formatVersion\": 2");Put(scene.User("NEW.nsmap"),text);CHECK(Refusal([&] { scene.store->Check("NEW"); })=="newerVersion");CHECK(Refusal([&] { scene.store->Check("AAA"); }).empty());
+    document.fort={0x46,0,2,0};Put(scene.User("NEW.nsmap"),EncodeNsmap(document));CHECK(Refusal([&] { scene.store->Check("NEW"); })=="badMap");CHECK(scene.store->ReadForList("\\D\\NEW.fort")==damaged); // 구역이 모자란 지도도 손상된 맵이다.
     CHECK(scene.store->Taken("aaa") && scene.store->Taken("NEW") && !scene.store->Taken("FREE"));
 }
 // 다른 이름으로 저장하면 새 파일만 생기고 원래 맵은 저장한 내용과 파일이 모두 그대로다.
