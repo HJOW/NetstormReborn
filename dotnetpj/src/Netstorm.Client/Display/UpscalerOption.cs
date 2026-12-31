@@ -33,6 +33,17 @@ public static class UpscalerOption
     public static Upscaler Parse(string? value) =>
         string.Equals(value?.Trim(), ToConfig(Upscaler.Fsr1), StringComparison.OrdinalIgnoreCase) ? Upscaler.Fsr1 : Upscaler.Fsr31;
 
+    /// <summary>지금 쓸 수 없는 방법이 저장돼 있을 때 대신 저장할 값을 구한다.</summary>
+    /// <param name="stored">저장된 문자열이며 고른 적이 없으면 null이나 빈 문자열이다.</param>
+    /// <param name="temporalAvailable">현재 출력 장치에서 FSR 3.1을 쓸 수 있는지다.</param>
+    /// <returns>바꿔 저장할 "fsr1"이며 그대로 두어야 하면 null이다.</returns>
+    /// <remarks>
+    /// 고른 적이 없으면 적지 않는다. 그래야 나중에 쓸 수 있게 됐을 때 기본값 FSR 3.1로 돌아온다(cpppj 1608과 같다).
+    /// AGENTS 16차의 "사용이 불가능해진 경우는 기본값 (FSR 1.0) 으로 설정을 자동으로 변경한다"에 맞춰 2027-01-01 DN-FSR31-6(2.521)에서 추가했다.
+    /// </remarks>
+    public static string? ReplaceUnavailable(string? stored, bool temporalAvailable) =>
+        !temporalAvailable && !string.IsNullOrWhiteSpace(stored) && Parse(stored) == Upscaler.Fsr31 ? ToConfig(Upscaler.Fsr1) : null;
+
     /// <summary>설정 파일과 명령에 쓰는 값이다.</summary>
     /// <param name="upscaler">저장할 방법이다.</param>
     public static string ToConfig(Upscaler upscaler) => upscaler == Upscaler.Fsr1 ? "fsr1" : "fsr31";

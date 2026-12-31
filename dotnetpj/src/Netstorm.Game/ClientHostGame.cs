@@ -1452,6 +1452,7 @@ public sealed partial class ClientHostGame : Game
         // 근거: cpppj ClientMain.cpp 598행(원문439abe은 Moviegump 소유 0054dc58의 양수만 검사)과 618행(잠금 중 Idle만 계속). 영상 재생(R6) 없이는 잠기지 않는다.
         bool movieLocked = _localState.IsMovieUpdateLocked;
         Netstorm.Client.Automation.ExperienceTrace.Phase("입력");
+        ReplaceUnavailableUpscaler(); // 쓸 수 없게 된 업스케일링 저장값을 바로 아래에서 함께 저장한다. 2027-01-01 DN-FSR31-6(2.521)
         if (_startup?.Configuration.Configuration.Changed == true && !movieLocked) _startup.SaveOptions();
         // 원문439ae3: 입력 뒤·주변음 앞에서 현재 World Session의 Login 타이머를 매 프레임 한 번 실행한다.
         // Login이 없는 메타/편집 Session은 아무 것도 하지 않는다. 일반 전투와 미션 Fort 타이머는 각자 준비된 쪽만 돈다.

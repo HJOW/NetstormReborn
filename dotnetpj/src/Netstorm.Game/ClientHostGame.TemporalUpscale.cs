@@ -45,6 +45,21 @@ public sealed partial class ClientHostGame
         return true;
     }
 
+    /// <summary>저장된 FSR 3.1을 지금 쓸 수 없으면 저장값을 FSR 1.0으로 바꾼다. 매 프레임 설정 저장 바로 앞에서 부른다.</summary>
+    /// <remarks>
+    /// 시작할 때 DLL이나 장치가 맞지 않는 경우와 실행 중 실패·장치 손실로 출력 장치가 바뀐 경우를 모두 여기서 본다.
+    /// 화면은 전부터 FSR 1.0으로 그렸고 저장값만 남아 있었다. 2027-01-01 DN-FSR31-6(2.521)에서 추가했다.
+    /// </remarks>
+    private void ReplaceUnavailableUpscaler()
+    {
+        if (_startup is null || !_fsrPrepared) return;
+        // 바꿀 저장값이 있을 때만 장치와 DLL을 확인한다.
+        if (UpscalerOption.ReplaceUnavailable(_startup.Configuration.Configuration.Get(UpscalerOption.ConfigKey), temporalAvailable: false) is not { } value || TemporalAvailable) return;
+        _startup.Configuration.Set(UpscalerOption.ConfigKey, value);
+        ErrorLog.Note("FSR 3.1을 쓸 수 없어 업스케일링 방법을 FSR 1.0으로 바꿔 저장한다");
+        GraphicsDiagnostic("업스케일링 방법 변경: fsr1");
+    }
+
     /// <summary>FSR 3.1로 확대할 화면이면 입력을 만들어 출력 장치에 넘긴다.</summary>
     /// <param name="pixels">업로드할 RGBA 화면이다. 바꾸지 않는다.</param>
     /// <param name="width">화면 폭이다.</param>

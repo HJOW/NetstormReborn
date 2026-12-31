@@ -16,6 +16,22 @@ public sealed class UpscalerOptionTests
     [InlineData(" FSR1 ", Upscaler.Fsr1)]
     public void ParsesStoredValue(string? value, Upscaler expected) => Assert.Equal(expected, UpscalerOption.Parse(value));
 
+    /// <summary>FSR 3.1을 쓸 수 없을 때 저장된 선택만 FSR 1.0으로 바꾸고, 고른 적이 없거나 쓸 수 있으면 그대로 둔다.</summary>
+    /// <remarks>2027-01-01 DN-FSR31-6(2.521)에서 추가했다.</remarks>
+    [Theory]
+    [InlineData("fsr31", false, "fsr1")]
+    [InlineData(" FSR31 ", false, "fsr1")]
+    [InlineData("dlss", false, "fsr1")]
+    [InlineData("fsr1", false, null)]
+    [InlineData(null, false, null)]
+    [InlineData("", false, null)]
+    [InlineData("  ", false, null)]
+    [InlineData("fsr31", true, null)]
+    [InlineData("dlss", true, null)]
+    [InlineData(null, true, null)]
+    public void ReplacesOnlyStoredUnavailableValue(string? stored, bool available, string? expected) =>
+        Assert.Equal(expected, UpscalerOption.ReplaceUnavailable(stored, available));
+
     /// <summary>메뉴가 만든 Tell 대상은 같은 방법으로 되읽히고 다른 대상은 무시한다.</summary>
     [Fact]
     public void TargetRoundTrips()
