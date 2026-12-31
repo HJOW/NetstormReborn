@@ -32,6 +32,7 @@ try {
     // 보이는 줄, 페이지, 두 화살표가 기대한 계산과 같은지 본다.
     const check = (value, query, pageNumber, what) => { const want = mapListView(names, query, pageNumber, rows); assert.deepEqual([value.names, value.page, value.pages, value.found, value.arrows, value.spots], [want.rows.map((index) => names[index]), want.page + 1, want.pages, want.found, [want.page > 0, want.page + 1 < want.pages], spots], what); };
     while (now.page < now.pages) { await press(now.spots[1]); now = await state(); assert.deepEqual(now.spots, spots); names.push(...now.names); } // 처음부터 끝까지 넘기며 전체 이름을 모은다.
+    fs.writeFileSync(path.join(output, 'names.json'), JSON.stringify(names)); // 다른 판본의 목록과 견줄 때 쓴다.
     assert.equal(names.length, now.found); assert.equal(new Set(names).size, names.length); await picture('2-last'); await press(spots[1]); check(await state(), '', 99, '꺼진 화살표'); for (const spot of spots) assert.ok(spot.x >= 0 && spot.x < width && spot.y >= 0 && spot.y < height);
     await press(spots[0]); check(await state(), '', now.pages - 2, '앞 페이지'); check(await key('PageUp'), '', now.pages - 3, 'Page Up'); check(await key('PageDown'), '', now.pages - 2, 'Page Down');
     let query = ''; for (const part of ['bat', 'TLE', ' m']) { query += part; const value = await type(part); check(value, query, 0, '검색 ' + query); assert.equal(value.query, query); } // 글자를 칠 때마다 걸러진다.

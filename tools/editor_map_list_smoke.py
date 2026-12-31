@@ -85,6 +85,7 @@ def main():
         # 처음부터 끝까지 넘기며 전체 이름을 모은다. 버튼 자리는 움직이지 않아야 한다.
         names, spots, started = ui.names(window), places(window), time.perf_counter()
         for page in range(1, window['pages']): window = ui.press('nextPage'); assert places(window) == spots, '버튼 자리가 움직임'; names += ui.names(window)
+        (out / 'names.json').write_text(json.dumps(names, ensure_ascii=False), encoding='utf-8')  # 다른 판본의 목록과 견줄 때 쓴다.
         seconds = time.perf_counter() - started; assert len(names) == window['found'] and len(set(names)) == len(names), (len(names), window['found']); ui.check(window, names, '', window['pages'] - 1, '마지막 페이지'); game.shot('2-last')
         for item in window['buttons']: assert 0 <= item['x'] < width and 0 <= item['y'] < height, item  # 모든 버튼이 화면 안에 있다.
         item = ui.button(window, 'nextPage'); game.click(item['x'], item['y'], wait=6); ui.check(ui.top(), names, '', 99, '꺼진 화살표'); print(f'{len(names)}개 맵, {window["pages"]}페이지, 페이지당 {1000 * seconds / max(1, window["pages"] - 1):.0f}ms')
