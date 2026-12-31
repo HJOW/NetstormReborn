@@ -84,20 +84,30 @@ public sealed class NsmapDocumentTests
     {
         var prints = Json(Path.Combine(Samples, "originals.json")).EnumerateObject().ToDictionary(item => item.Name, item => item.Value.GetString()!, StringComparer.OrdinalIgnoreCase);
         var files = Directory.GetFiles(Path.Combine(ModTestSupport.Repository, "assets", "game-data", "d")).ToDictionary(path => Path.GetFileName(path)!, path => path, StringComparer.OrdinalIgnoreCase);
-        int compared = 0;
-        // 지도와 대본이 모두 있는 이름만 바꾼다.
+        int maps = 0, compared = 0, pairs = 0, whole = 0;
+        // 지도가 있는 이름마다 바꾼다. 대본이 없는 5개는 편집기처럼 기본 대본을 붙인다.
         foreach (string fort in files.Keys.Where(name => name.EndsWith(".fort", StringComparison.OrdinalIgnoreCase)))
         {
             string stem = fort[..^5];
             Dictionary<string, string> scripts = Scripts(language => files.GetValueOrDefault(stem + "." + language));
-            if (scripts.Count == 0) continue;
-            byte[] bytes = NsmapDocument.Merge(File.ReadAllBytes(files[fort]), scripts).Document.Encode();
+            bool scripted = scripts.Count != 0;
+            if (!scripted) scripts["english"] = NsmapDocument.LegacyScript(EditorScenarioFiles.CreateDefaultEnglish(stem));
+            byte[] map = File.ReadAllBytes(files[fort]);
+            NsmapDocument.CheckFort(map);
+            NsmapConversion result = NsmapDocument.Merge(map, scripts);
+            byte[] bytes = result.Document.Encode();
+            NsmapDocument again = NsmapDocument.Decode(bytes);
+            Assert.Equal(map, again.Fort);
+            Assert.DoesNotContain(again.Inspect(), issue => issue.Error); // 원본 맵은 모두 저장할 수 있어야 한다.
+            maps++;
+            if (scripts.Count > 1) { pairs++; whole += result.Issues.Count == 0 ? 1 : 0; }
+            if (!scripted) continue;
             Assert.Equal(stem + " " + (prints.GetValueOrDefault(stem) ?? prints.GetValueOrDefault(fort)), stem + " " + Convert.ToHexStringLower(SHA256.HashData(bytes))[..16]);
             Assert.Equal(scripts.First().Value, NsmapDocument.Decode(bytes).Expand(scripts.First().Key));
             compared++;
         }
 
-        Assert.Equal(prints.Count, compared);
+        Assert.Equal((433, prints.Count, 64, 54), (maps, compared, pairs, whole)); // cpppj 시험과 같은 수다.
     }
 
     /// <summary>모르는 항목은 정수 자릿수와 실수 표기, 이름 순서까지 cpppj와 같게 남는다.</summary>
