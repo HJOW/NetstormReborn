@@ -16,8 +16,6 @@ from editor_map_list_cases import rows as page_rows, view  # 기대하는 페이
 
 # 창의 여섯 언어 문구다.
 TEXTS = json.loads((ROOT / 'shared/editor-map-list/texts.json').read_text(encoding='utf-8'))
-# 메인 메뉴 Edit 버튼의 글자다.
-EDIT = {'english': 'Edit', 'korean': '편집', 'japanese': '編集', 'german': 'Bearbeiten', 'french': 'Modifier', 'spanish': 'Editar'}
 
 
 class List:
@@ -25,6 +23,10 @@ class List:
 
     # 조종할 게임과 문구, 한 페이지의 줄 수를 기억한다.
     def __init__(self, game, texts, rows): self.game, self.texts, self.rows = game, texts, rows
+
+    def open(self):
+        """메인 메뉴의 Edit 버튼을 눌러 목록 창을 연다. 버튼은 화면 언어와 무관한 열쇠로 찾는다."""
+        item = next(item for menu in json.loads(self.game.call('netstorm_view'))['menus'] for item in menu['items'] if item['key'] == 'Edit'); self.game.click(item['x'], item['y'], wait=20); return self.top()
 
     def windows(self):
         """떠 있는 창을 위에서부터 준다."""
@@ -51,8 +53,8 @@ class List:
         item = self.button(self.top(), key); self.game.click(item['x'], item['y'], wait=6); return self.top()
 
     def key(self, name):
-        """키 하나를 누르고 바뀐 창을 준다. 모르는 키면 멈춘다."""
-        reply = self.game.act(('key', name), wait=6); assert 'Unknown' not in reply, reply[:300]; return self.top()
+        """키 하나를 눌렀다 떼고 바뀐 창을 준다. 모르는 키면 멈춘다. 실제 키보드처럼 떼는 사건도 보내야 두 번 처리되는 결함이 드러난다."""
+        reply = self.game.act(('key', name), ('keyup', name), wait=6); assert 'Unknown' not in reply, reply[:300]; return self.top()
 
     def type(self, text): self.game.act(('text', text), wait=6); return self.top()
 
@@ -79,7 +81,7 @@ def main():
     for index in range(args.maps): (folder / f'Zz Battle_Map {index + 1:03d}.fort').write_bytes(source)  # 원래 맵들 뒤에 나오는 사용자 맵이다.
     (folder / 'Zz broken.nsmap').write_bytes(b'{broken')
     with Game(args.engine, out, lang=args.language, extra=args.extra.split(), size=(width, height)) as game:
-        ui = List(game, texts, page_rows(height)); game.wait(60); game.act(('click', EDIT[args.language]), wait=20); window = ui.top(); game.shot('1-first')
+        ui = List(game, texts, page_rows(height)); game.wait(60); window = ui.open(); game.shot('1-first')
         # 처음부터 끝까지 넘기며 전체 이름을 모은다. 버튼 자리는 움직이지 않아야 한다.
         names, spots, started = ui.names(window), places(window), time.perf_counter()
         for page in range(1, window['pages']): window = ui.press('nextPage'); assert places(window) == spots, '버튼 자리가 움직임'; names += ui.names(window)
@@ -100,11 +102,11 @@ def main():
         item = next(item for item in ui.top()['buttons'] if item['label'].startswith('Zz broken')); game.click(item['x'], item['y'], wait=15); window = ui.top('message'); game.shot('6-broken'); item = window['buttons'][0]; game.click(item['x'], item['y'], wait=10); ui.check(ui.top(), names, 'broken', 0, '손상 안내 뒤')
         # 취소와 Esc로 닫으면 메인 메뉴이고, 다시 열면 검색 칸이 비어 있다.
         item = ui.button(ui.top(), 'cancel'); game.click(item['x'], item['y'], wait=10); assert not ui.windows(), ui.windows()
-        game.act(('click', EDIT[args.language]), wait=20); ui.check(ui.top(), names, '', 0, '다시 열기'); game.act(('esc', ''), wait=10); assert not ui.windows(), 'Esc로 닫히지 않음'
+        ui.check(ui.open(), names, '', 0, '다시 열기'); game.act(('esc', ''), wait=10); assert not ui.windows(), 'Esc로 닫히지 않음'
         # 찾은 맵을 눌러 편집 화면으로 들어간다.
-        game.act(('click', EDIT[args.language]), wait=20); ui.top(); window = ui.type('map 007'); item = next(item for item in window['buttons'] if item['label'].startswith('Zz Battle')); game.click(item['x'], item['y'], wait=10)
+        ui.open(); window = ui.type('map 007'); item = next(item for item in window['buttons'] if item['label'].startswith('Zz Battle')); assert item['key'].endswith(':Zz Battle_Map 007'), item; game.click(item['x'], item['y'], wait=10)
         for _ in range(40):  # 지도를 읽는 동안 기다린다.
-            if not ui.windows() and 'Zz Battle_Map 007' in game.call('netstorm_report'): break
+            if not ui.windows() and ('raw_object' if args.engine == 'dn' else 'Zz Battle_Map 007') in game.call('netstorm_report'): break  # dotnetpj의 보고에는 맵 이름이 없다. 누른 줄의 명령에 그 이름이 들어 있는지로 본다.
             game.wait(10)
         else: raise AssertionError('편집 화면이 열리지 않음')
         game.wait(60); game.shot('7-editor')

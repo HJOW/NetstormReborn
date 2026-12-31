@@ -49,10 +49,10 @@ std::uint32_t ShowMapList(MapListWindowContext context) {
     FillMapList(token,0);
     common.attach(token,(static_cast<float>(common.create.screenWidth)-width)*0.5F,(static_cast<float>(common.create.screenHeight)-root.baseHeight)*0.5F,common.create.entries[0],0);common.tree.AddDepth(token,static_cast<std::uint32_t>(-76));SetModal(token,true);return token;
 }
-// 버튼, 글자 변경, 페이지 키를 처리한다. 나머지는 창의 기본 동작에 맡긴다.
+// 버튼, 글자 변경, 페이지 키를 처리한다. 나머지는 창의 기본 동작에 맡긴다. 키를 뗀 사건은 구분해서, 한 번 누르면 한 페이지만 움직인다. (2027-01-01 CP1610에서 떼는 사건을 구분했다)
 std::uint32_t HandleMapList(std::uint32_t token,std::uint32_t event,std::uint32_t first,std::uint32_t second) {
     constexpr std::uint32_t kPressed=0x0200002c,kEnter=0x02000038,kChanged=0x020000bf,kPageUp=0x210000,kPageDown=0x220000,kEscape=27; // 돌 버튼, 입력 칸의 두 통지, 세 키다.
-    const auto code=event&0x03ffffffU;const auto& root=*saveFortRoots.at(token);auto& list=mapLists.at(token);const auto pressed=[&](std::uint32_t button) { return code==kPressed && first==common.node(button)->serial; };
+    const auto code=event&(InputCode::kRelease|0x03ffffffU);const auto& root=*saveFortRoots.at(token);auto& list=mapLists.at(token);const auto pressed=[&](std::uint32_t button) { return code==kPressed && first==common.node(button)->serial; };
     if (pressed(root.cancel) || code==kEscape) { const auto closed=list.context.closed;common.lifetime.Kill(token);if (closed) closed();return 1; }
     if (pressed(root.ok)) { list.context.createMap();return 1; }
     if (pressed(list.previous) || code==kPageUp) { if (list.view.page>0) FillMapList(token,list.view.page-1);return 1; }
