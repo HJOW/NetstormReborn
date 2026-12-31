@@ -1,0 +1,49 @@
+{
+  "default": "english",
+  "scripts": {
+    "english": "[Header]\ntitle=Map // name\ntextHint=\"{myVar|none}\"\n[A.]\nHi {local.1}, two\nlines\nhere two\nlines\nhere\ntext $Button=More,Tell,B$Timeout=5,DoNothing,0\n[B]\n$Menu=*TECHLIST*,DoNothing,0",
+    "korean": "[Header]\ntitle=Map // name\ntextHint=\"{myVar|none}\"\n[A.]\nHi {local.1}, two\nlines\nhere two\nlines\nhere\ntext $Button=More,Tell,B$Timeout=5,DoNothing,0\n[B]\n$Menu=*TECHLIST*,DoNothing,0",
+    "japanese": "[Header]\ntitle=Map // name\ntextHint=\"{myVar|none}\"\n[A.]\nHi {local.1}, two\nlines\nhere two\nlines\nhere\ntext $Button=More,Tell,B$Timeout=5,DoNothing,0\n[B]\n$Menu=*TECHLIST*,DoNothing,0",
+    "german": "[Header]\ntitle=Map // name\ntextHint=\"{myVar|none}\"\n[A.]\nHi {local.1}, two\nlines\nhere two\nlines\nhere\ntext $Button=More,Tell,B$Timeout=5,DoNothing,0\n[B]\n$Menu=*TECHLIST*,DoNothing,0",
+    "french": "[Header]\ntitle=Map // name\ntextHint=\"{myVar|none}\"\n[A.]\nHi {local.1}, two\nlines\nhere two\nlines\nhere\ntext $Button=More,Tell,B$Timeout=5,DoNothing,0\n[B]\n$Menu=*TECHLIST*,DoNothing,0",
+    "spanish": "[Header]\ntitle=Mapa // name\ntextHint=\"¿Qué?\"\n[A.]\nHi {local.1}, two\nlines\nhere two\nlines\nhere\ntext $Button=More,Tell,B$Timeout=5,DoNothing,0\n[B]\n$Menu=*TECHLIST*,DoNothing,0"
+  },
+  "issues": [
+    [
+      "warning",
+      "untranslated",
+      "klingon",
+      "a.body1"
+    ],
+    [
+      "warning",
+      "untranslated",
+      "klingon",
+      "a.button1"
+    ],
+    [
+      "warning",
+      "untranslated",
+      "klingon",
+      "hint"
+    ],
+    [
+      "warning",
+      "untranslated",
+      "spanish",
+      "a.body1"
+    ],
+    [
+      "warning",
+      "untranslated",
+      "spanish",
+      "a.button1"
+    ],
+    [
+      "warning",
+      "unusedText",
+      "english",
+      "zz.unused"
+    ]
+  ]
+}

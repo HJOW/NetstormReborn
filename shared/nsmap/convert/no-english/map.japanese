@@ -1,0 +1,26 @@
+﻿[Header]
+missionType = "Tutorial"
+title="最初の島" // 메뉴에 보임
+title="Again"
+myStartMoney=5000
+aiName = Everyone
+ai2Name=바람의 군주
+ai3Name="say `"hi`""
+
+[Options]
+x=1
+[A.]
+<h2>처음</h2>
+
+Hello {local.1}. $Button=시작!,DoNothing,0
+$Button = More ,Tell,Info$Timeout=30,DoNothing,0
+tail text
+$Menu=*TECHLIST*,DoNothing,0
+$Menu=---,DoNothing,0
+[@300]
+서두르세요!
+[Succeeded][BadTeamDead]
+$Button=Next,MissionBegin,obelisk
+[@ 300 ]
+Again
+[END]

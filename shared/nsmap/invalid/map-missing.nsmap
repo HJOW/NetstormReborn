@@ -1,0 +1,20 @@
+{
+  "format": "netstorm-map",
+  "formatVersion": 1,
+  "defaultLanguage": "english",
+  "scenario": [
+    "[Header]",
+    "title=\"{t:title}\"",
+    "[A.]",
+    "{t:a.body1}",
+    "$Button={t:a.button1},DoNothing,0",
+    "[END]"
+  ],
+  "texts": {
+    "english": {
+      "title": "Map",
+      "a.body1": "Hello",
+      "a.button1": "Go!"
+    }
+  }
+}

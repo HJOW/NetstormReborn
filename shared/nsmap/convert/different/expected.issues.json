@@ -1,0 +1,26 @@
+[
+  [
+    "german",
+    "[header]",
+    1,
+    "settings"
+  ],
+  [
+    "german",
+    "[succeeded][badteamdead]",
+    1,
+    "layout"
+  ],
+  [
+    "german",
+    "[@300]",
+    2,
+    "missing"
+  ],
+  [
+    "german",
+    "[failed]",
+    1,
+    "extra"
+  ]
+]

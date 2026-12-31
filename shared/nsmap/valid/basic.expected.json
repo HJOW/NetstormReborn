@@ -1,0 +1,61 @@
+{
+  "default": "english",
+  "scripts": {
+    "english": "[Header]\nmissionType=\"Tutorial\"\ntitle=\"First Island\"\nmyStartMoney=5000\nai2Name=\"Lord of Wind\"\n\n[Options]\n\n[A.]\n<h2>First Island</h2>\nDestroy the temple.\n$Button=Go!,DoNothing,0\n\n[Succeeded][BadTeamDead]\n<h2>Victory is Yours</h2>\n$Button=Leave Mission,MissionAbort,1\n\n[END]\n",
+    "korean": "[Header]\nmissionType=\"Tutorial\"\ntitle=\"첫 번째 섬\"\nmyStartMoney=5000\nai2Name=\"바람의 군주\"\n\n[Options]\n\n[A.]\n<h2>First Island</h2>\nDestroy the temple.\n$Button=시작!,DoNothing,0\n\n[Succeeded][BadTeamDead]\n<h2>Victory is Yours</h2>\n$Button=Leave Mission,MissionAbort,1\n\n[END]\n",
+    "japanese": "[Header]\nmissionType=\"Tutorial\"\ntitle=\"最初の島\"\nmyStartMoney=5000\nai2Name=\"Lord of Wind\"\n\n[Options]\n\n[A.]\n<h2>First Island</h2>\nDestroy the temple.\n$Button=Go!,DoNothing,0\n\n[Succeeded][BadTeamDead]\n<h2>Victory is Yours</h2>\n$Button=Leave Mission,MissionAbort,1\n\n[END]\n",
+    "german": "[Header]\nmissionType=\"Tutorial\"\ntitle=\"First Island\"\nmyStartMoney=5000\nai2Name=\"Lord of Wind\"\n\n[Options]\n\n[A.]\n<h2>First Island</h2>\nDestroy the temple.\n$Button=Go!,DoNothing,0\n\n[Succeeded][BadTeamDead]\n<h2>Victory is Yours</h2>\n$Button=Leave Mission,MissionAbort,1\n\n[END]\n",
+    "french": "[Header]\nmissionType=\"Tutorial\"\ntitle=\"First Island\"\nmyStartMoney=5000\nai2Name=\"Lord of Wind\"\n\n[Options]\n\n[A.]\n<h2>First Island</h2>\nDestroy the temple.\n$Button=Go!,DoNothing,0\n\n[Succeeded][BadTeamDead]\n<h2>Victory is Yours</h2>\n$Button=Leave Mission,MissionAbort,1\n\n[END]\n",
+    "spanish": "[Header]\nmissionType=\"Tutorial\"\ntitle=\"First Island\"\nmyStartMoney=5000\nai2Name=\"Lord of Wind\"\n\n[Options]\n\n[A.]\n<h2>First Island</h2>\nDestroy the temple.\n$Button=Go!,DoNothing,0\n\n[Succeeded][BadTeamDead]\n<h2>Victory is Yours</h2>\n$Button=Leave Mission,MissionAbort,1\n\n[END]\n"
+  },
+  "issues": [
+    [
+      "warning",
+      "untranslated",
+      "japanese",
+      "a.body1"
+    ],
+    [
+      "warning",
+      "untranslated",
+      "japanese",
+      "a.button1"
+    ],
+    [
+      "warning",
+      "untranslated",
+      "japanese",
+      "ai2.name"
+    ],
+    [
+      "warning",
+      "untranslated",
+      "japanese",
+      "succeeded-badteamdead.body1"
+    ],
+    [
+      "warning",
+      "untranslated",
+      "japanese",
+      "succeeded-badteamdead.button1"
+    ],
+    [
+      "warning",
+      "untranslated",
+      "korean",
+      "a.body1"
+    ],
+    [
+      "warning",
+      "untranslated",
+      "korean",
+      "succeeded-badteamdead.body1"
+    ],
+    [
+      "warning",
+      "untranslated",
+      "korean",
+      "succeeded-badteamdead.button1"
+    ]
+  ]
+}

@@ -1,0 +1,26 @@
+[Header]
+missionType = "Tutorial"
+title="Erste Insel" // shown in the menu
+title="Again"
+myStartMoney=9000
+aiName = Everyone
+ai2Name=Lord of Wind
+ai3Name="say `"hi`""
+
+[Options]
+x=1
+[A.]
+<h2>First</h2>
+
+Hello {local.1}. $Button=Go!,DoNothing,0
+$Button = More ,Tell,Info$Timeout=30,DoNothing,0
+tail text
+$Menu=*TECHLIST*,DoNothing,0
+$Menu=---,DoNothing,0
+[@300]
+Schnell, für uns! €
+[Succeeded][BadTeamDead]
+$Button=Ende,MissionAbort,1
+[Failed]
+Verloren
+[END]

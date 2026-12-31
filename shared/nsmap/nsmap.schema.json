@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "netstorm-map-v1",
+  "title": "NetStorm 11.01 커스텀 맵 nsmap 형식 1",
+  "description": "구조만 검사한다. 지도 바이트, 문구 자리의 규칙, 크기와 깊이 한도는 docs/nsmap-contract-20261231.md 와 tools/nsmap_check.py 를 따른다. 모르는 항목은 허용하고 보존한다.",
+  "type": "object",
+  "required": ["format", "formatVersion", "defaultLanguage", "map", "scenario", "texts"],
+  "properties": {
+    "format": { "const": "netstorm-map" },
+    "formatVersion": { "const": 1 },
+    "defaultLanguage": { "$ref": "#/$defs/language" },
+    "map": {
+      "type": "object",
+      "required": ["encoding", "data"],
+      "properties": {
+        "encoding": { "const": "base64" },
+        "data": { "type": "string", "contentEncoding": "base64", "pattern": "^[A-Za-z0-9+/]+={0,2}$" }
+      }
+    },
+    "scenario": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^[^\\r\\n]*$" }
+    },
+    "texts": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/language" },
+      "additionalProperties": {
+        "type": "object",
+        "propertyNames": { "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$" },
+        "additionalProperties": { "type": "string" }
+      }
+    }
+  },
+  "$defs": {
+    "language": { "type": "string", "pattern": "^[a-z]{2,20}$" }
+  }
+}

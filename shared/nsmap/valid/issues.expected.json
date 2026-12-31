@@ -1,0 +1,103 @@
+{
+  "default": "english",
+  "scripts": {
+    "english": "[Header]\ntitle=\"say \"hi\"\"\nai2Name=\"two\nlines\"\n[X]\n[Header]\nmoney=1\n$Button=Yes, no,DoNothing,0\n$Button=가가가가가가가가가가가가가가가가가가가가,DoNothing,0\n$Button=Cheat,MissionAbort,1\n[Failed]\nfailed.body1\n$Checked= ,Tell,X,1,1",
+    "korean": "[Header]\ntitle=\"say \"hi\"\"\nai2Name=\"two\nlines\"\n[X]\n[Header]\nmoney=1\n$Button=Yes, no,DoNothing,0\n$Button=가가가가가가가가가가가가가가가가가가가가,DoNothing,0\n$Button=Cheat,MissionAbort,1\n[Failed]\nfailed.body1\n$Checked= ,Tell,X,1,1",
+    "japanese": "[Header]\ntitle=\"say \"hi\"\"\nai2Name=\"two\nlines\"\n[X]\n[Header]\nmoney=1\n$Button=Yes, no,DoNothing,0\n$Button=가가가가가가가가가가가가가가가가가가가가,DoNothing,0\n$Button=Cheat,MissionAbort,1\n[Failed]\nfailed.body1\n$Checked= ,Tell,X,1,1",
+    "german": "[Header]\ntitle=\"Karte\"\nai2Name=\"two\nlines\"\n[X]\n<$Config,a=1>Text\n$Button=Ja,DoNothing,0\n$Button=가가가가가가가가가가가가가가가가가가가가,DoNothing,0\n$Button=Cheat,MissionAbort,1\n[Failed]\nnur deutsch\n$Checked= ,Tell,X,1,1",
+    "french": "[Header]\ntitle=\"say \"hi\"\"\nai2Name=\"two\nlines\"\n[X]\n[Header]\nmoney=1\n$Button=Yes, no,DoNothing,0\n$Button=가가가가가가가가가가가가가가가가가가가가,DoNothing,0\n$Button=Cheat,MissionAbort,1\n[Failed]\nfailed.body1\n$Checked= ,Tell,X,1,1",
+    "spanish": "[Header]\ntitle=\"say \"hi\"\"\nai2Name=\"two\nlines\"\n[X]\n[Header]\nmoney=1\n$Button=Yes, no,DoNothing,0\n$Button=가가가가가가가가가가가가가가가가가가가가,DoNothing,0\n$Button=Cheat,MissionAbort,1\n[Failed]\nfailed.body1\n$Checked= ,Tell,X,1,1"
+  },
+  "issues": [
+    [
+      "error",
+      "badBody",
+      "english",
+      "s.body1"
+    ],
+    [
+      "error",
+      "badBody",
+      "english",
+      "s.body2"
+    ],
+    [
+      "error",
+      "badLabel",
+      "english",
+      "failed.checked1"
+    ],
+    [
+      "error",
+      "badLabel",
+      "english",
+      "s.button1"
+    ],
+    [
+      "error",
+      "badName",
+      "english",
+      "ai2.name"
+    ],
+    [
+      "error",
+      "badName",
+      "english",
+      "title"
+    ],
+    [
+      "error",
+      "badPlace",
+      "",
+      "place"
+    ],
+    [
+      "error",
+      "missingText",
+      "english",
+      "failed.body1"
+    ],
+    [
+      "warning",
+      "inlineCommand",
+      "german",
+      "s.body1"
+    ],
+    [
+      "warning",
+      "longLabel",
+      "english",
+      "s.button2"
+    ],
+    [
+      "warning",
+      "untranslated",
+      "german",
+      "ai2.name"
+    ],
+    [
+      "warning",
+      "untranslated",
+      "german",
+      "failed.checked1"
+    ],
+    [
+      "warning",
+      "untranslated",
+      "german",
+      "place"
+    ],
+    [
+      "warning",
+      "untranslated",
+      "german",
+      "s.body2"
+    ],
+    [
+      "warning",
+      "untranslated",
+      "german",
+      "s.button2"
+    ]
+  ]
+}

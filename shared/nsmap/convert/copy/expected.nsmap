@@ -1,0 +1,53 @@
+{
+  "format": "netstorm-map",
+  "formatVersion": 1,
+  "defaultLanguage": "english",
+  "map": {
+    "encoding": "base64",
+    "data": "RgAPAAy9rQcHAFVubmFtZWQeAAAAAAAAAAAAAACGAAAAAAAAAlYAHJQAAAAAhgACAAIAAwMCYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAYwAAAwAAegADCWaIAAAAAwDYAAABAwBcAAACAwCHAAADAwD0AAAEAwAcAAAFAwAQAAAGAwBpAAAHAwDnAAAIAwDUAAAJAwDaAAAKAwC6AAALAwDCAAAMAwABAAANAwA2AAAOAwBGAAAPAwDGAAAQAwAxAAARAwAtAAASAwBqAACvAqsAAAAAJDe31CRYUKqN5N/dKkgZ6wAAAAAXUFC7AAAAAAAAAAAAAAAAAAE9CDHmEAX8OQ4EDA4TMBQNNAoCKf4NHhb2Jh8RCA/6HxMzLQAbANgl8DkxCQ4OARsIN/sS+ySSy6wd8gIx7vgGEyMgjqG9Kx6Rou4uJYcAMTb90fxCExkOJvwb/gYcvL0mL9UtJIsx+uQlNPz1KgAgDfwP/gklpcW6JZDLtB4mGZObfZy4tI+hv64FGtM2Mw+SpI6ey7YDIBQIDd4cFAIPEwH89xsMHhvFKRwGxi0qn5i7JA37+TDqNtnpHv7mkrexKwwRBxwHCQImFPgFHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAZHVkZVfZ1qZi38+z3+7TuMfTbm4ePVzZGTVX46u7XBZEV9Ktqa9LHEAjN0dib2x0yddpZNzo0URRGkjuRlLjtSw9S9knNUbjq6pcJDvL4cw208/VZmxhZ63k3+RpY29u19dsYThEIT1DTQlNaXNsZavc02WarYnMyOnUZS3b18rN12lubWFuYddhbmfP0NrVy2xhckE+MORBQBlROigsTPLeIapDUNuxx9lyaYOtr47osKyRd76qgKrUzs6DR0Y4HkpaKQ8/RTkpUUHEq8XZ0szXeXMyUeHYLUnc4r9AXCre6Ohw4sdsb0Lk3LIkMdjc/KSOsqc8ViEa8yv6RuLZvIyvRT9idWxm2OPRqzM9288v1ufJKlnYxR1O0swoOknRJDtQyCVR088qzuLTHcfX0SMyRNsfM0vSvDFQFT08SxoCLKl31tvT4dXeYXltb2cA0+lnZ6u1hDcuNdbZ2tC31+PmaWVH2NDWYW5pbZWFp0BLpTQFIV5BG9NsdGFkYWlzcnVuZTca3MiMpj8Vd4XDRzAlO80CAAMAAAYAAAA1RJsAJkcEAf9IBAH/SwIB/0wDAf9NAAH/TgQB/08CAf9vBAH/cQIB/3IEAf9zBAH/dAAB/3UEAf92AQH/dwAB/3gCAf96BAH/gAMB/4EAAf+DAwH/hQQB/4cAAf+IAwH/iQEB/4sCAf+MAgH/jQMB/44AAf+PAQH/kQAB/5IAAf+TBAH/lAEB/5UCAf+aAQH/nAIB/54DAf+oAwH/AgACAAIAFAACYwEA1p6BAQBjAABjAQBIWQEDAAIDAAIDAAIDAAIDAAIDAAIDAAIDAAIDAAIDAAIDAAIDAAIDAAIDAAIDAAIDAAIDAAIDAAIDAAI="
+  },
+  "scenario": [
+    "[Header]",
+    "missionType = \"Tutorial\"",
+    "title=\"{t:title}\" // shown in the menu",
+    "title=\"{t:title-2}\"",
+    "myStartMoney=5000",
+    "aiName = {t:ai.name}",
+    "ai2Name={t:ai2.name}",
+    "ai3Name=\"{t:ai3.name}\"",
+    "",
+    "[Options]",
+    "x=1",
+    "[A.]",
+    "{t:a.body1} $Button={t:a.button1},DoNothing,0",
+    "$Button = {t:a.button2} ,Tell,Info$Timeout=30,DoNothing,0",
+    "{t:a.body2}",
+    "$Menu=*TECHLIST*,DoNothing,0",
+    "$Menu={t:a.menu1},DoNothing,0",
+    "[@300]",
+    "{t:at300.body1}",
+    "[Succeeded][BadTeamDead]",
+    "$Button={t:succeeded-badteamdead.button1},MissionBegin,obelisk",
+    "[@ 300 ]",
+    "{t:at-300.body1}",
+    "[END]",
+    ""
+  ],
+  "texts": {
+    "english": {
+      "title": "First Island",
+      "title-2": "Again",
+      "ai.name": "Everyone",
+      "ai2.name": "Lord of Wind",
+      "ai3.name": "say `\"hi`\"",
+      "a.body1": "<h2>First</h2>\n\nHello {local.1}.",
+      "a.button1": "Go!",
+      "a.button2": "More",
+      "a.body2": "tail text",
+      "a.menu1": "---",
+      "at300.body1": "Hurry!",
+      "succeeded-badteamdead.button1": "Next",
+      "at-300.body1": "Again"
+    }
+  }
+}

@@ -3599,3 +3599,6 @@ elecpj/tests/fixtures/swapped-deck-e2073.json text eol=lf
 elecpj/tests/fixtures/type-names-load-e2068.json text eol=lf
 elecpj/tests/fixtures/virtual-owner-cpp-20261206.tsv text eol=lf
 elecpj/tests/fixtures/virtual-owner-cpp-20261206.tsv.json text eol=lf
+
+# 22차 nsmap 표본은 세 판본이 바이트로 비교하므로 줄바꿈을 바꾸지 않는다(2026-12-31 CM-NSMAP-1).
+shared/nsmap/** -text
