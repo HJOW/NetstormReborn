@@ -1757,8 +1757,8 @@ cpppj/src/client/StyleTextMarkup.cpp	Netstorm.Client/Gump/StyleTextMarkup.cs	517
 cpppj/src/client/StyleTextMarkup.h	Netstorm.Client/Gump/StyleTextMarkup.cs	5171b8c7beb7b271594731680a23fa69bfab0c8e	port
 cpppj/src/client/SystemNewsTime.cpp	Netstorm.Client/Chat/SystemNewsTime.cs	8efc76eb4034eebae91db18dc3707e2496aea969	port
 cpppj/src/client/SystemNewsTime.h	Netstorm.Client/Chat/SystemNewsTime.cs	8efc76eb4034eebae91db18dc3707e2496aea969	port
-cpppj/src/client/TellFileMenus.cpp	Netstorm.Client/Gump/TellFileMenus.cs	a951ca7ed12683aaf5d5ced5df822ecc19d99780	L1
-cpppj/src/client/TellFileMenus.h	Netstorm.Client/Gump/TellFileMenus.cs	a951ca7ed12683aaf5d5ced5df822ecc19d99780	L1
+cpppj/src/client/TellFileMenus.cpp	Netstorm.Client/Gump/TellFileMenus.cs	feaf46191ce7e6695b8e993371fb21d151e4b42e	L1
+cpppj/src/client/TellFileMenus.h	Netstorm.Client/Gump/TellFileMenus.cs	feaf46191ce7e6695b8e993371fb21d151e4b42e	L1
 cpppj/src/client/TellMapMenus.cpp	Netstorm.Client/Gump/TellMapMenus.cs	fdb9a2b9b03f78b84af763aea51fe9a333f6dc20	L1
 cpppj/src/client/TellSection.cpp	Netstorm.Client/Gump/TellSection.cs	5a2cd047486b18fb1d3978f8bbd4b1dee6924413	port
 cpppj/src/client/TellSection.h	Netstorm.Client/Gump/TellSection.cs	5a2cd047486b18fb1d3978f8bbd4b1dee6924413	port
@@ -3550,3 +3550,5 @@ cpppj/src/client/EditorScenarioController.h	Netstorm.Client/Host/EditorScenarioC
 cpppj/src/client/UberScenario.inc	Netstorm.Game/ClientHostGame.EditorMaps.cs	14ceb6f7de3137cc575442816a447b0813fa359a	port
 cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.EditorMaps.cs	913216f5c814972d531a9ca0f901913b568e90ad	port
 cpppj/src/client/KoreanResources.cpp	Netstorm.Client/Mission/OfficialMissions.cs	913216f5c814972d531a9ca0f901913b568e90ad	port
+cpppj/src/client/UserGuideFiles.cpp	Netstorm.Client/Gump/UserGuideFiles.cs	feaf46191ce7e6695b8e993371fb21d151e4b42e	port
+cpppj/src/client/UserGuideFiles.h	Netstorm.Client/Gump/UserGuideFiles.cs	feaf46191ce7e6695b8e993371fb21d151e4b42e	port

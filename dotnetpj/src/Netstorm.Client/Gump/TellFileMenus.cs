@@ -20,6 +20,12 @@ public sealed class TellFileMenus : IDisposable
     private readonly Func<string, IReadOnlyList<string>> _enumerate;
     /// <summary>목록 화면보다 오래 유지하는 신규 파일 설정.</summary>
     private readonly List<Config> _owned = [];
+    /// <summary>사용자 안내가 있을 때 % 목록이 쓰는 최대 바이트다. HTML 본문 8,192바이트에서 제목과 단추 자리를 남긴다. 2026-12-31 2.520에서 추가했다.</summary>
+    private const int InlineBudget = 7168;
+
+    /// <summary>사용자 맵 폴더의 캠페인 안내다. 넣으면 목록에 합치며, 같은 이름이면 사용자 파일을 쓰고 목록을 열 때마다 다시 읽는다. null이면 게임 폴더만 본다.</summary>
+    /// <remarks>2026-12-31 2.520에서 cpppj 1606의 SetUserGuides를 옮겼다(CM-GUIDE-1).</remarks>
+    public UserGuideFiles? UserGuides { get; set; }
 
     /// <summary>현재 Client 설정과 경로 열거를 빌린다. 파일 적재는 목록 요청 때 수행한다.</summary>
     public TellFileMenus(ConfigInterface config, Func<string, IReadOnlyList<string>> enumerate)
@@ -78,6 +84,8 @@ public sealed class TellFileMenus : IDisposable
         foreach (Config item in _owned)
         {
             string? path = item.GetRaw("path"); if (path is null) continue; int dot = path.LastIndexOf('.'); if (dot < 0) continue;
+            // 사용자 안내는 그 폴더에서 다시 읽는다. 2026-12-31 2.520
+            if (UserGuides is not null && UserGuideFiles.Owns(path)) { LoadUserGuide(item, path[..(dot + 1)] + language, item.GetRaw("fileName") ?? ObjectName(item), item.GetRaw("index") ?? "0"); continue; }
             string previous = Lower(path[(dot + 1)..]); if (Array.IndexOf(languages, previous) < 0) continue;
             string selected = path[..(dot + 1)] + language; if (selected == path) continue;
             // 접두부 주소와 원래 index·파일 이름은 보존한다
@@ -88,19 +96,56 @@ public sealed class TellFileMenus : IDisposable
         }
     }
 
+    /// <summary>사용자 안내를 앞에, 게임 폴더의 목록을 뒤에 놓는다. 고른 언어의 파일이 어느 쪽에도 없을 때만 영어를 쓴다.</summary>
+    /// <remarks>2026-12-31 2.520에서 추가했다.</remarks>
+    private IReadOnlyList<string> Enumerate(string pattern)
+    {
+        IReadOnlyList<string> files = _enumerate(pattern); if (UserGuides is null) return files;
+        int dot = pattern.LastIndexOf('.'); string language = dot < 0 ? "" : Lower(pattern[dot..]);
+        bool translated = files.Any(path => Lower(path).EndsWith(language, StringComparison.Ordinal)); // 게임 폴더는 그 언어가 없으면 영어 목록을 준다.
+        IReadOnlyList<string> guides = UserGuides.Match(pattern);
+        if (guides.Count != 0 && !translated) return guides; // 고른 언어의 안내가 하나라도 있으면 그 언어만 보인다. 게임 폴더끼리의 기존 규칙과 같다.
+        if (guides.Count == 0 && !translated && dot >= 0) guides = UserGuides.Match(pattern[..dot] + ".english"); // 둘 다 없으면 영어끼리 합친다.
+        return guides.Count == 0 ? files : [.. guides, .. files]; // 같은 이름은 먼저 나온 사용자 파일이 이긴다.
+    }
+
+    /// <summary>등록 주소를 유지한 채 사용자 안내의 내용을 다시 채운다.</summary>
+    /// <returns>읽지 못하면 그대로 두고 거짓이다.</returns>
+    /// <remarks>2026-12-31 2.520에서 추가했다.</remarks>
+    private bool LoadUserGuide(Config item, string path, string name, string index)
+    {
+        if (UserGuides?.Read(path) is not { } bytes) return false;
+        item.Clear(); item.Append("path=" + path); item.Append("fileName=" + name); item.Append("index=" + index); item.LoadBytes(bytes);
+        return true;
+    }
+
     /// <summary>열거 순서대로 신규 Config를 등록한 뒤 고유 prefix를 원본 비교·교환 순서로 정렬한다.</summary>
     private List<Config> Collect(string pattern, int capacity)
     {
         string spec = Decode(CString(pattern)); Limit(spec, 256); var result = new List<Config>(); uint index = 1;
         // 파일 경로별 첫 객체와 index를 정렬 전에 확정한다.
-        foreach (string path in _enumerate(spec))
+        IReadOnlyList<string> paths = Enumerate(spec);
+        if (paths.Count != 0 && UserGuideFiles.Owns(paths[0])) capacity = int.MaxValue; // 원본의 배열 한도는 게임 폴더만 볼 때 지킨다. 사용자가 캠페인을 많이 만들어도 목록이 열려야 한다. 2026-12-31 2.520
+        foreach (string path in paths)
         {
             Limit(path, 256); string name = FileName(path); Limit(name, 256); Config? item = _config.Registry.FindByName(name);
             if (item is null)
             {
                 item = new Config(_config.Registry, name); _owned.Add(item);
+                if (UserGuideFiles.Owns(path) && LoadUserGuide(item, path, name, index.ToString(System.Globalization.CultureInfo.InvariantCulture))) { result.Add(item); index++; continue; }
                 item.Append("path=" + path); item.Append("fileName=" + name); item.Append("index=" + index.ToString(System.Globalization.CultureInfo.InvariantCulture));
                 if (_config.Reader?.Invoke(path) is { } bytes) item.LoadBytes(bytes);
+            }
+            else if (UserGuides is not null && !result.Contains(item) && _owned.Contains(item))
+            {
+                // 이미 읽은 안내다. 사용자 파일을 고치거나 지운 것을 다음 목록에 반영한다. 2026-12-31 2.520
+                string number = item.GetRaw("index") ?? index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+                if (UserGuideFiles.Owns(path)) LoadUserGuide(item, path, name, number);
+                else if (UserGuideFiles.Owns(item.GetRaw("path")))
+                {
+                    item.Clear(); item.Append("path=" + path); item.Append("fileName=" + name); item.Append("index=" + number); // 사용자 파일이 없어져 게임 폴더의 것으로 돌아간다.
+                    if (_config.Reader?.Invoke(path) is { } bytes) item.LoadBytes(bytes);
+                }
             }
             if (!result.Contains(item)) { if (result.Count >= capacity) throw new PhysicalLimitException("Tell 파일 목록 prefix 배열 초과"); result.Add(item); index++; }
         }
@@ -130,11 +175,13 @@ public sealed class TellFileMenus : IDisposable
     public string Inline(string pattern, string command, string argument)
     {
         var result = new StringBuilder();
+        var rows = new List<(int Start, bool User)>(); // 넘치는 목록을 줄일 때만 쓴다. 2026-12-31 2.520
         // 제목·두 번의 치환·링크 생성 동안 같은 cur.file을 유지한다.
         foreach (Config item in Collect(pattern, 80))
         {
             string name = ObjectName(item); using var current = new Config(_config.Registry, "cur"); current.Append("file=" + name);
             string label = Narrow(Title(name, true)); if (label.StartsWith("--", StringComparison.Ordinal)) continue;
+            rows.Add((result.Length, UserGuideFiles.Owns(item.GetRaw("path"))));
             try
             {
                 string source = Decode(CString(argument)); string first = _config.SubstituteLocal(source); Limit(first, 1024);
@@ -144,7 +191,25 @@ public sealed class TellFileMenus : IDisposable
             catch (PhysicalLimitException) { throw; }
             catch { result.Append("\n<a herf=\"cmd:").Append(CString(command)).Append(",\">~rERROR ").Append(label).Append("</a>"); }
         }
+        if (rows.Exists(row => row.User)) KeepInlineBudget(result, rows); // 게임 폴더만 볼 때의 원본 바이트는 바꾸지 않는다.
         return result.ToString();
+    }
+
+    /// <summary>본문에 다 들어가지 않으면 뒤쪽 줄부터 통째로 뺀다. 게임 폴더의 캠페인을 먼저 빼서 사용자가 만든 캠페인을 남긴다.</summary>
+    /// <remarks>글자 하나가 원본 바이트 하나다. 2026-12-31 2.520에서 추가했다.</remarks>
+    private static void KeepInlineBudget(StringBuilder html, List<(int Start, bool User)> rows)
+    {
+        // 첫 번째에는 게임 폴더의 줄만, 두 번째에는 남은 줄을 뺀다.
+        foreach (bool user in new[] { false, true })
+            // 뒤에서부터 한도 안에 들 때까지 뺀다.
+            for (int index = rows.Count - 1; index >= 0 && html.Length > InlineBudget; index--)
+            {
+                if (rows[index].User != user) continue;
+                int length = (index + 1 < rows.Count ? rows[index + 1].Start : html.Length) - rows[index].Start;
+                html.Remove(rows[index].Start, length); rows.RemoveAt(index);
+                // 뒤 줄의 자리를 당긴다.
+                for (int after = index; after < rows.Count; after++) rows[after] = (rows[after].Start - length, rows[after].User);
+            }
     }
 
     /// <summary>이 장치가 만든 장기 Config만 등록부에서 반납한다.</summary>

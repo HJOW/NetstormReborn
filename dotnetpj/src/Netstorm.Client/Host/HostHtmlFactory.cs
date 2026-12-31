@@ -111,6 +111,11 @@ public sealed class HostHtmlFactory : IDisposable
     /// 2026-12-27 2.485 DN-EXP-H-05에서 추가했다.</remarks>
     public void InvalidateLanguageFiles() => _fileMenus.InvalidateLanguageFiles();
 
+    /// <summary>사용자 맵 폴더의 캠페인 안내도 사용자 제작 캠페인 목록에 넣는다.</summary>
+    /// <param name="customMaps">CustomMaps 폴더의 경로.</param>
+    /// <remarks>화면을 만든 뒤 한 번 부른다. 부르지 않으면 게임 폴더만 본다. 2026-12-31 2.520에서 추가했다(CM-GUIDE-1).</remarks>
+    public void BindUserGuides(string customMaps) => _fileMenus.UserGuides = new UserGuideFiles(customMaps);
+
     /// <summary>파일 목록이 만든 장기 설정 객체를 Client 종료 때 반납한다.</summary>
     public void Dispose() => _fileMenus.Dispose();
 }
