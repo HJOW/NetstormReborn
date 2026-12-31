@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""실제 메인 Edit·HTML 맵 목록·취소/ReadFort 예약을 검사하며 Editor 설치 완료와 구별한다."""
+"""실제 메인 Edit·HTML 맵 목록·취소/ReadFort 예약을 검사하며 Editor 설치 완료와 구별한다.
+
+2027-01-01 CP1609부터 메인 메뉴의 목록은 전용 창이라 이 도구의 화면 조건이 맞지 않는다. 지금 창은 tools/editor_map_list_smoke.py로 확인한다.
+"""
 import argparse
 import hashlib
 import json

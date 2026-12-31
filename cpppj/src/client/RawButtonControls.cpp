@@ -300,7 +300,7 @@ void RawButtonControls::SetControls(std::span<const GumpControl> controls,std::s
         if (mainMenuParent) { auto& parent=*state.mainMenus.at(state.mainMenu);const auto index=static_cast<std::size_t>(std::distance(controls.data(),&control));const auto slot=controls.size()==8 && index>=5 ? index+1 : index;parent.buttons[slot]=token;parent.ids[slot]=control.id; } //Intro 없는 경우에도 원문5번은 비워 Credits/Options/Quit의 슬롯6/7/8을 유지한다.
         if (familyDepth) { state.tree->AddDepth(token,std::bit_cast<std::uint32_t>(*familyDepth)-state.Node(token)->depth);state.commonButtonNodes.insert(token);state.commonButtonNodes.insert(state.stones.at(token)->background); } //원문 MainMenu 자식-83/배경-82를 맞추고 이 가족만 공통 Draw에 명시 제출한다.
     }
-    if (mainMenuParent) { state.lifetime->SetIdle(state.mainMenu,true);state.menus->SetMainMenuSerial(state.Node(state.mainMenu)->serial);state.menus->SetGumpModal(state.mainMenu,true); } //생성자의 같은 serial을 Help 허용 조회에 쓴 뒤 실제 모달을 연다.
+    if (mainMenuParent) { state.lifetime->SetIdle(state.mainMenu,true);state.menus->SetMainMenuSerial(state.Node(state.mainMenu)->serial);state.menus->SetMainMenuModal(state.mainMenu); } //생성자의 같은 serial을 Help 허용 조회에 쓴 뒤 실제 모달을 연다. 이름 창이나 맵 목록이 떠 있으면 그 아래에 둔다.
     state.Changed();
     }catch (...) { if (mainMenuParent) state.AbandonMainCreation(previousToken);throw; } // 정상 원문 순서는 유지하며 실패한 호스트 부모만 재사용 대상에서 제외한다.
 }

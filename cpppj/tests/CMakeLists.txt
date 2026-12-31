@@ -3930,6 +3930,12 @@ add_executable(netstorm_nsmap_tests EXCLUDE_FROM_ALL FocusedTestMain.cpp NsmapDo
 target_link_libraries(netstorm_nsmap_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_nsmap_tests)
 
+# 커스텀 맵 목록 창의 검색·페이지·문구를 세 판본의 공통 표본으로 확인한다(창 없는 일반 검사, 2027-01-01 CP1609).
+target_sources(netstorm_tests PRIVATE MapListModelTests.cpp)
+add_executable(netstorm_map_list_tests EXCLUDE_FROM_ALL FocusedTestMain.cpp MapListModelTests.cpp)
+target_link_libraries(netstorm_map_list_tests PRIVATE netstorm)
+netstorm_apply_compiler_options(netstorm_map_list_tests)
+
 # 10차 알려진 버그 NB01~NB34 중 작은 경계로 확인할 수 있는 교정의 회귀 검사다(창 없는 일반 검사, 1286).
 target_sources(netstorm_tests PRIVATE KnownBugTests.cpp)
 add_executable(netstorm_known_bug_tests FocusedTestMain.cpp KnownBugTests.cpp)

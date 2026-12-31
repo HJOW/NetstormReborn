@@ -133,6 +133,7 @@
 #include "client/MissionFortRequest.h"
 #include "client/CampaignTemplateStorage.h"
 #include "client/TellMapMenus.h"
+#include "client/MapListWindow.h"
 #include "client/FortSelection.h"
 #include "client/ClientLocalStateGlobals.h"
 #include "client/ClientConstructionGlobals.h" // Native 섬 목록/Fort 모드를 Session 없이 읽는다(M6-n, 1272).
@@ -476,7 +477,7 @@ UberGump::UberGump(Client& client) : client_(client),missionOptions_(client.Game
     if (client_.SurfaceStorage()->UsesNativeTransmissionDevices()) {
         auto binding=std::make_shared<RawSurfaceGumpBindings>();binding->notice=rawButtons_->ObjectNotice();binding->pin=[weak=std::weak_ptr<RawButtonControls>(rawButtons_)]()->std::shared_ptr<void> { const auto owner=weak.lock();if (!owner) throw std::logic_error("현재 Gump UI 저장소 반납 뒤 통지");return owner; };gumpUiRuntime_=binding;client_.SurfaceStorage()->BindGumpUiRuntime(binding); // 첫 메뉴/Session보다 먼저 실제 등록표와 저장소만 weak로 연결한다.
     }
-    rawButtons_->BindMainMenu({[this] { return client_.LocalStateGlobals()->AutoDemo(); },[this] { return std::bit_cast<std::int32_t>(client_.HtmlWindowGlobals()->window.instances); },[this](auto command,auto first,auto second) { const auto x=scriptStrings_.Store(first),y=first==second ? x : scriptStrings_.Store(second);client_.Input().PushCommand(command,std::bit_cast<std::int32_t>(x),std::bit_cast<std::int32_t>(y)); },[this] { client_.ClearFullScreenState(); }}); //같은 원문 정적 문자열의 두 인자는 같은80칸 고리 별칭으로 일반 큐에 보낸다. 시작 표식은 실제 부모 callback에서 지운다.
+    rawButtons_->BindMainMenu({[this] { return client_.LocalStateGlobals()->AutoDemo(); },[this] { return std::bit_cast<std::int32_t>(client_.HtmlWindowGlobals()->window.instances+(rawButtons_->Menus() && rawButtons_->Menus()->MapListOpen() ? 1U : 0U)); },[this](auto command,auto first,auto second) { const auto x=scriptStrings_.Store(first),y=first==second ? x : scriptStrings_.Store(second);client_.Input().PushCommand(command,std::bit_cast<std::int32_t>(x),std::bit_cast<std::int32_t>(y)); },[this] { client_.ClearFullScreenState(); }}); //같은 원문 정적 문자열의 두 인자는 같은80칸 고리 별칭으로 일반 큐에 보낸다. 시작 표식은 실제 부모 callback에서 지운다.
     rawButtons_->ConfigureTestBridgePatterns(client_.TestBridgePatterns()); // 테스트 전용 임시 조작이며 원본 분석 결과가 아니다. 첫 조각 생성 전에 명시 CLI만 반영한다.
     if (!client_.TestBridgePatterns().empty()) std::clog<<"테스트 전용 다리 조각 순서: "<<client_.TestBridgePatterns()<<" (원본 분석 결과 아님)\n";
     RawMenuHooks menuHooks;
@@ -877,6 +878,20 @@ bool UberGump::ScrollMapList(const InputEvent& event) {
     const auto target=lastTellTarget_; // Tell이 lastTellTarget_을 다시 쓰므로 먼저 복사한다.
     ClearPage();Tell(target);return true;
 }
+// 목록을 한 번 읽어 창에 넘긴다. 읽는 순서와 파일 규칙은 원래 목록(AppendTellMapMenus의 *SOLOLIST*)과 같다.
+void UberGump::OpenMapList() {
+    popup_.clear();ClearPage();mapCatalog_->Invalidate();mapFileSpec_.SelectSolo();static_cast<void>(mapCatalog_->Refresh(2));
+    MapListWindowContext context;context.editor.now=[this] { return client_.WallSeconds(); };BindTextClipboard(context.editor,textClipboard_);
+    const std::string current=mission_ ? mission_->FortName() : std::string{},fallback(client_.FortGlobals()->Current()); // 체크 표시를 붙일 지금 맵이다.
+    for (std::int32_t index=0;auto row=mapCatalog_->Row(index,current,fallback);++index) context.rows.push_back(std::move(*row)); // 원래 목록과 같은 순서의 모든 행이다.
+    mapCatalog_->Invalidate();mapFileSpec_.SelectFort(); // 다른 목록이 쓰는 파일 규칙과 다음 열기의 다시 읽기를 원래대로 둔다.
+    const auto language=FileLanguage();const auto phrase=[this,&language](auto text) { return FontBytes(std::string(MapListPhrase(text,language))); };
+    context.title=phrase(MapListText::Title);context.search=phrase(MapListText::Search);context.empty=phrase(MapListText::Empty);context.create=phrase(MapListText::Create);context.cancel=phrase(MapListText::Cancel);
+    context.store=[this](auto name) { return scriptStrings_.Store(name); };
+    context.createMap=[this] { client_.Input().PushCommand(0x02000079U,0,0); }; // 원래 버튼(LOADLOADFORT)이 예약하던 새 맵 이름 창 명령이다. 이름을 취소하면 이 목록으로 돌아온다.
+    context.closed=[this] { RebuildControls(); }; // 창이 열리면서 사라진 메인 메뉴 버튼을 다시 만든다.
+    rawButtons_->Menus()->ShowMapListWindow(std::move(context));lastTellTarget_.clear();rebuild_=true;
+}
 //현재Guide/Gump가 소비하지 않은 원문 사건만 받고 숫자State 예약을 선착순UI큐와 분리한다.
 bool UberGump::FortSelectionEvent(const InputEvent& event) {
     const auto command=event.code&0x03ffffffU;
@@ -941,6 +956,7 @@ bool UberGump::TryTell(std::string target,bool briefing,bool* windowCreated,std:
         else { state_.phase=ClientPhase::MainMenu;pageName_="main";page_={};input_.Cancel();RefreshWindowTitle(); }
         client_.Pause(false);RebuildControls();return true;
     }
+    if (o::AsciiLower(target)=="loadeditable" && !world_ && !mission_) { if (!suppress && fortSelectionMode_) { OpenMapList();if (windowCreated) *windowCreated=true; }return true; } // 커스텀 맵 목록은 검색과 페이지 버튼이 있는 전용 창으로 연다. 멀티플레이 저장 요새 목록(LoadMultiplayer)과 미션 안에서 대본이 여는 목록은 원래 창을 쓴다.
     if (o::AsciiLower(target)=="patch1101.resetallconfirmed") return true; // 15차: 직접 Tell/검사 호출은 확인 버튼 제출이 아니므로 초기화하지 않는다. 실제 토큰은 일반 Tell 입력에서만 소비한다.
     if (o::AsciiLower(target).starts_with("patch1101.setdifficulty(")) {
         const auto selected=ParseDifficultyTarget(target);
@@ -1724,7 +1740,7 @@ void UberGump::Event(InputEvent event) {
     // 메인 메뉴의 지식 창은 ESC로도 닫는다. 카드 밖 누름은 첫 카드의 모달 메뉴가 스스로 처리한다(2026-12-30 CP1593, CP-KNOW-2).
     if (IsEscapeKeyPress(event) && state_.phase==ClientPhase::MainMenu && !world_ && !rawButtons_->Menus()->HelpOpen() && rawButtons_->Menus()->KnowledgeOpen()) { rawButtons_->Menus()->RequestClosePopups();rebuild_=true;return; }
     bool worldUiRouted=false; // 실제 HTML 모달과 월드 사건은 같은 공통 Gump에서 먼저 한 번만 소비를 판정한다.
-    if (popup_.empty() && ((world_ && state_.phase==ClientPhase::Mission) || (editor_ && editor_->metaInput) || rawButtons_->Menus()->HtmlWindowsOpen() || (state_.phase==ClientPhase::MainMenu && rawButtons_->Menus()->HasMenus()))) {
+    if (popup_.empty() && ((world_ && state_.phase==ClientPhase::Mission) || (editor_ && editor_->metaInput) || rawButtons_->Menus()->HtmlWindowsOpen() || rawButtons_->Menus()->MapListOpen() || (state_.phase==ClientPhase::MainMenu && rawButtons_->Menus()->HasMenus()))) {
         const auto old=rawButtons_->Pressed();const auto routed=rawButtons_->RouteInput(event);worldUiRouted=true; // nativeGuide뒤466200의현재성공토큰이다.
         if (old!=rawButtons_->Pressed()) rebuild_=true;
         if (routed.activated) {

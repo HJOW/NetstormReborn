@@ -36,6 +36,7 @@ struct SaveFortNameDialogContext;struct SaveFortNameDialogNode; // 원본 이름
 struct RawMovieContext;class RawMovieControls; // 실제 영상의 singleton/공통 수명 조립이다.
 struct RawBackgroundGifContext;class RawBackgroundGifControls; // 새 Uber의 실제 BackgroundGif 자식이다.
 struct EditorIslandWindowContext;struct EditorIslandWindowNode; // 실제 섬 추가 창의 현재 필드와 Session 대여다.
+struct MapListWindowContext; // 커스텀 맵 목록 창이 빌리는 행과 동작이다.
 struct MultiplayerOptionsWindowContext;struct MultiplayerOptionsWindowNode; // 일반 State6의 실제 옵션 창과 현재 이름/입력 큐 장치다.
 // 같은 수집/정렬/클립 안에서 생산 패널의 원본 파생 Draw를 호출한다.
 struct RawMenuExternalGumps {
@@ -154,6 +155,9 @@ public:
     std::uint32_t ShowSaveFortNameDialog(SaveFortNameDialogContext context,std::uint32_t fortMode=1,std::uint32_t canCancel=1,std::optional<std::string_view> initial={}); // 실제 공통 모달/문자 입력/두 버튼을 생성한다.
     std::uint32_t ShowHtmlInputDialog(SaveFortNameDialogContext context,std::uint32_t mode,std::string_view title,std::string_view continuation); //HTML $Input의원문mode/제목/후속Tell섹션을같은실제모달로작성한다.
     std::uint32_t ShowScenarioInputDialog(SaveFortNameDialogContext context,std::string_view title,std::string_view initial,std::int32_t maximum,bool multiline); // 일반 TextEntry 입력으로만 Scenario 필드를 편집한다. initial은 표시 BYTE다.
+    std::uint32_t ShowMapListWindow(MapListWindowContext context); // 메인 메뉴 Edit의 맵 목록 창을 연다. 검색 칸, 한 열 목록, 화살표 페이지 버튼이 있다. (2027-01-01 CP1609)
+    bool MapListOpen() const; // 맵 목록 창이 떠 있는지다. 위에 다른 창이 겹쳐 있어도 참이다.
+    void CloseMapListWindow(); // 떠 있는 맵 목록 창을 닫는다. 없으면 아무것도 하지 않는다.
     std::uint32_t ShowSendMoneyDialog(SaveFortNameDialogContext context,std::uint32_t target); // 현재 숫자 창의 확정 장치와 대상은 모달 수명 동안 유지한다.
     std::uint32_t ShowBattleDescriptionDialog(SaveFortNameDialogContext context,std::optional<std::string_view> initial); //실제 설명 편집/71h 확정 장치를 같은 공통 모달 수명으로 유지한다.
     std::uint32_t ShowMultiplayerOptions(MultiplayerOptionsWindowContext context); //004cc4d0/004cc970/004ccf30의 실제 장식/네 행/돌 버튼을 같은 공통 모달에 생성한다.
@@ -240,6 +244,7 @@ public:
     void OpenAttached(const std::function<std::uint32_t(const MenuGumpWidgets&,const MenuGumpControls&,const MenuGump&)>& builder,bool closeExisting=true);
     // 004cebf0의 Help/Options 팝업이다. builder는 실제 메뉴를 꺼내 반환하며, 작성 뒤 클릭한 버튼의 현재 위치·깊이·모달을 적용한다.
     std::uint32_t OpenMainMenuPopup(std::uint32_t button,bool options,const std::function<std::uint32_t(const MenuGumpWidgets&,const MenuGumpControls&,const MenuGump&)>& builder);
+    void SetMainMenuModal(std::uint32_t token); // 메인 메뉴 바탕을 입력을 막는 창으로 등록한다. 이름 창이나 맵 목록이 열려 있으면 맨 아래에 넣어 그 창이 계속 입력을 받게 한다. (2027-01-01 CP1609)
     void SetGumpModal(std::uint32_t token,bool enabled); //실제 메인 부모도466600의 같은 기존 모달 최소 깊이/표를 사용한다.
     void SetMainMenuSerial(std::uint32_t serial); //005cad28은 원문 메인 생성자가 쓰고 Quick Help의 대체 모달 허용 조회가 같은 값을 읽는다. Kill 때 지우지 않는다.
     std::uint32_t CreateCheatMenu(const std::function<std::string(std::string_view)>& translate,const std::function<std::uint32_t()>& command); //ESC의 직접 new0xb90→번역/명령조회→단일 항목 생성이다. controlled 칸을 추가하지 않는다.

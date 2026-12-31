@@ -117,8 +117,9 @@ class Game:
         return [" ".join(item.get("text", "").split()) for item in value.get("dialogs", [])]
 
     def edit(self, name):
-        """메인 메뉴에서 맵을 골라 편집 화면까지 간다."""
-        self.act("click", next(row[0] for row in self.rows()["control"] if row[0] in ("편집", "Edit")), 20)
+        """메인 메뉴에서 맵을 골라 편집 화면까지 간다. 손상 안내를 닫은 뒤처럼 맵 목록이 이미 떠 있으면 그대로 쓴다."""
+        if not any(item["kind"] == "mapList" for item in json.loads(self.call("netstorm_dialog")["content"][0]["text"])["dialogs"]):
+            self.act("click", next(row[0] for row in self.rows()["control"] if row[0] in ("편집", "Edit")), 20)
         self.act("script-command", "ReadFort," + name, 10)
 
     def editor(self):

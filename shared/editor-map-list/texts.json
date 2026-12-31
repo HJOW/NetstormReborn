@@ -1,0 +1,8 @@
+{
+  "english": {"title": "Load Battle Map", "search": "Search", "empty": "No matching maps", "create": "Create New Map", "cancel": "Cancel"},
+  "korean": {"title": "전투 맵 불러오기", "search": "검색", "empty": "맞는 맵이 없습니다", "create": "새 맵 만들기", "cancel": "취소"},
+  "japanese": {"title": "戦闘マップを読み込む", "search": "検索", "empty": "一致するマップがありません", "create": "新しいマップを作成", "cancel": "キャンセル"},
+  "german": {"title": "Schlachtkarte laden", "search": "Suche", "empty": "Keine passenden Karten", "create": "Neue Karte erstellen", "cancel": "Abbrechen"},
+  "french": {"title": "Charger la carte de bataille", "search": "Recherche", "empty": "Aucune carte trouvée", "create": "Créer une nouvelle carte", "cancel": "Annuler"},
+  "spanish": {"title": "Cargar mapa de batalla", "search": "Buscar", "empty": "No hay mapas coincidentes", "create": "Crear nuevo mapa", "cancel": "Cancelar"}
+}

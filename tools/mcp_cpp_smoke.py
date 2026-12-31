@@ -122,7 +122,8 @@ def main():
         client.call("netstorm_input", actions=[{"op": "script-command", "arg": "Tell,Blank"}, {"op": "script-command", "arg": "AskEditFort,0"}], wait_frames=20, screenshot=False)
         status = json.loads(client.call("netstorm_status")["content"][0]["text"])
         print("after AskEditFort:", status)
-        assert status.get("page") == "LoadEditable", status
+        dialogs = json.loads(client.call("netstorm_dialog")["content"][0]["text"])["dialogs"]
+        assert dialogs and dialogs[0]["kind"] == "mapList", dialogs  # 2027-01-01부터 검색과 페이지 버튼이 있는 전용 창이다.
 
         # 존재하지 않는 컨트롤 클릭은 게임을 죽이지 않고 오류 응답이어야 한다.
         bad = client.call("netstorm_input", actions=[{"op": "click", "arg": "no-such-control"}], wait_frames=1, screenshot=False)

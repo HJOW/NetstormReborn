@@ -183,6 +183,7 @@ private:
     // 대기 중인 명령을 실행한다. 지원하지 않는 명령은 실제 동작으로 가장하지 않는다.
     void Execute(const DialogAction& action);
     bool ScrollMapList(const InputEvent& event); // 5차: 맵 목록의 이전/다음 이동 행을 처리한다. 표시 창 첫 번호를 바꾸고 같은 대화창을 캐시 재사용으로 다시 연다.
+    void OpenMapList(); // 메인 메뉴 Edit의 맵 목록 창을 연다. 원래의 LoadEditable 안내 창을 대신한다. (2027-01-01 CP1609)
     bool FortSelectionEvent(const InputEvent& event); // 실제 AskEditFort/ReadFort를 같은 pending 이름·목록·숫자 nextState에 분배한다.
     void SnapshotNativeCurrentMap(bool onlyIfPresent); // 현재 장기 Template과 파일 장치로 조건부 또는 독립 두 저장을 수행한다.
     void SnapshotNativeFortSlot(std::uint32_t slot); // 지정 슬롯의 실제 Fort 전체 저장을 수행한다.

@@ -59,6 +59,8 @@
 #include "client/ClientDotCommandGlobals.h"
 #include "client/TextEntryStorage.h"
 #include "client/SaveFortNameDialog.h"
+#include "client/FortSelection.h" // 맵 목록 창이 고른 맵을 여는 명령 번호다.
+#include "client/MapListWindow.h"
 #include "client/NativeMetaBattleDescription.h" //설명 형제 창의 실제 CopyText/LF 확정을 공통 모달에 연결한다.
 #include "client/MultiplayerOptionsWindow.h" // State6의 일반 옵션도 기존 공통 자식과 입력/수명을 재사용한다.
 #include "client/HtmlInputDialog.h" //실제HTML입력확인은후속Tell을사용한다.
@@ -110,6 +112,7 @@ struct RawMenuControls::Impl {
     std::map<std::uint32_t,std::unique_ptr<MultiplayerOptionsWindowNode>> multiplayerRoots; // 원문0xe0 기본 파생의 실제 고정 저장소다.
     std::map<std::uint32_t,MultiplayerOptionsWindowContext> multiplayerContexts;std::set<std::uint32_t> multiplayerOwned; // 현재 창 장치와 부분 생성/미부착 자식의 장기 소유권이다.
     std::map<std::uint32_t,SaveFortNameDialogContext> saveFortContexts; // 각 부모보다 오래 유지하는 현재 작업본/이름 callback이다.
+    std::map<std::uint32_t,MapListWindowState> mapLists; // 열려 있는 맵 목록 창의 행·검색·페이지다. 열쇠는 saveFortRoots와 같은 창 토큰이다.
     std::set<std::uint32_t> saveFortOwned; // 원문 포인터 대입 전 실패도 같은 실제 정리 대상으로 보관한다.
     const SaveFortNameDialogContext* saveFortBuilding{};std::unique_ptr<SaveFortNameDialog> saveFortDialog; // 동기 생성 장치와 장기 원문 부모 처리기다.
     std::optional<RawChatWindowContext> chatContext; // 실제 Client 전역과 선택 장치 수명을 빌린다.
@@ -480,6 +483,7 @@ struct RawMenuControls::Impl {
     #include "client/RawMenuHtml.inc" // 같은 실제 장식/본문/돌 버튼과 부모 수명을 연결한다.
     #include "client/RawMenuChat.inc" // 같은 Impl 저장소에 실제 Chat 공장만 연결한다.
     #include "client/RawMenuSaveFort.inc" // 같은 장식/문자/두 버튼과 실제 작업본으로 Save as를 조립한다.
+    #include "client/RawMenuMapList.inc" // 같은 부품에 한 열 목록과 화살표 버튼을 더한 맵 목록 창이다.
     #include "client/RawMenuMultiplayer.inc" // 같은 실제 기본/장식/문자/돌 버튼으로 Multiplayer Options를 조립한다.
     #include "client/RawMenuEditorIsland.inc" // 실제 단일 창/후보 갱신/입력과 공통 기하·수명을 연결한다.
     // 메타 안내의 직접/간접 할당도 같은 소유 집합에 먼저 보관해 부분 생성 실패를 정리한다.
@@ -538,6 +542,7 @@ struct RawMenuControls::Impl {
         lastInput={token,event,first,second};
         if (islandRoots.contains(token)) return const_cast<Impl*>(this)->HandleIsland(token,{event,std::bit_cast<std::int32_t>(first),std::bit_cast<std::int32_t>(second)});
         if (imageLists.contains(token)) return imageList->Handle(token,event,first,second);
+        if (mapLists.contains(token)) return const_cast<Impl*>(this)->HandleMapList(token,event,first,second);
         if (saveFortRoots.contains(token)) { const auto& context=saveFortContexts.at(token);if (context.editorAccept && context.editorMultiline && (event&0x03ffffffU)==0x02000038U) return 1;return saveFortDialog->Handle(token,event,first,second); } // Scenario 다중 줄 Enter는 줄바꿈만 하며 실제 OK 버튼에서 확정한다.
         if (htmlRoots.contains(token)) return htmlWindow->Handle(token,event,first,second);
         if (movies && movies->Node(token)) return movies->Handle(token,event);
@@ -681,6 +686,13 @@ struct RawMenuControls::Impl {
 };
 // 처리기가 참조하는 구현 주소를 고정한다.
 RawMenuControls::RawMenuControls(RawMenuTree tree,const GameAssets& assets,FontStore& fonts,RawMenuHooks hooks):impl_(std::make_unique<Impl>(std::move(tree),assets,fonts,std::move(hooks))) {}
+// 안내 창이 닫히면 메인 메뉴 바탕을 새로 만드는데, 그때 열려 있던 이름 창이나 맵 목록이 그 아래로 깔려 눌리지 않던 것을 막는다.
+void RawMenuControls::SetMainMenuModal(std::uint32_t token) {
+    auto& s=*impl_;auto& life=s.common.life;const auto end=life.dialogs.begin()+life.dialogCount;
+    if (std::none_of(life.dialogs.begin(),end,[&s](auto dialog) { return s.saveFortRoots.contains(dialog); })) { s.SetModal(token,true);return; } // 떠 있는 창이 없으면 원래 순서 그대로다.
+    if (!s.common.input.AddDialog(token)) return;
+    std::rotate(life.dialogs.begin(),life.dialogs.begin()+life.dialogCount-1,life.dialogs.begin()+life.dialogCount);life.currentDialog=life.dialogs[life.dialogCount-1];s.common.changed(); // 방금 넣은 바탕을 맨 아래로 옮긴다. 그리는 깊이는 바탕의 원래 값이라 창 뒤에 그려진다.
+}
 void RawMenuControls::SetGumpModal(std::uint32_t token,bool enabled) { impl_->SetModal(token,enabled); } //다른 부모나 모달 표 사본을 만들지 않는다.
 void RawMenuControls::SetMainMenuSerial(std::uint32_t serial) { impl_->mainMenuSerial=serial; } //생성자와 Help 허용 조회만 공유하며 현재 모달/죽음을 추정해 바꾸지 않는다.
 // 노드는 소유자의 공통 GumpLifetime으로 먼저 삭제한다.
@@ -840,7 +852,7 @@ void RawMenuControls::DeleteScalar(std::uint32_t token,std::uint32_t flags) cons
     else if (s.decorations.contains(token)) s.decoration->DeleteScalar(token,flags);else if (s.costs.contains(token)) s.costGump->DeleteScalar(token,flags);else if (s.plainTexts.contains(token)) s.costText->DeleteScalar(token,flags);else if (s.sliders.contains(token) || s.thumbs.contains(token) || s.arrows.contains(token)) s.sliderWidgets->DeleteScalar(token,flags);else s.common.lifetime.DeleteScalar(token,flags);
 }
 // 공통 scalar의 release만 실제 저장소를 지운다.
-void RawMenuControls::Release(std::uint32_t token) { auto& s=*impl_;s.objectHints.erase(token);s.metaOwned.erase(token);s.multiplayerOwned.erase(token);s.multiplayerContexts.erase(token);s.multiplayerRoots.erase(token);s.islandOwned.erase(token);s.islandContexts.erase(token);s.islandRoots.erase(token);s.embeddedTells.erase(token);s.imageLists.erase(token);s.metaImages.erase(token);s.saveFortOwned.erase(token);s.saveFortContexts.erase(token);s.saveFortRoots.erase(token);s.htmlOwned.erase(token);s.htmlConstructed.erase(token);s.htmlLinkBases.erase(token);s.htmlRoots.erase(token);if (s.gifWindows) s.gifWindows->Release(token);s.chatOwned.erase(token);s.chatRoots.erase(token);if (s.textEntries) s.textEntries->Release(token);s.nsOwned.erase(token);s.nsRoots.erase(token);s.nsPlayers.erase(token);s.nsBattles.erase(token);s.nsButtons.erase(token);s.plainTexts.erase(token);s.helpStrings.erase(token);s.helpWindows.erase(token);s.helpBodies.erase(token);s.helpButtons.erase(token);s.helpImages.erase(token);s.helpLinks.erase(token);s.menus.erase(token);s.decorations.erase(token);s.titles.erase(token);s.sliders.erase(token);s.arrows.erase(token);s.thumbs.erase(token);s.backgrounds.erase(token);s.costs.erase(token); }
+void RawMenuControls::Release(std::uint32_t token) { auto& s=*impl_;s.objectHints.erase(token);s.metaOwned.erase(token);s.multiplayerOwned.erase(token);s.multiplayerContexts.erase(token);s.multiplayerRoots.erase(token);s.islandOwned.erase(token);s.islandContexts.erase(token);s.islandRoots.erase(token);s.embeddedTells.erase(token);s.imageLists.erase(token);s.metaImages.erase(token);s.saveFortOwned.erase(token);s.mapLists.erase(token);s.saveFortContexts.erase(token);s.saveFortRoots.erase(token);s.htmlOwned.erase(token);s.htmlConstructed.erase(token);s.htmlLinkBases.erase(token);s.htmlRoots.erase(token);if (s.gifWindows) s.gifWindows->Release(token);s.chatOwned.erase(token);s.chatRoots.erase(token);if (s.textEntries) s.textEntries->Release(token);s.nsOwned.erase(token);s.nsRoots.erase(token);s.nsPlayers.erase(token);s.nsBattles.erase(token);s.nsButtons.erase(token);s.plainTexts.erase(token);s.helpStrings.erase(token);s.helpWindows.erase(token);s.helpBodies.erase(token);s.helpButtons.erase(token);s.helpImages.erase(token);s.helpLinks.erase(token);s.menus.erase(token);s.decorations.erase(token);s.titles.erase(token);s.sliders.erase(token);s.arrows.erase(token);s.thumbs.erase(token);s.backgrounds.erase(token);s.costs.erase(token); }
 // 생성자는 같은 등록표를 사용하고 Image의 소유권은 호출자에게 남긴다.
 std::uint32_t RawMenuControls::CreateMetaImage(RawImage& image) {
     return impl_->CreateMeta(image);
@@ -913,6 +925,15 @@ std::uint32_t RawMenuControls::ShowHtmlInputDialog(SaveFortNameDialogContext con
     struct Reset { Impl& state;~Reset() { state.saveFortBuilding=nullptr; } }; //정상/예외반환에서생성중문맥만반납한다.
     Reset reset{s};return s.saveFortDialog->ShowInput(mode,title,continuation);
 }
+// 새 맵 이름 창과 같은 부품으로 맵 목록 창을 연다. 이미 열려 있으면 먼저 닫는다.
+std::uint32_t RawMenuControls::ShowMapListWindow(MapListWindowContext context) {
+    auto& s=*impl_;if (!context.editor.now || !context.store || !context.createMap) throw std::invalid_argument("맵 목록 창의 실제 문자/명령 장치 누락");
+    CloseMapListWindow();EnableTextEntry(context.editor);s.BindSaveFortDialog();return s.ShowMapList(std::move(context));
+}
+// 닫히는 중이 아닌 맵 목록 창이 있는지다.
+bool RawMenuControls::MapListOpen() const { return std::any_of(impl_->mapLists.begin(),impl_->mapLists.end(),[this](const auto& entry) { const auto* node=impl_->common.node(entry.first);return node && !(node->flags&0x10000U); }); }
+// 창과 그 자식을 다음 정리 때 반납하도록 닫는다.
+void RawMenuControls::CloseMapListWindow() { for (const auto& [token,list]:impl_->mapLists) if (const auto* node=impl_->common.node(token);node && !(node->flags&0x10000U)) impl_->common.lifetime.Kill(token); }
 // 별도 Scenario 모달도 기존 공통 파생 저장소/시계/클립보드/수명에 연결한다.
 std::uint32_t RawMenuControls::ShowScenarioInputDialog(SaveFortNameDialogContext context,std::string_view title,std::string_view initial,std::int32_t maximum,bool multiline) {
     auto& s=*impl_;if (!context.editorAccept || !context.editorCancel || !context.editor.now || !context.translate) throw std::invalid_argument("Scenario 입력창 실제 장치 누락");context.editorMultiline=multiline;EnableTextEntry(context.editor);s.BindSaveFortDialog();if (s.saveFortBuilding) throw std::logic_error("Scenario 입력창 재귀 생성");s.saveFortBuilding=&context;
@@ -1203,6 +1224,7 @@ std::optional<ScreenPoint> RawMenuControls::Point(std::string_view label) const 
         requested=values;
     }
     if (const auto* root=s.common.life.dialogCount ? Find(s.saveFortRoots,s.common.life.dialogs[s.common.life.dialogCount-1]) : nullptr) {
+        for (const auto& [owner,list]:s.mapLists) if (Find(s.saveFortRoots,owner)==root) for (const auto& [token,name]:{std::pair{list.previous,"Previous Page"},std::pair{list.next,"Next Page"}}) if (label==name) { const auto rect=s.common.collection.Bounds(token);return ScreenPoint{(rect.left+rect.right)/2,(rect.top+rect.bottom)/2}; } // 글자 없는 화살표 버튼은 정해 둔 이름으로 찾는다.
         for (const auto token:{root->ok,root->cancel}) { const auto* node=Find(s.helpButtons,token);if (node && std::string_view(node->label.data())==label) { const auto rect=s.common.collection.Bounds(token);return ScreenPoint{(rect.left+rect.right)/2,(rect.top+rect.bottom)/2}; } } // 실제 최상위 모달의 두 버튼만 현재 공통 경계로 읽는다.
     }
     if (const auto* root=Find(s.helpWindows,s.common.life.currentDialog);root && (root->flags&1U) && root->parent) {
@@ -1474,13 +1496,17 @@ platform::Json RawMenuControls::DescribeWindows(const std::function<std::string(
                     .Set("label",MenuReportText(std::string_view(button->label.data(),std::find(button->label.begin(),button->label.end(),'\0')-button->label.begin()))).Set("key",key).Set("enabled",active);
                 AgentPoint(entry,s.common.collection.Bounds(token));buttons.Push(std::move(entry));continue;
             }
+            if (const auto list=s.mapLists.find(root);list!=s.mapLists.end() && (token==list->second.previous || token==list->second.next)) { // 화면에 글자가 없는 화살표 버튼이다.
+                const bool next=token==list->second.next;auto entry=platform::Json::MakeObject();entry.Set("index",static_cast<std::uint32_t>(buttons.Items().size())).Set("kind","button").Set("label",next ? "Next Page" : "Previous Page").Set("key",next ? "nextPage" : "previousPage").Set("enabled",active && (s.arrows.at(token)->buttonFlags&1U)==0);
+                AgentPoint(entry,s.common.collection.Bounds(token));buttons.Push(std::move(entry));continue;
+            }
             if (s.menus.contains(token)) DescribeMenuItems(token,buttons,argument);
             if (const auto* body=Find(s.titles,token);body && body->buffer && !s.menus.contains(node->parent)) append(s.buffers->Binding(body->buffer).state->hardLines);
             if (const auto* caption=Find(s.plainTexts,token);caption && caption->head && !s.menus.contains(node->parent)) { // 이름 입력 창과 접속 창의 한 줄 글자다. 2026-12-29 CP1592에서 추가했다.
                 const auto at=s.common.collection.Position(token);std::string line;for (auto part=caption->head;part;part=s.fragments.fragments.at(part).next) { const auto& bytes=s.fragments.fragments.at(part).text;line.append(bytes.begin(),std::find(bytes.begin(),bytes.end(),'\0')); } // 글자 조각을 잇는다.
                 captions.emplace_back(at.y,at.x,MenuReportText(line));
             }
-            if (s.textEntries && s.textEntries->Node(token)) { auto entry=platform::Json::MakeObject();AgentPoint(entry,s.common.collection.Bounds(token));inputs.Push(std::move(entry)); }
+            if (s.textEntries && s.textEntries->Node(token)) { auto entry=platform::Json::MakeObject();if (const auto list=s.mapLists.find(root);list!=s.mapLists.end()) entry.Set("value",MenuReportText(list->second.query));AgentPoint(entry,s.common.collection.Bounds(token));inputs.Push(std::move(entry)); }
             // 현재 노드의 자식 토큰을 모아 다음에 방문할 대기 목록에 형제 순서대로 넣는다.
             std::vector<std::uint32_t> children;for (auto child=node->child;child;child=s.common.node(child)->next) children.push_back(child);
             pending.insert(pending.end(),children.rbegin(),children.rend()); // 원래 형제 순서로 읽는다.
@@ -1490,8 +1516,9 @@ platform::Json RawMenuControls::DescribeWindows(const std::function<std::string(
         // 그림 자리를 채우던 빈 줄이 이어지면 한 줄만 남기고 줄 끝 빈칸을 뺀다.
         std::string body;std::size_t blank{};for (std::size_t begin=0;begin<=text.size();) { const auto end=std::min(text.find('\n',begin),text.size());auto line=text.substr(begin,end-begin);line.erase(line.find_last_not_of(" \t\r")+1);if (line.empty()) ++blank;else { if (!body.empty()) body+=blank ? "\n\n" : "\n";body+=line;blank=0; }begin=end+1; }
         text=std::move(body);const auto* node=s.common.node(root);const auto split=text.find('\n');
-        window.Set("id",static_cast<std::uint32_t>(node->serial)).Set("kind",html ? (s.LoadingRoot()==root ? "loading" : "message") : help ? "help" : s.saveFortRoots.contains(root) ? "saveName" : "window").Set("modal",order<modal)
+        window.Set("id",static_cast<std::uint32_t>(node->serial)).Set("kind",html ? (s.LoadingRoot()==root ? "loading" : "message") : help ? "help" : s.mapLists.contains(root) ? "mapList" : s.saveFortRoots.contains(root) ? "saveName" : "window").Set("modal",order<modal)
             .Set("title",text.substr(0,split)).Set("text",text).Set("buttons",std::move(buttons)).Set("inputs",std::move(inputs));
+        if (const auto list=s.mapLists.find(root);list!=s.mapLists.end()) window.Set("page",list->second.view.page+1).Set("pages",list->second.view.pages).Set("found",static_cast<std::uint32_t>(list->second.view.found)); // 맵 목록의 현재 페이지, 전체 페이지, 검색에 맞는 맵 수다.
         output.Push(std::move(window));
     }
     // 지식 화면은 카드 여러 장이라 창이 아니지만 게임을 가리므로 닫는 단추 하나만 가진 창으로 알린다. 카드 내용은 menus에 있다.
