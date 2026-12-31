@@ -296,20 +296,28 @@ def case_campaign(options, check):
 
 
 def case_guide(options, check):
-    """docs/formats/nsmap.md의 사용자 제작 캠페인 예제가 목록에 나오고 그 단추로 nsmap 미션이 시작되는지 본다. 목록은 게임 폴더의 d에서만 읽으므로 압축을 푼 배포본에서만 실행한다. (2026-12-31 CP-NSMAP-7)"""
-    data = options.game / "d" if (options.game / "d").resolve().parent != ROOT / "assets/game-data" else options.exe.parent / "game-data/d"
-    if ROOT / "extracted" not in data.resolve().parents:
-        raise RuntimeError("extracted 아래에 푼 배포본이 필요합니다")
-    maps = options.output.resolve() / "guide" / "user" / "CustomMaps" / "D"
+    """docs/formats/nsmap.md의 사용자 제작 캠페인 예제를 맵 폴더에 넣어 목록에 나오고 그 단추로 nsmap 미션이 시작되는지 본다. 같은 이름이면 맵 폴더 것을 쓰는지, 많이 넣어도 창이 열리는지도 본다. (2026-12-31 CP-NSMAP-7, CM-GUIDE-1)"""
+    maps, many = (options.output.resolve() / name / "user" / "CustomMaps" / "D" for name in ("guide", "many"))
     maps.mkdir(parents=True)
+    many.mkdir(parents=True)
     example = re.search(r"```text\n(.*?)```", (ROOT / "docs/formats/nsmap.md").read_text(encoding="utf-8"), re.S)[1]
-    (data / "Guide00Mine.english").write_text(example, encoding="utf-8-sig")
+    (maps / "Guide00Mine.english").write_text(example, encoding="utf-8-sig")
+    (maps / "GuideBattle.english").write_text(example.replace("나의 캠페인", "바꾼 캠페인"), encoding="utf-8-sig")  # 게임 폴더에도 있는 이름이다.
     (maps / "MYMAP.nsmap").write_bytes(nsmap.serialize(legacy(options, "TEST01")))
+    for number in range(40):  # 게임 폴더의 67개와 합쳐 원본의 목록 한도 80개를 넘긴다.
+        (many / f"GuideMany{number:02}.english").write_text(example.replace("나의 캠페인", f"많은 캠페인 {number:02}"), encoding="utf-8-sig")
+
+    def listing(game, picture):
+        """캠페인 창에서 사용자 제작 목록을 열고 그 글자를 돌려준다."""
+        game.act("click", "캠페인", 40)
+        game.pick("사용자 제작", 40)
+        game.picture(picture)
+        return " ".join(game.notices())
+
     game = Game(options, "guide")
-    game.act("click", "캠페인", 40)
-    game.pick("사용자 제작", 40)
-    game.picture("list")
-    check("캠페인 목록에 나온다", "나의 캠페인" in " ".join(game.notices()))
+    text = listing(game, "list")
+    check("맵 폴더의 캠페인이 목록에 나온다", "나의 캠페인" in text)
+    check("같은 이름이면 맵 폴더 것을 쓴다", "바꾼 캠페인" in text and "The Great Battle" not in text)
     game.act("click", "screen:300,297" if sys.platform == "win32" else "screen:260,282", 40)  # 파일 이름이 숫자로 시작해 목록의 첫 줄이다. Linux는 글꼴 폭이 달라 창 자리가 다르다.
     game.picture("guide")
     check("예제의 안내", "첫 번째 섬을 지키세요." in " ".join(game.notices()))
@@ -319,6 +327,11 @@ def case_guide(options, check):
     game.picture("mission")
     check("단추로 nsmap 미션이 시작된다", "TEST01" in " ".join(game.notices()))
     check("정상 종료", game.close() == 0)
+    game = Game(options, "many")
+    text = listing(game, "list")
+    check("80개가 넘어도 내 캠페인이 모두 나온다", all(f"많은 캠페인 {number:02}" in text for number in range(40)))
+    check("많은 목록의 단추", game.buttons() == ["뒤로"])
+    check("많은 목록 뒤 정상 종료", game.close() == 0)
 
 
 def case_merge(options, check):
