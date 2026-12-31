@@ -4,6 +4,20 @@ using Netstorm.Assets;
 // 실제 게임 창과 세션을 잇는 클라이언트의 네임스페이스다. 이 파일에는 EditorFiles, WindowsFiles 형식이 있다.
 namespace Netstorm.Client.Host;
 
+/// <summary>편집 중인 맵의 <c>.fort</c> 경로를 다른 실제 파일로 대신하는 연결이다. 경로는 모두 작업 폴더 안에서 검사한 실제 경로다.</summary>
+/// <remarks>2026-12-31 2.518에서 nsmap 저장소용으로 추가했다. cpppj EditorMapOverlay와 같다.</remarks>
+public sealed record EditorMapOverlay
+{
+    /// <summary>대신 읽은 바이트다. null이면 원래 파일을 읽는다.</summary>
+    public required Func<string, byte[]?> Read { get; init; }
+    /// <summary>존재와 권한을 볼 실제 파일이다. null이면 원래 경로를 본다.</summary>
+    public required Func<string, string?> Target { get; init; }
+    /// <summary>대신 저장했거나 무시했으면 참이다.</summary>
+    public required Func<string, byte[], bool> Write { get; init; }
+    /// <summary>지우지 않아야 하면 참이다.</summary>
+    public required Func<string, bool> Remove { get; init; }
+}
+
 /// <summary>
 /// 편집 작업본(원본 옆의 쓰기 가능한 형제 디렉터리)만 읽고 쓰는 실제 파일 장치다. 모든 경로는 사용 직전에 링크를 해석해
 /// 작업 루트 안이면서 보호된 원본 루트 밖인지 검사하며, 원본 게임 폴더에는 어떤 쓰기도 하지 않는다.
@@ -19,6 +33,12 @@ public sealed class EditorFiles
 {
     /// <summary>검사된 실제 작업 루트다. 파일 장치 수명 동안 바뀌지 않는다.</summary>
     public string RootPath { get; }
+
+    /// <summary>편집 중인 맵을 nsmap으로 대신하는 연결이다. 없으면 원래 파일을 그대로 쓴다.</summary>
+    public EditorMapOverlay? Overlay { get; set; }
+
+    /// <summary>존재와 권한을 볼 실제 파일이다. 연결이 대신하지 않으면 받은 경로다.</summary>
+    private string Target(string path) => Overlay?.Target(path) ?? path;
 
     /// <summary>쓰기를 거부할 원본·CD 루트의 실제 경로 목록이다.</summary>
     private readonly string[] _protected;
@@ -128,6 +148,7 @@ public sealed class EditorFiles
         string path;
         if (name.IndexOfAny(['*', '?']) < 0) path = ResolvePath(configured);
         else path = Path.Combine(ResolvePath(Path.GetDirectoryName(native) is { Length: > 0 } parent ? parent : "."), name);
+        if (Overlay?.Read(path) is byte[] stored) return stored; // 편집 중인 nsmap의 지도다.
         if (!File.Exists(path)) return null;
         // 원본 fopen 실패처럼 열 수 없는 파일은 부재와 같은 빈 결과다.
         try { return File.ReadAllBytes(path); }
@@ -183,6 +204,7 @@ public sealed class EditorFiles
     public void Delete(string configured)
     {
         string path = ResolvePath(configured);
+        if (Overlay?.Remove(path) == true) return; // 기존 파일과 저장한 nsmap은 편집 코드가 지울 수 없다.
         try { File.Delete(path); }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException) { }
     }
@@ -198,7 +220,7 @@ public sealed class EditorFiles
     /// <remarks>2026-11-01 0.127에서 추가했다. CRT 기본 공유(읽기·쓰기 허용)를 따른다.</remarks>
     public int Exists(string configured)
     {
-        string path = ResolvePath(configured);
+        string path = Target(ResolvePath(configured));
         try { using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite); return 5; }
         catch (Exception exception) when (OpenFailed(exception)) { return 0; }
     }
@@ -217,7 +239,7 @@ public sealed class EditorFiles
             if (assertion is null) throw new InvalidOperationException("편집 readonly의 원문 빈 이름 진단 미연결");
             assertion(0x480); throw new ArgumentException("편집 readonly의 빈 실제 경로", nameof(configured));
         }
-        string path = ResolvePath(configured);
+        string path = Target(ResolvePath(configured));
         // stat은 파일과 디렉터리 모두 조회하므로 둘 다 없을 때만 실패다.
         if (!File.Exists(path) && !Directory.Exists(path))
         {
@@ -237,7 +259,7 @@ public sealed class EditorFiles
     public void MakeWritable(string configured, uint mode)
     {
         if (mode != 0x180u) throw new ArgumentException("편집 파일 장치의 미지원 원본 권한 모드", nameof(mode));
-        string path = Checked(Native(configured));
+        string path = Target(Checked(Native(configured)));
         try
         {
             FileAttributes attributes = File.GetAttributes(path);
@@ -262,6 +284,7 @@ public sealed class EditorFiles
     private void WriteTemplate(string configured, ReadOnlySpan<byte> bytes)
     {
         string path = Checked(Native(configured)); FileStream stream;
+        if (Overlay?.Write(path, bytes.ToArray()) == true) return; // 편집 중인 맵은 nsmap 저장소가 저장한다.
         try { stream = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite); }
         catch (Exception exception) when (OpenFailed(exception))
         {

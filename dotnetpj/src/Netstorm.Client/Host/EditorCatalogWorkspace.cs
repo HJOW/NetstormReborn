@@ -216,6 +216,19 @@ public sealed class EditorCatalogWorkspace : IDisposable
         return _files.TryRead(key) ?? _source.TryReadArchiveOnly(key);
     }
 
+    /// <summary><see cref="Read"/>와 달리 게임 폴더의 파일을 사용자 폴더로 옮기지 않고 사용자 폴더, 게임 폴더, 아카이브 순서로 읽기만 한다.</summary>
+    /// <param name="configured">설정 경로.</param>
+    /// <returns>없거나 사용자가 지운 이름이면 null이다.</returns>
+    /// <remarks>열기만 한 맵이 파일을 만들지 않게 할 때 쓴다. 2026-12-31 2.518에서 cpppj Peek를 옮겼다.</remarks>
+    public byte[]? Peek(string configured)
+    {
+        string key = Key(configured), work = _files.ResolvePath(key);
+        if (File.Exists(work)) return _files.TryRead(key);
+        if (_ledger.State(key) == 2) return null;
+        string source = SourcePath(key);
+        return File.Exists(source) ? File.ReadAllBytes(source) : _source.TryReadArchiveOnly(key);
+    }
+
     /// <summary>
     /// 없는 원본과 사용자가 지운 완료 항목을 구별한다. 저장소·아카이브를 다시 가져오거나 장부를 바꾸지 않는다.
     /// 시나리오 자동 기본 생성도 완료 이관 뒤 삭제 표식을 우회하지 않게 한다.

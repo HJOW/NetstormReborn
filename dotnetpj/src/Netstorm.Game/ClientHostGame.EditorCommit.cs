@@ -34,6 +34,7 @@ public sealed partial class ClientHostGame
             // 다리를 놓을 수 없었다. 2026-12-19 2.326
             if (_missionProduction is { RootToken: not 0 } production && _mainMenu is not null)
                 _mainMenu.Tree.Lifetime.SetIdle(production.RootToken, true);
+            if (_gameplay.World.Editor != 0) FlushMapNotice(); // Test Battle을 시작하며 저장한 맵의 알림은 편집 화면으로 돌아온 뒤에 보인다.
         }
         catch { ReleaseNativeEditorPackets(); throw; }
     }

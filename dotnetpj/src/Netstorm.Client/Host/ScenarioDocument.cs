@@ -55,8 +55,22 @@ public sealed class ScenarioDocument
         int skip = plain.AsSpan().StartsWith(signature) ? signature.Length : 0;
         ReadOnlySpan<byte> body = plain.AsSpan(skip);
         // BOM이 없는 원본은 CP1252다. UTF-8을 추측해 원문 바이트의 뜻을 바꾸지 않는다.
-        string text = (skip != 0 ? "mQdsT" : "") + (body.StartsWith(Bom) ? Encoding.UTF8.GetString(body[3..]) : OriginalText.DecodeWindows1252(body));
+        // BOM이 있는데 UTF-8이 아니면 다른 글자로 바꾸지 않고 거부한다(2026-12-31 2.517, cpppj와 같다).
+        string text;
+        try { text = (skip != 0 ? "mQdsT" : "") + (body.StartsWith(Bom) ? new UTF8Encoding(false, true).GetString(body[3..]) : OriginalText.DecodeWindows1252(body)); }
+        catch (DecoderFallbackException error) { throw new InvalidDataException("시나리오의 UTF-8이 손상되었습니다", error); }
+
         return new ScenarioDocument((byte[])bytes.Clone(), text);
+    }
+
+    /// <summary>글자로 된 대본을 문서로 만든다.</summary>
+    /// <param name="text">대본 전체다.</param>
+    /// <returns>바꾸지 않은 상태의 문서다.</returns>
+    /// <remarks>nsmap에서 푼 대본을 편집 모델에 넘기려고 2026-12-31 2.517에서 추가했다.</remarks>
+    public static ScenarioDocument FromText(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return FromBytes([.. Bom, .. Encoding.UTF8.GetBytes(text)]);
     }
 
     /// <summary>새 사용자 맵의 최소 Tutorial 대본을 만든다. 시작 SP 5000과 기술 all만 명시하고 사제·AI·승패 조건은 만들지 않는다.</summary>

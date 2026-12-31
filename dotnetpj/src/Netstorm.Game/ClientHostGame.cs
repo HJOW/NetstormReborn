@@ -532,13 +532,14 @@ public sealed partial class ClientHostGame : Game
         _htmlFactory.BindMapCatalog(_editor.Catalog, _htmlMenus, _scriptStrings, () => _editor.CurrentName, () => _editor.PendingName,
             value => Encoding.Latin1.GetString(ExtendedText.EncodeDisplayText(TranslateOuter(value)))); // Edit 맵 목록 이동 행 번역을 원문 표시 BYTE로 연결한다. 2026-12-22 DN-OPTTR-1-03
         _menuInput.BindEditor(_editor);
+        BindNativeEditorMaps(_editor); // 편집 맵 저장소의 알림과 편집 상태를 연결한다. 2026-12-31 2.518
         // R4-5d: 같은 메뉴 입력이 현재 전투 Session의 AI/간헐천 세 명령을 원문 순서로 전달한다.
         BindNativeAiUtilityCommand();
         // H-1f3b1: 같은 메뉴 입력의 Guide 제어 사건을 실제 Game 소유 Guide에 원문 순서로 전달한다.
         BindNativeGuideCommands();
         // H-1f4c: 편집 SaveGoMain은 실제 현재 지도를 저장한 뒤 next3으로 메뉴 복귀를 예약한다.
         _menuInput.EditorSaveGoMain = input => _missionSession is { NativeLoaded: true } && _gameplay.World.Editor != 0
-            && EditorSaveGoMain.Dispatch(input, _localState.State.Next, () => SnapshotNativeCurrent(true));
+            && DispatchNativeEditorSaveGoMain(input);
         // 2.296: 편집 Test Battle 시작·복귀다.
         _menuInput.EditorTestBattle = DispatchNativeEditorTestBattle;
         _menuInput.MetaWorldInput = DispatchNativeMetaInput;
@@ -552,7 +553,7 @@ public sealed partial class ClientHostGame : Game
         // H-1f3a3b3d1: 진행 창 Start(ServerForceBattleStart)와 Abort/Cancel(LeaveBattle)을 원문 부모에 연결한다.
         BindNativeBattleInputCommands();
         var fortConfirmation = new HostFortNameConfirmation(_startup, _mainMenu, _textEntry, _driver.Input, _scriptStrings, _editor.Workspace, _menuInput.ShowTell,
-            NativeSaveAsHeader, SaveNativeEditorFortAs);
+            NativeSaveAsHeader, SaveNativeEditorFortAs, _editor.Maps.Taken);
         _saveFortDialog = new HostSaveFortDialog(_mainMenu, _htmlWindows, _htmlText, _textEntry, _startup, _driver.Screen,
             fortConfirmation.Confirm, _menuInput.ShowTell);
         _menuInput.BindNewFort(mode => _saveFortDialog.Show(mode, 1, _editor.CurrentName));

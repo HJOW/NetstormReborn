@@ -25,28 +25,26 @@ public sealed partial class ClientHostGame
         return session.Templates.Headers.Slice(checked((int)owner * 20), 20);
     }
 
-    /// <summary>편집 Save as의 확정이다. 시나리오를 저장·복사하고 현재 이름을 바꾼 뒤 시나리오 창을 닫는다.</summary>
+    /// <summary>편집 Save as의 확정이다. 새 이름의 nsmap을 만들고 원래 맵은 그대로 둔다. 저장하지 않은 시나리오도 함께 담는다.</summary>
     /// <param name="name">새 맵 이름이다.</param>
     /// <remarks>
-    /// 근거: cpppj src/client/UberEditor.inc::OpenSaveFortNameDialog의 setName이다. 원문처럼 새 이름으로 저장한 뒤 이전 작업본은 지운다.
+    /// 근거: cpppj src/client/UberEditor.inc::OpenSaveFortNameDialog의 setName이다. 원문은 이전 작업본을 지우지만 맵 저장소가 그 요청을 막는다(2.518).
     /// 파일 충돌·권한 실패는 게임을 끝내지 않고 안내한다. 2026-12-20 2.327에서 추가했다.
     /// </remarks>
     private void SaveNativeEditorFortAs(string name)
     {
         HostSession session = _missionSession ?? throw new InvalidOperationException("Save as의 현재 편집 세션 없음");
         var editor = _editor ?? throw new InvalidOperationException("Save as의 편집 작업본 없음");
-        var startup = _startup ?? throw new InvalidOperationException("Save as의 시작 설정 없음");
         try
         {
-            string current = _stateResources.FortNames.Current();
-            SavePendingScenario(current);
-            new EditorScenarioFiles(editor.Workspace, startup.Configuration).CopyAs(current, name);
-            SetNativeEditorFortName(session, name);
+            NsmapDocument? pending = _scenario is { } scenario && scenario.Map == editor.Maps.Name ? scenario.Document : null;
+            editor.Maps.SaveAs(name, pending, () => SetNativeEditorFortName(session, name));
             CloseScenario(true);
+            FlushMapNotice();
         }
-        catch (Exception error) when (error is ArgumentException or IOException or InvalidDataException or UnauthorizedAccessException)
+        catch (Exception error) when (error is NsmapException or ArgumentException or IOException or InvalidDataException or UnauthorizedAccessException)
         {
-            ShowScenarioError(error.Message);
+            ShowMapNotice(MapErrorText(name, error));
         }
     }
 
@@ -130,7 +128,9 @@ public sealed partial class ClientHostGame
         var paths = new EditorFortFileDevices(editor.Workspace.Files, startup.Files, startup.Configuration, new()
         {
             CurrentName = names.Current, SelectFileSpec = names.SelectFileSpec, FileSpecKey = names.SelectedFileSpec,
-            Resolve = editor.Workspace.Resolve, Prepare = path => { editor.Workspace.Prepare(path); },
+            Resolve = editor.Workspace.Resolve,
+            // 실제 파일을 준비한 뒤 편집할 nsmap을 연다. 일반 Fort는 기존 .fort를 그대로 쓴다. (2026-12-31 2.518)
+            Prepare = path => { editor.Workspace.Prepare(path); if (_gameplay.World.Editor != 0) editor.Maps.Open(names.Current()); },
             Assertion = line => ErrorLog.RecordAssertion("Editor 파일 원문 진단", @"\Ns\O\Fortspec.cpp", line),
         });
         return new()

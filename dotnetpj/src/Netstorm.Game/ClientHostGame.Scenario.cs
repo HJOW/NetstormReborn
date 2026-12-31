@@ -27,7 +27,7 @@ public sealed partial class ClientHostGame
             return true;
         }
 
-        if (code < EditorScenarioController.OpenCommand || code > EditorScenarioController.InheritCommand) return false;
+        if (code < EditorScenarioController.OpenCommand || code > EditorScenarioController.ActionCommand) return false;
         if ((input.Code & InputCode.Release) != 0) return true;
         if (_gameplay.World.Editor == 0 || _missionSession is null) return true;
         try
@@ -38,10 +38,13 @@ public sealed partial class ClientHostGame
             else if (code == EditorScenarioController.EditCommand) EditScenarioField(argument);
             else if (code == EditorScenarioController.SaveCommand)
             {
-                (_scenario ?? throw new InvalidOperationException("저장할 Scenario 문서 없음")).Save(true);
+                if (_scenario is null) throw new InvalidOperationException("저장할 Scenario 문서 없음");
+                if (!SaveNativeEditorMap()) return true;
                 CloseScenario(true);
+                FlushMapNotice();
             }
             else if (code == EditorScenarioController.DiscardCommand) CloseScenario(true);
+            else if (code == EditorScenarioController.ActionCommand) ShowScenarioPage((_scenario ?? throw new InvalidOperationException("동작을 실행할 Scenario 문서 없음")).Act(argument));
             else
             {
                 (_scenario ?? throw new InvalidOperationException("상속할 Scenario 문서 없음")).Inherit(argument);
@@ -55,13 +58,6 @@ public sealed partial class ClientHostGame
         }
 
         return true;
-    }
-
-    /// <summary>Test Battle 전에 현재 맵의 보류 변경을 저장한다.</summary>
-    /// <param name="map">현재 맵 이름이다.</param>
-    private void SavePendingScenario(string map)
-    {
-        if (_scenario is { Dirty: true } pending && pending.Map == map) pending.Save(false);
     }
 
     /// <summary>패널을 닫는다.</summary>
@@ -85,8 +81,9 @@ public sealed partial class ClientHostGame
         if (_scenario is null || _scenario.Map != current)
         {
             RiftTypeTable types = AssetTables.TypeTable;
-            _scenario = new EditorScenarioController(new EditorScenarioFiles(editor.Workspace, startup.Configuration), current,
-                name => types.Find(name) >= 0, checked((int)session.MissionPlayer.BattleOwner));
+            if (!editor.Maps.Active) throw new InvalidOperationException("시나리오를 고칠 편집 맵이 열려 있지 않습니다");
+            _scenario = new EditorScenarioController(editor.Maps, new EditorScenarioFiles(startup.Configuration).ResolveField,
+                name => types.Find(name) >= 0, checked((int)session.MissionPlayer.BattleOwner), editor.Maps.Language);
         }
 
         CloseScenario(false);
@@ -97,7 +94,7 @@ public sealed partial class ClientHostGame
         menus.OpenAttached(() =>
         {
             menus.Widgets.BeginFancy();
-            menus.Controls.AddTitle(ExtendedText.EncodeDisplayText("Scenario / 시나리오: " + current));
+            menus.Controls.AddTitle(ExtendedText.EncodeDisplayText(EditorScenarioText.Say(ScenarioText.Scenario, editor.Maps.Language) + ": " + current));
             // 안내 줄은 명령 0이며 누를 수 없다.
             foreach (EditorScenarioRow row in rows)
                 menus.Controls.AddText(ExtendedText.EncodeDisplayText(row.Label), row.Command, row.Parameter, true, row.Enabled, false);
@@ -128,8 +125,8 @@ public sealed partial class ClientHostGame
                 {
                     if (!ReferenceEquals(_scenario, controller) || _stateResources.FortNames.Current() != controller.Map)
                         throw new InvalidOperationException("맵 전환 뒤의 Scenario 입력은 적용할 수 없습니다");
-                    controller.Apply(field, ExtendedText.DecodeDisplayText(System.Text.Encoding.Latin1.GetBytes(text)));
-                    _driver.Input.PushCommand(EditorScenarioController.PageCommand, 0, unchecked((int)page));
+                    uint next = controller.Apply(field, ExtendedText.DecodeDisplayText(System.Text.Encoding.Latin1.GetBytes(text)));
+                    _driver.Input.PushCommand(EditorScenarioController.PageCommand, 0, unchecked((int)(next == EditorScenarioController.Stay ? page : next))); // 새 메시지를 만든 입력은 그 메시지 화면으로 이어진다.
                     return true;
                 }
                 catch (Exception error) when (error is ArgumentException or InvalidOperationException)

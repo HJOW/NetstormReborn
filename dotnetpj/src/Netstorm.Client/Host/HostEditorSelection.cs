@@ -34,6 +34,10 @@ public sealed class HostEditorSelection : IDisposable
     public SoloMapCatalog Catalog { get; }
     /// <summary>목록·읽기·새 이름 확인이 공유하는 편집 작업본과 이관 장부다. 이 선택기가 수명을 소유한다.</summary>
     public EditorCatalogWorkspace Workspace { get; }
+    /// <summary>편집 맵을 nsmap으로 읽고 저장하는 저장소다. 미션 읽기도 같은 폴더를 쓴다. (2026-12-31 2.518)</summary>
+    public EditorMapStore Maps { get; }
+    /// <summary>nsmap을 열 수 없어 편집을 시작하지 않았을 때 맵 이름과 이유를 알린다.</summary>
+    public Action<string, NsmapException>? MapRefused { get; set; }
 
     /// <summary>
     /// 실제 파일·설정·스크립트 큐와 Tell 표시 장치를 빌린다. <paramref name="workspace"/>를 생략하면 시작 자산 폴더의 형제 작업본을 쓰며,
@@ -45,6 +49,7 @@ public sealed class HostEditorSelection : IDisposable
     {
         _startup = startup; _strings = strings; _tell = tell; State = stateNext is { } selected ? new FortSelectionGlobals(selected) : new FortSelectionGlobals(next); FortNames = fortNames ?? new();
         Workspace = workspace ?? new EditorCatalogWorkspace(startup.Files);
+        Maps = new EditorMapStore(Workspace, startup.Configuration) { Changed = () => Catalog?.Invalidate() };
         _importLoading = importLoading;
         if (importLoading is not null) Workspace.SetImportProgress(importLoading.Progress);
         string language = startup.Configuration.Configuration.Get("currentLanguage") ?? "english";
@@ -68,10 +73,10 @@ public sealed class HostEditorSelection : IDisposable
                 // 최초 Edit 이관이 필요할 때만 같은 로딩 창을 열고, 끝나면 해당 창만 닫는다.
                 bool needs = Workspace.NeedsImport(pattern);
                 if (needs) _importLoading?.Start();
-                try { return Workspace.Enumerate(pattern); }
+                try { return State.Mode != 0 ? Maps.Enumerate(pattern) : Workspace.Enumerate(pattern); } // 멀티플레이 요새 목록은 기존 .fort만 본다.
                 finally { if (needs) _importLoading?.Close(); }
             },
-            ReadFile = Workspace.Read
+            ReadFile = path => State.Mode != 0 ? Maps.ReadForList(path) : Workspace.Read(path), // 분류와 상태도 nsmap의 지도를 먼저 읽는다.
         });
         // 5차: Edit 목록 개수 제한(원문 50)을 없앤다. 긴 목록은 50행 창으로 스크롤한다.
         // 근거: cpppj/src/client/UberGump.cpp 379행(`UserData` 정책에서 int32 최대로 올린다).
@@ -99,20 +104,31 @@ public sealed class HostEditorSelection : IDisposable
     public void Dispose() => Workspace.Dispose();
 
     /// <summary>실제 입력 큐의 편집 선택을 같은 목록과 Tell에 전달한다.</summary>
-    public bool Dispatch(InputEvent input) => FortSelection.Dispatch(input, State, new FortSelectionHooks
+    public bool Dispatch(InputEvent input)
     {
-        ResolveString = _strings.Resolve,
-        LastEditPath = () => _startup.Configuration.PathSpec("lastEditFort"),
-        Pending = name => PendingName = FortSelection.PendingName(name, () => Debug.WriteLine("Fort pending 이름의 점 진단")),
-        Refresh = mode => Catalog.List.Refresh(mode), Tell = _tell,
-        // 5차: 이동 행은 목록 창을 옮기고 같은 캐시로 다시 표시한다. 범위는 표시 때 창에 맞춘다.
-        ScrollMapList = delta =>
+        // 편집할 맵이면 상태를 바꾸기 전에 파일을 열 수 있는지 본다.
+        if ((input.Code & 0x03ffffff) == FortSelection.ReadFort && (input.Code & InputCode.Release) == 0 && State.Mode != 0)
         {
-            Catalog.State.WindowFirst = Math.Max(0, Catalog.State.WindowFirst + delta);
-            Catalog.State.KeepCache = true;
-            _tell("LoadEditable");
+            string name = _strings.Resolve(unchecked((uint)input.Y));
+            try { Maps.Check(name); }
+            catch (NsmapException error) { MapRefused?.Invoke(name, error); return true; }
         }
-    });
+
+        return FortSelection.Dispatch(input, State, new FortSelectionHooks
+        {
+            ResolveString = _strings.Resolve,
+            LastEditPath = () => _startup.Configuration.PathSpec("lastEditFort"),
+            Pending = name => PendingName = FortSelection.PendingName(name, () => Debug.WriteLine("Fort pending 이름의 점 진단")),
+            Refresh = mode => Catalog.List.Refresh(mode), Tell = _tell,
+            // 5차: 이동 행은 목록 창을 옮기고 같은 캐시로 다시 표시한다. 범위는 표시 때 창에 맞춘다.
+            ScrollMapList = delta =>
+            {
+                Catalog.State.WindowFirst = Math.Max(0, Catalog.State.WindowFirst + delta);
+                Catalog.State.KeepCache = true;
+                _tell("LoadEditable");
+            }
+        });
+    }
 
     /// <summary>시험 전투를 닫은 뒤 현재 지도를 대기 이름으로 두고 편집 State1을 예약한다.</summary>
     /// <remarks>사용법은 Return to Editing 명령이 Guide를 닫은 뒤 호출한다. 근거: cpppj EditorTestBattle.cpp의 복귀 분기

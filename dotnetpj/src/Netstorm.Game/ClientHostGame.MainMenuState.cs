@@ -186,6 +186,8 @@ public sealed partial class ClientHostGame
         RefreshNativeWindowTitle(); (_mainMenu ?? throw new InvalidOperationException("메뉴 표시의 실제 트리 없음")).RestoreReleasedControls(); _menuDirty = true;
         ShowGraphicsNotice(); // 요청한 그래픽 API를 쓰지 못했으면 메뉴에서 한 번 알린다. 2026-12-22 DN-GFX-7
         ShowLanModFailure();
+        _editor?.Maps.Close();
+        FlushMapNotice(); // 편집을 끝내며 저장한 맵의 알림이다. 2026-12-31 2.518
         ShowNativeDirectMetaFailure(); // 직접 서버 접속 실패 뒤 메인 메뉴에서 한 번 알린다. 2026-12-24 DN 2.439 DN-MPIP-1
     }
 }

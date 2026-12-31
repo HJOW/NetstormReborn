@@ -70,6 +70,7 @@ public sealed partial class ClientHostGame
             // 직접 진입이 소유한 Guide도 First를 실제 같은 미션 상태에서 소비한다.
             if (owner.Runtime is null && CurrentMissionGuide is { Guided: true } direct &&
                 MissionGuideInput.DispatchFirst(input, () => MissionGuideInput.MissionFirst(direct.State, () => ShowNativeGuideStage(direct, CurrentMissionScript)))) return true;
+            if (BeginNativeUserMap(input)) return true; // 사용자 제작 캠페인의 nsmap 미션이다. 2026-12-31 2.518
             if (ShowNativeMissingFort(input)) return true;
             // 14차: 새 미션과 다시 하기는 이전 미션의 모드를 먼저 끝낸다. 2026-12-25 MOD-4a
             if (owner.Runtime is not null && (input.Code & InputCode.Release) == 0)

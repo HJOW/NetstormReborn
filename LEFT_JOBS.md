@@ -5,12 +5,12 @@
 | 구분 | 남은 일 |
 | --- | --- |
 | 앞선 작업(2026-12-30, 소스 점검에서 발견) | [CM-AUD-1 희생 의식과 대기실의 전용 음악](#cm-aud-1). cpppj 1600, webpj·elecpj E3079로 세 판본 모두 끝났다(dotnetpj는 원래 연결돼 있었다). 남은 등록 작업은 [cpppj의 16차 FSR 3.1](#cpp-stage-16-18-21)이다 |
-| **다음 작업(2026-12-31 등록)** | **[22차 커스텀 맵 새 포맷 `nsmap`](#nsmap).** 공통 자료와 cpppj·elecpj([E3084](docs/elecpj-nsmap-3084-20261231.md)) 구현은 끝났다. **다음은 dotnetpj(DN-NSMAP-1~4)다.** 그 뒤에 남는 것은 맨 마지막으로 미룬 [cpppj의 16차 FSR 3.1](#cpp-stage-16-18-21)이다. 2026-12-30에 등록한 [21차 "Twisted Tide" 추가 조정](#keep-your-island-balance-3)은 네 판본 모두 끝났다([E3080](docs/keep-island-balance-e3080-20261230.md), [2.514·1601](docs/keep-island-balance-dn2514-cp1601-20261230.md)) |
+| **다음 작업(2026-12-31 등록)** | **[22차 커스텀 맵 새 포맷 `nsmap`](#nsmap).** 공통 자료와 cpppj·elecpj([E3084](docs/elecpj-nsmap-3084-20261231.md)) ·dotnetpj([2.517~2.519](docs/dotnet-nsmap-2519-20261231.md)) 구현과 서로 여는 확인이 끝났다. **다음은 세 판본의 배포 ZIP과 안내 문서([CP-NSMAP-7](#nsmap))다.** 그 뒤에 남는 것은 맨 마지막으로 미룬 [cpppj의 16차 FSR 3.1](#cpp-stage-16-18-21)이다. 2026-12-30에 등록한 [21차 "Twisted Tide" 추가 조정](#keep-your-island-balance-3)은 네 판본 모두 끝났다([E3080](docs/keep-island-balance-e3080-20261230.md), [2.514·1601](docs/keep-island-balance-dn2514-cp1601-20261230.md)) |
 | 앞선 작업(2026-12-30 사용자 지시, 완료) | [21차 유닛 업그레이드 정책 변경](#keep-your-island-upgrade-2). 네 판본 모두 끝났다. [cpppj의 16차 FSR 3.1](#cpp-stage-16-18-21)은 다른 작업이 끝난 뒤 맨 마지막에 한다 |
 | 앞선 작업(2026-12-30 등록, 완료) | **[메인 메뉴 추가 요구](#main-menu-additions).** ① 업데이트·기술 지원 팁 삭제와 ② 도움말 메뉴의 "지식"은 네 판본 공통이고, ③ `homepage.js`는 webpj·elecpj만 한다. ③은 E3071, cpppj의 ①·②는 1593에서 끝났다. webpj·elecpj의 ①·②는 E3072, dotnetpj의 ①·②는 2.510에서 끝났다. **네 판본 모두 완료다.** 남은 등록 작업은 [cpppj의 16차](#cpp-stage-16-18-21)다 |
 | **cpppj 새 적용 대상(2026-12-30 사용자 결정)** | **[16차 FSR 3.1 옵션, 18차 향상된 에셋, 21차 "Twisted Tide"](#cpp-stage-16-18-21).** **18차(CP-ENH-1~3)는 1594에서 끝났다.** **21차(CP-KYIS-1~6)는 1595·1596에서 끝났다.** **16차(CP-FSR31-1~4)는 다른 작업이 모두 끝난 뒤 맨 마지막에 한다**(사용자 지시). |
 | 앞선 공통 작업(2026-12-29 등록, 완료) | **① [MCP 메시지 창 도구와 AI 플레이용 조회](#mcp-dialog-play), ② [개선 AI의 사제 안전](#ai-priest-safety).** ①은 네 판본 모두 끝났다. ②도 네 판본 모두 끝났다(1592·2.503·E3064). 그다음 **③ [21차 캠페인 조정](#keep-your-island-tuning)**(시작 자금 1000, 먼 간헐천, 경로 2배)와 ④ [21차 유닛 업그레이드](#keep-your-island-upgrade)도 세 판본에서 끝났다(E3066·E3067·2.505). |
-| cpppj·공통 자동 작업 | **[22차 `nsmap`](#nsmap)은 CP-NSMAP-7(세 판본 교차 확인과 배포)만 남았다.** dotnetpj 구현 뒤에 한다. **21차 [공통 자료 CM-KYIS](#keep-your-island)는 완료(2026-12-29).** [21차 유닛 업그레이드](#keep-your-island-upgrade)도 끝났다. cpppj의 [메인 메뉴 추가 요구](#main-menu-additions)도 1593에서 끝났다. 남은 자동 작업은 위의 [새 적용 대상](#cpp-stage-16-18-21)이다. LAN 기도 종료 결함 [CP-PRAY-1](#cp-pray-1)은 1591에서 고쳤다. CP-DIFF-4~9 완료1590, CM-BSOD-1은 전체 11회 충돌 0·사용자 결정으로 추가 관찰 종료. DN·WB·EL은 각 인계의 재개 순서를 따른다. |
+| cpppj·공통 자동 작업 | **[22차 `nsmap`](#nsmap)은 CP-NSMAP-7(배포와 안내 문서)만 남았다.** **21차 [공통 자료 CM-KYIS](#keep-your-island)는 완료(2026-12-29).** [21차 유닛 업그레이드](#keep-your-island-upgrade)도 끝났다. cpppj의 [메인 메뉴 추가 요구](#main-menu-additions)도 1593에서 끝났다. 남은 자동 작업은 위의 [새 적용 대상](#cpp-stage-16-18-21)이다. LAN 기도 종료 결함 [CP-PRAY-1](#cp-pray-1)은 1591에서 고쳤다. CP-DIFF-4~9 완료1590, CM-BSOD-1은 전체 11회 충돌 0·사용자 결정으로 추가 관찰 종료. DN·WB·EL은 각 인계의 재개 순서를 따른다. |
 | 사용자 확인 | 자연 완주·개선 AI 체감·실물 LAN/WAN·음향·번역·물리 입력 — [0.3](#user-checks) |
 | 보류 | CD 10.72(D1), 한국어 선명도(D8), CP/DN 조각 회전(D11), 방어·초반 경제 AI(CP-AIDEF-1) — [0.2](#decisions) |
 | 정보 필요 | 알려진 버그 12건의 재현 조건(D4) |
@@ -611,7 +611,7 @@ AGENTS.md `69e76d135`에서 바뀌었다. **순서는 사용자가 정했다: we
 
 <a id="nsmap"></a>
 
-### 0.34 22차 커스텀 맵 새 포맷 `nsmap`(2026-12-31 AGENTS 변경과 사용자 결정) — cpppj·elecpj 구현 완료, dotnetpj 남음
+### 0.34 22차 커스텀 맵 새 포맷 `nsmap`(2026-12-31 AGENTS 변경과 사용자 결정) — 세 판본 구현 완료, 배포 남음
 
 형식, 동작, 편집 화면, 완료 기준은 [공통 계약](docs/nsmap-contract-20261231.md)이 기준이다. 지도(`.fort`)와 언어별 시나리오 파일을 `이름.nsmap` 하나로 합치고, 문구 자리에 ID를 넣어 언어마다 되풀이되던 설정을 없앤다. webpj는 커스텀 맵이 범위 밖이라 제외한다.
 
@@ -626,7 +626,7 @@ AGENTS.md `69e76d135`에서 바뀌었다. **순서는 사용자가 정했다: we
 - [x] **CP-NSMAP-4 사용자 제작 캠페인.** [1603](docs/cpp-canon-1603-20261231.md) 완료. 착수할 때 사용자 폴더의 미션을 읽는 지금 경로를 먼저 확인한다. 완료 기준: 목록에서 `nsmap` 미션이 시작되고 다시 시작·다음 미션이 된다. 같은 이름의 `nsmap`이 있어도 공식 캠페인·스커미시·Twisted Tide·LAN이 전과 같다. 선행: CP-NSMAP-3.
 - [x] **CP-NSMAP-5 언어 선택과 문구 편집 화면.** [1603](docs/cpp-canon-1603-20261231.md) 완료. 언어 화면, 메시지 목록(스크롤), 본문·버튼 문구 편집을 만든다. 완료 기준: 모든 메시지를 여섯 언어로 고칠 수 있고, 기본 언어 문구와 빠진 번역이 보이고, 저장 전에는 파일이 바뀌지 않는다. 새 화면 문구는 여섯 언어로 준비한다. 선행: CP-NSMAP-3.
 - [x] **CP-NSMAP-6 메시지·버튼 추가와 삭제.** [1603](docs/cpp-canon-1603-20261231.md)·[1604](docs/cpp-canon-1604-20261231.md) 완료. 완료 기준: 계약 5절의 조건과 버튼 동작을 골라 더하고 지울 수 있다. 목록에 없는 기존 조건과 명령은 그대로 남는다. 지우면 모든 언어의 문구가 함께 없어진다. 선행: CP-NSMAP-5.
-- [ ] **CP-NSMAP-7 실제 창 확인과 배포.** 완료 기준: 계약 7절의 5·6번을 실제 창에서 확인하고, 세 판본의 파일을 서로 열어 본다. 전체 검사와 새 ZIP의 압축 해제본 확인을 마치고, 맵 제작 안내([mission-script.md](docs/formats/mission-script.md))와 형식 문서를 고친다. 선행: CP-NSMAP-4·6, DN-NSMAP-4, EL-NSMAP-4.
+- [ ] **CP-NSMAP-7 실제 창 확인과 배포.** 세 판본의 창 확인과 서로 열기는 [2.517~2.519](docs/dotnet-nsmap-2519-20261231.md)에서 끝났다. 새 ZIP과 문서가 남았다. 완료 기준: 계약 7절의 5·6번을 실제 창에서 확인하고, 세 판본의 파일을 서로 열어 본다. 전체 검사와 새 ZIP의 압축 해제본 확인을 마치고, 맵 제작 안내([mission-script.md](docs/formats/mission-script.md))와 형식 문서를 고친다. 선행: CP-NSMAP-4·6, DN-NSMAP-4, EL-NSMAP-4.
 - [ ] **[사용자] 만든 맵의 완주와 번역 문장 확인.** 선행: CP-NSMAP-7.
 
 <a id="done"></a>

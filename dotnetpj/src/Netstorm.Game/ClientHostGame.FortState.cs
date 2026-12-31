@@ -119,6 +119,7 @@ public sealed partial class ClientHostGame
                 (_htmlWindows?.Parser ?? throw new InvalidOperationException("Editor 진입의 실제 HTML 배경 없음")).Globals.Background.AsSpan(),
                 _surfaceGlobals.Storage.OwnerMode.Battle, SendNativeBattleLeaveForState);
         CleanupNativeWorld(0);
+        if (!editing) _editor.Maps.Close(); // 메인 메뉴와 멀티플레이 요새에는 열어 둔 편집 맵이 없다.
         HideNativeCommandWindow();
         _nativeEditorTransport?.EditorTransport.CloseListener();
         CompositeMissionTransport? previous = _nativeEditorTransport;
@@ -165,7 +166,7 @@ public sealed partial class ClientHostGame
             session.WithEditorPrefixUi(ApplyNativeHudModeForPreparedFortState);
         if (!InstallNativeExistingEditorCheckpoint(session))
             return LocalMissionParentResult.ReturnWithoutCommit;
-        EnsureNativeEditorEnglish();
+        FinishNativeEditorMapOpening(); // 새 맵만 이때 파일이 생긴다. 기존 맵은 저장할 때까지 파일을 만들지 않는다.
         // 같은 Session의 여섯 준비 뒤 실제 HUD와 월드 표시를 설치하고 현재 State의 tail을 실행한다.
         var startup = _startup ?? throw new InvalidOperationException("Editor UI의 실제 설정 없음");
         ExistingEditorAfterCheckpointEffects tailEffects = NativeAfterCheckpointTailEffects(startup);
@@ -194,24 +195,6 @@ public sealed partial class ClientHostGame
                 PrepareNativeEditorWorldPalette(session);
             });
         return LocalMissionParentResult.Commit;
-    }
-
-    /// <summary>편집 checkpoint 뒤 같은 작업본에 English 시나리오를 준비하고 실패는 실제 경고 UI에 알린다.</summary>
-    /// <remarks>일반 Fort는 파일을 읽거나 쓰지 않는다. 기존 시나리오와 삭제 표식은 `EditorScenarioFiles`가 보존한다.</remarks>
-    private void EnsureNativeEditorEnglish()
-    {
-        if (_gameplay.World.Editor == 0) return;
-        var editor = _editor ?? throw new InvalidOperationException("Editor 시나리오의 실제 작업본 없음");
-        var startup = _startup ?? throw new InvalidOperationException("Editor 시나리오의 실제 설정 없음");
-        try
-        {
-            _ = new EditorScenarioFiles(editor.Workspace, startup.Configuration).EnsureEnglish(_stateResources.FortNames.Current());
-        }
-        catch (Exception error)
-        {
-            // 원문 경고 창과 같은 표시용 바이트로 오류를 전달하며 정상 설치 순서는 계속한다.
-            NativeWarnings.Add(Encoding.Latin1.GetString(ExtendedText.EncodeDisplayText(error.Message)));
-        }
     }
 
     /// <summary>준비 설치의 실제 계약을 장치·월드·현재 순서로 판정한다. prefix·HUD·파일을 실행하지 않는다.</summary>

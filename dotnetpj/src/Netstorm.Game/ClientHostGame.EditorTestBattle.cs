@@ -12,8 +12,7 @@ public sealed partial class ClientHostGame
     /// <summary>y가 0이면 현재 지도를 저장하고 시험 전투를 시작하며, 0이 아니면 시험 전투를 닫고 같은 지도의 편집으로 돌아간다.</summary>
     /// <param name="input">현재 일반 입력 사건이다.</param>
     /// <returns>Test Battle 명령을 소비했으면 참이다.</returns>
-    /// <remarks>사용법은 일반 입력 분배의 SaveGoMain 옆에서 호출한다. 저장 → 영어 시나리오 확보 → 같은 작업본을 읽는 Guide 시작 순서이며,
-    /// 대본과 요새는 편집 작업본(없으면 원본)을 읽고 현재 언어 대본이 없으면 영어를 읽는다.
+    /// <remarks>사용법은 일반 입력 분배의 SaveGoMain 옆에서 호출한다. 저장 → 저장한 맵을 읽는 Guide 시작 순서다.
     /// 편집 모드의 Test Battle이 아무 일도 하지 않던 빈칸을 채우려고 2026-12-19 2.296에서 추가했다.</remarks>
     private bool DispatchNativeEditorTestBattle(InputEvent input)
     {
@@ -21,19 +20,12 @@ public sealed partial class ClientHostGame
         if ((input.Code & InputCode.Release) != 0) return true;
         var owner = _nativeGuideOwner ?? throw new InvalidOperationException("Test Battle의 실제 Guide owner 미연결");
         var editor = _editor ?? throw new InvalidOperationException("Test Battle의 실제 편집 선택 없음");
-        var startup = _startup ?? throw new InvalidOperationException("Test Battle의 실제 설정 없음");
         if (input.Y == 0)
         {
-            SnapshotNativeCurrent(true);
-            SavePendingScenario(_stateResources.FortNames.Current()); // 저장하지 않은 시나리오 편집을 시험 전에 저장한다(2.323).
-            EnsureNativeEditorEnglish();
-            string map = _stateResources.FortNames.Current();
-            EditorScenarioPaths paths = new EditorScenarioFiles(editor.Workspace, startup.Configuration).ResolvePaths(map);
-            // 편집 작업본을 먼저 읽고, 현재 언어 대본이 없으면 영어 대본을 읽는다.
-            byte[]? ReadForTest(string path) => editor.Workspace.Read(path)
-                ?? (string.Equals(path, paths.Requested, StringComparison.OrdinalIgnoreCase) ? editor.Workspace.Read(paths.English) : null);
-            // mode 1은 Game 메뉴가 Return to Editing을 보이는 편집 시험 표식이다.
-            owner.Begin(map, demo: 0, mode: 1, source: ReadForTest);
+            // 지도와 시나리오를 nsmap으로 저장한 뒤에만 Guide를 바꾼다. 저장하지 못하면 이유를 알리고 편집 화면에 남는다. (2026-12-31 2.518)
+            if (!SaveNativeEditorMap()) return true;
+            // 방금 저장한 파일에서 지도와 대본을 함께 읽는다. mode 1은 Game 메뉴가 Return to Editing을 보이는 편집 시험 표식이다.
+            owner.Begin(_stateResources.FortNames.Current(), demo: 0, mode: 1, source: editor.Maps.TestReader());
         }
         else
         {

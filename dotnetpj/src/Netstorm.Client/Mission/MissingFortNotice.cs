@@ -18,11 +18,12 @@ public static class MissingFortNotice
     /// <param name="configuration">현재 언어·경로 설정과 파일 읽기 경계다.</param>
     /// <param name="mission">시작하려는 미션 이름이다.</param>
     /// <returns>없는 맵 이름이다. 맵이 있거나 대본 자체가 없으면 null이며 뒤의 원래 시작 경로가 처리한다.</returns>
-    public static string? Find(ConfigInterface configuration, string mission)
+    /// <param name="reader">미션이 쓸 파일 읽기다. 없으면 설정의 읽기를 쓴다.</param>
+    public static string? Find(ConfigInterface configuration, string mission, Func<string, byte[]?>? reader = null)
     {
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentException.ThrowIfNullOrEmpty(mission);
-        if (configuration.Reader is not { } read || read(configuration.PathSpec("missionSpec", mission)) is not { } bytes) return null;
+        if ((reader ?? configuration.Reader) is not { } read || read(configuration.PathSpec("missionSpec", mission)) is not { } bytes) return null;
         // 익명 객체로 읽어 진행 중인 미션의 등록 이름과 조회 우선권을 바꾸지 않는다.
         using var script = new Config(configuration.Registry);
         script.LoadBytes(bytes);

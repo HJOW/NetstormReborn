@@ -33,13 +33,15 @@ public sealed class HostFortNameConfirmation
     /// 주입하지 않으면 그 지점에서 명시 오류로 멈춘다. (2026-11-02 TS6)
     /// </summary>
     private readonly Action<string>? _setName;
+    /// <summary>이름을 이미 쓰고 있는지 맵 저장소에 묻는다. 없으면 작업본의 파일만 본다. (2026-12-31 2.518)</summary>
+    private readonly Func<string, bool>? _taken;
     /// <summary>
     /// 같은 호스트의 장치와 큐, 목록이 쓰는 편집 작업본을 빌리며 파일을 생성하지 않는다.
     /// <paramref name="header"/>와 <paramref name="setName"/>은 현재 Fort 모드의 Save as가 쓰는 세션 소유 경계이며, 생략하면 해당 지점에서 명시 오류로 멈춘다.
     /// </summary>
     public HostFortNameConfirmation(HostStartupScene startup, HostMainMenu menu, HostTextEntry entry, InputQueue queue, ScriptStringRing strings, EditorCatalogWorkspace workspace, Action<string> tell,
-        Func<Memory<byte>>? header = null, Action<string>? setName = null)
-    { _startup = startup; _tree = menu.Tree; _entry = entry; _queue = queue; _strings = strings; _tell = tell; _workspace = workspace; _header = header; _setName = setName; }
+        Func<Memory<byte>>? header = null, Action<string>? setName = null, Func<string, bool>? taken = null)
+    { _taken = taken; _startup = startup; _tree = menu.Tree; _entry = entry; _queue = queue; _strings = strings; _tell = tell; _workspace = workspace; _header = header; _setName = setName; }
     /// <summary>현재 입력을 원문대로 정리하고 충돌이 없으면 두 인자가 같은 ReadFort를 큐에 쓴다.</summary>
     public uint Confirm(uint token)
     {
@@ -50,7 +52,7 @@ public sealed class HostFortNameConfirmation
             Alnum = value => value is >= (sbyte)'0' and <= (sbyte)'9' or >= (sbyte)'A' and <= (sbyte)'Z' or >= (sbyte)'a' and <= (sbyte)'z',
             Path = name => _workspace.Resolve(_startup.Configuration.PathSpec("fortSpec", name)),
             // cpppj와 같이 작업본에서만 파일이나 디렉터리 존재를 본다. 장부에서 삭제 완료된 원본 이름은 충돌이 아니다.
-            Exists = path => _workspace.Files.PathExists(path) ? 1 : 0,
+            Exists = path => (_taken is { } taken ? taken(Path.GetFileNameWithoutExtension(path)) : _workspace.Files.PathExists(path)) ? 1 : 0,
             ReadFort = name => { uint stored = _strings.Store(name); _queue.PushCommand(FortSelection.ReadFort, unchecked((int)stored), unchecked((int)stored)); },
             Tell = _tell,
             Header = _header ?? (() => throw new InvalidOperationException("Save as의 현재 Template 소유자 미연결")),
