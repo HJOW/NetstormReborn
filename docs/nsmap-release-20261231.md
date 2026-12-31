@@ -48,10 +48,10 @@ $env:NETSTORM_TEST_PACKAGE='<푼 폴더>'; node elecpj/tools/smoke-nsmap.mjs <�
 
 ## 찾은 것
 
-- **`Guide` 파일을 두는 폴더가 판본마다 다르다.** cpppj는 `game\d`, dotnetpj는 `game-data\d`에서만 캠페인 목록을 읽는다. elecpj는 맵과 같은 `CustomMaps\D`에서도 읽는다. 전부터 있던 차이이고 문서에는 지금 동작대로 적었다. 설치 폴더에 쓸 수 없으면 cpppj와 dotnetpj에서는 캠페인을 더할 수 없다. [CM-GUIDE-1](../LEFT_JOBS.md#cm-guide-1)로 등록했다.
+- **`Guide` 파일을 두는 폴더가 판본마다 다르다.** cpppj는 `game\d`, dotnetpj는 `game-data\d`에서만 캠페인 목록을 읽는다. elecpj는 맵과 같은 `CustomMaps\D`에서도 읽는다. 전부터 있던 차이이고 문서에는 지금 동작대로 적었다. 설치 폴더에 쓸 수 없으면 cpppj와 dotnetpj에서는 캠페인을 더할 수 없다. [CM-GUIDE-1](../LEFT_JOBS.md#cm-guide-1)로 등록했고, cpppj 1606과 dotnetpj 2.520에서 고쳤다([배포 기록](guides-release-20261231.md)).
 - 이 PC의 `python3`는 Microsoft Store로 연결되는 빈 실행 파일이라 `elecpj/tools/package-linux.sh`가 압축 단계에서 멈춘다. 실제 Python을 부르는 `python3` 래퍼를 `PATH` 앞에 두고 만들었다.
 
 ## 확인하지 않은 것
 
-- **cpppj 전체 회귀.** 마지막은 1603의 5,638건이다. 1604·1605의 편집 화면 수정은 관련 시험(17건·15건)과 실제 창으로만 확인했다. dotnetpj 2.519와 elecpj E3084의 전체 회귀는 통과했다.
+- **cpppj 전체 회귀.** 마지막은 1603의 5,638건이다. 1604·1605의 편집 화면 수정은 관련 시험(17건·15건)과 실제 창으로만 확인했다. dotnetpj 2.519와 elecpj E3084의 전체 회귀는 통과했다. **그 뒤 1606에서 5,642건을 돌려 실패 0이었다**([기록](guides-release-20261231.md)).
 - ARM64 실행, macOS, 사람이 하는 맵 완주와 번역 문장 검수.
