@@ -7,3 +7,5 @@
 기준은 이 호스트와 드라이버의 실제 GPU 결과이므로 다른 GPU와 WebGL의 부동소수점 반올림이 완전히 같다고 가정하지 않는다. 아직 WebGL 픽셀은 비교하지 않았다. 원본 게임과 커스텀 맵 편집기의 유닛·다리 배치는 시험하지 않았다. [검사기](../elecpj/tools/fsr-cpp-oracle.cpp) · [입력과 해시](../elecpj/tests/fixtures/fsr-cpp-2111/manifest.json) · [검증](../elecpj/tests/fsr-cpp-fixtures.test.mjs)
 
 E2113에서 소스 해시는 UTF-8의 CRLF를 LF로 정규화한 뒤 계산하도록 고쳤다. RGBA 파일은 Git의 텍스트 변환·텍스트 병합을 끄고, Windows `core.autocrlf=true` 별도 체크아웃에서 네 파일의 바이트 일치와 Node26·22 검사를 확인했다. 이전 E2111 해시 방식은 새 체크아웃과 다른 OS의 줄바꿈에서 실패할 수 있었다.
+
+**2027-01-01 재확인.** CP1607이 `GpuPresenter.cpp`를 바꿔 기록한 소스 해시가 낡았고 전체 회귀에서 이 시험 1건이 실패했다. 현재 cpppj Release 라이브러리로 검사기를 다시 빌드해 두 번 실행한 결과, 네 그림이 저장된 기준과 바이트까지 같았다(같은 PC와 GPU). FSR 1.0의 결과는 그대로이므로 `manifest.json`의 그 해시만 갱신했다. `GpuPresenter.cpp`나 `FsrConstants.cpp`를 바꾸면 이 확인을 함께 한다.
