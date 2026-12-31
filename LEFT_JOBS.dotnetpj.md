@@ -9,7 +9,7 @@
 | 구분 | 지금 있는 일 | 자세한 곳 |
 | --- | --- | --- |
 | **다음 작업** | [22차 커스텀 맵 새 포맷 `nsmap`](#nsmap)(DN-NSMAP-1~5). [cpppj 단위](LEFT_JOBS.md#nsmap)가 먼저다. 2.516의 배포 ZIP은 사용자가 요청할 때 만든다. [21차 추가 조정](#keep-your-island)(DN-KYIS-15)은 [2.514](docs/keep-island-balance-dn2514-cp1601-20261230.md)에서 끝났다. 그 앞에 등록된 작업은 모두 끝났다. 2026-12-30의 메인 메뉴 추가 요구(DN-TIP-1, DN-KNOW-1~2)는 2.510에서, 2026-12-29에 등록한 작업은 2.502~2.509에서 끝났다 | [작업 항목](#main-menu-additions) |
-| 이 PC에서 바로 할 수 있는 일 | 위 작업(cpppj 구현 뒤 가능) 말고 사용자 확인·장치·허락 없이 할 수 있는 새 구현은 없다. 21차 캠페인([DN-KYIS](#keep-your-island))은 2.496에서 끝났다. 정기 전체 회귀([5절](#regression-next))는 시작 시점을 사용자에게 묻는다. Linux 영상·모드 라이브러리(R10-08·09)는 2.506에서 끝났다 | [DN-KYIS](#keep-your-island)·[재대조](#dn-experience)·[FSR 3.1](#dotnet-dlss)·[R10](#r10-detail) |
+| 이 PC에서 바로 할 수 있는 일 | 위 작업 말고 사용자 확인·장치·허락 없이 할 수 있는 새 구현은 없다. 21차 캠페인([DN-KYIS](#keep-your-island))은 2.496에서 끝났다. 정기 전체 회귀([5절](#regression-next))는 시작 시점을 사용자에게 묻는다. Linux 영상·모드 라이브러리(R10-08·09)는 2.506에서 끝났다 | [DN-KYIS](#keep-your-island)·[재대조](#dn-experience)·[FSR 3.1](#dotnet-dlss)·[R10](#r10-detail) |
 | 다른 PC·장치가 필요한 일 | 실제 GPU가 있는 Linux, PC 두 대의 LAN, Apple Silicon Mac, Windows 11/ARM·4K·다른 GPU | [DN-V6](#verify-bundles)·[R10](#r10-detail) |
 | 사용자가 할 일 | 직접 플레이·완주, 전체화면·소리·터치, 번역 문장 검수 | [사용자 개입 목록](#user-needed) |
 | 보류(지시 전에는 하지 않음) | 16차 중 DLSS 4.5, 조각 회전 대체(D11), 한국어 글자 선명도(D8), 알려진 버그의 재현 조건(D4), 개선 AI의 후속 조정, 제작자용 명령, `TEST02.fort` | [보류 목록](#on-hold) |
@@ -57,12 +57,12 @@
 
 **[DN-KYIS 21차 새 캠페인](#keep-your-island)은 2026-12-30의 추가 조정(DN-KYIS-15)까지 2.514에서 끝났다.** 그다음은 사용자의 플레이다. 개선 AI 사제 안전(2.503)도 끝났다. 아래 메인 메뉴 추가 요구도 2.510에서 끝났다. 다음은 2026-12-31에 등록한 [22차 `nsmap`](#nsmap)이다. cpppj 구현을 기다리는 동안에는 번호 목록에서 사용자가 고르거나 허락한 항목을 한다.
 
-<a id="nsmap"></a>**22차 커스텀 맵 새 포맷 `nsmap`(2026-12-31 AGENTS 변경과 사용자 결정) — 미착수.** [공통 계약](docs/nsmap-contract-20261231.md)과 [cpppj 항목](LEFT_JOBS.md#nsmap)을 따른다. 지도와 여섯 언어의 시나리오를 `이름.nsmap` 하나에 담고, 모든 메시지와 번역을 편집하는 화면을 더한다. cpppj의 대응 단위가 끝난 뒤 옮기고, 새 C# 파일은 [PORT_MAP 행](#port-map-registration)을 등록한다.
+<a id="nsmap"></a>**22차 커스텀 맵 새 포맷 `nsmap`(2026-12-31 AGENTS 변경과 사용자 결정) — 미착수.** [공통 계약](docs/nsmap-contract-20261231.md)과 [cpppj 항목](LEFT_JOBS.md#nsmap)을 따른다. 지도와 여섯 언어의 시나리오를 `이름.nsmap` 하나에 담고, 모든 메시지와 번역을 편집하는 화면을 더한다. **cpppj 구현이 [1602](docs/cpp-canon-1602-20261231.md)·[1603](docs/cpp-canon-1603-20261231.md)에서 끝나 지금 시작할 수 있다.** 옮기기 전에 1603의 "다른 판본이 알아야 할 것"을 읽는다. 시험은 [공통 표본](shared/nsmap/README.md)을 쓴다. 새 C# 파일은 [PORT_MAP 행](#port-map-registration)을 등록한다.
 
 - [ ] **DN-NSMAP-1 읽기·쓰기·문구 바꾸기와 기존 맵 변환.** 완료 기준: 공통 표본과 원본 433개의 결과가 cpppj와 같다. 선행: CM-NSMAP-1, CP-NSMAP-2.
 - [ ] **DN-NSMAP-2 목록·열기·저장·Test Battle과 사용자 제작 캠페인.** 대상은 `EditorCatalogWorkspace.cs`·`EditorScenarioFiles.cs`·`ClientHostGame`의 편집 경로와 미션 읽기다. 완료 기준: 계약 4절의 동작이 cpppj와 같고, 공식 캠페인·스커미시·Twisted Tide·LAN이 전과 같다. 선행: DN-NSMAP-1, CP-NSMAP-4.
 - [ ] **DN-NSMAP-3 메시지·번역 편집 화면.** 언어 선택, 메시지 목록, 문구 편집, 메시지·버튼 추가와 삭제. 완료 기준: 여섯 언어에서 화면과 저장 결과가 cpppj와 같다. 선행: DN-NSMAP-2, CP-NSMAP-6.
-- [ ] **DN-NSMAP-4 개발 빌드의 실제 창과 교차 확인.** 완료 기준: 계약 7절의 5·6번을 실제 시계로 확인하고, cpppj가 저장한 맵을 열어 다시 저장해도 내용이 같다. 선행: DN-NSMAP-3.
+- [ ] **DN-NSMAP-4 개발 빌드의 실제 창과 교차 확인.** 완료 기준: 계약 7절의 5·6번을 실제 시계로 확인하고, cpppj와 elecpj가 저장한 맵을 열어 다시 저장해도 내용이 같다. 선행: DN-NSMAP-3.
 - [ ] **DN-NSMAP-5 배포본과 문서.** 세 판본의 구현이 끝난 뒤 함께 만든다. 완료 기준: 압축을 푼 Windows 배포본에서 한국어로 cpppj와 나란히 확인하고, WSL의 Linux x64 배포본에서 만들기·저장·Test Battle을 확인한다. 소스 배포판도 빌드된다. 전체 회귀는 시작 시점을 사용자에게 묻는다. 선행: DN-NSMAP-4, CP-NSMAP-6, EL-NSMAP-4.
 
 <a id="main-menu-additions"></a>**메인 메뉴 추가 요구(2026-12-30 사용자 요청) — 완료(2.510).** [공통 계약](docs/main-menu-additions-contract-20261230.md)과 [cpppj 항목](LEFT_JOBS.md#main-menu-additions)을 따른다. `homepage.js`는 webpj·elecpj 전용이라 dotnetpj에는 할 일이 없다. 옮기기 전에 [1593 기록](docs/cpp-canon-1593-20261230.md)의 "다른 판본이 알아야 할 것"을 본다.

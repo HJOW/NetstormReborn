@@ -6,7 +6,7 @@
 
 | 구분 | 할 일 | 자세히 |
 | --- | --- | --- |
-| **다음 작업(2026-12-31 등록)** | **elecpj의 [22차 커스텀 맵 새 포맷 `nsmap`](#nsmap)(EL-NSMAP-1~5).** cpppj·dotnetpj 단위가 먼저다. webpj는 제외다. 2026-12-31 요청인 웹 앱(PWA) 설정은 [E3081](docs/webpj-pwa-3081-20261231.md)에서 끝났고(Firefox 확인은 E3082, `homepage.js`가 빠져 실패하던 `smoke.spec.js` 수정은 E3083) 실제 기기 확인(UV-8)만 남았다. 웹 배포 ZIP은 사용자 결정으로 아직 만들지 않았다. [WB-KYIS-16·EL-KYIS-05 21차 추가 조정](#keep-your-island)은 E3080에서 끝났다. 붉은 다리는 사용자가 그대로 두기로 정했다([CM-KYIS-17](LEFT_JOBS.md#keep-your-island-balance-3)). 그 앞에 등록된 webpj의 두 작업은 끝났다: `homepage.js` 2차 메뉴([E3073](docs/webpj-elecpj-homepage-submenu-3073-20261230.md)), 메인 메뉴·도움말의 웹 접근성([E3074](docs/webpj-menu-accessibility-3074-20261230.md)) — [0.26](#web-menu-a11y). 앞서 등록한 2026-12-30의 메인 메뉴 추가 요구(팁 삭제·"지식"·`homepage.js`)는 E3071·E3072에서 마쳤다. 남은 것은 사용자·장치 확인이다 | [0.25](#main-menu-additions)·[사용자 개입](#user-needed) |
+| **다음 작업(2026-12-31 등록)** | **elecpj의 [22차 커스텀 맵 새 포맷 `nsmap`](#nsmap)(EL-NSMAP-1~5).** cpppj 구현이 끝나 2026-12-31 사용자 요청으로 dotnetpj보다 먼저 한다. webpj는 제외다. 2026-12-31 요청인 웹 앱(PWA) 설정은 [E3081](docs/webpj-pwa-3081-20261231.md)에서 끝났고(Firefox 확인은 E3082, `homepage.js`가 빠져 실패하던 `smoke.spec.js` 수정은 E3083) 실제 기기 확인(UV-8)만 남았다. 웹 배포 ZIP은 사용자 결정으로 아직 만들지 않았다. [WB-KYIS-16·EL-KYIS-05 21차 추가 조정](#keep-your-island)은 E3080에서 끝났다. 붉은 다리는 사용자가 그대로 두기로 정했다([CM-KYIS-17](LEFT_JOBS.md#keep-your-island-balance-3)). 그 앞에 등록된 webpj의 두 작업은 끝났다: `homepage.js` 2차 메뉴([E3073](docs/webpj-elecpj-homepage-submenu-3073-20261230.md)), 메인 메뉴·도움말의 웹 접근성([E3074](docs/webpj-menu-accessibility-3074-20261230.md)) — [0.26](#web-menu-a11y). 앞서 등록한 2026-12-30의 메인 메뉴 추가 요구(팁 삭제·"지식"·`homepage.js`)는 E3071·E3072에서 마쳤다. 남은 것은 사용자·장치 확인이다 | [0.25](#main-menu-additions)·[사용자 개입](#user-needed) |
 | 지금 이 PC에서 할 수 있는 일 | **위 작업(앞 판본의 구현 뒤 가능) 말고 자동으로 할 수 있는 새 작업은 없다.** 21차 새 캠페인 [WB-KYIS·EL-KYIS](#keep-your-island)의 첫 구현은 E3058에서 마쳤다. [EL-SUB](#el-sub)는 E3047에서 완료했다. 실제 창 종료 지연은 재발할 때 원인을 판별한다(EL-5-01). Linux x64는 [E3041](docs/elecpj-linux-3041-20261228.md)에서 끝나 사람 확인만 남았다. 정기 회귀는 0.1절을 따른다 | [진행 순서](#next) |
 | 사용자가 할 일 | 21차 캠페인 체감과 완주([WB-KYIS-07](#keep-your-island)), 웹 직접 플레이(UV-1), Electron 편집·LAN·미션 확인(UV-2), 문장 검수(UV-3), 최종 엔딩(UV-6), 어려움 이상 개선 AI 상대(WB-AI20-02·EL-AI20-02) | [사용자 개입](#user-needed) |
 | 장치가 필요한 일 | 물리 모니터·소리·터치(UV-4), PC 두 대·다른 네트워크·다른 GPU·ARM64·macOS·Linux 실행(UV-5) | [0.13](#verification-bundles) |
@@ -452,12 +452,12 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
 
 ### 0.28 22차 커스텀 맵 새 포맷 `nsmap`(elecpj, 2026-12-31 AGENTS 변경과 사용자 결정) — 미착수, webpj 제외
 
-[공통 계약](docs/nsmap-contract-20261231.md)과 [cpppj 항목](LEFT_JOBS.md#nsmap)을 따른다. 지도와 여섯 언어의 시나리오를 `이름.nsmap` 하나에 담고, 모든 메시지와 번역을 편집하는 화면을 더한다. webpj는 커스텀 맵이 범위 밖이라 할 일이 없다. AGENTS.md의 elecpj 문장은 22차를 "webpj에 있는 기능"과 함께 적었지만 webpj 요구 목록에는 22차가 없어, elecpj만 cpppj 방식으로 하는 것으로 해석했다.
+[공통 계약](docs/nsmap-contract-20261231.md)과 [cpppj 항목](LEFT_JOBS.md#nsmap)을 따른다. 지도와 여섯 언어의 시나리오를 `이름.nsmap` 하나에 담고, 모든 메시지와 번역을 편집하는 화면을 더한다. cpppj 구현은 [1602](docs/cpp-canon-1602-20261231.md)·[1603](docs/cpp-canon-1603-20261231.md)에서 끝났다. 옮기기 전에 1603의 "다른 판본이 알아야 할 것"을 읽고, 시험은 [공통 표본](shared/nsmap/README.md)을 쓴다. webpj는 커스텀 맵이 범위 밖이라 할 일이 없다. AGENTS.md(`c361c1f08`)도 22차를 elecpj 목표로 적고 webpj 목록에는 넣지 않았다.
 
 - [ ] **EL-NSMAP-1 읽기·쓰기·문구 바꾸기와 기존 맵 변환.** 전용 코드는 `elecpj/src/editor`에 둔다. 완료 기준: 공통 표본과 원본 433개의 결과가 cpppj와 같다. 선행: CM-NSMAP-1, CP-NSMAP-2.
 - [ ] **EL-NSMAP-2 파일 장치·목록·저장·Test Battle과 사용자 제작 캠페인.** 파일은 메인 프로세스(`elecpj/main`의 편집 작업 공간)가 읽고 쓴다. 완료 기준: 계약 4절의 동작이 cpppj와 같고, 렌더러에 Node.js API가 드러나지 않으며, 공식 캠페인·스커미시·Twisted Tide·LAN이 전과 같다. 선행: EL-NSMAP-1, CP-NSMAP-4.
 - [ ] **EL-NSMAP-3 메시지·번역 편집 화면.** 언어 선택, 메시지 목록, 문구 편집, 메시지·버튼 추가와 삭제. 완료 기준: 여섯 언어에서 화면과 저장 결과가 cpppj와 같다. 선행: EL-NSMAP-2, CP-NSMAP-6.
-- [ ] **EL-NSMAP-4 실제 창과 교차 확인.** 완료 기준: 계약 7절의 5·6번을 확인하고 cpppj·dotnetpj가 저장한 맵을 열어 다시 저장해도 내용이 같다. 공유 소스를 고쳤으면 webpj와 elecpj 검사를 모두 통과하고, webpj 배포물에 `nsmap` 코드가 없다. 선행: EL-NSMAP-3, DN-NSMAP-3.
+- [ ] **EL-NSMAP-4 실제 창과 교차 확인.** 완료 기준: 계약 7절의 5·6번을 확인하고 cpppj가 저장한 맵을 열어 다시 저장해도 내용이 같다. dotnetpj와의 교차 확인은 DN-NSMAP-4에서 한다. 공유 소스를 고쳤으면 webpj와 elecpj 검사를 모두 통과하고, webpj 배포물에 `nsmap` 코드가 없다. 선행: EL-NSMAP-3.
 - [ ] **EL-NSMAP-5 배포본과 문서.** 세 판본의 구현이 끝난 뒤 함께 만든다. 완료 기준: 압축을 푼 Windows x64와 WSL의 Linux x64 배포본에서 만들기·저장·Test Battle을 확인하고 소스 배포판도 빌드된다. ARM64와 macOS는 장치가 있을 때 확인한다. 선행: EL-NSMAP-4, DN-NSMAP-4.
 
 ## 1. 범위와 유지되는 결정
