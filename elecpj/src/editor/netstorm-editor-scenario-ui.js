@@ -1,5 +1,6 @@
 // cpppj UberScenario의 실제 페이지/문자 모달·입력 사건·현재 맵 수명을 같은 Editor HUD에 연결한다.
-import { EditorScenarioController, EditorScenarioCommand, isEditorScenarioCommand } from './editor-scenario-controller.js';
+import { EditorScenarioController, EditorScenarioCommand, isEditorScenarioCommand, SCENARIO_STAY } from './editor-scenario-controller.js';
+import { scenarioPhrase } from './editor-scenario-text.js';
 import { resolveEditorScenarioField } from './editor-scenario-files.js';
 import { ClientFortNameDialog } from './client-fort-name-dialog.js';
 import { makeNetstormScenarioMenuParts } from './netstorm-scenario-menu-parts.js';
@@ -10,8 +11,8 @@ import { originalLanguageNumber } from '../../../webpj/www/platform/language-cho
 
 // 같은 World 하나의 Scenario 보류 문서·페이지/입력 토큰을 소유한다. 생성은 파일/모달을 열지 않는다.
 export class NetstormEditorScenarioUi {
-    // 현재 앱·보호 파일·동일 편집 World와 실제 checkpoint 검증 콜백이다.
-    #app; #files; #world; #editable;
+    // 현재 앱·맵 저장소·동일 편집 World와 실제 checkpoint 검증 콜백, 지도까지 함께 저장하는 상위 동작이다.
+    #app; #maps; #world; #editable; #save;
     // 지연 작성기와 현재 보류 controller·페이지/토큰·입력창이다.
     #parts = null; #controller = null; #page = 0; #token = 0; #dialog = null; #running = false; #disposed = false; #rows = [];
     // 실제 DOM 문자 입력을 이 모달이 활성화했는지 구별한다. 창 없는 Client 검사에는 DOM을 요구하지 않는다.
@@ -19,7 +20,7 @@ export class NetstormEditorScenarioUi {
     // Scenario 입력 동안만 원문 브라우저 문자 분배를 빌리고 이전 일반 입력 방식을 복원한다.
     #nativeInputPrevious = null;
     // 첫 Scenario 명령까지 실제 문서/글자 장치를 빌리지 않는다.
-    constructor(app, files, editable) { this.#app = app; this.#files = files; this.#world = app._campaignWorld; this.#editable = editable; }
+    constructor(app, maps, editable, save) { this.#app = app; this.#maps = maps; this.#world = app._campaignWorld; this.#editable = editable; this.#save = save; }
     // 현재 설치된 같은 World와 checkpoint만 빌리며 늦은 콜백의 다른 맵 적용을 차단한다.
     #live() {
         const app = this.#app;
@@ -46,13 +47,13 @@ export class NetstormEditorScenarioUi {
         const app = this.#live(), current = app._clientFort.current(), session = this.#world.session();
         if (!this.#controller || this.#controller.map() !== current) {
             const defaults = session.missionAiSettings();
-            this.#controller = new EditorScenarioController(this.#files, current, { localOwner: app._clientGameplay.player.battleOwner, startingSp: defaults.startingSp, stuffRefreshRate: defaults.stuffRefreshRate,
-                knownTechnology: (name) => app._gameAssets.typeTable.find(name) >= 0, resolve: (document, key) => resolveEditorScenarioField(app._gameData, document, key) });
+            this.#controller = new EditorScenarioController(this.#maps.store, { localOwner: app._clientGameplay.player.battleOwner, startingSp: defaults.startingSp, stuffRefreshRate: defaults.stuffRefreshRate,
+                knownTechnology: (name) => app._gameAssets.typeTable.find(name) >= 0, resolve: (document, key) => resolveEditorScenarioField(app._gameData, document, key) }, this.#maps.language());
         }
         this.close(false); this.#page = page;
         const rows = this.#controller.page(page, (owner) => session.findPriestParticipation(owner) !== 0), { menu } = this.#writer(), root = app._clientGump;
         this.#rows = rows; // 실제 작성 행의 표시 문자열만 같은 메뉴 토큰의 진단 좌표에 대응시킨다.
-        menu.beginFancy(); menu.title('Scenario / 시나리오: ' + current);
+        menu.beginFancy(); menu.title(scenarioPhrase('Scenario', this.#maps.language()) + ': ' + current);
         for (const row of rows) menu.entry(row.label, row.command, row.parameter, true, row.enabled, false); // 실제40행 메뉴 상한 안에서 같은 순서로 작성한다.
         const token = menu.takeCurrent(), node = root.node(token); if (!node) throw new Error('Scenario 실제 메뉴 노드 없음');
         this.#token = token; root.attach(token, Math.fround((app._layout.logicalWidth - node.baseWidth) * 0.5), Math.fround((app._layout.logicalHeight - node.baseHeight) * 0.5), root.createState().entries[0], 0);
@@ -69,7 +70,7 @@ export class NetstormEditorScenarioUi {
             accept: (bytes) => {
                 try {
                     this.#live(); if (!this.#controller || this.#controller.map() !== map || app._clientFort.current() !== map) throw new Error('맵 전환 뒤의 Scenario 입력은 적용할 수 없습니다');
-                    this.#controller.apply(field, displayTextCodec.decode(Uint8Array.from(bytes, (letter) => letter.charCodeAt(0)))); app._clientInputQueue.pushCommand(EditorScenarioCommand.Page, 0, this.#page); return true;
+                    const next = this.#controller.apply(field, displayTextCodec.decode(Uint8Array.from(bytes, (letter) => letter.charCodeAt(0)))); app._clientInputQueue.pushCommand(EditorScenarioCommand.Page, 0, next === SCENARIO_STAY ? this.#page : next); return true; // 새 메시지를 만든 입력은 그 메시지 화면으로 이어진다.
                 } catch (error) { this.#warning(error); return false; }
             },
             cancel: () => app._clientInputQueue.pushCommand(EditorScenarioCommand.Page, 0, this.#page),
@@ -84,12 +85,15 @@ export class NetstormEditorScenarioUi {
         } catch (error) { this.close(false); dialog.close(); throw error; }
         changed(); return this.#token;
     }
-    // Test Battle의 snapshot 뒤 새 Guide를 만들기 전에 같은 맵의 보류 변경만 암묵 저장한다. 삭제/동시 변경 오류는 호출자에게 남긴다.
-    prepareTest() {
-        const app = this.#live();
-        if (this.#controller?.map() === app._clientFort.current() && this.#controller.dirty()) this.#controller.save(false);
-    }
-    // 원문과 겹치지 않는 여섯 명령과 활성 Scenario의 ESC만 모달보다 먼저 처리한다.
+    // 고치는 중인 맵의 이름이다. 화면을 연 적이 없거나 버렸으면 null이다.
+    map() { return this.#controller?.map() ?? null; }
+    // 고치는 중인 문서다. 다른 이름으로 저장할 때 함께 담는다.
+    document() { return this.#controller?.document ?? null; }
+    // 저장하지 않은 시나리오 변경이 있는지다.
+    dirty() { return this.#controller?.dirty() ?? false; }
+    // 보류한 시나리오를 저장소의 지금 지도와 함께 저장한다. 충돌·손상 오류는 호출자에게 남긴다.
+    save() { this.#live(); this.#controller.save(); }
+    // 원문과 겹치지 않는 확장 명령과 활성 Scenario의 ESC만 모달보다 먼저 처리한다.
     event(event) {
         const code = (event.code & 0x03ffffff) >>> 0, release = Boolean(event.code & InputCode.release);
         if (this.#controller && code === 27) { if (!release) this.close(true); this.#app._displayDirty = true; return true; }
@@ -100,8 +104,9 @@ export class NetstormEditorScenarioUi {
             if (code === EditorScenarioCommand.Open) this.openPage(0);
             else if (code === EditorScenarioCommand.Page) this.openPage(event.y >>> 0);
             else if (code === EditorScenarioCommand.Edit) this.openField(event.y >>> 0);
-            else if (code === EditorScenarioCommand.Save) { if (!this.#controller) throw new Error('저장할 Scenario 문서 없음'); this.#live(); this.#controller.save(true); this.close(true); }
+            else if (code === EditorScenarioCommand.Save) { if (!this.#controller) throw new Error('저장할 Scenario 문서 없음'); this.#live(); this.#save(); this.close(true); this.#maps.flush(); }
             else if (code === EditorScenarioCommand.Discard) this.close(true);
+            else if (code === EditorScenarioCommand.Action) { if (!this.#controller) throw new Error('동작을 실행할 Scenario 문서 없음'); this.#live(); this.openPage(this.#controller.act(event.y >>> 0)); }
             else if (code === EditorScenarioCommand.Inherit) { if (!this.#controller) throw new Error('상속할 Scenario 문서 없음'); this.#live(); this.#controller.inherit(event.y >>> 0); this.openPage(this.#page); }
         } catch (error) { this.#warning(error); }
         app._displayDirty = true; return true;
@@ -122,12 +127,14 @@ export class NetstormEditorScenarioUi {
     }
     // 현재 실제 모달 토큰만 진단/브라우저 입력 경계에 제공한다.
     current() { const node = this.#token ? this.#app._clientGump.node(this.#token) : null; return node && !(node.flags & 0x10000) ? this.#token : 0; }
+    // 지금 메뉴의 행 글자다. 실제 창 검사가 화면에 보이는 글자로 행을 고를 때만 쓴다. (2026-12-31 EL-NSMAP-4)
+    labels() { return this.current() && !this.#dialog ? this.#rows.map((row) => row.label) : []; }
     // 같은 메뉴의 현재 행/버튼 좌표만 실제 UI 검사에 제공한다.
     controlPoint(label) {
         const root = this.#app._clientGump, token = this.current(); if (!token) return null;
         const node = root.node(token);
         if (this.#dialog) { if (!['OK', 'Cancel'].includes(label)) return null; const bounds = root.collection().bounds(label === 'OK' ? node.ok : node.cancel); return { x: (bounds.left + bounds.right) >> 1, y: (bounds.top + bounds.bottom) >> 1 }; }
-        const index = this.#rows.findIndex((row) => row.label === label || row.label.startsWith(label + ' = '));
+        let index = this.#rows.findIndex((row) => row.label === label || row.label.startsWith(label + ' = ')); if (index < 0) index = this.#rows.findIndex((row) => row.label.startsWith(label)); // 뒤에 값이 붙는 행은 앞부분만으로도 찾는다.
         if (index < 0 || index >= node.itemCount || !this.#rows[index].enabled) return null;
         const point = root.collection().position(token); return { x: Math.trunc(point.x + node.baseWidth * 0.5), y: Math.trunc(point.y + node.offsets[index] + node.heights[index] * 0.5) };
     }

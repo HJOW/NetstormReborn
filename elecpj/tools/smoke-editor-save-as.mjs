@@ -72,7 +72,7 @@ try {
     await page.keyboard.type('LiveSavedCopy', { delay: 40 }); await page.keyboard.press('Enter');
     await observe('LiveSavedCopy');
     report.sameWorldOnSave = await page.evaluate((world) => window.netstorm._campaignWorld === world, originalWorld); assert.equal(report.sameWorldOnSave, true);
-    assert.equal(await page.evaluate(() => window.netstormHost.editorFiles.exists('d/LiveSavedCopy.fort')), true);
+    assert.equal(await page.evaluate(() => window.netstormHost.editorFiles.exists('d/LiveSavedCopy.nsmap')), true);
     await page.screenshot({ path: path.join(output, 'SaveAsBeforeReload.png') });
     await page.evaluate(() => window.netstorm._runScriptCommand({ name: 'ReadFort', argument: 'LiveSavedCopy' })); await observe('LiveSavedCopy');
     report.newWorldOnReload = await page.evaluate((world) => window.netstorm._campaignWorld !== world, originalWorld); assert.equal(report.newWorldOnReload, true); await originalWorld.dispose();

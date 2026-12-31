@@ -123,6 +123,7 @@ Linux에서 게임이 시작하지 않으면 압축 해제 폴더의 `./run-nets
 ## 실행 경로와 저장
 
 - 편집용 기존 loose 맵/시나리오는 배포판 `resources/editor-maps/d`(개발은 `assets/original-maps/d`)에서 읽고 사용자 `CustomMaps/d`에 최초 이관한다. 일반 미션 자료 `resources/data`와 분리돼 있다. 목록 IPC·이관 장부/삭제 표식과 종료 때 lease 반납을 확인했고, 메뉴 연결(E1530)과 최초 이관 로딩창·진행률(E1606)도 마쳤다. [목록 IPC 검증](../docs/elecpj-editor-catalog-ipc-20261201.md)
+- 편집한 맵은 사용자 `CustomMaps/d`에 `이름.nsmap` 하나로 저장한다(지도와 여섯 언어의 시나리오). 형식은 [공통 계약](../docs/nsmap-contract-20261231.md)을 따르고 cpppj와 같은 파일을 쓴다.
 
 - 원본 ICO를 favicon과 Windows 창16/32픽셀 아이콘으로 사용한다. 실제 배포 창의 두 아이콘은 원본과 차이0픽셀이며 다른 플랫폼의 창은 원본32픽셀 PNG를 사용한다. Linux X11 실제 창도 원본과 차이0픽셀이고, Wayland 제목 표시줄의 표시를 확인했다(E2351). [검증](../docs/elecpj-icons-20261201.md)
 

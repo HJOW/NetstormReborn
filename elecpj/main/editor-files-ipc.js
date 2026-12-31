@@ -4,10 +4,10 @@
 const path = require('node:path');
 // 편집기가 한 번에 다루는 파일 크기의 상한이다.
 const { MAX_EDITOR_FILE_BYTES } = require('./editor-files.js');
-// 맵/시나리오와 원문 BattleFortSpec의 Template9 원격 Fort 데이터 확장자만 허용한다. 경로/보호 루트 검사는 같은 workspace가 수행한다.
-const EXTENSIONS = new Set(['.fort', '.english', '.korean', '.japanese', '.german', '.french', '.spanish', '.player0', '.player1', '.player2', '.player3', '.player4', '.player5', '.player6', '.player7', '.player8']);
+// 맵(22차 nsmap 포함)/시나리오와 원문 BattleFortSpec의 Template9 원격 Fort 데이터 확장자만 허용한다. 경로/보호 루트 검사는 같은 workspace가 수행한다.
+const EXTENSIONS = new Set(['.fort', '.nsmap', '.english', '.korean', '.japanese', '.german', '.french', '.spanish', '.player0', '.player1', '.player2', '.player3', '.player4', '.player5', '.player6', '.player7', '.player8']);
 // 연산마다 정확한 인수만 받으며 경로 없는 root 조회도 별도로 둔다.
-const FIELDS = Object.freeze({ root: ['op'], resolve: ['op', 'path'], prepare: ['op', 'path'], read: ['op', 'path'], tryRead: ['op', 'path'], catalogRead: ['op', 'path'], exists: ['op', 'path'], existsReadable: ['op', 'path'], readOnly: ['op', 'path'], ensureDirectory: ['op', 'path'], permissions: ['op', 'path', 'mode'], writeTemplate: ['op', 'path', 'bytes'], writeAtomic: ['op', 'path', 'bytes'], prepareBytes: ['op', 'path', 'bytes'], remove: ['op', 'path'], deleted: ['op', 'path'] });
+const FIELDS = Object.freeze({ root: ['op'], resolve: ['op', 'path'], prepare: ['op', 'path'], read: ['op', 'path'], tryRead: ['op', 'path'], catalogRead: ['op', 'path'], peek: ['op', 'path'], exists: ['op', 'path'], existsReadable: ['op', 'path'], readOnly: ['op', 'path'], ensureDirectory: ['op', 'path'], permissions: ['op', 'path', 'mode'], writeTemplate: ['op', 'path', 'bytes'], writeAtomic: ['op', 'path', 'bytes'], prepareBytes: ['op', 'path', 'bytes'], remove: ['op', 'path'], deleted: ['op', 'path'] });
 // owner 생성/파일 접근보다 먼저 형태·확장자·원문 권한/크기를 확인한다. 보호/실제 경로 검사는 기존 workspace가 수행한다.
 function normalizeEditorFileRequest(input) {
     if (!input || ![Object.prototype, null].includes(Object.getPrototypeOf(input)) || typeof input.op !== 'string' || !Object.hasOwn(FIELDS, input.op)) throw new TypeError('허용하지 않은 편집 파일 연산입니다.');

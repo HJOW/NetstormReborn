@@ -60,7 +60,8 @@ class EditorCatalogWorkspace {
     #key(configured, pattern = false) {
         if (typeof configured !== 'string' || !configured || configured.includes('\0')) throw new TypeError('편집 이관 경로가 올바르지 않습니다.');
         // 원본 FileSpec의 단일 선행 역슬래시는 게임 root다. 드라이브/UNC·POSIX 실제 절대 경로와 구별한다.
-        const gameRelative = configured.startsWith('\\') && !configured.startsWith('\\\\'), selected = gameRelative ? fold(configured).replace(/^\/+/u, '') : configured;
+        const gameRelative = configured.startsWith('\\') && !configured.startsWith('\\\\'), selected = gameRelative ? configured.replaceAll('\\', '/').replace(/^\/+/u, '') : configured; // 새 파일에 사용자가 쓴 대소문자가 남게 접지 않는다. 같은 이름의 비교는 장부와 #physical이 맡는다. (2026-12-31 EL-NSMAP-2)
+       
         const input = selected.replaceAll('\\', path.sep).replaceAll('/', path.sep); let relative = input;
         if (path.isAbsolute(input)) {
             if (inside(this.#files.root, input)) relative = path.relative(this.#files.root, input);
@@ -210,6 +211,12 @@ class EditorCatalogWorkspace {
         const key = this.#key(configured); this.#import(key); const bytes = this.#files.read(this.#physical(this.#files, key));
         if (this.#entries.has(fold(key)) || bytes !== null) return bytes;
         return this.#archive?.(key) ?? null;
+    }
+    // read와 달리 게임 폴더의 파일을 사용자 폴더로 옮기지 않고 사용자 폴더, 게임 폴더, 아카이브 순서로 읽기만 한다. 사용자가 지운 이름은 되살리지 않는다.
+    // 사용: 열기만 한 맵이 파일을 만들지 않게 할 때 쓴다. cpppj EditorCatalogWorkspace::Peek와 같다. (2026-12-31 EL-NSMAP-2)
+    peek(configured) {
+        const key = this.#key(configured); this.#load(); const bytes = this.#files.read(this.#physical(this.#files, key)); if (bytes !== null) return bytes;
+        if (this.#entries.get(fold(key)) === COMPLETED) return null; return this.#source.read(this.#physical(this.#source, key)) ?? this.#archive?.(key) ?? null;
     }
     // 경로 해석은 이관/장부 생성을 하지 않으며 원본 source 절대 경로도 사용자 작업 위치로 대응한다.
     resolve(configured) { const key = this.#key(configured); return this.#files.resolvePath(this.#physical(this.#files, key)); }

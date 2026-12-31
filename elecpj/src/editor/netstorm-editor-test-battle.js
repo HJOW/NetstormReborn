@@ -2,8 +2,8 @@
 import { runTutorialMissionStage } from '../../../webpj/www/core/mission-lifecycle.js';
 import { runNetstormFortMissionStarting } from './netstorm-fort-mission.js';
 
-// 기존 미션의 실제 종료/반납과 새 공장 뒤 mode64 쓰기를 원문 호출 위치에 제공한다.
-export function makeNetstormEditorTestGuide(app, scenario) {
+// 기존 미션의 실제 종료/반납과 새 공장 뒤 mode64 쓰기를 원문 호출 위치에 제공한다. makeSource()는 방금 저장한 맵의 지도와 대본을 읽는 함수를 새로 준다.
+export function makeNetstormEditorTestGuide(app, makeSource) {
     const guide = app._clientGuide;
     if (!guide) throw new Error('편집 Test Battle의 같은 Client Guide 미연결');
     return {
@@ -12,7 +12,7 @@ export function makeNetstormEditorTestGuide(app, scenario) {
         release: () => guide.close(),
         create: (name) => {
             // 사용자 작업본의 Script·별칭 Fort·재시작은 같은 보호 파일 namespace를 계속 사용한다.
-            const source = (path) => scenario.readForMission(name, path);
+            const source = makeSource();
             guide.begin(name, 0, 0, source); app._markSkirmishRun(name);
             app._lastCampaignMission = { name, demo: 0, mode: 1, source }; app._displayDirty = true;
         },

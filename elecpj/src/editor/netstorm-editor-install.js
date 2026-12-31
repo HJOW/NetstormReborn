@@ -67,7 +67,7 @@ export function makeNetstormEditorCheckpoint(app, owner, installState, files, co
     const { paths, spec } = makeEditorFortPaths(app, files, editor); // 같은 FileSpec/보호 작업본 장치를 만들고 editor에 게시한다.
     const names = new SessionEditorFortNames(owner, app._clientFort, data, checkpoint, files.work, { refreshTitle: () => app._refreshFortWindowTitle(), assertion: (line) => diagnostic('name', line) });
     const catalog = new SoloMapCatalog({ pathSpec: (key, name) => data.pathSpec(key, name), fileSpecKey: () => spec.current(), typeCount: () => owner.core.types.length, allocationBytes: currentAllocationBytes,
-        readFile: (name) => { const bytes = files.work.tryRead(name); return bytes ?? (files.deleted(name) ? null : files.source.tryRead(name)); } });
+        readFile: (name) => { if (files.readMap && app._clientGameplay.world.editor) return files.readMap(name); const bytes = files.work.tryRead(name); return bytes ?? (files.deleted(name) ? null : files.source.tryRead(name)); } });
     const fileNames = editor ? (editor.fileNames ??= new RawFileName()) : new RawFileName(); // 고정 사용자 파일 reader도 같은 Client 고리를 재사용한다.
     const reader = controls.savedState ? makeClientSavedStateReader({ local: app._clientLocal, coreData: app._clientCoreData, players: app._clientPlayers, fort: app._clientFort, gameplay: app._clientGameplay, fileNames, device: controls.savedState }) : null;
     const effects = {
@@ -75,7 +75,8 @@ export function makeNetstormEditorCheckpoint(app, owner, installState, files, co
             if (typeof controls.requestMission !== 'function') throw new Error('앱 편집 checkpoint의 실제 Guide 미션 요청 미연결');
             controls.requestMission(session);
         }, outside: (branch) => { throw new Error('앱 편집 checkpoint의 파일 외 설치 분기:' + branch); } },
-        file: { path: () => paths.prepareCurrent(), exists: (name) => paths.exists(name), title: () => app._refreshFortWindowTitle(), assertion: (line) => diagnostic('template', line), outside: (branch) => { throw new Error('앱 편집 파일 외 설치 분기:' + branch); } },
+        file: { path: () => { const path = paths.prepareCurrent(); controls.openMap?.(); return path; }, // 실제 파일을 준비한 뒤 편집할 nsmap을 연다. (2026-12-31 EL-NSMAP-2)
+             exists: (name) => paths.exists(name), title: () => app._refreshFortWindowTitle(), assertion: (line) => diagnostic('template', line), outside: (branch) => { throw new Error('앱 편집 파일 외 설치 분기:' + branch); } },
         load: paths.bindLoad({ wrongName: () => diagnostic('load', '파일명 불일치'), tooManyTypes: () => diagnostic('load', 'TYPE 개수'), rejectFile: (name) => files.work.remove(decodeEditorManagerName(name)) }),
         invalid: { log: diagnostic, isDefaultName: () => names.isDefaultName(), erase: (name) => files.work.remove(name) },
         startup: { ...controls.startup, configInt: (key) => data.readInt(key, 0).value, wallSeconds: () => app._gameClock.wallSeconds(), readSavedState: makeRecoveryReadSavedState({ app, readLegacy: () => {

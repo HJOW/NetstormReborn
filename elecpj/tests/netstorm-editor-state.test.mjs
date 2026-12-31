@@ -77,9 +77,9 @@ test('제품 Test Battle 복귀는 현재 Fort를 재읽고 Guide 반납·next1 
         }
         assert.equal(session.localConnectionReady(), true); assert.equal(session.loaded, true); assert.equal(app._clientLocal.state().phase[0], 14);
         app._prepareCampaignMissionStart(); app._prepareCampaignUserInput(); app._prepareCampaignCursor(); app._prepareCampaignTutorial(); battle.completeLocalConnection(); app._prepareCampaignProduction(); app._prepareCampaignProductionUi();
-        const english = s.files.source.tryRead('d/TEST01.english'), action = extensions['input.command'](app, { code: EDITOR_TEST_BATTLE, x: 0, y: 1 }); assert.equal(typeof action, 'function'); action();
+        const stored = s.files.peek('d/TEST01.nsmap'), action = extensions['input.command'](app, { code: EDITOR_TEST_BATTLE, x: 0, y: 1 }); assert.equal(typeof action, 'function'); action();
         assert.equal(app._clientGuide.current(), null); assert.equal(app._clientFort.pending(), 'TEST01'); assert.equal(app._clientLocal.state().next[0], 1); assert.equal(app._campaignWorld, battle);
-        assert.equal(extensions['state.poll'](app), true); assert.notEqual(app._campaignWorld, battle); assert.equal(app._campaignWorld.session().loaded, true); assert.equal(app._clientGameplay.world.editor, 1); assert.equal(app._clientFort.current(), 'TEST01'); assert.equal(extensions['state.poll'](app), true); assert.equal(app._clientLocal.state().phase[0], 4); assert.deepEqual(s.files.source.tryRead('d/TEST01.english'), english);
+        assert.equal(extensions['state.poll'](app), true); assert.notEqual(app._campaignWorld, battle); assert.equal(app._campaignWorld.session().loaded, true); assert.equal(app._clientGameplay.world.editor, 1); assert.equal(app._clientFort.current(), 'TEST01'); assert.equal(extensions['state.poll'](app), true); assert.equal(app._clientLocal.state().phase[0], 4); assert.ok(stored); assert.deepEqual(s.files.peek('d/TEST01.nsmap'), stored); // Test Battle을 시작할 때 저장한 파일이 돌아온 뒤에도 그대로다.
     } finally {
         app._clientGuide.close();
         if (app._campaignWorld && !app._campaignUserInput) { app._campaignWorld.dispose(); app._campaignWorld = null; } // 연결 준비 중 실패도 미설치 입력 장치로 원래 오류를 덮지 않고 실제 Session을 반납한다.
@@ -359,7 +359,7 @@ test('실제 앱의 기존/신규 편집 요청은 다음 Poll1에서 전체 설
             try { assert.equal(s.state.poll(), true); assert.equal(blocks.phase[0], 4); assert.equal(blocks.next[0], 0); assert.equal(s.state.poll(), false); }
             finally { s.app._mods = mods; }
             assert.equal(s.app._clientGuide.current(), null); s.app._runCampaignInputFrame();
-            assert.ok(s.files.work.exists('d/' + name + '.fort')); assert.ok(s.files.source.tryRead('d/' + name + '.english'));
+            assert.equal(s.files.peek('d/' + name + '.nsmap') !== null, name === 'StateFresh'); assert.equal(s.files.peek('d/' + name + '.fort') !== null, name === 'TEST01'); // 새 맵은 nsmap 하나만 생기고 기존 맵은 열기만 해서는 새 파일이 생기지 않는다.
         } finally { s.state.dispose(); }
         assert.equal(s.buttons.length, 0); assert.equal(s.app._campaignWorld, null); assert.equal(s.app._surfaceStorage.borrowed, false); assert.throws(() => s.state.request('Late'), /반납한/);
     }
@@ -380,7 +380,7 @@ test('실제 늦은 사용자 파일 실패는 State1을 확정하지 않고 부
     try {
         s.state.request('StatePartial'); assert.throws(() => s.state.poll(), /실제 사용자 파일 경로 실패/);
         assert.equal(s.app._clientLocal.state().current[0], 1); assert.equal(s.app._clientLocal.state().phase[0], 3); assert.equal(s.app._campaignWorld.session().loaded, false); assert.ok(s.app._surfaceStorage.borrowed);
-        assert.ok(fs.existsSync(s.files.resolve('d/StatePartial.fort')));
+        assert.equal(fs.existsSync(s.files.resolve('d/StatePartial.fort')), false); assert.equal(fs.existsSync(s.files.resolve('d/StatePartial.nsmap')), false); // 다 열리지 않은 새 맵은 파일을 남기지 않는다.
     } finally { s.state.dispose(); }
     assert.equal(s.app._campaignWorld, null); assert.equal(s.buttons.length, 0);
 });
@@ -425,12 +425,12 @@ test('실제 편집 Yes는 snapshot이 끝난 뒤에만 복귀하며 부재 저�
     try {
         s.state.request('YesMenu'); s.state.poll(); s.state.poll(); app._runCampaignInputFrame();
         app._gameData.set('readOnlyForts', 0); // 원문 저장 정책을 명시한다. SaveGoMain은 Save as와 달리 이 설정을 강제로 바꾸지 않는다.
-        const header = s.state.fortNameHeader(), before = s.files.work.read('d/YesMenu.fort');
+        const header = s.state.fortNameHeader(), before = s.files.work.read('d/YesMenu.nsmap'); assert.ok(before);
         assert.equal(new DataView(header.buffer, header.byteOffset, 20).getUint32(8, true), 0); // isMine이면 원문 Notify가 파일 저장 전 자연 반환하므로 실제 Editor 헤더를 보존한다.
         app._clientRandom.game.next(1010); // Money 저장은 SP가 아닌 같은 게임 난수의 현재 상태를 읽는다.
         s.state.saveGoMain({ code: SAVE_GO_MAIN, x: 0, y: 1 }); assert.equal(blocks.next[0], 3);
         app._gameData.set('startupStateCheck', 1); assert.equal(s.state.poll(), true); assert.equal(app._campaignWorld, null); assert.equal(blocks.next[0], 4);
-        assert.notDeepEqual(s.files.work.read('d/YesMenu.fort'), before); assert.equal(s.savedState.exists(), 0); assert.equal(s.state.poll(), true);
+        assert.notDeepEqual(s.files.work.read('d/YesMenu.nsmap'), before); assert.equal(s.savedState.exists(), 0); assert.equal(s.state.poll(), true);
     } finally { s.state.dispose(); }
 });
 
@@ -438,9 +438,9 @@ test('실제 Yes 파일 쓰기 실패는 다음3을 예약하지 않고 같은 �
     const s = scene(t), { app } = s, blocks = app._clientLocal.state();
     try {
         s.state.request('FailedYes'); s.state.poll(); s.state.poll(); app._runCampaignInputFrame(); app._gameData.set('readOnlyForts', 0);
-        const world = app._campaignWorld, target = s.files.resolve('d/FailedYes.fort'), bytes = fs.readFileSync(target);
+        const world = app._campaignWorld, target = s.files.resolve('d/FailedYes.nsmap'), bytes = fs.readFileSync(target);
         assert.ok(target.startsWith(s.workRoot)); fs.unlinkSync(target); fs.mkdirSync(target); // 같은 시험 workspace의 파일만 디렉터리 충돌로 바꾼다.
-        assert.throws(() => s.state.saveGoMain({ code: SAVE_GO_MAIN, x: 0, y: 1 }), /디렉터리|directory|파일|일반/);
+        app._mainMenu.setDialog(null); assert.equal(s.state.saveGoMain({ code: SAVE_GO_MAIN, x: 0, y: 1 }), true); assert.ok(app._mainMenu.dialog); app._mainMenu.setDialog(null); // 저장하지 못한 이유를 창으로 알리고 편집 화면에 남는다.
         assert.equal(blocks.next[0], 0); assert.equal(app._campaignWorld, world); assert.equal(world.session().loaded, true);
         fs.rmdirSync(target); fs.writeFileSync(target, bytes); s.state.saveGoMain({ code: SAVE_GO_MAIN, x: 0, y: 1 }); assert.equal(blocks.next[0], 3);
     } finally { s.state.dispose(); }

@@ -133,7 +133,7 @@ try {
             await clickMenuRow(edit, editRows.indexOf('Save as...')); await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0);
             await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type('IceCleanupCheck', { delay: 25 }); await page.keyboard.press('Enter');
             await page.waitForFunction(() => window.netstorm._clientFort.current().toLowerCase() === 'icecleanupcheck');
-            assert.ok(fs.existsSync(path.join(user, 'CustomMaps', 'd', 'icecleanupcheck.fort')), '저장된 격리 맵');
+            assert.ok(fs.existsSync(path.join(user, 'CustomMaps', 'd', 'IceCleanupCheck.nsmap')), '저장된 격리 맵');
             await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
             bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), rows: menu.labels(menu.token()) }; });
             // Game 하위 메뉴를 열어 줄 라벨을 읽는다.

@@ -120,7 +120,7 @@ try {
     await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type('EditorBuilt', { delay: 30 }); await page.keyboard.press('Enter');
     await page.waitForFunction(() => window.netstorm._clientFort.current().toLowerCase() === 'editorbuilt');
     // 새 이름으로 저장한 맵 파일 경로이며 존재를 확인한다.
-    const saved = path.join(user, 'CustomMaps', 'd', 'editorbuilt.fort'); assert.ok(fs.existsSync(saved), '새 맵 저장 파일');
+    const saved = path.join(user, 'CustomMaps', 'd', 'EditorBuilt.nsmap'); assert.ok(fs.existsSync(saved), '새 맵 저장 파일');
     // 실제 Game → Main Menu 확인창을 거쳐 편집 World를 반납한다.
     await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
     bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), rows: menu.labels(menu.token()) }; });

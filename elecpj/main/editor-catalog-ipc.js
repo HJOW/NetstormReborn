@@ -48,21 +48,45 @@ function catalogFortBytes(bytes, file) {
     return bytes;
 }
 
+// 경로의 확장자만 바꾼다. 폴더 이름의 점은 건드리지 않는다. (2026-12-31 EL-NSMAP-2)
+function withExtension(file, extension) { return file.replace(/(?:\.[^.\\/]*)?$/u, extension); }
+// 목록에서 맵 이름을 비교할 글자다. 원본 목록처럼 첫 점 앞까지이며 Windows의 폴더 순서처럼 영문을 대문자로 본다. (2026-12-31 EL-NSMAP-2)
+function mapOrder(file) { return file.slice(Math.max(file.lastIndexOf('\\'), file.lastIndexOf('/')) + 1).split('.', 1)[0].replace(/[a-z]/gu, (letter) => letter.toUpperCase()); }
+
 // 같은 파일 workspace/목록 캐시를 앱 수명에 공유한다. 생성만으로 이관하거나 lease를 열지 않는다.
 class EditorCatalogDevice {
     // 보호 workspace·원본 목록 모델·현재 요청의 표시/필터 값이다.
-    #workspace; #model; #values = normalizeCatalogRequest({});
+    #workspace; #model; #values = normalizeCatalogRequest({}); #readMap; // 마지막은 nsmap 바이트에서 목록용 지도를 꺼내는 함수다.
     // 반납 뒤 남은 호출자가 캐시만으로 성공하지 못하게 한다.
     #closed = false;
     // 실제 화면 출력 사이에 같은 이관 생성기와 마지막 목록 요청을 유지한다.
     #importJob = null; #importRequest = null;
     // 순수 모델 주입은 독립 검사/빌드에만 사용한다. 제품은 빌드한 editor-host를 쓴다.
-    constructor(roots, { createModel = null, workspace = null } = {}) {
+    constructor(roots, { createModel = null, workspace = null, readMap = null } = {}) {
         this.#workspace = workspace ?? new EditorCatalogWorkspace(roots);
+        this.#readMap = readMap ?? ((bytes, report) => require('../app/dist/editor-host.cjs').editorMapListFort(bytes, report));
         const create = createModel ?? require('../app/dist/editor-host.cjs').createEditorCatalogModel;
         this.#model = create({ pathSpec: (key, name) => 'd/' + name + '.fort', fileSpecKey: () => (this.#values.listMode ?? 2) === 0 ? 'fortSpec' : 'SOLOSpec',
-            enumeratePaths: (pattern) => this.#workspace.enumerate(pattern), readFile: (file) => catalogFortBytes(this.#workspace.read(file), file),
+            enumeratePaths: (pattern) => this.#enumerate(pattern), readFile: (file) => this.#readFort(file),
             mayEditMissions: () => Number(this.#values.includeMissions), typeCount: () => 188, allocationBytes: (bytes) => bytes.fill(0), userName: () => this.#values.userName, translate: () => this.#values.corruptFormat });
+    }
+    // 멀티플레이 요새 목록(listMode 0)은 기존 `.fort`만 본다. 편집 목록만 nsmap을 함께 본다. (2026-12-31 EL-NSMAP-2)
+    #editing() { return (this.#values.listMode ?? 2) !== 0; }
+    // 기존 목록의 순서를 지키고 nsmap만 있는 이름을 이름순 자리에 `.fort` 경로로 끼워 넣는다. 둘 다 있으면 한 번만 넣는다. cpppj EditorMapStore::Enumerate와 같다.
+    #enumerate(pattern) {
+        const result = this.#workspace.enumerate(pattern); if (!this.#editing()) return result;
+        for (const file of this.#workspace.enumerate(withExtension(pattern, '.nsmap'))) { // 같은 이름의 기존 맵이 있으면 그 줄을 함께 쓴다.
+            const name = mapOrder(file); if (!name || result.some((other) => mapOrder(other) === name)) continue;
+            const at = result.findIndex((other) => mapOrder(other) > name); result.splice(at < 0 ? result.length : at, 0, withExtension(file, '.fort'));
+        }
+        return result;
+    }
+    // 목록이 종류와 상태를 읽을 지도 바이트다. nsmap이 있으면 같은 이름의 기존 지도를 대신 읽지 않으며, 손상된 nsmap은 손상 표시가 나는 빈 지도로 준다.
+    #readFort(file) {
+        const report = (message) => console.warn('nsmap: ' + file + ': ' + message); let stored = null; // 읽지 못한 이유는 진단 기록에 남긴다.
+        if (this.#editing()) { try { stored = this.#workspace.peek(withExtension(file, '.nsmap')); } catch (error) { report(error.message); stored = new Uint8Array(0); } } // 너무 큰 파일도 목록 전체를 막지 않는다.
+        if (stored === null) return catalogFortBytes(this.#workspace.read(file), file);
+        try { return catalogFortBytes(this.#readMap(stored, report), file); } catch (error) { report(error.message); return this.#readMap(new Uint8Array(0), () => {}); } // 구역이 모자란 지도 하나가 목록 전체를 막지 않게 손상된 맵으로 보인다.
     }
     // 목록 출력은 새 행 객체이며 현재 선택/언어는 매 요청에 읽는다. 실제 파일 갱신은 refresh일 때만 한다.
     list(input) {
@@ -120,6 +144,7 @@ class EditorCatalogDevice {
         if (request.op === 'ensureDirectory') return files.ensureDirectory(request.path);
         if (request.op === 'resolve') return workspace.resolve(request.path);
         if (request.op === 'deleted') return workspace.deleted(request.path);
+        if (request.op === 'peek') { const bytes = workspace.peek(request.path); return bytes === null ? null : Uint8Array.from(bytes); } // 게임 폴더의 파일을 복사하지 않고 읽는다. (2026-12-31 EL-NSMAP-2)
         if (request.op === 'catalogRead') { const bytes = workspace.read(request.path), checked = path.extname(request.path).toLowerCase() === '.fort' ? catalogFortBytes(bytes, request.path) : bytes; return checked === null ? null : Uint8Array.from(checked); }
         if (request.op === 'prepare') { const resolved = workspace.resolve(request.path); files.ensureDirectory(path.dirname(resolved)); const result = workspace.prepare(request.path); this.#model.invalidate(); return result; }
         const file = workspace.resolve(request.path); let result;

@@ -418,8 +418,8 @@ try {
         // 새 맵인지, 편집 화면으로 되돌아오는지와 그에 맞는 시험 맵 이름을 인자에서 정한다.
         const fresh = process.argv[3].includes('-new'), returning = process.argv[3].endsWith('-return'), name = fresh ? 'LiveTestFresh' : 'TEST01';
         if (fresh) {
-            // 새 맵은 아직 english 파일이 없어야 하므로 만들기 전에 부재를 확인한다.
-            const english = path.join(dataRoot, 'CustomMaps', 'd', 'LiveTestFresh.english'); assert.equal(fs.existsSync(english), false);
+            // 새 맵은 아직 nsmap 파일이 없어야 하므로 만들기 전에 부재를 확인한다.
+            const fresh = path.join(dataRoot, 'CustomMaps', 'd', 'LiveTestFresh.nsmap'); assert.equal(fs.existsSync(fresh), false);
             await clickLabel('Edit'); await page.waitForFunction(() => window.netstorm?._mainMenu.dialog?.menu?.items?.some((item) => item.command?.name?.toLowerCase() === 'readfort')); await clickLabel('Create New Map'); await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0);
             await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type(name, { delay: 35 }); await page.keyboard.press('Enter'); await observe(name);
             await page.waitForFunction(() => { const root = window.netstorm._clientGump, node = root.node(root.lifetimeState().currentDialog); return node?.vtable === 0x50d308 && node.ready; });
@@ -427,7 +427,7 @@ try {
             // 섬 추가 창의 Done 단추 중심을 화면 좌표로 계산한다.
             const done = await page.evaluate(() => { const app = window.netstorm, root = app._clientGump, node = root.node(root.lifetimeState().currentDialog), bounds = root.collection().bounds(node.layout.done), rect = app.canvas.getBoundingClientRect(); return { x: rect.left + (bounds.left + bounds.right) * 0.5 * rect.width / app._layout.logicalWidth, y: rect.top + (bounds.top + bounds.bottom) * 0.5 * rect.height / app._layout.logicalHeight }; });
             await page.mouse.click(done.x, done.y, { delay: 60 }); await page.waitForFunction(() => window.netstorm._clientGump.lifetimeState().currentDialog === 0);
-            assert.equal(fs.existsSync(english), true); report.stages.push({ stage: 'DefaultEnglishCreated', name });
+            assert.equal(fs.existsSync(fresh), true); report.stages.push({ stage: 'DefaultNsmapCreated', name });
         } else await openMap(name);
         // 원문 raw+40 &9 제외/F32 정수 좌표의 저장 표현으로만 복귀·재열기를 비교한다.
         const storedAssets = () => page.evaluate(() => { const session = window.netstorm._campaignWorld.session(), core = session.core(); return session.world().objects().filter(({ sid }) => !(core.pool.physical(sid)[40] & 9)).map(({ object }) => [object.type, object.owner, Math.trunc(Math.fround(object.x)) | 0, Math.trunc(Math.fround(object.y)) | 0]).sort(); });
@@ -455,20 +455,20 @@ try {
             report.stages.push({ stage: 'TestBattleAi', ...observedAi });
         }
         if (returning) {
-            // 편집으로 되돌아오기 전의 전투 World 핸들과 english 파일 바이트를 보관한다.
-            const battle = await page.evaluateHandle(() => window.netstorm._campaignWorld), english = await page.evaluate((name) => Array.from(window.netstormHost.editorFiles.read('d/' + name + '.english')), name);
+            // 편집으로 되돌아오기 전의 전투 World 핸들과 nsmap 파일 바이트를 보관한다.
+            const battle = await page.evaluateHandle(() => window.netstorm._campaignWorld), stored = await page.evaluate((name) => Array.from(window.netstormHost.editorFiles.read('d/' + name + '.nsmap')), name);
             await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
             // 게임 메뉴의 Game 하위 메뉴를 열어 Test Battle 등 항목 이름을 읽는다.
             const bar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), labels: menu.labels(menu.token()) }; }), game = await clickMenuRow(bar.token, bar.labels.indexOf('Game')), labels = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token), game);
             assert.ok(labels.includes('Return to Editing')); await clickMenuRow(game, labels.indexOf('Return to Editing')); await observe(name);
-            assert.equal(await page.evaluate((battle) => window.netstorm._campaignWorld !== battle && window.netstorm._clientGuide.current() === null, battle), true); await battle.dispose(); assert.deepEqual(await storedAssets(), expectedAssets); assert.deepEqual(await page.evaluate((name) => Array.from(window.netstormHost.editorFiles.read('d/' + name + '.english')), name), english);
+            assert.equal(await page.evaluate((battle) => window.netstorm._campaignWorld !== battle && window.netstorm._clientGuide.current() === null, battle), true); await battle.dispose(); assert.deepEqual(await storedAssets(), expectedAssets); assert.deepEqual(await page.evaluate((name) => Array.from(window.netstormHost.editorFiles.read('d/' + name + '.nsmap')), name), stored);
             // 되돌아온 맵을 다른 이름으로 저장할 때 쓸 사본 이름이다.
             const copy = fresh ? 'ReturnedFreshCopy' : 'ReturnedTestCopy';
             await page.locator('[data-netstorm="game-menu-button"]').click(); await page.waitForFunction(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen());
             // 되돌아온 맵에서 Edit 메뉴를 열어 Save as 항목을 고른다.
             const saveBar = await page.evaluate(() => { const menu = window.netstorm._campaignProduction.ui.gameMenu(); return { token: menu.token(), labels: menu.labels(menu.token()) }; }), edit = await clickMenuRow(saveBar.token, saveBar.labels.indexOf('Edit')), editLabels = await page.evaluate((token) => window.netstorm._campaignProduction.ui.gameMenu().labels(token), edit); await clickMenuRow(edit, editLabels.indexOf('Save as...'));
             await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0); await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift'); await page.keyboard.type(copy, { delay: 30 }); await page.keyboard.press('Enter'); await observe(copy); await leaveEditor('No'); await openMap(copy); assert.deepEqual(await storedAssets(), expectedAssets);
-            report.stages.push({ stage: 'TestBattleReturnSavedReopen', name, copy, assets: expectedAssets.length, storedTypeOwnerPositionsEqual: true, englishUnchangedOnReturn: true }); await page.screenshot({ path: path.join(output, 'Test-Battle-Returned-Saved-Reopened.png') });
+            report.stages.push({ stage: 'TestBattleReturnSavedReopen', name, copy, assets: expectedAssets.length, storedTypeOwnerPositionsEqual: true, nsmapUnchangedOnReturn: true }); await page.screenshot({ path: path.join(output, 'Test-Battle-Returned-Saved-Reopened.png') });
         }
     } else if (process.argv[3] === '--new-map-objects') {
         // 이름 창을 거쳐 실제 새 맵을 만들고 원문 섬 후보를 마우스로 배치한다.
@@ -1019,14 +1019,14 @@ try {
     await page.keyboard.type('LiveSavedCopy', { delay: 40 }); await page.keyboard.press('Enter');
     await observe('LiveSavedCopy');
     report.sameWorldOnSave = await page.evaluate((world) => window.netstorm._campaignWorld === world, originalWorld); assert.equal(report.sameWorldOnSave, true);
-    assert.equal(await page.evaluate(() => window.netstormHost.editorFiles.exists('d/LiveSavedCopy.fort')), true);
+    assert.equal(await page.evaluate(() => window.netstormHost.editorFiles.exists('d/LiveSavedCopy.nsmap')), true);
     await page.screenshot({ path: path.join(output, 'SaveAsBeforeReload.png') });
     await page.evaluate(() => window.netstorm._runScriptCommand({ name: 'ReadFort', argument: 'LiveSavedCopy' })); await observe('LiveSavedCopy');
     report.newWorldOnReload = await page.evaluate((world) => window.netstorm._campaignWorld !== world, originalWorld); assert.equal(report.newWorldOnReload, true); await originalWorld.dispose();
     // 확인 창에서 취소할 때 비교할 저장 파일 바이트와 현재 World 핸들을 보관한다.
-    const beforeNo = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/LiveSavedCopy.fort'))), currentWorld = await page.evaluateHandle(() => window.netstorm._campaignWorld);
+    const beforeNo = await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/LiveSavedCopy.nsmap'))), currentWorld = await page.evaluateHandle(() => window.netstorm._campaignWorld);
     await leaveEditor('Cancel'); report.sameWorldOnCancel = await page.evaluate((world) => window.netstorm._campaignWorld === world, currentWorld); assert.equal(report.sameWorldOnCancel, true); await currentWorld.dispose();
-    await leaveEditor('No'); assert.deepEqual(await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/LiveSavedCopy.fort'))), beforeNo);
+    await leaveEditor('No'); assert.deepEqual(await page.evaluate(() => Array.from(window.netstormHost.editorFiles.read('d/LiveSavedCopy.nsmap'))), beforeNo);
     await openMap('LiveSavedCopy'); await leaveEditor('Yes'); await openMap('LiveSavedCopy');
     // 실제 새 맵도 목록 단추와 이름 키 입력으로 만들고, 저장 복귀 뒤 목록에서 다시 연다.
     await leaveEditor('No'); await clickLabel('Edit'); await clickLabel('Create New Map');

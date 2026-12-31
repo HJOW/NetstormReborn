@@ -3,6 +3,7 @@
 // 사용: const missionCommands = createMissionScriptCommands(); 'editor.command'에서 missionCommands.queue(app, command)가 true면 끝내고, 'input.frame'에서 매 프레임 missionCommands.run(app)을 부른다.
 // 원본은 40칸 입력 큐로 보내지만 한 섹션이 명령을 70개까지 내므로(sw_m25a), 순서를 지키는 별도 목록에 모아 World가 설치된 첫 입력 프레임부터 모두 실행한다.
 // (2026-12-25 E3020: 이 명령들이 "아직 구현되지 않았습니다"로 버려져 사용자 제작 미션이 진행되지 않던 결함 수정)
+import { NsmapError } from '../editor/nsmap-document.js';
 import { dispatchAddRandomInput, dispatchDestroyAtInput, ADD_RANDOM_COMMAND, DESTROY_AT_COMMAND } from '../../../webpj/www/core/script-command-inputs.js';
 import { dispatchCreateAtInput, CREATE_AT_COMMAND } from '../../../webpj/www/core/create-at-input.js';
 import { dispatchScenarioEffectInput, scenarioEffectScriptCode } from '../../../webpj/www/core/scenario-effect-input.js';
@@ -96,7 +97,8 @@ function execute(app, event) {
 // (2026-12-25 E3020: 사용자 캠페인 목록의 미션 단추가 "아직 연결되지 않았습니다"로 끝나던 결함 수정)
 export function userMissionSource(app, tryRead, name) {
     if (!name || typeof tryRead !== 'function') return null;
-    const loose = (path) => { try { return tryRead(path) ?? null; } catch (error) { console.warn(`Netstorm: 미션 파일 '${path}'을 읽지 못했습니다: ${error.message}`); return null; } };
+    const loose = (path) => { try { return tryRead(path) ?? null; } catch (error) { if (error instanceof NsmapError) throw error; // 손상된 nsmap 대신 같은 이름의 기존 맵을 쓰지 않는다. (2026-12-31 EL-NSMAP-2)
+        console.warn(`Netstorm: 미션 파일 '${path}'을 읽지 못했습니다: ${error.message}`); return null; } };
     const read = (path) => loose(String(path).replace(/^[\\/]+/u, '')) ?? app._gameData.files.read(path) ?? null;
     const source = (path) => read(path) ?? (/\.fort$/iu.test(path) ? null : read(String(path).replace(/\.[a-z]+$/iu, '.english')));
     const script = source(app._gameData.pathSpec('missionSpec', name)); if (!script) return null;

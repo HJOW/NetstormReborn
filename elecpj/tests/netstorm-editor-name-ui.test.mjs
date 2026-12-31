@@ -8,6 +8,7 @@ import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 import { createEditorExtensions } from '../src/platform/editor-runtime.js';
 import { createGamePlatform } from '../../webpj/www/platform/game-platform.js';
 import { InputCode } from '../../webpj/www/core/input-queue.js';
+import { decodeNsmap, expandNsmap } from '../src/editor/nsmap-document.js';
 
 // 고정 사용자 파일의 실제 main 장치다.
 const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js');
@@ -59,7 +60,7 @@ test('제품 NewFort 이름 입력과 같은 큐 ReadFort는 다음 Poll에서�
     key(app, 'Enter', 'Enter'); assert.equal(app._clientLocal.state().next[0], 0);
     assert.equal(extensions['input.frame'](app), true); assert.equal(app._clientLocal.state().next[0], 1); assert.equal(app._clientFort.pending(), 'Modal Fresh'); assert.equal(app._campaignWorld, null);
     assert.equal(extensions['input.dialog'](app), 0); assert.notEqual(app._mainMenu.dialog, modal); assert.equal(app._mainMenu.dialog, originalList);
-    assert.equal(extensions['state.poll'](app), true); assert.equal(app._campaignWorld.session().loaded, true); assert.equal(app._clientFort.current(), 'Modal Fresh'); assert.ok(s.files.work.exists('d/Modal Fresh.fort'));
+    assert.equal(extensions['state.poll'](app), true); assert.equal(app._campaignWorld.session().loaded, true); assert.equal(app._clientFort.current(), 'Modal Fresh'); assert.ok(s.files.work.exists('d/Modal Fresh.nsmap')); assert.equal(s.files.work.exists('d/Modal Fresh.fort'), false); assert.ok(fs.readdirSync(s.workRoot + '/d').includes('Modal Fresh.nsmap')); // 사용자가 쓴 대소문자를 지킨다.
     assert.equal(extensions['state.poll'](app), true); assert.equal(app._clientLocal.state().phase[0], 4);
 });
 
@@ -109,30 +110,30 @@ test('제품 Save as는 같은 World의 전체 snapshot과 시나리오를 저�
     const s = scene(t), { app, extensions } = s;
     extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app);
     app._runCampaignInputFrame(); // 원문 설치 후 예약된 AddIsland 등의 기존 큐를 실제 입력 부모가 먼저 소비한다.
-    const world = app._campaignWorld, oldScenario = s.files.source.tryRead('d/TEST01.english'), owner = app._clientGameplay.player.templateOwner, headers = app._clientTemplates.headers(), header = new DataView(headers.buffer, headers.byteOffset + owner * 20, 20);
+    const world = app._campaignWorld, owner = app._clientGameplay.player.templateOwner, headers = app._clientTemplates.headers(), header = new DataView(headers.buffer, headers.byteOffset + owner * 20, 20);
     assert.ok(header.getUint32(0, true)); header.setUint32(8, 1, true);
     app._runScriptCommand({ name: 'NewFort', argument: 1 }); assert.equal(app._clientInputQueue.peek().y, 1); extensions['input.frame'](app);
     const token = extensions['input.dialog'](app); assert.equal(app._clientGump.node(token).fortMode, 1);
     replaceName(app, 'Saved Copy'); extensions['input.frame'](app);
     assert.equal(extensions['input.dialog'](app), 0); assert.equal(header.getUint32(8, true), 0); assert.equal(app._clientFort.current(), 'Saved Copy'); assert.equal(app._campaignWorld, world); assert.equal(world.session().loaded, true); assert.equal(app._clientLocal.state().next[0], 0);
-    assert.ok(s.files.work.exists('d/Saved Copy.fort')); assert.deepEqual(s.files.source.tryRead('d/Saved Copy.english'), oldScenario);
-    assert.ok(s.files.source.tryRead('d/Saved Copy.fort')); // 제품 catalog의 구조/TYPE 검사도 실제 저장본을 읽는다.
+    const copy = decodeNsmap(s.files.peek('d/Saved Copy.nsmap')); assert.match(expandNsmap(copy, 'english'), /\[A\.\]/u); assert.ok(copy.fort.length > 1000); assert.equal(s.files.work.exists('d/Saved Copy.fort'), false); assert.equal(s.files.peek('d/TEST01.nsmap'), null); // 새 파일 하나에 지도와 시나리오가 들고 원래 맵은 바뀌지 않는다.
     extensions['editor.command'](app, { name: 'ReadFort', argument: 'Saved Copy' }); extensions['state.poll'](app); extensions['state.poll'](app);
     assert.notEqual(app._campaignWorld, world); assert.equal(app._clientFort.current(), 'Saved Copy'); assert.equal(app._campaignWorld.session().loaded, true); assert.equal(app._clientLocal.state().phase[0], 4);
     assert.deepEqual(fs.readFileSync(s.sourceRoot + '/d/TEST01.fort'), s.original);
 });
 
-test('Save as sidecar 충돌은 readonly 접두 뒤 이름 창/기존 World를 남기고 같은 입력으로 재시도한다', (t) => {
+test('Save as의 저장 실패는 이유를 알린 채 이름 창과 기존 World를 남기고 같은 입력으로 재시도한다', (t) => {
     const s = scene(t), { app, extensions } = s;
     extensions['editor.command'](app, { name: 'ReadFort', argument: 'TEST01' }); extensions['state.poll'](app); extensions['state.poll'](app);
     app._runCampaignInputFrame(); // 실제 자연 프레임과 같이 설치 예약 명령 뒤에 사용자 Save as를 처리한다.
-    const world = app._campaignWorld, owner = app._clientGameplay.player.templateOwner, headers = app._clientTemplates.headers(), header = new DataView(headers.buffer, headers.byteOffset + owner * 20, 20), conflict = new TextEncoder().encode('different scenario');
-    header.setUint32(8, 1, true); s.files.work.writeAtomic('d/Conflicted.english', conflict);
+    const world = app._campaignWorld, owner = app._clientGameplay.player.templateOwner, headers = app._clientTemplates.headers(), header = new DataView(headers.buffer, headers.byteOffset + owner * 20, 20), writes = s.device.file.bind(s.device); let failing = true;
+    header.setUint32(8, 1, true); s.device.file = (request) => { if (failing && request.op === 'writeAtomic' && request.path.endsWith('Conflicted.nsmap')) throw new Error('디스크가 가득 참'); return writes(request); }; // 새 파일을 쓰는 순간만 실패하게 한다.
+    const warnings = [], run = app._runScriptCommand.bind(app); app._runScriptCommand = (command) => { if (command.name === 'Warning') warnings.push(command.argument); return run(command); };
     app._runScriptCommand({ name: 'NewFort', argument: 1 }); extensions['input.frame'](app); const token = extensions['input.dialog'](app);
     replaceName(app, 'Conflicted'); extensions['input.frame'](app);
-    assert.equal(extensions['input.dialog'](app), token); assert.equal(header.getUint32(8, true), 0); assert.equal(app._clientFort.current(), 'TEST01'); assert.equal(app._campaignWorld, world); assert.equal(app._clientLocal.state().next[0], 0); assert.equal(s.files.work.exists('d/Conflicted.fort'), false); assert.deepEqual(s.files.source.tryRead('d/Conflicted.english'), conflict);
-    s.files.work.remove('d/Conflicted.english'); key(app, 'Enter', 'Enter'); extensions['input.frame'](app);
-    assert.equal(extensions['input.dialog'](app), 0); assert.equal(app._clientFort.current(), 'Conflicted'); assert.ok(s.files.work.exists('d/Conflicted.fort')); assert.equal(app._campaignWorld, world);
+    assert.equal(extensions['input.dialog'](app), token); assert.equal(header.getUint32(8, true), 0); assert.equal(app._campaignWorld, world); assert.equal(app._clientLocal.state().next[0], 0); assert.equal(s.files.work.exists('d/Conflicted.nsmap'), false); assert.match(warnings.at(-1), /not saved.*디스크가 가득 참/u);
+    failing = false; key(app, 'Enter', 'Enter'); extensions['input.frame'](app);
+    assert.equal(extensions['input.dialog'](app), 0); assert.equal(app._clientFort.current(), 'Conflicted'); assert.ok(s.files.work.exists('d/Conflicted.nsmap')); assert.equal(app._campaignWorld, world);
 });
 
 test('같은 실제 Editor의 메뉴막대는 Game/Edit/View/Options/About와 원문 저장·다리 하위를 만든다', (t) => {
@@ -147,4 +148,9 @@ test('같은 실제 Editor의 메뉴막대는 Game/Edit/View/Options/About와 �
     const dialog = app._campaignInputDialogOpen(); assert.ok(dialog); assert.equal(root.node(dialog).fortMode, 1);
     const modal = app._mainMenu.dialog, cancel = modal.controlPoint('Cancel'); modal.pointerDown(cancel.x, cancel.y); modal.pointerUp(cancel.x, cancel.y); extensions['input.frame'](app);
     assert.equal(app._campaignInputDialogOpen(), 0); assert.equal(app._campaignWorld.session().loaded, true);
+});
+
+test('편집을 끝낼 때 저장할지 묻는 창은 한국어에서 번역문으로 나온다', (t) => {
+    const { extensions } = scene(t), present = extensions['presentation.editor'], original = '<h2>{H2}Leave Edit Mode</h2>\n$Button=Yes,SaveGoMain,1\n';
+    assert.match(present(original, 'LeaveEditMode', 'korean'), /편집 모드 나가기[^]*\$Button=예,SaveGoMain,1\n\$Button=아니오,SaveGoMain,0\n\$Button=취소,DoNothing,0/u); for (const language of ['english', 'japanese']) assert.equal(present(original, 'LeaveEditMode', language), original); // 다른 언어는 번역 파일의 본문을 쓴다.
 });

@@ -7,7 +7,9 @@ import { netstormEditorClientScene } from './netstorm-editor-client-support.mjs'
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 import { NetstormEditorState } from '../src/editor/netstorm-editor-state.js';
 import { NetstormEditorScenarioUi } from '../src/editor/netstorm-editor-scenario-ui.js';
-import { EditorScenarioFiles, makeEditorScenarioFileHooks } from '../src/editor/editor-scenario-files.js';
+import { expandNsmap, encodeNsmap, decodeNsmap } from '../src/editor/nsmap-document.js';
+import { ScenarioDocument } from '../src/editor/scenario-document.js';
+import { NetstormEditorMaps } from '../src/editor/netstorm-editor-maps.js';
 import { EditorScenarioModel } from '../src/editor/editor-scenario-model.js';
 import { EditorScenarioCommand as Command } from '../src/editor/editor-scenario-controller.js';
 import { InputCode } from '../../webpj/www/core/input-queue.js';
@@ -21,10 +23,10 @@ function scene(t) {
     Object.assign(app._layout, { left: 0, top: 0, cssWidth: 1280, cssHeight: 720 }); app._root.clientWidth = 1280;
     app._root.ownerDocument.createElement = () => ({ style: {}, setAttribute: () => {}, addEventListener: () => {}, removeEventListener: () => {}, getBoundingClientRect: () => ({ width: 70 }), remove: () => {} }); app._root.appendChild = () => {};
     app._gameData.set('startupStateCheck', 0); app._gameData.set('registeredSubId', 12345); app._gameData.set('newFort', 'Default'); app._clientLocal.state().phase[0] = 3;
-    const saved = new SavedStateFile(io.metadataRoot), state = new NetstormEditorState(app, io.files, saved); t.after(() => saved.dispose());
+    const saved = new SavedStateFile(io.metadataRoot), maps = new NetstormEditorMaps(app, io.files), state = new NetstormEditorState(app, io.files, saved, { maps }); t.after(() => saved.dispose());
     state.request('TEST01'); state.poll(); state.poll(); app._runCampaignInputFrame();
-    const files = new EditorScenarioFiles(makeEditorScenarioFileHooks(io.files, app._gameData)), ui = new NetstormEditorScenarioUi(app, files, () => state.fortNameHeader());
-    return { ...io, ...native, state, ui, files, workspace: io.files };
+    const ui = new NetstormEditorScenarioUi(app, maps, () => state.fortNameHeader(), () => ui.save()), model = () => new EditorScenarioModel(ScenarioDocument.fromUtf8(expandNsmap(maps.store.document, 'english'))), stored = () => io.files.peek('d/TEST01.nsmap'); // 저장한 시나리오와 nsmap 바이트를 읽는다.
+    return { ...io, ...native, state, ui, maps, model, stored, workspace: io.files };
 }
 // 실제 현재 메뉴/버튼 좌표를 같은 입력 큐의 마우스 누름/뗌으로 선택한다.
 function click(s, label) {
@@ -41,21 +43,21 @@ function enter(s, value) {
 test('실제 Scenario 페이지/마우스/문자 입력은 같은 보류 문서를 저장하고 재열기한다', (t) => {
     const s = scene(t), { app, ui } = s;
     try {
-        ui.event({ code: Command.Open, x: 0, y: 0 }); assert.ok(ui.current()); click(s, 'Player start / 시작 SP·기술'); click(s, 'myStartMoney'); enter(s, '9876'); click(s, 'myTech'); enter(s, 'sunWalker;windBattery');
-        click(s, 'Back / 이전'); ui.event({ code: Command.Page, x: 0, y: 12 }); click(s, 'Name'); enter(s, 'Enemy UI'); click(s, 'AllyList'); enter(s, '1;3');
-        click(s, 'Back / 이전'); click(s, 'Save changes / 변경 저장'); assert.equal(ui.current(), 0);
-        const model = new EditorScenarioModel(s.files.open('TEST01').document); assert.equal(model.player().startingMoney, 9876); assert.equal(model.player().technology.effective, 'sunWalker;windBattery'); assert.equal(model.ai(2).fields.get('Name').effective, 'Enemy UI'); assert.equal(model.ai(2).allyMask & 10, 10);
-        ui.event({ code: Command.Open, x: 0, y: 0 }); click(s, 'Player start / 시작 SP·기술'); click(s, 'myStartMoney'); enter(s, '4321'); ui.event({ code: 27, x: 0, y: 0 }); assert.equal(ui.current(), 0); assert.equal(new EditorScenarioModel(s.files.open('TEST01').document).player().startingMoney, 9876);
+        ui.event({ code: Command.Open, x: 0, y: 0 }); assert.ok(ui.current()); click(s, 'Player start'); click(s, 'myStartMoney'); enter(s, '9876'); click(s, 'myTech'); enter(s, 'sunWalker;windBattery');
+        click(s, 'Back'); ui.event({ code: Command.Page, x: 0, y: 12 }); click(s, 'Name'); enter(s, 'Enemy UI'); click(s, 'AllyList'); enter(s, '1;3');
+        click(s, 'Back'); click(s, 'Save changes'); assert.equal(ui.current(), 0);
+        const model = s.model(); assert.equal(model.player().startingMoney, 9876); assert.equal(model.player().technology.effective, 'sunWalker;windBattery'); assert.equal(model.ai(2).fields.get('Name').effective, 'Enemy UI'); assert.equal(model.ai(2).allyMask & 10, 10);
+        ui.event({ code: Command.Open, x: 0, y: 0 }); click(s, 'Player start'); click(s, 'myStartMoney'); enter(s, '4321'); ui.event({ code: 27, x: 0, y: 0 }); assert.equal(ui.current(), 0); assert.equal(s.model().player().startingMoney, 9876);
         assert.equal(app._campaignWorld.session().loaded, true);
     } finally { ui.dispose(); s.state.dispose(); }
 });
 
 test('실제 Scenario 입력 거부/필드 Cancel·World 반납은 보류 문서와 원본을 보존한다', (t) => {
-    const s = scene(t), ui = s.ui, original = s.files.open('TEST01').document.serialize();
+    const s = scene(t), ui = s.ui;
     try {
-        ui.event({ code: Command.Open, x: 0, y: 0 }); click(s, 'Player start / 시작 SP·기술'); click(s, 'myStartMoney'); const token = ui.current(); enter(s, '2147483648'); assert.equal(ui.current(), token);
-        click(s, 'Cancel'); assert.notEqual(ui.current(), token); ui.event({ code: Command.Discard, x: 0, y: 0 }); assert.equal(ui.current(), 0); assert.deepEqual(s.files.open('TEST01').document.serialize(), original);
-        ui.event({ code: Command.Open, x: 0, y: 0 }); ui.dispose(); assert.equal(ui.current(), 0); assert.throws(() => ui.openPage(0), /설치 완료/u); assert.deepEqual(s.files.open('TEST01').document.serialize(), original);
+        ui.event({ code: Command.Open, x: 0, y: 0 }); click(s, 'Player start'); click(s, 'myStartMoney'); const token = ui.current(); enter(s, '2147483648'); assert.equal(ui.current(), token);
+        click(s, 'Cancel'); assert.notEqual(ui.current(), token); ui.event({ code: Command.Discard, x: 0, y: 0 }); assert.equal(ui.current(), 0); assert.equal(s.stored(), null);
+        ui.event({ code: Command.Open, x: 0, y: 0 }); ui.dispose(); assert.equal(ui.current(), 0); assert.throws(() => ui.openPage(0), /설치 완료/u); assert.equal(s.stored(), null);
     } finally { ui.dispose(); s.state.dispose(); }
 });
 
@@ -68,12 +70,12 @@ function stageField(s, field, value) {
 }
 
 test('Test Battle은 같은 State의 저장하지 않은 시나리오를 Guide 생성 전에 저장한다', (t) => {
-    const s = scene(t), { app, state } = s, before = s.files.open('TEST01').document.serialize();
+    const s = scene(t), { app, state } = s;
     try {
         state.scenarioEvent({ code: Command.Open, x: 0, y: 0 }); stageField(s, 4, '7654'); stageField(s, 5, 'sunWalker;windBattery'); stageField(s, 65, '3210'); stageField(s, 69, '1;3');
-        assert.deepEqual(s.files.open('TEST01').document.serialize(), before);
+        assert.equal(s.stored(), null);
         const world = app._campaignWorld; assert.equal(state.testBattle({ code: EDITOR_TEST_BATTLE, x: 0, y: 0 }), true);
-        const model = new EditorScenarioModel(s.files.open('TEST01').document);
+        const model = s.model();
         assert.equal(model.player().startingMoney, 7654); assert.equal(model.player().technology.effective, 'sunWalker;windBattery'); assert.equal(model.ai(2).fields.get('StartMoney').effective, '3210'); assert.equal(model.ai(2).allyMask & 10, 10);
         const current = app._clientGuide.current(); assert.equal(current.runtime.mode64, 1); assert.equal(current.script.get('myStartMoney'), '7654'); assert.equal(current.script.get('ai2StartMoney'), '3210'); assert.equal(app._campaignWorld, world);
         app._clientGuide.run(); app._clientGuide.run(); assert.equal(app._clientLocal.state().next[0], 7);
@@ -81,13 +83,22 @@ test('Test Battle은 같은 State의 저장하지 않은 시나리오를 Guide �
 });
 
 test('Test Battle의 시나리오 충돌은 Guide/World 전환 없이 보류 편집을 유지하고 재시도한다', (t) => {
-    const s = scene(t), { app, state } = s, target = s.files.open('TEST01').path, file = s.workspace.resolve(target), before = fs.readFileSync(file);
+    const s = scene(t), { app, state } = s, file = s.workspace.resolve('d/TEST01.nsmap'); s.maps.store.save(); const before = fs.readFileSync(file);
     try {
         state.scenarioEvent({ code: Command.Open, x: 0, y: 0 }); stageField(s, 4, '7654');
-        fs.writeFileSync(file, Buffer.concat([before, Buffer.from('\n; concurrent edit\n')]));
+        fs.writeFileSync(file, Buffer.concat([before, Buffer.from('\n')]));
         const world = app._campaignWorld, token = state.scenarioDialog(); state.testBattle({ code: EDITOR_TEST_BATTLE, x: 0, y: 0 });
-        assert.equal(app._clientGuide.current(), null); assert.equal(app._campaignWorld, world); assert.equal(app._clientLocal.state().next[0], 0); assert.equal(state.scenarioDialog(), token); assert.match(fs.readFileSync(file, 'utf8'), /concurrent edit/u);
+        assert.equal(app._clientGuide.current(), null); assert.equal(app._campaignWorld, world); assert.equal(app._clientLocal.state().next[0], 0); assert.equal(state.scenarioDialog(), token); assert.equal(fs.readFileSync(file).length, before.length + 1); assert.ok(app._mainMenu.dialog); app._mainMenu.setDialog(null);
         fs.writeFileSync(file, before); state.testBattle({ code: EDITOR_TEST_BATTLE, x: 0, y: 0 });
-        assert.equal(new EditorScenarioModel(s.files.open('TEST01').document).player().startingMoney, 7654); assert.equal(app._clientGuide.current().runtime.mode64, 1);
+        assert.equal(s.model().player().startingMoney, 7654); assert.equal(app._clientGuide.current().runtime.mode64, 1);
     } finally { s.ui.dispose(); app._clientGuide.close(); state.dispose(); }
+});
+
+test('실제 화면에서 만든 메시지는 그 화면으로 이어지고 새 문구가 저장한 파일에 남는다', (t) => {
+    const s = scene(t), { ui } = s;
+    try {
+        ui.event({ code: Command.Open, x: 0, y: 0 }); click(s, 'Messages'); click(s, 'Add a message'); click(s, 'Seconds'); enter(s, '45'); assert.ok(ui.controlPoint('Back')); click(s, 'Text:'); click(s, 'Edit text'); const token = ui.current(); assert.ok(token);
+        s.app._clientInputQueue.push((InputCode.control | 8) >>> 0, 0, 0); for (const letter of 'Hurry') s.app._clientInputQueue.push(letter.charCodeAt(0), 0, 0); ui.frame(); const ok = ui.controlPoint('OK'); Object.assign(s.app._input.pointer, { x: ok.x, y: ok.y, inside: true }); s.app._clientInputQueue.push(InputCode.leftButton, ok.x, ok.y); s.app._clientInputQueue.push((InputCode.leftButton | InputCode.release) >>> 0, ok.x, ok.y); ui.frame(); // 여러 줄 입력은 실제 OK 단추로 확정한다.
+        ui.event({ code: Command.Save, x: 0, y: 0 }); assert.equal(ui.current(), 0); const saved = decodeNsmap(s.stored()); assert.match(expandNsmap(saved, 'english'), /\[@45\]\nHurry\n\$Button=/u); assert.deepEqual(new Uint8Array(s.stored()), encodeNsmap(saved));
+    } finally { ui.dispose(); s.state.dispose(); }
 });

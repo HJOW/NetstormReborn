@@ -15,6 +15,9 @@ const COPY = Object.freeze({
     english: ['Load Battle Map', 'Select the battle you wish to load from the list below.', 'Create New Map', 'Cancel', 'Previous', 'Next', 'of'],
 });
 
+// 편집을 끝낼 때 저장할지 묻는 창의 한국어 본문이다. 웹 판본의 한국어 Tell에는 편집기 창이 없어 영어로 나왔다. 문장은 assets/lang/korean/d/tell.korean과 같다. (2026-12-31 EL-NSMAP-4에서 발견)
+const LEAVE_EDITOR = '<h2>{H2}편집 모드 나가기</h2>\n<p>{Text}\n지금 이 맵을 저장하시겠습니까?\n\n$Button=예,SaveGoMain,1\n$Button=아니오,SaveGoMain,0\n$Button=취소,DoNothing,0\n';
+
 // 목록의 첫 행/일회 캐시 유지 표식은 한 renderer 수명에만 존재한다. 세션/저장은 별도 편집 장치가 맡는다.
 export function createEditorCatalogExtensions(host) {
     if (typeof host?.editorCatalog?.list !== 'function') return {};
@@ -49,6 +52,7 @@ export function createEditorCatalogExtensions(host) {
         'multiplayer.openFortList': (app) => open(app, true, true),
         'editor.readMode': () => fortMode ? 0 : 2,
         'presentation.editor': (body, target, language) => {
+            if (target.toLowerCase() === 'leaveeditmode' && language === 'korean') return LEAVE_EDITOR;
             if (target.toLowerCase() !== 'loadeditable' || language === 'english') return body;
             const [title, text, create, cancel] = COPY[language] ?? COPY.english;
             return `<h2>{H2}${title}</h2>\n<p>{Text}\n${text}\n$Menu=*SOLOLIST*,DoNothing,0\n$Button=${create},tell,LOADLOADFORT\n$Button=${cancel},Tell,Blank\n`;

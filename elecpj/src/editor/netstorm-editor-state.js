@@ -9,7 +9,7 @@ import { makeNetstormEditorServices, makeNetstormEditorCheckpoint, makeEditorFor
 import { makeNetstormEditorUi } from './netstorm-editor-ui.js';
 import { prepareNativeFortState } from './native-fort-state.js';
 import { requestFortEdit, requestFortRead, setPendingFortName } from './fort-selection.js';
-import { EditorScenarioFiles, makeEditorScenarioFileHooks } from './editor-scenario-files.js';
+import { NetstormEditorMaps } from './netstorm-editor-maps.js'; // 편집 맵을 nsmap으로 읽고 저장하는 저장소다. (2026-12-31 EL-NSMAP-2)
 import { installNetstormEditorMainMenu, installNetstormEditorIntro, reinstallNetstormEditorPlayers } from './netstorm-editor-main-menu.js';
 import { dispatchEditorSaveGoMain, snapshotCurrentMap } from './editor-save-go-main.js';
 import { RawFileName } from '../../../webpj/www/core/raw-file-name.js';
@@ -53,7 +53,7 @@ import { lanRecoveryFailureBody } from '../network/lan-recovery-text.js'; // 기
 import { lanHtmlText } from './netstorm-lan-choice.js'; // MOD 입장 거절 원인을 HTML 본문에 안전하게 넣는다. (2026-12-23 E2976)
 import { lanErrorText } from '../network/netstorm-lan-lobby-ui.js'; // 대기실과 같은 원인 코드→현재 언어 문장 변환이다. (2026-12-23 E2976)
 
-// 원문 sidecar 준비 실패만 Guide 생성 전에 경고로 바꾸는 전용 오류다. 원래 원인은 cause로 보존한다.
+// 맵을 저장하지 못했을 때 화면을 바꾸지 않고 안내로 바꾸는 전용 오류다. message는 화면 언어의 설명이고 원래 원인은 cause로 보존한다.
 class EditorScenarioPrepareError extends Error {}
 
 // 같은 장기 앱과 workspace를 빌린다. 생성 시 파일/World/상태 요청을 만들지 않는다.
@@ -61,7 +61,7 @@ export class NetstormEditorState {
     // 실제 앱·보호 파일·고정 사용자 reader·선택된 외부 UI/Guide 장치다.
     #app; #files; #savedState; #controls;
     // 다음 편집 설치에도 유지하는 전송/변환표/이름 고리와 같은 실제 Client 묶음이다.
-    #editor = {}; #context; #devices; #state; #scenario;
+    #editor = {}; #context; #devices; #state; #maps;
     // 현재 한 번의 checkpoint/UI·World 수명과 재진입/반납 관문이다.
     #active = null; #polling = false; #disposed = false;
     // 월드 없는 State3 후반이 직접 예약한 다음4만 같은 분배기가 확정한다.
@@ -77,7 +77,7 @@ export class NetstormEditorState {
 
     // 앱 초기화 뒤 생성한다. 실제 State1/2·4에 필요한 현재 메타 Poll 필드만 같은 owner에서 조회한다.
     constructor(app, files, savedState, controls = {}) {
-        this.#app = app; this.#files = files; this.#savedState = savedState;
+        this.#app = app; this.#maps = controls.maps ?? new NetstormEditorMaps(app, files); this.#files = this.#maps.files; this.#savedState = savedState; // controls.maps는 이름 창·사용자 캠페인과 함께 쓰는 저장소다.
         this.#multiplayer = new NetstormMultiplayerFortUi(app, (name) => this.requestMultiplayer(name), (name) => { const active=this.#active;if(!active||active.world!==app._campaignWorld||!active.world.session().loaded||app._clientGameplay.world.editor)throw new Error('이름 확정의 같은 실제 일반 Fort Session 누락');changeSessionFortSubscriber(active.owner,app._clientSubscriber.mySubscriber().value,name); }, controls.fortSelectionStrings);
         this.#controls = { ...controls, startup: { ...makeNetstormStartupUi(app), ...controls.startup } }; // 두 Native 부모가 같은 실제 번역/Html 장치를 빌리며 명시 주입은 보존한다.
         const { context, devices } = makeNetstormEditorClient(app, this.#editor); this.#context = context; this.#devices = devices;
@@ -86,7 +86,6 @@ export class NetstormEditorState {
         const globals = { player: context.gameplay.player, get metamap() { return storage.ownerMode.challenge; }, get metaRebuild() { return local.metaRebuild().value; }, get metaRefresh() { return local.metaRefresh().value; } };
         this.#state = new RawLocalMissionState(local.state(), globals, { logState: (value) => console.info('State ' + value),
             parentState: (selected) => this.#install(selected), invalidState: (value) => { throw new Error('편집 앱의 선택된 다른 Native State 미연결:' + value); } });
-        this.#scenario = new EditorScenarioFiles(makeEditorScenarioFileHooks(files, app._gameData));
     }
 
     // 반납 뒤 같은 앱/Client를 다음 세대의 편집 owner로 사용하지 못하게 한다.
@@ -98,7 +97,8 @@ export class NetstormEditorState {
         // 기존 물리 이름 검사를 임시 버퍼에서 먼저 끝내고 거부 시 현재 pending/State를 보존한다.
         const checked = new Uint8Array(pending.length); setPendingFortName(checked, encoded, () => { throw new Error('편집 이름에 확장자를 넣을 수 없습니다'); });
         const value = new TextDecoder().decode(checked.subarray(0, checked.indexOf(0)));
-        if (value && !canOpenEditorFort(value, { pathSpec: (selected) => app._gameData.pathSpec('SOLOSpec', selected), readFile: (file) => this.#files.source.tryRead(file), typeCount: app._surfaceStorage.types.length, mayEditMissions: app._gameData.getInt('mayEditMissions') })) {
+        if (value && !this.#maps.check(value)) return false; // 상태를 바꾸기 전에 nsmap을 열 수 있는지 본다. 손상되면 기존 맵을 대신 열지 않는다. (2026-12-31 EL-NSMAP-2)
+        if (value && !canOpenEditorFort(value, { pathSpec: (selected) => app._gameData.pathSpec('SOLOSpec', selected), readFile: (file) => this.#files.readMap(file), typeCount: app._surfaceStorage.types.length, mayEditMissions: app._gameData.getInt('mayEditMissions') })) {
             app._runScriptCommand({ name: 'Warning', argument: 'This fortress cannot be opened in the map editor.' }); return false;
         }
         app._clientFort.selectionMode().value=2; setPendingFortName(pending, encoded, () => { throw new Error('편집 이름에 확장자를 넣을 수 없습니다'); });
@@ -107,7 +107,7 @@ export class NetstormEditorState {
     }
 
     // 실제 일반 Fort 선택은 pending과 next6만 쓰고 파일/World 설치는 다음 Poll에 남긴다.
-    requestMultiplayer(name) { const app=this.#live(),state=this.#context.local.state();app._clientFort.selectionMode().value=0;setPendingFortName(app._clientFort.pendingBytes(),new TextEncoder().encode(String(name)+'\0'),()=>{throw new Error('일반 Fort 이름의 확장자 진단');});requestFortRead({set nextState(value){state.next[0]=value;}}); }
+    requestMultiplayer(name) { this.#maps.store.close();const app=this.#live(),state=this.#context.local.state();app._clientFort.selectionMode().value=0;setPendingFortName(app._clientFort.pendingBytes(),new TextEncoder().encode(String(name)+'\0'),()=>{throw new Error('일반 Fort 이름의 확장자 진단');});requestFortRead({set nextState(value){state.next[0]=value;}}); }
     // 실제 HTML 행은 원문 문자열/40칸 입력 큐로 예약한다.
     queueMultiplayerRead(name) { this.#live();this.#multiplayer.queueRead(name); }
     // HTML/메인 메뉴의 Connect 인자는 같은 공통 parser와 입력 큐에만 예약한다.
@@ -124,7 +124,7 @@ export class NetstormEditorState {
 
     // 일반 LAN Fort 또는 같은 Client의 복구 요청에서 현재7 앞단만 실행한다. 후속 Session 설치/공통 State 확정은 전투 부모가 맡는다.
     prepareLanBattlePrefix(request,source={}) {
-        const app=this.#live(),active=this.#active,context=this.#context,previousWorld=app._campaignWorld;
+        const app=this.#live(),active=this.#active,context=this.#context,previousWorld=app._campaignWorld;this.#maps.store.close(); // 멀티플레이 요새는 기존 `.fort`를 그대로 쓴다.
         const meta=source.meta??null,metaWorld=Boolean(previousWorld&&!active&&context.storage.ownerMode.challenge); // 메타 장면 World는 편집 설치 없이 메타 owner가 게시한다.
         if(context.gameplay.world.editor||(meta&&!request.nativeState))throw new Error('LAN State7 앞단의 실제 일반 Fort/비메타 요청 필요');
         if(request.reconnect){
@@ -388,7 +388,7 @@ export class NetstormEditorState {
                     installPreparedFort: () => this.#installPreparedFort(false), editorPlayers: () => reinstallNetstormEditorPlayers(app, this.#active) });
                 this.#mainMenuPending = this.#context.local.state().next[0] === 4;
                 return result;
-            } finally { if (this.#active?.world !== app._campaignWorld) this.#active = null; }
+            } finally { if (this.#active?.world !== app._campaignWorld) this.#active = null; this.#maps.store.close(); } // 메인 메뉴에서는 열어 둔 편집 맵이 없다.
         }
         if (selected === 6 && this.#polling) {
             this.#active?.install.dispose(); this.#mainMenuPending=false;
@@ -405,20 +405,21 @@ export class NetstormEditorState {
     #installPreparedFort(prefixHud, battleOver = null) {
         const app = this.#live(), selected = this.#context.local.state().current[0], ordinary = !prefixHud || selected === 6;
         if (!this.#polling || app._campaignWorld || !isExistingFortEntry(selected, ordinary)) throw new Error('준비된 Fort 설치의 실제 State1/2/6·빈 World 계약');
-        this.#active = null;
+        this.#active = null; if (ordinary) this.#maps.store.close(); // 메인 메뉴와 멀티플레이 요새는 기존 `.fort`를 그대로 쓴다.
         const services = makeNetstormEditorServices(app, this.#context, ordinary), configure = services.worldInstall.configureOwner; let owner;
         services.worldInstall.configureOwner = (current) => { configure(current); owner = current; };
         services.editorPrimarySelection = (control) => finishNetstormEditorPrimarySelection(app, owner, control); // 실제 설치된 같은 owner만 후속 포인터 입력 시 빌린다.
         const world = new CampaignGameWorld(app._gameAssets, app._gameData.files, { sections: [] }, app._clientFort.pending(), services, { x: app._layout.logicalWidth, y: app._layout.logicalHeight });
         app._campaignWorld = world; app._campaignWorldMissionToken = 0; this.#context.gameplay.bindRuntimeOwner(world.session(), world);registerMetaImageSession(world.session(),owner);
         const install = makeNetstormEditorCheckpoint(app, owner, services.worldInstall.state, this.#files, { ...this.#controls, editor: this.#editor, savedState: this.#savedState,
+            openMap: () => { if (app._clientGameplay.world.editor) this.#maps.store.open(app._clientFort.current()); }, // 설치 중인 이름의 nsmap이나 기존 맵을 연다. 파일은 만들지 않는다.
             requestMission: this.#controls.requestMission ?? ((session) => requestNetstormGuideFort(app, this.#active, session)) });
         const ui = makeNetstormEditorUi(app, owner, install.checkpoint); this.#active = { world, owner, install, ui };
         if (prefixHud) ui.preparePrefix();
         if (!install.install()) return LocalMissionParentResult.ReturnWithoutCommit;
         if (app._clientGameplay.world.editor) {
-            try { this.#scenario.ensureEnglish(app._clientFort.current()); }
-            catch (error) { app._runScriptCommand({ name: 'Warning', argument: error.message }); }
+            try { this.#maps.store.finishOpening(); } // 새 맵만 이때 파일이 생긴다. 기존 맵은 저장할 때까지 파일을 만들지 않는다.
+            catch (error) { this.#maps.show(this.#maps.errorText(this.#maps.store.name, error)); }
         }
         ui.prepare(() => {}, battleOver); return LocalMissionParentResult.Commit;
     }
@@ -427,7 +428,7 @@ export class NetstormEditorState {
     installMetaState(network, request) {
         const app = this.#live();
         // 다른 State 부모처럼 보류 입력/LAN 창과 이전 Fort 편집 설치를 같은 World 교체 전에 반납한다.
-        this.#multiplayer.close(); this.#active?.install.dispose(); this.#active = null; this.#mainMenuPending = false;
+        this.#multiplayer.close(); this.#active?.install.dispose(); this.#active = null; this.#mainMenuPending = false; this.#maps.store.close();
         // cpppj CleanupNativeStateWorld는 Native 전송 장치를 쓰는 Client의 Fort/전투를 전체 파일로 저장한 뒤 반납한다. 메타 진입도 같은 저장을 쓴다(EL-9-30, 2026-12-18 E2802).
         const devices = this.#context.storage.usesNativeTransmissionDevices?.() && !(this.#lanWorld && app._campaignWorld === this.#lanWorld) ? { ...this.#devices,
             cleanupWorld: reason => cleanupNetstormStateWorld(app, reason, { saveFort: slot => network.saveFortSnapshot(slot, false), saveBattle: slot => network.saveFortSnapshot(slot, true) }) } : this.#devices;
@@ -465,16 +466,29 @@ export class NetstormEditorState {
         return headers.subarray(owner * 20, (owner + 1) * 20);
     }
 
-    // 현재 시나리오 sidecar 복사 뒤 같은 전체 이름 부모의 snapshot/Notify/파일 저장을 수행한다. 실패 전 원문 접두는 보존한다.
+    // 새 이름의 nsmap을 만들고 원래 맵은 그대로 둔다. 저장하지 않은 시나리오도 함께 담는다. 실패하면 화면 언어의 설명을 던져 이름 창이 보이게 한다.
     saveAs(name) {
         const active = this.#editable(), current = this.#app._clientFort.current();
-        this.#scenario.copyAs(current, name); active.install.names.set(name);
+        const store = this.#maps.store, ui = active.scenarioUi, pending = ui?.map() === current ? ui.document() : null;
+        try { store.saveAs(name, pending, () => active.install.names.set(name)); } catch (error) { throw new EditorScenarioPrepareError(this.#maps.errorText(name, error), { cause: error }); }
+        ui?.close(true);
     }
 
-    // Yes의 현재 manager 관문과 독립 Battle/Fort snapshot을 같은 설치 owner에 실행한 뒤에만 다음3을 예약한다.
+    // 미뤄 둔 맵 저장 알림을 지금 화면에 보인다. 이름 창이 닫힌 뒤에 부른다.
+    flushMapNotice() { this.#live(); this.#maps.flush(); }
+
+    // 저장이 끝난 뒤에만 다음3을 예약한다. 저장하지 못하면 이유를 알리고 편집 화면에 남아 고친 내용을 잃지 않는다. 다른 알림은 메인 메뉴가 열린 뒤에 보인다.
     saveGoMain(event) {
         this.#editable();
-        return dispatchEditorSaveGoMain(event, this.#context.local.state().next, () => this.#snapshotCurrentMap());
+        try { return dispatchEditorSaveGoMain(event, this.#context.local.state().next, () => this.#saveMap()); }
+        catch (error) { if (!(error instanceof EditorScenarioPrepareError)) throw error; this.#maps.show(error.message); return true; }
+    }
+
+    // 지금 지도를 받아 둔 뒤 보류한 시나리오와 함께 nsmap 한 파일로 쓴다. 저장하지 못하면 EditorScenarioPrepareError를 던진다. 지도 snapshot 자체의 오류는 상위 진단에 남긴다. (2026-12-31 EL-NSMAP-2)
+    #saveMap() {
+        this.#snapshotCurrentMap(); const store = this.#maps.store, ui = this.#active.scenarioUi;
+        try { store.throwFailure(); if (ui?.map() === store.name && ui.dirty()) ui.save(); else store.save(); }
+        catch (error) { throw new EditorScenarioPrepareError(this.#maps.errorText(store.active ? store.name : '', error), { cause: error }); }
     }
 
     // 저장/테스트 시작의 같은 manager 관문과 독립 Battle/Fort snapshot을 공유한다.
@@ -489,20 +503,12 @@ export class NetstormEditorState {
     testBattle(event) {
         const app = this.#live();
         try { return dispatchEditorTestBattle(event, this.#selection, {
-            snapshot: () => {
-                this.#snapshotCurrentMap();
-                // sidecar 준비 실패만 경고로 처리한다. snapshot/Guide/상태 오류는 상위 진단에 남긴다.
-                try {
-                    this.#active.scenarioUi?.prepareTest();
-                    if (!this.#scenario.ensureEnglish(app._clientFort.current())) throw new Error('삭제한 English 시나리오를 Scenario의 Save로 다시 작성하세요');
-                }
-                catch (error) { throw new EditorScenarioPrepareError(error.message, { cause: error }); }
-            },
-            currentFortName: () => app._clientFort.currentBytes(), guide: makeNetstormEditorTestGuide(app, this.#scenario),
+            snapshot: () => this.#saveMap(), // 지도와 시나리오를 저장한 뒤에만 Guide를 바꾼다.
+            currentFortName: () => app._clientFort.currentBytes(), guide: makeNetstormEditorTestGuide(app, () => this.#maps.store.testReader()),
             pending: (name) => setPendingFortName(app._clientFort.pendingBytes(), name, () => { throw new Error('편집 복귀 이름의 확장자 진단'); }), requestEdit: () => this.#requestEdit(),
         }); } catch (error) {
             if (!(error instanceof EditorScenarioPrepareError)) throw error;
-            app._runScriptCommand({ name: 'Warning', argument: error.message }); return true;
+            this.#maps.show(error.message); return true;
         }
     }
 
@@ -553,11 +559,14 @@ export class NetstormEditorState {
 
     // 실제 Scenario 명령에서만 현재 설치 owner의 페이지/입력 수명을 지연 생성한다.
     scenarioEvent(event) {
-        const active = this.#editable(); active.scenarioUi ??= new NetstormEditorScenarioUi(this.#app, this.#scenario, () => this.#editable()); return active.scenarioUi.event(event);
+        const active = this.#editable(); active.scenarioUi ??= new NetstormEditorScenarioUi(this.#app, this.#maps, () => this.#editable(), () => this.#saveMap()); return active.scenarioUi.event(event);
     }
 
     // 열린 Scenario만 같은 큐를 모달 우선순위로 분배하며 닫힌 경우 원래 World 입력에 남긴다.
     scenarioFrame() { return this.#active?.scenarioUi?.frame() ?? false; }
+
+    // 실제 창 검사에 열린 시나리오 메뉴의 행 글자나 label 행의 화면 좌표를 준다. 게임 동작은 쓰지 않는다. (2026-12-31 EL-NSMAP-4)
+    scenarioView(label = null) { const ui = this.#active?.scenarioUi; return label === null ? ui?.labels() ?? [] : ui?.controlPoint(label) ?? null; }
 
     // 실제 진단/IME 경계는 같은 현재 모달의 토큰만 읽는다.
     scenarioDialog() { return this.#active?.scenarioUi?.current() ?? 0; }
@@ -624,9 +633,9 @@ export class NetstormEditorState {
         this.#polling = true;
         try {
             this.#state.poll();
-            if (next === 4) { this.#mainMenuPending = false; this.#showDirectMetaFailure(); } // 메뉴 공개 뒤 직접 접속 실패 안내(2026-12-24 EL-MPIP-1)
+            if (next === 4) { this.#mainMenuPending = false; this.#maps.flush(); this.#showDirectMetaFailure(); } // 메뉴 공개 뒤 직접 접속 실패 안내(2026-12-24 EL-MPIP-1)
             const active = this.#active; // State3 continuation이 실제 current1/2로 바뀌어 확정된 경우도 같은 UI 공개를 이어 받는다.
-            if (active?.world === app._campaignWorld && active?.install.checkpoint.state.ready && active.ui.state.tailReady && !active.ui.state.committed) active.ui.complete();
+            if (active?.world === app._campaignWorld && active?.install.checkpoint.state.ready && active.ui.state.tailReady && !active.ui.state.committed) { active.ui.complete(); if (app._clientGameplay.world.editor) this.#maps.flush(); } // Test Battle을 시작하며 저장한 맵의 알림은 편집 화면으로 돌아온 뒤에 보인다.
             return true;
         } finally { this.#polling = false; }
     }

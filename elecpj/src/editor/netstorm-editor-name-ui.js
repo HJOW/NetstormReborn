@@ -63,7 +63,8 @@ export class NetstormEditorNameUi {
             translate: (value) => app._resources.translate(value), changed, currentName: () => app._clientFort.current(),
             alnum: (byte) => (byte >= 48 && byte <= 57) || (byte >= 65 && byte <= 90) || (byte >= 97 && byte <= 122),
             path: (name) => { app._clientFort.fileSpec().selectFort(); app._clientFort.selectFileSpec(); return this.#files.resolve(app._gameData.pathSpec(app._clientFort.selectedFileSpec(), name)); },
-            exists: (path) => this.#files.work.exists(path) || (!this.#files.deleted(path) && this.#files.source.tryRead(path) !== null), tell: (name) => this.#tell(name),
+            exists: (path) => this.#controls.taken ? this.#controls.taken(path) : this.#files.work.exists(path) || (!this.#files.deleted(path) && this.#files.source.tryRead(path) !== null), // 같은 이름의 nsmap이나 기존 맵이 있으면 새 이름으로 쓰지 않는다. (2026-12-31 EL-NSMAP-2)
+            tell: (name) => this.#tell(name),
             readFort: (name) => { const token = this.#strings.store(name); app._clientInputQueue.pushCommand(READ_FORT, token, token); },
             header: this.#controls.header, setName: this.#controls.setName,
             clipboardRead: (bytes) => app._chatClipboardRead(bytes), clipboardWrite: (bytes) => app._chatClipboardWrite(bytes),
@@ -160,5 +161,5 @@ export class NetstormEditorNameUi {
     // Client 최종 종료의 예비 검사다. 이름 입력 프레임이 복귀하기 전 UI를 닫지 않는다.
     assertCanDispose() { if(this.#running)throw new Error('이름 UI callback 실행 중 Client 반납'); }
     // 모달을 닫고 자신이 가린 같은 목록만 복원한다. 다른 창을 뒤늦게 덮어쓰지 않는다.
-    close() { const app = this.#app; this.#dialog?.close(); this.#dialog = null; this.#notice = null; if (app._mainMenu.dialog === this) app._mainMenu.setDialog(this.#previous); this.#previous = null; app._displayDirty = true; }
+    close() { const app = this.#app; this.#dialog?.close(); this.#dialog = null; this.#notice = null; if (app._mainMenu.dialog === this) app._mainMenu.setDialog(this.#previous); this.#previous = null; app._displayDirty = true; this.#controls.closed?.(); } // 이름 창이 가렸던 화면을 복원한 뒤 다른 이름으로 저장한 맵의 알림을 보인다.
 }

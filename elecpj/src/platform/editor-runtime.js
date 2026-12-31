@@ -1,6 +1,7 @@
 // 실제 Edit 목록/ReadFort와 같은 앱의 Native State Poll을 연결한다. 파일 장치는 첫 선택 때만 만든다.
 import { createEditorCatalogExtensions } from './editor-catalog.js';
 import { createEditorFiles } from './editor-files.js';
+import { NetstormEditorMaps } from '../editor/netstorm-editor-maps.js'; // 편집 화면·이름 창·사용자 캠페인이 함께 쓰는 nsmap 저장소다. (2026-12-31 EL-NSMAP-2)
 import { dispatchClientMetaCommand, openClientMetaDescription } from '../network/client-meta-command.js'; // 메타 항해/영역 명령의 현재 Client 분배다.
 import { ScriptStringRing } from '../../../webpj/www/ui/script-command.js'; // 신규 이름과 일반 목록이 같은 원문80칸 문자열을 빌린다.
 import { NetstormEditorState } from '../editor/netstorm-editor-state.js';
@@ -51,19 +52,20 @@ export function createEditorExtensions(host) {
     const states = new WeakMap(); // 앱별 장기 Native owner이며 별도 전역 World/Player를 만들지 않는다.
     const missionCommands = createMissionScriptCommands(); // 앱별 대본 명령 예약 목록이다. (2026-12-25 E3020)
     const capture = createScreenCapture(); // 앱별 WebM 녹화 수명이다. 편집 장치를 만들지 않아도 동작한다.
+    const mapStores = new WeakMap(), maps = (app) => { let current = mapStores.get(app); if (!current) { current = new NetstormEditorMaps(app, createEditorFiles(host)); mapStores.set(app, current); } return current; }; // 앱별 맵 저장소다. 편집을 연 적이 없어도 사용자 캠페인이 쓴다. (2026-12-31 EL-NSMAP-2)
     // 첫 실제 파일/편집 명령까지 root/카탈로그/State 분배기를 만들지 않는다.
     const state = (app) => {
         let current = states.get(app);
         if (!current) {
-            const files = createEditorFiles(host), strings=new ScriptStringRing(), native = new NetstormEditorState(app, files, host.savedState, {fortSelectionStrings:strings});
-            current = { state: native, nameUi: new NetstormEditorNameUi(app, files, (name) => catalog['editor.readMode']?.() === 0 ? native.requestMultiplayer(name) : native.request(name), { strings, header: () => native.fortNameHeader(), setName: (name) => native.saveAs(name) }), audioTask: null, error: null }; states.set(app, current);
+            const store = maps(app), files = store.files, strings=new ScriptStringRing(), native = new NetstormEditorState(app, files, host.savedState, {fortSelectionStrings:strings,maps:store});
+            current = { state: native, nameUi: new NetstormEditorNameUi(app, files, (name) => catalog['editor.readMode']?.() === 0 ? native.requestMultiplayer(name) : native.request(name), { strings, header: () => native.fortNameHeader(), setName: (name) => native.saveAs(name), taken: (path) => store.store.takenPath(path), closed: () => { if (app._clientGameplay?.world.editor) native.flushMapNotice(); } }), audioTask: null, error: null }; states.set(app, current);
         }
         return current;
     };
     // 최종 Client 종료에서만 기존 소비자를 조회한다. 정리 때문에 새 파일/State를 생성하지 않는다.
     const assertCanDispose = (app) => { const current=states.get(app);current?.state.assertCanDispose();current?.nameUi.assertCanDispose(); };
     // 같은 Root의 모달과 실제 편집 World를 반납한 뒤에만 이전 Client 참조를 장부에서 제거한다.
-    const dispose = (app) => { pageInputs.get(app)?.close(); capture.dispose(app)?.catch?.(error => console.error('녹화 반납 실패:', error));const current=states.get(app);if(!current)return;assertCanDispose(app);current.nameUi.close();current.state.dispose();states.delete(app); };
+    const dispose = (app) => { pageInputs.get(app)?.close(); capture.dispose(app)?.catch?.(error => console.error('녹화 반납 실패:', error));const current=states.get(app);if(!current)return;assertCanDispose(app);current.nameUi.close();current.state.dispose();states.delete(app);mapStores.delete(app); };
     // 뗌은 Native 파일 owner를 만들기 전 소비하며 누름일 때만 실제 장치를 선택한다.
     const deleteCommand = (app, event) => dispatchSavedStateDelete(event, () => state(app).state.deleteSavedState());
     // release/미허용 모드/선택0은 파일·World owner를 만들지 않는다. 선택된 가상 변경만 실제 편집 Session을 요구한다.
@@ -136,7 +138,7 @@ export function createEditorExtensions(host) {
             client.connectionGlobals().sendMutable(target, bytes, client.playerRecords().records()); return true;
         },
         // 공식 목록 밖의 미션(사용자 제작 캠페인)은 설치·사용자 폴더의 대본과 섬 파일로 시작한다. (2026-12-25 E3020)
-        'campaign.missionSource': (app, name) => userMissionSource(app, (path) => host.editorFiles.catalogRead(path), name),
+        'campaign.missionSource': (app, name) => maps(app).missionSource(name, (path) => host.editorFiles.peek(path), (read) => userMissionSource(app, read, name)), // 같은 이름의 nsmap이 있으면 지도와 대본을 그 파일에서 읽는다. 미션을 시작하기만 해서는 사용자 폴더에 파일을 복사하지 않는다. (2026-12-31 EL-NSMAP-2)
         'editor.command': (app, command) => {
             if (catalog['editor.command']?.(app, command)) return true;
             const name = String(command.name).toLowerCase();
@@ -163,6 +165,8 @@ export function createEditorExtensions(host) {
             if (name !== 'readfort') return false;
             if(catalog['editor.readMode']?.()===0)state(app).state.queueMultiplayerRead(String(command.argument??''));else state(app).state.request(String(command.argument??'')); return true;
         },
+        // 실제 창 검사용 조회다. 편집 상태를 새로 만들지 않는다. (2026-12-31 EL-NSMAP-4)
+        'editor.scenarioView': (app, label = null) => states.get(app)?.state.scenarioView(label) ?? (label === null ? [] : null),
         // 같은 입력 단계와 문자/붙여넣기 경계만 빌린다. World/Guide를 만들어 모달을 가장하지 않는다.
         'input.dialog': (app) => states.get(app)?.state.scenarioDialog() || states.get(app)?.state.multiplayerInputToken() || states.get(app)?.nameUi.current() || pageInputs.get(app)?.current() || 0,
         'input.frame': (app) => {

@@ -7,7 +7,7 @@ import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 import { NetstormEditorState } from '../src/editor/netstorm-editor-state.js';
 import { SAVE_GO_MAIN } from '../src/editor/editor-save-go-main.js';
 import { EDITOR_TEST_BATTLE } from '../src/editor/editor-test-battle.js';
-import { EditorScenarioFiles, makeEditorScenarioFileHooks } from '../src/editor/editor-scenario-files.js';
+import { NetstormEditorMaps } from '../src/editor/netstorm-editor-maps.js';
 
 // 실제 사용자 저장 파일은 같은 main 장치를 사용한다. DOM은 외부 단추의 부착만 제공한다.
 const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js');
@@ -31,14 +31,14 @@ function dispose(s) {
 
 test('제품 State3 Guide 조기 반환은 앞단/HUD를 반복하지 않고 phase를 보존한 뒤 다음7에서만 새 World를 설치한다', (t) => {
     const s = scene(t), { app, state } = s, blocks = app._clientLocal.state(), previous = app._campaignWorld, beforePhase = blocks.phase.slice(), beforeOld = blocks.old.slice(); // 이전 정상 Editor와 전체 상태를 보관한다.
-    const scenario = new EditorScenarioFiles(makeEditorScenarioFileHooks(s.files, app._gameData)), title = app._refreshFortWindowTitle.bind(app), interpret = app._interpretClientStateOptions.bind(app); // 실제 생성한 English와 파일을 같은 Guide에 제공한다.
+    const maps = new NetstormEditorMaps(app, s.files).store; maps.open('TEST01'); maps.finishOpening(); maps.save(); const source = maps.testReader(), title = app._refreshFortWindowTitle.bind(app), interpret = app._interpretClientStateOptions.bind(app); // 기존 맵의 실제 파일을 같은 Guide에 제공한다.
     let redirected = false, prefixes = 0, runtime, script;
     app._interpretClientStateOptions = () => { prefixes++; return interpret(); };
     app._refreshFortWindowTitle = () => {
         title();
         if (!redirected && blocks.current[0] === 3) {
             redirected = true; state.request('TEST01'); blocks.current[0] = 2; app._clientFort.currentBytes().set(Buffer.from('TEST01\0')); // CPP continuation fixture와 같은 이름/선택 분기 입력이다.
-            app._clientGuide.begin('TEST01', 0, 0, (path) => scenario.readForMission('TEST01', path));
+            app._clientGuide.begin('TEST01', 0, 0, source);
             ({ runtime, script } = app._clientGuide.current());
         }
     };
