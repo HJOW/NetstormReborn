@@ -5,12 +5,13 @@
 | 구분 | 남은 일 |
 | --- | --- |
 | 앞선 작업(2026-12-30, 소스 점검에서 발견) | [CM-AUD-1 희생 의식과 대기실의 전용 음악](#cm-aud-1). cpppj 1600, webpj·elecpj E3079로 세 판본 모두 끝났다(dotnetpj는 원래 연결돼 있었다) |
-| **다음 작업(2026-12-31 등록)** | **[22차 커스텀 맵 새 포맷 `nsmap`](#nsmap).** 공통 자료와 cpppj·elecpj([E3084](docs/elecpj-nsmap-3084-20261231.md))·dotnetpj([2.517~2.519](docs/dotnet-nsmap-2519-20261231.md)) 구현과 서로 여는 확인이 끝났다. 배포본 확인과 맵 제작 안내도 끝났다([배포 기록](docs/nsmap-release-20261231.md)). [CM-GUIDE-1](#cm-guide-1)과 cpppj 전체 회귀도 끝났다([배포 기록](docs/guides-release-20261231.md)). 맨 마지막으로 미룬 [cpppj의 16차 FSR 3.1](#cpp-stage-16-18-21)도 [1607](docs/cpp-fsr31-1607-20261231.md)에서 끝나 **cpppj에 등록된 자동 작업은 없다.** 1607의 전체 회귀와 배포 ZIP도 끝났다([배포 기록](docs/fsr31-release-20261231.md)). 2026-12-30에 등록한 [21차 "Twisted Tide" 추가 조정](#keep-your-island-balance-3)은 네 판본 모두 끝났다([E3080](docs/keep-island-balance-e3080-20261230.md), [2.514·1601](docs/keep-island-balance-dn2514-cp1601-20261230.md)) |
+| **다음 작업(2027-01-01 등록, 착수 결정 대기)** | **[커스텀 맵 목록 창 개편](#editor-map-list).** 한 줄에 맵 하나, 화살표 페이지 버튼, 검색. 타당성 검토와 [공통 계약](docs/editor-map-list-contract-20270101.md)까지 끝났고 코드는 시작하지 않았다. cpppj·elecpj·dotnetpj가 대상이고 webpj는 제외다 |
+| 앞선 작업(2026-12-31 등록, 완료) | **[22차 커스텀 맵 새 포맷 `nsmap`](#nsmap).** 공통 자료와 cpppj·elecpj([E3084](docs/elecpj-nsmap-3084-20261231.md))·dotnetpj([2.517~2.519](docs/dotnet-nsmap-2519-20261231.md)) 구현과 서로 여는 확인이 끝났다. 배포본 확인과 맵 제작 안내도 끝났다([배포 기록](docs/nsmap-release-20261231.md)). [CM-GUIDE-1](#cm-guide-1)과 cpppj 전체 회귀도 끝났다([배포 기록](docs/guides-release-20261231.md)). 맨 마지막으로 미룬 [cpppj의 16차 FSR 3.1](#cpp-stage-16-18-21)도 [1607](docs/cpp-fsr31-1607-20261231.md)에서 끝나 **cpppj에 등록된 자동 작업은 없다.** 1607의 전체 회귀와 배포 ZIP도 끝났다([배포 기록](docs/fsr31-release-20261231.md)). 2026-12-30에 등록한 [21차 "Twisted Tide" 추가 조정](#keep-your-island-balance-3)은 네 판본 모두 끝났다([E3080](docs/keep-island-balance-e3080-20261230.md), [2.514·1601](docs/keep-island-balance-dn2514-cp1601-20261230.md)) |
 | 앞선 작업(2026-12-30 사용자 지시, 완료) | [21차 유닛 업그레이드 정책 변경](#keep-your-island-upgrade-2). 네 판본 모두 끝났다. 이어서 [cpppj의 16차 FSR 3.1](#cpp-stage-16-18-21)도 1607에서 끝났다 |
 | 앞선 작업(2026-12-30 등록, 완료) | **[메인 메뉴 추가 요구](#main-menu-additions).** ① 업데이트·기술 지원 팁 삭제와 ② 도움말 메뉴의 "지식"은 네 판본 공통이고, ③ `homepage.js`는 webpj·elecpj만 한다. ③은 E3071, cpppj의 ①·②는 1593에서 끝났다. webpj·elecpj의 ①·②는 E3072, dotnetpj의 ①·②는 2.510에서 끝났다. **네 판본 모두 완료다.** |
 | **cpppj 새 적용 대상(2026-12-30 사용자 결정)** | **[16차 FSR 3.1 옵션, 18차 향상된 에셋, 21차 "Twisted Tide"](#cpp-stage-16-18-21).** **18차(CP-ENH-1~3)는 1594에서 끝났다.** **21차(CP-KYIS-1~6)는 1595·1596에서 끝났다.** **16차(CP-FSR31-1~4)는 [1607](docs/cpp-fsr31-1607-20261231.md)에서 끝났다.** 남은 것은 별도 그래픽 카드와 실제 4K 화면의 사용자 확인이다. |
 | 앞선 공통 작업(2026-12-29 등록, 완료) | **① [MCP 메시지 창 도구와 AI 플레이용 조회](#mcp-dialog-play), ② [개선 AI의 사제 안전](#ai-priest-safety).** ①은 네 판본 모두 끝났다. ②도 네 판본 모두 끝났다(1592·2.503·E3064). 그다음 **③ [21차 캠페인 조정](#keep-your-island-tuning)**(시작 자금 1000, 먼 간헐천, 경로 2배)와 ④ [21차 유닛 업그레이드](#keep-your-island-upgrade)도 세 판본에서 끝났다(E3066·E3067·2.505). |
-| cpppj·공통 자동 작업 | **[22차 `nsmap`](#nsmap)과 [CM-GUIDE-1](#cm-guide-1)은 전체 회귀와 배포본까지 끝났다.** **21차 [공통 자료 CM-KYIS](#keep-your-island)는 완료(2026-12-29).** [21차 유닛 업그레이드](#keep-your-island-upgrade)도 끝났다. cpppj의 [메인 메뉴 추가 요구](#main-menu-additions)도 1593에서 끝났다. 위의 [새 적용 대상](#cpp-stage-16-18-21)도 모두 끝나 남은 자동 작업은 없다. LAN 기도 종료 결함 [CP-PRAY-1](#cp-pray-1)은 1591에서 고쳤다. CP-DIFF-4~9 완료1590, CM-BSOD-1은 전체 11회 충돌 0·사용자 결정으로 추가 관찰 종료. DN·WB·EL은 각 인계의 재개 순서를 따른다. |
+| cpppj·공통 자동 작업 | **[22차 `nsmap`](#nsmap)과 [CM-GUIDE-1](#cm-guide-1)은 전체 회귀와 배포본까지 끝났다.** **21차 [공통 자료 CM-KYIS](#keep-your-island)는 완료(2026-12-29).** [21차 유닛 업그레이드](#keep-your-island-upgrade)도 끝났다. cpppj의 [메인 메뉴 추가 요구](#main-menu-additions)도 1593에서 끝났다. 위의 [새 적용 대상](#cpp-stage-16-18-21)도 모두 끝났다. 새로 등록한 [맵 목록 창 개편](#editor-map-list)만 착수 결정을 기다린다. LAN 기도 종료 결함 [CP-PRAY-1](#cp-pray-1)은 1591에서 고쳤다. CP-DIFF-4~9 완료1590, CM-BSOD-1은 전체 11회 충돌 0·사용자 결정으로 추가 관찰 종료. DN·WB·EL은 각 인계의 재개 순서를 따른다. |
 | 사용자 확인 | 자연 완주·개선 AI 체감·실물 LAN/WAN·음향·번역·물리 입력 — [0.3](#user-checks) |
 | 보류 | CD 10.72(D1), 한국어 선명도(D8), CP/DN 조각 회전(D11), 방어·초반 경제 AI(CP-AIDEF-1) — [0.2](#decisions) |
 | 정보 필요 | 알려진 버그 12건의 재현 조건(D4) |
@@ -632,6 +633,19 @@ AGENTS.md `69e76d135`에서 바뀌었다. **순서는 사용자가 정했다: we
 - [x] **CP-NSMAP-7 실제 창 확인과 배포.** 세 판본의 창 확인과 서로 열기는 [2.517~2.519](docs/dotnet-nsmap-2519-20261231.md)에서, 새 ZIP의 압축 해제본 확인과 안내 문서는 [배포 기록](docs/nsmap-release-20261231.md)에서 끝났다. cpppj 전체 회귀는 1606에서 5,642건 실패 0이다([배포 기록](docs/guides-release-20261231.md)). 완료 기준: 계약 7절의 5·6번을 실제 창에서 확인하고, 세 판본의 파일을 서로 열어 본다. 전체 검사와 새 ZIP의 압축 해제본 확인을 마치고, 맵 제작 안내([mission-script.md](docs/formats/mission-script.md))와 형식 문서를 고친다. 선행: CP-NSMAP-4·6, DN-NSMAP-4, EL-NSMAP-4.
 - [x] <a id="cm-guide-1"></a>**CM-GUIDE-1 사용자 제작 캠페인의 `Guide` 파일을 사용자 맵 폴더에서도 읽기(cpppj·dotnetpj).** 2026-12-31 배포본 확인에서 찾아 [1606](docs/cpp-canon-1606-20261231.md)·[2.520](docs/dotnet-guides-2520-20261231.md)에서 끝냈다([배포 기록](docs/guides-release-20261231.md)). 전에는 게임 폴더의 `d`에서만 읽었다. 완료 기준: 두 판본이 `CustomMaps\D`의 `Guide*.<언어>`를 목록에 넣고, 같은 이름이면 사용자 폴더 것을 쓰며, 공식 캠페인 목록은 그대로다. [nsmap.md](docs/formats/nsmap.md)의 폴더 표를 고친다.
 - [ ] **[사용자] 만든 맵의 완주와 번역 문장 확인.** 배포본이 준비됐다.
+
+<a id="editor-map-list"></a>
+
+### 0.35 커스텀 맵 목록 창 개편(2027-01-01 사용자 요청) — 착수 결정 대기
+
+**요구.** 메인 메뉴 → Edit의 목록 창에서 ① 한 줄에 맵 하나만 보이고 ② 페이지 이동을 글자 없는 화살표 버튼으로 따로 두고 ③ 검색 기능을 넣는다. 타당성 검토 결과와 창의 동작, 완료 기준은 [공통 계약](docs/editor-map-list-contract-20270101.md)이 기준이다. 세 판본 모두 있는 부품으로 만들 수 있다. webpj는 Edit가 없어 제외한다.
+
+순서는 cpppj → [elecpj](LEFT_JOBS.webpj.md#editor-map-list) → [dotnetpj](LEFT_JOBS.dotnetpj.md#editor-map-list)다. 검색 방식은 창 안의 검색 칸을 권장했고 사용자 확인을 기다린다.
+
+- [x] **CM-MAPLIST-1 타당성 검토와 공통 계약.** 2027-01-01 완료. 640×480에서 버튼이 화면 밖으로 나가는 것과 두 열의 순서가 뒤집힌 것을 실제 화면에서 찾았다. 새 창으로 함께 없앤다.
+- [ ] **CP-MAPLIST-1 거르기와 페이지 계산.** 화면과 파일에 의존하지 않는 부품이다. 완료 기준: 줄 수 0·1·한 페이지·한 페이지+1·552에서 빠지거나 겹치는 줄이 없고, 계약 4.1·4.3절의 줄 수와 검색 규칙을 지킨다. 다른 판본이 쓸 입력과 결과 표본을 함께 만든다.
+- [ ] **CP-MAPLIST-2 전용 목록 창.** 검색 칸, 한 열 목록, 화살표 버튼, 페이지 숫자를 넣고 Edit의 목록을 이 창으로 바꾼다. 완료 기준: 계약 6절의 1~7번. `TellMapMenus`의 원본 대조 시험은 그대로 통과한다. 선행: CP-MAPLIST-1.
+- [ ] **CP-MAPLIST-3 MCP와 실제 창 확인, 안내 문서.** 완료 기준: 계약 6절의 8번. 네 해상도와 여섯 언어를 확인하고, 이 창을 누르던 기존 확인 도구와 도움말·맵 제작 안내의 설명을 고친다. 전체 회귀와 배포 ZIP은 시점을 사용자에게 묻는다. 선행: CP-MAPLIST-2.
 
 <a id="done"></a>
 

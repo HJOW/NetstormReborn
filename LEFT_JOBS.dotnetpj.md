@@ -8,7 +8,7 @@
 
 | 구분 | 지금 있는 일 | 자세한 곳 |
 | --- | --- | --- |
-| **다음 작업** | [22차 커스텀 맵 새 포맷 `nsmap`](#nsmap) 구현은 [2.517~2.519](docs/dotnet-nsmap-2519-20261231.md)에서 끝났다. 배포본도 확인했다([배포 기록](docs/nsmap-release-20261231.md)). 전체 회귀는 2.519에서 실패 0이다. [CM-GUIDE-1](LEFT_JOBS.md#cm-guide-1)도 [2.520](docs/dotnet-guides-2520-20261231.md)에서 끝났다. **남은 등록 작업은 없다.** [21차 추가 조정](#keep-your-island)(DN-KYIS-15)은 [2.514](docs/keep-island-balance-dn2514-cp1601-20261230.md)에서 끝났다. 그 앞에 등록된 작업은 모두 끝났다. 2026-12-30의 메인 메뉴 추가 요구(DN-TIP-1, DN-KNOW-1~2)는 2.510에서, 2026-12-29에 등록한 작업은 2.502~2.509에서 끝났다 | [작업 항목](#main-menu-additions) |
+| **다음 작업** | [22차 커스텀 맵 새 포맷 `nsmap`](#nsmap) 구현은 [2.517~2.519](docs/dotnet-nsmap-2519-20261231.md)에서 끝났다. 배포본도 확인했다([배포 기록](docs/nsmap-release-20261231.md)). 전체 회귀는 2.519에서 실패 0이다. [CM-GUIDE-1](LEFT_JOBS.md#cm-guide-1)도 [2.520](docs/dotnet-guides-2520-20261231.md)에서 끝났다. **새 작업은 [커스텀 맵 목록 창 개편](#editor-map-list)(DN-MAPLIST-1~2) 하나이며 착수 결정을 기다린다.** [21차 추가 조정](#keep-your-island)(DN-KYIS-15)은 [2.514](docs/keep-island-balance-dn2514-cp1601-20261230.md)에서 끝났다. 그 앞에 등록된 작업은 모두 끝났다. 2026-12-30의 메인 메뉴 추가 요구(DN-TIP-1, DN-KNOW-1~2)는 2.510에서, 2026-12-29에 등록한 작업은 2.502~2.509에서 끝났다 | [작업 항목](#main-menu-additions) |
 | 이 PC에서 바로 할 수 있는 일 | 위 작업 말고 사용자 확인·장치·허락 없이 할 수 있는 새 구현은 없다. 21차 캠페인([DN-KYIS](#keep-your-island))은 2.496에서 끝났다. 정기 전체 회귀([5절](#regression-next))는 시작 시점을 사용자에게 묻는다. Linux 영상·모드 라이브러리(R10-08·09)는 2.506에서 끝났다 | [DN-KYIS](#keep-your-island)·[재대조](#dn-experience)·[FSR 3.1](#dotnet-dlss)·[R10](#r10-detail) |
 | 다른 PC·장치가 필요한 일 | 실제 GPU가 있는 Linux, PC 두 대의 LAN, Apple Silicon Mac, Windows 11/ARM·4K·다른 GPU | [DN-V6](#verify-bundles)·[R10](#r10-detail) |
 | 사용자가 할 일 | 직접 플레이·완주, 전체화면·소리·터치, 번역 문장 검수 | [사용자 개입 목록](#user-needed) |
@@ -64,6 +64,11 @@
 - [x] **DN-NSMAP-3 메시지·번역 편집 화면.** [2.517~2.519](docs/dotnet-nsmap-2519-20261231.md) 완료. 기준은 [1603](docs/cpp-canon-1603-20261231.md)·[1604](docs/cpp-canon-1604-20261231.md)다. 구역이 모자란 맵은 [1605](docs/cpp-canon-1605-20261231.md)처럼 거부한다. 언어 선택, 메시지 목록, 문구 편집, 메시지·버튼 추가와 삭제. 완료 기준: 여섯 언어에서 화면과 저장 결과가 cpppj와 같다. 선행: DN-NSMAP-2, CP-NSMAP-6.
 - [x] **DN-NSMAP-4 개발 빌드의 실제 창과 교차 확인.** [2.517~2.519](docs/dotnet-nsmap-2519-20261231.md) 완료. 완료 기준: 계약 7절의 5·6번을 실제 시계로 확인하고, cpppj와 elecpj가 저장한 맵을 열어 다시 저장해도 내용이 같다. 선행: DN-NSMAP-3.
 - [x] **DN-NSMAP-5 배포본과 문서.** [배포 기록](docs/nsmap-release-20261231.md) 완료. 완료 기준: 압축을 푼 Windows 배포본에서 한국어로 cpppj와 나란히 확인하고, WSL의 Linux x64 배포본에서 만들기·저장·Test Battle을 확인한다. 소스 배포판도 빌드된다. 전체 회귀는 시작 시점을 사용자에게 묻는다. 선행: DN-NSMAP-4, CP-NSMAP-6, EL-NSMAP-4.
+
+<a id="editor-map-list"></a>**커스텀 맵 목록 창 개편(2027-01-01 사용자 요청) — 착수 결정 대기.** [공통 계약](docs/editor-map-list-contract-20270101.md)과 [cpppj 항목](LEFT_JOBS.md#editor-map-list)을 따른다. Edit의 맵 목록을 한 줄에 하나로 바꾸고, 화살표 페이지 버튼과 검색을 넣는다. 연결할 곳은 `HostEditorSelection`·`HostHtmlFactory`이고, 창은 `HostSaveFortDialog`의 부품으로 만든다. `TellMapMenus`는 멀티플레이 저장 요새 목록이 계속 쓰므로 고치지 않는다.
+
+- [ ] **DN-MAPLIST-1 거르기·페이지 계산과 전용 창.** 완료 기준: 공통 표본의 결과가 cpppj와 같고 계약 6절의 1~7번을 지킨다. 640×480에서 지금 버튼이 화면 밖으로 나가는지도 먼저 확인한다. 선행: CP-MAPLIST-2.
+- [ ] **DN-MAPLIST-2 MCP와 실제 창 확인.** 완료 기준: 계약 6절의 8번. 실제 시계로 cpppj와 나란히 비교하고 두 그래픽 모드와 WSL의 Linux에서 본다. 전체 회귀와 배포본은 시점을 사용자에게 묻는다. 선행: DN-MAPLIST-1, CP-MAPLIST-3.
 
 <a id="main-menu-additions"></a>**메인 메뉴 추가 요구(2026-12-30 사용자 요청) — 완료(2.510).** [공통 계약](docs/main-menu-additions-contract-20261230.md)과 [cpppj 항목](LEFT_JOBS.md#main-menu-additions)을 따른다. `homepage.js`는 webpj·elecpj 전용이라 dotnetpj에는 할 일이 없다. 옮기기 전에 [1593 기록](docs/cpp-canon-1593-20261230.md)의 "다른 판본이 알아야 할 것"을 본다.
 

@@ -6,7 +6,8 @@
 
 | 구분 | 할 일 | 자세히 |
 | --- | --- | --- |
-| **다음 작업(2026-12-31 등록)** | **[22차 커스텀 맵 새 포맷 `nsmap`](#nsmap)은 elecpj 구현이 [E3084](docs/elecpj-nsmap-3084-20261231.md)에서 끝났다(EL-NSMAP-1~4).** 배포본(EL-NSMAP-5)도 E3085에서 끝났다([배포 기록](docs/nsmap-release-20261231.md)). webpj는 제외다. 다음 단위 번호는 E3086이다. 2026-12-31 요청인 웹 앱(PWA) 설정은 [E3081](docs/webpj-pwa-3081-20261231.md)에서 끝났고(Firefox 확인은 E3082, `homepage.js`가 빠져 실패하던 `smoke.spec.js` 수정은 E3083) 실제 기기 확인(UV-8)만 남았다. 웹 배포 ZIP은 사용자 결정으로 아직 만들지 않았다. [WB-KYIS-16·EL-KYIS-05 21차 추가 조정](#keep-your-island)은 E3080에서 끝났다. 붉은 다리는 사용자가 그대로 두기로 정했다([CM-KYIS-17](LEFT_JOBS.md#keep-your-island-balance-3)). 그 앞에 등록된 webpj의 두 작업은 끝났다: `homepage.js` 2차 메뉴([E3073](docs/webpj-elecpj-homepage-submenu-3073-20261230.md)), 메인 메뉴·도움말의 웹 접근성([E3074](docs/webpj-menu-accessibility-3074-20261230.md)) — [0.26](#web-menu-a11y). 앞서 등록한 2026-12-30의 메인 메뉴 추가 요구(팁 삭제·"지식"·`homepage.js`)는 E3071·E3072에서 마쳤다. 남은 것은 사용자·장치 확인이다 | [0.25](#main-menu-additions)·[사용자 개입](#user-needed) |
+| **다음 작업(2027-01-01 등록, 착수 결정 대기)** | **[커스텀 맵 목록 창 개편](#editor-map-list)(EL-MAPLIST-1~2, elecpj만).** cpppj 구현 뒤에 한다. webpj는 Edit가 없어 제외다 | [0.29](#editor-map-list) |
+| 앞선 작업(2026-12-31 등록, 완료) | **[22차 커스텀 맵 새 포맷 `nsmap`](#nsmap)은 elecpj 구현이 [E3084](docs/elecpj-nsmap-3084-20261231.md)에서 끝났다(EL-NSMAP-1~4).** 배포본(EL-NSMAP-5)도 E3085에서 끝났다([배포 기록](docs/nsmap-release-20261231.md)). webpj는 제외다. 다음 단위 번호는 E3086이다. 2026-12-31 요청인 웹 앱(PWA) 설정은 [E3081](docs/webpj-pwa-3081-20261231.md)에서 끝났고(Firefox 확인은 E3082, `homepage.js`가 빠져 실패하던 `smoke.spec.js` 수정은 E3083) 실제 기기 확인(UV-8)만 남았다. 웹 배포 ZIP은 사용자 결정으로 아직 만들지 않았다. [WB-KYIS-16·EL-KYIS-05 21차 추가 조정](#keep-your-island)은 E3080에서 끝났다. 붉은 다리는 사용자가 그대로 두기로 정했다([CM-KYIS-17](LEFT_JOBS.md#keep-your-island-balance-3)). 그 앞에 등록된 webpj의 두 작업은 끝났다: `homepage.js` 2차 메뉴([E3073](docs/webpj-elecpj-homepage-submenu-3073-20261230.md)), 메인 메뉴·도움말의 웹 접근성([E3074](docs/webpj-menu-accessibility-3074-20261230.md)) — [0.26](#web-menu-a11y). 앞서 등록한 2026-12-30의 메인 메뉴 추가 요구(팁 삭제·"지식"·`homepage.js`)는 E3071·E3072에서 마쳤다. 남은 것은 사용자·장치 확인이다 | [0.25](#main-menu-additions)·[사용자 개입](#user-needed) |
 | 지금 이 PC에서 할 수 있는 일 | **위 작업(앞 판본의 구현 뒤 가능) 말고 자동으로 할 수 있는 새 작업은 없다.** 21차 새 캠페인 [WB-KYIS·EL-KYIS](#keep-your-island)의 첫 구현은 E3058에서 마쳤다. [EL-SUB](#el-sub)는 E3047에서 완료했다. 실제 창 종료 지연은 재발할 때 원인을 판별한다(EL-5-01). Linux x64는 [E3041](docs/elecpj-linux-3041-20261228.md)에서 끝나 사람 확인만 남았다. 정기 회귀는 0.1절을 따른다 | [진행 순서](#next) |
 | 사용자가 할 일 | 21차 캠페인 체감과 완주([WB-KYIS-07](#keep-your-island)), 웹 직접 플레이(UV-1), Electron 편집·LAN·미션 확인(UV-2), 문장 검수(UV-3), 최종 엔딩(UV-6), 어려움 이상 개선 AI 상대(WB-AI20-02·EL-AI20-02) | [사용자 개입](#user-needed) |
 | 장치가 필요한 일 | 물리 모니터·소리·터치(UV-4), PC 두 대·다른 네트워크·다른 GPU·ARM64·macOS·Linux 실행(UV-5) | [0.13](#verification-bundles) |
@@ -459,6 +460,15 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
 - [x] **EL-NSMAP-3 메시지·번역 편집 화면.** [E3084](docs/elecpj-nsmap-3084-20261231.md) 완료. 언어 선택, 메시지 목록, 문구 편집, 메시지·버튼 추가와 삭제. 완료 기준: 여섯 언어에서 화면과 저장 결과가 cpppj와 같다. 선행: EL-NSMAP-2, CP-NSMAP-6.
 - [x] **EL-NSMAP-4 실제 창과 교차 확인.** [E3084](docs/elecpj-nsmap-3084-20261231.md) 완료. cpppj와 서로 연 맵 8개가 같다. 완료 기준: 계약 7절의 5·6번을 확인하고 cpppj가 저장한 맵을 열어 다시 저장해도 내용이 같다. dotnetpj와의 교차 확인은 DN-NSMAP-4에서 한다. 공유 소스를 고쳤으면 webpj와 elecpj 검사를 모두 통과하고, webpj 배포물에 `nsmap` 코드가 없다. 선행: EL-NSMAP-3.
 - [x] **EL-NSMAP-5 배포본과 문서.** E3085([배포 기록](docs/nsmap-release-20261231.md)) 완료. ARM64와 macOS는 실행하지 않았다. 완료 기준: 압축을 푼 Windows x64와 WSL의 Linux x64 배포본에서 만들기·저장·Test Battle을 확인하고 소스 배포판도 빌드된다. ARM64와 macOS는 장치가 있을 때 확인한다. 선행: EL-NSMAP-4, DN-NSMAP-4.
+
+<a id="editor-map-list"></a>
+
+### 0.29 커스텀 맵 목록 창 개편(elecpj, 2027-01-01 사용자 요청) — 착수 결정 대기, webpj 제외
+
+[공통 계약](docs/editor-map-list-contract-20270101.md)과 [cpppj 항목](LEFT_JOBS.md#editor-map-list)을 따른다. Edit의 맵 목록을 한 줄에 하나로 바꾸고, 화살표 페이지 버튼과 검색을 넣는다. 전용 코드는 `elecpj/`에 두고 `webpj/www`에는 넣지 않는다. 공유 소스를 고치게 되면 webpj의 동작이 그대로인지 양쪽 검사로 확인한다.
+
+- [ ] **EL-MAPLIST-1 거르기·페이지 계산과 전용 창.** 연결할 곳은 `elecpj/src/platform/editor-catalog.js`이고, 창은 새 맵 이름 창(`client-fort-name-dialog.js`)의 부품으로 만든다. 완료 기준: 공통 표본의 결과가 cpppj와 같고 계약 6절의 1~7번을 지킨다. `tell-map-menus.js`와 `menu-columns.js`는 멀티플레이 저장 요새 목록이 계속 쓴다. 선행: CP-MAPLIST-2.
+- [ ] **EL-MAPLIST-2 WebMCP와 실제 창 확인.** 완료 기준: 계약 6절의 8번과 여섯 언어·네 해상도의 실제 Electron 창. 이 창을 누르던 `smoke-editor-menus.mjs` 같은 도구를 고친다. webpj와 elecpj의 검사를 모두 통과한다. 선행: EL-MAPLIST-1, CP-MAPLIST-3.
 
 ## 1. 범위와 유지되는 결정
 
