@@ -7,11 +7,14 @@
 #include <vector>
 
 namespace netstorm::client { // 그래픽 장치 의존 출력기다. 게임 규칙/입력 좌표 계산은 Screen이 맡는다.
+class TemporalUpscaleInputs; // FSR 3.1에 줄 픽셀별 움직임·깊이·반응 마스크다(client/TemporalUpscaleInputs.h).
 // 한 프레임을 표시할 때의 후처리 선택이다.
 struct GpuPresentOptions {
     bool fsr{};               // FSR 1.0(EASU 업스케일 + RCAS 선명도)을 적용한다.
     bool antiAliasing{};      // 논리 해상도에서 윤곽선 안티앨리어싱(FXAA 3.11 방식을 단순화한 후처리)을 적용한다.
     float rcasSharpnessStops{0.2f}; // RCAS 선명도 스톱 값이다(0 최대, 클수록 약함, 공식 권장 0.2).
+    const TemporalUpscaleInputs* temporal{}; // 비어 있지 않고 fsr이 참이면 FSR 1.0 대신 FSR 3.1로 확대한다. 이번 화면으로 만든 입력이어야 한다. 쓸 수 없으면 FSR 1.0으로 그린다. (2026-12-31 CP1607)
+    float temporalMilliseconds{};            // 이전 화면부터 흐른 시간이다. FSR 3.1만 쓴다.
 };
 // 클라이언트 영역 안에서 논리 프레임이 놓일 사각형이다(레터박스 바깥은 검정).
 struct GpuOutputRect { int left{}, top{}, right{}, bottom{}; };
@@ -38,6 +41,14 @@ public:
     bool ReadBack(std::vector<std::uint8_t>& bgra, int& width, int& height);
     // 장치(어댑터) 이름이다. 소프트웨어 장치면 "Microsoft Basic Render Driver" 같은 이름이 된다.
     const std::string& AdapterName() const;
+    // 마지막으로 표시한 그림을 다시 계산하지 않고 한 번 더 내보낸다. 아직 표시한 적이 없거나 클라이언트 크기가 바뀌었으면 거짓이며 호출자가 새로 그린다. (2026-12-31 CP1607)
+    bool Repeat();
+    // 마지막 화면을 FSR 3.1로 확대했는지다.
+    bool TemporalActive() const;
+    // 이 출력기에서 FSR 3.1을 쓸 수 없는 이유다. 비어 있으면 쓰는 중이거나 아직 시도하지 않았다. 한 번 정해지면 출력기를 다시 만들 때까지 FSR 1.0만 쓴다.
+    const std::string& TemporalFailure() const;
+    // 시험 전용: FSR 3.1의 DirectX 12 장치만 잃은 상태로 만든다.
+    void RemoveTemporalDeviceForTest();
     // 마지막 실패 이유(성공하면 빈 문자열)다.
     const std::string& LastError() const;
 private:

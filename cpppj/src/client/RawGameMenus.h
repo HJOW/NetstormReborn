@@ -1,6 +1,7 @@
 // 원본10.78 Game/Edit/View/Options/Players 부모를 같은 controlled 메뉴에 작성한다.
 #pragma once
 #include "client/RawGameMenuBar.h"
+#include "client/UpscalerOption.h" // 16차 「업스케일링 방법」의 값과 명령이다.
 #include <array>
 #include <span>
 #include <variant>
@@ -50,6 +51,8 @@ struct GameMenusHooks {
     bool resetAllOption{}; // 15차: 메인 메뉴 Options에서만 확인 창을 여는 마지막 Reset All 행을 추가한다. 기본 false는 원문 메뉴를 보존한다.
     std::string modsOptionLabel; // 허용된 실제 Client에만 모드 관리 행을 추가한다. 빈 기본값은 원문 검사를 보존한다.
     bool enhancedAssetsOption{}; // 18차: 향상된 에셋 묶음이 있으면 Options에 「향상된 에셋 사용」 토글을 추가한다. 기본 false는 원문 메뉴를 보존한다. (2026-12-30 CP1594)
+    std::string upscalerLabel; // 16차: FSR 3.1을 쓸 수 있을 때만 채우는 「업스케일링 방법」 행의 현재 언어 글꼴 바이트다. 비면 행을 만들지 않는다. (2026-12-31 CP1607)
+    Upscaler upscaler{}; // 현재 고른 업스케일링 방법이며 하위 메뉴의 체크에 쓴다.
     bool postProcessOptions{}; // 후처리 장치가 있으면 Options에 Anti-Aliasing 토글을 추가한다. FSR은 해상도에서 자동 결정한다.
     std::span<const std::array<std::uint32_t,2>> compatibilityResolutions; // Windows10/11 호환 Client만 원문 세 행 뒤에 추가한다. 기본 빈 목록은 원문 동작/조회 순서를 유지한다.
 };

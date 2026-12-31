@@ -12,6 +12,10 @@
 #include "client/FrameInterpolation.h" // 원본 DIB와 분리한 표시 전용 중간 그림을 소유한다.
 #include "client/ClientTimeSource.h" // 검사 고정 시각에는 실제 대기를 합성하지 않는다.
 #include "client/VFXDraw.h" // 최종 표시용 커서의 색 번호/투명도만 빌린다.
+#include "client/Fsr31Upscaler.h" // 16차: 확대 배율의 한계와 정지 화면에서 모을 표본 수다.
+#include "client/TemporalUpscaleInputs.h" // 16차: FSR 3.1에 줄 입력을 만든다.
+#include "platform/Bitmap.h" // 16차: 진단 그림을 저장한다.
+#include "platform/ErrorLog.h" // 출력기를 다시 만든 이유를 남긴다.
 #include "client/GpuPresenter.h" // 7차: 선택적 GPU 후처리 출력기다.
 #include "client/ScreenPaletteApply.h"
 #include "client/PaletteFileRead.h" // 같은 saved_에 현재 파일을 직접 읽고 기존 후단 끝에 닫는다.
@@ -20,6 +24,7 @@
 #include <cstdio>
 #include <chrono>
 #include <cstring>
+#include <filesystem>
 #include <stdexcept>
 #include <utility>
 #include <vector>
@@ -494,6 +499,7 @@ void Screen::Update(ScreenRect rect) {
         } // 로딩/독립 즉시 출력도 같은 보간 경계를 사용한다.
     }
     if (EnhancedOutput()) { ComposeEnhanced();PresentEnhanced(enhancedColors_);return; } // 18차: 두 배 층이 켜져 있고 출력이 더 크면 두 배 그림을 표시한다.
+    if (TemporalOutput()) { PresentTemporal();return; } // 16차: 완성 화면 전체를 FSR 3.1로 확대한다.
     if (titleLayer_ && titleLayer_->Visible() && dibSurface_) { PresentColorFrame(ColorFrame());return; } // 원본 UI 위에 타이틀을 다시 덮지 않고 완성 BGRA를 출력한다.
     if (gpu_ && dibSurface_ && PresentThroughGpu()) return; // 7차: 후처리가 켜져 있으면 변경 영역과 무관하게 완성 프레임 전체를 GPU로 표시한다. 실패하면 아래 GDI 경로로 계속한다.
     if (flags_&ScreenMode::kFullScreen) {
@@ -563,13 +569,15 @@ void Screen::PresentColorFrame(std::span<const std::uint32_t> pixels) {
     PresentColors(pixels,width_,height_,gpuFsr_);
 }
 // 입력 크기만 다르고 AA/FSR·레터박스·GDI 확대는 논리 크기 출력과 같은 몸체를 쓴다. (CP1594에서 크기 인자를 나눴다)
-void Screen::PresentColors(std::span<const std::uint32_t> pixels,int sourceWidth,int sourceHeight,bool fsr) {
+void Screen::PresentColors(std::span<const std::uint32_t> pixels,int sourceWidth,int sourceHeight,bool fsr,const TemporalUpscaleInputs* temporal,float milliseconds) {
     if (pixels.size()!=static_cast<std::size_t>(sourceWidth)*sourceHeight) throw std::invalid_argument("보간 출력 화면의 실제 색 크기 오류");
     const HWND window=static_cast<HWND>(window_);if (!IsWindowVisible(window) || IsIconic(window) || ((flags_&ScreenMode::kFullScreen) && !active_)) return;
     auto output=PresentationRect(); // 기존 논리→표시 비율과 같은 레터박스다.
     if (gpu_) {
-        GpuPresentOptions options;options.fsr=fsr;options.antiAliasing=gpuAntiAliasing_;
-        if (gpu_->PresentBgra(pixels.data(),sourceWidth,sourceHeight,{output.left,output.top,output.right,output.bottom},options)) return;
+        GpuPresentOptions options;options.fsr=fsr;options.antiAliasing=gpuAntiAliasing_;options.temporal=temporal;options.temporalMilliseconds=milliseconds;
+        const auto present=[&] { return gpu_->PresentBgra(pixels.data(),sourceWidth,sourceHeight,{output.left,output.top,output.right,output.bottom},options); }; // 출력기를 다시 만든 뒤에도 같은 그림을 쓴다.
+        if (present()) { gpuRebuilds_=0;return; }
+        if (RebuildGpu() && present()) return;
         std::fprintf(stderr,"보간 GPU 표시 실패로 GDI 출력으로 되돌린다: %s\n",gpu_->LastError().c_str());gpu_.reset();gpuFsr_=gpuAntiAliasing_=false;
         output=PresentationRect(); // GPU가 사라진 뒤의 입력 역변환과 같은 GDI 사각형을 다시 사용한다.
     }
@@ -644,10 +652,62 @@ bool Screen::PresentThroughGpu() {
     static_assert(sizeof(ScreenColor)==4);
     std::memcpy(palette.data(),current_.data(),sizeof palette);
     GpuPresentOptions options;options.fsr=gpuFsr_;options.antiAliasing=gpuAntiAliasing_;
-    if (gpu_->Present(dibSurface_->Pixels(),dibSurface_->Pitch(),width_,height_,palette.data(),{output.left,output.top,output.right,output.bottom},options)) return true;
+    const auto present=[&] { return gpu_->Present(dibSurface_->Pixels(),dibSurface_->Pitch(),width_,height_,palette.data(),{output.left,output.top,output.right,output.bottom},options); }; // 출력기를 다시 만든 뒤에도 같은 그림을 쓴다.
+    if (present()) { gpuRebuilds_=0;return true; }
+    if (RebuildGpu() && present()) return true;
     std::fprintf(stderr,"GPU 후처리 출력 실패로 GDI 출력으로 되돌린다: %s\n",gpu_->LastError().c_str());
     gpu_.reset();gpuFsr_=gpuAntiAliasing_=false;
     return false;
+}
+// 그래픽 드라이버가 다시 시작되면 장치를 잃는다. 실패한 화면을 새 출력기로 한 번 더 표시해 이어 가고, 그마저 실패하면 호출자가 GDI로 돌아간다.
+// 다시 만든 첫 화면만 되고 다음 화면이 또 실패하는 일이 세 번 잇달으면 더 만들지 않는다. (2026-12-31 CP1607)
+bool Screen::RebuildGpu() {
+    constexpr int kMaximumRebuilds=3; // 잇달아 다시 만들 수 있는 횟수다. 한 화면이라도 표시하면 처음부터 다시 센다.
+    if (++gpuRebuilds_>kMaximumRebuilds) return false;
+    platform::ErrorLog::Record(platform::LogLevel::kWarning,"graphics","GPU 출력기를 다시 만든다: "+gpu_->LastError());
+    std::string reason;gpu_.reset();gpu_=GpuPresenter::Create(window_,reason); // 한 창에 스왑 체인을 둘 만들 수 없어 먼저 해제한다.
+    if (gpu_) return true;
+    platform::ErrorLog::Record(platform::LogLevel::kWarning,"graphics","GPU 출력기를 다시 만들 수 없음: "+reason);return false;
+}
+// 16차 FSR 3.1의 선택·카메라·상태다.
+void Screen::SetTemporalUpscale(bool enabled) {
+    if (temporalUpscale_==enabled) return;
+    temporalUpscale_=enabled;if (gpu_ && gpuFsr_ && drawSurface_ && dibSurface_) Update({0,0,width_,height_});
+}
+void Screen::SetWorldCamera(int x,int y) { worldCameraX_=x;worldCameraY_=y; }
+bool Screen::TemporalOutput() const {
+    if (!temporalUpscale_ || !gpu_ || !gpuFsr_ || !dibSurface_ || !gpu_->TemporalFailure().empty() || (frameOutput_ && frameOutput_->enhanced) || EnhancedOutput()) return false;
+    const auto output=PresentationRect();return Fsr31Upscaler::Fits({width_,height_,output.right-output.left,output.bottom-output.top});
+}
+bool Screen::TemporalSettling() const { return temporalSettle_>0 && TemporalOutput(); }
+bool Screen::TemporalShown() const { return gpu_ && gpu_->TemporalActive(); }
+const std::string& Screen::TemporalFailure() const { static const std::string none;return gpu_ ? gpu_->TemporalFailure() : none; }
+std::string Screen::TemporalTiming() const {
+    if (temporalMilliseconds_.empty()) return {};
+    auto sorted=temporalMilliseconds_;std::sort(sorted.begin(),sorted.end());const auto at=[&](double rank) { return static_cast<double>(sorted[static_cast<std::size_t>(static_cast<double>(sorted.size()-1)*rank)]); }; // 순위에 있는 값이다.
+    std::array<char,120> text{};std::snprintf(text.data(),text.size(),"FSR 3.1 입력 %zu회 p50=%.2fms p95=%.2fms",sorted.size(),at(0.5),at(0.95));return text.data();
+}
+// 정지한 화면도 지터 한 바퀴만큼은 다시 확대해 표본을 다 모은다. 그 뒤에는 그림이 바뀔 때까지 마지막 결과를 그대로 내보내므로 정지 화면이 떨리지 않는다.
+void Screen::PresentTemporal() {
+    const auto colors=ColorFrame();const auto started=EnhancedClock::now();const auto stamp=started.time_since_epoch().count();
+    const auto elapsed=temporalStamp_ ? std::chrono::duration<float,std::milli>(EnhancedClock::duration(stamp-temporalStamp_)).count() : 0.0F;temporalStamp_=stamp; // 이전 화면부터 흐른 실제 시간이다.
+    if (!temporalInputs_) temporalInputs_=std::make_unique<TemporalUpscaleInputs>();
+    temporalInputs_->Build(colors,width_,height_,worldCameraX_,worldCameraY_);
+    temporalMilliseconds_.push_back(std::chrono::duration<float,std::milli>(EnhancedClock::now()-started).count());DumpTemporal(colors);
+    if (temporalInputs_->Still() && TemporalShown() && temporalSettle_==0 && gpu_->Repeat()) return;
+    PresentColors(colors,width_,height_,true,temporalInputs_.get(),elapsed);
+    const auto output=PresentationRect();
+    if (!temporalInputs_->Still() || !TemporalShown()) temporalSettle_=Fsr31Upscaler::PhaseCount(width_,output.right-output.left);
+    else if (temporalSettle_>0) --temporalSettle_;
+}
+void Screen::DumpTemporal(std::span<const std::uint32_t> pixels) {
+    static const std::string folder=[] { std::array<char,1024> value{};const auto length=GetEnvironmentVariableA("NETSTORM_TEMPORAL_DUMP",value.data(),static_cast<DWORD>(value.size()));return std::string(value.data(),length<value.size() ? length : 0); }(); // 진단을 켰을 때만 폴더 이름이 있다.
+    if (folder.empty()) return;
+    const int moveX=worldCameraX_-temporalCameraX_,moveY=worldCameraY_-temporalCameraY_;temporalCameraX_=worldCameraX_;temporalCameraY_=worldCameraY_;temporalUnmatched_+=temporalInputs_->UnmatchedPixels();
+    if (++temporalDumped_%60!=0) return; // 60화면마다 그림 한 장과 평균 한 줄을 남긴다.
+    std::filesystem::create_directories(folder);std::array<char,32> name{};std::snprintf(name.data(),name.size(),"temporal-%05d.bmp",temporalDumped_);
+    platform::WriteBitmap(std::filesystem::path(folder)/name.data(),static_cast<std::uint32_t>(width_),static_cast<std::uint32_t>(height_),temporalInputs_->Visualize(pixels,moveX,moveY));
+    std::fprintf(stderr,"시간 누적 입력: 화면 %d, 설명 안 된 픽셀 %.2f%%, 카메라 이동 %d,%d, 초기화 %d\n",temporalDumped_,100.0*static_cast<double>(temporalUnmatched_)/60/(static_cast<double>(width_)*height_),moveX,moveY,temporalInputs_->Reset());temporalUnmatched_=0;
 }
 // 7차: 후처리 출력기를 켜거나 끈다(자세한 계약은 헤더). 같은 설정이면 아무것도 하지 않는다.
 bool Screen::SetPostProcess(bool fsr, bool antiAliasing, std::string* error) {
@@ -672,7 +732,12 @@ MenuTitleLayer& Screen::TitleLayer() { if (!titleLayer_) titleLayer_=std::make_u
 // 팔레트 UI와 RGB 배경의 합성 결과를 한 곳에서 확정한다.
 std::vector<std::uint32_t> Screen::ColorFrame() const {
     if (!dibSurface_) return {};std::vector<std::uint32_t> result(static_cast<std::size_t>(width_)*height_);
-    for (int y=0;y<height_;++y) for (int x=0;x<width_;++x) { const auto color=current_[dibSurface_->Pixels()[static_cast<std::size_t>(y)*dibSurface_->Pitch()+x]];result[static_cast<std::size_t>(y)*width_+x]=color.blue|(std::uint32_t(color.green)<<8)|(std::uint32_t(color.red)<<16)|0xff000000U; } // 행 패딩을 빼고 현재 색을 읽는다.
+    std::array<std::uint32_t,256> palette{};
+    for (std::size_t index=0;index<palette.size();++index) { const auto color=current_[index];palette[index]=color.blue|(std::uint32_t(color.green)<<8)|(std::uint32_t(color.red)<<16)|0xff000000U; } // FSR 3.1은 화면마다 이 변환을 쓰므로 색 256개를 먼저 만든다. (CP1607)
+    for (int y=0;y<height_;++y) { // 행 패딩을 빼고 현재 색을 읽는다.
+        const auto* source=dibSurface_->Pixels()+static_cast<std::size_t>(y)*dibSurface_->Pitch();auto* target=result.data()+static_cast<std::size_t>(y)*width_;
+        for (int x=0;x<width_;++x) target[x]=palette[source[x]]; // 한 행의 번호를 색으로 바꾼다.
+    }
     if (titleLayer_) titleLayer_->Composite(result,width_,height_);return result;
 }
 void Screen::SetPresentSize(int width, int height) { presentWidth_=width;presentHeight_=height; }

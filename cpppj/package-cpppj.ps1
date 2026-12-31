@@ -455,6 +455,7 @@ function New-ReadmeText {
         '  Netstorm.bat        창 모드 실행',
         '  Netstorm-SavedMode.bat  저장된 화면 모드로 실행',
         '  third-party\fsr1\   AMD FidelityFX FSR 1.0 헤더/라이선스(MIT)와 출처 설명',
+        '  amd_fidelityfx_dx12.dll  큰 해상도에서 화면을 확대하는 AMD FSR 3.1 (없으면 FSR 1.0 사용, 라이선스는 third-party\fidelityfx-sdk\)',
         '  third-party\quickjs-ng\  Netstorm.exe에 정적으로 들어간 QuickJS-ng JavaScript 엔진의 라이선스(MIT)와 출처',
         '  modding\v0\         신뢰 API/고정 수학/정적 검증기와 전체 라이선스·출처',
         '  third-party\acorn\   고정 Acorn 분석기의 라이선스/출처',
@@ -470,11 +471,13 @@ function New-ReadmeText {
         '  BUILD_INFO.txt      이 배포판을 만든 소스와 실행 파일 정보',
         '  LICENSE.txt         라이선스',
         '',
-        '[안티앨리어싱 / FSR 1.0]',
+        '[안티앨리어싱 / FSR]',
         '옵션 메뉴에서 Anti-Aliasing을 선택할 수 있으며 기본은 꺼짐입니다. FSR은 선택한 해상도에 따라 자동 적용됩니다.',
         '기본 최대 해상도는 화면비에 따라 1280x720(16:9), 1280x800(16:10), 1280x960(4:3), 1280x1024(5:4)입니다.',
         'FSR 1.0 출력기를 사용할 수 있으면 너비1920, 2560, 3840의 같은 화면비 해상도도 선택할 수 있습니다.',
         '이 해상도에서는 같은 화면비의 너비1280 화면을 확대하며 FSR이 자동으로 켜지고, 너비1280 이하로 돌아가면 꺼집니다(예: 1280x720 -> 1920x1080 / 2560x1440 / 3840x2160).',
+        '이 해상도의 확대 방법은 옵션의 「업스케일링 방법」에서 FSR 1.0(기본, 가벼움)과 FSR 3.1(더 매끄럽지만 그래픽 카드를 더 씀) 가운데 고릅니다. 바로 적용되며 느리면 FSR 1.0으로 되돌리세요.',
+        'FSR 3.1을 쓸 수 없는 장치에서는 이 항목이 보이지 않습니다. 「프레임 출력」 향상이나 「향상된 에셋 사용」을 켠 동안은 FSR 3.1을 골라도 FSR 1.0으로 그립니다.',
         '장치를 쓸 수 없거나 환경변수 NETSTORM_NO_GPU=1이면 이 항목들은 숨겨지고 기존 출력이 유지됩니다.',
         '',
         '[향상된 에셋]',
@@ -515,6 +518,7 @@ function New-ReadmeText {
         '   German, French and Spanish are also available under Options > Language. Each includes a UTF-8 translation table and all 43 official bodies in lang\. Original Latin bitmap glyphs are used; provenance.json records reused and machine-translated text.',
         '8. Anti-Aliasing is optional and off by default. AMD FidelityFX Super Resolution 1.0 (MIT, see third-party\fsr1\) is enabled automatically by the selected resolution. Native maximum sizes are 1280x720, 1280x800, 1280x960 and 1280x1024 for 16:9, 16:10, 4:3 and 5:4.',
         '   When the FSR output device is available, widths 1920, 2560 and 3840 also appear for each aspect ratio. They automatically enable FSR and upscale from width 1280 at the same aspect ratio (for example, 1280x720 -> 3840x2160).',
+        '   Options > Upscaling Method picks FSR 1.0 (default, light) or FSR 3.1 (smoother, needs a faster GPU; MIT, see third-party\fidelityfx-sdk\) for those widths. The row is hidden when FSR 3.1 is unavailable. Enhanced Frame Output and Use Enhanced Assets always use FSR 1.0.',
         '   Options > Use Enhanced Assets (off by default) shows double-size artwork from enhanced\ at widths 1920 and above or in fullscreen. It never changes gameplay; if the folder is missing or damaged the original artwork is used.',
         '9. Frame Output offers Basic (default, original 10.78 timing) and Enhanced (interpolated intermediate frames). Numeric FPS selection is removed. Display performance depends on your hardware and refresh rate.',
         '10. Local TCP/IP multiplayer and the rebuilt LAN server R.exe are supported. Physical LAN and complete scenario playthroughs still require user verification. An existing participant ID can restore its saved battle; new IDs cannot join a battle in progress.',
@@ -1080,6 +1084,16 @@ try {
         if (-not (Test-Path -LiteralPath $fsrFile -PathType Leaf)) { throw "FSR 1.0 자료를 찾을 수 없습니다: ${fsrFile}" }
         Add-FileItem -Items $items -Entry ($PackageRootName + '/third-party/fsr1/' + $fsrName) -Source $fsrFile
     }
+    # 16차 FSR 3.1: 서명된 DLL은 실행 파일 옆에, 라이선스와 출처는 third-party\fidelityfx-sdk 에 둔다. DLL이 없는 소스 배포본에서 만들면 빼고 게임은 FSR 1.0을 쓴다. (2026-12-31 CP1607 신규)
+    $ffxSource = Join-Path $PSScriptRoot 'third_party/fidelityfx-sdk'
+    $ffxDll = Join-Path $ffxSource 'amd_fidelityfx_dx12.dll'
+    if (Test-Path -LiteralPath $ffxDll -PathType Leaf) {
+        $ffxSignature = Get-AuthenticodeSignature -LiteralPath $ffxDll
+        if ($ffxSignature.Status -ne 'Valid' -or $ffxSignature.SignerCertificate.Subject -notlike '*Advanced Micro Devices*') { throw "FSR 3.1 DLL의 AMD 서명이 유효하지 않습니다: ${ffxDll}" }
+        Add-FileItem -Items $items -Entry ($PackageRootName + '/amd_fidelityfx_dx12.dll') -Source $ffxDll
+        # 라이선스와 출처 설명을 함께 담는다.
+        foreach ($ffxName in @('LICENSE.txt', 'README.ko.md')) { Add-FileItem -Items $items -Entry ($PackageRootName + '/third-party/fidelityfx-sdk/' + $ffxName) -Source (Join-Path $ffxSource $ffxName) }
+    } else { Write-Warning 'FSR 3.1 DLL이 없어 배포본에서 뺍니다. 게임은 FSR 1.0으로 확대합니다.' }
     # 14차 QuickJS: 실행 파일에 QuickJS-ng 엔진이 정적으로 들어 있으므로 MIT 라이선스와 출처 자료를 third-party\quickjs-ng 에 함께 둔다.
     # 엔진 소스 전체는 넣지 않는다(MIT는 저작권·허가 고지 동봉만 요구). 출처 커밋과 파일별 SHA-256은 provenance.json에 있다. (2026-11-11 신규)
     $quickJsSource = Join-Path $PSScriptRoot 'third_party/quickjs-ng'

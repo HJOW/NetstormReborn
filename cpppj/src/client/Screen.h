@@ -82,6 +82,7 @@ ScreenPoint InitialWindowPosition(int initWindowPos, int desktopWidth, int deskt
 using NativeHandle = void*;
 class EnhancedAssets;class EnhancedLayer;class EnhancedPicture;class EnhancedResample; // 18차 「향상된 에셋 사용」의 묶음·두 배 표시층·그림·축소기다(client/EnhancedLayer.h).
 class MenuTitleLayer; // 메뉴 RGB와 UI 가림의 표시 전용 소유자다.
+class TemporalUpscaleInputs; // 16차: FSR 3.1에 줄 움직임·깊이·반응 마스크다(client/TemporalUpscaleInputs.h).
 class GpuPresenter; // 7차: 안티앨리어싱/FSR 1.0 후처리용 Direct3D 11 출력기다(client/GpuPresenter.h).
 struct IndexedImage; // 표시 전용 커서 그림은 원본 논리 화면과 분리하여 빌린다.
 
@@ -165,6 +166,14 @@ public:
     void EnhancePicture(EnhancedPicture& picture,int left,int top,int width,int height,ScreenRect drawn); // 잠금 안에서 방금 복사한 RGB 그림의 두 배 그림을 표시한다. width·height는 논리 크기, drawn은 복사한 영역이다.
     void EnhanceBlit(int x,int y,std::span<const std::uint32_t> cells,std::span<const std::int32_t> origin,int sourcePitch,ScreenRect sourceRect); // BlitBuffer로 방금 복사한 구름의 두 배 그림을 표시한다. 인자는 같은 복사의 값이다.
     std::string EnhancedTiming() const; // 두 배 출력의 합성 횟수와 중앙값·95백분위 시간이다. 쓴 적이 없으면 빈 문자열이다.
+    // 16차 FSR 3.1(2026-12-31 CP1607). 세 함수는 화면마다 Client가 부르고, 나머지는 옵션 메뉴와 진단이 읽는다.
+    void SetTemporalUpscale(bool enabled); // FSR 해상도의 확대를 FSR 3.1로 할지 정한다. 거짓이면 FSR 1.0이다. 바뀌면 현재 화면을 바로 다시 표시한다.
+    void SetWorldCamera(int x,int y); // 방금 그린 장면의 월드 카메라 픽셀 좌표다. Update보다 먼저 부른다.
+    bool TemporalOutput() const; // 지금 화면을 FSR 3.1로 확대할 차례인지다. 「출력 프레임」 향상과 두 배 그림 출력에서는 이전 화면과 맞춰 볼 수 없어 FSR 1.0을 쓴다.
+    bool TemporalSettling() const; // 화면이 멈춘 뒤에도 표본을 더 모아야 하는지다. 참이면 바뀐 곳이 없어도 다시 표시한다.
+    bool TemporalShown() const; // 마지막 화면을 실제로 FSR 3.1로 표시했는지다.
+    const std::string& TemporalFailure() const; // 이 화면에서 FSR 3.1을 쓸 수 없는 이유다. 문제가 없으면 빈 문자열이다.
+    std::string TemporalTiming() const; // FSR 3.1 입력을 만든 횟수와 중앙값·95백분위 시간이다. 쓴 적이 없으면 빈 문자열이다.
     MenuTitleLayer& TitleLayer(); // 현재 화면과 수명이 같은 RGB 계층이다.
     std::vector<std::uint32_t> ColorFrame() const; // 논리 팔레트와 RGB 타이틀을 합친 BGRA를 캡처/출력에 공용으로 쓴다.
     bool ReadPresented(std::vector<std::uint8_t>& bgra, int& width, int& height) const; // 마지막으로 GPU가 표시한 클라이언트 영역 전체(BGRA)다. 후처리가 꺼져 있으면 거짓이다.
@@ -247,7 +256,7 @@ private:
     struct FrameOutputState; // 전체 화면 보간과 표시 통계의 소유자는 이 Screen이다.
     std::unique_ptr<FrameOutputState> frameOutput_; // 기본 모드에는 만들지 않는 표시 전용 이력이다.
     void PresentColorFrame(std::span<const std::uint32_t> pixels); // BGRA 보간을 같은 GDI/GPU 출력 비율로 표시한다.
-    void PresentColors(std::span<const std::uint32_t> pixels,int sourceWidth,int sourceHeight,bool fsr); // 논리 화면과 크기가 다른 BGRA도 같은 출력 사각형에 표시한다. fsr은 확대·선명도 보정을 거칠지다.
+    void PresentColors(std::span<const std::uint32_t> pixels,int sourceWidth,int sourceHeight,bool fsr,const TemporalUpscaleInputs* temporal=nullptr,float milliseconds=0); // temporal을 주면 FSR 3.1로 확대한다. 논리 화면과 크기가 다른 BGRA도 같은 출력 사각형에 표시한다. fsr은 확대·선명도 보정을 거칠지다.
     void ComposeEnhanced(); // 현재 논리 화면과 두 배 층을 합친다.
     void PresentEnhanced(std::span<const std::uint32_t> pixels); // 합친 두 배 그림을 출력 크기에 맞춰 표시한다.
     void ApplyHardwareCursorVisibility(); // 논리 숨김 깊이와 향상 표시 커서에 맞춰 OS 표시 횟수만 조정한다.
@@ -314,6 +323,15 @@ private:
     std::unique_ptr<EnhancedResample> enhancedResample_; // 1920×1080처럼 두 배보다 작은 출력의 축소기다.
     std::vector<std::uint32_t> enhancedColors_,enhancedPrevious_,enhancedMidpoint_; // 두 배 크기의 현재·이전·중간 BGRA다.
     std::vector<float> enhancedMilliseconds_; // 두 배 출력마다 합성에 걸린 시간이다.
+    void PresentTemporal(); // 16차: 현재 완성 화면의 FSR 3.1 입력을 만들고 확대해 표시한다.
+    void DumpTemporal(std::span<const std::uint32_t> pixels); // 16차: 환경 변수 NETSTORM_TEMPORAL_DUMP의 폴더에 입력의 진단 그림을 남긴다.
+    bool RebuildGpu(); // 표시에 실패한 GPU 출력기를 새로 만든다. 만들 수 없거나 실패가 되풀이되면 거짓이며 호출자는 GDI로 돌아간다.
+    std::unique_ptr<TemporalUpscaleInputs> temporalInputs_; // 16차: 연속 화면을 맞춰 보는 계산이다. 처음 쓸 때 만든다.
+    std::vector<float> temporalMilliseconds_; // 16차: 화면마다 입력을 만든 시간이다.
+    std::int64_t temporalStamp_{}; // 16차: 마지막으로 입력을 만든 시각(steady_clock 눈금)이다.
+    int worldCameraX_{},worldCameraY_{},temporalSettle_{},temporalDumped_{},gpuRebuilds_{}; // 16차: 그린 장면의 카메라, 정지 뒤 더 모을 화면 수, 진단 화면 수, 출력기를 다시 만든 연속 횟수다.
+    int temporalCameraX_{},temporalCameraY_{};std::int64_t temporalUnmatched_{}; // 16차: 진단 그림이 쓰는 직전 카메라와 설명되지 않은 픽셀의 합이다.
+    bool temporalUpscale_{}; // 16차: FSR 3.1을 골랐는지다.
     std::unique_ptr<GpuPresenter> gpu_; // 7차: 후처리 출력기이며 꺼져 있으면 비어 있다(기본).
     int presentWidth_{}, presentHeight_{}; // 7차: 창 클라이언트 영역의 목표 크기이며 0이면 논리 크기다.
     bool gpuFsr_{}, gpuAntiAliasing_{}; // 7차: 현재 켠 후처리 종류다.

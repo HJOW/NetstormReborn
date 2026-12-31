@@ -1,8 +1,12 @@
 // 7차 안티앨리어싱/FSR 1.0: 8비트 팔레트 논리 프레임을 Direct3D 11로 후처리해 창에 표시한다.
 // 경로: 팔레트 변환 → (선택) 안티앨리어싱 → (선택) FSR 1.0 EASU 업스케일 → RCAS 선명도 → 레터박스 출력.
+// 16차: 호출자가 시간 누적 입력을 주면 EASU·RCAS 자리를 FSR 3.1이 대신한다(client/Fsr31Upscaler.h).
 // 원본에는 없는 Windows 10/11 호환 확장이며 FSR 알고리즘은 AMD 공식 헤더(third_party/fsr1)를 그대로 HLSL로 컴파일해 쓴다.
 #include "client/GpuPresenter.h"
 #include "client/FsrConstants.h"
+#include "client/Fsr31Upscaler.h"
+#include "client/TemporalUpscaleInputs.h"
+#include "platform/ErrorLog.h"
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -105,6 +109,21 @@ float4 PSRcas(VSOut i) : SV_Target {
     FsrRcasF(c.r, c.g, c.b, ip, rcasConst);
     return float4(c, 1.0);
 }
+// FSR 3.1에 넘길 색을 지터만큼 옮겨 다시 표본화한다(Catmull-Rom). outputRect.xy에 옮길 거리를 받는다. 둘레 네 점의 범위를 넘지 않게 해 테두리의 번쩍임을 막는다. (2026-12-31 CP1607)
+float4 CatmullRom(float t) {
+    return float4(((-0.5 * t + 1.0) * t - 0.5) * t, (1.5 * t - 2.5) * t * t + 1.0, ((-1.5 * t + 2.0) * t + 0.5) * t, (0.5 * t - 0.5) * t * t);
+}
+float4 PSJitter(VSOut i) : SV_Target {
+    float2 position = i.pos.xy - outputRect.xy, base = floor(position - 0.5), rest = position - 0.5 - base;
+    float4 across = CatmullRom(rest.x), down = CatmullRom(rest.y);
+    float3 sum = 0.0, low = 1.0, high = 0.0;
+    [unroll] for (int y = 0; y < 4; y++) [unroll] for (int x = 0; x < 4; x++) {
+        float3 color = InputTexture.Load(int3(clamp(int2(base) + int2(x - 1, y - 1), int2(0, 0), int2(sourceSize.xy) - 1), 0)).rgb;
+        sum += color * across[x] * down[y];
+        if (x > 0 && x < 3 && y > 0 && y < 3) { low = min(low, color); high = max(high, color); }
+    }
+    return float4(clamp(sum, low, high), 1.0);
+}
 // 후처리 없이 출력 사각형에 쌍선형으로 늘려 그린다(안티앨리어싱만 켠 호환 전체화면 등).
 float4 PSBlit(VSOut i) : SV_Target {
     float2 uv = (i.pos.xy - outputRect.xy) / outputRect.zw;
@@ -187,7 +206,13 @@ struct GpuPresenter::Impl {
     ComPtr<ID3D11RasterizerState> rasterizer;
     ComPtr<ID3D11VertexShader> vertexShader;
     ComPtr<ID3D11PixelShader> decodePs, antiAliasPs, easuPs, rcasPs, blitPs;
+    ComPtr<ID3D11PixelShader> jitterPs;         // FSR 3.1을 처음 쓸 때만 컴파일한다.
+    std::unique_ptr<Fsr31Upscaler> temporal;    // 현재 크기에 맞춘 FSR 3.1 업스케일러다. 쓰지 않으면 비어 있다.
+    std::string temporalFailure;                // FSR 3.1을 더 시도하지 않을 이유다.
+    int temporalLosses{};                       // 실행 중 실패해 다시 만든 횟수다.
+    bool temporalContinuous{};                  // 직전 화면도 FSR 3.1로 확대했는지다. 아니면 누적을 버린다.
     bool presented{};
+    void Show(); // 최종 그림을 스왑 체인에 복사해 표시한다.
     // HLSL 한 진입점을 컴파일해 셰이더 객체를 만든다.
     template <class Shader> ComPtr<Shader> Compile(const char* entry, const char* profile);
     void CreateSwapChain();
@@ -195,6 +220,8 @@ struct GpuPresenter::Impl {
     void EnsureSourceTargets(int width, int height);
     void EnsureEasuTarget(int width, int height);
     ComPtr<ID3D11Texture2D> MakeTexture(int width, int height, DXGI_FORMAT format, UINT bind, D3D11_USAGE usage, UINT cpu) const;
+    // source의 색을 FSR 3.1로 확대한다. 성공하면 결과를 돌려주고, 쓸 수 없으면 nullptr이라 호출자가 FSR 1.0으로 그린다.
+    ID3D11ShaderResourceView* Upscale(ID3D11ShaderResourceView* source, int outputWidth, int outputHeight, const GpuPresentOptions& options, const ParamsBuffer& params);
     void Draw(ID3D11RenderTargetView* target, const D3D11_VIEWPORT& viewport, ID3D11PixelShader* pixel, ID3D11ShaderResourceView* input, const ParamsBuffer& params, bool decode);
 };
 
@@ -257,6 +284,12 @@ void GpuPresenter::Impl::CreateSwapChain() {
     finalTexture = MakeTexture(swapWidth, swapHeight, DXGI_FORMAT_B8G8R8A8_UNORM, D3D11_BIND_RENDER_TARGET | D3D11_BIND_SHADER_RESOURCE, D3D11_USAGE_DEFAULT, 0);
     Check(device->CreateRenderTargetView(finalTexture.Get(), nullptr, &finalView), "CreateRenderTargetView(final)");
     Check(device->CreateShaderResourceView(finalTexture.Get(), nullptr, &finalSrv), "CreateShaderResourceView(final)");
+}
+void GpuPresenter::Impl::Show() {
+    ComPtr<ID3D11Texture2D> backBuffer;
+    Check(swapChain->GetBuffer(0, IID_PPV_ARGS(&backBuffer)), "GetBuffer");
+    context->CopyResource(backBuffer.Get(), finalTexture.Get());
+    Check(swapChain->Present(0, 0), "Present");
 }
 // 클라이언트 영역이 바뀌면 스왑 체인과 최종 텍스처를 새 크기로 다시 만든다.
 void GpuPresenter::Impl::ResizeSwapChain(int width, int height) {
@@ -325,6 +358,33 @@ void GpuPresenter::Impl::Draw(ID3D11RenderTargetView* target, const D3D11_VIEWPO
     context->OMSetRenderTargets(1, noTarget, nullptr);
 }
 
+// FSR 3.1 확대다. 크기가 바뀌면 업스케일러를 다시 만들고, 실행 중 실패하면 다음 화면에서 다시 만들되 세 번 실패하면 그만둔다. (2026-12-31 CP1607)
+ID3D11ShaderResourceView* GpuPresenter::Impl::Upscale(ID3D11ShaderResourceView* source, int outputWidth, int outputHeight, const GpuPresentOptions& options, const ParamsBuffer& params) {
+    constexpr int kMaximumLosses = 3; // 이 횟수만큼 실행에 실패하면 장치 문제로 보고 FSR 1.0에 머문다.
+    const auto& inputs = *options.temporal;
+    const Fsr31Upscaler::Size size{sourceWidth, sourceHeight, outputWidth, outputHeight};
+    if (!temporalFailure.empty() || inputs.Width() != sourceWidth || inputs.Height() != sourceHeight || !Fsr31Upscaler::Fits(size)) return nullptr;
+    const auto refuse = [this](const std::string& reason) { temporal.reset(); temporalFailure = reason; platform::ErrorLog::Record(platform::LogLevel::kWarning, "graphics", "FSR 3.1 대신 FSR 1.0 사용: " + reason); }; // 이유를 남기고 더 시도하지 않는다.
+    std::string error;
+    if (!temporal || temporal->Dimensions() != size) {
+        temporal.reset(); temporalContinuous = false; // 큰 텍스처 두 벌을 함께 두지 않도록 먼저 해제한다.
+        temporal = Fsr31Upscaler::Create(device.Get(), context.Get(), size, error);
+        if (!temporal) { refuse(error); return nullptr; }
+        platform::ErrorLog::Note("FSR 3.1 사용: " + std::to_string(sourceWidth) + "x" + std::to_string(sourceHeight) + " -> " + std::to_string(outputWidth) + "x" + std::to_string(outputHeight));
+    }
+    if (!jitterPs) jitterPs = Compile<ID3D11PixelShader>("PSJitter", "ps_5_0");
+    const auto jitter = temporal->NextJitter();
+    ParamsBuffer jittered = params;
+    jittered.outputRect[0] = jitter[0];
+    jittered.outputRect[1] = jitter[1];
+    const D3D11_VIEWPORT logical{0.0f, 0.0f, static_cast<float>(sourceWidth), static_cast<float>(sourceHeight), 0.0f, 1.0f};
+    Draw(temporal->ColorTarget(), logical, jitterPs.Get(), source, jittered, false);
+    if (temporal->Dispatch(inputs, options.temporalMilliseconds, inputs.Reset() || !temporalContinuous, error)) return temporal->Output();
+    if (++temporalLosses >= kMaximumLosses) refuse(error);
+    else { temporal.reset(); platform::ErrorLog::Note("FSR 3.1을 다시 만든다: " + error); }
+    return nullptr;
+}
+
 GpuPresenter::GpuPresenter() : impl_(std::make_unique<Impl>()) {}
 GpuPresenter::~GpuPresenter() = default;
 // 장치를 만들 수 있는지만 확인한다.
@@ -377,6 +437,16 @@ std::unique_ptr<GpuPresenter> GpuPresenter::Create(void* window, std::string& er
 }
 const std::string& GpuPresenter::AdapterName() const { return impl_->adapterName; }
 const std::string& GpuPresenter::LastError() const { return impl_->lastError; }
+bool GpuPresenter::Repeat() {
+    auto& s = *impl_;
+    RECT client{};
+    GetClientRect(s.window, &client);
+    if (!s.presented || client.right != s.swapWidth || client.bottom != s.swapHeight) return false;
+    try { s.Show(); return true; } catch (const std::exception& problem) { s.lastError = problem.what(); return false; }
+}
+bool GpuPresenter::TemporalActive() const { return impl_->temporalContinuous; }
+const std::string& GpuPresenter::TemporalFailure() const { return impl_->temporalFailure; }
+void GpuPresenter::RemoveTemporalDeviceForTest() { if (impl_->temporal) impl_->temporal->RemoveDeviceForTest(); }
 // 한 프레임을 후처리해 표시한다.
 bool GpuPresenter::Present(const std::uint8_t* pixels, int pitch, int width, int height, const std::uint32_t* palette256, GpuOutputRect output, const GpuPresentOptions& options) {
     return PresentFrame(pixels,pitch,width,height,palette256,output,options,false);
@@ -439,10 +509,15 @@ bool GpuPresenter::PresentFrame(const std::uint8_t* pixels,int pitch,int width,i
             s.Draw(s.antiAliasedView.Get(), logical, s.antiAliasPs.Get(), current, params, false);
             current = s.antiAliasedSrv.Get();
         }
+        ID3D11ShaderResourceView* upscaled = options.fsr && options.temporal ? s.Upscale(current, outputWidth, outputHeight, options, params) : nullptr; // 쓸 수 없으면 아래 FSR 1.0이 그린다.
+        s.temporalContinuous = upscaled != nullptr;
+        if (!options.temporal) s.temporal.reset(); // FSR 1.0을 고르면 큰 누적 텍스처를 반납한다.
         const float black[4] = {0.0f, 0.0f, 0.0f, 1.0f};
         s.context->ClearRenderTargetView(s.finalView.Get(), black); // 레터박스 바깥을 검정으로 만든다.
         const D3D11_VIEWPORT outputView{static_cast<float>(output.left), static_cast<float>(output.top), static_cast<float>(outputWidth), static_cast<float>(outputHeight), 0.0f, 1.0f};
-        if (options.fsr) {
+        if (upscaled) {
+            s.Draw(s.finalView.Get(), outputView, s.blitPs.Get(), upscaled, params, false); // 결과가 출력 사각형과 같은 크기라 화소가 그대로 옮겨진다.
+        } else if (options.fsr) {
             s.EnsureEasuTarget(outputWidth, outputHeight);
             const D3D11_VIEWPORT easuView{0.0f, 0.0f, static_cast<float>(outputWidth), static_cast<float>(outputHeight), 0.0f, 1.0f};
             ParamsBuffer easuParams = params;
@@ -454,10 +529,7 @@ bool GpuPresenter::PresentFrame(const std::uint8_t* pixels,int pitch,int width,i
             s.Draw(s.finalView.Get(), outputView, s.blitPs.Get(), current, params, false);
         }
         // 4) 스왑 체인에 복사해 표시한다.
-        ComPtr<ID3D11Texture2D> backBuffer;
-        Check(s.swapChain->GetBuffer(0, IID_PPV_ARGS(&backBuffer)), "GetBuffer");
-        s.context->CopyResource(backBuffer.Get(), s.finalTexture.Get());
-        Check(s.swapChain->Present(0, 0), "Present");
+        s.Show();
         s.presented = true;
         s.lastError.clear();
         return true;

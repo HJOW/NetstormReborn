@@ -8,6 +8,7 @@
 #include "client/InputEvent.h"
 #include "client/LongPressRightClick.h" // 창 물리 입력만 변환하는 Client 수명 상태다.
 #include "client/Screen.h"
+#include "client/UpscalerOption.h" // 16차: 저장된 업스케일링 방법의 형식이다.
 #include "client/Renderer.h"
 #include "client/Cursor.h"
 #include "o/BaseFile.h"
@@ -157,6 +158,8 @@ public:
     bool EnhancedAssetsAvailable() const; // 18차 「향상된 에셋 사용」을 고를 수 있는지다. 묶음이 있고 이번 실행에서 검사에 실패한 적이 없어야 한다. (2026-12-30 CP1594)
     // 7차: Direct3D 11 후처리 장치를 쓸 수 있는지다(처음 한 번만 확인한다). 환경변수 NETSTORM_NO_GPU=1이면 항상 거짓이다.
     bool PostProcessAvailable();
+    bool TemporalUpscaleAvailable(); // 16차: FSR 3.1을 쓸 수 있는지다. DLL과 DirectX 12 장치가 있고 이번 화면에서 실패하지 않았어야 한다. 장치 확인은 처음 한 번만 한다. (2026-12-31 CP1607)
+    Upscaler SelectedUpscaler(); // 16차: options.cfg에 저장된 업스케일링 방법이다. 없으면 FSR 1.0이다.
     int PresentWidth() const { return presentWidth_; }   // 7차: 창/표시 목표 폭이다. FSR 해상도가 아니면 논리 화면 폭과 같다.
     int PresentHeight() const { return presentHeight_; } // 7차: 창/표시 목표 높이다.
     void ChangeScreenMode(std::uint32_t flags); // 원문 부모의 실제 모드 복구/시작 설정/메타 갱신을 수행한다. 마지막 workingFullScreenFlags는 별도 확인에서만 저장한다.
@@ -492,6 +495,7 @@ private:
     // screenWidth_: 게임 화면의 픽셀 너비.
     int screenWidth_{kDefaultScreenWidth};   // DAT_00531860
     int presentWidth_{0}, presentHeight_{0}; // 7차: 창/표시 목표 크기다. 0이면 아직 정하지 않았고 FSR 해상도(2560x1440, 3840x2160)에서만 논리 크기(1920x1080)와 다르다.
+    std::optional<bool> temporalUpscaleProbe_; // 16차: FSR 3.1의 DLL·장치 확인 결과다.
     std::optional<bool> postProcessAvailable_; // 7차: GPU 후처리 장치 가용성 캐시다.
     // screenHeight_: 게임 화면의 픽셀 높이.
     int screenHeight_{kDefaultScreenHeight}; // DAT_00531864

@@ -3706,6 +3706,9 @@ netstorm_apply_compiler_options(netstorm_korean_text_tests)
 # 7차 FSR 1.0: EASU/RCAS 상수 계산의 계약을 게임/GPU 없이 확인한다(939).
 target_sources(netstorm_tests PRIVATE FsrConstantsTests.cpp GpuPresenterTests.cpp)
 add_executable(netstorm_fsr_tests FocusedTestMain.cpp FsrConstantsTests.cpp GpuPresenterTests.cpp)
+# 16차 FSR 3.1의 입력·지터·옵션과 실제 확대·복구를 같은 실행 파일에서 확인한다. (2026-12-31 CP1607)
+target_sources(netstorm_tests PRIVATE TemporalUpscaleTests.cpp)
+target_sources(netstorm_fsr_tests PRIVATE TemporalUpscaleTests.cpp)
 target_link_libraries(netstorm_fsr_tests PRIVATE netstorm)
 netstorm_apply_compiler_options(netstorm_fsr_tests)
 

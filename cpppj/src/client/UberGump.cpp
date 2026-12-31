@@ -382,6 +382,7 @@ void UberGump::ConnectPostProcessMenu(GameMenusHooks& hooks) {
     if (!client_.PostProcessAvailable()) return;
     hooks.fsrResolutions=kFsrScreenResolutionChoices;
     hooks.postProcessOptions=true;
+    if (client_.TemporalUpscaleAvailable()) { hooks.upscalerLabel=FontBytes(UpscalerMenuLabel(static_cast<std::uint32_t>(client_.LanguageNumber())));hooks.upscaler=client_.SelectedUpscaler(); } // 16차: FSR 3.1을 쓸 수 없으면 고를 것이 없으므로 행을 숨긴다. (2026-12-31 CP1607)
 }
 // 이 파일 안에서만 쓰는 도우미다: Field.
 namespace {
@@ -949,6 +950,10 @@ bool UberGump::TryTell(std::string target,bool briefing,bool* windowCreated,std:
     if (const auto unit=ParseKeepIslandUpgradeTarget(target)) { if (auto* upgrades=world_ ? world_->Session().KeepIslandUpgradesState() : nullptr) static_cast<void>(upgrades->Request(*unit));return true; } // 21차 캠페인의 유닛 업그레이드다. 메뉴를 연 뒤 상황이 바뀌었으면 아무것도 하지 않는다.
     if (IsLegacyFrameRateTarget(target)) return true; // 폐기한 숫자 FPS 명령은 상태를 바꾸지 않고 소비한다.
     if (const auto quality=ParseFrameQualityTarget(target)) { client_.Configuration().SetInt(std::string(kFrameQualityConfigKey),*quality);client_.ApplyPresentationOptions();return true; } // 기본/향상을 저장하고 출력 경로에 즉시 반영한다.
+    if (IsUpscalerTarget(target)) { // 16차: 「업스케일링 방법」을 저장하고 다음 화면부터 바로 적용한다. 쓸 수 없는 방법과 틀린 인자는 아무것도 바꾸지 않는다. (2026-12-31 CP1607)
+        if (const auto upscaler=ParseUpscalerTarget(target);upscaler && client_.TemporalUpscaleAvailable()) { client_.Configuration().Set(kUpscalerConfigKey,UpscalerConfigValue(*upscaler));client_.ApplyPresentationOptions(); }
+        return true;
+    }
     if (const auto enabled=ParseLongPressEnabledTarget(target)) { client_.Configuration().SetInt(std::string(kLongPressConfigKey),*enabled);return true; } // 11.01: 길게 눌러 오른쪽 클릭 켜짐/꺼짐을 저장한다. 다음 왼쪽 누름부터 적용한다.
     if (const auto milliseconds=ParseLongPressMsTarget(target)) { client_.Configuration().SetInt(std::string(kLongPressMsConfigKey),*milliseconds);return true; } // 기준 시간을 저장한다. 선택지 밖의 값은 위에서 거부한다.
     if (const auto skirmish=ParseSkirmishTarget(target);skirmish.kind==SkirmishScreen::Set || skirmish.kind==SkirmishScreen::Start) { // 12차 스커미시: 설정 변경과 시작은 창 본문 없이 먼저 처리한다.

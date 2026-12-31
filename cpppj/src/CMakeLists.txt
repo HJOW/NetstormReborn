@@ -123,6 +123,21 @@ set_source_files_properties(client/FsrConstants.cpp PROPERTIES INCLUDE_DIRECTORI
 # 7차 FSR 1.0: Direct3D 11 후처리 출력기. 런타임 HLSL 컴파일에 쓸 AMD 헤더 두 개를 빌드 때 C++ 바이트 배열로 바꿔 실행 파일에 넣는다.
 target_sources(netstorm PRIVATE client/GpuPresenter.cpp client/GpuPresenter.h)
 target_link_libraries(netstorm PUBLIC d3d11 dxgi d3dcompiler)
+# 16차 FSR 3.1: 시간 누적 입력과 DirectX 12 확대, 「업스케일링 방법」 옵션이다. d3d12.dll과 AMD DLL은 실행 중에 찾으므로 링크하지 않는다. (2026-12-31 CP1607)
+target_sources(netstorm PRIVATE client/TemporalUpscaleInputs.cpp client/TemporalUpscaleInputs.h client/Fsr31Upscaler.cpp client/Fsr31Upscaler.h client/UpscalerOption.cpp client/UpscalerOption.h)
+set(NETSTORM_FFX_DLL "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/fidelityfx-sdk/amd_fidelityfx_dx12.dll")
+# 서명된 DLL은 x64용뿐이고 소스 배포본에는 없다. 있을 때만 실행 파일 옆에 복사하며 없으면 게임이 FSR 1.0을 쓴다.
+if(EXISTS "${NETSTORM_FFX_DLL}" AND CMAKE_CXX_COMPILER_ARCHITECTURE_ID STREQUAL "x64")
+    set(NETSTORM_FFX_DESTINATION "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
+    if(CMAKE_CONFIGURATION_TYPES)
+        string(APPEND NETSTORM_FFX_DESTINATION "/$<CONFIG>")
+    endif()
+    add_custom_target(NetstormFidelityFx
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${NETSTORM_FFX_DESTINATION}"
+        COMMAND "${CMAKE_COMMAND}" -E copy_if_different "${NETSTORM_FFX_DLL}" "${NETSTORM_FFX_DESTINATION}"
+        VERBATIM)
+    add_dependencies(netstorm NetstormFidelityFx) # 게임과 시험 실행 파일 모두 같은 폴더에서 DLL을 찾는다.
+endif()
 set(NETSTORM_FSR_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../third_party/fsr1")
 set(NETSTORM_FSR_GENERATED "${CMAKE_CURRENT_BINARY_DIR}/generated/FsrShaderHeaders.cpp")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${NETSTORM_FSR_DIR}/ffx_a.h" "${NETSTORM_FSR_DIR}/ffx_fsr1.h") # 헤더가 바뀌면 다시 구성해 생성 파일을 갱신한다.

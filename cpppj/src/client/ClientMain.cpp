@@ -34,6 +34,7 @@
 #include "client/KoreanFontSettings.h" // 한국어 family는 JSON에서 생성한 공통 상수로만 지정한다.
 #include "client/DisplayTextInput.h" // IME/MCP 확정 문자와 기존 BYTE 큐를 안전하게 연결한다.
 #include "client/EmbeddedBitmapFont.h" // 시작 로딩도 외부 갈무리11의 실제 비트맵을 사용한다.
+#include "client/Fsr31Upscaler.h" //16차: FSR 3.1을 쓸 수 있는 장치인지 확인한다.
 #include "client/GpuPresenter.h" //7차: 후처리 장치 가용성 확인이다.
 #include "platform/PortableStartup.h" //6차: 실행 파일 폴더로 클론 데이터(lang, fonts) 위치를 찾는다.
 #include "o/RawXlat.h" //시작 때 함께 읽은 세 언어의 번역을 선택 변경 뒤에도 보존한다.
@@ -354,6 +355,7 @@ Client::Client(ClientOptions options)
 }
 // 월드/소리 프로세스→음악·음향→화면→GDI/창 순서로 참조 대상보다 사용자를 먼저 정리한다.
 Client::~Client() {
+    if (screen_) if (const auto timing=screen_->TemporalTiming();!timing.empty()) std::clog<<timing<<'\n'; // 16차 FSR 3.1을 썼으면 입력을 만든 시간을 남긴다.
     if (screen_) if (const auto timing=screen_->EnhancedTiming();!timing.empty()) std::clog<<timing<<'\n'; // 18차 두 배 출력을 썼으면 합성 시간을 남긴다.
     if (menu_) menu_->DisposeMods(); // 실제 연결/UI/시계 장치보다 먼저 마지막 사건과 VM을 반납한다.
     DisposeLanRecovery(); // MOD 종료 사건 뒤에 저장 게시/늦은 callback을 닫는다.
@@ -1109,12 +1111,13 @@ void Client::PresentScene(bool captureFrame) {
             renderer_->Draw(std::span<std::uint8_t>(buffer, static_cast<std::size_t>(screen_->Pitch()) * static_cast<std::size_t>(screenHeight_)), screen_->Pitch(),0,drawing ? &*drawing : nullptr);
         } catch (...) { screen_->Unlock(); throw; }
         screen_->Unlock();
+        { const auto& camera=gameplayGlobals_->Camera().Snapshot().pixels;screen_->SetWorldCamera(camera[0],camera[1]); } // 16차: 방금 그린 장면의 카메라다. FSR 3.1이 화면 전체의 이동을 찾을 때 쓴다. (2026-12-31 CP1607)
         if (nativeFrame) rendererFrame_->Finish(); //정상 Draw/잠금 반납 뒤·Present 앞의 같은 원문470ca0이다.
         if (captureFrame) captureSequence_->Frame(); //436450:994b0반환뒤·진단그림/499fe0출력앞이다. owner가현재active를확인한다.
         if (nativeFrame && captureFrame) { rendererFrame_->DrawDiagnosticsBeforeWater();rendererFrame_->DrawWater();rendererFrame_->DrawDiagnosticsAfterWater(); } //원문Hash/Fire/Spot/Water/Board순서를유지한다.
-        if ((screen_->Flags()&ScreenMode::kFullScreen) || screen_->EnhancedOutput()) { // 두 배 출력도 변경 영역마다 다시 합성하지 않고 프레임당 한 번 내보낸다. (CP1594)
+        if ((screen_->Flags()&ScreenMode::kFullScreen) || screen_->EnhancedOutput() || screen_->PostProcessActive()) { // GPU 출력기는 바뀐 영역과 무관하게 화면 전체를 내보내므로 프레임당 한 번만 부른다. 영역마다 부르면 전투 중 1920×1080에서 모니터 갱신을 여러 번 기다려 초당 약 21화면까지 느려졌다. (2026-12-31 CP1607) 두 배 출력도 변경 영역마다 다시 합성하지 않고 프레임당 한 번 내보낸다. (CP1594)
             bool changed=false;renderer_->Present([&changed](ScreenRect) { changed=true; }); // 원본 dirty 소비/캐시는 그대로 진행한다.
-            if (changed) screen_->Update({0,0,screenWidth_,screenHeight_}); // Windows10/11의 비정수 확대는 clip별 GDI 샘플 위상 차이를 피하도록 프레임당 전체 DIB를 한 번 출력한다.
+            if (changed || screen_->TemporalSettling()) screen_->Update({0,0,screenWidth_,screenHeight_}); // Windows10/11의 비정수 확대는 clip별 GDI 샘플 위상 차이를 피하도록 프레임당 전체 DIB를 한 번 출력한다.
         } else renderer_->Present([this](ScreenRect rect) { screen_->Update(rect); });
         kencloudGlobals_->WorldRedraw()=0; //499fe0은 출력/dirty clear 뒤 같은 전역을0으로 쓰며 뒤 카메라 zoom이 다시1을 쓸 수 있다.
         if (frameQuality_==1 && !captureFrame) { // 로딩/파일 적재의 명시 즉시 출력도 다음 루프를 기다리지 않고 끝낸다.
@@ -1318,6 +1321,13 @@ bool Client::PostProcessAvailable() {
     }
     return *postProcessAvailable_;
 }
+// 16차 FSR 3.1의 가용성과 저장된 선택이다. (2026-12-31 CP1607)
+bool Client::TemporalUpscaleAvailable() {
+    if (!PostProcessAvailable()) return false;
+    if (!temporalUpscaleProbe_) temporalUpscaleProbe_=Fsr31Upscaler::Probe();
+    return *temporalUpscaleProbe_ && (!screen_ || screen_->TemporalFailure().empty());
+}
+Upscaler Client::SelectedUpscaler() { std::string value;configuration_.ReadString(kUpscalerConfigKey,value);return ParseUpscaler(value); }
 // 18차 향상된 에셋의 폴더·가용성·적용이다. 묶음이 없거나 손상되면 원본 그림을 쓰고 이유를 로그에 남긴다. (2026-12-30 CP1594)
 std::filesystem::path Client::EnhancedAssetsDirectory() const { return EnhancedAssets::Directory(options_.gameDirectory); }
 bool Client::EnhancedAssetsAvailable() const { return !enhancedFailed_ && EnhancedAssets::Exists(EnhancedAssetsDirectory()); }
@@ -1349,6 +1359,10 @@ void Client::ApplyPresentationOptions() {
     InterpretFsrOptions(); // 화면 생성 전에도 옛 수동 FSR 설정을 선택 해상도와 동기화한다.
     if (!screen_) return;
     ApplyEnhancedAssets();
+    if (SelectedUpscaler()==Upscaler::Fsr31 && !TemporalUpscaleAvailable()) { // 저장된 방법을 지금 쓸 수 없으면 기본값으로 바꿔 저장한다(AGENTS 16차).
+        std::clog<<"FSR 3.1을 쓸 수 없어 업스케일링 방법을 FSR 1.0으로 바꾼다.\n";configuration_.Configuration().Set(std::string(kUpscalerConfigKey),std::string(UpscalerConfigValue(Upscaler::Fsr1)));
+    }
+    screen_->SetTemporalUpscale(SelectedUpscaler()==Upscaler::Fsr31); // 실제로 쓰는 것은 FSR 해상도에서 GPU 출력기가 켜져 있을 때뿐이다.
     screen_->SetFrameQuality(frameQuality_==1); // 추가 표시는 원본 논리 DIB를 읽는 별도 이력에만 연결한다.
     if (cursor_) {
         if (frameQuality_==1) { if (!cursor_->SoftwareImage()) cursor_->BuildSoftware(screen_->Palette());SetCursor(nullptr); } // 향상 커서는 최종 색 복사본 위에만 그린다.
@@ -1398,6 +1412,7 @@ std::string Client::ScreenDiagnostics() const {
     std::ostringstream out;if (!screen_) return {};RECT window{},client{},clip{};GetWindowRect(static_cast<HWND>(window_),&window);GetClientRect(static_cast<HWND>(window_),&client);GetClipCursor(&clip);const auto output=screen_->PresentationRect();
     out<<"screen_mode\t"<<screen_->Flags()<<'\t'<<screenWidth_<<'\t'<<screenHeight_<<'\t'<<screen_->Pitch()<<'\t'<<active_<<'\n';
     const auto counts=screen_->FrameOutputCounts();out<<"frame_output\t"<<frameQuality_<<'\t'<<maxFps_<<'\t'<<counts[0]<<'\t'<<counts[1]<<'\t'<<counts[2]<<'\n'; // 논리 프레임과 실제 표시 요청 수를 구별한다.
+    out<<"upscaler\t"<<screen_->TemporalOutput()<<'\t'<<screen_->TemporalShown()<<'\t'<<screen_->TemporalFailure()<<'\n'; // 16차: FSR 3.1을 쓸 화면인지, 마지막 화면에 실제로 썼는지, 쓸 수 없는 이유다.
     out<<"screen_transition\t"<<localStateGlobals_->MetaRefresh()<<'\n'; //읽기 전용 진단이며 실제 공통 부모의 갱신 DWORD만 관측하고 설정 재해석을 실행하지 않는다.
     out<<"screen_window\t"<<window.left<<'\t'<<window.top<<'\t'<<window.right<<'\t'<<window.bottom<<'\t'<<client.right<<'\t'<<client.bottom<<'\t'<<GetWindowLongPtrA(static_cast<HWND>(window_),GWL_STYLE)<<'\n';
     out<<"screen_output\t"<<output.left<<'\t'<<output.top<<'\t'<<output.right<<'\t'<<output.bottom<<'\n';

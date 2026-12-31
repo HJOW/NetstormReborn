@@ -129,6 +129,11 @@ std::uint32_t RawGameMenus::Options() const {
         Check(check,label,0x542948,std::string("SETSIZE(")+std::to_string(size[0])+','+std::to_string(size[1])+')');
     }
     auto label=Text("Resolution");auto child=Need(hooks_.take)();Need(hooks_.submenu)(label,child,1,0);
+    if (!hooks_.upscalerLabel.empty()) { // 16차 「업스케일링 방법」이다. 1280보다 큰 출력에 쓰며 고르면 바로 적용한다. (2026-12-31 CP1607)
+        Need(hooks_.vertical)();
+        for (const auto upscaler:kUpscalerChoices) Check(upscaler==hooks_.upscaler ? 1U : 0U,std::string(UpscalerName(upscaler)),0x542948,UpscalerTarget(upscaler)); // 이름은 번역하지 않고 현재 방법에 체크한다.
+        child=Need(hooks_.take)();Need(hooks_.submenu)(hooks_.upscalerLabel,child,1,0);
+    }
     if (!hooks_.compatibilityLanguages.empty()) { // 6차 한국어: 원본에 없는 Language 하위 메뉴이며 항목마다 현재 언어에 체크하고 원문 SetLanguage 명령(0x542988)에 언어 번호를 보낸다.
         Need(hooks_.vertical)();
         for (const auto& language:hooks_.compatibilityLanguages) Check(language.checked ? 1U : 0U,language.label,0x542988,language.number); // 항목 이름은 번역하지 않고 각 언어 자신의 표기를 쓴다.
