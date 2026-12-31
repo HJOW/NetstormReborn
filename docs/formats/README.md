@@ -13,6 +13,7 @@
 | [vfs.md](vfs.md) | 느슨한 파일 + 아카이브 조회 순서 | 정적 분석 완료 | C# `GameFileSystem` |
 | [chfnt.md](chfnt.md) | 비트맵 글꼴 캐시 | 용도 확인 | — |
 | [fort.md](fort.md) | `.fort` 요새/맵 | 컨테이너·오브젝트 레코드 완료 (일부 섹션 내부 미해석) | `tools/fort.py` |
+| [nsmap.md](nsmap.md) | 커스텀 맵 `.nsmap`(11.01의 새 포맷)과 맵 만드는 방법 | 완료 | `tools/nsmap_check.py` |
 | [hlp.md](hlp.md) | `help/*.HLP` WinHelp | 본문 토픽·그림 추출 완료, 탐색 정보 미검증 | `tools/hlp.py` + helpdeco |
 
 기타:

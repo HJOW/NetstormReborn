@@ -295,6 +295,32 @@ def case_campaign(options, check):
     check("정상 종료", game.close() == 0)
 
 
+def case_guide(options, check):
+    """docs/formats/nsmap.md의 사용자 제작 캠페인 예제가 목록에 나오고 그 단추로 nsmap 미션이 시작되는지 본다. 목록은 게임 폴더의 d에서만 읽으므로 압축을 푼 배포본에서만 실행한다. (2026-12-31 CP-NSMAP-7)"""
+    data = options.game / "d" if (options.game / "d").resolve().parent != ROOT / "assets/game-data" else options.exe.parent / "game-data/d"
+    if ROOT / "extracted" not in data.resolve().parents:
+        raise RuntimeError("extracted 아래에 푼 배포본이 필요합니다")
+    maps = options.output.resolve() / "guide" / "user" / "CustomMaps" / "D"
+    maps.mkdir(parents=True)
+    example = re.search(r"```text\n(.*?)```", (ROOT / "docs/formats/nsmap.md").read_text(encoding="utf-8"), re.S)[1]
+    (data / "Guide00Mine.english").write_text(example, encoding="utf-8-sig")
+    (maps / "MYMAP.nsmap").write_bytes(nsmap.serialize(legacy(options, "TEST01")))
+    game = Game(options, "guide")
+    game.act("click", "캠페인", 40)
+    game.pick("사용자 제작", 40)
+    game.picture("list")
+    check("캠페인 목록에 나온다", "나의 캠페인" in " ".join(game.notices()))
+    game.act("click", "screen:300,297" if sys.platform == "win32" else "screen:260,282", 40)  # 파일 이름이 숫자로 시작해 목록의 첫 줄이다. Linux는 글꼴 폭이 달라 창 자리가 다르다.
+    game.picture("guide")
+    check("예제의 안내", "첫 번째 섬을 지키세요." in " ".join(game.notices()))
+    game.act("click", "시작", 20)
+    game.wait(lambda state: state.get("mission", [[""]])[0][0].lower() == "mymap" and "raw_html_body" in state, "MYMAP")
+    game.frames(20)
+    game.picture("mission")
+    check("단추로 nsmap 미션이 시작된다", "TEST01" in " ".join(game.notices()))
+    check("정상 종료", game.close() == 0)
+
+
 def case_merge(options, check):
     """저장하지 않고 나가기, 합치지 못한 번역 알림, 긴 본문 편집을 확인한다. (2026-12-31 CP-NSMAP-3)"""
     game = Game(options, "merge")
@@ -370,7 +396,7 @@ def case_cross(options, check):
 
 
 # 실행할 수 있는 확인의 이름이다. cross는 --maps가 있을 때만 실행한다. (2026-12-31 CP-NSMAP-3)
-CASES = {"edit": case_edit, "files": case_files, "campaign": case_campaign, "merge": case_merge, "cross": case_cross}
+CASES = {"edit": case_edit, "files": case_files, "campaign": case_campaign, "guide": case_guide, "merge": case_merge, "cross": case_cross}
 
 
 def main():

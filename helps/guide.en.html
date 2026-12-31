@@ -35,6 +35,20 @@
 <h2>Campaigns, skirmish and LAN</h2>
 <p>Campaigns follow mission briefings and unlock order. Choose Skirmish from Campaigns, set AI count, each AI's difficulty and alliances, and up to five banned units. The battle starts on random islands. Cancel returns to campaign selection.</p>
 <p>cpppj, dotnetpj and elecpj offer TCP/IP multiplayer. One player opens a local server; others discover it or enter its IPv4 address and optional port. The server must be running. Connections across different networks require the server's remote acceptance setting and suitable network configuration. Use matching game and active mod content. webpj has neither LAN nor Edit. The official online servers no longer operate.</p>
+<h2>Make your own maps</h2>
+<p>In cpppj, dotnetpj and elecpj, choose Edit on the main menu to make maps. The web version does not have this feature.</p>
+<ol>
+<li>Choose Create New Map and enter a name using English letters and digits. You can also pick an existing map from the list.</li>
+<li>Place islands, bridges, buildings and priests. An AI player needs its own priest before it can fight.</li>
+<li>Press Esc and open Edit → Scenario.... Set the starting money, the units you can use, AI names and alliances, and the briefing, victory and defeat messages.</li>
+<li>Open Languages to choose a language and add translations. Text you have not translated appears in the default language.</li>
+<li>Choose Save changes, then press Esc and use Game → Test Battle to try the map.</li>
+</ol>
+<ul>
+<li><strong>Sharing:</strong> a map is a single <code>name.nsmap</code> file. It is stored in <code>%USERPROFILE%\Saved Games\Netstorm\CustomMaps\D</code> (<code>$HOME/.netstorm/CustomMaps/D</code> on Linux and Mac). Put maps you receive in the same folder.</li>
+<li><strong>Older maps:</strong> maps made of <code>.fort</code> and <code>.english</code> files still open. Saving one creates a new <code>nsmap</code> file and leaves the original files alone. From then on the <code>nsmap</code> file is used.</li>
+<li><strong>Maps that will not open:</strong> the game tells you why when a map is damaged or was made with a newer version.</li>
+</ul>
 <h2>Twisted Tide</h2>
 <p>This defense campaign is new in 11.01. Find it at the bottom of the campaign list. It is available in dotnetpj, webpj and elecpj, but not in cpppj. There are six stages, and winning one opens the next.</p>
 <ul>
@@ -44,7 +58,7 @@
 <li><strong>Income:</strong> Besides what you collect from geysers, each enemy you destroy pays 25% of its value. An enemy that reaches the temple damages it, disappears and pays nothing.</li>
 <li><strong>Where to build:</strong> If you build only beside the temple, enemies pass before your guns are ready. Extend your own bridges and set up near the dark red bridge first. Later waves include flying enemies, so keep some units that can shoot upward.</li>
 <li><strong>What is different:</strong> The dark red bridge never cracks, cannot be destroyed and cannot be salvaged. The Sun Workshop starts at Level III. Enemies gain health with every wave, and large waves arrive in three groups. You cannot see or build in the hidden area at the top of the map. An <a href="units.en.html#thunderfence">Arc Spire</a> costs double, 800. <a href="units.en.html#rainfence">Acid Barricades</a>, <a href="units.en.html#rainwalker">Crystal Crabs</a> and spells are not available.</li>
-<li><strong>Upgrades:</strong> Right-click (or press and hold) one of your attack units or generators and choose &quot;Upgrade costs&quot;. Units can reach level 10. The first upgrade costs the unit's build price, and each later one costs 20% more than the one before. Every upgrade raises maximum HP and damage by 20% over the previous level. The range of attack units and the energy range of generators grow by 10% of the original value, up to level 3 only. The unit stops for 4 seconds, then its HP is full again. The Arc Spire, the temple and the workshops cannot be upgraded this way.</li>
+<li><strong>Upgrades:</strong> Right-click (or press and hold) one of your attack units or generators and choose "Upgrade costs". Units can reach level 10. The first upgrade costs the unit's build price, and each later one costs 20% more than the one before. Every upgrade raises maximum HP and damage by 20% over the previous level. The range of attack units and the energy range of generators grow by 10% of the original value, up to level 3 only. The unit stops for 4 seconds, then its HP is full again. The Arc Spire, the temple and the workshops cannot be upgraded this way.</li>
 <li><strong>Difficulty:</strong> The difficulty setting changes only the enemies' health.</li>
 </ul>
 <h2>Difficulty and display</h2>

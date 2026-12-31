@@ -50,6 +50,20 @@ Campaigns follow mission briefings and unlock order. Choose Skirmish from Campai
 
 cpppj, dotnetpj and elecpj offer TCP/IP multiplayer. One player opens a local server; others discover it or enter its IPv4 address and optional port. The server must be running. Connections across different networks require the server's remote acceptance setting and suitable network configuration. Use matching game and active mod content. webpj has neither LAN nor Edit. The official online servers no longer operate.
 
+## Make your own maps
+
+In cpppj, dotnetpj and elecpj, choose Edit on the main menu to make maps. The web version does not have this feature.
+
+1. Choose Create New Map and enter a name using English letters and digits. You can also pick an existing map from the list.
+2. Place islands, bridges, buildings and priests. An AI player needs its own priest before it can fight.
+3. Press Esc and open Edit → Scenario.... Set the starting money, the units you can use, AI names and alliances, and the briefing, victory and defeat messages.
+4. Open Languages to choose a language and add translations. Text you have not translated appears in the default language.
+5. Choose Save changes, then press Esc and use Game → Test Battle to try the map.
+
+- **Sharing:** a map is a single `name.nsmap` file. It is stored in `%USERPROFILE%\Saved Games\Netstorm\CustomMaps\D` (`$HOME/.netstorm/CustomMaps/D` on Linux and Mac). Put maps you receive in the same folder.
+- **Older maps:** maps made of `.fort` and `.english` files still open. Saving one creates a new `nsmap` file and leaves the original files alone. From then on the `nsmap` file is used.
+- **Maps that will not open:** the game tells you why when a map is damaged or was made with a newer version.
+
 ## Twisted Tide
 
 This defense campaign is new in 11.01. Find it at the bottom of the campaign list. It is available in dotnetpj, webpj and elecpj, but not in cpppj. There are six stages, and winning one opens the next.

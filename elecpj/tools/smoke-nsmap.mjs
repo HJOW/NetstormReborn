@@ -1,5 +1,6 @@
 // 실제 Electron 창에서 커스텀 맵 새 포맷 nsmap(22차)의 편집·저장·Test Battle·사용자 캠페인을 마우스와 키보드로 확인한다.
 // 사용: node elecpj/tools/smoke-nsmap.mjs <새 결과 폴더> [경우: edit|files|campaign|merge]. 다른 판본이 저장한 맵은 <새 결과 폴더> cross <맵 폴더>로 확인한다. 경우를 빼면 두 창씩 나눠 모두 실행한다. 사용자 폴더는 결과 폴더 안에 따로 둔다.
+// NETSTORM_TEST_PACKAGE=<elecpj 압축 해제 폴더>를 주면 배포 실행 파일로 확인한다. (2026-12-31 EL-NSMAP-5)
 // 게임 창이 뜨므로 AGENTS.md의 실행 확인 규칙(예외 호스트 또는 사용자 확인)을 따른다. tools/mcp_cpp_nsmap_smoke.py와 같은 경우를 본다. (2026-12-31 EL-NSMAP-4)
 /* global window */
 import { spawn } from 'node:child_process';
@@ -8,6 +9,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
+import { launchPackagedTest } from './packaged-test-session.mjs';
 import { convertNsmap, decodeNsmap, encodeNsmap, legacyScriptText, NSMAP_LANGUAGES } from '../src/editor/nsmap-document.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), originals = path.resolve(root, '../assets/game-data/d'), samples = path.resolve(root, '../shared/nsmap/valid'); // 제품, 원본 맵 사본, 공통 표본의 자리다.
@@ -21,7 +23,7 @@ class Game {
     // 게임을 켜고 메인 메뉴까지 간다.
     async start(language = 'korean') {
         fs.mkdirSync(this.user, { recursive: true }); new OptionsFileStore(this.user).setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, autoDemo: 0, sound: 0, music: 0 } }));
-        this.application = await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: this.user }, timeout: 60000 }); this.page = await this.application.firstWindow(); this.page.setDefaultTimeout(30000);
+        const packaged = process.env.NETSTORM_TEST_PACKAGE; this.application = packaged ? await launchPackagedTest(packaged, this.user) : await electron.launch({ executablePath: require('electron'), args: [root], env: { ...process.env, NETSTORM_USER_DATA: this.user }, timeout: 60000 }); this.page = await this.application.firstWindow(); this.page.setDefaultTimeout(30000);
         this.page.on('pageerror', (error) => this.errors.push(error.stack ?? error.message)); this.page.on('console', (message) => { const text = message.text(); if (message.type() === 'error') this.errors.push(text); if (text.startsWith('nsmap notice: ')) this.notices.push(text.slice(14)); });
         await this.page.goto('netstorm-app://game/index.html?mute&aspect=4:3&lang=' + language); await enterMainMenu(this.page);
     }
@@ -129,6 +131,18 @@ const CASES = {
         await game.page.evaluate(() => { window.oldWorld = window.netstorm._campaignWorld; window.netstorm._runDialogCommand({ name: 'MissionRestart', argument: '0' }); }); await game.wait(() => window.netstorm._campaignWorld && window.netstorm._campaignWorld !== window.oldWorld); check('다시 시작', (await game.briefing('yes1')).includes('대신한 미션'));
         await game.button('NEXT'); check('nsmap이 없으면 기존 파일', (await game.briefing('yes2')).includes('Jumble')); await begin('thewarbegins'); check('공식 미션은 그대로', !(await game.briefing('thewarbegins')).includes('가짜')); await begin('Broken'); await game.page.waitForTimeout(800); await game.picture('broken');
         check('손상된 미션은 시작하지 않는다', game.notices.at(-1)?.startsWith('Broken.nsmap 맵이 손상되어')); check('사용자 폴더에 `.fort`를 만들지 않는다', !fs.readdirSync(game.maps).some((name) => name.endsWith('.fort')));
+    },
+    // docs/formats/nsmap.md의 사용자 제작 캠페인 예제가 목록에 나오고 그 단추로 nsmap 미션이 시작되는지 본다. (2026-12-31 EL-NSMAP-5)
+    async guide(game, check) {
+        const example = /```text\n([\s\S]*?)```/u.exec(fs.readFileSync(path.resolve(root, '../docs/formats/nsmap.md'), 'utf8').replace(/\r/gu, ''))[1], document = legacy('TEST01');
+        fs.mkdirSync(game.maps, { recursive: true }); fs.writeFileSync(path.join(game.maps, 'Guide00Mine.english'), '\ufeff' + example); fs.writeFileSync(path.join(game.maps, 'MYMAP.nsmap'), encodeNsmap(document));
+        await game.start(); await game.load(...MENU, 'Campaign'); await game.button(game.text('Campaign'));
+        await game.press((app) => { const label = app._mainMenu.dialog?.menu?.items.find((item) => item.command?.argument?.toLowerCase() === 'offical6.overview')?.label; return label ? app._mainMenu.controlPoint(label) : null; }); await game.page.waitForTimeout(300); await game.picture('list');
+        await game.press((app) => { // 본문에서 예제의 링크가 실제로 보이는 점을 찾는다.
+            const dialog = app._mainMenu.dialog, tag = (dialog?.links?.destinations?.findIndex((value) => value.toLowerCase() === 'cmd:tell,guide00mine.overview') ?? -1) + 1; if (!tag) return null; dialog.body.ensureLayout(); const bounds = dialog.body.bounds();
+            for (let y = bounds.top + 1; y < bounds.bottom; y += 2) for (let x = bounds.left + 1; x < bounds.right; x += 2) if (dialog.body.hitTest(x, y)?.tag === tag) return { x, y };
+            return null;
+        }); check('캠페인 목록에 나온다', true); await game.wait(() => window.netstorm._gameData.currentTell?.toLowerCase() === 'guide00mine.overview'); await game.page.waitForTimeout(300); await game.picture('guide'); await game.button('시작'); await game.briefing('MYMAP'); await game.picture('mission'); check('단추로 nsmap 미션이 시작된다', true);
     },
     // 저장하지 않고 나가기, 합치지 못한 번역 알림, 긴 본문 편집을 확인한다.
     async merge(game, check) {
