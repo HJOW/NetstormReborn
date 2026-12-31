@@ -186,14 +186,28 @@ public sealed class HostHtmlWindows
         }
     }
 
+    /// <summary>안내 창만 닫을 때 남길 창인지 본다. 남길 창의 자식도 함께 남는다. 없으면 모두 닫는다.</summary>
+    /// <remarks>맵 목록 창 위의 안내를 닫아도 목록이 남게 하는 데 쓴다. 2027-01-01 2.522에서 추가했다.</remarks>
+    public Func<GumpCreateNode, bool>? KeepOnBlank { get; set; }
+
+    /// <summary>노드나 그 조상이 남길 창인지다.</summary>
+    /// <param name="token">볼 노드다.</param>
+    private bool Kept(uint token)
+    {
+        // 부모를 따라 올라가며 남길 창을 찾는다.
+        for (int depth = 0; token != 0 && depth < 64 && _tree.Node(token) is { } node; token = node.Parent, depth++) if (KeepOnBlank!(node)) return true;
+        return false;
+    }
+
     /// <summary>소유한 등록 노드에 삭제를 예약한다. 실제 반납은 공통 Cleanup 단계에 맡긴다.</summary>
-    public void RequestCloseAll()
+    /// <param name="blank">안내를 닫는 <c>Tell Blank</c>와 Esc이면 참이다. 이때만 <see cref="KeepOnBlank"/>의 창을 남긴다.</param>
+    public void RequestCloseAll(bool blank = false)
     {
         // 메타 처리 중 부착하지 못한 소유 메뉴를 먼저 스택에서 제거한다.
         while (_menus is not null && _menus.Current() is uint currentMenu && currentMenu != 0 && _owned.Contains(currentMenu)) _menus.TakeCurrent();
         // 먼저 공통 등록표 순서로 살아 있는 소유 루트와 미부착 자식을 삭제한다.
         foreach (uint token in _tree.Create.Entries.ToArray())
-            if (token != 0 && _owned.Contains(token) && _tree.Node(token) is { } node && (node.Flags & 0x10000) == 0)
+            if (token != 0 && _owned.Contains(token) && _tree.Node(token) is { } node && (node.Flags & 0x10000) == 0 && !(blank && KeepOnBlank is not null && Kept(token)))
                 _tree.Lifetime.Kill(token);
     }
 

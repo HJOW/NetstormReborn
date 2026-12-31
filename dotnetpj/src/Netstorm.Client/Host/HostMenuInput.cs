@@ -243,7 +243,7 @@ public sealed class HostMenuInput
     {
         // 팝업 메뉴 열도 같은 창 장치의 소유라서 일괄 닫기 전에 걸러야 한다.
         if (_popup?.IsColumnOpen == true) return;
-        _windows.RequestCloseAll();
+        _windows.RequestCloseAll(blank: true);
         _changed();
     }
 
@@ -340,6 +340,10 @@ public sealed class HostMenuInput
     /// <remarks>2026-12-25 MOD-5a2에서 추가했다.</remarks>
     public void ShowMods(string body) => ShowGeneratedBody("Patch1101.Mods", body);
 
+    /// <summary>커스텀 맵 목록 Tell(<c>LoadEditable</c>)을 전용 창으로 여는 실제 Game 부분이다. 열었으면 참이다.</summary>
+    /// <remarks>2027-01-01 2.522(DN-MAPLIST-1)에서 추가했다.</remarks>
+    public Func<string, bool>? MapList { get; set; }
+
     /// <summary>모드 관리 Tell을 처리하는 실제 Game 부분이다. 처리했으면 참이다.</summary>
     public Func<string, bool>? Mods { get; set; }
 
@@ -361,10 +365,11 @@ public sealed class HostMenuInput
         if (_popup?.TrySetLongPressMs(target) == true) return; // 기준 시간도 같은 메인 메뉴 제한을 적용한다.
         if (HostPopupMenu.IsLegacyFrameRateTarget(target)) return; // 폐기한 숫자 FPS는 상태를 바꾸지 않고 소비한다.
         if (Mods?.Invoke(target) == true) return; // 14차 모드 관리 화면이다(2026-12-25 MOD-5a2).
+        if (MapList?.Invoke(target) == true) return; // 메인 메뉴 Edit의 맵 목록 창이다(2027-01-01 2.522).
         if (Skirmish?.Invoke(target) == true) return; // 12차 스커미시 설정 화면·시작이다(2026-12-19 2.319).
         if (Resolution?.Invoke(target) == true) return; // 해상도 변경이다(2026-12-19 2.321).
         if (IsResetAllConfirmTarget(target)) return; // 대본·직접 Tell의 확정은 초기화하지 않는다. 확인 창 단추만 실행한다.
-        if (string.Equals(target, "Blank", StringComparison.OrdinalIgnoreCase)) _windows.RequestCloseAll();
+        if (string.Equals(target, "Blank", StringComparison.OrdinalIgnoreCase)) _windows.RequestCloseAll(blank: true);
         // 사용자 제작 대본의 오타 섹션("tel", "tell nodeal" 등)은 원본처럼 창을 열지 않고 지나간다. 게임을 종료하지 않는다. (2026-12-19 2.286)
         else if (!_factory.ShowTell(target, 0, MissionSection).Found) System.Diagnostics.Debug.WriteLine("Tell 섹션 없음: " + target);
         _changed();
@@ -394,7 +399,7 @@ public sealed class HostMenuInput
         if (_popup?.TrySetLongPress(target) == true) return true;
         if (_popup?.TrySetLongPressMs(target) == true) return true;
         if (HostPopupMenu.IsLegacyFrameRateTarget(target)) return true; // 폐기한 숫자 FPS는 소비만 한다.
-        if (string.Equals(target, "Blank", StringComparison.OrdinalIgnoreCase)) { _windows.RequestCloseAll(); _changed(); return true; }
+        if (string.Equals(target, "Blank", StringComparison.OrdinalIgnoreCase)) { _windows.RequestCloseAll(blank: true); _changed(); return true; }
         var (found, _) = _factory.ShowTell(target, 0, globalOnly ? null : MissionSection);
         if (found) _changed();
         return found;

@@ -1,4 +1,5 @@
 using System.Net;
+using Netstorm.Client.Gump;
 using Netstorm.Client.Input;
 using Netstorm.Client.Mission;
 
@@ -31,6 +32,27 @@ public sealed partial class ClientHostGame
             _mapNotice = EditorScenarioText.Say(ScenarioText.Merged, editor.Maps.Language, string.Join(", ", issues.Select(issue => EditorScenarioText.LanguageName(issue.Language)).Distinct()));
         };
         editor.MapRefused = (name, error) => ShowMapNotice(MapErrorText(name, error));
+        editor.MapOpening = () => _mapList?.Close();
+    }
+
+    /// <summary>메인 메뉴 Edit의 맵 목록 창이다. 처음 열 때 만든다.</summary>
+    private HostMapListWindow? _mapList;
+
+    /// <summary>메인 메뉴에서 맵 목록 Tell을 검색과 페이지 버튼이 있는 전용 창으로 연다.</summary>
+    /// <param name="target">Tell 대상이다.</param>
+    /// <returns>전용 창으로 열었으면 참이다. 멀티플레이 저장 요새 목록과 미션 안에서 대본이 여는 목록은 원래 창을 쓴다.</returns>
+    /// <remarks>근거: cpppj UberGump::OpenMapList. 2027-01-01 2.522(DN-MAPLIST-1)에서 추가했다.</remarks>
+    private bool DispatchMapListTell(string target)
+    {
+        if (!string.Equals(target, "LoadEditable", StringComparison.OrdinalIgnoreCase) || _missionSession is not null || _editor is not { State.Mode: not 0 } editor) return false;
+        _mapList ??= new HostMapListWindow(_mainMenu!, _htmlWindows!, _htmlText!, _textEntry!, _htmlMenus!, _driver.Screen, () => _menuDirty = true);
+        _mapList.Close(); _htmlWindows!.RequestCloseAll(); _htmlWindows.KeepOnBlank = node => _mapList.IsOpen && node is MapListWindowNode or SaveFortNameDialogNode; // 손상 안내나 이름 안내를 닫아도 뒤의 창이 남는다.
+        _mapList.Show(new MapListWindowContext
+        {
+            Maps = editor.ReadMapRows(), Language = editor.Maps.Language, Store = text => _scriptStrings.Store(text),
+            CreateMap = () => _driver.Input.PushCommand(0x02000079, 0, 0), // 원래 버튼(LOADLOADFORT)이 예약하던 새 맵 이름 창 명령이다. 이름을 취소하면 이 목록으로 돌아온다.
+        });
+        return true;
     }
 
     /// <summary>저장·열기 실패를 사용자가 할 일을 알 수 있는 화면 언어의 문장으로 바꾼다.</summary>

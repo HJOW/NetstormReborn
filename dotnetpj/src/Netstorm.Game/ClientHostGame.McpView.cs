@@ -90,7 +90,7 @@ public sealed partial class ClientHostGame
     /// <param name="modal">다른 입력을 막는 창인지다.</param>
     private JsonObject McpWindow(GumpButtonTree tree, uint root, bool active, bool modal)
     {
-        GumpCreateNode node = tree.Node(root)!; var html = node as HtmlWindowGumpNode; var help = node as QuickHelpWindowNode; var save = node as SaveFortNameDialogNode;
+        GumpCreateNode node = tree.Node(root)!; var html = node as HtmlWindowGumpNode; var help = node as QuickHelpWindowNode; var save = node as SaveFortNameDialogNode; var maps = node as MapListWindowNode;
         var buttons = new JsonArray(); var inputs = new JsonArray(); var lines = new List<string>(); var captions = new List<(int Y, int X, string Text)>(); var pending = new Stack<uint>([root]); int visited = 0;
         // 부모에서 자식으로, 형제는 원래 순서로 내려간다.
         while (pending.Count != 0)
@@ -105,9 +105,11 @@ public sealed partial class ClientHostGame
                 if (html is not null) for (int row = 0; row < html.ControlCount && row < html.Controls.Length; row++) if (html.Controls[row].Child == token) { command = html.Controls[row].Command; parameter = html.Controls[row].Parameter; }
                 string key = html is not null ? McpKey(command, parameter)
                     : help is not null ? (token == help.BackButton ? "back" : token == help.LearnButton ? (help.LearnType != 0 ? "sacrifice" : "ok") : token == help.CancelButton ? "cancel" : "")
-                    : save is not null ? (token == save.Ok ? "ok" : token == save.Cancel ? "cancel" : "") : "";
+                    : save is not null ? (token == save.Ok ? "ok" : token == save.Cancel ? "cancel" : "")
+                    : maps is not null ? (token == maps.Create ? "ok" : token == maps.Cancel ? "cancel" : token == maps.PreviousPage ? "previousPage" : token == maps.NextPage ? "nextPage" : "") : "";
+                bool pager = maps is not null && (token == maps.PreviousPage || token == maps.NextPage); if (pager) label = token == maps!.PreviousPage ? "Previous Page" : "Next Page"; // 글자가 없는 화살표라 이름을 붙여 준다. (2027-01-01 DN-MAPLIST-2)
                 if (label.Length == 0 && (html is null || !html.Controls.Any(control => control.Child == token))) continue; // 스크롤 막대의 화살표는 창의 단추가 아니다.
-                buttons.Add(McpPoint(new JsonObject { ["index"] = buttons.Count, ["kind"] = "button", ["label"] = label, ["key"] = key, ["enabled"] = active }, tree.Collection.Bounds(token))); continue;
+                buttons.Add(McpPoint(new JsonObject { ["index"] = buttons.Count, ["kind"] = "button", ["label"] = label, ["key"] = key, ["enabled"] = active && (!pager || (stone.ButtonFlags & 1) == 0) }, tree.Collection.Bounds(token))); continue;
             }
             if (current is MenuGumpNode) McpMenuItems(tree, token, buttons);
             uint buffer = current is ScrollingTextGumpNode body ? body.Buffer : 0;
@@ -115,7 +117,7 @@ public sealed partial class ClientHostGame
             // 창 본문의 줄을 하나씩 글자 목록에 옮긴다.
             if (buffer != 0 && tree.Node(current.Parent) is not MenuGumpNode) foreach (uint head in _htmlText!.Buffers.Binding(buffer).State.HardLines) lines.Add(McpFragments(head).TrimEnd());
             if (current is TextGumpNode { Head: not 0 } caption && tree.Node(current.Parent) is not MenuGumpNode) { ScreenPoint at = tree.Collection.Position(token); captions.Add((at.Y, at.X, McpFragments(caption.Head).TrimEnd())); } // 이름 입력 창과 접속 창의 한 줄 글자다.
-            if (current is TextEntryGumpNode) inputs.Add(McpPoint(new JsonObject(), tree.Collection.Bounds(token)));
+            if (current is TextEntryGumpNode) inputs.Add(McpPoint(maps is not null ? new JsonObject { ["value"] = McpText(Encoding.Latin1.GetBytes(maps.Query)) } : new JsonObject(), tree.Collection.Bounds(token)));
             // 노드의 자식들을 연결 순서대로 모은다.
             var children = new List<uint>(); for (uint child = current.Child; child != 0; child = tree.Node(child)!.Next) children.Add(child);
             // 먼저 연결된 자식부터 처리되도록 거꾸로 스택에 넣는다.
@@ -128,11 +130,13 @@ public sealed partial class ClientHostGame
         foreach (string line in lines) { if (line.Length == 0) { blank++; continue; } if (text.Length != 0) text.Append(blank != 0 ? "\n\n" : "\n"); text.Append(line); blank = 0; }
         string whole = text.ToString(); int split = whole.IndexOf('\n');
         bool loading = html is not null && node.Serial == _htmlWindows?.State.TransientSerial && NativeMissionLoadingOpen();
-        return new JsonObject
+        var window = new JsonObject
         {
-            ["id"] = node.Serial, ["kind"] = html is not null ? (loading ? "loading" : "message") : help is not null ? "help" : save is not null ? "saveName" : "window", ["modal"] = modal,
+            ["id"] = node.Serial, ["kind"] = html is not null ? (loading ? "loading" : "message") : help is not null ? "help" : save is not null ? "saveName" : maps is not null ? "mapList" : "window", ["modal"] = modal,
             ["title"] = split < 0 ? whole : whole[..split], ["text"] = whole, ["buttons"] = buttons, ["inputs"] = inputs,
         };
+        if (maps is not null) { window["page"] = maps.View.Page + 1; window["pages"] = maps.View.Pages; window["found"] = maps.View.Found; } // 맵 목록 창의 페이지와 찾은 수다.
+        return window;
     }
 
     /// <summary>떠 있는 창을 맨 위부터 읽는다. 지식 화면은 닫는 단추 하나만 가진 창으로 넣는다.</summary>

@@ -38,6 +38,8 @@ public sealed class HostEditorSelection : IDisposable
     public EditorMapStore Maps { get; }
     /// <summary>nsmap을 열 수 없어 편집을 시작하지 않았을 때 맵 이름과 이유를 알린다.</summary>
     public Action<string, NsmapException>? MapRefused { get; set; }
+    /// <summary>고른 맵을 열기 직전에 부른다. 떠 있는 맵 목록 창을 닫는 데 쓴다. (2027-01-01 2.522)</summary>
+    public Action? MapOpening { get; set; }
 
     /// <summary>
     /// 실제 파일·설정·스크립트 큐와 Tell 표시 장치를 빌린다. <paramref name="workspace"/>를 생략하면 시작 자산 폴더의 형제 작업본을 쓰며,
@@ -84,6 +86,17 @@ public sealed class HostEditorSelection : IDisposable
         Catalog.State.Limit = int.MaxValue;
     }
 
+    /// <summary>편집할 수 있는 맵의 표시 행을 한 번 읽는다. 순서와 파일 규칙은 원래 목록(<c>*SOLOLIST*</c>)과 같다.</summary>
+    /// <remarks>근거: cpppj UberGump::OpenMapList. 2027-01-01 2.522에서 추가했다.</remarks>
+    public IReadOnlyList<SoloMapRow> ReadMapRows()
+    {
+        var rows = new List<SoloMapRow>(); Catalog.State.Dirty = 1; Catalog.SelectFileSpec(true); Catalog.List.Refresh(2);
+        // 모든 행을 원래 순서로 읽는다.
+        for (int index = 0; Catalog.List.Row(index, CurrentName, PendingName) is { } row; index++) rows.Add(row);
+        Catalog.State.Dirty = 1; Catalog.SelectFileSpec(false); // 다른 목록이 쓰는 파일 규칙과 다음 열기의 다시 읽기를 원래대로 둔다.
+        return rows;
+    }
+
     /// <summary>
     /// 10.78 TYPE 표의 개수다. 맵 목록의 임시 Template이 파일 서명 검사에서 읽는다.
     /// 실제 TYPE 표(<c>RiftTypeTable</c>, F1)가 들어오면 그 현재 개수로 바꾼다. (2026-11-02 TS6)
@@ -112,6 +125,7 @@ public sealed class HostEditorSelection : IDisposable
             string name = _strings.Resolve(unchecked((uint)input.Y));
             try { Maps.Check(name); }
             catch (NsmapException error) { MapRefused?.Invoke(name, error); return true; }
+            MapOpening?.Invoke();
         }
 
         return FortSelection.Dispatch(input, State, new FortSelectionHooks

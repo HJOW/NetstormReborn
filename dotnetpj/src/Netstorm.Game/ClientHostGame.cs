@@ -506,6 +506,7 @@ public sealed partial class ClientHostGame : Game
             () => _menuDirty = true, DispatchNativeMainMenuCommand);
         _menuInput.Skirmish = target => DispatchSkirmishTell(target) || DispatchKeepIslandTell(target);
         _menuInput.Mods = DispatchModsTell; // 2026-12-25 MOD-5a2
+        _menuInput.MapList = DispatchMapListTell; // 2027-01-01 2.522 DN-MAPLIST-1
         _menuInput.Resolution = target => DispatchResolutionTell(target) || DispatchGraphicsApiTell(target) || DispatchUpscalerTell(target);
         // 참가자 메뉴의 정적 송금 토큰은 입력 고리 대신 같은 장기 버퍼에서 읽는다.
         _scriptStrings.ReserveToken(_nativePlayerMenuState.MissionTextToken);

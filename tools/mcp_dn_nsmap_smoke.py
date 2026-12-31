@@ -64,8 +64,9 @@ class DnGame(base.Game):
         super().act(operation, argument, frames)
 
     def edit(self, name):
-        """메인 메뉴에서 맵을 골라 편집 화면까지 간다."""
-        self.act("click", next(item["label"] for item in self.items() if item["label"] in ("편집", "Edit")), 60)
+        """메인 메뉴에서 맵을 골라 편집 화면까지 간다. 손상 안내를 닫은 뒤처럼 맵 목록이 이미 떠 있으면 그대로 쓴다."""
+        if not any(item["kind"] == "mapList" for item in json.loads(self.call("netstorm_dialog")["content"][0]["text"])["dialogs"]):
+            self.act("click", next(item["label"] for item in self.items() if item["label"] in ("편집", "Edit")), 60)
         self.act("script-command", "ReadFort," + name, 20)
 
 

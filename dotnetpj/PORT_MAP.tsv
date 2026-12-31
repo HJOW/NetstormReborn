@@ -3552,3 +3552,7 @@ cpppj/src/client/UberGump.cpp	Netstorm.Game/ClientHostGame.EditorMaps.cs	913216f
 cpppj/src/client/KoreanResources.cpp	Netstorm.Client/Mission/OfficialMissions.cs	913216f5c814972d531a9ca0f901913b568e90ad	port
 cpppj/src/client/UserGuideFiles.cpp	Netstorm.Client/Gump/UserGuideFiles.cs	feaf46191ce7e6695b8e993371fb21d151e4b42e	port
 cpppj/src/client/UserGuideFiles.h	Netstorm.Client/Gump/UserGuideFiles.cs	feaf46191ce7e6695b8e993371fb21d151e4b42e	port
+cpppj/src/client/MapListModel.cpp	Netstorm.Client/Host/MapListModel.cs	1c1fe8307f51b67e26220e8fc727f74928bc1549	port
+cpppj/src/client/MapListModel.h	Netstorm.Client/Host/MapListModel.cs	1c1fe8307f51b67e26220e8fc727f74928bc1549	port
+cpppj/src/client/MapListWindow.h	Netstorm.Client/Host/HostMapListWindow.cs	1c1fe8307f51b67e26220e8fc727f74928bc1549	port
+cpppj/src/client/RawMenuMapList.inc	Netstorm.Client/Host/HostMapListWindow.cs	1c1fe8307f51b67e26220e8fc727f74928bc1549	port
