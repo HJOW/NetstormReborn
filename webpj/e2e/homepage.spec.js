@@ -31,7 +31,7 @@ const labels = (page) => page.evaluate(() => window.netstorm._mainMenu.buttons.m
 // 요청을 가로채 지정한 JavaScript 본문으로 응답하는 처리기를 만든다.
 const script = (body) => (route) => route.fulfill({ contentType: 'text/javascript; charset=utf-8', body });
 // homepage.js를 바꾸지 않았을 때의 메인 메뉴 버튼 글자 목록이다.
-const DEFAULT = ['Campaign', 'Demo', 'Help', 'Credits', 'Options'];
+const DEFAULT = ['Campaign', 'Demo', 'Help', 'Edit', 'Credits', 'Options'];
 
 test('기본 템플릿은 메뉴를 바꾸지 않는다', async ({ page }) => {
   const errors = await start(page);
@@ -42,7 +42,7 @@ test('기본 템플릿은 메뉴를 바꾸지 않는다', async ({ page }) => {
 for (const [name, url] of [['번들', '/?aspect=4:3&lang=english'], ['디버그 페이지', '/debug.html?aspect=4:3&lang=english']]) {
   test(`${name}: 버튼을 추가하고 기존 클릭을 바꾼다`, async ({ page }) => {
     const errors = await start(page, { reply: script(SCRIPT), url });
-    await page.waitForFunction(() => window.netstorm._mainMenu.buttons.length === 7);
+    await page.waitForFunction(() => window.netstorm._mainMenu.buttons.length === 8);
     expect(await labels(page)).toEqual([...DEFAULT, 'News', 'Forum']);
     await page.screenshot({ path: `test-results/homepage-${name === '번들' ? 'bundle' : 'debug'}.png` });
     await clickLabel(page, 'news'); await clickLabel(page, 'forum'); await clickLabel(page, 'Credits');
@@ -55,7 +55,7 @@ for (const [name, url] of [['번들', '/?aspect=4:3&lang=english'], ['디버그 
 }
 
 test('한국어 문구를 쓴다', async ({ page }) => {
-  await start(page, { reply: script(SCRIPT), url: '/?aspect=16:9&lang=korean' }); await page.waitForFunction(() => window.netstorm._mainMenu.buttons.length === 7);
+  await start(page, { reply: script(SCRIPT), url: '/?aspect=16:9&lang=korean' }); await page.waitForFunction(() => window.netstorm._mainMenu.buttons.length === 8);
   expect(await labels(page)).toContain('소식'); await page.screenshot({ path: 'test-results/homepage-korean.png' });
 });
 
@@ -63,7 +63,7 @@ test('2차 메뉴와 3차 메뉴를 열어 항목을 실행하고 바깥 클릭�
   const body = `window.homepageLog = []; let on = false; window.netstormHomepage = { setup(menu) { menu.addButton({ id: 'community', label: { english: 'Community', korean: '커뮤니티' }, items: [
     { label: { english: 'Notice', korean: '공지' }, onClick() { window.homepageLog.push('notice'); } }, { separator: true }, { label: '알림', checked: () => on, onClick() { on = !on; } }, { label: '준비 중', enabled: false, onClick() { window.homepageLog.push('disabled'); } },
     { label: '링크', items: [{ label: '저장소', onClick() { window.homepageLog.push('repo'); } }, { label: '오류', onClick() { throw new Error('item failed'); } }] }] }); } };`;
-  const errors = await start(page, { reply: script(body), url: '/?aspect=4:3&lang=korean' }); await page.waitForFunction(() => window.netstorm._mainMenu.buttons.length === 6);
+  const errors = await start(page, { reply: script(body), url: '/?aspect=4:3&lang=korean' }); await page.waitForFunction(() => window.netstorm._mainMenu.buttons.length === 7);
   const rows = () => page.evaluate(() => (window.netstorm._mainMenu.popup?.levels ?? []).map((level) => level.list.items.map((item) => [item.kind, item.label, item.checked, item.disabled]))), log = () => page.evaluate(() => window.homepageLog);
   await clickLabel(page, 'community'); expect(await rows()).toEqual([[['text', '공지', false, false], ['separator', '', false, false], ['checked', '알림', false, false], ['text', '준비 중', false, true], ['submenu', '링크', false, false]]]);
   await clickLabel(page, '링크'); expect((await rows())[1].map((row) => row[1])).toEqual(['저장소', '오류']); await page.mouse.move(5, 5); await page.screenshot({ path: 'test-results/homepage-submenu.png' });
@@ -79,7 +79,7 @@ test('메인 메뉴가 먼저 떠도 늦게 도착한 파일을 적용한다', a
   let release; const gate = new Promise((resolve) => { release = resolve; });
   await start(page, { reply: async (route) => { await gate; await script(SCRIPT)(route); } });
   expect(await labels(page)).toEqual(DEFAULT); release();
-  await page.waitForFunction(() => window.netstorm._mainMenu.buttons.length === 7); await clickLabel(page, 'news');
+  await page.waitForFunction(() => window.netstorm._mainMenu.buttons.length === 8); await clickLabel(page, 'news');
   expect(await page.evaluate(() => window.homepageLog)).toEqual(['setup:english', 'news']);
 });
 

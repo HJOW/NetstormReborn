@@ -33,7 +33,7 @@ test('WebMCP 실제 게임: 등록·메뉴·입력·PNG·효과음 WebM·다운�
   await page.addInitScript(()=>localStorage.setItem('netstorm.settings',JSON.stringify({version:1,values:{welcomeGiven:1,tellTips:0,autoDemo:0,music:0,sound:1}})));
   await page.goto((test.info().project.use.baseURL??'http://localhost:9803')+'/debug.html?fixed=25&aspect=4:3&title=1&lang=english');await ready(page);
   await page.waitForFunction(()=>window.netstorm._agentBridge?.supported===true);
-  expect(await page.evaluate(async()=>(await document.modelContext.getTools()).map(tool=>tool.name).sort())).toEqual(['netstorm_capture','netstorm_get_state','netstorm_input','netstorm_recording_start','netstorm_recording_stop']);
+  expect(await page.evaluate(async()=>(await document.modelContext.getTools()).map(tool=>tool.name).sort())).toEqual(['netstorm_capture','netstorm_dialog','netstorm_dialog_click','netstorm_get_state','netstorm_input','netstorm_placement_candidates','netstorm_recording_start','netstorm_recording_stop','netstorm_view']);
   expect((await call(page,'netstorm_get_state')).logicalSize).toEqual({width:1024,height:768});
   await clickLabel(page,'Campaign');await clickLabel(page,'Struggle For Freedom');
   const label=await page.evaluate(()=>window.netstorm._mainMenu.dialog.menu.items.find(item=>item.command?.name==='MissionBegin'&&item.command.argument.toLowerCase()==='thewarbegins')?.label);expect(label).toBeTruthy();await clickLabel(page,label);

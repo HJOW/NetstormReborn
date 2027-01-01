@@ -1,6 +1,6 @@
 # 23차 webpj용 커스텀 맵 — 공통 계약(2027-01-01 등록)
 
-AGENTS.md 23차 요구를 2027-01-01 사용자 지시로 다음 작업에 등록했다. 첫 단계(LAN 나누기)는 [E3088](elecpj-solo-editor-3088-20270101.md)에서, 공유 자리로 옮기기는 [E3089](webpj-shared-editor-3089-20270101.md)에서 끝났다. 웹 메뉴에는 아직 연결하지 않았다. 작업 항목은 [webpj 인계 0.30절](../LEFT_JOBS.webpj.md#web-custom-map)에 있다. 파일 형식과 편집 화면은 [nsmap 계약](nsmap-contract-20261231.md)을 따른다. 기준 구현은 elecpj([E3084](elecpj-nsmap-3084-20261231.md))다.
+AGENTS.md 23차 요구를 2027-01-01 사용자 지시로 다음 작업에 등록했다. 첫 단계(LAN 나누기)는 [E3088](elecpj-solo-editor-3088-20270101.md)에서, 공유 자리로 옮기기는 [E3089](webpj-shared-editor-3089-20270101.md)에서, 웹 메뉴의 맵 생성과 불러오기는 [E3090](webpj-edit-menu-3090-20270101.md)에서 끝났다. 작업 항목은 [webpj 인계 0.30절](../LEFT_JOBS.webpj.md#web-custom-map)에 있다. 파일 형식과 편집 화면은 [nsmap 계약](nsmap-contract-20261231.md)을 따른다. 기준 구현은 elecpj([E3084](elecpj-nsmap-3084-20261231.md))다.
 
 ## 1. 요구(AGENTS.md)
 

@@ -22,9 +22,9 @@ const enter = async (page) => { await press(page, 'Enter'); await page.waitForFu
 test('키보드만으로 시작해 버튼·펼침 메뉴를 쓰고 돌아온다', async ({ page }) => {
   const errors = await open(page); expect(await focus(page)).toBe('button:NetStorm. Press Enter to start.');
   await enter(page); expect(await focus(page)).toBe('button:Campaign');
-  // Tab을 다섯 번 눌러 초점이 옮겨 가는 순서를 모은다.
-  const order = []; for (let index = 0; index < 5; index += 1) { order.push(await focus(page)); await press(page, 'Tab'); }
-  expect(order).toEqual(['button:Campaign', 'button:Demo', 'button:Help', 'button:Credits', 'button:Options']); await press(page, 'Shift+Tab'); 
+  // Tab을 여섯 번 눌러 초점이 옮겨 가는 순서를 모은다.
+  const order = []; for (let index = 0; index < 6; index += 1) { order.push(await focus(page)); await press(page, 'Tab'); }
+  expect(order).toEqual(['button:Campaign', 'button:Demo', 'button:Help', 'button:Edit', 'button:Credits', 'button:Options']); await press(page, 'Shift+Tab');
   await page.getByRole('button', { name: 'Options' }).focus(); await page.screenshot({ path: 'test-results/a11y-focus.png' });
   await expect(page.getByRole('button', { name: 'Options' })).toHaveAttribute('aria-expanded', 'false');
   await press(page, 'Enter'); await expect(page.getByRole('menu', { name: 'Options' })).toHaveCount(1); await expect(page.getByRole('button', { name: 'Options' })).toHaveAttribute('aria-expanded', 'true');

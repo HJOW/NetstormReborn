@@ -39,7 +39,11 @@ test('공유 편집 모듈은 모두 브라우저 전용 전역 없이 적재된
     for (const name of fs.readdirSync(EDITOR_ROOT)) assert.ok(Object.keys(await import(pathToFileURL(path.join(EDITOR_ROOT, name)).href)).length > 0, name); // 적재만으로 화면이나 저장소를 쓰지 않고, 내보내는 것이 있다.
 });
 
-test('웹 화면은 아직 편집 모듈을 적재하지 않는다', () => {
-    const found = reach([path.join(WWW_ROOT, 'bootstrap.js')]); assert.ok(found.size > 500, '번들 시작점의 길이 너무 짧다: ' + found.size);
-    assert.deepEqual([...found].filter(([file]) => file.startsWith(EDITOR_ROOT + path.sep)).map(([, files]) => route(files)).slice(0, 5), []); // 23차의 메뉴 연결(WB-CMAP-4)에서 이 시험을 바꾼다.
+test('웹 시작점은 편집 모듈을 모두 적재하고 www 밖이나 호스트 전용 모듈은 들이지 않는다', () => {
+    for (const start of ['bootstrap.js', 'platform/web-editor.js']) { // 번들 시작점과, 번들 없는 debug.html이 따로 적재하는 연결 모듈이다. (2027-01-01 WB04-E3090)
+        const found = reach([path.join(WWW_ROOT, start)]); assert.ok(found.size > 500, start + '의 길이 너무 짧다: ' + found.size);
+        assert.deepEqual(fs.readdirSync(EDITOR_ROOT).filter((name) => !found.has(path.join(EDITOR_ROOT, name))), [], start);
+        assert.deepEqual([...found].filter(([file]) => HOST_ONLY.includes(path.basename(file)) || !file.startsWith(WWW_ROOT + path.sep)).map(([, files]) => route(files)), [], start); // LAN과 Electron 코드는 웹 배포물에 없다.
+    }
+    for (const page of ['bootstrap.js', 'debug.html']) assert.match(fs.readFileSync(path.join(WWW_ROOT, page), 'utf8'), /new Netstorm\(\{ accessibility: true, platform: createWebEditorPlatform\(\) \}\)/u, page); // 두 페이지의 기능이 같다.
 });

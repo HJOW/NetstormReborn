@@ -9,8 +9,9 @@
         <script type="module">
         // ES 모듈의 클래스는 일반 스크립트의 전역 이름이 아니므로 import 로 가져온다.
         import { Netstorm } from './netstorm.js';
+        import { createWebEditorPlatform } from './platform/web-editor.js'; // 메인 메뉴의 Edit 다. (2027-01-01 WB04-E3090)
         document.addEventListener('DOMContentLoaded', function() {
-            const netstorm = new Netstorm({ accessibility: true });
+            const netstorm = new Netstorm({ accessibility: true, platform: createWebEditorPlatform() });
             netstorm.init( document.getElementById('netstorm_root') );
             window.netstorm = netstorm; // 개발자 콘솔에서 setAspect() 등을 시험하기 위한 임시 노출
         });

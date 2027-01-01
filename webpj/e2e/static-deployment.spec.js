@@ -1,5 +1,5 @@
 // 하위 경로에서 실제 브라우저 모듈과 자산을 적재하고 새로고침의 설정 보존을 확인한다. (2026-11-19 WB04-E945)
-const { test, expect } = require('@playwright/test');
+const { test, expect, chromium } = require('@playwright/test');
 const { once } = require('node:events');
 const { createStaticServer } = require('../server.js');
 // 물리 음향 장치에 의존하지 않는 GUI 검사 설정이며 기본 검사는 원래 장치를 사용한다.
@@ -23,7 +23,9 @@ test.afterAll(async () => {
   if (server?.listening) await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
 });
 
-test('하위 경로에서 시작하고 새로고침 뒤 사용자 설정을 읽는다', async ({ page }) => {
+test('하위 경로에서 시작하고 새로고침 뒤 사용자 설정을 읽는다', async ({ viewport, serviceWorkers }) => {
+  // 일반 프로필을 임시 폴더에 만들어 쓴다. 기본 시험 창은 메모리 캐시가 작아 번들이 6.6MB를 넘으면 새로고침 전에 밀려난다. (2027-01-01 WB04-E3090)
+  const context = await chromium.launchPersistentContext(test.info().outputPath('profile'), { viewport, serviceWorkers }), page = context.pages()[0] ?? await context.newPage();
   const files = new Set();
   const escapedRequests = [];
   const errors = [];
@@ -60,5 +62,5 @@ test('하위 경로에서 시작하고 새로고침 뒤 사용자 설정을 읽�
       expect(responses.some((row) => row.status === 200)).toBe(true);
       expect(responses.some((row) => row.status === 304 && row.tag)).toBe(true);
     }
-  } finally { server.off('request', observe); }
+  } finally { server.off('request', observe); await context.close(); }
 });

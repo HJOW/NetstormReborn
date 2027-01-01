@@ -29,7 +29,7 @@ export const MAIN_MENU_SLOTS = Object.freeze([
     Object.freeze({ label: 'Multiplayer', command: Object.freeze({ type: 'multiplayer' }), web: false, note: '웹 판본은 멀티플레이를 구현하지 않는다(AGENTS.md).' }),
     Object.freeze({ label: 'Demo', command: Object.freeze({ type: 'tell', target: 'Demoville' }), web: true }),
     Object.freeze({ label: 'Help', command: Object.freeze({ type: 'menu', target: 'help' }), web: true, popupDy: 0 }),
-    Object.freeze({ label: 'Edit', command: Object.freeze({ type: 'edit' }), web: false, note: '웹 판본은 커스텀 맵 Edit 을 구현하지 않는다(AGENTS.md webpj 목표, 2026-10-27 변경). 원본 8버튼 비교(includeAll)에서만 만든다.' }),
+    Object.freeze({ label: 'Edit', command: Object.freeze({ type: 'edit' }), web: false, note: '편집 제공자(canEdit)가 연결된 페이지에서만 만든다. 웹 페이지는 platform/web-editor.js 가 제공한다(23차, 2027-01-01 WB04-E3090). 원본 8버튼 비교(includeAll)에서는 항상 만든다.' }),
     Object.freeze({ label: 'Intro', command: Object.freeze({ type: 'intro' }), web: false, note: '원본도 게임 CD 가 있을 때만 만든다(DAT_0054db98).' }),
     Object.freeze({ label: 'Credits', command: Object.freeze({ type: 'tell', target: 'Credits' }), web: true }),
     Object.freeze({ label: 'Options', command: Object.freeze({ type: 'menu', target: 'options' }), web: true, popupDy: -40 }),

@@ -30,7 +30,7 @@ for (const language of ['english', 'korean']) {
     await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
     // 실제 그리는 버튼 객체와 입력 판정이 쓰는 정수 bounds를 읽는다.
     const sizes = await inspectButtons(page);
-    expect(sizes.map((button) => button.width)).toEqual(Array(5).fill(language === 'korean' ? 84 : 75));
+    expect(sizes.map((button) => button.width)).toEqual(Array(6).fill(language === 'korean' ? 84 : 75));
     console.log(JSON.stringify({ language, sizes }));
     await page.screenshot({ path: test.info().outputPath('main-menu.png') });
     // 넓어진 오른쪽 여백도 실제 입력을 받는지 누르고, 바깥에서 떼어 명령 실행 없이 취소한다.

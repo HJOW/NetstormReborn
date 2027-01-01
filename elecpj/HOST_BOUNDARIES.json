@@ -192,7 +192,7 @@
     },
     {
       "module": "webpj/www/ui/main-menu.js",
-      "sha256": "5a4b4c9bc91e14793b8ac483a265f644afec24efe8595783df0092226bf7754c"
+      "sha256": "5da4cc6ff5e1fa1b3a310634f7ab93f6a2438aec067e934e5471266c87f7753b"
     },
     {
       "module": "webpj/www/ui/message-gump.js",
@@ -352,6 +352,11 @@
       "module": "webpj/www/netstorm.js",
       "line": 2113,
       "expression": "new Error('웹 제외 메타맵 참가자 이름 미연결')"
+    },
+    {
+      "module": "webpj/www/platform/memory-map-files.js",
+      "line": 55,
+      "expression": "new Error('웹 판에는 전투 저장 상태가 없습니다.')"
     },
     {
       "module": "webpj/www/ui/client-game-menu-bar.js",
