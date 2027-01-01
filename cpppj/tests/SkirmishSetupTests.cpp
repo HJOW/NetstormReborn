@@ -1,5 +1,6 @@
 // 12차 스커미시: 설정 저장, Tell 대상 해석, 화면 본문, 시작 대본/맵 선택, Campaign 목록 항목을 게임 실행 없이 검사한다.
 #include "TestSupport.h"
+#include "DudeSpawnSupport.h" // 실제 게임 자료의 TYPE 표다.
 #include "client/ProductPresentation.h"
 #include "client/FrameRateOption.h"
 #include "client/ClientMain.h" // 일반 Config 변경 알림도 실제 제품과 같은 품질 정책을 적용하는지 확인한다.
@@ -311,4 +312,12 @@ TEST_CASE(Skirmish_CampaignEntry) {
     CHECK(Has(english, "$Menu=Skirmish,Tell,Patch1101.Skirmish\n$Menu=@\\D\\offical5sep.english,") && english.find("KeepIsland.english") < english.find("$Button=Back") && english.find("$Menu=Skirmish") == english.rfind("$Menu=Skirmish")); // 한 번만 들어간다.
     CHECK(Has(ProductTellBody("UCampaign", original, 7), "$Menu=스커미시,Tell,Patch1101.Skirmish") && Has(ProductTellBody("ucampaign", original, 5), "$Menu=スカーミッシュ"));
     CHECK(ProductTellBody("Blank", original, 0) == original);
+}
+
+// 표를 손으로 적어 네 이름이 틀렸던 일이 있어, 금지 유닛의 이름이 게임 자료와 같은지 모두 견준다. (2027-01-01 CP1613: CM-SKIRMISH-NAMES)
+TEST_CASE(Skirmish_BannableNamesMatchTypeData) {
+    const auto& types=netstorm::test::dudespawn::Assets(netstorm::o::OriginalEdition::Patch1078).types;CHECK(SkirmishBannableTypes().size()==27);
+    for (const auto& unit:SkirmishBannableTypes()) { // 이름이 같은 TYPE 기록을 찾아 화면 이름을 견준다.
+        const auto found=std::find_if(types.begin(),types.end(),[&](const auto& type) { return netstorm::o::AsciiLower(type.name)==netstorm::o::AsciiLower(unit.type); });CHECK(found!=types.end() && found->description==unit.label);
+    }
 }

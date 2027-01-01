@@ -7,6 +7,11 @@ import {
 } from '../www/core/skirmish-setup.js';
 import { AiDifficulty } from '../www/core/ai-difficulty.js';
 import { TERRITORY_PATTERNS } from '../www/assets/territory-patterns.js';
+import { GameFiles } from '../www/assets/game-files.js';
+import { TaffArchive } from '../www/assets/taff.js';
+import { buildTypeRecords } from '../www/assets/type-flags.js';
+import { loadClientWorldAssets } from '../www/core/client-world-assets.js';
+import { readData, readDataMap } from './helpers.mjs';
 
 // 설정 저장소를 흉내 내는 맵(키 → 값 문자열)이다. (2026-11-20 WB04-E1101)
 function fakeConfig(values = {}) {
@@ -287,4 +292,10 @@ test('시작 브리핑: 6언어 문구·BOM 판독·명령 보존, 언어는 섬
         assert.equal(raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf, language !== 0 && language !== 1, `BOM ${language}`);
         assert.ok(decodeOriginalText(raw).includes(',DoNothing,0\n'), `command ${language}`);
     }
+});
+
+// 표를 손으로 적어 네 이름이 틀렸던 일이 있어, 금지 유닛의 이름이 게임 자료와 같은지 모두 견준다. (2027-01-01 CM-SKIRMISH-NAMES)
+test('금지 유닛 이름: 스물일곱 종류의 이름이 TYPE 자료의 description 과 같다', () => {
+    const files = new GameFiles({ loose: readDataMap(['d/_shapes.shp', 'd/GIFCLOUD.COL']), archives: [new TaffArchive(readData('netstorm.tarc'))] }), types = new Map(buildTypeRecords(loadClientWorldAssets(files).typeTable.definitions).filter((record) => record?.name).map((record) => [record.name.toLowerCase(), record.description]));
+    assert.equal(SKIRMISH_BANNABLE.length, 27); assert.deepEqual(SKIRMISH_BANNABLE.map(({ type, label }) => [type, label]), SKIRMISH_BANNABLE.map(({ type }) => [type, types.get(type.toLowerCase())]));
 });

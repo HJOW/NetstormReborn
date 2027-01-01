@@ -1,4 +1,9 @@
 using Netstorm.Client;
+using System.Buffers.Binary;
+using System.Text;
+using Netstorm.Assets;
+using Netstorm.Client.Host;
+using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
 // 이 프로젝트를 시험하는 코드의 네임스페이스다. 이 파일에는 SkirmishSetupTests 형식이 있다.
@@ -175,5 +180,15 @@ public sealed class SkirmishSetupTests
         Assert.Contains("Outpost!", last); Assert.Contains("$Checked=Previous page,", last);
         settings.Bans.Clear(); settings.Bans.AddRange(["windBattery", "rainBattery", "thunderBattery", "sunArcher", "windArcher"]);
         Assert.Contains("Five units are banned", Screen("Patch1101.SkirmishBans(0)"));
+    }
+
+    /// <summary>금지 유닛의 이름이 TYPE 자료의 description과 같다. 표를 손으로 적어 네 이름이 틀렸던 일이 있어 모두 견준다. 2027-01-01 DN 2.525(CM-SKIRMISH-NAMES)에서 추가했다.</summary>
+    [Fact]
+    public void BannableNamesMatchTypeData()
+    {
+        string data = GameDataLocator.FindDataDirectory() ?? throw new InvalidOperationException("게임 자료 없음");
+        RiftTypeTable table = MissionFortLoad.LoadTypeTable(new HostStartupScene(data).Files);
+        Assert.Equal(27, SkirmishSetup.Bannable.Length);
+        Assert.All(SkirmishSetup.Bannable, unit => Assert.Equal(table.Types[table.Find(unit.Type)].Description, unit.Label));
     }
 }

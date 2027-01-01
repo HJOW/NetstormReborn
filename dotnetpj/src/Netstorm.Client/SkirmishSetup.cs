@@ -77,7 +77,8 @@ public static class SkirmishSetup
     /// <summary>스커미시 Tell 대상의 접두다.</summary>
     private const string Prefix = "patch1101.skirmish";
 
-    /// <summary>금지 유닛 후보 표다. 내부 이름은 원문 타입 이름이고 영어 이름은 게임 표기를 따른다.</summary>
+    /// <summary>금지 유닛 후보 표다. 내부 이름은 원문 타입 이름이고 영어 이름은 TYPE 자료의 description과 같다.</summary>
+    /// <remarks>2027-01-01 DN 2.525: 추정으로 적어 틀렸던 네 이름을 자료에 맞췄다.</remarks>
     public static readonly SkirmishBannable[] Bannable =
     [
         new("windBattery", "Wind Generator"), new("rainBattery", "Rain Generator"), new("thunderBattery", "Thunder Generator"),
@@ -85,9 +86,9 @@ public static class SkirmishSetup
         new("sunCannon", "Sun Cannon"), new("rainCannon", "Ice Cannon"), new("thunderCannon", "Thunder Cannon"),
         new("sunBlocker", "Stone Tower"), new("windBlocker", "Wind Tower"), new("rainBlocker", "Ice Tower"), new("thunderBlocker", "Bulwark"),
         new("sunFence", "Sun Barricade"), new("rainFence", "Acid Barricade"), new("thunderFence", "Arc Spire"),
-        new("sunBalloon", "Whirligig"), new("windBalloon", "Dust Devil"), new("rainBalloon", "Man o'War"),
+        new("sunBalloon", "Balloon"), new("windBalloon", "Air Ship"), new("rainBalloon", "Cloud Floater"),
         new("sunAviary", "Whirlibase"), new("windAviary", "Devil Maker"), new("rainAviary", "Man o'War Pool"),
-        new("sunWalker", "Fire Ant"), new("windWalker", "Sail Skater"), new("rainWalker", "Crystal Crab"),
+        new("sunWalker", "Golem"), new("windWalker", "Sail Skater"), new("rainWalker", "Crystal Crab"),
         new("bulf", "Bulf"), new("outpost", "Outpost"),
     ];
 

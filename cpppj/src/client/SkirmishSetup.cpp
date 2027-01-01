@@ -10,16 +10,16 @@
 
 namespace netstorm::client { // 스커미시 로직의 구현이다.
 namespace { // 이 파일에서만 쓰는 표와 작은 도우미다.
-// 금지 유닛 후보 표다. 내부 타입 이름은 techAllowed가 쓰는 원문 이름이고 영어 이름은 게임 안 표기를 따른다(일부 짝은 이름 규칙에서 추정).
+// 금지 유닛 후보 표다. 내부 타입 이름은 techAllowed가 쓰는 원문 이름이고 영어 이름은 TYPE 자료의 description과 같다(2027-01-01 CP1613: 추정으로 적어 틀렸던 네 이름을 자료에 맞췄다).
 constexpr std::array<SkirmishBannable, 27> kBannable{{
     {"windBattery", "Wind Generator"}, {"rainBattery", "Rain Generator"}, {"thunderBattery", "Thunder Generator"},
     {"sunArcher", "Sun Disc Thrower"}, {"windArcher", "Crossbow"}, {"thunderArcher", "Vander Tower"},
     {"sunCannon", "Sun Cannon"}, {"rainCannon", "Ice Cannon"}, {"thunderCannon", "Thunder Cannon"},
     {"sunBlocker", "Stone Tower"}, {"windBlocker", "Wind Tower"}, {"rainBlocker", "Ice Tower"}, {"thunderBlocker", "Bulwark"},
     {"sunFence", "Sun Barricade"}, {"rainFence", "Acid Barricade"}, {"thunderFence", "Arc Spire"},
-    {"sunBalloon", "Whirligig"}, {"windBalloon", "Dust Devil"}, {"rainBalloon", "Man o'War"},
+    {"sunBalloon", "Balloon"}, {"windBalloon", "Air Ship"}, {"rainBalloon", "Cloud Floater"},
     {"sunAviary", "Whirlibase"}, {"windAviary", "Devil Maker"}, {"rainAviary", "Man o'War Pool"},
-    {"sunWalker", "Fire Ant"}, {"windWalker", "Sail Skater"}, {"rainWalker", "Crystal Crab"},
+    {"sunWalker", "Golem"}, {"windWalker", "Sail Skater"}, {"rainWalker", "Crystal Crab"},
     {"bulf", "Bulf"}, {"outpost", "Outpost"}}};
 // 시작 섬 후보 표를 한 번만 만든다(SkirmishStartIslands.inc, 자동 생성).
 const std::vector<SkirmishStartIsland>& IslandPool() {
