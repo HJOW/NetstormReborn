@@ -272,12 +272,14 @@
        cpppj 및 공통 부분 - LEFT_JOBS.md
        dotnetpj - LEFT_JOBS.dotnetpj.md
        webpj / elecpj - LEFT_JOBS.webpj.md
+       threepj - LEFT_JOBS.threepj.md
   를 읽어 인수인계 사항이 있는지 확인한다.
 * 작업 도중 중단 요청이 있었거나, 인수인계 자료를 작성하라는 요구가 들어온 경우 
   cpppj 및 공통 사항 - LEFT_JOBS.md 에 작성한다.
   dotnetpj - LEFT_JOBS.dotnetpj.md 에 작성한다.
   webpj / elecpj - LEFT_JOBS.webpj.md 에 작성한다.
-* 사용자가 LEFT_JOBS.md , LEFT_JOBS.dotnetpj.md, LEFT_JOBS.webpj.md 문서 정리를 요청한 경우, 다음 사항은 반드시 진행해야 한다.
+  threepj - LEFT_JOBS.threepj.md 에 작성한다.
+* 사용자가 LEFT_JOBS.md , LEFT_JOBS.dotnetpj.md, LEFT_JOBS.webpj.md, LEFT_JOBS.threepj.md 문서 정리를 요청한 경우, 다음 사항은 반드시 진행해야 한다.
   1. 이미 만료된 내용은 old 문서 ( 예: LEFT_JOBS.dotnetpj.md 의 old 문서는 LEFT_JOBS.dotnetpj.old.md ) 로 옮긴다.
      자세히 쓸 필요가 없어진 내용도 old 문서로 상세 내용을 옮긴 뒤 원 문서에는 요약만 남긴다.
   2. 이미 완료되었으나 문서 상에서 아직 완료로 표시 안된 사항이 있는지 점검해 필요 시 수정한다.
@@ -288,7 +290,7 @@
   실제 저장위치 입력 시, 해당 위치 및 파일명으로 압축 파일을 생성해야 하는데,
   이 압축파일 안에는 실제 게임 실행파일은 물론, 실행에 필요한 에셋 파일들이 모두 포함되어야 한다.
   이 압축파일을 그대로 다른 사용자에게 배포했을 때 다른 사용자가 압축 해제 후 게임을 실행할 수 있어야 한다. (단 닷넷 런타임은 각 사용자가 따로, 미리 설치한다고 가정한다.)
-* 작업 완료 후, LEFT_JOBS.md / LEFT_JOBS.dotnetpj.md / LEFT_JOBS.webpj.md 에서 해당 작업 완료 항목을 제거하거나 작업 완료했음을 명시한다.
+* 작업 완료 후, LEFT_JOBS.md / LEFT_JOBS.dotnetpj.md / LEFT_JOBS.webpj.md / LEFT_JOBS.threepj.md 에서 해당 작업 완료 항목을 제거하거나 작업 완료했음을 명시한다.
 * 프로젝트 진행상황 요약을 요청받은 경우, cpppj 와 dotnetpj, webpj, elecpj 프로젝트를 각각, 게임 실행 및 플레이 가능여부와, 기존 게임과의 유사성 (동일성) 두 가지 기준으로 평가하여
   어느 정도까지 진행되었는지를 응답한다.
 * 이 문서 (AGENTS.md) 는 절대 수정하지 않는다. 수정이 필요한 경우 개발자(사용자) 에게 요청한다.
@@ -318,7 +320,7 @@
 * 작업 단위가 하나 완료되면 인수인계 문서 작성을 완료한 후 git 에 커밋을 수행한다.
   커밋 메시지는 YYYYMMDD-NN PJ MSG 형식으로 작성한다. 
   YYYYMMDD 에는 커밋한 날짜를 넣고, NN 자리에는 번호를 넣는다.
-  PJ 자리에는 해당 프로젝트 코드 (dotnetpj 의 경우 DN, cpppj 의 경우 CP, webpj 혹은 elecpj 의 경우 WB, 넷 모두 해당하지 않거나 공통사항인 경우 CM 으로 입력한다.)
+  PJ 자리에는 해당 프로젝트 코드 (dotnetpj 의 경우 DN, cpppj 의 경우 CP, webpj 혹은 elecpj 의 경우 WB, threepj 의 경우 TP, 모두 해당하지 않거나 공통사항인 경우 CM 으로 입력한다.)
   MSG 자리에는 1줄로 요약된 작업 내용을 넣는다.
   (예: 20261014-01 실제 지형과 섬 목록 및 썬 디스크 애니메이션과 신전 룬 복원 검증)
 * 게임 내 건물과 유닛의 이름을 한국어로 표현할 때, 사제 (Priest) 와 신전 (Temple), 다리 (Bridge), 발사기 (Thrower), 간헐천 (Geyser), 제단 (Altar), Residence (거주 구역), Empty (고갈된) 은 번역을 해도 되나
