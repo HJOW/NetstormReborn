@@ -4,6 +4,7 @@
 
 | 구분 | 남은 일 |
 | --- | --- |
+| **다음 작업(2027-01-01 등록, webpj)** | **[23차 webpj용 커스텀 맵](LEFT_JOBS.webpj.md#web-custom-map).** 웹에서 맵 생성·`nsmap` 불러오기·편집·내려받기를 한다([공통 계약](docs/webpj-custom-map-contract-20270101.md)). 첫 단위에서 elecpj 편집기 소스를 나누므로 elecpj도 함께 확인한다. cpppj와 dotnetpj는 서로 연 맵을 확인할 때만 쓴다. 구현은 시작하지 않았다 |
 | 앞선 작업(2026-12-30, 소스 점검에서 발견) | [CM-AUD-1 희생 의식과 대기실의 전용 음악](#cm-aud-1). cpppj 1600, webpj·elecpj E3079로 세 판본 모두 끝났다(dotnetpj는 원래 연결돼 있었다) |
 | 앞선 작업(2027-01-01, 완료) | **[커스텀 맵 목록 창 개편](#editor-map-list).** 한 줄에 맵 하나, 화살표 페이지 버튼, 검색. cpppj 1609·1610, elecpj E3086, dotnetpj 2.522에서 끝났고 webpj는 제외다. 이어서 [이름 창의 입력 칸](docs/fort-name-window-20270101.md)도 고쳤고, 세 판본의 전체 회귀와 배포본까지 끝났다([배포 기록](docs/release-20270101.md)) |
 | 앞선 작업(2026-12-31 등록, 완료) | **[22차 커스텀 맵 새 포맷 `nsmap`](#nsmap).** 공통 자료와 cpppj·elecpj([E3084](docs/elecpj-nsmap-3084-20261231.md))·dotnetpj([2.517~2.519](docs/dotnet-nsmap-2519-20261231.md)) 구현과 서로 여는 확인이 끝났다. 배포본 확인과 맵 제작 안내도 끝났다([배포 기록](docs/nsmap-release-20261231.md)). [CM-GUIDE-1](#cm-guide-1)과 cpppj 전체 회귀도 끝났다([배포 기록](docs/guides-release-20261231.md)). 맨 마지막으로 미룬 [cpppj의 16차 FSR 3.1](#cpp-stage-16-18-21)도 [1607](docs/cpp-fsr31-1607-20261231.md)에서 끝나 **cpppj에 등록된 자동 작업은 없다.** 1607의 전체 회귀와 배포 ZIP도 끝났다([배포 기록](docs/fsr31-release-20261231.md)). 2026-12-30에 등록한 [21차 "Twisted Tide" 추가 조정](#keep-your-island-balance-3)은 네 판본 모두 끝났다([E3080](docs/keep-island-balance-e3080-20261230.md), [2.514·1601](docs/keep-island-balance-dn2514-cp1601-20261230.md)) |
@@ -617,7 +618,7 @@ AGENTS.md `69e76d135`에서 바뀌었다. **순서는 사용자가 정했다: we
 
 ### 0.34 22차 커스텀 맵 새 포맷 `nsmap`(2026-12-31 AGENTS 변경과 사용자 결정) — 완료
 
-형식, 동작, 편집 화면, 완료 기준은 [공통 계약](docs/nsmap-contract-20261231.md)이 기준이다. 지도(`.fort`)와 언어별 시나리오 파일을 `이름.nsmap` 하나로 합치고, 문구 자리에 ID를 넣어 언어마다 되풀이되던 설정을 없앤다. webpj는 커스텀 맵이 범위 밖이라 제외한다.
+형식, 동작, 편집 화면, 완료 기준은 [공통 계약](docs/nsmap-contract-20261231.md)이 기준이다. 지도(`.fort`)와 언어별 시나리오 파일을 `이름.nsmap` 하나로 합치고, 문구 자리에 ID를 넣어 언어마다 되풀이되던 설정을 없앤다. webpj는 이 차수에서 제외했고 [23차](LEFT_JOBS.webpj.md#web-custom-map)에서 한다.
 
 **사용자 결정(2026-12-31).** 기존 맵은 저장할 때 `nsmap`으로 바꾸고 원래 파일은 남긴다. 기존 포맷으로 저장하는 기능과 삭제 안내는 만들지 않는다. 같은 이름이면 편집기와 사용자 제작 캠페인에서 `nsmap`만 쓴다. 손상되면 기존 맵을 대신 열지 않는다. 멀티플레이 요새와 `Guide*.english`는 바꾸지 않는다. 메시지·번역 편집 화면을 포함한다.
 
