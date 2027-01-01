@@ -15,7 +15,7 @@ import { TUTORIAL_OBJECTIVES, TUTORIAL_WAITING } from '../www/core/tutorial-obje
 const manifest = JSON.parse(fs.readFileSync(path.join(DATA_ROOT, 'manifest.json'), 'utf8'));
 const entries = manifest.files.filter((entry) => entry.bundle === JAPANESE_BUNDLE);
 // 21차 캠페인의 언어별 대본 일곱 개는 공용 번역 묶음과 다른 폴더에서 오므로 따로 센다. (2026-12-29 E3055)
-const isKeepIsland = (entry) => /^d\/KeepIsland[1-6]?\./u.test(entry.path ?? entry);
+const isKeepIsland = (entry) => /^d\/KeepIsland[1-7]?\./u.test(entry.path ?? entry);
 // 일본어 배포 자료 전체를 읽은 파일 지도이다.
 const files = readDataMap(entries.map((entry) => entry.path));
 // 메뉴 묶음 파일만 읽은 지도이며 메뉴용 GameData를 만들 때 쓴다.
@@ -29,7 +29,7 @@ test('일본어 묶음: 공용43파일과 번역표를 동일 바이트로 복�
     const expected = fs.readdirSync(path.join(REPO_ROOT, 'assets/lang/japanese/d')).filter((name) => name.endsWith('.japanese')).map((name) => `d/${name}`).sort();
     assert.equal(expected.length, 43);
     assert.deepEqual([...JAPANESE_LANGUAGE_PATHS].sort(), expected);
-    assert.deepEqual(entries.filter((entry) => !isKeepIsland(entry)).map((entry) => entry.path).sort(), [...expected, JAPANESE_TRANSLATIONS_PATH].sort()); assert.equal(entries.filter(isKeepIsland).length, 7);
+    assert.deepEqual(entries.filter((entry) => !isKeepIsland(entry)).map((entry) => entry.path).sort(), [...expected, JAPANESE_TRANSLATIONS_PATH].sort()); assert.equal(entries.filter(isKeepIsland).length, 8);
     // 모든 배포 파일의 원본과 엄격한UTF-8 해독을 확인한다.
     for (const entry of entries) {
         const source = fs.readFileSync(path.join(REPO_ROOT, entry.source));
@@ -52,7 +52,7 @@ test('일본어 번역: 메뉴와 튜토리얼 안내39키를 실제 자원으�
         assert.ok(support.translations.has(key), key);
         assert.notEqual(resources.translate(key), key);
     }
-    assert.equal([...support.languageFiles.keys()].filter((name) => !isKeepIsland(name)).length, 44); assert.equal(support.languageFiles.size, 51); // 21차 캠페인 대본 일곱 개를 더한다(E3055).
+    assert.equal([...support.languageFiles.keys()].filter((name) => !isKeepIsland(name)).length, 44); assert.equal(support.languageFiles.size, 52); // 21차 캠페인 대본 여덟 개(마지막은 무한 모드)를 더한다(E3055).
     assert.ok(resources.fonts);
 });
 

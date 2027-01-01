@@ -449,11 +449,19 @@
       "use": "21차 캠페인 Twisted Tide 스테이지 배치·경로·웨이브 공통 자료"
     },
     {
+      "path": "d/keepIslandEndless.json",
+      "source": "assets/keep-your-island/endless.json",
+      "bundle": "menu",
+      "size": 39771,
+      "sha256": "21bbc6f94344757584cdfc91af28d5fd73d7b65544c42bf729ca25fae9f22a2d",
+      "use": "21차 캠페인 Twisted Tide 무한 모드 스테이지 공통 자료(2027-01-01 E3093)"
+    },
+    {
       "path": "d/KeepIsland.english",
       "source": "assets/keep-your-island/english/KeepIsland.english",
       "bundle": "menu",
-      "size": 930,
-      "sha256": "0a3c6e2cd104c4c4d2836886fb80ce53c2a634d509c1722f6fec2db13dd071c8",
+      "size": 1201,
+      "sha256": "956eb6d9459320b8fccda36e620a78477b3d705ffa332172540ee7891545d5fd",
       "use": "21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)"
     },
     {
@@ -505,11 +513,19 @@
       "use": "21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)"
     },
     {
+      "path": "d/KeepIsland7.english",
+      "source": "assets/keep-your-island/english/KeepIsland7.english",
+      "bundle": "menu",
+      "size": 534,
+      "sha256": "8f6faeda652a8b5ec61243ce3de0bdd1cb76a9925de0757534ab78cf3d8208d3",
+      "use": "21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
       "path": "d/KeepIsland.korean",
       "source": "assets/keep-your-island/korean/KeepIsland.korean",
       "bundle": "korean",
-      "size": 1024,
-      "sha256": "aa2b9801bb1a45442cfc39d3a39013b1f8b08e91c44fbe1cfe8be8003cea65ff",
+      "size": 1336,
+      "sha256": "c4d74641d0e3fb79ab8c5d200f6654e31bc32987d6198a2e3782aa3abede868e",
       "use": "21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)"
     },
     {
@@ -561,11 +577,19 @@
       "use": "21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)"
     },
     {
+      "path": "d/KeepIsland7.korean",
+      "source": "assets/keep-your-island/korean/KeepIsland7.korean",
+      "bundle": "korean",
+      "size": 657,
+      "sha256": "bb60ac337111cd20c9fd1eaea640cc0461a302e1f58d7f546361c17307ef331d",
+      "use": "21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
       "path": "d/KeepIsland.japanese",
       "source": "assets/keep-your-island/japanese/KeepIsland.japanese",
       "bundle": "japanese",
-      "size": 1030,
-      "sha256": "1dc9bab55c1fd9b78e1d6aad93230b6906d3e0f6de5cce4d14414f86b6d048a4",
+      "size": 1372,
+      "sha256": "9e7176161626883e49a507f34bcbe3480900756f301858003e72c1b854e321b2",
       "use": "21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)"
     },
     {
@@ -617,11 +641,19 @@
       "use": "21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)"
     },
     {
+      "path": "d/KeepIsland7.japanese",
+      "source": "assets/keep-your-island/japanese/KeepIsland7.japanese",
+      "bundle": "japanese",
+      "size": 683,
+      "sha256": "9571b5529b310aec9a766de86cadb93d56c1e5aa1e56a7388477f98f712ece5a",
+      "use": "21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
       "path": "d/KeepIsland.german",
       "source": "assets/keep-your-island/german/KeepIsland.german",
       "bundle": "german",
-      "size": 996,
-      "sha256": "72fb01f9bf9db3acb3856f9829b5a9d7145a894dc3e9b573e74cc2941153cfd3",
+      "size": 1282,
+      "sha256": "6ce285111231072d6c6c497a94c083c88bc3a079b32f728892cbb8046765ad6a",
       "use": "21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)"
     },
     {
@@ -673,11 +705,19 @@
       "use": "21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)"
     },
     {
+      "path": "d/KeepIsland7.german",
+      "source": "assets/keep-your-island/german/KeepIsland7.german",
+      "bundle": "german",
+      "size": 571,
+      "sha256": "225ddfa5afda517547f3ad67e23820b0c9c1a0f46301c52dfadb4962015ce44d",
+      "use": "21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
       "path": "d/KeepIsland.french",
       "source": "assets/keep-your-island/french/KeepIsland.french",
       "bundle": "french",
-      "size": 976,
-      "sha256": "35f1a4452c75909439625fef9ac49b9883f1633f85d06fd6192f923c39da84d4",
+      "size": 1290,
+      "sha256": "e39f03967a47a23bbd9ca8af7d5242dca5c70ad676b569d1a50d0de1f48e49dd",
       "use": "21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)"
     },
     {
@@ -729,11 +769,19 @@
       "use": "21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)"
     },
     {
+      "path": "d/KeepIsland7.french",
+      "source": "assets/keep-your-island/french/KeepIsland7.french",
+      "bundle": "french",
+      "size": 595,
+      "sha256": "2e956144b3ad048fd29cc2ad9a892bd8f3b322a92ca771de2a2916994d8b3b39",
+      "use": "21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
       "path": "d/KeepIsland.spanish",
       "source": "assets/keep-your-island/spanish/KeepIsland.spanish",
       "bundle": "spanish",
-      "size": 978,
-      "sha256": "7c5788bbc804a2103164837b996a1d2e295f2a5978eba6afb875963dcfb8de8f",
+      "size": 1284,
+      "sha256": "31ce127d2314c08c57dfb52865724bc6485da6d650321fd4d494e208443453e5",
       "use": "21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)"
     },
     {
@@ -782,6 +830,14 @@
       "bundle": "spanish",
       "size": 845,
       "sha256": "c44c3c0db81cf81f4007e511e4485723f58a69bbb25acee448e43e9bbdd2f54f",
+      "use": "21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)"
+    },
+    {
+      "path": "d/KeepIsland7.spanish",
+      "source": "assets/keep-your-island/spanish/KeepIsland7.spanish",
+      "bundle": "spanish",
+      "size": 537,
+      "sha256": "53985962432dd4d8292ba81fc2df2cd995606e36b20b86115dc8df269dccc29d",
       "use": "21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)"
     },
     {

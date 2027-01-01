@@ -3,6 +3,14 @@ textWave = "Welle %1 von %2"
 textCountdown = "Nächste Welle in %1"
 textEnemies = "Verbleibende Feinde: %1"
 textNextWave = "Nächste Welle sofort starten"
+textPlayTime = "Spielzeit: %1"
+textKills = "Zerstörte Feinde: %1"
+textMoney = "Verbleibende Sturmkraft: %1"
+textReached = "Erreichte Welle: %1"
+textBest = "Beste Welle: %1"
+textWaveEndless = "Welle %1"
+textEndless = "7 Endlose Flut"
+textEndlessBest = "7 Endlose Flut (beste Welle %1)"
 
 [Overview]
 <background="nsstart">

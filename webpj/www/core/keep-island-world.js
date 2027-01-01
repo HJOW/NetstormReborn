@@ -1,10 +1,10 @@
 // 21차 캠페인 "Twisted Tide" 의 스테이지를 실제 세션 월드에 놓고 적·피해·수입·승패를 처리하는 모듈이다.
 // 사용: o.keepIsland = new KeepIslandWorld(o, plan); o.keepIsland.build(); 프레임마다 o.keepIsland.frame(게임 초) 를 부른다. o 는 RawCampaignSession 의 장기 소유자이고,
-//       plan 은 { data, stage, difficulty(0~4), status(status) } 이다. status 는 화면 표시 값이 바뀔 때 부른다. 승패가 나면 대본의 Succeeded/Failed 안내를 한 번 연다.
+//       plan 은 { data, stage, difficulty(0~4), status(status), record(웨이브 번호) } 이다. status 는 화면 표시 값이 바뀔 때, record 는 무한 모드에서 웨이브가 시작될 때 부른다. 승패가 나면 대본의 Succeeded/Failed 안내를 한 번 연다.
 // 월드의 다른 부분은 isEnemy(적인가)·protects(피해를 막는가)·hidesPlacement(놓을 수 없는가)만 물어 본다. 다른 미션에는 이 객체가 없다. 이 모듈은 DOM 을 쓰지 않는다.
 // (2026-12-29 E3056: AGENTS.md 21차 캠페인 추가, E3061: 간헐천 받침 바위 추가)
 import { KeepIslandUpgrades } from './keep-island-upgrades.js';
-import { KeepIslandWaves, keepIslandWaveHp } from './keep-island-waves.js';
+import { KeepIslandWaves, keepIslandStageHp } from './keep-island-waves.js';
 import { orientationLetter } from '../assets/terrain-mask.js';
 import { RawSquidNeighbors } from './raw-squid-neighbors.js';
 import { setRawSquidHitPoints } from './raw-squid-word.js';
@@ -30,8 +30,14 @@ const MOVE_POP_FLAGS = 0x40;
 // 가려진 구역의 몇 칸 위에서 공중 적이 나오는지이다.
 const AIR_SPAWN_ROWS = 8;
 // 슬롯의 TYPE·상태·수량·좌표·고도·프레임 위치와 사라진 상태 비트이다.
-const TYPE_AT = 10, STATE_AT = 11, QUANTITY_AT = 12, X_AT = 14, Y_AT = 18, HEIGHT_AT = 30, FRAME_AT = 36;
+const TYPE_AT = 10, STATE_AT = 11, QUANTITY_AT = 12, X_AT = 14, Y_AT = 18, HEIGHT_AT = 30, OWNER_AT = 34, FRAME_AT = 36;
 const GONE = 3;
+// 패배 연출의 시간(게임 초)이다: 신전이 무너진 뒤 첫 유닛까지, 유닛 사이의 최대 간격, 모든 유닛을 부수는 전체 시간, 마지막 폭발이 사라질 때까지(실측 0.85초), 그래도 끝나지 않을 때 결과를 알리는 한도. (2027-01-01 E3093)
+const COLLAPSE = Object.freeze({ delay: 0.6, gap: 0.15, span: 3, settle: 1.2, limit: 8 });
+// 폭발과 함께 지우는 삭제 표시와, 어떤 유닛의 HP 보다도 큰 피해이다.
+const EXPLODE_DELETE = 0x100000, FATAL_DAMAGE = 0x7fffffff;
+// 건물에서 나와 돌아다니는 사람의 TYPE 번호이다. 배경 인물이라 패배 연출에서 부수지 않는다.
+const DUDE = 70;
 
 // 이웃 연결 비트(1 북·2 동·4 남·8 서)에 맞는 강화된 다리 조각의 프레임 번호이다. codes 는 다리 TYPE 의 프레임 코드이다.
 // 원본과 같은 방향 글자 표로 고르고, 강화 조각이 없는 글자(이웃이 하나도 없는 P)는 같은 글자의 첫 조각을 쓴다.
@@ -77,6 +83,8 @@ export class KeepIslandWorld {
     #creating = 0; #reported = false; #shown = { result: 0 }; #closed = false; #status = ''; #upgrades = null; // 마지막은 유닛 업그레이드(E3066)다.
     // 이 판에서만 바꾼 TYPE 기록과 원래 가격이다. 떠날 때 되돌린다. (2026-12-30 E3070)
     #costs = [];
+    // 패배 연출의 진행이다: { begin(신전이 무너진 시각), queue(부술 SID, 신전에서 가까운 순서), gap, next(다음 파괴 시각), last(마지막 파괴 시각), done }. 패배 전에는 null 이다. (2027-01-01 E3093)
+    #collapse = null;
 
     // 세션 소유자와 배치 계획을 받아 보관하고 적 생성 통지를 연결한 웨이브 진행기를 만든다.
     constructor(owner, plan) {
@@ -105,8 +113,8 @@ export class KeepIslandWorld {
         const enemy = this.#enemies.get(sid);
         return Boolean(enemy) && (enemy.burnUntil !== null || this.#view(sid).getFloat32(Y_AT, true) < this.hiddenRows);
     }
-    // 가려진 구역에 걸치는 배치인지이다. 좌표는 발자국의 오른쪽 아래 칸이다.
-    hidesPlacement(query) { return this.#last !== null && query.y - this.#height(query.type) + 1 < this.hiddenRows; }
+    // 가려진 구역에 걸치는 배치인지이다. 좌표는 발자국의 오른쪽 아래 칸이다. 패배 연출 중에는 어디에도 놓지 못한다.
+    hidesPlacement(query) { return this.#last !== null && (this.#collapse !== null || query.y - this.#height(query.type) + 1 < this.hiddenRows); }
 
     // 시작 배치를 놓고 월드의 관문을 연결한다. 간헐천·신전·워크샾·강화 다리 순서이다.
     build() {
@@ -129,12 +137,12 @@ export class KeepIslandWorld {
         o.hp.bindPrices(new Map(Object.entries(rules.prices).map(([name, price]) => [this.#type(name), price])));
         // 덱에서 집을 때와 놓을 때는 TYPE 기록의 가격을 직접 읽으므로 기록도 바꾼다. 메뉴에만 새 가격이 보이고 원래 가격으로 지어지던 것을 고쳤다. (2026-12-30 E3070 사용자 제보)
         for (const [name, price] of Object.entries(rules.prices)) for (const record of new Set([o.core.types[this.#type(name)], o.world.storage.types[this.#type(name)]])) { this.#costs.push([record, record.cost]); record.cost = price; }
-        o.hp.bindExclusion((sid) => this.isEnemy(sid) || this.#bridges.has(sid)); // 강화 다리를 회수해도 돈을 주지 않는다(삭제도 거부된다).
+        o.hp.bindExclusion((sid) => this.#collapse !== null || this.isEnemy(sid) || this.#bridges.has(sid)); // 강화 다리를 회수해도 돈을 주지 않는다(삭제도 거부된다). 패배 연출로 부서지는 유닛도 같다.
         o.state.gunTargetState.excluded = (sid) => this.protects(sid);
         // 건설이나 건물에서 나온 사람이 자리를 비울 때 적의 경로가 지워지지 않게 한다. 적은 경로를 한 번만 받아 그 자리에 멈췄다. (2026-12-30 E3070 사용자 제보)
         o.state.buildingEffectsState.excluded = (sid) => this.isEnemy(sid);
         o.world.bindDestroyGuard((sid) => this.#destroying(sid)); this.#harden((sid) => this.#bridges.has(sid));
-        this.#upgrades = new KeepIslandUpgrades(o, rules.upgrade, { eligible: (sid) => !this.#bridges.has(sid) && sid !== this.#temple }); this.#upgrades.bind();
+        this.#upgrades = new KeepIslandUpgrades(o, rules.upgrade, { eligible: (sid) => this.#collapse === null && !this.#bridges.has(sid) && sid !== this.#temple }); this.#upgrades.bind();
         this.#last = o.core.processState.now; this.#publish();
     }
 
@@ -145,10 +153,42 @@ export class KeepIslandWorld {
         const seconds = Math.max(0, now - this.#last); this.#last = now;
         // 진행 중 목록이 바뀌므로 사본을 돈다.
         for (const [sid, enemy] of [...this.#enemies]) this.#step(sid, enemy, now, seconds);
-        this.#upgrades.frame(now); this.#waves.advance(seconds); this.#publish();
+        this.#upgrades.frame(now); this.#waves.advance(seconds); this.#waves.settleMoney(this.#money()); this.#publish();
+        if (this.#waves.phase === 'lost') this.#collapsing(now); // 패배하면 유닛이 모두 부서진 뒤에 알린다. (2027-01-01 E3093 사용자 요청)
         // 승패 안내는 다른 대화창이 열려 있으면 거부되므로 열릴 때까지 매 프레임 다시 요청한다.
-        if (this.#waves.finished && !this.#reported) this.#reported = this.#owner.outcome.event(this.#shown, 'result', true, this.#waves.phase === 'won' ? 'Succeeded' : 'Failed', this.#waves.phase !== 'won'); // 이겼을 때는 게임이 계속 흐른다(2026-12-30 E3070).
+        if (this.#waves.finished && !this.#reported && (this.#collapse === null || this.#collapse.done)) this.#reported = this.#owner.outcome.event(this.#shown, 'result', true, this.#waves.phase === 'won' ? 'Succeeded' : 'Failed', this.#waves.phase !== 'won'); // 이겼을 때는 게임이 계속 흐른다(2026-12-30 E3070).
     }
+
+    // 패배 연출 한 프레임이다. 신전에서 가까운 유닛부터 간격을 두고 부수고, 마지막 폭발이 사라지면 done 으로 바꾼다. 게임 시각을 쓰므로 일시 정지하면 함께 멈춘다.
+    // 부수는 동안 새로 나온 유닛(워크샾에서 막 나온 것 등)도 이어서 부순다. 다리는 그대로 둔다. (2027-01-01 E3093)
+    #collapsing(now) {
+        const work = this.#collapse; if (work.done) return;
+        if (now >= work.begin + COLLAPSE.limit) { work.done = true; return; }
+        if (now < work.next) return;
+        if (!work.queue.length) {
+            work.queue = this.#units(); if (!work.queue.length) { work.next = now + COLLAPSE.gap; work.done = now >= work.last + COLLAPSE.settle; return; }
+            work.gap = Math.min(COLLAPSE.gap, COLLAPSE.span / work.queue.length);
+        }
+        // 한 프레임에 지난 시간만큼 부순다. 이미 다른 폭발에 휩쓸려 사라진 유닛은 건너뛴다.
+        while (work.queue.length && work.next <= now) { const sid = work.queue.shift(); if (!this.#standing(sid)) continue; this.#wreck(sid); work.last = now; work.next += work.gap; }
+        if (!work.queue.length) work.next = now + COLLAPSE.gap; // 남은 유닛이 있는지 잠시 뒤에 다시 본다.
+    }
+    // 유닛 하나를 전투에서 부서질 때와 같은 피해로 부순다. 피해를 받지 않는 상태(나타나는 중 등)면 폭발과 함께 지운다.
+    #wreck(sid) { const o = this.#owner; o.developerDamage(sid, FATAL_DAMAGE, 0, 0); if (this.#standing(sid)) o.world.destroy(sid, EXPLODE_DELETE); }
+    // 이 SID 가 아직 서 있는 플레이어의 건물이나 유닛인지이다. HP 가 없는 지형·효과, 배경 인물, 다리는 아니다.
+    #standing(sid) {
+        const raw = this.#owner.core.pool.slot(sid), type = raw[TYPE_AT];
+        return !(raw[STATE_AT] & GONE) && raw[OWNER_AT] === PLAYER && type !== DUDE && type !== BRIDGE && sid !== this.#temple && this.#owner.core.types[type]?.maxHitPoints > 0;
+    }
+    // 남아 있는 플레이어 유닛의 SID 를 신전에서 가까운 순서로 준다. 거리가 같으면 번호가 작은 것이 먼저라 네 판본의 순서가 같다.
+    #units() {
+        const list = [], [templeX, templeY] = this.#plan.stage.temple, pool = this.#owner.core.pool;
+        // 월드의 모든 슬롯에서 플레이어 유닛만 모은다.
+        for (let sid = 2; sid < pool.capacity; sid += 1) if (this.#standing(sid)) { const at = this.#view(sid); list.push({ sid, distance: Math.hypot(at.getFloat32(X_AT, true) - templeX, at.getFloat32(Y_AT, true) - templeY) }); }
+        return list.sort((first, second) => first.distance - second.distance || first.sid - second.sid).map((entry) => entry.sid);
+    }
+    // 플레이어의 스톰파워이다.
+    #money() { const view = new DataView(new ArrayBuffer(4)); view.setUint32(0, this.#owner.sp.get(PLAYER), true); return view.getFloat32(0, true); }
 
     // 카운트다운을 건너뛰고 다음 웨이브를 시작한다. 카운트다운이 아니면 false 이다.
     startNow() { const started = this.#waves.startNow(); if (started) this.#publish(); return started; }
@@ -206,7 +246,8 @@ export class KeepIslandWorld {
         o.ownership.setOwner(sid, ENEMY);
         if (BALLOONS.includes(unit)) this.#write(sid).setUint8(HEIGHT_AT, CRUISE_HEIGHT);
         o.world.pop(sid, start.x, start.y, 0);
-        setRawSquidHitPoints(o.core.pool, sid, Math.max(1, Math.round(base.hp * step.hp * data.rules.difficultyHp[difficulty] * keepIslandWaveHp(this.#waves.wave, data.rules))));
+        const points = Math.max(1, Math.round(base.hp * step.hp * data.rules.difficultyHp[difficulty] * keepIslandStageHp(stage, this.#waves.wave, data.rules)));
+        setRawSquidHitPoints(o.core.pool, sid, stage.endless ? Math.min(points, stage.endless.hpLimit) : points); // HP 는 32비트라 무한 모드에서는 상한을 둔다.
         const kinds = GROUND_KINDS[unit] ?? (BALLOONS.includes(unit) ? { balloon: true } : null);
         if (kinds) enemy.path = o.motion.paths.startFixed({ parent: sid, kinds, points: air ? [start, end] : route.points, directions: route.directions, speed, onArrive: () => { this.#arrive(sid, enemy); } });
     }
@@ -242,7 +283,10 @@ export class KeepIslandWorld {
         if (this.#bridges.has(sid)) return true;
         const enemy = this.#enemies.get(sid);
         if (enemy) this.#gone(sid, enemy);
-        else if (sid === this.#temple) this.#waves.templeLost();
+        else if (sid === this.#temple) {
+            const over = this.#waves.finished; this.#waves.templeLost(); this.#waves.settleMoney(this.#money()); // 무너지는 순간의 금액이다.
+            if (!over) { const begin = this.#last ?? 0; this.#collapse = { begin, queue: [], gap: COLLAPSE.gap, next: begin + COLLAPSE.delay, last: begin, done: false }; }
+        }
         else this.#upgrades?.removed(sid);
         return false;
     }
@@ -253,7 +297,7 @@ export class KeepIslandWorld {
         this.#creating = sid; // 이어지는 삭제 보상 판정에서도 적으로 남긴다.
         this.#enemies.delete(sid);
         if (enemy.burnUntil !== null) { this.#waves.enemyArrived(); return; }
-        this.#waves.enemyKilled();
+        this.#waves.enemyKilled(); if (this.#waves.phase === 'lost') return; // 진 뒤의 처치는 수입이 없다.
         const reward = Math.floor(enemy.value * this.#plan.data.rules.killRewardPercent / 100);
         if (reward) this.#owner.hp.addSp(PLAYER, Math.fround(reward));
     }
@@ -262,6 +306,6 @@ export class KeepIslandWorld {
     #publish() {
         const waves = this.#waves, status = { phase: waves.phase, wave: waves.wave + 1, waves: waves.waveCount, countdown: Math.ceil(waves.countdown), remaining: waves.remaining };
         const text = JSON.stringify(status); if (text === this.#status) return;
-        this.#status = text; this.#plan.status?.(status);
+        this.#status = text; this.#plan.status?.(status); if (this.#plan.stage.endless && waves.phase === 'wave') this.#plan.record?.(waves.wave + 1);
     }
 }

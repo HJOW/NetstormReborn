@@ -9,7 +9,7 @@
 | 구분 | 지금 있는 일 | 자세한 곳 |
 | --- | --- | --- |
 | **다음 작업** | [22차 커스텀 맵 새 포맷 `nsmap`](#nsmap) 구현은 [2.517~2.519](docs/dotnet-nsmap-2519-20261231.md)에서 끝났다. 배포본도 확인했다([배포 기록](docs/nsmap-release-20261231.md)). 전체 회귀는 2.519에서 실패 0이다. [CM-GUIDE-1](LEFT_JOBS.md#cm-guide-1)도 [2.520](docs/dotnet-guides-2520-20261231.md)에서 끝났다. [커스텀 맵 목록 창 개편](#editor-map-list)(DN-MAPLIST-1~2)도 [2.522](docs/dotnet-map-list-2522-20270101.md)에서 끝났다. 전체 회귀와 배포본도 2.523에서 끝났다([배포 기록](docs/release-20270101.md)). [21차 추가 조정](#keep-your-island)(DN-KYIS-15)은 [2.514](docs/keep-island-balance-dn2514-cp1601-20261230.md)에서 끝났다. 그 앞에 등록된 작업은 모두 끝났다. 2026-12-30의 메인 메뉴 추가 요구(DN-TIP-1, DN-KNOW-1~2)는 2.510에서, 2026-12-29에 등록한 작업은 2.502~2.509에서 끝났다 | [작업 항목](#main-menu-additions) |
-| 새로 등록된 일(2027-01-01, 구현 전) | 21차 캠페인의 승패 창 실적·패배 연출과 무한 모드([DN-KYIS-18·19](#keep-your-island)). webpj·elecpj가 먼저 한다 | [공통 등록](LEFT_JOBS.md#kyis-results-endless) |
+| 새로 등록된 일(2027-01-01, 구현 전) | 21차 캠페인의 승패 창 실적·패배 연출과 무한 모드([DN-KYIS-18·19](#keep-your-island)). webpj·elecpj는 [E3093](docs/keep-island-results-endless-e3093-20270101.md)에서 끝나 이제 dotnetpj 차례다 | [공통 등록](LEFT_JOBS.md#kyis-results-endless) |
 | 이 PC에서 바로 할 수 있는 일 | 위 작업들 말고 사용자 확인·장치·허락 없이 할 수 있는 새 구현은 없다. 21차 캠페인([DN-KYIS](#keep-your-island))은 2.496에서 끝났다. 정기 전체 회귀([5절](#regression-next))는 시작 시점을 사용자에게 묻는다. Linux 영상·모드 라이브러리(R10-08·09)는 2.506에서 끝났다 | [DN-KYIS](#keep-your-island)·[재대조](#dn-experience)·[FSR 3.1](#dotnet-dlss)·[R10](#r10-detail) |
 | 다른 PC·장치가 필요한 일 | 실제 GPU가 있는 Linux, PC 두 대의 LAN, Apple Silicon Mac, Windows 11/ARM·4K·다른 GPU | [DN-V6](#verify-bundles)·[R10](#r10-detail) |
 | 사용자가 할 일 | 직접 플레이·완주, 전체화면·소리·터치, 번역 문장 검수 | [사용자 개입 목록](#user-needed) |
@@ -105,8 +105,8 @@
 <a id="keep-your-island"></a>
 
 - [ ] **DN-KYIS 21차 캠페인 "Twisted Tide"(2026-12-29 사용자 요청).** 규칙과 수치는 [공통 계약](docs/keep-your-island-sacred-contract-20261229.md), 공통 자료는 [CM-KYIS](LEFT_JOBS.md#keep-your-island)를 따른다. webpj·elecpj는 2026-12-29에 구현을 마쳤다. 만들기 전에 [연결 지점과 고친 문제](docs/webpj-keep-your-island-3055-20261229.md)와 [실제 창 확인](docs/elecpj-keep-your-island-3058-20261229.md)을 읽고, 그 결과와 자료를 맞춘다.
-  - [ ] **DN-KYIS-18 승패 창의 실적과 패배 연출(2027-01-01 사용자 요청, 구현 전).** 규칙은 [공통 계약 3.3절](docs/keep-your-island-sacred-contract-20261229.md#results-endless), 완료 기준은 [공통 등록](LEFT_JOBS.md#kyis-results-endless). 선행: CM-KYIS-18, WB-KYIS-17.
-  - [ ] **DN-KYIS-19 무한 모드 스테이지(2027-01-01 사용자 요청, 구현 전).** 규칙과 완료 기준은 DN-KYIS-18과 같은 곳. `package-dotnetpj.ps1`의 배포 목록에 일곱째 대본을 더한다. 선행: CM-KYIS-19, WB-KYIS-18.
+  - [ ] **DN-KYIS-18 승패 창의 실적과 패배 연출(2027-01-01 사용자 요청, 구현 전).** 본보기와 잰 시간은 [E3093](docs/keep-island-results-endless-e3093-20270101.md)에 있다. 규칙은 [공통 계약 3.3절](docs/keep-your-island-sacred-contract-20261229.md#results-endless), 완료 기준은 [공통 등록](LEFT_JOBS.md#kyis-results-endless). 선행: CM-KYIS-18, WB-KYIS-17.
+  - [ ] **DN-KYIS-19 무한 모드 스테이지(2027-01-01 사용자 요청, 구현 전).** 규칙과 완료 기준은 DN-KYIS-18과 같은 곳. 자료는 `assets/keep-your-island/endless.json`이며 `Netstorm.Game.csproj`가 담도록 한 줄을 더한다(대본은 이미 모두 담는다). `package-dotnetpj.ps1`의 확인 목록에도 더한다. 선행: CM-KYIS-19, WB-KYIS-18.
   - [x] **DN-KYIS-01 자료와 캠페인 창.** [2.495](docs/dotnet-keep-your-island-2495-20261229.md)에서 끝냈다. 여섯 언어 목록, 완료 값 저장, 설정 초기화를 확인했다.
   - [x] **DN-KYIS-02 시작 배치와 가려진 구역.** [2.495](docs/dotnet-keep-your-island-2495-20261229.md)에서 끝냈다. 시작 배치와 2000 SP, 카메라 제한을 확인했다. 배치·미니맵·사격 제한은 단위 시험과 코드로 확인했다.
   - [x] **DN-KYIS-03 웨이브 진행.** [2.495](docs/dotnet-keep-your-island-2495-20261229.md)에서 끝냈다. 승리·패배·다시 시작·다음 미션을 확인했다.

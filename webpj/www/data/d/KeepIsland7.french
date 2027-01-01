@@ -1,0 +1,23 @@
+﻿title = "Marée sans fin"
+
+[A.]
+<h2>Marée sans fin</h2>
+<p>
+Les ponts ne finissent plus. Deux routes jaillissent de la tempête,
+et pour chaque créature qui tombe, une plus forte pose le pied sur la pierre.
+<p>
+Ici, il n'y a pas de dernière vague. Tenez le temple aussi longtemps que possible,
+et que les nuages se souviennent du chemin parcouru.
+
+$Button=Commencer la mission,DoNothing,0
+
+
+[Failed]
+<h2>Défaite !</h2>
+<p>
+Le temple est enfin tombé et la marée recouvre l'île.
+Nul ne la retient pour toujours, mais peu ont tenu aussi longtemps.
+$Button=Continuer,Tell,TryAgain
+
+
+[END]

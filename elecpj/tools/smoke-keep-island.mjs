@@ -1,7 +1,7 @@
 // 21차 캠페인 "Twisted Tide" 를 실제 Electron 창에서 확인한다: 와이드 배치·가려진 구역·MCP 조작·향상된 에셋의 적 표시·승리·options.cfg 저장·재시작 뒤 잠금 해제·cpppj 재저장·종료 시간.
-// 사용: node elecpj/tools/smoke-keep-island.mjs <새 결과 폴더> [너비x높이, 기본 1920x1080]. 실제 창 실행 전 AGENTS.md 확인/예외를 적용한다. 사용자 폴더 대신 결과 폴더의 user 하위만 쓴다.
+// 사용: node elecpj/tools/smoke-keep-island.mjs <새 결과 폴더> [너비x높이, 기본 1920x1080] [endless]. endless 를 주면 승리까지 가지 않고 패배 연출·실적·무한 모드만 본다(약 1분). 실제 창 실행 전 AGENTS.md 확인/예외를 적용한다. 사용자 폴더 대신 결과 폴더의 user 하위만 쓴다.
 // NETSTORM_TEST_PACKAGE=<elecpj 압축 해제 폴더>를 주면 배포 실행 파일로, NETSTORM_OPTIONS_ORACLE=<options-oracle.exe>를 주면 cpppj 저장 코드로 다시 저장한 뒤의 값까지 본다.
-// (2026-12-29 E3058 에서 추가)
+// (2026-12-29 E3058 에서 추가, 2027-01-01 E3093: endless)
 /* global window */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -57,7 +57,25 @@ async function waitStage(page, name) {
 // 지정한 이름의 스크린샷을 결과 폴더에 남기는 함수다.
 const shot = (page, name) => page.screenshot({ path: path.join(output, name + '.png') });
 
-try {
+// 무한 모드의 목록·시작·웨이브·기록과 패배 연출·실적 창을 보고, 다시 시작한 뒤 최고 웨이브가 options.cfg 에서 읽히는지 본다. (2027-01-01 E3093)
+async function endless() {
+    options.setItem('netstorm.progress', JSON.stringify({ version: 1, values: { DoneKeepIsland1: '1' } })); let page = await open();
+    for (let attempt = 0; attempt < 100 && !await page.evaluate(() => window.netstorm._presenter.output.enhanced.active); attempt += 1) await page.waitForTimeout(100);
+    await click(page, '캠페인'); await click(page, '뒤틀린 물결'); await shot(page, 'endless-list'); await click(page, '7 끝없는 물결'); await waitStage(page, 'KeepIsland7'); await click(page, '미션 시작'); await step(page, 40); await shot(page, 'endless-start');
+    report.start = await page.evaluate(() => [window.netstorm._keepIslandGump.text().split('\n')[0], window.netstorm._campaignWorld.session().sp(1)]); assert.deepEqual(report.start, ['웨이브 1', 2000]);
+    for (let wave = 1; wave <= 42; wave += 1) for (let round = 0; round < 20; round += 1) { // 나온 적을 바로 지워 자료의 40번째를 넘긴다.
+        const next = await page.evaluate((count) => { const app = window.netstorm, session = app._campaignWorld.session(), island = session.keepIsland(); if (island.waves.wave >= count) return true; island.startNow(); island.waves.advance(200); session.runScriptBody((owner) => { for (const sid of island.enemies) owner.world.destroy(sid, 0); }); app.stepFixedFrames(2); return island.waves.wave >= count; }, wave); if (next) break;
+    }
+    await page.evaluate(() => { const app = window.netstorm; app._openTell('Patch1101.KeepIslandNextWave'); app.stepFixedFrames(400); }); report.wave = await page.evaluate(() => window.netstorm._keepIslandGump.text()); assert.match(report.wave, /^웨이브 43\n남은 적: \d+$/u); await shot(page, 'endless-43');
+    await page.evaluate(() => { const app = window.netstorm, session = app._campaignWorld.session(), island = session.keepIsland(); session.runScriptBody((owner) => owner.developerDamage(island.temple, 1000000, 1, 0)); app._campaignWorld.centerOnObject(island.temple); app.stepFixedFrames(44); }); assert.equal(await page.evaluate(() => Boolean(window.netstorm._mainMenu.dialog)), false); await shot(page, 'endless-falling'); // 유닛이 부서지는 동안에는 창이 없다.
+    report.dialogFrames = 44; while (report.dialogFrames < 400 && !await page.evaluate(() => Boolean(window.netstorm._mainMenu.dialog))) { await step(page, 4); report.dialogFrames += 4; } // 신전이 무너진 뒤 창이 뜰 때까지의 프레임(25ms)이다.
+    await step(page, 20); report.lost = await page.evaluate(() => { const app = window.netstorm, { phase, wave, money } = app._campaignWorld.session().keepIsland().waves; return { phase, wave, money, dialog: Boolean(app._mainMenu.dialog), best: app._gameData.getInt('DoneKeepIsland7') }; }); assert.equal(report.lost.dialog, true); assert.ok(report.dialogFrames >= 60 && report.dialogFrames <= 320, '패배 창 프레임 ' + report.dialogFrames); assert.deepEqual([report.lost.phase, report.lost.wave, report.lost.best], ['lost', 42, 43]); assert.ok(report.lost.money >= 2000); await shot(page, 'endless-failed'); await close();
+    const saved = Object.entries(JSON.parse(new OptionsFileStore(user).getItem('netstorm.progress')).values).filter(([key]) => /^donekeepisland7$/iu.test(key)).map(([, value]) => value); assert.deepEqual(saved, ['43']);
+    if (oracle) { const cfg = path.join(user, 'Saves', 'options.cfg'), resaved = path.join(output, 'cpp-resaved.cfg'); execFileSync(oracle, ['resave', cfg, resaved], { windowsHide: true, timeout: 60000 }); fs.copyFileSync(resaved, cfg); report.cppResaved = true; } // 이 값을 모르는 cpppj 가 다시 저장해도 남아야 한다.
+    page = await open(); await click(page, '캠페인'); await click(page, '뒤틀린 물결'); await shot(page, 'endless-best'); report.best = await page.evaluate(() => Boolean(window.netstorm._mainMenu.controlPoint('7 끝없는 물결 (최고 웨이브 43)'))); assert.equal(report.best, true); await close();
+}
+// 시작부터 승리와 다음 스테이지까지 모두 본다.
+async function everything() {
     // 앱을 열고 향상된 에셋이 활성화될 때까지 최대 10초 기다린다.
     let page = await open(); for (let attempt = 0; attempt < 100 && !await page.evaluate(() => window.netstorm._presenter.output.enhanced.active); attempt += 1) await page.waitForTimeout(100);
     await click(page, '캠페인'); await shot(page, 'campaign'); await click(page, '뒤틀린 물결'); await shot(page, 'stages');
@@ -130,6 +148,10 @@ try {
     page = await open(); await click(page, '캠페인'); await click(page, '뒤틀린 물결'); await shot(page, 'stages-after');
     report.unlocked = await page.evaluate(() => [2, 3].map((number) => Boolean(window.netstorm._mainMenu.controlPoint({ 2: '2 굽이진 길', 3: '3 긴 행군' }[number])))); assert.deepEqual(report.unlocked, [true, false]);
     await click(page, '2 굽이진 길'); await waitStage(page, 'KeepIsland2'); await close();
+}
+
+try {
+    if (process.argv[4] === 'endless') await endless(); else await everything();
     assert.deepEqual(report.errors, []); assert.deepEqual(report.external, []); report.ok = true;
 } catch (error) { report.failure = error.stack || String(error); process.exitCode = 1; }
 finally { if (application) await application.close().catch(() => {}); fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n'); console.log(JSON.stringify(report)); }

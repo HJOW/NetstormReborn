@@ -65,9 +65,9 @@ const FONT_FILES = Object.freeze(
     ].map((name) => `d/${name}`),
 );
 
-// 21차 캠페인(Twisted Tide)의 공통 자료 이름이다. 캠페인 목록 대본 하나와 스테이지 대본 여섯이며 모든 언어가 같은 이름에 확장자만 다르게 둔다(assets/keep-your-island/README.md).
+// 21차 캠페인(Twisted Tide)의 공통 자료 이름이다. 캠페인 목록 대본 하나와 스테이지 대본 일곱(마지막은 무한 모드)이며 모든 언어가 같은 이름에 확장자만 다르게 둔다(assets/keep-your-island/README.md).
 // 영어 대본과 스테이지 자료는 메뉴 묶음, 다른 언어 대본은 그 언어 묶음에 넣어 기존 언어 선택 경로를 그대로 쓴다. (2026-12-29 E3055)
-const KEEP_ISLAND_SCRIPTS = Object.freeze(['KeepIsland', 'KeepIsland1', 'KeepIsland2', 'KeepIsland3', 'KeepIsland4', 'KeepIsland5', 'KeepIsland6']);
+const KEEP_ISLAND_SCRIPTS = Object.freeze(['KeepIsland', 'KeepIsland1', 'KeepIsland2', 'KeepIsland3', 'KeepIsland4', 'KeepIsland5', 'KeepIsland6', 'KeepIsland7']);
 // 언어별 대본의 자산 항목을 만든다. 사용: ...keepIslandScripts('korean', 'korean'). (2026-12-29 E3055)
 function keepIslandScripts(language, bundle) {
     return KEEP_ISLAND_SCRIPTS.map((name) => ({ path: `d/${name}.${language}`, source: `assets/keep-your-island/${language}/${name}.${language}`, bundle, use: '21차 캠페인 Twisted Tide 목록/스테이지 대본(공통 자료 그대로)' }));
@@ -153,6 +153,7 @@ const ASSET_FILES = Object.freeze([
     { path: 'd/sunBlocker.type', bundle: 'menu', use: '공통 Stone Tower TYPE: 생산 가격300 SP와 기존 프레임/속성' },
     // 21차 캠페인의 규칙·배치·웨이브 자료와 여섯 언어 대본이다. (2026-12-29 E3055)
     { path: 'd/keepIslandStages.json', source: 'assets/keep-your-island/stages.json', bundle: 'menu', use: '21차 캠페인 Twisted Tide 스테이지 배치·경로·웨이브 공통 자료' },
+    { path: 'd/keepIslandEndless.json', source: 'assets/keep-your-island/endless.json', bundle: 'menu', use: '21차 캠페인 Twisted Tide 무한 모드 스테이지 공통 자료(2027-01-01 E3093)' },
     ...keepIslandScripts('english', 'menu'),
     ...['korean', JAPANESE_BUNDLE, ...EUROPEAN_LANGUAGES].flatMap((language) => keepIslandScripts(language, language)),
     { path: 'music/ser22.mus', bundle: 'menu-music', use: '메인 메뉴(전투 밖) 음악, RIFF WAV PCM' },

@@ -2,7 +2,7 @@
 """21차 캠페인 "Twisted Tide"의 적 이동 경로를 실제 다리 조각을 이어 붙인 모양으로 만든다.
 
 사용: python -X utf8 tools/keep_island_paths.py          → 만든 경로를 글자 그림으로만 보여 준다.
-      python -X utf8 tools/keep_island_paths.py --write  → assets/keep-your-island/stages.json 의 paths 와 stubs 를 바꾼다. 그 뒤 keep_island_check.py 로 검사한다.
+      python -X utf8 tools/keep_island_paths.py --write  → assets/keep-your-island 의 stages.json 과 endless.json 의 paths 와 stubs 를 바꾼다. 그 뒤 keep_island_check.py 로 검사한다.
 큰 줄기(GUIDES)를 짧게 어긋난 걸음으로 잇고, 원본 조각 표의 T·십자 조각처럼 길 옆에 남는 곁가지(stubs)를 붙인다. 곁가지는 모양일 뿐 적은 지나지 않는다.
 같은 씨앗이면 결과가 같다. (2026-12-29 CM-KYIS-12 사용자 요청으로 추가)
 """
@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parents[1] / "assets/keep-your-island/stages.json"  # 바꿀 자료이다.
+ENDLESS = DATA.with_name("endless.json")  # 무한 모드 스테이지의 자료이다. (2027-01-01 CM-KYIS-19)
 END_CLEAR = 12  # 경로 끝에서 이만큼은 곁가지를 두지 않는다. 섬과 신전 앞이다.
 
 
@@ -190,6 +191,19 @@ def build(stage, seed):
             branch = search(make, joint, taken, rng, (3, (2, 5)), 4)
             taken = taken | halo(cells_of(branch)[:-3])
             paths.append(simplify(branch + trunk))
+    elif name == "KeepIsland7":  # 무한 모드이다. 가운데에서 내려온 두 갈래가 크게 벌어졌다가 신전 앞에서 합쳐진다. (2027-01-01 CM-KYIS-19)
+        trunk = search(lambda r: [(135, 136), (135, 162)], range(28, 37), walls, rng, (1, (2, 4)), 5)
+        joint = 256 - (len(cells_of(trunk)) - 1)
+        paths, taken = [], walls | halo(cells_of(trunk)[2:])
+        # 왼쪽과 오른쪽 갈래를 차례로 만든다.
+        for side in (-1, 1):
+            # KeepIsland7의 한쪽 갈래 안내선을 만든다. side는 좌우 방향이다.
+            def make(r, side=side):
+                near, wide, back = r.randint(12, 16), r.randint(32, 40), r.randint(18, 26)
+                return [(135 + side * near, 17), (135 + side * near, 46), (135 + side * wide, 46), (135 + side * wide, 92), (135 + side * back, 92), (135 + side * back, 136), (135, 136)]
+            branch = search(make, joint, taken, rng, (3, (2, 5)), 4)
+            taken = taken | halo(cells_of(branch)[:-3])
+            paths.append(simplify(branch + trunk))
     elif name == "KeepIsland5":  # 거의 일직선이다. 조각을 이은 만큼만 어긋난다.
         # KeepIsland5의 거의 곧게 내려오는 안내선 꼭짓점을 만든다.
         def make(r):
@@ -232,11 +246,19 @@ def picture(paths, arms):
 
 def main():
     """모든 스테이지를 만들고, --write 이면 자료에 쓴다."""
-    text = DATA.read_bytes().decode("utf-8")
+    # 여섯 스테이지와 무한 모드의 파일을 차례로 처리한다. 씨앗은 스테이지 번호로 정한다.
+    for file, first in ((DATA, 1), (ENDLESS, 7)):
+        rebuild(file, first)
+
+
+def rebuild(file, first):
+    """자료 파일 하나의 경로를 다시 만든다. first 는 그 파일의 첫 스테이지 번호이다. (2027-01-01 CM-KYIS-19 에서 main 에서 나눔)"""
+    text = file.read_bytes().decode("utf-8")
     data = json.loads(text)
+    stages = data["stages"] if "stages" in data else [data["stage"]]
     line = lambda cells: "[" + ", ".join(f"[{x}, {y}]" for x, y in cells) + "]"
     # 스테이지마다 고정 시드로 경로를 만들어 길이와 꺾임 수를 출력한다.
-    for number, stage in enumerate(data["stages"], 1):
+    for number, stage in enumerate(stages, first):
         paths, arms = build(stage, 2029 + number)
         print(stage["id"], "길이", [len(cells_of(path)) - 1 for path in paths], "꺾임", [len(path) - 2 for path in paths], "곁가지 칸", len(arms))
         if "--write" not in sys.argv:
@@ -246,7 +268,7 @@ def main():
         text = text[:begin] + '"paths": [\n' + ",\n".join("        " + line(path) for path in paths) + '\n      ],\n      "stubs": ' + line(arms) + ",\n      " + text[end:]
     if "--write" in sys.argv:
         json.loads(text)
-        DATA.write_bytes(text.encode("utf-8"))
+        file.write_bytes(text.encode("utf-8"))
 
 
 if __name__ == "__main__":

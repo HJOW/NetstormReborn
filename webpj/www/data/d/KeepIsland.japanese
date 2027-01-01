@@ -3,6 +3,14 @@ textWave = "ウェーブ %1/%2"
 textCountdown = "次のウェーブまで %1"
 textEnemies = "残りの敵: %1"
 textNextWave = "次のウェーブをすぐに開始"
+textPlayTime = "プレイ時間: %1"
+textKills = "倒した敵: %1"
+textMoney = "残ったストームパワー: %1"
+textReached = "到達したウェーブ: %1"
+textBest = "最高ウェーブ: %1"
+textWaveEndless = "ウェーブ %1"
+textEndless = "7 終わらない潮流"
+textEndlessBest = "7 終わらない潮流 (最高ウェーブ %1)"
 
 [Overview]
 <background="nsstart">

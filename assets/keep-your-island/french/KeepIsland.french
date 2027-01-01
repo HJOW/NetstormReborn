@@ -3,6 +3,14 @@ textWave = "Vague %1 sur %2"
 textCountdown = "Prochaine vague dans %1"
 textEnemies = "Ennemis restants : %1"
 textNextWave = "Lancer la prochaine vague"
+textPlayTime = "Temps de jeu : %1"
+textKills = "Ennemis détruits : %1"
+textMoney = "Puissance de tempête restante : %1"
+textReached = "Vague atteinte : %1"
+textBest = "Meilleure vague : %1"
+textWaveEndless = "Vague %1"
+textEndless = "7 Marée sans fin"
+textEndlessBest = "7 Marée sans fin (meilleure vague %1)"
 
 [Overview]
 <background="nsstart">

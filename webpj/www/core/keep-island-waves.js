@@ -28,6 +28,22 @@ export function keepIslandWaveHp(wave, rules) {
     const late = rules.hpPerWaveLate; return (100 + wave * rules.hpPerWave + Math.max(0, wave + 1 - late.after) * (late.percent - rules.hpPerWave)) / 100;
 }
 
+// 스테이지의 0부터 센 웨이브에 나오는 묶음 목록이다. 무한 모드(stage.endless)는 자료의 웨이브가 끝나면 repeatFrom 번째(1부터)부터 마지막까지를 되풀이한다. (2027-01-01 E3093)
+export function keepIslandWaveGroups(stage, wave) {
+    const { waves, endless } = stage; if (wave < waves.length || !endless) return waves[wave];
+    const from = endless.repeatFrom - 1; return waves[from + (wave - waves.length) % (waves.length - from)];
+}
+
+// 스테이지의 0부터 센 웨이브에 나오는 적의 HP 배율이다. 무한 모드는 자료의 마지막 웨이브까지 위 식을 쓰고, 그 뒤로는 웨이브마다 endless.hpPercent % 씩 복리로 늘린다.
+// 네 판본의 값이 같도록 거듭제곱 함수 대신 차례로 곱한다. (2027-01-01 E3093)
+export function keepIslandStageHp(stage, wave, rules) {
+    const last = stage.waves.length - 1; if (!stage.endless || wave <= last) return keepIslandWaveHp(wave, rules);
+    let scale = keepIslandWaveHp(last, rules);
+    // 자료를 넘어선 웨이브 수만큼 곱한다. HP 상한은 부르는 쪽이 정한다.
+    for (let step = last; step < wave && Number.isFinite(scale); step += 1) scale *= (100 + stage.endless.hpPercent) / 100;
+    return scale;
+}
+
 // 남은 초를 'M:SS' 로 바꾼다. 0 초가 되기 전에는 1 초로 올려 보인다.
 export function keepIslandClock(seconds) {
     const whole = Math.max(0, Math.ceil(seconds));
@@ -42,6 +58,8 @@ export class KeepIslandWaves {
     phase = 'countdown'; wave = 0; countdown = 0; waveTime = 0;
     // 일시 정지를 뺀 플레이 시간, 전투로 파괴한 적 수, 지금 살아 있는 적 수이다.
     elapsed = 0; kills = 0; alive = 0;
+    // 승패가 정해진 순간의 플레이어 스톰파워(소수 버림)이다. 정해지기 전에는 null 이다. 결과 창에 쓰며 그 뒤의 파괴와 채취로 바뀌지 않는다. (2027-01-01 E3093)
+    money = null;
 
     // hooks.spawn(enemy) 은 적 하나를 월드에 내보낸다. enemy 는 { unit, tier, path } 이다.
     constructor(stage, rules, hooks) {
@@ -49,8 +67,8 @@ export class KeepIslandWaves {
         this.#stage = stage; this.#rules = rules; this.#hooks = hooks; this.countdown = rules.firstCountdown;
     }
 
-    // 전체 웨이브 수이다.
-    get waveCount() { return this.#stage.waves.length; }
+    // 전체 웨이브 수이다. 끝이 없는 무한 모드는 0 이다.
+    get waveCount() { return this.#stage.endless ? 0 : this.#stage.waves.length; }
     // 승패가 정해졌는지이다.
     get finished() { return this.phase === 'won' || this.phase === 'lost'; }
     // 아직 나오지 않은 적과 살아 있는 적의 합이다.
@@ -84,12 +102,15 @@ export class KeepIslandWaves {
     // 신전이 파괴되었다. 이미 이긴 뒤에는 바뀌지 않는다.
     templeLost() { if (!this.finished) { this.phase = 'lost'; this.#queue = []; } }
 
+    // 승패가 정해진 순간의 금액을 한 번만 적는다. 아직 정해지지 않았거나 이미 적었으면 아무것도 하지 않는다. (2027-01-01 E3093)
+    settleMoney(money) { if (this.finished && this.money === null) this.money = Math.max(0, Math.floor(money)); }
+
     // 현재 번호의 웨이브를 시작한다.
-    #begin() { this.phase = 'wave'; this.waveTime = 0; this.#queue = keepIslandSpawnList(this.#stage.waves[this.wave], this.#rules.spawn); }
+    #begin() { this.phase = 'wave'; this.waveTime = 0; this.#queue = keepIslandSpawnList(keepIslandWaveGroups(this.#stage, this.wave), this.#rules.spawn); }
     // 나올 적과 살아 있는 적이 모두 없으면 다음 카운트다운 또는 승리로 넘어간다.
     #settle() {
         if (this.phase !== 'wave' || this.remaining) return;
-        if (this.wave + 1 >= this.waveCount) { this.phase = 'won'; return; }
+        if (this.waveCount && this.wave + 1 >= this.waveCount) { this.phase = 'won'; return; }
         this.wave += 1; this.phase = 'countdown'; this.countdown = this.#rules.nextCountdown;
     }
 }

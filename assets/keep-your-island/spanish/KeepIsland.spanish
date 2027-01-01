@@ -3,6 +3,14 @@ textWave = "Oleada %1 de %2"
 textCountdown = "Próxima oleada en %1"
 textEnemies = "Enemigos restantes: %1"
 textNextWave = "Iniciar la próxima oleada"
+textPlayTime = "Tiempo de juego: %1"
+textKills = "Enemigos destruidos: %1"
+textMoney = "Energía de tormenta restante: %1"
+textReached = "Oleada alcanzada: %1"
+textBest = "Mejor oleada: %1"
+textWaveEndless = "Oleada %1"
+textEndless = "7 Marea sin fin"
+textEndlessBest = "7 Marea sin fin (mejor oleada %1)"
 
 [Overview]
 <background="nsstart">

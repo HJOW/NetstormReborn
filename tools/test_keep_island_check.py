@@ -34,6 +34,21 @@ class KeepIslandCheckTest(unittest.TestCase):
         path.write_text(json.dumps(data), encoding="utf-8")
         return "\n".join(Checker(self.root).run().problems)
 
+    def test_endless(self):
+        """무한 모드의 규칙·이름·경로와 대본의 문제를 잡는다. (2027-01-01 CM-KYIS-19)"""
+        path = self.root / "endless.json"
+        original = path.read_text(encoding="utf-8")
+        # 한 곳씩 망가뜨린 자료와 기대하는 안내이다.
+        for change, wanted in ((lambda stage: stage["endless"].update(hpPercent=0), "endless 는"), (lambda stage: stage.update(id="KeepIsland8"), "스테이지 이름은"), (lambda stage: stage["waves"].pop(), "웨이브는 40개"), (lambda stage: stage["paths"][0].pop(), "경로 끝이 신전에")):
+            data = json.loads(original)
+            change(data["stage"])
+            path.write_text(json.dumps(data), encoding="utf-8")
+            self.assertIn(wanted, "\n".join(Checker(self.root).run().problems))
+        path.write_text(original, encoding="utf-8")
+        script = self.root / "english" / "KeepIsland7.english"
+        script.write_text(script.read_text(encoding="utf-8").replace("[Failed]", "[Succeeded]\n[Failed]"), encoding="utf-8", newline="\n")
+        self.assertIn("승리 창이 없어야", "\n".join(Checker(self.root).run().problems))
+
     def test_valid(self):
         """저장소의 자료는 문제가 없다."""
         self.assertEqual(Checker(self.root).run().problems, [])

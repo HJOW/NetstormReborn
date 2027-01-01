@@ -143,7 +143,7 @@ test('한국어 글꼴 자산: fonts/ 의 woff2 를 그대로 복사했다', () 
     // 매니페스트에는 한국어 묶음의 모든 파일이 있고 원본 경로(source)가 적혀 있다.
     const entries = manifest.files.filter((entry) => entry.bundle === KOREAN_BUNDLE);
     // 21차 캠페인의 한국어 대본 일곱 개는 공용 번역 폴더 밖의 공통 자료다. (2026-12-29 E3055)
-    const keepIsland = ['', 1, 2, 3, 4, 5, 6].map((stage) => `d/KeepIsland${stage}.korean`);
+    const keepIsland = ['', 1, 2, 3, 4, 5, 6, 7].map((stage) => `d/KeepIsland${stage}.korean`);
     assert.deepEqual(entries.map((entry) => entry.path).sort(), [...Object.values(KOREAN_ASSET_PATHS), ...KOREAN_LANGUAGE_PATHS, ...keepIsland].sort());
     // 한국어 묶음의 모든 항목에 상대 경로 원본(source)이 있는지 확인한다.
     for (const entry of entries) assert.ok(entry.source && !entry.source.startsWith('/'), entry.path);

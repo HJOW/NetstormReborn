@@ -3,6 +3,14 @@ textWave = "웨이브 %1/%2"
 textCountdown = "다음 웨이브까지 %1"
 textEnemies = "남은 적: %1"
 textNextWave = "다음 웨이브 바로 시작"
+textPlayTime = "플레이 시간: %1"
+textKills = "파괴한 적: %1"
+textMoney = "남은 스톰 파워: %1"
+textReached = "도달한 웨이브: %1"
+textBest = "최고 웨이브: %1"
+textWaveEndless = "웨이브 %1"
+textEndless = "7 끝없는 물결"
+textEndlessBest = "7 끝없는 물결 (최고 웨이브 %1)"
 
 [Overview]
 <background="nsstart">

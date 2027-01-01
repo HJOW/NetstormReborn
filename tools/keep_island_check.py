@@ -6,7 +6,7 @@
   python tools/keep_island_check.py --table      검사 뒤 스테이지·웨이브별 적 HP 합계와 예상 처치 수입 표(Markdown)를 출력한다.
   python tools/keep_island_check.py --root 폴더   다른 자료 폴더를 검사한다(검사기 시험용).
 
-검사 대상은 stages.json(스테이지 정의)과 <언어>/KeepIsland*.<언어>(이름·이야기·안내 문구)이다.
+검사 대상은 stages.json(여섯 스테이지 정의), endless.json(무한 모드 스테이지)과 <언어>/KeepIsland*.<언어>(이름·이야기·안내 문구)이다.
 기준은 docs/keep-your-island-sacred-contract-20261229.md 이다. (2026-12-29 CM-KYIS-01 추가)
 """
 import argparse
@@ -33,12 +33,16 @@ CONTRACT = {
     "KeepIsland5": (20, 1, 0.9),
     "KeepIsland6": (40, 4, 2.0),
 }
+# 무한 모드 스테이지의 이름과, 여섯 스테이지와 같은 뜻의 웨이브 수·경로 수·길이 비율이다. (2027-01-01 CM-KYIS-19)
+ENDLESS, ENDLESS_CONTRACT = "KeepIsland7", (40, 2, 2.0)
+# 무한 모드의 규칙이다: 자료가 끝나면 31번째부터 되풀이, 웨이브마다 HP 5% 복리, HP 상한. 이 웨이브까지 계산해 본다.
+ENDLESS_RULE, ENDLESS_LOOK = {"repeatFrom": 31, "hpPercent": 5, "hpLimit": 1000000000}, 200
 # 스테이지마다 나오는 적의 전체 수이다. 사용자 요청으로 처음 값의 3배로 늘렸다. (2026-12-29 CM-KYIS-08)
-ENEMIES = dict(zip(CONTRACT, [285, 747, 1728, 1290, 501, 2322]))
+ENEMIES = {**dict(zip(CONTRACT, [285, 747, 1728, 1290, 501, 2322])), ENDLESS: 1728}
 # 1스테이지 경로의 칸 길이와, 신전 가운데에서 간헐천 가운데까지의 최소 거리이다. 사용자 조정 요청으로 정했다. (2026-12-29 CM-KYIS-04)
 BASE_LENGTH, GEYSER_DISTANCE = 128, 48
 # 스테이지마다 놓는 간헐천의 수이다. (2026-12-30 CM-KYIS-14)
-GEYSER_COUNTS = {"KeepIsland1": 8, "KeepIsland2": 10, "KeepIsland3": 14, "KeepIsland4": 12, "KeepIsland5": 10, "KeepIsland6": 16}
+GEYSER_COUNTS = {"KeepIsland1": 8, "KeepIsland2": 10, "KeepIsland3": 14, "KeepIsland4": 12, "KeepIsland5": 10, "KeepIsland6": 16, ENDLESS: 14}
 # 다리 조각을 이은 것처럼 보이는 곧은 구간의 최대 칸 수이다. (2026-12-29 CM-KYIS-12)
 STRAIGHT = 16
 # 길이 비율의 허용 오차이다. (2026-12-29 CM-KYIS-01)
@@ -53,7 +57,7 @@ WORKSHOPS = ("sunFactory", "windFactory", "rainFactory", "thunderFactory")
 # 이 캠페인에서 반드시 막아야 하는 플레이어 생산 유닛이다. 앞의 둘은 AGENTS.md, 나머지는 계약 3절이 정했다. (2026-12-29 CM-KYIS-01)
 FORBIDDEN = ("rainFence", "rainWalker", "sunAviary", "sunBlocker", "windBlocker", "thunderBlocker", "rainBlocker", "sunFence")
 # 목록 대본이 가져야 하는 화면 문구 키이다. (2026-12-29 CM-KYIS-03)
-TEXT_KEYS = ("title", "textWave", "textCountdown", "textEnemies", "textNextWave")
+TEXT_KEYS = ("title", "textWave", "textCountdown", "textEnemies", "textNextWave", "textPlayTime", "textKills", "textMoney", "textReached", "textBest", "textWaveEndless", "textEndless", "textEndlessBest")
 # 승리 창이 바꿔 넣는 자리표시이다. (2026-12-29 CM-KYIS-03)
 RESULT_TOKENS = ("%KEEP_TIME%", "%KEEP_KILLS%")
 
@@ -66,6 +70,7 @@ class Checker:
         self.root = Path(root)
         self.problems = []
         self.data = None
+        self.endless = None
 
     def problem(self, where, text):
         """문제 한 건을 위치와 함께 기록한다. (2026-12-29 CM-KYIS-01)"""
@@ -90,6 +95,7 @@ class Checker:
         self.rules()
         self.units()
         self.stages()
+        self.endless_stage()
         self.texts()
         return self
 
@@ -167,30 +173,59 @@ class Checker:
             self.problem(stages[0]["id"], f"1스테이지 경로는 {BASE_LENGTH}칸이어야 합니다: {base}칸")
         # 스테이지마다 계약 5절의 값과 대조한다.
         for stage in stages:
-            where = stage["id"]
-            waves, paths, ratio = CONTRACT[where]
-            if len(stage["waves"]) != waves:
-                self.problem(where, f"웨이브는 {waves}개여야 합니다: {len(stage['waves'])}개")
-            if len(stage["paths"]) != paths:
-                self.problem(where, f"경로는 {paths}개여야 합니다: {len(stage['paths'])}개")
-            if stage.get("ratio") != ratio:
-                self.problem(where, f"ratio 는 {ratio} 이어야 합니다: {stage.get('ratio')!r}")
-            self.layout(where, stage)
-            # 경로마다 이어짐과 길이 비율을 확인한다.
-            for index, points in enumerate(stage["paths"]):
-                self.path(f"{where}.paths[{index}]", stage, points)
-                actual = path_length(points) / base if base else 0
-                if abs(actual - ratio) > RATIO_TOLERANCE:
-                    self.problem(f"{where}.paths[{index}]", f"길이 비율은 {ratio} 이어야 합니다: {actual:.3f}")
-            self.junction(where, stage["paths"])
-            self.pieces(where, stage)
-            # 웨이브마다 묶음을 확인한다.
-            total = sum(group.get("count", 0) for groups in stage["waves"] for group in groups if isinstance(group.get("count"), int))
-            if total != ENEMIES[where]:
-                self.problem(where, f"적은 모두 {ENEMIES[where]}마리여야 합니다: {total}마리")
-            # 스테이지의 웨이브를 번호를 붙여 하나씩 검사한다.
-            for index, groups in enumerate(stage["waves"]):
-                self.wave(f"{where}.waves[{index + 1}]", groups, paths)
+            self.stage(stage, CONTRACT[stage["id"]])
+
+    def stage(self, stage, contract):
+        """스테이지 하나의 배치·경로·웨이브를 계약 값 (웨이브 수, 경로 수, 길이 비율) 과 대조한다. (2027-01-01 CM-KYIS-19 에서 stages 에서 나눔)"""
+        where, (waves, paths, ratio) = stage["id"], contract
+        if len(stage["waves"]) != waves:
+            self.problem(where, f"웨이브는 {waves}개여야 합니다: {len(stage['waves'])}개")
+        if len(stage["paths"]) != paths:
+            self.problem(where, f"경로는 {paths}개여야 합니다: {len(stage['paths'])}개")
+        if stage.get("ratio") != ratio:
+            self.problem(where, f"ratio 는 {ratio} 이어야 합니다: {stage.get('ratio')!r}")
+        self.layout(where, stage)
+        # 경로마다 이어짐과 길이 비율을 확인한다.
+        for index, points in enumerate(stage["paths"]):
+            self.path(f"{where}.paths[{index}]", stage, points)
+            actual = path_length(points) / BASE_LENGTH
+            if abs(actual - ratio) > RATIO_TOLERANCE:
+                self.problem(f"{where}.paths[{index}]", f"길이 비율은 {ratio} 이어야 합니다: {actual:.3f}")
+        self.junction(where, stage["paths"])
+        self.pieces(where, stage)
+        # 웨이브마다 묶음을 확인한다.
+        total = sum(group.get("count", 0) for groups in stage["waves"] for group in groups if isinstance(group.get("count"), int))
+        if total != ENEMIES[where]:
+            self.problem(where, f"적은 모두 {ENEMIES[where]}마리여야 합니다: {total}마리")
+        # 스테이지의 웨이브를 번호를 붙여 하나씩 검사한다.
+        for index, groups in enumerate(stage["waves"]):
+            self.wave(f"{where}.waves[{index + 1}]", groups, paths)
+
+    def endless_stage(self):
+        """무한 모드 스테이지의 배치와 규칙을 검사하고, 200번째 웨이브까지 HP가 줄지 않고 상한 안에 있는지 계산한다. (2027-01-01 CM-KYIS-19)"""
+        try:
+            document = json.loads((self.root / "endless.json").read_text(encoding="utf-8"))
+            self.endless = document["stage"]
+        except (OSError, ValueError, KeyError) as error:
+            self.problem("endless.json", f"읽을 수 없습니다: {error}")
+            return
+        if document.get("format") != 1 or self.endless.get("id") != ENDLESS:
+            self.problem("endless.json", f"형식 번호는 1, 스테이지 이름은 {ENDLESS} 여야 합니다.")
+            return
+        self.stage(self.endless, ENDLESS_CONTRACT)
+        if self.endless.get("endless") != ENDLESS_RULE:
+            self.problem(ENDLESS, f"endless 는 {ENDLESS_RULE} 여야 합니다: {self.endless.get('endless')!r}")
+            return
+        previous, hardest = 0, max(self.data["rules"]["difficultyHp"])
+        # 웨이브마다 배율이 커지는지와, 가장 어려운 난이도의 가장 튼튼한 적이 상한을 넘지 않는지 본다.
+        for wave in range(1, ENDLESS_LOOK + 1):
+            scale = stage_hp(self.endless, self.data["rules"], wave)
+            strongest = max(self.data["units"][group["unit"]]["hp"] * self.data["tiers"][group["tier"]]["hp"] for group in wave_groups(self.endless, wave)) * scale * hardest
+            if scale <= previous:
+                self.problem(ENDLESS, f"{wave}번째 웨이브의 HP 배율이 앞보다 크지 않습니다.")
+            if strongest > ENDLESS_RULE["hpLimit"]:
+                self.problem(ENDLESS, f"{wave}번째 웨이브에서 HP 상한을 넘습니다: {strongest:.0f}")
+            previous = scale
 
     def layout(self, where, stage):
         """섬·신전·워크샾·간헐천이 지도 안에 있고 서로 겹치지 않는지 확인한다. 지면 위인지는 각 게임의 월드 시험이 본다. (2026-12-29 CM-KYIS-01)"""
@@ -309,7 +344,7 @@ class Checker:
 
     def texts(self):
         """여섯 언어 대본의 파일·키·섹션·명령 줄이 영어와 같은지 확인한다. (2026-12-29 CM-KYIS-03)"""
-        names = ["KeepIsland"] + list(CONTRACT)
+        names = ["KeepIsland"] + list(CONTRACT) + [ENDLESS]
         # 영어 원문의 구조를 기준으로 나머지 다섯 언어를 대조한다.
         for name in names:
             base = None
@@ -336,6 +371,10 @@ class Checker:
         """영어 원문에 꼭 있어야 하는 키와 섹션을 확인한다. (2026-12-29 CM-KYIS-03)"""
         if name == "KeepIsland":
             wanted = [f"{key} = " for key in TEXT_KEYS] + ["[Overview]"] + [f",MissionBegin,{stage},{{Done{stage}}}," for stage in CONTRACT]
+        elif name == ENDLESS:
+            wanted = ["title = ", "[A.]", "[Failed]", ",Tell,TryAgain"]
+            if "[Succeeded]" in text:
+                self.problem(where, "무한 모드에는 승리 창이 없어야 합니다.")
         else:
             wanted = ["title = ", "[A.]", "[Succeeded]", "[Failed]", "<$Config,Done{mission.fileName}=1>", *RESULT_TOKENS]
         # 빠진 항목을 하나씩 알린다.
@@ -384,6 +423,25 @@ def wave_hp(rules, wave):
     return 1 + (rules["hpPerWave"] * (wave - 1) + max(0, wave - late["after"]) * (late["percent"] - rules["hpPerWave"])) / 100
 
 
+def wave_groups(stage, wave):
+    """1부터 센 웨이브의 적 묶음이다. 무한 모드는 자료가 끝나면 repeatFrom 번째부터 되풀이한다. (2027-01-01 CM-KYIS-19)"""
+    waves = stage["waves"]
+    if wave <= len(waves):
+        return waves[wave - 1]
+    first = stage["endless"]["repeatFrom"] - 1
+    return waves[first + (wave - 1 - len(waves)) % (len(waves) - first)]
+
+
+def stage_hp(stage, rules, wave):
+    """1부터 센 웨이브의 적 HP 배율이다. 무한 모드는 자료를 넘은 뒤 웨이브마다 hpPercent %씩 복리로 늘린다. (2027-01-01 CM-KYIS-19)"""
+    length = len(stage["waves"])
+    scale = wave_hp(rules, min(wave, length) if "endless" in stage else wave)
+    # 자료를 넘은 웨이브 수만큼 곱한다.
+    for _ in range(max(0, wave - length) if "endless" in stage else 0):
+        scale *= (100 + stage["endless"]["hpPercent"]) / 100
+    return scale
+
+
 def tables(data):
     """웨이브별 적 수·HP 합계·처치 수입 표를 Markdown 문자열로 만든다. 보통 난이도 기준이다. (2026-12-29 CM-KYIS-02)"""
     units, tiers, percent = data["units"], data["tiers"], data["rules"]["killRewardPercent"]
@@ -426,7 +484,7 @@ def main():
     if options.table:
         print(tables(checker.data))
     else:
-        print("[keep-island] 스테이지 6개와 여섯 언어 문구가 계약과 맞습니다.")
+        print("[keep-island] 스테이지 6개, 무한 모드와 여섯 언어 문구가 계약과 맞습니다.")
     return 0
 
 

@@ -1,5 +1,5 @@
 // 21차 캠페인 "Twisted Tide" 의 화면 문구를 만드는 모듈이다. 문구 틀은 언어별 목록 대본(KeepIsland.<언어>)에서 읽어 자리표시 %1·%2 를 채운다. DOM 을 쓰지 않는다.
-// 사용: keepIslandStatusText(status, (key) => data.get(`KeepIsland.${key}`)) → 위쪽 표시 줄(두 줄), fillKeepIslandResult(본문, waves) → 플레이 시간·파괴한 적 수를 채운 승리 창 본문.
+// 사용: keepIslandStatusText(status, (key) => data.get(`KeepIsland.${key}`)) → 위쪽 표시 줄(두 줄), fillKeepIslandResult(본문, waves, 구역, 문구, 최고 기록) → 실적을 채운 승패 창 본문, addKeepIslandEndless(본문, 문구, 상태) → 무한 모드 행을 더한 스테이지 목록.
 // (2026-12-29 E3056: AGENTS.md 21차 캠페인 추가)
 import { Config } from '../assets/config.js';
 import { keepIslandClock } from './keep-island-waves.js';
@@ -8,11 +8,14 @@ import { KEEP_ISLAND_LIST } from './keep-island-setup.js';
 // Game 메뉴의 "다음 웨이브 바로 시작" 행이 보내는 Tell 대상이다.
 export const KEEP_ISLAND_NEXT_WAVE_TARGET = 'Patch1101.KeepIslandNextWave';
 
+// 무한 모드 스테이지의 이름이다. 진행 값 `Done<이름>` 에는 완료 표시 대신 최고 웨이브를 적는다. (2027-01-01 E3093)
+export const KEEP_ISLAND_ENDLESS = 'KeepIsland7';
+
 // 유닛 메뉴의 업그레이드 행이 보내는 Tell 대상의 앞부분이다. 뒤에 `(유닛 번호)` 가 붙는다. (2026-12-29 E3066)
 const UPGRADE_TARGET = 'Patch1101.KeepIslandUpgrade';
 
 // 목록 대본에서 읽는 문구의 키이다.
-const TEXT_KEYS = Object.freeze(['textWave', 'textCountdown', 'textEnemies', 'textNextWave']);
+const TEXT_KEYS = Object.freeze(['textWave', 'textCountdown', 'textEnemies', 'textNextWave', 'textPlayTime', 'textKills', 'textMoney', 'textReached', 'textBest', 'textWaveEndless', 'textEndless', 'textEndlessBest']);
 
 // 게임 데이터의 현재 언어 목록 대본에서 문구 틀을 읽어 { 키: 문구 } 로 돌려준다. 그 언어 파일이 없으면 게임 데이터의 규칙대로 영어를 읽는다.
 export function readKeepIslandTexts(data) {
@@ -27,6 +30,7 @@ function fill(template, ...values) { return template.replace(/%([1-9])/gu, (_all
 export function keepIslandStatusText(status, text) {
     if (status.phase !== 'countdown' && status.phase !== 'wave') return '';
     const second = status.phase === 'countdown' ? fill(text('textCountdown'), keepIslandClock(status.countdown)) : fill(text('textEnemies'), status.remaining);
+    if (!status.waves) return `${fill(text('textWaveEndless'), status.wave)}\n${second}`; // 무한 모드는 전체 수가 없다.
     return `${fill(text('textWave'), Math.min(status.wave, status.waves), status.waves)}\n${second}`;
 }
 
@@ -41,8 +45,22 @@ export function parseKeepIslandUpgradeTarget(name) {
     const match = /^Patch1101\.KeepIslandUpgrade\((\d{1,5})\)$/u.exec(String(name)); return match ? Number(match[1]) : null;
 }
 
-// 승리 창 본문의 %KEEP_TIME% 과 %KEEP_KILLS% 를 이번 판의 값으로 바꾼다. waves 가 없으면 본문을 그대로 돌려준다.
-export function fillKeepIslandResult(body, waves) {
+// 승패 창 본문에 이번 판의 실적을 넣는다. target 은 대본의 구역 이름, text(키) 는 목록 대본의 문구, best 는 무한 모드의 최고 웨이브(무한 모드가 아니면 0)이다.
+// 승리 창은 %KEEP_TIME%(플레이 시간)·%KEEP_KILLS%(파괴한 적 수)를 채우고 그 아래에 스톰파워를 더한다. 패배 창은 대본에 실적 줄이 없으므로 단추 앞에 시간·적·스톰파워·웨이브를 넣는다. 그 밖의 창은 그대로다.
+// 여섯 스테이지의 대본을 고치지 않고 문구를 목록 대본의 새 키로 둔 것은, 이 기능을 모르는 판본에 채워지지 않은 표시가 보이지 않게 하려는 것이다. (2027-01-01 E3093)
+export function fillKeepIslandResult(body, waves, target, text, best = 0) {
     if (!waves || typeof body !== 'string') return body;
-    return body.replaceAll('%KEEP_TIME%', keepIslandClock(waves.elapsed)).replaceAll('%KEEP_KILLS%', String(waves.kills));
+    const name = String(target).toLowerCase(), clock = keepIslandClock(waves.elapsed), money = fill(text('textMoney'), waves.money ?? 0);
+    if (name === 'succeeded') return body.replaceAll('%KEEP_TIME%', clock).replaceAll('%KEEP_KILLS%', `${waves.kills}<br>\n${money}`);
+    if (name !== 'failed') return body;
+    const lines = [fill(text('textPlayTime'), clock), fill(text('textKills'), waves.kills), money, fill(text('textReached'), waves.wave + 1)], button = body.indexOf('$Button=');
+    if (best > 0) lines.push(fill(text('textBest'), best));
+    return button < 0 ? body : `${body.slice(0, button)}<p>\n${lines.join('<br>\n')}\n${body.slice(button)}`;
+}
+
+// 스테이지 목록 본문의 마지막 스테이지 아래에 무한 모드 행을 넣는다. open 은 고를 수 있는지, best 는 지금까지의 최고 웨이브(없으면 0)이다. 승리가 없으므로 완료 표시 대신 최고 웨이브를 이름 옆에 보인다. (2027-01-01 E3093)
+export function addKeepIslandEndless(body, text, { open, best }) {
+    const last = body.lastIndexOf('$Checked='); if (last < 0 || body.includes(`,MissionBegin,${KEEP_ISLAND_ENDLESS},`)) return body;
+    const end = body.indexOf('\n', last), at = end < 0 ? body.length : end + 1, label = best > 0 ? fill(text('textEndlessBest'), best) : text('textEndless');
+    return `${body.slice(0, at)}${end < 0 ? '\n' : ''}$Checked=${label},MissionBegin,${KEEP_ISLAND_ENDLESS},0,${open ? 1 : 0}\n${body.slice(at)}`;
 }

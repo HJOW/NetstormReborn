@@ -19,7 +19,7 @@ import { XlatTable } from '../www/assets/xlat.js';
 const manifest = JSON.parse(fs.readFileSync(path.join(DATA_ROOT, 'manifest.json'), 'utf8'));
 const menuFiles = readDataMap(manifest.files.filter((entry) => entry.bundle === 'menu').map((entry) => entry.path));
 // 21차 캠페인의 언어별 대본 일곱 개는 공용 번역 묶음과 다른 폴더에서 오므로 따로 센다. (2026-12-29 E3055)
-const isKeepIsland = (entry) => /^d\/KeepIsland[1-6]?\./u.test(entry.path ?? entry);
+const isKeepIsland = (entry) => /^d\/KeepIsland[1-7]?\./u.test(entry.path ?? entry);
 // 메뉴 묶음 파일로 만든 영어 GameData 이다.
 const english = GameData.build({ files: menuFiles, language: 'english', product: false });
 
@@ -47,7 +47,7 @@ for (const language of EUROPEAN_LANGUAGES) {
     const localized = GameData.build({ files: new Map([...menuFiles, ...support.languageFiles]), language, product: false });
 
     test(`${language}:43본문과 번역표는 공통 원천과 바이트가 같고 UTF-8이다`, () => {
-        assert.equal(entries.filter((entry) => !isKeepIsland(entry)).length, 44); assert.equal(entries.filter(isKeepIsland).length, 7);
+        assert.equal(entries.filter((entry) => !isKeepIsland(entry)).length, 44); assert.equal(entries.filter(isKeepIsland).length, 8);
         // 언어 항목마다 배포 자료가 저장소 원천과 바이트가 같고 올바른 UTF-8인지 확인한다.
         for (const entry of entries) {
             assert.deepEqual(Buffer.from(files.get(entry.path)), fs.readFileSync(path.join(REPO_ROOT, entry.source)), entry.path);

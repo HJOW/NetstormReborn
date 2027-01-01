@@ -9,6 +9,8 @@ import { NO_GROUP } from '../assets/type-flags.js';
 
 // 스테이지 자료의 게임 데이터 경로이다(prepare-assets.js 가 assets/keep-your-island/stages.json 을 그대로 복사한다).
 export const KEEP_ISLAND_DATA_PATH = '\\D\\keepIslandStages.json';
+// 무한 모드 스테이지 자료의 게임 데이터 경로이다(assets/keep-your-island/endless.json 그대로). 여섯 스테이지와 파일을 나눠, 무한 모드를 모르는 판본은 그대로 동작한다. (2027-01-01 E3093)
+export const KEEP_ISLAND_ENDLESS_PATH = '\\D\\keepIslandEndless.json';
 // 캠페인 목록 대본의 이름(확장자는 언어)과 이 모듈이 받아들이는 자료 형식 번호이다.
 export const KEEP_ISLAND_LIST = 'KeepIsland';
 const DATA_FORMAT = 1;
@@ -23,11 +25,16 @@ function freezeDeep(value) {
     return value;
 }
 
-// 스테이지 자료 바이트(UTF-8 JSON)를 읽어 얼린 객체로 돌려준다. 형식 번호가 다르거나 스테이지가 없으면 오류이다.
-export function parseKeepIslandStages(bytes) {
+// 스테이지 자료 바이트(UTF-8 JSON)를 읽어 얼린 객체로 돌려준다. endless 는 무한 모드 자료의 바이트이며 주면 그 스테이지를 목록 끝에 더한다. 형식 번호가 다르거나 스테이지가 없으면 오류이다.
+export function parseKeepIslandStages(bytes, endless = null) {
     if (!bytes?.length) throw new Error('Twisted Tide 스테이지 자료가 없습니다');
     const data = JSON.parse(new TextDecoder().decode(bytes));
     if (data.format !== DATA_FORMAT || !Array.isArray(data.stages) || !data.stages.length) throw new Error('Twisted Tide 스테이지 자료 형식 오류');
+    if (endless?.length) {
+        const extra = JSON.parse(new TextDecoder().decode(endless)), rule = extra.stage?.endless, count = extra.stage?.waves?.length;
+        if (extra.format !== DATA_FORMAT || !(rule?.repeatFrom >= 1 && rule.repeatFrom <= count) || !(rule.hpPercent > 0) || !(rule.hpLimit > 0)) throw new Error('Twisted Tide 무한 모드 자료 형식 오류');
+        data.stages.push(extra.stage);
+    }
     return freezeDeep(data);
 }
 
@@ -36,8 +43,8 @@ export function keepIslandDifficultyIndex(value) {
     return [AiDifficulty.VeryEasy, AiDifficulty.Easy, AiDifficulty.Normal, AiDifficulty.Hard, AiDifficulty.VeryHard].indexOf(aiDifficultyFromValue(value));
 }
 
-// 이 이름이 이 캠페인의 스테이지(KeepIsland1~6)인지 판정한다(대소문자 무시).
-export function isKeepIslandMissionName(name) { return /^keepisland[1-6]$/u.test(lower(name)); }
+// 이 이름이 이 캠페인의 스테이지(KeepIsland1~6과 무한 모드 KeepIsland7)인지 판정한다(대소문자 무시).
+export function isKeepIslandMissionName(name) { return /^keepisland[1-7]$/u.test(lower(name)); }
 // 이름으로 스테이지를 찾는다. 없으면 null 이다.
 export function findKeepIslandStage(data, name) { return data.stages.find((stage) => lower(stage.id) === lower(name)) ?? null; }
 

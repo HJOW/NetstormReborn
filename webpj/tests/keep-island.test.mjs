@@ -3,9 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { openKeepIsland, stages, baseFort, readRepo } from './keep-island-support.mjs';
 import { game } from './campaign-visual-session-support.mjs';
-import { KeepIslandWaves, keepIslandClock, keepIslandSpawnList, keepIslandWaveHp } from '../www/core/keep-island-waves.js';
+import { KeepIslandWaves, keepIslandClock, keepIslandSpawnList, keepIslandStageHp, keepIslandWaveGroups, keepIslandWaveHp } from '../www/core/keep-island-waves.js';
 import { buildKeepIslandHeader, createKeepIslandFileSource, isKeepIslandMissionName, joinKeepIslandScript, keepIslandDifficultyIndex, keepIslandTechnology, makeKeepIslandWorldFort } from '../www/core/keep-island-setup.js';
-import { fillKeepIslandResult, keepIslandStatusText } from '../www/core/keep-island-text.js';
+import { addKeepIslandEndless, fillKeepIslandResult, keepIslandStatusText } from '../www/core/keep-island-text.js';
 import { keepIslandAirOffset, keepIslandCells, keepIslandRoute } from '../www/core/keep-island-world.js';
 import { connectionMask } from '../www/assets/terrain-mask.js';
 import { createFortTypes } from '../www/assets/type-flags.js';
@@ -47,7 +47,7 @@ test('웨이브: 자료보다 1.5배 천천히, 같은 길은 0.6초 이상 띄�
 });
 
 test('시작 자료: 이름 판정·난이도 자리·머리말·BOM 뒤 결합·섬 하나짜리 월드', () => {
-    assert.equal(isKeepIslandMissionName('keepisland6'), true); assert.equal(isKeepIslandMissionName('KeepIsland7'), false);
+    assert.equal(isKeepIslandMissionName('keepisland6'), true); assert.equal(isKeepIslandMissionName('KeepIsland7'), true); assert.equal(isKeepIslandMissionName('KeepIsland8'), false);
     assert.deepEqual([4, 1, 2, 3, 5].map(keepIslandDifficultyIndex), [0, 1, 2, 3, 4]);
     const header = buildKeepIslandHeader(stages.rules, 'windBattery;bulf', 2); assert.match(header, /myTech="windBattery;bulf"/u);
     assert.deepEqual([0, 1, 2, 3, 4].map((place) => Number(/myStartMoney=(\d+)/u.exec(buildKeepIslandHeader(stages.rules, 'bulf', place))[1])), [3000, 2500, 2000, 1500, 1000], '아주 쉬움부터 아주 어려움까지의 시작 자금'); assert.throws(() => buildKeepIslandHeader(stages.rules, 'bulf'), RangeError); assert.match(header, /techAllowed="deny;.*rainFence.*rainWalker/u);
@@ -68,7 +68,37 @@ test('표시 문구: 카운트다운·남은 적·승리 창 값', () => {
     assert.equal(keepIslandStatusText({ phase: 'countdown', wave: 1, waves: 10, countdown: 180, remaining: 0 }, text), '웨이브 1/10\n다음 웨이브까지 3:00');
     assert.equal(keepIslandStatusText({ phase: 'wave', wave: 2, waves: 10, countdown: 0, remaining: 7 }, text), '웨이브 2/10\n남은 적: 7');
     assert.equal(keepIslandStatusText({ phase: 'won', wave: 2, waves: 10 }, text), '');
-    assert.equal(fillKeepIslandResult('%KEEP_TIME% %KEEP_KILLS%', { elapsed: 754.9, kills: 31 }), `${keepIslandClock(754.9)} 31`);
+});
+
+test('실적: 승리 창은 스톰파워를, 패배 창은 시간·적·스톰파워·웨이브를 더하고 다른 창은 그대로다', () => {
+    const words = { textPlayTime: '시간 %1', textKills: '적 %1', textMoney: '돈 %1', textReached: '웨이브 %1', textBest: '최고 %1', textEndless: '7 끝', textEndlessBest: '7 끝 (%1)' }, text = (key) => words[key], waves = { elapsed: 754.9, kills: 31, money: 1234, wave: 4 }, time = keepIslandClock(754.9);
+    assert.equal(fillKeepIslandResult('a: %KEEP_TIME%<br>\nb: %KEEP_KILLS%\n$Button=x', waves, 'Succeeded', text), `a: ${time}<br>\nb: 31<br>\n돈 1234\n$Button=x`);
+    assert.equal(fillKeepIslandResult('졌다\n$Button=계속,Tell,TryAgain\n', waves, 'failed', text), `졌다\n<p>\n시간 ${time}<br>\n적 31<br>\n돈 1234<br>\n웨이브 5\n$Button=계속,Tell,TryAgain\n`);
+    assert.match(fillKeepIslandResult('$Button=x', waves, 'Failed', text, 12), /웨이브 5<br>\n최고 12\n\$Button/u); assert.equal(fillKeepIslandResult('$Button=x', waves, 'TryAgain', text), '$Button=x'); assert.equal(fillKeepIslandResult('$Button=x', null, 'Failed', text), '$Button=x');
+    const list = '$Checked=6 여섯,MissionBegin,KeepIsland6,0,1\n\n$Button=뒤로,Tell,UCampaign'; // 무한 모드 행은 마지막 스테이지 바로 아래에 한 번만 들어간다.
+    const added = addKeepIslandEndless(list, text, { open: false, best: 0 }); assert.equal(added, '$Checked=6 여섯,MissionBegin,KeepIsland6,0,1\n$Checked=7 끝,MissionBegin,KeepIsland7,0,0\n\n$Button=뒤로,Tell,UCampaign'); assert.equal(addKeepIslandEndless(added, text, { open: true, best: 9 }), added);
+    assert.match(addKeepIslandEndless(list, text, { open: true, best: 9 }), /\$Checked=7 끝 \(9\),MissionBegin,KeepIsland7,0,1\n/u); assert.equal(addKeepIslandEndless('빈 창', text, { open: true, best: 9 }), '빈 창');
+});
+
+test('무한 모드: 자료 뒤에는 31~40번째를 되풀이하고 HP 는 웨이브마다 5% 복리로 늘며 이기지 않는다', () => {
+    const stage = stages.stages.at(-1); assert.equal(stage.id, 'KeepIsland7'); assert.equal(stages.stages.length, 7);
+    assert.equal(keepIslandWaveGroups(stage, 39), stage.waves[39]); assert.equal(keepIslandWaveGroups(stage, 40), stage.waves[30]); assert.equal(keepIslandWaveGroups(stage, 49), stage.waves[39]); assert.equal(keepIslandWaveGroups(stage, 50), stage.waves[30]); assert.equal(keepIslandWaveGroups(stages.stages[0], 10), undefined);
+    assert.equal(keepIslandStageHp(stage, 39, stages.rules), 4.04); assert.ok(Math.abs(keepIslandStageHp(stage, 40, stages.rules) - 4.04 * 1.05) < 1e-12); assert.equal(keepIslandStageHp(stages.stages[2], 39, stages.rules), 4.04); assert.ok(Math.abs(keepIslandStageHp(stage, 99, stages.rules) - 75.46) < 0.01);
+    const waves = new KeepIslandWaves(stage, stages.rules, { spawn: () => {} }); assert.equal(waves.waveCount, 0);
+    for (let wave = 0; wave < 60; wave += 1) { assert.equal(waves.wave, wave); assert.equal(waves.startNow(), true); waves.advance(600); const count = waves.alive; assert.equal(count, keepIslandWaveGroups(stage, wave).reduce((sum, group) => sum + group.count, 0)); for (let index = 0; index < count; index += 1) waves.enemyKilled(); waves.advance(0); assert.equal(waves.phase, 'countdown'); } // 웨이브마다 모두 없앤다.
+    waves.templeLost(); waves.settleMoney(99.9); waves.settleMoney(5); assert.deepEqual([waves.phase, waves.money, waves.wave], ['lost', 99, 60]);
+    const text = (key) => ({ textWaveEndless: '웨이브 %1', textCountdown: '다음 %1' })[key]; assert.equal(keepIslandStatusText({ phase: 'countdown', wave: 61, waves: 0, countdown: 30 }, text), '웨이브 61\n다음 0:30');
+});
+
+test('무한 모드: 실제 월드에서 200번째를 넘어도 이어지고, 시작한 웨이브를 기록하며, HP 상한을 지킨다', () => {
+    const groups = [[{ unit: 'bulf', tier: 0, count: 1, gap: 1, delay: 0, path: 0 }], [{ unit: 'sunWalker', tier: 0, count: 1, gap: 1, delay: 0, path: 1 }]], run = openKeepIsland('KeepIsland7', { stage: { waves: groups, endless: { repeatFrom: 1, hpPercent: 100, hpLimit: 1000000 } } }); // 두 웨이브를 되풀이하고 HP 는 두 배씩 는다.
+    try {
+        const live = () => { let count = 0; for (let sid = 2; sid < run.pool.capacity; sid += 1) if (!(run.at(sid).state & 1)) count += 1; return count; }; run.step(1); const before = live();
+        for (let wave = 1; wave <= 205; wave += 1) { // 웨이브마다 나온 적을 지운다.
+            assert.equal(run.island.startNow(), true); run.step(0.2); const [sid] = run.island.enemies, base = wave % 2 ? 800 : 50; assert.equal(run.at(sid).hp, Math.min(1000000, Math.round(base * (wave === 1 ? 1 : 1.06 * 2 ** Math.max(0, wave - 2))))); run.owner.world.destroy(sid, 0); run.step(0.4); assert.equal(run.island.waves.phase, 'countdown');
+        }
+        assert.deepEqual([...new Set(run.records)], Array.from({ length: 205 }, (_, index) => index + 1)); assert.equal(run.statuses.at(-1).waves, 0); assert.deepEqual(run.sections, []); run.step(3); assert.ok(Math.abs(live() - before) < 20, `객체 수 ${before} → ${live()}`); assert.deepEqual(run.diagnostics, []);
+    } finally { run.close(); }
 });
 
 // 여섯 스테이지의 시작 배치가 모두 실제 월드에서 성립하는지 하나씩 확인한다.
@@ -232,7 +262,37 @@ test('보호: 강화 다리는 피해와 삭제를, 가려진 구역의 적은 �
 
 test('패배: 신전이 파괴되면 Failed 를 한 번만 연다', () => {
     const run = openKeepIsland('KeepIsland1');
-    try { run.step(1); run.owner.developerDamage(run.island.temple, 100000, 0, 0); run.step(5); assert.equal(run.island.waves.phase, 'lost'); assert.deepEqual(run.sections, ['Failed']); } finally { run.close(); }
+    try { run.step(1); run.owner.developerDamage(run.island.temple, 100000, 0, 0); run.step(6); assert.equal(run.island.waves.phase, 'lost'); assert.deepEqual(run.sections, ['Failed']); run.step(3); assert.deepEqual(run.sections, ['Failed']); } finally { run.close(); }
+});
+
+// 21차 캠페인의 패배 연출이다. (2027-01-01 E3093)
+test('패배 연출: 신전 뒤에 플레이어의 모든 유닛이 가까운 순서로 부서지고 폭발이 끝난 뒤에 창이 열린다', () => {
+    const run = openKeepIsland('KeepIsland1'), o = run.owner, wrecked = []; run.step(0.4); const [x, y] = run.stage.temple;
+    try {
+        const put = (name, left, top) => { const sid = o.world.create(type(name), 0); o.ownership.setOwner(sid, 1); o.world.pop(sid, left, top, 0); return sid; }, mine = [put('sunArcher', x - 12, y + 6), put('thunderCannon', x - 2, y + 9), put('windBattery', x + 4, y + 6), put('sunBalloon', x + 2, y - 20)];
+        const standing = () => { let units = 0, bridges = 0; for (let sid = 2; sid < run.pool.capacity; sid += 1) { const item = run.at(sid); if (item.state & 3 || item.owner !== 1) continue; if (item.type === type('bridge')) bridges += 1; else if (item.type !== 70 && o.core.types[item.type]?.maxHitPoints > 0) units += 1; } return { units, bridges }; };
+        o.hp.addSp(1, 1234.75); run.step(0.4); const before = standing(), destroy = o.world.destroy; assert.ok(before.units >= mine.length + 5); o.world.destroy = function (sid, ...rest) { if (run.at(sid).owner === 1 && !(run.at(sid).state & 3)) wrecked.push(sid); return destroy.call(this, sid, ...rest); };
+        const money = Math.floor(run.session.sp(1)); o.developerDamage(run.island.temple, 100000, 0, 0); run.step(0.2); assert.equal(run.island.waves.phase, 'lost'); assert.deepEqual(run.sections, []); assert.equal(run.island.hidesPlacement({ x, y, type: type('sunArcher') }), true); assert.equal(run.island.upgrades.state(mine[0]), null); // 지는 순간부터 짓거나 올리지 못한다.
+        let gone = 0, shown = 0; const start = run.now(); let frame = 0; run.step(8, (now) => { frame += 1; if (!gone && frame % 5 === 0 && !standing().units) gone = now - start; if (!shown && run.sections.length) { shown = now - start; return true; } return false; });
+        assert.ok(gone > 0.5 && gone < 4, `모두 부서짐 ${gone}`); assert.ok(shown - gone > 1 && shown < 8, `창 ${shown}`); assert.deepEqual(run.sections, ['Failed']); assert.equal(standing().bridges, before.bridges); // 다리는 남는다.
+        assert.equal(run.island.waves.money, money); assert.equal(run.island.waves.kills, 0); assert.deepEqual(run.diagnostics, []); for (const sid of mine) assert.ok(wrecked.includes(sid));
+    } finally { run.close(); }
+});
+
+test('패배 연출: 유닛이 많아도 다섯 초 안에 끝난다', () => {
+    const run = openKeepIsland('KeepIsland1'), o = run.owner; run.step(0.4); const [x, y] = run.stage.temple;
+    try {
+        for (let index = 0; index < 40; index += 1) { const sid = o.world.create(type('sunArcher'), 0); o.ownership.setOwner(sid, 1); o.world.pop(sid, x - 40 + (index % 10) * 4, y - 30 + Math.trunc(index / 10) * 4, 0); } // 섬 밖이어도 부수는 순서와 시간은 같다.
+        run.step(0.4); o.developerDamage(run.island.temple, 100000, 0, 0); const start = run.now(); run.step(8, () => run.sections.length > 0); const taken = run.now() - start; assert.ok(taken > 4 && taken < 5.5, `창까지 ${taken}초`); assert.deepEqual(run.sections, ['Failed']); assert.deepEqual(run.diagnostics, []);
+    } finally { run.close(); }
+});
+
+test('패배 연출: 그 뒤에 부서진 적은 세지 않고 수입도 주지 않으며, 도중에 떠나도 오류가 없다', () => {
+    const run = openKeepIsland('KeepIsland1', { stage: single('bulf', 2) });
+    try {
+        run.island.startNow(); run.step(40, () => run.island.enemies.length > 1 && run.at(run.island.enemies[0]).y > run.stage.hiddenRows + 2); run.owner.developerDamage(run.island.temple, 100000, 0, 0); run.step(0.2); const sp = run.session.sp(1);
+        run.owner.developerDamage(run.island.enemies[0], 1000000, 1, 0); run.step(0.4); assert.equal(run.island.waves.kills, 0); assert.equal(run.session.sp(1), sp); assert.deepEqual(run.sections, []);
+    } finally { run.close(); }
 });
 
 test('반납: 관문과 카메라 제한을 풀고 다른 미션에는 처리가 없다', () => {
@@ -241,7 +301,7 @@ test('반납: 관문과 카메라 제한을 풀고 다른 미션에는 처리가
 });
 
 // 자료의 모든 웨이브를 실제 세션에서 끝까지 돌린다. 카운트다운만 건너뛰고, 적은 보이는 곳에 나온 뒤 실제 피해로 파괴한다.
-for (const stage of stages.stages) test(`끝까지: ${stage.id} 의 모든 웨이브 뒤 승리하고 객체가 남지 않는다`, () => {
+for (const stage of stages.stages.filter((entry) => !entry.endless)) test(`끝까지: ${stage.id} 의 모든 웨이브 뒤 승리하고 객체가 남지 않는다`, () => {
     const run = openKeepIsland(stage.id);
     try {
         // 사용 중인 객체 슬롯 수를 세는 함수이다.

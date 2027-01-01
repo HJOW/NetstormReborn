@@ -1,0 +1,23 @@
+﻿title = "Marea sin fin"
+
+[A.]
+<h2>Marea sin fin</h2>
+<p>
+Los puentes ya no terminan. Dos caminos brotan de la tormenta,
+y por cada criatura que cae, otra más fuerte pisa la piedra.
+<p>
+Aquí no hay última oleada. Resiste en el templo todo lo que puedas,
+y que las nubes recuerden hasta dónde llegaste.
+
+$Button=Comenzar misión,DoNothing,0
+
+
+[Failed]
+<h2>¡Derrota!</h2>
+<p>
+El templo ha caído al fin y la marea cubre la isla.
+Nadie la detiene para siempre, pero pocos han resistido tanto.
+$Button=Continuar,Tell,TryAgain
+
+
+[END]

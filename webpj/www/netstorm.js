@@ -192,8 +192,8 @@ import { ModWorker, validateModPackageIsolated } from './modding/mod-worker.js';
 import { MOD_LIMITS } from './modding/mod-api.js';
 import { ModPanel, MOD_PANEL_TARGET, modPanelTexts } from './ui/mod-panel.js';
 import { PRODUCT_RESET_ALL_CONFIRMED_TARGET, PRODUCT_RESET_ALL_TARGET } from './assets/product.js';
-import { KEEP_ISLAND_DATA_PATH, createKeepIslandFileSource, findKeepIslandStage, isKeepIslandMissionName, keepIslandDifficultyIndex, keepIslandTechnology, makeKeepIslandWorldFort, parseKeepIslandStages } from './core/keep-island-setup.js';
-import { KEEP_ISLAND_NEXT_WAVE_TARGET, fillKeepIslandResult, keepIslandStatusText, keepIslandUpgradeItem, parseKeepIslandUpgradeTarget, readKeepIslandTexts } from './core/keep-island-text.js';
+import { KEEP_ISLAND_DATA_PATH, KEEP_ISLAND_ENDLESS_PATH, KEEP_ISLAND_LIST, createKeepIslandFileSource, findKeepIslandStage, isKeepIslandMissionName, keepIslandDifficultyIndex, keepIslandTechnology, makeKeepIslandWorldFort, parseKeepIslandStages } from './core/keep-island-setup.js';
+import { KEEP_ISLAND_ENDLESS, KEEP_ISLAND_NEXT_WAVE_TARGET, addKeepIslandEndless, fillKeepIslandResult, keepIslandStatusText, keepIslandUpgradeItem, parseKeepIslandUpgradeTarget, readKeepIslandTexts } from './core/keep-island-text.js';
 import { createCanvasGlyphRasterizer } from './platform/glyph-rasterizer.js';
 import { MainMenuScreen, drawMainMenuBackground } from './ui/main-menu.js';
 import { AccessibleMenu } from './ui/accessible-menu.js';
@@ -3438,9 +3438,10 @@ export class Netstorm {
     _presentTellBody(target, presented) {
         // 실제 호스트의 편집 목록 본문을 기존 Tell 파서에 전달한다.
         presented = this.platform.extensions.invoke('presentation.editor', (body) => body, presented, String(target), this._gameData?.language);
-        // 21차 캠페인의 승리 창에 이번 판의 플레이 시간과 파괴한 적 수를 넣는다. (2026-12-29 E3056)
-        if (this._keepIslandPlan) presented = fillKeepIslandResult(presented, this._campaignWorld?.session()?.keepIsland()?.waves ?? null);
-        const skirmish = this._skirmishScreenBody(target), name = String(target).toLowerCase(); // 실제 전체 대상 이름과 스커미시 전용 본문이다.
+        const skirmish = this._skirmishScreenBody(target), name = String(target).toLowerCase(), best = this._gameData?.getInt(`Done${KEEP_ISLAND_ENDLESS}`) ?? 0; // 실제 전체 대상 이름, 스커미시 전용 본문, 21차 무한 모드의 최고 웨이브다.
+        // 21차 캠페인의 승패 창에 이번 판의 실적을 넣고, 스테이지 목록에 무한 모드 행을 더한다. (2026-12-29 E3056, 2027-01-01 E3093: 패배 창과 무한 모드)
+        if (this._keepIslandPlan) presented = fillKeepIslandResult(presented, this._campaignWorld?.session()?.keepIsland()?.waves ?? null, name, (key) => this._keepIslandText(key), this._keepIslandPlan.stage.endless ? best : 0);
+        if (name === `${KEEP_ISLAND_LIST}.overview`.toLowerCase() && typeof presented === 'string') presented = addKeepIslandEndless(presented, (key) => this._keepIslandText(key), { open: this._gameData.getInt('DoneKeepIsland1') !== 0, best });
         if (skirmish !== null && skirmish !== undefined) return skirmish;
         if (name === PRODUCT_RESET_ALL_TARGET.toLowerCase()) return this.platform.extensions.invoke('presentation.resetAll', (body) => body, presented, this._gameData?.language);
         if (['quitabandon', 'quiteditmode'].includes(name)) return this.platform.extensions.invoke('presentation.quitConfirmation', (body) => body, presented, name, this._gameData?.language);
@@ -4108,13 +4109,14 @@ export class Netstorm {
     async _beginKeepIsland(name, loading = null) {
         const generation = this._loadGeneration, bundle = await this._assetLoader.loadBundle(SKIRMISH_BUNDLE);
         if (generation !== this._loadGeneration || !this._clientGuide || this._state !== AppState.MAIN_MENU || (loading && this._missionLoadingWindow !== loading)) return false;
-        const files = this._gameData.files, data = parseKeepIslandStages(files.read(KEEP_ISLAND_DATA_PATH)), stage = findKeepIslandStage(data, name), difficulty = () => this._keepIslandPlan.difficulty; // 계획의 난이도 하나를 시작 자금과 적 HP 가 함께 쓴다.
+        const files = this._gameData.files, data = parseKeepIslandStages(files.read(KEEP_ISLAND_DATA_PATH), files.read(KEEP_ISLAND_ENDLESS_PATH)), stage = findKeepIslandStage(data, name), difficulty = () => this._keepIslandPlan.difficulty; // 계획의 난이도 하나를 시작 자금과 적 HP 가 함께 쓴다.
         const source = createKeepIslandFileSource({ data, stage, difficulty, technology: keepIslandTechnology(createFortTypes(this._gameAssets.typeTable).records, data.rules), emptyWorld: makeKeepIslandWorldFort(bundle.get('d/FWOS9.fort'), stage),
             pathSpec: (key, value) => this._gameData.pathSpec(key, value), read: (path) => files.read(path) });
         if (this._campaignWorld || this._clientGuide.current()) this._leaveCampaignMission();
         if (loading && this._missionLoadingWindow === loading && !this._mainMenu?.dialog) this._mainMenu.setDialog(loading);
         this._markSkirmishRun(stage.id);
-        this._keepIslandPlan = { data, stage, difficulty: keepIslandDifficultyIndex(this._settings?.get('difficulty')), status: (status) => { this._keepIslandStatus = status; this._displayDirty = true; } };
+        this._keepIslandPlan = { data, stage, difficulty: keepIslandDifficultyIndex(this._settings?.get('difficulty')), status: (status) => { this._keepIslandStatus = status; this._displayDirty = true; },
+            record: (wave) => { const key = `Done${KEEP_ISLAND_ENDLESS}`; if (wave > this._gameData.getInt(key)) this._gameData.set(key, wave); } }; // 무한 모드의 최고 웨이브는 웨이브가 시작될 때마다 저장해 도중에 나가도 남는다. (2027-01-01 E3093)
         this._lastCampaignMission = { name: stage.id, demo: 0, mode: 0, source }; this._clientGuide.begin(stage.id, 0, 0, source); return true;
     }
 

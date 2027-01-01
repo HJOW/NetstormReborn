@@ -1,0 +1,23 @@
+title = "Endless Tide"
+
+[A.]
+<h2>Endless Tide</h2>
+<p>
+The bridges no longer end. Two roads pour out of the storm,
+and for every creature that falls, a stronger one steps onto the stone.
+<p>
+There is no last wave here. Hold the temple as long as you can,
+and let the clouds remember how far you came.
+
+$Button=Start Mission,DoNothing,0
+
+
+[Failed]
+<h2>Defeat!</h2>
+<p>
+The temple has fallen at last, and the tide rolls over the island.
+No one holds it back forever, but few have stood this long.
+$Button=Continue,Tell,TryAgain
+
+
+[END]

@@ -13,8 +13,10 @@ python tools/keep_island_check.py
 | 파일 | 내용 |
 | --- | --- |
 | `stages.json` | 공통 규칙, 적 유닛, 강화 단계, 여섯 스테이지 |
+| `endless.json` | 무한 모드 스테이지 하나(`KeepIsland7`). `stages.json`의 규칙·유닛·단계를 함께 쓴다 |
 | `<언어>/KeepIsland.<언어>` | 캠페인 이름, 화면 문구, 스테이지 선택 창 |
 | `<언어>/KeepIsland1~6.<언어>` | 스테이지 이름, 시작·승리·패배 창 |
+| `<언어>/KeepIsland7.<언어>` | 무한 모드의 이름, 시작·패배 창. 승리 창은 없다 |
 
 언어 파일은 기존 미션 대본과 같은 형식이다. 영어는 BOM 없는 UTF-8, 나머지는 UTF-8 BOM이다. 시작 자금이나 금지 유닛 같은 `[Header]` 값은 대본에 쓰지 않는다. 게임이 `stages.json`을 읽어 대본 앞에 붙인다.
 
@@ -36,3 +38,13 @@ python tools/keep_island_check.py
   - `paths`: 갈래마다 꼭짓점 목록. 첫 점은 적이 나오는 곳, 마지막 점은 신전 바로 앞이다. 이웃한 두 점은 가로나 세로로만 이어진다. 섬 지면이 아닌 칸에는 최상위 다리가 놓인다. `tools/keep_island_paths.py --write`가 다리 조각을 이은 모양으로 만든다.
   - `stubs`: 길 옆에 남는 다리 조각의 팔(칸 목록). 모양일 뿐 적은 지나지 않는다.
   - `waves`: 웨이브마다 적 묶음 목록. 묶음은 `delay`초 뒤에 시작해 `gap`초 간격으로 `count`마리를 `path`번 갈래에서 내보낸다. 공중 적은 그 갈래 시작점의 가로 위치에서 좌우 `airSpread`칸 안에 흩어져 나온다.
+
+## `endless.json`
+
+`stage`는 위 `stages`의 한 칸과 같은 모양이고 `endless`가 더 있다. (2027-01-01 CM-KYIS-19)
+
+- `repeatFrom`: `waves`가 끝난 뒤 되풀이할 첫 웨이브 번호(1부터). 마지막 웨이브까지 되풀이한다.
+- `hpPercent`: `waves`를 넘어선 뒤 웨이브마다 복리로 늘리는 적 HP(%).
+- `hpLimit`: 적 하나의 HP 상한.
+
+목록 대본의 실적과 무한 모드 문구는 `textPlayTime`, `textKills`, `textMoney`, `textReached`, `textBest`, `textWaveEndless`, `textEndless`, `textEndlessBest`다. 무한 모드 행은 대본의 `$Checked` 줄에 쓰지 않고 게임이 마지막 스테이지 아래에 넣는다.

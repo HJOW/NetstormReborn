@@ -3,6 +3,14 @@ textWave = "Wave %1 of %2"
 textCountdown = "Next wave in %1"
 textEnemies = "Enemies left: %1"
 textNextWave = "Start Next Wave Now"
+textPlayTime = "Play time: %1"
+textKills = "Enemies destroyed: %1"
+textMoney = "Storm Power left: %1"
+textReached = "Wave reached: %1"
+textBest = "Best wave: %1"
+textWaveEndless = "Wave %1"
+textEndless = "7 Endless Tide"
+textEndlessBest = "7 Endless Tide (best wave %1)"
 
 [Overview]
 <background="nsstart">

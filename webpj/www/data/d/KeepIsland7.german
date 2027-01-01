@@ -1,0 +1,23 @@
+﻿title = "Endlose Flut"
+
+[A.]
+<h2>Endlose Flut</h2>
+<p>
+Die Brücken enden nicht mehr. Zwei Straßen strömen aus dem Sturm,
+und für jede Kreatur, die fällt, betritt eine stärkere den Stein.
+<p>
+Hier gibt es keine letzte Welle. Halte den Tempel, solange du kannst,
+und lass die Wolken wissen, wie weit du gekommen bist.
+
+$Button=Mission starten,DoNothing,0
+
+
+[Failed]
+<h2>Niederlage!</h2>
+<p>
+Der Tempel ist schließlich gefallen, und die Flut rollt über die Insel.
+Niemand hält sie ewig auf, doch nur wenige standen so lange.
+$Button=Weiter,Tell,TryAgain
+
+
+[END]
