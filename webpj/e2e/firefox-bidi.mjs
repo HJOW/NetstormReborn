@@ -35,7 +35,8 @@ export async function launch(output, firefox = FIREFOX) {
     if (message.id) { const { resolve, reject } = waiting.get(message.id); waiting.delete(message.id); if (message.type === 'error') reject(new Error(`${message.error}: ${message.message}`)); else resolve(message.result); }
   };
   const call = (method, params = {}) => new Promise((resolve, reject) => { serial += 1; waiting.set(serial, { resolve, reject }); socket.send(JSON.stringify({ id: serial, method, params })); });
-  const session = await call('session.new', { capabilities: {} }); await call('session.subscribe', { events: ['log.entryAdded'] });
+  // 탭을 떠날지 묻는 창은 시험이 직접 답한다. 기본값은 곧바로 승인한다.
+  const session = await call('session.new', { capabilities: { alwaysMatch: { unhandledPromptBehavior: { beforeUnload: 'ignore' } } } }); await call('session.subscribe', { events: ['log.entryAdded'] });
   // 모든 페이지에서 게임보다 먼저 첫 실행 안내와 소리를 끈 설정을 넣는다.
   await call('script.addPreloadScript', { functionDeclaration: `() => { try { if (!localStorage.getItem('netstorm.settings')) localStorage.setItem('netstorm.settings', JSON.stringify({ version: 1, values: { welcomeGiven: 1, tellTips: 0, sound: 0, music: 0, autoDemo: 0 } })); } catch { /* 빈 페이지다. */ } }` });
   const close = async () => { await call('browser.close').catch(() => {}); if (child.exitCode === null) await Promise.race([new Promise((resolve) => { child.once('exit', resolve); }), sleep(10000)]); if (child.exitCode === null) child.kill(); };

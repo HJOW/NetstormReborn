@@ -15,7 +15,7 @@ const DEFAULTS = { 'client.dispose': null, 'client.prepareQuit': undefined, 'tit
 test('편집을 시작하기 전에는 모든 확장이 게임의 기본값과 같고 앱을 건드리지 않는다', () => {
     const { capabilities, extensions } = createWebEditorPlatform(), app = new Proxy({ _frameSeconds: 12.5 }, { set() { throw new Error('앱의 값을 바꿨다'); } }); assert.deepEqual(capabilities, { hasEditor: true });
     for (const [name, value] of Object.entries(DEFAULTS)) assert.equal(extensions[name](app, { name: 'MissionBegin', argument: 0 }), value, name);
-    assert.equal(extensions['mainMenu.activityNow'](app), 12.5); for (const name of ['LoadEditable', 'TestBattle', 'SaveAs', 'Tell', '']) assert.equal(extensions['editor.command'](app, { name, argument: 0 }), false, name); // 편집 화면의 명령은 편집을 시작한 뒤에만 받는다.
+    assert.equal(extensions['mainMenu.activityNow'](app), 12.5); for (const name of ['LoadEditable', 'TestBattle', 'SaveAs', 'Tell', 'SaveGoMain', '']) assert.equal(extensions['editor.command'](app, { name, argument: 0 }), false, name); // 편집 화면의 명령은 편집을 시작한 뒤에만 받는다.
 });
 
 test('게임이 쓰는 기본값이 위 표와 같다', () => {

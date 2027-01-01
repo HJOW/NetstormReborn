@@ -26,6 +26,13 @@ function mapChanged(left, right) {
     const first = sections(left), second = sections(right); return first.length !== second.length || first.some((bytes, index) => (CONTENT_SECTIONS.has(index) || index >= 15) && !sameBytes(bytes, second[index]));
 }
 
+// 저장할 때마다 바뀌는 난수를 뺀 지도의 실제 내용이 달라졌는지 본다. 6번 구역은 섬 20개의 6바이트 기록이고, 없는 섬은 넷째 바이트에 새 난수를 쓴다.
+// 그 바이트는 섬 모양의 씨앗이라 섬을 더하거나 지우면 다른 바이트와 구역도 함께 바뀐다. (2027-01-01 WB04-E3091)
+function contentChanged(left, right) {
+    const steady = (fort) => sections(fort).map((bytes, index) => index === 6 ? bytes.map((byte, at) => at % 6 === 3 ? 0 : byte) : CONTENT_SECTIONS.has(index) || index >= 15 ? bytes : new Uint8Array(0)), first = steady(left), second = steady(right);
+    return first.length !== second.length || first.some((bytes, index) => !sameBytes(bytes, second[index]));
+}
+
 // 이름 하나의 맵을 열어 두고 저장을 맡는다. 이름 확인과 미션 읽기는 맵을 열지 않아도 쓸 수 있다.
 export class EditorMapStore {
     // 실제 파일 장치와 게임에 묻거나 알리는 연결이다.
@@ -105,6 +112,12 @@ export class EditorMapStore {
     get stored() { return Boolean(this.#session?.disk); }
     // 열어 둔 맵의 문서다. 기존 맵이면 변환한 결과다.
     get document() { return this.#open().document; }
+    // 지금 맵의 내용을 나중에 견줄 표시로 준다. 파일을 쓰지 않는다. (2027-01-01 WB04-E3091)
+    mark() { const session = this.#open(); return { fort: session.latest ?? session.document.fort, text: this.#words(session.document) }; }
+    // 표시한 뒤로 사용자가 고치는 지도나 시나리오·문구가 달라졌는지다. 열어 둔 맵이 없으면 거짓이다. 지도는 마지막 저장 요청 때의 것을 본다. (2027-01-01 WB04-E3091)
+    changedSince(mark) { const session = this.#session; return session !== null && (contentChanged(mark.fort, session.latest ?? session.document.fort) || this.#words(session.document) !== mark.text); }
+    // 지도를 뺀 문서 전체를 견줄 글자로 만든다.
+    #words(document) { return JSON.stringify([document.defaultLanguage, document.scenario, [...document.texts].map(([language, entries]) => [language, [...entries]])]); }
     // 편집 코드의 지도 저장 요청을 받는다. 처리했거나 무시했으면 참이다. 편집 코드는 저장 실패를 처리하지 못하므로 오류를 적어 두고 throwFailure에서 던진다.
     #write(path, bytes) {
         const session = this.#session; if (!session || extensionOf(path) !== 'fort') return false; const key = this.#key(path);

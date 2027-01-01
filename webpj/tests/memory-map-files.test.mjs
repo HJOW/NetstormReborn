@@ -43,6 +43,15 @@ test('편집 맵 저장소는 메모리에서도 새 맵·저장·다른 이름�
     store.close(); s.memory.clear(); assert.equal(store.taken('NEW'), false); // 새로 시작하면 앞선 이름을 다시 쓸 수 있다.
 });
 
+test('표시한 뒤의 변경만 알리고 저장할 때마다 바뀌는 난수는 변경으로 보지 않는다', () => {
+    const map = ({ ground = 1, money = 0, seed = 0, region = 0 } = {}) => Uint8Array.from([0x46, 0, ...Array.from({ length: 35 }, (_, index) => { const body = index === 0 ? new Array(6).fill(0) : index === 4 ? [ground] : index === 6 ? Array.from({ length: 120 }, (_, at) => at === 3 ? seed : at === 7 ? region : 0) : index === 10 ? [money] : [0]; return [body.length + 2, 0, ...body]; }).flat()]);
+    const s = scene(), { store } = s; store.open('MARK'); s.write('MARK.fort', map()); store.finishOpening(); const mark = store.mark(), paths = s.memory.paths(); assert.equal(store.changedSince(mark), false);
+    s.write('MARK.fort', map({ money: 7, seed: 99 })); assert.equal(store.changedSince(mark), false); // 자금과 없는 섬의 씨앗은 새 난수일 뿐이다.
+    for (const change of [{ ground: 2 }, { region: 3 }]) { s.write('MARK.fort', map(change)); assert.equal(store.changedSince(mark), true); s.write('MARK.fort', map()); assert.equal(store.changedSince(mark), false); } // 되돌리면 바뀐 것이 없다.
+    const document = { ...store.document, texts: new Map([...store.document.texts].map(([language, table]) => [language, new Map(table)])) }; document.texts.get('english').set('title', '새 제목'); store.saveScenario(document); assert.equal(store.changedSince(mark), true); assert.equal(store.changedSince(store.mark()), false); // 시나리오와 번역의 글자도 본다.
+    assert.deepEqual(s.memory.paths(), paths); store.close(); assert.equal(store.changedSince(mark), false); assert.throws(() => store.mark(), /열어 둔 편집 맵이 없습니다/);
+});
+
 test('불러온 공통 표본은 그대로 열리고 잘못된 표본은 정한 오류로 거부된다', () => {
     const names = (folder) => fs.readdirSync(new URL(folder + '/', SAMPLES)).filter((name) => name.endsWith('.nsmap')), put = (s, folder, name) => s.memory.put('d/' + name, new Uint8Array(fs.readFileSync(new URL(folder + '/' + name, SAMPLES))));
     for (const name of names('valid')) { // 지도 구역이 모자란 표본은 형식 시험용이므로 여는 쪽에서 badMap이 된다.

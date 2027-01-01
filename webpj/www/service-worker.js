@@ -9,8 +9,8 @@
 
 // 아래 세 값은 `tools/make-pwa.js` 가 `npm run build` 때 다시 쓴다. 직접 고치지 않는다.
 // <생성>
-const VERSION = '00419b82e20fc98b';
-const BUNDLE_SHA256 = '54ab217b733bb5c3b29d8f8e8fb61add92baac63f554e59f8b31f9bd90a4be58';
+const VERSION = '0e0afef6e3be571f';
+const BUNDLE_SHA256 = '22a4f9c0216c2a321496c12e79e9c5af70c7fab3b53d9b6319b9983fae7a7f0f';
 const MANIFEST_SHA256 = '58c3f285f58d48cfce37c05587f663ceb7dbeb1afd1d57536c5a6409dae9de19';
 // </생성>
 
