@@ -1,0 +1,13 @@
+<Project>
+  <!-- threepj 공통 설정. dotnetpj의 Directory.Build.props와 같은 기준이다 (2027-01-02 추가) -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <Company>Netstorm Clone Project</Company>
+    <Product>Netstorm 3D</Product>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+</Project>

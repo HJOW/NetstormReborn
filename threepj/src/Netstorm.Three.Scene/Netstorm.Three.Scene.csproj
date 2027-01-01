@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- 지도·지형·모델·카메라 계산. 그래픽 장치에 의존하지 않아 창 없이 시험할 수 있다 -->
+  <ItemGroup>
+    <PackageReference Include="SharpGLTF.Core" />
+    <!-- 원본 지도와 유닛 정의는 dotnetpj의 읽기 코드를 그대로 쓴다 -->
+    <ProjectReference Include="../../../dotnetpj/src/Netstorm.Assets/Netstorm.Assets.csproj" />
+  </ItemGroup>
+</Project>

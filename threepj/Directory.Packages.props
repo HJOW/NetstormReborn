@@ -1,0 +1,16 @@
+<Project>
+  <!-- NuGet 버전 중앙 관리 -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Vulkan 네이티브 백엔드. 장치 핸들을 꺼내는 기능(FSR·DLSS 연결용)이 3.8.6부터 있다 -->
+    <PackageVersion Include="MonoGame.Framework.Native" Version="3.8.6.1" />
+    <PackageVersion Include="MonoGame.Runtime.Windows.Vulkan" Version="3.8.6.1" />
+    <!-- GLB(메시·뼈대·동작) 읽기, MIT -->
+    <PackageVersion Include="SharpGLTF.Core" Version="1.0.7" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="xunit.v3" Version="3.2.2" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+</Project>

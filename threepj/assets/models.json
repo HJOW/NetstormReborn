@@ -1,0 +1,153 @@
+{
+  "generatedAt": "2027-01-02",
+  "service": "Meshy (Premium)",
+  "originalImagesUploaded": false,
+  "creditsUsed": 245,
+  "creditNote": "참고 그림 9장 81, 모델 8개 155, 뼈대 확인 1, 뼈대 5, 대기 동작 3. 레인 워크샾의 첫 참고 그림(01a2d296-8450-74d9-bdd2-13fe242ca6e5)은 쓰지 않았다.",
+  "assets": [
+    {
+      "name": "썬 디스크 발사기 받침",
+      "type": "sunArcher",
+      "files": [
+        {
+          "path": "models/sunArcher-base.glb",
+          "sha256": "d9aa889e7da63f35621345362cdd802d567aa88429f816ac3f5170f922a95f27",
+          "sourceSha256": "a46f6654361dce05e8e02336e706fe7b28d842eb8215ab31c1f6eb0f5ef3700c"
+        }
+      ],
+      "imageTask": "01a2d296-5668-75a2-9e6f-67bab178017a",
+      "modelTask": "01a2d29a-5d5f-70b7-9709-313615b17cbd",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 5000,
+      "prompt": "Single game building asset, full object centered, three-quarter view from slightly above, plain light grey background, no ground, no text. A low squat emplacement: a smooth cream-white stone dome shaped like an upside-down bowl with four shallow arched indentations around its rim, sitting on a thin dark bronze circular ring. On the flat top of the dome a small round dark metal socket collar, empty, with no gun and no arm. Weathered ivory stone with faint stains, antique bronze trim. Late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting."
+    },
+    {
+      "name": "썬 디스크 발사기 팔",
+      "type": "sunArcher",
+      "files": [
+        {
+          "path": "models/sunArcher-arm.glb",
+          "sha256": "4e04335703b5f752c56bbe9df06e8bfd0079f1f3724377269a74ade43836f769",
+          "sourceSha256": "a1713debb86de0c41a9015dc0b004e2fe230e5afa80da4f708136ab6ace86dcc"
+        }
+      ],
+      "imageTask": "01a2d296-5fe9-749c-bc72-9b93dc7519a3",
+      "modelTask": "01a2d29a-635c-708b-8fef-f1a8ed257a99",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 4000,
+      "prompt": "Single game weapon part, full object centered, three-quarter view from slightly above, plain light grey background, no base, no ground, no text. A disc-throwing catapult arm: a short thick vertical dark iron cylinder hub with a polished golden ball on top, and one long slender reddish-brown bronze arm curving out horizontally from the hub like a sickle, with small brass rivets, ending in a small flat round cup that holds a disc. Antique sun-themed magical machine, late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting."
+    },
+    {
+      "name": "사제",
+      "type": "priest",
+      "files": [
+        {
+          "path": "models/priest-idle.glb",
+          "sha256": "4bf4c2fc2f7956a8261042cb622040d5b7d56bcbeac5d9d7ac3f7a3cfd48d37b",
+          "sourceSha256": "786cb4b9673b6ec9ea75e23d73d0352137c2170816fa34837cfa23a251b64d6b"
+        },
+        {
+          "path": "models/priest-walk.glb",
+          "sha256": "48bdd4baec3675b0897a2fc9634373a1fb1e4c35b08b474bb667accdbc746865",
+          "sourceSha256": "7dea05070b9c8bb03da0219d04c8901b62bda7d6ca5d283e4db1013a8630e7bd"
+        }
+      ],
+      "imageTask": "01a2d296-66f1-7723-9d38-cbc6180cbe59",
+      "modelTask": "01a2d29a-685a-76f7-bc55-41dd0c7e4503",
+      "geometryModel": "meshy-t2.5",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 8000,
+      "prompt": "Full body fantasy high priest character standing in a strict T-pose, arms straight out horizontally to both sides, empty open hands, front view, plain light grey background, no text. He wears a very tall flared golden cylindrical helmet that widens toward the top and covers the whole face with only a narrow dark eye slit, a fitted black leather tunic with broad square shoulders, a round blue and gold sunburst medallion collar on the chest, bare muscular arms, a wide belt with a bronze disc, and a straight slate blue-grey ankle-length skirt split into two separate legs, dark boots. Late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting.",
+      "rigTask": "01a2d29b-9b4c-747a-a6c8-cfc9f9381e86",
+      "idleTask": "01a2d29c-3576-70bd-b1a6-e8bfa12adb53",
+      "idleAction": 0
+    },
+    {
+      "name": "썬더 캐논",
+      "type": "thunderCannon",
+      "files": [
+        {
+          "path": "models/thunderCannon.glb",
+          "sha256": "204f2214dffe3cb797ec12df42d012c8f2794df951d8318e45dd813f676b8d76",
+          "sourceSha256": "14b7a3f25fee92adcb1e37a6442e8cb2a339ab6d9ac502718d4a9580ea90bbf9"
+        }
+      ],
+      "imageTask": "01a2d296-6e06-7131-886d-812a6f9feb8f",
+      "modelTask": "01a2d29a-6dcf-75d9-8079-82375a8bb29d",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 12000,
+      "prompt": "Single game defensive tower asset, full object centered, three-quarter view from slightly above, plain light grey background, no ground, no text, no lightning. A menacing thunder cannon shaped like a hunched armoured dragon: a tall tapering dark gunmetal body of overlapping segmented plates curving forward, a narrow horned metal beak-like head with two swept-back horns and small red eyes, four pairs of long thin silver spikes fanning out to the left and right sides joined by pale pink-white leathery webbing like bat wings. It rises from a round low dark red glossy lacquered base ring. Late 1990s pre-rendered fantasy strategy game look, clean readable silhouette, soft even lighting."
+    },
+    {
+      "name": "아이스 타워",
+      "type": "rainBlocker",
+      "files": [
+        {
+          "path": "models/rainBlocker.glb",
+          "sha256": "f6630edf971b49d9b3b4283761c23ae24be5791ff052cd5f9f150642924b243b",
+          "sourceSha256": "522261a9af1d25e49801c1f81ceb364162cddb214355c6151427195cd3f90747"
+        }
+      ],
+      "imageTask": "01a2d296-7562-745a-807b-6a769d4fedaf",
+      "modelTask": "01a2d29a-73cd-75cf-88d0-d30f49fa645d",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 8000,
+      "prompt": "Single game defensive tower asset, full object centered, three-quarter view from slightly above, plain light grey background, no ground, no text. An ice tower: a tall smooth sculpture of pale blue-white glossy ice shaped like a hooded robed figure with no face, a large pointed teardrop-shaped cowl at the top framing a rounded ice head, flowing body like frozen melting water with vertical folds, standing in a round shallow dark grey carved stone basin filled with frozen turquoise water. Opaque ice, not transparent. Late 1990s pre-rendered fantasy strategy game look, clean readable silhouette, soft even lighting."
+    },
+    {
+      "name": "썬더 신전",
+      "type": "thunderVortex",
+      "files": [
+        {
+          "path": "models/thunderVortex.glb",
+          "sha256": "8fab48f6e2022a4d6c0819161779a43fcb8c5defdf21aa8bd7639c54b042f778",
+          "sourceSha256": "1fbb113093f61fb07d021f9b8c039247380198144f2ac2bf2f138a841ed6c995"
+        }
+      ],
+      "imageTask": "01a2d296-7cc7-766c-8c75-99ddb3155dd3",
+      "modelTask": "01a2d29a-78ce-7067-a2e4-de78837f0deb",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 15000,
+      "prompt": "Single game building asset, full object centered, three-quarter view from above, plain light grey background, no ground, no text, no lightning. A thunder temple: a wide round fortress of black polished metal, with curved claw-like ribs and sharp horned spikes all around its edge, wrapping around a large smooth dome. The dome is dark teal-grey polished glass on its upper half and deep crimson red on its lower half, with a black five-pointed star shaped doorway in the front centre. Crimson panels glow between the black curved ribs, rounded metal feet along the bottom rim. Symmetrical, ominous, late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting."
+    },
+    {
+      "name": "레인 워크샾",
+      "type": "rainFactory",
+      "files": [
+        {
+          "path": "models/rainFactory.glb",
+          "sha256": "08ffa45d3538b71bc91a0adefbc2c22eb8fc2154453d848adc36ade6590438fb",
+          "sourceSha256": "6cf5e2fa4042a468662937d3f9cd6bc248d5ed700837da7469cbc6290ae568d6"
+        }
+      ],
+      "imageTask": "01a2d29a-b12a-76b3-9aa4-6d2fa81cd945",
+      "modelTask": "01a2d29b-9e3c-70ab-9557-18faa1d77cc6",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 15000,
+      "prompt": "Single game building miniature on a solid thick round disc-shaped base of green grass with a hard stone edge, full object centered with sharp complete edges, three-quarter view from above, plain white background, no fog, no mist, no smoke, no text. A rain workshop: a cluster of smooth rounded dark grey boulder-like towers stacked like a small hill, each topped with a small pale turquoise glass dome, arched cream lattice windows at the base. A small solid opaque turquoise waterfall falls into an opaque bright turquoise oval pool with a clear stone rim at the front of the base. Seven tall narrow dark green cypress trees stand in a half circle on the base behind the towers, and round green bushes sit beside the pool. Late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting."
+    },
+    {
+      "name": "제단",
+      "type": "dais",
+      "files": [
+        {
+          "path": "models/dais.glb",
+          "sha256": "6c3a7fbd025db1b6cd0d37f91ec99a6e38b52fa52752dd0556378430ab959a77",
+          "sourceSha256": "07d1ef19fda5db07f45a8692eead2b8cd479eed4702b827fa036762fae0be4b4"
+        }
+      ],
+      "imageTask": "01a2d296-8abc-7294-ba5f-6b69d9466f9c",
+      "modelTask": "01a2d29a-aba4-7233-ac3c-5f351d9fd644",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 15000,
+      "prompt": "Single game building asset, full object centered, view from high above at 45 degrees, plain light grey background, no ground, no text. A sacrificial altar: a wide flat circular ring of cream ivory stone blocks inlaid with reddish-brown segments, five round cream stone discs spaced evenly around the ring like a pentagon, each disc with a different small inlaid rune gem: orange, green, blue, purple, white. Five narrow stone bridges lead inward from the discs to a round pale gold central platform raised over a dark brown rocky pit with glowing orange embers. Two pairs of tall slender curved ivory horns with dark brown stripes rise from the back left and back right of the central platform. Late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting."
+    }
+  ]
+}
