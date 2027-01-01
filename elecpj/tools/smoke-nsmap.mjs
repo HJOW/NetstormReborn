@@ -38,8 +38,9 @@ class Game {
     button(label) { return this.press((app, label) => app._mainMenu.controlPoint(label), label); }
     // 편집 목록을 열어 이름을 검색 칸에 치고 그 줄을 누른다. 목록이 이미 떠 있으면 검색 칸만 새로 쓴다.
     async edit(name) {
-        const listed = () => typeof window.netstorm._mainMenu.dialog?.rowPoint === 'function'; if (!await this.page.evaluate(listed)) { await this.button(this.text('Edit')); await this.wait(listed); }
-        await this.page.keyboard.press('End'); for (let left = await this.page.evaluate(() => window.netstorm._mainMenu.dialog.queryLength()); left > 0; left--) await this.page.keyboard.press('Backspace'); await this.page.keyboard.type(name); await this.press((app, name) => app._mainMenu.dialog.rowPoint(name), name);
+        const listed = () => typeof window.netstorm._mainMenu.dialog?.rowPoint === 'function'; if (!await this.page.evaluate(listed)) { await this.button(this.text('Edit')); await this.page.waitForFunction(listed, null, { timeout: 90000 }); await this.page.waitForTimeout(200); } // 첫 실행은 맵을 가져오느라 30초를 넘길 수 있다. 목록은 뜬 뒤 두 프레임 동안 입력을 막는다. (2027-01-01)
+        await this.page.keyboard.press('End'); for (let left = await this.page.evaluate(() => window.netstorm._mainMenu.dialog.queryLength()); left > 0; left--) await this.page.keyboard.press('Backspace'); await this.page.keyboard.type(name); await this.wait((length) => window.netstorm._mainMenu.dialog?.queryLength?.() === length, name.length); // 글자가 다 들어간 뒤에 누른다.
+        await this.press((app, name) => app._mainMenu.dialog.rowPoint(name), name);
     }
     // 메뉴 단추의 화면 글자다.
     text(name) { return this.labels[name] ?? name; }
