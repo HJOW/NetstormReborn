@@ -59,7 +59,8 @@ export class FortNameDialog extends SaveFortNameDialog {
         need(h, 'attach', border, sub(this.base(root.entry).x, 4), sub(this.base(root.entry).y, 2), token, 0);
         const title = need(h, 'translate', fortMode ? 'Save Fortress As?' : 'New Save-Game Name?'); root.title = need(h, 'allocate', 0xa4); need(h, 'title', root.title, title);
         this.base(root.title).flags = (this.base(root.title).flags | 4) >>> 0; need(h, 'attach', root.title, this.base(root.entry).x, 10, token, 0); need(h, 'fitTitle', root.title);
-        root.baseWidth = mul(this.base(root.title).baseWidth, 1.25); root.width = mul(root.baseWidth, root.scale);
+        // 원문은 제목 폭의 1.25배를 그대로 창 폭으로 쓴다. 제목이 짧으면 입력 칸이 창 밖으로 나오므로, 입력 칸을 놓은 처음 폭보다 좁히지 않는다. (2027-01-01 E3087, cpppj CP1611)
+        root.baseWidth = Math.max(root.baseWidth, mul(this.base(root.title).baseWidth, 1.25)); root.width = mul(root.baseWidth, root.scale);
         this.buttons(token, add(add(this.base(root.entry).y, this.base(root.entry).baseHeight), 15)); root.baseHeight = add(root.baseHeight, 4); root.height = mul(root.baseHeight, root.scale);
         need(h, 'attach', token, mul(sub(state.screenWidth, root.baseWidth), 0.5), mul(sub(state.screenHeight, root.baseHeight), 0.5), state.entries[0], 0);
         need(h, 'depth', token, ((root.depth | 0) - 76) | 0); need(h, 'modal', token); return token;

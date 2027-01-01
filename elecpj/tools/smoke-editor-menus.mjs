@@ -75,7 +75,8 @@ async function selectEditorResolution(width, height) {
 async function openMap(name) {
     await clickLabel('Edit');
     // 최초 이관의 비동기 로딩창이 닫히고 실제 목록이 게시된 뒤 검색 칸에 쓴다.
-    await page.waitForFunction(() => typeof window.netstorm?._mainMenu.dialog?.rowPoint === 'function', null, { timeout: 60000 }); await page.keyboard.type(name);
+    await page.waitForFunction(() => typeof window.netstorm?._mainMenu.dialog?.rowPoint === 'function', null, { timeout: 60000 }); await page.waitForTimeout(200); await page.keyboard.type(name); // 목록은 뜬 뒤 두 프레임 동안 입력을 막는다.
+    await page.waitForFunction((length) => window.netstorm._mainMenu.dialog?.queryLength?.() === length, name.length, { timeout: 15000 }); // 글자가 다 들어가기 전에 누르면 목록이 바뀌어 누름이 사라진다. (2027-01-01 E3087)
     const handle = await page.waitForFunction((name) => { const app = window.netstorm, point = app._mainMenu.dialog?.rowPoint(name), rect = app.canvas.getBoundingClientRect(); return point && { x: rect.left + point.x * rect.width / app._layout.logicalWidth, y: rect.top + point.y * rect.height / app._layout.logicalHeight }; }, name);
     const selected = await handle.jsonValue(); assert.ok(selected, '실제 편집 목록의 ' + name + ' 행'); await page.mouse.click(selected.x, selected.y, { delay: 60 });
     await page.waitForFunction(() => { const app = window.netstorm; return app._campaignWorld?.session().loaded && app._clientLocal.state().phase[0] === 4; });
@@ -1014,7 +1015,7 @@ try {
     await openMap('LiveSavedCopy'); await leaveEditor('Yes'); await openMap('LiveSavedCopy');
     // 실제 새 맵도 목록 단추와 이름 키 입력으로 만들고, 저장 복귀 뒤 목록에서 다시 연다.
     await leaveEditor('No'); await clickLabel('Edit'); await clickLabel('Create New Map');
-    await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0);
+    await page.waitForFunction(() => window.netstorm._campaignInputDialogOpen() !== 0 && typeof window.netstorm._mainMenu.dialog?.rowPoint !== 'function'); // 뒤의 목록도 입력 창이므로 이름 창이 위에 뜰 때까지 기다린다. (2027-01-01 E3087)
     await page.keyboard.press('Home'); await page.keyboard.down('Shift'); await page.keyboard.press('End'); await page.keyboard.up('Shift');
     await page.keyboard.type('LiveExitFresh', { delay: 40 }); await page.keyboard.press('Enter'); await observe('LiveExitFresh');
     await closeInitialIslandDialog(); await leaveEditor('Yes'); await openMap('LiveExitFresh'); await closeInitialIslandDialog(); await leaveEditor('No');

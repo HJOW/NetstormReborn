@@ -36,14 +36,15 @@ test('현재 mode 재조회·signed CRT 인자·예외 뒤 readonly 접두와 NU
 });
 
 // 공유 부모 노드는 실제 클래스를 사용하고 외부 글자/배경/버튼 장치의 변경/호출 순서만 관측한다.
-function scene() {
+// titleWidth는 글자를 맞춘 뒤의 제목 폭이다. (2027-01-01 E3087)
+function scene(titleWidth = 180.25) {
     const nodes = new Map(), trace = [], sizes = [], state = { screenWidth: 640, screenHeight: 480, entries: [90] }; let next = 100;
     const hooks = { allocate: (bytes) => { const token = next++; sizes.push(bytes); const node = bytes === 0xdc ? new SaveFortNameDialogNode() : new GumpCreateNode(); node.serial = token + 1000; nodes.set(token, node); return token; },
         node: (token) => nodes.get(token), base: (token) => nodes.get(token), entry: (token) => nodes.get(token),
         decoration: (token, width, height) => { Object.assign(nodes.get(token), { baseWidth: width, baseHeight: height, width, height, scale: 1 }); },
         textEntry: (token, width, height, text) => { Object.assign(nodes.get(token), { baseWidth: width, baseHeight: height, text }); trace.push(['text', text]); },
         excluded: (token, value) => { nodes.get(token).excluded = value; }, background: (token, width, height) => Object.assign(nodes.get(token), { baseWidth: width, baseHeight: height }),
-        title: (token, text) => { nodes.get(token).text = text; }, translate: (text) => { trace.push(['translate', text]); return text; }, fitTitle: (token) => { nodes.get(token).baseWidth = 133.25; },
+        title: (token, text) => { nodes.get(token).text = text; }, translate: (text) => { trace.push(['translate', text]); return text; }, fitTitle: (token) => { nodes.get(token).baseWidth = titleWidth; },
         stone: (token, text) => { Object.assign(nodes.get(token), { text, baseWidth: 70, baseHeight: 18 }); }, fitStone: () => {}, push: (token) => trace.push(['push', token]),
         attach: (token, x, y, parent, mode) => { Object.assign(nodes.get(token), { x, y, parent }); trace.push(['attach', token, x, y, parent, mode]); },
         depth: (token, delta) => { nodes.get(token).depth = delta; }, modal: (token) => trace.push(['modal', token]),
@@ -55,7 +56,15 @@ test('이름 창은 같은 공유 두 버튼 부모에 원문 크기/VT/상한/�
     const s = scene(), token = s.dialog.showName(1, 0, 'Current'), root = s.nodes.get(token), entry = s.nodes.get(root.entry);
     assert.deepEqual(s.sizes, [0xdc, 0x110, 0xb8, 0xa4, 0x170, 0x170]); assert.deepEqual([root.vtable, root.command, root.fortMode, root.canCancel], [0x00517bc8, 32, 1, 0]);
     assert.deepEqual([entry.text, entry.maxLength, entry.multiline, entry.excluded, entry.x, entry.y], ['Current', 40, 0, FORT_NAME_EXCLUDED, 20, 45]);
-    assert.deepEqual([root.baseWidth, root.baseHeight, root.x, root.y], [166.5625, 104, 236.71875, 188]); assert.equal(s.nodes.get(root.title).text, 'Save Fortress As?'); assert.ok(s.nodes.get(root.title).flags & 4);
+    assert.deepEqual([root.baseWidth, root.baseHeight, root.x, root.y], [225.3125, 104, 207.34375, 188]); assert.equal(s.nodes.get(root.title).text, 'Save Fortress As?'); assert.ok(s.nodes.get(root.title).flags & 4);
     assert.equal(s.dialog.handle(token, 0x02000038, 0, 0), 1); assert.deepEqual(s.trace.at(-1), ['kill', token]); assert.equal(s.dialog.handle(token, 123, 0, 0), 7);
     const other = scene(), next = other.dialog.showName(0, 1, 'Current', ''); assert.equal(other.nodes.get(other.nodes.get(next).entry).text, ''); assert.equal(other.nodes.get(other.nodes.get(next).title).text, 'New Save-Game Name?');
+});
+
+test('제목이 짧은 이름 창도 입력 칸과 테두리가 창 안에 있다', () => { // (2027-01-01 E3087)
+    // 새 이름과 다른 이름으로 저장 각각 짧은 제목 폭을 넣어 본다.
+    for (const mode of [0, 1]) for (const width of [0, 108.5, 133.25, 160]) {
+        const s = scene(width), root = s.nodes.get(s.dialog.showName(mode, 1, 'Current')), entry = s.nodes.get(root.entry), cancel = s.nodes.get(root.cancel);
+        assert.deepEqual([root.baseWidth, root.width, root.x], [200, 200, 220]); assert.ok(entry.x + entry.baseWidth + 4 <= root.baseWidth - 16); assert.ok(cancel.x + cancel.baseWidth <= root.baseWidth);
+    }
 });
