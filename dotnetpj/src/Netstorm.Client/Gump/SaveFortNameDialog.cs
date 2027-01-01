@@ -113,7 +113,8 @@ public sealed class SaveFortNameDialog
         if (!money) Base(root.Title).Flags |= 4;
         _hooks.Attach!(root.Title, Base(root.Entry).X, 10, token, 0); Need(_hooks.FitTitle)(root.Title);
         if (money) { Need(_hooks.Push)(root.Title); Base(root.Title).AlignFlags = 4; _hooks.Attach!(root.Title, Base(root.Title).X, Base(root.Title).Y, token, 2); }
-        else { root.BaseWidth = Base(root.Title).BaseWidth * 1.25f; root.Width = root.BaseWidth * root.Scale; }
+        // 원문은 제목 폭의 1.25배를 그대로 창 폭으로 쓴다. 번역한 제목이 짧으면 입력 칸이 창 밖으로 나오므로, 입력 칸을 놓은 처음 폭보다 좁히지 않는다(2027-01-01 DN 2.523, cpppj CP1611).
+        else { root.BaseWidth = Math.Max(root.BaseWidth, Base(root.Title).BaseWidth * 1.25f); root.Width = root.BaseWidth * root.Scale; }
         Buttons(token, Base(root.Entry).Y + Base(root.Entry).BaseHeight + 15); root.BaseHeight += 4; root.Height = root.BaseHeight * root.Scale;
         if (money) { root.BaseWidth = Math.Max(root.BaseWidth, Base(root.Title).BaseWidth + 32); root.Width = root.BaseWidth * root.Scale; }
         _hooks.Attach!(token, (_state.ScreenWidth - root.BaseWidth) * .5f, (_state.ScreenHeight - root.BaseHeight) * .5f, _state.Entries[0], 0);

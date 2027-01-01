@@ -1611,8 +1611,8 @@ cpppj/src/client/RootServerEndpoint.h	Netstorm.Client/RootServerEndpoint.cs	6bff
 cpppj/src/client/RootServerListDisk.cpp	Netstorm.Game/RootServerListDisk.cs	d97301dc5ffef7abd58a701a06efa1dc9151fd77	port
 cpppj/src/client/RootServerListDisk.h	Netstorm.Game/RootServerListDisk.cs	d97301dc5ffef7abd58a701a06efa1dc9151fd77	port
 cpppj/src/client/RotationKeyInput.cpp	Netstorm.Game/ClientHostGame.MissionKeys.cs	14a97062aada719f1207b25cafe491232e05a403	port
-cpppj/src/client/SaveFortNameDialog.cpp	Netstorm.Client/Gump/SaveFortName.cs	8f8ddf6c22931cb635cd2e6dec97a1d93ba5e478	port
-cpppj/src/client/SaveFortNameDialog.cpp	Netstorm.Client/Gump/SaveFortNameDialog.cs	9d35b9a3441e5cd1d2ad5e86c61d006daaeb2979	port
+cpppj/src/client/SaveFortNameDialog.cpp	Netstorm.Client/Gump/SaveFortName.cs	2619004171d67f12c39ce4679e5e5af300f85e6d	port
+cpppj/src/client/SaveFortNameDialog.cpp	Netstorm.Client/Gump/SaveFortNameDialog.cs	2619004171d67f12c39ce4679e5e5af300f85e6d	port
 cpppj/src/client/SaveFortNameDialog.h	Netstorm.Client/Host/SaveFortDialogContext.cs	14a97062aada719f1207b25cafe491232e05a403	port
 cpppj/src/client/SavedCameraKey.cpp	Netstorm.Client/Input/RawSavedCameraKey.cs	e46d8981a8e3fa122d42520bc23418a92e1da287	port
 cpppj/src/client/SavedCameraKey.h	Netstorm.Client/Input/SavedCameraPositions.cs	aae2f0ab21675a6f7ed51a2d9bdd2d6b522acfdb	port

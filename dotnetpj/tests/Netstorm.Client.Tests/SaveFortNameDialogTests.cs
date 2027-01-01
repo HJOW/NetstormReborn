@@ -8,10 +8,13 @@ namespace Netstorm.Client.Tests;
 public sealed class SaveFortNameDialogTests
 {
     /// <summary>자식 저장소의 생성·부착을 추적해 원본 배치와 사건 분기를 검사한다.</summary>
+    /// <param name="money">송금 창이면 참이다.</param><param name="titleWidth">제목 글자 폭이다.</param><param name="width">기대하는 창 폭이다.</param>
+    /// <remarks>2027-01-01 DN 2.523에서 제목이 짧아도 입력 칸이 창 안에 있는지 보는 경우를 더했다.</remarks>
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void CreatesOriginalChildrenAndHandlesResult(bool money)
+    [InlineData(false, 120, 200)]
+    [InlineData(false, 180, 225)]
+    [InlineData(true, 120, 200)]
+    public void CreatesOriginalChildrenAndHandlesResult(bool money, int titleWidth, int width)
     {
         var state = new GumpCreateState { ScreenWidth = 1024, ScreenHeight = 768 }; state.Entries[0] = 99;
         var nodes = new Dictionary<uint, GumpCreateNode>(); uint next = 0, killed = 0, modal = 0; string excluded = "", initial = ""; uint accepted = 0, cancelled = 0;
@@ -23,7 +26,7 @@ public sealed class SaveFortNameDialogTests
             TextEntry = (t, w, h, value) => { nodes[t].BaseWidth = w; nodes[t].BaseHeight = h; initial = value; },
             Excluded = (_, value) => excluded = value,
             Background = (t, w, h) => { nodes[t].BaseWidth = w; nodes[t].BaseHeight = h; },
-            Title = (t, _) => nodes[t].BaseWidth = 120, Stone = (t, _) => { nodes[t].BaseWidth = 70; nodes[t].Flags = 8; },
+            Title = (t, _) => nodes[t].BaseWidth = titleWidth, Stone = (t, _) => { nodes[t].BaseWidth = 70; nodes[t].Flags = 8; },
             FitTitle = _ => { }, FitStone = _ => { }, Push = _ => { }, Translate = s => s,
             Attach = (t, x, y, parent, _) => { nodes[t].X = x; nodes[t].Y = y; nodes[t].Parent = parent; },
             Depth = (_, _) => { }, Modal = t => modal = t, Kill = t => killed = t,
@@ -32,7 +35,7 @@ public sealed class SaveFortNameDialogTests
         var dialog = new SaveFortNameDialog(state, hooks); uint rootToken = money ? dialog.ShowMoney(42) : dialog.Show(1, 0, "Current", "Chosen");
         var root = (SaveFortNameDialogNode)nodes[rootToken]; var entry = (TextEntryGumpNode)nodes[root.Entry];
         Assert.Equal(rootToken, modal); Assert.Equal(money ? "0" : "Chosen", initial); Assert.Equal(money ? 10 : 40, entry.MaxLength); Assert.Equal(0u, entry.Multiline);
-        Assert.Equal(160, entry.BaseWidth); Assert.Equal(45, entry.Y); Assert.Equal(money ? 200 : 150, root.BaseWidth);
+        Assert.Equal(160, entry.BaseWidth); Assert.Equal(45, entry.Y); Assert.Equal(width, root.BaseWidth); Assert.True(entry.X + entry.BaseWidth + 4 <= root.BaseWidth);
         Assert.Equal((1024 - root.BaseWidth) / 2, root.X); Assert.Equal((768 - 104) / 2, root.Y);
         Assert.Contains('.', excluded); if (money) Assert.DoesNotContain('0', excluded); else Assert.Contains(',', excluded);
         Assert.Equal(1u, dialog.Handle(rootToken, 0x02000038, 0, 0)); Assert.Equal(0u, killed);
