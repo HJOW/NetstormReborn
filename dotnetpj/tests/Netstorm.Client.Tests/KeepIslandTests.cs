@@ -18,6 +18,8 @@ public sealed class KeepIslandTests
     private static readonly string Assets = Path.Combine(OriginalInputs.Repository, "assets", "keep-your-island");
     /// <summary>실제 여섯 스테이지의 자료다.</summary>
     private static readonly KeepIslandStages Data = KeepIslandStages.Parse(File.ReadAllBytes(Path.Combine(Assets, "stages.json")));
+    /// <summary>무한 모드까지 읽은 실제 자료다. 2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</summary>
+    private static readonly KeepIslandStages Full = KeepIslandStages.Parse(File.ReadAllBytes(Path.Combine(Assets, "stages.json")), File.ReadAllBytes(Path.Combine(Assets, "endless.json")));
 
     /// <summary>한 묶음을 만든다.</summary>
     private static KeepIslandGroup Group(string unit, int count, double gap = 1, double delay = 0, int tier = 0) => new(unit, tier, count, gap, delay, 0);
@@ -42,7 +44,7 @@ public sealed class KeepIslandTests
         }));
         Assert.Equal([KeyValuePair.Create("sunFactory", 3)], Data.Rules.WorkshopLevels); // 썬 워크샾만 레벨 III으로 시작한다(CM-KYIS-08).
         Assert.Equal([1, 1.06, 1.24, 1.32, 1.64, 2.44, 3.24, 4.04], new[] { 0, 1, 4, 5, 9, 19, 29, 39 }.Select(Data.Rules.WaveHp)); // 다섯째까지 6%씩, 그 뒤로 8%씩 더한다(CM-KYIS-10·16).
-        Assert.True(KeepIslandStages.IsMission("keepisland6")); Assert.False(KeepIslandStages.IsMission("KeepIsland7")); Assert.False(KeepIslandStages.IsMission(null));
+        Assert.True(KeepIslandStages.IsMission("keepisland6")); Assert.True(KeepIslandStages.IsMission("KeepIsland7")); Assert.False(KeepIslandStages.IsMission("KeepIsland8")); Assert.False(KeepIslandStages.IsMission(null));
         Assert.Same(Data.Stages[2], Data.Find("KEEPISLAND3"));
     }
 
@@ -103,7 +105,85 @@ public sealed class KeepIslandTests
             }
         }
         var waves = new KeepIslandWaves(WithWaves([Group("sunWalker", 1)]), Data.Rules, _ => { }); waves.StartNow(); waves.Advance(65); waves.EnemyKilled();
-        Assert.Equal("1:05 / 1", KeepIslandText.Result("%KEEP_TIME% / %KEEP_KILLS%", waves)); Assert.Equal("%KEEP_TIME%", KeepIslandText.Result("%KEEP_TIME%", null));
+        Assert.Equal("%KEEP_TIME%", KeepIslandText.Result("%KEEP_TIME%", null, "Succeeded", key => key));
+        waves.Advance(0); waves.SettleMoney(1234.9); waves.SettleMoney(5); // 먼저 적은 금액이 남는다.
+        string Short(string key) => key switch { "textPlayTime" => "시간 %1", "textKills" => "적 %1", "textMoney" => "돈 %1", "textReached" => "웨이브 %1", "textBest" => "최고 %1", "textEndless" => "7 끝", "textEndlessBest" => "7 끝 (%1)", _ => "" };
+        Assert.Equal("1:05 / 1<br>\n돈 1234", KeepIslandText.Result("%KEEP_TIME% / %KEEP_KILLS%", waves, "succeeded", Short));
+        Assert.Equal("졌다\n<p>\n시간 1:05<br>\n적 1<br>\n돈 1234<br>\n웨이브 1\n$Button=계속,Tell,TryAgain\n", KeepIslandText.Result("졌다\n$Button=계속,Tell,TryAgain\n", waves, "Failed", Short));
+        Assert.Contains("웨이브 1<br>\n최고 12\n$Button", KeepIslandText.Result("$Button=x", waves, "Failed", Short, 12)); Assert.Equal("$Button=x", KeepIslandText.Result("$Button=x", waves, "TryAgain", Short));
+        const string list = "$Checked=6 여섯,MissionBegin,KeepIsland6,0,1\n\n$Button=뒤로,Tell,UCampaign"; string added = KeepIslandText.AddEndless(list, Short, false, 0);
+        Assert.Equal("$Checked=6 여섯,MissionBegin,KeepIsland6,0,1\n$Checked=7 끝,MissionBegin,KeepIsland7,0,0\n\n$Button=뒤로,Tell,UCampaign", added); Assert.Equal(added, KeepIslandText.AddEndless(added, Short, true, 9));
+        Assert.Contains("$Checked=7 끝 (9),MissionBegin,KeepIsland7,0,1\n", KeepIslandText.AddEndless(list, Short, true, 9)); Assert.Equal("빈 창", KeepIslandText.AddEndless("빈 창", Short, true, 9));
+    }
+
+    /// <summary>무한 모드의 문구가 여섯 언어에 있고 승리 창은 없다. 2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</summary>
+    [Theory, InlineData("english"), InlineData("korean"), InlineData("japanese"), InlineData("german"), InlineData("french"), InlineData("spanish")]
+    public void EndlessTextsExist(string language)
+    {
+        var texts = KeepIslandText.Read(File.ReadAllBytes(Path.Combine(Assets, language, "KeepIsland." + language)));
+        Assert.All(new[] { "textPlayTime", "textKills", "textMoney", "textReached", "textBest", "textWaveEndless", "textEndlessBest" }, key => Assert.Contains("%1", texts[key]));
+        Assert.Matches("12.*\n", KeepIslandText.Status(new(KeepIslandPhase.Wave, 12, 0, 0, 7), key => texts[key])); Assert.DoesNotContain(',', texts["textEndless"] + texts["textEndlessBest"]); // 목록 줄은 쉼표로 나눈다.
+        string body = File.ReadAllText(Path.Combine(Assets, language, "KeepIsland7." + language)); Assert.Contains("[Failed]", body); Assert.DoesNotContain("[Succeeded]", body);
+    }
+
+    /// <summary>무한 모드는 자료 뒤에 31~40번째를 되풀이하고 HP가 웨이브마다 5% 복리로 늘며 이기지 않는다. 값은 webpj의 같은 시험과 같다. 2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</summary>
+    [Fact]
+    public void EndlessStageRepeatsAndGrowsWithoutVictory()
+    {
+        KeepIslandStage stage = Full.Stages[^1]; Assert.Equal((7, "KeepIsland7", 40, 2), (Full.Stages.Count, stage.Id, stage.Waves.Count, stage.Paths.Count)); Assert.Equal(new KeepIslandEndless(31, 5, 1_000_000_000), stage.Endless); Assert.Equal(6, Data.Stages.Count);
+        Assert.Same(stage.Waves[39], stage.Groups(39)); Assert.Same(stage.Waves[30], stage.Groups(40)); Assert.Same(stage.Waves[39], stage.Groups(49)); Assert.Same(stage.Waves[30], stage.Groups(50));
+        Assert.Equal(4.04, stage.WaveHp(39, Full.Rules)); Assert.Equal(4.04 * 1.05, stage.WaveHp(40, Full.Rules), 12); Assert.Equal(75.46, stage.WaveHp(99, Full.Rules), 2); Assert.Equal(4.04, Data.Stages[2].WaveHp(39, Data.Rules));
+        var waves = new KeepIslandWaves(stage, Full.Rules, _ => { }); Assert.Equal(0, waves.WaveCount);
+        // 웨이브마다 나온 적을 모두 없앤다.
+        for (int wave = 0; wave < 60; wave++)
+        {
+            Assert.Equal(wave, waves.Wave); Assert.True(waves.StartNow()); waves.Advance(600); int count = waves.Alive; Assert.Equal(stage.Groups(wave).Sum(group => group.Count), count);
+            for (int index = 0; index < count; index++) waves.EnemyKilled(); // 한 마리씩 집계한다.
+            waves.Advance(0); Assert.Equal(KeepIslandPhase.Countdown, waves.Phase);
+        }
+        waves.TempleLost(); waves.SettleMoney(99.9); Assert.Equal((KeepIslandPhase.Lost, 99L, 60), (waves.Phase, waves.Money, waves.Wave));
+        Assert.Throws<InvalidDataException>(() => KeepIslandStages.Parse(File.ReadAllBytes(Path.Combine(Assets, "stages.json")), System.Text.Encoding.UTF8.GetBytes(File.ReadAllText(Path.Combine(Assets, "endless.json")).Replace("\"repeatFrom\": 31", "\"repeatFrom\": 41", StringComparison.Ordinal))));
+    }
+
+    /// <summary>패배하면 플레이어의 유닛이 신전에서 가까운 순서로 부서지고 폭발이 끝난 뒤에 안내가 열린다. 적의 처치와 수입은 더 세지 않는다. 2027-01-01 DN 2.524(DN-KYIS-18)에서 추가했다.</summary>
+    [Fact]
+    public void DefeatWrecksEveryUnitBeforeTheMessage()
+    {
+        var stand = new Stand(WithWaves([Group("sunWalker", 1)])); KeepIslandWorld world = stand.World; KeepIslandCell temple = Data.Stages[0].Temple; stand.Money = 2345.8; world.Waves.StartNow(); stand.Step(0.1); int enemy = world.Enemies.Single();
+        int far = stand.Put(temple.X - 90, temple.Y), near = stand.Put(temple.X - 2, temple.Y), dude = stand.Put(temple.X - 1, temple.Y, 70); int shops = Data.Stages[0].Workshops.Count;
+        double begin = stand.Now; Assert.False(world.Destroying(world.Temple)); stand.Money = 9; Assert.True(world.Collapsing); Assert.True(world.WithoutRefund(near)); Assert.True(world.HidesPlacement(new() { Type = 200, X = 10, Y = 200 }));
+        Assert.False(world.Destroying(enemy)); Assert.Equal(0, world.Waves.Kills); Assert.DoesNotContain(stand.Log, line => line.StartsWith("reward", StringComparison.Ordinal)); // 진 뒤의 처치는 세지 않는다.
+        stand.Step(0.5); Assert.Empty(stand.Wrecked); double last = 0;
+        while (!stand.Log.Contains("Failed") && stand.Now < begin + 9) { int before = stand.Wrecked.Count; stand.Step(0.05); if (stand.Wrecked.Count > before) last = stand.Now; } // 안내가 열릴 때까지 프레임을 진행한다.
+        Assert.Equal(shops + 2, stand.Wrecked.Count); Assert.Equal((near, far), (stand.Wrecked[0], stand.Wrecked[^1])); Assert.DoesNotContain(dude, stand.Wrecked); Assert.InRange(stand.Now - last, 1.2, 1.5); Assert.InRange(stand.Now - begin, 1.9, 4);
+        Assert.Equal(2345L, world.Waves.Money);
+        // 화면이 느려 폭발 그림(TYPE 160)이 남아 있으면 사라질 때까지 더 기다린다. 사라지지 않아도 8초에는 알린다.
+        foreach (bool vanishes in new[] { true, false })
+        {
+            stand = new(Data.Stages[0]); int blast = stand.Put(temple.X, temple.Y, 160); stand.Pool.AllocatedBytes(blast)[34] = 0; begin = stand.Now; _ = stand.World.Destroying(stand.World.Temple);
+            for (int frame = 0; frame < 100; frame++) stand.Step(0.05); // 5초 동안은 폭발이 남아 있다.
+            Assert.DoesNotContain("Failed", stand.Log); if (vanishes) stand.Pool.AllocatedBytes(blast)[11] |= 2;
+            while (!stand.Log.Contains("Failed") && stand.Now < begin + 9) stand.Step(0.05); // 안내까지 진행한다.
+            if (vanishes) Assert.InRange(stand.Now - begin, 5, 5.3); else Assert.InRange(stand.Now - begin, 7.9, 8.2);
+        }
+        // 유닛이 많으면 간격을 줄여 같은 시간 안에 끝내고, 피해가 듣지 않는 유닛은 지운다.
+        stand = new(Data.Stages[0]) { Stubborn = true }; for (int index = 0; index < 100; index++) _ = stand.Put(temple.X - 20 - index % 10, temple.Y - index / 10); // 백 기를 놓는다.
+        begin = stand.Now; _ = stand.World.Destroying(stand.World.Temple); while (!stand.Log.Contains("Failed") && stand.Now < begin + 9) stand.Step(0.05); // 안내까지 진행한다.
+        Assert.Equal(100 + shops, stand.Wrecked.Count); Assert.InRange(stand.Now - begin, 4, 5.5); Assert.Equal(100 + shops, stand.Log.Count(line => line == "wreck"));
+    }
+
+    /// <summary>무한 모드는 웨이브가 시작될 때마다 한 번씩 번호를 알리고 HP 상한을 지킨다. 2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</summary>
+    [Fact]
+    public void EndlessWorldReportsEachWaveAndKeepsTheLimit()
+    {
+        var stand = new Stand(Full.Stages[^1] with { Waves = [[Group("bulf", 1)]], Endless = new(1, 100, 1_000_000) }); KeepIslandWorld world = stand.World;
+        // 이백 웨이브를 지난다. HP는 두 배씩 늘다가 상한에서 멈춘다.
+        for (int wave = 1; wave <= 200; wave++)
+        {
+            Assert.True(world.Waves.StartNow()); stand.Step(0.1); int enemy = world.Enemies.Single(); Assert.Equal((int)Math.Min(1_000_000, 800 * Math.Pow(2, wave - 1)), stand.HitPoints[enemy]);
+            _ = world.Destroying(enemy); stand.Pool.AllocatedBytes(enemy)[11] |= 2; stand.Step(0.1); Assert.Equal(KeepIslandPhase.Countdown, world.Waves.Phase);
+        }
+        Assert.Equal(Enumerable.Range(1, 200), stand.Started);
     }
 
     /// <summary>실제 자산 표에서 금지 유닛만 빠진 기술 목록을 만들고 섬 하나짜리 월드와 대본을 내준다.</summary>
@@ -155,6 +235,14 @@ public sealed class KeepIslandTests
         public readonly Dictionary<int, int> HitPoints = [];
         /// <summary>승패 안내를 열 수 있는지다. 거짓이면 다른 창이 열린 것과 같다.</summary>
         public bool Open = true;
+        /// <summary>플레이어의 스톰파워다.</summary>
+        public double Money = 2000;
+        /// <summary>참이면 유닛이 피해로 부서지지 않아 지워야 한다.</summary>
+        public bool Stubborn;
+        /// <summary>패배 연출로 부서진 SID를 순서대로 모은 것이다.</summary>
+        public readonly List<int> Wrecked = [];
+        /// <summary>무한 모드가 알린 웨이브 번호다.</summary>
+        public readonly List<int> Started = [];
         /// <summary>이름마다의 TYPE 번호다.</summary>
         private readonly List<string> _names = [];
         /// <summary>검사할 월드 처리다.</summary>
@@ -163,20 +251,29 @@ public sealed class KeepIslandTests
         /// <summary>계획을 배치한 상태로 만든다.</summary>
         public Stand(KeepIslandStage stage, double hitPoints = 1)
         {
-            var record = new OriginalTypeRecord { FootX = 1, FootY = 1 };
+            var record = new OriginalTypeRecord { FootX = 1, FootY = 1, MaxHitPoints = 100 };
             World = new(new(Data, stage, hitPoints), new()
             {
                 Pool = Pool, Now = () => Now, Type = name => { if (!_names.Contains(name)) _names.Add(name); return 200u + (uint)_names.IndexOf(name); }, Record = _ => record,
                 Frames = type => type == 82 ? BridgeFrames : throw new InvalidOperationException("직접 나는 비행체를 쓰지 않는 검사"),
                 Create = type => { int sid = Pool.Allocate(SidAllocation.Server); Pool.AllocatedBytes(sid)[10] = (byte)type; return sid; },
-                Owner = (_, _) => { }, Level = (sid, level) => Log.Add($"level {_names[Pool.Slot(sid)[10] - 200]} {level}"), Pop = (sid, x, y, _) => { BinaryPrimitives.WriteSingleLittleEndian(Pool.AllocatedBytes(sid)[14..], x); BinaryPrimitives.WriteSingleLittleEndian(Pool.AllocatedBytes(sid)[18..], y); },
+                Owner = (sid, owner) => Pool.AllocatedBytes(sid)[34] = (byte)owner, Level = (sid, level) => Log.Add($"level {_names[Pool.Slot(sid)[10] - 200]} {level}"), Pop = (sid, x, y, _) => { BinaryPrimitives.WriteSingleLittleEndian(Pool.AllocatedBytes(sid)[14..], x); BinaryPrimitives.WriteSingleLittleEndian(Pool.AllocatedBytes(sid)[18..], y); },
                 Unpop = (_, _) => { }, Destroy = sid => { World!.Destroying(sid); Log.Add("destroy"); }, HitPoints = (sid, value) => HitPoints[sid] = value,
                 Ground = (_, _) => false, RebuildGraph = () => Log.Add("graph"), Support = (x, y) => Log.Add($"support {x},{y}"), Frozen = _ => false,
                 Walk = (sid, kind, _, _, _, arrive) => { Arrive[sid] = arrive; Log.Add("walk " + kind); return null; },
-                Burn = _ => Log.Add("burn"), Explode = _ => Log.Add("explode"), Damage = (_, amount) => Log.Add("damage " + amount), Reward = amount => Log.Add("reward " + amount),
+                Burn = _ => Log.Add("burn"), Explode = _ => Log.Add("explode"), Damage = (sid, amount) => { if (amount != int.MaxValue) Log.Add("damage " + amount); else if (!Stubborn) Break(sid); },
+                Wreck = sid => { Log.Add("wreck"); Break(sid); }, Money = () => Money, WaveStarted = Started.Add, Reward = amount => Log.Add("reward " + amount),
                 Outcome = name => { if (Open) Log.Add(name); return Open; },
             });
             World.Build();
+        }
+        /// <summary>부서진 유닛을 순서대로 적고 슬롯을 사라진 상태로 바꾼다.</summary>
+        private void Break(int sid) { Wrecked.Add(sid); Pool.AllocatedBytes(sid)[11] |= 2; }
+        /// <summary>플레이어의 유닛 하나를 놓고 SID를 돌려준다.</summary>
+        public int Put(int x, int y, byte type = 250)
+        {
+            int sid = Pool.Allocate(SidAllocation.Server); byte[] raw = Pool.AllocatedBytes(sid) is { } slot ? slot.ToArray() : []; raw[10] = type; raw[34] = (byte)KeepIslandWorld.Player;
+            BinaryPrimitives.WriteSingleLittleEndian(raw.AsSpan(14), x); BinaryPrimitives.WriteSingleLittleEndian(raw.AsSpan(18), y); raw.CopyTo(Pool.AllocatedBytes(sid)); return sid;
         }
         /// <summary>게임 시각을 옮기고 한 프레임을 처리한다.</summary>
         public void Step(double seconds) { Now += seconds; World.Frame(Now); }
@@ -247,7 +344,7 @@ public sealed class KeepIslandTests
         var stand = new Stand(Data.Stages[0]); KeepIslandWorld world = stand.World;
         stand.Step(10); double left = world.Waves.Countdown; stand.Step(0); Assert.Equal(left, world.Waves.Countdown);
         Assert.True(world.HidesPlacement(new() { Type = 200, X = 10, Y = Data.Stages[0].HiddenRows - 1 })); Assert.False(world.HidesPlacement(new() { Type = 200, X = 10, Y = Data.Stages[0].HiddenRows }));
-        Assert.False(world.Destroying(world.Temple)); stand.Step(0.1); stand.Step(0.1); Assert.Equal(1, stand.Log.Count(line => line == "Failed"));
+        Assert.False(world.Destroying(world.Temple)); stand.Step(0.1); Assert.DoesNotContain("Failed", stand.Log); for (int frame = 0; frame < 90; frame++) stand.Step(0.1); Assert.Equal(1, stand.Log.Count(line => line == "Failed")); // 유닛이 부서진 뒤에 한 번만 연다.
         int bridge = world.Bridges.First(); world.Close(); world.Close(); Assert.False(world.Destroying(bridge)); Assert.False(world.Protects(bridge));
     }
 

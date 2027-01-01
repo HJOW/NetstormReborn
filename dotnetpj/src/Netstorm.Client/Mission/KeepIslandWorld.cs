@@ -67,10 +67,16 @@ public sealed class KeepIslandWorldHooks
     public required Action<int> Explode { get; init; }
     /// <summary>객체에 피해를 준다.</summary>
     public required Action<int, int> Damage { get; init; }
+    /// <summary>폭발과 함께 객체를 지운다. 피해를 받지 않는 상태의 유닛에 쓴다. 2027-01-01 DN 2.524(DN-KYIS-18)에서 추가했다.</summary>
+    public required Action<int> Wreck { get; init; }
+    /// <summary>플레이어의 현재 스톰파워다. 2027-01-01 DN 2.524(DN-KYIS-18)에서 추가했다.</summary>
+    public required Func<double> Money { get; init; }
     /// <summary>플레이어의 스톰파워를 늘린다.</summary>
     public required Action<int> Reward { get; init; }
     /// <summary>대본의 승패 안내를 연다. 다른 창이 열려 있어 열지 못했으면 거짓이다.</summary>
     public required Func<string, bool> Outcome { get; init; }
+    /// <summary>무한 모드에서 웨이브가 시작될 때 그 번호(1부터)를 받는다. 최고 기록을 저장하는 쪽이 연결한다. 2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</summary>
+    public Action<int>? WaveStarted { get; init; }
 }
 
 /// <summary>스테이지 하나의 배치·적·승패다.</summary>
@@ -111,6 +117,26 @@ public sealed class KeepIslandWorld
     private const int FrameAt = 36;
     /// <summary>빈 칸이거나 삭제 중인 상태 비트다.</summary>
     private const int Gone = 3;
+    /// <summary>슬롯에서 가로 좌표의 위치다.</summary>
+    private const int XAt = 14;
+    /// <summary>슬롯에서 소유자의 위치다.</summary>
+    private const int OwnerAt = 34;
+    /// <summary>건물에서 나와 돌아다니는 사람의 TYPE 번호다. 배경 인물이라 패배 연출에서 부수지 않는다.</summary>
+    private const uint DudeType = 70;
+    /// <summary>폭발과 충돌 그림인 객체의 TYPE 번호다. 한 프레임에 한 장씩만 넘어가므로 화면이 느리면 늦게 사라진다.</summary>
+    private const uint ExplosionType = 160;
+    /// <summary>패배 연출에서 신전이 무너진 뒤 첫 유닛을 부술 때까지의 초다.</summary>
+    private const double CollapseDelay = 0.6;
+    /// <summary>패배 연출에서 유닛 사이의 최대 간격(초)이다.</summary>
+    private const double CollapseGap = 0.15;
+    /// <summary>패배 연출에서 모든 유닛을 부수는 데 쓰는 최대 초다. 유닛이 많으면 간격을 줄인다.</summary>
+    private const double CollapseSpan = 3;
+    /// <summary>마지막 유닛이 부서진 뒤 폭발이 사라질 때까지 기다리는 초다. 웹에서 잰 폭발은 0.85초다.</summary>
+    private const double CollapseSettle = 1.2;
+    /// <summary>연출이 끝나지 않아도 결과를 알리는 한도(초)다.</summary>
+    private const double CollapseLimit = 8;
+    /// <summary>어떤 유닛의 HP보다도 큰 피해다.</summary>
+    private const int FatalDamage = int.MaxValue;
     /// <summary>프레임 코드의 강화 표시다. 최상위 다리는 이 표시가 있는 조각을 쓴다.</summary>
     private const byte HardFrame = 0x40;
 
@@ -165,6 +191,29 @@ public sealed class KeepIslandWorld
     private bool _reported;
     /// <summary>월드를 떠났는지다.</summary>
     private bool _closed;
+    /// <summary>무한 모드에서 마지막으로 알린 웨이브 번호다. 2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</summary>
+    private int _recorded;
+
+    /// <summary>패배 연출의 진행이다. 2027-01-01 DN 2.524(DN-KYIS-18)에서 추가했다.</summary>
+    private sealed class CollapseState
+    {
+        /// <summary>신전이 무너진 게임 시각이다.</summary>
+        public required double Begin { get; init; }
+        /// <summary>다음에 부수거나 다시 살펴볼 게임 시각이다.</summary>
+        public double Next { get; set; }
+        /// <summary>마지막으로 부순 게임 시각이다.</summary>
+        public double Last { get; set; }
+        /// <summary>유닛 사이의 간격(초)이다.</summary>
+        public double Gap { get; set; } = CollapseGap;
+        /// <summary>신전에서 가까운 순서로 부술 SID다.</summary>
+        public Queue<int> Queue { get; set; } = new();
+        /// <summary>폭발까지 모두 끝나 결과를 알려도 되는지다.</summary>
+        public bool Done { get; set; }
+    }
+    /// <summary>패배 연출이다. 지기 전에는 null이다. 2027-01-01 DN 2.524(DN-KYIS-18)에서 추가했다.</summary>
+    private CollapseState? _collapse;
+    /// <summary>신전이 무너져 패배 연출이 시작됐는지다. 이때부터 건설과 업그레이드를 받지 않는다. 2027-01-01 DN 2.524(DN-KYIS-18)에서 추가했다.</summary>
+    public bool Collapsing => _collapse is not null;
 
     /// <summary>계획과 장치를 받아 둔다. 월드는 바꾸지 않는다.</summary>
     /// <param name="plan">시작 계획이다.</param>
@@ -192,16 +241,16 @@ public sealed class KeepIslandWorld
     public KeepIslandLook? Look(int sid) => _enemies.GetValueOrDefault(sid)?.Look ?? (_bridges.Contains(sid) ? _plan.Data.Rules.BridgeLook : null);
     /// <summary>이 객체가 이 캠페인의 적인지다.</summary>
     public bool IsEnemy(int sid) => sid != 0 && (sid == _leaving || _enemies.ContainsKey(sid));
-    /// <summary>삭제해도 보상을 주지 않을 객체인지다. 적의 수입은 자료의 가치로 따로 주고 강화 다리는 지워지지 않는다.</summary>
-    public bool WithoutRefund(int sid) => IsEnemy(sid) || _bridges.Contains(sid);
+    /// <summary>삭제해도 보상을 주지 않을 객체인지다. 적의 수입은 자료의 가치로 따로 주고 강화 다리는 지워지지 않는다. 패배 연출로 부서지는 유닛도 같다.</summary>
+    public bool WithoutRefund(int sid) => Collapsing || IsEnemy(sid) || _bridges.Contains(sid);
 
     /// <summary>피해와 사격을 막는 객체인지다. 강화 다리, 가려진 구역 안의 적, 신전에 닿아 타는 적이 해당한다.</summary>
     public bool Protects(int sid) => _bridges.Contains(sid) || (_enemies.TryGetValue(sid, out EnemyRecord? enemy)
         && (enemy.BurnUntil is not null || BinaryPrimitives.ReadSingleLittleEndian(_hooks.Pool.Slot(sid)[YAt..]) < HiddenRows));
 
-    /// <summary>가려진 구역에 걸치는 배치인지다. 처음 배치를 놓는 동안에는 막지 않는다.</summary>
+    /// <summary>가려진 구역에 걸치는 배치인지다. 처음 배치를 놓는 동안에는 막지 않고, 패배 연출 중에는 어디든 막는다.</summary>
     /// <param name="query">좌표가 발자국의 오른쪽 아래 칸인 배치 질의다.</param>
-    public bool HidesPlacement(CanonPlacementQuery query) => _last is not null && query.Y - _hooks.Record(query.Type).FootY + 1 < HiddenRows;
+    public bool HidesPlacement(CanonPlacementQuery query) => _last is not null && (Collapsing || query.Y - _hooks.Record(query.Type).FootY + 1 < HiddenRows);
 
     /// <summary>자료의 경로를 이동용 점과 방향으로 편다. 꺾이는 곳은 같은 점을 새 방향으로 한 번 더 넣어 제자리에서 돈다.</summary>
     /// <param name="path">꼭짓점이다.</param>
@@ -277,9 +326,64 @@ public sealed class KeepIslandWorld
         _leaving = 0; double seconds = Math.Max(0, now - last); _last = now;
         // 진행 중 목록이 바뀌므로 사본을 돈다.
         foreach ((int sid, EnemyRecord enemy) in _enemies.ToArray()) Step(sid, enemy, now, seconds);
-        Waves.Advance(seconds);
+        Waves.Advance(seconds); if (Waves.Finished) Waves.SettleMoney(_hooks.Money());
+        if (_plan.Stage.Endless is not null && Waves.Phase == KeepIslandPhase.Wave && Waves.Wave + 1 != _recorded) { _recorded = Waves.Wave + 1; _hooks.WaveStarted?.Invoke(_recorded); }
+        if (Waves.Phase == KeepIslandPhase.Lost) Collapse(now); // 패배하면 유닛이 모두 부서진 뒤에 알린다(사용자 요청).
         // 승패 안내는 다른 창이 열려 있으면 거부되므로 열릴 때까지 매 프레임 다시 요청한다.
-        if (Waves.Finished && !_reported) _reported = _hooks.Outcome(Waves.Phase == KeepIslandPhase.Won ? "Succeeded" : "Failed");
+        if (Waves.Finished && !_reported && _collapse is null or { Done: true }) _reported = _hooks.Outcome(Waves.Phase == KeepIslandPhase.Won ? "Succeeded" : "Failed");
+    }
+
+    /// <summary>패배 연출 한 프레임이다. 신전에서 가까운 유닛부터 간격을 두고 부수고, 마지막 폭발이 사라지면 끝낸다.</summary>
+    /// <param name="now">현재 게임 시각이다. 일시 정지하면 함께 멈춘다.</param>
+    /// <remarks>부수는 동안 새로 나온 유닛도 이어서 부순다. 다리는 그대로 둔다. 본보기는 webpj의 #collapsing이다. 2027-01-01 DN 2.524(DN-KYIS-18)에서 추가했다.</remarks>
+    private void Collapse(double now)
+    {
+        if (_collapse is not { Done: false } work) return;
+        if (now >= work.Begin + CollapseLimit) { work.Done = true; return; }
+        if (now < work.Next) return;
+        if (work.Queue.Count == 0)
+        {
+            work.Queue = new(Units());
+            if (work.Queue.Count == 0) { work.Next = now + CollapseGap; work.Done = now >= work.Last + CollapseSettle && !Exploding(); return; }
+            work.Gap = Math.Min(CollapseGap, CollapseSpan / work.Queue.Count);
+        }
+        // 지난 시간만큼 부순다. 이미 다른 폭발에 휩쓸려 사라진 유닛은 건너뛴다.
+        while (work.Queue.Count != 0 && work.Next <= now)
+        {
+            int sid = work.Queue.Dequeue(); if (!Standing(sid)) continue;
+            _hooks.Damage(sid, FatalDamage); if (Standing(sid)) _hooks.Wreck(sid); // 피해를 받지 않는 상태면 폭발과 함께 지운다.
+            work.Last = now; work.Next += work.Gap;
+        }
+        if (work.Queue.Count == 0) work.Next = now + CollapseGap; // 남은 유닛이 있는지 잠시 뒤에 다시 본다.
+    }
+
+    /// <summary>폭발 그림이 아직 남아 있는지다. 화면이 느린 기기에서 폭발이 끝나기 전에 패배 창이 뜨는 것을 막는다. 2027-01-01 DN 2.524(DN-KYIS-18)에서 추가했다.</summary>
+    private bool Exploding()
+    {
+        // 월드의 모든 슬롯에서 폭발 객체를 찾는다.
+        for (int sid = 2; sid < _hooks.Pool.Capacity; sid++) { ReadOnlySpan<byte> raw = _hooks.Pool.Slot(sid); if (raw[RawSidPool.TypeOffset] == ExplosionType && (raw[StateAt] & Gone) == 0) return true; }
+        return false;
+    }
+
+    /// <summary>아직 서 있는 플레이어의 건물이나 유닛인지다. HP가 없는 지형·효과, 배경 인물, 다리는 아니다. 2027-01-01 DN 2.524(DN-KYIS-18)에서 추가했다.</summary>
+    private bool Standing(int sid)
+    {
+        ReadOnlySpan<byte> raw = _hooks.Pool.Slot(sid); uint type = raw[RawSidPool.TypeOffset];
+        return (raw[StateAt] & Gone) == 0 && raw[OwnerAt] == Player && type != DudeType && type != BridgeType && sid != Temple && _hooks.Record(type).MaxHitPoints > 0;
+    }
+
+    /// <summary>남아 있는 플레이어 유닛이다. 신전에서 가까운 순서이고 거리가 같으면 번호가 작은 것이 먼저라 네 판본의 순서가 같다. 2027-01-01 DN 2.524(DN-KYIS-18)에서 추가했다.</summary>
+    private IEnumerable<int> Units()
+    {
+        var list = new List<(double Distance, int Sid)>(); KeepIslandCell temple = _plan.Stage.Temple;
+        // 월드의 모든 슬롯에서 플레이어 유닛만 모은다.
+        for (int sid = 2; sid < _hooks.Pool.Capacity; sid++)
+        {
+            if (!Standing(sid)) continue;
+            ReadOnlySpan<byte> raw = _hooks.Pool.Slot(sid); double x = BinaryPrimitives.ReadSingleLittleEndian(raw[XAt..]) - temple.X, y = BinaryPrimitives.ReadSingleLittleEndian(raw[YAt..]) - temple.Y;
+            list.Add((Math.Sqrt(x * x + y * y), sid));
+        }
+        list.Sort(); return list.Select(item => item.Sid);
     }
 
     /// <summary>월드를 떠난다. 이 뒤에는 어떤 판정도 하지 않는다. 여러 번 불러도 된다.</summary>
@@ -293,7 +397,11 @@ public sealed class KeepIslandWorld
         if (_closed) return false;
         if (_bridges.Contains(sid)) return true;
         if (_enemies.TryGetValue(sid, out EnemyRecord? enemy)) Leave(sid, enemy);
-        else if (sid == Temple && Temple != 0) Waves.TempleLost();
+        else if (sid == Temple && Temple != 0)
+        {
+            bool over = Waves.Finished; Waves.TempleLost(); Waves.SettleMoney(_hooks.Money()); // 무너지는 순간의 금액이다.
+            if (!over) { double begin = _last ?? 0; _collapse = new() { Begin = begin, Next = begin + CollapseDelay, Last = begin }; }
+        }
         return false;
     }
 
@@ -333,7 +441,8 @@ public sealed class KeepIslandWorld
         KeepIslandMovement? movement = Movement(spawn.Unit);
         if (movement == KeepIslandMovement.Balloon) _hooks.Pool.RawSlot(sid)[HeightAt] = CruiseHeight;
         _hooks.Pop(sid, start.X, start.Y, 0);
-        _hooks.HitPoints(sid, Math.Max(1, Round(unit.Hp * tier.Hp * _plan.HitPoints * _plan.Data.Rules.WaveHp(Waves.Wave))));
+        double strength = Math.Max(1, Math.Floor(unit.Hp * tier.Hp * _plan.HitPoints * stage.WaveHp(Waves.Wave, _plan.Data.Rules) + 0.5));
+        _hooks.HitPoints(sid, (int)Math.Min(strength, stage.Endless?.HpLimit ?? int.MaxValue)); // 무한 모드에서는 32비트를 넘지 않게 상한을 둔다.
         if (movement is { } kind) enemy.Path = _hooks.Walk(sid, kind, unit.Air ? [start, end] : points, directions, (float)speed, () => Arrive(sid, enemy));
     }
 
@@ -379,7 +488,7 @@ public sealed class KeepIslandWorld
     {
         _leaving = sid; _enemies.Remove(sid);
         if (enemy.BurnUntil is not null) { Waves.EnemyArrived(); return; }
-        Waves.EnemyKilled();
+        Waves.EnemyKilled(); if (Waves.Phase == KeepIslandPhase.Lost) return; // 진 뒤의 처치는 수입이 없다.
         int reward = enemy.Value * _plan.Data.Rules.KillRewardPercent / 100;
         if (reward > 0) _hooks.Reward(reward);
     }

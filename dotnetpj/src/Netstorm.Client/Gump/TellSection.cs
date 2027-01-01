@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Netstorm.Assets;
+using Netstorm.Client.Mission;
 using Netstorm.Core.Original;
 
 namespace Netstorm.Client.Gump; // 실제 Config 등록부와 HTML 창 사이의 Tell 경계다.
@@ -106,8 +107,19 @@ public static class TellSection
             }
         });
         // 현재 설정의 언어를 제품 Tell 확장에도 전달해 버전 창과 추가 항목을 같은 언어로 표시한다.
-        return body is null ? null : ProductPresentation.TellBody(name, body,
-            ClientSurfaceGlobals.RootLanguageNumber(config.Configuration.Get("currentLanguage")));
+        if (body is null) return null;
+        string shown = ProductPresentation.TellBody(name, body, ClientSurfaceGlobals.RootLanguageNumber(config.Configuration.Get("currentLanguage")));
+        return string.Equals(CString(name), KeepIslandStages.ListName + ".overview", StringComparison.OrdinalIgnoreCase) ? WithEndless(shown, config) : shown;
+    }
+
+    /// <summary>21차 캠페인의 스테이지 목록에 무한 모드 행을 더한다. 1스테이지를 깨야 고를 수 있다.</summary>
+    /// <param name="body">목록 대본의 본문이다.</param>
+    /// <param name="config">문구를 담은 목록 대본과 진행 값을 읽을 같은 설정이다.</param>
+    /// <remarks>2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</remarks>
+    private static string WithEndless(string body, ConfigInterface config)
+    {
+        using var list = new Config(config.Registry, "keepIslandTexts"); config.LoadFile(list, config.PathSpec("missionSpec", KeepIslandStages.ListName));
+        return KeepIslandText.AddEndless(body, key => list.GetRaw(key) ?? "", config.GetInt("DoneKeepIsland1") != 0, config.GetInt("Done" + KeepIslandStages.EndlessName));
     }
 
     /// <summary>실제 param을 창 생성 전체 동안 등록하고 본문 발견 여부와 생성 serial을 반환한다.</summary>

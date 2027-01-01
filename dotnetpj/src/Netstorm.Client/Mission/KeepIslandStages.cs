@@ -104,8 +104,14 @@ public sealed record KeepIslandGeyser(KeepIslandCell Cell, int Power);
 /// <param name="Seed">지형 씨앗이다.</param>
 public sealed record KeepIslandTerrain(int Pattern, int Rotation, int Column, int Row, int Seed);
 
+/// <summary>끝이 없는 스테이지의 규칙이다. 2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</summary>
+/// <param name="RepeatFrom">자료의 웨이브가 끝난 뒤 되풀이할 첫 웨이브 번호다. 1부터 센다.</param>
+/// <param name="HpPercent">자료를 넘어선 뒤 웨이브마다 복리로 느는 적 HP의 비율(%)이다.</param>
+/// <param name="HpLimit">적 하나의 HP 상한이다. HP를 32비트에 저장하므로 둔다.</param>
+public sealed record KeepIslandEndless(int RepeatFrom, double HpPercent, int HpLimit);
+
 /// <summary>스테이지 하나의 자료다.</summary>
-/// <param name="Id">미션 이름이다(KeepIsland1~6).</param>
+/// <param name="Id">미션 이름이다(KeepIsland1~7). 7이 무한 모드다.</param>
 /// <param name="HiddenRows">이 줄보다 위가 가려진 구역이다.</param>
 /// <param name="Island">섬이다.</param>
 /// <param name="Temple">신전의 오른쪽 아래 칸이다.</param>
@@ -114,9 +120,33 @@ public sealed record KeepIslandTerrain(int Pattern, int Rotation, int Column, in
 /// <param name="Paths">갈래마다의 꼭짓점이다. 첫 점에서 적이 나오고 끝 점이 신전 앞이다.</param>
 /// <param name="Stubs">길 옆에 남는 다리 조각의 팔이다. 모양일 뿐 적은 지나지 않는다.</param>
 /// <param name="Waves">웨이브마다의 묶음이다.</param>
+/// <param name="Endless">무한 모드의 규칙이다. 끝이 있는 스테이지는 null이다. 2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</param>
 public sealed record KeepIslandStage(string Id, int HiddenRows, KeepIslandTerrain Island, KeepIslandCell Temple,
     IReadOnlyList<KeyValuePair<string, KeepIslandCell>> Workshops, IReadOnlyList<KeepIslandGeyser> Geysers,
-    IReadOnlyList<IReadOnlyList<KeepIslandCell>> Paths, IReadOnlyList<KeepIslandCell> Stubs, IReadOnlyList<IReadOnlyList<KeepIslandGroup>> Waves);
+    IReadOnlyList<IReadOnlyList<KeepIslandCell>> Paths, IReadOnlyList<KeepIslandCell> Stubs, IReadOnlyList<IReadOnlyList<KeepIslandGroup>> Waves, KeepIslandEndless? Endless = null)
+{
+    /// <summary>이 웨이브에 나오는 묶음이다. 무한 모드는 자료가 끝나면 정해진 웨이브부터 마지막까지를 되풀이한다. 2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</summary>
+    /// <param name="wave">0부터 센 웨이브 번호다.</param>
+    public IReadOnlyList<KeepIslandGroup> Groups(int wave)
+    {
+        if (wave < Waves.Count || Endless is null) return Waves[wave];
+        int from = Endless.RepeatFrom - 1; return Waves[from + (wave - Waves.Count) % (Waves.Count - from)];
+    }
+
+    /// <summary>이 웨이브에 나오는 적의 HP에 곱할 배율이다. 무한 모드는 자료의 마지막 웨이브까지 공통 식을 쓰고 그 뒤로는 복리로 늘린다.</summary>
+    /// <param name="wave">0부터 센 웨이브 번호다.</param>
+    /// <param name="rules">공통 규칙이다.</param>
+    /// <remarks>네 판본의 값이 같도록 거듭제곱 함수 대신 차례로 곱한다. 2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</remarks>
+    public double WaveHp(int wave, KeepIslandRules rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules); int last = Waves.Count - 1;
+        if (Endless is null || wave <= last) return rules.WaveHp(wave);
+        double scale = rules.WaveHp(last);
+        // 자료를 넘어선 웨이브 수만큼 곱한다. 상한은 부르는 쪽이 정한다.
+        for (int step = last; step < wave && double.IsFinite(scale); step++) scale *= (100 + Endless.HpPercent) / 100;
+        return scale;
+    }
+}
 
 /// <summary>여섯 스테이지의 공통 자료와 시작 자료를 만드는 규칙이다.</summary>
 /// <remarks>사용법은 <see cref="Parse"/>로 읽고 <see cref="Find"/>로 스테이지를 골라 <see cref="FileSource"/>를 Guide의 Begin에 넘기는 것이다.
@@ -125,6 +155,10 @@ public sealed class KeepIslandStages
 {
     /// <summary>게임 자료 안의 스테이지 자료 경로다.</summary>
     public const string DataPath = "d/keepIslandStages.json";
+    /// <summary>게임 자료 안의 무한 모드 자료 경로다. 2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</summary>
+    public const string EndlessPath = "d/keepIslandEndless.json";
+    /// <summary>무한 모드 스테이지의 이름이다. 2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</summary>
+    public const string EndlessName = "KeepIsland7";
     /// <summary>캠페인 목록 대본의 이름이다. 확장자는 언어다.</summary>
     public const string ListName = "KeepIsland";
     /// <summary>빈 월드를 만들 때 바탕으로 쓰는 요새다. 스커미시의 시작 섬과 같은 원본 파일이다.</summary>
@@ -140,12 +174,12 @@ public sealed class KeepIslandStages
     public required IReadOnlyDictionary<string, KeepIslandUnit> Units { get; init; }
     /// <summary>강화 단계다.</summary>
     public required IReadOnlyList<KeepIslandTier> Tiers { get; init; }
-    /// <summary>여섯 스테이지다.</summary>
+    /// <summary>여섯 스테이지와, 자료가 있으면 그 뒤의 무한 모드다.</summary>
     public required IReadOnlyList<KeepIslandStage> Stages { get; init; }
 
     /// <summary>이 이름이 이 캠페인의 스테이지인지 본다. 대소문자는 가리지 않는다.</summary>
     /// <param name="name">미션 이름이다. null이면 거짓이다.</param>
-    public static bool IsMission(string? name) => name is { Length: 11 } && name.StartsWith(ListName, StringComparison.OrdinalIgnoreCase) && name[10] is >= '1' and <= '6';
+    public static bool IsMission(string? name) => name is { Length: 11 } && name.StartsWith(ListName, StringComparison.OrdinalIgnoreCase) && name[10] is >= '1' and <= '7';
 
     /// <summary>이름으로 스테이지를 찾는다.</summary>
     /// <returns>없으면 null이다.</returns>
@@ -153,8 +187,9 @@ public sealed class KeepIslandStages
 
     /// <summary>UTF-8 JSON 자료를 읽는다.</summary>
     /// <param name="json">stages.json의 바이트다.</param>
-    /// <exception cref="InvalidDataException">형식 번호가 다르거나 스테이지가 없다.</exception>
-    public static KeepIslandStages Parse(ReadOnlyMemory<byte> json)
+    /// <param name="endless">endless.json의 바이트다. 없으면 무한 모드 없이 읽는다.</param>
+    /// <exception cref="InvalidDataException">형식 번호가 다르거나 스테이지가 없거나 무한 모드의 규칙이 잘못됐다.</exception>
+    public static KeepIslandStages Parse(ReadOnlyMemory<byte> json, ReadOnlyMemory<byte> endless = default)
     {
         using var document = JsonDocument.Parse(json);
         JsonElement root = document.RootElement;
@@ -173,8 +208,19 @@ public sealed class KeepIslandStages
                 new(spawn.GetProperty("pace").GetDouble(), spawn.GetProperty("minGap").GetDouble(), spawn.GetProperty("restEvery").GetInt32(), spawn.GetProperty("restSeconds").GetDouble(), spawn.GetProperty("airSpread").GetInt32())),
             Units = root.GetProperty("units").EnumerateObject().ToDictionary(item => item.Name, item => Unit(item.Value), StringComparer.OrdinalIgnoreCase),
             Tiers = [.. root.GetProperty("tiers").EnumerateArray().Select(Tier)],
-            Stages = [.. root.GetProperty("stages").EnumerateArray().Select(Stage)],
+            Stages = [.. root.GetProperty("stages").EnumerateArray().Select(Stage), .. EndlessStage(endless)],
         };
+    }
+
+    /// <summary>무한 모드 자료에서 스테이지 하나를 읽는다. 자료가 없으면 빈 목록이다. 2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</summary>
+    private static KeepIslandStage[] EndlessStage(ReadOnlyMemory<byte> json)
+    {
+        if (json.IsEmpty) return [];
+        using var document = JsonDocument.Parse(json); JsonElement root = document.RootElement, item = root.GetProperty("stage"), rule = item.GetProperty("endless");
+        var endless = new KeepIslandEndless(rule.GetProperty("repeatFrom").GetInt32(), rule.GetProperty("hpPercent").GetDouble(), rule.GetProperty("hpLimit").GetInt32());
+        KeepIslandStage stage = Stage(item) with { Endless = endless };
+        if (root.GetProperty("format").GetInt32() != Format || endless.RepeatFrom < 1 || endless.RepeatFrom > stage.Waves.Count || endless.HpPercent <= 0 || endless.HpLimit <= 0) throw new InvalidDataException("Twisted Tide 무한 모드 자료 형식 오류");
+        return [stage];
     }
 
     /// <summary>적 유닛 한 종류를 읽는다.</summary>

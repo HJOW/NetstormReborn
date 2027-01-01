@@ -8,6 +8,8 @@ namespace Netstorm.Client.Host;
 /// <summary>"Twisted Tide" 스테이지의 세션 연결이다. 다른 미션에서는 아무 일도 하지 않는다.</summary>
 public sealed partial class HostSession
 {
+    /// <summary>폭발과 함께 지우는 삭제 표시다. 2027-01-01 DN 2.524(DN-KYIS-18)에서 추가했다.</summary>
+    private const uint ExplodeDelete = 0x100000;
     /// <summary>적이 얼어 있는 동안 붙어 있는 정기 사건의 번호다.</summary>
     private const uint FrozenEvent = 0x5105;
     /// <summary>현재 스테이지의 처리다. 이 캠페인이 아니면 null이다.</summary>
@@ -41,9 +43,10 @@ public sealed partial class HostSession
 
     /// <summary>미션 월드를 적재하고 장치를 모두 설치한 뒤 스테이지의 시작 배치를 놓는다.</summary>
     /// <param name="plan">시작 계획이다.</param>
+    /// <param name="record">무한 모드에서 웨이브가 시작될 때 그 번호를 받는 장치다. 2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</param>
     /// <exception cref="InvalidOperationException">이미 배치했거나 필요한 장치가 없다.</exception>
     /// <remarks>본보기는 webpj의 keep-island-world.js와 raw-campaign-session.js buildKeepIslandWorld다. 2026-12-29 DN 2.495(DN-KYIS-02)에서 추가했다.</remarks>
-    public void BuildKeepIslandWorld(KeepIslandPlan plan)
+    public void BuildKeepIslandWorld(KeepIslandPlan plan, Action<int>? record = null)
     {
         ArgumentNullException.ThrowIfNull(plan); RequireWorldEffectLifetime();
         if (_keepIsland is not null) throw new InvalidOperationException("Twisted Tide 배치 중복");
@@ -63,7 +66,8 @@ public sealed partial class HostSession
             Walk = (sid, kind, points, directions, speed, arrive) => StartFixedPath(sid, kind, points, directions, speed, arrive)?.Runtime,
             Burn = sid => _ = WorldBurning.Add(sid, 1), Damage = (sid, amount) => _ = DamageWorldResult(sid, amount, 0),
             Reward = amount => reward.AddSp(KeepIslandWorld.Player, amount),
-            Explode = ExplodeKeepIslandEnemy,
+            Explode = ExplodeKeepIslandEnemy, WaveStarted = record,
+            Wreck = sid => DestroyWorldObject(sid, ExplodeDelete), Money = () => BitConverter.UInt32BitsToSingle(Sp.Get(KeepIslandWorld.Player)),
             Outcome = name =>
             {
                 _outcomeRunsOn = name == "Succeeded"; // 이겼을 때는 안내가 떠 있어도 게임이 계속 흐른다.
@@ -91,7 +95,7 @@ public sealed partial class HostSession
     {
         _keepIslandUpgrades = new(plan.Data.Rules.Upgrade, name => checked((uint)FindTypeByName(types, name)), new()
         {
-            Pool = Pool, Now = () => PlayerProcessClock.Now, Record = type => types[(int)type], Fixed = sid => _keepIsland is not { } island || sid == island.Temple || island.Bridges.Contains(sid),
+            Pool = Pool, Now = () => PlayerProcessClock.Now, Record = type => types[(int)type], Fixed = sid => _keepIsland is not { } island || island.Collapsing || sid == island.Temple || island.Bridges.Contains(sid),
             Cost = reward.TypeCostUnits, Money = () => BitConverter.UInt32BitsToSingle(Sp.Get(KeepIslandWorld.Player)), Pay = amount => reward.AddSp(KeepIslandWorld.Player, -amount),
             MaxHitPoints = reward.MaxHitPoints, Home = sid => FlyerBody.Home(checked((ushort)sid)),
             Picture = type => FixedPacketNeed(BindLivePlayerWorld().Create)(type, 2), Owner = SetWorldObjectOwner, Pop = (sid, x, y) => PopWorldObject(sid, x, y, 0),

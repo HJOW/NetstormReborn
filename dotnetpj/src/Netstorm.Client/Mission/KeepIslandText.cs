@@ -7,12 +7,12 @@ namespace Netstorm.Client.Mission;
 /// <summary>화면 표시에 쓰는 진행 상태다. 값이 같으면 다시 그리지 않는다.</summary>
 /// <param name="Phase">현재 단계다.</param>
 /// <param name="Wave">1부터 센 웨이브 번호다.</param>
-/// <param name="Waves">전체 웨이브 수다.</param>
+/// <param name="Waves">전체 웨이브 수다. 무한 모드는 0이다.</param>
 /// <param name="Countdown">올림한 남은 초다.</param>
 /// <param name="Remaining">남은 적의 수다.</param>
 public readonly record struct KeepIslandStatus(KeepIslandPhase Phase, int Wave, int Waves, int Countdown, int Remaining);
 
-/// <summary>위쪽 표시 줄과 승리 창의 문구다.</summary>
+/// <summary>위쪽 표시 줄, 승패 창의 실적, 스테이지 목록의 무한 모드 행이다.</summary>
 /// <remarks>틀은 언어별 목록 대본 KeepIsland.언어에서 읽고 %1·%2를 채운다. 본보기는 webpj의 core/keep-island-text.js다. 2026-12-29 DN 2.495(DN-KYIS-03)에서 추가했다.</remarks>
 public static class KeepIslandText
 {
@@ -62,14 +62,47 @@ public static class KeepIslandText
         ArgumentNullException.ThrowIfNull(text);
         if (status.Phase is KeepIslandPhase.Won or KeepIslandPhase.Lost) return string.Empty;
         string second = status.Phase == KeepIslandPhase.Countdown ? Fill(text("textCountdown"), KeepIslandWaves.Clock(status.Countdown)) : Fill(text("textEnemies"), Number(status.Remaining));
+        if (status.Waves == 0) return Fill(text("textWaveEndless"), Number(status.Wave)) + "\n" + second; // 무한 모드는 전체 수가 없다.
         return Fill(text("textWave"), Number(Math.Min(status.Wave, status.Waves)), Number(status.Waves)) + "\n" + second;
     }
 
-    /// <summary>승리 창 본문의 플레이 시간과 파괴 수를 채운다.</summary>
+    /// <summary>승패 창 본문에 이번 판의 실적을 넣는다.</summary>
     /// <param name="body">대본의 본문이다.</param>
     /// <param name="waves">이번 판의 진행이다. 없으면 본문을 그대로 돌려준다.</param>
-    public static string Result(string body, KeepIslandWaves? waves) => waves is null ? body
-        : body.Replace("%KEEP_TIME%", KeepIslandWaves.Clock(waves.Elapsed), StringComparison.Ordinal).Replace("%KEEP_KILLS%", Number(waves.Kills), StringComparison.Ordinal);
+    /// <param name="section">대본의 구역 이름이다. 승리와 패배가 아니면 본문을 그대로 돌려준다.</param>
+    /// <param name="text">목록 대본의 문구 틀을 키로 읽는 함수다.</param>
+    /// <param name="best">무한 모드의 최고 웨이브다. 무한 모드가 아니면 0이다.</param>
+    /// <remarks>승리 창은 플레이 시간과 파괴한 적 수를 채우고 그 아래에 스톰파워를 더한다. 패배 창은 대본에 실적 줄이 없으므로 단추 앞에 시간·적·스톰파워·웨이브를 넣는다.
+    /// 여섯 스테이지의 대본은 고치지 않았다. 본보기는 webpj의 fillKeepIslandResult다. 2027-01-01 DN 2.524(DN-KYIS-18)에서 패배 창과 스톰파워를 더했다.</remarks>
+    public static string Result(string body, KeepIslandWaves? waves, string section, Func<string, string> text, int best = 0)
+    {
+        ArgumentNullException.ThrowIfNull(body); ArgumentNullException.ThrowIfNull(section); ArgumentNullException.ThrowIfNull(text);
+        if (waves is null) return body;
+        string clock = KeepIslandWaves.Clock(waves.Elapsed), money = Fill(text("textMoney"), (waves.Money ?? 0).ToString(CultureInfo.InvariantCulture));
+        if (section.Equals("Succeeded", StringComparison.OrdinalIgnoreCase))
+            return body.Replace("%KEEP_TIME%", clock, StringComparison.Ordinal).Replace("%KEEP_KILLS%", Number(waves.Kills) + "<br>\n" + money, StringComparison.Ordinal);
+        if (!section.Equals("Failed", StringComparison.OrdinalIgnoreCase)) return body;
+        int button = body.IndexOf("$Button=", StringComparison.Ordinal); if (button < 0) return body;
+        List<string> lines = [Fill(text("textPlayTime"), clock), Fill(text("textKills"), Number(waves.Kills)), money, Fill(text("textReached"), Number(waves.Wave + 1))];
+        if (best > 0) lines.Add(Fill(text("textBest"), Number(best)));
+        return body.Insert(button, "<p>\n" + string.Join("<br>\n", lines) + "\n");
+    }
+
+    /// <summary>스테이지 목록의 마지막 스테이지 아래에 무한 모드 행을 넣는다.</summary>
+    /// <param name="body">목록 대본의 본문이다.</param>
+    /// <param name="text">목록 대본의 문구 틀을 키로 읽는 함수다.</param>
+    /// <param name="open">고를 수 있는지다.</param>
+    /// <param name="best">지금까지의 최고 웨이브다. 없으면 0이다.</param>
+    /// <returns>목록 행이 없거나 이미 넣었거나 문구가 없으면 본문 그대로다.</returns>
+    /// <remarks>승리가 없으므로 완료 표시 대신 최고 웨이브를 이름 옆에 보인다. 본보기는 webpj의 addKeepIslandEndless다. 2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</remarks>
+    public static string AddEndless(string body, Func<string, string> text, bool open, int best)
+    {
+        ArgumentNullException.ThrowIfNull(body); ArgumentNullException.ThrowIfNull(text);
+        string entry = ",MissionBegin," + KeepIslandStages.EndlessName + ",", label = best > 0 ? Fill(text("textEndlessBest"), Number(best)) : text("textEndless");
+        int last = body.LastIndexOf("$Checked=", StringComparison.Ordinal); if (last < 0 || label.Length == 0 || body.Contains(entry, StringComparison.Ordinal)) return body;
+        int end = body.IndexOf('\n', last); string row = "$Checked=" + label + entry + "0," + (open ? "1" : "0") + "\n";
+        return end < 0 ? body + "\n" + row : body.Insert(end + 1, row);
+    }
 
     /// <summary>틀의 %1, %2를 차례로 채운다.</summary>
     private static string Fill(string template, params string[] values)

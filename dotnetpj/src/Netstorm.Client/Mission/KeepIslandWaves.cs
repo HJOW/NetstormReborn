@@ -50,6 +50,8 @@ public sealed class KeepIslandWaves
     public int Kills { get; private set; }
     /// <summary>지금 살아 있는 적의 수다.</summary>
     public int Alive { get; private set; }
+    /// <summary>승패가 정해진 순간의 플레이어 스톰파워다. 소수는 버린다. 정해지기 전에는 null이며 그 뒤의 파괴와 채취로 바뀌지 않는다. 2027-01-01 DN 2.524(DN-KYIS-18)에서 추가했다.</summary>
+    public long? Money { get; private set; }
 
     /// <summary>첫 카운트다운부터 시작한다.</summary>
     /// <param name="stage">진행할 스테이지다.</param>
@@ -61,8 +63,8 @@ public sealed class KeepIslandWaves
         _stage = stage; _rules = rules; _spawn = spawn; Countdown = rules.FirstCountdown;
     }
 
-    /// <summary>전체 웨이브 수다.</summary>
-    public int WaveCount => _stage.Waves.Count;
+    /// <summary>전체 웨이브 수다. 끝이 없는 무한 모드는 0이다.</summary>
+    public int WaveCount => _stage.Endless is null ? _stage.Waves.Count : 0;
     /// <summary>승패가 정해졌는지다.</summary>
     public bool Finished => Phase is KeepIslandPhase.Won or KeepIslandPhase.Lost;
     /// <summary>아직 나오지 않은 적과 살아 있는 적의 합이다.</summary>
@@ -135,14 +137,18 @@ public sealed class KeepIslandWaves
     /// <summary>신전이 파괴됐다. 이미 이긴 뒤에는 바뀌지 않는다.</summary>
     public void TempleLost() { if (Finished) return; Phase = KeepIslandPhase.Lost; _queue.Clear(); }
 
+    /// <summary>승패가 정해진 순간의 금액을 한 번만 적는다. 아직 정해지지 않았거나 이미 적었으면 아무것도 하지 않는다. 2027-01-01 DN 2.524(DN-KYIS-18)에서 추가했다.</summary>
+    /// <param name="money">플레이어의 현재 스톰파워다.</param>
+    public void SettleMoney(double money) { if (Finished && Money is null) Money = (long)Math.Max(0, Math.Floor(money)); }
+
     /// <summary>현재 번호의 웨이브를 시작한다.</summary>
-    private void Begin() { Phase = KeepIslandPhase.Wave; WaveTime = 0; _queue = new(SpawnList(_stage.Waves[Wave], _rules.Spawn)); }
+    private void Begin() { Phase = KeepIslandPhase.Wave; WaveTime = 0; _queue = new(SpawnList(_stage.Groups(Wave), _rules.Spawn)); }
 
     /// <summary>나올 적과 살아 있는 적이 모두 없으면 다음 카운트다운이나 승리로 넘어간다.</summary>
     private void Settle()
     {
         if (Phase != KeepIslandPhase.Wave || Remaining != 0) return;
-        if (Wave + 1 >= WaveCount) { Phase = KeepIslandPhase.Won; return; }
+        if (WaveCount != 0 && Wave + 1 >= WaveCount) { Phase = KeepIslandPhase.Won; return; }
         Wave++; Phase = KeepIslandPhase.Countdown; Countdown = _rules.NextCountdown;
     }
 }

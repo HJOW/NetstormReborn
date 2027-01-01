@@ -129,7 +129,7 @@ $RequiredPublishEntries = @(
     # 2026-12-29 DN-SUB-01(2.494): 네 언어의 인트로 번역 자막
     'lang/intro-subtitles.json',
     # 2026-12-29 DN-KYIS-01(2.495): 21차 캠페인의 스테이지 자료와 언어별 대본
-    'game-data/d/keepIslandStages.json', 'game-data/d/KeepIsland.english', 'game-data/d/KeepIsland6.korean', 'game-data/d/KeepIsland6.japanese',
+    'game-data/d/keepIslandStages.json', 'game-data/d/keepIslandEndless.json', 'game-data/d/KeepIsland7.english', 'game-data/d/KeepIsland7.korean', 'game-data/d/KeepIsland.english', 'game-data/d/KeepIsland6.korean', 'game-data/d/KeepIsland6.japanese',
     'game-data/d/KeepIsland6.german', 'game-data/d/KeepIsland6.french', 'game-data/d/KeepIsland6.spanish',
     # 2026-12-25 DN-ENH-5: 옵션 「향상된 에셋 사용」이 읽는 묶음과 출처 고지
     'enhanced/pack-2x/manifest.json', 'enhanced/pack-2x/shapes.nsep', 'enhanced/pack-2x/cursors.nsep', 'enhanced/NOTICE.txt',

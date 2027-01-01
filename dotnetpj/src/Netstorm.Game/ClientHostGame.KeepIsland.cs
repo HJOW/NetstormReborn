@@ -14,7 +14,7 @@ public sealed partial class ClientHostGame
 {
     /// <summary>마지막으로 시작한 스테이지의 계획이다. 다시 시작할 때도 같은 계획을 쓰되 난이도는 그때의 값으로 바꾼다.</summary>
     private KeepIslandPlan? _keepIslandPlan;
-    /// <summary>한 번 읽은 여섯 스테이지의 자료다.</summary>
+    /// <summary>한 번 읽은 여섯 스테이지와 무한 모드의 자료다.</summary>
     private KeepIslandStages? _keepIslandStages;
     /// <summary>화면 문구 틀과 그것을 읽은 파일 경로다. 언어가 바뀌면 경로가 달라져 다시 읽는다.</summary>
     private (string Path, IReadOnlyDictionary<string, string> Texts)? _keepIslandTexts;
@@ -38,7 +38,7 @@ public sealed partial class ClientHostGame
     }
 
     /// <summary>스테이지의 대본과 월드 fort를 만들어 일반 미션처럼 시작한다. 파일은 쓰지 않는다.</summary>
-    /// <param name="name">미션 이름이다(KeepIsland1~6).</param>
+    /// <param name="name">미션 이름이다(KeepIsland1~7).</param>
     /// <remarks>자료나 바탕 요새를 읽지 못하면 기록만 남기고 화면을 그대로 둔다.</remarks>
     private void StartKeepIsland(string name)
     {
@@ -48,7 +48,7 @@ public sealed partial class ClientHostGame
         if (_keepIslandStages is null)
         {
             if (startup.Files.TryReadAllBytes(KeepIslandStages.DataPath) is not { } json) { ErrorLog.Note("Twisted Tide: 스테이지 자료 없음 " + KeepIslandStages.DataPath); return; }
-            _keepIslandStages = KeepIslandStages.Parse(json);
+            _keepIslandStages = KeepIslandStages.Parse(json, startup.Files.TryReadAllBytes(KeepIslandStages.EndlessPath) ?? []);
         }
         KeepIslandStages data = _keepIslandStages;
         if (data.Find(name) is not { } stage) { ErrorLog.Note("Twisted Tide: 자료에 없는 스테이지 " + name); return; }
@@ -73,7 +73,7 @@ public sealed partial class ClientHostGame
         // 다시 시작하면 이 자리로 바로 온다. 전에는 처음 시작할 때의 난이도가 남았다. 2026-12-30 DN 2.514(DN-KYIS-15)
         if (_startup is { } startup) _keepIslandPlan = plan = plan with { HitPoints = plan.Data.DifficultyHp(DifficultyRules.CurrentDifficulty(startup.Configuration)) };
         _minimapGlobals.Colors.HiddenRows = plan.Stage.HiddenRows;
-        session.BuildKeepIslandWorld(plan);
+        session.BuildKeepIslandWorld(plan, RecordKeepIslandWave);
         KeepIslandWorld island = session.KeepIsland ?? throw new InvalidOperationException("Twisted Tide 배치 실패");
         RawSurfaceStorage storage = _surfaceGlobals.Storage;
         // 사제가 없어 원본 규칙은 지도 한가운데를 고르므로 지킬 신전에서 시작한다. 객체를 볼 때의 원본 규칙(cpppj CameraHome::CenterOn)대로
@@ -89,6 +89,17 @@ public sealed partial class ClientHostGame
         // 업그레이드 중인 유닛은 마비 비트로 멈추지만 마비 표시는 그리지 않는다. 2026-12-29 DN 2.505(DN-KYIS-08)
         _worldSprites.StatusHidden = sid => session.KeepIslandUpgrades?.Busy(sid) == true;
         session.BindKeepIslandSound(name => _missionAudio?.PlayGlobal(name), (x, y, name) => _missionAudio?.PlayEffectAt(x, y, name, 0));
+    }
+
+    /// <summary>무한 모드의 최고 웨이브를 담는 설정 키다. 완료 표시와 같은 자리에 숫자로 적는다. 2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</summary>
+    private const string KeepIslandBestKey = "Done" + KeepIslandStages.EndlessName;
+    /// <summary>지금까지의 최고 웨이브다. 없으면 0이다. 2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</summary>
+    private int KeepIslandBest => _startup is { } startup ? startup.Configuration.GetInt(KeepIslandBestKey) : 0;
+    /// <summary>시작한 웨이브가 최고 기록이면 저장한다. 웨이브가 시작될 때마다 적으므로 도중에 나가도 남는다. 2027-01-01 DN 2.524(DN-KYIS-19)에서 추가했다.</summary>
+    /// <param name="wave">1부터 센 웨이브 번호다.</param>
+    private void RecordKeepIslandWave(int wave)
+    {
+        if (wave > KeepIslandBest) _startup?.Configuration.Set(KeepIslandBestKey, wave.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
 
     /// <summary>일그러진 적의 색표를 현재 팔레트에 맞추고 지난 자리와 새 자리를 다시 그리게 한다.</summary>
@@ -133,7 +144,7 @@ public sealed partial class ClientHostGame
     }
 
     /// <summary>검사 전용: 방어 시설을 짓지 않고 여섯 스테이지의 웨이브 진행과 승패를 확인한다. ui-script의 <c>script-command test-keep-island,인자</c>로만 온다.</summary>
-    /// <param name="argument">kill이면 가려진 구역을 벗어난 적을 모두 전투 피해로 없앤다. place·probe·hurt·money로 시작하면 <see cref="TestKeepIslandUpgrade"/>가 처리한다. 그 밖에는 상태만 적는다.</param>
+    /// <param name="argument">kill이면 가려진 구역을 벗어난 적을 모두 전투 피해로 없앤다. clear면 나올 적까지 모두 내보내 지우고, defeat면 신전을 무너뜨린다. place·probe·hurt·money로 시작하면 <see cref="TestKeepIslandUpgrade"/>가 처리한다. 그 밖에는 상태만 적는다.</param>
     /// <remarks>피해는 포격과 같은 경로로 주므로 처치 수입과 집계도 함께 확인된다.</remarks>
     private void TestKeepIsland(string argument)
     {
@@ -145,9 +156,15 @@ public sealed partial class ClientHostGame
             // 피해를 받는 동안 목록이 바뀌므로 사본을 돈다.
             foreach (int sid in island.Enemies.ToArray()) if (!island.Protects(sid)) _ = session.DamageWorldResult(sid, 60000, 0);
         }
+        if (argument == "clear")
+        {
+            if (island.Waves.Phase == KeepIslandPhase.Wave) island.Waves.Advance(200);
+            foreach (int sid in island.Enemies.ToArray()) session.DestroyWorldObject(sid, 0); // 지우는 동안 목록이 바뀌므로 사본을 돈다.
+        }
+        if (argument == "defeat") _ = session.DamageWorldResult(island.Temple, 1_000_000, 0);
         KeepIslandStatus status = island.Status; int temple = (session.Pool.Slot(island.Temple)[11] & 3) != 0 ? 0 : BinaryPrimitives.ReadInt32LittleEndian(session.Pool.Slot(island.Temple)[26..]);
         Console.Error.WriteLine(string.Create(System.Globalization.CultureInfo.InvariantCulture,
-            $"keep-island\t{status.Phase}\t{status.Wave}/{status.Waves}\tleft={status.Remaining}\tkills={island.Waves.Kills}\ttime={island.Waves.Elapsed:0.0}\ttemple={temple}\tbridges={island.Bridges.Count}\tsp={BitConverter.UInt32BitsToSingle(session.Sp.Get(KeepIslandWorld.Player))}"));
+            $"keep-island\t{status.Phase}\t{status.Wave}/{status.Waves}\tleft={status.Remaining}\tkills={island.Waves.Kills}\ttime={island.Waves.Elapsed:0.0}\ttemple={temple}\tbridges={island.Bridges.Count}\tsp={BitConverter.UInt32BitsToSingle(session.Sp.Get(KeepIslandWorld.Player))}\tsid={session.Pool.FreeCount}\tmoney={island.Waves.Money}\tbest={KeepIslandBest}"));
     }
 
     /// <summary>검사 전용: 건설 과정 없이 유닛을 놓고 업그레이드한 값을 읽는다. 업그레이드 자체는 제품의 메뉴나 Tell로만 시작한다.</summary>
