@@ -1,4 +1,5 @@
 // CPP MetaConnectionRuntime의 World 없는 TCP10/11·UDP12 owner와 Root 접속/로그인을 연결한다.
+import {registerPacketSourceType} from '../editor/client-packet-sources.js'; // 전송 출처 장부가 이 형식을 알아보게 등록한다. (2027-01-01 E3088 WB-CMAP-1)
 import {pauseNativeMetaLoginFrame} from './native-login-packet-receivers.js'; // 메타→전투 초기 27h 보관 판정(2026-12-24 WB E3009).
 import {installClientPacketDefaults} from '../../../webpj/www/core/client-campaign-transport.js';
 import {installClientStateBattleStartReceivers} from './client-state-battle-start.js';
@@ -190,3 +191,5 @@ export class MetaConnectionRuntime {
     // 최종 Client 반납 전용이다. SharedNetwork를 인계한 World 전환에서는 등록 대여만 반납한다.
     dispose() { if(this.#disposal)return this.#disposal;this.assertCanDispose();this.#disposed=true;this.#disposal=(async()=>{const result=await Promise.allSettled([this.#tcp.dispose(),this.#udp.dispose()]);while(this.#pending.size)await Promise.allSettled([...this.#pending]);this.#client=this.#ui=null;const failed=result.find((entry)=>entry.status==='rejected');if(failed)throw failed.reason;})();return this.#disposal; } // 다른 Client/Source의 Registry 전체를 초기화하지 않는다.
 }
+
+registerPacketSourceType('meta',MetaConnectionRuntime); // 이 형식의 객체가 있으려면 이 모듈이 먼저 적재되므로 공개 전에 항상 등록된다.

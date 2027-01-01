@@ -1,4 +1,5 @@
 // CPP CompositeMissionTransport의 현재 ID별 조정과 동일한 OS owner/등록표 인계를 Electron에 연결한다.
+import {registerPacketSourceType} from '../editor/client-packet-sources.js'; // 전송 출처 장부가 이 형식을 알아보게 등록한다. (2027-01-01 E3088 WB-CMAP-1)
 import {LocalMissionTransport} from '../../../webpj/www/core/local-mission-transport.js';
 import {CompositeTransportRole} from '../../../webpj/www/core/composite-mission-transport.js';
 import {PacketRegistrationTable} from '../../../webpj/www/core/packet-registration-table.js';
@@ -153,3 +154,5 @@ export class ElectronCompositeMissionTransport {
 export function inheritCompositeMissionTransport(role,players,server,hooks,registry,globalsLifetime,channel,source={}) {
     const network=new MissionNetwork(source),transport=network.composite;if(transport){if(!(transport instanceof ElectronCompositeMissionTransport)||transport.registry!==registry||!transport.sharesNetwork(network))throw new Error('일반 State7 재진입의 같은 실제 전송 owner 불일치');transport.rebindWorld(role,players,server,hooks,globalsLifetime);return transport;}return new ElectronCompositeMissionTransport(role,players,server,hooks,registry,globalsLifetime,channel,network);
 }
+
+registerPacketSourceType('composite',ElectronCompositeMissionTransport); // 이 형식의 객체가 있으려면 이 모듈이 먼저 적재되므로 공개 전에 항상 등록된다.

@@ -1,8 +1,17 @@
 // CPP ClientPacketSources의 실제 Editor/Meta/Composite 경로와 weak 배송 수명을 보관한다.
 import { RawConnectionRegistry } from '../../../webpj/www/core/raw-connection-registry.js';
 import { EditorLocalTransport } from './editor-local-transport.js';
-import { MetaConnectionRuntime } from '../network/meta-connection-runtime.js';
-import { ElectronCompositeMissionTransport } from '../network/composite-mission-transport.js';
+
+// 종류별 실제 전송 형식이다. LAN 형식은 그 모듈이 적재될 때 스스로 등록하므로 이 파일은 LAN을 import하지 않는다. (2027-01-01 E3088 WB-CMAP-1)
+const SOURCE_TYPES = new Map();
+// 전송 형식 하나를 종류 이름으로 등록한다. 사용: 형식을 정의한 모듈 끝에서 registerPacketSourceType('meta', MetaConnectionRuntime). 같은 종류를 다른 형식으로 바꾸지 않는다. (2027-01-01 E3088 WB-CMAP-1)
+export function registerPacketSourceType(kind, type) {
+    if (typeof kind !== 'string' || typeof type !== 'function') throw new TypeError('전송 출처 형식 등록 계약');
+    if (SOURCE_TYPES.has(kind) && SOURCE_TYPES.get(kind) !== type) throw new Error('이미 등록한 전송 출처 형식:' + kind);
+    SOURCE_TYPES.set(kind, type);
+}
+// 등록한 실제 형식의 객체인지 본다. 등록하지 않은 종류는 어떤 객체도 받지 않는다.
+function isSource(kind, source) { const type = SOURCE_TYPES.get(kind); return type !== undefined && source instanceof type; }
 
 // Client 연결표마다 같은 경로 장부 하나를 빌리며 연결표/장치 자체를 강하게 되참조하지 않는다.
 const CLIENT_SOURCES = new WeakMap();
@@ -42,9 +51,9 @@ export class ClientPacketSources {
         this.#add(source,'editor');
     }
     // 사용: 실제 Runtime 생성 완료 뒤 공개한다. 현재 World/phase나 접속 성공 상태를 요구하지 않는다.
-    publishMeta(source) { if(!(source instanceof MetaConnectionRuntime))throw new TypeError('실제 Meta Source 공개 누락');this.#add(source,'meta'); }
+    publishMeta(source) { if(!isSource('meta',source))throw new TypeError('실제 Meta Source 공개 누락');this.#add(source,'meta'); }
     // 사용: 실제 인계 coordinator를 공개해 같은 Meta node도 최신 Composite 경로로 배송한다.
-    publishComposite(source) { if(!(source instanceof ElectronCompositeMissionTransport))throw new TypeError('실제 Composite Source 공개 누락');this.#add(source,'composite'); }
+    publishComposite(source) { if(!isSource('composite',source))throw new TypeError('실제 Composite Source 공개 누락');this.#add(source,'composite'); }
     // 현재 node를 실제로 소유한 가장 최근 경로만 강하게 돌려준다. 닫힌 같은 node도 실제 주소 판정은 보존한다.
     resolve(connection) {
         // 뒤에서 앞으로 현재 실제 장치의 동일 node 판정만 실행한다.

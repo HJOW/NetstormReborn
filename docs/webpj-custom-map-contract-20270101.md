@@ -1,6 +1,6 @@
 # 23차 webpj용 커스텀 맵 — 공통 계약(2027-01-01 등록)
 
-AGENTS.md 23차 요구를 2027-01-01 사용자 지시로 다음 작업에 등록했다. **구현은 시작하지 않았다.** 작업 항목은 [webpj 인계 0.30절](../LEFT_JOBS.webpj.md#web-custom-map)에 있다. 파일 형식과 편집 화면은 [nsmap 계약](nsmap-contract-20261231.md)을 따른다. 기준 구현은 elecpj([E3084](elecpj-nsmap-3084-20261231.md))다.
+AGENTS.md 23차 요구를 2027-01-01 사용자 지시로 다음 작업에 등록했다. 첫 단계(LAN 나누기)는 [E3088](elecpj-solo-editor-3088-20270101.md)에서 끝났고, 웹으로 옮기기는 시작하지 않았다. 작업 항목은 [webpj 인계 0.30절](../LEFT_JOBS.webpj.md#web-custom-map)에 있다. 파일 형식과 편집 화면은 [nsmap 계약](nsmap-contract-20261231.md)을 따른다. 기준 구현은 elecpj([E3084](elecpj-nsmap-3084-20261231.md))다.
 
 ## 1. 요구(AGENTS.md)
 
@@ -13,7 +13,7 @@ AGENTS.md 23차 요구를 2027-01-01 사용자 지시로 다음 작업에 등록
 
 - 웹은 `WEB_CAPABILITIES.hasEditor`가 거짓이고 `editor.openList` 확장이 없어 Edit 버튼을 보이지 않는다(`webpj/www/netstorm.js`의 `_canEdit`). 연결할 자리는 이미 있다.
 - 편집기 코드는 모두 `elecpj/src`에 있다. `webpj/www`는 elecpj를 import할 수 없으므로(`webpj/tests/elecpj-separation.test.mjs`) 함께 쓸 모듈은 `webpj/www`로 옮기고 elecpj가 그것을 import해야 한다.
-- 정적 import를 따라간 결과:
+- 정적 import를 따라간 결과(등록 때의 값이다. E3088 뒤 단독 편집 쪽은 `network`가 0이다):
 
 | 시작 모듈(`elecpj/src`) | 닿는 모듈 | 그중 `network` |
 | --- | ---: | ---: |
@@ -46,9 +46,7 @@ AGENTS.md 23차 요구를 2027-01-01 사용자 지시로 다음 작업에 등록
 
 편집 중인 맵은 메모리에만 둔다. 섬 배치, 시나리오, 메시지와 번역, 소유자 바꾸기, 다리 강도, Test Battle은 모두 대상이다.
 
-## 4. 해석과 권장안
-
-구현을 시작할 때 사용자에게 확인한다. 답이 없으면 권장안을 쓴다.
+## 4. 정한 것(2027-01-01 사용자 결정: 모두 권장안)
 
 1. **저장 위치를 묻는 창.** 일반 내려받기는 브라우저 설정에 따라 묻지 않고 다운로드 폴더에 저장한다. 항상 묻는 API(`showSaveFilePicker`)는 Firefox와 Safari에 없다. 권장: 모든 브라우저에서 되는 일반 내려받기.
 2. **저장이 끝났는지.** 웹 페이지는 사용자가 내려받기를 취소했는지 알 수 없다. 권장: 내려받기를 시작하면 저장한 것으로 본다.

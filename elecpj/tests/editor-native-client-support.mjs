@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { GameAssets } from '../../webpj/www/assets/game-assets.js';
 import { GamePalette } from '../../webpj/www/assets/palette.js';
+import { installNativeFortPacketReceivers } from '../src/network/native-fort-packet-receivers.js'; // 제품의 전체 편집 상태처럼 Native 수신기를 준다. (2027-01-01 E3088 WB-CMAP-1)
 import { realCaptureAssets } from '../../webpj/tests/capture-assets-support.mjs';
 import { readData } from '../../webpj/tests/helpers.mjs';
 import { CampaignSessionAssets } from '../../webpj/www/core/raw-campaign-session-owners.js';
@@ -56,6 +57,7 @@ export function nativeEditorClientScene(t, sourceGame = game, options = {}) {
         editor: { transport: null, hooks: () => ({ now: () => 42, record: () => { events.push('record'); }, terminate: () => { events.push('terminate'); }, close: () => { events.push('close'); }, release: () => { events.push('release'); } }) }, missionOptions: new Uint8Array(87).fill(0xa5),
     };
     const devices = {
+        installNativePacketReceivers: installNativeFortPacketReceivers,
         cleanup: { cancelInitialCursor: () => { events.push('cursor'); }, refreshSp: () => { events.push('sp'); }, selectCursor: () => { events.push('selectCursor'); }, killGumps: () => { events.push('kill'); }, cleanupGumps: () => { events.push('cleanup'); }, replaceUber: () => { events.push('uber'); } },
         commandGump: () => command.current, bubbleGump: (...args) => { events.push(['bubble', ...args]); },
     };

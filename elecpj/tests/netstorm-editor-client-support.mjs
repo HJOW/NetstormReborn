@@ -12,6 +12,7 @@ import { IndexedPresenter } from '../../webpj/www/render/presenter.js';
 import { MainMenuScreen } from '../../webpj/www/ui/main-menu.js';
 import { realCaptureAssets } from '../../webpj/tests/capture-assets-support.mjs';
 import { readData, readDataMap, DATA_ROOT } from '../../webpj/tests/helpers.mjs';
+import { installNativeFortPacketReceivers } from '../src/network/native-fort-packet-receivers.js'; // 제품의 전체 편집 상태처럼 Native 수신기를 준다. (2027-01-01 E3088 WB-CMAP-1)
 import { makeNetstormEditorClient } from '../src/editor/netstorm-editor-client.js';
 
 // 보호 원본 자료를 한 번 읽고 앱마다 별도의 실제 Client/화면 저장소를 소유한다.
@@ -33,7 +34,7 @@ export function attachNetstormEditorClientScene(t, app, { width = 1280, height =
     app._layout = { logicalWidth: width, logicalHeight: height, visible: false }; app._surface = new IndexedSurface(width, height); app._presenter = new IndexedPresenter(null);
     app._mainMenu = new MainMenuScreen({ resources: app._resources }); app._mainMenu.resize(width, height);
     app._initializeClientPalette(game); app._initializeClientPaletteCache(game); app._initializeClientGump(); app._initializeClientRendererView();
-    const editor = { transport: null }, bindings = makeNetstormEditorClient(app, editor);
+    const editor = { transport: null }, bindings = makeNetstormEditorClient(app, editor); bindings.devices.installNativePacketReceivers = installNativeFortPacketReceivers;
     t.after(() => { app._campaignWorld?.dispose(); app._campaignWorld = null; editor.transport?.closeOwnedConnections(); editor.transport?.closeListener(); editor.transport?.dispose(); app._clientGuide.dispose(); app._clientGump.dispose(); app._surfaceStorage.dispose(); });
     return { app, editor, ...bindings };
 }

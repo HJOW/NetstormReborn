@@ -42,7 +42,7 @@ import {openClientLanPort} from './open-client-lan-port.js';
 import {loadClientRootServerList} from './root-server-list-disk.js';
 import {RawFileName} from '../../../webpj/www/core/raw-file-name.js';
 import {clearMetaZoneRecords,clearMetaZoneMarker} from '../../../webpj/www/core/raw-meta-zone-cleanup.js';
-import {assertClientConnectionIdle} from './client-disposal-guard.js';
+import {assertClientConnectionIdle} from '../editor/client-disposal-guard.js';
 import {createCameraHomeState} from '../../../webpj/www/core/camera-home.js'; // 메타 홈 카메라의 원문 초기 상태다.
 import {NetstormNetworkState} from './netstorm-network-state.js'; // 같은 자연 Client의 Raw 상태와 프레임/수신 대여다.
 import {originalLanguageNumber} from '../../../webpj/www/platform/language-choice.js'; // 현재 로드한 언어를 기존 엔진 번호로 읽는다.
