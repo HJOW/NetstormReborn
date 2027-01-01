@@ -85,6 +85,15 @@ TEST_CASE(SaveFortNameDialog_ActualModalTextEntryEnterAndRetirement) {
     const auto& storage=scene.menus->TextEntryControls()->Storage();CHECK(scene.buttons.CurrentDialog()==0 && storage.BufferCount()==0 && storage.AllocationCount()==1 && std::ranges::equal(storage.Bytes(excluded),excludedBefore)); //실제00452730의 비영 제외문자4관측처럼 한 블록을 보존한다. 최상위 저장소의 RAII가 나중에 호스트 메모리를 반납한다.
     scene.work.Delete(path.string());
 }
+// 제목이 짧은 언어에서도 입력 칸과 테두리, 두 버튼이 창 안에 있어야 하고, 제목이 길면 원문처럼 제목 폭의 1.25배로 넓어진다. (2027-01-01 CP1611)
+TEST_CASE(SaveFortNameDialog_ShortTitleKeepsEntryInsideWindow) {
+    for (const std::uint32_t mode:{0U,1U}) for (const std::string_view title:{"","Name?","Save Fortress As?","New Save-Game Name?"}) { // 새 이름과 Save as 각각 짧은 제목부터 원래 영어 제목까지 본다.
+        SaveNameScene scene;auto context=scene.Context();context.readFort=[](auto) {};if (!title.empty()) context.translate=[&](auto text) { return std::string(text=="OK" || text=="Cancel" ? text:title); };const auto token=scene.menus->ShowSaveFortNameDialog(std::move(context),mode,1);const auto* root=scene.menus->SaveFortNameNode(token);CHECK(root);
+        const auto* entry=scene.menus->Node(root->entry);const auto* cancel=scene.menus->Node(root->cancel);const auto* label=scene.menus->Node(root->title);CHECK(entry->x-4>=0 && scene.menus->Node(root->ok)->x>=0);
+        CHECK(entry->x+entry->baseWidth+4+16<=root->baseWidth && cancel->x+cancel->baseWidth<=root->baseWidth);CHECK(root->baseWidth==std::max(200.0F,label->baseWidth*1.25F) && root->width==root->baseWidth*root->scale); // 입력 칸 왼쪽 여백과 같은 여백이 오른쪽에도 남는다.
+        scene.menus->CloseSaveFortNameDialogs();
+    }
+}
 // 중복 이름/빈이름은 같은 모달을 유지하고 Cancel은 원문 serial과 callback 규칙을 사용한다.
 TEST_CASE(SaveFortNameDialog_ActualDuplicateEmptyEscapeAndCancel) {
     SaveNameScene scene;const auto path=scene.work.ResolvePath("d/Existing.fort");const std::array<std::uint8_t,1> bytes{9};scene.work.Write(path.string(),bytes);

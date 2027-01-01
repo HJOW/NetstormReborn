@@ -68,7 +68,8 @@ std::uint32_t SaveFortNameDialog::Show(std::uint32_t fortMode,std::uint32_t canC
     hooks_.attach(border,Base(root.entry).x-4.0F,Base(root.entry).y-2.0F,token,0);
     const auto title=Need(hooks_.translate)(fortMode ? "Save Fortress As?" : "New Save-Game Name?");root.title=hooks_.allocate(0xa4);Need(hooks_.title)(root.title,title);
     Base(root.title).flags|=4U;hooks_.attach(root.title,Base(root.entry).x,10.0F,token,0);Need(hooks_.fitTitle)(root.title);
-    root.baseWidth=Base(root.title).baseWidth*1.25F;root.width=root.baseWidth*root.scale;
+    root.baseWidth=std::max(root.baseWidth,Base(root.title).baseWidth*1.25F);root.width=root.baseWidth*root.scale;
+    // 원문은 제목 폭의 1.25배를 그대로 창 폭으로 쓴다. 번역한 제목이 짧으면 입력 칸이 창 밖으로 나오므로, 입력 칸을 놓은 처음 폭보다 좁히지 않는다. (2027-01-01 CP1611)
     Buttons(token,Base(root.entry).y+Base(root.entry).baseHeight+15.0F);root.baseHeight+=4.0F;root.height=root.baseHeight*root.scale;
     hooks_.attach(token,(static_cast<float>(state_.screenWidth)-root.baseWidth)*0.5F,(static_cast<float>(state_.screenHeight)-root.baseHeight)*0.5F,state_.entries[0],0);
     Need(hooks_.depth)(token,std::bit_cast<std::int32_t>(root.depth)-76);Need(hooks_.modal)(token);return token;
