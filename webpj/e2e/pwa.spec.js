@@ -4,6 +4,7 @@
 const { test, expect, chromium } = require('@playwright/test');
 const { WORKER_FILE } = require('../tools/make-pwa.js');
 const { MOUNT, startServer, nextVersion } = require('./pwa-server.js');
+const maps = require('./map-editor-common'); // 커스텀 맵 화면의 조작이다.
 
 test.use({ serviceWorkers: 'allow', viewport: { width: 1024, height: 768 }, locale: 'en-US' });
 
@@ -49,6 +50,14 @@ test('설치 조건을 갖추고, 한 번 연 뒤 서버가 없어도 한국어 
   await playMission(page); await page.screenshot({ path: 'test-results/pwa-offline-mission.png' });
   // 새 창으로 앱의 시작 주소를 열어도 된다.
   const other = await context.newPage(); await open(other, server.url); expect(errors).toEqual([]);
+});
+
+test('한 번 연 뒤 서버가 없어도 커스텀 맵을 만들고 저장하고 다시 불러온다', async ({ page }) => { // 편집 모듈이 번들에 들어 있어 오프라인에서도 된다. (2027-01-01 WB04-E3092, WB-CMAP-6)
+  test.setTimeout(180000);
+  const errors = []; page.on('pageerror', (error) => errors.push(error.message)); await open(page, `${server.url}?lang=ko`); await waitOffline(page); await server.close(); await page.reload(); await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 });
+  await page.locator('canvas').first().click(); await page.waitForFunction(() => window.netstorm.state === 'mainMenu'); await page.waitForTimeout(300); const [make, load] = maps.CHOICES.korean;
+  await maps.pressEdit(page); expect(await maps.create(page, make, 'OFFLINE')).toBe('OFFLINE'); await maps.leave(page); const file = await maps.saving(page, () => maps.press(page, '예')); expect(file.name).toBe('OFFLINE.nsmap'); await maps.atMenu(page);
+  await maps.pressEdit(page); await maps.choose(page, load, { name: file.name, mimeType: 'application/json', buffer: file.bytes }); expect(await maps.editor(page)).toBe('OFFLINE'); await maps.closeIslands(page); await maps.bar(page, 'Game', 'Test Battle'); expect(await maps.briefing(page)).toContain('OFFLINE'); expect(errors).toEqual([]);
 });
 
 test('새 판을 올리면 다음에 열 때 바뀐 판으로 시작하고 바뀐 자료만 다시 받는다', async ({ page }) => {

@@ -52,7 +52,7 @@ cpppj, dotnetpj and elecpj offer TCP/IP multiplayer. One player opens a local se
 
 ## Make your own maps
 
-In cpppj, dotnetpj and elecpj, choose Edit on the main menu to make maps. The web version does not have this feature.
+Choose Edit on the main menu to make maps. The web version handles files differently, as described below.
 
 1. Choose Create New Map and enter a name using English letters and digits. You can also pick an existing map from the list. If there are many maps, type part of the name in the search box or turn pages with the arrow buttons (Page Up/Down).
 2. Place islands, bridges, buildings and priests. An AI player needs its own priest before it can fight.
@@ -64,9 +64,17 @@ In cpppj, dotnetpj and elecpj, choose Edit on the main menu to make maps. The we
 - **Older maps:** maps made of `.fort` and `.english` files still open. Saving one creates a new `nsmap` file and leaves the original files alone. From then on the `nsmap` file is used.
 - **Maps that will not open:** the game tells you why when a map is damaged or was made with a newer version.
 
+### Making maps in the web version
+
+- **Starting:** Edit shows Create New Map and Load Map instead of a list of maps. Load Map lets you pick an `nsmap` file from your device. It cannot open `.fort` files.
+- **Saving:** saving downloads a `name.nsmap` file. Save in the scenario screen, Save as..., and Yes when you leave for the main menu all count as saving.
+- **Take care:** the map you are editing exists only in the web page. It is lost if you close the tab without saving. The browser asks you first, but phones may not, so save before you close it.
+- **Continuing later:** open the downloaded file with Load Map. The same file also opens in cpppj, dotnetpj and elecpj.
+- **Test Battle:** it starts without downloading a file. If you leave the battle straight to the main menu, the game asks whether to save the map.
+
 ## Twisted Tide
 
-This defense campaign is new in 11.01. Find it at the bottom of the campaign list. It is available in dotnetpj, webpj and elecpj, but not in cpppj. There are six stages, and winning one opens the next.
+This defense campaign is new in 11.01. Find it at the bottom of the campaign list. It is available in all four versions. There are six stages, and winning one opens the next.
 
 - **Goal:** Stop every creature that comes down the dark red bridge toward your temple. You lose if the temple falls and win if it outlasts the final wave. You have no priest.
 - **Time to prepare:** You start with 1000 storm power. The geysers are far from your temple, so build bridges out to them or use flying transports. The first wave comes after three minutes. After that, you get 30 seconds once every enemy is gone. The top center of the screen shows the wave number, the time left and the enemies left.
