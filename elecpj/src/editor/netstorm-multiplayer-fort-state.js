@@ -1,10 +1,10 @@
 // 실제 State6의 결과/출처와 Native 준비를 같은 일반 Fort 설치 후반에 연결한다.
 import {installNativeBattleReturnState,completeNativeBattleReturn} from '../../../webpj/www/core/native-battle-return-state.js';
 import {RawFileName} from '../../../webpj/www/core/raw-file-name.js';
-import {prepareNativeFortState} from './native-fort-state.js';
-import {deleteClientSavedState} from './client-saved-state-delete.js';
+import {prepareNativeFortState} from '../../../webpj/www/editor/native-fort-state.js';
+import {deleteClientSavedState} from '../../../webpj/www/editor/client-saved-state-delete.js';
 import {hostDisplayShadow} from '../platform/host-display-shadow.js'; // 결과 화면의 배경 그림 노드다.
-import {makeNetstormFortMusic} from './netstorm-fort-music.js';
+import {makeNetstormFortMusic} from '../../../webpj/www/editor/netstorm-fort-music.js';
 
 // 공통 State 확정/loaded 공개는 바깥 분배기에 남기며 실제 설치만 이어 받는다.
 export function installNetstormMultiplayerFortState(app,context,devices,savedState,installFort,controls={}) {

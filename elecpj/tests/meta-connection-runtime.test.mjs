@@ -27,7 +27,7 @@ import {ClientPlayerRecords} from '../../webpj/www/core/client-player-records.js
 import {ClientGameplayGlobals} from '../../webpj/www/core/client-gameplay-globals.js';
 import {ClientCoreDataGlobals} from '../../webpj/www/core/client-core-data-globals.js';
 import {ClientLanConnectionGlobals} from '../src/network/client-lan-connection-globals.js';
-import {WeakNativeBattleSource} from '../src/editor/client-packet-sources.js';
+import {WeakNativeBattleSource} from '../../webpj/www/editor/client-packet-sources.js';
 import {ClientConnectionActivityGlobals} from '../../webpj/www/core/client-connection-activity-globals.js';
 import {ClientLocalStateGlobals} from '../../webpj/www/core/client-local-state-globals.js';
 import {ClientChatWindowGlobals} from '../../webpj/www/core/client-chat-window-globals.js';

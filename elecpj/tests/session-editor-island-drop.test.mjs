@@ -3,8 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { editorCheckpointScene } from './editor-session-support.mjs';
 import { RawLocalMissionState, LocalMissionParentResult } from '../../webpj/www/core/raw-local-mission-state.js';
-import { makeSessionEditorInstallUi } from '../src/editor/session-editor-install-ui.js';
-import { makeSessionEditorIslands } from '../src/editor/session-editor-islands.js';
+import { makeSessionEditorInstallUi } from '../../webpj/www/editor/session-editor-install-ui.js';
+import { makeSessionEditorIslands } from '../../webpj/www/editor/session-editor-islands.js';
 import { ChunkMap } from '../../webpj/www/assets/territory.js';
 import { fortTerritoryIslandRecord } from '../../webpj/www/core/raw-island-population.js';
 

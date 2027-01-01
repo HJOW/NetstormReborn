@@ -1,8 +1,8 @@
 // 22차 nsmap 편집 모델의 설정·언어·메시지·버튼 편집을 화면 없이 검사한다. cpppj NsmapEditTests와 같은 경우를 본다. (2026-12-31 EL-NSMAP-3)
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createNsmapDocument, encodeNsmap, inspectNsmap } from '../src/editor/nsmap-document.js';
-import { NsmapEdit } from '../src/editor/nsmap-edit.js';
+import { createNsmapDocument, encodeNsmap, inspectNsmap } from '../../webpj/www/editor/nsmap-document.js';
+import { NsmapEdit } from '../../webpj/www/editor/nsmap-edit.js';
 
 // 검사에 쓰는 작은 문서다. 영어가 기본이고 한국어는 일부만 번역했다.
 function sample() {

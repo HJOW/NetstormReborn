@@ -10,7 +10,7 @@ import {LocalTcpTransport} from '../src/network/local-tcp-transport.js';
 import {PacketDelayGlobals} from '../src/network/raw-packet-delay.js';
 import {PacketExecutionLedger} from '../src/network/packet-execution-ledger.js';
 import {LanSocketPort} from '../src/network/lan-socket-port.js';
-import {EditorLocalTransport} from '../src/editor/editor-local-transport.js';
+import {EditorLocalTransport} from '../../webpj/www/editor/editor-local-transport.js';
 import {RawConnectionRegistry} from '../../webpj/www/core/raw-connection-registry.js';
 // 호스트 TCP는 같은 실제 Node OS 구현이며 게임 성공/ACK를 주입하지 않는다.
 const require=createRequire(import.meta.url),{LanSocketSession}=require('../main/lan-socket-session.js'),{RootSocketDevice}=require('../main/root-socket-device.js'),TYPE=0x41;

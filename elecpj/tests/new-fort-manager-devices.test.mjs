@@ -7,7 +7,7 @@ import os from 'node:os';
 import { createRequire } from 'node:module';
 import { CampaignTemplateStorage } from '../../webpj/www/core/campaign-template-storage.js';
 import { SECTION_NAMES } from '../../webpj/www/assets/fort.js';
-import { createNewEditorFortManager, decodeEditorManagerName } from '../src/editor/new-fort-manager-devices.js';
+import { createNewEditorFortManager, decodeEditorManagerName } from '../../webpj/www/editor/new-fort-manager-devices.js';
 
 // 주 프로세스 파일 장치만 Node를 쓴다. 제품 렌더러가 직접 import하는 경로가 아니다.
 const require = createRequire(import.meta.url), { EditorFiles } = require('../main/editor-files.js');

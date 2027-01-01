@@ -6,14 +6,14 @@ import { createRequire } from 'node:module';
 import { netstormEditorClientScene } from './netstorm-editor-client-support.mjs';
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 import { NetstormEditorState } from '../src/editor/netstorm-editor-state.js';
-import { NetstormEditorScenarioUi } from '../src/editor/netstorm-editor-scenario-ui.js';
-import { expandNsmap, encodeNsmap, decodeNsmap } from '../src/editor/nsmap-document.js';
-import { ScenarioDocument } from '../src/editor/scenario-document.js';
-import { NetstormEditorMaps } from '../src/editor/netstorm-editor-maps.js';
-import { EditorScenarioModel } from '../src/editor/editor-scenario-model.js';
-import { EditorScenarioCommand as Command } from '../src/editor/editor-scenario-controller.js';
+import { NetstormEditorScenarioUi } from '../../webpj/www/editor/netstorm-editor-scenario-ui.js';
+import { expandNsmap, encodeNsmap, decodeNsmap } from '../../webpj/www/editor/nsmap-document.js';
+import { ScenarioDocument } from '../../webpj/www/editor/scenario-document.js';
+import { NetstormEditorMaps } from '../../webpj/www/editor/netstorm-editor-maps.js';
+import { EditorScenarioModel } from '../../webpj/www/editor/editor-scenario-model.js';
+import { EditorScenarioCommand as Command } from '../../webpj/www/editor/editor-scenario-controller.js';
 import { InputCode } from '../../webpj/www/core/input-queue.js';
-import { EDITOR_TEST_BATTLE } from '../src/editor/editor-test-battle.js';
+import { EDITOR_TEST_BATTLE } from '../../webpj/www/editor/editor-test-battle.js';
 
 // 실제 사용자 파일 main 장치를 빌리며 Electron 창/프레임 루프는 시작하지 않는다.
 const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js');

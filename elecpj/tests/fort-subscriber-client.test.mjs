@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { createRequire } from 'node:module';
-import { makeSubscriberClientServices, synchronizeClientRegisteredSubscriber } from '../src/editor/fort-subscriber-client.js';
+import { makeSubscriberClientServices, synchronizeClientRegisteredSubscriber } from '../../webpj/www/editor/fort-subscriber-client.js';
 import { ClientSubscriberGlobals } from '../../webpj/www/core/client-subscriber-globals.js';
 import { ClientGameplayGlobals } from '../../webpj/www/core/client-gameplay-globals.js';
 import { ClientRandomGlobals } from '../../webpj/www/core/random.js';

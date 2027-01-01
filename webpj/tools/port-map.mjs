@@ -148,6 +148,9 @@ export const RULES = Object.freeze([
     { id: 'client-default', class: 'port', pattern: /^client\//, reason: '원본 클라이언트 모듈(화면·UI·입력·미션·세션)' },
 ]);
 
+// 폴더째로 이 대응표 밖에 두는 웹 모듈과 사유이다. 편집기는 cpppj 분류에서 exclude-edit 이고 elecpj 와 함께 쓰므로 대응은 `elecpj/PORT_MAP.tsv` 의 edit 행이 맡는다. (2027-01-01 WB04-E3089)
+export const SHARED_FOLDERS = Object.freeze({ 'www/editor/': '23차 커스텀 맵의 공유 편집 모듈(elecpj 에서 옮김, WB-CMAP-2)' });
+
 // cpppj 단위에 대응하지 않는 웹 전용 모듈(webpj 기준 경로)과 사유이다. www 의 모든 .js 모듈은 대응표의 web 칸이나 이 목록 중 한 곳에 있어야 한다. (2026-11-06 WB02-G)
 export const WEB_ONLY = Object.freeze({
     // 기준선1313 뒤 CP1452의 순수 상태기계이며 원본 이식량에 가산하지 않는다.
@@ -366,7 +369,7 @@ export function checkMap(map = readMap(), units = listUnits()) {
     // 웹 모듈마다 대응표 web 칸이나 WEB_ONLY 에 있어야 한다.
     const mapped = new Set(map.rows.flatMap((row) => (row.web ? row.web.split(';').map((item) => item.trim()) : [])));
     // 대응표에도 웹 전용 목록에도 없는 웹 모듈을 오류로 기록한다.
-    for (const module of listWebModules()) if (!mapped.has(module) && !Object.hasOwn(WEB_ONLY, module)) errors.push(`대응도 웹 전용 표시도 없는 웹 모듈: ${module}`);
+    for (const module of listWebModules()) if (!mapped.has(module) && !Object.hasOwn(WEB_ONLY, module) && !Object.keys(SHARED_FOLDERS).some((folder) => module.startsWith(folder))) errors.push(`대응도 웹 전용 표시도 없는 웹 모듈: ${module}`);
     // 웹 전용 목록의 모듈이 대응표와 겹치지 않고 실제로 있는지 확인한다.
     for (const module of Object.keys(WEB_ONLY)) {
         if (mapped.has(module)) errors.push(`웹 전용 모듈이 대응표에도 있음: ${module}`);

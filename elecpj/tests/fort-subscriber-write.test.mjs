@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { saveFortSubscriber, finishFortSubscriberRegistration } from '../src/editor/raw-fort-subscriber.js';
+import { saveFortSubscriber, finishFortSubscriberRegistration } from '../../webpj/www/editor/raw-fort-subscriber.js';
 import { writeMemStream } from '../../webpj/www/core/raw-mem-stream.js';
 import { CampaignTemplateStorage } from '../../webpj/www/core/campaign-template-storage.js';
 

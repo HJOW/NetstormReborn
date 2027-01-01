@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Netstorm } from '../../webpj/www/netstorm.js';
 import { samePointer } from '../../webpj/www/core/raw-player-core-data.js';
-import { makeNetstormEditorClient } from '../src/editor/netstorm-editor-client.js';
-import { prepareNativeFortState } from '../src/editor/native-fort-state.js';
-import { makePreparedEditorClientServices } from '../src/editor/prepared-editor-client-services.js';
-import { clientPacketSources } from '../src/editor/client-packet-sources.js';
+import { makeNetstormEditorClient } from '../../webpj/www/editor/netstorm-editor-client.js';
+import { prepareNativeFortState } from '../../webpj/www/editor/native-fort-state.js';
+import { makePreparedEditorClientServices } from '../../webpj/www/editor/prepared-editor-client-services.js';
+import { clientPacketSources } from '../../webpj/www/editor/client-packet-sources.js';
 import { netstormEditorClientScene as scene } from './netstorm-editor-client-support.mjs';
 
 test('미설치 앱은 실제 장기 자료를 임의로 만들지 않고 편집 어댑터 구성을 거부한다', () => {

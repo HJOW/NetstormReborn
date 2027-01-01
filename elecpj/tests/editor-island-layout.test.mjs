@@ -6,8 +6,8 @@ import crypto from 'node:crypto';
 import { GumpCreateNode } from '../../webpj/www/ui/gump-create.js';
 import { MetaImageGump, MetaImageGumpNode } from '../../webpj/www/ui/meta-image-gump.js';
 import { RawImage } from '../../webpj/www/ui/raw-image.js';
-import { EditorIslandLayout, EditorIslandLayoutFields } from '../src/editor/editor-island-layout.js';
-import { ADD_ISLAND_COMMAND, dispatchEditorIslandDialog } from '../src/editor/editor-island-dialog.js';
+import { EditorIslandLayout, EditorIslandLayoutFields } from '../../webpj/www/editor/editor-island-layout.js';
+import { ADD_ISLAND_COMMAND, dispatchEditorIslandDialog } from '../../webpj/www/editor/editor-island-dialog.js';
 
 // 원본 uint32 float 비트와 실제 노드 저장값을 서로 변환한다.
 function float(value) { const buffer = Buffer.alloc(4); buffer.writeUInt32LE(Number(value) >>> 0); return buffer.readFloatLE(); }

@@ -1,8 +1,8 @@
 // 신규 자료 부모를 실제 Client 저장소에 연결하고 원문 부분 효과/선택되지 않은 장치를 검사한다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createSessionNewFortData } from '../src/editor/session-new-fort-data.js';
-import { makeExistingEditorWorldInstall } from '../src/editor/existing-editor-world-install.js';
+import { createSessionNewFortData } from '../../webpj/www/editor/session-new-fort-data.js';
+import { makeExistingEditorWorldInstall } from '../../webpj/www/editor/existing-editor-world-install.js';
 import { campaignOwners } from '../../webpj/tests/campaign-session-support.mjs';
 import { ClientRandomGlobals } from '../../webpj/www/core/random.js';
 import { ClientSubscriberGlobals } from '../../webpj/www/core/client-subscriber-globals.js';

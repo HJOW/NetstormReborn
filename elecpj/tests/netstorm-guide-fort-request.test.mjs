@@ -5,9 +5,9 @@ import { createRequire } from 'node:module';
 import { netstormEditorClientScene } from './netstorm-editor-client-support.mjs';
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 import { NetstormEditorState } from '../src/editor/netstorm-editor-state.js';
-import { SAVE_GO_MAIN } from '../src/editor/editor-save-go-main.js';
-import { EDITOR_TEST_BATTLE } from '../src/editor/editor-test-battle.js';
-import { NetstormEditorMaps } from '../src/editor/netstorm-editor-maps.js';
+import { SAVE_GO_MAIN } from '../../webpj/www/editor/editor-save-go-main.js';
+import { EDITOR_TEST_BATTLE } from '../../webpj/www/editor/editor-test-battle.js';
+import { NetstormEditorMaps } from '../../webpj/www/editor/netstorm-editor-maps.js';
 
 // 실제 사용자 저장 파일은 같은 main 장치를 사용한다. DOM은 외부 단추의 부착만 제공한다.
 const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js');

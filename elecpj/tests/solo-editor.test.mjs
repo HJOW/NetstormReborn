@@ -1,48 +1,21 @@
-// 단독 편집 쪽 모듈이 LAN 없이 서는지 본다. 앞은 import 관계 검사이고, 뒤는 LAN 부품을 하나도 넣지 않은 조합으로 실제 맵을 편집하는 시험이다.
-// 사용: node --test tests/solo-editor.test.mjs. 웹 판으로 옮길 모듈의 경계를 지킨다. (2027-01-01 E3088 WB-CMAP-1)
+// webpj와 함께 쓰는 단독 편집 모듈(webpj/www/editor)을 LAN 부품을 하나도 넣지 않은 조합으로 움직여 실제 맵을 편집하는 시험이다.
+// 사용: node --test tests/solo-editor.test.mjs. 파일 장치는 Electron의 실제 장치를 빌린다. import 경계는 webpj/tests/editor-shared.test.mjs가 본다. (2027-01-01 E3088 WB-CMAP-1, E3089에서 나눔)
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import path from 'node:path';
 import test from 'node:test';
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
 import { Netstorm } from '../../webpj/www/netstorm.js';
 import { ScriptStringRing } from '../../webpj/www/ui/script-command.js';
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 import { attachNetstormEditorClientScene } from './netstorm-editor-client-support.mjs';
-import { registerPacketSourceType } from '../src/editor/client-packet-sources.js';
-import { EDITOR_TEST_BATTLE } from '../src/editor/editor-test-battle.js';
-import { SoloEditorState } from '../src/editor/solo-editor-state.js';
-import { NetstormEditorMaps } from '../src/editor/netstorm-editor-maps.js';
-import { NetstormEditorNameUi } from '../src/editor/netstorm-editor-name-ui.js';
+import { registerPacketSourceType } from '../../webpj/www/editor/client-packet-sources.js';
+import { EDITOR_TEST_BATTLE } from '../../webpj/www/editor/editor-test-battle.js';
+import { SoloEditorState } from '../../webpj/www/editor/solo-editor-state.js';
+import { NetstormEditorMaps } from '../../webpj/www/editor/netstorm-editor-maps.js';
+import { NetstormEditorNameUi } from '../../webpj/www/editor/netstorm-editor-name-ui.js';
 import { createEditorFiles } from '../src/platform/editor-files.js';
-import { createSoloEditorRuntime, SET_ALL_BRIDGE } from '../src/platform/solo-editor-runtime.js';
+import { createSoloEditorRuntime, SET_ALL_BRIDGE } from '../../webpj/www/editor/solo-editor-runtime.js';
 
-const SOURCE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../src'); // 검사할 elecpj 소스 폴더다.
 const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js'); // 고정 사용자 파일은 실제 main 장치를 사용한다.
-// 웹 판과 함께 쓸 편집의 시작 모듈이다. 여기서 닿는 모든 모듈이 검사 대상이다.
-const SOLO_ENTRIES = ['platform/solo-editor-runtime.js', 'editor/solo-editor-state.js', 'editor/netstorm-editor-name-ui.js', 'editor/netstorm-editor-maps.js'];
-// network 폴더 밖에 있지만 LAN이나 Electron 호스트에만 필요한 모듈이다.
-const HOST_ONLY = new Set(['editor/netstorm-editor-state.js', 'editor/netstorm-multiplayer-fort-ui.js', 'editor/netstorm-multiplayer-fort-state.js', 'editor/netstorm-lan-choice.js', 'platform/editor-runtime.js', 'platform/editor-catalog.js']);
-
-// 시작 모듈에서 정적·동적 import로 닿는 elecpj 소스를 모두 모은다. 값은 처음 닿은 길이다.
-function reach(entries) {
-    const found = new Map(entries.map((name) => [name, [name]])), queue = [...entries];
-    while (queue.length) { // 새로 닿은 파일이 없을 때까지 따라간다.
-        const name = queue.shift(), text = fs.readFileSync(path.join(SOURCE, name), 'utf8');
-        for (const match of text.matchAll(/(?:\bfrom|\bimport)\s*\(?\s*['"](\.[^'"]+)['"]/gu)) { // import문, 다시 내보내기, 동적 import를 함께 본다.
-            const next = path.relative(SOURCE, path.resolve(SOURCE, path.dirname(name), match[1])).replaceAll('\\', '/');
-            if (!next.startsWith('..') && !found.has(next)) { found.set(next, [...found.get(name), next]); queue.push(next); }
-        }
-    }
-    return found;
-}
-
-test('단독 편집 모듈은 LAN과 Electron 호스트 전용 모듈을 import하지 않는다', () => {
-    const found = reach(SOLO_ENTRIES); assert.ok(found.size > 90, '검사 대상이 너무 적다: ' + found.size);
-    const offenders = [...found].filter(([name]) => name.startsWith('network/') || HOST_ONLY.has(name)).map(([, route]) => route.join(' -> ')); assert.deepEqual(offenders, []);
-    assert.ok([...reach(['platform/editor-runtime.js']).keys()].some((name) => name.startsWith('network/'))); // 같은 검사가 LAN을 쓰는 쪽은 찾아낸다.
-});
 
 // LAN이 없는 호스트의 편집 조합이다. Electron의 맵 목록·일반 요새·네트워크 확장은 넣지 않는다.
 function scene(t) {

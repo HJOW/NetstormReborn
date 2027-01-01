@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { SoloMapCatalog, SoloMapFileSpec } from '../src/editor/solo-map-catalog.js';
-import { createSoloMapListState } from '../src/editor/raw-solo-map-list.js';
+import { SoloMapCatalog, SoloMapFileSpec } from '../../webpj/www/editor/solo-map-catalog.js';
+import { createSoloMapListState } from '../../webpj/www/editor/raw-solo-map-list.js';
 
 // 전체 지형 파서/제품 메타를 사용하지 않고 고정35개 길이 레코드만 읽는다.
 function sections(bytes) {

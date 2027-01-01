@@ -10,7 +10,7 @@ import {replayGeneralBattleRemoteFort} from './general-battle-remote-fort-suppor
 import {generalBattleBeginInput,generalBattleBeginScene} from './general-battle-login-begin-support.mjs';
 import {openGeneralBattleRemoteFort,readGeneralBattleRemoteFort} from '../src/network/general-battle-remote-fort.js';
 import {createGeneralBattleSessionLogin} from '../src/network/general-battle-session-login-front.js';
-import {decodeEditorManagerName} from '../src/editor/new-fort-manager-devices.js';
+import {decodeEditorManagerName} from '../../webpj/www/editor/new-fort-manager-devices.js';
 import {PacketConnection} from '../../webpj/www/core/raw-packet-dispatch.js';
 import { originalInputUrl } from './original-input.mjs'; // 원본 입력의 저장소 사본이다.
 // main 파일 장치는 Node 시험에서만 직접 구성하며 제품 renderer에는 노출하지 않는다.

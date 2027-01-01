@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { installExistingEditorFile, installExistingEditorFort, installEditorFortFile } from '../src/editor/existing-editor-install-outer.js';
+import { installExistingEditorFile, installExistingEditorFort, installEditorFortFile } from '../../webpj/www/editor/existing-editor-install-outer.js';
 
 // 고정 물리 BYTE의 독립 관측 장치이며 NUL 뒤 데이터도 비교한다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');

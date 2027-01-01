@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { EditorGameMenus } from '../src/editor/editor-game-menus.js';
+import { EditorGameMenus } from '../../webpj/www/editor/editor-game-menus.js';
 import { gameMenuCommandValue } from '../../webpj/www/core/game-menu-commands.js';
 
 // 실제 작성기의 외부 호출만 관측한다. 메뉴 구성 계산은 제품 부모가 수행한다.

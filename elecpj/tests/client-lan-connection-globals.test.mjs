@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {ClientLanConnectionGlobals} from '../src/network/client-lan-connection-globals.js';
 import {ElectronCompositeMissionTransport} from '../src/network/composite-mission-transport.js';
-import {WeakNativeBattleSource} from '../src/editor/client-packet-sources.js';
+import {WeakNativeBattleSource} from '../../webpj/www/editor/client-packet-sources.js';
 
 test('CPP 실제 연결 owner5관측의 같은 장부/분포·공개·weak 배송·최종 Node 정리가 같다',async(t)=>{
     const raw=fs.readFileSync(new URL('./fixtures/client-connection-owner-cpp-20261204.tsv',import.meta.url)),metadata=JSON.parse(fs.readFileSync(new URL('./fixtures/client-connection-owner-cpp-20261204.tsv.json',import.meta.url),'utf8')),owner=new ClientLanConnectionGlobals(),other=new ClientLanConnectionGlobals(),ledger=owner.executionLedger(),delay=owner.packetDelays(),sources=owner.packetSources(),rows=[];assert.equal(createHash('sha256').update(raw).digest('hex'),metadata.sha256);

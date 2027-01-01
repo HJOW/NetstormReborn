@@ -1,0 +1,44 @@
+// CPP UberEditor.inc의 State1/2·3 공통 준비 부모다. 실제 State 정리/Client 물리/전송을 사용하고 최종 State 확정은 호출자에 남긴다.
+import { cleanupClientStateWorld } from '../core/client-state-world-cleanup.js';
+import { prepareNativeEditorEntry } from '../core/native-main-menu-state.js';
+import { installClientPacketDefaults } from '../core/client-campaign-transport.js';
+import { resetMissionBattleOptions } from '../core/raw-mission-battle-options.js';
+import { EditorLocalTransport } from './editor-local-transport.js';
+import { clientPacketSources } from './client-packet-sources.js';
+
+// 선택된 외부 UI/packet-source 장치는 실제 도달 위치에서만 요구한다. 앞선 정리나 파일 효과를 되돌리지 않는다.
+function need(device) { if (typeof device !== 'function') throw new Error('Native Fort 준비의 선택된 실제 장치 누락'); return device; }
+
+// context는 공통 cleanup의 실제 Client owner들과 editor{transport,hooks()}·html·missionOptions를 빌린다.
+// devices는 cleanup 장치와 현재 commandGump/bubbleGump·선택된 이전 Battle 통지다. Source 장부는 같은 실제 연결표에 직접 공개한다.
+// Native 전송 장치가 있는 저장소에서는 devices.installNativePacketReceivers(client, transport)도 필요하다. LAN이 있는 호스트만 이 장치를 켜므로 구현은 network/native-fort-packet-receivers.js가 준다. (2027-01-01 E3088 WB-CMAP-1)
+export function prepareNativeFortState(editing, context, devices = {}) {
+    if (!context.editor) throw new Error('실제 State1/3 공통 장기 편집 장치 누락');
+    const { gameplay, storage, local, players, coreData, connections, client } = context;
+    if (editing) prepareNativeEditorEntry(local.state(), local.sourceType(), context.html.text.background, () => storage.ownerMode.battle, devices.leaveBattle);
+    // 제품 앱은 모드/UI 부대 수명까지 정리하는 같은 실제 상위 부모를 제공하고 독립 경로는 공통 부모를 직접 사용한다.
+    if (devices.cleanupWorld !== undefined) need(devices.cleanupWorld)(0);
+    else cleanupClientStateWorld(0, context, devices.cleanup);
+    const command = need(devices.commandGump)(); // 전체 cleanup 뒤의 현재 Chat 부모만 선택한다.
+    if (command) need(devices.bubbleGump)(command, 0x02000088, 0, 0);
+    const editor = context.editor; // cleanup의 루트 교체 뒤 현재 편집 장치를 다시 읽는다.
+    if (editor.transport) editor.transport.closeListener();
+    editor.transport = new EditorLocalTransport(players.records(), gameplay.server(), need(editor.hooks)(), connections);
+    clientPacketSources(connections).publishEditor(editor.transport);
+    installClientPacketDefaults(client, editor.transport.dispatch);
+    if (storage.usesNativeTransmissionDevices()) need(devices.installNativePacketReceivers)(client, editor.transport); // Login 없는 Native Fort도 Session 대여 전 실제 같은 Client 수신기를 설치한다.
+    editor.transport.open(gameplay.gameServerPort().value);
+    storage.ownerMode.fort = true; gameplay.player.fortMode = true;
+    if (editing) {
+        gameplay.world.editor = 1; gameplay.world.missionPost = true;
+        gameplay.fortKeepGenus().value = 0xffffffff; gameplay.fullDeck().value = 1;
+    }
+    gameplay.server().value = true; gameplay.boss().value = true;
+    coreData.select(gameplay.player, 0, 1, 1);
+    gameplay.camera().initializeNativeRenderer(client.screenWidth(), client.screenHeight(), gameplay.worldCells().value, context.kencloud.worldRedraw(), gameplay.mapRevision());
+    storage.chunks.reset(); storage.chunks.mode = 1;
+    resetMissionBattleOptions(context.missionOptions);
+    // 정리 중 미리 만든 HUD는 기본 옵션을 쓴 뒤 현재 다리 칸을 다시 맞춘다.
+    if (devices.syncProductionOptions !== undefined) need(devices.syncProductionOptions)();
+    gameplay.stateAuxFC4().value = 0;
+}

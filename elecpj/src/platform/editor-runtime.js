@@ -1,16 +1,16 @@
 // 실제 Edit 목록/ReadFort와 같은 앱의 Native State Poll을 연결한다. 파일 장치는 첫 선택 때만 만든다.
 import { createEditorCatalogExtensions } from './editor-catalog.js';
 import { createEditorFiles } from './editor-files.js';
-import { NetstormEditorMaps } from '../editor/netstorm-editor-maps.js'; // 편집 화면·이름 창·사용자 캠페인이 함께 쓰는 nsmap 저장소다. (2026-12-31 EL-NSMAP-2)
+import { NetstormEditorMaps } from '../../../webpj/www/editor/netstorm-editor-maps.js'; // 편집 화면·이름 창·사용자 캠페인이 함께 쓰는 nsmap 저장소다. (2026-12-31 EL-NSMAP-2)
 import { dispatchClientMetaCommand, openClientMetaDescription } from '../network/client-meta-command.js'; // 메타 항해/영역 명령의 현재 Client 분배다.
 import { ScriptStringRing } from '../../../webpj/www/ui/script-command.js'; // 신규 이름과 일반 목록이 같은 원문80칸 문자열을 빌린다.
 import { NetstormEditorState } from '../editor/netstorm-editor-state.js';
-import { NetstormEditorNameUi } from '../editor/netstorm-editor-name-ui.js';
+import { NetstormEditorNameUi } from '../../../webpj/www/editor/netstorm-editor-name-ui.js';
 import { NetstormMapListUi } from '../editor/netstorm-map-list-ui.js'; // 메인 메뉴 Edit의 맵 목록 창이다. (2027-01-01 EL-MAPLIST-1)
 import { NativeGeneralGameMenus } from '../editor/general-game-menus.js'; // 비미션 Players의 현재 Client 장치다.
 import { InputCode } from '../../../webpj/www/core/input-queue.js';
 import { MULTIPLAYER_CONNECT } from '../editor/netstorm-multiplayer-fort-ui.js'; // 같은 일반 Connect 입력의 선택된0/뗌만 맡는다.
-import { READ_FORT } from '../editor/fort-selection.js'; // 일반 Fort도 기존 원문 ReadFort 번호/문자열 고리를 사용한다.
+import { READ_FORT } from '../../../webpj/www/editor/fort-selection.js'; // 일반 Fort도 기존 원문 ReadFort 번호/문자열 고리를 사용한다.
 import { STATE_RECONNECT, FORCE_SERVER_DEATH } from '../network/battle-reconnect-input.js';
 import { technicalHelpInput } from './technical-help.js';
 import { SACRIFICE_CHOICES, sacrificeMenuItems } from './sacrifice-menu.js';
@@ -22,7 +22,7 @@ import { createScreenCapture } from './screen-capture.js';
 import { CAPTURE_COMMAND } from '../../../webpj/www/core/game-menu-commands.js';
 import { CREATE_HELP_LIST_COMMAND } from '../../../webpj/www/core/game-menu-commands.js';
 import { generatePieceList, pieceListInput, openPieceList } from './piece-list-command.js'; // 원문 개발자 목록 명령의 실제 파일/Help 부모다.
-import { createSoloEditorRuntime, SET_ALL_BRIDGE, SET_BRIDGE_CRACKED, SET_BRIDGE_NORMAL, SET_BRIDGE_HARD } from './solo-editor-runtime.js'; // LAN 없이도 쓰는 편집 연결이다. (2027-01-01 E3088 WB-CMAP-1)
+import { createSoloEditorRuntime, SET_ALL_BRIDGE, SET_BRIDGE_CRACKED, SET_BRIDGE_NORMAL, SET_BRIDGE_HARD } from '../../../webpj/www/editor/solo-editor-runtime.js'; // LAN 없이도 쓰는 편집 연결이다. (2027-01-01 E3088 WB-CMAP-1)
 export { SET_ALL_BRIDGE, SET_BRIDGE_CRACKED, SET_BRIDGE_NORMAL, SET_BRIDGE_HARD };
 
 // 메타 상태에서만 소비하는 항해·영역 요청 명령이다(NativeMetaSail·NativeMetaZoneInput, E2770).

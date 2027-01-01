@@ -33,4 +33,6 @@
 
 ## 다음(WB-CMAP-2)
 
+[E3089](webpj-shared-editor-3089-20270101.md)에서 끝났다. 위 표의 새 파일 두 개는 지금 `webpj/www/editor`에 있다. 아래는 그 전에 적은 내용이다.
+
 옮길 모듈은 새 시험의 `SOLO_ENTRIES`에서 닿는 것 전부다. 맵 목록 창의 부품(`map-list-dialog.js`·`map-list-model.js`)과 `host-display-shadow.js`도 여기에 들어 있다. 웹에 필요 없는 것을 함께 옮길지, 주입으로 뺄지 그때 정한다.

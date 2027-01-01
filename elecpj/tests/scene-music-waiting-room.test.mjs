@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { bindSceneMusicWorld, sceneWaitingRoom } from '../../webpj/www/audio/scene-music-world.js';
 import { SceneMusicState } from '../../webpj/www/audio/scene-music.js';
-import { requestNetstormMetaMusic } from '../src/editor/netstorm-fort-music.js';
+import { requestNetstormMetaMusic } from '../../webpj/www/editor/netstorm-fort-music.js';
 import { ClientChallengeGlobals } from '../src/network/client-challenge-globals.js';
 
 // 참가자 기록의 전투 자리(+0xa4)에 DWORD 를 쓴다.

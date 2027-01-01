@@ -1,20 +1,21 @@
 // 단독 편집 상태(solo-editor-state.js)에 일반 요새(State6)·LAN 전투·재접속·메타를 더한다. Electron 호스트가 쓰는 전체 편집 상태다.
 // LAN 모듈은 이 파일에서만 편집 상태에 연결한다. 편집 기능은 기반 클래스에 둔다. (2027-01-01 E3088 WB-CMAP-1: 파일을 둘로 나눔)
-import { SoloEditorState } from './solo-editor-state.js';
+import { SoloEditorState } from '../../../webpj/www/editor/solo-editor-state.js';
+import { hostDisplayShadow } from '../platform/host-display-shadow.js'; // CPP 호스트 화면 등록 노드다.
 import { installNativeFortPacketReceivers } from '../network/native-fort-packet-receivers.js'; // 편집 전송에 까는 Native 수신기다.
 import { pollNetstormBattleCompletion } from '../../../webpj/www/core/netstorm-menu-frame.js'; // 원문의 같은 Client 종료 프레임을 전투 부모에 연결한다.
-import { tryNetworkClient } from './startup-recovery-read.js'; // 네트워크 Client가 없을 수 있는 조회다(2026-12-25 E3021).
+import { tryNetworkClient } from '../../../webpj/www/editor/startup-recovery-read.js'; // 네트워크 Client가 없을 수 있는 조회다(2026-12-25 E3021).
 import { cleanupNetstormStateWorld } from '../../../webpj/www/core/netstorm-state-world.js';
-import { makeEditorFortPaths } from './netstorm-editor-install.js';
-import { requestFortRead, setPendingFortName } from './fort-selection.js';
+import { makeEditorFortPaths } from '../../../webpj/www/editor/netstorm-editor-install.js';
+import { requestFortRead, setPendingFortName } from '../../../webpj/www/editor/fort-selection.js';
 import { RawFileName } from '../../../webpj/www/core/raw-file-name.js';
 import { FortTypeConversionStorage } from '../../../webpj/www/core/fort-type-conversion-storage.js'; // 냉시작 재접속의 Fort 변환표(EL-9-85)
 import { registerMetaImageSession } from '../network/session-meta-participant-image.js';
 import { installNetstormMetaState } from '../network/netstorm-meta-state.js';
-import { changeSessionFortSubscriber } from './session-fort-subscriber-change.js'; // 같은 일반 Fort의 실제 Subscriber writer/통지를 빌린다.
+import { changeSessionFortSubscriber } from '../../../webpj/www/editor/session-fort-subscriber-change.js'; // 같은 일반 Fort의 실제 Subscriber writer/통지를 빌린다.
 import { NetstormMultiplayerFortUi } from './netstorm-multiplayer-fort-ui.js'; // 일반 Fort의 실제 입력/옵션 토큰 수명이다.
 import { installNetstormMultiplayerFortState } from './netstorm-multiplayer-fort-state.js'; // 결과/출처를 보관하는 State6 실제 준비 부모다.
-import { assertClientConnectionIdle } from './client-disposal-guard.js';
+import { assertClientConnectionIdle } from '../../../webpj/www/editor/client-disposal-guard.js';
 import { prepareGeneralBattleStartPrefix } from '../network/general-battle-start-prefix.js'; // 같은 일반 Fort를 State7 캡처/정리 경계에 인계한다.
 import { runNetstormLanBattleStarting } from '../network/netstorm-general-battle-start.js'; // 제품 일반 World/전송과 실제 State7/8 준비 API다.
 import { abortNetstormGeneralBattle, leaveNetstormGeneralBattle } from '../network/netstorm-general-battle-abort.js'; // 같은 Native 중단/이탈·저장 삭제다.
@@ -43,7 +44,7 @@ export class NetstormEditorState extends SoloEditorState {
 
     // 기반 편집 상태를 만든 뒤 같은 Client에 일반 요새 입력과 LAN World 정리를 더한다.
     constructor(app, files, savedState, controls = {}) {
-        super(app, files, savedState, controls);
+        super(app, files, savedState, { displayShadow: hostDisplayShadow, ...controls }); // 화면 노드의 등록 순서도 cpppj와 같게 한다(EL-9-74).
         this.#multiplayer = new NetstormMultiplayerFortUi(app, (name) => this.requestMultiplayer(name), (name) => { const active=this._active;if(!active||active.world!==app._campaignWorld||!active.world.session().loaded||app._clientGameplay.world.editor)throw new Error('이름 확정의 같은 실제 일반 Fort Session 누락');changeSessionFortSubscriber(active.owner,app._clientSubscriber.mySubscriber().value,name); }, controls.fortSelectionStrings);
         const devices = this._devices; devices.installNativePacketReceivers = installNativeFortPacketReceivers;
         const originalCleanup = devices.cleanupWorld; devices.cleanupWorld = reason => this.#lanWorld && app._campaignWorld === this.#lanWorld ? this.#cleanupLanWorld(reason) : originalCleanup(reason); // 현재 일반 전투만 같은 Native 저장/방 수명으로 반납한다.

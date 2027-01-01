@@ -5,8 +5,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
-import { EditorFortFileDevices } from '../src/editor/editor-fort-file-devices.js';
-import { decodeEditorManagerName } from '../src/editor/new-fort-manager-devices.js';
+import { EditorFortFileDevices } from '../../webpj/www/editor/editor-fort-file-devices.js';
+import { decodeEditorManagerName } from '../../webpj/www/editor/new-fort-manager-devices.js';
 import { editorCheckpointScene } from './editor-session-support.mjs';
 import { editorFileIpcScene as scene } from './editor-files-ipc-support.mjs';
 

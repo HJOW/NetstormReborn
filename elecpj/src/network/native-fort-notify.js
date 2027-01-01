@@ -1,6 +1,6 @@
 // 현재 Template State 통지를 실제 이미지/저장 정책과 고정 manager의 파일 writer에 연결한다.
 import {makeNativeFortTemplateState} from './native-fort-snapshot-streams.js';
-import {saveTemplateFile} from '../editor/template-file-save.js';
+import {saveTemplateFile} from '../../../webpj/www/editor/template-file-save.js';
 import {FORT_IMAGE_ASSERTION} from '../../../webpj/www/core/raw-fort-image.js';
 
 // Native 이미지의 세 진단을 같은 현재 표시 장치에 전달한다.

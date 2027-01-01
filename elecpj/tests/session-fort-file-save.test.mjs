@@ -5,8 +5,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { bindSessionFortFileSave } from '../src/editor/session-fort-file-save.js';
-import { makeExistingEditorWorldInstall } from '../src/editor/existing-editor-world-install.js';
+import { bindSessionFortFileSave } from '../../webpj/www/editor/session-fort-file-save.js';
+import { makeExistingEditorWorldInstall } from '../../webpj/www/editor/existing-editor-world-install.js';
 import { campaignOwners } from '../../webpj/tests/campaign-session-support.mjs';
 
 // 파일 장치만 시험 Node에서 사용하며 렌더러에는 Node API를 노출하지 않는다.

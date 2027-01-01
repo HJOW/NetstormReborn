@@ -3,7 +3,7 @@ import './recorded-lan-choice-buttons.mjs'; // 기록 당시의 LAN 선택 단�
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { netstormNativeTitle } from '../src/editor/netstorm-native-title.js';
+import { netstormNativeTitle } from '../../webpj/www/editor/netstorm-native-title.js';
 import { cppRuntimeLanScene } from './cpp-runtime-lan-support.mjs';
 import { MULTIPLAYER_CONNECT } from '../src/editor/netstorm-multiplayer-fort-ui.js';
 import { readCppLanReplayInput } from '../tools/cpp-lan-replay-input.mjs';

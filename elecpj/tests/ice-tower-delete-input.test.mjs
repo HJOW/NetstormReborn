@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { InputCode } from '../../webpj/www/core/input-queue.js';
-import { editorIceDeleteInput } from '../src/editor/ice-tower-delete-input.js';
+import { editorIceDeleteInput } from '../../webpj/www/editor/ice-tower-delete-input.js';
 
 // 같은 SID 풀·현재 타워 역할·표면과 실제 입력 순서 관찰 장치를 만든다.
 function scene() {

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SceneMusicDriver, musicSeconds } from '../../webpj/www/audio/scene-music-driver.js';
 import { SceneMusicState } from '../../webpj/www/audio/scene-music.js';
-import { makeNetstormFortMusic } from '../src/editor/netstorm-fort-music.js';
+import { makeNetstormFortMusic } from '../../webpj/www/editor/netstorm-fort-music.js';
 
 // 실제 음향 계산은 감독에 맡기고 파일 해독/물리 출력만 고정 장치로 기록한다.
 function scene() {

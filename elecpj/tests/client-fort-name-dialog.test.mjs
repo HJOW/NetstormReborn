@@ -1,7 +1,7 @@
 // 실제 글꼴/팔레트/Gump 문자·돌 버튼·장식으로 이름 창 입력/출력/확정/반납을 검사한다. 창을 열지 않는다.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ClientFortNameDialog } from '../src/editor/client-fort-name-dialog.js';
+import { ClientFortNameDialog } from '../../webpj/www/editor/client-fort-name-dialog.js';
 import { netstormEditorClientScene } from './netstorm-editor-client-support.mjs';
 import { ClientGumpBackground } from '../../webpj/www/ui/client-gump-background.js';
 import { ClientGumpDecoration, createClientDecorationState } from '../../webpj/www/ui/client-gump-decoration.js';

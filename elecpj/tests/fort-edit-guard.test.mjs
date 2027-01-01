@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { canOpenEditorFort } from '../src/editor/fort-edit-guard.js';
+import { canOpenEditorFort } from '../../webpj/www/editor/fort-edit-guard.js';
 
 // 고정 입력은 읽기만 하고 각 검사의 장치가 별도 바이트를 반환한다.
 const multiplayer = fs.readFileSync(new URL('./fixtures/nb14-generated-multiplayer.fort', import.meta.url));

@@ -3,7 +3,7 @@ import {setCurrentFortName} from '../../../webpj/www/core/raw-fort-current-name.
 import {encodeOriginalText,decodeWindows1252} from '../../../webpj/www/assets/text-encoding.js';
 import {displayTextCodec} from '../../../webpj/www/assets/display-text.js';
 import {currentAllocationBytes} from '../../../webpj/www/core/current-allocation-bytes.js';
-import {normalizeEditorGamePath} from '../editor/editor-fort-file-devices.js';
+import {normalizeEditorGamePath} from '../../../webpj/www/editor/editor-fort-file-devices.js';
 // 실제 NUL 앞 BYTE만 빌리며 없는 종료를 빈 이름으로 바꾸지 않는다.
 function terminated(bytes) { const end=bytes.indexOf(0);if(end<0)throw new RangeError('Native Fort 이름 장치의 NUL 물리 범위');return bytes.subarray(0,end); }
 // 고정 크기 지역 scratch의 미작성 입력 정책을 기존 Client 할당 장치에 맡긴다.

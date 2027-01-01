@@ -7,9 +7,9 @@ import { installNativeMetaStateAsync } from './native-meta-state.js';
 import { makeMetaWorldInstall } from './meta-world-install.js';
 import { refreshProductMetaChatMode } from './client-meta-chat.js';
 import { registerMetaImageSession } from './session-meta-participant-image.js';
-import { loadFortCoreData } from '../editor/fort-core-data-load.js';
-import { EditorFortFileDevices } from '../editor/editor-fort-file-devices.js';
-import { SoloMapFileSpec } from '../editor/solo-map-catalog.js';
+import { loadFortCoreData } from '../../../webpj/www/editor/fort-core-data-load.js';
+import { EditorFortFileDevices } from '../../../webpj/www/editor/editor-fort-file-devices.js';
+import { SoloMapFileSpec } from '../../../webpj/www/editor/solo-map-catalog.js';
 
 // 원문 Fort 경로의 UTF-8 BYTE를 한 문자당 한 바이트 문자열로 넘긴다.
 function rawPath(value) { return String.fromCharCode(...new TextEncoder().encode(value)); }

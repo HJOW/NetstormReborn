@@ -2,11 +2,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { editorCheckpointScene } from './editor-session-support.mjs';
-import { EditorLocalTransport } from '../src/editor/editor-local-transport.js';
-import { makeSessionEditorInstallUi } from '../src/editor/session-editor-install-ui.js';
+import { EditorLocalTransport } from '../../webpj/www/editor/editor-local-transport.js';
+import { makeSessionEditorInstallUi } from '../../webpj/www/editor/session-editor-install-ui.js';
 import { RawLocalMissionState, LocalMissionParentResult } from '../../webpj/www/core/raw-local-mission-state.js';
 import { RawConnectionRegistry } from '../../webpj/www/core/raw-connection-registry.js';
-import { makeExistingEditorWorldInstall } from '../src/editor/existing-editor-world-install.js';
+import { makeExistingEditorWorldInstall } from '../../webpj/www/editor/existing-editor-world-install.js';
 
 // 실제 LocalState 공통 ret와 전체 checkpoint/UI 준비가 끝난 뒤에만 loaded를 공개한다.
 function commit(s) {

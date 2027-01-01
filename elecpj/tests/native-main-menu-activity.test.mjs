@@ -1,7 +1,7 @@
 // Native 메인 활동의 생성/같은 HUD 재합성/교체와 표시 시계 대여를 확인한다. 창이나 게임은 실행하지 않는다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { prepareNativeMainMenuActivity, nativeMainMenuActivityNow } from '../src/editor/native-main-menu-activity.js';
+import { prepareNativeMainMenuActivity, nativeMainMenuActivityNow } from '../../webpj/www/editor/native-main-menu-activity.js';
 
 test('Native 메인 활동은 HUD 세대당 한 번 벽시각+45로 만들고 재합성에서는 기한을 유지한다', () => {
     let now = 100, calls = 0; // 실제 getter가 선택된 위치에서만 조회됐는지 확인하는 독립 시각 입력이다.

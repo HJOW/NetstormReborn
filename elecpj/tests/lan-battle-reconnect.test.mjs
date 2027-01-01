@@ -20,7 +20,7 @@ import { FortTypeConversionStorage } from '../../webpj/www/core/fort-type-conver
 import { RawProductionDeck } from '../../webpj/www/core/raw-production-deck.js'; // 생산 재계산의 실제 Deck 호출만 관측한다.
 import { RawCampaignProductionBindings } from '../../webpj/www/core/raw-campaign-production-bindings.js'; // 저장 Deck 복원 직후 실제 생산 재계산을 관측한다.
 import { CrtRandom, GameRandom } from '../../webpj/www/core/random.js'; // 실제 재시드·난수 호출의 소유자와 결과만 관측한다.
-import { makeClientSavedStateReader } from '../src/editor/client-saved-state-reader.js';
+import { makeClientSavedStateReader } from '../../webpj/www/editor/client-saved-state-reader.js';
 import { ClientLanRecovery } from '../src/network/client-lan-recovery.js';
 import { deleteLanRecoveryCheckpoint } from '../src/network/lan-recovery-store.js';
 import { readLanRecoveryCheckpoint } from '../src/network/lan-recovery-store.js';
@@ -33,8 +33,8 @@ import { ModManager } from '../../webpj/www/modding/mod-manager.js';
 import { ModStore } from '../../webpj/www/modding/mod-store.js';
 import { readModPackage } from '../../webpj/www/modding/mod-package.js';
 import { RawUberRootLookup } from '../../webpj/www/ui/raw-uber-root-lookup.js';
-import { checkStartupState } from '../src/editor/startup-state-check.js';
-import { makeNetstormStartupUi } from '../src/editor/netstorm-startup-ui.js';
+import { checkStartupState } from '../../webpj/www/editor/startup-state-check.js';
+import { makeNetstormStartupUi } from '../../webpj/www/editor/netstorm-startup-ui.js';
 import { requestLanBattleReconnect, pollLanBattleReconnect } from '../src/network/netstorm-lan-reconnect.js';
 import { lobbyPeerText } from '../src/network/lan-lobby-wire.js'; // 실제 제어 연결의 typed 주소를 원문 저장 문자열로 표시한다.
 // CommonJS 모듈인 LAN 세션, 저장 파일, Root 소켓 장치와 파서를 불러온다.

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { recoverFortTerritory, recoverSessionFortTerritory } from '../src/editor/fort-territory-recover.js';
+import { recoverFortTerritory, recoverSessionFortTerritory } from '../../webpj/www/editor/fort-territory-recover.js';
 import { writeFortTerritoryRecords } from '../../webpj/www/core/raw-fort-territory-write.js';
 import { writeMemStream, MEM_STREAM_ASSERTION } from '../../webpj/www/core/raw-mem-stream.js';
 import { campaignOwners } from '../../webpj/tests/campaign-session-support.mjs';

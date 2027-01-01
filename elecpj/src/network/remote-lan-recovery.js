@@ -3,7 +3,7 @@ import { makeSavedStateFileWriteHooks } from './saved-state-file-writer.js';
 import { decodeLanRecoveryCapsule, encodeLanRecoveryCapsule } from './mod-lan-recovery-capsule.js';
 import { builtLanRecoveryValidation } from './lan-recovery-validation.js';
 import { LanBattleRoutes } from './lan-battle-routes.js';
-import { makeClientSavedStateReader } from '../editor/client-saved-state-reader.js';
+import { makeClientSavedStateReader } from '../../../webpj/www/editor/client-saved-state-reader.js';
 import { RawFileName } from '../../../webpj/www/core/raw-file-name.js';
 import { LAN_RECOVERY_READ_KINDS } from './lan-recovery-text.js'; // 반납 뒤 진단도 같은 제품 분류 번호를 유지한다.
 

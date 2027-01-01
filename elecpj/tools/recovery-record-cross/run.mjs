@@ -8,7 +8,7 @@ import { createRequire } from 'node:module';
 import { readModPackage } from '../../../webpj/www/modding/mod-package.js';
 import { decodeLanRecoveryCapsule } from '../../src/network/mod-lan-recovery-capsule.js';
 import { ClientLanRecovery } from '../../src/network/client-lan-recovery.js';
-import { makeClientSavedStateReader } from '../../src/editor/client-saved-state-reader.js';
+import { makeClientSavedStateReader } from '../../../webpj/www/editor/client-saved-state-reader.js';
 import { ClientLocalStateGlobals } from '../../../webpj/www/core/client-local-state-globals.js';
 import { ClientCoreDataGlobals } from '../../../webpj/www/core/client-core-data-globals.js';
 import { ClientPlayerRecords } from '../../../webpj/www/core/client-player-records.js';

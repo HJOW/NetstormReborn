@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { ScenarioDocument, ScenarioDocumentEncoding as Encoding, createDefaultEditorScenario } from '../src/editor/scenario-document.js';
+import { ScenarioDocument, ScenarioDocumentEncoding as Encoding, createDefaultEditorScenario } from '../../webpj/www/editor/scenario-document.js';
 import { Config, ConfigRegistry } from '../../webpj/www/assets/config.js';
 import { xorDecode } from '../../webpj/www/assets/taff.js';
 import { GameFiles } from '../../webpj/www/assets/game-files.js';

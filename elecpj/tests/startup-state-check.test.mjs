@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { checkStartupState } from '../src/editor/startup-state-check.js';
+import { checkStartupState } from '../../webpj/www/editor/startup-state-check.js';
 
 // 원문 BYTE와 double 메모리 관측이며 분 계산이나 분기를 복제하지 않는다.
 const hex = (text) => Buffer.from(text, 'latin1').toString('hex');

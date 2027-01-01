@@ -2,7 +2,7 @@
 import {ScriptStringRing,queueScriptCommand} from '../../../webpj/www/ui/script-command.js';
 import {displayTextCodec} from '../../../webpj/www/assets/display-text.js'; // 원문64BYTE 이름을 현재 UI 문자열 경계에서만 해독한다.
 import {InputCode} from '../../../webpj/www/core/input-queue.js';
-import {queueFortSelectionAction,READ_FORT} from './fort-selection.js';
+import {queueFortSelectionAction,READ_FORT} from '../../../webpj/www/editor/fort-selection.js';
 import {MultiplayerOptionsAction as ACTION} from '../network/client-multiplayer-options.js';
 import {createHtmlInputDialog} from './html-page-input.js'; // 서버 페이지의 $Input과 같은 HTML 입력 모달 조립이다(2026-12-25 E3019).
 import {NetstormLanChoice,lanHtmlText} from './netstorm-lan-choice.js'; // 같은 Client의 LAN 선택과 주소 입력 복귀 수명이다.

@@ -2,8 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { writeCurrentGuideFortRequest } from '../src/editor/guide-fort-request.js';
-import { changeFortSubscriber } from '../src/editor/raw-fort-subscriber.js';
+import { writeCurrentGuideFortRequest } from '../../webpj/www/editor/guide-fort-request.js';
+import { changeFortSubscriber } from '../../webpj/www/editor/raw-fort-subscriber.js';
 import { captureMissionFortZone, createMissionFortLoadRequest } from '../../webpj/www/core/mission-fort-request.js';
 
 // 실제 원문 출력과 물리 전체를 비교하는 표시 함수다. 기대값은 제품 계산에서 만들지 않는다.

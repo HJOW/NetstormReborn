@@ -2,8 +2,8 @@
 import '../../webpj/tests/nan-exact.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { EditorScenarioModel, ScenarioValueOrigin as Origin } from '../src/editor/editor-scenario-model.js';
-import { ScenarioDocument } from '../src/editor/scenario-document.js';
+import { EditorScenarioModel, ScenarioValueOrigin as Origin } from '../../webpj/www/editor/editor-scenario-model.js';
+import { ScenarioDocument } from '../../webpj/www/editor/scenario-document.js';
 import { Config, ConfigRegistry } from '../../webpj/www/assets/config.js';
 
 // 원본 CP1252/ASCII 입력을 정규화 없이 문서로 읽는다.

@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { EditorMapStore } from '../src/editor/editor-map-store.js';
-import { EditorScenarioCommand, EditorScenarioController, isEditorScenarioCommand, SCENARIO_STAY, ScenarioPage } from '../src/editor/editor-scenario-controller.js';
-import { SCENARIO_PHRASES, scenarioLanguageName, scenarioPhrase } from '../src/editor/editor-scenario-text.js';
-import { decodeNsmap, expandNsmap, NSMAP_LANGUAGES } from '../src/editor/nsmap-document.js';
+import { EditorMapStore } from '../../webpj/www/editor/editor-map-store.js';
+import { EditorScenarioCommand, EditorScenarioController, isEditorScenarioCommand, SCENARIO_STAY, ScenarioPage } from '../../webpj/www/editor/editor-scenario-controller.js';
+import { SCENARIO_PHRASES, scenarioLanguageName, scenarioPhrase } from '../../webpj/www/editor/editor-scenario-text.js';
+import { decodeNsmap, expandNsmap, NSMAP_LANGUAGES } from '../../webpj/www/editor/nsmap-document.js';
 import { displayTextCodec } from '../../webpj/www/assets/display-text.js';
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 

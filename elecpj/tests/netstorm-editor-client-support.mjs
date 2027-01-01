@@ -13,7 +13,7 @@ import { MainMenuScreen } from '../../webpj/www/ui/main-menu.js';
 import { realCaptureAssets } from '../../webpj/tests/capture-assets-support.mjs';
 import { readData, readDataMap, DATA_ROOT } from '../../webpj/tests/helpers.mjs';
 import { installNativeFortPacketReceivers } from '../src/network/native-fort-packet-receivers.js'; // 제품의 전체 편집 상태처럼 Native 수신기를 준다. (2027-01-01 E3088 WB-CMAP-1)
-import { makeNetstormEditorClient } from '../src/editor/netstorm-editor-client.js';
+import { makeNetstormEditorClient } from '../../webpj/www/editor/netstorm-editor-client.js';
 
 // 보호 원본 자료를 한 번 읽고 앱마다 별도의 실제 Client/화면 저장소를 소유한다.
 const capture = realCaptureAssets(), game = new GameAssets(capture.table, capture.database, GamePalette.parse(readData('d/GIFCLOUD.COL'))), manifest = JSON.parse(fs.readFileSync(path.join(DATA_ROOT, 'manifest.json'), 'utf8'));

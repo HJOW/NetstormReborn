@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import {parseFort} from '../../webpj/www/assets/fort.js'; // 보호 writer가 실제 남긴 Fort 이미지도 같은 파서로 확인한다.
 import {createFortTypes} from '../../webpj/www/assets/type-flags.js'; // 같은 실제 판본 TYPE 해시 변환표를 사용한다.
 import {prepareGeneralBattleStartPrefix} from '../src/network/general-battle-start-prefix.js';
-import {EditorLocalTransport} from '../src/editor/editor-local-transport.js';
+import {EditorLocalTransport} from '../../webpj/www/editor/editor-local-transport.js';
 import {cleanupClientStateWorld} from '../../webpj/www/core/client-state-world-cleanup.js';
 import {nativeEditorClientScene} from './editor-native-client-support.mjs';
 import {multiplayerFortScene,acceptPlayerName} from './netstorm-multiplayer-connect-support.mjs';

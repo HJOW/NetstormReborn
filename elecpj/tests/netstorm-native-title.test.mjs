@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { netstormEditorClientScene } from './netstorm-editor-client-support.mjs';
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 import { NetstormEditorState } from '../src/editor/netstorm-editor-state.js';
-import { netstormNativeTitle } from '../src/editor/netstorm-native-title.js';
+import { netstormNativeTitle } from '../../webpj/www/editor/netstorm-native-title.js';
 import { createSoftwareCursorExtensions } from '../src/platform/software-cursor.js';
 
 // 보호 workspace와 같은 사용자 저장 reader만 실제 앱에 빌린다.

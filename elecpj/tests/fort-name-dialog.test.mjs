@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
-import { confirmFortName, cancelFortName, FortNameDialog, FORT_NAME_EXCLUDED } from '../src/editor/fort-name-dialog.js';
+import { confirmFortName, cancelFortName, FortNameDialog, FORT_NAME_EXCLUDED } from '../../webpj/www/editor/fort-name-dialog.js';
 import { SaveFortNameDialogNode } from '../../webpj/www/ui/save-fort-name-dialog.js';
 import { GumpCreateNode } from '../../webpj/www/ui/gump-create.js';
 

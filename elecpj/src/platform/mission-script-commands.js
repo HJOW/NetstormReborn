@@ -3,7 +3,7 @@
 // 사용: const missionCommands = createMissionScriptCommands(); 'editor.command'에서 missionCommands.queue(app, command)가 true면 끝내고, 'input.frame'에서 매 프레임 missionCommands.run(app)을 부른다.
 // 원본은 40칸 입력 큐로 보내지만 한 섹션이 명령을 70개까지 내므로(sw_m25a), 순서를 지키는 별도 목록에 모아 World가 설치된 첫 입력 프레임부터 모두 실행한다.
 // (2026-12-25 E3020: 이 명령들이 "아직 구현되지 않았습니다"로 버려져 사용자 제작 미션이 진행되지 않던 결함 수정)
-import { NsmapError } from '../editor/nsmap-document.js';
+import { NsmapError } from '../../../webpj/www/editor/nsmap-document.js';
 import { dispatchAddRandomInput, dispatchDestroyAtInput, ADD_RANDOM_COMMAND, DESTROY_AT_COMMAND } from '../../../webpj/www/core/script-command-inputs.js';
 import { dispatchCreateAtInput, CREATE_AT_COMMAND } from '../../../webpj/www/core/create-at-input.js';
 import { dispatchScenarioEffectInput, scenarioEffectScriptCode } from '../../../webpj/www/core/scenario-effect-input.js';
@@ -17,7 +17,7 @@ import { setRawSquidHitPoints } from '../../../webpj/www/core/raw-squid-word.js'
 import { createSmokeRequest } from '../../../webpj/www/core/raw-smoke-effect.js';
 import { Config, configParseLong } from '../../../webpj/www/assets/config.js';
 import { decodeOriginalText } from '../../../webpj/www/assets/text-encoding.js';
-import { makeSessionBridgeEditor } from '../editor/session-bridge-editor.js';
+import { makeSessionBridgeEditor } from '../../../webpj/www/editor/session-bridge-editor.js';
 
 // 원본 이름표의 나머지 일반 명령 번호이다(소리·돈·회수·파내기·사제 보기·전체 다리 품질).
 const PLAY_SOUND = 0x0200009a, CHANGE_MONEY = 0x02000061, SALVAGE = 0x0200005d, DIG_UP = 0x0200002d, VIEW_PRIEST = 0x020000b8, SET_ALL_BRIDGE = 0x020000d6;

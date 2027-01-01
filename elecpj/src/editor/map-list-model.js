@@ -1,6 +1,6 @@
 // 커스텀 맵 목록 창의 검색과 페이지 계산, 여섯 언어 문구다. 화면과 파일을 다루지 않는다. cpppj client/MapListModel과 같은 규칙이며 shared/editor-map-list 표본으로 맞춘다. (2027-01-01 EL-MAPLIST-1)
 // 사용: mapListView(names, query, page, rows) → { page, pages, found, rows: [원래 번호] }, mapListPhrase('Search', 'korean') → '검색'.
-import { NSMAP_LANGUAGES } from './nsmap-document.js';
+import { NSMAP_LANGUAGES } from '../../../webpj/www/editor/nsmap-document.js';
 
 export const MAP_LIST_ROW_HEIGHT = 17; // 메뉴 한 줄의 픽셀 높이다.
 const MINIMUM_ROWS = 10, MAXIMUM_ROWS = 25, RESERVED = 200; // 최소·최대 줄 수와, 목록 말고 제목·검색 칸·버튼이 쓰도록 남기는 화면 높이다.

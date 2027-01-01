@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { spawnSync } from 'node:child_process';
-import { ClientPacketSources, WeakNativeBattleSource, clientPacketSources } from '../src/editor/client-packet-sources.js';
-import { EditorLocalTransport } from '../src/editor/editor-local-transport.js';
+import { ClientPacketSources, WeakNativeBattleSource, clientPacketSources } from '../../webpj/www/editor/client-packet-sources.js';
+import { EditorLocalTransport } from '../../webpj/www/editor/editor-local-transport.js';
 import { RawConnectionRegistry } from '../../webpj/www/core/raw-connection-registry.js';
 import { PacketConnection } from '../../webpj/www/core/raw-packet-dispatch.js';
 
@@ -71,8 +71,8 @@ test('같은 실제 Source의 중복 공개는 원문 경로별 종료 호출을
 test('실제 GC 뒤 대기/Client 경로는 Source를 강하게 보유하지 않고 빈 배송값을 돌려준다', () => {
     // 별도 Node 콘솔은 GC 지원만 켜고 창/게임/외부 네트워크를 열지 않는다.
     const script = `
-        const { ClientPacketSources, WeakNativeBattleSource } = await import(${JSON.stringify(new URL('../src/editor/client-packet-sources.js', import.meta.url).href)});
-        const { EditorLocalTransport } = await import(${JSON.stringify(new URL('../src/editor/editor-local-transport.js', import.meta.url).href)});
+        const { ClientPacketSources, WeakNativeBattleSource } = await import(${JSON.stringify(new URL('../../webpj/www/editor/client-packet-sources.js', import.meta.url).href)});
+        const { EditorLocalTransport } = await import(${JSON.stringify(new URL('../../webpj/www/editor/editor-local-transport.js', import.meta.url).href)});
         const routes = new ClientPacketSources(); let source = new EditorLocalTransport(new Uint8Array(1620), true, { now: () => 1, record: () => {}, terminate: () => {}, close: () => {}, release: () => {} });
         routes.publishEditor(source); const pending = new WeakNativeBattleSource(routes.resolve(source.client)); source = null;
         // WeakRef의 현재 job 보유를 끝낸 뒤 실제 GC와 다음 job에서 만료를 확인한다.

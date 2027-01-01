@@ -1,12 +1,12 @@
 // 실제 State cleanup과 EditorLocalTransport/Client 기본 표·카메라·청크·옵션을 함께 실행한다. 제품 DOM은 실행하지 않는다.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { prepareNativeFortState } from '../src/editor/native-fort-state.js';
+import { prepareNativeFortState } from '../../webpj/www/editor/native-fort-state.js';
 import { NATIVE_CARRIER_RECEIVERS } from '../src/network/native-carrier-packet-receivers.js';
 import { nativeEditorClientScene } from './editor-native-client-support.mjs';
 import { samePointer } from '../../webpj/www/core/raw-player-core-data.js';
 import { editorCheckpointScene } from './editor-session-support.mjs';
-import { makeExistingEditorWorldInstall } from '../src/editor/existing-editor-world-install.js';
+import { makeExistingEditorWorldInstall } from '../../webpj/www/editor/existing-editor-world-install.js';
 
 test('Native Editor 공통 준비는 실제 전체 정리 뒤 새 Player/기본 표/로컬 client9와 같은 Core를 구성한다', (t) => {
     const s = nativeEditorClientScene(t), c = s.context, g = c.gameplay, oldPlayers = c.players.records(), background = c.html.text.background;

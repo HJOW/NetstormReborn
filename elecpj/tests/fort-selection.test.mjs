@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { ASK_EDIT_FORT, READ_FORT, setPendingFortName, requestFortRead, requestFortEdit, dispatchFortSelectionCommand, queueFortSelectionAction } from '../src/editor/fort-selection.js';
+import { ASK_EDIT_FORT, READ_FORT, setPendingFortName, requestFortRead, requestFortEdit, dispatchFortSelectionCommand, queueFortSelectionAction } from '../../webpj/www/editor/fort-selection.js';
 import { InputCode, InputQueue } from '../../webpj/www/core/input-queue.js';
 import { ScriptStringRing } from '../../webpj/www/ui/script-command.js';
 

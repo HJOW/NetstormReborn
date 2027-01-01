@@ -1,7 +1,7 @@
 // 현재 Session의 지형·자산을 빌려 메타 참가자용 독립 14×14 bitmap을 만든다.
 import {ChunkMap} from '../../../webpj/www/assets/territory.js';
 import {RawIslandBuilder} from '../../../webpj/www/core/raw-island-builder.js';
-import {buildEditorIslandBitmap} from '../editor/editor-island-bitmap.js';
+import {buildEditorIslandBitmap} from '../../../webpj/www/editor/editor-island-bitmap.js';
 import {releaseRuntimePin} from '../../../webpj/www/core/runtime-pin.js';
 
 // Session 키는 실제 외곽 수명이 끝나면 별도로 유지하지 않는다.

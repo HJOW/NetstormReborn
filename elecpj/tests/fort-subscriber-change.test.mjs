@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { changeFortSubscriber } from '../src/editor/raw-fort-subscriber.js';
+import { changeFortSubscriber } from '../../webpj/www/editor/raw-fort-subscriber.js';
 
 // 전체 물리 바이트와 NUL 앞 문자열의 독립 표시다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');

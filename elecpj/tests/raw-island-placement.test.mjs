@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { ChunkMap } from '../../webpj/www/assets/territory.js';
-import { canPlaceIsland } from '../src/editor/raw-island-placement.js';
+import { canPlaceIsland } from '../../webpj/www/editor/raw-island-placement.js';
 
 // Native 수집기에 제공한 같은 합성 프레임 입력이다. 출력 기대값은 fixture에서만 읽는다.
 function frameCodes(profile = 0) {

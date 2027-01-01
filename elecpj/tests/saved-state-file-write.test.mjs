@@ -12,8 +12,8 @@ import { makeSavedStateFileWriteHooks } from '../src/network/saved-state-file-wr
 import { generalReconnectWriteScene } from './general-battle-reconnect-write-support.mjs';
 import { GeneralBattleSessionLoginFront } from '../src/network/general-battle-session-login-front.js';
 import { savedStateReadScene } from './saved-state-read-support.mjs';
-import { makeSavedStateFileReadHooks } from '../src/editor/saved-state-file-reader.js';
-import { readSavedState } from '../src/editor/saved-state-read.js';
+import { makeSavedStateFileReadHooks } from '../../webpj/www/editor/saved-state-file-reader.js';
+import { readSavedState } from '../../webpj/www/editor/saved-state-read.js';
 // 관측 원문에서 기록한 실제 CPP 정상 파일과 같은 전체 Client 입력이다. 기대 파일을 JS writer로 만들지 않는다.
 const rows = gunzipSync(fs.readFileSync(new URL('./fixtures/general-battle-reconnect-write-cpp-20261206.jsonl.gz', import.meta.url))).toString('utf8').trimEnd().split('\n').map(line => JSON.parse(line)), expected = Buffer.from(rows[0].result.file, 'hex');
 // 메인 전용 장치를 직접 노출하지 않고 실제 handler/preload를 시험에 연결한다.

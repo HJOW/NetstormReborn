@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { netstormEditorInstallScene } from './netstorm-editor-install-support.mjs';
-import { makeNetstormEditorUi } from '../src/editor/netstorm-editor-ui.js';
-import { changeSessionFortSubscriber } from '../src/editor/session-fort-subscriber-change.js';
+import { makeNetstormEditorUi } from '../../webpj/www/editor/netstorm-editor-ui.js';
+import { changeSessionFortSubscriber } from '../../webpj/www/editor/session-fort-subscriber-change.js';
 import { cleanupNetstormStateWorld } from '../../webpj/www/core/netstorm-state-world.js';
 import { campaignOwners } from '../../webpj/tests/campaign-session-support.mjs';
 

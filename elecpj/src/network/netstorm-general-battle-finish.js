@@ -1,5 +1,5 @@
 // 실제 일반 Login Ready 뒤 같은 World의 입력·커서·팔레트·생산 HUD를 원문 순서로 공개한다.
-import { bindNetstormWorldInput, bindNetstormWorldCursor, bindNetstormWorldProduction } from '../editor/netstorm-editor-ui.js';
+import { bindNetstormWorldInput, bindNetstormWorldCursor, bindNetstormWorldProduction } from '../../../webpj/www/editor/netstorm-editor-ui.js';
 
 // CPP FinishLanBattleWorld의 현재 World/Guide/Session 관문이다. 앞선 Complete 효과는 후속 실패 때 되돌리지 않는다.
 export function finishNetstormLanBattleWorld(app, world) {

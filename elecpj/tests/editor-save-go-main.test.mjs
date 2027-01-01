@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import test from 'node:test';
-import { dispatchEditorSaveGoMain, snapshotCurrentMap, SAVE_GO_MAIN } from '../src/editor/editor-save-go-main.js';
+import { dispatchEditorSaveGoMain, snapshotCurrentMap, SAVE_GO_MAIN } from '../../webpj/www/editor/editor-save-go-main.js';
 import { ClientLocalStateGlobals } from '../../webpj/www/core/client-local-state-globals.js';
 import { InputCode } from '../../webpj/www/core/input-queue.js';
 

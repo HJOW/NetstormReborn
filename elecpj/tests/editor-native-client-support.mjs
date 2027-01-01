@@ -25,7 +25,7 @@ import { CampaignTemplateStorage } from '../../webpj/www/core/campaign-template-
 import { Kernel } from '../../webpj/www/core/kernel.js';
 import { RawChatChannels } from '../../webpj/www/core/raw-chat-channels.js';
 import { QuickHelpPopupState } from '../../webpj/www/ui/quick-help-popup-state.js';
-import { clientPacketSources } from '../src/editor/client-packet-sources.js';
+import { clientPacketSources } from '../../webpj/www/editor/client-packet-sources.js';
 
 // 보호 자산은 한 번 읽으며 각 Client는 독립된 실제 물리를 소유한다.
 const capture = realCaptureAssets(), game = new GameAssets(capture.table, capture.database, GamePalette.parse(readData('d/GIFCLOUD.COL')));

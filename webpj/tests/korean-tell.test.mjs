@@ -89,6 +89,8 @@ const NON_DISPLAY_SECTIONS = new Map([
     ['clientcheated', '원본 빈 섹션'], ['servercheated', '원본 빈 섹션'], ['serverthinksyoucheated', '원본 빈 섹션'],
     ['chalintro', '멀티플레이 메타맵 제외'], ['setislands', '표시 없는 설정 명령'], ['zsend', '서버 명령 제외'],
     ['setsize', '웹 해상도 설정 제외'], ['directdrawmanager', 'DirectDraw 제외'], ['changefirewall', '서버 진단 제외'],
+    // 공유 편집 모듈(www/editor)이 부르는 두 창이다. 지금은 편집에 들어갈 수 있는 elecpj가 번역을 준다. 웹 메뉴를 연결하는 WB-CMAP-4·5에서 LeaveEditMode의 번역을 웹에도 넣고 이 줄을 지운다. (2027-01-01 WB04-E3089)
+    ['leaveeditmode', '편집 나가기·호스트의 presentation.editor 번역 제공'], ['loadeditable', '웹에 없는 맵 목록·호스트의 presentation.editor 번역 제공'],
     // 전체화면 확인 본문은 데스크톱 호스트가 6개 언어로 제공하며 웹 메뉴에서는 도달하지 않는다.
     ['directdrawverify', '웹 전체화면 제외·호스트의 presentation.screenMode 번역 제공'],
     ['gameverdiff', '단독 로컬 연결은 제품 버전이 동일'], ['playernomake', '원본 빈 섹션'], ['sacrificemenu', '미션 모드에서 보상 선택 UI를 생략'],

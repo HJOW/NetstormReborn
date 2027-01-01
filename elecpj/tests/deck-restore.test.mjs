@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { appendRestoredDeckEntry, getFullDeckCommand, loadFullDeck, openRestoredDeck } from '../src/editor/raw-deck-restore.js';
+import { appendRestoredDeckEntry, getFullDeckCommand, loadFullDeck, openRestoredDeck } from '../../webpj/www/editor/raw-deck-restore.js';
 import { GameRandom } from '../../webpj/www/core/random.js';
 import { RawProductionDeckStorage } from '../../webpj/www/core/raw-production-deck.js';
 

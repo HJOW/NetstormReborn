@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { cloneNsmapDocument, compareText, convertNsmap, decodeNsmap, encodeNsmap, expandNsmap, inspectNsmap, legacyScriptText, normalizeNsmapNewlines, NSMAP_LANGUAGES, NsmapError, nsmapDisplayBytes, nsmapScriptBytes, tokenizeNsmapScenario } from '../src/editor/nsmap-document.js';
+import { cloneNsmapDocument, compareText, convertNsmap, decodeNsmap, encodeNsmap, expandNsmap, inspectNsmap, legacyScriptText, normalizeNsmapNewlines, NSMAP_LANGUAGES, NsmapError, nsmapDisplayBytes, nsmapScriptBytes, tokenizeNsmapScenario } from '../../webpj/www/editor/nsmap-document.js';
 
 const ROOT = path.resolve(import.meta.dirname, '../..'), SAMPLES = path.join(ROOT, 'shared/nsmap'), ORIGINALS = path.join(ROOT, 'assets/game-data/d'); // 공통 표본과 원본 맵 사본의 자리다.
 // 표본 JSON 하나를 읽는다.

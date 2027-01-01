@@ -6,12 +6,12 @@ import path from 'node:path';
 import { ClientFortGlobals } from '../../webpj/www/core/client-fort-globals.js';
 import { ClientCampaignGuide } from '../../webpj/www/core/client-campaign-guide.js';
 import { encodeOriginalText } from '../../webpj/www/assets/text-encoding.js';
-import { SessionEditorFortNames } from '../src/editor/session-editor-fort-names.js';
-import { makeSessionEditorInstallUi } from '../src/editor/session-editor-install-ui.js';
+import { SessionEditorFortNames } from '../../webpj/www/editor/session-editor-fort-names.js';
+import { makeSessionEditorInstallUi } from '../../webpj/www/editor/session-editor-install-ui.js';
 import { RawLocalMissionState, LocalMissionParentResult } from '../../webpj/www/core/raw-local-mission-state.js';
-import { SoloMapCatalog } from '../src/editor/solo-map-catalog.js';
-import { bindSessionFortFileSave } from '../src/editor/session-fort-file-save.js';
-import { decodeEditorManagerName } from '../src/editor/new-fort-manager-devices.js';
+import { SoloMapCatalog } from '../../webpj/www/editor/solo-map-catalog.js';
+import { bindSessionFortFileSave } from '../../webpj/www/editor/session-fort-file-save.js';
+import { decodeEditorManagerName } from '../../webpj/www/editor/new-fort-manager-devices.js';
 import { editorCheckpointScene } from './editor-session-support.mjs';
 
 // 실제 고정 이름 버퍼를 입력으로 작성하며 부모의 기대 출력은 계산하지 않는다.

@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { loadFortDeck, unwindFortDeckLoad } from '../src/editor/raw-fort-deck-load.js';
+import { loadFortDeck, unwindFortDeckLoad } from '../../webpj/www/editor/raw-fort-deck-load.js';
 import { ClientGameplayGlobals } from '../../webpj/www/core/client-gameplay-globals.js';
 
 // 현재 원시DWORD와 명시 초기입력만 다루는 검사 장치다.

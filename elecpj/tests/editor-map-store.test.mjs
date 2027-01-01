@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { EditorMapStore } from '../src/editor/editor-map-store.js';
-import { createNsmapDocument, decodeNsmap, encodeNsmap, expandNsmap } from '../src/editor/nsmap-document.js';
-import { ScenarioDocument } from '../src/editor/scenario-document.js';
+import { EditorMapStore } from '../../webpj/www/editor/editor-map-store.js';
+import { createNsmapDocument, decodeNsmap, encodeNsmap, expandNsmap } from '../../webpj/www/editor/nsmap-document.js';
+import { ScenarioDocument } from '../../webpj/www/editor/scenario-document.js';
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 
 const ENGLISH = '[Header]\r\ntitle="Old"\r\nmyStartMoney=100\r\n[A.]\r\nHello\r\n$Button=Go!,DoNothing,0\r\n[END]\r\n'; // 기존 영어 대본이다.

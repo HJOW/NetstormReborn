@@ -11,7 +11,7 @@ import {ClientPlayerRecords} from '../../webpj/www/core/client-player-records.js
 import {ClientGameplayGlobals} from '../../webpj/www/core/client-gameplay-globals.js';
 import {ClientFortGlobals} from '../../webpj/www/core/client-fort-globals.js';
 import {RawFileName} from '../../webpj/www/core/raw-file-name.js';
-import {makeClientSavedStateReader} from '../src/editor/client-saved-state-reader.js';
+import {makeClientSavedStateReader} from '../../webpj/www/editor/client-saved-state-reader.js';
 import {savedStateImage,putSavedDword} from './saved-state-read-support.mjs';
 import {ClientLanRecovery} from '../src/network/client-lan-recovery.js';
 import {RemoteLanRecovery} from '../src/network/remote-lan-recovery.js';
@@ -20,7 +20,7 @@ import {writeLanRecoveryRecord,lanRecoveryDigest} from '../src/network/lan-recov
 import {encodeLanRecoveryCapsule} from '../src/network/mod-lan-recovery-capsule.js';
 import {freezeModLanSnapshot} from '../src/network/mod-lan-snapshot.js';
 import {LanBattleRoutes} from '../src/network/lan-battle-routes.js';
-import {checkRecoveryStartupState,makeRecoveryReadSavedState} from '../src/editor/startup-recovery-read.js';
+import {checkRecoveryStartupState,makeRecoveryReadSavedState} from '../../webpj/www/editor/startup-recovery-read.js';
 // 실제 메인 FILE 장치를 창 없이 사용한다.
 const {SavedStateFile}=createRequire(import.meta.url)('../main/saved-state-file.js');
 // 현재 뷰의 독립 BYTE 관측이다. 객체 주소/포인터를 새 값으로 바꾸지 않는다.

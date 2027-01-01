@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { generateSubscriberId, bindSubscriberIdCrtRandom } from '../src/editor/raw-subscriber-id-generate.js';
+import { generateSubscriberId, bindSubscriberIdCrtRandom } from '../../webpj/www/editor/raw-subscriber-id-generate.js';
 import { CrtRandom } from '../../webpj/www/core/random.js';
 
 // 부모 후보를 계산하지 않고 원본 장치 입력의 각 rand 응답만 준비한다.

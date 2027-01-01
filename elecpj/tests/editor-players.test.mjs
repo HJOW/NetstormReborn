@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { initializeEditorPlayers } from '../src/editor/editor-players.js';
+import { initializeEditorPlayers } from '../../webpj/www/editor/editor-players.js';
 import { ClientPlayerRecords } from '../../webpj/www/core/client-player-records.js';
 import { ClientSubscriberGlobals } from '../../webpj/www/core/client-subscriber-globals.js';
 

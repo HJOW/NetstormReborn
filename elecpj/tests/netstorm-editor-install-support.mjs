@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { netstormEditorClientScene } from './netstorm-editor-client-support.mjs';
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
-import { prepareNativeFortState } from '../src/editor/native-fort-state.js';
-import { makeNetstormEditorServices, makeNetstormEditorCheckpoint } from '../src/editor/netstorm-editor-install.js';
+import { prepareNativeFortState } from '../../webpj/www/editor/native-fort-state.js';
+import { makeNetstormEditorServices, makeNetstormEditorCheckpoint } from '../../webpj/www/editor/netstorm-editor-install.js';
 import { CampaignGameWorld } from '../../webpj/www/core/campaign-game-world.js';
-import { setPendingFortName } from '../src/editor/fort-selection.js';
+import { setPendingFortName } from '../../webpj/www/editor/fort-selection.js';
 
 // 고정 사용자 저장 파일의 실제 main 장치를 창 없이 빌린다.
 const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js');

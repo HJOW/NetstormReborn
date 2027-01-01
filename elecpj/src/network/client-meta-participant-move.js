@@ -9,7 +9,7 @@ import {rebuildNativeMetaParticipantLabel} from './native-meta-participant-name.
 import {resetMissionBattleOptions} from '../../../webpj/www/core/raw-mission-battle-options.js';
 import {coreTechnologyWeight} from '../../../webpj/www/core/raw-player-notification.js';
 import {displayTextCodec} from '../../../webpj/www/assets/display-text.js';
-import {requestNetstormMetaMusic} from '../editor/netstorm-fort-music.js';
+import {requestNetstormMetaMusic} from '../../../webpj/www/editor/netstorm-fort-music.js';
 // 현재 Client와 실제 장치를 각 호출 시점에 조회한다.
 export function receiveClientMetaParticipantMove(app,client,packet){
  const surface=client.surfaceStorage();if(!surface.ownerMode.challenge)return;const challenge=client.challengeGlobals();if(!challenge.current)surface.assertDisplay('CS','.\\State.cpp',0xd3c);const game=client.gameplayGlobals(),known={get value(){return game.player.playerKnown;}},sail=clientMetaSailDevices(client);

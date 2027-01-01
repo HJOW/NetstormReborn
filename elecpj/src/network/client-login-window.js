@@ -32,7 +32,7 @@ import { missionLoginProgressText } from '../../../webpj/www/ui/mission-loading-
 import { missionControlScriptCode } from '../../../webpj/www/core/mission-guide-input.js';
 import { knowledgeScriptCode } from '../../../webpj/www/core/raw-knowledge-menu.js';
 import { sendMoneyScriptCode } from '../../../webpj/www/core/send-money-input.js';
-import { fortSelectionScriptCode } from '../editor/fort-selection.js';
+import { fortSelectionScriptCode } from '../../../webpj/www/editor/fort-selection.js';
 import { VIEW_SPOT_COMMAND } from '../../../webpj/www/core/camera-home.js';
 import { MOVE_DIALOG_COMMAND } from '../../../webpj/www/core/move-dialog.js';
 import { SET_OBJECT_OWNER_COMMAND } from '../../../webpj/www/core/object-owner-commands.js';

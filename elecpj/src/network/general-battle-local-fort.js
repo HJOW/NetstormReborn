@@ -1,7 +1,7 @@
 // Login::LocalFort의 자기 일반 Fort 선택/배지·현재 Player·CoreData/기술·덱 순서를 옮긴다.
-import {makeSessionFortWorldChildren} from '../editor/session-fort-world-children.js';
-import {loadSessionFortCoreData} from '../editor/fort-core-data-load.js';
-import {readSessionFortDeck} from '../editor/session-fort-deck.js';
+import {makeSessionFortWorldChildren} from '../../../webpj/www/editor/session-fort-world-children.js';
+import {loadSessionFortCoreData} from '../../../webpj/www/editor/fort-core-data-load.js';
+import {readSessionFortDeck} from '../../../webpj/www/editor/session-fort-deck.js';
 
 // reload는 같은 Login의 실제 파일 선택/manager 읽기다. 전투 섬·수신 이미지·전체 World 완료는 외곽 수신기가 선택한다.
 export function loadGeneralBattleLocalFort(owner,slot,reload){

@@ -1,7 +1,7 @@
 // cpppj EditorLocalTransportTests의 원문 입력/고정 기대 순서를 공용 분배기와 실제 내부 큐에 적용한다. 게임 창은 실행하지 않는다.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { EditorLocalTransport } from '../src/editor/editor-local-transport.js';
+import { EditorLocalTransport } from '../../webpj/www/editor/editor-local-transport.js';
 import { PacketConnection } from '../../webpj/www/core/raw-packet-dispatch.js';
 import { RawConnectionRegistry } from '../../webpj/www/core/raw-connection-registry.js';
 import { PacketRegistrationTable } from '../../webpj/www/core/packet-registration-table.js';

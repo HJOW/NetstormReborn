@@ -12,7 +12,7 @@ import {MemoryColorMapFiles} from '../../webpj/www/core/color-map-files.js';
 import {InputQueue} from '../../webpj/www/core/input-queue.js';
 import {RawCampaignSessionConstruction} from '../../webpj/www/core/raw-campaign-session-construction.js';
 import {displayTextCodec} from '../../webpj/www/assets/display-text.js'; // 현재 이름 UI 경계의 실제 표시 codec이다.
-import {READ_FORT} from '../src/editor/fort-selection.js';
+import {READ_FORT} from '../../webpj/www/editor/fort-selection.js';
 import { RawCampaignSessionInstall } from '../../webpj/www/core/raw-campaign-session-install.js';
 import { RawFortPriestPreparation } from '../../webpj/www/core/raw-fort-priest-preparation.js';
 // 현재 고정 사용자 저장 파일은 실제 main 장치만 빌린다.

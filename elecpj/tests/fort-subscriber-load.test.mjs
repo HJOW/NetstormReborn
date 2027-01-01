@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { loadFortSubscriber, finishFortSubscriberRegistration } from '../src/editor/raw-fort-subscriber.js';
+import { loadFortSubscriber, finishFortSubscriberRegistration } from '../../webpj/www/editor/raw-fort-subscriber.js';
 
 // 독립 입력/기대 상태의 DWORD 읽기·쓰기이며 부모의 cursor/분기를 대신 계산하지 않는다.
 const word = (bytes, at) => new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(at, true);

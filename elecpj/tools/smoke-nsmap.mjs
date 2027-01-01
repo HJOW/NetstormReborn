@@ -10,7 +10,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { enterMainMenu } from '../../tools/testing/enter-main-menu.mjs';
 import { launchPackagedTest } from './packaged-test-session.mjs';
-import { convertNsmap, decodeNsmap, encodeNsmap, legacyScriptText, NSMAP_LANGUAGES } from '../src/editor/nsmap-document.js';
+import { convertNsmap, decodeNsmap, encodeNsmap, legacyScriptText, NSMAP_LANGUAGES } from '../../webpj/www/editor/nsmap-document.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), originals = path.resolve(root, '../assets/game-data/d'), samples = path.resolve(root, '../shared/nsmap/valid'); // 제품, 원본 맵 사본, 공통 표본의 자리다.
 const require = createRequire(path.join(root, 'package.json')), { _electron: electron } = createRequire(path.join(root, '../webpj/package.json'))('playwright'), { OptionsFileStore } = require('./main/options-file-store.js');

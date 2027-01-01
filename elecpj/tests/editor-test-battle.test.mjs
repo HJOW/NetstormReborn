@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import test from 'node:test';
-import { dispatchEditorTestBattle, EDITOR_TEST_BATTLE } from '../src/editor/editor-test-battle.js';
-import { requestFortEdit } from '../src/editor/fort-selection.js';
+import { dispatchEditorTestBattle, EDITOR_TEST_BATTLE } from '../../webpj/www/editor/editor-test-battle.js';
+import { requestFortEdit } from '../../webpj/www/editor/fort-selection.js';
 import { InputCode, InputQueue } from '../../webpj/www/core/input-queue.js';
 import { ClientLocalStateGlobals } from '../../webpj/www/core/client-local-state-globals.js';
 

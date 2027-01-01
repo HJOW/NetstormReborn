@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { finishSessionEditorWorld, installSessionEditorPlayers } from '../src/editor/session-editor-players.js';
-import { makeExistingEditorWorldInstall } from '../src/editor/existing-editor-world-install.js';
-import { makeExistingEditorWorldLoad } from '../src/editor/existing-editor-world-load.js';
+import { finishSessionEditorWorld, installSessionEditorPlayers } from '../../webpj/www/editor/session-editor-players.js';
+import { makeExistingEditorWorldInstall } from '../../webpj/www/editor/existing-editor-world-install.js';
+import { makeExistingEditorWorldLoad } from '../../webpj/www/editor/existing-editor-world-load.js';
 import { campaignOwners } from '../../webpj/tests/campaign-session-support.mjs';
 import { FortTypeConversionStorage } from '../../webpj/www/core/fort-type-conversion-storage.js';
 import { RawFortBadgesGlobals } from '../../webpj/www/core/raw-fort-badges-globals.js';

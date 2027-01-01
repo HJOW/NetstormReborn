@@ -1,5 +1,5 @@
 // 일반 Login의 원격 manager 생성과 같은 헤더의 이미지 병합/Changed를 실제 사용자 작업 장치에 연결한다.
-import {createNewEditorFortManager,decodeEditorManagerName} from '../editor/new-fort-manager-devices.js';
+import {createNewEditorFortManager,decodeEditorManagerName} from '../../../webpj/www/editor/new-fort-manager-devices.js';
 // 선택된 원문 진단만 현재 AI 장치로 전달한다. 빈 진단/성공 콜백을 보충하지 않는다.
 function assertion(owner,expression){const device=owner.services.ai?.assertion;if(typeof device!=='function')throw new Error('원격 Fort의 실제 현재 진단 장치 미연결');return device(expression);}
 // 실제 경로 조회 뒤 NewManager를 생성한다. 자기 Fort 파일/Player 읽기와 수신 병합은 이 단계에서 실행하지 않는다.

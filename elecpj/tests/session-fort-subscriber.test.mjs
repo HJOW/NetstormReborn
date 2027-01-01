@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { loadSessionFortSubscriber, saveSessionFortSubscriber } from '../src/editor/session-fort-subscriber.js';
+import { loadSessionFortSubscriber, saveSessionFortSubscriber } from '../../webpj/www/editor/session-fort-subscriber.js';
 import { campaignOwners } from '../../webpj/tests/campaign-session-support.mjs';
 import { ClientSubscriberGlobals } from '../../webpj/www/core/client-subscriber-globals.js';
 import { ClientRandomGlobals } from '../../webpj/www/core/random.js';

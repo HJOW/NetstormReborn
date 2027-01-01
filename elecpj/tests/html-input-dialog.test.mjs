@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {HtmlInputDialog} from '../src/editor/html-input-dialog.js';
+import {HtmlInputDialog} from '../../webpj/www/editor/html-input-dialog.js';
 import {SaveFortNameDialogNode} from '../../webpj/www/ui/save-fort-name-dialog.js';
 import {GumpCreateNode} from '../../webpj/www/ui/gump-create.js';
 // 원문 DWORD와 float를 별도 반올림 없이 같은4BYTE로 재해석한다.

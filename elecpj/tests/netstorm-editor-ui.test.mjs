@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { netstormEditorInstallScene } from './netstorm-editor-install-support.mjs';
-import { makeNetstormEditorUi } from '../src/editor/netstorm-editor-ui.js';
+import { makeNetstormEditorUi } from '../../webpj/www/editor/netstorm-editor-ui.js';
 import { RawLocalMissionState, LocalMissionParentResult } from '../../webpj/www/core/raw-local-mission-state.js';
 import { campaignUiInstallationAllowed, withCampaignUiInstallation } from '../../webpj/www/core/raw-campaign-ui-installation.js';
 import { CampaignUserInput } from '../../webpj/www/core/campaign-user-input.js';
 import { cleanupNetstormStateWorld } from '../../webpj/www/core/netstorm-state-world.js';
-import { takeSessionEditorObject } from '../src/editor/session-cursor-object-pickup.js';
+import { takeSessionEditorObject } from '../../webpj/www/editor/session-cursor-object-pickup.js';
 
 // 게임 계산/입력/Gump를 대체하지 않고 실제 GameMenuButton의 DOM 부착·속성·반납만 관측한다.
 function menuDocument(app) {

@@ -8,7 +8,7 @@ import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 import { createEditorExtensions } from '../src/platform/editor-runtime.js';
 import { createGamePlatform } from '../../webpj/www/platform/game-platform.js';
 import { InputCode } from '../../webpj/www/core/input-queue.js';
-import { decodeNsmap, expandNsmap } from '../src/editor/nsmap-document.js';
+import { decodeNsmap, expandNsmap } from '../../webpj/www/editor/nsmap-document.js';
 
 // 고정 사용자 파일의 실제 main 장치다.
 const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js');

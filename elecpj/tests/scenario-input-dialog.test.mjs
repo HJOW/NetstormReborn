@@ -1,7 +1,7 @@
 // CPP ShowScenarioInput의 기하/생성 순서와 같은 실제 공유 버튼 부모의 확정/취소를 확인한다.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ScenarioInputDialog } from '../src/editor/scenario-input-dialog.js';
+import { ScenarioInputDialog } from '../../webpj/www/editor/scenario-input-dialog.js';
 import { SaveFortNameDialogNode } from '../../webpj/www/ui/save-fort-name-dialog.js';
 import { GumpCreateNode } from '../../webpj/www/ui/gump-create.js';
 

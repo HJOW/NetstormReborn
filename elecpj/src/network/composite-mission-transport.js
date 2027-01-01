@@ -1,11 +1,11 @@
 // CPP CompositeMissionTransport의 현재 ID별 조정과 동일한 OS owner/등록표 인계를 Electron에 연결한다.
-import {registerPacketSourceType} from '../editor/client-packet-sources.js'; // 전송 출처 장부가 이 형식을 알아보게 등록한다. (2027-01-01 E3088 WB-CMAP-1)
+import {registerPacketSourceType} from '../../../webpj/www/editor/client-packet-sources.js'; // 전송 출처 장부가 이 형식을 알아보게 등록한다. (2027-01-01 E3088 WB-CMAP-1)
 import {LocalMissionTransport} from '../../../webpj/www/core/local-mission-transport.js';
 import {CompositeTransportRole} from '../../../webpj/www/core/composite-mission-transport.js';
 import {PacketRegistrationTable} from '../../../webpj/www/core/packet-registration-table.js';
 import {RawConnectionRegistry,registerConnectPacketReceiver} from '../../../webpj/www/core/raw-connection-registry.js';
 import {currentTransportToken,transportPollResult} from '../../../webpj/www/core/raw-transport-polling.js';
-import {EditorLocalTransport} from '../editor/editor-local-transport.js';
+import {EditorLocalTransport} from '../../../webpj/www/editor/editor-local-transport.js';
 import {LocalTcpTransport} from './local-tcp-transport.js';
 import {MissionNetwork,bindInheritedMissionNetwork,sharesMissionNetwork} from './mission-network.js';
 import {MetaConnectionRuntime} from './meta-connection-runtime.js'; // 메타 구현이 있는 경로에서는 실제 typed owner만 weak로 식별한다.

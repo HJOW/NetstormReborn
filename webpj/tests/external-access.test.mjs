@@ -96,6 +96,18 @@ const PWA_LINES = Object.freeze({
 // 허용한 파일의 허용한 줄이면 빈 줄을, 아니면 원래 줄을 돌려준다.
 const allowPwaLine = (file, line) => (PWA_LINES[file]?.includes(line.trim()) ? '' : line);
 
+// 시나리오 편집 화면의 영어 문구 두 개('File: 맵 이름')는 file: 주소가 아니다. 그 파일의 그 문구 글자만 지우고 같은 줄의 나머지는 계속 검사한다. (2027-01-01 WB04-E3089)
+const SCENARIO_FILE_LABELS = Object.freeze(["'File: {0}'", "'File: {0} (not created yet)'"]);
+// 허용한 파일이면 정확한 문구를 빈 문자열로 바꾼 줄을, 아니면 원래 줄을 돌려준다.
+const allowScenarioLabels = (file, line) => (file === 'editor/editor-scenario-text.js' ? SCENARIO_FILE_LABELS.reduce((text, label) => text.replace(label, "''"), line) : line);
+
+test('시나리오 문구 감사 예외는 정해진 두 문구만 허용한다', () => {
+    const caught = (file, line) => FORBIDDEN.some((pattern) => pattern.test(allowScenarioLabels(file, line))), file = 'editor/editor-scenario-text.js';
+    // 다른 파일의 같은 문구, 같은 줄에 덧붙은 주소, 실제 file: 주소는 계속 걸린다.
+    for (const label of SCENARIO_FILE_LABELS) { assert.equal(caught(file, `File: [${label}, '파일: {0}'],`), false); assert.equal(caught('editor/other.js', `File: [${label}],`), true); assert.equal(caught(file, `File: [${label}, 'https://other.example'],`), true); }
+    assert.equal(caught(file, "File: ['file:///c:/x'],"), true);
+});
+
 test('PWA 감사 예외는 정확한 세 줄만 허용한다', () => {
     const caught = (file, line) => FORBIDDEN.some((pattern) => pattern.test(allowPwaLine(file, line)));
     // 허용한 줄은 그 파일에서만 통과하고, 코드가 덧붙거나 주소가 바뀌면 걸린다.
@@ -140,7 +152,7 @@ test('외부 접속 소스 감사: 같은출처자산과명시일본어CDN만허
     for (const file of files) {
         codeLines(file).forEach((line, index) => {
             // 모든 런타임 소스의 코드 줄을 훑어 금지 패턴 위반과 fetch·window.open·a 태그 생성 위치를 모은다.
-            for (const pattern of FORBIDDEN) if (pattern.test(allowPwaLine(file, allowRetiredSiteText(file, allowModWorkerCreation(file, allowJapaneseFontConstant(file, line)))))) violations.push(`${file}:${index + 1}: ${line.trim()}`);
+            for (const pattern of FORBIDDEN) if (pattern.test(allowScenarioLabels(file, allowPwaLine(file, allowRetiredSiteText(file, allowModWorkerCreation(file, allowJapaneseFontConstant(file, line))))))) violations.push(`${file}:${index + 1}: ${line.trim()}`);
             if (/\bfetch\b/i.test(line)) fetchUsers.add(file);
             if (/\bwindow\s*\.\s*open\s*\(/.test(line)) windowOpen.push(file);
             if (/createElement\(\s*['"`]a['"`]\s*\)/.test(line)) anchorUsers.push(file);

@@ -1,7 +1,7 @@
 // CPP MissionNetwork.h의 다섯 실제 소유 참조와 Composite 생성자의 인계 검사를 제공한다.
 import {LocalTcpTransport} from './local-tcp-transport.js';
 import {LocalUdpTransport} from './local-udp-transport.js';
-import {EditorLocalTransport} from '../editor/editor-local-transport.js';
+import {EditorLocalTransport} from '../../../webpj/www/editor/editor-local-transport.js';
 // 실제 TCP/UDP/전체 메타 owner를 인계받을 수 있는 원문 역할이다.
 const LAN_ROLES=new Set(['LanHost','LanClient']);
 

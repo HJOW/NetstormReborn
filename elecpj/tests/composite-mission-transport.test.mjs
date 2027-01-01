@@ -9,7 +9,7 @@ import {ElectronCompositeMissionTransport as Composite,inheritCompositeMissionTr
 import {LanSocketPort} from '../src/network/lan-socket-port.js';
 import {LocalTcpTransport} from '../src/network/local-tcp-transport.js';
 import {LocalUdpTransport} from '../src/network/local-udp-transport.js';
-import {EditorLocalTransport} from '../src/editor/editor-local-transport.js';
+import {EditorLocalTransport} from '../../webpj/www/editor/editor-local-transport.js';
 import {LocalMissionTransport} from '../../webpj/www/core/local-mission-transport.js';
 import {RawConnectionRegistry} from '../../webpj/www/core/raw-connection-registry.js';
 import {PacketRegistrationTable} from '../../webpj/www/core/packet-registration-table.js';

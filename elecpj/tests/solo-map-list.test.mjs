@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { RawSoloMapList, createSoloMapListState } from '../src/editor/raw-solo-map-list.js';
+import { RawSoloMapList, createSoloMapListState } from '../../webpj/www/editor/raw-solo-map-list.js';
 
 // 원본 좁은 문자열을1바이트당1문자로 보존한다. UTF-8 재해석으로 기대 바이트를 바꾸지 않는다.
 const decode = (value) => value === '_' ? '' : Buffer.from(value, 'hex').toString('latin1');

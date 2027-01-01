@@ -5,9 +5,9 @@ import { CampaignGameWorld } from '../../webpj/www/core/campaign-game-world.js';
 import { RawLocalMissionState, LocalMissionParentResult } from '../../webpj/www/core/raw-local-mission-state.js';
 import { nativeEditorClientScene } from './editor-native-client-support.mjs';
 import { editorCheckpointScene } from './editor-session-support.mjs';
-import { prepareNativeFortState } from '../src/editor/native-fort-state.js';
-import { makePreparedEditorClientServices } from '../src/editor/prepared-editor-client-services.js';
-import { makeSessionEditorInstallUi } from '../src/editor/session-editor-install-ui.js';
+import { prepareNativeFortState } from '../../webpj/www/editor/native-fort-state.js';
+import { makePreparedEditorClientServices } from '../../webpj/www/editor/prepared-editor-client-services.js';
+import { makeSessionEditorInstallUi } from '../../webpj/www/editor/session-editor-install-ui.js';
 
 // 실제 Native Client를 같은 GameWorld 생성자/표시기/Session에 전달하고 전체 World를 배송 owner로 공개한다.
 function scene(t, kind = 'existing') {

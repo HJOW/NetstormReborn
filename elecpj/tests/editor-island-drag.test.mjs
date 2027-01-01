@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { EditorIslandDragState, handleEditorIslandDrag } from '../src/editor/editor-island-drag.js';
+import { EditorIslandDragState, handleEditorIslandDrag } from '../../webpj/www/editor/editor-island-drag.js';
 
 // 관측기가 기록한 float32 비트 형식이다.
 function bits(value) { const data = new DataView(new ArrayBuffer(4)); data.setFloat32(0, value, true); return data.getUint32(0, true); }

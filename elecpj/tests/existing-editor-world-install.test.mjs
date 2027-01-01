@@ -1,7 +1,7 @@
 // 실제 Session 생성자 구간에서 편집 모드/지연 Template와 같은 Runtime child 수명을 검사한다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeExistingEditorWorldInstall } from '../src/editor/existing-editor-world-install.js';
+import { makeExistingEditorWorldInstall } from '../../webpj/www/editor/existing-editor-world-install.js';
 import { campaignOwners } from '../../webpj/tests/campaign-session-support.mjs';
 import { ClientCoreDataGlobals } from '../../webpj/www/core/client-core-data-globals.js';
 import { FortTypeConversionStorage } from '../../webpj/www/core/fort-type-conversion-storage.js';

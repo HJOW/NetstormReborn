@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { loadFortCoreData, loadSessionFortCoreData } from '../src/editor/fort-core-data-load.js';
+import { loadFortCoreData, loadSessionFortCoreData } from '../../webpj/www/editor/fort-core-data-load.js';
 import { CampaignTemplateStorage } from '../../webpj/www/core/campaign-template-storage.js';
 import { ClientCoreDataGlobals } from '../../webpj/www/core/client-core-data-globals.js';
 import { PlayerWorldState } from '../../webpj/www/core/raw-player-world.js';

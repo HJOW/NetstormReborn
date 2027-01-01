@@ -1,5 +1,5 @@
 // CPP MetaConnectionRuntime의 World 없는 TCP10/11·UDP12 owner와 Root 접속/로그인을 연결한다.
-import {registerPacketSourceType} from '../editor/client-packet-sources.js'; // 전송 출처 장부가 이 형식을 알아보게 등록한다. (2027-01-01 E3088 WB-CMAP-1)
+import {registerPacketSourceType} from '../../../webpj/www/editor/client-packet-sources.js'; // 전송 출처 장부가 이 형식을 알아보게 등록한다. (2027-01-01 E3088 WB-CMAP-1)
 import {pauseNativeMetaLoginFrame} from './native-login-packet-receivers.js'; // 메타→전투 초기 27h 보관 판정(2026-12-24 WB E3009).
 import {installClientPacketDefaults} from '../../../webpj/www/core/client-campaign-transport.js';
 import {installClientStateBattleStartReceivers} from './client-state-battle-start.js';

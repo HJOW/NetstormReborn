@@ -1,6 +1,6 @@
 // 웹 연결표의 동일 물리를 확장해 Electron Client 수명에 실제 실행 장부·지연·Source 경로를 보유한다.
 import {ClientConnectionGlobals} from '../../../webpj/www/core/client-connection-globals.js';
-import {clientPacketSources} from '../editor/client-packet-sources.js';
+import {clientPacketSources} from '../../../webpj/www/editor/client-packet-sources.js';
 import {PacketExecutionLedger} from './packet-execution-ledger.js';
 import {PacketDelayGlobals} from './raw-packet-delay.js';
 // 사용: new ClientLanConnectionGlobals(local). 실제 같은 local 동기화 칸을 빌리며 생성은 소켓/난수를 소비하지 않는다.

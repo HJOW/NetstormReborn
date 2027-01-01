@@ -3,7 +3,7 @@ import '../../webpj/tests/nan-exact.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { createNewFortManager, createNewFortData, installMissingNewFort } from '../src/editor/raw-new-fort.js';
+import { createNewFortManager, createNewFortData, installMissingNewFort } from '../../webpj/www/editor/raw-new-fort.js';
 import { constructTemplateDataManager, templateDataManagerFileName } from '../../webpj/www/core/raw-template-load.js';
 
 // 문자열/물리 BYTE 뷰를 fixture와 같은 소문자hex로 표시한다.

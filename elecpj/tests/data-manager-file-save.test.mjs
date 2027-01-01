@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { saveDataManagerFile } from '../src/editor/raw-data-manager-file-save.js';
+import { saveDataManagerFile } from '../../webpj/www/editor/raw-data-manager-file-save.js';
 
 // 전체 물리와 지정 DWORD의 관측 장치다. 기대 결과를 제품 로직으로 만들지 않는다.
 const hex = (bytes) => Buffer.from(bytes).toString('hex');

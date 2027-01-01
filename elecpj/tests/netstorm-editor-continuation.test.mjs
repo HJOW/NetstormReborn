@@ -6,9 +6,9 @@ import { netstormEditorClientScene } from './netstorm-editor-client-support.mjs'
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 import { netstormEditorInstallScene } from './netstorm-editor-install-support.mjs';
 import { NetstormEditorState } from '../src/editor/netstorm-editor-state.js';
-import { SAVE_GO_MAIN } from '../src/editor/editor-save-go-main.js';
-import { reinstallNetstormEditorPlayers } from '../src/editor/netstorm-editor-main-menu.js';
-import { makeNetstormEditorUi } from '../src/editor/netstorm-editor-ui.js';
+import { SAVE_GO_MAIN } from '../../webpj/www/editor/editor-save-go-main.js';
+import { reinstallNetstormEditorPlayers } from '../../webpj/www/editor/netstorm-editor-main-menu.js';
+import { makeNetstormEditorUi } from '../../webpj/www/editor/netstorm-editor-ui.js';
 import { cleanupNetstormStateWorld } from '../../webpj/www/core/netstorm-state-world.js';
 
 // 창 없는 검사는 같은 main 저장 파일 장치를 쓰고 외부 DOM 단추의 부착만 관측한다.

@@ -7,10 +7,10 @@ import { installGeneralBattleRecoveryContext, generalBattleRecoveryContext, free
 import { endGeneralBattleModsForState } from './end-general-battle-mods.js'; // 이전 VM의 마지막 오류를 실제 lease 반납 앞에 보존한다.
 import { makeGeneralBattleWorldInstall } from './general-battle-world-install.js';
 import { makeSavedStateFileWriteHooks } from './saved-state-file-writer.js';
-import { makeSubscriberClientServices } from '../editor/fort-subscriber-client.js';
-import { decodeEditorManagerName } from '../editor/new-fort-manager-devices.js';
-import { bindNetstormWorldCursor } from '../editor/netstorm-editor-ui.js';
-import { bindSessionFortFileSave } from '../editor/session-fort-file-save.js'; // 일반 Login의 실제 Notify도 같은 보호 Fort writer에 저장한다.
+import { makeSubscriberClientServices } from '../../../webpj/www/editor/fort-subscriber-client.js';
+import { decodeEditorManagerName } from '../../../webpj/www/editor/new-fort-manager-devices.js';
+import { bindNetstormWorldCursor } from '../../../webpj/www/editor/netstorm-editor-ui.js';
+import { bindSessionFortFileSave } from '../../../webpj/www/editor/session-fort-file-save.js'; // 일반 Login의 실제 Notify도 같은 보호 Fort writer에 저장한다.
 
 // 공유 Template은 UTF-8 std::string의 각 BYTE를 한 글자로 받으며 실제 OS 경로는 별도 Unicode 문자열이다.
 function rawPath(value) { return String.fromCharCode(...new TextEncoder().encode(value)); }

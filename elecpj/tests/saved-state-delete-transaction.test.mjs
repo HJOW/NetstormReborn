@@ -11,7 +11,7 @@ import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 import { createElectronPlatform } from '../src/platform/game-platform.js';
 import { MemoryColorMapFiles } from '../../webpj/www/core/color-map-files.js';
 import { RawFileName } from '../../webpj/www/core/raw-file-name.js';
-import { deleteClientSavedState } from '../src/editor/client-saved-state-delete.js';
+import { deleteClientSavedState } from '../../webpj/www/editor/client-saved-state-delete.js';
 import { ClientLanRecovery } from '../src/network/client-lan-recovery.js';
 import { writeLanRecoveryRecord, readLanRecoveryCheckpoint, deleteLanRecoveryCheckpoint, lanRecoveryDigest } from '../src/network/lan-recovery-store.js';
 import { acceptPlayerName } from './netstorm-multiplayer-connect-support.mjs';

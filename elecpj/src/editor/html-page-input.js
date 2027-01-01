@@ -5,7 +5,7 @@ import { GumpHelp, GumpHelpState } from '../../../webpj/www/ui/gump-help.js';
 import { ClientGumpBackground } from '../../../webpj/www/ui/client-gump-background.js';
 import { ClientGumpDecoration, createClientDecorationState } from '../../../webpj/www/ui/client-gump-decoration.js';
 import { ClientTextGump } from '../../../webpj/www/ui/client-text-gump.js';
-import { ClientFortNameDialog } from './client-fort-name-dialog.js';
+import { ClientFortNameDialog } from '../../../webpj/www/editor/client-fort-name-dialog.js';
 
 // 현재 Client의 실제 Gump·글꼴·시계·클립보드로 HTML 입력 모달 하나를 조립한다. tell은 확정 때 후속 섹션 문자열을 받는다. 사용: createHtmlInputDialog(app, section => {}).openHtml(...)
 export function createHtmlInputDialog(app, tell) {

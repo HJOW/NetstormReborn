@@ -8,8 +8,8 @@ import { netstormEditorClientScene } from './netstorm-editor-client-support.mjs'
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 import { NetstormEditorState } from '../src/editor/netstorm-editor-state.js';
 import { createEditorExtensions, SET_ALL_BRIDGE, SET_BRIDGE_CRACKED, SET_BRIDGE_NORMAL, SET_BRIDGE_HARD } from '../src/platform/editor-runtime.js';
-import { SAVE_GO_MAIN } from '../src/editor/editor-save-go-main.js';
-import { DELETE_SAVED_STATE } from '../src/editor/saved-state-delete-command.js';
+import { SAVE_GO_MAIN } from '../../webpj/www/editor/editor-save-go-main.js';
+import { DELETE_SAVED_STATE } from '../../webpj/www/editor/saved-state-delete-command.js';
 import { InputCode } from '../../webpj/www/core/input-queue.js';
 import { createGamePlatform } from '../../webpj/www/platform/game-platform.js';
 import { createElectronPlatform } from '../src/platform/game-platform.js'; // 실제 네트워크/편집 Poll 합성 경로를 함께 검사한다.
@@ -17,10 +17,10 @@ import { savedStateImage } from './saved-state-read-support.mjs';
 import { SET_OBJECT_OWNER_COMMAND } from '../../webpj/www/core/object-owner-commands.js';
 import { TYPE_LOAD_ORDER } from '../../webpj/www/assets/type-table.js';
 import { MemoryColorMapFiles } from '../../webpj/www/core/color-map-files.js';
-import { openNetstormEditorObjectMenu } from '../src/editor/netstorm-editor-ui.js';
-import { ADD_ISLAND_COMMAND } from '../src/editor/editor-island-dialog.js';
-import { EditorIslandWindowNode } from '../src/editor/client-editor-island-window.js';
-import { EDITOR_TEST_BATTLE } from '../src/editor/editor-test-battle.js';
+import { openNetstormEditorObjectMenu } from '../../webpj/www/editor/netstorm-editor-ui.js';
+import { ADD_ISLAND_COMMAND } from '../../webpj/www/editor/editor-island-dialog.js';
+import { EditorIslandWindowNode } from '../../webpj/www/editor/client-editor-island-window.js';
+import { EDITOR_TEST_BATTLE } from '../../webpj/www/editor/editor-test-battle.js';
 
 // 고정 사용자 파일은 실제 main 장치를 사용한다. 이 모듈은 Electron 창을 열지 않는다.
 const { SavedStateFile } = createRequire(import.meta.url)('../main/saved-state-file.js');

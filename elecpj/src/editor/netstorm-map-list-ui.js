@@ -1,6 +1,7 @@
 // 메인 메뉴 Edit의 커스텀 맵 목록 창이다. 한 줄에 맵 하나, 검색 칸, 화살표 페이지 버튼이 있다. 규칙은 docs/editor-map-list-contract-20270101.md다. (2027-01-01 EL-MAPLIST-1)
 // 사용: const ui = new NetstormMapListUi(app, { open, createMap }); ui.show(rows). rows는 { name, label, checked, enabled } 배열이고 창이 떠 있는 동안 파일을 다시 읽지 않는다.
-import { ClientFortNameDialog } from './client-fort-name-dialog.js';
+import { ClientFortNameDialog } from '../../../webpj/www/editor/client-fort-name-dialog.js';
+import { MapListDialog } from './map-list-dialog.js'; // 커스텀 맵 목록 창의 틀이다.
 import { mapListPageRows, mapListPhrase, mapListView } from './map-list-model.js';
 import { InputCode } from '../../../webpj/www/core/input-queue.js';
 import { sortRenderEntries } from '../../../webpj/www/render/draw-submission.js';
@@ -36,7 +37,7 @@ export class NetstormMapListUi {
         this.screen = { width: app._mainMenu.width, height: app._mainMenu.height }; this.#rows = rows; this.#names = rows.map((row) => row.name); this.#query = ''; this.#size = mapListPageRows(this.screen.height);
         const help = new GumpHelp(root.createState(), new GumpHelpState(), { node: (token) => root.node(token) }), base = (...args) => help.handle(...args), backgroundType = game.find('fortGump').block + 70;
         const background = new ClientGumpBackground(root, game, () => 35, () => screen.shadeMaps(), () => screen.colors(), base), decoration = new ClientGumpDecoration(root, game, background, createClientDecorationState(backgroundType), base, (rect) => app._clientRenderer.invalidate(rect, 0));
-        const dialog = new ClientFortNameDialog(root, game, app._resources.fonts, screen, { text: new ClientTextGump(root, app._resources.fonts, base), decoration, background, backgroundType, mapList: true }, {
+        const dialog = new ClientFortNameDialog(root, game, app._resources.fonts, screen, { text: new ClientTextGump(root, app._resources.fonts, base), decoration, background, backgroundType, mapList: MapListDialog }, {
             now: () => app._gameClock.wallSeconds(), poll: (code) => app._clientInputPoll.poll(code), sound: (name) => app._audio?.playSound(name), baseHandle: base, translate: (value) => value, changed: () => this.#changed(),
             event: (name, value) => this.#event(name, value), clipboardRead: (bytes) => app._chatClipboardRead(bytes), clipboardWrite: (bytes) => app._chatClipboardWrite(bytes),
         });

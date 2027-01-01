@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { netstormEditorInstallScene } from './netstorm-editor-install-support.mjs';
-import { makeNetstormEditorUi } from '../src/editor/netstorm-editor-ui.js';
-import { withSessionEditorPrefixUi } from '../src/editor/session-editor-prefix-ui.js';
+import { makeNetstormEditorUi } from '../../webpj/www/editor/netstorm-editor-ui.js';
+import { withSessionEditorPrefixUi } from '../../webpj/www/editor/session-editor-prefix-ui.js';
 import { campaignProductionInstallationAllowed } from '../../webpj/www/core/raw-campaign-ui-installation.js';
 import { cleanupNetstormStateWorld } from '../../webpj/www/core/netstorm-state-world.js';
 

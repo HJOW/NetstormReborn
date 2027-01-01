@@ -7,7 +7,7 @@ import { multiplayerFortScene, acceptPlayerName } from './netstorm-multiplayer-c
 import { SECTION_NAMES } from '../../webpj/www/assets/fort.js';
 import { InputCode } from '../../webpj/www/core/input-queue.js';
 import { chooseLobbyPort, untilLobby } from './lan-battle-lobby-support.mjs';
-import { prepareNativeFortState } from '../src/editor/native-fort-state.js';
+import { prepareNativeFortState } from '../../webpj/www/editor/native-fort-state.js';
 import { NetstormEditorState } from '../src/editor/netstorm-editor-state.js';
 import { ModGameHost } from '../../webpj/www/modding/mod-game-host.js';
 import { ModManager } from '../../webpj/www/modding/mod-manager.js';

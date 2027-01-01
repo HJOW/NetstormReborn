@@ -4,8 +4,8 @@ import crypto from 'node:crypto';
 import { Config, ConfigRegistry } from '../../webpj/www/assets/config.js';
 import { GameFiles } from '../../webpj/www/assets/game-files.js';
 import { xorDecode } from '../../webpj/www/assets/taff.js';
-import { EditorScenarioModel, SCENARIO_ORDINARY_KEYS } from '../src/editor/editor-scenario-model.js';
-import { ScenarioDocument } from '../src/editor/scenario-document.js';
+import { EditorScenarioModel, SCENARIO_ORDINARY_KEYS } from '../../webpj/www/editor/editor-scenario-model.js';
+import { ScenarioDocument } from '../../webpj/www/editor/scenario-document.js';
 
 // 바이트 identity/CPP 관측 출처를 고정하는 SHA-256이다.
 export const scenarioDigest = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');

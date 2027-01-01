@@ -2,7 +2,7 @@
 import { runTitleBitmaps } from '../../webpj/www/core/title-bitmap-lifetime.js';
 import { decodeGif } from '../../webpj/www/assets/gif.js';
 import { GamePalette } from '../../webpj/www/assets/palette.js';
-import { netstormNativeTitle } from '../src/editor/netstorm-native-title.js';
+import { netstormNativeTitle } from '../../webpj/www/editor/netstorm-native-title.js';
 
 // 제목 종료를 직접 합성하지 않는다. 실제 시각의 세 기한 또는 같은 입력 큐가 루프를 끝낸 뒤에만 Native 꼬리를 예약한다.
 export function replayCppRuntimeTitle(app) {

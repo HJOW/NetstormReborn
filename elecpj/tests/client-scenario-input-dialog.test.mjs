@@ -1,7 +1,7 @@
 // 실제 Client 문자 저장소/슬라이더/돌 버튼/팔레트로 Scenario 입력·거부·확정·반납을 검사한다.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ClientFortNameDialog } from '../src/editor/client-fort-name-dialog.js';
+import { ClientFortNameDialog } from '../../webpj/www/editor/client-fort-name-dialog.js';
 import { netstormEditorClientScene } from './netstorm-editor-client-support.mjs';
 import { ClientGumpBackground } from '../../webpj/www/ui/client-gump-background.js';
 import { ClientGumpDecoration, createClientDecorationState } from '../../webpj/www/ui/client-gump-decoration.js';

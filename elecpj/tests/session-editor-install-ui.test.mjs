@@ -1,7 +1,7 @@
 // 실제 checkpoint/커서·배치와 Native State Run 확정 뒤의 loaded 공개를 검사한다. DOM/게임 프레임은 실행하지 않는다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeSessionEditorInstallUi } from '../src/editor/session-editor-install-ui.js';
+import { makeSessionEditorInstallUi } from '../../webpj/www/editor/session-editor-install-ui.js';
 import { editorCheckpointScene } from './editor-session-support.mjs';
 import { ClientLocalStateGlobals } from '../../webpj/www/core/client-local-state-globals.js';
 import { RawLocalMissionState, LocalMissionParentResult } from '../../webpj/www/core/raw-local-mission-state.js';

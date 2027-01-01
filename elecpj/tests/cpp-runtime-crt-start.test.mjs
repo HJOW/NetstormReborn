@@ -17,7 +17,7 @@ import { cppFrameWallSeconds } from '../tools/cpp-lan-frame-order.mjs'; // Í∞ôÏù
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { netstormNativeTitle } from '../src/editor/netstorm-native-title.js';
+import { netstormNativeTitle } from '../../webpj/www/editor/netstorm-native-title.js';
 import { cppRuntimeLanScene } from './cpp-runtime-lan-support.mjs';
 import { MULTIPLAYER_CONNECT } from '../src/editor/netstorm-multiplayer-fort-ui.js';
 import { readCppLanSocketInput } from '../tools/cpp-lan-socket-input.mjs';

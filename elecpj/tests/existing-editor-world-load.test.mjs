@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { makeExistingEditorWorldInstall } from '../src/editor/existing-editor-world-install.js';
-import { makeExistingEditorWorldLoad } from '../src/editor/existing-editor-world-load.js';
-import { snapshotSessionInstallingFort } from '../src/editor/session-installation-snapshot.js';
+import { makeExistingEditorWorldInstall } from '../../webpj/www/editor/existing-editor-world-install.js';
+import { makeExistingEditorWorldLoad } from '../../webpj/www/editor/existing-editor-world-load.js';
+import { snapshotSessionInstallingFort } from '../../webpj/www/editor/session-installation-snapshot.js';
 import { fortSection } from '../../webpj/www/assets/fort.js';
 import { campaignOwners } from '../../webpj/tests/campaign-session-support.mjs';
 import { FortTypeConversionStorage } from '../../webpj/www/core/fort-type-conversion-storage.js';

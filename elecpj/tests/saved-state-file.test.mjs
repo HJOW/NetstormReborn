@@ -6,11 +6,11 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import { createRequire } from 'node:module';
-import { readSavedState } from '../src/editor/saved-state-read.js';
-import { makeSavedStateFileReadHooks } from '../src/editor/saved-state-file-reader.js';
+import { readSavedState } from '../../webpj/www/editor/saved-state-read.js';
+import { makeSavedStateFileReadHooks } from '../../webpj/www/editor/saved-state-file-reader.js';
 import { RawFileName } from '../../webpj/www/core/raw-file-name.js';
 import { savedStateReadScene, savedStateImage } from './saved-state-read-support.mjs';
-import { deleteClientSavedState } from '../src/editor/client-saved-state-delete.js';
+import { deleteClientSavedState } from '../../webpj/www/editor/client-saved-state-delete.js';
 
 // 메인 전용 고정 파일 장치를 Node 시험에서 빌린다.
 const { SavedStateFile, makeSavedStateFileHandler } = createRequire(import.meta.url)('../main/saved-state-file.js');

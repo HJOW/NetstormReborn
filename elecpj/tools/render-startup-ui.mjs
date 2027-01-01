@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { encodeIndexedPng } from '../../webpj/tools/image-files.mjs';
 import { netstormEditorClientScene } from '../tests/netstorm-editor-client-support.mjs';
-import { makeNetstormStartupUi } from '../src/editor/netstorm-startup-ui.js';
+import { makeNetstormStartupUi } from '../../webpj/www/editor/netstorm-startup-ui.js';
 
 // 이 호출이 소유한 실제 앱 반납 목록이다. PNG는 저장소의 기존 무손실 작성기를 사용한다.
 const cleanups = [];

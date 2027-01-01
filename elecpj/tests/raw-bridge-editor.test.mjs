@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { SidPool } from '../../webpj/www/core/sid-pool.js';
 import { GameRandom } from '../../webpj/www/core/random.js';
-import { RawBridgeEditor } from '../src/editor/raw-bridge-editor.js';
+import { RawBridgeEditor } from '../../webpj/www/editor/raw-bridge-editor.js';
 
 // 최초 원문 수집기와 같은 여덟 SID·방향/P/번호/플래그 입력이다. 기대 슬롯은 fixture에서만 읽는다.
 const sids = [1, 5, 6, 7, 8, 9, 10, 15000], initialFrames = [0, 0, 1, 2, 4, 7, 0, 3];

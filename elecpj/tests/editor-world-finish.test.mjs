@@ -3,7 +3,7 @@ import '../../webpj/tests/nan-exact.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { finishEditorWorld } from '../src/editor/editor-world-finish.js';
+import { finishEditorWorld } from '../../webpj/www/editor/editor-world-finish.js';
 
 // 원본 두 Pool의32비트 주소 식별자이며 실제 호스트 포인터가 아니다.
 const BASES = [0x12001000, 0x12001000 + 16000];

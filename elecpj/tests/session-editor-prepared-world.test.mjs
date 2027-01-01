@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { editorCheckpointScene } from './editor-session-support.mjs';
-import { makeExistingEditorWorldInstall } from '../src/editor/existing-editor-world-install.js';
-import { EditorLocalTransport } from '../src/editor/editor-local-transport.js';
+import { makeExistingEditorWorldInstall } from '../../webpj/www/editor/existing-editor-world-install.js';
+import { EditorLocalTransport } from '../../webpj/www/editor/editor-local-transport.js';
 import { CampaignSessionAssets } from '../../webpj/www/core/raw-campaign-session-owners.js';
 import { PriestPlacementAssets } from '../../webpj/www/core/priest-placement-assets.js';
 import { RawSurfaceStorage } from '../../webpj/www/core/raw-surface-storage.js';

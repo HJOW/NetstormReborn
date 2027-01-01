@@ -15,7 +15,7 @@ import {retireNetstormStateWorld} from '../../webpj/www/core/netstorm-state-worl
 import {MemoryColorMapFiles} from '../../webpj/www/core/color-map-files.js'; // 표시 캐시는 기존 fixture와 동일한 실제 메모리 저장소를 사용한다.
 import {AppState} from '../../webpj/www/netstorm.js'; // 실제 공유 프레임의 메인 메뉴/Guide 분기를 선택한다.
 import {Settings} from '../../webpj/www/platform/settings.js'; // 음향 준비는 실제 기본 설정 owner를 읽는다.
-import {prepareNativeFortState} from '../src/editor/native-fort-state.js'; // 실제 일반 Fort 공통 준비로 World 없는 Client 물리를 만든다.
+import {prepareNativeFortState} from '../../webpj/www/editor/native-fort-state.js'; // 실제 일반 Fort 공통 준비로 World 없는 Client 물리를 만든다.
 import {SECTION_NAMES} from '../../webpj/www/assets/fort.js'; // 명시 검사 입력도 제품의 실제 섹션 순서를 쓴다.
 import {InputCode} from '../../webpj/www/core/input-queue.js'; // 일반 입력의 실제 release 비트다.
 // 실사용 main의 소켓/파일/worker를 같은 유계 검사 범위에서 빌린다.

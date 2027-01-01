@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { createRequire } from 'node:module';
-import { saveTemplateFile } from '../src/editor/template-file-save.js';
+import { saveTemplateFile } from '../../webpj/www/editor/template-file-save.js';
 import { CampaignTemplateStorage } from '../../webpj/www/core/campaign-template-storage.js';
 
 // 파일/경로 장치는 검사 주 프로세스만 사용한다.

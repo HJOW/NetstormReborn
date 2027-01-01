@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { nativeEditorClientScene } from './editor-native-client-support.mjs';
 import { editorCheckpointScene } from './editor-session-support.mjs';
-import { prepareNativeFortState } from '../src/editor/native-fort-state.js';
-import { makePreparedEditorClientServices } from '../src/editor/prepared-editor-client-services.js';
-import { makeSessionEditorInstallUi } from '../src/editor/session-editor-install-ui.js';
-import { EDITOR_GAMEPLAY_MESSAGES } from '../src/editor/session-editor-packets.js';
+import { prepareNativeFortState } from '../../webpj/www/editor/native-fort-state.js';
+import { makePreparedEditorClientServices } from '../../webpj/www/editor/prepared-editor-client-services.js';
+import { makeSessionEditorInstallUi } from '../../webpj/www/editor/session-editor-install-ui.js';
+import { EDITOR_GAMEPLAY_MESSAGES } from '../../webpj/www/editor/session-editor-packets.js';
 import { RawLocalMissionState, LocalMissionParentResult } from '../../webpj/www/core/raw-local-mission-state.js';
 import { writeConstructionMoneyPacket } from '../../webpj/www/core/raw-construction-failure-packets.js';
 import { ClientChatWindowGlobals } from '../../webpj/www/core/client-chat-window-globals.js';
-import { withSessionEditorPrefixUi } from '../src/editor/session-editor-prefix-ui.js';
+import { withSessionEditorPrefixUi } from '../../webpj/www/editor/session-editor-prefix-ui.js';
 
 // 실제 Native 준비가 만든 Client를 그대로 서비스 조립에 전달한다. 관측용 별도 Chat을 base에 넣어 실제 Client 선택도 검사한다.
 function scene(t, kind = 'existing', entryState = 1, ordinary = false) {

@@ -1,7 +1,7 @@
 // PE 정적 순서에 근거한 후처리 검사이며 전체 Editor 설치나 GUI 성공을 대신하지 않는다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyExistingEditorAfterCheckpoint } from '../src/editor/existing-editor-after-checkpoint.js';
+import { applyExistingEditorAfterCheckpoint } from '../../webpj/www/editor/existing-editor-after-checkpoint.js';
 import { ClientLocalStateGlobals } from '../../webpj/www/core/client-local-state-globals.js';
 import { ClientGameplayGlobals } from '../../webpj/www/core/client-gameplay-globals.js';
 import { InputQueue } from '../../webpj/www/core/input-queue.js';

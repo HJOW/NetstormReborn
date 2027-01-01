@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
-import { readSavedState } from '../src/editor/saved-state-read.js';
+import { readSavedState } from '../../webpj/www/editor/saved-state-read.js';
 import { savedStateReadScene, savedHex, putSavedDword } from './saved-state-read-support.mjs';
 
 // 변경하지 않은 최초 원본 관측의 개행만 정규화한다.

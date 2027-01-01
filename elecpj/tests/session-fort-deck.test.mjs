@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { readSessionFortDeck } from '../src/editor/session-fort-deck.js';
+import { readSessionFortDeck } from '../../webpj/www/editor/session-fort-deck.js';
 import { campaignOwners } from '../../webpj/tests/campaign-session-support.mjs';
 import { ClientPlayerRecords } from '../../webpj/www/core/client-player-records.js';
 import { CampaignTemplateStorage } from '../../webpj/www/core/campaign-template-storage.js';

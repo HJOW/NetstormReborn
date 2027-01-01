@@ -11,9 +11,9 @@ import { TerrainBitmapState, RawTerrainBitmap } from '../../webpj/www/core/raw-t
 import { GameRandom } from '../../webpj/www/core/random.js';
 import { RawLocalMissionState, LocalMissionParentResult } from '../../webpj/www/core/raw-local-mission-state.js';
 import { editorCheckpointScene } from './editor-session-support.mjs';
-import { makeSessionEditorInstallUi } from '../src/editor/session-editor-install-ui.js';
-import { buildEditorIslandBitmap, readEditorIslandTexture } from '../src/editor/editor-island-bitmap.js';
-import { makeSessionEditorIslands } from '../src/editor/session-editor-islands.js';
+import { makeSessionEditorInstallUi } from '../../webpj/www/editor/session-editor-install-ui.js';
+import { buildEditorIslandBitmap, readEditorIslandTexture } from '../../webpj/www/editor/editor-island-bitmap.js';
+import { makeSessionEditorIslands } from '../../webpj/www/editor/session-editor-islands.js';
 import { buildSessionMetaParticipantImage } from '../src/network/session-meta-participant-image.js';
 
 // 준비된 실제 SHP와 TYPE을 한 번만 읽는다. bitmap 기대값은 원본 관측 파일만 사용한다.

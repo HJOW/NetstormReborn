@@ -12,7 +12,7 @@ import { ClientGameplayGlobals } from '../../webpj/www/core/client-gameplay-glob
 import { ClientFortGlobals } from '../../webpj/www/core/client-fort-globals.js';
 import { RawFileName } from '../../webpj/www/core/raw-file-name.js';
 import { initializeClientPlayerRecords } from '../../webpj/www/core/client-player-runtime.js';
-import { makeClientSavedStateReader } from '../src/editor/client-saved-state-reader.js';
+import { makeClientSavedStateReader } from '../../webpj/www/editor/client-saved-state-reader.js';
 import { savedStateImage, putSavedDword } from './saved-state-read-support.mjs';
 import { editorCheckpointScene } from './editor-session-support.mjs';
 

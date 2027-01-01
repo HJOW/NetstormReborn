@@ -1,7 +1,7 @@
 // 같은 실제 Session의 네 Fort 하위와 부분 실패·반환 Technology 수명을 검사한다. 게임/GUI는 실행하지 않는다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { makeSessionFortWorldChildren } from '../src/editor/session-fort-world-children.js';
+import { makeSessionFortWorldChildren } from '../../webpj/www/editor/session-fort-world-children.js';
 import { campaignOwners } from '../../webpj/tests/campaign-session-support.mjs';
 import { FortTypeConversionStorage } from '../../webpj/www/core/fort-type-conversion-storage.js';
 import { RawFortBadgesGlobals } from '../../webpj/www/core/raw-fort-badges-globals.js';

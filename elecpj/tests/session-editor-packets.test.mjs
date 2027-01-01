@@ -2,9 +2,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { editorCheckpointScene } from './editor-session-support.mjs';
-import { EditorLocalTransport } from '../src/editor/editor-local-transport.js';
-import { makeSessionEditorInstallUi } from '../src/editor/session-editor-install-ui.js';
-import { EDITOR_GAMEPLAY_MESSAGES } from '../src/editor/session-editor-packets.js';
+import { EditorLocalTransport } from '../../webpj/www/editor/editor-local-transport.js';
+import { makeSessionEditorInstallUi } from '../../webpj/www/editor/session-editor-install-ui.js';
+import { EDITOR_GAMEPLAY_MESSAGES } from '../../webpj/www/editor/session-editor-packets.js';
 import { RawLocalMissionState, LocalMissionParentResult } from '../../webpj/www/core/raw-local-mission-state.js';
 import { RawPacketDispatch } from '../../webpj/www/core/raw-packet-dispatch.js';
 import { withCampaignInstallingPacketRegistration } from '../../webpj/www/core/raw-campaign-packet-transport.js';

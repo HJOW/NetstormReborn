@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { attachNetstormEditorClientScene } from './netstorm-editor-client-support.mjs';
 import { editorFileIpcScene } from './editor-files-ipc-support.mjs';
 import { NetstormEditorState } from '../src/editor/netstorm-editor-state.js';
-import { netstormNativeTitle } from '../src/editor/netstorm-native-title.js';
+import { netstormNativeTitle } from '../../webpj/www/editor/netstorm-native-title.js';
 import { createSoftwareCursorExtensions } from '../src/platform/software-cursor.js';
 import { requestInitialTitleBitmap } from '../../webpj/www/core/title-bitmap-lifetime.js';
 
