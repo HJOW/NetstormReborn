@@ -33,10 +33,10 @@
 <p>Reduce an enemy priest to half health or less to immobilize them. A transport can take the captive to an altar; send your own priest there to perform the ritual. Heavy damage to your priest or altar can interrupt it. Ground transports require a connected route.</p>
 <p>Not every mission ends with the same ritual. Read its objectives and restrictions first. LAN battles also impose a sacrifice delay and use different reward/knowledge choices. See the <a href="units.en.html#priest">priest</a>, <a href="units.en.html#altar">altar</a> and transport descriptions.</p>
 <h2>Campaigns, skirmish and LAN</h2>
-<p>Campaigns follow mission briefings and unlock order. Choose Skirmish from Campaigns, set AI count, each AI's difficulty and alliances, and up to five banned units. The battle starts on random islands. Cancel returns to campaign selection.</p>
-<p>cpppj, dotnetpj and elecpj offer TCP/IP multiplayer. One player opens a local server; others discover it or enter its IPv4 address and optional port. The server must be running. Connections across different networks require the server's remote acceptance setting and suitable network configuration. Use matching game and active mod content. webpj has neither LAN nor Edit. The official online servers no longer operate.</p>
+<p>Campaigns follow mission briefings and unlock order. Choose Skirmish from Campaigns, set AI count, each AI's difficulty and alliances, and up to five banned units. The battle starts on random islands. Cancel returns to campaign selection. In webpj and elecpj you do all of this on one screen: add AI players to your side or the enemy side and pick banned units from their pictures.</p>
+<p>cpppj, dotnetpj and elecpj offer TCP/IP multiplayer. One player opens a local server; others discover it or enter its IPv4 address and optional port. The server must be running. Connections across different networks require the server's remote acceptance setting and suitable network configuration. Use matching game and active mod content. webpj has no LAN play. The official online servers no longer operate.</p>
 <h2>Make your own maps</h2>
-<p>Choose Edit on the main menu to make maps. The web version handles files differently, as described below.</p>
+<p>Choose Edit on the main menu to make maps. webpj and elecpj have a different scenario screen, and the web version also handles files differently. Both are described below.</p>
 <ol>
 <li>Choose Create New Map and enter a name using English letters and digits. You can also pick an existing map from the list. If there are many maps, type part of the name in the search box or turn pages with the arrow buttons (Page Up/Down).</li>
 <li>Place islands, bridges, buildings and priests. An AI player needs its own priest before it can fight.</li>
@@ -48,6 +48,15 @@
 <li><strong>Sharing:</strong> a map is a single <code>name.nsmap</code> file. It is stored in <code>%USERPROFILE%\Saved Games\Netstorm\CustomMaps\D</code> (<code>$HOME/.netstorm/CustomMaps/D</code> on Linux and Mac). Put maps you receive in the same folder.</li>
 <li><strong>Older maps:</strong> maps made of <code>.fort</code> and <code>.english</code> files still open. Saving one creates a new <code>nsmap</code> file and leaves the original files alone. From then on the <code>nsmap</code> file is used.</li>
 <li><strong>Maps that will not open:</strong> the game tells you why when a map is damaged or was made with a newer version.</li>
+</ul>
+<h3>The scenario window in webpj and elecpj</h3>
+<p>Edit → Scenario... opens a window with tabs.</p>
+<ul>
+<li><strong>Basics, Player and Buildable units:</strong> set the title and rules, the starting storm power and the units you can use. Click a unit's picture to turn it on or off.</li>
+<li><strong>AI players and Alliances:</strong> compare and change AI players in one table. An empty cell uses the value under All AI. In the alliance table, click who is allied with whom.</li>
+<li><strong>Messages:</strong> pick a message on the left and edit its text and buttons in the middle. The right side shows it just as it looks in the game.</li>
+<li><strong>Translation:</strong> change Editing language at the top to translate while you see the default text.</li>
+<li><strong>Saving:</strong> nothing changes until you choose Save. Fix any values marked in red first. Cancel or Esc asks before discarding your changes.</li>
 </ul>
 <h3>Making maps in the web version</h3>
 <ul>

@@ -17,6 +17,8 @@ function escapeName(value) {
     if (/[\r\n]/u.test(value)) throw new TypeError('이름에는 줄바꿈을 넣을 수 없습니다');
     if (value.endsWith('`')) throw new TypeError('이름은 ` 문자로 끝날 수 없습니다'); return value.replace(/[`"{]/gu, (letter) => '`' + letter);
 }
+// 보호한 특수문자를 사용자가 쓴 글자로 되돌린다. 웹 창이 제목과 이름을 보일 때 쓴다. (2027-01-01 WB04-E3095)
+export function plainName(value) { return value.replace(/`(.)/gu, '$1'); }
 // 범위 안의 조각을 순서대로 이어 대본으로 만든다.
 function join(tokens, first, last = tokens.length) { return tokens.slice(first, last).map((token) => token.text).join(''); }
 // 명령 이름이나 인자로 쓸 수 있는 글자인지 확인한다. 원본 해석기는 빈칸과 '$'에서 인자를 끊는다.

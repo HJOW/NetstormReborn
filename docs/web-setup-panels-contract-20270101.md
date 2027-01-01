@@ -1,6 +1,6 @@
 # 웹 기반 설정 창 공통 계약 — 시나리오 편집과 스커미시(webpj·elecpj)
 
-2027-01-01 사용자 요구다. AGENTS.md에는 아직 없다. 구현 전이며 작업 항목은 [webpj 인계 0.31절](../LEFT_JOBS.webpj.md#web-panels)에 있다. cpppj와 dotnetpj는 대상이 아니고 지금 화면을 그대로 쓴다.
+2027-01-01 사용자 요구다. AGENTS.md에는 아직 없다. 2027-01-01 [E3095](web-setup-panels-e3095-20270101.md)에서 구현했으며 작업 항목은 [webpj 인계 0.31절](../LEFT_JOBS.webpj.md#web-panels)에 있다. cpppj와 dotnetpj는 대상이 아니고 지금 화면을 그대로 쓴다.
 
 ## 1. 요구
 

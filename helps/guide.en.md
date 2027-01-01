@@ -46,13 +46,13 @@ Not every mission ends with the same ritual. Read its objectives and restriction
 
 ## Campaigns, skirmish and LAN
 
-Campaigns follow mission briefings and unlock order. Choose Skirmish from Campaigns, set AI count, each AI's difficulty and alliances, and up to five banned units. The battle starts on random islands. Cancel returns to campaign selection.
+Campaigns follow mission briefings and unlock order. Choose Skirmish from Campaigns, set AI count, each AI's difficulty and alliances, and up to five banned units. The battle starts on random islands. Cancel returns to campaign selection. In webpj and elecpj you do all of this on one screen: add AI players to your side or the enemy side and pick banned units from their pictures.
 
-cpppj, dotnetpj and elecpj offer TCP/IP multiplayer. One player opens a local server; others discover it or enter its IPv4 address and optional port. The server must be running. Connections across different networks require the server's remote acceptance setting and suitable network configuration. Use matching game and active mod content. webpj has neither LAN nor Edit. The official online servers no longer operate.
+cpppj, dotnetpj and elecpj offer TCP/IP multiplayer. One player opens a local server; others discover it or enter its IPv4 address and optional port. The server must be running. Connections across different networks require the server's remote acceptance setting and suitable network configuration. Use matching game and active mod content. webpj has no LAN play. The official online servers no longer operate.
 
 ## Make your own maps
 
-Choose Edit on the main menu to make maps. The web version handles files differently, as described below.
+Choose Edit on the main menu to make maps. webpj and elecpj have a different scenario screen, and the web version also handles files differently. Both are described below.
 
 1. Choose Create New Map and enter a name using English letters and digits. You can also pick an existing map from the list. If there are many maps, type part of the name in the search box or turn pages with the arrow buttons (Page Up/Down).
 2. Place islands, bridges, buildings and priests. An AI player needs its own priest before it can fight.
@@ -63,6 +63,16 @@ Choose Edit on the main menu to make maps. The web version handles files differe
 - **Sharing:** a map is a single `name.nsmap` file. It is stored in `%USERPROFILE%\Saved Games\Netstorm\CustomMaps\D` (`$HOME/.netstorm/CustomMaps/D` on Linux and Mac). Put maps you receive in the same folder.
 - **Older maps:** maps made of `.fort` and `.english` files still open. Saving one creates a new `nsmap` file and leaves the original files alone. From then on the `nsmap` file is used.
 - **Maps that will not open:** the game tells you why when a map is damaged or was made with a newer version.
+
+### The scenario window in webpj and elecpj
+
+Edit → Scenario... opens a window with tabs.
+
+- **Basics, Player and Buildable units:** set the title and rules, the starting storm power and the units you can use. Click a unit's picture to turn it on or off.
+- **AI players and Alliances:** compare and change AI players in one table. An empty cell uses the value under All AI. In the alliance table, click who is allied with whom.
+- **Messages:** pick a message on the left and edit its text and buttons in the middle. The right side shows it just as it looks in the game.
+- **Translation:** change Editing language at the top to translate while you see the default text.
+- **Saving:** nothing changes until you choose Save. Fix any values marked in red first. Cancel or Esc asks before discarding your changes.
 
 ### Making maps in the web version
 

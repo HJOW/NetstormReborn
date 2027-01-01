@@ -1,5 +1,6 @@
 // 모드 설치/활성/오류를 관리하는 웹 전용 DOM 패널이다. 실제 저장·비실행 검증은 호스트가 주입한다.
 import { EUROPEAN_UI } from '../assets/european-ui.js';
+import { bindPanelInput } from './web-panel.js';
 
 // 원본 Tell과 충돌하지 않는 웹 전용 Options 대상이다.
 export const MOD_PANEL_TARGET = 'Patch1101.Mods';
@@ -50,7 +51,7 @@ export class ModPanel {
         this.#status = element(document, 'p', manager.error ?? '', { margin: '12px 0 0', whiteSpace: 'pre-wrap', color: '#ffe7b0' }); this.#status.setAttribute('role', 'status'); this.#status.setAttribute('aria-live', 'polite');
         panel.append(heading, element(document, 'p', texts.note, { margin: '8px 0' }), toolbar, this.#status, this.#candidateBox, this.#rows); overlay.append(panel); parent.append(overlay);
         // 캔버스의 키/문자 입력과 문서의 게임 붙여넣기에 전파하지 않는다.
-        overlay.addEventListener('keydown', (event) => this.#key(event), { signal: this.#abort.signal }); overlay.addEventListener('keyup', (event) => event.stopPropagation(), { signal: this.#abort.signal }); overlay.addEventListener('paste', (event) => event.stopPropagation(), { signal: this.#abort.signal });
+        bindPanelInput(overlay, { signal: this.#abort.signal, onEscape: () => this.close() });
         this.#render(); this.focus();
     }
     // 닫기 버튼만 항상 활성이고 다른 명령은 busy/저장소 준비 상태를 따른다.
@@ -95,16 +96,6 @@ export class ModPanel {
         if (!rows.length) rows.push(element(document, 'p', this.#store.loaded ? texts.empty : texts.unavailable)); this.#rows.replaceChildren(...rows);
         this.#candidateBox.hidden = this.#candidate === null; if (this.#candidate) this.#candidateLabel.textContent = texts.duplicate + '\n' + this.#candidate.manifest.name + '\n' + this.#candidate.manifest.id + ' · ' + this.#candidate.manifest.version;
         this.#controls();
-    }
-    // Tab은 표시된 활성 컨트롤 안에서만 순환하고 ESC는 준비 대기 중에도 닫는다.
-    #key(event) {
-        event.stopPropagation();
-        if (event.key === 'Escape') { event.preventDefault(); this.close(); return; }
-        if (event.key !== 'Tab') return;
-        const controls = [...this.#root.querySelectorAll('button,input')].filter((node) => !node.matches(':disabled') && !node.hidden && node.getClientRects().length);
-        if (!controls.length) return;
-        const index = controls.indexOf(this.#document.activeElement), next = event.shiftKey ? (index <= 0 ? controls.length - 1 : index - 1) : (index + 1) % controls.length;
-        event.preventDefault(); controls[next].focus();
     }
     // 렌더링/비동기 조작 뒤 초점을 패널에 유지한다.
     focus() { if (!this.#closed) { const first = this.#root.querySelector('button:not(:disabled)'); first?.focus(); } }

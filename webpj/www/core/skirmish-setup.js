@@ -26,16 +26,16 @@ export const SKIRMISH_BANS_PER_PAGE = 12;
 // 스커미시 Tell 대상의 소문자 접두(제품 전용 Patch1101 객체)이다. (2026-11-20 WB04-E1101)
 export const SKIRMISH_TARGET_PREFIX = 'patch1101.skirmish';
 
-// 금지 유닛 후보 표이다. type 은 미션 techAllowed 에 쓰는 내부 타입 이름이고 label 은 화면에 보이는 영어 이름(번역 키)이다(일부 짝은 이름 규칙에서 추정). (2026-11-20 WB04-E1101)
+// 금지 유닛 후보 표이다. type 은 미션 techAllowed 에 쓰는 내부 타입 이름이고 label 은 화면에 보이는 영어 이름(번역 키)이며 TYPE 자료의 description과 같다(2027-01-01 E3095: 추정으로 적어 틀렸던 네 이름을 자료에 맞췄다). (2026-11-20 WB04-E1101)
 export const SKIRMISH_BANNABLE = Object.freeze([
     ['windBattery', 'Wind Generator'], ['rainBattery', 'Rain Generator'], ['thunderBattery', 'Thunder Generator'],
     ['sunArcher', 'Sun Disc Thrower'], ['windArcher', 'Crossbow'], ['thunderArcher', 'Vander Tower'],
     ['sunCannon', 'Sun Cannon'], ['rainCannon', 'Ice Cannon'], ['thunderCannon', 'Thunder Cannon'],
     ['sunBlocker', 'Stone Tower'], ['windBlocker', 'Wind Tower'], ['rainBlocker', 'Ice Tower'], ['thunderBlocker', 'Bulwark'],
     ['sunFence', 'Sun Barricade'], ['rainFence', 'Acid Barricade'], ['thunderFence', 'Arc Spire'],
-    ['sunBalloon', 'Whirligig'], ['windBalloon', 'Dust Devil'], ['rainBalloon', "Man o'War"],
+    ['sunBalloon', 'Balloon'], ['windBalloon', 'Air Ship'], ['rainBalloon', 'Cloud Floater'],
     ['sunAviary', 'Whirlibase'], ['windAviary', 'Devil Maker'], ['rainAviary', "Man o'War Pool"],
-    ['sunWalker', 'Fire Ant'], ['windWalker', 'Sail Skater'], ['rainWalker', 'Crystal Crab'],
+    ['sunWalker', 'Golem'], ['windWalker', 'Sail Skater'], ['rainWalker', 'Crystal Crab'],
     ['bulf', 'Bulf'], ['outpost', 'Outpost'],
 ].map(([type, label]) => Object.freeze({ type, label })));
 
@@ -82,6 +82,8 @@ function fill(text, a = '', b = '', c = '', n = '') {
 }
 // 난이도의 화면 이름이다. (2026-11-20 WB04-E1101)
 function difficultyName(words, level, language) { return extremeDifficultyLabel(level, language) ?? (level === AiDifficulty.Easy ? words.easy : level === AiDifficulty.Hard ? words.hard : words.normal); }
+// 웹 설정 창이 쓰는 난이도의 화면 이름이다. language는 원문 언어 번호다. (2027-01-01 WB04-E3095)
+export function skirmishDifficultyName(level, language) { return difficultyName(wordsFor(language), level, language); }
 // 소유자 번호(2..8)에 대응하는 설정 칸 번호(0..6)이다. 범위 밖은 끝으로 줄인다. (2026-11-20 WB04-E1101)
 function slotOf(owner) { return Math.min(Math.max(owner, 2), 8) - 2; }
 // 쉼표로 구분한 문자열을 나눈다(빈 칸은 버린다). (2026-11-20 WB04-E1101)

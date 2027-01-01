@@ -1,6 +1,8 @@
 // cpppj UberScenario의 실제 페이지/문자 모달·입력 사건·현재 맵 수명을 같은 Editor HUD에 연결한다.
 import { EditorScenarioController, EditorScenarioCommand, isEditorScenarioCommand, SCENARIO_STAY } from './editor-scenario-controller.js';
 import { scenarioPhrase } from './editor-scenario-text.js';
+import { ScenarioPanel } from './scenario-panel.js'; // 실제 문서가 있으면 메뉴 대신 여는 웹 창이다. (2027-01-01 WB04-E3095)
+import { tellPreview } from '../ui/tell-preview.js';
 import { resolveEditorScenarioField } from './editor-scenario-files.js';
 import { ClientFortNameDialog } from './client-fort-name-dialog.js';
 import { makeNetstormScenarioMenuParts } from './netstorm-scenario-menu-parts.js';
@@ -14,7 +16,7 @@ export class NetstormEditorScenarioUi {
     // 현재 앱·맵 저장소·동일 편집 World와 실제 checkpoint 검증 콜백, 지도까지 함께 저장하는 상위 동작이다.
     #app; #maps; #world; #editable; #save;
     // 지연 작성기와 현재 보류 controller·페이지/토큰·입력창이다.
-    #parts = null; #controller = null; #page = 0; #token = 0; #dialog = null; #running = false; #disposed = false; #rows = [];
+    #parts = null; #panel = null; #controller = null; #page = 0; #token = 0; #dialog = null; #running = false; #disposed = false; #rows = [];
     // 실제 DOM 문자 입력을 이 모달이 활성화했는지 구별한다. 창 없는 Client 검사에는 DOM을 요구하지 않는다.
     #ime = false;
     // Scenario 입력 동안만 원문 브라우저 문자 분배를 빌리고 이전 일반 입력 방식을 복원한다.
@@ -42,14 +44,27 @@ export class NetstormEditorScenarioUi {
         if (discard) { this.#controller = null; this.#page = 0; }
         this.#app._displayDirty = true;
     }
-    // 최초 열기/맵 변경에서만 파일을 열고 페이지 이동은 같은 보류 모델을 유지한다.
-    openPage(page) {
+    // 지금 맵의 보류 문서를 준비하고 맵 이름을 준다. 같은 맵이면 고치던 문서를 그대로 쓴다.
+    #load() {
         const app = this.#live(), current = app._clientFort.current(), session = this.#world.session();
         if (!this.#controller || this.#controller.map() !== current) {
             const defaults = session.missionAiSettings();
             this.#controller = new EditorScenarioController(this.#maps.store, { localOwner: app._clientGameplay.player.battleOwner, startingSp: defaults.startingSp, stuffRefreshRate: defaults.stuffRefreshRate,
                 knownTechnology: (name) => app._gameAssets.typeTable.find(name) >= 0, resolve: (document, key) => resolveEditorScenarioField(app._gameData, document, key) }, this.#maps.language());
         }
+        return current;
+    }
+    // 시나리오 편집 웹 창을 연다. 값·검사·저장은 메뉴 화면과 같은 제어기가 맡는다. 창이 떠 있는 동안 게임은 입력을 받지 않는다. (2027-01-01 WB04-E3095, WB-PANEL-3)
+    openPanel() {
+        const app = this.#live(); if (this.#panel) { this.#panel.panel.focus(); return; } this.close(false); const current = this.#load(), session = this.#world.session(), language = this.#maps.language(), options = app._webPanelOptions();
+        this.#panel = new ScenarioPanel({ ...options, language, controller: this.#controller, title: scenarioPhrase('Scenario', language) + ': ' + current, hasPriest: (owner) => session.findPriestParticipation(owner) !== 0,
+            preview: (body) => tellPreview(app._root.ownerDocument, { gameData: app._gameData, resources: app._resources }, body), onSave: () => { this.#live(); this.#save(); },
+            onClose: ({ cancelled }) => { this.#panel = null; options.onClose(); this.close(true); if (!cancelled && !this.#disposed) this.#maps.flush(); } });
+        app._webPanel = this.#panel.panel; app._displayDirty = true;
+    }
+    // 최초 열기/맵 변경에서만 파일을 열고 페이지 이동은 같은 보류 모델을 유지한다.
+    openPage(page) {
+        const app = this.#live(), session = this.#world.session(), current = this.#load();
         this.close(false); this.#page = page;
         const rows = this.#controller.page(page, (owner) => session.findPriestParticipation(owner) !== 0), { menu } = this.#writer(), root = app._clientGump;
         this.#rows = rows; // 실제 작성 행의 표시 문자열만 같은 메뉴 토큰의 진단 좌표에 대응시킨다.
@@ -90,7 +105,7 @@ export class NetstormEditorScenarioUi {
     // 고치는 중인 문서다. 다른 이름으로 저장할 때 함께 담는다.
     document() { return this.#controller?.document ?? null; }
     // 저장하지 않은 시나리오 변경이 있는지다.
-    dirty() { return this.#controller?.dirty() ?? false; }
+    dirty() { return this.#panel?.dirty() ?? this.#controller?.dirty() ?? false; }
     // 보류한 시나리오를 저장소의 지금 지도와 함께 저장한다. 충돌·손상 오류는 호출자에게 남긴다.
     save() { this.#live(); this.#controller.save(); }
     // 원문과 겹치지 않는 확장 명령과 활성 Scenario의 ESC만 모달보다 먼저 처리한다.
@@ -101,7 +116,7 @@ export class NetstormEditorScenarioUi {
         if (release) return true;
         const app = this.#app; if (!app._campaignWorld || !app._clientGameplay.world.editor || !app._campaignWorld.session().loaded) return true;
         try {
-            if (code === EditorScenarioCommand.Open) this.openPage(0);
+            if (code === EditorScenarioCommand.Open) { if (app._webPanelsAvailable()) this.openPanel(); else this.openPage(0); } // 화면 없이 도는 검사는 게임 안 메뉴를 쓴다.
             else if (code === EditorScenarioCommand.Page) this.openPage(event.y >>> 0);
             else if (code === EditorScenarioCommand.Edit) this.openField(event.y >>> 0);
             else if (code === EditorScenarioCommand.Save) { if (!this.#controller) throw new Error('저장할 Scenario 문서 없음'); this.#live(); this.#save(); this.close(true); this.#maps.flush(); }
@@ -139,5 +154,5 @@ export class NetstormEditorScenarioUi {
         const point = root.collection().position(token); return { x: Math.trunc(point.x + node.baseWidth * 0.5), y: Math.trunc(point.y + node.offsets[index] + node.heights[index] * 0.5) };
     }
     // 원문 World 반납 전에 실제 모달/보류 문서와 비소유 HUD/Session 참조를 반납한다.
-    dispose() { if (this.#disposed) return; this.close(true); this.#parts?.close(); this.#parts = null; this.#disposed = true; }
+    dispose() { if (this.#disposed) return; this.#disposed = true; this.#panel?.panel.close({ cancelled: true, restoreFocus: false }); this.close(true); this.#parts?.close(); this.#parts = null; }
 }

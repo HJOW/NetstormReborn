@@ -19,7 +19,7 @@ test('스커미시: 미션 모드의 전투 월드이며 비미션 너겟은 없
   await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/?aspect=4:3');
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.locator('canvas').click();
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
-  await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
+  await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await page.click('[data-netstorm-panel=skirmish] [data-action=start]');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
   const world = await page.evaluate(() => {
     const session = window.netstorm._campaignWorld.session(), types = session.core().types, counts = {};

@@ -73,7 +73,7 @@ async function enter(page, language, skirmish) {
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
   await clickLabel(page, language === 'ko' ? '캠페인' : 'Campaign');
   const items = await page.evaluate(() => window.netstorm._mainMenu.dialog.menu.items.map((item) => item.label));
-  if (skirmish) { await clickLabel(page, items.find((label) => /Skirmish|스커미시/u.test(label))); const buttons = await page.evaluate(() => window.netstorm._mainMenu.dialog.buttons.map((button) => button.label)); await clickLabel(page, buttons.find((label) => /Start|시작/u.test(label))); }
+  if (skirmish) { await clickLabel(page, items.find((label) => /Skirmish|스커미시/u.test(label))); await page.click('[data-netstorm-panel=skirmish] [data-action=start]'); }
   else {
     await clickLabel(page, items.find((label) => /Struggle|투쟁/u.test(label)));
     const war = await page.evaluate(() => window.netstorm._mainMenu.dialog.menu.items.find((item) => item.command?.name === 'MissionBegin' && item.command.argument === 'TheWarBegins')?.label);

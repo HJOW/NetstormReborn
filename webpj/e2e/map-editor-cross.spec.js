@@ -4,7 +4,7 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
-const { CHOICES, atMenu, bar, choose, closeIslands, content, create, editor, leave, open, pick, press, pressEdit, saving, tap, write } = require('./map-editor-common');
+const { CHOICES, atMenu, bar, choose, closeIslands, content, create, editor, leave, open, press, pressEdit, saving, scenario, tap } = require('./map-editor-common');
 
 const { NETSTORM_MAPS_OUT: output, NETSTORM_MAPS_IN: inputs } = process.env; // 내보낼 폴더와 견줄 폴더들이다.
 const WIDE = { width: 1280, height: 720 }; // 좌표를 쓰는 조작의 화면 크기다.
@@ -15,7 +15,7 @@ test('웹에서 고친 맵과 새 맵을 저장한다', async ({ page }) => {
   const map = encodeNsmap(convertNsmap(new Uint8Array(fs.readFileSync(path.resolve(__dirname, '../www/data/d/sw_m2.fort'))), new Map([['english', normalizeNsmapNewlines(createDefaultEditorScenario('Web Islands').text)]])).document), keep = (file) => fs.writeFileSync(path.join(output, file.name), file.bytes);
   await open(page, 'korean', errors, WIDE); await pressEdit(page); await choose(page, CHOICES.korean[1], { name: 'WEBMAP.nsmap', mimeType: 'application/json', buffer: Buffer.from(map) }); await editor(page); await page.waitForTimeout(400);
   await page.mouse.click(60, 145, { delay: 60 }); await page.waitForTimeout(300); await page.mouse.move(600, 420, { steps: 4 }); await expect.poll(() => page.evaluate(() => window.netstorm._campaignWorld.session().cursorDropSettings().legal)).toBe(1); await page.mouse.click(600, 420, { delay: 60 }); await page.waitForTimeout(1500); await bar(page, 'Edit', 'Set All Bridge', 'Hard'); // 건물 하나와 단단한 다리다.
-  await bar(page, 'Edit', 'Scenario...'); await pick(page, '메시지', '미션 브리핑', '본문', '문구 편집'); await write(page, '<h2>웹에서 만든 섬</h2>\n한국어 안내입니다.'); await pick(page, '이전', '이전', '메시지 추가', '승리', '이전', '이전', '플레이어 시작 설정', 'myStartMoney'); await write(page, '6500'); await pick(page, '이전'); keep(await saving(page, () => pick(page, '변경 저장')));
+  const panel = await scenario(page); await panel.tab('Messages'); await panel.locator('[data-item="0"] textarea').fill('<h2>웹에서 만든 섬</h2>\n한국어 안내입니다.'); await panel.locator('[data-key=new-message]').selectOption({ label: '승리' }); await panel.locator('[data-action=add-message]').click(); await panel.tab('PlayerTab'); await panel.locator('[data-key=myStartMoney]').fill('6500'); keep(await saving(page, () => panel.save()));
   await leave(page); await press(page, '아니오'); await atMenu(page); await pressEdit(page); await create(page, CHOICES.korean[0], 'WEBNEW'); await page.waitForTimeout(300);
   await tap(page, (app) => { const root = app._clientGump, token = root.lifetimeState().currentDialog, node = token && root.node(token); if (!node?.layout?.list || !node.ready) return null; const list = root.node(node.layout.list), box = root.collection().bounds(node.layout.list); return { x: box.left + list.cellWidth / 2, y: box.top + list.cellHeight / 2 }; }); await page.waitForTimeout(400);
   await tap(page, (app) => { const root = app._clientGump, box = root.collection().bounds(root.node(root.lifetimeState().currentDialog).layout.map); return { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 }; }); await page.waitForTimeout(500); await closeIslands(page); await leave(page); keep(await saving(page, () => press(page, '예'))); expect(fs.readdirSync(output).sort()).toEqual(['WEBMAP.nsmap', 'WEBNEW.nsmap']); expect(errors).toEqual([]);

@@ -26,7 +26,7 @@ test('스커미시 금지 유닛이 허용 표에 반영된다', async ({ page }
   await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/?aspect=4:3');
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 }); await page.locator('canvas').click();
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
-  await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
+  await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await page.click('[data-netstorm-panel=skirmish] [data-action=start]');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 90000 });
   // 설정한 세 금지 유닛만 허용 표에서 금지이고(TYPE 번호 126·128·135) 나머지 모든 TYPE 은 허용이다.
   expect(await forbidden(page)).toEqual(['126:outpost', '128:sunCannon', '135:bulf']);

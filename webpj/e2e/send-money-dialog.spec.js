@@ -33,7 +33,7 @@ test('Send X 숫자 창: 숫자만 받고 OK/Enter 로 송금하며 Cancel 은 �
   await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/debug.html?aspect=4:3&lang=en');
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 }); await page.locator('canvas').click();
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
-  await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
+  await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await page.click('[data-netstorm-panel=skirmish] [data-action=start]');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
   await clickLabel(page, 'Start'); await page.waitForTimeout(2500);
 
@@ -92,7 +92,7 @@ test('Send X 숫자 창: 한국어 모드의 두 단추 라벨이 확인·취소
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
   await clickLabel(page, '캠페인');
   const items = await page.evaluate(() => window.netstorm._mainMenu.dialog.menu.items.map((item) => item.label)); await clickLabel(page, items.find((label) => /스커미시/u.test(label)));
-  const buttons = await page.evaluate(() => window.netstorm._mainMenu.dialog.buttons.map((button) => button.label)); await clickLabel(page, buttons.find((label) => /시작/u.test(label)));
+  await page.click('[data-netstorm-panel=skirmish] [data-action=start]');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
   // 안내 창이 연속 여섯 번 확인에서 없을 때까지 닫는다.
   for (let quiet = 0; quiet < 6;) { const label = await page.evaluate(() => window.netstorm._mainMenu.dialog?.buttons?.at(-1)?.label ?? null); if (label === null) { quiet += 1; await page.waitForTimeout(500); continue; } quiet = 0; await clickLabel(page, label); await page.waitForTimeout(400); }

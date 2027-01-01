@@ -59,16 +59,12 @@ async function bar(page, ...names) {
     return menu.token() ? seek(menu.token()) : null;
   }, name);
 }
-// 시나리오 창에서 글자로 시작하는 행을 차례로 고른다.
-async function pick(page, ...labels) { for (const label of labels) await tap(page, (app, label) => app.platform.extensions.invoke('editor.scenarioView', () => null, app, label), label); }
-const rows = (page) => page.evaluate(() => window.netstorm.platform.extensions.invoke('editor.scenarioView', () => [], window.netstorm)); // 시나리오 창에 보이는 행이다.
-const typing = (page) => page.waitForFunction(() => window.netstorm.platform.extensions.invoke('input.dialog', () => 0, window.netstorm) !== 0); // 글자를 받는 창이 떴다.
-// 시나리오의 글자 창에 새로 쓰고 확인을 누른다. 확인 단추는 모든 언어에서 OK다.
-async function write(page, text, { accept = true } = {}) {
-  await typing(page); await page.waitForTimeout(150); await page.keyboard.press('Control+Backspace'); const drained = () => page.waitForFunction(() => window.netstorm._clientInputQueue.empty);
-  for (const [index, line] of text.split('\n').entries()) { if (index) await page.keyboard.press('Enter'); for (let at = 0; at < line.length; at += 10) { await drained(); await page.keyboard.insertText(line.slice(at, at + 10)); } } // 40칸 입력 큐를 넘지 않게 나눠 보낸다.
-  await drained(); if (accept) await pick(page, 'OK');
+// 편집 화면의 메뉴에서 시나리오 창을 열고 그 창을 준다. tab(이름)은 탭을, save()는 저장 단추를 누른다. (2027-01-01 WB04-E3095: 게임 안 메뉴 대신 웹 창)
+async function scenario(page) {
+  await bar(page, 'Edit', 'Scenario...'); const panel = page.locator('[data-netstorm-panel=scenario]'); await expect(panel.getByRole('dialog')).toBeVisible();
+  return Object.assign(panel, { tab: (name) => panel.locator(`[data-tab=${name}]`).click(), save: () => panel.locator('[data-action=save]').click() });
 }
+const typing = (page) => page.waitForFunction(() => window.netstorm.platform.extensions.invoke('input.dialog', () => 0, window.netstorm) !== 0); // 글자를 받는 창이 떴다.
 // 이름 창에 이름을 쓰고 Enter로 확인한다.
 async function rename(page, name) { await typing(page); await page.waitForTimeout(150); await page.keyboard.press('Home'); await page.keyboard.press('Shift+End'); await page.keyboard.type(name, { delay: 30 }); await page.keyboard.press('Enter'); }
 // 미션 안내가 뜰 때까지 기다려 첫 안내의 본문을 준다.
@@ -78,4 +74,4 @@ const guarded = (page) => page.evaluate(() => { const event = new Event('beforeu
 // 저장을 일으키는 조작을 하고 내려받은 파일의 이름과 바이트를 준다.
 async function saving(page, act) { const wait = page.waitForEvent('download', { timeout: 15000 }); await act(); const file = await wait; return { name: file.suggestedFilename(), bytes: require('node:fs').readFileSync(await file.path()) }; }
 
-module.exports = { CHOICES, atMenu, bar, briefing, buttons, choose, closeIslands, content, create, editor, guarded, leave, open, pick, press, pressEdit, rename, rows, saving, tap, typing, write };
+module.exports = { CHOICES, atMenu, bar, briefing, buttons, choose, closeIslands, content, create, editor, guarded, leave, open, press, pressEdit, rename, saving, scenario, tap, typing };

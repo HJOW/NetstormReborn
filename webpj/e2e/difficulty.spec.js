@@ -61,7 +61,7 @@ test('해금된 양끝 난이도는 한국어 Options와 스커미시 AI별 선�
   await clickLabel(page, '아주 어려움');
   expect(await page.evaluate(() => window.netstorm._settings.get('difficulty'))).toBe(5);
   await page.evaluate(() => window.netstorm._openTell('Patch1101.SkirmishAi(2)'));
-  await clickLabel(page, '아주 쉬움');
+  await page.locator('[data-netstorm-panel=skirmish] [data-ai="1"]').getByRole('button', { name: '아주 쉬움' }).click();
   expect(await page.evaluate(() => window.netstorm._settings.get('skirmishAi2Diff'))).toBe(4);
   await page.screenshot({ path: testInfo.outputPath('difficulty-five-skirmish.png') });
   await page.reload();

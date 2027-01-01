@@ -25,7 +25,7 @@ test('단독 미션: Client 기본 등록 18종의 패킷은 내부 전송으로
     window.__arrived = {};
     proto.dispatch = function (connection, packet) { window.__arrived[packet[1]] = (window.__arrived[packet[1]] ?? 0) + 1; return original.call(this, connection, packet); };
   });
-  await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
+  await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await page.click('[data-netstorm-panel=skirmish] [data-action=start]');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
   await page.waitForTimeout(40000);
   const { arrived, defaults } = await page.evaluate(async () => {

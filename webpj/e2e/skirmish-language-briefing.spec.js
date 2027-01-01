@@ -36,7 +36,7 @@ for (const item of CASES) {
       for (const part of item.guide) expect(guide).toContain(part);
       expect(guide).not.toContain(item.oldGuide);
     }
-    await clickLabel(page, item.skirmish); await clickLabel(page, item.start);
+    await clickLabel(page, item.skirmish); await expect(page.locator('[data-netstorm-panel=skirmish] [data-action=start]')).toHaveText(item.start); await page.click('[data-netstorm-panel=skirmish] [data-action=start]');
     await page.waitForFunction(() => window.netstorm?._clientGuide?.current()?.script.name === 'Skirmish', null, { timeout: 30000 });
     await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 90000 });
     await page.waitForFunction(() => Boolean(window.netstorm._mainMenu.dialog?.content), null, { timeout: 15000 });

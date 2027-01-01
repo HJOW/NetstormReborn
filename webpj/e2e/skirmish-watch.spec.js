@@ -31,7 +31,7 @@ test(`스커미시 관찰: AI ${AI}명 난이도 ${DIFF} 동맹 ${ALLY}`, async 
   await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/?aspect=4:3');
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 }); await page.locator('canvas').click();
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
-  await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
+  await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await page.click('[data-netstorm-panel=skirmish] [data-action=start]');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
   await clickLabel(page, 'Start');
   // 소유자별 객체 수와 TYPE 이름별 개수(상위), 사제 생존, 열린 안내 창 단추를 읽는다.

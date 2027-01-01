@@ -18,7 +18,7 @@ async function runSkirmish(page, values) {
   await page.setViewportSize({ width: 1024, height: 768 }); await page.goto('/?aspect=4:3');
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart', null, { timeout: 60000 }); await page.locator('canvas').click();
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu', null, { timeout: 60000 });
-  await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
+  await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await page.click('[data-netstorm-panel=skirmish] [data-action=start]');
   // 시작 뒤 Guide 미션이 생기고 월드가 만들어지기를 기다린다. 실패하면 모은 오류를 보여 준다.
   try {
     await page.waitForFunction(() => window.netstorm?._clientGuide?.current()?.script.name === 'Skirmish', null, { timeout: 30000 });

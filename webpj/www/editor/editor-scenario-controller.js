@@ -5,7 +5,7 @@ import { displayTextCodec } from '../assets/display-text.js';
 import { EditorScenarioModel, SCENARIO_ORDINARY_KEYS } from './editor-scenario-model.js';
 import { scenarioLanguageName, scenarioPhrase } from './editor-scenario-text.js';
 import { expandNsmap, NSMAP_LABEL_BYTES, NSMAP_LANGUAGES, nsmapSectionKey } from './nsmap-document.js';
-import { NsmapEdit } from './nsmap-edit.js';
+import { NsmapEdit, plainName } from './nsmap-edit.js';
 import { ScenarioDocument } from './scenario-document.js';
 
 // 원문 일반 명령과 겹치지 않는 Scenario 확장 명령이다. Action은 마지막으로 만든 페이지의 동작 하나를 실행한다.
@@ -47,6 +47,8 @@ function safe(value) { return value.replace(/[~\r\n]/gu, ' '); }
 function plain(text, limit) { return preview(safe(text.replace(/~\[[^\]]*\]/gu, '').replace(/<[^>]*(?:>|$)/gu, ' ')).replace(/^ +/u, ''), limit); }
 // 입력 창에 넣을 수 있는 크기인지 본다. 넘으면 RangeError다.
 function checkSize(text, maximum) { const bytes = displayTextCodec.encode(text); let column = 0; if (bytes.length >= maximum) throw new RangeError('시나리오 입력 BYTE 상한 초과'); for (const byte of bytes) { if (byte === 10) column = 0; else if (++column > LINE_BYTES) throw new RangeError('한 줄은1000BYTE 이하여야 합니다'); } } // 줄바꿈마다 한 줄의 길이를 다시 센다.
+// 설정 하나에 쓸 수 있는 표시 바이트 수다. AI 이름은 원본 저장 자리, 나머지는 원본 임시 버퍼의 크기다.
+function settingLimit(name) { return name.endsWith('Name') ? 30 : name === 'title' ? 240 : 512; }
 // 메뉴 한 행의 표시와 명령이다. 명령이 0이면 안내만 하는 행이다.
 function row(label, command = 0, parameter = 0, enabled = command !== 0) { return { label, command, parameter, enabled }; }
 
@@ -190,17 +192,47 @@ export class EditorScenarioController {
     // 입력 창에 보일 { key, title, initial, maximum, multiline }이다. 고정 ID는 설정의 원문 값을, 나머지는 마지막 페이지가 만든 입력을 준다. 창에 다 들어가지 않는 값은 자르지 않고 거부한다.
     edit(field) {
         if (field >= INPUTS) { const input = this.#inputs[field - INPUTS]; if (!input) throw new RangeError('시나리오 입력 번호 범위'); this.#guard('Rejected', () => checkSize(input.request.initial, input.request.maximum)); return { ...input.request }; }
-        const name = key(field), result = { key: name, title: name + (name.startsWith('ai') ? ' / ' + this.#say('EmptyInherits') : ''), initial: this.#model.document().raw(name) ?? '', maximum: name.endsWith('Name') ? 30 : name === 'title' ? 240 : 512, multiline: false };
+        const name = key(field), result = { key: name, title: name + (name.startsWith('ai') ? ' / ' + this.#say('EmptyInherits') : ''), initial: this.#model.document().raw(name) ?? '', maximum: settingLimit(name), multiline: false };
         this.#guard('Invalid', () => checkSize(result.initial, result.maximum)); return result;
     }
     // 확정한 글자를 검사해 반영하고 이어서 보일 페이지를 준다. 고정 ID는 SCENARIO_STAY를 준다. 그대로 확인한 값은 원문을 유지한다.
     apply(field, value) {
         const request = this.edit(field), input = field >= INPUTS ? this.#inputs[field - INPUTS] : null;
-        return this.#guard(input?.reason ?? 'Invalid', () => {
-            checkSize(value, request.maximum); if (input) return input.accept(value); if (value === request.initial) return SCENARIO_STAY;
-            new EditorScenarioModel(this.#model.document(), this.#context).set(request.key, value); return this.#change(() => this.#edit.setSetting(request.key, value, this.#language), SCENARIO_STAY); // 기술·색·숫자 같은 값의 검사는 기존 모델이 맡는다.
-        });
+        return this.#guard(input?.reason ?? 'Invalid', () => { checkSize(value, request.maximum); return input ? input.accept(value) : this.#set(request.key, value, request.initial); });
     }
+    // 설정 하나를 검사해 바꾼다. 기술·색·숫자 같은 값의 검사는 기존 모델이 맡으며, 원래 값과 같으면 원문을 유지한다.
+    #set(name, value, initial) { if (value === initial) return SCENARIO_STAY; new EditorScenarioModel(this.#model.document(), this.#context).set(name, value); return this.#change(() => this.#edit.setSetting(name, value, this.#language), SCENARIO_STAY); }
+
+    // 아래는 웹 창(scenario-panel.js)이 쓰는 입구다. 페이지와 행 없이 같은 모델·검사·저장을 쓴다. (2027-01-01 WB04-E3095, WB-PANEL-3)
+    // 로컬 플레이어의 번호다.
+    get localOwner() { return this.#context.localOwner; }
+    // 고칠 언어를 바꾼다. 여섯 언어는 문구가 없어도 고를 수 있다.
+    set language(name) { if (!NSMAP_LANGUAGES.includes(name)) throw new RangeError('시나리오 편집 언어'); this.#language = name; this.#refresh(); }
+    // 저장소에 파일이 있는지다.
+    get stored() { return this.#store.stored; }
+    // 설정 하나의 값이다: { raw, effective, dynamic, origin }. raw가 null이면 대본에 없다.
+    setting(name) { return this.#model.field(name); }
+    // AI 한 명의 실제 적용 값과 출처다.
+    ai(owner) { return this.#model.ai(owner); }
+    // 이름으로 설정을 바꾼다. 입력 창과 같은 크기·내용 검사를 거치고, 거부하면 화면 언어의 이유를 던진다.
+    setSetting(name, value) { const { raw } = this.#model.field(name); if (/^(?:title|ai\d?Name)$/u.test(name) && raw !== null && plainName(raw) === value) return; this.#guard('Invalid', () => { checkSize(value, settingLimit(name)); this.#set(name, value, raw ?? ''); }); }
+    // 메시지 편집 모델이다. 읽을 때만 쓰고 고칠 때는 아래 change를 쓴다.
+    get edits() { return this.#edit; }
+    // 메시지나 문구를 고친다. run은 NsmapEdit를 받는다. 거부하면 화면 언어의 이유를 던지고 문서는 그대로다.
+    change(run, reason = 'Rejected') { return this.#guard(reason, () => { const result = run(this.#edit); this.#refresh(); return result; }); }
+    // 문구 하나를 바꾼다. 본문과 버튼의 크기 제한은 입력 창과 같다.
+    setText(id, language, value, label) { this.change((edit) => { checkSize(value, label ? NSMAP_LABEL_BYTES : TEXT_BYTES); edit.setText(id, language, value); }); }
+    // 메시지 조건을 읽을 수 있는 말로 바꾼다.
+    conditionLabel(message) { return this.#condition(message); }
+    // 기본 본문과 버튼이 있는 메시지를 만들고 그 번호를 준다.
+    addMessage(sections) { return this.change(() => this.#createMessage(sections) % ScenarioPage.Message / 256, 'Invalid'); }
+    // 기본 문구의 버튼을 만든다. kind는 Continue·Knowledge·Leave·NextMission·OpenMessage이고 argument는 뒤의 둘에만 쓴다.
+    addButton(message, kind, argument = '') {
+        const victory = /\[(?:badteamdead|succeeded)\]/u.test(this.#message(message).key), [label, command, value] = { Continue: ['Continue', 'DoNothing', '0'], Knowledge: ['Knowledge', 'ShowTechnology', '55'], Leave: ['Leave', 'MissionAbort', victory ? '1' : '0'], NextMission: ['NextMission', 'MissionBegin', argument], OpenMessage: ['Continue', 'Tell', argument] }[kind];
+        this.change(() => this.#createButton(message, label, command, value), 'Invalid');
+    }
+    // 편집 언어로 푼 메시지 하나의 본문과 버튼이다. 미리보기가 게임의 안내 창 해석기에 그대로 넘긴다.
+    body(message) { const { sections } = this.#message(message); return ScenarioDocument.fromUtf8(expandNsmap(this.#edit.document, this.#language)).section(sections[0]) ?? ''; }
     // 입력을 거부한 이유를 화면 언어의 문구로 바꾼다. 원래 오류는 cause로 남긴다.
     #guard(reason, action) { try { return action(); } catch (error) { if (!(error instanceof RangeError || error instanceof TypeError)) throw error; throw new Error(this.#say(/상한|이하여야|너무 깁니다/u.test(error.message) ? 'TooLong' : reason), { cause: error }); } }
     // 마지막 페이지의 동작을 실행하고 이어서 보일 페이지를 준다.

@@ -45,6 +45,7 @@ export class GameAgentHost {
  // 포인터·키·휠·IME 확정문을 실제 Canvas 리스너에 전달한다.
  input(input={}){
   this.#live();if(!input||typeof input!=='object'||Array.isArray(input))throw new TypeError('게임 입력 객체가 필요합니다.');
+  if(this.#app._webPanel?.open)return this.#panelInput(input); // 웹 창이 떠 있으면 게임이 아니라 그 창이 입력을 받는다.
   const canvas=this.#canvas,view=this.#view,mods=modifiers(input);canvas.focus();
   if(input.type==='pointer'){
    // 탭 전환/blur가 실제 게임의 누름을 풀었으면 어댑터에도 반영해 버튼이 붙잡혀 남지 않게 한다.
@@ -80,6 +81,15 @@ export class GameAgentHost {
   }else throw new TypeError('지원하지 않는 게임 입력 종류입니다.');
   return{accepted:true,state:this.#app.state};
  }
+ // 웹 창(스커미시 설정·시나리오 편집)에 누름·글자·키를 전한다. 좌표는 창 조회가 준 논리 좌표다. 이동과 휠은 창에 뜻이 없어 받기만 한다. (2027-01-01 WB04-E3095, WB-PANEL-1)
+ #panelInput(input){
+  const panel=this.#app._webPanel;let accepted=true;
+  if(input.type==='pointer'){const at=this.#coordinates(input);if((input.action??'click')==='click')accepted=panel.pressAt(at.clientX,at.clientY);}
+  else if(input.type==='text'){if(typeof input.text!=='string'||!input.text)throw new TypeError('글자가 필요합니다.');accepted=panel.type(input.text);}
+  else if(input.type==='key'){if(typeof input.key!=='string'||!input.key)throw new TypeError('키 이름이 필요합니다.');if((input.action??'press')!=='up')panel.key(input.key);}
+  else if(input.type!=='wheel')throw new TypeError('지원하지 않는 게임 입력 종류입니다.');
+  return{accepted,state:this.#app.state};
+ }
  // 표시 Canvas의 PNG를 MCP 이미지 콘텐츠와 크기로 반환한다.
  capture(){this.#live();return{width:this.#canvas.width,height:this.#canvas.height,content:[{type:'image',mimeType:'image/png',data:this.#canvas.toDataURL('image/png').split(',')[1]}]};}
  // 덱에서 집은 다리·유닛을 현재 마우스 주변에서 놓을 수 있는 칸과 그 클릭 좌표를 값 사본으로 돌려준다. 게임 상태(난수·시각·커서·재고)는 바꾸지 않는다.
@@ -94,7 +104,7 @@ export class GameAgentHost {
   this.#live();const dialog=describeDialog(this.#app),{error,found}=findDialogButton(dialog,input??{});
   if(error)return{isError:true,error,dialog,content:[{type:'text',text:error}]};
   const wait=input.wait_frames??3;if(!Number.isInteger(wait)||wait<0||wait>36000)throw new RangeError('wait_frames는 0~36000 정수여야 합니다.');
-  this.input({type:'pointer',action:'click',x:found.button.x,y:found.button.y});
+  if(found.dialogId===dialog.dialogs[0]?.id&&dialog.dialogs[0].kind==='panel')this.#app._webPanel.press(found.button.index);else this.input({type:'pointer',action:'click',x:found.button.x,y:found.button.y}); // 웹 창은 스크롤 밖의 단추도 누를 수 있다.
   // 숨긴 탭에서는 화면 갱신이 멈추므로 프레임마다 짧은 시간 제한을 함께 둔다.
   for(let frame=0;frame<wait;frame+=1){if(signal?.aborted)throw signal.reason??new this.#view.DOMException('요청이 취소됐습니다.','AbortError');await new Promise(resolve=>{const timer=this.#view.setTimeout(resolve,100);this.#view.requestAnimationFrame(()=>{this.#view.clearTimeout(timer);resolve();});});}
   this.#live();return{clicked:found,dialog:describeDialog(this.#app)};

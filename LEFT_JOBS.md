@@ -5,7 +5,7 @@
 | 구분 | 남은 일 |
 | --- | --- |
 | 앞선 작업(2027-01-01, webpj, 완료) | **[23차 webpj용 커스텀 맵](LEFT_JOBS.webpj.md#web-custom-map).** 웹에서 맵 생성·`nsmap` 불러오기·편집·내려받기를 한다([공통 계약](docs/webpj-custom-map-contract-20270101.md)). 첫 단위인 elecpj 편집기에서 LAN 나누기는 [E3088](docs/elecpj-solo-editor-3088-20270101.md)에서, 공유 모듈을 `webpj/www/editor`로 옮기는 일은 [E3089](docs/webpj-shared-editor-3089-20270101.md)에서, 웹 Edit의 맵 생성과 불러오기는 [E3090](docs/webpj-edit-menu-3090-20270101.md)에서, 편집 화면과 Test Battle 확인은 [E3091](docs/webpj-map-editor-play-3091-20270101.md)에서, 네 판본이 서로 여는 확인과 도움말은 [E3092](docs/webpj-custom-map-finish-3092-20270101.md)에서 끝났다. 웹 배포본은 만들지 않았다. cpppj와 dotnetpj는 서로 연 맵을 확인할 때만 쓴다 |
-| **다음 작업(2027-01-01 등록, 진행 중)** | **[새 요구 네 가지](#kyis-results-endless).** ①·②는 네 판본에서 끝났다([E3093](docs/keep-island-results-endless-e3093-20270101.md), [DN 2.524·CP1612·E3094](docs/keep-island-results-endless-dn2524-cp1612-20270101.md), 배포 ZIP은 아직). ③·④는 구현 전이다. ① "Twisted Tide" 승패 창의 실적과 패배 연출, ② 무한 모드 스테이지는 네 판본 공통이고, ③ 시나리오 편집과 ④ 스커미시 설정의 웹 기반 창은 webpj·elecpj만 한다 |
+| **다음 작업(2027-01-01 등록, 네 가지 완료)** | **[새 요구 네 가지](#kyis-results-endless).** ①·②는 네 판본에서 끝났다([E3093](docs/keep-island-results-endless-e3093-20270101.md), [DN 2.524·CP1612·E3094](docs/keep-island-results-endless-dn2524-cp1612-20270101.md), 배포 ZIP은 아직). ③·④도 webpj·elecpj에서 끝났다([E3095](docs/web-setup-panels-e3095-20270101.md), 배포 전). 남은 작은 일은 [CM-SKIRMISH-NAMES](#kyis-results-endless)다. ① "Twisted Tide" 승패 창의 실적과 패배 연출, ② 무한 모드 스테이지는 네 판본 공통이고, ③ 시나리오 편집과 ④ 스커미시 설정의 웹 기반 창은 webpj·elecpj만 한다 |
 | 앞선 작업(2026-12-30, 소스 점검에서 발견) | [CM-AUD-1 희생 의식과 대기실의 전용 음악](#cm-aud-1). cpppj 1600, webpj·elecpj E3079로 세 판본 모두 끝났다(dotnetpj는 원래 연결돼 있었다) |
 | 앞선 작업(2027-01-01, 완료) | **[커스텀 맵 목록 창 개편](#editor-map-list).** 한 줄에 맵 하나, 화살표 페이지 버튼, 검색. cpppj 1609·1610, elecpj E3086, dotnetpj 2.522에서 끝났고 webpj는 제외다. 이어서 [이름 창의 입력 칸](docs/fort-name-window-20270101.md)도 고쳤고, 세 판본의 전체 회귀와 배포본까지 끝났다([배포 기록](docs/release-20270101.md)) |
 | 앞선 작업(2026-12-31 등록, 완료) | **[22차 커스텀 맵 새 포맷 `nsmap`](#nsmap).** 공통 자료와 cpppj·elecpj([E3084](docs/elecpj-nsmap-3084-20261231.md))·dotnetpj([2.517~2.519](docs/dotnet-nsmap-2519-20261231.md)) 구현과 서로 여는 확인이 끝났다. 배포본 확인과 맵 제작 안내도 끝났다([배포 기록](docs/nsmap-release-20261231.md)). [CM-GUIDE-1](#cm-guide-1)과 cpppj 전체 회귀도 끝났다([배포 기록](docs/guides-release-20261231.md)). 맨 마지막으로 미룬 [cpppj의 16차 FSR 3.1](#cpp-stage-16-18-21)도 [1607](docs/cpp-fsr31-1607-20261231.md)에서 끝나 **cpppj에 등록된 자동 작업은 없다.** 1607의 전체 회귀와 배포 ZIP도 끝났다([배포 기록](docs/fsr31-release-20261231.md)). 2026-12-30에 등록한 [21차 "Twisted Tide" 추가 조정](#keep-your-island-balance-3)은 네 판본 모두 끝났다([E3080](docs/keep-island-balance-e3080-20261230.md), [2.514·1601](docs/keep-island-balance-dn2514-cp1601-20261230.md)) |
@@ -617,7 +617,7 @@ AGENTS.md `69e76d135`에서 바뀌었다. **순서는 사용자가 정했다: we
 
 <a id="kyis-results-endless"></a>
 
-### 0.36 2027-01-01 새 요구 네 가지 — ①·② 네 판본 완료, ③·④ 남음
+### 0.36 2027-01-01 새 요구 네 가지 — 완료
 
 사용자가 2027-01-01에 요청했다. AGENTS.md에는 아직 없다(에이전트는 그 문서를 고칠 수 없다).
 
@@ -636,6 +636,8 @@ AGENTS.md `69e76d135`에서 바뀌었다. **순서는 사용자가 정했다: we
 - [x] **DN-KYIS-18·19 dotnetpj.** [2.524](docs/keep-island-results-endless-dn2524-cp1612-20270101.md) 완료. [DN 인계](LEFT_JOBS.dotnetpj.md#keep-your-island).
 - [x] **CP-KYIS-8 cpppj의 실적과 패배 연출.** [CP1612](docs/keep-island-results-endless-dn2524-cp1612-20270101.md) 완료. 선행: DN-KYIS-18.
 - [x] **CP-KYIS-9 cpppj의 무한 모드.** [CP1612](docs/keep-island-results-endless-dn2524-cp1612-20270101.md) 완료. `package-cpppj.ps1`의 대본 수(언어마다 여덟 개)와 `endless.json`, 도움말의 스테이지 수도 고쳤다. 다음 배포 때 ZIP에 들어갔는지 확인한다. 선행: DN-KYIS-19.
+- [x] **WB-PANEL-1~4·EL-PANEL-1 웹 기반 설정 창.** [E3095](docs/web-setup-panels-e3095-20270101.md) 완료. [WB 인계](LEFT_JOBS.webpj.md#web-panels).
+- [ ] **CM-SKIRMISH-NAMES 스커미시 금지 목록의 틀린 이름 넷(cpppj·dotnetpj).** 이름을 추정으로 적어 `sunWalker`가 Fire Ant, `sunBalloon`이 Whirligig, `windBalloon`이 Dust Devil, `rainBalloon`이 Man o'War로 나온다. TYPE 자료의 이름은 각각 Golem, Balloon, Air Ship, Cloud Floater다. 금지되는 유닛은 맞다. 고칠 곳: `cpppj/src/client/SkirmishSetup.cpp`, `dotnetpj/src/Netstorm.Client/SkirmishSetup.cs`. webpj·elecpj는 E3095에서 고쳤다.
 - **완료 기준(①, 네 판본 공통):** 승리와 패배 창의 금액이 승패가 정해진 순간과 같다. 패배하면 플레이어의 모든 유닛이 부서지고 폭발이 끝난 뒤 창이 뜬다. 일시 정지, 다시 시작, 나가기를 연출 도중에 해도 멈추거나 다음 판에 남지 않는다. 연출이 처치 수와 금액을 바꾸지 않는다.
 - **완료 기준(②, 네 판본 공통):** 승리 창이 나오지 않고 200웨이브를 시험용 시간 단축으로 지나도 객체와 메모리가 늘어난 채 남지 않는다. 같은 웨이브의 적 구성과 HP가 네 판본에서 같다. 최고 기록이 저장되고 Reset All에서 지워진다. 기존 여섯 스테이지는 그대로다.
 

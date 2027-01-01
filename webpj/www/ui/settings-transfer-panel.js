@@ -1,6 +1,7 @@
 // 긴 설정 JSON을 편집/복사하는 메인 메뉴 전용 DOM 창이다. 입력 내용은 HTML로 해석하지 않는다.
 import { SETTINGS_TRANSFER_MAX_LENGTH } from '../platform/settings-transfer.js';
 import { EUROPEAN_UI } from '../assets/european-ui.js';
+import { bindPanelInput } from './web-panel.js';
 
 // 원본 Tell 이름과 겹치지 않는 두 Options 명령 대상이다.
 export const SETTINGS_LOAD_TARGET = 'Patch1101.LoadSettings';
@@ -39,12 +40,7 @@ export class SettingsTransferPanel {
         else button(text.copy, () => { this.copy(); });
         button(mode === 'load' ? text.cancel : text.close, () => this.close());
         dialog.append(title, note, input, status, actions); overlay.appendChild(dialog); parent.appendChild(overlay);
-        for (const name of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'wheel', 'keyup', 'beforeinput', 'paste']) overlay.addEventListener(name, (event) => event.stopPropagation(), { signal: this.#abort.signal }); // DOM 창의 편집/마우스가 게임 조작으로 전달되지 않게 한다.
-        overlay.addEventListener('keydown', (event) => {
-            event.stopPropagation();
-            if (event.key === 'Escape') { event.preventDefault(); this.close(); }
-            else if (event.key === 'Tab') { const items = [...dialog.querySelectorAll('textarea,button')], first = items[0], last = items.at(-1); if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } } // Tab 초점을 창 안에서 순환시킨다.
-        }, { signal: this.#abort.signal });
+        bindPanelInput(overlay, { signal: this.#abort.signal, onEscape: () => this.close() }); // 편집과 마우스가 게임 조작으로 전달되지 않게 하고 Tab 초점을 창 안에서 돌린다.
         input.focus(); if (mode === 'copy') { input.select(); this.copy(); }
     }
     // 사용자 동작의 현재 클립보드 API를 먼저 사용하고, 차단된 환경에서는 선택된 JSON을 남긴다.

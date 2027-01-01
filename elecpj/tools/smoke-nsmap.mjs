@@ -61,17 +61,10 @@ class Game {
             const at = menu.labels(bar).indexOf(label); return at < 0 ? null : place(bar, at);
         }, label);
     }
-    // 시나리오 메뉴에서 글자로 시작하는 행을 고른다.
-    pick(label) { return this.press((app, label) => app.platform.extensions.invoke('editor.scenarioView', () => null, app, label), label); }
-    // 시나리오 메뉴에 보이는 행이다.
-    rows() { return this.page.evaluate(() => { const app = window.netstorm; return app.platform.extensions.invoke('editor.scenarioView', () => [], app); }); }
-    // 입력 창에 글자를 새로 쓰고 확인을 누른다. append면 뒤에 덧붙인다.
-    async write(text, { append = false, accept = true, picture = null } = {}) {
-        await this.wait(() => window.netstorm._campaignInputDialogOpen() !== 0); await this.page.waitForTimeout(150); if (!append) await this.page.keyboard.press('Control+Backspace');
-        for (const [index, line] of text.split('\n').entries()) { // 줄바꿈은 실제 Enter로 넣는다.
-            if (index) await this.page.keyboard.press('Enter'); for (let at = 0; at < line.length; at += 10) { await this.wait(() => window.netstorm._clientInputQueue.empty); await this.page.keyboard.insertText(line.slice(at, at + 10)); } // 40칸 입력 큐를 넘지 않게 나눠 보낸다.
-        }
-        await this.wait(() => window.netstorm._clientInputQueue.empty); if (picture) await this.picture(picture); if (accept) await this.pick('OK');
+    // 편집 화면에서 시나리오 창을 열고 그 창을 준다. tab(이름)은 탭을 옮기고 save()는 저장이 끝날 때까지 기다린다. (2027-01-01 EL-E3095: 게임 안 메뉴 대신 웹 창)
+    async scenario() {
+        await this.bar('Edit', 'Scenario...'); const panel = this.page.locator('[data-netstorm-panel=scenario]'); await panel.locator('[role=dialog]').waitFor();
+        return Object.assign(panel, { tab: (name) => panel.locator(`[data-tab=${name}]`).click(), save: async () => { await panel.locator('[data-action=save]').click(); await panel.waitFor({ state: 'detached' }); } });
     }
     // 화면 사진을 남긴다.
     picture(name) { return this.page.screenshot({ path: path.join(this.folder, name + '.png') }); }
@@ -93,17 +86,17 @@ const MENU = ['Edit', 'Game', 'Scenario...', 'Test Battle', 'Return to Editing',
 const CASES = {
     // 기존 맵에 한국어 승리 메시지와 버튼, 영어 번역을 넣고 두 언어의 Test Battle에서 본다.
     async edit(game, check) {
-        await game.start(); await game.load(...MENU); await game.edit('TEST01'); await game.editor('TEST01'); check('열기만 해서는 파일이 없다', !game.files().length); await game.bar('Edit', 'Scenario...'); await game.wait(() => window.netstorm._campaignInputDialogOpen() !== 0); await game.picture('scenario');
-        for (const label of ['메시지', '미션 브리핑', '본문', '문구 편집']) await game.pick(label); await game.write('<h2>시험 섬</h2>\n한국어 안내입니다.', { picture: 'typing' }); // 첫 안내를 한국어로 고친다.
-        for (const label of ['이전', '이전', '메시지 추가', '승리', '버튼 추가', '지식 보기']) await game.pick(label); await game.picture('victory'); // 승리 메시지에 버튼을 하나 더한다.
-        const buttons = (await game.rows()).filter((row) => row.startsWith('버튼:')); check('승리 메시지의 버튼 두 개', buttons.join('|') === '버튼: 미션 나가기 [MissionAbort,1]|버튼: 지식 보기 [ShowTechnology,55]');
-        for (const label of ['이전', '메시지 추가', '시작하고 몇 초 뒤']) await game.pick(label); await game.write('45'); check('입력으로 만든 메시지의 화면으로 이어진다', (await game.rows())[0].includes('45')); // 시간 메시지를 만든다.
-        for (const label of ['이전', '이전', '언어와 번역']) await game.pick(label); await game.picture('languages'); for (const label of ['편집: English', '이전', '메시지', '미션 브리핑', '본문', '문구 편집']) await game.pick(label); // 영어 번역으로 바꾼다.
-        await game.write('<h2>Test Isle</h2>\nEnglish briefing.'); for (const label of ['이전', '이전', '이전', '플레이어 시작 설정', 'myStartMoney']) await game.pick(label); await game.write('7777'); await game.pick('이전'); await game.pick('변경 저장'); await game.wait(() => window.netstorm._campaignInputDialogOpen() === 0); // 시작 자금도 바꿔 저장한다.
+        await game.start(); await game.load(...MENU); await game.edit('TEST01'); await game.editor('TEST01'); check('열기만 해서는 파일이 없다', !game.files().length); const panel = await game.scenario(), body = panel.locator('[data-item="0"] textarea'); await game.picture('scenario');
+        await panel.tab('Messages'); await body.fill('<h2>시험 섬</h2>\n한국어 안내입니다.'); await game.page.waitForTimeout(500); await game.picture('typing'); // 첫 안내를 한국어로 고친다.
+        await panel.locator('[data-key=new-message]').selectOption({ label: '승리' }); await panel.locator('[data-action=add-message]').click(); await panel.locator('[data-key=new-button]').selectOption({ label: '지식 보기' }); await panel.locator('[data-action=add-button]').click(); await game.picture('victory'); // 승리 메시지에 버튼을 하나 더한다.
+        check('승리 메시지의 버튼 두 개', (await panel.locator('[data-item] code').allTextContents()).join('|') === '동작: 미션 나가기|동작: 지식 보기');
+        await panel.locator('[data-key=new-message]').selectOption({ label: '시작하고 몇 초 뒤' }); await panel.locator('[data-key=new-message-value]').fill('45'); await panel.locator('[data-action=add-message]').click(); check('새 메시지의 편집으로 이어진다', (await panel.locator('.nsp-list [aria-current=true]').textContent()).includes('45')); // 시간 메시지를 만든다.
+        await panel.locator('[data-key=language]').selectOption('english'); await panel.locator('.nsp-list button >> nth=0').click(); await body.fill('<h2>Test Isle</h2>\nEnglish briefing.'); await panel.tab('Translate'); await game.picture('languages'); // 영어 번역으로 바꾼다.
+        await panel.tab('PlayerTab'); await panel.locator('[data-key=myStartMoney]').fill('7777'); await panel.save(); // 시작 자금도 바꿔 저장한다.
         check('nsmap 하나만 생긴다', game.files().join() === 'TEST01.nsmap'); await game.bar('Game', 'Test Battle'); check('한국어 안내', (await game.briefing('TEST01')).replace(/\r/gu, '').includes('<h2>시험 섬</h2>\n한국어 안내입니다.')); await game.picture('briefing-korean');
         await game.button('Go!'); await game.wait(() => !window.netstorm._mainMenu.dialog); check('고친 시작 자금', await game.page.evaluate(() => window.netstorm._campaignWorld.session().sp(1)) === 7777); const before = game.bytes('TEST01');
         await game.bar('Game', 'Return to Editing'); await game.editor('TEST01'); check('Test Battle은 파일을 바꾸지 않는다', before.equals(game.bytes('TEST01'))); check('원래 지도가 그대로다', fs.readFileSync(path.join(game.maps, 'TEST01.fort')).equals(fs.readFileSync(path.join(originals, 'TEST01.fort')))); await game.close();
-        await game.start('english'); await game.load(...MENU); await game.edit('TEST01'); await game.editor('TEST01'); await game.bar('Edit', 'Scenario...'); await game.pick('Languages'); await game.picture('languages-english'); check('영어 화면의 언어 목록', (await game.rows()).some((row) => row.startsWith('Edit: 한국어'))); await game.pick('Back'); await game.pick('Discard'); await game.bar('Game', 'Test Battle'); check('영어 안내', (await game.briefing('TEST01')).replace(/\r/gu, '').includes('<h2>Test Isle</h2>\nEnglish briefing.')); await game.picture('briefing-english');
+        await game.start('english'); await game.load(...MENU); await game.edit('TEST01'); await game.editor('TEST01'); const english = await game.scenario(); await game.picture('languages-english'); check('영어 화면의 언어 목록', (await english.locator('[data-key=language] option').allTextContents()).some((row) => row.startsWith('한국어'))); await english.locator('[data-action=cancel]').click(); await game.bar('Game', 'Test Battle'); check('영어 안내', (await game.briefing('TEST01')).replace(/\r/gu, '').includes('<h2>Test Isle</h2>\nEnglish briefing.')); await game.picture('briefing-english');
     },
     // 새 맵, 다른 이름으로 저장, 이름 중복, 손상, 새 버전을 확인한다.
     async files(game, check) {
@@ -144,7 +137,7 @@ const CASES = {
         const home = () => game.wait(() => window.netstorm.state === 'mainMenu' && !window.netstorm._campaignWorld && window.netstorm._clientLocal.state().phase[0] === 4); await game.start(); await game.load(...MENU);
         await game.edit('guildmaster'); await game.editor('guildmaster'); await game.bar('Game', 'Main Menu'); await game.button('아니오'); await home(); check('저장하지 않으면 파일이 없다', !game.files().length);
         await game.edit('guildmaster'); await game.editor('guildmaster'); await game.bar('Game', 'Main Menu'); await game.button('예'); await home(); await game.page.waitForTimeout(500); await game.picture('merged'); check('합치지 못한 언어를 메뉴에서 알린다', game.notices.at(-1)?.includes('Deutsch') && game.files().join() === 'guildmaster.nsmap' && await game.page.evaluate(() => Boolean(window.netstorm._mainMenu.dialog))); await game.button(game.text('OK'));
-        await game.edit('sw_m51'); await game.editor('sw_m51'); await game.bar('Edit', 'Scenario...'); for (const label of ['메시지', '미션 브리핑', '본문', '문구 편집']) await game.pick(label); await game.write('ZZ', { append: true, picture: 'long' }); for (const label of ['이전', '이전', '이전', '변경 저장']) await game.pick(label); await game.wait(() => window.netstorm._campaignInputDialogOpen() === 0); // 긴 본문 끝에 두 글자를 더해 저장한다.
+        await game.edit('sw_m51'); await game.editor('sw_m51'); const panel = await game.scenario(); await panel.tab('Messages'); await panel.locator('[data-action="copy-a.body1"]').click(); await panel.locator('[data-item="0"] textarea').press('Control+End'); await game.page.keyboard.type('ZZ'); await game.picture('long'); await panel.save(); // 긴 본문 끝에 두 글자를 더해 저장한다.
         const saved = decodeNsmap(game.bytes('sw_m51')); check('긴 본문을 고쳐도 잘리지 않는다', saved.texts.get('korean').get('a.body1') === saved.texts.get('english').get('a.body1') + 'ZZ');
     },
 };

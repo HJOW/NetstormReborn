@@ -126,7 +126,7 @@ import { frameDue, frameQualityChoices, normalizeFrameQuality, parseFrameQuality
 import { dispatchScreenshotKey, encodeScreenshotGif, screenshotFileName, screenshotPrimaryPalette } from './core/screenshot-gif.js';
 import { languageChoices, languageOfChoice, parseLanguageTarget, savedLanguage, originalLanguageNumber } from './platform/language-choice.js';
 import { availableDifficulty, difficultyChoices, readDifficultyUnlocks, parseDifficultyTarget, recordDifficultyMissionResult } from './core/difficulty-option.js';
-import { SKIRMISH_MISSION_NAME, applySkirmishAction, buildSkirmishLaunch, buildSkirmishScreen, createSkirmishFileSource, isSkirmishMissionName, loadSkirmishSettings, makeSkirmishEmptyWorldFort, makeSkirmishWorldPlan, parseSkirmishTarget, saveSkirmishSettings } from './core/skirmish-setup.js';
+import { SKIRMISH_MISSION_NAME, applySkirmishAction, buildSkirmishLaunch, buildSkirmishScreen, createSkirmishFileSource, isSkirmishMissionName, loadSkirmishSettings, makeSkirmishEmptyWorldFort, makeSkirmishWorldPlan, parseSkirmishTarget, saveSkirmishSettings, skirmishDifficultyName } from './core/skirmish-setup.js';
 
 // 12차 스커미시의 시작 섬 fort 자료 묶음 이름이다(prepare-assets 의 'skirmish'). 시작할 때만 받는다. (2026-11-20 WB04-E1105)
 const SKIRMISH_BUNDLE = 'skirmish';
@@ -164,6 +164,8 @@ import { ClientCampaignGuide } from './core/client-campaign-guide.js';
 import { bindTutorialUnitCosts } from './core/tutorial-init.js';
 import { parseSettingsTransfer, serializeSettingsTransfer, storeSettingsTransfer } from './platform/settings-transfer.js';
 import { SettingsTransferPanel, SETTINGS_LOAD_TARGET, SETTINGS_COPY_TARGET } from './ui/settings-transfer-panel.js';
+import { SkirmishPanel } from './ui/skirmish-panel.js'; // 스커미시 설정의 웹 창이다. (2027-01-01 WB04-E3095)
+import { UnitPictures } from './ui/unit-tiles.js';
 import { ClientFortGlobals } from './core/client-fort-globals.js';
 import { ClientFortCurrentName } from './core/client-fort-current-name.js';
 import { refreshWindowTitle } from './core/window-title.js';
@@ -725,6 +727,7 @@ export class Netstorm {
         this._mods = null; this._modTimeSource = null; this._modValidation = null;
         // 웹 전용 모드 관리 DOM과 그 정지 한 단계는 같은 앱 수명에만 유지한다.
         this._modPanel = null;
+        this._webPanel = null; // 떠 있는 웹 창(스커미시 설정·시나리오 편집)의 공통 틀이다. 한 번에 하나만 연다. (2027-01-01 WB04-E3095)
         // 메인 메뉴·도움말의 접근성 층이다. 켜지 않았으면 null 이다. (2026-12-30 WB04-E3074)
         this._accessibility = null;
         // 메인 메뉴의 설정 JSON 창과, 복원 뒤 초기 화면을 한 번만 건너뛸 표시다.
@@ -2025,7 +2028,7 @@ export class Netstorm {
 
     // 지금 회전 버튼을 보여도 되는지 판정한다. 대화창·모드 창·숫자 입력창·엔딩이 화면을 가진 동안에는 보이지 않는다. (2026-12-22 E2933)
     _heldPieceRotatable() {
-        if (!this._campaignDisplayActive() || this._mainMenu?.dialog || this._modPanel || this._finalEndingPaused || this._campaignInputDialogOpen()) return false;
+        if (!this._campaignDisplayActive() || this._mainMenu?.dialog || this._modPanel || this._webPanel || this._finalEndingPaused || this._campaignInputDialogOpen()) return false;
         return this._campaignWorld.session().heldPieceRotates();
     }
 
@@ -2824,7 +2827,7 @@ export class Netstorm {
         this.platform.extensions.invoke('presentation.disposeCursor', () => {});
         // 새 앱 세대로 넘어가면 이전 비동기 종료의 완료/실패가 새 인스턴스를 종료하지 못하게 한다.
         this._quitPromise = null; this._hostQuitPending = false; this._hostResetPending = false;
-        this._settingsPanel?.close(); // 입력 중인 JSON과 DOM 사건이 이전 앱 수명을 붙잡지 않게 한다.
+        this._webPanel?.close({ restoreFocus: false }); this._settingsPanel?.close(); // 입력 중인 JSON과 DOM 사건이 이전 앱 수명을 붙잡지 않게 한다.
         this._closeModPanel(false);
         // 저장 검증과 늦은 쓰기를 먼저 취소한다. 비동기 종료는 World/Session 사본만 보유한다.
         this._modValidation?.abort(); this._modValidation = null;
@@ -3233,7 +3236,7 @@ export class Netstorm {
         const layout = this._layout, menu = this._mainMenu, dialog = menu?.dialog ?? null, state = this._state; let kind = 'loading';
         if (state === AppState.ERROR) kind = 'error'; else if (state === AppState.CLICK_TO_START || state === AppState.TITLE) kind = 'start';
         else if (state === AppState.TERRAIN_PREVIEW || this._campaignWorld || this._finalEnding.active) kind = 'game';
-        else if (state === AppState.MAIN_MENU && menu) kind = this._modPanel || this._settingsPanel ? 'other' : !dialog ? 'menu' : dialog instanceof HelpWindow ? 'help' : dialog instanceof MainMenuKnowledge ? 'knowledge' : 'notice';
+        else if (state === AppState.MAIN_MENU && menu) kind = this._modPanel || this._settingsPanel || this._webPanel ? 'other' : !dialog ? 'menu' : dialog instanceof HelpWindow ? 'help' : dialog instanceof MainMenuKnowledge ? 'knowledge' : 'notice';
         return { kind, menu, dialog, language: this._gameData?.language ?? this.options.language, width: layout?.logicalWidth ?? 1, height: layout?.logicalHeight ?? 1, scale: layout?.scale ?? 1 };
     }
 
@@ -3566,6 +3569,29 @@ export class Netstorm {
     // World/App 반납 때는 숨겨질 캔버스에 초점을 돌리지 않는다. 여러 번 호출해도 한 번만 반납한다.
     _closeModPanel(restoreFocus = false) { this._modPanel?.close({ restoreFocus }); }
 
+    // 웹 창이 뜬 동안 게임 쪽에 남은 누름을 비우고, 닫히면 화면을 다시 그리고 초점을 게임으로 돌린다. 창 공통 옵션을 돌려준다. (2027-01-01 WB04-E3095, WB-PANEL-1)
+    _webPanelOptions() {
+        const release = () => { this._input.keys.clear(); this._input.pointer.buttons = 0; this._displayDirty = true; if (this._mainMenu) this._mainMenu.dirty = true; }; release();
+        return { parent: this._root, language: String(this._gameData?.language ?? this.options.language ?? 'english').toLowerCase(), assets: this._gameAssets, translate: (text) => this._resources?.translate(text) ?? text,
+            texture: new UnitPictures(this._root.ownerDocument, this._gameAssets).texture(this._resources?.panel?.texture), onPress: () => this._audio?.playSound(BUTTON_SOUND_NAME),
+            onClose: () => { this._webPanel = null; release(); if (this._root) this._canvas?.focus({ preventScroll: true }); } };
+    }
+
+    // 웹 창을 띄울 수 있는 실제 문서가 있는지다. 화면 없이 돌리는 검사는 거짓이며 원래 안내 창을 쓴다.
+    _webPanelsAvailable() { return Boolean(this._root?.isConnected && this._root.ownerDocument?.defaultView?.AbortController && this._canvas); }
+
+    // 스커미시 설정 창을 연다. 설정은 고칠 때마다 저장하고, 취소하면 캠페인 목록으로 돌아간다. 편집하는 동안 자동 데모와 게임 시계를 멈춘다. (2027-01-01 WB04-E3095, WB-PANEL-2)
+    _openSkirmishPanel() {
+        if (this._webPanel) { this._webPanel.focus(); return true; }
+        this._closeModPanel(false); this._mainMenu.setDialog(null); const clock = this._gameClock, options = this._webPanelOptions(); let held = true; clock.pushGamePause();
+        const resume = () => { if (held) { held = false; clock.popGamePause(); } }, number = originalLanguageNumber(this._gameData.productLanguage);
+        try {
+            this._webPanel = new SkirmishPanel({ ...options, settings: this._loadSkirmishSettings(), unlocks: readDifficultyUnlocks((key) => this._settings?.get(key)), difficultyName: (level) => skirmishDifficultyName(level, number),
+                onChange: (settings) => this._storeSkirmishSettings(settings), onClose: () => { resume(); options.onClose(); }, onCancel: () => this._openTell('UCampaign'), onStart: (settings) => { this._storeSkirmishSettings(settings); if (!this._startSkirmish(settings)) this._openTell('Patch1101.Skirmish'); } }).panel; // 시작하지 못하면 설정 창으로 돌아온다.
+        } catch (error) { resume(); options.onClose(); throw error; }
+        return true;
+    }
+
     // 메인 메뉴 Options의 두 JSON 동작을 연다. 기존 모드 창과 동시에 입력을 받지 않는다.
     _openSettingsTransfer(mode) {
         if (!this._root || !this._settings || !this._progress || this._state !== AppState.MAIN_MENU || this._campaignWorld || this._clientGuide?.current()) return false;
@@ -3706,6 +3732,7 @@ export class Netstorm {
             const next = applySkirmishAction(settings, skirmish.args, readDifficultyUnlocks((key) => this._settings?.get(key))); this._storeSkirmishSettings(settings);
             return this._openTell(next, { suppressWindow, briefing });
         }
+        if (skirmish.kind !== 'none' && !suppressWindow && this._webPanelsAvailable() && this._gameClock && this._state === AppState.MAIN_MENU && !this._campaignWorld) return this._openSkirmishPanel(); // 설정 화면의 어느 쪽을 불러도 같은 창이다.
         // 미션 중에는 안내 창이 왼쪽 HUD 를 뺀 지도 영역의 가운데에 놓인다(원본 스크린샷의 Briefing·Success 창). 메인 메뉴에서는 화면 전체이다. (2026-11-21 WB04-E1130)
         const view = this._campaignDisplayActive() ? this._campaignWorld.mapView() : null;
         const tellScreen = view ? { left: view.left, top: view.top, width: view.right - view.left, height: view.bottom - view.top } : { width: this._mainMenu.width, height: this._mainMenu.height };
@@ -4127,7 +4154,7 @@ export class Netstorm {
         const now = () => this.platform.extensions.invoke('mainMenu.activityNow', () => this._frameSeconds, this), here = this._input.pointer;
         if (!state.armed) { state.armed = true; state.deadline = now() + 45; state.pointer = { x: here.x, y: here.y }; }
         let demo = false;
-        idleMainMenuActivity(state, () => settings.get('autoDemo') === 1, () => menu.dialog || this._settingsPanel ? 1 : 0, () => this._input.pointer, () => menu.dialog || this._settingsPanel ? 1 : 0, 0,
+        idleMainMenuActivity(state, () => settings.get('autoDemo') === 1, () => menu.dialog || this._settingsPanel || this._webPanel ? 1 : 0, () => this._input.pointer, () => menu.dialog || this._settingsPanel || this._webPanel ? 1 : 0, 0,
             { popup: () => Boolean(menu.popup?.isOpen), now, queue: () => { demo = true; }, kill: () => {} });
         // 큐 예약 뒤 같은 프레임에서 데모를 시작한다(원본은 입력 큐에 StartDemo 를 올린다). 재무장해 데모 뒤 메인 메뉴로 돌아오면 45초를 다시 센다.
         if (demo) { state.armed = false; this._beginCampaignDemo('DemoStormRages'); }
@@ -4819,7 +4846,7 @@ export class Netstorm {
         }
         return [this._campaignWorld, this._clientGameplay?.world?.editor, this._state, this._campaignDisplayActive(), this._mainMenu?.popup, this._mainMenu?.dialog, root?.lifetimeState().currentDialog,
             facts.paused, this._clientGameplay?.selection?.mode, facts.uiToken, facts.uiSerial, popups.join(':'), layout?.logicalWidth, layout?.logicalHeight, layout?.devicePixelRatio, layout?.visible,
-            this._modPanel, this._settingsPanel, this._menuLoadingWindow, this._hostQuitPending, this._hostResetPending];
+            this._modPanel, this._settingsPanel, this._webPanel, this._menuLoadingWindow, this._hostQuitPending, this._hostResetPending];
     }
 
     // 보류 중에만 현재 문맥/오른쪽 대상이 여전히 같은지 확인한다. 설정은 다음 누름부터 적용한다.
@@ -4869,7 +4896,7 @@ export class Netstorm {
         if (!enabled) return { enabled: false, physical: true }; // 꺼짐은 UI/게임 장치를 읽지 않고 원래 사건열로 통과한다.
         const game = this._clientGameplay, root = this._clientGump; // 같은 현재 Client 전역과 UI 소유자다.
         const facts = { enabled, physical: true, otherButtonDown: !!(this._input.pointer.buttons & ~1), pieceHeld: game?.cursor?.lockDepth === 0 && !!game.cursor.preview,
-            paused: !!this._gameClock?.paused(), captured: !!root?.lifetimeState().focus, modal: !!(this._mainMenu?.popup || this._mainMenu?.dialog || root?.lifetimeState().currentDialog || this._modPanel || this._settingsPanel || this._menuLoadingWindow),
+            paused: !!this._gameClock?.paused(), captured: !!root?.lifetimeState().focus, modal: !!(this._mainMenu?.popup || this._mainMenu?.dialog || root?.lifetimeState().currentDialog || this._modPanel || this._settingsPanel || this._webPanel || this._menuLoadingWindow),
             surface: 'none', uiToken: 0, uiSerial: 0 }; // CPP와 같은 일반 관문·현재 UI 문맥이다.
         if (!this._layout?.visible) return facts;
         const point = { x: event.x | 0, y: event.y | 0 }, ui = root?.longPressAt(point); // 실제 입력과 같은 논리 좌표다.

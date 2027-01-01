@@ -37,7 +37,7 @@ for (const scenario of SCENARIOS) {
     await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.locator('canvas').click();
     await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
     await clickLabel(page, 'Campaign');
-    if (scenario.name.startsWith('skirmish')) { await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start'); }
+    if (scenario.name.startsWith('skirmish')) { await clickLabel(page, 'Skirmish'); await page.click('[data-netstorm-panel=skirmish] [data-action=start]'); }
     else { await clickLabel(page, scenario.group ?? 'Struggle For Freedom'); const label = await page.evaluate((name) => window.netstorm._mainMenu.dialog.menu.items.find((item) => item.command?.name === 'MissionBegin' && item.command.argument === name)?.label, scenario.mission ?? 'TheWarBegins'); await clickLabel(page, label); }
     await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
     // 시작 안내 창의 마지막 단추를 눌러 닫는다.

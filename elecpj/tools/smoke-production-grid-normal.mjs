@@ -78,7 +78,7 @@ try {
         await page.waitForFunction(() => window.netstorm._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1 && window.netstorm._mainMenu.dialog?.buttons.length > 0);
         await clickLabel(await page.evaluate(() => window.netstorm._mainMenu.dialog.buttons.at(-1).label));
     } else {
-        await clickLabel('Campaign'); await clickLabel('Skirmish'); await clickLabel('Start');
+        await clickLabel('Campaign'); await clickLabel('Skirmish'); await page.click('[data-netstorm-panel=skirmish] [data-action=start]');
         await page.waitForFunction(() => window.netstorm?._clientGuide?.current()?.script.name === 'Skirmish' && window.netstorm._clientGuide.current().runtime.gate.started === 1, null, { timeout: 90000 });
         await clickLabel('Start');
     }

@@ -30,7 +30,7 @@ test('스커미시 미션을 떠나면 점유된 채팅 채널 기록과 시간 
   await page.waitForFunction(() => window.netstorm?.state === 'clickToStart'); await page.locator('canvas').click();
   await page.waitForFunction(() => window.netstorm?.state === 'mainMenu');
   expect([await occupied(page), await synchronization(page)], '메뉴 처음 상태').toEqual([0, [0, 0, 0]]);
-  await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await clickLabel(page, 'Start');
+  await clickLabel(page, 'Campaign'); await clickLabel(page, 'Skirmish'); await page.click('[data-netstorm-panel=skirmish] [data-action=start]');
   await page.waitForFunction(() => window.netstorm?._campaignDisplayActive() && window.netstorm._clientGuide.current()?.runtime.gate.started === 1, null, { timeout: 120000 });
   // 로그인 중 시간 응답 방식이 1 이 된다(자연 값). 점유 기록 하나를 직접 넣는다(Subscriber 7·이름 `Bob`).
   expect((await synchronization(page))[1], '미션 중 응답 방식').toBe(1);

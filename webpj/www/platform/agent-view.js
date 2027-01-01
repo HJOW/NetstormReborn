@@ -156,8 +156,16 @@ function knowledgeWindow(app, root, cards, id) {
     return { id, kind: 'knowledge', modal: false, title: '', text: '', buttons: [{ index: 0, kind: 'outside', label: '', key: 'close', enabled: true, x, y }], inputs: [] };
 }
 
+// 게임 위에 뜬 웹 창(스커미시 설정·시나리오 편집)을 읽는다. 좌표는 게임의 논리 좌표로 바꿔, 다른 창과 같은 방법으로 누를 수 있게 한다. (2027-01-01 WB04-E3095, WB-PANEL-1)
+function webPanelWindow(app, panel) {
+    const canvas = app.canvas.getBoundingClientRect(), { logicalWidth, logicalHeight } = app._layout;
+    const place = (rect) => ({ x: Math.trunc((rect.left + rect.width / 2 - canvas.left) * logicalWidth / canvas.width), y: Math.trunc((rect.top + rect.height / 2 - canvas.top) * logicalHeight / canvas.height) });
+    return { id: windowId(panel), kind: 'panel', modal: true, ...panel.describe(place) };
+}
+
 // 떠 있는 창을 맨 위부터 읽는다. 지식 화면은 닫는 단추 하나만 가진 창으로 넣는다.
 function describeWindows(app) {
+    if (app._webPanel?.open) return [webPanelWindow(app, app._webPanel)]; // 뒤의 창과 메뉴는 누를 수 없다.
     const root = app._clientGump, dialog = app._mainMenu?.dialog ?? null, windows = [];
     if (dialog instanceof MainMenuKnowledge && !dialog.closed) return [knowledgeWindow(app, dialog.root(), dialog.tokens(), windowId(dialog))]; // 뒤의 메뉴는 가려져 있어 이 창만 알린다.
     if (root) {
