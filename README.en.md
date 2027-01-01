@@ -195,7 +195,7 @@ Use the script below to create a distributable archive containing the executable
 
 On the receiving PC, extract the archive and run `Netstorm.exe`, `Netstorm-SavedMode.bat` (saved display mode) or `Netstorm.bat` (forced windowed mode). Settings, progress and captures are written under `%USERPROFILE%\Saved Games\Netstorm\`, allowing a read-only install folder. Use Reset All in Options to reset settings/progress.
 
-The latest distribution ZIP is 1580 (product 1579, 2,138 entries). Every entry was compared with its source, and the extracted package ran its menus, Options and a mission with the distribution files unchanged afterwards. Windows 11 and other PCs still need user checks. [Latest distribution evidence](docs/testing/cpp-resume-final-1580-20261226.md).
+The latest distribution ZIP is 1613 (2,230 entries). Every entry was compared with its source, and the extracted package was checked with its menus, custom maps, the endless stage and display options. Windows 11 and other PCs still need user checks. [Latest distribution evidence](docs/release-20270102.md).
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File cpppj\package-cpppj.ps1 D:\dist\NetstormReborn-cpppj.zip
