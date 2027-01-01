@@ -30,6 +30,20 @@ test('원본 바이트를 사용자 작업본에 최초 복사하고 기존 수�
     assert.equal(fs.existsSync(path.join(env.legacy, 'new')), false);
 });
 
+// 대소문자를 구분하지 않는 파일 시스템(Windows·맥 기본)에서는 같은 파일의 다른 표기를 받고, 구분하는 곳에서는 없는 파일로 본다. (2027-01-02 E3096, EL-MAC-01)
+test('폴더와 파일 이름의 대소문자·한글 표기가 달라도 같은 파일을 읽고 링크 이탈은 거부한다', (t) => {
+    const env = environment(t), bytes = Buffer.from([1, 2, 3]); env.files.writeAtomic('d/IsleA.nsmap', bytes);
+    const aliased = fs.existsSync(path.join(env.work, 'D', 'islea.nsmap')); // 이 시험을 돌리는 실제 파일 시스템의 성질이다.
+    // 폴더만, 파일만, 둘 다 다른 표기를 각각 확인한다.
+    for (const name of ['D/IsleA.nsmap', 'd/islea.nsmap', 'D/ISLEA.NSMAP']) assert.deepEqual(env.files.read(name), aliased ? bytes : null, name);
+    if (process.platform === 'darwin') { // Finder나 압축 해제가 만든 조합형 이름을 게임의 완성형 이름으로 찾는다.
+        fs.writeFileSync(path.join(env.work, 'd', '한글섬.nsmap'.normalize('NFD')), bytes); assert.deepEqual(env.files.read('d/한글섬.nsmap'.normalize('NFC')), bytes);
+    }
+    if (process.platform !== 'win32') { // 표기를 접어도 다른 폴더로 나가는 링크는 계속 막는다.
+        fs.symlinkSync(env.legacy, path.join(env.work, 'outside')); assert.throws(() => env.files.read('outside/a.nsmap'), /링크/u); assert.throws(() => env.files.read('OUTSIDE/a.nsmap'), aliased ? /링크/u : /./u);
+    }
+});
+
 test('50개를 넘는 실제 파일과 대소문자 확장자를 제한 없이 열거하고 폴더/미일치 파일은 빼 준다', (t) => {
     const { files } = environment(t); files.ensureDirectory();
     for (let index = 0; index < 127; index++) files.prepare(`맵${index}.${index % 2 ? 'FORT' : 'fort'}`, Uint8Array.of(index)); // 원본50개 제한을 넘는127개 작업본을 만든다.

@@ -45,5 +45,6 @@ test('동기 worker의 제한 시간과 반납은 실제 종료를 기다린다'
 // 실제 고정 worker는 로컬 인터페이스에서 자기 .local 이름을 조회하고 종료한다.
 test('실제 worker가 현재 PC의 local 이름을 해석한다',async()=>{
  const expected=localInterfaces(os.networkInterfaces()),resolver=new LanSyncNameResolver();
- const result=resolver.resolve(os.hostname()+'.local');if(expected.length)assert.deepEqual([...result],[...expected[0].ip]);else assert.equal(result,null);await resolver.dispose();
+ // 맥의 호스트 이름은 이미 .local로 끝나므로 접미사를 한 번만 붙인다. (2027-01-02 E3096, EL-MAC-02)
+ const result=resolver.resolve(os.hostname().replace(/\.local$/iu,'')+'.local');if(expected.length)assert.deepEqual([...result],[...expected[0].ip]);else assert.equal(result,null);await resolver.dispose();
 });

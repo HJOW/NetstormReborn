@@ -76,7 +76,9 @@ test('안티앨리어싱 출력은 C++ 기준과 가깝고 FSR과 함께 쓸 수
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve)); t.after(() => new Promise(resolve => server.close(resolve)));
     // Windows는 C++ 기준과 같은 Direct3D 11 경로로 비교한다. SwiftShader는 AA 경계의 부동소수 판정이 달라 다른 OS에서만 쓴다.
     const exact = process.platform === 'win32';
-    const browser = await chromium.launch({ headless: true, args: exact ? ['--use-angle=d3d11'] : ['--enable-unsafe-swiftshader'] }); t.after(() => browser.close());
+    // 맥은 게임이 실제로 쓰는 Metal로 비교한다. ARM64의 SwiftShader는 경사 그림의 평균 차이가 0.448로 허용값 0.4를 넘지만 Metal은 0.245다. (2027-01-02 E3096, EL-MAC-02)
+    const device = exact ? '--use-angle=d3d11' : process.platform === 'darwin' ? '--use-angle=metal' : '--enable-unsafe-swiftshader';
+    const browser = await chromium.launch({ headless: true, args: [device] }); t.after(() => browser.close());
     const page = await browser.newPage(); await page.goto(`http://127.0.0.1:${server.address().port}/`);
     const result = await page.evaluate(async () => {
         const { createFsrUpscaler } = await import('/fsr-upscaler.js'), device = createFsrUpscaler(document);

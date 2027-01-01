@@ -2,7 +2,7 @@
 
 webpj(웹 판)의 게임 소스를 그대로 공유하고, 웹에서 뺀 기능(커스텀 맵 Edit, LAN 멀티플레이, 게임 종료, 해상도·전체화면, 파일 저장·로그, 업스케일링)을 더하는 데스크톱 판이다. Windows(x86-64·ARM64), 리눅스(x86-64·ARM64), 맥(애플실리콘)을 대상으로 한다. 요구 사항의 기준은 [AGENTS.md](../AGENTS.md)의 elecpj 항목이고, 진행 상태와 남은 단계는 [LEFT_JOBS.webpj.md](../LEFT_JOBS.webpj.md)의 elecpj 절, 설계 근거는 [elecpj 계획](../docs/elecpj-plan-20261201.md)이다.
 
-> 현재 단계(2026-12-29 E3060): 개발 실행과 Windows x64·리눅스 x64 배포본에서 싱글플레이·새 캠페인 "Twisted Tide"·스커미시·Edit·LAN 전투와 재접속, 인트로 영상, 최종 엔딩, FSR 1.0·안티앨리어싱, 향상된 에셋(18차), 모드 관리와 단독 Node.js 서버(19차)가 동작한다. cpppj·dotnetpj와의 교차 접속은 한 PC에서 확인했다. 다른 네트워크의 참가자를 받는 서버는 구현했고 실제 확인은 남았다. 그 밖에 PC 두 대의 메타 전투, 다른 GPU·다중 모니터, Windows·리눅스 ARM64와 맥 실행, 편집기 유닛·다리 배치의 사용자 확인이 남았다. 작업 순서와 검증 수치는 [인계 문서](../LEFT_JOBS.webpj.md)를 따른다.
+> 현재 단계(2027-01-02 E3096): 개발 실행과 Windows x64·리눅스 x64·맥(Apple Silicon) 배포본에서 싱글플레이·새 캠페인 "Twisted Tide"·스커미시·Edit·LAN 전투와 재접속, 인트로 영상, 최종 엔딩, FSR 1.0·안티앨리어싱, 향상된 에셋(18차), 모드 관리와 단독 Node.js 서버(19차)가 동작한다. cpppj·dotnetpj와의 교차 접속은 한 PC에서 확인했다. 다른 네트워크의 참가자를 받는 서버는 구현했고 실제 확인은 남았다. 그 밖에 PC 두 대의 메타 전투, 다른 GPU·다중 모니터, Windows·리눅스 ARM64 실행, 맥의 LAN 전투와 소리, 편집기 유닛·다리 배치의 사용자 확인이 남았다. 작업 순서와 검증 수치는 [인계 문서](../LEFT_JOBS.webpj.md)를 따른다.
 
 ## 폴더 구조
 
@@ -86,7 +86,7 @@ node elecpj/tools/package.mjs --platform win32 --arch x64
 
 지원 조합은 `win32/x64`, `win32/arm64`, `linux/x64`, `linux/arm64`, `darwin/arm64`다. 맥 패키지는 macOS에서 만든다. 마지막 JSON의 `directory`가 `elecpj/out/packages/build-*/Netstorm-대상-아키텍처` 폴더를 가리킨다. 기존 폴더는 덮어쓰지 않는다. Windows에서는 폴더 전체를 옮겨 `Netstorm.exe`를 실행한다. `resources/data`와 실행 파일 옆 `fonts`도 필요하다(맥은 `Netstorm.app/Contents/Resources/fonts`). `licenses`·`LICENSE-Netstorm.txt`·Electron 고지와 글꼴 허가문을 함께 배포한다. 모드 개발 문서 `moddev`도 실행 파일(맥은 `Netstorm.app`) 옆에 들어간다.
 
-도구는 자산 매니페스트 509개 파일의 크기·SHA-256, 글꼴 위치, 원본 ICO의 두 프레임과 Windows 실행 파일의 아이콘 바이트, PE 아키텍처, 개발 의존성 비포함을 검사한다. Windows x64의 실제 메뉴·1-1 진입·저장·종료를 확인했다. Linux x64도 Debian Wayland/X11에서 메뉴·미션·저장·종료를 확인했다(E2351). ARM64와 macOS의 실제 실행은 후속 단계다. [검증 기록](../docs/elecpj-packaging-20261201.md)
+도구는 자산 매니페스트 509개 파일의 크기·SHA-256, 글꼴 위치, 원본 ICO의 두 프레임과 Windows 실행 파일의 아이콘 바이트, PE 아키텍처, 개발 의존성 비포함을 검사한다. Windows x64의 실제 메뉴·1-1 진입·저장·종료를 확인했다. Linux x64도 Debian Wayland/X11에서 메뉴·미션·저장·종료를 확인했다(E2351). 맥(Apple Silicon)은 메뉴·미션·편집·저장·종료를 확인했다([E3096](../docs/elecpj-macos-3096-20270102.md)). Windows·Linux ARM64의 실제 실행은 후속 단계다. [검증 기록](../docs/elecpj-packaging-20261201.md)
 
 Windows ZIP은 다음 bat로 만든다. 파일명까지 포함한 저장 경로를 인수로 주거나, 인수 없이 실행해 입력한다. 입력이 비어 있으면 취소한다. 같은 이름의 파일이 있으면 보존하고 실패한다. 빌드 실패·패키징 실패·압축 실패도 종료코드1이다.
 
@@ -110,7 +110,7 @@ Linux에서 게임이 시작하지 않으면 압축 해제 폴더의 `./run-nets
 
 실제 이름공간 제한은 Debian(E2351)과 WSL(E2938)의 시험용 사용자 이름공간에서 확인했다. AppArmor·SELinux·`nosuid` 정책은 확인하지 않았다. [WSL 검증](../docs/elecpj-wsl-linux-2938-20261222.md) · [Debian 검증](../docs/elecpj-linux-verification-2351-20261215.md)
 
-맥(Apple Silicon) ZIP은 macOS에서 `./elecpj/package-mac-arm64.sh "/경로/Netstorm.zip"`으로 만든다. 저장 위치 입력·빈 값 취소·기존 파일 보존 규칙은 위와 같고 `codesign`·`ditto`로 ad-hoc 서명(공증 없음)과 압축을 한다. 받은 사람은 압축 해제 뒤 `xattr -dr com.apple.quarantine Netstorm.app`을 실행하거나 시스템 설정의 개인정보 보호 및 보안에서 열기를 허용해야 할 수 있다. 이 스크립트는 아직 macOS에서 실행하지 않았다. [맥 스크립트·Linux 안내](../docs/elecpj-deploy-scripts-2270-20261214.md)
+맥(Apple Silicon) ZIP은 macOS에서 `./elecpj/package-mac-arm64.sh "/경로/Netstorm.zip"`으로 만든다. 저장 위치 입력·빈 값 취소·기존 파일 보존 규칙은 위와 같고 `codesign`·`ditto`로 ad-hoc 서명(공증 없음)과 압축을 한다. 받은 사람은 압축 해제 뒤 `xattr -dr com.apple.quarantine Netstorm.app`을 실행하거나 시스템 설정의 개인정보 보호 및 보안에서 열기를 허용해야 할 수 있다. macOS에서 만들고 압축을 풀어 실행했다([E3096](../docs/elecpj-macos-3096-20270102.md)). 앱 아이콘 `app/icon.icns`는 `node elecpj/tools/make-mac-icon.mjs`로 만든다. 맥에서 `npm test`를 돌릴 때는 `TMPDIR=/private/tmp`를 지정한다(기본 임시 폴더의 이름이 길어 서버 시험이 실패한다). [맥 스크립트·Linux 안내](../docs/elecpj-deploy-scripts-2270-20261214.md)
 
 ## 소스코드 배포본 만들기
 

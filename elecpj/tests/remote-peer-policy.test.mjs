@@ -142,7 +142,7 @@ test('로그인 관문: 끄면 같은 앞 두 바이트와 127.0.0.1만, 켜면 
 });
 
 test('설정: 값이 없으면 받고, options.cfg의 0은 끄며, 실행 인자가 options.cfg보다 앞선다', async (t) => {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'netstorm-remote-policy-')), setupFile = fileURLToPath(new URL('../../webpj/www/data/d/setup.cfg', import.meta.url)), make = devices(t); t.after(() => { assert.equal(path.dirname(root), path.resolve(os.tmpdir())); fs.rmSync(root, { recursive: true, force: true }); });
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ns-rp-')), setupFile = fileURLToPath(new URL('../../webpj/www/data/d/setup.cfg', import.meta.url)), make = devices(t); t.after(() => { assert.equal(path.dirname(root), path.resolve(os.tmpdir())); fs.rmSync(root, { recursive: true, force: true }); });
     // 겹치지 않는 실제 빈 포트를 고른다.
     const free = async (udp) => { const device = make(); assert.equal(await (udp ? device.openDatagram(0) : device.listen(0)), true); const port = portOf(device); device.close(); await device.waitClosed(); return port; };
     // [이름, options.cfg 내용, start의 allowRemote, 기대 기록값] 네 경우다.

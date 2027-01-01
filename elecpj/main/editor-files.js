@@ -10,8 +10,12 @@ const MAX_EDITOR_FILE_BYTES = 16 * 1024 * 1024;
 
 // 원본 이름 비교에 쓰는 ASCII 대문자만 접는다. 한국어·다른 Unicode 문자를 임의 변환하지 않는다.
 function asciiLower(value) { return value.replace(/[A-Z]/gu, (letter) => letter.toLowerCase()); }
-// Windows 경로는 대소문자를 무시하고 다른 OS는 실제 파일 시스템 표기를 보존한다.
-function identity(value) { return process.platform === 'win32' ? asciiLower(value) : value; }
+// 같은 파일을 가리키는 두 경로 표기를 비교할 값으로 바꾼다. Windows와 맥(APFS 기본)은 대소문자를 무시하고 Linux는 실제 파일 시스템 표기를 보존한다.
+// 맥은 한글의 조합형/완성형 표기도 같은 이름으로 보므로 완성형으로 맞춘다. 맥에서 CustomMaps/D와 d를 다른 경로로 보아 편집기가 맵을 거부하던 결함 때문에 추가했다. (2027-01-02 E3096, EL-MAC-01)
+function identity(value) {
+    if (process.platform === 'darwin') return asciiLower(value.normalize('NFC'));
+    return process.platform === 'win32' ? asciiLower(value) : value;
+}
 // 존재하는 가장 가까운 부모의 실제 위치에 아직 없는 자식 요소를 붙인다. 경로 계산만 하며 파일을 만들지 않는다.
 function actualPath(value, io) {
     let current = path.resolve(value); const missing = [];

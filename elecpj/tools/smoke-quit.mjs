@@ -112,7 +112,8 @@ async function selectResolution(page, width, height, mission) {
     if (!mission) {
         await clickLabel(page, 'Options'); await clickLabel(page, await page.evaluate(() => window.netstorm._resources.translate('Resolution')));
         const labels = await page.evaluate(() => window.netstorm._mainMenu.popup.levels.at(-1).list.items.map((item) => item.spec.label));
-        assert.equal(labels.length, 7); await clickLabel(page, await page.evaluate(({width,height}) => window.netstorm._resources.translate(`${width} by ${height}`), {width,height}));
+        assert.ok([7, 19].includes(labels.length), '해상도 항목 수 ' + labels.length); // 기본 7개이고 FSR을 쓸 수 있으면 큰 해상도 12개가 더 있다. (2027-01-02 E3096)
+        await clickLabel(page, await page.evaluate(({width,height}) => window.netstorm._resources.translate(`${width} by ${height}`), {width,height}));
     } else {
         if (!(await page.evaluate(() => window.netstorm._campaignProduction.ui.gameMenu().isOpen()))) await page.locator('[data-netstorm="game-menu-button"]').click();
         const bar = await page.evaluate(() => window.netstorm._campaignProduction.ui.gameMenu().token()), options = await clickRow(page, bar, 2);

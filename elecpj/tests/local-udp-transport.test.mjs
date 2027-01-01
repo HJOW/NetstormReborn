@@ -36,7 +36,9 @@ function destination(owner) { const address=owner.boundAddress();address.set([12
 test('CPP 실제 UDP13관측의 현재12/시계·observer·수신/실패 주소·직접/큰 broadcast·반납 순서가 같다',async(t)=>{
     const fixture=new URL('fixtures/udp-owner-cpp-20261204.tsv',import.meta.url),bytes=fs.readFileSync(fixture),metadata=JSON.parse(fs.readFileSync(new URL(fixture.href+'.json'))),rows=bytes.toString().trimEnd().split('\n').map((line)=>line.split('\t'));
     assert.equal(createHash('sha256').update(bytes).digest('hex'),metadata.sha256);assert.equal(createHash('sha256').update(fs.readFileSync(new URL('../tools/udp-owner-probe.cpp',import.meta.url))).digest('hex'),metadata.inputs['elecpj/tools/udp-owner-probe.cpp']);assert.equal(rows.length,13);
-    for(const expected of rows){ // 모든 CPP 새 owner에 같은 독립 실제 문서/OS 입력을 사용한다.
+    for(const recorded of rows){ // 모든 CPP 새 owner에 같은 독립 실제 문서/OS 입력을 사용한다.
+        // 맥 커널은 한 프레임(1,472바이트)을 넘는 브로드캐스트를 EMSGSIZE로 거부한다. 그래서 4097바이트는 CPP의 너무 큰 송신(65535)과 같은 실패·반납이어야 한다. (2027-01-02 E3096, EL-MAC-02)
+        const refused=process.platform==='darwin'&&recorded[1]==='broadcast-large',expected=refused?rows.find((row)=>row[1]==='broadcast-oversize').map((value,index)=>index===1?recorded[1]:value.replace('sent:0141ffff63000000:65535','sent:0141011063000000:4097')):recorded;
         const mode=expected[1],s=scene(t),owner=s.owner;owner.dispatch.observePacket(TYPE,(bytes,sending)=>{s.events.push('observer:'+sending+';');if(bytes.length>4)bytes[4]=99;});owner.dispatch.register(TYPE,(sender,node,bytes)=>s.events.push('receive:'+sender+':'+node.depth+':'+hex(bytes)+';'));owner.dispatch.register(2,(sender,node,bytes)=>{s.events.push('failure:'+node.depth+':'+node.flags+':'+sourceAddress(node)+':'+hex(bytes)+';');owner.close();});
         if(mode!=='ctor')assert.equal(await owner.open(0),true);let packet=Uint8Array.of(1,TYPE,7,0,9,8,7);
         if(['valid','short','bad','limit','oversize','retired'].includes(mode)){

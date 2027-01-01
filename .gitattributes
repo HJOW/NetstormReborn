@@ -3601,3 +3601,17 @@ elecpj/tests/fixtures/virtual-owner-cpp-20261206.tsv.json text eol=lf
 
 # 22차 nsmap 표본은 세 판본이 바이트로 비교하므로 줄바꿈을 바꾸지 않는다(2026-12-31 CM-NSMAP-1).
 shared/nsmap/** -text
+
+# LAN 재생 입력 가운데 이 자료들의 SHA-256은 Windows 체크아웃(CRLF) 기준이다. 맥·Linux 체크아웃에서도 같은 바이트가 되게 한다(2027-01-02 E3096, EL-MAC-02).
+elecpj/tests/fixtures/cpp-lan-frame-input-e2199/result.json text eol=crlf
+elecpj/tests/fixtures/cpp-lan-frames-e2199/result.json text eol=crlf
+elecpj/tests/fixtures/cpp-lan-replay-e2196/result.json text eol=crlf
+elecpj/tests/fixtures/cpp-lan-socket-input-e2286/result.json text eol=crlf
+elecpj/tests/fixtures/cpp-lan-socket-input-e2286/host.startup.json text eol=crlf
+elecpj/tests/fixtures/cpp-lan-socket-input-e2286/peer.startup.json text eol=crlf
+elecpj/tests/fixtures/cpp-lan-socket-input-e2286/remote.startup.json text eol=crlf
+elecpj/tests/fixtures/cpp-lan-socket-input-e2303/result.json text eol=crlf
+elecpj/tests/fixtures/cpp-lan-socket-input-e2303/host.startup.json text eol=crlf
+elecpj/tests/fixtures/cpp-lan-socket-input-e2303/peer.startup.json text eol=crlf
+elecpj/tests/fixtures/cpp-lan-socket-input-e2303/remote.startup.json text eol=crlf
+elecpj/tests/fixtures/cpp-lan-time-e2198/result.json text eol=crlf
