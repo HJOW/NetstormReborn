@@ -16,6 +16,8 @@
 
 namespace netstorm::client { // 스테이지 자료는 네 판본이 같은 파일을 읽으므로 규칙 값을 코드에 적지 않는다.
 inline constexpr std::string_view kKeepIslandDataPath="\\D\\keepIslandStages.json"; // 스테이지 자료의 게임 데이터 경로다.
+inline constexpr std::string_view kKeepIslandEndlessPath="\\D\\keepIslandEndless.json"; // 무한 모드 자료의 게임 데이터 경로다. (2027-01-01 CP1612)
+inline constexpr std::string_view kKeepIslandEndlessName="KeepIsland7"; // 무한 모드 스테이지의 이름이다. 최고 웨이브는 설정 키 Done+이름에 적는다. (2027-01-01 CP1612)
 inline constexpr std::string_view kKeepIslandList="KeepIsland"; // 캠페인 목록 대본의 이름이다(확장자는 언어).
 inline constexpr std::string_view kKeepIslandBaseFort="FWOS9"; // 기술·덱 같은 섹션만 빌리는 바탕 요새다.
 using KeepIslandCell=std::array<int,2>; // 칸 좌표 {가로, 세로}다.
@@ -46,9 +48,11 @@ struct KeepIslandRules {
     std::vector<std::pair<std::string,int>> prices,workshopLevels; // 이 캠페인만의 가격과 처음부터 올려 두는 워크샾의 화면 레벨이다.
     std::vector<std::string> forbidden; // 만들 수 없는 유닛이다.
 };
+// 끝이 없는 스테이지의 규칙이다: 자료가 끝난 뒤 되풀이할 첫 웨이브(1부터), 그 뒤 웨이브마다 복리로 느는 적 HP(%), 적 하나의 HP 상한(HP를 32비트에 저장하므로 둔다). (2027-01-01 CP1612: CP-KYIS-9)
+struct KeepIslandEndless { int repeatFrom{1};double hpPercent{};int hpLimit{}; };
 // 스테이지 하나다.
 struct KeepIslandStage {
-    std::string id; // 미션 이름(KeepIsland1~6)이다.
+    std::string id; // 미션 이름(KeepIsland1~7)이다. 7이 무한 모드다.
     int hiddenRows{},pattern{},rotation{},column{},row{},seed{}; // 가려진 위쪽 칸 수와 섬 기록의 다섯 값이다.
     KeepIslandCell temple{}; // 레인 신전의 칸이다.
     std::vector<std::pair<std::string,KeepIslandCell>> workshops; // 워크샾의 이름과 칸이다.
@@ -56,6 +60,8 @@ struct KeepIslandStage {
     std::vector<std::vector<KeepIslandCell>> paths; // 갈래마다의 꺾이는 칸이다.
     std::vector<KeepIslandCell> stubs; // 적이 지나지 않는 곁가지 다리 칸이다.
     std::vector<std::vector<KeepIslandGroup>> waves; // 웨이브마다의 묶음이다.
+    std::optional<KeepIslandEndless> endless; // 무한 모드의 규칙이다. 끝이 있는 스테이지는 빈 값이다. (2027-01-01 CP1612: CP-KYIS-9)
+    const std::vector<KeepIslandGroup>& Groups(int wave) const; // 0부터 센 이 웨이브에 나오는 묶음이다. 무한 모드는 자료가 끝나면 정해진 웨이브부터 마지막까지를 되풀이한다. (2027-01-01 CP1612)
 };
 // 자료 전체다. 읽은 뒤에는 바꾸지 않는다.
 struct KeepIslandData {
@@ -64,9 +70,9 @@ struct KeepIslandData {
 };
 // 한 판의 시작 계획이다. stage는 data 안을 가리키므로 함께 보관한다.
 struct KeepIslandPlan { std::shared_ptr<const KeepIslandData> data;const KeepIslandStage* stage{};int difficulty{2}; }; // difficulty는 0(아주 쉬움)~4(아주 어려움)이며 적 HP에 쓴다. 다시 시작하면 그때의 난이도로 바꾼다.
-// 스테이지 자료(UTF-8 JSON)를 읽는다. 형식 번호가 다르거나 필요한 값이 없으면 std::runtime_error다.
-std::shared_ptr<const KeepIslandData> ParseKeepIslandStages(std::span<const std::uint8_t> bytes);
-bool IsKeepIslandMissionName(std::string_view name); // 이 캠페인의 스테이지(KeepIsland1~6)인지 대소문자를 무시하고 본다.
+// 스테이지 자료(UTF-8 JSON)를 읽는다. endless는 무한 모드 자료이며 비어 있으면 여섯 스테이지만 읽는다. 형식 번호가 다르거나 필요한 값이 없으면 std::runtime_error다.
+std::shared_ptr<const KeepIslandData> ParseKeepIslandStages(std::span<const std::uint8_t> bytes,std::span<const std::uint8_t> endless={});
+bool IsKeepIslandMissionName(std::string_view name); // 이 캠페인의 스테이지(KeepIsland1~7)인지 대소문자를 무시하고 본다.
 int KeepIslandDifficultyIndex(std::uint32_t value); // 저장된 난이도 값을 rules.difficultyHp와 rules.difficultyMoney의 자리로 바꾼다.
 // 시작 기술 목록(`;` 구분)이다: 원본 "all"과 같은 종류(group이 정해진 타입)에서 금지 유닛만 뺀다. "all"을 쓰면 만들 수 없는 유닛이 워크샾의 지식 목록에 남는다.
 std::string KeepIslandTechnology(std::span<const o::RiftTypeRecord> types,const KeepIslandRules& rules);

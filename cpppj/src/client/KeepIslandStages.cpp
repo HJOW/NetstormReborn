@@ -66,18 +66,27 @@ KeepIslandStage Stage(const Json& value,const KeepIslandData& data) {
 // 구분자와 대소문자를 통일한 경로다.
 std::string PathKey(std::string_view path) { auto key=o::AsciiLower(path);std::replace(key.begin(),key.end(),'\\','/');return key; }
 }
+const std::vector<KeepIslandGroup>& KeepIslandStage::Groups(int wave) const {
+    const int count=static_cast<int>(waves.size());if (wave<count || !endless) return waves.at(static_cast<std::size_t>(wave));
+    const int from=endless->repeatFrom-1;return waves.at(static_cast<std::size_t>(from+(wave-count)%(count-from)));
+}
 const KeepIslandStage* KeepIslandData::Find(std::string_view name) const { const auto wanted=o::AsciiLower(name);const auto found=std::find_if(stages.begin(),stages.end(),[&](const auto& stage) { return o::AsciiLower(stage.id)==wanted; });return found==stages.end() ? nullptr : &*found; }
 // 형식 번호 1만 받는다.
-std::shared_ptr<const KeepIslandData> ParseKeepIslandStages(std::span<const std::uint8_t> bytes) {
+std::shared_ptr<const KeepIslandData> ParseKeepIslandStages(std::span<const std::uint8_t> bytes,std::span<const std::uint8_t> endless) {
     const auto root=Json::Parse({reinterpret_cast<const char*>(bytes.data()),bytes.size()});if (!root || (*root)["format"].AsInt()!=1) throw std::runtime_error("Twisted Tide 스테이지 자료 형식 오류");
     auto data=std::make_shared<KeepIslandData>();data->rules=Rules(Member(*root,"rules"));
     for (const auto& [name,item]:Member(*root,"units").Members()) data->units.emplace(name,KeepIslandUnit{Member(item,"kind").AsString()=="air",Real(item,"hp"),Real(item,"speed"),Real(item,"damage"),Real(item,"value")}); // 적 종류다.
     for (const auto& item:Member(*root,"tiers").Items()) data->tiers.push_back({Real(item,"hp"),Real(item,"speed"),Real(item,"damage"),Real(item,"value"),Look(Member(item,"look"))}); // 단계다.
     for (const auto& item:Member(*root,"stages").Items()) data->stages.push_back(Stage(item,*data)); // 스테이지다.
-    if (data->stages.empty()) throw std::runtime_error("Twisted Tide 스테이지가 없습니다");return data;
+    if (data->stages.empty()) throw std::runtime_error("Twisted Tide 스테이지가 없습니다");if (endless.empty()) return data;
+    // 무한 모드의 자료는 스테이지 하나이며 되풀이 규칙이 웨이브 수 안에 있어야 한다. (2027-01-01 CP1612: CP-KYIS-9)
+    const auto extra=Json::Parse({reinterpret_cast<const char*>(endless.data()),endless.size()});if (!extra || (*extra)["format"].AsInt()!=1) throw std::runtime_error("Twisted Tide 무한 모드 자료 형식 오류");
+    const auto& item=Member(*extra,"stage");const auto& rule=Member(item,"endless");auto stage=Stage(item,*data);stage.endless=KeepIslandEndless{Integer(rule,"repeatFrom"),Real(rule,"hpPercent"),Integer(rule,"hpLimit")};
+    if (stage.endless->repeatFrom<1 || stage.endless->repeatFrom>static_cast<int>(stage.waves.size()) || !(stage.endless->hpPercent>0) || stage.endless->hpLimit<=0) throw std::runtime_error("Twisted Tide 무한 모드 규칙 오류");
+    data->stages.push_back(std::move(stage));return data;
 }
-// 이름이 keepisland1~6 꼴의 Twisted Tide 미션 이름인지 돌려준다.
-bool IsKeepIslandMissionName(std::string_view name) { const auto text=o::AsciiLower(name);return text.size()==11 && text.starts_with("keepisland") && text.back()>='1' && text.back()<='6'; }
+// 이름이 keepisland1~7 꼴의 Twisted Tide 미션 이름인지 돌려준다.
+bool IsKeepIslandMissionName(std::string_view name) { const auto text=o::AsciiLower(name);return text.size()==11 && text.starts_with("keepisland") && text.back()>='1' && text.back()<='7'; }
 // 0은 아주 쉬움, 4는 아주 어려움이다.
 int KeepIslandDifficultyIndex(std::uint32_t value) {
     switch (o::AiDifficultyFromValue(value)) { case o::AiDifficulty::VeryEasy:return 0;case o::AiDifficulty::Easy:return 1;case o::AiDifficulty::Hard:return 3;case o::AiDifficulty::VeryHard:return 4;default:return 2; }

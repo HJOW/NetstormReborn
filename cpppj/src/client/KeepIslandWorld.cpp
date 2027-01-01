@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <limits>
 #include <stdexcept>
 
 // 게임 클라이언트(화면·입력·세션·메뉴)의 네임스페이스다. 이 파일에는 KeepIslandSlot, KeepIslandWorld 형식의 함수 본문이 있다.
@@ -16,6 +17,11 @@ constexpr std::uint8_t kHardFrame=0x40; // 프레임 코드의 강화 표시다.
 constexpr std::uint8_t kCruiseHeight=44,kGone=3; // 벌룬의 순항 고도와 사라진 상태 비트다.
 constexpr double kBurnSeconds=0.6,kFlyerFrameSeconds=0.08; // 신전에 닿은 적이 타다 사라지는 시간과 직접 나는 비행체의 프레임 간격이다.
 constexpr std::uint32_t kMovePopFlags=0x40; // 이동 중 다시 놓을 때의 표시다.
+constexpr std::uint32_t kDude=70; // 건물에서 나와 돌아다니는 사람의 TYPE 번호다. 배경 인물이라 패배 연출에서 부수지 않는다. (2027-01-01 CP1612: CP-KYIS-8)
+constexpr std::uint32_t kExplosion=160; // 폭발과 충돌 그림인 객체의 TYPE 번호다. 한 프레임에 한 장씩만 넘어가므로 화면이 느리면 늦게 사라진다. (2027-01-01 CP1612: CP-KYIS-8)
+// 패배 연출의 초다: 신전이 무너진 뒤 첫 유닛까지, 유닛 사이의 최대 간격, 모두 부수는 데 쓰는 최대 시간(많으면 간격을 줄인다), 마지막 폭발이 사라질 때까지, 끝나지 않아도 결과를 알리는 한도다. (2027-01-01 CP1612: CP-KYIS-8)
+constexpr double kCollapseDelay=0.6,kCollapseGap=0.15,kCollapseSpan=3,kCollapseSettle=1.2,kCollapseLimit=8;
+constexpr std::int32_t kFatalDamage=0x7fffffff; // 어떤 유닛의 HP보다도 큰 피해다.
 constexpr int kAirSpawnRows=8; // 가려진 구역의 몇 칸 위에서 공중 적이 나오는지다.
 double Round(double value) { return std::floor(value+0.5); } // 다른 판본과 같이 0.5를 올린다.
 bool Balloon(std::string_view unit) { return unit=="sunBalloon" || unit=="windBalloon" || unit=="rainBalloon"; } // 원본의 벌룬 이동을 쓰는 적인지다.
@@ -55,7 +61,7 @@ std::set<KeepIslandCell> KeepIslandCells(const std::vector<std::vector<KeepIslan
     return cells;
 }
 KeepIslandWorld::KeepIslandWorld(KeepIslandPlan plan,KeepIslandWorldHooks hooks):plan_(std::move(plan)),hooks_(std::move(hooks)),waves_(*plan_.stage,plan_.data->rules,[this](const auto& spawn) { Spawn(spawn); }) {
-    if (!hooks_.pool || !hooks_.now || !hooks_.type || !hooks_.record || !hooks_.frames || !hooks_.create || !hooks_.owner || !hooks_.level || !hooks_.pop || !hooks_.unpop || !hooks_.destroy || !hooks_.hitPoints || !hooks_.ground || !hooks_.rebuildGraph || !hooks_.support || !hooks_.delayFrozen || !hooks_.walk || !hooks_.burn || !hooks_.explode || !hooks_.damage || !hooks_.reward || !hooks_.outcome) throw std::invalid_argument("Twisted Tide 월드의 장치 누락");
+    if (!hooks_.pool || !hooks_.now || !hooks_.type || !hooks_.record || !hooks_.frames || !hooks_.create || !hooks_.owner || !hooks_.level || !hooks_.pop || !hooks_.unpop || !hooks_.destroy || !hooks_.hitPoints || !hooks_.ground || !hooks_.rebuildGraph || !hooks_.support || !hooks_.delayFrozen || !hooks_.walk || !hooks_.burn || !hooks_.explode || !hooks_.damage || !hooks_.reward || !hooks_.wreck || !hooks_.money || !hooks_.outcome) throw std::invalid_argument("Twisted Tide 월드의 장치 누락");
 }
 std::vector<o::Sid> KeepIslandWorld::Enemies() const { std::vector<o::Sid> result;for (const auto& [number,enemy]:enemies_) result.push_back({number});return result; }
 const KeepIslandLook* KeepIslandWorld::Look(o::Sid sid) const { const auto found=enemies_.find(sid.value);return found!=enemies_.end() ? found->second.look : IsBridge(sid) ? &plan_.data->rules.bridgeLook : nullptr; }
@@ -63,7 +69,7 @@ bool KeepIslandWorld::Protects(o::Sid sid) const {
     if (IsBridge(sid)) return true;const auto found=enemies_.find(sid.value);
     return found!=enemies_.end() && (found->second.burnUntil>=0 || KeepIslandSlot::Real(hooks_.pool->Slot(sid),KeepIslandSlot::kY)<static_cast<float>(HiddenRows()));
 }
-bool KeepIslandWorld::HidesPlacement(std::uint32_t type,float y) const { return built_ && y-static_cast<float>(hooks_.record(type).footY)+1<static_cast<float>(HiddenRows()); }
+bool KeepIslandWorld::HidesPlacement(std::uint32_t type,float y) const { return built_ && (Collapsing() || y-static_cast<float>(hooks_.record(type).footY)+1<static_cast<float>(HiddenRows())); }
 o::Sid KeepIslandWorld::Place(std::uint32_t type,int x,int y,std::uint32_t owner,std::optional<std::uint32_t> frame,int level) {
     const auto sid=hooks_.create(type);if (!sid.value) throw std::runtime_error("Twisted Tide 시작 배치의 객체 생성 실패");
     if (frame) KeepIslandSlot::Put(hooks_.pool->AllocatedBytes(sid),KeepIslandSlot::kFrame,*frame);
@@ -91,9 +97,42 @@ void KeepIslandWorld::Build() {
 void KeepIslandWorld::Frame(double now) {
     if (closed_ || !built_) return;creating_=0;const double seconds=std::max(0.0,now-last_);last_=now;
     for (const auto sid:Enemies()) if (const auto found=enemies_.find(sid.value);found!=enemies_.end()) Step(sid,found->second,now,seconds); // 진행 중 목록이 바뀌므로 번호의 사본을 돈다.
-    waves_.Advance(seconds);
+    waves_.Advance(seconds);if (waves_.Finished()) waves_.SettleMoney(hooks_.money());
+    if (plan_.stage->endless && waves_.Phase()==KeepIslandPhase::Wave && waves_.Wave()+1!=recorded_) { recorded_=waves_.Wave()+1;if (hooks_.waveStarted) hooks_.waveStarted(recorded_); }
+    if (waves_.Phase()==KeepIslandPhase::Lost) RunCollapse(now); // 패배하면 유닛이 모두 부서진 뒤에 알린다(사용자 요청).
     // 승패 안내는 다른 대화창이 열려 있으면 거부되므로 열릴 때까지 매 프레임 다시 요청한다. 이겼을 때는 안내가 떠 있어도 게임이 계속 흐른다.
-    if (waves_.Finished() && !reported_) { const bool won=waves_.Phase()==KeepIslandPhase::Won;reported_=hooks_.outcome(won ? "Succeeded" : "Failed",!won); }
+    if (waves_.Finished() && !reported_ && (!collapse_ || collapse_->done)) { const bool won=waves_.Phase()==KeepIslandPhase::Won;reported_=hooks_.outcome(won ? "Succeeded" : "Failed",!won); }
+}
+void KeepIslandWorld::RunCollapse(double now) {
+    if (!collapse_ || collapse_->done) return;auto& work=*collapse_;if (now>=work.begin+kCollapseLimit) { work.done=true;return; }if (now<work.next) return;
+    if (work.queue.empty()) {
+        work.queue=Units();if (work.queue.empty()) { work.next=now+kCollapseGap;work.done=now>=work.last+kCollapseSettle && !Exploding();return; }
+        work.gap=std::min(kCollapseGap,kCollapseSpan/static_cast<double>(work.queue.size()));
+    }
+    // 지난 시간만큼 부순다. 이미 다른 폭발에 휩쓸려 사라진 유닛은 건너뛴다.
+    while (!work.queue.empty() && work.next<=now) {
+        const auto sid=work.queue.front();work.queue.pop_front();if (!Standing(sid)) continue;
+        hooks_.damage(sid,kFatalDamage);if (Standing(sid)) hooks_.wreck(sid); // 피해를 받지 않는 상태면 폭발과 함께 지운다.
+        work.last=now;work.next+=work.gap;
+    }
+    if (work.queue.empty()) work.next=now+kCollapseGap; // 남은 유닛이 있는지 잠시 뒤에 다시 본다.
+}
+bool KeepIslandWorld::Exploding() const {
+    for (std::uint32_t number=2;number<hooks_.pool->Capacity();++number) if (const auto raw=hooks_.pool->Slot({static_cast<std::uint16_t>(number)});raw[KeepIslandSlot::kType]==kExplosion && !(raw[KeepIslandSlot::kState]&kGone)) return true; // 모든 슬롯에서 찾는다.
+    return false;
+}
+bool KeepIslandWorld::Standing(o::Sid sid) const {
+    const auto raw=hooks_.pool->Slot(sid);const std::uint32_t type=raw[KeepIslandSlot::kType];
+    return !(raw[KeepIslandSlot::kState]&kGone) && raw[KeepIslandSlot::kOwner]==kPlayer && type!=kDude && type!=kBridge && sid!=temple_ && hooks_.record(type).maxHitPoints>0;
+}
+std::deque<o::Sid> KeepIslandWorld::Units() const {
+    std::vector<std::pair<double,std::uint16_t>> list;
+    // 월드의 모든 슬롯에서 플레이어 유닛만 모은다.
+    for (std::uint32_t number=2;number<hooks_.pool->Capacity();++number) {
+        const o::Sid sid{static_cast<std::uint16_t>(number)};if (!Standing(sid)) continue;const auto raw=hooks_.pool->Slot(sid);
+        const double x=double(KeepIslandSlot::Real(raw,KeepIslandSlot::kX))-plan_.stage->temple[0],y=double(KeepIslandSlot::Real(raw,KeepIslandSlot::kY))-plan_.stage->temple[1];list.emplace_back(std::sqrt(x*x+y*y),sid.value);
+    }
+    std::sort(list.begin(),list.end());std::deque<o::Sid> result;for (const auto& item:list) result.push_back({item.second});return result; // 거리, 번호 순서다.
 }
 void KeepIslandWorld::Spawn(const KeepIslandSpawn& spawn) {
     const auto& data=*plan_.data;const auto& stage=*plan_.stage;const auto& base=data.units.at(spawn.unit);const auto& tier=data.tiers[static_cast<std::size_t>(spawn.tier)];const auto type=hooks_.type(spawn.unit);const auto& record=hooks_.record(type);
@@ -104,8 +143,8 @@ void KeepIslandWorld::Spawn(const KeepIslandSpawn& spawn) {
     enemy.end=base.air ? o::RawPathPoint{static_cast<float>(stage.temple[0])-3.5F+footX,static_cast<float>(stage.temple[1])-3.5F+footY} : route.points.back();
     const auto sid=hooks_.create(type);if (!sid.value) { waves_.EnemyArrived();return; } // 객체 번호가 바닥나면 이 적만 건너뛴다. 남은 수를 되돌려 웨이브가 끝나지 않는 일을 막는다.
     enemies_.insert_or_assign(sid.value,enemy);hooks_.owner(sid,kEnemy);if (balloon) hooks_.pool->AllocatedBytes(sid)[KeepIslandSlot::kHeight]=kCruiseHeight;
-    hooks_.pop(sid,enemy.start.x,enemy.start.y,0);const double hitPoints=base.hp*tier.hp*data.rules.difficultyHp[static_cast<std::size_t>(plan_.difficulty)]*KeepIslandWaveHp(waves_.Wave(),data.rules);
-    hooks_.hitPoints(sid,std::max(1,static_cast<std::int32_t>(Round(hitPoints))));if (!enemy.walks) return;
+    hooks_.pop(sid,enemy.start.x,enemy.start.y,0);const double hitPoints=base.hp*tier.hp*data.rules.difficultyHp[static_cast<std::size_t>(plan_.difficulty)]*KeepIslandStageWaveHp(stage,waves_.Wave(),data.rules),limit=stage.endless ? stage.endless->hpLimit : std::numeric_limits<std::int32_t>::max();
+    hooks_.hitPoints(sid,static_cast<std::int32_t>(std::clamp(Round(hitPoints),1.0,limit)));/* 무한 모드에서는 32비트를 넘지 않게 상한을 둔다. */if (!enemy.walks) return;
     const std::array<o::RawPathPoint,2> straight{enemy.start,enemy.end};hooks_.walk(sid,base.air ? std::span<const o::RawPathPoint>(straight) : std::span<const o::RawPathPoint>(route.points),route.directions,static_cast<float>(enemy.speed),[this,sid] { Arrive(sid); });
 }
 void KeepIslandWorld::Step(o::Sid sid,Enemy& enemy,double now,double seconds) {
@@ -123,11 +162,14 @@ void KeepIslandWorld::Arrive(o::Sid sid) {
 }
 bool KeepIslandWorld::Destroying(o::Sid sid) {
     if (closed_) return false;if (IsBridge(sid)) return true;
-    if (enemies_.contains(sid.value)) Gone(sid);else if (sid==temple_ && sid.value) waves_.TempleLost();
+    if (enemies_.contains(sid.value)) Gone(sid);else if (sid==temple_ && sid.value) {
+        const bool over=waves_.Finished();waves_.TempleLost();waves_.SettleMoney(hooks_.money()); // 무너지는 순간의 금액이다.
+        if (!over) collapse_=Collapse{last_,last_+kCollapseDelay,last_,kCollapseGap,{},false}; // 여기서부터 패배 연출이다.
+    }
     return false;
 }
 void KeepIslandWorld::Gone(o::Sid sid) {
     creating_=sid.value;const auto enemy=enemies_.at(sid.value);enemies_.erase(sid.value);if (enemy.burnUntil>=0) { waves_.EnemyArrived();return; } // 이어지는 삭제 보상 판정에서도 적으로 남긴다.
-    waves_.EnemyKilled();if (const auto reward=static_cast<std::int32_t>(std::floor(enemy.value*plan_.data->rules.killRewardPercent/100.0))) hooks_.reward(static_cast<float>(reward));
+    waves_.EnemyKilled();if (waves_.Phase()==KeepIslandPhase::Lost) return; /* 진 뒤의 처치는 수입이 없다. */ if (const auto reward=static_cast<std::int32_t>(std::floor(enemy.value*plan_.data->rules.killRewardPercent/100.0))) hooks_.reward(static_cast<float>(reward));
 }
 }

@@ -31,10 +31,10 @@ def run(stage, args):
         # 승패가 날 때까지 카운트다운을 건너뛰고 적을 없앤다(지는 쪽은 그대로 둔다).
         for turn in range(6000):
             game.act(('script-command', 'Tell,Patch1101.KeepIslandNextWave'), ('script-command', 'test-keep-island,' + ('look' if lose else 'kill')), wait=5)
-            state = status(out); free.append(int(state[-1].split('=')[1]) if state[-1].startswith('sid=') else 0)
+            state = status(out); free.append(next((int(item[4:]) for item in state if item.startswith('sid=')), 0))
             if state[0] in ('Won', 'Lost', '없음'): break
             if turn in (30, 90, 200): game.shot(f'turn{turn:04}')
-        game.wait(20); game.shot('result')
+        game.wait(70); game.shot('result')  # 패배는 남은 유닛이 부서진 뒤에 안내가 뜬다. 2027-01-01 CP1612
     text = (out / 'stderr.txt').read_text(encoding='utf-8', errors='replace')
     good = state[0] == ('Lost' if lose else 'Won') and game.exit == 0 and (lose or f'kills={KILLS[stage]}' in state)
     return good, state, round(time.time() - begin), f'남은 SID 시작 {free[0]} 최소 {min(free)} 끝 {free[-1]}', [line for line in text.split('\n') if 'error' in line.lower() or '오류' in line][:3]

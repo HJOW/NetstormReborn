@@ -70,6 +70,7 @@ def open_list(game, words, campaign):
 def run(args):
     """확인을 모두 하고 실패 목록을 돌려준다."""
     words, out, failures = texts(args.lang), Path(args.out), []
+    if out.exists(): raise SystemExit(f'새 결과 폴더가 필요합니다(앞 실행의 기록이 남아 있습니다): {out}')
     campaign = {'korean': '캠페인', 'english': 'Campaign'}[args.lang]
 
     def check(name, passed):
@@ -106,7 +107,7 @@ def run(args):
         for key, value in (('textMoney', money), ('textReached', args.waves + 1), ('textBest', args.waves + 1)):
             check(f'안내에 {key}', words[key].replace('%1', str(value)) in window['text'])
         # 다시 시작한 뒤, 이번에는 연출이 끝나기 전에 1스테이지로 옮겨 간다. 앞 판의 연출과 안내가 따라오면 안 된다.
-        press(game, window['buttons'][0]['label'], 20); press(game, dialog(game)['buttons'][0]['label'], 80); press(game, dialog(game)['buttons'][0]['label'], 10); state = command(game, 'look'); check('다시 시작하면 첫 웨이브다', state['wave'] == '1/0' and state['phase'] == 'Countdown' and state['money'] == '')
+        press(game, window['buttons'][0]['label'], 20); press(game, dialog(game)['buttons'][-1]['label'], 80); press(game, dialog(game)['buttons'][0]['label'], 10); state = command(game, 'look'); check('다시 시작하면 첫 웨이브다', state['wave'] == '1/0' and state['phase'] == 'Countdown' and state['money'] == '')
         command(game, 'defeat', 4); game.act(('script-command', 'MissionBegin,KeepIsland1'), wait=80); window = dialog(game)
         if window: press(game, window['buttons'][0]['label'], 20)
         begin = seconds_now(game)

@@ -23,6 +23,11 @@ std::vector<KeepIslandSpawn> KeepIslandSpawnList(std::span<const KeepIslandGroup
 }
 // 웨이브 번호에 percent 증가율을 적용한 적 HP 배율을 돌려준다.
 double KeepIslandWaveHp(int wave,const KeepIslandRules& rules) { return (100+wave*rules.hpPerWave+std::max(0,wave+1-rules.lateAfter)*(rules.latePercent-rules.hpPerWave))/100; }
+// 무한 모드에서 자료를 넘어선 웨이브 수만큼 복리로 곱한다. 상한은 부르는 쪽이 정한다.
+double KeepIslandStageWaveHp(const KeepIslandStage& stage,int wave,const KeepIslandRules& rules) {
+    const int last=static_cast<int>(stage.waves.size())-1;if (!stage.endless || wave<=last) return KeepIslandWaveHp(wave,rules);
+    double scale=KeepIslandWaveHp(last,rules);for (int step=last;step<wave && std::isfinite(scale);++step) scale*=(100+stage.endless->hpPercent)/100;return scale; // 웨이브마다 한 번씩 곱한다.
+}
 // 초를 올림해 분:초 문자열로 만든다.
 std::string KeepIslandClock(double seconds) { const auto whole=static_cast<long long>(std::max(0.0,std::ceil(seconds)));char text[32];std::snprintf(text,sizeof(text),"%lld:%02lld",whole/60,whole%60);return text; }
 KeepIslandWaves::KeepIslandWaves(const KeepIslandStage& stage,const KeepIslandRules& rules,std::function<void(const KeepIslandSpawn&)> spawn):stage_(stage),rules_(rules),spawn_(std::move(spawn)),countdown_(rules.firstCountdown) { if (!spawn_) throw std::invalid_argument("웨이브 진행의 출현 장치 누락"); }
@@ -38,9 +43,10 @@ void KeepIslandWaves::Advance(double seconds) {
 void KeepIslandWaves::EnemyKilled() { if (alive_>0) --alive_;if (!Finished()) ++kills_; }
 void KeepIslandWaves::EnemyArrived() { if (alive_>0) --alive_; }
 void KeepIslandWaves::TempleLost() { if (!Finished()) { phase_=KeepIslandPhase::Lost;queue_.clear(); } }
-void KeepIslandWaves::Begin() { phase_=KeepIslandPhase::Wave;waveTime_=0;const auto list=KeepIslandSpawnList(stage_.waves[static_cast<std::size_t>(wave_)],rules_.spawn);queue_.assign(list.begin(),list.end()); }
+void KeepIslandWaves::SettleMoney(double money) { if (Finished() && !money_) money_=static_cast<std::int64_t>(std::max(0.0,std::floor(money))); }
+void KeepIslandWaves::Begin() { phase_=KeepIslandPhase::Wave;waveTime_=0;const auto list=KeepIslandSpawnList(stage_.Groups(wave_),rules_.spawn);queue_.assign(list.begin(),list.end()); }
 void KeepIslandWaves::Settle() {
-    if (phase_!=KeepIslandPhase::Wave || Remaining()) return;if (wave_+1>=WaveCount()) { phase_=KeepIslandPhase::Won;return; }
+    if (phase_!=KeepIslandPhase::Wave || Remaining()) return;if (WaveCount() && wave_+1>=WaveCount()) { phase_=KeepIslandPhase::Won;return; }
     ++wave_;phase_=KeepIslandPhase::Countdown;countdown_=rules_.nextCountdown;
 }
 }

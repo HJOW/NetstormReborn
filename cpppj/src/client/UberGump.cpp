@@ -980,7 +980,7 @@ bool UberGump::TryTell(std::string target,bool briefing,bool* windowCreated,std:
     const auto result=ShowTellInConfig(client_.HtmlWindowGlobals()->tell,FontBytes(target),suppress,client_.Configuration(),
         [this](auto section)->std::optional<std::string> { return mission_ ? mission_->Section(section) : std::nullopt; },
         [this,&target,&modBody](auto body,auto mode,auto width,auto height) { // 원문의 UTF-8 본문을 실제 좁은 HTML 공장에 한 번만 전달한다.
-            auto text=modBody ? *modBody : SkirmishOrProductBody(target,body);if (const auto* island=world_ ? world_->Session().KeepIsland() : nullptr) text=FillKeepIslandResult(std::move(text),island->Waves()); // 21차 캠페인의 승리 창에 이번 판의 플레이 시간과 파괴한 적 수를 넣는다.
+            auto text=KeepIslandBody(target,modBody ? *modBody : SkirmishOrProductBody(target,body)); // 21차 캠페인의 목록과 승패 창을 완성한다.
             return rawButtons_->Menus()->ShowHtmlWindow(LoadingHtmlContext(CurrentMapView()),FontBytes(text),mode,width,height); // 원문 Fit의 현재 지도 영역과 같은 HTML/메뉴/입력 장치를 사용한다.
         });
     if (!result.found) return false;rebuild_=true;
@@ -1052,7 +1052,7 @@ bool UberGump::StartSkirmish(const SkirmishSettings& settings) {
 bool UberGump::PrepareKeepIsland(std::string_view name) {
     auto& config=client_.Configuration();
     try {
-        if (!keepIslandData_) { const auto bytes=config.Reader()(kKeepIslandDataPath);if (!bytes) throw std::runtime_error("스테이지 자료를 읽을 수 없습니다");keepIslandData_=ParseKeepIslandStages(*bytes); }
+        if (!keepIslandData_) { const auto bytes=config.Reader()(kKeepIslandDataPath);if (!bytes) throw std::runtime_error("스테이지 자료를 읽을 수 없습니다");const auto endless=config.Reader()(kKeepIslandEndlessPath);keepIslandData_=ParseKeepIslandStages(*bytes,endless ? std::span<const std::uint8_t>(*endless) : std::span<const std::uint8_t>{}); }
         const auto* stage=keepIslandData_->Find(name);if (!stage) throw std::runtime_error("자료에 없는 스테이지입니다");
         const auto base=config.Reader()(config.PathSpec("fortSpec",std::string(kKeepIslandBaseFort)));auto fort=base ? MakeKeepIslandWorldFort(*base,*stage) : std::vector<std::uint8_t>{};if (fort.empty()) throw std::runtime_error("바탕 요새를 읽을 수 없습니다");
         auto header=[this,data=keepIslandData_,technology=KeepIslandTechnology(client_.SurfaceStorage()->types,keepIslandData_->rules)] { return BuildKeepIslandHeader(data->rules,technology,KeepIslandDifficulty()); }; // 대본을 읽을 때마다 지금 난이도의 시작 자금을 넣는다.
@@ -1062,7 +1062,13 @@ bool UberGump::PrepareKeepIsland(std::string_view name) {
 }
 // 지금 설정된 난이도의 자리(0 아주 쉬움 ~ 4 아주 어려움)다. 숨겨진 난이도는 고를 수 있을 때만 쓴다. (2026-12-30 CP1601: 21차 조정)
 int UberGump::KeepIslandDifficulty() { auto& config=client_.Configuration();return KeepIslandDifficultyIndex(AvailableDifficultyValue(static_cast<std::uint32_t>(config.GetInt(std::string(o::kDifficultyConfigKey))),ReadDifficultyUnlocks(config))); }
-void UberGump::TestKeepIsland(std::string_view words) { if (!world_ || !world_->Session().KeepIsland()) throw std::logic_error("test-keep-island: 21차 캠페인이 아님");std::cerr<<world_->Session().TestKeepIsland(words)<<std::endl; }
+void UberGump::TestKeepIsland(std::string_view words) { if (!world_ || !world_->Session().KeepIsland()) throw std::logic_error("test-keep-island: 21차 캠페인이 아님");std::cerr<<world_->Session().TestKeepIsland(words)<<"\tbest="<<KeepIslandBest()<<std::endl; }
+int UberGump::KeepIslandBest() { return static_cast<int>(client_.Configuration().GetInt("Done"+std::string(kKeepIslandEndlessName))); } // 완료 표시와 같은 자리에 숫자로 적는다.
+std::string UberGump::KeepIslandBody(std::string_view target,std::string body) {
+    if (o::AsciiLower(target)=="keepisland.overview") return AddKeepIslandEndless(std::move(body),KeepIslandPhrases(),client_.Configuration().GetInt("DoneKeepIsland1")!=0,KeepIslandBest()); // 1스테이지를 깨야 고를 수 있다.
+    const auto* island=world_ ? world_->Session().KeepIsland() : nullptr;if (!island) return body;
+    return FillKeepIslandResult(std::move(body),island->Waves(),target,KeepIslandPhrases(),island->Plan().stage->endless ? KeepIslandBest() : 0);
+}
 const KeepIslandTexts& UberGump::KeepIslandPhrases() {
     auto& config=client_.Configuration();const auto path=config.PathSpec("missionSpec",std::string(kKeepIslandList));
     if (!keepIslandTexts_ || keepIslandTextPath_!=path) { const auto bytes=config.Reader()(path);keepIslandTexts_=std::make_shared<KeepIslandTexts>(ReadKeepIslandTexts(config.Registry(),bytes ? std::span<const std::uint8_t>(*bytes) : std::span<const std::uint8_t>{}));keepIslandTextPath_=path; } // 파일이 없으면 빈 문구다.
@@ -1263,6 +1269,7 @@ void UberGump::LoadMissionWorldBody(std::optional<std::string> requestedFort) {
     auto services=MakeCampaignClientServices(client_,*rawButtons_,{
         [this] { RefreshWindowTitle(); },[this](std::string_view key) { Tell(std::string(key)); },
         [this](std::int32_t kind,std::int32_t player,std::int32_t parameter) { RemoveNativePacketMessage(kind,player,parameter); },[this](auto packet) { ReceiveChatMessage(packet); }}); // 현재 클라이언트의 설정·음향·입력·UI다.
+    services.ai.keepIslandWave=[this](int wave) { if (wave>KeepIslandBest()) client_.Configuration().SetInt("Done"+std::string(kKeepIslandEndlessName),wave); }; // 21차 캠페인의 무한 모드: 시작한 웨이브가 최고 기록이면 저장한다. 웨이브가 시작될 때마다 적으므로 도중에 나가도 남는다. (2027-01-01 CP1612)
     services.ai.keepIsland=[this]()->const KeepIslandPlan* { if (keepIslandPlan_) keepIslandPlan_->difficulty=KeepIslandDifficulty();return keepIslandPlan_.get(); }; // 21차 캠페인: 세션이 미션 시작 때 읽는 스테이지 계획이다(다른 미션은 null). 다시 시작할 때도 지금 난이도를 쓴다.
     services.ai.skirmishWorld=[this]()->const SkirmishWorldPlan* { return skirmishWorld_.get(); }; // 12차: 세션이 미션 시작 때 읽는 스커미시 월드 계획이다(일반 미션은 null).
     // 테스트 전용 자동 플레이(명령줄 --test-*)는 캠페인/일반 미션과 스커미시에 적용한다. 편집 Test Battle(mode64)에는 적용하지 않는다.
@@ -2732,7 +2739,7 @@ platform::Json UberGump::McpView(const platform::Json& arguments) const {
         .Set("pointer",Json::MakeObject().Set("x",pointer.x).Set("y",pointer.y).Set("cellX",static_cast<double>(cell[0])).Set("cellY",static_cast<double>(cell[1]))).Set("selected",static_cast<std::uint32_t>(world_->Selected()));
     if (const auto* island=session.KeepIsland()) { // 21차 캠페인에서만 웨이브 진행을 더한다. countdown은 남은 초이고 웨이브 중에는 0이다. (2026-12-30 CP1595)
         const auto& waves=island->Waves();static constexpr std::array<const char*,4> stages{"countdown","wave","won","lost"};
-        view.Set("waves",Json::MakeObject().Set("phase",stages.at(static_cast<std::size_t>(waves.Phase()))).Set("wave",std::min(waves.Wave()+1,waves.WaveCount())).Set("total",waves.WaveCount()).Set("countdown",static_cast<int>(std::ceil(waves.Countdown()))).Set("remaining",waves.Remaining()).Set("kills",waves.Kills()));
+        view.Set("waves",Json::MakeObject().Set("phase",stages.at(static_cast<std::size_t>(waves.Phase()))).Set("wave",waves.WaveCount() ? std::min(waves.Wave()+1,waves.WaveCount()) : waves.Wave()+1).Set("total",waves.WaveCount()).Set("countdown",static_cast<int>(std::ceil(waves.Countdown()))).Set("remaining",waves.Remaining()).Set("kills",waves.Kills()));
     }
     const auto& drop=session.CursorDropSettings();const auto core=session.Core();
     if (!drop.lockDepth && drop.preview && drop.type<core.types.size()) { const auto& type=core.types[drop.type];view.Set("holding",Json::MakeObject().Set("typeId",drop.type).Set("type",type.assetName.empty() ? type.name : type.assetName).Set("name",translate(type.description)).Set("legal",drop.legal!=0)); }

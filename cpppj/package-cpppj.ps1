@@ -755,11 +755,12 @@ function Get-GameItems {
     # 21차 캠페인 "Twisted Tide"의 스테이지 자료와 여섯 언어의 대본을 게임 데이터의 d 폴더에 넣는다. 언어별 공식 본문 43개와 따로 센다. (2026-12-30 CP1595 신규)
     $keepIslandRoot = Join-Path $RepoRoot 'assets/keep-your-island'
     Add-FileItem -Items $items -Entry ($prefix + '/d/keepIslandStages.json') -Source (Join-Path $keepIslandRoot 'stages.json')
-    # Twisted Tide 캠페인의 언어마다 대본 7개가 모두 있는지 확인하고 담는다.
+    Add-FileItem -Items $items -Entry ($prefix + '/d/keepIslandEndless.json') -Source (Join-Path $keepIslandRoot 'endless.json') # 무한 모드의 자료다. 2027-01-01 CP1612에서 추가했다.
+    # Twisted Tide 캠페인의 언어마다 대본 8개가 모두 있는지 확인하고 담는다.
     foreach ($keepIslandLanguage in @('english', 'korean', 'japanese', 'german', 'french', 'spanish')) {
-        $keepIslandScripts = @(Get-ChildItem -LiteralPath (Join-Path $keepIslandRoot $keepIslandLanguage) -File | Where-Object { $_.Name -match ('^KeepIsland[1-6]?\.' + $keepIslandLanguage + '$') } | Sort-Object Name)
-        if ($keepIslandScripts.Count -ne 7) { throw "Twisted Tide의 $keepIslandLanguage 대본 7개가 필요합니다: $($keepIslandScripts.Count)" }
-        foreach ($keepIslandScript in $keepIslandScripts) { Add-FileItem -Items $items -Entry ($prefix + '/d/' + $keepIslandScript.Name) -Source $keepIslandScript.FullName } # 목록 대본 하나와 스테이지 여섯 개다.
+        $keepIslandScripts = @(Get-ChildItem -LiteralPath (Join-Path $keepIslandRoot $keepIslandLanguage) -File | Where-Object { $_.Name -match ('^KeepIsland[1-7]?\.' + $keepIslandLanguage + '$') } | Sort-Object Name)
+        if ($keepIslandScripts.Count -ne 8) { throw "Twisted Tide의 $keepIslandLanguage 대본 8개가 필요합니다: $($keepIslandScripts.Count)" }
+        foreach ($keepIslandScript in $keepIslandScripts) { Add-FileItem -Items $items -Entry ($prefix + '/d/' + $keepIslandScript.Name) -Source $keepIslandScript.FullName } # 목록 대본 하나와 스테이지 일곱 개다(무한 모드 포함).
     }
     return [pscustomobject]@{ Items = $items; Skipped = $skipped }
 }

@@ -25,6 +25,8 @@ void RawCampaignSession::BuildKeepIslandWorld() {
     hooks.burn=[&s](Sid sid) { static_cast<void>(s.particles->AddBurning(sid,1)); };
     hooks.explode=[this,&s](Sid sid) { EmitDamageableExplosion(sid);const auto raw=s.core.pool.Slot(sid);if (s.services.sound.playOnceAt) static_cast<void>(s.services.sound.playOnceAt(KeepIslandSlot::Real(raw,KeepIslandSlot::kX),KeepIslandSlot::Real(raw,KeepIslandSlot::kY),s.soundNames.Lookup("explosion.wav"),0,0)); };
     hooks.damage=[&s](Sid sid,std::int32_t amount) { static_cast<void>(s.developerDamage(sid,static_cast<std::uint32_t>(amount),0,0)); };hooks.reward=[&s](float amount) { s.hp.AddSp(KeepIslandWorld::kPlayer,amount); };
+    constexpr std::uint32_t kExplodeDelete=0x100000; // 폭발과 함께 지우는 삭제 표시다.
+    hooks.wreck=[&s](Sid sid) { static_cast<void>(s.world.Destroy(sid,kExplodeDelete)); };hooks.money=[&s] { return static_cast<double>(std::bit_cast<float>(s.sp.Get(KeepIslandWorld::kPlayer))); };hooks.waveStarted=s.services.ai.keepIslandWave; // 패배 연출과 승패 창의 금액, 무한 모드의 기록이다. (2027-01-01 CP1612)
     hooks.outcome=[&s](std::string_view name,bool pause) { std::uint32_t latch{};return s.outcome->Event(latch,true,name,pause); };
     s.keepIsland=std::make_unique<KeepIslandWorld>(*plan,std::move(hooks));
     const auto& rules=plan->data->rules;auto& storage=*s.world.Storage();
@@ -33,13 +35,13 @@ void RawCampaignSession::BuildKeepIslandWorld() {
     // 가격표의 타입마다 정수 가격과 TYPE 기록의 비용을 바꾸고 원래 값을 보관한다.
     for (const auto& [name,price]:rules.prices) { const auto number=type(name);prices[number]=price;auto& cost=storage.types.at(number).cost;s.keepIslandCosts.emplace_back(number,cost);cost=static_cast<float>(price); }
     s.rewardState.price=[prices=std::move(prices)](std::uint32_t number,std::int32_t cost) { const auto found=prices.find(number);return found==prices.end() ? cost : found->second; };
-    s.rewardState.excluded=[&s](Sid sid) { return s.keepIsland->IsEnemy(sid) || s.keepIsland->IsBridge(sid); };s.gunTargetState.excluded=[&s](Sid sid) { return s.keepIsland->Protects(sid); };
+    s.rewardState.excluded=[&s](Sid sid) { return s.keepIsland->Collapsing() || s.keepIsland->IsEnemy(sid) || s.keepIsland->IsBridge(sid); };s.gunTargetState.excluded=[&s](Sid sid) { return s.keepIsland->Protects(sid); };
     s.buildingEffectsState.excluded=[&s](Sid sid) { return s.keepIsland->IsEnemy(sid); };s.damageablePostState.hardened=[&s](Sid sid) { return s.keepIsland->IsBridge(sid); };
     storage.destroyGuard=[&s](Sid sid) { const bool refused=s.keepIsland->Destroying(sid);if (!refused && s.keepIslandUpgrades) s.keepIslandUpgrades->Removed(sid);return refused; };
     if (s.services.constructionGlobals) s.services.constructionGlobals->hidden=[&s](const CanonPlacementQuery& query) { return s.keepIsland->HidesPlacement(query.type,query.y); };
     s.keepIsland->Build();s.gameplayGlobals->Camera().SetHiddenRows(plan->stage->hiddenRows);
     KeepIslandUpgradeHooks work;work.pool=&s.core.pool;work.now=[&s] { return s.core.processState.Now(); };work.type=type;work.record=[&s](auto number)->const RiftTypeRecord& { return s.core.types[number]; };
-    work.fixed=[&s](Sid sid) { return sid==s.keepIsland->Temple() || s.keepIsland->IsBridge(sid); };work.cost=[&s](auto number) { return s.hp.TypeCostUnits(number); };
+    work.fixed=[&s](Sid sid) { return s.keepIsland->Collapsing() || sid==s.keepIsland->Temple() || s.keepIsland->IsBridge(sid); };work.cost=[&s](auto number) { return s.hp.TypeCostUnits(number); };
     work.money=[&s] { return std::bit_cast<float>(s.sp.Get(KeepIslandWorld::kPlayer)); };work.pay=[&s](float amount) { s.hp.AddSp(KeepIslandWorld::kPlayer,-amount); };work.maxHitPoints=[&s](Sid sid) { return s.hp.MaxHitPoints(sid); };
     work.hitPoints=[&s](Sid sid,std::int32_t value) { SetRawSquidHitPoints(s.core.pool,sid,value); };work.home=[&s](Sid sid) { return s.flyer ? s.flyer->Home(sid) : Sid{}; };work.picture=[&s](auto number) { return s.core.factory.Create(number,2); };
     work.owner=[&s](Sid sid,auto owner) { s.ownership->SetOwner(sid,owner); };work.pop=[&s](Sid sid,float x,float y) { s.world.Pop(sid,x,y,0); };work.construct=[&s](Sid sid,float seconds) { s.PrepareBuilding(s.core.processState.Now());s.building->Start(sid,seconds); };
@@ -66,7 +68,7 @@ void RawCampaignSession::CloseKeepIsland() {
 KeepIslandWorld* RawCampaignSession::KeepIsland() { return impl_->keepIsland.get(); }
 // 현재 Twisted Tide 업그레이드 상태를 돌려주며 없으면 nullptr이다.
 KeepIslandUpgrades* RawCampaignSession::KeepIslandUpgradesState() { return impl_->keepIslandUpgrades.get(); }
-// 검사 전용 명령이다. "kill"은 가려진 구역을 벗어난 적을 포격과 같은 경로로 없애고, "place 이름 x y [소유자]"는 유닛(기본은 플레이어 것)을 놓고 SP 5,000을 준다.
+// 검사 전용 명령이다. "kill"은 가려진 구역을 벗어난 적을 포격과 같은 경로로 없애고, "clear"는 나올 적까지 모두 내보내 지우고, "defeat"는 신전을 무너뜨리고, "place 이름 x y [소유자]"는 유닛(기본은 플레이어 것)을 놓고 SP 5,000을 준다.
 // "hp SID"는 현재 HP만 적는다. "hurt SID HP"와 "money SID SP"는 현재 HP와 SP를 정하고, "probe SID"는 레벨·HP·사거리·공급 반경을 적는다. 그 밖에는 진행 상태만 적는다. dotnetpj의 같은 이름 명령과 줄 형식이 같다.
 std::string RawCampaignSession::TestKeepIsland(std::string_view words) {
     auto& s=*impl_;std::istringstream input{std::string(words)};std::string verb;input>>verb;auto& pool=s.core.pool;const auto money=[&s] { return std::bit_cast<float>(s.sp.Get(KeepIslandWorld::kPlayer)); };char line[512];
@@ -96,7 +98,9 @@ std::string RawCampaignSession::TestKeepIsland(std::string_view words) {
         return line;
     }
     if (verb=="kill") for (const auto sid:s.keepIsland->Enemies()) if (!s.keepIsland->Protects(sid)) static_cast<void>(s.developerDamage(sid,60000,0,0)); // 피해를 받는 동안 목록이 바뀌므로 사본을 돈다.
+    if (verb=="clear") { s.keepIsland->TestSkipSpawns();for (const auto sid:s.keepIsland->Enemies()) static_cast<void>(s.world.Destroy(sid,0)); } // 웨이브를 바로 끝낸다. 지우는 동안 목록이 바뀌므로 사본을 돈다.
+    if (verb=="defeat") static_cast<void>(s.developerDamage(s.keepIsland->Temple(),1'000'000,0,0));
     const auto& waves=s.keepIsland->Waves();constexpr std::array<const char*,4> kPhases{"Countdown","Wave","Won","Lost"};const auto temple=s.keepIsland->Temple();const bool standing=!(pool.Slot(temple)[11]&3);
-    std::snprintf(line,sizeof(line),"keep-island\t%s\t%d/%d\tleft=%d\tkills=%d\ttime=%.1f\ttemple=%d\tbridges=%zu\tsp=%g\tsid=%u",kPhases[static_cast<std::size_t>(waves.Phase())],std::min(waves.Wave()+1,waves.WaveCount()),waves.WaveCount(),waves.Remaining(),waves.Kills(),waves.Elapsed(),standing ? hitPoints(temple) : 0,s.keepIsland->BridgeCount(),money(),pool.FreeCount());
-    return line;
+    std::snprintf(line,sizeof(line),"keep-island\t%s\t%d/%d\tleft=%d\tkills=%d\ttime=%.1f\ttemple=%d\tbridges=%zu\tsp=%g\tsid=%u",kPhases[static_cast<std::size_t>(waves.Phase())],waves.WaveCount() ? std::min(waves.Wave()+1,waves.WaveCount()) : waves.Wave()+1,waves.WaveCount(),waves.Remaining(),waves.Kills(),waves.Elapsed(),standing ? hitPoints(temple) : 0,s.keepIsland->BridgeCount(),money(),pool.FreeCount());
+    return std::string(line)+"\tmoney="+(waves.Money() ? std::to_string(*waves.Money()) : std::string());
 }

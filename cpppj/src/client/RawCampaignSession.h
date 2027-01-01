@@ -153,6 +153,7 @@ struct CampaignAiServices {
     std::function<std::string()> defaultName; // 현재 defaultAiName 설정의 원본 좁은문자열을 반환한다.
     std::function<const SkirmishWorldPlan*()> skirmishWorld; // 12차: 스커미시 실행 중이면 이번 시작의 월드 계획(없으면 nullptr)이다. 미션 시작 때 MP 전투섬 규칙으로 섬을 만드는 데 쓴다.
     std::function<const KeepIslandPlan*()> keepIsland; // 21차 캠페인이면 이번 스테이지의 시작 계획이고 다른 미션은 nullptr이다. 미션 시작 때 읽는다. (2026-12-30 CP1595: 21차 캠페인)
+    std::function<void(int)> keepIslandWave; // 21차 캠페인의 무한 모드에서 웨이브가 시작될 때 그 번호(1부터)를 받는다. 최고 기록을 저장하며 없어도 된다. (2027-01-01 CP1612: CP-KYIS-9)
     std::function<std::uint32_t()> skirmishPlayers; // 12차: 스커미시 실행 중이면 사람+AI 참가자 수, 아니면 0이다(세계 간헐천 예산에만 쓴다).
     std::function<std::uint32_t(std::uint32_t,bool)> difficulty; // 11차: owner AI의 난이도 설정값(1쉬움/2보통/3어려움, 0=보통)이다. 두 번째 인자는 이 AI가 로컬 플레이어의 적인지 여부다. 없으면 모든 AI가 보통이다.
     std::function<std::uint32_t()> friendlyDifficulty; // 메인 Options의 해금된 난이도다. 스커미시 개별값·시험용 적/아군 주기 지정과 분리해 아군 시작 자금과 일반 동맹 전략에 쓴다.

@@ -22,14 +22,14 @@ std::filesystem::path Root() { for (auto path=std::filesystem::current_path();;p
 // 스테이지 하나를 화면 없는 실제 세션에 놓고 프레임을 돌린다. 세션보다 오래 사는 자료를 함께 소유한다.
 struct Island {
     const netstorm::test::dudespawn::DudeAssets& assets=netstorm::test::dudespawn::Assets(OriginalEdition::Patch1078); // 실제 게임 자료다.
-    std::shared_ptr<KeepIslandData> data;KeepIslandPlan plan;SoundList names{OriginalEdition::Patch1078};std::vector<std::string> sections,told;int pauses{},explosions{}; // 자료(시험이 웨이브를 바꾼다), 계획, 소리 이름, 열린 창, 안내, 정지 횟수, 폭발음 수다.
+    std::shared_ptr<KeepIslandData> data;KeepIslandPlan plan;SoundList names{OriginalEdition::Patch1078};std::vector<std::string> sections,told;std::vector<int> started; /* 무한 모드가 알린 웨이브 번호다. */ int pauses{},explosions{}; // 자료(시험이 웨이브를 바꾼다), 계획, 소리 이름, 열린 창, 안내, 정지 횟수, 폭발음 수다.
     std::array<std::uint8_t,4> you{'Y','o','u',0};std::unique_ptr<RawCampaignSession> session;double now{};std::uint64_t frame{}; // 번역 입력, 세션, 게임 시각과 프레임이다.
     // waves를 주면 그 묶음들만 나온다. difficulty는 0(아주 쉬움)~4다.
     explicit Island(std::string_view name,std::vector<std::vector<KeepIslandGroup>> waves={},int difficulty=2) {
         // 스테이지 자료를 읽고 지정한 이름의 웨이브를 주어진 묶음으로 바꾼다.
-        data=std::make_shared<KeepIslandData>(*ParseKeepIslandStages(ReadFileBytes(Root()/"assets/keep-your-island/stages.json")));for (auto& stage:data->stages) if (stage.id==name && !waves.empty()) stage.waves=waves;
+        data=std::make_shared<KeepIslandData>(*ParseKeepIslandStages(ReadFileBytes(Root()/"assets/keep-your-island/stages.json"),ReadFileBytes(Root()/"assets/keep-your-island/endless.json")));for (auto& stage:data->stages) if (stage.id==name && !waves.empty()) { stage.waves=waves;if (stage.endless) stage.endless=KeepIslandEndless{1,100,1000000}; } // 무한 모드는 두 배씩 늘고 백만에서 멈추게 줄인다.
         plan={data,data->Find(name),difficulty};names.Initialize();RawCampaignSessionServices s;s.unixSeconds=[] { return 946684800; };s.soundNames=&names;s.cameraCommit=netstorm::test::camera::CommitScreenless;
-        s.ai.keepIsland=[this] { return &plan; };s.ai.bridgeScratchBytes=[](auto bytes) { std::fill(bytes.begin(),bytes.end(),std::uint8_t{}); };s.ai.names.language=[] { return 1U; };s.ai.names.translate=s.ai.names.substitute=[](std::string_view text) { return std::string(text); };
+        s.ai.keepIsland=[this] { return &plan; };s.ai.keepIslandWave=[this](int wave) { started.push_back(wave); };s.ai.bridgeScratchBytes=[](auto bytes) { std::fill(bytes.begin(),bytes.end(),std::uint8_t{}); };s.ai.names.language=[] { return 1U; };s.ai.names.translate=s.ai.names.substitute=[](std::string_view text) { return std::string(text); };
         s.missionOutcome.demo=[] { return 0U; };s.missionOutcome.tellBlocked=[] { return 0U; };s.missionOutcome.section=[this](std::string_view section) { sections.emplace_back(section);return true; };s.missionOutcome.closeTransient=[] {};s.missionOutcome.onSection=[this] { ++pauses; };
         s.contentLifetime.localNotice=[](std::uint32_t) {};s.contentLifetime.sound=[](float,float) {};s.sound.wallSeconds=[] { return 100.0; };s.sound.playLoopAt=[](float,float,SoundHandle current,SoundHandle sound) { return current ? current : sound; };
         s.sound.playOnceAt=[this](float,float,SoundHandle sound,std::uint32_t,std::uint32_t) { if (sound==names.Lookup("explosion.wav")) ++explosions;return sound; };s.sound.play=[](SoundHandle sound,std::uint32_t,std::uint32_t,std::uint32_t,std::uint32_t,std::uint32_t) { return sound; };s.sound.stop=[](SoundHandle) {};s.sound.isPlaying=[](SoundHandle) { return 0U; };
@@ -46,8 +46,8 @@ struct Island {
     std::uint32_t Type(std::string_view name) const { return static_cast<std::uint32_t>(assets.game.TypeTable().Find(name)); } // 유닛 이름의 번호다.
     std::span<const std::uint8_t> Raw(Sid sid) { return session->Core().pool.Slot(sid); } // 객체의 현재 바이트다.
     std::int32_t HitPoints(Sid sid) { return std::bit_cast<std::int32_t>(KeepIslandSlot::Word(Raw(sid),26)); } // 현재 HP다.
-    // 초만큼 0.04초씩 돌린다. done이 참을 돌려주면 멈춘다.
-    void Step(double seconds,const std::function<bool()>& done={}) { for (int left=static_cast<int>(std::round(seconds/0.04));left>0;--left) { now+=0.04;++frame;FrameTime time{};time.game=time.wall=now;time.delta=0.04;time.number=static_cast<decltype(time.number)>(frame);session->RunFrame(time,false);if (done && done()) return; } }
+    // 초만큼 frameSeconds(기본 0.04)초씩 돌린다. done이 참을 돌려주면 멈춘다.
+    void Step(double seconds,const std::function<bool()>& done={},double frameSeconds=0.04) { for (int left=static_cast<int>(std::round(seconds/frameSeconds));left>0;--left) { now+=frameSeconds;++frame;FrameTime time{};time.game=time.wall=now;time.delta=frameSeconds;time.number=static_cast<decltype(time.number)>(frame);session->RunFrame(time,false);if (done && done()) return; } }
     // 살아 있는 이 종류의 객체다.
     std::vector<Sid> Find(std::uint32_t type) { std::vector<Sid> result;for (std::uint32_t id=5;id<session->Core().pool.Capacity();++id) { const Sid sid{static_cast<std::uint16_t>(id)};const auto raw=Raw(sid);if (!(raw[11]&7) && raw[10]==type) result.push_back(sid); } return result; }
     // 플레이어의 유닛을 바로 놓는다.
@@ -110,6 +110,29 @@ TEST_CASE(KeepIslandSession_LossRewardAndDifficulty) {
     CHECK((seen==std::vector<int>{800,848,896}) && run.session->Sp(1)==375 && run.World().Waves().Kills()==3);
     // 난이도 다섯 단계마다 첫 적의 HP를 모아 비교한다.
     std::vector<int> levels;for (int difficulty=0;difficulty<5;++difficulty) { Island one("KeepIsland1",Single("bulf"),difficulty);one.World().StartNow();one.Step(0.2);levels.push_back(one.HitPoints(one.World().Enemies().at(0))); }CHECK((levels==std::vector<int>{480,640,800,1000,1200}));
+}
+// 패배하면 플레이어의 유닛이 신전에서 가까운 순서로 모두 부서지고 폭발이 끝난 뒤에 안내가 한 번 열린다. 그동안 배치와 업그레이드를 막고, 금액은 무너지는 순간의 값이다. (2027-01-01 CP1612: CP-KYIS-8)
+TEST_CASE(KeepIslandSession_DefeatWrecksUnitsFirst) {
+    Island run("KeepIsland1",Single("bulf"));auto& world=run.World();const auto& temple=run.plan.stage->temple;run.session->SetSp(1,2345);const auto x=static_cast<float>(temple[0]),y=static_cast<float>(temple[1]);
+    const auto near=run.Place("sunArcher",x-5,y+2),far=run.Place("sunArcher",x-30,y+20);run.Step(0.2);const auto bridges=world.BridgeCount();
+    const auto gone=[&](Sid sid) { return (run.Raw(sid)[11]&3)!=0; };CHECK(!gone(near) && !gone(far) && !world.Collapsing());const auto begin=run.now;run.session->World().Destroy(world.Temple(),0);
+    CHECK(world.Collapsing() && world.HidesPlacement(run.Type("sunArcher"),200) && !run.session->KeepIslandUpgradesState()->State(near) && world.Waves().Money()==2345);run.Step(0.5);CHECK(!gone(near) && !gone(far) && run.sections.empty());
+    double first=0,last=0;run.Step(9,[&] { if (!first && gone(near)) first=run.now;if (!last && gone(far)) last=run.now;return !run.sections.empty(); }); // 안내가 열릴 때까지 부서진 시각을 적는다.
+    CHECK(first>0 && last>first && run.now-last>=1.2 && run.now-begin<4 && run.sections==std::vector<std::string>{"Failed"});CHECK(run.session->Sp(1)==2345 && world.BridgeCount()==bridges);
+    for (const auto* name:{"sunFactory","windFactory","rainFactory","thunderFactory","sunArcher"}) CHECK(run.Find(run.Type(name)).empty()); // 워크샾과 아처가 남지 않는다.
+    run.Step(1);CHECK(run.sections.size()==1);
+    // 한 프레임이 0.1초인 느린 화면에서는 폭발 그림(TYPE 160)이 사라질 때까지 더 기다린다.
+    Island slow("KeepIsland1",Single("bulf"));slow.Step(0.2);const auto start=slow.now;slow.session->World().Destroy(slow.World().Temple(),0);bool seen=false;slow.Step(9,[&] { seen=seen || !slow.Find(160).empty();return !slow.sections.empty(); },0.1);
+    CHECK(seen && slow.Find(160).empty() && slow.sections.size()==1 && slow.now-start>2.3 && slow.now-start<7.9);
+}
+// 무한 모드는 웨이브가 시작될 때마다 한 번씩 번호를 알리고 이기지 않으며 HP 상한을 지킨다. (2027-01-01 CP1612: CP-KYIS-9)
+TEST_CASE(KeepIslandSession_EndlessWaves) {
+    Island run("KeepIsland7",Single("bulf"));auto& world=run.World();std::vector<int> wanted;std::size_t early=0;
+    for (int wave=1;wave<=200;++wave) { // 이백 웨이브를 지난다.
+        CHECK(world.StartNow());run.Step(0.2);const auto enemies=world.Enemies();CHECK(enemies.size()==1);CHECK(run.HitPoints(enemies.at(0))==static_cast<int>(std::min(1000000.0,800*std::pow(2.0,wave-1))));
+        run.session->World().Destroy(enemies.at(0),0);run.Step(0.2);CHECK(world.Waves().Phase()==KeepIslandPhase::Countdown);wanted.push_back(wave);if (wave==20) { run.Step(5);early=run.session->Core().pool.FreeCount(); } // 이때의 빈 번호 수를 끝과 견준다.
+    }
+    run.Step(5);CHECK(run.started==wanted && run.sections.empty() && run.session->Core().pool.FreeCount()+5>=early); // 객체가 쌓이지 않는다.
 }
 // 최상위 다리는 지우라는 요청을 거부하고 더스트 데빌이 지나가도 등급이 낮아지지 않는다. 가려진 구역 안의 적은 피해를 받지 않는다.
 TEST_CASE(KeepIslandSession_BridgesAndHiddenEnemies) {

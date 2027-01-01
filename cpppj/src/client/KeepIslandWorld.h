@@ -25,7 +25,7 @@ std::uint32_t KeepIslandBridgeFrame(std::span<const o::FrameCode> codes,int mask
 // 난수를 쓰지 않아 네 판본과 다시 하기에서 같은 자리에 나온다. (2026-12-30 CP1598: 한 줄로만 내려오던 것을 사용자 요청으로 퍼뜨림)
 int KeepIslandAirOffset(int index,int spread);
 std::set<KeepIslandCell> KeepIslandCells(const std::vector<std::vector<KeepIslandCell>>& paths); // 모든 갈래가 지나는 칸이다. 합쳐지는 칸은 한 번만 든다.
-// 세션의 실제 장치다. 모두 필요하다.
+// 세션의 실제 장치다. waveStarted만 빼고 모두 필요하다.
 struct KeepIslandWorldHooks {
     o::SidPool* pool{}; // 실제 객체 풀이다.
     std::function<double()> now; // 게임 시각(초)이다.
@@ -45,6 +45,9 @@ struct KeepIslandWorldHooks {
     std::function<void(o::Sid)> burn,explode; // 불을 붙이기와 건물이 터질 때의 폭발·파편·소리다.
     std::function<void(o::Sid,std::int32_t)> damage; // 신전에 피해를 준다.
     std::function<void(float)> reward; // 플레이어에게 스톰 파워를 준다.
+    std::function<void(o::Sid)> wreck; // 폭발과 함께 객체를 지운다. 피해를 받지 않는 상태의 유닛에 쓴다. (2027-01-01 CP1612: CP-KYIS-8)
+    std::function<double()> money; // 플레이어의 현재 스톰파워다. (2027-01-01 CP1612: CP-KYIS-8)
+    std::function<void(int)> waveStarted; // 무한 모드에서 웨이브가 시작될 때 그 번호(1부터)를 받는다. 최고 기록을 저장하는 쪽이 연결하며 없어도 된다. (2027-01-01 CP1612: CP-KYIS-9)
     std::function<bool(std::string_view,bool)> outcome; // 승패 안내를 연다. 둘째는 게임을 멈출지다. 다른 창이 열려 있어 거부되면 거짓이다.
 };
 // 스테이지 하나의 월드 처리다.
@@ -59,6 +62,8 @@ public:
     bool Destroying(o::Sid sid); // 모든 삭제 앞의 관문이다. 참이면 삭제를 거부한다(최상위 다리). 적과 신전은 집계한 뒤 그대로 삭제하게 둔다.
     const KeepIslandPlan& Plan() const { return plan_; } // 시작 계획이다.
     const KeepIslandWaves& Waves() const { return waves_; } // 웨이브 진행이다. 화면·메뉴·시험이 읽는다.
+    void TestSkipSpawns() { if (waves_.Phase()==KeepIslandPhase::Wave) waves_.Advance(200); } // 검사 전용: 이번 웨이브의 적을 모두 바로 내보낸다. (2027-01-01 CP1612)
+    bool Collapsing() const { return collapse_.has_value(); } // 신전이 무너져 패배 연출이 시작됐는지다. 이때부터 건설과 업그레이드를 받지 않고 삭제 보상도 없다. (2027-01-01 CP1612: CP-KYIS-8)
     o::Sid Temple() const { return temple_; } // 지킬 신전이다.
     int HiddenRows() const { return plan_.stage->hiddenRows; } // 가려진 위쪽 칸 수다.
     std::vector<o::Sid> Enemies() const; // 지금 살아 있는 적이다.
@@ -67,7 +72,7 @@ public:
     bool IsEnemy(o::Sid sid) const { return sid.value && (sid.value==creating_ || enemies_.contains(sid.value)); } // 적인지다. 만드는 중이거나 지우는 중인 적도 포함한다.
     bool IsBridge(o::Sid sid) const { return bridges_.contains(sid.value); } // 최상위 다리인지다.
     bool Protects(o::Sid sid) const; // 피해와 사격을 막는 객체인지다: 최상위 다리, 가려진 구역 안의 적, 신전에 닿아 타는 적.
-    bool HidesPlacement(std::uint32_t type,float y) const; // 가려진 구역에 걸치는 배치인지다. y는 발자국의 아래쪽 칸이다.
+    bool HidesPlacement(std::uint32_t type,float y) const; // 가려진 구역에 걸치는 배치인지다. 패배 연출 중에는 어디든 막는다. y는 발자국의 아래쪽 칸이다.
 private:
     // 살아 있는 적 하나다: 직접 나는지·세션의 이동을 쓰는지, 속도, 신전 피해, 가치, 겉모습, 날아가는 시작/끝, 나온 시각, 타서 사라질 시각(음수면 아직 아님)이다.
     struct Enemy { bool air{},walks{};double speed{};std::int32_t damage{},value{};const KeepIslandLook* look{};o::RawPathPoint start{},end{};double begin{},burnUntil{-1}; };
@@ -77,6 +82,13 @@ private:
     void Step(o::Sid sid,Enemy& enemy,double now,double seconds); // 적 하나의 프레임이다: 사라진 적 정리, 타는 시간, 얼림, 직접 나는 비행체의 이동.
     void Arrive(o::Sid sid); // 신전에 닿은 적이다. 폭발하고 불이 붙은 채 잠시 뒤 사라지며 신전에 피해를 준다.
     void Gone(o::Sid sid); // 적 하나를 목록에서 빼고 전투로 파괴됐으면 가치의 정해진 비율을 준다.
+    // 패배 연출의 진행이다: 신전이 무너진 시각, 다음에 부수거나 다시 살필 시각, 마지막으로 부순 시각, 유닛 사이의 간격, 가까운 순서로 부술 유닛, 폭발까지 끝났는지다. (2027-01-01 CP1612: CP-KYIS-8)
+    struct Collapse { double begin{},next{},last{},gap{};std::deque<o::Sid> queue;bool done{}; };
+    void RunCollapse(double now); // 연출 한 프레임이다. 신전에서 가까운 유닛부터 간격을 두고 부수고 마지막 폭발이 사라지면 끝낸다. 부수는 동안 새로 나온 유닛도 이어서 부순다.
+    bool Exploding() const; // 폭발 그림이 아직 남아 있는지다. 화면이 느린 기기에서 폭발이 끝나기 전에 패배 창이 뜨는 것을 막는다.
+    bool Standing(o::Sid sid) const; // 아직 서 있는 플레이어의 건물이나 유닛인지다. HP가 없는 지형·효과, 배경 인물, 다리, 신전은 아니다.
+    std::deque<o::Sid> Units() const; // 남아 있는 플레이어 유닛이다. 신전에서 가까운 순서이고 거리가 같으면 번호가 작은 것이 먼저라 네 판본의 순서가 같다.
+    std::optional<Collapse> collapse_;int recorded_{}; // 패배 연출(지기 전에는 빈 값)과 무한 모드에서 마지막으로 알린 웨이브 번호다.
     KeepIslandPlan plan_;KeepIslandWorldHooks hooks_;KeepIslandWaves waves_; // 계획, 장치, 웨이브 진행이다.
     std::map<std::uint16_t,Enemy> enemies_;std::set<std::uint16_t> bridges_;o::Sid temple_{}; // 살아 있는 적, 최상위 다리, 신전이다.
     std::uint16_t creating_{};double last_{};bool built_{},closed_{},reported_{}; // 만들거나 지우는 중인 적, 지난 프레임의 시각, 배치·종료·안내 여부다.

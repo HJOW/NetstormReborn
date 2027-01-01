@@ -346,8 +346,10 @@ private:
     bool PrepareKeepIsland(std::string_view name); // 21차 캠페인: 스테이지의 대본·월드 파일과 시작 계획을 만든다. 자료나 바탕 요새를 읽지 못하면 기록만 남기고 거짓이다. (2026-12-30 CP1595: 21차 캠페인)
     int KeepIslandDifficulty(); // 지금 설정된 난이도의 자리(0~4)다. 21차 캠페인의 시작 자금과 적 HP에 쓴다. (2026-12-30 CP1601: 21차 조정)
     void UpdateKeepIslandStatus(); // 21차 캠페인의 웨이브 번호와 카운트다운(또는 남은 적)을 지도 위쪽 가운데에 표시한다. 안내 창이나 메뉴가 열려 있으면 지운다.
+    int KeepIslandBest(); // 무한 모드의 최고 웨이브다. 없으면 0이다. (2027-01-01 CP1612: CP-KYIS-9)
+    std::string KeepIslandBody(std::string_view target,std::string body); // 21차 캠페인의 창 본문을 완성한다. 스테이지 목록에는 무한 모드 행을, 승패 창에는 이번 판의 실적을 넣고 다른 창은 그대로 둔다. (2027-01-01 CP1612)
     const KeepIslandTexts& KeepIslandPhrases(); // 현재 언어의 화면 문구 틀이다. 언어가 바뀌면 다시 읽는다.
-    std::shared_ptr<const KeepIslandData> keepIslandData_; // 한 번 읽은 여섯 스테이지의 자료다.
+    std::shared_ptr<const KeepIslandData> keepIslandData_; // 한 번 읽은 여섯 스테이지와 무한 모드의 자료다.
     std::shared_ptr<KeepIslandPlan> keepIslandPlan_; // 이번 스테이지의 시작 계획이다. 다른 미션에서는 null이다.
     o::ConfigInterface::FileReader keepIslandSource_; // 이번 스테이지의 대본과 월드 fort를 내주는 가상 파일 reader다.
     std::shared_ptr<KeepIslandTexts> keepIslandTexts_;std::string keepIslandTextPath_; // 읽어 둔 문구 틀과 그 파일 경로다.

@@ -20,6 +20,8 @@ namespace { // 이 파일의 검사 도우미다.
 std::filesystem::path Repository() { for (auto path=std::filesystem::current_path();;path=path.parent_path()) { if (std::filesystem::exists(path/"assets/keep-your-island/stages.json")) return path;if (path==path.parent_path()) return {}; } }
 // 네 판본이 같이 읽는 실제 자료다.
 const KeepIslandData& Data() { static const auto data=ParseKeepIslandStages(netstorm::o::ReadFileBytes(Repository()/"assets/keep-your-island/stages.json"));return *data; }
+// 무한 모드까지 읽은 실제 자료다. (2027-01-01 CP1612: CP-KYIS-9)
+const KeepIslandData& Full() { static const auto data=ParseKeepIslandStages(netstorm::o::ReadFileBytes(Repository()/"assets/keep-your-island/stages.json"),netstorm::o::ReadFileBytes(Repository()/"assets/keep-your-island/endless.json"));return *data; }
 // 한 묶음이다. 이름은 시험에 필요 없어 a를 쓴다.
 KeepIslandGroup Group(int count=1,int path=0,double gap=1,double delay=0) { return {"a",0,count,path,gap,delay}; }
 // 소수 셋째 자리로 맞춘 출현 시각이다.
@@ -36,7 +38,7 @@ TEST_CASE(KeepIsland_StagesMatchContract) {
         CHECK(stage.id=="KeepIsland"+std::to_string(index+1) && static_cast<int>(stage.waves.size())==kWaves[index] && enemies==kEnemies[index] && static_cast<int>(stage.paths.size())==kPaths[index]);
         CHECK(stage.workshops.size()==4 && stage.workshops.front().first=="sunFactory" && !KeepIslandCells(stage.paths).empty());
     }
-    CHECK(data.Find("KEEPISLAND3")==&data.stages[2] && !data.Find("KeepIsland7") && IsKeepIslandMissionName("keepisland6") && !IsKeepIslandMissionName("KeepIsland0") && !IsKeepIslandMissionName("KeepIsland"));
+    CHECK(data.Find("KEEPISLAND3")==&data.stages[2] && !data.Find("KeepIsland7") && IsKeepIslandMissionName("keepisland6") && IsKeepIslandMissionName("KeepIsland7") && !IsKeepIslandMissionName("KeepIsland8") && !IsKeepIslandMissionName("KeepIsland0") && !IsKeepIslandMissionName("KeepIsland"));
     CHECK(KeepIslandDifficultyIndex(4)==0 && KeepIslandDifficultyIndex(1)==1 && KeepIslandDifficultyIndex(0)==2 && KeepIslandDifficultyIndex(3)==3 && KeepIslandDifficultyIndex(5)==4);
 }
 // 자료의 시각을 1.5배로 늘리고 같은 길은 0.6초 이상 띄우며 10마리마다 1초를 더 쉰다.
@@ -90,10 +92,49 @@ TEST_CASE(KeepIsland_TextInSixLanguages) {
         // 스테이지 6개의 본문에 결과 자리표시자와 승패 구역이 있는지 확인한다.
         for (int number=1;number<=6;++number) { const auto bytes=netstorm::o::ReadFileBytes(root/language/("KeepIsland"+std::to_string(number)+"."+language));const std::string text(bytes.begin(),bytes.end());CHECK(text.find("%KEEP_TIME%")!=text.npos && text.find("%KEEP_KILLS%")!=text.npos && text.find("Done{mission.fileName}=1")!=text.npos && text.find("[Failed]")!=text.npos); }
     }
-    const KeepIslandTexts texts{"W %1/%2","C %1","E %1","N"};KeepIslandStage stage;stage.waves={{Group(3)}};KeepIslandWaves waves(stage,Data().rules,[](const auto&) {});CHECK(KeepIslandStatusText(waves,texts)=="W 1/1\nC 3:00");
-    waves.StartNow();waves.Advance(0);CHECK(KeepIslandStatusText(waves,texts)=="W 1/1\nE 3");waves.EnemyKilled();CHECK(FillKeepIslandResult("%KEEP_TIME% %KEEP_KILLS%",waves)=="0:00 1");waves.TempleLost();CHECK(KeepIslandStatusText(waves,texts).empty());
+    const KeepIslandTexts texts{.wave="W %1/%2",.countdown="C %1",.enemies="E %1",.nextWave="N"};KeepIslandStage stage;stage.waves={{Group(3)}};KeepIslandWaves waves(stage,Data().rules,[](const auto&) {});CHECK(KeepIslandStatusText(waves,texts)=="W 1/1\nC 3:00");
+    waves.StartNow();waves.Advance(0);CHECK(KeepIslandStatusText(waves,texts)=="W 1/1\nE 3");waves.EnemyKilled();CHECK(FillKeepIslandResult("%KEEP_TIME% %KEEP_KILLS%",waves,"Succeeded",texts)=="0:00 1<br>\n");waves.TempleLost();CHECK(KeepIslandStatusText(waves,texts).empty());
     CHECK(ParseKeepIslandUpgradeTarget("Patch1101.KeepIslandUpgrade(321)")==Sid{321} && !ParseKeepIslandUpgradeTarget("Patch1101.KeepIslandUpgrade()") && !ParseKeepIslandUpgradeTarget("Patch1101.KeepIslandUpgrade(70000)") && !ParseKeepIslandUpgradeTarget("Patch1101.KeepIslandUpgrade(1)x"));
     const auto row=KeepIslandUpgradeRow({9},KeepIslandUpgradeState{1,2,500,KeepIslandUpgradeReason::Money});CHECK(row && row->cost==500 && !row->affordable && row->target=="Patch1101.KeepIslandUpgrade(9)" && !KeepIslandUpgradeRow({9},KeepIslandUpgradeState{3,3,500,KeepIslandUpgradeReason::Max}) && !KeepIslandUpgradeRow({9},{}));
+}
+// 승패 창에 이번 판의 실적이 들어간다. 먼저 적은 금액이 남고, 패배 창은 단추 앞에 줄을 더하며 다른 창은 그대로다. 기대값은 dotnetpj의 같은 시험과 같다. (2027-01-01 CP1612: CP-KYIS-8)
+TEST_CASE(KeepIsland_ResultTexts) {
+    KeepIslandTexts texts;texts.playTime="시간 %1";texts.kills="적 %1";texts.money="돈 %1";texts.reached="웨이브 %1";texts.best="최고 %1";texts.endless="7 끝";texts.endlessBest="7 끝 (%1)";
+    KeepIslandStage stage;stage.waves={{Group()}};KeepIslandWaves won(stage,Data().rules,[](const auto&) {}),lost=won;
+    for (auto* waves:{&won,&lost}) { waves->StartNow();waves->Advance(65);waves->EnemyKilled();waves->SettleMoney(7);CHECK(!waves->Money()); } // 승패가 나기 전에는 적지 않는다.
+    won.Advance(0);won.SettleMoney(1234.9);won.SettleMoney(5);CHECK(won.Money()==1234);CHECK(FillKeepIslandResult("%KEEP_TIME% / %KEEP_KILLS%",won,"succeeded",texts)=="1:05 / 1<br>\n돈 1234");
+    lost.TempleLost();lost.SettleMoney(1234.9);CHECK(FillKeepIslandResult("졌다\n$Button=계속,Tell,TryAgain\n",lost,"Failed",texts)=="졌다\n<p>\n시간 1:05<br>\n적 1<br>\n돈 1234<br>\n웨이브 1\n$Button=계속,Tell,TryAgain\n");
+    CHECK(FillKeepIslandResult("$Button=x",lost,"Failed",texts,12).find("웨이브 1<br>\n최고 12\n$Button")!=std::string::npos && FillKeepIslandResult("$Button=x",lost,"TryAgain",texts)=="$Button=x");
+    const std::string list="$Checked=6 여섯,MissionBegin,KeepIsland6,0,1\n\n$Button=뒤로,Tell,UCampaign";const auto added=AddKeepIslandEndless(list,texts,false,0);
+    CHECK(added=="$Checked=6 여섯,MissionBegin,KeepIsland6,0,1\n$Checked=7 끝,MissionBegin,KeepIsland7,0,0\n\n$Button=뒤로,Tell,UCampaign" && AddKeepIslandEndless(added,texts,true,9)==added);
+    CHECK(AddKeepIslandEndless(list,texts,true,9).find("$Checked=7 끝 (9),MissionBegin,KeepIsland7,0,1\n")!=std::string::npos && AddKeepIslandEndless("빈 창",texts,true,9)=="빈 창" && AddKeepIslandEndless(list,{},true,9)==list);
+}
+// 무한 모드의 문구가 여섯 언어에 있고 승리 창은 없다. 목록 줄은 쉼표로 나누므로 이름에 쉼표가 없어야 한다. (2027-01-01 CP1612: CP-KYIS-9)
+TEST_CASE(KeepIsland_EndlessTexts) {
+    netstorm::o::ConfigRegistry registry;const auto root=Repository()/"assets/keep-your-island";KeepIslandWaves waves(Full().stages.back(),Full().rules,[](const auto&) {});
+    for (const std::string language:{"english","korean","japanese","german","french","spanish"}) { // 배포하는 여섯 언어다.
+        const auto texts=ReadKeepIslandTexts(registry,netstorm::o::ReadFileBytes(root/language/("KeepIsland."+language)));
+        for (const auto* text:{&texts.playTime,&texts.kills,&texts.money,&texts.reached,&texts.best,&texts.waveEndless,&texts.endlessBest}) CHECK(text->find("%1")!=text->npos); // 숫자가 들어갈 자리다.
+        CHECK(texts.endless.starts_with("7 ") && (texts.endless+texts.endlessBest).find(',')==std::string::npos && KeepIslandStatusText(waves,texts).find('1')!=std::string::npos && KeepIslandStatusText(waves,texts).find("/")==std::string::npos);
+        const auto bytes=netstorm::o::ReadFileBytes(root/language/("KeepIsland7."+language));const std::string body(bytes.begin(),bytes.end());CHECK(body.find("[Failed]")!=body.npos && body.find("[Succeeded]")==body.npos);
+    }
+}
+// 무한 모드는 자료 뒤에 31~40번째를 되풀이하고 HP가 웨이브마다 5% 복리로 늘며 이기지 않는다. 값은 다른 세 판본의 같은 시험과 같다. (2027-01-01 CP1612: CP-KYIS-9)
+TEST_CASE(KeepIsland_EndlessStage) {
+    const auto& stage=Full().stages.back();const auto& rules=Full().rules;CHECK(Full().stages.size()==7 && stage.id=="KeepIsland7" && stage.waves.size()==40 && stage.paths.size()==2 && stage.endless && stage.endless->repeatFrom==31 && stage.endless->hpPercent==5 && stage.endless->hpLimit==1000000000);
+    CHECK(&stage.Groups(39)==&stage.waves[39] && &stage.Groups(40)==&stage.waves[30] && &stage.Groups(49)==&stage.waves[39] && &stage.Groups(50)==&stage.waves[30]);
+    CHECK(KeepIslandStageWaveHp(stage,39,rules)==4.04);CHECK_NEAR(KeepIslandStageWaveHp(stage,40,rules),4.04*1.05,1e-12);CHECK_NEAR(KeepIslandStageWaveHp(stage,99,rules),75.46,0.005);CHECK(KeepIslandStageWaveHp(Data().stages[2],39,rules)==4.04);
+    int alive=0;KeepIslandWaves waves(stage,rules,[&](const auto&) { ++alive; });CHECK(waves.WaveCount()==0);
+    // 웨이브마다 나온 적을 모두 없앤다.
+    for (int wave=0;wave<60;++wave) {
+        int wanted=0;for (const auto& group:stage.Groups(wave)) wanted+=group.count;CHECK(waves.Wave()==wave && waves.StartNow());waves.Advance(600);CHECK(alive==wanted);
+        for (;alive>0;--alive) waves.EnemyKilled(); // 한 마리씩 집계한다.
+        waves.Advance(0);CHECK(waves.Phase()==KeepIslandPhase::Countdown);
+    }
+    waves.TempleLost();waves.SettleMoney(99.9);CHECK(waves.Phase()==KeepIslandPhase::Lost && waves.Money()==99 && waves.Wave()==60);
+    // 되풀이할 웨이브가 자료 밖이면 읽지 않는다.
+    const auto bytes=netstorm::o::ReadFileBytes(Repository()/"assets/keep-your-island/endless.json");std::string text(bytes.begin(),bytes.end());text.replace(text.find("\"repeatFrom\": 31"),16,"\"repeatFrom\": 41");bool refused=false;
+    try { static_cast<void>(ParseKeepIslandStages(netstorm::o::ReadFileBytes(Repository()/"assets/keep-your-island/stages.json"),{reinterpret_cast<const std::uint8_t*>(text.data()),text.size()})); } catch (const std::runtime_error&) { refused=true; }CHECK(refused);
 }
 // 캠페인 목록의 맨 아래(Back 앞)에 구분선과 새 캠페인이 언어별 파일로 놓인다.
 TEST_CASE(KeepIsland_CampaignListEntry) {
@@ -103,8 +144,8 @@ TEST_CASE(KeepIsland_CampaignListEntry) {
 // 개발 실행은 저장소의 자료를 찾고 다른 이름과 상위 폴더는 받지 않는다.
 TEST_CASE(KeepIsland_DevelopmentFiles) {
     const netstorm::o::BaseFileSystem files(std::filesystem::temp_directory_path());const std::vector<std::filesystem::path> roots{Repository()};
-    CHECK(FindKeepIslandFile(files,roots,"\\D\\KeepIsland3.korean") && FindKeepIslandFile(files,roots,"\\d\\keepisland.English") && FindKeepIslandFile(files,roots,kKeepIslandDataPath));
-    CHECK(!FindKeepIslandFile(files,roots,"\\D\\KeepIsland7.korean") && !FindKeepIslandFile(files,roots,"\\D\\KeepIsland1.fort") && !FindKeepIslandFile(files,roots,"\\D\\KeepIsland/../stages.json") && !FindKeepIslandFile(files,roots,"\\D\\xlat.korean"));
+    CHECK(FindKeepIslandFile(files,roots,"\\D\\KeepIsland3.korean") && FindKeepIslandFile(files,roots,"\\d\\keepisland.English") && FindKeepIslandFile(files,roots,kKeepIslandDataPath) && FindKeepIslandFile(files,roots,kKeepIslandEndlessPath) && FindKeepIslandFile(files,roots,"\\D\\KeepIsland7.korean"));
+    CHECK(!FindKeepIslandFile(files,roots,"\\D\\KeepIsland8.korean") && !FindKeepIslandFile(files,roots,"\\D\\KeepIsland1.fort") && !FindKeepIslandFile(files,roots,"\\D\\KeepIsland/../stages.json") && !FindKeepIslandFile(files,roots,"\\D\\xlat.korean"));
 }
 // 새 업그레이드 정책의 수치다: 힘과 가격은 20%씩 복리로 10레벨까지, 사거리는 10%씩 3레벨까지만 늘어난다. (2026-12-30 CP1596)
 TEST_CASE(KeepIsland_UpgradePolicy) {

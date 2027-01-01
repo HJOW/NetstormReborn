@@ -163,9 +163,10 @@ std::optional<std::filesystem::path> FindKeepIslandFile(const o::BaseFileSystem&
     auto text=o::AsciiLower(name.substr(0,name.find('\0')));std::replace(text.begin(),text.end(),'\\','/');if (text.starts_with('/')) text.erase(0,1);if (!text.starts_with("d/keepisland")) return {};text.erase(0,2);
     std::filesystem::path relative; // 저장소에서의 자리다.
     if (text=="keepislandstages.json") relative="stages.json";
+    else if (text=="keepislandendless.json") relative="endless.json"; // 무한 모드의 자료다. (2027-01-01 CP1612)
     else {
-        const auto dot=text.find('.');const auto stem=text.substr(0,dot),language=dot==text.npos ? std::string() : text.substr(dot+1); // 목록 대본 하나와 스테이지 여섯 개만 받는다.
-        const bool known=stem=="keepisland" || (stem.size()==11 && stem.back()>='1' && stem.back()<='6');if (!known) return {};
+        const auto dot=text.find('.');const auto stem=text.substr(0,dot),language=dot==text.npos ? std::string() : text.substr(dot+1); // 목록 대본 하나와 스테이지 일곱 개만 받는다.
+        const bool known=stem=="keepisland" || (stem.size()==11 && stem.back()>='1' && stem.back()<='7');if (!known) return {};
         for (const auto* item:{"english","korean","japanese","german","french","spanish"}) if (language==item) relative=std::filesystem::path(language)/((stem=="keepisland" ? std::string("KeepIsland") : "KeepIsland"+stem.substr(10))+"."+language); // 파일 이름의 대소문자는 저장소와 같게 만든다.
         if (relative.empty()) return {};
     }
