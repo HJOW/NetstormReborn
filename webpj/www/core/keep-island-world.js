@@ -32,6 +32,8 @@ const AIR_SPAWN_ROWS = 8;
 // 슬롯의 TYPE·상태·수량·좌표·고도·프레임 위치와 사라진 상태 비트이다.
 const TYPE_AT = 10, STATE_AT = 11, QUANTITY_AT = 12, X_AT = 14, Y_AT = 18, HEIGHT_AT = 30, OWNER_AT = 34, FRAME_AT = 36;
 const GONE = 3;
+// 폭발과 충돌 그림인 객체의 TYPE 번호이다. 한 프레임에 한 장씩만 넘어가므로 화면이 느리면 늦게 사라진다. (2027-01-01 E3094)
+const EXPLOSION = 160;
 // 패배 연출의 시간(게임 초)이다: 신전이 무너진 뒤 첫 유닛까지, 유닛 사이의 최대 간격, 모든 유닛을 부수는 전체 시간, 마지막 폭발이 사라질 때까지(실측 0.85초), 그래도 끝나지 않을 때 결과를 알리는 한도. (2027-01-01 E3093)
 const COLLAPSE = Object.freeze({ delay: 0.6, gap: 0.15, span: 3, settle: 1.2, limit: 8 });
 // 폭발과 함께 지우는 삭제 표시와, 어떤 유닛의 HP 보다도 큰 피해이다.
@@ -166,12 +168,19 @@ export class KeepIslandWorld {
         if (now >= work.begin + COLLAPSE.limit) { work.done = true; return; }
         if (now < work.next) return;
         if (!work.queue.length) {
-            work.queue = this.#units(); if (!work.queue.length) { work.next = now + COLLAPSE.gap; work.done = now >= work.last + COLLAPSE.settle; return; }
+            work.queue = this.#units(); if (!work.queue.length) { work.next = now + COLLAPSE.gap; work.done = now >= work.last + COLLAPSE.settle && !this.#exploding(); return; }
             work.gap = Math.min(COLLAPSE.gap, COLLAPSE.span / work.queue.length);
         }
         // 한 프레임에 지난 시간만큼 부순다. 이미 다른 폭발에 휩쓸려 사라진 유닛은 건너뛴다.
         while (work.queue.length && work.next <= now) { const sid = work.queue.shift(); if (!this.#standing(sid)) continue; this.#wreck(sid); work.last = now; work.next += work.gap; }
         if (!work.queue.length) work.next = now + COLLAPSE.gap; // 남은 유닛이 있는지 잠시 뒤에 다시 본다.
+    }
+    // 폭발 그림이 아직 남아 있는지이다. 화면이 느린 기기에서 폭발이 끝나기 전에 패배 창이 뜨던 것을 막는다. (2027-01-01 E3094)
+    #exploding() {
+        const pool = this.#owner.core.pool;
+        // 월드의 모든 슬롯에서 폭발 객체를 찾는다.
+        for (let sid = 2; sid < pool.capacity; sid += 1) { const raw = pool.slot(sid); if (raw[TYPE_AT] === EXPLOSION && !(raw[STATE_AT] & GONE)) return true; }
+        return false;
     }
     // 유닛 하나를 전투에서 부서질 때와 같은 피해로 부순다. 피해를 받지 않는 상태(나타나는 중 등)면 폭발과 함께 지운다.
     #wreck(sid) { const o = this.#owner; o.developerDamage(sid, FATAL_DAMAGE, 0, 0); if (this.#standing(sid)) o.world.destroy(sid, EXPLODE_DELETE); }

@@ -279,6 +279,15 @@ test('패배 연출: 신전 뒤에 플레이어의 모든 유닛이 가까운 �
     } finally { run.close(); }
 });
 
+test('패배 연출: 화면이 느려 폭발 그림이 늦게 사라지면 그만큼 기다린 뒤에 창이 열린다', () => { // 2027-01-01 E3094
+    const run = openKeepIsland('KeepIsland1'), blasts = () => { let count = 0; for (let sid = 2; sid < run.pool.capacity; sid += 1) { const item = run.at(sid); if (item.type === 160 && !(item.state & 3)) count += 1; } return count; }; // 폭발 객체의 수이다.
+    try {
+        run.step(0.4); run.owner.developerDamage(run.island.temple, 100000, 0, 0); const start = run.now(); let seen = 0;
+        run.step(9, () => { seen = Math.max(seen, blasts()); return run.sections.length > 0; }, 0.1); const taken = run.now() - start; // 한 프레임이 0.1초이다.
+        assert.ok(seen > 0); assert.equal(blasts(), 0); assert.ok(taken > 2.3 && taken < 7.9, `창까지 ${taken}초`); assert.deepEqual(run.sections, ['Failed']);
+    } finally { run.close(); }
+});
+
 test('패배 연출: 유닛이 많아도 다섯 초 안에 끝난다', () => {
     const run = openKeepIsland('KeepIsland1'), o = run.owner; run.step(0.4); const [x, y] = run.stage.temple;
     try {
