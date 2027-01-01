@@ -7,9 +7,10 @@
 | 구분 | 할 일 | 자세히 |
 | --- | --- | --- |
 | **다음 작업(2027-01-01 등록, 진행 중)** | **[23차 webpj용 커스텀 맵](#web-custom-map)(WB-CMAP-1~6).** 웹의 Edit에서 맵 생성·`nsmap` 불러오기·취소를 고르고, 저장은 파일 내려받기로 한다. 첫 단위(편집기에서 LAN 나누기)는 [E3088](docs/elecpj-solo-editor-3088-20270101.md)에서, 공유 모듈 옮기기는 [E3089](docs/webpj-shared-editor-3089-20270101.md)에서, 맵 생성과 불러오기는 [E3090](docs/webpj-edit-menu-3090-20270101.md)에서, 편집 화면과 Test Battle 확인은 [E3091](docs/webpj-map-editor-play-3091-20270101.md)에서 끝났다. 다음은 WB-CMAP-6 교차 확인과 마무리다 | [0.30](#web-custom-map) |
+| **그다음 작업(2027-01-01 등록, 구현 전)** | **새 요구 네 가지.** 21차 캠페인의 승패 창 실적·패배 연출과 무한 모드([WB-KYIS-17·18](#keep-your-island)), 시나리오 편집과 스커미시 설정의 웹 기반 창([WB-PANEL](#web-panels)) | [공통 등록](LEFT_JOBS.md#kyis-results-endless) |
 | 앞선 작업(2027-01-01, 완료) | **[커스텀 맵 목록 창 개편](#editor-map-list)(EL-MAPLIST-1~2, elecpj만)이 [E3086](docs/elecpj-map-list-3086-20270101.md)에서 끝났다.** 일본어에서 맵이 편집기로 열리지 않던 결함도 고쳤다. 전체 회귀와 배포본도 E3087에서 끝났다([배포 기록](docs/release-20270101.md)) | [0.29](#editor-map-list) |
 | 앞선 작업(2026-12-31 등록, 완료) | **[22차 커스텀 맵 새 포맷 `nsmap`](#nsmap)은 elecpj 구현이 [E3084](docs/elecpj-nsmap-3084-20261231.md)에서 끝났다(EL-NSMAP-1~4).** 배포본(EL-NSMAP-5)도 E3085에서 끝났다([배포 기록](docs/nsmap-release-20261231.md)). webpj는 제외다. 다음 단위 번호는 E3092다. 2026-12-31 요청인 웹 앱(PWA) 설정은 [E3081](docs/webpj-pwa-3081-20261231.md)에서 끝났고(Firefox 확인은 E3082, `homepage.js`가 빠져 실패하던 `smoke.spec.js` 수정은 E3083) 실제 기기 확인(UV-8)만 남았다. 웹 배포 ZIP은 사용자 결정으로 아직 만들지 않았다. [WB-KYIS-16·EL-KYIS-05 21차 추가 조정](#keep-your-island)은 E3080에서 끝났다. 붉은 다리는 사용자가 그대로 두기로 정했다([CM-KYIS-17](LEFT_JOBS.md#keep-your-island-balance-3)). 그 앞에 등록된 webpj의 두 작업은 끝났다: `homepage.js` 2차 메뉴([E3073](docs/webpj-elecpj-homepage-submenu-3073-20261230.md)), 메인 메뉴·도움말의 웹 접근성([E3074](docs/webpj-menu-accessibility-3074-20261230.md)) — [0.26](#web-menu-a11y). 앞서 등록한 2026-12-30의 메인 메뉴 추가 요구(팁 삭제·"지식"·`homepage.js`)는 E3071·E3072에서 마쳤다. 남은 것은 사용자·장치 확인이다 | [0.25](#main-menu-additions)·[사용자 개입](#user-needed) |
-| 지금 이 PC에서 할 수 있는 일 | **위의 23차 말고 자동으로 할 수 있는 새 작업은 없다.** 21차 새 캠페인 [WB-KYIS·EL-KYIS](#keep-your-island)의 첫 구현은 E3058에서 마쳤다. [EL-SUB](#el-sub)는 E3047에서 완료했다. 실제 창 종료 지연은 재발할 때 원인을 판별한다(EL-5-01). Linux x64는 [E3041](docs/elecpj-linux-3041-20261228.md)에서 끝나 사람 확인만 남았다. 정기 회귀는 0.1절을 따른다 | [진행 순서](#next) |
+| 지금 이 PC에서 할 수 있는 일 | **위의 23차와 새 요구 네 가지 말고 자동으로 할 수 있는 새 작업은 없다.** 21차 새 캠페인 [WB-KYIS·EL-KYIS](#keep-your-island)의 첫 구현은 E3058에서 마쳤다. [EL-SUB](#el-sub)는 E3047에서 완료했다. 실제 창 종료 지연은 재발할 때 원인을 판별한다(EL-5-01). Linux x64는 [E3041](docs/elecpj-linux-3041-20261228.md)에서 끝나 사람 확인만 남았다. 정기 회귀는 0.1절을 따른다 | [진행 순서](#next) |
 | 사용자가 할 일 | 21차 캠페인 체감과 완주([WB-KYIS-07](#keep-your-island)), 웹 직접 플레이(UV-1), Electron 편집·LAN·미션 확인(UV-2), 문장 검수(UV-3), 최종 엔딩(UV-6), 어려움 이상 개선 AI 상대(WB-AI20-02·EL-AI20-02) | [사용자 개입](#user-needed) |
 | 장치가 필요한 일 | 물리 모니터·소리·터치(UV-4), PC 두 대·다른 네트워크·다른 GPU·ARM64·macOS·Linux 실행(UV-5) | [0.13](#verification-bundles) |
 | 보류(지시가 있을 때까지 착수하지 않음) | EL-9-89 채팅 줄 18픽셀, WB-AI20-03(= cpppj CP-AIDEF-1), 16차 | [보류 목록](#on-hold) |
@@ -87,6 +88,8 @@ webpj·elecpj의 현재 상태·남은 작업·유효한 결정을 기록한다.
 2026-12-31에 등록한 [22차 커스텀 맵 새 포맷 `nsmap`](#nsmap)은 elecpj 배포본까지 끝났다.
 
 **다음은 [23차 webpj용 커스텀 맵](#web-custom-map)이다(2027-01-01 등록).** WB-CMAP-1~5는 E3088~E3091에서 끝났고 WB-CMAP-6이 남았다.
+
+**그다음은 2027-01-01에 새로 등록한 네 가지다.** 승패 창 실적·패배 연출(WB-KYIS-17), 무한 모드(WB-KYIS-18), [웹 기반 설정 창](#web-panels)(WB-PANEL-1~4·EL-PANEL-1)이며 [공통 등록](LEFT_JOBS.md#kyis-results-endless)에 모았다. 이 순서는 에이전트의 제안이고 사용자가 바꿀 수 있다.
 
 <a id="next-elecpj"></a>
 
@@ -367,6 +370,9 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
   - [x] **WB-KYIS-04 적.** 지상은 정해진 경로, 공중은 직선으로 움직인다. 개체별 HP 배율, 신전 피해와 연소 효과, 처치 수입 25%, 왜곡 표시를 만든다. 완료 기준: 플레이어가 다리를 이어도 적의 경로가 같고, 플레이어의 같은 유닛 HP는 변하지 않는다.
   - [x] **WB-KYIS-05 사용 제한과 가격.** 주문·애시드 바리케이드·효과 없는 유닛을 막고 아크 스파이어를 800 SP로 한다. 완료 기준: 다른 캠페인과 스커미시의 가격·목록은 그대로다.
   - [x] **WB-KYIS-06 검증.** 여섯 스테이지를 시험용 시간 단축으로 끝까지 돌린다. 번들 결과물이 하나이고 9.9MB 이하인지, 기존 캠페인 검사가 그대로 통과하는지 확인한다. 결과: 여섯 스테이지 완주·누수 없음, 웹 Node 26 전체 7,615/7,615, 번들 6,252,548바이트.
+  - [ ] **WB-KYIS-17 승패 창의 실적과 패배 연출(2027-01-01 사용자 요청, webpj·elecpj, 구현 전).** 규칙은 [공통 계약 3.3절](docs/keep-your-island-sacred-contract-20261229.md#results-endless), 완료 기준은 [공통 등록](LEFT_JOBS.md#kyis-results-endless). 고칠 곳: `core/keep-island-waves.js`(승패 순간의 금액 고정), `core/keep-island-world.js`(신전 파괴와 결과 알림 사이의 연출), `core/keep-island-text.js`(자리표시). 선행: CM-KYIS-18.
+  - [ ] **WB-KYIS-18 무한 모드 스테이지(2027-01-01 사용자 요청, webpj·elecpj, 구현 전).** 규칙과 완료 기준은 WB-KYIS-17과 같은 곳. 웹 자료 목록(`tools/prepare-assets.js`)에 일곱째 대본을 더한다. 선행: CM-KYIS-19, WB-KYIS-17.
+  - [ ] **EL-KYIS-06 elecpj 실제 창 확인.** 패배 연출, 실적, 무한 모드와 최고 기록의 `options.cfg` 저장. 선행: WB-KYIS-18.
   - [x] **WB-KYIS-16 추가 조정 네 가지(2026-12-30 AGENTS `837956303`과 사용자 요청, webpj·elecpj).** [E3080](docs/keep-island-balance-e3080-20261230.md) 완료. 규칙은 [공통 계약 3.2절](docs/keep-your-island-sacred-contract-20261229.md#balance-3), 완료 기준은 [공통 등록](LEFT_JOBS.md#keep-your-island-balance-3)을 따른다. 선행: CM-KYIS-16(같은 커밋).
     - [x] **16-01 시작 자금과 웨이브 HP.** `core/keep-island-setup.js`의 대본 머리말이 난이도에 맞는 자금을 쓰게 하고, `keepIslandWaveHp`에 6번째 웨이브부터의 증가율을 넣는다.
     - [x] **16-02 회수 금액.** `core/squid-reward.js`의 `salvageRefund`에 유닛별로 낸 업그레이드 비용을 더하는 선택 장치를 두고 이 캠페인만 연결한다. 메뉴와 지급이 같은 본문을 쓴다. 워크샾은 이미 규칙대로다(썬 워크샾 레벨 III 600, 나머지 250).
@@ -485,6 +491,18 @@ EV-16 원격 참가자의 로컬 교차 회귀는 E3028, EV-17 메타 안내는 
 - [x] **WB-CMAP-4 메인 메뉴의 세 선택지와 파일 불러오기.** [E3090](docs/webpj-edit-menu-3090-20270101.md) 완료. Chromium과 설치된 Firefox에서 파일 선택 창이 열린다. Safari와 휴대폰은 확인하지 않았다. 캔버스 메뉴의 누름에서 파일 선택 창이 열리는지 먼저 확인한다. 완료 기준: 계약 3절의 맵 생성·불러오기·열 수 없는 파일이 여섯 언어에서 된다. 선행: WB-CMAP-3.
 - [x] **WB-CMAP-5 편집 화면, 내려받기 저장, Test Battle.** [E3091](docs/webpj-map-editor-play-3091-20270101.md) 완료. 전투에서 메인 메뉴로 바로 나오면 맵을 잃던 길도 막았다. 저장할 때의 내려받기와 편집 나가기 창(`LeaveEditMode`)의 여섯 언어는 [E3090](docs/webpj-edit-menu-3090-20270101.md)에서 먼저 넣었다. 나머지는 탭을 닫을 때의 경고, 시나리오 편집과 배치, 다른 이름으로 저장, Test Battle을 다녀온 뒤 맵이 그대로인지의 확인이었다. 완료 기준: 계약 3절의 나머지와 6절의 1·4·5번. 선행: WB-CMAP-4.
 - [ ] **WB-CMAP-6 교차 확인과 마무리.** 세 판본과 서로 열기, 크롬·Firefox·설치한 웹 앱, WebMCP 창 조회, 도움말 세 언어와 `docs/formats/nsmap.md`의 웹 안내, 번들 크기. 완료 기준: 계약 6절 전부. 전체 회귀와 웹 배포 ZIP의 시점은 사용자에게 묻는다. 선행: WB-CMAP-5.
+
+<a id="web-panels"></a>
+
+### 0.31 시나리오 편집과 스커미시 설정의 웹 기반 창(webpj·elecpj, 2027-01-01 사용자 요청) — 등록, 구현 전
+
+요구, 화면 구성, 위험, 완료 기준은 [공통 계약](docs/web-setup-panels-contract-20270101.md)이 기준이다. 값을 다루는 부분은 그대로 두고 화면만 바꾼다. 소스는 `webpj/www`에 두고 두 판본이 함께 쓴다. cpppj와 dotnetpj는 대상이 아니다.
+
+- [ ] **WB-PANEL-1 공통 창.** 배경, 포커스, 닫기 확인, 게임 입력 막기, 좁은 화면, 접근성, WebMCP 조회와 누르기. 설정 복사 창과 모드 창이 쓰는 처리를 모은다. 완료 기준: 두 기존 창의 동작이 전과 같고, 한글 조합 입력이 게임에 새지 않는다.
+- [ ] **WB-PANEL-2 스커미시 설정.** 값이 단순해 공통 창을 먼저 검증하기 좋다. 완료 기준: 계약 5절과 7절의 1·4. 선행: WB-PANEL-1.
+- [ ] **WB-PANEL-3 시나리오의 기본·플레이어·유닛·인공지능·동맹.** 완료 기준: 지금 화면의 해당 항목을 모두 고칠 수 있고 같은 입력이면 저장 결과가 같다. 선행: WB-PANEL-1, WB-CMAP-6.
+- [ ] **WB-PANEL-4 메시지와 번역.** 조건별 목록, 본문과 단추, 미리보기, 두 언어 나란히 보기. 완료 기준: 계약 4절과 7절의 1~3. 선행: WB-PANEL-3.
+- [ ] **EL-PANEL-1 elecpj 확인.** 실제 창의 네 해상도와 전체화면·업스케일링, 지금 화면을 누르던 도구 수정, 저장 파일이 cpppj·dotnetpj에서 열리는지. 완료 기준: 계약 7절 전부. 선행: WB-PANEL-2, WB-PANEL-4.
 
 ## 1. 범위와 유지되는 결정
 

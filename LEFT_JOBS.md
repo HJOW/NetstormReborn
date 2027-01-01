@@ -5,6 +5,7 @@
 | 구분 | 남은 일 |
 | --- | --- |
 | **다음 작업(2027-01-01 등록, webpj)** | **[23차 webpj용 커스텀 맵](LEFT_JOBS.webpj.md#web-custom-map).** 웹에서 맵 생성·`nsmap` 불러오기·편집·내려받기를 한다([공통 계약](docs/webpj-custom-map-contract-20270101.md)). 첫 단위인 elecpj 편집기에서 LAN 나누기는 [E3088](docs/elecpj-solo-editor-3088-20270101.md)에서, 공유 모듈을 `webpj/www/editor`로 옮기는 일은 [E3089](docs/webpj-shared-editor-3089-20270101.md)에서, 웹 Edit의 맵 생성과 불러오기는 [E3090](docs/webpj-edit-menu-3090-20270101.md)에서, 편집 화면과 Test Battle 확인은 [E3091](docs/webpj-map-editor-play-3091-20270101.md)에서 끝났다. 다음은 세 판본과 서로 열기와 도움말이다. cpppj와 dotnetpj는 서로 연 맵을 확인할 때만 쓴다 |
+| **그다음 작업(2027-01-01 등록, 구현 전)** | **[새 요구 네 가지](#kyis-results-endless).** ① "Twisted Tide" 승패 창의 실적과 패배 연출, ② 무한 모드 스테이지는 네 판본 공통이고, ③ 시나리오 편집과 ④ 스커미시 설정의 웹 기반 창은 webpj·elecpj만 한다 |
 | 앞선 작업(2026-12-30, 소스 점검에서 발견) | [CM-AUD-1 희생 의식과 대기실의 전용 음악](#cm-aud-1). cpppj 1600, webpj·elecpj E3079로 세 판본 모두 끝났다(dotnetpj는 원래 연결돼 있었다) |
 | 앞선 작업(2027-01-01, 완료) | **[커스텀 맵 목록 창 개편](#editor-map-list).** 한 줄에 맵 하나, 화살표 페이지 버튼, 검색. cpppj 1609·1610, elecpj E3086, dotnetpj 2.522에서 끝났고 webpj는 제외다. 이어서 [이름 창의 입력 칸](docs/fort-name-window-20270101.md)도 고쳤고, 세 판본의 전체 회귀와 배포본까지 끝났다([배포 기록](docs/release-20270101.md)) |
 | 앞선 작업(2026-12-31 등록, 완료) | **[22차 커스텀 맵 새 포맷 `nsmap`](#nsmap).** 공통 자료와 cpppj·elecpj([E3084](docs/elecpj-nsmap-3084-20261231.md))·dotnetpj([2.517~2.519](docs/dotnet-nsmap-2519-20261231.md)) 구현과 서로 여는 확인이 끝났다. 배포본 확인과 맵 제작 안내도 끝났다([배포 기록](docs/nsmap-release-20261231.md)). [CM-GUIDE-1](#cm-guide-1)과 cpppj 전체 회귀도 끝났다([배포 기록](docs/guides-release-20261231.md)). 맨 마지막으로 미룬 [cpppj의 16차 FSR 3.1](#cpp-stage-16-18-21)도 [1607](docs/cpp-fsr31-1607-20261231.md)에서 끝나 **cpppj에 등록된 자동 작업은 없다.** 1607의 전체 회귀와 배포 ZIP도 끝났다([배포 기록](docs/fsr31-release-20261231.md)). 2026-12-30에 등록한 [21차 "Twisted Tide" 추가 조정](#keep-your-island-balance-3)은 네 판본 모두 끝났다([E3080](docs/keep-island-balance-e3080-20261230.md), [2.514·1601](docs/keep-island-balance-dn2514-cp1601-20261230.md)) |
@@ -613,6 +614,28 @@ AGENTS.md `69e76d135`에서 바뀌었다. **순서는 사용자가 정했다: we
 - [x] **DN-KYIS-15 dotnetpj.** [2.514](docs/keep-island-balance-dn2514-cp1601-20261230.md) 완료. [DN 인계](LEFT_JOBS.dotnetpj.md#keep-your-island).
 - [x] **CP-KYIS-7 cpppj.** [1601](docs/keep-island-balance-dn2514-cp1601-20261230.md) 완료. 다시 시작해도 처음 난이도가 남던 결함도 고쳤다. 전류의 두 연결 지점을 모두 고치고 실제 실행에서 피해를 쟀다.
 - **완료 기준(네 판본 공통):** 다섯 난이도의 시작 자금이 맞고 다시 시작해도 같다. 1~5번째 웨이브의 적 HP는 전과 같고 6·10·20·40번째가 계약 표와 같다. Arc Spire가 10레벨까지 오르고 공격력 145%, 이어진 두 스파이어 중 낮은 레벨이 방향마다 따로 적용된다. 업그레이드 중에 회수하면 워크샾처럼 방금 낸 비용은 빠진다. 업그레이드한 유닛의 회수 금액이 메뉴와 실제 지급에서 같고 계약의 예와 맞으며, HP를 깎으면 줄고 절반 아래면 0이다. 워크샾, 다른 미션, 적은 바뀌지 않는다.
+
+<a id="kyis-results-endless"></a>
+
+### 0.36 2027-01-01 새 요구 네 가지 — 등록, 구현 전
+
+사용자가 2027-01-01에 요청했다. AGENTS.md에는 아직 없다(에이전트는 그 문서를 고칠 수 없다).
+
+| 요구 | 대상 | 기준 문서 |
+| --- | --- | --- |
+| ① "Twisted Tide" 승리·패배 창에 보유 스톰파워와 실적, 패배 창 전에 플레이어 유닛이 모두 부서지는 연출 | 네 판본 | [공통 계약 3.3절](docs/keep-your-island-sacred-contract-20261229.md#results-endless) |
+| ② "Twisted Tide" 무한 모드 스테이지. 승리가 없고 적의 HP가 계속 늘어난다 | 네 판본 | 같은 곳 |
+| ③ 커스텀 맵의 시나리오 편집을 웹 기반 창으로 | webpj·elecpj | [웹 기반 설정 창 계약](docs/web-setup-panels-contract-20270101.md)·[WB 항목](LEFT_JOBS.webpj.md#web-panels) |
+| ④ 스커미시 시작 전 설정을 웹 기반 창으로 | webpj·elecpj | 같은 곳 |
+
+계약에서 **[기본]** 으로 적은 것은 에이전트가 정한 값이다. 사용자가 바꾸면 계약부터 고친다. ①과 ②의 순서는 앞선 변경과 같게 공통 자료 → webpj·elecpj → dotnetpj → cpppj다.
+
+- [ ] **CM-KYIS-18 실적 문구.** 여섯 스테이지의 여섯 언어 대본에 보유 스톰파워를 넣고, 패배 구역에 시간·처치 수·스톰파워·웨이브를 넣는다. 검사기가 자리표시가 빠진 언어를 잡는다. 완료 기준: `python tools/keep_island_check.py` 통과.
+- [ ] **CM-KYIS-19 무한 모드 자료.** 일곱째 스테이지의 지도와 되풀이할 웨이브 묶음, HP 증가율, 적 수 상한, 이름과 이야기(여섯 언어), 목록 줄. 스테이지가 여섯이라고 정해 둔 검사기와 배포 목록을 고친다. 완료 기준: 검사기가 200번째 웨이브까지의 HP와 적 수를 계산해 상한을 확인한다. 선행: CM-KYIS-18.
+- [ ] **CP-KYIS-8 cpppj의 실적과 패배 연출.** 선행: DN-KYIS-18.
+- [ ] **CP-KYIS-9 cpppj의 무한 모드.** 선행: DN-KYIS-19.
+- **완료 기준(①, 네 판본 공통):** 승리와 패배 창의 금액이 승패가 정해진 순간과 같다. 패배하면 플레이어의 모든 유닛이 부서지고 폭발이 끝난 뒤 창이 뜬다. 일시 정지, 다시 시작, 나가기를 연출 도중에 해도 멈추거나 다음 판에 남지 않는다. 연출이 처치 수와 금액을 바꾸지 않는다.
+- **완료 기준(②, 네 판본 공통):** 승리 창이 나오지 않고 200웨이브를 시험용 시간 단축으로 지나도 객체와 메모리가 늘어난 채 남지 않는다. 같은 웨이브의 적 구성과 HP가 네 판본에서 같다. 최고 기록이 저장되고 Reset All에서 지워진다. 기존 여섯 스테이지는 그대로다.
 
 <a id="nsmap"></a>
 
