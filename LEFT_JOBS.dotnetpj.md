@@ -10,9 +10,9 @@
 
 | 구분 | 지금 있는 일 | 자세한 곳 |
 | --- | --- | --- |
-| **다음 작업** | 등록된 구현 작업은 없다. [모든 행동의 난이도 배율과 시작 섬](#dn-aicad)은 [2.529](docs/ai-cadence-1615-20270102.md)에서 끝났다. 전체 회귀는 2.529에서 통과했다([기록](docs/release-20270103.md#regression)). **Windows 배포본 2.530은 DLSS를 넣어 만들었고([기록](docs/dotnet-dlss-fetch-20270103.md)), 두 해상도에서 실행을 확인했다. 그때 찾은 [Windows 배율 결함 DN-DPI-1](#dn-dpi-1)과 Linux 배포본이 남았다([DN-REL-2529](#dn-release-dlss)).** [16차 DLSS 4.5](#dotnet-dlss)는 [2.527](docs/dotnet-dlss-2527-20270102.md)에서 Windows x64까지 끝났다. Linux는 사용자 지시로 미뤘다. 그 앞의 작업은 다음과 같이 끝났다. [22차 커스텀 맵 새 포맷 `nsmap`](#nsmap) 구현은 [2.517~2.519](docs/dotnet-nsmap-2519-20261231.md)에서 끝났다. 배포본도 확인했다([배포 기록](docs/nsmap-release-20261231.md)). 전체 회귀는 2.519에서 실패 0이다. [CM-GUIDE-1](LEFT_JOBS.md#cm-guide-1)도 [2.520](docs/dotnet-guides-2520-20261231.md)에서 끝났다. [커스텀 맵 목록 창 개편](#editor-map-list)(DN-MAPLIST-1~2)도 [2.522](docs/dotnet-map-list-2522-20270101.md)에서 끝났다. 전체 회귀와 배포본도 2.523에서 끝났다([배포 기록](docs/release-20270101.md)). [21차 추가 조정](#keep-your-island)(DN-KYIS-15)은 [2.514](docs/keep-island-balance-dn2514-cp1601-20261230.md)에서 끝났다. 그 앞에 등록된 작업은 모두 끝났다. 2026-12-30의 메인 메뉴 추가 요구(DN-TIP-1, DN-KNOW-1~2)는 2.510에서, 2026-12-29에 등록한 작업은 2.502~2.509에서 끝났다 | [작업 항목](#main-menu-additions) |
+| **다음 작업** | **[DN-DPI-1 Windows 배율이 100%가 아닐 때의 출력 크기](#dn-dpi-1)(2027-01-03 사용자 지시, 2.531).** 배율 125%의 4K 전체 화면이 3072×1728까지만 그려진다. 그 밖에 등록된 구현 작업은 없다. [모든 행동의 난이도 배율과 시작 섬](#dn-aicad)은 [2.529](docs/ai-cadence-1615-20270102.md)에서 끝났다. 전체 회귀는 2.529에서 통과했다([기록](docs/release-20270103.md#regression)). **Windows 배포본 2.530은 DLSS를 넣어 만들었고([기록](docs/dotnet-dlss-fetch-20270103.md)), 두 해상도에서 실행을 확인했다. Linux 배포본이 남았다([DN-REL-2529](#dn-release-dlss)).** [16차 DLSS 4.5](#dotnet-dlss)는 [2.527](docs/dotnet-dlss-2527-20270102.md)에서 Windows x64까지 끝났다. Linux는 사용자 지시로 미뤘다. 그 앞의 작업은 다음과 같이 끝났다. [22차 커스텀 맵 새 포맷 `nsmap`](#nsmap) 구현은 [2.517~2.519](docs/dotnet-nsmap-2519-20261231.md)에서 끝났다. 배포본도 확인했다([배포 기록](docs/nsmap-release-20261231.md)). 전체 회귀는 2.519에서 실패 0이다. [CM-GUIDE-1](LEFT_JOBS.md#cm-guide-1)도 [2.520](docs/dotnet-guides-2520-20261231.md)에서 끝났다. [커스텀 맵 목록 창 개편](#editor-map-list)(DN-MAPLIST-1~2)도 [2.522](docs/dotnet-map-list-2522-20270101.md)에서 끝났다. 전체 회귀와 배포본도 2.523에서 끝났다([배포 기록](docs/release-20270101.md)). [21차 추가 조정](#keep-your-island)(DN-KYIS-15)은 [2.514](docs/keep-island-balance-dn2514-cp1601-20261230.md)에서 끝났다. 그 앞에 등록된 작업은 모두 끝났다. 2026-12-30의 메인 메뉴 추가 요구(DN-TIP-1, DN-KNOW-1~2)는 2.510에서, 2026-12-29에 등록한 작업은 2.502~2.509에서 끝났다 | [작업 항목](#main-menu-additions) |
 | 새로 등록된 일(2027-01-01) | 21차 캠페인의 승패 창 실적·패배 연출과 무한 모드([DN-KYIS-18·19](#keep-your-island))는 [2.524](docs/keep-island-results-endless-dn2524-cp1612-20270101.md)에서 끝났고 2.525 배포본에 들어 있다 | [공통 등록](LEFT_JOBS.md#kyis-results-endless) |
-| 이 PC에서 바로 할 수 있는 일 | 사용자 확인·장치·허락 없이 할 수 있는 새 구현은 없다. 21차 캠페인([DN-KYIS](#keep-your-island))은 2.496에서 끝났다. 정기 전체 회귀([5절](#regression-next))는 시작 시점을 사용자에게 묻는다. Linux 영상·모드 라이브러리(R10-08·09)는 2.506에서 끝났다 | [DN-KYIS](#keep-your-island)·[재대조](#dn-experience)·[FSR 3.1](#dotnet-dlss)·[R10](#r10-detail) |
+| 이 PC에서 바로 할 수 있는 일 | [DN-DPI-1](#dn-dpi-1)의 구현과 시험(HJOW-X3D는 배율 125%의 4K 화면이라 바로 재현된다. 창을 띄우는 확인은 사용자 허락이 필요하다). 21차 캠페인([DN-KYIS](#keep-your-island))은 2.496에서 끝났다. 정기 전체 회귀([5절](#regression-next))는 시작 시점을 사용자에게 묻는다. Linux 영상·모드 라이브러리(R10-08·09)는 2.506에서 끝났다 | [DN-KYIS](#keep-your-island)·[재대조](#dn-experience)·[FSR 3.1](#dotnet-dlss)·[R10](#r10-detail) |
 | 다른 PC·장치가 필요한 일 | RTX 20·30·40이 있는 Windows PC(DLSS의 부담), 실제 GPU가 있는 Linux, PC 두 대의 LAN, Apple Silicon Mac, Windows 11/ARM·4K·다른 GPU | [DN-V6](#verify-bundles)·[R10](#r10-detail) |
 | 사용자가 할 일 | 직접 플레이·완주, 전체화면·소리·터치, 번역 문장 검수 | [사용자 개입 목록](#user-needed) |
 | 보류(지시 전에는 하지 않음) | 조각 회전 대체(D11), 한국어 글자 선명도(D8), 알려진 버그의 재현 조건(D4), 개선 AI의 후속 조정, 제작자용 명령, `TEST02.fort` | [보류 목록](#on-hold) |
@@ -89,6 +89,8 @@
 
 - [x] **DN-AISAFE-1 cpppj 변경 이식.** 2.503 완료([기록](docs/dotnet-canon-2503-20261229.md)). 대상은 `AiImprovedStrategy.cs`·`AiImprovedDirector.cs`·`HostSession.AiImproved.cs`·`HostSession.AiPriests.cs`와 시험이다. 완료 기준: cpppj와 수치·판단 순서가 같고 계약의 단위 시험이 통과하며, 보통 난이도와 데모의 결과가 변경 전과 같다. 선행: CP-AISAFE-1~3.
 
+
+- **먼저 할 일(2027-01-03 사용자 지시).** [DN-DPI-1 Windows 배율이 100%가 아닐 때의 출력 크기](#dn-dpi-1). 아래 번호보다 앞선다.
 
 1. **DN-EXP 플레이 경험 재대조(재대조 항목 중 최우선).** [0.17](#dn-experience)의 진행 순서를 따른다. F-01·I-01·S-01~S-05·F-09는 2.482에서 끝났다. I-02~I-06·I-09~I-12는 2.483, F-02·I-07·I-08은 2.484에서 끝났다. S-06~S-08·F-03~F-06·H-03~H-06·H-14·I-14는 2.485에서 끝났다. [대조] 항목 대부분은 2.486에서 끝났다. 남은 것은 사람이 봐야 하는 T-01·T-07(대피)·S-11·H-15다. 재대조에서 이 PC로 할 구현은 마쳤다.
 2. **DN-FSR31 FSR 3.1.** 연결과 옵션은 [2.491](docs/dotnet-fsr31-2491-20261228.md), 배포 ZIP 확인은 [2.492](docs/dotnet-linux-server-2492-20261228.md)에서 끝났다. 남은 것은 [사용자] 별도 그래픽 카드와 실제 4K 화면이다([3.5](#dotnet-dlss)).
@@ -595,8 +597,16 @@ Linux·Mac의 글꼴 대체는 [R10-07](#r10-detail), 물리 화면/문장 검�
 
 - [x] **DN-REL-2529-01 Windows 배포본.** HJOW-X3D에서 만들었다. 전체 회귀 11,869건 통과, DLSS 시험 6건 포함. 표시 이름을 바꾼 2.530으로 다시 만들었다(관련 시험 275건 통과).
 - [x] **DN-REL-2529-02 배포본 실행 확인.** 2.530을 두 그래픽 모드, 1920×1080과 3840×2160에서 확인했다([기록](docs/dotnet-dlss-fetch-20270103.md#run-2530)).
-- [ ] <a id="dn-dpi-1"></a>**DN-DPI-1 Windows 배율이 100%가 아닐 때의 출력 크기.** 배율 125%의 4K 전체 화면이 3072×1728까지만 그려지고 Windows가 늘린다([원인과 근거](docs/dotnet-dlss-fetch-20270103.md#run-2530)). cpppj처럼 시작할 때 DPI 인식을 선언한다. 완료 기준: 125%에서 전체 화면 출력이 3840×2160이고, 창 모드의 크기와 마우스 좌표, 로딩 화면 글자가 맞는다. 고치면 배율이 있는 PC에서 창이 지금보다 작게 보인다. 사용자 결정 대기.
 - [ ] **DN-REL-2529-03 Linux 배포본.** .NET 10 SDK와 CMake가 있는 Linux에서 `package-dotnetpj.sh`로 만든다.
+
+<a id="dn-dpi-1"></a>**DN-DPI-1 Windows 배율이 100%가 아닐 때의 출력 크기(다음 작업, 2027-01-03 사용자 지시).** 배율 125%의 4K 전체 화면이 3072×1728까지만 그려지고 나머지는 Windows가 늘린다. 1920×1080 창도 2400×1350으로 늘어난다. DLSS와 FSR 3.1에서 같다([근거](docs/dotnet-dlss-fetch-20270103.md#run-2530)).
+
+- 원인: `Netstorm.Game.csproj`의 `ApplicationHighDpiMode`는 WinForms 전용이라 효과가 없고 실행 파일에 DPI 선언이 없다. cpppj는 `ClientMain.cpp`의 `EnableModernScreenDpi`에서 창을 만들기 전에 모니터별 DPI 인식(V2)을 선언한다.
+- 달라지는 점: 배율이 있는 PC에서 창 모드의 창이 지금보다 작게, 실제 화소 크기로 보인다.
+
+- [ ] **DN-DPI-1-01 DPI 인식 선언.** cpppj와 같은 방식으로 창과 그래픽 장치를 만들기 전에 선언하고, 효과 없는 속성은 지운다. Linux에서는 아무 일도 하지 않아야 한다. 완료 기준: 배율 125%의 4K 전체 화면에서 로그의 출력 크기가 두 그래픽 모드 모두 3840×2160이다.
+- [ ] **DN-DPI-1-02 함께 바뀌는 곳 확인.** 창 모드의 크기와 위치, 마우스 좌표, 전체 화면 전환, 시작 로딩 화면의 글자 크기(`LoadingTextHeight`가 시스템 DPI를 읽는다), OpenGL 대체 경로를 본다. 완료 기준: 1920×1080 창의 안쪽이 실제 1920×1080이고 클릭 위치가 맞으며 글자가 화면을 벗어나지 않는다.
+- [ ] **DN-DPI-1-03 시험과 배포본.** 관련 Client 시험을 돌리고 2.531 Windows 배포본을 만들어 1920×1080과 3840×2160에서 다시 확인한다. 배율 100%인 PC에서 전과 같은지도 본다.
 
 **먼저 풀어야 했던 문제(2.490에서 해결).** FSR 1.0은 완성된 화면 한 장만 있으면 되지만 FSR 3.1의 업스케일링은 여러 프레임을 모으는 방식이라 화면 색 말고도 픽셀별 움직임(모션 벡터), 깊이, 프레임마다 조금씩 어긋나게 그린 화면(지터)이 필요하다. 이 게임은 8비트 2D 그림을 합성한 화면이라 이 자료가 없다. 카메라 이동과 유닛 이동에서 만들어 내는 방법을 먼저 정해야 하고, 그림이 번지거나 잔상이 남는지가 성패를 가른다.
 
