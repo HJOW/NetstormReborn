@@ -46,12 +46,13 @@ public static class BridgeLayout
     private const float RailStep = 0.008f;
 
     /// <summary>놓을 모델 이름과 자리를 모두 돌려준다. 행렬은 <see cref="Size"/>로 맞춘 모델(가로·세로 가운데가 0, 윗면이 0)에 곱한다.</summary>
-    /// <param name="map">다리와 섬 칸을 가진 지도다.</param>
-    public static List<(string Model, Matrix4x4 Place)> Build(SampleMap map)
+    /// <param name="bridges">다리 칸과 상태다. 칸 (x, y)는 월드의 x~x+1, y~y+1을 차지한다.</param>
+    /// <param name="walkable">걸어서 지날 수 있는 칸인지 알려 주는 함수다. 섬과 다리가 해당한다.</param>
+    public static List<(string Model, Matrix4x4 Place)> Build(IEnumerable<KeyValuePair<(int X, int Y), BridgeCell>> bridges, Func<int, int, bool> walkable)
     {
         var places = new List<(string, Matrix4x4)>();
         // 칸마다 바닥 하나와, 열린 쪽의 난간을 놓는다
-        foreach (var ((x, y), cell) in map.Bridges)
+        foreach (var ((x, y), cell) in bridges)
         {
             var center = new Vector3(x + 0.5f, DeckTop, y + 0.5f);
             if (cell.Broken >= 0)
@@ -59,7 +60,7 @@ public static class BridgeLayout
                 places.Add((cell.State == BridgeState.Hard ? HardEnd : End, Turn(2 - cell.Broken) * Matrix4x4.CreateTranslation(center)));
                 continue;
             }
-            bool left = map.IsWalkable(x - 1, y), right = map.IsWalkable(x + 1, y), up = map.IsWalkable(x, y - 1), down = map.IsWalkable(x, y + 1);
+            bool left = walkable(x - 1, y), right = walkable(x + 1, y), up = walkable(x, y - 1), down = walkable(x, y + 1);
             // 널은 걷는 방향과 엇갈리게 놓는다. 강화된 모델만 널이 X 방향이다
             bool alongX = (left ? 1 : 0) + (right ? 1 : 0) >= (up ? 1 : 0) + (down ? 1 : 0);
             places.Add((Decks[(int)cell.State], Turn(alongX != (cell.State == BridgeState.Hard) ? 0 : 1) * Matrix4x4.CreateTranslation(center)));

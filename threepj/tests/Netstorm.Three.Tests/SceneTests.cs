@@ -236,11 +236,74 @@ public sealed class SceneTests
         Assert.Equal(-size.Y, mesh.Vertices.Min(vertex => vertex.Position.Y), 0.001f);
     }
 
+    /// <summary>걷는 유닛의 방향 글자는 북쪽(-Z)부터 시계 방향으로 45도씩 돈다.</summary>
+    [Theory]
+    [InlineData('A', 0, -1)]
+    [InlineData('C', 1, 0)]
+    [InlineData('E', 0, 1)]
+    [InlineData('G', -1, 0)]
+    public void Walker_FacesTheLetterDirection(char side, float x, float z)
+    {
+        Vector3 facing = Vector3.TransformNormal(Vector3.UnitZ, Matrix4x4.CreateRotationY(Assert.NotNull(UnitPose.Walker(side))));
+        Assert.True(Vector3.Distance(new Vector3(x, 0, z), facing) < 0.001f);
+        Assert.Null(UnitPose.Walker('K'));
+    }
+
+    /// <summary>네 방향 글자 L·M·N·O는 북·동·남·서다.</summary>
+    [Theory]
+    [InlineData('L', 0, -1)]
+    [InlineData('M', 1, 0)]
+    [InlineData('N', 0, 1)]
+    [InlineData('O', -1, 0)]
+    public void Quarter_FacesTheLetterDirection(char side, float x, float z)
+    {
+        Vector3 facing = Vector3.TransformNormal(Vector3.UnitZ, Matrix4x4.CreateRotationY(Assert.NotNull(UnitPose.Quarter(side))));
+        Assert.True(Vector3.Distance(new Vector3(x, 0, z), facing) < 0.001f);
+    }
+
+    /// <summary>썬 캐논의 네 발사 자세는 포신을 눕히고, 기본 자세는 거의 세운다. 범위 밖 번호도 기본 자세다.</summary>
+    [Fact]
+    public void Cannon_AimsInFourDirections()
+    {
+        float[] yaws = [0, MathF.PI, -MathF.PI / 2, MathF.PI / 2];
+        // 첫 네 장이 남·북·서·동으로 쏘는 모습이다
+        for (int i = 0; i < 4; i++)
+        {
+            Assert.Equal(yaws[i], UnitPose.Cannon(i).Yaw, 3);
+            Assert.True(UnitPose.Cannon(i).Pitch < 0.1f);
+        }
+        Assert.True(UnitPose.Cannon(16).Pitch > 1.4f);
+        Assert.Equal(UnitPose.Cannon(16), UnitPose.Cannon(99));
+    }
+
+    /// <summary>방향을 바꿀 때는 가까운 쪽으로 돈다.</summary>
+    [Fact]
+    public void Approach_TurnsTheShortWay()
+    {
+        Assert.Equal(3.1f + (MathF.Tau - 6.2f) / 2, UnitPose.Approach(3.1f, -3.1f, 0.5f), 3);
+        Assert.Equal(1, UnitPose.Approach(0, 1, 5), 3);
+    }
+
+    /// <summary>뼈대 행렬은 반복하지 않으면 마지막 자세에서 멈추고, 반복하면 한 바퀴 뒤 처음과 같다.</summary>
+    [Fact]
+    public void Bones_LoopOrHoldTheLastPose()
+    {
+        GlbModel walk = GlbModel.Load(Model("priest-walk"));
+        List<Matrix4x4> first = [], looped = [], held = [], late = [];
+        walk.Bones(0, first); walk.Bones(walk.Duration, looped);
+        walk.Bones(walk.Duration * 3, held, false); walk.Bones(walk.Duration * 9, late, false);
+        Assert.NotEmpty(first);
+        Assert.Equal(first.Count, looped.Count);
+        // 행렬마다 처음 자세와 같아야 한다
+        for (int i = 0; i < first.Count; i++) Assert.True(Vector3.Distance(first[i].Translation, looped[i].Translation) < 0.01f);
+        Assert.Equal(held, late);
+    }
+
     /// <summary>다리 칸마다 바닥이 하나이고, 난간은 지날 수 없는 쪽에만 있으며, 부러진 끝은 바깥을 향한다.</summary>
     [Fact]
     public void BridgeLayout_PutsRailsOnOpenSides()
     {
-        var places = BridgeLayout.Build(Map);
+        var places = BridgeLayout.Build(Map.Bridges, Map.IsWalkable);
         int open = Map.Bridges.Where(item => item.Value.Broken < 0).Sum(item => new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Count(step => !Map.IsWalkable(item.Key.X + step.Item1, item.Key.Y + step.Item2)));
         Assert.Equal(open, places.Count(item => item.Model == BridgeLayout.Rail));
         Assert.Equal(Map.Bridges.Count, places.Count(item => item.Model != BridgeLayout.Rail));

@@ -4,9 +4,11 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Vulkan 네이티브 백엔드. 장치 핸들을 꺼내는 기능(FSR·DLSS 연결용)이 3.8.6부터 있다 -->
-    <PackageVersion Include="MonoGame.Framework.Native" Version="3.8.6.1" />
-    <PackageVersion Include="MonoGame.Runtime.Windows.Vulkan" Version="3.8.6.1" />
+    <!-- 게임 창·입력·소리. 화면 출력은 Vortice.Vulkan으로 직접 한다 -->
+    <PackageVersion Include="MonoGame.Framework.DesktopGL" Version="3.8.5.1" />
+    <PackageVersion Include="Vortice.Vulkan" Version="3.4.0" />
+    <PackageVersion Include="Vortice.ShaderCompiler" Version="1.10.0" />
+    <PackageVersion Include="StbImageSharp" Version="2.30.16" />
     <!-- GLB(메시·뼈대·동작) 읽기, MIT -->
     <PackageVersion Include="SharpGLTF.Core" Version="1.0.7" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />

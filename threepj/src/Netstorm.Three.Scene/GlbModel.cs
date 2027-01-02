@@ -96,6 +96,19 @@ public sealed class GlbModel
         if (Image.Length == 0 && part.Material?.FindChannel("BaseColor")?.Texture?.PrimaryImage is { } image) Image = image.Content.Content.ToArray();
     }
 
+    /// <summary>지정한 시각의 뼈대 행렬을 목록 끝에 더한다. GPU가 정점을 옮길 때 쓴다.</summary>
+    /// <param name="seconds">동작을 시작한 뒤 흐른 시간이다.</param>
+    /// <param name="output">더할 목록이다. <see cref="BoneCount"/>개가 늘어난다.</param>
+    /// <param name="loop">참이면 처음부터 되풀이하고, 거짓이면 마지막 자세에서 멈춘다.</param>
+    public void Bones(float seconds, List<Matrix4x4> output, bool loop = true)
+    {
+        float place = Duration <= 0 ? 0 : loop ? MathF.Max(0, seconds) % Duration / Duration * _frames.Length : MathF.Min(seconds / Duration * _frames.Length, _frames.Length - 1);
+        int frame = (int)place % _frames.Length;
+        Matrix4x4[] before = _frames[frame], after = _frames[(frame + 1) % _frames.Length];
+        // 이웃한 두 장 사이를 시간 비율로 잇는다
+        for (int i = 0; i < before.Length; i++) output.Add(Matrix4x4.Lerp(before[i], after[i], place - MathF.Floor(place)));
+    }
+
     /// <summary>
     /// 지정한 시각의 자세로 모든 정점을 옮긴다.
     /// MonoGame 3.8.6.1의 Vulkan 백엔드에서 SkinnedEffect가 기본값으로도 실패해 CPU에서 계산한다(2027-01-02).
