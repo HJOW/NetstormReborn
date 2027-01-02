@@ -110,7 +110,8 @@
   - **dotnetpj·threepj:** 구성에 쓴 Visual Studio가 지워지면 네이티브 DLL 캐시를 새로 만든다. dotnetpj 배포본은 `R.exe`가 cpppj 소스보다 오래되면 경고하고, 서버와 런타임의 버전·해시를 `BUILD_INFO.txt`에 적는다. 런타임 DLL은 Visual Studio 재배포 폴더와 `System32` 가운데 버전이 높은 쪽을 쓴다.
   - **elecpj:** `package-windows.ps1`을 PowerShell 창에서 직접 부를 때의 상대 경로를 현재 위치 기준으로 읽는다.
   - **확인(HJOW-X3D):** 위 상황을 임시 폴더에서 다시 만들어 통과했다. 2022 캐시가 남은 저장소 사본에서 cpppj 배포 ZIP, 이 저장소에서 dotnetpj 배포 ZIP을 만들었고(모두 임시 폴더), threepj Release 빌드 오류 0, 소스 배포 검사 111건 실패 0이다.
-  - **하지 않은 것:** webpj·elecpj 배포본 제작, 리눅스·맥 스크립트 실행, 전체 회귀, 새 배포본. 게임 코드는 그대로라 제품 번호도 그대로다.
+  - **하지 않은 것:** webpj·elecpj 배포본 제작, 리눅스·맥 스크립트 실행, 새 배포본. 게임 코드는 그대로라 제품 번호도 그대로다.
+  - **전체 회귀(2027-01-02, HJOW-Athlon, 커밋 `5f97960d3`, 사용자 요청):** 세 프로젝트를 Release로 빌드(오류 0)한 뒤 cpppj 5,661, dotnetpj 11,851(Assets 418, Core 4,979, Client 6,439, Upscale 15), threepj 68건 모두 실패 0이다. 소스 배포 검사 111건도 통과했다. cpppj는 이름별로 나눠 실행하고 `--list`의 5,661개가 모두 실행된 것을 대조했다. dotnetpj의 실제 음향 장치 시험 2건은 전과 같이 돌리지 않았다. 사용자 저장 폴더는 전후 해시가 같다. webpj·elecpj는 돌리지 않았다.
 
 <a id="cpp-end-handoff"></a>
 
