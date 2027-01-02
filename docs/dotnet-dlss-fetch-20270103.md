@@ -64,14 +64,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File dotnetpj\package-dotnetpj.ps
 
 ## 배포본
 
-`dist/netstorm-dotnetpj-2.529-win-x64.zip`, 298,762,137바이트, 2,274항목, 커밋 `565fee1c6`.
+배포할 것은 **2.530**이다. 2.529와 항목 이름이 같고, 게임 DLL과 README·빌드 정보만 다르다.
 
-- ZIP SHA-256: `58f4d492ded5c6d4c30478036410af96349dc639022430e66dd57d5b2d61de3d`
+| `dist/`의 파일 | 크기 | 항목 | 커밋 | SHA-256 |
+| --- | ---: | ---: | --- | --- |
+| `netstorm-dotnetpj-2.530-win-x64.zip` | 298,762,130 | 2,274 | `f1c915e8f` | `b84518760f7a8bdec29b25c3ee908cf880e41eb6a1a7f3ddbdb35bed2760f639` |
+| `netstorm-dotnetpj-2.529-win-x64.zip` | 298,762,137 | 2,274 | `565fee1c6` | `58f4d492ded5c6d4c30478036410af96349dc639022430e66dd57d5b2d61de3d` |
+
 - `nvngx_dlss.dll`은 310.9.16의 배포용 파일과 해시가 같고 NVIDIA 서명이 유효하다. `NetstormDlss.dll`, 라이선스, 제3자 고지도 들어 있다.
 - `R.exe`는 cpppj 1615 소스로 다시 빌드했다.
 - 압축 검사에서 손상된 항목이 없고, 디버그 기호·`.lib`·`MyOnlineGame.fort`가 들어 있지 않다.
 
 ## 확인하지 않은 것
 
-- **이 ZIP을 풀어 게임을 실행하지 않았다.** HJOW-X3D에서 창을 띄우려면 사용자 확인이 필요하다.
+- **두 ZIP 모두 풀어서 게임을 실행하지 않았다.** HJOW-X3D에서 창을 띄우려면 사용자 확인이 필요하다.
 - Linux 배포본은 만들지 않았다. 이 PC의 WSL에 .NET SDK와 CMake가 없다. Linux판에는 DLSS가 없다.
