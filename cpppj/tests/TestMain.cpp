@@ -77,7 +77,7 @@ int main(int argc,char** argv) {
         const bool passed = netstorm::test::FailureCount() == failuresBefore;
         if (passed && !skipReason.empty()) { ++skipped;std::printf("[SKIP] %s (%s)\n",testCase.name,skipReason.c_str()); }
         else std::printf("[%s] %s\n", passed ? " OK " : "FAIL", testCase.name);
-        if (trace) std::fflush(stdout); // 완료된 사례와 다음 시작 사이의 경계를 파일에 보존한다.
+        std::fflush(stdout); // 완료된 사례와 다음 시작 사이의 경계를 파일에 보존한다. 표준 오류의 실패 위치가 그 사례의 결과 줄 바로 앞에 놓여 tools/ci_cpp_test_failures.py가 짝을 짓는다(2027-01-02 CM-CI-3).
     }
     if (filtered && executed==0) netstorm::test::ReportFailure(__FILE__,__LINE__,"필터와 일치하는 검사가 없습니다");
     if (resumed && executed==0) netstorm::test::ReportFailure(__FILE__,__LINE__,"지정한 경계 뒤에 실행할 검사가 없습니다"); // 없는 경계와 마지막 사례를 정상 성공으로 세지 않는다.

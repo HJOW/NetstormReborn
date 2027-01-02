@@ -90,7 +90,8 @@
   - **두 번째 결과(`20261227-10`, 두 OS 공통):** Core 4,980건 중 `CppPortMapTests.PortMapBasesResolveToCommitObjects` 1건 실패. CI가 최근 커밋만 내려받아 `PORT_MAP.tsv`의 기준 커밋이 없었다. dotnetpj 작업이 전체 커밋 이력을 받되 지난 파일 내용은 빼도록(`fetch-depth: 0`, `filter: blob:none`) 고쳤다. 로컬 복제로 확인: 최근 커밋만 받으면 고유 기준 커밋 956개가 모두 없어 같은 오류, 고친 방식이면 956개가 모두 있고 시험도 통과. GitHub 재실행 확인은 남았다. Windows에서도 같은 시험이 실패했고 Assets 405건·Upscale 15건은 통과했다. Ubuntu의 Assets·Upscale 결과는 전달받은 내용에 없었다.
   - **세 번째 결과(2026-12-27, 사용자 전달):** 위 두 수정이 들어간 실행에서 dotnetpj 작업은 Windows와 Ubuntu 모두 빌드·시험이 성공했다. cpppj 작업은 아직 실행 중이라 결과를 기다린다.
   - **네 번째 결과(2027-01-02, 사용자 전달, `cpp-build-test`):** 빌드는 지나고 시험에서 검사 8개가 실패했다. GitHub의 짧은 TEMP 경로(`RUNNER~1`)로 생긴 시험 쪽 문제 7개와 Visual Studio 2022에서만 나는 정규식 예외 1개였다. 같은 조건을 만들어 8개를 재현했고 [CP1614](docs/cpp-ci-fix-1614-20270102.md)에서 모두 고쳤다. dotnetpj 작업은 최근 실행에서 두 OS 모두 성공이다. 남은 것은 사용자가 올린 뒤의 `cpp-build-test` 성공 확인이다.
-  - 완료 기준: 위 두 수정이 들어간 실행에서 dotnetpj 두 작업과 cpppj 작업이 끝까지 통과한다.
+  - 완료 기준: 위 수정이 들어간 실행에서 dotnetpj 두 작업과 cpppj 작업이 끝까지 통과한다.
+- [x] **CM-CI-3 cpppj CI의 병렬 빌드와 실패 시험 모아 보기(2027-01-02 사용자 지시).** 빌드에 `build-cpppj.ps1`과 같은 병렬 옵션을 코어 수만큼 넣었다(전에는 차례로 빌드해 약 3시간). 시험이 실패하면 `tools/ci_cpp_test_failures.py`가 실패한 시험의 이름과 위치를 마지막 단계와 실행 요약 화면에 보여 주고, 도중에 죽었으면 마지막으로 끝난 시험을 알린다. 짝을 짓기 위해 `TestMain.cpp`가 시험마다 출력을 내보낸다. 확인(HJOW-Athlon): Visual Studio 2022와 CI의 명령 그대로 새 폴더에 전체 빌드 종료 0(10개 병렬 1,958초), 그 결과물로 5,661건 실패 0, 일부러 낸 실패 4건의 이름과 위치 표시. GitHub에서 줄어드는 시간은 CM-CI-2의 실행에서 함께 본다.
 
 
 <a id="cpp-end-handoff"></a>

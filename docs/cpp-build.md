@@ -188,7 +188,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\cpppj\build-cpppj.ps1 -Mod
 * **Windows 가 아니면 구성 단계에서 멈춘다**(`cpppj builds on Windows only`). 2026-10-05 이전에는 공용 코드를 Linux 에서도 컴파일해 보았지만, 클라이언트 코드가 Win32 를 직접 부르게 되면서 그만두었다.
 * 기존 `vs2022`/`ninja` 프리셋은 테스트 ON을 명시해 전체 빌드/CTest 동작을 유지한다. `cpppj/`에서 `cmake --preset vs2022`, `cmake --build --preset vs2022`, 필요하면 `ctest --preset vs2022`를 차례로 실행한다.
 * 필요한 도구는 `PREPARE.ps1` 의 "VS Build Tools 2022 (C++)"와 "CMake" 항목으로 설치한다.
-* CI(`.github/workflows/ci.yml`)의 `cpp-build-test`는 테스트 ON을 명시하고 기존 전체 빌드/CTest를 유지한다.
+* CI(`.github/workflows/ci.yml`)의 `cpp-build-test`는 테스트 ON을 명시하고 기존 전체 빌드/CTest를 유지한다. 빌드는 코어 수만큼 병렬로 하고, 시험이 실패하면 `tools/ci_cpp_test_failures.py`가 실패한 시험만 모아 마지막 단계와 실행 요약에 보여 준다(2027-01-02).
 
 인자 없이 실행하면 실행 파일 옆의 `game\` 또는 실행 파일 폴더에서 `netstorm.tarc`를 찾아 GUI 메인 메뉴를 연다(배포판 배치). 자료가 없으면 안내 창을 띄우고 끝나므로 빌드 폴더에서는 `--run <게임 폴더>`를 쓴다. `--help`는 빌드 정보와 검사 명령 목록을, `--version`은 제품 표시 버전(`NetStorm 11.01`)을 출력한다. 어느 경우에도 원본 게임을 실행하지 않고 복원한 모듈을 사용한다.
 

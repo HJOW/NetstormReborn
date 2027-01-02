@@ -78,8 +78,15 @@ jobs:
       - name: 구성
         run: cmake -S cpppj -B cpppj/build -DCMAKE_BUILD_TYPE=Release -DNETSTORM_BUILD_TESTS=ON
 
+      # 시험 실행 파일이 많아 차례로 빌드하면 3시간쯤 걸린다. 프로젝트끼리와 한 프로젝트 안의 소스를 모두 나란히
+      # 컴파일하되, 컴파일러 수의 합이 코어 수를 넘지 않게 한다 (2027-01-02 CM-CI-3)
       - name: 빌드
-        run: cmake --build cpppj/build --config Release
+        run: cmake --build cpppj/build --config Release --parallel $env:NUMBER_OF_PROCESSORS -- /p:UseMultiToolTask=true /p:EnforceProcessCountAcrossBuilds=true /p:MultiProcMaxCount=$env:NUMBER_OF_PROCESSORS
 
       - name: 테스트
         run: ctest --test-dir cpppj/build --build-config Release --output-on-failure
+
+      # 5,600건이 넘는 로그를 뒤지지 않도록 실패한 시험의 이름과 위치만 모아 보여 준다. 실행 요약 화면에도 나온다 (2027-01-02 CM-CI-3)
+      - name: 실패한 시험 보기
+        if: failure()
+        run: python -X utf8 tools/ci_cpp_test_failures.py cpppj/build/Testing/Temporary/LastTest.log
