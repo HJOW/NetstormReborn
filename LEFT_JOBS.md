@@ -5,7 +5,8 @@
 | 구분 | 남은 일 |
 | --- | --- |
 | 앞선 작업(2027-01-01, webpj, 완료) | **[23차 webpj용 커스텀 맵](LEFT_JOBS.webpj.md#web-custom-map).** 웹에서 맵 생성·`nsmap` 불러오기·편집·내려받기를 한다([공통 계약](docs/webpj-custom-map-contract-20270101.md)). 첫 단위인 elecpj 편집기에서 LAN 나누기는 [E3088](docs/elecpj-solo-editor-3088-20270101.md)에서, 공유 모듈을 `webpj/www/editor`로 옮기는 일은 [E3089](docs/webpj-shared-editor-3089-20270101.md)에서, 웹 Edit의 맵 생성과 불러오기는 [E3090](docs/webpj-edit-menu-3090-20270101.md)에서, 편집 화면과 Test Battle 확인은 [E3091](docs/webpj-map-editor-play-3091-20270101.md)에서, 네 판본이 서로 여는 확인과 도움말은 [E3092](docs/webpj-custom-map-finish-3092-20270101.md)에서 끝났다. 웹 배포본은 만들지 않았다. cpppj와 dotnetpj는 서로 연 맵을 확인할 때만 쓴다 |
-| **다음 작업(2027-01-01 등록, 네 가지 완료)** | **[새 요구 네 가지](#kyis-results-endless).** ①·②는 네 판본에서 끝났다([E3093](docs/keep-island-results-endless-e3093-20270101.md), [DN 2.524·CP1612·E3094](docs/keep-island-results-endless-dn2524-cp1612-20270101.md)). ③·④도 webpj·elecpj에서 끝났다([E3095](docs/web-setup-panels-e3095-20270101.md)). 모두 2027-01-02 배포본에 들어 있다([배포 기록](docs/release-20270102.md)). CM-SKIRMISH-NAMES도 [끝났다](docs/skirmish-ban-names-20270101.md). ① "Twisted Tide" 승패 창의 실적과 패배 연출, ② 무한 모드 스테이지는 네 판본 공통이고, ③ 시나리오 편집과 ④ 스커미시 설정의 웹 기반 창은 webpj·elecpj만 한다 |
+| **다음 작업(2027-01-02 사용자 제보, 점검 완료·수정 전)** | **[쉬움의 행동 주기와 스커미시 시작 섬](#ai-cadence-20270102).** 네 판본 모두 배율이 일부 행동에만 걸리고(CM-AICAD-1·2), 스커미시 시작 섬 일부에서 인공지능이 거의 멈춘다(CM-SKISLE-1). [점검 기록](docs/ai-cadence-audit-20270102.md) |
+| 앞선 작업(2027-01-01 등록, 네 가지 완료) | **[새 요구 네 가지](#kyis-results-endless).** ①·②는 네 판본에서 끝났다([E3093](docs/keep-island-results-endless-e3093-20270101.md), [DN 2.524·CP1612·E3094](docs/keep-island-results-endless-dn2524-cp1612-20270101.md)). ③·④도 webpj·elecpj에서 끝났다([E3095](docs/web-setup-panels-e3095-20270101.md)). 모두 2027-01-02 배포본에 들어 있다([배포 기록](docs/release-20270102.md)). CM-SKIRMISH-NAMES도 [끝났다](docs/skirmish-ban-names-20270101.md). ① "Twisted Tide" 승패 창의 실적과 패배 연출, ② 무한 모드 스테이지는 네 판본 공통이고, ③ 시나리오 편집과 ④ 스커미시 설정의 웹 기반 창은 webpj·elecpj만 한다 |
 | 앞선 작업(2026-12-30, 소스 점검에서 발견) | [CM-AUD-1 희생 의식과 대기실의 전용 음악](#cm-aud-1). cpppj 1600, webpj·elecpj E3079로 세 판본 모두 끝났다(dotnetpj는 원래 연결돼 있었다) |
 | 앞선 작업(2027-01-01, 완료) | **[커스텀 맵 목록 창 개편](#editor-map-list).** 한 줄에 맵 하나, 화살표 페이지 버튼, 검색. cpppj 1609·1610, elecpj E3086, dotnetpj 2.522에서 끝났고 webpj는 제외다. 이어서 [이름 창의 입력 칸](docs/fort-name-window-20270101.md)도 고쳤고, 세 판본의 전체 회귀와 배포본까지 끝났다([배포 기록](docs/release-20270101.md)) |
 | 앞선 작업(2026-12-31 등록, 완료) | **[22차 커스텀 맵 새 포맷 `nsmap`](#nsmap).** 공통 자료와 cpppj·elecpj([E3084](docs/elecpj-nsmap-3084-20261231.md))·dotnetpj([2.517~2.519](docs/dotnet-nsmap-2519-20261231.md)) 구현과 서로 여는 확인이 끝났다. 배포본 확인과 맵 제작 안내도 끝났다([배포 기록](docs/nsmap-release-20261231.md)). [CM-GUIDE-1](#cm-guide-1)과 cpppj 전체 회귀도 끝났다([배포 기록](docs/guides-release-20261231.md)). 맨 마지막으로 미룬 [cpppj의 16차 FSR 3.1](#cpp-stage-16-18-21)도 [1607](docs/cpp-fsr31-1607-20261231.md)에서 끝나 **cpppj에 등록된 자동 작업은 없다.** 1607의 전체 회귀와 배포 ZIP도 끝났다([배포 기록](docs/fsr31-release-20261231.md)). 2026-12-30에 등록한 [21차 "Twisted Tide" 추가 조정](#keep-your-island-balance-3)은 네 판본 모두 끝났다([E3080](docs/keep-island-balance-e3080-20261230.md), [2.514·1601](docs/keep-island-balance-dn2514-cp1601-20261230.md)) |
@@ -397,6 +398,19 @@ CP-LPRC-1~4(1450~1456)는 완료다. 왼쪽 길게 누르기를 오른쪽 클릭
 - **저장·간헐천 계약 유지.** 난이도 저장값 `Easy1/Normal2/Hard3/VeryEasy4/VeryHard5`, 기본 보통, 잠금·해금 키와 초기화 형식은 유지한다(네이티브 `options.cfg`, 웹 localStorage). 기본 간헐천 3000만 표대로 조정하고 별도 지정 용량은 유지한다. 해금 조건 미충족·다른 난이도·중단을 승리나 패배로 세지 않는다.
 - **기존 완료 범위(CP-DIFF-1~3).** 계산·선택 화면·해금·저장·초기화·스커미시 AI별 선택과, 아주 쉬움 해금의 실제 1-3 패배·재시작까지 확인했다. 이번 추가 정책의 검증으로 세지 않는다. 최종 미션 자연 승리로 아주 어려움이 풀리는 장면은 사용자 확인이다. [해금](docs/exe/cpp-difficulty-unlock-save-1490-20261221.md)·[선택 화면](docs/exe/cpp-difficulty-menu-unlocks-1491-20261221.md)·[간헐천](docs/exe/cpp-difficulty-geyser-capacity-1489-20261221.md)
 - **타 판본 전달.** DN2.488·WB/EL E3039의 대응 구현과 [공통 계약](docs/difficulty-contract-20261221.md)을 대조했다. 다음 각 판본 배포·기존 대응표 확인은 [DN-DIFF-4](LEFT_JOBS.dotnetpj.md#next-user-requests-20261220)·[WB-DIFF-5/EL-DIFF-3](LEFT_JOBS.webpj.md#difficulty-system-change)에 완료 기준을 등록했다. CPP 배포 검증을 타 판본 배포 검증으로 세지 않는다.
+
+<a id="ai-cadence-20270102"></a>
+
+**2027-01-02 사용자 제보 점검(네 판본 공통, 점검 완료·수정 전).** 제보는 ① 쉬움에서 인공지능이 느려진 느낌이 없다, ② 인공지능이 여럿이면 하나만 활발하다는 것이다. 사용자 기준은 "보통 난이도 대비 모든 행동의 주기가 2배 느려져야" 하고, 행동 주기는 플레이어마다 따로여야 한다는 것이다. [점검 기록](docs/ai-cadence-audit-20270102.md)
+
+- **쉬움의 주기는 결함이다.** 배율이 설정값 세 개(다리 보충·재생산·행동 간격)에만 걸린다. 다리 간격은 보통 2.3초, 쉬움 4.3초로 늘지만 신전·워크샾 건설, 자리 탐색, 간헐천 재시도처럼 고정된 대기에는 걸리지 않는다. 자금이 넉넉하면 첫 워크샾이 두 난이도 모두 40초에 나온다.
+- **행동 주기는 나눠 쓰지 않는다.** 기한이 인공지능마다 따로 있고, 난이도를 섞은 실행에서도 각자 자기 간격(8.3·4.3·2.3·1.3초)으로 움직였다.
+- **하나만 활발한 현상은 스커미시 시작 섬 때문이다.** 후보 20곳 중 `tnron42:5`·`Thundere:2`·`Imp3:5` 등은 신전이나 워크샾을 놓을 자리가 모자라 그 섬의 인공지능이 거의 멈춘다. 간헐천까지의 거리와 대본의 시작 자금 차이도 영향을 준다.
+- 스커미시의 적은 메인 옵션이 아니라 스커미시 화면에서 고른 난이도를 쓴다(기본 보통, AGENTS 12차).
+
+- [ ] **CM-AICAD-1 공통 계약과 cpppj 구현.** 배율을 인공지능마다 보관하고 [점검 기록의 고정 대기](docs/ai-cadence-audit-20270102.md)에도 곱한다. 사제·채취 유닛 명령에는 인공지능별 기한을 두고, 완공 뒤 다음 건설까지의 대기를 둔다. 건설 시간·업그레이드 시간·이동 속도는 바꾸지 않는다. 완료 기준: 같은 조건에서 쉬움의 다리·건설·명령 간격이 보통의 약 2배(아주 쉬움 4배, 아주 어려움 절반)이고, 보통·어려움의 결과는 지금과 같다.
+- [ ] **CM-AICAD-2 dotnetpj·webpj·elecpj 반영.** [DN-AICAD-1](LEFT_JOBS.dotnetpj.md#dn-aicad)·[WB-AICAD-1](LEFT_JOBS.webpj.md#wb-aicad). 완료 기준은 위와 같다.
+- [ ] **CM-SKISLE-1 스커미시 시작 섬 후보 정리(네 판본).** 신전과 워크샾 네 기를 놓을 수 없는 후보를 공통 표에서 뺀다. 보지 못한 `Imp1:2`·`school5:1`과 결과가 갈린 `school5:0`·`school5:2`·`FWOS9:3`은 따로 확인한다. 완료 기준: 남은 후보가 여덟 곳 이상이고, 인공지능 7명 실행에서 자금이 충분하면 모두 워크샾을 짓는다.
 
 <a id="font-weight-normal"></a>
 
