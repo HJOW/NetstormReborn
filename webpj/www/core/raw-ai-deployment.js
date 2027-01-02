@@ -8,6 +8,7 @@
 //  - place(token, type, x, y, argument, direction): 004106e0 전체 — 생산 조각이 있으면 삭제 → 같은 기술 부모에 대기 내용물(type, flags 0x108, 부착 0x10) 생성 → Regular 예약(성공 시 현재 +0x224 rate 로 부착) → 비용 지불. 생산 조각이 없으면 이동/운반(0x70000) TYPE 는 진단 뒤 현재 flags2 를 다시 읽고
 //    시설(0x4200)만 비용을 지불한다. 이어서 이동 플래그를 켜고 권한이면 10인자 서버 요청(소유자 = 현재 +0x260), 아니면 두 번째 내용물을 만들어 로컬 예측으로 보낸다. 반환 뒤 이동 플래그를 끄고 flags2 0x800/0x4200 시설은 현재 시각 + 20초 QWORD 기한(+0x5b8/+0x5c0)을 쓴다.
 // 10.72(CD)는 범위 밖이다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-09 WB04-E175: AI 배치 실행 이식으로 추가)
+import { paceOf } from './ai-pace.js';
 import { AI_BRAIN_BYTES } from './raw-ai-brain.js';
 
 // 원본 signed 지갑의 0x4a6 하한과 보호 PE 005012d8 의 QWORD 시설 재판단 기한(초)이다. (2026-11-09 WB04-E175)
@@ -120,7 +121,7 @@ export class RawAiDeployment {
     // 시설 종류별 기한은 실제 배치 하위가 반환한 뒤의 현재 시각 + 20초 QWORD 이다. (2026-11-09 WB04-E175)
     #deadline(token, offset) {
         const view = new DataView(new ArrayBuffer(8));
-        view.setFloat64(0, this.#globals.now() + DEPLOYMENT_DELAY, true);
+        view.setFloat64(0, this.#globals.now() + paceOf(this.#memory, token).wait(DEPLOYMENT_DELAY), true);
         this.#set(token, offset, view.getUint32(0, true));
         this.#set(token, offset + 4, view.getUint32(4, true));
     }
@@ -151,7 +152,7 @@ export class RawAiDeployment {
             need(hooks.localPlace, 'AI 배치 실제 로컬 예측 미연결')({ preview, x, y, argument, direction });
         }
         globals.moveLocalBuilder.value = false;
-        if (this.#type(type).flags2 & 0x800) this.#deadline(token, 0x5b8);
-        if (this.#type(type).flags2 & 0x4200) this.#deadline(token, 0x5c0);
+        if (this.#type(type).flags2 & 0x800) { this.#deadline(token, 0x5b8); paceOf(this.#memory, token).placeSupply(globals.now()); }
+        if (this.#type(type).flags2 & 0x4200) { this.#deadline(token, 0x5c0); paceOf(this.#memory, token).placeBuilding(globals.now()); }
     }
 }

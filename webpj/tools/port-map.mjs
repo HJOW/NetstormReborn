@@ -167,6 +167,7 @@ export const WEB_ONLY = Object.freeze({
     'www/ui/settings-transfer-panel.js': '사용자 추가 요구의 설정 JSON 입력/클립보드 복사 DOM 창(E1487, 웹 전용)',
     'www/core/keep-island-upgrades.js': '21차 캠페인의 유닛 업그레이드. cpppj에는 없는 새 콘텐츠다(E3066)',
     'www/audio/scene-music-world.js': '장면 음악의 희생 의식·대기실 조회. 기준선 뒤에 생긴 cpppj client/SceneMusicWorld(CP1600)를 옮긴 것이며 다음 기준선 갱신 때 행으로 바꾼다(E3079)',
+    'www/core/ai-pace.js': '11차 난이도의 인공지능별 행동 속도. 기준선 뒤에 생긴 cpppj o/AiPace(CP1615)를 옮긴 것이며 다음 기준선 갱신 때 행으로 바꾼다(E3097)',
     'www/core/ai-priest-safety.js': '20차 개선 AI의 사제 안전 판단. 기준선 뒤에 생긴 cpppj o/AiPriestSafety(CP1592)를 옮긴 것이며 다음 기준선 갱신 때 행으로 바꾼다(E3064)',
     'www/core/raw-campaign-session-ai-priest-safety.js': '위 판단을 Session의 사제·이동·경로에 연결. cpppj RawCampaignSession.cpp의 CP1592 변경분이다(E3064)',
     'www/platform/agent-view.js': 'WebMCP의 메시지 창·플레이 상태 조회(E3063)',

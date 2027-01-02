@@ -8,6 +8,7 @@
 //    열린 표면 중 목표까지 거리(두 축 절댓값 합, INT_MIN 감김 포함)가 엄격히 최소인 첫 칸을 고르며 없으면 `{ -10000, -10000 }` 이다. 지도 경계를 clamp 하지 않는다.
 //  - 협력자 접근(원본의 friend `RawAiBridgePlanning`): pool·surfaces·frames·bridgeType·field/setField/body/spot/graph/connections 로 같은 월드를 공유하며 별도 사본을 만들지 않는다.
 // 10.72(CD)는 범위 밖이다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-09 WB04-E176: AI 다리 후보 이식으로 추가)
+import { paceOf } from './ai-pace.js';
 import { AI_BRAIN_BYTES } from './raw-ai-brain.js';
 import { NEIGHBOR_CELLS, connectionMask } from '../assets/terrain-mask.js';
 
@@ -85,6 +86,9 @@ export class RawAiBridgeCandidates {
     get frames() { return this.#frames; }
     // 전역에서 현재 다리 TYPE 번호를 읽어 부호 없는 값으로 돌려준다.
     get bridgeType() { return this.#globals.bridge() >>> 0; }
+
+    // 같은 본체의 난이도 행동 속도이다. 다리 계획이 포기한 간헐천의 재시도 대기에 쓴다. (2027-01-02 WB04-E3097)
+    pace(token) { return paceOf(this.#memory, token); }
 
     // 크기 없는 가짜 본체나 반납된 핸들을 처리하지 않는다. (2026-11-09 WB04-E176)
     body(token) {

@@ -8,6 +8,7 @@
 //    시설(+0x300/+0x30c/+0x318, 삭제 시 상태 초기화와 대기 목록 재예약)·공략 목록(+0x2e8, 용량이 차면 첫 항목 제거 뒤 추가, +0x3c8 에 3 가산)·타이머(+0x5b8/+0x5c0)를 원본 순서대로 갱신한다. 각 하위 효과 뒤에는 현재 본체/타입/목록을 다시 읽는다.
 //  - 목록은 원본 네이티브 0040e9b0(추가, full 이면 포인터를 읽지 않고 생략)/00414450(unique, full 이면 검색도 생략)/0040ea00(모든 중복 안정 압축, inactive 꼬리 보존)과 같다. 타이머는 float 로 축소하지 않고 QWORD 로 쓴다.
 // 10.72(CD)는 범위 밖이다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-09 WB04-E180: AI 생성/삭제 통지 이식으로 추가)
+import { paceOf } from './ai-pace.js';
 import { AI_BRAIN_BYTES } from './raw-ai-brain.js';
 
 // 방어 근접 거리 제곱(00501700)과 잃은 수집자 지연 초(00501708), 로그 종류, 정수 변환 상한이다. (2026-11-09 WB04-E180)
@@ -172,7 +173,7 @@ export class RawAiObjectNotice {
         const raw = this.#body(token);
         const rate = bitsFloat(read(raw, 0x228));
         writeTime(raw, 0x5a8, rate + this.#now());
-        writeTime(raw, 0x5b0, (rate + 1.0) + this.#now());
+        writeTime(raw, 0x5b0, (rate + paceOf(this.#memory, token).wait(1)) + this.#now());
         need(this.#hooks.log)(token, { kind: AI_OBJECT_LOG.built, object: sid, type, x: ix, y: iy });
     }
 
@@ -202,7 +203,7 @@ export class RawAiObjectNotice {
                 if (targets[0]) this.#excludeGeyser(token, targets[0]);
                 if (this.#contains(token, 0x384, sid)) {
                     this.#remove(token, 0x384, sid);
-                    writeTime(this.#body(token), 0x5e0, this.#now() + LOST_CARRIER_DELAY);
+                    writeTime(this.#body(token), 0x5e0, this.#now() + paceOf(this.#memory, token).wait(LOST_CARRIER_DELAY));
                 }
             }
             raw = this.#body(token);
@@ -239,7 +240,7 @@ export class RawAiObjectNotice {
         if (genus & 0x800) {
             if (added) this.#append(token, 0x2f4, sid);
             else this.#remove(token, 0x2f4, sid);
-            writeTime(this.#body(token), 0x5b8, 0.0);
+            writeTime(this.#body(token), 0x5b8, added ? paceOf(this.#memory, token).finishSupply(this.#now()) : 0.0); // 난이도가 느리면 지은 시간만큼 더 쉰다. (2027-01-02 WB04-E3097)
         }
         if ((genus & 0x4000) && this.#pool.slot(sid)[10] !== (this.#outpostType() >>> 0)) {
             if (added) this.#append(token, 0x300, sid);
@@ -273,6 +274,6 @@ export class RawAiObjectNotice {
             raw = this.#body(token);
             write(raw, 0x3c8, (read(raw, 0x3c8) + 3) >>> 0);
         }
-        if (added && (genus & 0x4200)) writeTime(this.#body(token), 0x5c0, 0.0);
+        if (added && (genus & 0x4200)) writeTime(this.#body(token), 0x5c0, paceOf(this.#memory, token).finishBuilding(this.#now())); // 난이도가 느리면 지은 시간만큼 더 쉰다. (2027-01-02 WB04-E3097)
     }
 }

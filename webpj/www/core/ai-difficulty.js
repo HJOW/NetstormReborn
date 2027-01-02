@@ -24,6 +24,9 @@ function copyOf(settings, message) {
     return { copy, view: new DataView(copy.buffer) };
 }
 
+// 난이도의 행동 주기 배율이다. 설정 세 값과 인공지능별 행동 속도(ai-pace.js)가 같은 값을 쓴다. (2027-01-02 WB04-E3097)
+export function aiCycleFactor(level) { return level === AiDifficulty.VeryEasy ? VERY_EASY_CYCLE_FACTOR : level === AiDifficulty.Easy ? EASY_CYCLE_FACTOR : level === AiDifficulty.VeryHard ? VERY_HARD_CYCLE_FACTOR : 1; }
+
 // 저장된 1~5를 읽으며 0·누락·범위 밖은 보통이다. 숨김 해금 검사는 선택 소비자가 별도로 수행한다.
 export function aiDifficultyFromValue(value) {
     const normalized = value >>> 0;
@@ -42,7 +45,7 @@ export function applyAiDifficulty(settings, level) {
     const { copy, view } = copyOf(settings, 'AI 난이도: 설정은 600바이트여야 한다');
     level = aiDifficultyFromValue(level);
     if (level === AiDifficulty.Normal || level === AiDifficulty.Hard) return copy;
-    const factor = level === AiDifficulty.Easy ? EASY_CYCLE_FACTOR : level === AiDifficulty.VeryEasy ? VERY_EASY_CYCLE_FACTOR : VERY_HARD_CYCLE_FACTOR;
+    const factor = aiCycleFactor(level);
     // 세 주기 필드를 차례로 곱한다. 0 이하/비유한 값(예: 다리 주기 0)은 배율로 바꿀 수 없어 그대로 둔다.
     for (const offset of CYCLE_OFFSETS) {
         const value = view.getFloat32(offset, true);

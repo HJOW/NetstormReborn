@@ -10,6 +10,7 @@
 //    (3) 일반 수집자 목록(+0x2dc)이 비어 있거나 기한(+0x5a8, less/unordered 는 모두 미도달)이 아니면 종료, 아니면 순환 cursor(+0x6d0, signed 나머지)로 한 수집자를 골라 free 는 모든 중복을 안정 제거하고 priest genus 는 진단하며, 경로가 없으면 포획 가능(능력·용량·적 참여·취약·기한·비행/그래프)이면 포획(크리스털 비우기/내려놓기·적 이동·등록),
 //    아니면 포획 사제 귀환 또는 수집/귀환 판단 뒤 포획 목록에서 제거하고, 경로가 있으면 포획 대기 보호·간헐천 목표 경로 유지·재분류 뒤 정지한다.
 // 10.72(CD)는 범위 밖이다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-09 WB04-E181: AI 운반 행동 이식으로 추가)
+import { paceOf } from './ai-pace.js';
 import { AI_BRAIN_BYTES } from './raw-ai-brain.js';
 import { RawContainedFinder } from './raw-contained-finder.js';
 
@@ -243,7 +244,9 @@ export class RawAiCarrierActions {
             return;
         }
         if (this.#genus(actor) & 0x200000) need(this.#hooks.assertion)('!( s.getGenus() & gPRIEST )', 0xc0a);
-        if (!need(this.#hooks.path)(actor)) {
+        const moving = Boolean(need(this.#hooks.path)(actor)); // 경로는 원본처럼 한 번만 조회한다.
+        if (!paceOf(this.#memory, token).unitReady(actor, moving, this.#globals.now())) return; // 11차: 느린 난이도의 채취 유닛은 이동한 시간만큼 쉰 뒤 다음 명령을 받는다. (2027-01-02 WB04-E3097)
+        if (!moving) {
             if (this.#mayCapture(token, actor)) {
                 this.#capture(token, actor);
                 return;

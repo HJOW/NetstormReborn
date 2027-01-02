@@ -98,7 +98,7 @@ export class RawAiBridgePlanning {
         const candidates = this.#candidates;
         const delay = candidates.field(token, 0x350) === 0 ? EMPTY_DELAY : FULL_DELAY;
         const view = new DataView(new ArrayBuffer(8));
-        view.setFloat64(0, this.#now() + delay, true);
+        view.setFloat64(0, this.#now() + candidates.pace(token).wait(delay), true);
         candidates.setField(token, 0x5d0, view.getUint32(0, true));
         candidates.setField(token, 0x5d4, view.getUint32(4, true));
     }

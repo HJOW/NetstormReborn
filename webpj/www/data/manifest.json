@@ -12,7 +12,7 @@
     "mission-sound": "미션 효과음 원본(메뉴에 포함된 두 효과음 제외, 미션 재생 준비용)",
     "mission-music": "미션 장면 음악 원본(메인 메뉴 음악 제외, 미션 재생 준비용)",
     "japanese": "일본어 공용 UI 번역표와43개 언어 파일. 일본어 선택 때만 받으며 글꼴은 CDN 제공자가 별도로 준비한다.",
-    "skirmish": "12차 스커미시 시작 섬 후보 fort 10개(원본 d/*.fort 그대로, 스커미시를 시작할 때만 받음; 지면 밖 사제 후보 제외)",
+    "skirmish": "12차 스커미시 시작 섬 후보 fort 4개와 21차 캠페인의 빈 월드 기준 fort(FWOS9), 원본 d/*.fort 그대로이며 시작할 때만 받음",
     "korean": "한국어 지원(갈무리11 글꼴 woff2·UI 번역표 xlat.korean·Tell 본문 tell.korean·캠페인 목록 offical*.korean·용어표 config.korean). 언어가 한국어일 때만 받는다(2026-10-31 WB03-N, WB03-O)"
   },
   "files": [
@@ -2657,14 +2657,6 @@
       "use": "12차 스커미시 시작 섬 후보 fort(원본 단일 소유자 영역 패턴 3x3 이하, 변환 없이 복사)"
     },
     {
-      "path": "d/Imp3.fort",
-      "source": "assets/game-data/d/Imp3.fort",
-      "bundle": "skirmish",
-      "size": 2227,
-      "sha256": "65a149bd63ed32a6817bab6bcad5135524cbf885124f7f31bf9e6b9508a1faf7",
-      "use": "12차 스커미시 시작 섬 후보 fort(원본 단일 소유자 영역 패턴 3x3 이하, 변환 없이 복사)"
-    },
-    {
       "path": "d/LCA.fort",
       "source": "assets/game-data/d/LCA.fort",
       "bundle": "skirmish",
@@ -2681,43 +2673,11 @@
       "use": "12차 스커미시 시작 섬 후보 fort(원본 단일 소유자 영역 패턴 3x3 이하, 변환 없이 복사)"
     },
     {
-      "path": "d/Thundere.fort",
-      "source": "assets/game-data/d/Thundere.fort",
-      "bundle": "skirmish",
-      "size": 3288,
-      "sha256": "584268739b5a5acac79a7b7be1e83a8116466bd0a6e5c813e67e2931f212be24",
-      "use": "12차 스커미시 시작 섬 후보 fort(원본 단일 소유자 영역 패턴 3x3 이하, 변환 없이 복사)"
-    },
-    {
       "path": "d/TpVpath.fort",
       "source": "assets/game-data/d/TpVpath.fort",
       "bundle": "skirmish",
       "size": 7557,
       "sha256": "26a7ba4a6d634f249669994cd0a7fbe284e4f54702377c3ebc81a01f145e28d9",
-      "use": "12차 스커미시 시작 섬 후보 fort(원본 단일 소유자 영역 패턴 3x3 이하, 변환 없이 복사)"
-    },
-    {
-      "path": "d/school5.fort",
-      "source": "assets/game-data/d/school5.fort",
-      "bundle": "skirmish",
-      "size": 1968,
-      "sha256": "b486d704a0a5adfc131d5936df671a1d3e627e5728aa27abc42b47fbf7614f9b",
-      "use": "12차 스커미시 시작 섬 후보 fort(원본 단일 소유자 영역 패턴 3x3 이하, 변환 없이 복사)"
-    },
-    {
-      "path": "d/sw_m2.fort",
-      "source": "assets/game-data/d/sw_m2.fort",
-      "bundle": "skirmish",
-      "size": 4863,
-      "sha256": "93223a238ddedd0e15605d480ae11bf97822d5c7af30307093a0857aa089a7dd",
-      "use": "12차 스커미시 시작 섬 후보 fort(원본 단일 소유자 영역 패턴 3x3 이하, 변환 없이 복사)"
-    },
-    {
-      "path": "d/tnron42.fort",
-      "source": "assets/game-data/d/tnron42.fort",
-      "bundle": "skirmish",
-      "size": 6729,
-      "sha256": "45b44e402f7fe2dae8c173427f82d381681ca5c388a906914ed31a77299accc2",
       "use": "12차 스커미시 시작 섬 후보 fort(원본 단일 소유자 영역 패턴 3x3 이하, 변환 없이 복사)"
     },
     {

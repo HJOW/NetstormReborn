@@ -48,7 +48,7 @@ const BUNDLES = Object.freeze({
     'mission-sound': '미션 효과음 원본(메뉴에 포함된 두 효과음 제외, 미션 재생 준비용)',
     'mission-music': '미션 장면 음악 원본(메인 메뉴 음악 제외, 미션 재생 준비용)',
     japanese: '일본어 공용 UI 번역표와43개 언어 파일. 일본어 선택 때만 받으며 글꼴은 CDN 제공자가 별도로 준비한다.',
-    skirmish: '12차 스커미시 시작 섬 후보 fort 10개(원본 d/*.fort 그대로, 스커미시를 시작할 때만 받음; 지면 밖 사제 후보 제외)',
+    skirmish: '12차 스커미시 시작 섬 후보 fort 4개와 21차 캠페인의 빈 월드 기준 fort(FWOS9), 원본 d/*.fort 그대로이며 시작할 때만 받음',
     korean: '한국어 지원(갈무리11 글꼴 woff2·UI 번역표 xlat.korean·Tell 본문 tell.korean·캠페인 목록 offical*.korean·용어표 config.korean). 언어가 한국어일 때만 받는다(2026-10-31 WB03-N, WB03-O)',
 });
 
@@ -74,7 +74,7 @@ function keepIslandScripts(language, bundle) {
 }
 
 // 스커미시의 사용 가능한 시작 섬 fort10개다. 지면 밖 사제가 생성되는 두 원본은 공통 자료에 보존하고 공개 묶음에서는 제외한다.
-const SKIRMISH_FORTS = Object.freeze(['FWOS9', 'Imp1', 'Imp3', 'LCA', 'Razorianwar6', 'Thundere', 'TpVpath', 'school5', 'sw_m2', 'tnron42']);
+const SKIRMISH_FORTS = Object.freeze(['FWOS9', 'Imp1', 'LCA', 'Razorianwar6', 'TpVpath']);
 
 // 한국어 언어 자료 파일 목록이다(웹 판본에서 닿는 Tell 섹션·캠페인 목록·용어표). 원본 영어 파일과 같은 이름에서 확장자만 `.korean` 이다.
 // tell.korean 은 번역한 섹션만 담은 부분 파일이라 없는 섹션은 영어로 대체된다. 검사(tests/korean-tell.test.mjs)가 영어 원문과 구조를 대조한다. (2026-10-31 WB03-O)

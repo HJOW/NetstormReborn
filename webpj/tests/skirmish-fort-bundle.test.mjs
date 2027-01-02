@@ -1,4 +1,4 @@
-// 스커미시 시작 섬 후보 fort10개가 웹 자료 묶음에 원본 그대로 들어 있고 후보 표와 맞는지 검사한다.
+// 스커미시 시작 섬 후보 fort와 21차 캠페인의 빈 월드 기준 fort(FWOS9)가 웹 자료 묶음에 원본 그대로 들어 있고 후보 표와 맞는지 검사한다.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,9 +14,9 @@ const entries = manifest.files.filter((entry) => entry.bundle === 'skirmish');
 // 저장소 루트 디렉토리 위치이다.
 const REPO_ROOT = path.resolve(WEBPJ_ROOT, '..');
 
-test('스커미시 묶음: 후보 표의 fort 이름10개가 빠짐없이 한 번씩 들어 있다', () => {
-    const wanted = [...new Set(SKIRMISH_START_ISLANDS.map((island) => island.fort))].sort();
-    assert.equal(wanted.length, 10);
+test('스커미시 묶음: 후보 표의 fort 이름과 21차 캠페인의 빈 월드 기준이 빠짐없이 한 번씩 들어 있다', () => {
+    const wanted = [...new Set([...SKIRMISH_START_ISLANDS.map((island) => island.fort), 'FWOS9'])].sort();
+    assert.equal(wanted.length, 5);
     assert.deepEqual(entries.map((entry) => entry.path).sort(), wanted.map((fort) => `d/${fort}.fort`).sort());
     assert.ok(Object.hasOwn(manifest.bundles, 'skirmish'));
     // 메인 메뉴 필수 묶음에는 섞이지 않는다(시작할 때만 받는다).

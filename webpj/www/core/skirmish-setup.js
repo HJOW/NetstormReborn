@@ -39,11 +39,11 @@ export const SKIRMISH_BANNABLE = Object.freeze([
     ['bulf', 'Bulf'], ['outpost', 'Outpost'],
 ].map(([type, label]) => Object.freeze({ type, label })));
 
+// 신전과 워크샾 세 기를 놓을 자리가 없어 인공지능이 멈추던 영역 9곳은 뺐다(2027-01-02 WB04-E3097, cpppj 1615).
 // 시작 섬 후보 표이다: 사제 1명만 있는 단일 소유자 영역 중 3x3 이하 패턴, 원본 d/*.fort 그대로(cpppj 자동 생성 표). 각 항목 = { fort 이름, 영역 번호 }이다. (2026-11-20 WB04-E1101)
 export const SKIRMISH_START_ISLANDS = Object.freeze([
-    ['FWOS9', 3], ['Imp1', 0], ['Imp1', 1], ['Imp1', 2], ['Imp1', 4], ['Imp1', 5], ['Imp1', 6], ['Imp1', 7], ['Imp3', 5],
-    ['LCA', 0], ['LCA', 1], ['Razorianwar6', 5], ['Thundere', 1], ['Thundere', 2], ['TpVpath', 0],
-    ['school5', 0], ['school5', 1], ['school5', 2], ['sw_m2', 2], ['tnron42', 5],
+    ['Imp1', 0], ['Imp1', 1], ['Imp1', 2], ['Imp1', 4], ['Imp1', 5], ['Imp1', 6], ['Imp1', 7],
+    ['LCA', 0], ['LCA', 1], ['Razorianwar6', 5], ['TpVpath', 0],
 ].map(([fort, territory]) => Object.freeze({ fort, territory })));
 
 // 언어별 고정 문구 묶음이다. {n}/{a}/{b}/{c} 는 호출자가 값을 채운다. 영어 문구이다. (2026-11-20 WB04-E1101)

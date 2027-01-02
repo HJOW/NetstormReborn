@@ -11,6 +11,7 @@
 //  - upgraded(token, factory): 00411180 — 같은 시설을 미처리 목록(가득 차도 비용/데모 처리는 계속, 중복 허용)에 추가 → 현재 TYPE 의 음수 비용 절삭을 지갑(+0x2d8)에 가산 → 데모 판정 뒤 현재 지갑에 1190 하한을 적용한다.
 //  - 목록은 원본 네이티브 0040e9b0(추가, 가득 차면 포인터를 읽지 않고 생략)/0040ea00(모든 일치의 안정 압축 제거, 미사용 꼬리 보존)과 같다.
 // 10.72(CD)는 범위 밖이다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-09 WB04-E179: AI 시설 생산 이식으로 추가)
+import { paceOf } from './ai-pace.js';
 import { AI_BRAIN_BYTES } from './raw-ai-brain.js';
 import { ContainedFinderState, RawContainedFinder, countContained } from './raw-contained-finder.js';
 
@@ -161,7 +162,7 @@ export class RawAiFactoryProduction {
         const rate = bitsFloat(this.#field(token, 0x228));
         const view = new DataView(new ArrayBuffer(16));
         view.setFloat64(0, rate + this.#globals.now(), true);
-        view.setFloat64(8, (rate + 1) + this.#globals.now(), true);
+        view.setFloat64(8, (rate + paceOf(this.#memory, token).wait(1)) + this.#globals.now(), true);
         this.#setField(token, 0x5a8, view.getUint32(0, true));
         this.#setField(token, 0x5ac, view.getUint32(4, true));
         this.#setField(token, 0x5b0, view.getUint32(8, true));
@@ -199,6 +200,7 @@ export class RawAiFactoryProduction {
     // 004136b0: 미처리 첫 시설의 생산 등록 또는 업그레이드 대기 첫 시설의 요청만 처리한다. (2026-11-09 WB04-E179)
     manage(token) {
         if (!this.#field(token, 0x294) || this.#field(token, 0x298) === need(this.#globals.invalidGraph, 'AI 시설 생산 현재 무효 그래프 조회 미연결')() || !this.#ready(token)) return;
+        if (paceOf(this.#memory, token).resting(this.#globals.now())) return; // 11차: 느린 난이도는 완공 뒤 휴식이 끝난 다음 생산을 준비한다. (2027-01-02 WB04-E3097)
         if (signed(this.#field(token, 0x314)) < 1) {
             if (!this.#field(token, 0x314) && this.#field(token, 0x2cc) && signed(this.#field(token, 0x320)) > 0) {
                 // 독립 원문 호출은 고정1199 관문을 대기 포인터보다 먼저 본다. 제품(mayUpgrade)은 실제 비용만 본다(cpppj 1577, 2026-12-26 WB-CP1577-03).

@@ -11,7 +11,8 @@
 //  - createAi(...): 아래 RawAiCreate 가 PATCH 00417e50 의 색 변경 → 기존 brain → NoTemple → 실제 생성 → 부착 → 초기 갱신 순서를 감싼다.
 // 10.72(CD)는 범위 밖이다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-09 WB04-E164: AI 본체 생성/소멸 이식으로 추가)
 import { MISSION_AI_SETTINGS_SIZE } from './raw-mission-ai-settings.js';
-import { AiDifficulty, aiDifficultyFromValue, applyAiDifficulty, sanitizeAiForcedEnemy } from './ai-difficulty.js';
+import { AiPace } from './ai-pace.js';
+import { AiDifficulty, aiCycleFactor, aiDifficultyFromValue, applyAiDifficulty, sanitizeAiForcedEnemy } from './ai-difficulty.js';
 
 // 원본 −10000.0f 비트, 실제 본체 크기, Player 한 기록 폭과 첫 지역 위치, 9기록 크기, 방향별 동맹표 칸 수이다. (2026-11-09 WB04-E164)
 const UNSET = 0xc61c4000;
@@ -58,6 +59,8 @@ export class RawAiBrainMemory {
     #fill;
     // 핸들 값으로 현재 살아 있는 소유 메모리 블록을 찾는 등록부이다.
     #blocks = new Map();
+    // 본체 핸들별 난이도 행동 속도이며 원본 0xb08 바이트 밖에 따로 둔다. (2027-01-02 WB04-E3097)
+    #paces = new Map();
     // 할당이 일어난 순서와 크기를 기록하는 목록이다.
     #allocations = [];
     // 해제가 일어난 순서를 기록하는 목록이다.
@@ -88,6 +91,7 @@ export class RawAiBrainMemory {
     free(token) {
         if (!token) return;
         if (!this.#blocks.delete(token)) throw new Error('AI 실제 소유자 없는 메모리 해제');
+        this.#paces.delete(token);
         this.#frees.push(token);
     }
 
@@ -96,6 +100,14 @@ export class RawAiBrainMemory {
         const block = this.#blocks.get(token);
         if (!block) throw new RangeError('AI 살아 있는 소유 메모리 누락');
         return block;
+    }
+
+    // 살아 있는 본체의 난이도 행동 속도이다. 정한 적이 없으면 배율 1이며 본체를 해제하면 함께 사라진다. (2027-01-02 WB04-E3097)
+    pace(token) {
+        if (!this.#blocks.has(token)) throw new RangeError('AI 살아 있는 소유 메모리 누락');
+        let pace = this.#paces.get(token);
+        if (!pace) { pace = new AiPace(); this.#paces.set(token, pace); }
+        return pace;
     }
 
     // 실제 할당 수명 조회이다. (2026-11-09 WB04-E164)
@@ -307,13 +319,15 @@ export class RawAiCreate {
         // 10차 NB10: 강제 적 번호가 범위 밖이거나 자기 자신이면 자동 선택(0)으로 정리한 사본을 쓴다. (2026-11-15 WB04-E555)
         let adjusted = sanitizeAiForcedEnemy(settings, owner) ?? settings;
         // 11차: 보통이 아니면 정리 뒤 설정의 사본에 난이도 배율을 적용해 생성자와 초기 갱신에 같은 값을 넘긴다(입력 설정은 바꾸지 않는다). (2026-11-15 WB04-E555)
+        let level = AiDifficulty.Normal; // 설정 배율과 본체별 행동 속도에 같은 단계를 쓴다.
         if (typeof hooks.difficulty === 'function') {
-            const level = aiDifficultyFromValue(hooks.difficulty(owner, adjusted));
+            level = aiDifficultyFromValue(hooks.difficulty(owner, adjusted));
             if (level !== AiDifficulty.Normal) adjusted = applyAiDifficulty(adjusted, level);
         }
         const brain = hooks.construct(owner, adjusted, AI_BRAIN_BYTES);
         if (!brain) throw new Error('AI 실제 생성 소유자가 NULL 을 반환했습니다');
         this.#players.attachBrain(owner, brain);
+        hooks.pace?.(brain, aiCycleFactor(level)); // 초기 갱신보다 먼저 행동 속도를 정한다. (2027-01-02 WB04-E3097)
         hooks.initialUpdate(brain, adjusted);
         return brain;
     }

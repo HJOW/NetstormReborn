@@ -10,6 +10,7 @@
 //  - deployWithNotice(token, type, x, y, argument, direction): 004108f0 — 실제 배치 → 생각 기한 두 개(현재 rate + 현재 시각, rate + 1 + 현재 시각, +0x5a8/+0x5b0 QWORD)와 +0xb00 이 켜졌을 때의 로그 → 현재 로컬 소유자와 같으면 드롭 음향 순서이다.
 //  - hasFlying(token)·vulnerable(priest): 현재 수집자 목록(+0x2dc/+0x2e4)의 flags2 0x20000 검사와 현재 HP 선저장 → 최대 HP/2(정수 나눗셈) signed 비교이다.
 // 10.72(CD)는 범위 밖이다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-09 WB04-E179: AI 수집자 이식으로 추가)
+import { paceOf } from './ai-pace.js';
 import { AI_BRAIN_BYTES } from './raw-ai-brain.js';
 
 // 후보 배치 최대 반복 횟수, 비행 수집자 genus 비트, 대기 조각 비트이다. (2026-11-09 WB04-E179)
@@ -143,7 +144,7 @@ export class RawAiCollectors {
         const rate = bitsFloat(this.#field(token, 0x228));
         const view = new DataView(new ArrayBuffer(16));
         view.setFloat64(0, rate + this.#globals.now(), true);
-        view.setFloat64(8, (rate + 1) + this.#globals.now(), true);
+        view.setFloat64(8, (rate + paceOf(this.#memory, token).wait(1)) + this.#globals.now(), true);
         this.#setField(token, 0x5a8, view.getUint32(0, true));
         this.#setField(token, 0x5ac, view.getUint32(4, true));
         this.#setField(token, 0x5b0, view.getUint32(8, true));

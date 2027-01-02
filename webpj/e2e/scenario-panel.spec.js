@@ -11,7 +11,7 @@ test.setTimeout(90000);
 // 섬이 있는 원본 맵에 이 시나리오를 붙여 불러오고 시나리오 창을 연다.
 async function start(page, { language = 'english', script = null, size = WIDE, errors = [] } = {}) {
   const { convertNsmap, encodeNsmap, normalizeNsmapNewlines } = await import('../www/editor/nsmap-document.js'), { createDefaultEditorScenario } = await import('../www/editor/scenario-document.js');
-  const map = encodeNsmap(convertNsmap(new Uint8Array(fs.readFileSync(path.resolve(__dirname, '../www/data/d/sw_m2.fort'))), new Map([['english', normalizeNsmapNewlines(script ?? createDefaultEditorScenario('Islands').text)]])).document);
+  const map = encodeNsmap(convertNsmap(new Uint8Array(fs.readFileSync(path.resolve(__dirname, '../../assets/game-data/d/sw_m2.fort'))), new Map([['english', normalizeNsmapNewlines(script ?? createDefaultEditorScenario('Islands').text)]])).document);
   await open(page, language, errors, WIDE); await pressEdit(page); await choose(page, CHOICES[language][1], { name: 'Islands.nsmap', mimeType: 'application/json', buffer: Buffer.from(map) }); expect(await editor(page)).toBe('Islands'); await page.waitForTimeout(400);
   const panel = await scenario(page); if (size !== WIDE) { await page.setViewportSize(size); await page.waitForTimeout(300); } return panel;
 }

@@ -12,7 +12,7 @@ import { SoundList } from '../www/audio/sound-list.js';
 import { SKIRMISH_START_ISLANDS, makeSkirmishEmptyWorldFort, makeSkirmishWorldPlan, buildSkirmishLaunch, createSkirmishSettings } from '../www/core/skirmish-setup.js';
 
 // CPP1504가 유지한20개를 독립 기대값으로 고정하며 사제 배치 결과는 실제 월드에서 구한다.
-const ALLOWED = [['FWOS9', 3], ['Imp1', 0], ['Imp1', 1], ['Imp1', 2], ['Imp1', 4], ['Imp1', 5], ['Imp1', 6], ['Imp1', 7], ['Imp3', 5], ['LCA', 0], ['LCA', 1], ['Razorianwar6', 5], ['Thundere', 1], ['Thundere', 2], ['TpVpath', 0], ['school5', 0], ['school5', 1], ['school5', 2], ['sw_m2', 2], ['tnron42', 5]];
+const ALLOWED = [['Imp1', 0], ['Imp1', 1], ['Imp1', 2], ['Imp1', 4], ['Imp1', 5], ['Imp1', 6], ['Imp1', 7], ['LCA', 0], ['LCA', 1], ['Razorianwar6', 5], ['TpVpath', 0]];
 // 문제가 있는 원본도 수정하지 않고 직접 읽어 진단 재현을 유지한다.
 const EXCLUDED = [['sh3_n_2', 4], ['tnron51', 4]];
 // 보호 공통 자료를 읽기만 하며 공개 묶음에서 제외한 옛 후보도 재현할 수 있다.
@@ -32,7 +32,7 @@ function scene(name, territory) {
     });
 }
 
-test('스커미시 후보는 지면 밖 사제의 두 원본 영역을 제외한20개다', () => {
+test('스커미시 후보는 지면 밖 사제의 두 원본 영역과 좁은 섬 아홉 곳을 제외한11개다', () => {
     assert.deepEqual(SKIRMISH_START_ISLANDS.map(({ fort, territory }) => [fort, territory]), ALLOWED);
 });
 

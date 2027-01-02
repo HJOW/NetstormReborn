@@ -29,6 +29,7 @@ function aiSettings() {
 export function aiProductionScene({ foundation = true, aiServices = {} } = {}) {
     const launch = buildSkirmishLaunch(createSkirmishSettings(), 7);
     launch.islands = [{ fort: 'LCA', territory: 0 }, { fort: 'LCA', territory: 1 }];
+    launch.central = Uint8Array.of(54, 9, 0, 176, 0, 0); launch.mapSize = 1; // 시작 섬 후보 수가 바뀌어도 같은 중앙 지형에서 검사한다. (2027-01-02 WB04-E3097)
     const plan = makeSkirmishWorldPlan(launch, readFort), fort = parseFort(makeSkirmishEmptyWorldFort(readFort('FWOS9')), createFortTypes(GAME.typeTable));
     const mode = { demo: 0 }; // 실제 현재 데모 조회를 테스트별로 선택한다.
     const requests = []; // 명시 전송 입력은 실제 원문 요청 바이트를 보존하며 검사에서 같은 수신 본문으로 전달한다.

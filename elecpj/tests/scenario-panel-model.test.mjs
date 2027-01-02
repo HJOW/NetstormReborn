@@ -40,7 +40,7 @@ test('제목의 따옴표와 중괄호는 쓴 그대로 보이고 다시 넣어�
 
 test('공통 표본과 원본 대본은 창이 읽기만 하면 그대로다', (t) => {
     const samples = fs.readdirSync(path.join(root, 'shared/nsmap/valid')).filter((name) => name.endsWith('.nsmap')).map((name) => [name, decodeNsmap(fs.readFileSync(path.join(root, 'shared/nsmap/valid', name)))]), data = path.join(root, 'webpj/www/data/d');
-    for (const name of fs.readdirSync(data).filter((file) => /^keepisland\d?\.english$/iu.test(file))) samples.push([name, convertNsmap(new Uint8Array(fs.readFileSync(path.join(data, 'sw_m2.fort'))), new Map(['english', 'korean', 'german'].map((language) => [language, normalizeNsmapNewlines(new TextDecoder().decode(fs.readFileSync(path.join(data, name.replace(/english$/u, language))))) ]))).document]); // 여러 언어가 있는 실제 대본이다.
+    for (const name of fs.readdirSync(data).filter((file) => /^keepisland\d?\.english$/iu.test(file))) samples.push([name, convertNsmap(new Uint8Array(fs.readFileSync(path.join(root, 'assets/game-data/d/sw_m2.fort'))), new Map(['english', 'korean', 'german'].map((language) => [language, normalizeNsmapNewlines(new TextDecoder().decode(fs.readFileSync(path.join(data, name.replace(/english$/u, language))))) ]))).document]); // 여러 언어가 있는 실제 대본이다.
     const { store } = scene(t); assert.ok(samples.length >= 8);
     for (const [name, document] of samples) for (const language of NSMAP_LANGUAGES) { // 창이 여는 모든 값과 본문을 읽는다.
         const panel = new EditorScenarioController({ name: 'MAP', document, stored: true, saveScenario: store.saveScenario }, { knownTechnology: () => true }, language), before = encodeNsmap(panel.document);

@@ -13,7 +13,7 @@ test.setTimeout(90000);
 // 섬·건물·다리가 있는 원본 맵을 기본 시나리오의 nsmap으로 바꿔 불러온다.
 async function load(page, label) {
   const { convertNsmap, encodeNsmap, normalizeNsmapNewlines } = await import('../www/editor/nsmap-document.js'), { createDefaultEditorScenario } = await import('../www/editor/scenario-document.js');
-  const map = encodeNsmap(convertNsmap(new Uint8Array(fs.readFileSync(path.resolve(__dirname, '../www/data/d/sw_m2.fort'))), new Map([['english', normalizeNsmapNewlines(createDefaultEditorScenario('Islands').text)]])).document);
+  const map = encodeNsmap(convertNsmap(new Uint8Array(fs.readFileSync(path.resolve(__dirname, '../../assets/game-data/d/sw_m2.fort'))), new Map([['english', normalizeNsmapNewlines(createDefaultEditorScenario('Islands').text)]])).document);
   await choose(page, label, { name: 'Islands.nsmap', mimeType: 'application/json', buffer: Buffer.from(map) }); expect(await editor(page)).toBe('Islands'); await page.waitForTimeout(400);
 }
 const reopen = async (page, label, file) => { await pressEdit(page); await choose(page, label, { name: file.name, mimeType: 'application/json', buffer: file.bytes }); return editor(page); }; // 내려받은 파일을 다시 연다.

@@ -10,6 +10,7 @@
 //    (30개가 가득하면 공용 난수로 한 칸만 교체하고 count 는 그대로). true 는 예산 소진(미완료)이다. 호출의 flags/경계는 snapshot 이고 본체 진행/owner/지도는 각 원문 위치에서 새로 읽는다.
 //  - remove(token, index): 0040f390 — count 가 1 미만이면 진단 뒤에도 계속해 count 를 먼저 줄이고 좌표 → 표적 순으로 안정 압축하며 미사용 꼬리/점수/진행 위치는 보존한다.
 // 10.72(CD)는 범위 밖이다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-09 WB04-E173: AI 배치 스캔 이식으로 추가)
+import { paceOf } from './ai-pace.js';
 import { AI_BRAIN_BYTES } from './raw-ai-brain.js';
 import { pathSide } from './raw-path-animation.js';
 
@@ -178,7 +179,7 @@ export class RawAiDropScan {
         const top = ftol(bounds.top);
         const right = ftol(bounds.right);
         const bottom = ftol(bounds.bottom);
-        let budget = (flags & 0x800) ? SUPPLY_BUDGET : NORMAL_BUDGET;
+        let budget = paceOf(this.#memory, token).budget((flags & 0x800) ? SUPPLY_BUDGET : NORMAL_BUDGET);
         // 각 호출의 flags/경계는 snapshot 이고 본체 진행/소유자/지도를 각 원문 위치에서 새로 읽는다.
         do {
             let x = add(signed(this.#field(token, 0xaf8)), 1);

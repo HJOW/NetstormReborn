@@ -10,6 +10,7 @@
 //    다음 건설 TYPE 선택 → 지갑 400 미만 저자금 귀환/수집 → 목표 유효성/TYPE 0 → 현재 위치 보정 좌표가 목표와 같으면 20초 기한 뒤 배치 → 탐색 기한(+0x5c8) → 같은 TYPE 완료 탐색의 최적 좌표 소비·보정·이동 또는 새 탐색 시작 →
 //    다이스 회수(건물 중 signed HP 최대 첫 SID 또는 신전, 회수 기한 +0x5e8 이 0 일 때만 대상 이동·회수 요청·10초 기한·재탐색·scan(1)) → 탐색 기한 3초. 각 관문 뒤 본체 필드를 다시 읽고 선택된 하위 누락은 앞선 효과를 보존하며 명시 실패한다.
 // 10.72(CD)는 범위 밖이다. 이 모듈은 DOM 을 쓰지 않는다. (2026-11-09 WB04-E171: AI 사제 행동 이식으로 추가)
+import { paceOf } from './ai-pace.js';
 import { AI_BRAIN_BYTES } from './raw-ai-brain.js';
 import { pathDirection } from './raw-path-animation.js';
 
@@ -143,7 +144,7 @@ export class RawAiPriestActions {
     // 현재 시각은 각 기한 쓰기 위치에서 새로 읽어 now + delay(double)를 두 DWORD 로 쓴다. (2026-11-09 WB04-E171)
     #deadline(token, at, delay) {
         const view = new DataView(new ArrayBuffer(8));
-        view.setFloat64(0, this.#globals.now() + delay, true);
+        view.setFloat64(0, this.#globals.now() + paceOf(this.#memory, token).wait(delay), true);
         this.#set(token, at, view.getUint32(0, true));
         this.#set(token, at + 4, view.getUint32(4, true));
     }
@@ -227,10 +228,12 @@ export class RawAiPriestActions {
         }
         if (!priest || !this.#ready(token, 0x5a8) || need(hooks.vulnerable)(priest) || need(hooks.busy)(priest)) return;
         if (need(hooks.path)(priest)) {
+            paceOf(this.#memory, token).unitReady(priest, true, globals.now());
             need(hooks.maxHitPoints)(priest);
             return;
         }
         if (!this.#ready(token, 0x5c0)) return;
+        if (!paceOf(this.#memory, token).unitReady(priest, false, globals.now())) return; // 11차: 느린 난이도의 사제는 이동한 시간만큼 쉰 뒤 다음 명령을 받는다. (2027-01-02 WB04-E3097)
         if (this.#field(token, 0x2a4) && (this.#field(token, 0x248) & 0x400)) {
             if (need(hooks.ritual)(this.#object(this.#field(token, 0x29c)))) return;
             if (need(hooks.altarEnemy)(this.#field(token, 0x264), this.#object(this.#field(token, 0x2a4)))) {

@@ -83,6 +83,7 @@ export class RawCampaignSessionAi {
                 const policy = aiPolicyFor(o, owner, settings, known), token = o.aiConstructor.construct(owner, settings, bytes);
                 registerAiImproved(o, token, owner, policy); return token;
             },
+            pace: (token, factor) => { o.aiMemory.pace(token).reset(factor); }, // 11차: 모든 행동이 같은 배율을 쓰도록 본체별 속도에 적는다. (2027-01-02 WB04-E3097)
             initialUpdate: (token, settings) => { this.#live(); o.aiInitial.update(token, settings); },
         };
         o.aiCreate = new RawAiCreate(o.participation, create);
