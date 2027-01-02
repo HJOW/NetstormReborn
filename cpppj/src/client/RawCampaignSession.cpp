@@ -2904,6 +2904,7 @@ struct RawCampaignSession::Impl {
             if (token && aiImproved) { aiImproved->Register(token,owner,policy);if (policy==AiPolicy::Improved20) std::clog<<"개선 AI(20차): owner "<<owner<<" 전략 improved 적용\n"; }
             return token;
         };
+        createHooks.pace=[this](std::uint32_t token,double factor) { aiMemory.Pace(token).Reset(factor); }; // 11차: 모든 행동이 같은 배율을 쓰도록 본체별 속도에 적는다.
         createHooks.initialUpdate=[this](std::uint32_t token,std::span<const std::uint8_t> settings) { aiInitial->Update(token,settings); };
         aiCreate=std::make_unique<RawAiCreate>(core.pool.Edition(),*participation,std::move(createHooks));
         AiImprovedDirectorHooks improved; // 20차 개선 AI: 스냅샷은 읽기 전용이고 다리 진행은 기존 Advance를 그대로 쓴다.

@@ -42,7 +42,7 @@ void RawAiPriestActions::Field(std::uint32_t token,std::size_t at,std::uint32_t 
 // 두DWORD를원본QWORD로읽는다.
 double RawAiPriestActions::Time(std::uint32_t token,std::size_t at) const { return std::bit_cast<double>((std::uint64_t(Field(token,at+4))<<32)|Field(token,at)); }
 // 현재시각은각기한쓰기위치에서새로읽는다.
-void RawAiPriestActions::Deadline(std::uint32_t token,std::size_t at,double delay) const { const auto value=std::bit_cast<std::uint64_t>(globals_.now+delay);Field(token,at,static_cast<std::uint32_t>(value));Field(token,at+4,static_cast<std::uint32_t>(value>>32)); }
+void RawAiPriestActions::Deadline(std::uint32_t token,std::size_t at,double delay) const { const auto value=std::bit_cast<std::uint64_t>(globals_.now+memory_.Pace(token).Wait(delay));Field(token,at,static_cast<std::uint32_t>(value));Field(token,at+4,static_cast<std::uint32_t>(value>>32)); }
 // native now→due/C0관문과같이less/unordered를모두거부한다.
 bool RawAiPriestActions::Ready(std::uint32_t token,std::size_t at) const { return globals_.now>=Time(token,at); }
 // 잘못된DWORD를다른정상SID로잘라쓰지않는다.
@@ -65,7 +65,8 @@ Sid RawAiPriestActions::BestBuilding(std::uint32_t token) const { const auto cou
 void RawAiPriestActions::Act(std::uint32_t token,Sid priest) const {
     if (Signed(Field(token,0x5a4))<Signed(Field(token,0x5a0))) { Need(hooks_.scan)(token,0);return; }
     if (!priest.value || !Ready(token,0x5a8) || Need(hooks_.vulnerable)(priest) || Need(hooks_.busy)(priest)) return;
-    if (Need(hooks_.path)(priest).value) { static_cast<void>(Need(hooks_.maxHitPoints)(priest));return; }if (!Ready(token,0x5c0)) return;
+    if (Need(hooks_.path)(priest).value) { static_cast<void>(memory_.Pace(token).UnitReady(priest.value,true,globals_.now));static_cast<void>(Need(hooks_.maxHitPoints)(priest));return; }if (!Ready(token,0x5c0)) return;
+    if (!memory_.Pace(token).UnitReady(priest.value,false,globals_.now)) return; // 11차: 느린 난이도의 사제는 이동한 시간만큼 쉰 뒤 다음 명령을 받는다.
     if (Field(token,0x2a4) && (Field(token,0x248)&0x400U)) { if (Need(hooks_.ritual)(Object(Field(token,0x29c)))) return;if (Need(hooks_.altarEnemy)(Field(token,0x264),Object(Field(token,0x2a4)))) { const auto dais=Object(Field(token,0x2a4)),self=Object(Field(token,0x29c));Need(hooks_.target)(token,self,dais,1);return; }const auto distance=Need(hooks_.distance)(Position(priest),Object(Field(token,0x2a4)));if (distance>kDaisDistance) { Need(hooks_.target)(token,priest,Object(Field(token,0x2a4)),0);return; } }
     const auto type=Need(hooks_.select)(token);
     if (Field(token,0x294) && !Field(token,0x2cc) && Signed(Field(token,0x2d8))<400) { Fallback(token,priest);return; }

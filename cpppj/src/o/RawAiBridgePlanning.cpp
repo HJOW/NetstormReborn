@@ -40,7 +40,7 @@ bool RawAiBridgePlanning::Connected(std::uint32_t token,Sid geyser) const {
 }
 // 실제count전체DWORD가0인지만검사하고다른본문바이트를보존한다.
 void RawAiBridgePlanning::DelayRetry(std::uint32_t token) const {
-    const auto delay=candidates_.Field(token,0x350)==0 ? 40.0 : 120.0;const auto bits=std::bit_cast<std::uint64_t>(now_+delay);candidates_.Field(token,0x5d0,static_cast<std::uint32_t>(bits));candidates_.Field(token,0x5d4,static_cast<std::uint32_t>(bits>>32));
+    const auto delay=candidates_.Field(token,0x350)==0 ? 40.0 : 120.0;const auto bits=std::bit_cast<std::uint64_t>(now_+candidates_.memory_.Pace(token).Wait(delay));candidates_.Field(token,0x5d0,static_cast<std::uint32_t>(bits));candidates_.Field(token,0x5d4,static_cast<std::uint32_t>(bits>>32));
 }
 // 고정graph/owner와절삭한사각형을보관하지만현재지도/코드는각후보마다읽는다.
 RawPathPoint RawAiBridgePlanning::RandomStart(std::uint32_t token,const AiBuildSearchBounds& bounds) const {

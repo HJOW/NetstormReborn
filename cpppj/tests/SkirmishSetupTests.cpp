@@ -170,6 +170,8 @@ TEST_CASE(SkirmishSetup_ExcludesOffIslandPriestCandidate) {
     CHECK(pool.size()>=static_cast<std::size_t>(kSkirmishMaxAi+1));
     for (const auto& island:pool) { // 동일 fort의 다른 영역을 제한하지 않고 확인된 영역만 거부한다.
         CHECK(!((island.fort=="sh3_n_2" || island.fort=="tnron51") && island.territory==4));
+        // 신전과 워크샾 세 기를 놓을 자리가 없어 인공지능이 멈추던 영역도 거부한다(2027-01-02 CP1615).
+        for (const std::string_view small:{"FWOS9:3","Imp3:5","Thundere:1","Thundere:2","school5:0","school5:1","school5:2","sw_m2:2","tnron42:5"}) CHECK(std::string(island.fort)+":"+std::to_string(island.territory)!=small);
     }
 }
 

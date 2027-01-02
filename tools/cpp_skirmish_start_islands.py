@@ -7,6 +7,9 @@
 """
 import os, re, struct, sys
 
+# 신전 하나와 워크샾 세 기가 들어가지 않는 영역이다. 실제 배치 검사로 섬 20곳을 재어 정했다(2027-01-02, docs/ai-cadence-1615-20270102.md).
+TOO_SMALL = {('FWOS9', 3), ('Imp3', 5), ('Thundere', 1), ('Thundere', 2), ('school5', 0), ('school5', 1), ('school5', 2), ('sw_m2', 2), ('tnron42', 5)}
+
 # 명령줄에서 덤프, Fort 폴더, 패턴 표, 출력 경로를 받는다.
 dump, root, tables, out = sys.argv[1:5]
 # 패턴 표 소스에서 패턴별 가로·세로 크기를 읽는다.
@@ -69,6 +72,8 @@ for fort, secs in sorted(data.items()):
         # 섹션 이름 뒤의 숫자를 영역 번호로 읽는다.
         index = int(sec[4:])
         if base.lower() in ('sh3_n_2', 'tnron51') and index == 4:  # 사제가 시작 지면 밖에 놓여 이동하지 못하는 영역이다.
+            continue
+        if (base, index) in TOO_SMALL:  # 신전과 워크샾 세 기를 놓을 자리가 없는 영역이다.
             continue
         # 원본 Fort 파일을 섹션으로 나눠 영역 표를 읽을 준비를 한다.
         s = sections_of(os.path.join(root, fort))

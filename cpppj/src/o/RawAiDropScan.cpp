@@ -46,7 +46,7 @@ bool RawAiDropScan::AdjustBridge(Sid surface,std::int32_t& x,std::int32_t& y) co
 }
 // 원본 유일 호출과 같은3e8의 현재 점수를 그 자리에서 평가·비교한다.
 bool RawAiDropScan::Scan(std::uint32_t token,std::uint32_t type,std::int32_t direction) const {
-    if (type>=types_.size()) throw std::out_of_range("AI 배치 스캔 현재TYPE 범위");const auto flags=types_[type].flags2;const auto bounds=globals_.bounds;const auto left=Ftol(bounds.left),top=Ftol(bounds.top),right=Ftol(bounds.right),bottom=Ftol(bounds.bottom);auto budget=(flags&0x800U) ? kSupplyBudget : kNormalBudget;
+    if (type>=types_.size()) throw std::out_of_range("AI 배치 스캔 현재TYPE 범위");const auto flags=types_[type].flags2;const auto bounds=globals_.bounds;const auto left=Ftol(bounds.left),top=Ftol(bounds.top),right=Ftol(bounds.right),bottom=Ftol(bounds.bottom);auto budget=memory_.Pace(token).Budget((flags&0x800U) ? kSupplyBudget : kNormalBudget);
     // 각호출의flags/경계는snapshot이고본체진행/소유자/지도를각원문위치에서새로읽는다.
     do { auto x=Add(Signed(Field(token,0xaf8)),1);Field(token,0xaf8,static_cast<std::uint32_t>(x));if (x>right) { Field(token,0xafc,Field(token,0xafc)+1U);Field(token,0xaf8,static_cast<std::uint32_t>(left));if (Signed(Field(token,0xafc))>bottom) { Field(token,0xafc,static_cast<std::uint32_t>(top));return false; } }
         x=Signed(Field(token,0xaf8));auto y=Signed(Field(token,0xafc));if (x>=0 && y>=0 && x<256 && y<256) { const Sid surface{surfaces_[static_cast<std::size_t>(y)*kWidth+static_cast<std::size_t>(x)]};if (surface.value) { const bool bridge=AdjustBridge(surface,x,y);budget-=5;bool eligible=bridge;

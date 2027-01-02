@@ -38,13 +38,15 @@ std::uint32_t RawAiBrainMemory::Allocate(std::size_t size) {
     std::vector<std::uint8_t> block(size);fill_(block);const auto token=next_;const auto inserted=blocks_.emplace(token,std::move(block));if (!inserted.second) throw std::logic_error("AI메모리핸들중복");next_+=static_cast<std::uint32_t>(step);allocations_.push_back({token,size});return token;
 }
 // 해제직전까지같은byte저장소를조회할수있고이후에는재조회할수없다.
-void RawAiBrainMemory::Free(std::uint32_t token) { if (!token) return;if (!blocks_.erase(token)) throw std::logic_error("AI실제소유자없는메모리해제");frees_.push_back(token); }
+void RawAiBrainMemory::Free(std::uint32_t token) { if (!token) return;if (!blocks_.erase(token)) throw std::logic_error("AI실제소유자없는메모리해제");paces_.erase(token);frees_.push_back(token); }
 // 가짜표식/해제토큰을실제메모리처럼다루지않는다.
 std::span<std::uint8_t> RawAiBrainMemory::Bytes(std::uint32_t token) { const auto found=blocks_.find(token);if (found==blocks_.end()) throw std::out_of_range("AI살아있는소유메모리누락");return found->second; }
 // readonly소비자도같은살아있는원문을읽는다.
 std::span<const std::uint8_t> RawAiBrainMemory::Bytes(std::uint32_t token) const { const auto found=blocks_.find(token);if (found==blocks_.end()) throw std::out_of_range("AI살아있는소유메모리누락");return found->second; }
 // 실제할당수명조회다.
 bool RawAiBrainMemory::Contains(std::uint32_t token) const { return blocks_.contains(token); }
+// 해제된 본체의 속도를 새로 만들지 않도록 살아 있는 본체만 받는다.
+AiPace& RawAiBrainMemory::Pace(std::uint32_t token) { if (!blocks_.contains(token)) throw std::out_of_range("AI살아있는소유메모리누락");return paces_[token]; }
 // 관찰된실제할당순서와크기를반환한다.
 const std::vector<AiBrainAllocation>& RawAiBrainMemory::Allocations() const { return allocations_; }
 // 관찰된실제해제순서를반환한다.

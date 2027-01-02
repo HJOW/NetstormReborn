@@ -62,7 +62,7 @@ std::int32_t RawAiFactoryProduction::Theme(Sid factory) const { return Type(pool
 bool RawAiFactoryProduction::Ready(std::uint32_t token) const { const auto due=std::bit_cast<double>((std::uint64_t(Field(token,0x5ac))<<32)|Field(token,0x5a8));return globals_.now>=due; }
 // 부가 행동은 현재 rate와QWORD now로 두 생각 기한을 기록한 뒤 디버그 로그를 처리한다.
 void RawAiFactoryProduction::Action(std::uint32_t token,AiFactoryAction action,std::uint32_t type) const {
-    const auto rate=static_cast<double>(std::bit_cast<float>(Field(token,0x228)));const auto first=std::bit_cast<std::uint64_t>(rate+globals_.now),second=std::bit_cast<std::uint64_t>((rate+1.0)+globals_.now);Field(token,0x5a8,static_cast<std::uint32_t>(first));Field(token,0x5ac,static_cast<std::uint32_t>(first>>32));Field(token,0x5b0,static_cast<std::uint32_t>(second));Field(token,0x5b4,static_cast<std::uint32_t>(second>>32));if (Field(token,0xb00)) Need(hooks_.log,"AI 시설 생산 현재 행동 로그 미연결")(token,action,type);
+    const auto rate=static_cast<double>(std::bit_cast<float>(Field(token,0x228)));const auto first=std::bit_cast<std::uint64_t>(rate+globals_.now),second=std::bit_cast<std::uint64_t>((rate+memory_.Pace(token).Wait(1.0))+globals_.now);Field(token,0x5a8,static_cast<std::uint32_t>(first));Field(token,0x5ac,static_cast<std::uint32_t>(first>>32));Field(token,0x5b0,static_cast<std::uint32_t>(second));Field(token,0x5b4,static_cast<std::uint32_t>(second>>32));if (Field(token,0xb00)) Need(hooks_.log,"AI 시설 생산 현재 행동 로그 미연결")(token,action,type);
 }
 // 원본 기술 순회는 다음SID를 먼저 저장하며 기술 추가/생산 조회 효과 뒤에도 그 next를 유지한다.
 std::uint32_t RawAiFactoryProduction::SelectTechnology(std::uint32_t token,std::int32_t theme) const {
@@ -82,6 +82,7 @@ std::int32_t RawAiFactoryProduction::CountProducts(Sid factory) const {
 // 미처리 첫 시설의 생산 등록 또는 업그레이드 대기 첫 시설의 요청만 처리한다.
 void RawAiFactoryProduction::Manage(std::uint32_t token) const {
     if (!Field(token,0x294) || Field(token,0x298)==Need(globals_.invalidGraph,"AI 시설 생산 현재 무효 그래프 조회 미연결")() || !Ready(token)) return;
+    if (memory_.Pace(token).Resting(globals_.now)) return; // 11차: 느린 난이도는 완공 뒤 휴식이 끝난 다음 생산을 준비한다.
     if (Signed(Field(token,0x314))<1) {
         if (!Field(token,0x314) && Field(token,0x2cc) && Signed(Field(token,0x320))>0) {
             if (!hooks_.canUpgrade && Signed(Field(token,0x2d8))<=Signed(kUpgradeBudget)) return; //원문 재생은 자금 관문 전 대기 포인터를 읽지 않는다.

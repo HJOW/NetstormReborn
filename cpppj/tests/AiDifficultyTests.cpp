@@ -1,6 +1,8 @@
 // 11차 난이도: AI 설정 600BYTE에 쉬움/어려움 배율을 적용하는 순수 계산과 RawAiCreate 연결을 게임 실행 없이 검사한다.
 #include "TestSupport.h"
 #include "o/AiDifficulty.h"
+#include "o/AiPace.h"
+#include "o/RawAiBrain.h"
 #include "o/RawAiCreate.h"
 #include <bit>
 #include <cstring>
@@ -180,4 +182,38 @@ TEST_CASE(AiDifficulty_HardAndVeryHardCycles) {
     bool failed{};
     try { static_cast<void>(ApplyAiDifficulty(std::span<const std::uint8_t>(settings).first(100), AiDifficulty::Hard)); } catch (const std::invalid_argument&) { failed = true; }
     CHECK(failed); // 설정 크기가 600바이트가 아니면 명시 거부한다.
+}
+
+// 행동 속도: 보통은 원본 상수와 같고, 느린 단계는 대기·완공 뒤 휴식·탐색량·유닛 명령에 같은 배율을 쓴다(2027-01-02 CP1615).
+TEST_CASE(AiPace_ScalesEveryWait) {
+    AiPace normal;
+    CHECK(normal.Wait(20.0) == 20.0 && normal.Budget(1000) == 1000 && normal.Budget(500) == 500);
+    normal.PlaceBuilding(10.0); CHECK(normal.FinishBuilding(22.0) == 0.0); // 원본처럼 완공되면 바로 풀린다.
+    CHECK(normal.UnitReady(7, true, 1.0) && normal.UnitReady(7, false, 9.0)); // 이동을 마치면 바로 다음 명령을 받는다.
+    AiPace easy; easy.Reset(AiCycleFactor(AiDifficulty::Easy));
+    CHECK(easy.Wait(20.0) == 40.0 && easy.Budget(1000) == 500);
+    CHECK(easy.FinishBuilding(5.0) == 0.0); // 배치한 기록이 없으면 쉬지 않는다.
+    easy.PlaceBuilding(10.0); easy.PlaceSupply(12.0);
+    CHECK(easy.FinishBuilding(22.0) == 34.0 && easy.Resting(33.9) && !easy.Resting(34.0) && easy.FinishSupply(18.0) == 24.0 && easy.FinishBuilding(30.0) == 0.0 && !easy.Resting(30.0) && !normal.Resting(0.0)); // 짓는 데 걸린 12초와 6초를 한 번씩만 더 쉰다.
+    AiPace slow; slow.Reset(AiCycleFactor(AiDifficulty::VeryEasy)); slow.PlaceBuilding(10.0);
+    CHECK(slow.FinishBuilding(20.0) == 50.0 && slow.Budget(500) == 125 && slow.Budget(1) == 1);
+    AiPace fast; fast.Reset(AiCycleFactor(AiDifficulty::VeryHard)); fast.PlaceBuilding(10.0);
+    CHECK(fast.Wait(20.0) == 10.0 && fast.Budget(1000) == 2000 && fast.FinishBuilding(20.0) == 0.0 && fast.UnitReady(1, false, 0.0));
+}
+
+// 느린 단계의 유닛은 이동한 시간만큼 쉬며, 쉬는 시간은 유닛마다 따로다. 새 인공지능은 이전 기록을 잇지 않는다.
+TEST_CASE(AiPace_RestsEachUnitSeparately) {
+    AiPace easy; easy.Reset(2.0);
+    CHECK(easy.UnitReady(1, false, 0.0)); // 첫 명령은 기다리지 않는다.
+    CHECK(easy.UnitReady(1, true, 1.0) && easy.UnitReady(1, true, 5.0)); // 1초에 출발해 5초에 도착한다.
+    CHECK(!easy.UnitReady(1, false, 5.1) && !easy.UnitReady(1, false, 8.9) && easy.UnitReady(1, false, 9.0)); // 이동한 4초만큼 쉰다.
+    CHECK(easy.UnitReady(2, false, 5.1)); // 다른 유닛은 기다리지 않는다.
+    CHECK(easy.UnitReady(1, true, 10.0)); easy.Reset(2.0); CHECK(easy.UnitReady(1, false, 10.5));
+    RawAiBrainMemory memory(0x1000, [](std::span<std::uint8_t>) {});
+    const auto first = memory.Allocate(8), second = memory.Allocate(8);
+    memory.Pace(first).Reset(2.0);
+    CHECK(memory.Pace(first).Factor() == 2.0 && memory.Pace(second).Factor() == 1.0); // 속도는 본체마다 따로다.
+    memory.Free(first); bool rejected = false;
+    try { memory.Pace(first); } catch (const std::out_of_range&) { rejected = true; }
+    CHECK(rejected);
 }

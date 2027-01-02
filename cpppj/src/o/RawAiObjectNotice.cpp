@@ -69,7 +69,7 @@ void RawAiObjectNotice::ExcludeGeyser(std::uint32_t token,std::uint32_t geyser) 
 // 실제10620은 fadd QWORD now 뒤 QWORD에 저장한다. 디컴파일의 float now 표기를 따르지 않는다.
 void RawAiObjectNotice::Built(std::uint32_t token,Sid sid) const {
     const auto object=pool_.Slot(sid);const auto x=std::bit_cast<float>(Read(object,14)),y=std::bit_cast<float>(Read(object,18));const auto iy=Truncate(y),ix=Truncate(x);const auto type=pool_.Slot(sid)[10];
-    auto raw=Body(token);const auto rate=static_cast<double>(std::bit_cast<float>(Read(raw,0x228)));Time(raw,0x5a8,rate+now_);Time(raw,0x5b0,(rate+1.0)+now_);Need(hooks_.log)(token,{AiObjectLogKind::Built,sid.value,type,ix,iy});
+    auto raw=Body(token);const auto rate=static_cast<double>(std::bit_cast<float>(Read(raw,0x228)));Time(raw,0x5a8,rate+now_);Time(raw,0x5b0,(rate+memory_.Pace(token).Wait(1.0))+now_);Need(hooks_.log)(token,{AiObjectLogKind::Built,sid.value,type,ix,iy});
 }
 // 현재 모드/Player 포인터를 읽는 바깥 원본 몸체다.
 void RawAiObjectNotice::Notice(std::uint32_t owner,Sid sid,bool added) const {
@@ -81,7 +81,7 @@ void RawAiObjectNotice::Update(std::uint32_t token,Sid sid,bool added) const {
     if (type>=types_.size()) throw std::out_of_range("AI 통지 현재 TYPE 범위");const auto genus=types_[type].flags2;
     if (!added) {
         if (genus&0x200000U) { if (Read(raw,0x2a0)==sid.value) Put(raw,0x2a0,0);if (Read(raw,0x29c)==sid.value) Put(raw,0x29c,0); }
-        if (genus&0x30000U) { const auto targets=Need(hooks_.carrierTargets)(sid);if (targets[0]) ExcludeGeyser(token,targets[0]);if (Contains(token,0x384,sid.value)) { Remove(token,0x384,sid.value);Time(Body(token),0x5e0,now_+kLostCarrierDelay); } }
+        if (genus&0x30000U) { const auto targets=Need(hooks_.carrierTargets)(sid);if (targets[0]) ExcludeGeyser(token,targets[0]);if (Contains(token,0x384,sid.value)) { Remove(token,0x384,sid.value);Time(Body(token),0x5e0,now_+memory_.Pace(token).Wait(kLostCarrierDelay)); } }
         raw=Body(token);if ((genus&0x200U) && Read(raw,0x294)==sid.value) Put(raw,0x294,0);Remove(token,0x36c,sid.value);Remove(token,0x378,sid.value);
         raw=Body(token);if (Read(raw,0x3f8)==sid.value) Put(raw,0x3f8,0);if (Read(raw,0x3fc)==sid.value) Put(raw,0x3fc,0);
     }
@@ -95,7 +95,7 @@ void RawAiObjectNotice::Update(std::uint32_t token,Sid sid,bool added) const {
         }
     }
     if ((genus&0x30000U) && !(genus&0x200000U)) { if (added) Append(token,0x2dc,sid.value);else Remove(token,0x2dc,sid.value);Built(token,sid); }
-    if (genus&0x800U) { if (added) Append(token,0x2f4,sid.value);else Remove(token,0x2f4,sid.value);Time(Body(token),0x5b8,0.0); }
+    if (genus&0x800U) { if (added) Append(token,0x2f4,sid.value);else Remove(token,0x2f4,sid.value);Time(Body(token),0x5b8,added ? memory_.Pace(token).FinishSupply(now_) : 0.0); } // 난이도가 느리면 지은 시간만큼 더 쉰다.
     if ((genus&0x4000U) && pool_.Slot(sid)[10]!=outpostType_) {
         if (added) Append(token,0x300,sid.value);else Remove(token,0x300,sid.value);
         if (!added) {
@@ -109,7 +109,7 @@ void RawAiObjectNotice::Update(std::uint32_t token,Sid sid,bool added) const {
         if (!added) { if (Contains(token,0x2e8,sid.value)) Remove(token,0x2e8,sid.value);return; }
         if (Signed(Body(token),0x2ec)<=Count(token,0x2e8)) Remove(token,0x2e8,Item(token,0x2e8,0));Append(token,0x2e8,sid.value);raw=Body(token);Put(raw,0x3c8,Read(raw,0x3c8)+3U);
     }
-    if (added && (genus&0x4200U)) Time(Body(token),0x5c0,0.0);
+    if (added && (genus&0x4200U)) Time(Body(token),0x5c0,memory_.Pace(token).FinishBuilding(now_)); // 난이도가 느리면 지은 시간만큼 더 쉰다.
 }
 // 실제 Pop/삭제 처리기와의 풀 혼합을 거부할 때 사용한다.
 const SidPool& RawAiObjectNotice::Pool() const { return pool_; }

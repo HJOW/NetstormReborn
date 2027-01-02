@@ -51,7 +51,7 @@ void RawAiDeployment::Charge(std::uint32_t token,std::uint32_t type) const {
     if (Need(hooks_.demo,"AI 배치 비용의 현재 데모 조회 미연결")()) { const auto wallet=Field(token,0x2d8);Field(token,0x2d8,std::bit_cast<std::int32_t>(wallet)>static_cast<std::int32_t>(kDemoFloor) ? wallet : kDemoFloor); }
 }
 // 시설 종류별 기한은 실제 배치 하위가 반환한 뒤의 현재 시각을 사용한다.
-void RawAiDeployment::Deadline(std::uint32_t token,std::size_t offset) const { const auto bits=std::bit_cast<std::uint64_t>(globals_.now+kDeploymentDelay);Field(token,offset,static_cast<std::uint32_t>(bits));Field(token,offset+4,static_cast<std::uint32_t>(bits>>32)); }
+void RawAiDeployment::Deadline(std::uint32_t token,std::size_t offset) const { const auto bits=std::bit_cast<std::uint64_t>(globals_.now+memory_.Pace(token).Wait(kDeploymentDelay));Field(token,offset,static_cast<std::uint32_t>(bits));Field(token,offset+4,static_cast<std::uint32_t>(bits>>32)); }
 // 성공을 가정한 임의 유닛 생성 대신 기존 생산/내용물/건설 몸체를 실행한다.
 void RawAiDeployment::Place(std::uint32_t token,std::uint32_t type,float x,float y,std::uint32_t argument,std::uint32_t direction) const {
     if (hooks_.canSpend && !hooks_.canSpend(token,type)) return; //11.01: 생산 조각/지갑/난수/요청을 건드리기 전에 현재 자금 부족을 막는다.
@@ -65,7 +65,7 @@ void RawAiDeployment::Place(std::uint32_t token,std::uint32_t type,float x,float
     if (charge) Charge(token,type);const auto authority=globals_.authority;globals_.moveLocalBuilder=true;
     if (authority) { const ConstructionConfirmRequest request{type,x,y,Field(token,0x260),argument,direction,0,0,0,0};Need(hooks_.request,"AI 배치 실제 서버 건설 요청 미연결")(request); }
     else { const auto preview=create_.Create(Technology(token),type,0,0x108,0x10,0);Need(hooks_.localPlace,"AI 배치 실제 로컬 예측 미연결")({preview,x,y,argument,direction}); }
-    globals_.moveLocalBuilder=false;if (Type(type).flags2&0x800U) Deadline(token,0x5b8);if (Type(type).flags2&0x4200U) Deadline(token,0x5c0);
+    globals_.moveLocalBuilder=false;if (Type(type).flags2&0x800U) { Deadline(token,0x5b8);memory_.Pace(token).PlaceSupply(globals_.now); }if (Type(type).flags2&0x4200U) { Deadline(token,0x5c0);memory_.Pace(token).PlaceBuilding(globals_.now); }
 }
 // 실제 게임 조립 확인용 동일 풀이다.
 const SidPool& RawAiDeployment::Pool() const { return pool_; }

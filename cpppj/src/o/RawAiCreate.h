@@ -18,6 +18,8 @@ struct AiCreateHooks {
     // 적이 아닌 AI(동맹/데모)는 호출자가 보통(2 또는 0)으로 돌려준다. 둘째 인자는 강제 적 정리 뒤의 600BYTE 설정이며,
     // 생성자보다 먼저 판정하므로 호출자는 아직 동맹표에 기록되지 않은 설정 동맹 목록(+23c)을 여기서 읽는다(2026-11-14 설정 인자 추가).
     std::function<std::uint32_t(std::uint32_t,std::span<const std::uint8_t>)> difficulty;
+    // 새로 만든 본체에 난이도의 행동 속도 배율을 알린다. 선택 사항이며 초기 갱신보다 먼저 부른다(2027-01-02 CP1615 추가).
+    std::function<void(std::uint32_t,double)> pace;
 };
 // 이 wrapper는 brain을 합성하지 않는다. 생성자와 initialUpdate가 없으면 flags20을 켜지 않는다.
 class RawAiCreate {

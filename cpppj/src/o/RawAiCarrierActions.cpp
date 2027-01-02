@@ -82,7 +82,9 @@ void RawAiCarrierActions::Act(std::uint32_t token) const {
     const auto count=Count(token,0x2dc);if (!count || !Ready(token,0x5a8)) return;const auto next=Signed(Field(token,0x6d0)+1U);if (next==std::numeric_limits<std::int32_t>::min() && count==-1) throw std::domain_error("AI 운반 행동 원본IDIV overflow");const auto cursor=next%count;Field(token,0x6d0,static_cast<std::uint32_t>(cursor));const auto actor=Object(Item(token,0x2dc,cursor));
     if (globals_.checking && (pool_.Slot(actor)[11]&1U)) Need(hooks_.assertion)("!s.isFree()",0xc04);if (pool_.Slot(actor)[11]&1U) { Remove(token,0x2dc,actor.value);return; }
     if (Genus(actor)&0x200000U) Need(hooks_.assertion)("!( s.getGenus() & gPRIEST )",0xc0a);
-    if (!Need(hooks_.path)(actor).value) { if (MayCapture(token,actor)) { Capture(token,actor);return; }if (!actor.value) Need(hooks_.assertion)("sid",0xaeb);if (Need(hooks_.prisoner)(actor).value) { Deliver(token,actor);return; }Need(hooks_.collect)(token,actor);if (Contains(token,0x384,actor.value)) Remove(token,0x384,actor.value);return; }
+    const bool moving=Need(hooks_.path)(actor).value!=0; // 경로는 원본처럼 한 번만 조회한다.
+    if (!memory_.Pace(token).UnitReady(actor.value,moving,globals_.now)) return; // 11차: 느린 난이도의 채취 유닛은 이동한 시간만큼 쉰 뒤 다음 명령을 받는다.
+    if (!moving) { if (MayCapture(token,actor)) { Capture(token,actor);return; }if (!actor.value) Need(hooks_.assertion)("sid",0xaeb);if (Need(hooks_.prisoner)(actor).value) { Deliver(token,actor);return; }Need(hooks_.collect)(token,actor);if (Contains(token,0x384,actor.value)) Remove(token,0x384,actor.value);return; }
     if (Contains(token,0x384,actor.value)) return;
     if (Field(token,0x294) && Field(token,0x298)!=Need(globals_.invalidGraph)()) { const auto targets=Need(hooks_.targets)(actor);if (!targets[0]) return;const auto target=Object(targets[0]);if (!(pool_.Slot(target)[11]&3U) && (Genus(target)&0x10000000U) && Contains(token,0x330,target.value)) { if (Genus(actor)&0x20000U) return;const auto destination=Graph(target);if (destination==Graph(actor)) return; }Need(hooks_.reclassify)(token); }
     Need(hooks_.stop)(actor);

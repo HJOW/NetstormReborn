@@ -26,6 +26,8 @@ inline constexpr float kEasyCycleFactor = 2.0F;
 inline constexpr float kVeryEasyCycleFactor = 4.0F;
 // 아주 어려움에서 주기에 곱하는 배율이다.
 inline constexpr float kVeryHardCycleFactor = 0.5F;
+// 난이도의 행동 주기 배율이다. 설정 세 값과 인공지능별 행동 속도(AiPace)가 같은 값을 쓴다(2027-01-02 CP1615 추가).
+float AiCycleFactor(AiDifficulty level);
 // 저장된 정수 1~5를 난이도로 바꾸고 0/누락과 범위 밖은 보통으로 바꾼다.
 AiDifficulty AiDifficultyFromValue(std::uint32_t value);
 // 난이도를 설정 파일에 저장하는 정수로 바꾼다(AiDifficultyFromValue의 역함수).

@@ -59,7 +59,7 @@ bool RawAiCollectors::Vulnerable(Sid priest) const { const auto hp=Signed(Read(p
 // 원본 로그 좌표는 y→x 절삭이며 생각 기한은 float rate/QWORD now를 사용한다.
 void RawAiCollectors::Notice(std::uint32_t token,std::uint32_t type,float x,float y) const {
     const auto iy=Signed(Truncate(y)),ix=Signed(Truncate(x));static_cast<void>(Type(type));const auto rate=static_cast<double>(std::bit_cast<float>(Field(token,0x228)));
-    const auto first=std::bit_cast<std::uint64_t>(rate+globals_.now);Field(token,0x5a8,static_cast<std::uint32_t>(first));Field(token,0x5ac,static_cast<std::uint32_t>(first>>32));const auto second=std::bit_cast<std::uint64_t>((rate+1.0)+globals_.now);Field(token,0x5b0,static_cast<std::uint32_t>(second));Field(token,0x5b4,static_cast<std::uint32_t>(second>>32));
+    const auto first=std::bit_cast<std::uint64_t>(rate+globals_.now);Field(token,0x5a8,static_cast<std::uint32_t>(first));Field(token,0x5ac,static_cast<std::uint32_t>(first>>32));const auto second=std::bit_cast<std::uint64_t>((rate+memory_.Pace(token).Wait(1.0))+globals_.now);Field(token,0x5b0,static_cast<std::uint32_t>(second));Field(token,0x5b4,static_cast<std::uint32_t>(second>>32));
     if (Field(token,0xb00)) Need(hooks_.log,"AI 수집자 현재 Lay 로그 미연결")(token,type,ix,iy);
 }
 // 일반 배치와 생각 기한/로그·현재 로컬 소유자의 드롭 음향을 같은 수명에서 이어 실행한다.

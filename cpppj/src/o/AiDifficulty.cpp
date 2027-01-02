@@ -40,6 +40,8 @@ AiDifficulty AiDifficultyFromValue(std::uint32_t value) {
     if (value == static_cast<std::uint32_t>(AiDifficulty::VeryHard)) return AiDifficulty::VeryHard;
     return AiDifficulty::Normal;
 }
+// 보통과 어려움은 1이다.
+float AiCycleFactor(AiDifficulty level) { return level == AiDifficulty::VeryEasy ? kVeryEasyCycleFactor : level == AiDifficulty::Easy ? kEasyCycleFactor : level == AiDifficulty::VeryHard ? kVeryHardCycleFactor : 1.0F; }
 // 열거값 그대로가 저장값이다.
 std::uint32_t AiDifficultyToValue(AiDifficulty level) { return static_cast<std::uint32_t>(level); }
 // 미션의 기본 간헐천 용량을 난이도에 맞추고 별도로 지정된 원본 옵션은 보존한다.
@@ -99,7 +101,7 @@ std::vector<std::uint8_t> ApplyAiDifficulty(std::span<const std::uint8_t> settin
     if (settings.size() != kSettingsBytes) throw std::invalid_argument("AI 난이도: 설정은 600바이트여야 한다");
     std::vector<std::uint8_t> result(settings.begin(), settings.end());
     if (level == AiDifficulty::Normal || level == AiDifficulty::Hard) return result; // 두 단계의 AI 설정은 원본 그대로다.
-    const float factor = level == AiDifficulty::VeryEasy ? kVeryEasyCycleFactor : level == AiDifficulty::Easy ? kEasyCycleFactor : level == AiDifficulty::VeryHard ? kVeryHardCycleFactor : 1.0F;
+    const float factor = AiCycleFactor(level);
     // 세 주기 필드를 차례로 곱한다. 0 이하/비유한 값(예: 다리 주기 0)은 배율로 바꿀 수 없어 그대로 둔다.
     for (const auto offset : kCycleOffsets) {
         const float value = std::bit_cast<float>(ReadDword(result, offset));

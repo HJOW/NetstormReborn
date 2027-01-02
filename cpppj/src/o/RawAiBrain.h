@@ -1,5 +1,6 @@
 // 실제AI본체/목록의소유메모리와PATCH00416860/00410100의생성·소멸을복원한다.
 #pragma once
+#include "o/AiPace.h" // 인공지능마다 다른 난이도 행동 속도다.
 #include "o/RawPlayerWorld.h"
 #include "o/RawPlayerParticipation.h"
 #include "o/RawIslandRuntime.h"
@@ -27,6 +28,8 @@ public:
     std::span<const std::uint8_t> Bytes(std::uint32_t token) const;
     // 실제소유블록의존재/할당요청/해제순서를검증한다. game판단을대신하는상태는아니다.
     bool Contains(std::uint32_t token) const;
+    // 살아 있는 본체의 난이도 행동 속도다. 정한 적이 없으면 배율 1이며 본체를 해제하면 함께 사라진다(2027-01-02 CP1615 추가).
+    AiPace& Pace(std::uint32_t token);
     // 지금까지의 AI 메모리 할당 요청 기록을 돌려준다.
     const std::vector<AiBrainAllocation>& Allocations() const;
     // 지금까지 해제한 AI 메모리 토큰의 순서 기록을 돌려준다.
@@ -35,6 +38,7 @@ private:
     std::uint32_t next_; // 다음실제소유블록의opaque32핸들이다.
     Fill fill_; // 할당직후의미초기화byte입력공급자다.
     std::map<std::uint32_t,std::vector<std::uint8_t>> blocks_; // 각핸들의유일한실제바이트소유자다.
+    std::map<std::uint32_t,AiPace> paces_; // 본체 핸들별 난이도 행동 속도이며 원본0xb08 바이트 밖에 따로 둔다.
     std::vector<AiBrainAllocation> allocations_; // 실제성공한할당의순서/크기다.
     std::vector<std::uint32_t> frees_; // 실제요청한free의순서다.
 };
