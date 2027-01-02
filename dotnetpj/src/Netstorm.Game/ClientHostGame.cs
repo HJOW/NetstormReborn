@@ -518,7 +518,7 @@ public sealed partial class ClientHostGame : Game
         _menuInput.BindNativeIntro(_localState.State);
         _menuInput.ConfigApplied = ApplyNativeAudioOptions; // 대본·ESC 메뉴의 소리 토글도 옵션 메뉴와 같은 장치 적용을 탄다.
         _menuInput.BindPopup(new HostPopupMenu(_mainMenu, _htmlWindows, _htmlMenus, _driver.Screen, _startup, () => _menuDirty = true, ApplyNativeAudioOptions, _scriptStrings, () => !_options.MuteAudio && NativeSoundOptionsAvailable, _stateResources.Popup)
-            { CanEditDifficulty = () => _missionSession is null, TranslateLabel = TranslateOuter, FsrAvailable = () => GpuScalingReady, DisplaySize = () => (_displaySize.X, _displaySize.Y), GraphicsApis = AvailableGraphicsApis, UpscalerSelectable = () => TemporalAvailable, EnhancedAssetsAvailable = () => EnhancedAssetsAvailable, ModsLabel = ModsOptionLabel, LanguageChanged = NotifyNativeLanguageChanged }); // 미션 수명 동안에는 선택지와 직접 명령을 모두 제한한다. 라벨 번역은 같은 현재 언어 표를 쓴다.
+            { CanEditDifficulty = () => _missionSession is null, TranslateLabel = TranslateOuter, FsrAvailable = () => GpuScalingReady, DisplaySize = () => (_displaySize.X, _displaySize.Y), GraphicsApis = AvailableGraphicsApis, Upscalers = AvailableUpscalers, EnhancedAssetsAvailable = () => EnhancedAssetsAvailable, ModsLabel = ModsOptionLabel, LanguageChanged = NotifyNativeLanguageChanged }); // 미션 수명 동안에는 선택지와 직접 명령을 모두 제한한다. 라벨 번역은 같은 현재 언어 표를 쓴다.
         // RU-3c 숨은 입력줄의 문자 Enter를 실제 Chat 창의 표시·열기로 연결한다. 표시 중이면 아래로 넘긴다.
         _menuInput.BindChatEnter(input => NativeChatWindows.OpenInput(input));
         _menuInput.ChatToggleKey = input => _missionSession is not null && NativeChatWindows.ToggleKey(input); // F3는 표시 중인 입력줄보다 먼저 같은 도킹 부모로 보낸다.
@@ -1586,7 +1586,7 @@ public sealed partial class ClientHostGame : Game
                 if (_dx12Rgba is null || _dx12Rgba.Length != bytes) _dx12Rgba = new byte[bytes];
                 ScreenTextureConverter.ConvertToRgba(screen, new ScreenRect(0, 0, screen.Width, screen.Height), _dx12Rgba);
                 pixels = _dx12Rgba;
-                PrepareTemporalInputs(pixels, width, height); // FSR 3.1로 확대할 때와 진단을 켰을 때만 계산한다. 2026-12-28 DN-FSR31-3(2.491)
+                PrepareTemporalInputs(pixels, width, height); // 시간 누적으로 확대할 때와 진단을 켰을 때만 계산한다. 2026-12-28 DN-FSR31-3(2.491)
             }
             else
             {

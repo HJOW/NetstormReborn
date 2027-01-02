@@ -27,6 +27,12 @@ public sealed partial class ClientHostGame
             Array.Fill(pixels, Color.Black);
             DrawLoadingBitmap(pixels, width, height);
             DrawLoadingText(pixels, width, height);
+            if (OperatingSystem.IsWindows() && DlssUpscaler.FilesInstalled)
+            {
+                // NVIDIA 라이선스가 시작 화면과 크레딧의 표기를 요구한다. 왼쪽 아래에 작게 쓴다. 2027-01-02 DN-DLSS-3(2.527)
+                ProductPresentation.GraphicsNotice = DlssUpscaler.Notice;
+                DrawLoadingOutlineText(pixels, width, height, DlssUpscaler.Notice, "", false, LoadingTextHeight() / 2, left: true);
+            }
             using var texture = new Texture2D(GraphicsDevice, width, height);
             texture.SetData(pixels);
             Rectangle client = Window.ClientBounds;
@@ -113,7 +119,7 @@ public sealed partial class ClientHostGame
         if (language == RootLanguageNumbers.Names[RootLanguageNumbers.Korean] && DrawLoadingBitmapText(pixels, width, height, loading, wait)) return;
         if (!OperatingSystem.IsWindows()) { DrawLoadingFreeType(pixels, width, height, loading, wait); return; }
         string? japanese = language == RootLanguageNumbers.Names[RootLanguageNumbers.Japanese] ? JapaneseFontFamily.FindFile(AppContext.BaseDirectory) : null;
-        DrawLoadingOutlineText(pixels, width, height, loading, wait, japanese is not null && WindowsBitmapFont.RegisterPrivateFile(japanese));
+        DrawLoadingOutlineText(pixels, width, height, loading, wait, japanese is not null && WindowsBitmapFont.RegisterPrivateFile(japanese), LoadingTextHeight());
     }
 
     /// <summary>GDI가 없는 운영체제에서 외부 Noto Sans JP로 두 줄을 그린다. 글꼴이 없으면 그리지 않는다.</summary>
@@ -202,8 +208,10 @@ public sealed partial class ClientHostGame
     /// <param name="loading">첫 줄이다.</param>
     /// <param name="wait">둘째 줄이다.</param>
     /// <param name="japanese">참이면 등록해 둔 Noto Sans JP, 거짓이면 Arial을 쓴다.</param>
+    /// <param name="textHeight">글자의 픽셀 높이다.</param>
+    /// <param name="left">참이면 왼쪽 아래, 거짓이면 원본처럼 오른쪽 아래에 쓴다.</param>
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-    private static void DrawLoadingOutlineText(Color[] pixels, int width, int height, string loading, string wait, bool japanese)
+    private static void DrawLoadingOutlineText(Color[] pixels, int width, int height, string loading, string wait, bool japanese, int textHeight, bool left = false)
     {
         nint screen = GetDC(0), dc = CreateCompatibleDC(screen);
         nint font = 0, bitmap = 0, previousBitmap = 0, previousFont = 0;
@@ -213,8 +221,8 @@ public sealed partial class ClientHostGame
             bitmap = CreateDIBSection(dc, ref info, 0, out nint data, 0, 0);
             // 일본어의 7과 0x20은 OUT_TT_ONLY_PRECIS와 FF_SWISS다.
             font = japanese
-                ? CreateFontW(-LoadingTextHeight(), 0, 0, 0, FontStore.RegularWeight, 0, 0, 0, 1, 7, 0, 0, 0x20, JapaneseFontFamily.Name)
-                : CreateFontW(-LoadingTextHeight(), 0, 0, 0, FontStore.RegularWeight, 0, 0, 0, 1, 0, 0, 0, 0, "Arial");
+                ? CreateFontW(-textHeight, 0, 0, 0, FontStore.RegularWeight, 0, 0, 0, 1, 7, 0, 0, 0x20, JapaneseFontFamily.Name)
+                : CreateFontW(-textHeight, 0, 0, 0, FontStore.RegularWeight, 0, 0, 0, 1, 0, 0, 0, 0, "Arial");
             if (dc == 0 || bitmap == 0 || font == 0) throw new InvalidOperationException("로딩 글자 장치를 만들 수 없습니다");
             previousBitmap = SelectObject(dc, bitmap);
             previousFont = SelectObject(dc, font);
@@ -222,7 +230,7 @@ public sealed partial class ClientHostGame
             _ = SetTextColor(dc, 0x00ffffff);
             _ = GetTextExtentPoint32W(dc, loading, loading.Length, out Size first);
             _ = GetTextExtentPoint32W(dc, wait, wait.Length, out Size second);
-            int x = Math.Min(width - first.Width, width - second.Width) - LoadingMarginX;
+            int x = left ? LoadingMarginX : Math.Min(width - first.Width, width - second.Width) - LoadingMarginX;
             _ = TextOutW(dc, x, height - first.Height - second.Height - LoadingMarginY, loading, loading.Length);
             _ = TextOutW(dc, x, height - second.Height - LoadingMarginY, wait, wait.Length);
             _ = GdiFlush();

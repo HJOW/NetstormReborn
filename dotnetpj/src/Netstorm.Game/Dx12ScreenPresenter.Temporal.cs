@@ -1,14 +1,15 @@
 using System.Runtime.InteropServices;
+using Netstorm.Client.Display;
 using Vortice.Direct3D12;
 using Vortice.DXGI;
 
-// DirectX 12 출력 장치에서 FSR 3.1 시간 누적 업스케일을 기록하는 부분이다.
+// DirectX 12 출력 장치에서 FSR 3.1·DLSS 시간 누적 업스케일을 기록하는 부분이다.
 namespace Netstorm.Client.Host;
 
-// EASU·RCAS 두 패스를 FSR 3.1 한 번으로 바꾼다. 쓸 수 없으면 기존 경로가 그대로 그린다. 2026-12-28 DN-FSR31-4(2.491)
+// EASU·RCAS 두 패스를 FSR 3.1이나 DLSS 한 번으로 바꾼다. 쓸 수 없으면 기존 경로가 그대로 그린다. 2026-12-28 DN-FSR31-4(2.491), DLSS는 2027-01-02 DN-DLSS-2(2.527)
 public sealed unsafe partial class Dx12ScreenPresenter
 {
-    /// <summary>FSR 3.1 결과 텍스처의 SRV 힙 칸이다.</summary>
+    /// <summary>확대 결과 텍스처의 SRV 힙 칸이다.</summary>
     private const int TemporalSlot = 4;
     /// <summary>지터만큼 옮긴 색의 SRV 힙과 RTV 힙 칸이다.</summary>
     private const int JitterSlot = 5;
@@ -26,20 +27,21 @@ public sealed unsafe partial class Dx12ScreenPresenter
         };
         float3 Load(int2 at) { return image.Load(int3(clamp(at, int2(0, 0), int2((int)sourceWidth - 1, (int)sourceHeight - 1)), 0)).rgb; }
 
-        """ + FidelityFxUpscaler.ResampleSource + """
+        """ + TemporalUpscaler.ResampleSource + """
 
         float4 PSMain(float4 position : SV_Position) : SV_Target { return float4(Resample(position.xy - float2(asfloat(destLeft), asfloat(destTop))), 1.0); }
         """;
-    /// <summary>지터만큼 옮긴 색을 만드는 파이프라인이다. DLL이 없으면 만들지 않는다.</summary>
+    /// <summary>지터만큼 옮긴 색을 만드는 파이프라인이다. 쓸 수 있는 방법이 없으면 만들지 않는다.</summary>
     private ID3D12PipelineState? _jitterPipeline;
     /// <summary>깊이·움직임·반응 마스크의 형식과 픽셀당 바이트다. 배열 순서가 텍스처 순서다.</summary>
     private static readonly (Format Format, int Bytes)[] TemporalFormats = [(Format.R32_Float, 4), (Format.R16G16_Float, 4), (Format.R8_UNorm, 1)];
 
-    /// <summary>현재 크기에 맞춘 업스케일러다.</summary>
-    private FidelityFxUpscaler? _temporal;
-    /// <summary>FSR 3.1을 쓸 수 없는 이유다. 비어 있으면 아직 실패하지 않았다.</summary>
-    private string _temporalFailure = "";
-    /// <summary>직전 화면도 FSR 3.1로 그렸는지다. 아니면 누적을 버린다.</summary>
+    /// <summary>현재 크기에 맞춘 업스케일러와 그 방법이다.</summary>
+    private TemporalUpscaler? _temporal;
+    private Upscaler _temporalMethod;
+    /// <summary>이 장치에서 쓸 수 없는 방법이다.</summary>
+    private readonly TemporalFailures _temporalFailures = new("DirectX 12");
+    /// <summary>직전 화면도 같은 업스케일러로 그렸는지다. 아니면 누적을 버린다.</summary>
     private bool _temporalContinuous;
     /// <summary>깊이·움직임·반응 마스크·결과·지터 색 텍스처와 현재 상태다.</summary>
     private readonly ID3D12Resource?[] _temporalTextures = new ID3D12Resource?[5];
@@ -48,24 +50,51 @@ public sealed unsafe partial class Dx12ScreenPresenter
     private ID3D12Resource? _temporalUpload;
     private readonly (ulong Offset, uint Pitch)[] _temporalFootprints = new (ulong, uint)[3];
 
-    /// <summary>FSR 3.1을 쓸 수 없는 이유다. 비어 있으면 쓰는 중이거나 아직 시도하지 않았다.</summary>
-    public string TemporalFailure => _temporalFailure;
-    /// <summary>마지막 화면을 FSR 3.1로 그렸는지다.</summary>
+    /// <summary>이 장치에서 쓸 수 있는 방법인지다. 실행에 실패한 방법도 거짓이 된다.</summary>
+    /// <param name="method">FSR 3.1이나 DLSS다.</param>
+    public bool SupportsTemporal(Upscaler method) => !_temporalFailures.Has(method);
+    /// <summary>마지막 화면을 시간 누적 확대로 그렸는지다.</summary>
     public bool TemporalActive => _temporalContinuous;
 
-    /// <summary>이번 화면을 FSR 3.1로 그릴 수 있게 업스케일러와 텍스처를 준비한다.</summary>
-    /// <param name="inputs">이번 화면의 움직임 자료다. 없으면 쓰지 않는다.</param>
-    /// <param name="sourceWidth">원본 폭이다.</param><param name="sourceHeight">원본 높이다.</param><param name="destWidth">출력 폭이다.</param><param name="destHeight">출력 높이다.</param>
-    /// <returns>쓸 수 있으면 참이다. 실패하면 이유를 남기고 이후 화면에서도 시도하지 않는다.</returns>
-    private bool PrepareTemporal(TemporalUpscaleInputs? inputs, int sourceWidth, int sourceHeight, int destWidth, int destHeight)
+    /// <summary>DLL과 고른 어댑터를 보고 쓸 수 없는 방법을 미리 적는다. 장치를 만든 직후에 부른다.</summary>
+    private void CheckTemporalSupport()
     {
-        if (inputs is null || _temporalFailure.Length != 0 || inputs.Width != sourceWidth || inputs.Height != sourceHeight) return false;
-        if (!FidelityFxUpscaler.Fits(sourceWidth, sourceHeight, destWidth, destHeight)) return false;
-        if (_temporal is not null && _temporal.Size == (sourceWidth, sourceHeight, destWidth, destHeight)) return true;
+        if (!FidelityFxUpscaler.Installed(FidelityFxUpscaler.Dx12Library)) _temporalFailures.Exclude(Upscaler.Fsr31, FidelityFxUpscaler.Dx12Library + " 없음");
+        string reason = DlssUpscaler.RequirementDx12(_adapter?.NativePointer ?? 0);
+        if (reason.Length != 0) _temporalFailures.Exclude(Upscaler.Dlss, reason);
+    }
+
+    /// <summary>고른 방법의 업스케일러를 만든다. 호출 전에 GPU가 쉬어야 한다.</summary>
+    /// <param name="method">FSR 3.1이나 DLSS다.</param><param name="size">원본과 출력 크기다.</param><param name="reason">실패 원인이다.</param>
+    /// <returns>업스케일러, 실패하면 null이다.</returns>
+    private TemporalUpscaler? CreateTemporal(Upscaler method, (int, int, int, int) size, out string reason)
+    {
+        if (method != Upscaler.Dlss) return FidelityFxUpscaler.CreateDx12(_device.NativePointer, size, out reason);
+        // DLSS는 만들 때도 명령을 기록하므로 이 명령을 따로 제출해 끝낸 뒤에 쓴다.
+        _allocator.Reset();
+        _commandList.Reset(_allocator, null);
+        DlssUpscaler? created = DlssUpscaler.CreateDx12(_device.NativePointer, _commandList.NativePointer, size, out reason);
+        _commandList.Close();
+        if (created is null) return null;
+        _queue.ExecuteCommandLists(new ID3D12CommandList[] { _commandList });
+        _queue.Signal(_fence, ++_fenceValue);
+        WaitForGpu();
+        return created;
+    }
+
+    /// <summary>이번 화면을 고른 방법으로 그릴 수 있게 업스케일러와 텍스처를 준비한다.</summary>
+    /// <param name="inputs">이번 화면의 움직임 자료다. 없으면 쓰지 않는다.</param><param name="method">FSR 3.1이나 DLSS다.</param>
+    /// <param name="sourceWidth">원본 폭이다.</param><param name="sourceHeight">원본 높이다.</param><param name="destWidth">출력 폭이다.</param><param name="destHeight">출력 높이다.</param>
+    /// <returns>쓸 수 있으면 참이다. 실패하면 이유를 남기고 이후 화면에서도 그 방법을 시도하지 않는다.</returns>
+    private bool PrepareTemporal(TemporalUpscaleInputs? inputs, Upscaler method, int sourceWidth, int sourceHeight, int destWidth, int destHeight)
+    {
+        if (inputs is null || _temporalFailures.Has(method) || inputs.Width != sourceWidth || inputs.Height != sourceHeight) return false;
+        if (!TemporalUpscaler.Fits(sourceWidth, sourceHeight, destWidth, destHeight)) return false;
+        if (_temporal is not null && _temporalMethod == method && _temporal.Size == (sourceWidth, sourceHeight, destWidth, destHeight)) return true;
         WaitForGpu();
         DestroyTemporal();
-        _temporal = FidelityFxUpscaler.CreateDx12(_device.NativePointer, (sourceWidth, sourceHeight, destWidth, destHeight), out string reason);
-        if (_temporal is null) { _temporalFailure = reason; FidelityFxUpscaler.Report("FSR 3.1 대신 FSR 1.0 사용(DirectX 12): " + reason); return false; }
+        _temporal = CreateTemporal(method, (sourceWidth, sourceHeight, destWidth, destHeight), out string reason); _temporalMethod = method;
+        if (_temporal is null) { _temporalFailures.Add(method, reason); return false; }
         ulong total = 0;
         // 입력 텍스처를 만들고 업로드 버퍼 안의 자리를 정한다. 시작은 512바이트, 행은 256바이트 배수다.
         for (int index = 0; index < TemporalFormats.Length; index++)
@@ -86,7 +115,7 @@ public sealed unsafe partial class Dx12ScreenPresenter
         _temporalStates[4] = ResourceStates.Common;
         _targetRtv[JitterSlot] = CreateRtv(_temporalTextures[4]!, JitterSlot);
         CreateShaderResourceView(_temporalTextures[4]!, JitterSlot);
-        FidelityFxUpscaler.Report($"FSR 3.1 사용(DirectX 12): {sourceWidth}x{sourceHeight} → {destWidth}x{destHeight}");
+        TemporalUpscaler.Report($"{UpscalerOption.Name(method)} 사용(DirectX 12): {sourceWidth}x{sourceHeight} → {destWidth}x{destHeight}");
         return true;
     }
 
@@ -118,9 +147,9 @@ public sealed unsafe partial class Dx12ScreenPresenter
         DrawPass(_jitterPipeline!, _targetRtv[JitterSlot], colorSlot, inputs.Width, inputs.Height, inputs.Width, inputs.Height, inputs.Width, inputs.Height,
             BitConverter.SingleToInt32Bits(_temporal.Jitter.X), BitConverter.SingleToInt32Bits(_temporal.Jitter.Y));
         Transition(_commandList, _temporalTextures[4]!, ref _temporalStates[4], ResourceStates.NonPixelShaderResource);
-        uint code = _temporal.Dispatch(_commandList.NativePointer, _temporalTextures[4]!.NativePointer, _temporalTextures[0]!.NativePointer, _temporalTextures[1]!.NativePointer,
-            _temporalTextures[2]!.NativePointer, _temporalTextures[3]!.NativePointer, milliseconds, FidelityFxUpscaler.Sharpness, inputs.Reset || !_temporalContinuous);
-        if (code != 0) { _temporalFailure = "ffxDispatch " + code; FidelityFxUpscaler.Report("FSR 3.1 대신 FSR 1.0 사용(DirectX 12): " + _temporalFailure); return false; }
+        string failure = _temporal.Dispatch(_commandList.NativePointer, new TemporalFrame(new(_temporalTextures[4]!.NativePointer), new(_temporalTextures[0]!.NativePointer),
+            new(_temporalTextures[1]!.NativePointer), new(_temporalTextures[2]!.NativePointer), new(_temporalTextures[3]!.NativePointer), milliseconds, inputs.Reset || !_temporalContinuous));
+        if (failure.Length != 0) { _temporalFailures.Add(_temporalMethod, failure); return false; }
         Transition(_commandList, _temporalTextures[3]!, ref _temporalStates[3], ResourceStates.PixelShaderResource);
         return true;
     }

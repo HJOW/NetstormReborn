@@ -169,6 +169,7 @@ public sealed unsafe partial class Dx12ScreenPresenter : IDisposable
         // 어댑터를 못 골랐으면 기본 어댑터 지정으로 한 번 더 시도한다.
         if (_adapter is null || _device is null)
             _device = D3D12.D3D12CreateDevice<ID3D12Device>(null, FeatureLevel.Level_11_0);
+        CheckTemporalSupport();
         _queue = _device.CreateCommandQueue(CommandListType.Direct);
         _allocator = _device.CreateCommandAllocator(CommandListType.Direct);
         _commandList = _device.CreateCommandList<ID3D12GraphicsCommandList>(CommandListType.Direct, _allocator, null);
@@ -224,7 +225,7 @@ public sealed unsafe partial class Dx12ScreenPresenter : IDisposable
         _aaPipeline = CreatePipeline(vertex, aaPixel);
         _easuPipeline = CreatePipeline(vertex, easuPixel);
         _rcasPipeline = CreatePipeline(vertex, rcasPixel);
-        if (FidelityFxUpscaler.Installed(FidelityFxUpscaler.Dx12Library)) _jitterPipeline = CreatePipeline(vertex, CompileShader(JitterSource, "PSMain", "ps_5_0"));
+        if (SupportsTemporal(Upscaler.Fsr31) || SupportsTemporal(Upscaler.Dlss)) _jitterPipeline = CreatePipeline(vertex, CompileShader(JitterSource, "PSMain", "ps_5_0"));
     }
 
     /// <summary>HLSL 원본을 지정 진입점·프로파일로 컴파일하고 바이트 배열을 돌려준다.</summary>
@@ -386,10 +387,11 @@ public sealed unsafe partial class Dx12ScreenPresenter : IDisposable
     /// <param name="clientHeight">현재 창 클라이언트 높이다.</param>
     /// <param name="antiAlias">8x AA 다운샘플을 먼저 수행할지 여부다.</param>
     /// <param name="upscale">업스케일을 수행할지 여부다.</param>
-    /// <param name="temporal">같은 화면에서 만든 FSR 3.1 입력이다. 없거나 쓸 수 없으면 FSR 1.0으로 확대한다.</param>
-    /// <param name="milliseconds">이전 화면부터 흐른 시간이다. FSR 3.1만 쓴다.</param>
+    /// <param name="temporal">같은 화면에서 만든 시간 누적 입력이다. 없거나 쓸 수 없으면 FSR 1.0으로 확대한다.</param>
+    /// <param name="milliseconds">이전 화면부터 흐른 시간이다. 시간 누적 확대만 쓴다.</param>
+    /// <param name="method">시간 누적 입력이 있을 때 쓸 방법이다. FSR 3.1이나 DLSS다.</param>
     public void Present(byte[] pixels, int sourceWidth, int sourceHeight, ScreenRect output, int clientWidth, int clientHeight, bool antiAlias, bool upscale,
-        TemporalUpscaleInputs? temporal = null, float milliseconds = 0)
+        TemporalUpscaleInputs? temporal = null, float milliseconds = 0, Upscaler method = Upscaler.Fsr31)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (clientWidth <= 0 || clientHeight <= 0) return;
@@ -401,7 +403,7 @@ public sealed unsafe partial class Dx12ScreenPresenter : IDisposable
             throw new ArgumentOutOfRangeException(nameof(output), "DX12 출력 사각형의 크기가 양수가 아니다");
         ResizeSwapChain(clientWidth, clientHeight);
         EnsureTextures(sourceWidth, sourceHeight, destWidth, destHeight, antiAlias, upscale);
-        bool accumulate = upscale && PrepareTemporal(temporal, sourceWidth, sourceHeight, destWidth, destHeight);
+        bool accumulate = upscale && PrepareTemporal(temporal, method, sourceWidth, sourceHeight, destWidth, destHeight);
         // 이전 프레임이 끝난 뒤 업로드 버퍼와 명령 할당자를 다시 쓴다.
         WaitForGpu();
         _allocator.Reset();

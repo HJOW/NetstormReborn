@@ -91,6 +91,30 @@ public sealed class ProductPresentationTests
         Assert.Contains("{version}", ProductPresentation.PatchCreditsBody);
     }
 
+    /// <summary>그래픽 기술 표기가 있으면 패치 크레딧의 첫 버튼 바로 위에 한 번 넣고, 다른 본문은 건드리지 않는다.</summary>
+    /// <remarks>2027-01-02 DN-DLSS-3(2.527)에서 NVIDIA 표기용으로 추가했다. 이 본문을 읽는 시험은 이 클래스에만 있어 서로 겹치지 않는다.</remarks>
+    [Theory]
+    [InlineData(0u)]
+    [InlineData(5u)]
+    [InlineData(7u)]
+    public void GraphicsNoticeSitsAboveButtons(uint language)
+    {
+        // 표기가 없을 때의 본문이다. 표기만 빼면 같아야 한다.
+        string plain = ProductPresentation.TellBody(ProductVersion.CreditsTarget, ProductPresentation.PatchCreditsBody, language);
+        try
+        {
+            ProductPresentation.GraphicsNotice = "표기 시험";
+            string noted = ProductPresentation.TellBody(ProductVersion.CreditsTarget, ProductPresentation.PatchCreditsBody, language);
+            Assert.Contains("<p>\n표기 시험<br>\n$Button=", noted);
+            Assert.Equal(plain, noted.Replace("<p>\n표기 시험<br>\n", ""));
+            Assert.Equal("본문\n", ProductPresentation.TellBody("Other.Target", "본문\n", language));
+        }
+        finally
+        {
+            ProductPresentation.GraphicsNotice = "";
+        }
+    }
+
     /// <summary>새 항목 대상이면 현재 언어의 고정 번역 본문을 그대로 돌려준다.</summary>
     [Fact]
     public void TellBodyReturnsFixedTranslationForPatchTarget()

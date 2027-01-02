@@ -149,6 +149,21 @@
     <Content Include="../../third_party/fidelityfx-sdk/*.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="../../third_party/fidelityfx-sdk/LICENSE.txt" Link="licenses/FidelityFX-SDK-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
+  <!-- DLSS는 NVIDIA SDK를 third_party/nvidia-dlss에 받아 둔 Windows x64 빌드에만 넣는다. SDK는 저장소에 없으며, 없으면 DLSS 선택지 없이 빌드된다. 2027-01-02 DN-DLSS-2(2.527) -->
+  <PropertyGroup>
+    <DlssSdk Condition="'$(DlssSdk)' == ''">$(MSBuildProjectDirectory)/../../third_party/nvidia-dlss</DlssSdk>
+    <DlssSource>$(MSBuildProjectDirectory)/../../native/dlss</DlssSource>
+    <DlssOutput>$(MSBuildProjectDirectory)/obj/dlss/$(Configuration)</DlssOutput>
+    <DlssEnabled Condition="$([MSBuild]::IsOSPlatform('Windows')) And ('$(RuntimeIdentifier)' == 'win-x64' Or '$(RuntimeIdentifier)' == '') And Exists('$(DlssSdk)/nvsdk_ngx_s.lib') And Exists('$(DlssSdk)/nvngx_dlss.dll')">true</DlssEnabled>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DlssEnabled)' == 'true'">
+    <Content Include="$(DlssOutput)/NetstormDlss.dll;$(DlssSdk)/nvngx_dlss.dll" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(DlssSdk)/LICENSE.txt" Link="licenses/NVIDIA-DLSS-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="$(DlssSource)/THIRD-PARTY-NOTICES.txt" Link="licenses/NVIDIA-DLSS-THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="BuildWindowsDlss" BeforeTargets="PrepareForBuild" Condition="'$(DlssEnabled)' == 'true'" Inputs="$(MSBuildProjectDirectory)/../../build-dlss.ps1;$(DlssSource)/CMakeLists.txt;$(DlssSource)/NetstormDlss.cpp;$(DlssSource)/VulkanTypes.h;$(DlssSdk)/nvsdk_ngx_s.lib" Outputs="$(DlssOutput)/NetstormDlss.dll">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(MSBuildProjectDirectory)/../../build-dlss.ps1&quot; -OutputDirectory &quot;$(DlssOutput)&quot; -Configuration $(Configuration)" />
+  </Target>
   <ItemGroup>
     <!-- 원본 RT_BITMAP147의 DIB 바이트를 보존한 시작 로딩 그림이다. cpppj와 같은 파일을 자원으로 쓴다. 2026-12-19 2.325 -->
     <EmbeddedResource Include="../../../cpppj/src/app/Loading-147.bmp" LogicalName="Loading147.bmp" />

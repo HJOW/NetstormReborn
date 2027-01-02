@@ -223,18 +223,15 @@ public sealed unsafe partial class VulkanScreenPresenter : IDisposable
         CreatePipelines();
     }
 
-    /// <summary>창 표면 확장 두 개를 켠 Vulkan 1.1 인스턴스를 만든다.</summary>
+    /// <summary>창 표면 확장과 시간 누적 확대가 요구하는 확장을 켠 인스턴스를 만든다.</summary>
     private void CreateInstance()
     {
         nint appName = Marshal.StringToHGlobalAnsi("NetstormReborn");
         nint engineName = Marshal.StringToHGlobalAnsi("NetstormReborn");
-        nint surfaceExt = Marshal.StringToHGlobalAnsi("VK_KHR_surface");
-        nint win32Ext = Marshal.StringToHGlobalAnsi(OperatingSystem.IsWindows() ? "VK_KHR_win32_surface" : "VK_KHR_xlib_surface");
+        string[] names = ["VK_KHR_surface", OperatingSystem.IsWindows() ? "VK_KHR_win32_surface" : "VK_KHR_xlib_surface"];
+        nint[] extensions = [.. names.Union(TemporalInstanceExtensions()).Select(Marshal.StringToHGlobalAnsi)];
         try
         {
-            byte** extensions = stackalloc byte*[2];
-            extensions[0] = (byte*)surfaceExt;
-            extensions[1] = (byte*)win32Ext;
             var application = new VkApplicationInfo
             {
                 sType = VkStructureType.ApplicationInfo,
@@ -242,26 +239,28 @@ public sealed unsafe partial class VulkanScreenPresenter : IDisposable
                 applicationVersion = new VkVersion(1),
                 pEngineName = (byte*)engineName,
                 engineVersion = new VkVersion(1),
-                // FSR 3.1의 셰이더는 1.2 이상이 필요하다. DLL이 없으면 전과 같은 1.1을 쓴다. 2026-12-28 DN-FSR31-3(2.491)
-                apiVersion = FidelityFxUpscaler.Installed(FidelityFxUpscaler.VulkanLibrary) ? VkVersion.Version_1_3 : VkVersion.Version_1_1,
+                // FSR 3.1과 DLSS의 셰이더는 1.2 이상이 필요하다. DLL이 없으면 전과 같은 1.1을 쓴다. 2026-12-28 DN-FSR31-3(2.491)
+                apiVersion = FidelityFxUpscaler.Installed(FidelityFxUpscaler.VulkanLibrary) || DlssUpscaler.FilesInstalled ? VkVersion.Version_1_3 : VkVersion.Version_1_1,
             };
-            var createInfo = new VkInstanceCreateInfo
+            fixed (nint* first = extensions)
             {
-                sType = VkStructureType.InstanceCreateInfo,
-                pApplicationInfo = &application,
-                enabledExtensionCount = 2,
-                ppEnabledExtensionNames = extensions,
-            };
-            VkInstance instance = _instance;
-            Check(Vulkan.vkCreateInstance(&createInfo, &instance), "Vulkan 인스턴스 생성");
-            _instance = instance;
+                var createInfo = new VkInstanceCreateInfo
+                {
+                    sType = VkStructureType.InstanceCreateInfo,
+                    pApplicationInfo = &application,
+                    enabledExtensionCount = (uint)extensions.Length,
+                    ppEnabledExtensionNames = (byte**)first,
+                };
+                VkInstance instance = _instance;
+                Check(Vulkan.vkCreateInstance(&createInfo, &instance), "Vulkan 인스턴스 생성");
+                _instance = instance;
+            }
         }
         finally
         {
             Marshal.FreeHGlobal(appName);
             Marshal.FreeHGlobal(engineName);
-            Marshal.FreeHGlobal(surfaceExt);
-            Marshal.FreeHGlobal(win32Ext);
+            Array.ForEach(extensions, Marshal.FreeHGlobal);
         }
         _instanceApi = Vulkan.GetApi(_instance);
     }
@@ -350,7 +349,7 @@ public sealed unsafe partial class VulkanScreenPresenter : IDisposable
         nint swapchainExt = Marshal.StringToHGlobalAnsi("VK_KHR_swapchain");
         try
         {
-            if (TryCreateTemporalDevice(&queueInfo)) goto Created; // FSR 3.1용 기능을 켠 장치를 먼저 시도한다. 2026-12-28 DN-FSR31-3(2.491)
+            if (TryCreateTemporalDevice(&queueInfo)) goto Created; // FSR 3.1·DLSS용 기능을 켠 장치를 먼저 시도한다. 2026-12-28 DN-FSR31-3(2.491)
             byte* extension = (byte*)swapchainExt;
             var createInfo = new VkDeviceCreateInfo
             {
@@ -503,7 +502,7 @@ public sealed unsafe partial class VulkanScreenPresenter : IDisposable
             _aaPipeline = CreateGraphicsPipeline(_internalRenderPass, vertexModule, CreateShaderModule(aaSource));
             _easuPipeline = CreateGraphicsPipeline(_internalRenderPass, vertexModule, CreateShaderModule(easuSource));
             _rcasPipeline = CreateGraphicsPipeline(_internalRenderPass, vertexModule, CreateShaderModule(rcasSource));
-            if (_temporalFailure.Length == 0) _jitterPipeline = CreateGraphicsPipeline(_internalRenderPass, vertexModule, CreateShaderModule(ShaderSource("jitter.glsl", JitterSource, ShaderKind.GLSL_FragmentShader)));
+            if (SupportsTemporal(Upscaler.Fsr31) || SupportsTemporal(Upscaler.Dlss)) _jitterPipeline = CreateGraphicsPipeline(_internalRenderPass, vertexModule, CreateShaderModule(ShaderSource("jitter.glsl", JitterSource, ShaderKind.GLSL_FragmentShader)));
         }
         finally { _deviceApi.vkDestroyShaderModule(vertexModule); }
     }
@@ -1020,10 +1019,11 @@ public sealed unsafe partial class VulkanScreenPresenter : IDisposable
     /// <param name="clientHeight">현재 창 클라이언트 높이다.</param>
     /// <param name="antiAlias">13탭 AA를 먼저 수행할지 여부다.</param>
     /// <param name="upscale">업스케일을 수행할지 여부다.</param>
-    /// <param name="temporal">같은 화면에서 만든 FSR 3.1 입력이다. 없거나 쓸 수 없으면 FSR 1.0으로 확대한다.</param>
-    /// <param name="milliseconds">이전 화면부터 흐른 시간이다. FSR 3.1만 쓴다.</param>
+    /// <param name="temporal">같은 화면에서 만든 시간 누적 입력이다. 없거나 쓸 수 없으면 FSR 1.0으로 확대한다.</param>
+    /// <param name="milliseconds">이전 화면부터 흐른 시간이다. 시간 누적 확대만 쓴다.</param>
+    /// <param name="method">시간 누적 입력이 있을 때 쓸 방법이다. FSR 3.1이나 DLSS다.</param>
     public void Present(byte[] pixels, int sourceWidth, int sourceHeight, ScreenRect output, int clientWidth, int clientHeight, bool antiAlias, bool upscale,
-        TemporalUpscaleInputs? temporal = null, float milliseconds = 0)
+        TemporalUpscaleInputs? temporal = null, float milliseconds = 0, Upscaler method = Upscaler.Fsr31)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (clientWidth <= 0 || clientHeight <= 0) return;
@@ -1033,7 +1033,7 @@ public sealed unsafe partial class VulkanScreenPresenter : IDisposable
         if (destWidth <= 0 || destHeight <= 0) throw new ArgumentOutOfRangeException(nameof(output), "Vulkan 출력 사각형의 크기가 양수가 아니다");
         ResizeSwapChain(clientWidth, clientHeight);
         EnsureTextures(sourceWidth, sourceHeight, destWidth, destHeight, antiAlias, upscale);
-        bool accumulate = upscale && PrepareTemporal(temporal, sourceWidth, sourceHeight, destWidth, destHeight);
+        bool accumulate = upscale && PrepareTemporal(temporal, method, sourceWidth, sourceHeight, destWidth, destHeight);
         EnsureUploadBuffer(accumulate ? pixels.Length + sourceWidth * sourceHeight * 9 : pixels.Length);
         // 이전 프레임이 끝난 뒤 업로드 버퍼와 명령 버퍼·세마포어를 다시 쓴다.
         WaitIdle();

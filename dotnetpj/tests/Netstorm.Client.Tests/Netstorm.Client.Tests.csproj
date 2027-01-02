@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- DLSS 시험이 GPU 업로드·읽기 버퍼를 직접 쓴다. 2027-01-02 DN-DLSS-2(2.527) -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
   <ItemGroup>
     <!-- 게임 메뉴 정지 효과를 보호 원본의 독립 관측 자료에서 대조한다. -->
     <None Include="../../../cpppj/tests/fixtures/game-menu-actions-x86.tsv" Link="X86/game-menu-actions-x86.tsv" CopyToOutputDirectory="PreserveNewest" />

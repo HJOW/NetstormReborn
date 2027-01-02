@@ -150,6 +150,16 @@ $FidelityFxRoot = Join-Path $DotnetRoot 'third_party\fidelityfx-sdk'
 if (Test-Path -LiteralPath (Join-Path $FidelityFxRoot 'amd_fidelityfx_vk.dll') -PathType Leaf) {
     $RequiredPublishEntries += @('amd_fidelityfx_vk.dll', 'amd_fidelityfx_dx12.dll', 'licenses/FidelityFX-SDK-LICENSE.txt')
 }
+# DLSS 확대에 쓰는 NVIDIA DLL과 라이선스·고지다. SDK를 받아 둔 PC에서만 필수로 본다. 없으면 DLSS 없는 배포판을 만든다. (2027-01-02 DN-DLSS-3, 2.527)
+$DlssLibrary = Join-Path $DotnetRoot 'third_party\nvidia-dlss\nvngx_dlss.dll'
+$DlssIncluded = (Test-Path -LiteralPath $DlssLibrary -PathType Leaf) -and (Test-Path -LiteralPath (Join-Path $DotnetRoot 'third_party\nvidia-dlss\nvsdk_ngx_s.lib') -PathType Leaf)
+if ($DlssIncluded) {
+    # 배포가 금지된 개발용 DLL이나 바뀐 파일이 들어가지 않게, README.ko.md에 적은 배포용 판인지 확인한다.
+    if ((Get-FileHash -LiteralPath $DlssLibrary -Algorithm SHA256).Hash -ne 'd00b5b0ab29c3ca101b70c3a5ecb3a01b7ef33766a3383a28a18623083e6123e') {
+        throw "nvngx_dlss.dll이 배포용 310.9.16 판이 아닙니다: $DlssLibrary"
+    }
+    $RequiredPublishEntries += @('NetstormDlss.dll', 'nvngx_dlss.dll', 'licenses/NVIDIA-DLSS-LICENSE.txt', 'licenses/NVIDIA-DLSS-THIRD-PARTY-NOTICES.txt')
+}
 
 # 글꼴 폴더에서 찾아 함께 넣을 라이선스 전문 파일 후보 이름이다. 저장소에 전문이 추가되면 자동으로 포함된다.
 # (2026-10-23 SIL OFL 은 글꼴을 재배포할 때 전문을 함께 주어야 하는데 현재 저장소에 전문 파일이 없어 후보만 열어 둠)
@@ -454,6 +464,14 @@ function Get-ThirdPartyNotices {
     $lines.Add('amd_fidelityfx_vk.dll, amd_fidelityfx_dx12.dll (FSR 3.1, unmodified signed binaries): MIT License, Copyright (C) 2024 Advanced Micro Devices, Inc. (licenses/FidelityFX-SDK-LICENSE.txt).')
     $lines.Add('FSR 1.0 shaders: MIT License, Copyright (c) 2021 Advanced Micro Devices, Inc. (licenses/FSR1-LICENSE.txt).')
     $lines.Add('')
+    # DLSS는 SDK를 받아 둔 PC에서 만든 배포판에만 들어간다.
+    if ($DlssIncluded) {
+        $lines.Add('[NVIDIA DLSS]')
+        $lines.Add('nvngx_dlss.dll (unmodified signed binary 310.9.16), NetstormDlss.dll (links the NVIDIA DLSS SDK): Copyright NVIDIA Corporation. NVIDIA RTX SDKs License, not an open source license (licenses/NVIDIA-DLSS-LICENSE.txt).')
+        $lines.Add('Use only on systems with NVIDIA GPUs. Do not redistribute these files separately from the game.')
+        $lines.Add('Third-party notices for DLSS: licenses/NVIDIA-DLSS-THIRD-PARTY-NOTICES.txt.')
+        $lines.Add('')
+    }
     $lines.Add('[Native Smacker decoder]')
     $lines.Add('NetstormSmacker.dll: libsmacker, GNU Lesser General Public License 2.1.')
     $lines.Add('Corresponding source, build instructions and license: sources/libsmacker/.')
@@ -610,6 +628,8 @@ function New-ReadmeText {
     } else {
         '3. Install the .NET 10 Runtime (x64) beforehand: https://dotnet.microsoft.com/download/dotnet/10.0'
     }
+    # DLSS DLL이 들어가는 배포판에만 적는 줄이다. (2027-01-02 DN-DLSS-3, 2.527)
+    $dlssFiles = if ($DlssIncluded) { "`r`n  nvngx_dlss.dll, NetstormDlss.dll  NVIDIA RTX GPU 에서 고를 수 있는 DLSS 확대 (Options > 업스케일링 방법). 이 파일만 따로 배포하지 마세요" } else { '' }
     $lines = @(
         'NetStorm Reborn - dotnetpj (C# + MonoGame clone) / NetStorm Reborn - dotnetpj (C# + MonoGame 클론)',
         '==================================================================================================',
@@ -639,7 +659,7 @@ function New-ReadmeText {
         '  R.exe            로컬 네트워크 멀티플레이 서버(재빌드 11.01). Multiplayer 의 Connect! 가 서버를 찾지 못하면 실행합니다',
         '  server\          R.exe 가 쓰는 길드·관리자·공지 메뉴 페이지',
         '  *.dll, *.json         게임 라이브러리, Vulkan·DirectX 12 바인딩(Vortice/SharpGen), 셰이더 컴파일러(shaderc)와 실행 설정',
-        '  amd_fidelityfx_*.dll  큰 해상도에서 화면을 선명하게 확대하는 AMD FSR 3.1 (없으면 FSR 1.0 사용)',
+        ('  amd_fidelityfx_*.dll  큰 해상도에서 화면을 선명하게 확대하는 AMD FSR 3.1 (없으면 FSR 1.0 사용)' + $dlssFiles),
         '  SDL2.dll, openal.dll  MonoGame 이 쓰는 창/소리 라이브러리',
         '  game-data\            게임 데이터 (원본 Netstorm 10.78에서 옮긴 그래픽, 지도, 미션, 소리)',
         '  game-data\MOVIE\      CD 영어·독일어 인트로 SMK (원본 바이트)',

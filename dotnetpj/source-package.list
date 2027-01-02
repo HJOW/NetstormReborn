@@ -7,7 +7,9 @@ dir dotnetpj/src
 dir dotnetpj/tools/nsupscale
 dir dotnetpj/licenses
 # FSR 3.1 DLL의 출처와 라이선스다. DLL 자체는 바이너리라 스크립트가 뺀다.
-dir dotnetpj/third_party
+dir dotnetpj/third_party/fidelityfx-sdk
+# NVIDIA DLSS SDK는 단독 재배포가 금지돼 받는 방법만 담는다. SDK가 없으면 DLSS 없이 빌드된다. 2027-01-02 DN-DLSS-3(2.527)
+file dotnetpj/third_party/nvidia-dlss/README.ko.md
 file dotnetpj/Netstorm.sln
 file dotnetpj/Directory.Build.props
 file dotnetpj/Directory.Packages.props
@@ -15,6 +17,7 @@ file dotnetpj/global.json
 file dotnetpj/build-smacker.ps1
 file dotnetpj/find-cmake.ps1
 file dotnetpj/build-script.ps1
+file dotnetpj/build-dlss.ps1
 file dotnetpj/build-native.sh
 dir dotnetpj/native
 file dotnetpj/package-dotnetpj.ps1

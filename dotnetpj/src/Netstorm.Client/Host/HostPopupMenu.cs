@@ -35,9 +35,9 @@ public sealed class HostPopupMenu
     /// <remarks>2026-12-22 DN-GFX-7에서 dotnetpj 전용 그래픽 API 선택용으로 추가했다.</remarks>
     public Func<IReadOnlyList<(GraphicsApi Api, bool Supported)>>? GraphicsApis { get; set; }
 
-    /// <summary>지금 출력 장치에서 FSR 3.1을 쓸 수 있는지 조회한다. 거짓이면 고를 것이 없으므로 「업스케일링 방법」 행을 두지 않는다.</summary>
-    /// <remarks>2026-12-28 DN-FSR31-5(2.491)에서 사용자 지시로 추가했다.</remarks>
-    public Func<bool>? UpscalerSelectable { get; set; }
+    /// <summary>지금 출력 장치에서 쓸 수 있는 확대 방법을 메뉴 순서로 조회한다. 하나뿐이면 고를 것이 없으므로 「업스케일링 방법」 행을 두지 않는다.</summary>
+    /// <remarks>2026-12-28 DN-FSR31-5(2.491)에서 사용자 지시로 추가했다. DLSS가 더해져 2027-01-02 2.527에서 참·거짓 대신 목록을 받는다.</remarks>
+    public Func<IReadOnlyList<Upscaler>>? Upscalers { get; set; }
 
     /// <summary>팝업 행의 실제 명령 인자로 쓰는 공유 문자열 고리다.</summary>
     private readonly ScriptStringRing _strings;
@@ -251,13 +251,13 @@ public sealed class HostPopupMenu
                 ClientSurfaceGlobals.RootLanguageNumber(_startup.Configuration.Configuration.Get("currentLanguage")))), graphics);
         }
         // 1280보다 큰 출력에 쓰는 업스케일링 방법이다. 다시 시작하지 않고 바로 바뀌므로 미션 중에도 고를 수 있다. 2026-12-28 DN-FSR31-5
-        if (UpscalerSelectable?.Invoke() == true)
+        if (Upscalers?.Invoke() is { Count: > 1 } selectable)
         {
             uint upscalers = TakeChild(() =>
             {
                 Upscaler current = UpscalerOption.Parse(_startup.Configuration.Configuration.Get(UpscalerOption.ConfigKey));
-                // 기본값부터 두 방법을 놓는다.
-                foreach (Upscaler upscaler in UpscalerOption.Choices)
+                // 기본값부터 쓸 수 있는 방법만 놓는다.
+                foreach (Upscaler upscaler in selectable)
                     ChildChecked(upscaler == current, Encoding.Latin1.GetBytes(UpscalerOption.Name(upscaler)), 0x02000095U, _strings.Store(UpscalerOption.Target(upscaler)));
             });
             ParentSubmenu(ExtendedText.EncodeDisplayText(UpscalerOption.MenuLabel(

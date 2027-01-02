@@ -151,3 +151,9 @@ webpj/test-results/
 webpj/playwright-report/
 # 저장소 루트에서 baseURL 없이 실행한 Playwright 결과(2026-11-25 사용자 요청으로 추적 해제)
 /test-results/
+
+# ------------------------------------------------------------
+# NVIDIA DLSS SDK (재배포 조건이 있는 독점 라이선스라 커밋하지 않는다. 받는 방법은 README.ko.md)
+# ------------------------------------------------------------
+/dotnetpj/third_party/nvidia-dlss/*
+!/dotnetpj/third_party/nvidia-dlss/README.ko.md

@@ -14,6 +14,10 @@ public static class ProductPresentation
     /// <remarks>2026-11-03 11.01 요구에서 추가했고, 2026-11-11 0.342에서 cpppj 제품 1291의 Copyright 2026 HJOW 줄을 반영했다.</remarks>
     public const string PatchCreditsBody = "[Credits]\n<background=\"nsstart\">\n<h2>{H2}NetStorm 11.01 Patch Credits</h2>\n<p>{Text}\nVersion: {version}<br>\nDevelopment and Netstorm 11.01 patch: HJOW.<br>\nCopyright 2026 HJOW<br>\n<p>\nDeveloped with AI assistance using OpenAI Codex and ChatGPT.<br>\nAI was used to assist analysis, programming, documentation, and verification.<br>\n<p>\nThe original game creators are acknowledged in the original Credits entries.\n$Button=Back,Tell,Credits\n$Button=Cancel,Tell,Blank\n";
 
+    /// <summary>패치 크레딧의 버튼 위에 더할 그래픽 기술 표기다. 비어 있으면 더하지 않는다.</summary>
+    /// <remarks>배포본에 그 기술이 들어 있을 때만 게임이 시작하면서 정한다. 고유 표기라 번역하지 않는다. 2027-01-02 DN-DLSS-3(2.527)에서 NVIDIA 표기용으로 추가했다.</remarks>
+    public static string GraphicsNotice { get; set; } = "";
+
     /// <summary>새 Credits 항목의 표시 이름이다.</summary>
     public const string PatchCreditsLabel = "Netstorm 11.01 Patch Credits";
 
@@ -114,6 +118,11 @@ public static class ProductPresentation
     {
         ArgumentNullException.ThrowIfNull(target);
         string body = ProductBody(target, original, language);
+        if (GraphicsNotice.Length != 0 && IsCreditsTarget(target))
+        {
+            int end = body.IndexOf("$Button=", StringComparison.Ordinal);
+            return body.Insert(end < 0 ? body.Length : end, "<p>\n" + GraphicsNotice + "<br>\n");
+        }
         if (Lower(target) != Lower(ProductVersion.CreditsObject + ".resetall")) return body;
         // 확인하기 전에 모드도 지운다는 것을 알린다. 2026-12-25 MOD-5a2
         int buttons = body.IndexOf("$Button=", StringComparison.Ordinal);
