@@ -26,7 +26,8 @@ std::string Utf8(std::u8string_view text) { return {reinterpret_cast<const char*
 // 기존 실패 자료를 지우지 않고 새 고유 검사 디렉터리를 만든다.
 std::filesystem::path NewRoot() {
     const auto stamp=std::chrono::steady_clock::now().time_since_epoch().count(); // 이번 실행의 고유 이름이다.
-    return std::filesystem::temp_directory_path()/PathFromUtf8(Utf8(u8"Netstorm 편집 😀-" )+std::to_string(stamp));
+    // 편집 장치가 긴 이름 경로를 돌려주므로 TEMP의 짧은 이름(RUNNER~1)을 먼저 푼다. (2027-01-02 CP1614)
+    return std::filesystem::weakly_canonical(std::filesystem::temp_directory_path())/PathFromUtf8(Utf8(u8"Netstorm 편집 😀-" )+std::to_string(stamp));
 }
 // 검사 소유의 source 복사 입력만 기록하며 보호 원본을 열지 않는다.
 void Seed(const std::filesystem::path& path,std::span<const std::uint8_t> bytes) {

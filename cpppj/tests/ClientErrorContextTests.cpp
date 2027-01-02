@@ -16,19 +16,20 @@
 namespace { // 검사 전용 로그 경로만 소유하고 실제 게임/사용자 저장소를 열지 않는다.
 // 사례마다 독립 로그/확인창 환경을 준비하고 자기 임시 파일만 정리한다.
 struct ContextLogs {
+    std::filesystem::path parent=std::filesystem::weakly_canonical(std::filesystem::temp_directory_path()); // 임시 폴더의 긴 이름 경로다. 기록기가 긴 이름을 돌려주므로 TEMP의 짧은 이름(RUNNER~1)을 먼저 푼다. (2027-01-02 CP1614)
     std::filesystem::path base,logs; // 검사 프로세스의 새 임시 루트와 그 내부 logs다.
     std::wstring previousWindow; // 검사 중 원문 assertion 확인 창을 끄고 기존 환경 값을 복원한다.
     static std::uint32_t Next() { static std::uint32_t counter{};return ++counter; } // 같은 프로세스에서 임시 경로를 재사용하지 않는다.
     // 기존 경로 재사용을 거부하고 확인창 환경을 보존한 뒤 공통 기록기를 새 임시 logs에 연결한다.
     ContextLogs() {
-        base=std::filesystem::temp_directory_path()/("netstorm-error-context-1377-"+std::to_string(GetCurrentProcessId())+'-'+std::to_string(Next()));logs=base/"logs";
+        base=parent/("netstorm-error-context-1377-"+std::to_string(GetCurrentProcessId())+'-'+std::to_string(Next()));logs=base/"logs";
         if (std::filesystem::exists(base)) throw std::runtime_error("진단 검사 임시 경로가 이미 존재합니다");
         std::array<wchar_t,1024> window{};const auto size=GetEnvironmentVariableW(L"NETSTORM_ASSERT_WINDOW",window.data(),static_cast<DWORD>(window.size()));if (size && size<window.size()) previousWindow.assign(window.data(),size);
         SetEnvironmentVariableW(L"NETSTORM_ASSERT_WINDOW",nullptr);netstorm::platform::ErrorLog::ResetForTesting();netstorm::platform::ErrorLog::Configure(logs,"11.01");
     }
     ~ContextLogs() { // 자신이 만든 고정 접두/임시 부모 경로만 지우고 공통 기록기와 환경을 되돌린다.
         netstorm::platform::ErrorLog::ResetForTesting();SetEnvironmentVariableW(L"NETSTORM_ASSERT_WINDOW",previousWindow.empty() ? nullptr:previousWindow.c_str());
-        if (base.parent_path()==std::filesystem::temp_directory_path() && base.filename().string().starts_with("netstorm-error-context-1377-")) { std::error_code error;std::filesystem::remove_all(base,error); }
+        if (base.parent_path()==parent && base.filename().string().starts_with("netstorm-error-context-1377-")) { std::error_code error;std::filesystem::remove_all(base,error); }
     }
     std::string Read() const { // 현재 로그가 실제 지정 경로에 존재하는지 확인하고 파일 바이트를 읽는다.
         const auto file=netstorm::platform::ErrorLog::CurrentFile();CHECK(file.parent_path()==std::filesystem::absolute(logs));std::ifstream input(file,std::ios::binary);return {std::istreambuf_iterator<char>(input),{}};

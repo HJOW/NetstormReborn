@@ -12,7 +12,7 @@ const std::regex kTipLine(R"rx(tip([0-9]{1,4})="(.*)"[ \t]*)rx",std::regex::icas
 const std::regex kPatchSite(R"rx(((?:^|\n))(?:[ \t]*<a href="http://te\.netstormhq\.com[^"]*">[^\r\n]*</a>[ \t]*\r?\n(?:<br>[ \t]*\r?\n)?)+)rx",std::regex::icase); // 선행 줄바꿈을 보존하며 연속된 패치 사이트 목록 행까지 고른다. (CP1576)
 const std::regex kSiteItem(R"rx(<a href="http://(?:www\.)?netstormhq\.com[^"]*">\*[^\r\n]*?</a>)rx",std::regex::icase); // 도움말 목차 항목이다.
 const std::regex kSiteLink(R"rx(<a href="http://(?:[a-z]+\.)?netstormhq\.com[^"]*">([\s\S]*?)</a>)rx",std::regex::icase); // 본문의 옛 링크와 표시 글이다.
-const std::regex kSupport(R"rx(((?:^|\n)\[TechSupport\][ \t]*\r?\n<h2>[^\r\n]*\r?\n)((?:(?!\[)[^\n]*\n)*(?:(?!\[)[^\n]+$)?))rx"); // 다음 절 앞까지 완전한 줄을 소비하고 마지막 절의 개행 없는 본문도 포함해 재적용 때 빈 줄이 늘지 않게 한다.
+constexpr std::string_view kSupportSection="[TechSupport]"; // 기술 지원 절의 머리다. 본문은 정규식 대신 ReplaceSupport가 줄 단위로 찾는다. (CP1614)
 
 // 좁은 창에서 주소가 잘리지 않도록 표시만 줄을 나눈다.
 std::string SupportSentence(std::string_view language) {
@@ -30,6 +30,22 @@ std::string Replace(const std::string& text,const std::regex& pattern,const std:
     for (std::sregex_iterator it(text.begin(),text.end(),pattern),end;it!=end;++it) { // 원문 매치만 소비하며 삽입 문구는 재검색하지 않는다.
         const auto& match=*it;const auto position=static_cast<std::size_t>(match.position()); // 현재 원문 매치의 시작 바이트다.
         result.append(text,offset,position-offset);result+=replacement(match);offset=position+match.length();
+    }
+    result.append(text,offset);return result;
+}
+// 기술 지원 절마다 머리와 <h2> 제목 줄은 남기고, 다음 절('['로 시작하는 줄)이나 파일 끝까지의 본문을 content로 바꾼다. 제목 형식이 다른 절은 그대로 둔다.
+// 정규식의 줄 반복은 MSVC 14.44(Visual Studio 2022)에서 본문이 길면 regex_error(error_stack)로 끝났다. 한국어·일본어 팁 파일이 그랬다. (2027-01-02 CP1614)
+std::string ReplaceSupport(const std::string& text,std::string_view content) {
+    std::string result;std::size_t offset{}; // 원문에서 아직 복사하지 않은 위치다.
+    const auto lineEnd=[&](std::size_t at) { if (at<text.size() && text[at]=='\r') ++at;return at<text.size() && text[at]=='\n' ? at+1:text.npos; }; // at의 줄바꿈 다음 위치이며 줄바꿈이 아니면 npos다.
+    for (auto at=text.find(kSupportSection);at!=text.npos;at=text.find(kSupportSection,at+1)) { // 줄 처음에 있는 절 머리만 고른다.
+        if (at!=0 && text[at-1]!='\n') continue;
+        const auto blank=text.find_first_not_of(" \t",at+kSupportSection.size());const auto title=blank==text.npos ? blank:lineEnd(blank); // 제목 줄의 시작이다.
+        if (title==text.npos || text.compare(title,4,"<h2>")!=0) continue;
+        const auto close=text.find_first_of("\r\n",title);const auto body=close==text.npos ? close:lineEnd(close); // 본문의 시작이다.
+        if (body==text.npos) continue;
+        auto end=body;while (end<text.size() && text[end]!='[') { const auto newline=text.find('\n',end);end=newline==text.npos ? text.size():newline+1; } // 다음 절 앞까지 한 줄씩 넘긴다.
+        result.append(text,offset,body-offset);result+=content;offset=end;
     }
     result.append(text,offset);return result;
 }
@@ -72,9 +88,9 @@ std::optional<std::vector<std::uint8_t>> RewriteRetiredSiteBytes(std::string_vie
         text=Replace(text,kSiteItem,[](const auto&) { return "<a href=\""+std::string(kSupportUrl)+"\">* NetstormReborn ("+std::string(kSupportUrl)+")</a>"; });
         text=Replace(text,kSiteLink,[](const auto& match) { const auto shown=match[1].str(),lower=o::AsciiLower(shown);return lower.find("netstormhq.com")!=lower.npos ? std::string() : lower.find("netstorm")!=lower.npos ? std::string(kSupportUrl) : shown; });
     }
-    if (text.find("[TechSupport]")!=text.npos) {
+    if (text.find(kSupportSection)!=text.npos) {
         const std::string newline=text.find("\r\n")!=text.npos ? "\r\n":"\n"; // 파일의 기존 줄바꿈이다.
-        text=Replace(text,kSupport,[&](const auto& match) { return match[1].str()+"<p>{Text}"+newline+SupportSentence(language)+newline+"<p>"+newline+newline+newline; });
+        text=ReplaceSupport(text,"<p>{Text}"+newline+SupportSentence(language)+newline+"<p>"+newline+newline+newline);
     }
     if (text==original) return {};
     text.insert(0,"\xef\xbb\xbf");return std::vector<std::uint8_t>(text.begin(),text.end());
