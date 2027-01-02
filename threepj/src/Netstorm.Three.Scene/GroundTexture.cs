@@ -19,14 +19,16 @@ public static class GroundTexture
         [SampleMap.SupportTheme] = (new(0.42f, 0.34f, 0.22f), new(0.66f, 0.58f, 0.38f)),
         ["cliff"] = (new(0.50f, 0.46f, 0.42f), new(1f, 0.96f, 0.90f)),
         ["cloud"] = (new(0.30f, 0.29f, 0.37f), new(0.60f, 0.59f, 0.70f)),
+        ["water"] = (new(0.42f, 0.72f, 0.76f), new(0.78f, 0.96f, 0.96f)),
     };
 
     /// <summary>이름에 맞는 그림을 RGBA 바이트로 만든다.</summary>
-    /// <param name="theme">원소 이름, 또는 cliff(바위)·cloud(구름)다. 모르는 이름은 sun으로 본다.</param>
+    /// <param name="theme">원소 이름, 또는 cliff(바위)·cloud(구름)·water(물)다. 모르는 이름은 sun으로 본다.</param>
     public static byte[] Create(string theme)
     {
         var (dark, light) = Colors.TryGetValue(theme, out var found) ? found : Colors["sun"];
-        int seed = theme.Length * 31 + theme[0], octaves = theme == "cloud" ? 4 : 6, period = theme == "cloud" ? 4 : 8;
+        bool soft = theme is "cloud" or "water";
+        int seed = theme.Length * 31 + theme[0], octaves = soft ? 4 : 6, period = soft ? 4 : 8;
         var pixels = new byte[Size * Size * 4];
         // 줄마다 독립이라 여러 줄을 함께 계산한다
         Parallel.For(0, Size, y =>
@@ -36,7 +38,7 @@ public static class GroundTexture
             {
                 float value = Noise.Fractal(x * (float)period / Size, y * (float)period / Size, octaves, seed, period);
                 // 지면에는 알갱이를 더해 가까이 봐도 밋밋하지 않게 한다
-                if (theme != "cloud") value = value * 0.75f + Noise.Hash(x / 2, y / 2, seed) * 0.25f;
+                if (!soft) value = value * 0.75f + Noise.Hash(x / 2, y / 2, seed) * 0.25f;
                 Vector3 color = Vector3.Lerp(dark, light, Math.Clamp((value - 0.5f) * 1.8f + 0.5f, 0, 1)) * 255;
                 int at = (y * Size + x) * 4;
                 pixels[at] = (byte)color.X;

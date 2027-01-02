@@ -29,18 +29,31 @@ public sealed class SampleMap
     public const string SupportTheme = "rock";
 
     /// <summary>
-    /// 1-1 지도에 없는 요청 모델 다섯 종의 시범 위치다. (타입, 발자국 오른쪽 아래 칸)이며 모두 플레이어 섬 위다.
+    /// 1-1 지도에 없는 모델의 시범 위치다. (타입, 발자국 오른쪽 아래 칸)이며 모두 플레이어 섬 위다.
     /// </summary>
     private static readonly (string Type, int X, int Y)[] Extras =
     [
         ("thunderVortex", 110, 107), ("dais", 121, 115), ("rainFactory", 121, 137), ("thunderCannon", 99, 110), ("rainBlocker", 117, 107),
+        ("sunFactory", 92, 109), ("windFactory", 90, 124), ("thunderFactory", 119, 126),
     ];
+    /// <summary>
+    /// 1-1 지도에 없는 다리 상태를 보여 주는 시범 다리의 첫 칸이다. 플레이어 섬의 동쪽 끝에서 오른쪽으로 뻗는다.
+    /// </summary>
+    private static readonly (int X, int Y) ExtraBridge = (127, 103);
+    /// <summary>시범 다리의 칸이다. 강화된 칸 셋, 금 간 칸 셋, 동쪽이 부러진 끝 하나다.</summary>
+    private static readonly BridgeCell[] ExtraCells =
+    [
+        new(BridgeState.Hard), new(BridgeState.Hard), new(BridgeState.Hard),
+        new(BridgeState.Cracked), new(BridgeState.Cracked), new(BridgeState.Cracked), new(BridgeState.Normal, 1),
+    ];
+    /// <summary>부러진 끝 그림의 글자를 북·동·남·서 순서로 늘어놓은 것이다(원본 bridge.type의 L~O).</summary>
+    private const string BrokenLetters = "LMNO";
 
     /// <summary>칸 좌표에서 섬 칸을 찾는 표다.</summary>
     public IReadOnlyDictionary<(int X, int Y), LandCell> Land { get; }
 
-    /// <summary>다리가 놓인 칸이다.</summary>
-    public IReadOnlySet<(int X, int Y)> Bridges { get; }
+    /// <summary>다리가 놓인 칸과 그 상태다.</summary>
+    public IReadOnlyDictionary<(int X, int Y), BridgeCell> Bridges { get; }
 
     /// <summary>다리와 지면을 뺀 나머지 객체다.</summary>
     public IReadOnlyList<SceneObject> Objects { get; }
@@ -49,7 +62,7 @@ public sealed class SampleMap
     /// <param name="land">섬 칸 표다.</param>
     /// <param name="bridges">다리 칸이다.</param>
     /// <param name="objects">객체 목록이다.</param>
-    public SampleMap(IReadOnlyDictionary<(int X, int Y), LandCell> land, IReadOnlySet<(int X, int Y)> bridges, IReadOnlyList<SceneObject> objects)
+    public SampleMap(IReadOnlyDictionary<(int X, int Y), LandCell> land, IReadOnlyDictionary<(int X, int Y), BridgeCell> bridges, IReadOnlyList<SceneObject> objects)
     {
         Land = land;
         Bridges = bridges;
@@ -59,7 +72,7 @@ public sealed class SampleMap
     /// <summary>걸어서 지날 수 있는 칸인지 본다. 섬과 다리가 해당한다.</summary>
     /// <param name="x">가로 칸이다.</param>
     /// <param name="y">세로 칸이다.</param>
-    public bool IsWalkable(int x, int y) => Land.ContainsKey((x, y)) || Bridges.Contains((x, y));
+    public bool IsWalkable(int x, int y) => Land.ContainsKey((x, y)) || Bridges.ContainsKey((x, y));
 
     /// <summary>게임 데이터 폴더에서 지도를 읽고 시범 객체를 더한다.</summary>
     /// <param name="dataDirectory">netstorm.tarc가 있는 폴더다.</param>
@@ -81,18 +94,30 @@ public sealed class SampleMap
                 land.TryAdd((support.X - i % FortIslandSupports.Size, support.Y - i / FortIslandSupports.Size), new LandCell(-1, SupportTheme));
             }
         }
-        var bridges = new HashSet<(int X, int Y)>();
+        var bridges = new Dictionary<(int X, int Y), BridgeCell>();
         var objects = new List<SceneObject>();
         // 저장된 객체를 다리와 나머지로 가른다. noIsland는 위에서 받침으로 처리했다
         foreach (FortMapObject item in map.Objects)
         {
             string type = item.Object.Type.Name;
-            if (type.Equals("bridge", StringComparison.OrdinalIgnoreCase)) bridges.Add((item.X, item.Y));
+            if (type.Equals("bridge", StringComparison.OrdinalIgnoreCase)) bridges[(item.X, item.Y)] = ReadBridge(item.Object);
             else if (!type.Equals("noIsland", StringComparison.OrdinalIgnoreCase)) objects.Add(Create(item.Object.Type, item.X, item.Y, item.Object.LoadOwner, false));
         }
-        // 1-1에 없는 요청 모델을 플레이어(1번) 것으로 놓는다
+        // 시범 다리를 한 칸씩 놓는다
+        for (int i = 0; i < ExtraCells.Length; i++) bridges.Add((ExtraBridge.X + i, ExtraBridge.Y), ExtraCells[i]);
+        // 1-1에 없는 모델을 플레이어(1번) 것으로 놓는다
         foreach (var (type, x, y) in Extras) objects.Add(Create(catalog.Find(type)!, x, y, 1, true));
         return new SampleMap(land, bridges, objects);
+    }
+
+    /// <summary>저장된 다리 그림 번호에서 상태와 부러진 방향을 읽는다.</summary>
+    /// <param name="item">지도에 저장된 다리 객체다.</param>
+    public static BridgeCell ReadBridge(FortObject item)
+    {
+        Cluster cluster = item.Type.Definition.Clusters[item.BridgeShape ?? 0];
+        BridgeState state = cluster.Flags.Contains("hard", StringComparer.OrdinalIgnoreCase) ? BridgeState.Hard
+            : cluster.Flags.Contains("cracked", StringComparer.OrdinalIgnoreCase) ? BridgeState.Cracked : BridgeState.Normal;
+        return new BridgeCell(state, BrokenLetters.IndexOf(cluster.Name[0]));
     }
 
     /// <summary>원본 타입의 발자국으로 가운데 좌표를 구해 객체를 만든다.</summary>

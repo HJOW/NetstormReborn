@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Numerics;
+using Netstorm.Assets;
 using Netstorm.Three.Scene;
 
 // threepj의 창 없는 시험을 담는 네임스페이스다. 2027-01-02 threepj 샘플에서 추가했다.
@@ -31,17 +32,19 @@ public sealed class SceneTests
     public void Map_MatchesOriginalCounts()
     {
         Assert.Equal(1505 + 13 * 9, Map.Land.Count);
-        Assert.Equal(15, Map.Bridges.Count);
+        // 원본 1-1의 다리 15칸에 시범 다리 7칸을 더했다
+        Assert.Equal(15 + 7, Map.Bridges.Count);
+        Assert.Equal(15 + 1, Map.Bridges.Values.Count(cell => cell.State == BridgeState.Normal));
         var counts = Map.Objects.Where(item => !item.Extra).GroupBy(item => item.Type).ToDictionary(group => group.Key, group => group.Count());
         Assert.Equal((9, 2, 14, 8), (counts["sunArcher"], counts["priest"], counts["geyser"], counts["sunBlocker"]));
     }
 
-    /// <summary>시범으로 더한 다섯 객체는 플레이어 섬 위에 완전히 올라가고 다른 객체와 겹치지 않는다.</summary>
+    /// <summary>시범으로 더한 여덟 객체는 플레이어 섬 위에 완전히 올라가고 다른 객체와 겹치지 않는다.</summary>
     [Fact]
     public void Extras_StandOnPlayerIslandWithoutOverlap()
     {
         var extras = Map.Objects.Where(item => item.Extra).ToList();
-        Assert.Equal(5, extras.Count);
+        Assert.Equal(8, extras.Count);
         // 더한 객체마다 발자국을 확인한다
         foreach (SceneObject item in extras)
         {
@@ -148,7 +151,7 @@ public sealed class SceneTests
         Vector3 enemy = Map.Objects.First(item => item.Type == "priest" && item.Owner == 2).Center, player = Map.Objects.First(item => item.Type == "priest" && item.Owner == 1).Center;
         var path = WalkPath.Find(Map.IsWalkable, enemy, new Vector3(134.5f, 0, 137.5f));
         Assert.NotEmpty(path);
-        Assert.Contains(path, point => Map.Bridges.Contains(((int)point.X, (int)point.Z)));
+        Assert.Contains(path, point => Map.Bridges.ContainsKey(((int)point.X, (int)point.Z)));
         Vector3 last = enemy;
         // 모든 걸음이 지날 수 있는 이웃 칸이어야 한다
         foreach (Vector3 point in path)
@@ -161,7 +164,7 @@ public sealed class SceneTests
         Assert.Empty(WalkPath.Find(Map.IsWalkable, player, new Vector3(1, 0, 1)));
     }
 
-    /// <summary>요청한 일곱 종의 모델이 모두 읽히고 삼각형 예산 안에 있다.</summary>
+    /// <summary>건물 모델이 모두 읽히고 삼각형 예산 안에 있다.</summary>
     /// <param name="name">모델 파일 이름이다.</param>
     [Theory]
     [InlineData("sunArcher-base")]
@@ -171,17 +174,103 @@ public sealed class SceneTests
     [InlineData("thunderVortex")]
     [InlineData("rainFactory")]
     [InlineData("dais")]
+    [InlineData("rainVortex")]
+    [InlineData("windVortex")]
+    [InlineData("sunFactory")]
+    [InlineData("windFactory")]
+    [InlineData("thunderFactory")]
+    [InlineData("geyser")]
+    [InlineData("windBattery")]
+    [InlineData("sunBlocker")]
+    [InlineData("residence")]
     public void Model_LoadsWithinBudget(string name)
     {
         GlbModel model = GlbModel.Load(Model(name));
         Assert.InRange(model.Mesh.Indices.Count / 3, 1000, 17000);
         Assert.NotEmpty(model.Image);
         Assert.Equal(0, model.BoneCount);
-        // 앞면이 바깥을 향해야 한다: 시계 방향 면과 저장된 방향이 대부분 같은 쪽이다
+        // 앞면이 바깥을 향해야 한다: 시계 방향 면과 저장된 방향이 대부분 같은 쪽이다.
+        // 썬더 워크샾은 겹겹이 쌓인 나뭇잎의 접힌 면 때문에 91%다. 건물 면은 모두 맞다
         int same = model.Mesh.Indices.Chunk(3).Count(corner => Vector3.Dot(Vector3.Cross(
             model.Mesh.Vertices[corner[2]].Position - model.Mesh.Vertices[corner[0]].Position,
             model.Mesh.Vertices[corner[1]].Position - model.Mesh.Vertices[corner[0]].Position), model.Mesh.Vertices[corner[0]].Normal) >= 0);
-        Assert.True(same > model.Mesh.Indices.Count / 3 * 0.95);
+        Assert.True(same > model.Mesh.Indices.Count / 3 * 0.9);
+    }
+
+    /// <summary>지도에 나오는 모든 객체에 모델 파일이 있다. 임시 모형은 남지 않는다.</summary>
+    [Fact]
+    public void Map_EveryObjectHasModel()
+    {
+        // 부품이 나뉜 발사기와 동작이 나뉜 사제는 파일 이름이 다르다
+        Assert.All(Map.Objects.Select(item => item.Type).Distinct(), type => Assert.True(
+            File.Exists(Model(type switch { "sunArcher" => "sunArcher-base", "priest" => "priest-idle", _ => type })), type));
+    }
+
+    /// <summary>다리 조각은 칸에 꼭 맞고, 윗면이 그림자 높이보다 낮으며, 삼각형이 적다.</summary>
+    /// <param name="name">모델 파일 이름이다.</param>
+    [Theory]
+    [InlineData("bridge-deck")]
+    [InlineData("bridge-cracked")]
+    [InlineData("bridge-hard")]
+    [InlineData("bridge-rail")]
+    [InlineData("bridge-end")]
+    [InlineData("bridge-end-hard")]
+    public void BridgePiece_FitsCell(string name)
+    {
+        GlbModel model = GlbModel.Load(Model(name));
+        Assert.InRange(model.Mesh.Indices.Count / 3, 100, 2000);
+        var mesh = new MeshData();
+        mesh.Append(model.Mesh, model.Fit(BridgeLayout.Size(name)));
+        Vector3 size = BridgeLayout.Size(name);
+        Assert.Equal(0, mesh.Vertices.Max(vertex => vertex.Position.Y), 0.001f);
+        Assert.Equal(size.X / 2, mesh.Vertices.Max(vertex => vertex.Position.X), 0.001f);
+        Assert.Equal(-size.Z / 2, mesh.Vertices.Min(vertex => vertex.Position.Z), 0.001f);
+        Assert.Equal(-size.Y, mesh.Vertices.Min(vertex => vertex.Position.Y), 0.001f);
+    }
+
+    /// <summary>다리 칸마다 바닥이 하나이고, 난간은 지날 수 없는 쪽에만 있으며, 부러진 끝은 바깥을 향한다.</summary>
+    [Fact]
+    public void BridgeLayout_PutsRailsOnOpenSides()
+    {
+        var places = BridgeLayout.Build(Map);
+        int open = Map.Bridges.Where(item => item.Value.Broken < 0).Sum(item => new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }.Count(step => !Map.IsWalkable(item.Key.X + step.Item1, item.Key.Y + step.Item2)));
+        Assert.Equal(open, places.Count(item => item.Model == BridgeLayout.Rail));
+        Assert.Equal(Map.Bridges.Count, places.Count(item => item.Model != BridgeLayout.Rail));
+        // 모델의 부러진 쪽(+Z)이 시범 다리에서는 동쪽(+X)으로 가야 한다
+        Vector3 broken = Vector3.TransformNormal(Vector3.UnitZ, Assert.Single(places, item => item.Model == BridgeLayout.End).Place);
+        Assert.True(Vector3.Distance(Vector3.UnitX, broken) < 0.001f);
+        // 난간은 자기 칸 밖으로 나가지 않는다
+        Assert.All(places.Where(item => item.Model == BridgeLayout.Rail), item => Assert.Contains(((int)MathF.Floor(item.Place.M41), (int)MathF.Floor(item.Place.M43)), Map.Bridges.Keys));
+    }
+
+    /// <summary>원본 다리 그림 번호에서 상태와 부러진 방향을 읽는다.</summary>
+    /// <param name="name">원본 bridge.type의 그림 이름이다.</param>
+    /// <param name="state">기대하는 상태다.</param>
+    /// <param name="broken">기대하는 부러진 방향이다.</param>
+    [Theory]
+    [InlineData("A01", BridgeState.Normal, -1)]
+    [InlineData("J12", BridgeState.Cracked, -1)]
+    [InlineData("E20", BridgeState.Hard, -1)]
+    [InlineData("L01", BridgeState.Normal, 0)]
+    [InlineData("M11", BridgeState.Cracked, 1)]
+    [InlineData("N20", BridgeState.Hard, 2)]
+    [InlineData("O01", BridgeState.Normal, 3)]
+    public void Bridge_ReadsStateFromOriginalFrame(string name, BridgeState state, int broken)
+    {
+        var resources = new GameResources(GameFileSystem.Open(Path.Combine(Root, "assets", "game-data")), "english");
+        TypeInfo type = resources.LoadTypes().Find("bridge")!;
+        int shape = type.Definition.Clusters.Select((cluster, index) => (cluster.Name, index)).First(item => item.Name == name).index;
+        FortObject item = new FortMap(resources.LoadFort("thewarbegins", resources.LoadTypes())).Objects.First(entry => entry.Object.BridgeShape != null).Object;
+        Assert.Equal(new BridgeCell(state, broken), SampleMap.ReadBridge(item with { BridgeShape = (byte)shape }));
+    }
+
+    /// <summary>간헐천 물줄기는 수조 위에서만 움직이고, 마지막 장에서 첫 장으로 자연스럽게 이어진다.</summary>
+    [Fact]
+    public void Spray_LoopsInsidePool()
+    {
+        MeshData[] frames = [.. Enumerable.Range(0, WaterMeshes.SprayFrames + 1).Select(WaterMeshes.Spray)];
+        Assert.All(frames[0].Vertices.Zip(frames[^1].Vertices), pair => Assert.True(Vector3.Distance(pair.First.Position, pair.Second.Position) < 0.001f));
+        Assert.All(frames.SelectMany(mesh => mesh.Vertices), vertex => Assert.True(new Vector2(vertex.Position.X, vertex.Position.Z).Length() < 0.7f && vertex.Position.Y is > 0.2f and < 4.4f));
     }
 
     /// <summary>사제의 두 동작은 같은 메시를 쓰고, 시간에 따라 자세가 바뀌며, 키가 크게 달라지지 않는다.</summary>

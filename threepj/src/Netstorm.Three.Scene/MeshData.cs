@@ -32,6 +32,21 @@ public sealed class MeshData
         Indices.AddRange(counter ? [a, c, b] : [a, b, c]);
     }
 
+    /// <summary>다른 메시를 옮겨서 뒤에 붙인다. 같은 그림을 쓰는 조각을 한 번에 그릴 때 쓴다.</summary>
+    /// <param name="other">붙일 메시다.</param>
+    /// <param name="place">옮길 행렬이다. 뒤집는 행렬은 쓸 수 없다.</param>
+    public void Append(MeshData other, Matrix4x4 place)
+    {
+        int start = Vertices.Count;
+        // 위치와 면 방향을 함께 옮긴다
+        foreach (MeshVertex vertex in other.Vertices)
+        {
+            Vertices.Add(vertex with { Position = Vector3.Transform(vertex.Position, place), Normal = Vector3.Normalize(Vector3.TransformNormal(vertex.Normal, place)) });
+        }
+        // 정점 번호를 뒤로 밀어 붙인다
+        foreach (int index in other.Indices) Indices.Add(start + index);
+    }
+
     /// <summary>모든 면의 방향을 모아 정점의 방향을 부드럽게 다시 계산한다.</summary>
     public void SmoothNormals()
     {
@@ -81,6 +96,23 @@ public sealed class MeshData
                 Triangle(at, at + 1, at + 2, Vertices[at].Normal);
                 Triangle(at + 1, at + 3, at + 2, Vertices[at].Normal);
             }
+        }
+    }
+
+    /// <summary>높이 0에 놓인 반지름 1의 원판을 더한다. 그림은 위에서 그대로 입힌다. 수면과 뜰 바닥에 쓴다.</summary>
+    /// <param name="sides">둘레를 나누는 수다.</param>
+    /// <param name="repeat">반지름 1에 그림이 반복되는 횟수다.</param>
+    /// <param name="color">그림에 곱할 색이다.</param>
+    public void Disc(int sides, float repeat, Vector3 color)
+    {
+        int center = Vertices.Count;
+        Vertices.Add(new MeshVertex(Vector3.Zero, Vector3.UnitY, Vector2.Zero, color));
+        // 둘레의 점을 놓고 가운데와 잇는다
+        for (int i = 0; i <= sides; i++)
+        {
+            var (sin, cos) = MathF.SinCos(MathF.Tau * i / sides);
+            Vertices.Add(new MeshVertex(new Vector3(cos, 0, sin), Vector3.UnitY, new Vector2(cos, sin) * repeat, color));
+            if (i > 0) Triangle(center, center + i, center + i + 1, Vector3.UnitY);
         }
     }
 

@@ -2,8 +2,9 @@
   "generatedAt": "2027-01-02",
   "service": "Meshy (Premium)",
   "originalImagesUploaded": false,
-  "creditsUsed": 245,
-  "creditNote": "참고 그림 9장 81, 모델 8개 155, 뼈대 확인 1, 뼈대 5, 대기 동작 3. 레인 워크샾의 첫 참고 그림(01a2d296-8450-74d9-bdd2-13fe242ca6e5)은 쓰지 않았다.",
+  "creditsUsed": 689,
+  "creditNote": "참고 그림 9장 81, 모델 8개 155, 뼈대 확인 1, 뼈대 5, 대기 동작 3. 레인 워크샾의 첫 참고 그림(01a2d296-8450-74d9-bdd2-13fe242ca6e5)은 쓰지 않았다. 두 번째 묶음(간헐천부터)은 참고 그림 16장 144, 모델 15개 300이다. 윈드 신전의 첫 그림(01a2d42e-5900-71bb-b734-64bc277119a1)과 스톤 타워의 첫 그림·모델(01a2d42e-8473-744d-a7d6-99f310ef90ea, 01a2d431-0820-76bf-aeec-4f9bed7f1d21)은 모양이 원본과 달라 쓰지 않았다.",
+  "editNote": "imageEdited가 참이면 배경 제거로 반투명해진 곳을 로컬에서 불투명하게 되돌린 그림을 다시 올려 모델을 만들었다. 레인 신전은 뚫린 수조를 물색으로 채웠다. bridge-end-hard.glb는 bridge-end의 그림 색만 바꾼 것이다.",
   "assets": [
     {
       "name": "썬 디스크 발사기 받침",
@@ -148,6 +149,257 @@
       "textureModel": "meshy-n1",
       "targetPolycount": 15000,
       "prompt": "Single game building asset, full object centered, view from high above at 45 degrees, plain light grey background, no ground, no text. A sacrificial altar: a wide flat circular ring of cream ivory stone blocks inlaid with reddish-brown segments, five round cream stone discs spaced evenly around the ring like a pentagon, each disc with a different small inlaid rune gem: orange, green, blue, purple, white. Five narrow stone bridges lead inward from the discs to a round pale gold central platform raised over a dark brown rocky pit with glowing orange embers. Two pairs of tall slender curved ivory horns with dark brown stripes rise from the back left and back right of the central platform. Late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting."
+    },
+    {
+      "name": "간헐천",
+      "type": "geyser",
+      "files": [
+        {
+          "path": "models/geyser.glb",
+          "sha256": "b3ede63ecaaff299fc3234b7d6c211f1ebcbfaa8b520c3d8b4d66a24864671c3",
+          "sourceSha256": "1b1151bb679d7f88d214feaec1261fdea90813be62bf4ba5d13d448e657e0283"
+        }
+      ],
+      "imageTask": "01a2d42e-78e3-75de-8856-af16eefab810",
+      "modelTask": "01a2d431-b223-74dc-8093-d35cee628519",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 6000,
+      "prompt": "Single game nature prop, full object centered with complete hard edges, three-quarter view from slightly above, plain light grey background, no ground, no text, no water spray, no steam. A geyser rock formation: a half circle of tall, narrow, upright golden-brown rock pillars of different heights like organ pipes, standing at the back and sides, the tallest at the back left, all leaning slightly outward. In the open front centre is a small round crater basin with a raised pale blue-white stone rim, filled with opaque pale blue-white water. Lower rounded brown boulders form the front edge, with a few solid dark green moss clumps and small bushes on the rocks. Late 1990s pre-rendered fantasy strategy game look, clean readable silhouette, soft even lighting.",
+      "imageEdited": true
+    },
+    {
+      "name": "레인 신전",
+      "type": "rainVortex",
+      "files": [
+        {
+          "path": "models/rainVortex.glb",
+          "sha256": "d8fe8cea39694d9ec58447c980c5a854297f3ba9f4d82cb7ef2b126abeb662aa",
+          "sourceSha256": "f9156e7644e536f2dd1a5f327d69a5efd4b0d2f9a03e3acbd4de44ba9f80c89c"
+        }
+      ],
+      "imageTask": "01a2d42e-52e0-71f6-9dcf-9f968bb53de5",
+      "modelTask": "01a2d431-963c-70ff-8203-747d63153001",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 15000,
+      "prompt": "Single game building asset, full object centered with complete hard edges, three-quarter view from above, plain light grey background, no ground, no text, no mist. A rain temple: a wide, low, oval rocky crater of dark brown-grey rough stone, like a shallow stone bowl, filled with a large opaque pale turquoise pool of water. Around the crater rim stand four big cream ivory ribbed seashell-like domes, two at the back and two at the front, with long thin ivory finger-like ribs reaching over the rim toward the pool. At the front left and front right corners small carved pale stone terraces hold two little opaque blue pools with tiny waterfalls, and the front edge is made of rounded, stacked pale grey carved stone steps. Small dark green solid bushes are tucked between the stones. Symmetrical, late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting.",
+      "imageEdited": true
+    },
+    {
+      "name": "윈드 신전",
+      "type": "windVortex",
+      "files": [
+        {
+          "path": "models/windVortex.glb",
+          "sha256": "9086c384ad133f8cee1332308c82431a0e7afb43f62088054a0a26444b43935c",
+          "sourceSha256": "02ee4df8f5be2e90319d6072f63762ee4d9be923a92931108906490901b0ce5f"
+        }
+      ],
+      "imageTask": "01a2d42f-e1f0-73c2-9e97-39b4034da47c",
+      "modelTask": "01a2d431-9b23-75b2-a369-206159b6fcea",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 12000,
+      "prompt": "Single game building miniature on a solid thick flat oval base slab of brown earth with hard stone edges, full object centered with sharp complete edges, seen from high above at 45 degrees, plain white background, no fog, no text. A very wide and LOW open-air wind temple, about four times wider than its walls are tall, shaped like an opened rose lying flat: thick curved slabs of terracotta orange, tan and beige sandstone, like loose petals, overlap in a spiral around a large open round courtyard in the centre. The courtyard has dark red inner walls and five short pale stone spikes. Behind the petals, along the back left edge of the base, stand five thick solid opaque light tan stone obelisks in a row, tall and pointed, each one clearly taller than the previous, the last one at the back centre the tallest. Three round solid bright green bushes at the front edge of the base. Late 1990s pre-rendered fantasy strategy game look, bold clean shapes, every part fully opaque, soft even lighting.",
+      "imageEdited": true
+    },
+    {
+      "name": "썬 워크샾",
+      "type": "sunFactory",
+      "files": [
+        {
+          "path": "models/sunFactory.glb",
+          "sha256": "c481bd11fcec648a7fb769f540900bd824e82def470364684631ce4b9fe5615f",
+          "sourceSha256": "12284512ee1f1a6eb86d44ace752b2a29cd75b2b8ecdf30041afdd556a689975"
+        }
+      ],
+      "imageTask": "01a2d42e-600c-74b9-be85-e372c09187a8",
+      "modelTask": "01a2d431-a0f8-76cd-9c92-3d8abc7ff994",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 15000,
+      "prompt": "Single game building miniature on a solid thick flat terracotta-coloured base slab with hard edges, full object centered with sharp complete edges, three-quarter view from above, plain white background, no text. A sun workshop, a Mediterranean villa around a courtyard: at the front left a round white stone tower with a ribbed pale turquoise copper dome and a terracotta ring band, at the back right a square white stone tower with a ribbed turquoise pyramid roof and small arched windows, joined along the back by a long low white building with a turquoise barrel roof and a terracotta terrace with columns. The courtyard floor is a bright checkerboard of white and pale turquoise tiles. A terracotta staircase goes down from the terrace, and a curved terracotta path leads to round steps at the front. Solid opaque dense dark green round bushes and trees stand along the right side, the back and the front edge. Late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting.",
+      "imageEdited": true
+    },
+    {
+      "name": "윈드 워크샾",
+      "type": "windFactory",
+      "files": [
+        {
+          "path": "models/windFactory.glb",
+          "sha256": "b4d792e358a9405770cc11b6fe8ebaf671b8517eb5b7b0aa72bfac1a48352825",
+          "sourceSha256": "c5a76d7dd384fa3104a167e681dabb5f6a698ac7a0df513a0b2228c00f7eaac0"
+        }
+      ],
+      "imageTask": "01a2d42e-68bb-73a8-b1c8-cf6a942a5296",
+      "modelTask": "01a2d431-a801-7066-a5e4-8341204372e1",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 15000,
+      "prompt": "Single game building miniature on a solid thick irregular flat base of green grass with a hard stone edge, full object centered with sharp complete edges, three-quarter view from above, plain white background, no text. A wind workshop: a large smooth sand-beige stone dome like a half-buried egg with a spiral shell lip near its top, from which a very tall slender split pointed tower of pale beige stone with a reddish-brown inner core rises straight up, twice as high as the dome. Reddish-brown angular stone fins lean against the left and right sides of the dome, and a small reddish-brown door block is at the front. To the left of the dome curve two arched dark grey metal truss ribs like the open frame of an airship hangar, thick solid beams. Solid opaque dark green narrow cypress trees stand behind the dome and beside the ribs. Late 1990s pre-rendered fantasy strategy game look, clean readable silhouette, soft even lighting.",
+      "imageEdited": true
+    },
+    {
+      "name": "썬더 워크샾",
+      "type": "thunderFactory",
+      "files": [
+        {
+          "path": "models/thunderFactory.glb",
+          "sha256": "7426498d732dd24769fa992688b4999c528afbc192a91a0a451e6d3c9c1fbcd0",
+          "sourceSha256": "7dfcfd7e4a1ab0cb039b1bcc2da8152b2d483debe7ec443c98220ec3e9c94a7a"
+        }
+      ],
+      "imageTask": "01a2d42e-70fd-75df-835f-2d497e382ee5",
+      "modelTask": "01a2d431-ad10-76ca-a753-d878d4596fca",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 15000,
+      "prompt": "Single game building miniature on a solid thick round flat dark red base slab with hard edges, full object centered with sharp complete edges, three-quarter view from above, plain white background, no lightning, no text. A thunder workshop, a dark castle: a massive round dark grey stone keep at the back left with a big shiny polished silver-violet metal dome ending in a thin spike, surrounded by six slender tapering dark grey round towers, each with a small polished silver dome cap, standing in a ring. In front of the keep is a gabled reddish-brown wooden gate. The open round courtyard in front has a deep red floor and its front edge is lined with a curved row of pointed pale grey cone-shaped stone teeth; a curved dark red wall closes the right side. Solid opaque dense dark green cone-shaped trees stand between the towers. Late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting.",
+      "imageEdited": true
+    },
+    {
+      "name": "윈드 제네레이터",
+      "type": "windBattery",
+      "files": [
+        {
+          "path": "models/windBattery.glb",
+          "sha256": "a91cd865b35f3e7b15e2a604341a652dd94968598d731f914595a5a8493c579d",
+          "sourceSha256": "6d78edbda193fd9cf3b2ab80ca24b482b0bdd452ace32ee16037dd32412cc2dc"
+        }
+      ],
+      "imageTask": "01a2d42e-7e68-7480-9e61-568baeb2508b",
+      "modelTask": "01a2d431-b712-7256-b546-93d203c5b46f",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 5000,
+      "prompt": "Single game building asset, full object centered, three-quarter view from slightly above, plain light grey background, no ground, no text. A small magical wind generator: a short dark grey metal column with a ringed collar stands on a low star-shaped base of golden-tan stone blocks, braced by six polished light blue-grey steel fins that slope outward from the column like buttresses. On top of the collar sits one large upright faceted teardrop crystal, golden yellow and amber, opaque, pointed at the top, held by small metal claws. Late 1990s pre-rendered fantasy strategy game look, clean readable silhouette, soft even lighting.",
+      "imageEdited": true
+    },
+    {
+      "name": "스톤 타워",
+      "type": "sunBlocker",
+      "files": [
+        {
+          "path": "models/sunBlocker.glb",
+          "sha256": "4751aec59b630f4721b6f40c0316961c6961db420286ef47435fab66847c0b04",
+          "sourceSha256": "7ae452c123c6eb5993824696b7f251d9d85e2857279cc8b4fa388ef7dc948f69"
+        }
+      ],
+      "imageTask": "01a2d433-f4c7-765f-a417-fa94ae24a7a8",
+      "modelTask": "01a2d435-3de5-72d0-9e7f-fa77a5f781d5",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 8000,
+      "prompt": "Single game defensive tower asset, full object centered, three-quarter view from above, plain light grey background, no ground, no text. A SHORT, STOUT, chubby stone tower, only slightly taller than it is wide: a squat square light grey stone body with four very thick round reddish-brown terracotta columns at its corners, standing on a wide round low reddish-grey stone disc base. A sloping turquoise copper awning runs around the middle on every side. Above it a narrow golden balcony railing with small round dark windows, and the top is a big wide bulbous ribbed turquoise copper dome, as wide as the tower, with four large upturned ear-like curved copper flaps at the corners and a short golden finial. Toy-like compact proportions, solid and opaque. Late 1990s pre-rendered fantasy strategy game look, clean readable silhouette, soft even lighting."
+    },
+    {
+      "name": "거주 구역",
+      "type": "residence",
+      "files": [
+        {
+          "path": "models/residence.glb",
+          "sha256": "da8169471faf63bc4710046e925001bb3972715d9b5744145cbc9fa9b5fd78c5",
+          "sourceSha256": "d23852d88e9d936285b77ecba59f146539da21ad0adcdc9b6012df96b0771b40"
+        }
+      ],
+      "imageTask": "01a2d42e-8d46-72aa-966e-e5134d8ed555",
+      "modelTask": "01a2d431-bbbe-7754-b6e5-2227a7dc5324",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 10000,
+      "prompt": "Single game building miniature on a solid thick irregular patch of green grass with hard edges, full object centered with sharp complete edges, three-quarter view from above, plain white background, no people, no text. A tiny fantasy village dwelling dug into a low earth bank: in the middle a small round cottage with a smooth beige stone dome roof, a bright red arched wooden door and small glowing yellow windows, joined on both sides to low reddish-brown mud-brick walls set into the grassy bank. On the right a small separate brown hut with a pitched roof and a red door, a wooden ladder leaning on the wall at the left, a round wooden water tub on the lawn in front, a tall thin dark grey stone chimney pipe at the back right, and a small clump of orange flowers at the front left. Late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting.",
+      "imageEdited": true
+    },
+    {
+      "name": "다리 바닥",
+      "type": "bridge",
+      "files": [
+        {
+          "path": "models/bridge-deck.glb",
+          "sha256": "63f41fff3bbd642351946e1efe74ddfc1dbf551c502001b0bca53f95d6186b51",
+          "sourceSha256": "a6bc1c1b63c04acf2460d70507a9ebc48d3e47c854f6ac8426677a3d363a5b59"
+        }
+      ],
+      "imageTask": "01a2d42e-9491-77d6-aaaa-d8d80ac8ddd9",
+      "modelTask": "01a2d431-0d3b-7401-9e52-c221509dc54d",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 1000,
+      "prompt": "Single game tile asset, full object centered, three-quarter view from above, plain light grey background, no ground, no railing, no text. One perfectly square, flat wooden bridge floor panel with straight edges: six wide warm orange-brown planks lying side by side, tightly fitted, with visible wood grain, thin dark gaps and small dark iron nail heads at the plank ends. The panel is about one sixth as thick as it is wide, with dark brown beams underneath. All four sides are cut straight and flush so that panels can be joined. Late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting."
+    },
+    {
+      "name": "금 간 다리 바닥",
+      "type": "bridge",
+      "files": [
+        {
+          "path": "models/bridge-cracked.glb",
+          "sha256": "6be08a120126c576a9ecefb956852b1649369800019b69970d7225434bbe32f6",
+          "sourceSha256": "cd84cb3fc891bd4fb58ad545729e75a66d9820d1442c3a376e2f1bd27d38527d"
+        }
+      ],
+      "imageTask": "01a2d42e-9a4d-7010-9887-90309f2ff5b1",
+      "modelTask": "01a2d431-120e-7124-8f5f-fa1b23aefc55",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 1500,
+      "prompt": "Single game tile asset, full object centered, three-quarter view from above, plain light grey background, no ground, no railing, no text. One perfectly square, flat, badly damaged wooden bridge floor panel with straight outer edges: six wide warm orange-brown planks lying side by side, with long dark jagged cracks running across several planks, splintered wood, one plank sunken and a small dark hole near the middle. Small dark iron nail heads at the plank ends. The panel is about one sixth as thick as it is wide, with dark brown beams underneath. All four outer sides are cut straight. Late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting."
+    },
+    {
+      "name": "강화된 다리 바닥",
+      "type": "bridge",
+      "files": [
+        {
+          "path": "models/bridge-hard.glb",
+          "sha256": "31a0700d3486670667642ee523b0f72fb25b7a0266d26f0d9e382a05cea9a55a",
+          "sourceSha256": "e84885ef0a2dc609d4e481f145bf156759d1984892f7068bbb4e4e2b1e65b690"
+        }
+      ],
+      "imageTask": "01a2d42e-a2eb-77d7-a85a-a0b66b9962c3",
+      "modelTask": "01a2d431-17bc-71f2-b0f4-2aab16f046db",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 1000,
+      "prompt": "Single game tile asset, full object centered, three-quarter view from above, plain medium grey background, no ground, no railing, no text. One perfectly square, flat, magically hardened bridge floor panel with straight edges: six wide planks turned to solid white marble-like stone, tightly fitted side by side, white and very pale grey with faint mottled veins and thin grey gaps. The panel is about one sixth as thick as it is wide, with dark grey beams underneath. All four sides are cut straight and flush so that panels can be joined. Late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting."
+    },
+    {
+      "name": "다리 난간",
+      "type": "bridge",
+      "files": [
+        {
+          "path": "models/bridge-rail.glb",
+          "sha256": "c2893aabe8b11e8da65f0d7df0a73a1d6d2e4b9b66ce19c0fb48bfc9235fec31",
+          "sourceSha256": "49add8fd22960d18521133363cda66a157bdbcc59164e55445fe0482943db163"
+        }
+      ],
+      "imageTask": "01a2d42e-a8be-729e-b812-46da854ec8a6",
+      "modelTask": "01a2d431-1d0d-7345-bb2a-8227d533e4dd",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 800,
+      "prompt": "Single game part asset, full object centered, three-quarter view from slightly above, plain light grey background, no ground, no text. One short straight edge beam for a bridge side: a dark grey weathered iron and stone curb, a long rectangular bar about six times longer than it is wide, with a flat top, evenly spaced square blocks with small rivets along the top, and a row of four rounded downward scallops along its lower edge like a wavy trim. Both ends are cut straight and flush so that beams can be joined in a line. Late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting."
+    },
+    {
+      "name": "부러진 다리 끝",
+      "type": "bridge",
+      "files": [
+        {
+          "path": "models/bridge-end.glb",
+          "sha256": "2fd4b8b9ecc29b39b35ef9c50b090c9e8c735f685df6cbfe285307924f00926c",
+          "sourceSha256": "07d7fc98f964794bcbf127b970abe1b205613ab848720287c6c9189527c838da"
+        },
+        {
+          "path": "models/bridge-end-hard.glb",
+          "sha256": "11ad2ae5b2eac5ced4d0ef81f048afb77380fbb68df472be3346874844120804",
+          "sourceSha256": "07d7fc98f964794bcbf127b970abe1b205613ab848720287c6c9189527c838da"
+        }
+      ],
+      "imageTask": "01a2d42e-b364-722a-8880-637ccb24f544",
+      "modelTask": "01a2d431-21d0-74dc-a3c5-7bc77750b0e5",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 1500,
+      "prompt": "Single game part asset, full object centered, three-quarter view from above, plain light grey background, no ground, no railing, no text. The broken end piece of a wooden bridge floor: six wide warm orange-brown planks lying side by side and parallel, their back ends cut off in one perfectly straight line, their front ends snapped off at very different lengths into long sharp splintered points like a jagged saw edge. Flat on top, about as thick as a thick plank, with dark brown burnt-looking broken wood at the splintered tips and small dark iron nails at the straight end. Late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting."
     }
   ]
 }

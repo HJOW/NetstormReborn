@@ -50,6 +50,11 @@ public sealed class GlbModel
         return model;
     }
 
+    /// <summary>가로·세로의 가운데와 윗면을 0에 놓고, 세 변을 정한 크기로 맞추는 행렬이다. 칸에 꼭 맞춰야 하는 다리 조각에 쓴다.</summary>
+    /// <param name="size">맞출 크기다.</param>
+    public Matrix4x4 Fit(Vector3 size) =>
+        Matrix4x4.CreateTranslation(-(Min.X + Max.X) / 2, -Max.Y, -(Min.Z + Max.Z) / 2) * Matrix4x4.CreateScale(size / (Max - Min));
+
     /// <summary>동작 전체의 뼈 행렬을 일정한 간격으로 미리 계산한다. 매 프레임 곡선을 읽으면 사제 하나에 5ms가 걸렸다.</summary>
     /// <param name="skin">뼈대다.</param>
     /// <param name="animation">파일의 첫 동작이다. 없으면 기본 자세 한 장만 만든다.</param>

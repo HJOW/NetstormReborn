@@ -16,9 +16,11 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
     /// <param name="File">GLB 파일 이름이다.</param>
     /// <param name="Size">가장 긴 변을 몇 칸으로 맞출지다. 원본 그림 크기(16픽셀 = 1칸)에서 정했다.</param>
     /// <param name="Sink">지면 아래로 묻을 깊이(칸)다. 받침 판이 두꺼운 모델에 쓴다.</param>
-    private readonly record struct ModelRule(string File, float Size, float Sink = 0);
+    /// <param name="Tall">높이에만 더 곱할 비율이다. 원본보다 납작하거나 길쭉하게 만들어진 모델을 바로잡는다.</param>
+    /// <param name="Turn">위에서 볼 때 시계 반대 방향으로 돌릴 각도(도)다.</param>
+    private readonly record struct ModelRule(string File, float Size, float Sink = 0, float Tall = 1, float Turn = 0);
 
-    /// <summary>모델이 준비된 타입이다. 사제는 동작 두 개를 따로 읽는다.</summary>
+    /// <summary>타입마다 쓸 모델이다. 사제는 동작 두 개를 따로 읽는다.</summary>
     private static readonly Dictionary<string, ModelRule> Rules = new()
     {
         ["sunArcher"] = new("sunArcher-base", 2.6f),
@@ -27,6 +29,15 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
         ["thunderVortex"] = new("thunderVortex", 7.8f),
         ["rainFactory"] = new("rainFactory", 7.4f, 0.5f),
         ["dais"] = new("dais", 6.8f),
+        ["rainVortex"] = new("rainVortex", 7.8f),
+        ["windVortex"] = new("windVortex", 7.8f, 0.82f, 1.3f, -50),
+        ["sunFactory"] = new("sunFactory", 7.0f, 0.42f),
+        ["windFactory"] = new("windFactory", 8.0f),
+        ["thunderFactory"] = new("thunderFactory", 8.2f, 0.05f, 0.95f),
+        ["geyser"] = new("geyser", 2.7f, 0, 1.25f),
+        ["windBattery"] = new("windBattery", 3.0f, 0, 0.9f),
+        ["sunBlocker"] = new("sunBlocker", 3.5f),
+        ["residence"] = new("residence", 4.3f, 0.14f),
     };
     /// <summary>사제의 키(칸)다.</summary>
     private const float PriestHeight = 2.2f;
@@ -44,6 +55,15 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
     private static readonly Vector3 SunDirection = Vector3.Normalize(new Vector3(0.45f, -1, 0.35f));
     /// <summary>소유자별 선택 고리 색이다. 0은 중립이다.</summary>
     private static readonly Vector3[] OwnerColors = [new(0.9f, 0.9f, 0.9f), new(0.35f, 0.75f, 1f), new(1f, 0.35f, 0.25f)];
+
+    /// <summary>레인 신전 수면의 반지름(가로·세로)과 높이, 세로로 옮길 거리(칸)다. 모델의 수조에 맞췄다.</summary>
+    private const float PoolWidth = 2.3f, PoolLength = 2.6f, PoolHeight = 1.08f, PoolShift = -0.35f;
+    /// <summary>레인 신전의 물이 1초에 도는 각도다.</summary>
+    private const float PoolSpeed = 0.12f;
+    /// <summary>썬더 워크샾 뜰의 반지름(가로·세로)과 가운데의 자리(칸)다. 모델의 뿔 울타리 안쪽에 맞췄다.</summary>
+    private const float CourtWidth = 2.85f, CourtLength = 2.65f, CourtRight = 0.15f, CourtFront = 0.95f;
+    /// <summary>간헐천 물줄기가 1초에 바뀌는 장 수다.</summary>
+    private const float SprayRate = 20;
 
     /// <summary>그림자가 지면을 어둡게 하는 비율이다.</summary>
     private const float ShadowStrength = 0.4f;
@@ -71,9 +91,13 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
     private BasicEffect _effect = null!;
     /// <summary>지면 이름별 윗면이다.</summary>
     private readonly List<GpuMesh> _tops = [];
-    /// <summary>바위·다리·구름·선택 고리·제단 구덩이다.</summary>
-    private GpuMesh _rock = null!, _bridges = null!, _clouds = null!, _ring = null!, _pit = null!;
-    /// <summary>타입별 모델이나 임시 모형과, 발자국 가운데에 맞춰 놓는 행렬이다.</summary>
+    /// <summary>모델 종류별로 한 덩이로 합친 다리다.</summary>
+    private readonly List<GpuMesh> _bridges = [];
+    /// <summary>바위·구름·선택 고리·제단 구덩이·썬더 워크샾 뜰·레인 신전 수면이다.</summary>
+    private GpuMesh _rock = null!, _clouds = null!, _ring = null!, _pit = null!, _court = null!, _pool = null!;
+    /// <summary>간헐천 물줄기의 장들이다.</summary>
+    private GpuMesh[] _spray = [];
+    /// <summary>타입별 모델과, 발자국 가운데에 맞춰 놓는 행렬이다.</summary>
     private readonly Dictionary<string, (GpuMesh Mesh, Matrix Place, BoundingBox Box)> _models = [];
     /// <summary>썬 디스크 발사기의 도는 팔과 놓는 행렬이다.</summary>
     private (GpuMesh Mesh, Matrix Place) _arm;
@@ -160,16 +184,19 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
         foreach (var (theme, top) in island.Tops) _tops.Add(new GpuMesh(GraphicsDevice, top, Ground(theme)));
         Texture2D cliff = Ground("cliff");
         _rock = new GpuMesh(GraphicsDevice, island.Rock, cliff);
-        _bridges = new GpuMesh(GraphicsDevice, PropMeshes.Bridges(_map), cliff);
+        LoadBridges();
         _clouds = new GpuMesh(GraphicsDevice, Plane(CloudHalf, 1 / 45f), Ground("cloud"));
+        _pool = new GpuMesh(GraphicsDevice, Disc(0.4f, new(0.80f)), Ground("water"));
+        _spray = [.. Enumerable.Range(0, WaterMeshes.SprayFrames).Select(frame => new GpuMesh(GraphicsDevice, WaterMeshes.Spray(frame), white))];
         _ring = new GpuMesh(GraphicsDevice, Turned([(1.06f, 0), (1.03f, 0.02f), (1f, 0)], 40, System.Numerics.Vector3.One), white);
         _pit = new GpuMesh(GraphicsDevice, Turned([(2.9f, 0.04f), (0, 0.04f)], 24, new(0.30f, 0.11f, 0.05f)), cliff);
 
-        // 지도에 나오는 타입마다 모델이나 임시 모형을 하나씩 준비한다
+        _court = new GpuMesh(GraphicsDevice, Disc(0.5f, new(0.50f, 0.07f, 0.06f)), cliff);
+
+        // 지도에 나오는 타입마다 모델을 하나씩 준비한다
         foreach (string type in _actors.Select(item => item.Source.Type).Distinct())
         {
             if (Rules.TryGetValue(type, out ModelRule rule)) _models[type] = LoadModel(rule);
-            else if (PropMeshes.Placeholder(type) is { } shape) _models[type] = (new GpuMesh(GraphicsDevice, shape, cliff), Matrix.Identity, Bounds(shape));
         }
         GlbModel arm = GlbModel.Load(ModelPath("sunArcher-arm"));
         float armScale = ArmLength / (arm.Max.X - arm.Min.X);
@@ -207,6 +234,14 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
             return mesh;
         }
 
+        // 수면과 뜰 바닥으로 쓸 원판을 만든다
+        static MeshData Disc(float repeat, System.Numerics.Vector3 color)
+        {
+            var mesh = new MeshData();
+            mesh.Disc(40, repeat, color);
+            return mesh;
+        }
+
         // 구름층으로 쓸 넓은 사각형을 만든다
         static MeshData Plane(float half, float repeat)
         {
@@ -227,6 +262,21 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
     /// <param name="name">확장자를 뺀 이름이다.</param>
     private static string ModelPath(string name) => Path.Combine(AppContext.BaseDirectory, "models", name + ".glb");
 
+    /// <summary>다리 조각의 모델을 읽고, 같은 모델을 쓰는 칸을 모두 합쳐 장치에 올린다.</summary>
+    private void LoadBridges()
+    {
+        // 모델 종류마다 메시 하나가 된다
+        foreach (var group in BridgeLayout.Build(_map).GroupBy(item => item.Model))
+        {
+            GlbModel model = GlbModel.Load(ModelPath(group.Key));
+            System.Numerics.Matrix4x4 fit = model.Fit(BridgeLayout.Size(group.Key));
+            var mesh = new MeshData();
+            // 놓을 자리마다 한 벌씩 붙인다
+            foreach (var (_, place) in group) mesh.Append(model.Mesh, fit * place);
+            _bridges.Add(new GpuMesh(GraphicsDevice, mesh, GpuMesh.LoadTexture(GraphicsDevice, model.Image)));
+        }
+    }
+
     /// <summary>모델을 읽어 가장 긴 변을 정한 칸 수에 맞추고 바닥을 지면에 놓는다.</summary>
     /// <param name="rule">파일과 크기다.</param>
     private (GpuMesh Mesh, Matrix Place, BoundingBox Box) LoadModel(ModelRule rule)
@@ -234,14 +284,11 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
         GlbModel model = GlbModel.Load(ModelPath(rule.File));
         System.Numerics.Vector3 size = model.Max - model.Min;
         float scale = rule.Size / MathF.Max(size.X, MathF.Max(size.Y, size.Z));
-        Matrix place = Matrix.CreateTranslation(-(model.Min.X + model.Max.X) / 2, -model.Min.Y, -(model.Min.Z + model.Max.Z) / 2) * Matrix.CreateScale(scale) * Matrix.CreateTranslation(0, -rule.Sink, 0);
+        Matrix place = Matrix.CreateTranslation(-(model.Min.X + model.Max.X) / 2, -model.Min.Y, -(model.Min.Z + model.Max.Z) / 2) * Matrix.CreateScale(scale, scale * rule.Tall, scale)
+            * Matrix.CreateRotationY(MathHelper.ToRadians(rule.Turn)) * Matrix.CreateTranslation(0, -rule.Sink, 0);
         Vector3 half = new Vector3(size.X, 0, size.Z) * scale / 2;
-        return (new GpuMesh(GraphicsDevice, model.Mesh, GpuMesh.LoadTexture(GraphicsDevice, model.Image)), place, new BoundingBox(-half, half + Vector3.Up * size.Y * scale));
+        return (new GpuMesh(GraphicsDevice, model.Mesh, GpuMesh.LoadTexture(GraphicsDevice, model.Image)), place, new BoundingBox(-half, half + Vector3.Up * (size.Y * scale * rule.Tall - rule.Sink)));
     }
-
-    /// <summary>메시를 감싸는 상자다.</summary>
-    /// <param name="mesh">잴 메시다.</param>
-    private static BoundingBox Bounds(MeshData mesh) => BoundingBox.CreateFromPoints(mesh.Vertices.Select(vertex => (Vector3)vertex.Position));
 
     /// <summary>입력을 처리하고 객체를 움직인다.</summary>
     /// <param name="gameTime">흐른 시간이다.</param>
@@ -362,7 +409,8 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
     {
         // 지면 이름마다 메시가 하나씩이다
         foreach (GpuMesh top in _tops) DrawMesh(top, Matrix.Identity);
-        DrawMesh(_bridges, Matrix.Identity);
+        // 다리는 모델 종류마다 하나씩이다
+        foreach (GpuMesh bridge in _bridges) DrawMesh(bridge, Matrix.Identity);
     }
 
     /// <summary>모든 객체를 그린다.</summary>
@@ -378,6 +426,13 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
             Matrix world = Matrix.CreateRotationY(actor.Facing) * Matrix.CreateTranslation(actor.Position) * after;
             DrawMesh(_priestMeshes.GetValueOrDefault(actor, model.Mesh), model.Place * world, shadow);
             if (actor.Source.Type == "dais" && !shadow) DrawMesh(_pit, world);
+            if (actor.Source.Type == "thunderFactory" && !shadow) DrawMesh(_court, Matrix.CreateScale(CourtWidth, 1, CourtLength) * Matrix.CreateTranslation(CourtRight, 0.04f, CourtFront) * world);
+            if (actor.Source.Type == "rainVortex" && !shadow)
+            {
+                DrawMesh(_pool, Matrix.CreateRotationY(_time * PoolSpeed) * Matrix.CreateScale(PoolWidth, 1, PoolLength) * Matrix.CreateTranslation(0, PoolHeight, PoolShift) * world);
+            }
+            // 물줄기는 간헐천마다 다른 장에서 시작한다
+            if (actor.Source.Type == "geyser" && !shadow) DrawMesh(_spray[((int)(_time * SprayRate) + i * 5) % _spray.Length], world);
             // 발사기 팔은 저마다 다른 박자로 좌우를 살핀다
             if (actor.Source.Type == "sunArcher") DrawMesh(_arm.Mesh, _arm.Place * Matrix.CreateRotationY(MathF.Sin(_time * 0.6f + i * 1.7f) * 1.3f + i * 2.1f) * world, shadow);
         }
@@ -426,7 +481,7 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
         using var picture = new Texture2D(GraphicsDevice, width, height);
         picture.SetData(pixels);
         using (FileStream file = File.Create(_options.Screenshot)) picture.SaveAsPng(file, width, height);
-        int triangles = _tops.Sum(mesh => mesh.Triangles) + _rock.Triangles + _bridges.Triangles + _actors.Sum(item => _models.TryGetValue(item.Source.Type, out var model) ? model.Mesh.Triangles : 0);
+        int triangles = _tops.Sum(mesh => mesh.Triangles) + _rock.Triangles + _bridges.Sum(mesh => mesh.Triangles) + _actors.Sum(item => _models.TryGetValue(item.Source.Type, out var model) ? model.Mesh.Triangles : 0);
         File.WriteAllText(_options.Screenshot + ".txt", $"{width}x{height} 프레임당 {average:F2}ms, 삼각형 {triangles:N0}, 객체 {_actors.Count}");
         Exit();
     }
