@@ -39,6 +39,8 @@ public sealed class HostLongPressUiTests
         public readonly ProductionMaintenanceGlobals Globals = new();
         /// <summary>World 없는 실제 현재 SP owner다.</summary>
         public readonly ClientSpGlobals Sp = new(new GameRandom(17), new() { Value = 23 }, new(), () => 1234567);
+        /// <summary>버튼 효과음을 낸 횟수다.</summary>
+        public int ButtonSounds;
         /// <summary>현재 원본 벽시각이다.</summary>
         public double Wall = 123.25;
         /// <summary>도움말 메뉴의 실제 기록이다.</summary>
@@ -51,7 +53,7 @@ public sealed class HostLongPressUiTests
         public Scene(int width = 1024, int height = 768)
         {
             string? data = GameDataLocator.FindDataDirectory(); Assert.NotNull(data); var startup = new HostStartupScene(data); Screen = new(width, height); Assert.True(Screen.SetMode(ScreenMode.BackBufferDib | ScreenMode.ModeSet)); startup.Draw(Screen);
-            Menu = new(startup, Screen, new() { Now = () => Wall, Poll = _ => default, Sound = () => { }, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 }); Html = new(Menu, new(), () => Wall, _ => { }); Html.BindParser(startup, _ => { }); Text = new(Menu, Html, Screen, _ => default, (_, _) => { }, _ => { }, _ => { }); Text.Bind(Html);
+            Menu = new(startup, Screen, new() { Now = () => Wall, Poll = _ => default, Sound = () => ButtonSounds++, Redraw = (_, _) => { }, HandleBase = (_, _, _, _) => 0 }); Html = new(Menu, new(), () => Wall, _ => { }); Html.BindParser(startup, _ => { }); Text = new(Menu, Html, Screen, _ => default, (_, _) => { }, _ => { }, _ => { }); Text.Bind(Html);
             Storage = new(authority: Game.Authority, gameAux: Game.GameAux);
             var assets = new HostAssetTables(startup, Storage); Text.BindPictures(new(assets.TypeTable, assets.Definitions, new(assets.ShapeImage)), () => SpriteColorMapBuilder.BuildSpriteColorMaps(Screen.LogicalPalette).Shadow, startup.Configuration); Menus = new(Menu, Html, Text, startup, Screen, (_, _) => { }); Menus.BindInput(new(), _ => { }, (_, _) => { }); Globals.BackgroundType = Menu.BackgroundType;
         }
@@ -175,7 +177,7 @@ public sealed class HostLongPressUiTests
         panel.Close();
     }
 
-    /// <summary>비활성 메뉴 버튼은 대상이 아니며 켜면 다시 대상이 된다.</summary>
+    /// <summary>비활성 버튼은 도움말이 있어도 대상이 아니며 켜면 다시 대상이 된다.</summary>
     [Fact]
     public void RealDisabledButtonNotTarget()
     {
@@ -187,11 +189,47 @@ public sealed class HostLongPressUiTests
         Assert.NotEqual(0u, token);
         Assert.IsType<StoneButtonGumpNode>(tree.Node(token));
         var query = RealQuery(scene);
-        // 켜져 있으면 도움말 또는 오른쪽 사건 대상이다.
+        // 도움말이 있는 버튼만 켜져 있을 때 대상이다.
+        tree.Node(token)!.AlternateTextPointer = 1;
         Assert.True(LongPress.Decide(query.Query(center.Value.X, center.Value.Y) with { Enabled = true, Physical = true }).Hold);
         tree.Buttons.SetEnabled(token, false);
         Assert.False(LongPress.Decide(query.Query(center.Value.X, center.Value.Y) with { Enabled = true, Physical = true }).Hold);
         tree.Buttons.SetEnabled(token, true);
+        tree.Node(token)!.AlternateTextPointer = 0;
+    }
+
+    /// <summary>도움말 없는 메인 메뉴 버튼은 누른 순간에 눌린 그림과 효과음이 나고, 떼면 원래 그림으로 돌아온다.</summary>
+    /// <remarks>2027-01-02 DN 2.528에서 추가했다. 전에는 길게 누르기가 누름을 뗄 때까지 미뤄 눌린 그림이 보이지 않았다.</remarks>
+    [Fact]
+    public void RealPlainButtonPressesImmediately()
+    {
+        using var scene = new Scene();
+        var tree = scene.Menu.Tree;
+        ScreenPoint center = scene.Menu.ControlPoint("Help")!.Value;
+        uint token = tree.Events.Pick(center, 0);
+        var stone = Assert.IsType<StoneButtonGumpNode>(tree.Node(token));
+        Assert.Equal(0u, stone.AlternateTextPointer);
+        HostLongPressPump pump = RealPump(scene, out InputQueue queue);
+        // 큐에 쌓인 사건을 실제 공통 트리에 차례로 보낸다.
+        void Deliver()
+        {
+            // 누름과 뗌이 들어온 순서를 지킨다.
+            while (!queue.Empty) { InputEvent item = queue.Pop(false); tree.Input.Route(item.Code, unchecked((uint)item.X), unchecked((uint)item.Y)); }
+        }
+        pump.LeftDown(center.X, center.Y, 0, 100, queue);
+        Deliver();
+        Assert.NotEqual(0u, stone.Pressed);
+        Assert.NotEqual(0u, Assert.IsType<GumpBackgroundNode>(tree.Node(stone.Background)).BackgroundFlags & GumpBackgroundFlags.Pressed);
+        Assert.Equal(1, scene.ButtonSounds);
+        // 오래 눌러도 오른쪽 누름으로 바뀌지 않는다.
+        pump.Tick(103, queue);
+        Assert.True(queue.Empty);
+        // 메뉴 명령을 실행하지 않도록 버튼 밖에서 뗀다.
+        pump.LeftUp(0, 0, 0, queue);
+        Deliver();
+        Assert.Equal(0u, stone.Pressed);
+        Assert.Equal(0u, Assert.IsType<GumpBackgroundNode>(tree.Node(stone.Background)).BackgroundFlags & GumpBackgroundFlags.Pressed);
+        Assert.Equal(1, scene.ButtonSounds);
     }
 
     /// <summary>실제 캡처·조각 상태는 실제 트리 조회보다 먼저 제외한다.</summary>

@@ -77,11 +77,13 @@ public static class HostLongPressUiHit
         // 오른쪽 태그 조각 적중은 오른쪽 동작 대상이다.
         if (node is ScrollingTextGumpNode && hasRightTag?.Invoke(token, point) == true)
             return new LongPressUiHit(true, true, false, token, serial);
+        // 비활성 버튼은 도움말이 있어도 대상이 아니다. UI 위이므로 뒤의 월드도 보지 않는다.
+        if (node is ButtonGumpNode button && ButtonGump.IsDisabled(button)) return new LongPressUiHit(true, false, false, token, serial);
         // 도움말 문자열이 있으면 오른쪽 누름이 도움말 메뉴를 연다.
         if (node.AlternateTextPointer != 0) return new LongPressUiHit(true, true, false, token, serial);
-        // 도움말 없는 버튼은 오른쪽 누름이 오른쪽 사건을 통지한다. 비활성 버튼은 대상이 아니다.
-        if (node is ButtonGumpNode button)
-            return ButtonGump.IsDisabled(button) ? default : new LongPressUiHit(true, true, false, token, serial);
+        // 도움말 없는 버튼은 오른쪽 사건을 받는 쪽이 없으므로 보류하지 않고 바로 누른다. 보류하면 뗄 때 누름과 뗌이 한 프레임에 처리돼 눌린 그림이 보이지 않는다.
+        // 근거: cpppj RawButtonControls::LongPressAt. 2027-01-02 DN 2.528에서 사용자 제보로 고쳤다.
+        if (node is ButtonGumpNode) return new LongPressUiHit(true, false, false, token, serial);
         return default;
     }
 
