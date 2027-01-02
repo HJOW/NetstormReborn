@@ -591,7 +591,7 @@ Linux·Mac의 글꼴 대체는 [R10-07](#r10-detail), 물리 화면/문장 검�
 
 **2027-01-02 사용자 지시.** DLSS 4.5도 작업 범위에 넣는다. 2026-12-01의 "별도 착수 지시 대기"는 끝났다. 자료 조사와 라이선스 조건은 [DLSS 4.5 계획](docs/dotnet-dlss45-plan-20270102.md), 결과는 [2.527](docs/dotnet-dlss-2527-20270102.md)에 있다. 같은 날 사용자 결정으로 Linux의 DLSS는 미루고, NVIDIA 표기는 글자로만 하며, SDK와 DLL은 커밋하지 않는다. 새 PC에서 DLSS를 넣어 빌드하려면 [받는 방법](dotnetpj/third_party/nvidia-dlss/README.ko.md)대로 SDK를 둔다. 없으면 DLSS 없이 빌드된다. cpppj는 이번 지시의 대상이 아니다.
 
-<a id="dn-release-dlss"></a>**2027-01-03 사용자 지시(배포본).** dotnetpj 배포본에는 DLSS 라이브러리를 넣어야 하므로 이 PC(HJOW-Athlon)에서의 배포를 중단했다. SDK를 받아 둔 HJOW-X3D에서 `package-dotnetpj.ps1`로 만든다. 만들기 전에 DLSS 시험 6건이 건너뛰지 않고 통과하는지 본다. `dist`의 `netstorm-dotnetpj-2.529-*` 두 파일은 지시 전에 만든 것이라 배포하지 않는다([기록](docs/release-20270103.md)).
+<a id="dn-release-dlss"></a>**2027-01-03 사용자 지시(배포본).** dotnetpj 배포본에는 DLSS 라이브러리를 넣어야 하므로 이 PC(HJOW-Athlon)에서의 배포를 중단했다. SDK를 받아 둔 HJOW-X3D에서 `package-dotnetpj.ps1`로 만든다. 만들기 전에 DLSS 시험 6건이 건너뛰지 않고 통과하는지 본다. 지시 전에 만든 2.529 파일 두 개는 `dist`에서 지웠다([기록](docs/release-20270103.md)).
 
 **먼저 풀어야 했던 문제(2.490에서 해결).** FSR 1.0은 완성된 화면 한 장만 있으면 되지만 FSR 3.1의 업스케일링은 여러 프레임을 모으는 방식이라 화면 색 말고도 픽셀별 움직임(모션 벡터), 깊이, 프레임마다 조금씩 어긋나게 그린 화면(지터)이 필요하다. 이 게임은 8비트 2D 그림을 합성한 화면이라 이 자료가 없다. 카메라 이동과 유닛 이동에서 만들어 내는 방법을 먼저 정해야 하고, 그림이 번지거나 잔상이 남는지가 성패를 가른다.
 
