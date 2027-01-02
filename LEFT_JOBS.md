@@ -194,7 +194,7 @@
 | 13차 기타 언어 | 6개 언어 완료1362·1392~1394, 번역 교정1506~1508·1553~1554 | 사람 문장 교정·물리 입력 |
 | 14차 QuickJS·모딩 | v0.18.0 정적 탑재·자체 검사·ARM64 교차 빌드 완료. CP-MOD-1~5 완료1396~1429(단일 플레이 API·관리·LAN·배포), 제작 안내1431([0.10](#cpp-modding)), MOD 공개 SP 사본 정규화1462 | ARM64 실기, 실물 LAN·문장 검수는 [0.3](#user-checks) |
 | 15차 설정 초기화 | **1325 완료** | 없음. 집중6/6·실제GUI8경로, 초기화 후 정상 종료·최초 상태 재실행 및 맵/로그 보존 |
-| 16차 FSR 3.1 옵션 | **완료([1607](docs/cpp-fsr31-1607-20261231.md)).** 기본값은 [1608](docs/cpp-canon-1608-20270101.md)부터 FSR 3.1(쓸 수 없으면 FSR 1.0). 별도 그래픽 카드·실제 4K 화면은 사용자 확인. DLSS 4.5는 범위 밖 | [CP-FSR31-1~5](#cpp-stage-16-18-21) |
+| 16차 FSR 3.1 옵션 | **완료([1607](docs/cpp-fsr31-1607-20261231.md)).** 기본값은 [1608](docs/cpp-canon-1608-20270101.md)부터 FSR 3.1(쓸 수 없으면 FSR 1.0). 별도 그래픽 카드·실제 4K 화면은 사용자 확인. DLSS 4.5는 cpppj 범위 밖(dotnetpj만 작업 대상) | [CP-FSR31-1~5](#cpp-stage-16-18-21) |
 | 17차 업스케일링 도구 | dotnetpj 전용. 결과물만 쓴다 | 없음 |
 | 18차 향상된 에셋 | **1594 완료**([기록](docs/cpp-canon-1594-20261230.md)) | 물리 화면에서 보이는 느낌은 사용자 확인 |
 | 20차 개선 AI | 기존 전략 완료1571~1572·1577. **아주 쉬움 동맹 적용 CP-DIFF-6 완료1588**([0.24](#ai-improvement-stage20)) | 체감·구출 성공 장면은 [0.3](#user-checks-ai20), 방어·경제 제안은 CP-AIDEF-1 보류 |
@@ -529,7 +529,7 @@ LAN 전투에서 사제를 바치거나 풀어 줄 때 종료되거나 보상이
 | 18차 향상된 에셋 | [설계](docs/enhanced-assets-design-20261222.md)·[elecpj 표시](docs/elecpj-enhanced-assets-display-3015-20261225.md) | dotnetpj, elecpj |
 | 21차 "Twisted Tide" | [공통 계약](docs/keep-your-island-sacred-contract-20261229.md) | webpj, elecpj, dotnetpj |
 
-- **범위에 넣지 않은 것.** 16차의 DLSS 4.5는 지시에 없어 넣지 않는다(dotnetpj에서도 보류). 17차 업스케일링 도구는 dotnetpj의 것을 그대로 쓰므로 cpppj에 새로 만들지 않는다.
+- **범위에 넣지 않은 것.** 16차의 DLSS 4.5는 지시에 없어 넣지 않는다(dotnetpj는 2027-01-02 사용자 지시로 [작업 대상](LEFT_JOBS.dotnetpj.md#dotnet-dlss)). 17차 업스케일링 도구는 dotnetpj의 것을 그대로 쓰므로 cpppj에 새로 만들지 않는다.
 - **공유하는 것.** 옵션 키(`upscaler`, `enhancedAssets`), 향상된 에셋 묶음(`assets/enhanced/pack-2x`), 캠페인 자료(`assets/keep-your-island`), 완료 기록(`DoneKeepIsland1`~`6`)은 다른 판본과 같은 것을 쓴다. Windows에서는 `options.cfg`를 함께 쓰므로 한 판본에서 고른 값이 다른 판본에서도 이어져야 한다.
 - **순서.** **16차는 다른 작업들보다 나중에, 맨 마지막에 한다**(2026-12-30 사용자 지시). 여기에는 다른 판본에 남은 [메인 메뉴 추가 요구](#main-menu-additions)도 들어간다. 18차는 1594, 21차는 1595에서 끝냈다. [업그레이드 정책 변경](#keep-your-island-upgrade-2)은 1596에서, 16차는 1607에서 끝났다.
 - 세 작업은 보통 실행의 기존 동작을 바꾸지 않는다. 18차는 기본 꺼짐이고, 21차는 그 캠페인 밖의 규칙에 영향을 주지 않는다. 원본 비교용 상태 덤프와 8비트 논리 화면도 그대로 둔다.
