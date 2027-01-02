@@ -26,12 +26,12 @@ public sealed partial class ClientHostGame
             var pixels = new Color[width * height];
             Array.Fill(pixels, Color.Black);
             DrawLoadingBitmap(pixels, width, height);
-            DrawLoadingText(pixels, width, height);
+            int textLeft = DrawLoadingText(pixels, width, height);
             if (OperatingSystem.IsWindows() && DlssUpscaler.FilesInstalled)
             {
                 // NVIDIA 라이선스가 시작 화면과 크레딧의 표기를 요구한다. 왼쪽 아래에 작게 쓴다. 2027-01-02 DN-DLSS-3(2.527)
                 ProductPresentation.GraphicsNotice = DlssUpscaler.Notice;
-                DrawLoadingOutlineText(pixels, width, height, DlssUpscaler.Notice, "", false, LoadingTextHeight() / 2, left: true);
+                DrawLoadingOutlineText(pixels, width, height, DlssUpscaler.Notice, "", false, LoadingTextHeight() / 2, textLeft - 2 * LoadingMarginX, left: true);
             }
             using var texture = new Texture2D(GraphicsDevice, width, height);
             texture.SetData(pixels);
@@ -110,16 +110,18 @@ public sealed partial class ClientHostGame
     /// <param name="height">화면 높이다.</param>
     /// <remarks>한국어는 갈무리11, 일본어는 Noto Sans JP, 그 밖은 Arial이다. 글꼴 파일이 없으면 Arial 경로로 돌아간다.
     /// 근거: cpppj 1579의 PaintLoadingLogical. 2026-12-26 DN 2.475(DN-CP1579-1-01, DN-LANG-3-04)에서 언어별 글꼴을 나눴다.</remarks>
-    private void DrawLoadingText(Color[] pixels, int width, int height)
+    /// <returns>그린 글자의 왼쪽 위치다. 왼쪽 아래의 NVIDIA 표기가 여기까지 쓸 수 있다. 2027-01-03 DN-DPI-1(2.531)에서 추가했다.</returns>
+    private int DrawLoadingText(Color[] pixels, int width, int height)
     {
         string language = _startup?.Configuration.Configuration.Get("currentLanguage") ?? "english";
         byte[]? table = _startup?.Files.TryReadAllBytes("d/xlat." + language);
         XlatTable? translation = table is null ? null : XlatTable.FromFileBytes(table);
         string loading = translation?.Translate("Loading") ?? "Loading", wait = translation?.Translate("Please Wait") ?? "Please Wait";
-        if (language == RootLanguageNumbers.Names[RootLanguageNumbers.Korean] && DrawLoadingBitmapText(pixels, width, height, loading, wait)) return;
-        if (!OperatingSystem.IsWindows()) { DrawLoadingFreeType(pixels, width, height, loading, wait); return; }
+        if (language == RootLanguageNumbers.Names[RootLanguageNumbers.Korean] && DrawLoadingBitmapText(pixels, width, height, loading, wait) is { } bitmapLeft) return bitmapLeft;
+        if (!OperatingSystem.IsWindows()) { DrawLoadingFreeType(pixels, width, height, loading, wait); return width; } // NVIDIA 표기는 Windows에만 있다.
         string? japanese = language == RootLanguageNumbers.Names[RootLanguageNumbers.Japanese] ? JapaneseFontFamily.FindFile(AppContext.BaseDirectory) : null;
-        DrawLoadingOutlineText(pixels, width, height, loading, wait, japanese is not null && WindowsBitmapFont.RegisterPrivateFile(japanese), LoadingTextHeight());
+        return DrawLoadingOutlineText(pixels, width, height, loading, wait, japanese is not null && WindowsBitmapFont.RegisterPrivateFile(japanese), LoadingTextHeight(),
+            LoadingTextFit.TextLimit(width, LoadingMarginX));
     }
 
     /// <summary>GDI가 없는 운영체제에서 외부 Noto Sans JP로 두 줄을 그린다. 글꼴이 없으면 그리지 않는다.</summary>
@@ -150,7 +152,8 @@ public sealed partial class ClientHostGame
     }
 
     /// <summary>원본 20포인트의 현재 화면 픽셀 높이다. 화면 배율을 알 수 없는 운영체제에서는 96dpi로 본다.</summary>
-    /// <remarks>2026-12-26 DN 2.475에서 비트맵 글꼴과 GDI 글꼴이 함께 쓰도록 나눴다.</remarks>
+    /// <remarks>2026-12-26 DN 2.475에서 비트맵 글꼴과 GDI 글꼴이 함께 쓰도록 나눴다.
+    /// 화면 배율을 스스로 처리하므로 배율이 125%면 120을 읽어 글자도 그만큼 커진다(cpppj와 같다). 2027-01-03 DN-DPI-1(2.531)</remarks>
     private static int LoadingTextHeight()
     {
         int dpi = 96;
@@ -168,18 +171,25 @@ public sealed partial class ClientHostGame
     /// <param name="height">화면 높이다.</param>
     /// <param name="loading">첫 줄이다.</param>
     /// <param name="wait">둘째 줄이다.</param>
-    /// <returns>글꼴 파일이나 글자가 없어 그리지 못했으면 거짓이다.</returns>
+    /// <returns>그린 글자의 왼쪽 위치다. 글꼴 파일이나 글자가 없어 그리지 못했으면 null이다.</returns>
     /// <remarks>2026-12-26 DN 2.475(DN-CP1579-1-01)에서 추가했다.</remarks>
-    private static bool DrawLoadingBitmapText(Color[] pixels, int width, int height, string loading, string wait)
+    private static int? DrawLoadingBitmapText(Color[] pixels, int width, int height, string loading, string wait)
     {
         string file = Path.Combine(AppContext.BaseDirectory, KoreanFontFamily.RegularFile.Replace('/', Path.DirectorySeparatorChar));
-        if (!File.Exists(file) || EmbeddedBitmapFont.Load(file) is not { } font) return false;
+        if (!File.Exists(file) || EmbeddedBitmapFont.Load(file) is not { } font) return null;
         int textHeight = LoadingTextHeight();
-        if (LoadingBitmapLine.Create(font, loading, textHeight) is not { } first || LoadingBitmapLine.Create(font, wait, textHeight) is not { } second) return false;
+        if (LoadingBitmapLine.Create(font, loading, textHeight) is not { } first || LoadingBitmapLine.Create(font, wait, textHeight) is not { } second) return null;
+        int limit = LoadingTextFit.TextLimit(width, LoadingMarginX);
+        // 자리보다 넓으면 높이를 낮춰 다시 만든다. 획을 지키는 정수 배율이라 비율로 한 번에 맞출 수 없다. 2027-01-03 DN-DPI-1(2.531)
+        while (Math.Max(first.Width, second.Width) > limit && textHeight > 1)
+        {
+            textHeight--;
+            first = LoadingBitmapLine.Create(font, loading, textHeight)!; second = LoadingBitmapLine.Create(font, wait, textHeight)!;
+        }
         int x = Math.Min(width - first.Width, width - second.Width) - LoadingMarginX;
         FillLoadingLine(pixels, width, height, x, height - first.Height - second.Height - LoadingMarginY, first);
         FillLoadingLine(pixels, width, height, x, height - second.Height - LoadingMarginY, second);
-        return true;
+        return x;
     }
 
     /// <summary>한 줄의 글자 네모를 흰색으로 채운다. 화면 밖은 자른다.</summary>
@@ -209,9 +219,11 @@ public sealed partial class ClientHostGame
     /// <param name="wait">둘째 줄이다.</param>
     /// <param name="japanese">참이면 등록해 둔 Noto Sans JP, 거짓이면 Arial을 쓴다.</param>
     /// <param name="textHeight">글자의 픽셀 높이다.</param>
+    /// <param name="limit">글자가 쓸 수 있는 폭이다. 넘으면 글자를 줄인다. 2027-01-03 DN-DPI-1(2.531)에서 추가했다.</param>
     /// <param name="left">참이면 왼쪽 아래, 거짓이면 원본처럼 오른쪽 아래에 쓴다.</param>
+    /// <returns>그린 글자의 왼쪽 위치다.</returns>
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
-    private static void DrawLoadingOutlineText(Color[] pixels, int width, int height, string loading, string wait, bool japanese, int textHeight, bool left = false)
+    private static int DrawLoadingOutlineText(Color[] pixels, int width, int height, string loading, string wait, bool japanese, int textHeight, int limit, bool left = false)
     {
         nint screen = GetDC(0), dc = CreateCompatibleDC(screen);
         nint font = 0, bitmap = 0, previousBitmap = 0, previousFont = 0;
@@ -220,9 +232,11 @@ public sealed partial class ClientHostGame
             var info = new BitmapInfoHeader { Size = 40, Width = width, Height = -height, Planes = 1, BitCount = 32 };
             bitmap = CreateDIBSection(dc, ref info, 0, out nint data, 0, 0);
             // 일본어의 7과 0x20은 OUT_TT_ONLY_PRECIS와 FF_SWISS다.
-            font = japanese
-                ? CreateFontW(-textHeight, 0, 0, 0, FontStore.RegularWeight, 0, 0, 0, 1, 7, 0, 0, 0x20, JapaneseFontFamily.Name)
-                : CreateFontW(-textHeight, 0, 0, 0, FontStore.RegularWeight, 0, 0, 0, 1, 0, 0, 0, 0, "Arial");
+            // 정한 높이의 글꼴을 만든다. 글자가 넓어 줄일 때 한 번 더 부른다.
+            nint Font(int size) => japanese
+                ? CreateFontW(-size, 0, 0, 0, FontStore.RegularWeight, 0, 0, 0, 1, 7, 0, 0, 0x20, JapaneseFontFamily.Name)
+                : CreateFontW(-size, 0, 0, 0, FontStore.RegularWeight, 0, 0, 0, 1, 0, 0, 0, 0, "Arial");
+            font = Font(textHeight);
             if (dc == 0 || bitmap == 0 || font == 0) throw new InvalidOperationException("로딩 글자 장치를 만들 수 없습니다");
             previousBitmap = SelectObject(dc, bitmap);
             previousFont = SelectObject(dc, font);
@@ -230,6 +244,15 @@ public sealed partial class ClientHostGame
             _ = SetTextColor(dc, 0x00ffffff);
             _ = GetTextExtentPoint32W(dc, loading, loading.Length, out Size first);
             _ = GetTextExtentPoint32W(dc, wait, wait.Length, out Size second);
+            int fitted = LoadingTextFit.Height(textHeight, Math.Max(first.Width, second.Width), limit);
+            if (fitted != textHeight)
+            {
+                // 자리보다 넓으면 들어가는 높이의 글꼴로 바꿔 다시 잰다.
+                _ = SelectObject(dc, previousFont); _ = DeleteObject(font);
+                font = Font(fitted); _ = SelectObject(dc, font);
+                _ = GetTextExtentPoint32W(dc, loading, loading.Length, out first);
+                _ = GetTextExtentPoint32W(dc, wait, wait.Length, out second);
+            }
             int x = left ? LoadingMarginX : Math.Min(width - first.Width, width - second.Width) - LoadingMarginX;
             _ = TextOutW(dc, x, height - first.Height - second.Height - LoadingMarginY, loading, loading.Length);
             _ = TextOutW(dc, x, height - second.Height - LoadingMarginY, wait, wait.Length);
@@ -245,6 +268,7 @@ public sealed partial class ClientHostGame
                 Color under = pixels[index];
                 pixels[index] = new Color(under.R + (255 - under.R) * red / 255, under.G + (255 - under.G) * green / 255, under.B + (255 - under.B) * blue / 255);
             }
+            return x;
         }
         finally
         {

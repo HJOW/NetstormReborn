@@ -34,6 +34,8 @@ internal static class Program
         HostErrorLog.Setup();
         // 7차: 처리기를 거치지 못한 이전 종료의 기록을 로그로 옮기고 이번 실행의 임시 기록을 연다. 2026-12-25 DN 2.463
         HostErrorLog.StartJournal();
+        // 창과 그래픽 장치를 만들기 전에 화면 배율 처리 방식을 알린다. 늦으면 Windows가 줄인 좌표로 창이 만들어진다. 2027-01-03 DN-DPI-1(2.531)
+        if (WindowsDisplayScaling.Declare() is { } scaling) ErrorLog.Note(scaling);
         // 7차 검사용: 지정한 방식으로 의도적으로 비정상 종료해 로그 파일을 확인한다.
         if (args.Length == 2 && args[0] == "--log-crash-test")
         {
