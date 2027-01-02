@@ -205,21 +205,39 @@ function Read-ZipPathFromUser {
     return (Read-Host '저장 위치')
 }
 
-# 설치된 Visual Studio 2026(18.0) 이상의 설치 폴더 목록을 최신순으로 돌려준다. vswhere 가 없으면 빈 목록이다.
-# cmake 와 런타임 DLL 을 VS 설치 안에서 찾는 데 쓴다. (2026-10-23 신규, 2027-01-02 2026 이상으로 제한: 실행 파일보다 오래된 런타임을 넣지 않기 위해)
+# 설치된 Visual Studio 2026(18.0) 이상의 설치 폴더 목록을 최신순으로 돌려준다. Insiders 도 들어간다. vswhere 가 없으면 빈 목록이다.
+# cmake 와 런타임 DLL 을 VS 설치 안에서 찾는 데 쓴다. (2026-10-23 신규, 2027-01-02 2026 이상으로 제한: 실행 파일보다 오래된 런타임을 넣지 않기 위해, 같은 날 Insiders 추가)
 function Get-VisualStudioRoots {
     $roots = New-Object System.Collections.Generic.List[string]
     $programFilesX86 = ${env:ProgramFiles(x86)}
     if ($programFilesX86) {
         $vswhere = Join-Path $programFilesX86 'Microsoft Visual Studio\Installer\vswhere.exe'
         if (Test-Path -LiteralPath $vswhere) {
-            # vswhere 는 줄마다 설치 폴더 하나를 출력한다. -sort 로 최신 버전이 먼저 온다.
-            foreach ($line in (& $vswhere -products * -version '[18.0,' -sort -property installationPath)) {
+            # vswhere 는 줄마다 설치 폴더 하나를 출력한다. -sort 로 최신 버전이 먼저 오고, -prerelease 가 있어야 Insiders 채널도 나온다.
+            foreach ($line in (& $vswhere -products * -prerelease -version '[18.0,' -sort -property installationPath)) {
                 if ($line) { $roots.Add([string]$line) }
             }
         }
     }
     return $roots.ToArray()
+}
+
+# 실행 파일을 빌드한 Visual Studio 의 설치 폴더를 돌려준다. 실행 파일 위쪽 폴더의 CMakeCache.txt 에서 읽으며, 알 수 없으면 $null 이다.
+# 정식판과 Insiders 가 함께 있을 때 실행 파일과 같은 쪽의 런타임 DLL 을 고르는 데 쓴다. (2027-01-02 신규)
+function Get-BuildInstanceRoot {
+    param([string] $ExeFile) # 배포할 실행 파일의 경로다.
+    $folder = Split-Path -Parent ([System.IO.Path]::GetFullPath($ExeFile))
+    # 실행 파일은 보통 빌드 폴더의 bin\Release 에 있으므로 위로 올라가며 캐시를 찾는다.
+    while ($folder) {
+        $cache = Join-Path $folder 'CMakeCache.txt'
+        if (Test-Path -LiteralPath $cache -PathType Leaf) {
+            $entry = Select-String -LiteralPath $cache -Pattern '^CMAKE_GENERATOR_INSTANCE:[^=]+=([^,]+)' | Select-Object -First 1
+            if ($entry) { return $entry.Matches[0].Groups[1].Value.Replace('/', '\') }
+            return $null
+        }
+        $folder = Split-Path -Parent $folder
+    }
+    return $null
 }
 
 # cmake 실행 파일 경로를 찾는다. 빌드 폴더를 구성한 cmake(CMakeCache.txt 의 CMAKE_COMMAND)를 가장 먼저 쓰고,
@@ -334,8 +352,12 @@ function Get-RuntimeDllPlan {
             }
         }
     }
+    # 실행 파일을 빌드한 Visual Studio 를 맨 앞에 두고 나머지는 최신순으로 둔다. 목록에 없는 이전 판은 쓰지 않는다.
+    $installed = @(Get-VisualStudioRoots)
+    $builtWith = Get-BuildInstanceRoot $ExeFile
+    $roots = @($installed | Where-Object { $_ -eq $builtWith }) + @($installed | Where-Object { $_ -ne $builtWith })
     # 설치된 Visual Studio 마다 가장 높은 버전의 재배포 CRT 폴더를 후보에 넣는다.
-    foreach ($root in @(Get-VisualStudioRoots)) {
+    foreach ($root in $roots) {
         $redistRoot = Join-Path $root 'VC\Redist\MSVC'
         if (-not (Test-Path -LiteralPath $redistRoot)) { continue }
         # 버전 이름(14.51.36231 등)인 폴더만 골라 높은 버전부터 본다. v145 같은 이름은 제외한다.

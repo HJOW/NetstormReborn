@@ -13,6 +13,7 @@ file dotnetpj/Directory.Build.props
 file dotnetpj/Directory.Packages.props
 file dotnetpj/global.json
 file dotnetpj/build-smacker.ps1
+file dotnetpj/find-cmake.ps1
 file dotnetpj/build-script.ps1
 file dotnetpj/build-native.sh
 dir dotnetpj/native

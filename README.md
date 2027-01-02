@@ -142,7 +142,7 @@ bash ./PREPARE.sh --check-only
 
 # C++ 복원판 빌드와 실행 (cpppj, 주력)
 
-Windows 10/11, CMake 4.2 이상, Visual Studio 2026 또는 Build Tools 2026의 C++ 도구가 필요합니다. Win32 API를 직접 사용하는 Windows 전용 빌드입니다. 프로젝트 루트에서 실행합니다.
+Windows 10/11, CMake 4.2 이상, Visual Studio 2026(Insiders 포함) 또는 Build Tools 2026의 C++ 도구가 필요합니다. Win32 API를 직접 사용하는 Windows 전용 빌드입니다. 프로젝트 루트에서 실행합니다.
 
 다음 스크립트를 실행하면 **게임 / 통합 테스트 / 전체** 선택 메뉴가 나옵니다. 빈 입력은 취소합니다.
 
@@ -205,7 +205,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File cpppj\package-cpppj.ps1 D:\d
 
 아래 명령은 프로젝트 루트(`NetstormReborn`)에서 실행합니다. 게임 본체는 C# / MonoGame DesktopGL(창·입력·소리)이고 화면 출력은 Vulkan(기본) 또는 DirectX 12이며, 대상 프레임워크는 `net10.0`입니다. 실행 프로젝트는 `Netstorm.Game`(출력 `Netstorm.exe`)이며 현재는 메뉴·캠페인·튜토리얼·스커미시·Edit까지 플레이할 수 있고, 알려진 결함과 남은 일은 위 진행상황을 참고합니다.
 
-Windows 빌드에는 .NET 10 SDK와 함께 CMake 4.2 이상, Visual Studio 2026 또는 Build Tools 2026의 C++ 도구가 필요합니다. Smacker 영상 디코더는 기존 상류 C 소스에서 별도 `NetstormSmacker.dll`로 자동 빌드하며, 게시 출력에는 대응 소스·LGPL 라이선스도 포함합니다. 게임 실행 사용자에게 CMake/컴파일러는 필요하지 않습니다. 수동 디코더 빌드와 검증 범위는 [DN 1.247 기록](docs/dotnet-canon-1247-20261129.md)을 참고합니다.
+Windows 빌드에는 .NET 10 SDK와 함께 CMake 4.2 이상, Visual Studio 2026(Insiders 포함) 또는 Build Tools 2026의 C++ 도구가 필요합니다. CMake가 PATH에 없으면 Visual Studio에 든 것을 씁니다. Smacker 영상 디코더는 기존 상류 C 소스에서 별도 `NetstormSmacker.dll`로 자동 빌드하며, 게시 출력에는 대응 소스·LGPL 라이선스도 포함합니다. 게임 실행 사용자에게 CMake/컴파일러는 필요하지 않습니다. 수동 디코더 빌드와 검증 범위는 [DN 1.247 기록](docs/dotnet-canon-1247-20261129.md)을 참고합니다.
 
 영어·독일어 인트로도 빌드/게시/ZIP에 포함합니다. `englishintro2x.smk`·`germanintro2x.smk`는 기본적으로 저장소의 `cpppj/assets/MOVIE`에서 읽습니다(`assets/game-data/MOVIE`에 두 파일을 두면 그쪽을 먼저 씁니다). 다른 원천은 `dotnet build ... -p:MovieSourceDirectory="D:\NetstormMedia"` 또는 배포 스크립트의 `-MovieSourceDirectory "D:\NetstormMedia"`로 지정합니다. 완성된 `-PublishDir`에는 두 영상과 디코더의 대응 소스·라이선스가 있어야 합니다.
 

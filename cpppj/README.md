@@ -407,7 +407,7 @@ C# + MonoGame 빌드(`../dotnetpj/`)는 cpppj 완성 후 이를 분석하여 개
 
 AI가 게임 또는 클론/도구의 별도 창을 실행할 때는 [실행 전 사용자 확인 조건](../docs/execution-confirmation.md)을 따른다(2026-10-12). 지정된 세 시스템에서는 **기존 게임 실행과 별도 창 작업 모두 확인 없이 가능**하다. 게임/창 없는 빌드·정적 분석·단위 테스트는 확인 대상이 아니다.
 
-Windows 10/11, CMake 4.2 이상, Visual Studio 2026 또는 Build Tools 2026의 C++ 도구가 필요하다. 다른 OS에서는 구성 단계에서 멈춘다. 저장소 루트에서 실행한다.
+Windows 10/11, CMake 4.2 이상, Visual Studio 2026(Insiders 포함) 또는 Build Tools 2026의 C++ 도구가 필요하다. 다른 OS에서는 구성 단계에서 멈춘다. 저장소 루트에서 실행한다.
 
 ```powershell
 # 모드 생략: 게임/통합 테스트/전체 선택 메뉴

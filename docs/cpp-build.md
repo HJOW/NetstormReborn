@@ -92,7 +92,7 @@
 |---|---|---|
 | 폴더 | [`dotnetpj/`](../dotnetpj/) | [`cpppj/`](../cpppj/) |
 | 만드는 방법 | 원본을 분석해 만든 기존 클론(동결)을 cpppj 구조를 직역한 새 `Netstorm.Client` 경로로 교체하는 중이다(2026-10-28 계획) | **기존 게임을 디컴파일한 소스를 토대로 C++ 소스를 다시 만든다** |
-| 빌드 도구 | .NET 10 SDK (`dotnetpj/Netstorm.sln`) | CMake 4.2 이상 + Visual Studio 2026 또는 Build Tools 2026의 C++ 도구, **Windows 전용** |
+| 빌드 도구 | .NET 10 SDK (`dotnetpj/Netstorm.sln`) | CMake 4.2 이상 + Visual Studio 2026(Insiders 포함) 또는 Build Tools 2026의 C++ 도구, **Windows 전용** |
 | 플랫폼 | MonoGame (Windows·Linux) | **Win32 API 를 원본처럼 직접 호출**. Windows 구성요소 밖의 외부 라이브러리는 없으며, FSR 1.0 헤더와 SMK 디코더 소스, 14차 QuickJS-ng 엔진 소스는 `cpppj/third_party/`에 동봉한다 |
 | 실행 파일 | `Netstorm.exe`(Windows)·`Netstorm`(Linux) | `Netstorm.exe` (CMake 대상 `NetstormCpp`) |
 | 상태(2026-11-06) | 기존 경로에서 캠페인 1-1·1-2 근사 플레이. 새 경로는 메뉴 일부와 Fort 적재 부품까지 | 34경로(Early 6·Training 9·캠페인 16·데모 3) 플레이 가능. 4·5·7차 구현, 6차 1차 구현, 3차 LAN 사전 구현 중 |
@@ -167,7 +167,7 @@ AI가 게임 또는 클론/도구의 별도 창을 실행할 때는 [실행 전 
 
 **2026-10 당시 기록:** 후속 [기본 생성/Take·가상 초기화](exe/cpp-creation-reconstruction.md)는 SID raw 풀과 타입 표에 연결했다. 자산 파생 생성자는 후속 연결했으며 form/process·실제 월드 연결은 남았다. 생성자 표 359행은 964회 새 기계어 호출과 별도로 센다. [자산 파생 생성자 후속](exe/cpp-derived-reconstruction.md)에서 153개 생성자·179개 타입 연결을 추가했다(6,028회). 이어 [raw 일반 공간 해제·non-void Take·firstPop 플래그](exe/cpp-unpop-reconstruction.md)를 표시 비활성 경로에서 연결했다(3,618회, vtable 메타데이터 151행 별도). 섬·다리·건물 부착/파생 효과·표시 활성·실제 Pop/삭제·월드 연결은 남았다. raw +8 word는 섬 번호로 정정했다.
 
-저장소 루트에서 실행한다. Windows 10/11, CMake 4.2 이상, Visual Studio 2026 또는 Build Tools 2026의 C++ 도구가 필요하다. 이전 판의 컴파일러는 구성 단계에서 거절한다(2027-01-02). 외부 라이브러리가 없어 인터넷 연결이 필요 없다.
+저장소 루트에서 실행한다. Windows 10/11, CMake 4.2 이상, Visual Studio 2026(Insiders 포함) 또는 Build Tools 2026의 C++ 도구가 필요하다. 이전 판의 컴파일러는 구성 단계에서 거절한다(2027-01-02). 외부 라이브러리가 없어 인터넷 연결이 필요 없다.
 
 ```powershell
 # 생략하면 게임/통합 테스트/전체 선택 메뉴, 빈 입력은 취소
@@ -184,7 +184,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\cpppj\build-cpppj.ps1 -Mod
 
 스크립트는 기본 Release/병렬4이며 `-Configuration`, `-Jobs`, `-BuildDirectory`, `-Generator`, `-CMakePath`를 지원한다. 상대 빌드 경로는 저장소 루트 기준이다. `-DryRun`은 명령만 표시하고, `-ConfigureOnly`는 구성까지만 한다. Windows PowerShell5.1과 PowerShell7에서 쓸 수 있다.
 
-* Windows 에서는 CMake 가 설치된 Visual Studio 를 찾아 쓴다(개발자 명령 프롬프트가 아니어도 된다). 실행 파일은 `cpppj/build/bin/Release/Netstorm.exe` 에 생긴다.
+* Windows 에서는 CMake 가 설치된 Visual Studio 를 찾아 쓴다(개발자 명령 프롬프트가 아니어도 된다). 정식판과 Insiders가 함께 있으면 CMake가 그중 하나를 고른다. 직접 정하려면 새 빌드 폴더를 처음 구성할 때 `cmake`에 `-DCMAKE_GENERATOR_INSTANCE="<설치 폴더>"`를 준다. 실행 파일은 `cpppj/build/bin/Release/Netstorm.exe` 에 생긴다.
 * **Windows 가 아니면 구성 단계에서 멈춘다**(`cpppj builds on Windows only`). 2026-10-05 이전에는 공용 코드를 Linux 에서도 컴파일해 보았지만, 클라이언트 코드가 Win32 를 직접 부르게 되면서 그만두었다.
 * `vs2026`/`ninja` 프리셋은 테스트 ON을 명시해 전체 빌드/CTest 동작을 유지한다. `cpppj/`에서 `cmake --preset vs2026`, `cmake --build --preset vs2026`, 필요하면 `ctest --preset vs2026`를 차례로 실행한다.
 * 필요한 도구는 `PREPARE.ps1` 의 "VS Build Tools 2026 (C++)"와 "CMake" 항목으로 설치한다.

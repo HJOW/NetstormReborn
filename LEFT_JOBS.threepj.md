@@ -4,7 +4,7 @@
 
 - 계획과 판단 근거: [threepj/docs/plan-20270102.md](threepj/docs/plan-20270102.md)
 - 실행과 조작: [threepj/README.md](threepj/README.md)
-- 빌드 도구: Visual Studio 2026 또는 Build Tools 2026의 C++ 도구, CMake 4.2 이상(2027-01-02에 2022에서 올림, [CM-VS-1](LEFT_JOBS.md#cm-vs-1)). TP-5의 배포 스크립트도 이 기준으로 만든다.
+- 빌드 도구: Visual Studio 2026(Insiders 포함) 또는 Build Tools 2026의 C++ 도구, CMake 4.2 이상(PATH에 없으면 Visual Studio에 든 것, 2027-01-02에 2022에서 올림, [CM-VS-1](LEFT_JOBS.md#cm-vs-1)). TP-5의 배포 스크립트도 이 기준으로 만든다.
 - 작업 PC: HJOW-Athlon(AMD 내장 그래픽). NVIDIA GPU가 없어 DLSS는 시험할 수 없다.
 
 ## 확인한 것과 하지 않은 것

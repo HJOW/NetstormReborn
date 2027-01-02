@@ -68,7 +68,7 @@ try {
     foreach ($path in @(
         'AGENTS.md', 'README.md', 'PREPARE.ps1', 'PREPARE.sh',
         'cpppj/CMakeLists.txt', 'cpppj/build-cpppj.ps1', 'cpppj/src/app/Loading-147.bmp',
-        'dotnetpj/Netstorm.sln', 'dotnetpj/build-smacker.ps1', 'analyzeManager/AnalyzeManager.csproj',
+        'dotnetpj/Netstorm.sln', 'dotnetpj/build-smacker.ps1', 'dotnetpj/find-cmake.ps1', 'analyzeManager/AnalyzeManager.csproj',
         'webpj/package.json', 'webpj/package-lock.json', 'elecpj/package.json', 'elecpj/package-lock.json',
         'assets/Netstorm.ico', 'assets/game-data/netstorm.tarc', 'assets/game-data/d/_shapes.shp',
         'assets/keep-your-island/stages.json', 'assets/keep-your-island/endless.json', 'assets/keep-your-island/english/KeepIsland.english',

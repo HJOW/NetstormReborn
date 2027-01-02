@@ -13,10 +13,10 @@ if(NOT WIN32)
     message(FATAL_ERROR "cpppj builds on Windows only")
 endif()
 
-# Visual Studio 2026 또는 Build Tools 2026의 MSVC(v145, _MSC_VER 1950)부터 받는다.
+# Visual Studio 2026(Insiders 포함) 또는 Build Tools 2026의 MSVC(v145, _MSC_VER 1950)부터 받는다.
 # 이전 도구로 만든 배포본이 섞이지 않게 구성 단계에서 멈춘다 (2027-01-02, 2022에서 올림)
 if(MSVC AND MSVC_VERSION LESS 1950)
-    message(FATAL_ERROR "cpppj needs the C++ tools of Visual Studio 2026 or Build Tools 2026 (found MSVC_VERSION ${MSVC_VERSION}). Use a new build folder if this one was configured with an older version.")
+    message(FATAL_ERROR "cpppj needs the C++ tools of Visual Studio 2026 (Insiders included) or Build Tools 2026 (found MSVC_VERSION ${MSVC_VERSION}). Use a new build folder if this one was configured with an older version.")
 endif()
 
 # C++ 표준: C++20 (MSVC 2026)

@@ -78,7 +78,7 @@ $RequiredEntries = @(
     'package-source.bat', 'tools/package-source.ps1', 'docs/source-distribution.md',
     'cpppj/CMakeLists.txt', 'cpppj/build-cpppj.ps1', 'cpppj/src/app/Loading-147.bmp',
     'cpppj/assets/MOVIE/englishintro2x.smk', 'cpppj/assets/MOVIE/germanintro2x.smk',
-    'dotnetpj/Netstorm.sln', 'dotnetpj/build-smacker.ps1', 'analyzeManager/AnalyzeManager.csproj',
+    'dotnetpj/Netstorm.sln', 'dotnetpj/build-smacker.ps1', 'dotnetpj/find-cmake.ps1', 'analyzeManager/AnalyzeManager.csproj',
     'webpj/package.json', 'webpj/package-lock.json', 'elecpj/package.json', 'elecpj/package-lock.json',
     'assets/Netstorm.ico', 'assets/game-data/netstorm.tarc', 'assets/keep-your-island/stages.json', 'assets/keep-your-island/endless.json', 'assets/keep-your-island/english/KeepIsland.english',
     'assets/game-data/d/_shapes.shp', 'assets/game-data/d/GIFCLOUD.COL',

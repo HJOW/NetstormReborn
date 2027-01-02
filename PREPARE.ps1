@@ -141,10 +141,21 @@ function Get-DotnetSdk([int]$Major) {
     return $found
 }
 
-# MSVC 빌드 도구가 포함된 Visual Studio 2026 설치 경로를 찾는다 (Community 등 모든 에디션과 Build Tools)
-function Get-VcToolsInstance {
+# Visual Studio 2026 설치 경로 하나를 찾는다 (Community 등 모든 에디션과 Build Tools). 없으면 $null 이다.
+# RequiredComponent 를 주면 그 구성 요소가 든 설치만 본다. 정식판을 먼저 찾고, 없을 때만 Insiders 를 쓴다.
+# vswhere 는 -prerelease 가 없으면 Insiders 채널을 건너뛴다 (2027-01-02 Insiders 추가)
+function Find-VsInstance([string]$RequiredComponent) {
     if (-not (Test-Path $VsWhere)) { return $null }
-    return (& $VsWhere -products * -version $VsVersionRange -requires $VcToolsComponent -property installationPath | Select-Object -First 1)
+    $query = @('-products', '*', '-version', $VsVersionRange, '-property', 'installationPath')
+    if ($RequiredComponent) { $query += @('-requires', $RequiredComponent) }
+    $path = & $VsWhere @query | Select-Object -First 1
+    if (-not $path) { $path = & $VsWhere @query -prerelease | Select-Object -First 1 }
+    return $path
+}
+
+# MSVC 빌드 도구가 포함된 Visual Studio 2026 설치 경로를 찾는다 (Insiders 포함)
+function Get-VcToolsInstance {
+    return (Find-VsInstance $VcToolsComponent)
 }
 
 # ToolsDir 에서 Ghidra 설치 폴더를 찾는다
@@ -309,16 +320,13 @@ $Items = @(
     }
     [pscustomobject]@{
         Name = 'VS Build Tools 2026 (C++)'; Group = '권장'; Default = $false
-        Description = 'MSVC 컴파일러, Windows SDK (cpppj·dotnetpj·threepj 빌드용, VS 2026 도 가능)'
+        Description = 'MSVC 컴파일러, Windows SDK (cpppj·dotnetpj·threepj 빌드용, VS 2026 과 Insiders 도 가능)'
         Check   = { $path = Get-VcToolsInstance; if ($path) { $path } }
         Install = {
             $workload = '--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended'
-            $existing = $null
-            if (Test-Path $VsWhere) {
-                $existing = & $VsWhere -products * -version $VsVersionRange -property installationPath | Select-Object -First 1
-            }
+            $existing = Find-VsInstance
             if ($existing) {
-                # 이미 VS 2026 이 있으면 C++ 워크로드만 추가 (winget 은 '이미 설치됨'으로 건너뛰기 때문)
+                # 이미 VS 2026 (Insiders 포함) 이 있으면 C++ 워크로드만 추가 (winget 은 '이미 설치됨'으로 건너뛰기 때문)
                 $setup = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\setup.exe'
                 Start-Process $setup -ArgumentList "modify --installPath `"$existing`" $workload --passive --norestart" -Wait
             }

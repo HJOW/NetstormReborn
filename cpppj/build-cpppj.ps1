@@ -74,6 +74,7 @@ function Get-CachedValue([string]$Name) {
 
 # 기존 캐시, PATH, Visual Studio 번들 순으로 CMake를 찾는다. 명시 경로가 최우선이다.
 # 번들은 2026 이상의 것만 본다. 이전 판에 든 CMake는 2026 생성기를 모른다 (2027-01-02).
+# -prerelease는 Insiders 채널의 설치도 후보에 넣는다 (2027-01-02).
 function Find-CMakeTool {
     if ($CMakePath) { return (Get-Command $CMakePath -CommandType Application -ErrorAction Stop).Source }
     $recorded = Get-CachedValue 'CMAKE_COMMAND'
@@ -82,7 +83,7 @@ function Find-CMakeTool {
     if ($command) { return $command.Source }
     $locator = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
     if (Test-Path -LiteralPath $locator -PathType Leaf) {
-        $roots = & $locator -all -products '*' -version '[18.0,' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+        $roots = & $locator -all -prerelease -products '*' -version '[18.0,' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
         # 설치된 C++ 도구의 번들 CMake 중 첫 실행 파일을 사용한다.
         foreach ($root in $roots) {
             $candidate = Join-Path $root 'Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe'
