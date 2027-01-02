@@ -64,7 +64,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File dotnetpj\package-dotnetpj.ps
 
 ## 배포본
 
-배포할 것은 **2.530**이다. 2.529와 항목 이름이 같고, 게임 DLL과 README·빌드 정보만 다르다.
+이 문서의 배포본은 [2.531](dotnet-dpi-2531-20270103.md)로 대체됐다. 2.530을 기준으로 적는다. 2.529와 항목 이름이 같고, 게임 DLL과 README·빌드 정보만 다르다.
 
 | `dist/`의 파일 | 크기 | 항목 | 커밋 | SHA-256 |
 | --- | ---: | ---: | --- | --- |
@@ -91,7 +91,7 @@ ZIP을 임시 폴더에 풀어 HJOW-X3D(3840×2160 화면, Windows 배율 125%)�
 - 인자 없이 켜서 창 닫기로 끝내는 것도 정상이다.
 - 사용자 저장 폴더의 파일 538개는 그대로다.
 
-**찾은 결함([DN-DPI-1](../LEFT_JOBS.dotnetpj.md#dn-dpi-1), 다음 작업으로 등록).** Windows 배율이 100%가 아니면 게임이 실제 화소보다 작은 크기로 그리고 Windows가 나머지를 늘린다. 배율 125%의 4K 전체 화면은 3072×1728까지만 그려진다. 1920×1080 창도 화면에서는 2400×1350으로 늘어난다.
+**찾은 결함([DN-DPI-1](../LEFT_JOBS.dotnetpj.md#dn-dpi-1), [2.531](dotnet-dpi-2531-20270103.md)에서 고침).** Windows 배율이 100%가 아니면 게임이 실제 화소보다 작은 크기로 그리고 Windows가 나머지를 늘린다. 배율 125%의 4K 전체 화면은 3072×1728까지만 그려진다. 1920×1080 창도 화면에서는 2400×1350으로 늘어난다.
 
 - 원인: `Netstorm.Game.csproj`의 `ApplicationHighDpiMode`는 WinForms 전용 속성이라 이 프로젝트에서 효과가 없고, 실행 파일에 DPI 선언이 없다. cpppj는 `ClientMain.cpp`에서 직접 선언한다.
 - 근거: 이 실행에만 `__COMPAT_LAYER=HIGHDPIAWARE`를 주면 두 그래픽 모드 모두 DLSS가 3840×2160으로 출력하고 나머지도 정상이었다.
