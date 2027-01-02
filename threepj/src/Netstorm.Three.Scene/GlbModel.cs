@@ -97,14 +97,15 @@ public sealed class GlbModel
     }
 
     /// <summary>
-    /// 지정한 시각의 자세로 모든 정점을 옮긴다. 동작은 끝나면 처음부터 되풀이한다.
+    /// 지정한 시각의 자세로 모든 정점을 옮긴다.
     /// MonoGame 3.8.6.1의 Vulkan 백엔드에서 SkinnedEffect가 기본값으로도 실패해 CPU에서 계산한다(2027-01-02).
     /// </summary>
     /// <param name="seconds">동작을 시작한 뒤 흐른 시간이다.</param>
     /// <param name="output">결과를 받을 배열이다. 길이는 정점 수와 같아야 한다.</param>
-    public void Pose(float seconds, MeshVertex[] output)
+    /// <param name="loop">참이면 처음부터 되풀이하고, 거짓이면 마지막 자세에서 멈춘다.</param>
+    public void Pose(float seconds, MeshVertex[] output, bool loop = true)
     {
-        float place = Duration > 0 ? seconds % Duration / Duration * _frames.Length : 0;
+        float place = Duration <= 0 ? 0 : loop ? seconds % Duration / Duration * _frames.Length : MathF.Min(seconds / Duration * _frames.Length, _frames.Length - 1);
         int frame = (int)place % _frames.Length;
         Matrix4x4[] before = _frames[frame], after = _frames[(frame + 1) % _frames.Length];
         // 이웃한 두 장 사이를 시간 비율로 잇는다

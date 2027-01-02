@@ -6,7 +6,7 @@ namespace Netstorm.Three.Game;
 
 /// <summary>
 /// 실행 옵션이다. 평소에는 비워 두고, 화면 확인 때만 쓴다.
-/// --data 폴더 / --size 1280x720 / --view x,z,높이,방향(도),각도(도) / --select 타입 / --walk x,z / --frames 수 / --screenshot 파일.png
+/// --data 폴더 / --size 1280x720 / --view x,z,높이,방향(도),각도(도) / --select 타입 / --walk x,z / --action pray|dead / --frames 수 / --screenshot 파일.png
 /// </summary>
 public sealed class SampleOptions
 {
@@ -20,8 +20,10 @@ public sealed class SampleOptions
     public float[] View { get; private set; } = [];
     /// <summary>시작할 때 골라 둘 타입 이름이다.</summary>
     public string? Select { get; private set; }
-    /// <summary>시작할 때 사제를 보낼 (가로, 세로) 칸이다. 비어 있으면 가만히 있는다.</summary>
+    /// <summary>시작할 때 사제나 --select로 고른 골렘을 보낼 (가로, 세로) 칸이다. 비어 있으면 가만히 있는다.</summary>
     public float[] Walk { get; private set; } = [];
+    /// <summary>시작할 때 사제가 할 동작이다. pray(기도) 또는 dead(쓰러짐)이며 비어 있으면 대기다.</summary>
+    public string? Action { get; private set; }
     /// <summary>화면을 저장하고 끝낼 프레임 번호다.</summary>
     public int Frames { get; private set; } = 60;
     /// <summary>화면을 저장할 PNG 경로다. 비어 있으면 계속 실행한다.</summary>
@@ -43,6 +45,7 @@ public sealed class SampleOptions
                 case "--view": options.View = Numbers(value); break;
                 case "--select": options.Select = value; break;
                 case "--walk": options.Walk = Numbers(value); break;
+                case "--action": options.Action = value; break;
                 case "--frames": options.Frames = int.Parse(value); break;
                 case "--screenshot": options.Screenshot = value; break;
                 default: throw new ArgumentException($"알 수 없는 옵션: {args[i]}");

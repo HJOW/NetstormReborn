@@ -2,8 +2,8 @@
   "generatedAt": "2027-01-02",
   "service": "Meshy (Premium)",
   "originalImagesUploaded": false,
-  "creditsUsed": 689,
-  "creditNote": "참고 그림 9장 81, 모델 8개 155, 뼈대 확인 1, 뼈대 5, 대기 동작 3. 레인 워크샾의 첫 참고 그림(01a2d296-8450-74d9-bdd2-13fe242ca6e5)은 쓰지 않았다. 두 번째 묶음(간헐천부터)은 참고 그림 16장 144, 모델 15개 300이다. 윈드 신전의 첫 그림(01a2d42e-5900-71bb-b734-64bc277119a1)과 스톤 타워의 첫 그림·모델(01a2d42e-8473-744d-a7d6-99f310ef90ea, 01a2d431-0820-76bf-aeec-4f9bed7f1d21)은 모양이 원본과 달라 쓰지 않았다.",
+  "creditsUsed": 963,
+  "creditNote": "참고 그림 9장 81, 모델 8개 155, 뼈대 확인 1, 뼈대 5, 대기 동작 3. 레인 워크샾의 첫 참고 그림(01a2d296-8450-74d9-bdd2-13fe242ca6e5)은 쓰지 않았다. 두 번째 묶음(간헐천부터)은 참고 그림 16장 144, 모델 15개 300이다. 윈드 신전의 첫 그림(01a2d42e-5900-71bb-b734-64bc277119a1)과 스톤 타워의 첫 그림·모델(01a2d42e-8473-744d-a7d6-99f310ef90ea, 01a2d431-0820-76bf-aeec-4f9bed7f1d21)은 모양이 원본과 달라 쓰지 않았다. 세 번째 묶음(썬 캐논부터)은 274다. 참고 그림 9장 81, 모델 9개 175, 골렘 뼈대 확인 1·뼈대 5·대기 3, 사제 기도 움직임 3·적용 3, 사제 쓰러짐 3이다.",
   "editNote": "imageEdited가 참이면 배경 제거로 반투명해진 곳을 로컬에서 불투명하게 되돌린 그림을 다시 올려 모델을 만들었다. 레인 신전은 뚫린 수조를 물색으로 채웠다. bridge-end-hard.glb는 bridge-end의 그림 색만 바꾼 것이다.",
   "assets": [
     {
@@ -53,6 +53,16 @@
           "path": "models/priest-walk.glb",
           "sha256": "48bdd4baec3675b0897a2fc9634373a1fb1e4c35b08b474bb667accdbc746865",
           "sourceSha256": "7dea05070b9c8bb03da0219d04c8901b62bda7d6ca5d283e4db1013a8630e7bd"
+        },
+        {
+          "path": "models/priest-pray.glb",
+          "sha256": "3851cba5f567bd814f482b8d1b3adef78607e950022f930fa0975c1aa88d3357",
+          "sourceSha256": "196fce1bf30cfb0a6afced974f91ec5f864d26a5bd3b5af8668bc406685e6443"
+        },
+        {
+          "path": "models/priest-dead.glb",
+          "sha256": "e9beae98b1a296d5c2d16a499e3053b19a8d0a75219062bf75bcbf10525e7a08",
+          "sourceSha256": "b1f53cb511f87a191db281d90168a657dfdfd35908e41d7170d689ce4ebcc92b"
         }
       ],
       "imageTask": "01a2d296-66f1-7723-9d38-cbc6180cbe59",
@@ -63,7 +73,12 @@
       "prompt": "Full body fantasy high priest character standing in a strict T-pose, arms straight out horizontally to both sides, empty open hands, front view, plain light grey background, no text. He wears a very tall flared golden cylindrical helmet that widens toward the top and covers the whole face with only a narrow dark eye slit, a fitted black leather tunic with broad square shoulders, a round blue and gold sunburst medallion collar on the chest, bare muscular arms, a wide belt with a bronze disc, and a straight slate blue-grey ankle-length skirt split into two separate legs, dark boots. Late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting.",
       "rigTask": "01a2d29b-9b4c-747a-a6c8-cfc9f9381e86",
       "idleTask": "01a2d29c-3576-70bd-b1a6-e8bfa12adb53",
-      "idleAction": 0
+      "idleAction": 0,
+      "prayMotionTask": "01a2d443-9611-7285-b9fd-ab5f303114ef",
+      "prayTask": "01a2d446-7b46-712f-be0a-6ec632e9b44b",
+      "prayPrompt": "a person stands facing forward and performs a solemn prayer: slowly raises both arms wide up toward the sky with open palms, tilts the head back, holds, then slowly lowers the arms back to the sides, feet planted",
+      "deadTask": "01a2d446-7e1a-724c-b81d-e09c5c0cf78e",
+      "deadAction": 8
     },
     {
       "name": "썬더 캐논",
@@ -400,6 +415,168 @@
       "textureModel": "meshy-n1",
       "targetPolycount": 1500,
       "prompt": "Single game part asset, full object centered, three-quarter view from above, plain light grey background, no ground, no railing, no text. The broken end piece of a wooden bridge floor: six wide warm orange-brown planks lying side by side and parallel, their back ends cut off in one perfectly straight line, their front ends snapped off at very different lengths into long sharp splintered points like a jagged saw edge. Flat on top, about as thick as a thick plank, with dark brown burnt-looking broken wood at the splintered tips and small dark iron nails at the straight end. Late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting."
+    },
+    {
+      "name": "썬 캐논 받침",
+      "type": "sunCannon",
+      "files": [
+        {
+          "path": "models/sunCannon-base.glb",
+          "sha256": "03625c20fee00e2fd89b5b540e7e36013adf47411463864a76c13632cce603c5",
+          "sourceSha256": "ecd40a9cb0c5f9b7b0c6618a2986dae45194c916cdb56fb077caeb224d0daeff"
+        }
+      ],
+      "imageTask": "01a2d441-022b-733e-b443-0133db4afb99",
+      "modelTask": "01a2d442-272b-7004-9245-42603d760c1b",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 6000,
+      "prompt": "Single game weapon part, full object centered, three-quarter view from above, plain light grey background, no cannon barrel, no ground, no text. An empty cannon emplacement: a low, wide, squat rounded platform of cream-white weathered stone with six blunt rounded lobes around its edge like a soft gear, and a flat round top floor of dark reddish-brown planks with two parallel dark iron rails running across it. In the middle stand two short sturdy blue-grey steel support posts side by side with a clear gap between them, each ending in an open U-shaped cradle at the same height, braced with small steel struts. Opaque, solid. Late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting."
+    },
+    {
+      "name": "썬 캐논 포신",
+      "type": "sunCannon",
+      "files": [
+        {
+          "path": "models/sunCannon-barrel.glb",
+          "sha256": "db5f7cb113b4afea9e1b614b504ac3d3e3383e508c7c0a6f670230963b250e05",
+          "sourceSha256": "eb68d59d6a96f388454a23953b9750d440951d5d71da7fecaac3e5d0db52be5f"
+        }
+      ],
+      "imageTask": "01a2d441-07e8-7366-adb6-3dce64e48314",
+      "modelTask": "01a2d442-2d9c-7508-a92b-d0e2484c2018",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 4000,
+      "prompt": "Single game weapon part, full object centered, exact side view seen slightly from above, plain light grey background, no base, no wheels, no ground, no text. A heavy antique cannon barrel lying perfectly horizontal: polished black iron, a very big round bulbous ball-shaped breech at the left end, tapering smoothly to a narrower long barrel with a few raised rings and a flared open muzzle with a dark round bore at the right end. At the middle two short blue-grey steel axle pins stick out to both sides. About two and a half times longer than the breech is wide. Solid, opaque, glossy highlights. Late 1990s pre-rendered fantasy strategy game look, clean readable silhouette, soft even lighting."
+    },
+    {
+      "name": "훨리베이스",
+      "type": "sunAviary",
+      "files": [
+        {
+          "path": "models/sunAviary.glb",
+          "sha256": "e08a4cf70e29e476bfdd4b91cc2d44e714628b2cb665afe1bfbbbe8fc61ad565",
+          "sourceSha256": "ad3d21ae50dfa9f51b5adf4c618fd0051d4fbf69a817ec6485970bf7462e38a7"
+        }
+      ],
+      "imageTask": "01a2d441-0f20-766d-a5f1-9ec2f575d1c0",
+      "modelTask": "01a2d442-3284-74b2-b503-b4209a785bfa",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 7000,
+      "prompt": "Single game building asset, full object centered, three-quarter view from above, plain light grey background, no ground, no text. A low compact hangar: a short octagonal drum building of pale lavender-white stone blocks with one dark horizontal slit window on each of its eight sides, standing on a slightly wider reddish-brown stone base band. On top sits a large closed smooth half-sphere dome of polished yellow gold, exactly as wide as the drum, divided by thin dark vertical seams into six equal curved petals that meet at the top, with one thin horizontal seam. Nothing on top of the dome. The whole building is about as tall as it is wide. Solid, opaque, symmetrical. Late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting."
+    },
+    {
+      "name": "훨리기그",
+      "type": "sunFlyer",
+      "files": [
+        {
+          "path": "models/sunFlyer.glb",
+          "sha256": "d01f5edafcdd7dd8649e8936400d1565c82a0be90c93e91619f471ea458362a3",
+          "sourceSha256": "32a778b76c2a3d3c320c01420dde3e35f05e7c27829f47672745fa389d6f256c"
+        }
+      ],
+      "imageTask": "01a2d441-186e-71e5-82d4-6375cdaad21b",
+      "modelTask": "01a2d442-38d6-718b-89d0-778f52595c83",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 5000,
+      "prompt": "Single game flying machine asset, full object centered, three-quarter view from slightly above, plain light grey background, no ground, no text, no motion blur. A small upright one-rotor whirligig drone: a teardrop-shaped body of polished dark gunmetal steel panels, pointed at the top and round below, circled around its widest part by a thick bright gold ring held by short brackets, with two small dark stacked discs and a short copper bomb nozzle underneath. From the pointed top rises a clearly visible thin straight dark steel mast, and on the mast sits a rotor of exactly four long straight flat dark bronze blades in a cross, perfectly horizontal. The rotor is about twice as wide as the body. Blades solid and opaque. Late 1990s pre-rendered fantasy strategy game look, clean readable silhouette, soft even lighting."
+    },
+    {
+      "name": "레인 제네레이터",
+      "type": "rainBattery",
+      "files": [
+        {
+          "path": "models/rainBattery.glb",
+          "sha256": "f079aa0c535c2c5627e7c311b04cb3b21c209d5cc8ebf8783b21109ddf23914e",
+          "sourceSha256": "19749edddaa0e559b5d0a0bf46d6f5a043f2b1faec3fb6178362368449ea1164"
+        }
+      ],
+      "imageTask": "01a2d441-2081-748a-abcc-12bd02df18f2",
+      "modelTask": "01a2d442-3db9-750a-962b-eb38486bae96",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 5000,
+      "prompt": "Single game building asset, full object centered, three-quarter view from slightly above, plain medium grey background, no ground, no text. A small magical rain generator: one large upright smooth teardrop crystal, opaque turquoise and deep teal with pale highlights, pointed at the top, sitting in a squat round nest of thick rounded silver-white and grey polished stones, piled in two rings like river boulders, with five smaller oval turquoise gems set between the stones around the sides. Compact and stout: the nest is as wide as two thirds of the total height. Solid, opaque. Late 1990s pre-rendered fantasy strategy game look, clean readable silhouette, soft even lighting."
+    },
+    {
+      "name": "썬더 제네레이터",
+      "type": "thunderBattery",
+      "files": [
+        {
+          "path": "models/thunderBattery.glb",
+          "sha256": "3d3677223f5db267d1f4fc4c433702c08137869807ce9a3e0876c7f721ed530b",
+          "sourceSha256": "1362b6a314a3e22677df9af03b4ed848cecd1a6fff7b356e88c6e2c1a7b5fce4"
+        }
+      ],
+      "imageTask": "01a2d442-7eec-74cd-b3fe-84dec0ee4bca",
+      "modelTask": "01a2d443-8c9d-76a8-9aa3-6688fb853416",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 6000,
+      "prompt": "Single game building asset, full object centered, three-quarter view from slightly above, plain light grey background, no ground, no lightning, no text. A small magical thunder generator: a squat square pillar of glossy black metal with dark red edges, standing on a low dark round base, surrounded at its foot by curling polished dark red metal tendrils like thick claws and four short pale silver horns pointing outward. On top of the pillar, held by black corner prongs, sits one large upright crystal shaped like a tall diamond, opaque glowing orange-red with darker crimson facets, pointed at the top. Compact and stout, one and a half times as tall as it is wide. Solid, opaque. Late 1990s pre-rendered fantasy strategy game look, clean readable silhouette, soft even lighting."
+    },
+    {
+      "name": "썬 바리케이트",
+      "type": "sunFence",
+      "files": [
+        {
+          "path": "models/sunFence.glb",
+          "sha256": "902fa97a80beb2e29f4f5feecebeae1303135ba9b96f4f72b179e1c97f881d96",
+          "sourceSha256": "5dc311ca6e964f1141b6e3aa8a4d5fb8f7402085e4c009390072b4f574451da0"
+        }
+      ],
+      "imageTask": "01a2d442-75fc-7100-8b43-12e591ebdd39",
+      "modelTask": "01a2d444-a2da-7553-a3bf-98b10ab86af9",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 7000,
+      "prompt": "Single game defensive device asset, full object centered, three-quarter view from above, plain medium grey background, no ground, no light beams, no text. A mirror barricade emitter: a low round stone dome base with alternating ivory and dark reddish-brown segments, over which eight thick curved polished brass ribs arch down like an opened cage to the rim. From the top of the ribs rises a short thick dark iron column with a shiny copper ball in its middle. On the column sits a cross of four short dark iron arms pointing in four directions, and each arm holds one thick flat rounded rectangular mirror plate of polished pale silver facing outward. Compact, as tall as it is wide. Solid, opaque, symmetrical. Late 1990s pre-rendered fantasy strategy game look, clean readable silhouette, soft even lighting.",
+      "imageEdited": true
+    },
+    {
+      "name": "폭풍 수정",
+      "type": "nugget",
+      "files": [
+        {
+          "path": "models/nugget.glb",
+          "sha256": "da3652aec925a02444d0e1442863ab9fb2c1494ebf2d785c601e0a1961f66321",
+          "sourceSha256": "83c1fee4788934187b11e6982e548531c57b618675b2df3c9b4c6161df165efc"
+        }
+      ],
+      "imageTask": "01a2d441-2c68-73e9-8fb5-1f879a8761ed",
+      "modelTask": "01a2d442-4b9a-7741-bb8d-1db818c6368e",
+      "geometryModel": "meshy-t3",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 500,
+      "prompt": "Single game pickup item, full object centered, three-quarter view, plain medium grey background, no ground, no glow, no text. A storm crystal: one chunky cut gemstone shaped like a slightly irregular octahedron with a flat cut girdle, about as tall as it is wide, with large clean flat facets. Opaque milky silver-grey crystal with soft lavender and pale pink tints, some facets bright white, some darker grey-violet. Solid, opaque, not transparent, sharp edges. Late 1990s pre-rendered fantasy strategy game look, clean readable silhouette, soft even lighting."
+    },
+    {
+      "name": "골렘",
+      "type": "sunWalker",
+      "files": [
+        {
+          "path": "models/sunWalker-idle.glb",
+          "sha256": "ce9be3f19fa92a52ae915a4e790bce78cabd49eba84d882363fc9e10bae06df0",
+          "sourceSha256": "0783cf9ec17e87f31aa5072cbea0f61d75a5091ca629ca26c8da3bc5b2af316e"
+        },
+        {
+          "path": "models/sunWalker-walk.glb",
+          "sha256": "cb10f6d254164d70b619bdf762d86ab3de94bd903c84ceaf71c95954aab84984",
+          "sourceSha256": "fb715f2e688c97ff3bc06aaab9c14351c8f6b1372711a7b52c37146d4ae6a93c"
+        }
+      ],
+      "imageTask": "01a2d441-26a5-746d-8515-ae1cc2f62794",
+      "modelTask": "01a2d442-44ef-7408-804d-8cea82493abf",
+      "geometryModel": "meshy-t2.5",
+      "textureModel": "meshy-n1",
+      "targetPolycount": 6000,
+      "prompt": "Full body fantasy warrior golem character standing in a strict T-pose, arms straight out horizontally to both sides, empty open hands, legs slightly apart, front view, plain light grey background, no weapon, no cape, no text. A lean muscular humanoid with reddish-brown bronze skin and a stern stone-like face, wearing an ancient-Greek-style polished dark gold helmet with a short black crest, a smooth tight dull purple-grey breastplate, round dark gold shoulder guards with one small spike each, a wide dark belt, short purple-grey trousers to the thigh, bare knees, dark gold forearm guards, and tall black boots. A small flat black pack on the back. Late 1990s pre-rendered fantasy strategy game look, clean readable shapes, soft even lighting.",
+      "rigTask": "01a2d443-8a1d-70bf-8025-758c62f2a7a3",
+      "idleTask": "01a2d444-803f-751b-8133-c8d6ffcc343f",
+      "idleAction": 0
     }
   ]
 }

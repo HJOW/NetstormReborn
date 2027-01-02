@@ -20,7 +20,7 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
     /// <param name="Turn">위에서 볼 때 시계 반대 방향으로 돌릴 각도(도)다.</param>
     private readonly record struct ModelRule(string File, float Size, float Sink = 0, float Tall = 1, float Turn = 0);
 
-    /// <summary>타입마다 쓸 모델이다. 사제는 동작 두 개를 따로 읽는다.</summary>
+    /// <summary>타입마다 쓸 모델이다. 걷는 캐릭터는 <see cref="Characters"/>에 따로 있다.</summary>
     private static readonly Dictionary<string, ModelRule> Rules = new()
     {
         ["sunArcher"] = new("sunArcher-base", 2.6f),
@@ -38,9 +38,26 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
         ["windBattery"] = new("windBattery", 3.0f, 0, 0.9f),
         ["sunBlocker"] = new("sunBlocker", 3.5f),
         ["residence"] = new("residence", 4.3f, 0.14f),
+        ["sunCannon"] = new("sunCannon-base", 2.9f),
+        ["sunAviary"] = new("sunAviary", 2.6f),
+        ["sunFlyer"] = new("sunFlyer", 2.8f),
+        ["rainBattery"] = new("rainBattery", 2.5f),
+        ["thunderBattery"] = new("thunderBattery", 2.7f),
+        ["sunFence"] = new("sunFence", 2.6f),
+        ["nugget"] = new("nugget", 0.95f),
     };
-    /// <summary>사제의 키(칸)다.</summary>
-    private const float PriestHeight = 2.2f;
+    /// <summary>걷는 캐릭터의 키(칸)와 동작 파일이다. 동작은 대기, 걷기, 기도, 쓰러짐 순서이고 뒤의 둘은 없을 수 있다.</summary>
+    private static readonly Dictionary<string, (float Height, string[] Clips)> Characters = new()
+    {
+        ["priest"] = (2.2f, ["priest-idle", "priest-walk", "priest-pray", "priest-dead"]),
+        ["sunWalker"] = (2.0f, ["sunWalker-idle", "sunWalker-walk"]),
+    };
+    /// <summary>기도와 쓰러짐의 동작 번호다.</summary>
+    private const int PrayClip = 2, DeadClip = 3;
+    /// <summary>썬 캐논이 살피는 빠르기와 폭(라디안), 포신을 드는 가운데 각도와 흔들림(라디안)이다.</summary>
+    private const float CannonSpeed = 0.35f, CannonSweep = 1.4f, CannonPitch = 0.28f, CannonSway = 0.10f;
+    /// <summary>훨리기그 날개, 썬 바리케이트 거울, 폭풍 수정이 1초에 도는 각도다.</summary>
+    private const float RotorSpeed = 14, MirrorSpeed = 0.8f, NuggetSpeed = 1.2f;
     /// <summary>썬 디스크 발사기 팔의 길이(칸)다.</summary>
     private const float ArmLength = 1.75f;
     /// <summary>휠 단추로 끌 때 1픽셀에 도는 각도다.</summary>
@@ -101,12 +118,16 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
     private readonly Dictionary<string, (GpuMesh Mesh, Matrix Place, BoundingBox Box)> _models = [];
     /// <summary>썬 디스크 발사기의 도는 팔과 놓는 행렬이다.</summary>
     private (GpuMesh Mesh, Matrix Place) _arm;
-    /// <summary>사제의 대기·걷기 동작이다.</summary>
-    private GlbModel[] _priest = [];
-    /// <summary>사제마다 자기 자세를 담는 메시다.</summary>
-    private readonly Dictionary<Actor, GpuMesh> _priestMeshes = [];
-    /// <summary>사제 자세를 계산할 자리다.</summary>
-    private MeshVertex[] _pose = [];
+    /// <summary>썬 캐논의 도는 바닥과 포신, 훨리기그의 날개, 썬 바리케이트의 거울이다.</summary>
+    private GpuMesh _turret = null!, _barrel = null!, _rotor = null!, _mirrors = null!;
+    /// <summary>훨리베이스의 황금 꽃잎이다.</summary>
+    private GpuMesh[] _petals = [];
+    /// <summary>캐릭터 타입마다의 동작들이다.</summary>
+    private readonly Dictionary<string, GlbModel[]> _clips = [];
+    /// <summary>캐릭터마다 자기 자세를 담는 메시다.</summary>
+    private readonly Dictionary<Actor, GpuMesh> _bodies = [];
+    /// <summary>캐릭터 타입마다 자세를 계산할 자리다.</summary>
+    private readonly Dictionary<string, MeshVertex[]> _poses = [];
     /// <summary>고른 객체다.</summary>
     private Actor? _selected;
     /// <summary>바로 앞 프레임의 마우스 상태다.</summary>
@@ -169,7 +190,8 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
             _camera.Turn(MathHelper.ToRadians(yaw), MathHelper.ToRadians(pitch) - _camera.Pitch);
         }
         if (_options.Select != null) _selected = _actors.FirstOrDefault(item => item.Source.Type == _options.Select);
-        if (_options.Walk is [var toX, var toZ]) home.Follow(WalkPath.Find(_map.IsWalkable, home.Source.Center, new System.Numerics.Vector3(toX, 0, toZ)));
+        Actor walker = _selected != null && Characters.ContainsKey(_selected.Source.Type) ? _selected : home;
+        if (_options.Walk is [var toX, var toZ]) walker.Follow(WalkPath.Find(_map.IsWalkable, walker.Source.Center, new System.Numerics.Vector3(toX, 0, toZ)));
 
         _effect = new BasicEffect(GraphicsDevice) { PreferPerPixelLighting = true, TextureEnabled = true, VertexColorEnabled = true };
         Light(_effect.DirectionalLight0, _effect.DirectionalLight1, _effect.DirectionalLight2);
@@ -196,20 +218,26 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
         // 지도에 나오는 타입마다 모델을 하나씩 준비한다
         foreach (string type in _actors.Select(item => item.Source.Type).Distinct())
         {
-            if (Rules.TryGetValue(type, out ModelRule rule)) _models[type] = LoadModel(rule);
+            if (Rules.ContainsKey(type)) _models[type] = LoadModel(type);
         }
+        _models["sunFlyer"] = LoadModel("sunFlyer");
         GlbModel arm = GlbModel.Load(ModelPath("sunArcher-arm"));
         float armScale = ArmLength / (arm.Max.X - arm.Min.X);
         // 팔 모델의 회전축은 왼쪽 끝 기둥의 가운데다. 기둥 바닥을 돔 꼭대기 구멍에 꽂는다
         float domeTop = _models["sunArcher"].Box.Max.Y;
         _arm = (new GpuMesh(GraphicsDevice, arm.Mesh, GpuMesh.LoadTexture(GraphicsDevice, arm.Image)),
             Matrix.CreateTranslation(-arm.Min.X - 0.085f, -arm.Min.Y, 0) * Matrix.CreateScale(armScale) * Matrix.CreateTranslation(0, domeTop - 0.22f, 0));
-        _priest = [.. new[] { "priest-idle", "priest-walk" }.Select(name => GlbModel.Load(ModelPath(name)))];
-        _pose = new MeshVertex[_priest[0].Mesh.Vertices.Count];
-        Texture2D cloth = GpuMesh.LoadTexture(GraphicsDevice, _priest[0].Image);
-        // 두 사제가 같은 메시와 그림을 쓰되 자세는 따로 갖는다
-        foreach (Actor actor in _actors.Where(item => item.Source.Type == "priest")) _priestMeshes[actor] = new GpuMesh(GraphicsDevice, _priest[0].Mesh, cloth, true);
-        _models["priest"] = (_priestMeshes.Values.First(), Matrix.CreateScale(PriestHeight / (_priest[0].Max.Y - _priest[0].Min.Y)), new BoundingBox(new Vector3(-0.6f, 0, -0.6f), new Vector3(0.6f, PriestHeight, 0.6f)));
+        // 캐릭터 타입마다 동작을 읽는다. 같은 타입은 그림을 함께 쓰되 자세는 저마다 갖는다
+        foreach (var (type, (tall, files)) in Characters)
+        {
+            GlbModel[] clips = _clips[type] = [.. files.Select(name => GlbModel.Load(ModelPath(name)))];
+            _poses[type] = new MeshVertex[clips[0].Mesh.Vertices.Count];
+            Texture2D cloth = GpuMesh.LoadTexture(GraphicsDevice, clips[0].Image);
+            // 캐릭터마다 자세를 담을 메시를 만든다
+            foreach (Actor actor in _actors.Where(item => item.Source.Type == type)) _bodies[actor] = new GpuMesh(GraphicsDevice, clips[0].Mesh, cloth, true);
+            _models[type] = (_bodies.First(item => item.Key.Source.Type == type).Value, Matrix.CreateScale(tall / (clips[0].Max.Y - clips[0].Min.Y)), new BoundingBox(new Vector3(-0.6f, 0, -0.6f), new Vector3(0.6f, tall, 0.6f)));
+        }
+        if (_options.Action != null) Act(home, _options.Action == "dead" ? DeadClip : PrayClip);
 
         // 조명 세 개의 방향과 색을 정한다. 하나는 해, 둘은 그늘을 밝히는 약한 빛이다
         static void Light(DirectionalLight sun, DirectionalLight sky, DirectionalLight back)
@@ -278,16 +306,46 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
     }
 
     /// <summary>모델을 읽어 가장 긴 변을 정한 칸 수에 맞추고 바닥을 지면에 놓는다.</summary>
-    /// <param name="rule">파일과 크기다.</param>
-    private (GpuMesh Mesh, Matrix Place, BoundingBox Box) LoadModel(ModelRule rule)
+    /// <param name="type">타입 이름이다. 움직이는 부품이 있는 타입은 부품을 따로 올리고 몸통만 돌려준다.</param>
+    private (GpuMesh Mesh, Matrix Place, BoundingBox Box) LoadModel(string type)
     {
+        ModelRule rule = Rules[type];
         GlbModel model = GlbModel.Load(ModelPath(rule.File));
         System.Numerics.Vector3 size = model.Max - model.Min;
         float scale = rule.Size / MathF.Max(size.X, MathF.Max(size.Y, size.Z));
         Matrix place = Matrix.CreateTranslation(-(model.Min.X + model.Max.X) / 2, -model.Min.Y, -(model.Min.Z + model.Max.Z) / 2) * Matrix.CreateScale(scale, scale * rule.Tall, scale)
             * Matrix.CreateRotationY(MathHelper.ToRadians(rule.Turn)) * Matrix.CreateTranslation(0, -rule.Sink, 0);
         Vector3 half = new Vector3(size.X, 0, size.Z) * scale / 2;
-        return (new GpuMesh(GraphicsDevice, model.Mesh, GpuMesh.LoadTexture(GraphicsDevice, model.Image)), place, new BoundingBox(-half, half + Vector3.Up * (size.Y * scale * rule.Tall - rule.Sink)));
+        Texture2D texture = GpuMesh.LoadTexture(GraphicsDevice, model.Image);
+        return (new GpuMesh(GraphicsDevice, Split(), texture), place, new BoundingBox(-half, half + Vector3.Up * (size.Y * scale * rule.Tall - rule.Sink)));
+
+        // 움직이는 부품을 따로 올리고 움직이지 않는 몸통을 돌려준다
+        MeshData Split()
+        {
+            switch (type)
+            {
+                case "sunCannon":
+                    GlbModel gun = GlbModel.Load(ModelPath("sunCannon-barrel"));
+                    var cannon = UnitParts.Cannon(model.Mesh, gun.Mesh);
+                    _turret = new GpuMesh(GraphicsDevice, cannon.Turret, texture);
+                    _barrel = new GpuMesh(GraphicsDevice, cannon.Barrel, GpuMesh.LoadTexture(GraphicsDevice, gun.Image));
+                    return cannon.Ring;
+                case "sunAviary":
+                    var whirlibase = UnitParts.Whirlibase(model.Mesh);
+                    _petals = [.. whirlibase.Petals.Select(petal => new GpuMesh(GraphicsDevice, petal, texture))];
+                    return whirlibase.Body;
+                case "sunFlyer":
+                    var whirligig = UnitParts.Whirligig(model.Mesh);
+                    _rotor = new GpuMesh(GraphicsDevice, whirligig.Rotor, texture);
+                    return whirligig.Body;
+                case "sunFence":
+                    var barricade = UnitParts.Barricade(model.Mesh);
+                    _mirrors = new GpuMesh(GraphicsDevice, barricade.Mirrors, texture);
+                    return barricade.Body;
+                default:
+                    return model.Mesh;
+            }
+        }
     }
 
     /// <summary>입력을 처리하고 객체를 움직인다.</summary>
@@ -310,6 +368,7 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
         KeyboardState keys = Keyboard.GetState();
         MouseState mouse = Mouse.GetState();
         if (keys.IsKeyDown(Keys.Escape)) Exit();
+        if (keys.IsKeyDown(Keys.P) && _selected is { Clip: 0 }) Act(_selected, PrayClip);
         bool turning = mouse.MiddleButton == ButtonState.Pressed;
         if (turning && _mouse.MiddleButton == ButtonState.Pressed) _camera.Turn((mouse.X - _mouse.X) * TurnSpeed, (mouse.Y - _mouse.Y) * TurnSpeed);
         if (mouse.ScrollWheelValue != _mouse.ScrollWheelValue) _camera.Lift((mouse.ScrollWheelValue - _mouse.ScrollWheelValue) / 120f);
@@ -326,7 +385,7 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
         {
             var ray = _camera.Ray(mouse.X * 2f / view.Width - 1, 1 - mouse.Y * 2f / view.Height, Aspect);
             if (mouse.LeftButton == ButtonState.Pressed && _mouse.LeftButton == ButtonState.Released) Select(Pick(ray));
-            if (mouse.RightButton == ButtonState.Pressed && _mouse.RightButton == ButtonState.Released && _selected?.Source.Type == "priest" && CameraRig.HitGround(ray) is { } ground)
+            if (mouse.RightButton == ButtonState.Pressed && _mouse.RightButton == ButtonState.Released && _selected != null && _bodies.ContainsKey(_selected) && CameraRig.HitGround(ray) is { } ground)
             {
                 var path = WalkPath.Find(_map.IsWalkable, new(_selected.Position.X, 0, _selected.Position.Z), ground);
                 if (path.Count > 0) _selected.Follow(path);
@@ -336,6 +395,15 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
 
         // 두 방향 키를 -1·0·1로 바꾼다
         static float Axis(bool plus, bool minus) => (plus ? 1 : 0) - (minus ? 1 : 0);
+    }
+
+    /// <summary>캐릭터에게 특별한 동작을 시킨다. 그 동작이 없는 타입은 그대로 둔다.</summary>
+    /// <param name="actor">움직일 캐릭터다.</param>
+    /// <param name="clip">동작 번호다. 쓰러지면 그 자세로 머문다.</param>
+    private void Act(Actor actor, int clip)
+    {
+        if (!_clips.TryGetValue(actor.Source.Type, out GlbModel[]? clips) || clip >= clips.Length) return;
+        actor.Play(clip, clip == DeadClip ? float.PositiveInfinity : clips[clip].Duration);
     }
 
     /// <summary>시선에 가장 먼저 닿는 객체를 찾는다.</summary>
@@ -376,11 +444,12 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
         float far = (_camera.Position - _camera.Focus).Length();
         (_effect.View, _effect.Projection) = (view, projection);
         (_effect.FogEnabled, _effect.FogColor, _effect.FogStart, _effect.FogEnd) = (true, FogColor, far + 60, far + CameraRig.ViewDepth);
-        // 사제마다 이번 프레임의 자세를 한 번만 계산한다
-        foreach (var (actor, mesh) in _priestMeshes)
+        // 캐릭터마다 이번 프레임의 자세를 한 번만 계산한다
+        foreach (var (actor, mesh) in _bodies)
         {
-            _priest[actor.Walking ? 1 : 0].Pose(actor.ActionTime, _pose);
-            mesh.Update(_pose);
+            MeshVertex[] pose = _poses[actor.Source.Type];
+            _clips[actor.Source.Type][actor.Clip].Pose(actor.ActionTime, pose, actor.Clip < PrayClip);
+            mesh.Update(pose);
         }
 
         // 구름은 조명 없이 천천히 흐른다. 그림이 45칸마다 반복되므로 그만큼 지나면 되돌린다
@@ -423,8 +492,11 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
         {
             Actor actor = _actors[i];
             if (!_models.TryGetValue(actor.Source.Type, out var model)) continue;
-            Matrix world = Matrix.CreateRotationY(actor.Facing) * Matrix.CreateTranslation(actor.Position) * after;
-            DrawMesh(_priestMeshes.GetValueOrDefault(actor, model.Mesh), model.Place * world, shadow);
+            // 폭풍 수정은 제자리에서 천천히 돈다
+            float facing = actor.Source.Type == "nugget" ? _time * NuggetSpeed + i : actor.Facing;
+            Matrix world = Matrix.CreateRotationY(facing) * Matrix.CreateTranslation(actor.Position) * after;
+            DrawMesh(_bodies.GetValueOrDefault(actor, model.Mesh), model.Place * world, shadow);
+            DrawParts(actor.Source.Type, i, model.Place, world, shadow);
             if (actor.Source.Type == "dais" && !shadow) DrawMesh(_pit, world);
             if (actor.Source.Type == "thunderFactory" && !shadow) DrawMesh(_court, Matrix.CreateScale(CourtWidth, 1, CourtLength) * Matrix.CreateTranslation(CourtRight, 0.04f, CourtFront) * world);
             if (actor.Source.Type == "rainVortex" && !shadow)
@@ -435,6 +507,37 @@ public sealed class SampleGame : Microsoft.Xna.Framework.Game
             if (actor.Source.Type == "geyser" && !shadow) DrawMesh(_spray[((int)(_time * SprayRate) + i * 5) % _spray.Length], world);
             // 발사기 팔은 저마다 다른 박자로 좌우를 살핀다
             if (actor.Source.Type == "sunArcher") DrawMesh(_arm.Mesh, _arm.Place * Matrix.CreateRotationY(MathF.Sin(_time * 0.6f + i * 1.7f) * 1.3f + i * 2.1f) * world, shadow);
+        }
+    }
+
+    /// <summary>썬 캐논, 훨리베이스, 썬 바리케이트의 움직이는 부품을 그린다. 다른 타입은 아무것도 하지 않는다.</summary>
+    /// <param name="type">타입 이름이다.</param>
+    /// <param name="index">객체 번호다. 여러 개가 같은 박자로 움직이지 않게 한다.</param>
+    /// <param name="place">모델을 발자국에 맞추는 행렬이다.</param>
+    /// <param name="world">객체를 놓는 행렬이다.</param>
+    /// <param name="shadow">그림자만 그릴지다.</param>
+    private void DrawParts(string type, int index, Matrix place, Matrix world, bool shadow)
+    {
+        switch (type)
+        {
+            case "sunCannon":
+                float yaw = MathF.Sin(_time * CannonSpeed + index) * CannonSweep, pitch = CannonPitch + MathF.Sin(_time * CannonSpeed * 1.7f) * CannonSway;
+                DrawMesh(_turret, (Matrix)UnitParts.TurretPlace(yaw) * place * world, shadow);
+                DrawMesh(_barrel, (Matrix)UnitParts.BarrelPlace(yaw, pitch) * place * world, shadow);
+                break;
+            case "sunFence":
+                DrawMesh(_mirrors, Matrix.CreateRotationY(_time * MirrorSpeed + index) * place * world, shadow);
+                break;
+            case "sunAviary":
+                var cycle = WhirlibaseCycle.At(_time);
+                // 꽃잎마다 제 축으로 연다
+                for (int petal = 0; petal < _petals.Length; petal++) DrawMesh(_petals[petal], (Matrix)UnitParts.PetalPlace(petal, cycle.Open) * place * world, shadow);
+                if (!cycle.Visible) break;
+                var flyer = _models["sunFlyer"];
+                Matrix fly = flyer.Place * Matrix.CreateScale(cycle.Scale) * Matrix.CreateTranslation(cycle.Offset) * world;
+                DrawMesh(flyer.Mesh, fly, shadow);
+                DrawMesh(_rotor, Matrix.CreateRotationY(_time * RotorSpeed) * fly, shadow);
+                break;
         }
     }
 

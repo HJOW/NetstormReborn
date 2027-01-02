@@ -25,8 +25,8 @@ TREE_COLOR = (52, 82, 40)
 BASE_CUTS = {"thunderFactory": -0.295}
 # 면이 빠진 벽을 메울 모델과, 구멍 가운데의 대략의 위치(모델 좌표)
 WALL_HOLES = {"sunFactory": [(0.373, 0.041, 0.030), (0.374, 0.041, -0.123)]}
-# 밝은 조명에서 무늬가 날아가지 않게 그림을 어둡게 할 비율
-SHADES = {"bridge-hard": 0.84}
+# 그림을 어둡게 할 비율. 흰 다리는 밝은 조명에서 무늬가 날아가고, 포신은 원본보다 밝게 나왔다
+SHADES = {"bridge-hard": 0.84, "sunCannon-barrel": 0.5}
 # 강화된 다리 끝을 만들 때 원본으로 쓸 모델과 새 이름
 HARD_SOURCE, HARD_NAME = "bridge-end", "bridge-end-hard"
 # GLB 청크 종류: JSON과 이진 자료

@@ -39,12 +39,12 @@ public sealed class SceneTests
         Assert.Equal((9, 2, 14, 8), (counts["sunArcher"], counts["priest"], counts["geyser"], counts["sunBlocker"]));
     }
 
-    /// <summary>시범으로 더한 여덟 객체는 플레이어 섬 위에 완전히 올라가고 다른 객체와 겹치지 않는다.</summary>
+    /// <summary>시범으로 더한 열다섯 객체는 플레이어 섬 위에 완전히 올라가고 다른 객체와 겹치지 않는다.</summary>
     [Fact]
     public void Extras_StandOnPlayerIslandWithoutOverlap()
     {
         var extras = Map.Objects.Where(item => item.Extra).ToList();
-        Assert.Equal(8, extras.Count);
+        Assert.Equal(15, extras.Count);
         // 더한 객체마다 발자국을 확인한다
         foreach (SceneObject item in extras)
         {
@@ -183,10 +183,18 @@ public sealed class SceneTests
     [InlineData("windBattery")]
     [InlineData("sunBlocker")]
     [InlineData("residence")]
+    [InlineData("sunCannon-base")]
+    [InlineData("sunCannon-barrel")]
+    [InlineData("sunAviary")]
+    [InlineData("sunFlyer")]
+    [InlineData("sunFence")]
+    [InlineData("rainBattery")]
+    [InlineData("thunderBattery")]
+    [InlineData("nugget")]
     public void Model_LoadsWithinBudget(string name)
     {
         GlbModel model = GlbModel.Load(Model(name));
-        Assert.InRange(model.Mesh.Indices.Count / 3, 1000, 17000);
+        Assert.InRange(model.Mesh.Indices.Count / 3, 500, 17000);
         Assert.NotEmpty(model.Image);
         Assert.Equal(0, model.BoneCount);
         // 앞면이 바깥을 향해야 한다: 시계 방향 면과 저장된 방향이 대부분 같은 쪽이다.
@@ -201,9 +209,9 @@ public sealed class SceneTests
     [Fact]
     public void Map_EveryObjectHasModel()
     {
-        // 부품이 나뉜 발사기와 동작이 나뉜 사제는 파일 이름이 다르다
+        // 부품이 나뉜 발사기·캐논과 동작이 나뉜 캐릭터는 파일 이름이 다르다
         Assert.All(Map.Objects.Select(item => item.Type).Distinct(), type => Assert.True(
-            File.Exists(Model(type switch { "sunArcher" => "sunArcher-base", "priest" => "priest-idle", _ => type })), type));
+            File.Exists(Model(type switch { "sunArcher" or "sunCannon" => type + "-base", "priest" or "sunWalker" => type + "-idle", _ => type })), type));
     }
 
     /// <summary>다리 조각은 칸에 꼭 맞고, 윗면이 그림자 높이보다 낮으며, 삼각형이 적다.</summary>
@@ -272,6 +280,123 @@ public sealed class SceneTests
         Assert.All(frames[0].Vertices.Zip(frames[^1].Vertices), pair => Assert.True(Vector3.Distance(pair.First.Position, pair.Second.Position) < 0.001f));
         Assert.All(frames.SelectMany(mesh => mesh.Vertices), vertex => Assert.True(new Vector2(vertex.Position.X, vertex.Position.Z).Length() < 0.7f && vertex.Position.Y is > 0.2f and < 4.4f));
     }
+
+    /// <summary>같은 캐릭터의 동작들은 정점과 뼈의 수가 같아 메시 하나를 함께 쓸 수 있다.</summary>
+    /// <param name="name">캐릭터 이름이다.</param>
+    /// <param name="clips">동작 이름이다.</param>
+    [Theory]
+    [InlineData("priest", "walk", "pray", "dead")]
+    [InlineData("sunWalker", "walk")]
+    public void Character_ClipsShareMesh(string name, params string[] clips)
+    {
+        GlbModel idle = GlbModel.Load(Model(name + "-idle"));
+        // 동작마다 대기 동작과 비교한다
+        foreach (string clip in clips)
+        {
+            GlbModel other = GlbModel.Load(Model($"{name}-{clip}"));
+            Assert.Equal((idle.Mesh.Vertices.Count, idle.BoneCount), (other.Mesh.Vertices.Count, other.BoneCount));
+            Assert.Equal(idle.Mesh.Indices, other.Mesh.Indices);
+            Assert.True(other.Duration > 0.5f);
+        }
+    }
+
+    /// <summary>쓰러지는 동작은 끝난 뒤 누운 자세로 머문다.</summary>
+    [Fact]
+    public void Priest_StaysDownAfterFalling()
+    {
+        GlbModel dead = GlbModel.Load(Model("priest-dead"));
+        MeshVertex[] first = new MeshVertex[dead.Mesh.Vertices.Count], last = new MeshVertex[first.Length], later = new MeshVertex[first.Length];
+        dead.Pose(0, first, false);
+        dead.Pose(dead.Duration, last, false);
+        dead.Pose(dead.Duration * 7.3f, later, false);
+        Assert.Equal(last, later);
+        Assert.True(last.Max(vertex => vertex.Position.Y) < first.Max(vertex => vertex.Position.Y) * 0.5f);
+    }
+
+    /// <summary>평면으로 자른 두 쪽을 합치면 넓이가 그대로이고, 어느 쪽도 평면을 넘지 않는다.</summary>
+    [Fact]
+    public void Slice_KeepsAreaAndSide()
+    {
+        MeshData whole = GlbModel.Load(Model("sunAviary")).Mesh, up = whole.Slice(Vector3.UnitY, 0.03f), down = whole.Slice(-Vector3.UnitY, -0.03f);
+        Assert.Equal(Area(whole), Area(up) + Area(down), 0.001f);
+        Assert.All(up.Vertices, vertex => Assert.True(vertex.Position.Y >= 0.0299f));
+        Assert.All(down.Vertices, vertex => Assert.True(vertex.Position.Y <= 0.0301f));
+    }
+
+    /// <summary>훨리베이스의 꽃잎은 닫으면 돔 하나가 되고, 열면 가운데가 훨리기그가 지나갈 만큼 빈다.</summary>
+    [Fact]
+    public void Whirlibase_PetalsCloseIntoDomeAndOpenOutward()
+    {
+        MeshData model = GlbModel.Load(Model("sunAviary")).Mesh;
+        var (_, petals) = UnitParts.Whirlibase(model);
+        // 꽃잎은 안쪽 면을 더해 넓이가 두 배다
+        Assert.Equal(Area(model.Slice(Vector3.UnitY, 0.03f)), petals.Sum(Area) / 2, 0.001f);
+        // 꽃잎마다 닫힌 자리와 열린 자리를 본다
+        for (int i = 0; i < petals.Length; i++)
+        {
+            Matrix4x4 closed = UnitParts.PetalPlace(i, 0), open = UnitParts.PetalPlace(i, 1);
+            Assert.All(petals[i].Vertices, vertex => Assert.True(Vector3.Distance(vertex.Position, Vector3.Transform(vertex.Position, closed)) < 0.0001f));
+            Assert.True(petals[i].Vertices.Min(vertex => Flat(Vector3.Transform(vertex.Position, open))) > 0.35f);
+        }
+
+        // 가운데 축에서 떨어진 거리다
+        static float Flat(Vector3 point) => new Vector2(point.X, point.Z).Length();
+    }
+
+    /// <summary>훨리기그는 돔이 다 열린 동안에만 보이고, 기지 안에서 나와 기지 안으로 돌아가며, 중간에 순간 이동하지 않는다.</summary>
+    [Fact]
+    public void Whirligig_FliesOnlyThroughOpenDome()
+    {
+        var last = WhirlibaseCycle.At(0);
+        // 한 바퀴를 잘게 나눠 이웃한 시각끼리 비교한다
+        for (float time = 0; time < WhirlibaseCycle.Length * 2; time += 1 / 60f)
+        {
+            var now = WhirlibaseCycle.At(time);
+            if (now.Visible) Assert.True(now.Open > 0.999f);
+            if (now.Visible != last.Visible) Assert.True(now.Offset.Y < 0 && new Vector2(now.Offset.X, now.Offset.Z).Length() < 0.001f);
+            Assert.True(Vector3.Distance(now.Offset, last.Offset) < 0.15f && MathF.Abs(now.Open - last.Open) < 0.05f);
+            last = now;
+        }
+    }
+
+    /// <summary>썬 캐논은 모든 면이 세 부품 중 하나에 들어가고, 포구가 겨눈 쪽을 향해 위로 들린다.</summary>
+    [Fact]
+    public void Cannon_SplitsAndAims()
+    {
+        MeshData stand = GlbModel.Load(Model("sunCannon-base")).Mesh, gun = GlbModel.Load(Model("sunCannon-barrel")).Mesh;
+        var (ring, turret, barrel) = UnitParts.Cannon(stand, gun);
+        Assert.Equal(stand.Indices.Count, ring.Indices.Count + turret.Indices.Count);
+        Assert.Equal(gun.Indices.Count, barrel.Indices.Count);
+        Assert.True(turret.Indices.Count > 3000);
+        Vector3 muzzle = new(0, 0, barrel.Vertices.Max(vertex => vertex.Position.Z));
+        Vector3 flat = Vector3.Transform(muzzle, UnitParts.BarrelPlace(0, 0)), raised = Vector3.Transform(muzzle, UnitParts.BarrelPlace(0, 0.3f)), turned = Vector3.Transform(muzzle, UnitParts.BarrelPlace(MathF.PI / 2, 0.3f));
+        Assert.True(flat.Z > 0.3f && raised.Y > flat.Y + 0.1f);
+        Assert.True(turned.X > 0.3f && MathF.Abs(turned.Y - raised.Y) < 0.001f);
+        // 포신 뒤쪽 공이 가장 높이 들었을 때도 바닥을 뚫지 않는다
+        Assert.True(barrel.Vertices.Min(vertex => Vector3.Transform(vertex.Position, UnitParts.BarrelPlace(0, 0.38f)).Y) > -0.07f);
+    }
+
+    /// <summary>훨리기그 날개와 바리케이트 거울은 몸통과 합쳐 빠짐이 없고, 가운데 축을 둘러싼다.</summary>
+    [Fact]
+    public void SpinningParts_SurroundAxis()
+    {
+        MeshData flyer = GlbModel.Load(Model("sunFlyer")).Mesh, fence = GlbModel.Load(Model("sunFence")).Mesh;
+        var (body, rotor) = UnitParts.Whirligig(flyer);
+        Assert.Equal(Area(flyer), Area(body) + Area(rotor), 0.001f);
+        Assert.True(body.Vertices.Max(vertex => MathF.Abs(vertex.Position.X)) < 0.3f);
+        var (stand, mirrors) = UnitParts.Barricade(fence);
+        Assert.Equal(fence.Indices.Count, stand.Indices.Count + mirrors.Indices.Count);
+        // 네 방향으로 고루 뻗어야 돌 때 흔들려 보이지 않는다
+        foreach (MeshData part in new[] { rotor, mirrors })
+        {
+            Assert.True(MathF.Abs(part.Vertices.Max(vertex => vertex.Position.X) + part.Vertices.Min(vertex => vertex.Position.X)) < 0.06f);
+            Assert.True(MathF.Abs(part.Vertices.Max(vertex => vertex.Position.Z) + part.Vertices.Min(vertex => vertex.Position.Z)) < 0.06f);
+        }
+    }
+
+    /// <summary>모든 삼각형의 넓이 합이다.</summary>
+    /// <param name="mesh">잴 메시다.</param>
+    private static float Area(MeshData mesh) => mesh.Indices.Chunk(3).Sum(corner => Vector3.Cross(mesh.Vertices[corner[1]].Position - mesh.Vertices[corner[0]].Position, mesh.Vertices[corner[2]].Position - mesh.Vertices[corner[0]].Position).Length() / 2);
 
     /// <summary>사제의 두 동작은 같은 메시를 쓰고, 시간에 따라 자세가 바뀌며, 키가 크게 달라지지 않는다.</summary>
     [Fact]

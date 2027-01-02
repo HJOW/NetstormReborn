@@ -29,12 +29,14 @@ public sealed class SampleMap
     public const string SupportTheme = "rock";
 
     /// <summary>
-    /// 1-1 지도에 없는 모델의 시범 위치다. (타입, 발자국 오른쪽 아래 칸)이며 모두 플레이어 섬 위다.
+    /// 1-1 지도에 없는 모델의 시범 위치다. (타입, 발자국 오른쪽 아래 칸)이며 모두 플레이어 섬 위다. 썬 캐논·훨리베이스·레인 제네레이터·골렘은 1-1에서 플레이어가 만들 수 있는 유닛이다.
     /// </summary>
     private static readonly (string Type, int X, int Y)[] Extras =
     [
         ("thunderVortex", 110, 107), ("dais", 121, 115), ("rainFactory", 121, 137), ("thunderCannon", 99, 110), ("rainBlocker", 117, 107),
         ("sunFactory", 92, 109), ("windFactory", 90, 124), ("thunderFactory", 119, 126),
+        ("sunAviary", 122, 101), ("sunCannon", 125, 104), ("rainBattery", 101, 101), ("thunderBattery", 114, 119), ("sunFence", 121, 119),
+        ("sunWalker", 97, 105), ("nugget", 116, 103),
     ];
     /// <summary>
     /// 1-1 지도에 없는 다리 상태를 보여 주는 시범 다리의 첫 칸이다. 플레이어 섬의 동쪽 끝에서 오른쪽으로 뻗는다.

@@ -47,6 +47,71 @@ public sealed class MeshData
         foreach (int index in other.Indices) Indices.Add(start + index);
     }
 
+    /// <summary>가운데 점이 조건에 맞는 삼각형만 모은 새 메시다. 부품을 나눌 때 쓴다.</summary>
+    /// <param name="keep">남길 삼각형의 가운데 점인지 알려 주는 함수다.</param>
+    public MeshData Pick(Func<Vector3, bool> keep)
+    {
+        var result = new MeshData();
+        var numbers = new Dictionary<int, int>();
+        // 삼각형마다 가운데를 보고, 남길 것의 정점만 옮긴다
+        for (int i = 0; i < Indices.Count; i += 3)
+        {
+            if (!keep((Vertices[Indices[i]].Position + Vertices[Indices[i + 1]].Position + Vertices[Indices[i + 2]].Position) / 3)) continue;
+            // 이미 옮긴 정점은 그 번호를 다시 쓴다
+            for (int corner = 0; corner < 3; corner++)
+            {
+                int old = Indices[i + corner];
+                if (!numbers.TryGetValue(old, out int number))
+                {
+                    numbers[old] = number = result.Vertices.Count;
+                    result.Vertices.Add(Vertices[old]);
+                }
+                result.Indices.Add(number);
+            }
+        }
+        return result;
+    }
+
+    /// <summary>평면으로 잘라 한쪽만 남긴 새 메시다. 평면에 걸친 삼각형은 경계에서 반듯하게 자른다. 잘린 자리를 막지는 않는다.</summary>
+    /// <param name="normal">남길 쪽을 가리키는 방향이다.</param>
+    /// <param name="offset">원점에서 평면까지 normal 방향으로 잰 거리다.</param>
+    public MeshData Slice(Vector3 normal, float offset)
+    {
+        var result = new MeshData();
+        var corners = new List<MeshVertex>(4);
+        // 삼각형마다 변을 따라가며 남는 쪽의 꼭짓점과 경계의 점을 모은다
+        for (int i = 0; i < Indices.Count; i += 3)
+        {
+            corners.Clear();
+            // 변 하나마다 시작점과 경계를 지나는 점을 본다
+            for (int side = 0; side < 3; side++)
+            {
+                MeshVertex a = Vertices[Indices[i + side]], b = Vertices[Indices[i + (side + 1) % 3]];
+                float from = Vector3.Dot(a.Position, normal) - offset, to = Vector3.Dot(b.Position, normal) - offset;
+                if (from >= 0) corners.Add(a);
+                if (from >= 0 == to >= 0) continue;
+                float part = from / (from - to);
+                corners.Add(new MeshVertex(Vector3.Lerp(a.Position, b.Position, part), Vector3.Normalize(Vector3.Lerp(a.Normal, b.Normal, part)), Vector2.Lerp(a.Texture, b.Texture, part), Vector3.Lerp(a.Color, b.Color, part)));
+            }
+            int start = result.Vertices.Count;
+            result.Vertices.AddRange(corners);
+            // 남은 꼭짓점은 셋이나 넷이므로 부채꼴로 잇는다
+            for (int corner = 2; corner < corners.Count; corner++) result.Indices.AddRange([start, start + corner - 1, start + corner]);
+        }
+        return result;
+    }
+
+    /// <summary>같은 자리에 뒤집힌 면을 더해 안쪽에서도 보이게 한다.</summary>
+    /// <param name="shade">안쪽 면의 밝기 비율이다.</param>
+    public void AddInside(float shade)
+    {
+        int start = Vertices.Count, end = Indices.Count;
+        // 정점을 방향만 뒤집어 한 벌 더 만든다
+        for (int i = 0; i < start; i++) Vertices.Add(Vertices[i] with { Normal = -Vertices[i].Normal, Color = Vertices[i].Color * shade });
+        // 삼각형은 도는 순서를 반대로 한다
+        for (int i = 0; i < end; i += 3) Indices.AddRange([start + Indices[i], start + Indices[i + 2], start + Indices[i + 1]]);
+    }
+
     /// <summary>모든 면의 방향을 모아 정점의 방향을 부드럽게 다시 계산한다.</summary>
     public void SmoothNormals()
     {
