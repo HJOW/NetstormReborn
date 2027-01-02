@@ -195,7 +195,7 @@ CTest 실행은 통합 테스트 빌드 후에 사용합니다. 각 단위의 �
 
 받는 PC에서는 압축을 풀고 `Netstorm.exe` 또는 `Netstorm-SavedMode.bat`(저장된 화면 모드), `Netstorm.bat`(창 모드 강제)을 실행합니다. 설정·진행·캡처 등은 `%USERPROFILE%\Saved Games\Netstorm\`에 저장되므로 설치 폴더가 읽기 전용이어도 됩니다. 설정/진행 초기화는 Options의 Reset All을 사용합니다.
 
-최신 배포 ZIP은 1613(2,230항목)입니다. 모든 항목을 원천과 대조했고, 압축을 푼 배포본에서 메뉴·커스텀 맵·무한 모드·화면 옵션을 확인했습니다. Windows 11과 다른 PC 환경은 사용자 확인입니다. [최신 배포 근거](docs/release-20270102.md).
+최신 배포 ZIP은 1615(2,230항목)입니다. 모든 항목을 원천과 대조했고, 압축을 푼 배포본에서 커스텀 맵·스커미시·화면 옵션을 확인했습니다. Windows 11과 다른 PC 환경은 사용자 확인입니다. [최신 배포 근거](docs/release-20270103.md).
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File cpppj\package-cpppj.ps1 D:\dist\NetstormReborn-cpppj.zip
