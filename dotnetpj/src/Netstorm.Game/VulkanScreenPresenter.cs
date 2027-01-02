@@ -282,7 +282,7 @@ public sealed unsafe partial class VulkanScreenPresenter : IDisposable
         {
             sType = VkStructureType.Win32SurfaceCreateInfoKHR,
             hinstance = GetModuleHandleW(0),
-            hwnd = _windowHandle,
+            hwnd = SurfaceWindow,
         };
         VkSurfaceKHR surface = _surface;
         Check(_instanceApi.vkCreateWin32SurfaceKHR(&createInfo, &surface), "Vulkan Win32 표면 생성");
@@ -687,6 +687,7 @@ public sealed unsafe partial class VulkanScreenPresenter : IDisposable
     private void CreateSwapChain(int width, int height)
     {
         if (width <= 0 || height <= 0) return;
+        FitChildWindow();
         VkSurfaceCapabilitiesKHR capabilities;
         Check(_instanceApi.vkGetPhysicalDeviceSurfaceCapabilitiesKHR(_physicalDevice, _surface, &capabilities), "Vulkan 표면 능력 조회");
         VkExtent2D extent = capabilities.currentExtent;
@@ -722,7 +723,10 @@ public sealed unsafe partial class VulkanScreenPresenter : IDisposable
             oldSwapchain = VkSwapchainKHR.Null,
         };
         VkSwapchainKHR swapChain = _swapChain;
-        Check(_deviceApi.vkCreateSwapchainKHR(&info, &swapChain), "Vulkan 스왑체인 생성");
+        VkResult created = _deviceApi.vkCreateSwapchainKHR(&info, &swapChain);
+        // 게임 창을 OpenGL이 쓰고 있다고 거절되면 전용 자식 창에서 한 번 더 만든다. 2027-01-02 DN 2.526
+        if (created == VkResult.ErrorNativeWindowInUseKHR && MoveSurfaceToChildWindow()) { CreateSwapChain(width, height); return; }
+        Check(created, "Vulkan 스왑체인 생성");
         _swapChain = swapChain;
         _swapExtent = extent;
         uint count = 0;
@@ -1275,6 +1279,7 @@ public sealed unsafe partial class VulkanScreenPresenter : IDisposable
             _deviceApi.vkDestroyDevice();
         }
         if (!_surface.IsNull) _instanceApi.vkDestroySurfaceKHR(_surface);
+        DestroyChildWindow();
         if (!_instance.IsNull) _instanceApi.vkDestroyInstance();
         _device = VkDevice.Null;
         _surface = VkSurfaceKHR.Null;

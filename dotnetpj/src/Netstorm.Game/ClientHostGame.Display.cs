@@ -119,7 +119,12 @@ public sealed partial class ClientHostGame
         string reason;
         try
         {
-            if (api == GraphicsApi.Vulkan) _vulkan = VulkanScreenPresenter.Create(PresenterWindow, out reason);
+            if (api == GraphicsApi.Vulkan)
+            {
+                _vulkan = VulkanScreenPresenter.Create(PresenterWindow, out reason);
+                // 창을 실제로 쓸 수 있는지 여기서 확인한다. 첫 화면에서 실패하면 다음 API로 넘어가지 못하고 게임이 끝난다. 2027-01-02 2.526
+                if (_vulkan?.TryPrepareSwapChain(Window.ClientBounds.Width, Window.ClientBounds.Height, out reason) == false) { _vulkan.Dispose(); _vulkan = null; }
+            }
             else _dx12 = Dx12ScreenPresenter.Create(PresenterWindow, out reason);
         }
         catch (Exception error) when (error is InvalidOperationException or DllNotFoundException or EntryPointNotFoundException or NotSupportedException)
