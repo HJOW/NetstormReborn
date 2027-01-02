@@ -2,11 +2,21 @@
 
 dotnetpj가 Windows x64에서 DLSS로 화면을 확대할 때 쓰는 NVIDIA SDK를 두는 폴더다. **이 폴더에서 저장소에 올리는 것은 이 문서뿐이다.** SDK는 오픈소스가 아니고 단독 재배포가 금지돼 있어 `.gitignore`로 뺐다.
 
-파일이 없어도 빌드와 실행이 된다. 그때는 옵션에 DLSS가 나오지 않고 FSR 3.1과 FSR 1.0만 쓴다.
+파일이 없어도 빌드와 실행이 된다. 그때는 옵션에 DLSS가 나오지 않고 FSR 3.1과 FSR 1.0만 쓴다. 배포 스크립트(`package-dotnetpj.ps1`)는 파일이 없으면 멈추며, `-WithoutDlss`를 줄 때만 DLSS 없이 만든다.
 
 ## 받는 방법
 
-[NVIDIA/DLSS v310.9.16](https://github.com/NVIDIA/DLSS/tree/v310.9.16)에서 아래 파일을 받아 이 폴더에 둔다. 받으면 [라이선스](https://github.com/NVIDIA/DLSS/blob/v310.9.16/LICENSE.txt)에 동의하는 것이 된다. 다음 빌드부터 `build-dlss.ps1`이 자동으로 연결 DLL을 만든다.
+저장소 루트에서 PC마다 한 번 실행한다. 파일 11개(약 63MB)를 받아 SHA-256을 확인하고 이 폴더에 넣는다. 받으면 [라이선스](https://github.com/NVIDIA/DLSS/blob/v310.9.16/LICENSE.txt)에 동의하는 것이 된다.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File dotnetpj\fetch-dlss.ps1
+```
+
+- 다음 빌드부터 `build-dlss.ps1`이 자동으로 연결 DLL을 만든다. NVIDIA SDK를 따로 설치할 필요가 없고, 빌드만 할 때는 NVIDIA 그래픽 카드도 필요 없다. Visual Studio 2026의 C++ 도구와 CMake 4.2 이상은 있어야 한다.
+- 인터넷이 없는 PC에는 이 폴더를 복사하고 `fetch-dlss.ps1 -Check`로 확인한다.
+- 내용이 다른 파일이 이미 있으면 멈춘다. 정해진 판으로 바꾸려면 `-Force`를 준다.
+
+받는 파일은 [NVIDIA/DLSS v310.9.16](https://github.com/NVIDIA/DLSS/tree/v310.9.16)의 다음 파일이다. 헤더의 해시는 `fetch-dlss.ps1`에 있다.
 
 | 여기에 둘 이름 | 저장소의 위치 | SHA-256 |
 | --- | --- | --- |

@@ -31,6 +31,10 @@
     직접 게시할 때 영어·독일어 SMK를 읽을 폴더다. 생략하면 게임 프로젝트의 관리 자료/MOVIE 또는 cpppj/assets/MOVIE를 쓴다.
     이미 완성된 -PublishDir에는 두 영상이 포함되어 있어야 하며 이 인자와 함께 사용하지 않는다.
 
+.PARAMETER WithoutDlss
+    DLSS 없이 묶는다. 이 스위치가 없으면 DLSS SDK 파일이 없을 때 배포판을 만들지 않고 멈춘다.
+    SDK 파일은 fetch-dlss.ps1 을 한 번 실행해 받는다. -PublishDir 와 함께 쓰면 그 폴더에도 DLSS 가 없어야 한다.
+
 .PARAMETER DryRun
     게시도 압축도 하지 않고 계획만 보여 준다. -PublishDir 를 함께 주면 실제 포함 목록 요약까지 보여 준다.
 
@@ -62,6 +66,9 @@ param(
 
     # 켜면 서버 없이 묶는다. 멀티플레이 서버는 열 수 없다. (2026-12-20 2.350 cpppj 를 빌드하지 않은 PC 용)
     [switch] $WithoutServer,
+
+    # 켜면 DLSS 없이 묶는다. 배포판에는 DLSS 를 넣는 것이 기본이다. (2027-01-03 SDK 가 없을 때 조용히 빠지지 않게 하려고 추가)
+    [switch] $WithoutDlss,
 
     # 켜면 게시와 압축 없이 계획만 출력한다. (2026-10-23 실행 전 점검용으로 추가)
     [switch] $DryRun
@@ -150,16 +157,14 @@ $FidelityFxRoot = Join-Path $DotnetRoot 'third_party\fidelityfx-sdk'
 if (Test-Path -LiteralPath (Join-Path $FidelityFxRoot 'amd_fidelityfx_vk.dll') -PathType Leaf) {
     $RequiredPublishEntries += @('amd_fidelityfx_vk.dll', 'amd_fidelityfx_dx12.dll', 'licenses/FidelityFX-SDK-LICENSE.txt')
 }
-# DLSS 확대에 쓰는 NVIDIA DLL과 라이선스·고지다. SDK를 받아 둔 PC에서만 필수로 본다. 없으면 DLSS 없는 배포판을 만든다. (2027-01-02 DN-DLSS-3, 2.527)
-$DlssLibrary = Join-Path $DotnetRoot 'third_party\nvidia-dlss\nvngx_dlss.dll'
-$DlssIncluded = (Test-Path -LiteralPath $DlssLibrary -PathType Leaf) -and (Test-Path -LiteralPath (Join-Path $DotnetRoot 'third_party\nvidia-dlss\nvsdk_ngx_s.lib') -PathType Leaf)
-if ($DlssIncluded) {
-    # 배포가 금지된 개발용 DLL이나 바뀐 파일이 들어가지 않게, README.ko.md에 적은 배포용 판인지 확인한다.
-    if ((Get-FileHash -LiteralPath $DlssLibrary -Algorithm SHA256).Hash -ne 'd00b5b0ab29c3ca101b70c3a5ecb3a01b7ef33766a3383a28a18623083e6123e') {
-        throw "nvngx_dlss.dll이 배포용 310.9.16 판이 아닙니다: $DlssLibrary"
-    }
-    $RequiredPublishEntries += @('NetstormDlss.dll', 'nvngx_dlss.dll', 'licenses/NVIDIA-DLSS-LICENSE.txt', 'licenses/NVIDIA-DLSS-THIRD-PARTY-NOTICES.txt')
-}
+# DLSS 확대에 쓰는 NVIDIA DLL과 라이선스·고지다. -WithoutDlss 를 주지 않으면 필수다.
+# (2027-01-02 DN-DLSS-3, 2.527. 2027-01-03 SDK 가 없으면 DLSS 없이 만들던 것을 멈추도록 바꿈)
+$DlssIncluded = -not $WithoutDlss
+# DLSS 가 든 게시 결과에만 있는 파일이다. 빼고 만들 때는 하나도 없어야 한다.
+$DlssEntries = @('NetstormDlss.dll', 'nvngx_dlss.dll', 'licenses/NVIDIA-DLSS-LICENSE.txt', 'licenses/NVIDIA-DLSS-THIRD-PARTY-NOTICES.txt')
+# 배포해도 되는 nvngx_dlss.dll 310.9.16 의 SHA-256 이다. 배포가 금지된 개발용 DLL 이나 바뀐 파일을 막는다.
+$DlssLibraryHash = 'd00b5b0ab29c3ca101b70c3a5ecb3a01b7ef33766a3383a28a18623083e6123e'
+if ($DlssIncluded) { $RequiredPublishEntries += $DlssEntries }
 
 # 글꼴 폴더에서 찾아 함께 넣을 라이선스 전문 파일 후보 이름이다. 저장소에 전문이 추가되면 자동으로 포함된다.
 # (2026-10-23 SIL OFL 은 글꼴을 재배포할 때 전문을 함께 주어야 하는데 현재 저장소에 전문 파일이 없어 후보만 열어 둠)
@@ -271,9 +276,39 @@ function Invoke-GamePublish {
         $escapedMovie = $movieRoot.Replace('%', '%25').Replace(';', '%3B').Replace('$', '%24').Replace('@', '%40').Replace('(', '%28').Replace(')', '%29').Replace("'", '%27')
         $publishArguments += '-p:MovieSourceDirectory=' + $escapedMovie
     }
-    & $dotnet @publishArguments
+    # SDK 를 받아 둔 PC 에서도 DLSS 를 뺄 수 있게 프로젝트의 자동 판단을 끈다. (2027-01-03)
+    if (-not $DlssIncluded) { $publishArguments += '-p:DlssEnabled=false' }
+    # dotnetpj/global.json 이 정한 SDK 를 쓰도록 그 폴더에서 실행한다. 저장소 루트에서는 더 새로운 SDK 가 잡힌다. (2027-01-03)
+    Push-Location -LiteralPath $DotnetRoot
+    try { & $dotnet @publishArguments } finally { Pop-Location }
     if ($LASTEXITCODE -ne 0) {
         throw "dotnet publish 에 실패했습니다(종료 코드 ${LASTEXITCODE}). NuGet 패키지를 처음 받는 경우 인터넷 연결이 필요합니다."
+    }
+}
+
+# 직접 게시하기 전에 DLSS SDK 파일이 모두 정해진 판인지 확인한다. 아니면 해결 방법을 알리고 멈춘다.
+# 내려받기는 라이선스 동의가 필요해 여기서 대신 하지 않는다. (2027-01-03 신규)
+function Assert-DlssSdk {
+    & (Join-Path $DotnetRoot 'fetch-dlss.ps1') -Check | Out-Host
+    if ($LASTEXITCODE -ne 0) {
+        throw 'DLSS SDK 가 준비되지 않아 배포판을 만들지 않았습니다. dotnetpj\fetch-dlss.ps1 을 한 번 실행해 받으세요. DLSS 없이 만들려면 -WithoutDlss 를 줍니다.'
+    }
+}
+
+# 게시 결과의 DLSS 파일이 이번 배포 방식과 맞는지 확인한다. Folder 는 게시 폴더이다. (2027-01-03 신규)
+function Assert-PublishDlss {
+    param([string] $Folder)
+    if ($DlssIncluded) {
+        $library = Join-Path $Folder 'nvngx_dlss.dll'
+        # 파일이 없는 경우는 Get-PublishItems 가 필수 파일로 알려 준다.
+        if ((Test-Path -LiteralPath $library -PathType Leaf) -and (Get-FileHash -LiteralPath $library -Algorithm SHA256).Hash -ine $DlssLibraryHash) {
+            throw "nvngx_dlss.dll이 배포용 310.9.16 판이 아닙니다: $library"
+        }
+        return
+    }
+    # DLSS 를 뺀다고 적은 배포판에 일부 파일만 남지 않게 모두 확인한다.
+    foreach ($entry in $DlssEntries) {
+        if (Test-Path -LiteralPath (Join-Path $Folder $entry) -PathType Leaf) { throw "-WithoutDlss 를 주었지만 게시 폴더에 DLSS 파일이 있습니다: $entry" }
     }
 }
 
@@ -464,7 +499,7 @@ function Get-ThirdPartyNotices {
     $lines.Add('amd_fidelityfx_vk.dll, amd_fidelityfx_dx12.dll (FSR 3.1, unmodified signed binaries): MIT License, Copyright (C) 2024 Advanced Micro Devices, Inc. (licenses/FidelityFX-SDK-LICENSE.txt).')
     $lines.Add('FSR 1.0 shaders: MIT License, Copyright (c) 2021 Advanced Micro Devices, Inc. (licenses/FSR1-LICENSE.txt).')
     $lines.Add('')
-    # DLSS는 SDK를 받아 둔 PC에서 만든 배포판에만 들어간다.
+    # -WithoutDlss 로 만든 배포판에는 DLSS가 없다.
     if ($DlssIncluded) {
         $lines.Add('[NVIDIA DLSS]')
         $lines.Add('nvngx_dlss.dll (unmodified signed binary 310.9.16), NetstormDlss.dll (links the NVIDIA DLSS SDK): Copyright NVIDIA Corporation. NVIDIA RTX SDKs License, not an open source license (licenses/NVIDIA-DLSS-LICENSE.txt).')
@@ -825,6 +860,9 @@ try {
         }
     }
 
+    # 직접 게시할 때는 오래 걸리는 게시 전에 DLSS 준비 상태부터 본다. DryRun 도 같은 이유로 멈춘다.
+    if ($DlssIncluded -and [string]::IsNullOrWhiteSpace($PublishDir)) { Assert-DlssSdk }
+
     # 2) 게시 폴더를 정한다. 지정한 폴더가 있으면 그대로 쓰고, 아니면 임시 폴더에 게시한다. DryRun 은 게시하지 않는다.
     $publishFolder = $null
     $publishedByScript = $false
@@ -846,6 +884,7 @@ try {
     Write-Host ('저장 위치      : ' + $zipPath)
     Write-Host ('배포 방식      : ' + $(if ($SelfContained) { '자체 포함(.NET 런타임 포함)' } else { '프레임워크 종속(.NET 10 런타임 필요)' }))
     Write-Host ('대상           : Release / ' + $RuntimeId)
+    Write-Host ('DLSS           : ' + $(if ($DlssIncluded) { '포함' } else { '제외(-WithoutDlss)' }))
     if ($null -eq $publishFolder) {
         Write-Host ('게시 프로젝트  : ' + $GameProject)
         Write-Host '[DryRun] 게시와 압축을 하지 않았습니다. 실제 실행에서는 임시 폴더에 dotnet publish 한 뒤 묶습니다.'
@@ -853,6 +892,7 @@ try {
     }
 
     # 4) 게시 결과를 검사하고 항목 목록을 조립한다.
+    Assert-PublishDlss -Folder $publishFolder
     $publish = Get-PublishItems -Folder $publishFolder -EmbedRuntime ([bool]$SelfContained)
     $items = New-Object System.Collections.Generic.List[object]
     $publishBytes = [long]0
@@ -911,7 +951,11 @@ try {
     $dllInfo = Get-Item -LiteralPath $dllPath
     $sdkText = '(알 수 없음)'
     $dotnetTool = Find-DotnetTool
-    if ($dotnetTool) { $sdkText = ((& $dotnetTool --version) | Select-Object -First 1) }
+    if ($dotnetTool) {
+        # 게시할 때와 같은 폴더에서 물어야 실제로 쓴 SDK 가 나온다.
+        Push-Location -LiteralPath $DotnetRoot
+        try { $sdkText = ((& $dotnetTool --version) | Select-Object -First 1) } finally { Pop-Location }
+    }
     $gameDataCount = 0
     # 게시 결과 중 game-data 아래 파일 수를 센다.
     foreach ($item in $publish.Items) {
@@ -923,6 +967,7 @@ try {
     $infoLines.Add('Source commit: ' + (Get-GitSummary))
     $infoLines.Add('Target       : Release / ' + $RuntimeId + $(if ($SelfContained) { ' / self-contained' } else { ' / framework-dependent (.NET 10 runtime required)' }))
     $infoLines.Add('Graphics     : Vulkan (default, Vortice.Vulkan + shaderc) and DirectX 12 (D3D12/DXGI/D3DCompiler via Vortice) on Windows 10/11; OpenGL fallback')
+    $infoLines.Add('DLSS         : ' + $(if ($DlssIncluded) { 'nvngx_dlss.dll 310.9.16  SHA256 ' + $DlssLibraryHash.ToUpperInvariant() } else { 'not bundled (-WithoutDlss)' }))
     $infoLines.Add('.NET SDK     : ' + $sdkText)
     $infoLines.Add(('Executable   : {0}  {1:N0} bytes  built {2:yyyy-MM-dd HH:mm:ss}' -f $ExeName, $exeInfo.Length, $exeInfo.LastWriteTime))
     $infoLines.Add('Executable SHA256: ' + (Get-FileHash -LiteralPath $exePath -Algorithm SHA256).Hash)

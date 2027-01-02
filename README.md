@@ -63,7 +63,7 @@ webpj 는 바로 즐길 수 있습니다. [https://shuttingstars.pages.dev/etc/n
 ## 남은 일
 
 - **cpppj:** 자동으로 할 수 있는 일은 마쳤습니다. 큰 해상도는 FSR 3.1로 확대하며(쓸 수 없으면 FSR 1.0) 옵션 「업스케일링 방법」에서 바꿀 수 있습니다. 사용자 확인(자연 완주·실물 LAN·물리 화면/소리·번역 문장·개선된 AI와의 대전)이 남았습니다. CD 10.72 실행 복원·한국어 선명도·조각 회전의 길게 누르기 대체는 보류입니다.
-- **dotnetpj:** 리눅스 x64는 메뉴·미션·전투·LAN 방 열기·인트로 영상·모드가 동작하는 것을 WSL에서 확인했고, 실제 그래픽 카드와 스피커를 쓰는 리눅스 PC에서의 확인이 남았습니다. 맥 실행도 남았습니다. 옵션 「업스케일링 방법」에서 FSR 3.1, FSR 1.0, DLSS 4.5 중에 고를 수 있습니다. DLSS는 Windows x64와 NVIDIA RTX GPU에서만 나오고, 리눅스용은 미뤘습니다. 저장소에는 NVIDIA SDK가 없으므로 직접 빌드할 때 DLSS를 넣으려면 [받는 방법](dotnetpj/third_party/nvidia-dlss/README.ko.md)을 따라야 합니다. 사용자 확인(미션 완주, 배포판 플레이, 번역 문장, 실물 LAN)도 남았습니다.
+- **dotnetpj:** 리눅스 x64는 메뉴·미션·전투·LAN 방 열기·인트로 영상·모드가 동작하는 것을 WSL에서 확인했고, 실제 그래픽 카드와 스피커를 쓰는 리눅스 PC에서의 확인이 남았습니다. 맥 실행도 남았습니다. 옵션 「업스케일링 방법」에서 FSR 3.1, FSR 1.0, DLSS 4.5 중에 고를 수 있습니다. DLSS는 Windows x64와 NVIDIA RTX GPU에서만 나오고, 리눅스용은 미뤘습니다. 저장소에는 NVIDIA SDK가 없으므로 직접 빌드할 때 DLSS를 넣으려면 `dotnetpj\fetch-dlss.ps1`을 한 번 실행해 필요한 파일을 받습니다([설명](dotnetpj/third_party/nvidia-dlss/README.ko.md)). 사용자 확인(미션 완주, 배포판 플레이, 번역 문장, 실물 LAN)도 남았습니다.
 - **webpj:** 자동으로 할 수 있는 일은 마쳤습니다. 새 공개 배포와 사용자 확인(일부 미션 완주·번역 문장·물리 화면/소리·실물 터치)이 남았습니다.
 - **elecpj:** 자동으로 할 수 있는 일은 거의 마쳤습니다. 다른 네트워크 접속, FSR의 다른 GPU·다중 모니터, 맥의 LAN 전투, Windows·리눅스 ARM64 실행, 유닛·다리 편집과 플레이의 사용자 확인이 남았습니다.
 
@@ -253,7 +253,7 @@ dotnet publish dotnetpj/src/Netstorm.Game/Netstorm.Game.csproj -c Release -r win
 
 실행할 PC에 .NET 10 런타임이 이미 설치되어 있다면 더 작은 배포물을 만들 수 있습니다. 위 명령의 `--self-contained true`를 `--self-contained false`로 바꾸고, 출력 폴더도 `dist/win-x64-fdd` 또는 `dist/linux-x64-fdd`처럼 구분합니다.
 
-배포용 압축파일(zip)은 다음 스크립트로 만듭니다. 저장 위치를 생략하면 실행 중에 입력받고, 빈 값을 입력하면 취소합니다. 기본은 받는 PC에 .NET 10 런타임을 미리 설치하는 방식이며, `-SelfContained`를 붙이면 런타임까지 포함합니다. 임시 폴더에 게시하므로 저장소에 `dist/`를 남기지 않습니다. ZIP에는 cpppj Release로 빌드한 로컬 멀티플레이 서버 `R.exe`도 함께 들어갑니다(`-ServerExe`로 위치 지정, `-WithoutServer`로 제외, [서버 사용법](docs/dotnet-server-usage.md)).
+배포용 압축파일(zip)은 다음 스크립트로 만듭니다. 저장 위치를 생략하면 실행 중에 입력받고, 빈 값을 입력하면 취소합니다. 기본은 받는 PC에 .NET 10 런타임을 미리 설치하는 방식이며, `-SelfContained`를 붙이면 런타임까지 포함합니다. 임시 폴더에 게시하므로 저장소에 `dist/`를 남기지 않습니다. ZIP에는 cpppj Release로 빌드한 로컬 멀티플레이 서버 `R.exe`도 함께 들어갑니다(`-ServerExe`로 위치 지정, `-WithoutServer`로 제외, [서버 사용법](docs/dotnet-server-usage.md)). DLSS 파일이 없으면 ZIP을 만들지 않고 멈춥니다. 먼저 `dotnetpj\fetch-dlss.ps1`로 받거나, DLSS 없이 만들려면 `-WithoutDlss`를 붙입니다.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File dotnetpj\package-dotnetpj.ps1 D:\dist\NetstormReborn-dotnetpj.zip

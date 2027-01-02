@@ -18,6 +18,7 @@ file dotnetpj/build-smacker.ps1
 file dotnetpj/find-cmake.ps1
 file dotnetpj/build-script.ps1
 file dotnetpj/build-dlss.ps1
+file dotnetpj/fetch-dlss.ps1
 file dotnetpj/build-native.sh
 dir dotnetpj/native
 file dotnetpj/package-dotnetpj.ps1
