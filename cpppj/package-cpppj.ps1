@@ -82,6 +82,9 @@ $ErrorActionPreference = 'Stop'
 # 이 스크립트가 있는 cpppj 폴더다. 빌드 폴더와 소스 폴더를 여기서 찾는다. (2026-10-23 신규)
 $CppRoot = $PSScriptRoot
 
+# CMake와 Visual Studio를 찾는 공용 함수(Find-CMakeTool, Get-VisualStudioRoots 등)를 불러온다. (2027-01-02 build-cpppj.ps1과 합침)
+. (Join-Path $CppRoot 'cmake-tools.ps1')
+
 # 저장소 최상위 폴더다. originals 와 LICENSE 를 여기서 찾는다. (2026-10-23 신규)
 $RepoRoot = Split-Path -Parent $CppRoot
 
@@ -205,23 +208,6 @@ function Read-ZipPathFromUser {
     return (Read-Host '저장 위치')
 }
 
-# 설치된 Visual Studio 2026(18.0) 이상의 설치 폴더 목록을 최신순으로 돌려준다. Insiders 도 들어간다. vswhere 가 없으면 빈 목록이다.
-# cmake 와 런타임 DLL 을 VS 설치 안에서 찾는 데 쓴다. (2026-10-23 신규, 2027-01-02 2026 이상으로 제한: 실행 파일보다 오래된 런타임을 넣지 않기 위해, 같은 날 Insiders 추가)
-function Get-VisualStudioRoots {
-    $roots = New-Object System.Collections.Generic.List[string]
-    $programFilesX86 = ${env:ProgramFiles(x86)}
-    if ($programFilesX86) {
-        $vswhere = Join-Path $programFilesX86 'Microsoft Visual Studio\Installer\vswhere.exe'
-        if (Test-Path -LiteralPath $vswhere) {
-            # vswhere 는 줄마다 설치 폴더 하나를 출력한다. -sort 로 최신 버전이 먼저 오고, -prerelease 가 있어야 Insiders 채널도 나온다.
-            foreach ($line in (& $vswhere -products * -prerelease -version '[18.0,' -sort -property installationPath)) {
-                if ($line) { $roots.Add([string]$line) }
-            }
-        }
-    }
-    return $roots.ToArray()
-}
-
 # 실행 파일을 빌드한 Visual Studio 의 설치 폴더를 돌려준다. 실행 파일 위쪽 폴더의 CMakeCache.txt 에서 읽으며, 알 수 없으면 $null 이다.
 # 정식판과 Insiders 가 함께 있을 때 실행 파일과 같은 쪽의 런타임 DLL 을 고르는 데 쓴다. (2027-01-02 신규)
 function Get-BuildInstanceRoot {
@@ -231,37 +217,11 @@ function Get-BuildInstanceRoot {
     while ($folder) {
         $cache = Join-Path $folder 'CMakeCache.txt'
         if (Test-Path -LiteralPath $cache -PathType Leaf) {
-            $entry = Select-String -LiteralPath $cache -Pattern '^CMAKE_GENERATOR_INSTANCE:[^=]+=([^,]+)' | Select-Object -First 1
-            if ($entry) { return $entry.Matches[0].Groups[1].Value.Replace('/', '\') }
+            $instance = Get-CMakeCacheValue $cache 'CMAKE_GENERATOR_INSTANCE'
+            if ($instance) { return $instance.Split(',')[0].Replace('/', '\') }
             return $null
         }
         $folder = Split-Path -Parent $folder
-    }
-    return $null
-}
-
-# cmake 실행 파일 경로를 찾는다. 빌드 폴더를 구성한 cmake(CMakeCache.txt 의 CMAKE_COMMAND)를 가장 먼저 쓰고,
-# 없으면 PATH 의 cmake, 그다음 Visual Studio 에 포함된 cmake 를 쓴다. 못 찾으면 $null 이다.
-# (2026-10-23 신규. 개발자 명령 프롬프트가 아니어도 빌드되게 하고, 빌드 폴더를 만든 것과 다른 버전의 cmake 로 이어 빌드해
-#  생성기 상태가 어긋나는 일을 피하려고 추가)
-function Find-CMakeTool {
-    $cache = Join-Path $CppRoot 'build\CMakeCache.txt'
-    if (Test-Path -LiteralPath $cache) {
-        # 캐시에서 이 빌드 폴더를 구성한 cmake 의 경로를 한 줄씩 찾는다.
-        foreach ($line in [System.IO.File]::ReadLines($cache)) {
-            if ($line.StartsWith('CMAKE_COMMAND:INTERNAL=')) {
-                $recorded = $line.Substring('CMAKE_COMMAND:INTERNAL='.Length)
-                if (Test-Path -LiteralPath $recorded) { return $recorded }
-                break
-            }
-        }
-    }
-    $command = Get-Command cmake -ErrorAction SilentlyContinue
-    if ($command) { return $command.Source }
-    # PATH 에 없으면 설치된 Visual Studio 마다 번들 cmake 위치를 확인한다.
-    foreach ($root in @(Get-VisualStudioRoots)) {
-        $candidate = Join-Path $root 'Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe'
-        if (Test-Path -LiteralPath $candidate) { return $candidate }
     }
     return $null
 }
@@ -306,12 +266,19 @@ function Test-RebuiltRootExecutable {
 # NetstormCpp와 의존 NetstormRoot를 최대4개 병렬 작업의 Release 증분 빌드로 확인한다. 미구성 폴더는 먼저 구성한다.
 # 시험 프로그램까지 빌드하면 오래 걸려 실행 파일 대상만 지정한다. (2026-10-23 신규)
 function Invoke-ExeBuild {
-    $cmake = Find-CMakeTool
+    $buildDir = Join-Path $CppRoot 'build'
+    $cacheFile = Join-Path $buildDir 'CMakeCache.txt'
+    $cmake = Find-CMakeTool $cacheFile
     if (-not $cmake) {
         throw 'cmake 를 찾을 수 없습니다. cmake 4.2 이상을 설치하거나, 미리 빌드한 실행 파일을 -ExePath 로 지정하세요.'
     }
-    $buildDir = Join-Path $CppRoot 'build'
-    if (-not (Test-Path -LiteralPath (Join-Path $buildDir 'CMakeCache.txt'))) {
+    if (Test-StaleCMakeCache $cacheFile) {
+        # 2022로 구성했거나 지워진 Visual Studio를 가리키는 캐시는 그대로 빌드할 수 없다. 시험 포함 여부만 이어받는다. (2027-01-02)
+        Write-Host "빌드 폴더의 캐시가 Visual Studio 2026 이전 판이나 지워진 설치를 가리켜 새로 구성합니다: ${buildDir}"
+        $tests = if ((Get-CMakeCacheValue $cacheFile 'NETSTORM_BUILD_TESTS') -eq 'ON') { 'ON' } else { 'OFF' }
+        & $cmake --fresh -S $CppRoot -B $buildDir "-DNETSTORM_BUILD_TESTS:BOOL=$tests"
+        if ($LASTEXITCODE -ne 0) { throw "cmake 구성에 실패했습니다(종료 코드 ${LASTEXITCODE})." }
+    } elseif (-not (Test-Path -LiteralPath $cacheFile)) {
         Write-Host "빌드 폴더가 구성되지 않아 먼저 구성합니다: ${buildDir}"
         & $cmake -S $CppRoot -B $buildDir
         if ($LASTEXITCODE -ne 0) { throw "cmake 구성에 실패했습니다(종료 코드 ${LASTEXITCODE})." }
@@ -320,7 +287,7 @@ function Invoke-ExeBuild {
     # 생성기 공통 작업 상한이다. 최신 실행 파일도 CMake가 실제 포함 파일/리소스 의존성을 확인하게 한다.
     $buildArguments = @('--build', $buildDir, '--config', 'Release', '--target', 'NetstormCpp', '--parallel', '4')
     # Visual Studio의 내부 컴파일 작업도 제한한다. 다른 생성기에 MSBuild 전용 인자를 전달하지 않는다.
-    if (Select-String -LiteralPath (Join-Path $buildDir 'CMakeCache.txt') -Pattern '^CMAKE_GENERATOR:INTERNAL=Visual Studio ' -Quiet) {
+    if (Select-String -LiteralPath $cacheFile -Pattern '^CMAKE_GENERATOR:INTERNAL=Visual Studio ' -Quiet) {
         $buildArguments += @('--', '/p:UseMultiToolTask=true', '/p:MultiProcMaxCount=4', '/p:EnforceProcessCountAcrossBuilds=true')
     }
     & $cmake @buildArguments

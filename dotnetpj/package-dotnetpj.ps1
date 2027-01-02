@@ -536,11 +536,49 @@ function Get-GitSummary {
     }
 }
 
+# 서버의 Visual C++ 런타임 DLL 을 가져올 폴더를 돌려준다. 세 파일이 모두 있는 폴더 가운데 msvcp140.dll 버전이 가장 높은 것을 쓴다.
+# 런타임이 서버를 빌드한 도구보다 오래되면 실행이 깨질 수 있어, Visual Studio 2026(Insiders 포함)의 재배포 폴더와 시스템 폴더를 함께 비교한다.
+# (2027-01-02 신규. 전에는 System32 의 것만 썼다)
+function Find-ServerRuntimeFolder {
+    param([string[]] $Names) # 모두 있어야 하는 DLL 파일 이름이다.
+    $folders = @(Join-Path $env:SystemRoot 'System32')
+    $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+    if (Test-Path -LiteralPath $vswhere -PathType Leaf) {
+        # 설치마다 재배포 폴더의 버전별 x64 CRT 폴더를 후보에 넣는다.
+        foreach ($root in @(& $vswhere -products '*' -prerelease -version '[18.0,' -property installationPath)) {
+            $folders += @(Get-ChildItem -Path (Join-Path $root 'VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT') -Directory -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+        }
+    }
+    $best = $null
+    $bestVersion = [version]'0.0'
+    # 후보마다 필요한 파일이 모두 있는지 보고 버전이 더 높으면 바꾼다.
+    foreach ($folder in $folders) {
+        if (@($Names | Where-Object { -not (Test-Path -LiteralPath (Join-Path $folder $_) -PathType Leaf) }).Count) { continue }
+        $info = (Get-Item -LiteralPath (Join-Path $folder 'msvcp140.dll')).VersionInfo
+        $version = New-Object version($info.FileMajorPart, $info.FileMinorPart, $info.FileBuildPart, $info.FilePrivatePart)
+        if ($version -gt $bestVersion) { $best = $folder; $bestVersion = $version }
+    }
+    if (-not $best) { throw ('서버에 필요한 런타임이 없습니다: ' + ($Names -join ', ')) }
+    return $best
+}
+
+# 기본 위치의 R.exe 가 cpppj 소스보다 오래됐으면 경고한다. 서버 없이 게임만 고치는 일이 많아 배포를 막지는 않는다.
+# (2027-01-02 신규. 다른 폴더에 cpppj 를 빌드하면 옛 서버가 조용히 들어갈 수 있었다)
+function Show-ServerAgeWarning {
+    param([string] $Source) # 검사할 R.exe 의 경로다.
+    $newest = Get-ChildItem -LiteralPath (Join-Path $RepoRoot 'cpppj\src') -Recurse -File | Where-Object { $_.Extension -in '.cpp', '.h', '.rc' } | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+    $built = (Get-Item -LiteralPath $Source).LastWriteTimeUtc
+    if ($newest -and $built -lt $newest.LastWriteTimeUtc) {
+        Write-Warning ('로컬 서버 R.exe({0:yyyy-MM-dd HH:mm})가 가장 최근 cpppj 소스({1:yyyy-MM-dd HH:mm})보다 오래됐습니다. 서버 코드가 바뀌었으면 cpppj 를 다시 빌드하거나 -ServerExe 로 지정하세요.' -f $built.ToLocalTime(), $newest.LastWriteTimeUtc.ToLocalTime())
+    }
+}
+
 # 배포판에 넣을 로컬 서버와 런타임 DLL 목록을 돌려준다. 서버는 버전 리소스가 11.01 R.exe 인 재빌드 산출물만 받는다.
 # 원본 게임의 R.exe 는 넣지 않는다. 서버를 실행하지 않고 파일 정보만 읽는다. (2026-12-20 2.350 신규)
 function Get-ServerItems {
     param([string] $Source)
-    if (-not $Source) { $Source = Join-Path $RepoRoot 'cpppj\build\bin\Release\R.exe' }
+    $isDefault = -not $Source
+    if ($isDefault) { $Source = Join-Path $RepoRoot 'cpppj\build\bin\Release\R.exe' }
     if (-not (Test-Path -LiteralPath $Source -PathType Leaf)) {
         throw ('로컬 서버 R.exe 가 없습니다: ' + $Source + '  cpppj 를 Release 로 빌드하거나 -ServerExe 로 지정하세요. 서버 없이 묶으려면 -WithoutServer 를 씁니다.')
     }
@@ -548,13 +586,13 @@ function Get-ServerItems {
     if ($info.FileMajorPart -ne 11 -or $info.FileMinorPart -ne 1 -or $info.OriginalFilename -ine 'R.exe') {
         throw ('재빌드 11.01 R.exe 가 아닙니다: ' + $Source)
     }
+    if ($isDefault) { Show-ServerAgeWarning -Source $Source }
     $result = @([pscustomobject]@{ Name = 'R.exe'; Source = $Source })
     # R.exe 가 가져오는 Visual C++ 런타임이다. 받는 PC 에 재배포 패키지가 없어도 실행되게 함께 둔다.
-    foreach ($dll in @('msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll')) {
-        $path = Join-Path (Join-Path $env:SystemRoot 'System32') $dll
-        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw ('서버에 필요한 런타임이 없습니다: ' + $path) }
-        $result += [pscustomobject]@{ Name = $dll; Source = $path }
-    }
+    $runtimeNames = @('msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll')
+    $runtimeFolder = Find-ServerRuntimeFolder -Names $runtimeNames
+    # 고른 폴더의 세 파일을 목록에 더한다.
+    foreach ($dll in $runtimeNames) { $result += [pscustomobject]@{ Name = $dll; Source = (Join-Path $runtimeFolder $dll) } }
     return $result
 }
 
@@ -824,9 +862,11 @@ try {
     }
 
     # 재빌드 로컬 서버와 그 Visual C++ 런타임을 실행 파일 옆에 둔다. 게임은 이 위치의 R.exe 로 서버를 연다.
+    $serverItems = @()
     if (-not $WithoutServer) {
+        $serverItems = @(Get-ServerItems -Source $ServerExe)
         # 로컬 서버 R.exe와 함께 필요한 파일을 배포 항목에 더한다.
-        foreach ($serverItem in (Get-ServerItems -Source $ServerExe)) {
+        foreach ($serverItem in $serverItems) {
             Add-FileItem -Items $items -Entry ($PackageRootName + '/' + $serverItem.Name) -Source $serverItem.Source
         }
         # R.exe 가 길드·관리자·공지 메뉴에 답할 때 읽는 페이지다. 없으면 메뉴를 요청받은 서버가 끝난다. (2026-12-25 DN 2.461 추가)
@@ -867,6 +907,12 @@ try {
     $infoLines.Add(('Executable   : {0}  {1:N0} bytes  built {2:yyyy-MM-dd HH:mm:ss}' -f $ExeName, $exeInfo.Length, $exeInfo.LastWriteTime))
     $infoLines.Add('Executable SHA256: ' + (Get-FileHash -LiteralPath $exePath -Algorithm SHA256).Hash)
     $infoLines.Add(('Game library : Netstorm.dll  version {0}  SHA256 {1}' -f $dllInfo.VersionInfo.FileVersion, (Get-FileHash -LiteralPath $dllPath -Algorithm SHA256).Hash))
+    # 함께 넣은 서버와 런타임의 버전·빌드 시각·해시를 적는다. 어느 서버가 들어갔는지 나중에 확인하기 위해서다. (2027-01-02)
+    foreach ($serverItem in $serverItems) {
+        $serverFile = Get-Item -LiteralPath $serverItem.Source
+        $infoLines.Add(('Root server  : {0}  version {1}  built {2:yyyy-MM-dd HH:mm:ss}  SHA256 {3}' -f $serverItem.Name, $serverFile.VersionInfo.FileVersion, $serverFile.LastWriteTime, (Get-FileHash -LiteralPath $serverItem.Source -Algorithm SHA256).Hash))
+    }
+    if ($WithoutServer) { $infoLines.Add('Root server  : not bundled (-WithoutServer)') }
     $infoLines.Add(('Game data    : {0} files (managed game data and CD SMK)' -f $gameDataCount))
     # 실제 게시에 들어간 두 영상과 동적 디코더를 각각 추적하며 사용자 원천 경로는 기록하지 않는다.
     foreach ($movieName in @('englishintro2x.smk', 'germanintro2x.smk')) {

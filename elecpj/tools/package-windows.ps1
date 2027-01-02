@@ -14,7 +14,10 @@ $TemporaryArchive = $null # 같은 출력 폴더의 이번 임시 파일만 실�
 try {
     if (-not $PSBoundParameters.ContainsKey('OutputFile')) { Write-Host ('정해 둔 배포판 폴더: ' + [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..\dist')) + ' (clean.bat이 비우는 곳)'); $OutputFile = Read-Host '배포 ZIP 저장 위치와 파일명 (빈 값: 취소)' }
     if ([string]::IsNullOrWhiteSpace($OutputFile)) { Write-Output '취소했습니다.'; exit 0 }
-    $ArchivePath = [IO.Path]::GetFullPath($OutputFile.Trim().Trim('"')) # 셸 명령 문자열로 해석하지 않는 실제 파일 경로다.
+    $ArchivePath = $OutputFile.Trim().Trim('"') # 셸 명령 문자열로 해석하지 않는 실제 파일 경로다.
+    # .NET의 현재 폴더는 PowerShell 위치와 다를 수 있으므로 상대 경로는 PowerShell 현재 위치에 붙인다. (2027-01-02)
+    if (-not [IO.Path]::IsPathRooted($ArchivePath)) { $ArchivePath = Join-Path (Get-Location).ProviderPath $ArchivePath }
+    $ArchivePath = [IO.Path]::GetFullPath($ArchivePath)
     if (Test-Path -LiteralPath $ArchivePath) { throw '같은 이름의 파일이 있습니다. 다른 저장 파일명을 지정하십시오.' }
     $ArchiveDirectory = [IO.Path]::GetDirectoryName($ArchivePath) # 임시 파일과 최종 파일이 같은 볼륨에 있어야 원자적으로 게시할 수 있다.
     [IO.Directory]::CreateDirectory($ArchiveDirectory) | Out-Null

@@ -76,7 +76,7 @@ $ScratchTextExtensions = @(
 $RequiredEntries = @(
     'AGENTS.md', 'README.md', 'PREPARE.ps1', 'PREPARE.sh',
     'package-source.bat', 'tools/package-source.ps1', 'docs/source-distribution.md',
-    'cpppj/CMakeLists.txt', 'cpppj/build-cpppj.ps1', 'cpppj/src/app/Loading-147.bmp',
+    'cpppj/CMakeLists.txt', 'cpppj/build-cpppj.ps1', 'cpppj/cmake-tools.ps1', 'cpppj/src/app/Loading-147.bmp',
     'cpppj/assets/MOVIE/englishintro2x.smk', 'cpppj/assets/MOVIE/germanintro2x.smk',
     'dotnetpj/Netstorm.sln', 'dotnetpj/build-smacker.ps1', 'dotnetpj/find-cmake.ps1', 'analyzeManager/AnalyzeManager.csproj',
     'webpj/package.json', 'webpj/package-lock.json', 'elecpj/package.json', 'elecpj/package-lock.json',

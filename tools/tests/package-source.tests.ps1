@@ -67,7 +67,7 @@ try {
     # 제품별 필수 입력과 소스·문서·잠금 파일을 실제 이름/경로로 준비한다.
     foreach ($path in @(
         'AGENTS.md', 'README.md', 'PREPARE.ps1', 'PREPARE.sh',
-        'cpppj/CMakeLists.txt', 'cpppj/build-cpppj.ps1', 'cpppj/src/app/Loading-147.bmp',
+        'cpppj/CMakeLists.txt', 'cpppj/build-cpppj.ps1', 'cpppj/cmake-tools.ps1', 'cpppj/src/app/Loading-147.bmp',
         'dotnetpj/Netstorm.sln', 'dotnetpj/build-smacker.ps1', 'dotnetpj/find-cmake.ps1', 'analyzeManager/AnalyzeManager.csproj',
         'webpj/package.json', 'webpj/package-lock.json', 'elecpj/package.json', 'elecpj/package-lock.json',
         'assets/Netstorm.ico', 'assets/game-data/netstorm.tarc', 'assets/game-data/d/_shapes.shp',

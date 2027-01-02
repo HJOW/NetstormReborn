@@ -182,7 +182,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\cpppj\build-cpppj.ps1 -Mod
 
 직접 CMake를 쓰려면 게임은 `cmake -S cpppj -B cpppj/build -DNETSTORM_BUILD_TESTS=OFF` 후 `cmake --build cpppj/build --config Release --target NetstormCpp --parallel 4`, 통합 테스트는 `-DNETSTORM_BUILD_TESTS=ON` 구성 후 `--target netstorm_tests`, 기존 전체는 ON 구성 후 `--target` 없이 빌드한다. 새 빌드 폴더의 기본값은 OFF지만 기존 캐시는 보존된다. 통합 테스트를 컴파일한 뒤 필요할 때 `ctest --test-dir cpppj/build --build-config Release --output-on-failure`로 실행한다. 선택별 명령 전체는 [README](../README.md#c-복원판-빌드와-실행-cpppj-주력)를 참고한다.
 
-스크립트는 기본 Release/병렬4이며 `-Configuration`, `-Jobs`, `-BuildDirectory`, `-Generator`, `-CMakePath`를 지원한다. 상대 빌드 경로는 저장소 루트 기준이다. `-DryRun`은 명령만 표시하고, `-ConfigureOnly`는 구성까지만 한다. Windows PowerShell5.1과 PowerShell7에서 쓸 수 있다.
+스크립트는 기본 Release/병렬4이며 `-Configuration`, `-Jobs`, `-BuildDirectory`, `-Generator`, `-CMakePath`를 지원한다. 상대 빌드 경로는 저장소 루트 기준이다. `-DryRun`은 명령만 표시하고, `-ConfigureOnly`는 구성까지만 한다. `-TestTarget`은 쉼표로 여러 개를 줄 수 있다. CMake는 빌드 폴더를 구성한 것, PATH, Visual Studio에 든 것 순으로 찾아 4.2 이상인 것을 쓴다. 빌드 폴더가 Visual Studio 2022로 구성됐거나 지워진 Visual Studio를 가리키면 캐시를 버리고 새로 구성하며, `package-cpppj.ps1`도 같다(2027-01-02). Windows PowerShell5.1과 PowerShell7에서 쓸 수 있다.
 
 * Windows 에서는 CMake 가 설치된 Visual Studio 를 찾아 쓴다(개발자 명령 프롬프트가 아니어도 된다). 정식판과 Insiders가 함께 있으면 CMake가 그중 하나를 고른다. 직접 정하려면 새 빌드 폴더를 처음 구성할 때 `cmake`에 `-DCMAKE_GENERATOR_INSTANCE="<설치 폴더>"`를 준다. 실행 파일은 `cpppj/build/bin/Release/Netstorm.exe` 에 생긴다.
 * **Windows 가 아니면 구성 단계에서 멈춘다**(`cpppj builds on Windows only`). 2026-10-05 이전에는 공용 코드를 Linux 에서도 컴파일해 보았지만, 클라이언트 코드가 Win32 를 직접 부르게 되면서 그만두었다.
