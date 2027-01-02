@@ -238,6 +238,18 @@ public static class AiDifficulty
         if (count >= 0) BinaryPrimitives.WriteInt32LittleEndian(settings.Slice(CollectorsOffset, 4), (int)Math.Min((long)count + extra, int.MaxValue));
     }
 
+    /// <summary>난이도의 행동 주기 배율이다. 설정 세 값과 인공지능별 행동 속도(<see cref="AiPace"/>)가 같은 값을 쓴다. 보통과 어려움은 1이다.</summary>
+    /// <param name="level">난이도다.</param>
+    /// <returns>느려짐은 1보다 크고 빨라짐은 1보다 작다.</returns>
+    /// <remarks>2027-01-02 2.529에서 추가했다.</remarks>
+    public static float CycleFactor(AiDifficultyLevel level) => level switch
+    {
+        AiDifficultyLevel.VeryEasy => VeryEasyCycleFactor,
+        AiDifficultyLevel.Easy => EasyCycleFactor,
+        AiDifficultyLevel.VeryHard => VeryHardCycleFactor,
+        _ => 1.0f,
+    };
+
     /// <summary>
     /// 600바이트 인공지능 설정의 복사본에 난이도를 적용해 돌려준다. 입력은 바꾸지 않는다.
     /// 보통과 어려움은 같은 바이트의 복사본이다. 아주 쉬움·쉬움·아주 어려움은 +0x220 다리 그리기 주기·+0x224 물건 갱신 주기·+0x228 이동 간격(float)에 배율을 곱하고,
@@ -254,9 +266,7 @@ public static class AiDifficulty
         byte[] result = settings.ToArray();
         // 보통과 어려움은 원본 값 그대로다
         if (level is AiDifficultyLevel.Normal or AiDifficultyLevel.Hard) return result;
-        float factor = level == AiDifficultyLevel.VeryEasy ? VeryEasyCycleFactor
-            : level == AiDifficultyLevel.Easy ? EasyCycleFactor
-            : level == AiDifficultyLevel.VeryHard ? VeryHardCycleFactor : 1.0f;
+        float factor = CycleFactor(level);
         // 세 주기 필드를 차례로 곱한다. 0 이하/비유한 값(예: 다리 주기 0)은 배율로 바꿀 수 없어 그대로 둔다.
         foreach (int offset in CycleOffsets)
         {

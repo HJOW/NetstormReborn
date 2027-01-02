@@ -21,6 +21,8 @@ public sealed class AiCreateHooks
     public Action<uint, ReadOnlyMemory<byte>>? InitialUpdate { get; init; }
     /// <summary>11차 난이도다. 강제 적 정리 뒤의 현재 설정을 함께 읽어, 생성자가 아직 기록하지 않은 동맹 목록으로 아군/적을 판정한다. 없거나 보통이면 설정을 유지한다.</summary>
     public Func<uint, ReadOnlyMemory<byte>, uint>? Difficulty { get; init; }
+    /// <summary>새로 만든 본체에 난이도의 행동 속도 배율을 알린다. 선택 사항이며 초기 갱신보다 먼저 부른다. 2027-01-02 2.529에서 추가했다.</summary>
+    public Action<uint, double>? Pace { get; init; }
 }
 
 /// <summary>10.78 AI 생성의 색→기존 brain→NoTemple→생성→부착→초기 갱신 순서다.
@@ -76,9 +78,10 @@ public sealed class RawAiCreate
         }
         // 11차: 보통이 아니면 설정 복사본에 난이도 배율을 적용해 생성자와 초기 갱신에 같은 값을 넘긴다(입력 설정은 바꾸지 않는다).
         // 어려움·아주 어려움의 시작 자금·채취 수 가산은 세션의 적 판정 뒤에 별도로 적용한다. (2026-12-22 CPP1493)
+        AiDifficultyLevel level = AiDifficultyLevel.Normal; // 설정 배율과 본체별 행동 속도에 같은 단계를 쓴다.
         if (_hooks.Difficulty is not null)
         {
-            AiDifficultyLevel level = AiDifficulty.FromValue(_hooks.Difficulty(owner, active));
+            level = AiDifficulty.FromValue(_hooks.Difficulty(owner, active));
             if (level != AiDifficultyLevel.Normal)
             {
                 active = AiDifficulty.ApplyAiDifficulty(active, level);
@@ -87,6 +90,7 @@ public sealed class RawAiCreate
         uint brain = construct(owner, active, BrainSize);
         if (brain == 0) throw new InvalidOperationException("실제 AI 생성자가 빈 brain을 반환했다");
         _players.AttachBrain(owner, brain);
+        _hooks.Pace?.Invoke(brain, AiDifficulty.CycleFactor(level));
         update(brain, active);
         return brain;
     }

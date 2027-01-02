@@ -156,7 +156,7 @@ public sealed class RawAiObjectNotice
                 if (Contains(token, 0x384, unchecked((uint)sid)))
                 {
                     Remove(token, 0x384, unchecked((uint)sid));
-                    Time(Body(token), 0x5e0, Need(_now)() + LostCarrierDelay);
+                    Time(Body(token), 0x5e0, Need(_now)() + _memory.Pace(token).Wait(LostCarrierDelay));
                 }
             }
 
@@ -249,7 +249,7 @@ public sealed class RawAiObjectNotice
                 Remove(token, 0x2f4, unchecked((uint)sid));
             }
 
-            Time(Body(token), 0x5b8, 0.0);
+            Time(Body(token), 0x5b8, added ? _memory.Pace(token).FinishSupply(Need(_now)()) : 0.0); // 난이도가 느리면 지은 시간만큼 더 쉰다.
         }
 
         if ((genus & 0x4000u) != 0 && _pool.Slot(sid)[10] != Need(_outpostType)())
@@ -317,7 +317,7 @@ public sealed class RawAiObjectNotice
 
         if (added && (genus & 0x4200u) != 0)
         {
-            Time(Body(token), 0x5c0, 0.0);
+            Time(Body(token), 0x5c0, _memory.Pace(token).FinishBuilding(Need(_now)())); // 난이도가 느리면 지은 시간만큼 더 쉰다.
         }
     }
 
@@ -447,7 +447,7 @@ public sealed class RawAiObjectNotice
         byte[] body = Body(token);
         double rate = BitConverter.UInt32BitsToSingle(Read(body, 0x228));
         Time(body, 0x5a8, rate + Need(_now)());
-        Time(body, 0x5b0, rate + 1.0 + Need(_now)());
+        Time(body, 0x5b0, (rate + _memory.Pace(token).Wait(1.0)) + Need(_now)());
         Need(_hooks.Log)(token, new AiObjectLog(AiObjectLogKind.Built, unchecked((uint)sid), unchecked((uint)type), ix, iy));
     }
 

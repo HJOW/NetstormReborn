@@ -169,10 +169,12 @@ public sealed class RawAiDeployment
         if ((Type(type).Flags2 & 0x800u) != 0)
         {
             Deadline(token, 0x5b8);
+            _memory.Pace(token).PlaceSupply(Need(_globals.Now)());
         }
         if ((Type(type).Flags2 & 0x4200u) != 0)
         {
             Deadline(token, 0x5c0);
+            _memory.Pace(token).PlaceBuilding(Need(_globals.Now)());
         }
         return true;
     }
@@ -194,7 +196,7 @@ public sealed class RawAiDeployment
     /// <summary>실제 배치 하위가 반환한 뒤의 현재 시각으로 기한 두 DWORD를 쓴다.</summary>
     private void Deadline(uint token, int offset)
     {
-        ulong bits = BitConverter.DoubleToUInt64Bits(Need(_globals.Now)() + DeploymentDelay);
+        ulong bits = BitConverter.DoubleToUInt64Bits(Need(_globals.Now)() + _memory.Pace(token).Wait(DeploymentDelay));
         Field(token, offset, unchecked((uint)bits));
         Field(token, offset + 4, unchecked((uint)(bits >> 32)));
     }

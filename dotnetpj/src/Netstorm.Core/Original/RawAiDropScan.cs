@@ -341,7 +341,7 @@ public sealed class RawAiDropScan
         int top = Ftol(bounds.Top);
         int right = Ftol(bounds.Right);
         int bottom = Ftol(bounds.Bottom);
-        int budget = (flags & 0x800u) != 0 ? SupplyBudget : NormalBudget;
+        int budget = _memory.Pace(token).Budget((flags & 0x800u) != 0 ? SupplyBudget : NormalBudget);
         // 각 호출의 flags/경계는 snapshot이고 본체 진행/소유자/지도를 각 원문 위치에서 새로 읽는 반복문이다.
         do
         {

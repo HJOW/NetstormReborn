@@ -208,6 +208,7 @@ public sealed partial class HostSession
             IslandTemple = region => islands.Temple(checked((int)region)),
             DestroyTemple = destroyTemple,
             Difficulty = difficulty,
+            Pace = (brain, factor) => AiBrainMemory.Pace(brain).Reset(factor), // 11차: 모든 행동이 같은 배율을 쓰도록 본체별 속도에 적는다. (2027-01-02 2.529)
             Construct = (owner, settings, size) =>
             {
                 // 20차 개선 AI: 생성자가 본체를 만들기 직전의 설정으로 이 AI의 전략 판본을 정하고, 만든 직후 등록한다.

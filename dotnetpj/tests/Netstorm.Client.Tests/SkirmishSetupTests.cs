@@ -68,6 +68,9 @@ public sealed class SkirmishSetupTests
     public void BuildsLaunchScript()
     {
         Assert.True(SkirmishStartIslands.Pool.Length >= SkirmishSetup.MaxAi + 1);
+        // 신전과 워크샾 세 기를 놓을 자리가 없어 인공지능이 멈추던 영역이 되돌아오지 않게 한다. (2027-01-02 2.529)
+        (string, int)[] small = [("FWOS9", 3), ("Imp3", 5), ("Thundere", 1), ("Thundere", 2), ("school5", 0), ("school5", 1), ("school5", 2), ("sw_m2", 2), ("tnron42", 5)];
+        Assert.Empty(SkirmishStartIslands.Pool.Intersect(small));
         var settings = new SkirmishSettings { AiCount = 3 };
         settings.Ai[0] = settings.Ai[0] with { Ally = true };
         settings.Bans.AddRange(["outpost", "sunCannon"]);

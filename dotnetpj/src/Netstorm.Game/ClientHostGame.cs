@@ -1072,7 +1072,7 @@ public sealed partial class ClientHostGame : Game
             var terrainBinding = session.BuildTerrainBinding(storage.Types, session.TerrainDiagnostics, new IslandRuntimeHooks
             {
                 SetResidenceOwner = session.SetFortObjectOwner, // 현재 실제 거주 구역도 같은 가상 Owner 분배기를 사용한다.
-                Assertion = _ => throw new InvalidOperationException("시작 흐름의 Runtime 진단은 원본 분류와 불일치한다"),
+                Assertion = RecordIslandAssertion, // 원본처럼 기록만 남기고 계속한다. 지도 가장자리에 닿은 시작 섬에서 실제로 온다. (2027-01-02 2.529)
             });
             // 농지 군집 배치 실결선. Generate 현장의 빈 place를 실제 파이프라인·단일·군집으로 잇는다.
             // 근거: cpppj RawCampaignSession.cpp 1826~1858행과 RawNormalTerrainWorldBinding.cpp 36~40행이다. (2026-11-18 0.614)
@@ -1123,7 +1123,7 @@ public sealed partial class ClientHostGame : Game
                 new IslandRuntimeHooks
                 {
                     SetResidenceOwner = session.SetFortObjectOwner, // 현재 실제 거주 구역도 같은 가상 Owner 분배기를 사용한다.
-                    Assertion = _ => throw new InvalidOperationException("시작 흐름의 Runtime 진단은 원본 분류와 불일치한다"),
+                    Assertion = RecordIslandAssertion, // 원본처럼 기록만 남기고 계속한다. 지도 가장자리에 닿은 시작 섬에서 실제로 온다. (2027-01-02 2.529)
                 },
                 new FortWorldLoadHooks
                 {

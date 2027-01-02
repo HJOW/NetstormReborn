@@ -14,4 +14,13 @@ public sealed partial class ClientHostGame
     /// <param name="expression">원문 식이다.</param><param name="file">원문 파일이다.</param><param name="line">원문 행이다.</param>
     private void NativeDisplayAssertion(string expression, string file, uint line) =>
         ErrorLog.RecordDisplayAssertion(_gameplay.AiDebug.AssertionDetail.Value, expression, file, line);
+
+    /// <summary>섬 목록의 원본 진단을 표시 진단으로 기록하고 계속한다. 원본도 <c>AssertDisplay</c> 뒤에 소유자 변경을 이어 간다.</summary>
+    /// <param name="assertion">없는 섬 번호(<c>exists( islandId )</c>) 또는 지도 밖으로 나간 섬 경계(<c>bcr.isValid()</c>, Islandlist.cpp 676행)다.</param>
+    /// <remarks>2027-01-02 2.529에서 추가했다. 전에는 예외를 던져, 시작 섬이 지도 가장자리에 닿은 스커미시에서 신전이 완공되면 게임이 꺼졌다.</remarks>
+    private void RecordIslandAssertion(Netstorm.Core.Original.IslandRuntimeAssertion assertion)
+    {
+        bool bounds = assertion == Netstorm.Core.Original.IslandRuntimeAssertion.InvalidBounds;
+        _surfaceGlobals.Storage.AssertDisplay(bounds ? "bcr.isValid()" : "exists( islandId )", "\\Ns\\O\\Islandlist.cpp", bounds ? 0x2a4u : 0x28fu);
+    }
 }

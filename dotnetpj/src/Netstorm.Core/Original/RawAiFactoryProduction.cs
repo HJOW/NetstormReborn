@@ -140,6 +140,11 @@ public sealed class RawAiFactoryProduction
         {
             return;
         }
+        // 11차: 느린 난이도는 완공 뒤 휴식이 끝난 다음 생산을 준비한다. (2027-01-02 2.529)
+        if (_memory.Pace(token).Resting(Need(_globals.Now)()))
+        {
+            return;
+        }
         if (Signed(Field(token, 0x314)) < 1)
         {
             if (Field(token, 0x314) == 0 && Field(token, 0x2cc) != 0 && Signed(Field(token, 0x320)) > 0)
@@ -217,7 +222,7 @@ public sealed class RawAiFactoryProduction
         double rate = BitConverter.UInt32BitsToSingle(Field(token, 0x228));
         double now = Need(_globals.Now)();
         ulong first = BitConverter.DoubleToUInt64Bits(rate + now);
-        ulong second = BitConverter.DoubleToUInt64Bits((rate + 1.0) + now);
+        ulong second = BitConverter.DoubleToUInt64Bits((rate + _memory.Pace(token).Wait(1.0)) + now);
         Field(token, 0x5a8, unchecked((uint)first));
         Field(token, 0x5ac, unchecked((uint)(first >> 32)));
         Field(token, 0x5b0, unchecked((uint)second));

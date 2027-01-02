@@ -22,6 +22,8 @@ public sealed class RawAiBrainMemory
     private readonly AiBrainMemoryFill _fill;
     /// <summary>살아 있는 실제 블록의 유일한 소유자다.</summary>
     private readonly Dictionary<uint, byte[]> _blocks = [];
+    /// <summary>본체 토큰별 난이도 행동 속도이며 원본0xb08 바이트 밖에 따로 둔다. 2027-01-02 2.529에서 추가했다.</summary>
+    private readonly Dictionary<uint, AiPace> _paces = [];
     /// <summary>성공한 할당의 순서와 크기다.</summary>
     private readonly List<AiBrainAllocation> _allocations = [];
     /// <summary>유효 블록의 실제 해제 순서다.</summary>
@@ -60,12 +62,24 @@ public sealed class RawAiBrainMemory
     {
         if (token == 0) return;
         if (!_blocks.Remove(token)) throw new InvalidOperationException("AI 실제 소유자 없는 메모리 해제");
+        _paces.Remove(token);
         _frees.Add(token);
     }
 
     /// <summary>현재 살아 있는 블록 전체를 빌린다. 해제된 토큰은 다시 조회할 수 없다.</summary>
     public byte[] Bytes(uint token) => _blocks.TryGetValue(token, out byte[]? raw)
         ? raw : throw new ArgumentOutOfRangeException(nameof(token), "AI 살아 있는 소유 메모리 누락");
+
+    /// <summary>살아 있는 본체의 난이도 행동 속도다. 정한 적이 없으면 배율 1이며 본체를 해제하면 함께 사라진다.</summary>
+    /// <param name="token">살아 있는 본체 토큰이다.</param>
+    /// <exception cref="ArgumentOutOfRangeException">해제되었거나 없는 토큰이다.</exception>
+    /// <remarks>2027-01-02 2.529에서 추가했다.</remarks>
+    public AiPace Pace(uint token)
+    {
+        if (!_blocks.ContainsKey(token)) throw new ArgumentOutOfRangeException(nameof(token), "AI 살아 있는 소유 메모리 누락");
+        if (!_paces.TryGetValue(token, out AiPace? pace)) _paces[token] = pace = new();
+        return pace;
+    }
 
     /// <summary>해당 실제 블록이 현재 살아 있는지 조회한다.</summary>
     public bool Contains(uint token) => _blocks.ContainsKey(token);

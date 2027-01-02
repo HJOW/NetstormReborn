@@ -243,7 +243,7 @@ public sealed class RawAiCollectors
         ulong first = BitConverter.DoubleToUInt64Bits(rate + now);
         Field(token, 0x5a8, unchecked((uint)first));
         Field(token, 0x5a8 + 4, unchecked((uint)(first >> 32)));
-        ulong second = BitConverter.DoubleToUInt64Bits(rate + 1.0 + now);
+        ulong second = BitConverter.DoubleToUInt64Bits((rate + _memory.Pace(token).Wait(1.0)) + now);
         Field(token, 0x5b0, unchecked((uint)second));
         Field(token, 0x5b0 + 4, unchecked((uint)(second >> 32)));
         if (Field(token, 0xb00) != 0)

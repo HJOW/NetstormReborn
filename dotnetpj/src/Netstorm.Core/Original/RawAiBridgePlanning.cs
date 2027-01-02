@@ -162,7 +162,7 @@ public sealed class RawAiBridgePlanning
     public void DelayRetry(uint token)
     {
         double delay = _candidates.Field(token, 0x350) == 0 ? 40.0 : 120.0;
-        ulong bits = BitConverter.DoubleToUInt64Bits(Now() + delay);
+        ulong bits = BitConverter.DoubleToUInt64Bits(Now() + _candidates.Pace(token).Wait(delay));
         _candidates.Field(token, 0x5d0, (uint)bits);
         _candidates.Field(token, 0x5d4, (uint)(bits >> 32));
     }

@@ -315,7 +315,7 @@ public sealed class RawAiPriestActions
     /// <param name="delay">더할 지연이다.</param>
     private void Deadline(uint token, int at, double delay)
     {
-        ulong value = BitConverter.DoubleToUInt64Bits(GlobalDouble(_globals.Now) + delay);
+        ulong value = BitConverter.DoubleToUInt64Bits(GlobalDouble(_globals.Now) + _memory.Pace(token).Wait(delay));
         Field(token, at, (uint)value);
         Field(token, at + 4, (uint)(value >> 32));
     }
@@ -452,11 +452,18 @@ public sealed class RawAiPriestActions
 
         if (Need(_hooks.Path)(priest).Value != 0)
         {
+            _ = _memory.Pace(token).UnitReady(priest.Value, true, GlobalDouble(_globals.Now));
             _ = Need(_hooks.MaxHitPoints)(priest);
             return;
         }
 
         if (!Ready(token, 0x5c0))
+        {
+            return;
+        }
+
+        // 11차: 느린 난이도의 사제는 이동한 시간만큼 쉰 뒤 다음 명령을 받는다. (2027-01-02 2.529)
+        if (!_memory.Pace(token).UnitReady(priest.Value, false, GlobalDouble(_globals.Now)))
         {
             return;
         }

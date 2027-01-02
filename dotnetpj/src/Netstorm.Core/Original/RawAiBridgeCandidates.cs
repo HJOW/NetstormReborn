@@ -150,6 +150,10 @@ public sealed class RawAiBridgeCandidates
         return raw;
     }
 
+    /// <summary>같은 본체의 난이도 행동 속도다. 다리 계획이 포기한 간헐천의 재시도 대기에 쓴다. 2027-01-02 2.529에서 추가했다.</summary>
+    /// <param name="token">살아 있는 실제 본체 토큰이다.</param>
+    internal AiPace Pace(uint token) => _memory.Pace(token);
+
     /// <summary>원본이 각 위치에서 다시 읽는 현재 필드를 캐시하지 않는다. 2026-11-25 R4-5b 다리 후보 이식에서 추가됐다.</summary>
     /// <param name="token">살아 있는 실제 본체 토큰이다.</param>
     /// <param name="offset">읽을 위치다.</param>

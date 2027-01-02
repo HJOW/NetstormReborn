@@ -1675,7 +1675,7 @@ cpppj/src/client/SessionStateDump.h	Netstorm.Client/Automation/SessionStateDump.
 cpppj/src/client/SkirmishSetup.cpp	Netstorm.Client/SkirmishSetup.cs	05420d4290f9c2985fe9e8348d3a227e9a2f4ac9	port
 cpppj/src/client/SkirmishSetup.cpp	Netstorm.Game/ClientHostGame.Skirmish.cs	05420d4290f9c2985fe9e8348d3a227e9a2f4ac9	port
 cpppj/src/client/SkirmishSetup.h	Netstorm.Client/SkirmishSetup.cs	bda77381e54bc382937c720047ee4441086b46d7	port
-cpppj/src/client/SkirmishStartIslands.inc	Netstorm.Client/SkirmishStartIslands.cs	bda77381e54bc382937c720047ee4441086b46d7	port
+cpppj/src/client/SkirmishStartIslands.inc	Netstorm.Client/SkirmishStartIslands.cs	8d761a63217835a33796098f1abfd48e64c722de	port
 cpppj/src/client/SmackerDecoder.cpp	Netstorm.Game/WindowsSmackerDecoder.cs	bd4df86f1029b008a45236459d3b52f76803cfb2	port
 cpppj/src/client/SmackerDecoder.h	Netstorm.Game/WindowsSmackerDecoder.cs	bd4df86f1029b008a45236459d3b52f76803cfb2	port
 cpppj/src/client/SoloMapCatalog.cpp	Netstorm.Client/Mission/SoloMapCatalog.cs	75dad0f349ec6ada0d070afe2ab0700824b01637	port
@@ -1930,8 +1930,8 @@ cpppj/src/client/WarningMessages.h	Netstorm.Client/Host/HostWarningMessages.cs	c
 cpppj/src/client/WindowTitle.cpp	Netstorm.Client/WindowTitle.cs	8a8e90a5b119dccf3a347682a61946f872243dcc	port
 cpppj/src/client/WindowTitle.h	Netstorm.Client/WindowTitle.cs	8a8e90a5b119dccf3a347682a61946f872243dcc	port
 cpppj/src/o/AiAllianceSide.h	Netstorm.Core/Original/AiAllianceSide.cs	382ec33feca7a418dccd62c599abdbebb88e07e8	port
-cpppj/src/o/AiDifficulty.cpp	Netstorm.Core/Original/AiDifficulty.cs	80b8dbea50a39c64624f856503c8b0f7c79f1f4e	port
-cpppj/src/o/AiDifficulty.h	Netstorm.Core/Original/AiDifficulty.cs	80b8dbea50a39c64624f856503c8b0f7c79f1f4e	port
+cpppj/src/o/AiDifficulty.cpp	Netstorm.Core/Original/AiDifficulty.cs	8d761a63217835a33796098f1abfd48e64c722de	port
+cpppj/src/o/AiDifficulty.h	Netstorm.Core/Original/AiDifficulty.cs	8d761a63217835a33796098f1abfd48e64c722de	port
 cpppj/src/o/BaseFile.cpp	Netstorm.Assets/GameFileSystem.cs	bcc0afedf086c0b2ad4c589f494ea5f3faa97cad	port
 cpppj/src/o/BaseFile.cpp	Netstorm.Assets/GameFileSystem.OpenMetadata.cs	0444b4b6c163de9b6ee48fbbc8e17a7e9b2bbd19	port
 cpppj/src/o/BaseFile.cpp	Netstorm.Assets/TaffArchive.cs	0444b4b6c163de9b6ee48fbbc8e17a7e9b2bbd19	port
@@ -3538,6 +3538,8 @@ cpppj/src/o/RawPlayerNotification.cpp	Netstorm.Core/Original/RawPlayerNotificati
 cpppj/src/client/ConfigurationCommandInput.cpp	Netstorm.Game/ClientHostGame.FramePacing.cs	9e20b1c9f75d16a90f7a6edaf9c029f23a3b182a	port
 cpppj/src/o/AiPriestSafety.cpp	Netstorm.Core/Original/AiPriestSafety.cs	cd1d9a5ed1655ea969a3c6994b4ce563d5884092	port
 cpppj/src/o/AiPriestSafety.h	Netstorm.Core/Original/AiPriestSafety.cs	cd1d9a5ed1655ea969a3c6994b4ce563d5884092	port
+cpppj/src/o/AiPace.cpp	Netstorm.Core/Original/AiPace.cs	8d761a63217835a33796098f1abfd48e64c722de	port
+cpppj/src/o/AiPace.h	Netstorm.Core/Original/AiPace.cs	8d761a63217835a33796098f1abfd48e64c722de	port
 cpppj/src/client/NsmapDocument.cpp	Netstorm.Client/Host/NsmapDocument.cs	7e53b28a65cf48e500ac247668fe0d6f339a56ff	port
 cpppj/src/client/NsmapDocument.h	Netstorm.Client/Host/NsmapDocument.cs	7e53b28a65cf48e500ac247668fe0d6f339a56ff	port
 cpppj/src/client/NsmapEdit.cpp	Netstorm.Client/Host/NsmapEdit.cs	913216f5c814972d531a9ca0f901913b568e90ad	port

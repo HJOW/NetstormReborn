@@ -580,7 +580,14 @@ public sealed class RawAiCarrierActions
             Need(_hooks.Assertion)("!( s.getGenus() & gPRIEST )", 0xc0a);
         }
 
-        if (Need(_hooks.Path)(carrier).Value == 0)
+        bool moving = Need(_hooks.Path)(carrier).Value != 0; // 경로는 원본처럼 한 번만 조회한다.
+        // 11차: 느린 난이도의 채취 유닛은 이동한 시간만큼 쉰 뒤 다음 명령을 받는다. (2027-01-02 2.529)
+        if (!_memory.Pace(token).UnitReady(carrier.Value, moving, GlobalDouble(_globals.Now)))
+        {
+            return;
+        }
+
+        if (!moving)
         {
             if (MayCapture(token, carrier))
             {
