@@ -29,6 +29,8 @@ public sealed partial class HostSession
         if (_worldFlyerPostPop is not null) body.SetFlyerPostPop(_worldFlyerPostPop);
         if (_worldBuriedPostPop is not null) body.SetBuriedPostPop(_worldBuriedPostPop);
         if (_worldStreak is not null) body.SetTeleportPrefix(TeleportPostPopPrefix);
+        // 미리 골라 둔 미완성 유닛이 완성돼 다시 놓일 때 이동 선택으로 바뀌게 한다. 2027-01-03 DN-CURSOR-1(2.532)에서 연결했다.
+        if (Pool.Edition == OriginalEdition.Patch1078) body.BindPatchSelectionRecheck(RecheckSelectionAfterPop);
         Func<IDisposable>? pin = _runtimePin; body.BindRuntimePin(pin is null ? null : () => pin()); return body;
     }
     /// <summary>실제 outer owner 공개 뒤 현재 pin 장치만 연결하며 조회/초기화는 하지 않는다.</summary>

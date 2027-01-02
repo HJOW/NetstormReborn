@@ -66,6 +66,15 @@ public sealed partial class HostSession
         link.Selection.RecheckMouse(find);
     }
 
+    /// <summary>이 세션의 물체가 놓인 직후, 기억해 둔 자리의 유닛이 완성됐으면 다시 골라 이동 선택으로 바꾼다.</summary>
+    /// <remarks>
+    /// 사용법은 세션이 만든 모든 후처리 부모에 연결해 두는 것이다. 기억해 둔 유닛이 없으면 찾기 전에 끝난다.
+    /// 이 연결이 없어 미완성 유닛을 고른 채 기다리면 완성된 뒤에도 커서가 화살표로 남았다.
+    /// 근거: cpppj RawCampaignSession.cpp의 BindPatchSelectionRecheck. 2027-01-03 DN-CURSOR-1(2.532)에서 추가했다.
+    /// </remarks>
+    private void RecheckSelectionAfterPop() => RecheckActiveSelection((x, y, type) =>
+        unchecked((uint)FindWorldTypeAt(BitConverter.UInt32BitsToSingle(x), BitConverter.UInt32BitsToSingle(y), type)));
+
     /// <summary>살아 있는 실제 선택 객체의 단일 선택을 해제한다. 원문 낙하 선택 해제는 Select(0,0,1)와 같다.</summary>
     /// <remarks>2026-11-25 0.994에서 RU-4c용으로 추가했다. 근거: cpppj RawCampaignSession.cpp 2549행의 clearSelection.</remarks>
     public void ClearActiveSelection() => SelectViaActiveSelection(0, 0, 1);

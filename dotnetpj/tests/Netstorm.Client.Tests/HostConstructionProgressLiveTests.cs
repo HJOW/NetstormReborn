@@ -67,6 +67,33 @@ public sealed partial class HostPriestWorldLiveTests
         Assert.NotEmpty(scene.Visuals.Dirty.Entries);
     }
 
+    /// <summary>미완성 골렘을 미리 골라 두면 완성되는 순간 다시 누르지 않아도 이동 선택(강조 5)으로 바뀐다.</summary>
+    /// <remarks>완성 재배치의 선택 재검사가 빠져 커서가 화살표로 남던 결함의 회귀 검사다. 2027-01-03 DN-CURSOR-1(2.532)에서 추가했다.</remarks>
+    [Fact, SupportedOSPlatform("windows")]
+    public void SelectedUnfinishedCarrierEntersMoveModeOnCompletion()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        using var scene = new BombStrikeContext(); HostSession session = scene.Session; TerrainStampHooks stamp = session.BuildTerrainStampHooks(scene.Types);
+        // 골렘 발밑에 실제 땅을 깐다.
+        for (int x = 46; x <= 50; x++) { int ground = stamp.Create!(97, 1); stamp.Pop!(ground, x, 62, 0x02000061); }
+        int golem = session.BuildPlayerWorldHooks().Create!(133, 0); session.BuildPlayerWorldHooks().SetOwner!(golem, 1);
+        session.Pool.AllocatedBytes(golem)[40] |= 1; session.PopWorldObject(golem, 48, 62, 9); RawHp(session, golem, 0);
+        // 이동 강조 요청만 기록하고 나머지 화면·소리 장치는 비운 실제 선택 본체다.
+        var modes = new List<uint>();
+        var selection = session.MakeUserSelection(scene.Types, session.Gameplay.Selection.SelectionState(), new()
+        {
+            Paused = () => 0, Enabled = () => 1, Blocked = () => 0, Dump = _ => { }, Highlight = modes.Add, SelectNotice = (_, _) => { }, Refresh = _ => { },
+            RangeType = _ => 0, Dais = () => 999, Content = _ => 0, Moving = _ => 0, Editor = () => 0, LocalOwner = () => 1, MovementPreview = _ => { },
+            ManaProcess = () => 50, RangeProcess = () => 51, ProcessNotice = (_, _, _, _) => { }, Sound = (_, _, _, _) => { },
+        });
+        session.ProcessTime.Value = 2; scene.Visuals.PrepareFrame(2, 1); session.WorldConstructionProgress.Start(golem, 4);
+        Assert.Equal((uint)golem, session.SelectViaActiveSelection((uint)golem, 0, 1)); Assert.DoesNotContain(5u, modes);
+        double end = Progress(session).Fields.End; scene.Visuals.PrepareFrame(end, 2); session.AdvanceMissionFrame(end - 2);
+        Assert.Equal(0, session.Pool.Slot(golem)[40] & 1); Assert.Equal((uint)golem, session.Gameplay.Selection.Selected.Value);
+        Assert.Equal(1, modes.Count(mode => mode == 5)); Assert.Equal(0u, session.Gameplay.Selection.MouseType.Value);
+        GC.KeepAlive(selection);
+    }
+
     /// <summary>시작뒤권한/즉시완료/프로세스역할을같은현재GameAux/세션시각에서읽는다.</summary>
     [Fact, SupportedOSPlatform("windows")]
     public void ProductConstructionProgressUsesCurrentAuthorityQuickAndRole()

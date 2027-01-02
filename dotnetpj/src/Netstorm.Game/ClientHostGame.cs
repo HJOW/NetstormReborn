@@ -153,6 +153,12 @@ public sealed partial class ClientHostGame : Game
     /// <summary>창 모드로 돌아올 때 복구할 클라이언트 크기.</summary>
     private Point _windowedSize;
 
+    /// <summary>전체 화면으로 가기 전의 창 안쪽 좌표. 처음부터 전체 화면이면 null이다. 2027-01-03 DN-WINPOS-1(2.532)에서 추가했다.</summary>
+    private Point? _windowedPosition;
+
+    /// <summary>전체 화면을 거쳐 다음 창 전환 때 자리를 되돌려야 하는지. 창 크기만 바꿀 때는 거짓이라 창이 움직이지 않는다.</summary>
+    private bool _restoreWindowPosition;
+
     /// <summary>마지막 물리 폴링 뒤 관측한 가상 키 눌림.</summary>
     private readonly HashSet<int> _pressedSince = [];
 
@@ -1835,7 +1841,20 @@ public sealed partial class ClientHostGame : Game
         _graphics.PreferredBackBufferWidth = _windowedSize.X;
         _graphics.PreferredBackBufferHeight = _windowedSize.Y;
         _graphics.ApplyChanges();
+        if (_restoreWindowPosition) RestoreWindowPosition();
         ApplyConfiguredScreenMode(false);
+    }
+
+    /// <summary>전체 화면에서 막 돌아온 창을 전에 있던 자리로 옮긴다. 테두리가 다시 붙은 뒤에 호출해야 제목 표시줄 높이를 알 수 있다.</summary>
+    /// <remarks>2027-01-03 DN-WINPOS-1(2.532)에서 추가했다.</remarks>
+    private void RestoreWindowPosition()
+    {
+        _restoreWindowPosition = false;
+        var bounds = SdlLibrary.Bounds(Window.Handle); Point now = Window.Position;
+        var display = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode;
+        (int x, int y) = WindowPlacement.AfterFullscreen(_windowedPosition is { } saved ? (saved.X, saved.Y) : null, (_windowedSize.X, _windowedSize.Y),
+            (now.X - bounds.Left, now.Y - bounds.Top, bounds.Right - now.X - bounds.Width, bounds.Bottom - now.Y - bounds.Height), (display.Width, display.Height));
+        Window.Position = new Point(x, y);
     }
 
     /// <summary>전체화면 borderless 로 바꾼다. 모니터 장치 모드는 바꾸지 않는다.</summary>
@@ -1847,7 +1866,9 @@ public sealed partial class ClientHostGame : Game
         {
             _windowedSize = new Point(
                 Math.Max(1, Window.ClientBounds.Width), Math.Max(1, Window.ClientBounds.Height));
+            _windowedPosition = Window.Position;
         }
+        _restoreWindowPosition = true;
         _graphics.HardwareModeSwitch = false;
         Window.IsBorderless = true;
         _graphics.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width;
