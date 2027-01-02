@@ -6,7 +6,7 @@
 # 점검 결과 설치되어 있지 않은 항목은 자동으로 설치한 뒤 다시 점검한다.
 # Windows 용 PREPARE.ps1 과 같은 항목·흐름을 따르며, Windows 전용 도구는 Linux 대체 도구로 바꿨다.
 #   - x64dbg, Process Monitor → Wine (winedbg 동적 분석, WINEDEBUG=+file 로 파일 접근 관찰)
-#   - VS Build Tools 2022(C++) → gcc/g++/make
+#   - VS Build Tools 2026(C++) → gcc/g++/make
 #
 # 사용법:
 #   bash ./PREPARE.sh                  # 항목 선택 후 점검·설치

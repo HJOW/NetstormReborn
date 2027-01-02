@@ -142,7 +142,7 @@ Omit `-CheckOnly` or `--check-only` to open tool selection and installation. REA
 
 # C++ build and run (cpppj, main line)
 
-You need Windows 10/11, CMake 3.21 or later, and a C++20 compiler (Visual Studio 2022 or later, or the C++ tools in Build Tools). This build uses the Win32 API directly and is Windows only. Run from the repository root:
+You need Windows 10/11, CMake 4.2 or later, and the C++ tools of Visual Studio 2026 or Build Tools 2026. This build uses the Win32 API directly and is Windows only. Run from the repository root:
 
 Run this script to choose **game / combined tests / everything** from a menu. An empty answer cancels.
 
@@ -205,7 +205,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File cpppj\package-cpppj.ps1 D:\d
 
 Run the commands below from the project root (`NetstormReborn`). The game is written in C# with MonoGame DesktopGL (window, input and sound), its display output uses Vulkan (default) or DirectX 12, and the target framework is `net10.0`. The executable project is `Netstorm.Game` (output `Netstorm.exe`); it can currently be played through the menus, campaign, tutorials, skirmish and Edit; see the development status above for known defects and remaining work.
 
-Windows builds also require CMake 3.21 or later and the Visual Studio 2022 or Build Tools C++ tools alongside the .NET 10 SDK. The existing upstream Smacker C decoder is automatically built as a separate, replaceable `NetstormSmacker.dll`; publishing includes its corresponding source and LGPL license. Players do not need CMake or a compiler. See the [DN 1.247 record](docs/dotnet-canon-1247-20261129.md) for manual decoder builds and verification scope.
+Windows builds also require CMake 4.2 or later and the C++ tools of Visual Studio 2026 or Build Tools 2026 alongside the .NET 10 SDK. The existing upstream Smacker C decoder is automatically built as a separate, replaceable `NetstormSmacker.dll`; publishing includes its corresponding source and LGPL license. Players do not need CMake or a compiler. See the [DN 1.247 record](docs/dotnet-canon-1247-20261129.md) for manual decoder builds and verification scope.
 
 Builds, publishing and ZIP packages include the English and German intros. The `englishintro2x.smk` and `germanintro2x.smk` files are read from `cpppj/assets/MOVIE` in this repository (or from `assets/game-data/MOVIE` first, if both files are there). To use another source, pass `-p:MovieSourceDirectory="D:\NetstormMedia"` to `dotnet build`, or `-MovieSourceDirectory "D:\NetstormMedia"` to the packaging script. A supplied `-PublishDir` must already contain both movies and the decoder source and license.
 

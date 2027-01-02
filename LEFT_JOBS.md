@@ -92,6 +92,12 @@
   - **네 번째 결과(2027-01-02, 사용자 전달, `cpp-build-test`):** 빌드는 지나고 시험에서 검사 8개가 실패했다. GitHub의 짧은 TEMP 경로(`RUNNER~1`)로 생긴 시험 쪽 문제 7개와 Visual Studio 2022에서만 나는 정규식 예외 1개였다. 같은 조건을 만들어 8개를 재현했고 [CP1614](docs/cpp-ci-fix-1614-20270102.md)에서 모두 고쳤다. dotnetpj 작업은 최근 실행에서 두 OS 모두 성공이다. 남은 것은 사용자가 올린 뒤의 `cpp-build-test` 성공 확인이다.
   - 완료 기준: 위 수정이 들어간 실행에서 dotnetpj 두 작업과 cpppj 작업이 끝까지 통과한다.
 - [x] **CM-CI-3 cpppj CI의 병렬 빌드와 실패 시험 모아 보기(2027-01-02 사용자 지시).** 빌드에 `build-cpppj.ps1`과 같은 병렬 옵션을 코어 수만큼 넣었다(전에는 차례로 빌드해 약 3시간). 시험이 실패하면 `tools/ci_cpp_test_failures.py`가 실패한 시험의 이름과 위치를 마지막 단계와 실행 요약 화면에 보여 주고, 도중에 죽었으면 마지막으로 끝난 시험을 알린다. 짝을 짓기 위해 `TestMain.cpp`가 시험마다 출력을 내보낸다. 확인(HJOW-Athlon): Visual Studio 2022와 CI의 명령 그대로 새 폴더에 전체 빌드 종료 0(10개 병렬 1,958초), 그 결과물로 5,661건 실패 0, 일부러 낸 실패 4건의 이름과 위치 표시. GitHub에서 줄어드는 시간은 CM-CI-2의 실행에서 함께 본다.
+<a id="cm-vs-1"></a>
+
+- [x] **CM-VS-1 빌드 도구를 Visual Studio 2026 / Build Tools 2026으로(2027-01-02 사용자 지시).** cpppj·dotnetpj·threepj의 빌드 요구사항을 2022에서 올렸다. CMake는 2026 생성기가 생긴 4.2 이상이 필요하다.
+  - **바뀐 것:** cpppj는 2026보다 낮은 MSVC를 구성 단계에서 거절하고, 프리셋 이름이 `vs2022`에서 `vs2026`이 됐다. 배포 스크립트는 2026 이상의 런타임 DLL만 VS 폴더에서 찾는다. dotnetpj·threepj의 `build-script.ps1`·`build-smacker.ps1`은 2026 생성기를 쓰고, 2022로 만든 캐시가 남아 있으면 새로 만든다. `PREPARE.ps1`은 2026(18.x)과 CMake 4.2 이상을 점검·설치한다. CI는 `windows-2025-vs2026` 이미지를 쓴다.
+  - **확인(HJOW-Athlon, VS 18.13, MSVC 14.52):** dotnetpj·threepj Release 빌드 오류 0, 두 DLL을 쓰는 dotnetpj 시험 15건과 threepj 시험 68건 실패 0, cpppj 2022 거절과 2026 프리셋 구성, cpppj·dotnetpj 배포 ZIP 생성(임시 폴더).
+  - **하지 않은 것:** 전체 회귀, 새 배포본, GitHub에서의 CI 실행(push 필요), `PREPARE.ps1`의 실제 설치, ARM64 빌드. 게임 코드는 바꾸지 않아 제품 번호는 그대로다. threepj는 배포 스크립트가 아직 없다(TP-5). HJOW-X3D처럼 2022만 있는 PC는 2026을 설치해야 한다.
 
 
 <a id="cpp-end-handoff"></a>
@@ -806,7 +812,7 @@ M8(1327)·일본어 관문(1362)·3차 관문(1568)·선택형/GUI(1481)는 각�
 
 1. AGENTS.md·이 문서와 git status/log를 확인한다(AGENTS 2026-12-01: cpppj·공통은 이 문서, dotnetpj는 LEFT_JOBS.dotnetpj.md, webpj·elecpj는 LEFT_JOBS.webpj.md). 공통 요구를 건드리면 해당 인계도 읽는다. 마지막 디컴파일 호스트가 다르거나 결과 폴더 `extracted/refined/`가 없으면([D10](#decisions) 같은 새 체크아웃) cpppj/원문 분석 전에 `tools/ghidra/refine_all.ps1`, 필요 시 `refine_root_server.ps1`을 다시 수행하고 호스트를 기록한다.
 2. 단위마다 현행 상태/다음 번호·근거·인계를 갱신하고 **자기 파일만** `YYYYMMDD-NN CP 요약`+Co-Authored-By로 로컬 커밋한다. 실패해도 작업은 계속한다. DN/WB/EL 파일·stage와 저장소/전역 설정을 건드리지 않고 **push하지 않는다**.
-3. HJOW-Athlon은 VS18/MSBuild18, HJOW-X3D는 VS17/v143이다. 아래4병렬 명령의 실제 종료0을 확인한다. **빌드 중 제품 소스를 수정하지 않는다.** 큰 헤더 변경은 긴 재컴파일을 일으킨다.
+3. HJOW-Athlon은 VS18/MSBuild18이다. HJOW-X3D는 VS17/v143이었으므로 빌드 전에 VS 2026을 설치한다([CM-VS-1](#cm-vs-1)). 아래4병렬 명령의 실제 종료0을 확인한다. **빌드 중 제품 소스를 수정하지 않는다.** 큰 헤더 변경은 긴 재컴파일을 일으킨다.
 4. 최초 실패/교정 원시·기대값을 보존한다. 관련 집중 검사 뒤 다음 단위로 가며 전체 검사/ZIP은 관문에서만 반복한다. 준비본·정적 대조·컴파일·단위 실행·GUI·실물 검증을 구별한다.
 5. AGENTS.md·originals/originalCD 기존 파일·기존 fixture·README.md **개요**를 보호한다. 실행 전후 해시/허용 설정 복원·내가 시작한 프로세스만 종료를 유지한다. 현재 HJOW-Athlon은 게임/별도 창 실행 확인의 호스트 예외다.
 6. 제품은 Netstorm.exe·11.01·Patch Credits(HJOW/AI/카피라이트)를 유지한다. 무인자 GUI/--help/--run/분석 CLI/--quickjs-selftest, EXE 옆 game/netstorm.tarc 우선·원본 자동 탐색 금지, 배포 스크립트의 무인자 경로 입력/빈 값 취소·에셋/글꼴/라이선스 동봉을 보존한다.

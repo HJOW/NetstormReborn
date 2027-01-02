@@ -68,6 +68,12 @@ $VSCodeExtensions = @(
 # Visual Studio 설치 정보 조회 도구 경로
 $VsWhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
 
+# 빌드에 필요한 Visual Studio 버전 범위 (2026 = 18.x, vswhere -version 형식)
+$VsVersionRange = '[18.0,19.0)'
+
+# 'Visual Studio 18 2026' 생성기를 지원하는 CMake 최소 버전
+$MinCMakeVersion = [version]'4.2'
+
 # MSVC C++ 빌드 도구 구성 요소 ID
 $VcToolsComponent = 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64'
 
@@ -135,10 +141,10 @@ function Get-DotnetSdk([int]$Major) {
     return $found
 }
 
-# MSVC 빌드 도구가 포함된 Visual Studio 2022 설치 경로를 찾는다
+# MSVC 빌드 도구가 포함된 Visual Studio 2026 설치 경로를 찾는다 (Community 등 모든 에디션과 Build Tools)
 function Get-VcToolsInstance {
     if (-not (Test-Path $VsWhere)) { return $null }
-    return (& $VsWhere -products * -version '[17.0,18.0)' -requires $VcToolsComponent -property installationPath | Select-Object -First 1)
+    return (& $VsWhere -products * -version $VsVersionRange -requires $VcToolsComponent -property installationPath | Select-Object -First 1)
 }
 
 # ToolsDir 에서 Ghidra 설치 폴더를 찾는다
@@ -302,29 +308,35 @@ $Items = @(
         }
     }
     [pscustomobject]@{
-        Name = 'VS Build Tools 2022 (C++)'; Group = '권장'; Default = $false
-        Description = 'MSVC 컴파일러, Windows SDK (C++ 빌드 cpppj/ 용)'
+        Name = 'VS Build Tools 2026 (C++)'; Group = '권장'; Default = $false
+        Description = 'MSVC 컴파일러, Windows SDK (cpppj·dotnetpj·threepj 빌드용, VS 2026 도 가능)'
         Check   = { $path = Get-VcToolsInstance; if ($path) { $path } }
         Install = {
             $workload = '--add Microsoft.VisualStudio.Workload.VCTools --includeRecommended'
             $existing = $null
             if (Test-Path $VsWhere) {
-                $existing = & $VsWhere -products * -version '[17.0,18.0)' -property installationPath | Select-Object -First 1
+                $existing = & $VsWhere -products * -version $VsVersionRange -property installationPath | Select-Object -First 1
             }
             if ($existing) {
-                # 이미 VS 2022 가 있으면 C++ 워크로드만 추가 (winget 은 '이미 설치됨'으로 건너뛰기 때문)
+                # 이미 VS 2026 이 있으면 C++ 워크로드만 추가 (winget 은 '이미 설치됨'으로 건너뛰기 때문)
                 $setup = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\setup.exe'
                 Start-Process $setup -ArgumentList "modify --installPath `"$existing`" $workload --passive --norestart" -Wait
             }
             else {
-                Install-WingetPackage 'Microsoft.VisualStudio.2022.BuildTools' "--wait --passive --norestart $workload"
+                Install-WingetPackage 'Microsoft.VisualStudio.BuildTools' "--wait --passive --norestart $workload"
             }
         }
     }
     [pscustomobject]@{
         Name = 'CMake'; Group = '권장'; Default = $false
-        Description = '빌드 시스템 생성기 (C++ 빌드 cpppj/ 용, 3.21 이상)'
-        Check   = { if (Test-Command cmake) { Get-FirstLine 'cmake --version' } }
+        Description = "빌드 시스템 생성기 (cpppj·dotnetpj·threepj 빌드용, $MinCMakeVersion 이상)"
+        Check   = {
+            if (Test-Command cmake) {
+                $line = Get-FirstLine 'cmake --version'
+                # 'cmake version 4.4.3', '4.3.1-msvc1' 형식에서 버전을 뽑는다. 낮은 버전은 설치되지 않은 것으로 본다
+                if ($line -match '(\d+\.\d+(?:\.\d+)?)' -and [version]$Matches[1] -ge $MinCMakeVersion) { $line }
+            }
+        }
         Install = { Install-WingetPackage 'Kitware.CMake' }
     }
     [pscustomobject]@{

@@ -10,7 +10,7 @@ Netstorm을 3D로 다시 만드는 프로젝트다. **캠페인 1-1을 3D 화면
 
 ## 실행
 
-.NET 10 SDK, CMake와 Visual Studio C++ 빌드 도구, Vulkan 1.1을 지원하는 그래픽 드라이버가 필요하다. 저장소 최상위 폴더에서 실행한다.
+.NET 10 SDK, CMake 4.2 이상, Visual Studio 2026 또는 Build Tools 2026의 C++ 도구, Vulkan 1.1을 지원하는 그래픽 드라이버가 필요하다. 저장소 최상위 폴더에서 실행한다.
 
 ```powershell
 dotnet run --project threepj/src/Netstorm.Game -c Release

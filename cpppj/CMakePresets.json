@@ -1,14 +1,14 @@
 {
   "version": 3,
-  "cmakeMinimumRequired": { "major": 3, "minor": 21, "patch": 0 },
+  "cmakeMinimumRequired": { "major": 4, "minor": 2, "patch": 0 },
   "configurePresets": [
     {
-      "name": "vs2022",
-      "displayName": "Windows - Visual Studio 2022 (x64)",
-      "description": "Windows 10/11 용. 빌드 폴더: build/vs2022",
-      "generator": "Visual Studio 17 2022",
+      "name": "vs2026",
+      "displayName": "Windows - Visual Studio 2026 (x64)",
+      "description": "Windows 10/11 용. 빌드 폴더: build/vs2026",
+      "generator": "Visual Studio 18 2026",
       "architecture": "x64",
-      "binaryDir": "${sourceDir}/build/vs2022",
+      "binaryDir": "${sourceDir}/build/vs2026",
       "cacheVariables": { "NETSTORM_BUILD_TESTS": "ON" },
       "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" }
     },
@@ -22,13 +22,13 @@
     }
   ],
   "buildPresets": [
-    { "name": "vs2022", "configurePreset": "vs2022", "configuration": "Release" },
+    { "name": "vs2026", "configurePreset": "vs2026", "configuration": "Release" },
     { "name": "ninja", "configurePreset": "ninja" }
   ],
   "testPresets": [
     {
-      "name": "vs2022",
-      "configurePreset": "vs2022",
+      "name": "vs2026",
+      "configurePreset": "vs2026",
       "configuration": "Release",
       "output": { "outputOnFailure": true }
     },

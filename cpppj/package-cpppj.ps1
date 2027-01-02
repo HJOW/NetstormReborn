@@ -205,8 +205,8 @@ function Read-ZipPathFromUser {
     return (Read-Host '저장 위치')
 }
 
-# 설치된 Visual Studio 의 설치 폴더 목록을 최신순으로 돌려준다. vswhere 가 없으면 빈 목록이다.
-# cmake 와 런타임 DLL 을 VS 설치 안에서 찾는 데 쓴다. (2026-10-23 신규)
+# 설치된 Visual Studio 2026(18.0) 이상의 설치 폴더 목록을 최신순으로 돌려준다. vswhere 가 없으면 빈 목록이다.
+# cmake 와 런타임 DLL 을 VS 설치 안에서 찾는 데 쓴다. (2026-10-23 신규, 2027-01-02 2026 이상으로 제한: 실행 파일보다 오래된 런타임을 넣지 않기 위해)
 function Get-VisualStudioRoots {
     $roots = New-Object System.Collections.Generic.List[string]
     $programFilesX86 = ${env:ProgramFiles(x86)}
@@ -214,7 +214,7 @@ function Get-VisualStudioRoots {
         $vswhere = Join-Path $programFilesX86 'Microsoft Visual Studio\Installer\vswhere.exe'
         if (Test-Path -LiteralPath $vswhere) {
             # vswhere 는 줄마다 설치 폴더 하나를 출력한다. -sort 로 최신 버전이 먼저 온다.
-            foreach ($line in (& $vswhere -products * -sort -property installationPath)) {
+            foreach ($line in (& $vswhere -products * -version '[18.0,' -sort -property installationPath)) {
                 if ($line) { $roots.Add([string]$line) }
             }
         }
@@ -290,7 +290,7 @@ function Test-RebuiltRootExecutable {
 function Invoke-ExeBuild {
     $cmake = Find-CMakeTool
     if (-not $cmake) {
-        throw 'cmake 를 찾을 수 없습니다. cmake 를 설치하거나, 미리 빌드한 실행 파일을 -ExePath 로 지정하세요.'
+        throw 'cmake 를 찾을 수 없습니다. cmake 4.2 이상을 설치하거나, 미리 빌드한 실행 파일을 -ExePath 로 지정하세요.'
     }
     $buildDir = Join-Path $CppRoot 'build'
     if (-not (Test-Path -LiteralPath (Join-Path $buildDir 'CMakeCache.txt'))) {
@@ -373,7 +373,7 @@ function Get-RuntimeDllPlan {
             }
         }
         if (-not $found) {
-            throw "필요한 런타임 DLL 을 찾지 못했습니다: ${name}. Visual Studio 의 C++ 구성 요소를 설치하거나 -NoRuntime 으로 생략하세요."
+            throw "필요한 런타임 DLL 을 찾지 못했습니다: ${name}. Visual Studio 2026 또는 Build Tools 2026 의 C++ 구성 요소를 설치하거나 -NoRuntime 으로 생략하세요."
         }
         $plan.Add($found)
     }
