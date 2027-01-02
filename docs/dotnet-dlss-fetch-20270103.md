@@ -1,0 +1,68 @@
+# NVIDIA SDK가 없는 PC에서 DLSS를 넣어 빌드하기와 dotnetpj 2.529 배포본(2027-01-03)
+
+작업 PC HJOW-X3D(RTX 5080, 드라이버 596.36). 게임 코드는 바꾸지 않아 제품 번호는 2.529 그대로다.
+
+## 방법
+
+DLSS 빌드에 필요한 것은 설치형 SDK가 아니라 NVIDIA 공개 GitHub의 파일 11개(약 63MB)다. PC마다 한 번 받으면 된다.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File dotnetpj\fetch-dlss.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File dotnetpj\package-dotnetpj.ps1 D:\dist\NetstormReborn-dotnetpj.zip
+```
+
+- 빌드에는 NVIDIA 그래픽 카드가 필요 없다. Visual Studio 2026의 C++ 도구와 CMake 4.2 이상, .NET 10 SDK는 있어야 한다.
+- DLSS 시험 6건은 RTX GPU가 있어야 돈다. 없는 PC에서는 건너뛰므로 HJOW-X3D에서 따로 확인한다.
+- SDK 파일을 저장소에 커밋하지 않는 결정은 그대로다. 라이선스가 SDK의 단독 배포를 금지한다(4(b)).
+
+## 바꾼 것
+
+| 파일 | 내용 |
+| --- | --- |
+| `dotnetpj/fetch-dlss.ps1`(신규) | 태그 v310.9.16의 커밋으로 주소를 고정해 받고, SHA-256이 모두 맞을 때만 넣는다. `-Check`는 확인만, `-Force`는 다른 파일 교체 |
+| `dotnetpj/package-dotnetpj.ps1` | DLSS 파일이 없으면 멈춘다. 전에는 DLSS 없는 배포본을 만들었다. DLSS 없이 만들려면 `-WithoutDlss`. `BUILD_INFO.txt`에 DLSS 줄을 더했다 |
+| 같은 파일 | 게시를 `dotnetpj` 폴더에서 실행한다. 저장소 루트에서 부르면 `global.json`이 적용되지 않아 이 PC에서는 .NET 11 SDK가 잡혔다 |
+| `dotnetpj/source-package.list` | 소스 배포판에 `fetch-dlss.ps1`을 넣는다 |
+
+내려받기는 라이선스 동의가 되므로 빌드와 배포 스크립트가 대신 하지 않는다.
+
+## SDK가 없는 상태의 확인
+
+소스 배포판을 새로 만들어 빈 폴더에 풀었다. 이 폴더에는 SDK 파일이 없다. 같은 PC에서 본 것이며 다른 PC에서는 해 보지 않았다.
+
+| 단계 | 결과 |
+| --- | --- |
+| 받기 전 배포 | 안내를 내고 종료 코드 1, ZIP 없음 |
+| `fetch-dlss.ps1` | 11개를 받음. 기존 SDK와 내용이 같음 |
+| 받은 뒤 배포 | DLSS 파일 4개가 든 ZIP(2,264항목) |
+| `-WithoutDlss` | 그 4개만 빠진 ZIP(2,260항목) |
+| 파일 변조 | 멈춤. `-Force`로 그 파일만 다시 받음 |
+
+<a id="regression"></a>
+## 전체 회귀(2.529)
+
+| 묶음 | 통과 | 실패 | 건너뜀 |
+| --- | ---: | ---: | ---: |
+| Assets | 418 | 0 | 0 |
+| Core | 4,981 | 0 | 0 |
+| Client | 6,455 | 0 | 2 |
+| Upscale | 15 | 0 | 0 |
+| 합계 | 11,869 | 0 | 2 |
+
+- **DLSS 시험 6건이 모두 실행돼 통과했다.** 건너뛴 2건은 실제 음향 장치 시험이다.
+- 일곱 묶음을 동시에 돌려 316초가 걸렸다. Client의 합은 `--list-tests`의 6,457건과 같다.
+- 사용자 `Saved Games\Netstorm`의 파일 538개는 회귀 전후의 SHA-256이 같다.
+
+## 배포본
+
+`dist/netstorm-dotnetpj-2.529-win-x64.zip`, 298,762,137바이트, 2,274항목, 커밋 `565fee1c6`.
+
+- ZIP SHA-256: `58f4d492ded5c6d4c30478036410af96349dc639022430e66dd57d5b2d61de3d`
+- `nvngx_dlss.dll`은 310.9.16의 배포용 파일과 해시가 같고 NVIDIA 서명이 유효하다. `NetstormDlss.dll`, 라이선스, 제3자 고지도 들어 있다.
+- `R.exe`는 cpppj 1615 소스로 다시 빌드했다.
+- 압축 검사에서 손상된 항목이 없고, 디버그 기호·`.lib`·`MyOnlineGame.fort`가 들어 있지 않다.
+
+## 확인하지 않은 것
+
+- **이 ZIP을 풀어 게임을 실행하지 않았다.** HJOW-X3D에서 창을 띄우려면 사용자 확인이 필요하다.
+- Linux 배포본은 만들지 않았다. 이 PC의 WSL에 .NET SDK와 CMake가 없다. Linux판에는 DLSS가 없다.
