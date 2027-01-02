@@ -664,7 +664,7 @@ function New-ReadmeText {
         '3. Install the .NET 10 Runtime (x64) beforehand: https://dotnet.microsoft.com/download/dotnet/10.0'
     }
     # DLSS DLL이 들어가는 배포판에만 적는 줄이다. (2027-01-02 DN-DLSS-3, 2.527)
-    $dlssFiles = if ($DlssIncluded) { "`r`n  nvngx_dlss.dll, NetstormDlss.dll  NVIDIA RTX GPU 에서 고를 수 있는 DLSS 확대 (Options > 업스케일링 방법). 이 파일만 따로 배포하지 마세요" } else { '' }
+    $dlssFiles = if ($DlssIncluded) { "`r`n  nvngx_dlss.dll, NetstormDlss.dll  NVIDIA RTX GPU 에서 고를 수 있는 DLSS 4.5 확대 (Options > 업스케일링 방법). 이 파일만 따로 배포하지 마세요" } else { '' }
     $lines = @(
         'NetStorm Reborn - dotnetpj (C# + MonoGame clone) / NetStorm Reborn - dotnetpj (C# + MonoGame 클론)',
         '==================================================================================================',

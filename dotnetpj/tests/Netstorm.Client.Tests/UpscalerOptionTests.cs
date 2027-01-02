@@ -54,6 +54,15 @@ public sealed class UpscalerOptionTests
         Assert.Null(UpscalerOption.ParseTarget("Patch1101.SetGraphicsApi(vulkan)"));
     }
 
+    /// <summary>메뉴의 모든 선택지가 기술 이름과 판을 함께 보인다. 저장값 dlss는 DLSS 4.5로 읽힌다.</summary>
+    /// <remarks>2027-01-03 2.530에서 추가했다.</remarks>
+    [Fact]
+    public void NamesShowVersions()
+    {
+        Assert.Equal(["FSR 3.1", "DLSS 4.5", "FSR 1.0"], UpscalerOption.Choices.Select(UpscalerOption.Name));
+        Assert.Equal("DLSS 4.5", UpscalerOption.Name(UpscalerOption.Parse("dlss")));
+    }
+
     /// <summary>여섯 언어의 메뉴 표기가 비지 않고 서로 다르다.</summary>
     [Fact]
     public void LabelsDifferByLanguage()

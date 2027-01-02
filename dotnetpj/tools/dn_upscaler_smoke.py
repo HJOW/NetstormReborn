@@ -86,7 +86,7 @@ def main():
 
         # 1. DLL이 있으면 고른 적 없는 상태도, 저장된 FSR 3.1도 그대로다.
         text, shown = play(args, f'{api}-default', args.app, never, api); assert 'FSR 3.1 사용' in text and shown and saved(never) is None, (saved(never), text[-600:])
-        excluded = None if (args.app / DLSS).exists() and 'DLSS 선택 불가' not in text else next((line for line in text.splitlines() if 'DLSS 선택 불가' in line), 'DLSS 파일 없음')
+        excluded = None if (args.app / DLSS).exists() and 'DLSS 4.5 선택 불가' not in text else next((line for line in text.splitlines() if 'DLSS 4.5 선택 불가' in line), 'DLSS 파일 없음')
         choose(keep, 'fsr31', never); choose(broken, 'fsr31', never); assert saved(keep) == saved(broken) == 'fsr31'
         text, shown = play(args, f'{api}-ready', args.app, keep, api); assert 'FSR 3.1 사용' in text and '업스케일링 방법 변경' not in text and saved(keep) == 'fsr31', (saved(keep), text[-600:])
 
@@ -105,10 +105,10 @@ def main():
         # 4. DLSS도 같은 규칙을 따른다. 쓸 수 없는 PC에서는 건너뛴다.
         if excluded: print(f'{api}: DLSS 건너뜀 - {excluded}', flush=True); continue
         chosen = user(f'{api}-dlss'); choose(chosen, 'dlss', never); only = args.out / f'app-{api}-dlss'; shutil.copytree(args.app, only, copy_function=os.link, ignore=ignore); (only / dll).unlink()
-        text, shown = play(args, f'{api}-dlss', args.app, chosen, api); assert 'DLSS 사용' in text and 'FSR 3.1 사용' not in text and shown and saved(chosen) == 'dlss', (saved(chosen), text[-600:])
-        text, shown = play(args, f'{api}-dlss-only', only, chosen, api); assert 'DLSS 사용' in text and shown and saved(chosen) == 'dlss', (saved(chosen), text[-600:])  # FSR 3.1만 없어도 DLSS는 된다.
+        text, shown = play(args, f'{api}-dlss', args.app, chosen, api); assert 'DLSS 4.5 사용' in text and 'FSR 3.1 사용' not in text and shown and saved(chosen) == 'dlss', (saved(chosen), text[-600:])
+        text, shown = play(args, f'{api}-dlss-only', only, chosen, api); assert 'DLSS 4.5 사용' in text and shown and saved(chosen) == 'dlss', (saved(chosen), text[-600:])  # FSR 3.1만 없어도 DLSS는 된다.
         (only / DLSS).unlink(); (only / DLSS).write_bytes(b'broken')
-        text, shown = play(args, f'{api}-dlss-broken', only, chosen, api); assert 'DLSS 사용' not in text and '업스케일링 방법 변경: fsr1' in text and not shown and saved(chosen) == 'fsr1', (saved(chosen), text[-600:])
+        text, shown = play(args, f'{api}-dlss-broken', only, chosen, api); assert 'DLSS 4.5 사용' not in text and '업스케일링 방법 변경: fsr1' in text and not shown and saved(chosen) == 'fsr1', (saved(chosen), text[-600:])
         (only / DLSS).unlink(); missing = user(f'{api}-dlss-missing'); choose(missing, 'dlss', never)
         text, shown = play(args, f'{api}-dlss-missing', only, missing, api); assert '업스케일링 방법 변경: fsr1' in text and not shown and saved(missing) == 'fsr1', (saved(missing), text[-600:])
         print(f'{api}: DLSS 사용·FSR 3.1 없이 사용·DLL 망가짐·DLL 없음 통과', flush=True)

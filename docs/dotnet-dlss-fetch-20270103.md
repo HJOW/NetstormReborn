@@ -1,6 +1,6 @@
-# NVIDIA SDK가 없는 PC에서 DLSS를 넣어 빌드하기와 dotnetpj 2.529 배포본(2027-01-03)
+# NVIDIA SDK가 없는 PC에서 DLSS를 넣어 빌드하기와 dotnetpj 2.529·2.530 배포본(2027-01-03)
 
-작업 PC HJOW-X3D(RTX 5080, 드라이버 596.36). 게임 코드는 바꾸지 않아 제품 번호는 2.529 그대로다.
+작업 PC HJOW-X3D(RTX 5080, 드라이버 596.36). 빌드 방법은 게임 코드를 바꾸지 않아 2.529 그대로이고, 뒤이은 [표시 변경](#dn-2530)이 2.530이다.
 
 ## 방법
 
@@ -37,6 +37,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File dotnetpj\package-dotnetpj.ps
 | 받은 뒤 배포 | DLSS 파일 4개가 든 ZIP(2,264항목) |
 | `-WithoutDlss` | 그 4개만 빠진 ZIP(2,260항목) |
 | 파일 변조 | 멈춤. `-Force`로 그 파일만 다시 받음 |
+
+<a id="dn-2530"></a>
+## 2.530 — DLSS의 판 표시
+
+사용자 요청으로 메인 메뉴 - 옵션 - 「업스케일링 방법」의 `DLSS`를 `DLSS 4.5`로 바꿨다. 목록은 `FSR 3.1`, `DLSS 4.5`, `FSR 1.0`이다. 고유 이름이라 여섯 언어에서 같다.
+
+- `options.cfg`의 값은 `dlss` 그대로여서 전에 고른 설정이 유지된다. DLSS 5.0은 일반에 공개된 뒤 새 값으로 더한다.
+- 게임 로그의 이름과 `dn_upscaler_smoke.py`가 찾는 문구, 배포본 README도 같은 표기로 맞췄다.
+- 시험 `NamesShowVersions`를 더했다. 업스케일러·DLSS·옵션·메뉴 시험 275건이 통과했고 건너뛴 것은 없다. 전체 회귀는 2.529에서 돌렸고 다시 돌리지 않았다. 실제 메뉴 화면은 창을 띄우지 않아 보지 못했다.
 
 <a id="regression"></a>
 ## 전체 회귀(2.529)

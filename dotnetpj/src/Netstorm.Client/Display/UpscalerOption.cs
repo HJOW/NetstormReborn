@@ -11,8 +11,8 @@ public enum Upscaler
     /// <summary>한 화면만 확대하는 FSR 1.0이다. 느린 GPU에서도 가볍다.</summary>
     Fsr1,
 
-    /// <summary>여러 화면을 모아 확대하는 DLSS다. NVIDIA RTX GPU에서만 고를 수 있다.</summary>
-    /// <remarks>2027-01-02 DN-DLSS-2(2.527)에서 추가했다.</remarks>
+    /// <summary>여러 화면을 모아 확대하는 DLSS 4.5다. NVIDIA RTX GPU에서만 고를 수 있다.</summary>
+    /// <remarks>2027-01-02 DN-DLSS-2(2.527)에서 추가했다. 다음 세대(5.0 등)는 이 값을 바꾸지 말고 새 값과 새 설정 문자열로 더한다.</remarks>
     Dlss,
 }
 
@@ -23,7 +23,7 @@ public enum Upscaler
 /// <remarks>2026-12-28 DN-FSR31-5(2.491)에서 추가했다. 원본·cpppj에는 없는 설정이라 번역 문구도 여기에 둔다.</remarks>
 public static class UpscalerOption
 {
-    /// <summary>options.cfg의 키다. 값은 "fsr31", "dlss", "fsr1" 가운데 하나이며 누락·무효 값은 FSR 3.1이다.</summary>
+    /// <summary>options.cfg의 키다. 값은 "fsr31", "dlss", "fsr1" 가운데 하나이며 누락·무효 값은 FSR 3.1이다. "dlss"는 DLSS 4.5를 뜻한다.</summary>
     public const string ConfigKey = "upscaler";
 
     /// <summary>선택 명령의 접두다. 인자는 설정 값과 같다.</summary>
@@ -57,9 +57,10 @@ public static class UpscalerOption
     /// <param name="upscaler">저장할 방법이다.</param>
     public static string ToConfig(Upscaler upscaler) => upscaler switch { Upscaler.Fsr1 => "fsr1", Upscaler.Dlss => "dlss", _ => "fsr31" };
 
-    /// <summary>고유 이름이라 번역하지 않는 메뉴 표기다.</summary>
+    /// <summary>고유 이름이라 번역하지 않는 메뉴 표기다. 기술 이름과 판을 함께 적으며 로그에도 쓴다.</summary>
     /// <param name="upscaler">표시할 방법이다.</param>
-    public static string Name(Upscaler upscaler) => upscaler switch { Upscaler.Fsr1 => "FSR 1.0", Upscaler.Dlss => "DLSS", _ => "FSR 3.1" };
+    /// <remarks>2027-01-03 2.530에서 DLSS에도 판을 적었다(사용자 요청).</remarks>
+    public static string Name(Upscaler upscaler) => upscaler switch { Upscaler.Fsr1 => "FSR 1.0", Upscaler.Dlss => "DLSS 4.5", _ => "FSR 3.1" };
 
     /// <summary>메뉴가 보내는 Tell 대상 문자열을 만든다.</summary>
     /// <param name="upscaler">고른 방법이다.</param>
